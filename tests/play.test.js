@@ -1,15 +1,16 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadPhysics } from '../site/js/app/play/physics.js';
 import { makePlain } from '../site/js/app/play/plain.js';
-import { makeRider, settle, steer } from '../site/js/app/play/rider.js';
-import { walk } from '../site/js/app/play/walker.js';
+import { hop, makeRider, settle, steer } from '../site/js/app/play/rider.js';
+import { jump, land as touchDown, walk } from '../site/js/app/play/walker.js';
 
 const STEP = 1 / 60;
 const wall = (z, more) => ({ id: z, x: 0, z, l: 200, d: 2, sin: 0, cos: 1, height: 9, ...more });
 const free = { go: 0, turn: 0, fast: false, brake: false };
 const onward = { ahead: 1, side: 0, facing: 0, how: 'jog' };
 const land = (obstacles, more) => ({
-  obstaclesNear: () => obstacles,
+  solids: () =>
+    obstacles.map((o) => ({ ...o, l: o.l / 2, d: o.d / 2, r: Math.hypot(o.l, o.d) / 2, low: 0, high: o.height })),
   blocked: (x, z, m) =>
     obstacles.some((o) => {
       const dx = x - o.x;
@@ -140,6 +141,57 @@ describe('the bicycle', () => {
     expect(drift(true)).toBeLessThan(4);
   });
 
+  it('slides its back wheel out when you brake into a turn', () => {
+    const slip = (brake) => {
+      const me = Object.assign(makeRider({ x: 0, y: 0.3, z: 0, yaw: 0 }), { vz: 7.5 });
+      const mover = kit(land([]));
+      let most = 0;
+      for (let i = 0; i < 40; i++) {
+        steer(me, { ...free, turn: 1, brake }, land([]), STEP);
+        mover.move(me, 'ride', STEP);
+        most = Math.max(most, Math.abs(me.vx * Math.cos(me.yaw) - me.vz * Math.sin(me.yaw)));
+      }
+      return most;
+    };
+    expect(slip(false)).toBeLessThan(0.8);
+    expect(slip(true)).toBeGreaterThan(1.2);
+  });
+
+  it('hops over a kerb, higher when quick, and does not turn in the air', () => {
+    const leap = (vz) => {
+      const me = Object.assign(makeRider({ x: 0, y: 0.3, z: 0, yaw: 0 }), { vz });
+      const mover = kit(land([]));
+      expect(hop(me)).toBe(true);
+      expect(hop(me)).toBe(false);
+      let [high, time] = [0, 0];
+      while (me.air && time < 2) {
+        steer(me, { ...free, go: 1, turn: 1 }, land([]), STEP);
+        mover.move(me, 'ride', STEP);
+        high = Math.max(high, me.y - 0.3);
+        time += STEP;
+      }
+      return { high, time, yaw: me.yaw };
+    };
+    const [slow, quick] = [leap(1), leap(8)];
+    expect(slow.high).toBeGreaterThan(0.15);
+    expect(quick.high).toBeGreaterThan(slow.high + 0.1);
+    expect(quick.high).toBeLessThan(0.9);
+    expect(quick.time).toBeLessThan(1);
+    expect(Math.abs(quick.yaw)).toBeLessThan(0.05);
+  });
+
+  it('lifts its front wheel while you hold it, and drops it when you let go or brake', () => {
+    const me = Object.assign(makeRider({ x: 0, y: 0.3, z: 0, yaw: 0 }), { vz: 4 });
+    const hold = (seconds, more) => {
+      for (let i = 0; i < seconds / STEP; i++) steer(me, { ...free, go: 1, ...more }, land([]), STEP);
+      return me.wheel;
+    };
+    expect(hold(1, { lift: true })).toBeGreaterThan(0.6);
+    expect(hold(0.6, {})).toBeLessThan(0.1);
+    hold(1, { lift: true });
+    expect(hold(0.4, { lift: true, brake: true })).toBeLessThan(0.2);
+  });
+
   it('stops dead at water', () => {
     const me = makeRider({ x: 0, y: 0.3, z: 0, yaw: 0 });
     const { path, said } = trip(land([], { wet: (_, z) => z > 30 }), me, { ...free, go: 1, fast: true }, 8);
@@ -226,5 +278,70 @@ describe('things to bump', () => {
     }
     expect(ball.at().y).toBeCloseTo(0.41, 1);
     expect(ball.speed()).toBeLessThan(0.3);
+  });
+});
+
+describe('running', () => {
+  const run = (me, how, seconds, more = {}) => {
+    const path = [];
+    for (let i = 0; i < Math.round(seconds / STEP); i++) {
+      walk(me, { ...onward, how, ...more }, land([]), STEP);
+      me.x += me.vx * STEP;
+      me.z += me.vz * STEP;
+      path.push({ x: me.x, z: me.z, yaw: me.yaw, v: Math.hypot(me.vx, me.vz) });
+    }
+    return path;
+  };
+  const start = () => makeRider({ x: 0, y: 0.3, z: 0, yaw: 0 });
+
+  it('answers the first step after a key, both ways', () => {
+    const me = start();
+    expect(run(me, 'jog', STEP)[0].v).toBeGreaterThan(0.1);
+    const fast = run(me, 'sprint', 2).at(-1).v;
+    expect(run(me, 'sprint', STEP, { ahead: 0 })[0].v).toBeLessThan(fast - 0.1);
+  });
+
+  it('has weight: a sprint takes about a second to build and two to three metres to stop', () => {
+    const me = start();
+    const build = run(me, 'sprint', 2).findIndex((p) => p.v > 6) * STEP;
+    expect(build).toBeGreaterThan(0.5);
+    expect(build).toBeLessThan(1.4);
+    const from = me.z;
+    expect(run(me, 'sprint', 1.5, { ahead: 0 }).at(-1).v).toBe(0);
+    expect(me.z - from).toBeGreaterThan(1.8);
+    expect(me.z - from).toBeLessThan(3.2);
+  });
+
+  it('brakes before it turns about, and is off the other way within a second', () => {
+    const me = start();
+    run(me, 'sprint', 2);
+    const path = run(me, 'sprint', 1.2, { ahead: -1 });
+    const slowest = path.findIndex((p) => p.v < 2.5);
+    expect(Math.abs(path[Math.max(0, slowest - 1)].yaw)).toBeLessThan(0.3);
+    expect(path.at(-1).v).toBeGreaterThan(2.5);
+    expect(Math.abs(path.at(-1).yaw)).toBeGreaterThan(2.8);
+  });
+
+  it('jumps higher from a run, comes down on its feet, and says how hard', () => {
+    const leap = (vz) => {
+      const me = Object.assign(start(), { vz, pace: vz });
+      const mover = kit(land([]));
+      for (let i = 0; i < 20; i++) mover.stream(0, 0);
+      for (let i = 0; i < 5; i++) mover.move(me, 'walk', STEP);
+      jump(me);
+      let [high, force] = [0, 0];
+      for (let i = 0; i < 90 && !force; i++) {
+        mover.move(me, 'walk', STEP);
+        force = touchDown(me, STEP);
+        high = Math.max(high, me.y - 0.3);
+      }
+      return { high, force, y: me.y };
+    };
+    const [still, run] = [leap(0), leap(6)];
+    expect(still.high).toBeGreaterThan(0.35);
+    expect(run.high).toBeGreaterThan(still.high + 0.15);
+    expect(run.high).toBeLessThan(1);
+    expect(run.y).toBeCloseTo(0.3, 1);
+    expect(run.force).toBeGreaterThan(still.force);
   });
 });

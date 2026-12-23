@@ -66,8 +66,12 @@ async def ride(browser, url):
     assert gone(path) > 6, "W rides"
     turn = await hold(page, ["w", "a"], 1)
     assert max(abs(p["lean"]) for p in turn) > 0.08, "it leans"
-    await hold(page, [" "], 2)
-    assert (await page.evaluate(WHERE))["v"] < 0.6, "Space brakes"
+    await page.keyboard.press(" ")
+    await page.wait_for_timeout(100)
+    assert await page.evaluate("__o.pl.air > 0"), "Space hops"
+    await page.wait_for_function("__o.pl.air === 0")
+    await hold(page, ["s"], 1.2, every=0.2)
+    assert (await page.evaluate(WHERE))["v"] < 0.6, "S brakes"
     await page.evaluate("__o.setSeason('winter')")
     await page.wait_for_timeout(2500)
     await page.keyboard.press("e")
@@ -178,7 +182,84 @@ async def blocked(browser, url):
     await page.close()
 
 
-PARTS = {"ride": ride, "tabs": tabs, "tram": tram, "blocked": blocked}
+WALL_AHEAD = """() => {
+  const { me, around: { space } } = __o.play;
+  for (let r = 3; r < 60; r += 2) for (let a = 0; a < 6.28; a += 0.3) {
+    const [x, z] = [me.x + Math.sin(a) * r, me.z + Math.cos(a) * r];
+    if (space.occupied(x, z, 1)) continue;
+    for (let yaw = 0; yaw < 6.28; yaw += 0.2) {
+      const [here, left, right] = [0, -0.2, 0.2].map((a) =>
+        space.cast(x, 1.2, z, Math.sin(yaw + a), 0, Math.cos(yaw + a), 40, 0.5));
+      if (here.wall < 12 || here.wall > 20 || here.thin < here.wall) continue;
+      if (Math.abs(left.wall - right.wall) > 1 || left.wall < here.wall) continue;
+      if (space.cast(x, 0.3, z, Math.sin(yaw), 0, Math.cos(yaw), 40, 0.6).wall < here.wall - 1) continue;
+      return Object.assign(me, { x, z, yaw });
+    }
+  }
+}"""
+SEEN = """(() => {
+  const { me, camera, around: { space } } = __o.play;
+  const { x, y, z } = __o.cam.position;
+  const inside = [];
+  space.near(x, z, 0.05, (t) => {
+    const [dx, dz] = [x - t.x, z - t.z];
+    const [a, b] = [Math.abs(dx * t.cos + dz * t.sin) - t.l, Math.abs(dz * t.cos - dx * t.sin) - t.d];
+    const deep = t.l === undefined ? Math.hypot(dx, dz) - t.r : Math.max(a, b);
+    if (deep < 0 && !t.thin && t.low < y - 0.3 && t.high > y - 0.3) inside.push([t.kind ?? 'house', deep]);
+  });
+  const through = space.occupied(me.x, me.z, 0.15, 0.5, 1.5);
+  return { reach: camera.reach, inside, through, down: me.down, y: me.y };
+})()"""
+
+
+async def watch(page, seconds, every=0.05):
+    seen = []
+    for _ in range(round(seconds / every)):
+        await page.wait_for_timeout(every * 1000)
+        seen.append(await page.evaluate(SEEN))
+    return seen
+
+
+async def feel(browser, url):
+    page = await browser.new_page(viewport=SMALL)
+    await load(page, url)
+    await play(page)
+    await page.evaluate(WALL_AHEAD)
+    await page.wait_for_timeout(300)
+    await page.keyboard.down("Shift")
+    await page.keyboard.down("w")
+    seen = await watch(page, 1)
+    await page.keyboard.press(" ")
+    leap = await watch(page, 0.8)
+    seen += leap + await watch(page, 2)
+    assert max(p["y"] for p in leap) - min(p["y"] for p in leap) > 0.3, "Space jumps"
+    assert not any(p["through"] for p in seen), "you never pass through a wall, a tree or a table"
+    await page.keyboard.up("w")
+    await page.evaluate(WALL_AHEAD)
+    await page.evaluate("""() => {
+      const { me } = __o.play;
+      Object.assign(me, { bike: true, electric: true, charge: 1, vx: Math.sin(me.yaw) * 9, vz: Math.cos(me.yaw) * 9 });
+    }""")
+    await page.keyboard.down("w")
+    await page.wait_for_function("__o.pl.down > 0", timeout=5000)
+    fell = await page.evaluate("performance.now()")
+    seen += await watch(page, 0.8)
+    await page.wait_for_function("__o.pl.down === 0", timeout=5000)
+    up = (await page.evaluate("performance.now()") - fell) / 1000
+    await page.keyboard.up("w")
+    await page.keyboard.up("Shift")
+    print("up again after", round(up, 2), "s, camera reach", round(min(p["reach"] for p in seen), 2), "m at least")
+    assert up < 2.6, f"up again soon: {up}"
+    assert not (await page.evaluate(WHERE))["bike"], "a crash throws you off"
+    away = await page.evaluate("Math.hypot(__o.play.loose().x - __o.pl.x, __o.play.loose().z - __o.pl.z)")
+    print("the bike lies", round(away, 1), "m away")
+    assert away < 6, "your bike lies there"
+    assert not any(p["inside"] for p in seen), [p for p in seen if p["inside"]]
+    assert not page.problems, page.problems
+    await page.close()
+
+
+PARTS = {"ride": ride, "feel": feel, "tabs": tabs, "tram": tram, "blocked": blocked}
 
 
 async def main(names):

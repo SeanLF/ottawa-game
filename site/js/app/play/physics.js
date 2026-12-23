@@ -6,7 +6,7 @@ const TRAM = 16;
 const ALL = GROUND | WALL | THING | ME | TRAM;
 const groups = (is, meets) => ((is << 16) | meets) >>> 0;
 
-const REACH = 120;
+const REACH = 70;
 const TILE = 16;
 const TILES_OUT = 72;
 const REFRESH = 10;
@@ -24,12 +24,13 @@ export async function loadPhysics() {
   return (city) => makePhysics(R, city);
 }
 
-function makePhysics(R, { obstaclesNear, ground }) {
+function makePhysics(R, { solids, ground }) {
   const world = new R.World({ x: 0, y: GRAVITY, z: 0 });
   const walls = new Map();
   const tiles = new Map();
   let queue = [];
   let from = null;
+  let planned = 0;
   let ms = 0;
   let streamMs = 0;
 
@@ -69,14 +70,17 @@ function makePhysics(R, { obstaclesNear, ground }) {
     return body;
   });
 
-  const wall = (o) =>
-    world.createCollider(
-      R.ColliderDesc.cuboid(o.l / 2, o.height / 2, o.d / 2)
-        .setTranslation(o.x, o.height / 2, o.z)
-        .setRotation(turned(-Math.atan2(o.sin, o.cos)))
+  const wall = ({ x, z, r, l, d, sin, cos, low, high }) => {
+    const tall = (high - low) / 2;
+    const shape = l === undefined ? R.ColliderDesc.cylinder(tall, r) : R.ColliderDesc.cuboid(l, tall, d);
+    return world.createCollider(
+      shape
+        .setTranslation(x, ground(x, z) + low + tall, z)
+        .setRotation(turned(-Math.atan2(sin ?? 0, cos ?? 1)))
         .setFriction(0.4)
         .setCollisionGroups(groups(WALL, THING | ME)),
     );
+  };
   const tile = ({ x, z }) => {
     const n = TILE + 1;
     const heights = new Float32Array(n * n);
@@ -90,11 +94,12 @@ function makePhysics(R, { obstaclesNear, ground }) {
     );
   };
 
-  function plan(x, z) {
+  function plan(x, z, version) {
     from = [x, z];
+    planned = version;
     const want = new Map();
-    const far = (o) => Math.hypot(o.x - x, o.z - z);
-    for (const o of obstaclesNear(x, z, REACH)) want.set(o.id, { o, at: walls, make: wall, d: far(o) });
+    const far = (o) => Math.hypot(o.x - x, o.z - z) - o.r;
+    for (const o of solids(x, z, REACH)) want.set(o, { o, at: walls, make: wall, d: far(o) });
     const wide = Math.ceil(TILES_OUT / TILE);
     const [cx, cz] = [Math.floor(x / TILE), Math.floor(z / TILE)];
     for (let i = -wide; i <= wide; i++)
@@ -119,7 +124,7 @@ function makePhysics(R, { obstaclesNear, ground }) {
     me.fall = Math.max(-20, (me.fall ?? 0) + GRAVITY * dt);
     legs.computeColliderMovement(feet, { x: me.vx * dt, y: me.fall * dt, z: me.vz * dt }, undefined, groups(ME, ALL));
     const by = legs.computedMovement();
-    if (legs.computedGrounded()) me.fall = 0;
+    if (me.fall < 0 && legs.computedGrounded()) me.fall = 0;
     me.x += by.x;
     me.z += by.z;
     me.y = Math.max(me.y + by.y, ground(me.x, me.z));
@@ -138,9 +143,9 @@ function makePhysics(R, { obstaclesNear, ground }) {
       colliders: world.colliders.len(),
       waiting: queue.length,
     }),
-    stream(x, z) {
+    stream(x, z, version = 0) {
       const start = performance.now();
-      if (!from || Math.hypot(x - from[0], z - from[1]) > REFRESH) plan(x, z);
+      if (!from || version !== planned || Math.hypot(x - from[0], z - from[1]) > REFRESH) plan(x, z, version);
       while (queue.length && performance.now() - start < BUDGET_MS) {
         const [id, { at, make, o, gone }] = queue.pop();
         if (gone) {
@@ -186,12 +191,13 @@ function makePhysics(R, { obstaclesNear, ground }) {
       }
       ms += (performance.now() - start - ms) * 0.05;
     },
-    add({ shape, size, mass, bounce = 0.2, rub = 0.7, drag = 0.1 }, at, v, yaw = 0) {
+    add({ shape, size, mass, bounce = 0.2, rub = 0.7, drag = 0.1 }, at, v, yaw = 0, spin = null) {
       const body = world.createRigidBody(
         R.RigidBodyDesc.dynamic()
           .setTranslation(at.x, at.y, at.z)
           .setRotation(turned(yaw))
           .setLinvel(v?.x ?? 0, v?.y ?? 0, v?.z ?? 0)
+          .setAngvel(spin ?? { x: 0, y: 0, z: 0 })
           .setLinearDamping(drag)
           .setAngularDamping(drag * 2)
           .setCcdEnabled(shape === 'ball'),

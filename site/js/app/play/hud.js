@@ -10,11 +10,14 @@ const LESSONS = {
     ['walk', 'W A S D', 'Walk', 2.5],
     ['look', 'Mouse', 'Look around', 1.2],
     ['run', 'Shift', 'Run', 1.5],
+    ['jump', 'Space', 'Jump', 0.8],
   ],
   bike: [
     ['pedal', 'W A S D', 'Ride', 3],
     ['push', 'Shift', 'Push hard', 2],
-    ['brake', 'Space', 'Brake', 0.6],
+    ['brake', 'S', 'Brake, and slide in a turn', 0.8],
+    ['jump', 'Space', 'Hop', 1.4],
+    ['lift', 'C', 'Hold for a wheelie', 1.5],
   ],
   tram: [['look', 'Mouse', 'Look around', 1.2]],
 };

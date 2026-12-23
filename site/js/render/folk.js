@@ -10,6 +10,7 @@ const GUESTS = 42;
 const BIKES = 200;
 const CLOSE = 45;
 const METRES_A_RADIAN = 0.75;
+const REAR = 0.58;
 const { hypot, min, sin, cos, atan2, PI } = Math;
 const smooth = (t) => t * t * (3 - 2 * t);
 
@@ -124,10 +125,13 @@ export function makeFolk(scene, cam, kit, phone) {
       },
     },
     person: (seed) => kit.actor(seed, { who: 'adult' }),
-    ride(rig, x, y, z, yaw, lean, turn, colour, n) {
-      rig.stand(x, y, z, yaw, lean).pose('ride', turn / (2 * PI));
-      root.position.set(x, y, z);
-      root.rotation.set(0, yaw, lean, 'YXZ');
+    body: people.body,
+    limp: people.limp,
+    ride(rig, x, y, z, yaw, lean, turn, colour, n, pitch = 0) {
+      const [back, up] = [REAR * (1 - cos(pitch)), REAR * sin(pitch)];
+      rig.stand(x - sin(yaw) * back, y + up, z - cos(yaw) * back, yaw, lean).pose('ride', turn / (2 * PI));
+      root.position.set(rig.x, rig.y, rig.z);
+      root.rotation.set(-pitch, yaw, lean, 'YXZ');
       root.scale.setScalar(rig.scale * (rig.about.tall < 1.6 ? 0.8 : 1));
       root.updateMatrixWorld(true);
       bikes.put(root.matrixWorld, colour, root.position.distanceTo(cam.position));

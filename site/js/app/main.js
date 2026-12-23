@@ -115,6 +115,7 @@ async function start() {
     play: makePlay({
       G,
       world,
+      landmarks: L.landmarks,
       scene,
       cam,
       el,
