@@ -77,7 +77,7 @@ export function makePlay({
 }) {
   const { traffic, B, lots, folk } = world;
   const snowy = () => uSnow.value > 0.5;
-  const city = makeCity({ G, lots, lines: traffic.lines, snowy });
+  const city = makeCity({ G, lots, lines: traffic.lines, land: world.land, snowy });
   const docks = makeDocks({ blocks: B, open: city.open, now });
   const beam = makeBeam(scene);
   const drawDocks = makeDockStands(scene);
@@ -622,7 +622,7 @@ export function makePlay({
       return STEER.includes(key);
     },
     update(dt) {
-      city.look(me.x, me.z);
+      if (city.look(me.x, me.z, me.y)) mover.reground();
       around.look(me.x, me.z, SOLID);
       changeSeason();
       mover.stream(me.x, me.z, around.version);

@@ -8,6 +8,7 @@ const groups = (is, meets) => ((is << 16) | meets) >>> 0;
 
 const REACH = 70;
 const TILE = 16;
+const UNEVEN = 0.4;
 const TILES_OUT = 72;
 const REFRESH = 10;
 const BUDGET_MS = 1.6;
@@ -81,13 +82,22 @@ function makePhysics(R, { solids, ground }) {
         .setCollisionGroups(groups(WALL, THING | ME)),
     );
   };
-  const tile = ({ x, z }) => {
-    const n = TILE + 1;
+  function measure({ x, z }, cells) {
+    const n = cells + 1;
+    const step = TILE / cells;
     const heights = new Float32Array(n * n);
     for (let col = 0; col < n; col++)
-      for (let row = 0; row < n; row++) heights[col * n + row] = ground(x + col, z + row);
+      for (let row = 0; row < n; row++) heights[col * n + row] = ground(x + col * step, z + row * step);
+    return heights;
+  }
+  const tile = ({ x, z }) => {
+    const rough = measure({ x, z }, TILE);
+    const even = Math.max(...rough) - Math.min(...rough) < UNEVEN;
+    const cells = even ? TILE : TILE * 2;
+    const heights = even ? rough : measure({ x, z }, cells);
+    const size = { x: TILE, y: 1, z: TILE };
     return world.createCollider(
-      R.ColliderDesc.heightfield(TILE, TILE, heights, { x: TILE, y: 1, z: TILE }, R.HeightFieldFlags.FIX_INTERNAL_EDGES)
+      R.ColliderDesc.heightfield(cells, cells, heights, size, R.HeightFieldFlags.FIX_INTERNAL_EDGES)
         .setTranslation(x + TILE / 2, 0, z + TILE / 2)
         .setFriction(0.8)
         .setCollisionGroups(groups(GROUND, THING | ME)),
@@ -124,10 +134,11 @@ function makePhysics(R, { solids, ground }) {
     me.fall = Math.max(-20, (me.fall ?? 0) + GRAVITY * dt);
     legs.computeColliderMovement(feet, { x: me.vx * dt, y: me.fall * dt, z: me.vz * dt }, undefined, groups(ME, ALL));
     const by = legs.computedMovement();
-    if (me.fall < 0 && legs.computedGrounded()) me.fall = 0;
     me.x += by.x;
     me.z += by.z;
-    me.y = Math.max(me.y + by.y, ground(me.x, me.z));
+    const floor = ground(me.x, me.z);
+    if (me.fall < 0 && (legs.computedGrounded() || me.y + by.y <= floor)) me.fall = 0;
+    me.y = Math.max(me.y + by.y, floor);
     me.vx = by.x / dt;
     me.vz = by.z / dt;
     walker.setNextKinematicTranslation({ x: me.x, y: me.y + WALKER.up, z: me.z });

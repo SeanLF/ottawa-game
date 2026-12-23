@@ -137,6 +137,7 @@ export async function makeWorld({ G, HL, D, L, fabrics, trades, plan, stage, pho
     edge,
     folk,
     hills,
+    land,
     landmarks,
     overlay,
     placed,
