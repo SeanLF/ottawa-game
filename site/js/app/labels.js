@@ -11,7 +11,7 @@ const stationRank = (G, name) => {
   return on.some((m) => m.s[0] === name || m.s.at(-1) === name) ? 4.2 : 4;
 };
 
-export const makeLabels = ({ G, HL, height }) => [
+export const makeLabels = ({ G, HL, L, height }) => [
   ['Parliament', 0, -40, 110, 3],
   ['Hull', -1150, -420, 40, 3],
   ['Centretown', 250, 1150, 45, 2],
@@ -32,10 +32,8 @@ export const makeLabels = ({ G, HL, height }) => [
   ['Greenbelt farms', -7400, 11600, 20, 3, 'g'],
   ['Greenbelt farms', 9600, 6600, 20, 3, 'g'],
   ['Ottawa River', -5600, 1600, 5, 3, 'w'],
-  ['Château Laurier', 330, -95, 62, 0],
   ['Union Station', 480, 20, 40, 0],
-  ['National Gallery', 60, -520, 35, 0],
-  ['Museum of History', -800, -560, 40, 0],
+  ...L.landmarks.filter((l) => l.view && l.name !== 'Union Station').map((l) => [l.name, l.x, l.z, l.height + 6, 0]),
   ['Rideau Canal', 1150, 1750, 10, 1, 'w'],
   ...RAIL.map((l) => {
     const k = l[0].startsWith('King') ? 5 : 4;
