@@ -66,19 +66,20 @@ export function makeNearTrees(trees) {
       R2 = R * R;
     for (const q of trees.userData.cells.values()) {
       if (Math.abs(q.cx - c.x) > 250 + R || Math.abs(q.cz - c.z) > 250 + R) continue;
-      const a = q.pair[0].geometry.attributes.aT.array;
+      const { aT, aY } = q.pair[0].geometry.attributes;
+      const a = aT.array;
       for (let i = 0; i < a.length; i += 4) {
         const d = (a[i] - c.x) ** 2 + (a[i + 1] - c.z) ** 2,
           ty = Math.floor(a[i + 3]),
           r = a[i + 3] - ty;
-        if (d < R2 && !(ty > 1 && r < 0.421)) L.push([d, a[i], a[i + 1], a[i + 2], r, ty]);
+        if (d < R2 && !(ty > 1 && r < 0.421)) L.push([d, a[i], a[i + 1], a[i + 2], r, ty, aY ? aY.array[i / 4] : 0.2]);
       }
     }
     L.sort((a, b) => a[0] - b[0]);
     let rad = R;
     if (L.length > 3800) rad = Math.sqrt(L[3800][0]) - 0.01;
     const n = new Uint16Array(18);
-    for (const [d, x, z, s, r, ty] of L) {
+    for (const [d, x, z, s, r, ty, y] of L) {
       if (d >= rad * rad) break;
       const sp = ty === 1 ? (r < 0.6 ? 1 : 0) : ty > 1 ? (r < 0.7 ? 0 : 2) : r < 0.4 ? 0 : r < 0.7 ? 1 : 2,
         l = d < 38 ** 2 ? 0 : d < 120 ** 2 ? 1 : 2;
@@ -103,7 +104,7 @@ export function makeNearTrees(trees) {
                 ? LOCUST[((r * 311) % 3) | 0]
                 : SUMMER[((r * 311) % 3) | 0];
       Q.setFromAxisAngle(UP, r * 6.28);
-      M.compose(P.set(x, 0.2, z), Q, S.set(h, h * (0.92 + ((r * 23) % 1) * 0.2), h));
+      M.compose(P.set(x, y, z), Q, S.set(h, h * (0.92 + ((r * 23) % 1) * 0.2), h));
       e.m.setMatrixAt(i, M);
       e.d.setXYZW(i, J[0] * v, J[1] * v, J[2] * v, sp + ((r * 61) % 1) * 0.99);
     }

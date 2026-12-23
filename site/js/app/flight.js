@@ -62,8 +62,9 @@ export function makeFlight({ cam, el, calm, height }) {
         return;
       }
       ctl.update(dt);
-      ctl.target.y = Math.max(0, Math.min(200, ctl.target.y));
-      cam.position.y = Math.max(cam.position.y, 12, height(cam.position.x, cam.position.z) + 8);
+      ctl.target.y = Math.max(Math.min(0, height(ctl.target.x, ctl.target.z)), Math.min(200, ctl.target.y));
+      const floor = height(cam.position.x, cam.position.z);
+      cam.position.y = Math.max(cam.position.y, floor + (floor < 0 ? 3 : floor > 4 ? 8 : 12));
     },
     get reach() {
       return cam.position.distanceTo(fly ? aim : ctl.target);

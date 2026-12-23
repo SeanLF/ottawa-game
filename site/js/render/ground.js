@@ -13,8 +13,6 @@ import {
   sin,
   smoothstep,
   step,
-  time,
-  transformNormalToView,
   vec2,
   vec3,
 } from 'three/tsl';
@@ -123,32 +121,6 @@ export function makeGround(G, blocks, squares) {
   g.add(flatMesh(blocks, 0.26, std(grass)));
   g.add(flatMesh(squares, 0.27, std(paveN)));
   g.add(walls(G.land, -7, 0.14, std(snowOn(mix(rgb('#9b8f7d'), rgb('#b3a892'), n3), 0.3))));
-  // water, and ice in winter
-  const w = new THREE.MeshStandardNodeMaterial({ metalness: 0 });
-  const wave = (p) =>
-      sin(p.x.mul(0.21).add(time.mul(0.9)))
-        .add(sin(p.y.mul(0.27).sub(time.mul(0.7)).add(p.x.mul(0.08))))
-        .add(noise(p.mul(0.35).add(time.mul(0.35))).mul(2.4)),
-    e = 0.8;
-  const fade = float(1)
-    .sub(smoothstep(300, 2600, d))
-    .mul(float(1).sub(uSnow))
-    .mul(0.055)
-    .add(0.004);
-  const h0 = wave(xz),
-    hx = wave(xz.add(vec2(e, 0))),
-    hz = wave(xz.add(vec2(0, e)));
-  w.normalNode = transformNormalToView(vec3(h0.sub(hx).mul(fade), 1, h0.sub(hz).mul(fade)).normalize());
-  w.colorNode = mix(
-    mix(rgb('#0d3a4c'), rgb('#17596a'), noise(xz.mul(0.0016))),
-    mix(rgb('#b8cfdc'), rgb('#e8eff4'), smoothstep(0.35, 0.7, n1.add(n2.mul(0.3)))),
-    uSnow,
-  );
-  w.roughnessNode = mix(float(0.14), float(0.5), uSnow);
-  const wm = new THREE.Mesh(new THREE.PlaneGeometry(120000, 120000).rotateX(-Math.PI / 2), w);
-  wm.position.y = -3.2;
-  wm.receiveShadow = true;
-  g.add(wm);
   // far country, so the world has a horizon
   const _ring = new THREE.Mesh(new THREE.RingGeometry(11500, 90000, 4, 1).rotateX(-Math.PI / 2), std(farm)); // replaced by a frame below
   const fr = [-23000, -14500, 23000, 22000],
