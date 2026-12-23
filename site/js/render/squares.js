@@ -1,9 +1,14 @@
 import { mix, positionGeometry, step, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { rng } from '../core/geom.js';
+import { box, round } from '../core/space.js';
 import { rgb, std } from './tsl.js';
 
-export function makeLife(B) {
+const STALL = (x, z, yaw) => [box(x, z, yaw, 3.4, 1.6, 1), box(x, z, yaw, 4.2, 3.2, 3.4, 2.2)];
+const BROLLY = (x, z) => [round(x, z, 0.8, 0.8), round(x, z, 2, 3.1, 2.2)];
+const PLAY = (x, z) => [round(x, z, 6, 0.1), round(x + 2.4, z + 1, 1.7), round(x - 2.4, z - 1, 1.6, 2.4)];
+
+export function makeLife(B, placed) {
   const mk = (geo, node, L) => {
     const m = new THREE.InstancedMesh(geo, std(node, 0.7), L.length || 1),
       M = new THREE.Matrix4(),
@@ -43,10 +48,13 @@ export function makeLife(B) {
             px = x + u * Math.cos(a) - v * Math.sin(a),
             pz = z + u * Math.sin(a) + v * Math.cos(a);
           if (!B.inside(b, px, pz, 3)) continue;
-          (R() < 0.55 ? stalls : brolly).push([px, pz, -a, 1, pick(R)]);
+          const stall = R() < 0.55;
+          const colour = pick(R);
+          if (!placed.claim(stall ? STALL(px, pz, -a) : BROLLY(px, pz), 0.5)) continue;
+          (stall ? stalls : brolly).push([px, pz, -a, 1, colour]);
         }
     } else if (t < 3 && (t === 1 || R() < 0.45)) {
-      if (!B.inside(b, x, z, t ? 8 : 19)) continue;
+      if (!B.inside(b, x, z, t ? 8 : 19) || !placed.claim(PLAY(x, z))) continue;
       const a = R() * 6.28;
       sand.push([x, z, a, 1, '#ecd9a8']);
       dome.push([x + 2.4, z + 1, a, 1, pick(R)]);

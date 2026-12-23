@@ -117,13 +117,16 @@ async function start() {
       world,
       scene,
       cam,
+      el,
+      calm,
       flight,
-      pointer,
       placeName: (x, z) => nearestPlace(places, x, z),
       now: () => T,
       ...{ book, towns },
       hour: () => hour,
       night: () => setTime('twilight'),
+      openMap: minimap.open,
+      leave: () => setMode('city'),
     }),
   };
   let mode = 'map';
@@ -183,11 +186,10 @@ async function start() {
     lines: () => showLines(!overlay.over.visible),
     help: (b) => flip(b, overlay.help, 'visible'),
     names: (b) => flip(b, labels, 'on'),
-    ultra: () => stage.setUltra(!quality.ultra),
+    ultra: () => stage.setUltra(!quality.ultra, true),
     about: () => $('#info').showModal(),
     done: () => $('#info').close(),
     cx: card.hide,
-    hop: () => modes.play.hop(),
   };
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button');

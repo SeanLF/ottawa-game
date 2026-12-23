@@ -1,7 +1,7 @@
 #game{position:fixed;inset:0;pointer-events:none;z-index:3;font-size:15px;line-height:1.35}
 #game>*{pointer-events:auto}
 #game button{white-space:normal}
-#game .gm-line{position:absolute;left:16px;top:56px;display:flex;align-items:center;gap:12px;min-height:38px;padding:4px 14px;border-radius:8px;background:#10222ee0;color:#fff;font-size:16px}
+#game .gm-line{position:absolute;left:122px;top:14px;display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 16px;border-radius:22px;background:#10222ee0;color:#fff;font-size:16px}
 .gm-line b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
 .gm-legs{width:76px;height:8px;border-radius:4px;background:#ffffff33;overflow:hidden}
 .gm-legs i{display:block;height:100%;background:#a5d46a;transition:width .3s}
@@ -13,7 +13,7 @@
 .gm-eyes.fade i.on{animation:gm-fade 1.2s infinite alternate}
 .gm-seen{font-size:13px;color:#cfe0e8}
 @keyframes gm-fade{to{opacity:.25}}
-.gm-card{position:absolute;left:16px;bottom:84px;width:338px;background:#f6f4ee;color:#10222e;border-radius:12px;box-shadow:0 4px 20px #0007;padding:14px;display:grid;gap:7px;color-scheme:light}
+.gm-card{position:absolute;left:16px;bottom:64px;width:338px;background:#f6f4ee;color:#10222e;border-radius:12px;box-shadow:0 4px 20px #0007;padding:14px;display:grid;gap:7px;color-scheme:light}
 .gm-card p{margin:0}
 .gm-who span{color:#4c606b;font-size:14px}
 .gm-say{font-size:17px;line-height:1.38;padding-bottom:4px}
@@ -45,18 +45,14 @@
 #game .gm-book .gm-again{margin-top:18px;background:none;color:#8c2b17;box-shadow:inset 0 0 0 1px #8c2b17}
 #tags .says{white-space:normal;width:max-content;max-width:250px;background:#fffdf6;color:#10222e;font-weight:500;font-size:15px;line-height:1.3;padding:6px 10px;border-radius:9px;box-shadow:0 2px 10px #0006}
 #tags .name{background:#10222ec4}
-#keys{left:368px;right:272px;transform:none;width:fit-content;margin-inline:auto;white-space:normal}
-#keys button{white-space:nowrap}
-body[data-mode=play] #top p{display:none}
-body[data-mode=play] #go{width:120px}
 #fade{position:fixed;inset:0;background:#0d161c;color:#fff;display:grid;place-content:center;text-align:center;font-size:24px;font-weight:600;padding:24px;opacity:0;pointer-events:none;transition:opacity .35s;z-index:4}
 #fade.on{opacity:1}
-@media(max-width:1300px){#keys{left:12px;right:12px}.gm-card{bottom:136px}}
 @media(max-width:900px){.gm-toasts{top:190px}}
 @media(max-width:760px),(pointer:coarse) and (max-height:820px){
-#game .gm-line{left:12px;top:46px;padding:4px 10px;gap:9px}
-.gm-legs{width:52px}
-.gm-card{left:10px;right:158px;width:auto;bottom:136px;padding:10px;gap:6px}
+#game .gm-line{left:118px;padding:4px 12px;gap:8px}
+.gm-legs{width:34px}
+.gm-seen,.gm-eyes.l0{display:none}
+.gm-card{left:10px;right:10px;width:auto;bottom:128px;padding:10px;gap:6px}
 .gm-say{font-size:15px}
 .gm-who span,.gm-card kbd,.gm-card small{display:none}
 #game .gm-card button{font-size:15px;min-height:44px}

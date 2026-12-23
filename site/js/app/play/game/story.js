@@ -398,17 +398,21 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
     offers() {
       if (busy || game.state.stop) return [];
       if (chore) return chore.offers(me);
-      if (me.tram) return unpaid ? [['f', 'pay the fare after all', payLate]] : [];
+      if (me.tram) return unpaid ? [['f', 'pay the fare after all', payLate, { short: 'Pay' }]] : [];
       const out = [];
       const c = cast.near(me.x, me.z, TALK, (p) => book.people[p.id] && !p.bike);
       const slow = hypot(me.vx, me.vz) < 4;
       if (c && slow && !(game.state.job && cardOf(book, game.state, town())?.kind === 'talk'))
-        out.push(['e', `talk to ${c.name}`, () => talk(c)]);
+        out.push([
+          ...['e', `talk to ${c.name}`, () => talk(c)],
+          { kind: 'talk', short: 'Talk', at: [c.x, city.ground(c.x, c.z) + 1.5, c.z] },
+        ]);
       return out;
     },
     more() {
       const s = !me.bike && !menu && places.stationNear(me.x, me.z, STATION);
-      return s ? [['e', `metro, ${s.name}`, () => platform(s)]] : [];
+      const at = s && [s.x, city.ground(s.x, s.z) + 2.4, s.z];
+      return s ? [['e', `metro, ${s.name}`, () => platform(s), { kind: 'metro', short: 'Metro', at }]] : [];
     },
     fare(kind, pays) {
       if (!pays) {
