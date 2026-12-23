@@ -24,7 +24,7 @@ import {
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { SunLight } from 'three/addons/lights/SunLight.js';
 import { SunLightNode } from 'three/addons/lights/SunLightNode.js';
-import { cityUniforms } from './uniforms.js';
+import { cityUniforms } from '../../render/uniforms.js';
 
 // Atmospheric sky, environment lighting, sunlight and time-of-day presets.
 

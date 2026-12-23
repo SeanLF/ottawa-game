@@ -13,7 +13,10 @@ import {
   cameraPosition,
   attribute,
 } from 'three/tsl';
-import { rgb, noise, std, snowOn, gunzip, treeInstances, rng } from './city.js';
+import { rgb, noise, std, snowOn } from './tsl.js';
+import { gunzip } from '../core/bytes.js';
+import { rng } from '../core/geom.js';
+import { treeInstances } from './trees.js';
 import { uFall, uSnow } from './uniforms.js';
 export async function makeHills(H, phone) {
   const [X0, Z0, ST, NX, NZ] = H.o,

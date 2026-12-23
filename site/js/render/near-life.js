@@ -2,10 +2,10 @@
 import * as THREE from 'three/webgpu';
 import { attribute } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { createLeafAtlas, buildTreeGeometries } from './trees.js';
-import { createTreeMaterial } from './tsl-materials.js';
-import { PersonCrowd, PersonRig } from './pedestrians.js';
-import { prand } from './random.js';
+import { createLeafAtlas, buildTreeGeometries } from '../vendor/slop/trees.js';
+import { createTreeMaterial } from '../vendor/slop/tsl-materials.js';
+import { PersonCrowd, PersonRig } from '../vendor/slop/pedestrians.js';
+import { prand } from '../vendor/slop/random.js';
 import { uNearTrees, uNearFolk } from './uniforms.js';
 
 const SUMMER = [

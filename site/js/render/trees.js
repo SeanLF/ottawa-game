@@ -1,0 +1,291 @@
+import * as THREE from 'three/webgpu';
+import {
+  Fn,
+  attribute,
+  cos,
+  float,
+  floor,
+  fract,
+  length,
+  max,
+  mix,
+  positionGeometry,
+  sin,
+  smoothstep,
+  step,
+  time,
+  transformNormalToView,
+  varying,
+  vec3,
+} from 'three/tsl';
+import { uSnow, uFall, uSpring, uNearTrees } from './uniforms.js';
+import { rng } from '../core/geom.js';
+import { rgb } from './tsl.js';
+
+export function treeGeo(lod) {
+  const P = [],
+    N = [],
+    K = [],
+    I = [],
+    add = (geo, k, x, y, z, sx, sy) => {
+      geo = geo.index ? geo.toNonIndexed() : geo;
+      geo.scale(sx, sy, sx).translate(x, y, z);
+      geo.computeVertexNormals();
+      const p = geo.attributes.position,
+        n = geo.attributes.normal;
+      for (let i = 0; i < p.count; i++) {
+        P.push(p.getX(i), p.getY(i), p.getZ(i));
+        const nx = p.getX(i) - x,
+          ny = p.getY(i) - y + 0.5,
+          nz = p.getZ(i) - z,
+          l = Math.hypot(nx, ny, nz) || 1;
+        N.push(...(k ? [nx / l, ny / l, nz / l] : [n.getX(i), n.getY(i), n.getZ(i)]));
+        K.push(k);
+      }
+    };
+  if (lod === 1) {
+    add(new THREE.CylinderGeometry(0.2, 0.3, 4.4, 3, 1, true), 0, 0, 2.2, 0, 1, 1);
+    add(new THREE.IcosahedronGeometry(1, 0), 1, 0, 7, 0, 3.9, 3.8);
+    add(new THREE.OctahedronGeometry(1, 0), 1, 1.7, 5.4, 0.7, 2.6, 2.4);
+  } else if (lod === 0) {
+    add(new THREE.CylinderGeometry(0.16, 0.3, 4.4, 5, 1, true), 0, 0, 2.2, 0, 1, 1);
+    add(new THREE.IcosahedronGeometry(1, 1), 1, 0, 7.2, 0, 3.6, 3.5);
+    add(new THREE.IcosahedronGeometry(1, 1), 1, 1.9, 5.6, 1, 2.3, 2.1);
+    add(new THREE.IcosahedronGeometry(1, 1), 1, -1.6, 5.9, -1.3, 2.5, 2.2);
+  } else add(new THREE.OctahedronGeometry(1, 0), 1, 0, 6, 0, 4.2, 5);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('leaf', new THREE.Float32BufferAttribute(K, 1));
+  return g;
+}
+
+export function treeMat(raised) {
+  const mat = new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.9 }),
+    A = attribute('aT', 'vec4'),
+    leaf = attribute('leaf', 'float'),
+    p = positionGeometry; // x, z, scale, type+rand
+  const r = fract(A.w),
+    ty = floor(A.w),
+    con = step(1.5, ty).mul(step(r, 0.42)),
+    Sz = A.z.mul(max(con, step(uNearTrees.z, length(A.xy.sub(uNearTrees.xy))))); // some of the wild trees are pines
+  const ca = cos(r.mul(6.28)),
+    sa = sin(r.mul(6.28)),
+    taper = mix(float(1), max(float(1.25).sub(p.y.div(10)), 0.05), con);
+  const lump = sin(p.x.mul(2.1).add(r.mul(40)))
+      .mul(sin(p.y.mul(1.9).add(r.mul(17))))
+      .mul(sin(p.z.mul(2.3)))
+      .mul(0.42)
+      .mul(leaf),
+    q = p.add(attribute('normal', 'vec3').mul(lump));
+  const sway = sin(time.mul(0.9).add(A.x.mul(0.05)).add(r.mul(6)))
+    .mul(q.y.mul(q.y))
+    .mul(0.0011);
+  mat.positionNode = vec3(
+    A.x.add(q.x.mul(ca).sub(q.z.mul(sa)).mul(taper).mul(Sz)).add(sway),
+    q.y
+      .mul(Sz)
+      .mul(mix(float(1), float(1.35), con))
+      .add(raised ? attribute('aY', 'float') : 0.2),
+    A.y.add(q.x.mul(sa).add(q.z.mul(ca)).mul(taper).mul(Sz)),
+  );
+  const nn = attribute('normal', 'vec3');
+  mat.normalNode = transformNormalToView(
+    varying(vec3(nn.x.mul(ca).sub(nn.z.mul(sa)), nn.y, nn.x.mul(sa).add(nn.z.mul(ca)))).normalize(),
+  );
+  const vr = varying(r),
+    vcon = varying(con),
+    vty = varying(ty),
+    vleaf = varying(leaf),
+    vy = varying(p.y);
+  mat.colorNode = Fn(() => {
+    const green = mix(rgb('#38602a'), rgb('#6f8c3a'), vr),
+      pine = rgb('#24492f');
+    const fall = mix(
+      mix(rgb('#c4391d'), rgb('#e08a1e'), fract(vr.mul(7.3))),
+      rgb('#d9b430'),
+      step(0.72, fract(vr.mul(3.1))),
+    );
+    const bloom = mix(rgb('#f3b9cb'), rgb('#fbe9ee'), fract(vr.mul(5.3))),
+      fresh = mix(green, rgb('#a9c25a'), 0.45);
+    const bare = mix(rgb('#6d5f55'), vec3(0.88, 0.92, 0.97), 0.55);
+    const l = mix(
+        mix(
+          mix(green, mix(fresh, bloom, step(0.58, fract(vr.mul(11.9))).mul(float(1).sub(step(1.5, vty)))), uSpring),
+          fall,
+          uFall.mul(step(0.12, fract(vr.mul(5.7)))),
+        ),
+        bare,
+        uSnow,
+      ),
+      lc = mix(l, mix(pine, vec3(0.8, 0.86, 0.9), uSnow.mul(smoothstep(4, 9, vy)).mul(0.7)), vcon);
+    return mix(rgb('#4d3d30'), lc.mul(smoothstep(1.5, 9, vy).mul(0.55).add(0.55)), vleaf);
+  })();
+  return mat;
+}
+
+export function treeInstances(l, y, cx, cz, rad, cy) {
+  // trees on a slope
+  RT ??= [treeGeo(1), treeGeo(2)];
+  RM ??= treeMat(true);
+  const at = new THREE.InstancedBufferAttribute(new Float32Array(l), 4),
+    ay = new THREE.InstancedBufferAttribute(new Float32Array(y), 1);
+  return RT.map((t) => {
+    const g = new THREE.InstancedBufferGeometry();
+    for (const n of ['position', 'normal', 'leaf']) g.setAttribute(n, t.attributes[n]);
+    g.setAttribute('aT', at);
+    g.setAttribute('aY', ay);
+    g.instanceCount = y.length;
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, cy, cz), rad);
+    const m = new THREE.Mesh(g, RM);
+    m.receiveShadow = true;
+    m.visible = false;
+    return m;
+  });
+}
+
+let RT, RM;
+
+export function makeTrees(D, G, treeBuf, B) {
+  const [ox, oz] = D.o,
+    tv = new DataView(treeBuf),
+    T = [treeGeo(0), treeGeo(1), treeGeo(2)],
+    group = new THREE.Group(),
+    cells = new Map(),
+    mat = treeMat(false);
+  const lists = new Map(),
+    push = (x, z, s, t) => {
+      const k = Math.floor((x - ox) / 500) * 128 + Math.floor((z - oz) / 500);
+      let a = lists.get(k);
+      if (!a) lists.set(k, (a = []));
+      a.push(x, z, s, t);
+    };
+  for (const [, from, n] of D.tc)
+    for (let i = 0; i < n; i++) {
+      const o = (from + i) * 6;
+      push(
+        tv.getUint16(o, true) / 2 + ox,
+        tv.getUint16(o + 2, true) / 2 + oz,
+        tv.getUint8(o + 5) / 100,
+        tv.getUint8(o + 4) + ((i * 0.6180339) % 1) * 0.99,
+      );
+    }
+  const R = rng(7),
+    inside = (P, x, z, m) => {
+      let c = false,
+        best = 1e9;
+      for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) {
+        const ax = P[j],
+          az = P[j + 1],
+          bx = P[i],
+          bz = P[i + 1];
+        if (bz > z !== az > z && x < ((ax - bx) * (z - bz)) / (az - bz) + bx) c = !c;
+        const dx = bx - ax,
+          dz = bz - az,
+          t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
+      }
+      return c && best > m;
+    };
+  for (let b = 0; b < B.n; b++) {
+    // street trees round every block, gardens inside
+    const P = B.ring(b),
+      park = B.park[b];
+    let x0 = 1e9,
+      x1 = -1e9,
+      z0 = 1e9,
+      z1 = -1e9,
+      area = 0;
+    for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) {
+      area += P[j] * P[i + 1] - P[i] * P[j + 1];
+      x0 = Math.min(x0, P[i]);
+      x1 = Math.max(x1, P[i]);
+      z0 = Math.min(z0, P[i + 1]);
+      z1 = Math.max(z1, P[i + 1]);
+    }
+    const sg = area > 0 ? 1 : -1,
+      square = park >= 2,
+      hole = park === 3 ? B.venue.get(b) : null;
+    let rest = 5;
+    for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) {
+      const dx = P[i] - P[j],
+        dz = P[i + 1] - P[j + 1],
+        L = Math.hypot(dx, dz) || 1;
+      let t = rest;
+      for (; t < L; t += 18)
+        push(
+          P[j] + (dx * t) / L + (dz / L) * 2 * sg,
+          P[j + 1] + (dz * t) / L - (dx / L) * 2 * sg,
+          0.62 + R() * 0.3,
+          1 + R() * 0.99,
+        );
+      rest = t - L;
+    }
+    const pw = B.paths[b],
+      onPath = (x, z) => {
+        if (pw)
+          for (let i = 0; i < pw.length; i += 2) if (Math.abs(pw[i] - x) + Math.abs(pw[i + 1] - z) < 6.5) return true;
+        return false;
+      };
+    const sp = square ? 17 : park ? 11 : 10,
+      n = ((x1 - x0) * (z1 - z0)) / sp / sp;
+    for (let i = 0; i < n; i++) {
+      const x = x0 + R() * (x1 - x0),
+        z = z0 + R() * (z1 - z0);
+      if (inside(P, x, z, park ? 3 : 17))
+        onPath(x, z) ||
+          (hole && Math.hypot(x - hole[2], z - hole[3]) < hole[4] + 5) ||
+          push(x, z, (park ? 0.8 : 0.62) + R() * 0.5, R() * 0.99);
+    }
+  }
+  let total = 0;
+  for (const [k, l] of lists) {
+    const cx = Math.floor(k / 128) * 500 + ox + 250,
+      cz = (k % 128) * 500 + oz + 250,
+      at = new THREE.InstancedBufferAttribute(new Float32Array(l), 4),
+      pair = [];
+    total += l.length / 4;
+    // shuffle so that a thinned-out cell stays evenly planted
+    const a = at.array;
+    for (let i = a.length / 4 - 1; i > 0; i--) {
+      const j = Math.floor(R() * (i + 1));
+      for (let q = 0; q < 4; q++) {
+        const t = a[i * 4 + q];
+        a[i * 4 + q] = a[j * 4 + q];
+        a[j * 4 + q] = t;
+      }
+    }
+    for (const t of T) {
+      const g = new THREE.InstancedBufferGeometry();
+      for (const n of ['position', 'normal', 'leaf']) g.setAttribute(n, t.attributes[n]);
+      g.setAttribute('aT', at);
+      g.instanceCount = l.length / 4;
+      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, 5, cz), 375);
+      const m = new THREE.Mesh(g, mat);
+      m.castShadow = m.receiveShadow = true;
+      m.visible = false;
+      group.add(m);
+      pair.push(m);
+    }
+    cells.set(k, { cx, cz, n: l.length / 4, pair });
+  }
+  group.userData = {
+    cells,
+    total,
+    update(cam, q) {
+      for (const c of cells.values()) {
+        const d = Math.hypot(
+            Math.max(0, Math.abs(cam.x - c.cx) - 250),
+            Math.max(0, Math.abs(cam.z - c.cz) - 250),
+            cam.y,
+          ),
+          l = d < 260 * q ? 0 : d < 1100 * q ? 1 : d < 12000 * q ? 2 : 3;
+        for (let i = 0; i < 3; i++) c.pair[i].visible = i === l;
+        c.pair[1].castShadow = d < 900 * q;
+        c.pair[2].castShadow = false;
+        c.pair[2].geometry.instanceCount = Math.round(c.n * (d > 6500 ? 0.4 : d > 3800 ? 0.7 : 1));
+      }
+    },
+  };
+  return group;
+}

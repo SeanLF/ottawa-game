@@ -7,3 +7,4 @@ build/
 shots/
 .claude/worktrees/
 .DS_Store
+ref/

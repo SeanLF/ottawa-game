@@ -31,7 +31,7 @@ import {
   step,
   smoothstep,
 } from 'three/tsl';
-import { uSnow } from './uniforms.js';
+import { uSnow } from '../../render/uniforms.js';
 const hash2D = Fn(([p]) => {
   return hashWrapped(fract(vec2(p).mul(1.0 / 1024.0)).mul(1024.0));
 }).setLayout({ name: 'hash2D', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
