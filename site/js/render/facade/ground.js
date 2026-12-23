@@ -67,7 +67,7 @@ function doorLeaf(lot, at, s, { x, y, wide, high, colour, amount, glazed, id, li
   lay(s, rgb('#b09a63'), set.mul(max(handle, slot)), { rough: 0.35, metal: 0.7 });
 }
 
-export function homeDoor(lot, at, s, cell, { trim, colour, unit }) {
+export function homeDoor(lot, at, s, cell, { trim, colour }) {
   const x = cell.x;
   const wide = lot.num('doorWidth', 0.01);
   const high = lot.num('doorHeight', 0.01);
@@ -75,7 +75,7 @@ export function homeDoor(lot, at, s, cell, { trim, colour, unit }) {
   const y = at.y.sub(plinth).toVar();
   const half = wide.mul(0.5);
   const fw = at.fw;
-  const id = vec2(at.seed.add(unit.mul(7.3)), 2.6);
+  const id = vec2(at.seed.add(cell.index.mul(7.3)), 2.6);
   const hood = rnd(id.x, 31);
   const surround = inBox(x, y, half.negate().sub(0.16), half.add(0.16), float(-0.05), high.add(0.16), fw);
   lay(s, trim, surround, { rough: 0.75 });
@@ -115,37 +115,19 @@ export function homeDoor(lot, at, s, cell, { trim, colour, unit }) {
   );
 }
 
-export function unitOf(cell) {
-  const count = max(floor(cell.bays.div(cell.every)), 1);
-  const unit = min(floor(cell.index.div(cell.every)), count.sub(1)).toVar();
-  const from = unit.mul(cell.every).mul(cell.bay);
-  const to = select(unit.greaterThan(count.sub(1.5)), cell.bays, unit.add(1).mul(cell.every)).mul(cell.bay);
-  const doorBay = unit.mul(cell.every).add(cell.door);
-  return {
-    unit,
-    x: cell.inner.sub(from.add(to).mul(0.5)).toVar(),
-    wide: to.sub(from).toVar(),
-    doorX: cell.inner.sub(doorBay.add(0.5).mul(cell.bay)).toVar(),
-    hasDoor: step(-0.5, cell.door),
-    isDoorBay: step(abs(cell.index.sub(doorBay)), 0.5)
-      .mul(step(-0.5, cell.door))
-      .toVar(),
-  };
-}
-
 export function shopfront(lot, at, s, cell, { trim, doorColour }) {
   const fw = at.fw;
   const use = (name) => select(lot.is('use', USES, name), 1, 0);
   const trading = max(max(use('shop'), use('food')), use('late')).toVar();
-  const { unit, x, wide, doorX, hasDoor } = unitOf(cell);
-  const id = vec2(at.seed.add(unit.mul(7.3)), 2.2).toVar();
+  const { shop, x, wide, doorX, hasDoor } = cell.unit;
+  const id = vec2(at.house.add(shop.mul(7.3)), 2.2).toVar();
   const a = rnd(id.x, 13.3).toVar();
   const b = rnd(id.x, 29.7).toVar();
   const head = lot.num('shopHead', 0.01).toVar();
   const band = lot.num('shopBand', 0.01).toVar();
   const riser = mix(lot.num('riser', 0.01), 0.25, use('lobby')).toVar();
   const half = wide.mul(0.5).toVar();
-  const own = mix(pickOf(a, paints), doorColour, step(unit, 0.5));
+  const own = mix(pickOf(a, paints), doorColour, step(shop, 0.5));
   const quiet = mix(trim.mul(0.55), rgb('#33383a'), 0.55);
   const paint = mix(quiet, own, trading).mul(at.noise.z.mul(0.3).add(0.78)).toVar();
   const y = at.y;
@@ -256,7 +238,7 @@ export function shopfront(lot, at, s, cell, { trim, doorColour }) {
 
 export function workshop(lot, at, s, cell, { trim, colour, pane }) {
   const fw = at.fw;
-  const { x, wide, hasDoor, unit } = unitOf(cell);
+  const { doorX: x, wide, hasDoor } = cell.unit;
   const head = lot.num('shopHead', 0.01).toVar();
   const span = wide.sub(0.44).toVar();
   const gate = min(3.2, span.mul(0.6)).mul(hasDoor).toVar();
@@ -281,25 +263,22 @@ export function workshop(lot, at, s, cell, { trim, colour, pane }) {
   const middle = cover(abs(x), -1, 0.018, fw.x).mul(hole);
   s.colour.mulAssign(not(middle.mul(0.7)));
   s.colour.mulAssign(not(hole.mul(cover(head.sub(at.y), 0, 0.22, fw.y)).mul(0.5)));
-  const rest = span.sub(gate).mul(0.5).toVar();
-  const lightWide = select(hasDoor.greaterThan(0.5), rest.sub(0.5), span.mul(0.8)).toVar();
-  const lightX = select(hasDoor.greaterThan(0.5), abs(x).sub(gate.add(rest).mul(0.5)), x).toVar();
-  const shown = select(hasDoor.greaterThan(0.5), step(1.2, rest), 1);
+  const clear = not(step(abs(x.sub(cell.x)), half.add(cell.bay.mul(0.36)).add(0.18)).mul(hasDoor));
   pane({
     works: true,
-    amount: shown,
-    dx: lightX,
+    amount: clear,
+    dx: cell.x,
     v: at.y,
-    wide: lightWide,
+    wide: cell.bay.mul(0.72),
     high: head.sub(RULES.WORKSHOP_SILL),
     sill: float(RULES.WORKSHOP_SILL),
-    id: vec2(at.seed.add(unit.mul(3.1)).add(x.sign()), 4.4),
+    id: vec2(at.seed.add(cell.index.mul(3.1)), 4.4),
   });
 }
 
 export function station(lot, at, s, cell) {
   const fw = at.fw;
-  const { x, wide } = unitOf(cell);
+  const { x, bay: wide } = cell;
   const head = lot.num('shopHead', 0.01);
   const half = wide.sub(0.44).mul(0.5);
   const hole = inBox(x, at.y, half.negate(), half, float(0), head, fw).toVar();

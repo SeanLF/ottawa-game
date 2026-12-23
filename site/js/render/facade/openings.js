@@ -21,6 +21,7 @@ import { rgb } from '../tsl.js';
 import { uSnow } from '../uniforms.js';
 import { cover, glow, inBox, lay, not, pulse, rnd } from './frame.js';
 import { drawPane } from './glass.js';
+import { unitIn } from './unit.js';
 
 const SNOW = vec3(0.86, 0.9, 0.96);
 const WOODEN = ['clapboard', 'board', 'timber'];
@@ -65,8 +66,10 @@ export function cellOf(lot, at) {
     .toVar();
   const loggia = bySide('loggia');
   const x = inner.sub(index.add(0.5).mul(bay)).toVar();
+  const front = isFace('front');
   return {
-    front: isFace('front'),
+    front,
+    unit: unitIn(lot, at, { front, bays, bay, inner, index }),
     party: isFace('party'),
     court,
     margin,
@@ -82,8 +85,6 @@ export function cellOf(lot, at) {
     dx: x.sub(shift).toVar(),
     wide,
     high: lot.holeHeight.mul(scale).toVar(),
-    every: bySide('every'),
-    door: bySide('door').sub(1).toVar(),
     open: step(0.5, loggia)
       .mul(step(0.5, level))
       .mul(step(mod(index, max(loggia, 1)), loggia.sub(1.5)))

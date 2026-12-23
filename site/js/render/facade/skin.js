@@ -29,7 +29,7 @@ import { CAPS, PARTIES, RIBS, USES, WALLS } from '../../core/facade.js';
 import { rgb } from '../tsl.js';
 import { uFall, uSnow } from '../uniforms.js';
 import { cover, frameOf, glow, inBox, lay, not, pulse, rnd, surface } from './frame.js';
-import { blankFront, homeDoor, shopfront, station, unitOf, workshop } from './ground.js';
+import { blankFront, homeDoor, shopfront, station, workshop } from './ground.js';
 import { cellOf, drawLoggia, drawWindow } from './openings.js';
 import { ghostSign, mural } from './paint.js';
 import { inFragment } from './record.js';
@@ -180,17 +180,18 @@ function wallSide(lot, at, s, noise, wide) {
   at.wear = wear;
   const trim = lot.colour('trim').toVar();
   const doorColour = lot.colour('door').toVar();
-  const low = cell.front.mul(step(at.y, lot.ground)).toVar();
+  const foot = not(cell.party).mul(step(at.y, lot.ground)).toVar();
+  const low = cell.front.mul(foot).toVar();
   const raised = lot
     .on('raised')
     .mul(step(lot.ground.add(cell.top.sub(1).mul(lot.storey)), at.y))
     .toVar();
   const kind = select(
-    low.greaterThan(0.5),
+    foot.greaterThan(0.5),
     lot.whole('baseWall'),
     select(raised.greaterThan(0.5), lot.whole('topWall'), lot.whole('bodyWall')),
   ).toVar();
-  const paint = mix(mix(lot.colour('wall'), lot.colour('top'), raised), lot.colour('base'), low).toVar();
+  const paint = mix(mix(lot.colour('wall'), lot.colour('top'), raised), lot.colour('base'), foot).toVar();
   s.colour.assign(paint.mul(mix(1, 0.86, cell.party)));
   wallSkin(at, s, kind, wear, lot.storey, noise);
   const masonry = flag(kind.lessThan(uint(2)));
@@ -218,21 +219,22 @@ function wallSide(lot, at, s, noise, wide) {
     const id = vec2(cell.index.mul(3.1).add(at.seed), cell.level.mul(1.7).add(at.seed.mul(0.37))).toVar();
     ribPanels(lot, at, s, cell, trim);
     const corner = quoins(at, trimmed, noise);
-    lay(s, corner.colour, corner.cover.mul(lot.on('quoins')).mul(cell.front), { rough: 0.92 });
-    const course = cover(cell.v, -0.08, 0.1, at.fw.y).mul(step(0.5, cell.level)).mul(cell.front);
+    lay(s, corner.colour, corner.cover.mul(lot.on('quoins')).mul(not(cell.party)), { rough: 0.92 });
+    const course = cover(cell.v, -0.08, 0.1, at.fw.y).mul(step(0.5, cell.level)).mul(not(cell.party));
     const banded = max(
       lot.on('courses'),
       step(cell.level, 1.5).mul(flag(lot.whole('baseWall').notEqual(lot.whole('bodyWall')))),
     );
     lay(s, trimmed.mul(noise.y.mul(0.2).add(0.85)), course.mul(banded), { rough: 0.9, tilt: vec2(0, 0.2) });
     s.colour.mulAssign(
-      not(cover(cell.v, -0.24, -0.08, at.fw.y).mul(step(0.5, cell.level)).mul(cell.front).mul(banded).mul(0.3)),
+      not(cover(cell.v, -0.24, -0.08, at.fw.y).mul(step(0.5, cell.level)).mul(not(cell.party)).mul(banded).mul(0.3)),
     );
 
     const attic = lot.on('attic').mul(step(at.side, 0.5)).mul(step(lot.eaves, at.y)).toVar();
     const isUse = (name) => lot.is('use', USES, name);
     const homely = max(flag(isUse('home')), cell.court).toVar();
-    const { isDoorBay, unit } = unitOf(cell);
+    const { isFlat } = cell.unit;
+    const isDoorBay = max(cell.unit.isDoorBay.mul(homely), isFlat).toVar();
     const onGround = step(cell.level, 0.5).toVar();
     const loggia = cell.open.toVar();
     const blindHere = step(abs(lot.num('blindSide').sub(at.side)), 0.5)
@@ -263,7 +265,7 @@ function wallSide(lot, at, s, noise, wide) {
         id,
       });
     })
-      .ElseIf(low.mul(not(homely)).greaterThan(0.5), () => {
+      .ElseIf(low.mul(not(homely)).mul(not(isFlat)).greaterThan(0.5), () => {
         If(isUse('workshop'), () => {
           workshop(lot, at, s, cell, { trim, colour: doorColour, pane });
         })
@@ -283,8 +285,8 @@ function wallSide(lot, at, s, noise, wide) {
           id,
         });
       });
-    If(homely.mul(onGround).mul(isDoorBay).greaterThan(0.5), () => {
-      homeDoor(lot, at, s, cell, { trim, colour: doorColour, unit });
+    If(onGround.mul(isDoorBay).greaterThan(0.5), () => {
+      homeDoor(lot, at, s, cell, { trim, colour: doorColour });
     });
     crown(lot, at, s, cell, trim);
     ribs(lot, at, s, cell, trim);

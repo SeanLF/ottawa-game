@@ -37,12 +37,14 @@ import { chance, choose } from './lots.js';
  * @property {number} margin
  * @property {number} bays
  * @property {number} bay
- * @property {number} every
- * @property {number} door
  * @property {number} loggia
  */
+/** @typedef {{ rows: number, front: number, middle: number, back: number }} Grid */
+/** @typedef {Grid & { doors: 'low' | 'high' | 'middle' | 'none', flats: { side: number, bay: number } | null, court: number }} Plan */
+/** @typedef {{ shop: number, from: number, to: number, door: number, bays: [number, number] }} Unit */
 /**
  * @typedef {object} Layout
+ * @property {Plan} plan
  * @property {number} seed
  * @property {Use} use
  * @property {number} width
@@ -67,7 +69,7 @@ import { chance, choose } from './lots.js';
  * @property {{ lintel: Lintel, cap: Cap, quoins: boolean, courses: boolean, patch: boolean, attic: boolean, party: Party }} detail
  * @property {number} wear
  */
-/** @typedef {{ kind: 'window' | 'blind' | 'door' | 'shopfront' | 'gate' | 'portal' | 'attic' | 'loggia', u: number, y: number, width: number, height: number }} Opening */
+/** @typedef {{ kind: 'window' | 'blind' | 'door' | 'shopfront' | 'gate' | 'portal' | 'attic' | 'loggia', u: number, y: number, width: number, height: number, shop?: number }} Opening */
 
 /** @type {Wall[]} */
 export const WALLS = ['brick', 'stone', 'clapboard', 'board', 'timber', 'tile', 'render', 'concrete', 'metal', 'glass'];
@@ -100,6 +102,14 @@ const PAIR_SHIFT = 0.13;
 const MIDDLE_WIDTH = 1.45;
 const COURT_SCALE = 0.82;
 const WORKSHOP_SILL = 1.05;
+const SHOP_AREA = 35;
+const SHOP_DEPTH = [8, 14];
+const SHOP_FRONT = 6.5;
+const STAIR = 7;
+export const DOORS_AT = ['low', 'high', 'middle', 'none'];
+const REVERSED = [true, true, false, false];
+/** @type {Set<Use>} */
+const TRADES = new Set(['shop', 'food', 'late']);
 const COPPER = new Set(['#64867b', '#6ea08c', '#5f8f80']);
 const GARDEN = '#5d7446';
 const DOORS = [
@@ -203,19 +213,157 @@ function dice(seed) {
 const unitOf = (bays, bay, pitch) => clamp(Math.round(pitch / bay), 1, bays);
 
 /**
- * @param {Use} use
+ * @param {number} k
+ * @param {number} count
  * @param {number} bays
- * @param {number} bay
- * @param {number} pitch
- * @param {number} u
- * @returns {[every: number, door: number]}
  */
-function doorsOf(use, bays, bay, pitch, u) {
-  if (use === 'blank') return [bays, -1];
-  if (use === 'station') return [1, 0];
-  if (use === 'lobby' || use === 'school' || use === 'workshop') return [bays, Math.floor(bays / 2)];
-  const every = unitOf(bays, bay, pitch);
-  return [every, u < 0.5 ? 0 : every - 1];
+const cut = (k, count, bays) => Math.floor((k * bays) / count);
+
+/**
+ * @param {Pick<Side, 'width' | 'margin' | 'bays' | 'bay'>} side
+ * @param {number} count
+ * @returns {number[]}
+ */
+const sizes = (side, count) =>
+  Array.from({ length: count }, (_, k) => {
+    const edge = (/** @type {number} */ n) =>
+      n === 0 ? 0 : n === count ? side.width : side.margin + cut(n, count, side.bays) * side.bay;
+    return edge(k + 1) - edge(k);
+  });
+
+/**
+ * @param {Side[]} sides
+ * @param {number} floors
+ * @param {number} frontage
+ * @returns {Grid | null}
+ */
+function shopsIn(sides, floors, frontage) {
+  const [across, right, rear, left] = sides;
+  const flank = right.face === 'front' || left.face === 'front';
+  const through = rear.face === 'front';
+  const need = SHOP_AREA + (floors > 1 ? STAIR : 0);
+  const [least, most] = SHOP_DEPTH;
+  const columns = (/** @type {number} */ deep) => {
+    for (let n = clamp(Math.round(across.width / frontage), 1, Math.min(15, across.bays)); n > 0; n--)
+      if (Math.min(...sizes(across, n)) * Math.min(deep, most) >= need) return n;
+    return 0;
+  };
+  const limit = flank ? 7 : through ? 2 : 1;
+  for (let rows = clamp(Math.round(right.width / 11), 1, Math.min(limit, right.bays)); rows > 0; rows--) {
+    const deep = sizes(right, rows);
+    if (rows > 1 && Math.min(...deep) < least) continue;
+    const front = columns(deep[0]);
+    if (rows === 1) return front ? { rows, front, middle: 1, back: front } : null;
+    const shallow = Math.min(...deep);
+    const halves = Math.min(...sizes(across, 2)) >= least && right.face === 'front' && left.face === 'front';
+    const middle = across.bays > 1 && halves ? 2 : 1;
+    const back = through ? columns(deep[rows - 1]) : middle;
+    if (front && back && shallow * Math.min(across.width / middle, most) >= need) return { rows, front, middle, back };
+  }
+  return null;
+}
+
+/**
+ * @param {Pick<Layout, 'sides' | 'plan' | 'use'>} b
+ * @param {number} s
+ * @returns {[low: boolean, high: boolean]}
+ */
+function cornersOf({ sides }, s) {
+  const [low, high] = s % 2 ? [0, 2] : [3, 1];
+  return [sides[low].face === 'front', sides[high].face === 'front'];
+}
+
+/**
+ * @param {Pick<Layout, 'sides' | 'plan' | 'use'>} b
+ * @param {number} s
+ * @param {number} k
+ */
+function hasMainDoor({ sides, plan }, s, k) {
+  if (sides[s].face !== 'front' || plan.doors === 'none') return false;
+  if (s === 0) return true;
+  if (s === 2) return plan.rows > 1;
+  const last = sides[2].face === 'front' ? plan.rows - 1 : plan.rows;
+  const across = sides[1].face === 'front' && s === 3 && (k === plan.rows - 1 ? plan.back : plan.middle) === 1;
+  return k > 0 && k < last && !across;
+}
+
+/**
+ * @param {Pick<Layout, 'sides' | 'plan' | 'use'>} b
+ * @param {number} s
+ * @returns {Unit[]}
+ */
+export function unitsOf(b, s) {
+  const { sides, plan } = b;
+  const side = sides[s];
+  if (side.face === 'party') return [];
+  const at = (/** @type {number} */ n) => side.margin + n * side.bay;
+  if (side.face === 'court')
+    return [{ shop: -1, from: at(0), to: at(side.bays), door: at(plan.court + 0.5), bays: [0, side.bays] }];
+  const count = s === 0 ? plan.front : s === 2 ? plan.back : plan.rows;
+  const [low, high] = cornersOf(b, s);
+  const trades = TRADES.has(b.use);
+  return Array.from({ length: count }, (_, k) => {
+    const [from, to] = [cut(k, count, side.bays), cut(k + 1, count, side.bays)];
+    const row = s === 0 ? 0 : s === 2 ? plan.rows - 1 : k;
+    const columns = row === 0 ? plan.front : row === plan.rows - 1 ? plan.back : plan.middle;
+    const column = s === 1 ? columns - 1 : s === 3 ? 0 : k;
+    const end =
+      trades && low && k === 0
+        ? 'low'
+        : trades && high && k === count - 1
+          ? 'high'
+          : /** @type {string} */ (plan.doors);
+    const bay = end === 'low' ? from : end === 'high' ? to - 1 : from + Math.floor((to - from) / 2);
+    const place = (/** @type {number} */ n) => at(REVERSED[s] ? side.bays - n : n);
+    return {
+      shop: row * 16 + column,
+      from: Math.min(place(from), place(to)),
+      to: Math.max(place(from), place(to)),
+      door: hasMainDoor(b, s, k) ? place(bay + 0.5) : -1,
+      bays: [from, to],
+    };
+  });
+}
+
+/**
+ * @param {Layout} b
+ * @returns {{ shop: number, frontage: number, depth: number, area: number }[]}
+ */
+export function shopsOf({ sides, plan, use, floors }) {
+  if (!TRADES.has(use)) return [];
+  return sizes(sides[1], plan.rows).flatMap((deep, row) => {
+    const columns = row === 0 ? plan.front : row === plan.rows - 1 ? plan.back : plan.middle;
+    const inner = row > 0 && (row < plan.rows - 1 || sides[2].face !== 'front');
+    return sizes(sides[0], columns).map((wide, column) => {
+      const depth = Math.min(inner ? wide : deep, SHOP_DEPTH[1]);
+      const frontage = inner ? deep : wide;
+      return { shop: row * 16 + column, frontage, depth, area: frontage * depth - (floors > 1 ? STAIR : 0) };
+    });
+  });
+}
+
+/**
+ * @param {Pick<Layout, 'sides' | 'plan' | 'use'>} b
+ * @returns {Plan['flats']}
+ */
+function flatsIn(b) {
+  for (const least of [3, 1]) {
+    for (const side of [1, 3, 2, 0]) {
+      const { face, bays, margin, bay: wide } = b.sides[side];
+      if (face !== 'front' || bays < least) continue;
+      const [low, high] = cornersOf(b, side);
+      const middle = Math.floor(bays / 2);
+      const units = unitsOf(b, side);
+      const free = [high ? -1 : bays - 1, low ? -1 : 0, middle, middle - 1, middle + 1].find((bay) => {
+        const unit = units.find(({ bays: [from, to] }) => bay >= from && bay < to);
+        const u = margin + (REVERSED[side] ? bays - bay - 0.5 : bay + 0.5) * wide;
+        return unit && unit.bays[1] - unit.bays[0] > 1 && Math.abs(unit.door - u) > 0.01;
+      });
+      if (free !== undefined) return { side, bay: free };
+    }
+    if (b.sides[2].face === 'court') return null;
+  }
+  return null;
 }
 
 /**
@@ -229,11 +377,12 @@ export function layoutOf(lots, i, fabrics) {
   const seed = seedOf(lots, i);
   const roll = dice(seed);
   const has = (/** @type {string} */ name) => roll() < (f.has[name] ?? 0);
-  const use = USES[lots.use[i]] ?? 'home';
+  const wanted = USES[lots.use[i]] ?? 'home';
   const forward = (roll() * 0.9 + (seed % 7) / 70) * 0.28;
   const width = Math.max(2, lots.l[i] - 0.02);
   const depth = Math.max(1.5, lots.d[i] + forward * 2);
   const floors = Math.max(1, lots.floors[i]);
+  const use = TRADES.has(wanted) && width * Math.min(depth, SHOP_DEPTH[1]) < SHOP_AREA + STAIR ? 'home' : wanted;
   const storey = f.storey * (0.94 + roll() * 0.12);
   const homely = use === 'home' || use === 'blank';
   const plinth = use === 'home' ? 0.18 + roll() * 0.55 : 0.1;
@@ -312,24 +461,30 @@ export function layoutOf(lots, i, fabrics) {
     const margin = Math.min(pier, w * 0.12);
     const bays = clamp(Math.round((w - margin * 2) / pitch), 1, 60);
     const bay = (w - margin * 2) / bays;
-    const [every, door] =
-      faces[s] === 'party'
-        ? [bays, -1]
-        : faces[s] === 'court'
-          ? [bays, Math.floor(doorRoll * bays)]
-          : doorsOf(use, bays, bay, f.frame?.every ?? (use === 'home' ? 7 : 6), doorRoll);
-    const corner = s > 0 && faces[s] === 'front' && (use === 'home' || use === 'workshop');
     sides.push({
       face: faces[s],
       width: w,
       margin,
       bays,
       bay,
-      every,
-      door: corner ? -1 : door,
       loggia: faces[s] === 'court' ? (loggias ? 2 + (seed % 2) : 0) : faces[s] === 'front' && loggias ? open : 0,
     });
   }
+
+  const trades = TRADES.has(use);
+  const frontage = f.frame?.every ?? (use === 'home' ? 7 : SHOP_FRONT);
+  const homes =
+    use === 'home' ? Math.max(1, Math.floor(sides[0].bays / unitOf(sides[0].bays, sides[0].bay, frontage))) : 1;
+  const whole = { rows: 1, front: homes, middle: 1, back: homes };
+  const civic = use === 'blank' ? 'none' : use === 'home' || trades ? (doorRoll < 0.5 ? 'low' : 'high') : 'middle';
+  /** @type {Plan} */
+  const plan = {
+    ...((trades && shopsIn(sides, floors, frontage)) || whole),
+    doors: civic,
+    flats: null,
+    court: Math.floor(doorRoll * sides[2].bays),
+  };
+  if (trades && floors > 1) plan.flats = flatsIn({ sides, plan, use });
 
   const bay = Math.min(...sides.map((s) => s.bay));
   /** @type {Rhythm} */
@@ -384,6 +539,7 @@ export function layoutOf(lots, i, fabrics) {
           }
         : { x: 0, z: 0, width: 0, depth: 0, height: 0, masonry: false },
     sides,
+    plan,
     window: {
       kind: f.window,
       width: Math.min(w0, room),
@@ -450,7 +606,9 @@ export function signature(b) {
     roof.roofing,
     Math.round(roof.rise * 2),
     sides[0].bays,
-    sides[0].door,
+    b.plan.front,
+    b.plan.doors,
+    b.plan.flats?.side,
     w.rhythm,
     w.bars,
     Math.round((w.height / w.width) * 4),
@@ -481,19 +639,6 @@ function windowIn(b, side, bay) {
 }
 
 /**
- * @param {Side} side
- * @returns {{ from: number, to: number, door: number }[]}
- */
-export function unitsOf(side) {
-  const count = Math.max(1, Math.floor(side.bays / side.every));
-  return Array.from({ length: count }, (_, k) => ({
-    from: side.margin + k * side.every * side.bay,
-    to: side.margin + (k === count - 1 ? side.bays : (k + 1) * side.every) * side.bay,
-    door: side.door < 0 ? -1 : side.margin + (k * side.every + side.door + 0.5) * side.bay,
-  }));
-}
-
-/**
  * @param {Layout} b
  * @param {number} s
  * @returns {Opening[]}
@@ -501,45 +646,67 @@ export function unitsOf(side) {
 function groundOpenings(b, s) {
   const side = b.sides[s];
   if (side.face === 'party' || (b.use === 'blank' && side.face === 'front')) return [];
-  const units = unitsOf(side);
+  const units = unitsOf(b, s);
   const scale = side.face === 'court' ? COURT_SCALE : 1;
+  const { head, riser } = b.shop;
+  const middle = (/** @type {number} */ k) => side.margin + (k + 0.5) * side.bay;
   /** @type {Opening[]} */
   const out = [];
   if (b.use === 'home' || side.face === 'court') {
     for (let k = 0; k < side.bays; k++) {
       const { u, width } = windowIn(b, side, k);
-      const middle = side.margin + (k + 0.5) * side.bay;
-      const isDoor = units.some((unit) => Math.abs(unit.door - middle) < 0.01);
+      const isDoor = units.some((unit) => Math.abs(unit.door - middle(k)) < 0.01);
       const y = b.ground - b.storey + b.window.sill;
       out.push(
         isDoor
-          ? { kind: 'door', u: middle, y: b.plinth, width: b.door.width, height: b.door.height }
+          ? { kind: 'door', u: middle(k), y: b.plinth, width: b.door.width, height: b.door.height }
           : { kind: 'window', u, y, width, height: b.window.height * scale },
       );
     }
     return out;
   }
-  for (const unit of units) {
-    const u = (unit.from + unit.to) / 2;
-    const whole = unit.to - unit.from;
-    const width = whole - 0.44;
-    if (b.use === 'station') out.push({ kind: 'portal', u, y: 0, width, height: b.shop.head });
-    else if (b.use === 'workshop') {
-      const gate = side.door < 0 ? 0 : Math.min(3.2, width * 0.6);
-      const light = { y: WORKSHOP_SILL, height: b.shop.head - WORKSHOP_SILL };
-      const rest = (width - gate) / 2;
-      if (gate) out.push({ kind: 'gate', u, y: 0, width: gate, height: b.shop.head });
-      if (!gate) out.push({ kind: 'window', u, width: width * 0.8, ...light });
-      else if (rest > 1.2)
-        for (const way of [-1, 1])
-          out.push({ kind: 'window', u: u + (way * (gate + rest)) / 2, width: rest - 0.5, ...light });
-    } else {
-      out.push({ kind: 'shopfront', u, y: b.shop.riser, width: whole - 0.56, height: b.shop.head - b.shop.riser });
-      if (unit.door >= 0)
-        out.push({ kind: 'door', u: unit.door, y: b.plinth, width: b.door.width, height: b.shop.head - 0.12 });
-    }
+  if (b.use === 'station')
+    return Array.from({ length: side.bays }, (_, k) => ({
+      kind: 'portal',
+      u: middle(k),
+      y: 0,
+      width: side.bay - 0.44,
+      height: head,
+    }));
+  if (b.use === 'workshop') {
+    const [{ from, to, door }] = units;
+    const light = { y: WORKSHOP_SILL, height: head - WORKSHOP_SILL };
+    const gate = door < 0 ? 0 : Math.min(3.2, (to - from - 0.44) * 0.6);
+    if (gate) out.push({ kind: 'gate', u: door, y: 0, width: gate, height: head });
+    for (let k = 0; k < side.bays; k++)
+      if (!gate || Math.abs(middle(k) - door) > gate / 2 + side.bay * 0.36 + 0.18)
+        out.push({ kind: 'window', u: middle(k), width: side.bay * 0.72, ...light });
+    return out;
   }
-  return out.filter((o) => o.width > 0);
+  const { flats } = b.plan;
+  const stair = flats?.side === s ? middle(REVERSED[s] ? side.bays - 1 - flats.bay : flats.bay) : -9;
+  if (stair > 0) out.push({ kind: 'door', u: stair, y: b.plinth, width: b.door.width, height: b.door.height });
+  for (const { shop, from, to, door } of units) {
+    const split = stair > from && stair < to;
+    const pieces = split
+      ? [
+          [from, stair - side.bay / 2],
+          [stair + side.bay / 2, to],
+        ]
+      : [[from, to]];
+    for (const [start, end] of pieces)
+      if (end - start > 0.6)
+        out.push({
+          kind: 'shopfront',
+          u: (start + end) / 2,
+          y: riser,
+          width: end - start - 0.56,
+          height: head - riser,
+          shop,
+        });
+    if (door >= 0) out.push({ kind: 'door', u: door, y: b.plinth, width: b.door.width, height: head - 0.12, shop });
+  }
+  return out;
 }
 
 /**

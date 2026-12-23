@@ -56,7 +56,8 @@ export function frameOf(lot, spot, part) {
   const ux = vec2(dFdx(u), dFdy(u)).toVar();
   const yx = vec2(dFdx(y), dFdy(y)).toVar();
   const fw = max(vec2(fwidth(u), fwidth(y)), vec2(0.0004)).toVar();
-  const seed = lot.seed.mul(887).add(side.mul(41)).toVar();
+  const house = lot.seed.mul(887).toVar();
+  const seed = house.add(side.mul(41)).toVar();
   const grain = (sx, sy, shift = 0) =>
     tableNoiseFiltered(
       vec2(u.mul(sx).add(seed.mul(3.7)), y.mul(sy).add(seed.mul(1.3)).add(shift)),
@@ -75,6 +76,7 @@ export function frameOf(lot, spot, part) {
     y,
     fw,
     seed,
+    house,
     grain,
     flatGrain,
     eyeLocal,

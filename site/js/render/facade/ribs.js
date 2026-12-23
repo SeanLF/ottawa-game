@@ -3,7 +3,6 @@ import { RIBS } from '../../core/facade.js';
 import { rgb } from '../tsl.js';
 import { uSnow } from '../uniforms.js';
 import { cover, inBox, lay, not, pulse, rnd } from './frame.js';
-import { unitOf } from './ground.js';
 
 const IRON = rgb('#3d4144');
 const TIN = rgb('#8e9390');
@@ -55,7 +54,10 @@ export function ribs(lot, at, s, cell, timber) {
   const is = (name) => lot.is('ribs', RIBS, name);
   const width = max(at.fw.x, at.fw.y);
   If(is('porch').and(cell.level.lessThan(0.5)), () => {
-    const { x, wide } = unitOf(cell);
+    const g = groupOf(lot, cell);
+    const flank = step(0.5, at.side);
+    const x = mix(cell.unit.x, g.x, flank).toVar();
+    const wide = mix(cell.unit.wide, g.wide, flank).toVar();
     const cx = x.sub(wide.mul(0.04)).toVar();
     const rx = wide.mul(0.5).sub(0.22).toVar();
     const spring = float(1.7);
