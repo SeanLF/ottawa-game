@@ -442,6 +442,8 @@ def campus_buildings(campuses, osm, taken):
         ground = outline(osm[("way", campus["area"])]).buffer(15)
         for element in osm.values():
             tags = element.get("tags", {})
+            if tags.get("amenity") == "parking" or "parking" in tags:
+                continue
             if tags.get("building", "no") in ("no", "roof", "garage", "shed", "greenhouse"):
                 continue
             shape = outline(element)
