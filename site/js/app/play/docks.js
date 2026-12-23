@@ -6,12 +6,13 @@ const GAP = 0.64;
 const HALF = 3.1;
 const OUT = 1.7;
 const FULL = 0.7;
+const CHARGE_SECONDS = 300;
 const REACH = 2.4;
 
 const slotsOf = (cargo) =>
   [...Array(SLOTS + (cargo ? 1 : 0)).keys()].map((k) => (k - 3.5) * GAP + (k === SLOTS ? 0.4 : 0));
 
-export function makeDocks({ blocks, open }) {
+export function makeDocks({ blocks, open, now }) {
   const middles = new Map();
   const places = new Map();
   const held = new Map();
@@ -72,7 +73,11 @@ export function makeDocks({ blocks, open }) {
       const seed = Math.abs(Math.round(dock.x * 7 + dock.z * 13));
       held.set(
         dock.id,
-        slotsOf(dock.cargo).map((_, k) => k === SLOTS || chance(seed, k) < FULL),
+        slotsOf(dock.cargo).map((_, k) => {
+          const cargo = k === SLOTS;
+          if (!cargo && chance(seed, k) >= FULL) return null;
+          return { cargo, electric: cargo || k % 2 === 1, charge: 0.5 + chance(seed, 20 + k) / 2, since: 0 };
+        }),
       );
     }
     return held.get(dock.id);
@@ -84,21 +89,28 @@ export function makeDocks({ blocks, open }) {
   function nearest(x, z, full, only) {
     let best = null;
     for (const dock of docksNear(x, z, 9))
-      holds(dock).forEach((has, k) => {
-        if (has !== full || (only && !only(k))) return;
+      holds(dock).forEach((bike, k) => {
+        if (Boolean(bike) !== full || (only && !only(k))) return;
         const at = slotAt(dock, k);
         const d = Math.hypot(at.x - x, at.z - z);
-        if (d < (best?.d ?? REACH)) best = { dock, k, d, cargo: k === SLOTS };
+        if (d < (best?.d ?? REACH)) best = { dock, k, d, bike };
       });
     return best;
   }
+  const charged = ({ charge, since }) => Math.min(1, charge + (now() - since) / CHARGE_SECONDS);
 
   return {
     docksNear,
-    offer: (x, z) => nearest(x, z, true),
+    offer(x, z) {
+      const spot = nearest(x, z, true);
+      return spot && { ...spot, bike: { ...spot.bike, charge: spot.bike.electric ? charged(spot.bike) : 0 } };
+    },
     space: (x, z, cargo) => nearest(x, z, false, (k) => (k === SLOTS) === cargo),
-    set({ dock, k }, full) {
-      holds(dock)[k] = full;
+    take({ dock, k }) {
+      holds(dock)[k] = null;
+    },
+    give({ dock, k }, { cargo, electric, charge }) {
+      holds(dock)[k] = { cargo, electric, charge, since: now() };
     },
     scout(x, z, r) {
       for (let i = Math.floor((x - r) / EVERY); i <= Math.floor((x + r) / EVERY); i++)
@@ -113,7 +125,7 @@ export function makeDocks({ blocks, open }) {
         .filter((dock) => dock && Math.hypot(dock.x - x, dock.z - z) < r)
         .map((dock) => ({
           ...dock,
-          bikes: holds(dock).flatMap((has, k) => (has ? [{ ...slotAt(dock, k), cargo: k === SLOTS }] : [])),
+          bikes: holds(dock).flatMap((bike, k) => (bike ? [{ ...bike, ...slotAt(dock, k) }] : [])),
         })),
   };
 }

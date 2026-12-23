@@ -1,21 +1,25 @@
 const G = 9.81;
 const FALL = 1.3;
-const HARD = 6.5;
+const HARD = 8;
+const RANGE = 6000;
+const LANE = 15 / 3.6;
 const GEARS = {
-  bike: { top: 7.5, fast: 12, push: 4, grip: 8, spin: 2 },
-  cargo: { top: 5.5, fast: 8, push: 2.6, grip: 5, spin: 1.25 },
+  plain: { top: 5.6, fast: 8, push: 3.4, grip: 8.5, spin: 2.2 },
+  electric: { top: 4.6, fast: 6.2, push: 2.4, grip: 7, spin: 1.7, help: { top: 7, fast: 32 / 3.6, push: 3.4 } },
+  cargo: { top: 3.4, fast: 4.6, push: 1.5, grip: 5, spin: 1.2, help: { top: 5.8, fast: 7.4, push: 2.4 } },
 };
+const gearOf = (me) => (me.cargo ? GEARS.cargo : me.electric ? GEARS.electric : GEARS.plain);
 const toward = (dt, rate) => 1 - Math.exp(-dt * rate);
 const near = (v, most) => Math.max(-most, Math.min(most, v));
 
 export const makeRider = (at) => ({
   ...{ x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, spin: 0, lean: 0, crank: 0, down: 0, clock: 0, pace: 0 },
-  ...{ bike: false, cargo: false, tram: null },
+  ...{ bike: false, cargo: false, electric: false, charge: 0, lane: false, tram: null },
   ...at,
 });
 
 export function steer(me, { go, turn, fast, brake }, { ground, wet, snowy }, dt) {
-  const gear = me.cargo ? GEARS.cargo : GEARS.bike;
+  const gear = gearOf(me);
   const snow = snowy();
   me.clock += dt;
   let sin = Math.sin(me.yaw);
@@ -33,11 +37,16 @@ export function steer(me, { go, turn, fast, brake }, { ground, wet, snowy }, dt)
   }
 
   const slope = (ground(me.x + sin * 0.8, me.z + cos * 0.8) - ground(me.x - sin * 0.8, me.z - cos * 0.8)) / 1.6;
-  const top = (fast ? gear.fast : gear.top) * Math.min(1, Math.max(0, go));
+  const share = Math.min(1, Math.max(0, go));
+  const cut = me.lane ? LANE : gear.help && (fast ? gear.help.fast : gear.help.top);
+  const helped = gear.help && me.charge > 0 && share > 0 && !brake && along < cut;
+  const top = Math.max(fast ? gear.fast : gear.top, helped ? cut : 0) * share;
+  const push = gear.push + (helped ? gear.help.push : 0);
+  if (helped) me.charge = Math.max(0, me.charge - (Math.abs(along) * dt * (fast ? 1 : 0.6)) / RANGE);
   const stop = snow ? 2.8 : 7.5;
   if ((brake || go < 0) && along > 0.2) along = Math.max(0, along - stop * dt);
   else if (go < 0 && !brake) along += (-1.3 - along) * toward(dt, 3);
-  else if (go > 0 && along < top) along += Math.min(gear.push, (top - along) * 1.6) * dt;
+  else if (go > 0 && along < top) along += Math.min(push, (top - along) * 1.6) * dt;
   else along -= Math.sign(along) * Math.min(Math.abs(along), (0.3 + 0.012 * along * along) * dt);
   if (Math.abs(slope) > 0.04 || along) along -= G * near(slope, 0.6) * 0.7 * dt;
   if (slope > 0.9) along = Math.min(0, along);

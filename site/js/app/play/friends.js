@@ -21,7 +21,6 @@ const LATE = 0.12;
 const DRAWN = 40;
 const SIGHT = 600;
 const TAG_SIGHT = 140;
-const ROOF = 3.6;
 const SAY = { bell: 'ding ding', wave: 'hello!' };
 const seconds = () => performance.now() / 1000;
 
@@ -169,8 +168,7 @@ export function makeFriends({ folk, cam, trams, onShot, onJoin, list, tags }) {
         .slice(0, DRAWN);
       for (const s of shown) {
         if (s.state.kind !== KIND.tram) continue;
-        const car = trams.nearest(s.state.x, s.state.z, 30);
-        s.state = { ...s.state, y: ROOF, ...(car && { x: car.x, z: car.z }) };
+        s.state = { ...s.state, ...trams.roofNear(s.state.x, s.state.z, 40) };
       }
     },
     draw(n, dt) {
@@ -183,7 +181,8 @@ export function makeFriends({ folk, cam, trams, onShot, onJoin, list, tags }) {
             if (kind === KIND.cargo) folk.box();
           } else f.rig.update(dt, x, z, yaw, () => y);
         } else {
-          f.rig.update(dt, x, z, yaw, () => y);
+          if (kind === KIND.tram) f.rig.reset(x, z, yaw, () => y);
+          else f.rig.update(dt, x, z, yaw, () => y);
           if (f.waves > 0) folk.wave(f.rig, f.waves);
         }
         f.waves = Math.max(0, f.waves - dt);

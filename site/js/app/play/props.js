@@ -80,14 +80,14 @@ export function makeProps({ mover, city, docksNear }) {
     }
   }
   const clear = (x, z) => mover.ready(x, z) && city.open(x, z, 1.2);
-  function fill(i, j, key) {
+  function fill(i, j, key, me) {
     const seed = seedOf(i, j);
     const kinds = city.snowy() ? WINTER : SUMMER;
     if (chance(seed, 1) > 0.75) return;
     for (let k = 0; k < 4; k++) {
       const x = (i + chance(seed, 2 + k)) * CELL;
       const z = (j + chance(seed, 12 + k)) * CELL;
-      if (!clear(x, z)) continue;
+      if (!clear(x, z) || Math.hypot(x - me.x, z - me.z) < 4) continue;
       lay(kinds[Math.floor(chance(seed, 22) * kinds.length)], x, z, chance(seed, 23) * 6.28, key);
       return;
     }
@@ -107,7 +107,7 @@ export function makeProps({ mover, city, docksNear }) {
         const z = (j + 0.5) * CELL;
         if (cells.has(key) || Math.hypot(x - me.x, z - me.z) > NEAR || !mover.ready(x, z)) continue;
         cells.add(key);
-        fill(i, j, key);
+        fill(i, j, key, me);
         return;
       }
     for (const dock of docksNear(me.x, me.z, NEAR - 10)) {

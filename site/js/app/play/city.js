@@ -9,6 +9,7 @@ const MOVED = 40;
 const STOREY = 3.2;
 const DECK = { 1: 3.2, 2: 4.4, 3: 2 };
 const TRACK = 6;
+const LANE = 7;
 
 function boxOf(ring) {
   const box = [ring[0], ring[1], ring[0], ring[1]];
@@ -101,6 +102,13 @@ export function makeCity({ G, lots, lines, snowy }) {
         heldAt = [x, z];
       }
       return wallNear(held, x, z, m);
+    },
+    lane(x, z, yaw) {
+      const [dx, dz] = [Math.cos(yaw), -Math.sin(yaw)];
+      let wide = 0;
+      for (const side of [-1, 1])
+        for (let d = 0.5; d < LANE && !this.blocked(x + dx * d * side, z + dz * d * side, 0); d += 0.5) wide += 0.5;
+      return wide < LANE;
     },
     open: (x, z, m) =>
       !wallNear(lotsNear(lots, x, z, m + 45), x, z, m) &&

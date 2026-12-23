@@ -54,7 +54,7 @@ async def ride(browser, url):
     first = await page.evaluate(WHERE)
     assert not first["bike"], "you start on foot"
     hint = await page.inner_text("#keys .k")
-    assert "take a bike" in hint, f"the hint offers a bicycle: {hint}"
+    assert "E take a" in hint, f"the hint offers a bicycle: {hint}"
     assert await page.evaluate("__o.play.docks.docksNear(__o.pl.x, __o.pl.z, 4).length") == 1, "a dock is here"
     await page.keyboard.press("e")
     assert (await page.evaluate(WHERE))["bike"], "E takes a bicycle"
@@ -127,6 +127,39 @@ async def tabs(browser, url):
     await context.close()
 
 
+SOON = """() => {
+  const { trams, me } = __o.play;
+  const soon = trams.stopsNear(0, 0, 5000).map((s) => ({ s, wait: trams.coming(s.x, s.z, 1).seconds }))
+    .filter(({ wait }) => wait > 7 && wait < 9)[0].s;
+  Object.assign(me, { x: soon.x, z: soon.z });
+}"""
+
+
+async def tram(browser, url):
+    page = await browser.new_page(viewport=SMALL, reduced_motion="reduce")
+    await load(page, url)
+    await play(page)
+    line, hint = "#keys", "document.querySelector('#keys').textContent"
+    await page.evaluate(SOON)
+    await page.wait_for_timeout(700)
+    print(await page.inner_text(line))
+    assert "Tram to" in await page.inner_text(line), "the hint tells which tram comes and when"
+    await page.wait_for_function(f"{hint}.includes('E get on the tram to')", timeout=20000)
+    print(await page.inner_text(line))
+    await page.keyboard.press("e")
+    assert await page.evaluate("!!__o.pl.tram"), "E gets on"
+    await page.wait_for_function(f"{hint}.includes('Next stop')", timeout=20000)
+    print(await page.inner_text(line))
+    start_at = await page.evaluate(WHERE)
+    await page.keyboard.press("e")
+    await page.wait_for_timeout(5000)
+    await page.screenshot(path=Path(__file__).parent.parent / "shots" / "on-board.png")
+    assert await page.evaluate("!!__o.pl.tram"), "you stay on until the stop"
+    moved = gone([start_at, await page.evaluate(WHERE)])
+    assert moved > 10, f"the tram carries you: {moved}"
+    await page.close()
+
+
 async def blocked(browser, url):
     page = await browser.new_page(viewport=SMALL, reduced_motion="reduce")
     await page.route(RAPIER, lambda route: route.abort())
@@ -143,7 +176,7 @@ async def blocked(browser, url):
     await page.close()
 
 
-PARTS = {"ride": ride, "tabs": tabs, "blocked": blocked}
+PARTS = {"ride": ride, "tabs": tabs, "tram": tram, "blocked": blocked}
 
 
 async def main(names):
