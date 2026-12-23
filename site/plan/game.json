@@ -1,0 +1,581 @@
+{
+  "start": { "money": 12, "leads": ["parcels"] },
+  "words": {
+    "late": "You are late now. They will still take it, for less.",
+    "cargo": "This needs a cargo bike. Every second dock has one.",
+    "broke": "You do not have that much.",
+    "stopped": "Bonjour-hi. {why}. That is {fine} dollars, or an honest minute of work.",
+    "eaten": "One {food}, gone. The bill is on the counter. So is the door, more or less.",
+    "work": "Work it off",
+    "explain": "Explain yourself",
+    "pardon": "Talked your way out of a fine",
+    "wash": "Offer to stack the chairs",
+    "dash": "Walk off without paying",
+    "on": "Carry on",
+    "fined": "A fine, with a receipt",
+    "ate": "Lunch"
+  },
+  "fares": {
+    "tram": { "name": "Tram fare", "cost": 2 },
+    "metro": { "name": "Metro fare", "cost": 2 },
+    "electric": { "name": "Electric bike", "cost": 1 }
+  },
+  "wrongs": {
+    "fare": {
+      "name": "Rode without paying",
+      "standing": -5,
+      "heat": 0.7,
+      "fine": 6,
+      "right": "Paid the fare after all",
+      "mend": 3
+    },
+    "bike": {
+      "name": "Took somebody's own bike",
+      "standing": -9,
+      "heat": 1.2,
+      "fine": 9,
+      "right": "Brought the bike back",
+      "mend": 6
+    },
+    "dash": { "name": "Ate and ran", "standing": -7, "heat": 0.9, "fine": 8 },
+    "syrup": { "name": "Seen with six barrels", "standing": -4, "heat": 1.4, "fine": 10 },
+    "stall": {
+      "name": "Knocked a stall over",
+      "standing": -6,
+      "heat": 0.6,
+      "fine": 5,
+      "right": "Picked up every apple",
+      "mend": 7
+    }
+  },
+  "chores": { "size": 6, "standing": 6, "why": "Stayed until the chairs were stacked" },
+  "things": {
+    "jacket": { "name": "A second jacket", "cost": 9, "about": "Reversible. Wardens look for a colour, not a face." },
+    "bike": {
+      "name": "A bike of your own",
+      "cost": 18,
+      "about": "Green, heavy, yours. It waits at any dock you go to."
+    },
+    "studs": {
+      "name": "Studded tyres",
+      "cost": 8,
+      "about": "Snow stops being an event.",
+      "needs": "bike"
+    },
+    "brakes": { "name": "Better brakes", "cost": 7, "about": "For people with plans.", "needs": "bike" },
+    "bell": { "name": "A louder bell", "cost": 4, "about": "People move. Geese do not.", "needs": "bike" },
+    "basket": {
+      "name": "A bigger basket",
+      "cost": 6,
+      "about": "Parcels pay a dollar more when they arrive uncrushed.",
+      "needs": "bike"
+    }
+  },
+  "food": {
+    "poutine": { "name": "poutine", "cost": 7, "legs": 1 },
+    "pastry": { "name": "fried pastry with maple butter", "cost": 5, "legs": 0.6 },
+    "soup": { "name": "bowl of pea soup", "cost": 4, "legs": 0.45 },
+    "noodles": { "name": "bowl of noodles", "cost": 9, "legs": 1 }
+  },
+  "people": {
+    "huguette": {
+      "name": "Huguette Morin",
+      "title": "bakes at four in the morning",
+      "look": 23.2,
+      "coat": "#f2e6d0",
+      "hello": ["Bonjour-hi. Look with your eyes, pas avec tes mains.", "You again. T'as mangé, au moins?"],
+      "warm": ["Tiens, my favourite pair of legs.", "Take a tart. Non, take it. It is ugly, I cannot sell it."],
+      "cold": ["On est fermé.", "I counted the tarts before you came in."],
+      "facts": {
+        "parcels:sold": "My cousin saw my parcel for sale. Il a bien ri. Moi, non.",
+        "cheese:righted": "The inspector was here. He knew exactly which shelf. Bizarre, hein?",
+        "syrup:returned": "You brought Ovide's barrels home? Assis-toi. Sit. Eat."
+      }
+    },
+    "real": {
+      "name": "Réal",
+      "title": "a stranger by the river",
+      "look": 18.02,
+      "coat": "#2a2f3a",
+      "hello": ["You did not see me. Moi non plus.", "Nice night. Dark. Nice."],
+      "warm": ["Ah, the quiet one. Good.", "You have the face of nobody. It is a compliment."],
+      "cold": ["I heard you have a conscience. Soigne ça.", "Six barrels, I had. Six."]
+    },
+    "jo": {
+      "name": "Jo Lachapelle",
+      "title": "fastest courier in the valley, says Jo",
+      "look": 8.03,
+      "coat": "#d9578f",
+      "hello": ["Nice bike. Is it yours? Rhetorical.", "Tu roules ou tu poses?"],
+      "warm": ["There they are. Legs like a moose.", "I tell people I taught you. Laisse-moi ça."],
+      "cold": ["The metro is that way.", "Dry tyres. I remember dry tyres."]
+    },
+    "ovide": {
+      "name": "Ovide Brisebois",
+      "title": "sugar bush, fourth generation",
+      "look": 5.07,
+      "coat": "#a33a2a",
+      "hello": ["My grandfather tapped these trees. The trees remember him. Moi, less.", "Fait frette, eh?"],
+      "warm": ["Take a can. No, two. Un pour la route, un pour the other route.", "You are the one who came back."],
+      "cold": ["Forty litres to make one. Pense à ça.", "I lock the shed now. I never locked the shed."]
+    },
+    "ginette": {
+      "name": "Ginette Thibault",
+      "title": "pancakes, all night, no questions",
+      "look": 16.17,
+      "coat": "#e0a02f",
+      "hello": ["Two eggs, no questions. C'est la maison.", "Coffee is one dollar. Silence is free."],
+      "warm": ["My supplier! I mean, my friend.", "Sit, sit. The syrup is very good this week."],
+      "cold": ["We are out of pancakes. For you.", "Mm."]
+    },
+    "fernand": {
+      "name": "Fernand Kilty",
+      "title": "repairs, and other things",
+      "look": 11.36,
+      "coat": "#3c6e47",
+      "hello": ["I ask no questions. I ask one: is it heavy?", "Everything here fell off something."],
+      "warm": ["For you, the good drawer.", "My best customer. My only customer with receipts."],
+      "cold": ["That butter was not butter.", "Cash. In front. Merci."]
+    },
+    "okafor": {
+      "name": "Warden Okafor",
+      "title": "bicycle warden, Lower Town",
+      "look": 9.14,
+      "coat": "#c9e02a",
+      "hello": ["Bonjour-hi. Lights on after dark, please.", "I like quiet shifts. Je dis ça comme ça."],
+      "warm": ["Someone said something nice about you. I wrote it down.", "Bonne route. I mean it."],
+      "cold": ["I am not following you. We are going the same way.", "My notebook has a page for you. Both sides."]
+    },
+    "proulx": {
+      "name": "Garde Proulx",
+      "title": "bicycle warden, retires in May",
+      "look": 14.69,
+      "coat": "#c9e02a",
+      "hello": ["Cent quarante-deux jours. Not that I count.", "Walk, ride, whatever. Just do not make me run."],
+      "warm": ["You are no trouble. I like that in a person.", "If all were like you, I would retire in April."],
+      "cold": ["My knees know your name.", "Pas encore toi."]
+    }
+  },
+  "jobs": {
+    "parcels": {
+      "name": "Parcels",
+      "giver": "huguette",
+      "lead": "Huguette at the bakery has a parcel to send.",
+      "again": true,
+      "at": { "kind": "shop", "from": 30, "to": 160 },
+      "first": "ask",
+      "places": {
+        "to": { "kind": "door", "from": 260, "to": 560 },
+        "fence": { "kind": "shop", "from": 200, "to": 520 },
+        "right": { "kind": "door", "from": 240, "to": 600 }
+      },
+      "stages": {
+        "ask": {
+          "who": "giver",
+          "say": "{ask}",
+          "choices": [
+            { "text": "Take it", "to": "carry" },
+            { "text": "Not today", "to": "#no" }
+          ]
+        },
+        "carry": {
+          "goal": "{says}, to {to}",
+          "timed": "to",
+          "go": { "to": "#delivered" },
+          "choices": [{ "text": "Open the parcel", "to": "opened" }]
+        },
+        "opened": {
+          "say": "{inside}",
+          "goal": "{is}, to {aim}",
+          "go": { "to": "#knowing", "fence": "#sold", "right": "#righted" },
+          "choices": [
+            { "text": "Deliver it as told", "aim": "to" },
+            { "text": "{sell}", "aim": "fence" },
+            { "text": "{mend}", "aim": "right" }
+          ]
+        }
+      },
+      "ends": {
+        "no": {},
+        "left": { "trust": { "huguette": -8 }, "why": "Left a parcel on a wall", "say": "You leave the parcel on a wall. Somebody's wall." },
+        "delivered": {
+          "pay": 7,
+          "tip": 2,
+          "standing": 3,
+          "seen": "them",
+          "why": "Brought a parcel, still taped",
+          "trust": { "huguette": 6 },
+          "opens": ["race", "syrup"]
+        },
+        "knowing": {
+          "pay": 8,
+          "seen": "them",
+          "why": "Delivered it and said nothing",
+          "trust": { "huguette": 4 },
+          "opens": ["race", "syrup"]
+        },
+        "sold": {
+          "pay": 15,
+          "standing": -7,
+          "seen": "them",
+          "why": "Sold what was not yours",
+          "trust": { "huguette": -14, "fernand": 6 },
+          "heat": 0.5,
+          "who": "fernand",
+          "opens": ["race", "syrup"]
+        },
+        "righted": {
+          "pay": 4,
+          "standing": 8,
+          "seen": "them",
+          "why": "Took it where it belonged",
+          "opens": ["race", "syrup"]
+        }
+      },
+      "variants": [
+        {
+          "id": "butter",
+          "words": {
+            "ask": "Butter, for the pastry shop. Du vrai beurre. Keep it out of the sun, and away from inspectors.",
+            "says": "Real butter",
+            "inside": "Forty sticks of margarine, dyed yellow. In Québec that was a crime until 2008. In a pastry shop it still is.",
+            "is": "Yellow margarine",
+            "sell": "Sell it as butter",
+            "mend": "Show the dairy co-op"
+          },
+          "ends": {
+            "delivered": { "say": "The pastry cook holds one stick up to the light. \"Beautiful,\" he says, much too fast, and tips you." },
+            "knowing": { "say": "You both look at the butter. Nobody says the other word." },
+            "sold": { "say": "\"Butter!\" says Fernand. By Thursday he will have tried it on toast, and he will have told people." },
+            "righted": { "say": "The co-op frames one stick and hangs it by the till. Under it: MERCI, and your name, spelled wrong." }
+          }
+        },
+        {
+          "id": "cake",
+          "words": {
+            "ask": "A birthday cake. Elle a six ans. Do not run, do not lean, do not think about it too much.",
+            "says": "A birthday cake",
+            "inside": "BONNE FÊTE SIMONE, in blue icing. Under the M there is a key.",
+            "is": "A cake with a key in it",
+            "sell": "Sell it by the slice",
+            "mend": "Try the key"
+          },
+          "ends": {
+            "delivered": { "say": "Simone opens the door herself. She checks the cake for damage, then you. You pass." },
+            "knowing": { "say": "Simone finds the thumbprint before she finds the key. \"It's okay,\" she says. \"I would have too.\"" },
+            "sold": { "say": "Eight slices, sixteen dollars, one key left on the plate. Fernand asks what it opens. You say you have no idea." },
+            "righted": {
+              "pay": 7,
+              "say": "Behind the door: a small red bicycle with a bow on it. You lock up again, very quietly, and bring the cake."
+            }
+          }
+        },
+        {
+          "id": "tulip",
+          "words": {
+            "ask": "One bulb, for my sister. C'est une tulipe, rien de spécial. Why are you looking at me?",
+            "says": "A tulip bulb",
+            "inside": "A black tulip. The city's tag is still on it: bed 14, row 2.",
+            "is": "A stolen tulip",
+            "sell": "Sell it to a collector",
+            "mend": "Plant it back"
+          },
+          "ends": {
+            "delivered": { "say": "The sister has a window box with thirty-one flowers from thirty-one city beds. She waters you too, by accident." },
+            "knowing": { "say": "\"She told you, or you looked?\" says the sister. She gives you the money either way." },
+            "sold": { "pay": 18, "say": "The collector weighs it like a diamond. In May there will be a gap in bed 14, and a small sign about it." },
+            "righted": { "pay": 2, "say": "Dirt under your nails. In May nobody will know. You will." }
+          }
+        },
+        {
+          "id": "mittens",
+          "words": {
+            "ask": "Mittens for the school. A hundred. Pose pas de questions, it is a gift.",
+            "says": "A hundred mittens",
+            "inside": "All left hands. Somebody made sure that whoever carried them could not sell them.",
+            "is": "A hundred left mittens",
+            "sell": "Sell them anyway",
+            "mend": "Find the right hands"
+          },
+          "ends": {
+            "delivered": { "say": "\"The left ones!\" says the caretaker. \"The right ones came Tuesday, with a boy who asked no questions either.\"" },
+            "knowing": { "say": "\"You counted them,\" says the caretaker. \"Everyone counts them.\"" },
+            "sold": { "pay": 6, "say": "You sell four, all to one man. He has two left hands, he says. He is very pleased. He tells everybody." },
+            "righted": { "pay": 6, "say": "The other courier has been looking for you since Tuesday. A hundred pairs. The school sends a drawing. You look tall in it." }
+          }
+        },
+        {
+          "id": "violin",
+          "words": {
+            "ask": "A violin, repaired. Il joue ce soir. Carry it like it is asleep.",
+            "says": "A repaired violin",
+            "inside": "This is not his violin. The label says 1790. The receipt says new strings, 12 dollars.",
+            "is": "Somebody's very good violin",
+            "sell": "Sell it, quickly",
+            "mend": "Ask the workshop"
+          },
+          "ends": {
+            "delivered": { "say": "He plays one note in the doorway and stops. \"She fixed it well,\" he says. He plays it again." },
+            "knowing": { "say": "He knows. You know. \"It is only wood,\" he says, holding it with both arms." },
+            "sold": { "pay": 22, "standing": -10, "say": "Fernand does not haggle. That is how you know it was worth ten times more." },
+            "righted": { "pay": 6, "say": "\"He would never take a gift,\" says the woman at the bench. \"So I am careless. Would you bring it to him, please?\"" }
+          }
+        },
+        {
+          "id": "books",
+          "words": {
+            "ask": "Library books. Overdue, un petit peu. If anyone asks, they were always there.",
+            "says": "Library books",
+            "inside": "Due 14 March 2009. Two names share the card. One of them has been crossed out, then written in again.",
+            "is": "Very late library books",
+            "sell": "Sell them as antiques",
+            "mend": "Find the other name"
+          },
+          "ends": {
+            "delivered": { "say": "The librarian does the sum in her head, looks at the ceiling, and stamps them. \"Welcome back,\" she says, to the books." },
+            "knowing": { "say": "You hand them over with the card on top. The librarian reads both names out loud, slowly." },
+            "sold": { "pay": 13, "say": "Fernand sniffs a page. \"Library,\" he says. \"I'll have to tear out the stamps.\" You find you mind." },
+            "righted": { "say": "\"She kept them?\" He sits down on the step. He is putting on his coat when you leave. It is the wrong coat." }
+          }
+        },
+        {
+          "id": "cheese",
+          "words": {
+            "ask": "Cheese, from my cousin. Ouvre les fenêtres après. If it moves, that is normal.",
+            "says": "A cousin's cheese",
+            "inside": "Raw milk, no stamp, no name. It is the best thing you have ever smelled, and also the worst.",
+            "is": "An illegal cheese",
+            "sell": "Sell it by the wedge",
+            "mend": "Tell the inspector"
+          },
+          "ends": {
+            "delivered": { "say": "The whole staircase comes out to say hello. Not to you. To the cheese." },
+            "knowing": { "say": "They cut you a piece. You have now eaten the evidence." },
+            "sold": { "pay": 17, "say": "It is gone in four minutes. So is the queue, once they learn whose cheese it was." },
+            "righted": {
+              "pay": 8,
+              "standing": -9,
+              "why": "Told on the cheese",
+              "trust": { "huguette": -20 },
+              "say": "\"Correct,\" says the inspector, and he burns it. Along the street, one after the other, windows close."
+            }
+          }
+        }
+      ]
+    },
+    "syrup": {
+      "name": "Night syrup",
+      "giver": "real",
+      "lead": "A man by the river needs a cargo bike, after dark. You did not hear it from anyone.",
+      "night": true,
+      "at": { "kind": "bridge", "from": 120, "to": 900 },
+      "first": "ask",
+      "places": {
+        "load": { "kind": "giver", "from": 0, "to": 0 },
+        "buyer": { "kind": "workshop", "from": 420, "to": 800 },
+        "rival": { "kind": "late", "from": 380, "to": 760 },
+        "bush": { "kind": "park", "from": 480, "to": 1100 }
+      },
+      "stages": {
+        "ask": {
+          "who": "giver",
+          "say": "{ask}",
+          "choices": [
+            { "text": "Say yes", "to": "load" },
+            { "text": "Ask whose they are", "to": "whose" },
+            { "text": "Not tonight", "to": "#no" }
+          ]
+        },
+        "whose": {
+          "who": "giver",
+          "say": "{whose}",
+          "choices": [
+            { "text": "Fine. Load them", "to": "load" },
+            { "text": "Walk away", "to": "#no" }
+          ]
+        },
+        "load": {
+          "goal": "Bring a cargo bike to {load}",
+          "bike": "cargo",
+          "go": { "load": "carry" }
+        },
+        "carry": {
+          "say": "{carry}",
+          "goal": "Six barrels, to {aim}",
+          "risky": true,
+          "load": "barrels",
+          "go": { "buyer": "#delivered", "rival": "#sold", "bush": "#returned" },
+          "bike": "cargo",
+          "choices": [
+            { "text": "To the buyer, 30 $", "aim": "buyer" },
+            { "text": "To Ginette, 44 $", "aim": "rival" },
+            { "text": "Home to the sugar bush", "aim": "bush" }
+          ]
+        }
+      },
+      "ends": {
+        "no": {},
+        "left": {
+          "trust": { "real": -20 },
+          "why": "Left six barrels in the street",
+          "say": "You leave the bike and the barrels. By morning the barrels are gone, and a cat is asleep in the bike."
+        },
+        "delivered": {
+          "pay": 30,
+          "why": "Moved syrup by night",
+          "standing": -6,
+          "seen": "street",
+          "trust": { "real": 15, "ovide": -10 },
+          "who": "real",
+          "opens": ["race"],
+          "say": "A shed, a lamp, a man with very clean hands. He counts the barrels, then the money, then you."
+        },
+        "sold": {
+          "pay": 44,
+          "why": "Sold stolen syrup",
+          "standing": -9,
+          "seen": "them",
+          "heat": 0.6,
+          "trust": { "real": -30, "ginette": 20, "ovide": -10 },
+          "who": "ginette",
+          "opens": ["race"],
+          "say": "\"I never saw you,\" says Ginette, and gives you pancakes. Outside, a man you know is counting to six on his fingers."
+        },
+        "returned": {
+          "pay": 10,
+          "why": "Brought six barrels home",
+          "standing": 15,
+          "seen": "them",
+          "trust": { "ovide": 40, "real": -25, "huguette": 8 },
+          "who": "ovide",
+          "legs": 0.5,
+          "opens": ["race"],
+          "say": "Ovide taps each barrel with one knuckle and listens. \"Celui-là, c'est mars,\" he says. \"This one is March.\" He cannot say the rest."
+        },
+        "caught": {
+          "why": "Caught with the barrels",
+          "standing": -8,
+          "seen": "them",
+          "trust": { "real": -10 },
+          "say": "The warden sniffs a barrel and sighs. \"It is always syrup.\""
+        }
+      },
+      "variants": [
+        {
+          "id": "first",
+          "words": {
+            "ask": "Six barrels, one ride. C'est lourd, c'est sucré. You need a cargo bike and a bad memory.",
+            "whose": "Whose? In 2012 somebody borrowed three thousand tonnes of this. Moi, I have six. Practically a museum.",
+            "carry": "Stencilled on each lid, painted over once: BRISEBOIS, ÉRABLIÈRE. The paint is still wet."
+          }
+        }
+      ]
+    },
+    "race": {
+      "name": "Alleycat",
+      "giver": "jo",
+      "lead": "Jo Lachapelle takes names for a night race. Five squares, no rules, five dollars in.",
+      "again": true,
+      "night": true,
+      "at": { "kind": "square", "from": 60, "to": 700 },
+      "first": "ask",
+      "places": {
+        "one": { "kind": "next", "from": 260, "to": 620 },
+        "two": { "kind": "next", "from": 260, "to": 620, "near": "one" },
+        "three": { "kind": "next", "from": 260, "to": 620, "near": "two" },
+        "four": { "kind": "next", "from": 260, "to": 620, "near": "three" },
+        "five": { "kind": "next", "from": 260, "to": 620, "near": "four" }
+      },
+      "stages": {
+        "ask": {
+          "who": "giver",
+          "say": "{ask}",
+          "choices": [
+            { "text": "Put 5 $ in", "to": "ride", "cost": 5 },
+            { "text": "Take 15 $ to come last", "to": "dive" },
+            { "text": "Not tonight", "to": "#no" }
+          ]
+        },
+        "ride": {
+          "goal": "Square {n} of 5: {aim}",
+          "task": "race",
+          "on": { "won": "#won", "placed": "#placed", "lost": "#lost", "sly": "#sly", "spotted": "#spotted" }
+        },
+        "dive": {
+          "goal": "Come last. Square {n} of 5: {aim}",
+          "task": "race",
+          "on": { "won": "#proud", "placed": "#proud", "lost": "#thrown", "sly": "#proud", "spotted": "#spotted" }
+        }
+      },
+      "ends": {
+        "no": {},
+        "left": { "trust": { "jo": -4 }, "why": "Left a race", "say": "You turn off at a corner. Nobody waits. That is the whole idea of a race." },
+        "won": {
+          "pay": 25,
+          "standing": 4,
+          "seen": "them",
+          "why": "Won the alleycat",
+          "trust": { "jo": 12 },
+          "who": "jo",
+          "say": "Jo chalks your name on the wall, big. It will rain on Thursday. Tonight it is dry."
+        },
+        "placed": {
+          "pay": 7,
+          "standing": 2,
+          "seen": "them",
+          "why": "Rode the alleycat",
+          "trust": { "jo": 5 },
+          "who": "jo",
+          "say": "Your stake back, and a cold samosa. \"Not bad,\" says Jo. From Jo this is a speech."
+        },
+        "lost": {
+          "standing": 1,
+          "seen": "them",
+          "why": "Finished last, and finished",
+          "trust": { "jo": 3 },
+          "who": "jo",
+          "say": "Last. They waited for you. They clapped. C'est ça, the worst part."
+        },
+        "sly": {
+          "pay": 25,
+          "why": "Won, on paper",
+          "trust": { "jo": -8 },
+          "who": "jo",
+          "say": "You win by four minutes. Jo crouches and puts one finger on your tyre. \"Dry,\" she says. \"Intéressant.\""
+        },
+        "spotted": {
+          "standing": -12,
+          "seen": "them",
+          "heat": 0.4,
+          "why": "Took the metro in a bicycle race",
+          "trust": { "jo": -25 },
+          "who": "jo",
+          "say": "A man on the platform knew your jacket. Jo writes your name on the wall anyway, and next to it, a small train."
+        },
+        "thrown": {
+          "pay": 15,
+          "why": "Lost on purpose",
+          "trust": { "jo": -5 },
+          "say": "The man in the good coat counts it out twice. \"You lost beautifully,\" he says. You did. You practised the sad face."
+        },
+        "proud": {
+          "pay": 5,
+          "standing": 3,
+          "seen": "them",
+          "why": "Forgot to lose",
+          "trust": { "jo": 9 },
+          "who": "jo",
+          "say": "You forgot to lose. The good coat is gone, and the man in it. Jo shows you your name on the wall. Worth it."
+        }
+      },
+      "variants": [
+        {
+          "id": "first",
+          "words": {
+            "ask": "Five squares, any way you like. Une règle: on roule. You ride. The metro is for people with luggage."
+          }
+        }
+      ]
+    }
+  }
+}

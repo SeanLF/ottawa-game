@@ -48,12 +48,14 @@ async function start() {
   const progress = (share) => {
     $('#load i').style.width = `${8 + share * 37}%`;
   };
-  const [G, HL, D, L, fabrics] = await Promise.all([
+  const [G, HL, D, L, fabrics, book, { towns }] = await Promise.all([
     getJson('data/ground.json', 1.3e6, () => {}),
     getJson('data/hills.json', 1.3e6, () => {}),
     getJson('data/city.json', 9.3e6, progress),
     getJson('data/landmarks.json', 1.6e6, () => {}),
     getJson('plan/fabrics.json', 1e4, () => {}),
+    getJson('plan/game.json', 3e4, () => {}),
+    getJson('data/transit.json', 1e5, () => {}),
   ]);
   const plan = await decodePlan(D, G.venues);
 
@@ -119,9 +121,13 @@ async function start() {
       pointer,
       placeName: (x, z) => nearestPlace(places, x, z),
       now: () => T,
+      ...{ book, towns },
+      hour: () => hour,
+      night: () => setTime('twilight'),
     }),
   };
   let mode = 'map';
+  let hour = 'golden';
 
   function showLines(on) {
     overlay.over.visible = on;
@@ -156,6 +162,7 @@ async function start() {
     if (landmark) card.landmark(L.landmarks[landmark]);
   }
   function setTime(t) {
+    hour = t;
     press('t', t);
     stage.setTime(t, calm ? 0 : 2.5);
   }

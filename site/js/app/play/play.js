@@ -1,7 +1,5 @@
 import { float, positionGeometry, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { inPolygons } from '../../core/geom.js';
-import { makeDeliveries } from '../../core/jobs.js';
 import { makeDockStands } from '../../render/docks.js';
 import { makePropMeshes } from '../../render/props.js';
 import { uSnow } from '../../render/uniforms.js';
@@ -11,6 +9,7 @@ import { makeBirds } from './birds.js';
 import { makeCity } from './city.js';
 import { makeDocks } from './docks.js';
 import { makeFriends } from './friends.js';
+import { makeStory } from './game/story.js';
 import { loadPhysics } from './physics.js';
 import { makePlain } from './plain.js';
 import { makeProps } from './props.js';
@@ -44,7 +43,7 @@ function makeBeam(scene) {
 const { round, max, hypot, sin, cos, atan2 } = Math;
 const percent = (share) => `${round(share * 100)}%`;
 
-export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now }) {
+export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now, book, towns, hour, night }) {
   const { traffic, B, lots, folk } = world;
   const snowy = () => uSnow.value > 0.5;
   const city = makeCity({ G, lots, lines: traffic.lines, snowy });
@@ -70,14 +69,8 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
   let look = 0;
   let started = false;
   let leaving = false;
+  let still = false;
 
-  const deliveries = makeDeliveries({
-    random: Math.random,
-    doors: B.n,
-    door: (i) => B.ring(i),
-    blocked: (x, z) => inPolygons(G.water, x, z),
-    placeName,
-  });
   const hubName = (x, z) => G.hubs.reduce((a, h) => (hypot(h[1] - x, h[2] - z) < hypot(a[1] - x, a[2] - z) ? h : a))[0];
 
   const tell = (text) => {
@@ -109,6 +102,15 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
     },
   });
   if (rig) folk.dress(rig, friends.paint);
+  const story = makeStory({
+    ...{ book, towns, G, world, scene, cam, city, me, placeName, hour, night, tell },
+    bell: ring,
+    move(x, z) {
+      if (me.bike) dismount();
+      settleAt(x, z);
+      pointer.centre();
+    },
+  });
 
   function rest() {
     Object.assign(me, { vx: 0, vz: 0, spin: 0, lean: 0, down: 0, pace: 0, fall: 0, y: city.ground(me.x, me.z) });
@@ -146,19 +148,8 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
     props = makeProps({ mover, city, docksNear: docks.docksNear });
   }
 
-  function on(event) {
-    const words = deliveries.on(event);
-    if (words) tell(words);
-    const { job } = deliveries.book;
-    beam.visible = play.active && Boolean(job);
-    if (job) beam.position.set(job.x, 0, job.z);
-    return words;
-  }
-  const newJob = () => on({ type: 'started', x: me.x, z: me.z });
-
   function mount({ cargo, electric, charge }) {
     Object.assign(me, { bike: true, cargo, electric, charge, spin: 0 });
-    if (on({ type: 'took', cargo, x: me.x, z: me.z })) return;
     if (cargo) tell('A cargo bike. It carries more and turns wide.');
     else
       tell(
@@ -168,6 +159,7 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
       );
   }
   function take(spot) {
+    if (spot.bike.electric && !spot.bike.cargo && !story.fare('electric', true)) return;
     docks.take(spot);
     mount(spot.bike);
   }
@@ -186,7 +178,8 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
     me.vx = me.vz = me.pace = 0;
     was = { ...me };
   }
-  function board({ tram, to }) {
+  function board({ tram, to }, pays = true) {
+    if (!story.fare('tram', pays)) return;
     me.tram = tram;
     me.vx = me.vz = me.pace = me.lean = 0;
     pointer.centre();
@@ -197,6 +190,7 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
     const { name } = trams.trip(me.tram);
     me.tram = null;
     leaving = false;
+    story.alight();
     const [dx, dz] = [cos(p.yaw), -sin(p.yaw)];
     const side = [-1, 1].find((s) => !city.blocked(p.x + dx * 2.2 * s, p.z + dz * 2.2 * s, 0.4)) ?? -1;
     me.x = p.x + dx * 2.2 * side;
@@ -260,20 +254,24 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
     return [battery, `Tram to ${stop.to} ${when}, ${where}`].filter(Boolean).join(' · ');
   }
   function offers() {
+    const first = story.offers();
     if (me.tram) {
       const { name, stopped } = trams.trip(me.tram);
-      if (stopped) return [['e', `get off at ${name}`, alight]];
-      return [['e', leaving ? 'stay on' : `get off at ${name}`, askStop]];
+      if (stopped) return [['e', `get off at ${name}`, alight], ...first];
+      return [['e', leaving ? 'stay on' : `get off at ${name}`, askStop], ...first];
     }
     if (me.down > 0) return [];
+    if (first.length) return [...first, ['b', me.bike ? 'ring' : 'wave', greet]];
     const out = [];
     const slow = hypot(me.vx, me.vz) < 6;
     const tram = trams.boardable(me.x, me.z, TRAM_REACH);
     const spot = me.bike ? docks.space(me.x, me.z, me.cargo) : docks.offer(me.x, me.z);
     const mine = !me.bike && loose && hypot(loose.x - me.x, loose.z - me.z) < 2;
     if (spot && me.bike && slow) out.push(['e', 'return the bike', () => giveBack(spot)]);
-    else if (spot && !me.bike) out.push(['e', `take ${kindOf(spot.bike)}`, () => take(spot)]);
-    else if (mine)
+    else if (spot && !me.bike) {
+      const price = spot.bike.electric && !spot.bike.cargo ? `, ${story.cost('electric')} $` : '';
+      out.push(['e', `take ${kindOf(spot.bike)}${price}`, () => take(spot)]);
+    } else if (mine)
       out.push([
         'e',
         'take your bike',
@@ -283,7 +281,11 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
           mount(bike);
         },
       ]);
-    else if (tram) out.push(['e', `get on the tram to ${tram.to}`, () => board(tram)]);
+    else if (tram) {
+      out.push(['e', `get on the tram to ${tram.to}, ${story.cost('tram')} $`, () => board(tram)]);
+      const looking = story.seen() ? `${story.seen()} looking` : 'nobody looking';
+      out.push(['r', `slip on without paying, ${looking}`, () => board(tram, false)]);
+    }
     const ball = !me.bike && props?.ballNear(me, KICK_REACH);
     if (ball) out.push([' ', 'kick the ball', () => kick(ball)]);
     if (!me.bike && props && snowy()) out.push(['f', 'throw a snowball', snowball]);
@@ -316,10 +318,11 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
   const intent = () => {
     const on = (...k) => (k.some((c) => keys.has(c)) ? 1 : 0);
     const [sx, sy] = pointer.stick ?? [0, 0];
+    if (story.held) return { go: 0, turn: 0, fast: false, brake: true };
     return {
       go: on('w', 'arrowup') - on('s', 'arrowdown') - sy,
       turn: on('a', 'arrowleft') - on('d', 'arrowright') - sx,
-      fast: keys.has('shift') || sy < -0.95,
+      fast: (keys.has('shift') || sy < -0.95) && story.canRun(),
       brake: keys.has(' '),
     };
   };
@@ -343,6 +346,7 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
     const before = [me.vx, me.vz];
     mover.move(me, 'ride', STEP);
     const hit = settle(me, before);
+    if (hit) story.bump(hypot(before[0] - me.vx, before[1] - me.vz));
     const said = SAYS[water] ?? SAYS[hit];
     if (said) tell(said);
   }
@@ -372,18 +376,22 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
     hit.theirs = null;
   }
 
-  function deliver(dt) {
-    on({ type: 'waited', seconds: dt });
-    const { job, done } = deliveries.book;
-    $('#hud').hidden = !job;
-    if (!job) return;
-    const d = hypot(job.x - me.x, job.z - me.z);
-    $('#arrow').style.transform = `rotate(${me.yaw + pointer.yaw - atan2(job.x - me.x, job.z - me.z)}rad)`;
-    $('#job').textContent =
-      `${job.what} to ${job.to} · ${round(d / 10) * 10} m · ${max(0, Math.ceil(job.left))} s · ${done} delivered`;
-    if (d >= 9 || me.tram) return;
-    on({ type: 'arrived', x: me.x, z: me.z });
-    setTimeout(() => play.active && newJob(), 1800);
+  function effort() {
+    const { fast, go } = intent();
+    if (!fast || go <= 0 || me.tram) return 0;
+    return me.bike && me.electric && me.charge > 0 ? 0.35 : 1;
+  }
+  function point() {
+    const to = story.target();
+    beam.visible = Boolean(to) && !me.tram;
+    $('#hud').hidden = !to;
+    if (!to) return;
+    beam.position.set(to.x, 0, to.z);
+    const d = hypot(to.x - me.x, to.z - me.z);
+    $('#arrow').style.transform = `rotate(${me.yaw + pointer.yaw - atan2(to.x - me.x, to.z - me.z)}rad)`;
+    const left = typeof to.left === 'number' ? (to.left > 0 ? `${Math.ceil(to.left)} s` : 'late') : '';
+    const line = [to.text, `${round(d / 10) * 10} m`, left, to.rank && `place ${to.rank}`].filter(Boolean).join(' · ');
+    if ($('#job').textContent !== line) $('#job').textContent = line;
   }
 
   function follow() {
@@ -406,10 +414,10 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
     me,
     keys,
     hop: () => act(),
-    newJob,
+    story,
     where: () => ({
       ...{ x: me.x, z: me.z, yaw: me.yaw + pointer.yaw },
-      ...{ target: deliveries.book.job, friends: friends.near() },
+      ...{ target: story.target(), friends: friends.near() },
     }),
     enter(from) {
       flight.cancel();
@@ -421,13 +429,14 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
       started = true;
       me.tram = null;
       leaving = false;
-      newJob();
+      story.enter();
       loadKit();
       friends.enter();
       hint();
     },
     leave() {
       play.active = false;
+      story.leave();
       beam.visible = false;
       keys.clear();
       friends.leave();
@@ -435,9 +444,9 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
       drawThings([], [], 0);
     },
     press(key, repeat) {
-      if (!repeat && 'efb '.includes(key)) act(key);
+      if (!repeat && story.press(key)) return true;
+      if (!repeat && 'efbr '.includes(key)) act(key);
       if (STEER.includes(key)) keys.add(key);
-      else if (!repeat && key === 'n') newJob();
       return STEER.includes(key);
     },
     update(dt) {
@@ -460,10 +469,12 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
         pointer.yaw *= k;
         pointer.pitch *= k;
       }
-      deliver(dt);
+      story.update(dt, effort());
+      point();
       follow();
       cam.updateMatrixWorld();
       friends.label();
+      story.label();
       docks.scout(me.x, me.z, DOCKS_SEEN);
       drawDocks(docks.drawn(me.x, me.z, DOCKS_SEEN), trams.stopsNear(me.x, me.z, STOPS_SEEN), loose, city.ground);
       drawThings(props?.all ?? [], birds.all(), left);
@@ -471,7 +482,10 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
       if (look > 0) return;
       look = 0.15;
       me.lane = me.bike && city.lane(me.x, me.z, me.yaw);
-      if (me.tram && leaving && trams.trip(me.tram).stopped) alight();
+      const { stopped } = me.tram ? trams.trip(me.tram) : {};
+      if (stopped && !still) story.stopped();
+      still = stopped;
+      if (stopped && leaving) alight();
       hint();
     },
     draw(n, dt) {
@@ -486,7 +500,7 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
       }
       waving = max(0, waving - dt);
       folk.crowd.add(rig, 0);
-      return friends.draw(n, dt);
+      return friends.draw(story.draw(n, dt, view), dt);
     },
     stats: () => ({
       ...mover.stats(),
