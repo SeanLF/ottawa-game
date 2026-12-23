@@ -8,3 +8,4 @@ shots/
 .claude/worktrees/
 .DS_Store
 ref/
+.gate.mise.toml

@@ -1,0 +1,15 @@
+language js
+
+or {
+  `$target.innerHTML = $value`,
+  `$target.innerHTML += $value`,
+  `$target.outerHTML = $value`,
+  `$target.outerHTML += $value`,
+  `$target['innerHTML'] = $value`,
+  `$target['outerHTML'] = $value`,
+  `$target.insertAdjacentHTML($args)`,
+  `document.write($args)`,
+  `document.writeln($args)`
+} as $sink where {
+  register_diagnostic(span = $sink, message = "No HTML strings in the DOM: map names are third-party text. Use lit-html or textContent.", severity = "error")
+}

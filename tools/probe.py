@@ -1,29 +1,19 @@
-import asyncio, http.server, threading, functools, sys, glob, os
-from playwright.async_api import async_playwright
+"""Runs one JavaScript file in the started page and prints what it returns."""
 
-root = sys.argv[1]
-js = open(sys.argv[2]).read()
+import asyncio
+import sys
+from pathlib import Path
 
-
-class H(http.server.SimpleHTTPRequestHandler):
-    def log_message(s, *a):
-        pass
+from browser import chrome, serve, start
 
 
-srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=root))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
-exe = glob.glob(os.path.expanduser("~/Library/Caches/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell"))[-1]
+async def main(script):
+    with serve() as url:
+        async with chrome() as browser:
+            page = await browser.new_page(viewport={"width": 700, "height": 430})
+            page.on("pageerror", lambda e: print("PAGEERR", e))
+            await start(page, url)
+            print(await page.evaluate(Path(script).read_text()))
 
 
-async def main():
-    async with async_playwright() as q:
-        b = await q.chromium.launch(executable_path=exe, args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-webgpu"])
-        p = await b.new_page(viewport=dict(width=700, height=430))
-        p.on("pageerror", lambda e: print("PAGEERR", e))
-        await p.goto(f"http://127.0.0.1:{srv.server_port}/")
-        await p.wait_for_function("window.__o", timeout=25000)
-        print(await p.evaluate(js))
-        await b.close()
-
-
-asyncio.run(asyncio.wait_for(main(), 50))
+asyncio.run(asyncio.wait_for(main(sys.argv[1]), 50))

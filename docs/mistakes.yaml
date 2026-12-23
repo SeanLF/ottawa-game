@@ -1,0 +1,8 @@
+- mistake: a THREE.Shape opened with lineTo, so a wall ran from the map origin to the airport
+  check: tools/longedge.probe.js
+- mistake: a stray wall in a render was taken for a metro viaduct
+  no_matcher: a person or agent reading a picture; the probe covers this shape of it
+- mistake: distance() from 400,000 points to one merged line hung the generator
+  check: the 150 s timeout on the gen task in mise.toml
+- mistake: map names from OpenStreetMap were written through innerHTML
+  check: tools/no-html-sinks.grit
