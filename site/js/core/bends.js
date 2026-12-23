@@ -40,8 +40,9 @@ export function bent(p, window = 32) {
     const half = Math.min(window / 2, d, len - d);
     if (half < 0.01) out.push(p[d ? n * 2 - 2 : 0], p[d ? n * 2 - 1 : 1]);
     else {
-      const [a, b] = [sum(d - half), sum(Math.min(len - 0.011, d + half))];
-      out.push((b[0] - a[0]) / (half * 2), (b[1] - a[1]) / (half * 2));
+      const [from, to] = [d - half, Math.min(len - 0.011, d + half)];
+      const [a, b] = [sum(from), sum(to)];
+      out.push((b[0] - a[0]) / (to - from), (b[1] - a[1]) / (to - from));
     }
   }
   return out;
