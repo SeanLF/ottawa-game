@@ -17,9 +17,9 @@ import {
   vec3,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { onStretch } from '../core/cliffs.js';
-import { byLocks } from '../core/locks.js';
+import { pastRavine } from '../core/locks.js';
 import { PATH } from '../core/shore.js';
+import { STREET } from '../core/valley.js';
 import { limestone, makeLedges, stoneMaterial } from './cliffs.js';
 import { hash, noise, rgb } from './tsl.js';
 import { uFall, uSnow, uSpring } from './uniforms.js';
@@ -30,6 +30,10 @@ const LEVELS = [1, 2, 4];
 const NEAR = [900, 2600];
 const FAR = 5200;
 const DEEP = 1.6;
+const UNDER = -0.25;
+const APRON = 2;
+const LAP = 0.05;
+const GREEN = 26;
 const [COARSE, FINE] = [1, 2];
 const MASKS = [FINE, FINE, COARSE];
 
@@ -54,6 +58,7 @@ function bankMaterial() {
   const away = length(positionWorld.sub(cameraPosition));
   const near = float(1).sub(smoothstep(160, 900, away));
   m.normalNode = transformNormalToView(normalize(n));
+  m.maskNode = varying(attribute('keep', 'float')).greaterThan(0);
 
   const n1 = noise(xz.mul(0.013)).toVar();
   const n2 = noise(xz.mul(0.11)).toVar();
@@ -64,9 +69,10 @@ function bankMaterial() {
     const grass = mix(mix(rgb('#5c8439'), rgb('#83a14b'), n1), rgb('#9a8a45'), uFall.mul(0.5))
       .mul(n2.mul(0.34).add(0.74))
       .mul(n3.mul(0.3).mul(near).add(0.88));
-    const drift = step(0.62, noise(xz.mul(0.06).add(17)));
+    const drift = smoothstep(0.52, 0.76, noise(xz.mul(0.06).add(17)));
     const bloom = mix(mix(rgb('#e8c23c'), rgb('#f3efe4'), step(0.5, n1)), rgb('#8f6bb0'), step(0.66, n2));
-    const petals = step(0.79, noise(xz.mul(1.9)))
+    const close = float(1).sub(smoothstep(25, 90, away));
+    const petals = mix(float(0.1), smoothstep(0.78, 0.84, noise(xz.mul(8.5))), close)
       .mul(drift)
       .mul(near);
     const flowers = mix(grass, bloom, petals.mul(float(1).sub(uFall.mul(0.6))).mul(uSpring.mul(0.3).add(0.7)));
@@ -139,7 +145,7 @@ function tileFaces(side, step, fine, shown, mask, put) {
     }
 }
 
-function dress(valley, { level, shore }) {
+function dress(valley, { level, shore }, rock, ring) {
   const { origin, step, side, tiles, heights, kinds, names, tileAt } = valley;
   const row = side + 1;
   const each = row * row;
@@ -177,7 +183,8 @@ function dress(valley, { level, shore }) {
         const kind = names[kinds[at]];
         if (kind !== 'none') {
           const [u, v] = wander(x0 + i * step, z0 + j * step);
-          const moved = kind === 'bare' ? kind : valley.kindAt(x0 + i * step + u, z0 + j * step + v);
+          const [x, z] = [x0 + i * step, z0 + j * step];
+          const moved = kind === 'bare' || pastRavine(x, z) < GREEN ? kind : valley.kindAt(x + u, z + v);
           const [array, k] = slot[moved === 'none' || moved === 'bare' ? kind : moved];
           array[at * 4 + k] = array === slope ? 127 : 255;
         }
@@ -185,7 +192,7 @@ function dress(valley, { level, shore }) {
         near[at * 2 + 1] = Number.isNaN(level[at]) ? 255 : Math.min(255, Math.max(0, h - level[at]) * 10);
       }
     const at = (i, j) => from + j * row + i;
-    const flat = (i, j) => height(t, i, j) > -0.02;
+    const flat = (i, j) => ring[at(i, j)] > APRON;
     const under = (i, j) => {
       const k = at(i, j);
       return shore[k] < 0 && level[k] - heights[k] > DEEP;
@@ -193,27 +200,27 @@ function dress(valley, { level, shore }) {
     for (let j = 0; j < side; j++)
       for (let i = 0; i < side; i++) {
         const deep = under(i, j) && under(i + 1, j) && under(i, j + 1) && under(i + 1, j + 1);
-        let dry = true;
-        for (let q = -1; q <= 2 && dry; q++) for (let p = -1; p <= 2 && dry; p++) dry = flat(i + p, j + q);
-        const [x, z] = [x0 + (i + 0.5) * step, z0 + (j + 0.5) * step];
-        const corners = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)];
-        const locks = [-0.5, 0.5].every((u) => [-0.5, 0.5].every((v) => byLocks(x + u * step, z + v * step)));
-        if (deep || dry || locks) continue;
-        const ledge = onStretch(x, z) && corners.some((k) => names[kinds[k]] === 'cliff');
-        shown[t * side * side + j * side + i] = ledge ? COARSE : COARSE | FINE;
-        if (ledge) ledges[t].push([i, j]);
+        const dry = flat(i, j) && flat(i + 1, j) && flat(i, j + 1) && flat(i + 1, j + 1);
+        const past = [0, 1].flatMap((u) => [0, 1].map((v) => pastRavine(x0 + (i + u) * step, z0 + (j + v) * step)));
+        if (deep || dry || past.every((d) => d <= 0)) continue;
+        const [gi, gj] = [tiles[t * 2] * side + i, tiles[t * 2 + 1] * side + j];
+        const split = past.some((d) => d <= 0) || rock.near(gi, gj);
+        shown[t * side * side + j * side + i] = split ? COARSE : COARSE | FINE;
+        if (split) ledges[t].push([i, j]);
       }
   }
   return { ground, slope, near, shown, ledges };
 }
 
-export function makeBanks(valley, shores) {
-  const { origin, step, side, tiles, heights, tileAt } = valley;
+export function makeBanks({ valley, open, shores, rock }) {
+  const { origin, step, side, tiles, tileAt } = valley;
+  const { heights } = open;
   const row = side + 1;
   const each = row * row;
-  const looks = dress(valley, shores);
+  const looks = dress(valley, shores, rock, open.ring);
+  const flat = heights.length;
   const material = bankMaterial();
-  const stone = stoneMaterial();
+  const stone = stoneMaterial(attribute('edge', 'float'));
   const group = new THREE.Group();
   const chunks = new Map();
   const regions = new Map();
@@ -235,12 +242,14 @@ export function makeBanks(valley, shores) {
     const n = vertices.length;
     const position = new Float32Array(n * 3);
     const [ground, slope, near] = [new Uint8Array(n * 4), new Int8Array(n * 4), new Uint8Array(n * 4)];
-    vertices.forEach((v, k) => {
+    const keep = new Float32Array(n);
+    vertices.forEach((id, k) => {
+      const v = id % flat;
       const t = Math.floor(v / each);
       const at = v - t * each;
-      const h = heights[v];
       position[k * 3] = origin[0] + (tiles[t * 2] * side + (at % row)) * step;
-      position[k * 3 + 1] = h > -0.02 ? -0.25 : h;
+      position[k * 3 + 1] = id < flat ? heights[v] || UNDER : STREET;
+      keep[k] = id < flat ? STREET - heights[v] : heights[v] - STREET + LAP;
       position[k * 3 + 2] = origin[1] + (tiles[t * 2 + 1] * side + Math.floor(at / row)) * step;
       for (let c = 0; c < 4; c++) {
         ground[k * 4 + c] = looks.ground[v * 4 + c];
@@ -253,6 +262,7 @@ export function makeBanks(valley, shores) {
     g.setAttribute('ground', new THREE.BufferAttribute(ground, 4, true));
     g.setAttribute('slope', new THREE.BufferAttribute(slope, 4, true));
     g.setAttribute('shore', new THREE.BufferAttribute(near, 4, true));
+    g.setAttribute('keep', new THREE.BufferAttribute(keep, 1));
     g.computeBoundingSphere();
     return g;
   };
@@ -270,7 +280,11 @@ export function makeBanks(valley, shores) {
         return next >= 0 && !same(column + a, line + b);
       });
       const shown = looks.shown.subarray(t * side * side, (t + 1) * side * side);
-      tileFaces(side, coarse, fine, shown, mask, (a, b, c) => out.push(t * each + a, t * each + b, t * each + c));
+      tileFaces(side, coarse, fine, shown, mask, (...corners) => {
+        const face = corners.map((c) => t * each + c);
+        if (face.some((v) => heights[v] < STREET)) out.push(...face);
+        if (face.some((v) => heights[v] > STREET)) out.push(...face.map((v) => v + flat));
+      });
     }
     return out;
   };
@@ -317,7 +331,10 @@ export function makeBanks(valley, shores) {
     }
     for (const chunk of region.chunks) {
       const same = (a, b) => Math.floor(a / CHUNK) === chunk.place[0] && Math.floor(b / CHUNK) === chunk.place[1];
-      const levels = LEVELS.map((coarse, k) => facesOf(chunk.tiles, coarse, same, MASKS[k]));
+      const cells = chunk.tiles.flatMap((t) => looks.ledges[t].map(([i, j]) => [t, i, j]));
+      const levels = LEVELS.map((coarse, k) =>
+        facesOf(chunk.tiles, k === 1 && cells.length ? 1 : coarse, same, MASKS[k]),
+      );
       const { index, vertices } = compact(levels.flat());
       chunk.levels = [];
       if (!index.length) continue;
@@ -335,14 +352,13 @@ export function makeBanks(valley, shores) {
         start += faces.length;
         return mesh(g);
       });
-      const cells = chunk.tiles.flatMap((t) => looks.ledges[t].map(([i, j]) => [t, i, j]));
-      chunk.ledges = cells.length ? makeLedges({ valley, cells, look, stone, bank: material }) : [];
-      if (cells.length) group.add(...chunk.ledges);
+      chunk.ledges = cells.length ? makeLedges({ valley: open, rock, cells, look, stone, bank: material }) : [];
+      for (const m of chunk.ledges) group.add(m);
     }
   }
   const at = new THREE.Vector3();
   group.userData = {
-    ...{ stone, bank: material },
+    bank: material,
     chunks: [...chunks.values()].filter((c) => c.box),
     update(cam, density) {
       at.copy(cam);
@@ -357,10 +373,10 @@ export function makeBanks(valley, shores) {
           chunk.levels.forEach((m, k) => {
             m.visible = k === show;
           });
-          chunk.ledges.forEach((m, k) => {
+          for (const m of chunk.ledges) {
             m.visible = show === 0 || show === 1;
-            m.castShadow = !k && show === 0;
-          });
+            m.castShadow = m.material === stone && show === 0;
+          }
         }
       }
     },

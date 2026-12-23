@@ -21,7 +21,9 @@ import {
 import * as THREE from 'three/webgpu';
 import { currentOf } from '../core/current.js';
 import { inPolygons, rng } from '../core/geom.js';
+import { KEEP } from '../core/ledges.js';
 import { lockPools } from '../core/locks.js';
+import { stoneMaterial } from './cliffs.js';
 import { noise, rgb } from './tsl.js';
 import { uSnow } from './uniforms.js';
 
@@ -368,7 +370,7 @@ function makeRocks(list, material, shaded) {
   return mesh;
 }
 
-export function makeWater(river, stone, shore) {
+export function makeWater(river, shore, away) {
   const [flat, fast] = [new Sheet(), new Sheet()];
   for (const sheet of river.sheets) {
     const { rings, level, box } = sheet;
@@ -437,7 +439,14 @@ export function makeWater(river, stone, shore) {
       ]);
     });
   });
-  const rocks = [falls, [...brooks, ...gorge], [...shoals, ...shore]].map((list, i) => makeRocks(list, stone, !i));
+  const stone = stoneMaterial();
+  const rocks = [falls, [...brooks, ...gorge], [...shoals, ...shore]].map((list, i) =>
+    makeRocks(
+      list.filter(([x, , z, size]) => away(x, z) > KEEP + size * 1.6),
+      stone,
+      !i,
+    ),
+  );
   group.add(...rocks);
   group.userData.update = (cam) => {
     const low = cam.y < 2500;

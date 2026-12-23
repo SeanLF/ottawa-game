@@ -79,6 +79,100 @@ export function valleyOf(field) {
   };
 }
 
+/**
+ * @param {Pick<Valley, 'origin' | 'step' | 'side' | 'tiles'>} valley
+ * @param {(x: number, z: number, at: number) => void} visit
+ * @param {number[]} box
+ */
+export function eachVertex({ origin, step, side, tiles }, visit, box = [-1e9, -1e9, 1e9, 1e9]) {
+  const row = side + 1;
+  const wide = side * step;
+  for (let t = 0; t < tiles.length / 2; t++) {
+    const x0 = origin[0] + tiles[t * 2] * wide;
+    const z0 = origin[1] + tiles[t * 2 + 1] * wide;
+    if (x0 > box[2] || z0 > box[3] || x0 + wide < box[0] || z0 + wide < box[1]) continue;
+    const from = [Math.max(0, Math.ceil((box[0] - x0) / step)), Math.max(0, Math.ceil((box[1] - z0) / step))];
+    const to = [Math.min(side, Math.floor((box[2] - x0) / step)), Math.min(side, Math.floor((box[3] - z0) / step))];
+    for (let j = from[1]; j <= to[1]; j++)
+      for (let i = from[0]; i <= to[0]; i++) visit(x0 + i * step, z0 + j * step, (t * row + j) * row + i);
+  }
+}
+
+const ROUND = [
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+  [0, -1],
+  [1, 1],
+  [-1, 1],
+  [-1, -1],
+  [1, -1],
+];
+const FLAT = -0.02;
+const RINGS = 4;
+const BEYOND = 255;
+export const STREET = 0.1;
+
+/**
+ * @param {Valley} valley
+ * @param {Valley['heights']} natural
+ * @returns {Valley & { ring: Uint8Array }}
+ */
+export function openRim(valley, natural) {
+  const { side, tiles, heights, tileAt } = valley;
+  const row = side + 1;
+  const out = heights.slice();
+  /**
+   * @param {number} i
+   * @param {number} j
+   */
+  const at = (i, j) => {
+    const [column, line] = [Math.floor(i / side), Math.floor(j / side)];
+    const tile = tileAt(column, line);
+    return tile < 0 ? -1 : (tile * row + j - line * side) * row + i - column * side;
+  };
+  const ring = Uint8Array.from(heights, (h) => (h < FLAT ? 0 : BEYOND));
+  for (let round = 1; round <= RINGS; round++) {
+    /** @type {number[][]} */
+    const found = [];
+    for (let k = 0; k < out.length; k++) {
+      if (ring[k] < BEYOND) continue;
+      const t = Math.floor(k / (row * row));
+      const i = tiles[t * 2] * side + (k % row);
+      const j = tiles[t * 2 + 1] * side + (Math.floor(k / row) % row);
+      let best = Number.POSITIVE_INFINITY;
+      for (const [u, v] of ROUND) {
+        const [a, b] = [at(i + u, j + v), at(i + 2 * u, j + 2 * v)];
+        if (a < 0 || b < 0 || ring[a] === BEYOND || ring[b] === BEYOND) continue;
+        const rise = round > 1 ? 2 * out[a] - out[b] : ((2 * natural[a] - natural[b]) * heights[a]) / natural[a];
+        best = Math.min(best, rise);
+      }
+      if (best < 1e9) found.push([k, Math.max(0.2, Math.min(24, best))]);
+    }
+    for (const [k, h] of found) {
+      out[k] = h;
+      ring[k] = round;
+    }
+  }
+  return { ...valleyOf({ ...valley, heights: out }), ring };
+}
+
+const OVER = -2.5;
+
+/**
+ * @param {Pick<Valley, 'heightAt' | 'step'>} valley
+ * @param {number[][]} rings
+ */
+export const hangs = ({ heightAt, step }, rings) =>
+  rings.some((ring) => {
+    for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+      const [dx, dz] = [ring[i] - ring[j], ring[i + 1] - ring[j + 1]];
+      const n = Math.ceil(Math.hypot(dx, dz) / step);
+      for (let k = 0; k < n; k++) if (heightAt(ring[j] + (dx * k) / n, ring[j + 1] + (dz * k) / n) < OVER) return true;
+    }
+    return false;
+  });
+
 /** @param {ValleyFile} file */
 export async function decodeValley(file) {
   const [tiles, planes, kinds] = await Promise.all([file.tiles, file.heights, file.kinds].map(gunzip));
