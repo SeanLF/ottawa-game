@@ -1,4 +1,4 @@
-import { box, makeSpace, round } from '../../core/space.js';
+import { box, gap, makeSpace, round } from '../../core/space.js';
 
 const TILE = 48;
 const MOST = 9000;
@@ -7,6 +7,7 @@ const STOREY = 3.2;
 const DOCK = [6.6, 2];
 const FACE = 0.6;
 const HEAD = 1.9;
+const HANGS = 1.7;
 
 const facesOf = (landmarks) =>
   landmarks.flatMap(({ rings, height }) =>
@@ -96,8 +97,16 @@ export function makeAround({ lots, lotsNear, trees, placed, landmarks, docksNear
         version++;
       }
     },
+    roof(x, z) {
+      let over = null;
+      space.near(x, z, 0.4, (t) => {
+        if (t.low >= HANGS && gap(t, x, z) < 0.4 && t.low < (over?.low ?? Infinity)) over = t;
+        return false;
+      });
+      return over;
+    },
     clear(x, y, z, dx, dy, dz, far, r) {
-      const free = space.cast(x, y, z, dx, dy, dz, far, r);
+      const free = space.cast(x, y, z, dx, dy, dz, far, r, HANGS);
       const moving = makeSpace();
       for (const car of cars())
         if (Math.hypot(car.x - x, car.z - z) < far + 6) moving.add(box(car.x, car.z, car.yaw, 2.6, 8.2, 3.6));

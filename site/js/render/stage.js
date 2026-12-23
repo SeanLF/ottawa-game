@@ -61,6 +61,9 @@ export async function makeStage({ forceWebGL, phone, view }) {
     get webgpu() {
       return Boolean(renderer.backend.isWebGPUBackend);
     },
+    get time() {
+      return time;
+    },
     get frames() {
       return frames;
     },

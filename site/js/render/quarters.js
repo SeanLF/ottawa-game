@@ -2,7 +2,7 @@ import { attribute, mix, varying, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { rng } from '../core/geom.js';
 import { box, round } from '../core/space.js';
-import { std } from './tsl.js';
+import { clearOfLens, std } from './tsl.js';
 import { cityUniforms as U } from './uniforms.js';
 
 const ROOM = {
@@ -196,7 +196,7 @@ export function makeDistricts(_G, B, placed, courts) {
     tint = varying(attribute('iC', 'vec3')),
     M = new THREE.Matrix4(),
     col = new THREE.Color(),
-    mat = std(mix(tone.rgb, tint, tone.a), 0.75);
+    mat = clearOfLens(std(mix(tone.rgb, tint, tone.a), 0.75), 0.6, 1.5);
   for (const k in L) {
     const cells = new Map();
     for (const e of L[k]) {
@@ -239,6 +239,7 @@ export function makeDistricts(_G, B, placed, courts) {
     for (const m of g.children)
       if (m.userData.at) m.visible = Math.hypot(m.userData.at[0] - c.x, m.userData.at[1] - c.z, c.y) < 1300;
   };
+  g.userData.spots = L;
   g.userData.count = Object.fromEntries(Object.entries(L).map(([k, l]) => [k, l.length]));
   return g;
 }

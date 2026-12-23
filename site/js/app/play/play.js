@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { inPolygons } from '../../core/geom.js';
 import { makeDeliveries } from '../../core/jobs.js';
 import { lotsNear } from '../../core/lots.js';
+import { within } from '../../core/spring.js';
 import { makeDockStands } from '../../render/docks.js';
 import { makePropMeshes } from '../../render/props.js';
 import { uSnow } from '../../render/uniforms.js';
@@ -10,6 +11,7 @@ import { $ } from '../dom.js';
 import { makeAround } from './around.js';
 import { makeBirds } from './birds.js';
 import { followWith } from './camera.js';
+import { makeChatter } from './chatter.js';
 import { makeCity } from './city.js';
 import { makeDocks } from './docks.js';
 import { makeFriends } from './friends.js';
@@ -37,6 +39,7 @@ const DRAWN = ['x', 'y', 'z', 'lean', 'crank', 'wheel'];
 const LANDS = 1.6;
 const RAISED = 0.62;
 const HARD = 8;
+const FAINT = 0.22;
 const WRECK = { shape: 'box', size: [0.32, 0.96, 1.7], mass: 17, bounce: 0.1, rub: 0.55, drag: 0.5 };
 const WRECK_MIDDLE = 0.49;
 const WRECK_MOVES = 5;
@@ -111,7 +114,13 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
       sound.play('gong', trams.seat(tram));
       tell('Ding ding. The tram is waiting for you.');
     },
+    onStop(id) {
+      const door = trams.doorAt(id);
+      folk.tramAt(id);
+      folk.alight(door, Math.floor(Math.random() * 5));
+    },
   });
+  folk.addSpots('stop', trams.stops(), 0.3);
   const friends = makeFriends({
     ...{ folk, cam, trams, list: $('#friends'), tags: $('#tags') },
     onShot(shot, name) {
@@ -128,7 +137,9 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     ...{ lots, lotsNear, landmarks, trees: world.trees, placed: world.placed },
     ...{ docksNear: docks.docksNear, stopsNear: trams.stopsNear, cars: () => (me.tram ? [] : trams.cars()) },
   });
-  const camera = followWith({ cam, calm, clear: around.clear, ground: city.ground });
+  const chatter = makeChatter({ host: $('#tags'), cam, sound });
+  const blocked = (x, z, r) => around.space.occupied(x, z, r) || trams.inside(x, z, r);
+  const camera = followWith({ cam, calm, clear: around.clear, roof: around.roof, ground: city.ground });
   const tumble = makeTumble({ folk, space: around.space, ground: city.ground });
   const leaping = makeLeap(folk);
   const input = makeInput(el, { inPlay: () => play.active && !hud.busy, onUnlock: () => hud.open() });
@@ -229,6 +240,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     loose = { x, y, z, yaw, cargo, electric, charge, body, left: WRECK_MOVES };
     tip(me.vx * 0.5 + vx * 0.4, me.vz * 0.5 + vz * 0.4);
     sound.play('clatter', me);
+    folk.fright(me.x, me.z);
     tell('Ouch.');
   }
   function settleWreck(dt) {
@@ -298,8 +310,10 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     friends.emit('snowball', shot);
   }
   function greet() {
-    if (me.bike) sound.play('bell', me);
-    else waving = 2;
+    if (me.bike) {
+      sound.play('bell', me);
+      folk.ring(me);
+    } else waving = 2;
     friends.emit(me.bike ? 'bell' : 'wave');
   }
 
@@ -439,6 +453,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     if (hit === 'fell' && mover.solid) crash(before);
     if (SAYS[water]) tell(SAYS[water]);
   }
+  const seen = () => within(FAINT, 1, (hypot(cam.position.x - view.x, cam.position.z - view.z) - 0.5) / 0.7);
   function lieDown(dt) {
     me.down = max(0.01, me.down - dt);
     if (tumble.update(dt, me, rig)) me.down = 0;
@@ -538,6 +553,8 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
       friends.leave();
       drawDocks([], [], null, city.ground);
       drawThings([], [], 0);
+      folk.meet(null);
+      chatter.hush();
     },
     press(key, repeat) {
       if (hud.busy) return false;
@@ -569,12 +586,18 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
       birds.update(dt, me, [me, ...friends.near(), ...flying]);
       splat();
       hear(dt);
+      folk.meet({
+        ...{ blocked, ground: city.ground, threats: trams.fronts(), door: (id) => trams.doorAt(id) },
+        me: me.tram ? null : { ...view, vx: me.vx, vz: me.vz, r: me.bike ? 0.5 : 0.3 },
+      });
+      chatter.hear(folk.heard());
       friends.send(dt, me);
       deliver(dt);
       learn(dt);
       camera.update(dt, view, how(), input.look());
       cam.updateMatrixWorld();
       friends.label();
+      chatter.frame(dt);
       hud.frame({ body: view, input });
       docks.scout(me.x, me.z, DOCKS_SEEN);
       drawDocks(docks.drawn(me.x, me.z, DOCKS_SEEN), trams.stopsNear(me.x, me.z, STOPS_SEEN), loose, city.ground);
@@ -610,7 +633,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
         if (!leaping(rig, me, dt) && waving > 0) folk.wave(rig, waving);
       }
       waving = max(0, waving - dt);
-      folk.crowd.add(rig, 0);
+      folk.show(rig, seen());
       return friends.draw(n, dt);
     },
     stats: () => ({

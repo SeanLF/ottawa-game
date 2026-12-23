@@ -1,4 +1,19 @@
-import { dot, Fn, float, floor, fract, mix, sin, vec2, vec3 } from 'three/tsl';
+import {
+  bool,
+  dot,
+  Fn,
+  float,
+  floor,
+  fract,
+  interleavedGradientNoise,
+  mix,
+  positionView,
+  screenCoordinate,
+  sin,
+  smoothstep,
+  vec2,
+  vec3,
+} from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { uSnow } from './uniforms.js';
 
@@ -21,6 +36,13 @@ export const noise = Fn(([p]) => {
 });
 
 export const snowOn = (col, amt = 1) => mix(col, vec3(0.86, 0.9, 0.96), uSnow.mul(amt));
+
+export function clearOfLens(material, from, to) {
+  const near = smoothstep(from, to, positionView.length());
+  material.maskNode = near.greaterThan(interleavedGradientNoise(screenCoordinate.xy).mul(0.98).add(0.01));
+  material.maskShadowNode = bool(true);
+  return material;
+}
 
 export const std = (node, rough = 0.95) => {
   const m = new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: rough });

@@ -292,7 +292,72 @@ async def sound(browser, url):
     await page.close()
 
 
-PARTS = {"ride": ride, "feel": feel, "sound": sound, "tabs": tabs, "tram": tram, "blocked": blocked}
+MARKET = "Object.assign(__o.play.me, { x: 517, z: -318, yaw: 0.6, vx: 0, vz: 0, bike: false })"
+STREET = """(() => {
+  const { me, around: { space } } = __o.play;
+  const near = [...__o.folk.people.values()].filter((p) => Math.hypot(p.x - me.x, p.z - me.z) < 60 && p.does !== 'gone');
+  const up = near.filter((p) => !p.slot && !p.bike);
+  const least = (list, from) => list.reduce((d, p) => (p === from ? d : Math.min(d, Math.hypot(p.x - from.x, p.z - from.z))), 99);
+  return {
+    near: near.length,
+    kinds: near.reduce((n, p) => ({ ...n, [p.slot?.role || p.scene?.kind || p.does]: (n[p.slot?.role || p.scene?.kind || p.does] ?? 0) + 1 }), {}),
+    inside: up.filter((p) => space.occupied(p.x, p.z, 0.02)).length,
+    touching: up.filter((p) => least(up, p) < 0.3).length,
+    me: least(near.filter((p) => !p.slot?.seat), me),
+    says: [...document.querySelectorAll('#tags .says')].map((s) => s.textContent),
+  };
+})()"""
+SOMEBODY_AHEAD = """() => {
+  const { me, around: { space } } = __o.play;
+  for (const p of __o.folk.people.values()) {
+    if (p.bike || p.does !== 'walk') continue;
+    for (let yaw = 0; yaw < 6.28; yaw += 0.3) {
+      const [dx, dz] = [Math.sin(yaw), Math.cos(yaw)];
+      const [x, z] = [p.x - dx * 9, p.z - dz * 9];
+      if (space.occupied(x, z, 0.8) || space.cast(x, 0.5, z, dx, 0, dz, 20, 0.7).wall < 19) continue;
+      Object.assign(me, { x, z, yaw, vx: dx * 7, vz: dz * 7, bike: true });
+      return p.id;
+    }
+  }
+}"""
+
+
+async def crowd(browser, url):
+    page = await browser.new_page(viewport=SMALL)
+    await load(page, url)
+    await play(page)
+    await page.evaluate(MARKET)
+    await page.wait_for_timeout(3000)
+    first = await page.evaluate(STREET)
+    print("market", {k: v for k, v in first.items() if k != "me"})
+    assert 50 <= first["near"] <= 130, f"the market is busy: {first['near']}"
+    assert {"keeper", "queue", "cafe"} <= set(first["kinds"]), f"people do different things: {first['kinds']}"
+    id = await page.evaluate("[...__o.folk.people.values()].find((p) => p.does === 'walk' && !p.bike).id")
+    assert await page.evaluate("(id) => __o.folk.react(id, 'point', __o.play.me, 2)", id), "you can address somebody"
+    await page.wait_for_timeout(200)
+    assert await page.evaluate("(id) => __o.folk.people.get(id).hand", id) == "point", "and they do it"
+    seen, words = [first], []
+    await page.keyboard.down("w")
+    for turn in range(5):
+        assert await page.evaluate(SOMEBODY_AHEAD), "somebody walks here"
+        if turn == 4:
+            await page.keyboard.press("b")
+        for _ in range(12):
+            await page.wait_for_timeout(100)
+            seen.append(await page.evaluate(STREET))
+            words += [w for w in seen[-1]["says"] if w not in words]
+    await page.keyboard.up("w")
+    least = min(p["me"] for p in seen)
+    print("nearest you came to anybody", round(least, 2), "m, they said", words)
+    assert least > 0.3, "people get out of the way of a bike"
+    assert words, "and tell you what they think"
+    for what in ("inside", "touching"):
+        assert max(p[what] for p in seen) <= 1, f"{what}: {[p[what] for p in seen]}"
+    assert not page.problems, page.problems
+    await page.close()
+
+
+PARTS = {"ride": ride, "feel": feel, "crowd": crowd, "sound": sound, "tabs": tabs, "tram": tram, "blocked": blocked}
 
 
 async def main(names):

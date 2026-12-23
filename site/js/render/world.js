@@ -73,13 +73,8 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say,
   const grown = Object.fromEntries(
     ['parks', 'wild', 'farm', 'gpark', 'belt'].map((name) => [name, G[name].flatMap((p) => trim(valley, p))]),
   );
-  add(
-    makeGround({ ...G, ...grown }, rings, squares),
-    makeLife(B, placed),
-    makeBridges(G),
-    makeCulture(G),
-    makeTracks(G, B),
-  );
+  const squareLife = makeLife(B, placed);
+  add(makeGround({ ...G, ...grown }, rings, squares), squareLife, makeBridges(G), makeCulture(G), makeTracks(G, B));
   const quarters = add(makeDistricts(G, B, placed, courts));
   const airport = add(makeAirport(G.aero));
 
@@ -101,7 +96,13 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say,
   const nearTrees = stage.webgpu ? add(makeNearTrees(trees)) : null;
   await say('Waking everyone up', 88);
   const kit = await people;
-  const folk = makeFolk(scene, stage.cam, kit, phone);
+  const folk = makeFolk({ scene, cam: stage.cam, kit, phone, placed });
+  for (const [{ spots }, base] of [
+    [quarters.userData, 0.24],
+    [squareLife.userData, 0.3],
+  ])
+    for (const kind of ['cafe', 'bench', 'stall', 'table', 'stage'])
+      if (spots[kind]) folk.addSpots(kind, spots[kind], base);
 
   await say('Starting the trams', 90);
   const clock = uniform(0);
@@ -172,7 +173,8 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say,
         }
       }
       if (low) focus.copy(at);
-      folk.update(dt, T, focus, at.y < 90 ? (phone ? 60 : 120) : 0, crowdExtra);
+      const mood = { hour: stage.time, winter: season.name === 'winter' };
+      folk.update(dt, T, focus, at.y < 90 ? (phone ? 60 : 120) : 0, mood, crowdExtra);
     },
   };
 }

@@ -45,6 +45,15 @@ describe('the camera behind the player', () => {
     expect(nearest).toBeGreaterThan(0.1);
   });
 
+  it('stays under an awning instead of creeping up to your back', () => {
+    const awning = { x: 0, z: -4, r: 2, low: 2.05, high: 2.7 };
+    const roof = (x, z) => (Math.hypot(x - awning.x, z - awning.z) < awning.r ? awning : null);
+    const camera = makeCamera({ clear: makeSpace().cast, ground: () => 0.3, roof });
+    for (let i = 0; i < 120; i++) camera.update(1 / 60, body(), 'foot', still);
+    expect(camera.reach).toBeGreaterThan(3.7);
+    expect(camera.at.y).toBeLessThan(awning.low - 0.2);
+  });
+
   it('lets the arm out again gently, and gets there within two seconds', () => {
     const { camera } = setUp(box(0, -1.6, 0, 6, 0.4, 9));
     const me = body();

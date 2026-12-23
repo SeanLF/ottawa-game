@@ -3,15 +3,15 @@ import { bridgeRise, rng } from '../core/geom.js';
 import { crowd } from './crowd.js';
 import { uSnow } from './uniforms.js';
 
-const FACE = 0.85;
+const ALONE = 1.7;
 
 function pause(W, x, z, y, R) {
   const turn = R() * 6.28;
-  const [dx, dz] = [Math.sin(turn) * FACE, Math.cos(turn) * FACE];
-  if (R() < 0.45) W.push(x, z, x + dx * 2, z + dz * 2, 0, 0, R(), y);
-  else {
-    W.push(x, z, x + dx, z + dz, 0, 0, R(), y);
-    W.push(x + dx, z + dz, x, z, 0, 0, R(), y);
+  const many = R() < 0.4 ? 1 : 2 + ((R() * R() * 4) | 0);
+  const r = many === 1 ? -ALONE : 0.3 + many * 0.12;
+  for (let k = 0; k < many; k++) {
+    const a = turn + ((k + (R() - 0.5) * 0.3) / many) * 6.28;
+    W.push(x + Math.sin(a) * r, z + Math.cos(a) * r, x, z, 0, 0, R(), y);
   }
 }
 

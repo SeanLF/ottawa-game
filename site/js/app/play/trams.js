@@ -15,7 +15,7 @@ const STILL = 0.4;
 
 const stand = ({ x, z, dx, dz }) => ({ x, y: 3.6, z, yaw: Math.atan2(dx, dz) });
 
-export function makeTrams({ traffic, now, blocked, nameAt, onRing }) {
+export function makeTrams({ traffic, now, blocked, nameAt, onRing, onStop }) {
   const { lines, fleet, cars, tramPos } = traffic;
   const tables = lines.map((l) => makeTimetable(l.len));
   const runs = new Map();
@@ -32,6 +32,7 @@ export function makeTrams({ traffic, now, blocked, nameAt, onRing }) {
   );
   const byLine = lines.map((_, l) => stops.filter((s) => s.line === l));
   let near = [];
+  let standing = new Map();
 
   const clock = () => Date.now() / 1000;
   const timeOf = (run) => clock() + run.offset - run.late;
@@ -84,7 +85,33 @@ export function makeTrams({ traffic, now, blocked, nameAt, onRing }) {
         put(tram, run);
         for (let k = 0; k < cars; k++) near.push(carOf(tram, k));
       }
+      const before = standing;
+      standing = new Map();
+      for (const { tram } of near) {
+        const { here } = runs.get(tram);
+        if (here.stop !== null) standing.set(byLine[tram.i][here.stop].id, tram);
+      }
+      for (const id of standing.keys()) if (!before.has(id)) onStop(id);
     },
+    stops: () => stops.map(({ id, x, z, yaw }) => [x, z, yaw, id]),
+    doorAt(id) {
+      const tram = standing.get(id);
+      const stop = tram && stops.find((s) => s.id === id);
+      return stop ? this.door(tram, stop) : null;
+    },
+    inside: (x, z, r) =>
+      near.some((car) => {
+        const { along, side } = from(car, { x, z });
+        return Math.abs(along) < LONG + r && Math.abs(side) < WIDE + r;
+      }),
+    fronts: () =>
+      fleet
+        .filter((tram) => near.some((car) => car.tram === tram))
+        .map((tram) => {
+          const { x, z, dx, dz } = carOf(tram, 0);
+          const { v } = runs.get(tram);
+          return { x: x + dx * LONG, z: z + dz * LONG, vx: dx * v, vz: dz * v, r: WIDE };
+        }),
     aside(me) {
       for (const car of near) {
         const { along, side } = from(car, me);

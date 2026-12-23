@@ -2,7 +2,7 @@ import { mix, positionGeometry, step, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { rng } from '../core/geom.js';
 import { box, round } from '../core/space.js';
-import { rgb, std } from './tsl.js';
+import { clearOfLens, rgb, std } from './tsl.js';
 
 const STALL = (x, z, yaw) => [box(x, z, yaw, 3.4, 1.6, 1), box(x, z, yaw, 4.2, 3.2, 3.4, 2.2)];
 const BROLLY = (x, z) => [round(x, z, 0.8, 0.8), round(x, z, 2, 3.1, 2.2)];
@@ -10,7 +10,7 @@ const PLAY = (x, z) => [round(x, z, 6, 0.1), round(x + 2.4, z + 1, 1.7), round(x
 
 export function makeLife(B, placed) {
   const mk = (geo, node, L) => {
-    const m = new THREE.InstancedMesh(geo, std(node, 0.7), L.length || 1),
+    const m = new THREE.InstancedMesh(geo, clearOfLens(std(node, 0.7), 0.6, 1.5), L.length || 1),
       M = new THREE.Matrix4(),
       c = new THREE.Color();
     L.forEach(([x, z, a, s, col], i) => {
@@ -31,6 +31,7 @@ export function makeLife(B, placed) {
     sand = [],
     dome = [],
     slide = [],
+    stages = new Map(),
     _posts = [],
     C = ['#c4262a', '#f1e9d8', '#1f7a68', '#e0a02f', '#2a6496', '#e27a3f', '#d98a9c'],
     pick = (R) => C[(R() * C.length) | 0];
@@ -42,12 +43,16 @@ export function makeLife(B, placed) {
       const a = R() * 3;
       for (let i = -3; i <= 3; i++)
         for (let j = -2; j <= 2; j++) {
-          if (R() < 0.2) continue;
+          const empty = R() < 0.2;
           const u = i * 7,
             v = j * 7.5,
             px = x + u * Math.cos(a) - v * Math.sin(a),
             pz = z + u * Math.sin(a) + v * Math.cos(a);
           if (!B.inside(b, px, pz, 3)) continue;
+          if (empty) {
+            if (!stages.has(b) && placed.claim([round(px, pz, 2, 0.02)])) stages.set(b, [px, pz, -a]);
+            continue;
+          }
           const stall = R() < 0.55;
           const colour = pick(R);
           if (!placed.claim(stall ? STALL(px, pz, -a) : BROLLY(px, pz), 0.5)) continue;
@@ -61,6 +66,11 @@ export function makeLife(B, placed) {
       slide.push([x - 2.4, z - 1, a, 1, pick(R)]);
     }
   }
+  g.userData.spots = {
+    stall: stalls.map(([px, pz, a]) => [px, pz, a, null, 0.8]),
+    table: brolly,
+    stage: [...stages.values()],
+  };
   const two = (A, Bg) => {
     const p = [],
       n = [];
