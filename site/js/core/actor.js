@@ -42,6 +42,7 @@ export class Actor {
     this.from = 0;
     this.rowA = this.rowB = this.mix = 0;
     this.prop = false;
+    this.indoors = false;
     this.over = 0;
     this.overMix = 0;
     this.speed = 0;
@@ -171,17 +172,5 @@ export class Actor {
     this.speed += (speed - this.speed) * Math.min(1, dt * 9);
     this.stand(x, ground(), z, yaw);
     return this.walk(dt, speed * dt * (back ? -1 : 1), gait(this.speed));
-  }
-
-  /**
-   * @param {number} x
-   * @param {number} z
-   * @param {number} yaw
-   * @param {() => number} ground
-   */
-  reset(x, z, yaw, ground) {
-    this.stand(x, ground(), z, yaw);
-    this.speed = 0;
-    return this.play(1 / 60, 'idle');
   }
 }

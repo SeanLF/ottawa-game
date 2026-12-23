@@ -296,7 +296,7 @@ MARKET = "Object.assign(__o.play.me, { x: 517, z: -318, yaw: 0.6, vx: 0, vz: 0, 
 STREET = """(() => {
   const { me, around: { space } } = __o.play;
   const near = [...__o.folk.people.values()].filter((p) => Math.hypot(p.x - me.x, p.z - me.z) < 60 && p.does !== 'gone');
-  const up = near.filter((p) => !p.slot && !p.bike);
+  const up = near.filter((p) => !p.slot && !p.bike && Math.hypot(p.x - me.x, p.z - me.z) < 30);
   const least = (list, from) => list.reduce((d, p) => (p === from ? d : Math.min(d, Math.hypot(p.x - from.x, p.z - from.z))), 99);
   return {
     near: near.length,
@@ -338,21 +338,23 @@ async def crowd(browser, url):
     assert await page.evaluate("(id) => __o.folk.people.get(id).hand", id) == "point", "and they do it"
     seen, words = [first], []
     await page.keyboard.down("w")
-    for turn in range(5):
+    for turn in range(14):
         assert await page.evaluate(SOMEBODY_AHEAD), "somebody walks here"
-        if turn == 4:
+        if turn == 2:
             await page.keyboard.press("b")
         for _ in range(12):
             await page.wait_for_timeout(100)
             seen.append(await page.evaluate(STREET))
             words += [w for w in seen[-1]["says"] if w not in words]
+        if turn > 3 and words:
+            break
     await page.keyboard.up("w")
     least = min(p["me"] for p in seen)
     print("nearest you came to anybody", round(least, 2), "m, they said", words)
     assert least > 0.3, "people get out of the way of a bike"
     assert words, "and tell you what they think"
     for what in ("inside", "touching"):
-        assert max(p[what] for p in seen) <= 1, f"{what}: {[p[what] for p in seen]}"
+        assert max(p[what] for p in seen) == 0, f"{what}: {[p[what] for p in seen]}"
     assert not page.problems, page.problems
     await page.close()
 

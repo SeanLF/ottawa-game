@@ -65,7 +65,7 @@ import { makeGrid, meets, steer } from './steer.js';
  * @property {Hour} hour
  * @property {boolean} winter
  * @property {Mover[]} threats
- * @property {(stop: string) => { x: number, z: number } | null} door
+ * @property {(stop: string, at: { x: number, z: number }) => { x: number, z: number } | null} door
  */
 
 const CLOSE = 60;
@@ -398,9 +398,19 @@ export function makeHabits({ random = Math.random } = {}) {
     p.side = within(-2, 2, beside(lane, p));
   }
 
+  /** @param {Person} p */
+  function getOut(p) {
+    const to = clearSpot(p, 0.2, 3.2);
+    if (to) headFor(p, to.x, to.z, 1, false);
+    else p.does = 'gone';
+  }
+  /** @param {Person} p */
+  const isIn = (p) => w.blocked(p.x, p.z, 0.02);
+
   /** @type {Record<Person['does'], (p: Person, dt: number, near: boolean) => void>} */
   const DOES = {
     walk(p, _, near) {
+      if (near && !p.bike && isIn(p)) return getOut(p);
       const { lane } = p;
       const s = along(lane, p);
       if ((p.way > 0 ? lane.long - s : s) < (p.bike ? 3 : 1)) onward(p);
@@ -455,7 +465,8 @@ export function makeHabits({ random = Math.random } = {}) {
     },
     exit(p, _, near) {
       const slot = /** @type {Slot} */ (p.slot);
-      if (now > p.until || hypot(slot.outX - p.x, slot.outZ - p.z) < 0.3) return wander(p);
+      const out = !isIn(p) && (now > p.until || hypot(slot.outX - p.x, slot.outZ - p.z) < 0.3);
+      if (out || now > p.until + 3) return wander(p);
       headFor(p, slot.outX, slot.outZ, 0.9, false);
       if (near && !slot.seat && far(p, slot) > 0.6) wander(p);
     },
@@ -469,7 +480,7 @@ export function makeHabits({ random = Math.random } = {}) {
     },
     board(p) {
       const slot = /** @type {Slot} */ (p.slot);
-      const door = w.door(/** @type {Scene} */ (p.scene).id);
+      const door = w.door(/** @type {Scene} */ (p.scene).id, p);
       if (!door) {
         p.does = 'stay';
         return;

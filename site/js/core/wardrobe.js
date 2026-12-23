@@ -48,6 +48,25 @@ export const HAT = 1;
 export const SCARF = 2;
 export const COAT = 4;
 export const QUILT = 8;
+export const PROP = 16;
+export const GAZE = 32;
+export const INDOORS = 2048;
+export const FARTHEST = 1.4;
+export const STEPS = 31;
+
+/**
+ * @param {number} worn
+ * @param {{ prop: boolean, gaze: number, indoors: boolean }} who
+ */
+export function packed(worn, { prop, gaze, indoors }) {
+  const turned = Math.round(Math.max(-1, Math.min(1, gaze / FARTHEST)) * STEPS);
+  return worn + (prop ? PROP : 0) + (STEPS + turned) * GAZE + (indoors ? INDOORS : 0);
+}
+/** @param {number} n */
+export const unpacked = (n) => ({
+  ...{ worn: n & (PROP - 1), prop: (n & PROP) > 0, indoors: (n & INDOORS) > 0 },
+  gaze: ((Math.floor(n / GAZE) & (STEPS * 2 + 1)) / STEPS - 1) * FARTHEST,
+});
 
 /** @param {number} c */
 const linear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -105,13 +124,13 @@ function groupsOf(cast) {
 /**
  * @param {Cast[]} cast
  * @param {number} seed
- * @param {{ beside?: Look[], who?: 'anyone' | 'rider' | 'adult' }} [wish]
+ * @param {{ beside?: Look[], who?: 'anyone' | 'rider' | 'adult' | 'chair' }} [wish]
  * @returns {Look}
  */
 export function dress(cast, seed, { beside = [], who: kind = 'anyone' } = {}) {
   const { chair, cane, child, adult } = groupsOf(cast);
   const r = kind === 'adult' ? 1 : chance(seed, 1);
-  const some = kind === 'anyone' ? (r < 0.014 ? chair : r < 0.024 ? cane : null) : null;
+  const some = kind === 'chair' ? chair : kind === 'anyone' ? (r < 0.014 ? chair : r < 0.024 ? cane : null) : null;
   const group = some ?? (r < 0.12 ? child : adult);
   let who = at(group, chance(seed, 2));
   let top = Math.floor(chance(seed, 3) * TOPS.length);

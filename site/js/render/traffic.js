@@ -1,62 +1,62 @@
 import { fract, mix, positionGeometry, step, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { lineAt, lineOf } from '../core/geom.js';
+import { END, framesOf, poseAt, railAt, SPEED } from '../core/tramway.js';
+import { makePassengers } from './passengers.js';
+import { makeTramMeshes } from './trams.js';
 import { rgb } from './tsl.js';
-import { cityUniforms } from './uniforms.js';
 
-export function makeTraffic(G, clock) {
+const APART = 700;
+const { hypot, max, min, round } = Math;
+
+export function makeTraffic(G, clock, tram, folk) {
   const group = new THREE.Group();
-  const lines = G.trams.map((t) => lineOf(t.p)),
-    fleet = [];
-  lines.forEach((l, i) => {
-    const n = Math.max(2, Math.round(l.len / 700));
-    for (let k = 0; k < n; k++) fleet.push({ l, i, s: (k / n) * l.len * 2 });
+  const { spec } = tram;
+  const nearest = ({ x, z }) =>
+    G.hubs.reduce((a, h) => (hypot(h[1] - x, h[2] - z) < hypot(a[1] - x, a[2] - z) ? h : a))[0];
+  const lines = G.trams.map(({ p }) => {
+    const line = lineOf(p);
+    return { ...line, to: [END, line.len - END].map((d) => nearest(lineAt(line, d, {}))) };
   });
-  const MOD = 4,
-    tg = new THREE.BoxGeometry(2.5, 3.1, 8, 1, 1, 1),
-    tm = new THREE.MeshStandardNodeMaterial({ roughness: 0.35, metalness: 0.1 }),
-    tp = positionGeometry,
-    band = step(0.05, tp.y)
-      .mul(step(tp.y, 1.1))
-      .mul(step(1.2, tp.x.abs().max(tp.z.abs().sub(2.75))));
-  tm.colorNode = mix(mix(rgb('#c4161c'), rgb('#f4efe6'), step(1.15, tp.y)), rgb('#1d2a33'), band);
-  tm.emissiveNode = vec3(1, 0.82, 0.55).mul(band).mul(cityUniforms.uInteriorGlow.sub(0.4).max(0)).mul(1.6);
-  const trams = new THREE.InstancedMesh(tg, tm, fleet.length * MOD);
-  trams.castShadow = true;
-  trams.frustumCulled = false;
-  group.add(trams);
-  const M4 = new THREE.Matrix4(),
-    o1 = {},
-    o2 = {};
-  const tramPos = (f, t, k, o) => {
-    const T = 2 * f.l.len,
-      u = (f.s + t * 9) % T,
-      d = u < f.l.len ? u : T - u,
-      dir = u < f.l.len ? 1 : -1;
-    lineAt(f.l, d - dir * (k - 1.5) * 8.3, o);
-    o.dir = dir;
-    o.x -= o.dz * 1.8 * dir;
-    o.z += o.dx * 1.8 * dir;
-    return o;
-  };
-  function moveTrams(t, c) {
-    let n = 0;
-    const r = Math.min(6000, 1500 + c.y * 3);
-    for (const f of fleet) {
-      tramPos(f, t, 1.5, o1);
-      if (Math.abs(o1.x - c.x) > r || Math.abs(o1.z - c.z) > r) continue;
-      for (let k = 0; k < MOD; k++) {
-        tramPos(f, t, k, o2);
-        const a = Math.atan2(o2.dx, o2.dz);
-        M4.makeRotationY(a);
-        M4.setPosition(o2.x, 2.05, o2.z);
-        trams.setMatrixAt(n++, M4);
-      }
-    }
-    trams.count = n;
-    trams.instanceMatrix.needsUpdate = true;
+  const words = [...new Set(lines.flatMap(({ to }) => to))];
+  const fleet = lines.flatMap((l, i) => {
+    const n = max(2, round(l.len / APART));
+    return Array.from({ length: n }, (_, k) => ({
+      l,
+      i,
+      s: (k / n) * l.len * 2,
+      seed: i * 61 + k,
+      doors: 0,
+      v: SPEED,
+    }));
+  });
+  const meshes = makeTramMeshes(tram, words, fleet.length);
+  const passengers = makePassengers(folk, spec);
+  group.add(meshes.group);
+  let shown = [];
+
+  const poseOf = (f, t) => poseAt(f.l.len, f.s + t * SPEED);
+  const middle = (f, t) => railAt(f.l, poseOf(f, t), 0);
+  function at(f, t) {
+    const pose = poseOf(f, t);
+    return { pose, frames: framesOf(f.l, pose, spec) };
   }
-  // ambulances and fire engines share the grass tracks
+  function moveTrams(t, c) {
+    const r = min(6000, 1500 + c.y * 3);
+    shown = [];
+    for (const f of fleet) {
+      const { x, z } = middle(f, t);
+      if (Math.abs(x - c.x) > r || Math.abs(z - c.z) > r) continue;
+      const { pose, frames } = at(f, t);
+      const sign = words.indexOf(f.l.to[pose.dir > 0 ? 1 : 0]);
+      shown.push(Object.assign(f, { frames, sign, dir: pose.dir, far: hypot(x - c.x, z - c.z, c.y) }));
+    }
+    shown.sort((a, b) => a.far - b.far);
+    meshes.draw(shown);
+  }
+  const M4 = new THREE.Matrix4();
+  const o2 = {};
+  const tp = positionGeometry;
   const EM = 60,
     eg = new THREE.BoxGeometry(2.3, 2.7, 6.4),
     em = new THREE.MeshStandardNodeMaterial({ roughness: 0.4 }),
@@ -94,5 +94,8 @@ export function makeTraffic(G, clock) {
     });
     emer.instanceMatrix.needsUpdate = true;
   }
-  return { group, lines, fleet, cars: MOD, tramPos, moveTrams, moveCalls };
+  return {
+    ...{ group, lines, fleet, spec, passengers, at, middle, poseOf, moveTrams, moveCalls },
+    seat: (dt, eye) => passengers.draw(dt, shown, eye),
+  };
 }

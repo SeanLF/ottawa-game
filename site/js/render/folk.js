@@ -128,7 +128,7 @@ export function makeFolk({ scene, cam, kit, phone, placed }) {
         api.show(rig, 1);
       },
     },
-    person: (seed) => kit.actor(seed, { who: 'adult' }),
+    person: (seed, who = 'adult') => kit.actor(seed, { who }),
     body: people.body,
     limp: people.limp,
     ride(rig, x, y, z, yaw, lean, turn, colour, n, pitch = 0) {

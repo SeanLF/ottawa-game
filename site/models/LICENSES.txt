@@ -1,3 +1,8 @@
+tram.glb, vehicles.json
+
+Our own, built by tools/models/tram.py.
+
+
 people.bin, people.webp, people-mask.webp
 
 Figures and motion from Microsoft Rocketbox, https://github.com/microsoft/Microsoft-Rocketbox

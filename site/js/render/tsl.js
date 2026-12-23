@@ -15,7 +15,7 @@ import {
   vec3,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { uSnow } from './uniforms.js';
+import { cityUniforms, uSnow } from './uniforms.js';
 
 export const rgb = (h) => {
   const c = new THREE.Color(h);
@@ -43,6 +43,9 @@ export function clearOfLens(material, from, to) {
   material.maskShadowNode = bool(true);
   return material;
 }
+
+export const night = smoothstep(0.35, 1, cityUniforms.uInteriorGlow);
+export const lampLight = vec3(1, 0.8, 0.56).mul(mix(0.85, 1.15, night));
 
 export const std = (node, rough = 0.95) => {
   const m = new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: rough });
