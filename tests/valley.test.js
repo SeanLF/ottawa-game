@@ -1,10 +1,13 @@
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { broken, LEDGES, ledgeOver, steeper } from '../site/js/core/cliffs.js';
+import { BEDDING, bedAt, steeper } from '../site/js/core/cliffs.js';
 import { currentOf } from '../site/js/core/current.js';
 import { FALLS, shapeFall } from '../site/js/core/falls.js';
+import { footprints } from '../site/js/core/footprints.js';
 import { makeLand } from '../site/js/core/land.js';
+import { FINER, KEEP, layRock, makeRock, pieceOf } from '../site/js/core/ledges.js';
 import {
+  alongLocks,
   chamberWater,
   coping,
   gateAt,
@@ -13,12 +16,13 @@ import {
   lockGround,
   lockPools,
   lockWater,
+  STORE,
   towpath,
 } from '../site/js/core/locks.js';
 import { carve, makeRiver } from '../site/js/core/river.js';
 import { reachBanks } from '../site/js/core/spans.js';
 import { above, trim } from '../site/js/core/trim.js';
-import { decodeValley, valleyOf } from '../site/js/core/valley.js';
+import { decodeValley, hangs, openRim, valleyOf } from '../site/js/core/valley.js';
 
 const SIDE = 4;
 const STEP = 5;
@@ -78,6 +82,35 @@ describe('valley file', () => {
     for (const z of [41, 47.5, 52, 59])
       expect(Math.abs(valley.heightAt(-1e-4, z) - valley.heightAt(1e-4, z))).toBeLessThan(0.01);
     expect([valley.heightAt(-21, 45), valley.heightAt(500, 45), valley.heightAt(0, 90)]).toEqual([0, 0, 0]);
+  });
+});
+
+describe('rim', () => {
+  const bank = (rim) =>
+    valleyOf(
+      field({
+        ...{ origin: [0, 0], side: 32 },
+        tiles: [[0, 0]],
+        height: (x, z) => Math.min(0, (rim - x - z * 0.4) * 0.7),
+      }),
+    );
+
+  it('lies where the slope would cross the street, not at the nearest grid point', () => {
+    for (const rim of [80, 81.3, 83.9]) {
+      const valley = bank(rim);
+      const open = openRim(valley, valley.heights);
+      for (const z of range(15).map((k) => k * 5 + 20)) {
+        const x = rim - z * 0.4;
+        expect(open.heightAt(x - 0.4, z)).toBeGreaterThan(0);
+        expect(open.heightAt(x + 0.4, z)).toBeLessThan(0);
+      }
+    }
+  });
+
+  it('cuts only what hangs over it', () => {
+    const valley = bank(80);
+    expect(hangs(valley, [[10, 20, 70, 20, 66, 30, 10, 30]])).toBe(false);
+    expect(hangs(valley, [[10, 20, 90, 20, 90, 30, 10, 30]])).toBe(true);
   });
 });
 
@@ -149,21 +182,72 @@ describe('footbridges', () => {
 });
 
 describe('cliff', () => {
+  const hall = [-340, 60, -310, 60, -310, 78, -340, 78];
+  const slope = valleyOf(
+    field({
+      ...{ origin: [-400, 0], side: 32 },
+      tiles: [[0, 0]],
+      height: (_, z) => Math.max(-24, Math.min(0, -(z - 40) * 0.9)),
+      kind: () => 1,
+    }),
+  );
+  const away = footprints([{ rings: [hall] }], 30);
+  const rock = makeRock(slope, { shore: new Float32Array(slope.heights.length).fill(30) }, away);
+  const cells = range(32 * 32)
+    .map((k) => [0, k % 32, Math.floor(k / 32)])
+    .filter(([, i, j]) => rock.near(i, j));
+  const { stone, turf } = layRock(slope, rock, cells);
+  const points = range(stone.position.length / 3).map((k) => stone.position.slice(k * 3, k * 3 + 3));
+
   it('stacks its beds without a gap', () => {
-    for (const [i, bed] of LEDGES.entries()) {
-      expect(bed.edge).toBeGreaterThan(bed.low);
-      expect(bed.edge).toBeLessThan(bed.top);
-      if (i) expect(bed.low).toBe(LEDGES[i - 1].top);
+    for (const [i, bed] of BEDDING.entries()) {
+      expect(bed.top).toBeGreaterThan(bed.low);
+      if (i) expect(bed.low).toBe(BEDDING[i - 1].top);
+      expect(bedAt(bed.top + 0.01)).toBe(bed.top);
     }
   });
 
   it('climbs from foot to rim and moves neither', () => {
-    const steps = range(221).map((i) => -22 + i / 10);
-    const all = steps.map(steeper);
+    const all = range(221).map((i) => steeper(-22 + i / 10));
     expect([steeper(-24), steeper(0)]).toEqual([-24, 0]);
     for (const [i, h] of all.entries()) if (i) expect(h).toBeGreaterThanOrEqual(all[i - 1]);
-    for (const h of [-24, -22, 0]) expect(broken(-300, 50, h)).toBeCloseTo(h, 6);
-    for (const h of steps) expect(ledgeOver(h)).toBeGreaterThanOrEqual(ledgeOver(h - 0.1) - 0.1);
+  });
+
+  it('keeps every stone three metres off a building', () => {
+    expect(points.length).toBeGreaterThan(3000);
+    expect(points.filter(([x, , z]) => away(x, z) < KEEP)).toEqual([]);
+    expect(turf.some(({ corners: [p] }) => away(p.x, p.z) < KEEP)).toBe(true);
+  });
+
+  it('leaves no stone open in the air', () => {
+    const name = ([x, y, z]) => [x, y, z].map((v) => v.toFixed(3)).join();
+    const edges = new Set();
+    for (let k = 0; k < points.length; k += 3)
+      for (const [a, b] of [
+        [0, 1],
+        [1, 2],
+        [2, 0],
+      ])
+        edges.add(`${name(points[k + a])} ${name(points[k + b])}`);
+    const open = [...edges].filter((edge) => {
+      const [a, b] = edge.split(' ');
+      const [p, q] = [a, b].map((s) => s.split(',').map(Number));
+      const level = Math.abs(p[1] - q[1]) < 0.002 && Math.hypot(p[0] - q[0], p[2] - q[2]) > 0.01;
+      const above = [p, q].some(([x, y, z]) => y > slope.heightAt(x, z) + 0.01);
+      return level && above && !edges.has(`${b} ${a}`);
+    });
+    expect(open).toEqual([]);
+  });
+
+  it('breaks in short pieces', () => {
+    for (const lying of [true, false])
+      for (const k of range(400)) {
+        const [i, j] = [k % 20, Math.floor(k / 20)];
+        const [x0, z0, x1, z1] = pieceOf(i, j, lying);
+        expect(i >= x0 && i < x1 && j >= z0 && j < z1).toBe(true);
+        expect(Math.max(x1 - x0, z1 - z0) * (STEP / FINER)).toBeLessThan(7);
+        expect(pieceOf(x1 - 1, z1 - 1, lying)).toEqual([x0, z0, x1, z1]);
+      }
   });
 });
 
@@ -198,6 +282,16 @@ describe('locks', () => {
       expect(y).toBeLessThanOrEqual(line[i - 1]);
       expect(line[i - 1] - y).toBeLessThan(0.6);
     }
+  });
+
+  it('leave the Commissariat a level yard with three metres to spare on every side', () => {
+    const commissariat = [99.8, -127.15, 117.03, -112.48, 109.36, -103.49, 92.11, -118.14];
+    const away = footprints([{ rings: [commissariat] }], 10);
+    for (let x = 85; x < 125; x++)
+      for (let z = -135; z < -95; z++) {
+        const { t, a } = alongLocks(x, z);
+        if (away(x, z) < 3 && a < -LOCKS.terrace) expect(lockGround(t, a, -3)).toBe(STORE);
+      }
   });
 
   it('run into the natural bank on both sides', () => {

@@ -1,5 +1,6 @@
 import { CHUTES, FALLS, HOGS_BACK, shapeChute, shapeFall } from './falls.js';
 import { inPolygons, inRing } from './geom.js';
+import { eachVertex } from './valley.js';
 
 /** @typedef {import('./valley.js').Valley} Valley */
 /** @typedef {number | number[]} Level */
@@ -70,25 +71,6 @@ function boxOf([ring]) {
  * @param {number} z
  */
 const inBox = (box, x, z) => x >= box[0] && z >= box[1] && x <= box[2] && z <= box[3];
-
-/**
- * @param {Valley} valley
- * @param {(x: number, z: number, at: number) => void} visit
- * @param {number[]} box
- */
-function eachVertex({ origin, step, side, tiles }, visit, box = [-1e9, -1e9, 1e9, 1e9]) {
-  const row = side + 1;
-  const wide = side * step;
-  for (let t = 0; t < tiles.length / 2; t++) {
-    const x0 = origin[0] + tiles[t * 2] * wide;
-    const z0 = origin[1] + tiles[t * 2 + 1] * wide;
-    if (x0 > box[2] || z0 > box[3] || x0 + wide < box[0] || z0 + wide < box[1]) continue;
-    const from = [Math.max(0, Math.ceil((box[0] - x0) / step)), Math.max(0, Math.ceil((box[1] - z0) / step))];
-    const to = [Math.min(side, Math.floor((box[2] - x0) / step)), Math.min(side, Math.floor((box[3] - z0) / step))];
-    for (let j = from[1]; j <= to[1]; j++)
-      for (let i = from[0]; i <= to[0]; i++) visit(x0 + i * step, z0 + j * step, (t * row + j) * row + i);
-  }
-}
 
 /**
  * @param {Valley} valley
