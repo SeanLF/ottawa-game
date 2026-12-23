@@ -1,6 +1,6 @@
-import { dot, Fn, float, floor, fract, mix, sin, vec2, vec3 } from 'three/tsl';
+import { dot, Fn, float, floor, fract, mix, sin, smoothstep, vec2, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { uSnow } from './uniforms.js';
+import { cityUniforms, uSnow } from './uniforms.js';
 
 export const rgb = (h) => {
   const c = new THREE.Color(h);
@@ -21,6 +21,9 @@ export const noise = Fn(([p]) => {
 });
 
 export const snowOn = (col, amt = 1) => mix(col, vec3(0.86, 0.9, 0.96), uSnow.mul(amt));
+
+export const night = smoothstep(0.35, 1, cityUniforms.uInteriorGlow);
+export const lampLight = vec3(1, 0.8, 0.56).mul(mix(0.85, 1.15, night));
 
 export const std = (node, rough = 0.95) => {
   const m = new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: rough });

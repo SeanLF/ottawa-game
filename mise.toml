@@ -114,7 +114,10 @@ run = "python -u -m http.server 0 --bind 127.0.0.1 --directory site"
 
 [tasks.models]
 description = "Rebuild site/models from tools/models (Blender as a library; downloads the source people once)"
-run = "uv run --no-project --python 3.13 --with bpy==5.3.1 --with pillow==13.0.0 --with scipy==1.18.1 python tools/models/people.py"
+run = [
+  "uv run --no-project --python 3.13 --with bpy==5.3.1 --with pillow==13.0.0 --with scipy==1.18.1 python tools/models/people.py",
+  "uv run --no-project --python 3.13 --with bpy==5.3.1 --with scipy==1.18.1 python tools/models/tram.py",
+]
 
 [tasks.gen]
 description = "Regenerate site/data from data/ (fails after 150 s)"

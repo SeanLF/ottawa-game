@@ -28,7 +28,7 @@ import { Actor } from '../core/actor.js';
 import { openPeople, poseTable, ROW, skinTable, WIDE } from '../core/people.js';
 import { COAT, dress, HAT, QUILT, SCARF } from '../core/wardrobe.js';
 import { bodyOf, ownPoints, writeRow } from './limp.js';
-import { hash } from './tsl.js';
+import { hash, lampLight } from './tsl.js';
 import { cityUniforms, uSnow } from './uniforms.js';
 
 const MODELS = new URL('../../models/', import.meta.url);
@@ -288,11 +288,11 @@ function mesh(kit, level, count) {
     const facing = normalize(out.normal).mul(select(card.greaterThan(0.5), float(1), faceDirection));
     m.normalNode = normalize(transformNormalToView(facing));
     m.colorNode = colour;
-    m.emissiveNode = colour
-      .mul(vec3(1, 0.74, 0.46))
-      .mul(pow(lamp, 1.5))
-      .mul(facing.y.mul(0.35).add(0.65))
-      .mul(0.16);
+    const indoors = step(31.5, attribute('aMore', 'vec4').z).toVarying();
+    const street = vec3(1, 0.74, 0.46).mul(pow(lamp, 1.5)).mul(facing.y.mul(0.35).add(0.65)).mul(0.16);
+    const cabin = lampLight.mul(facing.y.mul(0.2).add(0.36));
+    m.emissiveNode = colour.mul(mix(street, cabin, indoors));
+    m.aoNode = mix(float(1), float(0.55), indoors);
     if (level === 0) {
       const shown = attribute('aWraps', 'vec4').y.toVarying();
       m.maskNode = solid.and(shown.greaterThan(hash(out.uv.mul(977)).mul(0.98).add(0.005)));
@@ -322,7 +322,7 @@ export function makePeople(kit, { near = 44, middle = 340, reach = 30 } = {}) {
     place.setXYZW(k, a.x, a.y, a.z, a.about.tall);
     pose.setXYZW(k, a.rowA, a.rowB, a.mix, look.who);
     if (level !== levels[0]) pose.setX(k, a.mix < 0.5 ? a.rowA : a.rowB);
-    more.setXYZW(k, a.lean, a.scale, look.worn + (a.prop ? 16 : 0), a.yaw);
+    more.setXYZW(k, a.lean, a.scale, look.worn + (a.prop ? 16 : 0) + (a.indoors ? 32 : 0), a.yaw);
     if (!inks) return;
     inks.setXYZW(k, look.top, look.bottom, look.hair, look.coat);
     wraps.setXYZW(k, look.hat, a.shown, a.over, a.overMix);

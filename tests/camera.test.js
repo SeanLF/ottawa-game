@@ -176,3 +176,45 @@ describe('the camera behind the player', () => {
     for (const p of film(true)) expect(Math.abs(p.y) + Math.abs(p.aim)).toBeLessThan(0.001);
   });
 });
+
+describe('the camera inside a tram', () => {
+  const box = [-0.98, 0.98, 0.65, 2.42, -2.5, 2.5];
+  const cabin = (t) => ({ x: 40 * Math.sin(t), y: 0.34, z: 40 * Math.cos(t), yaw: t, room: box, glance: t + 0.6 });
+  const seated = (t) => {
+    const at = cabin(t);
+    const [s, c] = [Math.sin(at.yaw), Math.cos(at.yaw)];
+    return body({ x: at.x + 0.87 * c + 1.2 * s, y: 1.34, z: at.z + 1.2 * c - 0.87 * s, eye: 0.7, cabin: at });
+  };
+  const inside = ({ at }, { x, y, z, yaw }) => {
+    const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
+    const [dx, dz] = [at.x - x, at.z - z];
+    return [dx * c - dz * s, at.y - y, dx * s + dz * c];
+  };
+
+  it('stays in the car wherever you look, and moves with it without lag', () => {
+    const { camera } = setUp();
+    const R = rng(5);
+    for (let i = 0; i < 4000; i++) {
+      const me = seated(i * 0.004);
+      const look = { yaw: (R() - 0.5) * 0.5, pitch: (R() - 0.5) * 0.3, zoom: 0.8 + R() * 0.4 };
+      const spot = inside(camera.update(1 / 60, me, 'foot', look), me.cabin);
+      spot.forEach((v, k) => {
+        expect(v).toBeGreaterThanOrEqual(box[k * 2] - 1e-9);
+        expect(v).toBeLessThanOrEqual(box[k * 2 + 1] + 1e-9);
+      });
+    }
+  });
+
+  it('turns with the tram when you do not look round, and starts behind you again on the street', () => {
+    const { camera } = setUp();
+    camera.update(1 / 60, seated(0), 'foot', still);
+    const first = inside(camera, cabin(0));
+    for (let i = 1; i <= 100; i++) camera.update(1 / 60, seated(i * 0.01), 'foot', still);
+    expect(turn(camera.yaw - 1)).toBeCloseTo(0.6, 6);
+    inside(camera, cabin(1)).forEach((v, k) => {
+      expect(v).toBeCloseTo(first[k], 3);
+    });
+    camera.update(1 / 60, body({ x: 38, z: 20, yaw: 2 }), 'foot', still);
+    expect(camera.yaw).toBeCloseTo(2, 6);
+  });
+});

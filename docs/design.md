@@ -162,6 +162,8 @@ Only `app/main.js` starts anything. A layer that draws is `make…(…)` and ret
 | `plan/streets.json` | street kinds and their strips |
 | `models/people.bin` | twenty people: meshes at three levels, skeletons, clips |
 | `models/people.webp`, `models/people-mask.webp` | their skins, and which part takes which dye |
+| `models/tram.glb` | the tram: three kinds of section, near, far, glass and shadow; a door leaf; the folds between sections |
+| `models/vehicles.json` | where its seats, straps, doors, bays and drivers are |
 
 ### Lots, 14 bytes each, sorted by 1 km cell
 
@@ -208,6 +210,22 @@ Front flags: 16 left side (−x), 32 right side (+x), 64 back. The front itself 
 Feet do not slide because a walk advances by metres walked over `stride`, never by time.
 
 A fall has no clip. `folk.body(actor)` gives the 17 points `Ragdoll.start` wants, in world metres; `folk.limp(actor, dt, ragdoll.x)` shows them. Eight people can be down at once.
+
+### Trams
+
+`tools/models/tram.py` builds `site/models/tram.glb` and `vehicles.json`. No textures: a vertex holds its colour (as the square root, so dark tones survive 8 bits) and `_bake`: what it is made of, how much sky and how much lamp light reaches it.
+
+Space inside a section: metres, x to the left, y up from the rail top, z ahead. Seats are `[x, seat top, z, degrees]`, straps and bays `[x, floor, z, degrees]`. Section order along the line is cab, mid, bogie, mid, cab.
+
+| File | Decides |
+|---|---|
+| `core/bends.js` | street corners become curves a tram can take; every user of `G.trams` sees the same curve |
+| `core/tramway.js` | where a tram is on its line, how it changes track at the end, how the five sections bend; `placeIn` turns a place inside into a place in the city |
+| `core/riders.js` | who sits, stands or drives, from the tram's seed; which places are free |
+| `render/trams.js`, `render/passengers.js` | drawing only |
+| `app/play/trams.js` | timetable, doors, getting on, sitting down, getting off |
+
+A body with a `cabin` gets the inside camera: it rides with the section without lag and never leaves the section's `room`.
 
 ### Water and banks
 

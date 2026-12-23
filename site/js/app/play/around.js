@@ -100,7 +100,7 @@ export function makeAround({ lots, lotsNear, trees, placed, landmarks, docksNear
       const free = space.cast(x, y, z, dx, dy, dz, far, r);
       const moving = makeSpace();
       for (const car of cars())
-        if (Math.hypot(car.x - x, car.z - z) < far + 6) moving.add(box(car.x, car.z, car.yaw, 2.6, 8.2, 3.6));
+        if (Math.hypot(car.x - x, car.z - z) < far + 6) moving.add(box(car.x, car.z, car.yaw, 2.6, car.half * 2, 3.6));
       if (!moving.count) return free;
       const { wall } = moving.cast(x, y, z, dx, dy, dz, far, r);
       return { wall: Math.min(free.wall, wall), thin: free.thin };
