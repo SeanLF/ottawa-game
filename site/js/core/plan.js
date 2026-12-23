@@ -17,6 +17,7 @@ import { decodeLots } from './lots.js';
  * @property {string} cx
  * @property {string} gt
  * @property {string} bd
+ * @property {string} [tr]
  */
 /**
  * @typedef {object} Blocks
@@ -113,5 +114,6 @@ export async function decodePlan(city, venues) {
     const g = blocks.gate(i);
     if (g) blocks.paths[i] = walkThrough(g, blocks.at(i));
   }
-  return { blocks, lots: decodeLots(lots, city.o, city.bc), tree };
+  const trade = city.tr ? { trade: new Uint8Array(await gunzip(city.tr)) } : {};
+  return { blocks, lots: { ...decodeLots(lots, city.o, city.bc), ...trade }, tree };
 }

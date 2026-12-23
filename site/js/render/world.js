@@ -4,11 +4,13 @@ import { bent } from '../core/bends.js';
 import { steepen } from '../core/cliffs.js';
 import { lineOf } from '../core/geom.js';
 import { makeLand } from '../core/land.js';
+import { keepLots } from '../core/lots.js';
 import { plantBanks } from '../core/planting.js';
 import { carve, islandKinds, makeRiver, shoresOf } from '../core/river.js';
 import { footOfCliff } from '../core/shore.js';
 import { makeSpace } from '../core/space.js';
-import { trim } from '../core/trim.js';
+import { reachBanks } from '../core/spans.js';
+import { above, trim } from '../core/trim.js';
 import { valleyOf } from '../core/valley.js';
 import { makeAirport } from './airport.js';
 import { makeAirships, makeSails } from './boats.js';
@@ -36,9 +38,9 @@ import { makeWater } from './water.js';
 
 const SEASONS = { spring: [0, 0, 1], summer: [0, 0, 0], autumn: [0, 1, 0], winter: [1, 0, 0] };
 
-export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say, field }) {
+export async function makeWorld({ G, HL, D, L, fabrics, trades, plan, stage, phone, say, field }) {
   const { scene } = stage;
-  const { blocks: B, lots, tree } = plan;
+  const { blocks: B, tree } = plan;
   const add = (...parts) => {
     scene.add(...parts);
     return parts[0];
@@ -57,6 +59,7 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say,
     river.sheets.filter(({ level }) => level !== -1.2),
   );
   const land = makeLand(valley, river);
+  G.bridges = G.bridges.map((b) => reachBanks(land, b)).filter(Boolean);
   const banks = add(makeBanks(valley, shores));
   const foot = footOfCliff(river, land);
   const water = add(makeWater(river, banks.userData.stone, foot.rocks));
@@ -65,8 +68,7 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say,
   await say('Laying out blocks, parks and quays', 56);
   const rings = [];
   const squares = [];
-  for (let i = 0; i < lots.n; i++)
-    if (valley.heightAt(lots.x[i], lots.z[i]) < -0.5) lots.l[i] = lots.d[i] = lots.floors[i] = 0;
+  const lots = keepLots(plan.lots, (i) => valley.heightAt(plan.lots.x[i], plan.lots.z[i]) >= -0.5);
   for (let i = 0; i < B.n; i++) {
     const paved = B.park[i] >= 2 || (B.dist[i] && !B.park[i] && G.districts[B.dist[i] - 1][4]);
     (paved ? squares : rings).push(...trim(valley, [B.ring(i)]));
@@ -78,9 +80,9 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say,
     ['parks', 'wild', 'farm', 'gpark', 'belt'].map((name) => [name, G[name].flatMap((p) => trim(valley, p))]),
   );
   add(
-    makeGround({ ...G, ...grown }, rings, squares),
+    makeGround({ ...G, ...grown, streams: G.streams.flatMap((s) => above(valley, s)) }, rings, squares),
     makeLife(B, placed),
-    makeBridges(G),
+    makeBridges(G, land),
     makeCulture(G),
     makeTracks(G, B),
   );
@@ -88,12 +90,13 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say,
   const airport = add(makeAirport(G.aero));
 
   await say(`Building ${G.stats.lots.toLocaleString('en-CA')} buildings`, 64);
-  add(makeBuildings(lots, fabrics));
+  add(makeBuildings(lots, fabrics, { trades, places: G.hubs }));
   const sunk = (l) => land.heightAt(l.x, l.z) < -0.5;
   const landmarks = add(makeLandmarks({ landmarks: L.landmarks.filter((l) => !sunk(l)) }));
   for (const low of L.landmarks.filter(sunk)) {
-    const [mesh] = makeLandmarks({ landmarks: [low] }).children;
-    mesh.position.y = land.heightAt(low.x, low.z);
+    const y = land.heightAt(low.x, low.z);
+    const [mesh] = makeLandmarks({ landmarks: [{ ...low, y }] }).children;
+    mesh.position.y = y;
     landmarks.add(mesh);
   }
 
