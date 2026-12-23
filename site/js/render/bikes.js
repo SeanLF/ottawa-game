@@ -5,7 +5,7 @@ const PAINTED = '#ffffff';
 const BLACK = '#17181b';
 const STEEL = '#b9bec4';
 
-function coloured(g, hex) {
+export function coloured(g, hex) {
   const flat = g.index ? g.toNonIndexed() : g;
   flat.deleteAttribute('uv');
   const c = new THREE.Color(hex);
@@ -15,7 +15,7 @@ function coloured(g, hex) {
   flat.setAttribute('color', new THREE.BufferAttribute(colours, 3));
   return flat;
 }
-const box = (hex, w, h, d, x, y, z) => coloured(new THREE.BoxGeometry(w, h, d).translate(x, y, z), hex);
+export const box = (hex, w, h, d, x, y, z) => coloured(new THREE.BoxGeometry(w, h, d).translate(x, y, z), hex);
 
 function tube(hex, from, to, radius, sides = 7) {
   const [a, b] = [new THREE.Vector3(...from), new THREE.Vector3(...to)];

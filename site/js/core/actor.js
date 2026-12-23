@@ -46,6 +46,7 @@ export class Actor {
     this.over = 0;
     this.overMix = 0;
     this.speed = 0;
+    this.gaze = 0;
     this.pose('idle', 0);
   }
 

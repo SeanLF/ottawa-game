@@ -49,7 +49,7 @@ async function start() {
   const progress = (share) => {
     $('#load i').style.width = `${8 + share * 37}%`;
   };
-  const [G, HL, D, L, fabrics, V, trades] = await Promise.all([
+  const [G, HL, D, L, fabrics, V, trades, book] = await Promise.all([
     getJson('data/ground.json', 1.3e6, () => {}),
     getJson('data/hills.json', 1.3e6, () => {}),
     getJson('data/city.json', 9.3e6, progress),
@@ -57,6 +57,7 @@ async function start() {
     getJson('plan/fabrics.json', 1e4, () => {}),
     getJson('data/valley.json', 8.7e5, () => {}),
     getJson('plan/trades.json', 2e4, () => {}),
+    getJson('plan/game.json', 3e4, () => {}),
   ]);
   const [plan, field] = await Promise.all([decodePlan(D, G.venues), decodeValley(V)]);
 
@@ -124,11 +125,15 @@ async function start() {
       flight,
       placeName: (x, z) => nearestPlace(places, x, z),
       now: () => T,
+      book,
+      hour: () => hour,
+      night: () => setTime('twilight'),
       openMap: minimap.open,
       leave: () => setMode('city'),
     }),
   };
   let mode = 'map';
+  let hour = 'golden';
 
   function showLines(on) {
     overlay.over.visible = on;
@@ -163,6 +168,7 @@ async function start() {
     if (landmark) card.landmark(L.landmarks[landmark]);
   }
   function setTime(t) {
+    hour = t;
     press('t', t);
     stage.setTime(t, calm ? 0 : 2.5);
   }
@@ -302,6 +308,8 @@ async function start() {
     keys: modes.play.keys,
     hop: modes.play.hop,
     play: modes.play,
+    folk,
+    placed: world.placed,
     setMode,
     setTime,
     setSeason,

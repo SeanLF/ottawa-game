@@ -22,7 +22,7 @@ const wrap = (degrees) => ((((degrees + 180) % 360) + 360) % 360) - 180;
 const nearest = (list, x, z, reach = Infinity) =>
   list.reduce((a, b) => (hypot(b.x - x, b.z - z) < (a ? hypot(a.x - x, a.z - z) : reach) ? b : a), null);
 
-export function makeTrams({ traffic, now, blocked, nameAt, onRing }) {
+export function makeTrams({ traffic, now, blocked, nameAt, onRing, onStop }) {
   const { lines, fleet, spec, passengers } = traffic;
   const tables = lines.map((l) => makeTimetable(l.len));
   const runs = new Map();
@@ -39,6 +39,7 @@ export function makeTrams({ traffic, now, blocked, nameAt, onRing }) {
   );
   const byLine = lines.map((_, l) => stops.filter((s) => s.line === l));
   let near = [];
+  let standing = new Map();
 
   const clock = () => Date.now() / 1000;
   const timeOf = (run) => clock() + run.offset - run.late;
@@ -48,6 +49,7 @@ export function makeTrams({ traffic, now, blocked, nameAt, onRing }) {
       ...{ tram, x, z, yaw, dx: sin(yaw), dz: cos(yaw) },
       half: max(...spec.parts[part].ends.map(abs)),
     }));
+  const leadOf = (tram, all) => (traffic.poseOf(tram, now()).dir > 0 ? all[0] : all.at(-1));
   const from = ({ x, z, dx, dz }, me) => {
     const px = me.x - x;
     const pz = me.z - z;
@@ -104,7 +106,7 @@ export function makeTrams({ traffic, now, blocked, nameAt, onRing }) {
           continue;
         }
         const all = carsOf(tram);
-        const lead = from(traffic.poseOf(tram, now()).dir > 0 ? all[0] : all.at(-1), me);
+        const lead = from(leadOf(tram, all), me);
         const inWay =
           me.tram !== tram && lead.along > 0 && lead.along < all[0].half + SEES && abs(lead.side) < WIDE + 0.9;
         if (inWay && run.rate >= 1 && run.v > 1) onRing(tram);
@@ -115,7 +117,33 @@ export function makeTrams({ traffic, now, blocked, nameAt, onRing }) {
         put(tram, run);
         near.push(...carsOf(tram));
       }
+      const before = standing;
+      standing = new Map();
+      for (const { tram } of near) {
+        const { here } = runs.get(tram);
+        if (here.stop !== null) standing.set(byLine[tram.i][here.stop].id, tram);
+      }
+      for (const id of standing.keys()) if (!before.has(id)) onStop(id);
     },
+    stops: () => stops.map(({ id, x, z, yaw }) => [x, z, yaw, id]),
+    doorAt(id) {
+      const tram = standing.get(id);
+      const stop = tram && stops.find((s) => s.id === id);
+      return stop ? this.door(tram, stop) : null;
+    },
+    inside: (x, z, r) =>
+      near.some((car) => {
+        const { along, side } = from(car, { x, z });
+        return abs(along) < car.half + r && abs(side) < WIDE + r;
+      }),
+    fronts: () =>
+      fleet
+        .filter((tram) => near.some((car) => car.tram === tram))
+        .map((tram) => {
+          const { x, z, dx, dz, half } = leadOf(tram, carsOf(tram));
+          const { v } = runs.get(tram);
+          return { x: x + dx * half, z: z + dz * half, vx: dx * v, vz: dz * v, r: WIDE };
+        }),
     aside(me) {
       for (const car of near) {
         const { along, side } = from(car, me);

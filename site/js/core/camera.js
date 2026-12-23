@@ -50,8 +50,10 @@ const SEATED = { back: 0.98, up: 0.12, side: 0.42, fov: 66, pitch: 0.05, steep: 
 
 const { sin, cos, min, max, hypot } = Math;
 
-/** @param {{ calm?: boolean, clear: Cast, ground: (x: number, z: number) => number }} options */
-export function makeCamera({ calm = false, clear, ground }) {
+/** @typedef {(x: number, z: number) => { low: number, high: number } | null} Roof */
+
+/** @param {{ calm?: boolean, clear: Cast, ground: (x: number, z: number) => number, roof?: Roof }} options */
+export function makeCamera({ calm = false, clear, ground, roof = () => null }) {
   const at = { x: 0, y: 0, z: 0 };
   const aim = { x: 0, y: 0, z: 1 };
   const [px, py, pz] = [makeSpring(0), makeSpring(0), makeSpring(0)];
@@ -59,6 +61,7 @@ export function makeCamera({ calm = false, clear, ground }) {
   const arm = makeSpring(4);
   const lean = makeSpring(0);
   const sink = makeSpring(0);
+  const duck = makeSpring(0);
   let shock = 0;
   let shook = 0;
   let roll = 0;
@@ -277,6 +280,8 @@ export function makeCamera({ calm = false, clear, ground }) {
       const drop = max(-DEEPEST, pull(sink, 0, 10, dt));
       at.y = max(pivot.y + dy * reach + LIFT * short * short + drop, floor);
       at.z = pivot.z + dz * reach;
+      const over = roof(at.x, at.z);
+      at.y -= pull(duck, over && at.y < over.high ? max(0, at.y + LENS - over.low) : 0, 14, dt);
       shock *= Math.exp(-FADE * dt);
       shook += dt;
       const shake = shock * shock * 0.42;

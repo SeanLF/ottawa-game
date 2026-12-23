@@ -1,7 +1,7 @@
 import { makeCamera } from '../../core/camera.js';
 
-export function followWith({ cam, calm, clear, ground }) {
-  const camera = makeCamera({ calm, clear, ground });
+export function followWith({ cam, ...world }) {
+  const camera = makeCamera(world);
   return {
     get yaw() {
       return camera.yaw;

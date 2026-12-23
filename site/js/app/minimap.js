@@ -15,9 +15,13 @@ const PAINT = {
   me: '#d1006a',
   target: '#ffb020',
   friend: '#6a3fa0',
+  warden: '#e0201b',
 };
 const KINDS = [PAINT.built, PAINT.park, PAINT.square, PAINT.square];
 const EVERY = 50;
+const CLOSE = 105;
+const ZOOM = 0.16;
+const LOOKS = { far: 50, wide: 1.15 };
 const ARROW = 'M0 -10 L7.5 8 L0 4 L-7.5 8 Z';
 
 function addRing(path, ring) {
@@ -78,6 +82,18 @@ function pointer(ctx, arrow, x, y, turn, fill, scale) {
   ctx.restore();
 }
 
+function gaze(ctx, x, y, turn, reach, sees) {
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, reach);
+  glow.addColorStop(0, sees ? '#e0201bb0' : '#e0201b70');
+  glow.addColorStop(1, '#e0201b00');
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.arc(x, y, reach, turn - Math.PI / 2 - LOOKS.wide, turn - Math.PI / 2 + LOOKS.wide);
+  ctx.closePath();
+  ctx.fillStyle = glow;
+  ctx.fill();
+}
+
 function words(ctx, text, x, y, size, colour = PAINT.ink) {
   ctx.font = `600 ${size}px Jost, Futura, sans-serif`;
   ctx.textAlign = 'center';
@@ -132,7 +148,8 @@ export function makeMinimap({ G, B, host }) {
   const bounds = extent([...Array.from({ length: B.n }, (_, i) => B.at(i)), ...G.hubs.map((h) => [h[1], h[2]])]);
   const aspect = (bounds[2] - bounds[0]) / (bounds[3] - bounds[1]);
 
-  let at = { x: 0, z: 0, yaw: 0, target: null, friends: [] };
+  let at = { x: 0, z: 0, yaw: 0, target: null, friends: [], marks: [], close: false };
+  let radius = viewRadius(0);
   let drawn = -EVERY;
   let size = 0;
   let speed = 0;
@@ -220,7 +237,7 @@ export function makeMinimap({ G, B, host }) {
       small.width === Math.round(size * (devicePixelRatio || 1)) ? small.getContext('2d') : backing(small, size, size);
     const c = size / 2;
     const rim = c - 10;
-    const radius = viewRadius(speed);
+    radius += ((at.close ? CLOSE : viewRadius(speed)) - radius) * ZOOM;
     const k = c / radius;
     const { x, z, yaw, target, friends } = at;
     const north = yaw - Math.PI;
@@ -248,6 +265,7 @@ export function makeMinimap({ G, B, host }) {
       if (closest) disc(ctx, c + p.x, c + p.y, dot + 6, PAINT.white, PAINT.ink, 2.5);
       station(ctx, c + p.x, c + p.y, closest ? dot + 1 : dot, s.colours);
     }
+    marked(ctx, k, c, rim);
     for (const f of friends) {
       const p = onRim(f.x - x, f.z - z, yaw, k, rim);
       disc(ctx, c + p.x, c + p.y, 4, f.colour ?? PAINT.friend);
@@ -274,6 +292,25 @@ export function makeMinimap({ G, B, host }) {
     ctx.lineWidth = 2;
     ctx.strokeStyle = PAINT.ink;
     ctx.stroke();
+  }
+
+  function marked(ctx, k, c, rim) {
+    const { x, z, yaw, marks } = at;
+    for (const m of marks) {
+      const p = onRim(m.x - x, m.z - z, yaw, k, rim);
+      const [px, py] = [c + p.x, c + p.y];
+      if (m.kind === 'last') {
+        ctx.setLineDash([5, 4]);
+        disc(ctx, px, py, Math.max(9, 16 * k), '#e0201b2e', PAINT.warden, 2);
+        ctx.setLineDash([]);
+        words(ctx, '?', px, py, 15, PAINT.warden);
+        continue;
+      }
+      const turn = yaw - m.yaw;
+      if (!p.off && m.kind === 'warden') gaze(ctx, px, py, turn, LOOKS.far * k, m.sees);
+      if (p.off) disc(ctx, px, py, 4.5, PAINT.warden);
+      else pointer(ctx, arrow, px, py, turn, PAINT.warden, 0.72);
+    }
   }
 
   function cityBase(width, height) {
@@ -369,8 +406,8 @@ export function makeMinimap({ G, B, host }) {
 
   return {
     open,
-    update({ x, z, yaw, target = null, friends = [] }) {
-      at = { x, z, yaw, target, friends };
+    update({ x, z, yaw, target = null, friends = [], marks = [], close = false }) {
+      at = { x, z, yaw, target, friends, marks, close };
       const now = performance.now();
       if (root.hidden || now - drawn < EVERY) return;
       drawn = now;

@@ -1,25 +1,26 @@
 import { float, positionGeometry, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { inPolygons } from '../../core/geom.js';
-import { makeDeliveries } from '../../core/jobs.js';
 import { lotsNear } from '../../core/lots.js';
+import { within } from '../../core/spring.js';
 import { makeDockStands } from '../../render/docks.js';
 import { makePropMeshes } from '../../render/props.js';
 import { uSnow } from '../../render/uniforms.js';
 import { $ } from '../dom.js';
 import { makeAround } from './around.js';
-import { ring } from './bell.js';
 import { makeBirds } from './birds.js';
 import { followWith } from './camera.js';
+import { makeChatter } from './chatter.js';
 import { makeCity } from './city.js';
 import { makeDocks } from './docks.js';
 import { makeFriends } from './friends.js';
+import { makeStory } from './game/story.js';
 import { makeHud } from './hud.js';
 import { makeInput } from './input.js';
 import { loadPhysics } from './physics.js';
 import { makePlain } from './plain.js';
 import { makeProps } from './props.js';
 import { hop, makeRider, settle, steer } from './rider.js';
+import { makeSound } from './sound.js';
 import { makeTrams } from './trams.js';
 import { makeLeap, makeTumble } from './tumble.js';
 import { fellHard, jump, land, walk } from './walker.js';
@@ -38,6 +39,7 @@ const DRAWN = ['x', 'y', 'z', 'lean', 'crank', 'wheel'];
 const LANDS = 1.6;
 const RAISED = 0.62;
 const HARD = 8;
+const FAINT = 0.22;
 const WRECK = { shape: 'box', size: [0.32, 0.96, 1.7], mass: 17, bounce: 0.1, rub: 0.55, drag: 0.5 };
 const WRECK_MIDDLE = 0.49;
 const WRECK_MOVES = 5;
@@ -58,7 +60,21 @@ function makeBeam(scene) {
 const { round, max, hypot, sin, cos, atan2 } = Math;
 const percent = (share) => `${round(share * 100)}%`;
 
-export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, placeName, now, openMap, leave }) {
+export function makePlay({
+  G,
+  world,
+  landmarks,
+  scene,
+  cam,
+  el,
+  calm,
+  flight,
+  placeName,
+  now,
+  openMap,
+  leave,
+  ...tale
+}) {
   const { traffic, B, lots, folk } = world;
   const snowy = () => uSnow.value > 0.5;
   const city = makeCity({ G, lots, lines: traffic.lines, snowy });
@@ -68,6 +84,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
   const drawThings = makePropMeshes(scene);
   const birds = makeBirds({ city });
   const keys = new Set();
+  const sound = makeSound(cam);
   const me = makeRider({ x: 480, y: 0.3, z: 330 });
   const rig = folk.person(41.7);
   let view = { ...me };
@@ -84,14 +101,10 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
   let look = 0;
   let started = false;
   let leaving = false;
+  let still = false;
+  let foot = 0;
+  let screech = 0;
 
-  const deliveries = makeDeliveries({
-    random: Math.random,
-    doors: B.n,
-    door: (i) => B.ring(i),
-    blocked: (x, z) => inPolygons(G.water, x, z),
-    placeName,
-  });
   const hubName = (x, z) => G.hubs.reduce((a, h) => (hypot(h[1] - x, h[2] - z) < hypot(a[1] - x, a[2] - z) ? h : a))[0];
 
   const tell = (text) => {
@@ -105,11 +118,17 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     now,
     blocked: city.blocked,
     nameAt: hubName,
-    onRing() {
-      ring(1150, 0.16);
+    onRing(tram) {
+      sound.play('gong', traffic.middle(tram, now()));
       tell('Ding ding. The tram is waiting for you.');
     },
+    onStop(id) {
+      const door = trams.doorAt(id);
+      folk.tramAt(id);
+      folk.alight(door, Math.floor(Math.random() * 5));
+    },
   });
+  folk.addSpots('stop', trams.stops(), 0.3);
   const friends = makeFriends({
     ...{ folk, cam, trams, list: $('#friends'), tags: $('#tags') },
     onShot(shot, name) {
@@ -122,16 +141,39 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     },
   });
   folk.dress(rig, friends.paint);
+  const own = new THREE.Color();
+  const coat = () => (me.paint ? own.set(me.paint) : friends.paint);
+  const story = makeStory({
+    ...{ ...tale, G, world, scene, cam, city, me, placeName, tell },
+    sound,
+    move(x, z) {
+      if (me.bike) dismount();
+      settleAt(x, z);
+    },
+    mount,
+    turn(yaw) {
+      me.yaw = yaw;
+      was = { ...me };
+      view = { ...me };
+      camera.cut(me, how());
+    },
+    strip() {
+      if (me.paint) dismount();
+      if (loose?.paint) loose = null;
+    },
+  });
   const around = makeAround({
     ...{ lots, lotsNear, landmarks, trees: world.trees, placed: world.placed },
     ...{ docksNear: docks.docksNear, stopsNear: trams.stopsNear, cars: () => (me.tram ? [] : trams.cars()) },
   });
-  const camera = followWith({ cam, calm, clear: around.clear, ground: city.ground });
+  const chatter = makeChatter({ host: $('#tags'), cam, sound });
+  const blocked = (x, z, r) => around.space.occupied(x, z, r) || trams.inside(x, z, r);
+  const camera = followWith({ cam, calm, clear: around.clear, roof: around.roof, ground: city.ground });
   const tumble = makeTumble({ folk, space: around.space, ground: city.ground });
   const leaping = makeLeap(folk);
   const input = makeInput(el, { inPlay: () => play.active && !hud.busy, onUnlock: () => hud.open() });
   const hud = makeHud({
-    ...{ host: $('#play'), cam, openMap, leave },
+    ...{ host: $('#play'), cam, openMap, leave, sound },
     act: (key) => play.press(key),
   });
 
@@ -173,19 +215,9 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     props = makeProps({ mover, city, docksNear: docks.docksNear });
   }
 
-  function on(event) {
-    const words = deliveries.on(event);
-    if (words) tell(words);
-    const { job } = deliveries.book;
-    beam.visible = play.active && Boolean(job);
-    if (job) beam.position.set(job.x, 0, job.z);
-    return words;
-  }
-  const newJob = () => on({ type: 'started', x: me.x, z: me.z });
-
-  function mount({ cargo, electric, charge }) {
-    Object.assign(me, { bike: true, cargo, electric, charge, spin: 0 });
-    if (on({ type: 'took', cargo, x: me.x, z: me.z })) return;
+  function mount({ cargo, electric, charge, paint = null }) {
+    Object.assign(me, { bike: true, cargo, electric, charge, paint, spin: 0 });
+    if (paint) return;
     if (cargo) tell('A cargo bike. It carries more and turns wide.');
     else
       tell(
@@ -195,6 +227,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
       );
   }
   function take(spot) {
+    if (spot.bike.electric && !spot.bike.cargo && !story.fare('electric', true)) return;
     docks.take(spot);
     mount(spot.bike);
   }
@@ -202,7 +235,9 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     docks.give(spot, me);
     me.bike = me.cargo = false;
     me.vx = me.vz = me.pace = 0;
-    tell(me.electric ? 'Bicycle returned. It charges here.' : 'Bicycle returned.');
+    if (me.paint) tell('You gave the city a bike that was not yours. The city says thank you.');
+    else tell(me.electric ? 'Bicycle returned. It charges here.' : 'Bicycle returned.');
+    me.paint = null;
   }
   function rideOff() {
     const bike = loose;
@@ -213,18 +248,22 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
   function tip(vx, vz, up, flip) {
     me.down = 2;
     me.bike = me.cargo = false;
+    me.paint = null;
     me.vx = me.vz = me.pace = me.lean = me.skid = me.fall = me.air = me.wheel = 0;
     camera.jolt(1);
+    sound.play('thud', me);
     tumble.start(rig, { vx, vz }, up, flip);
   }
   function crash([vx, vz]) {
-    const { x, y, z, yaw, cargo, electric, charge } = me;
+    const { x, y, z, yaw, cargo, electric, charge, paint } = me;
     loose?.body?.remove();
     const spin = { x: vz * 0.35, y: 1.6, z: -vx * 0.35 };
     const thrown = { x: me.vx * 0.6 + vx * 0.12, y: 1.8, z: me.vz * 0.6 + vz * 0.12 };
     const body = mover.add?.(WRECK, { x, y: y + WRECK_MIDDLE, z }, thrown, yaw, spin);
-    loose = { x, y, z, yaw, cargo, electric, charge, body, left: WRECK_MOVES };
+    loose = { x, y, z, yaw, cargo, electric, charge, paint, body, left: WRECK_MOVES };
     tip(me.vx * 0.5 + vx * 0.4, me.vz * 0.5 + vz * 0.4);
+    sound.play('clatter', me);
+    folk.fright(me.x, me.z);
     tell('Ouch.');
   }
   function settleWreck(dt) {
@@ -238,15 +277,18 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     loose.body = null;
   }
   function dismount() {
-    loose = { x: me.x, y: me.y, z: me.z, yaw: me.yaw, cargo: me.cargo, electric: me.electric, charge: me.charge };
+    const { x, y, z, yaw, cargo, electric, charge, paint } = me;
+    loose = { x, y, z, yaw, cargo, electric, charge, paint };
     me.x += cos(me.yaw) * 0.7;
     me.z -= sin(me.yaw) * 0.7;
     if (city.blocked(me.x, me.z, 0.3)) Object.assign(me, { x: loose.x, z: loose.z });
     me.bike = me.cargo = false;
+    me.paint = null;
     me.vx = me.vz = me.pace = 0;
     was = { ...me };
   }
-  function board({ tram, to }) {
+  function board({ tram, to }, pays = true) {
+    if (!story.fare('tram', pays)) return;
     me.tram = tram;
     me.place = trams.board(tram, me);
     me.vx = me.vz = me.pace = me.lean = 0;
@@ -256,6 +298,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     const { x, z, yaw } = trams.exit(me.tram, me);
     const { name } = trams.trip(me.tram);
     leaving = false;
+    story.alight();
     settleAt(x, z);
     me.yaw = was.yaw = view.yaw = yaw;
     tell(`Off the tram at ${name}.`);
@@ -294,8 +337,10 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     friends.emit('snowball', shot);
   }
   function greet() {
-    if (me.bike) ring();
-    else waving = 2;
+    if (me.bike) {
+      sound.play('bell', me);
+      folk.ring(me);
+    } else waving = 2;
     friends.emit(me.bike ? 'bell' : 'wave');
   }
 
@@ -318,15 +363,14 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     return [battery, `Tram to ${stop.to} ${when}, ${where}`].filter(Boolean).join(' · ');
   }
   function offers() {
+    const first = story.offers();
     if (me.tram) {
       const { name, open } = trams.trip(me.tram);
       const out = open ? [`get off at ${name}`, alight] : [leaving ? 'stay on' : `get off at ${name}`, askStop];
-      return [
-        ['e', ...out],
-        ['f', me.place.how === 'sit' ? 'stand up' : 'sit down', swap],
-      ];
+      return [['e', ...out], ['f', me.place.how === 'sit' ? 'stand up' : 'sit down', swap], ...first];
     }
     if (me.down > 0) return [];
+    if (first.length) return [...first, ['b', me.bike ? 'ring' : 'wave', greet]];
     const out = [];
     const slow = hypot(me.vx, me.vz) < 6;
     const tram = trams.boardable(me.x, me.z, TRAM_REACH);
@@ -338,22 +382,30 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
         ...['e', 'return the bike', () => giveBack(spot)],
         { kind: 'return', short: 'Return', at: over(docks.slotAt(spot), 1.7) },
       ]);
-    else if (spot && !me.bike)
+    else if (spot && !me.bike) {
+      const price = spot.bike.electric && !spot.bike.cargo ? `, ${story.cost('electric')} $` : '';
       out.push([
-        ...['e', `take ${kindOf(spot.bike)}`, () => take(spot)],
+        ...['e', `take ${kindOf(spot.bike)}${price}`, () => take(spot)],
         { kind: 'take', short: 'Take bike', at: over(docks.slotAt(spot), 1.7) },
       ]);
-    else if (mine)
+    } else if (mine)
       out.push(['e', 'take your bike', rideOff, { kind: 'take', short: 'Take bike', at: over(loose, 1.7) }]);
-    else if (tram)
+    else if (tram) {
+      const looking = story.seen() ? `${story.seen()} looking` : 'nobody looking';
       out.push([
-        ...['e', `board the tram to ${tram.to}`, () => board(tram)],
+        ...['e', `board the tram to ${tram.to}, ${story.cost('tram')} $`, () => board(tram)],
         { kind: 'board', short: 'Board', at: over(trams.door(tram.tram, me), 2.7) },
       ]);
+      out.push([
+        ...['r', `slip on without paying, ${looking}`, () => board(tram, false)],
+        { kind: 'slip', short: 'Slip on', at: over(trams.door(tram.tram, me), 2.1) },
+      ]);
+    }
     const ball = !me.bike && props?.ballNear(me, KICK_REACH);
     if (ball)
       out.push([' ', 'kick the ball', () => kick(ball), { kind: 'kick', short: 'Kick', at: over(ball.at, 0.8) }]);
     if (!me.bike && props && snowy()) out.push(['f', 'throw a snowball', snowball, { kind: 'throw', short: 'Throw' }]);
+    if (!me.bike && !out.some(([key]) => key === 'e')) out.unshift(...story.more());
     if (me.bike && slow && !out.length) out.push(['e', 'get off', dismount, { kind: 'off', short: 'Get off' }]);
     out.push(['b', me.bike ? 'ring' : 'wave', greet]);
     if (!ball) out.push([' ', me.bike ? 'hop' : 'jump', leap]);
@@ -372,10 +424,11 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
   const pushed = () => {
     const on = (...k) => (k.some((c) => keys.has(c)) ? 1 : 0);
     const [sx, sy] = input.stick ?? [0, 0];
+    if (story.held) return { go: 0, turn: 0, fast: false, brake: true };
     return {
       go: on('w', 'arrowup') - on('s', 'arrowdown') - sy,
       turn: on('a', 'arrowleft') - on('d', 'arrowright') - sx,
-      fast: keys.has('shift') || Boolean(input.pushed),
+      fast: (keys.has('shift') || Boolean(input.pushed)) && story.canRun(),
       lift: keys.has('c'),
     };
   };
@@ -384,6 +437,19 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     how: fast ? 'sprint' : keys.has('c') ? 'walk' : 'jog',
   });
 
+  const floor = () => (snowy() ? 'snow' : 'stone');
+  function hear(dt) {
+    screech -= dt;
+    if (me.skid > 0.25 && screech <= 0) {
+      screech = 0.2;
+      sound.play('skid', me, { loud: me.skid });
+    }
+    const next = Math.floor(rig.phase * 2);
+    const speed = hypot(me.vx, me.vz);
+    if (next !== foot && speed > 0.4 && !me.bike && !me.tram && !me.air && !tumble.on)
+      sound.play('step', me, { on: floor(), loud: 0.4 + speed * 0.09 });
+    foot = next;
+  }
   function sit(dt) {
     Object.assign(me, trams.seat(me.tram, me.place, dt));
   }
@@ -398,7 +464,10 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
       mover.move(me, 'walk', STEP);
       const force = land(me, STEP);
       if (fellHard(force)) return tip(...way, 0.5, 2);
-      if (force > LANDS) camera.dip(force);
+      if (force > LANDS) {
+        camera.dip(force);
+        sound.play('step', me, { on: floor(), loud: force / 2 });
+      }
       const lost = speed - hypot(me.vx, me.vz);
       if (lost > 3.5) camera.jolt(lost / 11);
       return;
@@ -408,12 +477,19 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     mover.move(me, 'ride', STEP);
     const hit = settle(me, before);
     const lost = hypot(before[0] - me.vx, before[1] - me.vz);
-    if (hit) camera.jolt(lost / HARD);
-    if (me.fell) camera.dip(me.fell);
+    if (hit) {
+      camera.jolt(lost / HARD);
+      story.bump(lost);
+    }
+    if (me.fell) {
+      camera.dip(me.fell);
+      sound.play('thud', me, { loud: 0.3 });
+    }
     me.fell = 0;
     if (hit === 'fell' && mover.solid) crash(before);
     if (SAYS[water]) tell(SAYS[water]);
   }
+  const seen = () => within(FAINT, 1, (hypot(cam.position.x - view.x, cam.position.z - view.z) - 0.5) / 0.7);
   function lieDown(dt) {
     me.down = max(0.01, me.down - dt);
     if (tumble.update(dt, me, rig)) me.down = 0;
@@ -447,18 +523,30 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     hit.theirs = null;
   }
 
-  function deliver(dt) {
-    on({ type: 'waited', seconds: dt });
-    const { job, done } = deliveries.book;
-    $('#hud').hidden = !job;
-    if (!job) return;
-    const d = hypot(job.x - me.x, job.z - me.z);
-    $('#arrow').style.transform = `rotate(${camera.yaw - atan2(job.x - me.x, job.z - me.z)}rad)`;
-    $('#job').textContent =
-      `${job.what} to ${job.to} · ${round(d / 10) * 10} m · ${max(0, Math.ceil(job.left))} s · ${done} delivered`;
-    if (d >= 9 || me.tram) return;
-    on({ type: 'arrived', x: me.x, z: me.z });
-    setTimeout(() => play.active && newJob(), 1800);
+  function effort() {
+    const { fast, go, turn } = pushed();
+    if (!fast || me.tram || !(me.bike ? go > 0 : go || turn)) return 0;
+    return me.bike && me.electric && me.charge > 0 ? 0.35 : 1;
+  }
+  function point() {
+    const hunt = story.hunted();
+    const to = hunt ? null : story.target();
+    beam.visible = Boolean(to) && !me.tram;
+    $('#hud').hidden = !to && !hunt;
+    $('#arrow').style.display = to ? '' : 'none';
+    if (hunt) write(hunt);
+    if (!to) return;
+    const d = hypot(to.x - me.x, to.z - me.z);
+    const wide = Math.min(1, max(0.06, (d - 6) / 60));
+    beam.position.set(to.x, 0, to.z);
+    beam.scale.set(wide, 1, wide);
+    $('#arrow').style.transform = `rotate(${camera.yaw - atan2(to.x - me.x, to.z - me.z)}rad)`;
+    const left = typeof to.left === 'number' ? (to.left > 0 ? `${Math.ceil(to.left)} s` : 'late') : '';
+    const line = [to.text, `${round(d / 10) * 10} m`, left, to.rank && `place ${to.rank}`].filter(Boolean).join(' · ');
+    write(line);
+  }
+  function write(line) {
+    if ($('#job').textContent !== line) $('#job').textContent = line;
   }
 
   function learn(dt) {
@@ -487,10 +575,10 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     hop: () => act(),
     camera,
     around,
-    newJob,
+    story,
     where: () => ({
       ...{ x: me.x, z: me.z, yaw: camera.yaw },
-      ...{ target: deliveries.book.job, friends: friends.near() },
+      ...{ target: story.target(), friends: friends.near(), marks: story.marks(), close: story.close() },
     }),
     enter(from) {
       flight.cancel();
@@ -502,13 +590,14 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
       started = true;
       me.tram = me.cabin = null;
       leaving = false;
-      newJob();
+      story.enter();
       loadKit();
       friends.enter();
       hint();
     },
     leave() {
       play.active = false;
+      story.leave();
       beam.visible = false;
       keys.clear();
       input.free();
@@ -516,6 +605,8 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
       friends.leave();
       drawDocks([], [], null, city.ground);
       drawThings([], [], 0);
+      folk.meet(null);
+      chatter.hush();
     },
     press(key, repeat) {
       if (hud.busy) return false;
@@ -525,9 +616,9 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
         hud.open();
         return true;
       }
-      if (!repeat && 'efb '.includes(key)) act(key);
+      if (!repeat && story.press(key)) return true;
+      if (!repeat && 'efbr '.includes(key)) act(key);
       if (STEER.includes(key)) keys.add(key);
-      else if (!repeat && key === 'n') newJob();
       return STEER.includes(key);
     },
     update(dt) {
@@ -546,12 +637,21 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
       const flying = props?.all.filter((p) => p.body.speed() > 3).map((p) => p.at) ?? [];
       birds.update(dt, me, [me, ...friends.near(), ...flying]);
       splat();
+      hear(dt);
+      folk.meet({
+        ...{ blocked, ground: city.ground, threats: trams.fronts(), door: (id) => trams.doorAt(id) },
+        me: me.tram ? null : { ...view, vx: me.vx, vz: me.vz, r: me.bike ? 0.5 : 0.3 },
+      });
+      chatter.hear(folk.heard());
       friends.send(dt, me);
-      deliver(dt);
+      story.update(dt, effort());
+      point();
       learn(dt);
       camera.update(dt, view, how(), input.look());
       cam.updateMatrixWorld();
       friends.label();
+      story.label();
+      chatter.frame(dt);
       hud.frame({ body: view, input });
       docks.scout(me.x, me.z, DOCKS_SEEN);
       drawDocks(docks.drawn(me.x, me.z, DOCKS_SEEN), trams.stopsNear(me.x, me.z, STOPS_SEEN), loose, city.ground);
@@ -560,7 +660,10 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
       if (look > 0) return;
       look = 0.15;
       me.lane = me.bike && city.lane(me.x, me.z, me.yaw);
-      if (me.tram && leaving && trams.trip(me.tram).open) alight();
+      const { stopped, open } = me.tram ? trams.trip(me.tram) : {};
+      if (stopped && !still) story.stopped();
+      still = stopped;
+      if (open && leaving) alight();
       hint();
     },
     draw(n, dt) {
@@ -571,18 +674,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
         if (waving > 0) folk.wave(rig, waving);
       } else if (tumble.on) waving = 0;
       else if (me.bike) {
-        folk.ride(
-          rig,
-          x,
-          y,
-          z,
-          yaw,
-          lean,
-          crank,
-          friends.paint,
-          n++,
-          view.wheel * RAISED - (me.air ? me.rise * 0.04 : 0),
-        );
+        folk.ride(rig, x, y, z, yaw, lean, crank, coat(), n++, view.wheel * RAISED - (me.air ? me.rise * 0.04 : 0));
         if (me.cargo) folk.box();
       } else {
         rig.update(dt, x, z, yaw, () => y);
@@ -590,8 +682,8 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
         if (!leaping(rig, me, dt) && waving > 0) folk.wave(rig, waving);
       }
       waving = max(0, waving - dt);
-      folk.show(rig, me.tram && camera.reach < OWN_FACE ? 0 : 1);
-      return friends.draw(n, dt);
+      folk.show(rig, me.tram ? Number(camera.reach >= OWN_FACE) : seen());
+      return friends.draw(story.draw(n, dt, view), dt);
     },
     stats: () => ({
       ...mover.stats(),
@@ -605,6 +697,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     }),
     docks,
     trams,
+    sound,
     props: () => props,
     loose: () => loose,
   };
