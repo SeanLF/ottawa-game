@@ -37,16 +37,12 @@
   "drifts of tulips and wildflowers",
   "far country, so the world has a horizon",
   "farms: strips that run right up to the city's edge",
-  "flat roofs: gardens, paths and solar",
   "lots near a point as [x, z, sin, cos, half length, half depth], for walking into walls",
-  "position = (x, level, z): level 0 street, 1 eaves, 2 roof (inset by the shader)",
   "replaced by a frame below",
   "segs: flat [ax,az,bx,bz,speed,phase,colour,y]",
   "some of the wild trees are pines",
   "street trees round every block, gardens inside",
-  "string courses",
   "trees on a slope",
   "upright city bike with a front crate and mudguards",
-  "x, z, scale, type+rand",
-  "xz, sin, cos | len, depth, height, roof | colour, style+rand"
+  "x, z, scale, type+rand"
 ]

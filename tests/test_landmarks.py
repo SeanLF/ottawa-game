@@ -11,6 +11,7 @@ KINDS = {"parliament", "government", "church", "museum", "theatre", "university"
 KINDS |= {"hotel", "market", "station", "industrial", "house", "military"}
 STYLES = SITE / "js" / "render" / "landmarks" / "styles.js"
 CURATED = SITE.parent / "gen" / "landmarks.json"
+ROADS = {"primary", "secondary", "tertiary", "residential", "pedestrian", "living_street", "unclassified"}
 
 
 @pytest.fixture(scope="module")
@@ -47,6 +48,31 @@ def test_no_two_landmarks_overlap(landmarks):
         if shapes[i].intersection(shapes[j]).area > 0.1 * min(shapes[i].area, shapes[j].area)
     ]
     assert not clashes
+
+
+def streets():
+    metre = np.cos(np.radians(45.42)) * 111320, 111132
+    for source in ("roads", "local"):
+        for way in json.loads((SITE.parent / "data" / f"{source}.json").read_text())["elements"]:
+            if way["tags"].get("highway") in ROADS and "tunnel" not in way["tags"] and len(way["geometry"]) > 1:
+                path = [((p["lon"] + 75.6990) * metre[0], (45.4248 - p["lat"]) * metre[1]) for p in way["geometry"]]
+                if way["tags"].get("name"):
+                    yield way["tags"]["name"], shapely.LineString(path)
+
+
+def test_no_lost_building_stands_on_a_street_or_in_a_standing_one(landmarks):
+    lost = [item for item in landmarks if item.get("lost")]
+    standing = [footprint(item) for item in landmarks if not item.get("lost")]
+    names, paths = zip(*streets(), strict=True)
+    tree = shapely.STRtree(paths)
+    newer = {item["name"]: set(item.get("after", ())) for item in json.loads(CURATED.read_text())["landmarks"]}
+    on_streets = {
+        item["name"]: {names[k] for k in tree.query(footprint(item), "intersects")} - newer[item["name"]]
+        for item in lost
+    }
+    squeezed = [item["name"] for item in lost if min(footprint(item).distance(other) for other in standing) < 8]
+    assert not {name: found for name, found in on_streets.items() if found}
+    assert not squeezed
 
 
 def test_years_come_with_a_source():
