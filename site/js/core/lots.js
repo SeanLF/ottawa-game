@@ -15,6 +15,7 @@ const BYTES = 14;
  * @property {Uint8Array} front
  * @property {Uint8Array} seed
  * @property {Uint16Array} block
+ * @property {Uint8Array} [trade]
  * @property {number[][]} cells
  * @property {number[]} origin
  */
@@ -62,6 +63,25 @@ export function decodeLots(buf, origin, cells) {
     lots.block[i] = v.getUint16(o + 12, true);
   }
   return lots;
+}
+
+/**
+ * @param {Lots} lots
+ * @param {(i: number) => boolean} stays
+ * @returns {Lots}
+ */
+export function keepLots(lots, stays) {
+  const kept = Array.from({ length: lots.n }, (_, i) => i).filter(stays);
+  let from = 0;
+  const cells = lots.cells.map(([key, first, n]) => {
+    const start = from;
+    while (from < kept.length && kept[from] < first + n) from++;
+    return [key, start, from - start];
+  });
+  /** @param {any} list */
+  const pick = (list) => list.constructor.from(kept, (/** @type {number} */ i) => list[i]);
+  const rows = Object.entries(lots).map(([name, list]) => [name, ArrayBuffer.isView(list) ? pick(list) : list]);
+  return { ...Object.fromEntries(rows), n: kept.length, cells: cells.filter(([, , n]) => n) };
 }
 
 /**

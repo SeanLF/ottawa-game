@@ -22,6 +22,19 @@ function clip(ring, axis, limit, side) {
 }
 
 /**
+ * @param {Pick<Valley, 'heightAt'>} valley
+ * @param {number[]} line
+ */
+export function above({ heightAt }, line) {
+  /** @type {number[][]} */
+  const runs = [[]];
+  for (let i = 0; i < line.length; i += 2)
+    if (heightAt(line[i], line[i + 1]) > DRY) runs[runs.length - 1].push(line[i], line[i + 1]);
+    else runs.push([]);
+  return runs.filter((r) => r.length > 2);
+}
+
+/**
  * @param {Pick<Valley, 'origin' | 'step' | 'heightAt'>} valley
  * @param {number[][]} rings
  * @returns {number[][][]}

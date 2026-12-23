@@ -33,7 +33,7 @@ function units(at, u, y, long, high, joint, stagger) {
 const spread = (r, seen, amount) => r.sub(0.5).mul(amount).mul(seen).add(1);
 
 function brick(at, s, noise) {
-  const style = rnd(at.seed, 3.1);
+  const style = rnd(at.house, 3.1);
   const header = (row) => step(mod(row, 6), 0.5);
   const k = units(at, at.u, at.y, 0.225, 0.076, 0.0055, (row) => mod(row, 2).mul(0.5).add(header(row).mul(0.25)));
   const dark = step(0.9, k.b).mul(k.seen);
@@ -53,7 +53,7 @@ function stone(at, s, noise) {
     .sub(0.5)
     .mul(0.05)
     .mul(not(smoothstep(0.02, 0.08, at.px)));
-  const tall = mix(0.26, 0.4, rnd(at.seed, 8.7));
+  const tall = mix(0.26, 0.4, rnd(at.house, 8.7));
   const k = units(at, at.u.add(wobble.x), at.y.add(wobble.y), 0.62, tall, 0.012, (row) =>
     rnd(row, at.seed).mul(3).add(mod(row, 2).mul(0.5)),
   );
@@ -119,7 +119,7 @@ function timber(at, s, noise) {
   const seen = not(smoothstep(0.35, 0.9, at.fw.x.div(wide))).toVar();
   const groove = not(pulse(x, 0.04, 0.96, at.fw.x.div(wide)));
   const fibre = at.grain(26, 1.1).x.sub(0.5).mul(0.4).mul(seen);
-  const silver = smoothstep(0.35, 0.75, noise.w.mul(0.6).add(rnd(at.seed, 5).mul(0.4)));
+  const silver = smoothstep(0.35, 0.75, noise.w.mul(0.6).add(rnd(at.house, 5).mul(0.4)));
   s.colour.mulAssign(spread(id, seen, 0.4).mul(fibre.add(1)));
   s.colour.assign(mix(s.colour, vec3(s.colour.dot(vec3(0.33))).mul(vec3(1.05, 1.02, 0.98)), silver.mul(0.55)));
   s.colour.mulAssign(not(groove.mul(0.55)));
@@ -128,7 +128,7 @@ function timber(at, s, noise) {
 }
 
 function tile(at, s, noise) {
-  const slim = step(0.5, rnd(at.seed, 21));
+  const slim = step(0.5, rnd(at.house, 21));
   const k = units(at, at.u, at.y, mix(0.105, 0.24, slim), mix(0.105, 0.062, slim), 0.004, () => float(0));
   const lost = step(0.992, k.b).mul(k.seen);
   s.colour.mulAssign(spread(k.a, k.seen, 0.2).mul(noise.y.sub(0.5).mul(0.12).add(1)));
@@ -164,7 +164,7 @@ function render(at, s, noise, wear) {
 }
 
 function concrete(at, s, noise, storey) {
-  const k = units(at, at.u, at.y, 2.6, storey, 0.012, () => rnd(at.seed, 4));
+  const k = units(at, at.u, at.y, 2.6, storey, 0.012, () => rnd(at.house, 4));
   const boards = pulse(at.y.div(0.19), 0.03, 1, at.fw.y.div(0.19));
   const tie = pulse(at.u.div(1.3), 0.485, 0.515, at.fw.x.div(1.3)).mul(
     pulse(at.y.div(1.4), 0.485, 0.515, at.fw.y.div(1.4)),

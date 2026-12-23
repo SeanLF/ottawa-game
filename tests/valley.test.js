@@ -16,7 +16,8 @@ import {
   towpath,
 } from '../site/js/core/locks.js';
 import { carve, makeRiver } from '../site/js/core/river.js';
-import { trim } from '../site/js/core/trim.js';
+import { reachBanks } from '../site/js/core/spans.js';
+import { above, trim } from '../site/js/core/trim.js';
 import { decodeValley, valleyOf } from '../site/js/core/valley.js';
 
 const SIDE = 4;
@@ -120,6 +121,30 @@ describe('lawns at the rim', () => {
   it('stay one piece on flat streets', () => {
     const lawn = [[2, 2, 14, 2, 14, 14, 2, 14]];
     expect(trim(valley, lawn)).toEqual([lawn]);
+  });
+
+  it('streams end where the ground begins to fall', () => {
+    expect(above(valley, [5, 5, 10, 5, 15, 5, 30, 5, 35, 5])).toEqual([[5, 5, 10, 5, 15, 5]]);
+    expect(above(valley, [5, 5, 30, 5, 10, 9, 5, 9])).toEqual([[10, 9, 5, 9]]);
+    expect(above(valley, [30, 5, 35, 5])).toEqual([]);
+  });
+});
+
+describe('footbridges', () => {
+  const river = { heightAt: (x) => (x > 20 && x < 80 ? -14 : 0) };
+
+  it('are carried on until both ends stand on the street', () => {
+    const [x0, z0, x1, z1, kind] = reachBanks(river, [35, 4, 65, 4, 2]);
+    expect([x0 <= 20, x1 >= 80, z0, z1, kind]).toEqual([true, true, 4, 4, 2]);
+    expect([x0 > 14, x1 < 86]).toEqual([true, true]);
+  });
+
+  it('stay as they are where the ground is level', () => {
+    expect(reachBanks(river, [2, 4, 12, 4, 0])).toEqual([2, 4, 12, 4, 0]);
+  });
+
+  it('are left out when no bank is near', () => {
+    expect(reachBanks({ heightAt: () => -14 }, [35, 4, 65, 4, 2])).toBeNull();
   });
 });
 

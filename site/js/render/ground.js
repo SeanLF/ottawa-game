@@ -66,13 +66,8 @@ export function makeGround(G, blocks, squares) {
   const pave = Fn(() => {
     const t = xz.div(1.2),
       j = max(step(0.96, fract(t.x)), step(0.96, fract(t.y))).mul(float(1).sub(smoothstep(20, 90, d)));
-    const bed = smoothstep(0.5, 0.56, noise(xz.mul(0.085).add(31)).add(n3.sub(0.5).mul(0.12)));
     return snowOn(
-      mix(
-        mix(rgb('#b9ab95'), rgb('#cabda8'), n2).mul(float(1).sub(j.mul(0.22))),
-        meadow.mul(n3.mul(0.35).add(0.75)),
-        bed.mul(0.92),
-      ),
+      mix(rgb('#a89a84'), rgb('#bdb09b'), n2.mul(0.7).add(n3.mul(0.3))).mul(float(1).sub(j.mul(0.22))),
       0.55,
     );
   })();
