@@ -115,10 +115,13 @@ async function start() {
       world,
       scene,
       cam,
+      el,
+      calm,
       flight,
-      pointer,
       placeName: (x, z) => nearestPlace(places, x, z),
       now: () => T,
+      openMap: minimap.open,
+      leave: () => setMode('city'),
     }),
   };
   let mode = 'map';
@@ -180,7 +183,6 @@ async function start() {
     about: () => $('#info').showModal(),
     done: () => $('#info').close(),
     cx: card.hide,
-    hop: () => modes.play.hop(),
   };
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button');

@@ -1,6 +1,7 @@
 import { uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { lineOf } from '../core/geom.js';
+import { makeSpace } from '../core/space.js';
 import { makeAirport } from './airport.js';
 import { makeAirships, makeSails } from './boats.js';
 import { makeBridges } from './bridges.js';
@@ -13,7 +14,7 @@ import { makeBuildings } from './lots.js';
 import { makeNearTrees } from './near-life.js';
 import { makeOverlay } from './overlay.js';
 import { loadPeople } from './people.js';
-import { makeDistricts } from './quarters.js';
+import { layCourts, makeDistricts } from './quarters.js';
 import { makeLife } from './squares.js';
 import { makeStreetLife } from './streets.js';
 import { makeTracks } from './tracks.js';
@@ -39,8 +40,11 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say 
     const paved = B.park[i] >= 2 || (B.dist[i] && !B.park[i] && G.districts[B.dist[i] - 1][4]);
     (paved ? squares : rings).push([B.ring(i)]);
   }
-  add(makeGround(G, rings, squares), makeLife(B), makeBridges(G), makeCulture(G), makeTracks(G, B));
-  const quarters = add(makeDistricts(G, B));
+  const placed = makeSpace();
+  const courts = layCourts(B, placed);
+  const trees = makeTrees(D, G, tree, B, placed);
+  add(makeGround(G, rings, squares), makeLife(B, placed), makeBridges(G), makeCulture(G), makeTracks(G, B));
+  const quarters = add(makeDistricts(G, B, placed, courts));
   const airport = add(makeAirport(G.aero));
 
   await say(`Building ${G.stats.lots.toLocaleString('en-CA')} buildings`, 64);
@@ -48,7 +52,7 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say 
   const landmarks = add(makeLandmarks(L));
 
   await say('Planting the trees', 74);
-  const trees = add(makeTrees(D, G, tree, B));
+  add(trees);
 
   await say('Raising the Gatineau Hills', 84);
   const hills = add(await makeHills(HL, phone));
@@ -79,6 +83,7 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say 
     hills,
     landmarks,
     overlay,
+    placed,
     ride,
     streets,
     traffic,

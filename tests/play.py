@@ -55,8 +55,8 @@ async def ride(browser, url):
     await play(page)
     first = await page.evaluate(WHERE)
     assert not first["bike"], "you start on foot"
-    hint = await page.inner_text("#keys .k")
-    assert "E take a" in hint, f"the hint offers a bicycle: {hint}"
+    hint = await page.inner_text(".pl-spots")
+    assert "Take a" in hint, f"the hint offers a bicycle: {hint}"
     assert await page.evaluate("__o.play.docks.docksNear(__o.pl.x, __o.pl.z, 4).length") == 1, "a dock is here"
     await page.keyboard.press("e")
     assert (await page.evaluate(WHERE))["bike"], "E takes a bicycle"
@@ -141,12 +141,12 @@ async def tram(browser, url):
     page = await browser.new_page(viewport=SMALL, reduced_motion="reduce")
     await load(page, url)
     await play(page)
-    line, hint = "#keys", "document.querySelector('#keys').textContent"
+    line, hint = "#play", "document.querySelector('#play').textContent"
     await page.evaluate(SOON)
     await page.wait_for_timeout(700)
     print(await page.inner_text(line))
     assert "Tram to" in await page.inner_text(line), "the hint tells which tram comes and when"
-    await page.wait_for_function(f"{hint}.includes('E get on the tram to')", timeout=20000)
+    await page.wait_for_function(f"{hint}.includes('Board the tram to')", timeout=20000)
     print(await page.inner_text(line))
     await page.keyboard.press("e")
     assert await page.evaluate("!!__o.pl.tram"), "E gets on"

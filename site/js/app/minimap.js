@@ -156,7 +156,7 @@ export function makeMinimap({ G, B, host }) {
   render(
     html`<div class="mm">
       <div class="mm-card">
-        <button type="button" class="mm-open" aria-label="Open the city map" aria-keyshortcuts="M" @click=${open}>
+        <button type="button" class="mm-open" aria-label="Open the city map" @click=${open}>
           <canvas class="mm-round" aria-hidden="true"></canvas>
         </button>
         <p class="mm-place"></p>
@@ -181,12 +181,6 @@ export function makeMinimap({ G, B, host }) {
     if (el.textContent !== text) el.textContent = text;
   };
   big.style.setProperty('--mm-aspect', aspect);
-
-  document.addEventListener('keydown', (e) => {
-    if (!isKey(e) || /SELECT|INPUT|TEXTAREA/.test(e.target.tagName)) return;
-    if (dialog.open) close();
-    else open();
-  });
 
   function cell(key) {
     let paths = cells.get(key);
@@ -374,6 +368,7 @@ export function makeMinimap({ G, B, host }) {
   }
 
   return {
+    open,
     update({ x, z, yaw, target = null, friends = [] }) {
       at = { x, z, yaw, target, friends };
       const now = performance.now();

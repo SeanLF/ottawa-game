@@ -106,6 +106,16 @@ export function makeTrams({ traffic, now, blocked, nameAt, onRing }) {
     },
     cars: () => near.map(({ x, z, dx, dz }) => ({ x, z, yaw: Math.atan2(dx, dz) })),
     seat: (tram) => stand(middle(tram)),
+    door(tram, me) {
+      const car =
+        near.reduce(
+          (a, c) =>
+            c.tram === tram && (!a || Math.hypot(c.x - me.x, c.z - me.z) < Math.hypot(a.x - me.x, a.z - me.z)) ? c : a,
+          null,
+        ) ?? middle(tram);
+      const side = from(car, me).side < 0 ? -1 : 1;
+      return { x: car.x + car.dz * side * WIDE, z: car.z - car.dx * side * WIDE };
+    },
     roofNear(x, z, reach) {
       const car = near.reduce(
         (a, c) => (Math.hypot(c.x - x, c.z - z) < (a ? Math.hypot(a.x - x, a.z - z) : reach) ? c : a),
