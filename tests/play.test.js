@@ -7,6 +7,7 @@ import { walk } from '../site/js/app/play/walker.js';
 const STEP = 1 / 60;
 const wall = (z, more) => ({ id: z, x: 0, z, l: 200, d: 2, sin: 0, cos: 1, height: 9, ...more });
 const free = { go: 0, turn: 0, fast: false, brake: false };
+const onward = { ahead: 1, side: 0, facing: 0, how: 'jog' };
 const land = (obstacles, more) => ({
   obstaclesNear: () => obstacles,
   blocked: (x, z, m) =>
@@ -155,7 +156,7 @@ describe('on foot', () => {
     mover.move(me, 'walk', STEP);
     for (let t = 0; t < seconds; t += STEP) {
       mover.stream(me.x, me.z);
-      walk(me, { ...free, go: 1 }, city, STEP);
+      walk(me, onward, city, STEP);
       mover.move(me, 'walk', STEP);
     }
     return me;
@@ -179,7 +180,7 @@ describe('on foot', () => {
       for (let yaw = 0; yaw < 6.2; yaw += 0.5) {
         const me = makeRider({ x, y: 0.3, z: 0, yaw });
         for (let t = 0; t < 1.5; t += STEP) {
-          walk(me, { ...free, go: 1, fast: true }, city, STEP);
+          walk(me, { ...onward, facing: yaw, how: 'sprint' }, city, STEP);
           mover.move(me, 'walk', STEP);
         }
         if (Math.hypot(me.x - x, me.z) < 1) stuck.push([x.toFixed(1), yaw, me.y.toFixed(2)].join(' '));

@@ -82,7 +82,7 @@ export function makeDocks({ blocks, open, now }) {
     }
     return held.get(dock.id);
   };
-  const slotAt = (dock, k) => {
+  const slotAt = ({ dock, k }) => {
     const s = slotsOf(dock.cargo)[k];
     return { x: dock.x + Math.cos(dock.yaw) * s, z: dock.z - Math.sin(dock.yaw) * s };
   };
@@ -91,7 +91,7 @@ export function makeDocks({ blocks, open, now }) {
     for (const dock of docksNear(x, z, 9))
       holds(dock).forEach((bike, k) => {
         if (Boolean(bike) !== full || (only && !only(k))) return;
-        const at = slotAt(dock, k);
+        const at = slotAt({ dock, k });
         const d = Math.hypot(at.x - x, at.z - z);
         if (d < (best?.d ?? REACH)) best = { dock, k, d, bike };
       });
@@ -101,6 +101,7 @@ export function makeDocks({ blocks, open, now }) {
 
   return {
     docksNear,
+    slotAt,
     offer(x, z) {
       const spot = nearest(x, z, true);
       return spot && { ...spot, bike: { ...spot.bike, charge: spot.bike.electric ? charged(spot.bike) : 0 } };
@@ -125,7 +126,7 @@ export function makeDocks({ blocks, open, now }) {
         .filter((dock) => dock && Math.hypot(dock.x - x, dock.z - z) < r)
         .map((dock) => ({
           ...dock,
-          bikes: holds(dock).flatMap((bike, k) => (bike ? [{ ...bike, ...slotAt(dock, k) }] : [])),
+          bikes: holds(dock).flatMap((bike, k) => (bike ? [{ ...bike, ...slotAt({ dock, k }) }] : [])),
         })),
   };
 }
