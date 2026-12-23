@@ -1,6 +1,6 @@
 import { inPolygons, lineAt, lineOf } from '../core/geom.js';
 
-export function makeSpots({ G, HL, B, height, ride, edge, airport }) {
+export function makeSpots({ G, HL, B, L, height, ride, edge, airport }) {
   const SPOT = {
     hills: [2400, 1500, 4200, -2500, 0, -3200],
     parliament: [-620, 260, -560, 0, 30, 10],
@@ -91,5 +91,18 @@ export function makeSpots({ G, HL, B, height, ride, edge, airport }) {
     const b = G.venues.filter((q) => q[1] === 1).sort((p, q) => Math.hypot(p[2], p[3]) - Math.hypot(q[2], q[3]))[0];
     if (b) SPOT.baths = [b[2] - 45, 38, b[3] - 60, b[2], 4, b[3]];
   }
+  L.landmarks.forEach((l, i) => {
+    if (!l.view) return;
+    const reach = Math.max(...l.size, l.height * 1.1) * 1.05 + 45;
+    const a = l.turn + 0.55;
+    SPOT[`h${i}`] = [
+      l.x + Math.sin(a) * reach,
+      l.height * 0.7 + reach * 0.32,
+      l.z + Math.cos(a) * reach,
+      l.x,
+      l.height * 0.4,
+      l.z,
+    ];
+  });
   return SPOT;
 }

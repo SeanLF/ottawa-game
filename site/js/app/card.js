@@ -31,10 +31,19 @@ const rows = (B, b, districts) => {
   ];
 };
 
-export function makeCard({ B, G, scene, cam, cells }) {
+const about = (l) => html`
+  ${l.fr ? html`<p lang="fr"><em>${l.fr}</em></p>` : ''}
+  ${l.line ? html`<p>${l.line}</p>` : ''}
+  ${l.of && l.of !== l.name ? html`<dt>Part of</dt><dd>${l.of}</dd>` : ''}
+  ${l.year ? html`<dt>Built</dt><dd>${l.year}</dd>` : ''}
+  ${l.lost ? html`<dt>Lost</dt><dd>${l.lost}, standing again here</dd>` : ''}
+`;
+
+export function makeCard({ B, G, scene, cam, cells, landmarks }) {
   const outline = new THREE.Group();
   scene.add(outline);
   const ink = new THREE.MeshBasicNodeMaterial({ color: '#e3006d', depthTest: false, fog: false });
+  const chalk = new THREE.MeshBasicNodeMaterial({ color: '#e3006d', fog: false });
   const ray = new THREE.Raycaster();
   const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
@@ -42,6 +51,11 @@ export function makeCard({ B, G, scene, cam, cells }) {
     $('#card h2').textContent = heading;
     render(body, $('#card dl'));
     $('#card').hidden = false;
+  };
+  const trace = (r, half, paint) => {
+    const line = ribbons([[...r, r[0], r[1]]], half, 1.2, paint);
+    line.renderOrder = 20;
+    outline.add(line);
   };
   const card = {
     hide() {
@@ -58,14 +72,18 @@ export function makeCard({ B, G, scene, cam, cells }) {
         title(B, b, B.facts(b)[0]),
         rows(B, b, G.districts).map(([k, v]) => html`<dt>${k}</dt><dd>${v}</dd>`),
       );
-      const r = B.ring(b);
-      const line = ribbons([[...r, r[0], r[1]]], 2.2, 1.2, ink);
-      line.renderOrder = 20;
-      outline.add(line);
+      trace(B.ring(b), 2.2, ink);
+    },
+    landmark(l) {
+      card.hide();
+      show(l.name, about(l));
+      trace(l.rings[0], 1.8, chalk);
     },
     pick(e) {
       card.hide();
       ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), cam);
+      const found = landmarks.userData.hit(ray);
+      if (found) return card.landmark(found);
       const p = ray.ray.intersectPlane(ground, new THREE.Vector3());
       if (!p) return;
       const cx = Math.floor(p.x / 250);

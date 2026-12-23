@@ -47,10 +47,11 @@ async function start() {
   const progress = (share) => {
     $('#load i').style.width = `${8 + share * 37}%`;
   };
-  const [G, HL, D, fabrics] = await Promise.all([
+  const [G, HL, D, L, fabrics] = await Promise.all([
     getJson('data/ground.json', 1.3e6, () => {}),
     getJson('data/hills.json', 1.3e6, () => {}),
     getJson('data/city.json', 9.3e6, progress),
+    getJson('data/landmarks.json', 1.6e6, () => {}),
     getJson('plan/fabrics.json', 1e4, () => {}),
   ]);
   const plan = await decodePlan(D, G.venues);
@@ -58,7 +59,7 @@ async function start() {
   await say('Raising the sky', 50);
   const stage = await makeStage({ forceWebGL: location.hash === '#webgl', phone, view: $('#view') });
   const { scene, cam, renderer, quality } = stage;
-  const world = await makeWorld({ G, HL, D, fabrics, plan, stage, phone, say });
+  const world = await makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say });
   const { B, folk, height, overlay } = world;
 
   let intro = 0;
@@ -69,10 +70,19 @@ async function start() {
   };
   const el = renderer.domElement;
   const flight = makeFlight({ cam, el, calm, height });
-  const card = makeCard({ B, G, scene, cam, cells: world.streets.cells });
+  const card = makeCard({ B, G, scene, cam, cells: world.streets.cells, landmarks: world.landmarks });
   const pointer = makePointer(el, { onDown: interrupt, onTap: card.pick });
-  const spots = makeSpots({ G, HL, B, height, ride: world.ride, edge: world.edge, airport: world.airport.userData.at });
-  const places = makeLabels({ G, HL, height });
+  const spots = makeSpots({
+    G,
+    HL,
+    B,
+    L,
+    height,
+    ride: world.ride,
+    edge: world.edge,
+    airport: world.airport.userData.at,
+  });
+  const places = makeLabels({ G, HL, L, height });
   const labels = drawLabels($('#labels'), places, cam);
   let T = 0;
 
@@ -140,6 +150,8 @@ async function start() {
     flight.to(vec(...s.slice(0, 3)), vec(...s.slice(3)), 3.5);
     const district = /^d(\d+)$/.exec(key)?.[1];
     if (district) card.place(G.districts[district][0], ABOUT[district]);
+    const landmark = /^h(\d+)$/.exec(key)?.[1];
+    if (landmark) card.landmark(L.landmarks[landmark]);
   }
   function setTime(t) {
     press('t', t);
@@ -208,6 +220,9 @@ async function start() {
   addEventListener('resize', stage.resize);
 
   $('#districts').append(...G.districts.map(([name], i) => new Option(name, `d${i}`)));
+  L.landmarks.forEach((l, i) => {
+    if (l.view) $('#heritage').append(new Option(l.name, `h${i}`));
+  });
   drawLegend($('#legend'), G);
   fillStats(G.stats);
 
