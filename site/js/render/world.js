@@ -1,5 +1,6 @@
 import { uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { greenBanks } from '../core/banks.js';
 import { bent } from '../core/bends.js';
 import { nearParliament, steepen } from '../core/cliffs.js';
 import { footprints } from '../core/footprints.js';
@@ -56,7 +57,8 @@ export async function makeWorld({ G, HL, D, L, fabrics, trades, plan, stage, pho
   for (const line of G.trams) line.p = bent(line.p);
   await say('Cutting the river valley', 52);
   const river = makeRiver(G);
-  const ground = { ...field, ...islandKinds(field) };
+  const islands = { ...field, ...islandKinds(field) };
+  const ground = valleyOf({ ...islands, kinds: greenBanks(islands) });
   const outlines = outlinesOf(river);
   const shores = shoresOf(ground, river, outlines);
   const steep = { ...ground, heights: steepen(ground, shores) };

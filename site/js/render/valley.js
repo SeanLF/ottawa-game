@@ -3,10 +3,11 @@ import {
   cameraPosition,
   Fn,
   float,
-  floor,
+  If,
   length,
   max,
   mix,
+  mx_worley_noise_vec2,
   normalize,
   positionWorld,
   smoothstep,
@@ -17,12 +18,13 @@ import {
   vec3,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { SAND } from '../core/banks.js';
 import { pastRavine } from '../core/locks.js';
 import { PATH } from '../core/shore.js';
 import { STREET } from '../core/valley.js';
 import { limestone, makeLedges, stoneMaterial } from './cliffs.js';
-import { packed, unpacked } from './shallows.js';
-import { hash, noise, rgb } from './tsl.js';
+import { packed, unpacked, wetGround } from './shallows.js';
+import { noise, rgb } from './tsl.js';
 import { uFall, uSnow, uSpring } from './uniforms.js';
 
 const CHUNK = 6;
@@ -43,16 +45,20 @@ const wander = (x, z) => [
   17 * Math.sin(z * 0.019 - x * 0.015) + 8 * Math.sin(x * 0.061 - z * 0.027),
 ];
 
+const cobblesOf = Fn(([p]) => {
+  const near = mx_worley_noise_vec2(p).sqrt().toVar();
+  return smoothstep(0.02, 0.2, near.y.sub(near.x)).mul(float(1).sub(near.x.mul(0.4)));
+});
+
 function bankMaterial() {
   const m = new THREE.MeshStandardNodeMaterial({ metalness: 0 });
   const a = attribute('ground', 'vec4');
   const b = attribute('slope', 'vec4');
   const s = attribute('shore', 'vec4');
   const n = varying(vec3(b.x, sqrt(max(float(1).sub(b.x.mul(b.x)).sub(b.y.mul(b.y)), 0.0001)), b.y));
-  const [cliff, quay, beach, meadow] = ['x', 'y', 'z', 'w'].map((k) => varying(a[k]));
+  const [cliff, beach, meadow] = ['x', 'z', 'w'].map((k) => varying(a[k]));
   const [forest, bare] = ['z', 'w'].map((k) => varying(b[k]));
   const shore = unpacked(varying(s.x)).toVar();
-  const rise = varying(s.y).mul(25.5);
   const paved = varying(s.z);
   const xz = positionWorld.xz;
   const y = positionWorld.y;
@@ -66,55 +72,87 @@ function bankMaterial() {
   const n1 = noise(xz.mul(0.013)).toVar();
   const n2 = noise(xz.mul(0.11)).toVar();
   const n3 = noise(xz.mul(0.85)).toVar();
-  const steep = smoothstep(0.93, 0.78, n.y.add(n2.sub(0.5).mul(0.16)));
+  const lie = n.y;
+  const steep = smoothstep(0.93, 0.78, lie.add(n2.sub(0.5).mul(0.16)));
+  const stony = smoothstep(0.32, 0.68, cliff.add(n2.sub(0.5).mul(0.5)).add(n3.sub(0.5).mul(0.35)));
+  const wet = smoothstep(1.7, 0.4, shore.add(n3.sub(0.5).mul(1.1)));
 
   m.colorNode = Fn(() => {
-    const grass = mix(mix(rgb('#5c8439'), rgb('#83a14b'), n1), rgb('#9a8a45'), uFall.mul(0.5))
-      .mul(n2.mul(0.34).add(0.74))
-      .mul(n3.mul(0.3).mul(near).add(0.88));
-    const drift = smoothstep(0.52, 0.76, noise(xz.mul(0.06).add(17)));
-    const bloom = mix(mix(rgb('#e8c23c'), rgb('#f3efe4'), step(0.5, n1)), rgb('#8f6bb0'), step(0.66, n2));
-    const close = float(1).sub(smoothstep(25, 90, away));
-    const petals = mix(float(0.1), smoothstep(0.78, 0.84, noise(xz.mul(8.5))), close)
-      .mul(drift)
-      .mul(near);
-    const flowers = mix(grass, bloom, petals.mul(float(1).sub(uFall.mul(0.6))).mul(uSpring.mul(0.3).add(0.7)));
+    const tint = mix(mix(rgb('#507a37'), rgb('#6d8f42'), n1), mix(rgb('#9a8a45'), rgb('#7f8a3f'), n1), uFall.mul(0.6));
+    const lawn = tint.mul(n2.mul(0.3).add(0.78)).mul(n3.mul(0.25).mul(near).add(0.9)).toVar();
+    const patch = noise(xz.mul(0.047).add(31)).toVar();
+    const tuft = noise(xz.mul(2.7))
+      .mul(near)
+      .add(float(0.5).mul(float(1).sub(near)))
+      .toVar();
+    const straw = mix(rgb('#8a8149'), rgb('#6f7a3a'), n3);
+    const tall = mix(lawn.mul(vec3(0.84, 0.82, 0.7)), straw, smoothstep(0.42, 0.8, patch).mul(0.55))
+      .mul(tuft.mul(0.34).add(0.84))
+      .toVar();
+    const grass = mix(lawn, tall, smoothstep(0.992, 0.955, lie)).toVar();
+    const leaves = mix(
+      mix(rgb('#2c4420'), rgb('#587534'), n3.mul(0.65).add(tuft.mul(0.35))),
+      mix(rgb('#7c3a1e'), rgb('#a8812f'), n3),
+      uFall.mul(0.6),
+    );
     const litter = mix(
       mix(rgb('#5a4a31'), rgb('#7a6a45'), n3),
       mix(rgb('#b5602a'), rgb('#cf9a3c'), n2),
       uFall.mul(0.8),
     );
     const moss = mix(litter, rgb('#4d6b2f'), smoothstep(0.35, 0.7, n2).mul(float(0.75).sub(uFall.mul(0.5))));
-    const wood = moss.mul(n1.mul(0.35).add(0.72));
-    const sand = mix(rgb('#dccba2'), rgb('#efe2c2'), n2).mul(n3.mul(0.14).mul(near).add(0.91));
-    const rock = limestone(xz, y, n.xz, away).toVar();
-    const ledge = mix(rock, mix(grass, wood, 0.4), smoothstep(0.86, 0.97, n.y).mul(smoothstep(0.3, 0.55, n2)));
-    const turf = mix(
-      grass.mul(vec3(1.12, 1.02, 0.86)),
-      rock.mul(1.08),
-      smoothstep(0.46, 0.6, n1.mul(0.5).add(n2.mul(0.5))),
-    );
+    const wood = moss.mul(n1.mul(0.35).add(0.72)).toVar();
 
-    const out = mix(grass, ledge, cliff).toVar();
-    out.assign(mix(out, mix(grass, rock, steep.mul(0.5)), quay));
-    out.assign(mix(out, sand, beach));
-    out.assign(mix(out, mix(flowers, wood, steep.mul(0.5)), meadow));
-    out.assign(mix(out, mix(wood, rock, smoothstep(0.55, 0.75, n2).mul(steep)), forest));
-    out.assign(mix(out, turf, bare));
+    const out = grass.toVar();
+    out.assign(mix(out, mix(wood, tall, smoothstep(0.6, 0.85, patch).mul(0.5)), forest));
+    If(meadow.greaterThan(0.01), () => {
+      const drift = smoothstep(0.52, 0.76, noise(xz.mul(0.06).add(17)));
+      const bloom = mix(mix(rgb('#e8c23c'), rgb('#f3efe4'), step(0.5, n1)), rgb('#8f6bb0'), step(0.66, n2));
+      const close = float(1).sub(smoothstep(25, 90, away));
+      const petals = mix(float(0.1), smoothstep(0.78, 0.84, noise(xz.mul(8.5))), close)
+        .mul(drift)
+        .mul(near);
+      const flowers = mix(tall, bloom, petals.mul(float(1).sub(uFall.mul(0.6))).mul(uSpring.mul(0.3).add(0.7)));
+      out.assign(mix(out, mix(flowers, wood, steep.mul(0.4)), meadow));
+    });
+    If(cliff.add(bare).greaterThan(0.01), () => {
+      const rock = limestone(xz, y, n.xz, away).toVar();
+      const face = smoothstep(0.93, 0.8, lie.add(n2.sub(0.5).mul(0.2)));
+      const scrub = mix(mix(tall, wood, smoothstep(0.35, 0.65, patch)), leaves, smoothstep(0.5, 0.75, n2).mul(0.7));
+      out.assign(mix(out, mix(scrub, rock.mul(0.92), face), stony));
+      const slab = smoothstep(0.46, 0.6, n1.mul(0.5).add(n2.mul(0.5)));
+      out.assign(mix(out, mix(tall.mul(vec3(1.1, 1.02, 0.88)), rock, slab), bare));
+    });
 
-    const shingle = mix(rgb('#8d8878'), rgb('#b9b19d'), hash(floor(xz.mul(1.6)))).mul(n3.mul(0.4).add(0.7));
-    const edge = smoothstep(1.5, 0.35, rise.add(n2.sub(0.5).mul(1.2))).mul(smoothstep(9, 4, shore));
-    out.assign(mix(out, shingle, edge.mul(float(1).sub(beach)).mul(0.85)));
-    const lane = smoothstep(PATH.half, PATH.half - 0.35, shore.sub(PATH.off).abs()).mul(smoothstep(0.55, 0.8, paved));
-    const gravel = mix(rgb('#a79a83'), rgb('#c3b69c'), n3).mul(n2.mul(0.2).add(0.88));
-    out.assign(mix(out, gravel, lane.mul(0.95)));
-    const wet = smoothstep(0.7, 0.12, rise.add(n2.sub(0.5).mul(0.3)));
-    out.mulAssign(float(1).sub(wet.mul(0.42)));
+    If(shore.lessThan(34), () => {
+      const from = shore.add(n2.sub(0.5).mul(3.4)).add(n3.sub(0.5).mul(1.3)).toVar();
+      const natural = float(1).sub(beach).mul(float(1).sub(bare));
+      const soft = float(1).sub(stony.mul(steep));
+      const thicket = smoothstep(2.2, 4, from)
+        .mul(smoothstep(13, 7.5, from))
+        .mul(smoothstep(0.24, 0.46, patch));
+      out.assign(mix(out, leaves, thicket.mul(natural).mul(0.85)));
+      const earth = mix(rgb('#54472f'), rgb('#7b6a47'), n2).mul(tuft.mul(0.3).add(0.82));
+      out.assign(mix(out, earth, smoothstep(5, 2.8, from).mul(float(1).sub(beach)).mul(soft).mul(0.9)));
+      const cobble = float(0.72).toVar();
+      If(away.lessThan(420).and(from.lessThan(3.6)), () => {
+        cobble.assign(mix(cobblesOf(xz.mul(1.8).add(n3.mul(0.7))), cobble, smoothstep(200, 420, away)));
+      });
+      const tone = mix(rgb('#5b5548'), rgb('#918a7a'), noise(xz.mul(2.3)).mul(0.7).add(n2.mul(0.3)));
+      const stones = mix(earth.mul(0.55), tone, cobble);
+      out.assign(mix(out, stones, smoothstep(3.4, 1.5, from).mul(float(1).sub(beach)).mul(soft)));
+      const sand = mix(rgb('#94825c'), rgb('#a8976d'), n2).mul(tuft.mul(0.12).add(0.94));
+      out.assign(mix(out, sand, beach));
+      const lane = smoothstep(PATH.half, PATH.half - 0.35, shore.sub(PATH.off).abs()).mul(smoothstep(0.55, 0.8, paved));
+      const gravel = mix(rgb('#8f836d'), rgb('#ab9f87'), n3).mul(n2.mul(0.2).add(0.88));
+      out.assign(mix(out, gravel, lane.mul(0.95)));
+      out.assign(mix(out, wetGround(xz, beach), wet));
+    });
 
-    const snow = smoothstep(0.62, 0.86, n.y.add(n2.sub(0.5).mul(0.14))).mul(float(1).sub(wet));
+    const snow = smoothstep(0.62, 0.86, lie.add(n2.sub(0.5).mul(0.14))).mul(float(1).sub(wet));
     return mix(out, vec3(0.86, 0.9, 0.96), uSnow.mul(snow).mul(0.96));
   })();
-  m.roughnessNode = mix(float(0.95), float(0.35), smoothstep(0.5, 0.1, rise).mul(float(1).sub(uSnow)));
+  m.roughnessNode = mix(float(0.95), float(0.42), wet.mul(float(1).sub(uSnow)));
   return m;
 }
 
@@ -159,7 +197,7 @@ function dress(valley, { level, shore }, rock, ring) {
   const shown = new Uint8Array(count * side * side);
   /** @type {number[][][]} */
   const ledges = Array.from({ length: count }, () => []);
-  const slot = { cliff: [ground, 0], quay: [ground, 1], beach: [ground, 2], meadow: [ground, 3] };
+  const slot = { cliff: [ground, 0], beach: [ground, 2], meadow: [ground, 3] };
   Object.assign(slot, { forest: [slope, 2], bare: [slope, 3] });
   const height = (t, i, j) => {
     if (i >= 0 && j >= 0 && i <= side && j <= side) return heights[(t * row + j) * row + i];
@@ -188,8 +226,9 @@ function dress(valley, { level, shore }, rock, ring) {
           const [u, v] = wander(x0 + i * step, z0 + j * step);
           const [x, z] = [x0 + i * step, z0 + j * step];
           const moved = kind === 'bare' || pastRavine(x, z) < GREEN ? kind : valley.kindAt(x + u, z + v);
-          const [array, k] = slot[moved === 'none' || moved === 'bare' ? kind : moved];
-          array[at * 4 + k] = array === slope ? 127 : 255;
+          const seen = moved === 'none' || moved === 'bare' ? kind : moved;
+          const place = slot[seen === 'beach' && shore[at] > SAND ? 'meadow' : seen];
+          if (place) place[0][at * 4 + place[1]] = place[0] === slope ? 127 : 255;
         }
         near[at * 2] = packed(shore[at]);
         near[at * 2 + 1] = Number.isNaN(level[at]) ? 255 : Math.min(255, Math.max(0, h - level[at]) * 10);

@@ -1,5 +1,6 @@
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { greenBanks } from '../site/js/core/banks.js';
 import { BEDDING, bedAt, steeper } from '../site/js/core/cliffs.js';
 import { FALLS, shapeFall } from '../site/js/core/falls.js';
 import { poolOf } from '../site/js/core/foam.js';
@@ -188,6 +189,37 @@ describe('waterline', () => {
     shore.forEach((d, at) => {
       if (d > 12) expect(heights[at]).toBeCloseTo(valley.heights[at], 1);
     });
+  });
+});
+
+describe('banks', () => {
+  const at = (x, z, kind) => {
+    const valley = valleyOf(
+      field({ origin: [x, z], tiles: [[0, 0]], height: () => -9, kind: () => NAMES.indexOf(kind) }),
+    );
+    return NAMES[greenBanks(valley)[0]];
+  };
+
+  it('show rock only at Parliament, Nepean Point, Rideau Falls and Rockcliffe', () => {
+    for (const [x, z] of [
+      [-200, -200],
+      [60, -600],
+      [200, -1700],
+      [2400, -3800],
+    ])
+      expect(at(x, z, 'cliff')).toBe('cliff');
+    for (const [x, z] of [
+      [-640, -900],
+      [500, -2700],
+      [-120, -1300],
+    ])
+      expect(at(x, z, 'cliff')).toBe('forest');
+  });
+
+  it('are sand only at Britannia and Westboro', () => {
+    expect(at(-7600, 6100, 'beach')).toBe('beach');
+    expect(at(-4700, 2700, 'beach')).toBe('beach');
+    expect(at(1700, 3700, 'beach')).toBe('meadow');
   });
 });
 
