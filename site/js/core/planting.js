@@ -1,4 +1,4 @@
-import { onStretch } from './cliffs.js';
+import { nearParliament } from './cliffs.js';
 import { chance } from './lots.js';
 
 /** @typedef {import('./valley.js').Valley} Valley */
@@ -35,7 +35,7 @@ export function plantBanks(valley, { level, shore }) {
     const x = origin[0] + (tiles[t * 2] * side + i + chance(at, 2) - 0.5) * step;
     const z = origin[1] + (tiles[t * 2 + 1] * side + j + chance(at, 3) - 0.5) * step;
     const steep = names[kinds[at]] === 'cliff';
-    const grows = steep && onStretch(x, z) ? CEDARS : usual;
+    const grows = steep && nearParliament(x, z) ? CEDARS : usual;
     if (chance(at, 1) > grows.share || (grows === CEDARS && shore[at] < 11)) continue;
     const [small, large] = grows.size;
     const pine = steep ? chance(at, 5) * 0.6 : chance(at, 5);

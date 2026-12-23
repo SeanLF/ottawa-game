@@ -1,24 +1,29 @@
-import { ledgeAt } from './cliffs.js';
-import { alongLocks, byLocks, lockGround, lockWater } from './locks.js';
+import { alongLocks, byLocks, lockGround, lockWater, onStore, pastRavine } from './locks.js';
 
 /** @typedef {import('./valley.js').Valley} Valley */
 /** @typedef {import('./river.js').River} River */
+/** @typedef {import('./ledges.js').Rock} Rock */
 
 const LEVEL = -0.02;
 
 /**
  * @param {Valley} valley
  * @param {River} river
+ * @param {Pick<Rock, 'at'>} [rock]
  */
-export function makeLand(valley, river) {
+export function makeLand(valley, river, rock = { at: () => Number.NaN }) {
   /**
    * @param {number} x
    * @param {number} z
    */
   function heightAt(x, z) {
-    if (!byLocks(x, z)) return ledgeAt(valley, x, z);
-    const { t, a } = alongLocks(x, z);
-    return lockGround(t, a, valley.heightAt(x, z));
+    const natural = valley.heightAt(x, z);
+    if (pastRavine(x, z) < 0) {
+      const { t, a } = alongLocks(x, z);
+      return lockGround(t, a, natural);
+    }
+    const top = rock.at(x, z);
+    return Number.isNaN(top) ? natural : top;
   }
   /**
    * @param {number} x
@@ -36,7 +41,7 @@ export function makeLand(valley, river) {
      * @param {number} x
      * @param {number} z
      */
-    built: (x, z) => byLocks(x, z, 17),
+    built: (x, z) => byLocks(x, z, 17) || onStore(x, z),
     /**
      * @param {number} x
      * @param {number} z
