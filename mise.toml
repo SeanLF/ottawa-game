@@ -66,6 +66,12 @@ depends = ["deps:py", "smoke"]
 run = "uv run python tests/play.py ride"
 timeout = "60s"
 
+[tasks."play:feel"]
+description = "Play in headless Chrome: feel"
+depends = ["deps:py", "smoke"]
+run = "uv run python tests/play.py feel"
+timeout = "60s"
+
 [tasks."play:tabs"]
 description = "Play in headless Chrome: tabs"
 depends = ["deps:py", "smoke"]

@@ -8,6 +8,7 @@ const PAINT = new THREE.Color('#d8322a');
 const ELECTRIC = new THREE.Color('#2f6fd0');
 const CARGO = new THREE.Color('#1f6b5e');
 const STOPS = 40;
+const MIDDLE = 0.49;
 const paintOf = (bike) => (bike.cargo ? CARGO : bike.electric ? ELECTRIC : PAINT);
 
 function part(hex, geometry, x, y, z) {
@@ -62,10 +63,12 @@ export function makeDockStands(scene) {
   const all = [stands, bikes, boxes, poles];
   for (let i = 0; i < BIKES; i++) bikes.setColorAt(i, PAINT);
   const at = new THREE.Object3D();
-  const put = (mesh, x, y, z, yaw, colour) => {
+  const put = (mesh, x, y, z, yaw, colour, turn) => {
     if (mesh.count >= mesh.instanceMatrix.count) return;
     at.position.set(x, y, z);
-    at.rotation.set(0, yaw, 0);
+    if (turn) at.quaternion.copy(turn);
+    else at.rotation.set(0, yaw, 0);
+    if (turn) at.translateY(-MIDDLE);
     at.updateMatrix();
     if (colour) mesh.setColorAt(mesh.count, colour);
     mesh.setMatrixAt(mesh.count++, at.matrix);
@@ -83,8 +86,9 @@ export function makeDockStands(scene) {
       }
     }
     if (loose) {
-      put(bikes, loose.x, loose.y, loose.z, loose.yaw, paintOf(loose));
-      if (loose.cargo) put(boxes, loose.x, loose.y, loose.z, loose.yaw);
+      const { x, y, z, yaw, turn } = loose;
+      put(bikes, x, y, z, yaw, paintOf(loose), turn);
+      if (loose.cargo) put(boxes, x, y, z, yaw, null, turn);
     }
     for (const s of stops) put(poles, s.x, ground(s.x, s.z), s.z, s.yaw);
     for (const mesh of all) {

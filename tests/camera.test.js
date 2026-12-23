@@ -152,4 +152,27 @@ describe('the camera behind the player', () => {
     }
     expect(least).toBeGreaterThan(1.2);
   });
+
+  it('dips on a landing and shakes on a hit, both gone within a second, neither for people who ask for calm', () => {
+    const film = (calm) => {
+      const camera = makeCamera({ calm, clear: makeSpace().cast, ground: () => 0.3 });
+      const me = body();
+      for (let i = 0; i < 300; i++) camera.update(1 / 60, me, 'foot', still);
+      const rest = { y: camera.at.y, aim: camera.aim.x };
+      camera.dip(4);
+      camera.jolt(1);
+      const seen = [];
+      for (let i = 0; i < 60; i++) {
+        camera.update(1 / 60, me, 'foot', still);
+        seen.push({ y: camera.at.y - rest.y, aim: camera.aim.x - rest.aim });
+      }
+      return seen;
+    };
+    const moved = film(false);
+    expect(Math.min(...moved.map((p) => p.y))).toBeLessThan(-0.08);
+    expect(Math.max(...moved.map((p) => Math.abs(p.aim)))).toBeGreaterThan(0.1);
+    expect(Math.abs(moved.at(-1).y)).toBeLessThan(0.01);
+    expect(Math.abs(moved.at(-1).aim)).toBeLessThan(0.02);
+    for (const p of film(true)) expect(Math.abs(p.y) + Math.abs(p.aim)).toBeLessThan(0.001);
+  });
 });

@@ -239,6 +239,7 @@ function raiseArm(rig, t) {
     tilt,
   );
 }
+const REAR = 0.58;
 const PAINT = ['#1f6b5e', '#b8322c', '#23577d', '#e0a02f', '#2c2f38', '#d8d2c4'].map((c) => new THREE.Color(c)),
   _flat = (o) => o || 0;
 const GUESTS = 42;
@@ -287,9 +288,10 @@ export function makeNearFolk(scene, max = 130) {
   const api = {
     crowd,
     person,
-    ride(rig, x, y, z, yaw, lean, phase, colour, i) {
-      root.position.set(x, y, z);
-      root.rotation.set(0, yaw, lean, 'YXZ');
+    ride(rig, x, y, z, yaw, lean, phase, colour, i, pitch = 0) {
+      const back = REAR * (1 - Math.cos(pitch));
+      root.position.set(x - Math.sin(yaw) * back, y + REAR * Math.sin(pitch), z - Math.cos(yaw) * back);
+      root.rotation.set(-pitch, yaw, lean, 'YXZ');
       root.updateMatrix();
       root.updateMatrixWorld(true);
       rig.ride(root, phase, BIKE);
