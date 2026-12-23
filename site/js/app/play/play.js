@@ -1,14 +1,15 @@
 import { float, positionGeometry, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { lotsNear } from '../../core/lots.js';
+import { within } from '../../core/spring.js';
 import { makeDockStands } from '../../render/docks.js';
 import { makePropMeshes } from '../../render/props.js';
 import { uSnow } from '../../render/uniforms.js';
 import { $ } from '../dom.js';
 import { makeAround } from './around.js';
-import { ring } from './bell.js';
 import { makeBirds } from './birds.js';
 import { followWith } from './camera.js';
+import { makeChatter } from './chatter.js';
 import { makeCity } from './city.js';
 import { makeDocks } from './docks.js';
 import { makeFriends } from './friends.js';
@@ -19,6 +20,7 @@ import { loadPhysics } from './physics.js';
 import { makePlain } from './plain.js';
 import { makeProps } from './props.js';
 import { hop, makeRider, settle, steer } from './rider.js';
+import { makeSound } from './sound.js';
 import { makeTrams } from './trams.js';
 import { makeLeap, makeTumble } from './tumble.js';
 import { fellHard, jump, land, walk } from './walker.js';
@@ -36,6 +38,7 @@ const DRAWN = ['x', 'y', 'z', 'lean', 'crank', 'wheel'];
 const LANDS = 1.6;
 const RAISED = 0.62;
 const HARD = 8;
+const FAINT = 0.22;
 const WRECK = { shape: 'box', size: [0.32, 0.96, 1.7], mass: 17, bounce: 0.1, rub: 0.55, drag: 0.5 };
 const WRECK_MIDDLE = 0.49;
 const WRECK_MOVES = 5;
@@ -80,6 +83,7 @@ export function makePlay({
   const drawThings = makePropMeshes(scene);
   const birds = makeBirds({ city });
   const keys = new Set();
+  const sound = makeSound(cam);
   const me = makeRider({ x: 480, y: 0.3, z: 330 });
   const rig = folk.person(41.7);
   let view = { ...me };
@@ -97,6 +101,8 @@ export function makePlay({
   let started = false;
   let leaving = false;
   let still = false;
+  let foot = 0;
+  let screech = 0;
 
   const hubName = (x, z) => G.hubs.reduce((a, h) => (hypot(h[1] - x, h[2] - z) < hypot(a[1] - x, a[2] - z) ? h : a))[0];
 
@@ -111,11 +117,17 @@ export function makePlay({
     now,
     blocked: city.blocked,
     nameAt: hubName,
-    onRing() {
-      ring(1150, 0.16);
+    onRing(tram) {
+      sound.play('gong', trams.seat(tram));
       tell('Ding ding. The tram is waiting for you.');
     },
+    onStop(id) {
+      const door = trams.doorAt(id);
+      folk.tramAt(id);
+      folk.alight(door, Math.floor(Math.random() * 5));
+    },
   });
+  folk.addSpots('stop', trams.stops(), 0.3);
   const friends = makeFriends({
     ...{ folk, cam, trams, list: $('#friends'), tags: $('#tags') },
     onShot(shot, name) {
@@ -132,7 +144,7 @@ export function makePlay({
   const coat = () => (me.paint ? own.set(me.paint) : friends.paint);
   const story = makeStory({
     ...{ ...tale, G, world, scene, cam, city, me, placeName, tell },
-    bell: ring,
+    sound,
     move(x, z) {
       if (me.bike) dismount();
       settleAt(x, z);
@@ -153,12 +165,14 @@ export function makePlay({
     ...{ lots, lotsNear, landmarks, trees: world.trees, placed: world.placed },
     ...{ docksNear: docks.docksNear, stopsNear: trams.stopsNear, cars: () => (me.tram ? [] : trams.cars()) },
   });
-  const camera = followWith({ cam, calm, clear: around.clear, ground: city.ground });
+  const chatter = makeChatter({ host: $('#tags'), cam, sound });
+  const blocked = (x, z, r) => around.space.occupied(x, z, r) || trams.inside(x, z, r);
+  const camera = followWith({ cam, calm, clear: around.clear, roof: around.roof, ground: city.ground });
   const tumble = makeTumble({ folk, space: around.space, ground: city.ground });
   const leaping = makeLeap(folk);
   const input = makeInput(el, { inPlay: () => play.active && !hud.busy, onUnlock: () => hud.open() });
   const hud = makeHud({
-    ...{ host: $('#play'), cam, openMap, leave },
+    ...{ host: $('#play'), cam, openMap, leave, sound },
     act: (key) => play.press(key),
   });
 
@@ -236,6 +250,7 @@ export function makePlay({
     me.paint = null;
     me.vx = me.vz = me.pace = me.lean = me.skid = me.fall = me.air = me.wheel = 0;
     camera.jolt(1);
+    sound.play('thud', me);
     tumble.start(rig, { vx, vz }, up, flip);
   }
   function crash([vx, vz]) {
@@ -246,6 +261,8 @@ export function makePlay({
     const body = mover.add?.(WRECK, { x, y: y + WRECK_MIDDLE, z }, thrown, yaw, spin);
     loose = { x, y, z, yaw, cargo, electric, charge, paint, body, left: WRECK_MOVES };
     tip(me.vx * 0.5 + vx * 0.4, me.vz * 0.5 + vz * 0.4);
+    sound.play('clatter', me);
+    folk.fright(me.x, me.z);
     tell('Ouch.');
   }
   function settleWreck(dt) {
@@ -319,8 +336,10 @@ export function makePlay({
     friends.emit('snowball', shot);
   }
   function greet() {
-    if (me.bike) ring();
-    else waving = 2;
+    if (me.bike) {
+      sound.play('bell', me);
+      folk.ring(me);
+    } else waving = 2;
     friends.emit(me.bike ? 'bell' : 'wave');
   }
 
@@ -417,6 +436,19 @@ export function makePlay({
     how: fast ? 'sprint' : keys.has('c') ? 'walk' : 'jog',
   });
 
+  const floor = () => (snowy() ? 'snow' : 'stone');
+  function hear(dt) {
+    screech -= dt;
+    if (me.skid > 0.25 && screech <= 0) {
+      screech = 0.2;
+      sound.play('skid', me, { loud: me.skid });
+    }
+    const next = Math.floor(rig.phase * 2);
+    const speed = hypot(me.vx, me.vz);
+    if (next !== foot && speed > 0.4 && !me.bike && !me.tram && !me.air && !tumble.on)
+      sound.play('step', me, { on: floor(), loud: 0.4 + speed * 0.09 });
+    foot = next;
+  }
   function sit(dt) {
     const p = trams.seat(me.tram);
     me.x = p.x;
@@ -436,7 +468,10 @@ export function makePlay({
       mover.move(me, 'walk', STEP);
       const force = land(me, STEP);
       if (fellHard(force)) return tip(...way, 0.5, 2);
-      if (force > LANDS) camera.dip(force);
+      if (force > LANDS) {
+        camera.dip(force);
+        sound.play('step', me, { on: floor(), loud: force / 2 });
+      }
       const lost = speed - hypot(me.vx, me.vz);
       if (lost > 3.5) camera.jolt(lost / 11);
       return;
@@ -450,11 +485,15 @@ export function makePlay({
       camera.jolt(lost / HARD);
       story.bump(lost);
     }
-    if (me.fell) camera.dip(me.fell);
+    if (me.fell) {
+      camera.dip(me.fell);
+      sound.play('thud', me, { loud: 0.3 });
+    }
     me.fell = 0;
     if (hit === 'fell' && mover.solid) crash(before);
     if (SAYS[water]) tell(SAYS[water]);
   }
+  const seen = () => within(FAINT, 1, (hypot(cam.position.x - view.x, cam.position.z - view.z) - 0.5) / 0.7);
   function lieDown(dt) {
     me.down = max(0.01, me.down - dt);
     if (tumble.update(dt, me, rig)) me.down = 0;
@@ -567,6 +606,8 @@ export function makePlay({
       friends.leave();
       drawDocks([], [], null, city.ground);
       drawThings([], [], 0);
+      folk.meet(null);
+      chatter.hush();
     },
     press(key, repeat) {
       if (hud.busy) return false;
@@ -597,6 +638,12 @@ export function makePlay({
       const flying = props?.all.filter((p) => p.body.speed() > 3).map((p) => p.at) ?? [];
       birds.update(dt, me, [me, ...friends.near(), ...flying]);
       splat();
+      hear(dt);
+      folk.meet({
+        ...{ blocked, ground: city.ground, threats: trams.fronts(), door: (id) => trams.doorAt(id) },
+        me: me.tram ? null : { ...view, vx: me.vx, vz: me.vz, r: me.bike ? 0.5 : 0.3 },
+      });
+      chatter.hear(folk.heard());
       friends.send(dt, me);
       story.update(dt, effort());
       point();
@@ -605,6 +652,7 @@ export function makePlay({
       cam.updateMatrixWorld();
       friends.label();
       story.label();
+      chatter.frame(dt);
       hud.frame({ body: view, input });
       docks.scout(me.x, me.z, DOCKS_SEEN);
       drawDocks(docks.drawn(me.x, me.z, DOCKS_SEEN), trams.stopsNear(me.x, me.z, STOPS_SEEN), loose, city.ground);
@@ -632,7 +680,7 @@ export function makePlay({
         if (!leaping(rig, me, dt) && waving > 0) folk.wave(rig, waving);
       }
       waving = max(0, waving - dt);
-      folk.crowd.add(rig, 0);
+      folk.show(rig, seen());
       return friends.draw(story.draw(n, dt, view), dt);
     },
     stats: () => ({
@@ -647,6 +695,7 @@ export function makePlay({
     }),
     docks,
     trams,
+    sound,
     props: () => props,
     loose: () => loose,
   };

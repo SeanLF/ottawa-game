@@ -1,7 +1,10 @@
 import * as THREE from 'three/webgpu';
 import { gait } from '../core/actor.js';
+import { makeHabits } from '../core/habits.js';
+import { makeLane } from '../core/lanes.js';
 import { ink, seedOf } from '../core/wardrobe.js';
 import { bikeGeometry, boxGeometry, farBikeGeometry } from './bikes.js';
+import { makeCarried } from './carried.js';
 import { makePeople, SHADOW_LAYER } from './people.js';
 import { uNearFolk } from './uniforms.js';
 
@@ -11,30 +14,11 @@ const BIKES = 200;
 const CLOSE = 45;
 const METRES_A_RADIAN = 0.75;
 const REAR = 0.58;
-const { hypot, min, sin, cos, atan2, PI } = Math;
-const smooth = (t) => t * t * (3 - 2 * t);
-
-function along([ax, az, bx, bz, v, phase], t, bike, out) {
-  const [dx, dz] = [bx - ax, bz - az];
-  const length = Math.max(0.01, hypot(dx, dz));
-  const run = (((t * v) / (length * 2) + phase) % 1) * 2 * length;
-  const ahead = atan2(dx, dz);
-  const u = (run < length ? run : 2 * length - run) / length;
-  const bend = min(bike ? 2.4 : 0.6, length * 0.3);
-  let turn = run < length ? 0 : PI;
-  let bent = 0;
-  if (Math.abs(run - length) < bend) bent = (run - length + bend) / (2 * bend);
-  else if (run < bend) bent = 1 + (run + bend) / (2 * bend);
-  else if (run > 2 * length - bend) bent = 1 + (run - 2 * length + bend) / (2 * bend);
-  if (bent) turn = PI * (Math.floor(bent) + smooth(bent % 1));
-  out.yaw = ahead + (v ? turn : run < length ? 0 : PI);
-  const side = v ? min(bike ? 0.5 : 0.34, length * 0.1) : 0;
-  out.x = ax + dx * u - cos(out.yaw) * side;
-  out.z = az + dz * u + sin(out.yaw) * side;
-  out.lean = bike && bent ? sin(PI * (bent % 1)) * -0.16 : 0;
-  out.length = length;
-  return out;
-}
+const SKATES = 2.4;
+const POINTS = 0.24;
+const ALONE = { me: null, ground: () => null, threats: [], door: () => null };
+const FADES = [0.5, 1.1];
+const { hypot, max, min, sin, cos, PI } = Math;
 
 function makeBikes(scene, many) {
   const material = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.15 });
@@ -70,7 +54,7 @@ function makeBikes(scene, many) {
   };
 }
 
-export function makeFolk(scene, cam, kit, phone) {
+export function makeFolk({ scene, cam, kit, phone, placed }) {
   const people = makePeople(kit, phone ? { near: 16, middle: 90, reach: 18 } : { near: 60, middle: 340 });
   scene.add(people.group);
   const bikes = makeBikes(scene, BIKES);
@@ -88,34 +72,53 @@ export function makeFolk(scene, cam, kit, phone) {
   const seen = new THREE.Matrix4();
   const ball = new THREE.Sphere(new THREE.Vector3(), 1.6);
   const root = new THREE.Object3D();
-  const rigs = new Map();
-  let segs = [];
-  let drawn = [];
+  const habits = makeHabits();
+  const alone = { ...ALONE, blocked: (x, z, r) => placed.occupied(x, z, r) };
+  const rigs = new WeakMap();
+  const drawn = new Map();
+  const carried = makeCarried(scene);
   let wait = 0;
+  let guest = null;
 
-  function born(s, at) {
+  function born(p) {
     const beside = [];
-    for (const { rig } of rigs.values()) if (hypot(rig.x - at.x, rig.z - at.z) < 6) beside.push(rig.look);
-    const rig = kit.actor(s.seed, { beside, who: s.bike || s.a[4] > 2.4 ? 'rider' : 'anyone' });
-    rig.x = at.x;
-    rig.z = at.z;
-    return { rig, whim: (s.seed * 7.13) % 1 };
+    for (const { x, z, look } of drawn.values()) if (hypot(x - p.x, z - p.z) < 6) beside.push(look);
+    const who = p.bike || p.lane.v > SKATES ? 'rider' : p.scene || p.does === 'chat' ? 'adult' : 'anyone';
+    const rig = kit.actor(p.seed, { beside, who });
+    const { kind, with: carries } = rig.about;
+    p.able = !carries && (kind === 'man' || kind === 'woman');
+    rig.crank = p.seed;
+    rig.stand(p.x, p.y, p.z, p.yaw);
+    return rig;
   }
-  function live(dt, t, s, at, { rig, whim }) {
-    const v = s.a[4];
-    const y = Math.max(s.a[7], -3.15);
-    if (s.bike) {
-      api.ride(rig, at.x, y, at.z, at.yaw, at.lean, (t * v) / METRES_A_RADIAN + s.a[5] * 9, PAINT[(s.a[6] * 6) | 0]);
+  function pose(dt, p, rig) {
+    const pace = Math.abs(p.moved) / Math.max(dt, 0.001);
+    rig.speed += (pace - rig.speed) * min(1, dt * 7);
+    if (p.lane.v > SKATES && p.does === 'walk') {
+      const glide = sin(rig.phase * 2 * PI);
+      rig.stand(p.x, p.y, p.z, p.yaw + glide * 0.16, glide * 0.08).walk(dt, p.moved, 'skate');
       return;
     }
-    if (v === 0) rig.stand(at.x, y, at.z, at.yaw).play(dt, at.length < 1.2 ? 'talk' : whim < 0.6 ? 'phone' : 'idle');
-    else if (v > 2.4) {
-      const glide = sin(rig.phase * 2 * PI);
-      rig.stand(at.x, y, at.z, at.yaw + glide * 0.16, glide * 0.08).walk(dt, v * dt, 'skate');
-    } else {
-      rig.stand(at.x, y, at.z, at.yaw).walk(dt, v * dt, gait(v));
-      rig.gesture(dt, whim < 0.09 && !rig.about.with ? 'phone' : undefined);
-    }
+    rig.stand(p.x, p.y, p.z, p.yaw);
+    if (p.does === 'stay' && p.slot.seat) rig.play(dt, 'sit');
+    else if (rig.speed > 0.2) rig.walk(dt, p.moved, gait(rig.speed));
+    else rig.play(dt, p.pose === 'sit' ? 'idle' : p.pose);
+    if (p.hand === 'point') rig.gesture(dt, 'wave', POINTS);
+    else rig.gesture(dt, p.hand === 'phone' && p.able ? 'phone' : undefined);
+  }
+  function closeUp({ x, y, z }) {
+    if (cam.position.y - y > 2.3) return 1;
+    return max(0, min(1, (hypot(x - cam.position.x, z - cam.position.z) - FADES[0]) / (FADES[1] - FADES[0])));
+  }
+  function draw(dt, p, rig) {
+    rig.gaze = p.gaze;
+    rig.shown = p.shown * closeUp(p);
+    if (p.bike) {
+      rig.crank += p.moved / METRES_A_RADIAN;
+      api.ride(rig, p.x, p.y, p.z, p.yaw, p.lean, rig.crank, PAINT[(p.tint * 6) | 0]);
+    } else pose(dt, p, rig);
+    if (p.slot?.role === 'player' && p.does === 'stay') carried.guitar(p, rig.scale);
+    people.add(rig);
   }
 
   const api = {
@@ -126,7 +129,6 @@ export function makeFolk(scene, cam, kit, phone) {
       },
     },
     person: (seed) => kit.actor(seed, { who: 'adult' }),
-    near: () => drawn.map(([, s, at]) => ({ id: s.id, x: at.x, z: at.z, yaw: at.yaw, bike: s.bike })),
     body: people.body,
     limp: people.limp,
     ride(rig, x, y, z, yaw, lean, turn, colour, n, pitch = 0) {
@@ -156,19 +158,33 @@ export function makeFolk(scene, cam, kit, phone) {
       people.add(rig);
     },
     set(W, K, c) {
-      segs = [];
+      const lanes = [];
       for (const [list, bike] of [
         [W, false],
         [K, true],
       ])
         for (let i = 0; i < list.length; i += 8) {
           const [ax, az, bx, bz] = list.slice(i, i + 4);
-          if (min(ax, bx) > c.x + 250 || Math.max(ax, bx) < c.x - 250) continue;
-          if (min(az, bz) > c.z + 250 || Math.max(az, bz) < c.z - 250) continue;
-          segs.push({ a: list.slice(i, i + 8), bike, seed: seedOf(list, i), id: `${list[i]},${list[i + 5]},${bike}` });
+          if (min(ax, bx) > c.x + 250 || max(ax, bx) < c.x - 250) continue;
+          if (min(az, bz) > c.z + 250 || max(az, bz) < c.z - 250) continue;
+          const a = list.slice(i, i + 8);
+          lanes.push(makeLane(a, bike, `${ax},${list[i + 5]},${bike}`, seedOf(list, i)));
         }
+      habits.setLanes(lanes);
     },
-    update(dt, t, c, R, extra) {
+    addSpots: habits.addSpots,
+    people: habits.people,
+    react: habits.react,
+    ring: habits.ring,
+    fright: habits.fright,
+    heard: habits.heard,
+    tramAt: habits.tramAt,
+    alight: habits.alight,
+    near: () => [...drawn.keys()].map(({ id, x, z, yaw, bike }) => ({ id, x, z, yaw, bike })),
+    meet(next) {
+      guest = next;
+    },
+    update(dt, t, c, R, { hour, winter }, extra) {
       wait = dt;
       cam.updateMatrixWorld();
       view.setFromProjectionMatrix(
@@ -176,39 +192,26 @@ export function makeFolk(scene, cam, kit, phone) {
         cam.coordinateSystem,
         cam.reversedDepth,
       );
-      const near = [];
-      const here = new Set();
-      if (R > 0)
-        for (const s of segs) {
-          const at = along(s.a, t, s.bike, {});
-          const d = hypot(at.x - c.x, at.z - c.z);
-          if (d >= R) continue;
-          here.add(s.id);
-          ball.center.set(at.x, s.a[7] + 0.9, at.z);
-          if (view.intersectsSphere(ball) || ball.center.distanceTo(cam.position) < 12) near.push([d, s, at]);
-        }
-      near.sort((a, b) => a[0] - b[0]);
-      let r = R;
-      if (near.length > most) {
-        r = near[most][0];
-        near.length = most;
-      }
-      drawn = near;
-      uNearFolk.value.set(c.x, c.z, r);
+      habits.step(dt, { ...alone, ...guest, t, at: { x: c.x, z: c.z }, reach: R, most, hour, winter });
+      uNearFolk.value.set(c.x, c.z, habits.reach);
       people.begin(cam);
       bikes.begin();
+      carried.begin();
       boxes.count = 0;
-      for (const [, s, at] of near) {
-        if (!rigs.has(s.id)) rigs.set(s.id, born(s, at));
-        const known = rigs.get(s.id);
-        live(dt, t, s, at, known);
-        people.add(known.rig);
+      drawn.clear();
+      for (const p of habits.people.values()) {
+        ball.center.set(p.x, p.y + 0.9, p.z);
+        if (!view.intersectsSphere(ball) && ball.center.distanceTo(cam.position) > 12) continue;
+        if (!rigs.has(p)) rigs.set(p, born(p));
+        const rig = rigs.get(p);
+        drawn.set(p, rig);
+        draw(dt, p, rig);
       }
-      for (const id of rigs.keys()) if (!here.has(id)) rigs.delete(id);
       extra?.(0);
       boxes.instanceMatrix.needsUpdate = true;
       boxes.visible = boxes.count > 0;
       bikes.end();
+      carried.end();
       people.end();
     },
   };

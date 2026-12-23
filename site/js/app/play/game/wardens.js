@@ -54,6 +54,7 @@ export function makeWardens({ cast, places, ways, book, random }) {
     wait: (level) => crew.left(level) * HIDE[level],
     say,
     nameOf: (id) => names.get(id) ?? people[0],
+    at: (id) => crew.crew.find((w) => w.id === id) ?? closest(),
     any: () => pick(people),
     watched: (dark) => Boolean(runner) && crew.watched(runner, dark),
     hear() {

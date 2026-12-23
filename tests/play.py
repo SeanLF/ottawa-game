@@ -259,7 +259,105 @@ async def feel(browser, url):
     await page.close()
 
 
-PARTS = {"ride": ride, "feel": feel, "tabs": tabs, "tram": tram, "blocked": blocked}
+VOICES = """async () => {
+  const { VOICES } = await import('/js/app/play/voices.js');
+  const out = {};
+  for (const name in VOICES) {
+    const audio = new OfflineAudioContext(1, 48000 * 3, 48000);
+    const lasts = VOICES[name](audio, audio.destination, 0.1, {});
+    const wave = (await audio.startRendering()).getChannelData(0);
+    const peak = (from, to) => wave.slice(from * 48000, to * 48000).reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    out[name] = { lasts, before: peak(0, 0.1), peak: peak(0.1, 3), after: peak(0.1 + lasts, 3) };
+  }
+  return out;
+}"""
+
+
+async def sound(browser, url):
+    page = await browser.new_page(viewport=SMALL)
+    await page.add_init_script("window.heard = 0; window.AudioContext = class { constructor() { heard++; } }")
+    await load(page, url)
+    await play(page)
+    await page.keyboard.press("e")
+    await page.keyboard.press("b")
+    asked = await page.evaluate("__o.play.sound.asked")
+    assert asked.get("bell") == 1, f"B rings the bell: {asked}"
+    assert await page.evaluate("heard") == 0, "tests stay silent"
+    for name, v in (await page.evaluate(VOICES)).items():
+        print(f"{name:8} {v['lasts']:.2f} s, peak {v['peak']:.2f}")
+        assert v["before"] == 0, f"{name} waits for its turn"
+        assert 0.03 < v["peak"] < 1, f"{name} is heard and does not clip"
+        assert v["after"] < 0.002, f"{name} ends when it says"
+    assert not page.problems, page.problems
+    await page.close()
+
+
+MARKET = "Object.assign(__o.play.me, { x: 517, z: -318, yaw: 0.6, vx: 0, vz: 0, bike: false })"
+STREET = """(() => {
+  const { me, around: { space } } = __o.play;
+  const near = [...__o.folk.people.values()].filter((p) => Math.hypot(p.x - me.x, p.z - me.z) < 60 && p.does !== 'gone');
+  const up = near.filter((p) => !p.slot && !p.bike);
+  const least = (list, from) => list.reduce((d, p) => (p === from ? d : Math.min(d, Math.hypot(p.x - from.x, p.z - from.z))), 99);
+  return {
+    near: near.length,
+    kinds: near.reduce((n, p) => ({ ...n, [p.slot?.role || p.scene?.kind || p.does]: (n[p.slot?.role || p.scene?.kind || p.does] ?? 0) + 1 }), {}),
+    inside: up.filter((p) => space.occupied(p.x, p.z, 0.02)).length,
+    touching: up.filter((p) => least(up, p) < 0.3).length,
+    me: least(near.filter((p) => !p.slot?.seat), me),
+    says: [...document.querySelectorAll('#tags .says')].map((s) => s.textContent),
+  };
+})()"""
+SOMEBODY_AHEAD = """() => {
+  const { me, around: { space } } = __o.play;
+  for (const p of __o.folk.people.values()) {
+    if (p.bike || p.does !== 'walk') continue;
+    for (let yaw = 0; yaw < 6.28; yaw += 0.3) {
+      const [dx, dz] = [Math.sin(yaw), Math.cos(yaw)];
+      const [x, z] = [p.x - dx * 9, p.z - dz * 9];
+      if (space.occupied(x, z, 0.8) || space.cast(x, 0.5, z, dx, 0, dz, 20, 0.7).wall < 19) continue;
+      Object.assign(me, { x, z, yaw, vx: dx * 7, vz: dz * 7, bike: true });
+      return p.id;
+    }
+  }
+}"""
+
+
+async def crowd(browser, url):
+    page = await browser.new_page(viewport=SMALL)
+    await load(page, url)
+    await play(page)
+    await page.evaluate(MARKET)
+    await page.wait_for_timeout(3000)
+    first = await page.evaluate(STREET)
+    print("market", {k: v for k, v in first.items() if k != "me"})
+    assert 50 <= first["near"] <= 130, f"the market is busy: {first['near']}"
+    assert {"keeper", "queue", "cafe"} <= set(first["kinds"]), f"people do different things: {first['kinds']}"
+    id = await page.evaluate("[...__o.folk.people.values()].find((p) => p.does === 'walk' && !p.bike).id")
+    assert await page.evaluate("(id) => __o.folk.react(id, 'point', __o.play.me, 2)", id), "you can address somebody"
+    await page.wait_for_timeout(200)
+    assert await page.evaluate("(id) => __o.folk.people.get(id).hand", id) == "point", "and they do it"
+    seen, words = [first], []
+    await page.keyboard.down("w")
+    for turn in range(5):
+        assert await page.evaluate(SOMEBODY_AHEAD), "somebody walks here"
+        if turn == 4:
+            await page.keyboard.press("b")
+        for _ in range(12):
+            await page.wait_for_timeout(100)
+            seen.append(await page.evaluate(STREET))
+            words += [w for w in seen[-1]["says"] if w not in words]
+    await page.keyboard.up("w")
+    least = min(p["me"] for p in seen)
+    print("nearest you came to anybody", round(least, 2), "m, they said", words)
+    assert least > 0.3, "people get out of the way of a bike"
+    assert words, "and tell you what they think"
+    for what in ("inside", "touching"):
+        assert max(p[what] for p in seen) <= 1, f"{what}: {[p[what] for p in seen]}"
+    assert not page.problems, page.problems
+    await page.close()
+
+
+PARTS = {"ride": ride, "feel": feel, "crowd": crowd, "sound": sound, "tabs": tabs, "tram": tram, "blocked": blocked}
 
 
 async def main(names):

@@ -308,6 +308,8 @@ async function start() {
     keys: modes.play.keys,
     hop: modes.play.hop,
     play: modes.play,
+    folk,
+    placed: world.placed,
     setMode,
     setTime,
     setSeason,

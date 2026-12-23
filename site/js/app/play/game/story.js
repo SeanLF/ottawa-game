@@ -24,6 +24,7 @@ const SHOWN = 3;
 const INSPECTOR = 0.3;
 const WITNESS = { day: 24, night: 13 };
 const LOUD = 3;
+const POINTS = 9;
 const FLED = 13;
 const BODY = 0.6;
 const { hypot, sin, cos, atan2, round, max, ceil } = Math;
@@ -38,7 +39,7 @@ function store() {
 }
 const tens = (metres) => `${round(metres / 10) * 10} m`;
 
-export function makeStory({ book, G, world, scene, cam, city, me, placeName, hour, night, tell, bell, ...hands }) {
+export function makeStory({ book, G, world, scene, cam, city, me, placeName, hour, night, tell, sound, ...hands }) {
   const { B, lots, folk } = world;
   const { move, mount, strip, turn } = hands;
   const random = Math.random;
@@ -59,7 +60,7 @@ export function makeStory({ book, G, world, scene, cam, city, me, placeName, hou
   const ways = makeRoutes({ open: (x, z) => places.free(x, z, BODY) && !places.tight(x, z), size: 2, most: 5000 });
   const wardens = makeWardens({ cast, places, ways, book, random });
   const owners = makeOwners({ places, cast, city, random });
-  const whistle = () => bell(2600, 0.07);
+  const whistle = (id, pitch = 1) => sound.play('whistle', wardens.at(id) ?? me, { pitch });
   const givers = new Map();
   let task = null;
   let chore = null;
@@ -118,7 +119,10 @@ export function makeStory({ book, G, world, scene, cam, city, me, placeName, hou
     task = null;
   }
   const on = {
-    money: ({ by, why }) => hud.toast(`${by > 0 ? '+' : '−'}${Math.abs(by)} $ · ${why}`, by > 0 ? 'good' : ''),
+    money({ by, why }) {
+      sound.play('coin', null, { pitch: by > 0 ? 1 : 0.7 });
+      hud.toast(`${by > 0 ? '+' : '−'}${Math.abs(by)} $ · ${why}`, by > 0 ? 'good' : '');
+    },
     standing: ({ by, town: where, why }) =>
       hud.toast(`${where} ${by > 0 ? '+' : '−'}${Math.abs(by)} · ${why}`, by > 0 ? 'good' : 'bad'),
     say({ who, text }) {
@@ -142,7 +146,7 @@ export function makeStory({ book, G, world, scene, cam, city, me, placeName, hou
     },
     night: () => dark() || night(),
     caught() {
-      bell(1300, 0.1);
+      whistle(null, 0.75);
       strip();
       turn(wardens.face(me));
     },
@@ -169,8 +173,12 @@ export function makeStory({ book, G, world, scene, cam, city, me, placeName, hou
     const lines = book.shouts[what]?.near;
     if (!lines) return;
     const from = Math.floor(random() * lines.length);
-    for (const [i, p] of people.slice(0, LOUD).entries())
-      cast.shout(p, lines[(from + i) % lines.length], 0.5 + i * 0.8 + random() * 0.4);
+    for (const p of people.slice(0, POINTS)) folk.react(p.id, 'point', { x: me.x, z: me.z }, 1.6 + random() * 2.4);
+    for (const [i, p] of people.slice(0, LOUD).entries()) {
+      const wait = 0.35 + i * 0.7 + random() * 0.4;
+      cast.shout(p, lines[(from + i) % lines.length], wait);
+      setTimeout(() => sound.play('shout', p, { word: 'hey' }), wait * 1000);
+    }
   }
   function wrong(what, { known = false, own = false } = {}) {
     const near = eyes.near(me, dark() ? WITNESS.night : WITNESS.day);
@@ -191,8 +199,8 @@ export function makeStory({ book, G, world, scene, cam, city, me, placeName, hou
   const watching = () =>
     wardens.watched(dark()) ? 'a warden is looking' : seen ? `${seen} looking` : 'nobody is looking';
   const heed = {
-    spotted: () => {
-      whistle();
+    spotted({ id }) {
+      whistle(id);
       tell('A warden has seen you. Get out of sight.');
     },
     lost: () => tell('They cannot see you. Keep it that way.'),

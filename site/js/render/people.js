@@ -39,6 +39,9 @@ const SHIN = (1 << 15) | (1 << 19);
 const HAND = (1 << 9) | (1 << 13);
 const FOOT = (1 << 16) | (1 << 17) | (1 << 20) | (1 << 21);
 const ABOVE = 0x1c03ffc;
+const SKULL = (1 << 5) | (1 << 22) | (1 << 23);
+const NECK = (1 << 4) | (1 << 24);
+const [GAZE, STEPS, NAPE] = [1.4, 31, -0.045];
 const HEM = 0.425;
 const FALLS = 8;
 const BRIM = 0.948;
@@ -174,6 +177,14 @@ function posed(kit, level) {
       out.legs.assign(vec4(sum(SHIN), sum(FOOT), has(COAT), has(QUILT)));
       out.uv.assign(vec2(float(word.z.bitAnd(0xffff)), float(word.z.shiftRight(16))).div(65535));
       out.rise.assign(rise);
+    }
+    if (level < 2) {
+      const gaze = float(worn.shiftRight(5).bitAnd(63)).div(STEPS).sub(1).mul(GAZE);
+      const twist = gaze.mul(sum(SKULL).add(sum(NECK).mul(0.4))).toVar();
+      const [c, s] = [twist.cos().toVar(), twist.sin().toVar()];
+      const swung = (v) => vec3(v.x.mul(c).add(v.z.mul(s)), v.y, v.z.mul(c).sub(v.x.mul(s)));
+      point.assign(swung(point.sub(vec3(0, 0, NAPE))).add(vec3(0, 0, NAPE)));
+      normal.assign(swung(normal));
     }
     const moved = vec3(0).toVar();
     const facing = vec3(0).toVar();
@@ -322,7 +333,8 @@ export function makePeople(kit, { near = 44, middle = 340, reach = 30 } = {}) {
     place.setXYZW(k, a.x, a.y, a.z, a.about.tall);
     pose.setXYZW(k, a.rowA, a.rowB, a.mix, look.who);
     if (level !== levels[0]) pose.setX(k, a.mix < 0.5 ? a.rowA : a.rowB);
-    more.setXYZW(k, a.lean, a.scale, look.worn + (a.prop ? 16 : 0), a.yaw);
+    const gaze = STEPS + Math.round((Math.max(-GAZE, Math.min(GAZE, a.gaze)) / GAZE) * STEPS);
+    more.setXYZW(k, a.lean, a.scale, look.worn + (a.prop ? 16 : 0) + 32 * gaze, a.yaw);
     if (!inks) return;
     inks.setXYZW(k, look.top, look.bottom, look.hair, look.coat);
     wraps.setXYZW(k, look.hat, a.shown, a.over, a.overMix);
