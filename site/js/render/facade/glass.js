@@ -104,6 +104,22 @@ function goodsAt(goods, x, y, px, id) {
   return vec4(seen.xyz.div(seen.w.max(0.05)), seen.w.mul(step(0, v)).mul(step(v, 1)));
 }
 
+export function houseNumber(at, x, y, id) {
+  atlas ??= makeGoods(GOODS_NAMES);
+  const along = x.add(0.5).clamp(0.001, 0.999).mul(3).toVar();
+  const place = floor(along);
+  const digit = floor(rnd(id.x.add(place.mul(7.7)), id.y.add(19.3)).mul(mix(9, 10, step(0.5, place)))).add(
+    not(step(0.5, place)),
+  );
+  const cell = GOODS_NAMES.indexOf('digits');
+  const u = mod(digit, 5).add(fract(along)).div(5);
+  const v = floor(digit.div(5))
+    .add(not(y.clamp(0.02, 0.98)))
+    .div(2);
+  const spot = vec2(u.add(cell % COLUMNS).div(COLUMNS), not(v.add(Math.floor(cell / COLUMNS)).div(ROWS)));
+  return texture(atlas, spot).level(at.px.div(0.11).mul(51).max(1).log2().min(4)).w;
+}
+
 export function drawPane(
   at,
   s,

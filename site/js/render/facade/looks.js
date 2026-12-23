@@ -5,7 +5,7 @@ import { chance } from '../../core/lots.js';
 import { not } from './frame.js';
 
 export const GOODS =
-  'none bread cakes fruit meat fish cheese jars bottles glasses waiting mirrors barber washers cloth shoes tools bikes skis dresses books records guitars toys flowers plants chairs pots screens pets pictures desks weights parcels tables bar arcade papered'.split(
+  'none bread cakes fruit meat fish cheese jars bottles glasses waiting mirrors barber washers cloth shoes tools bikes skis dresses books records guitars toys flowers plants chairs pots screens pets pictures desks weights parcels tables bar arcade papered digits'.split(
     ' ',
   );
 export const BOARDS = [

@@ -16,7 +16,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { FACES, LINTELS, RHYTHMS, RULES, WALLS, WINDOWS } from '../../core/facade.js';
+import { FACES, LINTELS, RHYTHMS, RULES, USES, WALLS, WINDOWS } from '../../core/facade.js';
 import { rgb } from '../tsl.js';
 import { uSnow } from '../uniforms.js';
 import { cover, glow, inBox, lay, not, pulse, rnd } from './frame.js';
@@ -67,9 +67,12 @@ export function cellOf(lot, at) {
   const loggia = bySide('loggia');
   const x = inner.sub(index.add(0.5).mul(bay)).toVar();
   const front = isFace('front');
+  const unit = unitIn(lot, at, { front, bays, bay, inner, index });
+  const lived = select(lot.is('use', USES, 'home'), 1, 0);
   return {
     front,
-    unit: unitIn(lot, at, { front, bays, bay, inner, index }),
+    unit,
+    stair: max(unit.isFlat, unit.isDoorBay.mul(lived)).mul(front).mul(step(1.5, top)).mul(step(0.5, level)).toVar(),
     party: isFace('party'),
     court,
     margin,
@@ -131,7 +134,8 @@ function litShare(cell, id, far) {
   const share = mix(0.55, 0.27, glow.late)
     .mul(mix(1, 0.8, cell.court))
     .toVar();
-  return mix(step(rnd(id.x.add(3.3), id.y.add(51.1)), share), share, far);
+  const own = step(rnd(id.x.add(3.3), id.y.add(51.1)), share);
+  return mix(max(own, cell.stair.mul(0.34)), share, far);
 }
 
 export function drawWindow(

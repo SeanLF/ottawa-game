@@ -548,6 +548,13 @@ const DRAW = {
       b.disc(x + 8, 60, 2, '#ff4a3a');
     });
   },
+  digits({ ink }) {
+    ink.fillStyle = '#1f2022';
+    ink.font = '700 44px Georgia, "Times New Roman", serif';
+    ink.textAlign = 'center';
+    ink.textBaseline = 'middle';
+    for (let d = 0; d < 10; d++) ink.fillText(`${d}`, (d % 5) * 20 + 10, Math.floor(d / 5) * 50 + 27, 19);
+  },
   papered(b) {
     b.row(0, 100, 25, (x) => {
       for (const y of [0, 34, 67]) {

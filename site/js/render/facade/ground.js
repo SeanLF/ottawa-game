@@ -3,7 +3,7 @@ import { RULES, USES } from '../../core/facade.js';
 import { rgb } from '../tsl.js';
 import { uSnow } from '../uniforms.js';
 import { cover, glow, inBox, lay, not, pickOf, pulse, rnd } from './frame.js';
-import { drawPane, shopInside } from './glass.js';
+import { drawPane, houseNumber, shopInside } from './glass.js';
 import { lookIn } from './looks.js';
 import { posters, scribble } from './paint.js';
 
@@ -97,6 +97,11 @@ export function homeDoor(lot, at, s, cell, { trim, colour }) {
   const lamp = inBox(lampX, lampY, float(-0.07), float(0.07), float(-0.13), float(0.13), fw);
   lay(s, rgb('#2a2c2e'), inBox(lampX, lampY, float(-0.09), float(0.09), float(-0.16), float(0.18), fw));
   s.light.addAssign(LAMP.mul(lamp).mul(glow.dusk).mul(2.4));
+  const plateY = y.sub(high.sub(0.72)).toVar();
+  const plate = inBox(lampX, plateY, float(-0.17), float(0.17), float(0), float(0.17), fw).toVar();
+  const figures = houseNumber(at, lampX.div(0.3), plateY.div(0.17), id);
+  lay(s, mix(rgb('#e6dcc4'), rgb('#23262a'), figures), plate, { rough: 0.5 });
+  s.light.addAssign(s.colour.mul(LAMP).mul(plate).mul(glow.dusk).mul(0.5));
   const pool = float(1).div(vec2(lampX, lampY).length().mul(1.5).add(0.45).pow(3));
   s.light.addAssign(
     s.colour.mul(LAMP).mul(pool.min(3)).mul(glow.dusk).mul(0.34).mul(step(lampY, 0.25).mul(0.6).add(0.4)),
@@ -157,7 +162,8 @@ export function shopfront(lot, at, s, cell, { trim, doorColour }) {
   const lights = mix(1, pulse(px.div(0.36), 0.06, 0.94, fw.x.div(0.36)), step(head.sub(0.5), py));
   const pane = hole.mul(seen).mul(posts).mul(transom).mul(lights).toVar();
   const always = max(look.awake, max(use('lobby').mul(0.6), use('station')));
-  const lit = max(always, not(glow.late).mul(step(0.12, b)).mul(0.9));
+  const kept = fract(b.mul(6.1)).mul(0.12).add(0.08);
+  const lit = max(max(always, kept), not(glow.late).mul(step(0.12, b)).mul(0.9)).toVar();
   const shut = trading
     .mul(not(look.awake))
     .mul(step(0.55, fract(b.mul(9.7))))
@@ -185,6 +191,9 @@ export function shopfront(lot, at, s, cell, { trim, doorColour }) {
     id,
     lit,
   });
+
+  const wash = smoothstep(0.1, 0.9, y.div(band)).mul(0.24).add(0.1);
+  s.light.addAssign(s.colour.mul(LAMP).mul(front).mul(not(hole)).mul(wash).mul(lit).mul(glow.dusk));
 
   const awned = lot
     .on('awning')
