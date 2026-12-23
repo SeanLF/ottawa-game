@@ -1,0 +1,382 @@
+[
+  {
+    "id": 1,
+    "name": "Row houses",
+    "storeys": 3,
+    "storey_m": 3.1,
+    "frontage_m": 5.5,
+    "structure": "Timber floor cassettes span between masonry party walls. Bent laminated rafters carry the front porch.",
+    "walls": [
+      {
+        "material": "Lapped cedar panels",
+        "hex": "#B99168",
+        "where": "Upper walls and gable"
+      },
+      {
+        "material": "Limestone",
+        "hex": "#77766C",
+        "where": "Party-wall ends and base"
+      }
+    ],
+    "roof": {
+      "form": "Street gable and low arched porch",
+      "pitch_deg": 43,
+      "eave": "0.25 m at gable, 1.2 m at porch",
+      "material": "Dull galvanized steel",
+      "hex": "#9C9E98"
+    },
+    "windows": {
+      "shape": "Tall paired rectangles",
+      "bay_m": 2.2,
+      "glass_share": 0.22,
+      "trim_hex": "#524536"
+    },
+    "ground_floor": "One front door, stoop and glazed room on the lane. A 1.2 m porch holds boots and a bike.",
+    "repeats": "5.5 m lot, 0.3 m party-wall nose, 1.2 m deep stoop and one front gable. Shift doors and panel colours by lot.",
+    "from_settler": "Hull matchstick houses give the narrow wooden front and street-facing gable.",
+    "from_algonquin": "Bent poles and a separate bark cover suggest curved porch ribs and lapped wall panels that can be changed one at a time.",
+    "winter": "The porch sheds sideways. Keep the lane clear with snow pockets at party walls.",
+    "night": "A shielded amber porch lamp lights the handle and step.",
+    "wear": "New cedar at splash height. Salt leaves white streaks at the base.",
+    "as_geometry": "Per home: 5-sided house extrusion, two boxes and four 8-sided rib or porch extrusions total 152 triangles. Shade windows, seam laps and patches. Far: house extrusion only, 16.",
+    "left_blank": "Leave a plain panel beside the front door. An Algonquin artist decides whether it carries work."
+  },
+  {
+    "id": 2,
+    "name": "Main street shophouse",
+    "storeys": 4,
+    "storey_m": 3.2,
+    "frontage_m": 16.5,
+    "structure": "Brick-faced piers carry timber floor panels. Bowed window ribs are hung outside the slab edge on rails.",
+    "walls": [
+      {
+        "material": "Red brick",
+        "hex": "#8F5042",
+        "where": "Street wall"
+      },
+      {
+        "material": "Limestone",
+        "hex": "#8D8A7C",
+        "where": "Pier feet"
+      },
+      {
+        "material": "Oiled spruce",
+        "hex": "#A17751",
+        "where": "Bay window skins"
+      }
+    ],
+    "roof": {
+      "form": "Bellcast gable",
+      "pitch_deg": 39,
+      "eave": "0.85 m, flared to 18 degrees at the drop",
+      "material": "Galvanized steel",
+      "hex": "#929692"
+    },
+    "windows": {
+      "shape": "Tall rectangles in shallow bays",
+      "bay_m": 2.75,
+      "glass_share": 0.35,
+      "trim_hex": "#574332"
+    },
+    "ground_floor": "Produce shop across two bays and separate stair in the third. Recess doors 0.9 m. First storey 4.4 m.",
+    "repeats": "5.5 m per shop bay. Two upright lights per bay and a 0.45 m bow. Metal plates lap at 0.3 m.",
+    "from_settler": "Charron House gives the flared eave. Sandy Hill gives the brick front. Quebec's metal plate roofs suggest lapped plates on the bays.",
+    "from_algonquin": "A canoe's ribs and gunwales suggest bent bay ribs restrained by horizontal rails. The rails hold small replaceable skins.",
+    "winter": "Snow guards over doors. The eave drains to a side leader.",
+    "night": "Low shop light reaches the recess. Upper windows light one bay at a time.",
+    "wear": "One new bay skin and darker brick below the shop sill.",
+    "as_geometry": "One 8-sided main extrusion, nine 6-sided bay extrusions and six boxes total 280 triangles. Shade glass and seams. Far: 5-sided mass and roof extrusion, 16.",
+    "left_blank": "Leave a square panel in the stair recess for an Algonquin artist to decide."
+  },
+  {
+    "id": 3,
+    "name": "Shared court flats",
+    "storeys": 7,
+    "storey_m": 3.1,
+    "frontage_m": 33,
+    "structure": "Timber floors behind a brick face. Each wing has a separate low ribbed canopy along the court.",
+    "walls": [
+      {
+        "material": "Brick",
+        "hex": "#945A48",
+        "where": "Street and court walls"
+      },
+      {
+        "material": "Limestone",
+        "hex": "#818075",
+        "where": "Base"
+      },
+      {
+        "material": "Spruce",
+        "hex": "#B88F61",
+        "where": "Court canopy and rails"
+      }
+    ],
+    "roof": {
+      "form": "Low gables",
+      "pitch_deg": 14,
+      "eave": "0.45 m at walls, 2.1 m deep court canopy",
+      "material": "Seamed steel",
+      "hex": "#777D78"
+    },
+    "windows": {
+      "shape": "Inset vertical pairs",
+      "bay_m": 2.75,
+      "glass_share": 0.29,
+      "trim_hex": "#635343"
+    },
+    "ground_floor": "Flush passage into a shared court with seating, cycle store and accessible entries. Street doors every 5.5 m.",
+    "repeats": "5.5 m bays, 2.1 m court walk and 1.1 m rails. Court is 22 m wide. Slats cross at 0.18 m centres.",
+    "from_settler": "Sandy Hill's wood porches and brick walls set the court edge. The porches join into a sheltered walk.",
+    "from_algonquin": "The frame and cover of the lodge become separate canopy ribs and lapped weather sheets. No roof spans the whole court.",
+    "winter": "Drain the canopy into planted strips. Keep the passage and gallery clear for wheels.",
+    "night": "Shielded lamps face doors and the walk. Keep upper rails and centre of the court dark.",
+    "wear": "Replace lowest slats after winter. Track wet boot paths from passage to bench.",
+    "as_geometry": "Three 5-sided wing extrusions, ten boxes and seven 8-sided rib extrusions total 364 triangles. Shader repeats court ribs, slats and windows beyond the gate. Far: one 5-sided outer extrusion, 16, with court inked on its roof.",
+    "left_blank": "Leave a plain panel at the court gate. Algonquin designers decide gathering layout and whether the panel carries art."
+  },
+  {
+    "id": 4,
+    "name": "Metro tower",
+    "storeys": 15,
+    "storey_m": 3.3,
+    "frontage_m": 22,
+    "structure": "Core and flat floor plates carry the tower. Bolted paired timber ribs support short outer balconies from slab edges.",
+    "walls": [
+      {
+        "material": "Grey brick",
+        "hex": "#837C71",
+        "where": "Tower and base"
+      },
+      {
+        "material": "Limestone",
+        "hex": "#98948A",
+        "where": "Station plinth"
+      },
+      {
+        "material": "Laminate timber",
+        "hex": "#A2734D",
+        "where": "Outer ribs"
+      }
+    ],
+    "roof": {
+      "form": "Folded copper cap",
+      "pitch_deg": 29,
+      "eave": "0.35 m drip edges and 2.4 m station canopy",
+      "material": "Patinated copper",
+      "hex": "#64867B"
+    },
+    "windows": {
+      "shape": "Upright window pairs",
+      "bay_m": 2.75,
+      "glass_share": 0.35,
+      "trim_hex": "#453D34"
+    },
+    "ground_floor": "Metro stairs, lift and lobby in a two-storey base. Tower set back 4.5 m. First storey 5 m.",
+    "repeats": "5.5 m station doors. 5.5 m structural bays above. Three-floor rib stacks have joints at 9.9 m.",
+    "from_settler": "Château Laurier gives the copper roof and pale base. The roof is reduced to a folded cap.",
+    "from_algonquin": "Canoe ribs and gunwale rails suggest paired ribs and edge rails. These make shallow balconies that can be repaired in sections.",
+    "winter": "Catch roof snow above the setback and drain it away from the stairs. Lift and stairs share a sheltered entry.",
+    "night": "Shielded low canopy light. Sparse warm flat windows. Unlit cap.",
+    "wear": "One replaced timber rib is lighter. Salt fades the plinth beside the stair.",
+    "as_geometry": "One 5-sided tower extrusion, two base boxes and eight 8-sided rib extrusions total 264 triangles. Shader marks floors, rails and windows. Far: single 5-sided tower extrusion, 16.",
+    "left_blank": "Leave a plain panel on the station square for an Algonquin artist. Algonquin designers decide the public approach and seating."
+  },
+  {
+    "id": 5,
+    "name": "Neighbourhood commons",
+    "storeys": 1,
+    "storey_m": 4.8,
+    "frontage_m": 16.5,
+    "structure": "Three timber post bays stand on limestone. Curved porch ribs stand apart from the flared hall roof.",
+    "walls": [
+      {
+        "material": "Limestone",
+        "hex": "#838073",
+        "where": "Base and oven wall"
+      },
+      {
+        "material": "Spruce",
+        "hex": "#AE855C",
+        "where": "Posts and porch"
+      },
+      {
+        "material": "Cedar",
+        "hex": "#9A6E4C",
+        "where": "Hall boards"
+      }
+    ],
+    "roof": {
+      "form": "Flared gable and barrel porch",
+      "pitch_deg": 38,
+      "eave": "1.1 m hall eave and 2.4 m porch",
+      "material": "Galvanized steel",
+      "hex": "#A09E95"
+    },
+    "windows": {
+      "shape": "Broad upright workshop lights",
+      "bay_m": 2.75,
+      "glass_share": 0.43,
+      "trim_hex": "#605141"
+    },
+    "ground_floor": "Workshop, laundry, tea room, oven and a 5 m long table. All open onto the porch.",
+    "repeats": "Three 5.5 m bays. Porch ribs at 1.1 m centres. Two entry doors and a sliding workshop opening.",
+    "from_settler": "Charron House gives the stone oven mass and bellcast eave.",
+    "from_algonquin": "Bent poles with a separate bark cover suggest the ribbed porch and lapped skin. Make shelter run along the everyday workrooms.",
+    "winter": "Boot rack inside every door. Oven and laundry share a warm interior wall. Porch ends have snow storage.",
+    "night": "Warm lights over workbench and table. Porch light hits faces and thresholds without lighting the roof.",
+    "wear": "One bolt-on post foot is new. Table edges and workshop threshold are scuffed.",
+    "as_geometry": "Hall extrusion with 8 sides, porch extrusion with 8, eight 8-sided curved ribs and six boxes total 352 triangles. Shade seams and glass. Far: 5-sided hall extrusion, 16.",
+    "left_blank": "Leave a plain panel at the table end. Algonquin designers decide how the table and oven yard should be shared."
+  },
+  {
+    "id": 6,
+    "name": "Metro market hall",
+    "storeys": 1,
+    "storey_m": 5.8,
+    "frontage_m": 22,
+    "structure": "Timber trusses land on stone piers. A second frame of curved wood ribs supports roof boards between trusses.",
+    "walls": [
+      {
+        "material": "Limestone",
+        "hex": "#8E8A79",
+        "where": "Pier feet and lift core"
+      },
+      {
+        "material": "Painted timber",
+        "hex": "#8E5945",
+        "where": "Trusses"
+      },
+      {
+        "material": "Spruce",
+        "hex": "#B4926C",
+        "where": "Ribs and stalls"
+      }
+    ],
+    "roof": {
+      "form": "Long gable",
+      "pitch_deg": 31,
+      "eave": "1.2 m side eaves and 1.8 m gable cover",
+      "material": "Galvanized steel",
+      "hex": "#969B94"
+    },
+    "windows": {
+      "shape": "Open stall bays and upright lift glass",
+      "bay_m": 2.75,
+      "glass_share": 0.28,
+      "trim_hex": "#654C39"
+    },
+    "ground_floor": "Three market bays, stair to metro and a glazed lift built into the fourth bay.",
+    "repeats": "5.5 m major bays, roof ribs at 1.1 m centres, 1.2 m clear walk behind stalls.",
+    "from_settler": "Wakefield's covered bridge gives a timber truss under a metal gable. Here the shelter spans a market floor.",
+    "from_algonquin": "Canoe ribs and thin sheathing give the lighter roof frame between trusses. The open ends show how it meets the boards.",
+    "winter": "Put wet snow by pier feet outside the main walk. Floor falls away from stair.",
+    "night": "Light the produce, steps and faces from below the ribs. Upper structure falls dark.",
+    "wear": "Fresh stall boards appear among old plank tops. Boots polish the stair nosings.",
+    "as_geometry": "One roof extrusion with 5 sides, eight 8-sided ribs and ten boxes for piers, stair and truss members total 360 triangles. Shade secondary members and stalls. Far: 5-sided hall extrusion, 16.",
+    "left_blank": "Leave a blank sign panel above the stair return. Algonquin designers decide stall uses and whether there is public art."
+  },
+  {
+    "id": 7,
+    "name": "River house",
+    "storeys": 2,
+    "storey_m": 3.7,
+    "frontage_m": 16.5,
+    "structure": "Stone base steps along bedrock. Braced timber frame holds a long workshop roof of curved rafters and lapped sheets.",
+    "walls": [
+      {
+        "material": "Rubble stone",
+        "hex": "#77786D",
+        "where": "Base and bank wall"
+      },
+      {
+        "material": "Weathered spruce",
+        "hex": "#927454",
+        "where": "Shed wall and braces"
+      },
+      {
+        "material": "Cedar",
+        "hex": "#A88357",
+        "where": "Workshop doors"
+      }
+    ],
+    "roof": {
+      "form": "Shed gable",
+      "pitch_deg": 35,
+      "eave": "0.9 m on land side, 1.3 m at boat doors",
+      "material": "Galvanized steel",
+      "hex": "#989C93"
+    },
+    "windows": {
+      "shape": "Broad workshop lights and narrow upper pairs",
+      "bay_m": 2.75,
+      "glass_share": 0.27,
+      "trim_hex": "#4F5249"
+    },
+    "ground_floor": "Boat and canoe repair with rails to a landing. Separate sheltered viewing walk beside upstream fish channels for eels and sturgeon. Boat room is 4.5 m high.",
+    "repeats": "5.5 m work bays, ribs every 1.1 m, 2.0 m viewing walk. Keep the landing above ordinary high water.",
+    "from_settler": "Rideau stone supply buildings give the rough base, gable and big loading doors.",
+    "from_algonquin": "Ribs, gunwales and a sewn skin inform the shed's curved cross frames and replaceable sheets. The shop actually repairs canoes.",
+    "winter": "Close the landing during ice. Keep covered access to the shop from the bank.",
+    "night": "Shielded amber task lights face inland. The pass and river stay dark.",
+    "wear": "Wet stone gets a dark tide line. Replace damaged boards at boat height.",
+    "as_geometry": "5-sided shed, six 8-sided rib extrusions and twelve boxes for plinth, doors and deck total 328 triangles. Shade seams and viewing glass. Far: shed extrusion, 16.",
+    "left_blank": "Leave a plain panel facing the land path. Algonquin designers decide whether and where viewing belongs at the falls."
+  },
+  {
+    "id": 8,
+    "name": "Winter main street",
+    "storeys": [
+      1,
+      5
+    ],
+    "storey_m": [
+      3.1,
+      5.8
+    ],
+    "frontage_m": 66,
+    "structure": "A street assembly of separate brick, stone and ribbed timber lots.",
+    "walls": [
+      {
+        "material": "Limestone",
+        "hex": "#888678",
+        "where": "Older fronts"
+      },
+      {
+        "material": "Brick",
+        "hex": "#925647",
+        "where": "Shop walls"
+      },
+      {
+        "material": "Spruce",
+        "hex": "#AE8257",
+        "where": "Porches and station ribs"
+      }
+    ],
+    "roof": {
+      "form": "Mixed gables and bellcast roof",
+      "pitch_deg": [
+        31,
+        43
+      ],
+      "eave": "0.25 m residential verge to 1.8 m hall cover",
+      "material": "Galvanized steel",
+      "hex": "#939792"
+    },
+    "windows": {
+      "shape": "Upright paired windows and wide shop glass",
+      "bay_m": 2.75,
+      "glass_share": 0.32,
+      "trim_hex": "#554637"
+    },
+    "ground_floor": "Produce shop, older shops, station market and lane doorways. Walk 20 m from face to face across the street.",
+    "repeats": "Door or shop bay every 5.5 m, lane 4 m wide. Vary setbacks up to 1.2 m.",
+    "from_settler": "Combine Hull's narrow gables, Sandy Hill brick fronts, Rideau masonry, Charron eaves and the covered bridge's timber span.",
+    "from_algonquin": "Put framed changeable skins on ordinary doors and shelters. Bent frames belong where the street needs a dry edge.",
+    "winter": "Shovelled paths connect doors. Keep slush in the tram strip and snowbanks out of the lane mouths.",
+    "night": "2700 K shields at door level, lit shops and shadow above. Reflected light is warm only near windows.",
+    "wear": "Add patch seams, black grit piles, wet tracks and one fresh set of porch boards.",
+    "as_geometry": "For the street view use eight 5-sided lot extrusions, twelve boxes and four 8-sided rib extrusions, 384 triangles. Shade snow, joints, shop windows and lantern pools. Far: one 5-sided street mass with the lot breaks in its shader, 16 triangles.",
+    "left_blank": "Keep the main market panel blank. Algonquin designers and artists decide what should appear in public."
+  }
+]

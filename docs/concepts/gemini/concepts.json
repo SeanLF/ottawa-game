@@ -1,0 +1,288 @@
+[
+  {
+    "id": "1-row-houses",
+    "name": "Lane row houses",
+    "storeys": 3,
+    "storey_m": 2.9,
+    "frontage_m": 5.5,
+    "structure": "Rideau limestone plinth supporting squared-log piece-sur-piece lower bays with dovetail corners, brick party-wall piers, and curved laminated cedar porch rafters",
+    "walls": [
+      {"material": "rough grey Rideau limestone", "hex": "#9b9890", "where": "0.9 m plinth and basement wall"},
+      {"material": "squared cedar logs with dovetail corners", "hex": "#8c7258", "where": "lower storey and bay piers"},
+      {"material": "muted Ottawa red brick", "hex": "#9a5646", "where": "party-wall piers and recessed porches"},
+      {"material": "pale limewashed birch-tone horizontal siding", "hex": "#cbbca3", "where": "upper alternating house fronts"},
+      {"material": "faded oxide-red and slate-blue timber siding", "hex": "#8f4c42", "where": "neighbouring unit variation (slate #5c6a73)"}
+    ],
+    "roof": {
+      "form": "steep gable with continuous bellcast flare over porches",
+      "pitch_deg": 48,
+      "eave": "0.9 m curved flare on bent cedar canoe-rib rafters",
+      "material": "diagonal overlapping galvanized tin (tole a la canadienne) with weathered patch",
+      "hex": "#8a9494"
+    },
+    "windows": {
+      "shape": "tall 1:2 vertical hung in narrow projecting bay",
+      "bay_m": 2.75,
+      "glass_share": 0.28,
+      "trim_hex": "#7d6852"
+    },
+    "ground_floor": "Homes with raised wooden stoops, recessed porches, firewood storage underneath, snow shovels, cargo-bike racks, and a blank recessed cedar panel beside one door",
+    "repeats": "5.5 m narrow plot rhythm, 0.9 m limestone plinth, 2.75 m bay window, 1.0 m high diamond-laced cedar balustrades (0.18 m diagonal pitch), diagonal 0.35 m tin roof plates",
+    "from_settler": "Hull matchstick houses (maisons allumettes), squared-log dovetail joints, Rideau Canal limestone bases, red brick party piers, bellcast roof flares, diagonal tin plates",
+    "from_algonquin": "Bent-rib canoe framing turns flat porch overhangs into curved load-bearing rafters; snowshoe lacing geometry shapes structural diamond balustrades and privacy screens; overlapping replaceable wood panels allow piece-by-piece repair",
+    "winter": "Steep flared tin sheds snow clear of wooden steps; raised porch keeps boots dry; firewood tucks under the stoop; snow shovels hang at hand height",
+    "night": "Low warm 2700 K porch wall lanterns shielded under eaves plus lit tall bay windows across the 4 m lane",
+    "wear": "Rusted mismatched tin roof sheet, darkened damp courses above limestone, weathered silver cedar edges, scuffed cobblestone gutters",
+    "as_geometry": "Near (<380 tris): box plinth + bay extrusion + bellcast roof strip (3-segment curve) + extruded porch posts/railing + diagonal alpha-cut lattice shader + diagonal-plate tin normal/roughness shader. Far (<18 tris): stepped house box + pitched roof prism with vertex tint per unit.",
+    "left_blank": "Plain recessed pale cedar rectangular panel beside the second house's front door, left empty for an Algonquin artist's commissioned work; house number placement also omitted."
+  },
+  {
+    "id": "2-main-street",
+    "name": "Main street shophouse",
+    "storeys": 5,
+    "storey_m": 3.2,
+    "frontage_m": 16.0,
+    "structure": "Limestone and red-brick ground piers carrying exposed vertical curved glulam cedar ribs and horizontal squared-timber spandrels across three 5.3 m structural bays (image not generated; quota exhausted)",
+    "walls": [
+      {"material": "rough grey Rideau limestone", "hex": "#97948c", "where": "ground-floor piers and corner base"},
+      {"material": "weathered Ottawa red brick", "hex": "#965041", "where": "ground piers and alternate upper infill bays"},
+      {"material": "silvered vertical cedar planks", "hex": "#8c8276", "where": "central upper bay cladding"},
+      {"material": "pale cream-grey modular rainscreen shingles", "hex": "#c9c0b1", "where": "outer upper bays"}
+    ],
+    "roof": {
+      "form": "steep two-slope bellcast mansard-gable hybrid with bent-arch dormers",
+      "pitch_deg": 62,
+      "eave": "0.8 m flared curved eave sheltering upper cornice",
+      "material": "diagonal tin plates and oxidized verdigris copper",
+      "hex": "#6a9588"
+    },
+    "windows": {
+      "shape": "wide timber-mullioned shopfront below, tall recessed 1:1.8 flats above",
+      "bay_m": 2.65,
+      "glass_share": 0.42,
+      "trim_hex": "#6a5846"
+    },
+    "ground_floor": "Three 5.3 m shop bays (4.2 m tall) with deep wooden thresholds, blank solid-colour canvas awnings (forest green, rust, ochre), blank rectangular signboards, produce crates, bench, and cargo-bike rail",
+    "repeats": "5.3 m plot split inside a 16 m building, 0.35 m wide vertical curved glulam ribs every 2.65 m, 1.2 m deep recessed loggia balconies with sliding woven cedar screens, 0.30 m shingle courses",
+    "from_settler": "19th-century Ottawa Valley red brick and limestone storefronts, Quebec mansard roof with dormer hoods, verdigris copper flashing, diagonal tin roofing, canvas shop awnings",
+    "from_algonquin": "Canoe-rib vertical exoskeleton carries loads on the exterior so inner flats stay flexible and walls use replaceable overlapping rainscreen shingles; bent-sapling arch geometry shapes the dormer hoods; basket-weave lattice creates movable privacy and sun screens",
+    "winter": "Steep flared upper roof dumps snow away from glass; solid awnings protect shoppers and crates along the tram street; deep brick piers buffer slush splash",
+    "night": "Warm 2700 K interior glow from wide shopfronts and lit flat windows; shielded down-lit lanterns tucked beneath awnings; blank fascia boards unlit after 01:00",
+    "wear": "Efflorescence streaks under limestone sills, patched mortar joints on red brick, one dull newer copper repair band on the mansard, worn doorstep thresholds",
+    "as_geometry": "Near (<390 tris): 3-bay box frame + 7 extruded rib profiles + recessed shopfront plane + 2-slope flared mansard cap + dormer extrusions + sliding lattice alpha card + brick/shingle/copper procedural shader. Far (<18 tris): base box + mansard prism with tri-bay albedo map.",
+    "left_blank": "Plain uncarved pale limestone panel on the corner pier between storeys 1 and 2, plus blank painted wooden signboards above each shop for bilingual French-English signs and artist work."
+  },
+  {
+    "id": "3-court",
+    "name": "Shared court flats",
+    "storeys": 5,
+    "storey_m": 3.0,
+    "frontage_m": 28.0,
+    "structure": "Limestone plinth and red-brick ground arcade supporting exposed heavy-timber post-and-curved-brace frames carrying open-air inner gallery walkways",
+    "walls": [
+      {"material": "rough grey Rideau limestone", "hex": "#9b9b96", "where": "0.9 m ground plinth and planter walls"},
+      {"material": "weathered red Ottawa brick", "hex": "#8c4f42", "where": "ground-floor workshop, laundry, and bike-room arches"},
+      {"material": "weathered overlapping cedar shakes", "hex": "#a88f75", "where": "street-facing upper wings"},
+      {"material": "warm pale lime plaster", "hex": "#cfc6b6", "where": "sheltered courtyard gallery walls"}
+    ],
+    "roof": {
+      "form": "continuous curved-corner bellcast hip with raised ventilated monitors",
+      "pitch_deg": 42,
+      "eave": "0.6 m flared metal eave above timber gallery frieze",
+      "material": "weathered galvanized standing-seam tin",
+      "hex": "#8d9999"
+    },
+    "windows": {
+      "shape": "recessed vertical pairs on outer faces; wide sliding patio doors onto galleries",
+      "bay_m": 3.6,
+      "glass_share": 0.34,
+      "trim_hex": "#7c5e41"
+    },
+    "ground_floor": "Shared workshop, laundry with visible machines, indoor bike room, curved timber entrance archway, stone-rimmed planters, curved bike shed, long picnic table, and low round stone fire pit",
+    "repeats": "3.6 m timber bay frame with twin curved knee braces, 1.8 m deep stacked courtyard galleries, 1.2 m wide sliding woven cedar-slat screens, 0.20 m cedar shake courses",
+    "from_settler": "Ottawa red-brick arched workshops and Rideau limestone bases, Quebec bellcast metal roof, sugar-shack style raised skylight monitors, rooftop glass greenhouse",
+    "from_algonquin": "Curved rounded-corner U-court shelters communal gathering around a central hearth pit (ordinary neighbourhood pit, non-ceremonial); continuous open timber rings foster face-to-face neighbourliness; woven basket-slat sliding screens shade doors and dry laundry",
+    "winter": "Deep gallery overhangs keep snow off apartment doors and laundry racks; low sun enters the open south side of the court; curved bike shed keeps winter bikes dry; note visible wing reads 5 storeys rather than 6 to 8",
+    "night": "Warm shielded gallery soffit lights ring the courtyard like a hearth, reflecting off pale lime plaster; workshop and laundry ground windows glow until late evening",
+    "wear": "Faded shake patches on exposed west faces, rain staining on the limestone base, scuffed pavers around the bike shed, hanging drying clothes, leaf litter",
+    "as_geometry": "Near (<395 tris): U-shaped plinth + inner/outer stepped wall boxes + curved-corner roof sweep + 4 extruded gallery decks + arch tunnel + lattice screen alpha planes + bike shed roof curve + shake/brick shader. Far (<20 tris): U-mass extrusion + flat hip roof cap.",
+    "left_blank": "Large plain recessed smooth plaster panel beside the curved timber entrance archway, left empty for an Algonquin artist's piece."
+  },
+  {
+    "id": "4-tower",
+    "name": "Metro station tower",
+    "storeys": 14,
+    "storey_m": 3.2,
+    "frontage_m": 32.0,
+    "structure": "Three-storey limestone and brick podium under a mass-timber shaft wrapped in horizontal Town-lattice braced bands and bowed upper glulam canoe-like ribs",
+    "walls": [
+      {"material": "dressed grey Rideau limestone", "hex": "#a5a39b", "where": "ground podium arcade and entrance frieze"},
+      {"material": "warm Ottawa red brick", "hex": "#9b5a4d", "where": "second-storey podium and recessed shaft bays"},
+      {"material": "pale silver-grey stone/shingle rainscreen", "hex": "#aba8a0", "where": "alternating outer shaft bays and setbacks"},
+      {"material": "warm laminated spruce-cedar glulam", "hex": "#a8835b", "where": "exterior ribs, lattice bands, and flared colonnade"}
+    ],
+    "roof": {
+      "form": "steep flared bellcast hip topped with a louvered square lantern",
+      "pitch_deg": 58,
+      "eave": "1.2 m deep sweeping timber overhang above bowed ribs",
+      "material": "weathered verdigris green copper",
+      "hex": "#6ea08c"
+    },
+    "windows": {
+      "shape": "deeply recessed upright 1:1.7 pairs between ribs",
+      "bay_m": 2.4,
+      "glass_share": 0.30,
+      "trim_hex": "#6d5947"
+    },
+    "ground_floor": "Deep curved wooden-ribbed colonnade over limestone piers sheltering bike docks, benches, arched station/lobby portal, planters with birch trees, and open plaza edges",
+    "repeats": "2.4 m vertical timber rib rhythm, 1.4 m deep diagonal Town-lattice compression bands wrapping every 3 storeys in the sketch (design target: every 6 storeys at 20 storeys), 3.6 m cantilevered plaza canopy ribs",
+    "from_settler": "Chateau-style oxidized green copper steep roof, Rideau Canal limestone base, red brick masonry, Wakefield covered-bridge diagonal Town-lattice trusswork, sugar-shack rooftop ventilator lantern",
+    "from_algonquin": "Inverts the sealed glass tower: bowed exterior canoe-rib timber framing wraps a tapered upper silhouette instead of a sheer box, held by horizontal compression bands like gunwales, with woven lattice bands acting as structural stiffening and wind softening",
+    "winter": "Sweeping 3.6 m wooden colonnade sheds plaza snow off waiting commuters and parked bikes; small recessed windows cut heat loss; steep copper roof clears snow loads",
+    "night": "Amber glow inside the louvered rooftop lantern acts as a neighbourhood landmark without blinding floodlights; low colonnade soffits light the plaza warmly at 2700 K",
+    "wear": "Streaked verdigris patina across copper seams, subtle colour shifts across brick and grey panels, weathered silvering along exposed western timber ribs; note generated sketch reads ~14 storeys rather than 15 to 25",
+    "as_geometry": "Near (<390 tris): wide podium box + extruded curved colonnade lip + 2 stepped shaft boxes + tapered upper crown frustum + concave copper roof + lantern box + lattice/rib/brick trim-sheet shader. Far (<16 tris): podium box + tapered shaft + copper pyramid cap + lantern cube.",
+    "left_blank": "Centered plain flat dressed-limestone rectangular frieze panel directly above the main ground-floor entrance arch, held blank for an Algonquin artist."
+  },
+  {
+    "id": "5-commons",
+    "name": "Neighbourhood commons",
+    "storeys": 1,
+    "storey_m": 4.2,
+    "frontage_m": 18.0,
+    "structure": "Oval-horseshoe curved laminated ash and cedar arch ribs rising off a low Rideau limestone retaining bank, paired with a squared-log dovetail workshop wing (image not generated; quota exhausted)",
+    "walls": [
+      {"material": "rough grey Rideau limestone", "hex": "#97948b", "where": "1.0 m sloped bank retaining plinth"},
+      {"material": "squared horizontal timber logs with dovetail joints", "hex": "#886b50", "where": "repair workshop wing"},
+      {"material": "red clay brick", "hex": "#9b503f", "where": "wood-fired communal bread oven and hearth wall"},
+      {"material": "pale weathered cedar boards", "hex": "#b7a58d", "where": "tea-room and laundry infill panels"}
+    ],
+    "roof": {
+      "form": "generous oval-hipped bellcast roof with long raised steam-vent monitor",
+      "pitch_deg": 38,
+      "eave": "2.1 m curved upturned toboggan-curve flare over porch",
+      "material": "weathered cedar shakes mixed with diagonal galvanized tin",
+      "hex": "#8f928d"
+    },
+    "windows": {
+      "shape": "wide folding timber-glass doors and tall multipaned workshop bays",
+      "bay_m": 2.2,
+      "glass_share": 0.45,
+      "trim_hex": "#6a5540"
+    },
+    "ground_floor": "Open sheltered porch with long communal table, wood-fired brick bread oven with copper chimney hood, drying laundry racks, tea-room bay, and tool-workshop benches",
+    "repeats": "2.2 m curved glulam arch rib spacing around the oval hall, 2.1 m deep porch overhang, 0.25 m shake/tin overlap courses, 6.0 m raised louvered ridge monitor",
+    "from_settler": "Ottawa Valley bank barn sited into a slope, squared-log dovetail workshop wing, red-brick bake oven, sugar-shack steam monitor lantern, Quebec bellcast eave flare",
+    "from_algonquin": "Circular-oval gathering plan and bent-sapling arch frame draw directly from the mikiwam (bark lodge), keeping people around a single hearth, table, and shared work; upturned porch prow echoes the toboggan curve and keeps snow out of the doorway",
+    "winter": "Banking snow against the low limestone plinth insulates the lower sill just like winter lodge banking; bread oven warms the porch; roof vents steam from laundry and tea kettle",
+    "night": "Warm amber lanterns under the deep porch curve plus frosted clerestory light along the ridge monitor turn the building into a quiet beacon from 150 m away",
+    "wear": "Soot darkening around the brick oven mouth, muddy worn flagstone threshold, split birch firewood stacked dry under the eave, one brighter tin roof patch",
+    "as_geometry": "Near (<380 tris): extruded oval plinth + 10-sided oval wall cylinder + workshop box + curved bellcast dome-hip shell (3 rings) + ridge monitor prism + chimney cylinder + shake/tin/log shader. Far (<18 tris): oval drum + curved hip cone + small workshop box.",
+    "left_blank": "Plain unpainted flat wooden rectangular notice panel beside the main workshop doorway, kept blank for an Algonquin artist and community posting."
+  },
+  {
+    "id": "6-station",
+    "name": "Metro entrance and market hall",
+    "storeys": 2,
+    "storey_m": 4.0,
+    "frontage_m": 26.0,
+    "structure": "Massive Rideau limestone corner piers and brick flank walls carrying Wakefield-style diagonal Town-lattice timber trusses and upturned bent-cedar entrance prows",
+    "walls": [
+      {"material": "rough grey Rideau limestone", "hex": "#9b9992", "where": "corner piers, stair cheek walls, and plinth"},
+      {"material": "weathered Ottawa red brick", "hex": "#925244", "where": "arched enclosed flank walls and gable ends"},
+      {"material": "warm laminated cedar timber", "hex": "#9a7048", "where": "open-arcade lattice trusses, folding doors, and canopy ribs"}
+    ],
+    "roof": {
+      "form": "twin-pitched undulating bellcast hall roof with raised ridge skylight lanterns",
+      "pitch_deg": 44,
+      "eave": "3.4 m upturned toboggan-curve canopy prow over metro portal",
+      "material": "diagonal diamond-plate weathered tin with verdigris copper ridges",
+      "hex": "#8a969b"
+    },
+    "windows": {
+      "shape": "continuous folding timber-and-glass market arcade doors plus clerestory ridge lanterns",
+      "bay_m": 4.0,
+      "glass_share": 0.55,
+      "trim_hex": "#72553a"
+    },
+    "ground_floor": "Curved limestone metro portal beneath dark-green blank fascia alongside an open four-bay market hall with stalls under rust, green, mustard, and slate-blue blank awnings",
+    "repeats": "4.0 m market bay rhythm, 1.4 m deep continuous diagonal Town-lattice truss frieze, 0.40 m diagonal diamond tin roof plates, 0.9 m curved cedar rib spacing under entrance prow",
+    "from_settler": "Wakefield covered-bridge Town-lattice trusswork, diagonal tôle à la canadienne tin roof with verdigris copper ridge finials, Rideau limestone piers, red brick blind arches, sugar-shack skylight monitors",
+    "from_algonquin": "Underside of the cantilevered entrance prow reads like an inverted birchbark canoe frame with exposed bent cedar ribs and thin warm sheathing; upturned toboggan curve lifts the threshold skyward while throwing snow sideways off the stairs",
+    "winter": "Folding glass-timber doors close to turn the arcade into a bright winter hall; deep prow keeps ice off metro steps; ridge monitors admit low winter daylight",
+    "night": "Warm golden downlights wash the curved cedar underside of the metro canopy and spill across the cobblestone square; market stalls close while the portal stays gently lit",
+    "wear": "Scuffed damp cobblestones, slightly brighter patched tin sheet near the right eave, darkened wet stone at pier bases, worn wooden bollards; note generated escalator slopes upward instead of down",
+    "as_geometry": "Near (<395 tris): limestone/brick flank boxes + stepped portal stair recess + cantilevered curved canopy extrusion + bellcast roof prism + 2 ridge monitor boxes + folding door/lattice alpha planes + diagonal tin shader. Far (<18 tris): hall box + pitched roof + prow slab.",
+    "left_blank": "Plain uncarved pale limestone rectangular panel on the front corner pier for an Algonquin artist, plus blank dark-green fascia board above the metro portal for bilingual station signage."
+  },
+  {
+    "id": "7-river-house",
+    "name": "River house at the falls",
+    "storeys": 1,
+    "storey_m": 3.6,
+    "frontage_m": 15.0,
+    "structure": "Dry-laid Rideau limestone piers anchored to flat stepped bedrock supporting a squared-log dovetail canoe workshop and a cantilevered curved-rib river viewing gallery",
+    "walls": [
+      {"material": "dry-laid grey Rideau limestone", "hex": "#8b8d8a", "where": "bedrock foundation piers and curved fish-passage weirs"},
+      {"material": "squared cedar logs with dovetail corners", "hex": "#8f7152", "where": "lower workshop walls"},
+      {"material": "weathered silvered cedar shingles", "hex": "#8c8276", "where": "upper gable end cladding"}
+    ],
+    "roof": {
+      "form": "steep bellcast gable over workshop stepping down to a curved rib-and-tin viewing canopy",
+      "pitch_deg": 46,
+      "eave": "0.6 m flared workshop eaves; 2.8 m open-ribbed upturned canoe-frame gallery canopy",
+      "material": "weathered galvanized metal with rusted seams and oxidized copper flashing",
+      "hex": "#8d9694"
+    },
+    "windows": {
+      "shape": "wide sliding double barn doors onto ramp; small 6-over-6 timber sash gable windows",
+      "bay_m": 3.8,
+      "glass_share": 0.16,
+      "trim_hex": "#6a523c"
+    },
+    "ground_floor": "Working canoe-building shop (hull on sawhorses, steam-bent ribs hanging inside) opening beside a cedar boat ramp with two canoes, plus an open gallery over stepped stone eel and sturgeon bypass pools",
+    "repeats": "0.24 m squared-log wall courses, 0.45 m bent cedar roof ribs exposed over the viewing deck, 0.22 m diamond-laced railing pitch, 3 stepped curved stone fish-passage weir pools",
+    "from_settler": "Ottawa River timber sawmills and bank barns perched on limestone piers, squared-log dovetail joinery, Quebec bellcast tin roof, weathered cedar gable shingles, sliding barn doors",
+    "from_algonquin": "Built for living beside Kichi Sibi (Akikodjiwan / Chaudiere Falls): making and repairing canoes directly at the eddy, keeping sightlines and calm stepped bypass water for returning American eels and lake sturgeon, and shaping the viewing canopy from upturned canoe ribs",
+    "winter": "Steep flared metal clears heavy riverside snow; thick stone piers resist ice scour and spring freshet; solid workshop doors close tight for winter hull bending and repair",
+    "night": "Riverside path stays dark per city lighting rules; only low shielded amber lamps mark the boat ramp edge and workshop doorway so fish migration stays undisturbed",
+    "wear": "Wet darkened stone along splash zones, moss tucked in pier joints, rusted roof seams, weathered grey deck planks, coiled ropes and wooden buckets on the damp stone shore",
+    "as_geometry": "Near (<390 tris): limestone pier boxes + 3 curved stepped weir arcs + workshop box + bellcast gable roof + cantilevered deck slab + curved rib canopy extrusion + ramp plane + diamond-rail alpha card + log/stone shader. Far (<18 tris): pier slab + workshop box + pitched roof + deck box.",
+    "left_blank": "Plain unpainted smooth cedar rectangular panel mounted on the left open workshop door, left blank for an Algonquin artist's work and any river-stewardship signage decided with Algonquin communities."
+  },
+  {
+    "id": "8-street",
+    "name": "Winter dusk main street",
+    "storeys": 5,
+    "storey_m": 3.2,
+    "frontage_m": 18.0,
+    "structure": "Composite urban street ensemble mixing new partnership buildings (nos. 2, 3, 4, 6) with surviving 19th-century red-brick porch houses and grey limestone townhouses along a car-free tram corridor (image not generated; quota exhausted)",
+    "walls": [
+      {"material": "mixed red Ottawa brick and grey limestone", "hex": "#8c4e41", "where": "historic and ground-floor commercial street wall"},
+      {"material": "warm laminated cedar ribs and weathered shingles", "hex": "#9a7856", "where": "new partnership shophouses and market canopy"},
+      {"material": "pale cream-grey birch-toned cladding", "hex": "#c6bdb0", "where": "upper alternating plots"}
+    ],
+    "roof": {
+      "form": "varied roofline of flared bellcast gables, mansards, upturned station prow, and distant copper tower crown",
+      "pitch_deg": 50,
+      "eave": "0.8 to 3.4 m deep flared snow-shedding eaves with icicles",
+      "material": "diagonal tin plates and verdigris green copper",
+      "hex": "#7f8c8b"
+    },
+    "windows": {
+      "shape": "rhythm of narrow 5 to 6 m shopfronts, tall flat windows, and recessed loggias",
+      "bay_m": 5.5,
+      "glass_share": 0.36,
+      "trim_hex": "#5f4d3d"
+    },
+    "ground_floor": "Continuous 5 to 6 m doors, solid-colour canvas awnings, produce crates, winter bike racks, steamy tea counter window, market arcade further down, and single-car electric tram on stone rails",
+    "repeats": "5.5 m plot doors and shopfronts, 18 m street width framed by 4 to 6 storey walls (1:1 enclosure), shielded low 2700 K wall lanterns, piled curb snowbanks",
+    "from_settler": "19th-century Ottawa red brick houses with two-storey wooden porches, Rideau limestone townhouses, Quebec bellcast mansards, diagonal tin roofs, electric streetcar rails",
+    "from_algonquin": "Continuous curved overhangs and upturned prow canopies turn winter sidewalks into sheltered linear gathering rooms; bent-rib timber shophouses and woven screens sit beside brick heritage plots; toboggans remain ordinary everyday transport",
+    "winter": "Cobalt-indigo dusk sky against warm 2700 K shopfronts, shoveled curb snowbanks, icicles off flared eaves, steam rising from a tea counter and rooftop sugar-shack lanterns, people hauling wooden toboggans",
+    "night": "Approx 8 lux warm shielded path light from low wall lanterns and lit shop windows every 100 m; street light drops 40% after 22:30; blank fascia boards dark after 01:00; hills silhouetted low",
+    "wear": "Slushy wheel ruts along tram rails, salt stains along stone thresholds, patched brick party walls, faded awnings, uneven icicles",
+    "as_geometry": "Near (scene assembly from instanced lots 1 to 6 plus 2 historic brick/stone lot templates, snowbank ribbon extrusions, catenary/rail spline, and tram box <200 tris). Far (skyline ribbon with low Gatineau Hills heightmap).",
+    "left_blank": "Blank flat geometric sign shapes, tram destination board, awnings, and recessed stone/timber wall panels reserved for bilingual French-English lettering and Algonquin artists."
+  }
+]

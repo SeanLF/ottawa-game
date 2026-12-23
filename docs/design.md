@@ -18,11 +18,13 @@ Each layer below is decided by the layers above it. Change a layer, then regener
 - Real water, wetlands, woods and parks shape the edge. The city stops at the Greenbelt and at Gatineau Park.
 - Wetlands keep their real kind: bog, fen, marsh, swamp. Nothing is built in them. Paths there are boardwalks.
 - Wild corridors run from the countryside to the rivers. They stay unlit.
+- One ground level for the whole city, with a river valley cut into it. Zero is the level of the Rideau Canal. The Ottawa River below the Chaudière Falls lies 24 m lower, which is what the eight locks climb. Above the falls it lies 8 m lower. The Rideau River lies 8 m lower and drops over Rideau Falls. So Parliament stands on a cliff and both falls are real. The Québec bank is lower in reality; here it is a long green slope.
+- Banks have a kind: cliff (Parliament to Rockcliffe), quay with steps, beach, meadow slope, river forest where the river floods.
 - Airport: no homes within 1,200 m of a runway side, or 4,000 m off a runway end that is in use. Flights use the farm side. That land is woods, marsh and fields. A surface railway and a cycle route cross it to the terminal, and both can be seen.
 
 ## 2. Mini cities
 
-The city is a graph. The nodes are 15 centres with different jobs. People live near one and visit the others.
+The city is a graph. The nodes are 15 towns with different jobs, each about 3 to 4 km across. People live in one and visit the others. Between two towns there is always a green seam, 120 to 300 m wide: a stream valley, a wood, allotments, a farm. From the air you can count the towns.
 
 | Centre | Known for | Built like |
 |---|---|---|
@@ -61,14 +63,36 @@ The layout is chosen by measurement: same track length, same riders, three layou
 
 - Streets older than the car stay: the old quarters and the concession roads.
 - Streets drawn for cars after 1945 go. New ones radiate from each station square and split into smaller and smaller blocks, 35 to 90 m across.
-- Widths: main street 18 to 24 m, side street 7 to 9 m, lane 3 to 5 m.
 - No dead ends.
+
+A street kind is a row in `site/plan/streets.json`: a list of strips from one house front to the other.
+
+| Kind | Width | For |
+|---|---|---|
+| lane | 5 to 7 m | doors, plants, play; walking pace |
+| street | 11 to 13 m | walking, slow bikes, deliveries |
+| shops | 13 to 15 m | walking only, terraces |
+| bikes | 18 m | the main bicycle routes, trees on both sides |
+| tram | 23 m | tram at walking-street speed, 20 km/h, cross anywhere |
+| avenue | 32 m | tram at 50 km/h on grass between hedges, bikes outside the hedges |
+| quay | 14 m | along water |
+| rail | 30 m | express trains on the surface, behind hedges |
+
+Children come first. A tram that hits a person at 30 km/h kills about four in ten; a car, one in twenty. Rails were part of a third of Toronto's bicycle crashes, and of none where trams had their own way. So:
+
+- Main bicycle routes and trams use different streets, one street apart.
+- Where they must share an avenue, a planted hedge at least 2.5 m wide stands between them.
+- A tram goes 20 km/h or less wherever people can step in front of it.
+- Bicycles cross rails at right angles, at marked places.
+- Tram streets run around neighbourhoods, never through them. Schools, playgrounds and rinks are inside. A child reaches them without crossing a rail.
 
 ## 5. Blocks and lots
 
-- Lots are 5 to 18 m wide. No two neighbours look the same.
+- Lots are 5 to 18 m wide.
+- Nothing is copy-pasted. Tokyo feels varied because plots are small, each owner builds their own, and houses are replaced often. So here: one lot, one building, one builder. No two neighbours share material, colour, height and roof. A type is a kit of parts, never a finished model. The same goes for stations, squares, benches and shop fronts.
 - A lot has a fabric (what it is made of and how it was built) and a ground-floor use. Fabrics are rows in `site/plan/fabrics.json`, read by the generator and the renderer.
 - Homes, not shops, fill most ground floors away from main streets.
+- New buildings come from two traditions in partnership: Ottawa Valley and Québec building (limestone base, brick, log, tin, copper, bellcast eaves) and Algonquin Anishinaabe making (bent ribs under a thin skin that can be repaired piece by piece). Sketches are in `docs/concepts/`. Panels where an Algonquin artist would decide stay blank.
 - Heritage buildings and campuses keep their real footprints. Nothing is built on them.
 
 ## 6. People and shared places
@@ -135,6 +159,7 @@ Only `app/main.js` starts anything. A layer that draws is `make…(…)` and ret
 | `data/hills.json` | terrain and lakes of the park |
 | `data/landmarks.json` | heritage and campus buildings |
 | `plan/fabrics.json` | fabrics |
+| `plan/streets.json` | street kinds and their strips |
 
 ### Lots, 14 bytes each, sorted by 1 km cell
 
@@ -154,6 +179,20 @@ The street is on the local −z side, the court on +z.
 Ground use: 0 home, 1 shop, 2 food and drink, 3 open late, 4 workshop, 5 shared (laundry, clinic, tool library), 6 lobby, 7 school or daycare, 8 station entrance, 9 blank.
 
 Front flags: 16 left side (−x), 32 right side (+x), 64 back. The front itself is always a street front.
+
+### Streets, 14 bytes each, sorted by the 1 km cell of their middle, 400 m at most
+
+| Field | Type | Meaning |
+|---|---|---|
+| x0, z0, x1, z1 | u16 | centre line, half metres from `o` |
+| kind | u8 | row in `plan/streets.json` |
+| width | u8 | front to front, quarter metres |
+| cut0, cut1 | u8 | how much to shorten each end for the crossing, quarter metres |
+| name | u16 | index in `names` |
+
+### Water and banks
+
+`water`: `{ level, rings }`, metres above zero, so mostly negative. `banks`: `{ kind, points, faces }` with points as x, y, z. Land outside the banks is at zero.
 
 ### Landmarks
 

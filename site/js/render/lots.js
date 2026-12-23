@@ -75,7 +75,8 @@ function lotTemplate() {
   return g;
 }
 
-const KIND = { 'brick-tower': 24, 'timber-tower': 25, 'glass-tower': 26, limestone: 28 };
+const KIND = { 'brick-tower': 24, 'timber-tower': 25, 'glass-tower': 26 };
+const CIVIC = 28;
 const ROOF = { mansard: 3.4, gable: 4, hip: 3, shed: 2, saw: 2.4 };
 
 export function makeBuildings(lots, fabrics) {
@@ -262,7 +263,7 @@ export function makeBuildings(lots, fabrics) {
         f = fabrics[lots.fabric[o]],
         roof = ROOF[choose(f.roof, chance(o, 1))] ?? 0,
         paint = colours[lots.fabric[o]],
-        kind = (KIND[f.id] ?? 16) + (lots.use[o] === 0 ? 128 : 0);
+        kind = (lots.use[o] === 9 ? CIVIC : (KIND[f.id] ?? 16)) + (lots.use[o] === 0 ? 128 : 0);
       a.set([lots.x[o], lots.z[o], lots.sin[o], lots.cos[o]], i * 4);
       b.set([lots.l[o], lots.d[o], lots.floors[o] * f.storey + 0.8, roof], i * 4);
       cc.set([...paint[Math.floor(chance(o, 2) * paint.length)], kind + (lots.seed[o] / 256) * 0.99], i * 4);
