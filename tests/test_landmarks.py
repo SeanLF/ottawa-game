@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 from itertools import combinations
 
@@ -97,3 +98,8 @@ def test_every_kind_is_known(landmarks):
 
 def test_every_style_exists_in_the_renderer(landmarks):
     assert not {item["style"] for item in landmarks} - exported(STYLES, "STYLES")
+
+
+def test_nothing_was_built_for_cars(landmarks):
+    made_for_cars = re.compile(r"parking|garage|car ?wash|gas station|dealership", re.IGNORECASE)
+    assert not [m["name"] for m in landmarks if made_for_cars.search(m["name"])]
