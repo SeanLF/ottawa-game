@@ -65,7 +65,7 @@ function makePhysics(R, { solids, ground }) {
 
   const trams = Array.from({ length: TRAM_POOL }, () => {
     const body = world.createRigidBody(R.RigidBodyDesc.kinematicPositionBased());
-    world.createCollider(R.ColliderDesc.cuboid(1.25, 1.55, 4).setCollisionGroups(groups(TRAM, THING | ME)), body);
+    world.createCollider(R.ColliderDesc.cuboid(1.25, 1.55, 3.3).setCollisionGroups(groups(TRAM, THING | ME)), body);
     body.setEnabled(false);
     return body;
   });

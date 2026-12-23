@@ -265,7 +265,7 @@ async function start() {
     const low = Boolean(at.low);
     const flat = Boolean(at.flat);
     const reach = low ? 45 : (at.reach ?? flight.reach);
-    stage.setNear(low);
+    stage.setNear(low, at.near);
     stage.updateLight(reach, low);
     overlay.width.value = Math.max(4, reach * (flat ? 0.0021 : 0.003));
     world.update({

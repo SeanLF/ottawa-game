@@ -28,7 +28,8 @@ const STEER = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowri
 const SOLID = 70;
 const STEP = 1 / 60;
 const MOST_STEPS = 6;
-const TRAM_REACH = 7;
+const TRAM_REACH = 8;
+const OWN_FACE = 0.5;
 const STOP_REACH = 90;
 const STOPS_SEEN = 250;
 const KICK_REACH = 1.7;
@@ -142,7 +143,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     view = { ...me };
   }
   function settleAt(x, z, from = 0) {
-    me.tram = null;
+    me.tram = me.cabin = null;
     city.look(x, z);
     for (let r = from; r < 400; r += 0.8) {
       me.x = x + cos(r * 2.4) * r;
@@ -155,7 +156,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     const dock = docks.docksNear(x, z, 450)[0];
     if (!dock) return settleAt(x, z);
     city.look(dock.x, dock.z);
-    me.tram = null;
+    me.tram = me.cabin = null;
     me.bike = me.cargo = false;
     me.x = dock.x + sin(dock.yaw) * 1.9 - cos(dock.yaw) * 1.2;
     me.z = dock.z + cos(dock.yaw) * 1.9 + sin(dock.yaw) * 1.2;
@@ -247,21 +248,21 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
   }
   function board({ tram, to }) {
     me.tram = tram;
+    me.place = trams.board(tram, me);
     me.vx = me.vz = me.pace = me.lean = 0;
     tell(`On the tram to ${to}.`);
   }
   function alight() {
-    const p = trams.seat(me.tram);
+    const { x, z, yaw } = trams.exit(me.tram, me);
     const { name } = trams.trip(me.tram);
-    me.tram = null;
     leaving = false;
-    const [dx, dz] = [cos(p.yaw), -sin(p.yaw)];
-    const side = [-1, 1].find((s) => !city.blocked(p.x + dx * 2.2 * s, p.z + dz * 2.2 * s, 0.4)) ?? -1;
-    me.x = p.x + dx * 2.2 * side;
-    me.z = p.z + dz * 2.2 * side;
-    rest();
+    settleAt(x, z);
+    me.yaw = was.yaw = view.yaw = yaw;
     tell(`Off the tram at ${name}.`);
   }
+  const swap = () => {
+    me.place = trams.swap(me.tram, me);
+  };
   const askStop = () => {
     leaving = !leaving;
     tell(leaving ? `You get off at ${trams.trip(me.tram).name}.` : 'You stay on.');
@@ -318,9 +319,12 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
   }
   function offers() {
     if (me.tram) {
-      const { name, stopped } = trams.trip(me.tram);
-      if (stopped) return [['e', `get off at ${name}`, alight]];
-      return [['e', leaving ? 'stay on' : `get off at ${name}`, askStop]];
+      const { name, open } = trams.trip(me.tram);
+      const out = open ? [`get off at ${name}`, alight] : [leaving ? 'stay on' : `get off at ${name}`, askStop];
+      return [
+        ['e', ...out],
+        ['f', me.place.how === 'sit' ? 'stand up' : 'sit down', swap],
+      ];
     }
     if (me.down > 0) return [];
     const out = [];
@@ -381,12 +385,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
   });
 
   function sit(dt) {
-    const p = trams.seat(me.tram);
-    me.x = p.x;
-    me.z = p.z;
-    me.y = p.y;
-    const a = p.yaw - me.yaw;
-    me.yaw += atan2(sin(a), cos(a)) * Math.min(1, dt * 2);
+    Object.assign(me, trams.seat(me.tram, me.place, dt));
   }
   function step() {
     was = { ...me };
@@ -478,6 +477,9 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
   const play = {
     fov: 52,
     low: true,
+    get near() {
+      return me.tram ? 0.1 : 0.25;
+    },
     look: 'steer',
     active: false,
     me,
@@ -498,7 +500,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
       if (over) startAtDock(flight.ctl.target.x, flight.ctl.target.z);
       else if (!started) startAtDock(me.x, me.z);
       started = true;
-      me.tram = null;
+      me.tram = me.cabin = null;
       leaving = false;
       newJob();
       loadKit();
@@ -558,13 +560,16 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
       if (look > 0) return;
       look = 0.15;
       me.lane = me.bike && city.lane(me.x, me.z, me.yaw);
-      if (me.tram && leaving && trams.trip(me.tram).stopped) alight();
+      if (me.tram && leaving && trams.trip(me.tram).open) alight();
       hint();
     },
     draw(n, dt) {
       const { x, y, z, yaw, lean, crank } = view;
-      if (me.tram) rig.reset(x, z, yaw, () => y);
-      else if (tumble.on) waving = 0;
+      rig.indoors = Boolean(me.tram);
+      if (me.tram) {
+        rig.stand(x, y, z, yaw).play(dt, me.place.how);
+        if (waving > 0) folk.wave(rig, waving);
+      } else if (tumble.on) waving = 0;
       else if (me.bike) {
         folk.ride(
           rig,
@@ -585,7 +590,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
         if (!leaping(rig, me, dt) && waving > 0) folk.wave(rig, waving);
       }
       waving = max(0, waving - dt);
-      folk.crowd.add(rig, 0);
+      folk.show(rig, me.tram && camera.reach < OWN_FACE ? 0 : 1);
       return friends.draw(n, dt);
     },
     stats: () => ({

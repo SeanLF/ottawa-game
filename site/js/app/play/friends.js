@@ -168,7 +168,7 @@ export function makeFriends({ folk, cam, trams, onShot, onJoin, list, tags }) {
         .slice(0, DRAWN);
       for (const s of shown) {
         if (s.state.kind !== KIND.tram) continue;
-        s.state = { ...s.state, ...trams.roofNear(s.state.x, s.state.z, 40) };
+        s.state = { ...s.state, ...trams.placeNear(s.state.x, s.state.z, 40) };
       }
     },
     draw(n, dt) {
@@ -181,7 +181,8 @@ export function makeFriends({ folk, cam, trams, onShot, onJoin, list, tags }) {
             if (kind === KIND.cargo) folk.box();
           } else f.rig.update(dt, x, z, yaw, () => y);
         } else {
-          if (kind === KIND.tram) f.rig.reset(x, z, yaw, () => y);
+          f.rig.indoors = kind === KIND.tram;
+          if (f.rig.indoors) f.rig.stand(x, y, z, yaw).play(dt, state.how ?? 'idle');
           else f.rig.update(dt, x, z, yaw, () => y);
           if (f.waves > 0) folk.wave(f.rig, f.waves);
         }

@@ -1,5 +1,6 @@
 import { uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { bent } from '../core/bends.js';
 import { steepen } from '../core/cliffs.js';
 import { lineOf } from '../core/geom.js';
 import { makeLand } from '../core/land.js';
@@ -27,6 +28,7 @@ import { makeLife } from './squares.js';
 import { makeStreetLife } from './streets.js';
 import { makeTracks } from './tracks.js';
 import { makeTraffic } from './traffic.js';
+import { loadTram } from './trams.js';
 import { makeTrees } from './trees.js';
 import { uClock, uFall, uSnow, uSpring } from './uniforms.js';
 import { makeBanks } from './valley.js';
@@ -43,6 +45,8 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say,
   };
 
   const people = loadPeople(phone);
+  const tram = loadTram();
+  for (const line of G.trams) line.p = bent(line.p);
   await say('Cutting the river valley', 52);
   const river = makeRiver(G);
   const kinds = islandKinds(field);
@@ -105,7 +109,7 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say,
 
   await say('Starting the trams', 90);
   const clock = uniform(0);
-  const traffic = makeTraffic(G, clock);
+  const traffic = makeTraffic(G, clock, await tram, folk);
   const ride = lineOf(G.ride);
   const edge = G.edge.map(lineOf);
   const streets = makeStreetLife({ G, B, lines: traffic.lines, ride, edge, folk, cast: kit.cast, phone });
@@ -172,7 +176,10 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say,
         }
       }
       if (low) focus.copy(at);
-      folk.update(dt, T, focus, at.y < 90 ? (phone ? 60 : 120) : 0, crowdExtra);
+      folk.update(dt, T, focus, at.y < 90 ? (phone ? 60 : 120) : 0, (n) => {
+        traffic.seat(dt, at);
+        return crowdExtra?.(n);
+      });
     },
   };
 }

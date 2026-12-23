@@ -105,13 +105,13 @@ function groupsOf(cast) {
 /**
  * @param {Cast[]} cast
  * @param {number} seed
- * @param {{ beside?: Look[], who?: 'anyone' | 'rider' | 'adult' }} [wish]
+ * @param {{ beside?: Look[], who?: 'anyone' | 'rider' | 'adult' | 'chair' }} [wish]
  * @returns {Look}
  */
 export function dress(cast, seed, { beside = [], who: kind = 'anyone' } = {}) {
   const { chair, cane, child, adult } = groupsOf(cast);
   const r = kind === 'adult' ? 1 : chance(seed, 1);
-  const some = kind === 'anyone' ? (r < 0.014 ? chair : r < 0.024 ? cane : null) : null;
+  const some = kind === 'chair' ? chair : kind === 'anyone' ? (r < 0.014 ? chair : r < 0.024 ? cane : null) : null;
   const group = some ?? (r < 0.12 ? child : adult);
   let who = at(group, chance(seed, 2));
   let top = Math.floor(chance(seed, 3) * TOPS.length);

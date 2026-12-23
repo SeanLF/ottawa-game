@@ -1,7 +1,8 @@
 import { makeSpring, pull, put, toward, turn, within } from './spring.js';
 
-/** @typedef {'foot' | 'bike' | 'tram'} Kind */
-/** @typedef {{ x: number, y: number, z: number, yaw: number, vx: number, vz: number, spin: number, lean?: number }} Body */
+/** @typedef {'foot' | 'bike'} Kind */
+/** @typedef {{ x: number, y: number, z: number, yaw: number, room: number[], glance: number }} Cabin */
+/** @typedef {{ x: number, y: number, z: number, yaw: number, vx: number, vz: number, spin: number, lean?: number, eye?: number, cabin?: Cabin | null }} Body */
 /** @typedef {{ yaw: number, pitch: number, zoom: number }} Look */
 /** @typedef {(x: number, y: number, z: number, dx: number, dy: number, dz: number, far: number, r: number) => { wall: number, thin: number }} Cast */
 /**
@@ -21,7 +22,6 @@ import { makeSpring, pull, put, toward, turn, within } from './spring.js';
 const FRAMES = {
   foot: { back: 3.9, up: 1.5, side: 0.5, pitch: 0.12, fov: 52, wide: 6, fast: 6.5, hold: 15, lead: 0 },
   bike: { back: 5.2, up: 1.12, side: 0.32, pitch: 0.09, fov: 54, wide: 10, fast: 9, hold: 11, lead: 0.5 },
-  tram: { back: 15, up: 3.4, side: 0, pitch: 0.24, fov: 60, wide: 0, fast: 9, hold: 22, lead: 0 },
 };
 const PARTS = /** @type {const} */ (['back', 'up', 'side', 'fov']);
 
@@ -46,6 +46,7 @@ const SINK = 0.7;
 const DEEPEST = 0.42;
 const FADE = 5.5;
 const ROLL = 0.2;
+const SEATED = { back: 0.98, up: 0.12, side: 0.42, fov: 66, pitch: 0.05, steep: 1, quick: 7 };
 
 const { sin, cos, min, max, hypot } = Math;
 
@@ -70,6 +71,8 @@ export function makeCamera({ calm = false, clear, ground }) {
   let wait = 0;
   let easing = 0;
   let slip = 0;
+  /** @type {number | null} */
+  let carried = null;
 
   /**
    * @param {number} x
@@ -131,12 +134,54 @@ export function makeCamera({ calm = false, clear, ground }) {
    */
   function swing(body, kind, speed, dt) {
     const frame = FRAMES[kind];
-    easing = idle < REST || (speed < 0.4 && kind !== 'tram') ? 0 : min(1, easing + dt * 1.4);
+    easing = idle < REST || speed < 0.4 ? 0 : min(1, easing + dt * 1.4);
     if (!easing) return;
     const off = turn(body.yaw + (kind === 'bike' ? body.spin * frame.lead : 0) - yaw);
     const rate = easing * min(1, 0.4 + speed / 6);
     yaw += kind === 'foot' ? sin(off) * DRIFT * rate * dt : off * toward(SWING * rate, dt);
     pitch += (frame.pitch - pitch) * toward(SWING * rate * 0.5, dt);
+  }
+
+  /**
+   * @param {number} dt
+   * @param {Body} body
+   * @param {Cabin} cabin
+   * @param {Look} look
+   */
+  function ride(dt, body, { x, y, z, yaw: ahead, room, glance }, look) {
+    const [s, c] = [sin(ahead), cos(ahead)];
+    const own = [
+      (body.x - x) * c - (body.z - z) * s,
+      body.y - y + (body.eye ?? 0),
+      (body.x - x) * s + (body.z - z) * c,
+    ];
+    if (carried === null) {
+      yaw = glance;
+      pitch = SEATED.pitch;
+      zoom = 1;
+      for (const [i, spring] of [px, py, pz].entries()) put(spring, own[i]);
+      put(pose.fov, SEATED.fov);
+    } else yaw = turn(yaw + turn(ahead - carried));
+    carried = ahead;
+    was = null;
+    yaw = turn(yaw + look.yaw);
+    pitch = within(-SEATED.steep, SEATED.steep, pitch + look.pitch);
+    zoom = within(0.1, 1.5, zoom * look.zoom);
+    const [hx, hy, hz] = [px, py, pz].map((spring, i) => pull(spring, own[i], SEATED.quick, dt));
+    const [as, ac] = [sin(yaw - ahead), cos(yaw - ahead)];
+    const [back, side] = [SEATED.back * zoom, SEATED.side * min(1, zoom)];
+    const lx = within(room[0], room[1], hx - as * cos(pitch) * back - ac * side);
+    const ly = within(room[2], room[3], hy + sin(pitch) * back + SEATED.up * min(1, zoom));
+    const lz = within(room[4], room[5], hz - ac * cos(pitch) * back + as * side);
+    put(arm, hypot(lx - hx, ly - hy, lz - hz));
+    roll = 0;
+    at.x = x + lx * c + lz * s;
+    at.y = y + ly;
+    at.z = z + lz * c - lx * s;
+    aim.x = at.x + sin(yaw) * cos(pitch) * 10;
+    aim.y = at.y - sin(pitch) * 10;
+    aim.z = at.z + cos(yaw) * cos(pitch) * 10;
+    return camera;
   }
 
   const camera = {
@@ -173,6 +218,8 @@ export function makeCamera({ calm = false, clear, ground }) {
      * @param {Look} look
      */
     update(dt, body, kind, look) {
+      if (body.cabin) return ride(dt, body, body.cabin, look);
+      carried = null;
       const frame = FRAMES[kind];
       if (!was || hypot(body.x - was.x, body.z - was.z) > JUMP || Math.abs(turn(body.yaw - was.yaw)) > CUT)
         cut(body, kind);
@@ -200,7 +247,7 @@ export function makeCamera({ calm = false, clear, ground }) {
         axis.z = body.z + lz * kept;
       }
 
-      if (kind !== 'tram') dodge(body, axis.y, pose.back.x * zoom, speed, dt);
+      dodge(body, axis.y, pose.back.x * zoom, speed, dt);
       const [s, c] = [sin(yaw), cos(yaw)];
       const wanted = pose.side.x * min(1.6, zoom);
       const room = wanted > 0.01 ? clear(axis.x, axis.y, axis.z, -c, 0, s, wanted, LENS).wall : 0;
