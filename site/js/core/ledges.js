@@ -5,7 +5,7 @@ import { PATH } from './shore.js';
 import { valleyOf } from './valley.js';
 
 /** @typedef {import('./valley.js').Valley} Valley */
-/** @typedef {import('./river.js').Shores} Shores */
+/** @typedef {import('./waterline.js').Shores} Shores */
 /** @typedef {ReturnType<typeof makeRock>} Rock */
 /** @typedef {{ x: number, z: number, y: number }} Corner */
 

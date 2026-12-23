@@ -16,6 +16,7 @@ import {
 import { STREET, valleyOf } from '../core/valley.js';
 import { Kit } from './landmarks/kit.js';
 import { makeStoneMaterial } from './landmarks/material.js';
+import { packed } from './shallows.js';
 
 const { count, half, wall, terrace, basin, landing, stairs, store } = LOCKS;
 const STONE = '#a7a294';
@@ -289,7 +290,7 @@ function slopes(open, shores, material) {
         slope.push(...lean, ...lean);
         ground.push(...kind, ...kind);
         const near = t > gateAt(count) - 20 ? [shoreAt(x, z), y - chamberWater(count)] : [99, 99];
-        const beside = [...near.map((v) => Math.max(0, Math.min(255, v * 10))), 255, 0];
+        const beside = [packed(near[0]), Math.max(0, Math.min(255, near[1] * 10)), 255, 0];
         shore.push(...beside, ...beside);
         if (!i || !k) return;
         const o = keep.length - 2;

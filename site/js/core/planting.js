@@ -2,7 +2,7 @@ import { nearParliament } from './cliffs.js';
 import { chance } from './lots.js';
 
 /** @typedef {import('./valley.js').Valley} Valley */
-/** @typedef {import('./river.js').Shores} Shores */
+/** @typedef {import('./waterline.js').Shores} Shores */
 
 const WILD = 2;
 const PINE = 0.42;

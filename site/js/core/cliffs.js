@@ -50,7 +50,7 @@ export const nearParliament = (x, z) => x > STRETCH[0] && z > STRETCH[1] && x < 
 
 /**
  * @param {Valley} valley
- * @param {Pick<import('./river.js').Shores, 'shore'>} shores
+ * @param {Pick<import('./waterline.js').Shores, 'shore'>} shores
  * @returns {Valley['heights']}
  */
 export function steepen(valley, { shore }) {

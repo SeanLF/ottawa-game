@@ -4,6 +4,7 @@ import { BEDDING, bedAt, steeper } from '../site/js/core/cliffs.js';
 import { currentOf } from '../site/js/core/current.js';
 import { FALLS, shapeFall } from '../site/js/core/falls.js';
 import { footprints } from '../site/js/core/footprints.js';
+import { inPolygons } from '../site/js/core/geom.js';
 import { makeLand } from '../site/js/core/land.js';
 import { FINER, KEEP, layRock, makeRock, pieceOf } from '../site/js/core/ledges.js';
 import {
@@ -23,6 +24,7 @@ import { carve, makeRiver } from '../site/js/core/river.js';
 import { reachBanks } from '../site/js/core/spans.js';
 import { above, trim } from '../site/js/core/trim.js';
 import { decodeValley, hangs, openRim, valleyOf } from '../site/js/core/valley.js';
+import { meetWater, outlinesOf, shoresOf } from '../site/js/core/waterline.js';
 
 const SIDE = 4;
 const STEP = 5;
@@ -111,6 +113,81 @@ describe('rim', () => {
     const valley = bank(80);
     expect(hangs(valley, [[10, 20, 70, 20, 66, 30, 10, 30]])).toBe(false);
     expect(hangs(valley, [[10, 20, 90, 20, 90, 30, 10, 30]])).toBe(true);
+  });
+});
+
+describe('waterline', () => {
+  const LEVEL = -24;
+  const bank = (x, z) => x + z * 0.4;
+  const inRiver = (x, z) => bank(x, z) > 60 && bank(x, z) < 130;
+  const land = (kind) =>
+    valleyOf(
+      field({
+        ...{ side: 32, tiles: [[0, 0]], kind: () => NAMES.indexOf(kind) },
+        height: (x, z) => LEVEL + (inRiver(x, z) ? -4.5 : 1.5),
+      }),
+    );
+  const sheet = (ring, level = LEVEL) => ({ rings: [ring], level, box: [-100, -100, 300, 300] });
+  const river = { sheets: [sheet([60, 0, 130, 0, 66, 160, -4, 160])], falls: [] };
+  const shoresIn = (valley, of = river) => shoresOf(valley, of, outlinesOf(of));
+  const met = (valley) => valleyOf({ ...valley, heights: meetWater(valley, shoresIn(valley)) });
+
+  it('runs along the plan of the river, not along the grid', () => {
+    const { heightAt } = met(land('quay'));
+    for (let z = 40; z < 120; z += 0.7)
+      for (const [edge, out] of [
+        [60, -1],
+        [130, 1],
+      ]) {
+        const x = edge - z * 0.4;
+        expect(Math.abs(heightAt(x, z) - LEVEL)).toBeLessThan(0.05);
+        expect(heightAt(x + out * 0.4, z)).toBeGreaterThan(LEVEL);
+        expect(heightAt(x - out * 0.4, z)).toBeLessThan(LEVEL);
+      }
+  });
+
+  it('wanders by a few steps where the bank is wild', () => {
+    const wild = shoresIn(land('forest')).shore;
+    const built = shoresIn(land('quay')).shore;
+    const moved = Array.from(wild, (d, at) => Math.abs(d - built[at]));
+    expect(Math.max(...moved)).toBeGreaterThan(0.5);
+    expect(Math.max(...moved)).toBeLessThan(2);
+  });
+
+  it('has the water on its left, so the water can reach under the bank', () => {
+    const [{ parts }] = outlinesOf(river);
+    for (const { line } of parts)
+      for (let i = 0; i + 3 < line.length; i += 2) {
+        const [dx, dz] = [line[i + 2] - line[i], line[i + 3] - line[i + 1]];
+        const l = Math.hypot(dx, dz);
+        const beside = (d) => [
+          (line[i] + line[i + 2]) / 2 + (dz / l) * d,
+          (line[i + 1] + line[i + 3]) / 2 - (dx / l) * d,
+        ];
+        expect(inPolygons([river.sheets[0].rings], ...beside(12))).toBe(true);
+        expect(inPolygons([river.sheets[0].rings], ...beside(-12))).toBe(false);
+      }
+  });
+
+  it('is not drawn where one sheet of water runs into the next', () => {
+    const halves = [
+      sheet([60, 0, 130, 0, 98, 80, 28, 80]),
+      sheet([28, 80, 98, 80, 66, 160, -4, 160], [LEVEL, LEVEL - 3, 63, 80, 31, 160]),
+    ];
+    const valley = land('quay');
+    const { shore, level } = shoresIn(valley, { sheets: halves, falls: [] });
+    const across = (x, z) => valleyOf({ ...valley, heights: shore }).heightAt(x, z);
+    expect(across(65, 80)).toBeLessThan(-25);
+    expect(level.every((y) => Number.isNaN(y) || (y <= LEVEL && y >= LEVEL - 3))).toBe(true);
+  });
+
+  it('leaves the land away from the river as it was', () => {
+    const valley = land('forest');
+    const { heights } = met(valley);
+    const { shore } = shoresIn(valley);
+    shore.forEach((d, at) => {
+      if (d > 12) expect(heights[at]).toBeCloseTo(valley.heights[at], 1);
+    });
   });
 });
 

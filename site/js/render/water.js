@@ -3,11 +3,13 @@ import {
   cameraPosition,
   Fn,
   float,
+  floor,
   instancedBufferAttribute,
   length,
   max,
   mix,
   normalize,
+  positionGeometry,
   positionWorld,
   sin,
   smoothstep,
@@ -24,21 +26,31 @@ import { inPolygons, rng } from '../core/geom.js';
 import { KEEP } from '../core/ledges.js';
 import { lockPools } from '../core/locks.js';
 import { stoneMaterial } from './cliffs.js';
-import { noise, rgb } from './tsl.js';
+import { hash, noise, rgb } from './tsl.js';
 import { uSnow } from './uniforms.js';
 
 const RAPID = 8;
 const POOL = 3;
-const SKIRT = 5;
+const MARGIN = { water: 7, land: 14, joint: 3, points: 3 };
 const HARBOUR = -1.2;
 const FOAMY = -24;
+const ABOVE = 0.06;
+const RIVER = -2;
+const COVER = 1.5;
 
 const wave = (p) =>
   sin(p.x.mul(0.21).add(time.mul(0.9)))
     .add(sin(p.y.mul(0.27).sub(time.mul(0.7)).add(p.x.mul(0.08))))
     .add(noise(p.mul(0.35).add(time.mul(0.35))).mul(2.4));
 
-function waterMaterial(over) {
+const wetGround = Fn(([xz, sand]) => {
+  const stones = hash(floor(xz.mul(1.9).add(noise(xz.mul(1.3)).mul(1.4))));
+  const silt = noise(xz.mul(0.23));
+  const pebbles = mix(rgb('#4a4336'), rgb('#7b705a'), stones.mul(0.6).add(silt.mul(0.4)));
+  return mix(pebbles, mix(rgb('#8a7a58'), rgb('#a08e68'), silt), sand);
+});
+
+function waterMaterial(over, shoreOf) {
   const m = new THREE.MeshStandardNodeMaterial({ metalness: 0, side: THREE.DoubleSide });
   Object.assign(m, { polygonOffset: over, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
   const flow = attribute('flow', 'vec4');
@@ -50,6 +62,10 @@ function waterMaterial(over) {
   const curtain = varying(flow.w);
   const xz = positionWorld.xz;
   const away = length(positionWorld.sub(cameraPosition));
+  const seen = shoreOf(xz).toVar();
+  const inland = varying(positionGeometry.y).lessThan(RIVER).and(seen.x.greaterThan(COVER));
+  m.maskNode = inland.not().or(rush.add(curtain).greaterThan(0.3));
+  const off = seen.x.negate().max(0).toVar();
   const calm = float(1).sub(smoothstep(0.02, 0.2, rush.add(curtain)));
   const down = vec2(run.x, run.y.sub(time.mul(1.4))).toVar();
   const open = smoothstep(0.42, 0.62, drift.add(noise(vec2(run.x.mul(0.012), run.y.mul(0.0035))).mul(0.42)));
@@ -99,7 +115,14 @@ function waterMaterial(over) {
     const drifting = max(strings.mul(smoothstep(0.02, 0.1, drift)), rafts.mul(0.8));
     return max(max(riffle.mul(smoothstep(0.02, 0.25, rush)), drifting), max(boil, sheet.mul(curtain)));
   })();
-  const deep = mix(rgb('#0d3a4c'), rgb('#17596a'), noise(xz.mul(0.0016)));
+  const shoal = noise(xz.mul(0.024))
+    .sub(0.45)
+    .mul(smoothstep(1, 12, off))
+    .mul(13);
+  const reach = off.sub(shoal).max(0);
+  const channel = mix(rgb('#0d3a4c'), rgb('#17596a'), noise(xz.mul(0.0016)));
+  const shelf = mix(rgb('#5c6446'), channel, smoothstep(1.5, 21, reach));
+  const deep = mix(wetGround(xz, seen.y), shelf, smoothstep(0, 4.5, off));
   const thinWater = mix(deep, rgb('#3f7f7c'), max(curtain.mul(0.8), rush.mul(0.35)));
   const frozen = mix(
     rgb('#b8cfdc'),
@@ -163,21 +186,34 @@ function pour(sheet, rings, y) {
   }
 }
 
-function skirt(sheet, ring, y, rushing) {
-  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
-    const [ax, az, bx, bz] = [ring[j], ring[j + 1], ring[i], ring[i + 1]];
+function margin(sheet, line, y) {
+  const last = line.length - 2;
+  for (let i = 0; i < last; i += MARGIN.points * 2) {
+    const next = Math.min(last, i + MARGIN.points * 2);
+    const [ax, az, bx, bz] = [line[i], line[i + 1], line[next], line[next + 1]];
     const l = Math.hypot(bx - ax, bz - az);
-    if (l < 0.01 || rushing((ax + bx) / 2, (az + bz) / 2)) continue;
-    const [nx, nz] = [((bz - az) / l) * SKIRT, (-(bx - ax) / l) * SKIRT];
-    const o = sheet.point(ax + nx, y, az + nz);
-    sheet.point(bx + nx, y, bz + nz);
-    sheet.point(bx - nx, y, bz - nz);
-    sheet.point(ax - nx, y, az - nz);
+    if (l < 0.01) continue;
+    const [dx, dz] = [(bx - ax) / l, (bz - az) / l];
+    const [back, on] = [i ? MARGIN.joint : 0, next < last ? MARGIN.joint : 0];
+    const at = (x, z, along, out) => sheet.point(x + dx * along + dz * out, y, z + dz * along - dx * out);
+    const o = at(ax, az, -back, MARGIN.water);
+    at(bx, bz, on, MARGIN.water);
+    at(bx, bz, on, -MARGIN.land);
+    at(ax, az, -back, -MARGIN.land);
     sheet.index.push(o, o + 1, o + 2, o, o + 2, o + 3);
   }
 }
 
-function ripple(sheet, box, size, inside, at) {
+const CORNERS = [
+  [0, 0],
+  [1, 0],
+  [0, 1],
+  [1, 1],
+  [0.5, 0.5],
+];
+const AROUND = [-1, 0.5, 2].flatMap((a) => [-1, 0.5, 2].map((b) => [a, b]));
+
+function ripple(sheet, box, size, inside, at, spots = CORNERS) {
   const wide = Math.ceil((box[2] - box[0]) / size) + 1;
   const deep = Math.ceil((box[3] - box[1]) / size) + 1;
   const ids = new Int32Array((wide + 1) * (deep + 1)).fill(-1);
@@ -193,14 +229,7 @@ function ripple(sheet, box, size, inside, at) {
   for (let j = 0; j < deep; j++)
     for (let i = 0; i < wide; i++) {
       const [x, z] = [box[0] + i * size, box[1] + j * size];
-      const near = [
-        [0, 0],
-        [1, 0],
-        [0, 1],
-        [1, 1],
-        [0.5, 0.5],
-      ].some(([a, b]) => inside(x + a * size, z + b * size));
-      if (!near) continue;
+      if (!spots.some(([a, b]) => inside(x + a * size, z + b * size))) continue;
       const [a, b, c, d] = [id(i, j), id(i, j + 1), id(i + 1, j + 1), id(i + 1, j)];
       sheet.index.push(a, b, c, a, c, d);
     }
@@ -217,7 +246,7 @@ function rapid(sheet, { rings, level, box }) {
   const [dx, dz] = [(x1 - x0) / l, (z1 - z0) / l];
   ripple(
     sheet,
-    box,
+    box.map((v, k) => v + (k < 2 ? -2 : 2) * RAPID),
     RAPID,
     (x, z) => inPolygons([rings], x, z),
     (x, z) => {
@@ -227,6 +256,7 @@ function rapid(sheet, { rings, level, box }) {
       const bump = Math.sin(t * 61 + Math.sin(x * 0.031 - z * 0.024) * 2.4) * 0.34 * rush;
       return { y: high + (low - high) * c + bump + 0.02, flow: [dx, dz, rush * 0.62, 0] };
     },
+    AROUND,
   );
 }
 
@@ -253,7 +283,7 @@ function curtain(sheet, { lip, bends }) {
       const steep = (a.y - b.y) / l;
       if (k) far += Math.hypot(d - line[k - 1].d, y - line[k - 1].y);
       const churn = k > 2 ? smooth(wide - 1, wide - 2.4, k) * 0.95 : k === 2 ? 0.25 : 0;
-      sheet.point(p.x + p.nx * d, y, p.z + p.nz * d, {
+      sheet.point(p.x + p.nx * d, y + ABOVE, p.z + p.nz * d, {
         n: [p.nx * steep, (b.d - a.d) / l, p.nz * steep],
         flow: [p.nx, p.nz, churn * (1 - smooth(0.5, 0.9, steep)), smooth(0.3, 0.75, steep)],
         run: [p.s, far, 0],
@@ -370,7 +400,7 @@ function makeRocks(list, material, shaded) {
   return mesh;
 }
 
-export function makeWater(river, shore, away) {
+export function makeWater(river, { outlines, stones, away, shoreOf }) {
   const [flat, fast] = [new Sheet(), new Sheet()];
   for (const sheet of river.sheets) {
     const { rings, level, box } = sheet;
@@ -381,9 +411,9 @@ export function makeWater(river, shore, away) {
     const cut = level === HARBOUR && river.inGorge(180, 5950) && box[1] < 5891 && inPolygons([rings], 180, 5950);
     const kept = cut ? rings.map((r) => northOf(r, 5975)).filter((r) => r.length > 5) : rings;
     pour(flat, kept, level);
-    if (level < HARBOUR)
-      for (const ring of rings) skirt(flat, ring, level, (x, z) => river.rushingAt(x, z) !== undefined);
   }
+  for (const { level, parts } of outlines)
+    if (typeof level === 'number') for (const { line, shore } of parts) if (shore) margin(flat, line, level);
   for (const { ring, level } of lockPools()) pour(flat, [ring], level);
   if (river.inGorge(180, 5950)) cascade(fast, river);
   for (const fall of river.falls) curtain(fast, fall);
@@ -391,7 +421,7 @@ export function makeWater(river, shore, away) {
 
   const group = new THREE.Group();
   stream(fast, river);
-  group.add(flat.mesh(waterMaterial(false)), fast.mesh(waterMaterial(true)));
+  group.add(flat.mesh(waterMaterial(false, shoreOf)), fast.mesh(waterMaterial(true, shoreOf)));
 
   const R = rng(77);
   const mist = river.falls.flatMap(({ lip, bends }) =>
@@ -440,7 +470,7 @@ export function makeWater(river, shore, away) {
     });
   });
   const stone = stoneMaterial();
-  const rocks = [falls, [...brooks, ...gorge], [...shoals, ...shore]].map((list, i) =>
+  const rocks = [falls, [...brooks, ...gorge], [...shoals, ...stones]].map((list, i) =>
     makeRocks(
       list.filter(([x, , z, size]) => away(x, z) > KEEP + size * 1.6),
       stone,
