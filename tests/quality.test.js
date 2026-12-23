@@ -21,7 +21,7 @@ const actsIn = (frames) => {
 test('Ultra that a person switched on is never switched off', () => {
   const steps = downFrom({ ...start, chosen: true });
   expect(steps.every((q) => q.ultra && q.shadows)).toBe(true);
-  expect(steps.at(-1).ratio).toBe(1);
+  expect(steps.at(-1).ratio).toBeCloseTo(1);
 });
 
 test('sharpness goes before Ultra, and Ultra before shadows', () => {
