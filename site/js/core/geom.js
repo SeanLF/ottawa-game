@@ -118,3 +118,29 @@ export function toLine({ p, c }, x, z) {
     best = Math.min(best, toSegment(x, z, p[i * 2 - 2], p[i * 2 - 1], p[i * 2], p[i * 2 + 1]));
   return best;
 }
+
+const GRID = 40;
+
+/**
+ * @param {{ p: ArrayLike<number>, half: number }[]} paths
+ * @returns {(x: number, z: number) => boolean}
+ */
+export function onAnyPath(paths) {
+  /** @type {Map<string, number[][]>} */
+  const cells = new Map();
+  for (const { p, half } of paths)
+    for (let i = 2; i < p.length; i += 2) {
+      const [ax, az, bx, bz] = [p[i - 2], p[i - 1], p[i], p[i + 1]];
+      for (let cx = Math.floor((Math.min(ax, bx) - half) / GRID); cx * GRID <= Math.max(ax, bx) + half; cx++)
+        for (let cz = Math.floor((Math.min(az, bz) - half) / GRID); cz * GRID <= Math.max(az, bz) + half; cz++) {
+          const key = `${cx},${cz}`;
+          const cell = cells.get(key) ?? [];
+          cell.push([ax, az, bx, bz, half]);
+          cells.set(key, cell);
+        }
+    }
+  return (x, z) =>
+    (cells.get(`${Math.floor(x / GRID)},${Math.floor(z / GRID)}`) ?? []).some(
+      ([ax, az, bx, bz, half]) => toSegment(x, z, ax, az, bx, bz) < half,
+    );
+}

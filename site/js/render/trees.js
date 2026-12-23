@@ -18,7 +18,7 @@ import {
   vec3,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { rng } from '../core/geom.js';
+import { onAnyPath, rng } from '../core/geom.js';
 import { rgb } from './tsl.js';
 import { uFall, uNearTrees, uSnow, uSpring } from './uniforms.js';
 
@@ -148,15 +148,21 @@ let RT, RM;
 
 const CELL = 500;
 
-export function makeTrees(D, _G, treeBuf, B) {
+export function makeTrees(D, G, treeBuf, B) {
   const [ox, oz] = D.o,
     tv = new DataView(treeBuf),
     T = [treeGeo(0), treeGeo(1), treeGeo(2)],
     group = new THREE.Group(),
     cells = new Map(),
     mat = treeMat(false);
+  const paved = onAnyPath([
+    ...G.trams.map(({ p }) => ({ p, half: 7.4 })),
+    ...G.edge.map((p) => ({ p, half: 5.4 })),
+    { p: G.ride, half: 3.6 },
+  ]);
   const lists = new Map(),
     push = (x, z, s, t) => {
+      if (paved(x, z)) return;
       const k = Math.floor((x - ox) / CELL) * 128 + Math.floor((z - oz) / CELL);
       let a = lists.get(k);
       if (!a) {
