@@ -1,0 +1,94 @@
+const G = 9.81;
+const FALL = 1.3;
+const HARD = 8;
+const RANGE = 6000;
+const LANE = 15 / 3.6;
+const GEARS = {
+  plain: { top: 5.6, fast: 8, push: 3.4, grip: 8.5, spin: 2.2 },
+  electric: { top: 4.6, fast: 6.2, push: 2.4, grip: 7, spin: 1.7, help: { top: 7, fast: 32 / 3.6, push: 3.4 } },
+  cargo: { top: 3.4, fast: 4.6, push: 1.5, grip: 5, spin: 1.2, help: { top: 5.8, fast: 7.4, push: 2.4 } },
+};
+const gearOf = (me) => (me.cargo ? GEARS.cargo : me.electric ? GEARS.electric : GEARS.plain);
+const toward = (dt, rate) => 1 - Math.exp(-dt * rate);
+const near = (v, most) => Math.max(-most, Math.min(most, v));
+
+export const makeRider = (at) => ({
+  ...{ x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, spin: 0, lean: 0, crank: 0, down: 0, clock: 0, pace: 0 },
+  ...{ bike: false, cargo: false, electric: false, charge: 0, lane: false, tram: null },
+  ...at,
+});
+
+export function steer(me, { go, turn, fast, brake }, { ground, wet, snowy }, dt) {
+  const gear = gearOf(me);
+  const snow = snowy();
+  me.clock += dt;
+  let sin = Math.sin(me.yaw);
+  let cos = Math.cos(me.yaw);
+  let along = me.vx * sin + me.vz * cos;
+
+  if (me.down > 0) {
+    me.down -= dt;
+    me.spin = 0;
+    me.vx *= 1 - toward(dt, 4);
+    me.vz *= 1 - toward(dt, 4);
+    me.lean += ((me.down > 0.35 ? me.tip : 0) - me.lean) * toward(dt, me.down > 0.35 ? 9 : 7);
+    me.y += (ground(me.x, me.z) - me.y) * toward(dt, 14);
+    return null;
+  }
+
+  const slope = (ground(me.x + sin * 0.8, me.z + cos * 0.8) - ground(me.x - sin * 0.8, me.z - cos * 0.8)) / 1.6;
+  const share = Math.min(1, Math.max(0, go));
+  const cut = me.lane ? LANE : gear.help && (fast ? gear.help.fast : gear.help.top);
+  const helped = gear.help && me.charge > 0 && share > 0 && !brake && along < cut;
+  const top = Math.max(fast ? gear.fast : gear.top, helped ? cut : 0) * share;
+  const push = gear.push + (helped ? gear.help.push : 0);
+  if (helped) me.charge = Math.max(0, me.charge - (Math.abs(along) * dt * (fast ? 1 : 0.6)) / RANGE);
+  const stop = snow ? 2.8 : 7.5;
+  if ((brake || go < 0) && along > 0.2) along = Math.max(0, along - stop * dt);
+  else if (go < 0 && !brake) along += (-1.3 - along) * toward(dt, 3);
+  else if (go > 0 && along < top) along += Math.min(push, (top - along) * 1.6) * dt;
+  else along -= Math.sign(along) * Math.min(Math.abs(along), (0.3 + 0.012 * along * along) * dt);
+  if (Math.abs(slope) > 0.04 || along) along -= G * near(slope, 0.6) * 0.7 * dt;
+  if (slope > 0.9) along = Math.min(0, along);
+
+  const speed = Math.abs(along);
+  const grip = gear.grip * (snow ? 0.6 : 1);
+  const most = Math.min(gear.spin, grip / Math.max(speed, 1)) * Math.min(1, 0.4 + speed / 2.5);
+  me.spin += (turn * most - me.spin) * toward(dt, 8);
+  const slow = speed > 0.25 ? Math.max(0, 1 - speed / 2.6) : 0;
+  const sway = Math.sin(me.clock * 5.3) * slow;
+  const side = me.vx * cos - me.vz * sin;
+  const forward = [sin * along + cos * side, cos * along - sin * side];
+  me.yaw += (me.spin + sway * 0.3) * dt;
+  sin = Math.sin(me.yaw);
+  cos = Math.cos(me.yaw);
+  const hold = toward(dt, snow ? 2.6 : 16);
+  const across = (forward[0] * cos - forward[1] * sin) * (1 - hold);
+  me.vx = sin * along + cos * across;
+  me.vz = cos * along - sin * across;
+  me.lean += (-Math.atan((me.spin * along) / G) + sway * 0.08 - me.lean) * toward(dt, 9);
+  me.crank += ((go > 0 && !brake ? along : 0) * dt) / 0.75;
+  me.y += (ground(me.x, me.z) - me.y) * toward(dt, 16);
+
+  const v = Math.hypot(me.vx, me.vz);
+  if (v < 0.05) return null;
+  const reach = 0.9 + v * dt;
+  if (!wet(me.x + (me.vx / v) * reach, me.z + (me.vz / v) * reach)) return null;
+  me.vx = me.vz = 0;
+  return v > 1 ? 'water' : null;
+}
+
+export function settle(me, [vx, vz]) {
+  const lost = Math.hypot(vx - me.vx, vz - me.vz);
+  if (me.down > 0 || lost < 0.8) return null;
+  if (lost > HARD) {
+    me.down = FALL;
+    me.tip = me.lean < 0 ? -1.35 : 1.35;
+    return 'fell';
+  }
+  const sin = Math.sin(me.yaw);
+  const cos = Math.cos(me.yaw);
+  const ahead = me.vx * sin + me.vz * cos;
+  if (ahead > 0.5) me.yaw += near(Math.atan2(me.vx * cos - me.vz * sin, ahead), 0.5) * 0.6;
+  return 'bump';
+}

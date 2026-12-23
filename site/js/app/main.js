@@ -8,7 +8,8 @@ import { makeFlight } from './flight.js';
 import { drawLabels, makeLabels, nearestPlace } from './labels.js';
 import { drawLegend } from './legend.js';
 import { getJson, say } from './load.js';
-import { makePlay } from './play.js';
+import { makeMinimap } from './minimap.js';
+import { makePlay } from './play/play.js';
 import { makePointer } from './pointer.js';
 import { makeRide } from './ride.js';
 import { makeSpots } from './spots.js';
@@ -47,10 +48,11 @@ async function start() {
   const progress = (share) => {
     $('#load i').style.width = `${8 + share * 37}%`;
   };
-  const [G, HL, D, fabrics] = await Promise.all([
+  const [G, HL, D, L, fabrics] = await Promise.all([
     getJson('data/ground.json', 1.3e6, () => {}),
     getJson('data/hills.json', 1.3e6, () => {}),
     getJson('data/city.json', 9.3e6, progress),
+    getJson('data/landmarks.json', 1.6e6, () => {}),
     getJson('plan/fabrics.json', 1e4, () => {}),
   ]);
   const plan = await decodePlan(D, G.venues);
@@ -58,7 +60,7 @@ async function start() {
   await say('Raising the sky', 50);
   const stage = await makeStage({ forceWebGL: location.hash === '#webgl', phone, view: $('#view') });
   const { scene, cam, renderer, quality } = stage;
-  const world = await makeWorld({ G, HL, D, fabrics, plan, stage, phone, say });
+  const world = await makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say });
   const { B, folk, height, overlay } = world;
 
   let intro = 0;
@@ -69,11 +71,21 @@ async function start() {
   };
   const el = renderer.domElement;
   const flight = makeFlight({ cam, el, calm, height });
-  const card = makeCard({ B, G, scene, cam, cells: world.streets.cells });
+  const card = makeCard({ B, G, scene, cam, cells: world.streets.cells, landmarks: world.landmarks });
   const pointer = makePointer(el, { onDown: interrupt, onTap: card.pick });
-  const spots = makeSpots({ G, HL, B, height, ride: world.ride, edge: world.edge, airport: world.airport.userData.at });
-  const places = makeLabels({ G, HL, height });
+  const spots = makeSpots({
+    G,
+    HL,
+    B,
+    L,
+    height,
+    ride: world.ride,
+    edge: world.edge,
+    airport: world.airport.userData.at,
+  });
+  const places = makeLabels({ G, HL, L, height });
   const labels = drawLabels($('#labels'), places, cam);
+  const minimap = makeMinimap({ G, B, host: $('#minimap') });
   let T = 0;
 
   const wide = () => {
@@ -140,6 +152,8 @@ async function start() {
     flight.to(vec(...s.slice(0, 3)), vec(...s.slice(3)), 3.5);
     const district = /^d(\d+)$/.exec(key)?.[1];
     if (district) card.place(G.districts[district][0], ABOUT[district]);
+    const landmark = /^h(\d+)$/.exec(key)?.[1];
+    if (landmark) card.landmark(L.landmarks[landmark]);
   }
   function setTime(t) {
     press('t', t);
@@ -206,8 +220,12 @@ async function start() {
   addEventListener('keyup', (e) => modes.play.keys.delete(e.key.toLowerCase()));
   addEventListener('blur', () => modes.play.keys.clear());
   addEventListener('resize', stage.resize);
+  addEventListener('resize', minimap.resize);
 
   $('#districts').append(...G.districts.map(([name], i) => new Option(name, `d${i}`)));
+  L.landmarks.forEach((l, i) => {
+    if (l.view) $('#heritage').append(new Option(l.name, `h${i}`));
+  });
   drawLegend($('#legend'), G);
   fillStats(G.stats);
 
@@ -226,11 +244,8 @@ async function start() {
     const { ride, play } = modes;
     if (!rider) return n;
     if (mode === 'ride' && ride.cycling) folk.ride(rider, ride.x, 0.42, ride.z, ride.yaw, 0, ride.pedal, paint, n++);
-    else if (mode === 'play' && !play.me.tram) {
-      const { x, y, z, yaw, lean, pedal, bike } = play.me;
-      if (bike) folk.ride(rider, x, y, z, yaw, lean, pedal, paint, n++);
-      else rider.update(dt, x, z, yaw, () => y);
-    } else return n;
+    else if (mode === 'play') return play.draw(n, dt);
+    else return n;
     folk.crowd.add(rider, 0);
     return n;
   };
@@ -258,6 +273,7 @@ async function start() {
       crowdExtra: drawMe(dt),
     });
     labels.update({ transit: mode === 'transit', shown: !low });
+    if (mode === 'play') minimap.update(modes.play.where());
     stage.render(flat);
     stage.easeOff(dt);
   }
@@ -279,6 +295,7 @@ async function start() {
     pl: modes.play.me,
     keys: modes.play.keys,
     hop: modes.play.hop,
+    play: modes.play,
     setMode,
     setTime,
     setSeason,

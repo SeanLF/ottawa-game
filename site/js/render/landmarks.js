@@ -1,66 +1,116 @@
-import { attribute, mix, step, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { rgb, snowOn, std } from './tsl.js';
+import { hashOf } from './landmarks/hash.js';
+import { ICONS } from './landmarks/icons.js';
+import { Kit, pairs } from './landmarks/kit.js';
+import { makeStoneMaterial } from './landmarks/material.js';
+import { buttresses, chimneys, crenels, dormers, openWall, pilasters, portico, tower } from './landmarks/parts.js';
+import { STYLES } from './landmarks/styles.js';
 
-export function makeLandmarks(G) {
-  const group = new THREE.Group();
-  const solid = (g, node, x, y, z, ry = 0, rough = 0.8) => {
-    const m = new THREE.Mesh(g, std(node, rough));
-    m.position.set(x, y, z);
-    m.rotation.y = ry;
-    m.castShadow = m.receiveShadow = true;
-    group.add(m);
-    return m;
-  };
-  const copper = snowOn(rgb('#6fa592'), 0.5),
-    stone = rgb('#a8926c'),
-    X = G.extra;
-  if (X.library) {
-    const [x, z, r] = X.library;
-    solid(new THREE.CylinderGeometry(r, r, 16, 16), stone, x, 8, z);
-    solid(new THREE.CylinderGeometry(r * 0.62, r * 0.7, 14, 16), stone, x, 22, z);
-    solid(new THREE.ConeGeometry(r * 0.82, 24, 16), copper, x, 40, z);
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * 6.283;
-      solid(new THREE.ConeGeometry(1.5, 9, 4), stone, x + Math.cos(a) * r, 20, z + Math.sin(a) * r);
+const CELL = 4000;
+const STEEP = 1.2;
+
+function body(kit, style, look, item, part, main) {
+  const storeys = style.tall
+    ? 1
+    : Math.max(1, Math.round(((part.eaves - part.base) / item.eaves) * Math.max(1, item.floors ?? 1)));
+  part.rings.forEach((ring, k) => {
+    for (const edge of pairs(ring)) {
+      const bays = openWall(kit, style, look, edge, part.base, part.eaves, storeys);
+      if (k || part.base) continue;
+      kit.use(style.wall, look.trim);
+      if (style.buttress && (main || style.tall)) buttresses(kit, edge, bays, 0, part.eaves);
+      kit.use(style.wall, style.wall === 'brick' ? look.wall : look.trim);
+      if (style.pilasters && bays > 1) pilasters(kit, edge, bays, 0, part.eaves);
     }
+    if (k) return;
+    const [tall, out] = style.cornice;
+    kit.use(style.wall, look.trim).band(ring, part.eaves - tall, part.eaves + 0.02, out);
+    if (style.plinth && !part.base) kit.band(ring, 0, style.plinth, 0.2);
+    if (style.courses && storeys > 1 && item.kind !== 'university')
+      for (let c = 1; c <= Math.min(style.courses, storeys - 1); c++) {
+        const y = part.base + ((part.eaves - part.base) * c) / storeys;
+        kit.band(ring, y - 0.12, y + 0.16, 0.16);
+      }
+    if (style.crenel) crenels(kit, ring, part.eaves);
+    if (part.slope > STEEP && style.dormers)
+      dormers(kit, style, look, ring, part.eaves, part.slope, style.dormers * (0.92 + kit.random() * 0.16));
+    if (style.chimneys && main && part.slope < 4)
+      chimneys(kit, style, look, ring, part.eaves, part.slope, style.chimneys);
+  });
+  for (const mesh of part.meshes) {
+    if (mesh.material === 'gable') kit.use(style.wall, look.wall);
+    else if (mesh.material === 'glass') kit.use('glass', '#8fb0b2');
+    else if (mesh.material === 'deck') kit.use('concrete', look.deck);
+    else if (part.roof === 'flat' || part.roof === 'crenel') kit.use(style.wall, look.trim);
+    else kit.use(style.roof, look.roof);
+    kit.mesh(mesh);
   }
-  if (X.peace) {
-    const [x, z] = X.peace,
-      clock = solid(new THREE.BoxGeometry(11.6, 5.6, 11.6), stone, x, 64, z, -X.peace[2]);
-    for (const [dx, dz, ry] of [
-      [0, 5.95, 0],
-      [0, -5.95, Math.PI],
-      [5.95, 0, Math.PI / 2],
-      [-5.95, 0, -Math.PI / 2],
-    ]) {
-      const f = new THREE.Mesh(
-        new THREE.CircleGeometry(2.3, 24),
-        new THREE.MeshStandardNodeMaterial({ color: '#f5efdc', emissive: '#ffe7b0', emissiveIntensity: 0.5 }),
-      );
-      f.position.set(dx, 0, dz);
-      f.rotation.y = ry;
-      clock.add(f);
-    }
-    solid(new THREE.CylinderGeometry(0.15, 0.25, 14, 6), rgb('#d8d2c4'), x, 98, z);
-    const flag = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshStandardNodeMaterial({ side: 2 }));
-    flag.material.colorNode = mix(
-      rgb('#d3202a'),
-      vec3(0.95),
-      step(0.25, attribute('uv', 'vec2').x).mul(step(attribute('uv', 'vec2').x, 0.75)),
+}
+
+function vents(kit, item, style, look) {
+  const part = item.parts[0];
+  const ridge = Math.max(...part.meshes.flatMap((m) => m.points.filter((_, i) => i % 3 === 1)));
+  const [l, d] = item.size;
+  const n = Math.floor(l / style.vents);
+  for (let i = 0; i < n; i++) {
+    const u = -l / 2 + ((i + 0.5) / n) * l;
+    const w = item.name.startsWith('Main') ? -d * 0.33 : 0;
+    kit.use('wood', look.wall).box(u, w, 1.3, 1.3, ridge - 2.4, ridge + 0.6);
+    kit.use(style.roof, look.roof).lathe(
+      u,
+      w,
+      [
+        [1.2, ridge + 0.6],
+        [0, ridge + 1.9],
+      ],
+      4,
+      Math.PI / 4,
     );
-    flag.position.set(x + 3, 103, z);
-    group.add(flag);
   }
-  if (X.gallery) {
-    const [x, z] = X.gallery;
-    const _g = solid(new THREE.CylinderGeometry(9, 14, 30, 8), rgb('#9fc4cc'), x + 45, 15, z + 40, 0, 0.15);
-    solid(new THREE.ConeGeometry(9.5, 12, 8), rgb('#b7d8de'), x + 45, 36, z + 40, 0, 0.15);
+}
+
+function raise(kit, item) {
+  const style = STYLES[item.style];
+  const chance = hashOf(item.name, item.x);
+  kit.spin = 1 + Math.floor(chance * 1e9);
+  kit.stand(item, chance);
+  const roof = kit.pick(style.tiles);
+  const look = {
+    wall: kit.pick(style.paint),
+    trim: style.trim,
+    roof,
+    deck: kit.pick(['#6b6a66', '#7b7871', '#5f625f', '#84807a']),
+    dome: style.roof === 'copper' && style.tiles.length > 1 ? roof : '#7a9c7f',
+    wide: 0.85 + kit.random() * 0.3,
+  };
+  item.parts.forEach((part, i) => {
+    body(kit, style, look, item, part, i === 0);
+  });
+  for (const t of item.towers ?? []) tower(kit, style, look, t);
+  for (const p of item.porticos ?? []) portico(kit, style, look, p, item.size[p.side ? 0 : 1] / 2);
+  if (style.vents) vents(kit, item, style, look);
+  ICONS[item.shape]?.(kit, item, style, look);
+}
+
+/** @param {{ landmarks: any[] }} data */
+export function makeLandmarks({ landmarks }) {
+  const group = new THREE.Group();
+  const material = makeStoneMaterial();
+  const cells = Map.groupBy(landmarks, (i) => `${Math.round(i.x / CELL)},${Math.round(i.z / CELL)}`);
+  for (const items of cells.values()) {
+    const kit = new Kit();
+    const ends = items.map((item) => {
+      raise(kit, item);
+      return kit.index.length / 3;
+    });
+    const mesh = new THREE.Mesh(kit.geometry(), material);
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.userData.landmarkAt = (face) => items[ends.findIndex((end) => face < end)];
+    group.add(mesh);
   }
-  if (X.aberdeen) {
-    const [x, z, _a] = X.aberdeen;
-    solid(new THREE.SphereGeometry(12, 20, 10, 0, 6.3, 0, 1.6), copper, x, 15, z);
-    solid(new THREE.CylinderGeometry(2, 2, 6, 8), rgb('#f1e6cf'), x, 29, z);
-  }
+  group.userData.hit = (ray) => {
+    const [first] = ray.intersectObjects(group.children, false);
+    return first ? first.object.userData.landmarkAt(first.faceIndex) : null;
+  };
   return group;
 }

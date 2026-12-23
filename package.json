@@ -4,6 +4,7 @@
   "packageManager": "pnpm@12.30.1",
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@dimforge/rapier3d-compat": "0.21.0",
     "@types/node": "26.6.12",
     "@types/three": "0.187.0",
     "comment-parser": "1.4.11",

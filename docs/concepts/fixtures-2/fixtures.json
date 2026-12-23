@@ -1,0 +1,5346 @@
+[
+  {
+    "id": "stone-plank",
+    "sheet": "benches",
+    "name": "Plank seat on folded shoes",
+    "size_m": [1.35, 0.408, 0.465],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.09, 0.408, 0.008],
+        "at_m": [0.1, 0, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.09, 0.408, 0.419],
+        "at_m": [0.1, 0, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Folded saddle in depth-height plane. Open sides. Stock 0.032 m. Centreline radius 0.25 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.09, 0.408, 0.008],
+        "at_m": [1.15, 0, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.09, 0.408, 0.419],
+        "at_m": [1.15, 0, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Folded saddle in depth-height plane. Open sides. Stock 0.032 m. Centreline radius 0.25 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [1.35, 0.408, 0.012],
+        "at_m": [0, 0, 0.453],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Straight seat skin, curved down 0.018 m at front lip."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.35, 0.032, 0.028],
+        "at_m": [0, 0, 0.427],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Fine enamel front rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.09, 0.036, 0.13],
+        "at_m": [0.13, 0.015, 0.305],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Triangular underslung front apron, lowest at midspan. Stitch to the enamel front rail. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.35, 0.032, 0.028],
+        "at_m": [0, 0.372, 0.427],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Seat back rail."
+      }
+    ],
+    "winter": "Sweep with a hand brush.",
+    "wear": "Seat rim has a small pale splice.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Door-facing furniture strip",
+      "per_100_m": 1.2
+    },
+    "ornament": {
+      "motif": "Maple twig, with enamel dots",
+      "where": "Outer rail and folded ends",
+      "colors": [
+        "pale birch",
+        "vermilion",
+        "deep blue"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "rib-bench",
+    "sheet": "benches",
+    "name": "Bent-rib bench",
+    "size_m": [1.37, 0.68, 1.02],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.025, 0, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.025, 0.605, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.045, 0.65, 1.012],
+        "at_m": [0.025, 0.015, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Canoe-like bent side frame with rising back at high depth, two feet in same depth-height plane. Stock 0.032 m. Centreline radius 0.34 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.295, 0, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.295, 0.605, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.045, 0.65, 1.012],
+        "at_m": [1.295, 0.015, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Canoe-like bent side frame with rising back at high depth, two feet in same depth-height plane. Stock 0.032 m. Centreline radius 0.34 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.37, 0.032, 0.032],
+        "at_m": [0, 0.048, 0.39],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Front split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.37, 0.032, 0.032],
+        "at_m": [0, 0.591, 0.39],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Back split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.032, 0.575, 0.032],
+        "at_m": [0, 0.048, 0.39],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "End split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.032, 0.575, 0.032],
+        "at_m": [1.338, 0.048, 0.39],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "End split rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.37, 0.575, 0.008],
+        "at_m": [0, 0.048, 0.422],
+        "material": "woven ash splints",
+        "hex": "#bd905f",
+        "note": "Splint weave stretched between rails. Draw over-under texture."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.14, 0.6],
+        "at_m": [0.05, 0.52, 0.41],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender back rib curling away from the sitter. Stock 0.032 m. Centreline radius 0.65 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.14, 0.6],
+        "at_m": [0.257, 0.52, 0.41],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender back rib curling away from the sitter. Stock 0.032 m. Centreline radius 0.65 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.14, 0.6],
+        "at_m": [0.464, 0.52, 0.41],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender back rib curling away from the sitter. Stock 0.032 m. Centreline radius 0.65 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.14, 0.6],
+        "at_m": [0.671, 0.52, 0.41],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender back rib curling away from the sitter. Stock 0.032 m. Centreline radius 0.65 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.14, 0.6],
+        "at_m": [0.878, 0.52, 0.41],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender back rib curling away from the sitter. Stock 0.032 m. Centreline radius 0.65 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.14, 0.6],
+        "at_m": [1.085, 0.52, 0.41],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender back rib curling away from the sitter. Stock 0.032 m. Centreline radius 0.65 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.14, 0.6],
+        "at_m": [1.292, 0.52, 0.41],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender back rib curling away from the sitter. Stock 0.032 m. Centreline radius 0.65 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.37, 0.065, 0.44],
+        "at_m": [0, 0.58, 0.53],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Open back insert laced to ribs. Keep upper outline shallow and arched. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.37, 0.035, 0.067],
+        "at_m": [0, 0.6, 0.945],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Bent top rail; show slim side-on stock."
+      }
+    ],
+    "winter": "Open weave lets meltwater through.",
+    "wear": "One back rib is lighter.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Door-facing furniture strip",
+      "per_100_m": 0.8
+    },
+    "ornament": {
+      "motif": "Trillium sprays and enamel berries",
+      "where": "Red-tipped back ribs and woven selvedge",
+      "colors": [
+        "leaf green",
+        "white",
+        "vermilion"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "long-table",
+    "sheet": "benches",
+    "name": "Long table with two benches",
+    "size_m": [2.08, 1.605, 0.92],
+    "parts": [
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 0.825, 0.908],
+        "at_m": [0.11, 0.39, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Thin inverted U trestle in depth-height plane. Both feet grounded. Stock 0.032 m. Centreline radius 0.38 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 0.23, 0.43],
+        "at_m": [0.11, 0.07, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Low U trestle for bench, same plane. Stock 0.032 m. Centreline radius 0.1 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 0.23, 0.43],
+        "at_m": [0.11, 1.305, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Low U trestle for bench, same plane. Stock 0.032 m. Centreline radius 0.1 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 0.825, 0.908],
+        "at_m": [1.93, 0.39, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Thin inverted U trestle in depth-height plane. Both feet grounded. Stock 0.032 m. Centreline radius 0.38 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 0.23, 0.43],
+        "at_m": [1.93, 0.07, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Low U trestle for bench, same plane. Stock 0.032 m. Centreline radius 0.1 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 0.23, 0.43],
+        "at_m": [1.93, 1.305, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Low U trestle for bench, same plane. Stock 0.032 m. Centreline radius 0.1 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.08, 0.036, 0.035],
+        "at_m": [0, 0.393, 0.876],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Front table edge rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.08, 0.036, 0.035],
+        "at_m": [0, 1.176, 0.876],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Back edge rail."
+      },
+      {
+        "shape": "plate",
+        "size_m": [2.08, 0.819, 0.012],
+        "at_m": [0, 0.393, 0.908],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Thin table top between edge rails."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.08, 0.23, 0.032],
+        "at_m": [0, 0.07, 0.398],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Bent seat perimeter; leave opening for weave."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2.08, 0.36, 0.008],
+        "at_m": [0, 0, 0.43],
+        "material": "woven ash splints",
+        "hex": "#bd905f",
+        "note": "Splint weave stretched between rails. Draw over-under texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.08, 0.23, 0.032],
+        "at_m": [0, 1.315, 0.398],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Bent seat perimeter; leave opening for weave."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2.08, 0.36, 0.008],
+        "at_m": [0, 1.245, 0.43],
+        "material": "woven ash splints",
+        "hex": "#bd905f",
+        "note": "Splint weave stretched between rails. Draw over-under texture."
+      }
+    ],
+    "winter": "Leave an open approach at both ends.",
+    "wear": "Cedar at one seat edge has been replaced.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Commons court edge",
+      "per_100_m": 0.35
+    },
+    "ornament": {
+      "motif": "Red and white arrow bands beside cedar sprays",
+      "where": "Table edging and seat ends",
+      "colors": [
+        "deep blue",
+        "red",
+        "white"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "tree-ring",
+    "sheet": "benches",
+    "name": "Woven tree ring",
+    "size_m": [1.8, 1.8, 0.52],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.5425, 0.8625, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.504],
+        "at_m": [1.56, 0.88, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.34333, 1.34333, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.504],
+        "at_m": [1.36083, 1.36083, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.8625, 1.5425, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.504],
+        "at_m": [0.88, 1.56, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.38167, 1.34333, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.504],
+        "at_m": [0.39917, 1.36083, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.1825, 0.8625, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.504],
+        "at_m": [0.2, 0.88, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.38167, 0.38167, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.504],
+        "at_m": [0.39917, 0.39917, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.8625, 0.1825, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.504],
+        "at_m": [0.88, 0.2, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.34333, 0.38167, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.504],
+        "at_m": [1.36083, 0.39917, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.8, 1.8, 0.008],
+        "at_m": [0, 0, 0.512],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Seat sector 0. Centre (0.90,0.90), inner radius 0.50 m, outer 0.90 m. Start angle 0 degrees and sweep 45 degrees toward +depth. Split rim."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.8, 1.8, 0.008],
+        "at_m": [0, 0, 0.512],
+        "material": "woven ash splints",
+        "hex": "#bd905f",
+        "note": "Seat sector 1. Centre (0.90,0.90), inner radius 0.50 m, outer 0.90 m. Start angle 45 degrees and sweep 45 degrees toward +depth. Split rim."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.8, 1.8, 0.008],
+        "at_m": [0, 0, 0.512],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Seat sector 2. Centre (0.90,0.90), inner radius 0.50 m, outer 0.90 m. Start angle 90 degrees and sweep 45 degrees toward +depth. Split rim."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.8, 1.8, 0.008],
+        "at_m": [0, 0, 0.512],
+        "material": "woven ash splints",
+        "hex": "#bd905f",
+        "note": "Seat sector 3. Centre (0.90,0.90), inner radius 0.50 m, outer 0.90 m. Start angle 135 degrees and sweep 45 degrees toward +depth. Split rim."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.8, 1.8, 0.008],
+        "at_m": [0, 0, 0.512],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Seat sector 4. Centre (0.90,0.90), inner radius 0.50 m, outer 0.90 m. Start angle 180 degrees and sweep 45 degrees toward +depth. Split rim."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.8, 1.8, 0.008],
+        "at_m": [0, 0, 0.512],
+        "material": "woven ash splints",
+        "hex": "#bd905f",
+        "note": "Seat sector 5. Centre (0.90,0.90), inner radius 0.50 m, outer 0.90 m. Start angle 225 degrees and sweep 45 degrees toward +depth. Split rim."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.8, 1.8, 0.008],
+        "at_m": [0, 0, 0.512],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Seat sector 6. Centre (0.90,0.90), inner radius 0.50 m, outer 0.90 m. Start angle 270 degrees and sweep 45 degrees toward +depth. Split rim."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.8, 1.8, 0.008],
+        "at_m": [0, 0, 0.512],
+        "material": "woven ash splints",
+        "hex": "#bd905f",
+        "note": "Seat sector 7. Centre (0.90,0.90), inner radius 0.50 m, outer 0.90 m. Start angle 315 degrees and sweep 45 degrees toward +depth. Split rim."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.8, 1.8, 0.122],
+        "at_m": [0, 0, 0.39],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Open vertical circular fascia, outside radius 0.90 m, visible sewn closure at back. Bottom returns to the feet. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      }
+    ],
+    "winter": "Brush salt away from the open pit.",
+    "wear": "A woven panel takes a lighter patch.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Square edge around a tree pit",
+      "per_100_m": 0.35
+    },
+    "ornament": {
+      "motif": "Pale hare and a maple and blueberry enamel trail",
+      "where": "Outer edge of the woven ring",
+      "colors": [
+        "yellow",
+        "green",
+        "white"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "warm-slab",
+    "sheet": "benches",
+    "name": "Heated enamel seat",
+    "size_m": [1.68, 0.508, 0.53],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.04, 0.508, 0.008],
+        "at_m": [0.12, 0, 0],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 0.508, 0.51],
+        "at_m": [0.12, 0, 0.008],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Thin inverted-U saddle across seat depth. Curve springs from both floor ends. Stock 0.032 m. Centreline radius 0.22 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.04, 0.508, 0.008],
+        "at_m": [1.52, 0, 0],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 0.508, 0.51],
+        "at_m": [1.52, 0, 0.008],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Thin inverted-U saddle across seat depth. Curve springs from both floor ends. Stock 0.032 m. Centreline radius 0.22 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.68, 0.508, 0.045],
+        "at_m": [0, 0, 0.485],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Shallow heated enamel tray with soft corners. Rim folded down. Closed top. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      }
+    ],
+    "winter": "Low heat and a clear drip gap.",
+    "wear": "The red shoes show scuffs.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Station waiting edge",
+      "per_100_m": 0.3
+    },
+    "ornament": {
+      "motif": "Small loon and dotted ripples",
+      "where": "Downturned front of the seat",
+      "colors": [
+        "deep blue",
+        "white",
+        "red"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "iron-hoop",
+    "sheet": "bikes",
+    "name": "Wrought iron bicycle hoop",
+    "size_m": [0.63, 0.13, 0.806],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.13, 0.008],
+        "at_m": [0, 0, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.13, 0.008],
+        "at_m": [0.555, 0, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.598, 0.04, 0.798],
+        "at_m": [0.016, 0.045, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Standing inverted U in width-height plane. Stock 0.032 m. Crown centreline radius 0.283 m. Straight legs reach bottom."
+      }
+    ],
+    "winter": "Clear loose snow by hand.",
+    "wear": "Lock rub shows through the blue.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Furniture strip outside the cycle lane",
+      "per_100_m": 3
+    },
+    "ornament": {
+      "motif": "Two leaves and three enamel dots",
+      "where": "Outer crown",
+      "colors": [
+        "blue",
+        "leaf green",
+        "white"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "slotted-beam",
+    "sheet": "bikes",
+    "name": "Slotted timber bicycle beam",
+    "size_m": [1.04, 0.288, 0.34],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.06, 0.1, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.127],
+        "at_m": [0.0775, 0.1175, 0.008],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.905, 0.1, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.127],
+        "at_m": [0.9225, 0.1175, 0.008],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.04, 0.288, 0.1],
+        "at_m": [0, 0, 0.135],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Open shallow U channel with raised ends. Longitudinal skin is continuous beneath slots. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.052, 0.288, 0.105],
+        "at_m": [0, 0, 0.235],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Moulded slot divider; five wheel gaps between six dividers. Stock 0.032 m. Centreline radius 0.14 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.052, 0.288, 0.105],
+        "at_m": [0.1976, 0, 0.235],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Moulded slot divider; five wheel gaps between six dividers. Stock 0.032 m. Centreline radius 0.14 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.052, 0.288, 0.105],
+        "at_m": [0.3952, 0, 0.235],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Moulded slot divider; five wheel gaps between six dividers. Stock 0.032 m. Centreline radius 0.14 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.052, 0.288, 0.105],
+        "at_m": [0.5928, 0, 0.235],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Moulded slot divider; five wheel gaps between six dividers. Stock 0.032 m. Centreline radius 0.14 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.052, 0.288, 0.105],
+        "at_m": [0.7904, 0, 0.235],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Moulded slot divider; five wheel gaps between six dividers. Stock 0.032 m. Centreline radius 0.14 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.052, 0.288, 0.105],
+        "at_m": [0.988, 0, 0.235],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Moulded slot divider; five wheel gaps between six dividers. Stock 0.032 m. Centreline radius 0.14 m."
+      }
+    ],
+    "winter": "Open slots drain meltwater.",
+    "wear": "A red tip was repainted.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Lane furniture strip",
+      "per_100_m": 1
+    },
+    "ornament": {
+      "motif": "Red end caps and a maple twig",
+      "where": "Upturned ends and side rail",
+      "colors": [
+        "red",
+        "pale birch",
+        "white"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "five-dock",
+    "sheet": "bikes",
+    "name": "Five-bike share dock",
+    "size_m": [2.88, 0.29, 0.675],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [2.88, 0.29, 0.008],
+        "at_m": [0, 0, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Five-place base plate, flush edge."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.065, 0.065, 0.567],
+        "at_m": [0.12, 0.1, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Dock stem."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.175, 0.23, 0.1],
+        "at_m": [0.065, 0.025, 0.575],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Open top wheel socket with recessed latch. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.065, 0.065, 0.567],
+        "at_m": [0.68, 0.1, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Dock stem."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.175, 0.23, 0.1],
+        "at_m": [0.625, 0.025, 0.575],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Open top wheel socket with recessed latch. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.065, 0.065, 0.567],
+        "at_m": [1.24, 0.1, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Dock stem."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.175, 0.23, 0.1],
+        "at_m": [1.185, 0.025, 0.575],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Open top wheel socket with recessed latch. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.065, 0.065, 0.567],
+        "at_m": [1.8, 0.1, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Dock stem."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.175, 0.23, 0.1],
+        "at_m": [1.745, 0.025, 0.575],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Open top wheel socket with recessed latch. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.065, 0.065, 0.567],
+        "at_m": [2.36, 0.1, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Dock stem."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.175, 0.23, 0.1],
+        "at_m": [2.305, 0.025, 0.575],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Open top wheel socket with recessed latch. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      }
+    ],
+    "winter": "Brush snow out of each latch.",
+    "wear": "Paint has worn at the fork guides.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Station square or street furniture strip",
+      "per_100_m": 0.33
+    },
+    "ornament": {
+      "motif": "Alternating leaf dots",
+      "where": "Five docking heads",
+      "colors": [
+        "deep blue",
+        "green",
+        "yellow",
+        "white"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "rib-rack",
+    "sheet": "bikes",
+    "name": "Bent-rib cycle canopy",
+    "size_m": [3.04, 1.86, 2.78],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.09, 0.035, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.09, 1.75, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 1.76, 2.56],
+        "at_m": [0.107, 0.05, 0.008],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "High arch across depth with legs to both shoes. Stock 0.032 m. Centreline radius 0.93 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.78, 0.035, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.78, 1.75, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 1.76, 2.56],
+        "at_m": [0.797, 0.05, 0.008],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "High arch across depth with legs to both shoes. Stock 0.032 m. Centreline radius 0.93 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.47, 0.035, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.47, 1.75, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 1.76, 2.56],
+        "at_m": [1.487, 0.05, 0.008],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "High arch across depth with legs to both shoes. Stock 0.032 m. Centreline radius 0.93 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.16, 0.035, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.16, 1.75, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 1.76, 2.56],
+        "at_m": [2.177, 0.05, 0.008],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "High arch across depth with legs to both shoes. Stock 0.032 m. Centreline radius 0.93 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.85, 0.035, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.85, 1.75, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 1.76, 2.56],
+        "at_m": [2.867, 0.05, 0.008],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "High arch across depth with legs to both shoes. Stock 0.032 m. Centreline radius 0.93 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [3.04, 1.86, 0.24],
+        "at_m": [0, 0, 2.54],
+        "material": "pressed tin",
+        "hex": "#9dabb0",
+        "note": "Shallow single curve across depth. Keep edges low and centre high. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.35, 0.04, 0.75],
+        "at_m": [0.32, 0.42, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Standing inverted U in width-height plane. Stock 0.032 m. Crown centreline radius 0.159 m. Straight legs reach bottom."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.35, 0.04, 0.75],
+        "at_m": [0.98, 0.42, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Standing inverted U in width-height plane. Stock 0.032 m. Crown centreline radius 0.159 m. Straight legs reach bottom."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.35, 0.04, 0.75],
+        "at_m": [1.64, 0.42, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Standing inverted U in width-height plane. Stock 0.032 m. Crown centreline radius 0.159 m. Straight legs reach bottom."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.35, 0.04, 0.75],
+        "at_m": [2.3, 0.42, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Standing inverted U in width-height plane. Stock 0.032 m. Crown centreline radius 0.159 m. Straight legs reach bottom."
+      }
+    ],
+    "winter": "Tip roof melt away from wheel slots.",
+    "wear": "One rib has fresh green paint.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Cycle-street parking bay",
+      "per_100_m": 0.18
+    },
+    "ornament": {
+      "motif": "Dotted green vine",
+      "where": "Front roof binding and carved side rails",
+      "colors": [
+        "leaf green",
+        "white",
+        "deep blue"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "cargo-repair",
+    "sheet": "bikes",
+    "name": "Cargo bike repair bay",
+    "size_m": [3.05, 1.96, 3.39],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.12, 0.025, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.12, 1.86, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.039, 1.88, 3.14],
+        "at_m": [0.138, 0.04, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Very open gable-like arch across depth. Both feet to ground shoes. Stock 0.032 m. Centreline radius 1 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.03333, 0.025, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.03333, 1.86, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.039, 1.88, 3.14],
+        "at_m": [1.05133, 0.04, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Very open gable-like arch across depth. Both feet to ground shoes. Stock 0.032 m. Centreline radius 1 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.94667, 0.025, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.94667, 1.86, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.039, 1.88, 3.14],
+        "at_m": [1.96467, 0.04, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Very open gable-like arch across depth. Both feet to ground shoes. Stock 0.032 m. Centreline radius 1 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.86, 0.025, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.86, 1.86, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.039, 1.88, 3.14],
+        "at_m": [2.878, 0.04, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Very open gable-like arch across depth. Both feet to ground shoes. Stock 0.032 m. Centreline radius 1 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [3.05, 1.96, 0.27],
+        "at_m": [0, 0, 3.12],
+        "material": "woven ash splints",
+        "hex": "#bd905f",
+        "note": "Shallow single curve across depth. Keep edges low and centre high. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.25, 1.32, 1.98],
+        "at_m": [2.77, 0.64, 0.008],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Curved sewn side wind screen, flares behind the cargo bay. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.35, 0.038, 0.038],
+        "at_m": [0.5, 1.87, 1.49],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Tool rail pin-connected to outside ribs and wind screen."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.045, 0.028, 0.25],
+        "at_m": [1.85, 1.85, 1.25],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "One hanging tool silhouette."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.045, 0.028, 0.25],
+        "at_m": [2.03, 1.85, 1.25],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "One hanging tool silhouette."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.045, 0.028, 0.25],
+        "at_m": [2.21, 1.85, 1.25],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "One hanging tool silhouette."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.62, 0.35, 0],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.04, 0.04, 0.85],
+        "at_m": [2.64, 0.37, 0.008],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Pump body."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.22, 0.04, 0.04],
+        "at_m": [2.55, 0.37, 0.84],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Pump grip."
+      }
+    ],
+    "winter": "Clear a space at the pump before parking.",
+    "wear": "Tool sleeves are chipped.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Station square service edge",
+      "per_100_m": 0.17
+    },
+    "ornament": {
+      "motif": "Water lily and running enamel stems",
+      "where": "Pale sewn screen, fascia and pump grip",
+      "colors": [
+        "white",
+        "green",
+        "red",
+        "deep blue"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "wall-lamp",
+    "sheet": "lamps",
+    "name": "Wall bracket lamp",
+    "size_m": [1.565, 0.56, 4.08],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.46, 0.1, 0.008],
+        "at_m": [0, 0.19, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Ground shoe for demonstration wall."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.05, 0.05, 4.072],
+        "at_m": [0.045, 0.23, 0.008],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.05, 0.05, 4.072],
+        "at_m": [0.36, 0.23, 0.008],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.46, 0.075, 4.072],
+        "at_m": [0, 0.19, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Thin clapboard sample in standing frame, horizontal seams. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.905, 0.047, 0.047],
+        "at_m": [0.42, 0.22, 3.62],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim arm above curved leaf brace."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.88, 0.05, 0.63],
+        "at_m": [0.405, 0.22, 3.03],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Wall brace curls toward the arm. Stock 0.032 m. Centreline radius 0.64 m."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.042, 0.042, 0.33],
+        "at_m": [1.235, 0.227, 3.34],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Shade hanger."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.55, 0.56, 0.24],
+        "at_m": [1.015, 0, 3.12],
+        "material": "white enamel steel",
+        "hex": "#ede7d4",
+        "note": "Opaque spun hood with open base. Taper upward to a short neck. Recess the optic 0.04 m above the lowest rim."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.187, 0.1904, 0.008],
+        "at_m": [1.1965, 0.1848, 3.16],
+        "material": "recessed amber diffuser",
+        "hex": "#e6b369",
+        "note": "Downward optic inside a black cellular baffle."
+      }
+    ],
+    "light": {
+      "height_m": 3.12,
+      "colour_k": 2700,
+      "shielded": true
+    },
+    "winter": "Keep the hood out of roof slide paths.",
+    "wear": "Enamel dots survive along the arm.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Shopfront wall over frontage strip",
+      "per_100_m": 1.4
+    },
+    "ornament": {
+      "motif": "Maple-leaf casting, pale hare and enamel blossoms",
+      "where": "Fine wall bracket",
+      "colors": [
+        "green",
+        "white",
+        "yellow"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "cedar-pendant",
+    "sheet": "lamps",
+    "name": "Timber post with copper pendant",
+    "size_m": [1.42, 0.58, 3.97],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0, 0.25, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.062, 0.062, 3.962],
+        "at_m": [0.008, 0.257, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.14, 0.04, 0.04],
+        "at_m": [0.04, 0.264, 3.69],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Narrow timber yardarm."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.99, 0.04, 0.64],
+        "at_m": [0.045, 0.263, 3.09],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Upturned brace in width-height plane. Stock 0.032 m. Centreline radius 0.8 m."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.046, 0.046, 0.35],
+        "at_m": [1.11, 0.266, 3.36],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Shade hanger."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.58, 0.58, 0.245],
+        "at_m": [0.84, 0, 3.13],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Opaque spun hood with open base. Taper upward to a short neck. Recess the optic 0.04 m above the lowest rim."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.1972, 0.1972, 0.008],
+        "at_m": [1.0314, 0.1914, 3.17],
+        "material": "recessed amber diffuser",
+        "hex": "#e6b369",
+        "note": "Downward optic inside a black cellular baffle."
+      }
+    ],
+    "light": {
+      "height_m": 3.13,
+      "colour_k": 2700,
+      "shielded": true
+    },
+    "winter": "Brush salt from the shoe.",
+    "wear": "A light scarf repair shows above the brace.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Main street furniture strip",
+      "per_100_m": 1.3
+    },
+    "ornament": {
+      "motif": "Scraped songbird and red enamel dots",
+      "where": "Blue shade rim and curved arm",
+      "colors": [
+        "blue",
+        "red",
+        "white"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "iron-swan",
+    "sheet": "lamps",
+    "name": "Cast iron swan-neck lamp",
+    "size_m": [1.265, 0.58, 4],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.1, 0.103, 0.008],
+        "at_m": [0, 0.235, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.07, 0.07, 3.6],
+        "at_m": [0.015, 0.247, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Fine round mast."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.015, 0.045, 0.6],
+        "at_m": [0.026, 0.26, 3.4],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Swan neck curls down over the shade at the right. Stock 0.032 m. Centreline radius 0.46 m."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.045, 0.045, 0.16],
+        "at_m": [0.961, 0.269, 3.44],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Hood socket."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.58, 0.58, 0.21],
+        "at_m": [0.685, 0, 3.24],
+        "material": "white enamel steel",
+        "hex": "#ede7d4",
+        "note": "Opaque spun hood with open base. Taper upward to a short neck. Recess the optic 0.04 m above the lowest rim."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.1972, 0.1972, 0.008],
+        "at_m": [0.8764, 0.1914, 3.28],
+        "material": "recessed amber diffuser",
+        "hex": "#e6b369",
+        "note": "Downward optic inside a black cellular baffle."
+      }
+    ],
+    "light": {
+      "height_m": 3.24,
+      "colour_k": 2700,
+      "shielded": true
+    },
+    "winter": "Easy to sweep under the shoe.",
+    "wear": "The green paint is rubbed on the hook.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Square edge or wider quay",
+      "per_100_m": 0.9
+    },
+    "ornament": {
+      "motif": "Green vine, pale beaver and white enamel dots",
+      "where": "Under the curved neck",
+      "colors": [
+        "verdigris",
+        "white",
+        "deep blue"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "lane-pendant",
+    "sheet": "lamps",
+    "name": "Lane wire pendant",
+    "size_m": [2.978, 0.555, 3.98],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0, 0.24, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.05, 0.05, 3.972],
+        "at_m": [0.013, 0.25, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.903, 0.24, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.05, 0.05, 3.972],
+        "at_m": [2.916, 0.25, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [2.892, 0.014, 0.24],
+        "at_m": [0.043, 0.275, 3.52],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slack lane wire. Ends high, centre low in width-height plane. Stock 0.011 m. Centreline radius 4.6 m."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.042, 0.042, 0.22],
+        "at_m": [1.467, 0.26, 3.31],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Pendant hanger."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.52, 0.555, 0.24],
+        "at_m": [1.229, 0, 3.08],
+        "material": "yellow enamel steel",
+        "hex": "#dfad46",
+        "note": "Opaque spun hood with open base. Taper upward to a short neck. Recess the optic 0.04 m above the lowest rim."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.1768, 0.1887, 0.008],
+        "at_m": [1.4006, 0.18315, 3.12],
+        "material": "recessed amber diffuser",
+        "hex": "#e6b369",
+        "note": "Downward optic inside a black cellular baffle."
+      }
+    ],
+    "light": {
+      "height_m": 3.08,
+      "colour_k": 2700,
+      "shielded": true
+    },
+    "winter": "Keep both feet outside the ploughed strip.",
+    "wear": "The blue is chalking in the sun.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Narrow lane furniture strips",
+      "per_100_m": 1
+    },
+    "ornament": {
+      "motif": "Flying bird and yellow rail dots",
+      "where": "Deep shade and its rim",
+      "colors": [
+        "yellow",
+        "white",
+        "charcoal"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "river-amber",
+    "sheet": "lamps",
+    "name": "Low amber river path light",
+    "size_m": [0.58, 0.42, 0.96],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.13, 0.13, 0.008],
+        "at_m": [0, 0.15, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.055, 0.055, 0.8],
+        "at_m": [0.024, 0.184, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Short folded steel tube."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.44, 0.055, 0.21],
+        "at_m": [0.035, 0.184, 0.75],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Curled arm in width-height plane. Stock 0.032 m. Centreline radius 0.15 m."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.042, 0.042, 0.045],
+        "at_m": [0.354, 0.19, 0.84],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Shade socket."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.42, 0.42, 0.17],
+        "at_m": [0.16, 0, 0.69],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Opaque spun hood with open base. Taper upward to a short neck. Recess the optic 0.04 m above the lowest rim."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.1428, 0.1428, 0.008],
+        "at_m": [0.2986, 0.1386, 0.73],
+        "material": "recessed amber diffuser",
+        "hex": "#e6b369",
+        "note": "Downward optic inside a black cellular baffle."
+      }
+    ],
+    "light": {
+      "height_m": 0.69,
+      "colour_k": 2700,
+      "shielded": true
+    },
+    "winter": "Hand clear with space for the hood.",
+    "wear": "Scrape on the outer hood edge.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Inland edge of a lit river path",
+      "per_100_m": 2
+    },
+    "ornament": {
+      "motif": "Eel scrape, with white foam dots",
+      "where": "Low hood exterior",
+      "colors": [
+        "deep blue",
+        "pale cream",
+        "amber"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "banded-bollard",
+    "sheet": "edges",
+    "name": "Tapered enamel bollard",
+    "size_m": [0.304, 0.304, 0.94],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.092, 0.092, 0.008],
+        "at_m": [0.106, 0.106, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.062, 0.062, 0.912],
+        "at_m": [0.12, 0.12, 0.008],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.304, 0.304, 0.912],
+        "at_m": [0, 0, 0.028],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Tapered hollow canoe-shaped bollard. The blue inner skin narrows to 0.09 m at base then opens to full width. Leave its upper lip open. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.1, 0.94],
+        "at_m": [0.06, 0.11, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender outer ash rib from shoe to rounded lip. Stock 0.032 m. Centreline radius 0.47 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.1, 0.94],
+        "at_m": [0.212, 0.11, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender outer ash rib from shoe to rounded lip. Stock 0.032 m. Centreline radius 0.47 m."
+      }
+    ],
+    "winter": "Leave a clear opening for the plough.",
+    "wear": "Front enamel scuffed by handlebars.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Lane mouth furniture strip",
+      "per_100_m": 2
+    },
+    "ornament": {
+      "motif": "Maple spray and enamel dew",
+      "where": "Tapered top and outer skin",
+      "colors": [
+        "deep blue",
+        "white",
+        "green"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "stone-planter",
+    "sheet": "edges",
+    "name": "Sewn birch planter",
+    "size_m": [1.24, 0.8, 0.52],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.008, 0.008, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.092],
+        "at_m": [0.0255, 0.0255, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.008, 0.717, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.092],
+        "at_m": [0.0255, 0.7345, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.157, 0.008, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.092],
+        "at_m": [1.1745, 0.0255, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.157, 0.717, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.092],
+        "at_m": [1.1745, 0.7345, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.24, 0.8, 0.44],
+        "at_m": [0, 0, 0.08],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Rounded rectangular open shell. Model as perimeter only, with no infill. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.04, 0.48],
+        "at_m": [0.06, 0.08, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Tapered basket rib rising outwards to rim. Stock 0.032 m. Centreline radius 0.37 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.04, 0.48],
+        "at_m": [0.06, 0.69, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Tapered basket rib rising outwards to rim. Stock 0.032 m. Centreline radius 0.37 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.04, 0.48],
+        "at_m": [1.148, 0.08, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Tapered basket rib rising outwards to rim. Stock 0.032 m. Centreline radius 0.37 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.04, 0.48],
+        "at_m": [1.148, 0.69, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Tapered basket rib rising outwards to rim. Stock 0.032 m. Centreline radius 0.37 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [1.15, 0.71, 0.008],
+        "at_m": [0.045, 0.045, 0.08],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Drainage pan."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.05, 0.62, 0.34],
+        "at_m": [0.095, 0.09, 0.088],
+        "material": "soil and planting",
+        "hex": "#64674e",
+        "note": "Planting fill. Stems are separate scene props."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.24, 0.8, 0.032],
+        "at_m": [0, 0, 0.488],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Continuous rounded rectangular split rail. Four 0.12 m radius corners. Stock 0.032 m."
+      }
+    ],
+    "winter": "Leave roots under a light mulch.",
+    "wear": "Re-stitching shows along an end seam.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Back-lane planting strip",
+      "per_100_m": 4
+    },
+    "ornament": {
+      "motif": "Blueberries and white leaves",
+      "where": "Pale outside face and brown seam band",
+      "colors": [
+        "white",
+        "blue",
+        "cinnamon",
+        "leaf green"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "round-tree-guard",
+    "sheet": "edges",
+    "name": "Round iron tree guard",
+    "size_m": [0.878, 0.86, 1.21],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.7815, 0.3925, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.028, 0.028, 1.202],
+        "at_m": [0.805, 0.416, 0.008],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.5915, 0.72159, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.028, 0.028, 1.202],
+        "at_m": [0.615, 0.74509, 0.008],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.2115, 0.72159, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.028, 0.028, 1.202],
+        "at_m": [0.235, 0.74509, 0.008],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.0215, 0.3925, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.028, 0.028, 1.202],
+        "at_m": [0.045, 0.416, 0.008],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.2115, 0.06341, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.028, 0.028, 1.202],
+        "at_m": [0.235, 0.08691, 0.008],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.5915, 0.06341, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.028, 0.028, 1.202],
+        "at_m": [0.615, 0.08691, 0.008],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.878, 0.86, 0.036],
+        "at_m": [0, 0, 0.29],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Closed horizontal iron ring, outside radii 0.439 and 0.43 m. Stock 0.028 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.878, 0.86, 0.036],
+        "at_m": [0, 0, 1.174],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Closed horizontal iron ring, outside radii 0.439 and 0.43 m. Stock 0.028 m."
+      }
+    ],
+    "winter": "Leave a clear snow gap at the trunk.",
+    "wear": "One white dot was repainted.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Tree pit in furniture strip",
+      "per_100_m": 3
+    },
+    "ornament": {
+      "motif": "Trail of enamel leaves",
+      "where": "Upper rail and three upright knots",
+      "colors": [
+        "leaf green",
+        "yellow",
+        "blue"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "three-stream-bin",
+    "sheet": "edges",
+    "name": "Three-stream waste bin",
+    "size_m": [1.25, 0.592, 1.11],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.008, 0.008, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.892],
+        "at_m": [0.0255, 0.0255, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.008, 0.509, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.892],
+        "at_m": [0.0255, 0.5265, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.167, 0.008, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.892],
+        "at_m": [1.1845, 0.0255, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.167, 0.509, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.892],
+        "at_m": [1.1845, 0.5265, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.25, 0.592, 0.83],
+        "at_m": [0, 0, 0.09],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Rounded rectangular open shell. Model as perimeter only, with no infill. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "plate",
+        "size_m": [1.16, 0.502, 0.008],
+        "at_m": [0.045, 0.045, 0.09],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Drain tray."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.39667, 0.576, 0.23],
+        "at_m": [0.018, 0.008, 0.88],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Hinged slope rises to rear. 0.008 m enamel plate with central 0.14 x 0.09 m opening."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.39667, 0.576, 0.23],
+        "at_m": [0.43467, 0.008, 0.88],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Hinged slope rises to rear. 0.008 m enamel plate with central 0.14 x 0.09 m opening."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.39667, 0.576, 0.23],
+        "at_m": [0.85133, 0.008, 0.88],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Hinged slope rises to rear. 0.008 m enamel plate with central 0.14 x 0.09 m opening."
+      }
+    ],
+    "winter": "Hinges open from the cleared side.",
+    "wear": "One seam has bright fresh cord.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Market furniture strip",
+      "per_100_m": 1.5
+    },
+    "ornament": {
+      "motif": "Scraped beaver and a dotted stem",
+      "where": "Front skin under three enamel ports",
+      "colors": [
+        "cinnamon",
+        "green",
+        "red",
+        "deep blue",
+        "cream"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "grit-chest",
+    "sheet": "edges",
+    "name": "Grit chest with scoop and shovel",
+    "size_m": [1.385, 1.19, 1.37],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.008, 0.008, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.742],
+        "at_m": [0.0255, 0.0255, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.008, 0.947, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.742],
+        "at_m": [0.0255, 0.9645, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.082, 0.008, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.742],
+        "at_m": [1.0995, 0.0255, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.082, 0.947, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.742],
+        "at_m": [1.0995, 0.9645, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.165, 1.03, 0.68],
+        "at_m": [0, 0, 0.08],
+        "material": "woven ash splints",
+        "hex": "#bd905f",
+        "note": "Rounded rectangular open shell. Model as perimeter only, with no infill. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.96, 1.21],
+        "at_m": [0.04, 0.04, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Long basket rib sweeps from the shoe into the propped lid. Outer bend supports the woven side. Stock 0.032 m. Centreline radius 0.56 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.032, 0.96, 1.21],
+        "at_m": [1.095, 0.04, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Long basket rib sweeps from the shoe into the propped lid. Outer bend supports the woven side. Stock 0.032 m. Centreline radius 0.56 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.045, 0.91, 0.52],
+        "at_m": [0.06, 0.06, 0.09],
+        "material": "soil and planting",
+        "hex": "#64674e",
+        "note": "Grit fill inside open chest."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.165, 0.36, 0.67],
+        "at_m": [0, 0.83, 0.7],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Lid arcs up and back, hinge edge at bottom. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.16, 0.19, 0.022],
+        "at_m": [0.51, 0.28, 0.603],
+        "material": "pressed tin",
+        "hex": "#9dabb0",
+        "note": "Scoop bowl rests in grit."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.036, 0.22, 0.04],
+        "at_m": [0.565, 0.46, 0.612],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Scoop grip."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.26, 0.32, 0.31],
+        "at_m": [1.125, 0.11, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Snow shovel blade, ground edge forward."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.055, 0.32, 0.92],
+        "at_m": [1.195, 0.35, 0.25],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Shovel shaft inclines toward chest. Stock 0.032 m. Centreline radius 1.4 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.145, 0.07, 0.09],
+        "at_m": [1.15, 0.63, 1.12],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "D-grip in width-height plane, radius 0.06 m."
+      }
+    ],
+    "winter": "Refill after storms.",
+    "wear": "Scoop has a bright new handle.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Station or lane service edge",
+      "per_100_m": 0.5
+    },
+    "ornament": {
+      "motif": "Blueberry sprigs with red woven stripe",
+      "where": "Lip, hood lining and scoop grip",
+      "colors": [
+        "red",
+        "blue",
+        "cinnamon",
+        "white"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "low-fountain",
+    "sheet": "water-and-play",
+    "name": "Drinking fountain with low bowl",
+    "size_m": [0.87, 0.49, 1.18],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.095, 0.092, 0.008],
+        "at_m": [0.185, 0.18, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.058, 0.058, 0.922],
+        "at_m": [0.2, 0.192, 0.008],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.32, 0.394, 0.8],
+        "at_m": [0.065, 0.048, 0.022],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Sewn jacket tapered to slim foot, with split edge rail. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.46, 0.49, 0.12],
+        "at_m": [0, 0, 0.8],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Open shallow enamel bowl. Thin rolled rim and concave top."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.45, 0.36, 0.1],
+        "at_m": [0.42, 0.08, 0.54],
+        "material": "white enamel steel",
+        "hex": "#ede7d4",
+        "note": "Open shallow enamel bowl. Thin rolled rim and concave top."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.45, 0.04, 0.04],
+        "at_m": [0.24, 0.2, 0.53],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Cantilever tube for accessible bowl."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.23, 0.044, 0.28],
+        "at_m": [0.12, 0.19, 0.9],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Curved high tap in width-height plane, tube 0.032 m. Stock 0.032 m. Centreline radius 0.11 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.31, 0.032, 0.15],
+        "at_m": [0.28, 0.2, 0.63],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Lower curving tap, outlet right. Stock 0.032 m. Centreline radius 0.15 m."
+      }
+    ],
+    "winter": "Drain both branches before frost.",
+    "wear": "Hand-polished white rims.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Quay furniture strip",
+      "per_100_m": 0.33
+    },
+    "ornament": {
+      "motif": "Water lily outlined in white",
+      "where": "Dark blue body and under bowl rims",
+      "colors": [
+        "ultramarine",
+        "white",
+        "green"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "pump-rill",
+    "sheet": "water-and-play",
+    "name": "Hand pump and play rill",
+    "size_m": [1.02, 2, 1.23],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.1, 0.25, 0.008],
+        "at_m": [0.43, 1.75, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.08, 0.08, 0.93],
+        "at_m": [0.44, 1.77, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Hand pump column."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.22, 0.22, 0.69],
+        "at_m": [0.37, 1.71, 0.1],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Thin decorative shroud only. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.43, 0.06, 0.42],
+        "at_m": [0.47, 1.77, 0.81],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Lever arcs right from pump pin. Stock 0.032 m. Centreline radius 0.26 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.1, 0.43, 0.18],
+        "at_m": [0.428, 1.41, 0.58],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Spout curves toward front in depth-height plane. Stock 0.032 m. Centreline radius 0.16 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.02, 1.7, 0.14],
+        "at_m": [0, 0, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Shallow open S-bend rill, width of wetted lane 0.35 m. Centreline x from 0.35 at front to 0.67 at mid-depth to 0.47 near pump. Two lips, thin pan. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      }
+    ],
+    "winter": "Drain rill and isolate pump.",
+    "wear": "Hands have polished the lever.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Commons play edge",
+      "per_100_m": 0.2
+    },
+    "ornament": {
+      "motif": "Water lily pads and dotted ripples",
+      "where": "Pump jacket and blue rill lip",
+      "colors": [
+        "deep blue",
+        "green",
+        "white",
+        "cinnamon"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "log-climber",
+    "sheet": "water-and-play",
+    "name": "Pinned ash climbing frame",
+    "size_m": [1.38, 1.27, 1.235],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.02, 0, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.02, 1.195, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 1.23, 1.227],
+        "at_m": [0.02, 0.02, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Inverted open A-frame in depth-height plane. Two splayed legs and rounded top. Stock 0.032 m. Centreline radius 0.52 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.305, 0, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.305, 1.195, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.04, 1.23, 1.227],
+        "at_m": [1.305, 0.02, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Inverted open A-frame in depth-height plane. Two splayed legs and rounded top. Stock 0.032 m. Centreline radius 0.52 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.33, 0.036, 0.065],
+        "at_m": [0.025, 0.117, 0.24],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Lightly bowed climbing rung, width-height plane, pinned at both ends. Stock 0.036 m. Centreline radius 2.8 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.33, 0.036, 0.065],
+        "at_m": [0.025, 1.117, 0.24],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Lightly bowed climbing rung, width-height plane, pinned at both ends. Stock 0.036 m. Centreline radius 2.8 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.33, 0.036, 0.065],
+        "at_m": [0.025, 0.225, 0.465],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Lightly bowed climbing rung, width-height plane, pinned at both ends. Stock 0.036 m. Centreline radius 2.8 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.33, 0.036, 0.065],
+        "at_m": [0.025, 1.009, 0.465],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Lightly bowed climbing rung, width-height plane, pinned at both ends. Stock 0.036 m. Centreline radius 2.8 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.33, 0.036, 0.065],
+        "at_m": [0.025, 0.333, 0.69],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Lightly bowed climbing rung, width-height plane, pinned at both ends. Stock 0.036 m. Centreline radius 2.8 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.33, 0.036, 0.065],
+        "at_m": [0.025, 0.901, 0.69],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Lightly bowed climbing rung, width-height plane, pinned at both ends. Stock 0.036 m. Centreline radius 2.8 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.33, 0.036, 0.065],
+        "at_m": [0.025, 0.441, 0.915],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Lightly bowed climbing rung, width-height plane, pinned at both ends. Stock 0.036 m. Centreline radius 2.8 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.33, 0.036, 0.065],
+        "at_m": [0.025, 0.793, 0.915],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Lightly bowed climbing rung, width-height plane, pinned at both ends. Stock 0.036 m. Centreline radius 2.8 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.38, 0.04, 0.04],
+        "at_m": [0, 0.615, 1.195],
+        "material": "yellow enamel steel",
+        "hex": "#dfad46",
+        "note": "Yellow-capped ash ridge tie."
+      }
+    ],
+    "winter": "Sweep all rungs after snowfall.",
+    "wear": "A blue rung has been replaced.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Commons play surface",
+      "per_100_m": 0.2
+    },
+    "ornament": {
+      "motif": "Leaf dots on cap ends",
+      "where": "Outer faces and woven side insert",
+      "colors": [
+        "green",
+        "red",
+        "blue",
+        "white"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "rope-swing",
+    "sheet": "water-and-play",
+    "name": "Single rope swing",
+    "size_m": [1.81, 1.32, 1.88],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.025, 0, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.025, 1.245, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.042, 1.28, 1.872],
+        "at_m": [0.025, 0.02, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Paired legs curve into a rounded arch across depth. Stock 0.032 m. Centreline radius 0.72 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.735, 0, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.735, 1.245, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.042, 1.28, 1.872],
+        "at_m": [1.735, 0.02, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Paired legs curve into a rounded arch across depth. Stock 0.032 m. Centreline radius 0.72 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.81, 0.086, 0.055],
+        "at_m": [0, 0.617, 1.825],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Narrow crossbar."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.011, 0.011, 1.41],
+        "at_m": [0.63, 0.655, 0.42],
+        "material": "waxed cord",
+        "hex": "#ead4a9",
+        "note": "Swing rope."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.011, 0.011, 1.41],
+        "at_m": [1.17, 0.655, 0.42],
+        "material": "waxed cord",
+        "hex": "#ead4a9",
+        "note": "Swing rope."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.77, 0.3, 0.008],
+        "at_m": [0.52, 0.51, 0.412],
+        "material": "woven ash splints",
+        "hex": "#bd905f",
+        "note": "Splint weave stretched between rails. Draw over-under texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.77, 0.032, 0.032],
+        "at_m": [0.52, 0.51, 0.38],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Front split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.77, 0.032, 0.032],
+        "at_m": [0.52, 0.778, 0.38],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Back split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.032, 0.3, 0.032],
+        "at_m": [0.52, 0.51, 0.38],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "End split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.032, 0.3, 0.032],
+        "at_m": [1.258, 0.51, 0.38],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "End split rail."
+      }
+    ],
+    "winter": "Brush slush off the woven seat.",
+    "wear": "Dots are scuffed near the shoes.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Block park play surface",
+      "per_100_m": 0.2
+    },
+    "ornament": {
+      "motif": "White and red flower dots",
+      "where": "Fine blue arch and seat edge",
+      "colors": [
+        "deep blue",
+        "red",
+        "white"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "hockey-goal",
+    "sheet": "water-and-play",
+    "name": "Hockey goal and stick rack",
+    "size_m": [1.5425, 0.57, 1.41],
+    "parts": [
+      {
+        "shape": "bent rib",
+        "size_m": [1.2525, 0.038, 1.04],
+        "at_m": [0, 0, 0],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Standing inverted U in width-height plane. Stock 0.035 m. Crown centreline radius 0.60875 m. Straight legs reach bottom."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.036, 0.57, 0.036],
+        "at_m": [0, 0, 0],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Ground runner."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.036, 0.57, 0.036],
+        "at_m": [1.2165, 0, 0],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Ground runner."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.2525, 0.036, 0.036],
+        "at_m": [0, 0.534, 0],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Rear rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.2525, 0.552, 0.99],
+        "at_m": [0, 0.018, 0.032],
+        "material": "waxed cord",
+        "hex": "#ead4a9",
+        "note": "Net drape. Width rectangle slopes from front top to rear runner. Model side return in same thin sheet with visible knots."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.31, 0.525, 0.77],
+        "at_m": [1.2325, 0.015, 0.033],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Sewn side cheek that narrows at its top. Engrave loon in pale birch. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.32, 0.036, 0.032],
+        "at_m": [1.2225, 0.01, 0.3],
+        "material": "white enamel steel",
+        "hex": "#ede7d4",
+        "note": "Stick holder at goal side."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.32, 0.036, 0.032],
+        "at_m": [1.2225, 0.01, 0.65],
+        "material": "white enamel steel",
+        "hex": "#ede7d4",
+        "note": "Stick holder at goal side."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.022, 0.022, 1.15],
+        "at_m": [1.2925, 0.017, 0.18],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Stick shaft threaded through holder."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.08, 0.023, 0.09],
+        "at_m": [1.2925, 0.017, 1.32],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Upswept stick blade. Stock 0.032 m. Centreline radius 0.06 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.022, 0.022, 1.15],
+        "at_m": [1.3575, 0.017, 0.18],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Stick shaft threaded through holder."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.08, 0.023, 0.09],
+        "at_m": [1.3575, 0.017, 1.32],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Upswept stick blade. Stock 0.032 m. Centreline radius 0.06 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.022, 0.022, 1.15],
+        "at_m": [1.4225, 0.017, 0.18],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Stick shaft threaded through holder."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.08, 0.023, 0.09],
+        "at_m": [1.4225, 0.017, 1.32],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Upswept stick blade. Stock 0.032 m. Centreline radius 0.06 m."
+      }
+    ],
+    "winter": "Move to the lane edge before clearing.",
+    "wear": "White flecks show through chipped red.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Quiet lane edge or rink",
+      "per_100_m": 1
+    },
+    "ornament": {
+      "motif": "Loon etching and paired white dots",
+      "where": "Red side rail and stick holder",
+      "colors": [
+        "red",
+        "white",
+        "pale ash"
+      ]
+    },
+    "thinnest_mm": 22
+  },
+  {
+    "id": "canvas-market",
+    "sheet": "stalls",
+    "name": "Canvas market stall",
+    "size_m": [2.06, 1.11, 2.16],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.06, 0.04, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.06, 0.995, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.038, 1, 2.01],
+        "at_m": [0.077, 0.055, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Open ash arch across depth. Tight overhead ribs under canvas and slim legs. Stock 0.032 m. Centreline radius 0.63 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.69, 0.04, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.69, 0.995, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.038, 1, 2.01],
+        "at_m": [0.707, 0.055, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Open ash arch across depth. Tight overhead ribs under canvas and slim legs. Stock 0.032 m. Centreline radius 0.63 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.32, 0.04, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.32, 0.995, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.038, 1, 2.01],
+        "at_m": [1.337, 0.055, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Open ash arch across depth. Tight overhead ribs under canvas and slim legs. Stock 0.032 m. Centreline radius 0.63 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.95, 0.04, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.95, 0.995, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.038, 1, 2.01],
+        "at_m": [1.967, 0.055, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Open ash arch across depth. Tight overhead ribs under canvas and slim legs. Stock 0.032 m. Centreline radius 0.63 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2.06, 1.11, 0.17],
+        "at_m": [0, 0, 1.99],
+        "material": "striped canvas",
+        "hex": "#d1b17e",
+        "note": "Shallow single curve across depth. Keep edges low and centre high. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.84, 0.79, 0.64],
+        "at_m": [0.11, 0.16, 0.07],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Rounded rectangular open shell. Model as perimeter only, with no infill. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "plate",
+        "size_m": [1.9, 0.85, 0.012],
+        "at_m": [0.08, 0.13, 0.71],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Vendor counter board."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.38, 0.31, 0.12],
+        "at_m": [0.18, 0.18, 0.722],
+        "material": "soil and planting",
+        "hex": "#64674e",
+        "note": "Tray of produce as a texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.38, 0.31, 0.12],
+        "at_m": [0.76, 0.18, 0.722],
+        "material": "soil and planting",
+        "hex": "#64674e",
+        "note": "Tray of produce as a texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.38, 0.31, 0.12],
+        "at_m": [1.34, 0.18, 0.722],
+        "material": "soil and planting",
+        "hex": "#64674e",
+        "note": "Tray of produce as a texture."
+      }
+    ],
+    "winter": "Unlace canvas under snow load.",
+    "wear": "One awning hem was re-laced.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Covered market pitch",
+      "per_100_m": 2
+    },
+    "ornament": {
+      "motif": "Arrow bands, a hare and flower dots",
+      "where": "Awning edge and sewn counter skin",
+      "colors": [
+        "yellow",
+        "green",
+        "deep blue",
+        "white"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "paper-coffee",
+    "sheet": "stalls",
+    "name": "Newspaper and coffee kiosk",
+    "size_m": [1.52, 1.215, 2.335],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.008, 0.008, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 1.867],
+        "at_m": [0.0255, 0.0255, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.008, 1.072, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 1.867],
+        "at_m": [0.0255, 1.0895, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.317, 0.008, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 1.867],
+        "at_m": [1.3345, 0.0255, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.317, 1.072, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 1.867],
+        "at_m": [1.3345, 1.0895, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.4, 1.095, 0.72],
+        "at_m": [0.06, 0.06, 0.07],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Lower wall curves into thin round corners. Open interior. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.4, 0.555, 1.085],
+        "at_m": [0.06, 0.6, 0.79],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Back wall wrapped around the sides, clear serving opening in front. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.36, 0.008, 0.97],
+        "at_m": [0.09, 0.112, 0.79],
+        "material": "glass",
+        "hex": "#91b6bb",
+        "note": "Left window, narrow frame in texture."
+      },
+      {
+        "shape": "plate",
+        "size_m": [1.52, 0.46, 0.012],
+        "at_m": [0, 0, 0.78],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Serving shelf."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.45, 0.21, 0.04],
+        "at_m": [0.15, 0.12, 0.792],
+        "material": "white enamel steel",
+        "hex": "#ede7d4",
+        "note": "Blank folded newspapers."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.22, 0.22, 0.38],
+        "at_m": [0.85, 0.21, 0.792],
+        "material": "copper",
+        "hex": "#a26b52",
+        "note": "Coffee urn."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.52, 1.215, 0.47],
+        "at_m": [0, 0, 1.865],
+        "material": "pressed tin",
+        "hex": "#9dabb0",
+        "note": "Thin rounded pressed roof with raised central light well. Cap is opaque."
+      }
+    ],
+    "winter": "Clear snow off the serving shelf.",
+    "wear": "Urn handle darkens with use.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Metro square shop edge",
+      "per_100_m": 0.65
+    },
+    "ornament": {
+      "motif": "Etched maple sprig and red dot track",
+      "where": "Curved kiosk skin under the tin cap",
+      "colors": [
+        "vermilion",
+        "white",
+        "pale birch",
+        "green"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "chip-trike",
+    "sheet": "stalls",
+    "name": "Chip wagon tricycle",
+    "size_m": [1.57, 0.69, 1.59],
+    "parts": [
+      {
+        "shape": "cylinder",
+        "size_m": [0.43, 0.035, 0.43],
+        "at_m": [0, 0.345, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Spoked wheel. Axis depth, rim circumference, spokes in texture."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.43, 0.035, 0.43],
+        "at_m": [1.09, 0.02, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Spoked wheel. Axis depth, rim circumference, spokes in texture."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.43, 0.035, 0.43],
+        "at_m": [1.09, 0.635, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Spoked wheel. Axis depth, rim circumference, spokes in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.24, 0.045, 0.045],
+        "at_m": [0.19, 0.345, 0.19],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Cycle spine."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.045, 0.65, 0.045],
+        "at_m": [1.28, 0.018, 0.195],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Cargo axle."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.21, 0.043, 0.52],
+        "at_m": [0.2, 0.345, 0.2],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Front fork curls into handle stem. Stock 0.032 m. Centreline radius 0.31 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.063, 0.26, 0.035],
+        "at_m": [0.36, 0.215, 0.7],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Handlebar."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.14, 0.04],
+        "at_m": [0.56, 0.275, 0.54],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Pedal saddle."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.036, 0.036, 0.34],
+        "at_m": [0.6, 0.345, 0.22],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Seat stem."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.9, 0.69, 0.58],
+        "at_m": [0.67, 0, 0.24],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Curled cargo pod with chip counter recessed into its top opening. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.028, 0.028, 0.67],
+        "at_m": [0.69, 0.04, 0.8],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.028, 0.028, 0.67],
+        "at_m": [0.69, 0.61, 0.8],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.028, 0.028, 0.67],
+        "at_m": [1.51, 0.04, 0.8],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.028, 0.028, 0.67],
+        "at_m": [1.51, 0.61, 0.8],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.92, 0.69, 0.13],
+        "at_m": [0.65, 0, 1.46],
+        "material": "striped canvas",
+        "hex": "#d1b17e",
+        "note": "Striped shallow canopy. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      }
+    ],
+    "winter": "Keep the canvas dry between shifts.",
+    "wear": "Paint has worn on the pod corners.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Market or station food pitch",
+      "per_100_m": 0.5
+    },
+    "ornament": {
+      "motif": "Striped canopy and pale beaver",
+      "where": "Red cargo pod and woven awning",
+      "colors": [
+        "vermilion",
+        "white",
+        "deep blue",
+        "yellow"
+      ]
+    },
+    "thinnest_mm": 28
+  },
+  {
+    "id": "flower-barrow",
+    "sheet": "stalls",
+    "name": "Flower barrow",
+    "size_m": [1.122, 0.63, 1.098],
+    "parts": [
+      {
+        "shape": "cylinder",
+        "size_m": [0.51, 0.033, 0.51],
+        "at_m": [0.12, 0, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Thin spoked wheel with tire. Axis depth."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.51, 0.033, 0.51],
+        "at_m": [0.12, 0.597, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Thin spoked wheel with tire. Axis depth."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.63, 0.04],
+        "at_m": [0.35, 0, 0.235],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Axle."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.792, 0.584, 0.24],
+        "at_m": [0.025, 0.023, 0.26],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Open barrow tray, curve bow up at front. Split blue rim and floor. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.532, 0.04, 0.26],
+        "at_m": [0.59, 0.09, 0.4],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Upswept handle. Stock 0.032 m. Centreline radius 0.46 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.2, 0.042, 0.47],
+        "at_m": [0.64, 0.09, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Curved parking leg. Stock 0.032 m. Centreline radius 0.39 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.532, 0.04, 0.26],
+        "at_m": [0.59, 0.5, 0.4],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Upswept handle. Stock 0.032 m. Centreline radius 0.46 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.2, 0.042, 0.47],
+        "at_m": [0.64, 0.5, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Curved parking leg. Stock 0.032 m. Centreline radius 0.39 m."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.18, 0.21, 0.23],
+        "at_m": [0.08, 0.17, 0.5],
+        "material": "pressed tin",
+        "hex": "#9dabb0",
+        "note": "Bucket inside tray, taper base slightly."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.22, 0.39, 0.368],
+        "at_m": [0.06, 0.09, 0.73],
+        "material": "soil and planting",
+        "hex": "#64674e",
+        "note": "Flower bunch cutout."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.18, 0.21, 0.23],
+        "at_m": [0.29, 0.17, 0.5],
+        "material": "pressed tin",
+        "hex": "#9dabb0",
+        "note": "Bucket inside tray, taper base slightly."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.22, 0.39, 0.328],
+        "at_m": [0.27, 0.09, 0.73],
+        "material": "soil and planting",
+        "hex": "#64674e",
+        "note": "Flower bunch cutout."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.18, 0.21, 0.23],
+        "at_m": [0.5, 0.17, 0.5],
+        "material": "pressed tin",
+        "hex": "#9dabb0",
+        "note": "Bucket inside tray, taper base slightly."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.22, 0.39, 0.288],
+        "at_m": [0.48, 0.09, 0.73],
+        "material": "soil and planting",
+        "hex": "#64674e",
+        "note": "Flower bunch cutout."
+      }
+    ],
+    "winter": "Bring buckets in before frost.",
+    "wear": "The blue rim is polished by pails.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Shop frontage strip",
+      "per_100_m": 0.6
+    },
+    "ornament": {
+      "motif": "Flower and leaf dot trail",
+      "where": "Blue rim and handles",
+      "colors": [
+        "deep blue",
+        "yellow",
+        "white",
+        "green"
+      ]
+    },
+    "thinnest_mm": 33
+  },
+  {
+    "id": "skate-hut",
+    "sheet": "stalls",
+    "name": "Skate-hire hut with stove",
+    "size_m": [1.99, 1.51, 2.705],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.06, 0, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.035, 0.035, 0.212],
+        "at_m": [0.08, 0.02, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.06, 1.435, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.035, 0.035, 0.212],
+        "at_m": [0.08, 1.455, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.88, 0, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.035, 0.035, 0.212],
+        "at_m": [1.9, 0.02, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.88, 1.435, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.035, 0.035, 0.212],
+        "at_m": [1.9, 1.455, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [1.99, 1.51, 0.012],
+        "at_m": [0, 0, 0.22],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Raised thin floor deck on slim ash feet."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.036, 1.51, 2.313],
+        "at_m": [0.06, 0, 0.012],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Gabled bent ash frame in depth-height plane. Slim ribs closely spaced. Stock 0.032 m. Centreline radius 0.86 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.036, 1.51, 2.313],
+        "at_m": [0.515, 0, 0.012],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Gabled bent ash frame in depth-height plane. Slim ribs closely spaced. Stock 0.032 m. Centreline radius 0.86 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.036, 1.51, 2.313],
+        "at_m": [0.97, 0, 0.012],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Gabled bent ash frame in depth-height plane. Slim ribs closely spaced. Stock 0.032 m. Centreline radius 0.86 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.036, 1.51, 2.313],
+        "at_m": [1.425, 0, 0.012],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Gabled bent ash frame in depth-height plane. Slim ribs closely spaced. Stock 0.032 m. Centreline radius 0.86 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.036, 1.51, 2.313],
+        "at_m": [1.88, 0, 0.012],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Gabled bent ash frame in depth-height plane. Slim ribs closely spaced. Stock 0.032 m. Centreline radius 0.86 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.95, 1.01, 2.313],
+        "at_m": [0.02, 0.5, 0.012],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Thin sewn shell clipped to rib frame. Leave front half open. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.68, 0.42, 0.012],
+        "at_m": [0.06, 0.59, 0.65],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Skate shelf attached to sewn wall ribs."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.55, 0.32, 0.19],
+        "at_m": [0.11, 0.63, 0.662],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Hanging skate outlines in texture."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.68, 0.42, 0.012],
+        "at_m": [0.06, 0.59, 1.04],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Skate shelf attached to sewn wall ribs."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.55, 0.32, 0.19],
+        "at_m": [0.11, 0.63, 1.052],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Hanging skate outlines in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.34, 0.4, 0.5],
+        "at_m": [1.26, 0.74, 0.232],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Compact refractory-lined stove and legs."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.09, 0.09, 1.925],
+        "at_m": [1.4, 0.92, 0.73],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Flue."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.17, 0.17, 0.05],
+        "at_m": [1.36, 0.88, 2.655],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Pressed flue cap."
+      }
+    ],
+    "winter": "Clear landing before opening.",
+    "wear": "The stitched side has a pale replacement piece.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Rink service edge",
+      "per_100_m": 0.2
+    },
+    "ornament": {
+      "motif": "Pale cedar branch and red stitches",
+      "where": "Sewn side skin and kiln-blue roof rail",
+      "colors": [
+        "deep blue",
+        "cream",
+        "green",
+        "red"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "tram-shelter",
+    "sheet": "stops",
+    "name": "Tram shelter",
+    "size_m": [2.84, 1.62, 2.87],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.06, 1.545, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.038, 1.586, 2.65],
+        "at_m": [0.077, 0.017, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Cantilevered bent rib starts on rear shoe, curves forward overhead. Stock 0.032 m. Centreline radius 0.82 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.594, 1.545, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.038, 1.586, 2.65],
+        "at_m": [0.611, 0.017, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Cantilevered bent rib starts on rear shoe, curves forward overhead. Stock 0.032 m. Centreline radius 0.82 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.128, 1.545, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.038, 1.586, 2.65],
+        "at_m": [1.145, 0.017, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Cantilevered bent rib starts on rear shoe, curves forward overhead. Stock 0.032 m. Centreline radius 0.82 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.662, 1.545, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.038, 1.586, 2.65],
+        "at_m": [1.679, 0.017, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Cantilevered bent rib starts on rear shoe, curves forward overhead. Stock 0.032 m. Centreline radius 0.82 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.196, 1.545, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.038, 1.586, 2.65],
+        "at_m": [2.213, 0.017, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Cantilevered bent rib starts on rear shoe, curves forward overhead. Stock 0.032 m. Centreline radius 0.82 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.73, 1.545, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.038, 1.586, 2.65],
+        "at_m": [2.747, 0.017, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Cantilevered bent rib starts on rear shoe, curves forward overhead. Stock 0.032 m. Centreline radius 0.82 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2.84, 1.62, 0.23],
+        "at_m": [0, 0, 2.64],
+        "material": "pressed tin",
+        "hex": "#9dabb0",
+        "note": "Shallow single curve across depth. Keep edges low and centre high. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.13, 1.55, 2.51],
+        "at_m": [0, 0.045, 0.012],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Sewn end panel follows the end rib outline. Narrow crescent only. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2.66, 0.008, 1.95],
+        "at_m": [0.09, 1.566, 0.16],
+        "material": "glass",
+        "hex": "#91b6bb",
+        "note": "Laced clear wind screen, clipped to ribs with slim painted bars."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.48, 1.12, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.412],
+        "at_m": [0.4975, 1.1375, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.24, 1.12, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.412],
+        "at_m": [2.2575, 1.1375, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2, 0.44, 0.008],
+        "at_m": [0.42, 1.09, 0.42],
+        "material": "woven ash splints",
+        "hex": "#bd905f",
+        "note": "Splint weave stretched between rails. Draw over-under texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [2, 0.032, 0.032],
+        "at_m": [0.42, 1.09, 0.39],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Front split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [2, 0.032, 0.032],
+        "at_m": [0.42, 1.498, 0.39],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Back split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.032, 0.44, 0.032],
+        "at_m": [0.42, 1.09, 0.39],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "End split rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.032, 0.44, 0.032],
+        "at_m": [2.388, 1.09, 0.39],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "End split rail."
+      }
+    ],
+    "winter": "Clear the entrance and let the open weave drain.",
+    "wear": "Two pale splints are a seat repair.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Tram platform furniture strip",
+      "per_100_m": 0.25
+    },
+    "ornament": {
+      "motif": "Heron, wetland flowers and enamel vines",
+      "where": "Rim binding and splint seat edge",
+      "colors": [
+        "blue",
+        "green",
+        "white",
+        "yellow"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "metro-rail-lift",
+    "sheet": "stops",
+    "name": "Metro entrance rail and lift",
+    "size_m": [3.48, 1.8, 3.38],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0, 0, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.033, 0.033, 0.952],
+        "at_m": [0.021, 0.021, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0, 1.723, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.033, 0.033, 0.952],
+        "at_m": [0.021, 1.744, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.032, 1.7, 0.03],
+        "at_m": [0.02, 0.05, 0.94],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Stair lip rail along depth. Open stair continues through street mesh."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.03, 0, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.033, 0.033, 0.952],
+        "at_m": [2.051, 0.021, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.03, 1.723, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.033, 0.033, 0.952],
+        "at_m": [2.051, 1.744, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.032, 1.7, 0.03],
+        "at_m": [2.05, 0.05, 0.94],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Stair lip rail along depth. Open stair continues through street mesh."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.05, 0.032, 0.03],
+        "at_m": [0.03, 1.72, 0.94],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Back guard."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2.062, 1.68, 0.84],
+        "at_m": [0, 0.06, 0.1],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "U-shaped stair guard infill. Open in front. Two sides only, skin 0.008 m. Join them at rear with a split rail. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.18, 0.08, 0],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.041, 0.041, 3.202],
+        "at_m": [2.192, 0.093, 0.008],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.18, 1.725, 0],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.041, 0.041, 3.202],
+        "at_m": [2.192, 1.738, 0.008],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [3.405, 0.08, 0],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.041, 0.041, 3.202],
+        "at_m": [3.417, 0.093, 0.008],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [3.405, 1.725, 0],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.041, 0.041, 3.202],
+        "at_m": [3.417, 1.738, 0.008],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [1.3, 1.72, 0.008],
+        "at_m": [2.18, 0.08, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Level lift threshold."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.22, 0.008, 3.194],
+        "at_m": [2.22, 0.08, 0.008],
+        "material": "glass",
+        "hex": "#91b6bb",
+        "note": "Glazed lift doors and narrow rails."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.008, 1.66, 3.194],
+        "at_m": [3.425, 0.085, 0.008],
+        "material": "glass",
+        "hex": "#91b6bb",
+        "note": "Glazed return."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.22, 0.008, 3.194],
+        "at_m": [2.22, 1.75, 0.008],
+        "material": "glass",
+        "hex": "#91b6bb",
+        "note": "Back window."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.34, 1.752, 0.18],
+        "at_m": [2.14, 0.048, 3.2],
+        "material": "pressed tin",
+        "hex": "#9dabb0",
+        "note": "Curled pressed metal lift cap."
+      }
+    ],
+    "winter": "Clear landing and leave the lift threshold flush.",
+    "wear": "Worn red shows at the rail grip.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Metro square entrance edge",
+      "per_100_m": 0.13
+    },
+    "ornament": {
+      "motif": "Red leaf dots and scraped hares",
+      "where": "Stair side skins and glazed lift fascia",
+      "colors": [
+        "red",
+        "blue",
+        "white"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "blank-directions",
+    "sheet": "stops",
+    "name": "Signpost with blank plates",
+    "size_m": [0.94, 0.41, 3.02],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.1, 0.41, 0.008],
+        "at_m": [0, 0, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.05, 0.05, 3.012],
+        "at_m": [0.027, 0.18, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.788, 0.06, 0.162],
+        "at_m": [0.048, 0.175, 1.62],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Blank arrow-shaped enamel plate. Metal 0.008 m in depth, edge crimp folds back to attachment."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.84, 0.06, 0.162],
+        "at_m": [0.048, 0.175, 1.96],
+        "material": "white enamel steel",
+        "hex": "#ede7d4",
+        "note": "Blank arrow-shaped enamel plate. Metal 0.008 m in depth, edge crimp folds back to attachment."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.892, 0.06, 0.162],
+        "at_m": [0.048, 0.175, 2.3],
+        "material": "yellow enamel steel",
+        "hex": "#dfad46",
+        "note": "Blank arrow-shaped enamel plate. Metal 0.008 m in depth, edge crimp folds back to attachment."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.21, 0.06, 0.17],
+        "at_m": [0.024, 0.177, 2.83],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Thin rounded leaf cutout, no letters."
+      }
+    ],
+    "winter": "Keep the lower plate clear of piled snow.",
+    "wear": "Yellow enamel rubbed at a tip.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Station square crossing edge",
+      "per_100_m": 0.75
+    },
+    "ornament": {
+      "motif": "Maple leaf finial and small enamel berries",
+      "where": "Post and mounting arms; faces stay blank",
+      "colors": [
+        "red",
+        "green",
+        "blue",
+        "white",
+        "yellow"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "poster-column",
+    "sheet": "stops",
+    "name": "Copper-capped poster column",
+    "size_m": [1.06, 1.06, 2.36],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.82484, 0.82484, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.035, 0.035, 2.052],
+        "at_m": [0.84484, 0.84484, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.16016, 0.82484, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.035, 0.035, 2.052],
+        "at_m": [0.18016, 0.84484, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.16016, 0.16016, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.035, 0.035, 2.052],
+        "at_m": [0.18016, 0.18016, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.82484, 0.16016, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.035, 0.035, 2.052],
+        "at_m": [0.84484, 0.18016, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.04, 1.04, 1.96],
+        "at_m": [0.01, 0.01, 0.1],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Light cylindrical skin. Slightly narrows at foot. Blank paper rectangles in texture. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.06, 1.06, 0.34],
+        "at_m": [0, 0, 2.02],
+        "material": "pressed tin",
+        "hex": "#9dabb0",
+        "note": "Tin cap like a pressed shallow dome with 0.008 m skin."
+      }
+    ],
+    "winter": "Slope the cap away from pinned sheets.",
+    "wear": "Seam has new stitches.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Square frontage strip",
+      "per_100_m": 0.5
+    },
+    "ornament": {
+      "motif": "Flying bird, beaver and enamel flowers",
+      "where": "Cinnamon skin between blank papers and along rim",
+      "colors": [
+        "cinnamon",
+        "green",
+        "red",
+        "white"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "clock-help",
+    "sheet": "stops",
+    "name": "Help point with clock",
+    "size_m": [1.05, 0.42, 2.87],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.1, 0.273, 0.008],
+        "at_m": [0.03, 0.147, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.065, 0.065, 2.862],
+        "at_m": [0.055, 0.1638, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.31, 0.21, 0.74],
+        "at_m": [0.055, 0.086, 0.71],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slim cinnamon-backed enclosure. Speaker grille and round call button in texture. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.68, 0.053, 0.48],
+        "at_m": [0.08, 0.1512, 2.36],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Clock arm curves right in width-height plane. Stock 0.032 m. Centreline radius 0.53 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.37, 0.032, 0.73],
+        "at_m": [0.05, 0.14, 0.09],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Lower cinnamon skin framed by a curved cane tied to the mast. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.59, 0.105, 0.59],
+        "at_m": [0.46, 0.112, 2.15],
+        "material": "white enamel steel",
+        "hex": "#ede7d4",
+        "note": "Clock face axis depth. Two hands only, no letters, ticks optional."
+      }
+    ],
+    "winter": "Brush snow from the button approach.",
+    "wear": "Enamel shines around the call button.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Metro square waiting edge",
+      "per_100_m": 0.25
+    },
+    "ornament": {
+      "motif": "Red berry dots, white flowers and a scraped fox",
+      "where": "Blue call head, clock arm and cinnamon end skin",
+      "colors": [
+        "red",
+        "blue",
+        "white",
+        "yellow"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "bread-oven",
+    "sheet": "shared",
+    "name": "Neighbourhood bread oven",
+    "size_m": [1.19, 1.02, 2.38],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.008, 0.008, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.642],
+        "at_m": [0.0255, 0.0255, 0.008],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.008, 0.937, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.642],
+        "at_m": [0.0255, 0.9545, 0.008],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.107, 0.008, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.642],
+        "at_m": [1.1245, 0.0255, 0.008],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [1.107, 0.937, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.04, 0.04, 0.642],
+        "at_m": [1.1245, 0.9545, 0.008],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slender closed-section upright."
+      },
+      {
+        "shape": "plate",
+        "size_m": [1.11, 0.94, 0.045],
+        "at_m": [0.04, 0.04, 0.61],
+        "material": "refractory liner",
+        "hex": "#7d564a",
+        "note": "Internal refractory floor on a thin iron frame."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.19, 1.02, 1.12],
+        "at_m": [0, 0, 0.65],
+        "material": "copper",
+        "hex": "#a26b52",
+        "note": "Copper half egg above oven hearth; thin outer skin stands clear of the hot liner. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.07, 0.89, 1.03],
+        "at_m": [0.06, 0.065, 0.65],
+        "material": "refractory liner",
+        "hex": "#7d564a",
+        "note": "Internal vaulted refractory liner with open mouth at front. Nominal shell 0.045 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.146, 0.08, 1.06],
+        "at_m": [0.022, 0.019, 0.65],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Arched decorative apron, 0.008 m enamel with clear opening 0.63 m wide and 0.62 m tall."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.15, 0.035, 1.23],
+        "at_m": [0.02, 0.09, 0.5],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "External curved rib in width-height plane rising around shell. Stock 0.032 m. Centreline radius 0.57 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.15, 0.035, 1.23],
+        "at_m": [0.02, 0.38, 0.5],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "External curved rib in width-height plane rising around shell. Stock 0.032 m. Centreline radius 0.57 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.15, 0.035, 1.23],
+        "at_m": [0.02, 0.67, 0.5],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "External curved rib in width-height plane rising around shell. Stock 0.032 m. Centreline radius 0.57 m."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.13, 0.13, 0.63],
+        "at_m": [0.48, 0.51, 1.7],
+        "material": "copper",
+        "hex": "#a26b52",
+        "note": "Copper flue sleeve."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.25, 0.25, 0.05],
+        "at_m": [0.42, 0.45, 2.33],
+        "material": "copper",
+        "hex": "#a26b52",
+        "note": "Tin-lined rain cap."
+      }
+    ],
+    "winter": "Keep dry footing and clearance around the fire.",
+    "wear": "The copper has a shifted seam colour.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Commons hearth bay",
+      "per_100_m": 0.33
+    },
+    "ornament": {
+      "motif": "Pale cedar spray around the mouth",
+      "where": "Blue enamel front and copper rim",
+      "colors": [
+        "deep blue",
+        "cream",
+        "copper"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "laundry-line",
+    "sheet": "shared",
+    "name": "Laundry line on posts",
+    "size_m": [1.814, 0.184, 1.94],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.184, 0.008],
+        "at_m": [0, 0, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.075, 0.061, 1.932],
+        "at_m": [0, 0.06, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slender blue post, stock 0.032 m. Long slightly bowed upright with small curled head. Stock 0.032 m. Centreline radius 0.31 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.184, 0.008],
+        "at_m": [1.739, 0, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.075, 0.061, 1.932],
+        "at_m": [1.739, 0.06, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slender blue post, stock 0.032 m. Long slightly bowed upright with small curled head. Stock 0.032 m. Centreline radius 0.31 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.744, 0.011, 0.28],
+        "at_m": [0.035, 0.087, 1.55],
+        "material": "waxed cord",
+        "hex": "#ead4a9",
+        "note": "Sagging clothesline across width, both ends high. Use 0.009 m cord. Stock 0.011 m. Centreline radius 1.95 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.29, 0.012, 0.6],
+        "at_m": [0.26, 0.085, 1.02],
+        "material": "striped canvas",
+        "hex": "#d1b17e",
+        "note": "Hanging garment clipped to the line. Stripes in texture."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.29, 0.012, 0.6],
+        "at_m": [0.69, 0.085, 1.02],
+        "material": "white enamel steel",
+        "hex": "#ede7d4",
+        "note": "Hanging garment clipped to the line. Stripes in texture."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.29, 0.012, 0.6],
+        "at_m": [1.12, 0.085, 1.02],
+        "material": "leaf green enamel steel",
+        "hex": "#63834d",
+        "note": "Hanging garment clipped to the line. Stripes in texture."
+      }
+    ],
+    "winter": "Take cloth in before freezing rain.",
+    "wear": "Repair knot visible on the rope.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Residential court drying edge",
+      "per_100_m": 1
+    },
+    "ornament": {
+      "motif": "White and yellow flower dots and striped cloth",
+      "where": "Both thin uprights and garments",
+      "colors": [
+        "blue",
+        "yellow",
+        "white",
+        "red"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "little-library",
+    "sheet": "shared",
+    "name": "Little free library",
+    "size_m": [0.67, 0.56, 1.93],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.29, 0.2, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.42, 0.15, 1.05],
+        "at_m": [0.13, 0.19, 0.008],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Tapered forked stem. Split into two 0.032 m ribs from the same shoe to case corners. Stock 0.032 m. Centreline radius 0.82 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.53, 0.44, 0.74],
+        "at_m": [0.07, 0.07, 0.99],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Open book case curved on both sides, cinnamon outside. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.46, 0.008, 0.71],
+        "at_m": [0.105, 0.075, 1.01],
+        "material": "glass",
+        "hex": "#91b6bb",
+        "note": "Slim framed glass door. Red latch in texture."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.49, 0.42, 0.012],
+        "at_m": [0.09, 0.08, 1.05],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Light shelf."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.43, 0.23, 0.19],
+        "at_m": [0.12, 0.14, 1.062],
+        "material": "striped canvas",
+        "hex": "#d1b17e",
+        "note": "Books on shelf, spines in texture."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.49, 0.42, 0.012],
+        "at_m": [0.09, 0.08, 1.32],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Light shelf."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.43, 0.23, 0.19],
+        "at_m": [0.12, 0.14, 1.332],
+        "material": "striped canvas",
+        "hex": "#d1b17e",
+        "note": "Books on shelf, spines in texture."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.67, 0.56, 0.23],
+        "at_m": [0, 0, 1.7],
+        "material": "pressed tin",
+        "hex": "#9dabb0",
+        "note": "Shallow single curve across depth. Keep edges low and centre high. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      }
+    ],
+    "winter": "Let the roof drain behind the door.",
+    "wear": "One cord loop has been renewed.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Residential frontage strip",
+      "per_100_m": 0.33
+    },
+    "ornament": {
+      "motif": "Pale blueberry leaves",
+      "where": "Cinnamon side and curled door latch",
+      "colors": [
+        "pale cream",
+        "cinnamon",
+        "red",
+        "silver"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "chess-table",
+    "sheet": "shared",
+    "name": "Chess table and stools",
+    "size_m": [1.64, 0.72, 0.861],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.09, 0.1, 0.008],
+        "at_m": [0.775, 0.31, 0],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.095, 0.42, 0.825],
+        "at_m": [0.42, 0.14, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "One of four tapering legs. All emerge from same centre shoe, fan to underside rim. Stock 0.032 m. Centreline radius 0.61 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.125, 0.42, 0.825],
+        "at_m": [0.655, 0.14, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "One of four tapering legs. All emerge from same centre shoe, fan to underside rim. Stock 0.032 m. Centreline radius 0.61 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.155, 0.42, 0.825],
+        "at_m": [0.89, 0.14, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "One of four tapering legs. All emerge from same centre shoe, fan to underside rim. Stock 0.032 m. Centreline radius 0.61 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.185, 0.42, 0.825],
+        "at_m": [1.125, 0.14, 0.008],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "One of four tapering legs. All emerge from same centre shoe, fan to underside rim. Stock 0.032 m. Centreline radius 0.61 m."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.92, 0.72, 0.041],
+        "at_m": [0.36, 0, 0.819],
+        "material": "blue enamel steel",
+        "hex": "#174b76",
+        "note": "Thin circular frame with enamel dots."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.58, 0.57, 0.008],
+        "at_m": [0.53, 0.075, 0.853],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Inset eight by eight board. Use alternate square colours in texture."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.035, 0.32, 0.43],
+        "at_m": [0.021, 0.21, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Curved stool side from ground to seat. Stock 0.032 m. Centreline radius 0.17 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.035, 0.32, 0.43],
+        "at_m": [0.244, 0.21, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Curved stool side from ground to seat. Stock 0.032 m. Centreline radius 0.17 m."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.34, 0.35, 0.02],
+        "at_m": [0, 0.19, 0.415],
+        "material": "woven ash splints",
+        "hex": "#bd905f",
+        "note": "Woven round stool deck."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.28, 0.018, 0.14],
+        "at_m": [0.03, 0.205, 0.18],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Apron between stool legs, leave sides open. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.035, 0.32, 0.43],
+        "at_m": [1.321, 0.21, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Curved stool side from ground to seat. Stock 0.032 m. Centreline radius 0.17 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.035, 0.32, 0.43],
+        "at_m": [1.544, 0.21, 0],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Curved stool side from ground to seat. Stock 0.032 m. Centreline radius 0.17 m."
+      },
+      {
+        "shape": "cylinder",
+        "size_m": [0.34, 0.35, 0.02],
+        "at_m": [1.3, 0.19, 0.415],
+        "material": "woven ash splints",
+        "hex": "#bd905f",
+        "note": "Woven round stool deck."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.28, 0.018, 0.14],
+        "at_m": [1.33, 0.205, 0.18],
+        "material": "cinnamon birch plywood",
+        "hex": "#a46145",
+        "note": "Apron between stool legs, leave sides open. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      }
+    ],
+    "winter": "Brush snow off before setting pieces.",
+    "wear": "Splints on a stool show a spliced patch.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Commons or square edge",
+      "per_100_m": 0.33
+    },
+    "ornament": {
+      "motif": "Dotted vine and maple silhouettes",
+      "where": "Blue tabletop rim and both stool aprons",
+      "colors": [
+        "deep blue",
+        "white",
+        "yellow",
+        "green"
+      ]
+    },
+    "thinnest_mm": 8
+  },
+  {
+    "id": "double-notice",
+    "sheet": "shared",
+    "name": "Notice board and artist panel",
+    "size_m": [2.14, 0.43, 2.26],
+    "parts": [
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [0.04, 0.18, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.042, 0.18, 2.06],
+        "at_m": [0.04, 0.16, 0.008],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Tall light upright bows gently in depth-height plane. Stock 0.032 m. Centreline radius 0.9 m."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.075, 0.075, 0.008],
+        "at_m": [2.058, 0.18, 0],
+        "material": "slim wrought iron",
+        "hex": "#38434a",
+        "note": "Slim folded shoe, flush pins."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.042, 0.18, 2.06],
+        "at_m": [2.058, 0.16, 0.008],
+        "material": "vermilion enamel steel",
+        "hex": "#b74337",
+        "note": "Tall light upright bows gently in depth-height plane. Stock 0.032 m. Centreline radius 0.9 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.01, 0.032, 0.032],
+        "at_m": [0.065, 0.19, 0.6],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Continuous lower rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.01, 0.032, 0.032],
+        "at_m": [0.065, 0.19, 1.78],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Continuous upper rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.942, 0.008, 1.148],
+        "at_m": [0.093, 0.19, 0.632],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Pinned notice face. Six blank paper rectangles in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.034, 0.03, 1.148],
+        "at_m": [1.057, 0.19, 0.632],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Blank artist frame upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.034, 0.03, 1.148],
+        "at_m": [2.019, 0.19, 0.632],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Blank artist frame upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.995, 0.03, 0.034],
+        "at_m": [1.057, 0.19, 0.64],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Blank artist frame rail. Centre intentionally empty."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.995, 0.03, 0.034],
+        "at_m": [1.057, 0.19, 1.746],
+        "material": "bent ash",
+        "hex": "#b78e65",
+        "note": "Blank artist frame rail. Centre intentionally empty."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2.14, 0.43, 0.22],
+        "at_m": [0, 0, 2.04],
+        "material": "birch plywood",
+        "hex": "#e6cca7",
+        "note": "Shallow single curve across depth. Keep edges low and centre high. Skin 0.008 m. Stitch seams and bind top edge with split rail."
+      }
+    ],
+    "winter": "Keep roof drip off clean paper.",
+    "wear": "Pinholes are visible on the notice side.",
+    "varies": [
+      "paint accents",
+      "stitch spacing or seam position",
+      "wood or metal tone",
+      "ornament placement"
+    ],
+    "where": {
+      "place": "Commons frontage strip",
+      "per_100_m": 0.5
+    },
+    "ornament": {
+      "motif": "Enamel flowers on the outer rails",
+      "where": "Curved red legs; artist frame stays bare",
+      "colors": [
+        "red",
+        "green",
+        "white",
+        "yellow",
+        "pale birch"
+      ]
+    },
+    "thinnest_mm": 8
+  }
+]
