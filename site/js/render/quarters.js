@@ -1,10 +1,10 @@
-import * as THREE from 'three/webgpu';
 import { attribute, mix, varying, vec3 } from 'three/tsl';
-import { cityUniforms as U } from './uniforms.js';
+import * as THREE from 'three/webgpu';
 import { rng } from '../core/geom.js';
 import { std } from './tsl.js';
+import { cityUniforms as U } from './uniforms.js';
 
-export function makeDistricts(G, B) {
+export function makeDistricts(_G, B) {
   const g = new THREE.Group(),
     L = { cafe: [], bench: [], stall: [], hoop: [], ramp: [], frame: [], shelf: [] },
     bulbs = [],
@@ -45,7 +45,10 @@ export function makeDistricts(G, B) {
       if (l < 12) continue;
       let nx = (bz - az) / l,
         nz = -(bx - ax) / l;
-      if (((ax + bx) / 2 - mx) * nx + ((az + bz) / 2 - mz) * nz < 0) (nx = -nx), (nz = -nz);
+      if (((ax + bx) / 2 - mx) * nx + ((az + bz) / 2 - mz) * nz < 0) {
+        nx = -nx;
+        nz = -nz;
+      }
       const yaw = Math.atan2(nx, nz),
         rate = [0.55, 0.4, 0.6, 0.25, 0.7, 0.22, 0.35, 0.4, 0.35, 0.12][d];
       if (!sq)
@@ -163,7 +166,7 @@ export function makeDistricts(G, B) {
   for (const k in L) {
     const cells = new Map();
     for (const e of L[k]) {
-      const id = Math.floor(e[0] / 400) + ',' + Math.floor(e[1] / 400);
+      const id = `${Math.floor(e[0] / 400)},${Math.floor(e[1] / 400)}`;
       (cells.get(id) ?? cells.set(id, []).get(id)).push(e);
     }
     for (const l of cells.values()) {

@@ -1,8 +1,7 @@
-import * as THREE from 'three/webgpu';
 import {
-  Fn,
   attribute,
   cos,
+  Fn,
   float,
   floor,
   fract,
@@ -18,15 +17,16 @@ import {
   varying,
   vec3,
 } from 'three/tsl';
-import { uSnow, uFall, uSpring, uNearTrees } from './uniforms.js';
+import * as THREE from 'three/webgpu';
 import { rng } from '../core/geom.js';
 import { rgb } from './tsl.js';
+import { uFall, uNearTrees, uSnow, uSpring } from './uniforms.js';
 
-export function treeGeo(lod) {
+function treeGeo(lod) {
   const P = [],
     N = [],
     K = [],
-    I = [],
+    _I = [],
     add = (geo, k, x, y, z, sx, sy) => {
       geo = geo.index ? geo.toNonIndexed() : geo;
       geo.scale(sx, sy, sx).translate(x, y, z);
@@ -60,7 +60,7 @@ export function treeGeo(lod) {
   return g;
 }
 
-export function treeMat(raised) {
+function treeMat(raised) {
   const mat = new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.9 }),
     A = attribute('aT', 'vec4'),
     leaf = attribute('leaf', 'float'),
@@ -146,7 +146,9 @@ export function treeInstances(l, y, cx, cz, rad, cy) {
 
 let RT, RM;
 
-export function makeTrees(D, G, treeBuf, B) {
+const CELL = 500;
+
+export function makeTrees(D, _G, treeBuf, B) {
   const [ox, oz] = D.o,
     tv = new DataView(treeBuf),
     T = [treeGeo(0), treeGeo(1), treeGeo(2)],
@@ -155,9 +157,12 @@ export function makeTrees(D, G, treeBuf, B) {
     mat = treeMat(false);
   const lists = new Map(),
     push = (x, z, s, t) => {
-      const k = Math.floor((x - ox) / 500) * 128 + Math.floor((z - oz) / 500);
+      const k = Math.floor((x - ox) / CELL) * 128 + Math.floor((z - oz) / CELL);
       let a = lists.get(k);
-      if (!a) lists.set(k, (a = []));
+      if (!a) {
+        a = [];
+        lists.set(k, a);
+      }
       a.push(x, z, s, t);
     };
   for (const [, from, n] of D.tc)
@@ -238,15 +243,8 @@ export function makeTrees(D, G, treeBuf, B) {
           push(x, z, (park ? 0.8 : 0.62) + R() * 0.5, R() * 0.99);
     }
   }
-  let total = 0;
-  for (const [k, l] of lists) {
-    const cx = Math.floor(k / 128) * 500 + ox + 250,
-      cz = (k % 128) * 500 + oz + 250,
-      at = new THREE.InstancedBufferAttribute(new Float32Array(l), 4),
-      pair = [];
-    total += l.length / 4;
-    // shuffle so that a thinned-out cell stays evenly planted
-    const a = at.array;
+  const shuffled = (list) => {
+    const a = new Float32Array(list);
     for (let i = a.length / 4 - 1; i > 0; i--) {
       const j = Math.floor(R() * (i + 1));
       for (let q = 0; q < 4; q++) {
@@ -255,35 +253,70 @@ export function makeTrees(D, G, treeBuf, B) {
         a[j * 4 + q] = t;
       }
     }
-    for (const t of T) {
-      const g = new THREE.InstancedBufferGeometry();
-      for (const n of ['position', 'normal', 'leaf']) g.setAttribute(n, t.attributes[n]);
-      g.setAttribute('aT', at);
-      g.instanceCount = l.length / 4;
-      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, 5, cz), 375);
-      const m = new THREE.Mesh(g, mat);
-      m.castShadow = m.receiveShadow = true;
-      m.visible = false;
-      group.add(m);
-      pair.push(m);
-    }
-    cells.set(k, { cx, cz, n: l.length / 4, pair });
+    return new THREE.InstancedBufferAttribute(a, 4);
+  };
+  const plant = (template, at, x, z, radius) => {
+    const g = new THREE.InstancedBufferGeometry();
+    for (const n of ['position', 'normal', 'leaf']) g.setAttribute(n, template.attributes[n]);
+    g.setAttribute('aT', at);
+    g.instanceCount = at.count;
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, 5, z), radius);
+    const m = new THREE.Mesh(g, mat);
+    m.castShadow = m.receiveShadow = true;
+    m.visible = false;
+    group.add(m);
+    return m;
+  };
+  const woods = new Map();
+  let total = 0;
+  for (const [k, l] of lists) {
+    const kx = Math.floor(k / 128);
+    const kz = k % 128;
+    const cx = kx * CELL + ox + CELL / 2;
+    const cz = kz * CELL + oz + CELL / 2;
+    const at = shuffled(l);
+    const cell = { cx, cz, n: at.count, pair: T.map((t) => plant(t, at, cx, cz, CELL * 0.75)) };
+    total += at.count;
+    cells.set(k, cell);
+    const w = (kx >> 2) * 32 + (kz >> 2);
+    if (!woods.has(w))
+      woods.set(w, {
+        cx: ((kx >> 2) * 4 + 2) * CELL + ox,
+        cz: ((kz >> 2) * 4 + 2) * CELL + oz,
+        list: [],
+        cells: [],
+      });
+    const wood = woods.get(w);
+    wood.cells.push(cell);
+    for (const v of l) wood.list.push(v);
   }
+  for (const wood of woods.values()) {
+    const at = shuffled(wood.list);
+    wood.n = at.count;
+    wood.list = null;
+    wood.far = plant(T[2], at, wood.cx, wood.cz, CELL * 2.9);
+    wood.far.castShadow = false;
+  }
+  const away = (cam, c, half) =>
+    Math.hypot(Math.max(0, Math.abs(cam.x - c.cx) - half), Math.max(0, Math.abs(cam.z - c.cz) - half), cam.y);
+  const thin = (d) => (d > 6500 ? 0.4 : d > 3800 ? 0.7 : 1);
   group.userData = {
     cells,
     total,
     update(cam, q) {
-      for (const c of cells.values()) {
-        const d = Math.hypot(
-            Math.max(0, Math.abs(cam.x - c.cx) - 250),
-            Math.max(0, Math.abs(cam.z - c.cz) - 250),
-            cam.y,
-          ),
-          l = d < 260 * q ? 0 : d < 1100 * q ? 1 : d < 12000 * q ? 2 : 3;
-        for (let i = 0; i < 3; i++) c.pair[i].visible = i === l;
-        c.pair[1].castShadow = d < 900 * q;
-        c.pair[2].castShadow = false;
-        c.pair[2].geometry.instanceCount = Math.round(c.n * (d > 6500 ? 0.4 : d > 3800 ? 0.7 : 1));
+      for (const wood of woods.values()) {
+        const d = away(cam, wood, CELL * 2);
+        const far = d >= 1100 * q;
+        wood.far.visible = far && d < 12000 * q;
+        wood.far.geometry.instanceCount = Math.round(wood.n * thin(d));
+        for (const c of wood.cells) {
+          const e = far ? 0 : away(cam, c, CELL / 2);
+          const level = far ? 3 : e < 260 * q ? 0 : e < 1100 * q ? 1 : 2;
+          for (let i = 0; i < 3; i++) c.pair[i].visible = i === level;
+          c.pair[1].castShadow = e < 900 * q;
+          c.pair[2].castShadow = false;
+          c.pair[2].geometry.instanceCount = Math.round(c.n * thin(e));
+        }
       }
     },
   };

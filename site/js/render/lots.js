@@ -1,9 +1,8 @@
-import * as THREE from 'three/webgpu';
 import {
-  Fn,
   abs,
   attribute,
   cameraPosition,
+  Fn,
   float,
   floor,
   fract,
@@ -22,9 +21,10 @@ import {
   vec2,
   vec3,
 } from 'three/tsl';
+import * as THREE from 'three/webgpu';
 import { chance, choose } from '../core/lots.js';
-import { cityUniforms as U, uSnow, uFall } from './uniforms.js';
 import { hash, noise, rgb } from './tsl.js';
+import { cityUniforms as U, uFall, uSnow } from './uniforms.js';
 
 const wallOnly = (vL, nl) => step(vL, 1.001).mul(float(1).sub(varying(step(0.9, nl.y))));
 
@@ -119,7 +119,7 @@ export function makeBuildings(lots, fabrics) {
     vRoofH = varying(B.w),
     vLX = varying(vec2(lx, lz));
   const y = positionWorld.y,
-    dist = length(positionWorld.sub(cameraPosition));
+    _dist = length(positionWorld.sub(cameraPosition));
   const roofy = step(1.001, vL).mul(float(1).sub(vTop)),
     wall = float(1).sub(roofy).mul(float(1).sub(vTop));
   const fy = y.div(3.3),

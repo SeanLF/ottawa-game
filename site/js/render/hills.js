@@ -1,22 +1,11 @@
 // Gatineau Hills from real elevation, with the lakes, the cottages and the forest round them
+
+import { cameraPosition, float, length, mix, positionWorld, smoothstep, step, texture, uv, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import {
-  texture,
-  uv,
-  positionWorld,
-  mix,
-  float,
-  vec3,
-  step,
-  smoothstep,
-  length,
-  cameraPosition,
-  attribute,
-} from 'three/tsl';
-import { rgb, noise, std, snowOn } from './tsl.js';
 import { gunzip } from '../core/bytes.js';
 import { rng } from '../core/geom.js';
 import { treeInstances } from './trees.js';
+import { noise, rgb, snowOn, std } from './tsl.js';
 import { uFall, uSnow } from './uniforms.js';
 export async function makeHills(H, phone) {
   const [X0, Z0, ST, NX, NZ] = H.o,
@@ -174,8 +163,10 @@ export async function makeHills(H, phone) {
       z = t[i + 1] + Z0,
       q = Math.floor(x / 1000) * 4096 + Math.floor(z / 1000);
     let a = cells.get(q);
-    if (!a)
-      cells.set(q, (a = { l: [], y: [], x: Math.floor(x / 1000) * 1000 + 500, z: Math.floor(z / 1000) * 1000 + 500 }));
+    if (!a) {
+      a = { l: [], y: [], x: Math.floor(x / 1000) * 1000 + 500, z: Math.floor(z / 1000) * 1000 + 500 };
+      cells.set(q, a);
+    }
     a.l.push(x, z, 0.8 + R() * 0.55, 2 + R() * 0.99);
     a.y.push(height(x, z) - 0.4);
   }

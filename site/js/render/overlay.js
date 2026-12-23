@@ -1,5 +1,5 @@
+import { attribute, positionGeometry, uniform, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { vec3, uniform, attribute, positionGeometry } from 'three/tsl';
 import { rgb } from './tsl.js';
 
 export const LINE_COLOURS = {
@@ -51,7 +51,7 @@ export function makeOverlay(G) {
         for (let i = 0; i < n; i++) {
           const a = Math.max(0, i - 1),
             b = Math.min(n - 1, i + 1);
-          let dx = p[b * 2] - p[a * 2],
+          const dx = p[b * 2] - p[a * 2],
             dz = p[b * 2 + 1] - p[a * 2 + 1];
           const l = Math.hypot(dx, dz) || 1;
           for (const s of [1, -1]) {
@@ -82,7 +82,7 @@ export function makeOverlay(G) {
         q.frustumCulled = false;
         over.add(q);
       };
-    G.trams.forEach((t, i) => mk(t.p, cols[i % 8], 0, 0.36));
+    for (const [i, t] of G.trams.entries()) mk(t.p, cols[i % 8], 0, 0.36);
     for (const [, ...p] of RAIL) {
       const c = new THREE.CatmullRomCurve3(p.map(([x, z]) => new THREE.Vector3(x, 0, z)))
         .getPoints(60)

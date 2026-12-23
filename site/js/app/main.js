@@ -154,10 +154,14 @@ async function start() {
     world.streets.reset();
   };
 
+  const flip = (button, thing, key) => {
+    thing[key] = !thing[key];
+    button.setAttribute('aria-pressed', thing[key]);
+  };
   const toggles = {
     lines: () => showLines(!overlay.over.visible),
-    help: (b) => b.setAttribute('aria-pressed', (overlay.help.visible = !overlay.help.visible)),
-    names: (b) => b.setAttribute('aria-pressed', (labels.on = !labels.on)),
+    help: (b) => flip(b, overlay.help, 'visible'),
+    names: (b) => flip(b, labels, 'on'),
     ultra: () => stage.setUltra(!quality.ultra),
     about: () => $('#info').showModal(),
     done: () => $('#info').close(),
@@ -203,7 +207,7 @@ async function start() {
   addEventListener('blur', () => modes.play.keys.clear());
   addEventListener('resize', stage.resize);
 
-  G.districts.forEach((d, i) => $('#districts').append(new Option(d[0], `d${i}`)));
+  $('#districts').append(...G.districts.map(([name], i) => new Option(name, `d${i}`)));
   drawLegend($('#legend'), G);
   fillStats(G.stats);
 

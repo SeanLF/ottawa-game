@@ -1,8 +1,5 @@
 const BYTES = 14;
 
-export const USES = ['home', 'shop', 'food', 'late', 'work', 'shared', 'lobby', 'school', 'station', 'blank'];
-export const FRONT = { left: 16, right: 32, back: 64 };
-
 /**
  * @typedef {object} Lots
  * @property {number} n
@@ -87,8 +84,7 @@ export function lotsNear(lots, x, z, r) {
 }
 
 /**
- * A chance from 0 to 1 that belongs to one lot and one question.
- * @param {number} i lot
+ * @param {number} i
  * @param {number} salt
  */
 export function chance(i, salt) {
@@ -100,12 +96,15 @@ export function chance(i, salt) {
 /**
  * @template {string} K
  * @param {Partial<Record<K, number>>} weights
- * @param {number} u from 0 to 1
+ * @param {number} u
  * @returns {K}
  */
 export function choose(weights, u) {
   const all = /** @type {[K, number][]} */ (Object.entries(weights));
   let left = u * all.reduce((sum, [, w]) => sum + w, 0);
-  for (const [name, w] of all) if ((left -= w) < 0) return name;
+  for (const [name, w] of all) {
+    left -= w;
+    if (left < 0) return name;
+  }
   return all[all.length - 1][0];
 }

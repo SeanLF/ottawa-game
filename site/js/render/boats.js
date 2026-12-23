@@ -1,6 +1,6 @@
+import { mix, positionGeometry, step } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { positionGeometry, step, mix } from 'three/tsl';
-import { rng, inRings } from '../core/geom.js';
+import { inPolygons, rng } from '../core/geom.js';
 import { rgb, std } from './tsl.js';
 
 export function makeSails(G) {
@@ -17,11 +17,11 @@ export function makeSails(G) {
       const x = -9000 + R() * 16000,
         z = -5500 + R() * 9500;
       if (
-        inRings(G.water, x, z) &&
-        inRings(G.water, x + 60, z) &&
-        inRings(G.water, x - 60, z) &&
-        inRings(G.water, x, z + 60) &&
-        inRings(G.water, x, z - 60)
+        inPolygons(G.water, x, z) &&
+        inPolygons(G.water, x + 60, z) &&
+        inPolygons(G.water, x - 60, z) &&
+        inPolygons(G.water, x, z + 60) &&
+        inPolygons(G.water, x, z - 60)
       ) {
         M4.makeRotationY(R() * 0.8);
         M4.setPosition(x, 4.4, z);

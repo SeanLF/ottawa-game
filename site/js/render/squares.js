@@ -1,5 +1,5 @@
-import * as THREE from 'three/webgpu';
 import { mix, positionGeometry, step, vec3 } from 'three/tsl';
+import * as THREE from 'three/webgpu';
 import { rng } from '../core/geom.js';
 import { rgb, std } from './tsl.js';
 
@@ -26,7 +26,7 @@ export function makeLife(B) {
     sand = [],
     dome = [],
     slide = [],
-    posts = [],
+    _posts = [],
     C = ['#c4262a', '#f1e9d8', '#1f7a68', '#e0a02f', '#2a6496', '#e27a3f', '#d98a9c'],
     pick = (R) => C[(R() * C.length) | 0];
   for (let b = 0; b < B.n; b++) {
@@ -104,6 +104,5 @@ export function makeLife(B) {
       slide,
     ),
   );
-  for (const m of g.children) m.material.colorNode = m.material.colorNode;
   return g;
 }

@@ -1,9 +1,8 @@
-import * as THREE from 'three/webgpu';
 import {
-  Fn,
   abs,
   attribute,
   cameraPosition,
+  Fn,
   float,
   floor,
   fract,
@@ -19,9 +18,10 @@ import {
   vec2,
   vec3,
 } from 'three/tsl';
-import { cityUniforms as U, uSnow, uFall, uSpring } from './uniforms.js';
+import * as THREE from 'three/webgpu';
 import { flatMesh, ribbons, walls } from './meshes.js';
 import { hash, noise, rgb, snowOn, std } from './tsl.js';
+import { cityUniforms as U, uFall, uSnow, uSpring } from './uniforms.js';
 
 export function makeGround(G, blocks, squares) {
   const g = new THREE.Group(),
@@ -150,7 +150,7 @@ export function makeGround(G, blocks, squares) {
   wm.receiveShadow = true;
   g.add(wm);
   // far country, so the world has a horizon
-  const ring = new THREE.Mesh(new THREE.RingGeometry(11500, 90000, 4, 1).rotateX(-Math.PI / 2), std(farm)); // replaced by a frame below
+  const _ring = new THREE.Mesh(new THREE.RingGeometry(11500, 90000, 4, 1).rotateX(-Math.PI / 2), std(farm)); // replaced by a frame below
   const fr = [-23000, -14500, 23000, 22000],
     K = 60000,
     F = [

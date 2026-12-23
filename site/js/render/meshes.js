@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 
-export function flatMesh(polys, y, mat, uvs) {
+export function flatMesh(polys, y, mat, _uvs) {
   const p = [],
     id = [];
   for (const rings of polys) {
@@ -53,7 +53,7 @@ export function walls(polys, y0, y1, mat) {
   return new THREE.Mesh(g, mat);
 }
 
-export function ribbon(pts, half, y, mat, closed) {
+function ribbon(pts, half, y, _mat, _closed) {
   const p = [],
     uv = [],
     id = [],

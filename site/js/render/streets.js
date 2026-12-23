@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { rng, arch } from '../core/geom.js';
+import { bridgeRise, rng } from '../core/geom.js';
 import { crowd } from './crowd.js';
 import { uSnow } from './uniforms.js';
 
@@ -45,7 +45,10 @@ export function makeStreetLife({ G, B, lines, ride, edge, folk, phone }) {
             if (L < 6) continue;
             let nx = (bz - az) / L,
               nz = -(bx - ax) / L;
-            if (((ax + bx) / 2) * nx + ((az + bz) / 2) * nz < mx * nx + mz * nz) (nx = -nx), (nz = -nz);
+            if (((ax + bx) / 2) * nx + ((az + bz) / 2) * nz < mx * nx + mz * nz) {
+              nx = -nx;
+              nz = -nz;
+            }
             for (
               let n =
                 (L / (B.dist[b] ? [2.2, 3.2, 2.4, 3.4, 2.4, 4, 3.6, 3.2, 3.8, 5][B.dist[b] - 1] : 7)) * (0.5 + R());
@@ -99,7 +102,7 @@ export function makeStreetLife({ G, B, lines, ride, edge, folk, phone }) {
       const L = Math.hypot(x1 - x0, z1 - z0),
         n = Math.max(2, (L / 7) | 0),
         R = rng(x0 | 0),
-        H = arch(L, k),
+        H = bridgeRise(L, k),
         nx = -(z1 - z0) / L,
         nz = (x1 - x0) / L;
       for (let i = 0; i < n; i++) {

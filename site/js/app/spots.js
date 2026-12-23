@@ -1,4 +1,4 @@
-import { inRings, lineAt, lineOf } from '../core/geom.js';
+import { inPolygons, lineAt, lineOf } from '../core/geom.js';
 
 export function makeSpots({ G, HL, B, height, ride, edge, airport }) {
   const SPOT = {
@@ -25,7 +25,7 @@ export function makeSpots({ G, HL, B, height, ride, edge, airport }) {
       h = Math.hypot(b.x - a.x, b.z - a.z),
       nx = (b.z - a.z) / h,
       nz = -(b.x - a.x) / h,
-      inside = inRings(G.limit, a.x + nx * 60, a.z + nz * 60) ? -1 : 1;
+      inside = inPolygons(G.limit, a.x + nx * 60, a.z + nz * 60) ? -1 : 1;
     {
       const a = lineAt(ride, 1300, {}),
         b = lineAt(ride, 1720, {});
@@ -71,10 +71,12 @@ export function makeSpots({ G, HL, B, height, ride, edge, airport }) {
       if (B.dist[b] === i + 1 && B.park[b] === 2) {
         const [x, z] = B.at(b),
           e = Math.hypot(x - d[1], z - d[2]);
-        if (e < bd) (bd = e), (k = b);
+        if (e >= bd) continue;
+        bd = e;
+        k = b;
       }
     const [x, z] = k < 0 ? [d[1], d[2]] : B.at(k);
-    SPOT['d' + i] = [x - 62, 52, z - 78, x + 8, 4, z + 10];
+    SPOT[`d${i}`] = [x - 62, 52, z - 78, x + 8, 4, z + 10];
   });
   if (airport) {
     const [x, z] = airport;

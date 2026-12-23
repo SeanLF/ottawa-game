@@ -1,6 +1,6 @@
-import * as THREE from 'three/webgpu';
 import { html, render } from 'lit-html';
-import { inRings } from '../core/geom.js';
+import * as THREE from 'three/webgpu';
+import { inPolygons } from '../core/geom.js';
 import { ribbons } from '../render/meshes.js';
 import { $ } from './dom.js';
 
@@ -73,7 +73,7 @@ export function makeCard({ B, G, scene, cam, cells }) {
       for (let i = -2; i <= 2; i++)
         for (let j = -2; j <= 2; j++)
           for (const b of cells.get((cx + i) * 10007 + cz + j) || [])
-            if (inRings([[B.ring(b)]], p.x, p.z)) return card.block(b);
+            if (inPolygons([[B.ring(b)]], p.x, p.z)) return card.block(b);
     },
   };
   return card;

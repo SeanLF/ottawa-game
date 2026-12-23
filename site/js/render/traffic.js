@@ -1,6 +1,6 @@
+import { fract, mix, positionGeometry, step, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { vec3, positionGeometry, step, fract, mix, length } from 'three/tsl';
-import { lineOf, lineAt } from '../core/geom.js';
+import { lineAt, lineOf } from '../core/geom.js';
 import { rgb } from './tsl.js';
 import { cityUniforms } from './uniforms.js';
 

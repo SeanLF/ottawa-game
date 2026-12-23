@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { arch } from '../core/geom.js';
+import { bridgeRise } from '../core/geom.js';
 
 export function makeBridges(G) {
   const P = [],
@@ -44,7 +44,7 @@ export function makeBridges(G) {
       nx = -(z1 - z0) / L,
       nz = (x1 - x0) / L,
       N = k === 3 ? 8 : Math.max(8, Math.min(60, (L / 7) | 0)),
-      R = arch(L, k),
+      R = bridgeRise(L, k),
       w = k === 3 ? 1.5 : k === 2 ? 4 : 2.8,
       red = '#c23a26',
       deck = k === 3 ? '#a4402c' : '#b98a5c',
@@ -65,7 +65,7 @@ export function makeBridges(G) {
       }
       quad(at(a, w, -0.7), at(b, w, -0.7), at(b, -w, -0.7), at(a, -w, -0.7), rail);
       if (k === 0) {
-        const u = (t) => Math.max(-6, -0.7 - 7 * Math.pow(Math.abs(t * 2 - 1), 2.4));
+        const u = (t) => Math.max(-6, -0.7 - 7 * Math.abs(t * 2 - 1) ** 2.4);
         for (const s of [w, -w]) quad(at(a, s, -0.6), at(b, s, -0.6), at(b, s, u(b)), at(a, s, u(a)), '#a99c86');
         quad(at(a, w, u(a)), at(b, w, u(b)), at(b, -w, u(b)), at(a, -w, u(a)), '#8f8371');
       }

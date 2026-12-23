@@ -1,6 +1,6 @@
-import * as THREE from 'three/webgpu';
 import { float, positionGeometry, vec3 } from 'three/tsl';
-import { arch, inRings, nearestOnLine } from '../core/geom.js';
+import * as THREE from 'three/webgpu';
+import { bridgeRise, inPolygons, toLine } from '../core/geom.js';
 import { pickJob } from '../core/jobs.js';
 import { lotsNear } from '../core/lots.js';
 import { uSnow } from '../render/uniforms.js';
@@ -56,15 +56,12 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
       const L = Math.hypot(dx, dz);
       const t = ((x - x0) * dx + (z - z0) * dz) / L / L;
       if (t < -0.02 || t > 1.02 || Math.abs((x - x0) * dz - (z - z0) * dx) / L >= DECK[k]) continue;
-      return 0.37 + arch(L, k) * Math.sin(Math.PI * Math.max(0, Math.min(1, t)));
+      return 0.37 + bridgeRise(L, k) * Math.sin(Math.PI * Math.max(0, Math.min(1, t)));
     }
     return 0;
   };
   const wet = (x, z) =>
-    uSnow.value < 0.5 &&
-    inRings(G.water, x, z) &&
-    !deck(x, z) &&
-    !traffic.lines.some((l) => nearestOnLine(l, x, z) < 6);
+    uSnow.value < 0.5 && inPolygons(G.water, x, z) && !deck(x, z) && !traffic.lines.some((l) => toLine(l, x, z) < 6);
   const free = (x, z, m) => !inWall(x, z, m) && !wet(x, z);
 
   function newJob() {
@@ -74,7 +71,7 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
       random: Math.random,
       doors: B.n,
       door: (i) => B.ring(i),
-      blocked: (x, z) => inRings(G.water, x, z),
+      blocked: (x, z) => inPolygons(G.water, x, z),
       placeName,
     });
     beam.visible = Boolean(me.job);

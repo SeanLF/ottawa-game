@@ -1,7 +1,7 @@
-import * as THREE from 'three/webgpu';
 import { float, fract, mix, positionGeometry, step, vec3 } from 'three/tsl';
-import { cityUniforms as U } from './uniforms.js';
+import * as THREE from 'three/webgpu';
 import { rgb, snowOn, std } from './tsl.js';
+import { cityUniforms as U } from './uniforms.js';
 
 export function makeCulture(G) {
   const g = new THREE.Group(),
@@ -97,7 +97,7 @@ export function makeCulture(G) {
     std(rgb('#a8472f'), 0.8),
     by([1]).map((v) => [v[2] + v[4] * 0.3, 9, v[3], 0, 1, 18, 1]),
   );
-  const vault = (o = {}) =>
+  const _vault = (o = {}) =>
     new THREE.CylinderGeometry(1, 1, 1, 18, 1, !!o.open, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2);
   put(
     new THREE.CylinderGeometry(1, 1, 1, 24, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2),

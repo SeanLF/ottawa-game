@@ -1,12 +1,12 @@
 // Close-up life: modelled trees and jointed people (from slop-newyork) stand in for the simple ones near the viewer
-import * as THREE from 'three/webgpu';
-import { attribute } from 'three/tsl';
+
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { createLeafAtlas, buildTreeGeometries } from '../vendor/slop/trees.js';
-import { createTreeMaterial } from '../vendor/slop/tsl-materials.js';
+import * as THREE from 'three/webgpu';
 import { PersonCrowd, PersonRig } from '../vendor/slop/pedestrians.js';
 import { prand } from '../vendor/slop/random.js';
-import { uNearTrees, uNearFolk } from './uniforms.js';
+import { buildTreeGeometries, createLeafAtlas } from '../vendor/slop/trees.js';
+import { createTreeMaterial } from '../vendor/slop/tsl-materials.js';
+import { uNearFolk, uNearTrees } from './uniforms.js';
 
 const SUMMER = [
     [0.075, 0.15, 0.026],
@@ -123,7 +123,7 @@ export function makeNearTrees(trees) {
   return group;
 }
 
-export const BIKE = {
+const BIKE = {
   seat: new THREE.Vector3(0, 0.98, -0.28),
   bars: new THREE.Vector3(0, 0.98, 0.4),
   gripHalf: 0.22,
@@ -175,7 +175,7 @@ function bikeGeometry() {
   return mergeGeometries(L);
 }
 const PAINT = ['#1f6b5e', '#b8322c', '#23577d', '#e0a02f', '#2c2f38', '#d8d2c4'].map((c) => new THREE.Color(c)),
-  flat = (o) => o || 0;
+  _flat = (o) => o || 0;
 export function makeNearFolk(scene, max = 130) {
   const crowd = new PersonCrowd(max + 2, { farDistance: 20 }),
     bikes = new THREE.InstancedMesh(
@@ -192,7 +192,7 @@ export function makeNearFolk(scene, max = 130) {
   let segs = [],
     rigs = new Map();
   const root = new THREE.Object3D(),
-    ground = (y) => y ?? 0.2,
+    _ground = (y) => y ?? 0.2,
     person = (s) => {
       const f = prand(s, 1.7) < 0.5,
         kid = prand(s, 8.2) < 0.14;
@@ -239,7 +239,10 @@ export function makeNearFolk(scene, max = 130) {
             L = Math.max(0.01, Math.hypot(dx, dz));
           let u = (((t * v) / (L * 2) + ph) % 1) * 2,
             b = 1;
-          if (u >= 1) (u = 2 - u), (b = -1);
+          if (u >= 1) {
+            u = 2 - u;
+            b = -1;
+          }
           const x = ax + dx * u,
             z = az + dz * u,
             d = Math.hypot(x - c.x, z - c.z);
@@ -257,7 +260,10 @@ export function makeNearFolk(scene, max = 130) {
       const live = new Set();
       for (const [d, x, z, h, s] of near) {
         let g = rigs.get(s.id);
-        if (!g) rigs.set(s.id, (g = person(s.a[5] + s.a[6])));
+        if (!g) {
+          g = person(s.a[5] + s.a[6]);
+          rigs.set(s.id, g);
+        }
         live.add(s.id);
         const y = s.a[7];
         if (s.k) {

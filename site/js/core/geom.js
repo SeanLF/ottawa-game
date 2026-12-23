@@ -1,3 +1,11 @@
+/** @typedef {{ p: ArrayLike<number>, c: Float32Array, len: number }} Line */
+/** @typedef {{ x: number, z: number, dx: number, dz: number }} Spot */
+/** @typedef {number[][]} Polygon */
+
+/**
+ * @param {number} s
+ * @returns {() => number}
+ */
 export function rng(s) {
   return () => {
     s = (s + 0x6d2b79f5) | 0;
@@ -7,53 +15,106 @@ export function rng(s) {
   };
 }
 
-export const arch = (L, k) => (k === 3 ? 1.9 : k === 2 ? 5.5 : Math.min(4.6, 1.4 + L * 0.035));
+/**
+ * @param {number} length
+ * @param {number} kind
+ */
+export const bridgeRise = (length, kind) => (kind === 3 ? 1.9 : kind === 2 ? 5.5 : Math.min(4.6, 1.4 + length * 0.035));
 
-export const lineOf = (p) => {
-  const n = p.length / 2,
-    c = new Float32Array(n);
+/**
+ * @param {ArrayLike<number>} p
+ * @returns {Line}
+ */
+export function lineOf(p) {
+  const n = p.length / 2;
+  const c = new Float32Array(n);
   for (let i = 1; i < n; i++) c[i] = c[i - 1] + Math.hypot(p[i * 2] - p[i * 2 - 2], p[i * 2 + 1] - p[i * 2 - 1]);
   return { p, c, len: c[n - 1] };
-};
-export const lineAt = (l, d, o) => {
-  d = Math.max(0, Math.min(l.len - 0.01, d));
-  let a = 0,
-    b = l.c.length - 1;
+}
+
+/**
+ * @param {Line} line
+ * @param {number} metresAlong
+ * @param {Partial<Spot>} out
+ * @returns {Spot}
+ */
+export function lineAt(line, metresAlong, out) {
+  const { p, c, len } = line;
+  const d = Math.max(0, Math.min(len - 0.01, metresAlong));
+  let a = 0;
+  let b = c.length - 1;
   while (b - a > 1) {
     const m = (a + b) >> 1;
-    l.c[m] <= d ? (a = m) : (b = m);
+    if (c[m] <= d) a = m;
+    else b = m;
   }
-  const t = (d - l.c[a]) / (l.c[b] - l.c[a] || 1),
-    x0 = l.p[a * 2],
-    z0 = l.p[a * 2 + 1],
-    dx = l.p[b * 2] - x0,
-    dz = l.p[b * 2 + 1] - z0,
-    L = Math.hypot(dx, dz) || 1;
-  o.x = x0 + dx * t;
-  o.z = z0 + dz * t;
-  o.dx = dx / L;
-  o.dz = dz / L;
-  return o;
-};
+  const t = (d - c[a]) / (c[b] - c[a] || 1);
+  const x = p[a * 2];
+  const z = p[a * 2 + 1];
+  const dx = p[b * 2] - x;
+  const dz = p[b * 2 + 1] - z;
+  const step = Math.hypot(dx, dz) || 1;
+  return Object.assign(out, { x: x + dx * t, z: z + dz * t, dx: dx / step, dz: dz / step });
+}
 
-export const inRings = (rs, x, z) =>
-  rs.some((r) => {
-    let c = false;
-    for (const P of r)
-      for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2)
-        if (P[i + 1] > z !== P[j + 1] > z && x < ((P[j] - P[i]) * (z - P[i + 1])) / (P[j + 1] - P[i + 1]) + P[i])
-          c = !c;
-    return c;
-  });
-export const nearestOnLine = (l, x, z) => {
-  let best = 1e9;
-  for (let i = 1; i < l.c.length; i++) {
-    const ax = l.p[i * 2 - 2],
-      az = l.p[i * 2 - 1],
-      dx = l.p[i * 2] - ax,
-      dz = l.p[i * 2 + 1] - az,
-      t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
+/**
+ * @param {number} x
+ * @param {number} z
+ * @param {number} ax
+ * @param {number} az
+ * @param {number} bx
+ * @param {number} bz
+ */
+function toSegment(x, z, ax, az, bx, bz) {
+  const dx = bx - ax;
+  const dz = bz - az;
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(x - ax - dx * t, z - az - dz * t);
+}
+
+/**
+ * @param {ArrayLike<number>} ring
+ * @param {number} x
+ * @param {number} z
+ */
+export function inRing(ring, x, z) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+    const zi = ring[i + 1];
+    const zj = ring[j + 1];
+    if (zi > z !== zj > z && x < ((ring[j] - ring[i]) * (z - zi)) / (zj - zi) + ring[i]) inside = !inside;
   }
+  return inside;
+}
+
+/**
+ * @param {Polygon[]} polygons
+ * @param {number} x
+ * @param {number} z
+ */
+export const inPolygons = (polygons, x, z) =>
+  polygons.some((rings) => rings.reduce((inside, ring) => inside !== inRing(ring, x, z), false));
+
+/**
+ * @param {ArrayLike<number>} ring
+ * @param {number} x
+ * @param {number} z
+ */
+export function toRing(ring, x, z) {
+  let best = Number.POSITIVE_INFINITY;
+  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2)
+    best = Math.min(best, toSegment(x, z, ring[j], ring[j + 1], ring[i], ring[i + 1]));
   return best;
-};
+}
+
+/**
+ * @param {Line} line
+ * @param {number} x
+ * @param {number} z
+ */
+export function toLine({ p, c }, x, z) {
+  let best = Number.POSITIVE_INFINITY;
+  for (let i = 1; i < c.length; i++)
+    best = Math.min(best, toSegment(x, z, p[i * 2 - 2], p[i * 2 - 1], p[i * 2], p[i * 2 + 1]));
+  return best;
+}

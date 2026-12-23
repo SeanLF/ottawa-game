@@ -1,5 +1,5 @@
-import * as THREE from 'three/webgpu';
 import { uniform } from 'three/tsl';
+import * as THREE from 'three/webgpu';
 // The live values lighting.js drives, and the seasons
 export const cityUniforms = {
   uSunColor: uniform(new THREE.Color()),

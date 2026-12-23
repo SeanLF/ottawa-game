@@ -1,4 +1,3 @@
-import * as THREE from 'three/webgpu';
 import {
   abs,
   attribute,
@@ -13,6 +12,7 @@ import {
   step,
   vec3,
 } from 'three/tsl';
+import * as THREE from 'three/webgpu';
 import { ribbons } from './meshes.js';
 import { noise, rgb, snowOn, std } from './tsl.js';
 

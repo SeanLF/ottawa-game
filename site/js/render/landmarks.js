@@ -1,6 +1,6 @@
+import { attribute, mix, step, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { vec3, attribute, step, mix } from 'three/tsl';
-import { rgb, std, snowOn } from './tsl.js';
+import { rgb, snowOn, std } from './tsl.js';
 
 export function makeLandmarks(G) {
   const group = new THREE.Group();
@@ -54,11 +54,11 @@ export function makeLandmarks(G) {
   }
   if (X.gallery) {
     const [x, z] = X.gallery;
-    const g = solid(new THREE.CylinderGeometry(9, 14, 30, 8), rgb('#9fc4cc'), x + 45, 15, z + 40, 0, 0.15);
+    const _g = solid(new THREE.CylinderGeometry(9, 14, 30, 8), rgb('#9fc4cc'), x + 45, 15, z + 40, 0, 0.15);
     solid(new THREE.ConeGeometry(9.5, 12, 8), rgb('#b7d8de'), x + 45, 36, z + 40, 0, 0.15);
   }
   if (X.aberdeen) {
-    const [x, z, a] = X.aberdeen;
+    const [x, z, _a] = X.aberdeen;
     solid(new THREE.SphereGeometry(12, 20, 10, 0, 6.3, 0, 1.6), copper, x, 15, z);
     solid(new THREE.CylinderGeometry(2, 2, 6, 8), rgb('#f1e6cf'), x, 29, z);
   }

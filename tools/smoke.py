@@ -9,7 +9,7 @@ from browser import chrome, serve, start
 
 PROBES = sorted(Path(__file__).parent.glob("*.probe.js"))
 MAX_TRIANGLES = 35_000_000
-MAX_CALLS = 1000
+MAX_CALLS = 800
 FRAMES = """(ms) => new Promise((done) => {
   const seen = [], start = performance.now();
   const next = () => {

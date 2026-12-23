@@ -1,5 +1,5 @@
+import { dot, Fn, float, floor, fract, mix, sin, vec2, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { Fn, dot, float, floor, fract, mix, sin, vec2, vec3 } from 'three/tsl';
 import { uSnow } from './uniforms.js';
 
 export const rgb = (h) => {

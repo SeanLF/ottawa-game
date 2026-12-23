@@ -1,7 +1,7 @@
-import * as THREE from 'three/webgpu';
-import { float, pass, vec4 } from 'three/tsl';
-import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { denoise } from 'three/addons/tsl/display/DenoiseNode.js';
+import { ao } from 'three/addons/tsl/display/GTAONode.js';
+import { float, pass, vec4 } from 'three/tsl';
+import * as THREE from 'three/webgpu';
 import { LightingSystem } from '../vendor/slop/lighting.js';
 import { createPostProcessing } from '../vendor/slop/post-processing.js';
 
@@ -104,9 +104,14 @@ export async function makeStage({ forceWebGL, phone, view }) {
       if (++slow <= 50) return;
       slow = 0;
       if (quality.ultra) stage.setUltra(false);
-      else if (quality.ratio > 1.01) renderer.setPixelRatio((quality.ratio = Math.max(1, quality.ratio - 0.35)));
-      else if (quality.density > 0.5) quality.density -= 0.25;
-      else if (quality.shadows) light.sunLight.castShadow = quality.shadows = false;
+      else if (quality.ratio > 1.01) {
+        quality.ratio = Math.max(1, quality.ratio - 0.35);
+        renderer.setPixelRatio(quality.ratio);
+      } else if (quality.density > 0.5) quality.density -= 0.25;
+      else if (quality.shadows) {
+        quality.shadows = false;
+        light.sunLight.castShadow = false;
+      }
     },
     resize() {
       cam.aspect = innerWidth / innerHeight;

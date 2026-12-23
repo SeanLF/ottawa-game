@@ -1,4 +1,3 @@
-import * as THREE from 'three/webgpu';
 import {
   attribute,
   float,
@@ -14,11 +13,11 @@ import {
   vec2,
   vec3,
 } from 'three/tsl';
-import { uNearFolk, uClock } from './uniforms.js';
-import { flatMesh } from './meshes.js';
-import { hash, noise, rgb, snowOn, std } from './tsl.js';
+import * as THREE from 'three/webgpu';
+import { rgb } from './tsl.js';
+import { uClock, uNearFolk } from './uniforms.js';
 
-export function figure(bike) {
+function figure(bike) {
   const P = [],
     N = [],
     K = [],
@@ -52,7 +51,7 @@ export function figure(bike) {
 
 const FIG = [figure(false), figure(true)];
 
-export function crowdMaterial() {
+function crowdMaterial() {
   const m = new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.85 }),
     S = attribute('aS', 'vec4'),
     Q = attribute('aQ', 'vec4'),
@@ -126,6 +125,5 @@ export function crowd(segs, bike) {
   m.castShadow = true;
   return m;
 }
-export { rgb, noise, hash, std, snowOn, flatMesh };
 
 // lots near a point as [x, z, sin, cos, half length, half depth], for walking into walls

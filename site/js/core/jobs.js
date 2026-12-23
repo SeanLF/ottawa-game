@@ -1,4 +1,4 @@
-export const GOODS = [
+const GOODS = [
   'Warm bread',
   'A birthday cake',
   'Library books',
@@ -13,17 +13,16 @@ const PACE = 4.6;
 const GRACE = 22;
 
 /**
- * Where the next delivery may go: far enough to be a ride, further as you get better.
- * @param {number} done deliveries finished so far
- * @returns {[number, number]} shortest and longest distance in metres
+ * @param {number} done
+ * @returns {[number, number]}
  */
-export const jobRange = (done) => [260 + done * 40, 620 + done * 60];
+const jobRange = (done) => [260 + done * 40, 620 + done * 60];
 
 /**
  * @param {number} metres
- * @returns {number} seconds allowed
+ * @returns {number}
  */
-export const jobTime = (metres) => metres / PACE + GRACE;
+const jobTime = (metres) => metres / PACE + GRACE;
 
 /**
  * @param {{

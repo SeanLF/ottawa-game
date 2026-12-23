@@ -1,5 +1,5 @@
-import * as THREE from 'three/webgpu';
 import { uniform } from 'three/tsl';
+import * as THREE from 'three/webgpu';
 import { lineOf } from '../core/geom.js';
 import { makeAirport } from './airport.js';
 import { makeAirships, makeSails } from './boats.js';

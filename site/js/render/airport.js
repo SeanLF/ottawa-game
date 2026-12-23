@@ -1,5 +1,5 @@
-import * as THREE from 'three/webgpu';
 import { abs, attribute, fract, mix, positionWorld, step, vec3 } from 'three/tsl';
+import * as THREE from 'three/webgpu';
 import { flatMesh, ribbons } from './meshes.js';
 import { noise, rgb, snowOn, std } from './tsl.js';
 
@@ -35,7 +35,10 @@ export function makeAirport(A) {
   if (!big) return g;
   let cx = 0,
     cz = 0;
-  for (let i = 0; i < big.length; i += 2) (cx += (big[i] / big.length) * 2), (cz += (big[i + 1] / big.length) * 2);
+  for (let i = 0; i < big.length; i += 2) {
+    cx += (big[i] / big.length) * 2;
+    cz += (big[i + 1] / big.length) * 2;
+  }
   g.userData.at = [cx, cz];
   const plane = [
       [new THREE.CapsuleGeometry(1.9, 30, 4, 10).rotateX(Math.PI / 2), 0, 4, 0],
