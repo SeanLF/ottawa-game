@@ -20,6 +20,14 @@ describe('what is occupied', () => {
     expect(space.occupied(0, 0.5, 0.3)).toBe(true);
   });
 
+  it('knows how high a wall stands when the ground lies 24 m lower', () => {
+    const space = makeSpace(8, () => -24);
+    space.add(box(0, 10, 0, 6, 1, 3));
+    expect(space.cast(0, -22.5, 0, 0, 0, 1, 20, 0.2).wall).toBeLessThan(10);
+    expect(space.cast(0, 1.5, 0, 0, 0, 1, 20, 0.2).wall).toBe(20);
+    expect(space.occupied(0, 10, 0.3)).toBe(true);
+  });
+
   it('never lets two placed things overlap, whatever their shape and turn', () => {
     const space = makeSpace();
     const R = rng(11);

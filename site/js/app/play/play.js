@@ -40,6 +40,8 @@ const DRAWN = ['x', 'y', 'z', 'lean', 'crank', 'wheel'];
 const LANDS = 1.6;
 const RAISED = 0.62;
 const HARD = 8;
+const BREAKS = 9;
+const DIVES = 0.045;
 const FAINT = 0.22;
 const WRECK = { shape: 'box', size: [0.32, 0.96, 1.7], mass: 17, bounce: 0.1, rub: 0.55, drag: 0.5 };
 const WRECK_MIDDLE = 0.49;
@@ -136,6 +138,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
   const around = makeAround({
     ...{ lots, lotsNear, landmarks, trees: world.trees, placed: world.placed },
     ...{ docksNear: docks.docksNear, stopsNear: trams.stopsNear, cars: () => (me.tram ? [] : trams.cars()) },
+    ground: city.ground,
   });
   const chatter = makeChatter({ host: $('#tags'), cam, sound });
   const blocked = (x, z, r) => around.space.occupied(x, z, r) || trams.inside(x, z, r);
@@ -443,12 +446,13 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     const hit = settle(me, before);
     const lost = hypot(before[0] - me.vx, before[1] - me.vz);
     if (hit) camera.jolt(lost / HARD);
-    if (me.fell) {
-      camera.dip(me.fell);
-      sound.play('thud', me, { loud: 0.3 });
-    }
+    const { fell } = me;
     me.fell = 0;
-    if (hit === 'fell' && mover.solid) crash(before);
+    if (fell) {
+      camera.dip(fell);
+      sound.play('thud', me, { loud: 0.15 + fell * 0.07 });
+    }
+    if ((hit === 'fell' || fell > BREAKS) && mover.solid) crash(before);
     if (SAYS[water]) tell(SAYS[water]);
   }
   const seen = () =>
@@ -631,7 +635,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
           crank,
           friends.paint,
           n++,
-          view.wheel * RAISED - (me.air ? me.rise * 0.04 : 0),
+          view.wheel * RAISED + (me.air ? within(-0.4, 0.2, me.rise * DIVES) : 0),
         );
         if (me.cargo) folk.box();
       } else {

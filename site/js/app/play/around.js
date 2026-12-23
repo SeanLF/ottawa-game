@@ -1,6 +1,7 @@
 import { box, gap, makeSpace, round } from '../../core/space.js';
 
 const TILE = 48;
+const CELL = 8;
 const MOST = 9000;
 const TRUNK = 0.26;
 const STOREY = 3.2;
@@ -22,8 +23,8 @@ const facesOf = (landmarks) =>
     ),
   );
 
-export function makeAround({ lots, lotsNear, trees, placed, landmarks, docksNear, stopsNear, cars }) {
-  const space = makeSpace();
+export function makeAround({ lots, lotsNear, trees, placed, landmarks, docksNear, stopsNear, cars, ground }) {
+  const space = makeSpace(CELL, ground);
   const tiles = new Set();
   const faces = makeSpace(TILE);
   let version = 0;
@@ -103,11 +104,11 @@ export function makeAround({ lots, lotsNear, trees, placed, landmarks, docksNear
         if (t.low >= HANGS && gap(t, x, z) < 0.4 && t.low < (over?.low ?? Infinity)) over = t;
         return false;
       });
-      return over;
+      return over && { low: over.base + over.low, high: over.base + over.high };
     },
     clear(x, y, z, dx, dy, dz, far, r) {
       const free = space.cast(x, y, z, dx, dy, dz, far, r, HANGS);
-      const moving = makeSpace();
+      const moving = makeSpace(CELL, ground);
       for (const car of cars())
         if (Math.hypot(car.x - x, car.z - z) < far + 6) moving.add(box(car.x, car.z, car.yaw, 2.6, car.half * 2, 3.6));
       if (!moving.count) return free;
