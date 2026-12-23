@@ -1,17 +1,16 @@
 import { gap } from '../../core/space.js';
-import { PRONE_RISE, RISE_BLEND, SUPINE_RISE } from '../../vendor/slop/pedestrians.js';
+import { blend, FROM_BACK, FROM_FRONT, keyAt, LEAP, stance } from '../../core/stance.js';
 import { Ragdoll } from '../../vendor/slop/ragdoll.js';
 
 const FALLING = 0.95;
 const UP = 1.95;
-const LYING = 0.42;
+const SOFT = 0.35;
 const LOW = 1.2;
 
 const OVER = 3.4;
 const POINTS = 17;
 
-const { abs, atan2, cos, hypot, max, min, sign, sin } = Math;
-const smooth = (t) => t * t * (3 - 2 * t);
+const { abs, atan2, hypot, max, min, sign } = Math;
 
 function push(t, x, z, r, out) {
   if (gap(t, x, z) >= r) return false;
@@ -30,10 +29,10 @@ function push(t, x, z, r, out) {
   return true;
 }
 
-export function makeTumble({ space, ground }) {
+export function makeTumble({ space, ground, folk }) {
   const doll = new Ragdoll();
-  const points = new Float64Array(POINTS * 3);
-  const bind = new Float64Array(POINTS * 3);
+  const shown = new Float64Array(POINTS * 3);
+  let bind = null;
   let clock = -1;
   let lies = null;
 
@@ -58,12 +57,12 @@ export function makeTumble({ space, ground }) {
     contact: (t, x, y, z, r, out) => y - r < ground(x, z) + t.high && push(t, x, z, r, out),
   };
 
-  function lie(rig) {
-    const [px, pz] = [doll.pelvisX, doll.pelvisZ];
-    const [hx, hz] = [doll.x[12] - px, doll.x[14] - pz];
+  function lie() {
+    const [x, z] = [doll.pelvisX, doll.pelvisZ];
+    const [hx, hz] = [doll.x[12] - x, doll.x[14] - z];
     const { prone } = doll;
-    lies = { x: px, z: pz, yaw: prone ? atan2(hx, hz) : atan2(-hx, -hz), keys: prone ? PRONE_RISE : SUPINE_RISE };
-    lies.pose = rig.pose.slice();
+    const yaw = prone ? atan2(hx, hz) : atan2(-hx, -hz);
+    return { x, y: ground(x, z), z, yaw, keys: prone ? FROM_FRONT : FROM_BACK, from: doll.x.slice() };
   }
 
   return {
@@ -71,17 +70,14 @@ export function makeTumble({ space, ground }) {
       return clock >= 0;
     },
     start(rig, { vx, vz }, up = OVER * 0.6, flip = OVER) {
-      rig.ragdollPoints(points);
-      rig.ragdollBind(bind);
-      doll.start(points, bind, rig.s, vx, up, vz);
+      const body = folk.body(rig);
+      const { points } = body;
+      bind = body.bind;
+      doll.start(points, bind, rig.scale, vx, up, vz);
       const speed = hypot(vx, vz) || 1;
       const [ux, uz] = [vx / speed, vz / speed];
       for (let i = 0; i < POINTS; i++) {
-        const [x, y, z] = [
-          points[i * 3] - doll.pelvisX,
-          points[i * 3 + 1] - doll.pelvisY,
-          points[i * 3 + 2] - doll.pelvisZ,
-        ];
+        const [x, y, z] = [doll.pelvisX, doll.pelvisY, doll.pelvisZ].map((v, k) => points[i * 3 + k] - v);
         doll.v[i * 3] += ux * y * flip;
         doll.v[i * 3 + 1] -= (x * ux + z * uz) * flip;
         doll.v[i * 3 + 2] += uz * y * flip;
@@ -94,26 +90,46 @@ export function makeTumble({ space, ground }) {
       clock += dt;
       if (clock < FALLING) {
         doll.step(min(dt, 0.05), world, []);
-        rig.fromRagdoll(doll.x);
         me.x = doll.pelvisX;
         me.z = doll.pelvisZ;
         me.y = ground(me.x, me.z);
+        rig.stand(me.x, me.y, me.z, me.yaw);
+        folk.limp(rig, dt, doll.x);
         return false;
       }
-      if (!lies) lie(rig);
-      const { x, z, yaw, keys } = lies;
+      lies ??= lie();
       const share = min(1, (clock - FALLING) / (UP - FALLING));
-      const at = LYING + share * (keys.duration - LYING);
-      rig.rise(at, x, z, yaw, ground(x, z), keys);
-      if (at - LYING < RISE_BLEND) rig.blendPose(lies.pose, 1 - smooth((at - LYING) / RISE_BLEND));
+      blend(lies.from, stance(bind, keyAt(lies.keys, share), lies, shown), (clock - FALLING) / SOFT);
+      me.x = (shown[0] + shown[3]) / 2;
+      me.z = (shown[2] + shown[5]) / 2;
+      me.y = ground(me.x, me.z);
+      me.yaw = lies.yaw;
+      folk.limp(rig.stand(me.x, me.y, me.z, me.yaw), dt, shown);
       if (share < 1) return false;
-      const step = keys.forward * rig.s;
-      Object.assign(me, { x: x + sin(yaw) * step, z: z + cos(yaw) * step, yaw });
       clock = -1;
       return true;
     },
     stop() {
       clock = -1;
     },
+  };
+}
+
+export function makeLeap(folk) {
+  let bind = null;
+  let clock = 0;
+  const shown = new Float64Array(POINTS * 3);
+  return (rig, me, dt) => {
+    if (!me.air) {
+      clock = 0;
+      return false;
+    }
+    if (!clock) bind = folk.body(rig).bind;
+    clock += dt;
+    if (clock < 0.05) return false;
+    const rise = min(1, max(0, 0.5 - (me.fall / me.leapt) * 0.5));
+    const keys = hypot(me.vx, me.vz) > 1.5 ? LEAP.run : LEAP.still;
+    folk.limp(rig, dt, stance(bind, keyAt(keys, rise * 0.9), rig, shown));
+    return true;
   };
 }

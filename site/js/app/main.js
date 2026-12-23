@@ -180,7 +180,7 @@ async function start() {
     lines: () => showLines(!overlay.over.visible),
     help: (b) => flip(b, overlay.help, 'visible'),
     names: (b) => flip(b, labels, 'on'),
-    ultra: () => stage.setUltra(!quality.ultra),
+    ultra: () => stage.setUltra(!quality.ultra, true),
     about: () => $('#info').showModal(),
     done: () => $('#info').close(),
     cx: card.hide,

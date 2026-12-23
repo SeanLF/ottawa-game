@@ -192,6 +192,7 @@ WALL_AHEAD = """() => {
         space.cast(x, 1.2, z, Math.sin(yaw + a), 0, Math.cos(yaw + a), 40, 0.5));
       if (here.wall < 12 || here.wall > 20 || here.thin < here.wall) continue;
       if (Math.abs(left.wall - right.wall) > 1 || left.wall < here.wall) continue;
+      if (space.cast(x, 0.3, z, Math.sin(yaw), 0, Math.cos(yaw), 40, 0.6).wall < here.wall - 1) continue;
       return Object.assign(me, { x, z, yaw });
     }
   }

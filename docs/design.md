@@ -160,6 +160,8 @@ Only `app/main.js` starts anything. A layer that draws is `make…(…)` and ret
 | `data/landmarks.json` | heritage and campus buildings |
 | `plan/fabrics.json` | fabrics |
 | `plan/streets.json` | street kinds and their strips |
+| `models/people.bin` | twenty people: meshes at three levels, skeletons, clips |
+| `models/people.webp`, `models/people-mask.webp` | their skins, and which part takes which dye |
 
 ### Lots, 14 bytes each, sorted by 1 km cell
 
@@ -190,6 +192,23 @@ Front flags: 16 left side (−x), 32 right side (+x), 64 back. The front itself 
 | cut0, cut1 | u8 | how much to shorten each end for the crossing, quarter metres |
 | name | u16 | index in `names` |
 
+### People
+
+`mise run models` writes `site/models/people.bin`: a u32 length, that many bytes of JSON, then the arrays the JSON points to as `[byte, length]`.
+
+| Part | Form |
+|---|---|
+| vertex, 16 bytes | place 3 × u16 inside the shared box, normal 2 × u8 (octahedral), uv 2 × u16, bones 3 × 5 bits, weights 2 × 8 bits |
+| levels | about 3,650, 700 and 200 triangles: under 30 m, to 120 m, and the one that only throws the shadow |
+| clip | rows of 22 bone rotations (i16 quaternions, person space), the hips for each person, `stride` in metres for a walk |
+| skin | cloth and hair are stored as grey around `dye`; the mask says top (r), bottom (g), hair (b) |
+
+`core/people.js` turns this into two tables the vertex shader reads, so one draw call shows any mix of people. `core/actor.js` holds one person: where they are, which clip, how far through it. It never decides where anybody goes. `render/people.js` only draws actors; `render/folk.js` walks the crowd.
+
+Feet do not slide because a walk advances by metres walked over `stride`, never by time.
+
+A fall has no clip. `folk.body(actor)` gives the 17 points `Ragdoll.start` wants, in world metres; `folk.limp(actor, dt, ragdoll.x)` shows them. Eight people can be down at once.
+
 ### Water and banks
 
 `water`: `{ level, rings }`, metres above zero, so mostly negative. `banks`: `{ kind, points, faces }` with points as x, y, z. Land outside the banks is at zero.
@@ -201,5 +220,5 @@ Front flags: 16 left side (−x), 32 right side (+x), 64 back. The front itself 
 ## Budgets
 
 - 60 frames a second on Sean's Mac at the opening view, 30 on a recent phone.
-- 15 million triangles and 800 draw calls in any view.
+- 35 million triangles and 800 draw calls in any view.
 - 25 MB to load.

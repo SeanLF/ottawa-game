@@ -21,7 +21,7 @@ import { makePlain } from './plain.js';
 import { makeProps } from './props.js';
 import { hop, makeRider, settle, steer } from './rider.js';
 import { makeTrams } from './trams.js';
-import { makeTumble } from './tumble.js';
+import { makeLeap, makeTumble } from './tumble.js';
 import { fellHard, jump, land, walk } from './walker.js';
 
 const STEER = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift', 'c', ' '];
@@ -68,7 +68,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
   const birds = makeBirds({ city });
   const keys = new Set();
   const me = makeRider({ x: 480, y: 0.3, z: 330 });
-  const rig = folk?.person(41.7);
+  const rig = folk.person(41.7);
   let view = { ...me };
   let was = { ...me };
   let mover = makePlain(city);
@@ -120,13 +120,14 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
       tell(`Here is ${name}.`);
     },
   });
-  if (rig) folk.dress(rig, friends.paint);
+  folk.dress(rig, friends.paint);
   const around = makeAround({
     ...{ lots, lotsNear, landmarks, trees: world.trees, placed: world.placed },
     ...{ docksNear: docks.docksNear, stopsNear: trams.stopsNear, cars: () => (me.tram ? [] : trams.cars()) },
   });
   const camera = followWith({ cam, calm, clear: around.clear, ground: city.ground });
-  const tumble = makeTumble({ space: around.space, ground: city.ground });
+  const tumble = makeTumble({ folk, space: around.space, ground: city.ground });
+  const leaping = makeLeap(folk);
   const input = makeInput(el, { inPlay: () => play.active && !hud.busy, onUnlock: () => hud.open() });
   const hud = makeHud({
     ...{ host: $('#play'), cam, openMap, leave },
@@ -213,7 +214,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     me.bike = me.cargo = false;
     me.vx = me.vz = me.pace = me.lean = me.skid = me.fall = me.air = me.wheel = 0;
     camera.jolt(1);
-    if (rig) tumble.start(rig, { vx, vz }, up, flip);
+    tumble.start(rig, { vx, vz }, up, flip);
   }
   function crash([vx, vz]) {
     const { x, y, z, yaw, cargo, electric, charge } = me;
@@ -411,7 +412,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     if (hit) camera.jolt(lost / HARD);
     if (me.fell) camera.dip(me.fell);
     me.fell = 0;
-    if (hit === 'fell' && rig && mover.solid) crash(before);
+    if (hit === 'fell' && mover.solid) crash(before);
     if (SAYS[water]) tell(SAYS[water]);
   }
   function lieDown(dt) {
@@ -579,9 +580,9 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
         );
         if (me.cargo) folk.box();
       } else {
-        const floor = me.fall ? Math.min(y, city.ground(x, z)) : y;
-        rig.update(dt, x, z, yaw, () => floor, null, y - floor);
-        if (waving > 0) folk.wave(rig, waving);
+        rig.update(dt, x, z, yaw, () => y);
+        rig.lean = lean;
+        if (!leaping(rig, me, dt) && waving > 0) folk.wave(rig, waving);
       }
       waving = max(0, waving - dt);
       folk.crowd.add(rig, 0);

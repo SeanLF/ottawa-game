@@ -2,8 +2,10 @@ import { denoise } from 'three/addons/tsl/display/DenoiseNode.js';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { float, pass, vec4 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { countLate, giveUp, isLate } from '../core/quality.js';
 import { LightingSystem } from '../vendor/slop/lighting.js';
 import { createPostProcessing } from '../vendor/slop/post-processing.js';
+import { SHADOW_LAYER } from './people.js';
 
 export async function makeStage({ forceWebGL, phone, view }) {
   const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL });
@@ -20,6 +22,7 @@ export async function makeStage({ forceWebGL, phone, view }) {
   light.sunLight.shadow.normalBias = 0.5;
   light.sunLight.shadow.bias = -0.0004;
   if (phone) light.sunLight.shadow.mapSize.set(1024, 1024);
+  for (const cascade of [0, 1]) light.sunLight.shadow.getCamera(cascade).layers.enable(SHADOW_LAYER);
 
   const colour = pass(scene, cam);
   const plain = createPostProcessing(renderer, colour.getTextureNode(), vec4(0), float(1));
@@ -28,9 +31,15 @@ export async function makeStage({ forceWebGL, phone, view }) {
   let richPipe = null;
   let occlusion = null;
   let time = 'golden';
-  let slow = 0;
+  let late = 0;
   let frames = 0;
-  const quality = { ultra: false, ratio: renderer.getPixelRatio(), density: phone ? 0.7 : 1, shadows: true };
+  const quality = {
+    ultra: false,
+    chosen: false,
+    ratio: renderer.getPixelRatio(),
+    density: phone ? 0.7 : 1,
+    shadows: true,
+  };
 
   function makeRich() {
     const depth = colour.getTextureNode('depth');
@@ -55,12 +64,13 @@ export async function makeStage({ forceWebGL, phone, view }) {
     get frames() {
       return frames;
     },
-    setUltra(on) {
+    setUltra(on, chosen = false) {
       quality.ultra = on;
+      quality.chosen = on && chosen;
       quality.density = on ? 1.35 : phone ? 0.7 : 1;
       quality.ratio = Math.min(devicePixelRatio, on ? 1.6 : 1.5);
       renderer.setPixelRatio(quality.ratio);
-      slow = 0;
+      late = 0;
       if (on && !richPipe) makeRich();
       stage.onQuality();
     },
@@ -97,21 +107,16 @@ export async function makeStage({ forceWebGL, phone, view }) {
       (quality.ultra && richPipe && !flat ? richPipe : plainPipe).render();
     },
     easeOff(dt) {
-      if (dt <= (quality.ultra ? 0.0245 : 0.034) || frames <= 60) {
-        slow = Math.max(0, slow - 0.5);
-        return;
-      }
-      if (++slow <= 50) return;
-      slow = 0;
-      if (quality.ultra) stage.setUltra(false);
-      else if (quality.ratio > 1.01) {
-        quality.ratio = Math.max(1, quality.ratio - 0.35);
-        renderer.setPixelRatio(quality.ratio);
-      } else if (quality.density > 0.5) quality.density -= 0.25;
-      else if (quality.shadows) {
-        quality.shadows = false;
-        light.sunLight.castShadow = false;
-      }
+      if (frames <= 60) return;
+      const count = countLate(late, isLate(quality, dt));
+      late = count.late;
+      if (!count.act) return;
+      const less = giveUp(quality);
+      const dropped = quality.ultra && !less.ultra;
+      if (less.ratio !== quality.ratio) renderer.setPixelRatio(less.ratio);
+      light.sunLight.castShadow = less.shadows;
+      Object.assign(quality, less);
+      if (dropped) stage.onQuality();
     },
     resize() {
       cam.aspect = innerWidth / innerHeight;

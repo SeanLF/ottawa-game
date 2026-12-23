@@ -3,7 +3,19 @@ import { bridgeRise, rng } from '../core/geom.js';
 import { crowd } from './crowd.js';
 import { uSnow } from './uniforms.js';
 
-export function makeStreetLife({ G, B, lines, ride, edge, folk, phone }) {
+const FACE = 0.85;
+
+function pause(W, x, z, y, R) {
+  const turn = R() * 6.28;
+  const [dx, dz] = [Math.sin(turn) * FACE, Math.cos(turn) * FACE];
+  if (R() < 0.45) W.push(x, z, x + dx * 2, z + dz * 2, 0, 0, R(), y);
+  else {
+    W.push(x, z, x + dx, z + dz, 0, 0, R(), y);
+    W.push(x + dx, z + dz, x, z, 0, 0, R(), y);
+  }
+}
+
+export function makeStreetLife({ G, B, lines, ride, edge, folk, cast, phone }) {
   const group = new THREE.Group();
   const bcell = new Map();
   for (let i = 0; i < B.n; i++) {
@@ -16,10 +28,10 @@ export function makeStreetLife({ G, B, lines, ride, edge, folk, phone }) {
   const clear = () => {
     for (const m of crowds) {
       group.remove(m);
-      m.geometry.dispose();
+      m.traverse((o) => o.geometry.dispose());
     }
     crowds = [];
-    folk?.set([], [], cAt);
+    folk.set([], [], cAt);
   };
   function fill(c, wide) {
     if (c.distanceTo(cAt) < 120) return;
@@ -56,7 +68,10 @@ export function makeStreetLife({ G, B, lines, ride, edge, folk, phone }) {
               n--
             ) {
               const o = 0.9 + R() * 4;
-              W.push(ax + nx * o, az + nz * o, bx + nx * o, bz + nz * o, 0.9 + R() * 0.7, R(), R(), 0.15);
+              if (R() < 0.13) {
+                const u = 0.1 + R() * 0.8;
+                pause(W, ax + (bx - ax) * u + nx * (0.8 + R()), az + (bz - az) * u + nz * (0.8 + R()), 0.15, R);
+              } else W.push(ax + nx * o, az + nz * o, bx + nx * o, bz + nz * o, 0.9 + R() * 0.7, R(), R(), 0.15);
             }
           }
           const gw = B.paths[b];
@@ -69,7 +84,10 @@ export function makeStreetLife({ G, B, lines, ride, edge, folk, phone }) {
             for (let n = 0; n < (B.park[b] >= 2 ? 70 : 24); n++) {
               const u = ((R() * P.length) / 2) | 0,
                 v = ((R() * P.length) / 2) | 0;
-              W.push(P[u * 2], P[u * 2 + 1], P[v * 2], P[v * 2 + 1], 0.8, R(), R(), 0.28);
+              const [ax, az, bx, bz] = [P[u * 2], P[u * 2 + 1], P[v * 2], P[v * 2 + 1]];
+              const w = 0.15 + R() * 0.7;
+              if (R() < 0.3) pause(W, ax + (bx - ax) * w, az + (bz - az) * w, 0.28, R);
+              else W.push(ax, az, bx, bz, 0.6 + R() * 0.7, R(), R(), 0.28);
             }
         }
     const near = (r) => (x, z) => Math.abs(x - c.x) < r && Math.abs(z - c.z) < r,
@@ -140,10 +158,10 @@ export function makeStreetLife({ G, B, lines, ride, edge, folk, phone }) {
           }
         }
     }
-    if (W.length) crowds.push(crowd(W, false));
-    if (K.length) crowds.push(crowd(K, true));
+    if (W.length) crowds.push(crowd(W, false, cast));
+    if (K.length) crowds.push(crowd(K, true, cast));
     for (const m of crowds) group.add(m);
-    folk?.set(W, K, c);
+    folk.set(W, K, c);
   }
   return {
     group,

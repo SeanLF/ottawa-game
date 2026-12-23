@@ -24,7 +24,7 @@ function slide(me, heading, speed, dt) {
 export function jump(me) {
   if (me.fall || me.air) return false;
   const run = min(1, hypot(me.vx, me.vz) / PACE.sprint);
-  me.fall = JUMP.still + (JUMP.run - JUMP.still) * run;
+  me.fall = me.leapt = JUMP.still + (JUMP.run - JUMP.still) * run;
   me.air = 0.001;
   return true;
 }
