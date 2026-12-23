@@ -10,7 +10,7 @@ const LEVEL = 0.45;
 const SEEN = 170;
 const MOVED = 40;
 const STOREY = 3.2;
-const DECK = { 1: 3.2, 2: 4.4, 3: 2 };
+const DECK = { 0: 3.2, 1: 3.2, 2: 4.4, 3: 2 };
 const TRACK = 6;
 const LANE = 7;
 
