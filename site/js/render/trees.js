@@ -165,7 +165,7 @@ export function makeTrees(D, G, treeBuf, B, land, onBanks) {
     push = (x, z, s, t) => {
       if (paved(x, z)) return;
       const y = land.heightAt(x, z);
-      if (y < -0.3 && land.waterAt(x, z) !== undefined) return;
+      if (land.built(x, z) || (y < -0.3 && land.waterAt(x, z) !== undefined)) return;
       const k = Math.floor((x - ox) / CELL) * 128 + Math.floor((z - oz) / CELL);
       let a = lists.get(k);
       if (!a) {

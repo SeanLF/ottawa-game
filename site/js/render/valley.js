@@ -4,22 +4,23 @@ import {
   Fn,
   float,
   floor,
-  fract,
   length,
   max,
   mix,
   normalize,
-  normalWorldGeometry,
   positionWorld,
   smoothstep,
   sqrt,
   step,
   transformNormalToView,
   varying,
-  vec2,
   vec3,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { onStretch } from '../core/cliffs.js';
+import { byLocks } from '../core/locks.js';
+import { PATH } from '../core/shore.js';
+import { limestone, makeLedges, stoneMaterial } from './cliffs.js';
 import { hash, noise, rgb } from './tsl.js';
 import { uFall, uSnow, uSpring } from './uniforms.js';
 
@@ -29,58 +30,25 @@ const LEVELS = [1, 2, 4];
 const NEAR = [900, 2600];
 const FAR = 5200;
 const DEEP = 1.6;
+const [COARSE, FINE] = [1, 2];
+const MASKS = [FINE, FINE, COARSE];
 
 const wander = (x, z) => [
   17 * Math.sin(x * 0.021 + z * 0.013) + 8 * Math.sin(z * 0.057 + x * 0.031),
   17 * Math.sin(z * 0.019 - x * 0.015) + 8 * Math.sin(x * 0.061 - z * 0.027),
 ];
 
-const beds = Fn(([p, y]) => {
-  const h = y
-    .add(noise(p.mul(0.011)).mul(2.4))
-    .add(noise(p.mul(0.09)).mul(0.5))
-    .toVar();
-  const thick = h.div(1.7);
-  const thin = h.div(0.42);
-  const tone = hash(vec2(floor(thick), 3))
-    .mul(0.65)
-    .add(hash(vec2(floor(thin), 9)).mul(0.35));
-  const lip = smoothstep(0.16, 0, fract(thick)).max(smoothstep(0.22, 0, fract(thin)).mul(0.5));
-  return vec2(tone, lip);
-});
-
-const limestone = Fn(([p, y, side, away]) => {
-  const near = float(1).sub(smoothstep(250, 1400, away));
-  const bed = beds(p, y).toVar();
-  const along = p.x.mul(side.y).sub(p.y.mul(side.x));
-  const patch = noise(vec2(along.mul(0.09), y.mul(0.3)));
-  const base = mix(rgb('#7f7c72'), rgb('#b7b1a1'), bed.x.mul(0.7).add(patch.mul(0.3))).toVar();
-  base.mulAssign(float(1).sub(bed.y.mul(near.mul(0.45).add(0.12))));
-  const crack = smoothstep(
-    0.07,
-    0,
-    fract(along.div(2.3).add(hash(vec2(floor(y.div(1.7)), 5))))
-      .sub(0.03)
-      .abs(),
-  );
-  base.mulAssign(float(1).sub(crack.mul(near).mul(0.4)));
-  const damp = smoothstep(0.56, 0.8, noise(vec2(along.mul(0.21), y.mul(0.035).add(4))));
-  base.mulAssign(mix(vec3(1), vec3(0.52, 0.5, 0.46), damp.mul(0.75)));
-  const rust = smoothstep(0.62, 0.85, noise(vec2(along.mul(0.13).add(70), y.mul(0.05))));
-  base.assign(mix(base, rgb('#97794f'), rust.mul(0.35)));
-  return base;
-});
-
 function bankMaterial() {
   const m = new THREE.MeshStandardNodeMaterial({ metalness: 0 });
   const a = attribute('ground', 'vec4');
   const b = attribute('slope', 'vec4');
-  const s = attribute('shore', 'vec2');
+  const s = attribute('shore', 'vec4');
   const n = varying(vec3(b.x, sqrt(max(float(1).sub(b.x.mul(b.x)).sub(b.y.mul(b.y)), 0.0001)), b.y));
   const [cliff, quay, beach, meadow] = ['x', 'y', 'z', 'w'].map((k) => varying(a[k]));
   const [forest, bare] = ['z', 'w'].map((k) => varying(b[k]));
   const shore = varying(s.x).mul(25.5);
   const rise = varying(s.y).mul(25.5);
+  const paved = varying(s.z);
   const xz = positionWorld.xz;
   const y = positionWorld.y;
   const away = length(positionWorld.sub(cameraPosition));
@@ -110,7 +78,7 @@ function bankMaterial() {
     const moss = mix(litter, rgb('#4d6b2f'), smoothstep(0.35, 0.7, n2).mul(float(0.75).sub(uFall.mul(0.5))));
     const wood = moss.mul(n1.mul(0.35).add(0.72));
     const sand = mix(rgb('#dccba2'), rgb('#efe2c2'), n2).mul(n3.mul(0.14).mul(near).add(0.91));
-    const rock = limestone(xz, y, normalize(n.xz.add(0.001)), away);
+    const rock = limestone(xz, y, n.xz, away).toVar();
     const ledge = mix(rock, mix(grass, wood, 0.4), smoothstep(0.86, 0.97, n.y).mul(smoothstep(0.3, 0.55, n2)));
     const turf = mix(
       grass.mul(vec3(1.12, 1.02, 0.86)),
@@ -128,6 +96,9 @@ function bankMaterial() {
     const shingle = mix(rgb('#8d8878'), rgb('#b9b19d'), hash(floor(xz.mul(1.6)))).mul(n3.mul(0.4).add(0.7));
     const edge = smoothstep(1.5, 0.35, rise.add(n2.sub(0.5).mul(1.2))).mul(smoothstep(9, 4, shore));
     out.assign(mix(out, shingle, edge.mul(float(1).sub(beach)).mul(0.85)));
+    const lane = smoothstep(PATH.half, PATH.half - 0.35, shore.sub(PATH.off).abs()).mul(smoothstep(0.55, 0.8, paved));
+    const gravel = mix(rgb('#a79a83'), rgb('#c3b69c'), n3).mul(n2.mul(0.2).add(0.88));
+    out.assign(mix(out, gravel, lane.mul(0.95)));
     const wet = smoothstep(0.7, 0.12, rise.add(n2.sub(0.5).mul(0.3)));
     out.mulAssign(float(1).sub(wet.mul(0.42)));
 
@@ -138,28 +109,14 @@ function bankMaterial() {
   return m;
 }
 
-function stoneMaterial() {
-  const m = new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.92 });
-  const n = normalWorldGeometry;
-  const away = length(positionWorld.sub(cameraPosition));
-  const grey = limestone(positionWorld.xz, positionWorld.y, normalize(n.xz.add(0.001)), away);
-  const flat = smoothstep(0.6, 0.9, n.y);
-  m.colorNode = mix(
-    mix(grey, grey.mul(1.12), flat),
-    vec3(0.86, 0.9, 0.96),
-    uSnow.mul(smoothstep(0.55, 0.85, n.y)).mul(0.95),
-  );
-  return m;
-}
-
-function tileFaces(side, step, fine, shown, put) {
+function tileFaces(side, step, fine, shown, mask, put) {
   const row = side + 1;
   const at = (i, j) => j * row + i;
   for (let j = 0; j < side; j += step)
     for (let i = 0; i < side; i += step) {
       let seen = false;
       for (let q = 0; q < step && !seen; q++)
-        for (let p = 0; p < step && !seen; p++) seen = shown[(j + q) * side + i + p] > 0;
+        for (let p = 0; p < step && !seen; p++) seen = (shown[(j + q) * side + i + p] & mask) > 0;
       if (!seen) continue;
       const [top, right, bottom, left] = [j === 0, i + step === side, j + step === side, i === 0].map(
         (e, k) => e && fine[k],
@@ -191,6 +148,8 @@ function dress(valley, { level, shore }) {
   const slope = new Int8Array(heights.length * 4);
   const near = new Uint8Array(heights.length * 2);
   const shown = new Uint8Array(count * side * side);
+  /** @type {number[][][]} */
+  const ledges = Array.from({ length: count }, () => []);
   const slot = { cliff: [ground, 0], quay: [ground, 1], beach: [ground, 2], meadow: [ground, 3] };
   Object.assign(slot, { forest: [slope, 2], bare: [slope, 3] });
   const height = (t, i, j) => {
@@ -225,20 +184,27 @@ function dress(valley, { level, shore }) {
         near[at * 2] = Math.min(255, Math.max(0, shore[at]) * 10);
         near[at * 2 + 1] = Number.isNaN(level[at]) ? 255 : Math.min(255, Math.max(0, h - level[at]) * 10);
       }
+    const at = (i, j) => from + j * row + i;
     const flat = (i, j) => height(t, i, j) > -0.02;
     const under = (i, j) => {
-      const at = from + j * row + i;
-      return shore[at] < 0 && level[at] - heights[at] > DEEP;
+      const k = at(i, j);
+      return shore[k] < 0 && level[k] - heights[k] > DEEP;
     };
     for (let j = 0; j < side; j++)
       for (let i = 0; i < side; i++) {
         const deep = under(i, j) && under(i + 1, j) && under(i, j + 1) && under(i + 1, j + 1);
         let dry = true;
         for (let q = -1; q <= 2 && dry; q++) for (let p = -1; p <= 2 && dry; p++) dry = flat(i + p, j + q);
-        shown[t * side * side + j * side + i] = deep || dry ? 0 : 1;
+        const [x, z] = [x0 + (i + 0.5) * step, z0 + (j + 0.5) * step];
+        const corners = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)];
+        const locks = [-0.5, 0.5].every((u) => [-0.5, 0.5].every((v) => byLocks(x + u * step, z + v * step)));
+        if (deep || dry || locks) continue;
+        const ledge = onStretch(x, z) && corners.some((k) => names[kinds[k]] === 'cliff');
+        shown[t * side * side + j * side + i] = ledge ? COARSE : COARSE | FINE;
+        if (ledge) ledges[t].push([i, j]);
       }
   }
-  return { ground, slope, near, shown };
+  return { ground, slope, near, shown, ledges };
 }
 
 export function makeBanks(valley, shores) {
@@ -247,6 +213,7 @@ export function makeBanks(valley, shores) {
   const each = row * row;
   const looks = dress(valley, shores);
   const material = bankMaterial();
+  const stone = stoneMaterial();
   const group = new THREE.Group();
   const chunks = new Map();
   const regions = new Map();
@@ -289,7 +256,7 @@ export function makeBanks(valley, shores) {
     g.computeBoundingSphere();
     return g;
   };
-  const facesOf = (list, coarse, same) => {
+  const facesOf = (list, coarse, same, mask = COARSE) => {
     const out = [];
     for (const t of list) {
       const [column, line] = [tiles[t * 2], tiles[t * 2 + 1]];
@@ -303,7 +270,7 @@ export function makeBanks(valley, shores) {
         return next >= 0 && !same(column + a, line + b);
       });
       const shown = looks.shown.subarray(t * side * side, (t + 1) * side * side);
-      tileFaces(side, coarse, fine, shown, (a, b, c) => out.push(t * each + a, t * each + b, t * each + c));
+      tileFaces(side, coarse, fine, shown, mask, (a, b, c) => out.push(t * each + a, t * each + b, t * each + c));
     }
     return out;
   };
@@ -323,6 +290,18 @@ export function makeBanks(valley, shores) {
     return m;
   };
 
+  const look = (t, i, j, u, v) => {
+    const at = t * each + j * row + i;
+    const mix = [(1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v];
+    const corners = [at, at + 1, at + row, at + row + 1];
+    const blend = (array, wide, k) => corners.reduce((sum, c, m) => sum + array[c * wide + k] * mix[m], 0);
+    return {
+      ground: [0, 1, 2, 3].map((k) => blend(looks.ground, 4, k)),
+      slope: [0, 1, 2, 3].map((k) => blend(looks.slope, 4, k)),
+      shore: [blend(looks.near, 2, 0), blend(looks.near, 2, 1), 255, 0],
+    };
+  };
+
   for (const region of regions.values()) {
     const all = region.chunks.flatMap((c) => c.tiles);
     const inside = (place) =>
@@ -338,7 +317,7 @@ export function makeBanks(valley, shores) {
     }
     for (const chunk of region.chunks) {
       const same = (a, b) => Math.floor(a / CHUNK) === chunk.place[0] && Math.floor(b / CHUNK) === chunk.place[1];
-      const levels = LEVELS.map((coarse) => facesOf(chunk.tiles, coarse, same));
+      const levels = LEVELS.map((coarse, k) => facesOf(chunk.tiles, coarse, same, MASKS[k]));
       const { index, vertices } = compact(levels.flat());
       chunk.levels = [];
       if (!index.length) continue;
@@ -356,11 +335,14 @@ export function makeBanks(valley, shores) {
         start += faces.length;
         return mesh(g);
       });
+      const cells = chunk.tiles.flatMap((t) => looks.ledges[t].map(([i, j]) => [t, i, j]));
+      chunk.ledges = cells.length ? makeLedges({ valley, cells, look, stone, bank: material }) : [];
+      if (cells.length) group.add(...chunk.ledges);
     }
   }
   const at = new THREE.Vector3();
   group.userData = {
-    stone: stoneMaterial(),
+    ...{ stone, bank: material },
     chunks: [...chunks.values()].filter((c) => c.box),
     update(cam, density) {
       at.copy(cam);
@@ -374,6 +356,10 @@ export function makeBanks(valley, shores) {
           const show = far ? -1 : d < NEAR[0] * density ? 0 : d < NEAR[1] * density ? 1 : 2;
           chunk.levels.forEach((m, k) => {
             m.visible = k === show;
+          });
+          chunk.ledges.forEach((m, k) => {
+            m.visible = show === 0 || show === 1;
+            m.castShadow = !k && show === 0;
           });
         }
       }

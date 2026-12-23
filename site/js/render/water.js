@@ -19,7 +19,9 @@ import {
   vec3,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { currentOf } from '../core/current.js';
 import { inPolygons, rng } from '../core/geom.js';
+import { lockPools } from '../core/locks.js';
 import { noise, rgb } from './tsl.js';
 import { uSnow } from './uniforms.js';
 
@@ -27,16 +29,19 @@ const RAPID = 8;
 const POOL = 3;
 const SKIRT = 5;
 const HARBOUR = -1.2;
+const FOAMY = -24;
 
 const wave = (p) =>
   sin(p.x.mul(0.21).add(time.mul(0.9)))
     .add(sin(p.y.mul(0.27).sub(time.mul(0.7)).add(p.x.mul(0.08))))
     .add(noise(p.mul(0.35).add(time.mul(0.35))).mul(2.4));
 
-function waterMaterial() {
+function waterMaterial(over) {
   const m = new THREE.MeshStandardNodeMaterial({ metalness: 0, side: THREE.DoubleSide });
+  Object.assign(m, { polygonOffset: over, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
   const flow = attribute('flow', 'vec4');
-  const run = varying(attribute('run', 'vec2'));
+  const run = varying(attribute('run', 'vec3'));
+  const drift = run.z;
   const base = varying(attribute('normal', 'vec3'));
   const course = varying(flow.xy);
   const rush = varying(flow.z);
@@ -44,13 +49,17 @@ function waterMaterial() {
   const xz = positionWorld.xz;
   const away = length(positionWorld.sub(cameraPosition));
   const calm = float(1).sub(smoothstep(0.02, 0.2, rush.add(curtain)));
-  const ice = uSnow.mul(calm);
+  const down = vec2(run.x, run.y.sub(time.mul(1.4))).toVar();
+  const open = smoothstep(0.42, 0.62, drift.add(noise(vec2(run.x.mul(0.012), run.y.mul(0.0035))).mul(0.42)));
+  const ice = uSnow.mul(calm).mul(float(1).sub(open));
+  const slick = smoothstep(0.32, 0.62, noise(vec2(down.x.mul(0.026), down.y.mul(0.0045))));
 
   const e = 0.8;
   const fade = float(1)
     .sub(smoothstep(300, 2600, away))
     .mul(float(1).sub(ice))
     .mul(0.055)
+    .mul(mix(float(1), slick.mul(1.05).add(0.25), smoothstep(0, 0.1, drift)))
     .add(0.004);
   const h0 = wave(xz);
   const hx = wave(xz.add(vec2(e, 0)));
@@ -73,11 +82,20 @@ function waterMaterial() {
     const fixed = noise(vec2(along.mul(0.11), across.mul(0.07))).toVar();
     const torn = noise(vec2(along.mul(0.09).sub(time.mul(0.55)), across.mul(0.55)));
     const fine = noise(vec2(along.mul(0.6).sub(time.mul(1.9)), across.mul(1.7)));
-    const riffle = smoothstep(0.98, 1.32, fixed.add(torn.mul(0.5)).add(fine.mul(0.3)).add(rush.mul(0.42)));
+    const riffle = smoothstep(1.02, 1.42, fixed.add(torn.mul(0.5)).add(fine.mul(0.3)).add(rush.mul(0.42)));
     const boil = smoothstep(0.55, 1, rush).mul(fine.mul(0.5).add(0.5));
     const thin = noise(vec2(run.x.mul(4.7), run.y.mul(0.5).sub(time.mul(3.1))));
     const sheet = smoothstep(0.16, 0.75, streak.mul(0.62).add(thin.mul(0.5)));
-    return max(riffle.mul(smoothstep(0.02, 0.25, rush)), max(boil, sheet.mul(curtain)));
+    const bend = noise(down.mul(0.017)).mul(24);
+    const lane = noise(vec2(down.x.add(bend).mul(0.085), down.y.mul(0.0085)));
+    const line = smoothstep(0.075, 0, lane.sub(0.5).abs());
+    const lumps = noise(vec2(down.x.mul(0.5), down.y.mul(0.13)));
+    const flecks = noise(vec2(down.x.mul(2.1), down.y.mul(1.1)));
+    const scraps = lumps.mul(0.62).add(flecks.mul(0.5));
+    const strings = line.mul(smoothstep(0.55, 0.92, scraps)).mul(drift.mul(0.9).add(0.12));
+    const rafts = smoothstep(1.16, 1.5, lumps.mul(0.6).add(flecks.mul(0.35)).add(drift.mul(0.75)));
+    const drifting = max(strings.mul(smoothstep(0.02, 0.1, drift)), rafts.mul(0.8));
+    return max(max(riffle.mul(smoothstep(0.02, 0.25, rush)), drifting), max(boil, sheet.mul(curtain)));
   })();
   const deep = mix(rgb('#0d3a4c'), rgb('#17596a'), noise(xz.mul(0.0016)));
   const thinWater = mix(deep, rgb('#3f7f7c'), max(curtain.mul(0.8), rush.mul(0.35)));
@@ -98,7 +116,7 @@ class Sheet {
   run = [];
   index = [];
 
-  point(x, y, z, { n = [0, 1, 0], flow = [1, 0, 0, 0], run = [0, 0] } = {}) {
+  point(x, y, z, { n = [0, 1, 0], flow = [1, 0, 0, 0], run = [0, 0, 0] } = {}) {
     this.position.push(x, y, z);
     this.normal.push(...n);
     this.flow.push(...flow);
@@ -111,7 +129,7 @@ class Sheet {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.position, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.normal, 3));
     g.setAttribute('flow', new THREE.Float32BufferAttribute(this.flow, 4));
-    g.setAttribute('run', new THREE.Float32BufferAttribute(this.run, 2));
+    g.setAttribute('run', new THREE.Float32BufferAttribute(this.run, 3));
     g.setIndex(this.index);
     const m = new THREE.Mesh(g, material);
     m.receiveShadow = true;
@@ -236,7 +254,7 @@ function curtain(sheet, { lip, bends }) {
       sheet.point(p.x + p.nx * d, y, p.z + p.nz * d, {
         n: [p.nx * steep, (b.d - a.d) / l, p.nz * steep],
         flow: [p.nx, p.nz, churn * (1 - smooth(0.5, 0.9, steep)), smooth(0.3, 0.75, steep)],
-        run: [p.s, far],
+        run: [p.s, far, 0],
       });
       if (i && k) {
         const o = from + (i - 1) * wide + k - 1;
@@ -259,13 +277,26 @@ function brook(sheet, chute) {
     for (const side of [-1, 0, 1])
       sheet.point(x - dz * half * side, y, z + dx * half * side, {
         flow: [dx, dz, 0.35 + drop * 0.6, drop * 0.6],
-        run: [side * half + s * 0.05, s],
+        run: [side * half + s * 0.05, s, 0],
       });
     if (!i) continue;
     for (const k of [0, 1]) {
       const o = from + (i - 1) * 3 + k;
       sheet.index.push(o, o + 3, o + 4, o, o + 4, o + 1);
     }
+  }
+}
+
+function stream(sheet, river) {
+  const { points, cells } = currentOf(river);
+  const from = sheet.position.length / 3;
+  for (const { x, z, along, across } of points) {
+    const foam = (0.24 + 0.76 * Math.exp(-along / 900)) * smooth(-1880, -1500, z);
+    sheet.point(x, FOAMY + 0.02, z, { run: [across, along, foam] });
+  }
+  for (let i = 0; i < cells.length; i += 4) {
+    const [a, b, c, d] = cells.slice(i, i + 4).map((k) => from + k);
+    sheet.index.push(a, b, c, a, c, d);
   }
 }
 
@@ -312,7 +343,7 @@ function makeMist(spots) {
   return sprite;
 }
 
-function makeRocks(list, material) {
+function makeRocks(list, material, shaded) {
   const g = new THREE.IcosahedronGeometry(1, 1);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -331,13 +362,13 @@ function makeRocks(list, material) {
     mesh.setMatrixAt(i, at.matrix);
   });
   mesh.count = list.length;
-  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.castShadow = shaded;
+  mesh.receiveShadow = true;
   mesh.computeBoundingSphere();
   return mesh;
 }
 
-export function makeWater(river, stone) {
-  const material = waterMaterial();
+export function makeWater(river, stone, shore) {
   const [flat, fast] = [new Sheet(), new Sheet()];
   for (const sheet of river.sheets) {
     const { rings, level, box } = sheet;
@@ -351,12 +382,14 @@ export function makeWater(river, stone) {
     if (level < HARBOUR)
       for (const ring of rings) skirt(flat, ring, level, (x, z) => river.rushingAt(x, z) !== undefined);
   }
+  for (const { ring, level } of lockPools()) pour(flat, [ring], level);
   if (river.inGorge(180, 5950)) cascade(fast, river);
   for (const fall of river.falls) curtain(fast, fall);
   for (const chute of river.chutes) brook(fast, chute);
 
   const group = new THREE.Group();
-  group.add(flat.mesh(material), fast.mesh(material));
+  stream(fast, river);
+  group.add(flat.mesh(waterMaterial(false)), fast.mesh(waterMaterial(true)));
 
   const R = rng(77);
   const mist = river.falls.flatMap(({ lip, bends }) =>
@@ -391,7 +424,7 @@ export function makeWater(river, stone) {
   );
   const shoals = river.sheets.flatMap(({ rings, level, box }) => {
     if (typeof level === 'number') return [];
-    const many = Math.min(260, Math.round(((box[2] - box[0]) * (box[3] - box[1])) / 2600));
+    const many = Math.min(150, Math.round(((box[2] - box[0]) * (box[3] - box[1])) / 4000));
     return Array.from({ length: many }, () => [
       box[0] + R() * (box[2] - box[0]),
       box[1] + R() * (box[3] - box[1]),
@@ -404,7 +437,7 @@ export function makeWater(river, stone) {
       ]);
     });
   });
-  const rocks = [falls, [...brooks, ...gorge], shoals].map((list) => makeRocks(list, stone));
+  const rocks = [falls, [...brooks, ...gorge], [...shoals, ...shore]].map((list, i) => makeRocks(list, stone, !i));
   group.add(...rocks);
   group.userData.update = (cam) => {
     const low = cam.y < 2500;
