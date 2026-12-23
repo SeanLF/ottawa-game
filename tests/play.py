@@ -149,6 +149,7 @@ WAIT_HERE = """() => {
   window.go = () => { const late = now() - here; Date.now = () => now() - late; };
 }"""
 INSIDE = "({ me: __o.pl.y, eye: __o.cam.position.y })"
+MONEY = "parseInt([...document.querySelectorAll('b')].find((b) => b.textContent.endsWith(' $')).textContent)"
 BESIDE = """() => {
   const { pl, play } = __o;
   return Math.min(...play.trams.cars().map(({ x, z, dx, dz, half }) => {
@@ -180,9 +181,14 @@ async def tram(browser, url):
     await page.keyboard.press("e")
     await page.wait_for_function("!__o.pl.tram", timeout=5000)
     assert await page.evaluate(BESIDE) > 1.5, "you get off beside the tram"
-    await page.wait_for_function(f"{hint}.includes('Board the tram to')", timeout=5000)
-    await page.keyboard.press("e")
-    assert await page.evaluate("!!__o.pl.tram"), "and may get on again"
+    await page.wait_for_function(f"{hint}.includes('Slip on without paying')", timeout=5000)
+    money = await page.evaluate(MONEY)
+    await page.keyboard.press("r")
+    assert await page.evaluate("!!__o.pl.tram"), "and may get on again, without paying"
+    late = "[...document.querySelectorAll('.pl-spots .on')].some((p) => p.textContent.includes('Pay the fare'))"
+    await page.wait_for_function(late, timeout=5000)
+    await page.keyboard.press("r")
+    await page.wait_for_function(f"!({late}) && {MONEY} < {money}", timeout=5000)
     await page.evaluate("go()")
     await page.wait_for_function(f"{hint}.includes('Next stop')", timeout=20000)
     print(await page.inner_text(line))
