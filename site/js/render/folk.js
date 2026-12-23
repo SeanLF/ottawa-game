@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { gait } from '../core/actor.js';
 import { makeHabits } from '../core/habits.js';
 import { makeLane } from '../core/lanes.js';
-import { ink, seedOf } from '../core/wardrobe.js';
+import { ink, painted, seedOf } from '../core/wardrobe.js';
 import { bikeGeometry, boxGeometry, farBikeGeometry } from './bikes.js';
 import { makeCarried } from './carried.js';
 import { makePeople, SHADOW_LAYER } from './people.js';
@@ -84,7 +84,7 @@ export function makeFolk({ scene, cam, kit, phone, placed }) {
     const beside = [];
     for (const { x, z, look } of drawn.values()) if (hypot(x - p.x, z - p.z) < 6) beside.push(look);
     const who = p.bike || p.lane.v > SKATES ? 'rider' : p.scene || p.does === 'chat' ? 'adult' : 'anyone';
-    const rig = kit.actor(p.seed, { beside, who });
+    const rig = kit.actor(p.seed, { beside, who, ice: !p.bike && p.lane.v > SKATES });
     const { kind, with: carries } = rig.about;
     p.able = !carries && (kind === 'man' || kind === 'woman');
     rig.crank = p.seed;
@@ -149,7 +149,7 @@ export function makeFolk({ scene, cam, kit, phone, placed }) {
       rig.waved = true;
     },
     dress(rig, colour) {
-      rig.look = { ...rig.look, top: ink(`#${colour.getHexString()}`), coat: ink(`#${colour.getHexString()}`) };
+      rig.look = painted(rig.look, ink(`#${colour.getHexString()}`));
     },
     show(rig, amount) {
       if (!rig.waved) rig.gesture(wait);

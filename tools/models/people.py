@@ -10,8 +10,6 @@ import dress
 import motion
 import numpy as np
 import rocketbox
-from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 from motion import AT, BONES, CANE, PARENT, spun, times
 from parts import Parts
 from PIL import Image
@@ -21,8 +19,7 @@ OUT = rocketbox.ROOT / "site" / "models"
 TILE, COLUMNS, ROWS = 512, 5, 4
 WIDE, HIGH = TILE * COLUMNS, (TILE + TILE // 2) * ROWS
 FULL, MID, FAR = 3600, 700, 200
-EXTRA = ["Hair", "Hat", "Scarf", "Prop", "Wheel L", "Wheel R", "Caster L", "Caster R"]
-ALIAS = {"Hair": "Head", "Hat": "Head", "Scarf": "Spine2"}
+EXTRA = ["Hair", "Prop", "Wheel L", "Wheel R", "Caster L", "Caster R"]
 ALL = BONES + EXTRA
 BONE = {name: i for i, name in enumerate(ALL)}
 DARK, WARM, FAIR, GREY = (
@@ -212,8 +209,8 @@ def head_skin(person, avatar):
                 share[there] = np.linalg.norm(np.median(lab[there], 0) - flesh) > 0.08
         share *= ~inside
     person["skin"] = np.median(dress.to_linear(colour[cheek]), 0).round(4).tolist()
-    colour = dress.dye(colour, share * hit, 1.7)
-    return dress.bleed(colour, hit), dress.bleed(share[..., None], hit)[..., 0]
+    colour = dress.dye(colour, dress.soft(0.55, 0.9, share) * hit, 1.5)
+    return dress.bleed(colour, hit), dress.bleed(dress.soft(0.2, 0.7, share)[..., None], hit)[..., 0]
 
 
 def cards_skin(person, avatar):
@@ -237,104 +234,6 @@ def tile(person, avatar, weights):
             colour[TILE : TILE + 32, half + 32 * k : half + 32 * k + 32] = rgb(hex_)
             mask[TILE : TILE + 32, half + 32 * k : half + 32 * k + 32, 2] = 1
     return colour, mask
-
-
-def outer(tree, start, ahead, far=0.5):
-    """The outermost skin on a ray that leaves the body at `start`."""
-    ahead = unit(ahead)
-    at = tree.ray_cast(Vector(start + ahead * far), Vector(-ahead))[0]
-    return None if at is None else float(np.dot(np.array(at) - start, ahead))
-
-
-def hat(tree, eye, centre, sides, rings):
-    def brim(a):
-        return eye[1] + 0.03 + 0.022 * np.cos(a) - 0.016 * (1 - np.cos(a))
-
-    turns = 2 * np.pi * np.arange(sides) / sides
-    crown = outer(tree, np.array([0, eye[1] + 0.03, centre]), np.array([0, 1.0, -0.1])) or 0.12
-    ring, coords = [], []
-    levels = [(0.0, 0.004), (0.0, 0.017), (0.42, 0.021), (0.44, 0.012)]
-    levels += [(0.44 + 0.56 * k / rings, 0.013) for k in range(1, rings)]
-    for level, off in levels:
-        row = []
-        for a in turns:
-            low, top = brim(a), eye[1] + 0.03 + crown
-            rise = np.clip((level - 0.44) / 0.56, 0, 1)
-            height = low + (min(low + 0.055, top) - low) * min(level / 0.44, 1)
-            out = np.array([np.sin(a), 0, np.cos(a)])
-            axis = np.array([0, height, centre])
-            wide = max(outer(tree, axis, out) or 0.09, 0.075)
-            point = axis + out * (wide + off)
-            if rise:
-                angle = rise * np.pi / 2
-                point = axis + out * (wide + off) * np.cos(angle)
-                point[1] = height + (top + 0.03 - height) * np.sin(angle)
-            row.append(point)
-        ring.append(row)
-        coords.append([(k / sides, 0.02 + 0.9 * level) for k in range(sides)])
-    tip = np.mean(ring[-1], 0) + [0, 0.012, 0]
-    ring.append([tip] * sides)
-    coords.append([(k / sides, 0.95) for k in range(sides)])
-    return ring, coords, tip
-
-
-def scarf(tree, neck, sides, thick):
-    ring, coords = [], []
-    for k in range(sides):
-        a = 2 * np.pi * k / sides
-        out = np.array([np.sin(a), 0, np.cos(a)])
-        axis = np.array([0, neck[1] + 0.012 - 0.03 * np.cos(a), neck[2] + 0.005])
-        wide = min(outer(tree, axis, out, 0.4) or 0.07, 0.105) + 0.014
-        turn = 2 * np.pi * np.arange(thick) / thick
-        ring.append([axis + out * (wide + 0.022 * np.cos(t)) + np.array([0, 0.036 * np.sin(t), 0]) for t in turn])
-        coords.append([(k / sides, j / thick) for j in range(thick)])
-    ring.append(ring[0])
-    coords.append([(1, j / thick) for j in range(thick)])
-    tail = []
-    for k in range(5):
-        y = neck[1] - 0.03 - 0.075 * k
-        x = 0.035 + 0.012 * k
-        far = outer(tree, np.array([x, y, neck[2]]), np.array([0, 0, 1.0]), 0.4) or 0.1
-        z = neck[2] + far + 0.012
-        tail.append([(x - 0.045, y, z), (x + 0.045, y, z), (x + 0.045, y, z + 0.018), (x - 0.045, y, z + 0.018)])
-    return ring, coords, tail
-
-
-def warm_things(person, avatar, points, detail):
-    parts = Parts(len(ALL))
-    if person.get("cover"):
-        return None
-    bones = list(avatar["bones"])
-    eye, neck = avatar["joints"][bones.index("LEye")], avatar["joints"][bones.index("Neck")]
-    head = avatar["material"] == material(avatar, "head")
-    every = avatar["material"] != material(avatar, "opacity")
-    skull = avatar["triangles"][head]
-    near = avatar["weights"][:, bones.index("Neck") :].sum(1) > 0.5
-    skull = skull[near[skull].all(1)]
-    tree = BVHTree.FromPolygons([Vector(p) for p in points], [tuple(map(int, t)) for t in skull])
-    middle = points[np.unique(skull)]
-    high = middle[middle[:, 1] > eye[1] + 0.02]
-    centre = (high[:, 2].min() + high[:, 2].max()) / 2
-    rings, coords, tip = hat(tree, eye, centre, *((14, 4) if detail else (8, 2)))
-
-    def flip(rows):
-        return [list(reversed(r)) for r in rows]
-
-    parts.grid(rings, BONE["Hat"], coords)
-    if detail:
-        ball = [
-            [
-                tip + 0.034 * np.array([np.cos(b) * np.sin(a), np.sin(b), np.cos(b) * np.cos(a)]) + [0, 0.018, 0]
-                for a in 2 * np.pi * np.arange(6) / 6
-            ]
-            for b in (-1.2, -0.4, 0.5, 1.3)
-        ]
-        parts.grid(ball, BONE["Hat"], [[(k / 6, 0.99) for k in range(6)]] * 4)
-    whole = BVHTree.FromPolygons([Vector(p) for p in points], [tuple(map(int, t)) for t in avatar["triangles"][every]])
-    ring, wrap, tail = scarf(whole, neck, *((12, 5) if detail else (8, 3)))
-    parts.grid(ring, BONE["Scarf"], wrap)
-    parts.grid(flip(tail), BONE["Scarf"], [[(0.1, 0.2 * k)] * 4 for k in range(5)])
-    return parts.mesh()
 
 
 def chair(detail):
@@ -409,7 +308,6 @@ def solid(person, index, avatar, weights, points):
     triangles, uv = avatar["triangles"], avatar["uv"].copy()
     for k in range(3):
         uv[part == k] = tile_uv(index, k, uv[part == k])
-    uv[part == 3] = swatch_uv("grip")
     normals = smooth_normals(points, triangles)
     head = avatar["joints"][list(avatar["bones"]).index("Head")] + [0, 0.05, 0.01]
     weights = weights.copy()
@@ -434,13 +332,12 @@ def solid(person, index, avatar, weights, points):
         }, normals[used]
 
     out = []
-    room = [0 if person.get("cover") else 178 + 120 + 32, 0 if person.get("cover") else 80 + 48 + 32, 0]
-    skin = part != 2
+    skin = part < 2
     for level, most in enumerate((FULL, MID, FAR)):
         thing = THINGS[person.get("with")](level)
-        budget = most - room[level] - (len(thing["triangles"]) if thing else 0)
+        budget = most - (len(thing["triangles"]) if thing else 0)
         hair = min(int((part == 2).sum()), 420) if level == 0 else 0
-        base, _ = some(skin & (part != 3) if level else skin)
+        base, _ = some(skin)
         face = base["points"]
         front = np.clip((face[:, 2] - head[2] - 0.02) / 0.05, 0, 1) * (face[:, 1] > head[1] - 0.06)
         slim = thin(base, budget - hair, front * (1, 0.75)[level] if level < 2 else None)
@@ -451,10 +348,6 @@ def solid(person, index, avatar, weights, points):
             fewer = thin(strands, hair)
             fewer["normals"] = its if fewer is strands else borrow_normals(fewer, points, triangles[part == 2], normals)
             pieces.append(fewer)
-        if level < 2:
-            warm = warm_things(person, avatar, points, level == 0)
-            if warm:
-                pieces.append(warm)
         if thing:
             pieces.append(thing)
         out.append(join(*pieces))
@@ -565,6 +458,7 @@ def prepare(index):
             "old": person.get("old", False),
             "with": person.get("with"),
             "cover": person.get("cover", False),
+            "bare": "leg" in person.get("bare", ()),
             "hair": person.get("hair", ()),
             "tall": round(tall, 3),
             "seat": round(seat, 3),

@@ -2,13 +2,22 @@
 /** @typedef {{ rows: number, fps: number, stride: number, turns: At, pelvis: At, extra?: At }} PackedClip */
 /**
  * @typedef {{
- *   kind: 'woman' | 'man' | 'girl' | 'boy', old: boolean, with: 'chair' | 'cane' | null, cover: boolean,
+ *   kind: 'woman' | 'man' | 'girl' | 'boy', old: boolean, with: 'chair' | 'cane' | null, cover: boolean, bare: boolean,
  *   hair: string[], skin: number[], tall: number, seat: number, levels: { vertices: At, index: At }[],
  *   joints: At, rest: At, clips: Record<string, PackedClip>,
  * }} Person
  */
 /** @typedef {{ bones: string[], parent: number[], low: number[], size: number[], dye: number, people: Person[] }} Head */
 /** @typedef {{ head: Head, bytes: ArrayBuffer, start: number }} Pack */
+/** @typedef {{ vertices: At, index: At }} Shape */
+/** @typedef {{ name: string, w: Shape[], m: Shape[] }} Garment */
+/** @typedef {Record<'shoulder' | 'elbow' | 'wrist' | 'hip' | 'knee' | 'ankle' | 'neck' | 'eye', number[]>} Limbs */
+/**
+ * @typedef {{
+ *   kinds: string[], low: number[], size: number[], limbs: Record<'w' | 'm', Limbs>, hems: Record<string, number[]>,
+ *   slots: Record<string, Garment[]>,
+ * }} Rack
+ */
 /** @typedef {{ row: number, rows: number, fps: number, stride: number, lead: number, prop: boolean }} Clip */
 /** @typedef {{ about: Person, clips: Record<string, Clip>, skin: number, joints: Float32Array }} Cast */
 /** @typedef {{ data: Float32Array, high: number, rows: number, cast: Cast[] }} Poses */
@@ -18,33 +27,73 @@ export const ROW = 64;
 const TURN = 32767;
 const METRE = 8192;
 
-/**
- * @param {ArrayBuffer} bytes
- * @returns {Pack}
- */
-export function openPeople(bytes) {
+/** @param {ArrayBuffer} bytes */
+function opened(bytes) {
   const length = new Uint32Array(bytes, 0, 1)[0];
   return { head: JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 4, length))), bytes, start: 4 + length };
+}
+/** @type {(bytes: ArrayBuffer) => Pack} */
+export const openPeople = opened;
+/** @type {(bytes: ArrayBuffer) => { head: Rack, bytes: ArrayBuffer, start: number }} */
+export const openClothes = opened;
+
+/**
+ * @param {{ bytes: ArrayBuffer, start: number }} pack
+ * @param {Shape} shape
+ * @param {Uint32Array} data
+ * @param {number} to
+ */
+function spread({ bytes, start }, { vertices, index }, data, to) {
+  const from = new Uint32Array(bytes, start + vertices[0], vertices[1]);
+  const order = new Uint16Array(bytes, start + index[0], index[1]);
+  for (let k = 0; k < order.length; k++) for (let w = 0; w < 4; w++) data[(to + k) * 4 + w] = from[order[k] * 4 + w];
 }
 
 /**
  * @param {Pack} pack
  */
-export function skinTable({ head, bytes, start }) {
-  const { people } = head;
+export function skinTable(pack) {
+  const { people } = pack.head;
   const sizes = people[0].levels.map((_, l) => Math.max(...people.map((p) => p.levels[l].index[1])));
   const base = sizes.map((_, l) => sizes.slice(0, l).reduce((n, s) => n + s * people.length, 0));
   const high = Math.ceil((base[sizes.length - 1] + sizes[sizes.length - 1] * people.length) / WIDE);
   const data = new Uint32Array(WIDE * high * 4);
   people.forEach((person, who) => {
-    person.levels.forEach(({ vertices, index }, l) => {
-      const from = new Uint32Array(bytes, start + vertices[0], vertices[1]);
-      const order = new Uint16Array(bytes, start + index[0], index[1]);
-      const to = (base[l] + who * sizes[l]) * 4;
-      for (let k = 0; k < order.length; k++) for (let w = 0; w < 4; w++) data[to + k * 4 + w] = from[order[k] * 4 + w];
+    person.levels.forEach((shape, l) => {
+      spread(pack, shape, data, base[l] + who * sizes[l]);
     });
   });
   return { data, high, sizes, base };
+}
+
+/**
+ * @param {ReturnType<typeof openClothes>} pack
+ */
+export function clothTable(pack) {
+  const slots = Object.entries(pack.head.slots);
+  let base = 0;
+  const levels = [0, 1].map((level) => {
+    let corners = 0;
+    const found = slots.map(([name, garments]) => {
+      const size = Math.max(...garments.flatMap(({ w, m }) => [w[level].index[1], m[level].index[1]]));
+      const slot = { name, from: corners, size, base };
+      corners += size;
+      base += size * garments.length * 2;
+      return slot;
+    });
+    return { corners, slots: found };
+  });
+  const high = Math.ceil(base / WIDE);
+  const data = new Uint32Array(WIDE * high * 4);
+  levels.forEach(({ slots: found }, level) => {
+    found.forEach((slot, s) => {
+      slots[s][1].forEach(({ w, m }, garment) => {
+        spread(pack, w[level], data, slot.base + garment * 2 * slot.size);
+        spread(pack, m[level], data, slot.base + (garment * 2 + 1) * slot.size);
+      });
+    });
+  });
+  return { data, high, levels };
 }
 
 /**
@@ -70,7 +119,7 @@ function spun(q, i, x, y, z) {
 export function poseTable({ head, bytes, start }) {
   const { parent, bones, people } = head;
   const count = parent.length;
-  const aliases = [bones.indexOf('Head'), bones.indexOf('Head'), bones.indexOf('Spine2')];
+  const [skull, hair] = [bones.indexOf('Head'), bones.indexOf('Hair')];
   const across = WIDE / ROW;
   let total = 0;
   for (const { clips } of people) for (const { rows } of Object.values(clips)) total += rows + 1;
@@ -117,14 +166,12 @@ export function poseTable({ head, bytes, start }) {
           const turned = spun(data, o, x, y, z);
           for (let k = 0; k < 3; k++) data[o + 4 + k] = place[i * 3 + k] - turned[k];
         }
-        aliases.forEach((bone, k) => {
-          data.copyWithin(at + (count + k) * 8, at + bone * 8, at + bone * 8 + 8);
-        });
-        for (let k = count + aliases.length + held; k < bones.length; k++) data[at + k * 8 + 3] = 1;
+        data.copyWithin(at + hair * 8, at + skull * 8, at + skull * 8 + 8);
+        for (let k = hair + 1 + held; k < bones.length; k++) data[at + k * 8 + 3] = 1;
         if (extra)
           for (let k = 0; k < held; k++) {
             const e = (r * held + k) * 7;
-            const o = at + (count + aliases.length + k) * 8;
+            const o = at + (hair + 1 + k) * 8;
             for (let j = 0; j < 4; j++) data[o + j] = extra[e + j] / 4096;
             for (let j = 0; j < 3; j++) data[o + 4 + j] = extra[e + 4 + j] / METRE;
           }

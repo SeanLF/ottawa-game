@@ -1,3 +1,8 @@
+clothes.bin
+
+Our own, built by tools/models/clothes.py, cut to fit the figures below.
+
+
 tram.bin, vehicles.json
 
 Our own, built by tools/models/tram.py.
@@ -6,7 +11,7 @@ Our own, built by tools/models/tram.py.
 people.bin, people.webp, people-mask.webp
 
 Figures and motion from Microsoft Rocketbox, https://github.com/microsoft/Microsoft-Rocketbox
-changed: thinned, repainted, recoloured, posed again. The wheelchair, cane, phone, hats and scarves are our own.
+changed: thinned, repainted, recoloured, posed again. The wheelchair, cane and phone are our own.
 
 MIT License
 

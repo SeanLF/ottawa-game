@@ -107,12 +107,12 @@ def pack(mesh, low, size):
     order = np.where(weight > 0.002, order, order[:, :1])
     share = quarter(weight, 255)
     corner = triangles.reshape(-1)
-    at = quarter(uv.reshape(-1, 2), 65535)
+    word = mesh["word"] if "word" in mesh else quarter(uv.reshape(-1, 2), 65535) @ np.array([1, 65536], np.uint32)
     words = np.stack(
         [
             place[corner, 0] | place[corner, 1] << 16,
             place[corner, 2] | normal[corner, 0] << 16 | normal[corner, 1] << 24,
-            at[:, 0] | at[:, 1] << 16,
+            word,
             order[corner, 0].astype(np.uint32)
             | order[corner, 1].astype(np.uint32) << 5
             | order[corner, 2].astype(np.uint32) << 10

@@ -34,7 +34,7 @@ export class Actor {
     this.clips = cast[look.who].clips;
     this.x = this.y = this.z = this.yaw = this.lean = 0;
     this.scale = look.scale;
-    this.phase = whole(look.top * 0.377 + look.who * 0.61);
+    this.phase = look.beat;
     this.clock = this.phase * 20;
     this.shown = 1;
     this.fade = 1;

@@ -1,11 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { Actor } from '../site/js/core/actor.js';
-import { openPeople, poseTable, ROW } from '../site/js/core/people.js';
-import { dress, packed, unpacked } from '../site/js/core/wardrobe.js';
+import { openClothes, openPeople, poseTable, ROW } from '../site/js/core/people.js';
+import { dress, outline, packed, SEASONS, SLOTS, unpacked, worn } from '../site/js/core/wardrobe.js';
 
-const file = readFileSync(new URL('../site/models/people.bin', import.meta.url));
-const pack = openPeople(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
+const bytes = (name) => {
+  const file = readFileSync(new URL(`../site/models/${name}`, import.meta.url));
+  return file.buffer.slice(file.byteOffset, file.byteOffset + file.length);
+};
+const pack = openPeople(bytes('people.bin'));
 const { data, cast } = poseTable(pack);
 const { bones } = pack.head;
 
@@ -53,12 +56,32 @@ test('a wheelchair rolls as far as its wheels turn', () => {
   }
 });
 
-test('nobody stands beside a twin or a matching top', () => {
+test('nobody stands beside a twin, or beside a top or a coat of the same colour in any season', () => {
   const beside = [];
   for (let seed = 0; seed < 8; seed++) {
     const look = dress(cast, seed * 31.7, { beside });
-    expect(beside.some((b) => b.who === look.who || b.top === look.top)).toBe(false);
+    const alike = (b) => SEASONS.some((season) => outline(b, season).body === outline(look, season).body);
+    expect(beside.some((b) => b.who === look.who || alike(b))).toBe(false);
     beside.push(look);
+  }
+});
+
+test('the wardrobe and clothes.bin name the same garments in the same order', () => {
+  const { slots } = openClothes(bytes('clothes.bin')).head;
+  const cut = Object.entries(slots).map(([slot, garments]) => [slot, garments.map(({ name }) => name)]);
+  expect(cut).toEqual(Object.entries(SLOTS).map(([slot, { garments }]) => [slot, garments]));
+});
+
+test('in winter everybody wears a coat, something on the feet and covered legs, and skates only on the ice', () => {
+  for (let seed = 0; seed < 2000; seed++) {
+    const [street, ice] = [false, true].map((there) => dress(cast, seed * 3.3, { ice: there }));
+    const { wears } = street.winter;
+    expect(worn(wears, 'outer')).toBeDefined();
+    expect(['boots', 'low']).toContain(worn(wears, 'feet'));
+    if (cast[street.who].about.bare) expect(worn(wears, 'legs')).toBeDefined();
+    expect(worn(ice.winter.wears, 'feet')).toBe('skates');
+    for (const { wears: all, cut } of SEASONS.map((season) => street[season]))
+      expect([Math.fround(all), Math.fround(cut)]).toEqual([all, cut]);
   }
 });
 
@@ -77,14 +100,14 @@ test('walking the same metres in one step or in many ends on the same pose', () 
 });
 
 test('clothes, a phone, a turned head and a seat in the tram all fit in one number', () => {
-  for (let worn = 0; worn < 16; worn++)
+  for (let style = 0; style < 16; style++)
     for (const prop of [false, true])
       for (const indoors of [false, true])
         for (const gaze of [-9, -1.4, -0.6, 0, 0.6, 1.4, 9]) {
-          const n = packed(worn, { prop, indoors, gaze });
+          const n = packed(style, { prop, indoors, gaze });
           expect(Math.fround(n)).toBe(n);
           const back = unpacked(n);
-          expect(back).toMatchObject({ worn, prop, indoors });
+          expect(back).toMatchObject({ worn: style, prop, indoors });
           expect(Math.abs(back.gaze - Math.max(-1.4, Math.min(1.4, gaze)))).toBeLessThan(0.03);
         }
 });
