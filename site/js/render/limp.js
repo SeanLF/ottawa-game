@@ -6,7 +6,7 @@ const HOLDS = [14, 18, 2, 4, 5, 7, 11, 8, 12, 9, 13, 15, 19, 16, 20, 17, 21];
 const CROWN = 0.1;
 const [HIPS, CHEST] = [0, 1];
 const LIMBS = [
-  { bones: [4, 5, 22, 23], from: P.NECK, to: P.HEAD, after: CHEST },
+  { bones: [4, 5, 22], from: P.NECK, to: P.HEAD, after: CHEST },
   { bones: [7], from: P.SHOULDER_L, to: P.ELBOW_L, after: CHEST },
   { bones: [8, 9], from: P.ELBOW_L, to: P.WRIST_L, after: 3 },
   { bones: [11], from: P.SHOULDER_R, to: P.ELBOW_R, after: CHEST },

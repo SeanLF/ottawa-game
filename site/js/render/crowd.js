@@ -14,10 +14,10 @@ import {
   vec3,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { COAT, dress, HAT, ink, seedOf } from '../core/wardrobe.js';
+import { dress, ink, outline, seasonOf, seedOf } from '../core/wardrobe.js';
 import { SHADOW_LAYER, unpacked } from './people.js';
 import { rgb } from './tsl.js';
-import { cityUniforms, uClock, uNearFolk, uSnow } from './uniforms.js';
+import { cityUniforms, uClock, uFall, uNearFolk, uSnow, uSpring } from './uniforms.js';
 
 const [TOP, SKIN, HAIR, LEFT, RIGHT, ARM_L, ARM_R, WHEEL, FRAME] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 const FRAMES = ['#1f6b5e', '#b8322c', '#23577d', '#e0a02f', '#2c2f38', '#d8d2c4'].map(ink);
@@ -158,7 +158,7 @@ let CM;
 export function crowd(segs, bike, cast) {
   CM ??= crowdMaterial();
   const n = segs.length / 8;
-  const winter = uSnow.value > 0.5;
+  const season = seasonOf(uSnow.value, uFall.value, uSpring.value);
   const [a, b, inks] = [new Float32Array(n * 4), new Float32Array(n * 4), new Float32Array(n * 4)];
   const around = new THREE.Box3();
   for (let i = 0; i < n; i++) {
@@ -166,15 +166,8 @@ export function crowd(segs, bike, cast) {
     const look = dress(cast, seedOf(segs, i * 8), { who: bike || speed > 2.4 ? 'rider' : 'anyone' });
     a.set([ax, az, bx, bz], i * 4);
     b.set([speed, phase, FRAMES[(paint * 6) | 0], y], i * 4);
-    inks.set(
-      [
-        winter && look.worn & COAT ? look.coat : look.top,
-        look.bottom,
-        winter && look.worn & HAT ? look.hat : look.hair,
-        cast[look.who].skin,
-      ],
-      i * 4,
-    );
+    const { body, legs, head } = outline(look, season);
+    inks.set([body, legs, head, cast[look.who].skin], i * 4);
     around.expandByPoint(new THREE.Vector3(ax, 0, az)).expandByPoint(new THREE.Vector3(bx, 0, bz));
   }
   const each = { aS: a, aQ: b, aInk: inks };

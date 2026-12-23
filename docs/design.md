@@ -162,6 +162,7 @@ Only `app/main.js` starts anything. A layer that draws is `make…(…)` and ret
 | `plan/streets.json` | street kinds and their strips |
 | `models/people.bin` | twenty people: meshes at three levels, skeletons, clips |
 | `models/people.webp`, `models/people-mask.webp` | their skins, and which part takes which dye |
+| `models/clothes.bin` | what they wear over their own clothes: coats, boots, hats, bags, cut once for women and once for men |
 | `models/tram.bin` | the tram, a GLB (the host gives visitors no `.glb`): three kinds of section, near, far, glass and shadow; a door leaf; the folds between sections |
 | `models/vehicles.json` | where its seats, straps, doors, bays and drivers are |
 
@@ -206,6 +207,8 @@ Front flags: 16 left side (−x), 32 right side (+x), 64 back. The front itself 
 | skin | cloth and hair are stored as grey around `dye`; the mask says top (r), bottom (g), hair (b) |
 
 `core/people.js` turns this into two tables the vertex shader reads, so one draw call shows any mix of people. `core/actor.js` holds one person: where they are, which clip, how far through it. It never decides where anybody goes. `render/people.js` only draws actors; `render/folk.js` walks the crowd.
+
+`clothes.bin` has the same form; its vertices hold u and v in metres (12 bits each), the kind of cloth and the shade (4 bits each) instead of a uv. `core/wardrobe.js` picks four outfits for every person, one a season: a garment for each slot (`wears`), the inks, and small differences such as stripes or fur (`cut`). `render/people.js` draws all clothes in one more call a level, on the same instance data, and takes the body in where cloth covers it. `render/cloth.js` paints the cloth: seams, buttons, knit, folds. Everybody changes by themselves after `world.setSeason(name)`. A new garment is one function in `tools/models/clothes.py`, its name in `SLOTS`, and its odds.
 
 Feet do not slide because a walk advances by metres walked over `stride`, never by time.
 
