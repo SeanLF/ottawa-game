@@ -39,6 +39,8 @@ const DRAWN = ['x', 'y', 'z', 'lean', 'crank', 'wheel'];
 const LANDS = 1.6;
 const RAISED = 0.62;
 const HARD = 8;
+const BREAKS = 9;
+const DIVES = 0.045;
 const FAINT = 0.22;
 const WRECK = { shape: 'box', size: [0.32, 0.96, 1.7], mass: 17, bounce: 0.1, rub: 0.55, drag: 0.5 };
 const WRECK_MIDDLE = 0.49;
@@ -118,12 +120,11 @@ export function makePlay({
     now,
     blocked: city.blocked,
     nameAt: hubName,
-    onRing(tram) {
-      sound.play('gong', traffic.middle(tram, now()));
+    onRing(at) {
+      sound.play('gong', at);
       tell('Ding ding. The tram is waiting for you.');
     },
-    onStop(id) {
-      const door = trams.doorAt(id);
+    onStop(id, door) {
       folk.tramAt(id);
       folk.alight(door, Math.floor(Math.random() * 5));
     },
@@ -165,6 +166,7 @@ export function makePlay({
   const around = makeAround({
     ...{ lots, lotsNear, landmarks, trees: world.trees, placed: world.placed },
     ...{ docksNear: docks.docksNear, stopsNear: trams.stopsNear, cars: () => (me.tram ? [] : trams.cars()) },
+    ground: city.ground,
   });
   const chatter = makeChatter({ host: $('#tags'), cam, sound });
   const blocked = (x, z, r) => around.space.occupied(x, z, r) || trams.inside(x, z, r);
@@ -303,9 +305,6 @@ export function makePlay({
     me.yaw = was.yaw = view.yaw = yaw;
     tell(`Off the tram at ${name}.`);
   }
-  const swap = () => {
-    me.place = trams.swap(me.tram, me);
-  };
   const askStop = () => {
     leaving = !leaving;
     tell(leaving ? `You get off at ${trams.trip(me.tram).name}.` : 'You stay on.');
@@ -366,8 +365,23 @@ export function makePlay({
     const first = story.offers();
     if (me.tram) {
       const { name, open } = trams.trip(me.tram);
-      const out = open ? [`get off at ${name}`, alight] : [leaving ? 'stay on' : `get off at ${name}`, askStop];
-      return [['e', ...out], ['f', me.place.how === 'sit' ? 'stand up' : 'sit down', swap], ...first];
+      const door = trams.door(me.tram, me);
+      const other = trams.other(me.tram, me);
+      const off = open || !leaving;
+      const out = [
+        [
+          ...['e', off ? `get off at ${name}` : 'stay on', open ? alight : askStop],
+          { kind: 'off', short: off ? 'Get off' : 'Stay on', at: [door.x, door.y + 1.75, door.z] },
+        ],
+      ];
+      if (!other) return [...out, ...first];
+      const sit = other.place.how === 'sit';
+      const go = () => {
+        me.place = trams.move(me.tram, me, other.place);
+      };
+      const at = [other.x, other.y + (sit ? 0.4 : 1.4), other.z];
+      out.push(['f', sit ? 'sit down' : 'stand up', go, { kind: 'seat', short: sit ? 'Sit' : 'Stand', at }]);
+      return [...out, ...first];
     }
     if (me.down > 0) return [];
     if (first.length) return [...first, ['b', me.bike ? 'ring' : 'wave', greet]];
@@ -481,15 +495,19 @@ export function makePlay({
       camera.jolt(lost / HARD);
       story.bump(lost);
     }
-    if (me.fell) {
-      camera.dip(me.fell);
-      sound.play('thud', me, { loud: 0.3 });
-    }
+    const { fell } = me;
     me.fell = 0;
-    if (hit === 'fell' && mover.solid) crash(before);
+    if (fell) {
+      camera.dip(fell);
+      sound.play('thud', me, { loud: 0.15 + fell * 0.07 });
+    }
+    if ((hit === 'fell' || fell > BREAKS) && mover.solid) crash(before);
     if (SAYS[water]) tell(SAYS[water]);
   }
-  const seen = () => within(FAINT, 1, (hypot(cam.position.x - view.x, cam.position.z - view.z) - 0.5) / 0.7);
+  const seen = () =>
+    me.tram
+      ? Number(camera.reach >= OWN_FACE)
+      : within(FAINT, 1, (hypot(cam.position.x - view.x, cam.position.z - view.z) - 0.5) / 0.7);
   function lieDown(dt) {
     me.down = max(0.01, me.down - dt);
     if (tumble.update(dt, me, rig)) me.down = 0;
@@ -639,7 +657,7 @@ export function makePlay({
       splat();
       hear(dt);
       folk.meet({
-        ...{ blocked, ground: city.ground, threats: trams.fronts(), door: (id) => trams.doorAt(id) },
+        ...{ blocked, ground: city.ground, threats: trams.fronts(), door: trams.doorAt },
         me: me.tram ? null : { ...view, vx: me.vx, vz: me.vz, r: me.bike ? 0.5 : 0.3 },
       });
       chatter.hear(folk.heard());
@@ -674,7 +692,18 @@ export function makePlay({
         if (waving > 0) folk.wave(rig, waving);
       } else if (tumble.on) waving = 0;
       else if (me.bike) {
-        folk.ride(rig, x, y, z, yaw, lean, crank, coat(), n++, view.wheel * RAISED - (me.air ? me.rise * 0.04 : 0));
+        folk.ride(
+          rig,
+          x,
+          y,
+          z,
+          yaw,
+          lean,
+          crank,
+          coat(),
+          n++,
+          view.wheel * RAISED + (me.air ? within(-0.4, 0.2, me.rise * DIVES) : 0),
+        );
         if (me.cargo) folk.box();
       } else {
         rig.update(dt, x, z, yaw, () => y);
@@ -682,7 +711,7 @@ export function makePlay({
         if (!leaping(rig, me, dt) && waving > 0) folk.wave(rig, waving);
       }
       waving = max(0, waving - dt);
-      folk.show(rig, me.tram ? Number(camera.reach >= OWN_FACE) : seen());
+      folk.show(rig, seen());
       return friends.draw(story.draw(n, dt, view), dt);
     },
     stats: () => ({

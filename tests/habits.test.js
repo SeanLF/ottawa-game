@@ -59,6 +59,14 @@ describe('people in a street full of tables', () => {
     expect(walked / all().length).toBeGreaterThan(25);
   });
 
+  it('find their way out of a stall that was not there when they came', () => {
+    const { run, all, space } = street({ things: false });
+    run(4);
+    for (const p of all()) space.add(box(p.x, p.z, 0.4, 2.7, 1.3, 1.1));
+    run(4);
+    expect(all().filter((p) => inside(space, p))).toEqual([]);
+  });
+
   it('are never so many that you cannot see the street', () => {
     for (const sign of [1, -1]) {
       const { habits, run, all } = street({ walkers: 0 });

@@ -484,7 +484,10 @@ export function makeStory({ book, G, world, scene, cam, city, me, placeName, hou
     offers() {
       if (busy || game.state.stop) return [];
       if (chore) return chore.offers(me);
-      if (me.tram) return unpaid ? [['r', 'pay the fare after all', payLate, { short: 'Pay' }]] : [];
+      if (me.tram)
+        return unpaid
+          ? [['r', 'pay the fare after all', payLate, { kind: 'pay', short: 'Pay', at: [me.x, me.y + 1.2, me.z] }]]
+          : [];
       const out = [];
       const c = cast.near(me.x, me.z, TALK, (p) => book.people[p.id] && !p.bike);
       const slow = hypot(me.vx, me.vz) < 4;

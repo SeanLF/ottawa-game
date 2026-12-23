@@ -46,7 +46,8 @@ const SINK = 0.7;
 const DEEPEST = 0.42;
 const FADE = 5.5;
 const ROLL = 0.2;
-const SEATED = { back: 0.98, up: 0.12, side: 0.42, fov: 66, pitch: 0.05, steep: 1, quick: 7 };
+const SEATED = { back: 0.98, up: 0.12, side: 0.42, fov: 66, pitch: 0.05, steep: 1, quick: 7, settle: 3.5 };
+const NEW_SEAT = 0.3;
 
 const { sin, cos, min, max, hypot } = Math;
 
@@ -76,6 +77,8 @@ export function makeCamera({ calm = false, clear, ground, roof = () => null }) {
   let slip = 0;
   /** @type {number | null} */
   let carried = null;
+  let wanted = 0;
+  let turning = false;
 
   /**
    * @param {number} x
@@ -164,9 +167,19 @@ export function makeCamera({ calm = false, clear, ground, roof = () => null }) {
       zoom = 1;
       for (const [i, spring] of [px, py, pz].entries()) put(spring, own[i]);
       put(pose.fov, SEATED.fov);
+      wanted = turn(glance - ahead);
+      turning = false;
     } else yaw = turn(yaw + turn(ahead - carried));
     carried = ahead;
     was = null;
+    if (Math.abs(turn(glance - ahead - wanted)) > NEW_SEAT) {
+      wanted = turn(glance - ahead);
+      turning = true;
+    }
+    if (look.yaw || look.pitch) turning = false;
+    const off = turn(glance - yaw);
+    if (turning) yaw = turn(yaw + off * toward(SEATED.settle, dt));
+    if (Math.abs(off) < 0.01) turning = false;
     yaw = turn(yaw + look.yaw);
     pitch = within(-SEATED.steep, SEATED.steep, pitch + look.pitch);
     zoom = within(0.1, 1.5, zoom * look.zoom);

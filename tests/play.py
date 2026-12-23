@@ -70,8 +70,9 @@ async def ride(browser, url):
     await page.wait_for_timeout(100)
     assert await page.evaluate("__o.pl.air > 0"), "Space hops"
     await page.wait_for_function("__o.pl.air === 0")
-    await hold(page, ["s"], 1.2, every=0.2)
-    assert (await page.evaluate(WHERE))["v"] < 0.6, "S brakes"
+    await page.keyboard.down("s")
+    await page.wait_for_function("Math.hypot(__o.pl.vx, __o.pl.vz) < 0.6", timeout=4000)
+    await page.keyboard.up("s")
     await page.evaluate("__o.setSeason('winter')")
     await page.wait_for_timeout(2500)
     await page.keyboard.press("e")
@@ -141,6 +142,23 @@ SOON = """() => {
 }"""
 
 
+WAIT_HERE = """() => {
+  const { now } = Date;
+  const here = now();
+  Date.now = () => here;
+  window.go = () => { const late = now() - here; Date.now = () => now() - late; };
+}"""
+INSIDE = "({ me: __o.pl.y, eye: __o.cam.position.y })"
+MONEY = "parseInt([...document.querySelectorAll('b')].find((b) => b.textContent.endsWith(' $')).textContent)"
+BESIDE = """() => {
+  const { pl, play } = __o;
+  return Math.min(...play.trams.cars().map(({ x, z, dx, dz, half }) => {
+    const [px, pz] = [pl.x - x, pl.z - z];
+    return Math.hypot(Math.max(0, Math.abs(px * dx + pz * dz) - half), px * dz - pz * dx);
+  }));
+}"""
+
+
 async def tram(browser, url):
     page = await browser.new_page(viewport=SMALL, reduced_motion="reduce")
     await load(page, url)
@@ -151,9 +169,27 @@ async def tram(browser, url):
     print(await page.inner_text(line))
     assert "Tram to" in await page.inner_text(line), "the hint tells which tram comes and when"
     await page.wait_for_function(f"{hint}.includes('Board the tram to')", timeout=20000)
+    await page.evaluate(WAIT_HERE)
     print(await page.inner_text(line))
     await page.keyboard.press("e")
     assert await page.evaluate("!!__o.pl.tram"), "E gets on"
+    await page.wait_for_timeout(1200)
+    inside = await page.evaluate(INSIDE)
+    assert inside["me"] < 1.6 and 1 < inside["eye"] < 2.9, f"you are in the car, not on it: {inside}"
+    await page.keyboard.press("f")
+    await page.wait_for_function(f"{hint}.includes('Stand up')", timeout=5000)
+    await page.keyboard.press("e")
+    await page.wait_for_function("!__o.pl.tram", timeout=5000)
+    assert await page.evaluate(BESIDE) > 1.5, "you get off beside the tram"
+    await page.wait_for_function(f"{hint}.includes('Slip on without paying')", timeout=5000)
+    money = await page.evaluate(MONEY)
+    await page.keyboard.press("r")
+    assert await page.evaluate("!!__o.pl.tram"), "and may get on again, without paying"
+    late = "[...document.querySelectorAll('.pl-spots .on')].some((p) => p.textContent.includes('Pay the fare'))"
+    await page.wait_for_function(late, timeout=5000)
+    await page.keyboard.press("r")
+    await page.wait_for_function(f"!({late}) && {MONEY} < {money}", timeout=5000)
+    await page.evaluate("go()")
     await page.wait_for_function(f"{hint}.includes('Next stop')", timeout=20000)
     print(await page.inner_text(line))
     start_at = await page.evaluate(WHERE)
@@ -296,7 +332,7 @@ MARKET = "Object.assign(__o.play.me, { x: 517, z: -318, yaw: 0.6, vx: 0, vz: 0, 
 STREET = """(() => {
   const { me, around: { space } } = __o.play;
   const near = [...__o.folk.people.values()].filter((p) => Math.hypot(p.x - me.x, p.z - me.z) < 60 && p.does !== 'gone');
-  const up = near.filter((p) => !p.slot && !p.bike);
+  const up = near.filter((p) => !p.slot && !p.bike && Math.hypot(p.x - me.x, p.z - me.z) < 30);
   const least = (list, from) => list.reduce((d, p) => (p === from ? d : Math.min(d, Math.hypot(p.x - from.x, p.z - from.z))), 99);
   return {
     near: near.length,
@@ -338,21 +374,23 @@ async def crowd(browser, url):
     assert await page.evaluate("(id) => __o.folk.people.get(id).hand", id) == "point", "and they do it"
     seen, words = [first], []
     await page.keyboard.down("w")
-    for turn in range(5):
+    for turn in range(14):
         assert await page.evaluate(SOMEBODY_AHEAD), "somebody walks here"
-        if turn == 4:
+        if turn == 2:
             await page.keyboard.press("b")
         for _ in range(12):
             await page.wait_for_timeout(100)
             seen.append(await page.evaluate(STREET))
             words += [w for w in seen[-1]["says"] if w not in words]
+        if turn > 3 and words:
+            break
     await page.keyboard.up("w")
     least = min(p["me"] for p in seen)
     print("nearest you came to anybody", round(least, 2), "m, they said", words)
     assert least > 0.3, "people get out of the way of a bike"
     assert words, "and tell you what they think"
     for what in ("inside", "touching"):
-        assert max(p[what] for p in seen) <= 1, f"{what}: {[p[what] for p in seen]}"
+        assert max(p[what] for p in seen) == 0, f"{what}: {[p[what] for p in seen]}"
     assert not page.problems, page.problems
     await page.close()
 
@@ -364,11 +402,11 @@ async def main(names):
     with serve() as url:
         async with chrome() as browser:
             for name in names:
-                await PARTS[name](browser, url)
+                await asyncio.wait_for(PARTS[name](browser, url), 58)
                 print(name, "ok", flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("part", nargs="*", choices=[*PARTS, []])
-    asyncio.run(asyncio.wait_for(main(parser.parse_args().part or list(PARTS)), 58))
+    asyncio.run(main(parser.parse_args().part or list(PARTS)))

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { Actor } from '../site/js/core/actor.js';
 import { openPeople, poseTable, ROW } from '../site/js/core/people.js';
-import { dress } from '../site/js/core/wardrobe.js';
+import { dress, packed, unpacked } from '../site/js/core/wardrobe.js';
 
 const file = readFileSync(new URL('../site/models/people.bin', import.meta.url));
 const pack = openPeople(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
@@ -74,4 +74,17 @@ test('walking the same metres in one step or in many ends on the same pose', () 
   once.walk(0.5, 0.7);
   for (let k = 0; k < 10; k++) often.walk(0.05, 0.07);
   expect(often.phase).toBeCloseTo(once.phase, 6);
+});
+
+test('clothes, a phone, a turned head and a seat in the tram all fit in one number', () => {
+  for (let worn = 0; worn < 16; worn++)
+    for (const prop of [false, true])
+      for (const indoors of [false, true])
+        for (const gaze of [-9, -1.4, -0.6, 0, 0.6, 1.4, 9]) {
+          const n = packed(worn, { prop, indoors, gaze });
+          expect(Math.fround(n)).toBe(n);
+          const back = unpacked(n);
+          expect(back).toMatchObject({ worn, prop, indoors });
+          expect(Math.abs(back.gaze - Math.max(-1.4, Math.min(1.4, gaze)))).toBeLessThan(0.03);
+        }
 });

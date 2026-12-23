@@ -11,6 +11,7 @@
  * @property {number} [sin]
  * @property {number} [cos]
  * @property {string} [kind]
+ * @property {number} [base]
  */
 
 const TALL = 2;
@@ -115,7 +116,8 @@ function enters(t, x, y, z, dx, dy, dz, r) {
   };
   const px = x - t.x;
   const pz = z - t.z;
-  slab(y, dy, t.low - r, t.high + r);
+  const { base = 0 } = t;
+  slab(y, dy, base + t.low - r, base + t.high + r);
   if (t.l !== undefined && t.d !== undefined) {
     const { sin = 0, cos = 1 } = t;
     slab(px * cos + pz * sin, dx * cos + dz * sin, -t.l - fat, t.l + fat);
@@ -134,8 +136,11 @@ function enters(t, x, y, z, dx, dy, dz, r) {
   return to >= from ? from : Infinity;
 }
 
-/** @param {number} [cell] */
-export function makeSpace(cell = 8) {
+/**
+ * @param {number} [cell]
+ * @param {(x: number, z: number) => number} [ground]
+ */
+export function makeSpace(cell = 8, ground) {
   /** @type {Map<number, Thing[]>} */
   const cells = new Map();
   /** @type {Set<Thing>} */
@@ -165,6 +170,7 @@ export function makeSpace(cell = 8) {
     /** @param {Thing} t */
     add(t) {
       count++;
+      if (ground) t.base = ground(t.x, t.z);
       for (let i = Math.floor((t.x - t.r) / cell); i <= Math.floor((t.x + t.r) / cell); i++)
         for (let j = Math.floor((t.z - t.r) / cell); j <= Math.floor((t.z + t.r) / cell); j++) {
           const key = i * WIDE + j;
