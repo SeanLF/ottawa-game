@@ -407,6 +407,10 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
     keys,
     hop: () => act(),
     newJob,
+    where: () => ({
+      ...{ x: me.x, z: me.z, yaw: me.yaw + pointer.yaw },
+      ...{ target: deliveries.book.job, friends: friends.near() },
+    }),
     enter(from) {
       flight.cancel();
       play.active = true;

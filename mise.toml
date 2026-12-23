@@ -60,6 +60,30 @@ depends = ["deps:py"]
 run = "uv run python tools/smoke.py"
 timeout = "60s"
 
+[tasks."play:ride"]
+description = "Play in headless Chrome: ride"
+depends = ["deps:py", "smoke"]
+run = "uv run python tests/play.py ride"
+timeout = "60s"
+
+[tasks."play:tabs"]
+description = "Play in headless Chrome: tabs"
+depends = ["deps:py", "smoke"]
+run = "uv run python tests/play.py tabs"
+timeout = "60s"
+
+[tasks."play:tram"]
+description = "Play in headless Chrome: tram"
+depends = ["deps:py", "smoke"]
+run = "uv run python tests/play.py tram"
+timeout = "60s"
+
+[tasks."play:blocked"]
+description = "Play in headless Chrome: blocked"
+depends = ["deps:py", "smoke"]
+run = "uv run python tests/play.py blocked"
+timeout = "60s"
+
 [tasks.secrets]
 description = "Secrets (gitleaks)"
 run = "gitleaks dir . --no-banner --redact --exit-code 1"
@@ -71,7 +95,7 @@ run = "uv run check-jsonschema --schemafile docs/mistakes.schema.json docs/mista
 
 [tasks.ci]
 description = "Every check"
-depends = ["lint", "types", "imports", "unused", "comments", "test", "py", "data", "smoke", "secrets", "mistakes"]
+depends = ["lint", "types", "imports", "unused", "comments", "test", "py", "data", "smoke", "play:*", "secrets", "mistakes"]
 
 [tasks.shots]
 description = "Screenshots: mise run shots -- [--phone|--webgl] [--dpr 2] [--sheet out.png] name=\"js\" ..."

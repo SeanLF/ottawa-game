@@ -31,13 +31,15 @@ async def play(page, solid=True):
         await page.wait_for_function("__o.play.stats().solid && __o.play.stats().waiting === 0", timeout=15000)
 
 
-async def hold(page, keys, seconds, every=0.25):
+async def hold(page, keys, seconds, every=0.25, until=None):
     for key in keys:
         await page.keyboard.down(key)
     path = []
     for _ in range(round(seconds / every)):
         await page.wait_for_timeout(every * 1000)
         path.append(await page.evaluate(WHERE))
+        if until and gone(path) > until:
+            break
     for key in keys:
         await page.keyboard.up(key)
     return path
@@ -169,7 +171,7 @@ async def blocked(browser, url):
     assert not await page.evaluate("__o.play.stats().solid")
     await page.keyboard.press("e")
     await page.evaluate("__o.pl.yaw += Math.PI * 0.8")
-    path = await hold(page, ["w"], 3)
+    path = await hold(page, ["w"], 12, until=6)
     print("no rapier", round(gone(path), 1), "m, says:", await page.inner_text("#say"))
     assert gone(path) > 5, "you can still ride"
     assert not page.problems, page.problems

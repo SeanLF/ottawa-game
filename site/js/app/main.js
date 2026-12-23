@@ -8,6 +8,7 @@ import { makeFlight } from './flight.js';
 import { drawLabels, makeLabels, nearestPlace } from './labels.js';
 import { drawLegend } from './legend.js';
 import { getJson, say } from './load.js';
+import { makeMinimap } from './minimap.js';
 import { makePlay } from './play/play.js';
 import { makePointer } from './pointer.js';
 import { makeRide } from './ride.js';
@@ -74,6 +75,7 @@ async function start() {
   const spots = makeSpots({ G, HL, B, height, ride: world.ride, edge: world.edge, airport: world.airport.userData.at });
   const places = makeLabels({ G, HL, height });
   const labels = drawLabels($('#labels'), places, cam);
+  const minimap = makeMinimap({ G, B, host: $('#minimap') });
   let T = 0;
 
   const wide = () => {
@@ -206,6 +208,7 @@ async function start() {
   addEventListener('keyup', (e) => modes.play.keys.delete(e.key.toLowerCase()));
   addEventListener('blur', () => modes.play.keys.clear());
   addEventListener('resize', stage.resize);
+  addEventListener('resize', minimap.resize);
 
   $('#districts').append(...G.districts.map(([name], i) => new Option(name, `d${i}`)));
   drawLegend($('#legend'), G);
@@ -255,6 +258,7 @@ async function start() {
       crowdExtra: drawMe(dt),
     });
     labels.update({ transit: mode === 'transit', shown: !low });
+    if (mode === 'play') minimap.update(modes.play.where());
     stage.render(flat);
     stage.easeOff(dt);
   }
