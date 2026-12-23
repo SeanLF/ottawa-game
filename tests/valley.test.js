@@ -1,8 +1,8 @@
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { BEDDING, bedAt, steeper } from '../site/js/core/cliffs.js';
-import { currentOf } from '../site/js/core/current.js';
 import { FALLS, shapeFall } from '../site/js/core/falls.js';
+import { poolOf } from '../site/js/core/foam.js';
 import { footprints } from '../site/js/core/footprints.js';
 import { inPolygons } from '../site/js/core/geom.js';
 import { makeLand } from '../site/js/core/land.js';
@@ -413,22 +413,15 @@ describe('river', () => {
     },
   );
 
-  it('flows away from the falls and stays between its banks', () => {
-    const channel = [-500, -1900, -300, -1900, -300, 900, -500, 900];
-    const lip = range(11).map((i) => ({ x: -500 + i * 20, z: 880, nx: 0, nz: -1, s: i * 20 }));
-    const drop = lip.map(() => [
-      { d: 0, y: -17 },
-      { d: 10, y: -24 },
-    ]);
-    const straight = {
-      sheets: [{ level: -24, rings: [channel], box: [-500, -1900, -300, 900] }],
-      falls: [{ lip, bends: drop }],
-    };
-    const { points } = currentOf(straight);
-    const at = (x, z) => points.find((p) => p.x === x && p.z === z);
-    for (let z = -1500; z < 700; z += 100) {
-      expect(at(-400, z).along).toBeGreaterThan(at(-400, z + 100).along);
-      expect(at(-340, z).across - at(-460, z).across).toBeCloseTo(120, -1);
+  it('foams at the foot of a fall and is calm again within a hundred metres', () => {
+    for (const fall of FALLS.map(shapeFall)) {
+      const { foamAt } = poolOf(fall);
+      const middle = Math.floor(fall.lip.length / 2);
+      const { x, z, nx, nz } = fall.lip[middle];
+      const foot = fall.bends[middle].at(-2).d;
+      expect(foamAt(x + nx * foot, z + nz * foot)).toBeGreaterThan(0.95);
+      const [left, top, right, bottom] = fall.box;
+      expect(foamAt(right + 100, bottom + 100) + foamAt(left - 100, top - 100)).toBe(0);
     }
   });
 });

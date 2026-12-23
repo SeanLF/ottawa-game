@@ -1,5 +1,6 @@
-import { clamp, Fn, float, floor, ivec2, select, texture, textureLoad, vec2, vec4 } from 'three/tsl';
+import { clamp, Fn, float, floor, ivec2, mix, select, smoothstep, texture, textureLoad, vec2, vec4 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { noise, rgb } from './tsl.js';
 
 const WIDE = 2048;
 const DEEPEST = 32;
@@ -7,6 +8,15 @@ const FINENESS = 4;
 
 export const packed = (d) => Math.max(0, Math.min(255, Math.round((d + DEEPEST) * FINENESS)));
 export const unpacked = (v) => v.mul(255 / FINENESS).sub(DEEPEST);
+
+export const wetGround = Fn(([xz, sand]) => {
+  const stones = noise(xz.mul(1.7))
+    .mul(0.55)
+    .add(noise(xz.mul(4.3).add(7)).mul(0.45));
+  const silt = noise(xz.mul(0.23));
+  const pebbles = mix(rgb('#4a4336'), rgb('#7b705a'), smoothstep(0.25, 0.75, stones).mul(0.65).add(silt.mul(0.35)));
+  return mix(pebbles, mix(rgb('#8a7a58'), rgb('#a08e68'), silt), sand);
+});
 
 function textureOf(data, wide, filter) {
   const t = new THREE.DataTexture(data, wide, data.length / 4 / wide, THREE.RGBAFormat, THREE.UnsignedByteType);
