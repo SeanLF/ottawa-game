@@ -1,5 +1,6 @@
 import { bent } from './bends.js';
 import { inPolygons } from './geom.js';
+import { eachBeside, QUAY } from './quay.js';
 import { inBox, levelOn } from './river.js';
 import { eachVertex } from './valley.js';
 
@@ -11,6 +12,7 @@ import { eachVertex } from './valley.js';
  * @typedef {object} Shores
  * @property {Float32Array} level
  * @property {Float32Array} shore
+ * @property {Uint8Array} walled
  */
 
 const HARBOUR = -1.2;
@@ -180,12 +182,14 @@ function eachWet({ origin, step, side, tileAt }, parts, visit) {
  * @param {Valley} valley
  * @param {Pick<River, 'falls'>} river
  * @param {Outline[]} outlines
+ * @param {import('./quay.js').Wall[]} [walls]
  * @returns {Shores}
  */
-export function shoresOf(valley, { falls }, outlines) {
+export function shoresOf(valley, { falls }, outlines, walls = []) {
   const { heights, kinds, names } = valley;
   const level = new Float32Array(heights.length).fill(Number.NaN);
   const shore = new Float32Array(heights.length).fill(FAR);
+  const walled = new Uint8Array(heights.length);
   for (const sheet of outlines)
     eachWet(valley, sheet.parts, (x, z, at) => {
       level[at] = levelOn(sheet.level, x, z);
@@ -205,30 +209,23 @@ export function shoresOf(valley, { falls }, outlines) {
   for (const sheet of outlines)
     for (const { line, shore: real } of sheet.parts) {
       if (!real) continue;
-      for (let i = 0; i + 3 < line.length; i += 2) {
-        const [ax, az, bx, bz] = [line[i], line[i + 1], line[i + 2], line[i + 3]];
-        const [dx, dz] = [bx - ax, bz - az];
-        const span = dx * dx + dz * dz || 1;
-        eachVertex(
-          valley,
-          (x, z, at) => {
-            const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / span));
-            const d = Math.hypot(x - ax - dx * t, z - az - dz * t);
-            if (d >= Math.abs(shore[at])) return;
-            const under = shore[at] < 0;
-            shore[at] = under ? -d : d;
-            if (!under) level[at] = levelOn(sheet.level, ax + dx * t, az + dz * t);
-          },
-          [Math.min(ax, bx) - REACH, Math.min(az, bz) - REACH, Math.max(ax, bx) + REACH, Math.max(az, bz) + REACH],
-        );
-      }
+      eachBeside(valley, line, REACH, (at, off, x, z) => {
+        if (off >= Math.abs(shore[at])) return;
+        const under = shore[at] < 0;
+        shore[at] = under ? -off : off;
+        if (!under) level[at] = levelOn(sheet.level, x, z);
+      });
     }
+  for (const { line } of walls)
+    eachBeside(valley, line, REACH, (at, off) => {
+      if (off < Math.abs(shore[at]) + 0.01) walled[at] = 1;
+    });
   const coves = names.map((name) => EDGES[name].coves);
   eachVertex(valley, (x, z, at) => {
     const off = Math.abs(shore[at]);
-    if (off < COVE) shore[at] += coves[kinds[at]] * cove(x, z) * (1 - off / COVE);
+    if (off < COVE && !walled[at]) shore[at] += coves[kinds[at]] * cove(x, z) * (1 - off / COVE);
   });
-  return { level, shore };
+  return { level, shore, walled };
 }
 
 /**
@@ -236,7 +233,7 @@ export function shoresOf(valley, { falls }, outlines) {
  * @param {Shores} shores
  * @returns {Valley['heights']}
  */
-export function meetWater({ heights, kinds, names }, { level, shore }) {
+export function meetWater({ heights, kinds, names }, { level, shore, walled }) {
   const out = heights.slice();
   const edges = names.map((name) => EDGES[name]);
   for (let at = 0; at < out.length; at++) {
@@ -244,8 +241,8 @@ export function meetWater({ heights, kinds, names }, { level, shore }) {
     if (off >= REACH || Number.isNaN(level[at])) continue;
     const { rise, run } = edges[kinds[at]];
     const up = shore[at] > 0 ? 1 : -1;
-    const least = Math.min(off, run) * rise;
-    const most = least + Math.max(0, off - run) * (up > 0 ? OPENS.land : OPENS.bed);
+    const [least, flat] = walled[at] && up > 0 ? [QUAY.high, QUAY.flat] : [Math.min(off, run) * rise, run];
+    const most = least + Math.max(0, off - flat) * (up > 0 ? OPENS.land : OPENS.bed);
     out[at] = level[at] + up * Math.max(least, Math.min(most, (heights[at] - level[at]) * up));
   }
   return out;

@@ -25,14 +25,14 @@ function textureOf(data, wide, filter) {
   return t;
 }
 
-export function makeShallows({ origin, step, side, tiles, kinds, names }, { shore }) {
+export function makeShallows({ origin, step, side, tiles, kinds, names }, { shore, walled }) {
   const row = side + 1;
   const each = row * row;
   const count = tiles.length / 2;
   const across = Math.floor(WIDE / row);
   const high = Math.ceil(count / across) * row;
   const data = new Uint8Array(WIDE * high * 4);
-  const [sand, quay] = [names.indexOf('beach'), names.indexOf('quay')];
+  const sand = names.indexOf('beach');
   let [wide, deep] = [0, 0];
   for (let t = 0; t < count; t++) {
     wide = Math.max(wide, tiles[t * 2] + 1);
@@ -43,7 +43,7 @@ export function makeShallows({ origin, step, side, tiles, kinds, names }, { shor
       const v = t * each + k;
       data[at] = packed(shore[v]);
       data[at + 1] = kinds[v] === sand ? 255 : 0;
-      data[at + 2] = kinds[v] === quay ? 255 : 0;
+      data[at + 2] = walled[v] ? 255 : 0;
       data[at + 3] = 255;
     }
   }

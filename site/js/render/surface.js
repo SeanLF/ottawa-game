@@ -28,6 +28,7 @@ import { uSnow } from './uniforms.js';
 
 const RIVER = -2;
 const COVER = { still: 1.5, fall: 3 };
+const DEEP = 9;
 const LEDGES = 29;
 const GLASS = { from: 0, to: 4.5 };
 
@@ -149,7 +150,7 @@ export function waterMaterial(shoreOf) {
     .lessThan(RIVER)
     .and(seen.x.greaterThan(select(falling, float(COVER.fall), float(COVER.still))));
   m.maskNode = inland.not();
-  const off = seen.x.negate().max(0).toVar();
+  const off = seen.x.negate().max(0).add(seen.z.mul(DEEP)).toVar();
   const rushing = max(max(fall, churn), ledges);
   const ice = uSnow.mul(float(1).sub(smoothstep(0.02, 0.2, rushing)));
 

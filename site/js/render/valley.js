@@ -33,6 +33,7 @@ const LEVELS = [1, 2, 4];
 const NEAR = [900, 2600];
 const FAR = 5200;
 const WASHED = 1;
+const BEHIND = 0.3;
 const UNDER = -0.25;
 const APRON = 2;
 const LAP = 0.05;
@@ -56,7 +57,7 @@ function bankMaterial() {
   const b = attribute('slope', 'vec4');
   const s = attribute('shore', 'vec4');
   const n = varying(vec3(b.x, sqrt(max(float(1).sub(b.x.mul(b.x)).sub(b.y.mul(b.y)), 0.0001)), b.y));
-  const [cliff, beach, meadow] = ['x', 'z', 'w'].map((k) => varying(a[k]));
+  const [cliff, wall, beach, meadow] = ['x', 'y', 'z', 'w'].map((k) => varying(a[k]));
   const [forest, bare] = ['z', 'w'].map((k) => varying(b[k]));
   const shore = unpacked(varying(s.x)).toVar();
   const paved = varying(s.z);
@@ -67,7 +68,7 @@ function bankMaterial() {
   m.normalNode = transformNormalToView(normalize(n));
   m.maskNode = varying(attribute('keep', 'float'))
     .greaterThan(0)
-    .and(unpacked(varying(s.x)).greaterThan(-WASHED));
+    .and(unpacked(varying(s.x)).greaterThan(mix(float(-WASHED), float(BEHIND), wall)));
 
   const n1 = noise(xz.mul(0.013)).toVar();
   const n2 = noise(xz.mul(0.11)).toVar();
@@ -75,7 +76,8 @@ function bankMaterial() {
   const lie = n.y;
   const steep = smoothstep(0.93, 0.78, lie.add(n2.sub(0.5).mul(0.16)));
   const stony = smoothstep(0.32, 0.68, cliff.add(n2.sub(0.5).mul(0.5)).add(n3.sub(0.5).mul(0.35)));
-  const wet = smoothstep(1.7, 0.4, shore.add(n3.sub(0.5).mul(1.1)));
+  const wild = float(1).sub(wall);
+  const wet = smoothstep(1.7, 0.4, shore.add(n3.sub(0.5).mul(1.1))).mul(wild);
 
   m.colorNode = Fn(() => {
     const tint = mix(mix(rgb('#507a37'), rgb('#6d8f42'), n1), mix(rgb('#9a8a45'), rgb('#7f8a3f'), n1), uFall.mul(0.6));
@@ -126,8 +128,8 @@ function bankMaterial() {
 
     If(shore.lessThan(34), () => {
       const from = shore.add(n2.sub(0.5).mul(3.4)).add(n3.sub(0.5).mul(1.3)).toVar();
-      const natural = float(1).sub(beach).mul(float(1).sub(bare));
-      const soft = float(1).sub(stony.mul(steep));
+      const natural = float(1).sub(beach).mul(wild).mul(float(1).sub(bare));
+      const soft = wild.mul(float(1).sub(stony.mul(steep)));
       const thicket = smoothstep(2.2, 4, from)
         .mul(smoothstep(13, 7.5, from))
         .mul(smoothstep(0.24, 0.46, patch));
@@ -143,7 +145,9 @@ function bankMaterial() {
       out.assign(mix(out, stones, smoothstep(3.4, 1.5, from).mul(float(1).sub(beach)).mul(soft)));
       const sand = mix(rgb('#94825c'), rgb('#a8976d'), n2).mul(tuft.mul(0.12).add(0.94));
       out.assign(mix(out, sand, beach));
-      const lane = smoothstep(PATH.half, PATH.half - 0.35, shore.sub(PATH.off).abs()).mul(smoothstep(0.55, 0.8, paved));
+      const lane = smoothstep(PATH.half, PATH.half - 0.35, shore.sub(PATH.off).abs()).mul(
+        smoothstep(0.55, 0.8, max(paved, wall)),
+      );
       const gravel = mix(rgb('#8f836d'), rgb('#ab9f87'), n3).mul(n2.mul(0.2).add(0.88));
       out.assign(mix(out, gravel, lane.mul(0.95)));
       out.assign(mix(out, wetGround(xz, beach), wet));
@@ -186,7 +190,7 @@ function tileFaces(side, step, fine, shown, mask, put) {
     }
 }
 
-function dress(valley, { level, shore }, rock, ring) {
+function dress(valley, { level, shore, walled }, rock, ring) {
   const { origin, step, side, tiles, heights, kinds, names, tileAt } = valley;
   const row = side + 1;
   const each = row * row;
@@ -230,6 +234,7 @@ function dress(valley, { level, shore }, rock, ring) {
           const place = slot[seen === 'beach' && shore[at] > SAND ? 'meadow' : seen];
           if (place) place[0][at * 4 + place[1]] = place[0] === slope ? 127 : 255;
         }
+        ground[at * 4 + 1] = walled[at] ? 255 : 0;
         near[at * 2] = packed(shore[at]);
         near[at * 2 + 1] = Number.isNaN(level[at]) ? 255 : Math.min(255, Math.max(0, h - level[at]) * 10);
       }

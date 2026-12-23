@@ -8,6 +8,7 @@ const ROCK = [
   { place: 'Rideau Falls', box: [100, -1920, 330, -1630] },
   { place: 'Rockcliffe', box: [1400, -4040, 3000, -3520] },
 ];
+const HULL = [{ place: 'the shore across from Parliament', box: [-1100, -760, -440, -60] }];
 const BEACHES = [
   { place: 'Britannia', box: [-8800, 5500, -7500, 7940] },
   { place: 'Westboro', box: [-5000, 2100, -3980, 3820] },
@@ -26,10 +27,11 @@ const within = (places, x, z) => places.some(({ box: [x0, z0, x1, z1] }) => x > 
  */
 export function greenBanks(valley) {
   const kinds = valley.kinds.slice();
-  const [cliff, beach, forest, meadow] = ['cliff', 'beach', 'forest', 'meadow'].map((name) =>
+  const [cliff, quay, beach, forest, meadow] = ['cliff', 'quay', 'beach', 'forest', 'meadow'].map((name) =>
     valley.names.indexOf(name),
   );
   eachVertex(valley, (x, z, at) => {
+    if (kinds[at] === cliff && within(HULL, x, z)) kinds[at] = quay;
     if (kinds[at] === cliff && !nearParliament(x, z) && !within(ROCK, x, z)) kinds[at] = forest;
     if (kinds[at] === beach && !within(BEACHES, x, z)) kinds[at] = meadow;
   });
