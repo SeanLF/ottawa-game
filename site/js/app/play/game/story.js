@@ -7,6 +7,7 @@ import { makeChore } from './chore.js';
 import { makeEyes } from './eyes.js';
 import { makeHud } from './hud.js';
 import { makeKit } from './kit.js';
+import { makeOwners } from './owners.js';
 import { makePlaces } from './places.js';
 import { makeRace } from './race.js';
 import { makeWardens } from './wardens.js';
@@ -21,6 +22,10 @@ const STATION = 16;
 const RIDE = 1500;
 const SHOWN = 3;
 const INSPECTOR = 0.3;
+const WITNESS = { day: 24, night: 13 };
+const LOUD = 3;
+const FLED = 13;
+const BODY = 0.6;
 const { hypot, sin, cos, atan2, round, max, ceil } = Math;
 const TASKS = { race: makeRace };
 
@@ -33,8 +38,24 @@ function store() {
 }
 const tens = (metres) => `${round(metres / 10) * 10} m`;
 
-export function makeStory({ book, towns, G, world, scene, cam, city, me, placeName, hour, night, tell, bell, move }) {
+export function makeStory({
+  book,
+  towns,
+  G,
+  world,
+  scene,
+  cam,
+  city,
+  me,
+  placeName,
+  hour,
+  night,
+  tell,
+  bell,
+  ...hands
+}) {
   const { B, lots, folk } = world;
+  const { move, mount, strip, turn } = hands;
   const random = Math.random;
   const disk = store();
   const read = () => {
@@ -50,7 +71,10 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
   const kit = makeKit(scene);
   const eyes = makeEyes({ folk, sees: places.sees });
   const routes = makeRoutes({ open: places.free });
-  const wardens = makeWardens({ cast, city, routes, book, random, whistle: () => bell(2600, 0.06) });
+  const ways = makeRoutes({ open: (x, z) => places.free(x, z, BODY) && !places.tight(x, z), size: 2, most: 5000 });
+  const wardens = makeWardens({ cast, places, ways, book, random });
+  const owners = makeOwners({ places, cast, city, random });
+  const whistle = () => bell(2600, 0.07);
   const givers = new Map();
   let task = null;
   let chore = null;
@@ -59,7 +83,7 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
   let since = 0;
   let glance = 0;
   let seen = 0;
-  let hidden = true;
+  let chased = 0;
   let inside = null;
   let unpaid = false;
   let busy = false;
@@ -69,6 +93,7 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
 
   const dark = () => hour() === 'midnight' || hour() === 'twilight';
   const town = () => places.townAt(me.x, me.z);
+  const pickOne = (list) => list[Math.floor(random() * list.length)];
   const person = (id) => (id ? (book.people[id] ?? null) : null);
 
   function save() {
@@ -91,6 +116,7 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
       chore?.drop();
       chore = null;
       wardens.clear();
+      owners.clear();
       for (const id of givers.keys()) cast.drop(id);
       givers.clear();
       game.restart();
@@ -132,10 +158,17 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
     night: () => dark() || night(),
     caught() {
       bell(1300, 0.1);
+      strip();
+      turn(wardens.face(me));
     },
+    lost: ({ level }) =>
+      hud.toast(
+        level > 1 ? `You lost them. ${level} leaves, all gone.` : 'You lost them. Walk on. Act normal.',
+        'good',
+      ),
     worked: startChore,
     freed() {
-      wardens.clear();
+      wardens.calm();
       chore?.end();
       chore = null;
     },
@@ -145,6 +178,54 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
     for (const effect of effects) on[effect.do](effect);
     if (effects.length) save();
     return effects;
+  }
+
+  function shout(what, people) {
+    const lines = book.shouts[what]?.near;
+    if (!lines) return;
+    const from = Math.floor(random() * lines.length);
+    for (const [i, p] of people.slice(0, LOUD).entries())
+      cast.shout(p, lines[(from + i) % lines.length], 0.5 + i * 0.8 + random() * 0.4);
+  }
+  function wrong(what, { known = false, own = false } = {}) {
+    const near = eyes.near(me, dark() ? WITNESS.night : WITNESS.day);
+    const calm = wardens.mood === 'calm';
+    const sight = known || wardens.mood === 'chase' || wardens.watched(dark());
+    if (sight) wardens.start();
+    if (sight && calm) whistle();
+    const heard = !sight && (own || near.length > 0) && wardens.hear();
+    shout(what, near);
+    send({ type: 'wrong', what, seen: near.length + (own ? 1 : 0), known: sight || heard, town: town() });
+    if (heard) tell('Somebody called a warden. Go.');
+  }
+  function steal(s) {
+    owners.take(s, pickOne(book.shouts.bike.own));
+    mount({ cargo: false, electric: false, charge: 0, paint: s.paint });
+    wrong('bike', { own: true });
+  }
+  const watching = () =>
+    wardens.watched(dark()) ? 'a warden is looking' : seen ? `${seen} looking` : 'nobody is looking';
+  const heed = {
+    spotted: () => {
+      whistle();
+      tell('A warden has seen you. Get out of sight.');
+    },
+    lost: () => tell('They cannot see you. Keep it that way.'),
+    quit: () => send({ type: 'lost' }),
+    caught: ({ id }) => send({ type: 'caught', who: wardens.nameOf(id), town: town() }),
+  };
+  function police(dt) {
+    const { state } = game;
+    if (state.stop || busy || chore) {
+      wardens.halt();
+      return;
+    }
+    const level = levelOf(state);
+    for (const n of wardens.update(dt, me, { level, dark: dark(), looks: state.coat })) heed[n.do]?.(n);
+    chased = wardens.mood === 'chase' ? chased + dt : 0;
+    if (chased < FLED || state.marks.includes('ran')) return;
+    wardens.fled();
+    wrong('ran', { known: true });
   }
 
   function forget(job) {
@@ -280,10 +361,11 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
     if (paid) {
       if (game.state.money < book.fares.metro.cost) return tell(book.words.broke);
       send({ type: 'pay', what: 'metro' });
-    } else send({ type: 'wrong', what: 'fare', seen, town: town() });
+    } else wrong('fare');
     task?.metro?.(seen);
     fade(`${from.name} → ${to.name}`, () => {
       wardens.clear();
+      send({ type: 'lost' });
       move(to.x, to.z);
       tell(`${to.name}. Attention à la marche.`);
     });
@@ -324,6 +406,7 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
     if (glance > 0) return;
     glance = 0.25;
     seen = me.tram ? 1 : eyes.count(me, dark());
+    if (risk() && !levelOf(game.state) && !me.tram && wardens.watched(dark())) wrong('syrup');
   }
   function arrive() {
     const { state } = game;
@@ -367,6 +450,8 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
     cast,
     places,
     routes,
+    owners,
+    wardens,
     pick,
     seen: () => seen,
     get held() {
@@ -375,13 +460,21 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
     canRun: () => game.state.legs > 0.02,
     target,
     enter() {
-      hud.show({ money: game.state.money, legs: 10, level: 0, hidden: true, seen: 0, card: null, book: null });
+      hud.show({
+        ...{ money: game.state.money, legs: 10, level: 0, mood: 'calm' },
+        left: 0,
+        seen: 0,
+        card: null,
+        book: null,
+      });
     },
     leave() {
       kit.hide();
       cast.clear();
       givers.clear();
+      owners.clear();
       wardens.clear();
+      send({ type: 'lost' });
       endTask();
       chore?.drop();
       chore = null;
@@ -402,6 +495,14 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
       const out = [];
       const c = cast.near(me.x, me.z, TALK, (p) => book.people[p.id] && !p.bike);
       const slow = hypot(me.vx, me.vz) < 4;
+      const theirs = !me.bike && owners.near(me);
+      if (theirs)
+        return [
+          [
+            ...['e', `take this bike, ${watching()}`, () => steal(theirs)],
+            { kind: 'steal', short: 'Take it', at: [theirs.x, city.ground(theirs.x, theirs.z) + 1.6, theirs.z] },
+          ],
+        ];
       if (c && slow && !(game.state.job && cardOf(book, game.state, town())?.kind === 'talk'))
         out.push([
           ...['e', `talk to ${c.name}`, () => talk(c)],
@@ -417,7 +518,7 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
     fare(kind, pays) {
       if (!pays) {
         unpaid = kind === 'tram';
-        send({ type: 'wrong', what: 'fare', seen, town: town() });
+        wrong('fare');
         return true;
       }
       if (game.state.money < book.fares[kind].cost) {
@@ -431,8 +532,8 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
     stopped() {
       if (!unpaid || random() > INSPECTOR) return;
       tell('“Billets, s’il vous plaît. Tickets, please.”');
-      send({ type: 'wrong', what: 'fare', seen: 1, town: town() });
-      send({ type: 'caught', town: town() });
+      send({ type: 'wrong', what: 'fare', seen: 1, known: true, town: town() });
+      send({ type: 'caught', who: wardens.any(), town: town() });
     },
     alight() {
       unpaid = false;
@@ -449,15 +550,12 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
       since += dt;
       if (since >= TICK) {
         const rest = Boolean(me.tram) || hypot(me.vx, me.vz) < 0.3;
-        send({ type: 'tick', dt: round(since * 1000) / 1000, effort, rest, hidden });
+        send({ type: 'tick', dt: round(since * 1000) / 1000, effort, rest });
         since = 0;
       }
       stand();
-      const level = levelOf(state);
-      const watch = wardens.update(dt, me, { level, dark: dark(), risky: risk(), halt: Boolean(state.stop) });
-      hidden = !watch.seen;
-      if (watch.seen && level === 0 && risk()) send({ type: 'wrong', what: 'syrup', seen: 1, town: town() });
-      if (watch.caught && level > 0 && !state.stop && !busy) send({ type: 'caught', town: town() });
+      owners.update(dt, me);
+      police(dt);
       if (!state.stop && !busy) task?.update(dt, me);
       if (chore && !chore.update(dt, me)) move(chore.at.x, chore.at.z + 3);
       arrive();
@@ -466,7 +564,12 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
       if (shown > 0) return;
       shown = 0.12;
       hud.show({
-        ...{ money: state.money, legs: ceil(state.legs * 10), level: levelOf(state), hidden, seen },
+        ...{ money: state.money, legs: ceil(state.legs * 10), level: levelOf(state), seen },
+        ...{
+          mood: state.stop ? 'calm' : wardens.mood,
+          left: round(wardens.left(levelOf(state)) * 20) / 20,
+          grip: round(wardens.grip * 5) / 5,
+        },
         card: busy ? null : card(),
         book: hud.reading ? notebook() : null,
       });
@@ -480,10 +583,19 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
         for (let i = 0; i < left; i++) kit.put('barrel', (i % 2) * 0.32 - 0.16, 0.62, 1.0 + (i >> 1) * 0.31);
       }
       if (chore) drawChore(view);
+      kit.on({ x: 0, y: 0, z: 0 });
+      owners.draw(kit);
       kit.end();
       return next;
     },
     label: () => cast.label(me),
+    marks: () => wardens.marks(),
+    hunted() {
+      if (game.state.stop || wardens.mood === 'calm') return null;
+      if (wardens.mood === 'chase') return 'Get out of their sight';
+      return `Stay out of sight · ${ceil(wardens.wait(levelOf(game.state)))} s`;
+    },
+    close: () => wardens.mood !== 'calm' || Boolean(!me.bike && owners.near(me)),
   };
 
   function payLate() {

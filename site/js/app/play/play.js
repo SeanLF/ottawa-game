@@ -108,12 +108,25 @@ export function makePlay({ G, world, scene, cam, el, calm, flight, placeName, no
     },
   });
   if (rig) folk.dress(rig, friends.paint);
+  const own = new THREE.Color();
+  const coat = () => (me.paint ? own.set(me.paint) : friends.paint);
   const story = makeStory({
     ...{ ...tale, G, world, scene, cam, city, me, placeName, tell },
     bell: ring,
     move(x, z) {
       if (me.bike) dismount();
       settleAt(x, z);
+    },
+    mount,
+    turn(yaw) {
+      me.yaw = yaw;
+      was = { ...me };
+      view = { ...me };
+      camera.cut(me, how());
+    },
+    strip() {
+      if (me.paint) dismount();
+      if (loose?.paint) loose = null;
     },
   });
   const around = makeAround({
@@ -163,8 +176,9 @@ export function makePlay({ G, world, scene, cam, el, calm, flight, placeName, no
     props = makeProps({ mover, city, docksNear: docks.docksNear });
   }
 
-  function mount({ cargo, electric, charge }) {
-    Object.assign(me, { bike: true, cargo, electric, charge, spin: 0 });
+  function mount({ cargo, electric, charge, paint = null }) {
+    Object.assign(me, { bike: true, cargo, electric, charge, paint, spin: 0 });
+    if (paint) return;
     if (cargo) tell('A cargo bike. It carries more and turns wide.');
     else
       tell(
@@ -182,14 +196,18 @@ export function makePlay({ G, world, scene, cam, el, calm, flight, placeName, no
     docks.give(spot, me);
     me.bike = me.cargo = false;
     me.vx = me.vz = me.pace = 0;
-    tell(me.electric ? 'Bicycle returned. It charges here.' : 'Bicycle returned.');
+    if (me.paint) tell('You gave the city a bike that was not yours. The city says thank you.');
+    else tell(me.electric ? 'Bicycle returned. It charges here.' : 'Bicycle returned.');
+    me.paint = null;
   }
   function dismount() {
-    loose = { x: me.x, y: me.y, z: me.z, yaw: me.yaw, cargo: me.cargo, electric: me.electric, charge: me.charge };
+    const { x, y, z, yaw, cargo, electric, charge, paint } = me;
+    loose = { x, y, z, yaw, cargo, electric, charge, paint };
     me.x += cos(me.yaw) * 0.7;
     me.z -= sin(me.yaw) * 0.7;
     if (city.blocked(me.x, me.z, 0.3)) Object.assign(me, { x: loose.x, z: loose.z });
     me.bike = me.cargo = false;
+    me.paint = null;
     me.vx = me.vz = me.pace = 0;
     was = { ...me };
   }
@@ -408,9 +426,12 @@ export function makePlay({ G, world, scene, cam, el, calm, flight, placeName, no
     return me.bike && me.electric && me.charge > 0 ? 0.35 : 1;
   }
   function point() {
-    const to = story.target();
+    const hunt = story.hunted();
+    const to = hunt ? null : story.target();
     beam.visible = Boolean(to) && !me.tram;
-    $('#hud').hidden = !to;
+    $('#hud').hidden = !to && !hunt;
+    $('#arrow').style.display = to ? '' : 'none';
+    if (hunt) write(hunt);
     if (!to) return;
     const d = hypot(to.x - me.x, to.z - me.z);
     const wide = Math.min(1, max(0.06, (d - 6) / 60));
@@ -419,6 +440,9 @@ export function makePlay({ G, world, scene, cam, el, calm, flight, placeName, no
     $('#arrow').style.transform = `rotate(${camera.yaw - atan2(to.x - me.x, to.z - me.z)}rad)`;
     const left = typeof to.left === 'number' ? (to.left > 0 ? `${Math.ceil(to.left)} s` : 'late') : '';
     const line = [to.text, `${round(d / 10) * 10} m`, left, to.rank && `place ${to.rank}`].filter(Boolean).join(' · ');
+    write(line);
+  }
+  function write(line) {
     if ($('#job').textContent !== line) $('#job').textContent = line;
   }
 
@@ -446,7 +470,7 @@ export function makePlay({ G, world, scene, cam, el, calm, flight, placeName, no
     story,
     where: () => ({
       ...{ x: me.x, z: me.z, yaw: camera.yaw },
-      ...{ target: story.target(), friends: friends.near() },
+      ...{ target: story.target(), friends: friends.near(), marks: story.marks(), close: story.close() },
     }),
     enter(from) {
       flight.cancel();
@@ -528,7 +552,7 @@ export function makePlay({ G, world, scene, cam, el, calm, flight, placeName, no
       const { x, y, z, yaw, lean, crank } = view;
       if (me.tram) rig.reset(x, z, yaw, () => y);
       else if (me.bike) {
-        folk.ride(rig, x, y, z, yaw, lean, crank, friends.paint, n++);
+        folk.ride(rig, x, y, z, yaw, lean, crank, coat(), n++);
         if (me.cargo) folk.box();
       } else {
         const floor = me.fall ? Math.min(y, city.ground(x, z)) : y;

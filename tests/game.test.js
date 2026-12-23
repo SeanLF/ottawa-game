@@ -7,6 +7,7 @@ import { rng } from '../site/js/core/geom.js';
 
 const book = JSON.parse(readFileSync('site/plan/game.json', 'utf8'));
 const TOWN = 'Vanier';
+const WARDENS = Object.keys(book.people).filter((id) => book.people[id].warden);
 const RESULTS = { race: ['won', 'placed', 'lost', 'sly', 'spotted'] };
 const placesOf = (rule) =>
   Object.fromEntries(
@@ -29,7 +30,7 @@ function moves(state) {
   const stage = book.jobs[state.job.id].stages[state.job.stage];
   if (stage.go) out.push({ type: 'reach', place: state.job.aim, cargo: true, ...here });
   if (stage.task) out.push(...RESULTS[stage.task].map((result) => ({ type: 'result', result, ...here })));
-  if (stage.risky) out.push({ type: 'caught', town: TOWN });
+  if (stage.risky) out.push({ type: 'caught', who: 'okafor', town: TOWN });
   out.push({ type: 'drop' });
   return out;
 }
@@ -64,13 +65,14 @@ function wander(seed, steps) {
     const event = any([
       ...moves(state).map((e) => ('seen' in e ? { ...e, seen } : e)),
       meet(job, any(book.jobs[job].variants).id),
-      { type: 'tick', dt: random() * 5, effort: random() < 0.3 ? 1 : 0, rest: false, hidden: random() < 0.6 },
+      { type: 'tick', dt: random() * 5, effort: random() < 0.3 ? 1 : 0, rest: false },
       { type: 'pay', what: any(Object.keys(book.fares)) },
       { type: 'buy', what: any(Object.keys(book.things)) },
       { type: 'order', what: any(Object.keys(book.food)) },
-      { type: 'wrong', what: any(Object.keys(book.wrongs)), seen, town: TOWN },
+      { type: 'wrong', what: any(Object.keys(book.wrongs)), seen, known: random() < 0.6, town: TOWN },
+      { type: 'lost' },
       { type: 'right', what: any(Object.keys(book.wrongs)), seen, town: TOWN },
-      { type: 'caught', town: TOWN },
+      { type: 'caught', who: any(WARDENS), town: TOWN },
       { type: 'worked', seen: 1, town: TOWN },
       { type: 'coat' },
     ]);
@@ -137,7 +139,7 @@ describe('money', () => {
 
   it('pays less when you are late, and by the barrel', () => {
     const late = run(rich(), meet('parcels', 'cake'), { type: 'choose', i: 0, ...here });
-    const wait = { type: 'tick', dt: 999, effort: 0, rest: false, hidden: true };
+    const wait = { type: 'tick', dt: 999, effort: 0, rest: false };
     const reach = (place) => ({ type: 'reach', place, cargo: true, ...here });
     expect(run(late, reach('to')).money).toBeGreaterThan(run(late, wait, reach('to')).money);
     const night = run(rich(), meet('syrup'), { type: 'choose', i: 0, ...here }, reach('load'));
@@ -158,31 +160,39 @@ describe('standing', () => {
   });
 
   it('is kept by the town where it happened', () => {
-    const state = run(newState(book), { type: 'wrong', what: 'fare', seen: 3, town: 'Blair' });
+    const state = run(newState(book), { type: 'wrong', what: 'fare', seen: 3, known: false, town: 'Blair' });
     expect(state.standing).toEqual({ Blair: book.wrongs.fare.standing });
   });
 });
 
-describe('attention', () => {
-  const wanted = run(newState(book), ...Array(4).fill({ type: 'wrong', what: 'bike', ...here }));
-  const wait = (dt, hidden) => Array(dt).fill({ type: 'tick', dt: 1, effort: 0, rest: false, hidden });
+const did = (what, more) => ({ type: 'wrong', what, known: true, ...here, ...more });
+const caught = (who = 'okafor') => ({ type: 'caught', who, town: TOWN });
+const choose = (state, stop) => ({
+  ...{ type: 'choose', ...here },
+  i: cardOf(book, state, TOWN).choices.findIndex((c) => c.choice.stop === stop && c.on),
+});
 
-  it('has three levels, and only for what was seen', () => {
-    expect(levelOf(wanted)).toBe(3);
-    expect(levelOf(run(newState(book), { type: 'wrong', what: 'bike', seen: 0, town: TOWN }))).toBe(0);
+describe('being wanted', () => {
+  it('grows with what wardens know, from one to five', () => {
+    expect(levelOf(run(newState(book), did('bike', { known: false })))).toBe(0);
+    expect(levelOf(run(newState(book), did('bike')))).toBe(1);
+    expect(levelOf(run(newState(book), did('bike'), did('stall')))).toBe(2);
+    expect(levelOf(run(newState(book), ...Array(9).fill(did('bike'))))).toBe(5);
   });
 
-  it('fades out of sight, and not in sight', () => {
-    expect(run(wanted, ...wait(60, false)).heat).toBe(wanted.heat);
-    expect(run(wanted, ...wait(30, true)).heat).toBeLessThan(wanted.heat);
-    expect(run(wanted, ...wait(120, true)).heat).toBe(0);
+  it('ends all at once when they lose you, and not by waiting', () => {
+    const wanted = run(newState(book), did('bike'), did('ran'), did('crowd'));
+    const later = run(wanted, ...Array(300).fill({ type: 'tick', dt: 1, effort: 0, rest: false }));
+    expect(levelOf(later)).toBe(3);
+    const { state, effects } = reduce(book, later, { type: 'lost' });
+    expect([state.heat, state.marks, effects]).toEqual([0, [], [{ do: 'lost', level: 3 }]]);
+    expect(reduce(book, state, { type: 'lost' }).effects).toEqual([]);
   });
 
-  it('drops a level when you put it right, or turn your jacket where nobody looks', () => {
-    expect(levelOf(run(wanted, { type: 'right', what: 'bike', ...here }))).toBe(2);
-    const dressed = { ...wanted, things: ['jacket'] };
-    expect(levelOf(run(dressed, ...wait(1, true), { type: 'coat' }))).toBe(2);
-    expect(levelOf(run(dressed, ...wait(1, false), { type: 'coat' }))).toBe(3);
+  it('goes down when you put it right', () => {
+    const wanted = run(newState(book), did('bike'), did('stall'));
+    expect(levelOf(run(wanted, { type: 'right', what: 'bike', ...here }))).toBe(1);
+    expect(levelOf(run(wanted, { type: 'right', what: 'fare', ...here }))).toBe(2);
   });
 });
 
@@ -190,30 +200,65 @@ describe('caught', () => {
   it('always ends in something you can play', () => {
     for (const seed of SEEDS)
       for (const { after } of wander(seed, 250).ledger) {
-        const stopped = run({ ...after, stop: null, chore: null }, { type: 'caught', town: TOWN });
-        const ways = cardOf(book, stopped, TOWN).choices.flatMap((c, i) => (c.on ? [i] : []));
-        expect(ways.length).toBeGreaterThan(0);
-        for (const i of ways) {
-          let next = run(stopped, { type: 'choose', i, ...here });
-          expect(next.stop).toBeNull();
-          expect(next.heat).toBe(0);
-          for (let k = 0; next.chore; k++) {
-            expect(k).toBeLessThan(book.chores.size);
-            next = run(next, { type: 'worked', ...here });
+        const stopped = run({ ...after, stop: null, chore: null }, caught());
+        const queue = [stopped];
+        for (let k = 0; queue.length; k++) {
+          expect(k).toBeLessThan(40);
+          const state = queue.pop();
+          const ways = cardOf(book, state, TOWN).choices.flatMap((c, i) => (c.on ? [i] : []));
+          expect(ways.length).toBeGreaterThan(0);
+          for (const i of ways) {
+            let next = run(state, { type: 'choose', i, ...here });
+            if (next.stop) {
+              queue.push(next);
+              continue;
+            }
+            expect(next.heat).toBe(0);
+            for (let left = book.chores.size; next.chore; left--) {
+              expect(left).toBeGreaterThan(0);
+              next = run(next, { type: 'worked', ...here });
+            }
+            expect(next.money).toBeGreaterThanOrEqual(0);
           }
-          expect(next.money).toBeGreaterThanOrEqual(0);
         }
       }
+  });
+
+  it('costs more the more you are wanted', () => {
+    const fine = (...wrongs) => run(rich(), ...wrongs.map((w) => did(w)), caught()).stop.fine;
+    expect(fine('bike')).toBeLessThan(fine('bike', 'ran'));
+    expect(fine('bike', 'ran')).toBeLessThan(fine('bike', 'ran', 'stall', 'crowd'));
   });
 
   it('takes the barrels, and people warm to you when you work it off', () => {
     const night = run(rich(), meet('syrup'), { type: 'choose', i: 0, ...here });
     const loaded = run(night, { type: 'reach', place: 'load', cargo: true, ...here });
-    const caught = run(loaded, { type: 'caught', town: TOWN });
-    expect(caught.job).toBeNull();
-    const working = run(caught, { type: 'choose', i: 1, ...here });
-    const after = run(working, ...Array(book.chores.size).fill({ type: 'worked', ...here }));
-    expect(after.standing[TOWN]).toBeGreaterThan(caught.standing[TOWN]);
+    const stopped = run(loaded, caught());
+    expect(stopped.job).toBeNull();
+    const after = run(stopped, choose(stopped, 'work'), ...Array(book.chores.size).fill({ type: 'worked', ...here }));
+    expect(after.standing[TOWN]).toBeGreaterThan(stopped.standing[TOWN]);
+  });
+
+  it('lets you talk your way out once with each warden, if the story fits what you did', () => {
+    for (const what of Object.keys(book.wrongs))
+      for (const clock of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
+        const stopped = run({ ...rich(), clock }, did(what), caught());
+        const listening = run(stopped, choose(stopped, 'explain'));
+        const { choices } = cardOf(book, listening, TOWN);
+        expect(new Set(choices.map((c) => c.text)).size).toBe(3);
+        const good = choices.filter((c) => c.text === book.wrongs[what].excuse);
+        expect(good).toHaveLength(1);
+        for (const [i, c] of choices.entries()) {
+          const next = run(listening, { type: 'choose', i, ...here });
+          expect(next.stop === null).toBe(c === good[0]);
+          if (next.stop) expect(next.stop.fine).toBeGreaterThan(stopped.stop.fine);
+          expect(next.money).toBe(stopped.money);
+        }
+        const again = (who) =>
+          run(listening, { type: 'choose', i: choices.indexOf(good[0]), ...here }, did(what), caught(who));
+        expect(choose(again('okafor'), 'explain').i).toBe(-1);
+        expect(choose(again('pham'), 'explain').i).toBe(2);
+      }
   });
 });
 
@@ -238,6 +283,11 @@ describe('a saved game', () => {
     const { game } = wander(3, 300);
     const back = readSave(book, writeSave(game.state));
     expect(back).toMatchObject({ money: game.state.money, standing: game.state.standing, job: null, stop: null });
+  });
+
+  it('starts with nobody after you', () => {
+    const wanted = run(newState(book), did('bike'), did('ran'));
+    expect(readSave(book, writeSave(wanted))).toMatchObject({ heat: 0, marks: [] });
   });
 
   it.each([null, '', '{', '7', '{"v":0}', '{"v":1,"money":"lots"}', '{"v":1,"money":null}', '{"v":1,"leads":{}}'])(

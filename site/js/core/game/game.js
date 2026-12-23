@@ -76,6 +76,8 @@ export function readSave(book, text) {
       state[key] = saved[key];
     }
     const next = /** @type {State} */ (state);
+    next.heat = 0;
+    next.marks = [];
     next.money = Math.max(0, Math.round(next.money));
     next.leads = next.leads.filter((id) => id in book.jobs);
     next.things = next.things.filter((id) => id in book.things);

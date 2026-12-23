@@ -1,143 +1,114 @@
-const { hypot, sin, cos, atan2, min, max, PI } = Math;
-const SPEED = [4.4, 5.2, 6.3, 7.5];
-const CREW = [0, 1, 2, 4];
-const EYES = { day: 46, night: 27 };
-const CONE = 1.35;
-const CLOSE = 9;
-const REACH = 2.1;
-const NEXT = 1.7;
-const HOLD = 0.35;
-const THINK = 0.55;
-const LEAVES = 3;
-const GONE = 130;
-const PATROL = 17;
-const NAMES = ['okafor', 'proulx', 'third', 'fourth'];
-const LINES = {
-  spot: ['Excuse me. Pardon!', 'You, yes. Toi, là.', 'Stop there, please. S’il vous plaît.', 'Bicycle warden! Garde!'],
-  lost: ['Where did they go?', 'I had them. Je les avais.', 'My knees.', 'Hm.'],
-  bye: ['Bonne soirée.', 'Quiet again. Good.', 'I am writing nothing down.'],
-};
-const turn = (from, to, most) => {
-  const by = atan2(sin(to - from), cos(to - from));
-  return from + max(-most, min(most, by));
-};
+import { HIDE, makeCrew } from '../../../core/game/crew.js';
 
-export function makeWardens({ cast, city, routes, book, random, whistle }) {
-  let crew = [];
-  let last = null;
-  let hold = 0;
+const JUMP = 4;
+const AGAIN = 6;
+const TALKS = 2;
+const { hypot, floor, sin, cos, atan2, PI } = Math;
 
-  const pick = (lines) => lines[Math.floor(random() * lines.length)];
-  function clear(a, b) {
-    const d = hypot(b.x - a.x, b.z - a.z);
-    for (let t = 1.5; t < d; t += 1.5)
-      if (city.blocked(a.x + ((b.x - a.x) * t) / d, a.z + ((b.z - a.z) * t) / d, 0)) return false;
-    return true;
+export function makeWardens({ cast, places, ways, book, random }) {
+  const { sees: clear, free, tight } = places;
+  const crew = makeCrew({ clear, free, tight, wide: ways.clear, search: ways.search, random });
+  const people = Object.keys(book.people).filter((id) => book.people[id].warden);
+  const names = new Map();
+  let was = null;
+  let runner = null;
+
+  const pick = (lines) => lines[floor(random() * lines.length)];
+  const idOf = (id) => `warden ${names.get(id)}`;
+  const say = (id, what) => cast.say(idOf(id), pick(book.calls[what]));
+  function run(me, looks, dt) {
+    const step = was && dt > 0 ? hypot(me.x - was.x, me.z - was.z) : JUMP;
+    const [vx, vz] = step < JUMP ? [(me.x - was.x) / dt, (me.z - was.z) / dt] : [0, 0];
+    was = { x: me.x, z: me.z };
+    runner = { ...was, vx, vz, looks, aboard: Boolean(me.tram) };
+    return runner;
   }
-  function sees(w, me, reach) {
-    const d = hypot(me.x - w.c.x, me.z - w.c.z);
-    if (me.tram || d > reach) return false;
-    const off = atan2(me.x - w.c.x, me.z - w.c.z) - w.c.yaw;
-    if (d > CLOSE && Math.abs(atan2(sin(off), cos(off))) > CONE) return false;
-    return clear(w.c, me);
+  function come(w) {
+    const taken = [...names.values()];
+    const name = people.find((p) => !taken.includes(p)) ?? `${people[0]} ${w.id}`;
+    names.set(w.id, name);
+    const person = book.people[name] ?? book.people[people[0]];
+    cast.put(idOf(w.id), { ...person, x: w.x, z: w.z, yaw: w.yaw, bike: true });
   }
-  function arrive(me) {
-    const id = NAMES.find((name) => !crew.some((w) => w.id === name));
-    if (!id) return;
-    for (let k = 0; k < 10; k++) {
-      const a = random() * 2 * PI;
-      const from = { x: me.x + sin(a) * (62 + k * 4), z: me.z + cos(a) * (62 + k * 4) };
-      if (!city.open(from.x, from.z, 0.8) || (k < 6 && clear(from, me))) continue;
-      const path = routes.find(from, me);
-      if (!path) continue;
-      const who = book.people[id] ?? { name: 'Warden', look: id === 'third' ? 7.66 : 12.47, coat: '#c9e02a' };
-      const c = cast.put(`warden ${id}`, { ...who, ...from, bike: true, yaw: a + PI, pointed: true });
-      crew.push({ id, c, path, to: 1, think: random() * THINK, saw: false, lost: 0, leaving: false });
-      return;
+  function show() {
+    for (const w of crew.crew) {
+      const c = cast.get(idOf(w.id));
+      if (c) Object.assign(c, { x: w.x, z: w.z, yaw: w.yaw, v: w.v, lean: w.lean });
     }
   }
-  function go(w, goal) {
-    w.path = routes.find(w.c, goal);
-    w.to = 1;
-  }
-  function wander(w, near, reach) {
-    const a = random() * 2 * PI;
-    go(w, { x: near.x + sin(a) * reach, z: near.z + cos(a) * reach });
-  }
-  function ride(w, speed, dt) {
-    const goal = w.path?.[w.to];
-    const left = goal ? hypot(goal.x - w.c.x, goal.z - w.c.z) : 0;
-    const v = goal ? speed : 0;
-    w.c.v += (v - w.c.v) * min(1, dt * (v ? 2.5 : 12));
-    if (!goal) return;
-    const yaw = atan2(goal.x - w.c.x, goal.z - w.c.z);
-    const was = w.c.yaw;
-    w.c.yaw = turn(w.c.yaw, yaw, dt * 5);
-    w.c.lean += (-(w.c.yaw - was) * 2.2 - w.c.lean) * min(1, dt * 6);
-    const by = min(left, w.c.v * dt);
-    w.c.x += (by * (goal.x - w.c.x)) / (left || 1);
-    w.c.z += (by * (goal.z - w.c.z)) / (left || 1);
-    if (left < 1.2) w.to++;
-  }
-  function leave(w) {
-    if (w.leaving) return;
-    w.leaving = true;
-    cast.say(w.c.id, pick(LINES.bye));
-    wander(w, w.c, 90);
-  }
+  const closest = () =>
+    runner &&
+    crew.crew.reduce(
+      (a, b) => (!a || hypot(b.x - runner.x, b.z - runner.z) < hypot(a.x - runner.x, a.z - runner.z) ? b : a),
+      null,
+    );
 
   return {
-    get crew() {
-      return crew;
+    get mood() {
+      return crew.mood;
     },
-    call(me) {
-      last = { x: me.x, z: me.z };
+    get grip() {
+      return crew.grip;
     },
-    update(dt, me, { level, dark, risky, halt }) {
-      const active = crew.filter((w) => !w.leaving);
-      const reach = level > 0 ? (dark ? EYES.night : EYES.day) : risky ? PATROL : 0;
-      if (active.length < max(CREW[level], risky ? 1 : 0) && !me.tram) arrive(me);
-      let seen = false;
-      for (const w of crew) {
-        w.think -= dt;
-        if (w.think < 0) {
-          w.think = THINK;
-          const sight = !w.leaving && sees(w, me, reach);
-          if (sight && !w.saw) {
-            cast.say(w.c.id, pick(LINES.spot));
-            whistle();
-          }
-          if (sight) {
-            last = { x: me.x + me.vx * 0.5, z: me.z + me.vz * 0.5 };
-            w.lost = 0;
-            go(w, last);
-          } else if (w.saw) cast.say(w.c.id, pick(LINES.lost));
-          else if (!w.leaving && (!w.path || w.to >= w.path.length)) {
-            w.lost++;
-            if (w.lost > LEAVES) leave(w);
-            else wander(w, last ?? w.c, 12 + w.lost * 10);
-          }
-          w.saw = sight;
-          if (reach === 0) leave(w);
-        }
-        seen ||= w.saw;
-        const by = hypot(w.c.x - me.x, w.c.z - me.z);
-        ride(w, by < NEXT || (halt && by < NEXT * 4) ? 0 : w.saw ? SPEED[max(1, level)] : SPEED[0], dt);
+    left: crew.left,
+    wait: (level) => crew.left(level) * HIDE[level],
+    say,
+    nameOf: (id) => names.get(id) ?? people[0],
+    any: () => pick(people),
+    watched: (dark) => Boolean(runner) && crew.watched(runner, dark),
+    hear() {
+      const w = closest();
+      if (!w || !crew.hear(runner)) return false;
+      say(w.id, 'heard');
+      return true;
+    },
+    start() {
+      crew.start(runner);
+    },
+    fled() {
+      const w = closest();
+      if (w) say(w.id, 'ran');
+    },
+    marks: () => [
+      ...crew.crew.map(({ x, z, yaw, sees, duty }) => ({ x, z, yaw, sees, kind: duty === 'leave' ? 'off' : 'warden' })),
+      ...(crew.mood === 'search' && crew.trace ? [{ x: crew.trace.x, z: crew.trace.z, kind: 'last' }] : []),
+    ],
+    update(dt, me, { level, dark, looks }) {
+      const news = crew.update(dt, run(me, looks, dt), { level, dark });
+      for (const n of news) {
+        if (n.do === 'came') come(crew.crew.find((w) => w.id === n.id));
+        else if (n.do === 'left') {
+          cast.drop(idOf(n.id));
+          names.delete(n.id);
+        } else if (n.do === 'spotted') say(n.id, random() * AGAIN < level ? 'again' : 'spot');
+        else if (n.do === 'lost' || n.do === 'quit') say(n.id, n.do);
       }
-      crew = crew.filter((w) => {
-        const d = hypot(w.c.x - me.x, w.c.z - me.z);
-        const off = d > GONE || (w.leaving && (d > 60 || !w.path || w.to >= w.path.length) && !clear(w.c, me));
-        if (off) cast.drop(w.c.id);
-        return !off;
-      });
-      const caught = crew.some((w) => w.saw && hypot(w.c.x - me.x, w.c.z - me.z) < REACH + (me.bike ? 0.5 : 0));
-      hold = caught ? hold + dt : 0;
-      return { seen, caught: hold > HOLD };
+      show();
+      return news;
     },
+    face(me) {
+      const w = closest();
+      if (!w) return me.yaw;
+      cast.hush(idOf(w.id));
+      const from = atan2(w.x - me.x, w.z - me.z);
+      for (const by of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, PI]) {
+        const at = { x: me.x + sin(from + by) * TALKS, z: me.z + cos(from + by) * TALKS };
+        if (!free(at.x, at.z, 0.4)) continue;
+        Object.assign(w, at, { yaw: from + by + PI });
+        return from + by;
+      }
+      return from;
+    },
+    halt() {
+      for (const w of crew.crew) w.v = w.lean = 0;
+      show();
+    },
+    calm: crew.calm,
     clear() {
-      for (const w of crew) cast.drop(w.c.id);
-      crew = [];
-      hold = 0;
+      for (const id of names.keys()) cast.drop(idOf(id));
+      names.clear();
+      crew.clear();
+      was = null;
     },
   };
 }

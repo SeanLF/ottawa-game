@@ -10,7 +10,8 @@ const MOODS = [
   [-100, 'They whistle.'],
 ];
 const moodOf = (v) => MOODS.find(([from]) => v >= from)?.[1] ?? MOODS.at(-1)[1];
-const LEVELS = ['Nobody is looking for you', 'A warden is asking', 'Wardens are after you', 'Every bell in town'];
+const LEAVES = [1, 2, 3, 4, 5];
+const MOOD = { calm: 'Nobody is looking for you', chase: 'Wardens see you', search: 'Wardens search for you' };
 
 export function makeHud({ host, onPick, onDrop, onRestart, onOpen }) {
   let toasts = [];
@@ -19,12 +20,12 @@ export function makeHud({ host, onPick, onDrop, onRestart, onOpen }) {
   let view = null;
   let sure = false;
 
-  const eyes = ({ level, hidden, seen }) => html`<span
-    class=${`gm-eyes l${level}${level && hidden ? ' fade' : ''}`}
-    title=${LEVELS[level]}
-    aria-label=${LEVELS[level]}
-    >${[1, 2, 3].map((n) => html`<i class=${n <= level ? 'on' : ''}></i>`)}</span
-  >${seen ? html`<span class="gm-seen">${seen} looking</span>` : nothing}`;
+  const heat = ({ level, mood, left, seen }) => html`<span
+    class=${`gm-heat ${mood}`}
+    role="img"
+    aria-label=${`${MOOD[mood]}, ${level} of 5`}
+    >${LEAVES.map((n) => html`<i class=${n <= level ? 'on' : ''}></i>`)}<b style=${`width:${left * 100}%`}></b></span
+  >${seen && !level ? html`<span class="gm-seen">${seen} looking</span>` : nothing}`;
 
   const card = (c) => html`<section class=${`gm-card ${c.kind}`} aria-live="polite">
     ${c.who ? html`<p class="gm-who"><b>${c.who.name}</b> <span>${c.who.title}</span></p>` : nothing}
@@ -43,12 +44,13 @@ export function makeHud({ host, onPick, onDrop, onRestart, onOpen }) {
 
   const draw = () => {
     if (!view) return;
-    const { money, legs, level } = view;
+    const { money, legs, mood, grip = 0 } = view;
     render(
-      html`<button type="button" class="gm-line" @click=${onOpen} aria-label="Open your notebook" aria-keyshortcuts="J">
+      html`<div class=${`gm-edge ${mood}`} style=${`--grip:${grip}`} aria-hidden="true"></div>
+        <button type="button" class="gm-line" @click=${onOpen} aria-label="Open your notebook" aria-keyshortcuts="J">
           <b>${money} $</b>
           <span class="gm-legs" aria-label=${`Legs ${legs * 10} percent`}><i style=${`width:${legs * 10}%`} class=${legs < 3 ? 'low' : ''}></i></span>
-          ${eyes({ ...view, level })}
+          ${heat(view)}
         </button>
         <ul class="gm-toasts" role="status">
           ${toasts.map((t) => html`<li class=${t.kind}>${t.text}</li>`)}

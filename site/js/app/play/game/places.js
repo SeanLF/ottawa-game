@@ -9,6 +9,14 @@ const STEP_OUT = 1.6;
 const TRIES = 60;
 const COARSE = 48;
 const HALF = 32768;
+const ALLEY = 1.5;
+const BESIDE = 1.2;
+const ACROSS = [
+  [ALLEY, 0],
+  [0, ALLEY],
+  [ALLEY * 0.7, ALLEY * 0.7],
+  [ALLEY * 0.7, -ALLEY * 0.7],
+];
 const WIDE = 65536;
 const HALF_DECK = { 1: 3.2, 2: 4.4, 3: 2 };
 const { hypot, sin, cos, atan2, floor } = Math;
@@ -171,14 +179,18 @@ export function makePlaces({ G, B, lots, city, towns, placeName, random }) {
     const key = (floor(x) + HALF) * WIDE + floor(z) + HALF;
     let is = solid.get(key);
     if (is === undefined) {
-      is = city.blocked(floor(x) + 0.5, floor(z) + 0.5, 0.2);
+      is = city.blocked(floor(x) + 0.5, floor(z) + 0.5, 0);
       solid.set(key, is);
     }
     return is;
   }
+  const tight = (x, z) => ACROSS.some(([dx, dz]) => wall(x + dx, z + dz) && wall(x - dx, z - dz));
   function sees(a, b) {
     const d = far(a, b);
-    for (let t = 0.8; t < d; t += 0.8) if (wall(a.x + ((b.x - a.x) * t) / d, a.z + ((b.z - a.z) * t) / d)) return false;
+    for (let t = BESIDE; t < d - BESIDE; t += 0.8) {
+      const k = t / d;
+      if (wall(a.x + (b.x - a.x) * k, a.z + (b.z - a.z) * k)) return false;
+    }
     return true;
   }
   function free(x, z, room = 0.7) {
@@ -190,6 +202,7 @@ export function makePlaces({ G, B, lots, city, towns, placeName, random }) {
   return {
     free,
     sees,
+    tight,
     townAt,
     find,
     stations,

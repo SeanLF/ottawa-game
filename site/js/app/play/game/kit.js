@@ -1,5 +1,6 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as THREE from 'three/webgpu';
+import { bikeGeometry } from '../../../render/bikes.js';
 
 function part(hex, geometry, [x, y, z], [rx, ry, rz] = [0, 0, 0]) {
   const g = (geometry.index ? geometry.toNonIndexed() : geometry).rotateX(rx).rotateY(ry).rotateZ(rz);
@@ -37,18 +38,21 @@ const shapes = {
     rod('#8a6238', 0.018, 1.25, [0, 0.8, 0]),
     box('#c4161c', 0.42, 0.34, 0.03, [0, 0.14, 0.03], [0.25, 0, 0]),
   ],
+  bike: () => [bikeGeometry()],
   parcel: () => [
     box('#b98a52', 0.4, 0.24, 0.3, [0, 0.12, 0]),
     box('#f4efe6', 0.41, 0.245, 0.05, [0, 0.12, 0]),
     box('#f4efe6', 0.05, 0.245, 0.31, [0, 0.12, 0]),
   ],
 };
-const MOST = { barrel: 12, chair: 14, heap: 8, shovel: 1, parcel: 3 };
+const MOST = { barrel: 12, chair: 14, heap: 8, shovel: 1, parcel: 3, bike: 8 };
+const PLAIN = new THREE.Color('#ffffff');
 
 export function makeKit(scene) {
   const material = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.05 });
   const meshes = new Map();
   const at = new THREE.Object3D();
+  const tint = new THREE.Color();
   const root = new THREE.Object3D();
   root.add(at);
 
@@ -57,6 +61,7 @@ export function makeKit(scene) {
       const mesh = new THREE.InstancedMesh(mergeGeometries(shapes[kind]()), material, MOST[kind]);
       mesh.castShadow = true;
       mesh.frustumCulled = false;
+      for (let i = 0; i < MOST[kind]; i++) mesh.setColorAt(i, PLAIN);
       mesh.count = 0;
       scene.add(mesh);
       meshes.set(kind, mesh);
@@ -71,19 +76,20 @@ export function makeKit(scene) {
       root.position.set(x, y, z);
       root.rotation.set(0, yaw, lean, 'YXZ');
     },
-    put(kind, x, y, z, { yaw = 0, tip = 0, roll = 0, size = 1 } = {}) {
+    put(kind, x, y, z, { yaw = 0, tip = 0, roll = 0, size = 1, colour = null } = {}) {
       const mesh = meshOf(kind);
       if (mesh.count >= MOST[kind]) return;
       at.position.set(x, y, z);
       at.rotation.set(tip, yaw, roll, 'YXZ');
       at.scale.setScalar(size);
       root.updateMatrixWorld(true);
+      if (colour) mesh.setColorAt(mesh.count, tint.set(colour));
       mesh.setMatrixAt(mesh.count++, at.matrixWorld);
     },
     end() {
       for (const mesh of meshes.values()) {
         mesh.visible = mesh.count > 0;
-        mesh.instanceMatrix.needsUpdate = true;
+        mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
       }
     },
     hide() {

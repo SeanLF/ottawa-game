@@ -1,6 +1,6 @@
 /** @typedef {{ x: number, z: number }} Point */
 
-const MOST = 26000;
+const FURTHEST = 26000;
 const SIDES = [
   [1, 0, 1],
   [-1, 0, 1],
@@ -59,9 +59,9 @@ function makeHeap() {
 }
 
 /**
- * @param {{ open: (x: number, z: number) => boolean, size?: number }} city
+ * @param {{ open: (x: number, z: number) => boolean, size?: number, most?: number }} city
  */
-export function makeRoutes({ open, size = 3 }) {
+export function makeRoutes({ open, size = 3, most = FURTHEST }) {
   /** @type {Map<number, boolean>} */
   const known = new Map();
   /** @type {(i: number, j: number) => boolean} */
@@ -135,7 +135,7 @@ export function makeRoutes({ open, size = 3 }) {
     const heap = makeHeap();
     const done = new Set();
     heap.push(keyOf(...start), guess(...start));
-    while (heap.size && done.size < MOST) {
+    while (heap.size && done.size < most) {
       const key = heap.pop();
       if (done.has(key)) continue;
       done.add(key);

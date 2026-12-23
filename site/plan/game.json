@@ -5,10 +5,13 @@
     "cargo": "This needs a cargo bike. Every second dock has one.",
     "broke": "You do not have that much.",
     "stopped": "Bonjour-hi. {why}. That is {fine} dollars, or an honest minute of work.",
+    "listen": "Go on. Je t'écoute.",
+    "bluffed": "A good story. It is about another day. {fine} dollars now, for the effort.",
+    "heard": "No more stories, says the notebook",
     "eaten": "One {food}, gone. The bill is on the counter. So is the door, more or less.",
     "work": "Work it off",
-    "explain": "Explain yourself",
-    "pardon": "Talked your way out of a fine",
+    "explain": "Talk your way out of it",
+    "pardon": "Talked a warden out of a fine",
     "wash": "Offer to stack the chairs",
     "dash": "Walk off without paying",
     "on": "Carry on",
@@ -20,32 +23,62 @@
     "metro": { "name": "Metro fare", "cost": 2 },
     "electric": { "name": "Electric bike", "cost": 1 }
   },
+  "law": { "fine": 3, "level": 3, "bluff": 2 },
   "wrongs": {
     "fare": {
       "name": "Rode without paying",
       "standing": -5,
-      "heat": 0.7,
-      "fine": 6,
+      "heat": 1,
       "right": "Paid the fare after all",
-      "mend": 3
+      "mend": 3,
+      "excuse": "My pass is in my other jacket.",
+      "reply": "Everybody's other jacket is rich. Allez. Go."
     },
     "bike": {
       "name": "Took somebody's own bike",
       "standing": -9,
-      "heat": 1.2,
-      "fine": 9,
+      "heat": 1,
       "right": "Brought the bike back",
-      "mend": 6
+      "mend": 6,
+      "excuse": "It looks exactly like mine. Same squeak.",
+      "reply": "They do all squeak. The bike stays here. Bonne soirée."
     },
-    "dash": { "name": "Ate and ran", "standing": -7, "heat": 0.9, "fine": 8 },
-    "syrup": { "name": "Seen with six barrels", "standing": -4, "heat": 1.4, "fine": 10 },
+    "dash": {
+      "name": "Ate and ran",
+      "standing": -7,
+      "heat": 1,
+      "excuse": "I was going back to pay. I ran to get back sooner.",
+      "reply": "In the other direction. Bon. The earth is round."
+    },
+    "syrup": {
+      "name": "Seen with six barrels",
+      "standing": -4,
+      "heat": 2,
+      "excuse": "It is pea soup. For a large family.",
+      "reply": "Six barrels of soup. I did not see you. I did not smell you either."
+    },
     "stall": {
       "name": "Knocked a stall over",
       "standing": -6,
-      "heat": 0.6,
-      "fine": 5,
+      "heat": 1,
       "right": "Picked up every apple",
-      "mend": 7
+      "mend": 7,
+      "excuse": "That was the wind. You did not feel that wind?",
+      "reply": "There is always a wind at the market. I will tell him it was the wind."
+    },
+    "crowd": {
+      "name": "Rode through a crowd",
+      "standing": -4,
+      "heat": 1,
+      "excuse": "My brakes. I shouted the whole way down.",
+      "reply": "You did shout. I heard it from the locks. Get them fixed."
+    },
+    "ran": {
+      "name": "Did not stop for a whistle",
+      "standing": -2,
+      "heat": 1,
+      "excuse": "I thought you were whistling at the geese.",
+      "reply": "I do whistle at the geese. Fair enough."
     }
   },
   "chores": { "size": 6, "standing": 6, "why": "Stayed until the chairs were stacked" },
@@ -144,17 +177,72 @@
       "coat": "#c9e02a",
       "hello": ["Bonjour-hi. Lights on after dark, please.", "I like quiet shifts. Je dis ça comme ça."],
       "warm": ["Someone said something nice about you. I wrote it down.", "Bonne route. I mean it."],
-      "cold": ["I am not following you. We are going the same way.", "My notebook has a page for you. Both sides."]
+      "cold": ["I am not following you. We are going the same way.", "My notebook has a page for you. Both sides."],
+      "warden": true
     },
     "proulx": {
       "name": "Garde Proulx",
       "title": "bicycle warden, retires in May",
-      "look": 1.4,
+      "look": 2.4,
       "coat": "#c9e02a",
       "hello": ["Cent quarante-deux jours. Not that I count.", "Walk, ride, whatever. Just do not make me run."],
       "warm": ["You are no trouble. I like that in a person.", "If all were like you, I would retire in April."],
-      "cold": ["My knees know your name.", "Pas encore toi."]
+      "cold": ["My knees know your name.", "Pas encore toi."],
+      "warden": true
+    },
+    "pham": {
+      "name": "Warden Pham",
+      "title": "bicycle warden, own whistle",
+      "look": 0.8,
+      "coat": "#c9e02a",
+      "hello": ["Nice day for it. Whatever it is.", "I have never lost a race. I have never entered one."],
+      "warm": ["You again. Good. I mean it, good.", "Go ahead, ring your bell. J'aime ça."],
+      "cold": ["I know that jacket.", "Go on. Give me a reason. Mets-en."],
+      "warden": true
+    },
+    "basra": {
+      "name": "Warden Basra",
+      "title": "bicycle warden, new, very keen",
+      "look": 2.1,
+      "coat": "#c9e02a",
+      "hello": ["Bonjour! Hi! Is everything all right?", "I have a form for that. For anything."],
+      "warm": ["You are my first good report.", "I told my mother about you. In a good way."],
+      "cold": ["I have a form for you.", "Page four has your name on it."],
+      "warden": true
+    },
+    "dube": {
+      "name": "Garde Dubé",
+      "title": "bicycle warden, was a sprinter",
+      "look": 2,
+      "coat": "#c9e02a",
+      "hello": ["Belle journée pour rouler.", "Slow is fine. Slow is legal."],
+      "warm": ["If you ever want a job, there is a hat.", "T'es correct, toi."],
+      "cold": ["I was fourth in the province. In 2009.", "Run. Please. I miss it."],
+      "warden": true
     }
+  },
+  "shouts": {
+    "bike": {
+      "own": ["Hé! Mon vélo!", "Au voleur! That is MY bike!", "Reviens ici! My bike!"],
+      "near": ["Stop that bike!", "Hey! That is not yours!", "Par là! That way!", "Warden! Garde!"]
+    },
+    "stall": {
+      "own": ["Mes oranges! Non mais!", "My whole morning! On the ground!", "Hé! Tu ramasses ça!"],
+      "near": ["Did you see that?", "Garde! Over here!", "Watch where you are going!", "Voyons donc!"]
+    },
+    "crowd": {
+      "own": ["Hé! On marche, ici!", "Slow DOWN!", "Es-tu malade?", "There are people here!"],
+      "near": ["Garde! Over here!", "That one! The bike!", "Unbelievable.", "Par là! That way!"]
+    }
+  },
+  "calls": {
+    "spot": ["You, yes. Toi. Stop there, please.", "Bicycle warden! On arrête!", "Excuse me. PARDON!"],
+    "again": ["There you are.", "Te v'là, toi.", "I see the jacket!"],
+    "ran": ["That was a whistle! It means stop!", "I need some help here! De l'aide!"],
+    "cut": ["I will take the next street.", "Go round! Je fais le tour!"],
+    "lost": ["Where did they go?", "I had them. Je les avais.", "They were right here."],
+    "quit": ["Bon. They won that one.", "My knees. We stop here.", "I am writing nothing down."],
+    "heard": ["I am coming, I am coming. Which way?", "On se calme. What did they look like?"]
   },
   "jobs": {
     "parcels": {
@@ -220,7 +308,6 @@
           "seen": "them",
           "why": "Sold what was not yours",
           "trust": { "huguette": -14, "fernand": 6 },
-          "heat": 0.5,
           "who": "fernand",
           "opens": ["race", "syrup"]
         },
@@ -435,7 +522,6 @@
           "why": "Sold stolen syrup",
           "standing": -9,
           "seen": "them",
-          "heat": 0.6,
           "trust": { "real": -30, "ginette": 20, "ovide": -10 },
           "who": "ginette",
           "opens": ["race"],
@@ -546,7 +632,6 @@
         "spotted": {
           "standing": -12,
           "seen": "them",
-          "heat": 0.4,
           "why": "Took the metro in a bicycle race",
           "trust": { "jo": -25 },
           "who": "jo",

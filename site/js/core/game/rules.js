@@ -1,6 +1,6 @@
 /** @typedef {{ x: number, z: number, name: string, town: string, metres: number }} Place */
 /** @typedef {{ standing?: number, below?: number, money?: number, trust?: [string, number], thing?: string, fact?: string }} Need */
-/** @typedef {{ text: string, to?: string, aim?: string, cost?: number, need?: Need, stop?: string }} Choice */
+/** @typedef {{ text: string, to?: string, aim?: string, cost?: number, need?: Need, stop?: string, tale?: string }} Choice */
 /**
  * @typedef {{
  *   who?: string, say?: string, goal?: string, go?: Record<string, string>, timed?: string, bike?: 'cargo',
@@ -10,7 +10,7 @@
 /**
  * @typedef {{
  *   pay?: number, tip?: number, standing?: number, seen?: 'them' | 'street', why?: string, trust?: Record<string, number>,
- *   heat?: number, who?: string, say?: string, opens?: string[], note?: string, legs?: number, thing?: string,
+ *   who?: string, say?: string, opens?: string[], note?: string, legs?: number, thing?: string,
  * }} End
  */
 /** @typedef {{ kind: string, from: number, to: number, near?: string, count?: number }} PlaceRule */
@@ -21,16 +21,21 @@
  *   places: Record<string, PlaceRule>, stages: Record<string, Stage>, ends: Record<string, End>, variants: Variant[],
  * }} Job
  */
-/** @typedef {{ name: string, standing: number, heat: number, fine: number, right?: string, mend?: number }} Wrong */
+/**
+ * @typedef {{
+ *   name: string, standing: number, heat: number, excuse: string, reply: string, right?: string, mend?: number,
+ * }} Wrong
+ */
+/** @typedef {{ fine: number, level: number, bluff: number }} Law */
 /** @typedef {{ name: string, cost: number, about: string, needs?: string }} Thing */
 /** @typedef {{ name: string, cost: number, legs: number }} Food */
-/** @typedef {{ name: string, title: string, look: number, coat: string, hello: string[], warm: string[], cold: string[], facts?: Record<string, string> }} Person */
+/** @typedef {{ name: string, title: string, look: number, coat: string, hello: string[], warm: string[], cold: string[], facts?: Record<string, string>, warden?: boolean }} Person */
 /**
  * @typedef {{
  *   start: { money: number, leads: string[] }, fares: Record<string, { name: string, cost: number }>,
  *   wrongs: Record<string, Wrong>, things: Record<string, Thing>, food: Record<string, Food>,
  *   people: Record<string, Person>, jobs: Record<string, Job>, chores: { size: number, standing: number, why: string },
- *   words: Record<string, string>,
+ *   words: Record<string, string>, law: Law,
  * }} Book
  */
 /**
@@ -40,17 +45,18 @@
  * }} Open
  */
 /** @typedef {{ who: string | null, say: string, sums: string[], left: number }} After */
+/** @typedef {{ who: string, fine: number, tales: string[] | null, bluffed: boolean }} Stop */
 /**
  * @typedef {{
- *   v: number, clock: number, money: number, legs: number, heat: number, calm: number,
+ *   v: number, clock: number, money: number, legs: number, heat: number,
  *   things: string[], coat: number, standing: Record<string, number>, trust: Record<string, number>, met: string[],
  *   leads: string[], used: string[], facts: string[], diary: string[],
  *   job: Open | null, after: After | null, tab: { food: string, cost: number } | null,
- *   marks: { what: string, fine: number }[], stop: { fine: number } | null, chore: { left: number } | null,
+ *   marks: string[], heard: string[], stop: Stop | null, chore: { left: number } | null,
  * }} State
  */
 /**
- * @typedef {{ type: 'tick', dt: number, effort: number, rest: boolean, hidden: boolean }
+ * @typedef {{ type: 'tick', dt: number, effort: number, rest: boolean }
  *   | { type: 'meet', job: string, variant: string, places: Record<string, Place>, town: string }
  *   | { type: 'greet', who: string }
  *   | { type: 'choose', i: number, seen: number, town: string }
@@ -61,10 +67,11 @@
  *   | { type: 'pay', what: string }
  *   | { type: 'buy', what: string }
  *   | { type: 'order', what: string }
- *   | { type: 'wrong', what: string, seen: number, town: string }
+ *   | { type: 'wrong', what: string, seen: number, known: boolean, town: string }
  *   | { type: 'right', what: string, seen: number, town: string }
  *   | { type: 'coat' }
- *   | { type: 'caught', town: string }
+ *   | { type: 'lost' }
+ *   | { type: 'caught', who: string, town: string }
  *   | { type: 'worked', seen: number, town: string }} GameEvent
  */
 /**
@@ -73,6 +80,7 @@
  *   | { do: 'say', who: string | null, text: string }
  *   | { do: 'stage', job: string, stage: string }
  *   | { do: 'end', job: string, end: string }
+ *   | { do: 'lost', level: number }
  *   | { do: 'caught' | 'freed' | 'worked' | 'night' }} Effect
  */
 /** @typedef {{ book: Book, state: State, out: Effect[], town: string, seen: number }} Turn */
@@ -83,12 +91,10 @@ const GRACE = 30;
 const TIRE = 1 / 80;
 const REST = 1 / 26;
 const EASE = 1 / 110;
-const COOL = 1 / 24;
-const LEVELS = 3;
+const LEVELS = 5;
 const AFTER = 16;
 const DIARY = 30;
-const MOST_FINE = 24;
-const PARDON = 25;
+const TALES = 3;
 
 /** @type {(v: number, low: number, high: number) => number} */
 const clamp = (v, low, high) => max(low, min(high, v));
@@ -111,7 +117,6 @@ export const newState = (book) => ({
   money: book.start.money,
   legs: 1,
   heat: 0,
-  calm: 0,
   things: [],
   coat: 0,
   standing: {},
@@ -125,6 +130,7 @@ export const newState = (book) => ({
   after: null,
   tab: null,
   marks: [],
+  heard: [],
   stop: null,
   chore: null,
 });
@@ -215,16 +221,6 @@ function note(state, text) {
 
 /**
  * @param {Turn} turn
- * @param {number} by
- */
-function warm({ state, seen }, by) {
-  if (!seen || !by) return;
-  state.heat = clamp(state.heat + by, 0, LEVELS);
-  state.calm = 0;
-}
-
-/**
- * @param {Turn} turn
  * @param {string} end
  */
 function finish(turn, end) {
@@ -240,7 +236,6 @@ function finish(turn, end) {
   const why = fill(e.why ?? rule.name, words);
   const paid = cash(turn, max(-state.money, pay + tip), why) ? max(-state.money, pay + tip) : 0;
   const by = judge(witnessed, e.standing ?? 0, why);
-  warm(witnessed, e.heat ?? 0);
   for (const [who, trust] of Object.entries(e.trust ?? {}))
     state.trust[who] = clamp((state.trust[who] ?? 0) + trust, -100, 100);
   if (e.legs) state.legs = clamp(state.legs + e.legs, 0, 1);
@@ -289,17 +284,45 @@ function enter(turn, to) {
 /**
  * @param {Book} book
  * @param {State} state
- * @param {string} town
+ */
+function talesOf(book, state) {
+  const others = Object.keys(book.wrongs).filter((what) => !state.marks.includes(what));
+  const turn = round(state.clock);
+  const tales = Array.from({ length: TALES - 1 }, (_, k) => others[(turn + k * 2) % others.length]);
+  tales.splice(turn % TALES, 0, state.marks[0] ?? others[(turn + 1) % others.length]);
+  return tales;
+}
+
+/**
+ * @param {Book} book
+ * @param {State} state
  * @returns {{ text: string, on: boolean, choice: Choice }[]}
  */
-function stopChoices(book, state, town) {
-  const fine = state.stop?.fine ?? 0;
-  const kind = (state.standing[town] ?? 0) >= PARDON;
+function stopChoices(book, state) {
+  const { fine, tales, who } = state.stop ?? { fine: 0, tales: null, who: '' };
+  if (tales)
+    return tales.map((tale) => ({
+      text: book.wrongs[tale].excuse,
+      on: true,
+      choice: { text: '', stop: 'tale', tale },
+    }));
+  const told = state.heard.includes(who);
   return [
     { text: `Pay ${fine} $`, on: state.money >= fine, choice: { text: '', stop: 'pay' } },
     { text: book.words.work, on: true, choice: { text: '', stop: 'work' } },
-    ...(kind ? [{ text: book.words.explain, on: true, choice: { text: '', stop: 'explain' } }] : []),
+    { text: told ? book.words.heard : book.words.explain, on: !told, choice: { text: '', stop: 'explain' } },
   ];
+}
+
+/**
+ * @param {Book} book
+ * @param {State} state
+ */
+function stopWords(book, { stop, marks }) {
+  if (stop?.tales) return book.words.listen;
+  if (stop?.bluffed) return fill(book.words.bluffed, { fine: `${stop.fine}` });
+  const why = marks.map((what) => book.wrongs[what].name).join('. ');
+  return fill(book.words.stopped, { fine: `${stop?.fine}`, why });
 }
 
 /**
@@ -326,8 +349,8 @@ function tabChoices(book, state) {
 export function cardOf(book, state, town) {
   if (state.stop)
     return {
-      ...{ kind: 'stop', who: 'okafor', sums: [], choices: stopChoices(book, state, town) },
-      say: fill(book.words.stopped, { fine: `${state.stop.fine}`, why: state.marks.map((m) => m.what).join(', ') }),
+      ...{ kind: 'stop', who: state.stop.who, sums: [], choices: stopChoices(book, state) },
+      say: stopWords(book, state),
     };
   if (state.tab)
     return {
@@ -384,13 +407,10 @@ function settle({ state }) {
 
 /** @type {{ [K in GameEvent['type']]: (turn: Turn, event: Extract<GameEvent, { type: K }>) => void }} */
 const handlers = {
-  tick({ book, state, out }, { dt, effort, rest, hidden }) {
+  tick({ book, state, out }, { dt, effort, rest }) {
     state.clock += dt;
     const legs = effort > 0 ? -effort * TIRE : rest ? REST : EASE;
     state.legs = clamp(state.legs + legs * dt, 0, 1);
-    state.calm = hidden ? state.calm + dt : 0;
-    if (state.heat > 0 && hidden && state.calm > 3) state.heat = max(0, state.heat - dt * COOL);
-    if (state.heat === 0) state.marks = [];
     if (state.after) {
       state.after.left -= dt;
       if (state.after.left <= 0) state.after = null;
@@ -440,16 +460,22 @@ const handlers = {
       state.tab = null;
       state.chore = { left: book.chores.size };
       out.push({ do: 'worked' });
-    } else if (stop === 'explain') {
-      judge({ ...turn, seen: 1 }, -5, book.words.pardon);
-      settle(turn);
-      out.push({ do: 'freed' });
+    } else if (stop === 'explain' && state.stop) {
+      state.stop.tales = talesOf(book, state);
+      state.heard.push(state.stop.who);
+    } else if (stop === 'tale' && state.stop) {
+      const { who } = state.stop;
+      if (choice.tale && state.marks.includes(choice.tale)) {
+        settle(turn);
+        note(state, book.words.pardon);
+        out.push({ do: 'say', who, text: book.wrongs[choice.tale].reply }, { do: 'freed' });
+      } else Object.assign(state.stop, { tales: null, bluffed: true, fine: state.stop.fine + book.law.bluff });
     } else if (stop === 'settle') {
       cash(turn, -(state.tab?.cost ?? 0), book.words.ate);
       state.tab = null;
     } else if (stop === 'dash') {
       state.tab = null;
-      handlers.wrong({ ...turn, seen: 1 }, { type: 'wrong', what: 'dash', seen: 1, town: turn.town });
+      handlers.wrong({ ...turn, seen: 1 }, { type: 'wrong', what: 'dash', seen: 1, known: true, town: turn.town });
     } else {
       if (choice.cost && !cash(turn, -choice.cost, fill(choice.text, {}))) return;
       if (choice.aim && state.job) state.job.aim = choice.aim;
@@ -507,40 +533,41 @@ const handlers = {
     state.legs = clamp(state.legs + legs, 0, 1);
     state.tab = { food: what, cost };
   },
-  wrong(turn, { what }) {
+  wrong(turn, { what, known }) {
     const { book, state } = turn;
-    const { name, standing, heat, fine } = book.wrongs[what];
+    const { name, standing, heat } = book.wrongs[what];
     judge(turn, standing, name);
-    warm(turn, heat);
-    if (turn.seen) state.marks.push({ what: name, fine });
+    if (!known) return;
+    state.heat = clamp(state.heat + heat, 0, LEVELS);
+    state.marks = [what, ...state.marks.filter((m) => m !== what)];
   },
   right(turn, { what }) {
     const { state, book } = turn;
     const { name, right, mend } = book.wrongs[what];
-    const at = state.marks.findIndex((m) => m.what === name);
-    if (at >= 0) state.marks.splice(at, 1);
-    state.heat = max(0, state.heat - 1);
+    if (state.marks.includes(what)) state.heat = max(0, state.heat - 1);
+    state.marks = state.marks.filter((m) => m !== what);
     judge(turn, mend ?? 0, right ?? name);
   },
   coat(turn) {
     const { state } = turn;
     if (!state.things.includes('jacket')) return;
     state.coat = 1 - state.coat;
-    if (state.calm > 0) state.heat = max(0, state.heat - 1);
   },
-  caught(turn) {
+  lost(turn) {
+    const level = levelOf(turn.state);
+    if (!level || turn.state.stop) return;
+    settle(turn);
+    turn.out.push({ do: 'lost', level });
+  },
+  caught(turn, { who }) {
     const { book, state, out } = turn;
     if (state.stop || state.chore) return;
-    const fine = clamp(
-      state.marks.reduce((sum, m) => sum + m.fine, 0),
-      3,
-      MOST_FINE,
-    );
+    const fine = book.law.fine + book.law.level * max(1, levelOf(state));
     const { job } = state;
     if (job && book.jobs[job.id].stages[job.stage].risky && book.jobs[job.id].ends.caught) finish(turn, 'caught');
     state.after = null;
     state.tab = null;
-    state.stop = { fine };
+    state.stop = { who, fine, tales: null, bluffed: false };
     out.push({ do: 'caught' });
   },
   worked(turn) {
