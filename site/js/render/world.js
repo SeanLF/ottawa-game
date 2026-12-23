@@ -135,7 +135,7 @@ export async function makeWorld({ G, HL, D, L, fabrics, trades, plan, stage, pho
   const traffic = makeTraffic(G, clock, await tram, folk);
   const ride = lineOf(G.ride);
   const edge = G.edge.map(lineOf);
-  const streets = makeStreetLife({ G, B, lines: traffic.lines, ride, edge, folk, cast: kit.cast, phone });
+  const streets = makeStreetLife({ G, B, lines: traffic.lines, ride, edge, folk, cast: kit.cast, phone, rim });
   const sails = add(makeSails(land));
   const airships = add(makeAirships());
   const overlay = makeOverlay(G);

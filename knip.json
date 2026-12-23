@@ -1,5 +1,5 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "entry": ["site/js/app/main.js", "tools/*.probe.js", "tests/**/*.test.{js,ts}"],
+  "entry": ["site/js/app/main.js", "tools/*.probe.js", "tests/**/*.test.{js,ts}", "tests/drawn.js"],
   "project": ["site/js/**/*.js", "tools/**/*.{js,ts}", "tests/**/*.{js,ts}", "!site/js/vendor/**"]
 }

@@ -1,5 +1,6 @@
 import { float, positionGeometry, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { lockStones } from '../../core/footing.js';
 import { lotsNear } from '../../core/lots.js';
 import { within } from '../../core/spring.js';
 import { makeDockStands } from '../../render/docks.js';
@@ -165,6 +166,7 @@ export function makePlay({
   });
   const around = makeAround({
     ...{ lots, lotsNear, landmarks, trees: world.trees, placed: world.placed },
+    stones: lockStones(world.rim),
     ...{ docksNear: docks.docksNear, stopsNear: trams.stopsNear, cars: () => (me.tram ? [] : trams.cars()) },
     ground: city.ground,
   });

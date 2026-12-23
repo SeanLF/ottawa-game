@@ -1,4 +1,5 @@
 import { APPROACH, alongLocks, coping, gateAt, inLocks, LOCKS, MITRE, towpath, yardWalls } from './locks.js';
+import { box } from './space.js';
 
 /** @typedef {Pick<import('./land.js').Land, 'heightAt'>} Heights */
 
@@ -63,7 +64,6 @@ export function slopeAt(rim, x, z) {
 
 /**
  * @param {Heights} rim
- * @returns {import('./locks.js').Stone[]}
  */
 export function lockStones(rim) {
   const { basin, half, parapet, count } = LOCKS;
@@ -83,9 +83,9 @@ export function lockStones(rim) {
       }),
     ),
   );
-  return [
-    { t: basin, a: 0, l: parapet.thick, d: (half + parapet.side) * 2, low: -4, high: parapet.top },
-    ...yardWalls(ground),
-    ...winches,
-  ];
+  const front = { t: basin, a: 0, l: parapet.thick, d: (half + parapet.side) * 2, low: -4, high: parapet.top };
+  return [front, ...yardWalls(ground), ...winches].map(({ t, a, l, d, low, high }) => {
+    const [x, z] = inLocks(t, a);
+    return { ...box(x, z, LOCKS.turn, l, d, high, low), kind: 'wall' };
+  });
 }

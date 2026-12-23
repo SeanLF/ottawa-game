@@ -9,7 +9,9 @@ const groups = (is, meets) => ((is << 16) | meets) >>> 0;
 const REACH = 70;
 const TILE = 16;
 const UNEVEN = 0.4;
-const CLIMB = 0.6;
+const CLIMB = { standing: 0.6, hanging: 1.1 };
+const HANGS = 0.2;
+const WHEEL = 0.7;
 const TILES_OUT = 72;
 const REFRESH = 10;
 const BUDGET_MS = 1.6;
@@ -135,7 +137,8 @@ function makePhysics(R, { solids, ground }) {
     me.fall = Math.max(-20, (me.fall ?? 0) + GRAVITY * dt);
     legs.computeColliderMovement(feet, { x: me.vx * dt, y: me.fall * dt, z: me.vz * dt }, undefined, groups(ME, ALL));
     const by = legs.computedMovement();
-    if (ground(me.x + by.x, me.z + by.z) - me.y > CLIMB) by.x = by.z = 0;
+    const most = me.y - ground(me.x, me.z) > HANGS ? CLIMB.hanging : CLIMB.standing;
+    if (ground(me.x + by.x, me.z + by.z) - me.y > most) by.x = by.z = 0;
     me.x += by.x;
     me.z += by.z;
     const floor = ground(me.x, me.z);
@@ -199,8 +202,11 @@ function makePhysics(R, { solids, ground }) {
       world.step();
       if (how === 'ride') {
         const at = rider.translation();
-        const v = rider.linvel();
-        Object.assign(me, { x: at.x, z: at.z, vx: v.x, vz: v.z });
+        const { x: vx, z: vz } = rider.linvel();
+        const share = WHEEL / Math.max(0.1, Math.hypot(vx, vz));
+        const front = ground(at.x + vx * share, at.z + vz * share);
+        if (front - me.y > CLIMB.standing) me.vx = me.vz = 0;
+        else Object.assign(me, { x: at.x, z: at.z, vx, vz });
       }
       ms += (performance.now() - start - ms) * 0.05;
     },

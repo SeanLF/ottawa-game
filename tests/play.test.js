@@ -205,6 +205,17 @@ describe('the bicycle', () => {
     expect(stairs.at(-1).y).toBeCloseTo(0.3, 1);
   });
 
+  it('hits a quay like a wall, and climbs a steep bank', () => {
+    const quay = land([], { ground: (_, z) => (z > 30 ? 1.25 : 0.3) });
+    const { path, said } = trip(quay, makeRider({ x: 0, y: 0.3, z: 0, yaw: 0 }), { ...free, go: 1 }, 9);
+    expect(path.at(-1).z).toBeLessThan(30);
+    expect(said).toContain('bump');
+    const bank = land([], { ground: (_, z) => 0.3 + Math.max(0, Math.min(3, (z - 20) * 0.3)) });
+    expect(
+      trip(bank, makeRider({ x: 0, y: 0.3, z: 0, yaw: 0, vz: 8 }), { ...free, go: 1, fast: true }, 9).path.at(-1).z,
+    ).toBeGreaterThan(27);
+  });
+
   it('lifts its front wheel while you hold it, and drops it when you let go or brake', () => {
     const me = Object.assign(makeRider({ x: 0, y: 0.3, z: 0, yaw: 0 }), { vz: 4 });
     const hold = (seconds, more) => {
@@ -245,6 +256,14 @@ describe('on foot', () => {
     expect(hill.y).toBeGreaterThan(1.8);
     const kerb = stroll(land([wall(5, { height: 0.2, d: 40, z: 25 })]), 6);
     expect(kerb.z).toBeGreaterThan(8);
+  });
+
+  it('is stopped by a quay it cannot step onto, and jumps down from it', () => {
+    const quay = land([], { ground: (_, z) => (z > 5 ? 1.25 : 0.3) });
+    const below = stroll(quay, 4);
+    expect([below.z < 5, below.y]).toEqual([true, expect.closeTo(0.3, 1)]);
+    const down = stroll(land([], { ground: (_, z) => (z > 5 ? -0.65 : 0.3) }), 4);
+    expect([down.z > 8, down.y]).toEqual([true, expect.closeTo(-0.65, 1)]);
   });
 
   it('never gets stuck on the edge of a bridge, wherever it starts and faces', () => {

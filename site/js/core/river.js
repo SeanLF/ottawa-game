@@ -48,7 +48,7 @@ const downRapid = ([, , x0, z0, x1, z1], x, z) =>
  * @param {number} x
  * @param {number} z
  */
-const levelOn = (level, x, z) =>
+export const levelOn = (level, x, z) =>
   typeof level === 'number'
     ? level
     : level[0] + (level[1] - level[0]) * Math.max(0, Math.min(1, downRapid(level, x, z)));
