@@ -1,15 +1,19 @@
 import * as THREE from 'three/webgpu';
 import {
   APPROACH,
+  BESIDE,
   chamberWater,
   coping,
   gateAt,
   inLocks,
   LOCKS,
   lockGround,
+  MITRE,
   poolLevel,
+  STORE,
   towpath,
 } from '../core/locks.js';
+import { STREET, valleyOf } from '../core/valley.js';
 import { Kit } from './landmarks/kit.js';
 import { makeStoneMaterial } from './landmarks/material.js';
 
@@ -22,18 +26,21 @@ const PLANK = '#9a7a50';
 const IRON = '#25282c';
 const WHITE = '#e9e4d6';
 const LANE = 9.8;
+const CHEEK = 6.7;
 const RISERS = 17;
 const EDGE = 2.3;
+const EVERY = 2;
+const LAP = 1.2;
+const PIECE = 3;
 
 function gate(kit, k) {
   const at = gateAt(k);
   const top = coping(k - 1) + 0.12;
   const sill = poolLevel(k) - 1.7;
-  const point = 1.75;
   for (const side of [-1, 1]) {
-    const l = Math.hypot(half, point);
-    const along = [-point / l, (-side * half) / l];
-    const [u, w] = [at - point / 2, (side * half) / 2];
+    const l = Math.hypot(half, MITRE);
+    const along = [-MITRE / l, (-side * half) / l];
+    const [u, w] = [at - MITRE / 2, (side * half) / 2];
     const across = [-along[1] * side, along[0] * side];
     kit.use('wood', GATE).box(u, w, l, 0.34, sill, top, along);
     for (let y = sill + 0.35; y < top; y += 0.82)
@@ -108,7 +115,7 @@ function chamber(kit, k) {
     kit.box(to - 0.35, side * (terrace - 1), 0.7, 4.6, top - 3.4, top + 0.1);
   }
   if (k < 0) return;
-  kit.use('ashlar', STONE).box(gateAt(k) + 0.8, 0, 1.8, half * 2, floor, poolLevel(k) - 1.7);
+  kit.use('ashlar', STONE).box(gateAt(k) - 0.4, 0, 4.2, half * 2, floor, poolLevel(k) - 1.7);
   for (const side of [-1, 1])
     for (let t = from + 6; t < to - 5; t += 9) {
       kit.use('plain', IRON).lathe(
@@ -135,8 +142,10 @@ function flight(kit, k) {
   for (const side of [-1, 1]) {
     kit.use('ashlar', CAP);
     for (let i = 0; i < RISERS; i++) {
-      const y = high - rise * (i + 1);
-      kit.box(gateAt(k) + landing + going * (i + 0.5), side * LANE, going + 0.02, 3, y - 0.5, y + 0.1);
+      const y = high - rise * i;
+      const t = gateAt(k) + landing + going * (i + 0.5);
+      kit.box(t, side * LANE, going + 0.02, 3, y - 0.7, y + 0.03);
+      kit.box(t, side * CHEEK, going + 0.02, 0.6, low - 0.5, y + 0.2);
     }
     for (const edge of [-1.65, 1.65]) {
       const w = side * LANE + edge;
@@ -166,23 +175,40 @@ function flight(kit, k) {
   }
 }
 
-function yard(kit) {
-  const top = towpath((store.from + store.to) / 2);
-  const middle = (store.from + store.to) / 2;
-  const long = store.to - store.from;
-  kit.use('rubble', STONE).box(middle, store.back - 0.4, long + 1, 0.9, top - 1, 0.3);
-  for (const t of [store.from, store.to]) {
-    const lower = t === store.to;
-    kit.box(
-      t,
-      (store.back - terrace) / 2,
-      0.8,
-      -store.back - terrace,
-      top - (lower ? 6 : 1),
-      lower ? top + 0.5 : top + 3.6,
-    );
+function retain(kit, along, t, a, long, deep, low, high) {
+  const [l, d] = along ? [long, deep] : [deep, long];
+  kit.use('rubble', STONE).box(t, a, l, d, low, high);
+  kit.use('ashlar', CAP).box(t, a, l + 0.12, d + 0.12, high, high + 0.16);
+}
+
+function yard(kit, ground) {
+  const { from, to, back, thick, bench, behind } = store;
+  const long = to - from;
+  const deep = -back - terrace;
+  kit.use('ashlar', PATH).box((from + to) / 2, back + deep / 2, long, deep, STORE - 1.2, STORE + 0.05);
+  const across = Math.ceil(deep / PIECE);
+  for (const [face, out] of [
+    [from, -1],
+    [to, 1],
+  ])
+    for (let i = 0; i < across; i++) {
+      const [a, l] = [-terrace - (deep * (i + 0.5)) / across, deep / across];
+      const beside = [-0.5, 0, 0.5].map((u) => ground(face + out * (thick + 0.4), a + u * l));
+      const high = Math.max(...beside, STORE) + 0.45;
+      retain(kit, false, face + (out * thick) / 2, a, l, thick, Math.min(...beside, STORE) - 1, high);
+    }
+  const pieces = Math.ceil((long + thick * 2) / PIECE);
+  for (let i = 0; i < pieces; i++) {
+    const l = (long + thick * 2) / pieces;
+    retain(kit, true, from - thick + l * (i + 0.5), back - thick / 2, l, thick, STORE - 1, STORE + store.retain + 0.3);
   }
-  kit.use('ashlar', PATH).box(middle, (store.back - terrace) / 2, long, -store.back - terrace, top - 1.2, top + 0.05);
+  for (let t = from - 9; t < to + 9; t += PIECE) {
+    const spots = [0, 0.5, 1].map((u) => t + u * PIECE);
+    const low = Math.min(...spots.map((u) => ground(u, bench + 0.2)));
+    const high = Math.max(...spots.map((u) => ground(u, behind - 0.3)));
+    if (high - low > 0.5)
+      retain(kit, true, t + PIECE / 2, (bench + behind) / 2, PIECE, bench - behind, low - 1, high + 0.8);
+  }
 }
 
 function portal(kit) {
@@ -223,45 +249,60 @@ function mouth(kit) {
   }
 }
 
-const SIDES = [6.4, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30];
-const EVERY = 2;
+const SIDES = [
+  ...[6.4, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28.5, 31, 33],
+  ...[-store.back - 0.03, -store.back + store.thick, -store.bench - 0.03, -store.behind],
+  ...[41, 44, 47, BESIDE, BESIDE + LAP, BESIDE + 5],
+];
+const ROWS = [
+  ...Array.from({ length: Math.floor((APPROACH - basin) / EVERY) + 1 }, (_, i) => basin + i * EVERY),
+  ...[store.from - store.thick, store.from - 0.03, store.to + 0.03, store.to + store.thick],
+  ...[APPROACH + LAP, APPROACH + 5],
+].sort((a, b) => a - b);
 
-function slopes(valley, material) {
-  const n = Math.ceil((APPROACH + 2 - basin) / EVERY);
+function slopes(open, shores, material) {
   const wide = SIDES.length;
-  const [position, ground, slope, shore, index] = [[], [], [], [], []];
+  const [position, keep, ground, slope, shore, index] = [[], [], [], [], [], []];
+  const shoreAt = valleyOf({ ...open, heights: shores.shore }).heightAt;
   const height = (t, a) => {
-    const [x, z] = inLocks(t, a);
-    const y = lockGround(t, a, Math.min(valley.heightAt(x, z), -0.05));
-    return Math.abs(a) > 26 ? y - (Math.abs(a) - 26) * 0.12 : y;
+    const y = lockGround(t, a, open.heightAt(...inLocks(t, a)));
+    const past = Math.max(Math.abs(a) - BESIDE, t - APPROACH);
+    return y - (past > -3 ? 0.05 : 0) - Math.max(0, past - LAP) * 0.8;
   };
+  const [ux, uz] = inLocks(1, 0).map((v, q) => v - (q ? LOCKS.z : LOCKS.x));
   for (const side of [-1, 1])
-    for (let i = 0; i <= n; i++)
+    ROWS.forEach((t, i) => {
       SIDES.forEach((away, k) => {
-        const t = basin + i * EVERY;
         const a = side * away;
         const [x, z] = inLocks(t, a);
         const y = height(t, a);
-        position.push(x, y, z);
+        position.push(x, y, z, x, STREET, z);
+        keep.push(STREET - y, y - STREET + 0.05);
         const e = 0.8;
         const [dt, da] = [
           (height(t + e, a) - height(t - e, a)) / (2 * e),
           (height(t, a + e) - height(t, a - e)) / (2 * e),
         ];
-        const [ux, uz] = inLocks(1, 0).map((v, q) => v - (q ? LOCKS.z : LOCKS.x));
         const l = Math.hypot(dt, da, 1);
-        slope.push((-(dt * ux - da * uz) / l) * 127, (-(dt * uz + da * ux) / l) * 127, away > 19 ? 80 : 0, 0);
-        const worn = away < 9 ? 200 : 0;
-        ground.push(0, 0, worn, 255 - worn);
-        shore.push(255, 255, 0, 0);
+        const lean = [(-(dt * ux - da * uz) / l) * 127, (-(dt * uz + da * ux) / l) * 127, 0, 0];
+        const kind = [0, 0, away < 9 ? 90 : 0, away > 18 ? 255 : 0];
+        slope.push(...lean, ...lean);
+        ground.push(...kind, ...kind);
+        const near = t > gateAt(count) - 20 ? [shoreAt(x, z), y - chamberWater(count)] : [99, 99];
+        const beside = [...near.map((v) => Math.max(0, Math.min(255, v * 10))), 255, 0];
+        shore.push(...beside, ...beside);
         if (!i || !k) return;
-        const o = position.length / 3 - 1;
-        const [p, q, r, s] = [o - wide - 1, o - wide, o, o - 1];
-        if (side < 0) index.push(p, r, q, p, s, r);
-        else index.push(p, q, r, p, r, s);
+        const o = keep.length - 2;
+        const [p, q, r, s] = [o - wide * 2 - 2, o - wide * 2, o, o - 2];
+        const faces = side < 0 ? [p, r, q, p, s, r] : [p, q, r, p, r, s];
+        const rises = [p, q, r, s].map((v) => position[v * 3 + 1]);
+        if (rises.some((h) => h < STREET)) index.push(...faces);
+        if (rises.some((h) => h > STREET)) index.push(...faces.map((v) => v + 1));
       });
+    });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  g.setAttribute('keep', new THREE.Float32BufferAttribute(keep, 1));
   g.setAttribute('ground', new THREE.BufferAttribute(new Uint8Array(ground), 4, true));
   g.setAttribute('slope', new THREE.BufferAttribute(new Int8Array(slope), 4, true));
   g.setAttribute('shore', new THREE.BufferAttribute(new Uint8Array(shore), 4, true));
@@ -304,7 +345,7 @@ function railing(kit, land, paths) {
   }
 }
 
-export function makeLocks(valley, bank, land, paths) {
+export function makeLocks({ open, shores, bank, land, paths }) {
   const kit = new Kit();
   kit.unlit = true;
   kit.stand(LOCKS, 0.42);
@@ -312,12 +353,12 @@ export function makeLocks(valley, bank, land, paths) {
   for (let k = -1; k < count; k++) chamber(kit, k);
   for (let k = 0; k <= count; k++) gate(kit, k);
   for (let k = 1; k <= count; k++) flight(kit, k);
-  yard(kit);
+  yard(kit, (t, a) => land.heightAt(...inLocks(t, a)));
   mouth(kit);
   railing(kit.stand({ x: 0, z: 0, turn: 0 }, 0.42), land, paths);
   const stone = new THREE.Mesh(kit.geometry(), makeStoneMaterial());
   stone.castShadow = stone.receiveShadow = true;
   const group = new THREE.Group();
-  group.add(stone, slopes(valley, bank));
+  group.add(stone, slopes(open, shores, bank));
   return group;
 }

@@ -1,14 +1,14 @@
-import { APPROACH, alongLocks, LOCKS } from './locks.js';
-import { chance } from './lots.js';
+import { pastRavine } from './locks.js';
+import { eachVertex } from './valley.js';
 
 /** @typedef {import('./valley.js').Valley} Valley */
 
 const STRETCH = [-1100, -760, 300, 420];
-const BESIDE_LOCKS = 24;
 const FOOT = -22;
-const RIM = -1.4;
-const LEAN = 0.22;
+export const RIM = -1.4;
 const BEDS = [1.2, 0.5, 2.4, 0.6, 1.5, 0.45, 3.2, 0.7, 1.3, 0.5, 2.8, 0.6, 1.9, 0.5];
+const BLEND = 12;
+const BENCH = { level: -22.1, from: 0.5, to: 9.5, rise: 0.35, end: 13 };
 const STEEPER = [
   [-22.2, -22.2],
   [-19.5, -20.6],
@@ -18,31 +18,17 @@ const STEEPER = [
   [0, 0],
 ];
 
-/** @typedef {{ low: number, top: number, edge: number }} Bed */
-
-/** @type {Bed[]} */
-export const LEDGES = [];
+/** @type {{ low: number, top: number }[]} */
+export const BEDDING = [];
 for (let low = FOOT, k = 0; low < RIM - 0.6; k++) {
   const top = Math.min(RIM + 0.3, low + BEDS[k % BEDS.length]);
-  LEDGES.push({ low, top, edge: low + (top - low) * LEAN });
+  BEDDING.push({ low, top });
   low = top;
 }
 
-/**
- * @param {number} x
- * @param {number} z
- * @param {number} salt
- */
-function blocks(x, z, salt) {
-  const [i, j] = [Math.floor(x), Math.floor(z)];
-  const [u, v] = [x - i, z - j].map((f) => f * f * (3 - 2 * f));
-  /**
-   * @param {number} a
-   * @param {number} b
-   */
-  const at = (a, b) => chance((i + a) * 7919 + (j + b) * 104729, salt);
-  return (at(0, 0) * (1 - u) + at(1, 0) * u) * (1 - v) + (at(0, 1) * (1 - u) + at(1, 1) * u) * v - 0.5;
-}
+/** @param {number} h */
+export const bedAt = (h) =>
+  BEDDING.reduce((best, { top }) => (Math.abs(top - h) < Math.abs(best - h) ? top : best), BEDDING[0].top);
 
 /**
  * @param {number} h
@@ -59,60 +45,28 @@ export function steeper(h) {
 /**
  * @param {number} x
  * @param {number} z
- * @param {number} h
  */
-export function broken(x, z, h) {
-  const { t, a } = alongLocks(x, z);
-  const clear = t > LOCKS.basin && t < APPROACH ? Math.max(0, Math.min(1, (Math.abs(a) - 28) / 9)) : 1;
-  const inside = clear * Math.max(0, Math.min(1, (h - FOOT) / 2)) * Math.max(0, Math.min(1, (RIM + 1 - h) / 2));
-  return h + inside * (blocks(x / 9, z / 9, 3) * 3.4 + blocks(x / 3.4, z / 3.4, 8) * 1.9);
-}
-
-/**
- * @param {number} h
- * @returns {number}
- */
-export function ledgeOver(h) {
-  if (h < LEDGES[0].edge || h > RIM + 0.3) return h;
-  return LEDGES.findLast(({ edge }) => edge <= h)?.top ?? h;
-}
-
-/**
- * @param {number} x
- * @param {number} z
- */
-export function onStretch(x, z) {
-  if (x < STRETCH[0] || z < STRETCH[1] || x > STRETCH[2] || z > STRETCH[3]) return false;
-  const { t, a } = alongLocks(x, z);
-  return Math.abs(a) > BESIDE_LOCKS || t > APPROACH || t < LOCKS.basin;
-}
+export const nearParliament = (x, z) => x > STRETCH[0] && z > STRETCH[1] && x < STRETCH[2] && z < STRETCH[3];
 
 /**
  * @param {Valley} valley
+ * @param {Pick<import('./river.js').Shores, 'shore'>} shores
  * @returns {Valley['heights']}
  */
-export function steepen({ origin, step, side, tiles, heights, kinds, names }) {
-  const out = heights.slice();
-  const row = side + 1;
-  const cliff = names.indexOf('cliff');
-  for (let at = 0; at < out.length; at++) {
-    if (kinds[at] !== cliff) continue;
-    const t = Math.floor(at / (row * row));
-    const x = origin[0] + (tiles[t * 2] * side + (at % row)) * step;
-    const z = origin[1] + (tiles[t * 2 + 1] * side + (Math.floor(at / row) % row)) * step;
-    if (onStretch(x, z)) out[at] = steeper(out[at]);
-  }
+export function steepen(valley, { shore }) {
+  const out = valley.heights.slice();
+  const cliff = valley.names.indexOf('cliff');
+  eachVertex(
+    valley,
+    (x, z, at) => {
+      if (valley.kinds[at] !== cliff) return;
+      const share = Math.max(0, Math.min(1, pastRavine(x, z) / BLEND));
+      out[at] += (steeper(out[at]) - out[at]) * share;
+      const d = shore[at];
+      if (d > BENCH.from && d < BENCH.end)
+        out[at] = Math.min(out[at], BENCH.level + Math.max(0, d - BENCH.to) * BENCH.rise);
+    },
+    STRETCH,
+  );
   return out;
-}
-
-/**
- * @param {Valley} valley
- * @param {number} x
- * @param {number} z
- */
-export function ledgeAt(valley, x, z) {
-  const h = valley.heightAt(x, z);
-  return h < LEDGES[0].edge || h > RIM || !onStretch(x, z) || valley.kindAt(x, z) !== 'cliff'
-    ? h
-    : ledgeOver(broken(x, z, h));
 }

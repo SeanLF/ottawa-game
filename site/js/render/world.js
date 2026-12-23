@@ -1,9 +1,12 @@
 import { uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bent } from '../core/bends.js';
-import { steepen } from '../core/cliffs.js';
+import { nearParliament, steepen } from '../core/cliffs.js';
+import { footprints } from '../core/footprints.js';
 import { lineOf } from '../core/geom.js';
 import { makeLand } from '../core/land.js';
+import { makeRock } from '../core/ledges.js';
+import { cutForStore, greenRavine } from '../core/locks.js';
 import { keepLots } from '../core/lots.js';
 import { plantBanks } from '../core/planting.js';
 import { carve, islandKinds, makeRiver, shoresOf } from '../core/river.js';
@@ -11,7 +14,7 @@ import { footOfCliff } from '../core/shore.js';
 import { makeSpace } from '../core/space.js';
 import { reachBanks } from '../core/spans.js';
 import { above, trim } from '../core/trim.js';
-import { valleyOf } from '../core/valley.js';
+import { hangs, openRim, valleyOf } from '../core/valley.js';
 import { makeAirport } from './airport.js';
 import { makeAirships, makeSails } from './boats.js';
 import { makeBridges } from './bridges.js';
@@ -52,32 +55,41 @@ export async function makeWorld({ G, HL, D, L, fabrics, trades, plan, stage, pho
   await say('Cutting the river valley', 52);
   const river = makeRiver(G);
   const kinds = islandKinds(field);
-  const hill = { ...field, ...kinds, heights: steepen({ ...field, ...kinds }) };
-  const valley = valleyOf({ ...hill, heights: carve(hill, river) });
   const shores = shoresOf(
-    valley,
+    field,
     river.sheets.filter(({ level }) => level !== -1.2),
   );
-  const land = makeLand(valley, river);
+  const hill = { ...field, ...kinds, heights: steepen({ ...field, ...kinds }, shores) };
+  const valley = valleyOf({ ...hill, kinds: greenRavine(hill), heights: carve(hill, river) });
+  const away = footprints(L.landmarks, 20);
+  const rock = makeRock(valley, shores, away);
+  const land = makeLand(valley, river, rock);
   G.bridges = G.bridges.map((b) => reachBanks(land, b)).filter(Boolean);
-  const banks = add(makeBanks(valley, shores));
-  const foot = footOfCliff(river, land);
-  const water = add(makeWater(river, banks.userData.stone, foot.rocks));
-  add(makeLocks(valley, banks.userData.bank, land, foot.paths));
+  const open = openRim(valley, field.heights);
+  const banks = add(makeBanks({ valley, open, shores, rock }));
+  const foot = footOfCliff(river, land, away);
+  const water = add(makeWater(river, foot.rocks, away));
+  add(makeLocks({ open, shores, bank: banks.userData.bank, land, paths: foot.paths }));
 
   await say('Laying out blocks, parks and quays', 56);
+  const fine = { ...open, step: 1, heightAt: (x, z) => (cutForStore(x, z) ? -9 : open.heightAt(x, z) + 0.6) };
+  const cut = (rings) => {
+    if (!hangs(valley, rings)) return [rings];
+    const by = rings[0].some((x, i) => i % 2 === 0 && nearParliament(x, rings[0][i + 1]));
+    return trim(by ? fine : valley, rings);
+  };
   const rings = [];
   const squares = [];
   const lots = keepLots(plan.lots, (i) => valley.heightAt(plan.lots.x[i], plan.lots.z[i]) >= -0.5);
   for (let i = 0; i < B.n; i++) {
     const paved = B.park[i] >= 2 || (B.dist[i] && !B.park[i] && G.districts[B.dist[i] - 1][4]);
-    (paved ? squares : rings).push(...trim(valley, [B.ring(i)]));
+    (paved ? squares : rings).push(...cut([B.ring(i)]));
   }
   const placed = makeSpace();
   const courts = layCourts(B, placed);
   const trees = makeTrees(D, G, tree, B, placed, land, plantBanks(valley, shores));
   const grown = Object.fromEntries(
-    ['parks', 'wild', 'farm', 'gpark', 'belt'].map((name) => [name, G[name].flatMap((p) => trim(valley, p))]),
+    ['parks', 'wild', 'farm', 'gpark', 'belt'].map((name) => [name, G[name].flatMap(cut)]),
   );
   const squareLife = makeLife(B, placed);
   add(
