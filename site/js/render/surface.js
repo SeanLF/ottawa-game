@@ -13,6 +13,7 @@ import {
   normalize,
   positionGeometry,
   positionWorld,
+  select,
   smoothstep,
   time,
   transformNormalToView,
@@ -26,7 +27,8 @@ import { hash, noise, rgb } from './tsl.js';
 import { uSnow } from './uniforms.js';
 
 const RIVER = -2;
-const COVER = 1.5;
+const COVER = { still: 1.5, fall: 3 };
+const DEEP = 9;
 const LEDGES = 29;
 const GLASS = { from: 0, to: 4.5 };
 
@@ -143,9 +145,12 @@ export function waterMaterial(shoreOf) {
   const xz = positionWorld.xz;
   const away = length(positionWorld.sub(cameraPosition));
   const seen = shoreOf(xz).toVar();
-  const inland = varying(positionGeometry.y).lessThan(RIVER).and(seen.x.greaterThan(COVER));
-  m.maskNode = inland.not().or(fall.add(churn).greaterThan(0.3));
-  const off = seen.x.negate().max(0).toVar();
+  const falling = fall.add(churn).greaterThan(0.3);
+  const inland = varying(positionGeometry.y)
+    .lessThan(RIVER)
+    .and(seen.x.greaterThan(select(falling, float(COVER.fall), float(COVER.still))));
+  m.maskNode = inland.not();
+  const off = seen.x.negate().max(0).add(seen.z.mul(DEEP)).toVar();
   const rushing = max(max(fall, churn), ledges);
   const ice = uSnow.mul(float(1).sub(smoothstep(0.02, 0.2, rushing)));
 
@@ -202,8 +207,9 @@ export function waterMaterial(shoreOf) {
       .mul(8);
     const reach = off.sub(shoal).max(0);
     const channel = mix(rgb('#223734'), rgb('#33483d'), noise(xz.mul(0.0021)).mul(0.65).add(breeze.mul(0.35)));
-    const shelf = mix(rgb('#4f573d'), channel, smoothstep(0.5, 11, reach));
-    const still = mix(wetGround(xz, seen.y), shelf, smoothstep(0, 3.2, off));
+    const silt = mix(rgb('#2d3526'), rgb('#5d5a3f'), seen.y);
+    const shelf = mix(silt, channel, smoothstep(0.4, mix(float(6), float(14), seen.y), reach));
+    const still = mix(wetGround(xz, seen.y).mul(0.62), shelf, smoothstep(0, 1.8, off));
     const thin = mix(still, rgb('#5d8078'), max(fall.mul(0.85), churn.mul(0.3)));
     const frozen = mix(
       rgb('#b8cfdc'),

@@ -1,5 +1,6 @@
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { greenBanks } from '../site/js/core/banks.js';
 import { BEDDING, bedAt, steeper } from '../site/js/core/cliffs.js';
 import { FALLS, shapeFall } from '../site/js/core/falls.js';
 import { poolOf } from '../site/js/core/foam.js';
@@ -20,6 +21,7 @@ import {
   STORE,
   towpath,
 } from '../site/js/core/locks.js';
+import { lengthOf, pastWalls, QUAY, rowOfTrees, stepsOf, wallsOf } from '../site/js/core/quay.js';
 import { carve, makeRiver } from '../site/js/core/river.js';
 import { reachBanks } from '../site/js/core/spans.js';
 import { above, trim } from '../site/js/core/trim.js';
@@ -188,6 +190,97 @@ describe('waterline', () => {
     shore.forEach((d, at) => {
       if (d > 12) expect(heights[at]).toBeCloseTo(valley.heights[at], 1);
     });
+  });
+});
+
+describe('banks', () => {
+  const at = (x, z, kind) => {
+    const valley = valleyOf(
+      field({ origin: [x, z], tiles: [[0, 0]], height: () => -9, kind: () => NAMES.indexOf(kind) }),
+    );
+    return NAMES[greenBanks(valley)[0]];
+  };
+
+  it('show rock only at Parliament, Nepean Point, Rideau Falls and Rockcliffe', () => {
+    for (const [x, z] of [
+      [-200, -200],
+      [60, -600],
+      [200, -1700],
+      [2400, -3800],
+    ])
+      expect(at(x, z, 'cliff')).toBe('cliff');
+    for (const [x, z] of [
+      [-640, -900],
+      [500, -2700],
+      [-120, -1300],
+    ])
+      expect(at(x, z, 'cliff')).toBe('forest');
+  });
+
+  it('are a park shore, not a cliff, across from Parliament', () => {
+    expect(at(-620, -220, 'cliff')).toBe('quay');
+  });
+
+  it('are sand only at Britannia and Westboro', () => {
+    expect(at(-7600, 6100, 'beach')).toBe('beach');
+    expect(at(-4700, 2700, 'beach')).toBe('beach');
+    expect(at(1700, 3700, 'beach')).toBe('meadow');
+  });
+});
+
+describe('park shore', () => {
+  const LEVEL = -24;
+  const ring = [60, 0, 130, 0, 66, 310, -4, 310];
+  const river = { sheets: [{ rings: [ring], level: LEVEL, box: [-100, -100, 300, 400] }], falls: [] };
+  const edgeAt = (z) => 60 - (z * 64) / 310;
+  const valley = valleyOf(
+    field({
+      ...{
+        side: 32,
+        tiles: [
+          [0, 0],
+          [0, 1],
+        ],
+      },
+      height: (x, z) => LEVEL + (inPolygons([[ring]], x, z) ? -4.5 : 1.7),
+      kind: (_x, z) => NAMES.indexOf(z < 200 ? 'quay' : 'forest'),
+    }),
+  );
+  const outlines = outlinesOf(river);
+  const walls = wallsOf(valley, outlines);
+  const shores = shoresOf(valley, river, outlines, walls);
+  const met = { ...valley, heights: meetWater(valley, shores) };
+
+  it('has a wall where the land is a quay, and none beside a wood', () => {
+    expect(walls.length).toBe(2);
+    for (const { line } of walls) {
+      expect(lengthOf(line)).toBeGreaterThan(150);
+      for (let i = 1; i < line.length; i += 2) expect(line[i]).toBeLessThan(206);
+    }
+  });
+
+  it('is a level lawn above the water right up to the wall', () => {
+    const { heightAt } = valleyOf({ ...met, heights: pastWalls(met, shores) });
+    for (let z = 40; z < 170; z += 3.1)
+      for (const off of [0.3, 2, 4.8]) expect(heightAt(edgeAt(z) - off * 1.02, z)).toBeCloseTo(LEVEL + QUAY.high, 2);
+  });
+
+  it('still has a bed below the water in front of the wall', () => {
+    for (let z = 40; z < 170; z += 3.1) expect(valleyOf(met).heightAt(edgeAt(z) + 9, z)).toBeLessThan(LEVEL - 1);
+  });
+
+  it('keeps its trees off the path and its steps at the wall', () => {
+    const chance = (k, salt) => (Math.sin(k * 12.9 + salt * 78.2) + 1) / 2;
+    const trees = rowOfTrees(walls, chance);
+    expect(trees.length).toBeGreaterThan(20);
+    const off = ([x, z]) => Math.min(Math.abs(x - edgeAt(z)), Math.abs(x - edgeAt(z) - 70)) * 0.98;
+    for (const tree of trees.filter(([, z]) => z > 30 && z < 170)) {
+      expect(inPolygons([[ring]], ...tree)).toBe(false);
+      expect(off(tree)).toBeGreaterThan(9.5);
+    }
+    const steps = stepsOf(walls);
+    expect(steps.length).toBeGreaterThan(1);
+    for (const { x, z } of steps) expect(off([x, z])).toBeLessThan(0.3);
   });
 });
 

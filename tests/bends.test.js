@@ -26,3 +26,13 @@ test('a straight line stays where it was', () => {
   const q = bent([0, 0, 40, 30, 80, 60]);
   for (let i = 0; i < q.length; i += 2) expect(Math.abs(q[i] * 0.6 - q[i + 1] * 0.8)).toBeLessThan(0.01);
 });
+
+test('bends the same way wherever the line lies', () => {
+  const p = [0, 0, 60, 0, 70, 12];
+  const here = bent(p);
+  const far = bent(p.map((v, i) => v + (i % 2 ? 5000 : 12000)));
+  expect(far.length).toBe(here.length);
+  far.forEach((v, i) => {
+    expect(Math.abs(v - (i % 2 ? 5000 : 12000) - here[i])).toBeLessThan(0.02);
+  });
+});
