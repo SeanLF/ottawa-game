@@ -5,15 +5,7 @@ import { eachVertex } from './valley.js';
 /** @typedef {import('./valley.js').Valley} Valley */
 /** @typedef {number | number[]} Level */
 /** @typedef {{ rings: number[][], level: Level, box: number[] }} Sheet */
-/**
- * @typedef {object} Shores
- * @property {Float32Array} level
- * @property {Float32Array} shore
- */
 
-const REACH = 30;
-const FAR = 99;
-const OPEN = 0.02;
 const GORGE = [180, 5950, 5976];
 const BELOW_GORGE = [-16, 5890, 20, 5890, 123, 5918, 146, 5924, 163, 5929, 188, 5937];
 
@@ -48,7 +40,7 @@ const downRapid = ([, , x0, z0, x1, z1], x, z) =>
  * @param {number} x
  * @param {number} z
  */
-const levelOn = (level, x, z) =>
+export const levelOn = (level, x, z) =>
   typeof level === 'number'
     ? level
     : level[0] + (level[1] - level[0]) * Math.max(0, Math.min(1, downRapid(level, x, z)));
@@ -70,105 +62,7 @@ function boxOf([ring]) {
  * @param {number} x
  * @param {number} z
  */
-const inBox = (box, x, z) => x >= box[0] && z >= box[1] && x <= box[2] && z <= box[3];
-
-/**
- * @param {Valley} valley
- * @param {Sheet} sheet
- * @param {Shores} out
- */
-function flood({ origin, step, side, tileAt }, { rings, level, box }, out) {
-  const row = side + 1;
-  const first = Math.floor((box[1] - origin[1]) / step);
-  /** @type {number[][]} */
-  const crossings = Array.from({ length: Math.ceil((box[3] - box[1]) / step) + 2 }, () => []);
-  for (const ring of rings)
-    for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
-      const [ax, az, bx, bz] = [ring[j], ring[j + 1], ring[i], ring[i + 1]];
-      const top = Math.ceil((Math.min(az, bz) - origin[1]) / step);
-      for (let line = top; line * step + origin[1] < Math.max(az, bz); line++) {
-        const z = line * step + origin[1];
-        if (az > z !== bz > z) crossings[line - first].push(ax + ((bx - ax) * (z - az)) / (bz - az));
-      }
-    }
-  crossings.forEach((xs, k) => {
-    xs.sort((a, b) => a - b);
-    const line = k + first;
-    const z = line * step + origin[1];
-    for (let c = 0; c + 1 < xs.length; c += 2) {
-      const to = Math.floor((xs[c + 1] - origin[0]) / step);
-      for (let i = Math.ceil((xs[c] - origin[0]) / step); i <= to; i++) {
-        const wet = levelOn(level, i * step + origin[0], z);
-        const column = Math.floor(i / side);
-        const deep = Math.floor(line / side);
-        const [a, b] = [i - column * side, line - deep * side];
-        for (const [u, p] of a
-          ? [[column, a]]
-          : [
-              [column, 0],
-              [column - 1, side],
-            ])
-          for (const [v, q] of b
-            ? [[deep, b]]
-            : [
-                [deep, 0],
-                [deep - 1, side],
-              ]) {
-            const t = tileAt(u, v);
-            if (t < 0) continue;
-            const at = (t * row + q) * row + p;
-            out.level[at] = wet;
-            out.shore[at] = -FAR;
-          }
-      }
-    }
-  });
-}
-
-/**
- * @param {Valley} valley
- * @param {Sheet[]} sheets
- * @returns {Shores}
- */
-export function shoresOf(valley, sheets) {
-  const out = {
-    level: new Float32Array(valley.heights.length).fill(Number.NaN),
-    shore: new Float32Array(valley.heights.length).fill(FAR),
-  };
-  const rapids = sheets.flatMap((s) => (typeof s.level === 'number' ? [] : [{ box: s.box, level: s.level }]));
-  /**
-   * @param {number} x
-   * @param {number} z
-   */
-  const seam = (x, z) =>
-    rapids.some(({ box, level }) => {
-      if (!inBox([box[0] - 2, box[1] - 2, box[2] + 2, box[3] + 2], x, z)) return false;
-      const t = downRapid(level, x, z);
-      return Math.abs(t) < OPEN || Math.abs(t - 1) < OPEN;
-    });
-  for (const sheet of sheets) flood(valley, sheet, out);
-  for (const { rings, level } of sheets)
-    for (const ring of rings)
-      for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
-        const [ax, az, bx, bz] = [ring[j], ring[j + 1], ring[i], ring[i + 1]];
-        if (seam(ax, az) && seam(bx, bz)) continue;
-        const [dx, dz] = [bx - ax, bz - az];
-        const span = dx * dx + dz * dz || 1;
-        eachVertex(
-          valley,
-          (x, z, at) => {
-            const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / span));
-            const d = Math.hypot(x - ax - dx * t, z - az - dz * t);
-            if (d >= Math.abs(out.shore[at])) return;
-            const wet = out.shore[at] < 0;
-            out.shore[at] = wet ? -d : d;
-            if (!wet) out.level[at] = levelOn(level, ax + dx * t, az + dz * t);
-          },
-          [Math.min(ax, bx) - REACH, Math.min(az, bz) - REACH, Math.max(ax, bx) + REACH, Math.max(az, bz) + REACH],
-        );
-      }
-  return out;
-}
+export const inBox = (box, x, z) => x >= box[0] && z >= box[1] && x <= box[2] && z <= box[3];
 
 /**
  * @param {{ water: number[][][], levels: Level[] }} plan

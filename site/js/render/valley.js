@@ -21,6 +21,7 @@ import { pastRavine } from '../core/locks.js';
 import { PATH } from '../core/shore.js';
 import { STREET } from '../core/valley.js';
 import { limestone, makeLedges, stoneMaterial } from './cliffs.js';
+import { packed, unpacked } from './shallows.js';
 import { hash, noise, rgb } from './tsl.js';
 import { uFall, uSnow, uSpring } from './uniforms.js';
 
@@ -29,7 +30,7 @@ const REGION = 4;
 const LEVELS = [1, 2, 4];
 const NEAR = [900, 2600];
 const FAR = 5200;
-const DEEP = 1.6;
+const WASHED = 1;
 const UNDER = -0.25;
 const APRON = 2;
 const LAP = 0.05;
@@ -50,7 +51,7 @@ function bankMaterial() {
   const n = varying(vec3(b.x, sqrt(max(float(1).sub(b.x.mul(b.x)).sub(b.y.mul(b.y)), 0.0001)), b.y));
   const [cliff, quay, beach, meadow] = ['x', 'y', 'z', 'w'].map((k) => varying(a[k]));
   const [forest, bare] = ['z', 'w'].map((k) => varying(b[k]));
-  const shore = varying(s.x).mul(25.5);
+  const shore = unpacked(varying(s.x)).toVar();
   const rise = varying(s.y).mul(25.5);
   const paved = varying(s.z);
   const xz = positionWorld.xz;
@@ -58,7 +59,9 @@ function bankMaterial() {
   const away = length(positionWorld.sub(cameraPosition));
   const near = float(1).sub(smoothstep(160, 900, away));
   m.normalNode = transformNormalToView(normalize(n));
-  m.maskNode = varying(attribute('keep', 'float')).greaterThan(0);
+  m.maskNode = varying(attribute('keep', 'float'))
+    .greaterThan(0)
+    .and(unpacked(varying(s.x)).greaterThan(-WASHED));
 
   const n1 = noise(xz.mul(0.013)).toVar();
   const n2 = noise(xz.mul(0.11)).toVar();
@@ -188,15 +191,12 @@ function dress(valley, { level, shore }, rock, ring) {
           const [array, k] = slot[moved === 'none' || moved === 'bare' ? kind : moved];
           array[at * 4 + k] = array === slope ? 127 : 255;
         }
-        near[at * 2] = Math.min(255, Math.max(0, shore[at]) * 10);
+        near[at * 2] = packed(shore[at]);
         near[at * 2 + 1] = Number.isNaN(level[at]) ? 255 : Math.min(255, Math.max(0, h - level[at]) * 10);
       }
     const at = (i, j) => from + j * row + i;
     const flat = (i, j) => ring[at(i, j)] > APRON;
-    const under = (i, j) => {
-      const k = at(i, j);
-      return shore[k] < 0 && level[k] - heights[k] > DEEP;
-    };
+    const under = (i, j) => shore[at(i, j)] < -WASHED;
     for (let j = 0; j < side; j++)
       for (let i = 0; i < side; i++) {
         const deep = under(i, j) && under(i + 1, j) && under(i, j + 1) && under(i + 1, j + 1);

@@ -9,12 +9,13 @@ import { makeRock } from '../core/ledges.js';
 import { cutForStore, greenRavine } from '../core/locks.js';
 import { keepLots } from '../core/lots.js';
 import { plantBanks } from '../core/planting.js';
-import { carve, islandKinds, makeRiver, shoresOf } from '../core/river.js';
+import { carve, islandKinds, makeRiver } from '../core/river.js';
 import { footOfCliff } from '../core/shore.js';
 import { makeSpace } from '../core/space.js';
 import { reachBanks } from '../core/spans.js';
 import { above, trim } from '../core/trim.js';
 import { hangs, openRim, valleyOf } from '../core/valley.js';
+import { meetWater, outlinesOf, shoresOf } from '../core/waterline.js';
 import { makeAirport } from './airport.js';
 import { makeAirships, makeSails } from './boats.js';
 import { makeBridges } from './bridges.js';
@@ -29,6 +30,7 @@ import { makeNearTrees } from './near-life.js';
 import { makeOverlay } from './overlay.js';
 import { loadPeople } from './people.js';
 import { layCourts, makeDistricts } from './quarters.js';
+import { makeShallows } from './shallows.js';
 import { makeLife } from './squares.js';
 import { makeStreetLife } from './streets.js';
 import { makeTracks } from './tracks.js';
@@ -54,12 +56,11 @@ export async function makeWorld({ G, HL, D, L, fabrics, trades, plan, stage, pho
   for (const line of G.trams) line.p = bent(line.p);
   await say('Cutting the river valley', 52);
   const river = makeRiver(G);
-  const kinds = islandKinds(field);
-  const shores = shoresOf(
-    field,
-    river.sheets.filter(({ level }) => level !== -1.2),
-  );
-  const hill = { ...field, ...kinds, heights: steepen({ ...field, ...kinds }, shores) };
+  const ground = { ...field, ...islandKinds(field) };
+  const outlines = outlinesOf(river);
+  const shores = shoresOf(ground, river, outlines);
+  const steep = { ...ground, heights: steepen(ground, shores) };
+  const hill = { ...ground, heights: meetWater(steep, shores) };
   const valley = valleyOf({ ...hill, kinds: greenRavine(hill), heights: carve(hill, river) });
   const away = footprints(L.landmarks, 20);
   const rock = makeRock(valley, shores, away);
@@ -68,7 +69,7 @@ export async function makeWorld({ G, HL, D, L, fabrics, trades, plan, stage, pho
   const open = openRim(valley, field.heights);
   const banks = add(makeBanks({ valley, open, shores, rock }));
   const foot = footOfCliff(river, land, away);
-  const water = add(makeWater(river, foot.rocks, away));
+  const water = add(makeWater(river, { outlines, stones: foot.rocks, away, shoreOf: makeShallows(ground, shores) }));
   add(makeLocks({ open, shores, bank: banks.userData.bank, land, paths: foot.paths }));
 
   await say('Laying out blocks, parks and quays', 56);

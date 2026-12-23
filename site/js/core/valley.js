@@ -80,22 +80,33 @@ export function valleyOf(field) {
 }
 
 /**
- * @param {Pick<Valley, 'origin' | 'step' | 'side' | 'tiles'>} valley
+ * @param {Pick<Valley, 'origin' | 'step' | 'side' | 'tiles' | 'tileAt'>} valley
  * @param {(x: number, z: number, at: number) => void} visit
- * @param {number[]} box
+ * @param {number[]} [box]
  */
-export function eachVertex({ origin, step, side, tiles }, visit, box = [-1e9, -1e9, 1e9, 1e9]) {
+export function eachVertex({ origin, step, side, tiles, tileAt }, visit, box) {
   const row = side + 1;
   const wide = side * step;
-  for (let t = 0; t < tiles.length / 2; t++) {
+  /** @param {number} t */
+  const eachIn = (t) => {
     const x0 = origin[0] + tiles[t * 2] * wide;
     const z0 = origin[1] + tiles[t * 2 + 1] * wide;
-    if (x0 > box[2] || z0 > box[3] || x0 + wide < box[0] || z0 + wide < box[1]) continue;
-    const from = [Math.max(0, Math.ceil((box[0] - x0) / step)), Math.max(0, Math.ceil((box[1] - z0) / step))];
-    const to = [Math.min(side, Math.floor((box[2] - x0) / step)), Math.min(side, Math.floor((box[3] - z0) / step))];
+    const [x1, z1, x2, z2] = box ?? [x0, z0, x0 + wide, z0 + wide];
+    const from = [Math.max(0, Math.ceil((x1 - x0) / step)), Math.max(0, Math.ceil((z1 - z0) / step))];
+    const to = [Math.min(side, Math.floor((x2 - x0) / step)), Math.min(side, Math.floor((z2 - z0) / step))];
     for (let j = from[1]; j <= to[1]; j++)
       for (let i = from[0]; i <= to[0]; i++) visit(x0 + i * step, z0 + j * step, (t * row + j) * row + i);
+  };
+  if (!box) {
+    for (let t = 0; t < tiles.length / 2; t++) eachIn(t);
+    return;
   }
+  const [left, top, right, bottom] = box.map((v, k) => Math.floor((v - origin[k % 2] - (k < 2 ? 0.001 : 0)) / wide));
+  for (let line = top; line <= bottom; line++)
+    for (let column = left; column <= right; column++) {
+      const t = tileAt(column, line);
+      if (t >= 0) eachIn(t);
+    }
 }
 
 const ROUND = [
