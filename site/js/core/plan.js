@@ -1,4 +1,5 @@
 import { gunzip } from './bytes.js';
+import { decodeLots } from './lots.js';
 
 export async function decodePlan(D, venues) {
   const [bld, tree, blk, bo, bp, bi, cx, gt, bd] = await Promise.all(
@@ -80,5 +81,5 @@ export async function decodePlan(D, venues) {
     B.paths[i] = path;
   }
   B.facts = (b) => I16.subarray(b * 5, b * 5 + 5);
-  return { blocks: B, bld, tree };
+  return { blocks: B, lots: decodeLots(bld, D.o, D.bc), tree };
 }

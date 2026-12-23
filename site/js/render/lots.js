@@ -22,12 +22,13 @@ import {
   vec2,
   vec3,
 } from 'three/tsl';
+import { chance, choose } from '../core/lots.js';
 import { cityUniforms as U, uSnow, uFall } from './uniforms.js';
 import { hash, noise, rgb } from './tsl.js';
 
-export const wallOnly = (vL, nl) => step(vL, 1.001).mul(float(1).sub(varying(step(0.9, nl.y))));
+const wallOnly = (vL, nl) => step(vL, 1.001).mul(float(1).sub(varying(step(0.9, nl.y))));
 
-export function lotTemplate() {
+function lotTemplate() {
   // position = (x, level, z): level 0 street, 1 eaves, 2 roof (inset by the shader)
   const p = [],
     n = [],
@@ -74,36 +75,15 @@ export function lotTemplate() {
   return g;
 }
 
-export const PAL = [
-  // wall colours: core limestone and brick, hubs, neighbourhoods, timber towers, landmarks
-  ['#d8c9a8', '#c9b28c', '#b5654a', '#e3d6bd', '#a44f3a', '#d9a441', '#d9a679', '#efe6d2'],
-  ['#e8dcc6', '#c4715a', '#d3a24c', '#f0e9dc', '#5f8a95', '#e2b98a', '#b85c48', '#d5c7b0'],
-  ['#c96f4f', '#e9d3a7', '#f3ece0', '#a9502f', '#d9ae58', '#7d97a0', '#e6c08f', '#cf9a92'],
-  ['#c89a66', '#b98452', '#d6b184', '#a97747', '#b9ad93', '#a9c4c6', '#ddd2bb', '#ccc'],
-  // districts: market, students, nightlife, teens, food, families, makers, village, Vanier, quiet streets
-  ['#b9583f', '#d9b27a', '#a8452f', '#e6d3ae', '#7d8f7a', '#c98a52', '#f0e4cc', '#93402f'],
-  ['#8f3f34', '#a5523f', '#c9a27c', '#7a3a33', '#e4d6bf', '#b06a4a', '#94503e', '#d8c3a0'],
-  ['#3f4a5c', '#6a3f52', '#c08a5c', '#2f5560', '#d9cdb8', '#84503c', '#54506e', '#b7a58a'],
-  ['#e9e4d8', '#e2703a', '#3f8fa3', '#f2c14b', '#d8d3c6', '#5c6b73', '#e9e4d8', '#c9485b'],
-  ['#e0a15c', '#c65b3c', '#e8c98a', '#8aa07a', '#d98c6a', '#f1dfbb', '#b8472f', '#dcb06a'],
-  ['#a8503c', '#c4785a', '#e8dcc4', '#8c9c80', '#b9654a', '#d6bd98', '#9c4a38', '#f0e8d8'],
-  ['#8a8f8c', '#a9573c', '#d6cdbb', '#5f6d6a', '#c98d4a', '#b4a48c', '#7c4a38', '#e3dccb'],
-  ['#c9d0c4', '#8fa5a8', '#e9dcc0', '#b8674a', '#d9c39a', '#a3b195', '#f1ead9', '#c4906a'],
-  ['#c9604a', '#e6c36a', '#6f97a8', '#efe3cb', '#9c5a72', '#d98a4e', '#86a67c', '#e8d2b0'],
-  ['#e6d9c0', '#b6705a', '#a7b59a', '#d9c4a0', '#f0e8da', '#9a5a48', '#c7b08c', '#8fa09a'],
-];
+const KIND = { 'brick-tower': 24, 'timber-tower': 25, 'glass-tower': 26, limestone: 28 };
+const ROOF = { mansard: 3.4, gable: 4, hip: 3, shed: 2, saw: 2.4 };
 
-export function makeBuildings(D, buf) {
-  const v = new DataView(buf),
-    base = lotTemplate(),
-    R = 14,
-    [ox, oz] = D.o,
+export function makeBuildings(lots, fabrics) {
+  const base = lotTemplate(),
+    [ox, oz] = lots.origin,
     group = new THREE.Group(),
     col = new THREE.Color();
-  const flat = PAL.flat().map((h) => {
-    col.set(h);
-    return [col.r, col.g, col.b];
-  });
+  const colours = fabrics.map((f) => f.colours.map((h) => col.set(h).toArray()));
   const mat = new THREE.MeshStandardNodeMaterial({ metalness: 0 });
   const A = attribute('aA', 'vec4'),
     B = attribute('aB', 'vec4'),
@@ -273,27 +253,19 @@ export function makeBuildings(D, buf) {
         .mul(1.75),
     );
   mat.aoNode = mix(smoothstep(-3, 14, y).mul(0.45).add(0.55), float(1), vTop);
-  for (const [k, from, n] of D.bc) {
+  for (const [k, from, n] of lots.cells) {
     const a = new Float32Array(n * 4),
       b = new Float32Array(n * 4),
       cc = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
-      const o = (from + i) * R,
-        an = (v.getUint16(o + 6, true) / 65535) * Math.PI * 2,
-        st = v.getUint8(o + 10),
-        r = v.getUint8(o + 11);
-      a.set([v.getUint16(o, true) / 2 + ox, v.getUint16(o + 2, true) / 2 + oz, Math.sin(an), Math.cos(an)], i * 4);
-      b.set([v.getUint8(o + 4) / 4, v.getUint8(o + 5) / 4, v.getUint8(o + 8) / 2, v.getUint8(o + 9) / 10], i * 4);
-      const k7 = st & 127,
-        pc =
-          k7 < 28 || k7 > 31
-            ? flat[k7]
-            : k7 === 29
-              ? [0.62, 0.74, 0.78]
-              : k7 === 30
-                ? [0.78, 0.7, 0.56]
-                : [0.6, 0.5, 0.36];
-      cc.set([...pc, st + (r / 256) * 0.99], i * 4);
+      const o = from + i,
+        f = fabrics[lots.fabric[o]],
+        roof = ROOF[choose(f.roof, chance(o, 1))] ?? 0,
+        paint = colours[lots.fabric[o]],
+        kind = (KIND[f.id] ?? 16) + (lots.use[o] === 0 ? 128 : 0);
+      a.set([lots.x[o], lots.z[o], lots.sin[o], lots.cos[o]], i * 4);
+      b.set([lots.l[o], lots.d[o], lots.floors[o] * f.storey + 0.8, roof], i * 4);
+      cc.set([...paint[Math.floor(chance(o, 2) * paint.length)], kind + (lots.seed[o] / 256) * 0.99], i * 4);
     }
     const g = new THREE.InstancedBufferGeometry();
     g.index = base.index;

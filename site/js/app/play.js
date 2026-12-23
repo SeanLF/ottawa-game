@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { float, positionGeometry, vec3 } from 'three/tsl';
 import { arch, inRings, nearestOnLine } from '../core/geom.js';
 import { pickJob } from '../core/jobs.js';
-import { lotsNear } from '../core/lots-near.js';
+import { lotsNear } from '../core/lots.js';
 import { uSnow } from '../render/uniforms.js';
 import { $ } from './dom.js';
 
@@ -21,14 +21,14 @@ function makeBeam(scene) {
   return beam;
 }
 
-export function makePlay({ G, D, bld, world, scene, cam, flight, pointer, placeName, now }) {
-  const { traffic, B } = world;
+export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now }) {
+  const { traffic, B, lots } = world;
   const beam = makeBeam(scene);
   const keys = new Set();
   const me = { x: 480, z: 330, y: 0.2, yaw: 0, v: 0, lean: 0, pedal: 0, bike: true, tram: null, job: null, done: 0 };
   const spot = {};
-  let lots = [];
-  let lotsAt = [0, 0];
+  let walls = [];
+  let wallsAt = [0, 0];
   let quiet = 0;
 
   const tell = (text) => {
@@ -37,15 +37,17 @@ export function makePlay({ G, D, bld, world, scene, cam, flight, pointer, placeN
     clearTimeout(quiet);
     quiet = setTimeout(() => $('#say').classList.remove('on'), 3200);
   };
-  const loadLots = () => {
-    lots = lotsNear(D, bld, me.x, me.z, 420);
-    lotsAt = [me.x, me.z];
+  const loadWalls = () => {
+    walls = lotsNear(lots, me.x, me.z, 420);
+    wallsAt = [me.x, me.z];
   };
   const inWall = (x, z, m) =>
-    lots.some((l) => {
-      const dx = x - l[0];
-      const dz = z - l[1];
-      return Math.abs(dx * l[3] + dz * l[2]) < l[4] + m && Math.abs(dz * l[3] - dx * l[2]) < l[5] + m;
+    walls.some((i) => {
+      const dx = x - lots.x[i];
+      const dz = z - lots.z[i];
+      const s = lots.sin[i];
+      const c = lots.cos[i];
+      return Math.abs(dx * c + dz * s) < lots.l[i] / 2 + m && Math.abs(dz * c - dx * s) < lots.d[i] / 2 + m;
     });
   const deck = (x, z) => {
     for (const [x0, z0, x1, z1, k] of G.bridges) {
@@ -199,7 +201,7 @@ export function makePlay({ G, D, bld, world, scene, cam, flight, pointer, placeN
         me.x = flight.ctl.target.x;
         me.z = flight.ctl.target.z;
       }
-      loadLots();
+      loadWalls();
       const { x, z } = me;
       for (let r = 0; r < 400; r += 3) {
         me.x = x + Math.cos(r * 2.4) * r;
@@ -223,7 +225,7 @@ export function makePlay({ G, D, bld, world, scene, cam, flight, pointer, placeN
       return STEER.includes(key);
     },
     update(dt) {
-      if (Math.hypot(me.x - lotsAt[0], me.z - lotsAt[1]) > 200) loadLots();
+      if (Math.hypot(me.x - wallsAt[0], me.z - wallsAt[1]) > 200) loadWalls();
       if (me.tram) sit(dt);
       else move(dt);
       if (!pointer.held && Math.abs(me.v) > 1) {

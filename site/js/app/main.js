@@ -47,17 +47,18 @@ async function start() {
   const progress = (share) => {
     $('#load i').style.width = `${8 + share * 37}%`;
   };
-  const [G, HL, D] = await Promise.all([
+  const [G, HL, D, fabrics] = await Promise.all([
     getJson('data/ground.json', 1.3e6, () => {}),
     getJson('data/hills.json', 1.3e6, () => {}),
-    getJson('data/city.json', 7.2e6, progress),
+    getJson('data/city.json', 9.3e6, progress),
+    getJson('plan/fabrics.json', 1e4, () => {}),
   ]);
   const plan = await decodePlan(D, G.venues);
 
   await say('Raising the sky', 50);
   const stage = await makeStage({ forceWebGL: location.hash === '#webgl', phone, view: $('#view') });
   const { scene, cam, renderer, quality } = stage;
-  const world = await makeWorld({ G, HL, D, plan, stage, phone, say });
+  const world = await makeWorld({ G, HL, D, fabrics, plan, stage, phone, say });
   const { B, folk, height, overlay } = world;
 
   let intro = 0;
@@ -99,8 +100,6 @@ async function start() {
     tour: makeTour({ cam, flight }),
     play: makePlay({
       G,
-      D,
-      bld: plan.bld,
       world,
       scene,
       cam,
