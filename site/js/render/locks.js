@@ -12,13 +12,14 @@ import {
   poolLevel,
   STORE,
   towpath,
+  yardWalls,
 } from '../core/locks.js';
 import { STREET, valleyOf } from '../core/valley.js';
 import { Kit } from './landmarks/kit.js';
 import { makeStoneMaterial } from './landmarks/material.js';
 import { packed } from './shallows.js';
 
-const { count, half, wall, terrace, basin, landing, stairs, store } = LOCKS;
+const { count, half, wall, terrace, basin, landing, stairs, store, lane: LANE } = LOCKS;
 const STONE = '#a7a294';
 const CAP = '#bdb7a6';
 const PATH = '#b7a98a';
@@ -26,13 +27,11 @@ const GATE = '#5b4430';
 const PLANK = '#9a7a50';
 const IRON = '#25282c';
 const WHITE = '#e9e4d6';
-const LANE = 9.8;
-const CHEEK = 6.7;
+const CHEEK = LOCKS.cheek + 0.3;
 const RISERS = 17;
 const EDGE = 2.3;
 const EVERY = 2;
 const LAP = 1.2;
-const PIECE = 3;
 
 function gate(kit, k) {
   const at = gateAt(k);
@@ -145,7 +144,7 @@ function flight(kit, k) {
     for (let i = 0; i < RISERS; i++) {
       const y = high - rise * i;
       const t = gateAt(k) + landing + going * (i + 0.5);
-      kit.box(t, side * LANE, going + 0.02, 3, y - 0.7, y + 0.03);
+      kit.box(t, side * LANE, going + 0.02, LOCKS.stair, y - 0.7, y + 0.03);
       kit.box(t, side * CHEEK, going + 0.02, 0.6, low - 0.5, y + 0.2);
     }
     for (const edge of [-1.65, 1.65]) {
@@ -176,53 +175,28 @@ function flight(kit, k) {
   }
 }
 
-function retain(kit, along, t, a, long, deep, low, high) {
-  const [l, d] = along ? [long, deep] : [deep, long];
-  kit.use('rubble', STONE).box(t, a, l, d, low, high);
-  kit.use('ashlar', CAP).box(t, a, l + 0.12, d + 0.12, high, high + 0.16);
-}
-
 function yard(kit, ground) {
-  const { from, to, back, thick, bench, behind } = store;
-  const long = to - from;
+  const { from, to, back } = store;
   const deep = -back - terrace;
-  kit.use('ashlar', PATH).box((from + to) / 2, back + deep / 2, long, deep, STORE - 1.2, STORE + 0.05);
-  const across = Math.ceil(deep / PIECE);
-  for (const [face, out] of [
-    [from, -1],
-    [to, 1],
-  ])
-    for (let i = 0; i < across; i++) {
-      const [a, l] = [-terrace - (deep * (i + 0.5)) / across, deep / across];
-      const beside = [-0.5, 0, 0.5].map((u) => ground(face + out * (thick + 0.4), a + u * l));
-      const high = Math.max(...beside, STORE) + 0.45;
-      retain(kit, false, face + (out * thick) / 2, a, l, thick, Math.min(...beside, STORE) - 1, high);
-    }
-  const pieces = Math.ceil((long + thick * 2) / PIECE);
-  for (let i = 0; i < pieces; i++) {
-    const l = (long + thick * 2) / pieces;
-    retain(kit, true, from - thick + l * (i + 0.5), back - thick / 2, l, thick, STORE - 1, STORE + store.retain + 0.3);
-  }
-  for (let t = from - 9; t < to + 9; t += PIECE) {
-    const spots = [0, 0.5, 1].map((u) => t + u * PIECE);
-    const low = Math.min(...spots.map((u) => ground(u, bench + 0.2)));
-    const high = Math.max(...spots.map((u) => ground(u, behind - 0.3)));
-    if (high - low > 0.5)
-      retain(kit, true, t + PIECE / 2, (bench + behind) / 2, PIECE, bench - behind, low - 1, high + 0.8);
+  kit.use('ashlar', PATH).box((from + to) / 2, back + deep / 2, to - from, deep, STORE - 1.2, STORE + 0.05);
+  for (const { t, a, l, d, low, high } of yardWalls(ground)) {
+    kit.use('rubble', STONE).box(t, a, l, d, low, high);
+    kit.use('ashlar', CAP).box(t, a, l + 0.12, d + 0.12, high, high + 0.16);
   }
 }
 
 function portal(kit) {
-  const top = 1.15;
+  const { thick, side: beside, top: crest } = LOCKS.parapet;
+  const top = crest - 0.28;
   const steps = 10;
   kit.use('ashlar', STONE);
-  for (const side of [-1, 1]) kit.box(basin, side * (half + 5), 1.4, 10, -4, top);
+  for (const side of [-1, 1]) kit.box(basin, side * (half + beside / 2), thick, beside, -4, top);
   for (let i = 0; i < steps; i++) {
     const w = ((i + 0.5) / steps - 0.5) * half * 2;
     const crown = -0.75 + 0.7 * Math.sqrt(1 - ((w / half) * 0.94) ** 2);
-    kit.box(basin, w, 1.4, (half * 2) / steps + 0.02, crown, top);
+    kit.box(basin, w, thick, (half * 2) / steps + 0.02, crown, top);
   }
-  kit.use('ashlar', CAP).box(basin, 0, 1.8, half * 2 + 20, top, top + 0.28);
+  kit.use('ashlar', CAP).box(basin, 0, thick + 0.4, (half + beside) * 2, top, crest);
   kit.use('plain', '#14161a').box(basin - 1.2, 0, 1, half * 2, -4, -0.1);
 }
 
@@ -252,12 +226,13 @@ function mouth(kit) {
 
 const SIDES = [
   ...[6.4, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28.5, 31, 33],
-  ...[-store.back - 0.03, -store.back + store.thick, -store.bench - 0.03, -store.behind],
+  ...[-store.back - 0.03, -store.back + store.thick, -store.bench - 0.03, -store.behind, 0.03 - store.behind],
   ...[41, 44, 47, BESIDE, BESIDE + LAP, BESIDE + 5],
 ];
 const ROWS = [
   ...Array.from({ length: Math.floor((APPROACH - basin) / EVERY) + 1 }, (_, i) => basin + i * EVERY),
-  ...[store.from - store.thick, store.from - 0.03, store.to + 0.03, store.to + store.thick],
+  ...[store.from - store.thick, store.from - 0.03, store.from + 0.03],
+  ...[store.to - 0.03, store.to + 0.03, store.to + store.thick],
   ...[APPROACH + LAP, APPROACH + 5],
 ].sort((a, b) => a - b);
 

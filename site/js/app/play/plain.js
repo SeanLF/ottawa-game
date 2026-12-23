@@ -1,3 +1,5 @@
+const STEP = 0.7;
+
 export function makePlain({ blocked, ground }) {
   return {
     solid: false,
@@ -7,7 +9,7 @@ export function makePlain({ blocked, ground }) {
     stats: () => null,
     move(me, how, dt) {
       if (how === 'sit') return;
-      const free = (x, z) => !blocked(x, z, 0.45);
+      const free = (x, z) => !blocked(x, z, 0.45) && ground(x, z) - me.y < STEP;
       const x = me.x + me.vx * dt;
       const z = me.z + me.vz * dt;
       if (free(x, z)) Object.assign(me, { x, z });

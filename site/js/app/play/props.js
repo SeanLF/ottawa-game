@@ -4,7 +4,7 @@ const CELL = 30;
 const NEAR = 55;
 const GONE = 75;
 const MOST = 60;
-const SPLASH = -2.5;
+const DEEP = 6;
 const LIFE = { snowball: 4, wet: 10 };
 
 const KINDS = {
@@ -127,12 +127,13 @@ export function makeProps({ mover, city, docksNear }) {
       for (const p of [...all]) {
         p.at = p.body.at();
         const age = clock - p.born;
-        if (p.at.y < SPLASH && !city.snowy() && !p.wet) {
+        const { x, y, z } = p.at;
+        if (!p.wet && !city.snowy() && y < (city.water(x, z) ?? -1e9)) {
           p.wet = clock;
           p.body.drag(2.5);
         }
         const burst = p.kind === 'snowball' && (age > LIFE.snowball || (age > 0.05 && p.body.speed() < p.speed * 0.5));
-        if (burst || p.at.y < -20 || (p.wet && clock - p.wet > LIFE.wet) || far(p, me) > GONE) drop(p);
+        if (burst || y < city.ground(x, z) - DEEP || (p.wet && clock - p.wet > LIFE.wet) || far(p, me) > GONE) drop(p);
       }
       scatter(me);
     },

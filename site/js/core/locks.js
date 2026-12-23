@@ -15,11 +15,13 @@ const NATURAL = 26;
 export const MITRE = 1.75;
 export const BESIDE = 50;
 const GREEN = 8;
+const PIECE = 3;
 const RISE = 1;
 
 export const LOCKS = {
   ...{ count: FULL.length, first: 14, each: 38, half: 5, wall: 2.2, terrace: 14 },
   ...{ x: TOP[0], z: TOP[1], turn: Math.atan2(-DOWN[1], DOWN[0]), basin: BASIN, landing: 2.6, stairs: 6 },
+  ...{ lane: 9.8, stair: 3, cheek: 6.4, parapet: { thick: 1.4, side: 10, top: 1.43 } },
   store: { from: 181, to: 214, back: -35.2, thick: 0.9, bench: -38, behind: -38.8, retain: 5.4 },
 };
 const LAST = LOCKS.first + LOCKS.count * LOCKS.each;
@@ -95,6 +97,45 @@ export function lockGround(t, a, natural) {
   const past = Math.max(from - t, t - to);
   if (past < 0 && a > back) return STORE;
   return Math.min(slope, STORE + retain + Math.max(0, past - thick) * RISE);
+}
+
+/** @typedef {{ t: number, a: number, l: number, d: number, low: number, high: number }} Stone */
+
+/**
+ * @param {(t: number, a: number) => number} ground
+ * @returns {Stone[]}
+ */
+export function yardWalls(ground) {
+  const { from, to, back, thick, bench, behind, retain } = LOCKS.store;
+  /** @type {Stone[]} */
+  const walls = [];
+  const deep = -back - LOCKS.terrace;
+  const across = Math.ceil(deep / PIECE);
+  for (const [face, way] of [
+    [from, -1],
+    [to, 1],
+  ])
+    for (let i = 0; i < across; i++) {
+      const [a, d] = [-LOCKS.terrace - (deep * (i + 0.5)) / across, deep / across];
+      const beside = [-0.5, 0, 0.5].map((u) => ground(face + way * (thick + 0.4), a + u * d));
+      const [low, high] = [Math.min(...beside, STORE) - 1, Math.max(...beside, STORE) + 0.45];
+      walls.push({ t: face + (way * thick) / 2, a, l: thick, d, low, high });
+    }
+  const long = to - from + thick * 2;
+  const pieces = Math.ceil(long / PIECE);
+  for (let i = 0; i < pieces; i++) {
+    const [l, low] = [long / pieces, STORE - 1];
+    walls.push({ t: from - thick + l * (i + 0.5), a: back - thick / 2, l, d: thick, low, high: STORE + retain + 0.3 });
+  }
+  for (let t = from - 9; t < to + 9; t += PIECE) {
+    const spots = [0, 0.5, 1].map((u) => t + u * PIECE);
+    const low = Math.min(...spots.map((u) => ground(u, bench + 0.2)));
+    const high = Math.max(...spots.map((u) => ground(u, behind - 0.3)));
+    if (high - low < 0.5) continue;
+    const [l, d] = [PIECE, bench - behind];
+    walls.push({ t: t + PIECE / 2, a: (bench + behind) / 2, l, d, low: low - 1, high: high + 0.8 });
+  }
+  return walls;
 }
 
 /**

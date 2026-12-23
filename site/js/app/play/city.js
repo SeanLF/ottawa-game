@@ -1,14 +1,22 @@
+import { byChamber, FLAT, lowAt, plankAt, STREET, slopeAt } from '../../core/footing.js';
 import { bridgeRise, inPolygons, toLine, toRing } from '../../core/geom.js';
+import { lockWater } from '../../core/locks.js';
 import { lotsNear } from '../../core/lots.js';
+import { levelOn } from '../../core/river.js';
 
-const LAND = 0.3;
-const WATER = -3.2;
 const BANK = 0.5;
+const UNDER = -4;
+const OVER = -2.6;
+const LEVEL = 0.45;
+const HANGS = -4;
 const SEEN = 170;
 const MOVED = 40;
 const STOREY = 3.2;
-const DECK = { 1: 3.2, 2: 4.4, 3: 2 };
+const DECK = { 0: 3.2, 1: 3.2, 2: 4.4, 3: 2 };
 const TRACK = 6;
+const ENDS = 3;
+const PATCH = 16;
+const BED = 4.5;
 const LANE = 7;
 
 function boxOf(ring) {
@@ -22,30 +30,40 @@ function boxOf(ring) {
   return box;
 }
 const meets = ([x0, z0, x1, z1], x, z, r) => x0 < x + r && x1 > x - r && z0 < z + r && z1 > z - r;
+const crossings = (edges, x, z) =>
+  edges.reduce((n, [ax, az, bx, bz]) => n + (bz > z !== az > z && x < ((ax - bx) * (z - bz)) / (az - bz) + bx), 0);
 
-export function makeCity({ G, lots, lines, snowy }) {
-  const waters = G.water.map((rings) => ({ rings, box: boxOf(rings[0]) }));
+function edgesNear(shapes, x, z) {
+  const near = [];
+  for (const { rings, i, box } of shapes) {
+    if (!meets(box, x, z, SEEN)) continue;
+    const edges = [];
+    for (const ring of rings)
+      for (let k = 0, j = ring.length - 2; k < ring.length; j = k, k += 2) {
+        const low = Math.min(ring[j + 1], ring[k + 1]);
+        const high = Math.max(ring[j + 1], ring[k + 1]);
+        if (high < z - SEEN || low > z + SEEN || Math.max(ring[j], ring[k]) < x - SEEN) continue;
+        edges.push([ring[j], ring[j + 1], ring[k], ring[k + 1]]);
+      }
+    if (edges.length) near.push({ i, edges });
+  }
+  return near;
+}
+
+export function makeCity({ G, lots, lines, rim, snowy }) {
+  const [waters, lands] = [G.water, G.land].map((all) => all.map((rings, i) => ({ rings, i, box: boxOf(rings[0]) })));
+  const patches = new Map();
   let at = null;
-  let water = [];
-  let bridges = [];
-  let tracks = [];
+  let high = true;
+  let [water, dry, bridges, tracks] = [[], [], [], []];
 
-  function look(x, z) {
-    if (at && Math.hypot(x - at[0], z - at[1]) < MOVED) return;
+  function look(x, z, y = STREET) {
+    const was = high;
+    high = y > (high ? UNDER : OVER);
+    if (at && Math.hypot(x - at[0], z - at[1]) < MOVED) return high !== was;
     at = [x, z];
-    water = [];
-    for (const { rings, box } of waters) {
-      if (!meets(box, x, z, SEEN)) continue;
-      const edges = [];
-      for (const ring of rings)
-        for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
-          const low = Math.min(ring[j + 1], ring[i + 1]);
-          const high = Math.max(ring[j + 1], ring[i + 1]);
-          if (high < z - SEEN || low > z + SEEN || Math.max(ring[j], ring[i]) < x - SEEN) continue;
-          edges.push([ring[j], ring[j + 1], ring[i], ring[i + 1]]);
-        }
-      if (edges.length) water.push(edges);
-    }
+    patches.clear();
+    [water, dry] = [waters, lands].map((all) => edgesNear(all, x, z));
     bridges = G.bridges.filter((b) => meets(boxOf(b.slice(0, 4)), x, z, SEEN));
     tracks = lines.flatMap(({ p }) => {
       const near = [];
@@ -55,11 +73,36 @@ export function makeCity({ G, lots, lines, snowy }) {
       }
       return near;
     });
+    return high !== was;
   }
-  const crossings = (edges, x, z) =>
-    edges.reduce((n, [ax, az, bx, bz]) => n + (bz > z !== az > z && x < ((ax - bx) * (z - bz)) / (az - bz) + bx), 0);
-  const deck = (x, z) => {
-    for (const [x0, z0, x1, z1, k] of bridges) {
+  function patchAt(x, z) {
+    const [i, j] = [Math.floor(x / PATCH), Math.floor(z / PATCH)];
+    const key = i * 65536 + j;
+    if (!patches.has(key)) patches.set(key, makePatch(i * PATCH, j * PATCH));
+    return patches.get(key);
+  }
+  function makePatch(x0, z0) {
+    const [x, z] = [x0 + PATCH / 2, z0 + PATCH / 2];
+    const near = (piece, m) => toRing(piece, x, z) < PATCH * Math.SQRT1_2 + m;
+    const shapes = (all) =>
+      all.flatMap(({ i, edges }) => {
+        if (!edges.some((e) => near(e, 0))) return crossings(edges, x, z) % 2 ? [{ i, edges, all: true }] : [];
+        const beside = ([ax, az, bx, bz]) =>
+          Math.max(ax, bx) > x0 && Math.min(az, bz) < z0 + PATCH && Math.max(az, bz) > z0;
+        return [{ i, edges, beside: edges.filter(beside) }];
+      });
+    return {
+      water: shapes(water),
+      dry: shapes(dry),
+      bridges: bridges.filter((b) => near(b.slice(0, 4), DECK[b[4]] + ENDS)),
+      tracks: tracks.filter((piece) => near(piece, TRACK)),
+    };
+  }
+  const inside = (x, z) => (shape) => shape.all || crossings(shape.beside, x, z) % 2;
+  const pool = (x, z) => patchAt(x, z).water.find(inside(x, z));
+  function deck(x, z) {
+    const patch = patchAt(x, z);
+    for (const [x0, z0, x1, z1, k] of patch.bridges) {
       const dx = x1 - x0;
       const dz = z1 - z0;
       const L = Math.hypot(dx, dz);
@@ -67,10 +110,26 @@ export function makeCity({ G, lots, lines, snowy }) {
       if (t < -0.02 || t > 1.02 || Math.abs((x - x0) * dz - (z - z0) * dx) / L >= DECK[k]) continue;
       return 0.37 + bridgeRise(L, k) * Math.sin(Math.PI * Math.max(0, Math.min(1, t)));
     }
-    return 0;
-  };
-  const onTrack = (x, z, m) => tracks.some((piece) => toRing(piece, x, z) < m);
-  const pool = (x, z) => water.find((edges) => crossings(edges, x, z) % 2);
+    return patch.tracks.some((piece) => toRing(piece, x, z) < TRACK) ? STREET : 0;
+  }
+  function footAt(x, z) {
+    const low = lowAt(rim, x, z);
+    const flat = low > FLAT || (low > HANGS && patchAt(x, z).dry.some(inside(x, z)));
+    return flat ? STREET : low;
+  }
+  const over = (x, z, foot) => (high || foot > UNDER) && deck(x, z);
+  function ground(x, z) {
+    const foot = footAt(x, z);
+    const top = over(x, z, foot);
+    if (top) return Math.max(top, foot);
+    const sheet = pool(x, z);
+    if (!sheet) return foot;
+    const level = levelOn(G.levels[sheet.i], x, z);
+    if (foot < STREET) return snowy() ? Math.max(level, foot) : foot;
+    return snowy()
+      ? Math.max(level, STREET - Math.min(...sheet.edges.map((e) => toRing(e, x, z))) * BANK)
+      : level - BED;
+  }
   const wallNear = (near, x, z, m) =>
     near.some((i) => {
       const dx = x - lots.x[i];
@@ -84,18 +143,15 @@ export function makeCity({ G, lots, lines, snowy }) {
   let heldAt = null;
 
   return {
-    look,
-    snowy,
-    ground(x, z) {
-      const over = deck(x, z);
-      if (over) return over;
-      const edges = pool(x, z);
-      if (!edges || onTrack(x, z, TRACK)) return LAND;
-      if (!snowy()) return WATER;
-      const shore = Math.min(...edges.map((e) => toRing(e, x, z)));
-      return Math.max(WATER, LAND - shore * BANK);
+    ...{ look, snowy, ground },
+    water: (x, z) => lockWater(x, z) ?? (pool(x, z) ? rim.waterAt(x, z) : undefined),
+    wet(x, z) {
+      if (plankAt(x, z) !== undefined) return false;
+      const foot = footAt(x, z);
+      if (lockWater(x, z) !== undefined) return foot < STREET;
+      return !snowy() && Boolean(pool(x, z)) && !over(x, z, foot) && rim.waterAt(x, z) !== undefined;
     },
-    wet: (x, z) => !snowy() && Boolean(pool(x, z)) && !deck(x, z) && !onTrack(x, z, TRACK),
+    slope: (x, z) => slopeAt(rim, x, z),
     blocked(x, z, m) {
       if (!heldAt || Math.hypot(x - heldAt[0], z - heldAt[1]) > 30) {
         held = lotsNear(lots, x, z, 60);
@@ -111,6 +167,8 @@ export function makeCity({ G, lots, lines, snowy }) {
       return wide < LANE;
     },
     open: (x, z, m) =>
+      slopeAt(rim, x, z) < LEVEL &&
+      !byChamber(x, z, 1 + m) &&
       !wallNear(lotsNear(lots, x, z, m + 45), x, z, m) &&
       !inPolygons(
         waters.filter((w) => meets(w.box, x, z, 1)).map((w) => w.rings),

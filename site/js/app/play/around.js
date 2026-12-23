@@ -23,7 +23,7 @@ const facesOf = (landmarks) =>
     ),
   );
 
-export function makeAround({ lots, lotsNear, trees, placed, landmarks, docksNear, stopsNear, cars, ground }) {
+export function makeAround({ lots, lotsNear, trees, placed, landmarks, stones, docksNear, stopsNear, cars, ground }) {
   const space = makeSpace(CELL, ground);
   const tiles = new Set();
   const faces = makeSpace(TILE);
@@ -62,6 +62,11 @@ export function makeAround({ lots, lotsNear, trees, placed, landmarks, docksNear
         if (mine(t.x, t.z)) space.add(t);
         return false;
       });
+    for (const stone of stones) {
+      if (!mine(stone.x, stone.z)) continue;
+      const foot = ground(stone.x, stone.z);
+      space.add({ ...stone, low: stone.low - foot, high: stone.high - foot });
+    }
     for (const dock of docksNear(x, z, TILE * 0.71))
       if (mine(dock.x, dock.z)) space.add({ ...box(dock.x, dock.z, dock.yaw, ...DOCK, 1.1), thin: true, kind: 'dock' });
     for (const s of stopsNear(x, z, TILE * 0.71))

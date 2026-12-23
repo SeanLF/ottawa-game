@@ -1,9 +1,12 @@
 import * as THREE from 'three/webgpu';
+import { FLAT } from '../core/footing.js';
 import { bridgeRise, rng } from '../core/geom.js';
+import { level, onLevel } from '../core/lanes.js';
 import { crowd } from './crowd.js';
 import { uSnow } from './uniforms.js';
 
 const ALONE = 1.7;
+const SKATE = 0.05;
 
 function pause(W, x, z, y, R) {
   const turn = R() * 6.28;
@@ -15,8 +18,14 @@ function pause(W, x, z, y, R) {
   }
 }
 
-export function makeStreetLife({ G, B, lines, ride, edge, folk, cast, phone }) {
+export function makeStreetLife({ G, B, lines, ride, edge, folk, cast, phone, rim }) {
   const group = new THREE.Group();
+  const flat = new Map();
+  function isFlat(b) {
+    if (B.park[b] || B.paths[b]) return false;
+    if (!flat.has(b)) flat.set(b, !B.ring(b).some((x, i, ring) => !(i % 2) && rim.heightAt(x, ring[i + 1]) < FLAT));
+    return flat.get(b);
+  }
   const bcell = new Map();
   for (let i = 0; i < B.n; i++) {
     const [x, z] = B.at(i),
@@ -47,7 +56,8 @@ export function makeStreetLife({ G, B, lines, ride, edge, folk, cast, phone }) {
         for (const b of bcell.get((cx + i) * 10007 + cz + j) || []) {
           const P = B.ring(b),
             R = rng(b + 1),
-            [mx, mz] = B.at(b);
+            [mx, mz] = B.at(b),
+            first = W.length;
           for (let q = 0, w = P.length - 2; q < P.length; w = q, q += 2) {
             const ax = P[w],
               az = P[w + 1],
@@ -89,6 +99,7 @@ export function makeStreetLife({ G, B, lines, ride, edge, folk, cast, phone }) {
               if (R() < 0.3) pause(W, ax + (bx - ax) * w, az + (bz - az) * w, 0.28, R);
               else W.push(ax, az, bx, bz, 0.6 + R() * 0.7, R(), R(), 0.28);
             }
+          if (!isFlat(b)) onLevel(rim.heightAt, W, first);
         }
     const near = (r) => (x, z) => Math.abs(x - c.x) < r && Math.abs(z - c.z) < r,
       nr = near(wide ? 1050 : 850);
@@ -108,6 +119,7 @@ export function makeStreetLife({ G, B, lines, ride, edge, folk, cast, phone }) {
             r3 = R(),
             r4 = R();
           if (!nr((ax + bx) / 2, (az + bz) / 2) || L < 12) continue;
+          if (!tram && !level(rim.heightAt, ax, az, bx, bz)) continue;
           const o = (tram ? 4.75 : 1) * (r1 < 0.5 ? 1 : -1) + (r2 - 0.5) * 0.8,
             nx = ((bz - az) / L) * o,
             nz = (-(bx - ax) / L) * o;
@@ -149,12 +161,13 @@ export function makeStreetLife({ G, B, lines, ride, edge, folk, cast, phone }) {
             bx = p[i],
             bz = p[i + 1],
             L = Math.hypot(bx - ax, bz - az);
-          if (!nr(ax, az) || L < 8) continue;
+          const ice = rim.waterAt((ax + bx) / 2, (az + bz) / 2);
+          if (!nr(ax, az) || L < 8 || ice === undefined) continue;
           for (let n = Math.ceil(L / 3.2); n > 0; n--) {
             const o = (R() - 0.5) * 26,
               nx = ((bz - az) / L) * o,
               nz = (-(bx - ax) / L) * o;
-            W.push(ax + nx, az + nz, bx + nx, bz + nz, 2.5 + R() * 3, R(), R(), -3.15);
+            W.push(ax + nx, az + nz, bx + nx, bz + nz, 2.5 + R() * 3, R(), R(), ice + SKATE);
           }
         }
     }

@@ -1,4 +1,8 @@
-const { hypot, max } = Math;
+import { FLAT } from './footing.js';
+
+const EVERY = 8;
+const ENTRIES = 8;
+const { ceil, hypot, max } = Math;
 
 /**
  * @typedef {object} Lane
@@ -53,3 +57,31 @@ export const along = ({ ax, az, ux, uz }, { x, z }) => (x - ax) * ux + (z - az) 
  * @param {{ x: number, z: number }} p
  */
 export const beside = ({ ax, az, ux, uz }, { x, z }) => (z - az) * ux - (x - ax) * uz;
+
+/**
+ * @param {(x: number, z: number) => number} heightAt
+ * @param {number} ax
+ * @param {number} az
+ * @param {number} bx
+ * @param {number} bz
+ */
+export function level(heightAt, ax, az, bx, bz) {
+  const n = ceil(hypot(bx - ax, bz - az) / EVERY) || 1;
+  for (let k = 0; k <= n; k++) if (heightAt(ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n) < FLAT) return false;
+  return true;
+}
+
+/**
+ * @param {(x: number, z: number) => number} heightAt
+ * @param {number[]} lanes
+ * @param {number} from
+ */
+export function onLevel(heightAt, lanes, from) {
+  let to = from;
+  for (let i = from; i < lanes.length; i += ENTRIES) {
+    if (!level(heightAt, lanes[i], lanes[i + 1], lanes[i + 2], lanes[i + 3])) continue;
+    lanes.copyWithin(to, i, i + ENTRIES);
+    to += ENTRIES;
+  }
+  lanes.length = to;
+}

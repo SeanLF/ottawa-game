@@ -1,4 +1,4 @@
-"""Play in headless Chrome with real key presses: ride, kick, throw, two tabs, and no Rapier."""
+"""Play in headless Chrome with real key presses: ride, kick, throw, walk to the river, two tabs, and no Rapier."""
 
 import argparse
 import asyncio
@@ -395,7 +395,45 @@ async def crowd(browser, url):
     await page.close()
 
 
-PARTS = {"ride": ride, "feel": feel, "crowd": crowd, "sound": sound, "tabs": tabs, "tram": tram, "blocked": blocked}
+DRAWN = Path(__file__).with_name("drawn.js")
+CLIFF = (
+    "([x, z]) => { drawn.put(x, z); return new Promise((done) => setTimeout(() => done(drawn.people(110)), 1500)); }"
+)
+
+
+async def valley(browser, url):
+    page = await browser.new_page(viewport=SMALL, reduced_motion="reduce")
+    await page.route("**/drawn.js", lambda route: route.fulfill(path=DRAWN, content_type="text/javascript"))
+    await load(page, url)
+    await play(page)
+    await page.evaluate("import('/drawn.js').then((all) => { window.drawn = all; })")
+    for bike in (False, True):
+        await page.keyboard.down("w")
+        end = await page.evaluate("(bike) => drawn.toTheRiver(bike)", bike)
+        await page.keyboard.up("w")
+        assert "stuck" not in end, f"you get down to the river: {end['stuck']}"
+        low = min(p["y"] for p in end["feet"])
+        print("by bike" if bike else "on foot", "down to", round(low, 1), "m")
+        assert low < -21.5, "which lies far below Parliament"
+        stands("your feet are on what you see", end["feet"])
+        stands("and so are everybody's", end["crowd"])
+    for place in ([-97, -112], [-200, -60], [215, -240]):
+        stands(f"people near {place} walk on the ground", await page.evaluate(CLIFF, place))
+    assert not page.problems, page.problems
+    await page.close()
+
+
+def stands(what, places):
+    worst = max(places, key=lambda p: abs(p["off"]), default={"off": 0})
+    bad = [p for p in places if abs(p["off"]) > 0.4 and (p["off"] > 0 or p.get("far", 0) < 55)]
+    print(f"{what}: {len(places)} places, {len(bad)} wrong, worst {worst}")
+    assert not bad, f"{what}: {bad[:3]}"
+
+
+PARTS = {
+    **{"ride": ride, "feel": feel, "crowd": crowd, "sound": sound, "valley": valley},
+    **{"tabs": tabs, "tram": tram, "blocked": blocked},
+}
 
 
 async def main(names):
