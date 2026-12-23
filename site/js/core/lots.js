@@ -15,6 +15,7 @@ const BYTES = 14;
  * @property {Uint8Array} front
  * @property {Uint8Array} seed
  * @property {Uint16Array} block
+ * @property {Uint8Array} [trade]
  * @property {number[][]} cells
  * @property {number[]} origin
  */

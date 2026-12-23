@@ -54,6 +54,7 @@ export function unitIn(lot, at, { front, bays, bay, inner, index }) {
   const hasDoor = both(mix(1, opens, front), step(start, door), step(door.add(1), end)).toVar();
   return {
     shop: row.mul(16).add(column).toVar(),
+    rank: select(row.lessThan(0.5), column, ahead.add(row.sub(1).mul(middle)).add(column)).toVar(),
     x: inner.sub(place(start).add(place(end)).mul(0.5)).toVar(),
     wide: end.sub(start).mul(bay).toVar(),
     doorX: inner.sub(place(door.add(0.5))).toVar(),

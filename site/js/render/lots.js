@@ -1,7 +1,9 @@
 import * as THREE from 'three/webgpu';
+import { makeNames } from '../core/names.js';
 import { makeDistant } from './facade/distant.js';
 import { packLots, recordAttributes } from './facade/record.js';
 import { distantTemplate, farTemplate, nearTemplate } from './facade/shape.js';
+import { makeSigns } from './facade/signs.js';
 import { makeSkin } from './facade/skin.js';
 
 const CELL = 1000;
@@ -20,7 +22,9 @@ class CellLevels extends THREE.LOD {
   }
 }
 
-export function makeBuildings(lots, fabrics) {
+export function makeBuildings(lots, fabrics, { trades, places }) {
+  const names = makeNames({ lots, fabrics, trades, places });
+  const city = { lots, fabrics, trades, names };
   const group = new THREE.Group();
   const templates = { near: nearTemplate(), far: farTemplate(), distant: distantTemplate() };
   const skin = makeSkin();
@@ -29,7 +33,7 @@ export function makeBuildings(lots, fabrics) {
   for (const [key, from, n] of lots.cells) {
     const cx = Math.floor(key / 64) * CELL + ox + CELL / 2;
     const cz = (key % 64) * CELL + oz + CELL / 2;
-    const record = packLots(lots, fabrics, from, n, cx, cz);
+    const record = packLots(city, from, n, cx, cz);
     const shared = new THREE.InstancedBufferGeometry();
     recordAttributes(shared, record);
     const bounds = new THREE.Sphere(new THREE.Vector3(0, record.tallest / 2, 0), REACH + record.tallest / 2);
@@ -50,5 +54,6 @@ export function makeBuildings(lots, fabrics) {
     cell.addLevel(level(templates.distant, distant), DRAWN);
     group.add(cell);
   }
+  group.add(makeSigns(city));
   return group;
 }

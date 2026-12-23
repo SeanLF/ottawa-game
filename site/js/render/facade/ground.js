@@ -4,21 +4,9 @@ import { rgb } from '../tsl.js';
 import { uSnow } from '../uniforms.js';
 import { cover, glow, inBox, lay, not, pickOf, pulse, rnd } from './frame.js';
 import { drawPane, shopInside } from './glass.js';
-import { posters, scribble, shopSign } from './paint.js';
+import { lookIn } from './looks.js';
+import { posters, scribble } from './paint.js';
 
-const PAINTS = [
-  '#7a2a24',
-  '#2f5a49',
-  '#34536f',
-  '#b8862f',
-  '#1f5a5c',
-  '#34383c',
-  '#a5502f',
-  '#d3c7a8',
-  '#6a4260',
-  '#5d7f93',
-];
-const paints = PAINTS.map(rgb);
 const LAMP = vec3(1, 0.62, 0.3);
 
 function doorLeaf(lot, at, s, { x, y, wide, high, colour, amount, glazed, id, lit }) {
@@ -118,8 +106,9 @@ export function homeDoor(lot, at, s, cell, { trim, colour }) {
 export function shopfront(lot, at, s, cell, { trim, doorColour }) {
   const fw = at.fw;
   const use = (name) => select(lot.is('use', USES, name), 1, 0);
-  const trading = max(max(use('shop'), use('food')), use('late')).toVar();
-  const { shop, x, wide, doorX, hasDoor } = cell.unit;
+  const { shop, rank, x, wide, doorX, hasDoor } = cell.unit;
+  const look = lookIn(lot, rank);
+  const { trading } = look;
   const id = vec2(at.house.add(shop.mul(7.3)), 2.2).toVar();
   const a = rnd(id.x, 13.3).toVar();
   const b = rnd(id.x, 29.7).toVar();
@@ -127,7 +116,7 @@ export function shopfront(lot, at, s, cell, { trim, doorColour }) {
   const band = lot.num('shopBand', 0.01).toVar();
   const riser = mix(lot.num('riser', 0.01), 0.25, use('lobby')).toVar();
   const half = wide.mul(0.5).toVar();
-  const own = mix(pickOf(a, paints), doorColour, step(shop, 0.5));
+  const own = mix(look.paint, doorColour, look.first);
   const quiet = mix(trim.mul(0.55), rgb('#33383a'), 0.55);
   const paint = mix(quiet, own, trading).mul(at.noise.z.mul(0.3).add(0.78)).toVar();
   const y = at.y;
@@ -142,21 +131,14 @@ export function shopfront(lot, at, s, cell, { trim, doorColour }) {
   const grime = smoothstep(0.5, 0, y.sub(at.noise.x.mul(0.35))).mul(front);
   lay(s, rgb('#5d564c'), grime.mul(0.5), { rough: 0.95 });
 
-  const signed = trading.mul(step(0.08, b)).toVar();
-  const board = inBox(x, y, half.negate().add(0.16), half.sub(0.16), head.add(0.12), band.sub(0.08), fw).mul(signed);
-  const light = step(0.72, fract(a.mul(7.1)));
-  const boardColour = mix(paint.mul(0.62), rgb('#cdbf9f'), light);
-  const ink = mix(mix(rgb('#dcc68c'), rgb('#ece4d0'), step(0.5, fract(b.mul(5.3)))), rgb('#4a2420'), light);
-  const word = shopSign(
-    x,
-    y.sub(head.add(0.12)),
-    wide.sub(0.7),
-    band.sub(head).sub(0.2),
-    fract(a.mul(3.3).add(b)),
-    fw,
-  ).mul(board);
+  const board = inBox(x, y, half.negate().add(0.16), half.sub(0.16), head.add(0.12), band.sub(0.08), fw)
+    .mul(trading)
+    .toVar();
+  const aged = at.noise.y.mul(0.24).add(0.84).toVar();
+  const boardColour = mix(paint.mul(0.86), look.board.mul(aged), look.boarded);
   lay(s, boardColour, board, { rough: 0.6 });
-  lay(s, ink, word, { rough: 0.5 });
+  const rule = inBox(x, y, half.negate().add(0.24), half.sub(0.24), head.add(0.17), band.sub(0.13), fw);
+  lay(s, look.ink.mul(aged), board.mul(look.boarded).mul(not(rule)).mul(0.7), { rough: 0.5 });
   const lip = inBox(x, y, half.negate(), half, band.sub(0.04), band.add(0.1), fw);
   s.colour.mulAssign(not(inBox(x, y, half.negate(), half, band.sub(0.22), band.sub(0.04), fw).mul(0.42)));
   lay(s, paint.mul(0.8), lip, { rough: 0.6, tilt: vec2(0, 0.35) });
@@ -174,10 +156,10 @@ export function shopfront(lot, at, s, cell, { trim, doorColour }) {
   const transom = not(cover(py, head.sub(0.52), head.sub(0.46), fw.y));
   const lights = mix(1, pulse(px.div(0.36), 0.06, 0.94, fw.x.div(0.36)), step(head.sub(0.5), py));
   const pane = hole.mul(seen).mul(posts).mul(transom).mul(lights).toVar();
-  const always = max(use('late'), max(use('lobby').mul(0.6), use('station')));
+  const always = max(look.awake, max(use('lobby').mul(0.6), use('station')));
   const lit = max(always, not(glow.late).mul(step(0.12, b)).mul(0.9));
   const shut = trading
-    .mul(not(use('late')))
+    .mul(not(look.awake))
     .mul(step(0.55, fract(b.mul(9.7))))
     .mul(glow.late)
     .toVar();

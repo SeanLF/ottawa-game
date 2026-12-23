@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { layoutOf, openings, shopsOf, signature, USES, unitsOf } from '../site/js/core/facade.js';
+import { fasciasOf, layoutOf, openings, pointOn, shopsOf, signature, USES, unitsOf } from '../site/js/core/facade.js';
 
 const fabrics = JSON.parse(readFileSync(new URL('../site/plan/fabrics.json', import.meta.url), 'utf8'));
 const LOTS = 200;
@@ -13,6 +13,8 @@ function street(f) {
     z: make((i) => Math.floor(i / 20) * 40.5),
     l: make((i) => 5 + ((i * 7) % 27) / 2),
     d: make((i) => 7 + ((i * 5) % 13)),
+    sin: make((i) => Math.sin(i)),
+    cos: make((i) => Math.cos(i)),
     seed: make((i) => (i * 37) % 256),
     fabric: make(() => f),
     floors: make((i) => low + (i % (high - low + 1))),
@@ -113,6 +115,20 @@ describe('building layout', () => {
         expect(doors.filter(({ shop }) => shop === undefined).length + (b.floors === 1 ? 1 : 0)).toBeGreaterThan(0);
       for (const { shop } of shopsOf(b)) expect(doors.filter((d) => d.shop === shop).length, b.use).toBe(1);
     }
+  });
+
+  it('each fascia hangs on its own shop, and a point on a wall sits on that wall', () => {
+    for (const { lots } of cases)
+      for (const [i, b] of layouts(lots).entries())
+        for (const { side, u, width, rank, y, height } of fasciasOf(b)) {
+          expect(b.sides[side].face).toBe('front');
+          expect(rank).toBeLessThan(Math.max(1, shopsOf(b).length));
+          expect([u - width / 2 >= 0, u + width / 2 <= b.sides[side].width]).toEqual([true, true]);
+          expect(y + height).toBeLessThan(b.ground);
+          const p = pointOn(lots, i, b, side, u, 0.1);
+          const [dx, dz] = [p.x - lots.x[i], p.z - lots.z[i]];
+          expect(dx * p.nx + dz * p.nz).toBeCloseTo(b.sides[(side + 1) % 4].width / 2 + 0.1, 3);
+        }
   });
 
   it('every bent-timber fabric puts at least one rib group on its front', () => {

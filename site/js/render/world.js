@@ -21,7 +21,7 @@ import { uClock, uFall, uSnow, uSpring } from './uniforms.js';
 
 const SEASONS = { spring: [0, 0, 1], summer: [0, 0, 0], autumn: [0, 1, 0], winter: [1, 0, 0] };
 
-export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say }) {
+export async function makeWorld({ G, HL, D, L, fabrics, trades, plan, stage, phone, say }) {
   const { scene } = stage;
   const { blocks: B, lots, tree } = plan;
   const add = (...parts) => {
@@ -41,7 +41,7 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say 
   const airport = add(makeAirport(G.aero));
 
   await say(`Building ${G.stats.lots.toLocaleString('en-CA')} buildings`, 64);
-  add(makeBuildings(lots, fabrics));
+  add(makeBuildings(lots, fabrics, { trades, places: G.hubs }));
   const landmarks = add(makeLandmarks(L));
 
   await say('Planting the trees', 74);

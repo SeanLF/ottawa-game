@@ -3,32 +3,6 @@ import * as THREE from 'three/webgpu';
 import { rgb } from '../tsl.js';
 import { cover, inBox, not, pickOf, rnd } from './frame.js';
 
-const NAMES = [
-  ['Boulangerie du Coin', 'Corner Bakery'],
-  ['Épicerie Rideau', 'Grocery'],
-  ['Shawarma du Marché', 'Market Shawarma'],
-  ['Librairie Usagée', 'Used Books'],
-  ['Vélos et Pièces', 'Bicycle Repair'],
-  ['Cordonnerie', 'Shoe Repair'],
-  ['Phở Somerset', 'Soupes et Nouilles'],
-  ['Quincaillerie', 'Hardware'],
-  ['Fromagerie', 'Cheese and Milk'],
-  ['Café du Canal', 'Coffee, Skates Sharpened'],
-  ['Tricots et Laine', 'Yarn and Mitts'],
-  ['Barbier', 'Barber'],
-  ['Disques Outaouais', 'Records'],
-  ['Pharmacie', 'Drugs and Sundries'],
-  ['Fleurs', 'Cut Flowers'],
-  ['Poissonnerie', 'Fish and Ice'],
-  ['Atelier de Bois', 'Wood Shop'],
-  ['Dépanneur', 'Open Late'],
-  ['Crêpes et Galettes', 'Pancakes All Day'],
-  ['Buanderie', 'Laundry and Tea'],
-  ['Papeterie', 'Paper and Ink'],
-  ['Couture', 'Mending and Tailor'],
-  ['Friperie', 'Second Hand'],
-  ['Boucherie', 'Butcher'],
-];
 const WALL_SIGNS = [
   ['FARINE', 'Moulins de la Chaudière  ·  Flour'],
   ['BOIS & CHARBON', 'Wood and coal, delivered daily'],
@@ -39,7 +13,7 @@ const WALL_SIGNS = [
   ['GLACE', 'River ice, cut in January'],
   ['CANOTS', 'Canoes built and patched'],
 ];
-const ROWS = 32;
+const ROWS = 8;
 const SIZE = [1024, 64];
 
 let atlas = null;
@@ -52,21 +26,8 @@ function letters() {
   ink.fillStyle = '#fff';
   ink.textAlign = 'center';
   ink.textBaseline = 'middle';
-  const faces = [
-    'Georgia, serif',
-    'Futura, Avenir, sans-serif',
-    'Copperplate, Georgia, serif',
-    'Rockwell, Georgia, serif',
-  ];
-  NAMES.forEach(([french, english], i) => {
-    const y = i * SIZE[1];
-    ink.font = `700 40px ${faces[i % faces.length]}`;
-    ink.fillText(french, 512, y + 24, 900);
-    ink.font = `400 17px ${faces[(i + 1) % faces.length]}`;
-    ink.fillText(english, 512, y + 53, 900);
-  });
   WALL_SIGNS.forEach(([word, line], i) => {
-    const y = (NAMES.length + i) * SIZE[1];
+    const y = i * SIZE[1];
     ink.font = '700 46px Rockwell, Georgia, serif';
     ink.fillText(word, 512, y + 24, 960);
     ink.font = '400 17px Futura, Avenir, sans-serif';
@@ -87,17 +48,6 @@ function lettering(row, u, v, fw) {
     .mul(not(smoothstep(3, 5, level)));
 }
 
-export function shopSign(x, y, wide, high, pick, fw) {
-  const long = min(wide.mul(1.7), high.mul(17));
-  const tall = long.div(16);
-  return lettering(
-    floor(pick.mul(NAMES.length)),
-    x.div(long).add(0.5),
-    y.sub(high.mul(0.5)).div(tall).add(0.5),
-    fw.div(vec2(long, tall)),
-  );
-}
-
 export function ghostSign(at, high, noise) {
   const pick = rnd(at.seed, 61.3);
   const wide = min(at.w.sub(1.6), 11).max(0.5);
@@ -107,7 +57,7 @@ export function ghostSign(at, high, noise) {
   const board = inBox(x, y, wide.mul(-0.5), wide.mul(0.5), float(0), tall, at.fw);
   const inner = inBox(x, y, wide.mul(-0.5).add(0.14), wide.mul(0.5).sub(0.14), float(0.14), tall.sub(0.14), at.fw);
   const word = lettering(
-    floor(pick.mul(WALL_SIGNS.length)).add(NAMES.length),
+    floor(pick.mul(WALL_SIGNS.length)),
     x.div(wide).mul(0.44).add(0.5),
     y.div(tall).sub(0.5).mul(1.25).add(0.5),
     at.fw.div(vec2(wide.div(0.44), tall)),

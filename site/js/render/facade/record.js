@@ -15,6 +15,7 @@ import {
   WALLS,
   WINDOWS,
 } from '../../core/facade.js';
+import { packLooks, toneOf } from './looks.js';
 
 const sideFields = (name, bits, read) => [0, 1, 2, 3].map((s) => [`${name}${s}`, bits, (b) => read(b.sides[s])]);
 const hexes = new Map();
@@ -29,6 +30,8 @@ const index = (list, read) => {
 };
 
 const FIELDS = [
+  ['looks', 32, (b, shops) => packLooks(shops, b.seed)],
+  ['tone', 4, (b) => toneOf(b.seed)],
   ...['wall', 'trim', 'door', 'roof', 'base', 'top'].map(colour),
   ['shopHead', 9, (b) => b.shop.head * 100],
   ['shopBand', 9, (b) => b.shop.band * 100],
@@ -93,13 +96,14 @@ for (const [name, bits] of FIELDS) {
 }
 const plan = FIELDS.map(([name, bits, read]) => ({ ...slots.get(name), most: 2 ** bits - 1, read }));
 
-export function packLots(lots, fabrics, from, n, cx, cz) {
+export function packLots({ lots, fabrics, trades, names }, from, n, cx, cz) {
   const floats = new Float32Array(n * FLOATS);
   const words = new Uint32Array(n * WORDS);
   let tallest = 0;
   for (let i = 0; i < n; i++) {
     const lot = from + i;
     const b = layoutOf(lots, lot, fabrics);
+    const shops = names.tradesIn(lots, lot, b).map((t) => trades[t]);
     const o = i * FLOATS;
     floats[o] = lots.x[lot] - cx;
     floats[o + 1] = lots.z[lot] - cz;
@@ -119,7 +123,7 @@ export function packLots(lots, fabrics, from, n, cx, cz) {
     floats[o + 15] = (b.seed % 65521) / 65521;
     tallest = Math.max(tallest, b.eaves + b.roof.rise);
     for (const { word, shift, most, read } of plan)
-      words[i * WORDS + word] |= Math.max(0, Math.min(most, Math.round(read(b)))) << shift;
+      words[i * WORDS + word] |= Math.max(0, Math.min(most, Math.round(read(b, shops)))) << shift;
   }
   return { floats, words, tallest };
 }

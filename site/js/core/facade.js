@@ -69,6 +69,7 @@ import { chance, choose } from './lots.js';
  * @property {{ lintel: Lintel, cap: Cap, quoins: boolean, courses: boolean, patch: boolean, attic: boolean, party: Party }} detail
  * @property {number} wear
  */
+/** @typedef {{ side: number, rank: number, u: number, y: number, width: number, height: number }} Fascia */
 /** @typedef {{ kind: 'window' | 'blind' | 'door' | 'shopfront' | 'gate' | 'portal' | 'attic' | 'loggia', u: number, y: number, width: number, height: number, shop?: number }} Opening */
 
 /** @type {Wall[]} */
@@ -340,6 +341,15 @@ export function shopsOf({ sides, plan, use, floors }) {
       return { shop: row * 16 + column, frontage, depth, area: frontage * depth - (floors > 1 ? STAIR : 0) };
     });
   });
+}
+
+/**
+ * @param {Plan} plan
+ * @param {number} shop
+ */
+function rankOf(plan, shop) {
+  const row = shop >> 4;
+  return (row ? plan.front + (row - 1) * plan.middle : 0) + (shop & 15);
 }
 
 /**
@@ -745,6 +755,56 @@ export function openings(b, s) {
   if (b.detail.attic && s === 0)
     out.push({ kind: 'attic', u: side.width / 2, y: b.eaves + 0.3, width: 0.85, height: 1.15 });
   return out;
+}
+
+/**
+ * @param {Layout} b
+ * @returns {Fascia[]}
+ */
+export function fasciasOf(b) {
+  if (!TRADES.has(b.use) && b.use !== 'shared' && b.use !== 'workshop') return [];
+  const { head, band } = b.shop;
+  return b.sides.flatMap(({ face }, side) => {
+    if (face !== 'front') return [];
+    if (b.use === 'workshop') {
+      const [{ door, from, to }] = unitsOf(b, side);
+      const u = door < 0 ? (from + to) / 2 : door;
+      const width = Math.min(6, (Math.min(u - from, to - u) - 0.2) * 2);
+      const y = head + 0.34;
+      return [{ side, rank: 0, u, y, width, height: Math.min(0.62, b.ground - y - 0.12) }];
+    }
+    return groundOpenings(b, side).flatMap(({ kind, u, width, shop = 0 }) => {
+      const rank = rankOf(b.plan, shop);
+      const wide = width + 0.56 - FASCIA * 2;
+      return kind === 'shopfront' && wide > 1.2
+        ? [{ side, rank, u, y: head + 0.12, width: wide, height: band - head - 0.2 }]
+        : [];
+    });
+  });
+}
+
+/**
+ * @param {Pick<Lots, 'x' | 'z' | 'sin' | 'cos'>} lots
+ * @param {number} i
+ * @param {Layout} b
+ * @param {number} side
+ * @param {number} u
+ * @param {number} out
+ * @returns {{ x: number, z: number, nx: number, nz: number }}
+ */
+export function pointOn(lots, i, b, side, u, out) {
+  const along = (u - b.sides[side].width / 2) * (REVERSED[side] ? -1 : 1);
+  const facing = side === 0 || side === 3 ? -1 : 1;
+  const away = facing * (b.sides[(side + 1) % 4].width / 2 + out);
+  const [lx, lz] = side % 2 ? [away, along] : [along, away];
+  const [nx, nz] = side % 2 ? [facing, 0] : [0, facing];
+  const [sin, cos] = [lots.sin[i], lots.cos[i]];
+  return {
+    x: lots.x[i] + lx * cos - lz * sin,
+    z: lots.z[i] + lx * sin + lz * cos,
+    nx: nx * cos - nz * sin,
+    nz: nx * sin + nz * cos,
+  };
 }
 
 export const RULES = { FASCIA, PAIR_SHIFT, MIDDLE_WIDTH, COURT_SCALE, WORKSHOP_SILL };
