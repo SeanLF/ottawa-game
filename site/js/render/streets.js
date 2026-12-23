@@ -28,7 +28,7 @@ export function makeStreetLife({ G, B, lines, ride, edge, folk, cast, phone }) {
   const clear = () => {
     for (const m of crowds) {
       group.remove(m);
-      m.geometry.dispose();
+      m.traverse((o) => o.geometry.dispose());
     }
     crowds = [];
     folk.set([], [], cAt);

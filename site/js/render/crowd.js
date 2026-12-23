@@ -15,14 +15,14 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { COAT, dress, HAT, ink, seedOf } from '../core/wardrobe.js';
-import { unpacked } from './people.js';
+import { SHADOW_LAYER, unpacked } from './people.js';
 import { rgb } from './tsl.js';
 import { cityUniforms, uClock, uNearFolk, uSnow } from './uniforms.js';
 
 const [TOP, SKIN, HAIR, LEFT, RIGHT, ARM_L, ARM_R, WHEEL, FRAME] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 const FRAMES = ['#1f6b5e', '#b8322c', '#23577d', '#e0a02f', '#2c2f38', '#d8d2c4'].map(ink);
 
-function figure(bike) {
+function figure(bike, shade) {
   const [P, N, K] = [[], [], []];
   const add = (geometry, part) => {
     const g = geometry.index ? geometry.toNonIndexed() : geometry;
@@ -38,6 +38,18 @@ function figure(bike) {
     add(g.applyQuaternion(turn).translate(...a.add(b).multiplyScalar(0.5)), part);
   };
   const up = bike ? 0.2 : 0;
+  const close = () => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+    g.setAttribute('part', new THREE.Float32BufferAttribute(K, 1));
+    return g;
+  };
+  if (shade) {
+    limb([0, 1.7 + up, 0], [0, 0.03, 0], 0.17, 0.12, 3, TOP);
+    if (bike) limb([0, 0.68, 0.9], [0, 0.68, -0.9], 0.3, 0.3, 3, FRAME);
+    return close();
+  }
   const lean = bike ? 0.16 : 0;
   add(
     new THREE.CylinderGeometry(0.21, 0.17, 0.58, 5, 1)
@@ -74,14 +86,11 @@ function figure(bike) {
     limb([-0.21, 1.42, 0], [-0.26, 0.84, 0], 0.055, 0.035, 3, ARM_L);
     limb([0.21, 1.42, 0], [0.26, 0.84, 0], 0.055, 0.035, 3, ARM_R);
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-  g.setAttribute('part', new THREE.Float32BufferAttribute(K, 1));
-  return g;
+  return close();
 }
 
 const FIGURES = [figure(false), figure(true)];
+const SHADES = [figure(false, true), figure(true, true)];
 
 function crowdMaterial() {
   const m = new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.85 });
@@ -168,15 +177,17 @@ export function crowd(segs, bike, cast) {
     );
     around.expandByPoint(new THREE.Vector3(ax, 0, az)).expandByPoint(new THREE.Vector3(bx, 0, bz));
   }
-  const g = new THREE.InstancedBufferGeometry();
-  const shape = FIGURES[bike ? 1 : 0];
-  for (const k of ['position', 'normal', 'part']) g.setAttribute(k, shape.attributes[k]);
-  g.setAttribute('aS', new THREE.InstancedBufferAttribute(a, 4));
-  g.setAttribute('aQ', new THREE.InstancedBufferAttribute(b, 4));
-  g.setAttribute('aInk', new THREE.InstancedBufferAttribute(inks, 4));
-  g.instanceCount = n;
-  g.boundingSphere = around.getBoundingSphere(new THREE.Sphere());
-  const m = new THREE.Mesh(g, CM);
-  m.castShadow = true;
-  return m;
+  const each = { aS: a, aQ: b, aInk: inks };
+  for (const k in each) each[k] = new THREE.InstancedBufferAttribute(each[k], 4);
+  const [m, shade] = [FIGURES, SHADES].map((shapes) => {
+    const g = new THREE.InstancedBufferGeometry();
+    const all = { ...shapes[bike ? 1 : 0].attributes, ...each };
+    for (const k in all) g.setAttribute(k, all[k]);
+    g.instanceCount = n;
+    g.boundingSphere = around.getBoundingSphere(new THREE.Sphere());
+    return new THREE.Mesh(g, CM);
+  });
+  shade.castShadow = true;
+  shade.layers.set(SHADOW_LAYER);
+  return m.add(shade);
 }
