@@ -1,0 +1,4876 @@
+[
+  {
+    "id": "stone-plank",
+    "sheet": "benches",
+    "name": "Plank on limestone",
+    "size_m": [1.35, 0.408, 0.465],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.22, 0.32, 0.37],
+        "at_m": [0.12, 0.053, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Square stone foot."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.22, 0.32, 0.37],
+        "at_m": [1.01, 0.053, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Square stone foot."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.35, 0.39, 0.095],
+        "at_m": [0, 0.018, 0.37],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Seat plank."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.34, 0.025, 0.065],
+        "at_m": [0.81, 0, 0.385],
+        "material": "new spruce",
+        "hex": "#c39d69",
+        "note": "Bolted edge splice."
+      }
+    ],
+    "winter": "Brush snow off by hand.",
+    "wear": "Pale splice on the front edge.",
+    "varies": [
+      "seat length",
+      "stone grain",
+      "splice position"
+    ],
+    "where": {
+      "place": "Door-facing furniture strip",
+      "per_100_m": 1.2
+    }
+  },
+  {
+    "id": "rib-bench",
+    "sheet": "benches",
+    "name": "Bent-rib bench",
+    "size_m": [1.37, 0.68, 1.02],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.115, 0.018],
+        "at_m": [0, 0, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Mount plate."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.115, 0.018],
+        "at_m": [0, 0.565, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Mount plate."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.08, 0.62, 0.61],
+        "at_m": [0.025, 0, 0.018],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Side arm, bowed front leg to back upright in depth-height plane. Strip 0.045 m. Centreline radius 0.34 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.06, 0.12500000000000006, 1.002],
+        "at_m": [0.035, 0.525, 0.018],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Back upright. Square section 0.06 m. Centreline from 0.03, 0.095, 0.03 to 0.03, 0.03, 0.972 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.115, 0.018],
+        "at_m": [1.24, 0, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Mount plate."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.115, 0.018],
+        "at_m": [1.24, 0.565, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Mount plate."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.08, 0.62, 0.61],
+        "at_m": [1.265, 0, 0.018],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Side arm, bowed front leg to back upright in depth-height plane. Strip 0.045 m. Centreline radius 0.34 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.06, 0.12500000000000006, 1.002],
+        "at_m": [1.275, 0.525, 0.018],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Back upright. Square section 0.06 m. Centreline from 0.03, 0.095, 0.03 to 0.03, 0.03, 0.972 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.29, 0.49, 0.09],
+        "at_m": [0.04, 0.065, 0.39],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Seat. Score front-to-back plank joints in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.27, 0.065, 0.04],
+        "at_m": [0.065, 0.555, 0.56],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Back bearer."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.133, 0.07, 0.44],
+        "at_m": [0.08, 0.53, 0.56],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Back slat."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.133, 0.07, 0.44],
+        "at_m": [0.218, 0.53, 0.56],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Back slat."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.133, 0.07, 0.44],
+        "at_m": [0.356, 0.53, 0.56],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Back slat."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.133, 0.07, 0.44],
+        "at_m": [0.494, 0.53, 0.56],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Back slat."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.133, 0.07, 0.44],
+        "at_m": [0.632, 0.53, 0.56],
+        "material": "new spruce",
+        "hex": "#c39d69",
+        "note": "Back slat."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.133, 0.07, 0.44],
+        "at_m": [0.77, 0.53, 0.56],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Back slat."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.133, 0.07, 0.44],
+        "at_m": [0.908, 0.53, 0.56],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Back slat."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.133, 0.07, 0.44],
+        "at_m": [1.046, 0.53, 0.56],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Back slat."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.133, 0.07, 0.44],
+        "at_m": [1.184, 0.53, 0.56],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Back slat."
+      }
+    ],
+    "winter": "Leave a gap beneath the seat for clearing.",
+    "wear": "Seat edge polished by coats.",
+    "varies": [
+      "slat colour",
+      "arm finish",
+      "back tilt"
+    ],
+    "where": {
+      "place": "Door-facing furniture strip",
+      "per_100_m": 0.8
+    }
+  },
+  {
+    "id": "long-table",
+    "sheet": "benches",
+    "name": "Long table with two benches",
+    "size_m": [2.08, 1.605, 0.92],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.124, 0.2739999999999999, 0.892],
+        "at_m": [0.108, 0.373, 0],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Splayed trestle leg. Square section 0.124 m. Centreline from 0.062, 0.062, 0.062 to 0.062, 0.212, 0.83 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.124, 0.2739999999999999, 0.892],
+        "at_m": [0.108, 0.863, 0],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Splayed trestle leg. Square section 0.124 m. Centreline from 0.062, 0.212, 0.062 to 0.062, 0.062, 0.83 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.16, 0.86, 0.12],
+        "at_m": [0.09, 0.325, 0.32],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Trestle cross brace."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.13, 0.39],
+        "at_m": [0.105, 0, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Bench leg."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.13, 0.39],
+        "at_m": [0.105, 1.38, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Bench leg."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.124, 0.2739999999999999, 0.892],
+        "at_m": [1.738, 0.373, 0],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Splayed trestle leg. Square section 0.124 m. Centreline from 0.062, 0.062, 0.062 to 0.062, 0.212, 0.83 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.124, 0.2739999999999999, 0.892],
+        "at_m": [1.738, 0.863, 0],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Splayed trestle leg. Square section 0.124 m. Centreline from 0.062, 0.212, 0.062 to 0.062, 0.062, 0.83 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.16, 0.86, 0.12],
+        "at_m": [1.72, 0.325, 0.32],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Trestle cross brace."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.13, 0.39],
+        "at_m": [1.735, 0, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Bench leg."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.13, 0.39],
+        "at_m": [1.735, 1.38, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Bench leg."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.02, 0.2, 0.08],
+        "at_m": [0, 0.025, 0.39],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Bench seat, two boards in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.02, 0.2, 0.08],
+        "at_m": [0, 1.405, 0.39],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Bench seat, two boards in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.08, 0.18, 0.09],
+        "at_m": [0, 0.395, 0.83],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Tabletop plank."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.08, 0.18, 0.09],
+        "at_m": [0, 0.575, 0.83],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Tabletop plank."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.08, 0.18, 0.09],
+        "at_m": [0, 0.755, 0.83],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Tabletop plank."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.08, 0.18, 0.09],
+        "at_m": [0, 0.935, 0.83],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Tabletop plank."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.35, 0.025, 0.07],
+        "at_m": [0.38, 0.373, 0.835],
+        "material": "new spruce",
+        "hex": "#c39d69",
+        "note": "Front edge patch."
+      }
+    ],
+    "winter": "Leave both ends clear of ploughed snow.",
+    "wear": "New patch and dark end straps.",
+    "varies": [
+      "top length",
+      "spruce tone",
+      "strap finish"
+    ],
+    "where": {
+      "place": "Commons court edge",
+      "per_100_m": 0.35
+    }
+  },
+  {
+    "id": "tree-ring",
+    "sheet": "benches",
+    "name": "Tree ring bench",
+    "size_m": [1.8, 1.8, 0.52],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.13, 0.43],
+        "at_m": [1.535, 0.835, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Square seat support."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.13, 0.43],
+        "at_m": [1.32997, 1.32997, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Square seat support."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.13, 0.43],
+        "at_m": [0.835, 1.535, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Square seat support."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.13, 0.43],
+        "at_m": [0.34003, 1.32997, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Square seat support."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.13, 0.43],
+        "at_m": [0.135, 0.835, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Square seat support."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.13, 0.43],
+        "at_m": [0.34003, 0.34003, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Square seat support."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.13, 0.43],
+        "at_m": [0.835, 0.135, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Square seat support."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.13, 0.43],
+        "at_m": [1.32997, 0.34003, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Square seat support."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.8, 1.8, 0.09],
+        "at_m": [0, 0, 0.43],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Seat sector 0 of 8. Same centre. Start at 0 degrees from +width toward +depth, sweep 45 degrees. Inner radius 0.46 m, outer 0.90 m. Four arc steps."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.8, 1.8, 0.09],
+        "at_m": [0, 0, 0.43],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Seat sector 1 of 8. Same centre. Start at 45 degrees from +width toward +depth, sweep 45 degrees. Inner radius 0.46 m, outer 0.90 m. Four arc steps."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.8, 1.8, 0.09],
+        "at_m": [0, 0, 0.43],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Seat sector 2 of 8. Same centre. Start at 90 degrees from +width toward +depth, sweep 45 degrees. Inner radius 0.46 m, outer 0.90 m. Four arc steps."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.8, 1.8, 0.09],
+        "at_m": [0, 0, 0.43],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Seat sector 3 of 8. Same centre. Start at 135 degrees from +width toward +depth, sweep 45 degrees. Inner radius 0.46 m, outer 0.90 m. Four arc steps."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.8, 1.8, 0.09],
+        "at_m": [0, 0, 0.43],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Seat sector 4 of 8. Same centre. Start at 180 degrees from +width toward +depth, sweep 45 degrees. Inner radius 0.46 m, outer 0.90 m. Four arc steps."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.8, 1.8, 0.09],
+        "at_m": [0, 0, 0.43],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Seat sector 5 of 8. Same centre. Start at 225 degrees from +width toward +depth, sweep 45 degrees. Inner radius 0.46 m, outer 0.90 m. Four arc steps."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.8, 1.8, 0.09],
+        "at_m": [0, 0, 0.43],
+        "material": "new spruce",
+        "hex": "#c39d69",
+        "note": "Seat sector 6 of 8. Same centre. Start at 270 degrees from +width toward +depth, sweep 45 degrees. Inner radius 0.46 m, outer 0.90 m. Four arc steps."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.8, 1.8, 0.09],
+        "at_m": [0, 0, 0.43],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Seat sector 7 of 8. Same centre. Start at 315 degrees from +width toward +depth, sweep 45 degrees. Inner radius 0.46 m, outer 0.90 m. Four arc steps."
+      }
+    ],
+    "winter": "Keep salt out of the open tree pit.",
+    "wear": "One bright insert among dark joints.",
+    "varies": [
+      "outer radius",
+      "seat tone",
+      "splice position"
+    ],
+    "where": {
+      "place": "Square edge around a tree pit",
+      "per_100_m": 0.35
+    }
+  },
+  {
+    "id": "warm-slab",
+    "sheet": "benches",
+    "name": "Heated station slab",
+    "size_m": [1.68, 0.508, 0.53],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.27, 0.41, 0.39],
+        "at_m": [0.12, 0.058, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Limestone pier."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.27, 0.41, 0.39],
+        "at_m": [1.27, 0.058, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Limestone pier."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.68, 0.49, 0.14],
+        "at_m": [0, 0.018, 0.39],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Heated limestone seat."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.43, 0.025, 0.055],
+        "at_m": [0.66, 0, 0.43],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Bolted access plate."
+      }
+    ],
+    "winter": "Low heat clears the seat. Clear meltwater at the feet.",
+    "wear": "Dark replacement face plate.",
+    "varies": [
+      "slab length",
+      "stone tint",
+      "plate finish"
+    ],
+    "where": {
+      "place": "Station waiting edge",
+      "per_100_m": 0.3
+    }
+  },
+  {
+    "id": "iron-hoop",
+    "sheet": "bikes",
+    "name": "Iron bicycle hoop",
+    "size_m": [0.63, 0.13, 0.806],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.13, 0.016],
+        "at_m": [0, 0, 0],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Square bolted plate."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.13, 0.016],
+        "at_m": [0.49, 0, 0],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Square bolted plate."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.546, 0.06, 0.79],
+        "at_m": [0.042, 0.035, 0.016],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Inverted U in width-height plane, full-height legs, crown centreline radius 0.2505 m, tube 0.045 m."
+      }
+    ],
+    "winter": "Clear snow inside the hoop.",
+    "wear": "Bare steel at chain height.",
+    "varies": [
+      "hoop width",
+      "paint tone",
+      "foot plate finish"
+    ],
+    "where": {
+      "place": "Furniture strip outside the cycle lane",
+      "per_100_m": 3
+    }
+  },
+  {
+    "id": "slotted-beam",
+    "sheet": "bikes",
+    "name": "Slotted timber bicycle beam",
+    "size_m": [1.04, 0.288, 0.34],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.27, 0.09],
+        "at_m": [0.06, 0.009, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Timber sleeper."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.27, 0.09],
+        "at_m": [0.84, 0.009, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Timber sleeper."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.04, 0.27, 0.12],
+        "at_m": [0, 0.009, 0.09],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Continuous lower beam."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.12, 0.27, 0.12],
+        "at_m": [0, 0.009, 0.21],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Raised block. The gaps form five slots."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.12, 0.27, 0.12],
+        "at_m": [0.166, 0.009, 0.21],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Raised block. The gaps form five slots."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.12, 0.27, 0.12],
+        "at_m": [0.332, 0.009, 0.21],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Raised block. The gaps form five slots."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.12, 0.27, 0.12],
+        "at_m": [0.498, 0.009, 0.21],
+        "material": "new spruce",
+        "hex": "#c39d69",
+        "note": "Raised block. The gaps form five slots."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.12, 0.27, 0.12],
+        "at_m": [0.664, 0.009, 0.21],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Raised block. The gaps form five slots."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.12, 0.27, 0.12],
+        "at_m": [0.83, 0.009, 0.21],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Raised block. The gaps form five slots."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.065, 0.288, 0.24],
+        "at_m": [0.024, 0, 0.1],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "End wrap strap."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.065, 0.288, 0.24],
+        "at_m": [0.95, 0, 0.1],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "End wrap strap."
+      }
+    ],
+    "winter": "Pick ice out of the slots.",
+    "wear": "Wheel rub darkens the notch walls.",
+    "varies": [
+      "slot pitch",
+      "wood tone",
+      "end strap colour"
+    ],
+    "where": {
+      "place": "Lane furniture strip",
+      "per_100_m": 1
+    }
+  },
+  {
+    "id": "five-dock",
+    "sheet": "bikes",
+    "name": "Five-bike share dock",
+    "size_m": [2.88, 0.29, 0.675],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [2.88, 0.29, 0.035],
+        "at_m": [0, 0, 0],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Continuous ground plate."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.23, 0.24, 0.64],
+        "at_m": [0.12, 0.025, 0.035],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Dock pedestal. Front contact face is at depth zero side."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.18, 0.039, 0.1],
+        "at_m": [0.145, 0.012, 0.55],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Removable end cover."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.23, 0.24, 0.64],
+        "at_m": [0.71, 0.025, 0.035],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Dock pedestal. Front contact face is at depth zero side."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.18, 0.039, 0.1],
+        "at_m": [0.735, 0.012, 0.55],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Removable end cover."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.23, 0.24, 0.64],
+        "at_m": [1.3, 0.025, 0.035],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Dock pedestal. Front contact face is at depth zero side."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.18, 0.039, 0.1],
+        "at_m": [1.325, 0.012, 0.55],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Removable end cover."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.23, 0.24, 0.64],
+        "at_m": [1.89, 0.025, 0.035],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Dock pedestal. Front contact face is at depth zero side."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.18, 0.039, 0.1],
+        "at_m": [1.915, 0.012, 0.55],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Removable end cover."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.23, 0.24, 0.64],
+        "at_m": [2.48, 0.025, 0.035],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Dock pedestal. Front contact face is at depth zero side."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.18, 0.039, 0.1],
+        "at_m": [2.505, 0.012, 0.55],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Removable end cover."
+      }
+    ],
+    "winter": "Brush snow off the pedestals and wheel line.",
+    "wear": "Orange covers scratched by forks.",
+    "varies": [
+      "head paint",
+      "base finish",
+      "dock spacing"
+    ],
+    "where": {
+      "place": "Station square or street furniture strip",
+      "per_100_m": 0.33
+    }
+  },
+  {
+    "id": "rib-rack",
+    "sheet": "bikes",
+    "name": "Bent-rib cycle canopy",
+    "size_m": [3.04, 1.86, 2.78],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.31, 0.31, 0.58],
+        "at_m": [0.1, 0.08, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pier."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.2, 0.2, 0.12],
+        "at_m": [0.155, 0.135, 0.56],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Rib shoe."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.2, 0.755, 1.55],
+        "at_m": [0.155, 0.135, 0.67],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Mirrored bent cedar shoulder in depth-height plane. Stock 0.14 m. Lower end on stone shoe, top meets eave rail. Centreline radius 0.82 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.31, 0.31, 0.58],
+        "at_m": [0.1, 1.43, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pier."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.2, 0.2, 0.12],
+        "at_m": [0.155, 1.485, 0.56],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Rib shoe."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.2, 0.755, 1.55],
+        "at_m": [0.155, 0.93, 0.67],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Mirrored bent cedar shoulder in depth-height plane. Stock 0.14 m. Lower end on stone shoe, top meets eave rail. Centreline radius 0.82 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.31, 0.31, 0.58],
+        "at_m": [2.6, 0.08, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pier."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.2, 0.2, 0.12],
+        "at_m": [2.655, 0.135, 0.56],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Rib shoe."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.2, 0.755, 1.55],
+        "at_m": [2.655, 0.135, 0.67],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Mirrored bent cedar shoulder in depth-height plane. Stock 0.14 m. Lower end on stone shoe, top meets eave rail. Centreline radius 0.82 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.31, 0.31, 0.58],
+        "at_m": [2.6, 1.43, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pier."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.2, 0.2, 0.12],
+        "at_m": [2.655, 1.485, 0.56],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Rib shoe."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.2, 0.755, 1.55],
+        "at_m": [2.655, 0.93, 0.67],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Mirrored bent cedar shoulder in depth-height plane. Stock 0.14 m. Lower end on stone shoe, top meets eave rail. Centreline radius 0.82 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [3.04, 0.19, 0.13],
+        "at_m": [0, 0.09, 2.16],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Eave rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [3.04, 0.19, 0.13],
+        "at_m": [0, 1.6, 2.16],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Eave rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [3.04, 0.93, 0.5],
+        "at_m": [0, 0, 2.28],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Roof skin, 0.04 m thick. Rise 0.46 m from front eave to ridge."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [3.04, 0.93, 0.5],
+        "at_m": [0, 0.93, 2.28],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Roof skin, 0.04 m thick. Rise 0.46 m from back eave to ridge."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.38, 0.06, 0.72],
+        "at_m": [0.49, 0.47, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Inverted U in width-height plane, full-height legs, crown centreline radius 0.1675 m, tube 0.045 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.38, 0.06, 0.72],
+        "at_m": [1, 0.47, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Inverted U in width-height plane, full-height legs, crown centreline radius 0.1675 m, tube 0.045 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.38, 0.06, 0.72],
+        "at_m": [1.51, 0.47, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Inverted U in width-height plane, full-height legs, crown centreline radius 0.1675 m, tube 0.045 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.38, 0.06, 0.72],
+        "at_m": [2.02, 0.47, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Inverted U in width-height plane, full-height legs, crown centreline radius 0.1675 m, tube 0.045 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.12, 1.58, 0.09],
+        "at_m": [1.45, 0.1, 2.17],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Tie under the roof for the light."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.15, 0.15, 0.1],
+        "at_m": [1.44, 0.82, 2.12],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Hanging shade."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.08, 0.08, 0.072],
+        "at_m": [1.475, 0.855, 2.05],
+        "material": "amber diffuser",
+        "hex": "#e4ac61",
+        "note": "Visible lens beneath shade."
+      }
+    ],
+    "light": {
+      "height_m": 2.05,
+      "colour_k": 2700,
+      "shielded": false
+    },
+    "winter": "Roof sheds toward the furniture strip.",
+    "wear": "One rib bright at a splice.",
+    "varies": [
+      "rib tone",
+      "roof pitch",
+      "hoop spacing"
+    ],
+    "where": {
+      "place": "Cycle-street parking bay",
+      "per_100_m": 0.18
+    }
+  },
+  {
+    "id": "cargo-repair",
+    "sheet": "bikes",
+    "name": "Cargo bike repair bay",
+    "size_m": [3.05, 1.96, 3.39],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.29, 0.29, 0.48],
+        "at_m": [0.08, 0.01, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pier."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.16, 0.16, 1.88],
+        "at_m": [0.145, 0.075, 0.48],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Timber post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.29, 0.29, 0.48],
+        "at_m": [0.08, 1.62, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pier."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.16, 0.16, 1.88],
+        "at_m": [0.145, 1.685, 0.48],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Timber post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.29, 0.29, 0.48],
+        "at_m": [2.68, 0.01, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pier."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.16, 0.16, 1.88],
+        "at_m": [2.745, 0.075, 0.48],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Timber post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.29, 0.29, 0.48],
+        "at_m": [2.68, 1.62, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pier."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.16, 0.16, 1.88],
+        "at_m": [2.745, 1.685, 0.48],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Timber post."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.49, 0.13, 2.3],
+        "at_m": [0.28, 1.69, 0.05],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Boarded back wall."
+      },
+      {
+        "shape": "box",
+        "size_m": [3.05, 0.19, 0.13],
+        "at_m": [0, 0.075, 2.24],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Eave rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [3.05, 0.19, 0.13],
+        "at_m": [0, 1.67, 2.24],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Eave rail."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [3.05, 0.98, 0.54],
+        "at_m": [0, 0, 2.36],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Roof skin, 0.04 m thick. Rise 0.5 m from front eave to ridge."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [3.05, 0.98, 0.54],
+        "at_m": [0, 0.98, 2.36],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Roof skin, 0.04 m thick. Rise 0.5 m from back eave to ridge."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.67, 0.12, 0.12],
+        "at_m": [0.18, 1.57, 1.63],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Tool rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.055, 0.05, 0.34],
+        "at_m": [1.67, 1.56, 1.31],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Hanging tool. Cut the tool outline in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.055, 0.05, 0.34],
+        "at_m": [1.99, 1.56, 1.31],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Hanging tool. Cut the tool outline in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.055, 0.05, 0.34],
+        "at_m": [2.31, 1.56, 1.31],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Hanging tool. Cut the tool outline in texture."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.31, 0.27, 0.04],
+        "at_m": [2.28, 0.24, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Pump floor plate."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.07, 0.07, 0.89],
+        "at_m": [2.4, 0.34, 0.04],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Pump barrel."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.29, 0.09, 0.055],
+        "at_m": [2.29, 0.33, 0.91],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Pump grip."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.045, 0.05, 1.07],
+        "at_m": [1.74, 0.18, 2.32],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Sign stem fixed at front of roof."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.87, 0.05, 0.055],
+        "at_m": [1.74, 0.18, 3.32],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Sign crossbar."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.022, 0.025, 0.18],
+        "at_m": [2, 0.18, 3.15],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Sign hanger."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.022, 0.025, 0.18],
+        "at_m": [2.5, 0.18, 3.15],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Sign hanger."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.72, 0.065, 0.26],
+        "at_m": [1.88, 0.164, 2.91],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Blank hanging sign."
+      }
+    ],
+    "winter": "Clear a wheel-width strip in front of the pump.",
+    "wear": "Pump handle rubbed smooth.",
+    "varies": [
+      "bay width",
+      "panel tone",
+      "pump paint"
+    ],
+    "where": {
+      "place": "Station square service edge",
+      "per_100_m": 0.17
+    }
+  },
+  {
+    "id": "wall-lamp",
+    "sheet": "lamps",
+    "name": "Wall bracket lamp",
+    "size_m": [1.565, 0.56, 4.08],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.48, 0.44, 3.99],
+        "at_m": [0.025, 0.052, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Narrow limestone wall section. Courses in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.53, 0.49, 0.09],
+        "at_m": [0, 0.027, 3.99],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Coping."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.032, 0.17, 0.73],
+        "at_m": [0.49, 0.192, 3.02],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Wall mounting plate."
+      },
+      {
+        "shape": "cylinder width",
+        "size_m": [0.81, 0.065, 0.065],
+        "at_m": [0.515, 0.243, 3.71],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Horizontal bracket arm."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.73, 0.065, 0.64],
+        "at_m": [0.515, 0.242, 3.1],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Upturned brace beneath arm in width-height plane. Bar 0.035 m. Centreline radius 0.68 m."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.1, 0.1, 0.36],
+        "at_m": [1.235, 0.232, 3.37],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Drop stem."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.56, 0.56, 0.26],
+        "at_m": [1.005, 0, 3.12],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Opaque spun hood, taper to 0.35 of base diameter at top. Open down, no lateral glass."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.2016, 0.2016, 0.014],
+        "at_m": [1.1842, 0.1792, 3.16],
+        "material": "amber diffuser",
+        "hex": "#e4ac61",
+        "note": "Downward optic recessed 0.04 m. Use a narrow beam below horizontal."
+      }
+    ],
+    "light": {
+      "height_m": 3.12,
+      "colour_k": 2700,
+      "shielded": true
+    },
+    "winter": "Keep shade out of roof slide paths.",
+    "wear": "Iron bare at the bolt heads.",
+    "varies": [
+      "reach",
+      "iron finish",
+      "stone tint"
+    ],
+    "where": {
+      "place": "Shopfront wall over frontage strip",
+      "per_100_m": 1.4
+    }
+  },
+  {
+    "id": "cedar-pendant",
+    "sheet": "lamps",
+    "name": "Timber post with copper pendant",
+    "size_m": [1.42, 0.58, 3.97],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.27, 0.27, 3.97],
+        "at_m": [0, 0.163, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Square timber mast."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.04, 0.17, 0.16],
+        "at_m": [0.2, 0.208, 3.68],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Bolted timber arm."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.27, 0.028, 0.12],
+        "at_m": [0.013, 0.147, 3.64],
+        "material": "new spruce",
+        "hex": "#c39d69",
+        "note": "Replacement clamp board."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.82, 0.15, 0.66],
+        "at_m": [0.22, 0.218, 3.08],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Swept knee brace in width-height plane. Stock 0.13 m. Centreline radius 0.73 m."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.1, 0.1, 0.31],
+        "at_m": [1.08, 0.24, 3.39],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Short pendant stem."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.58, 0.58, 0.27],
+        "at_m": [0.84, 0, 3.13],
+        "material": "weathered copper",
+        "hex": "#79543d",
+        "note": "Opaque spun hood, taper to 0.35 of base diameter at top. Open down, no lateral glass."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.20879999999999999, 0.20879999999999999, 0.014],
+        "at_m": [1.0256, 0.1856, 3.17],
+        "material": "amber diffuser",
+        "hex": "#e4ac61",
+        "note": "Downward optic recessed 0.04 m. Use a narrow beam below horizontal."
+      }
+    ],
+    "light": {
+      "height_m": 3.13,
+      "colour_k": 2700,
+      "shielded": true
+    },
+    "winter": "Keep shoe above meltwater.",
+    "wear": "New cedar splice by the top strap.",
+    "varies": [
+      "post tint",
+      "arm reach",
+      "copper patina"
+    ],
+    "where": {
+      "place": "Main street furniture strip",
+      "per_100_m": 1.3
+    }
+  },
+  {
+    "id": "iron-swan",
+    "sheet": "lamps",
+    "name": "Cast iron swan-neck lamp",
+    "size_m": [1.265, 0.58, 4],
+    "parts": [
+      {
+        "shape": "cylinder up",
+        "size_m": [0.43, 0.43, 0.1],
+        "at_m": [0, 0.075, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Foot flange."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.31, 0.31, 0.92],
+        "at_m": [0.06, 0.135, 0.1],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Cast fluted base. Grooves in texture."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.136, 0.136, 2.77],
+        "at_m": [0.147, 0.222, 1.02],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Tapered mast."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.22, 0.22, 0.085],
+        "at_m": [0.105, 0.18, 0.27],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Cast collar."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.22, 0.22, 0.085],
+        "at_m": [0.105, 0.18, 1.01],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Cast collar."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.22, 0.22, 0.085],
+        "at_m": [0.105, 0.18, 3.65],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Cast collar."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.89, 0.086, 0.48],
+        "at_m": [0.16, 0.245, 3.52],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Swan-neck tube in width-height plane, tall left end starts on mast. Right end turns down into the lamp. Tube 0.065 m. Centreline radius 0.43 m."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.09, 0.09, 0.3],
+        "at_m": [0.93, 0.245, 3.49],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Shade collar."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.58, 0.58, 0.26],
+        "at_m": [0.685, 0, 3.24],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Opaque spun hood, taper to 0.35 of base diameter at top. Open down, no lateral glass."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.20879999999999999, 0.20879999999999999, 0.014],
+        "at_m": [0.8706, 0.1856, 3.28],
+        "material": "amber diffuser",
+        "hex": "#e4ac61",
+        "note": "Downward optic recessed 0.04 m. Use a narrow beam below horizontal."
+      }
+    ],
+    "light": {
+      "height_m": 3.24,
+      "colour_k": 2700,
+      "shielded": true
+    },
+    "winter": "Brush grit off the base ledge.",
+    "wear": "Rust marks where paint has chipped.",
+    "varies": [
+      "base profile",
+      "arm radius",
+      "iron paint"
+    ],
+    "where": {
+      "place": "Square edge or wider quay",
+      "per_100_m": 0.9
+    }
+  },
+  {
+    "id": "lane-pendant",
+    "sheet": "lamps",
+    "name": "Lane wire pendant",
+    "size_m": [2.978, 0.555, 3.98],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.23, 0.23, 3.98],
+        "at_m": [0.014, 0.164, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Timber anchor post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.258, 0.258, 0.11],
+        "at_m": [0, 0.15, 3.65],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Eye strap."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.23, 0.23, 3.98],
+        "at_m": [2.734, 0.164, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Timber anchor post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.258, 0.258, 0.11],
+        "at_m": [2.72, 0.15, 3.65],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Eye strap."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [2.56, 0.018, 0.24],
+        "at_m": [0.204, 0.27, 3.48],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Sagging cable across width. Ends high, lowest point in centre. Cable diameter 0.012 m. Centreline radius 3.5 m."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.085, 0.085, 0.19],
+        "at_m": [1.439, 0.235, 3.31],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Pendant hanger."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.555, 0.555, 0.24],
+        "at_m": [1.204, 0, 3.08],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Opaque spun hood, taper to 0.35 of base diameter at top. Open down, no lateral glass."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.1998, 0.1998, 0.014],
+        "at_m": [1.3816, 0.1776, 3.12],
+        "material": "amber diffuser",
+        "hex": "#e4ac61",
+        "note": "Downward optic recessed 0.04 m. Use a narrow beam below horizontal."
+      }
+    ],
+    "light": {
+      "height_m": 3.08,
+      "colour_k": 2700,
+      "shielded": true
+    },
+    "winter": "Set wire ends above the plough route.",
+    "wear": "Weathered eye plates on both poles.",
+    "varies": [
+      "span",
+      "cable sag",
+      "post stain"
+    ],
+    "where": {
+      "place": "Narrow lane furniture strips",
+      "per_100_m": 1
+    }
+  },
+  {
+    "id": "river-amber",
+    "sheet": "lamps",
+    "name": "Low amber river path light",
+    "size_m": [0.58, 0.42, 0.96],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.5, 0.42, 0.25],
+        "at_m": [0, 0, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Limestone foot."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.16, 0.16, 0.055],
+        "at_m": [0.1, 0.12, 0.25],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Iron flange."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.06, 0.06, 0.48],
+        "at_m": [0.15, 0.17, 0.305],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Short upright."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.31, 0.065, 0.24],
+        "at_m": [0.149, 0.169, 0.72],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Downturned hook in width-height plane. Tube 0.038 m. Centreline radius 0.13 m."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.06, 0.065, 0.11],
+        "at_m": [0.4, 0.169, 0.79],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Hood stem."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.29, 0.29, 0.11],
+        "at_m": [0.29, 0.057, 0.69],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Opaque spun hood, taper to 0.35 of base diameter at top. Open down, no lateral glass."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.10439999999999999, 0.10439999999999999, 0.014],
+        "at_m": [0.3828, 0.1498, 0.73],
+        "material": "amber diffuser",
+        "hex": "#e4ac61",
+        "note": "Downward optic recessed 0.04 m. Use a narrow beam below horizontal."
+      }
+    ],
+    "light": {
+      "height_m": 0.69,
+      "colour_k": 2700,
+      "shielded": true
+    },
+    "winter": "Shovel by hand around the stone foot.",
+    "wear": "Patina worn from the shade rim.",
+    "varies": [
+      "stone tint",
+      "hood depth",
+      "arm curvature"
+    ],
+    "where": {
+      "place": "Inland edge of a lit river path",
+      "per_100_m": 2
+    }
+  },
+  {
+    "id": "banded-bollard",
+    "sheet": "edges",
+    "name": "Banded timber bollard",
+    "size_m": [0.304, 0.304, 0.94],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.28, 0.28, 0.94],
+        "at_m": [0.012, 0.012, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Square post with chamfered top."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.304, 0.304, 0.085],
+        "at_m": [0, 0, 0.17],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Flush wraparound strap. Show bolts on faces."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.304, 0.304, 0.085],
+        "at_m": [0, 0, 0.65],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Flush wraparound strap. Show bolts on faces."
+      }
+    ],
+    "winter": "Keep a clear pair at the plough opening.",
+    "wear": "Iron bands nicked at cart height.",
+    "varies": [
+      "post section",
+      "wood tone",
+      "band height"
+    ],
+    "where": {
+      "place": "Lane mouth furniture strip",
+      "per_100_m": 2
+    }
+  },
+  {
+    "id": "stone-planter",
+    "sheet": "edges",
+    "name": "Limestone planter",
+    "size_m": [1.24, 0.8, 0.52],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [1.24, 0.14, 0.52],
+        "at_m": [0, 0, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Long stone wall capped by coping."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.24, 0.14, 0.52],
+        "at_m": [0, 0.66, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Long stone wall capped by coping."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.52, 0.52],
+        "at_m": [0, 0.14, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone end wall."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.52, 0.52],
+        "at_m": [1.1, 0.14, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone end wall."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.96, 0.52, 0.45],
+        "at_m": [0.14, 0.14, 0],
+        "material": "soil and foliage",
+        "hex": "#6c704f",
+        "note": "Soil fill. Dormant planting placed separately."
+      }
+    ],
+    "winter": "Leave dormant stems above the snow.",
+    "wear": "One pale coping block.",
+    "varies": [
+      "length",
+      "stone tint",
+      "plant mix"
+    ],
+    "where": {
+      "place": "Back-lane planting strip",
+      "per_100_m": 4
+    }
+  },
+  {
+    "id": "round-tree-guard",
+    "sheet": "edges",
+    "name": "Round iron tree guard",
+    "size_m": [0.878, 0.86, 1.21],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.104, 0.104, 0.022],
+        "at_m": [0.774, 0.378, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Bolted foot."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.054, 0.054, 1.19],
+        "at_m": [0.799, 0.403, 0.02],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Upright with round finial in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.104, 0.104, 0.022],
+        "at_m": [0.5805, 0.71315, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Bolted foot."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.054, 0.054, 1.19],
+        "at_m": [0.6055, 0.73815, 0.02],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Upright with round finial in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.104, 0.104, 0.022],
+        "at_m": [0.1935, 0.71315, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Bolted foot."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.054, 0.054, 1.19],
+        "at_m": [0.2185, 0.73815, 0.02],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Upright with round finial in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.104, 0.104, 0.022],
+        "at_m": [0, 0.378, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Bolted foot."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.054, 0.054, 1.19],
+        "at_m": [0.025, 0.403, 0.02],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Upright with round finial in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.104, 0.104, 0.022],
+        "at_m": [0.1935, 0.04285, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Bolted foot."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.054, 0.054, 1.19],
+        "at_m": [0.2185, 0.06785, 0.02],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Upright with round finial in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.104, 0.104, 0.022],
+        "at_m": [0.5805, 0.04285, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Bolted foot."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.054, 0.054, 1.19],
+        "at_m": [0.6055, 0.06785, 0.02],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Upright with round finial in texture."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.86, 0.86, 0.055],
+        "at_m": [0.009, 0, 0.27],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Full horizontal strap ring. Outer radius 0.43 m, inner radius 0.38 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.86, 0.86, 0.055],
+        "at_m": [0.009, 0, 1.05],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Full horizontal strap ring. Outer radius 0.43 m, inner radius 0.38 m."
+      }
+    ],
+    "winter": "Clear salt crust from iron feet.",
+    "wear": "Dull paint where bikes lean.",
+    "varies": [
+      "ring diameter",
+      "finial cap",
+      "paint tone"
+    ],
+    "where": {
+      "place": "Tree pit in furniture strip",
+      "per_100_m": 3
+    }
+  },
+  {
+    "id": "three-stream-bin",
+    "sheet": "edges",
+    "name": "Three-stream waste bin",
+    "size_m": [1.25, 0.592, 1.11],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.14, 0.95],
+        "at_m": [0, 0.012, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.14, 0.95],
+        "at_m": [0, 0.452, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.14, 0.95],
+        "at_m": [1.11, 0.012, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.14, 0.95],
+        "at_m": [1.11, 0.452, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Post."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.25, 0.58, 0.08],
+        "at_m": [0, 0.012, 0.13],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Frame and floor."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.25, 0.05, 0.67],
+        "at_m": [0, 0.012, 0.21],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Slatted front or back."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.25, 0.05, 0.67],
+        "at_m": [0, 0.542, 0.21],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Slatted front or back."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.05, 0.58, 0.67],
+        "at_m": [0, 0.012, 0.21],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Slatted end."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.05, 0.58, 0.67],
+        "at_m": [1.2, 0.012, 0.21],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Slatted end."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.36, 0.54, 0.23],
+        "at_m": [0.045, 0.032, 0.88],
+        "material": "patinated copper",
+        "hex": "#54766b",
+        "note": "Sloped hinged plate, up toward back by 0.19 m. Cut a centred 0.17 by 0.1 m hole."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.36, 0.54, 0.23],
+        "at_m": [0.445, 0.032, 0.88],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Sloped hinged plate, up toward back by 0.19 m. Cut a centred 0.17 by 0.1 m hole."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.36, 0.54, 0.23],
+        "at_m": [0.845, 0.032, 0.88],
+        "material": "blue painted steel",
+        "hex": "#516778",
+        "note": "Sloped hinged plate, up toward back by 0.19 m. Cut a centred 0.17 by 0.1 m hole."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.11, 0.018, 0.56],
+        "at_m": [0.83, 0, 0.26],
+        "material": "new spruce",
+        "hex": "#c39d69",
+        "note": "Replacement board."
+      }
+    ],
+    "winter": "Open lids from the cleared side.",
+    "wear": "Pale replacement front board.",
+    "varies": [
+      "lid paint",
+      "slat colour",
+      "bin width"
+    ],
+    "where": {
+      "place": "Market furniture strip",
+      "per_100_m": 1.5
+    }
+  },
+  {
+    "id": "grit-chest",
+    "sheet": "edges",
+    "name": "Grit chest with scoop and shovel",
+    "size_m": [1.385, 1.19, 1.37],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.14, 0.79],
+        "at_m": [0, 0.25, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.14, 0.79],
+        "at_m": [0, 0.84, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.14, 0.79],
+        "at_m": [1.04, 0.25, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.14, 0.79],
+        "at_m": [1.04, 0.84, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Post."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.18, 0.73, 0.075],
+        "at_m": [0, 0.25, 0.12],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Chest floor."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.18, 0.06, 0.56],
+        "at_m": [0, 0.25, 0.19],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Long wall."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.18, 0.06, 0.56],
+        "at_m": [0, 0.92, 0.19],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Long wall."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.06, 0.73, 0.56],
+        "at_m": [0, 0.25, 0.19],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "End wall."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.06, 0.73, 0.56],
+        "at_m": [1.12, 0.25, 0.19],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "End wall."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.06, 0.61, 0.44],
+        "at_m": [0.06, 0.31, 0.195],
+        "material": "canvas",
+        "hex": "#a39170",
+        "note": "Grit fill."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.18, 0.27, 0.64],
+        "at_m": [0, 0.92, 0.73],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Lid propped open. Hinge on back at bottom front edge. 0.045 m thick."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.035, 0.485, 0.3350000000000001],
+        "at_m": [0.0925, 0.5725, 0.6725],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Lid stay. Square section 0.035 m. Centreline from 0.0175, 0.4675, 0.3175 to 0.0175, 0.0175, 0.0175 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.18, 0.045],
+        "at_m": [0.68, 0.48, 0.61],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Scoop blade."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.11499999999999996, 0.19500000000000003, 0.145],
+        "at_m": [0.7525, 0.6125, 0.63],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Scoop handle. Square section 0.035 m. Centreline from 0.0175, 0.0175, 0.0175 to 0.0975, 0.1775, 0.1275 within part."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.32, 0.27, 0.32],
+        "at_m": [0.99, 0, 0],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Shovel blade. Top leans back to chest."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.19500000000000015, 0.44499999999999995, 0.9500000000000001],
+        "at_m": [1.1325, 0.1725, 0.2975],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Shovel shaft. Square section 0.035 m. Centreline from 0.0175, 0.0175, 0.0175 to 0.1775, 0.4275, 0.9325 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.07, 0.09],
+        "at_m": [1.235, 0.57, 1.21],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "D grip with open centre."
+      }
+    ],
+    "winter": "Refill grit after each storm.",
+    "wear": "Shovel worn bright at its edge.",
+    "varies": [
+      "lid angle",
+      "new board position",
+      "shovel colour"
+    ],
+    "where": {
+      "place": "Station or lane service edge",
+      "per_100_m": 0.5
+    }
+  },
+  {
+    "id": "low-fountain",
+    "sheet": "water-and-play",
+    "name": "Drinking fountain with low bowl",
+    "size_m": [0.87, 0.49, 1.18],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.46, 0.43, 0.81],
+        "at_m": [0.02, 0.03, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pedestal."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.49, 0.46, 0.085],
+        "at_m": [0.005, 0.015, 0.3],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Iron band."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.5, 0.49, 0.12],
+        "at_m": [0, 0, 0.81],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Upper basin. Open top. Inset floor halfway down, 0.025 m rim."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.44, 0.35, 0.12],
+        "at_m": [0.43, 0.01, 0.54],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Bracketed low basin. Open top. Inset floor halfway down, 0.025 m rim."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.24, 0.09, 0.05],
+        "at_m": [0.41, 0.12, 0.51],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Lower bowl bracket."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.25, 0.06, 0.27],
+        "at_m": [0.1, 0.21, 0.91],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "U-shaped spout with downturned outlet facing right. Tube 0.024 m. Centreline radius 0.1 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.04, 0.03],
+        "at_m": [0.41, 0.16, 0.73],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Low basin spout from pedestal."
+      }
+    ],
+    "winter": "Shut off and drain before frost.",
+    "wear": "Hand-polished low rim.",
+    "varies": [
+      "stone tint",
+      "low bowl reach",
+      "strap finish"
+    ],
+    "where": {
+      "place": "Quay furniture strip",
+      "per_100_m": 0.33
+    }
+  },
+  {
+    "id": "pump-rill",
+    "sheet": "water-and-play",
+    "name": "Hand pump and play rill",
+    "size_m": [1.02, 2, 1.23],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.48, 0.48, 0.43],
+        "at_m": [0.32, 1.52, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Pump plinth."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.2, 0.2, 0.58],
+        "at_m": [0.43, 1.65, 0.43],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Pump barrel."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.26, 0.26, 0.06],
+        "at_m": [0.4, 1.62, 0.94],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Cap."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.52, 0.055, 0.43],
+        "at_m": [0.48, 1.67, 0.8],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Curved pump lever in width-height plane. Bar 0.035 m. Pin at barrel top. Centreline radius 0.17 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.075, 0.065],
+        "at_m": [0.87, 1.66, 0.8],
+        "material": "new spruce",
+        "hex": "#c39d69",
+        "note": "Handle grip."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.12, 0.3, 0.16],
+        "at_m": [0.49, 1.4, 0.57],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Outlet turns down in depth-height plane. Tube 0.045 m. Centreline radius 0.08 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.81, 1.65, 0.095],
+        "at_m": [0, 0, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Shallow rill floor."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 1.65, 0.1],
+        "at_m": [0, 0, 0.095],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone rim. Stagger joints in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 1.65, 0.1],
+        "at_m": [0.66, 0, 0.095],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone rim. Stagger joints in texture."
+      }
+    ],
+    "winter": "Drain the channel and lock the pump.",
+    "wear": "Scoop marks on wet stone.",
+    "varies": [
+      "channel curve",
+      "handle wood",
+      "stone tint"
+    ],
+    "where": {
+      "place": "Commons play edge",
+      "per_100_m": 0.2
+    }
+  },
+  {
+    "id": "log-climber",
+    "sheet": "water-and-play",
+    "name": "Pinned log climber",
+    "size_m": [1.38, 1.27, 1.235],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.5800000000000001, 1.2349999999999999],
+        "at_m": [0.01, 0, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Leg with iron foot sleeve in texture. Square section 0.15 m. Centreline from 0.075, 0.075, 0.075 to 0.075, 0.505, 1.16 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.5800000000000002, 1.2349999999999999],
+        "at_m": [0.01, 0.69, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Leg with iron foot sleeve in texture. Square section 0.15 m. Centreline from 0.075, 0.505, 0.075 to 0.075, 0.075, 1.16 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.5800000000000001, 1.2349999999999999],
+        "at_m": [1.22, 0, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Leg with iron foot sleeve in texture. Square section 0.15 m. Centreline from 0.075, 0.075, 0.075 to 0.075, 0.505, 1.16 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.5800000000000002, 1.2349999999999999],
+        "at_m": [1.22, 0.69, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Leg with iron foot sleeve in texture. Square section 0.15 m. Centreline from 0.075, 0.505, 0.075 to 0.075, 0.075, 1.16 within part."
+      },
+      {
+        "shape": "cylinder width",
+        "size_m": [1.38, 0.15, 0.15],
+        "at_m": [0, 0.08, 0.23],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Pinned climbing rung."
+      },
+      {
+        "shape": "cylinder width",
+        "size_m": [1.38, 0.15, 0.15],
+        "at_m": [0, 0.23, 0.57],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Pinned climbing rung."
+      },
+      {
+        "shape": "cylinder width",
+        "size_m": [1.38, 0.15, 0.15],
+        "at_m": [0, 0.38, 0.91],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Pinned climbing rung."
+      },
+      {
+        "shape": "cylinder width",
+        "size_m": [1.38, 0.15, 0.15],
+        "at_m": [0, 1.04, 0.23],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Pinned climbing rung."
+      },
+      {
+        "shape": "cylinder width",
+        "size_m": [1.38, 0.15, 0.15],
+        "at_m": [0, 0.89, 0.57],
+        "material": "new spruce",
+        "hex": "#c39d69",
+        "note": "Pinned climbing rung."
+      },
+      {
+        "shape": "cylinder width",
+        "size_m": [1.38, 0.15, 0.15],
+        "at_m": [0, 0.74, 0.91],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Pinned climbing rung."
+      }
+    ],
+    "winter": "Sweep snow off the lower rungs.",
+    "wear": "One rung is brighter than the rest.",
+    "varies": [
+      "log diameter",
+      "rung spacing",
+      "strap finish"
+    ],
+    "where": {
+      "place": "Commons play surface",
+      "per_100_m": 0.2
+    }
+  },
+  {
+    "id": "rope-swing",
+    "sheet": "water-and-play",
+    "name": "Single rope swing",
+    "size_m": [1.81, 1.32, 1.88],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.7, 1.835],
+        "at_m": [0.055, 0.025, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "A-frame leg. Square section 0.13 m. Centreline from 0.065, 0.065, 0.065 to 0.065, 0.635, 1.77 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.18, 0.16],
+        "at_m": [0.045, 0, 0],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Foot shoe."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.7, 1.835],
+        "at_m": [0.055, 0.595, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "A-frame leg. Square section 0.13 m. Centreline from 0.065, 0.635, 0.065 to 0.065, 0.065, 1.77 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.18, 0.16],
+        "at_m": [0.045, 1.14, 0],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Foot shoe."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.1, 0.78, 0.09],
+        "at_m": [0.07, 0.27, 0.59],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Side tie."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.7, 1.835],
+        "at_m": [1.605, 0.025, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "A-frame leg. Square section 0.13 m. Centreline from 0.065, 0.065, 0.065 to 0.065, 0.635, 1.77 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.18, 0.16],
+        "at_m": [1.595, 0, 0],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Foot shoe."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.13, 0.7, 1.835],
+        "at_m": [1.605, 0.595, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "A-frame leg. Square section 0.13 m. Centreline from 0.065, 0.635, 0.065 to 0.065, 0.065, 1.77 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.18, 0.16],
+        "at_m": [1.595, 1.14, 0],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Foot shoe."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.1, 0.78, 0.09],
+        "at_m": [1.62, 0.27, 0.59],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Side tie."
+      },
+      {
+        "shape": "cylinder width",
+        "size_m": [1.81, 0.17, 0.17],
+        "at_m": [0, 0.575, 1.71],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Pinned head beam."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.012, 0.012, 1.3],
+        "at_m": [0.69, 0.652, 0.45],
+        "material": "rope",
+        "hex": "#a28c6e",
+        "note": "Swing rope."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.012, 0.012, 1.3],
+        "at_m": [1.1, 0.652, 0.45],
+        "material": "rope",
+        "hex": "#a28c6e",
+        "note": "Swing rope."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.59, 0.22, 0.055],
+        "at_m": [0.61, 0.55, 0.4],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Swing seat."
+      }
+    ],
+    "winter": "Keep the seat clear of packed snow.",
+    "wear": "Paint worn on the metal feet.",
+    "varies": [
+      "beam length",
+      "foot colour",
+      "seat wood"
+    ],
+    "where": {
+      "place": "Block park play surface",
+      "per_100_m": 0.2
+    }
+  },
+  {
+    "id": "hockey-goal",
+    "sheet": "water-and-play",
+    "name": "Hockey goal and stick rack",
+    "size_m": [1.5425, 0.57, 1.41],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.045, 0.045, 1.05],
+        "at_m": [0.0005, 0, 0],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Front post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.045, 0.57, 0.045],
+        "at_m": [0.0005, 0, 0],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Base runner."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.045, 0.562, 1.0325],
+        "at_m": [0, 0.0005, 0],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Rear slope. Square section 0.045 m. Centreline from 0.0225, 0.5395, 0.0225 to 0.0225, 0.0225, 1.01 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.045, 0.045, 1.05],
+        "at_m": [1.1805, 0, 0],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Front post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.045, 0.57, 0.045],
+        "at_m": [1.1805, 0, 0],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Base runner."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.045, 0.562, 1.0325],
+        "at_m": [1.18, 0.0005, 0],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Rear slope. Square section 0.045 m. Centreline from 0.0225, 0.5395, 0.0225 to 0.0225, 0.0225, 1.01 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.225, 0.045, 0.045],
+        "at_m": [0.0005, 0, 1.03],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Front crossbar."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.225, 0.045, 0.045],
+        "at_m": [0.0005, 0.525, 0],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Rear base bar."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.225, 0.54, 1.05],
+        "at_m": [0.0005, 0.02, 0],
+        "material": "netting",
+        "hex": "#c9c2ad",
+        "note": "Sloped back mesh from top front to rear base. Draw knots in texture."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.045, 0.54, 1.05],
+        "at_m": [0.0005, 0.025, 0],
+        "material": "netting",
+        "hex": "#c9c2ad",
+        "note": "Triangular side mesh within bounds."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.045, 0.54, 1.05],
+        "at_m": [1.1805, 0.025, 0],
+        "material": "netting",
+        "hex": "#c9c2ad",
+        "note": "Triangular side mesh within bounds."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.32, 0.065, 0.045],
+        "at_m": [1.2055, 0.01, 0.31],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Stick rack strap fixed to goal post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.32, 0.065, 0.045],
+        "at_m": [1.2055, 0.01, 0.66],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Stick rack strap fixed to goal post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.025, 0.03, 1.08],
+        "at_m": [1.2705, 0.025, 0.27],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Stick shaft held by straps."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.082, 0.03, 0.05],
+        "at_m": [1.2705, 0.025, 1.32],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Upturned blade."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.025, 0.03, 1.1],
+        "at_m": [1.3655, 0.025, 0.27],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Stick shaft held by straps."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.082, 0.03, 0.05],
+        "at_m": [1.3655, 0.025, 1.34],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Upturned blade."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.025, 0.03, 1.12],
+        "at_m": [1.4605, 0.025, 0.27],
+        "material": "dark stained cedar",
+        "hex": "#54473c",
+        "note": "Stick shaft held by straps."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.082, 0.03, 0.05],
+        "at_m": [1.4605, 0.025, 1.36],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Upturned blade."
+      }
+    ],
+    "winter": "Pull it to the edge before clearing.",
+    "wear": "Red paint chipped at the corners.",
+    "varies": [
+      "frame paint",
+      "rack height",
+      "net tone"
+    ],
+    "where": {
+      "place": "Quiet lane edge or rink",
+      "per_100_m": 1
+    }
+  },
+  {
+    "id": "canvas-market",
+    "sheet": "stalls",
+    "name": "Canvas market stall",
+    "size_m": [2.06, 1.11, 2.16],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.22, 0.22, 0.21],
+        "at_m": [0.05, 0.055, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Loose limestone foot."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.115, 0.115, 1.5],
+        "at_m": [0.1, 0.105, 0.21],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Canvas post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.22, 0.22, 0.21],
+        "at_m": [0.05, 0.875, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Loose limestone foot."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.115, 0.115, 1.94],
+        "at_m": [0.1, 0.925, 0.21],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Canvas post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.22, 0.22, 0.21],
+        "at_m": [1.77, 0.055, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Loose limestone foot."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.115, 0.115, 1.5],
+        "at_m": [1.82, 0.105, 0.21],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Canvas post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.22, 0.22, 0.21],
+        "at_m": [1.77, 0.875, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Loose limestone foot."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.115, 0.115, 1.94],
+        "at_m": [1.82, 0.925, 0.21],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Canvas post."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.77, 0.72, 0.55],
+        "at_m": [0.11, 0.165, 0.13],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Boarded produce counter base."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.03, 0.85, 0.075],
+        "at_m": [0, 0.115, 0.68],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Counter top."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.03, 0.12, 0.1],
+        "at_m": [0, 0.085, 1.65],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Canvas head rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.03, 0.12, 0.1],
+        "at_m": [0, 0.925, 2.06],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Canvas head rail."
+      },
+      {
+        "shape": "curved sheet",
+        "size_m": [2.06, 1.11, 0.5],
+        "at_m": [0, 0, 1.66],
+        "material": "canvas",
+        "hex": "#a39170",
+        "note": "Canvas sloping up to rear; 0.008 m thick. Bow 0.05 m at mid-depth."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.37, 0.43, 0.12],
+        "at_m": [0.16, 0.155, 0.755],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Produce tray."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.3, 0.35, 0.11],
+        "at_m": [0.19, 0.195, 0.875],
+        "material": "soil and foliage",
+        "hex": "#6c704f",
+        "note": "Produce mass in tray. Use paint for colour."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.37, 0.43, 0.12],
+        "at_m": [0.59, 0.155, 0.755],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Produce tray."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.3, 0.35, 0.13],
+        "at_m": [0.62, 0.195, 0.875],
+        "material": "soil and foliage",
+        "hex": "#6c704f",
+        "note": "Produce mass in tray. Use paint for colour."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.37, 0.43, 0.12],
+        "at_m": [1.02, 0.155, 0.755],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Produce tray."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.3, 0.35, 0.15],
+        "at_m": [1.05, 0.195, 0.875],
+        "material": "soil and foliage",
+        "hex": "#6c704f",
+        "note": "Produce mass in tray. Use paint for colour."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.37, 0.43, 0.12],
+        "at_m": [1.45, 0.155, 0.755],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Produce tray."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.3, 0.35, 0.16999999999999998],
+        "at_m": [1.48, 0.195, 0.875],
+        "material": "soil and foliage",
+        "hex": "#6c704f",
+        "note": "Produce mass in tray. Use paint for colour."
+      }
+    ],
+    "winter": "Take down canvas under heavy snow.",
+    "wear": "Canvas stitched at one lower corner.",
+    "varies": [
+      "canopy tone",
+      "counter length",
+      "repair seam"
+    ],
+    "where": {
+      "place": "Covered market pitch",
+      "per_100_m": 2
+    }
+  },
+  {
+    "id": "paper-coffee",
+    "sheet": "stalls",
+    "name": "Newspaper and coffee kiosk",
+    "size_m": [1.52, 1.215, 2.335],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [1.37, 1.1, 0.15],
+        "at_m": [0.07, 0.07, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone plinth."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.33, 1.06, 0.6],
+        "at_m": [0.09, 0.09, 0.15],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Boarded base."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.3, 0.08, 1.05],
+        "at_m": [0.1, 1.07, 0.75],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Rear wall."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.09, 0.98, 1.04],
+        "at_m": [0.09, 0.15, 0.75],
+        "material": "glass",
+        "hex": "#8d9a96",
+        "note": "Glass return with timber sash in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.09, 0.98, 1.04],
+        "at_m": [1.33, 0.15, 0.75],
+        "material": "glass",
+        "hex": "#8d9a96",
+        "note": "Glass return with timber sash in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.51, 0.06, 1.04],
+        "at_m": [0.1, 0.085, 0.75],
+        "material": "glass",
+        "hex": "#8d9a96",
+        "note": "Front glazing on left."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.45, 0.37, 0.065],
+        "at_m": [0.04, 0, 0.73],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Coffee and paper counter."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.36, 0.23, 0.09],
+        "at_m": [0.16, 0.09, 0.795],
+        "material": "canvas",
+        "hex": "#a39170",
+        "note": "Blank folded papers, scored in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.36, 0.23, 0.09],
+        "at_m": [0.71, 0.09, 0.795],
+        "material": "canvas",
+        "hex": "#a39170",
+        "note": "Blank folded papers, scored in texture."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.22, 0.22, 0.4],
+        "at_m": [0.88, 0.4, 0.75],
+        "material": "weathered copper",
+        "hex": "#79543d",
+        "note": "Coffee urn with dark lid in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.83, 0.37, 0.09],
+        "at_m": [0.54, 0.23, 0.66],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Shelf behind counter for urn."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [1.52, 1.19, 0.47],
+        "at_m": [0, 0.025, 1.77],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Faceted hipped cap, taper roof to a centred 0.64 by 0.54 m plateau."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.083, 0.083, 0.095],
+        "at_m": [0.72, 0.565, 2.24],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Roof finial."
+      }
+    ],
+    "winter": "Remove wet papers each evening.",
+    "wear": "Patches low on the red boards.",
+    "varies": [
+      "board paint",
+      "roof pitch",
+      "counter length"
+    ],
+    "where": {
+      "place": "Metro square shop edge",
+      "per_100_m": 0.65
+    }
+  },
+  {
+    "id": "chip-trike",
+    "sheet": "stalls",
+    "name": "Chip wagon tricycle",
+    "size_m": [1.57, 0.69, 1.59],
+    "parts": [
+      {
+        "shape": "cylinder depth",
+        "size_m": [0.54, 0.045, 0.54],
+        "at_m": [0, 0.32, 0],
+        "material": "rubber",
+        "hex": "#302f2e",
+        "note": "Spoked wheel with 0.035 m rim. Spokes are texture."
+      },
+      {
+        "shape": "cylinder depth",
+        "size_m": [0.54, 0.045, 0.54],
+        "at_m": [0.99, 0, 0],
+        "material": "rubber",
+        "hex": "#302f2e",
+        "note": "Spoked wheel with 0.035 m rim. Spokes are texture."
+      },
+      {
+        "shape": "cylinder depth",
+        "size_m": [0.54, 0.045, 0.54],
+        "at_m": [0.99, 0.64, 0],
+        "material": "rubber",
+        "hex": "#302f2e",
+        "note": "Spoked wheel with 0.035 m rim. Spokes are texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.04, 0.045, 0.065],
+        "at_m": [0.21, 0.335, 0.24],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Low longitudinal frame."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.08, 0.66, 0.06],
+        "at_m": [1.2, 0.015, 0.245],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Wheel axle across cargo box."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.149, 0.039, 0.529],
+        "at_m": [0.2505, 0.3255, 0.2505],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Front fork and stem. Square section 0.039 m. Centreline from 0.0195, 0.0195, 0.0195 to 0.1295, 0.0195, 0.5095 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.1, 0.42, 0.035],
+        "at_m": [0.33, 0.15, 0.76],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Handlebar."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.08500000000000005, 0.035, 0.385],
+        "at_m": [0.6025, 0.3325, 0.2825],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Seat stem. Square section 0.035 m. Centreline from 0.0675, 0.0175, 0.0175 to 0.0175, 0.0175, 0.3675 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.22, 0.15, 0.055],
+        "at_m": [0.54, 0.285, 0.64],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Saddle."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.82, 0.615, 0.58],
+        "at_m": [0.72, 0.045, 0.31],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Cooking cargo box, trimmed with galvanized corners in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.79, 0.61, 0.05],
+        "at_m": [0.73, 0.05, 0.89],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Counter and chip tray."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.025, 0.025, 0.48],
+        "at_m": [0.75, 0.06, 0.91],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Canvas stay."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.025, 0.025, 0.48],
+        "at_m": [0.75, 0.59, 0.91],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Canvas stay."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.025, 0.025, 0.48],
+        "at_m": [1.46, 0.06, 0.91],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Canvas stay."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.025, 0.025, 0.48],
+        "at_m": [1.46, 0.59, 0.91],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Canvas stay."
+      },
+      {
+        "shape": "curved sheet",
+        "size_m": [0.87, 0.68, 0.21],
+        "at_m": [0.7, 0.01, 1.38],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Barrel canvas with scalloped valance. Radius 0.38 m across depth, 0.008 m skin."
+      }
+    ],
+    "winter": "Park it under cover overnight.",
+    "wear": "Canvas rubbed at the scallops.",
+    "varies": [
+      "box paint",
+      "canopy tone",
+      "wheel size"
+    ],
+    "where": {
+      "place": "Market or station food pitch",
+      "per_100_m": 0.5
+    }
+  },
+  {
+    "id": "flower-barrow",
+    "sheet": "stalls",
+    "name": "Flower barrow",
+    "size_m": [1.122, 0.63, 1.098],
+    "parts": [
+      {
+        "shape": "cylinder depth",
+        "size_m": [0.58, 0.05, 0.58],
+        "at_m": [0.09, 0, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Spoked wood wheel with iron tire in texture."
+      },
+      {
+        "shape": "cylinder depth",
+        "size_m": [0.58, 0.05, 0.58],
+        "at_m": [0.09, 0.58, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Spoked wood wheel with iron tire in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.055, 0.63, 0.055],
+        "at_m": [0.36, 0, 0.263],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Axle."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.8, 0.49, 0.21],
+        "at_m": [0, 0.07, 0.318],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Barrow tray."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.26, 0.06],
+        "at_m": [0.33, 0.18, 0.286],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Axle saddle under tray."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.48399999999999993, 0.044, 0.266],
+        "at_m": [0.638, 0.098, 0.436],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Handle. Square section 0.044 m. Centreline from 0.022, 0.022, 0.022 to 0.462, 0.022, 0.244 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.21799999999999992, 0.058, 0.435],
+        "at_m": [0.641, 0.091, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Prop leg for parked barrow. Square section 0.058 m. Centreline from 0.189, 0.029, 0.029 to 0.029, 0.029, 0.406 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.48399999999999993, 0.044, 0.266],
+        "at_m": [0.638, 0.458, 0.436],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Handle. Square section 0.044 m. Centreline from 0.022, 0.022, 0.022 to 0.462, 0.022, 0.244 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.21799999999999992, 0.058, 0.435],
+        "at_m": [0.641, 0.451, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Prop leg for parked barrow. Square section 0.058 m. Centreline from 0.189, 0.029, 0.029 to 0.029, 0.029, 0.406 within part."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.2, 0.21, 0.23],
+        "at_m": [0.05, 0.19, 0.528],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Flower bucket. Narrow the base by 0.04 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.22, 0.3, 0.28],
+        "at_m": [0.04, 0.14, 0.758],
+        "material": "soil and foliage",
+        "hex": "#6c704f",
+        "note": "Flower bunch. Use cutout foliage and bloom texture."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.2, 0.21, 0.23],
+        "at_m": [0.29, 0.19, 0.528],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Flower bucket. Narrow the base by 0.04 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.22, 0.3, 0.31000000000000005],
+        "at_m": [0.28, 0.14, 0.758],
+        "material": "soil and foliage",
+        "hex": "#6c704f",
+        "note": "Flower bunch. Use cutout foliage and bloom texture."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.2, 0.21, 0.23],
+        "at_m": [0.53, 0.19, 0.528],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Flower bucket. Narrow the base by 0.04 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.22, 0.3, 0.34],
+        "at_m": [0.52, 0.14, 0.758],
+        "material": "soil and foliage",
+        "hex": "#6c704f",
+        "note": "Flower bunch. Use cutout foliage and bloom texture."
+      }
+    ],
+    "winter": "Wheel it indoors before frost.",
+    "wear": "Rim shines where buckets slide.",
+    "varies": [
+      "wheel spoke tint",
+      "box width",
+      "handle length"
+    ],
+    "where": {
+      "place": "Shop frontage strip",
+      "per_100_m": 0.6
+    }
+  },
+  {
+    "id": "skate-hut",
+    "sheet": "stalls",
+    "name": "Skate-hire hut with stove",
+    "size_m": [1.99, 1.51, 2.705],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.14, 1.82],
+        "at_m": [0.025, 0.025, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.14, 1.82],
+        "at_m": [0.025, 1.345, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.14, 1.82],
+        "at_m": [1.825, 0.025, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.14, 1.82],
+        "at_m": [1.825, 1.345, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.19, 0.19, 0.21],
+        "at_m": [0, 0, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone post shoe."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.19, 0.19, 0.21],
+        "at_m": [0, 1.32, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone post shoe."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.19, 0.19, 0.21],
+        "at_m": [1.8, 0, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone post shoe."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.19, 0.19, 0.21],
+        "at_m": [1.8, 1.32, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone post shoe."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.94, 1.46, 0.1],
+        "at_m": [0.025, 0.025, 0.09],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Timber deck."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.94, 0.12, 1.63],
+        "at_m": [0.025, 1.365, 0.19],
+        "material": "dark stained cedar",
+        "hex": "#54473c",
+        "note": "Back wall."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.12, 1.34, 1.63],
+        "at_m": [0.025, 0.125, 0.19],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Side wall."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.12, 1.34, 1.63],
+        "at_m": [1.845, 0.125, 0.19],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Side wall."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.94, 0.15, 0.11],
+        "at_m": [0.025, 0.025, 1.75],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Timber eave beam."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.94, 0.15, 0.11],
+        "at_m": [0.025, 1.345, 1.75],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Timber eave beam."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.94, 0.73, 0.63],
+        "at_m": [0.025, 0.025, 1.82],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Roof skin, 0.04 m thick. Rise 0.59 m from front eave to ridge."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.94, 0.73, 0.63],
+        "at_m": [0.025, 0.755, 1.82],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Roof skin, 0.04 m thick. Rise 0.59 m from back eave to ridge."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.74, 0.4, 0.06],
+        "at_m": [0.145, 1.005, 0.63],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Skate shelf."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.66, 0.23, 0.18],
+        "at_m": [0.185, 1.055, 0.69],
+        "material": "dark stained cedar",
+        "hex": "#54473c",
+        "note": "Boot and blade silhouettes in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.74, 0.4, 0.06],
+        "at_m": [0.145, 1.005, 1.04],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Skate shelf."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.66, 0.23, 0.18],
+        "at_m": [0.185, 1.055, 1.1],
+        "material": "dark stained cedar",
+        "hex": "#54473c",
+        "note": "Boot and blade silhouettes in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.45, 0.34, 0.26],
+        "at_m": [1.205, 1.025, 0.19],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Stove stand."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.49, 0.39, 0.57],
+        "at_m": [1.185, 0.985, 0.45],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Iron stove; glazed door and ember colour in texture."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.13, 0.13, 1.64],
+        "at_m": [1.365, 1.095, 1.02],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Stove flue through roof."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.23, 0.23, 0.045],
+        "at_m": [1.315, 1.045, 2.66],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Flue cap."
+      }
+    ],
+    "winter": "Set the shovel landing clear of the door.",
+    "wear": "Soot near the flue and pale floor wear.",
+    "varies": [
+      "roof pitch",
+      "board tint",
+      "shelf height"
+    ],
+    "where": {
+      "place": "Rink service edge",
+      "per_100_m": 0.2
+    }
+  },
+  {
+    "id": "tram-shelter",
+    "sheet": "stops",
+    "name": "Tram shelter",
+    "size_m": [2.84, 1.62, 2.87],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.25, 0.25, 0.41],
+        "at_m": [0.1, 0.06, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pad."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.17, 1.93],
+        "at_m": [0.15, 0.1, 0.41],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Shelter upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.25, 0.25, 0.41],
+        "at_m": [0.1, 1.33, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pad."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.17, 1.93],
+        "at_m": [0.15, 1.37, 0.41],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Shelter upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.25, 0.25, 0.41],
+        "at_m": [2.48, 0.06, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pad."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.17, 1.93],
+        "at_m": [2.53, 0.1, 0.41],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Shelter upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.25, 0.25, 0.41],
+        "at_m": [2.48, 1.33, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pad."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.17, 1.93],
+        "at_m": [2.53, 1.37, 0.41],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Shelter upright."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.14, 1.2, 0.88],
+        "at_m": [0.15, 0.2, 1.45],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Bent cross brace up to the roof tie. Stock 0.11 m. Centreline radius 0.72 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.14, 1.2, 0.88],
+        "at_m": [2.53, 0.2, 1.45],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Bent cross brace up to the roof tie. Stock 0.11 m. Centreline radius 0.72 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.84, 0.19, 0.13],
+        "at_m": [0, 0.07, 2.28],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Eave bearer."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.84, 0.19, 0.13],
+        "at_m": [0, 1.37, 2.28],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Eave bearer."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2.84, 0.81, 0.47],
+        "at_m": [0, 0, 2.4],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Roof skin, 0.04 m thick. Rise 0.43 m from front eave to ridge."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2.84, 0.81, 0.47],
+        "at_m": [0, 0.81, 2.4],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Roof skin, 0.04 m thick. Rise 0.43 m from back eave to ridge."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2.4, 0.035, 1.78],
+        "at_m": [0.23, 1.37, 0.43],
+        "material": "glass",
+        "hex": "#8d9a96",
+        "note": "Back glazing. Paint bars in texture."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.035, 1.18, 1.78],
+        "at_m": [2.62, 0.23, 0.43],
+        "material": "glass",
+        "hex": "#8d9a96",
+        "note": "End glazing."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.055, 0.37, 0.83],
+        "at_m": [0.48, 0.79, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Bench side frame."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.055, 0.37, 0.83],
+        "at_m": [2.25, 0.79, 0],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Bench side frame."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.96, 0.42, 0.065],
+        "at_m": [0.42, 0.77, 0.43],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Seat."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.96, 0.08, 0.2],
+        "at_m": [0.42, 1.11, 0.64],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Back."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.28, 0.08, 0.12],
+        "at_m": [1.31, 1.105, 0.66],
+        "material": "new spruce",
+        "hex": "#c39d69",
+        "note": "Pale back splice."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.12, 1.34, 0.09],
+        "at_m": [1.3, 0.14, 2.3],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Tie for light."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.18, 0.18, 0.1],
+        "at_m": [1.31, 0.77, 2.22],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Pendant shade."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.1, 0.1, 0.07],
+        "at_m": [1.35, 0.81, 2.16],
+        "material": "amber diffuser",
+        "hex": "#e4ac61",
+        "note": "Lens."
+      }
+    ],
+    "light": {
+      "height_m": 2.16,
+      "colour_k": 2700,
+      "shielded": false
+    },
+    "winter": "Glass blocks wind. Clear the front first.",
+    "wear": "Timber patch on the bench back.",
+    "varies": [
+      "bay span",
+      "glass tint",
+      "bench patch"
+    ],
+    "where": {
+      "place": "Tram platform furniture strip",
+      "per_100_m": 0.25
+    }
+  },
+  {
+    "id": "metro-rail-lift",
+    "sheet": "stops",
+    "name": "Metro entrance rail and lift",
+    "size_m": [3.48, 1.8, 3.38],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.3, 1.65, 0.5],
+        "at_m": [0.04, 0.12, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone stair lip, leaves the centre open."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.06, 0.06, 0.48],
+        "at_m": [0.14, 0.22, 0.5],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Rail post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.06, 0.06, 0.48],
+        "at_m": [0.14, 1.58, 0.5],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Rail post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.06, 1.48, 0.055],
+        "at_m": [0.14, 0.19, 0.94],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Top rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.18, 0.17, 1.95],
+        "at_m": [0.1, 0.18, 0.5],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Canopy post fixed to stair lip."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.18, 0.17, 1.95],
+        "at_m": [0.1, 1.54, 0.5],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Canopy post fixed to stair lip."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.3, 1.65, 0.5],
+        "at_m": [2.11, 0.12, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone stair lip, leaves the centre open."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.06, 0.06, 0.48],
+        "at_m": [2.21, 0.22, 0.5],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Rail post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.06, 0.06, 0.48],
+        "at_m": [2.21, 1.58, 0.5],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Rail post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.06, 1.48, 0.055],
+        "at_m": [2.21, 0.19, 0.94],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Top rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.18, 0.17, 1.95],
+        "at_m": [2.17, 0.18, 0.5],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Canopy post fixed to stair lip."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.18, 0.17, 1.95],
+        "at_m": [2.17, 1.54, 0.5],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Canopy post fixed to stair lip."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.18, 1.32, 0.9],
+        "at_m": [0.1, 0.33, 1.56],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Bent timber cross brace within the side plane. Stock 0.12 m. Centreline radius 0.74 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.18, 1.32, 0.9],
+        "at_m": [2.17, 0.33, 1.56],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Bent timber cross brace within the side plane. Stock 0.12 m. Centreline radius 0.74 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.37, 0.2, 0.12],
+        "at_m": [0.04, 0.18, 2.41],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Eave bearer."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.37, 0.2, 0.12],
+        "at_m": [0.04, 1.54, 2.41],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Eave bearer."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2.5, 0.84, 0.46],
+        "at_m": [0, 0.12, 2.52],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Front roof, rise 0.42 m to centre."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2.5, 0.84, 0.46],
+        "at_m": [0, 0.96, 2.52],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Back roof, rise 0.42 m to centre."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.08, 1.34, 0.13],
+        "at_m": [2.38, 0.24, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Lift threshold and plinth."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.04, 1.3, 3.03],
+        "at_m": [2.4, 0.26, 0.13],
+        "material": "glass",
+        "hex": "#8d9a96",
+        "note": "Glazed lift tower. Dark metal frame and two door leaves in texture."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.12, 1.38, 0.22],
+        "at_m": [2.36, 0.22, 3.16],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Low hipped lift roof."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [1.08, 0.31, 0.15],
+        "at_m": [2.39, 0, 1.98],
+        "material": "weathered copper",
+        "hex": "#79543d",
+        "note": "Copper drip cap over doors, slopes down toward the front."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.12, 1.48, 0.1],
+        "at_m": [1.1, 0.24, 2.4],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Tie supporting canopy light."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.21, 0.21, 0.18],
+        "at_m": [1.08, 0.9, 2.24],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Canopy pendant."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.11, 0.11, 0.075],
+        "at_m": [1.13, 0.95, 2.17],
+        "material": "amber diffuser",
+        "hex": "#e4ac61",
+        "note": "Pendant lens."
+      }
+    ],
+    "light": {
+      "height_m": 2.17,
+      "colour_k": 2700,
+      "shielded": false
+    },
+    "winter": "Clear the lift threshold and stair landing.",
+    "wear": "Salt marks on the plinth.",
+    "varies": [
+      "lift width",
+      "roof metal",
+      "rail finish"
+    ],
+    "where": {
+      "place": "Metro square entrance edge",
+      "per_100_m": 0.13
+    }
+  },
+  {
+    "id": "blank-directions",
+    "sheet": "stops",
+    "name": "Signpost with blank plates",
+    "size_m": [0.94, 0.41, 3.02],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.41, 0.41, 0.34],
+        "at_m": [0, 0, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone base."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.19, 0.19, 2.64],
+        "at_m": [0.11, 0.11, 0.34],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.225, 0.225, 0.07],
+        "at_m": [0.092, 0.092, 1.58],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Strap."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.57, 0.095, 0.17],
+        "at_m": [0.27, 0.13, 1.54],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Blank arrow. Clip right end to a point."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.225, 0.225, 0.07],
+        "at_m": [0.092, 0.092, 1.87],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Strap."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.62, 0.095, 0.17],
+        "at_m": [0.27, 0.13, 1.83],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Blank arrow. Clip right end to a point."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.225, 0.225, 0.07],
+        "at_m": [0.092, 0.092, 2.16],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Strap."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.6699999999999999, 0.095, 0.17],
+        "at_m": [0.27, 0.13, 2.12],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Blank arrow. Clip right end to a point."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.51, 0.055, 0.36],
+        "at_m": [0.23, 0.16, 2.66],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Gooseneck lamp bracket. Tube 0.035 m. Centreline radius 0.22 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.26, 0.27, 0.13],
+        "at_m": [0.54, 0.05, 2.61],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Shade."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.14, 0.07],
+        "at_m": [0.6, 0.107, 2.55],
+        "material": "amber diffuser",
+        "hex": "#e4ac61",
+        "note": "Visible lens."
+      }
+    ],
+    "light": {
+      "height_m": 2.55,
+      "colour_k": 2700,
+      "shielded": false
+    },
+    "winter": "Keep signs above snow banks.",
+    "wear": "Iron straps darkened by hand contact.",
+    "varies": [
+      "plate length",
+      "board tone",
+      "strap paint"
+    ],
+    "where": {
+      "place": "Station square crossing edge",
+      "per_100_m": 0.75
+    }
+  },
+  {
+    "id": "poster-column",
+    "sheet": "stops",
+    "name": "Copper-capped poster column",
+    "size_m": [1.06, 1.06, 2.36],
+    "parts": [
+      {
+        "shape": "cylinder up",
+        "size_m": [0.98, 0.98, 0.34],
+        "at_m": [0.04, 0.04, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone drum."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.87, 0.87, 1.48],
+        "at_m": [0.095, 0.095, 0.34],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Timber drum; blank posters and seams in texture."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.9, 0.9, 0.095],
+        "at_m": [0.08, 0.08, 0.44],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Iron band."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.9, 0.9, 0.095],
+        "at_m": [0.08, 0.08, 1.73],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Iron band."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [1.06, 1.06, 0.36],
+        "at_m": [0, 0, 1.82],
+        "material": "weathered copper",
+        "hex": "#79543d",
+        "note": "Conical copper roof, taper to 0.36 m diameter at top."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.38, 0.38, 0.18],
+        "at_m": [0.34, 0.34, 2.18],
+        "material": "weathered copper",
+        "hex": "#79543d",
+        "note": "Vent cap."
+      }
+    ],
+    "winter": "Keep the drip edge out of the walking line.",
+    "wear": "Torn paper corners and oxidized copper.",
+    "varies": [
+      "diameter",
+      "patina",
+      "blank paper tone"
+    ],
+    "where": {
+      "place": "Square frontage strip",
+      "per_100_m": 0.5
+    }
+  },
+  {
+    "id": "clock-help",
+    "sheet": "stops",
+    "name": "Help point with clock",
+    "size_m": [1.05, 0.42, 2.87],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.48, 0.42, 0.32],
+        "at_m": [0, 0, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone base."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.18, 0.19, 2.87],
+        "at_m": [0.08, 0.1, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Tall post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.23, 0.3, 1.23],
+        "at_m": [0.205, 0.04, 0.32],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Help call box."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.025, 0.33],
+        "at_m": [0.245, 0.025, 0.88],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Speaker grille and button plate."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.68, 0.19, 0.13],
+        "at_m": [0.11, 0.1, 2.73],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Clock arm."
+      },
+      {
+        "shape": "cylinder depth",
+        "size_m": [0.61, 0.1, 0.61],
+        "at_m": [0.44, 0.04, 2.17],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Clock drum with blank face and two hands in texture."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.5, 0.05, 0.37],
+        "at_m": [0.22, 0.12, 1.84],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Lamp arm curved in width-height plane. Tube 0.035 m. Centreline radius 0.22 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.26, 0.26, 0.14],
+        "at_m": [0.52, 0.02, 1.82],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Shade."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.14, 0.14, 0.06],
+        "at_m": [0.58, 0.075, 1.78],
+        "material": "amber diffuser",
+        "hex": "#e4ac61",
+        "note": "Lens."
+      }
+    ],
+    "light": {
+      "height_m": 1.78,
+      "colour_k": 2700,
+      "shielded": false
+    },
+    "winter": "Set the call button near the cleared approach.",
+    "wear": "Call plate polished at the edges.",
+    "varies": [
+      "clock size",
+      "post tone",
+      "box paint"
+    ],
+    "where": {
+      "place": "Metro square waiting edge",
+      "per_100_m": 0.25
+    }
+  },
+  {
+    "id": "bread-oven",
+    "sheet": "shared",
+    "name": "Neighbourhood bread oven",
+    "size_m": [1.19, 1.02, 2.38],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.27, 1, 0.72],
+        "at_m": [0.025, 0, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pier below hearth."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.27, 1, 0.72],
+        "at_m": [0.895, 0, 0],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Stone pier below hearth."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.6, 0.065, 0.655],
+        "at_m": [0.295, 0.015, 0.045],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Hinged wood-store door. Paint red and plain planks in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.14, 1.02, 0.12],
+        "at_m": [0.025, 0, 0.7],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Hearth slab."
+      },
+      {
+        "shape": "box",
+        "size_m": [1.14, 0.19, 0.6],
+        "at_m": [0.025, 0.81, 0.82],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Oven back wall."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.23, 0.79, 0.35],
+        "at_m": [0.025, 0.035, 0.82],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Vault spring wall."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.23, 0.79, 0.35],
+        "at_m": [0.935, 0.035, 0.82],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Vault spring wall."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.14, 0.8, 0.55],
+        "at_m": [0.025, 0.035, 1.17],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Half-barrel masonry vault open at the front. Wall 0.16 m. Inner mouth radius 0.40 m. Centreline radius 0.56 m."
+      },
+      {
+        "shape": "curved sheet",
+        "size_m": [1.19, 0.87, 0.565],
+        "at_m": [0, 0.015, 1.18],
+        "material": "weathered copper",
+        "hex": "#79543d",
+        "note": "Outer barrel roof. Semicircle across width, centreline radius 0.59 m, copper skin 0.015 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.28, 0.3, 0.44],
+        "at_m": [0.465, 0.48, 1.7],
+        "material": "limestone",
+        "hex": "#aaa095",
+        "note": "Square flue collar through roof."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.22, 0.24, 0.17],
+        "at_m": [0.495, 0.51, 2.14],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Flue."
+      },
+      {
+        "shape": "cylinder up",
+        "size_m": [0.38, 0.38, 0.07],
+        "at_m": [0.415, 0.44, 2.31],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Low rain cap."
+      }
+    ],
+    "winter": "Leave a dry wood shelf and a clear shovel path.",
+    "wear": "Soot on the doorway and brown copper seams.",
+    "varies": [
+      "stone mix",
+      "vault radius",
+      "copper patina"
+    ],
+    "where": {
+      "place": "Commons hearth bay",
+      "per_100_m": 0.33
+    }
+  },
+  {
+    "id": "laundry-line",
+    "sheet": "shared",
+    "name": "Laundry line on posts",
+    "size_m": [1.814, 0.184, 1.94],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.16, 0.16, 1.94],
+        "at_m": [0.012, 0.012, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Square pole."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.184, 0.184, 0.2],
+        "at_m": [0, 0, 0],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Bolted foot shoe."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.184, 0.184, 0.05],
+        "at_m": [0, 0, 1.51],
+        "material": "rope",
+        "hex": "#a28c6e",
+        "note": "Rope lash around post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.16, 0.16, 1.94],
+        "at_m": [1.642, 0.012, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Square pole."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.184, 0.184, 0.2],
+        "at_m": [1.63, 0, 0],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Bolted foot shoe."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.184, 0.184, 0.05],
+        "at_m": [1.63, 0, 1.51],
+        "material": "rope",
+        "hex": "#a28c6e",
+        "note": "Rope lash around post."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [1.63, 0.017, 0.16],
+        "at_m": [0.092, 0.092, 1.4],
+        "material": "rope",
+        "hex": "#a28c6e",
+        "note": "Shallow sag across width, ends at 1.55 m and centre at 1.40 m. Radius 2.3 m. Rope 0.012 m."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.38, 0.045, 0.61],
+        "at_m": [0.302, 0.087, 0.88],
+        "material": "canvas",
+        "hex": "#a39170",
+        "note": "Draped garment over the rope. Edge rises toward the posts."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.28, 0.045, 0.49],
+        "at_m": [0.772, 0.087, 0.93],
+        "material": "red painted iron",
+        "hex": "#934a3c",
+        "note": "Draped garment over the rope. Edge rises toward the posts."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.32, 0.045, 0.73],
+        "at_m": [1.112, 0.087, 0.77],
+        "material": "blue painted steel",
+        "hex": "#516778",
+        "note": "Draped garment over the rope. Edge rises toward the posts."
+      }
+    ],
+    "winter": "Slacken ropes after freeze-up.",
+    "wear": "Fresh scarf and new rope wraps.",
+    "varies": [
+      "span",
+      "post colour",
+      "line sag"
+    ],
+    "where": {
+      "place": "Residential court drying edge",
+      "per_100_m": 1
+    }
+  },
+  {
+    "id": "little-library",
+    "sheet": "shared",
+    "name": "Little free library",
+    "size_m": [0.67, 0.56, 1.93],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.15, 0.15, 1],
+        "at_m": [0.26, 0.22, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Library post."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.19, 0.19, 0.16],
+        "at_m": [0.24, 0.2, 0],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Post shoe."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.33499999999999996, 0.09, 0.42000000000000004],
+        "at_m": [0.045, 0.245, 0.555],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Case brace. Square section 0.09 m. Centreline from 0.29, 0.045, 0.045 to 0.045, 0.045, 0.375 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.3350000000000001, 0.09, 0.42000000000000004],
+        "at_m": [0.29, 0.245, 0.555],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Case brace. Square section 0.09 m. Centreline from 0.045, 0.045, 0.045 to 0.29, 0.045, 0.375 within part."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.63, 0.48, 0.06],
+        "at_m": [0.02, 0.05, 0.94],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Bottom ledge."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.59, 0.05, 0.64],
+        "at_m": [0.04, 0.45, 1],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Case back."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.05, 0.41, 0.64],
+        "at_m": [0.04, 0.09, 1],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Case side."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.05, 0.41, 0.64],
+        "at_m": [0.58, 0.09, 1],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Case side."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.52, 0.035, 0.62],
+        "at_m": [0.075, 0.055, 1],
+        "material": "glass",
+        "hex": "#8d9a96",
+        "note": "Glazed red door. Paint the frame and cross rail in texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.49, 0.36, 0.035],
+        "at_m": [0.09, 0.09, 1.3],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Middle shelf."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.38, 0.19, 0.26],
+        "at_m": [0.12, 0.21, 1],
+        "material": "canvas",
+        "hex": "#a39170",
+        "note": "Lower books as one textured block."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.4, 0.2, 0.24],
+        "at_m": [0.13, 0.19, 1.335],
+        "material": "dark stained cedar",
+        "hex": "#54473c",
+        "note": "Upper books as one textured block."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.67, 0.28, 0.31],
+        "at_m": [0, 0, 1.62],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Roof skin, 0.04 m thick. Rise 0.27 m from front eave to ridge."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [0.67, 0.28, 0.31],
+        "at_m": [0, 0.28, 1.62],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Roof skin, 0.04 m thick. Rise 0.27 m from back eave to ridge."
+      }
+    ],
+    "winter": "Roof drips behind the door.",
+    "wear": "Bright paint shows under rubbed latch.",
+    "varies": [
+      "door paint",
+      "roof pitch",
+      "case width"
+    ],
+    "where": {
+      "place": "Residential frontage strip",
+      "per_100_m": 0.33
+    }
+  },
+  {
+    "id": "chess-table",
+    "sheet": "shared",
+    "name": "Chess table and stools",
+    "size_m": [1.64, 0.72, 0.861],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.24, 0.24, 0.75],
+        "at_m": [0.71, 0.24, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Pedestal."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.28, 0.28, 0.075],
+        "at_m": [0.69, 0.22, 0.07],
+        "material": "black iron",
+        "hex": "#353537",
+        "note": "Iron band."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.4, 0.14, 0.39],
+        "at_m": [0.44, 0.29, 0.39],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Curved bracket from pedestal into top, mirror across centre. Stock 0.085 m. Centreline radius 0.32 m."
+      },
+      {
+        "shape": "bent rib",
+        "size_m": [0.4, 0.14, 0.39],
+        "at_m": [0.81, 0.29, 0.39],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Curved bracket from pedestal into top, mirror across centre. Stock 0.085 m. Centreline radius 0.32 m."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.92, 0.72, 0.105],
+        "at_m": [0.37, 0, 0.75],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Table slab."
+      },
+      {
+        "shape": "plate",
+        "size_m": [0.7, 0.56, 0.006],
+        "at_m": [0.48, 0.08, 0.855],
+        "material": "dark stained cedar",
+        "hex": "#54473c",
+        "note": "Flush printed eight by eight board, alternates dark cedar with pale squares."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.065, 0.24, 0.41],
+        "at_m": [0.015, 0.22, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Stool side."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.065, 0.24, 0.41],
+        "at_m": [0.245, 0.22, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Stool side."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.33, 0.3, 0.06],
+        "at_m": [0, 0.19, 0.41],
+        "material": "new spruce",
+        "hex": "#c39d69",
+        "note": "Seat."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.065, 0.24, 0.41],
+        "at_m": [1.325, 0.22, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Stool side."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.065, 0.24, 0.41],
+        "at_m": [1.555, 0.22, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Stool side."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.33, 0.3, 0.06],
+        "at_m": [1.31, 0.19, 0.41],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Seat."
+      }
+    ],
+    "winter": "Brush snow off before setting pieces.",
+    "wear": "The front stool has a lighter plank.",
+    "varies": [
+      "checker tint",
+      "top width",
+      "repair plank"
+    ],
+    "where": {
+      "place": "Commons or square edge",
+      "per_100_m": 0.33
+    }
+  },
+  {
+    "id": "double-notice",
+    "sheet": "shared",
+    "name": "Notice board and artist panel",
+    "size_m": [2.14, 0.43, 2.26],
+    "parts": [
+      {
+        "shape": "box",
+        "size_m": [0.12, 0.15, 2.02],
+        "at_m": [0.06, 0.13, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.144, 0.174, 0.16],
+        "at_m": [0.048, 0.118, 0],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Strap shoe."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.12, 0.15, 2.02],
+        "at_m": [1.02, 0.13, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.144, 0.174, 0.16],
+        "at_m": [1.008, 0.118, 0],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Strap shoe."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.12, 0.15, 2.02],
+        "at_m": [1.96, 0.13, 0],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Upright."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.144, 0.174, 0.16],
+        "at_m": [1.948, 0.118, 0],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Strap shoe."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.03, 0.22, 0.1],
+        "at_m": [0.06, 0.09, 0.62],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Continuous rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [2.03, 0.22, 0.1],
+        "at_m": [0.06, 0.09, 1.77],
+        "material": "oiled cedar",
+        "hex": "#8a7156",
+        "note": "Continuous rail."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.84, 0.05, 1.05],
+        "at_m": [0.18, 0.12, 0.72],
+        "material": "oiled spruce",
+        "hex": "#a58761",
+        "note": "Notice panel. Paper rectangles can be a texture."
+      },
+      {
+        "shape": "box",
+        "size_m": [0.82, 0.05, 1.05],
+        "at_m": [1.14, 0.12, 0.72],
+        "material": "new spruce",
+        "hex": "#c39d69",
+        "note": "Plain panel for an Algonquin artist."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2.14, 0.215, 0.25],
+        "at_m": [0, 0, 2.01],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Roof skin, 0.04 m thick. Rise 0.21 m from front eave to ridge."
+      },
+      {
+        "shape": "sheet",
+        "size_m": [2.14, 0.215, 0.25],
+        "at_m": [0, 0.215, 2.01],
+        "material": "galvanized steel",
+        "hex": "#898b8b",
+        "note": "Roof skin, 0.04 m thick. Rise 0.21 m from back eave to ridge."
+      }
+    ],
+    "winter": "Keep roof drip off the reading side.",
+    "wear": "Pinholes on the notices side.",
+    "varies": [
+      "panel width",
+      "roof patina",
+      "patch tone"
+    ],
+    "where": {
+      "place": "Commons frontage strip",
+      "per_100_m": 0.5
+    }
+  }
+]
