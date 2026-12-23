@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { joinHost } from '../site/js/app/net/host.js';
 
@@ -28,4 +29,10 @@ it('passes on everyone but this tab, and hands over only a label and what they s
   port.emit('bell', null);
   port.leave();
   expect(heard).toEqual([[{ peer: 'b', presence: { at: [] } }], { peer: 'b', data: 2 }, 'stopped']);
+});
+
+it('keeps models in files the host serves to visitors, which a .glb is not', () => {
+  const names = readdirSync(new URL('../site/models', import.meta.url));
+  expect(names).toContain('tram.bin');
+  expect(names.filter((name) => name.endsWith('.glb'))).toEqual([]);
 });

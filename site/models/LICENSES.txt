@@ -1,4 +1,4 @@
-tram.glb, vehicles.json
+tram.bin, vehicles.json
 
 Our own, built by tools/models/tram.py.
 

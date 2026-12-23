@@ -180,6 +180,31 @@ describe('the bicycle', () => {
     expect(Math.abs(quick.yaw)).toBeLessThan(0.05);
   });
 
+  it('falls off a ledge as fast as anything falls, and rolls down stairs with its wheels on them', () => {
+    const over = (ground) => {
+      const city = land([], { ground });
+      const me = makeRider({ x: 0, y: ground(0, 0), z: 0, yaw: 0, vz: 6 });
+      const mover = kit(city);
+      const seen = [];
+      for (let i = 0; i < 240; i++) {
+        steer(me, { ...free, go: 1 }, city, STEP);
+        mover.move(me, 'ride', STEP);
+        seen.push({ y: me.y, z: me.z, air: me.air, fell: me.fell ?? 0 });
+        me.fell = 0;
+      }
+      return seen;
+    };
+    const ledge = over((_, z) => (z < 8 ? 2.3 : 0.3));
+    const hit = ledge.find((p) => p.fell);
+    expect(hit.fell).toBeGreaterThan(5.8);
+    expect(hit.fell).toBeLessThan(6.6);
+    expect(hit.z).toBeGreaterThan(10.5);
+    expect(ledge.at(-1).y).toBeCloseTo(0.3, 1);
+    const stairs = over((_, z) => 4.3 - Math.min(4, Math.max(0, Math.floor((z - 8) / 0.3) * 0.17)));
+    expect(stairs.some((p) => p.air)).toBe(false);
+    expect(stairs.at(-1).y).toBeCloseTo(0.3, 1);
+  });
+
   it('lifts its front wheel while you hold it, and drops it when you let go or brake', () => {
     const me = Object.assign(makeRider({ x: 0, y: 0.3, z: 0, yaw: 0 }), { vz: 4 });
     const hold = (seconds, more) => {

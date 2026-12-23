@@ -7,6 +7,7 @@ const SKID = 2.6;
 const HOP = { slow: 2.3, fast: 3.4 };
 const LIFTS = 1.5;
 const HALT = 0.8;
+const DROP = 0.5;
 const GEARS = {
   plain: { top: 5.6, fast: 8, push: 3.4, grip: 8.5, spin: 2.2 },
   electric: { top: 4.6, fast: 6.2, push: 2.4, grip: 7, spin: 1.7, help: { top: 7, fast: 32 / 3.6, push: 3.4 } },
@@ -108,7 +109,9 @@ export function steer(me, { go, turn, fast, brake, lift = false }, { ground, wet
   const tip = -Math.atan((me.spin * along) / G) * (1 + me.skid * 0.35);
   me.lean += (tip + sway * 0.08 - me.lean) * toward(dt, 9);
   me.crank += ((go > 0 && !brake ? along : 0) * dt) / 0.75;
-  me.y += (ground(me.x, me.z) - me.y) * toward(dt, 16);
+  const floor = ground(me.x, me.z);
+  if (me.y - floor > DROP) Object.assign(me, { air: 0.001, rise: 0 });
+  else me.y += (floor - me.y) * toward(dt, 16);
 
   const v = Math.hypot(me.vx, me.vz);
   if (v < 0.05) return null;

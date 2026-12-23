@@ -39,6 +39,7 @@ export function makeTrams({ traffic, now, blocked, nameAt, onRing, onStop }) {
   );
   const byLine = lines.map((_, l) => stops.filter((s) => s.line === l));
   let near = [];
+  let leads = [];
   let standing = new Map();
 
   const clock = () => Date.now() / 1000;
@@ -96,6 +97,7 @@ export function makeTrams({ traffic, now, blocked, nameAt, onRing, onStop }) {
   return {
     update(dt, me) {
       near = [];
+      leads = [];
       for (const tram of fleet) {
         const run = runs.get(tram);
         put(tram, run);
@@ -109,27 +111,31 @@ export function makeTrams({ traffic, now, blocked, nameAt, onRing, onStop }) {
         const lead = from(leadOf(tram, all), me);
         const inWay =
           me.tram !== tram && lead.along > 0 && lead.along < all[0].half + SEES && abs(lead.side) < WIDE + 0.9;
-        if (inWay && run.rate >= 1 && run.v > 1) onRing(tram);
+        if (inWay && run.rate >= 1 && run.v > 1) onRing(mid);
         const goal = inWay ? 0 : run.late > 0 ? CATCH_UP : 1;
         const step = (dt * (inWay ? BRAKE : 1.6)) / SPEED;
         run.rate = run.rate < goal ? min(goal, run.rate + step) : max(goal, run.rate - step);
         run.late = max(0, run.late + (1 - run.rate) * dt);
         put(tram, run);
-        near.push(...carsOf(tram));
+        const cars = carsOf(tram);
+        near.push(...cars);
+        leads.push({ ...leadOf(tram, cars), v: run.v });
       }
       const before = standing;
       standing = new Map();
-      for (const { tram } of near) {
-        const { here } = runs.get(tram);
-        if (here.stop !== null) standing.set(byLine[tram.i][here.stop].id, tram);
+      for (const { tram } of leads) {
+        const { stop } = runs.get(tram).here;
+        if (stop !== null && tram.doors > OPEN) standing.set(byLine[tram.i][stop].id, tram);
       }
-      for (const id of standing.keys()) if (!before.has(id)) onStop(id);
+      for (const [id, tram] of standing) {
+        const pole = stops.find((s) => s.id === id);
+        if (!before.has(id)) onStop(id, nearest(doorsOf(tram), pole.x, pole.z));
+      }
     },
     stops: () => stops.map(({ id, x, z, yaw }) => [x, z, yaw, id]),
-    doorAt(id) {
+    doorAt(id, { x, z }) {
       const tram = standing.get(id);
-      const stop = tram && stops.find((s) => s.id === id);
-      return stop ? this.door(tram, stop) : null;
+      return tram ? nearest(doorsOf(tram), x, z) : null;
     },
     inside: (x, z, r) =>
       near.some((car) => {
@@ -137,13 +143,10 @@ export function makeTrams({ traffic, now, blocked, nameAt, onRing, onStop }) {
         return abs(along) < car.half + r && abs(side) < WIDE + r;
       }),
     fronts: () =>
-      fleet
-        .filter((tram) => near.some((car) => car.tram === tram))
-        .map((tram) => {
-          const { x, z, dx, dz, half } = leadOf(tram, carsOf(tram));
-          const { v } = runs.get(tram);
-          return { x: x + dx * half, z: z + dz * half, vx: dx * v, vz: dz * v, r: WIDE };
-        }),
+      leads.map(({ x, z, dx, dz, half, v }) => ({
+        ...{ x: x + dx * half, z: z + dz * half },
+        ...{ vx: dx * v, vz: dz * v, r: WIDE },
+      })),
     aside(me) {
       for (const car of near) {
         const { along, side } = from(car, me);
@@ -176,14 +179,12 @@ export function makeTrams({ traffic, now, blocked, nameAt, onRing, onStop }) {
       const inner = [spot[0] * 0.6, ...spot.slice(1), eyeOf(place)];
       return towards(place, place.i === i ? inner : [...place.at, eyeOf(place)]);
     },
-    swap(tram, { x, z, place }) {
+    other(tram, { x, z, place }) {
       const how = place.how === 'sit' ? 'hold' : 'sit';
-      const next = nearest(
-        freeIn(tram).filter((f) => f.place.how === how),
-        x,
-        z,
-      )?.place;
-      if (!next) return place;
+      const free = freeIn(tram).filter((f) => f.place.how === how);
+      return nearest(free, x, z);
+    },
+    move(tram, { x, z, place }, next) {
       const [, y, , turn, eye] = spotOf(place);
       const { frames } = here(tram);
       const at = within(frames[next.i], x, z);
