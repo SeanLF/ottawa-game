@@ -48,7 +48,7 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
   const places = makePlaces({ G, B, lots, city, towns, placeName, random });
   const cast = makeCast({ folk, cam, host: $('#tags'), city });
   const kit = makeKit(scene);
-  const eyes = makeEyes({ folk, city });
+  const eyes = makeEyes({ folk, sees: places.sees });
   const routes = makeRoutes({ open: places.free });
   const wardens = makeWardens({ cast, city, routes, book, random, whistle: () => bell(2600, 0.06) });
   const givers = new Map();
@@ -323,7 +323,7 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
     glance -= dt;
     if (glance > 0) return;
     glance = 0.25;
-    seen = me.tram ? 1 : eyes.count(me, dark(), [me, ...cast.all.values()]);
+    seen = me.tram ? 1 : eyes.count(me, dark());
   }
   function arrive() {
     const { state } = game;

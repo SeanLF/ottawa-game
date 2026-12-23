@@ -1,11 +1,11 @@
 import { makePath } from '../../../core/game/route.js';
 
 const RIDERS = [
-  { id: 'moose', name: 'Moose Kearney', look: 7.29, coat: '#b8322c', pace: 6.3, fade: 0.9 },
-  { id: 'therese', name: 'Little Thérèse', look: 3.59, coat: '#23577d', pace: 5.9, fade: 1.04 },
-  { id: 'samir', name: 'Samir, the tall one', look: 9.88, coat: '#e0a02f', pace: 5.6, fade: 1 },
-  { id: 'odette', name: 'Odette', look: 6.92, coat: '#8250b0', pace: 5.3, fade: 1.02 },
-  { id: 'prof', name: 'The Professor', look: 12.1, coat: '#1a8f92', pace: 4.9, fade: 1.05 },
+  { id: 'moose', name: 'Moose Kearney', look: 5.3, coat: '#b8322c', pace: 6.3, fade: 0.9 },
+  { id: 'therese', name: 'Little Thérèse', look: 1.5, coat: '#23577d', pace: 5.9, fade: 1.04 },
+  { id: 'samir', name: 'Samir, the tall one', look: 3.1, coat: '#e0a02f', pace: 5.6, fade: 1 },
+  { id: 'odette', name: 'Odette', look: 2.3, coat: '#8250b0', pace: 5.3, fade: 1.02 },
+  { id: 'prof', name: 'The Professor', look: 2.2, coat: '#1a8f92', pace: 4.9, fade: 1.05 },
 ];
 const SHOUTS = ['On your left!', 'À gauche!', 'Nice basket.', 'You steer like a councillor.', 'Tasse-toi, mon ami!'];
 const ORDER = ['one', 'two', 'three', 'four', 'five'];

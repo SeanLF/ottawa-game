@@ -1,6 +1,6 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as THREE from 'three/webgpu';
-import { bikeGeometry, boxGeometry } from './near-life.js';
+import { bikeGeometry, boxGeometry } from './bikes.js';
 
 const DOCKS = 24;
 const BIKES = DOCKS * 9;

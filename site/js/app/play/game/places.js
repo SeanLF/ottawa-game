@@ -8,6 +8,8 @@ const LAWN = 11;
 const STEP_OUT = 1.6;
 const TRIES = 60;
 const COARSE = 48;
+const HALF = 32768;
+const WIDE = 65536;
 const HALF_DECK = { 1: 3.2, 2: 4.4, 3: 2 };
 const { hypot, sin, cos, atan2, floor } = Math;
 const far = (a, b) => hypot(a.x - b.x, a.z - b.z);
@@ -164,14 +166,30 @@ export function makePlaces({ G, B, lots, city, towns, placeName, random }) {
     const side = Math.abs((x - ax) * dz - (z - az) * dx) / length;
     return along > -4 && along < length + 4 && side < HALF_DECK[kind] + 0.6;
   }
-  function free(x, z) {
-    if (city.blocked(x, z, 0.7)) return false;
+  const solid = new Map();
+  function wall(x, z) {
+    const key = (floor(x) + HALF) * WIDE + floor(z) + HALF;
+    let is = solid.get(key);
+    if (is === undefined) {
+      is = city.blocked(floor(x) + 0.5, floor(z) + 0.5, 0.2);
+      solid.set(key, is);
+    }
+    return is;
+  }
+  function sees(a, b) {
+    const d = far(a, b);
+    for (let t = 0.8; t < d; t += 0.8) if (wall(a.x + ((b.x - a.x) * t) / d, a.z + ((b.z - a.z) * t) / d)) return false;
+    return true;
+  }
+  function free(x, z, room = 0.7) {
+    if (city.blocked(x, z, room)) return false;
     const { near, decks } = wetNear(x, z);
     return !near.length || !inPolygons(near, x, z) || decks.some((b) => onDeck(b, x, z));
   }
 
   return {
     free,
+    sees,
     townAt,
     find,
     stations,

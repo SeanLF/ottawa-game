@@ -81,7 +81,7 @@
     "huguette": {
       "name": "Huguette Morin",
       "title": "bakes at four in the morning",
-      "look": 23.2,
+      "look": 0.3,
       "coat": "#f2e6d0",
       "hello": ["Bonjour-hi. Look with your eyes, pas avec tes mains.", "You again. T'as mangé, au moins?"],
       "warm": ["Tiens, my favourite pair of legs.", "Take a tart. Non, take it. It is ugly, I cannot sell it."],
@@ -95,7 +95,7 @@
     "real": {
       "name": "Réal",
       "title": "a stranger by the river",
-      "look": 18.02,
+      "look": 1.6,
       "coat": "#2a2f3a",
       "hello": ["You did not see me. Moi non plus.", "Nice night. Dark. Nice."],
       "warm": ["Ah, the quiet one. Good.", "You have the face of nobody. It is a compliment."],
@@ -104,7 +104,7 @@
     "jo": {
       "name": "Jo Lachapelle",
       "title": "fastest courier in the valley, says Jo",
-      "look": 8.03,
+      "look": 0.5,
       "coat": "#d9578f",
       "hello": ["Nice bike. Is it yours? Rhetorical.", "Tu roules ou tu poses?"],
       "warm": ["There they are. Legs like a moose.", "I tell people I taught you. Laisse-moi ça."],
@@ -113,7 +113,7 @@
     "ovide": {
       "name": "Ovide Brisebois",
       "title": "sugar bush, fourth generation",
-      "look": 5.07,
+      "look": 0.1,
       "coat": "#a33a2a",
       "hello": ["My grandfather tapped these trees. The trees remember him. Moi, less.", "Fait frette, eh?"],
       "warm": ["Take a can. No, two. Un pour la route, un pour the other route.", "You are the one who came back."],
@@ -122,7 +122,7 @@
     "ginette": {
       "name": "Ginette Thibault",
       "title": "pancakes, all night, no questions",
-      "look": 16.17,
+      "look": 0.6,
       "coat": "#e0a02f",
       "hello": ["Two eggs, no questions. C'est la maison.", "Coffee is one dollar. Silence is free."],
       "warm": ["My supplier! I mean, my friend.", "Sit, sit. The syrup is very good this week."],
@@ -131,7 +131,7 @@
     "fernand": {
       "name": "Fernand Kilty",
       "title": "repairs, and other things",
-      "look": 11.36,
+      "look": 2.7,
       "coat": "#3c6e47",
       "hello": ["I ask no questions. I ask one: is it heavy?", "Everything here fell off something."],
       "warm": ["For you, the good drawer.", "My best customer. My only customer with receipts."],
@@ -140,7 +140,7 @@
     "okafor": {
       "name": "Warden Okafor",
       "title": "bicycle warden, Lower Town",
-      "look": 9.14,
+      "look": 3.2,
       "coat": "#c9e02a",
       "hello": ["Bonjour-hi. Lights on after dark, please.", "I like quiet shifts. Je dis ça comme ça."],
       "warm": ["Someone said something nice about you. I wrote it down.", "Bonne route. I mean it."],
@@ -149,7 +149,7 @@
     "proulx": {
       "name": "Garde Proulx",
       "title": "bicycle warden, retires in May",
-      "look": 14.69,
+      "look": 1.4,
       "coat": "#c9e02a",
       "hello": ["Cent quarante-deux jours. Not that I count.", "Walk, ride, whatever. Just do not make me run."],
       "warm": ["You are no trouble. I like that in a person.", "If all were like you, I would retire in April."],

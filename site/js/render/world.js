@@ -6,12 +6,14 @@ import { makeAirport } from './airport.js';
 import { makeAirships, makeSails } from './boats.js';
 import { makeBridges } from './bridges.js';
 import { makeCulture } from './culture.js';
+import { makeFolk } from './folk.js';
 import { makeGround } from './ground.js';
 import { makeHills } from './hills.js';
 import { makeLandmarks } from './landmarks.js';
 import { makeBuildings } from './lots.js';
-import { makeNearFolk, makeNearTrees } from './near-life.js';
+import { makeNearTrees } from './near-life.js';
 import { makeOverlay } from './overlay.js';
+import { loadPeople } from './people.js';
 import { layCourts, makeDistricts } from './quarters.js';
 import { makeLife } from './squares.js';
 import { makeStreetLife } from './streets.js';
@@ -30,6 +32,7 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say 
     return parts[0];
   };
 
+  const people = loadPeople(phone);
   await say('Laying out blocks, parks and quays', 56);
   const rings = [];
   const squares = [];
@@ -54,14 +57,16 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say 
   await say('Raising the Gatineau Hills', 84);
   const hills = add(await makeHills(HL, phone));
   const nearTrees = stage.webgpu ? add(makeNearTrees(trees)) : null;
-  const folk = stage.webgpu ? makeNearFolk(scene, phone ? 45 : 130) : null;
+  await say('Waking everyone up', 88);
+  const kit = await people;
+  const folk = makeFolk(scene, stage.cam, kit, phone);
 
   await say('Starting the trams', 90);
   const clock = uniform(0);
   const traffic = makeTraffic(G, clock);
   const ride = lineOf(G.ride);
   const edge = G.edge.map(lineOf);
-  const streets = makeStreetLife({ G, B, lines: traffic.lines, ride, edge, folk, phone });
+  const streets = makeStreetLife({ G, B, lines: traffic.lines, ride, edge, folk, cast: kit.cast, phone });
   const sails = add(makeSails(G));
   const airships = add(makeAirships());
   const overlay = makeOverlay(G);
@@ -118,9 +123,8 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say 
           streets.reset();
         }
       }
-      if (!folk) return;
       if (low) focus.copy(at);
-      folk.update(dt, T, focus, at.y < 90 ? (phone ? 32 : 62) : 0, crowdExtra);
+      folk.update(dt, T, focus, at.y < 90 ? (phone ? 60 : 120) : 0, crowdExtra);
     },
   };
 }
