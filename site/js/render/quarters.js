@@ -1,15 +1,57 @@
 import { attribute, mix, varying, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { rng } from '../core/geom.js';
+import { box, round } from '../core/space.js';
 import { std } from './tsl.js';
 import { cityUniforms as U } from './uniforms.js';
 
-export function makeDistricts(_G, B) {
+const ROOM = {
+  hoop: (x, z, yaw) => [box(x, z, yaw, 15.6, 9.4, 3.6)],
+  ramp: (x, z, yaw) => [box(x, z, yaw, 6.2, 6.8, 1.7)],
+  frame: (x, z, yaw) => [box(x + Math.sin(yaw) * 2, z + Math.cos(yaw) * 2, yaw, 4.8, 9, 4.6)],
+  shelf: (x, z, yaw) => [box(x, z, yaw, 2.3, 1, 1.5)],
+  cafe: (x, z, yaw) => [box(x, z, yaw, 2.4, 0.8, 1), round(x, z, 1.45, 2.8, 2.15)],
+  stall: (x, z, yaw) => [box(x, z, yaw, 2.7, 1.3, 1.1), box(x, z, yaw, 2.9, 2, 2.7, 2.05)],
+  bench: (x, z, yaw) => [box(x + Math.sin(yaw) * 0.25, z + Math.cos(yaw) * 0.25, yaw, 1.9, 1.1, 0.95)],
+};
+const COURTS = {
+  3: [
+    ['hoop', -9, 0, '#d9632f'],
+    ['ramp', 9, -4, '#c9c6be'],
+    ['ramp', 9, 7, '#c9c6be'],
+    ['frame', 0, 11, '#f2c14b'],
+  ],
+  5: [
+    ['frame', 0, 4, '#c4262a'],
+    ['frame', 9, -5, '#1f7a68'],
+  ],
+};
+
+export function layCourts(B, placed) {
+  const out = [];
+  for (let b = 0; b < B.n; b++) {
+    if (!B.park[b]) continue;
+    const [mx, mz] = B.at(b);
+    const a = rng(b * 13 + 5)() * 3;
+    for (const [kind, u, v, colour] of COURTS[B.dist[b] - 1] ?? []) {
+      const x = mx + u * Math.cos(a) - v * Math.sin(a);
+      const z = mz + u * Math.sin(a) + v * Math.cos(a);
+      if (B.inside(b, x, z, 2.5) && placed.claim(ROOM[kind](x, z, -a))) out.push([kind, [x, z, -a, colour]]);
+    }
+  }
+  return out;
+}
+
+export function makeDistricts(_G, B, placed, courts) {
   const g = new THREE.Group(),
     L = { cafe: [], bench: [], stall: [], hoop: [], ramp: [], frame: [], shelf: [] },
+    lay = (kind, x, z, yaw, colour, margin) => {
+      if (placed.claim(ROOM[kind](x, z, yaw), margin)) L[kind].push([x, z, yaw, colour]);
+    },
     bulbs = [],
     wires = [],
     C = ['#b8322c', '#f1e9d8', '#1f6b5e', '#dc9a2c', '#275d8c'];
+  for (const [kind, court] of courts) L[kind].push(court);
   for (let b = 0; b < B.n; b++) {
     const d = B.dist[b] - 1;
     if (d < 0) continue;
@@ -20,21 +62,13 @@ export function makeDistricts(_G, B) {
       pick = (c) => c[(R() * c.length) | 0];
     if (sq) {
       const a = R() * 3,
-        put = (l, u, v, c) => {
+        put = (kind, u, v, c) => {
           const x = mx + u * Math.cos(a) - v * Math.sin(a),
             z = mz + u * Math.sin(a) + v * Math.cos(a);
-          if (B.inside(b, x, z, 2.5)) l.push([x, z, -a, c]);
+          if (B.inside(b, x, z, 2.5)) lay(kind, x, z, kind === 'bench' ? Math.atan2(mx - x, mz - z) : -a, c);
         };
-      if (d === 3) {
-        put(L.hoop, -9, 0, '#d9632f');
-        put(L.ramp, 9, -4, '#c9c6be');
-        put(L.ramp, 9, 7, '#c9c6be');
-        put(L.frame, 0, 11, '#f2c14b');
-      } else if (d === 5) {
-        put(L.frame, 0, 4, '#c4262a');
-        put(L.frame, 9, -5, '#1f7a68');
-      } else if (d === 1 || d === 6) for (let k = -2; k < 3; k++) put(L.shelf, k * 4, 0, pick(C));
-      for (let k = 0; k < 14; k++) put(L.bench, (R() - 0.5) * 34, (R() - 0.5) * 34, '#8a6238');
+      if (d === 1 || d === 6) for (let k = -2; k < 3; k++) put('shelf', k * 4, 0, pick(C));
+      for (let k = 0; k < 14; k++) put('bench', (R() - 0.5) * 34, (R() - 0.5) * 34, '#8a6238');
     }
     for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) {
       const ax = P[j],
@@ -58,9 +92,9 @@ export function makeDistricts(_G, B) {
             o = R(),
             e = 1.55;
           if (o < rate)
-            L.cafe.push([x + nx * e, z + nz * e, yaw, pick(d === 2 ? ['#7a2f5c', '#275d8c', '#1c1d22'] : C)]);
-          else if (d === 0 && o < 0.82) L.stall.push([x + nx * 1.5, z + nz * 1.5, yaw, pick(C)]);
-          else if (o > (d === 9 ? 0.6 : 0.86)) L.bench.push([x + nx * 1, z + nz * 1, yaw, '#8a6238']);
+            lay('cafe', x + nx * e, z + nz * e, yaw, pick(d === 2 ? ['#7a2f5c', '#275d8c', '#1c1d22'] : C), 0.05);
+          else if (d === 0 && o < 0.82) lay('stall', x + nx * 1.5, z + nz * 1.5, yaw, pick(C), 0.05);
+          else if (o > (d === 9 ? 0.6 : 0.86)) lay('bench', x + nx * 1, z + nz * 1, yaw, '#8a6238', 0.05);
         }
       if ([0, 2, 4, 7, 8].includes(d) && l > 24 && R() < 0.8)
         for (let t = 9; t < l - 4; t += 13) {

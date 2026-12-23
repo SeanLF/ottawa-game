@@ -19,6 +19,7 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { onAnyPath, rng } from '../core/geom.js';
+import { round } from '../core/space.js';
 import { rgb } from './tsl.js';
 import { uFall, uNearTrees, uSnow, uSpring } from './uniforms.js';
 
@@ -147,8 +148,24 @@ export function treeInstances(l, y, cx, cz, rad, cy) {
 let RT, RM;
 
 const CELL = 500;
+const LOT = 32;
+const TRUNK = 0.3;
 
-export function makeTrees(D, G, treeBuf, B) {
+function furnished(B) {
+  const cells = new Set();
+  for (let b = 0; b < B.n; b++) {
+    if (!B.dist[b] && !B.park[b]) continue;
+    const ring = B.ring(b);
+    const xs = ring.filter((_, i) => i % 2 === 0);
+    const zs = ring.filter((_, i) => i % 2);
+    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    for (let i = Math.floor((x0 - 5) / LOT); i <= (x1 + 5) / LOT; i++)
+      for (let j = Math.floor((z0 - 5) / LOT); j <= (z1 + 5) / LOT; j++) cells.add(i * 8192 + j);
+  }
+  return (x, z) => cells.has(Math.floor(x / LOT) * 8192 + Math.floor(z / LOT));
+}
+
+export function makeTrees(D, G, treeBuf, B, placed) {
   const [ox, oz] = D.o,
     tv = new DataView(treeBuf),
     T = [treeGeo(0), treeGeo(1), treeGeo(2)],
@@ -161,8 +178,9 @@ export function makeTrees(D, G, treeBuf, B) {
     { p: G.ride, half: 3.6 },
   ]);
   const lists = new Map(),
+    busy = furnished(B),
     push = (x, z, s, t) => {
-      if (paved(x, z)) return;
+      if (paved(x, z) || (busy(x, z) && !placed.claim([round(x, z, TRUNK * s, 4)], 0.5))) return;
       const k = Math.floor((x - ox) / CELL) * 128 + Math.floor((z - oz) / CELL);
       let a = lists.get(k);
       if (!a) {
@@ -309,6 +327,17 @@ export function makeTrees(D, G, treeBuf, B) {
   group.userData = {
     cells,
     total,
+    near(x, z, r) {
+      const found = [];
+      for (const { cx, cz, pair } of cells.values()) {
+        if (Math.abs(cx - x) > CELL / 2 + r || Math.abs(cz - z) > CELL / 2 + r) continue;
+        const a = pair[0].geometry.attributes.aT.array;
+        for (let i = 0; i < a.length; i += 4)
+          if (Math.abs(a[i] - x) < r && Math.abs(a[i + 1] - z) < r)
+            found.push(round(a[i], a[i + 1], TRUNK * a[i + 2], 5 * a[i + 2]));
+      }
+      return found;
+    },
     update(cam, q) {
       for (const wood of woods.values()) {
         const d = away(cam, wood, CELL * 2);
