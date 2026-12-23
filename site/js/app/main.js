@@ -8,7 +8,7 @@ import { makeFlight } from './flight.js';
 import { drawLabels, makeLabels, nearestPlace } from './labels.js';
 import { drawLegend } from './legend.js';
 import { getJson, say } from './load.js';
-import { makePlay } from './play.js';
+import { makePlay } from './play/play.js';
 import { makePointer } from './pointer.js';
 import { makeRide } from './ride.js';
 import { makeSpots } from './spots.js';
@@ -226,11 +226,8 @@ async function start() {
     const { ride, play } = modes;
     if (!rider) return n;
     if (mode === 'ride' && ride.cycling) folk.ride(rider, ride.x, 0.42, ride.z, ride.yaw, 0, ride.pedal, paint, n++);
-    else if (mode === 'play' && !play.me.tram) {
-      const { x, y, z, yaw, lean, pedal, bike } = play.me;
-      if (bike) folk.ride(rider, x, y, z, yaw, lean, pedal, paint, n++);
-      else rider.update(dt, x, z, yaw, () => y);
-    } else return n;
+    else if (mode === 'play') return play.draw(n, dt);
+    else return n;
     folk.crowd.add(rider, 0);
     return n;
   };
@@ -279,6 +276,7 @@ async function start() {
     pl: modes.play.me,
     keys: modes.play.keys,
     hop: modes.play.hop,
+    play: modes.play,
     setMode,
     setTime,
     setSeason,
