@@ -1,7 +1,14 @@
 import { uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { steepen } from '../core/cliffs.js';
 import { lineOf } from '../core/geom.js';
+import { makeLand } from '../core/land.js';
+import { plantBanks } from '../core/planting.js';
+import { carve, islandKinds, makeRiver, shoresOf } from '../core/river.js';
+import { footOfCliff } from '../core/shore.js';
 import { makeSpace } from '../core/space.js';
+import { trim } from '../core/trim.js';
+import { valleyOf } from '../core/valley.js';
 import { makeAirport } from './airport.js';
 import { makeAirships, makeSails } from './boats.js';
 import { makeBridges } from './bridges.js';
@@ -10,6 +17,7 @@ import { makeFolk } from './folk.js';
 import { makeGround } from './ground.js';
 import { makeHills } from './hills.js';
 import { makeLandmarks } from './landmarks.js';
+import { makeLocks } from './locks.js';
 import { makeBuildings } from './lots.js';
 import { makeNearTrees } from './near-life.js';
 import { makeOverlay } from './overlay.js';
@@ -21,10 +29,12 @@ import { makeTracks } from './tracks.js';
 import { makeTraffic } from './traffic.js';
 import { makeTrees } from './trees.js';
 import { uClock, uFall, uSnow, uSpring } from './uniforms.js';
+import { makeBanks } from './valley.js';
+import { makeWater } from './water.js';
 
 const SEASONS = { spring: [0, 0, 1], summer: [0, 0, 0], autumn: [0, 1, 0], winter: [1, 0, 0] };
 
-export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say }) {
+export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say, field }) {
   const { scene } = stage;
   const { blocks: B, lots, tree } = plan;
   const add = (...parts) => {
@@ -33,23 +43,55 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say 
   };
 
   const people = loadPeople(phone);
+  await say('Cutting the river valley', 52);
+  const river = makeRiver(G);
+  const kinds = islandKinds(field);
+  const hill = { ...field, ...kinds, heights: steepen({ ...field, ...kinds }) };
+  const valley = valleyOf({ ...hill, heights: carve(hill, river) });
+  const shores = shoresOf(
+    valley,
+    river.sheets.filter(({ level }) => level !== -1.2),
+  );
+  const land = makeLand(valley, river);
+  const banks = add(makeBanks(valley, shores));
+  const foot = footOfCliff(river, land);
+  const water = add(makeWater(river, banks.userData.stone, foot.rocks));
+  add(makeLocks(valley, banks.userData.bank, land, foot.paths));
+
   await say('Laying out blocks, parks and quays', 56);
   const rings = [];
   const squares = [];
+  for (let i = 0; i < lots.n; i++)
+    if (valley.heightAt(lots.x[i], lots.z[i]) < -0.5) lots.l[i] = lots.d[i] = lots.floors[i] = 0;
   for (let i = 0; i < B.n; i++) {
     const paved = B.park[i] >= 2 || (B.dist[i] && !B.park[i] && G.districts[B.dist[i] - 1][4]);
-    (paved ? squares : rings).push([B.ring(i)]);
+    (paved ? squares : rings).push(...trim(valley, [B.ring(i)]));
   }
   const placed = makeSpace();
   const courts = layCourts(B, placed);
-  const trees = makeTrees(D, G, tree, B, placed);
-  add(makeGround(G, rings, squares), makeLife(B, placed), makeBridges(G), makeCulture(G), makeTracks(G, B));
+  const trees = makeTrees(D, G, tree, B, placed, land, plantBanks(valley, shores));
+  const grown = Object.fromEntries(
+    ['parks', 'wild', 'farm', 'gpark', 'belt'].map((name) => [name, G[name].flatMap((p) => trim(valley, p))]),
+  );
+  add(
+    makeGround({ ...G, ...grown }, rings, squares),
+    makeLife(B, placed),
+    makeBridges(G),
+    makeCulture(G),
+    makeTracks(G, B),
+  );
   const quarters = add(makeDistricts(G, B, placed, courts));
   const airport = add(makeAirport(G.aero));
 
   await say(`Building ${G.stats.lots.toLocaleString('en-CA')} buildings`, 64);
   add(makeBuildings(lots, fabrics));
-  const landmarks = add(makeLandmarks(L));
+  const sunk = (l) => land.heightAt(l.x, l.z) < -0.5;
+  const landmarks = add(makeLandmarks({ landmarks: L.landmarks.filter((l) => !sunk(l)) }));
+  for (const low of L.landmarks.filter(sunk)) {
+    const [mesh] = makeLandmarks({ landmarks: [low] }).children;
+    mesh.position.y = land.heightAt(low.x, low.z);
+    landmarks.add(mesh);
+  }
 
   await say('Planting the trees', 74);
   add(trees);
@@ -67,7 +109,7 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say 
   const ride = lineOf(G.ride);
   const edge = G.edge.map(lineOf);
   const streets = makeStreetLife({ G, B, lines: traffic.lines, ride, edge, folk, cast: kit.cast, phone });
-  const sails = add(makeSails(G));
+  const sails = add(makeSails(land));
   const airships = add(makeAirships());
   const overlay = makeOverlay(G);
   add(traffic.group, streets.group, overlay.over, overlay.help);
@@ -88,7 +130,11 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say 
     streets,
     traffic,
     trees,
-    height: hills.userData.height,
+    height(x, z) {
+      const hill = hills.userData.height(x, z);
+      if (hill > 1) return hill;
+      return land.topAt(x, z);
+    },
     lots,
     setSeason(name) {
       season.name = name;
@@ -107,6 +153,8 @@ export async function makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say 
       trees.userData.update(at, density);
       hills.userData.update(at);
       quarters.userData.update(at);
+      banks.userData.update(at, density);
+      water.userData.update(at);
       traffic.moveTrams(T, at);
       traffic.moveCalls(T, firstCall);
       airships.userData.update(T, !flat);
