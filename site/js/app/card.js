@@ -42,8 +42,7 @@ const about = (l) => html`
 export function makeCard({ B, G, scene, cam, cells, landmarks }) {
   const outline = new THREE.Group();
   scene.add(outline);
-  const ink = new THREE.MeshBasicNodeMaterial({ color: '#e3006d', depthTest: false, fog: false });
-  const chalk = new THREE.MeshBasicNodeMaterial({ color: '#e3006d', fog: false });
+  const chalk = new THREE.MeshBasicNodeMaterial({ color: '#ffe9b0', fog: false });
   const ray = new THREE.Raycaster();
   const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
@@ -52,11 +51,7 @@ export function makeCard({ B, G, scene, cam, cells, landmarks }) {
     render(body, $('#card dl'));
     $('#card').hidden = false;
   };
-  const trace = (r, half, paint) => {
-    const line = ribbons([[...r, r[0], r[1]]], half, 1.2, paint);
-    line.renderOrder = 20;
-    outline.add(line);
-  };
+  const trace = (r, y = 0) => outline.add(ribbons([[...r, r[0], r[1]]], 0.35, y + 0.45, chalk));
   const card = {
     hide() {
       $('#card').hidden = true;
@@ -72,12 +67,12 @@ export function makeCard({ B, G, scene, cam, cells, landmarks }) {
         title(B, b, B.facts(b)[0]),
         rows(B, b, G.districts).map(([k, v]) => html`<dt>${k}</dt><dd>${v}</dd>`),
       );
-      trace(B.ring(b), 2.2, ink);
+      trace(B.ring(b));
     },
     landmark(l) {
       card.hide();
       show(l.name, about(l));
-      trace(l.rings[0], 1.8, chalk);
+      trace(l.rings[0], l.y);
     },
     pick(e) {
       card.hide();

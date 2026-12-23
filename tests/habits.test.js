@@ -69,7 +69,7 @@ describe('people in a street full of tables', () => {
       );
       run(3);
       expect(all().length).toBeGreaterThan(15);
-      expect(all().length).toBeLessThan(90);
+      expect(all().length).toBeLessThan(130);
     }
   });
 

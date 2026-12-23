@@ -82,8 +82,8 @@ const ELBOW = 0.46;
 const SKATES = 2.4;
 /** @type {Record<Kind, number>} */
 const SIZE = { cafe: 1.7, bench: 2.3, stall: 2.4, table: 3, stage: 0, stop: 0 };
-const SEATED = 82;
-const STROLL = 42;
+const SEATED = 78;
+const STROLL = 62;
 /** @type {Record<Kind, number>} */
 const JOINS = { cafe: 0.05, bench: 0.05, stall: 0.16, table: 0.05, stage: 0.4, stop: 0.12 };
 const { abs, atan2, cos, floor, hypot, max, min, PI, sign, sin } = Math;
