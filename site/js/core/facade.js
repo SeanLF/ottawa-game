@@ -362,6 +362,10 @@ function rankOf({ sides, plan }, shop) {
  * @returns {Plan['flats']}
  */
 function flatsIn(b) {
+  const ownDoor = b.sides.some((_, s) =>
+    unitsOf(b, s).some(({ shop, door }) => shop >= 0 && door >= 0 && rankOf(b, shop) === b.plan.rooms),
+  );
+  if (ownDoor) return null;
   for (const least of [3, 1]) {
     for (const side of [1, 3, 2, 0]) {
       const { face, bays, margin, bay: wide } = b.sides[side];
@@ -707,7 +711,8 @@ function groundOpenings(b, s) {
       for (let k = bays[0]; k < bays[1]; k++) {
         const { u, width } = windowIn(b, side, REVERSED[s] ? side.bays - 1 - k : k);
         const near = (/** @type {number} */ v) => Math.abs(v - middle(REVERSED[s] ? side.bays - 1 - k : k)) < 0.01;
-        if (near(door)) out.push({ kind: 'door', u: door, y: b.plinth, width: b.door.width, height: b.door.height });
+        if (near(door) && rankOf(b, shop) === b.plan.rooms)
+          out.push({ kind: 'door', u: door, y: b.plinth, width: b.door.width, height: b.door.height });
         else if (!near(stair))
           out.push({ kind: 'window', u, y: b.ground - b.storey + b.window.sill, width, height: b.window.height });
       }

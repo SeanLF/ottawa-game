@@ -1,7 +1,28 @@
-import { abs, float, floor, fract, If, max, min, mix, select, sign, smoothstep, step, vec2, vec3 } from 'three/tsl';
+import {
+  abs,
+  float,
+  floor,
+  fract,
+  If,
+  max,
+  min,
+  mix,
+  mod,
+  select,
+  sign,
+  smoothstep,
+  step,
+  texture,
+  uint,
+  vec2,
+  vec3,
+  vec4,
+} from 'three/tsl';
 import { rgb } from '../tsl.js';
 import { cityUniforms as U } from '../uniforms.js';
 import { cover, glow, inBox, not, pickOf, pulse, rnd } from './frame.js';
+import { COLUMNS, makeGoods, ROWS } from './goods.js';
+import { GOODS as GOODS_NAMES } from './looks.js';
 
 const WARM = vec3(1, 0.6, 0.27);
 const PALE = vec3(1, 0.76, 0.48);
@@ -65,11 +86,29 @@ function reflection(at, tiltA) {
   return { colour: mix(across, sky, smoothstep(roofs.sub(0.05), roofs.add(0.05), rise)), share };
 }
 
+const CELL = 1.75;
+let atlas = null;
+function goodsAt(goods, x, y, px, id) {
+  atlas ??= makeGoods(GOODS_NAMES);
+  const along = x.div(CELL).toVar();
+  const cell = floor(along);
+  const flip = step(0.5, rnd(cell, id.x.add(5.3)));
+  const u = mix(fract(along), not(fract(along)), flip).clamp(0.008, 0.992);
+  const v = y.div(CELL).toVar();
+  const kind = float(goods);
+  const column = mod(kind, COLUMNS);
+  const row = floor(kind.div(COLUMNS));
+  const spot = vec2(column.add(u).div(COLUMNS), not(row.add(not(v.clamp(0.008, 0.992))).div(ROWS)));
+  const level = px.div(CELL).mul(256).max(1).log2().min(5);
+  const seen = texture(atlas, spot).level(level);
+  return vec4(seen.xyz.div(seen.w.max(0.05)), seen.w.mul(step(0, v)).mul(step(v, 1)));
+}
+
 export function drawPane(
   at,
   s,
   amount,
-  { x, y, wide, high, room, storey, sill, id, lit, frame, bars, veil = 1, tint },
+  { x, y, wide, high, room, storey, sill, id, lit, frame, bars, veil = 1, tint, look },
 ) {
   const a = rnd(id.x, id.y).toVar();
   const b = rnd(id.x.add(37.1), id.y.add(11.9)).toVar();
@@ -81,6 +120,12 @@ export function drawPane(
     const view = dwelling(at, x.add(b.sub(0.5).mul(0.7)), y.add(sill), room, storey, a, b, crisp);
     inside.assign(mix(inside, view.colour, crisp));
     lamp.assign(view.lamp);
+    if (look) {
+      const show = vec2(x, y).add(at.ray.mul(0.35));
+      const wares = goodsAt(look.goods, show.x.add(a.mul(9)), show.y.add(sill).sub(0.75), at.px, id).toVar();
+      inside.assign(mix(inside, wares.xyz, wares.w.mul(crisp).mul(look.trading)));
+      return;
+    }
     const near = vec2(x, y).add(at.ray.mul(0.1)).toVar();
     const half = wide.mul(0.5);
     const left = smoothstep(0.25, 1, c).mul(0.5).mul(wide).mul(veil);
@@ -144,51 +189,22 @@ export function drawPane(
   return clear;
 }
 
-export function shopInside(at, s, amount, { x, y, wide, id, lit, storey }) {
+export function shopInside(at, s, amount, { x, y, wide, id, lit, storey, riser, goods }) {
   const a = rnd(id.x, id.y).toVar();
   const b = rnd(id.x.add(37.1), id.y.add(11.9)).toVar();
   const crisp = not(smoothstep(0.05, 0.2, at.px)).toVar();
-  const inside = mix(rgb('#5d4a35'), rgb('#6d6a5c'), a).toVar();
+  const papered = select(goods.equal(uint(GOODS_NAMES.indexOf('papered'))), 1, 0).toVar();
+  const inside = mix(mix(rgb('#5d4a35'), rgb('#6d6a5c'), a), rgb('#9a917c'), papered).toVar();
   const lamps = float(0).toVar();
   If(crisp.greaterThan(0), () => {
-    const hit = hitRoom(x, y, at.ray, wide, storey, float(5));
+    const hit = hitRoom(x, y, at.ray, wide, storey, float(4.2));
     const plaster = pickOf(b, PLASTER);
-    const shelf = pulse(hit.y.div(0.46), 0, 0.1, 0.05).mul(step(hit.y, 2.4));
-    const item = vec2(floor(hit.x.div(0.17)), floor(hit.y.div(0.46)));
-    const wares = pulse(hit.x.div(0.17), 0.1, 0.9, 0.08)
-      .mul(
-        step(
-          fract(hit.y.div(0.46)),
-          rnd(item.x, item.y.add(a.mul(51)))
-            .mul(0.5)
-            .add(0.35),
-        ),
-      )
-      .mul(step(hit.y, 2.3))
-      .mul(step(0.25, hit.y));
-    const back = mix(
-      mix(plaster, pickOf(rnd(item.x.add(3), item.y.add(b.mul(37))), GOODS), wares),
-      rgb('#4a3422'),
-      shelf,
-    );
+    const wares = goodsAt(goods, hit.x.add(a.mul(9)), hit.y.sub(0.12).div(1.25), at.px.mul(2), id.add(3)).toVar();
+    const back = mix(plaster, wares.xyz.mul(0.72), wares.w.mul(step(0.2, float(goods))));
     const room = mix(plaster.mul(0.8), back, hit.back).toVar();
     room.assign(mix(room, rgb('#6b5138'), hit.floor));
     room.assign(mix(room, rgb('#cfc4ae'), hit.ceiling));
     room.mulAssign(hit.z.mul(-0.4).add(1));
-    const counter = vec2(x, y).add(at.ray.mul(1.8)).toVar();
-    const desk = cover(counter.y, 0, 1.02, 0.03).mul(
-      cover(counter.x, wide.mul(-0.42), wide.mul(a.mul(0.5).sub(0.05)), 0.03),
-    );
-    room.assign(mix(room, mix(rgb('#7a5534'), rgb('#59402b'), step(counter.y, 0.9)), desk));
-    const show = vec2(x, y).add(at.ray.mul(0.4)).toVar();
-    const crate = floor(show.x.div(0.42));
-    const heap = rnd(crate, a.mul(91)).mul(0.28).add(0.72);
-    const fruit = rnd(floor(show.x.mul(13)), floor(show.y.mul(13)).add(a.mul(31)));
-    const stall = step(show.y, heap)
-      .mul(pulse(show.x.div(0.42), 0.05, 0.95, 0.05))
-      .mul(step(0.2, rnd(crate, 7.7)));
-    const produce = pickOf(rnd(crate, b.mul(57)), GOODS).mul(fruit.mul(0.6).add(0.6));
-    room.assign(mix(room, mix(produce, rgb('#8a6640'), step(show.y, heap.sub(0.16))), stall));
     const hang = vec2(x, y).add(at.ray.mul(1.4)).toVar();
     const each = wide.div(max(floor(wide.div(1.7)), 1));
     const swing = vec2(fract(hang.x.div(each)).sub(0.5).mul(each), hang.y.sub(2.45)).toVar();
@@ -196,19 +212,32 @@ export function shopInside(at, s, amount, { x, y, wide, id, lit, storey }) {
     const cord = step(abs(swing.x), 0.012).mul(step(0, swing.y));
     room.assign(mix(room, rgb('#2a2622'), cord));
     room.assign(mix(room, vec3(1, 0.9, 0.72), bulb));
-    lamps.assign(bulb.mul(crisp));
+    const show = vec2(x, y)
+      .add(at.ray.mul(mix(0.4, 0.02, papered)))
+      .toVar();
+    const up = show.y.sub(riser);
+    const front = goodsAt(
+      goods,
+      show.x.add(b.mul(7)),
+      mix(up, fract(up.div(CELL)).mul(CELL), papered),
+      at.px,
+      id,
+    ).toVar();
+    const shown = front.w.mul(max(papered, step(0.1, rnd(floor(show.x.add(b.mul(7)).div(CELL)), a.mul(53)))));
+    room.assign(mix(room, front.xyz, shown.mul(step(0.5, float(goods)))));
+    lamps.assign(bulb.mul(not(shown)).mul(crisp));
     inside.assign(mix(inside, room, crisp));
   });
   const mirror = reflection(at, a);
   const seen = inside.mul(not(mirror.share));
-  const day = not(glow.dusk).mul(0.22);
-  s.colour.assign(mix(s.colour, seen.mul(0.35), amount));
+  const day = not(glow.dusk).mul(mix(0.42, 0, papered));
+  s.colour.assign(mix(s.colour, seen.mul(mix(0.35, 0.8, papered)), amount));
   s.light.addAssign(mirror.colour.mul(mirror.share).mul(0.5).mul(amount));
   s.light.addAssign(
     seen
       .mul(mix(WARM, PALE, 0.55))
       .mul(lamps.mul(4).add(1.7))
-      .mul(lit.mul(max(glow.dusk, day)))
+      .mul(lit.mul(not(papered)).mul(max(glow.dusk, day)))
       .mul(amount),
   );
   s.rough.assign(mix(s.rough, 0.1, amount));

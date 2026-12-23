@@ -139,7 +139,7 @@ export function drawWindow(
   at,
   s,
   cell,
-  { amount, dx, v, wide, high, sill, frameColour, trim, kind, far, id, works = false },
+  { amount, dx, v, wide, high, sill, frameColour, trim, kind, far, id, works = null },
 ) {
   const wooden = WOODEN.map((n) => kind.equal(uint(WALLS.indexOf(n)))).reduce((a, b) => a.or(b));
   const ribbon = works
@@ -236,7 +236,8 @@ export function drawWindow(
       storey: lot.storey,
       sill,
       id,
-      lit: litShare(cell, id, far),
+      lit: works ? max(litShare(cell, id, far), works.awake) : litShare(cell, id, far),
+      look: works,
       frame: border,
       bars: works ? vec4(split(wide, 0.52), split(high, 0.46), 0, 0.018) : barsOf(lot, wide, high),
       veil: select(ribbon, 0.5, 1),

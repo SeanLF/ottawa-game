@@ -25,7 +25,8 @@ function street(f) {
 
 const cases = fabrics.map(({ id }, f) => ({ id, lots: street(f) }));
 const layouts = (lots) => lots.x.map((_, i) => layoutOf(lots, i, fabrics));
-const all = cases.flatMap(({ lots }) => layouts(lots));
+const planned = cases.flatMap(({ lots }) => layouts({ ...lots, trade: lots.use }));
+const all = [...cases.flatMap(({ lots }) => layouts(lots)), ...planned];
 const clear = (a, b) =>
   Math.abs(a.u - b.u) >= (a.width + b.width) / 2 - 1e-6 || a.y + a.height <= b.y + 1e-6 || b.y + b.height <= a.y + 1e-6;
 
@@ -129,6 +130,18 @@ describe('building layout', () => {
           const [dx, dz] = [p.x - lots.x[i], p.z - lots.z[i]];
           expect(dx * p.nx + dz * p.nz).toBeCloseTo(b.sides[(side + 1) % 4].width / 2 + 0.1, 3);
         }
+  });
+
+  it('a planned house has one shop, never cut by the door to the flats when a room beside it has one', () => {
+    let beside = 0;
+    for (const b of planned) {
+      const shops = shopsOf(b);
+      expect(shops.length).toBeLessThanOrEqual(1);
+      if (!shops.length || b.plan.front === 1) continue;
+      expect(b.plan.flats).toBeNull();
+      beside++;
+    }
+    expect(beside).toBeGreaterThan(50);
   });
 
   it('every bent-timber fabric puts at least one rib group on its front', () => {

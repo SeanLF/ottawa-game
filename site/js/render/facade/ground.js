@@ -164,7 +164,7 @@ export function shopfront(lot, at, s, cell, { trim, doorColour }) {
     .mul(glow.late)
     .toVar();
   If(pane.greaterThan(0.002), () => {
-    shopInside(at, s, pane, { x: px, y: py, wide, id, lit, storey: lot.ground });
+    shopInside(at, s, pane, { x: px, y: py, wide, id, lit, storey: lot.ground, riser, goods: look.goods });
   });
   const slat = pulse(y.div(0.085), 0.14, 1, fw.y.div(0.085));
   lay(s, mix(rgb('#6f7476'), paint.mul(0.8), 0.35).mul(slat.mul(0.4).add(0.6)), hole.mul(shut), {
@@ -247,7 +247,7 @@ export function workshop(lot, at, s, cell, { trim, colour, pane }) {
   s.colour.mulAssign(not(hole.mul(cover(head.sub(at.y), 0, 0.22, fw.y)).mul(0.5)));
   const clear = not(step(abs(x.sub(cell.x)), half.add(cell.bay.mul(0.36)).add(0.18)).mul(hasDoor));
   pane({
-    works: true,
+    works: lookIn(lot, float(0)),
     amount: clear,
     dx: cell.x,
     v: at.y,

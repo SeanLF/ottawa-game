@@ -238,7 +238,8 @@ function wallSide(lot, at, s, noise, wide) {
     const idle = sells.mul(not(isTrading(lot, cell.unit.rank)));
     const homely = max(max(flag(isUse('home')), cell.court), idle).toVar();
     const { isFlat } = cell.unit;
-    const isDoorBay = max(cell.unit.isDoorBay.mul(homely), isFlat).toVar();
+    const beside = isTrading(lot, cell.unit.rank.sub(1).max(0));
+    const isDoorBay = max(cell.unit.isDoorBay.mul(homely).mul(mix(1, beside, idle)), isFlat).toVar();
     const onGround = step(cell.level, 0.5).toVar();
     const loggia = cell.open.toVar();
     const blindHere = step(abs(lot.num('blindSide').sub(at.side)), 0.5)
