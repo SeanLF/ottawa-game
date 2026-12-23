@@ -160,7 +160,6 @@ const RIVER = [
 const CELL = 1000;
 const STOP_REACH = 320;
 const STAMP = 7919;
-export const MOST_SHOPS = 4;
 
 const pairs = (/** @type {string[]} */ list) => list.map((both) => both.split('/'));
 const [things, lines] = [THINGS, LINES].map(pairs);
@@ -232,8 +231,7 @@ export function northOfRiver(x, z) {
 /**
  * @param {Layout} b
  */
-export const roomsOf = (b) =>
-  b.use === 'workshop' || b.use === 'shared' ? 1 : Math.min(MOST_SHOPS, shopsOf(b).length);
+export const roomsOf = (b) => (b.use === 'workshop' || b.use === 'shared' ? 1 : shopsOf(b).length);
 
 /**
  * @param {Trade[]} trades

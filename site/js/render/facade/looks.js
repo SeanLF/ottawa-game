@@ -1,7 +1,7 @@
 import { float, int, mod, step, uint, uniformArray } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { MOST_SHOPS } from '../../core/facade.js';
 import { chance } from '../../core/lots.js';
-import { MOST_SHOPS } from '../../core/names.js';
 import { not } from './frame.js';
 
 const GOODS =
@@ -62,13 +62,17 @@ export function packLooks(trades, seed) {
 
 const linear = (hexes) => hexes.map((hex) => new THREE.Color(hex));
 
-export function lookIn(lot, rank) {
-  const look = lot
+const lookOf = (lot, rank) =>
+  lot
     .whole('looks')
     .shiftRight(uint(rank.min(3)).mul(uint(BITS)))
     .bitAnd(uint(255))
-    .mul(uint(step(rank, MOST_SHOPS - 0.5)))
-    .toVar();
+    .mul(uint(step(rank, MOST_SHOPS - 0.5)));
+
+export const isTrading = (lot, rank) => step(0.5, float(lookOf(lot, rank)));
+
+export function lookIn(lot, rank) {
+  const look = lookOf(lot, rank).toVar();
   const tone = lot.num('tone');
   const boards = uniformArray(linear(BOARDS.map(([ground]) => ground)));
   const inks = uniformArray(linear(BOARDS.map(([, ink]) => ink)));

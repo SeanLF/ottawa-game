@@ -173,7 +173,8 @@ function signMaterial(sheets) {
     const rim = smoothstep(-0.05, -0.03, edge)
       .mul(not(smoothstep(-0.022, -0.012, edge)))
       .mul(badge)
-      .mul(not(blank));
+      .mul(not(blank))
+      .mul(not(cloth));
     const painted = max(letter, rim.mul(0.8)).toVar();
     const stain = tableNoiseFiltered(p.mul(1.6).add(V.look.y.mul(3.1)), dFdx(p).mul(1.6), dFdy(p).mul(1.6)).toVar();
     const worn = stain.x.mul(0.3).add(stain.y.mul(0.16)).add(0.66);

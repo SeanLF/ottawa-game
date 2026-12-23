@@ -30,6 +30,7 @@ import { rgb } from '../tsl.js';
 import { uFall, uSnow } from '../uniforms.js';
 import { cover, frameOf, glow, inBox, lay, not, pulse, rnd, surface } from './frame.js';
 import { blankFront, homeDoor, shopfront, station, workshop } from './ground.js';
+import { isTrading } from './looks.js';
 import { cellOf, drawLoggia, drawWindow } from './openings.js';
 import { ghostSign, mural } from './paint.js';
 import { inFragment } from './record.js';
@@ -232,7 +233,10 @@ function wallSide(lot, at, s, noise, wide) {
 
     const attic = lot.on('attic').mul(step(at.side, 0.5)).mul(step(lot.eaves, at.y)).toVar();
     const isUse = (name) => lot.is('use', USES, name);
-    const homely = max(flag(isUse('home')), cell.court).toVar();
+    const use = lot.whole('use');
+    const sells = flag(use.greaterThan(uint(0)).and(use.lessThan(uint(USES.indexOf('workshop')))));
+    const idle = sells.mul(not(isTrading(lot, cell.unit.rank)));
+    const homely = max(max(flag(isUse('home')), cell.court), idle).toVar();
     const { isFlat } = cell.unit;
     const isDoorBay = max(cell.unit.isDoorBay.mul(homely), isFlat).toVar();
     const onGround = step(cell.level, 0.5).toVar();

@@ -40,7 +40,7 @@ import { chance, choose } from './lots.js';
  * @property {number} loggia
  */
 /** @typedef {{ rows: number, front: number, middle: number, back: number }} Grid */
-/** @typedef {Grid & { doors: 'low' | 'high' | 'middle' | 'none', flats: { side: number, bay: number } | null, court: number }} Plan */
+/** @typedef {Grid & { rooms: number, doors: 'low' | 'high' | 'middle' | 'none', flats: { side: number, bay: number } | null, court: number }} Plan */
 /** @typedef {{ shop: number, from: number, to: number, door: number, bays: [number, number] }} Unit */
 /**
  * @typedef {object} Layout
@@ -107,6 +107,7 @@ const SHOP_AREA = 35;
 const SHOP_DEPTH = [8, 14];
 const SHOP_FRONT = 6.5;
 const STAIR = 7;
+export const MOST_SHOPS = 4;
 export const DOORS_AT = ['low', 'high', 'middle', 'none'];
 const REVERSED = [true, true, false, false];
 /** @type {Set<Use>} */
@@ -330,9 +331,10 @@ export function unitsOf(b, s) {
  * @param {Layout} b
  * @returns {{ shop: number, frontage: number, depth: number, area: number }[]}
  */
-export function shopsOf({ sides, plan, use, floors }) {
+export function shopsOf(b) {
+  const { sides, plan, use, floors } = b;
   if (!TRADES.has(use)) return [];
-  return sizes(sides[1], plan.rows).flatMap((deep, row) => {
+  const units = sizes(sides[1], plan.rows).flatMap((deep, row) => {
     const columns = row === 0 ? plan.front : row === plan.rows - 1 ? plan.back : plan.middle;
     const inner = row > 0 && (row < plan.rows - 1 || sides[2].face !== 'front');
     return sizes(sides[0], columns).map((wide, column) => {
@@ -341,15 +343,18 @@ export function shopsOf({ sides, plan, use, floors }) {
       return { shop: row * 16 + column, frontage, depth, area: frontage * depth - (floors > 1 ? STAIR : 0) };
     });
   });
+  return units.filter(({ shop }) => rankOf(b, shop) < plan.rooms);
 }
 
 /**
- * @param {Plan} plan
+ * @param {Pick<Layout, 'sides' | 'plan'>} b
  * @param {number} shop
  */
-function rankOf(plan, shop) {
+function rankOf({ sides, plan }, shop) {
   const row = shop >> 4;
-  return (row ? plan.front + (row - 1) * plan.middle : 0) + (shop & 15);
+  const column = shop & 15;
+  if (row) return plan.front + (row - 1) * plan.middle + column;
+  return sides[1].face === 'front' && sides[3].face !== 'front' ? plan.front - 1 - column : column;
 }
 
 /**
@@ -490,6 +495,7 @@ export function layoutOf(lots, i, fabrics) {
   /** @type {Plan} */
   const plan = {
     ...((trades && shopsIn(sides, floors, frontage)) || whole),
+    rooms: trades ? (lots.trade ? 1 : MOST_SHOPS) : 0,
     doors: civic,
     flats: null,
     court: Math.floor(doorRoll * sides[2].bays),
@@ -696,7 +702,17 @@ function groundOpenings(b, s) {
   const { flats } = b.plan;
   const stair = flats?.side === s ? middle(REVERSED[s] ? side.bays - 1 - flats.bay : flats.bay) : -9;
   if (stair > 0) out.push({ kind: 'door', u: stair, y: b.plinth, width: b.door.width, height: b.door.height });
-  for (const { shop, from, to, door } of units) {
+  for (const { shop, from, to, door, bays } of units) {
+    if (b.plan.rooms && rankOf(b, shop) >= b.plan.rooms) {
+      for (let k = bays[0]; k < bays[1]; k++) {
+        const { u, width } = windowIn(b, side, REVERSED[s] ? side.bays - 1 - k : k);
+        const near = (/** @type {number} */ v) => Math.abs(v - middle(REVERSED[s] ? side.bays - 1 - k : k)) < 0.01;
+        if (near(door)) out.push({ kind: 'door', u: door, y: b.plinth, width: b.door.width, height: b.door.height });
+        else if (!near(stair))
+          out.push({ kind: 'window', u, y: b.ground - b.storey + b.window.sill, width, height: b.window.height });
+      }
+      continue;
+    }
     const split = stair > from && stair < to;
     const pieces = split
       ? [
@@ -774,7 +790,7 @@ export function fasciasOf(b) {
       return [{ side, rank: 0, u, y, width, height: Math.min(0.62, b.ground - y - 0.12) }];
     }
     return groundOpenings(b, side).flatMap(({ kind, u, width, shop = 0 }) => {
-      const rank = rankOf(b.plan, shop);
+      const rank = rankOf(b, shop);
       const wide = width + 0.56 - FASCIA * 2;
       return kind === 'shopfront' && wide > 1.2
         ? [{ side, rank, u, y: head + 0.12, width: wide, height: band - head - 0.2 }]

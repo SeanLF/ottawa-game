@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { layoutOf } from '../site/js/core/facade.js';
-import { MOST_SHOPS, makeNames, namesFor, northOfRiver, roomsOf } from '../site/js/core/names.js';
+import { makeNames, namesFor, northOfRiver, roomsOf } from '../site/js/core/names.js';
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../site/plan/${path}.json`, import.meta.url)));
 const fabrics = read('fabrics');
@@ -87,7 +87,14 @@ describe('names of businesses', () => {
     expect(all.filter((name) => name.includes('Wanaki'))).toEqual([]);
   });
 
-  it('a house uses the trade the plan gives it and never repeats a trade inside', () => {
+  it('without a plan, a house has at most four shops, all of different trades', () => {
+    for (const rooms of signed) {
+      expect(rooms.length).toBeLessThanOrEqual(4);
+      expect(new Set(rooms.map(({ trade }) => trade)).size).toBe(rooms.length);
+    }
+  });
+
+  it('a house has the one shop the plan gives it', () => {
     const lots = town(150, true);
     const planned = makeNames({ lots, fabrics, trades, places });
     let checked = 0;
@@ -96,9 +103,8 @@ describe('names of businesses', () => {
       const b = layoutOf(lots, i, fabrics);
       expect(rooms.length).toBe(roomsOf(b));
       if (!rooms.length) continue;
-      expect(rooms.length).toBeLessThanOrEqual(MOST_SHOPS);
+      expect(rooms.length).toBe(1);
       expect(rooms[0].trade).toBe(lots.trade[i] - 1);
-      expect(new Set(rooms.map(({ trade }) => trade)).size).toBe(rooms.length);
       checked++;
     }
     expect(checked).toBeGreaterThan(1000);
