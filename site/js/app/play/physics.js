@@ -9,6 +9,7 @@ const groups = (is, meets) => ((is << 16) | meets) >>> 0;
 const REACH = 70;
 const TILE = 16;
 const UNEVEN = 0.4;
+const CLIMB = 0.6;
 const TILES_OUT = 72;
 const REFRESH = 10;
 const BUDGET_MS = 1.6;
@@ -134,6 +135,7 @@ function makePhysics(R, { solids, ground }) {
     me.fall = Math.max(-20, (me.fall ?? 0) + GRAVITY * dt);
     legs.computeColliderMovement(feet, { x: me.vx * dt, y: me.fall * dt, z: me.vz * dt }, undefined, groups(ME, ALL));
     const by = legs.computedMovement();
+    if (ground(me.x + by.x, me.z + by.z) - me.y > CLIMB) by.x = by.z = 0;
     me.x += by.x;
     me.z += by.z;
     const floor = ground(me.x, me.z);

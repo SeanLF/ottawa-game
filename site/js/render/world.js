@@ -66,13 +66,14 @@ export async function makeWorld({ G, HL, D, L, fabrics, trades, plan, stage, pho
   const land = makeLand(valley, river, rock);
   G.bridges = G.bridges.map((b) => reachBanks(land, b)).filter(Boolean);
   const open = openRim(valley, field.heights);
+  const rim = makeLand(open, river, rock);
   const banks = add(makeBanks({ valley, open, shores, rock }));
   const foot = footOfCliff(river, land, away);
   const water = add(makeWater(river, foot.rocks, away));
   add(makeLocks({ open, shores, bank: banks.userData.bank, land, paths: foot.paths }));
 
   await say('Laying out blocks, parks and quays', 56);
-  const fine = { ...open, step: 1, heightAt: (x, z) => (cutForStore(x, z) ? -9 : open.heightAt(x, z) + 0.6) };
+  const fine = { ...open, step: 1, heightAt: (x, z) => (cutForStore(x, z) ? -9 : rim.heightAt(x, z)) };
   const cut = (rings) => {
     if (!hangs(valley, rings)) return [rings];
     const by = rings[0].some((x, i) => i % 2 === 0 && nearParliament(x, rings[0][i + 1]));
@@ -149,11 +150,11 @@ export async function makeWorld({ G, HL, D, L, fabrics, trades, plan, stage, pho
     edge,
     folk,
     hills,
-    land,
     landmarks,
     overlay,
     placed,
     ride,
+    rim,
     streets,
     traffic,
     trees,
