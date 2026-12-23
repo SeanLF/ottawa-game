@@ -366,11 +366,11 @@ async def main(names):
     with serve() as url:
         async with chrome() as browser:
             for name in names:
-                await PARTS[name](browser, url)
+                await asyncio.wait_for(PARTS[name](browser, url), 58)
                 print(name, "ok", flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("part", nargs="*", choices=[*PARTS, []])
-    asyncio.run(asyncio.wait_for(main(parser.parse_args().part or list(PARTS)), 58))
+    asyncio.run(main(parser.parse_args().part or list(PARTS)))
