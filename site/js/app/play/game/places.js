@@ -2,7 +2,9 @@ import { inPolygons, toRing } from '../../../core/geom.js';
 import { lotsNear } from '../../../core/lots.js';
 
 const USES = { shop: [1, 2, 3], food: [2], late: [3, 2], workshop: [4, 5, 1], door: [0, 6, 5] };
-const BLOCKS = { square: [2, 3], park: [1], commons: [2, 1, 3] };
+const BLOCKS = { square: [2, 3], park: [1] };
+const EDGE = 1.2;
+const LAWN = 11;
 const STEP_OUT = 1.6;
 const TRIES = 60;
 const COARSE = 48;
@@ -41,7 +43,7 @@ export function makePlaces({ G, B, lots, city, towns, placeName, random }) {
   function blocksOf(kind) {
     if (!byKind.has(kind)) {
       const found = [];
-      for (let i = 0; i < B.n; i++) if (BLOCKS[kind].includes(B.park[i])) found.push(B.at(i));
+      for (let i = 0; i < B.n; i++) if (BLOCKS[kind].includes(B.park[i])) found.push([i, ...B.at(i)]);
       byKind.set(kind, found);
     }
     return byKind.get(kind);
@@ -54,7 +56,45 @@ export function makePlaces({ G, B, lots, city, towns, placeName, random }) {
       yaw: atan2(lots.sin[i], -lots.cos[i]),
     };
   };
+  function edgeOf(i) {
+    const ring = B.ring(i);
+    const [mx, mz] = B.at(i);
+    let best = null;
+    for (let k = 0, j = ring.length - 2; k < ring.length; j = k, k += 2) {
+      const length = hypot(ring[k] - ring[j], ring[k + 1] - ring[j + 1]);
+      if (length < (best?.length ?? 0)) continue;
+      best = { length, x: (ring[k] + ring[j]) / 2, z: (ring[k + 1] + ring[j + 1]) / 2 };
+    }
+    const to = hypot(mx - best.x, mz - best.z) || 1;
+    const at = { x: best.x + ((mx - best.x) / to) * EDGE, z: best.z + ((mz - best.z) / to) * EDGE };
+    return { ...at, yaw: atan2(best.x - mx, best.z - mz) };
+  }
+  function lawnOf(i) {
+    const [mx, mz] = B.at(i);
+    for (let r = LAWN; r < LAWN * 2.4; r += 2)
+      for (let a = 0; a < 6.28; a += 0.52) {
+        const at = { x: mx + cos(a) * r, z: mz + sin(a) * r, yaw: a };
+        if (B.inside(i, at.x, at.z, 9) && city.open(at.x, at.z, 3)) return at;
+      }
+    return null;
+  }
   function spots(kind, from, reach) {
+    if (kind === 'lawn')
+      return blocksOf('park')
+        .filter(([, x, z]) => hypot(x - from.x, z - from.z) < reach)
+        .map(
+          ([i]) =>
+            () =>
+              lawnOf(i),
+        );
+    if (kind === 'edge')
+      return blocksOf('square')
+        .filter(([, x, z]) => hypot(x - from.x, z - from.z) < reach)
+        .map(
+          ([i]) =>
+            () =>
+              edgeOf(i),
+        );
     if (USES[kind])
       return lotsNear(lots, from.x, from.z, reach)
         .filter((i) => USES[kind].includes(lots.use[i]))

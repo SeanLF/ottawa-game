@@ -289,6 +289,7 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
     const ball = !me.bike && props?.ballNear(me, KICK_REACH);
     if (ball) out.push([' ', 'kick the ball', () => kick(ball)]);
     if (!me.bike && props && snowy()) out.push(['f', 'throw a snowball', snowball]);
+    if (!me.bike && !out.some(([key]) => key === 'e')) out.unshift(...story.more());
     if (me.bike && slow && !out.length) out.push(['e', 'get off', dismount]);
     out.push(['b', me.bike ? 'ring' : 'wave', greet]);
     return out;
@@ -386,8 +387,10 @@ export function makePlay({ G, world, scene, cam, flight, pointer, placeName, now
     beam.visible = Boolean(to) && !me.tram;
     $('#hud').hidden = !to;
     if (!to) return;
-    beam.position.set(to.x, 0, to.z);
     const d = hypot(to.x - me.x, to.z - me.z);
+    const wide = Math.min(1, max(0.06, (d - 6) / 60));
+    beam.position.set(to.x, 0, to.z);
+    beam.scale.set(wide, 1, wide);
     $('#arrow').style.transform = `rotate(${me.yaw + pointer.yaw - atan2(to.x - me.x, to.z - me.z)}rad)`;
     const left = typeof to.left === 'number' ? (to.left > 0 ? `${Math.ceil(to.left)} s` : 'late') : '';
     const line = [to.text, `${round(d / 10) * 10} m`, left, to.rank && `place ${to.rank}`].filter(Boolean).join(' · ');

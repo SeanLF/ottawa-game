@@ -477,7 +477,7 @@
       "lead": "Jo Lachapelle takes names for a night race. Five squares, no rules, five dollars in.",
       "again": true,
       "night": true,
-      "at": { "kind": "square", "from": 60, "to": 700 },
+      "at": { "kind": "edge", "from": 60, "to": 700 },
       "first": "ask",
       "places": {
         "one": { "kind": "next", "from": 260, "to": 620 },

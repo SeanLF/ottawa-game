@@ -265,8 +265,7 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
     wardens.clear();
     const { left } = game.state.chore;
     const snowy = city.snowy();
-    const at = places.find({ kind: 'commons', from: 0, to: 700 }, me) ??
-      places.settle(me.x, me.z) ?? { x: me.x, z: me.z };
+    const at = places.find({ kind: 'lawn', from: 0, to: 700 }, me) ?? places.settle(me.x, me.z) ?? { x: me.x, z: me.z };
     fade(snowy ? 'You are walked to the rink. It is not far.' : 'You are walked to the commons. It is not far.', () => {
       move(at.x, at.z + 3);
       chore = makeChore({
@@ -405,9 +404,11 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
       const slow = hypot(me.vx, me.vz) < 4;
       if (c && slow && !(game.state.job && cardOf(book, game.state, town())?.kind === 'talk'))
         out.push(['e', `talk to ${c.name}`, () => talk(c)]);
-      const s = !me.bike && !menu && places.stationNear(me.x, me.z, STATION);
-      if (s && !out.length) out.push(['e', `go down to the metro, ${s.name}`, () => platform(s)]);
       return out;
+    },
+    more() {
+      const s = !me.bike && !menu && places.stationNear(me.x, me.z, STATION);
+      return s ? [['e', `metro, ${s.name}`, () => platform(s)]] : [];
     },
     fare(kind, pays) {
       if (!pays) {
@@ -502,7 +503,7 @@ export function makeStory({ book, towns, G, world, scene, cam, city, me, placeNa
       else kit.put('heap', item.x, 0, item.z, { yaw: item.yaw, size: 0.4 + (item.size ?? 1) * 0.8 });
     }
     kit.on(view);
-    if (chore.held) kit.put('chair', 0, 0.75, 0.42, { tip: 0.5 });
+    if (chore.held) kit.put('chair', 0, 2.22, 0.02, { tip: Math.PI, roll: 0.08 });
     if (chore.kind === 'snow') kit.put('shovel', 0.3, 0.1, 0.35, { tip: 0.5 + sin(chore.swing * 11) * 0.7 });
   }
 }

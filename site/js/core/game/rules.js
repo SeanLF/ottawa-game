@@ -136,7 +136,7 @@ export const levelOf = (state) => Math.ceil(max(0, min(state.heat, LEVELS) - 1e-
  * @param {Book} book
  * @param {Open} job
  */
-export function variantOf(book, job) {
+function variantOf(book, job) {
   const { variants } = book.jobs[job.id];
   return variants.find((v) => v.id === job.variant) ?? variants[0];
 }

@@ -23,7 +23,7 @@ export function makeCast({ folk, cam, host, city }) {
       const tag = document.createElement('span');
       host.append(tag);
       const c = {
-        ...{ id, name, x, z, yaw, bike, pointed, tag, crank: 0, v: 0, lean: 0, says: '', until: 0, waves: 0 },
+        ...{ id, name, x, z, yaw, bike, pointed, tag, crank: 0, v: 0, lean: 0, says: '', until: 0, waves: 0, half: 60 },
         rig: folk?.person(look) ?? null,
         paint: new THREE.Color(coat),
       };
@@ -79,9 +79,12 @@ export function makeCast({ folk, cam, host, city }) {
         c.tag.style.opacity = on ? 1 : 0;
         if (!on) continue;
         const text = talks ? c.says : c.name;
-        if (c.tag.textContent !== text) c.tag.textContent = text;
-        c.tag.className = talks ? 'says' : 'name';
-        const x = Math.max(70, Math.min(innerWidth - 70, ((at.x + 1) / 2) * innerWidth));
+        if (c.tag.textContent !== text) {
+          c.tag.textContent = text;
+          c.tag.className = talks ? 'says' : 'name';
+          c.half = c.tag.offsetWidth / 2 + 8;
+        }
+        const x = Math.max(c.half, Math.min(innerWidth - c.half, ((at.x + 1) / 2) * innerWidth));
         const y = Math.max(90, ((1 - at.y) / 2) * innerHeight);
         c.tag.style.transform = `translate(${x | 0}px,${y | 0}px) translate(-50%,-100%)`;
       }
