@@ -88,9 +88,9 @@ export async function makeStage({ forceWebGL, phone, view }) {
       plain.transitionTo(preset, seconds);
       rich?.transitionTo(preset, seconds);
     },
-    setNear(low) {
+    setNear(low, close = 0.25) {
       const h = cam.position.y;
-      const near = low ? 0.25 : Math.max(1.5, Math.min(12000, h * (h > 5000 ? 0.4 : 0.12)));
+      const near = low ? close : Math.max(1.5, Math.min(12000, h * (h > 5000 ? 0.4 : 0.12)));
       if (Math.abs(near - cam.near) <= near * 0.04) return;
       cam.near = near;
       cam.updateProjectionMatrix();

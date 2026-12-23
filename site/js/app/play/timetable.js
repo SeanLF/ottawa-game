@@ -1,8 +1,10 @@
-const SPEED = 9;
+import { END, SPEED } from '../../core/tramway.js';
+
 const EASE = 1.1;
 const DWELL = 15;
 const APART = 420;
-const END = 20;
+const SLIDE = 1.3;
+const [OPENS, SHUTS] = [0.5, 1];
 
 function trip(metres) {
   const top = Math.min(SPEED, Math.sqrt(metres * EASE));
@@ -19,6 +21,9 @@ function trip(metres) {
     },
   };
 }
+
+const ease = (t) => t * t * (3 - 2 * t);
+const doorsAt = (since, left) => ease(Math.max(0, Math.min(1, (since - OPENS) / SLIDE, (left - SHUTS) / SLIDE)));
 
 export function makeTimetable(length) {
   const lap = length * 2;
@@ -49,9 +54,11 @@ export function makeTimetable(length) {
       const after = stops.findIndex((s) => s.arrive > t);
       const i = (after < 0 ? stops.length : after) - 1;
       const stop = stops[i];
-      if (t <= stop.leave) return { u: stop.u, v: 0, stop: i, next: i, metres: 0 };
+      if (t <= stop.leave)
+        return { u: stop.u, v: 0, stop: i, next: i, metres: 0, doors: doorsAt(t - stop.arrive, stop.leave - t) };
       const { gone, v } = stop.run.at(t - stop.leave);
-      return { u: (stop.u + gone) % lap, v, stop: null, next: (i + 1) % stops.length, metres: stop.metres - gone };
+      const next = (i + 1) % stops.length;
+      return { u: (stop.u + gone) % lap, v, stop: null, next, metres: stop.metres - gone, doors: 0 };
     },
   };
 }
