@@ -260,9 +260,6 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     me.yaw = was.yaw = view.yaw = yaw;
     tell(`Off the tram at ${name}.`);
   }
-  const swap = () => {
-    me.place = trams.swap(me.tram, me);
-  };
   const askStop = () => {
     leaving = !leaving;
     tell(leaving ? `You get off at ${trams.trip(me.tram).name}.` : 'You stay on.');
@@ -320,11 +317,23 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
   function offers() {
     if (me.tram) {
       const { name, open } = trams.trip(me.tram);
-      const out = open ? [`get off at ${name}`, alight] : [leaving ? 'stay on' : `get off at ${name}`, askStop];
-      return [
-        ['e', ...out],
-        ['f', me.place.how === 'sit' ? 'stand up' : 'sit down', swap],
+      const door = trams.door(me.tram, me);
+      const other = trams.other(me.tram, me);
+      const off = open || !leaving;
+      const out = [
+        [
+          ...['e', off ? `get off at ${name}` : 'stay on', open ? alight : askStop],
+          { kind: 'off', short: off ? 'Get off' : 'Stay on', at: [door.x, door.y + 1.75, door.z] },
+        ],
       ];
+      if (!other) return out;
+      const sit = other.place.how === 'sit';
+      const go = () => {
+        me.place = trams.move(me.tram, me, other.place);
+      };
+      const at = [other.x, other.y + (sit ? 0.4 : 1.4), other.z];
+      out.push(['f', sit ? 'sit down' : 'stand up', go, { kind: 'seat', short: sit ? 'Sit' : 'Stand', at }]);
+      return out;
     }
     if (me.down > 0) return [];
     const out = [];

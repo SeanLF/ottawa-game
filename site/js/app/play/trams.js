@@ -148,14 +148,12 @@ export function makeTrams({ traffic, now, blocked, nameAt, onRing }) {
       const inner = [spot[0] * 0.6, ...spot.slice(1), eyeOf(place)];
       return towards(place, place.i === i ? inner : [...place.at, eyeOf(place)]);
     },
-    swap(tram, { x, z, place }) {
+    other(tram, { x, z, place }) {
       const how = place.how === 'sit' ? 'hold' : 'sit';
-      const next = nearest(
-        freeIn(tram).filter((f) => f.place.how === how),
-        x,
-        z,
-      )?.place;
-      if (!next) return place;
+      const free = freeIn(tram).filter((f) => f.place.how === how);
+      return nearest(free, x, z);
+    },
+    move(tram, { x, z, place }, next) {
       const [, y, , turn, eye] = spotOf(place);
       const { frames } = here(tram);
       const at = within(frames[next.i], x, z);

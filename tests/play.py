@@ -141,6 +141,16 @@ SOON = """() => {
 }"""
 
 
+INSIDE = "({ me: __o.pl.y, eye: __o.cam.position.y })"
+BESIDE = """() => {
+  const { pl, play } = __o;
+  return Math.min(...play.trams.cars().map(({ x, z, dx, dz, half }) => {
+    const [px, pz] = [pl.x - x, pl.z - z];
+    return Math.hypot(Math.max(0, Math.abs(px * dx + pz * dz) - half), px * dz - pz * dx);
+  }));
+}"""
+
+
 async def tram(browser, url):
     page = await browser.new_page(viewport=SMALL, reduced_motion="reduce")
     await load(page, url)
@@ -154,6 +164,17 @@ async def tram(browser, url):
     print(await page.inner_text(line))
     await page.keyboard.press("e")
     assert await page.evaluate("!!__o.pl.tram"), "E gets on"
+    await page.wait_for_timeout(1200)
+    inside = await page.evaluate(INSIDE)
+    assert inside["me"] < 1.6 and 1 < inside["eye"] < 2.9, f"you are in the car, not on it: {inside}"
+    await page.keyboard.press("f")
+    await page.wait_for_function(f"{hint}.includes('Stand up')", timeout=5000)
+    await page.keyboard.press("e")
+    await page.wait_for_function("!__o.pl.tram", timeout=5000)
+    assert await page.evaluate(BESIDE) > 1.5, "you get off beside the tram"
+    await page.wait_for_function(f"{hint}.includes('Board the tram to')", timeout=5000)
+    await page.keyboard.press("e")
+    assert await page.evaluate("!!__o.pl.tram"), "and may get on again"
     await page.wait_for_function(f"{hint}.includes('Next stop')", timeout=20000)
     print(await page.inner_text(line))
     start_at = await page.evaluate(WHERE)
