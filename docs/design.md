@@ -162,7 +162,7 @@ Only `app/main.js` starts anything. A layer that draws is `make…(…)` and ret
 | `plan/streets.json` | street kinds and their strips |
 | `models/people.bin` | twenty people: meshes at three levels, skeletons, clips |
 | `models/people.webp`, `models/people-mask.webp` | their skins, and which part takes which dye |
-| `models/tram.glb` | the tram: three kinds of section, near, far, glass and shadow; a door leaf; the folds between sections |
+| `models/tram.bin` | the tram, a GLB (the host gives visitors no `.glb`): three kinds of section, near, far, glass and shadow; a door leaf; the folds between sections |
 | `models/vehicles.json` | where its seats, straps, doors, bays and drivers are |
 
 ### Lots, 14 bytes each, sorted by 1 km cell
@@ -213,7 +213,7 @@ A fall has no clip. `folk.body(actor)` gives the 17 points `Ragdoll.start` wants
 
 ### Trams
 
-`tools/models/tram.py` builds `site/models/tram.glb` and `vehicles.json`. No textures: a vertex holds its colour (as the square root, so dark tones survive 8 bits) and `_bake`: what it is made of, how much sky and how much lamp light reaches it.
+`tools/models/tram.py` builds `site/models/tram.bin` and `vehicles.json`. No textures: a vertex holds its colour (as the square root, so dark tones survive 8 bits) and `_bake`: what it is made of, how much sky and how much lamp light reaches it.
 
 Space inside a section: metres, x to the left, y up from the rail top, z ahead. Seats are `[x, seat top, z, degrees]`, straps and bays `[x, floor, z, degrees]`. Section order along the line is cab, mid, bogie, mid, cab.
 

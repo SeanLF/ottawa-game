@@ -68,10 +68,11 @@ function plain(source) {
 }
 
 export async function loadTram() {
-  const [gltf, spec] = await Promise.all([
-    new GLTFLoader().loadAsync(new URL('tram.glb', MODELS).href),
+  const [bytes, spec] = await Promise.all([
+    fetch(new URL('tram.bin', MODELS)).then((answer) => answer.arrayBuffer()),
     fetch(new URL('vehicles.json', MODELS)).then((answer) => answer.json()),
   ]);
+  const gltf = await new GLTFLoader().parseAsync(bytes, '');
   const parts = {};
   gltf.scene.traverse((m) => {
     if (m.isMesh) parts[m.name] = plain(m.geometry);

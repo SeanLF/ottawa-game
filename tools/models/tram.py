@@ -1,4 +1,4 @@
-"""The tram: three kinds of section, a door leaf and a bellows, to site/models/tram.glb; places in vehicles.json."""
+"""The tram: three kinds of section, a door leaf and a bellows, to site/models/tram.bin; places in vehicles.json."""
 
 import json
 from pathlib import Path
@@ -712,7 +712,7 @@ def main():
     meshes["door"], meshes["door-glass"] = mesh(leaf), mesh(pane)
     meshes["bellows"] = mesh(bellows(), (0.5, 0.18))
     OUT.mkdir(parents=True, exist_ok=True)
-    glb(meshes, OUT / "tram.glb")
+    glb(meshes, OUT / "tram.bin")
     order = [["cab", 0], ["mid", 0], ["bogie", 0], ["mid", 180], ["cab", 180]]
     ahead = [12.3, 5.8, 0, -5.8, -12.3]
     spec = {
@@ -751,7 +751,7 @@ def main():
     (OUT / "vehicles.json").write_text(json.dumps(spec, indent=1) + "\n")
     for name, m in meshes.items():
         sizes[name] = (len(m["index"]), len(m["rows"]))
-    print(sizes, (OUT / "tram.glb").stat().st_size)
+    print(sizes, (OUT / "tram.bin").stat().st_size)
 
 
 if __name__ == "__main__":
