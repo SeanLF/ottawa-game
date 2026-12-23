@@ -78,7 +78,7 @@ export function makeDistant() {
     const chosen = step(rnd(cell.x, cell.y), 0.22).div(0.22);
     return WARM.mul(chosen)
       .mul(paint.w)
-      .mul(mix(0.5, 0.2, glow.late))
+      .mul(mix(0.5, 0.25, glow.late))
       .mul(glow.dusk)
       .mul(0.42);
   })();

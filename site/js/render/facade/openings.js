@@ -127,7 +127,7 @@ function barsOf(lot, wide, high) {
 }
 
 function litShare(cell, id, far) {
-  const share = mix(0.55, 0.2, glow.late)
+  const share = mix(0.55, 0.27, glow.late)
     .mul(mix(1, 0.8, cell.court))
     .toVar();
   return mix(step(rnd(id.x.add(3.3), id.y.add(51.1)), share), share, far);

@@ -47,7 +47,7 @@ import { chance, choose } from './lots.js';
  * @property {Use} use
  * @property {number} width
  * @property {number} depth
- * @property {number} setback
+ * @property {number} forward
  * @property {number} pier
  * @property {number} floors
  * @property {number} plinth
@@ -230,9 +230,9 @@ export function layoutOf(lots, i, fabrics) {
   const roll = dice(seed);
   const has = (/** @type {string} */ name) => roll() < (f.has[name] ?? 0);
   const use = USES[lots.use[i]] ?? 'home';
-  const setback = (roll() * 0.9 + (seed % 7) / 70) * 0.28;
+  const forward = (roll() * 0.9 + (seed % 7) / 70) * 0.28;
   const width = Math.max(2, lots.l[i] - 0.02);
-  const depth = Math.max(1.5, lots.d[i] - setback * 2);
+  const depth = Math.max(1.5, lots.d[i] + forward * 2);
   const floors = Math.max(1, lots.floors[i]);
   const storey = f.storey * (0.94 + roll() * 0.12);
   const homely = use === 'home' || use === 'blank';
@@ -363,7 +363,7 @@ export function layoutOf(lots, i, fabrics) {
     use,
     width,
     depth,
-    setback,
+    forward,
     pier,
     floors,
     plinth,

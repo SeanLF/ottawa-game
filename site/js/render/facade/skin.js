@@ -385,8 +385,8 @@ export function makeSkin() {
       });
       normal.assign(n);
     });
-    const spill = smoothstep(5.5, 0.5, at.y).mul(not(loose)).mul(0.14);
-    const night = vec3(0.42, 0.52, 0.8).mul(0.1).add(LAMPLIGHT.mul(spill));
+    const spill = smoothstep(5.5, 0.5, at.y).mul(not(loose)).mul(0.24);
+    const night = vec3(0.42, 0.52, 0.8).mul(0.17).add(LAMPLIGHT.mul(spill));
     s.light.addAssign(s.colour.mul(night).mul(glow.dusk).mul(shade).mul(step(0.35, s.rough)));
     return mat4(
       vec4(s.colour.clamp(0, 1), mix(s.rough, max(s.rough, step(0.35, s.rough)), glow.dusk)),
