@@ -165,13 +165,14 @@ function furnished(B) {
   return (x, z) => cells.has(Math.floor(x / LOT) * 8192 + Math.floor(z / LOT));
 }
 
-export function makeTrees(D, G, treeBuf, B, placed) {
+export function makeTrees(D, G, treeBuf, B, placed, land, onBanks) {
   const [ox, oz] = D.o,
     tv = new DataView(treeBuf),
     T = [treeGeo(0), treeGeo(1), treeGeo(2)],
     group = new THREE.Group(),
     cells = new Map(),
-    mat = treeMat(false);
+    level = treeMat(false),
+    raised = treeMat(true);
   const paved = onAnyPath([
     ...G.trams.map(({ p }) => ({ p, half: 7.4 })),
     ...G.edge.map((p) => ({ p, half: 5.4 })),
@@ -180,14 +181,17 @@ export function makeTrees(D, G, treeBuf, B, placed) {
   const lists = new Map(),
     busy = furnished(B),
     push = (x, z, s, t) => {
-      if (paved(x, z) || (busy(x, z) && !placed.claim([round(x, z, TRUNK * s, 4)], 0.5))) return;
+      if (paved(x, z)) return;
+      const y = land.heightAt(x, z);
+      if (land.built(x, z) || (y < -0.3 && land.waterAt(x, z) !== undefined)) return;
+      if (busy(x, z) && !placed.claim([round(x, z, TRUNK * s, 4)], 0.5)) return;
       const k = Math.floor((x - ox) / CELL) * 128 + Math.floor((z - oz) / CELL);
       let a = lists.get(k);
       if (!a) {
         a = [];
         lists.set(k, a);
       }
-      a.push(x, z, s, t);
+      a.push(x, z, s, t, y + 0.2);
     };
   for (const [, from, n] of D.tc)
     for (let i = 0; i < n; i++) {
@@ -199,6 +203,7 @@ export function makeTrees(D, G, treeBuf, B, placed) {
         tv.getUint8(o + 4) + ((i * 0.6180339) % 1) * 0.99,
       );
     }
+  for (let i = 0; i < onBanks.length; i += 4) push(onBanks[i], onBanks[i + 1], onBanks[i + 2], onBanks[i + 3]);
   const R = rng(7),
     inside = (P, x, z, m) => {
       let c = false,
@@ -268,24 +273,30 @@ export function makeTrees(D, G, treeBuf, B, placed) {
     }
   }
   const shuffled = (list) => {
-    const a = new Float32Array(list);
-    for (let i = a.length / 4 - 1; i > 0; i--) {
+    const n = list.length / 5;
+    const order = Uint32Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
       const j = Math.floor(R() * (i + 1));
-      for (let q = 0; q < 4; q++) {
-        const t = a[i * 4 + q];
-        a[i * 4 + q] = a[j * 4 + q];
-        a[j * 4 + q] = t;
-      }
+      [order[i], order[j]] = [order[j], order[i]];
     }
-    return new THREE.InstancedBufferAttribute(a, 4);
+    const [at, heights] = [new Float32Array(n * 4), new Float32Array(n)];
+    order.forEach((from, i) => {
+      for (let q = 0; q < 4; q++) at[i * 4 + q] = list[from * 5 + q];
+      heights[i] = list[from * 5 + 4];
+    });
+    return {
+      at: new THREE.InstancedBufferAttribute(at, 4),
+      y: heights.some((y) => y !== heights[0] || y < 0) ? new THREE.InstancedBufferAttribute(heights, 1) : null,
+    };
   };
-  const plant = (template, at, x, z, radius) => {
+  const plant = (template, { at, y }, x, z, radius) => {
     const g = new THREE.InstancedBufferGeometry();
     for (const n of ['position', 'normal', 'leaf']) g.setAttribute(n, template.attributes[n]);
     g.setAttribute('aT', at);
+    if (y) g.setAttribute('aY', y);
     g.instanceCount = at.count;
-    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, 5, z), radius);
-    const m = new THREE.Mesh(g, mat);
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, y ? -8 : 5, z), radius);
+    const m = new THREE.Mesh(g, y ? raised : level);
     m.castShadow = m.receiveShadow = true;
     m.visible = false;
     group.add(m);
@@ -298,9 +309,9 @@ export function makeTrees(D, G, treeBuf, B, placed) {
     const kz = k % 128;
     const cx = kx * CELL + ox + CELL / 2;
     const cz = kz * CELL + oz + CELL / 2;
-    const at = shuffled(l);
-    const cell = { cx, cz, n: at.count, pair: T.map((t) => plant(t, at, cx, cz, CELL * 0.75)) };
-    total += at.count;
+    const trees = shuffled(l);
+    const cell = { cx, cz, n: trees.at.count, pair: T.map((t) => plant(t, trees, cx, cz, CELL * 0.75)) };
+    total += cell.n;
     cells.set(k, cell);
     const w = (kx >> 2) * 32 + (kz >> 2);
     if (!woods.has(w))
@@ -315,10 +326,10 @@ export function makeTrees(D, G, treeBuf, B, placed) {
     for (const v of l) wood.list.push(v);
   }
   for (const wood of woods.values()) {
-    const at = shuffled(wood.list);
-    wood.n = at.count;
+    const trees = shuffled(wood.list);
+    wood.n = trees.at.count;
     wood.list = null;
-    wood.far = plant(T[2], at, wood.cx, wood.cz, CELL * 2.9);
+    wood.far = plant(T[2], trees, wood.cx, wood.cz, CELL * 2.9);
     wood.far.castShadow = false;
   }
   const away = (cam, c, half) =>

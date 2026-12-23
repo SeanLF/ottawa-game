@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { decodePlan } from '../core/plan.js';
+import { decodeValley } from '../core/valley.js';
 import { makeStage } from '../render/stage.js';
 import { makeWorld } from '../render/world.js';
 import { makeCard } from './card.js';
@@ -48,21 +49,22 @@ async function start() {
   const progress = (share) => {
     $('#load i').style.width = `${8 + share * 37}%`;
   };
-  const [G, HL, D, L, fabrics, book, { towns }] = await Promise.all([
+  const [G, HL, D, L, fabrics, V, trades, book] = await Promise.all([
     getJson('data/ground.json', 1.3e6, () => {}),
     getJson('data/hills.json', 1.3e6, () => {}),
     getJson('data/city.json', 9.3e6, progress),
     getJson('data/landmarks.json', 1.6e6, () => {}),
     getJson('plan/fabrics.json', 1e4, () => {}),
+    getJson('data/valley.json', 8.7e5, () => {}),
+    getJson('plan/trades.json', 2e4, () => {}),
     getJson('plan/game.json', 3e4, () => {}),
-    getJson('data/transit.json', 1e5, () => {}),
   ]);
-  const plan = await decodePlan(D, G.venues);
+  const [plan, field] = await Promise.all([decodePlan(D, G.venues), decodeValley(V)]);
 
   await say('Raising the sky', 50);
   const stage = await makeStage({ forceWebGL: location.hash === '#webgl', phone, view: $('#view') });
   const { scene, cam, renderer, quality } = stage;
-  const world = await makeWorld({ G, HL, D, L, fabrics, plan, stage, phone, say });
+  const world = await makeWorld({ G, HL, D, L, fabrics, trades, plan, stage, phone, say, field });
   const { B, folk, height, overlay } = world;
 
   let intro = 0;
@@ -115,6 +117,7 @@ async function start() {
     play: makePlay({
       G,
       world,
+      landmarks: L.landmarks,
       scene,
       cam,
       el,
@@ -122,7 +125,7 @@ async function start() {
       flight,
       placeName: (x, z) => nearestPlace(places, x, z),
       now: () => T,
-      ...{ book, towns },
+      book,
       hour: () => hour,
       night: () => setTime('twilight'),
       openMap: minimap.open,

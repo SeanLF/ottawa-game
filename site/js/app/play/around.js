@@ -5,10 +5,28 @@ const MOST = 9000;
 const TRUNK = 0.26;
 const STOREY = 3.2;
 const DOCK = [6.6, 2];
+const FACE = 0.6;
+const HEAD = 1.9;
 
-export function makeAround({ lots, lotsNear, trees, placed, docksNear, stopsNear, cars }) {
+const facesOf = (landmarks) =>
+  landmarks.flatMap(({ rings, height }) =>
+    rings.flatMap((ring) =>
+      Array.from({ length: ring.length / 2 }, (_, i) => {
+        const [ax, az] = [ring[i * 2], ring[i * 2 + 1]];
+        const [bx, bz] = [ring[(i * 2 + 2) % ring.length], ring[(i * 2 + 3) % ring.length]];
+        const long = Math.hypot(bx - ax, bz - az);
+        const face = box((ax + bx) / 2, (az + bz) / 2, Math.atan2(az - bz, bx - ax), long + FACE, FACE, height);
+        return { ...face, kind: 'face' };
+      }),
+    ),
+  );
+
+export function makeAround({ lots, lotsNear, trees, placed, landmarks, docksNear, stopsNear, cars }) {
   const space = makeSpace();
   const tiles = new Set();
+  const faces = makeSpace(TILE);
+  let version = 0;
+  for (const face of facesOf(landmarks)) faces.add(face);
 
   function fill(i, j) {
     const [x0, z0] = [i * TILE, j * TILE];
@@ -37,10 +55,11 @@ export function makeAround({ lots, lotsNear, trees, placed, docksNear, stopsNear
         if (mine(a[k], a[k + 1]))
           space.add({ ...round(a[k], a[k + 1], TRUNK * a[k + 2] + 0.04, 5 * a[k + 2]), thin: true, kind: 'tree' });
     }
-    placed.near(x, z, TILE * 0.71, (t) => {
-      if (mine(t.x, t.z)) space.add(t);
-      return false;
-    });
+    for (const from of [placed, faces])
+      from.near(x, z, TILE * 0.71, (t) => {
+        if (mine(t.x, t.z)) space.add(t);
+        return false;
+      });
     for (const dock of docksNear(x, z, TILE * 0.71))
       if (mine(dock.x, dock.z)) space.add({ ...box(dock.x, dock.z, dock.yaw, ...DOCK, 1.1), thin: true, kind: 'dock' });
     for (const s of stopsNear(x, z, TILE * 0.71))
@@ -49,6 +68,17 @@ export function makeAround({ lots, lotsNear, trees, placed, docksNear, stopsNear
 
   return {
     space,
+    get version() {
+      return version;
+    },
+    solids(x, z, r) {
+      const near = [];
+      space.near(x, z, r, (t) => {
+        if (t.low < HEAD && t.kind !== 'dock') near.push(t);
+        return false;
+      });
+      return near;
+    },
     look(x, z, r, most = 2) {
       if (space.count > MOST) {
         space.clear();
@@ -63,6 +93,7 @@ export function makeAround({ lots, lotsNear, trees, placed, docksNear, stopsNear
         if (d > r + TILE) continue;
         tiles.add(`${i},${j}`);
         fill(i, j);
+        version++;
       }
     },
     clear(x, y, z, dx, dy, dz, far, r) {

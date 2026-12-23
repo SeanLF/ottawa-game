@@ -22,7 +22,7 @@ const HALF_DECK = { 1: 3.2, 2: 4.4, 3: 2 };
 const { hypot, sin, cos, atan2, floor } = Math;
 const far = (a, b) => hypot(a.x - b.x, a.z - b.z);
 
-export function makePlaces({ G, B, lots, city, towns, placeName, random }) {
+export function makePlaces({ G, B, lots, city, placeName, random }) {
   const water = G.water;
   const boxes = water.map(([ring]) => {
     const box = [Infinity, Infinity, -Infinity, -Infinity];
@@ -35,7 +35,8 @@ export function makePlaces({ G, B, lots, city, towns, placeName, random }) {
     return box;
   });
   const byKind = new Map();
-  const townAt = (x, z) => towns.reduce((a, t) => (hypot(t[2] - x, t[3] - z) < hypot(a[2] - x, a[3] - z) ? t : a))[0];
+  const townAt = (x, z) =>
+    G.districts.reduce((a, t) => (hypot(t[1] - x, t[2] - z) < hypot(a[1] - x, a[2] - z) ? t : a))[0];
   const stations = G.hubs.map(([name, x, z]) => ({ name, x, z }));
 
   function crosses(a, b) {

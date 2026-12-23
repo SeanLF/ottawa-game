@@ -27,6 +27,7 @@ import * as THREE from 'three/webgpu';
 import { Actor } from '../core/actor.js';
 import { openPeople, poseTable, ROW, skinTable, WIDE } from '../core/people.js';
 import { COAT, dress, HAT, QUILT, SCARF } from '../core/wardrobe.js';
+import { bodyOf, ownPoints, writeRow } from './limp.js';
 import { hash } from './tsl.js';
 import { cityUniforms, uSnow } from './uniforms.js';
 
@@ -39,6 +40,7 @@ const HAND = (1 << 9) | (1 << 13);
 const FOOT = (1 << 16) | (1 << 17) | (1 << 20) | (1 << 21);
 const ABOVE = 0x1c03ffc;
 const HEM = 0.425;
+const FALLS = 8;
 const BRIM = 0.948;
 export const SHADOW_LAYER = 1;
 
@@ -69,8 +71,8 @@ export async function loadPeople(small = false) {
   const pack = openPeople(bytes);
   const shapes = skinTable(pack);
   const poses = poseTable(pack);
-  const table = (data, high, format, type) => {
-    const t = new THREE.DataTexture(data, WIDE, high, format, type);
+  const table = (data, high, format, type, wide = WIDE) => {
+    const t = new THREE.DataTexture(data, wide, high, format, type);
     t.needsUpdate = true;
     return t;
   };
@@ -83,6 +85,8 @@ export async function loadPeople(small = false) {
     mask,
     shapes: table(shapes.data, shapes.high, THREE.RGBAIntegerFormat, THREE.UnsignedIntType),
     poses: table(poses.data, poses.high, THREE.RGBAFormat, THREE.FloatType),
+    rows: poses.rows,
+    live: table(new Float32Array(ROW * FALLS * 4), FALLS, THREE.RGBAFormat, THREE.FloatType, ROW),
     actor: (seed, wish) => new Actor(poses.cast, dress(poses.cast, seed, wish)),
   };
 }
@@ -174,20 +178,22 @@ function posed(kit, level) {
     const moved = vec3(0).toVar();
     const facing = vec3(0).toVar();
     bones.forEach((bone, k) => {
-      const texel = (row) => int(row).mul(ROW).add(bone.mul(2));
-      const [qa, ta] = [0, 1].map((o) => pulled(kit.poses, texel(pose.x).add(o)));
+      const read = (row) =>
+        [0, 1].map((o) => {
+          const [texel, own] = [bone.mul(2).add(o), int(row).sub(kit.rows)];
+          const baked = pulled(kit.poses, int(row).mul(ROW).add(texel));
+          return select(own.lessThan(0), baked, textureLoad(kit.live, ivec2(texel, own))).toVar();
+        });
+      const [qa, ta] = read(pose.x);
       let [q, t] = [qa, ta.xyz];
       if (level === 0) {
-        const near = qa.toVar();
-        const [qb, tb] = [0, 1].map((o) => pulled(kit.poses, texel(pose.y).add(o)));
-        const far = qb.toVar();
-        const own = normalize(mix(near, select(near.dot(far).lessThan(0), far.negate(), far), pose.z)).toVar();
-        const [qc, tc] = [0, 1].map((o) => pulled(kit.poses, texel(wraps.z).add(o)));
-        const over = qc.toVar();
+        const [far, tb] = read(pose.y);
+        const own = normalize(mix(qa, select(qa.dot(far).lessThan(0), far.negate(), far), pose.z)).toVar();
+        const [over, tc] = read(wraps.z);
         const share = wraps.w.mul(isIn(ABOVE, bone));
         q = normalize(mix(own, select(own.dot(over).lessThan(0), over.negate(), over), share)).toVar();
         t = mix(mix(ta.xyz, tb.xyz, pose.z), tc.xyz, share);
-      } else q = q.toVar();
+      }
       moved.addAssign(turned(q, point).add(t).mul(weights[k]));
       if (level < 2) facing.addAssign(turned(q, normal).mul(weights[k]));
     });
@@ -304,6 +310,8 @@ export function makePeople(kit, { near = 44, middle = 340, reach = 30 } = {}) {
   const group = new THREE.Group();
   const levels = [mesh(kit, 0, near), mesh(kit, 1, middle), mesh(kit, 2, near + middle)];
   group.add(...levels.map((l) => l.body));
+  const falls = [];
+  let fallen = 0;
   let queue = [];
   let eye = null;
 
@@ -322,7 +330,14 @@ export function makePeople(kit, { near = 44, middle = 340, reach = 30 } = {}) {
 
   return {
     group,
-    actor: kit.actor,
+    body: (actor) => bodyOf(kit.cast[actor.look.who], kit.poses.image.data, actor),
+    limp(actor, dt, points) {
+      if (!falls.includes(actor)) falls[fallen++ % FALLS] = actor;
+      const slot = falls.indexOf(actor);
+      writeRow(kit.cast[actor.look.who], ownPoints(points, actor), kit.live.image.data, slot);
+      kit.live.needsUpdate = true;
+      return actor.follow(dt, kit.rows + slot);
+    },
     room: near + middle,
     begin(camera) {
       eye = camera.position;

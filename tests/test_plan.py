@@ -19,7 +19,7 @@ def numbers(value):
 
 
 def test_every_file_parses_without_nan():
-    assert [f.stem for f in FILES] == ["city", "ground", "hills", "landmarks"]
+    assert [f.stem for f in FILES] == ["city", "ground", "hills", "landmarks", "valley"]
     for f in FILES:
         load(f.stem)
 

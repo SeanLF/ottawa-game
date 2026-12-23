@@ -1,7 +1,7 @@
 import { makeSpring, pull, put, toward, turn, within } from './spring.js';
 
 /** @typedef {'foot' | 'bike' | 'tram'} Kind */
-/** @typedef {{ x: number, y: number, z: number, yaw: number, vx: number, vz: number, spin: number }} Body */
+/** @typedef {{ x: number, y: number, z: number, yaw: number, vx: number, vz: number, spin: number, lean?: number }} Body */
 /** @typedef {{ yaw: number, pitch: number, zoom: number }} Look */
 /** @typedef {(x: number, y: number, z: number, dx: number, dy: number, dz: number, far: number, r: number) => { wall: number, thin: number }} Cast */
 /**
@@ -42,6 +42,10 @@ const LIFT = 0.55;
 const LOW = 0.32;
 const JUMP = 5;
 const CUT = 1.2;
+const SINK = 0.7;
+const DEEPEST = 0.42;
+const FADE = 5.5;
+const ROLL = 0.2;
 
 const { sin, cos, min, max, hypot } = Math;
 
@@ -53,6 +57,10 @@ export function makeCamera({ calm = false, clear, ground }) {
   const pose = { back: makeSpring(4), up: makeSpring(1.5), side: makeSpring(0.5), fov: makeSpring(52) };
   const arm = makeSpring(4);
   const lean = makeSpring(0);
+  const sink = makeSpring(0);
+  let shock = 0;
+  let shook = 0;
+  let roll = 0;
   /** @type {{ x: number, z: number, yaw: number } | null} */
   let was = null;
   let yaw = 0;
@@ -146,7 +154,18 @@ export function makeCamera({ calm = false, clear, ground }) {
     get fov() {
       return pose.fov.x;
     },
+    get roll() {
+      return roll;
+    },
     cut,
+    /** @param {number} force */
+    dip(force) {
+      if (!calm) sink.v -= min(6, force * SINK);
+    },
+    /** @param {number} force */
+    jolt(force) {
+      if (!calm) shock = min(1, max(shock, force));
+    },
     /**
      * @param {number} dt
      * @param {Body} body
@@ -208,11 +227,17 @@ export function makeCamera({ calm = false, clear, ground }) {
       const reach = max(0, arm.x);
       at.x = pivot.x + dx * reach;
       const short = 1 - within(0, 1, (reach - 0.3) / 1.5);
-      at.y = max(pivot.y + dy * reach + LIFT * short * short, floor);
+      const drop = max(-DEEPEST, pull(sink, 0, 10, dt));
+      at.y = max(pivot.y + dy * reach + LIFT * short * short + drop, floor);
       at.z = pivot.z + dz * reach;
-      aim.x = at.x - dx * 10;
-      aim.y = at.y - dy * 10;
-      aim.z = at.z - dz * 10;
+      shock *= Math.exp(-FADE * dt);
+      shook += dt;
+      const shake = shock * shock * 0.42;
+      aim.x = at.x - dx * 10 - c * sin(shook * 47) * shake;
+      aim.y = at.y - dy * 10 + sin(shook * 61 + 1) * shake;
+      aim.z = at.z - dz * 10 + s * sin(shook * 47) * shake;
+      const tip = calm || kind !== 'bike' ? 0 : (body.lean ?? 0) * ROLL;
+      roll += (tip - roll) * toward(6, dt);
       return camera;
     },
   };

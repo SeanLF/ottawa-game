@@ -1,9 +1,9 @@
 import { mix, positionGeometry, step } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { inPolygons, rng } from '../core/geom.js';
+import { rng } from '../core/geom.js';
 import { rgb, std } from './tsl.js';
 
-export function makeSails(G) {
+export function makeSails(land) {
   const M4 = new THREE.Matrix4();
   const sails = new THREE.InstancedMesh(
     new THREE.ConeGeometry(3.2, 13, 3, 1).scale(1, 1, 0.12),
@@ -13,20 +13,18 @@ export function makeSails(G) {
   {
     const R = rng(9);
     let n = 0;
-    for (let i = 0; i < 6000 && n < 150; i++) {
-      const x = -9000 + R() * 16000,
-        z = -5500 + R() * 9500;
-      if (
-        inPolygons(G.water, x, z) &&
-        inPolygons(G.water, x + 60, z) &&
-        inPolygons(G.water, x - 60, z) &&
-        inPolygons(G.water, x, z + 60) &&
-        inPolygons(G.water, x, z - 60)
-      ) {
-        M4.makeRotationY(R() * 0.8);
-        M4.setPosition(x, 4.4, z);
-        sails.setMatrixAt(n++, M4);
-      }
+    for (let i = 0; i < 9000 && n < 150; i++) {
+      const x = -9000 + R() * 20000;
+      const z = -6500 + R() * 13500;
+      const level = land.waterAt(x, z);
+      if (level === undefined) continue;
+      const open = [60, 170].every((r) =>
+        [0, 1, 2, 3].every((k) => land.waterAt(x + Math.cos(k * 1.571) * r, z + Math.sin(k * 1.571) * r) === level),
+      );
+      if (!open) continue;
+      M4.makeRotationY(R() * 0.8);
+      M4.setPosition(x, level + 7.6, z);
+      sails.setMatrixAt(n++, M4);
     }
     sails.count = n;
     sails.frustumCulled = false;

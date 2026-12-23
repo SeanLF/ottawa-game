@@ -38,22 +38,7 @@ function store() {
 }
 const tens = (metres) => `${round(metres / 10) * 10} m`;
 
-export function makeStory({
-  book,
-  towns,
-  G,
-  world,
-  scene,
-  cam,
-  city,
-  me,
-  placeName,
-  hour,
-  night,
-  tell,
-  bell,
-  ...hands
-}) {
+export function makeStory({ book, G, world, scene, cam, city, me, placeName, hour, night, tell, bell, ...hands }) {
   const { B, lots, folk } = world;
   const { move, mount, strip, turn } = hands;
   const random = Math.random;
@@ -66,7 +51,7 @@ export function makeStory({
     }
   };
   const game = makeGame(book, readSave(book, read()) ?? undefined);
-  const places = makePlaces({ G, B, lots, city, towns, placeName, random });
+  const places = makePlaces({ G, B, lots, city, placeName, random });
   const cast = makeCast({ folk, cam, host: $('#tags'), city });
   const kit = makeKit(scene);
   const eyes = makeEyes({ folk, sees: places.sees });
