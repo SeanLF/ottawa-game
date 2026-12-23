@@ -210,10 +210,12 @@ export function makeSpace(cell = 8) {
      * @param {number} dz
      * @param {number} far
      * @param {number} r
+     * @param {number} [over]
      */
-    cast(x, y, z, dx, dy, dz, far, r) {
+    cast(x, y, z, dx, dy, dz, far, r, over = Infinity) {
       const free = { wall: far, thin: far };
       near(x + (dx * far) / 2, z + (dz * far) / 2, far / 2 + r, (t) => {
+        if (t.low >= over) return false;
         const at = enters(t, x, y, z, dx, dy, dz, r);
         const key = t.thin ? 'thin' : 'wall';
         if (at < free[key]) free[key] = at;

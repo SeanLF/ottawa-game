@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { buildTreeGeometries, createLeafAtlas } from '../vendor/slop/trees.js';
 import { createTreeMaterial } from '../vendor/slop/tsl-materials.js';
+import { clearOfLens } from './tsl.js';
 import { uNearTrees } from './uniforms.js';
 
 const SUMMER = [
@@ -27,7 +28,7 @@ const FALL = [
   ];
 export function makeNearTrees(trees) {
   const atlas = createLeafAtlas(),
-    mat = createTreeMaterial(atlas.texture),
+    mat = clearOfLens(createTreeMaterial(atlas.texture), 1.1, 3),
     CAP = [70, 420, 1500],
     group = new THREE.Group(),
     T = [],
