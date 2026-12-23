@@ -124,6 +124,8 @@ export function makeFolk(scene, cam, kit, phone) {
       },
     },
     person: (seed) => kit.actor(seed, { who: 'adult' }),
+    body: people.body,
+    limp: people.limp,
     ride(rig, x, y, z, yaw, lean, turn, colour, n) {
       rig.stand(x, y, z, yaw, lean).pose('ride', turn / (2 * PI));
       root.position.set(x, y, z);

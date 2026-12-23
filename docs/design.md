@@ -207,6 +207,8 @@ Front flags: 16 left side (−x), 32 right side (+x), 64 back. The front itself 
 
 Feet do not slide because a walk advances by metres walked over `stride`, never by time.
 
+A fall has no clip. `folk.body(actor)` gives the 17 points `Ragdoll.start` wants, in world metres; `folk.limp(actor, dt, ragdoll.x)` shows them. Eight people can be down at once.
+
 ### Water and banks
 
 `water`: `{ level, rings }`, metres above zero, so mostly negative. `banks`: `{ kind, points, faces }` with points as x, y, z. Land outside the banks is at zero.

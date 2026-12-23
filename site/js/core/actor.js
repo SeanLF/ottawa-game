@@ -100,6 +100,25 @@ export class Actor {
 
   /**
    * @param {number} dt
+   * @param {number} row
+   */
+  follow(dt, row) {
+    if (this.name !== 'limp') {
+      this.from = Math.round(this.rowA + (this.rowB - this.rowA) * this.mix);
+      this.fade = 0;
+      this.name = 'limp';
+      this.prop = false;
+      this.overMix = 0;
+    }
+    this.fade = Math.min(1, this.fade + dt / FADE);
+    this.rowA = this.fade < 1 ? this.from : row;
+    this.rowB = row;
+    this.mix = this.fade;
+    return this;
+  }
+
+  /**
+   * @param {number} dt
    * @param {number} metres
    * @param {string} [name]
    */

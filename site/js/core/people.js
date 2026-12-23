@@ -10,8 +10,8 @@
 /** @typedef {{ bones: string[], parent: number[], low: number[], size: number[], dye: number, people: Person[] }} Head */
 /** @typedef {{ head: Head, bytes: ArrayBuffer, start: number }} Pack */
 /** @typedef {{ row: number, rows: number, fps: number, stride: number, lead: number, prop: boolean }} Clip */
-/** @typedef {{ about: Person, clips: Record<string, Clip>, skin: number }} Cast */
-/** @typedef {{ data: Float32Array, high: number, cast: Cast[] }} Poses */
+/** @typedef {{ about: Person, clips: Record<string, Clip>, skin: number, joints: Float32Array }} Cast */
+/** @typedef {{ data: Float32Array, high: number, rows: number, cast: Cast[] }} Poses */
 
 export const WIDE = 2048;
 export const ROW = 64;
@@ -135,7 +135,7 @@ export function poseTable({ head, bytes, start }) {
       row += clip.rows + 1;
     }
     const skin = about.skin.reduce((all, light) => all * 256 + Math.round(Math.sqrt(light) * 255), 0);
-    return { about, clips, skin };
+    return { about, clips, skin, joints };
   });
-  return { data, high, cast };
+  return { data, high, cast, rows: high * across };
 }
