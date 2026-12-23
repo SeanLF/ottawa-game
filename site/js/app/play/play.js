@@ -8,7 +8,6 @@ import { makePropMeshes } from '../../render/props.js';
 import { uSnow } from '../../render/uniforms.js';
 import { $ } from '../dom.js';
 import { makeAround } from './around.js';
-import { ring } from './bell.js';
 import { makeBirds } from './birds.js';
 import { followWith } from './camera.js';
 import { makeCity } from './city.js';
@@ -20,6 +19,7 @@ import { loadPhysics } from './physics.js';
 import { makePlain } from './plain.js';
 import { makeProps } from './props.js';
 import { hop, makeRider, settle, steer } from './rider.js';
+import { makeSound } from './sound.js';
 import { makeTrams } from './trams.js';
 import { makeLeap, makeTumble } from './tumble.js';
 import { fellHard, jump, land, walk } from './walker.js';
@@ -67,6 +67,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
   const drawThings = makePropMeshes(scene);
   const birds = makeBirds({ city });
   const keys = new Set();
+  const sound = makeSound(cam);
   const me = makeRider({ x: 480, y: 0.3, z: 330 });
   const rig = folk.person(41.7);
   let view = { ...me };
@@ -83,6 +84,8 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
   let look = 0;
   let started = false;
   let leaving = false;
+  let foot = 0;
+  let screech = 0;
 
   const deliveries = makeDeliveries({
     random: Math.random,
@@ -104,8 +107,8 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     now,
     blocked: city.blocked,
     nameAt: hubName,
-    onRing() {
-      ring(1150, 0.16);
+    onRing(tram) {
+      sound.play('gong', trams.seat(tram));
       tell('Ding ding. The tram is waiting for you.');
     },
   });
@@ -130,7 +133,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
   const leaping = makeLeap(folk);
   const input = makeInput(el, { inPlay: () => play.active && !hud.busy, onUnlock: () => hud.open() });
   const hud = makeHud({
-    ...{ host: $('#play'), cam, openMap, leave },
+    ...{ host: $('#play'), cam, openMap, leave, sound },
     act: (key) => play.press(key),
   });
 
@@ -214,6 +217,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     me.bike = me.cargo = false;
     me.vx = me.vz = me.pace = me.lean = me.skid = me.fall = me.air = me.wheel = 0;
     camera.jolt(1);
+    sound.play('thud', me);
     tumble.start(rig, { vx, vz }, up, flip);
   }
   function crash([vx, vz]) {
@@ -224,6 +228,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     const body = mover.add?.(WRECK, { x, y: y + WRECK_MIDDLE, z }, thrown, yaw, spin);
     loose = { x, y, z, yaw, cargo, electric, charge, body, left: WRECK_MOVES };
     tip(me.vx * 0.5 + vx * 0.4, me.vz * 0.5 + vz * 0.4);
+    sound.play('clatter', me);
     tell('Ouch.');
   }
   function settleWreck(dt) {
@@ -293,7 +298,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     friends.emit('snowball', shot);
   }
   function greet() {
-    if (me.bike) ring();
+    if (me.bike) sound.play('bell', me);
     else waving = 2;
     friends.emit(me.bike ? 'bell' : 'wave');
   }
@@ -380,6 +385,19 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     how: fast ? 'sprint' : keys.has('c') ? 'walk' : 'jog',
   });
 
+  const floor = () => (snowy() ? 'snow' : 'stone');
+  function hear(dt) {
+    screech -= dt;
+    if (me.skid > 0.25 && screech <= 0) {
+      screech = 0.2;
+      sound.play('skid', me, { loud: me.skid });
+    }
+    const next = Math.floor(rig.phase * 2);
+    const speed = hypot(me.vx, me.vz);
+    if (next !== foot && speed > 0.4 && !me.bike && !me.tram && !me.air && !tumble.on)
+      sound.play('step', me, { on: floor(), loud: 0.4 + speed * 0.09 });
+    foot = next;
+  }
   function sit(dt) {
     const p = trams.seat(me.tram);
     me.x = p.x;
@@ -399,7 +417,10 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
       mover.move(me, 'walk', STEP);
       const force = land(me, STEP);
       if (fellHard(force)) return tip(...way, 0.5, 2);
-      if (force > LANDS) camera.dip(force);
+      if (force > LANDS) {
+        camera.dip(force);
+        sound.play('step', me, { on: floor(), loud: force / 2 });
+      }
       const lost = speed - hypot(me.vx, me.vz);
       if (lost > 3.5) camera.jolt(lost / 11);
       return;
@@ -410,7 +431,10 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     const hit = settle(me, before);
     const lost = hypot(before[0] - me.vx, before[1] - me.vz);
     if (hit) camera.jolt(lost / HARD);
-    if (me.fell) camera.dip(me.fell);
+    if (me.fell) {
+      camera.dip(me.fell);
+      sound.play('thud', me, { loud: 0.3 });
+    }
     me.fell = 0;
     if (hit === 'fell' && mover.solid) crash(before);
     if (SAYS[water]) tell(SAYS[water]);
@@ -544,6 +568,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
       const flying = props?.all.filter((p) => p.body.speed() > 3).map((p) => p.at) ?? [];
       birds.update(dt, me, [me, ...friends.near(), ...flying]);
       splat();
+      hear(dt);
       friends.send(dt, me);
       deliver(dt);
       learn(dt);
@@ -600,6 +625,7 @@ export function makePlay({ G, world, landmarks, scene, cam, el, calm, flight, pl
     }),
     docks,
     trams,
+    sound,
     props: () => props,
     loose: () => loose,
   };

@@ -259,7 +259,40 @@ async def feel(browser, url):
     await page.close()
 
 
-PARTS = {"ride": ride, "feel": feel, "tabs": tabs, "tram": tram, "blocked": blocked}
+VOICES = """async () => {
+  const { VOICES } = await import('/js/app/play/voices.js');
+  const out = {};
+  for (const name in VOICES) {
+    const audio = new OfflineAudioContext(1, 48000 * 3, 48000);
+    const lasts = VOICES[name](audio, audio.destination, 0.1, {});
+    const wave = (await audio.startRendering()).getChannelData(0);
+    const peak = (from, to) => wave.slice(from * 48000, to * 48000).reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    out[name] = { lasts, before: peak(0, 0.1), peak: peak(0.1, 3), after: peak(0.1 + lasts, 3) };
+  }
+  return out;
+}"""
+
+
+async def sound(browser, url):
+    page = await browser.new_page(viewport=SMALL)
+    await page.add_init_script("window.heard = 0; window.AudioContext = class { constructor() { heard++; } }")
+    await load(page, url)
+    await play(page)
+    await page.keyboard.press("e")
+    await page.keyboard.press("b")
+    asked = await page.evaluate("__o.play.sound.asked")
+    assert asked.get("bell") == 1, f"B rings the bell: {asked}"
+    assert await page.evaluate("heard") == 0, "tests stay silent"
+    for name, v in (await page.evaluate(VOICES)).items():
+        print(f"{name:8} {v['lasts']:.2f} s, peak {v['peak']:.2f}")
+        assert v["before"] == 0, f"{name} waits for its turn"
+        assert 0.03 < v["peak"] < 1, f"{name} is heard and does not clip"
+        assert v["after"] < 0.002, f"{name} ends when it says"
+    assert not page.problems, page.problems
+    await page.close()
+
+
+PARTS = {"ride": ride, "feel": feel, "sound": sound, "tabs": tabs, "tram": tram, "blocked": blocked}
 
 
 async def main(names):
