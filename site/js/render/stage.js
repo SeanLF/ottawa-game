@@ -5,6 +5,7 @@ import * as THREE from 'three/webgpu';
 import { countLate, giveUp, isLate } from '../core/quality.js';
 import { LightingSystem } from '../vendor/slop/lighting.js';
 import { createPostProcessing } from '../vendor/slop/post-processing.js';
+import { SHADOW_LAYER } from './people.js';
 
 export async function makeStage({ forceWebGL, phone, view }) {
   const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL });
@@ -21,6 +22,7 @@ export async function makeStage({ forceWebGL, phone, view }) {
   light.sunLight.shadow.normalBias = 0.5;
   light.sunLight.shadow.bias = -0.0004;
   if (phone) light.sunLight.shadow.mapSize.set(1024, 1024);
+  for (const cascade of [0, 1]) light.sunLight.shadow.getCamera(cascade).layers.enable(SHADOW_LAYER);
 
   const colour = pass(scene, cam);
   const plain = createPostProcessing(renderer, colour.getTextureNode(), vec4(0), float(1));
