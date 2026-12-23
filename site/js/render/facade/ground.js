@@ -1,10 +1,26 @@
-import { abs, float, floor, fract, If, max, min, mix, select, smoothstep, step, vec2, vec3, vec4 } from 'three/tsl';
+import {
+  abs,
+  float,
+  floor,
+  fract,
+  If,
+  max,
+  min,
+  mix,
+  select,
+  smoothstep,
+  step,
+  uint,
+  vec2,
+  vec3,
+  vec4,
+} from 'three/tsl';
 import { RULES, USES } from '../../core/facade.js';
 import { rgb } from '../tsl.js';
 import { uSnow } from '../uniforms.js';
 import { cover, glow, inBox, lay, not, pickOf, pulse, rnd } from './frame.js';
 import { drawPane, houseNumber, shopInside } from './glass.js';
-import { lookIn } from './looks.js';
+import { GOODS, lookIn } from './looks.js';
 import { posters, scribble } from './paint.js';
 
 const LAMP = vec3(1, 0.62, 0.3);
@@ -114,6 +130,8 @@ export function shopfront(lot, at, s, cell, { trim, doorColour }) {
   const { shop, rank, x, wide, doorX, hasDoor } = cell.unit;
   const look = lookIn(lot, rank);
   const { trading } = look;
+  const room = select(lot.is('use', USES, 'school'), uint(GOODS.indexOf('books')), uint(GOODS.indexOf('waiting')));
+  const goods = select(trading.greaterThan(0.5), look.goods, room);
   const id = vec2(at.house.add(shop.mul(7.3)), 2.2).toVar();
   const a = rnd(id.x, 13.3).toVar();
   const b = rnd(id.x, 29.7).toVar();
@@ -170,7 +188,7 @@ export function shopfront(lot, at, s, cell, { trim, doorColour }) {
     .mul(glow.late)
     .toVar();
   If(pane.greaterThan(0.002), () => {
-    shopInside(at, s, pane, { x: px, y: py, wide, id, lit, storey: lot.ground, riser, goods: look.goods });
+    shopInside(at, s, pane, { x: px, y: py, wide, id, lit, storey: lot.ground, riser, goods });
   });
   const slat = pulse(y.div(0.085), 0.14, 1, fw.y.div(0.085));
   lay(s, mix(rgb('#6f7476'), paint.mul(0.8), 0.35).mul(slat.mul(0.4).add(0.6)), hole.mul(shut), {
