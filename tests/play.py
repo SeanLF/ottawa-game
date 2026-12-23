@@ -70,8 +70,9 @@ async def ride(browser, url):
     await page.wait_for_timeout(100)
     assert await page.evaluate("__o.pl.air > 0"), "Space hops"
     await page.wait_for_function("__o.pl.air === 0")
-    await hold(page, ["s"], 1.2, every=0.2)
-    assert (await page.evaluate(WHERE))["v"] < 0.6, "S brakes"
+    await page.keyboard.down("s")
+    await page.wait_for_function("Math.hypot(__o.pl.vx, __o.pl.vz) < 0.6", timeout=4000)
+    await page.keyboard.up("s")
     await page.evaluate("__o.setSeason('winter')")
     await page.wait_for_timeout(2500)
     await page.keyboard.press("e")
@@ -141,6 +142,22 @@ SOON = """() => {
 }"""
 
 
+WAIT_HERE = """() => {
+  const { now } = Date;
+  const here = now();
+  Date.now = () => here;
+  window.go = () => { const late = now() - here; Date.now = () => now() - late; };
+}"""
+INSIDE = "({ me: __o.pl.y, eye: __o.cam.position.y })"
+BESIDE = """() => {
+  const { pl, play } = __o;
+  return Math.min(...play.trams.cars().map(({ x, z, dx, dz, half }) => {
+    const [px, pz] = [pl.x - x, pl.z - z];
+    return Math.hypot(Math.max(0, Math.abs(px * dx + pz * dz) - half), px * dz - pz * dx);
+  }));
+}"""
+
+
 async def tram(browser, url):
     page = await browser.new_page(viewport=SMALL, reduced_motion="reduce")
     await load(page, url)
@@ -151,9 +168,22 @@ async def tram(browser, url):
     print(await page.inner_text(line))
     assert "Tram to" in await page.inner_text(line), "the hint tells which tram comes and when"
     await page.wait_for_function(f"{hint}.includes('Board the tram to')", timeout=20000)
+    await page.evaluate(WAIT_HERE)
     print(await page.inner_text(line))
     await page.keyboard.press("e")
     assert await page.evaluate("!!__o.pl.tram"), "E gets on"
+    await page.wait_for_timeout(1200)
+    inside = await page.evaluate(INSIDE)
+    assert inside["me"] < 1.6 and 1 < inside["eye"] < 2.9, f"you are in the car, not on it: {inside}"
+    await page.keyboard.press("f")
+    await page.wait_for_function(f"{hint}.includes('Stand up')", timeout=5000)
+    await page.keyboard.press("e")
+    await page.wait_for_function("!__o.pl.tram", timeout=5000)
+    assert await page.evaluate(BESIDE) > 1.5, "you get off beside the tram"
+    await page.wait_for_function(f"{hint}.includes('Board the tram to')", timeout=5000)
+    await page.keyboard.press("e")
+    assert await page.evaluate("!!__o.pl.tram"), "and may get on again"
+    await page.evaluate("go()")
     await page.wait_for_function(f"{hint}.includes('Next stop')", timeout=20000)
     print(await page.inner_text(line))
     start_at = await page.evaluate(WHERE)

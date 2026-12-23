@@ -226,4 +226,18 @@ describe('the camera inside a tram', () => {
     camera.update(1 / 60, body({ x: 38, z: 20, yaw: 2 }), 'foot', still);
     expect(camera.yaw).toBeCloseTo(2, 6);
   });
+
+  it('looks past your shoulder again when you change seats, unless you are looking round', () => {
+    const at = cabin(0);
+    const other = { ...seated(0), cabin: { ...at, glance: -1.5 } };
+    const looks = { left: still, busy: { ...still, yaw: 1e-6 } };
+    const after = Object.entries(looks).map(([, look]) => {
+      const { camera } = setUp();
+      camera.update(1 / 60, seated(0), 'foot', still);
+      for (let i = 0; i < 150; i++) camera.update(1 / 60, other, 'foot', look);
+      return camera.yaw;
+    });
+    expect(after[0]).toBeCloseTo(-1.5, 1);
+    expect(after[1]).toBeCloseTo(0.6, 1);
+  });
 });
