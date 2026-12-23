@@ -1,4 +1,4 @@
-import { choose } from './lots.js';
+import { chance, choose } from './lots.js';
 
 /** @typedef {import('./lots.js').Lots} Lots */
 /** @typedef {'brick' | 'stone' | 'clapboard' | 'board' | 'timber' | 'tile' | 'render' | 'concrete' | 'metal' | 'glass'} Wall */
@@ -191,13 +191,8 @@ function seedOf(lots, i) {
  * @returns {() => number}
  */
 function dice(seed) {
-  let s = seed;
-  return () => {
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  let n = 0;
+  return () => chance(seed, ++n);
 }
 
 /**
