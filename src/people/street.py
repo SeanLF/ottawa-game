@@ -1,27 +1,14 @@
-import fcntl
 import pathlib
 import signal
 import sys
-import time
 
 from playwright.sync_api import sync_playwright
+from slots import slot
 
 SPLAT = pathlib.Path(__file__).resolve().parents[4]
 
 
-def slot():
-    while True:
-        for name in ("browser.lock", "browser-2.lock"):
-            f = open(SPLAT / "bank" / name, "w")
-            try:
-                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                return f
-            except OSError:
-                f.close()
-        time.sleep(0.2)
-
-
-held = slot()
+held = slot(SPLAT)
 signal.alarm(110)
 name, query, fleet, want, away, *turns = sys.argv[1:]
 AIM = """([fleet, want, away, turn]) => {

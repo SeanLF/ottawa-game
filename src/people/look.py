@@ -1,11 +1,10 @@
-import fcntl
 import json
 import pathlib
 import signal
 import sys
-import time
 
 from playwright.sync_api import sync_playwright
+from slots import slot
 
 LANE = pathlib.Path(__file__).resolve().parents[2]
 SPLAT = LANE.parents[1]
@@ -13,19 +12,7 @@ RAW = SPLAT / "grow/raw3d"
 DRACO = LANE / "node_modules/three/examples/jsm/libs/draco/gltf"
 
 
-def slot():
-    while True:
-        for name in ("browser.lock", "browser-2.lock"):
-            f = open(SPLAT / "bank" / name, "w")
-            try:
-                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                return f
-            except OSError:
-                f.close()
-        time.sleep(0.2)
-
-
-held = slot()
+held = slot(SPLAT)
 signal.alarm(80)
 wide, tall, *jobs = sys.argv[1:]
 with sync_playwright() as p:
