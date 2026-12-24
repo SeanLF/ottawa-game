@@ -9,5 +9,9 @@ Leaves of maple, linden, elm, birch and willow: ambientCG LeafSet010, LeafSet004
 Low plants
 Fern, grasses, gazania and periwinkle: Poly Haven models fern_02, grass_medium_01, grass_medium_02, flower_gazania, periwinkle_plant, https://polyhaven.com (CC0)
 
+People and dogs
+Adults, children and their motion: Microsoft Rocketbox avatar library, copyright Microsoft Corporation (MIT), https://github.com/microsoft/Microsoft-Rocketbox
+Dogs: Quaternius, Ultimate Animated Animals, https://quaternius.com/packs/ultimateanimatedanimals.html (CC0)
+
 Animals
 Horse: Horse Run Cycle On Place by Amitesh Nandan, https://sketchfab.com/3d-models/horse-run-cycle-on-place-8451f03cb1564436bfaa3964dd619a86, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: black coat, skeleton, walk and trot, mane, tail, saddle and bridle added, fewer triangles

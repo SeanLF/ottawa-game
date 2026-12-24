@@ -43,7 +43,7 @@ blank.needsUpdate = true;
 const queue: [t: THREE.Texture, layer: number | undefined, ok: () => void][] = [];
 let chip: THREE.WebGLRenderer | null = null, moved = 0;
 export const sentAt = () => moved;
-export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; };
+export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; }, onChip = () => chip;
 export const drain = (most: number, room: number) => {
   for (let k = 0, sent = 0; k < most && sent < room; k += 1) {
     const next = queue.shift();

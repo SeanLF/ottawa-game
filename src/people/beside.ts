@@ -1,0 +1,9 @@
+export interface Shy { x: number; y: number; dx: number; dy: number; left: number }
+export const yields = ({ x, y }: { x: number; y: number }, by: Shy): [dx: number, dy: number] => { const side = (x - by.x) * by.dy - (y - by.y) * by.dx, away = side < 0 ? -1 : 1; return [by.dy * away, -by.dx * away]; };
+export interface Spot { x: number; y: number; face: number }
+const CATCH = 5;
+export const beside = ({ x, y, face }: Spot, side: number, back: number): [x: number, y: number] => [x + Math.sin(face) * side - Math.cos(face) * back, y - Math.cos(face) * side - Math.sin(face) * back];
+export const keepUp = (me: Spot, lead: Spot & { pace: number }, side: number, back: number, dt: number, free: (x: number, y: number) => boolean): Spot => {
+  const ahead = lead.pace / CATCH, [wx, wy] = beside(lead, side, back - ahead), [gx, gy] = free(wx, wy) ? [wx, wy] : beside(lead, side * 0.15, Math.abs(back) + 0.8 - ahead), dx = gx - me.x, dy = gy - me.y, far = Math.hypot(dx, dy), share = Math.min(1, dt * CATCH), turned = far > 0.6 ? Math.atan2(dy, dx) : lead.face, left = Math.atan2(Math.sin(turned - me.face), Math.cos(turned - me.face)), most = Math.min(1, (4 * dt) / Math.max(1e-6, far * share));
+  return { x: me.x + dx * share * most, y: me.y + dy * share * most, face: me.face + left * Math.min(1, dt * 6) };
+};

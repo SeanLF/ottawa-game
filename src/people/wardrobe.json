@@ -28,6 +28,10 @@
     "Male_Adult_08": { "cut": "wool", "light": true },
     "Male_Adult_10": { "cut": "puffer" },
     "Male_Adult_12": { "cut": "parka", "pom": true },
-    "Male_Adult_15": { "cut": "parka", "light": true }
+    "Male_Adult_15": { "cut": "parka", "light": true },
+    "Female_Child_01": { "cut": "puffer", "pom": true },
+    "Female_Child_02": { "cut": "parka", "pom": true, "fur": true },
+    "Male_Child_01": { "cut": "puffer" },
+    "Male_Child_02": { "cut": "parka", "pom": true }
   }
 }

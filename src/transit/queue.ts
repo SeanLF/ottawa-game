@@ -6,14 +6,14 @@ import rules from "./rules.json" with { type: "json" };
 import { calls, type Call, expected } from "./calls";
 import { type Moment, type Path, spot, type Timetable, type Trip } from "./timetable";
 
-export interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[] }
+export interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[]; own: number }
 interface Waiter { body: Person; call: Call; stop: number; home: [number, number]; phase: number; mode: string }
 interface Land { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; crowd: () => Person[] | null }
 interface Ride { boxes: Box[]; now: Moment; load: number; pace?: { late: number }; kind?: { seats: number } }
-export interface Plan { each: number; line: number; people: number; inside: boolean; place: (path: Path, s: number, k: number, stop: number) => { x: number; y: number; face: number } | null; door: (ride: Ride, x: number, y: number, stop: number) => [x: number, y: number] }
+export interface Plan { each: number; line: number; people: number; inside: boolean; dream: boolean; place: (path: Path, s: number, k: number, stop: number) => { x: number; y: number; face: number } | null; door: (ride: Ride, x: number, y: number, stop: number) => [x: number, y: number] }
 const { wait } = rules, DOOR = 1.42, KERB = 2.9;
 export const kerbside = (book: Timetable): Plan => ({
-  each: wait.most, line: 7, people: wait.people, inside: false,
+  each: wait.most, line: 7, people: wait.people, inside: false, dream: false,
   place: (path, s, k, stop) => {
     const p = spot(path, s), [px, py] = book.stops[stop], off = (px - p.x) * p.dy - (py - p.y) * p.dx, side = Math.max(KERB, Math.min(6.5, off)) + 0.5 + (k % 2) * 0.75, along = -0.6 - k * 0.72;
     return { x: p.x + p.dx * along + p.dy * side, y: p.y + p.dy * along - p.dx * side, face: Math.atan2(p.dx, -p.dy) };
@@ -37,7 +37,7 @@ export const queue = async (book: Timetable, fleet: Map<Trip, Ride>, land: Land,
         const at = plan.place(book.path(call.trip.path), call.trip.dist[call.k], taken, stop);
         if (!at || !plan.inside && land.solid(at.x, at.y) || land.height(at.x, at.y) === null) continue;
         const kind = Math.floor(chance() * kinds.length), near = far < 45 && next > 0, a = Math.atan2(at.y - y, at.x - x) + chance(), from = near ? [at.x + Math.cos(a) * 14, at.y + Math.sin(a) * 14] : [at.x, at.y], ok = !plan.inside && !land.solid(from[0], from[1]);
-        const w: Waiter = { body: { ...model, kind, x: ok ? from[0] : at.x, y: ok ? from[1] : at.y, z: 0, face: at.face + (chance() - 0.5) * 1.1, size: 0.94 + chance() * 0.1, pace: 0, act: [0, 1, 0, 0] }, call, stop, home: [at.x, at.y], phase: chance(), mode: "" };
+        const w: Waiter = { body: { ...model, kind, x: ok ? from[0] : at.x, y: ok ? from[1] : at.y, z: 0, face: at.face + (chance() - 0.5) * 1.1, size: 0.94 + chance() * 0.1, pace: 0, act: [0, 1, 0, 0], own: Math.floor(chance() * 4096) }, call, stop, home: [at.x, at.y], phase: chance(), mode: "" };
         w.body.z = land.deck(w.body.x, w.body.y) ?? land.height(w.body.x, w.body.y) ?? 0;
         act(w, "stand");
         here.set(name, w);
@@ -48,7 +48,7 @@ export const queue = async (book: Timetable, fleet: Map<Trip, Ride>, land: Land,
   const step = (clock: number, dt: number): void => {
     const people = land.crowd();
     if (!people) return;
-    if (!layers().people || !layers().transit || me.dream || me.lift > 60) { for (const w of here.values()) { const k = people.indexOf(w.body); if (k >= 0) people.splice(k, 1); } here.clear(); return; }
+    if (!layers().people || !layers().transit || (me.dream && !plan.dream) || me.lift > 60) { for (const w of here.values()) { const k = people.indexOf(w.body); if (k >= 0) people.splice(k, 1); } here.clear(); return; }
     if (Math.abs(clock - next) > 1.5) { fill(clock, people); next = clock; }
     for (const [name, w] of here) {
       const bus = fleet.get(w.call.trip), front = bus?.boxes[0], open = bus && front && bus.now.stop === w.call.k && Math.abs(bus.now.door) > 0.85, gone = clock - (bus?.pace?.late ?? 0) > w.call.time + 60, at = people.indexOf(w.body);
