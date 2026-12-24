@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { image, patch } from "./core";
 
-interface Face { ax: number; ay: number; bx: number; by: number; z0: number; z1: number; file: string; credit: string }
+export interface Face { ax: number; ay: number; bx: number; by: number; z0: number; z1: number; file: string; credit: string; own: string }
 const NEAR = 240, FAR = 300, head = "varying float vDream; varying vec2 vPic;";
-export const faces = async (scene: THREE.Scene) => {
+export const faces = async (scene: THREE.Scene, redone: (own: number) => boolean) => {
   const list: Face[] = await fetch("/faces").then((r) => r.json()).catch(() => []), up = new Map<string, THREE.Mesh | null>();
   const raise = (f: Face, map: THREE.Texture) => {
     const l = Math.hypot(f.bx - f.ax, f.by - f.ay), nx = (f.by - f.ay) / l, ny = -(f.bx - f.ax) / l, g = new THREE.BufferGeometry(), at = [[f.ax, f.ay, f.z0], [f.bx, f.by, f.z0], [f.bx, f.by, f.z1], [f.ax, f.ay, f.z1]].flatMap(([x, y, z]) => [x + nx * 0.06, z, -(y + ny * 0.06)]);
@@ -23,12 +23,12 @@ export const faces = async (scene: THREE.Scene) => {
     for (const f of list) {
       const away = Math.hypot((f.ax + f.bx) / 2 - x, (f.ay + f.by) / 2 - y), m = up.get(f.file);
       if (away < NEAR && m === undefined) { up.set(f.file, null); image(`/face/${f.file}`, true).then((t) => { const made = raise(f, t as THREE.Texture); up.set(f.file, made); scene.add(made); }, () => {}); }
-      else if (m) m.visible = away < FAR;
+      else if (m) m.visible = away < FAR && !redone(Number(f.own));
     }
   };
   const covers = (x: number, y: number) => list.some((f) => {
     const dx = f.bx - f.ax, dy = f.by - f.ay, l = dx * dx + dy * dy || 1, t = ((x - f.ax) * dx + (y - f.ay) * dy) / l;
-    return t > 0 && t < 1 && Math.hypot(f.ax + dx * t - x, f.ay + dy * t - y) < 0.7;
+    return !redone(Number(f.own)) && t > 0 && t < 1 && Math.hypot(f.ax + dx * t - x, f.ay + dy * t - y) < 0.7;
   });
   return { show, covers, list };
 };

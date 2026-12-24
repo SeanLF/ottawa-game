@@ -1,4 +1,3 @@
-// @ts-nocheck
 import * as THREE from "three";
 import { shared } from "./facade.glsl.js";
 import { install, uNight, uSeason } from "./season";
@@ -7,17 +6,18 @@ import { uRoads, uRoadsAt } from "./slush";
 install();
 
 export const CELL = 128, HALF = 64, REACH = 760, FORGET = 1150;
-export const floats = (s) => new Float32Array(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer);
+export const floats = (s: string) => new Float32Array(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer);
 export const ask = new URLSearchParams(location.search);
-const memo = JSON.parse(sessionStorage.getItem("me") ?? "null");
+export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
+const memo: Me | null = JSON.parse(sessionStorage.getItem("me") ?? "null");
 export const fresh = !memo;
-export const me = memo ?? { x: 10.4, y: 7.8, look: -2.61, tilt: 0.1, lift: 0, dream: 0, indoors: null };
-for (const k of ["x", "y", "look", "tilt", "lift", "dream", "indoors"]) if (ask.has(k)) me[k] = Number(ask.get(k));
+export const me: Me = memo ?? { x: 10.4, y: 7.8, look: -2.61, tilt: 0.1, lift: 0, dream: 0, indoors: null };
+for (const k of ["x", "y", "look", "tilt", "lift", "dream", "indoors"] as const) if (ask.has(k)) me[k] = Number(ask.get(k));
 export const still = ask.has("still");
 export const haze = new THREE.Color(0xd9e4ea);
 export const sunWay = new THREE.Vector3(0.52, 0.62, 0.58).normalize();
 export const uni = { uSeason, uNight, uRoads, uRoadsAt, uT: { value: 0 }, uWave: { value: new THREE.Vector4(me.x, me.y, me.dream ? 1e5 : 0, 1) }, uMe: { value: new THREE.Vector3() }, uStyles: { value: 1 }, uTimber: { value: new Float32Array(32) } };
-export const patch = (material, key, vertexHead, vertexBody, fragmentHead, edits, more = {}) => {
+export const patch = <M extends THREE.Material>(material: M, key: string, vertexHead: string, vertexBody: string, fragmentHead: string, edits: Record<string, string>, more: Record<string, THREE.IUniform> = {}): M => {
   material.customProgramCacheKey = () => key;
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uni, more);
@@ -35,16 +35,16 @@ export const lift = `
 vDream = dreamAt(mid); vHow = how; vWho = who; vFoot = foot; float sink = vDream * step(who.y, 0.5);
 float hh = max(how.w, 0.0); hh = mix(hh, low(hh), sink) * grown(who.z); if (who.y > 1.5) hh = max(how.w, 0.0) * vDream * grown(who.z); transformed.y = position.y + hh + min(how.w, 0.0);
 vHow.w = hh + min(how.w, 0.0); vHow.z = mix(how.z, low(how.z), clamp(sink, 0.0, 1.0)); if (who.y > 1.5 && vDream < 0.02) transformed = vec3(0.0, -900.0, 0.0);`;
-export const lots = (s) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
-export const name = (i, j) => `${i},${j}`;
+export const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
+export const name = (i: number, j: number) => `${i},${j}`;
 export const blank = new THREE.DataTexture(new Uint8Array([60, 60, 60, 255]), 1, 1);
 blank.needsUpdate = true;
-const queue = [];
-let chip = null;
-export const lifts = (renderer) => { chip = renderer; };
-export const drain = (most = 4) => { for (let k = 0; k < most && queue.length; k += 1) { const [t, ok] = queue.shift(); chip.initTexture(t); ok(); } };
-const send = (t) => chip ? new Promise((ok) => { queue.push([t, ok]); }) : null;
-export const image = async (src, colour, size = 0, flip = true) => {
+const queue: [t: THREE.Texture, ok: () => void][] = [];
+let chip: THREE.WebGLRenderer | null = null;
+export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; };
+export const drain = (most = 4) => { for (const [t, ok] of queue.splice(0, most)) { chip?.initTexture(t); ok(); } };
+const send = (t: THREE.Texture) => chip ? new Promise<void>((ok) => { queue.push([t, ok]); }) : null;
+export const image = async (src: string, colour: boolean, size = 0, flip = true): Promise<THREE.Texture<ImageBitmap>> => {
   const r = await fetch(src);
   if (!r.ok) throw new Error(`${src} ${r.status}`);
   const bitmap = await createImageBitmap(await r.blob(), { imageOrientation: flip ? "flipY" : "from-image", premultiplyAlpha: "none", ...(size && { resizeWidth: size, resizeHeight: size, resizeQuality: "medium" }) }), t = new THREE.Texture(bitmap);
@@ -57,7 +57,7 @@ export const image = async (src, colour, size = 0, flip = true) => {
   if (colour) await send(t);
   return t;
 };
-export const mesh = (at, index, extra, material, depth, shadow) => {
+export const mesh = (at: number[], index: number[] | null, extra: Record<string, [list: number[], width: number]>, material: THREE.Material, depth: THREE.Material | null, shadow: boolean): THREE.Mesh => {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
   for (const [k, [list, n]] of Object.entries(extra)) g.setAttribute(k, new THREE.Float32BufferAttribute(list, n));
@@ -68,6 +68,6 @@ export const mesh = (at, index, extra, material, depth, shadow) => {
   m.castShadow = shadow;
   m.receiveShadow = true;
   g.computeBoundingSphere();
-  g.boundingSphere.radius += 60;
+  if (g.boundingSphere) g.boundingSphere.radius += 60;
   return m;
 };

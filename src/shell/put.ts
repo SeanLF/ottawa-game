@@ -1,0 +1,82 @@
+import { parseArgs } from "node:util";
+import { z } from "zod";
+import type { About } from "./door.ts";
+import { type Change, type City, evolve, type Kind, kinds, type Wish } from "./records.ts";
+import { addresses, usual } from "./tables.ts";
+
+interface Field { type?: string; enum?: unknown[]; default?: unknown; minimum?: number; maximum?: number; anyOf?: Field[] }
+const { positionals: [what = "help", id = "", ...rest], values: { door, by, follow, help } } = parseArgs({ allowPositionals: true, options: { door: { type: "string", default: process.env.DOOR ?? "http://127.0.0.1:8319" }, by: { type: "string", default: "agent" }, follow: { type: "boolean", default: false }, help: { type: "boolean", short: "h", default: false } } });
+const fieldsOf = (kind: Kind) => (z.toJSONSchema(kinds[kind], { io: "input" }) as { properties: Record<string, Field>; required?: string[] });
+const get = async <T>(path: string): Promise<T> => (await fetch(`${door}${path}`)).json() as Promise<T>;
+const isKind = (name: string): name is Kind => Object.hasOwn(kinds, name);
+const words = (f: Field): string => f.anyOf ? f.anyOf.filter((o) => o.type !== "null").map(words).join(" or ") : f.enum ? f.enum.join("|") : `${f.type}${f.minimum !== undefined && f.maximum !== undefined && f.maximum < 1e9 ? ` ${f.minimum} to ${f.maximum}` : ""}`;
+const wordy = (f: Field | undefined): boolean => f?.type === "string" || (f?.anyOf ?? []).some(wordy);
+const read = (raw: string, f: Field | undefined): unknown => { if (wordy(f) && raw !== "null") return raw; try { return JSON.parse(raw); } catch { return raw; } };
+
+const ID: Record<Kind, string> = { thing: "a name you choose, like bench-1", wish: "the id in the list of wishes", tune: "the address of a number, like traffic.cars.most", building: "the number of the building" };
+const manual = async () => {
+  const { shelf } = await get<About>("/city/about").catch(() => ({ shelf: null }));
+  const rows = (Object.keys(kinds) as Kind[]).map((kind) => {
+    const { properties, required = [] } = fieldsOf(kind);
+    return `${kind} <id>: ${ID[kind]}\n${Object.entries(properties).map(([name, f]) => `    ${name}=${words(f)}${required.includes(name) ? "" : ` (${JSON.stringify(f.default)})`}`).join("\n")}`;
+  });
+  return `Changes the open city. Each change is checked, logged, and shown at once.
+
+  put.ts <kind> <id> field=value ...   add it, or change only these fields
+  put.ts <kind> <id> gone              take it away
+  put.ts list [kind]                   what is there now, as JSON
+  put.ts wishes [--follow]             open wishes, one line each; --follow waits for more
+  put.ts wish <id> state=doing         then state=done answer="Moved the bench"
+  --door <address> (${door})   --by <your name> (${by})
+
+${rows.join("\n\n")}
+
+  x is metres east and y is metres north of the middle. turn is the way the front faces, in radians counter-clockwise from east.
+
+Numbers that change while the page is open:
+${Object.entries(usual).map(([name, table]) => `    ${name}: ${name === "light" || name === "flow" ? `${addresses(table).filter((_, k, all) => k === 0 || k === all.length - 1).join(" ... ")}` : addresses(table).join(" ")}`).join("\n")}
+
+Models:
+${shelf ? `    ${Object.keys(shelf).join(" ")}` : `    the door at ${door} does not answer; start it to see them`}`;
+};
+const line = (name: string, w: Wish, shots: string) => {
+  const { x, y, look, tilt, lift, indoors } = w.eye, view = new URLSearchParams(Object.entries({ dream: w.world === "solarpunk" ? 1 : 0, month: w.month, hour: w.hour, x, y, look, lift, tilt, ...(indoors !== null && { indoors }) }).map(([k, v]) => [k, String(v)]));
+  return [name, w.state, JSON.stringify(w.text), `${w.on} at x=${w.x} y=${w.y} z=${w.z}`, w.building === null ? "" : `building ${w.building}`, w.thing === null ? "" : `thing ${w.thing}`, w.street, w.shot === null ? "" : `${shots}/${w.shot}.jpg`, String(view)].filter(Boolean).join(" | ");
+};
+const wishes = async (): Promise<void> => {
+  const seen = new Set<string>(), { shots } = await get<About>("/city/about");
+  const tell = (city: City) => { for (const [name, w] of Object.entries(city.wish)) if (!seen.has(name) && (w.state === "new" || w.state === "doing")) { seen.add(name); console.log(line(name, w, shots)); } };
+  if (!follow) { tell(await get<City>("/city")); return; }
+  for (;;) {
+    try {
+      const { body } = await fetch(`${door}/city/news`);
+      let city: City | null = null, held = "";
+      for await (const part of (body as ReadableStream<BufferSource>).pipeThrough(new TextDecoderStream())) {
+        const events = `${held}${part}`.split("\n\n");
+        held = events.pop() ?? "";
+        for (const event of events) {
+          const [, name, data] = /event: (\w+)\ndata: (.+)/.exec(event) ?? [];
+          if (name === "city") city = JSON.parse(data); else if (name === "change" && city) city = evolve(city, JSON.parse(data) as Change);
+          if (name && city) tell(city);
+        }
+      }
+    } catch { }
+    await new Promise((again) => { setTimeout(again, 2000); });
+  }
+};
+const send = async (kind: Kind): Promise<void> => {
+  const { properties } = fieldsOf(kind), had = (await get<City>("/city"))[kind][id], pairs = rest.map((pair): [string, unknown] => { const [, name = pair, raw = ""] = /^(\w+)=(.*)$/s.exec(pair) ?? []; return [name, read(raw, properties[name])]; });
+  if (!rest.length) { console.error(`say what changes: ${Object.keys(properties).map((f) => `${f}=`).join(" ")} or gone`); process.exitCode = 1; return; }
+  const answer = await fetch(`${door}/city`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, id, by, value: rest[0] === "gone" ? null : { ...had, ...Object.fromEntries(pairs) } }) }), told = await answer.json();
+  if (answer.ok) { console.log(JSON.stringify(told)); return; }
+  console.error(`refused: ${(told as { why: string[] }).why.join("; ")}`);
+  process.exitCode = 1;
+};
+const run = async (): Promise<void> => {
+  if (help || what === "help") console.log(await manual());
+  else if (what === "wishes") await wishes();
+  else if (what === "list") { const city = await get<City>("/city"); console.log(JSON.stringify(isKind(id) ? city[id] : city, null, 1)); }
+  else if (isKind(what)) await send(what);
+  else { console.error(`there is no ${what}; try --help`); process.exitCode = 1; }
+};
+await run().catch((e) => { console.error(`the door at ${door} does not answer: ${e instanceof Error ? e.message : e}`); process.exitCode = 1; });
