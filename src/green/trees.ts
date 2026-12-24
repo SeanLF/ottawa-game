@@ -47,7 +47,7 @@ attribute vec4 tree; attribute vec4 kind; varying float vTone; varying float vFa
 attribute vec3 color; varying float vOpen;
 #endif`;
 const stand = `
-float code = floor(kind.z + 0.001), rise = max(0.0, kind.z - code) * 4.0, dreamOnly = mod(code, 2.0), have = mix(1.0, dreamAt(tree.xy), dreamOnly), t0 = clamp((uT - kind.w - distance(tree.xy, uMe.xy) * 0.0025 - 0.5) / 1.6, 0.0, 1.0); have *= 1.0 - pow(1.0 - t0, 3.0);
+float code = floor(kind.z + 0.001), rise = max(0.0, kind.z - code) * 4.0, dreamOnly = mod(code, 2.0), have = mix(1.0, dreamAt(tree.xy), dreamOnly), t0 = risen(tree.xy, kind.w, 1.0, 1.6); have *= t0;
 vType = floor(code * 0.5 + 0.01); vTone = hash2(tree.xy); vWarm = hash2(tree.yx + 17.0); float high = tree.w, cs = cos(kind.y), sn = sin(kind.y); vec3 size3 = vec3(kind.x, high, kind.x);
 vFar = distance(vec3(tree.x, tree.y, tree.z + high * 0.5), uMe); if (uSeason.w > 0.5 && vFar > 36.0 && !(vType > 5.5 && vType < 6.5)) vFar = 36.0 + (vFar - 36.0) * 8.0;
 vGone = vType > 5.5 && vType < 6.5 ? 0.0 : clamp(uSeason.w * 1.51 - vTone * 0.5, 0.0, 1.0) * (vType > 0.5 && vType < 1.5 ? 0.82 : 1.0);
