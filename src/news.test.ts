@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createServer, type ServerResponse } from "node:http";
 import { test } from "node:test";
-import { type Line, listen } from "./news.ts";
+import { aside, type Line, listen } from "./news.ts";
 
 test("a tab whose data server was away still picks up the next build", async () => {
   let build = "1", up = true, reloads = 0, over = false;
@@ -34,4 +34,8 @@ test("a tab whose data server was away still picks up the next build", async () 
   for (const r of open) r.destroy();
   server.close();
   assert.equal(reloads, 1);
+});
+test("a line that stays open does not take one of the six connections to the page's own address", () => {
+  const at = (hostname: string) => aside("/news", { protocol: "http:", hostname, port: "8317", origin: `http://${hostname}:8317` });
+  assert.deepEqual([at("127.0.0.1"), at("localhost"), at("mac.example")], ["http://localhost:8317/news", "http://127.0.0.1:8317/news", "http://mac.example:8317/news"]);
 });

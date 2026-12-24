@@ -20,7 +20,7 @@ import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
 import { look } from "./look/look";
-import { listen } from "./news";
+import { aside, listen } from "./news";
 import { placed as standing } from "./placed";
 import { forest } from "./plants";
 import { aimer, flooring } from "./player/aim";
@@ -139,7 +139,7 @@ input.on("jump", walker.jump);
 clockwork();
 
 if (!still) {
-  listen(() => new EventSource("/news"), () => location.reload(), setTimeout);
+  listen(() => new EventSource(aside("/news", location)), () => location.reload(), setTimeout);
   addEventListener("pagehide", () => sessionStorage.setItem("me", JSON.stringify(me)));
 }
 addEventListener("pagehide", () => {
@@ -152,7 +152,7 @@ addEventListener("pagehide", () => {
 });
 
 let street = "", nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
-const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.go, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads, shown: doors.open });
+const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.leave, enter: walker.enter, mall: () => mall.now, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads, shown: doors.open });
 known.catch(() => ui.broken());
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still), start = performance.now();
 input.on("stats", nerd.cycle);
@@ -219,17 +219,19 @@ beat.start(renderer, (now) => {
   log.part("move");
   point(dt);
   wave(dt, clock);
-  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()}`), hall = walker.indoors();
+  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()}`), out = mall.now?.look(walker.eye() ?? 0) ?? true;
   fit();
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
-  if (open && !hall) forest(scene, camera, shown().map((t) => t.grove), cast);
-  if (!hall) beyond.now?.step(dt, shown(), walker.trip());
+  if (open && out) forest(scene, camera, shown().map((t) => t.grove), cast);
+  if (out) beyond.now?.step(dt, shown(), walker.trip(), doors.ready);
   log.part("city");
-  mall.now?.step(calm, walker.eye() ?? 0);
-  if (!hall) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
+  mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
+  if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
   log.part("people");
-  if (doors.step(raw, city.busy.keys())) log.draw(() => { seen.render(hall ? hall.scene : scene, camera, now); });
+  const clear = doors.step(raw, city.busy.keys());
+  log.part("gate");
+  if (clear) log.draw(() => { doors.watch(() => { const town = (eye: THREE.PerspectiveCamera) => { seen.render(scene, eye, now); }; if (mall.now) mall.now.draw(town); else town(camera); }); });
   tell.drawn();
   log.part("draw");
   nerd.end();

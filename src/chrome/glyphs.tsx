@@ -6,8 +6,9 @@ import { keyName } from "../controls/resolve.ts";
 import { Kbd } from "./ui/kbd";
 import { useView } from "./view";
 
+const symbols = import.meta.glob<string>("./symbols/*.png", { query: "?inline", import: "default", eager: true });
 export const Sf = ({ name, label, className, ref }: { name: string; label?: string; className?: string; ref?: (e: HTMLElement | null) => void }) => (
-  <i ref={ref} className={cn("sf size-5", className)} style={{ "--symbol": `url("/symbols/${name}.png")` } as CSSProperties} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} />
+  <i ref={ref} className={cn("sf size-5", className)} style={{ "--symbol": `url("${symbols[`./symbols/${name}.png`]}")` } as CSSProperties} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} />
 );
 export const PadGlyph = ({ k, className }: { k: PadKey; className?: string }) => { const glyph = glyphs[useView("family")][k]; return glyph ? <Sf name={glyph[0]} label={glyph[1]} className={className} /> : null; };
 const caps: Record<string, string> = { ArrowLeft: "←", ArrowUp: "↑", ArrowDown: "↓", ArrowRight: "→", ShiftLeft: "Shift", ShiftRight: "Shift", Escape: "Esc" };

@@ -1,24 +1,23 @@
-import { writeFileSync } from "node:fs";
-import { NodeIO } from "@gltf-transform/core";
-import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { BoxGeometry, Color, CylinderGeometry, Euler, ExtrudeGeometry, IcosahedronGeometry, Matrix4, Quaternion, Shape, Vector3 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { slim, writer } from "./glb.mjs";
+import { writer } from "./glb.mjs";
+import { holes, smears, worst } from "./src/people/hull.ts";
+import { looksOf, plainer } from "./src/people/plainer.mjs";
+import { io, shellOf } from "./src/people/source.mjs";
 const [rides, set = "machines"] = process.argv.slice(2);
-await MeshoptDecoder.ready;
-const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder }), write = writer(io, true);
+const write = writer(io, true), LIMIT = { near: [0.04, 0.001], far: [0.12, 0.005], ink: [0.35, 0.01] };
 const KIND = { plain: 0, glass: 64, beacon: 96, paint: 128, lamp: 191, brake: 255 }, STEEL = "#8d959a", BLACK = "#17191b", BLADE = "#e2a21c", SAFETY = "#ff5a12", SNOW = "#eef3f8", SALT = "#9a8d78";
 const heap = () => {
-  const at = [], up = [], tone = [], index = [], rgb = new Color();
+  const at = [], up = [], tone = [], part = [], index = [], rgb = new Color();
   const add = (g, colour, kind, m = new Matrix4()) => {
     const own = g.clone().applyMatrix4(m), P = own.attributes.position, N = own.attributes.normal, base = at.length / 3, n = P.count;
     rgb.set(colour);
-    for (let k = 0; k < n; k += 1) { at.push(P.getX(k), P.getY(k), P.getZ(k)); up.push(N.getX(k), N.getY(k), N.getZ(k)); tone.push(...[rgb.r, rgb.g, rgb.b].map((v) => Math.round(v * 255)), kind); }
+    for (let k = 0; k < n; k += 1) { at.push(P.getX(k), P.getY(k), P.getZ(k)); up.push(N.getX(k), N.getY(k), N.getZ(k)); tone.push(...[rgb.r, rgb.g, rgb.b].map((v) => Math.round(v * 255)), kind); part.push(0); }
     for (let k = 0; k < (own.index?.count ?? n); k += 1) index.push(base + (own.index ? own.index.getX(k) : k));
   };
-  return { at, up, tone, index, add };
+  return { at, up, tone, part, index, add };
 };
 const put = (x, y, z, rx = 0, ry = 0, rz = 0, size = 1) => new Matrix4().compose(new Vector3(x, y, z), new Quaternion().setFromEuler(new Euler(rx, ry, rz)), typeof size === "number" ? new Vector3(size, size, size) : new Vector3(...size));
 let coarse = false;
@@ -27,7 +26,7 @@ const between = (a, b) => { const p = new Vector3(...a), q = new Vector3(...b), 
 const bar = (h, a, b, r, colour, kind = KIND.plain) => { const { long, m } = between(a, b); h.add(rod(r, long), colour, kind, m); };
 const across = (points, wide) => { const s = new Shape(); points.forEach(([z, y], k) => { if (k) s.lineTo(-z, y); else s.moveTo(-z, y); }); return new ExtrudeGeometry(s, { depth: wide, bevelEnabled: false, curveSegments: 1 }).translate(0, 0, -wide / 2).rotateY(Math.PI / 2); };
 const lump = (seed, detail = 1) => { const round = new IcosahedronGeometry(1, coarse ? 0 : detail); round.deleteAttribute("uv"); round.deleteAttribute("normal"); const g = mergeVertices(round), P = g.attributes.position; for (let k = 0; k < P.count; k += 1) { const [x, y, z] = [P.getX(k), P.getY(k), P.getZ(k)], f = 1 + 0.16 * Math.sin(x * 5.1 + seed) * Math.cos(z * 4.3 + seed * 2) + 0.1 * Math.sin(y * 7 + seed * 3); P.setXYZ(k, x * f, y * f, z * f); } g.computeVertexNormals(); return g; };
-const load = async (file) => { const p = (await io.read(`${rides}/${file}.glb`)).getRoot().listMeshes()[0].listPrimitives()[0], I = p.getIndices(), get = (name) => { const a = p.getAttribute(name), out = []; for (let k = 0; k < a.getCount(); k += 1) out.push(a.getElement(k, [])); return out; }; return { at: get("POSITION"), up: get("NORMAL"), tone: get("COLOR_0"), index: Array.from({ length: I.getCount() }, (_, k) => I.getScalar(k)) }; };
+const load = async (file) => { const { at, up, tone, part, index } = await shellOf(`${rides}/${file}.glb`), by = (list, size) => Array.from({ length: list.length / size }, (_, k) => list.slice(k * size, k * size + size)); return { at: by(at, 3), up: by(up, 3), tone: by(tone, 4), part, index }; };
 const islands = (at, index) => {
   const key = (p) => p.map((v) => Math.round(v * 500)).join(), weld = new Map(), of = at.map((p, k) => { const t = key(p); if (!weld.has(t)) weld.set(t, k); return weld.get(t); }), up = at.map((_, k) => k), root = (k) => { while (up[k] !== k) k = up[k] = up[up[k]]; return k; };
   for (let k = 0; k < index.length; k += 3) for (const q of [1, 2]) up[root(of[index[k]])] = root(of[index[k + q]]);
@@ -37,7 +36,7 @@ const cab = async (h) => {
   const t = await load("truck-near"), own = islands(t.at, t.index), size = new Map();
   own.forEach((o, k) => { const s = size.get(o) ?? { low: [9, 9, 9], high: [-9, -9, -9] }; for (let q = 0; q < 3; q += 1) { s.low[q] = Math.min(s.low[q], t.at[k][q]); s.high[q] = Math.max(s.high[q], t.at[k][q]); } size.set(o, s); });
   const cargo = (k) => { const s = size.get(own[k]); return s.high[2] < 2.02 && s.high[1] > 1.3; }, base = h.at.length / 3;
-  t.at.forEach((p, k) => { const [r, , , a] = t.tone[k], white = a < 0.05 && r > 0.6 && p[1] > 0.9 && p[2] > 1.9, lamp = a > 0.7; h.at.push(...p); h.up.push(...t.up[k]); h.tone.push(...(white ? [255, 255, 255, KIND.paint] : [...t.tone[k].slice(0, 3).map((v) => Math.round(v * 255)), Math.round(a * 255)])); if (white && lamp) h.tone[h.tone.length - 1] = KIND.lamp; });
+  t.at.forEach((p, k) => { h.at.push(...p); h.up.push(...t.up[k]); h.tone.push(...t.tone[k].map((v) => Math.round(v * 255))); h.part.push(t.part[k]); });
   for (let k = 0; k < t.index.length; k += 3) if (!cargo(t.index[k])) h.index.push(...[0, 1, 2].map((q) => base + t.index[k + q]));
 };
 const blade = (h, { wide, tall, turn, z, y = 0.08, flags = true }) => {
@@ -126,22 +125,29 @@ const MACHINES = {
     blade(h, { wide: 3.35, tall: 1.12, turn: -0.44, z: 5.0 });
   },
 };
-const rows = [], WEIGH = [0.05, 0.05, 0.05, 0.6, 0.6, 0.6, 1.2];
+const rows = [], { wheels } = JSON.parse(readFileSync(`${rides}/index.json`, "utf8")).find((v) => v.id === "truck");
+let sound = true;
 const cast = async (build) => {
   const h = heap(), lamps = [];
   await build(h, lamps);
-  const at = new Float32Array(h.at), up = new Float32Array(h.up), tone = new Uint8Array(h.tone), n = at.length / 3, low = [1e9, 1e9, 1e9], high = [-1e9, -1e9, -1e9], attr = new Float32Array(n * 7);
+  const at = new Float32Array(h.at), up = new Float32Array(h.up), index = new Uint32Array(h.index), low = [1e9, 1e9, 1e9], high = [-1e9, -1e9, -1e9], attr = looksOf(up, h.tone), extra = { COLOR_0: ["VEC4", 4, Uint8Array, new Uint8Array(h.tone), true], _PART: ["SCALAR", 1, Uint8Array, new Uint8Array(h.part), false] }, truth = { at, index, tone: h.tone.map((v) => v / 255) };
   for (const k of new Set(h.index)) for (let q = 0; q < 3; q += 1) { low[q] = Math.min(low[q], at[k * 3 + q]); high[q] = Math.max(high[q], at[k * 3 + q]); }
-  for (let k = 0; k < n; k += 1) attr.set([up[k * 3], up[k * 3 + 1], up[k * 3 + 2], ...[0, 1, 2, 3].map((q) => tone[k * 4 + q] / 255)], k * 7);
-  const index = new Uint32Array(h.index), save = (file, goal, error) => write(`${rides}/${file}.glb`, at, up, { COLOR_0: ["VEC4", 4, Uint8Array, tone, true] }, index.length <= goal * 3 ? index : slim(index, at, attr, 7, WEIGH, goal, error));
-  return { low, high, lamps, save };
+  const save = async (path, level, goal, error) => {
+    const count = await write(path, at, up, extra, plainer(index, at, h.tone, attr, goal, error)), [slack, most] = LIMIT[level], made = await shellOf(path), bad = worst(holes(truth, made, slack)), ink = worst(smears(truth, made, LIMIT.ink[0]));
+    if (bad > most || ink > LIMIT.ink[1]) sound = false;
+    return `${level} ${count} tris ${(statSync(path).size / 1e3).toFixed(0)} KB, holes ${(bad * 100).toFixed(2)}%, wrong colour ${(ink * 100).toFixed(2)}%`;
+  };
+  return { low, high, lamps, raw: index.length / 3, save };
 };
-for (const [id, build] of Object.entries({ machines: MACHINES, small: SMALL }[set])) {
-  const { low, high, lamps, save } = await cast(build), near = await save(`${id}-near`, set === "small" ? 12000 : 10500, 0.004);
-  coarse = set === "small";
-  const far = await (coarse ? (await cast(build)).save : save)(`${id}-far`, 2600, 0.05);
+const small = set === "small";
+for (const [id, build] of Object.entries(small ? SMALL : MACHINES)) {
+  const fine = await cast(build), { low, high, lamps } = fine, told = [];
+  coarse = small;
+  const rough = small ? await cast(build) : fine;
   coarse = false;
-  rows.push({ id, paints: true, long: +(high[2] - low[2]).toFixed(2), wide: +(high[0] - low[0]).toFixed(2), tall: +(high[1] - low[1]).toFixed(2), front: +high[2].toFixed(2), rear: +low[2].toFixed(2), lamps });
-  console.log(id, "near", near, "far", far, rows.at(-1));
+  for (const [level, goal, error] of small ? [["near", 12000, 0.004], ["far", 2600, 0.05]] : [["near", 10500, 0.004], ["far", 4200, 0.12]]) told.push(await (level === "near" ? fine : rough).save(`${rides}/${id}-${level}.glb`, level, goal, error));
+  rows.push({ id, paints: true, long: +(high[2] - low[2]).toFixed(2), wide: +(high[0] - low[0]).toFixed(2), tall: +(high[1] - low[1]).toFixed(2), front: +high[2].toFixed(2), rear: +low[2].toFixed(2), lamps, ...(small ? {} : { wheels }) });
+  console.log(id, fine.raw, "tris raw;", told.join("; "));
 }
+if (!sound) process.exitCode = 1;
 writeFileSync(`${rides}/${set}.json`, JSON.stringify(rows));
