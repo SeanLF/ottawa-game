@@ -85,7 +85,7 @@ const live: z.ZodType<Answer> = z.looseObject({ now: number, cars: z.array(segme
 const section: z.ZodType<Section> = z.looseObject({ id: text, front: number, rear: number, axles: z.array(number).min(1), doors: z.array(number), room: point });
 const seats: z.ZodType<Seats> = z.looseObject({ rows: z.record(text, z.looseObject({ ride: point, stop: point })), stop: number, people: z.record(text, z.looseObject({ table: z.int().min(0), raise: z.record(text, number), heads: z.record(text, z.array(segment)), skull: z.object({ at: z.tuple([number, number, number]), size: z.tuple([number, number, number]) }) })) });
 const furniture: z.ZodType<Stock> = z.looseObject({ pack: text, signals: z.looseObject({
-  poles: z.array(z.tuple([number, number, z.int().min(0)])), beams: z.array(z.tuple([z.int().min(0), number, number])), heads: z.array(z.tuple([z.int().min(0), number, number, number, number, z.int().min(0), flag, flag])),
+  poles: z.array(z.tuple([number, number, z.int().min(0), number.optional()])), beams: z.array(z.tuple([z.int().min(0), number, number])), heads: z.array(z.tuple([z.int().min(0), number, number, number, number, z.int().min(0), flag, flag])),
 }).refine(({ poles, beams, heads }) => [...beams, ...heads].every(([pole]) => pole in poles), "a traffic light hangs on a pole that does not exist") });
 const beyond: z.ZodType<Index> = z.looseObject({ ground: z.array(z.tuple([number, z.int().positive()])), photo: z.array(z.tuple([number, text])), houses: z.int().min(0), sectors: z.array(z.tuple([number, number, number, number, number, number, z.int().min(0), z.int().min(0), z.array(z.int().min(0))])) }).refine((d) => d.sectors.every(([, , , , , , start, count]) => start + count <= d.houses), "a sector holds houses that do not exist");
 
