@@ -26,7 +26,7 @@ class Supports(unittest.TestCase):
         self.assertLessEqual(np.diff(bridges.supports(self.s,np.full(len(self.s),7.))).max(),77.1)
     def test_a_bridge_without_steel_gets_none(self): self.assertEqual(bridges.supports(self.s,np.zeros(len(self.s))),[])
 class Joined(unittest.TestCase):
-    def test_a_street_cut_into_short_lines_counts_as_one(self): t={"highway":"secondary","name":"L"}; got=list(bridges.joined([(shapely.LineString([(k*40,0),(k*40+40,0)]),t) for k in range(3)])); self.assertEqual([round(l.length) for l,_ in got],[120])
+    def test_a_street_cut_into_short_lines_counts_as_one(self): got=list(bridges.joined([(shapely.LineString([(k*40,0),(k*40+40,0)]),{"highway":"secondary","name":"West" if k<2 else "East"}) for k in range(3)])); self.assertEqual([round(l.length) for l,_ in got],[120])
     def test_two_carriageways_stay_two(self): t={"highway":"motorway","name":"H"}; self.assertEqual(len(list(bridges.joined([(shapely.LineString([(0,y),(90,y)]),t) for y in(0,12)]))),2)
 
 class Mouth(unittest.TestCase):

@@ -64,7 +64,7 @@ def footed(frames):
 def high(g,p):
     p=np.asarray(p,float).reshape(-1,2); z=np.asarray(g["z"],float).reshape(-1,g["n"]); u,v=np.maximum(0,(p[:,0]-g["x"]-.5)/2),np.maximum(0,(p[:,1]-g["y"]-.5)/2); a,b=np.minimum(z.shape[1]-2,u.astype(int)),np.minimum(z.shape[0]-2,v.astype(int)); s,t=np.minimum(1,u-a),np.minimum(1,v-b); return (z[b,a]*(1-s)+z[b,a+1]*s)*(1-t)+(z[b+1,a]*(1-s)+z[b+1,a+1]*s)*t
 def at(c,p): x0,y0,z=c[:3]; p=np.asarray(p); return z[np.clip((p[:,1]-y0).astype(int),0,z.shape[0]-1),np.clip((p[:,0]-x0).astype(int),0,z.shape[1]-1)]
-FAR,FLUSH,SOLID,EASE,GRADE,LONG,LAP,JOINT,LEVEL=3200,.12,2.2,8.,.06,320,12,.4,.3
+FAR,FLUSH,SOLID,EASE,GRADE,LONG,LAP,JOINT,LEVEL,BANK=3200,.12,2.2,8.,.06,320,12,.4,.3,8.
 bridge=lambda t: t.get("bridge") not in(None,"no") and t["highway"] in KINDS
 def under(l,t): return t.get("bridge") in(None,"no") and t["highway"] in KINDS
 @functools.lru_cache(1)
@@ -198,7 +198,7 @@ def spans(each=map,of=1):
     if f.exists(): return f.read_bytes()
     d=json.dumps({"decks":[d for part in each(functools.partial(decks,None,of=of),range(of)) for d in part],"spans":json.loads((HERE/"cache/bridges3.json").read_text())},separators=(",",":")).encode(); k=HERE/f"cache/tmp_bridges_{os.getpid()}"; k.write_bytes(d); os.replace(k,f); return d
 def joined(mine):
-    by={}; [by.setdefault((t["highway"],t.get("name")),[]).append((l,t)) for l,t in mine]
+    by={}; [by.setdefault(t["highway"],[]).append((l,t)) for l,t in mine]
     for v in by.values():
         if len(v)<2: yield v[0]; continue
         u=shapely.unary_union([l for l,_ in v]); u=shapely.line_merge(u) if u.geom_type=="MultiLineString" else u; yield from ((g,v[0][1]) for g in getattr(u,"geoms",[u]))
@@ -209,13 +209,14 @@ def piers(q,c,mine,L,Lt,frames,every=28.,least=4.):
         top_,low=float(at(c,p[None])[0]),float(soil.standing(p[None])[0])
         if top_-low>least: out.append(np.round([*p,*e,w,top_,low,1],2).tolist())
     over=shapely.union_all([carried(),*(l.buffer(1.) for l,_ in mine)]); below=[(rest,wide(L[k][1])[0]/2+1.) for k in Lt.query(q,predicate="intersects") if under(*L[k]) and (rest:=L[k][0].intersection(q).difference(over)).length>5]
+    W,Wt=world()[4:6]; pool=shapely.union_all([W[k] for k in Wt.query(q,predicate="intersects")]).intersection(q.buffer(60)); deep=pool.buffer(-BANK); shapely.prepare(deep)
     for way,tags in joined(mine):
         w,n=wide(tags); part=way.intersection(q)
         for s in getattr(part,"geoms",[part]) if n else ():
             if s.geom_type!="LineString" or s.length<every: continue
             many=round(s.length/every)
             for k in range(1,many):
-                for off in(0,3,-3,6,-6,9,-9,12,-12):
+                for off in sorted((0,3,-3,6,-6,9,-9,12,-12),key=lambda o: deep.contains(s.interpolate(s.length*k/many+o))):
                     d=s.length*k/many+off; p=np.array(s.interpolate(d).coords[0]); e=np.array(s.interpolate(min(s.length,d+1)).coords[0])-np.array(s.interpolate(max(0,d-1)).coords[0]); e/=np.hypot(*e)+1e-9; bar=shapely.LineString([p+[-e[1]*w*.4,e[0]*w*.4],p-[-e[1]*w*.4,e[0]*w*.4]])
                     if all(l.distance(bar)>h for l,h in below): break
                 else: continue
