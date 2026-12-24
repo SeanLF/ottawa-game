@@ -42,7 +42,7 @@ def hammock():
     m=Mesh(); U,V=np.meshgrid(np.linspace(-1,1,33),np.linspace(-1,1,9),indexing="ij"); w=.62*(1-np.abs(U)**3.2)+.03; X=U*1.25; Y=1.25-.72*(1-U**2)**.9+.17*V**2*(1-U**4); Z=V*w*.62; P=np.stack([X,Y,Z],-1); stripe=np.where((np.arange(9)%2)[None,:,None]==0,paint(CLOTH,"#ffffff"),paint(CLOTH,"#d9cdb8")); skin(m,CLOTH,P,np.broadcast_to(stripe,(33,9,3))); skin(m,CLOTH,(P-[0,.006,0])[:,::-1],"#cfc6b4")
     for s in(-1,1):
         for v in np.linspace(-1,1,6): tube(m,PAINT,[(s*1.25,1.25+.17*v*v*0,v*.02),(s*1.85,1.55,0)],.005,"#cbb98f",5,caps=False)
-        tube(m,PAINT,[(s*1.83,1.54,0),(s*2.02,1.6,0)],.011,"#cbb98f",7); bars(m,WOOD,[(s*2.05,-.05,0)],[(s*2.32,1.78,0)],.12,.12,CEDAR,.02,(1,0,0)) ; bars(m,WOOD,[(s*2.95,-.02,0)],[(s*2.2,1.3,0)],.08,.08,CEDAR,.012,(1,0,0))
+        tube(m,PAINT,[(s*1.83,1.54,0),(s*2.3,1.64,0)],.011,"#cbb98f",7); bars(m,WOOD,[(s*2.05,-.05,0)],[(s*2.32,1.78,0)],.12,.12,CEDAR,.02,(1,0,0)) ; bars(m,WOOD,[(s*2.95,-.02,0)],[(s*2.2,1.3,0)],.08,.08,CEDAR,.012,(1,0,0))
     return m
 def tap():
     m=Mesh(); slab(m,WOOD,(-.09,0,-.08),(.09,1.02,.08),CEDAR,.015); blocks(m,WOOD,(.26,.035,.24),[(0,1.035,0)],DARKWOOD,.008); tube(m,PAINT,bent([(0,.84,.07),(0,.84,.2),(0,.76,.23)],5),.014,"#b58a4a",9); lathe(m,PAINT,[(.03,0),(.03,.01),(.0005,.012)],"#b58a4a",12,(0,.9,.1)); lathe(m,"concrete",[(.2,0),(.26,.06),(.3,.3),(.27,.31),(.23,.12),(.0005,.1)],"#9d8f7a",24,(0,0,.36)); lathe(m,GLASS,[(.27,.27),(.0005,.272)],"#6f9a9c",24,(0,0,.36)); return m
