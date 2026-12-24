@@ -2,6 +2,10 @@ export const LINES: readonly number[] = [0, -0.7, 0.7, -1.4, 1.4, -2.1, 2.1];
 const SEES = 9, RIGHT = 0.9, LEFT = 1.3, SWERVE = 0.8, CREEP = 1.7;
 export interface Seen { lateral: number; need: number; gap: number }
 export const free = (seen: readonly Seen[]): number[] => LINES.map((off) => seen.reduce((gap, o) => (Math.abs(o.lateral - off) < o.need ? Math.min(gap, o.gap) : gap), 99));
+export const flanked = (gaps: readonly number[], beside: readonly Seen[], now: number): number[] => {
+  const shut = LINES.filter((off) => beside.some((o) => Math.abs(o.lateral - off) < o.need && Math.abs(o.lateral - off) < Math.abs(o.lateral - now)));
+  return LINES.map((off, k) => (shut.some((s) => (s - now) * (off - now) > 0 && Math.abs(off - now) >= Math.abs(s - now)) ? 0 : gaps[k]));
+};
 export const line = (gaps: readonly number[], now: number): number => {
   let best = 0, most = -Infinity;
   LINES.forEach((off, k) => {

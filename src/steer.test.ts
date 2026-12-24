@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { drift, free, line, LINES, room } from "./steer.ts";
+import { drift, flanked, free, line, LINES, room } from "./steer.ts";
 
 interface Body { x: number; y: number; r: number }
 const ride = (still: Body[], seconds: number) => {
@@ -32,4 +32,10 @@ test("a closed row of people is not ridden into", () => {
 });
 test("two riders who meet both keep right", () => {
   assert.ok(LINES[line(free([{ lateral: 0, need: 0.9, gap: 6 }]), 0)] < 0);
+});
+test("nobody swerves out towards a car that is beside them, but the other side stays free", () => {
+  const ahead = free([{ lateral: 0, need: 0.9, gap: 3 }]), left = [{ lateral: 1.9, need: 1.55, gap: 0 }];
+  assert.ok(LINES[line(flanked(free([{ lateral: -1.2, need: 1.9, gap: 3 }]), left, 0), 0)] < 0.35);
+  assert.ok(LINES[line(flanked(ahead, left, 0), 0)] < 0);
+  assert.ok(LINES[line(flanked(free([{ lateral: -1.2, need: 1.9, gap: 3 }]), [], 0), 0)] > 0);
 });
