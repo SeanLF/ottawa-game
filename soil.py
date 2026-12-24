@@ -1,7 +1,7 @@
 import functools,os,sys,time,numpy as np,cv2,shapely
 from scipy.ndimage import distance_transform_edt,median_filter
 from land import CELL,CHUNK,HERE,PAD,heights,world
-VERSION,REACH=3,104
+VERSION,REACH=4,104
 WALL,ROOFED,CALM,SHORE=2.2,1.5,.08,1.3
 def raster(polys,x0,y0,n):
     m=np.zeros((n,n),np.uint8); q=lambda c: np.round((np.asarray(c)[:,:2]-[x0,y0])*16).astype(np.int32)
@@ -29,13 +29,10 @@ def roofs(G,S):
 def trusted(G,S,built): return (away(built)>WALL)&(away(roofs(G,S))>WALL)
 def shape(x0,y0,n):
     import bridges,ramps,water
-    P,T,L,Lt,W,Wt=world(); box=shapely.box(x0,y0,x0+n,y0+n); G,S=patch(x0,y0,n); built=raster([P[k][1] for k in T.query(box,predicate="intersects")],x0,y0,n); pond=raster([W[k] for k in Wt.query(box,predicate="intersects")],x0,y0,n); B,D,DT=bridges.cover(); decks=raster([D[k] for k in DT.query(box,predicate="intersects") if not B[k]["dry"]],x0,y0,n); shore=away(pond)
-    g=fill(G,trusted(G,S,built)&(shore>SHORE)&~decks); g=cv2.GaussianBlur(g,(7,7),.9); g=ramps.joined(g,G,S,x0,y0,lambda p,a,b,m,_: raster(p,a,b,m)); lev=np.full((n,n),np.nan,np.float32)
-    if pond.any():
-        v,u=np.nonzero(pond); lev[v,u]=water.level(np.c_[u+x0+.5,v+y0+.5]); lost=pond&np.isnan(lev); lev[lost]=(lev[tuple(distance_transform_edt(np.isnan(lev),return_indices=True)[1])] if np.isfinite(lev).any() else G)[lost]; near=lev[tuple(distance_transform_edt(~pond,return_indices=True)[1])]
-        path=decks&~pond&(shore<14); g[path]=near[path]+1.3; low=~pond&(shore<4); g[low]=np.maximum(g[low],near[low]+.25); g=ramps.level(g,x0,y0,pond); deep=distance_transform_edt(pond); g=np.where(pond,np.where(deep<24,g[tuple(distance_transform_edt(pond,return_indices=True)[1])],lev-1),g)
-    else: g=ramps.level(g,x0,y0,pond)
-    return g.astype(np.float32),lev
+    P,T,*_=world(); box=shapely.box(x0,y0,x0+n,y0+n); G,S=patch(x0,y0,n); built=raster([P[k][1] for k in T.query(box,predicate="intersects")],x0,y0,n); pond=water.inside(x0,y0,n); B,D,DT=bridges.cover(); decks=raster([D[k] for k in DT.query(box,predicate="intersects") if not B[k]["dry"]],x0,y0,n); shore=away(pond)
+    g=fill(G,trusted(G,S,built)&(shore>SHORE)&~decks); g=cv2.GaussianBlur(g,(7,7),.9); g=ramps.joined(g,G,S,x0,y0,lambda p,a,b,m,_: raster(p,a,b,m)); lev=water.grid(x0,y0,n,pond)
+    if pond.any(): lost=pond&np.isnan(lev); lev[lost]=G[lost]; near=lev[tuple(distance_transform_edt(~pond,return_indices=True)[1])]; path=decks&~pond&(shore<14); g[path]=near[path]+1.3
+    return water.meet(ramps.level(g,x0,y0,pond),x0,y0,pond).astype(np.float32),lev
 KEEP={}
 def chunk(a,b):
     if (a,b) in KEEP: return KEEP[a,b]
