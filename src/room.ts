@@ -30,3 +30,28 @@ export const around = <T>(tiles: Map<string, T>, cell: number, x: number, y: num
   for (let a = i - 1; a <= i + 1; a += 1) for (let b = j - 1; b <= j + 1; b += 1) out.push(tiles.get(`${a},${b}`));
   return out;
 };
+
+export interface Post { x: number; y: number; r: number }
+export const offPosts = (posts: Iterable<Post>, x: number, y: number, me = 0.32): [number, number] => {
+  for (const p of posts) {
+    const dx = x - p.x, dy = y - p.y, far = Math.hypot(dx, dy), room = p.r + me;
+    if (far >= room) continue;
+    const nx = far > 0.01 ? dx / far : 1, ny = far > 0.01 ? dy / far : 0;
+    x = p.x + nx * room;
+    y = p.y + ny * room;
+  }
+  return [x, y];
+};
+export interface Box { x: number; y: number; dx: number; dy: number; front: number; rear: number; wide: number }
+export const offBoxes = (boxes: Iterable<Box>, x: number, y: number, me = 0.35): [number, number] => {
+  for (const b of boxes) {
+    const ox = x - b.x, oy = y - b.y;
+    if (Math.abs(ox) > 14 || Math.abs(oy) > 14) continue;
+    const along = ox * b.dx + oy * b.dy, side = oy * b.dx - ox * b.dy, half = b.wide / 2 + me, to = b.front + me, from = b.rear - me;
+    if (along >= to || along <= from || Math.abs(side) >= half) continue;
+    const out = [half - side, half + side, to - along, along - from], k = out.indexOf(Math.min(...out)), a = k === 2 ? to : k === 3 ? from : along, s = k === 0 ? half : k === 1 ? -half : side;
+    x = b.x + b.dx * a - b.dy * s;
+    y = b.y + b.dy * a + b.dx * s;
+  }
+  return [x, y];
+};

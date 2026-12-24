@@ -130,7 +130,8 @@ export const build = (plan: Plan) => {
       if (!r.shut) {
         for (const p of r.floor) { wood.plate(p, s.floor + 0.006, true, floor); shop.plate(p, s.ceiling - 0.35, false, soft); }
         for (const w of r.solid) wall.wall(w, s.floor, s.ceiling, tint);
-        for (const w of r.glass) {
+        const stall = r.group === "food" && r.area < 130;
+        for (const w of stall ? [] : r.glass) {
           glass.wall(w, s.floor + 0.1, s.floor + HEAD, white, false);
           frame.box(w, s.floor, s.floor + 0.1, 0.09, DARK);
           const l = Math.hypot(w[2] - w[0], w[3] - w[1]), n = Math.max(1, Math.round(l / 2.2));

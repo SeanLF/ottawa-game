@@ -1,0 +1,72 @@
+import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
+
+export interface Piece { id: string; file: string; size: [w: number, h: number, d: number]; against: "wall" | "middle" | "front"; for: string[] }
+export interface Put { id: string; x: number; y: number; z: number; turn: number; r: number; w: number; d: number }
+
+const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
+  const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - ax - dx * u, y - ay - dy * u);
+};
+const into = (r: Room, [ax, ay, bx, by]: Segment): Point => {
+  const l = Math.hypot(bx - ax, by - ay) || 1, n: Point = [-(by - ay) / l, (bx - ax) / l], mx = (ax + bx) / 2, my = (ay + by) / 2;
+  return on(r.floor, mx + n[0] * 0.3, my + n[1] * 0.3) ? n : [-n[0], -n[1]];
+};
+const AISLE = 1.15, DOOR = 1.9;
+
+export const fill = (r: Room, z: number, pieces: Piece[], seed: number): Put[] => {
+  const chance = lots(seed * 7919 + 13), fits = pieces.filter((p) => p.for.includes(r.group)), out: Put[] = [];
+  if (r.shut || !r.door || !fits.length) return out;
+  const pick = (how: Piece["against"]) => { const l = fits.filter((p) => p.against === how); return l.length ? l[Math.floor(chance() * l.length)] : null; };
+  const gate = r.door, open = (x: number, y: number, half: number) => near(gate, x, y) > DOOR + half * 0.6;
+  const apart = (x: number, y: number, r2: number, gap: number) => out.every((o) => Math.hypot(o.x - x, o.y - y) > o.r + r2 + gap);
+  const put = (p: Piece, x: number, y: number, turn: number) => out.push({ id: p.id, x, y, z, turn, r: Math.min(0.75, Math.max(p.size[0], p.size[2]) / 2), w: p.size[0], d: p.size[2] });
+  const inside = (x: number, y: number) => on(r.floor, x, y);
+  for (const w of r.solid) {
+    const l = Math.hypot(w[2] - w[0], w[3] - w[1]), n = into(r, w), ux = (w[2] - w[0]) / l, uy = (w[3] - w[1]) / l;
+    let p = pick("wall");
+    if (!p || l < p.size[0] + 0.3) continue;
+    for (let s = 0.2 + p.size[0] / 2; s < l - p.size[0] / 2 - 0.1; s += p.size[0] + 0.08) {
+      const x = w[0] + ux * s + n[0] * (p.size[2] / 2 + 0.05), y = w[1] + uy * s + n[1] * (p.size[2] / 2 + 0.05), half = p.size[0] / 2 - 0.05, clear = [-half, half].every((q) => inside(x + ux * q + n[0] * 0.3, y + uy * q + n[1] * 0.3));
+      if (clear && open(x, y, half) && out.every((o) => Math.hypot(o.x - x, o.y - y) > (o.w + p!.size[0]) / 2 - 0.02 || Math.abs(Math.sin(o.turn - Math.atan2(n[1], n[0]))) < 0.2 && Math.hypot(o.x - x, o.y - y) > (o.w + p!.size[0]) / 2 - 0.05)) put(p, x, y, Math.atan2(n[1], n[0]));
+      if (chance() < 0.12) { p = pick("wall") ?? p; s += 0.4; }
+    }
+  }
+  for (const w of r.glass) {
+    const l = Math.hypot(w[2] - w[0], w[3] - w[1]), n = into(r, w), ux = (w[2] - w[0]) / l, uy = (w[3] - w[1]) / l;
+    for (let s = 0.9; s < l - 0.6; s += 1.5 + chance() * 1.6) {
+      const p = pick("front");
+      if (!p) break;
+      const x = w[0] + ux * s + n[0] * (p.size[2] / 2 + 0.35), y = w[1] + uy * s + n[1] * (p.size[2] / 2 + 0.35), half = p.size[0] / 2;
+      if (inside(x + ux * half, y + uy * half) && inside(x - ux * half, y - uy * half) && open(x, y, half) && apart(x, y, half, 0.15)) put(p, x, y, r.group === "food" ? Math.atan2(n[1], n[0]) + Math.PI : Math.atan2(-n[1], -n[0]) + (chance() - 0.5) * 0.7);
+    }
+  }
+  const mid: Point = [(gate[0] + gate[2]) / 2, (gate[1] + gate[3]) / 2], n = into(r, gate), ux = -n[1], uy = n[0], till = fits.find((p) => p.id === "till");
+  let paid = !till;
+  for (let a = 3.2; a < 60; a += 2.7) for (let b = -30; b <= 30; b += 2.9) {
+    const x = mid[0] + n[0] * a + ux * b, y = mid[1] + n[1] * a + uy * b;
+    if (!inside(x, y) || [...r.solid, ...r.glass].some((w) => near(w, x, y) < AISLE + 0.75)) continue;
+    const p = !paid && a > 5 && Math.abs(b) < 6 ? till : pick("middle");
+    if (!p || (p.id === "till" && paid) || chance() < 0.12) continue;
+    const half = Math.max(p.size[0], p.size[2]) / 2;
+    if (!open(x, y, half) || !apart(x, y, half, AISLE - 0.35)) continue;
+    if (p.id === "till") paid = true;
+    put(p, x, y, Math.atan2(-n[1], -n[0]) + (Math.floor(chance() * 2) * Math.PI) / 2);
+  }
+  return out;
+};
+
+export const hall = (s: Story, pieces: Piece[], plan: Plan): Put[] => {
+  const out: Put[] = [], fits = pieces.filter((p) => p.for.includes("corridor") && p.against === "middle"), edges = [...s.walls, ...s.rails, ...s.rooms.flatMap((r) => r.front)], chance = lots(s.level * 311 + 97);
+  if (!fits.length) return out;
+  for (const w of s.ways) for (let k = 6; k < w.length; k += 2) {
+    const ax = w[k - 2], ay = w[k - 1], l = Math.hypot(w[k] - ax, w[k + 1] - ay), ux = (w[k] - ax) / l, uy = (w[k + 1] - ay) / l;
+    for (let d = 5; d < l - 4; d += 9 + chance() * 6) {
+      const side = (chance() < 0.5 ? -1 : 1) * (0.2 + chance() * 0.5), x = ax + ux * d - uy * side, y = ay + uy * d + ux * side, room = Math.min(...edges.map((e) => near(e, x, y)));
+      if (room < 3.3 || !on(s.plates, x, y) || plan.ramps.some((r) => near([...r.low, ...r.high], x, y) < 4) || out.some((o) => Math.hypot(o.x - x, o.y - y) < 6)) continue;
+      const p = fits[Math.floor(chance() * fits.length)];
+      out.push({ id: p.id, x, y, z: s.floor, turn: Math.atan2(uy, ux) + Math.PI / 2, r: Math.min(0.75, Math.max(p.size[0], p.size[2]) / 2), w: p.size[0], d: p.size[2] });
+    }
+  }
+  return out;
+};

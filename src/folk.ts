@@ -5,7 +5,7 @@ import { flow, layers } from "./world";
 
 interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; open?: boolean }
 interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[] }
-interface World { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown }
+interface World { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number }> }
 const REACH = 150, GRID = 64;
 export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) => {
   const [list, raw] = await Promise.all([fetch("/models/folk/index.json").then((r) => r.json() as Promise<Kind[]>), own ?? fetch("/walks").then((r) => r.json() as Promise<number[][]>)]);
@@ -107,13 +107,14 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
         gy /= far;
         const push = (x: number, y: number, room: number, force: number) => { const a = p.x - x, b = p.y - y, d = Math.hypot(a, b); if (d > 0.01 && d < room) { const f = (room - d) / room * force; gx += (a / d) * f - (b / d) * f * 0.5; gy += (b / d) * f + (a / d) * f * 0.5; } };
         if (me.lift < 3) push(me.x, me.y, 1.7, 2.4);
+        for (const q of world.posts?.(p.x, p.y) ?? []) push(q.x, q.y, q.r + 0.75, 2.6);
         for (const o of people) if (o !== p && Math.abs(o.x - p.x) < 0.9 && Math.abs(o.y - p.y) < 0.9) push(o.x, o.y, o.pace ? 0.65 : 0.9, 1.3);
         const goal = Math.atan2(gy, gx), left = Math.atan2(Math.sin(goal - p.face), Math.cos(goal - p.face));
         p.face += Math.max(-2.8 * dt, Math.min(2.8 * dt, left));
         const go = p.pace * dt * (Math.abs(left) > 1.2 ? 0.35 : 1);
         p.x += Math.cos(p.face) * go;
         p.y += Math.sin(p.face) * go;
-        const ground = world.height(p.x, p.y), deck = world.deck(p.x, p.y), z = deck !== null && (ground === null || Math.abs(deck - p.z) < Math.abs(ground - p.z)) ? deck : ground;
+        const ground = world.height(p.x, p.y), deck = world.deck(p.x, p.y), z = deck !== null && (ground === null || p.z > deck - 2.4) ? deck : ground;
         if (z !== null) p.z += (z - p.z) * Math.min(1, dt * 10);
       }
       draw.put(p.kind, p.x, p.y, p.z, p.face, p.size, p.act);
