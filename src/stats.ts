@@ -18,7 +18,6 @@ export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
   const show = () => { box.dataset.size = SIZES[size]; localStorage.setItem("stats", SIZES[size]); told = 0; };
   const cycle = () => { size = (size + 1) % SIZES.length; show(); };
   show();
-  addEventListener("keydown", (e) => { if (e.code === "KeyN" && !e.repeat && !e.metaKey && !e.ctrlKey && !(e.target instanceof HTMLInputElement)) cycle(); });
   const plot = () => {
     const pen = graph.getContext("2d");
     if (!pen) return;
