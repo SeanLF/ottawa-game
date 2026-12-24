@@ -11,7 +11,7 @@ def raster(polys,x0,y0,n,s,lines=()):
     for l in lines: cv2.polylines(m,[q(l)],False,1,1,shift=4)
     return m>0
 def build(i,j):
-    f=HERE/f"cache/t29_{i}_{j}.json"
+    f=HERE/f"cache/t30_{i}_{j}.json"
     if f.exists(): return f.read_bytes()
     t0=time.time(); a,b=i//4,j//4; g,s,lev=soil.chunk(a,b); ox,oy=(i-a*4)*CELL+PAD,(j-b*4)*CELL+PAD; M=PAD-2; g2=g[oy-M:oy+CELL+M,ox-M:ox+CELL+M]; H=median_filter(s[oy-M:oy+CELL+M,ox-M:ox+CELL+M]-g2,3); n=CELL+2*M; x0,y0=i*CELL-M,j*CELL-M
     at=lambda x,y: float(g3[int(np.clip(y-y0,0,n-1)),int(np.clip(x-x0,0,n-1))])
@@ -169,7 +169,7 @@ def build(i,j):
             if near3:
                 r=R0[max(near3,key=lambda k:abs((R0[k][2]-R0[k][0])*(bx-ax)+(R0[k][3]-R0[k][1])*(by-ay)))]; signs.append([ax,ay,bx,by,round(float(r[6]),2),round(float(r[5]-r[7]),2),name,sort1])
     shrubs,bed,loose=bushes.sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,walks,g3,M); ok,png2=cv2.imencode(".png",np.dstack([bushes.rim(sdf(loose))[c2,c2],bushes.rim(sdf(turf|bed))[c2,c2],drive]))
-    out=json.dumps({"pond":f4(pool),"pondIndex":f4(poolat),"shore":f4(shore),"locks":doors,"levels":f4(lv3) if lv3 is not None else "","signs":signs,"i":i,"j":j,"walls":f4(walls),"feet":f4(feet),"roofs":f4(roofs),"own":own,"trees":f4(trees),"sort":f4(sort),"links":f4(links),"scatter":bushes.scatter(bush,i*CELL,j*CELL),"shrubs":water.gaps(shrubs,i,j),"things":f4(stuff),"paths":f4(paths),"ground":f4(gz),"n":gz.shape[0],"mask":"data:image/png;base64,"+base64.b64encode(png).decode(),"drive":"data:image/png;base64,"+base64.b64encode(png2).decode(),"solid":base64.b64encode(np.packbits(tight[c,c])).decode(),"tops":base64.b64encode(np.where(tight,np.clip(maximum_filter(H,3),3,250),0)[c,c].astype(np.uint8)).decode(),"ms":round((time.time()-t0)*1000)}).encode(); k=HERE/f"cache/tmp_{os.getpid()}_{i}_{j}"; k.write_bytes(out); os.replace(k,f); return out
+    out=json.dumps({"pond":f4(pool),"pondIndex":f4(poolat),"shore":f4(shore),"locks":doors,"lane":f4(water.lane(cell)),"levels":f4(lv3) if lv3 is not None else "","signs":signs,"i":i,"j":j,"walls":f4(walls),"feet":f4(feet),"roofs":f4(roofs),"own":own,"trees":f4(trees),"sort":f4(sort),"links":f4(links),"scatter":bushes.scatter(bush,i*CELL,j*CELL),"shrubs":water.gaps(shrubs,i,j),"things":f4(stuff),"paths":f4(paths),"ground":f4(gz),"n":gz.shape[0],"mask":"data:image/png;base64,"+base64.b64encode(png).decode(),"drive":"data:image/png;base64,"+base64.b64encode(png2).decode(),"solid":base64.b64encode(np.packbits(tight[c,c])).decode(),"tops":base64.b64encode(np.where(tight,np.clip(maximum_filter(H,3),3,250),0)[c,c].astype(np.uint8)).decode(),"ms":round((time.time()-t0)*1000)}).encode(); k=HERE/f"cache/tmp_{os.getpid()}_{i}_{j}"; k.write_bytes(out); os.replace(k,f); return out
 def air(i,j):
     f=HERE/f"cache/a_{i}_{j}.jpg"
     if not f.exists():

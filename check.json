@@ -4,6 +4,8 @@
   "ground.seam": { "limit": 0, "says": "points on the line between two blocks where the two grounds differ by over 0.03 m" },
   "ground.hole": { "limit": 0, "says": "half metre squares with no ground, no water and no bridge" },
   "ground.bank": { "limit": 0, "says": "points on a canal wall where the land 1.6 m behind it is over 0.35 m above or under the wall top" },
+  "water.level": { "limit": 0, "says": "points of water, 2 m apart, over 1.5 m off the lidar; a canal may be drained in the lidar" },
+  "water.gap": { "limit": 0, "says": "half metres of natural shore where the cut edge of the ground stands over 0.05 m above the water" },
   "ground.bridge": { "limit": 0, "says": "square metres where the ground comes up through a bridge" },
   "ground.slab": { "limit": 0, "says": "square metres of bare ground steeper than 60 degrees beside or under a bridge" },
   "ground.wall": { "limit": 0, "says": "ground within 3 m of a wall that lies over 0.4 m off the ground 4 to 8 m away, and not in the lidar" },
