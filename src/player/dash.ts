@@ -1,7 +1,7 @@
 import { empty, net, type Net, route, smoothed, type Spot } from "./route.ts";
-import { clock, gentle, heights, ride, type Ride, seat } from "./rush.ts";
+import { clock, follow, gentle, heights, ride, type Ride, seat } from "./rush.ts";
 
-export interface Rush { ride: Ride; pace: number; off: number; lift: number; look: number; tilt: number; face: number | null; rise: number; from: number; dx: number; dy: number; since: number; speed: number; way: number; ready: boolean; checked: boolean }
+export interface Rush { ride: Ride; pace: number; off: number; lift: number; look: number; tilt: number; face: number | null; rise: number; from: number; dx: number; dy: number; since: number; speed: number; way: number; ready: boolean; checked: boolean; view: number }
 export interface Ground { height: (x: number, y: number) => number | null; far: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; known: (x: number, y: number) => boolean; above: (ax: number, ay: number, bx: number, by: number) => number; ready: (x: number, y: number) => boolean }
 export interface Moment { x: number; y: number; eye: number; lift: number; look: number; tilt: number; t: number; face: number }
 const SLICE = 2500, CLOSE = 4, SHUT = 0.2, TURN = 0.7, LAND = 0.6, ARRIVE = 0.7, TILT = 0.02, FULL = 700, STICK = 0.3;
@@ -30,7 +30,7 @@ export const dash = (walks: Promise<number[][]>, land: Ground) => {
     return ride(at, heights(levels.map(({ ground: g, deck }) => ({ ground: g ?? deck as number, deck })), eye));
   };
   const begin = (r: Ride, now: { lift: number; look: number; tilt: number }, face: number | null, tilt: number | null): Rush =>
-    ({ ride: r, pace: 1, off: 0, ...now, face, rise: tilt ?? TILT, from: 0, dx: 0, dy: 0, since: performance.now(), speed: 0, way: r.face[0], ready: false, checked: false });
+    ({ ride: r, pace: 1, off: 0, ...now, face, rise: tilt ?? TILT, from: 0, dx: 0, dy: 0, since: performance.now(), speed: 0, way: r.face[0], ready: false, checked: false, view: now.look });
   const move = (r: Rush, t: number, goal: Spot, floor: (x: number, y: number, z: number) => number | null, dt: number): Moment => {
     r.ready = land.ready(goal.x, goal.y);
     const [next, pace] = clock(t, r.pace, r.ready, r.ride.lasts, dt), p = seat(r.ride, next), first = next * r.ride.lasts, k = smooth(first / TURN), q = smooth((next - ARRIVE) / (1 - ARRIVE)), late = next > r.from ? gentle((next - r.from) / (1 - r.from || 1)) : 0, x = p.x + r.dx * late, y = p.y + r.dy * late, real = floor(x, y, p.z);
@@ -39,7 +39,7 @@ export const dash = (walks: Promise<number[][]>, land: Ground) => {
     r.speed = p.speed * pace;
     r.way = p.face;
     const street = r.look + wrap(p.face - r.look) * k;
-    return { x, y, eye: p.z + r.off, lift: r.lift * (1 - smooth(first / LAND)), look: r.face === null ? street : street + wrap(r.face - street) * q, tilt: r.tilt + (TILT - r.tilt) * k + (r.rise - TILT) * q, t: next, face: p.face };
+    return { x, y, eye: p.z + r.off, lift: r.lift * (1 - smooth(first / LAND)), look: r.view = follow(r.view, r.face === null ? street : street + wrap(r.face - street) * q, dt), tilt: r.tilt + (TILT - r.tilt) * k + (r.rise - TILT) * q, t: next, face: p.face };
   };
   /** The place itself moved a little, because its block arrived and the free spot there is known now. */
   const shift = (r: Rush, t: number, was: Spot, to: Spot, face: number | null, tilt: number | null): void => { r.dx += to.x - was.x; r.dy += to.y - was.y; r.from = Math.min(t, 0.95); r.face = face ?? r.face; r.rise = tilt ?? r.rise; };

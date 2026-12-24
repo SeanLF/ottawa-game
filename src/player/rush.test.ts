@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { smoothed } from "./route.ts";
-import { clock, heights, lasting, ride, seat } from "./rush.ts";
+import { clock, follow, heights, lasting, ride, seat } from "./rush.ts";
 
 const turn = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 const made = (way: number[]) => { const at = smoothed(way); return ride(at, at.map(() => 60)); };
@@ -43,4 +43,8 @@ test("it waits for a place that is not there yet, but not for ever", () => {
   const late = run((s) => s > 5);
   assert.ok(late > 5 && late < 8, `${late}`);
   assert.ok(run(() => false) < 14);
+});
+test("the view goes the short way round and takes its time", () => {
+  assert.ok(Math.abs(follow(3, -3, 0.01) - 3.065) < 1e-9);
+  assert.ok(Math.abs(follow(0.2, 0.21, 0.1) - 0.21) < 1e-9);
 });

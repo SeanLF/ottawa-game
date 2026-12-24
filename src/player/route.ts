@@ -5,7 +5,7 @@ interface Edge { a: number; b: number; at: number[]; long: number; cost: number;
 interface Hold { edge: number; at: Spot; far: number; from: number }
 interface Step { state: number; sum: number; guess: number }
 export interface Net { edges: Edge[]; meets: number[][]; near: Map<string, number[]> }
-const GRID = 64, STREET = 3, PATH = 1.35, TURN = 30, JOIN = 220, OFF = 6, ROUND = 9, EVERY = 2;
+const GRID = 64, STREET = 3, PATH = 1.6, TURN = 100, JOIN = 140, OFF = 6, ROUND = 9, EVERY = 2;
 const wayOf = (ax: number, ay: number, bx: number, by: number): [number, number] => { const l = Math.hypot(bx - ax, by - ay) || 1; return [(bx - ax) / l, (by - ay) / l]; };
 const cell = (x: number, y: number) => `${Math.floor(x / GRID)},${Math.floor(y / GRID)}`;
 export const empty = (): Net => ({ edges: [], meets: [], near: new Map() });
