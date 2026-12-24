@@ -5,8 +5,9 @@ import { CELL, HALF, patch, uni } from "../core";
 import { LOW, type Low } from "./kinds";
 import { Bed, hash, plain, range, ROW, shine, smooth, thinned } from "./trees";
 
-const CLOSE = [15, 16.5, 18], HALF_CARD = 0.74;
-export interface Drift { rows: Float32Array; count: number; x: number; y: number; z: number }
+const CLOSE = [15, 16.5, 18], HALF_CARD = 0.74, SOD = 17, STEP = 0.42;
+interface Sod { lawn: Uint8Array; w: number; ground: Float32Array; n: number }
+export interface Drift { sod: Sod; born: number; rows: Float32Array; count: number; x: number; y: number; z: number }
 
 const choose = (x: number, y: number, shade: boolean, shore: number): Low => {
   const one = hash(x * 2.3, y * 1.9) - 0.5, bloom = smooth(x / 9 + 3, y / 9 + 60) + one * 0.16, green = smooth(x / 13, y / 13 + 40) + one * 0.2;
@@ -16,23 +17,35 @@ const choose = (x: number, y: number, shade: boolean, shore: number): Low => {
   if (bloom < 0.3) return "pink";
   return green > 0.68 ? "fern" : green < 0.4 ? "sedge" : "meadow";
 };
-export const drift = (S: Float32Array, T: Float32Array, born: number, x0: number, y0: number, z: number, edges: (x: number, y: number) => number[]): Drift => {
-  const count = S.length / 4, rows = new Float32Array(count * ROW), under = new Uint8Array(64 * 64);
+const roomAt = ({ lawn, w }: Sod, u: number, v: number) => u < 0 || v < 0 || u >= CELL || v >= CELL ? 0 : lawn[Math.floor(v / CELL * w) * w + Math.floor(u / CELL * w)];
+const groundAt = ({ ground, n }: Sod, u: number, v: number) => {
+  const p = u / 2, q = v / 2, a = Math.max(0, Math.min(n - 2, Math.floor(p))), b = Math.max(0, Math.min(n - 2, Math.floor(q))), f = p - a, g = q - b, o = b * n + a;
+  return (ground[o] * (1 - f) + ground[o + 1] * f) * (1 - g) + (ground[o + n] * (1 - f) + ground[o + n + 1] * f) * g;
+};
+export const drift = (S: Float32Array, T: Float32Array, born: number, x0: number, y0: number, z: number, edges: (x: number, y: number) => number[], sod: Sod): Drift => {
+  const rows = new Float32Array(S.length / 4 * 3 * ROW), under = new Uint8Array(64 * 64);
   for (let k = 0; k < T.length; k += 6) {
     const r = Math.ceil(T[k + 4] * 0.45), a = Math.floor((T[k] - x0) / 2), b = Math.floor((T[k + 1] - y0) / 2);
     for (let j = Math.max(0, b - r); j <= Math.min(63, b + r); j += 1) for (let i = Math.max(0, a - r); i <= Math.min(63, a + r); i += 1) if (Math.hypot(i - a, j - b) <= r) under[j * 64 + i] = 1;
   }
-  for (let k = 0; k < count; k += 1) {
-    const [x, y, ground, size] = S.subarray(k * 4, k * 4 + 4), cell = Math.max(0, Math.min(63, Math.floor((y - y0) / 2))) * 64 + Math.max(0, Math.min(63, Math.floor((x - x0) / 2))), high = 0.68 + 0.42 * size;
-    rows.set([x, y, ground, high, high * (0.95 + 0.2 * hash(x, y * 3.7)), hash(x * 3.1, y * 2.3) * 6.283, LOW.indexOf(choose(x, y, under[cell] === 1, edges(x - x0, y - y0)[1])), born], k * ROW);
+  let used = 0;
+  for (let k = 0; k < S.length / 4; k += 1) {
+    const [x, y, ground, size] = S.subarray(k * 4, k * 4 + 4), cell = Math.max(0, Math.min(63, Math.floor((y - y0) / 2))) * 64 + Math.max(0, Math.min(63, Math.floor((x - x0) / 2))), kind = LOW.indexOf(choose(x, y, under[cell] === 1, edges(x - x0, y - y0)[1])), high = 0.62 + 0.42 * size;
+    for (let q = 0; q < 3; q += 1) {
+      const turn = hash(x * 5.3, y * 3.1) * 6.283 + q * 2.4, off = q ? 0.55 + 0.5 * hash(x * 1.3 + q, y * 2.9) : 0, px = x + Math.cos(turn) * off, py = y + Math.sin(turn) * off, tall = high * (q ? 0.62 + 0.3 * hash(px, py) : 1);
+      if (roomAt(sod, px - x0, py - y0) < 5) continue;
+      rows.set([px, py, off ? groundAt(sod, px - x0, py - y0) : ground, tall, tall * (0.95 + 0.2 * hash(x, y * 3.7)), hash(px * 3.1, py * 2.3) * 6.283, kind, born], used * ROW);
+      used += 1;
+    }
   }
-  return { rows, count, x: x0 + HALF, y: y0 + HALF, z };
+  return { sod, born, rows: rows.slice(0, used * ROW), count: used, x: x0 + HALF, y: y0 + HALF, z };
 };
 
 const stand = `
 vKind = kind.z; vTone = hash2(tree.xy); vHue = noise2(tree.xy * 0.13 + 5.0); vFar = distance(vec3(tree.xy, tree.z + 0.3), uMe); float cs = cos(kind.y), sn = sin(kind.y);
 float t0 = clamp((uT - kind.w - distance(tree.xy, uMe.xy) * 0.0025 - 0.6) / 1.2, 0.0, 1.0), have = dreamAt(tree.xy) * (1.0 - pow(1.0 - t0, 3.0)) * (1.0 - smoothstep(88.0, 118.0, vFar));
 vec3 pp = position * vec3(kind.x, tree.w, kind.x); pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs);`;
+const short = `have *= 1.0 - smoothstep(${(SOD * 0.55).toFixed(1)}, ${SOD.toFixed(1)}, vFar); have = max(have, 0.001);`;
 const settle = "vNormal = normalize(normalMatrix * vec3(normal.x * cs - normal.z * sn, normal.y, normal.x * sn + normal.z * cs)); transformed = pp * have + vec3(tree.x, tree.z - 0.03, -tree.y);";
 const wind = (bend: string) => `pp.xz += vec2(0.8, 0.5) * ${bend} * (0.05 * sin(uT * 1.5 + tree.x * 0.5 + tree.y * 0.3) + 0.022 * sin(uT * 3.7 + tree.x * 2.1 + position.x * 5.0));`;
 const vary = "varying float vKind; varying float vTone; varying float vHue; varying float vFar; varying float vOpen;";
@@ -62,7 +75,7 @@ const cardShape = (() => {
   return g.setIndex(index);
 })();
 const cards = { cards: { value: null as THREE.DataArrayTexture | null } };
-const cardMaterial = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), "low-card", `${head} varying vec2 vAt;`, `${stand} vAt = uv; vOpen = 0.34 + 0.85 * uv.y; ${wind("uv.y * uv.y * tree.w")} ${settle}`, `${tail} varying vec2 vAt; uniform highp sampler2DArray cards;`, {
+const cardMaterial = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), "low-card", `${head} varying vec2 vAt;`, `${stand} vAt = uv; vOpen = 0.52 + 0.65 * uv.y; ${wind("uv.y * uv.y * tree.w")} ${settle}`, `${tail} varying vec2 vAt; uniform highp sampler2DArray cards;`, {
   map_fragment: `${keep} diffuseColor = texture(cards, vec3(vAt.x, 1.0 - vAt.y, vKind)); ${clear("vAt", "vec2(1024.0, 512.0)")} diffuseColor.rgb = paint(diffuseColor.rgb) * min(1.0, vOpen);`,
   normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;",
   lights_fragment_begin: shine("1.0"),
@@ -90,17 +103,35 @@ const build = async (scene: THREE.Scene) => {
   const all = new THREE.DataArrayTexture(data, w, h, LOW.length);
   Object.assign(all, { format: THREE.RGBAFormat, colorSpace: THREE.SRGBColorSpace, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
   cards.cards.value = all;
-  return Promise.all(LOW.map(async (kind) => {
-    const [thing, map] = await Promise.all([gltf.loadAsync(`/low/${kind}.glb`), pictures.loadAsync(`${kind}-page.webp`)]);
-    Object.assign(map, { colorSpace: THREE.SRGBColorSpace, flipY: false, anisotropy: 8 });
-    const m = patch(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), "low-near", `${head} attribute vec3 color;`, `${stand} vOpen = color.r; ${wind("color.g * tree.w")} ${settle}`, tail, {
+  const page = async (kind: Low) => Object.assign(await pictures.loadAsync(`${kind}-page.webp`), { colorSpace: THREE.SRGBColorSpace, flipY: false, anisotropy: 8 }), pages = await Promise.all(LOW.map(page));
+  return Promise.all([...LOW, "turf"].map(async (kind, k) => {
+    const thing = await gltf.loadAsync(`/low/${kind}.glb`), turf = kind === "turf", m = patch(new THREE.MeshLambertMaterial({ map: pages[turf ? LOW.indexOf("meadow") : k], side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), turf ? "low-turf" : "low-near", `${head} attribute vec3 color;`, `${stand} vOpen = color.r; ${turf ? short : ""} ${wind("color.g * tree.w")} ${settle}`, tail, {
       map_fragment: `${keep} ${clear("vMapUv", "vec2(1024.0, 512.0)")} diffuseColor.rgb = paint(diffuseColor.rgb) * vOpen;`,
       normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;",
       lights_fragment_begin: shine("1.0"),
     });
-    m.defines = { ...m.defines, ...range(null, CLOSE) };
-    return new Bed(scene, 500, [[plain(thing.scene.getObjectByName("near") as THREE.Mesh), m, null]], "seen", true);
+    m.defines = { ...m.defines, ...range(null, turf ? null : CLOSE) };
+    return new Bed(scene, turf ? 2600 : 700, [[plain(thing.scene.getObjectByName("near") as THREE.Mesh), m, null]], "seen", true);
   }));
+};
+const blade = new Float32Array(ROW);
+const mow = (bed: Bed, view: THREE.Frustum, drifts: Drift[]) => {
+  const eye = uni.uMe.value, i0 = Math.floor((eye.x - SOD) / STEP), i1 = Math.ceil((eye.x + SOD) / STEP), j0 = Math.floor((eye.y - SOD) / STEP), j1 = Math.ceil((eye.y + SOD) / STEP);
+  for (let j = j0; j <= j1; j += 1) for (let i = i0; i <= i1; i += 1) {
+    const one = hash(i * 1.37 + 0.5, j * 1.91 + 0.5), x = (i + one) * STEP, y = (j + hash(j * 2.3 + 0.5, i * 1.7 + 0.5)) * STEP;
+    if ((x - eye.x) ** 2 + (y - eye.y) ** 2 > SOD * SOD) continue;
+    const d = drifts.find((t) => Math.abs(t.x - x) <= HALF && Math.abs(t.y - y) <= HALF);
+    if (!d) continue;
+    const u = x - d.x + HALF, v = y - d.y + HALF, room = roomAt(d.sod, u, v);
+    if (room < 3) continue;
+    const z = groundAt(d.sod, u, v);
+    ball.center.set(x, z + 0.1, -y);
+    ball.radius = 0.5;
+    if (!view.intersectsSphere(ball)) continue;
+    const high = (0.62 + 0.5 * one + 0.5 * smooth(x / 3, y / 3)) * Math.min(1, 0.4 + room / 12);
+    blade.set([x, y, z, high, 1.05, one * 40, LOW.indexOf("meadow"), d.born]);
+    bed.add(blade, 0, 1.7);
+  }
 };
 const ball = new THREE.Sphere();
 export const underfoot = (scene: THREE.Scene, view: THREE.Frustum, drifts: Iterable<Drift | null>) => {
@@ -108,8 +139,10 @@ export const underfoot = (scene: THREE.Scene, view: THREE.Frustum, drifts: Itera
   if (!beds) return;
   const eye = uni.uMe.value;
   for (const b of beds) b.count = 0;
+  const here: Drift[] = [];
   for (const d of drifts) {
     if (!d || Math.max(Math.abs(d.x - eye.x), Math.abs(d.y - eye.y)) > CELL / 2 + CLOSE[2]) continue;
+    here.push(d);
     for (let k = 0; k < d.count; k += 1) {
       const s = k * ROW, x = d.rows[s], y = d.rows[s + 1];
       if (Math.abs(x - eye.x) > CLOSE[2] || Math.abs(y - eye.y) > CLOSE[2] || Math.hypot(x - eye.x, y - eye.y, d.rows[s + 2] + 0.3 - eye.z) > CLOSE[2]) continue;
@@ -118,5 +151,6 @@ export const underfoot = (scene: THREE.Scene, view: THREE.Frustum, drifts: Itera
       if (view.intersectsSphere(ball)) beds[d.rows[s + 6]].add(d.rows, k, d.rows[s + 4]);
     }
   }
+  if (uni.uWave.value.z > 1) mow(beds[LOW.length], view, here);
   for (const b of beds) b.close();
 };

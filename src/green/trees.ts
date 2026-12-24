@@ -27,8 +27,9 @@ const board = document.createElement("canvas").getContext("2d", { willReadFreque
 export const edgesOf = (mask: HTMLImageElement | ImageBitmap) => {
   const w = board.canvas.width = mask.width, h = board.canvas.height = mask.height;
   board.drawImage(mask, 0, 0);
-  const d = board.getImageData(0, 0, w, h).data;
-  return (x: number, y: number) => { const o = (Math.max(0, Math.min(h - 1, Math.floor(y / CELL * h))) * w + Math.max(0, Math.min(w - 1, Math.floor(x / CELL * w)))) * 4; return [-(d[o] / 255 - 0.502) * 15.94, -(d[o + 2] / 255 - 0.502) * 15.94]; };
+  const d = board.getImageData(0, 0, w, h).data, lawn = new Uint8Array(w * h);
+  for (let k = 0; k < w * h; k += 1) lawn[k] = Math.max(0, 128 - Math.max(d[k * 4], d[k * 4 + 1], d[k * 4 + 2] + 6));
+  return { edges: (x: number, y: number) => { const o = (Math.max(0, Math.min(h - 1, Math.floor(y / CELL * h))) * w + Math.max(0, Math.min(w - 1, Math.floor(x / CELL * w)))) * 4; return [-(d[o] / 255 - 0.502) * 15.94, -(d[o + 2] / 255 - 0.502) * 15.94]; }, lawn, w };
 };
 export const sow = (T: Float32Array, born: number, x0: number, y0: number, z: number, edges: (x: number, y: number) => number[], sort: Float32Array): Grove => {
   const count = T.length / 6, rows = new Float32Array(count * ROW), type = new Uint8Array(count);
@@ -82,7 +83,7 @@ transformed = pp * have + vec3(tree.x, tree.z - 0.06, -tree.y);
 transformed = mix(transformed, vec3(uMe.x, uMe.z, -uMe.y), min(0.4, 0.55 * high / reach));
 vSide = mat3(viewMatrix) * vec3(side.x * cs - side.z * sn, side.y, side.x * sn + side.z * cs); vUp = mat3(viewMatrix) * vec3(over.x * cs - over.z * sn, over.y, over.x * sn + over.z * cs); vOut = mat3(viewMatrix) * vec3(see.x * cs - see.z * sn, see.y, see.x * sn + see.z * cs);
 #endif`;
-export const thinned = `float kept() { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), f = min(1.0 - smoothstep(FADE_OUT.x, FADE_OUT.y, vFar), smoothstep(FADE_IN.x, FADE_IN.y, vFar)); return f >= 1.0 ? 1.0 : clamp(f * 1.25 + (n - 0.5) * 0.25 - 0.125, 0.0, 1.0); }`;
+export const thinned = `float kept() { return min(1.0 - smoothstep(FADE_OUT.x, FADE_OUT.y, vFar), smoothstep(FADE_IN.x, FADE_IN.y, vFar)); }`;
 const tail = `varying float vTone; varying float vFar; varying float vType; varying float vWarm;
 #ifdef LEAF
 varying float vOpen;

@@ -5,9 +5,10 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { LOW, type Low } from "./kinds";
 
 type Piece = [part: string, many: number, spread: number, tall: number, lean?: number];
-const recipes: Record<Low, { models: [string, string]; pieces: Piece[]; keep: number }> = {
+const recipes: Record<Low | "turf", { models: [string, string]; pieces: Piece[]; keep: number }> = {
   fern: { models: ["fern_02", "grass_medium_01"], keep: 2600, pieces: [["fern_02_a", 1, 0.1, 0.46], ["fern_02_d", 2, 0.42, 0.34], ["grass_medium_01_small_b", 1, 0.3, 0.2]] },
   meadow: { models: ["grass_medium_01", "grass_medium_02"], keep: 4200, pieces: [["grass_medium_01_small_b", 3, 0.36, 0.38], ["grass_medium_01_tall_a", 2, 0.34, 0.78, 0.2], ["grass_medium_01_tall_b", 2, 0.4, 0.7, 0.2], ["grass_medium_01_tall_c", 2, 0.3, 0.62, 0.2], ["grass_medium_01_small_a", 1, 0.1, 0.44]] },
+  turf: { models: ["grass_medium_01", "grass_medium_02"], keep: 620, pieces: [["grass_medium_01_tiny_a", 9, 0.2, 0.15, 0.15], ["grass_medium_01_tiny_c", 8, 0.22, 0.14, 0.25], ["grass_medium_01_tiny_b", 8, 0.17, 0.12, 0.2]] },
   sedge: { models: ["grass_medium_02", "grass_medium_01"], keep: 4200, pieces: [["grass_medium_02_a", 3, 0.3, 0.52, 0.15], ["grass_medium_02_c", 1, 0.12, 0.5], ["grass_medium_01_small_b", 2, 0.4, 0.34]] },
   daisy: { models: ["flower_gazania", "grass_medium_01"], keep: 5200, pieces: [["flower_gazania_f", 1, 0.12, 0.44], ["flower_gazania_e", 1, 0.36, 0.38], ["flower_gazania_g", 1, 0.38, 0.42], ["grass_medium_01_small_b", 1, 0.3, 0.3]] },
   pink: { models: ["periwinkle_plant", "grass_medium_01"], keep: 5200, pieces: [["periwinkle_plant_01", 1, 0.12, 0.6], ["periwinkle_plant_04", 2, 0.34, 0.5, 0.2], ["periwinkle_plant_05", 2, 0.36, 0.42, 0.25], ["grass_medium_01_small_b", 2, 0.34, 0.32]] },
@@ -60,7 +61,7 @@ const split = (page: HTMLCanvasElement) => {
   a.putImageData(d, 0, 0);
   return [colour, alpha].map((v) => v.toDataURL("image/png").split(",")[1]);
 };
-const bake = async (kind: Low) => {
+const bake = async (kind: Low | "turf") => {
   const { models, pieces, keep } = recipes[kind], stock = await Promise.all(models.map(dress)), [page, g] = sheet(1024, 512), r = lots(kind.length * 97 + 5), all: THREE.BufferGeometry[] = [];
   for (const [k, parts] of stock.entries()) g.drawImage((parts[0].material as THREE.MeshStandardMaterial).map!.image as CanvasImageSource, k * 512, 0, 512, 512);
   let turn = 0;
@@ -70,7 +71,7 @@ const bake = async (kind: Low) => {
     const box = from.boundingBox!, high = box.max.y - box.min.y, mid = box.getCenter(new THREE.Vector3());
     for (let k = 0; k < many; k += 1) {
       turn += 2.39996;
-      const s = tall / high * (0.88 + 0.24 * r()), out = many === 1 && spread < 0.2 ? spread * r() : spread * (0.6 + 0.5 * r()), one = new THREE.BufferGeometry(), at = from.attributes.uv, uv = new Float32Array(at.count * 2);
+      const s = tall / high * (0.88 + 0.24 * r()), out = many === 1 && spread < 0.2 ? spread * r() : many > 6 ? spread * Math.sqrt(r()) * 1.2 : spread * (0.6 + 0.5 * r()), one = new THREE.BufferGeometry(), at = from.attributes.uv, uv = new Float32Array(at.count * 2);
       for (const a of ["position", "normal"]) { const b = from.attributes[a], v = new Float32Array(b.count * 3); for (let q = 0; q < b.count; q += 1) v.set([b.getX(q), b.getY(q), b.getZ(q)], q * 3); one.setAttribute(a, new THREE.BufferAttribute(v, 3)); }
       for (let q = 0; q < at.count; q += 1) { uv[q * 2] = (side + THREE.MathUtils.clamp(at.getX(q), 0.002, 0.998)) / 2; uv[q * 2 + 1] = at.getY(q); }
       one.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
@@ -118,5 +119,5 @@ const bake = async (kind: Low) => {
   for (let k = 0; k < bytes.length; k += 32768) text += String.fromCharCode(...bytes.subarray(k, k + 32768));
   return { glb: btoa(text), page: split(page), cards: split(cards), tris: whole.index!.count / 3, top };
 };
-Object.assign(window, { show, bake, LOW });
+Object.assign(window, { show, bake, ALL: [...LOW, "turf"] });
 document.body.dataset.ready = "1";

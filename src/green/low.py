@@ -46,11 +46,11 @@ with sync_playwright() as p:
         g.screenshot(path=str(out))
     else:
         here = pathlib.Path(__file__).resolve().parent
-        for kind in g.evaluate("() => LOW"):
+        for kind in g.evaluate("() => ALL"):
             d = g.evaluate("(k) => bake(k)", kind)
             (raw / f"{kind}.glb").write_bytes(base64.b64decode(d["glb"]))
             subprocess.run(["node", here / "pack.mjs", raw / f"{kind}.glb", out / f"{kind}.glb"], check=True)
-            for name in ("page", "cards"):
+            for name in () if kind == "turf" else ("page", "cards"):
                 for part, data in zip(("colour", "bare"), d[name]):
                     (raw / f"{kind}-{name}-{part}.png").write_bytes(base64.b64decode(data))
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw / f"{kind}-{name}-colour.png", "-i", raw / f"{kind}-{name}-bare.png", "-filter_complex", "[0]format=rgb24[c];[1]format=gray[a];[c][a]alphamerge", "-frames:v", "1", raw / f"{kind}-{name}.png"], check=True)
