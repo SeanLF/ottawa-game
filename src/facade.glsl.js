@@ -1,5 +1,5 @@
 export const shared = `
-uniform float uT; uniform vec4 uWave; uniform vec3 uMe;
+uniform float uT; uniform vec4 uWave; uniform vec3 uMe; uniform float uStyles; uniform float uTimber[32];
 float hash1(float n) { return fract(sin(n * 91.3458) * 47453.5453); }
 float hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash2(i), hash2(i + vec2(1, 0)), f.x), mix(hash2(i + vec2(0, 1)), hash2(i + vec2(1, 1)), f.x), f.y); }
@@ -72,8 +72,9 @@ Skin timber(vec2 q, float len, float top, float seed, float far) {
   float first = 4.1, storey = 3.3, up = q.y < first ? q.y / first : fract((q.y - first) / storey), level = q.y < first ? 0.0 : floor((q.y - first) / storey) + 1.0, tall = q.y < first ? first : storey;
   float n = max(1.0, floor(len / (3.0 + 1.3 * hash1(seed + 1.0)) + 0.5)), wide = len / n, s = q.x / wide, bay = floor(s), a = fract(s) * wide, b = up * tall;
   float px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004, fine = 1.0 - smoothstep(0.02, 0.10, max(px, py)), mid1 = 1.0 - smoothstep(0.25, 0.9, max(px, py));
-  float w = hash1(seed + 11.0), kind = hash2(vec2(bay, level) + seed);
-  vec3 wood = w < 0.3 ? vec3(0.55, 0.33, 0.15) : w < 0.5 ? vec3(0.42, 0.22, 0.11) : w < 0.66 ? vec3(0.44, 0.38, 0.30) : w < 0.78 ? vec3(0.10, 0.08, 0.07) : w < 0.9 ? vec3(0.60, 0.42, 0.22) : vec3(0.34, 0.12, 0.08);
+  float plots = len > 17.0 ? max(1.0, floor(len / 12.5 + 0.5)) : 1.0, plot = min(plots - 1.0, floor(q.x / len * plots)), kind = hash2(vec2(bay, level) + seed);
+  int style1 = int(mod(floor(seed + 0.0005) + (plot > plots - 1.5 ? 0.0 : plot) * 5.0, uStyles)); float w = uTimber[style1];
+  vec3 wood = w < 0.5 ? vec3(0.52, 0.30, 0.13) : w < 1.5 ? vec3(0.40, 0.20, 0.10) : w < 2.5 ? vec3(0.58, 0.44, 0.27) : w < 3.5 ? vec3(0.36, 0.33, 0.29) : w < 4.5 ? vec3(0.115, 0.092, 0.075) : vec3(0.33, 0.085, 0.05);
   float grain = noise2(vec2(q.x * 1.3, q.y * 14.0) + seed) * 0.6 + noise2(vec2(q.x * 4.0, q.y * 60.0)) * 0.4 * fine;
   vec3 post = wood * (0.72 + 0.4 * grain), slat = wood * 1.12 * (0.72 + 0.35 * grain);
   slat *= 1.0 - 0.5 * fine * (1.0 - box1(0.012, 0.088, mod(a, 0.1), px));

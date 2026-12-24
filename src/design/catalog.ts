@@ -17,6 +17,8 @@ export const parts = {
   Shopfront: module("shop window with a wooden base, small panes on top, a cloth awning and goods on show; ground row only"),
   Entrance: module("front door under a small roof with a lantern; ground row only"),
   Arcade: module("covered walk behind two posts and a curved brace; ground row only"),
+  Arch: module("round timber arch on a stone foot with a covered walk behind it; ground row only"),
+  Mural: module("plastered bay painted by neighbours, with a small window"),
   Seat: module("window with a wide bench below it and a planter at its side; ground row only"),
 } as const;
 export type PartName = keyof typeof parts;

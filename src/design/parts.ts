@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Placed } from "./compose";
 
 export const W = 3.6, H = 3.3;
-export const FRAME = 0, BOARD = 1, GLASS = 2, LEAF = 3, CLOTH = 4, PLASTER = 5, LAMP = 6, GOODS = 7, DECK = 8;
+export const FRAME = 0, BOARD = 1, GLASS = 2, LEAF = 3, CLOTH = 4, PLASTER = 5, LAMP = 6, GOODS = 7, DECK = 8, STONE = 9;
 class Shape {
   at: number[] = []; up: number[] = []; uv: number[] = []; slot: number[] = []; index: number[] = [];
   quad(p: number[][], n: number[], uv: number[][], slot: number) {
@@ -71,7 +71,35 @@ const draw: Record<Placed["part"], (s: Shape, plants: boolean) => void> = {
   Arcade: (s, p) => { s.glass(L + 0.15, R - 0.15, 0.5, 2.6, Z, 3, [2.1]).box(L, R, 0, 0.45, 0, 0.12, BOARD).box(L, R, H - 0.32, H, 0, 1.75, FRAME).box(L - 0.13, L + 0.13, 0, H, 1.45, 1.71, FRAME); for (const g of [-1, 1]) for (let k = 0; k < 4; k += 1) { const a = k / 4, x = g * (R - 0.1 - a * a * 1.3), y = 1.9 + a * 1.15; s.box(Math.min(x, x - g * 0.45), Math.max(x, x - g * 0.45), y, y + 0.32, 1.5, 1.66, FRAME); } s.box(-1.1, 0.7, 0.42, 0.49, 0.16, 0.6, DECK).box(-1.05, -0.95, 0, 0.42, 0.2, 0.56, DECK).box(0.55, 0.65, 0, 0.42, 0.2, 0.56, DECK); if (p) s.leaves(L, R, H - 0.1, 1.74, 24, 0.38, 0.75, 41); },
   Seat: (s, p) => { s.boards(L, R, 0, H, Z).frame().glass(-1.3, 0.9, 0.95, 2.6, 0.1, 3, [2.1]).box(-1.45, 1.0, 0.42, 0.52, 0.05, 0.62, DECK).box(-1.4, -1.28, 0, 0.42, 0.1, 0.56, DECK).box(0.82, 0.94, 0, 0.42, 0.1, 0.56, DECK).planter(1.08, 1.7, 0, 0.08, 0.5, 0.55); if (p) s.leaves(1.1, 1.68, 0.9, 0.34, 14, 0.55, 0.1, 43); },
   Eave: (s, p) => { s.box(L, R, -0.12, 0.06, -0.3, 1, FRAME, true).box(L, R, 0.06, 0.34, 0.72, 1.0, DECK); for (let k = 0; k < 5; k += 1) { const x = L + 0.36 + k * 0.72; s.box(x - 0.05, x + 0.05, -0.3, -0.12, 0, 0.92, FRAME); } if (p) s.leaves(L, R, 0.42, 0.9, 26, 0.46, 0.6, 47); },
-  Ledge: (s) => { s.box(L, R, -0.1, 0.1, 0, 0.3, FRAME); },
+  Arch: (s, p) => {
+    s.glass(L + 0.2, R - 0.2, 0.5, 2.7, Z, 4, [2.2]).box(L, R, 0, 0.45, 0, 0.12, BOARD).box(L - 0.26, L + 0.26, 0, 0.7, 1.35, 1.95, STONE).box(R - 0.26, R + 0.26, 0, 0.7, 1.35, 1.95, STONE).box(L - 0.18, L + 0.18, 0.7, 1.55, 1.42, 1.86, FRAME).box(R - 0.18, R + 0.18, 0.7, 1.55, 1.42, 1.86, FRAME).box(L, R, H - 0.18, H, 0, 1.9, FRAME);
+    const n = 14, r = R - 0.18, ry = H - 0.45 - 1.55, on = (a: number, q: number) => [Math.cos(a) * r * q, 1.55 + Math.sin(a) * ry * q];
+    for (let k = 0; k < n; k += 1) {
+      const a = Math.PI * k / n, b = Math.PI * (k + 1) / n, [x0, y0] = on(a, 1), [x1, y1] = on(b, 1), t0 = H - 0.1, l = 0.4 * k;
+      s.quad([[x1, y1, 1.82], [x0, y0, 1.82], [x0, t0, 1.82], [x1, t0, 1.82]], [0, 0, 1], [[0, x1], [0, x0], [t0 - y0, x0], [t0 - y1, x1]], BOARD);
+      s.quad([[x0, y0, 1.86], [x1, y1, 1.86], [x1, y1, 1.44], [x0, y0, 1.44]], [-Math.cos((a + b) / 2), -Math.sin((a + b) / 2), 0], [[l, 0], [l + 0.4, 0], [l + 0.4, 0.42], [l, 0.42]], FRAME);
+      const [u0, v0] = on(a, 1.09), [u1, v1] = on(b, 1.09);
+      s.quad([[x1, y1, 1.86], [x0, y0, 1.86], [u0, v0, 1.86], [u1, v1, 1.86]], [0, 0, 1], [[l + 0.4, 0], [l, 0], [l, 0.2], [l + 0.4, 0.2]], FRAME);
+    }
+    s.box(-1.2, 1.2, 0.42, 0.5, 0.14, 0.6, DECK).box(-1.1, -1.0, 0, 0.42, 0.18, 0.56, DECK).box(1.0, 1.1, 0, 0.42, 0.18, 0.56, DECK);
+    if (p) s.leaves(L, R, H - 0.02, 1.86, 24, 0.36, 0.6, 51);
+  },
+  Mural: (s, p) => { s.frame(H, 0.2).quad([[L, 0, Z], [R, 0, Z], [R, H, Z], [L, H, Z]], [0, 0, 1], [[0, 0], [W, 0], [W, H], [0, H]], PLASTER).glass(0.55, 1.3, 1.5, 2.6, 0.08, 1, [2.15]); if (p) s.planter(L + 0.15, R - 0.15, 0, 0.1, 0.34, 0.3).leaves(L + 0.2, R - 0.2, 0.5, 0.3, 18, 0.42, 0.15, 53); },
+  Gable: (s, p) => {
+    const t = H, back = -5.2, e = 0.55;
+    s.quad([[L, 0, 0.12], [R, 0, 0.12], [0, t, 0.12], [0, t, 0.12]], [0, 0, 1], [[0, 0], [0, W], [t, W / 2], [t, W / 2]], BOARD);
+    s.quad([[-0.98, 0.35, 0.16], [0.98, 0.35, 0.16], [0.16, t * 0.76, 0.16], [-0.16, t * 0.76, 0.16]], [0, 0, 1], [[0, 0], [1, 0], [0.6, 1], [0.4, 1]], GLASS);
+    for (const x of [-0.5, 0, 0.5]) s.box(x - 0.022, x + 0.022, 0.35, t * (0.93 - Math.abs(x) * 0.62) - 0.35, 0.16, 0.24, FRAME);
+    s.box(-1.04, 1.04, 0.24, 0.38, 0.12, 0.28, FRAME);
+    for (const g of [-1, 1]) {
+      const x0 = g * (R + 0.14), y0 = -0.24, n = [g * t / Math.hypot(W / 2, t), W / 2 / Math.hypot(W / 2, t), 0], slope = Math.hypot(W / 2, t), q = (z: number, d: number): number[][] => [[x0, y0 + d, z], [0, t + 0.03 + d, z]];
+      const [a, b] = q(e, 0.1), [c, d] = q(back, 0.1), [f, h] = q(e, -0.12);
+      s.quad(g > 0 ? [a, c, d, b] : [b, d, c, a], n, g > 0 ? [[0, 0], [5.7, 0], [5.7, slope], [0, slope]] : [[0, slope], [5.7, slope], [5.7, 0], [0, 0]], DECK);
+      s.quad(g > 0 ? [f, a, b, h] : [h, b, a, f], [0, 0, 1], [[0, 0], [0, 0.22], [slope, 0.22], [slope, 0]], FRAME);
+      s.quad(g > 0 ? [h, [0, t - 0.1, back], [x0, y0 - 0.12, back], f] : [f, [x0, y0 - 0.12, back], [0, t - 0.1, back], h], [-n[0], -n[1], 0], [[0, 0], [5.7, 0], [5.7, slope], [0, slope]], BOARD);
+    }
+    if (p) s.leaves(-0.95, 0.95, 0.42, 0.26, 16, 0.4, 0.4, 57);
+  },
 };
 const made = new Map<string, THREE.InstancedBufferGeometry>();
 export const shape = (part: Placed["part"], plants: boolean) => {

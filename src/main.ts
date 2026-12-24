@@ -1,7 +1,7 @@
 // @ts-nocheck
 import * as THREE from "three";
 import { ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, REACH, still, sunWay, uni } from "./core";
-import { bar, beam, deckAt, decks, finish, house, quad, roofMaterial, shell, span, wallDepth, wallMaterial } from "./buildings";
+import { bar, beam, deckAt, decks, finish, house, quad, roofMaterial, roofOf, shell, span, wallDepth, wallMaterial } from "./buildings";
 import { chrome } from "./chrome";
 import { input } from "./controls";
 import { landmarks } from "./landmarks";
@@ -27,10 +27,10 @@ const groundMaterial = (tile, mask, drive) => patch(new THREE.MeshStandardMateri
   color_fragment: `
 vec3 m = texture2D(mask, vUv1).rgb; float wob = (fbm(vAt * 0.45) - 0.5) * 0.9, way1 = (m.r - 0.502) * 15.94 + wob * 0.35, apron = (m.g - 0.502) * 15.94 + wob, wetd = (m.b - 0.502) * 15.94, wet = smoothstep(-0.12, 0.12, wetd + wob * 0.4), dr = dreamAt(vAt);
 vec3 real = mix(vec3(0.16), texture2D(air, vUv1).rgb, haveAir); float green = smoothstep(0.004, 0.03, real.g - max(real.r, real.b) * 0.99); float grey = dot(real, vec3(0.35, 0.45, 0.2)); real = mix(real, grey * vec3(1.03, 1.0, 0.95), 0.75 * (1.0 - green)); real = pow(real, vec3(0.72)) * 0.78 * vec3(1.10, 1.0, 0.84);
-vec3 calm = texture2D(air, vUv1, 4.5).rgb; float close = 1.0 - smoothstep(18.0, 70.0, distance(vAt, uMe.xy) + uMe.z * 0.0), lane1 = (texture2D(drive, vUv1).r - 0.502) * 15.94, road = smoothstep(-0.04, 0.04, lane1), rim = smoothstep(-0.20, -0.16, lane1) * (1.0 - road), walk = max(smoothstep(-0.05, 0.05, (m.g - 0.502) * 15.94), smoothstep(-3.4, -3.2, lane1) * (1.0 - green * 0.9)) * (1.0 - road); float tone = clamp(dot(calm, vec3(0.33)), 0.10, 0.5);
+vec3 calm = texture2D(air, vUv1, 4.5).rgb; float close = 1.0 - smoothstep(18.0, 70.0, distance(vAt, uMe.xy) + uMe.z * 0.0), lane1 = (texture2D(drive, vUv1).r - 0.502) * 15.94, sod = smoothstep(-0.15, 0.15, (texture2D(drive, vUv1).g - 0.502) * 15.94 + wob * 0.3), road = smoothstep(-0.04, 0.04, lane1), rim = smoothstep(-0.20, -0.16, lane1) * (1.0 - road), walk = max(smoothstep(-0.05, 0.05, (m.g - 0.502) * 15.94), smoothstep(-3.4, -3.2, lane1) * (1.0 - green * 0.9)) * (1.0 - road); float tone = clamp(dot(calm, vec3(0.33)), 0.10, 0.5);
 float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5, patch1 = smoothstep(0.55, 0.58, noise2(floor(vAt * vec2(0.21, 0.34)) * 7.7)); vec3 tarmac = vec3(0.16, 0.158, 0.155) * (0.75 + tone * 0.9) * (0.82 + 0.36 * grit) * (1.0 - 0.13 * patch1); tarmac = mix(tarmac, vec3(0.62, 0.60, 0.55), 0.8 * smoothstep(0.10, 0.22, dot(texture2D(air, vUv1).rgb - calm, vec3(0.33))) * step(abs(real.r - real.b), 0.2));
 vec2 pav = vAt / 1.5, pf = fract(pav); float ps = fwidth(pav.x) + 0.006, pj = 1.0 - box1(0.012, 0.988, pf.x, ps) * box1(0.012, 0.988, pf.y, ps); vec3 paving = vec3(0.34, 0.33, 0.31) * (0.70 + tone * 0.7) * (0.9 + 0.14 * hash2(floor(pav)) + 0.10 * (grit - 0.5)); paving = mix(paving, vec3(0.14), pj * 0.7); paving = mix(paving, vec3(0.40, 0.39, 0.37) * (0.85 + 0.2 * grit), rim);
-vec3 turf = real * (0.70 + 0.35 * noise2(vAt * 9.0) + 0.35 * noise2(vAt * 28.0)); real = mix(real, mix(mix(mix(real, turf, green), paving, walk), tarmac, road), close * 0.92);
+green = max(green, sod); walk *= 1.0 - sod; real = mix(real, mix(vec3(0.115, 0.175, 0.055), vec3(0.20, 0.25, 0.085), fbm(vAt * 0.12)) * (0.65 + tone * 1.3), sod * 0.75); vec3 turf = real * (0.70 + 0.35 * noise2(vAt * 9.0) + 0.35 * noise2(vAt * 28.0)); real = mix(real, mix(mix(mix(real, turf, green), paving, walk), tarmac, road), close * 0.92);
 vec2 sett = vAt * vec2(6.0, 4.2); sett.x += 0.5 * mod(floor(sett.y), 2.0); vec2 sf = fract(sett); float soft = fwidth(sett.x) + 0.02, near = 1.0 - smoothstep(0.15, 0.6, soft);
 float joint = 1.0 - box1(0.06, 0.94, sf.x, soft) * box1(0.08, 0.92, sf.y, soft), one = hash2(floor(sett));
 vec3 stone = mix(vec3(0.36, 0.29, 0.23), vec3(0.50, 0.42, 0.34), mix(0.5, one, near)) * (0.85 + 0.3 * fbm(vAt * 0.35)); stone = mix(stone, vec3(0.13, 0.15, 0.06), joint * 0.75 * near);
@@ -51,7 +51,7 @@ const [marks, kinds] = await Promise.all([landmarks(scene, renderer), fetch("/ki
 const kept = new Set(), tiles = new Map();
 const plant = async (i, j) => {
   const d = await (await fetch(`/tile/${i}/${j}`)).json();
-  const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, ground: floats(d.ground), solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)) };
+  const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, ground: floats(d.ground), solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)), tops: Uint8Array.from(atob(d.tops), (c) => c.charCodeAt(0)) };
   const born = uni.uT.value + 0.05, W = floats(d.walls), R = floats(d.roofs), T = floats(d.trees), G = tile.ground, n = d.n, x0 = i * CELL, y0 = j * CELL;
   const mids = d.own.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
@@ -83,7 +83,7 @@ const plant = async (i, j) => {
     rm.push(mids[b][0] / mids[b][2], mids[b][1] / mids[b][2]);
     rn.push(0, 1, 0);
   }
-  if (ra.length) tile.group.add(tile.roofs = mesh(ra, null, { how: [rh, 4], who: [rw, 4], mid: [rm, 2], normal: [rn, 3] }, roofMaterial, wallDepth, true));
+  if (ra.length) tile.group.add(tile.roofs = mesh(ra, null, { how: [rh, 4], who: [rw, 4], mid: [rm, 2], normal: [rn, 3] }, roofOf(tile), wallDepth, true));
   const K = floats(d.links ?? ""), ls = shell(), lr = shell(), lw = shell();
   for (let k = 0; k < K.length; k += 9) {
     const [ax, ay, bx, by, wide, base, z0, z1, sd] = K.subarray(k, k + 9), long = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / long, uy = (by - ay) / long, x = (ax + bx) / 2, y = (ay + by) / 2, who = [sd, 2, born, 0], mid = [x, y];
@@ -203,10 +203,15 @@ const solid = (x, y) => {
   return (t.solid[k >> 3] >> (7 - (k & 7))) & 1;
 };
 
+const roofAt = (x, y) => {
+  const t = tileAt(x, y), h = t ? t.tops[Math.floor(y - t.j * CELL) * CELL + Math.floor(x - t.i * CELL)] : 0;
+  return me.dream && h > 13.2 ? 13.2 + (h - 13.2) * 0.2 + 1 : h;
+};
+const above = (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4) + 1; let most = 0; for (let k = 0; k <= n; k += 1) most = Math.max(most, roofAt(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n)); return most; };
 let trip = null, roads = [];
 fetch("/names").then((r) => r.json()).then((l) => { roads = l; });
 const clearSpot = (x, y) => { for (let r = 0; r < 40; r += 1) for (let a = 0; a < 6.28; a += r ? 1.2 / r : 7) { const p = x + Math.cos(a) * r, q = y + Math.sin(a) * r; if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => solid(p + i, q + j))) return [p, q]; } return [x, y]; };
-const go = (x, y, land = true) => { const d = Math.hypot(x - me.x, y - me.y); trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: land ? 0 : me.lift, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: d > 90 && me.lift < 40 ? Math.min(70, d * 0.12) : 0 }; };
+const go = (x, y, land = true) => { const d = Math.hypot(x - me.x, y - me.y); trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: land ? 0 : me.lift, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: Math.max(0, (d < 900 ? above(me.x, me.y, x, y) : 90) && Math.max(d > 90 ? Math.min(70, d * 0.12) : 0, (d < 900 ? above(me.x, me.y, x, y) : 90) + 5) - Math.min(me.lift, land ? 0 : me.lift)) || (d > 90 && me.lift < 40 ? Math.min(70, d * 0.12) : 0) }; };
 const hit = (px, py) => {
   const v = new THREE.Vector3(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, 0.5).unproject(camera).sub(camera.position).normalize();
   let t = 0.6, free = null;
@@ -271,7 +276,7 @@ renderer.setAnimationLoop((now) => {
   me.lift = THREE.MathUtils.clamp(me.lift + up * (10 + me.lift * 0.5) * dt, 0, 260);
   const c = Math.cos(me.look), s = Math.sin(me.look);
   const mx = (c * ahead + s * right) * pace, my = (s * ahead - c * right) * pace;
-  const free = (a, b) => me.lift > 14 ? !!tileAt(a, b) : ![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => solid(a + i, b + j)) || solid(me.x, me.y);
+  const free = (a, b) => !!tileAt(a, b) && (![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => roofAt(a + i, b + j) > me.lift) || roofAt(me.x, me.y) > me.lift);
   const ox = me.x, oy = me.y;
   if (free(me.x + mx, me.y)) me.x += mx;
   if (free(me.x, me.y + my)) me.y += my;

@@ -1,7 +1,1490 @@
 [
- {"root":"h","elements":{"h":{"type":"House","props":{"name":"Market row","bay":[3.2,4.0],"timber":"larch","cloth":"ochre","eave":0.9},"children":["g","m","t"]},"g":{"type":"Row","props":{"floors":"ground","rhythm":"scatter"},"children":["g1","g2","g3"]},"g1":{"type":"Shopfront","props":{"weight":5,"plants":0.6},"children":[]},"g2":{"type":"Entrance","props":{"weight":1.4,"plants":0.8},"children":[]},"g3":{"type":"Seat","props":{"weight":1.4,"plants":0.9},"children":[]},"m":{"type":"Row","props":{"floors":"middle","rhythm":"scatter"},"children":["m1","m2","m3"]},"m1":{"type":"Window","props":{"weight":4,"plants":0.8},"children":[]},"m2":{"type":"BowWindow","props":{"weight":2,"plants":0.5},"children":[]},"m3":{"type":"Balcony","props":{"weight":2,"plants":0.9},"children":[]},"t":{"type":"Row","props":{"floors":"top","rhythm":"alternate"},"children":["t1","t2"]},"t1":{"type":"Loggia","props":{"weight":1,"plants":0.9},"children":[]},"t2":{"type":"Window","props":{"weight":1,"plants":0.7},"children":[]}}},
- {"root":"h","elements":{"h":{"type":"House","props":{"name":"Loggia house","bay":[3.4,4.4],"timber":"cedar","cloth":"cream","eave":1.2},"children":["g","m"]},"g":{"type":"Row","props":{"floors":"ground","rhythm":"repeat"},"children":["g1","g2"]},"g1":{"type":"Arcade","props":{"weight":4,"plants":0.7},"children":[]},"g2":{"type":"Entrance","props":{"weight":1,"plants":0.8},"children":[]},"m":{"type":"Row","props":{"floors":"middle","rhythm":"repeat"},"children":["m1","m2","m3"]},"m1":{"type":"Loggia","props":{"weight":4,"plants":0.85},"children":[]},"m2":{"type":"Louvre","props":{"weight":1.5,"plants":0},"children":[]},"m3":{"type":"Doors","props":{"weight":2,"plants":0.9},"children":[]}}},
- {"root":"h","elements":{"h":{"type":"House","props":{"name":"Garden stair","bay":[3.0,3.8],"timber":"silver","cloth":"pine","eave":0.6},"children":["g","m","t"]},"g":{"type":"Row","props":{"floors":"ground","rhythm":"scatter"},"children":["g1","g2","g3"]},"g1":{"type":"Seat","props":{"weight":3,"plants":1},"children":[]},"g2":{"type":"Entrance","props":{"weight":2,"plants":1},"children":[]},"g3":{"type":"GreenWall","props":{"weight":1,"plants":1},"children":[]},"m":{"type":"Row","props":{"floors":"middle","rhythm":"alternate"},"children":["m1","m2","m3"]},"m1":{"type":"Balcony","props":{"weight":1,"plants":1},"children":[]},"m2":{"type":"GreenWall","props":{"weight":1,"plants":1},"children":[]},"m3":{"type":"Doors","props":{"weight":1,"plants":0.9},"children":[]},"t":{"type":"Row","props":{"floors":"top","rhythm":"scatter"},"children":["t1","t2"]},"t1":{"type":"Loggia","props":{"weight":2,"plants":1},"children":[]},"t2":{"type":"Louvre","props":{"weight":1,"plants":0},"children":[]}}},
- {"root":"h","elements":{"h":{"type":"House","props":{"name":"Workshop","bay":[3.6,4.8],"timber":"char","cloth":"brick","eave":0.5},"children":["g","m"]},"g":{"type":"Row","props":{"floors":"ground","rhythm":"alternate"},"children":["g1","g2"]},"g1":{"type":"Shopfront","props":{"weight":1,"plants":0.5},"children":[]},"g2":{"type":"Arcade","props":{"weight":1,"plants":0.6},"children":[]},"m":{"type":"Row","props":{"floors":"middle","rhythm":"repeat"},"children":["m1","m2","m3"]},"m1":{"type":"Louvre","props":{"weight":2,"plants":0},"children":[]},"m2":{"type":"Window","props":{"weight":3,"plants":0.7},"children":[]},"m3":{"type":"BowWindow","props":{"weight":1.5,"plants":0.6},"children":[]}}},
- {"root":"h","elements":{"h":{"type":"House","props":{"name":"Red house","bay":[2.8,3.4],"timber":"red","cloth":"cream","eave":0.7},"children":["g","m"]},"g":{"type":"Row","props":{"floors":"ground","rhythm":"scatter"},"children":["g1","g2","g3"]},"g1":{"type":"Seat","props":{"weight":2,"plants":0.9},"children":[]},"g2":{"type":"Entrance","props":{"weight":1.3,"plants":0.9},"children":[]},"g3":{"type":"Boards","props":{"weight":1.5,"plants":0.7},"children":[]},"m":{"type":"Row","props":{"floors":"middle","rhythm":"scatter"},"children":["m1","m2","m3"]},"m1":{"type":"Window","props":{"weight":5,"plants":0.8},"children":[]},"m2":{"type":"Boards","props":{"weight":2,"plants":0.6},"children":[]},"m3":{"type":"Balcony","props":{"weight":1,"plants":0.9},"children":[]}}}
+ {
+  "root": "house",
+  "elements": {
+   "house": {
+    "type": "House",
+    "props": {
+     "name": "Market row",
+     "bay": [
+      3.2,
+      4
+     ],
+     "timber": "larch",
+     "cloth": "ochre",
+     "eave": 0.9
+    },
+    "children": [
+     "ground",
+     "middle",
+     "top"
+    ]
+   },
+   "ground": {
+    "type": "Row",
+    "props": {
+     "floors": "ground",
+     "rhythm": "scatter"
+    },
+    "children": [
+     "ground0",
+     "ground1",
+     "ground2"
+    ]
+   },
+   "ground0": {
+    "type": "Shopfront",
+    "props": {
+     "weight": 5,
+     "plants": 0.6
+    },
+    "children": []
+   },
+   "ground1": {
+    "type": "Entrance",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "ground2": {
+    "type": "Seat",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle": {
+    "type": "Row",
+    "props": {
+     "floors": "middle",
+     "rhythm": "scatter"
+    },
+    "children": [
+     "middle0",
+     "middle1",
+     "middle2"
+    ]
+   },
+   "middle0": {
+    "type": "Window",
+    "props": {
+     "weight": 4,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle1": {
+    "type": "BowWindow",
+    "props": {
+     "weight": 2,
+     "plants": 0.55
+    },
+    "children": []
+   },
+   "middle2": {
+    "type": "Balcony",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top": {
+    "type": "Row",
+    "props": {
+     "floors": "top",
+     "rhythm": "alternate"
+    },
+    "children": [
+     "top0",
+     "top1"
+    ]
+   },
+   "top0": {
+    "type": "Loggia",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top1": {
+    "type": "Window",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   }
+  }
+ },
+ {
+  "root": "house",
+  "elements": {
+   "house": {
+    "type": "House",
+    "props": {
+     "name": "Loggia house",
+     "bay": [
+      3.4,
+      4.4
+     ],
+     "timber": "cedar",
+     "cloth": "cream",
+     "eave": 1.2
+    },
+    "children": [
+     "ground",
+     "middle"
+    ]
+   },
+   "ground": {
+    "type": "Row",
+    "props": {
+     "floors": "ground",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "ground0",
+     "ground1"
+    ]
+   },
+   "ground0": {
+    "type": "Arcade",
+    "props": {
+     "weight": 4,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "ground1": {
+    "type": "Entrance",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle": {
+    "type": "Row",
+    "props": {
+     "floors": "middle",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "middle0",
+     "middle1",
+     "middle2"
+    ]
+   },
+   "middle0": {
+    "type": "Loggia",
+    "props": {
+     "weight": 4,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle1": {
+    "type": "Louvre",
+    "props": {
+     "weight": 1.5,
+     "plants": 0
+    },
+    "children": []
+   },
+   "middle2": {
+    "type": "Doors",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   }
+  }
+ },
+ {
+  "root": "house",
+  "elements": {
+   "house": {
+    "type": "House",
+    "props": {
+     "name": "Garden stair",
+     "bay": [
+      3,
+      3.8
+     ],
+     "timber": "silver",
+     "cloth": "pine",
+     "eave": 0.6
+    },
+    "children": [
+     "ground",
+     "middle",
+     "top"
+    ]
+   },
+   "ground": {
+    "type": "Row",
+    "props": {
+     "floors": "ground",
+     "rhythm": "scatter"
+    },
+    "children": [
+     "ground0",
+     "ground1",
+     "ground2"
+    ]
+   },
+   "ground0": {
+    "type": "Seat",
+    "props": {
+     "weight": 3,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "ground1": {
+    "type": "Entrance",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "ground2": {
+    "type": "GreenWall",
+    "props": {
+     "weight": 1,
+     "plants": 1
+    },
+    "children": []
+   },
+   "middle": {
+    "type": "Row",
+    "props": {
+     "floors": "middle",
+     "rhythm": "alternate"
+    },
+    "children": [
+     "middle0",
+     "middle1",
+     "middle2"
+    ]
+   },
+   "middle0": {
+    "type": "Balcony",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle1": {
+    "type": "GreenWall",
+    "props": {
+     "weight": 1,
+     "plants": 1
+    },
+    "children": []
+   },
+   "middle2": {
+    "type": "Doors",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top": {
+    "type": "Row",
+    "props": {
+     "floors": "top",
+     "rhythm": "scatter"
+    },
+    "children": [
+     "top0",
+     "top1"
+    ]
+   },
+   "top0": {
+    "type": "Loggia",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top1": {
+    "type": "Louvre",
+    "props": {
+     "weight": 1,
+     "plants": 0
+    },
+    "children": []
+   }
+  }
+ },
+ {
+  "root": "house",
+  "elements": {
+   "house": {
+    "type": "House",
+    "props": {
+     "name": "Workshop",
+     "bay": [
+      3.6,
+      4.8
+     ],
+     "timber": "char",
+     "cloth": "brick",
+     "eave": 0.5
+    },
+    "children": [
+     "ground",
+     "middle"
+    ]
+   },
+   "ground": {
+    "type": "Row",
+    "props": {
+     "floors": "ground",
+     "rhythm": "alternate"
+    },
+    "children": [
+     "ground0",
+     "ground1"
+    ]
+   },
+   "ground0": {
+    "type": "Shopfront",
+    "props": {
+     "weight": 1,
+     "plants": 0.6
+    },
+    "children": []
+   },
+   "ground1": {
+    "type": "Arcade",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle": {
+    "type": "Row",
+    "props": {
+     "floors": "middle",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "middle0",
+     "middle1",
+     "middle2"
+    ]
+   },
+   "middle0": {
+    "type": "Louvre",
+    "props": {
+     "weight": 2,
+     "plants": 0
+    },
+    "children": []
+   },
+   "middle1": {
+    "type": "Window",
+    "props": {
+     "weight": 3,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle2": {
+    "type": "BowWindow",
+    "props": {
+     "weight": 1.5,
+     "plants": 0.55
+    },
+    "children": []
+   }
+  }
+ },
+ {
+  "root": "house",
+  "elements": {
+   "house": {
+    "type": "House",
+    "props": {
+     "name": "Red house",
+     "bay": [
+      2.8,
+      3.4
+     ],
+     "timber": "red",
+     "cloth": "cream",
+     "eave": 0.7
+    },
+    "children": [
+     "ground",
+     "middle"
+    ]
+   },
+   "ground": {
+    "type": "Row",
+    "props": {
+     "floors": "ground",
+     "rhythm": "scatter"
+    },
+    "children": [
+     "ground0",
+     "ground1",
+     "ground2"
+    ]
+   },
+   "ground0": {
+    "type": "Seat",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "ground1": {
+    "type": "Entrance",
+    "props": {
+     "weight": 1.3,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "ground2": {
+    "type": "Boards",
+    "props": {
+     "weight": 1.5,
+     "plants": 0.6
+    },
+    "children": []
+   },
+   "middle": {
+    "type": "Row",
+    "props": {
+     "floors": "middle",
+     "rhythm": "scatter"
+    },
+    "children": [
+     "middle0",
+     "middle1",
+     "middle2"
+    ]
+   },
+   "middle0": {
+    "type": "Window",
+    "props": {
+     "weight": 5,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle1": {
+    "type": "Boards",
+    "props": {
+     "weight": 2,
+     "plants": 0.6
+    },
+    "children": []
+   },
+   "middle2": {
+    "type": "Balcony",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   }
+  }
+ },
+ {
+  "root": "house",
+  "elements": {
+   "house": {
+    "type": "House",
+    "props": {
+     "name": "Arch hall",
+     "bay": [
+      3.6,
+      4.6
+     ],
+     "timber": "ash",
+     "cloth": "teal",
+     "eave": 1
+    },
+    "children": [
+     "ground",
+     "middle",
+     "top"
+    ]
+   },
+   "ground": {
+    "type": "Row",
+    "props": {
+     "floors": "ground",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "ground0",
+     "ground1"
+    ]
+   },
+   "ground0": {
+    "type": "Arch",
+    "props": {
+     "weight": 5,
+     "plants": 0.6
+    },
+    "children": []
+   },
+   "ground1": {
+    "type": "Entrance",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle": {
+    "type": "Row",
+    "props": {
+     "floors": "middle",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "middle0",
+     "middle1"
+    ]
+   },
+   "middle0": {
+    "type": "Doors",
+    "props": {
+     "weight": 3,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle1": {
+    "type": "Window",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top": {
+    "type": "Row",
+    "props": {
+     "floors": "top",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "top0"
+    ]
+   },
+   "top0": {
+    "type": "Loggia",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   }
+  }
+ },
+ {
+  "root": "house",
+  "elements": {
+   "house": {
+    "type": "House",
+    "props": {
+     "name": "Painted school",
+     "bay": [
+      3.2,
+      4.2
+     ],
+     "timber": "larch",
+     "cloth": "plum",
+     "eave": 0.8
+    },
+    "children": [
+     "ground",
+     "middle",
+     "top"
+    ]
+   },
+   "ground": {
+    "type": "Row",
+    "props": {
+     "floors": "ground",
+     "rhythm": "alternate"
+    },
+    "children": [
+     "ground0",
+     "ground1",
+     "ground2"
+    ]
+   },
+   "ground0": {
+    "type": "Mural",
+    "props": {
+     "weight": 1,
+     "plants": 0.6
+    },
+    "children": []
+   },
+   "ground1": {
+    "type": "Seat",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "ground2": {
+    "type": "Entrance",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle": {
+    "type": "Row",
+    "props": {
+     "floors": "middle",
+     "rhythm": "scatter"
+    },
+    "children": [
+     "middle0",
+     "middle1",
+     "middle2"
+    ]
+   },
+   "middle0": {
+    "type": "Window",
+    "props": {
+     "weight": 4,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle1": {
+    "type": "Mural",
+    "props": {
+     "weight": 1.6,
+     "plants": 0.6
+    },
+    "children": []
+   },
+   "middle2": {
+    "type": "Loggia",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top": {
+    "type": "Row",
+    "props": {
+     "floors": "top",
+     "rhythm": "alternate"
+    },
+    "children": [
+     "top0",
+     "top1"
+    ]
+   },
+   "top0": {
+    "type": "Louvre",
+    "props": {
+     "weight": 1,
+     "plants": 0
+    },
+    "children": []
+   },
+   "top1": {
+    "type": "Window",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   }
+  }
+ },
+ {
+  "root": "house",
+  "elements": {
+   "house": {
+    "type": "House",
+    "props": {
+     "name": "Tea house",
+     "bay": [
+      3,
+      3.6
+     ],
+     "timber": "char",
+     "cloth": "pine",
+     "eave": 1.4
+    },
+    "children": [
+     "ground",
+     "middle"
+    ]
+   },
+   "ground": {
+    "type": "Row",
+    "props": {
+     "floors": "ground",
+     "rhythm": "alternate"
+    },
+    "children": [
+     "ground0",
+     "ground1"
+    ]
+   },
+   "ground0": {
+    "type": "Arcade",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "ground1": {
+    "type": "Entrance",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle": {
+    "type": "Row",
+    "props": {
+     "floors": "middle",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "middle0",
+     "middle1"
+    ]
+   },
+   "middle0": {
+    "type": "Louvre",
+    "props": {
+     "weight": 4,
+     "plants": 0
+    },
+    "children": []
+   },
+   "middle1": {
+    "type": "Loggia",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   }
+  }
+ },
+ {
+  "root": "house",
+  "elements": {
+   "house": {
+    "type": "House",
+    "props": {
+     "name": "Baker",
+     "bay": [
+      3.2,
+      3.8
+     ],
+     "timber": "ash",
+     "cloth": "brick",
+     "eave": 0.7
+    },
+    "children": [
+     "ground",
+     "middle",
+     "top"
+    ]
+   },
+   "ground": {
+    "type": "Row",
+    "props": {
+     "floors": "ground",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "ground0",
+     "ground1",
+     "ground2"
+    ]
+   },
+   "ground0": {
+    "type": "Shopfront",
+    "props": {
+     "weight": 4,
+     "plants": 0.6
+    },
+    "children": []
+   },
+   "ground1": {
+    "type": "Seat",
+    "props": {
+     "weight": 1.5,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "ground2": {
+    "type": "Entrance",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle": {
+    "type": "Row",
+    "props": {
+     "floors": "middle",
+     "rhythm": "scatter"
+    },
+    "children": [
+     "middle0",
+     "middle1",
+     "middle2"
+    ]
+   },
+   "middle0": {
+    "type": "Window",
+    "props": {
+     "weight": 3,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle1": {
+    "type": "Boards",
+    "props": {
+     "weight": 1,
+     "plants": 0.6
+    },
+    "children": []
+   },
+   "middle2": {
+    "type": "Doors",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top": {
+    "type": "Row",
+    "props": {
+     "floors": "top",
+     "rhythm": "scatter"
+    },
+    "children": [
+     "top0",
+     "top1"
+    ]
+   },
+   "top0": {
+    "type": "Window",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top1": {
+    "type": "GreenWall",
+    "props": {
+     "weight": 1,
+     "plants": 1
+    },
+    "children": []
+   }
+  }
+ },
+ {
+  "root": "house",
+  "elements": {
+   "house": {
+    "type": "House",
+    "props": {
+     "name": "Green tenement",
+     "bay": [
+      3,
+      3.8
+     ],
+     "timber": "cedar",
+     "cloth": "ochre",
+     "eave": 0.6
+    },
+    "children": [
+     "ground",
+     "middle",
+     "top"
+    ]
+   },
+   "ground": {
+    "type": "Row",
+    "props": {
+     "floors": "ground",
+     "rhythm": "scatter"
+    },
+    "children": [
+     "ground0",
+     "ground1",
+     "ground2"
+    ]
+   },
+   "ground0": {
+    "type": "Entrance",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "ground1": {
+    "type": "Seat",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "ground2": {
+    "type": "Shopfront",
+    "props": {
+     "weight": 1,
+     "plants": 0.6
+    },
+    "children": []
+   },
+   "middle": {
+    "type": "Row",
+    "props": {
+     "floors": "middle",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "middle0",
+     "middle1",
+     "middle2"
+    ]
+   },
+   "middle0": {
+    "type": "GreenWall",
+    "props": {
+     "weight": 2,
+     "plants": 1
+    },
+    "children": []
+   },
+   "middle1": {
+    "type": "Balcony",
+    "props": {
+     "weight": 4,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle2": {
+    "type": "Window",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top": {
+    "type": "Row",
+    "props": {
+     "floors": "top",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "top0",
+     "top1"
+    ]
+   },
+   "top0": {
+    "type": "Balcony",
+    "props": {
+     "weight": 3,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top1": {
+    "type": "Loggia",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   }
+  }
+ },
+ {
+  "root": "house",
+  "elements": {
+   "house": {
+    "type": "House",
+    "props": {
+     "name": "Canal arcade",
+     "bay": [
+      3.8,
+      4.8
+     ],
+     "timber": "silver",
+     "cloth": "teal",
+     "eave": 1.1
+    },
+    "children": [
+     "ground",
+     "middle",
+     "top"
+    ]
+   },
+   "ground": {
+    "type": "Row",
+    "props": {
+     "floors": "ground",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "ground0"
+    ]
+   },
+   "ground0": {
+    "type": "Arch",
+    "props": {
+     "weight": 1,
+     "plants": 0.6
+    },
+    "children": []
+   },
+   "middle": {
+    "type": "Row",
+    "props": {
+     "floors": "middle",
+     "rhythm": "alternate"
+    },
+    "children": [
+     "middle0",
+     "middle1"
+    ]
+   },
+   "middle0": {
+    "type": "BowWindow",
+    "props": {
+     "weight": 1,
+     "plants": 0.55
+    },
+    "children": []
+   },
+   "middle1": {
+    "type": "Window",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top": {
+    "type": "Row",
+    "props": {
+     "floors": "top",
+     "rhythm": "alternate"
+    },
+    "children": [
+     "top0",
+     "top1"
+    ]
+   },
+   "top0": {
+    "type": "Doors",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top1": {
+    "type": "Louvre",
+    "props": {
+     "weight": 1,
+     "plants": 0
+    },
+    "children": []
+   }
+  }
+ },
+ {
+  "root": "house",
+  "elements": {
+   "house": {
+    "type": "House",
+    "props": {
+     "name": "Library",
+     "bay": [
+      3.4,
+      4.2
+     ],
+     "timber": "red",
+     "cloth": "ochre",
+     "eave": 0.9
+    },
+    "children": [
+     "ground",
+     "middle",
+     "top"
+    ]
+   },
+   "ground": {
+    "type": "Row",
+    "props": {
+     "floors": "ground",
+     "rhythm": "alternate"
+    },
+    "children": [
+     "ground0",
+     "ground1"
+    ]
+   },
+   "ground0": {
+    "type": "Arch",
+    "props": {
+     "weight": 1,
+     "plants": 0.6
+    },
+    "children": []
+   },
+   "ground1": {
+    "type": "Seat",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle": {
+    "type": "Row",
+    "props": {
+     "floors": "middle",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "middle0",
+     "middle1"
+    ]
+   },
+   "middle0": {
+    "type": "Doors",
+    "props": {
+     "weight": 3,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle1": {
+    "type": "BowWindow",
+    "props": {
+     "weight": 2,
+     "plants": 0.55
+    },
+    "children": []
+   },
+   "top": {
+    "type": "Row",
+    "props": {
+     "floors": "top",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "top0",
+     "top1"
+    ]
+   },
+   "top0": {
+    "type": "Louvre",
+    "props": {
+     "weight": 2,
+     "plants": 0
+    },
+    "children": []
+   },
+   "top1": {
+    "type": "Doors",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   }
+  }
+ },
+ {
+  "root": "house",
+  "elements": {
+   "house": {
+    "type": "House",
+    "props": {
+     "name": "Weaver",
+     "bay": [
+      3,
+      3.6
+     ],
+     "timber": "larch",
+     "cloth": "teal",
+     "eave": 1
+    },
+    "children": [
+     "ground",
+     "middle",
+     "top"
+    ]
+   },
+   "ground": {
+    "type": "Row",
+    "props": {
+     "floors": "ground",
+     "rhythm": "scatter"
+    },
+    "children": [
+     "ground0",
+     "ground1",
+     "ground2"
+    ]
+   },
+   "ground0": {
+    "type": "Shopfront",
+    "props": {
+     "weight": 3,
+     "plants": 0.6
+    },
+    "children": []
+   },
+   "ground1": {
+    "type": "Arcade",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "ground2": {
+    "type": "Entrance",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle": {
+    "type": "Row",
+    "props": {
+     "floors": "middle",
+     "rhythm": "scatter"
+    },
+    "children": [
+     "middle0",
+     "middle1",
+     "middle2"
+    ]
+   },
+   "middle0": {
+    "type": "Balcony",
+    "props": {
+     "weight": 3,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle1": {
+    "type": "Louvre",
+    "props": {
+     "weight": 2,
+     "plants": 0
+    },
+    "children": []
+   },
+   "middle2": {
+    "type": "Window",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top": {
+    "type": "Row",
+    "props": {
+     "floors": "top",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "top0",
+     "top1"
+    ]
+   },
+   "top0": {
+    "type": "Loggia",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top1": {
+    "type": "Balcony",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   }
+  }
+ },
+ {
+  "root": "house",
+  "elements": {
+   "house": {
+    "type": "House",
+    "props": {
+     "name": "Clinic",
+     "bay": [
+      3.4,
+      4.2
+     ],
+     "timber": "ash",
+     "cloth": "pine",
+     "eave": 0.6
+    },
+    "children": [
+     "ground",
+     "middle",
+     "top"
+    ]
+   },
+   "ground": {
+    "type": "Row",
+    "props": {
+     "floors": "ground",
+     "rhythm": "alternate"
+    },
+    "children": [
+     "ground0",
+     "ground1",
+     "ground2"
+    ]
+   },
+   "ground0": {
+    "type": "Seat",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "ground1": {
+    "type": "Entrance",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "ground2": {
+    "type": "Mural",
+    "props": {
+     "weight": 1,
+     "plants": 0.6
+    },
+    "children": []
+   },
+   "middle": {
+    "type": "Row",
+    "props": {
+     "floors": "middle",
+     "rhythm": "repeat"
+    },
+    "children": [
+     "middle0",
+     "middle1"
+    ]
+   },
+   "middle0": {
+    "type": "Window",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "middle1": {
+    "type": "Loggia",
+    "props": {
+     "weight": 2,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top": {
+    "type": "Row",
+    "props": {
+     "floors": "top",
+     "rhythm": "scatter"
+    },
+    "children": [
+     "top0",
+     "top1",
+     "top2"
+    ]
+   },
+   "top0": {
+    "type": "GreenWall",
+    "props": {
+     "weight": 1,
+     "plants": 1
+    },
+    "children": []
+   },
+   "top1": {
+    "type": "Window",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   },
+   "top2": {
+    "type": "Loggia",
+    "props": {
+     "weight": 1,
+     "plants": 0.85
+    },
+    "children": []
+   }
+  }
+ }
 ]
