@@ -1,0 +1,50 @@
+import * as THREE from "three";
+import type { Plate, Point, Segment } from "./plan";
+
+export type Spot = [x: number, y: number, z: number];
+export type Tint = [r: number, g: number, b: number];
+export class Shell {
+  at: number[] = []; uv: number[] = []; ink: number[] = []; index: number[] = [];
+  quad(p: [Spot, Spot, Spot, Spot], uv: [number, number][], tint: Tint, shade = [1, 1, 1, 1]) {
+    const o = this.at.length / 3;
+    p.forEach(([x, y, z], k) => { this.at.push(x, z, -y); this.uv.push(...uv[k]); this.ink.push(tint[0] * shade[k], tint[1] * shade[k], tint[2] * shade[k]); });
+    this.index.push(o, o + 1, o + 2, o, o + 2, o + 3);
+  }
+  wall([ax, ay, bx, by]: Segment, z0: number, z1: number, tint: Tint, soft = true) {
+    const l = Math.hypot(bx - ax, by - ay), rows = soft && z1 - z0 > 1.6 ? [z0, z0 + 0.5, z1 - 0.6, z1] : [z0, z1], dim = soft ? (z1 - z0 > 1.6 ? [0.62, 0.95, 1, 0.8] : [0.9, 0.9]) : [1, 1];
+    for (let k = 1; k < rows.length; k += 1) this.quad([[ax, ay, rows[k - 1]], [bx, by, rows[k - 1]], [bx, by, rows[k]], [ax, ay, rows[k]]], [[0, rows[k - 1]], [l, rows[k - 1]], [l, rows[k]], [0, rows[k]]], tint, [dim[k - 1], dim[k - 1], dim[k], dim[k]]);
+  }
+  plate(p: Plate, z: number, up: boolean, tint: Tint) {
+    const v = (r: Point[]) => r.map(([x, y]) => new THREE.Vector2(x, y)), outer = v(p.outer), holes = p.holes.map(v), o = this.at.length / 3;
+    if (THREE.ShapeUtils.isClockWise(outer)) outer.reverse();
+    for (const h of holes) if (!THREE.ShapeUtils.isClockWise(h)) h.reverse();
+    const faces = THREE.ShapeUtils.triangulateShape(outer, holes);
+    for (const q of [outer, ...holes].flat()) { this.at.push(q.x, z, -q.y); this.uv.push(q.x, q.y); this.ink.push(...tint); }
+    for (const [a, b, c] of faces) this.index.push(...(up ? [o + a, o + b, o + c] : [o + a, o + c, o + b]));
+  }
+  box([ax, ay, bx, by]: Segment, z0: number, z1: number, thick: number, tint: Tint, from = 0, to = 1, lift = 0) {
+    const dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1, nx = (dy / l) * thick / 2, ny = (-dx / l) * thick / 2, a: Point = [ax + dx * from, ay + dy * from], b: Point = [ax + dx * to, ay + dy * to], none: [number, number][] = [[0, 0], [0, 0], [0, 0], [0, 0]];
+    const c = (p: Point, s: number, z: number, more = 0): Spot => [p[0] + nx * s, p[1] + ny * s, z + more];
+    this.quad([c(a, 1, z0), c(b, 1, z0, lift), c(b, 1, z1, lift), c(a, 1, z1)], none, tint);
+    this.quad([c(b, -1, z0, lift), c(a, -1, z0), c(a, -1, z1), c(b, -1, z1, lift)], none, tint);
+    this.quad([c(a, 1, z1), c(b, 1, z1, lift), c(b, -1, z1, lift), c(a, -1, z1)], none, tint);
+    this.quad([c(a, -1, z0), c(b, -1, z0, lift), c(b, 1, z0, lift), c(a, 1, z0)], none, tint);
+    this.quad([c(a, -1, z0), c(a, 1, z0), c(a, 1, z1), c(a, -1, z1)], none, tint);
+    this.quad([c(b, 1, z0, lift), c(b, -1, z0, lift), c(b, -1, z1, lift), c(b, 1, z1, lift)], none, tint);
+  }
+  get empty() { return this.index.length === 0; }
+  geometry() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(this.at, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uv, 2));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(this.ink, 3));
+    g.setIndex(this.index);
+    g.computeVertexNormals();
+    return g;
+  }
+  mesh(material: THREE.Material, order = 0) {
+    const m = new THREE.Mesh(this.geometry(), material);
+    m.renderOrder = order;
+    return m;
+  }
+}

@@ -12,11 +12,11 @@ export const look = (renderer: THREE.WebGLRenderer, city: THREE.Scene, blocks: M
   const field = probes(renderer);
   return {
     left: field.left,
-    render: (scene: THREE.Scene, camera: THREE.Camera, now: number): void => {
+    render: (scene: THREE.Scene, camera: THREE.Camera, now: number, longer = 1): void => {
       const l = light(), out = traced && scene === city ? field.step(blocks, l, now) : null;
       uLook.value.x = out ? 1 : 0;
       uLook.value.y = out?.mean ?? 1;
-      renderer.toneMappingExposure = l.exposure * (out?.wide ?? 1);
+      renderer.toneMappingExposure = l.exposure * (out?.wide ?? 1) * longer;
       renderer.render(scene, camera);
     },
   };

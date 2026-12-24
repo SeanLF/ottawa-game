@@ -39,7 +39,7 @@ export const tile = z.looseObject({
   i: z.int(), j: z.int(), n: z.int().min(2), own: z.array(z.int()),
   walls: packed(8), feet: packed(2), roofs: packed(9), links: packed(9).optional(), trees: packed(6), sort: packed(1).optional(), things: packed(7).optional(), paths: packed(10, ...DECK).optional(),
   ground: packed(1), levels: packed(1, 0), scatter: raw(3).optional(), shrubs: raw(9).optional(), bush: packed(4).optional(),
-  pond: packed(9).optional(), pondIndex: packed(1).optional(), shore: packed(11).optional(), locks: z.array(z.array(number).length(11)).optional(),
+  pond: packed(9).optional(), pondIndex: packed(1).optional(), shore: packed(11).optional(), locks: z.array(z.array(number).length(11)).optional(), lane: packed(9).optional(),
   grain: number.optional(), marks: painted.optional(),
   signs: z.array(sign), mask: picture, drive: picture, pave: picture.optional(), solid: exactly(2048), tops: exactly(16384),
 }).superRefine((d, say) => {
@@ -68,9 +68,9 @@ const deck: z.ZodType<Deck> = z.object({
 }).refine((d) => d.t.length % 3 === 0 && d.t.every((k) => k < d.v.length / 4) && d.v.length % 4 === 0, "a triangle has a corner that does not exist");
 const plate = z.object({ outer: z.array(point), holes: z.array(z.array(point)) }), plates = z.array(plate), segments = z.array(segment);
 const indoor: z.ZodType<Plan> = z.looseObject({
-  name: text, half: number, outline: z.array(z.array(point)), doors: z.array(z.looseObject({ at: point, out: point, level: number, street: number, to: text })),
+  name: text, half: number, outline: z.array(z.array(point)), doors: z.array(z.looseObject({ at: point, out: point, level: number, street: number, to: text, half: number.positive(), run: number.positive() })),
   ramps: z.array(z.looseObject({ levels: point, low: point, high: point })), look: z.looseObject({ floor: text, floorTile: number, ceiling: text, bulkhead: text }),
-  stories: z.array(z.looseObject({ level: number, floor: number, ceiling: number, plates, over: plates, holes: plates, walls: segments, rails: segments, ways: z.array(z.array(number)), rooms: z.array(z.looseObject({ name: text, kind: text, group: text, area: number, floor: plates, solid: segments, glass: segments, front: segments, door: segment.nullable(), shut: z.boolean() })) })),
+  stories: z.array(z.looseObject({ level: number, floor: number, ceiling: number, plates, over: plates, holes: plates, walls: segments, rails: segments, ways: z.array(z.array(number)), rooms: z.array(z.looseObject({ name: text, kind: text, group: text, area: number, at: point, floor: plates, solid: segments, glass: segments, front: segments, door: segment.nullable(), shut: z.boolean() })) })),
 });
 const machine: z.ZodType<Machine> = z.looseObject({ id: text, paints: z.boolean(), long: number.positive(), wide: number.positive(), tall: number.positive(), front: number, rear: number, lamps: z.array(z.tuple([number, number, number])).optional() });
 const kind: z.ZodType<Kind> = z.looseObject({ id: text, bones: z.int().positive(), frames: z.int().positive(), acts: z.record(text, segment), tall: number.positive() });

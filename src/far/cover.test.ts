@@ -57,3 +57,16 @@ test("blocks that stand before the far city arrives are never painted over by it
   cover.step(0.016, 0.032, { x: 0, y: 0, up: 0 }, away, [near, late]);
   assert.ok(cover.share(1, 0) < 0.1, "a block that comes later fades in");
 });
+
+test("while the wave runs, a ready block is handed over at once and the wave alone does the timing; a block that is not ready stays with the far city", () => {
+  const cover = covering(FORGET), eye = { x: 0, y: 0, up: 0 }, away = (x: number, y: number) => Math.hypot(x, y), blocks = [{ i: 1, j: 0, ready: true }, { i: 2, j: 0, ready: false }];
+  cover.step(0.016, 0.016, eye, away, [], true);
+  cover.step(0.016, 0.032, eye, away, blocks, true);
+  assert.deepEqual([1, 2].map((i) => cover.share(i, 0)), [1, 0]);
+  const during = owners(cover.nodes(eye));
+  for (const i of [1, 2]) assert.equal(during.get(`${i},0`), 1, "the patch stays until the wave has passed");
+  cover.step(0.016, 0.048, eye, away, blocks, false);
+  const after = owners(cover.nodes(eye));
+  assert.equal(after.get("1,0"), undefined, "the wave is over: only the block draws this spot");
+  assert.equal(after.get("2,0"), 1);
+});

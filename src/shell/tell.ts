@@ -8,7 +8,7 @@ import { live } from "./live";
 import { type Body, bodyAt, nameOf } from "./named.ts";
 import { type Walled, ownerAt } from "./owner";
 import { type Note, outbox } from "./outbox.ts";
-import { type Asked, change, type Wish } from "./records";
+import { type Asked, change, enough, type Wish } from "./records";
 import type { Things } from "./things";
 
 type Told = Extract<Asked, { kind: "wish" }>["value"] & object;
@@ -91,7 +91,7 @@ export const tell = {
   nudge: ([x, y]: readonly [number, number], dt: number): void => { const at = state.pin && (x || y) ? onScreen(state.pin) : null, pin = at && pick(at.x + x * PACE * dt, at.y - y * PACE * dt); if (pin) set({ pin }); },
   send: async (text: string): Promise<boolean> => {
     const { pin, busy } = state;
-    if (!pin || busy || !text.trim()) return false;
+    if (!pin || busy || !enough(text)) return false;
     set({ busy: true, wrong: "" });
     const id = `w-${Date.now().toString(36)}`, { month, hour } = world.get(), { x, y, look: facing, tilt, lift, indoors } = me;
     const value: Told = { ...pin, text, street: ways?.street(pin.x, pin.y) ?? "", eye: { x: round(x), y: round(y), look: round(facing, 1000), tilt: round(tilt, 1000), lift: round(lift), indoors }, world: me.dream ? "solarpunk" : "today", month, hour: round(hour) };
@@ -105,7 +105,6 @@ export const tell = {
   start: (all: Ways): void => {
     ways = all;
     live.on((now, _, whole) => { if (whole || unsent.get().fate === "sent") void unsent.flush((id) => Object.hasOwn(now.wish, id)); });
-    input.on("tell", tell.open);
     input.on("untell", tell.close);
   },
   look,

@@ -77,3 +77,9 @@ test("no number in the tables can be set without bounds, and one that nothing re
   for (const [name, table] of Object.entries(usual)) for (const at of addresses(table)) for (const to of [-1e12, 1e12]) assert.ok(no(tune(`${name}.${at}`, to)), `${name}.${at}`);
   assert.match(no(tune("traffic.buses.gap", 3)), /nothing reads it/);
 });
+test("thumbs that slip on the controller are not a wish, but an old one can still be answered", () => {
+  assert.match(no(wish({ text: "fj" })), /three letters/);
+  assert.match(no(wish({ text: "f j ' 1 2" })), /three letters/);
+  const old = replay([JSON.stringify({ at: "2026-12-24", by: "page", ...wish({ text: "fj" }) })]);
+  assert.equal(admit(old, wish({ text: "fj", state: "done", answer: "A slip" }), known).ok, true);
+});

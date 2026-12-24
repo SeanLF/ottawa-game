@@ -1,5 +1,5 @@
 const GAP = 0.28;
-export const reach = (hx: number, hy: number, hz: number, ox: number, oy: number, oz: number, walls: readonly number[], ground: (x: number, y: number) => number): number => {
+export const reach = (hx: number, hy: number, hz: number, ox: number, oy: number, oz: number, walls: readonly number[], ground: (x: number, y: number) => number, posts: Iterable<{ x: number; y: number; r: number }> = []): number => {
   const long = Math.hypot(ox, oy, oz);
   if (long < 1e-3) return 1;
   let best = 1;
@@ -8,6 +8,12 @@ export const reach = (hx: number, hy: number, hz: number, ox: number, oy: number
     if (Math.abs(across) < 1e-9) continue;
     const t = ((ax - hx) * ey - (ay - hy) * ex) / across, u = ((ax - hx) * oy - (ay - hy) * ox) / across, slack = GAP / wide, gap = GAP * wide / Math.abs(across);
     if (t >= 0 && t - gap < best && u >= -slack && u <= 1 + slack) best = Math.max(0, t - gap);
+  }
+  const flat = ox * ox + oy * oy;
+  for (const p of posts) {
+    const px = p.x - hx, py = p.y - hy, room = p.r + GAP, near = px * px + py * py, along = (px * ox + py * oy) / (flat || 1), off = near - along * along * flat;
+    if (near < room * room || along <= 0 || off >= room * room || flat < 1e-6) continue;
+    best = Math.min(best, Math.max(0, along - Math.sqrt((room * room - off) / flat)));
   }
   for (let k = 1; k <= 8; k += 1) {
     const t = k / 8;

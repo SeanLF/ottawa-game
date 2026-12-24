@@ -3,7 +3,7 @@ import pathlib
 import signal
 import sys
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error, sync_playwright
 from slots import slot
 
 LANE = pathlib.Path(__file__).resolve().parents[2]
@@ -22,11 +22,16 @@ with sync_playwright() as p:
     g.on("pageerror", lambda e: print("ERROR", str(e)[:600]))
     g.route("**/raw3d/**", lambda r: r.fulfill(path=RAW / r.request.url.split("/raw3d/")[1]))
     g.route("**/draco/**", lambda r: r.fulfill(path=DRACO / r.request.url.split("/draco/")[1]))
+    g.add_init_script("window.WebSocket = class extends EventTarget { send() {} close() {} }")
     g.goto("http://127.0.0.1:8330/src/people/look.html")
     g.wait_for_selector("body[data-ready]", state="attached", timeout=60000)
     for job in jobs:
         name, call, args = job.split("=", 2)
-        told = g.evaluate("([call, args]) => looks[call](...args)", [call, json.loads(args)])
+        try:
+            told = g.evaluate("([call, args]) => looks[call](...args)", [call, json.loads(args)])
+        except Error as e:
+            print(name, "FAILED", str(e)[:400])
+            continue
         g.screenshot(path=SPLAT / "bank" / f"{name}.png")
         print(name, *(told or []), sep="\n  ")
     b.close()
