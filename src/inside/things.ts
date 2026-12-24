@@ -4,14 +4,18 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { contact } from "./contact";
 import { fill, hall, type Piece, type Put } from "./furnish";
 import type { Plan } from "./plan";
+import { beside, panels } from "./sides";
+import { grove, brook, KERB, type Reach, type Tree, WATER } from "./grove";
 import type { Put as Lay, Work } from "./ready";
 
 const NEAR = 55, OTHER = 26, CELL = 4, EACH = 3;
 const key = (x: number, y: number) => Math.floor(x / CELL) * 4096 + Math.floor(y / CELL);
+export const garden = (plan: Plan) => { const trees = grove(plan); return { trees, water: new Map(plan.stories.map((s) => [s.level, brook(s, plan, trees)])) }; };
 export interface Goods { step: (x: number, y: number, z: number) => void; puts: readonly Put[]; posts: (x: number, y: number, z: number) => readonly Put[] }
 const NONE: readonly Put[] = [];
-export const things = function* (list: Piece[], plan: Plan, bring: Lay, ready: (g: Goods) => void): Work {
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kinds = new Map<string, Put[]>(), cells = new Map<number, Put[]>();
+const shapes = new Map<string, Promise<THREE.Group>>();
+export const things = function* (list: Piece[], plan: Plan, garden: { trees: Tree[]; water: Map<number, Reach[]> } | null, bring: Lay, ready: (g: Goods) => void): Work {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kinds = new Map<string, Put[]>(), banks: Put[] = [], cells = new Map<number, Put[]>();
   const drawn: { puts: Put[]; meshes: { m: THREE.InstancedMesh; own: THREE.Matrix4 }[] }[] = [], turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), spot = new THREE.Vector3(), full = new THREE.Matrix4();
   let last = [1e9, 1e9, 1e9], due = 0;
   const lay = (k: number) => {
@@ -19,7 +23,7 @@ export const things = function* (list: Piece[], plan: Plan, bring: Lay, ready: (
     let n = 0;
     for (const p of puts) {
       if (Math.hypot(p.x - x, p.y - y) > (Math.abs(p.z - z) < 2.5 ? NEAR : OTHER)) continue;
-      at.compose(spot.set(p.x, p.z, -p.y), turn.setFromAxisAngle(up, p.turn + Math.PI / 2), one);
+      at.compose(spot.set(p.x, p.z, -p.y), turn.setFromAxisAngle(up, p.turn + Math.PI / 2), one.setScalar(p.size ?? 1));
       for (const { m, own } of meshes) m.setMatrixAt(n, full.multiplyMatrices(at, own));
       n += 1;
     }
@@ -35,10 +39,12 @@ export const things = function* (list: Piece[], plan: Plan, bring: Lay, ready: (
   };
   for (const s of plan.stories) {
     for (const [k, r] of s.rooms.entries()) { for (const p of fill(r, s.floor, list, k + 1 + s.level * 400)) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]); yield "more"; }
-    for (const p of hall(s, list, plan)) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]);
+    const wet = garden?.water.get(s.level) ?? [], edge = [...beside(s, panels(s, plan)), ...(garden?.trees ?? []).filter((t) => t.z === s.floor).map((t, k): Put => ({ id: "tree_big", x: t.x, y: t.y, z: t.z, turn: k * 1.9, r: t.r, w: t.r * 1.8, d: t.r * 1.8, size: t.size }))];
+    for (const p of [...edge, ...hall(s, list, plan).filter((p) => edge.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > q.r + p.r + 1.1) && wet.every((r) => r.line.every(([x, y]) => Math.hypot(x - p.x, y - p.y) > p.r + WATER + KERB + 0.9)))]) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]);
+    for (const { line } of wet) line.forEach(([x, y], k) => { if (k % 2 === 0) banks.push({ id: "water", x, y, z: s.floor, turn: 0, r: WATER + KERB, w: 0, d: 0 }); });
     yield "more";
   }
-  for (const p of [...kinds.values()].flat()) for (const i of [-CELL, 0, CELL]) for (const j of [-CELL, 0, CELL]) { const k = key(p.x + i, p.y + j), had = cells.get(k); if (had) had.push(p); else cells.set(k, [p]); }
+  for (const p of [...[...kinds.values()].flat(), ...banks]) for (const i of [-CELL, 0, CELL]) for (const j of [-CELL, 0, CELL]) { const k = key(p.x + i, p.y + j), had = cells.get(k); if (had) had.push(p); else cells.set(k, [p]); }
   goods.puts = [...kinds.values()].flat();
   yield* bring(contact(goods.puts));
   ready(goods);
@@ -49,7 +55,9 @@ export const things = function* (list: Piece[], plan: Plan, bring: Lay, ready: (
     const puts = kinds.get(piece.id);
     if (!puts) continue;
     left += 1;
-    loader.loadAsync(`/models/shop/${piece.file}`).then((g) => { came.push({ puts, root: g.scene }); }, (e) => { left -= 1; console.warn("no", piece.id, String(e)); });
+    const url = piece.file.startsWith("/") ? piece.file : `/models/shop/${piece.file}`, had = shapes.get(url) ?? loader.loadAsync(url).then((g) => g.scene);
+    shapes.set(url, had);
+    had.then((root) => { came.push({ puts, root }); }, (e) => { left -= 1; console.warn("no", piece.id, String(e)); });
   }
   while (left > 0) {
     const next = came.shift();

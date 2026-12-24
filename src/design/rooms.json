@@ -1,10 +1,19 @@
-[
-  { "room": 2, "name": "bank", "for": ["bank"] },
-  { "room": 3, "name": "cafe", "for": ["cafe", "coffee", "bakery", "tea", "dessert", "juice", "non_alcoholic", "food_truck"] },
-  { "room": 4, "name": "restaurant", "for": ["restaurant", "eatery", "bar", "brewery", "winery", "lounge", "club", "nightlife", "alcoholic", "music_venue", "food_and_drink"] },
-  { "room": 6, "name": "grocery", "for": ["food_and_beverage_store", "convenience", "pharmacy", "farmers_market", "discount", "warehouse", "department", "personal_care"] },
-  { "room": 7, "name": "salon", "for": ["beauty", "wellness", "fitness", "gym", "pet", "dance", "laundry"] },
-  { "room": 5, "name": "clothes", "for": ["fashion", "apparel", "second_hand", "sporting_goods", "shopping_mall"] },
-  { "room": 8, "name": "books and gifts", "for": ["store", "gallery", "library", "shopping"] },
-  { "room": 1, "name": "office", "for": [""] }
-]
+{
+  "backs": ["pictures", "panels", "board", "bottles", "cloth", "goods", "mirrors", "books", "gallery", "cubbies", "tiles", "rail", "fridges", "blinds", "lamps"],
+  "middles": ["desks", "counter", "bar", "tables", "clothes", "shelves", "chairs", "piles", "sofa", "rounds", "long", "reception"],
+  "fronts": ["plant", "bistro", "dummies", "crates", "stacks", "frost", "plinths", "cushions"],
+  "lights": ["strips", "globes", "discs"],
+  "unknown": [1, 10, 1, 9, 3, 1, 5, 10, 7, 1, 8, 9],
+  "rooms": [
+    { "room": 1, "name": "office", "for": [""], "called": ["parking", "impark"], "plans": [["blinds", "desks", "frost", "strips"], ["pictures", "desks", "plant", "strips"], ["gallery", "reception", "plant", "discs"], ["blinds", "long", "", "discs"]] },
+    { "room": 2, "name": "bank", "for": ["bank"], "plans": [["panels", "counter", "plant", "strips"], ["blinds", "reception", "frost", "discs"], ["gallery", "sofa", "plant", "discs"], ["pictures", "counter", "", "strips"]] },
+    { "room": 3, "name": "cafe", "for": ["cafe", "coffee", "bakery", "tea_", "dessert", "juice", "non_alcoholic", "food_truck"], "plans": [["board", "bar", "bistro", "globes"], ["tiles", "bar", "bistro", "globes"], ["tiles", "long", "cushions", "globes"], ["board", "sofa", "bistro", "discs"]] },
+    { "room": 4, "name": "restaurant", "for": ["restaurant", "eatery", "bar", "brewery", "winery", "lounge", "club", "nightlife", "alcoholic", "music_venue", "food_and_drink"], "plans": [["bottles", "tables", "", "globes"], ["lamps", "tables", "plant", "globes"], ["tiles", "long", "", "globes"], ["gallery", "tables", "cushions", "discs"]] },
+    { "room": 6, "name": "grocery", "for": ["food_and_beverage_store", "convenience", "pharmacy", "farmers_market", "discount", "warehouse", "department", "personal_care"], "plans": [["goods", "shelves", "crates", "strips"], ["fridges", "shelves", "crates", "strips"], ["tiles", "shelves", "crates", "discs"], ["fridges", "rounds", "", "strips"]] },
+    { "room": 9, "name": "lobby", "for": ["hotel", "lodging", "resort", "bed_and_breakfast", "theat", "comedy"], "plans": [["lamps", "sofa", "plant", "globes"], ["gallery", "reception", "plant", "discs"], ["panels", "sofa", "", "globes"], ["lamps", "reception", "cushions", "discs"]] },
+    { "room": 7, "name": "salon", "for": ["beauty", "wellness", "fitness", "gym", "pet", "dance", "laundry"], "plans": [["mirrors", "chairs", "plant", "strips"], ["mirrors", "sofa", "frost", "discs"], ["tiles", "chairs", "", "globes"], ["gallery", "reception", "plant", "discs"]] },
+    { "room": 5, "name": "clothes", "for": ["fashion", "apparel", "second_hand", "sporting_goods", "shopping_mall"], "plans": [["cloth", "clothes", "dummies", "strips"], ["rail", "rounds", "dummies", "discs"], ["cubbies", "clothes", "plinths", "discs"], ["gallery", "clothes", "dummies", "strips"]] },
+    { "room": 8, "name": "books", "for": ["books", "library"], "plans": [["books", "piles", "stacks", "globes"], ["gallery", "piles", "stacks", "discs"], ["books", "sofa", "", "globes"], ["cubbies", "piles", "plant", "strips"]] },
+    { "room": 10, "name": "gifts", "for": ["store", "gallery", "arts"], "plans": [["cubbies", "rounds", "plinths", "discs"], ["gallery", "rounds", "stacks", "strips"], ["cloth", "shelves", "plinths", "strips"], ["tiles", "piles", "plant", "discs"]] }
+  ]
+}
