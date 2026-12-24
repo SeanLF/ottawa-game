@@ -6,18 +6,41 @@ WHITE,DASH,YELLOW,STOP,BARS,PAIR,ARROW=1,2,3,4,5,6,7
 DRIVE=("drive","bus","turn"); TURNS={"left":1,"through":2,"right":4}; PLAIN={"no","unmarked"}
 xy=lambda e: np.array(local([(p["lon"],p["lat"]) for p in e["geometry"]]))
 class Road:
-    def __init__(self,cells):
+    def __init__(self,cells,gaps=()):
         self.road,self.walk=[],[]
         for (i,j),v in cells.items():
             b=shapely.box(i*CELL,j*CELL,(i+1)*CELL,(j+1)*CELL)
             for k,to_ in((0,self.road),(2,self.walk)): to_+=parts(shapely.from_wkb(v[k]).intersection(b))
-        self.rt,self.wt=shapely.STRtree(self.road),shapely.STRtree(self.walk)
+        self.rt,self.wt=shapely.STRtree(self.road),shapely.STRtree([*self.walk,*gaps])
     def inside(self,l): return shapely.unary_union([self.road[k].buffer(.01) for k in self.rt.query(l,predicate="intersects")]).intersection(l)
     def lands(self,p): return len(self.wt.query(shapely.Point(p),predicate="dwithin",distance=1.2))>0
 def legs(a):
     d=np.diff(a,axis=0); keep=np.hypot(*d.T)>.3; a=a[np.r_[True,keep]]; d=np.diff(a,axis=0); h=np.arctan2(d[:,1],d[:,0]); shut=len(a)>3 and np.hypot(*(a[-1]-a[0]))<.5; bend=lambda u,v: abs((v-u+math.pi)%(2*math.pi)-math.pi)>math.radians(38); k=[q+1 for q in range(len(h)-1) if bend(h[q],h[q+1])]
     if shut and k and not bend(h[-1],h[0]): a=np.r_[a[k[0]:-1],a[:k[0]+1]]; k=[q-k[0] for q in k[1:]]
     return [a[u:v+1] for u,v in zip([0]+k,k+[len(a)-1]) if v>u]
+def opened(cells,half=1.6,nose=1.5):
+    R=Road(cells); ways,nodes=osm.osm(); gone=[]
+    for w in ways.values():
+        t=w["tags"]
+        island=t.get("footway")=="traffic_island"
+        if not island and ("crossing" not in(t.get("footway"),t.get("path"),t.get("cycleway")) or t.get("crossing:markings") in PLAIN or t.get("crossing")=="unmarked"): continue
+        for a in legs(xy(w)):
+            if island: a=np.r_[[a[0]-unit(a[1]-a[0])*2.5],a,[a[-1]+unit(a[-1]-a[-2])*2.5]]
+            l=shapely.LineString(a)
+            if l.length<6: continue
+            near=[R.walk[k] for k in R.wt.query(l,predicate="dwithin",distance=25.)]
+            if not near: continue
+            for M in parts(shapely.unary_union([q.buffer(.02) for q in near])):
+                on=parts2(l.intersection(M))
+                if len(on)!=1 or not .4<on[0].length<9 or min(M.distance(shapely.Point(p)) for p in(a[0],a[-1]))<(.05 if island else 1.2): continue
+                strip=l.buffer(half,cap_style="flat").intersection(M); rest=sorted(parts(M.difference(strip)),key=lambda q:-q.area); gone.append(shapely.unary_union([strip,*(q for q in rest[1:] if q.area<nose)]))
+    T=shapely.STRtree(gone); out={}
+    for (i,j),v in cells.items():
+        k=T.query(shapely.box(i*CELL-14,j*CELL-14,(i+1)*CELL+14,(j+1)*CELL+14),predicate="intersects")
+        if len(k): cut=shapely.unary_union([gone[q] for q in k]).intersection(shapely.box(i*CELL-14,j*CELL-14,(i+1)*CELL+14,(j+1)*CELL+14)); r,r2,w=(shapely.from_wkb(q) for q in v); v=tuple(shapely.to_wkb(q) for q in(r.union(cut.buffer(.05)),r2.union(cut.buffer(.05)),w.difference(cut.buffer(.05))))
+        out[i,j]=v
+    return out,gone
+def parts2(g): return [q for q in getattr(g,"geoms",[g]) if q.geom_type=="LineString" and q.length>.05]
 def crossings(R):
     ways,nodes=osm.osm(); out=[]; used=set()
     for w in ways.values():
@@ -115,8 +138,8 @@ def paint(N,cut):
                             if q["from"]<=min(u,v) and max(u,v)<=q["to"]: a1,b1=across(p,mid,mid,u)[0],across(p,mid,mid,v)[0]; put(ARROW,1.9,[a1,b1],0,say,place(p,v))
     return out
 def zebras(C): return [(BARS if c["paint"]=="bars" else PAIR,c["wide"],c["line"],0.,0,0) for c in C if c["paint"]!="none" and not c["bike"]]
-def built(N,cells):
-    R=Road(cells); C,used=crossings(R); hits,nearest,T,big=bound(N,C)
+def built(N,cells,gaps=()):
+    R=Road(cells,gaps); C,used=crossings(R); hits,nearest,T,big=bound(N,C)
     for c in C:
         for n,s in c.pop("on",[]): N["spines"][n].setdefault("mid",[]).append((s,))
     control,cut=halts(N,hits,nearest,T,big); return C,control,cut,paint(N,cut)+zebras(C)

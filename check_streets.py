@@ -56,11 +56,11 @@ def paths(new):
 def report(C,N,new,name):
     from streets import rays
     print("==",name); at,nr,k,tag=stations(N["spines"],N["edges"]); K=kerb(C,at,nr); next_=np.r_[(tag[1:,0]==tag[:-1,0])&(tag[1:,1]==tag[:-1,1]+1),False]; out={}
-    bend=[]; miss=[]; bump=[]; sure=[]
+    bend=[]; miss=[]; bump=[]; sure=[]; edge=shapely.STRtree([w.boundary for w in N["walks"]]); known=[]
     for s in(0,1):
-        q=at+nr*(1 if s==0 else -1)*K[s][:,None]; v=np.roll(q,-1,0)-q; a=np.degrees(np.arctan2(v[:,1],v[:,0])-np.arctan2(*(np.roll(at,-1,0)-at).T[::-1])); a=np.abs((a+180)%360-180); bend.append(np.where(next_,a,np.nan)); sure.append((k[:,2+s]>0)&np.r_[k[1:,2+s]>0,False]); miss.append(np.where(k[:,2+s]>0,np.abs(K[s]-k[:,s]),np.nan)); z=C.height(q); two=next_&np.roll(next_,-1); bump.append(np.where(two,np.abs(z-2*np.roll(z,-1)+np.roll(z,-2))*100,np.nan))
+        q=at+nr*(1 if s==0 else -1)*K[s][:,None]; on=np.zeros(len(q),bool); ok=np.flatnonzero(np.isfinite(q).all(1)); on[ok[edge.query(shapely.points(q[ok]),predicate="dwithin",distance=.35)[0]]]=True; known.append(on|np.r_[on[1:],False]); v=np.roll(q,-1,0)-q; a=np.degrees(np.arctan2(v[:,1],v[:,0])-np.arctan2(*(np.roll(at,-1,0)-at).T[::-1])); a=np.abs((a+180)%360-180); bend.append(np.where(next_,a,np.nan)); sure.append((k[:,2+s]>0)&np.r_[k[1:,2+s]>0,False]); miss.append(np.where(k[:,2+s]>0,np.abs(K[s]-k[:,s]),np.nan)); z=C.height(q); two=next_&np.roll(next_,-1); bump.append(np.where(two,np.abs(z-2*np.roll(z,-1)+np.roll(z,-2))*100,np.nan))
     pc=lambda v,q: round(float(np.nanpercentile(np.concatenate(v),q)),2)
-    gap=[(K[s]>k[:,s]+.2)|np.r_[K[s][1:]>k[1:,s]+.2,False] for s in(0,1)]; loose=[np.where(m|(g if new else False),np.nan,b) for m,g,b in zip(sure,gap,bend)]; print("openings of driveways and side roads left out of the guessed kerbs:",sum(int((g&~m).sum()) for g,m in zip(gap,sure)) if new else 0,"stations"); out["guessed kerb bend p95, degrees in 2 m"]=pc(loose,95); print("guessed kerbs, bend p50/p95/p99",pc(loose,50),pc(loose,95),pc(loose,99),"worst",worst(loose[0],at)); out["kerb miss p95, m"]=pc(miss,95); out["height bump p95, cm in 4 m"]=pc(bump,95); print("kerb bend p50/p95/p99",pc(bend,50),pc(bend,95),pc(bend,99),"worst",worst(bend[0],at)); print("kerb against the survey p50/p95",pc(miss,50),pc(miss,95),"worst",worst(miss[0],at)); print("height bump along the kerb p50/p95/p99 cm",pc(bump,50),pc(bump,95),pc(bump,99),"worst",worst(bump[0],at))
+    gap=[(K[s]>k[:,s]+.2)|np.r_[K[s][1:]>k[1:,s]+.2,False] for s in(0,1)]; loose=[np.where(m|w|(g if new else False),np.nan,b) for m,g,b,w in zip(sure,gap,bend,known)]; print("kerbs on the edge of a surveyed sidewalk are not guesses:",sum(int((w&~m).sum()) for w,m in zip(known,sure)),"stations; guessed",sum(int((~np.isnan(v)).sum()) for v in loose)); print("openings of driveways and side roads left out of the guessed kerbs:",sum(int((g&~m).sum()) for g,m in zip(gap,sure)) if new else 0,"stations"); out["guessed kerb bend p95, degrees in 2 m"]=pc(loose,95); print("guessed kerbs, bend p50/p95/p99",pc(loose,50),pc(loose,95),pc(loose,99),"worst",worst(loose[0],at)); out["kerb miss p95, m"]=pc(miss,95); out["height bump p95, cm in 4 m"]=pc(bump,95); print("kerb bend p50/p95/p99",pc(bend,50),pc(bend,95),pc(bend,99),"worst",worst(bend[0],at)); print("kerb against the survey p50/p95",pc(miss,50),pc(miss,95),"worst",worst(miss[0],at)); print("height bump along the kerb p50/p95/p99 cm",pc(bump,50),pc(bump,95),pc(bump,99),"worst",worst(bump[0],at))
     out["road in houses, m2"]=housed() if new else 0.; both=cv2.resize(C.solid.astype(np.uint8),None,fx=2,fy=2,interpolation=cv2.INTER_NEAREST)>0; hit=(C.drive>.3)&both; v,u=np.nonzero(hit); blocks={}
     for a,b in zip((u/256).astype(int)-R,(v/256).astype(int)-R): blocks[a,b]=blocks.get((a,b),0)+.25
     print("road inside houses, by exact shape",out["road in houses, m2"],"m2; by 1 m raster",round(float(hit.sum()/4)),"m2, worst blocks",sorted(((round(m),c) for c,m in blocks.items()),reverse=True)[:4])
@@ -94,7 +94,7 @@ def report(C,N,new,name):
     print("block",round(float(np.mean(C.size))/1000,1),"kB,",round(float(np.median(C.ms))),"ms"); return out
 if __name__=="__main__":
     N=pickle.loads((HERE/"cache/st1_net.pkl").read_bytes()); got={}
-    for name,prefix,scale,new in(("before","t27",16,False),("now","st8",32,True)):
+    for name,prefix,scale,new in(("before","t27",16,False),("now","st10",32,True)):
         if name in sys.argv[1:] or len(sys.argv)<2: got[name]=report(City(prefix,scale),N,new,name)
     print("== limits")
     for k,most in LIMIT.items(): print(f"{k:34s}",*[f"{n} {v[k]:<8}" for n,v in got.items()],"limit",most,"" if "now" not in got else "ok" if got["now"][k]<=most else "TOO HIGH")

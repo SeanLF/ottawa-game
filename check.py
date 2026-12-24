@@ -7,7 +7,7 @@ THICK,PARAPET,FALL,STEP,REACH=1.15,1.6,2.4,.2,25.
 DRAWN=(0,1,2,3,6,7,11); TALL={0:8.,7:2.6}; HEDGE=(5,6); BOTH,DREAM,TODAY=0,1,2
 SHRUB=np.dtype([("x","<u2"),("y","<u2"),("high","u1"),("wide","u1"),("deep","u1"),("turn","u1"),("kind","u1")])
 f4=lambda s,n: np.frombuffer(base64.b64decode(s or ""),"<f4").reshape(-1,n)
-def version(home,name,start): return re.search(rf"cache/({start}\d+)",(home/name).read_text())[1]
+def version(home,name,start): return re.search(rf"cache/(s?{start}\d+)",(home/name).read_text())[1]
 def read(path):
     d=json.loads(pathlib.Path(path).read_text()); i,j=d["i"],d["j"]; n=d["n"]; o=np.array([i,j])*CELL; png=lambda s: cv2.imdecode(np.frombuffer(base64.b64decode(s.split(",")[1]),np.uint8),cv2.IMREAD_COLOR)[...,::-1]
     mask,drive=png(d["mask"]),png(d["drive"]); s=np.frombuffer(base64.b64decode(d["shrubs"]),SHRUB) if d.get("shrubs") else np.zeros(0,SHRUB); turn=s["turn"]/256*2*np.pi
