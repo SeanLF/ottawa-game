@@ -33,8 +33,8 @@ attribute vec4 how; attribute vec4 who; attribute vec2 mid; attribute vec2 foot;
 varying vec4 vHow; varying vec4 vWho; varying float vDream;
 float grown(float born) { return risen(mid, born, 0.0, 1.1); }`;
 export const lift = `
-vDream = dreamAt(mid); vHow = how; vWho = who; vFoot = foot; float sink = vDream * step(who.y, 0.5);
-float hh = max(how.w, 0.0); hh = mix(hh, low(hh), sink) * grown(who.z); if (who.y > 1.5) hh = max(how.w, 0.0) * vDream * grown(who.z); transformed.y = position.y + hh + min(how.w, 0.0);
+vDream = dreamAt(mid); vHow = how; vWho = who; vFoot = foot; float read1 = step(3.5, who.y), sink = vDream * step(who.y - 4.0 * read1, 0.5);
+float hh = max(how.w, 0.0); hh = mix(hh, low(hh), sink) * grown(who.z); if (who.y > 1.5) hh = mix(max(how.w, 0.0) * grown(who.z), hh, read1) * vDream; transformed.y = position.y + hh + min(how.w, 0.0);
 vHow.w = hh + min(how.w, 0.0); vHow.z = mix(how.z, low(how.z), clamp(sink, 0.0, 1.0)); if (who.y > 1.5 && vDream < 0.02) transformed = vec3(0.0, -900.0, 0.0);`;
 export const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 export const name = (i: number, j: number) => `${i},${j}`;
@@ -43,7 +43,7 @@ blank.needsUpdate = true;
 const queue: [t: THREE.Texture, layer: number | undefined, ok: () => void][] = [];
 let chip: THREE.WebGLRenderer | null = null, moved = 0;
 export const sentAt = () => moved;
-export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; };
+export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; }, onChip = () => chip;
 export const drain = (most: number, room: number) => {
   for (let k = 0, sent = 0; k < most && sent < room; k += 1) {
     const next = queue.shift();

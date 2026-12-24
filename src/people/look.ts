@@ -4,20 +4,30 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import "../season";
-import { me, uni } from "../core";
+import { drain, lifts, me, uni } from "../core";
 import { company } from "../bodies";
+import { folk as walkers } from "../folk";
+import { type Act, figure } from "../player/figure";
+import { coach, type Section } from "../transit/coach";
+import kinds from "../transit/kinds.json";
+import rules from "../transit/rules.json";
 import { type Cyclist, riders } from "../riders";
 import { garage, packed, type Vehicle } from "../wheels";
+import { world } from "../world";
 import { start } from "./motion";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.NeutralToneMapping;
 document.body.append(renderer.domElement);
+lifts(renderer);
+setInterval(() => { drain(24, 1e9); }, 16);
 const air = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setDRACOLoader(new DRACOLoader().setDecoderPath("/draco/"));
 const stage = () => {
   const scene = new THREE.Scene(), lamp = new THREE.DirectionalLight(0xffeed8, 1.8);
   scene.background = new THREE.Color(0xcfd3d6);
+  renderer.setScissorTest(false);
+  renderer.clear();
   scene.environment = air;
   scene.environmentIntensity = 0.7;
   lamp.position.set(3, 8, 5);
@@ -58,14 +68,15 @@ const painted = async (ids: string[], paints: string[], turns: [turn: number, ti
     return turns.map(([turn, tilt]) => ({ model: scene, turn, tilt }));
   }), across);
 };
-const riding = async (cast: [bike: string, paint: string, who: number, crank: number, down: number, helmet: string, shell: string, v?: number, bend?: number][], turns: [turn: number, tilt: number, high?: number, fov?: number][], across: number, lift = 0) => {
+const riding = async (cast: [bike: string, paint: string, who: number, crank: number, down: number, helmet: string, shell: string, v?: number, bend?: number, kid?: number][], turns: [turn: number, tilt: number, high?: number, fov?: number][], across: number, lift = 0, month = 7) => {
+  world.set({ month, now: false });
   const scene = stage(), crowd = await riders(scene), list = (await Promise.all(["index", "bikes", "helmets"].map((name) => fetch(`/models/rides/${name}.json?${Math.random()}`).then((r) => r.json() as Promise<Vehicle[]>)))).flat(), yard = await garage(scene, loader, list, 80, false), place = new THREE.Matrix4();
-  while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < 60) await new Promise((r) => { setTimeout(r, 100); });
+  while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < 72) await new Promise((r) => { setTimeout(r, 100); });
   me.lift = lift;
   uni.uT.value += 1;
   crowd.begin();
-  cast.forEach(([bike, paint, who, crank, down, helmet, shell, v = 0, bend = 0], k) => {
-    const slot = yard.slots.pop() ?? 0, r: Cyclist = { x: k * 6, y: 0, kind: list.findIndex((q) => q.id === bike), v, paint: new THREE.Color(paint), draw: slot, look: 0, move: { ...start(0, 0), crank, down, bend }, yard, rider: { who, own: k, slot: helmet ? yard.slots.pop() ?? -1 : -1, shape: list.findIndex((q) => q.id === `helmet-${helmet}`), shell: packed(new THREE.Color(shell || "#fff")) } };
+  cast.forEach(([bike, paint, who, crank, down, helmet, shell, v = 0, bend = 0, kid = -1], k) => {
+    const slot = yard.slots.pop() ?? 0, r: Cyclist = { x: k * 6, y: 0, kind: list.findIndex((q) => q.id === bike), v, paint: new THREE.Color(paint), draw: slot, look: 0, move: { ...start(0, 0), crank, down, bend }, yard, rider: { who, own: k, slot: helmet ? yard.slots.pop() ?? -1 : -1, shape: list.findIndex((q) => q.id === `helmet-${helmet}`), shell: packed(new THREE.Color(shell || "#fff")), child: kid < 0 ? undefined : { who: 20 + kid, own: 5 + kid, size: 0.68, slot: yard.slots.pop() ?? -1, shell: packed(new THREE.Color("#e4693b")) } } };
     me.x = r.x; me.y = 0;
     crowd.tip(r, place.makeTranslation(r.x, 0, 0));
     yard.cars.setGeometryIdAt(slot, yard.shapeAt[r.kind * 2 + (lift > 30 ? 1 : 0)]).setMatrixAt(slot, place);
@@ -85,13 +96,14 @@ const riding = async (cast: [bike: string, paint: string, who: number, crank: nu
   });
   return [`${renderer.info.render.calls} calls`];
 };
-const folk = async (who: number[], turns: [turn: number, tilt: number, high?: number, fov?: number][], across: number, act = "stand", at = 0) => {
-  const scene = stage(), { list, begin, put } = await company(scene);
+const folk = async (who: number[], turns: [turn: number, tilt: number, high?: number, fov?: number][], across: number, act = "stand", at = 0, month = 7, by = 0, look = 0) => {
+  world.set({ month, now: false });
+  const scene = stage(), { all: list, begin, put } = await company(scene);
   while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < list.length * 3) await new Promise((r) => { setTimeout(r, 100); });
   Object.assign(me, { lift: 0, y: 0 });
   uni.uT.value += 1;
   begin();
-  who.forEach((k, q) => { me.x = q * 6; const [first, count] = list[k].acts[act]; put(k, q * 6, 0, 0, -Math.PI / 2, 1, [first, count, 0, at]); });
+  who.forEach((k, q) => { me.x = q * 6; const [first, count] = list[k].acts[act]; put(k, q * 6, 0, 0, -Math.PI / 2, 1, [first, count, 0, at + q * by], q, look); });
   const shots = who.flatMap((_, q) => turns.map((t) => [q, ...t] as const)), rows = Math.ceil(shots.length / across), w = innerWidth / across, h = innerHeight / rows;
   renderer.setScissorTest(true);
   shots.forEach(([q, turn, tilt, high = 0.93, fov = 24], k) => {
@@ -104,5 +116,102 @@ const folk = async (who: number[], turns: [turn: number, tilt: number, high?: nu
   });
   return who.map((k) => `${k} ${list[k].id}`);
 };
-Object.assign(window, { looks: { raw, painted, riding, folk } });
+const bus = async (name: "bus" | "bendy", views: [eye: [number, number, number], to: [number, number, number], fov: number][], across: number, load = 0.6, month = 7, night = 0, seed = 0.37) => {
+  world.set({ month, now: false });
+  const scene = stage(), kind = kinds[name], sections = await fetch("/models/rides/transit.json").then((r) => r.json() as Promise<Section[]>), place = new THREE.Matrix4(), dots = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+  dots.needsUpdate = true;
+  const parts = await Promise.all(kind.sections.map((id, k) => coach(scene, sections.find((s) => s.id === id) as Section, { map: dots, cells: new THREE.Vector2(1, 1) } as unknown as Parameters<typeof coach>[2], [kind.front + kind.pivots[k][0], kind.long], 12)));
+  while (!scene.children.some((o) => o instanceof THREE.BatchedMesh)) await new Promise((r) => { setTimeout(r, 100); });
+  uni.uNight.value = night;
+  const rows = Math.ceil(views.length / across), w = innerWidth / across, h = innerHeight / rows, told: string[] = [];
+  renderer.setScissorTest(true);
+  views.forEach(([eye, to, fov], k) => {
+    const camera = new THREE.PerspectiveCamera(fov, w / h, 0.05, 400), at = [(k % across) * w, innerHeight - (Math.floor(k / across) + 1) * h, w, h] as const, far = Math.hypot(...eye);
+    Object.assign(me, { x: eye[0], y: -eye[2], look: Math.atan2(-(to[2] - eye[2]), to[0] - eye[0]), lift: 0 });
+    for (const p of parts) p.begin();
+    parts.forEach((p, q) => { p.put(place.makeTranslation(0, 0, -kind.pivots[q][0]), { roll: 0, steer: 0, door: 0, bend: 0, brake: 0, sign: 0, turn: 0, seen: 1, seed, load }, far > 40 ? far : Math.min(far, 12)); });
+    for (const p of parts) p.end();
+    camera.position.set(...eye);
+    camera.lookAt(...to);
+    renderer.setViewport(...at);
+    renderer.setScissor(...at);
+    renderer.render(scene, camera);
+    told.push(`${renderer.info.render.calls} calls ${renderer.info.render.triangles} tris`);
+  });
+  uni.uNight.value = 0;
+  return told;
+};
+const fleet = async (load = 0.6, month = 1, away = rules.folk) => {
+  rules.folk = away;
+  world.set({ month, now: false });
+  const scene = stage(), kind = kinds.bus, sections = await fetch("/models/rides/transit.json").then((r) => r.json() as Promise<Section[]>), place = new THREE.Matrix4(), dots = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1), own = await coach(scene, sections[0], { map: dots, cells: new THREE.Vector2(1, 1) } as unknown as Parameters<typeof coach>[2], [kind.front, kind.long], 12), camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 400), gl = renderer.getContext(), px = new Uint8Array(4);
+  while (!scene.children.some((o) => o instanceof THREE.BatchedMesh)) await new Promise((r) => { setTimeout(r, 100); });
+  Object.assign(me, { x: 0, y: 0, look: Math.PI / 2, lift: 0 });
+  camera.position.set(0, 1.65, 0);
+  camera.lookAt(0, 1.65, -20);
+  renderer.setScissorTest(false);
+  renderer.setViewport(0, 0, innerWidth, innerHeight);
+  const mid = (l: number[]) => +(l.toSorted((a, b) => a - b)[l.length >> 1]).toFixed(3), frame = (real: boolean) => {
+    const t = performance.now();
+    own.begin();
+    for (let k = 0; k < 10; k += 1) { const z = -6 - Math.floor(k / 2) * 11.5; own.put(place.makeTranslation(k % 2 ? 3.4 : -3.4, 0, z), { roll: 0, steer: 0, door: 0, bend: 0, brake: 0, sign: 0, turn: 0, seen: real ? 1 : 0.985, seed: k / 11, load }, -z); }
+    own.end();
+    const script = performance.now() - t;
+    renderer.info.reset();
+    renderer.render(scene, camera);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    return [script, performance.now() - t - script, renderer.info.render.calls, renderer.info.render.triangles];
+  }, runs = { real: [] as number[][], painted: [] as number[][] };
+  for (let k = 0; k < 90; k += 1) { runs.painted.push(frame(false)); runs.real.push(frame(true)); }
+  return Object.entries(runs).map(([name, all]) => { const late = all.slice(30); return `${name} script ${mid(late.map((r) => r[0]))} ms, draw ${mid(late.map((r) => r[1]))} ms, ${late[0][2]} calls, ${late[0][3]} tris`; });
+};
+const crowd = async (hour: number, month: number, rain: number, seconds: number, wanted: (string | [eye: [number, number, number], to: [number, number, number], fov: number])[], across: number, wide = 24) => {
+  world.set({ month, hour, now: false });
+  Object.assign(me, { x: 0, y: -wide / 2, look: Math.PI / 2, lift: 4, dream: false });
+  const scene = stage(), rows = [-1.5, 1.5].flatMap((q) => [-6, 0, 6].map((d, k) => [0, 100 + k * 2 + (q > 0 ? 10 : 0), 101 + k * 2 + (q > 0 ? 10 : 0), 90, -wide * 1.4, q + d, wide * 1.4, q + d])), floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xa8adb0, roughness: 0.95 })), { all: list } = await company(scene), town = await walkers(scene, { height: () => 0, deck: () => null, solid: () => false }, rows, 1, () => ({ hour, chill: month > 11 || month < 4 ? 1 : 0, rain }));
+  floor.receiveShadow = true;
+  scene.add(floor);
+  while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < list.length * 3 + 18) await new Promise((r) => { setTimeout(r, 100); });
+  uni.uT.value += 1;
+  for (let t = 0; t < seconds; t += 0.05) { uni.uT.value += 0.05; town.step(0.05); }
+  const seen = new Set<unknown>(), views = wanted.flatMap((v): [eye: [number, number, number], to: [number, number, number], fov: number][] => {
+    if (typeof v !== "string") return [v];
+    const [act, turn = "35", far = "3.4"] = v.split(":"), p = town.people.find((q) => !seen.has(q) && town.parts.get(q)?.shown === act), a = (p?.face ?? 0) + (Number(turn) * Math.PI) / 180;
+    seen.add(p);
+    return p ? [[[p.x + Math.cos(a) * Number(far), 1.5, -(p.y + Math.sin(a) * Number(far))], [p.x, 1, -p.y], 40]] : [];
+  }), lines = Math.ceil(views.length / across), w = innerWidth / across, h = innerHeight / lines;
+  renderer.setScissorTest(true);
+  views.forEach(([eye, to, fov], k) => {
+    const camera = new THREE.PerspectiveCamera(fov, w / h, 0.05, 90), at = [(k % across) * w, innerHeight - (Math.floor(k / across) + 1) * h, w, h] as const;
+    Object.assign(me, { x: eye[0], y: -eye[2], look: Math.atan2(-(to[2] - eye[2]), to[0] - eye[0]), lift: 0 });
+    uni.uT.value += 0.001;
+    town.step(0.001);
+    camera.position.set(...eye);
+    camera.lookAt(...to);
+    renderer.setViewport(...at);
+    renderer.setScissor(...at);
+    renderer.render(scene, camera);
+  });
+  const count: Record<string, number> = {};
+  for (const p of town.people) { const id = town.parts.get(p)?.shown ?? "?"; count[id] = (count[id] ?? 0) + 1; }
+  return [JSON.stringify(count), `${town.people.length} people, ${renderer.info.render.calls} calls, ${renderer.info.render.triangles} tris`];
+};
+const mine = async (cast: [month: number, act: string, at: number][], turns: [turn: number, high: number, far: number][], across: number) => {
+  const { id, bones, frames, acts, board } = await fetch("/models/folk/me.json").then((r) => r.json() as Promise<{ id: string; bones: number; frames: number; acts: Record<string, Act>; board: { first: number } }>), told: string[] = [], shots = cast.flatMap((c) => turns.map((t) => [...c, ...t] as const)), w = innerWidth / across, h = innerHeight / Math.ceil(shots.length / across), body = await figure(id, bones, frames, { value: 0 }), scene = stage();
+  scene.add(body.whole);
+  renderer.setScissorTest(true);
+  for (const [k, [month, act, at, turn, high, far]] of shots.entries()) {
+    world.set({ month, now: false });
+    for (let t = 0; t < 12; t += 1) { body.play(acts[act] ?? [board.first + 10, 1, 1, 0], at); await new Promise((r) => { setTimeout(r, 100); }); }
+    const camera = new THREE.PerspectiveCamera(28, w / h, 0.05, 40), box = [(k % across) * w, innerHeight - (Math.floor(k / across) + 1) * h, w, h] as const;
+    camera.position.set(Math.sin(turn) * far, high + 0.2, Math.cos(turn) * far);
+    camera.lookAt(0, high, 0);
+    renderer.setViewport(...box);
+    renderer.setScissor(...box);
+    renderer.render(scene, camera);
+    told.push(`${month} ${act} ${renderer.info.render.triangles} tris`);
+  }
+  return told;
+};
+Object.assign(window, { looks: { raw, painted, riding, folk, bus, fleet, crowd, mine } });
 document.body.dataset.ready = "1";

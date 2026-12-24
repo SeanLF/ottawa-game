@@ -1,14 +1,19 @@
 import fcntl
-import time
+import queue
+import threading
 
 
 def slot(splat):
-    while True:
-        for name in ("browser.lock", "browser-2.lock"):
-            f = open(splat / "bank" / name, "w")
-            try:
-                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                return f
-            except OSError:
-                f.close()
-        time.sleep(0.2)
+    won, taken = queue.Queue(), threading.Lock()
+
+    def wait(name):
+        f = open(splat / "bank" / name, "w")
+        fcntl.flock(f, fcntl.LOCK_EX)
+        if taken.acquire(blocking=False):
+            won.put(f)
+        else:
+            f.close()
+
+    for name in ("browser.lock", "browser-2.lock"):
+        threading.Thread(target=wait, args=(name,), daemon=True).start()
+    return won.get()

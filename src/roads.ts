@@ -51,14 +51,25 @@ export const longer = (line: number[], from: number, to: number): number[] => {
   const n = line.length, end = (x: number, y: number, bx: number, by: number, more: number) => { const l = Math.hypot(x - bx, y - by) || 1; return [x + (x - bx) / l * more, y + (y - by) / l * more]; };
   return [...end(line[0], line[1], line[2], line[3], from), ...line.slice(2, n - 2), ...end(line[n - 2], line[n - 1], line[n - 4], line[n - 3], to)];
 };
-export const roadway = (ways: number[][], cell = 32) => {
+export interface Kerb { off: number; dx: number; dy: number; nx: number; ny: number }
+export const kerbs = (ways: number[][], cell = 32) => {
   const grid = new Map<string, number[][]>();
   for (const [, , f, back, wide, , rank, , , ...at] of ways) if (rank >= 0) for (let k = 2; k < at.length; k += 2) {
     const one = [at[k - 2], at[k - 1], at[k], at[k + 1], (f + back) * wide / 2], low = [0, 1].map((q) => Math.floor((Math.min(one[q], one[q + 2]) - 12) / cell)), high = [0, 1].map((q) => Math.floor((Math.max(one[q], one[q + 2]) + 12) / cell));
     for (let i = low[0]; i <= high[0]; i += 1) for (let j = low[1]; j <= high[1]; j += 1) { const c = `${i},${j}`, had = grid.get(c); if (had) had.push(one); else grid.set(c, [one]); }
   }
-  return (x: number, y: number, room: number): boolean => (grid.get(`${Math.floor(x / cell)},${Math.floor(y / cell)}`) ?? []).some(([ax, ay, bx, by, half]) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * t, y - ay - dy * t) < half + room; });
+  return (x: number, y: number): Kerb | null => {
+    let least = Infinity, from: number[] | null = null;
+    for (const one of grid.get(`${Math.floor(x / cell)},${Math.floor(y / cell)}`) ?? []) {
+      const [ax, ay, bx, by, half] = one, ex = bx - ax, ey = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1))), off = Math.hypot(ax + ex * t - x, ay + ey * t - y) - half;
+      if (off < least) { least = off; from = one; }
+    }
+    if (!from) return null;
+    const [ax, ay, bx, by] = from, ex = bx - ax, ey = by - ay, l = Math.hypot(ex, ey) || 1, t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (l * l))), ox = ax + ex * t - x, oy = ay + ey * t - y, far = Math.hypot(ox, oy) || 1;
+    return { off: least, dx: ex / l, dy: ey / l, nx: ox / far, ny: oy / far };
+  };
 };
+export const roadway = (ways: number[][], cell = 32) => { const near = kerbs(ways, cell); return (x: number, y: number, room: number): boolean => (near(x, y)?.off ?? Infinity) < room; };
 export const along = (at: ArrayLike<number>, far: ArrayLike<number>, s: number): [x: number, y: number, dx: number, dy: number] => {
   let k = 1;
   while (k < far.length - 1 && far[k] < s) k += 1;

@@ -31,12 +31,19 @@ export const edgesOf = (mask: HTMLImageElement | ImageBitmap) => {
   for (let k = 0; k < w * h; k += 1) lawn[k] = Math.max(0, 128 - Math.max(d[k * 4], d[k * 4 + 1], d[k * 4 + 2] + 6));
   return { edges: (x: number, y: number) => { const o = (Math.max(0, Math.min(h - 1, Math.floor(y / CELL * h))) * w + Math.max(0, Math.min(w - 1, Math.floor(x / CELL * w)))) * 4; return [-(d[o] / 255 - 0.502) * 15.94, -(d[o + 2] / 255 - 0.502) * 15.94]; }, lawn, w };
 };
+const TURN = Math.PI * 2, LEAN = 7.5;
+export const overWater = (x: number, y: number, shore: (x: number, y: number) => number): number | null => {
+  if (shore(x, y) >= LEAN) return null;
+  const east = shore(x - 1.5, y) - shore(x + 1.5, y), north = shore(x, y - 1.5) - shore(x, y + 1.5);
+  return Math.hypot(east, north) < 0.5 ? null : (Math.atan2(-north, east) + TURN) % TURN;
+};
 export const sow = (T: Float32Array, born: number, x0: number, y0: number, z: number, edges: (x: number, y: number) => number[], sort: Float32Array, room: (x: number, y: number) => number): Grove => {
   const count = T.length / 6, rows = new Float32Array(count * ROW), type = new Uint8Array(count);
   for (let k = 0; k < count; k += 1) {
     const [x, y, ground, high, wide, dream] = T.subarray(k * 6, k * 6 + 6), [road, shore] = edges(x - x0, y - y0), kind = KINDS[(sort[k] ?? 0) - 1] ?? pick(x, y, high, wide, shore, road);
+    const over = overWater(x - x0, y - y0, (a, b) => edges(a, b)[1]);
     type[k] = KINDS.indexOf(kind);
-    rows.set([x, y, ground, high, wide, hash(x * 3.1, y * 2.3) * 6.283, type[k] * 2 + (dream > 0.5 ? 1 : 0) + (room(x - x0, y - y0) < 40 ? 0.5 : 0), born], k * ROW);
+    rows.set([x, y, ground, high, wide, over === null || type[k] === SPRUCE ? hash(x * 3.1, y * 2.3) * 6.283 : over + TURN, type[k] * 2 + (dream > 0.5 ? 1 : 0) + (room(x - x0, y - y0) < 40 ? 0.5 : 0), born], k * ROW);
   }
   return { rows, type, count, x: x0 + HALF, y: y0 + HALF, z, low: null, plot: null };
 };
@@ -51,10 +58,10 @@ float code = floor(kind.z + 0.001), rise = max(0.0, kind.z - code) * 4.0, dreamO
 vType = floor(code * 0.5 + 0.01); vTone = hash2(tree.xy); vWarm = hash2(tree.yx + 17.0); float high = tree.w, cs = cos(kind.y), sn = sin(kind.y); vec3 size3 = vec3(kind.x, high, kind.x);
 vFar = distance(vec3(tree.x, tree.y, tree.z + high * 0.5), uMe);
 vGone = vType > 5.5 && vType < 6.5 ? 0.0 : clamp(uSeason.w * 1.51 - vTone * 0.5, 0.0, 1.0);
-float lean = (sin(uT * 0.8 + tree.x * 0.11 + tree.y * 0.07) + 0.5 * sin(uT * 1.9 + tree.x * 0.3)) * 0.006 * high;`;
+float lean = (sin(uT * 0.8 + tree.x * 0.11 + tree.y * 0.07) + 0.5 * sin(uT * 1.9 + tree.x * 0.3)) * 0.006 * high, over1 = step(6.2832, kind.y) * dreamAt(tree.xy) * (0.16 + 0.14 * vWarm) * high;`;
 const body = `${stand}
 size3.y -= rise;
-vec3 pp = position * size3; vReach = length(pp.xz); pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs); pp.xz += vec2(0.8, 0.5) * lean * position.y * position.y; pp.y += rise * smoothstep(0.0, 0.1, position.y);
+vec3 pp = position * size3; vReach = length(pp.xz); pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs); pp.xz += vec2(0.8, 0.5) * lean * position.y * position.y; pp.xz += vec2(cs, sn) * over1 * position.y * (0.35 + 0.65 * position.y); pp.y += rise * smoothstep(0.0, 0.1, position.y);
 #ifdef LEAF
 vOpen = color.r; pp += vec3(0.6, 0.35, 0.5) * 0.035 * color.g * sin(uT * (1.6 + color.b * 1.4) + color.b * 40.0 + tree.x);
 #endif
@@ -83,7 +90,7 @@ vec3 fold = see / (abs(see.x) + abs(see.y) + abs(see.z)); vec2 grid = (vec2(fold
 vTurn = step(part.y, part.x); vPart = part.x > part.y ? vec3(1.0 - part.x, part.x - part.y, part.y) : vec3(1.0 - part.y, part.y - part.x, part.x);
 vec3 side = normalize(cross(vec3(0, 1, 0), see)), over = cross(see, side), pp = side * position.x + over * position.y;
 vAt0 = onto(pp, vCell); vAt1 = onto(pp, vCell + (vTurn > 0.5 ? vec2(1, 0) : vec2(0, 1))); vAt2 = onto(pp, vCell + 1.0);
-pp *= r0 * size3; pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs); pp += vec3(0.0, high * 0.5, 0.0);
+pp *= r0 * size3; pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs); pp += vec3(0.0, high * 0.5, 0.0); { float up1 = clamp(pp.y / high, 0.0, 1.1); pp.xz += vec2(cs, sn) * over1 * up1 * (0.35 + 0.65 * up1); }
 transformed = pp * have + vec3(tree.x, tree.z - 0.06, -tree.y);
 #ifndef CASTER
 transformed = mix(transformed, vec3(uMe.x, uMe.z, -uMe.y), min(0.4, 0.55 * high / reach));
