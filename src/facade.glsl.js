@@ -29,7 +29,7 @@ Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
   if (glassy) { w = vec4(0.03, wide - 0.03, 0.0, tall - 0.9); deep = 0.05; }
   if (slab) { w = h1 < 0.5 ? vec4(0.06, wide - 0.06, 1.0, tall - 0.55) : vec4(0.35, wide - 0.35, 0.8, tall - 0.5); deep = h1 < 0.5 ? 0.12 : 0.38; }
   if (civic) { w = vec4(0.5 * wide - 0.65, 0.5 * wide + 0.65, 0.8, tall - 0.7); deep = 0.34; }
-  bool door = (shop || home && low1) && hash2(vec2(bay, 3.0) + seed) < (home ? 0.4 : 0.3);
+  bool door = (shop || home && low1) && vFoot.y > -0.5 && hash2(vec2(bay, 3.0) + seed) < (home ? 0.4 : 0.3);
   if (shop) { w = vec4(0.22, wide - 0.22, 0.45, min(tall - 1.05, 3.0)); deep = 0.22; } if (door) w = home ? vec4(0.5 * wide - 0.48, 0.5 * wide + 0.48, 0.1, 2.25) : vec4(0.22, wide - 0.22, 0.05, min(tall - 1.05, 3.0));
   float use = step(1.7, len) * step(w.x + 0.3, w.y) * (crown || rest < 1.6 && !low1 || !low1 && first + (level - 1.0) * storey < line - 0.8 ? 0.0 : 1.0) * mid1;
   vec2 slip = ray.xy / max(-ray.z, 0.14), g = vec2(a, b) + slip * deep;
