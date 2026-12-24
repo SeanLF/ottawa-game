@@ -1,12 +1,13 @@
 import type * as THREE from "three";
 import { company } from "./bodies";
 import { lots, me } from "./core";
+import { dry, type Shore } from "./people/afoot";
 import { drives, roadway, walks } from "./roads";
 import { flow, layers } from "./world";
 
 interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; open?: boolean }
 interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[]; own: number }
-interface World { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number }> }
+interface World extends Shore { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number }> }
 const REACH = 150, GRID = 64, KERB = 2.2;
 export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) => {
   const [draw, raw] = await Promise.all([company(scene), own ?? walks()]), road = own ? null : roadway((await drives()).ways);
@@ -28,7 +29,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
     if (w.kind === 3 && !me.dream) return false;
     if (w.open !== undefined) return w.open;
     let bad = 0, n = 0;
-    for (let s = 0; s <= w.long; s += 2) { const [x, y] = spot(w, s); if (world.height(x, y) === null) return false; n += 1; if (world.solid(x, y)) bad += 1; }
+    for (let s = 0; s <= w.long; s += 2) { const [x, y] = spot(w, s); if (world.height(x, y) === null) return false; if (!dry(world, x, y)) return (w.open = false); n += 1; if (world.solid(x, y)) bad += 1; }
     return (w.open = bad / n < 0.15);
   };
   const { list } = draw;
@@ -56,7 +57,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
     let side = 0;
     for (let tries = 0; tries < 6; tries += 1) {
       side = (tries < 3 ? 0.15 + chance() * 0.85 : -0.15 - chance() * 0.85) * wide;
-      const sign = forth ? 1 : -1, ok = [0, 6, 14].every((d) => { const [x, y, dx, dy] = spot(w, forth ? s + d : w.long - s - d); return !world.track?.(x + dy * sign * side, y - dx * sign * side, 0.25); });
+      const sign = forth ? 1 : -1, ok = [0, 6, 14].every((d) => { const [x, y, dx, dy] = spot(w, forth ? s + d : w.long - s - d); const ex = x + dy * sign * side, ey = y - dx * sign * side; return !world.track?.(ex, ey, 0.25) && dry(world, ex, ey); });
       if (ok) break;
     }
     return side;
@@ -72,7 +73,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
       if (world.track?.(cx, cy, 1.1) || (!me.dream && road?.(cx, cy, KERB))) return;
       for (let k = 0; k < many; k += 1) {
         const a = turn + k * 6.28 / many, r = many === 1 ? 0 : 0.42 + many * 0.09, px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r, other = (kind + k * 7) % list.length;
-        if (!world.solid(px, py)) people.push({ kind: other, x: px, y: py, z: world.deck(px, py) ?? world.height(px, py) ?? z, face: a + Math.PI + (chance() - 0.5) * 0.3, size, pace: 0, way, forth: true, s, side: 0, act: act(other, many === 1 ? (chance() < 0.6 ? "phone" : "stand") : k === 0 ? "talk" : "hear"), own: Math.floor(chance() * 4096) });
+        if (!world.solid(px, py) && dry(world, px, py)) people.push({ kind: other, x: px, y: py, z: world.deck(px, py) ?? world.height(px, py) ?? z, face: a + Math.PI + (chance() - 0.5) * 0.3, size, pace: 0, way, forth: true, s, side: 0, act: act(other, many === 1 ? (chance() < 0.6 ? "phone" : "stand") : k === 0 ? "talk" : "hear"), own: Math.floor(chance() * 4096) });
       }
       return;
     }
@@ -124,8 +125,8 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
         const goal = Math.atan2(gy, gx), left = Math.atan2(Math.sin(goal - p.face), Math.cos(goal - p.face));
         p.face += Math.max(-2.8 * dt, Math.min(2.8 * dt, left));
         const go = p.pace * dt * (Math.abs(left) > 1.2 ? 0.35 : 1);
-        p.x += Math.cos(p.face) * go;
-        p.y += Math.sin(p.face) * go;
+        const nx = p.x + Math.cos(p.face) * go, ny = p.y + Math.sin(p.face) * go;
+        if (dry(world, nx, ny)) { p.x = nx; p.y = ny; } else p.side *= 0.5;
         const ground = world.height(p.x, p.y), deck = world.deck(p.x, p.y), z = deck !== null && (ground === null || p.z > deck - 2.4) ? deck : ground;
         if (z !== null) p.z += (z - p.z) * Math.min(1, dt * 10);
       }
