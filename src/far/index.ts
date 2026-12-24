@@ -139,7 +139,7 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     group.visible = true;
     const eye = { x: me.x, y: me.y, up: me.lift }, changed = cover.step(dt, clock, eye, (x, y) => farFrom(x, y, me, goal), [...blocks].map((b) => ({ i: b.i, j: b.j, ready: Number(ready(b.i, b.j)) === 1 })), uNear.value.z < EVERYWHERE);
     if (changed) mask();
-    around.step(me.x, me.y);
+    if (visible || !around.there(me.x, me.y)) around.step(me.x, me.y);
     drawn.step(me.x, me.y, clock);
     if (changed || !thinned || Math.hypot(eye.x - seen.x, eye.y - seen.y, eye.up - seen.up) > STRIDE) { nodes = cover.nodes(eye); seen = eye; thin(); }
     const close = Math.min(2.5, 0.12 + me.lift * 0.012), snow = uSeason.value.x;
