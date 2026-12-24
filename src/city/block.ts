@@ -10,6 +10,7 @@ import { plants, showPlants } from "../plants";
 import type { Post } from "../room";
 import { fitted, packed } from "../design/shops";
 import { type Sign, signs } from "../signs";
+import { low as lowered } from "../design/compose";
 import { type Fronted, showFronts } from "../design/fronts";
 import type { Plan } from "../design/roofplan";
 import { forgetRoofs, roofs } from "../design/roofs";
@@ -34,12 +35,12 @@ export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" 
   image(`/air/${tile.i}/${tile.j}`, true, size === 1024 ? 0 : size).then((t) => { const old = tile.air.value; if (tile.gone || tile.fine > size) { t.dispose(); t.image.close(); return; } tile.air.value = t; tile.haveAir.value = 1; if (old !== blank) old.dispose(); }, () => {});
 };
 const BULK: Record<number, number> = { 0: 0.22, 1: 0.55, 2: 0.4, 3: 0.35, 6: 1.6, 7: 0, 11: 0.55 };
-interface Ways { scene: THREE.Scene; marks: { own: ReadonlySet<number>; thin: (trees: Float32Array, sort: Float32Array) => [Float32Array, Float32Array] }; kinds: Record<string, number>; books: Buildings }
+interface Ways { scene: THREE.Scene; marks: { own: ReadonlySet<number>; today: ReadonlySet<number>; thin: (trees: Float32Array, sort: Float32Array) => [Float32Array, Float32Array] }; kinds: Record<string, number>; books: Buildings }
 const bytes = (code: string) => Uint8Array.from(atob(code), (c) => c.charCodeAt(0));
 export const raise = async (i: number, j: number, { scene, marks, kinds, books }: Ways, was?: Block): Promise<Block> => {
   const d: Tile = await (await fetch(`/tile/${i}/${j}`)).json();
   const group = new THREE.Group(), plot = { i, j, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
-  const look = books.look(d.own), skip = (own: number) => marks.own.has(own) || books.hidden(own), gone = new Set(d.own.flatMap((own, b) => (books.hidden(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
+  const look = books.look(d.own), skip = (own: number) => marks.own.has(own) || books.hidden(own), late = d.own.map((own) => marks.today.has(own)), gone = new Set(d.own.flatMap((own, b) => (books.hidden(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
   const born = was ? -99 : uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), R = floats(d.roofs), [T, S] = marks.thin(floats(d.trees), floats(d.sort ?? "")), G = floats(d.ground), n = d.n, x0 = i * CELL, y0 = j * CELL;
   const mids = d.own.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
@@ -52,13 +53,13 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books }
   const ground = Array.from({ length: W.length / 8 }, (_, k) => k * 8).filter((k) => !W[k + 4] && !skip(d.own[W[k + 7]])), rooms = fitted(ground.map((k) => ({ line: W.subarray(k, k + 4), seed: Math.fround(seed(W[k + 7])) })), signed), fronts = new Map(ground.map((k, n) => [k, rooms[n]]));
   for (let k = 0; k < W.length; k += 8) {
     if (skip(d.own[W[k + 7]])) continue;
-    const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), mm = mids[b], deep = Math.min(-3, F[k / 4] - 2);
+    const [ax, ay, bx, by, from0, to1, base, b] = W.subarray(k, k + 8), [z0, z1] = late[b] ? [lowered(from0), lowered(to1)] : [from0, to1], long = Math.hypot(bx - ax, by - ay), mm = mids[b], deep = Math.min(-3, F[k / 4] - 2);
     for (const { from, to, room, plan } of fronts.get(k) ?? [{ from: 0, to: long, room: 0, plan: 0 }]) {
       const o = at.length / 3;
       for (const [s, z] of [[from, z0 || deep], [to, z0 || deep], [to, z1], [from, z1]]) {
         at.push(ax + ((bx - ax) * s) / long, base, -(ay + ((by - ay) * s) / long));
         how.push(s, long, z1, z);
-        who.push(seed(b), kindOf(b) / 10, born, books.paint(d.own[b]));
+        who.push(seed(b), late[b] ? 2 : kindOf(b) / 10, born, books.paint(d.own[b]));
         mid.push(mm[0] / mm[2], mm[1] / mm[2]);
         foot.push(z0 ? -99 : F[k / 4], packed(F[k / 4 + 1], room, plan));
         normal.push((by - ay) / long, 0, (bx - ax) / long);
@@ -72,8 +73,9 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books }
     const b = R[k + 8];
     if (skip(d.own[b])) continue;
     ra.push(R[k + q * 2], R[k + 7], -R[k + q * 2 + 1]);
-    rh.push(0, 1, R[k + 6], R[k + 6]);
-    rw.push(seed(b), 0, born, b);
+    const top = late[b] ? lowered(R[k + 6]) : R[k + 6];
+    rh.push(0, 1, top, top);
+    rw.push(seed(b), late[b] ? 2 : 0, born, b);
     rm.push(mids[b][0] / mids[b][2], mids[b][1] / mids[b][2]);
     rn.push(0, 1, 0);
   }
