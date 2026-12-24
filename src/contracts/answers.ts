@@ -43,7 +43,6 @@ export const tile = z.looseObject({
   if (d.sort && count(d.sort) !== count(d.trees) / 6) bad("not one sort for each tree");
   if (count(d.ground) !== d.n * d.n) bad("the ground is not n by n");
   if (d.levels && count(d.levels) !== d.n * d.n) bad("the levels are not n by n");
-  if (new Set(d.own).size !== d.own.length) bad("a building is listed twice");
 });
 export type Tile = z.infer<typeof tile>;
 

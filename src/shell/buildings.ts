@@ -1,6 +1,6 @@
 import type { Block } from "../city/block";
 import { live } from "./live";
-import { footprint, inside, offWall, type Row } from "./owner";
+import { inside, offWall, partsOf, type Row } from "./owner";
 import { type Building, styles } from "./records";
 
 interface Site { record: Building; rows: Row[]; box: [west: number, south: number, east: number, north: number] }
@@ -9,9 +9,9 @@ const of = (own: number): Building | undefined => { const all = live.get().build
 const redone = (b: Building | undefined): b is Building => !!b && (b.hidden || b.style !== null || b.colour !== null);
 const siteOf = (blocks: Iterable<Block>, own: number, record: Building): Site[] => {
   for (const t of blocks) {
-    const whose = t.own.indexOf(own);
-    if (whose < 0) continue;
-    const rows = footprint(t.whole, whose), xs = rows.flatMap((r) => [r[0], r[2]]), ys = rows.flatMap((r) => [r[1], r[3]]);
+    const rows = partsOf(t.whole, t.own, own);
+    if (!rows.length) continue;
+    const xs = rows.flatMap((r) => [r[0], r[2]]), ys = rows.flatMap((r) => [r[1], r[3]]);
     return [{ record, rows, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }];
   }
   return [];

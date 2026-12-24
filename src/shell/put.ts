@@ -5,7 +5,9 @@ import { type Change, type City, evolve, type Kind, kinds, type Wish } from "./r
 import { addresses, usual } from "./tables.ts";
 
 interface Field { type?: string; enum?: unknown[]; default?: unknown; minimum?: number; maximum?: number; anyOf?: Field[] }
-const { positionals: [what = "help", id = "", ...rest], values: { door, by, follow, help } } = parseArgs({ allowPositionals: true, options: { door: { type: "string", default: process.env.DOOR ?? "http://127.0.0.1:8319" }, by: { type: "string", default: "agent" }, follow: { type: "boolean", default: false }, help: { type: "boolean", short: "h", default: false } } });
+const asked = process.argv.slice(2), below = asked.find((a) => /^-\d+$/.test(a)), HOLD = "below-zero";
+const { positionals: [what = "help", named = "", ...rest], values: { door, by, follow, help } } = parseArgs({ args: asked.map((a) => (a === below ? HOLD : a)), allowPositionals: true, options: { door: { type: "string", default: process.env.DOOR ?? "http://127.0.0.1:8319" }, by: { type: "string", default: "agent" }, follow: { type: "boolean", default: false }, help: { type: "boolean", short: "h", default: false } } });
+const id = below && named === HOLD ? below : named;
 const fieldsOf = (kind: Kind) => (z.toJSONSchema(kinds[kind], { io: "input" }) as { properties: Record<string, Field>; required?: string[] });
 const get = async <T>(path: string): Promise<T> => (await fetch(`${door}${path}`)).json() as Promise<T>;
 const isKind = (name: string): name is Kind => Object.hasOwn(kinds, name);
