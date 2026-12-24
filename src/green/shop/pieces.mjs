@@ -22,10 +22,10 @@ const hang = (p, from, to, y, kinds, colours, step, dice, sides) => {
   for (let x = from; x <= to; x += step * (0.85 + dice() * 0.3)) { if (!left--) { colour++; left = Math.floor(dice() * 3); } garment(p, kinds[k++ % kinds.length], colours[colour % colours.length], [x, y, (dice() - 0.5) * 0.03], dice, sides); }
 };
 const folded = (w, h, d) => loft([[-w / 2, h * 0.56, d / 2], [w / 2, h * 0.56, d / 2]], 6, { start: Math.PI / 6 }).rotateZ(-Q);
-const stack = (p, x, y, z, colours, many, dice, [w, h, d] = [0.26, 0.036, 0.31]) => { for (let i = 0; i < many; i++) p.add("paint", folded(w - dice() * 0.012, h, d - dice() * 0.012), pick(dice, colours), [x + (dice() - 0.5) * 0.012, y + h * (i + 0.5), z], [0, (dice() - 0.5) * 0.05, 0]); };
+export const stack = (p, x, y, z, colours, many, dice, [w, h, d] = [0.26, 0.036, 0.31]) => { for (let i = 0; i < many; i++) p.add("paint", folded(w - dice() * 0.012, h, d - dice() * 0.012), pick(dice, colours), [x + (dice() - 0.5) * 0.012, y + h * (i + 0.5), z], [0, (dice() - 0.5) * 0.05, 0]); };
 const carton = (p, x, y, z, [w, h, d], colour, label, open = "YZ") => { p.add("paint", slab(w, h, d, open), colour, [x, y + h / 2, z]); if (label) p.add("paint", new THREE.PlaneGeometry(w * 0.72, h * 0.34), label, [x, y + h * 0.6, z + d / 2 + 0.0015]); };
 const bottle = (p, x, y, z, r, h, colour, cap, sides = 6) => { p.add("paint", loft([[0, r], [h * 0.68, r], [h * 0.8, r * 0.42]], sides, { shut: "none" }), colour, [x, y, z]); p.add("paint", loft([[h * 0.8, r * 0.46], [h, r * 0.46]], 5, { shut: "last" }), cap, [x, y, z]); };
-const jar = (p, x, y, z, r, h, colour, cap) => { p.add("paint", loft([[0, r], [h * 0.72, r]], 7, { shut: "none" }), colour, [x, y, z]); p.add("paint", loft([[h * 0.72, r * 1.04], [h, r * 1.04]], 7, { shut: "last" }), cap, [x, y, z]); };
+export const jar = (p, x, y, z, r, h, colour, cap) => { p.add("paint", loft([[0, r], [h * 0.72, r]], 7, { shut: "none" }), colour, [x, y, z]); p.add("paint", loft([[h * 0.72, r * 1.04], [h, r * 1.04]], 7, { shut: "last" }), cap, [x, y, z]); };
 const shoe = (p, x, y, z, colour, sole, turn = 0, side = 1) => {
   const g = new Piece(), flat = { start: Math.PI / 6 };
   g.add("paint", loft([[-0.132, 0.022, 0.03, 0, -0.046], [-0.11, 0.036, 0.05, 0, -0.06], [-0.05, 0.038, 0.05, 0, -0.06], [0.025, 0.043, 0.035, side * 0.003, -0.047], [0.09, 0.046, 0.024, side * 0.006, -0.037], [0.13, 0.026, 0.014, side * 0.005, -0.029]], 6, flat).rotateX(Q), colour);
@@ -33,7 +33,7 @@ const shoe = (p, x, y, z, colour, sole, turn = 0, side = 1) => {
   g.add("paint", loft([[0, 0.024, 0.04], [0.0005, 0.024, 0.04]], 6, { shut: "last", ...flat }), "#2a2522", [0, 0.105, -0.08]);
   p.join(g, [x, y, z], [0, turn, 0]);
 };
-const goods = (p, from, to, y, z, high, dice, colours, open) => {
+export const goods = (p, from, to, y, z, high, dice, colours, open) => {
   for (let x = from; x < to;) {
     const kind = Math.floor(dice() * 3), w = 0.09 + dice() * 0.07, h = high * (0.6 + dice() * 0.38), c = pick(dice, colours), label = pick(dice, [WHITE, "#f6e3b4", INK]), many = 2 + Math.floor(dice() * 2);
     for (let i = 0; i < many && x + w <= to + 0.02; i++, x += w + 0.008) { if (kind === 2) jar(p, x + w / 2, y, z - w * 0.1, w * 0.44, h * 0.8, c, label); else carton(p, x + w / 2, y, z - 0.05, [w, h, 0.1], c, label, open); }
@@ -41,7 +41,7 @@ const goods = (p, from, to, y, z, high, dice, colours, open) => {
   }
 };
 
-const bay = (levels, { w = 1.2, h = 2.2, d = 0.38, back = CREAM, frame = "wood", tint = "#ffffff", plinth = 0.1 } = {}) => {
+export const bay = (levels, { w = 1.2, h = 2.2, d = 0.38, back = CREAM, frame = "wood", tint = "#ffffff", plinth = 0.1 } = {}) => {
   const p = new Piece(), skin = frame, t = 0.03;
   for (const s of [-1, 1]) p.add(skin, slab(t, h, d, "Y"), tint, [s * (w / 2 - t / 2), h / 2, 0]);
   p.add(skin, slab(w - t * 2, t, d, "xX"), tint, [0, h - t / 2, 0]);
@@ -50,7 +50,7 @@ const bay = (levels, { w = 1.2, h = 2.2, d = 0.38, back = CREAM, frame = "wood",
   for (const y of levels) p.add(skin, slab(w - t * 2, 0.026, d - 0.02, "xXZ"), tint, [0, y - 0.013, 0.01]);
   return p;
 };
-const legs = (p, w, d, h, r = 0.022, colour = DARK, sides = 6) => { for (const x of [-1, 1]) for (const z of [-1, 1]) p.add("paint", rod([x * w / 2 * 0.94, 0, z * d / 2 * 0.94], [x * w / 2 * 0.9, h, z * d / 2 * 0.86], r, sides), colour); };
+export const legs = (p, w, d, h, r = 0.022, colour = DARK, sides = 6) => { for (const x of [-1, 1]) for (const z of [-1, 1]) p.add("paint", rod([x * w / 2 * 0.94, 0, z * d / 2 * 0.94], [x * w / 2 * 0.9, h, z * d / 2 * 0.86], r, sides), colour); };
 
 const rail = (kinds, colours, seed, step = 0.098, tall = 1.5) => {
   const p = new Piece(), dice = lots(seed), w = 1.3;
@@ -79,7 +79,7 @@ const person = (p, { coat, trousers, shoes, long, trim, skin = "#e9dfd0" }) => {
   return p;
 };
 
-const chair = (colour) => {
+export const chair = (colour) => {
   const p = new Piece();
   p.add("wood", soft(0.42, 0.022, 0.41, 0.01), colour, [0, 0.45, 0]);
   p.add("wood", soft(0.4, 0.2, 0.02, 0.009), colour, [0, 0.71, -0.215], [-0.16, 0, 0]);
@@ -87,8 +87,8 @@ const chair = (colour) => {
   return p;
 };
 const screen = (p, x, y, z, w, h, turn = 0, tilt = -0.18, light = "#dfe9ee") => { const g = new Piece(); g.add("paint", slab(w, h, 0.018), "#23211f"); g.add("paint", new THREE.PlaneGeometry(w * 0.93, h * 0.9), light, [0, 0, 0.0102]); p.join(g, [x, y, z], [tilt, turn, 0]); };
-const cushion = (w, h, d, r = 0.05) => new RoundedBoxGeometry(w, h, d, 1, r);
-const leaf = (long, wide) => {
+export const cushion = (w, h, d, r = 0.05) => new RoundedBoxGeometry(w, h, d, 1, r);
+export const leaf = (long, wide) => {
   const rows = [[0, 0.12, 0], [0.32, 1, 0.1], [0.7, 0.82, 0.05], [1, 0, -0.16]], spots = [], index = [];
   for (const [t, w, y] of rows) spots.push(-w * wide / 2, y * long + w * wide * 0.12, t * long, 0, y * long, t * long, w * wide / 2, y * long + w * wide * 0.12, t * long);
   for (let i = 0; i < 3; i++) for (let k = 0; k < 2; k++) { const a = i * 3 + k; index.push(a, a + 3, a + 1); if (i < 2) index.push(a + 1, a + 3, a + 4); else index.push(a + 1, a + 3, a + 4); }

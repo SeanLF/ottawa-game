@@ -1,9 +1,9 @@
 import * as THREE from "three";
 
 export type Sector = [x0: number, y0: number, x1: number, y1: number, z0: number, z1: number, start: number, count: number, over: number[]];
-export interface Index { ground: [half: number, n: number][]; photo: [half: number, name: string][]; canopy: [half: number, name: string]; houses: number; sectors: Sector[] }
+export interface Index { ground: [half: number, n: number][]; photo: [half: number, name: string][]; canopy: [half: number, name: string]; ways: [half: number, name: string]; houses: number; sectors: Sector[] }
 export interface Chart { half: number; map: THREE.Texture }
-export interface Files { heights: Chart[]; photos: Chart[]; canopy: Chart; houses: Float32Array; sectors: Sector[] }
+export interface Files { heights: Chart[]; photos: Chart[]; canopy: Chart; ways: Chart; houses: Float32Array; sectors: Sector[] }
 export const FIELDS = 12;
 const HOME = "/models/far/";
 
@@ -54,7 +54,7 @@ const picture = async (name: string, plain = false): Promise<THREE.Texture> => {
   return map;
 };
 export const files = async (): Promise<Files> => {
-  const index: Index = await (await read("index-3.json")).json();
-  const [ground, houses, canopy, ...maps] = await Promise.all([unzip("ground.bin"), unzip("houses-2.bin"), picture(index.canopy[1], true), ...index.photo.map(([, name]) => picture(name))] as const);
-  return { heights: heightsOf(ground, index.ground), houses: housesOf(houses, index.houses), sectors: index.sectors, canopy: { half: index.canopy[0], map: canopy }, photos: index.photo.map(([half], k) => ({ half, map: maps[k] as THREE.Texture })) };
+  const index: Index = await (await read("index-4.json")).json();
+  const [ground, houses, canopy, ways, ...maps] = await Promise.all([unzip("ground.bin"), unzip("houses-4.bin"), picture(index.canopy[1], true), picture(index.ways[1], true), ...index.photo.map(([, name]) => picture(name))] as const);
+  return { heights: heightsOf(ground, index.ground), houses: housesOf(houses, index.houses), sectors: index.sectors, canopy: { half: index.canopy[0], map: canopy }, ways: { half: index.ways[0], map: ways }, photos: index.photo.map(([half], k) => ({ half, map: maps[k] as THREE.Texture })) };
 };

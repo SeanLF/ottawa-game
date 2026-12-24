@@ -60,3 +60,9 @@ export const roadway = (ways: number[][], cell = 32) => {
   }
   return (x: number, y: number, room: number): boolean => (grid.get(`${Math.floor(x / cell)},${Math.floor(y / cell)}`) ?? []).some(([ax, ay, bx, by, half]) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * t, y - ay - dy * t) < half + room; });
 };
+export const along = (at: ArrayLike<number>, far: ArrayLike<number>, s: number): [x: number, y: number, dx: number, dy: number] => {
+  let k = 1;
+  while (k < far.length - 1 && far[k] < s) k += 1;
+  const l = far[k] - far[k - 1] || 1, dx = (at[k * 2] - at[k * 2 - 2]) / l, dy = (at[k * 2 + 1] - at[k * 2 - 1]) / l, t = Math.max(0, Math.min(l, s - far[k - 1]));
+  return [at[k * 2 - 2] + dx * t, at[k * 2 - 1] + dy * t, dx, dy];
+};

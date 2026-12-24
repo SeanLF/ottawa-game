@@ -2,18 +2,33 @@ import type * as THREE from "three";
 import { banks } from "./banks";
 import type { Terrain } from "./city/terrain";
 import { me, uni } from "./core";
+import { type Around, rounds } from "./rounds";
 import { streets } from "./slush";
+import { warmth } from "./warmth";
 import rules from "./winter.json";
 
-export const winter = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, land: Terrain) => {
-  let roads: Awaited<ReturnType<typeof streets>> | null = null, heaps: ReturnType<typeof banks> | null = null, asked = false, count = 0;
+type Streets = Awaited<ReturnType<typeof streets>>;
+export const winter = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, land: Terrain, around: Pick<Around, "deck" | "people">) => {
+  let roads: Streets | null = null, heaps: ReturnType<typeof banks> | null = null, small: Awaited<ReturnType<typeof rounds>> | null = null, steam: ReturnType<typeof warmth> | null = null, asked = false, count = 0;
+  const start = async () => {
+    const r = roads = await streets(renderer);
+    heaps = banks(scene, land, r.net, r.feet);
+    steam = warmth(scene);
+    small = await rounds(scene, r.feet, r.net.ways, { ...around, land, sweep: r.sweep });
+  };
   return {
-    swept: (...one: Parameters<Awaited<ReturnType<typeof streets>>["sweep"]>) => roads?.sweep(...one),
+    swept: (...one: Parameters<Streets["sweep"]>) => roads?.sweep(...one),
     heaps: () => heaps,
-    step: (snow: number) => {
-      if (snow <= rules.least) return;
-      if (!asked) { asked = true; streets(renderer).then((r) => { roads = r; heaps = banks(scene, land, r.net, r.feet); }).catch((e) => { console.warn("no winter streets", String(e)); }); }
+    small: () => small?.boxes() ?? [],
+    posts: (x: number, y: number) => small?.posts(x, y) ?? [],
+    step: (snow: number, dt: number) => {
+      const floor = around.deck(me.x, me.y) ?? land.height(me.x, me.y);
+      if (floor !== null) uni.uFloor.value += (floor - uni.uFloor.value) * (Math.abs(floor - uni.uFloor.value) > 3 ? 1 : Math.min(1, dt * 4));
+      steam?.(snow);
+      if (snow <= rules.least) { small?.step(dt, snow); return; }
+      if (!asked) { asked = true; start().catch((e) => { console.warn("winter is not complete", String(e)); }); }
       roads?.step(me.x, me.y, uni.uT.value);
+      small?.step(dt, snow);
       count += 1;
       if (count % 2) heaps?.step();
     },

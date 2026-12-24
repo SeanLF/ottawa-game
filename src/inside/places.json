@@ -1,0 +1,29 @@
+{
+  "kit": [
+    { "id": "stage", "file": "/models/kit/placed-stage-near.glb", "size": [4.07, 2.75, 2.52], "against": "middle", "for": [] },
+    { "id": "stall_orchard", "file": "/models/kit/placed-stall_orchard-near.glb", "size": [3.44, 2.88, 3.1], "against": "middle", "for": [] },
+    { "id": "stall_flowers", "file": "/models/kit/placed-stall_flowers-near.glb", "size": [3.44, 2.88, 3.1], "against": "middle", "for": [] },
+    { "id": "stall_bakery", "file": "/models/kit/placed-stall_bakery-near.glb", "size": [3.44, 2.88, 3.1], "against": "middle", "for": [] },
+    { "id": "stall_corn", "file": "/models/kit/placed-stall_corn-near.glb", "size": [3.44, 2.88, 3.1], "against": "middle", "for": [] }
+  ],
+  "kits": {
+    "clothes": { "group": "clothes", "goods": ["shelf_clothes", "shelf_shoes", "rail", "rail_coats", "folded", "mannequin_knit", "mannequin_coat", "till"] },
+    "sewing": { "group": "tech", "goods": ["shelf_clothes", "sewing", "folded", "mannequin_knit", "till"] },
+    "workshop": { "group": "tech", "goods": ["shelf_tools", "workbench", "till"] },
+    "reading": { "group": "home", "goods": ["shelf_books", "armchair", "sofa", "long_table", "fern"] },
+    "making": { "group": "home", "goods": ["shelf_home", "shelf_tools", "long_table", "workbench"] },
+    "kitchen": { "group": "food", "goods": ["kitchen", "long_table", "fern", "food_counter"] },
+    "cafe": { "group": "food", "goods": ["shelf_goods", "kitchen", "food_table", "food_counter", "till", "fern"] },
+    "market": { "group": "market", "goods": ["shelf_goods", "stall_orchard", "stall_flowers", "stall_bakery", "stall_corn", "till"] },
+    "garden": { "group": "sport", "goods": ["shelf_tools", "bed", "tree", "fern", "bench"] },
+    "play": { "group": "sport", "goods": ["steps", "playhouse", "shelf_home", "fern"] },
+    "stage": { "group": "sport", "goods": ["steps", "stage", "tree"] },
+    "care": { "group": "beauty", "goods": ["shelf_beauty", "armchair", "glass_counter", "fern", "till"] },
+    "lending": { "group": "service", "goods": ["shelf_tools", "shelf_shoes", "shelf_home", "folded", "till"] },
+    "help": { "group": "service", "goods": ["shelf_books", "sofa", "till", "fern"] }
+  },
+  "places": [
+    ["Winter greenhouse", "garden", 900], ["Market hall", "market", 900], ["Theatre", "stage", 900], ["Playground", "play", 700], ["Indoor orchard", "garden", 900], ["Clothes library", "clothes", 700], ["Community kitchen", "kitchen", 700], ["City library", "reading", 700], ["Tool library", "workshop", 500], ["Climbing hall", "play", 500], ["Farm stalls", "market", 500], ["Concert hall", "stage", 500], ["Bicycle workshop", "workshop", 350], ["Food hall", "kitchen", 500], ["Furniture library", "making", 350], ["Swimming gear and skates", "lending", 300], ["Herb garden", "garden", 300],
+    ["Bakery", "cafe", 0], ["Repair workshop", "workshop", 0], ["Reading room", "reading", 0], ["Mending room", "sewing", 0], ["Shared kitchen", "kitchen", 0], ["Toy library", "making", 0], ["Seed library", "garden", 0], ["Tea room", "cafe", 0], ["Pottery", "making", 0], ["Coat library", "clothes", 0], ["Radio workshop", "workshop", 0], ["Day care", "play", 0], ["Soup kitchen", "kitchen", 0], ["Barber", "care", 0], ["Ski and skate lending", "lending", 0], ["Art studio", "making", 0], ["Bulk shop", "market", 0], ["Music room", "reading", 0], ["Weaving room", "sewing", 0], ["Clinic", "care", 0], ["Pizza oven", "cafe", 0], ["Wood workshop", "workshop", 0], ["Games room", "reading", 0], ["Fern house", "garden", 0], ["Shoe repair", "workshop", 0], ["Post office", "help", 0], ["Children's clothes", "clothes", 0], ["Noodle kitchen", "kitchen", 0], ["Print workshop", "making", 0], ["Bath house", "care", 0], ["Sled library", "lending", 0], ["Tailor", "sewing", 0], ["Quiet room", "reading", 0], ["Cheese and bread", "cafe", 0], ["Clock repair", "workshop", 0], ["Mushroom room", "garden", 0], ["Costume library", "clothes", 0], ["Breakfast room", "cafe", 0], ["Help desk", "help", 0], ["Bookbinding", "making", 0], ["Homework room", "reading", 0], ["Juice press", "cafe", 0], ["Phone repair", "workshop", 0], ["Dye room", "sewing", 0], ["Flower room", "garden", 0], ["Camping library", "lending", 0], ["Massage", "care", 0], ["Lamp workshop", "workshop", 0], ["Dumpling kitchen", "kitchen", 0], ["Language tables", "reading", 0], ["Knitting room", "sewing", 0], ["Party library", "lending", 0], ["Lost and found", "help", 0], ["Spice shop", "market", 0], ["Hat library", "clothes", 0], ["Writing room", "reading", 0], ["Instrument library", "lending", 0], ["Pancake kitchen", "kitchen", 0], ["Photo workshop", "making", 0], ["Work clothes", "clothes", 0], ["Baby library", "lending", 0], ["Map room", "reading", 0], ["Dentist", "care", 0], ["Pickle kitchen", "kitchen", 0], ["Glass workshop", "making", 0], ["Snowshoe lending", "lending", 0], ["Curry kitchen", "kitchen", 0], ["Swap room", "clothes", 0], ["Chess room", "reading", 0], ["Plant clinic", "garden", 0], ["Coffee roaster", "cafe", 0], ["Leather workshop", "workshop", 0], ["Newcomers' desk", "help", 0]
+  ]
+}
