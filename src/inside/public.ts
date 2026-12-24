@@ -1,7 +1,7 @@
 import type * as THREE from "three";
 import { company } from "../bodies";
 import type { Put } from "./furnish";
-import { type Guest, guests, riders } from "./guests";
+import { type Guest, placing, riders } from "./guests";
 import { due, met, type Island, type Mover, playing, where } from "./islands";
 import type { Plan } from "./plan";
 import { world } from "../world";
@@ -15,7 +15,7 @@ export const visitors = async (scene: THREE.Scene) => {
   return function* (plan: Plan, puts: readonly Put[], isles: readonly Island[], ready: (p: Public) => void): Work {
     const all: (Guest & { kind: number; own: number; size: number; moves: number[] })[] = [], on = riders(plan).map((r, k) => ({ ...r, kind: (k * 7) % grown, own: k * 53 + 9, moves: act((k * 7) % grown, r.act, k) }));
     for (const s of plan.stories) {
-      for (const g of [...guests(s, puts, plan), ...isles.filter((i) => i.z === s.floor).flatMap(met)]) { const k = all.length, kind = g.who && everybody.length > grown ? grown + (k % (everybody.length - grown)) : (k * 11 + (k % 3)) % grown; all.push({ ...g, kind, own: (k * 97) % 4096, size: 0.94 + ((k * 31) % 10) / 100, moves: act(kind, g.act, k) }); }
+      for (const g of [...(yield* placing(s, puts, plan)), ...isles.filter((i) => i.z === s.floor).flatMap(met)]) { const k = all.length, kind = g.who && everybody.length > grown ? grown + (k % (everybody.length - grown)) : (k * 11 + (k % 3)) % grown; all.push({ ...g, kind, own: (k * 97) % 4096, size: 0.94 + ((k * 31) % 10) / 100, moves: act(kind, g.act, k) }); }
       yield "more";
     }
     const round = everybody.length > grown ? isles.flatMap((i) => playing(i).map((m: Mover, k) => { const kind = grown + (k % (everybody.length - grown)); return { m, i, kind, own: k * 131 + Math.round(i.x), size: 0.8 + (k % 3) * 0.08, moves: m.legs.map((l) => act(kind, l.act, k)) }; })) : [];

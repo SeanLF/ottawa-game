@@ -9,8 +9,8 @@ const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => { const dx = b
 const SEATS: Record<string, { spots: [a: number, b: number, turn?: number][]; often: number }> = { long_table: { spots: [-1.15, -0.4, 0.35, 1.1].flatMap((a): [number, number, number][] => [[a, 0.76, Math.PI], [a, -0.76, 0]]), often: 0.55 }, sewing: { spots: [[-0.42, 0.62, Math.PI]], often: 0.7 }, steps: { spots: [[-0.9, 0.38], [-0.2, 0.38], [0.7, 0.38]], often: 0.4 }, tree_big: { spots: [0.3, 1.4, 2.7, 4.1, 5.3].map((a): [number, number, number] => [Math.sin(a) * 1.6, Math.cos(a) * 1.6, a * -1]), often: 0.4 }, bench: { spots: [[-0.6, 0], [0, 0], [0.6, 0]], often: 0.5 }, sofa: { spots: [[-0.4, 0.05], [0.4, 0.05]], often: 0.55 }, armchair: { spots: [[0, 0.05]], often: 0.55 } };
 const busy = (r: Room) => (r.group === "food" ? 0.8 : r.group === "market" ? 0.6 : 0.35);
 
-/** Everybody in the halls who is not walking: on seats, at the till, in line, at the shelves, before the windows. */
-export const guests = (s: Story, puts: readonly Put[], plan: Plan, seed = s.level + 1): Guest[] => {
+/** Everybody in the halls who is not walking: on seats, at the till, in line, at the shelves, before the windows. Pauses after each room. */
+export function* placing(s: Story, puts: readonly Put[], plan: Plan, seed = s.level + 1): Generator<"more", Guest[]> {
   const chance = lots(seed * 5381 + 29), out: Guest[] = [], here = puts.filter((p) => Math.abs(p.z - s.floor) < 1.5), hard = [...s.walls, ...s.rails, ...s.rooms.flatMap((r) => (r.shut ? r.front : [...r.solid, ...r.glass]))];
   const free = (x: number, y: number, gap = BODY + 0.12, but?: Put) => hard.every((w) => near(w, x, y) > gap) && here.every((p) => p === but || Math.hypot(p.x - x, p.y - y) > p.r + gap - 0.05) && out.every((g) => Math.hypot(g.x - x, g.y - y) > 0.55) && !plan.ramps.some((r) => near([...r.low, ...r.high], x, y) < plan.half + 0.9);
   const add = (x: number, y: number, face: number, act: Guest["act"]) => { out.push({ x, y, z: s.floor, face, act, r: BODY }); };
@@ -19,6 +19,7 @@ export const guests = (s: Story, puts: readonly Put[], plan: Plan, seed = s.leve
     const seat = SEATS[p.id];
     if (seat) for (const [a, b, turn = 0] of seat.spots) if (chance() < seat.often) { const [x, y] = from(p, a * (p.size ?? 1), b * (p.size ?? 1)); add(x, y, p.turn + turn, "sit"); }
     if (WORK.has(p.id) && chance() < 0.55) { const [x, y] = from(p, (chance() - 0.5) * 0.8, -0.78); if (free(x, y, 0.2, p)) add(x, y, p.turn, chance() < 0.7 ? "phone" : "hear"); }
+    if (WORK.has(p.id)) yield "more";
     if (p.id === "food_table" && chance() < 0.7) for (const a of ROUND) if (chance() < 0.6) { const [x, y] = from(p, Math.sin(a) * CHAIR, Math.cos(a) * CHAIR); add(x, y, Math.atan2(p.y - y, p.x - x), "sit"); }
   }
   for (const r of s.rooms) {
@@ -46,9 +47,11 @@ export const guests = (s: Story, puts: readonly Put[], plan: Plan, seed = s.leve
         if (act < 0.35 && on(s.plates, mx, my) && free(mx, my, 0.5)) { out[out.length - 1].act = "hear"; out[out.length - 1].face = face - 0.7 * side; add(mx, my, face + 0.7 * side, "talk"); }
       }
     }
+    yield "more";
   }
   return out;
-};
+}
+export const guests = (...of: Parameters<typeof placing>): Guest[] => { const work = placing(...of); for (;;) { const { done, value } = work.next(); if (done) return value; } };
 /** People on the escalators: alone or in pairs, by the rail, turned to each other, looking down or around. */
 export const riders = (plan: Plan): Rider[] => {
   const chance = lots(4711), out: Rider[] = [];
