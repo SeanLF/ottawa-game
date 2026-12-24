@@ -4,8 +4,8 @@ import { block, face, heap, raise, sheet } from "./masonry";
 import { slush } from "./slush";
 
 interface Road { line: [number, number, number][]; wide: number; lanes: number; way: string }
-export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][] }
-const THICK = 1.15, top = patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying float vRim; varying vec2 vAt; varying float vDream; float glaze = 0.95;${slush}`, {
+export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number][] }
+const THICK = 1.15, CAP = 0.9, top = patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying float vRim; varying vec2 vAt; varying float vDream; float glaze = 0.95;${slush}`, {
   color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.235, 0.23, 0.225) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
 vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.43, 0.42, 0.39) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.17), joint * 0.6);
 float soft = fwidth(vRim) + 0.02, walk = 1.0 - smoothstep(2.5 - soft, 2.5 + soft, vRim), kerb = walk * smoothstep(2.3 - soft, 2.3 + soft, vRim); vec3 now = mix(mix(tar, pave, walk), vec3(0.52, 0.51, 0.48), kerb);
@@ -15,6 +15,11 @@ if (uSeason.x > 0.1) { Ice ice = iceOn(vAt, tar, vRim - 2.5); float icy = (1.0 -
   roughnessmap_fragment: "roughnessFactor = glaze;",
 }), line = patch(new THREE.MeshStandardMaterial({ roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "line", "varying float vDream;", "vDream = dreamAt(vec2(position.x, -position.z));", "varying float vDream;", { color_fragment: "if (vDream > 0.4) discard; diffuseColor.rgb = vec3(0.76);" });
 const all: { box: [number, number, number, number]; rings: Deck["rings"]; grid: Deck["grid"] }[] = [];
+export const lay = (d: Deck) => {
+  if (d.closed) return;
+  const xs = d.rings[0].map((p) => p[0]), ys = d.rings[0].map((p) => p[1]);
+  all.push({ box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], rings: d.rings, grid: d.grid });
+};
 export const holds = (rings: Deck["rings"], x: number, y: number) => {
   let inside = false;
   for (const r of rings) for (let k = 1; k < r.length; k += 1) { const [ax, ay] = r[k - 1], [bx, by] = r[k]; if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside; }
@@ -67,7 +72,7 @@ const hall = (scene: THREE.Object3D, d: Deck) => {
 };
 export const deck = (scene: THREE.Object3D, d: Deck) => {
   if (d.closed) { hall(scene, d); return; }
-  const group = new THREE.Group(), walls = heap(), marks: number[] = [], order: number[] = [], kind = d.dry ? 1 : 0, ring = d.rings[0], xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]), road = d.roads.some((r) => r.lanes > 0);
+  const group = new THREE.Group(), walls = heap(), marks: number[] = [], order: number[] = [], kind = d.dry ? 1 : 0, road = d.roads.some((r) => r.lanes > 0);
   group.add(sheet(d.v, d.t, 4, "rim", top));
   const under = [...d.v];
   for (let k = 2; k < under.length; k += 4) under[k] -= THICK;
@@ -97,15 +102,11 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
         far += l;
       }
     }
-    let far = 0, last = 0;
-    for (let k = 1; k < r.line.length - 1; k += 1) {
-      const [x, y, z] = r.line[k], [px, py] = r.line[k - 1];
-      far += Math.hypot(x - px, y - py);
-      if (far - last < 26) continue;
-      last = far;
-      const dx = (r.line[k + 1][0] - px), dy = (r.line[k + 1][1] - py), l = Math.hypot(dx, dy) || 1, near = ring.reduce((a, p) => (Math.hypot(p[0] - x, p[1] - y) < Math.hypot(a[0] - x, a[1] - y) ? p : a), ring[0]), floor = near[3];
-      if (z - floor > 4) for (const s of [-0.34, 0.34]) block(walls, [x - dy / l * r.wide * s - dx / l * 0.6, y + dx / l * r.wide * s - dy / l * 0.6, floor - 2], [x - dy / l * r.wide * s + dx / l * 0.6, y + dx / l * r.wide * s + dy / l * 0.6, floor - 2], 1.2, z - floor + 2 - THICK, kind, -99);
-    }
+  }
+  for (const [x, y, ex, ey, wide, high, low] of d.piers ?? []) {
+    const cap = high - THICK - CAP, across = (s: number, z: number, long = 0): [number, number, number] => [x - ey * wide * s + ex * long, y + ex * wide * s + ey * long, z];
+    block(walls, across(-0.45, cap), across(0.45, cap), 1.3, CAP, kind, -99);
+    for (const s of [-0.32, 0.32]) block(walls, across(s, low - 2, -0.55), across(s, low - 2, 0.55), 1.1, cap - low + 2, kind, -99);
   }
   group.add(raise(walls));
   if (marks.length) {
@@ -119,5 +120,4 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
   }
   if (d.truss.length) group.add(steel(d.truss));
   scene.add(group);
-  all.push({ box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], rings: d.rings, grid: d.grid });
 };
