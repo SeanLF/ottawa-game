@@ -1,7 +1,7 @@
 import { buildFromPolygon } from "@matthewjacobson/str8";
 import earcut from "earcut";
 import { hash, low, plots, styleAt } from "./compose.ts";
-import { type Field, field } from "./field.ts";
+import { type Field, field, heightIn } from "./field.ts";
 import { area, boxed, gap, keep, largest, outlines, type Point, type Rings, tidy, within, runs, shut } from "./polygon.ts";
 
 export const LOOK = { shingle: 0, deck: 1, board: 2, trim: 3, panel: 4 } as const;
@@ -236,6 +236,15 @@ const spanned = (d: Draft, k: Float32Array, all: Known[], styles: Ask["styles"])
   return { ax, ay, bx, by, wide, base, from, to: top, seed };
 };
 const box = (ring: Point[]) => [Math.min(...ring.map((p) => p[0])), Math.min(...ring.map((p) => p[1])), Math.max(...ring.map((p) => p[0])), Math.max(...ring.map((p) => p[1]))];
+/** No wall stands above the roof next to it: splinters in the map data that belong to no roof go, and the rest ends where the roof is. */
+const trim = (W: Float32Array, tops: Float32Array, roof: Field, skip: Uint8Array) => {
+  for (let k = 0; k < W.length; k += 8) {
+    const [ax, ay, bx, by, from, , base, own] = W.subarray(k, k + 8), l = Math.hypot(bx - ax, by - ay), nx = (0.3 * (by - ay)) / l, ny = (0.3 * (ax - bx)) / l;
+    if (skip[own] || !tops[k / 8] || l < 0.05) continue;
+    const beside = [0.2, 0.5, 0.8].map((t) => { const x = ax + (bx - ax) * t, y = ay + (by - ay) * t; return Math.max(heightIn(roof, x + nx, y + ny) ?? -Infinity, heightIn(roof, x - nx, y - ny) ?? -Infinity) - base; }), line = Math.min(...beside);
+    if (tops[k / 8] > line + 0.3) tops[k / 8] = line > low(from) + 0.1 ? line : 0;
+  }
+};
 export const plan = (ask: Ask): Plan => {
   const { roofs: R, walls: W, seeds, styles } = ask, d = new Draft(), gables: Gable[] = [], tops = new Float32Array(W.length / 8), covered = new Uint8Array(W.length / 8), today: number[] = [], mids = Array.from(seeds, () => [0, 0, 0]), rows: Row[][] = Array.from(seeds, () => []), sheets: Map<number, number[][]>[] = Array.from(seeds, () => new Map());
   let failed = 0;
@@ -310,6 +319,7 @@ export const plan = (ask: Ask): Plan => {
       from = to;
     }
   });
+  trim(W, tops, field(d.tops), ask.skip);
   const edges = W.slice(), links: Link[] = [];
   for (let k = 0; k < edges.length; k += 8) {
     edges[k + 4] = low(edges[k + 4]);

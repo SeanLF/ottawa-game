@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { init } from "@matthewjacobson/str8";
 import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from "three";
 import { hash, low } from "./compose.ts";
-import { heightIn } from "./field.ts";
+import { field, heightIn } from "./field.ts";
 import { gap, outlines, type Point, within } from "./polygon.ts";
 import { type Ask, LOOK, plan, type Plan } from "./roofplan.ts";
 
@@ -46,6 +46,23 @@ test("you stand exactly on the highest thing drawn", () => {
     }
   }
   assert.ok(checked > 400, `only ${checked} spots`);
+});
+test("a triangle without a width is no floor", () => {
+  const flat = [0, 0, 5, 9, 0, 5, 0, 9, 5];
+  assert.equal(heightIn(field([...flat, 1, 1, 9, 1, 1, 9, 3, 1, 9]), 2, 2), 5);
+});
+test("no wall stands above the roof next to it, a landmark keeps its walls", () => {
+  for (const a of asks) {
+    const [ax, ay, , , , , base] = a.walls, splinter = [ax + 500, ay, ax + 501, ay, 0, 24, base, 0], shard = [...splinter.slice(0, 7), a.seeds.length], walls = new Float32Array([...a.walls, ...splinter, ...shard]), skip = new Uint8Array([...a.skip, 1]), p = plan({ ...a, walls, seeds: Float64Array.from([...a.seeds, 7]), skip });
+    assert.equal(p.edges[walls.length - 8 + 4 - 8], 1e4);
+    assert.ok(p.edges[walls.length - 8 + 5] > 13);
+    for (let k = 0; k < a.walls.length; k += 8) {
+      const [wx, wy, ex, ey, from, to, foot] = p.edges.subarray(k, k + 8), l = Math.hypot(ex - wx, ey - wy);
+      if (from > 9000 || l < 0.6) continue;
+      const x = (wx + ex) / 2, y = (wy + ey) / 2, nx = (0.3 * (ey - wy)) / l, ny = (0.3 * (wx - ex)) / l, z = Math.max(heightIn(p.dream, x + nx, y + ny) ?? -1e3, heightIn(p.dream, x - nx, y - ny) ?? -1e3);
+      assert.ok(foot + to < z + 0.31, `the wall at ${x.toFixed(1)},${y.toFixed(1)} ends ${(foot + to - z).toFixed(1)} m above the roof`);
+    }
+  }
 });
 test("a roof never has a second roof through it", () => {
   for (const [a, p] of made) {
