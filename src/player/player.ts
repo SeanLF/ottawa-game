@@ -80,7 +80,7 @@ export const player = ({ blocks, land, camera, mall, rides }: Ways) => {
     if (within > STUCK) { within = 0; go(...clearSpot(me.x, me.y)); }
   };
   const floor = (room: Inside | null): number => {
-    if (room) return trip?.z0 !== undefined && trip.z1 !== undefined ? trip.z0 + (trip.z1 - trip.z0) * trip.t : room.ground(me.x, me.y, eye ?? room.walk.story(me.indoors).floor) ?? eye ?? 0;
+    if (room) return trip?.z0 !== undefined && trip.z1 !== undefined ? trip.z0 + (trip.z1 - trip.z0) * trip.t : room.ground(me.x, me.y, eye ?? room.walk.story(me.indoors ?? 0).floor) ?? eye ?? 0;
     const ground = height(me.x, me.y) ?? eye ?? 70, deck = deckAt(me.x, me.y);
     return deck !== null && (eye === null || eye + me.lift > deck - 2.5) ? Math.max(ground, deck) : ground;
   };
