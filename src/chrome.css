@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @custom-variant touch (@media (hover: none));
+@custom-variant slim (@media (max-width: 767px) and (orientation: portrait));
+@custom-variant low (@media (max-height: 500px) and (orientation: landscape));
 @custom-variant data-selected (&:where([data-selected="true"]));
 @custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
 @custom-variant data-vertical (&:where([data-orientation="vertical"]));
@@ -76,6 +78,10 @@
 }
 @layer components {
   #view { width: 100vw; height: 100dvh; cursor: grab; touch-action: none; }
+  #veil { position: fixed; inset: 0; pointer-events: none; background: var(--veil, linear-gradient(#7fb0d8, #d9e4ea 57%, #6b7173 72%)); transition: opacity .5s var(--ease-sheet), visibility .5s; }
+  [data-ready] #veil { opacity: 0; visibility: hidden; }
+  .chart .maplibregl-canvas { opacity: 0; transition: opacity .3s var(--ease-sheet); }
+  .chart[data-drawn] .maplibregl-canvas { opacity: 1; }
   #view:active, .chart .maplibregl-canvas-container:active { cursor: grabbing; }
   .pin { width: 96px; height: 96px; pointer-events: none; }
   .pin circle { fill: var(--ring); stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 1px 1.5px #0005); }

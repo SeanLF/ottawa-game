@@ -4,9 +4,12 @@ import type { Terrain } from "../city/terrain";
 import { CELL, name } from "../core";
 import type { Hit } from "../cursor";
 import { deckAt } from "../decks";
+import { type Ground, upright } from "./disc";
 
 const FAR = 900;
-export const aimer = (blocks: Map<string, Block>, { height, roof }: Terrain, camera: THREE.PerspectiveCamera) => {
+export const flooring = ({ height }: Terrain): Ground => (x, y, near) => { const h = height(x, y), d = deckAt(x, y); return d !== null && (h === null || Math.abs(d - near) < Math.abs(h - near)) ? d : h ?? near; };
+export const aimer = (blocks: Map<string, Block>, land: Terrain, camera: THREE.PerspectiveCamera) => {
+  const { height, roof } = land, floor = flooring(land);
   const wall = (from: THREE.Vector3, way: THREE.Vector3, near: number, far: number): { t: number; n: [number, number] } | null => {
     const mx = from.x + (way.x * (near + far)) / 2, my = -(from.z + (way.z * (near + far)) / 2), i = Math.floor(mx / CELL), j = Math.floor(my / CELL), vx = way.x, vy = -way.z, ox = from.x, oy = -from.z;
     let best = far, n: [number, number] | null = null;
@@ -24,6 +27,12 @@ export const aimer = (blocks: Map<string, Block>, { height, roof }: Terrain, cam
     }
     return n && { t: best, n };
   };
+  const lean = (x: number, y: number): [number, number, number] => {
+    const here = roof(x, y), around = [[-0.5, 0], [0.5, 0], [0, -0.5], [0, 0.5]].map(([a, b]) => roof(x + a, y + b));
+    if (around.some((z) => Math.abs(z - here) > 0.7)) return [0, 1, 0];
+    const n = new THREE.Vector3(around[0] - around[1], 1, around[3] - around[2]).normalize();
+    return [n.x, n.y, n.z];
+  };
   const hit = (px: number, py: number): Hit | null => {
     const v = new THREE.Vector3((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2, 0.5).unproject(camera).sub(camera.position).normalize(), at = (t: number): [number, number, number] => [camera.position.x + v.x * t, -(camera.position.z + v.z * t), camera.position.y + v.y * t];
     const meets = (t: number) => {
@@ -40,12 +49,11 @@ export const aimer = (blocks: Map<string, Block>, { height, roof }: Terrain, cam
     const [x, y, z] = at(was);
     if (what === "house") {
       const [ix, iy] = at(t + 0.3), h = height(ix, iy) ?? 0;
-      if (roof(x, y) > 0 && z - h >= roof(x, y) - 0.4) return { x, y, z, kind: "roof", normal: [0, 1, 0], far: was };
+      if (roof(x, y) > 0 && z - h >= roof(x, y) - 0.4) return { x, y, z, kind: "roof", normal: lean(x, y), far: was };
       const w = wall(camera.position, v, Math.max(0.2, was - 5), t + 6), n = w?.n ?? [-v.x, v.z], l = Math.hypot(...n) || 1, [wx, wy, wz] = at(w?.t ?? was);
       return { x: wx, y: wy, z: wz, kind: "wall", normal: [n[0] / l, 0, -n[1] / l], far: w?.t ?? was };
     }
-    const g = (a: number, b: number) => deckAt(a, b) ?? height(a, b) ?? z, n = new THREE.Vector3(g(x - 0.7, y) - g(x + 0.7, y), 1.4, g(x, y + 0.7) - g(x, y - 0.7)).normalize();
-    return { x, y, z, kind: "ground", normal: [n.x, n.y, n.z], far: was };
+    return { x, y, z, kind: "ground", normal: upright(floor, x, y, z), far: was };
   };
   return { hit, wall };
 };

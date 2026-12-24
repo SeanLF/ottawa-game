@@ -13,7 +13,7 @@ type Gate = NonNullable<ReturnType<Inside["door"]>>;
 interface Trip { x0: number; y0: number; l0: number; x: number; y: number; l1: number; t: number; long: number; arc: number; look0: number; tilt0: number; face: number | null; gate: Gate | null; z0?: number; z1?: number }
 interface More { lift?: number; face?: number; gate?: Gate }
 interface Ways { blocks: Map<string, Block>; land: Terrain; camera: THREE.PerspectiveCamera; mall: () => Inside | null; rides: () => Iterable<Box> }
-const PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6;
+const PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3;
 export type Player = ReturnType<typeof player>;
 export const player = ({ blocks, land, camera, mall, rides }: Ways) => {
   const { at: blockAt, height, solid, roof, above, posts, clearSpot } = land;
@@ -80,7 +80,7 @@ export const player = ({ blocks, land, camera, mall, rides }: Ways) => {
     if (within > STUCK) { within = 0; go(...clearSpot(me.x, me.y)); }
   };
   const floor = (room: Inside | null): number => {
-    if (room) return trip?.z0 !== undefined && trip.z1 !== undefined ? trip.z0 + (trip.z1 - trip.z0) * trip.t : room.ground(me.x, me.y, eye ?? room.walk.story(me.indoors).floor) ?? eye ?? 0;
+    if (room) return trip?.z0 !== undefined && trip.z1 !== undefined ? trip.z0 + (trip.z1 - trip.z0) * trip.t : room.ground(me.x, me.y, eye ?? room.walk.story(me.indoors ?? 0).floor) ?? eye ?? 0;
     const ground = height(me.x, me.y) ?? eye ?? 70, deck = deckAt(me.x, me.y);
     return deck !== null && (eye === null || eye + me.lift > deck - 2.5) ? Math.max(ground, deck) : ground;
   };
@@ -99,9 +99,11 @@ export const player = ({ blocks, land, camera, mall, rides }: Ways) => {
     me.lift = room ? 0 : THREE.MathUtils.clamp(me.lift + up * (10 + me.lift * 0.5) * dt, 0, HIGH);
     if (room && slide) { const k = Math.sign(slide) * Math.min(Math.abs(slide), 6 * dt); slide = Math.abs(slide) > 0.01 ? slide - k : 0; ahead += k / Math.max(pace, 0.001); }
     const c = Math.cos(me.look), s = Math.sin(me.look), mx = (c * ahead + s * right) * pace, my = (s * ahead - c * right) * pace, ox = me.x, oy = me.y;
-    const free = (a: number, b: number) => room ? room.ground(a, b, eye ?? 0) !== null : !!blockAt(a, b) && (![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => roof(a + i, b + j) > me.lift) || roof(me.x, me.y) > me.lift);
+    const perch = !room && !trip && me.lift > 2.5 && Math.abs(me.lift - roof(ox, oy) - STAND) < 0.5, climb = perch ? 0.9 : 0;
+    const free = (a: number, b: number) => room ? room.ground(a, b, eye ?? 0) !== null : !!blockAt(a, b) && (![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => roof(a + i, b + j) > me.lift + climb) || roof(me.x, me.y) > me.lift);
     if (free(me.x + mx, me.y)) me.x += mx;
     if (free(me.x, me.y + my)) me.y += my;
+    if (perch && (me.x !== ox || me.y !== oy)) { const z = roof(me.x, me.y) + STAND; if (Math.abs(z - me.lift) < 1.6) me.lift = z; }
     if (dt) { vx += ((me.x - ox) / dt - vx) * 0.1; vy += ((me.y - oy) / dt - vy) * 0.1; }
     ride(dt, going);
     bump(dt, room, ox, oy);

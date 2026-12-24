@@ -1,0 +1,103 @@
+import * as THREE from "three";
+import { FORGET, me } from "../core";
+import { farFrom, type Spot } from "../reach";
+import { uSeason } from "../season";
+import { covering, type Node, WORLD } from "./cover";
+import { FIELDS, files, type Sector } from "./files";
+import { looks, uCells, uThin } from "./look";
+
+interface Drawn { i: number; j: number; haveAir: { value: number } }
+const GRID = 8, CELLS = 128, MOST = 6000, STRIDE = 12, OPENING = 2.5, CLEAR = 27000, SNOWY = 11000, PIXEL = 0.0011, STREET = 12, STEPS = [3, 6, 12, 24];
+const patchOf = (): THREE.InstancedBufferGeometry => {
+  const at: number[] = [], index: number[] = [], n = GRID + 1, rim: number[] = [];
+  for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) at.push(x / GRID, y / GRID, 0);
+  for (let y = 0; y < GRID; y += 1) for (let x = 0; x < GRID; x += 1) { const o = y * n + x; index.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
+  for (let k = 0; k < GRID; k += 1) rim.push(k);
+  for (let k = 0; k < GRID; k += 1) rim.push(k * n + GRID);
+  for (let k = GRID; k > 0; k -= 1) rim.push(GRID * n + k);
+  for (let k = GRID; k > 0; k -= 1) rim.push(k * n);
+  const low = at.length / 3;
+  for (const o of rim) at.push(at[o * 3], at[o * 3 + 1], 1);
+  rim.forEach((a, k) => { const m = (k + 1) % rim.length; index.push(a, low + k, low + m, a, low + m, rim[m]); });
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(at.map((_, k) => (k % 3 === 1 ? 1 : 0)), 3));
+  g.setIndex(index);
+  return g;
+};
+const boxOf = (): THREE.BufferGeometry => {
+  const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), { position, normal } = box.attributes, seen = [...Array(position.count).keys()].filter((k) => normal.getX(k) + normal.getY(k) + normal.getZ(k) > 0.5), out = new THREE.BufferGeometry();
+  for (const [name, a] of [["position", position], ["normal", normal]] as const) out.setAttribute(name, new THREE.Float32BufferAttribute(seen.flatMap((k) => [a.getX(k), a.getY(k), a.getZ(k)]), 3));
+  return out.setIndex([0, 4, 8].flatMap((o) => [o, o + 2, o + 1, o + 2, o + 3, o + 1]));
+};
+const sectorOf = ([x0, y0, x1, y1, z0, z1, start, count]: Sector, all: Float32Array, box: THREE.BufferGeometry): THREE.InstancedBufferGeometry => {
+  const g = new THREE.InstancedBufferGeometry(), data = new THREE.InstancedInterleavedBuffer(all.slice(start * FIELDS, (start + count) * FIELDS), FIELDS);
+  for (const name of ["position", "normal"]) g.setAttribute(name, box.attributes[name]);
+  g.setIndex(box.index);
+  ["spot", "tall", "turn"].forEach((name, k) => g.setAttribute(name, new THREE.InterleavedBufferAttribute(data, 4, k * 4)));
+  g.instanceCount = count;
+  g.boundingBox = new THREE.Box3(new THREE.Vector3(x0, z0, -y1), new THREE.Vector3(x1, z1, -y0));
+  g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
+  return g;
+};
+
+export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer) => {
+  const got = await files(), { ground, house } = looks(got), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
+  for (const c of [...got.heights, ...got.photos]) { renderer.initTexture(c.map); await new Promise(requestAnimationFrame); }
+  cells.needsUpdate = true;
+  uCells.value = cells;
+  const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage), sheet = patchOf(), land = new THREE.Mesh(sheet, ground), group = new THREE.Group(), box = boxOf();
+  sheet.setAttribute("node", node);
+  land.frustumCulled = false;
+  const towns = got.sectors.map((s) => ({ s, mesh: new THREE.Mesh(sectorOf(s, got.houses, box), house) }));
+  group.add(land, ...towns.map((t) => t.mesh));
+  for (const m of group.children) m.renderOrder = 7;
+  group.visible = false;
+  scene.add(group);
+  let nodes: Node[] = [], seen = { x: 1e9, y: 1e9, up: 1e9 }, open = 0, clock = 0;
+  const frustum = new THREE.Frustum(), matrix = new THREE.Matrix4(), ball = new THREE.Sphere();
+  const mask = (): void => {
+    state.fill(0);
+    for (const c of cover.cells.values()) {
+      const x = c.i + CELLS / 2, y = c.j + CELLS / 2;
+      if (x < 0 || y < 0 || x >= CELLS || y >= CELLS) continue;
+      state[(y * CELLS + x) * 4] = Math.round(c.share * 255);
+      state[(y * CELLS + x) * 4 + 1] = 255;
+    }
+    cells.needsUpdate = true;
+  };
+  const show = (): void => {
+    frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    let n = 0;
+    for (const { x, y, size } of nodes) {
+      ball.center.set(x + size / 2, 100, -(y + size / 2));
+      ball.radius = size * 0.71 + (size > 1024 ? 360 : 120);
+      if (n < MOST && frustum.intersectsSphere(ball)) { node.setXYZ(n, x, y, size); n += 1; }
+    }
+    sheet.instanceCount = n;
+    node.clearUpdateRanges();
+    node.addUpdateRange(0, n * 3);
+    node.needsUpdate = true;
+  };
+  const thin = (): void => {
+    uThin.value = PIXEL * (2 - Math.min(1, me.lift / STREET));
+    for (const { s: [x0, y0, x1, y1, , , , count, over], mesh } of towns) {
+      const away = Math.hypot(Math.max(x0 - me.x, 0, me.x - x1), Math.max(y0 - me.y, 0, me.y - y1)), k = STEPS.findLastIndex((v) => v < away * uThin.value), n = k < 0 ? count : over[k];
+      (mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = n;
+      mesh.visible = n > 0;
+    }
+  };
+  const step = (dt: number, blocks: Iterable<Drawn>, goal: Spot | null): void => {
+    clock += dt;
+    open = Math.min(1, open + dt / OPENING);
+    group.visible = true;
+    const eye = { x: me.x, y: me.y, up: me.lift }, changed = cover.step(dt, clock, eye, (x, y) => farFrom(x, y, me, goal), [...blocks].map((b) => ({ i: b.i, j: b.j, ready: b.haveAir.value === 1 })));
+    if (changed) mask();
+    if (changed || Math.hypot(eye.x - seen.x, eye.y - seen.y, eye.up - seen.up) > STRIDE) { nodes = cover.nodes(eye); seen = eye; thin(); }
+    const close = Math.min(2.5, 0.12 + me.lift * 0.012), snow = uSeason.value.x;
+    if (Math.abs(camera.near - close) > 0.02 || camera.far !== WORLD * 1.6) { camera.near = close; camera.far = WORLD * 1.6; camera.updateProjectionMatrix(); }
+    if (scene.fog instanceof THREE.Fog) { scene.fog.near = (260 - 120 * snow) * (1 - open); scene.fog.far = (1050 - 264 * snow) ** (1 - open) * (CLEAR - SNOWY * snow) ** open; }
+    show();
+  };
+  return { step, group, cover };
+};
