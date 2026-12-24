@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { bodies, type Kind } from "./bodies";
 import { beacons, TURN } from "./beacons";
 import { lots, me, sunWay, uni } from "./core";
+import { beat, lamp, side } from "./furniture/phases";
 import { berth, due, hold, type Machine } from "./plough";
 import { beside, drives, trimmed } from "./roads";
 import * as steer from "./steer";
@@ -134,7 +135,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       return;
     }
   };
-  const green = (k: number, dx: number, dy: number, t: number) => { const [, , , axis] = net.lights[k], { main, cross, clear } = rules.lights, on = (t + k * 17.3) % (main + cross + clear * 2); return Math.abs(dx * Math.cos(axis) + dy * Math.sin(axis)) > 0.7 ? on < main : on > main + clear && on < main + clear + cross; };
+  const green = (k: number, dx: number, dy: number, t: number) => lamp(k, side(net.lights[k][3], dx, dy), t) === "green";
   const see = (r: Ride, t: number) => {
     const p = r.path, from = r.s + r.front, end = Math.min(AHEAD, 7 + r.v * 2.6), inside = new Set<number>(), nose = spot(p, from);
     r.gap = 99;
@@ -188,6 +189,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const clear2 = (r: Ride, x: number, y: number, dx: number, dy: number, ago: number) => { const { blade, reachOut } = rules.ploughs; world.swept?.(r, x + dx * reachOut, y + dy * reachOut, dx, dy, blade, uni.uT.value - ago); };
   const step = (dt: number) => {
     clock += dt;
+    beat.value = clock;
     frame += 1;
     if (dream !== me.dream) { dream = me.dream; eager = fresh = 160; }
     const on = layers(), high = me.lift > 150, want = { cars: on.cars && !high ? Math.round(rules.cars.most * flow("cars")) : 0, bikes: on.bikes && me.lift < 90 ? Math.round(rules.bikes.most * flow("bikes") * (me.dream ? 1.6 : 1)) : 0, buses: 0, ploughs: due(rules.ploughs, uni.uSeason.value.x, on.cars && !high && !me.dream) }, have = { cars: 0, bikes: 0, buses: 0, ploughs: 0 };

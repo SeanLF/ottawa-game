@@ -19,7 +19,7 @@ import { groundMaterial } from "./look";
 
 export interface Block {
   i: number; j: number; n: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
-  ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean })[]; tracks?: Float32Array;
+  ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array;
   drive: string; things: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Plan | null; fronts: NonNullable<Fronted["fronts"]>;
   signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; gone?: boolean;

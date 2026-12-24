@@ -12,6 +12,7 @@ import { type Deck, deck, deckAt } from "./decks";
 import { faces } from "./faces";
 import { far } from "./far";
 import { folk } from "./folk";
+import { furniture } from "./furniture";
 import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
@@ -74,6 +75,7 @@ const [marks, kinds, walls] = await Promise.all([landmarks(scene), json<Record<s
 
 let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
+const stuff = late("stuff", furniture(scene, blocks, land.height));
 const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: deckAt, posts: (x, y) => land.posts(x, y, 1.6) })));
 const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => buses.now?.rides ?? [] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...land, deck: deckAt, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
@@ -144,6 +146,7 @@ const survey = (): void => {
   ui.tick();
   tell.look();
   walls.show(me.x, me.y);
+  stuff.now?.step();
   city.forget();
   const budget = { left: 1 };
   nearby = 0;
