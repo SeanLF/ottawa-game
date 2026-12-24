@@ -1,5 +1,5 @@
 import { CELL, FORGET, HALF, me, name, REACH } from "../core";
-import { type Eye, farFrom, type Spot, worth } from "../reach";
+import { type Eye, farFrom, MOST, rim, type Spot, surplus, worth } from "../reach";
 import type { Block } from "./block";
 import { nearest, sourced } from "./sourced";
 
@@ -7,6 +7,7 @@ const ROUND = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1
 interface Ways { raise: (i: number, j: number, was?: Block) => Promise<Block>; raze: (b: Block) => void; goal: () => Spot | null; speed: () => [vx: number, vy: number] }
 export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed }: Ways) => {
   const busy = new Map<string, number>(), sour = new Map<string, number>();
+  const away = ({ i, j }: Pick<Block, "i" | "j">): number => farFrom(i * CELL + HALF, j * CELL + HALF, me, goal());
   let took = 0;
   const grow = (): void => {
     if (busy.size >= (blocks.size < 9 ? 9 : 5)) return;
@@ -16,8 +17,9 @@ export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed }:
     for (const [a, b] of ROUND) edge.set(name(here[0] + a, here[1] + b), [here[0] + a, here[1] + b]);
     for (const t of blocks.values()) for (const [a, b] of NEXT) edge.set(name(t.i + a, t.j + b), [t.i + a, t.j + b]);
     let best: [string, [number, number]] | null = null, least = Infinity;
+    const last = rim([...blocks.values()].map(away), busy.size, MOST, CELL);
     for (const [key, [i, j]] of edge) {
-      if (!sourced(i, j) || blocks.has(key) || busy.has(key) || (sour.get(key) ?? 0) > performance.now()) continue;
+      if (!sourced(i, j) || blocks.has(key) || busy.has(key) || (sour.get(key) ?? 0) > performance.now() || away({ i, j }) > last) continue;
       const v = worth(i * CELL + HALF, j * CELL + HALF, eye, goal(), REACH, FORGET);
       if (v < least) [best, least] = [[key, [i, j]], v];
     }
@@ -35,6 +37,6 @@ export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed }:
   };
   return {
     busy, grow, again, took: () => took,
-    forget: () => { for (const [key, t] of blocks) if (farFrom(t.i * CELL + HALF, t.j * CELL + HALF, me, goal()) > FORGET) { raze(t); blocks.delete(key); } },
+    forget: () => { for (const t of new Set([...[...blocks.values()].filter((b) => away(b) > FORGET), ...surplus(blocks.values(), away, MOST)])) { raze(t); blocks.delete(name(t.i, t.j)); } },
   };
 };

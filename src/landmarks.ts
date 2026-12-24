@@ -1,16 +1,18 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me } from "./core";
+import { me, uni } from "./core";
 import { clear, glass, glow, panes } from "./design/glass";
 import { named } from "./design/panes";
 import names from "./design/parts.json";
 import { runs } from "./design/pieces";
+import looks from "./parts/looks.json" with { type: "json" };
 import { glassy, solid } from "./parts/skin";
 import halls from "./transit/halls.json" with { type: "json" };
 
 type Level = "close" | "near" | "far";
-export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; clear?: number }
+type City = "today" | "solarpunk";
+export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; clear?: number; cities?: City[] }
 interface Placed extends Mark { made: Partial<Record<Level, THREE.Object3D>>; asked: Set<Level> }
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 const MOST = 90_000;
@@ -39,9 +41,13 @@ const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): T
   m.castShadow = m.receiveShadow = !material.transparent;
   return m;
 });
+/** How much of the solarpunk city stands at a place, 0 to 1, as dreamAt in the shaders says it. */
+const dreamAt = (x: number, y: number) => { const { x: a, y: b, z: r, w: on } = uni.uWave.value, w = THREE.MathUtils.smoothstep(r - Math.hypot(x - a, y - b), 0, 45); return on > 0.5 ? w : 1 - w; };
+/** The block keeps the walls of a building whose model stands in only one city: it shows them in the other one. */
+const both = ({ cities }: Pick<Mark, "cities">) => !cities || cities.length === 2;
 const through = (thing: THREE.Object3D) => thing.children.every((o) => o.layers.isEnabled(0));
 export const landmarks = async (scene: THREE.Scene) => {
-  const list: Placed[] = (await Promise.all(["index.json", "kit/parts.json"].map((f) => fetch(`/models/${f}`).then((r) => (r.ok ? r.json() : []))))).flat().map((m: Mark) => ({ ...m, made: {}, asked: new Set() })), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), made = new Map<string, THREE.Material>();
+  const list: Placed[] = (await Promise.all(["index.json", `kit/parts-${looks.version}.json`].map((f) => fetch(`/models/${f}`).then((r) => (r.ok ? r.json() : []))))).flat().map((m: Mark) => ({ ...m, made: {}, asked: new Set() })), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), made = new Map<string, THREE.Material>();
   const dress = (material: THREE.Material, flat: boolean) => {
     const key = `${material.name}${flat ? " flat" : ""}`, old = made.get(key);
     if (old) return old;
@@ -76,13 +82,13 @@ export const landmarks = async (scene: THREE.Scene) => {
   const show = (hidden: (own: number) => boolean) => {
     for (const mark of list) {
       const far = Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r, levels = LEVELS.filter(([tag]) => mark.levels?.includes(tag) ?? true);
-      const now = mark.own.some(hidden) ? -1 : levels.findIndex(([, to]) => far < to);
+      const dream = both(mark) ? 0 : dreamAt(mark.mx, mark.my), now = mark.own.some(hidden) || dream > 0.98 ? -1 : levels.findIndex(([, to]) => far < to);
       if (now >= 0) {
         const [tag] = levels[now];
         if (!mark.asked.has(tag)) { mark.asked.add(tag); load(mark, tag).catch((e) => { console.warn("no model", mark.file, tag, String(e)); }); }
       }
       const has = ([tag]: [Level, number]) => { const thing = mark.made[tag]; return thing !== undefined && through(thing); }, best = now < 0 ? undefined : levels.slice(now).find(has) ?? levels.slice(0, now).findLast(has);
-      for (const [tag] of LEVELS) { const thing = mark.made[tag]; if (thing) thing.visible = tag === best?.[0]; }
+      for (const [tag] of LEVELS) { const thing = mark.made[tag]; if (!thing) continue; thing.visible = tag === best?.[0]; if (thing.visible && thing.scale.y !== 1 - dream) { thing.scale.y = 1 - dream; thing.updateMatrixWorld(true); } }
     }
   };
   for (const mark of list) { mark.asked.add("far"); load(mark, "far").catch((e) => { console.warn("no model", mark.file, String(e)); }); }
@@ -90,5 +96,5 @@ export const landmarks = async (scene: THREE.Scene) => {
     const free = sort.map((_, k) => Number(bare.every((m) => Math.hypot(m.x - trees[k * 6], m.y - trees[k * 6 + 1]) > (m.clear ?? 0))));
     return free.every(Boolean) ? [trees, sort] : [trees.filter((_, k) => free[Math.floor(k / 6)]), sort.filter((_, k) => free[k])];
   };
-  return { thin, own: new Set([...list.flatMap((m) => m.own), ...halls]), list, show };
+  return { thin, own: new Set([...list.filter(both).flatMap((m) => m.own), ...halls]), today: new Set(list.filter((m) => !both(m)).flatMap((m) => m.own)), list, show };
 };

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Held } from "../batch";
+import { appear, type Held } from "../batch";
 import { CELL, me, name, sentAt, upload } from "../core";
 import { eager, edge, opens, order, paced, ring, stuck } from "./arrival";
 
@@ -49,7 +49,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     for (const t of all) sent.add(t);
     Promise.all(all.map((t) => upload(t))).then(() => { a.stage = "ready"; a.since = performance.now(); });
   };
-  const hide = (b: Block) => { for (const h of b.held) if (!unseen.has(h)) { unseen.add(h); h.bed.setVisibleAt(h.instance, false); } };
+  const hide = (b: Block) => { for (const h of b.held) if (!unseen.has(h)) { unseen.add(h); appear(h, false); } };
   const circle = (i: number, j: number) => ring(i, j, Math.floor(me.x / CELL), Math.floor(me.y / CELL));
   const partners = (root: THREE.Object3D) => root.parent && whole.has(root.parent) ? waiting.filter((a) => a.root.parent === root.parent) : [];
   const quiet = (a: Arrival) => Math.max(...[a, ...partners(a.root)].map(({ stage, since }) => (stage === "sending" ? Math.max(since, sentAt()) : since)));
@@ -64,8 +64,8 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     if (o instanceof THREE.BatchedMesh) {
       const h = waiting.flatMap((a) => a.block?.held ?? []).find((it) => it.bed === o), culled = o.perObjectFrustumCulled;
       o.perObjectFrustumCulled = false;
-      if (h) h.bed.setVisibleAt(h.instance, true);
-      undo.push(() => { o.perObjectFrustumCulled = culled; if (h) h.bed.setVisibleAt(h.instance, false); });
+      if (h) appear(h, true);
+      undo.push(() => { o.perObjectFrustumCulled = culled; if (h) appear(h, false); });
     }
     for (let p: THREE.Object3D | null = o; p && p !== scene; p = p.parent) if (!p.visible) { const q = p; q.visible = true; undo.push(() => { q.visible = false; }); }
   };
@@ -85,7 +85,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   };
   const show = (a: Arrival): void => {
     for (const o of a.list) o.layers.set(0);
-    if (a.block) { hide(a.block); for (const h of a.block.held) h.bed.setVisibleAt(h.instance, true); up.set(name(a.block.i, a.block.j), a.block); }
+    if (a.block) { hide(a.block); for (const h of a.block.held) appear(h, true); up.set(name(a.block.i, a.block.j), a.block); }
     tide += 1;
     waiting.splice(waiting.indexOf(a), 1);
   };

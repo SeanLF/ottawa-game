@@ -35,7 +35,7 @@ export const dress = <M extends THREE.Material>(material: M, flat: boolean, more
 };
 const row = rowOf(MINE.person), wardrobe = (id: string): string => (id === MINE.body ? MINE.person : id);
 const shape = (id: string): Promise<THREE.BufferGeometry> => { const file = `/models/folk/${id}-near.glb`; return once(file, () => loader.loadAsync(file).then(plain)); };
-const skullOf = async (): Promise<THREE.Vector3> => { const r = await fetch("/models/folk/coats.json"); if (!r.ok) throw new Error(`coats.json ${r.status}`); return new THREE.Vector3(...((await r.json()) as Record<string, { skull: [number, number, number] }>)[MINE.person].skull); };
+const skullOf = async (): Promise<THREE.Vector3> => { const r = await fetch("/models/folk/coat-2.json"); if (!r.ok) throw new Error(`coat-2.json ${r.status}`); return new THREE.Vector3(...((await r.json()) as Record<string, { skull: [number, number, number] }>)[MINE.person].skull); };
 export const figure = async (id: string, bones: number, frames: number, floor: THREE.IUniform<number>, poses = id) => {
   const [map, summer, skull, table] = await Promise.all([sheet(wardrobe(id)), shape(wardrobe(id)), once("my skull", skullOf), fetch(`/models/folk/${poses}.bones`).then((r) => { if (!r.ok) throw new Error(`${poses}.bones ${r.status}`); return r.arrayBuffer(); })]);
   const rows = new THREE.DataTexture(new Uint16Array(table), bones * 3, frames, THREE.RGBAFormat, THREE.HalfFloatType), one = { value: new THREE.Vector3(0, 1, 0) }, two = { value: new THREE.Vector3(0, 1, 0) }, mix = { value: 0 }, more = { uBones: { value: rows }, uOne: one, uTwo: two, uMix: mix, uFloor: floor, wear: { value: new THREE.Vector4() }, uSkull: { value: skull }, uCut: { value: CUTS.indexOf(row.cut as (typeof CUTS)[number]) } };
@@ -50,7 +50,7 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     if (now === cold) return;
     cold = now;
     const put = (g: THREE.BufferGeometry): void => { if (now !== cold) return; more.wear.value.set(...wearOf(row, now, MINE.own)); skinned.geometry = shade.geometry = g; };
-    if (coated(row, now)) shape(`${MINE.person}-coat`).then(put, (e: unknown) => { console.warn("no coat", String(e)); });
+    if (coated(row, now)) shape(`${MINE.person}-coat-2`).then(put, (e: unknown) => { console.warn("no coat", String(e)); });
     else put(summer);
   };
   return { whole, play: (a: Act, at: number, b: Act = a, bt = at, k = 0) => { if (id === MINE.body) weather(); one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; } };

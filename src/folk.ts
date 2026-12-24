@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { company } from "./bodies";
 import { lots, me, uni } from "./core";
-import { dry, type Shore } from "./people/afoot";
+import { dry, footfall, type Shore } from "./people/afoot";
 import { beside, keepUp, type Shy, yields } from "./people/beside";
 import { chillOf } from "./people/clothes";
 import { type Dogs, dogs } from "./people/dogs";
@@ -42,7 +42,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     if (w.kind === 3 && !me.dream) return false;
     if (w.open !== undefined) return w.open;
     let bad = 0, n = 0;
-    for (let s = 0; s <= w.long; s += 2) { const [x, y] = spot(w, s); if (world.height(x, y) === null) return false; if (!dry(world, x, y)) return (w.open = false); n += 1; if (world.solid(x, y)) bad += 1; }
+    for (let s = 0; s <= w.long; s += 2) { const [x, y] = spot(w, s); if (world.height(x, y) === null || (world.at && !world.at(x, y))) return false; if (!dry(world, x, y)) return (w.open = false); n += 1; if (world.solid(x, y)) bad += 1; }
     return (w.open = bad / n < 0.15);
   };
   const { all } = draw;
@@ -75,9 +75,9 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     for (let tries = 0; tries < 6; tries += 1) {
       side = (tries < 3 ? 0.15 + chance() * 0.85 : -0.15 - chance() * 0.85) * wide;
       const sign = forth ? 1 : -1, ok = [0, 6, 14].every((d) => { const [x, y, dx, dy] = spot(w, forth ? s + d : w.long - s - d); const ex = x + dy * sign * side, ey = y - dx * sign * side; return !world.track?.(ex, ey, 0.25) && dry(world, ex, ey); });
-      if (ok) break;
+      if (ok) return side;
     }
-    return side;
+    return 0;
   };
   const arrive = (close: boolean) => {
     const w = find(close);
@@ -115,7 +115,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   if (!roofed) dogs(scene).then((d) => { pack = d; }, (e) => { console.warn("no dogs", String(e)); });
   const hands = props(scene).then((g) => { goods = g; }, (e) => { console.warn("empty hands", String(e)); });
   if (own) await hands;
-  const settle = (p: { x: number; y: number; z: number }, dt: number) => { const ground = world.height(p.x, p.y), deck = world.deck(p.x, p.y), z = deck !== null && (ground === null || p.z > deck - 2.4) ? deck : ground; if (z !== null) p.z += (z - p.z) * Math.min(1, dt * 10); };
+  const settle = (p: { x: number; y: number; z: number; face: number }, dt: number) => { const z = footfall(world, p); if (z !== null) p.z += (z - p.z) * Math.min(1, dt * 10); };
   const palm = new THREE.Vector3(), root = new THREE.Matrix4(), held = new THREE.Matrix4(), turn = new THREE.Quaternion(), tilt = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), size = new THREE.Vector3(), at = new THREE.Vector3(), hand = new THREE.Vector3(), collar = new THREE.Vector3(), ahead = new THREE.Vector3(0, 0, 1), tint = Object.fromEntries(Object.entries(COLOURS).map(([k, l]) => [k, l.map((c) => new THREE.Color(c))]));
   const heel = (p: Person, part: Part, dt: number) => {
     if (!pack || !part.does.dog) return;
