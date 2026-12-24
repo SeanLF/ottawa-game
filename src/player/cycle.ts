@@ -8,7 +8,7 @@ import { type Cyclist, riders } from "../riders";
 import type { Wheels } from "./move.ts";
 import { garage, packed, type Vehicle } from "../wheels";
 
-export interface Riding { x: number; y: number; z: number; face: number; lean: number; ahead: number }
+export interface Riding { x: number; y: number; z: number; face: number; lean: number; ahead: number; down: number }
 export type Drawer = (dt: number, p: Riding | null) => void;
 const PERSON = "Male_Adult_08", SMOOTH = 8;
 export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint = "#2f6f73" }: Pick<Wheels, "model" | "paint">, person = PERSON): Promise<Drawer> => {

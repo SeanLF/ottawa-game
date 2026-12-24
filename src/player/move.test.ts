@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { crowdPace, type Lie, type Motion, type Ride, roll, rows, STEP, steps, vehicles, walk, type Wish } from "./move.ts";
+import { crowdPace, type Lie, type Motion, type Ride, roll, rows, STEP, steps, parked, strain, vehicles, walk, type Wish } from "./move.ts";
 import shots from "./shots.json" with { type: "json" };
 
 const none: Wish = { ahead: 0, side: 0, go: 0, brake: 0, hurry: false, look: 0 }, flat: Lie = { slope: 0, most: Infinity };
 type Script = (t: number) => Partial<Wish>;
 const drive = (ride: Ride, script: Script, seconds: number, fps: number, lie: (x: number) => Lie = () => flat) => {
-  const m: Motion = { vx: 0, vy: 0, face: 0, lean: 0 };
+  const m: Motion = parked();
   let x = 0, y = 0, most = 0;
   for (let f = 0; f < Math.round(seconds * fps); f += 1) {
     const n = steps(1 / fps, Math.hypot(m.vx, m.vy)), h = 1 / fps / n, w = { ...none, ...script(f / fps) };
@@ -49,7 +49,7 @@ test("a bike leans into the turn and turns that way, wider when it is faster", (
   assert.ok(Math.abs(fast.face) < Math.abs(right.face));
 });
 test("a board glides through a turn: it still slides sideways where a bike follows its wheels", () => {
-  const slide = (ride: "bike" | "board") => { const m: Motion = { vx: 9, vy: 0, face: 0, lean: 0 }; let most = 0; for (let k = 0; k < 120; k += 1) { roll(rows[ride], m, { ...none, go: 1, side: 1 }, flat, STEP); most = Math.max(most, Math.abs(-m.vx * Math.sin(m.face) + m.vy * Math.cos(m.face))); } return { most, v: Math.hypot(m.vx, m.vy) }; };
+  const slide = (ride: "bike" | "board") => { const m: Motion = { ...parked(), vx: 9 }; let most = 0; for (let k = 0; k < 120; k += 1) { roll(rows[ride], m, { ...none, go: 1, side: 1 }, flat, STEP); most = Math.max(most, Math.abs(-m.vx * Math.sin(m.face) + m.vy * Math.cos(m.face))); } return { most, v: Math.hypot(m.vx, m.vy) }; };
   assert.ok(slide("board").most > 1.2, `board slides ${slide("board").most.toFixed(2)}`);
   assert.ok(slide("bike").most < 0.35, `bike slides ${slide("bike").most.toFixed(2)}`);
   assert.ok(slide("board").v > 8, `and keeps ${slide("board").v.toFixed(1)}`);
@@ -61,11 +61,44 @@ test("a hill slows a bike and a descent pushes it", () => {
   assert.ok(at(-0.08) < 16);
 });
 test("people ahead slow you down, people beside and behind do not", () => {
-  const m: Motion = { vx: 9, vy: 0, face: 0, lean: 0 };
+  const m: Motion = { ...parked(), vx: 9 };
   assert.ok(crowdPace(rows.bike, m, 0, 0, [{ x: 4, y: 0.3 }]) < 5);
   assert.equal(crowdPace(rows.bike, m, 0, 0, [{ x: 4, y: 3 }, { x: -3, y: 0 }]), Infinity);
   assert.ok(crowdPace(rows.bike, m, 0, 0, [{ x: 4, y: 0 }]) < crowdPace(rows.bike, m, 0, 0, [{ x: 10, y: 0 }]));
 });
 test("every vehicle names a camera that exists", () => {
   for (const ride of vehicles) assert.ok(rows[ride].shot in shots, `${ride}: ${rows[ride].shot}`);
+});
+const flown = (script: Script, seconds: number, slope = 0) => {
+  const m = parked(), row = rows.monowheel, falls: number[] = [], leans: number[] = [];
+  for (let k = 0; k < seconds / STEP; k += 1) { const was = m.down; roll(row, m, { ...none, ...script(k * STEP) }, { slope, most: Infinity }, STEP); if (m.down > was) falls.push(k * STEP); leans.push(m.down ? 0 : Math.abs(m.lean)); }
+  return { m, falls, leans };
+};
+test("a monowheel is calm at its own pace, and throws you off when you hold on beyond the limit", () => {
+  const calm = flown(() => ({ go: 1 }), 30), rash = flown((t) => ({ go: 1, hurry: t > 2 }), 14);
+  assert.deepEqual(calm.falls, []);
+  assert.ok(Math.max(...calm.leans) < 1e-6);
+  assert.ok(rash.falls.length >= 1 && rash.falls[0] > 4, `falls at ${rash.falls}`);
+  assert.ok(Math.max(...rash.leans) > 0.08, `wobbles by ${Math.max(...rash.leans).toFixed(3)}`);
+});
+test("whoever lets go while it wobbles stays on", () => {
+  const { limit } = rows.monowheel, m = parked();
+  let least = 0;
+  for (let k = 0; k < 20 / STEP; k += 1) { const near = strain(limit, Math.hypot(m.vx, m.vy)); least = Math.max(least, near); roll(rows.monowheel, m, { ...none, go: near > 0.5 ? 0 : 1, hurry: near < 0.5 }, flat, STEP); assert.equal(m.down, 0); }
+  assert.ok(least > 0.45);
+});
+test("after a fall nothing is lost: he lies parked, stands up and rides on, whatever he pressed meanwhile", () => {
+  const { limit } = rows.monowheel, m = { ...parked(), vx: 17 };
+  assert.ok(limit);
+  roll(rows.monowheel, m, none, flat, STEP);
+  assert.equal(m.down, limit.down);
+  for (let k = 0; k < limit.down / STEP + 1; k += 1) roll(rows.monowheel, m, { ...none, go: 1, side: 1, hurry: true }, flat, STEP);
+  assert.equal(m.down, 0);
+  assert.ok(Math.hypot(m.vx, m.vy) < 0.2);
+  for (let k = 0; k < 2 / STEP; k += 1) roll(rows.monowheel, m, { ...none, go: 1 }, flat, STEP);
+  assert.ok(Math.hypot(m.vx, m.vy) > 5);
+});
+test("a fall takes the same way at 30, 60 and 120 frames a second", () => {
+  const [a, b, c] = [30, 60, 120].map((fps) => drive("monowheel", (t) => ({ go: 1, hurry: t >= 2 }), 14, fps));
+  for (const o of [a, b]) assert.ok(Math.hypot(o.x - c.x, o.y - c.y) < 0.05, `${Math.hypot(o.x - c.x, o.y - c.y).toFixed(3)} m apart`);
 });
