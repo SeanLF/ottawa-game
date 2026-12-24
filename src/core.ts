@@ -39,11 +39,11 @@ export const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2
 export const name = (i: number, j: number) => `${i},${j}`;
 export const blank = new THREE.DataTexture(new Uint8Array([60, 60, 60, 255]), 1, 1);
 blank.needsUpdate = true;
-const queue: [t: THREE.Texture, layer: number | undefined, ok: () => void][] = [], FRAME = 8e6;
+const queue: [t: THREE.Texture, layer: number | undefined, ok: () => void][] = [];
 let chip: THREE.WebGLRenderer | null = null;
 export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; };
-export const drain = (most = 4) => {
-  for (let k = 0, sent = 0; k < most && sent < FRAME; k += 1) {
+export const drain = (most: number, room: number) => {
+  for (let k = 0, sent = 0; k < most && sent < room; k += 1) {
     const next = queue.shift();
     if (!next) return;
     const [t, layer, ok] = next, { width, height } = t.image as { width: number; height: number };

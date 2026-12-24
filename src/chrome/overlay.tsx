@@ -40,8 +40,8 @@ const Bar = ({ world, deeds }: { world: World; deeds: Deeds }) => {
 const Loading = () => {
   const ready = useView("ready"), broken = useView("broken");
   return (
-    <div role="status" className={cn("pointer-events-none! absolute inset-x-0 top-(--horizon) flex -translate-y-[calc(100%+20px)] flex-col items-center gap-2 font-medium text-(--veil-ink) transition-[opacity,visibility] duration-200 ease-sheet", ready ? "invisible opacity-0" : "delay-300 starting:opacity-0")}>
-      {broken ? <>The city did not load<Button variant="pill" size="sm" onClick={() => location.reload()} className="pointer-events-auto text-foreground touch:h-10">Try again</Button></> : "Loading the streets"}
+    <div role="status" className={cn("pointer-events-none! absolute inset-x-0 top-(--horizon) flex -translate-y-[calc(100%+20px)] flex-col items-center gap-2 font-medium text-(--veil-ink) transition-[opacity,visibility] duration-200 ease-sheet", broken ? "" : ready ? "invisible opacity-0" : "delay-6000 starting:opacity-0")}>
+      {broken ? <>The city did not load<Button variant="pill" size="sm" onClick={() => location.reload()} className="pointer-events-auto text-foreground touch:h-10">Try again</Button></> : "Loading the city"}
     </div>
   );
 };
