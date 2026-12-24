@@ -6,12 +6,13 @@ import { me, uni } from "../core";
 import { roofHeight } from "../design/roofs";
 import { live } from "../shell/live";
 import { fire } from "./fire";
+import { type Hearth, hearths } from "./hearths";
 import models from "./models.json";
-import { here, LEVELS, type Level, levelAt, type Model, type Post, postsOf, type Row, spread, unfold, type World } from "./rows";
+import { dressed, here, LEVELS, type Level, levelAt, type Model, type Post, postsOf, type Row, spread, unfold, type World } from "./rows";
 import { skin } from "./skin";
 
 interface Land { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean }
-interface Standing { row: Row; bed: Bed; instance: number; z: number | null; posts: Post[]; shown: string; extra: ReturnType<typeof fire> | null }
+interface Standing { row: Row; wears: string | null; bed: Bed; instance: number; z: number | null; posts: Post[]; shown: string; extra: ReturnType<typeof fire> | null }
 interface Bed { world: World; mesh: THREE.BatchedMesh; ids: Map<string, number>; free: number[] }
 const KIND = models as unknown as Record<string, Model>, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), shapes = new Map<string, THREE.BufferGeometry | null>(), sizes = new Map<string, number>(), rows = new Map<string, Standing>(), START = { pieces: 512, vertices: 120000, indices: 260000 };
 const fetchShape = async (key: string) => {
@@ -35,7 +36,7 @@ const want = (key: string) => {
   shapes.set(key, null);
   fetchShape(key).then((g) => { shapes.set(key, g); sizes.set(key.slice(0, key.lastIndexOf("-")), g.boundingSphere?.radius ?? 1); }, (e) => { console.warn("no placed model", key, String(e)); });
 };
-const beds = new Map<World, Bed>(), grid = new Map<string, Set<Post>>(), worlds = new WeakMap<Post, Row>(), CELLS = 4;
+const beds = new Map<World, Bed>(), grid = new Map<string, Set<Post>>(), owners = new WeakMap<Post, Standing>(), CELLS = 4;
 const bedOf = (scene: THREE.Scene, world: World): Bed => {
   const had = beds.get(world);
   if (had) return had;
@@ -55,7 +56,8 @@ const shapeIn = (bed: Bed, key: string): number | null => {
   return id;
 };
 export const standing = () => [...rows.values()].map((s) => s.row);
-export const placed = (scene: THREE.Scene, land: Land) => {
+export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
+  const heat = hearths(scene), warm: (Hearth & { away: number })[] = [], air = { month: 0, deep: -1 };
   let shown = 0;
   const cells = ({ x, y, r }: Post): string[] => { const out: string[] = []; for (let a = Math.floor((x - r) / CELLS); a <= Math.floor((x + r) / CELLS); a += 1) for (let b = Math.floor((y - r) / CELLS); b <= Math.floor((y + r) / CELLS); b += 1) out.push(`${a},${b}`); return out; };
   const drop = (id: string) => {
@@ -69,9 +71,9 @@ export const placed = (scene: THREE.Scene, land: Land) => {
   const put = (row: Row) => {
     if (!KIND[row.model]) { console.warn("no model named", row.model); return; }
     drop(row.id);
-    const posts = postsOf(row, KIND[row.model]);
-    for (const p of posts) { worlds.set(p, row); for (const c of cells(p)) { const cell = grid.get(c) ?? new Set(); cell.add(p); grid.set(c, cell); } }
-    rows.set(row.id, { row, bed: bedOf(scene, row.world), instance: -1, z: null, posts, shown: "", extra: null });
+    const posts = postsOf(row, KIND[row.model]), one: Standing = { row, wears: dressed(row, KIND[row.model], air.month, air.deep), bed: bedOf(scene, row.world), instance: -1, z: null, posts, shown: "", extra: null };
+    for (const p of posts) { owners.set(p, one); for (const c of cells(p)) { const cell = grid.get(c) ?? new Set(); cell.add(p); grid.set(c, cell); } }
+    rows.set(row.id, one);
   };
   const foot = ({ row }: Standing): number | null => {
     const ground = land.height(row.x, row.y);
@@ -82,15 +84,18 @@ export const placed = (scene: THREE.Scene, land: Land) => {
   const show = (x: number, y: number) => {
     const wave = uni.uWave.value.z, moving = wave > 0 && wave < 900, { thing: moved } = live.get();
     let changed = 0;
+    const moon = month(), deep = Math.round(uni.uSeason.value.x * 20) / 20;
+    if (moon !== air.month || deep !== air.deep) { Object.assign(air, { month: moon, deep }); for (const s of rows.values()) s.wears = dressed(s.row, KIND[s.row.model], moon, deep); }
+    warm.length = 0;
     for (const s of rows.values()) {
-      const { row, bed } = s, away = Math.hypot(row.x - x, row.y - y), radius = (sizes.get(row.model) ?? 2) * Math.max(...spread(row.size)), level = !Object.hasOwn(moved, row.id) && (moving || here(row, !!me.dream)) ? levelAt(away, radius) : null;
+      const { row, bed, wears } = s, away = Math.hypot(row.x - x, row.y - y), radius = (sizes.get(wears ?? row.model) ?? 2) * Math.max(...spread(row.size)), level = wears && !Object.hasOwn(moved, row.id) && (moving || here(row, !!me.dream)) ? levelAt(away, radius) : null;
       if (level && s.z === null) s.z = foot(s);
       let now: Level | null = null;
       if (level && s.z !== null) {
-        want(`${row.model}-${level}`);
-        now = [level, ...LEVELS].find((l) => shapes.get(`${row.model}-${l}`)) ?? null;
+        want(`${wears}-${level}`);
+        now = [level, ...LEVELS].find((l) => shapes.get(`${wears}-${l}`)) ?? null;
       }
-      const mark = now ? `${row.model}-${now}` : "";
+      const mark = now ? `${wears}-${now}` : "";
       if (mark !== s.shown) {
         changed += 1;
         s.shown = mark;
@@ -110,18 +115,21 @@ export const placed = (scene: THREE.Scene, land: Land) => {
           bed.mesh.setVisibleAt(s.instance, true);
         }
       }
+      const { hearth } = KIND[wears ?? row.model];
+      if (now && hearth && away < 60) { const [size] = spread(row.size), c = Math.cos(row.turn + Math.PI / 2), n = Math.sin(row.turn + Math.PI / 2); for (const [kind, u, up, v, k] of hearth) warm.push({ heat: kind, x: row.x + (u * c + v * n) * size, y: (s.z ?? 0) + up * size, z: -row.y + (v * c - u * n) * size, size: k * size, away }); }
       if (row.model === "flame") {
         if (now && !s.extra) { s.extra = fire(); s.extra.all.position.set(row.x, s.z ?? 0, -row.y); scene.add(s.extra.all); }
         if (s.extra) { s.extra.all.visible = !!now; s.extra.tend(); }
       }
     }
+    heat.show(warm.sort((a, b) => a.away - b.away), uni.uNight.value, uni.uSeason.value.x);
     if (changed) shown += 1;
     for (const bed of beds.values()) bed.mesh.visible = bed.ids.size > 0 && (bed.world === "both" || moving || (bed.world === "solarpunk") === !!me.dream);
   };
   Promise.all([import("./rows.json"), import("./roofs.json")]).then(([street, roofs]) => { for (const row of [...(street.default as Row[]), ...unfold(roofs.default)]) put(row); }, (e) => { console.warn("no placed things", String(e)); });
   const posts = (x: number, y: number, wide: number): Post[] => {
     const out = new Set<Post>();
-    for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1) for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) for (const p of grid.get(`${a},${b}`) ?? []) { const row = worlds.get(p); if (row && here(row, !!me.dream) && !Object.hasOwn(live.get().thing, row.id)) out.add(p); }
+    for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1) for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) for (const p of grid.get(`${a},${b}`) ?? []) { const s = owners.get(p); if (s?.wears && here(s.row, !!me.dream) && !Object.hasOwn(live.get().thing, s.row.id)) out.add(p); }
     return [...out];
   };
   return { put, drop, show, posts, changed: () => shown };

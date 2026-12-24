@@ -13,7 +13,7 @@ class Craft extends Form {
   lathe(at, rings, sides, tone, look, { flat = 1, dir = [0, 1, 0] } = {}) {
     const up = unit(dir), side = unit(cross(Math.abs(up[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], up)), deep = cross(up, side), spot = ([r, h], k) => { const a = (k / sides) * TAU; return add(add(add(at, side, Math.cos(a) * r), deep, Math.sin(a) * r * flat), up, h); };
     for (let n = 0; n + 1 < rings.length; n += 1) for (let k = 0; k < sides; k += 1) {
-      const [a, b] = [rings[n], rings[n + 1]], rise = [b[1] - a[1], a[0] - b[0]], out = (q) => { const w = (q / sides) * TAU; return unit(add(add(add([0, 0, 0], side, Math.cos(w) * rise[0]), deep, Math.sin(w) * rise[0]), up, rise[1])); }, p = [spot(a, k + 1), spot(a, k), spot(b, k), spot(b, k + 1)], ns = [out(k + 1), out(k), out(k), out(k + 1)], keep = [a[0] > 1e-4, true, b[0] > 1e-4, true], use = [0, 1, 2, 3].filter((q) => (q === 0 ? a[0] > 1e-4 : q === 3 ? b[0] > 1e-4 : keep[q === 1 ? 1 : 1]));
+      const [a, b] = [rings[n], rings[n + 1]], rise = [b[1] - a[1], a[0] - b[0]], out = (q) => { const w = (q / sides) * TAU; return unit(add(add(add([0, 0, 0], side, Math.cos(w) * rise[0]), deep, Math.sin(w) * rise[0]), up, rise[1])); }, p = [spot(a, k + 1), spot(a, k), spot(b, k), spot(b, k + 1)], ns = [out(k + 1), out(k), out(k), out(k + 1)], use = [0, 1, 2, 3].filter((q) => (q !== 0 || a[0] > 1e-4) && (q !== 3 || b[0] > 1e-4));
       this.face(use.map((q) => p[q]), typeof tone === "function" ? tone(n, k) : tone, look, use.map((q) => ns[q]));
     }
   }
@@ -117,5 +117,34 @@ const cushion = (f, [x0, x1], [z0, z1], y, thick, level) => {
   for (let i = 0; i < nx; i += 1) for (let k = 0; k < nz; k += 1) f.face([at(i, k), at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)], white, MATTE, [up(i, k), up(i, k + 1), up(i + 1, k + 1), up(i + 1, k)]);
   for (const [a, b] of [[[x0, z1], [x1, z1]], [[x1, z0], [x0, z0]], [[x0, z0], [x0, z1]], [[x1, z1], [x1, z0]]]) { const dip = y + thick * 0.1; f.face([[a[0], y - 0.004, a[1]], [b[0], y - 0.004, b[1]], [b[0], dip, b[1]], [a[0], dip, a[1]]], white, MATTE); }
 };
-export const goods = { greens, hot, wool, cushion };
-export { Craft };
+/** Three wide timber chairs round a middle, their backs to the outside; the third number turns a chair by degrees. */
+export const SEATS = [[0, 1.2, 0], [1.12, -0.6, 120], [-1.12, -0.6, -120]];
+/** A blanket thrown over the back of a chair that leans outwards. */
+const blanket = (f, [x, z, turn], colour, band, over = 0.4) => f.drape([[0.165, 1.02 - over], [0.20, 0.72], [0.29, 0.90], [0.335, 1.035], [0.40, 1.045], [0.425, 0.95], [0.43, 1.02 - over * 0.9]], 0.5, colour, band, [x, z, (turn * Math.PI) / 180]);
+const fire = (level) => {
+  const f = new Craft(level), roll = dice(97), sides = pick(level, 20, 12, 7), logs = pick(level, 7, 5, 3);
+  f.lathe([0, 0, 0], [[0.10, 0.14], [0.27, 0.20], [0.36, 0.31], [0.39, 0.42], [0.36, 0.42], [0.30, 0.32], [0, 0.29]], sides, (n) => (n > 3 ? [0.06, 0.045, 0.04] : IRON), METAL + DRY);
+  if (level !== "far") for (let k = 0; k < 3; k += 1) { const a = k * TAU / 3 + 0.5; f.beam([Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32], [Math.cos(a) * 0.17, 0.24, Math.sin(a) * 0.17], 0.03, 0.03, IRON, METAL + DRY); }
+  f.lathe([0, 0.30, 0], [[0.24, 0], [0.12, 0.035], [0, 0.05]], sides, (_, k) => [1.0, 0.18 + 0.2 * ((k * 7) % 3) / 2, 0.03], GLOW + DRY);
+  for (let k = 0; k < logs; k += 1) { const a = k * 2.4, r = 0.2; f.beam([Math.cos(a) * r, 0.34 + 0.02 * (k % 2), Math.sin(a) * r], [Math.cos(a + 2.7) * r * 0.55, 0.45 + 0.03 * roll(), Math.sin(a + 2.7) * r * 0.55], 0.055, 0.055, tint(BARK, 0.7 + 0.8 * roll()), WOOD + DRY); }
+  blanket(f, SEATS[0], WOOL[0], WOOL[3]); blanket(f, SEATS[1], WOOL[2], WOOL[1], 0.5); blanket(f, SEATS[2], WOOL[4], WOOL[3], 0.44);
+  return f;
+};
+const rest = (level) => {
+  const f = new Craft(level), n = pick(level, 10, 7, 4);
+  blanket(f, SEATS[0], WOOL[1], WOOL[5]); blanket(f, SEATS[1], WOOL[3], WOOL[0], 0.48); blanket(f, SEATS[2], WOOL[2], WOOL[3], 0.42);
+  f.lantern([0.02, 0.47, 0.03], 1.7);
+  [[0.24, 0.12], [-0.2, 0.18], [-0.1, -0.24]].forEach(([x, z], k) => { f.lathe([x, 0.47, z], [[0.034, 0], [0.042, 0.085], [0.036, 0.085], [0.032, 0.03], [0, 0.03]], n, WOOL[(k * 3) % 5], MATTE + DRY); });
+  return f;
+};
+const seatSnow = (level) => { const f = new Craft(level); cushion(f, [-0.88, 0.84], [-0.27, 0.27], 0.445, 0.10, level); if (level !== "far") cushion(f, [-0.86, 0.82], [0.365, 0.45], 1.145, 0.055, level); return f; };
+/** A small fir in a clay pot, where the asters stood. */
+const potFir = (level) => {
+  const f = new Craft(level), roll = dice(41), many = pick(level, 150, 46, 14), tall = 0.72;
+  f.lathe([0, 0, 0], [[0.13, 0], [0.19, 0.24], [0.2, 0.27], [0.18, 0.27], [0, 0.24]], pick(level, 14, 9, 6), [0.46, 0.20, 0.10], MATTE + DRY);
+  f.beam([0, 0.2, 0], [0, 0.3 + tall, 0], 0.03, 0.03, BARK, WOOD + DRY);
+  for (let k = 0; k < many; k += 1) { const t = k / many, a = k * 2.4, w = 0.29 * (1 - t) ** 0.85 + 0.03; f.sprig(roll, [0, 0.3 + tall * t * 0.95, 0], [Math.cos(a), 0.12 + 0.75 * t, Math.sin(a)], w, w * pick(level, 0.26, 0.4, 0.6), FIR[k % 4]); }
+  for (let k = 0; k < pick(level, 9, 5, 0); k += 1) { const t = 0.12 + k / 11, a = k * 2.4 + 0.7, w = 0.27 * (1 - t); f.ball([Math.cos(a) * w, 0.31 + tall * t, Math.sin(a) * w], 0.02, k % 2 ? RED : [0.66, 0.42, 0.10]); }
+  return f;
+};
+export const goods = { greens, hot, wool, fire, rest, seatSnow, potFir };

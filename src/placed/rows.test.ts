@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { here, levelAt, type Model, postsOf, type Row, spread, unfold } from "./rows.ts";
+import { dressed, here, levelAt, type Model, postsOf, type Row, spread, unfold } from "./rows.ts";
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8")), roofs = unfold(read("./roofs.json")), rows: Row[] = [...read("./rows.json"), ...roofs], models: Record<string, Model> = read("./models.json");
 
@@ -38,4 +38,22 @@ test("a thing is finest near you and gone far away", () => {
   assert.equal(levelAt(60, 1), "near");
   assert.equal(levelAt(200, 1), "far");
   assert.equal(levelAt(2000, 9), null);
+});
+const wears = (month: number, snow: number) => rows.map((r) => ({ row: r, as: dressed(r, models[r.model], month, snow) }));
+test("no open flowers, corn or parasols stand in deep snow, and every winter piece exists", () => {
+  for (const month of [12, 1, 2]) for (const { row, as } of wears(month, 1)) {
+    assert.ok(!["stall_blooms", "stall_corn", "bay_blooms", "bay_corn", "table_parasol", "asters", "sunflowers", "honour_flowers"].includes(as ?? ""), `${row.id} shows ${as} in month ${month}`);
+    assert.ok(as === null || models[as], `${row.id}: no model ${as}`);
+  }
+});
+test("half the tables are put away in deep winter, always the same ones, and all are back in spring", () => {
+  const tables = (month: number) => wears(month, 1).filter(({ row }) => row.model === "table_parasol").map(({ as }) => as), away = tables(1).filter((as) => as === null).length / tables(1).length;
+  assert.ok(Math.abs(away - 0.5) < 0.06, `${away}`);
+  assert.deepEqual(tables(1), tables(2));
+  assert.ok(tables(3).every((as) => as === "table_parasol"));
+});
+test("in summer everything is as its row says, and a bench has a cushion of snow only when much lies", () => {
+  for (const { row, as } of wears(7, 0)) assert.equal(as, row.model);
+  const [bench] = rows.filter((r) => r.model === "bench_rib");
+  assert.deepEqual([0, 0.6, 1].map((snow) => dressed(bench, models.bench_rib, 1, snow)), ["bench_rib", "bench_rib", "bench_snow"]);
 });

@@ -8,6 +8,7 @@ import { BufferAttribute, BufferGeometry, Euler, Matrix4, Quaternion, Vector3 } 
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { LOOKS } from "./looks.mjs";
 import { made } from "./made.mjs";
+import { DRY, goods } from "./winter.mjs";
 
 const [from, out, ...only] = process.argv.slice(2), models = JSON.parse(readFileSync(new URL("./models.json", import.meta.url), "utf8"));
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, S.ready]);
@@ -53,17 +54,35 @@ const write = async (file, g, list) => {
   await io.write(file, doc);
   return [list.length / 3, statSync(file).size];
 };
+/** Turned and knitted things on top of a reduced frame; below `dry` metres nothing gets snow (leaves and glass keep their own look). */
+const laden = (g, list, form, dry) => {
+  const { position, normal, color } = g.attributes, kept = new Map(), at = [], up = [], tone = [], index = [];
+  for (const i of list) { if (!kept.has(i)) { kept.set(i, at.length / 3); at.push(...position.array.subarray(i * 3, i * 3 + 3)); up.push(...normal.array.subarray(i * 3, i * 3 + 3)); tone.push(...color.array.subarray(i * 4, i * 4 + 4)); } index.push(kept.get(i)); }
+  const o = at.length / 3;
+  for (const v of form?.at ?? []) at.push(v);
+  for (const v of form?.up ?? []) up.push(v);
+  for (const v of form?.tone ?? []) tone.push(v);
+  for (const v of form?.index ?? []) index.push(o + v);
+  for (let k = 0; k < at.length / 3; k += 1) { const look = tone[k * 4 + 3] * 10; if (at[k * 3 + 1] < dry && look < 8.6 && Math.abs(look - Math.round(look)) < 0.1) tone[k * 4 + 3] = (Math.round(look) + DRY) / 10; }
+  return formed({ at, up, tone, index });
+};
 const formed = ({ at, up, tone, index }) => {
   const g = new BufferGeometry();
   for (const [name, list, n] of [["position", at, 3], ["normal", up, 3], ["color", tone, 4]]) g.setAttribute(name, new BufferAttribute(new Float32Array(list), n));
   g.setIndex(index);
   return mergeVertices(g, 1e-4);
 };
-for (const [name, { parts, sizes, skip }] of Object.entries(models)) {
+for (const [name, { parts, sizes, skip, goods: ware, dry = 0 }] of Object.entries(models)) {
   if (only.length && !only.includes(name)) continue;
   if (made[name]) {
     const said = [];
     for (const tag of Object.keys(sizes)) { const g = formed(made[name](tag)), [tri, size] = await write(`${out}/placed-${name}-${tag}.glb`, g, new Uint32Array(g.index.array)); said.push(`${tag} ${tri} (${(size / 1000).toFixed(0)} kB)`); }
+    console.log(`${name}: ${said.join(", ")}`);
+    continue;
+  }
+  if (ware || dry) {
+    const base = await gather(parts ?? [], skip), said = [];
+    for (const [tag, want] of Object.entries(sizes)) { const all = laden(base, base.index.count ? reduce(base, want) : [], ware && goods[ware](tag), dry), [tri, size] = await write(`${out}/placed-${name}-${tag}.glb`, all, new Uint32Array(all.index.array)); said.push(`${tag} ${tri} (${(size / 1000).toFixed(0)} kB)`); }
     console.log(`${name}: ${said.join(", ")}`);
     continue;
   }
