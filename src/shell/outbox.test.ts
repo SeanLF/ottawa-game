@@ -12,13 +12,19 @@ test("a note the door does not take is kept, survives a reload and goes out once
   const { door, box } = desk();
   door.fate = "away";
   assert.equal(await box.post(note("a")), "away");
+  assert.equal(await box.post(note("b")), "away");
   door.fate = "refused";
-  assert.equal(await box.post(note("b")), "refused");
   await box.flush(none);
   assert.deepEqual([door.got, box.get().notes.map((n) => n.id), box.get().fate], [[], ["a", "b"], "refused"]);
   const later = desk(door.kept);
   await Promise.all([later.box.flush(none), later.box.flush(none)]);
   assert.deepEqual([later.door.got, later.door.kept, later.box.get().fate], [["a", "b"], [], "sent"]);
+});
+test("a note that is refused stays with its writer, and only there", async () => {
+  const { door, box } = desk();
+  door.fate = "refused";
+  assert.equal(await box.post(note("a")), "refused");
+  assert.deepEqual([box.get().notes, door.kept], [[], []]);
 });
 test("a note that did arrive, though its answer was lost, is not sent twice", async () => {
   const { door, box } = desk([note("a"), note("b")]);
