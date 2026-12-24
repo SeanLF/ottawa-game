@@ -2,7 +2,7 @@ import { realpathSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-const back = "http://127.0.0.1:8318", door = process.env.DOOR ?? "http://127.0.0.1:8319", port = Number(process.env.PORT ?? 8317);
+const back = `http://127.0.0.1:${process.env.CITY ?? 8318}`, door = process.env.DOOR ?? "http://127.0.0.1:8319", port = Number(process.env.PORT ?? 8317);
 const proxy = Object.fromEntries(["/tile", "/air", "/ride", "/bridges", "/names", "/kinds", "/walks", "/indoor", "/drives", "/buses", "/live", "/weather", "/perf", "/faces", "/face", "/news", "/models", "/frame"].map((p) => [p, back]).concat([["/city", door]]));
 export default defineConfig({
   plugins: [react(), tailwindcss()],
