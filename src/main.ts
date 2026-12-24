@@ -14,7 +14,6 @@ import { folk } from "./folk";
 import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
-import { seasons } from "./light";
 import { look } from "./look/look";
 import { listen } from "./news";
 import { forest } from "./plants";
@@ -25,10 +24,12 @@ import { report } from "./report";
 import { shade } from "./shade";
 import { begin, judge } from "./sharp";
 import { sky } from "./sky";
-import { snowfall } from "./snowfall";
+import { clockwork } from "./skies";
+import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
 import { type Named, streetAt } from "./streets";
 import { traffic } from "./traffic";
+import { winter } from "./winter";
 import { world } from "./world";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
@@ -41,7 +42,7 @@ renderer.toneMapping = THREE.NeutralToneMapping;
 let eyes = begin(most), sharp = eyes.now;
 renderer.setPixelRatio(sharp);
 const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600), scene = new THREE.Scene(), json = <T>(path: string): Promise<T> => fetch(path).then((r) => r.json());
-const heaven = sky(renderer, scene), weather = snowfall(scene), day = daylight(heaven, still), shadows = shade(renderer, heaven.sun);
+const heaven = sky(renderer, scene), flakes = snowfall(scene), drops = rainfall(scene), day = daylight(heaven, still), shadows = shade(renderer, heaven.sun);
 
 const lab: Record<string, unknown> = {}, late = <T,>(name: string, making: Promise<T>): { now: T | null } => {
   const it: { now: T | null } = { now: null };
@@ -50,7 +51,7 @@ const lab: Record<string, unknown> = {}, late = <T,>(name: string, making: Promi
 };
 const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
 
-const decks: Deck[] = [], blocks = new Map<string, Block>(), land = terrain(blocks), seen = look(renderer, scene, blocks, day.light);
+const decks: Deck[] = [], blocks = new Map<string, Block>(), land = terrain(blocks), frost = winter(renderer, scene, land), seen = look(renderer, scene, blocks, day.light);
 json<{ decks: Deck[] }>("/bridges").then((l) => {
   const all = new THREE.Group();
   decks.push(...l.decks);
@@ -64,7 +65,7 @@ const [marks, kinds] = await Promise.all([landmarks(scene), json<Record<string, 
 let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
 const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: deckAt, posts: (x, y) => land.posts(x, y, 1.6) })));
-const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [] })));
+const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept })));
 const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => wheels.now?.rides ?? [] });
 mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (inDoors()) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
 const city = growth(blocks, { raise: (i, j) => raise(i, j, { scene, marks, kinds, height: land.height }), raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift });
@@ -95,8 +96,9 @@ const HOURS = [0, 3, 5, 6.5, 8, 9.6, 12, 15, 18, 20, 21, 22.5];
 const later = (by: 1 | -1) => { const { hour } = world.get(), at = by > 0 ? HOURS.findIndex((h) => h > hour + 0.01) : HOURS.findLastIndex((h) => h < hour - 0.01); world.set({ hour: HOURS[at < 0 ? (by > 0 ? 0 : HOURS.length - 1) : at] }); };
 input.on("later", () => later(1));
 input.on("earlier", () => later(-1));
-input.on("season", () => world.set({ season: seasons[(seasons.indexOf(world.get().season) + 1) % 4] }));
+input.on("season", () => world.set({ month: (world.get().month % 12) + 1 }));
 input.on("jump", walker.jump);
+clockwork();
 
 if (!still) {
   listen(() => new EventSource("/news"), () => location.reload(), setTimeout);
@@ -115,7 +117,7 @@ let street = "", nearby = 0, placed = false, awake = 0, told = 0, before = 0, cl
 const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.go, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? street, roads: () => roads });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp })), log = report(renderer, still), start = performance.now();
 input.on("stats", nerd.cycle);
-if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, me, solid: land.solid, wallAt, trip: walker.trip, cast: shadows.drawn, sunWay, seen }) });
+if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, me, solid: land.solid, wallAt, trip: walker.trip, cast: shadows.drawn, sunWay, frost, seen }) });
 
 const survey = (): void => {
   city.grow();
@@ -163,12 +165,15 @@ renderer.setAnimationLoop((now) => {
   drain(blocks.size < 20 ? 24 : 5);
   heaven.tick(uni.uT.value);
   day.shift(dt, now);
-  weather(day.melt()[0], innerHeight * sharp);
+  const { snow, snowing, rain, bare } = day.air();
+  flakes(snowing, innerHeight * sharp);
+  drops(rain);
+  if (open) frost.step(snow);
   walker.step(dt);
   log.part("move");
   point(dt);
   wave(dt, clock);
-  const cast = shadows.step(now, walker.eye() ?? 0, `${day.melt()[3].toFixed(1)} ${blocks.size} ${nearby}`), hall = walker.indoors();
+  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${blocks.size} ${nearby}`), hall = walker.indoors();
   fit();
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
