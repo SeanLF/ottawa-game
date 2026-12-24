@@ -59,6 +59,8 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   const step = (dt: number) => {
     colour();
     const [ax, ay] = input.stick("pan");
+    const [, near] = input.stick("zoom");
+    if (near) map.jumpTo({ zoom: map.getZoom() + near * 2.4 * dt });
     if (ax || ay) { watch("hold"); map.panBy([ax * 620 * dt, -ay * 620 * dt], { animate: false }); }
     if (pl !== me.look) { pl = me.look; mark.setRotation(90 - (me.look + northOffset) * 180 / Math.PI); }
     const at = toLngLat(me.x, me.y);

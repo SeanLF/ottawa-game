@@ -20,6 +20,10 @@ export const Keys = ({ action, className }: { action: string; className?: string
   const device = useView("device"), k = useView("keys").find((c) => c.action === action)?.keyboard[0];
   return device === "mouse" && k ? <Kbd className={className}>{cap(k)}</Kbd> : <Cue action={action} className={className} />;
 };
+export const Cues = ({ actions, className }: { actions: string[]; className?: string }) => {
+  const all = useView("keys");
+  return <ul className={className}>{actions.map((action) => { const c = all.find((one) => one.action === action), keys = [...new Set(c?.gamepad.map((k) => k.split(":")[0] as PadKey))]; return c && <li key={action} className="flex items-center gap-1">{(c.is === "stick" ? keys : keys.slice(0, 1)).map((k) => <PadGlyph key={k} k={k} />)}{c.says}</li>; })}</ul>;
+};
 const deeper = [...layered("sheet"), ...layered("world")], big = "size-6.5 align-middle";
 export const Slot = ({ action }: { action: string }) => {
   const pad = useView("device") === "pad", family = useView("family"), all = [...useView("keys"), ...deeper].filter((c) => c.action === action);
