@@ -64,9 +64,10 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
   };
   const rushed = (dt: number, going: number, rush: Rush): void => {
     if (!trip) return;
-    if (!rush.checked && ready(trip.x, trip.y)) {
-      rush.checked = true;
-      if (solid(trip.x, trip.y)) { const [x, y] = clearSpot(trip.x, trip.y); go(x, y); }
+    if (!rush.checked && at(trip.x, trip.y)) {
+      const [x, y] = solid(trip.x, trip.y) ? clearSpot(trip.x, trip.y) : [trip.x, trip.y];
+      rush.checked = !solid(x, y);
+      if (rush.checked && Math.hypot(x - trip.x, y - trip.y) > 0.1) go(x, y);
     }
     const now = run.move(rush, trip.t, trip, (x, y, z) => { const deck = deckAt(x, y), ground = height(x, y); return deck !== null && Math.abs(deck - z) < Math.abs((ground ?? Infinity) - z) ? deck : ground; }, dt), stopped = touched.called(rush.since, going, input.down.size > 0);
     Object.assign(me, { x: now.x, y: now.y, lift: now.lift, look: now.look, tilt: now.tilt });
