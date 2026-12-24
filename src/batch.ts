@@ -9,7 +9,7 @@ const make = (scene: THREE.Scene, m: THREE.Mesh) => {
   beds.set(m.material as THREE.Material, bed);
   return bed;
 };
-const room = (bed: THREE.BatchedMesh, vertices: number, indices: number) => {
+export const room = (bed: THREE.BatchedMesh, vertices: number, indices: number) => {
   if (bed.instanceCount >= bed.maxInstanceCount) bed.setInstanceCount(bed.maxInstanceCount * 2);
   if (bed.unusedVertexCount >= vertices && bed.unusedIndexCount >= indices) return;
   bed.optimize();

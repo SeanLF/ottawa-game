@@ -39,7 +39,7 @@ export const queue = async (book: Timetable, fleet: Map<Trip, Bus>, land: Land) 
       }
     });
   };
-  return (clock: number, dt: number): void => {
+  const step = (clock: number, dt: number): void => {
     const people = land.crowd();
     if (!people) return;
     if (!layers().people || !layers().buses || me.lift > 60) { for (const w of here.values()) { const k = people.indexOf(w.body); if (k >= 0) people.splice(k, 1); } here.clear(); return; }
@@ -58,4 +58,5 @@ export const queue = async (book: Timetable, fleet: Map<Trip, Bus>, land: Land) 
       w.body.z += (stand(w) - w.body.z) * Math.min(1, dt * 10);
     }
   };
+  return { step, here };
 };
