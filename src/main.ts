@@ -153,7 +153,7 @@ const plant = async (i, j) => {
   tile.land.renderOrder = 2;
   tile.land.geometry.setIndex(LEVELS[0]);
   tile.group.add(tile.land);
-  plants(tile, T, floats(d.bush ?? ""), born, G[0], maskMap.image, floats(d.sort ?? ""));
+  plants(tile, T, floats(d.bush ?? ""), born, G[0], maskMap.image, floats(d.sort ?? ""), d.shrubs);
   furnish(tile, floats(d.things ?? ""), floats(d.paths ?? ""), (x, y) => {
     const u = THREE.MathUtils.clamp((x - x0) / 2, 0, n - 1.001), v = THREE.MathUtils.clamp((y - y0) / 2, 0, n - 1.001), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * n + a;
     return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + n] * (1 - p) + G[o + n + 1] * p) * q;
