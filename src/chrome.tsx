@@ -22,8 +22,8 @@ export interface Me { x: number; y: number; look: number; tilt: number; lift: nu
 export interface World {
   me: Me; still: boolean;
   tiles: Map<string, { i: number; j: number }>; busy: Map<string, unknown>; decks: Deck[];
-  go(x: number, y: number, land?: boolean): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
-  tour(): { x: number; y: number } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean;
+  go(x: number, y: number, land?: boolean, more?: { face?: number; tilt?: number }): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
+  tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean;
   mall(): Pick<Inside, "plan"> | null; enter(x: number, y: number, level: number): void;
 }
 const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", roads: () => [], shown: () => false, mall: () => null, enter: () => {} };
