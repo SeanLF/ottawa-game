@@ -7,6 +7,7 @@ import { landmarks } from "./landmarks";
 import { showFronts } from "./design/fronts";
 import { plants, showPlants } from "./plants";
 import { sky } from "./sky";
+import { stats } from "./stats";
 import { showStreet, street as furnish } from "./street";
 
 const canvas = document.querySelector("#view");
@@ -126,6 +127,7 @@ const drop = (key, tile) => {
 };
 
 const busy = new Map(), sour = new Map();
+let built = 0;
 const cost = (i, j) => {
   const dx = i * CELL + HALF - (trip ? trip.x : me.x + vx * 1.6), dy = j * CELL + HALF - (trip ? trip.y : me.y + vy * 1.6), far = Math.hypot(dx, dy) || 1;
   return far * (1.15 - 0.55 * (dx * Math.cos(me.look) + dy * Math.sin(me.look)) / far);
@@ -144,7 +146,8 @@ const grow = () => {
   if (!best) return;
   const [key, c] = best;
   busy.set(key, 1);
-  plant(...c).then((t) => tiles.set(key, t), (e) => { console.warn("piece failed", key, String(e)); sour.set(key, performance.now() + 6000); }).finally(() => busy.delete(key));
+  const from = performance.now();
+  plant(...c).then((t) => { built = performance.now() - from; tiles.set(key, t); }, (e) => { console.warn("piece failed", key, String(e)); sour.set(key, performance.now() + 6000); }).finally(() => busy.delete(key));
   grow();
 };
 
@@ -241,7 +244,9 @@ fetch("/rides").then((r) => r.json()).then((l) => l.forEach(photo));
 const ui = chrome({ me, still, tiles, busy, decks, paints, go, clearSpot, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
 let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, was = false, eye = null, slow = 0, count = 0, clock = 0, awake = 0;
 const start = performance.now();
+const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, photos: paints.size, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
 renderer.setAnimationLoop((now) => {
+  nerd.begin();
   const dt = Math.min(0.05, (now - before) / 1000), raw = now - before;
   before = now;
   uni.uT.value = (now - start) / 1000;
@@ -309,6 +314,7 @@ renderer.setAnimationLoop((now) => {
     }
   }
   renderer.render(scene, camera);
+  nerd.end();
   clock += dt;
   count += 1;
   slow += raw;
