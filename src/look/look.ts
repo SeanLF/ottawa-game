@@ -6,7 +6,6 @@ import { probes } from "./probes";
 
 install();
 
-/** Draws the frame with the traced light. Rooms have their own lamps, so they are drawn without it. */
 export const look = (renderer: THREE.WebGLRenderer, city: THREE.Scene, blocks: Map<string, Block>, light: () => Light) => {
   const field = probes(renderer);
   return {

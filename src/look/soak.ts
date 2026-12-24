@@ -1,10 +1,8 @@
-/** What a block looks like to the light tracer: heights, tree crowns and wall paint on small grids. Plain data, no GPU. */
 export const BLOCK = 128, SLOTS = 16;
 export const slotOf = (i: number, j: number): [a: number, b: number] => [((i % SLOTS) + SLOTS) % SLOTS, ((j % SLOTS) + SLOTS) % SLOTS];
 export interface Crowns { rows: Float32Array; count: number }
 const ROW = 8, THICK = 210;
 
-/** One metre grid, four bytes a cell: roof height, crown height, crown density today, extra crown density in the dream. */
 export const tallOf = (tops: Uint8Array, x0: number, y0: number, crowns?: Crowns): Uint8Array => {
   const out = new Uint8Array(BLOCK * BLOCK * 4);
   for (let k = 0; k < tops.length; k += 1) out[k * 4] = tops[k];
@@ -19,13 +17,11 @@ export const tallOf = (tops: Uint8Array, x0: number, y0: number, crowns?: Crowns
   }
   return out;
 };
-/** Ground level every two metres, at cell middles, from the block's corner grid. */
 export const landOf = (ground: Float32Array, n: number): Float32Array => {
   const m = n - 1, out = new Float32Array(m * m);
   for (let y = 0; y < m; y += 1) for (let x = 0; x < m; x += 1) { const o = y * n + x; out[y * m + x] = (ground[o] + ground[o + 1] + ground[o + n] + ground[o + n + 1]) / 4; }
   return out;
 };
-/** Two metre grid, four floats a cell: the wall's seed, kind and height as the facade shader knows them, and how much lamp light falls there. */
 export const paintOf = (x0: number, y0: number, walls: { at: ArrayLike<number>; how: ArrayLike<number>; who: ArrayLike<number> } | null, lamps: ArrayLike<number> | null): Float32Array => {
   const n = BLOCK / 2, out = new Float32Array(n * n * 4);
   for (let k = 0; k < n * n; k += 1) out[k * 4 + 1] = -1;

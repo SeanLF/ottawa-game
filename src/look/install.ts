@@ -3,7 +3,6 @@ import { sunWay } from "../core";
 import { LAYERS, levels, STEP, WIDE } from "./shaders";
 import { stored } from "./probes";
 
-/** Read by every lit material: how much of the traced light to use (x), how bright the open sky is (y) and where the volume fades out (z, w). */
 export const uLook = { value: { x: 0, y: 0.5, z: 860, w: 940 } };
 const uniforms = { uLook, uLand: { value: stored.land }, uSunset: { value: stored.hidden }, uV0: { value: stored.volume[0] }, uV1: { value: stored.volume[1] }, uV2: { value: stored.volume[2] }, uSunWay: { value: sunWay } };
 const read = `

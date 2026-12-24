@@ -7,9 +7,7 @@ import { EDGE, gaze, LAYERS, paint, STEP, store, sunset, trace, vertex, WIDE } f
 import { BLOCK, landOf, paintOf, slotOf, tallOf } from "./soak";
 import { heavens, luma, widen } from "./tone";
 
-/** Light is traced once per block, when it arrives or when the sun, the season or the style changes, and kept in a wrapped volume of 2 x 2 km. The frame only reads it.
-    A whole block takes the GPU 8 ms, so each frame traces two of its eight layers and does one smaller job. */
-const RAYS = 64, REACH = 900, SETTLE = 900, LOOK = 250, SLICE = 2, own = <T extends THREE.Texture>(t: T): T => Object.assign(t, { isRenderTargetTexture: false, clone: () => t });
+const RAYS = 64, REACH = 900, SETTLE = 900, LOOK = 250, STALE = 0.04, SLICE = 2, own = <T extends THREE.Texture>(t: T): T => Object.assign(t, { isRenderTargetTexture: false, clone: () => t });
 const target = (size: number, count: number, options: THREE.RenderTargetOptions) => { const t = new THREE.WebGLRenderTarget(size, size, { depthBuffer: false, generateMipmaps: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, ...options, count }); t.textures.forEach(own); t.scissorTest = true; return t; };
 const NEAREST = { magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter } as const, HALF = { type: THREE.HalfFloatType } as const;
 const land = target(WIDE / 2, 1, { ...HALF, format: THREE.RedFormat }), tall = target(WIDE, 1, NEAREST), painted = target(WIDE / 2, 2, {}), hidden = target(WIDE, 1, { ...HALF, format: THREE.RGFormat });
@@ -20,7 +18,6 @@ volume.textures = volume.textures.map(() => own(Object.assign(new THREE.Data3DTe
 volume.scissorTest = true;
 export const stored = { land: land.texture, hidden: hidden.texture, volume: volume.textures };
 
-/** Parts of a block that only its builder fills in. */
 type Seen = Block & { gone?: boolean; walls?: THREE.Mesh; street?: { pools?: THREE.Mesh } };
 interface Slot { block: Seen; air: THREE.Texture; at: number; sunset: boolean; rounds: number; lit: string; bare: boolean }
 type Uniforms = Record<string, THREE.IUniform>;
@@ -92,7 +89,7 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
       const auto = renderer.autoClear;
       renderer.autoClear = false;
       if (!begun) { begun = true; for (const t of [land, tall, painted, hidden, scratch, volume]) renderer.initRenderTarget(t); fill(0, 0, WIDE / STEP); }
-      sign = `${common.uSun.value.toArray().map((v) => v.toFixed(2)).join()} ${tone.mean.toFixed(2)} ${power.toFixed(1)} ${l.night.toFixed(1)} ${uSeason.value.x.toFixed(1)} ${uSeason.value.y.toFixed(1)} ${uSeason.value.w.toFixed(1)}`;
+      sign = `${[...common.uSun.value.toArray(), tone.mean, power / 4, l.night / 2].map((v) => Math.round(v / STALE)).join()} ${uSeason.value.x.toFixed(1)} ${uSeason.value.y.toFixed(1)} ${uSeason.value.w.toFixed(1)}`;
       let free = true;
       for (const [id, s] of slots) if (s.block.gone) { slots.delete(id); send(pieces.tall, NONE, BLOCK, tall.texture, ...slotOf(s.block.i, s.block.j)); }
       for (const block of blocks.values()) {

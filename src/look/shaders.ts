@@ -2,7 +2,6 @@ import { facade, shared } from "../facade.glsl.js";
 
 export const WIDE = 2048, STEP = 4, LAYERS = 8, EDGE = 32;
 const CURVE = 5 / 7, number = (n: number) => n.toFixed(6);
-/** Probe heights above the street: 0.4, 1.7, 3.8, 7, 13, 22, 37 and 62 m. */
 export const levels = `float levelOf(float above) { return log2(max(above - 0.4, 0.0) * 0.5 + 1.0) / ${number(CURVE)}; }
 float aboveOf(float level) { return 2.0 * (exp2(level * ${number(CURVE)}) - 1.0) + 0.4; }`;
 export const vertex = "in vec3 position; void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }";
@@ -15,7 +14,6 @@ vec4 tall(vec2 p) { return textureLod(uTall, p / ${WIDE}.0, 0.0) * 255.0; }
 float roof(float h) { return mix(h, low(h), uDream); }
 float leafy(vec4 h) { return max(h.b, h.a * uDream) / 210.0 * (1.0 - 0.72 * uSeason.w); }`;
 
-/** Flat paint of the ground, the roofs and the walls, taken from the air photo and from the facade shader itself seen from far away. */
 export const paint = `${top.replace("uniform vec2 uCorner;", "float wideOf(float v) { return 4.0; } vec2 vFoot = vec2(0.0); uniform vec2 uCorner;")}
 ${facade.replaceAll("fwidth(", "wideOf(")}
 layout(location = 0) out vec4 ground; layout(location = 1) out vec4 wall;
@@ -28,7 +26,6 @@ void main() {
   wall = vec4(clamp(c * 1.25 + 0.02, 0.0, 0.8), who.g > 1.5 && who.g < 2.5 ? 0.55 : 0.3);
 }`;
 
-/** For every square metre: below which height the sun is hidden, by houses and hills (r) and by leaves (g). */
 export const sunset = `${top}
 layout(location = 0) out vec4 done;
 void main() {
@@ -41,7 +38,6 @@ void main() {
   done = vec4(hard, soft, 0.0, 1.0);
 }`;
 
-/** Light arriving at one probe from every side: open sky, or whatever the ray meets, lit by the sun and by what the last round found there. */
 export const trace = (rays: number) => `${top}
 layout(location = 0) out vec4 A; layout(location = 1) out vec4 B; layout(location = 2) out vec4 C;
 uniform sampler2D uGround; uniform sampler2D uWall; uniform sampler2D uSunset; uniform sampler3D uV0; uniform sampler3D uV1; uniform sampler3D uV2;
@@ -93,7 +89,6 @@ void main() {
   A = vec4(sum, x.r); B = vec4(x.gb, y.rg); C = vec4(y.b, up);
 }`;
 
-/** What the eye sees ahead: street and walls at 32 spots, as light arriving there. Red is the brightness over four, green says the spot counts. */
 export const gaze = `${top}
 layout(location = 0) out vec4 done; uniform sampler2D uSunset; uniform sampler3D uV0; uniform sampler3D uV1; uniform sampler3D uV2; uniform vec3 uSunlight; uniform vec4 uEye;
 float seen(vec3 p, vec3 n) {
@@ -105,7 +100,6 @@ void main() {
   done = vec4((seen(vec3(at, g + 0.3), vec3(0.0, 0.0, 1.0)) * 0.6 + seen(vec3(at, g + 4.0), vec3(-way, 0.0)) * 0.4) * 0.25, open, 0.0, 1.0);
 }`;
 
-/** Puts one layer of a finished block into the volume; before anything is traced, an open sky dimmed by half. */
 export const store = `precision highp float; precision highp int; precision highp sampler2D;
 layout(location = 0) out vec4 A; layout(location = 1) out vec4 B; layout(location = 2) out vec4 C;
 uniform sampler2D uA; uniform sampler2D uB; uniform sampler2D uC; uniform vec2 uFrom; uniform int uLayer; uniform float uPlain; uniform vec3 uTop; uniform vec3 uHaze;
