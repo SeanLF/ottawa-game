@@ -3,14 +3,15 @@ import { roofHeight } from "../design/roofs";
 import { landing } from "../landing";
 import type { Post } from "../room";
 import type { Block } from "./block";
+import { sourced } from "./sourced";
 
 export type Terrain = ReturnType<typeof terrain>;
-export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean }
+export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null }
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
-  const at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
+  const waits = (x: number, y: number) => sourced(Math.floor(x / CELL), Math.floor(y / CELL)), at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
   const height = (x: number, y: number): number | null => {
     const t = at(x, y);
-    if (!t) return null;
+    if (!t) return waits(x, y) ? null : put.far(x, y);
     const u = (x - t.i * CELL) / 2, v = (y - t.j * CELL) / 2, a = Math.min(t.n - 2, Math.floor(u)), b = Math.min(t.n - 2, Math.floor(v)), p = u - a, q = v - b, G = t.ground, o = b * t.n + a;
     if (t.levels) { const z = t.levels[Math.round(v) * t.n + Math.round(u)]; if (!Number.isNaN(z)) return z; }
     return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + t.n] * (1 - p) + G[o + t.n + 1] * p) * q;
@@ -18,7 +19,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const cell = (t: Block, x: number, y: number) => Math.floor(y - t.j * CELL) * CELL + Math.floor(x - t.i * CELL);
   const solid = (x: number, y: number): boolean => {
     const t = at(x, y);
-    if (!t) return true;
+    if (!t) return waits(x, y);
     if (put.gone(x, y)) return false;
     const k = cell(t, x, y);
     return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1;
@@ -48,5 +49,5 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     }
     return false;
   };
-  return { at, height, solid, track, roof, above, posts, clearSpot: (x: number, y: number) => landing(solid, x, y) };
+  return { at, coming: (x: number, y: number) => !at(x, y) && waits(x, y), height, solid, track, roof, above, posts, clearSpot: (x: number, y: number) => landing(solid, x, y) };
 };
