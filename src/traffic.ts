@@ -173,7 +173,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       }
     }
     const gaps = steer.free(seen);
-    r.goal = steer.line(gaps, r.off);
+    r.goal = halt < 99 ? steer.nearest(r.off) : steer.line(gaps, r.off);
     r.gap = Math.min(halt, steer.room(gaps, r.off, r.goal));
     r.lead = seen.find((o) => o.gap === r.gap)?.lead ?? 0;
   };

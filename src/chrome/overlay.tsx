@@ -68,7 +68,12 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
       <div ref={(e) => { e?.append(chart.element); }} className="contents" />
       {large && pad && <Sf name="plus" className="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2" />}
       {large && pad && <Cues actions={["pan", "zoom", "choose", "close"]} className="pointer-events-none absolute bottom-2 left-1/2 flex w-max -translate-x-1/2 gap-4 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium shadow-lift" />}
-      {held && <Tip says="Move the map back to you" action="home"><Button variant="pill" size="xs" onClick={chart.home} className={cn("absolute bottom-2 left-1/2 h-6.5 -translate-x-1/2 rounded-full pr-2.5 pl-2 font-semibold text-ring touch:h-9", large && pad && "bottom-12")}><Sf name="location.fill" className="size-3.75" />Back to me<Cue action="home" className="size-4.5" /></Button></Tip>}
+      {held && (
+        <div className="absolute bottom-1.75 left-1.75 flex items-center gap-1">
+          <Tip says="Back to me" action="home" side="top"><Button variant="pill" size="corner" aria-label="Back to me" onClick={chart.home} className="text-ring"><Sf name="location.fill" className="size-4" /></Button></Tip>
+          <span className="flex rounded-md bg-card px-0.5 py-px empty:hidden"><Cue action="home" /></span>
+        </div>
+      )}
       <Tip says="Look north" side="left"><Button variant="pill" size="corner" aria-label="Look north" onClick={north} className="absolute top-1.75 left-1.75"><Sf ref={bind("needle")} name="location.north.fill" className="size-3.75 text-[#e5402f]" /></Button></Tip>
       <span className="absolute top-2.25 right-9.5 flex rounded-md bg-card px-0.5 py-px empty:hidden touch:right-12"><Cue action="map" /></span>
       <Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle} className="absolute top-1.75 right-1.75"><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip>
