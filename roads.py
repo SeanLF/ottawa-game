@@ -62,6 +62,16 @@ def grain(i,j):
     if not a: return MAIN
     z=np.array(w)@np.exp(4j*np.array(a)); own=float(np.angle(z)/4); return MAIN if abs(math.remainder(own-MAIN,math.pi/2))<math.radians(4) else round(own,4)
 MAIN=round(math.radians(30.),4)
+def held(x0,y0,n,wide=7):
+    road,walk=(np.zeros((n,n),np.uint8) for _ in range(2)); at=lambda c: np.round((np.asarray(c)[:,:2]-[x0,y0]-.5)*16).astype(np.int32)
+    for i in range(x0//CELL,(x0+n)//CELL+1):
+        for j in range(y0//CELL,(y0+n)//CELL+1):
+            for m,k in((road,1),(walk,2)):
+                for q in shapely.get_parts(area(i,j,k)):
+                    if q.geom_type=="Polygon" and not q.is_empty: f=np.zeros_like(m); cv2.fillPoly(f,[at(r.coords) for r in(q.exterior,*q.interiors)],1,shift=4); m|=f
+    one=np.ones((3,3),np.uint8); near=road.copy()
+    for _ in range(wide): near=cv2.dilate(near,one)&(road|walk)
+    return cv2.dilate(near,one).astype(np.float32)
 def graded(g,x0,y0,pond):
     n=g.shape[0]; box=shapely.box(x0,y0,x0+n,y0+n); P,T=spines(); Z,W,A,K=(np.zeros((n,n),np.float32) for _ in range(4)); at=lambda p: map_coordinates(g,np.clip(np.c_[p[:,1]-y0-.5,p[:,0]-x0-.5],0,n-1).T,order=1,mode="nearest")
     for k in T.query(box,predicate="intersects"):
@@ -75,4 +85,4 @@ def graded(g,x0,y0,pond):
             if not on.any(): continue
             X,Y,far,pts,vv,uu=(q[on] for q in(X,Y,far,pts,vv,uu))
             d=np.r_[0,np.cumsum(np.hypot(*np.diff(c,axis=0).T))]; ends=np.minimum(np.clip(d/10,0,1) if a>0 and p["place"][a-1]==1 else 1.,np.clip((d[-1]-d)/10,0,1) if b<len(p["place"]) and p["place"][b]==1 else np.ones(len(d))); s=shapely.line_locate_point(line,pts); reach=np.interp(s,d,wide); u=np.interp(s,d,np.arange(len(d))); q=np.minimum(u.astype(int),len(d)-1); side=(X-c[q,0])*nr[q,0]+(Y-c[q,1])*nr[q,1]; h1=np.interp(s,d,z)+np.interp(s,d,tilt)*(side-np.interp(s,d,mid)); a1=np.clip((reach+2.4-far)/2.4,0,1)*np.interp(s,d,ends); w=a1*(.05 if p["small"] else 1)/(.6+far)**2; Z[vv,uu]+=w*h1; W[vv,uu]+=w; A[vv,uu]=np.maximum(A[vv,uu],a1); K[vv,uu]=np.maximum(K[vv,uu],np.clip(reach-more+1.5-far,0,1))
-    ok=(W>0)&~pond; out=g.copy(); move=Z[ok]/W[ok]-g[ok]; out[ok]=g[ok]+move*A[ok]*np.maximum(K[ok],np.clip((1.1-abs(move))/.6,0,1)); return out
+    ok=(W>0)&~pond; K=np.maximum(K,held(x0,y0,n)); out=g.copy(); move=Z[ok]/W[ok]-g[ok]; out[ok]=g[ok]+move*A[ok]*np.maximum(K[ok],np.clip((1.1-abs(move))/.6,0,1)); return out
