@@ -1,14 +1,14 @@
 import { beside, trimmed } from "./roads.ts";
 
 export interface Line { at: number[]; far: number[] }
-export interface Gate { knot: number; edge: number; a: number; b: number; from: string; exit: string; light: number; bonus: number; asked: number; open: number; shut: number; given: number; right: boolean; merge: boolean; held: boolean; trace: number[] | null }
+export interface Gate { knot: number; edge: number; a: number; b: number; from: string; exit: string; light: number; bonus: number; asked: number; first: number; open: number; shut: number; given: number; right: boolean; merge: boolean; late: boolean; held: boolean; trace: number[] | null }
 export interface Mover { path: Line; s: number; v: number; front: number; rear: number; wide: number; wait: number; gates: Gate[]; seen: number; z: number; by: unknown }
 export interface Road { ends: [number, number]; lanes: [forth: number, back: number]; long: number; at: number[]; rank: number; wide: number; up: boolean }
 export interface Box { x: number; y: number; r: number; knot: number; light: number }
 export interface Boxes { at: (x: number, y: number) => Box | null; top: Map<number, number>; tight: Set<number>; merges: Set<number> }
 export interface May { green: (m: Mover, g: Gate) => boolean; room: (m: Mover, g: Gate) => boolean; clear: (m: Mover, g: Gate) => boolean }
-export const STORE = 14, ASIDE = 0.5, BESIDE = 0.9, PAIR = 1.12, TAPER = 14;
-const STRIDE = 1.4, BACK = 12, GRID = 32, JOIN = 4, SPOT = 2.5, BODY = 2.3, SLIM = 1, LEFT = 3, YIELD = 8, TAIL = 4, LINE = 3, MINOR = 2;
+export const STORE = 14, ASIDE = 0.5, BESIDE = 0.9, PAIR = 1.12, STRAIGHT = 0.95, ACROSS = 0.7, SWING = 0.95, TAPER = 14;
+const STRIDE = 1.4, BACK = 12, GRID = 32, JOIN = 4, SPOT = 2.5, BODY = 2.3, SLIM = 1, LEFT = 3, YIELD = 8, TAIL = 4, PATIENT = 40, AFTER = 4, LINE = 3, MINOR = 2;
 
 const usable = (w: Road, trim: number[]): number => w.long - trim[w.ends[0]] - trim[w.ends[1]];
 export const spotOn = ({ at, far }: Line, s: number): [x: number, y: number] => {
@@ -19,21 +19,20 @@ export const spotOn = ({ at, far }: Line, s: number): [x: number, y: number] => 
 };
 const lanesOf = ({ ends, lanes: [f, b], wide, at }: Road, trim: number[]): number[][] => Array.from({ length: f + b }, (_, k) => trimmed(beside(at, (k + 0.5 - (f + b) / 2) * wide), trim[ends[0]], trim[ends[1]]));
 export function* seek(roads: Road[], trim: number[]): Generator<void, [x: number, y: number][]> {
-  const cells = new Map<number, [x: number, y: number, way: number][]>(), out: [number, number][] = [], at = (x: number, y: number) => (Math.floor(x / BODY) + 8192) * 16384 + Math.floor(y / BODY) + 8192;
+  const cells = new Map<number, [x: number, y: number, way: number, dx: number, dy: number][]>(), out: [number, number][] = [], at = (x: number, y: number) => (Math.floor(x / BODY) + 8192) * 16384 + Math.floor(y / BODY) + 8192;
   const joined = (a: Road, b: Road) => a.ends.some((n) => !trim[n] && b.ends.includes(n));
   for (const [k, w] of roads.entries()) {
     if (k % 40 === 39) yield;
-    if (w.rank < 0) continue;
     for (const line of lanesOf(w, trim)) for (let q = 2; q < line.length; q += 2) {
       const ux = line[q] - line[q - 2], uy = line[q + 1] - line[q - 1], n = Math.max(1, Math.ceil(Math.hypot(ux, uy) / 2));
-      for (let p = 0; p < n; p += 1) { const x = line[q - 2] + ux * p / n, y = line[q - 1] + uy * p / n, c = at(x, y), had = cells.get(c); if (had) had.push([x, y, k]); else cells.set(c, [[x, y, k]]); }
+      for (let p = 0; p < n; p += 1) { const l = Math.hypot(ux, uy) || 1, x = line[q - 2] + ux * p / n, y = line[q - 1] + uy * p / n, c = at(x, y), had = cells.get(c), one: [number, number, number, number, number] = [x, y, k, ux / l, uy / l]; if (had) had.push(one); else cells.set(c, [one]); }
     }
   }
   let done = 0;
-  for (const list of cells.values()) for (const [x, y, k] of list) {
+  for (const list of cells.values()) for (const [x, y, k, dx, dy] of list) {
     if ((done += 1) % 2000 === 0) yield;
     let hit = false;
-    for (let i = -1; i < 2 && !hit; i += 1) for (let j = -1; j < 2 && !hit; j += 1) hit = (cells.get(at(x + i * BODY, y + j * BODY)) ?? []).some(([u, v, o]) => o !== k && roads[o].up === roads[k].up && Math.hypot(u - x, v - y) < BODY && !joined(roads[o], roads[k]));
+    for (let i = -1; i < 2 && !hit; i += 1) for (let j = -1; j < 2 && !hit; j += 1) hit = (cells.get(at(x + i * BODY, y + j * BODY)) ?? []).some(([u, v, o, ex, ey]) => o !== k && roads[o].up === roads[k].up && Math.hypot(u - x, v - y) < BODY && (Math.min(roads[o].rank, roads[k].rank) >= 0 || (roads[o].rank !== roads[k].rank && Math.abs(dx * ex + dy * ey) < ACROSS)) && !joined(roads[o], roads[k]));
     if (hit) out.push([x, y]);
   }
   return out;
@@ -67,20 +66,28 @@ export const boxes = (roads: Road[], trim: number[], lights: [x: number, y: numb
 export const apart = (rise: number, far: number): boolean => Math.abs(rise) > 1.8 + 0.07 * far;
 export const traced = (m: Mover, g: Gate): number[] => {
   if (g.trace) return g.trace;
-  const out: number[] = [], n = Math.max(1, Math.ceil((g.b - g.a) / STRIDE));
-  for (let k = 0; k <= n; k += 1) { const s = g.a + (g.b - g.a) * k / n; out.push(s, ...spotOn(m.path, s)); }
+  const out: number[] = [], end = Math.min(g.b + AFTER, m.path.far[m.path.far.length - 1]), n = Math.max(1, Math.ceil((end - g.a) / STRIDE));
+  for (let k = 0; k <= n; k += 1) { const s = g.a + (end - g.a) * k / n; out.push(s, ...spotOn(m.path, s)); }
   return (g.trace = out);
 };
 const along = (t: number[], k: number): [number, number] => { const j = Math.min(k, t.length - 6), x = t[j + 4] - t[j + 1], y = t[j + 5] - t[j + 2], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
 const alike = ([a, b]: [number, number], [c, d]: [number, number]): boolean => a * c + b * d > 0.85;
 const close = (m: Mover, o: Mover): number => ((m.wide + o.wide) / 2) * (Math.min(m.wide, o.wide) < SLIM ? BESIDE : PAIR);
+const straight = (t: number[], k: number): boolean => { const [ax, ay] = along(t, Math.max(0, k - 6)), [bx, by] = along(t, k + 6); return ax * bx + ay * by > STRAIGHT; };
+const inWay = (m: Mover, g: Gate, o: Mover): boolean => {
+  const room = (m.wide + o.wide) / 2 + 0.2;
+  for (let s = m.s + m.front - 1; s <= g.b; s += 1) { const [x, y] = spotOn(m.path, s); for (let e = o.rear; e <= o.front; e += 1) { const [u, v] = spotOn(o.path, o.s + e); if (Math.abs(u - x) < room && Math.hypot(u - x, v - y) < room) return true; } }
+  return false;
+};
 export const crosses = (m: Mover, g: Gate, o: Mover, h: Gate): boolean => {
   if (g.from === h.from) return false;
-  const a = traced(m, g), b = traced(o, h), room = (m.wide + o.wide) / 2 + ASIDE, slim = close(m, o), mine = m.s + m.rear - 0.5, theirs = o.s + o.rear - 0.5;
+  const a = traced(m, g), b = traced(o, h), room = (m.wide + o.wide) / 2 + SWING, slim = close(m, o), mine = m.s + m.rear - 0.5, theirs = o.s + o.rear - 0.5;
   for (let j = 0; j < b.length; j += 3) if (b[j] > theirs) for (let k = 0; k < a.length; k += 3) {
     if (a[k] <= mine || Math.abs(a[k + 1] - b[j + 1]) >= room) continue;
     const gap = Math.hypot(a[k + 1] - b[j + 1], a[k + 2] - b[j + 2]);
-    if (gap < slim || (gap < room && !alike(along(a, k), along(b, j)))) return true;
+    if (gap >= room) continue;
+    const calm = straight(a, k) && straight(b, j);
+    if (gap < (!calm ? room : alike(along(a, k), along(b, j)) ? slim : room - SWING + ASIDE)) return true;
   }
   return false;
 };
@@ -101,7 +108,7 @@ export const mark = (m: Mover, { at, top, merges }: Boxes, leg: { from: string; 
     if (!box) continue;
     if (last && last.knot === box.knot && s - last.b < STORE + JOIN) { last.b = s; last.trace = null; last.exit = leg.to; if (last.light < 0) last.light = box.light; continue; }
     const from = s < leg.turn ? leg.from : leg.to, least = last ? last.b + STORE : 0;
-    m.gates.push({ knot: box.knot, edge: s, a: Math.max(Math.min(s, least), s - (back.get(from) ?? 0)), b: s, from, exit: leg.to, light: box.light, bonus: ((top.get(box.knot) ?? 0) - Math.max(0, leg.rank)) * MINOR, asked: 0, open: 0, shut: 0, given: 0, right: false, merge: merges.has(box.knot), held: false, trace: null });
+    m.gates.push({ knot: box.knot, edge: s, a: Math.max(Math.min(s, least), s - (back.get(from) ?? 0)), b: s, from, exit: leg.to, light: box.light, bonus: ((top.get(box.knot) ?? 0) - Math.max(0, leg.rank)) * MINOR, asked: 0, first: 0, open: 0, shut: 0, given: 0, right: false, merge: merges.has(box.knot), late: false, held: false, trace: null });
   }
 };
 export const pocket = (m: Mover, { at }: Boxes): boolean => {
@@ -145,10 +152,10 @@ export const settle = (all: Mover[], now: number, may: May, back: Map<string, nu
     for (const g of m.gates) {
       const off = g.a - m.s - m.front;
       if (m.s + m.front > g.edge) g.held = true;
-      else if (g.held && ((m.wait > 2 && now - g.given > 3) || (off > m.v * m.v / 4 + 1 && m.v > 1 && !may.green(m, g)))) { g.held = false; g.asked = now; }
+      else if (g.held && ((m.wait > 2 && now - g.given > 3) || (!g.late && off > m.v * m.v / 4 + 1 && m.v > 1 && !may.green(m, g)))) { g.held = false; g.asked = now; }
       if (g.held) { put(inside, { m, g, off }); continue; }
       if (off < 10 + m.v * 2.6) { const c = { m, g, off }; put(asking, c); if (!g.asked) {
-        g.asked = now;
+        g.asked = g.first = now;
         g.bonus = (g.light < 0 ? g.bonus : 0) + (bend(m, g) > 0.5 ? (g.light < 0 ? LEFT : YIELD) : 0);
         g.right = bend(m, g) < -0.5; fresh.push(c);
       } }
@@ -164,15 +171,16 @@ export const settle = (all: Mover[], now: number, may: May, back: Map<string, nu
       if (now - g.shut > TAIL) g.open = 0;
       return g.open > 0 && g.bonus >= YIELD && m.wait > TAIL;
     }));
-    const since = ({ g }: Call): number => Math.max(g.asked, g.open) + g.bonus;
+    const since = ({ g }: Call): number => Math.max(g.asked, g.open) + (now - g.first > PATIENT ? 0 : g.bonus);
     calls.sort((p, q) => Number(open.has(q)) - Number(open.has(p)) || since(p) - since(q) || p.g.asked - q.g.asked);
     for (const c of calls) {
       if (calls.some((o) => o !== c && !o.g.held && o.g.from === c.g.from && nearer(o, c))) continue;
       if (!(open.has(c) || (c.g.right && c.m.wait > 1 && c.off < LINE)) || !may.clear(c.m, c.g) || !(c.g.merge || may.room(c.m, c.g))) continue;
-      const blocked = (o: Call) => o.m.by !== c.m && crosses(c.m, c.g, o.m, o.g);
+      const blocked = (o: Call) => !(o.m.by === c.m && inWay(o.m, o.g, c.m) && !inWay(c.m, c.g, o.m)) && crosses(c.m, c.g, o.m, o.g);
       if (held.some(blocked) || claims.some(blocked)) { if (open.has(c)) claims.push(c); continue; }
       c.g.held = true;
       c.g.given = now;
+      c.g.late = !may.green(c.m, c.g);
       held.push(c);
       for (const o of calls) if (!o.g.held) learn(o, c);
     }

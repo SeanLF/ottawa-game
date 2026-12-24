@@ -24,7 +24,7 @@ interface Path { at: number[]; up: number[]; far: number[]; pace: number[] }
 export interface Ride { fleet: Fleet; kind: number; path: Path; s: number; v: number; way: number; forth: boolean; lane: number; paint: THREE.Color; front: number; rear: number; wide: number; tall: number; model: string; gap: number; lead: number; wait: number; x: number; y: number; z: number; dx: number; dy: number; move: Motion; rider: Rider | null; draw: number; look: number; yard: Yard | null; crew: Crew | null; leg: number; file: number; off: number; slide: number; goal: number; calm: number; peek: number; turned: number; rang: number; gates: Gate[]; seen: number; by: unknown; legs: { key: number; lane: number; end: number }[] }
 interface Walker { x: number; y: number; z: number; kind?: number; shy?: Shy }
 interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[]; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; people: () => Walker[]; buses?: () => Box[]; swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
-const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 180, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, TRUCK = 1.35;
+const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 180, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, TIGHT = 6, TRUCK = 1.35;
 const lane = (w: Way, forth: boolean, n: number, bike: boolean) => { const [f, b] = w.lanes, total = (f + b) * w.wide, [mine, other] = forth ? [f, b] : [b, f]; return bike ? (w.bike === 2 ? w.wide / 2 : total / 2 - BERTH) : (Math.min(n, mine - 1) + 0.5 + other) * w.wide - total / 2 - (w.bike === 1 && n >= mine - 1 ? Math.max(0, Math.min(BERTH, w.wide / 2 - TRUCK)) : 0); };
 const chosen = <T extends string>(table: Record<T, number>, toss: number): T => { const all = Object.entries(table) as [T, number][]; let left = toss * all.reduce((a, [, n]) => a + n, 0); for (const [k, n] of all) { left -= n; if (left <= 0) return k; } return all[0][0]; };
 
@@ -56,14 +56,16 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const track = (w: Way, forth: boolean, n: number, bike: boolean) => { const line: number[] = []; if (forth) line.push(...w.at); else for (let k = w.at.length - 2; k >= 0; k -= 2) line.push(w.at[k], w.at[k + 1]); const ends = forth ? w.ends : [w.ends[1], w.ends[0]]; return trimmed(beside(line, lane(w, forth, n, bike)), net.trim[ends[0]], net.trim[ends[1]]); };
   const join = (p: Path, line: number[], w: Way, { pace: top = Infinity, turn: bendy = top }: Rule) => {
     const n = p.far.length, pace = Math.min(w.pace, top), up = w.up ? 1 : 0;
+    let first = 0;
     if (n > 1) {
       const ax = p.at[n * 2 - 2], ay = p.at[n * 2 - 1], bx = line[0], by = line[1], ux = ax - p.at[n * 2 - 4], uy = ay - p.at[n * 2 - 3], vx = line[2] - bx, vy = line[3] - by, lu = Math.hypot(ux, uy) || 1, lv = Math.hypot(vx, vy) || 1, bend = (ux * vy - uy * vx) / lu / lv, gap = Math.hypot(bx - ax, by - ay);
-      if (gap > 0.6) {
+      if (gap <= 0.6) first = 2;
+      else {
         const t = Math.abs(bend) > 0.2 ? ((bx - ax) * vy - (by - ay) * vx) / (ux * vy - uy * vx) : -1, cx = t > 0 && t * lu < gap * 1.6 ? ax + ux * t : (ax + bx) / 2, cy = t > 0 && t * lu < gap * 1.6 ? ay + uy * t : (ay + by) / 2, steps = Math.max(2, Math.ceil(gap / 1.6)), turn = Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / lu / lv))), slow = turn > 0.35 ? bendy : pace;
         for (let k = 1; k < steps; k += 1) { const f = k / steps, g = 1 - f; push(p, g * g * ax + 2 * g * f * cx + f * f * bx, g * g * ay + 2 * g * f * cy + f * f * by, up, slow); }
       }
     }
-    for (let k = 0; k < line.length; k += 2) push(p, line[k], line[k + 1], up, pace);
+    for (let k = first; k < line.length; k += 2) push(p, line[k], line[k + 1], up, pace);
   };
   const long = (line: number[]) => { let l = 0; for (let k = 2; k < line.length; k += 2) l += Math.hypot(line[k] - line[k - 2], line[k + 1] - line[k - 1]); return l; };
   const shorten = (p: Path, least: number) => { const goal = Math.max(least, p.far[p.far.length - 1] - TAPER); if (goal >= p.far[p.far.length - 1] - 0.1) return; const at = spot(p, goal); p.at.length = at.k * 2; p.up.length = p.pace.length = p.far.length = at.k; push(p, at.x, at.y, at.up ? 1 : 0, at.pace); };
@@ -94,7 +96,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const m = o.at.length, ex = out ? o.at[2] - o.at[0] : o.at[m - 4] - o.at[m - 2], ey = out ? o.at[3] - o.at[1] : o.at[m - 3] - o.at[m - 1], straight = (hx * ex + hy * ey) / lh / (Math.hypot(ex, ey) || 1);
       if (straight < -0.75) continue;
       const turn = turning(straight, hx * ey - hy * ex);
-      const worth = straight * 1.5 + chance() * 1.1 + (bike ? (o.bike === 2 ? 0.9 : -0.1 * o.rank) - (turn === "left" && w.lanes[r.forth ? 0 : 1] > 1 ? 2 : 0) : o.rank * 0.22) - (r.crew && o.rank < rules.ploughs.rank ? 2 : 0) - (bike || r.crew || plan[r.lane]?.includes(turn) ? 0 : 3) - (bike ? 0 : FULL * crammed(k, out));
+      const worth = straight * 1.5 + chance() * 1.1 + (bike ? (o.bike === 2 ? 0.9 : -0.1 * o.rank) - (turn === "left" && w.lanes[r.forth ? 0 : 1] > 1 ? 2 : 0) : o.rank * 0.22) - (r.crew && o.rank < rules.ploughs.rank ? 2 : 0) - (bike || r.crew || plan[r.lane]?.includes(turn) ? 0 : 3) - (bike ? 0 : FULL * crammed(k, out) + (r.wide > o.wide - ROOM ? TIGHT : 0));
       if (worth > best) { best = worth; to = k; forth = out; on = turn; }
     }
     if (to < 0) return false;
@@ -139,7 +141,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         if (z === null || far > reach || (far < 14 && me.lift < 20) || !free(p.x, p.y, bike ? 3 : 8)) break;
         made.push({ fleet, kind, path, s, v: p.pace * 0.7, way, forth, lane: n, paint, front: car?.front ?? 1, rear: car?.rear ?? -1, wide: car ? Math.min(car.wide, 2.75) - 0.3 : 0.6, tall: car?.tall ?? 1.8, model: car?.id ?? "bike", gap: 99, lead: 0, wait: 0, x: p.x, y: p.y, z, dx: p.dx, dy: p.dy, move: start(Math.atan2(p.dy, p.dx), chance()), rider: null, draw: -1, look: Math.floor(chance() * 4), yard, crew, leg: 0, file, off: 0, slide: 0, goal: 0, calm: Infinity, peek: 0, turned: -9, rang: -9, gates: [], seen: s, by: null, legs: [{ key: way * 2 + Number(forth), lane: n, end: path.far[path.far.length - 1] }] });
       }
-      if (made.length < size || made.some((one) => { extend(one); return pocket(one, crossings); })) continue;
+      if (made.length < size || made.some((one) => { while (extend(one) && unknown(one)); return pocket(one, crossings); })) continue;
       crew?.gang.push(...made);
       for (const one of made) { if (yard) one.draw = yard.slots.pop() ?? -1; if (bike) riders.mount(one, rides, chance); rides.push(one); lay(one.x, one.y, one.z, 2, one); if (crew) for (let d = 0; d < one.s; d += 2) { const q = spot(one.path, d); clear2(one, q.x, q.y, q.dx, q.dy, (one.s - d) / 6); } }
       return;
@@ -209,7 +211,12 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         if (o.who !== r && !apart(o.z - r.z, d)) put(o, o.x, o.y, o.r + 0.3 + (o.who ? 0.2 : 0.3), Math.max(0, (o.who?.v ?? 0) * same) * 1.4, o.who && same > 0.3 ? o.who.v * same : 0);
       }
     }
-    const gaps = steer.free(seen);
+    const flank: steer.Seen[] = [];
+    for (let d = -5; d < 0.6; d += 1.4) {
+      const at = spot(p, Math.max(0, from + d));
+      for (let i = -1; i < 2; i += 1) for (let j = -1; j < 2; j += 1) for (const q of discs.get(key(Math.floor(at.x / CELL) + i, Math.floor(at.y / CELL) + j)) ?? []) { const o = store[q], ex = o.x - at.x, ey = o.y - at.y; if (o.who && o.who !== r && o.r > 0.5 && Math.abs(ex * at.dx + ey * at.dy) < 1 && !apart(o.z - r.z, d)) flank.push({ lateral: ey * at.dx - ex * at.dy, need: o.r + 0.6, gap: 0 }); }
+    }
+    const gaps = steer.flanked(steer.free(seen), flank, r.off);
     const goal = halt < 99 ? steer.nearest(r.off) : steer.line(gaps, r.off), look = steer.peeks(r.off, steer.LINES[goal], gaps[steer.nearest(r.off)], t - r.turned);
     if (look && goal !== r.goal) { r.peek = look; r.turned = t; }
     r.goal = goal;

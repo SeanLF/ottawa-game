@@ -55,6 +55,26 @@ test("at green a car that turns left lets the oncoming car go first, also when i
   const { through, hits } = after(60);
   assert.deepEqual([through, hits], [2, 0]);
 });
+test("a left turn yields, but not longer than one round of the lights", () => {
+  const order = (wait: number): boolean[] => {
+    const left = { ...car([-60, -1.7, 1.7, -1.7, 1.7, 60], 42), wait }, oncoming = car([60, 1.7, -60, 1.7], 42), back = new Map<string, number>(), area = boxes(PLUS, TRIM, [[0, 0, 12, 0]]);
+    for (const [m, name] of [[oncoming, "west"], [left, "east"]] as const) mark(m, area, { from: name, to: `out ${name}`, rank: 2, turn: 1e9 }, back);
+    settle([left], 100, { ...free, green: () => false }, back);
+    settle([oncoming, left], 100 + wait, free, back);
+    return [left.gates[0].held, oncoming.gates[0].held];
+  };
+  assert.deepEqual([order(10), order(45)], [[false, true], [true, false]]);
+});
+test("a left turn that gets its turn as the light changes keeps it", () => {
+  const left = { ...car([-60, -1.7, 1.7, -1.7, 1.7, 60], 43), v: 0, wait: 30 }, back = new Map<string, number>(), red: May = { ...free, green: () => false };
+  mark(left, boxes(PLUS, TRIM, [[0, 0, 12, 0]]), { from: "east", to: "north", rank: 2, turn: 1e9 }, back);
+  left.gates[0].open = 90;
+  settle([left], 100, red, back);
+  assert.equal(left.gates[0].held, true);
+  Object.assign(left, { v: 1.5, wait: 0 });
+  settle([left], 101, red, back);
+  assert.equal(left.gates[0].held, true);
+});
 test("a cyclist beside a car does not hold it up, a cyclist across its way does", () => {
   const bike = (at: number[]): Mover => ({ ...car(at), wide: 0.6, front: 0.9, rear: -0.9 });
   assert.equal(drive([car(EAST), bike([-60, -3, 60, -3])], ["east", "bike"], PLUS, TRIM, free, 30).most, 2);
@@ -73,14 +93,17 @@ test("two cars in narrow lanes side by side go together, and neither moves the o
   settle(pair, 1, free, back);
   assert.deepEqual([[...back.values()], pair.map((m) => m.gates[0].held)], [[], [true, true]]);
 });
-test("a car that stands in the way of the one with the permit may leave first", () => {
-  const holder = car(EAST, 50), stuck = car(NORTH, 47), back = new Map<string, number>(), area = boxes(PLUS, TRIM, []);
-  for (const [m, name] of [[holder, "east"], [stuck, "north"]] as const) mark(m, area, { from: name, to: `out ${name}`, rank: 2, turn: 1e9 }, back);
-  settle([holder, stuck], 1, free, back);
-  assert.equal(stuck.gates[0].held, false);
-  holder.by = stuck;
-  settle([holder, stuck], 2, free, back);
-  assert.equal(stuck.gates[0].held, true);
+test("a car that stands in front of the one with the permit may leave first, one that only waits beside may not", () => {
+  const second = (stuck: Mover): boolean[] => {
+    const holder = car(EAST, 41), back = new Map<string, number>(), area = boxes(PLUS, TRIM, []);
+    for (const [m, name] of [[holder, "east"], [stuck, "other"]] as const) mark(m, area, { from: name, to: `out ${name}`, rank: 2, turn: 1e9 }, back);
+    settle([holder, stuck], 1, free, back);
+    const early = stuck.gates[0].held;
+    holder.by = stuck;
+    settle([holder, stuck], 2, free, back);
+    return [early, stuck.gates[0].held];
+  };
+  assert.deepEqual([second(car(EAST, 47)), second(car(NORTH, 47))], [[false, true], [false, false]]);
 });
 test("where two lanes become one there is a crossing, so cars go in turn", () => {
   const roads = [road(0, 1, [0, 0, 60, 0], { lanes: [2, 0] }), road(1, 2, [60, 0, 120, 0], { lanes: [1, 0] })];
@@ -92,6 +115,11 @@ test("where lanes only merge, cars close up behind a full street; a crossing the
   const asks = (m: Mover, area: Boxes) => { mark(m, area, { from: "in", to: "out", rank: 2, turn: 1e9 }, new Map()); settle([m], 1, full, new Map()); return m.gates[0].held; };
   assert.equal(asks(car([0, 0, 120, 0], 40), boxes(roads, [0, 0, 0], [])), true);
   assert.equal(asks(car(EAST, 47), boxes(PLUS, TRIM, [])), false);
+});
+test("a cycle path across a street gets a crossing, one that runs beside it does not", () => {
+  const cars = road(0, 1, [-40, 0, 40, 0]), path = (at: number[]) => road(2, 3, at, { rank: -1, wide: 1.4 });
+  assert.ok(overlaps([cars, path([0, -40, 0, 40])], [0, 0, 0, 0]).length > 0);
+  assert.equal(overlaps([cars, path([-40, -4.6, 40, -4.6])], [0, 0, 0, 0]).length, 0);
 });
 test("lanes that lie on each other belong to a crossing, a bridge over a street does not", () => {
   const low = road(0, 1, [-40, 0, 40, 0]), over = road(2, 3, [0, -40, 0, 40]);
