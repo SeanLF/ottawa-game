@@ -31,6 +31,12 @@ class Rims(unittest.TestCase):
     def test_a_slanted_end_opens_too(self): q=shapely.Polygon([(0,-10),(56,-10),(64,10),(0,10)]); self.assertGreater(bridges.rims(q,np.array([[57.,-4.],[61.,4.]]),[(60.,0.,1.,0.,7.,"secondary")]).min(),5.9)
     def test_the_end_of_a_footpath_stays_an_edge(self): self.assertEqual(bridges.rims(self.Q,self.V,[(60.,0.,1.,0.,7.,"footway")]).round().tolist(),[1,1,10,1,1])
 
+class Apron(unittest.TestCase):
+    D={"rings":[[[0,-8,9],[30,-8,9],[30,8,9],[0,8,9],[0,-8,9]]],"ends":[[30.,0.,1.,0.,1.,"secondary"]]}
+    def test_a_ramp_runs_from_the_deck_down_into_the_street(self):
+        rows=np.array(bridges.aprons(self.D,lambda p: np.full(len(p),8.9))); self.assertTrue((rows[:,0]==30).all()); self.assertTrue((rows[:,2]==9).all()); self.assertTrue(np.allclose(rows[:,6],8.86)); self.assertGreaterEqual(rows[:,1].max()-rows[:,1].min(),13)
+    def test_a_deck_that_ends_high_in_the_air_gets_none(self): self.assertEqual(bridges.aprons(self.D,lambda p: np.full(len(p),7.)),[])
+
 class Carriage(unittest.TestCase):
     def test_a_short_piece_that_runs_on_gets_its_carriageway(self): t={"highway":"secondary"}; q=shapely.box(0,-6,64,6); got=bridges.carriage(q,[(shapely.LineString([(0,0),(60,0)]),t)],[{"on":(shapely.LineString([(60,0),(64,0)]),t)}]); self.assertEqual([round(s.length) for s,_ in got],[60,4])
     def test_a_street_that_only_touches_the_edge_gets_none(self): self.assertEqual(bridges.carriage(shapely.box(0,-6,60,6),[(shapely.LineString([(58,9),(63,2)]),{"highway":"secondary"})],[]),[])

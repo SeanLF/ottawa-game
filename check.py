@@ -4,7 +4,7 @@ from scipy.ndimage import gaussian_filter1d,distance_transform_edt
 from land import CELL,CHUNK,HERE,PAD,heights,world
 from scipy.spatial import cKDTree
 import bridges,soil,water
-THICK,PARAPET,FALL,STEP,REACH,HEAD,WALKS=1.15,1.6,2.4,.2,25.,2.1,2.5
+THICK,PARAPET,FALL,STEP,REACH,HEAD,LEDGE,WALKS=1.15,1.6,2.4,.2,25.,2.1,.03,2.5
 DRAWN=(0,1,2,3,6,7,11); TALL={0:8.,7:2.6}; HEDGE=(5,6); BOTH,DREAM,TODAY=0,1,2
 SHRUB=np.dtype([("x","<u2"),("y","<u2"),("high","u1"),("wide","u1"),("deep","u1"),("turn","u1"),("kind","u1")])
 f4=lambda s,n: np.frombuffer(base64.b64decode(s or ""),"<f4").reshape(-1,n)
@@ -170,6 +170,13 @@ def bands(decks):
             n+=1; rim=painted(d,p); wide=float((rim<WALKS).sum()*.3)
             if wide>0: out.append((round(wide,1),x,y,f"{d['name'] or '-'} {kind}"))
     return out,n
+def ledges(decks,ground,made=bridges.aprons):
+    out=[]; n=0
+    for d in decks:
+        if not d.get("ends"): continue
+        edge=np.array(bridges.aprons(d,ground,.3,0.,99.)).reshape(-1,14); has={tuple(r[:2]) for r in made(d,ground)} if made else set(); n+=len(d["ends"]); bad=[(float(r[2]-r[6]),float(r[0]),float(r[1]),d["name"] or "-") for r in edge if r[2]-r[6]>LEDGE and tuple(r[:2]) not in has]
+        for x,y,ex,ey,half,_ in d["ends"]: near=[b for b in bad if abs((b[1]-x)*ex+(b[2]-y)*ey)<6 and abs((b[2]-y)*ex-(b[1]-x)*ey)<half]; out+=[max(near)] if near else []
+    return out,n
 def spans(c):
     out={"bridge.end":[],"bridge.wall":[],"bridge.span":[],"bridge.pierced":[]}; L,Lt=world()[2:4]; key=lambda p:(round(p[0],1),round(p[1],1)); over=[k for k,(l,t) in enumerate(L) if t.get("bridge") not in(None,"no") and t["highway"] in bridges.KINDS and len(c.tree.query(l,predicate="intersects"))]; meet=collections.defaultdict(list)
     for k,(l,t) in enumerate(L):
@@ -191,7 +198,7 @@ def spans(c):
                 for r in c.decks[i]["rings"]:
                     r=np.array(r); low=r[:,3] if r.shape[1]>3 else bridges.sample(r[:,:2])[0]; high=np.maximum(r[1:,2]-low[1:],r[:-1,2]-low[:-1]); s=shapely.linestrings(np.stack([r[:-1,:2],r[1:,:2]],1)); bad=np.flatnonzero((high>PARAPET)&shapely.intersects(s,mid))
                     if len(bad): b=bad[np.argmax(high[bad])]; m=r[b:b+2,:2].mean(0); o=c.deck([m+(m-c.shape[i].centroid.coords[0])*0+v for v in((.8,0),(-.8,0),(0,.8),(0,-.8))],[v for v in range(len(c.decks)) if v!=i]); out["bridge.wall"]+=[] if not np.isnan(o).all() else [(float(high[b]),*m,t.get("name","-"))]
-    c.counts["bridge.end"]=n; out["bridge.band"],c.counts["bridge.band"]=bands(c.decks)
+    c.counts["bridge.end"]=n; out["bridge.band"],c.counts["bridge.band"]=bands(c.decks); out["bridge.ledge"],c.counts["bridge.ledge"]=ledges(c.decks,c.land)
     for k,(d,q) in enumerate(zip(c.decks,c.shape)):
         x0,y0,x1,y1=q.bounds; g=np.stack(np.meshgrid(np.arange(x0+1,x1,3.),np.arange(y0+1,y1,3.)),-1).reshape(-1,2); g=g[shapely.contains_xy(q,g[:,0],g[:,1])]
         if len(g)<4: continue

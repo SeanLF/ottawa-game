@@ -22,4 +22,10 @@ class Band(unittest.TestCase):
     def test_sidewalk_across_the_street_is_named(self): got,n=check.bands([self.deck(lambda x,y: min(x,30-x,8-abs(y)))]); self.assertEqual((len(got),n),(1,1)); self.assertAlmostEqual(got[0][0],2.4,delta=.4)
     def test_sidewalk_along_the_sides_only_is_right(self): self.assertEqual(check.bands([self.deck(lambda x,y: 8-abs(y))]),([],1))
 
+class Ledge(unittest.TestCase):
+    D={"name":"B","rings":[[[0,-8,9],[30,-8,9],[30,8,9],[0,8,9],[0,-8,9]]],"ends":[[30.,0.,1.,0.,7.,"secondary"]]}
+    def test_an_open_step_is_named(self): got,n=check.ledges([self.D],lambda p: np.full(len(p),8.9),None); self.assertEqual((len(got),n),(1,1)); self.assertAlmostEqual(got[0][0],.1)
+    def test_a_ramp_closes_it(self): self.assertEqual(check.ledges([self.D],lambda p: np.full(len(p),8.9)),([],1))
+    def test_two_centimetres_are_no_step(self): self.assertEqual(check.ledges([self.D],lambda p: np.full(len(p),8.98),None)[0],[])
+
 if __name__=="__main__": unittest.main()
