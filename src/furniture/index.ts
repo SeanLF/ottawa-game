@@ -9,8 +9,8 @@ import { signalParts, signalStands } from "./signals";
 import { type Group, stage } from "./stage";
 import { stock } from "./stock";
 
-interface Block { i: number; j: number; posts: (Post & { dream: boolean; live?: () => boolean })[]; pools?: Float32Array }
-const MOVED = 5, WIDEST = 1500;
+interface Block { i: number; j: number; posts: (Post & { dream: boolean; live?: () => boolean })[]; pools?: Float32Array; things?: Float32Array }
+const MOVED = 5, WIDEST = 1500, DUG: Record<string, number> = { hydrant: 4, stop: 7, shelter: 7 };
 const there = ({ city, months }: Pick<Group, "city" | "months">, x: number, y: number): boolean => {
   if (!inMonth(months, world.get().month)) return false;
   if (!city) return true;
@@ -32,6 +32,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
       const { parts, stands } = at(key);
       const groups = grouped(parts, (x, y) => height(x, y) ?? 0), lights = groups.filter((g) => g.shape === POOL && g.city !== 2);
       up.set(b, groups);
+      b.things = Float32Array.from((data.rows[key] ?? []).flatMap(([kind, x, y]) => { const what = DUG[data.kinds[kind].name]; return what ? [x, y, 0, what, 0, 0, 0] : []; }));
       b.pools = Float32Array.from(lights.flatMap((g) => [...g.places]));
       for (const s of stands) b.posts.push({ x: s.x, y: s.y, r: s.r, dream: false, live: () => there(s, s.x, s.y) });
       if (parts.length) stale = true;
