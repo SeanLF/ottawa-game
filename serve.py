@@ -9,7 +9,7 @@ def tell(kind,data):
 def ahead():
     if os.environ.get("PORT")!="8318": return  # only the live server prepares the whole city
     from concurrent.futures import ProcessPoolExecutor as E
-    time.sleep(8); far=sorted(((i,j) for i in range(-25,25) for j in range(-25,25)),key=lambda c:(c[0]+.5)**2+(c[1]+.5)**2); todo=[c for c in far if not (land.HERE/f"cache/st11_{c[0]}_{c[1]}.json").exists()]
+    time.sleep(8); far=sorted(((i,j) for i in range(-25,25) for j in range(-25,25)),key=lambda c:(c[0]+.5)**2+(c[1]+.5)**2); todo=[c for c in far if not (land.HERE/f"cache/st12_{c[0]}_{c[1]}.json").exists()]
     with E(3,initializer=tied,initargs=(10,)) as p:
         for k in range(0,len(todo),16):
             while jobs: time.sleep(.5)

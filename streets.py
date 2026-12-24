@@ -259,7 +259,7 @@ def squeezed(p,q,v):
     mine=[k for k,l in enumerate(q["lanes"]) if l["kind"] not in("park","strip")]
     if not mine: return v
     s=p["s"]; ok=~p["mouth"]; room=[]
-    for side in(0,1): w=inner_kerb(p,side); k=np.interp(s,s[ok],w[ok]) if ok.sum()>1 else w; room.append(gaussian_filter1d(minimum_filter1d(k,25,mode="nearest"),6.,mode="nearest")-.15)
+    for side in(0,1): w=inner_kerb(p,side); k=np.interp(s,s[ok],w[ok]) if ok.sum()>1 else w; room.append(gaussian_filter1d(minimum_filter1d(k,13,mode="nearest"),3.5,mode="nearest")-.15)
     a,b=mine[0],mine[-1]+1; wide=v[a]-v[b]; scale=np.minimum(1.,(room[0]+room[1])/np.maximum(wide,.1)); half=wide*scale/2; mid=(v[a]+v[b])/2; to=np.clip(mid,-room[1]+half,room[0]-half); out=to+(v-mid)*scale; out[:a]=np.maximum(v[:a],out[a]); out[b+1:]=np.minimum(v[b+1:],out[b]); return out
 def laid(p,edges):
     S=p["sections"]; n=len(p["s"]); p["mates"]=[]
