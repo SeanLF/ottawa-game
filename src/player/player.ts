@@ -18,11 +18,11 @@ import { settling, shore } from "./shore.ts";
 type Gate = NonNullable<ReturnType<Inside["door"]>>;
 interface Trip { x0: number; y0: number; l0: number; x: number; y: number; l1: number; t: number; long: number; arc: number; look0: number; tilt0: number; face: number | null; gate: Gate | null; z0?: number; z1?: number }
 interface More { lift?: number; face?: number; gate?: Gate }
-interface Ways { blocks: Map<string, Block>; land: Terrain; camera: THREE.PerspectiveCamera; mall: () => Inside | null; rides: () => Iterable<Box>; decks: readonly Deck[]; people: () => Iterable<{ x: number; y: number }> }
+interface Ways { blocks: Map<string, Block>; land: Terrain; camera: THREE.PerspectiveCamera; mall: () => Inside | null; rides: () => Iterable<Box>; decks: readonly Deck[]; people: () => Iterable<{ x: number; y: number }>; street: (x: number, y: number) => boolean }
 interface Left { x: number; y: number; eye: number; lift: number; face: number; look: number; tilt: number }
 const PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, SINK = 14, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
 export type Player = ReturnType<typeof player>;
-export const player = ({ blocks, land, camera, mall, rides, decks, people }: Ways) => {
+export const player = ({ blocks, land, camera, mall, rides, decks, people, street }: Ways) => {
   const { at, height, solid, roof, above, posts, clearSpot } = land;
   const m: Motion = parked(me.look), view = rig(camera), near: number[] = [], sides: Edges = {};
   let trip: Trip | null = null, eye: number | null = null, boost = 0, pace = rows.walk.cruise, vx = 0, vy = 0, slide = 0, hop = 0, leap = 0, within = 0, afloat = 0, fall = 0, wrote = me.look, quiet = 0, counted = 0, hit = 0, low = 0, zoom = 50, wanted = 50, left: Left | null = null, planted: [number, number] | null = [me.x, me.y];
@@ -251,7 +251,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people }: Way
     quiet = lookX || Math.abs(wrap(me.look - wrote)) > 1e-4 ? 0 : quiet + dt;
     boost = hurry && going > 0.8 && me.lift > 6 ? boost + dt : 0;
     gathered(dt, room);
-    const wish: Wish = { ahead, side, go: Math.min(1, Math.max(0, ahead, up)), brake: Math.min(1, Math.max(0, -ahead, -up)), hurry, look: me.look }, speed = Math.hypot(m.vx, m.vy) + Math.abs(slide) * 9, most = ride ? crowdPace(rows[ride], m, me.x, me.y, folk) : Infinity, n = dt ? steps(dt, speed, me.lift > LOW ? 1 : 0.3) : 0;
+    const wish: Wish = { ahead, side, go: Math.min(1, Math.max(0, ahead, up)), brake: Math.min(1, Math.max(0, -ahead, -up)), hurry, look: me.look }, speed = Math.hypot(m.vx, m.vy) + Math.abs(slide) * 9, most = ride ? Math.min(crowdPace(rows[ride], m, me.x, me.y, folk), street(me.x, me.y) ? rows[ride].streets ?? Infinity : Infinity) : Infinity, n = dt ? steps(dt, speed, me.lift > LOW ? 1 : 0.3) : 0;
     hit = 0;
     for (let k = 0; k < n; k += 1) { wish.look = me.look; once(dt / n, wish, up, most); }
     if (!n) settle(1, room, ride);
