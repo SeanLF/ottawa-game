@@ -7,6 +7,7 @@ import { named } from "./design/panes";
 import names from "./design/parts.json";
 import { runs } from "./design/pieces";
 import { glassy, solid } from "./parts/skin";
+import halls from "./transit/halls.json" with { type: "json" };
 
 type Level = "close" | "near" | "far";
 export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; clear?: number }
@@ -89,5 +90,5 @@ export const landmarks = async (scene: THREE.Scene) => {
     const free = sort.map((_, k) => Number(bare.every((m) => Math.hypot(m.x - trees[k * 6], m.y - trees[k * 6 + 1]) > (m.clear ?? 0))));
     return free.every(Boolean) ? [trees, sort] : [trees.filter((_, k) => free[Math.floor(k / 6)]), sort.filter((_, k) => free[k])];
   };
-  return { thin, own: new Set(list.flatMap((m) => m.own)), list, show };
+  return { thin, own: new Set([...list.flatMap((m) => m.own), ...halls]), list, show };
 };

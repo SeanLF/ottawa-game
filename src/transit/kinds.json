@@ -1,5 +1,6 @@
 {
   "bus": { "sections": ["citybus"], "pivots": [[0, 6.55]], "front": 2.6, "long": 12.25, "wide": 2.55, "seats": 38 },
   "bendy": { "sections": ["bendy-front", "bendy-rear"], "pivots": [[0, 5.75], [7.4, 13.0]], "front": 2.6, "long": 18.5, "wide": 2.55, "seats": 55 },
+  "train": { "cars": 2, "each": 49.1, "long": 97.7, "wide": 2.63, "tyre": 0.31, "parts": [["rail-front", 3, 13.5], ["rail-mid", 13.5, 24.3], ["rail-mid", 24.3, 35.1], ["rail-rear", 35.1, 45.6]] },
   "routes": { "bendy": ["5", "6", "7", "10", "12", "39", "57", "61", "75", "85", "E1"] }
 }

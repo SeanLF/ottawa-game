@@ -33,3 +33,11 @@ test("a bridge has solid sides over the water, none at its ends and none where a
   assert.equal(rails([{ line: [[-10, 4, 10], [60, 4, 10]] }]), 6);
   assert.equal(rails([{ line: [[25, -9, 10], [25, 20, 10]] }]), 4);
 });
+test("a trunk behind the rider shortens the arm, one beside or in front of it does not", () => {
+  const flat = () => -100, back = (posts: { x: number; y: number; r: number }[]) => reach(0, 0, 1.7, -4, 0, 1, [], flat, posts) * 4;
+  assert.ok(Math.abs(back([{ x: -2, y: 0, r: 0.3 }]) - 1.42) < 0.01);
+  assert.equal(back([{ x: -2, y: 1, r: 0.3 }]), 4);
+  assert.equal(back([{ x: 2, y: 0, r: 0.3 }]), 4);
+  assert.ok(back([{ x: -2, y: 0, r: 0.3 }, { x: -1, y: 0.1, r: 0.2 }]) < 0.7);
+  assert.equal(back([{ x: 0.1, y: 0, r: 0.5 }]), 4);
+});

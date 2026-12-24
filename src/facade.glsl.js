@@ -1,13 +1,14 @@
 import { rooms } from "./design/rooms.glsl.js";
 export const shared = `
-uniform float uT; uniform vec4 uWave; uniform vec3 uMe; uniform float uStyles; uniform float uTimber[32];
+uniform float uT; uniform vec4 uWave; uniform vec3 uMe; uniform float uStyles; uniform float uTimber[32]; uniform vec4 uDoors[8];
 float hash1(float n) { return fract(sin(n * 91.3458) * 47453.5453); }
 float hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash2(i), hash2(i + vec2(1, 0)), f.x), mix(hash2(i + vec2(0, 1)), hash2(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p) { return noise2(p) * 0.5 + noise2(p * 2.1 + 7.3) * 0.3 + noise2(p * 4.3 + 1.7) * 0.2; }
 float dreamAt(vec2 p) { float w = clamp((uWave.z - distance(p, uWave.xy)) / 45.0, 0.0, 1.0); w = w * w * (3.0 - 2.0 * w); return uWave.w > 0.5 ? w : 1.0 - w; }
 float low(float h) { return h < 13.2 ? h : 13.2 + (h - 13.2) * 0.2; }
-float box1(float a, float b, float x, float s) { return smoothstep(a - s, a + s, x) * (1.0 - smoothstep(b - s, b + s, x)); }`;
+float box1(float a, float b, float x, float s) { return smoothstep(a - s, a + s, x) * (1.0 - smoothstep(b - s, b + s, x)); }
+bool doorway(vec3 p, float more) { for (int k = 0; k < 8; k++) if (distance(p.xy, uDoors[k].xy) < uDoors[k].w + more && p.z < uDoors[k].z + 2.4) return true; return false; }`;
 
 export const sky = `
 vec3 skyIn(vec3 r, float seed) {
@@ -71,7 +72,8 @@ ${sky}Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray)
   vec3 dark = mix(vec3(0.045, 0.055, 0.06), vec3(0.16, 0.18, 0.19), one);
   col = mix(col, dark * 0.25, pane); k.glow = pane * (1.0 - bar) * (room * (glassy ? 0.35 : 0.55) * (1.0 - fres) + seen * fres * 0.85);
   if (glassy && !low1 && !crown) { float sp = 1.0 - box1(w.z, w.w, b, py); k.glow += sp * mid1 * seen * 0.16; }
-  if (mid1 < 1.0 && !crown) { float share1 = clamp((w.y - w.x) * (w.w - w.z) / (wide * tall), 0.0, 0.9) * step(1.7, len); col = mix(col, wall * (1.0 - share1) + share1 * dark * 0.4, 1.0 - mid1); k.glow += (1.0 - mid1) * share1 * seen * (glassy ? 0.45 : 0.22); }
+  if (mid1 < 1.0 && !crown) { float share1 = clamp((w.y - w.x) * (w.w - w.z) / (wide * tall), 0.0, 0.9) * step(1.7, len); col = mix(col, wall * (1.0 - share1) + share1 * dark * 0.4, 1.0 - mid1); k.glow += (1.0 - mid1) * share1 * seen * (glassy ? 0.45 : 0.22);
+    if (uNight > 0.0) { float l1 = max(0.0, log2(wide1 * 2.2 / min(wide, tall))), l0 = exp2(floor(l1)), least = shop ? 0.1 : 0.55; vec2 at1 = vec2(bay, level); k.glow += (1.0 - mid1) * uNight * share1 * mix(step(least, hash2(floor(at1 / l0) + seed)), step(least, hash2(floor(at1 / l0 / 2.0) + seed)), fract(l1)) * (glassy ? vec3(0.11, 0.078, 0.045) : vec3(0.205, 0.165, 0.12)); } }
   col = mix(col, trim, bar); if (door && home) { float leaf1 = box1(w.x + 0.05, w.y - 0.05, g.x, px) * box1(0.1, 2.1, g.y, py) * pane; col = mix(col, h3 < 0.5 ? vec3(0.22, 0.05, 0.04) : vec3(0.05, 0.11, 0.10), leaf1); k.glow *= 1.0 - leaf1; }
   k.col = col; k.rough = mix(rough, 0.2, pane * (1.0 - bar)); return k;
 }
