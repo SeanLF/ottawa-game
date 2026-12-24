@@ -115,12 +115,18 @@ def driveways(H,first,roads,drives):
 def gardens(H,first):
     """One or two trees behind most homes, where no tree is mapped."""
     at=np.flatnonzero((H[first:,9]==1)&(H[first:,2]>6.5))+first; s=np.abs(H[at,10])*.61803%1; q=np.abs(H[at,10])*.31271%1; a=H[at,4]+np.where(s<.5,.5,-.5)*math.pi+(q-.5)*1.6; far=H[at,3]/2+4+5*q; keep=(np.abs(H[at,10])*.9137%1)<.62; return np.c_[H[at,0]+np.cos(a)*far,H[at,1]+np.sin(a)*far,5+7*s][keep]
+RIM=3
+def rimmed(rank,area,kind):
+    """An area becomes its core and a line as wide as the rim around it, so that the distance to its edge runs evenly from outside to inside; what is too narrow for a core stays as it is."""
+    import shapely
+    area=shapely.make_valid(shapely.simplify(area,.4)); core=shapely.buffer(area,-RIM,join_style="mitre"); thin=shapely.difference(area,shapely.buffer(core,RIM+.3,join_style="mitre")) if not core.is_empty else area; only=lambda g,least: [p for p in shapely.get_parts(g) if p.geom_type=="Polygon" and p.area>least]
+    return [(rank,p,kind,RIM) for p in only(core,1)]+[(rank,p,kind,0) for p in only(thin,8)]
 def squares():
     import shapely,cv2
     t=time.time(); say=lambda *a: print(*a,round(time.time()-t,1),"s",flush=True); L,roads,drives,lots=lines(); say(len(L),"stretches",len(lots),"lots from their aisles"); land,hard=surfaces(); hard+=[(0,p,ROAD) for p in lots]; say(len(land),"areas",len(hard),"paved or wet")
     H,first=homes(); say(len(H),"houses"); at=H[first:][(H[first:,9]==1)&(H[first:,2]>5.5)]; land+=[(3.5,p,LAWN) for g in [shapely.union_all(shapely.buffer(shapely.points(at[k:k+3000,:2]),at[k:k+3000,2]*.5+15,quad_segs=2)) for k in range(0,len(at),3000)] for p in shapely.get_parts(shapely.simplify(g,1.5))]; D=driveways(H,first,roads,drives); L=np.vstack([L,D]); say(len(D),"driveways added")
     R,G=shapes("land","class"); T=np.array([(*g.coords[0][:2],9+6*(abs(g.x*7.1+g.y*3.3)%1)) for r,g in zip(R,G) if r["class"]=="tree" and g.geom_type=="Point"]); T=np.vstack([T,gardens(H,first)]); say(len(T),"trees")
-    out=OUT; lo,hi=[(-6,-6),(6,5)]; index=[]; Z=np.load(REGION/"dtm16.npy",mmap_mode="r"); Z=np.where(np.isfinite(Z),Z,np.nanmedian(Z)); BP=shapes("building","class")[1]; BT=shapely.STRtree(BP); LP=[x[1] for x in land]; LT=shapely.STRtree(LP); HP=[x[1] for x in hard]; HT=shapely.STRtree(HP); mid=(L[:,:2]+L[:,2:4])/2; where=lambda P,a,b: np.flatnonzero((P[:,0]>=a*SIDE)&(P[:,0]<(a+1)*SIDE)&(P[:,1]>=b*SIDE)&(P[:,1]<(b+1)*SIDE)); total=0
+    out=OUT; lo,hi=[(-6,-6),(6,5)]; index=[]; Z=np.load(REGION/"dtm16.npy",mmap_mode="r"); Z=np.where(np.isfinite(Z),Z,np.nanmedian(Z)); BP=shapes("building","class")[1]; BT=shapely.STRtree(BP); LP=[x[1] for x in land]; LT=shapely.STRtree(LP); hard=[r for x in hard for r in rimmed(*x)]; HP=[x[1] for x in hard]; HT=shapely.STRtree(HP); mid=(L[:,:2]+L[:,2:4])/2; where=lambda P,a,b: np.flatnonzero((P[:,0]>=a*SIDE)&(P[:,0]<(a+1)*SIDE)&(P[:,1]>=b*SIDE)&(P[:,1]<(b+1)*SIDE)); total=0
     def cut(P,box,simple):
         g=shapely.intersection(shapely.simplify(P,simple),box); g=[q for q in shapely.get_parts(g) if q.geom_type=="Polygon" and q.area>4]; return g
     def triangles(g):
@@ -134,10 +140,10 @@ def squares():
             for k in sorted(LT.query(box,"intersects").tolist(),key=lambda k: (land[k][0],-LP[k].area)):
                 for g in cut(LP[k],box,1.5): v=triangles(g); paint.append(v); tone.append(np.tile(land[k][2],(len(v),1)))
             for k in HT.query(box,"intersects").tolist():
-                for g in cut(HP[k],box,.4): v=triangles(g); wet.append(v); way.append(np.full(len(v),hard[k][2]))
-                rim=shapely.intersection(shapely.boundary(shapely.simplify(HP[k],.4)),box)
+                for g in cut(HP[k],box,0): v=triangles(g); wet.append(v); way.append(np.full(len(v),hard[k][2]))
+                rim=shapely.intersection(shapely.boundary(HP[k]),box)
                 for r in shapely.get_parts(shapely.line_merge(rim) if rim.geom_type=="MultiLineString" else rim):
-                    if r.geom_type=="LineString": e=pieces(np.asarray(r.coords)[:,:2]); edge.append(np.c_[e,np.tile([0,hard[k][2],1],(len(e),1))])
+                    if r.geom_type=="LineString": e=pieces(np.asarray(r.coords)[:,:2]); edge.append(np.c_[e,np.tile([2*hard[k][3],hard[k][2],1],(len(e),1))])
             s=np.vstack([s,*edge]) if edge else s; h=H[at] if len(at:=where(H,a,b)) else H[:0]; tr=T[where(T,a,b)]
             s=s[np.lexsort((morton(np.clip((s[:,0]-o[0])/8,0,1023).astype(int),np.clip((s[:,1]-o[1])/8,0,1023).astype(int)),s[:,6]))]; size=np.maximum(np.maximum(h[:,2],h[:,3])*.35,h[:,6]-h[:,5]); rank=sum((size<=v).astype(int) for v in STEPS); order=np.lexsort((morton(np.clip((h[:,0]-o[0])/8,0,1023).astype(int),np.clip((h[:,1]-o[1])/8,0,1023).astype(int)),rank)); h,rank=h[order],rank[order]
             seg=np.c_[q(s[:,:2]),q(s[:,2:4]),np.round(s[:,4]*20),s[:,5]].astype("<u2"); pv=np.vstack(paint) if paint else np.zeros((0,2)); pt=np.vstack(tone).astype("u1") if tone else np.zeros((0,4),"u1"); wv=np.vstack(wet) if wet else np.zeros((0,2)); wk=np.concatenate(way) if way else np.zeros(0); hard2=np.c_[q(wv),wk,wk*0].astype("<u2")
