@@ -4,12 +4,14 @@ import { EVERYWHERE, uNear } from "../nearby";
 import { farFrom, type Spot } from "../reach";
 import { uSeason } from "../season";
 import { covering, type Node, WORLD } from "./cover";
-import { FIELDS, files, type Sector } from "./files";
+import { files } from "./files";
 import { looks, ROW, uCells, uSprout, uThin } from "./look";
+import { plan } from "./plan";
+import { GROUND, SIDE, type Square, squares, standing } from "./squares";
 
 interface Drawn { i: number; j: number }
 type Ready = (i: number, j: number) => boolean | number;
-const GRID = 8, CELLS = 128, MOST = 6000, STRIDE = 12, OPENING = 2.5, SOWN = 0.25, CLEAR = 27000, SNOWY = 11000, PIXEL = 0.0011, STREET = 12, STEPS = [3, 6, 12, 24], WOODS = 12288, CROWN = [[-0.36, -0.12], [0.36, -0.12], [0.5, 0.42], [0.32, 0.84], [0, 1], [-0.32, 0.86], [-0.5, 0.4]];
+const GRID = 8, CELLS = 128, MOST = 6000, STRIDE = 12, OPENING = 2.5, SOWN = 0.25, CLEAR = 27000, SNOWY = 11000, PIXEL = 0.0011, STREET = 12, STEPS = [3, 6, 12, 24], WOODS = 12288, REACH = 11000, ORIGIN = 1024, CROWN = [[-0.36, -0.12], [0.36, -0.12], [0.5, 0.42], [0.32, 0.84], [0, 1], [-0.32, 0.86], [-0.5, 0.4]];
 const patchOf = (): THREE.InstancedBufferGeometry => {
   const at: number[] = [], index: number[] = [], n = GRID + 1, rim: number[] = [];
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) at.push(x / GRID, y / GRID, 0);
@@ -41,34 +43,52 @@ const clumpsOf = (): THREE.InstancedBufferGeometry => {
   g.setIndex(index);
   return g;
 };
-const boxOf = (): THREE.BufferGeometry => {
-  const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), { position, normal } = box.attributes, seen = [...Array(position.count).keys()].filter((k) => normal.getX(k) + normal.getY(k) + normal.getZ(k) > 0.5), out = new THREE.BufferGeometry();
-  for (const [name, a] of [["position", position], ["normal", normal]] as const) out.setAttribute(name, new THREE.Float32BufferAttribute(seen.flatMap((k) => [a.getX(k), a.getY(k), a.getZ(k)]), 3));
-  return out.setIndex([0, 4, 8].flatMap((o) => [o, o + 2, o + 1, o + 2, o + 3, o + 1]));
+/** Two walls that turn towards him and a roof of six triangles. Each triangle of the roof ends in a corner of its own, which carries the direction it faces. */
+const homeOf = (): THREE.BufferGeometry => {
+  const wall = (x: number, z: number): number[][] => [[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1]].map(([a, y]) => (x ? [0.5, y, -a, 1, 0, 0] : [a, y, 0.5, 0, 0, z]));
+  const roof = [[-0.5, 2, 0.5, 0, 0, 1], [0.5, 2, 0.5, 0, 0, 1], [0.5, 2, -0.5, 0, 0, -1], [-0.5, 2, -0.5, 0, 0, -1], [-0.5, 3, 0, -1, 0, 0], [0.5, 3, 0, 1, 0, 0]], all = [...wall(0, 1), ...wall(1, 0), ...roof], g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(all.flatMap((v) => v.slice(0, 3)), 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(all.flatMap((v) => v.slice(3)), 3));
+  const [a, b, c, d, p, q] = [8, 9, 10, 11, 12, 13];
+  return g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7, q, a, b, q, p, a, p, c, d, p, q, c, b, c, q, d, a, p]);
 };
-const sectorOf = ([x0, y0, x1, y1, z0, z1, start, count]: Sector, all: Float32Array, box: THREE.BufferGeometry): THREE.InstancedBufferGeometry => {
-  const g = new THREE.InstancedBufferGeometry(), data = new THREE.InstancedInterleavedBuffer(all.slice(start * FIELDS, (start + count) * FIELDS), FIELDS);
-  for (const name of ["position", "normal"]) g.setAttribute(name, box.attributes[name]);
-  g.setIndex(box.index);
-  ["spot", "tall", "turn"].forEach((name, k) => g.setAttribute(name, new THREE.InterleavedBufferAttribute(data, 4, k * 4)));
-  g.instanceCount = count;
-  g.boundingBox = new THREE.Box3(new THREE.Vector3(x0, z0, -y1), new THREE.Vector3(x1, z1, -y0));
-  g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
+const housesOf = (s: Square, home: THREE.BufferGeometry): THREE.InstancedBufferGeometry => {
+  const g = new THREE.InstancedBufferGeometry(), bodies = new THREE.InstancedInterleavedBuffer(s.bodies, 8), skins = new THREE.InstancedInterleavedBuffer(s.skins, 4);
+  for (const name of ["position", "normal"]) g.setAttribute(name, home.attributes[name]);
+  g.setIndex(home.index);
+  g.setAttribute("body", new THREE.InterleavedBufferAttribute(bodies, 4, 0));
+  g.setAttribute("flight", new THREE.InterleavedBufferAttribute(bodies, 4, 4));
+  g.setAttribute("skin", new THREE.InterleavedBufferAttribute(skins, 2, 0));
+  g.setAttribute("seed", new THREE.InstancedBufferAttribute(s.seeds, 1));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(SIDE, 100, -SIDE), SIDE * 0.75 + s.top);
   return g;
 };
 
 export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer) => {
-  const got = await files(), { ground, house, tree } = looks(got), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
-  for (const c of [...got.heights, got.canopy, got.ways, ...got.photos]) renderer.initTexture(c.map);
+  const got = await files(), drawn = plan(renderer, got.heights[0]), home = homeOf(), towns = new Map<Square, THREE.Mesh>(), group = new THREE.Group();
+  let house: THREE.Material | null = null, thinned = false;
+  const around = squares(REACH, (s) => {
+    drawn.add(s);
+    if (!house) return;
+    const mesh = new THREE.Mesh(housesOf(s, home), house);
+    mesh.position.set(s.x, 0, -s.y);
+    mesh.renderOrder = 7;
+    group.add(mesh);
+    towns.set(s, mesh);
+    thinned = false;
+  }, (s) => { drawn.drop(s); const mesh = towns.get(s); mesh?.removeFromParent(); mesh?.geometry.dispose(); towns.delete(s); }), { ground, tree, ...rest } = looks(got, drawn.uniforms), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
+  for (const c of [...got.heights, got.canopy, ...got.photos]) renderer.initTexture(c.map);
+  house = rest.house;
   cells.needsUpdate = true;
   uCells.value = cells;
-  const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage), sheet = patchOf(), land = new THREE.Mesh(sheet, ground), crowns = clumpsOf(), woods = new THREE.Mesh(crowns, tree), group = new THREE.Group(), box = boxOf();
+  const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage), sheet = patchOf(), land = new THREE.Mesh(sheet, ground), crowns = clumpsOf(), woods = new THREE.Mesh(crowns, tree);
   sheet.setAttribute("node", node);
   crowns.setAttribute("node", node);
   land.frustumCulled = woods.frustumCulled = false;
-  const towns = got.sectors.map((s) => ({ s, mesh: new THREE.Mesh(sectorOf(s, got.houses, box), house) }));
-  group.add(land, woods, ...towns.map((t) => t.mesh));
-  for (const m of group.children) m.renderOrder = 7;
+  group.add(land, woods);
+  land.renderOrder = woods.renderOrder = 7;
+  await around.known;
+  for (let k = 0; k < 400 && !around.there(me.x, me.y); k += 1) { around.step(me.x, me.y); await new Promise((go) => { setTimeout(go, 10); }); }
   group.visible = false;
   scene.add(group);
   let nodes: Node[] = [], seen = { x: 1e9, y: 1e9, up: 1e9 }, open = 0, clock = 0, shown = 0;
@@ -76,8 +96,7 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   const mask = (): void => {
     state.fill(0);
     for (const c of cover.cells.values()) {
-      const x = c.i + CELLS / 2, y = c.j + CELLS / 2;
-      if (x < 0 || y < 0 || x >= CELLS || y >= CELLS) continue;
+      const x = ((c.i % CELLS) + CELLS) % CELLS, y = ((c.j % CELLS) + CELLS) % CELLS;
       state[(y * CELLS + x) * 4] = Math.round(c.share * 255);
       state[(y * CELLS + x) * 4 + 1] = 255;
     }
@@ -86,12 +105,15 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   const show = (): void => {
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     let n = 0;
+    const ox = Math.round(me.x / ORIGIN) * ORIGIN, oy = Math.round(me.y / ORIGIN) * ORIGIN;
+    land.position.set(ox, 0, -oy);
+    woods.position.copy(land.position);
     for (const wooded of [true, false]) {
       for (const { x, y, size } of nodes) {
-        if ((Math.max(Math.abs(x + size / 2), Math.abs(y + size / 2)) < WOODS + size / 2) !== wooded) continue;
+        if ((Math.max(Math.abs(x + size / 2 - me.x), Math.abs(y + size / 2 - me.y)) < WOODS + size / 2) !== wooded) continue;
         ball.center.set(x + size / 2, 100, -(y + size / 2));
         ball.radius = size * 0.71 + (size > 1024 ? 360 : 120);
-        if (n < MOST && frustum.intersectsSphere(ball)) { node.setXYZ(n, x, y, size); n += 1; }
+        if (n < MOST && frustum.intersectsSphere(ball)) { node.setXYZ(n, x - ox, y - oy, size); n += 1; }
       }
       if (wooded) crowns.instanceCount = n;
     }
@@ -102,11 +124,12 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   };
   const thin = (): void => {
     uThin.value = PIXEL * (2 - Math.min(1, me.lift / STREET));
-    for (const { s: [x0, y0, x1, y1, , , , count, over], mesh } of towns) {
-      const away = Math.hypot(Math.max(x0 - me.x, 0, me.x - x1), Math.max(y0 - me.y, 0, me.y - y1)), k = STEPS.findLastIndex((v) => v < away * uThin.value), n = k < 0 ? count : over[k];
+    for (const [s, mesh] of towns) {
+      const x0 = s.x + SIDE / 2, y0 = s.y + SIDE / 2, away = Math.hypot(Math.max(x0 - me.x, 0, me.x - x0 - SIDE), Math.max(y0 - me.y, 0, me.y - y0 - SIDE)), k = STEPS.findLastIndex((v) => v < away * uThin.value), n = k < 0 ? s.seeds.length : s.over[k];
       (mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = n;
       mesh.visible = n > 0;
     }
+    thinned = true;
   };
   const step = (dt: number, blocks: Iterable<Drawn>, goal: Spot | null, ready: Ready, visible = true): void => {
     clock += dt;
@@ -116,17 +139,23 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     group.visible = true;
     const eye = { x: me.x, y: me.y, up: me.lift }, changed = cover.step(dt, clock, eye, (x, y) => farFrom(x, y, me, goal), [...blocks].map((b) => ({ i: b.i, j: b.j, ready: Number(ready(b.i, b.j)) === 1 })), uNear.value.z < EVERYWHERE);
     if (changed) mask();
-    if (changed || Math.hypot(eye.x - seen.x, eye.y - seen.y, eye.up - seen.up) > STRIDE) { nodes = cover.nodes(eye); seen = eye; thin(); }
+    around.step(me.x, me.y);
+    drawn.step(me.x, me.y, clock);
+    if (changed || !thinned || Math.hypot(eye.x - seen.x, eye.y - seen.y, eye.up - seen.up) > STRIDE) { nodes = cover.nodes(eye); seen = eye; thin(); }
     const close = Math.min(2.5, 0.12 + me.lift * 0.012), snow = uSeason.value.x;
     if (Math.abs(camera.near - close) > 0.02 || camera.far !== WORLD * 1.6) { camera.near = close; camera.far = WORLD * 1.6; camera.updateProjectionMatrix(); }
     if (scene.fog instanceof THREE.Fog) { scene.fog.near = (260 - 120 * snow) * (1 - open); scene.fog.far = (1050 - 264 * snow) ** (1 - open) * (CLEAR - SNOWY * snow) ** open; }
     show();
   };
   const height = (x: number, y: number): number | null => {
-    const c = got.heights.find(({ half }) => Math.abs(x) < half && Math.abs(y) < half);
-    if (!c) return null;
+    const s = around.at(x, y), c = got.heights[0];
+    if (s) {
+      const u = Math.max(0, Math.min(GROUND - 1.001, (x - s.x - SIDE / 2) / 16 - 0.5)), v = Math.max(0, Math.min(GROUND - 1.001, (y - s.y - SIDE / 2) / 16 - 0.5)), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * GROUND + a, H = s.high;
+      return (H[o] * (1 - p) + H[o + 1] * p) * (1 - q) + (H[o + GROUND] * (1 - p) + H[o + GROUND + 1] * p) * q;
+    }
+    if (Math.max(Math.abs(x), Math.abs(y)) > c.half) return null;
     const { data, width: n } = c.map.image as { data: Uint16Array; width: number }, u = Math.max(0, Math.min(n - 1.001, (x / (2 * c.half) + 0.5) * n - 0.5)), v = Math.max(0, Math.min(n - 1.001, (y / (2 * c.half) + 0.5) * n - 0.5)), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, z = (i: number, j: number) => THREE.DataUtils.fromHalfFloat(data[j * n + i]);
     return (z(a, b) * (1 - p) + z(a + 1, b) * p) * (1 - q) + (z(a, b + 1) * (1 - p) + z(a + 1, b + 1) * p) * q;
   };
-  return { step, group, cover, height };
+  return { step, group, cover, height, roof: standing(around.at), there: (x: number, y: number) => around.there(x, y) && drawn.settled(), squares: around.all };
 };

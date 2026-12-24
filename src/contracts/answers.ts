@@ -5,6 +5,7 @@ import type { Landmark } from "../chrome/places";
 import type { Deck } from "../decks";
 import type { Face } from "../faces";
 import type { Index } from "../far/files";
+import type { Entry } from "../far/squares";
 import type { Frame } from "../frame";
 import type { Stock } from "../furniture/stock";
 import type { Piece } from "../inside/furnish";
@@ -87,7 +88,8 @@ const seats: z.ZodType<Seats> = z.looseObject({ rows: z.record(text, z.looseObje
 const furniture: z.ZodType<Stock> = z.looseObject({ pack: text, signals: z.looseObject({
   poles: z.array(z.tuple([number, number, z.int().min(0), number.optional()])), beams: z.array(z.tuple([z.int().min(0), number, number])), heads: z.array(z.tuple([z.int().min(0), number, number, number, number, z.int().min(0), flag, flag])),
 }).refine(({ poles, beams, heads }) => [...beams, ...heads].every(([pole]) => pole in poles), "a traffic light hangs on a pole that does not exist") });
-const beyond: z.ZodType<Index> = z.looseObject({ ground: z.array(z.tuple([number, z.int().positive()])), photo: z.array(z.tuple([number, text])), canopy: z.tuple([number, text]), ways: z.tuple([number, text]), houses: z.int().min(0), sectors: z.array(z.tuple([number, number, number, number, number, number, z.int().min(0), z.int().min(0), z.array(z.int().min(0))])) }).refine((d) => d.sectors.every(([, , , , , , start, count]) => start + count <= d.houses), "a sector holds houses that do not exist");
+const beyond: z.ZodType<Index> = z.looseObject({ ground: z.array(z.tuple([number, z.int().positive()])).min(1), photo: z.array(z.tuple([number, text])), canopy: z.tuple([number, text]) });
+const rows = z.int().min(0), farSquares: z.ZodType<Entry[]> = z.array(z.tuple([z.int(), z.int(), rows, rows, rows, rows, rows, rows, rows, rows, rows, rows, rows, rows, rows]).refine(([, , lines, major, streets, , , houses, , , over3, over6, over12, over24]) => major <= streets && streets <= lines && over24 <= over12 && over12 <= over6 && over6 <= over3 && over3 <= houses, "a square counts more large things than things")).min(1);
 
 const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/tile\/-?\d+\/-?\d+$/, tile],
@@ -107,6 +109,7 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/models\/rides\/transit\.json$/, z.array(section).min(1)],
   [/^\/models\/kit\/furniture\.json$/, furniture],
   [/^\/models\/far\/index(-\d+)?\.json$/, beyond],
+  [/^\/models\/far\/squares\.json$/, farSquares],
   [/^\/models\/folk\/seats\.json$/, seats],
   [/^\/models\/folk\/(index|riders)\.json$/, z.array(kind).min(1)],
   [/^\/models\/shop\/index\.json$/, z.array(z.looseObject({ id: text, file: text, size: z.tuple([number, number, number]), against: z.enum(["wall", "middle", "front"]), for: z.array(text) })) satisfies z.ZodType<Piece[]>],
