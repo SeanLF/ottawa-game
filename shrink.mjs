@@ -8,12 +8,13 @@ await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, S.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder });
 const parts = (d) => d.getRoot().listMeshes().flatMap((m) => m.listPrimitives()), count = (d) => parts(d).reduce((n, p) => n + p.getIndices().getCount() / 3, 0);
 const say = [name];
-for (const [tag, goal, error] of [["near", 260000, 0.12], ["far", 26000, 0.9]]) {
+const small = src.includes("/kit/");
+for (const [tag, goal, error] of small ? [["near", 1800, 0.012], ["far", 160, 0.09]] : [["near", 260000, 0.12], ["far", 26000, 0.9]]) {
   const doc = await io.read(src), before = count(doc);
   for (const p of parts(doc)) { p.setAttribute("TANGENT", null); p.setAttribute("TEXCOORD_0", null); }
   await doc.transform(weld());
   for (const p of parts(doc)) {
-    const at = p.getAttribute("POSITION").getArray(), index = new Uint32Array(p.getIndices().getArray()), want = Math.max(600, Math.floor(index.length / 3 * goal / before)) * 3;
+    const at = p.getAttribute("POSITION").getArray(), index = new Uint32Array(p.getIndices().getArray()), want = Math.max(small ? 12 : 600, Math.floor(index.length / 3 * goal / before)) * 3;
     let [list] = S.simplify(index, at, 3, Math.min(want, index.length), error, ["ErrorAbsolute", "Prune"]);
     if (tag === "far" && list.length > want * 1.6) [list] = S.simplifySloppy(index, at, 3, null, want, 0.05);
     if (list.length) p.getIndices().setArray(new Uint32Array(list)); else p.dispose();
