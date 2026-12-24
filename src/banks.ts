@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { type Held, hold, release } from "./batch";
+import { maskOf } from "./city/block";
 import type { Terrain } from "./city/terrain";
 import { CELL, me, patch } from "./core";
 import { bankAt, type Near, steady } from "./kerb";
@@ -25,7 +26,7 @@ export const banks = (scene: THREE.Scene, land: Terrain, net: Net, feet: number[
     if (had !== undefined) return had;
     if (!t) return null;
     masks.set(key, null);
-    fetch(t.drive).then((r) => r.blob()).then((b) => createImageBitmap(b, { premultiplyAlpha: "none", colorSpaceConversion: "none" })).then((b) => {
+    maskOf(t, "drive").then((b) => createImageBitmap(b, { premultiplyAlpha: "none", colorSpaceConversion: "none" })).then((b) => {
       if (!board) return;
       const n = board.canvas.width = board.canvas.height = b.width;
       board.drawImage(b, 0, 0);

@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { CELL, HALF, lots, patch, uni } from "../core";
+import { paintingOn } from "../drawn/gables";
 import { low, type Placed, street, type Wall } from "./compose";
 import { H, shape, W } from "./parts";
-import type { Plan } from "./roofplan";
+import type { Roof } from "./roofplan";
 import { styles } from "./styles";
 import { WOOD } from "./wood.glsl";
 
@@ -69,14 +70,14 @@ else { vec2 g2 = vIn.xz * 9.0; float id2 = hash2(floor(g2) + floor(seedF)); vec3
 }, { leafs: { value: leaf } });
 const shade = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), "frontDepth", head, body, `varying float vSlot; varying vec4 vKind; varying vec2 vUvB; ${leafy}`, { map_fragment: "if (vSlot > 2.5 && vSlot < 3.5 && leafF(vUvB, vKind.z).a < 0.45) discard;" }, { leafs: { value: leaf } });
 
-export interface Fronted { i: number; j: number; group: THREE.Group; roof?: Plan | null; fronts?: { walls: () => Wall[]; group: THREE.Group | null } }
+export interface Fronted { i: number; j: number; group: THREE.Group; roof?: Roof | null; fronts?: { walls: () => Wall[]; group: THREE.Group | null } }
 const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => boolean) => {
   const heap = new Map<string, Placed[]>(), group = new THREE.Group();
   const add = (p: Placed) => {
     const key = `${p.part}|${p.plants ? 1 : 0}`, list = heap.get(key);
     if (list) list.push(p); else heap.set(key, [p]);
   };
-  for (const wall of walls) for (const p of street(styles, { ...wall, from: low(wall.from), to: tile.roof?.tops[wall.at] ?? low(wall.to), covered: !!tile.roof?.covered[wall.at] }, blocked)) add(p);
+  for (const wall of walls) for (const p of street(styles, { ...wall, from: low(wall.from), to: tile.roof?.tops[wall.at] ?? low(wall.to), covered: !!tile.roof?.covered[wall.at], plain: paintingOn(wall) !== null }, blocked)) add(p);
   for (const g of tile.roof?.gables ?? []) add({ ...g, part: "Gable", plants: g.seed % 1 < 0.5 });
   const at = new THREE.Object3D();
   for (const [key, list] of heap) {
@@ -102,12 +103,23 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
   tile.group.add(group);
   return group;
 };
+export const dropFronts = (tile: Pick<Fronted, "fronts" | "group">): void => {
+  const group = tile.fronts?.group;
+  if (!tile.fronts || !group) return;
+  for (const m of group.children as THREE.InstancedMesh[]) {
+    for (const name of Object.keys(m.geometry.attributes)) if (name !== "kind") m.geometry.deleteAttribute(name);
+    m.geometry.setIndex(null).dispose();
+    m.dispose();
+  }
+  tile.group.remove(group);
+  tile.fronts.group = null;
+};
 const SHOW = 190, HIDE = 260;
 export const showFronts = (tile: Fronted, x: number, y: number, blocked: (x: number, y: number) => boolean, budget: { left: number }) => {
   const f = tile.fronts;
   if (!f) return;
   const far = Math.hypot(tile.i * CELL + HALF - x, tile.j * CELL + HALF - y), on = uni.uWave.value.z > 1;
   if (!f.group && on && far < SHOW && budget.left > 0 && tile.roof !== undefined) { budget.left -= 1; f.group = raise(tile, f.walls(), blocked); }
-  else if (f.group && far > HIDE) { for (const m of f.group.children) (m as THREE.InstancedMesh).dispose(); tile.group.remove(f.group); f.group = null; }
+  else if (far > HIDE) dropFronts(tile);
   if (f.group) f.group.visible = on;
 };
