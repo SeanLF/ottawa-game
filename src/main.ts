@@ -5,6 +5,7 @@ import { bar, beam, deckAt, decks, finish, house, quad, roofMaterial, roofOf, sh
 import { chrome } from "./chrome";
 import { cursor } from "./cursor";
 import { folk } from "./folk";
+import { report } from "./report";
 import { input } from "./controls";
 import { landing, beside, roomy } from "./landing";
 import { landmarks } from "./landmarks";
@@ -299,8 +300,10 @@ const start = performance.now();
 const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, photos: paints.size, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
 if (still) Object.assign(window, { lab: { renderer, scene, tiles, camera, THREE, hit, me, solid, wallAt, trip: () => trip } });
 input.on("stats", nerd.cycle);
+const log = report(renderer, still);
 renderer.setAnimationLoop((now) => {
   nerd.begin();
+  log.begin();
   const dt = Math.min(0.05, (now - before) / 1000), raw = now - before;
   before = now;
   uni.uT.value = (now - start) / 1000;
@@ -342,6 +345,7 @@ renderer.setAnimationLoop((now) => {
   camera.lookAt(me.x + c * Math.cos(me.tilt), top + Math.sin(me.tilt), -me.y - s * Math.cos(me.tilt));
   uni.uMe.value.set(me.x, me.y, top);
   camera.updateMatrixWorld();
+  log.part("move");
   if (trip && aim) pin.show(dt, aim, Math.min(1, (1 - trip.t) * 3)); else { aim = null; const h = pointer && !trip ? hit(...pointer) : null; pin.show(dt, h && h.far > 1.6 ? h : null); }
   if (uni.uWave.value.z < 1e5) uni.uWave.value.z += dt * (me.dream || clock > 0.1 ? 55 + uni.uWave.value.z * 0.25 : 0);
   if (!me.dream && uni.uWave.value.w === 1) uni.uWave.value.z = 0;
@@ -357,6 +361,7 @@ renderer.setAnimationLoop((now) => {
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
   }
+  log.part("pointer");
   if (now > awake) {
     awake = now + 60;
     grow();
@@ -371,8 +376,11 @@ renderer.setAnimationLoop((now) => {
       else { showPlants(t, far); showStreet(t, me.x, me.y); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
     }
   }
+  log.part("city");
   crowd?.step(Math.min(dt, 0.1));
-  renderer.render(scene, camera);
+  log.part("people");
+  log.draw(() => { renderer.render(scene, camera); });
+  log.part("draw");
   nerd.end();
   clock += dt;
   count += 1;
