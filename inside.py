@@ -12,6 +12,9 @@ CLOSED = {"back", "toilets", "empty"}
 STREETS = {"street"}
 RUN = 7.9
 HALF = 1.1
+FRONT = 0.9
+BAY = 3.2
+OPEN = 1.5
 
 
 def poly(p):
@@ -54,6 +57,29 @@ def ramp(link, floor):
 def landing(p, way, long=2.2, wide=1.5):
     side = np.array([-way[1], way[0]]) * wide
     return Polygon([p - side, p + side, p + side + way * long, p - side + way * long])
+
+
+def along(at, way, lo, hi, half):
+    a, b = np.array(at) + way * lo, np.array(at) + way * hi
+    side = np.array([-way[1], way[0]]) * half
+    return Polygon([a - side, a + side, b + side, b - side])
+
+
+def seat(at, d, n, hall):
+    free = [t for t in np.arange(-14, 14.01, 0.25) if hall.contains(Point(at + d * t - n)) and hall.boundary.distance(Point(at + d * t)) < 0.9]
+    runs = []
+    for t in free:
+        if runs and t - runs[-1][1] < 0.3:
+            runs[-1][1] = t
+        else:
+            runs.append([t, t])
+    lo, hi = min(runs, key=lambda r: max(r[0], -r[1], 0) + 100 * (r[1] - r[0] < 2 * OPEN + 1))
+    half = min(BAY, (hi - lo) / 2 - 0.3)
+    return at + d * min(max(0, lo + half + 0.3), hi - half - 0.3), half
+
+
+def way_in(rise):
+    return round(4.2 if rise > 1 else max(2.0, abs(rise) * 10), 2)
 
 
 def lines(level, floor, names, base):
@@ -100,11 +126,14 @@ def inside():
         if outline.contains(Point(at.x + n[0] * 0.5, at.y + n[1] * 0.5)):
             n = -n
         roads = [(l.distance(at), t.get("name")) for l, t in world()[2] if t.get("name") and t["highway"] in ("primary", "secondary", "tertiary", "residential", "unclassified")]
-        doors.append({"at": [round(at.x, 2), round(at.y, 2)], "out": [round(float(v), 4) for v in n], "level": e["level"], "street": e["street"], "to": min(roads)[1]})
+        spot, half = seat(np.array([at.x, at.y]), d, n, halls[e["level"]])
+        street, floor = indoor.ground(*(spot + n * (FRONT + 0.4))), next(l["floor"] for l in mall["levels"] if l["level"] == e["level"])
+        doors.append({"at": [round(float(v), 2) for v in spot], "out": [round(float(v), 4) for v in n], "level": e["level"], "street": street, "to": min(roads)[1], "half": round(float(half), 2), "run": way_in(floor - street)})
     for l in mall["levels"]:
         k = l["level"]
         hole = holes[k].intersection(halls[k])
-        floor = halls[k].difference(holes[k])
+        ways_in = unary_union([along(d["at"], np.array(d["out"]), -d["run"], 0.5, OPEN) for d in doors if d["level"] == k] or [MultiPolygon()])
+        floor = halls[k].difference(holes[k]).difference(ways_in)
         over = holes[k + 1] if k + 1 in holes else MultiPolygon()
         fronts, rooms = [], []
         for r in l["rooms"]:
@@ -118,7 +147,7 @@ def inside():
             gap = LineString([door["a"], door["b"]]) if door else None
             glass = front.difference(gap.buffer(0.06, cap_style="flat")) if gap else front
             rooms.append({"name": r["name"], "kind": r["kind"], "group": r["group"], "area": r["area"], "floor": plates(shape), "solid": segments(solid), "glass": segments(glass), "front": segments(front), "door": [*door["a"], *door["b"]] if door else None, "shut": shut})
-        gates = unary_union([Point(d["at"]).buffer(1.9) for d in doors if d["level"] == k])
+        gates = unary_union([along(d["at"], np.array(d["out"]), -0.5, 0.5, d["half"]) for d in doors if d["level"] == k] or [MultiPolygon()])
         plain = halls[k].boundary.difference(unary_union(fronts).buffer(0.2)).difference(gates)
         open_ends = unary_union([landing(r["high"] - r["way"] * 0.3, r["way"], 1.2, HALF + 0.1) for r in ramps if r["levels"][1] == k] or [MultiPolygon()])
         rail = unary_union([p.exterior for p in parts(hole, "Polygon")]).difference(open_ends).difference(halls[k].boundary.buffer(0.15)) if not hole.is_empty else LineString()
