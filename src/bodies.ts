@@ -25,9 +25,7 @@ export const bodies = (scene: THREE.Scene, list: Kind[]) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const looks = list.map(() => null as null | { near: THREE.InstancedMesh; far: THREE.InstancedMesh; shade: THREE.InstancedMesh });
   const dressed = async (kind: Kind, k: number) => {
-    const [map, bones, ...shapes] = await Promise.all([image(`/models/folk/${kind.id}.webp`, true) as Promise<THREE.Texture>, fetch(`/models/folk/${kind.id}.bones`).then((r) => r.arrayBuffer()), loader.loadAsync(`/models/folk/${kind.id}-near.glb`), loader.loadAsync(`/models/folk/${kind.id}-far.glb`)]);
-    map.flipY = false;
-    map.needsUpdate = true;
+    const [map, bones, ...shapes] = await Promise.all([image(`/models/folk/${kind.id}.webp`, true, 0, false) as Promise<THREE.Texture>, fetch(`/models/folk/${kind.id}.bones`).then((r) => r.arrayBuffer()), loader.loadAsync(`/models/folk/${kind.id}-near.glb`), loader.loadAsync(`/models/folk/${kind.id}-far.glb`)]);
     const table = new THREE.DataTexture(new Uint16Array(bones), kind.bones * 3, kind.frames, THREE.RGBAFormat, THREE.HalfFloatType);
     table.needsUpdate = true;
     const body = dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), table, false), dark = dress(new THREE.ShadowMaterial({ color: 0x0b1420, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }), table, true);

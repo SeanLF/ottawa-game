@@ -83,7 +83,7 @@ diffuseColor.rgb = mix(land, mix(vec3(0.035, 0.075, 0.075), vec3(0.05, 0.11, 0.1
 const decks = [], SHARED = new Set(["wall", "roof", "beam", "masonry", "water", "lane", "deck", "line"]), LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
 fetch("/bridges").then((r) => r.json()).then((l) => { decks.push(...l.decks); const all = new THREE.Group(); l.decks.forEach((d) => { deck(all, d); }); for (const g of [...all.children]) gather(scene, g, SHARED); });
 const [marks, kinds] = await Promise.all([landmarks(scene, renderer), fetch("/kinds").then((r) => r.json())]);
-const kept = new Set(), tiles = new Map();
+const tiles = new Map();
 const aerial = (tile, size) => {
   tile.fine = size;
   image(`/air/${tile.i}/${tile.j}`, true, size === 1024 ? 0 : size).then((t) => { const old = tile.air.value; if (tile.gone || tile.fine > size) { t.dispose(); t.image.close?.(); return; } tile.air.value = t; tile.haveAir.value = 1; if (old !== blank) old.dispose(); }, () => {});
@@ -105,7 +105,7 @@ const plant = async (i, j) => {
     for (const [x, y, z, s] of [[ax, ay, z0 || -3, 0], [bx, by, z0 || -3, long], [bx, by, z1, long], [ax, ay, z1, 0]]) {
       at.push(x, base, -y);
       how.push(s, long, z1, z);
-      who.push(seed(b), (kept.has(d.own[b]) ? 1 : 0) + kindOf(b) / 10, born, b);
+      who.push(seed(b), kindOf(b) / 10, born, b);
       mid.push(mm[0] / mm[2], mm[1] / mm[2]);
       normal.push((by - ay) / long, 0, (bx - ax) / long);
     }
@@ -118,7 +118,7 @@ const plant = async (i, j) => {
     if (marks.own.has(d.own[b])) continue;
     ra.push(R[k + q * 2], R[k + 7], -R[k + q * 2 + 1]);
     rh.push(0, 1, R[k + 6], R[k + 6]);
-    rw.push(seed(b), kept.has(d.own[b]) ? 1 : 0, born, b);
+    rw.push(seed(b), 0, born, b);
     rm.push(mids[b][0] / mids[b][2], mids[b][1] / mids[b][2]);
     rn.push(0, 1, 0);
   }
@@ -159,7 +159,7 @@ const plant = async (i, j) => {
     const list = [];
     for (let k = 0; k < W.length; k += 8) {
       const [ax, ay, bx, by, from, to, base, b] = W.subarray(k, k + 8);
-      if (marks.own.has(d.own[b]) || kept.has(d.own[b])) continue;
+      if (marks.own.has(d.own[b])) continue;
       list.push({ ax, ay, bx, by, from, to, base, ground: height((ax + bx) / 2, (ay + by) / 2) ?? base, seed: seed(b) });
     }
     return list;
@@ -191,9 +191,9 @@ const cost = (i, j) => {
   return far * (1.15 - 0.55 * (dx * Math.cos(me.look) + dy * Math.sin(me.look)) / far);
 };
 const grow = () => {
-  if (busy.size >= 5) return;
+  if (busy.size >= (tiles.size < 9 ? 9 : 5)) return;
   const hx = trip ? trip.x : me.x, hy = trip ? trip.y : me.y, here = [Math.floor(hx / CELL), Math.floor(hy / CELL)], edge = new Map();
-  if (!tiles.has(name(...here))) edge.set(name(...here), here);
+  for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) edge.set(name(here[0] + a, here[1] + b), [here[0] + a, here[1] + b]);
   for (const t of tiles.values()) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) edge.set(name(t.i + a, t.j + b), [t.i + a, t.j + b]);
   let best = null, least = REACH;
   for (const [key, c] of edge) {
@@ -209,35 +209,6 @@ const grow = () => {
   grow();
 };
 
-const paints = new Map();
-const photo = async (id) => {
-  const d = await (await fetch(`/ride/${id}`)).json();
-  const old = paints.get(id);
-  const F = floats(d.faces), W = 17, at = [], uv = [], index = [], map = await image(d.wall, true);
-  map.flipY = false;
-  map.needsUpdate = true;
-  for (let k = 0; k < F.length; k += W) {
-    const [ax, ay, bx, by, z0, , , u, v, w, h, , , , tall] = F.subarray(k, k + W);
-    if (u < 0) continue;
-    const l = Math.hypot(bx - ax, by - ay), nx = (by - ay) / l * 0.07, ny = -(bx - ax) / l * 0.07, o = at.length / 3;
-    for (const [x, y, z, s, r] of [[ax, ay, z0, 0, 1], [bx, by, z0, 1, 1], [bx, by, z0 + tall, 1, 0], [ax, ay, z0 + tall, 0, 0]]) { at.push(x + nx, z, -(y + ny)); uv.push(u + s * w, v + r * h); }
-    index.push(o, o + 1, o + 2, o, o + 2, o + 3);
-  }
-  const m = mesh(at, index, { uv: [uv, 2] }, new THREE.MeshBasicMaterial({ map, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: 0xf4f0ea }), null, false);
-  m.renderOrder = 2;
-  if (old) scene.remove(old);
-  m.userData.street = d.street;
-  paints.set(id, m);
-  scene.add(m);
-  for (const o of d.own ?? []) kept.add(o);
-  for (const t of tiles.values()) for (const g of [t.walls, t.roofs]) if (g) {
-    const a = g.geometry.attributes.who;
-    for (let k = 0; k < a.count; k += 1) if (kept.has(t.own[a.getW(k)])) a.setY(k, 1 + a.getY(k) % 1);
-    a.needsUpdate = true;
-    const h = t.held.find((q) => q.from === g);
-    if (h) redo(h);
-  }
-};
 const tileAt = (x, y) => tiles.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
 const height = (x, y) => {
   const t = tileAt(x, y);
@@ -310,9 +281,14 @@ const visit = (h) => {
 };
 const walls = await faces(scene);
 const pin = cursor(scene, camera, (x, y, near) => { const h = height(x, y), d = deckAt(x, y); return d !== null && (h === null || Math.abs(d - near) < Math.abs(h - near)) ? d : h ?? near; });
-let crowd = null, wheels = null;
-traffic(scene, { height, deck: deckAt, people: () => crowd?.people ?? [] }).then((f) => { wheels = f; if (window.lab) window.lab.wheels = f; }).catch((e) => { console.warn("no traffic", String(e)); });
-folk(scene, { height, deck: deckAt, solid }).then((f) => { crowd = f; if (window.lab) window.lab.crowd = f; }).catch((e) => { console.warn("no people", String(e)); });
+let crowd = null, wheels = null, open = false;
+const settle = () => { if (tiles.size < 9 && performance.now() < 6000) { setTimeout(settle, 60); return; } open = true;
+  folk(scene, { height, deck: deckAt, solid }).then((f) => { crowd = f; if (window.lab) window.lab.crowd = f; }).catch((e) => { console.warn("no people", String(e)); });
+  setTimeout(() => {
+    traffic(scene, { height, deck: deckAt, people: () => crowd?.people ?? [] }).then((f) => { wheels = f; if (window.lab) window.lab.wheels = f; }).catch((e) => { console.warn("no traffic", String(e)); });
+  }, 500);
+};
+settle();
 let pointer = null, aim = null;
 const turn = () => { me.dream = me.dream ? 0 : 1; uni.uWave.value.set(me.x, me.y, 0, me.dream); };
 if (!me.dream) uni.uWave.value.w = 1, uni.uWave.value.z = 0;
@@ -343,19 +319,17 @@ canvas.addEventListener("pointerleave", () => { pointer = null; });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); const k = -Math.sign(e.deltaY) * Math.min(30, Math.abs(e.deltaY)) * 0.06 * (1 + me.lift / 12); stride(k); }, { passive: false });
 const save = () => { if (!still) sessionStorage.setItem("me", JSON.stringify(me)); };
 if (!still) {
-  const news = new EventSource("/news");
-  news.addEventListener("ride", (e) => photo(JSON.parse(e.data).name));
+  new EventSource("/news").addEventListener("fresh", () => location.reload());
   addEventListener("pagehide", save);
 }
 addEventListener("pagehide", () => { renderer.setAnimationLoop(null); for (const [k, t] of [...tiles]) drop(k, t); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); canvas.width = canvas.height = 1; });
-fetch("/rides").then((r) => r.json()).then((l) => l.forEach(photo));
 
-const ui = chrome({ me, still, tiles, busy, decks, paints, go, clearSpot, solid, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
+const ui = chrome({ me, still, tiles, busy, decks, go, clearSpot, solid, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
 let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, eye = null, slow = 0, count = 0, clock = 0, awake = 0;
 let cast = "", nearby = 0, placed = false;
 let middle = [1e9, 1e9, 0], shaded = 0;
 const start = performance.now();
-const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, photos: paints.size, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
+const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
 if (still) Object.assign(window, { lab: { renderer, scene, tiles, camera, THREE, hit, me, solid, wallAt, trip: () => trip } });
 input.on("stats", nerd.cycle);
 const HOURS = [0, 3, 5, 6.5, 8, 9.6, 12, 15, 18, 20, 21, 22.5];
@@ -370,6 +344,7 @@ input.on("jump", () => {
   if (!hop && !trip) { hop = 0.001; leap = LEAP; }
 });
 const log = report(renderer, still);
+grow();
 renderer.setAnimationLoop((now) => {
   nerd.begin();
   log.begin();
@@ -428,7 +403,7 @@ renderer.setAnimationLoop((now) => {
   const step = size * 2 / 3072 * Math.round(3072 / size / 2 * 14), [cx, cy] = [me.x, me.y].map((v, k) => (Math.abs(v - middle[k]) > 14 || Math.abs(middle[2] - step) > 0.01 ? Math.round(v / step) * step : middle[k]));
   middle = [cx, cy, step];
   sun.target.position.set(cx, Math.round(eye / 6) * 6, -cy);
-  const mark = `${sunWay.x.toFixed(3)} ${sunWay.y.toFixed(3)} ${melt[3].toFixed(1)} ${cx} ${cy} ${sc.right} ${tiles.size} ${paints.size} ${nearby}`;
+  const mark = `${sunWay.x.toFixed(3)} ${sunWay.y.toFixed(3)} ${melt[3].toFixed(1)} ${cx} ${cy} ${sc.right} ${tiles.size} ${nearby}`;
   if (now - shaded > 125 && (mark !== cast || (uni.uWave.value.z > 0 && uni.uWave.value.z < 900 && count % 5 === 0))) { cast = mark; shaded = now; renderer.shadowMap.needsUpdate = true; }
   sun.position.copy(sun.target.position).addScaledVector(sunWay, 260);
   if (camera.aspect !== innerWidth / innerHeight) {
@@ -452,7 +427,7 @@ renderer.setAnimationLoop((now) => {
       else { if (far < 170 && t.fine < 1024) aerial(t, 1024); const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2]; if (t.land.geometry.index !== fine) t.land.geometry.setIndex(fine); showPlants(t, far); showStreet(t, me.x, me.y); signs(t, me.x, me.y, walls.covers); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
     }
   }
-  forest(scene, camera, [...tiles.values()].map((t) => t.grove), { x: cx, y: cy, r: size * 1.42 });
+  if (open) forest(scene, camera, [...tiles.values()].map((t) => t.grove), { x: cx, y: cy, r: size * 1.42 });
   log.part("city");
   crowd?.step(Math.min(dt, 0.1));
   wheels?.step(Math.min(dt, 0.1));

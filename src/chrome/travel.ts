@@ -1,5 +1,5 @@
 import type { World } from "../chrome";
-import type { Spot } from "./photos";
+import type { Spot } from "./places";
 import { away, loaded, type Plan } from "./places";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");

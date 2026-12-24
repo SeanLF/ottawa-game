@@ -3,7 +3,12 @@ import type { World } from "../chrome";
 import { CELL, name, sunWay } from "../core";
 import { roomy } from "../landing";
 import known from "./known.json";
-import { nearestOn, type Spot } from "./photos";
+
+export interface Spot { x: number; y: number }
+export const nearestOn = (ax: number, ay: number, bx: number, by: number, x: number, y: number): Spot => {
+  const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return { x: ax + dx * t, y: ay + dy * t };
+};
 
 export type Road = [string, number[]];
 export interface Landmark { name: string; mx: number; my: number; r: number }

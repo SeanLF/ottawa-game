@@ -5,7 +5,6 @@ import { northOffset } from "./frame";
 import { input } from "./controls";
 import { miniMap } from "./chrome/map";
 import { type Deeds, Overlay } from "./chrome/overlay";
-import type { Paints } from "./chrome/photos";
 import { away, deckName, english, type Landmark, landmarks, type Road } from "./chrome/places";
 import { travel } from "./chrome/travel";
 import { live, say, see, show } from "./chrome/view";
@@ -13,7 +12,7 @@ import { live, say, see, show } from "./chrome/view";
 export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number }
 export interface World {
   me: Me; still: boolean;
-  tiles: Map<string, { i: number; j: number }>; busy: Map<string, unknown>; paints: Paints; decks: Deck[];
+  tiles: Map<string, { i: number; j: number }>; busy: Map<string, unknown>; decks: Deck[];
   go(x: number, y: number, land?: boolean): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
   tour(): { x: number; y: number } | null; speed(): number; street(): string; roads(): Road[];
 }
