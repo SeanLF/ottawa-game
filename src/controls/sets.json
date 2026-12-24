@@ -14,7 +14,7 @@
       { "action": "wider", "is": "press", "says": "Zoom the map out", "keyboard": ["-"], "gamepad": [] },
       { "action": "earlier", "is": "press", "says": "Earlier in the day", "keyboard": ["["], "gamepad": [] },
       { "action": "later", "is": "press", "says": "Later in the day", "keyboard": ["]"], "gamepad": ["Gamepad_DPad_Right"] },
-      { "action": "season", "is": "press", "says": "Next season", "keyboard": ["KeyY"], "gamepad": [] },
+      { "action": "season", "is": "press", "says": "Next month", "keyboard": ["KeyY"], "gamepad": [] },
       { "action": "stats", "is": "press", "says": "Statistics", "keyboard": ["F3", "KeyN"], "gamepad": ["Gamepad_DPad_Left"] },
       { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": [] },
       { "action": "help", "is": "press", "says": "Controls", "keyboard": ["KeyH", "F1", "?"], "gamepad": ["Gamepad_Special_Right"] },

@@ -14,7 +14,6 @@ import { folk } from "./folk";
 import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
-import { seasons } from "./light";
 import { listen } from "./news";
 import { forest } from "./plants";
 import { aimer } from "./player/aim";
@@ -24,7 +23,8 @@ import { report } from "./report";
 import { shade } from "./shade";
 import { begin, judge } from "./sharp";
 import { sky } from "./sky";
-import { snowfall } from "./snowfall";
+import { clockwork } from "./skies";
+import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
 import { type Named, streetAt } from "./streets";
 import { traffic } from "./traffic";
@@ -41,7 +41,7 @@ renderer.toneMapping = THREE.NeutralToneMapping;
 let eyes = begin(most), sharp = eyes.now;
 renderer.setPixelRatio(sharp);
 const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600), scene = new THREE.Scene(), json = <T>(path: string): Promise<T> => fetch(path).then((r) => r.json());
-const heaven = sky(renderer, scene), weather = snowfall(scene), day = daylight(heaven, still), shadows = shade(renderer, heaven.sun);
+const heaven = sky(renderer, scene), flakes = snowfall(scene), drops = rainfall(scene), day = daylight(heaven, still), shadows = shade(renderer, heaven.sun);
 
 const lab: Record<string, unknown> = {}, late = <T,>(name: string, making: Promise<T>): { now: T | null } => {
   const it: { now: T | null } = { now: null };
@@ -95,8 +95,9 @@ const HOURS = [0, 3, 5, 6.5, 8, 9.6, 12, 15, 18, 20, 21, 22.5];
 const later = (by: 1 | -1) => { const { hour } = world.get(), at = by > 0 ? HOURS.findIndex((h) => h > hour + 0.01) : HOURS.findLastIndex((h) => h < hour - 0.01); world.set({ hour: HOURS[at < 0 ? (by > 0 ? 0 : HOURS.length - 1) : at] }); };
 input.on("later", () => later(1));
 input.on("earlier", () => later(-1));
-input.on("season", () => world.set({ season: seasons[(seasons.indexOf(world.get().season) + 1) % 4] }));
+input.on("season", () => world.set({ month: (world.get().month % 12) + 1 }));
 input.on("jump", walker.jump);
+clockwork();
 
 if (!still) {
   listen(() => new EventSource("/news"), () => location.reload(), setTimeout);
@@ -163,13 +164,15 @@ renderer.setAnimationLoop((now) => {
   drain(blocks.size < 20 ? 24 : 5);
   heaven.tick(uni.uT.value);
   day.shift(dt, now);
-  weather(day.melt()[0], innerHeight * sharp);
-  if (open) frost.step(day.melt()[0]);
+  const { snow, snowing, rain, bare } = day.air();
+  flakes(snowing, innerHeight * sharp);
+  drops(rain);
+  if (open) frost.step(snow);
   walker.step(dt);
   log.part("move");
   point(dt);
   wave(dt, clock);
-  const cast = shadows.step(now, walker.eye() ?? 0, `${day.melt()[3].toFixed(1)} ${blocks.size} ${nearby}`), hall = walker.indoors();
+  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${blocks.size} ${nearby}`), hall = walker.indoors();
   fit();
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }

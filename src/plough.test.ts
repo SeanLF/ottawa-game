@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { berth, due, hold } from "./plough.ts";
-import { AIM } from "./season.ts";
+import { months } from "./calendar.ts";
 import rules from "./traffic.json" with { type: "json" };
 
 test("ploughs are out only when snow lies, and never in the car-free city", () => {
-  for (const [season, [snow]] of Object.entries(AIM)) {
-    assert.equal(due(rules.ploughs, snow, true) > 0, season === "winter", season);
-    assert.equal(due(rules.ploughs, snow, false), 0, `${season}, solarpunk`);
+  for (const { name, season, snow } of months) {
+    assert.equal(due(rules.ploughs, snow, true) > 0, season === "winter", name);
+    assert.equal(due(rules.ploughs, snow, false), 0, `${name}, solarpunk`);
   }
   assert.equal(due(rules.ploughs, 0.3, true), 0, "half melted");
 });
