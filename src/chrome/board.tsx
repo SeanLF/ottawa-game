@@ -8,12 +8,11 @@ import { useFrame, useView } from "./view";
 
 const sides: Side[] = ["left", "right"], trigger = { left: "Gamepad_LeftTriggerAxis", right: "Gamepad_RightTriggerAxis" } as const;
 const homes = { left: spotOf("left", "f"), right: spotOf("right", "j") };
-const Legend = ({ name, go }: { name: string; go: string }) => {
+const Legend = ({ name }: { name: string }) => {
   if (name === "erase") return <><Sf name="delete.left" className="size-4.5" /><Cue action="erase" className="size-4.5 opacity-60" /></>;
-  if (name === "enter") return go;
   return name === "space" ? <Cue action="space" className="size-4.5 opacity-60" /> : name;
 };
-export const Board = ({ press, go = "Go" }: { press: (name: string) => void; go?: string }) => {
+export const Board = ({ press }: { press: (name: string) => void }) => {
   const family = useView("family"), badge = (side: Side) => glyphs[family][trigger[side]]?.[0], [at, setAt] = useState(homes), root = useRef<HTMLDivElement>(null), now = useRef(at), held = useRef({ left: rest, right: rest });
   useEffect(() => { for (const side of sides) input.on(`${side}type`, () => press(keyAt(side, now.current[side]).name)); });
   useFrame((dt) => {
@@ -28,7 +27,7 @@ export const Board = ({ press, go = "Go" }: { press: (name: string) => void; go?
     const here = at[side].row === row && at[side].at === n;
     return (
       <span key={`${side} ${row} ${n}`} data-hand={here ? side : undefined} style={{ "--x": k.x, "--w": k.wide, "--row": row } as CSSProperties} className={cn("absolute top-[calc(var(--row)*40px)] left-[calc(var(--x)*var(--unit))] flex h-9 w-[calc(var(--w)*var(--unit)-4px)] items-center justify-center gap-1 rounded-lg bg-white text-[15px] shadow-[0_0_0_.5px_#0000002e,0_1px_1px_#0000001f]", side === "right" && "ml-(--split)", here && "bg-ring font-semibold text-white shadow-none data-lit:scale-94 data-lit:brightness-85")}>
-        <Legend name={k.name} go={go} />
+        <Legend name={k.name} />
         {here && <span className="absolute -top-3 -right-2 z-10 grid *:col-start-1 *:row-start-1"><Sf name={`${badge(side)}.fill`} className="size-6 text-white" /><Sf name={`${badge(side)}`} className="size-6 text-ring" /></span>}
       </span>
     );
