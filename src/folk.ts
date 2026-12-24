@@ -1,12 +1,13 @@
 import type * as THREE from "three";
 import { company } from "./bodies";
 import { lots, me } from "./core";
+import { aside as dodge, type Rush } from "./rides/aside";
 import { drives, roadway, walks } from "./roads";
 import { flow, layers } from "./world";
 
 interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; open?: boolean }
 interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[] }
-interface World { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }> }
+interface World { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null }
 const REACH = 150, GRID = 64, KERB = 2.2;
 export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) => {
   const [draw, raw] = await Promise.all([company(scene), own ?? walks()]), road = own ? null : roadway((await drives()).ways);
@@ -103,7 +104,10 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
     for (let k = 0; k < 6 && people.length < want; k += 1) arrive(filled < want * 1.5);
     if (filled < want * 1.5) filled += 6;
     draw.begin();
+    const rush = world.rush?.() ?? null;
     for (const p of people) {
+      const flee = rush && dodge(p.x, p.y, rush);
+      if (flee && !p.pace) { p.pace = 1.15 * p.size; p.act = act(p.kind, "walk", 1.15); }
       if (!p.pace && !world.track?.(p.x, p.y, 0)) for (const q of world.posts?.(p.x, p.y) ?? []) if (q.moving && Math.hypot(q.x - p.x, q.y - p.y) < q.r + 1.1) { p.pace = 1.15 * p.size; p.act = act(p.kind, "walk", 1.15); break; }
       if (p.pace) {
         let w = ways[p.way], gx = 0, gy = 0;
@@ -120,11 +124,12 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
         gy /= far;
         const push = (x: number, y: number, room: number, force: number) => { const a = p.x - x, b = p.y - y, d = Math.hypot(a, b); if (d > 0.01 && d < room) { const f = (room - d) / room * force; gx += (a / d) * f - (b / d) * f * 0.5; gy += (b / d) * f + (a / d) * f * 0.5; } };
         if (me.lift < 3) push(me.x, me.y, 1.7, 2.4);
+        if (flee) { gx += flee[0]; gy += flee[1]; }
         for (const q of world.posts?.(p.x, p.y) ?? []) push(q.x, q.y, q.r + 0.75, 2.6);
         for (const o of people) if (o !== p && Math.abs(o.x - p.x) < 0.9 && Math.abs(o.y - p.y) < 0.9) push(o.x, o.y, o.pace ? 0.65 : 0.9, 1.3);
         const goal = Math.atan2(gy, gx), left = Math.atan2(Math.sin(goal - p.face), Math.cos(goal - p.face));
         p.face += Math.max(-2.8 * dt, Math.min(2.8 * dt, left));
-        const go = p.pace * dt * (Math.abs(left) > 1.2 ? 0.35 : 1);
+        const go = p.pace * dt * (flee ? 1.7 : 1) * (Math.abs(left) > 1.2 ? 0.35 : 1);
         p.x += Math.cos(p.face) * go;
         p.y += Math.sin(p.face) * go;
         const ground = world.height(p.x, p.y), deck = world.deck(p.x, p.y), z = deck !== null && (ground === null || p.z > deck - 2.4) ? deck : ground;
