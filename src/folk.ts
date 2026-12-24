@@ -1,32 +1,15 @@
-import * as THREE from "three";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { image, lots, me, sunWay, uni } from "./core";
+import type * as THREE from "three";
+import { bodies, type Kind } from "./bodies";
+import { lots, me } from "./core";
+import { flow, layers } from "./world";
 
-interface Kind { id: string; bones: number; frames: number; acts: Record<string, [first: number, count: number, fps: number, speed: number]>; tall: number }
 interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; open?: boolean }
 interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[] }
 interface World { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown }
-const REACH = 150, NEAR = 26, ROOM = 40, GRID = 64;
-const skin = `
-attribute vec4 act; attribute vec4 joints; attribute vec4 shares; uniform sampler2D uBones; uniform float uT;
-mat4 boneAt(float b, float row) { ivec2 o = ivec2(int(b + 0.5) * 3, int(row + 0.5)); return transpose(mat4(texelFetch(uBones, o, 0), texelFetch(uBones, o + ivec2(1, 0), 0), texelFetch(uBones, o + ivec2(2, 0), 0), vec4(0.0, 0.0, 0.0, 1.0))); }
-mat4 poseAt(float row) { return boneAt(joints.x, row) * shares.x + boneAt(joints.y, row) * shares.y + boneAt(joints.z, row) * shares.z; }
-mat4 posed() { float f = uT * act.z + act.w, i = floor(f); return poseAt(act.x + mod(i, act.y)) * (1.0 - f + i) + poseAt(act.x + mod(i + 1.0, act.y)) * (f - i); }`;
-const dress = <M extends THREE.Material>(material: M, bones: THREE.Texture, flat: boolean): M => {
-  material.customProgramCacheKey = () => `folk${flat}`;
-  material.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\nploughed = 1.0;");
-    Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uBones: { value: bones }, uSun: { value: sunWay } });
-    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${skin}\nuniform vec3 uSun;`).replace("#include <beginnormal_vertex>", "mat4 pose = posed(); vec3 objectNormal = mat3(pose) * normal;")
-      .replace("#include <begin_vertex>", `vec3 transformed = (pose * vec4(position, 1.0)).xyz;${flat ? "vec4 there = instanceMatrix * vec4(transformed, 1.0); float up = max(0.0, there.y - instanceMatrix[3].y); there.xz -= uSun.xz / uSun.y * up; there.y = instanceMatrix[3].y + 0.035; transformed = (inverse(instanceMatrix) * there).xyz;" : ""}`);
-    if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
-  };
-  return material;
-};
+const REACH = 150, GRID = 64;
 export const folk = async (scene: THREE.Scene, world: World) => {
   const [list, raw] = await Promise.all([fetch("/models/folk/index.json").then((r) => r.json() as Promise<Kind[]>), fetch("/walks").then((r) => r.json() as Promise<number[][]>)]);
-  const ways: Way[] = [], meets = new Map<number, number[]>(), near = new Map<string, Set<number>>(), chance = lots(Math.floor(Math.random() * 1e9) + 7), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const ways: Way[] = [], meets = new Map<number, number[]>(), near = new Map<string, Set<number>>(), chance = lots(Math.floor(Math.random() * 1e9) + 7);
   for (const [kind, a, b, ...xy] of raw) {
     const n = xy.length / 2, far = new Float32Array(n), me2 = ways.length;
     for (let k = 1; k < n; k += 1) far[k] = far[k - 1] + Math.hypot(xy[k * 2] - xy[k * 2 - 2], xy[k * 2 + 1] - xy[k * 2 - 1]);
@@ -47,36 +30,7 @@ export const folk = async (scene: THREE.Scene, world: World) => {
     for (let s = 0; s <= w.long; s += 2) { const [x, y] = spot(w, s); if (world.height(x, y) === null) return false; n += 1; if (world.solid(x, y)) bad += 1; }
     return (w.open = bad / n < 0.15);
   };
-  const looks = list.map(() => null as null | { near: THREE.InstancedMesh; far: THREE.InstancedMesh; shade: THREE.InstancedMesh });
-  const dressed = async (kind: Kind, k: number) => {
-    const [map, bones, ...shapes] = await Promise.all([image(`/models/folk/${kind.id}.webp`, true) as Promise<THREE.Texture>, fetch(`/models/folk/${kind.id}.bones`).then((r) => r.arrayBuffer()), loader.loadAsync(`/models/folk/${kind.id}-near.glb`), loader.loadAsync(`/models/folk/${kind.id}-far.glb`)]);
-    map.flipY = false;
-    map.needsUpdate = true;
-    const table = new THREE.DataTexture(new Uint16Array(bones), kind.bones * 3, kind.frames, THREE.RGBAFormat, THREE.HalfFloatType);
-    table.needsUpdate = true;
-    const body = dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), table, false), dark = dress(new THREE.ShadowMaterial({ color: 0x0b1420, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }), table, true);
-    const [close, away] = shapes.map(({ scene: s }) => {
-      let g = new THREE.BufferGeometry();
-      s.traverse((o) => { if (o instanceof THREE.Mesh) g = o.geometry; });
-      g.setAttribute("joints", g.getAttribute("skinIndex"));
-      g.setAttribute("shares", g.getAttribute("skinWeight"));
-      g.deleteAttribute("skinIndex");
-      g.deleteAttribute("skinWeight");
-      return g;
-    });
-    const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
-      const own = g.clone(), mesh = new THREE.InstancedMesh(own, m, ROOM);
-      own.setAttribute("act", new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage));
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      mesh.frustumCulled = false;
-      mesh.receiveShadow = true;
-      mesh.count = 0;
-      scene.add(mesh);
-      return mesh;
-    };
-    looks[k] = { near: many(close, body), far: many(away, body), shade: many(away, dark) };
-  };
-  list.forEach((kind, k) => { setTimeout(() => { dressed(kind, k).catch((e) => { console.warn("no person", kind.id, String(e)); }); }, k * 60); });
+  const draw = bodies(scene, list);
   const people: Person[] = [], act = (kind: number, name: string, pace = 0): number[] => { const [first, count, fps, speed] = list[kind].acts[name]; return [first, count, speed ? fps * pace / speed : fps * (0.9 + chance() * 0.2), chance() * count]; };
   const find = (close: boolean): Way | null => {
     for (let k = 0; k < 24; k += 1) {
@@ -118,16 +72,14 @@ export const folk = async (scene: THREE.Scene, world: World) => {
     p.way = to;
     p.forth = forth;
   };
-  const place = new THREE.Matrix4(), turn = new THREE.Quaternion(), at = new THREE.Vector3(), size = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   let filled = 0, dream = me.dream;
   const step = (dt: number) => {
     if (dream !== me.dream) { dream = me.dream; filled = 0; }
-    const want = me.lift > 90 ? 0 : me.dream ? 210 : 95;
-    for (let k = people.length - 1; k >= 0; k -= 1) { const p = people[k], far = Math.hypot(p.x - me.x, p.y - me.y); if (far > REACH * 1.12 || (people.length > want * 1.15 && far > 45) || (!me.dream && ways[p.way].kind === 3)) people.splice(k, 1); }
+    const want = me.lift > 90 || !layers().people ? 0 : Math.round((me.dream ? 210 : 95) * flow("people"));
+    for (let k = people.length - 1; k >= 0; k -= 1) { const p = people[k], far = Math.hypot(p.x - me.x, p.y - me.y); if (far > REACH * 1.12 || (people.length > want * 1.15 && (far > 45 || !want)) || (!me.dream && ways[p.way].kind === 3)) people.splice(k, 1); }
     for (let k = 0; k < 6 && people.length < want; k += 1) arrive(filled < want * 1.5);
     if (filled < want * 1.5) filled += 6;
-    const heads = Math.cos(me.look), sides = Math.sin(me.look);
-    for (const l of looks) if (l) l.near.count = l.far.count = l.shade.count = 0;
+    draw.begin();
     for (const p of people) {
       if (p.pace) {
         let w = ways[p.way], gx = 0, gy = 0;
@@ -153,12 +105,9 @@ export const folk = async (scene: THREE.Scene, world: World) => {
         const ground = world.height(p.x, p.y), deck = world.deck(p.x, p.y), z = deck !== null && (ground === null || Math.abs(deck - p.z) < Math.abs(ground - p.z)) ? deck : ground;
         if (z !== null) p.z += (z - p.z) * Math.min(1, dt * 10);
       }
-      const look = looks[p.kind], ex = p.x - me.x, ey = p.y - me.y, far = Math.hypot(ex, ey);
-      if (!look || (far > 6 && (ex * heads + ey * sides) / far < 0.25)) continue;
-      place.compose(at.set(p.x, p.z, -p.y), turn.setFromAxisAngle(up, p.face + Math.PI / 2), size.setScalar(p.size));
-      for (const m of [far + me.lift < NEAR ? look.near : look.far, far < 70 ? look.shade : null]) if (m && m.count < ROOM) { m.setMatrixAt(m.count, place); m.geometry.attributes.act.setXYZW(m.count, p.act[0], p.act[1], p.act[2], p.act[3]); m.count += 1; }
+      draw.put(p.kind, p.x, p.y, p.z, p.face, p.size, p.act);
     }
-    for (const l of looks) if (l) for (const m of [l.near, l.far, l.shade]) { m.visible = m.count > 0; if (m.count) { m.instanceMatrix.needsUpdate = true; m.geometry.attributes.act.needsUpdate = true; } }
+    draw.end();
   };
   return { step, people };
 };

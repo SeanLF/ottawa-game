@@ -23,6 +23,7 @@ import { light, seasons } from "./light";
 import { AIM, uNight, uSeason } from "./season";
 import { snowfall } from "./snowfall";
 import { stats } from "./stats";
+import { traffic } from "./traffic";
 import { world } from "./world";
 import { showStreet, street as furnish } from "./street";
 
@@ -309,7 +310,8 @@ const visit = (h) => {
 };
 const walls = await faces(scene);
 const pin = cursor(scene, camera, (x, y, near) => { const h = height(x, y), d = deckAt(x, y); return d !== null && (h === null || Math.abs(d - near) < Math.abs(h - near)) ? d : h ?? near; });
-let crowd = null;
+let crowd = null, wheels = null;
+traffic(scene, { height, deck: deckAt, people: () => crowd?.people ?? [] }).then((f) => { wheels = f; if (window.lab) window.lab.wheels = f; }).catch((e) => { console.warn("no traffic", String(e)); });
 folk(scene, { height, deck: deckAt, solid }).then((f) => { crowd = f; if (window.lab) window.lab.crowd = f; }).catch((e) => { console.warn("no people", String(e)); });
 let pointer = null, aim = null;
 const turn = () => { me.dream = me.dream ? 0 : 1; uni.uWave.value.set(me.x, me.y, 0, me.dream); };
@@ -453,6 +455,7 @@ renderer.setAnimationLoop((now) => {
   forest(scene, camera, [...tiles.values()].map((t) => t.grove), { x: cx, y: cy, r: size * 1.42 });
   log.part("city");
   crowd?.step(Math.min(dt, 0.1));
+  wheels?.step(Math.min(dt, 0.1));
   log.part("people");
   log.draw(() => { renderer.render(scene, camera); });
   log.part("draw");
