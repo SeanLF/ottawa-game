@@ -3,7 +3,7 @@ import { apart, boxOf, type Drawing, type Mark, NEAR, type Paving, type Spot, wa
 export interface Bench { x: number; y: number; face: number; luck: number }
 export interface Fixtures { crossings: Mark[]; benches: Bench[] }
 export const PAINT = 10, BENCH = { w: 0.95, h: 0.4 };
-const GRID = 2, AWAY = [7.5, 9, 10.5, 12, -7.5, -9, -10.5, -12], SEAT = [3.5, -3.5, 5, -5, 6.5, -6.5], BACK = -0.6, LEAST = 3.4, MOST = 5.6, APART = 40, SUBJECT: Record<string, string> = { school: "paint-pencils", playground: "paint-fish", market: "paint-tulips" };
+const GRID = 2, AWAY = [7.5, 9, 10.5, 12, -7.5, -9, -10.5, -12], SEAT = [3.5, -3.5, 5, -5, 6.5, -6.5], BACK = -0.6, LEAST = 3.4, MOST = 7, APART = 40, SUBJECT: Record<string, string> = { school: "paint-pencils", playground: "paint-fish", market: "paint-tulips" };
 /** From one kerb to the other through this point, or null when it is no plain way here. */
 const across = (stone: Paving["stone"], x: number, y: number, along: number): { x: number; y: number; wide: number } | null => {
   const c = -Math.sin(along), s = Math.cos(along), ends = [1, -1].map((side) => { let d = 0; while (d < MOST && stone(x + c * side * d, y + s * side * d) > 0.02) d += 0.1; return d; }), wide = ends[0] + ends[1], mid = (ends[0] - ends[1]) / 2;
