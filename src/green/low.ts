@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { CELL, HALF, patch, uni } from "../core";
+import { CELL, HALF, image, patch, uni } from "../core";
 import { LOW, type Low } from "./kinds";
 import { drawnAt, seat, steep } from "./ground";
 import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
@@ -107,12 +107,12 @@ export const free = ({ geometry }: THREE.Mesh) => { for (const name of Object.ke
 
 let beds: Bed[] | null = null, asked = false;
 const build = async (scene: THREE.Scene) => {
-  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), pictures = new THREE.TextureLoader().setPath("/low/"), sheets = await Promise.all(LOW.map((k) => new THREE.ImageLoader().loadAsync(`/low/${k}-cards.webp`))), { width: w, height: h } = sheets[0], data = new Uint8Array(w * h * 4 * LOW.length), c = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true })!;
-  for (const [k, i] of sheets.entries()) { c.clearRect(0, 0, w, h); c.drawImage(i, 0, 0); data.set(c.getImageData(0, 0, w, h).data, k * w * h * 4); }
+  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), sheets = await Promise.all(LOW.map(async (k) => { const r = await fetch(`/low/${k}-cards.webp`); if (!r.ok) throw new Error(`${k} cards ${r.status}`); return createImageBitmap(await r.blob(), { premultiplyAlpha: "none" }); })), { width: w, height: h } = sheets[0], data = new Uint8Array(w * h * 4 * LOW.length), c = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true })!;
+  for (const [k, i] of sheets.entries()) { c.clearRect(0, 0, w, h); c.drawImage(i, 0, 0); data.set(c.getImageData(0, 0, w, h).data, k * w * h * 4); i.close(); await new Promise((ok) => setTimeout(ok)); }
   const all = new THREE.DataArrayTexture(data, w, h, LOW.length);
   Object.assign(all, { format: THREE.RGBAFormat, colorSpace: THREE.SRGBColorSpace, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
   cards.cards.value = all;
-  const page = async (kind: Low) => Object.assign(await pictures.loadAsync(`${kind}-page.webp`), { colorSpace: THREE.SRGBColorSpace, flipY: false, anisotropy: 8 }), pages = await Promise.all(LOW.map(page));
+  const pages = await Promise.all(LOW.map((kind) => image(`/low/${kind}-page.webp`, true, 0, false)));
   return Promise.all([...LOW, "turf"].map(async (kind, k) => {
     const thing = await gltf.loadAsync(`/low/${kind}.glb`), turf = kind === "turf", m = patch(new THREE.MeshLambertMaterial({ map: pages[turf ? LOW.indexOf("meadow") : k], side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), turf ? "low-turf" : "low-near", `${head} attribute vec3 color;`, `${stand} vOpen = color.r; ${turf ? short : ""} ${wind("color.g * tree.w")} ${settle}`, tail, {
       map_fragment: `${keep} ${clear("vMapUv", "vec2(1024.0, 512.0)")} diffuseColor.rgb = paint(diffuseColor.rgb) * vOpen;`,

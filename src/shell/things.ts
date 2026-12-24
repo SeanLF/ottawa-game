@@ -12,12 +12,13 @@ interface Model { near: Part[]; far: Part[]; foot: Foot; tall: number }
 interface Rack { model: Model; near: THREE.InstancedMesh[]; far: THREE.InstancedMesh[]; room: number; drawn: string }
 type Level = "near" | "far";
 const NEAR = 70, KNEE = 2, SEEN = 330, PER_METRE = 90, LEVELS: Level[] = ["near", "far"];
-const parts = (scene: THREE.Object3D): Part[] => {
+const LIT = "kit/", dull = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide });
+const parts = (scene: THREE.Object3D, lit: boolean): Part[] => {
   const all: THREE.Mesh[] = [];
   scene.updateMatrixWorld(true);
   scene.traverse((o) => { if (o instanceof THREE.Mesh) all.push(o); });
   const pictured = all.some((m) => [m.material].flat().some((one) => one instanceof THREE.MeshStandardMaterial && one.map));
-  return pictured ? all.map((m) => ({ shape: m.geometry, look: m.material, own: m.matrixWorld.clone() })) : [{ shape: fuse(scene), look: paint, own: new THREE.Matrix4() }];
+  return pictured ? all.map((m) => ({ shape: m.geometry, look: m.material, own: m.matrixWorld.clone() })) : [{ shape: fuse(scene), look: lit ? paint : dull, own: new THREE.Matrix4() }];
 };
 const measure = (all: Part[]): { foot: Foot; tall: number } => {
   const low = new THREE.Box3(), v = new THREE.Vector3();
@@ -38,7 +39,7 @@ export const things = (scene: THREE.Scene) => {
   const load = async (name: string): Promise<Model> => {
     const levels = (await (shelf ?? ask()))[name] ?? (await ask())[name];
     if (!levels?.near || !levels.far) throw new Error(`no model ${name}`);
-    const [near, far] = await Promise.all([levels.near, levels.far].map(async (file) => parts((await loader.loadAsync(`/models/${file}`)).scene)));
+    const [near, far] = await Promise.all([levels.near, levels.far].map(async (file) => parts((await loader.loadAsync(`/models/${file}`)).scene, name.startsWith(LIT))));
     return { near, far, ...measure(near) };
   };
   const want = (name: string): void => {
