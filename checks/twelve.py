@@ -10,9 +10,9 @@ points = json.loads(subprocess.check_output(["node", f"{HERE}/twelve.ts", str(se
 SEEN = """() => { const v = new lab.THREE.Vector3(), eye = lab.camera, all = lab.mall.seen(); eye.updateMatrixWorld(); return all.filter(([x, y, z]) => { v.set(x, z + 1, -y); const far = v.distanceTo(eye.position); v.project(eye); return far < 45 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; }).length; }"""
 shots, told = {}, []
 def visit(p, dream, part):
-    with open(BANK + "browser-3.lock", "w") as f:
+    with open(BANK + "browser.lock", "w") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
-        signal.alarm(90)
+        signal.alarm(85)
         b = p.chromium.launch(headless=True, executable_path=SHELL, args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
         g = b.new_page(viewport={"width": 1440, "height": 810})
         g.on("pageerror", lambda e: told.append("PAGE " + str(e)[:200]))
@@ -32,7 +32,7 @@ def visit(p, dream, part):
         signal.alarm(0)
 with sync_playwright() as p:
     for dream in (0, 1):
-        for part in ([0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11]): visit(p, dream, part)
+        for k in range(0, 12, 2): visit(p, dream, [k, k + 1])
 W, H = 480, 270
 sheet = Image.new("RGB", (W * 4 + 24, (H + 6) * 6), "white")
 draw = ImageDraw.Draw(sheet)

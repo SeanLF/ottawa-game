@@ -115,10 +115,11 @@ export const free = ({ geometry }: THREE.Mesh) => { for (const name of Object.ke
 let beds: Bed[] | null = null, asked = false;
 const build = async (scene: THREE.Scene) => {
   const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const pictures = Promise.all(LOW.map((kind) => image(`/low/${kind}-page.webp`, true, 0, false))), models = [...LOW, "turf"].map((kind) => gltf.loadAsync(`/low/${kind}.glb`));
   cards.cards.value = await sheets({ size: 1024, tall: 512, pages: LOW.map((k) => ({ file: `/low/${k}-cards.webp` })) }, { colorSpace: THREE.SRGBColorSpace });
-  const pages = await Promise.all(LOW.map((kind) => image(`/low/${kind}-page.webp`, true, 0, false)));
+  const pages = await pictures;
   return Promise.all([...LOW, "turf"].map(async (kind, k) => {
-    const thing = await gltf.loadAsync(`/low/${kind}.glb`), turf = kind === "turf", m = patch(new THREE.MeshLambertMaterial({ map: pages[turf ? LOW.indexOf("meadow") : k], side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), turf ? "low-turf" : "low-near", `${head} attribute vec3 color;`, `${stand} vOpen = color.r; ${turf ? short : ""} ${wind("color.g * tree.w")} ${settle}`, tail, {
+    const thing = await models[k], turf = kind === "turf", m = patch(new THREE.MeshLambertMaterial({ map: pages[turf ? LOW.indexOf("meadow") : k], side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), turf ? "low-turf" : "low-near", `${head} attribute vec3 color;`, `${stand} vOpen = color.r; ${turf ? short : ""} ${wind("color.g * tree.w")} ${settle}`, tail, {
       map_fragment: `${keep} ${clear("vMapUv", "vec2(1024.0, 512.0)")} diffuseColor.rgb = paint(diffuseColor.rgb) * vOpen;`,
       normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;",
       lights_fragment_begin: shine("1.0"),

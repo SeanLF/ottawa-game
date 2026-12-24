@@ -1,9 +1,12 @@
 import * as THREE from "three";
 import { CELL, patch } from "./core";
+import { type Board, hung, inkOn, lettered, type Tint, usual } from "./signboard";
 import told from "./signs.json";
 
 export type Sign = [ax: number, ay: number, bx: number, by: number, base: number, top: number, name: string, sort: string];
 interface Holder { i: number; j: number; signs?: Sign[]; sign: THREE.Mesh | null; group: THREE.Group }
+/** The houses of src/houses: whether one stands here, and where names can stand on them. */
+export interface Fronts { at: At; boards: (i: number, j: number) => readonly Board[] | null }
 type Spot = [x: number, y: number, z: number];
 type At = (x: number, y: number) => boolean;
 const NEAR = 190, LONG = 512, HIGH = 64, ACROSS = 4;
@@ -17,7 +20,7 @@ const material = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, 
   emissivemap_fragment: "totalEmissiveRadiance += diffuseColor.rgb * (vCell.z > 0.5 ? (0.12 + 0.95 * uNight) * ink1 : vCell.z > -0.5 ? 0.10 * uNight : vCell.z < -0.5 ? 0.07 : 0.0);",
 });
 export const draw = (list: Sign[]) => {
-  const canvas = document.createElement("canvas"), tall = Math.ceil(list.length / ACROSS) * HIGH, ends: number[] = [];
+  const canvas = document.createElement("canvas"), tall = Math.ceil(list.length / ACROSS) * HIGH, ink: { from: number; low: number; wide: number; tall: number }[] = [];
   canvas.width = LONG * ACROSS;
   canvas.height = tall;
   const g = canvas.getContext("2d");
@@ -25,48 +28,51 @@ export const draw = (list: Sign[]) => {
   g.fillStyle = "#000";
   g.fillRect(0, 0, canvas.width, tall);
   g.fillStyle = "#fff";
-  g.textBaseline = "middle";
   list.forEach(([, , , , , , name, sort], k) => {
     const s = styleOf(sort, name), text = s.case === "upper" ? name.toUpperCase() : name;
     g.font = s.font;
-    const wide = Math.min(g.measureText(text).width, LONG - 12);
-    g.fillText(text, (k % ACROSS) * LONG + 6, Math.floor(k / ACROSS) * HIGH + HIGH / 2 + 2, LONG - 12);
-    ends.push(wide + 12);
+    const usual = g.measureText("Hg"), m = g.measureText(text), up = Math.min(HIGH - 18, Math.max(usual.actualBoundingBoxAscent, m.actualBoundingBoxAscent)), down = Math.min(16, Math.max(usual.actualBoundingBoxDescent, m.actualBoundingBoxDescent)), wide = Math.min(m.width, LONG - 12), x = (k % ACROSS) * LONG + 6, y = Math.floor(k / ACROSS) * HIGH + (HIGH - up - down) / 2;
+    g.fillText(text, x, y + up, LONG - 12);
+    ink.push({ from: x, low: y, wide, tall: up + down });
   });
   const t = new THREE.CanvasTexture(canvas);
   t.format = THREE.RedFormat;
   t.anisotropy = 8;
   t.flipY = false;
-  return { t, ends, tall };
+  return { t, ink, ends: ink.map((i) => i.wide + 12), tall };
 };
-const build = (list: Sign[], bare: At) => {
-  const { t, ends, tall } = draw(list), at: number[] = [], up: number[] = [], board: number[] = [], ink: number[] = [], cell: number[] = [], index: number[] = [];
+const build = (list: Sign[], fronts: Fronts, boards: readonly Board[]) => {
+  const { t, ink: letters, tall } = draw(list), places = hung(list, boards), at: number[] = [], up: number[] = [], board: number[] = [], ink: number[] = [], cell: number[] = [], index: number[] = [];
   const quad = (p: Spot[], n: Spot, look: [number, number, number][], b: number[], i: number[]) => {
     const o = at.length / 3;
     p.forEach(([x, y, z], k) => { at.push(x, z, -y); up.push(n[0], n[2], -n[1]); board.push(...b); ink.push(...i); cell.push(...look[k]); });
     index.push(o, o + 1, o + 2, o, o + 2, o + 3);
   };
   list.forEach(([ax, ay, bx, by, base, top, name, sort], k) => {
-    const s = styleOf(sort, name), l = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / l, uy = (by - ay) / l, nx = uy, ny = -ux, first = Math.min(4.2, Math.max(2.5, top - 0.5)), low = base + Math.min(first - 1.05, 3) + 0.13, high = low + 0.62, room = l - 0.4, u0 = (k % ACROSS) * LONG / (LONG * ACROSS), v0 = Math.floor(k / ACROSS) * HIGH / tall, long = ends[k] / (LONG * ACROSS), h = HIGH / tall;
-    const p = (u: number, out: number, z: number): Spot => [ax + ux * u + nx * out, ay + uy * u + ny * out, z], n: Spot = [nx, ny, 0], none: [number, number, number][] = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]];
-    quad([p(0.2, 0.09, low), p(l - 0.2, 0.09, low), p(l - 0.2, 0.09, high), p(0.2, 0.09, high)], n, none, s.board, s.ink);
-    quad([p(0.2, 0, high), p(l - 0.2, 0, high), p(l - 0.2, 0.09, high), p(0.2, 0.09, high)], [0, 0, 1], none, s.board, s.ink);
-    const size = Math.min(0.54, (room - 0.2) / ends[k] * HIGH), wide = ends[k] / HIGH * size, mid = l / 2, c = (low + high) / 2;
-    quad([p(mid - wide / 2, 0.1, c - size / 2), p(mid + wide / 2, 0.1, c - size / 2), p(mid + wide / 2, 0.1, c + size / 2), p(mid - wide / 2, 0.1, c + size / 2)], n, [[u0, v0 + h, 1], [u0 + long, v0 + h, 1], [u0 + long, v0, 1], [u0, v0, 1]], s.board, s.ink);
-    const luck = count(name);
-    if (s.awning && luck % 5 < 2 && l > 3 && !bare((ax + bx) / 2, (ay + by) / 2)) {
-      const out = 1.25, lip = low - 0.72, a = low - 0.06;
-      quad([p(0.25, out, lip), p(l - 0.25, out, lip), p(l - 0.25, 0.08, a), p(0.25, 0.08, a)], [nx * 0.5, ny * 0.5, 0.86], [[0, 0, -1], [l, 0, -1], [l, 1, -1], [0, 1, -1]], s.awning, [0.8, 0.75, 0.64]);
-      quad([p(0.25, out, lip - 0.22), p(l - 0.25, out, lip - 0.22), p(l - 0.25, out, lip), p(0.25, out, lip)], n, [[0, 0, -1], [l, 0, -1], [l, 1, -1], [0, 1, -1]], s.awning, [0.8, 0.75, 0.64]);
-    } else if (luck % 5 < 4) {
-      const z0 = high + 0.25, w = 1.05, t1 = Math.min(0.42, w * 0.92 / ends[k] * HIGH), w1 = ends[k] / HIGH * t1, tallB = Math.max(0.42, t1 + 0.16), u = l * 0.5;
-      for (const side of [-0.03, 0.03]) {
-        const m: Spot = [ux * Math.sign(side), uy * Math.sign(side), 0], q = (o: number, z: number, more = 0): Spot => [ax + ux * (u + side + more * Math.sign(side)) + nx * o, ay + uy * (u + side + more * Math.sign(side)) + ny * o, z], from = side > 0 ? 0.25 : 0.25 + w, to = side > 0 ? 0.25 + w : 0.25, a = 0.25 + w / 2 + (side > 0 ? 1 : -1) * w1 / 2, b = 0.25 + w / 2 + (side > 0 ? -1 : 1) * w1 / 2, c1 = z0 + tallB / 2;
-        quad([q(from, z0), q(to, z0), q(to, z0 + tallB), q(from, z0 + tallB)], m, none, s.board, s.ink);
-        quad([q(a, c1 - t1 / 2, 0.006), q(b, c1 - t1 / 2, 0.006), q(b, c1 + t1 / 2, 0.006), q(a, c1 + t1 / 2, 0.006)], m, [[u0, v0 + h, 1], [u0 + long, v0 + h, 1], [u0 + long, v0, 1], [u0, v0, 1]], s.board, s.ink);
+    const s = styleOf(sort, name), read = fronts.at((ax + bx) / 2, (ay + by) / 2), b = places[k] ?? (read ? null : usual([ax, ay, bx, by], base, top)), t0 = letters[k], own = s.board as unknown as Tint, trade = s.ink as unknown as Tint, l = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / l, uy = (by - ay) / l, nx = uy, ny = -ux;
+    const none: [number, number, number][] = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], PAD = 3, cut = (x: number, y: number): [number, number, number] => [x / (LONG * ACROSS), y / tall, 1], x0 = t0.from - PAD, x1 = t0.from + t0.wide + PAD, y0 = t0.low - PAD, y1 = t0.low + t0.tall + PAD, look = [cut(x0, y1), cut(x1, y1), cut(x1, y0), cut(x0, y0)];
+    if (b) {
+      const long = Math.hypot(b.bx - b.ax, b.by - b.ay), p = (u: number, out: number, z: number): Spot => [b.ax + ux * u + nx * out, b.ay + uy * u + ny * out, z], n: Spot = [nx, ny, 0], tint = b.tint ?? own, ink = [...inkOn(tint, trade)], size = lettered(long, b.high - b.low, t0), more = 1 + (2 * PAD) / t0.wide, w = (size.wide * more) / 2, h = (size.tall * (1 + (2 * PAD) / t0.tall)) / 2, c = (b.low + b.high) / 2, mid = long / 2;
+      if (!b.tint) {
+        quad([p(0, b.out, b.low), p(long, b.out, b.low), p(long, b.out, b.high), p(0, b.out, b.high)], n, none, [...own], ink);
+        quad([p(0, 0, b.high), p(long, 0, b.high), p(long, b.out, b.high), p(0, b.out, b.high)], [0, 0, 1], none, [...own], ink);
       }
-      quad([p(u - 0.02, 0, z0 + tallB + 0.03), p(u + 0.02, 0, z0 + tallB + 0.03), p(u + 0.02, 1.35, z0 + tallB + 0.03), p(u - 0.02, 1.35, z0 + tallB + 0.03)], [0, 0, 1], none, [0.03, 0.03, 0.03], s.ink);
+      quad([p(mid - w, b.out + 0.012, c - h), p(mid + w, b.out + 0.012, c - h), p(mid + w, b.out + 0.012, c + h), p(mid - w, b.out + 0.012, c + h)], n, look, [...tint], ink);
+      if (s.awning && !read && count(name) % 5 < 2 && l > 3) {
+        const out = 1.25, lip = b.low - 0.72, a = b.low - 0.06;
+        quad([p(0.05, out, lip), p(long - 0.05, out, lip), p(long - 0.05, 0.08, a), p(0.05, 0.08, a)], [nx * 0.5, ny * 0.5, 0.86], [[0, 0, -1], [l, 0, -1], [l, 1, -1], [0, 1, -1]], s.awning, [0.8, 0.75, 0.64]);
+        quad([p(0.05, out, lip - 0.22), p(long - 0.05, out, lip - 0.22), p(long - 0.05, out, lip), p(0.05, out, lip)], n, [[0, 0, -1], [l, 0, -1], [l, 1, -1], [0, 1, -1]], s.awning, [0.8, 0.75, 0.64]);
+      }
+      return;
     }
+    const wide = 1.15, high = 0.5, z0 = base + 3.3, u = l * 0.5, size = lettered(wide, high, t0), half = (size.wide * (1 + (2 * PAD) / t0.wide)) / 2, h = (size.tall * (1 + (2 * PAD) / t0.tall)) / 2, ink = [...inkOn(own, trade)];
+    for (const side of [-1, 1]) {
+      const m: Spot = [ux * side, uy * side, 0], q = (o: number, z: number, more = 0): Spot => [ax + ux * (u + side * (0.03 + more)) + nx * o, ay + uy * (u + side * (0.03 + more)) + ny * o, z], mid = 0.25 + wide / 2, c = z0 + high / 2;
+      quad([q(mid - (side * wide) / 2, z0), q(mid + (side * wide) / 2, z0), q(mid + (side * wide) / 2, z0 + high), q(mid - (side * wide) / 2, z0 + high)], m, none, [...own], ink);
+      quad([q(mid - side * half, c - h, 0.006), q(mid + side * half, c - h, 0.006), q(mid + side * half, c + h, 0.006), q(mid - side * half, c + h, 0.006)], m, look, [...own], ink);
+    }
+    const p = (at1: number, out: number, z: number): Spot => [ax + ux * at1 + nx * out, ay + uy * at1 + ny * out, z];
+    quad([p(u - 0.02, 0, z0 + high + 0.03), p(u + 0.02, 0, z0 + high + 0.03), p(u + 0.02, 1.45, z0 + high + 0.03), p(u - 0.02, 1.45, z0 + high + 0.03)], [0, 0, 1], none, [0.03, 0.03, 0.03], ink);
   });
   const g = new THREE.BufferGeometry();
   for (const [n, a] of [["position", at], ["normal", up], ["board", board], ["ink", ink], ["cell", cell]] as const) g.setAttribute(n, new THREE.Float32BufferAttribute(a, 3));
@@ -79,9 +85,10 @@ const build = (list: Sign[], bare: At) => {
   m.userData.done = () => { t.dispose(); g.dispose(); m.material.dispose(); };
   return m;
 };
-export const signs = (tile: Holder, x: number, y: number, covers: At, bare: At) => {
+/** Hangs the names of a block when the player is near. A name on its board needs no second one; where no board is, it hangs across the pavement. */
+export const signs = (tile: Holder, x: number, y: number, covers: At, fronts: Fronts) => {
   if (!tile.signs?.length) return;
   const far = Math.hypot(Math.max(tile.i * CELL - x, 0, x - (tile.i + 1) * CELL), Math.max(tile.j * CELL - y, 0, y - (tile.j + 1) * CELL));
-  if (!tile.sign && far < NEAR) { const list = tile.signs.filter(([ax, ay, bx, by]) => !covers((ax + bx) / 2, (ay + by) / 2)); if (!list.length) return; tile.sign = build(list, bare); tile.group.add(tile.sign); }
+  if (!tile.sign && far < NEAR) { const list = tile.signs.filter(([ax, ay, bx, by]) => !covers((ax + bx) / 2, (ay + by) / 2)); const boards = fronts.boards(tile.i, tile.j); if (!list.length || !boards) return; tile.sign = build(list, fronts, boards); tile.group.add(tile.sign); }
   else if (tile.sign && far > NEAR + 40) { tile.group.remove(tile.sign); tile.sign.userData.done(); tile.sign = null; }
 };
