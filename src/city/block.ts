@@ -7,6 +7,7 @@ import type { Tile } from "../contracts/answers";
 import type { Grove } from "../green/trees";
 import { plants, showPlants } from "../plants";
 import type { Post } from "../room";
+import { packed, stretches } from "../design/shops";
 import { type Sign, signs } from "../signs";
 import { type Fronted, showFronts } from "../design/fronts";
 import type { Plan } from "../design/roofplan";
@@ -48,16 +49,19 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books }
   const at: number[] = [], how: number[] = [], who: number[] = [], mid: number[] = [], foot: number[] = [], normal: number[] = [], index: number[] = [];
   for (let k = 0; k < W.length; k += 8) {
     if (skip(d.own[W[k + 7]])) continue;
-    const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), o = at.length / 3, mm = mids[b], deep = Math.min(-3, F[k / 4] - 2);
-    for (const [x, y, z, s] of [[ax, ay, z0 || deep, 0], [bx, by, z0 || deep, long], [bx, by, z1, long], [ax, ay, z1, 0]]) {
-      at.push(x, base, -y);
-      how.push(s, long, z1, z);
-      who.push(seed(b), kindOf(b) / 10, born, books.paint(d.own[b]));
-      mid.push(mm[0] / mm[2], mm[1] / mm[2]);
-      foot.push(z0 ? -99 : F[k / 4], F[k / 4 + 1]);
-      normal.push((by - ay) / long, 0, (bx - ax) / long);
+    const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), mm = mids[b], deep = Math.min(-3, F[k / 4] - 2);
+    for (const { from, to, room } of z0 ? [{ from: 0, to: long, room: 0 }] : stretches([ax, ay, bx, by], signed)) {
+      const o = at.length / 3;
+      for (const [s, z] of [[from, z0 || deep], [to, z0 || deep], [to, z1], [from, z1]]) {
+        at.push(ax + ((bx - ax) * s) / long, base, -(ay + ((by - ay) * s) / long));
+        how.push(s, long, z1, z);
+        who.push(seed(b), kindOf(b) / 10, born, books.paint(d.own[b]));
+        mid.push(mm[0] / mm[2], mm[1] / mm[2]);
+        foot.push(z0 ? -99 : F[k / 4], packed(F[k / 4 + 1], room));
+        normal.push((by - ay) / long, 0, (bx - ax) / long);
+      }
+      index.push(o, o + 1, o + 2, o, o + 2, o + 3);
     }
-    index.push(o, o + 1, o + 2, o, o + 2, o + 3);
   }
   if (index.length) group.add(mesh(at, index, { how: [how, 4], who: [who, 4], mid: [mid, 2], foot: [foot, 2], normal: [normal, 3] }, wallMaterial, wallDepth, true));
   const ra: number[] = [], rh: number[] = [], rw: number[] = [], rm: number[] = [], rn: number[] = [];
