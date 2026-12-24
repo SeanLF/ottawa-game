@@ -5,7 +5,10 @@ import { sunWay, uni } from "../core";
 import type { blinds } from "./blinds";
 import { DOTS } from "./blinds";
 import { colour, glowing, head, paint, rough, varyings } from "./coach.glsl";
+import { type Passengers, passengers } from "../people/passengers";
+import { POLE } from "../people/sitting";
 import rules from "./rules.json" with { type: "json" };
+import { CAB, poseOf, seatsOf, standsOf, taken } from "./seats";
 
 export interface Section { id: string; front: number; rear: number; axles: number[]; doors: number[]; room: [ahead: number, behind: number] }
 export interface Look { roll: number; steer: number; door: number; bend: number; brake: number; sign: number; turn: number; seen: number; seed: number; load: number }
@@ -22,6 +25,7 @@ const dress = <M extends THREE.Material>(material: M, uniforms: Record<string, T
   };
   return material;
 };
+const crews = new WeakMap<THREE.Scene, Promise<Passengers>>(), crew = (scene: THREE.Scene): Promise<Passengers> => { const made = crews.get(scene) ?? passengers(scene); crews.set(scene, made); return made; };
 const shapeOf = async (loader: GLTFLoader, url: string): Promise<THREE.BufferGeometry> => {
   const { scene } = await loader.loadAsync(url), out = new THREE.BufferGeometry();
   scene.updateMatrixWorld(true);
@@ -37,7 +41,7 @@ const shapeOf = async (loader: GLTFLoader, url: string): Promise<THREE.BufferGeo
 };
 export const coach = async (scene: THREE.Scene, section: Section, { map, cells }: Blind, [ahead, long]: [number, number], most: number) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [near, far] = await Promise.all(["near", "far"].map((t) => shapeOf(loader, `/models/rides/${section.id}-${t}.glb`)));
-  const uniforms = { uRoom: { value: new THREE.Vector2(...section.room) }, uLong: { value: new THREE.Vector2(ahead, long) }, uBlind: { value: map }, uCells: { value: cells }, uDots: { value: new THREE.Vector2(...DOTS) } };
+  const uniforms = { uRoom: { value: new THREE.Vector2(...section.room) }, uDoors: { value: new THREE.Vector2(section.doors[0], section.doors[1] ?? section.doors[0]) }, uLong: { value: new THREE.Vector2(ahead, long) }, uBlind: { value: map }, uCells: { value: cells }, uDots: { value: new THREE.Vector2(...DOTS) } };
   const body = dress(new THREE.MeshStandardMaterial({ vertexColors: true }), uniforms, false), dark = dress(new THREE.ShadowMaterial({ color: 0x0b1420, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }), uniforms, true);
   const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
     const shape = g.clone(), mesh = new THREE.InstancedMesh(shape, m, most), [own, lamp, self] = EXTRA.map(([name, size]) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(most * size), size).setUsage(THREE.DynamicDrawUsage); shape.setAttribute(name, a); return a; });
@@ -47,21 +51,32 @@ export const coach = async (scene: THREE.Scene, section: Section, { map, cells }
     return { mesh, own, lamp, self };
   }, meshes = { near: many(near, body), far: many(far, body), shade: many(far, dark) }, all = Object.values(meshes);
   meshes.shade.mesh.renderOrder = 3;
+  const nose = ahead < 5, seats = seatsOf(section, nose), stands = standsOf(section, [POLE.x, POLE.z]), spot = new THREE.Matrix4(), turn = new THREE.Matrix4();
+  let folk: Passengers | null = null;
+  crew(scene).then((c) => { folk = c; }).catch((e) => { console.warn("no passengers", String(e)); });
+  const board = (place: THREE.Matrix4, l: Look, far2: number): boolean => {
+    if (!folk || far2 > rules.folk || l.seen < 0.99) return false;
+    const trip = Math.floor(l.seed * 65536) * 64 + (nose ? 0 : 1) * 4096, { put } = folk;
+    if (nose) put(spot.multiplyMatrices(place, turn.makeTranslation(CAB.x, CAB.y, CAB.z)), "drive", trip, far2);
+    [...seats, ...stands].forEach((s, k) => { if (taken(s, l.seed) < (k < seats.length ? l.load : (l.load - 0.3) * 1.6)) put(spot.multiplyMatrices(place, turn.makeRotationY(s.yaw).setPosition(s.x, s.y, s.z)), poseOf(s, l.seed), trip + k + 1, far2); });
+    return true;
+  };
   return {
     section,
-    begin: () => { for (const { mesh } of all) mesh.count = 0; },
+    begin: () => { for (const { mesh } of all) mesh.count = 0; folk?.begin(); },
     put: (place: THREE.Matrix4, l: Look, far2: number) => {
+      const real = board(place, l, far2);
       for (const m of [far2 < rules.near ? meshes.near : meshes.far, far2 < rules.shade && uni.uNight.value < 0.8 && l.seen > 0.5 ? meshes.shade : null]) {
         if (!m || m.mesh.count >= most) continue;
         const { mesh, own, lamp, self } = m, k = mesh.count;
         mesh.setMatrixAt(k, place);
         own.setXYZW(k, l.roll, l.steer, l.door, l.bend);
         lamp.setXYZW(k, l.brake, l.sign, l.turn, l.seen);
-        self.setXY(k, l.seed, l.load);
+        self.setXY(k, l.seed, real ? -1 : l.load);
         mesh.count += 1;
       }
     },
-    end: () => { for (const { mesh, own, lamp, self } of all) { mesh.visible = mesh.count > 0; if (mesh.count) for (const a of [mesh.instanceMatrix, own, lamp, self]) { a.clearUpdateRanges(); a.addUpdateRange(0, mesh.count * a.itemSize); a.needsUpdate = true; } } },
+    end: () => { folk?.end(); for (const { mesh, own, lamp, self } of all) { mesh.visible = mesh.count > 0; if (mesh.count) for (const a of [mesh.instanceMatrix, own, lamp, self]) { a.clearUpdateRanges(); a.addUpdateRange(0, mesh.count * a.itemSize); a.needsUpdate = true; } } },
   };
 };
 export type Coach = Awaited<ReturnType<typeof coach>>;

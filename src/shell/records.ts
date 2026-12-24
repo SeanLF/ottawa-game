@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apart, find, isTable, shapes, type Tables, tuned } from "./tables.ts";
+import { apart, find, idle, isTable, shapes, type Tables, tuned } from "./tables.ts";
 
 const metre = z.number().min(-12000).max(12000), id = z.string().regex(/^[\w-]{1,60}$/), model = z.string().regex(/^[\w./-]{1,80}$/), worlds = ["today", "solarpunk"] as const;
 export const styles = ["brick", "house", "glass", "concrete", "row", "stone"] as const;
@@ -52,6 +52,8 @@ export const objections = (city: City, c: Change, known: Known): string[] => {
     if (!isTable(table)) return [`there is no table ${table}`];
     const at = find(known.tables[table], path), was = at?.holder[at.key];
     if (was === undefined || (typeof was === "object" && was !== null)) return [`there is no value ${c.id}`];
+    const unread = idle(c.id);
+    if (unread) return [`${c.id} does nothing: ${unread}`];
     if (typeof was !== "number") return [`${c.id} is a word; only numbers change while the page is open`];
     const read = shapes[table].safeParse(tuned(table, known.tables, { ...city.tune, [c.id]: c.value }));
     return read.success ? [] : read.error.issues.map((i) => `${c.id}: ${i.message}`);
