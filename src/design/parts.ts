@@ -86,19 +86,12 @@ const draw: Record<Placed["part"], (s: Shape, plants: boolean) => void> = {
   },
   Mural: (s, p) => { s.frame(H, 0.2).quad([[L, 0, Z], [R, 0, Z], [R, H, Z], [L, H, Z]], [0, 0, 1], [[0, 0], [W, 0], [W, H], [0, H]], PLASTER).glass(0.55, 1.3, 1.5, 2.6, 0.08, 1, [2.15]); if (p) s.planter(L + 0.15, R - 0.15, 0, 0.1, 0.34, 0.3).leaves(L + 0.2, R - 0.2, 0.5, 0.3, 18, 0.42, 0.15, 53); },
   Gable: (s, p) => {
-    const t = H, back = -5.2, e = 0.55;
-    s.quad([[L, 0, 0.12], [R, 0, 0.12], [0, t, 0.12], [0, t, 0.12]], [0, 0, 1], [[0, 0], [0, W], [t, W / 2], [t, W / 2]], BOARD);
-    s.quad([[-0.98, 0.35, 0.16], [0.98, 0.35, 0.16], [0.16, t * 0.76, 0.16], [-0.16, t * 0.76, 0.16]], [0, 0, 1], [[0, 0], [1, 0], [0.6, 1], [0.4, 1]], GLASS);
-    for (const x of [-0.5, 0, 0.5]) s.box(x - 0.022, x + 0.022, 0.35, t * (0.93 - Math.abs(x) * 0.62) - 0.35, 0.16, 0.24, FRAME);
-    s.box(-1.04, 1.04, 0.24, 0.38, 0.12, 0.28, FRAME);
-    for (const g of [-1, 1]) {
-      const x0 = g * (R + 0.14), y0 = -0.24, n = [g * t / Math.hypot(W / 2, t), W / 2 / Math.hypot(W / 2, t), 0], slope = Math.hypot(W / 2, t), q = (z: number, d: number): number[][] => [[x0, y0 + d, z], [0, t + 0.03 + d, z]];
-      const [a, b] = q(e, 0.1), [c, d] = q(back, 0.1), [f, h] = q(e, -0.12);
-      s.quad(g > 0 ? [a, c, d, b] : [b, d, c, a], n, g > 0 ? [[0, 0], [5.7, 0], [5.7, slope], [0, slope]] : [[0, slope], [5.7, slope], [5.7, 0], [0, 0]], DECK);
-      s.quad(g > 0 ? [f, a, b, h] : [h, b, a, f], [0, 0, 1], [[0, 0], [0, 0.22], [slope, 0.22], [slope, 0]], FRAME);
-      s.quad(g > 0 ? [h, [0, t - 0.1, back], [x0, y0 - 0.12, back], f] : [f, [x0, y0 - 0.12, back], [0, t - 0.1, back], h], [-n[0], -n[1], 0], [[0, 0], [5.7, 0], [5.7, slope], [0, slope]], BOARD);
-    }
-    if (p) s.leaves(-0.95, 0.95, 0.42, 0.26, 16, 0.4, 0.4, 57);
+    const t = H, a = W * 0.27, slope = t / (W / 2), high = (x: number) => (W / 2 - Math.abs(x)) * slope - 0.62;
+    s.quad([[-a, 0.42, 0.06], [a, 0.42, 0.06], [a, high(a), 0.06], [0, high(0), 0.06]], [0, 0, 1], [[0, 0], [1, 0], [1, 0.4], [0.5, 1]], GLASS).quad([[-a, 0.42, 0.06], [0, high(0), 0.06], [0, high(0), 0.06], [-a, high(-a), 0.06]], [0, 0, 1], [[0, 0], [0.5, 1], [0.5, 1], [0, 0.4]], GLASS);
+    for (const x of [-a, -a / 3, a / 3, a]) s.box(x - 0.024, x + 0.024, 0.42, high(x), 0.05, 0.15, FRAME);
+    s.box(-a - 0.06, a + 0.06, 0.32, 0.44, 0.04, 0.24, FRAME).box(-a, a, high(a) - 0.05, high(a) + 0.03, 0.05, 0.13, FRAME);
+    for (const g of [-1, 1]) s.quad([[g * a, high(a) - 0.04, 0.14], [0, high(0) - 0.05, 0.14], [0, high(0) + 0.07, 0.14], [g * a, high(a) + 0.08, 0.14]], [0, 0, 1], [[0, 0], [1, 0], [1, 0.1], [0, 0.1]], FRAME);
+    if (p) s.planter(-a, a, 0.06, 0.12, 0.26, 0.28).leaves(-a, a, 0.42, 0.3, 16, 0.4, 0.4, 57);
   },
 };
 const made = new Map<string, THREE.InstancedBufferGeometry>();

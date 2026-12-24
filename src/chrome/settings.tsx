@@ -13,20 +13,22 @@ import { push, rest } from "./split.ts";
 import { Popover, PopoverContent } from "./ui/popover";
 import { see, show, useFrame, useView } from "./view";
 
-const words = { "/hour": "Time", "/camera": "View", "/ride": "Travel" }, schema = z.toJSONSchema(shape, { io: "input" });
+const clockwork = ["/month", "/hour"], words = { "/hour": "Time", "/camera": "View", "/ride": "Travel" }, schema = z.toJSONSchema(shape, { io: "input" });
 const waiting = ["/style", "/camera", "/ride", "/layers/today/trams", "/layers/today/buses", "/layers/solarpunk/trams", "/layers/solarpunk/buses"];
+const held = (f: Field) => clockwork.includes(f.path) ? { $state: "/now" } : null;
 const control = (f: Field) => {
   const bound = { $bindState: f.path };
   if (f.kind === "choice") return { type: "ToggleGroup", props: { items: f.options, type: "single", value: bound } };
   if (f.kind === "toggle") return { type: "Switch", props: { label: f.says, name: f.path, checked: bound, checks: null, validateOn: null } };
-  return { type: "Slider", props: { label: f.says, min: f.low, max: f.high, step: f.step, value: bound, day: f.path === "/hour" ? { $computed: "daylight", args: { month: { $state: "/month" } } } : null } };
+  return { type: "Slider", props: { label: f.says, min: f.low, max: f.high, step: f.step, value: bound, day: f.path === "/hour" ? { $computed: "daylight", args: { month: { $state: "/month" } } } : null, months: f.path === "/month", disabled: held(f) } };
 };
 const panel = (other: State["style"]) => {
   const fields = fieldsOf(schema, words, [...waiting, `/layers/${other}`]), rows = Object.entries(Object.groupBy(fields, (f) => f.kind === "toggle" ? f.path.slice(0, f.path.lastIndexOf("/")) : f.path));
   const spec: Spec = { root: "fields", elements: {
     fields: { type: "Stack", props: { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null }, children: rows.map(([path]) => path) },
-    ...Object.fromEntries(rows.flatMap(([path, inside = []]) => inside[0].path === path ? [] : [[path, { type: "Grid", props: { columns: 2, gap: "sm", className: null }, children: inside.map((f) => f.path) }]])),
-    ...Object.fromEntries(fields.flatMap((f) => [[f.path, { type: "Field", props: { says: f.says, path: f.path }, children: [`${f.path} control`] }], [`${f.path} control`, { ...control(f), children: [] }]])),
+    ...Object.fromEntries(rows.flatMap(([path, inside = []]) => inside[0].path === path ? [] : [[path, { type: "Grid", props: { columns: 2, gap: "sm", className: null }, children: [...inside.map((f) => f.path), ...(path ? [] : ["weather"])] }]])),
+    weather: { type: "Weather", props: {}, children: [] },
+    ...Object.fromEntries(fields.flatMap((f) => [[f.path, { type: "Field", props: { says: f.says, path: f.path, disabled: held(f) }, children: [`${f.path} control`] }], [`${f.path} control`, { ...control(f), children: [] }]])),
   } };
   const told = catalog.validate(spec);
   if (!told.success) throw new Error(`the settings do not fit the catalog: ${told.error?.message ?? "unknown"}`);
@@ -47,7 +49,7 @@ const Rows = () => {
     held.current = next;
     if (!way || at < 0) return;
     if (way[1]) show("row", fields[Math.max(0, Math.min(fields.length - 1, at - way[1]))].path);
-    else if (way[0]) store.set(fields[at].path, change(fields[at], store.get(fields[at].path), way[0]));
+    else if (way[0] && !(record.get().now && clockwork.includes(fields[at].path))) store.set(fields[at].path, change(fields[at], store.get(fields[at].path), way[0]));
   });
   return <JSONUIProvider registry={registry} store={store} functions={functions}><Renderer spec={spec} registry={registry} /></JSONUIProvider>;
 };

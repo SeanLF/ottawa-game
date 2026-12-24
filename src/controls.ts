@@ -55,13 +55,14 @@ addEventListener("pointermove", (e) => {
   if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > WAKE) use("mouse");
 }, true);
 
+const level = (k: string) => k in padButtons ? held?.buttons[padButtons[k as PadButton]]?.value ?? 0 : 1;
 const soft = (v: number) => Math.abs(v) > 0.15 ? v : 0, clip = (v: number) => Math.max(-1, Math.min(1, v));
 const stick = (action: string): Pair => {
   const c = active.find((one) => one.action === action), sum = { x: 0, y: 0 };
   for (const k of [...c?.keyboard ?? [], ...c?.gamepad ?? []]) {
     const [code, way] = k.split(":");
     if (code in padSticks) { const [x, y] = sticks[code as PadStick]; sum.x += x; sum.y += y; }
-    else if (counting(code)) sum[way[1] as "x" | "y"] += way[0] === "-" ? -1 : 1;
+    else if (counting(code)) sum[way[1] as "x" | "y"] += (way[0] === "-" ? -1 : 1) * level(code);
   }
   return [clip(sum.x), clip(sum.y)];
 };
@@ -81,7 +82,7 @@ export const input = {
     tell();
   },
   read: (still: boolean) => {
-    const all = still ? [] : navigator.getGamepads().filter((p) => p !== null), was = new Set(down), level = (k: PadKey) => k in padButtons ? held?.buttons[padButtons[k as PadButton]]?.value ?? 0 : 0;
+    const all = still ? [] : navigator.getGamepads().filter((p) => p !== null), was = new Set(down);
     held = all.find((p) => p.buttons.some((b) => b.pressed)) ?? all.find((p) => p.index === held?.index) ?? all[0] ?? null;
     down.clear();
     for (const [k, at] of Object.entries(padSticks) as [PadStick, number][]) {

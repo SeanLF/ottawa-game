@@ -30,6 +30,7 @@ import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
 import { type Named, streetAt } from "./streets";
 import { traffic } from "./traffic";
+import { winter } from "./winter";
 import { world } from "./world";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
@@ -51,7 +52,7 @@ const lab: Record<string, unknown> = {}, late = <T,>(name: string, making: Promi
 };
 const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
 
-const decks: Deck[] = [], blocks = new Map<string, Block>(), put = shell(scene), land = terrain(blocks, put);
+const decks: Deck[] = [], blocks = new Map<string, Block>(), put = shell(scene), land = terrain(blocks, put), frost = winter(renderer, scene, land);
 json<{ decks: Deck[] }>("/bridges").then((l) => {
   const all = new THREE.Group();
   decks.push(...l.decks);
@@ -65,7 +66,7 @@ const [marks, kinds] = await Promise.all([landmarks(scene), json<Record<string, 
 let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
 const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: deckAt, posts: (x, y) => land.posts(x, y, 1.6) })));
-const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [] })));
+const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept })));
 const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => wheels.now?.rides ?? [] });
 mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (inDoors()) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
 const city = growth(blocks, { raise: (i, j) => raise(i, j, { scene, marks, kinds, height: land.height }), raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift });
@@ -119,7 +120,7 @@ let street = "", nearby = 0, placed = false, awake = 0, told = 0, before = 0, cl
 const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.go, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? street, roads: () => roads });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp })), log = report(renderer, still), start = performance.now();
 input.on("stats", nerd.cycle);
-if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, me, solid: land.solid, wallAt, trip: walker.trip, cast: shadows.drawn, sunWay }) });
+if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, me, solid: land.solid, wallAt, trip: walker.trip, cast: shadows.drawn, sunWay, frost }) });
 
 const survey = (): void => {
   city.grow();
@@ -169,9 +170,10 @@ renderer.setAnimationLoop((now) => {
   drain(blocks.size < 20 ? 24 : 5);
   heaven.tick(uni.uT.value);
   day.shift(dt, now);
-  const { snowing, rain, bare } = day.air();
+  const { snow, snowing, rain, bare } = day.air();
   flakes(snowing, innerHeight * sharp);
   drops(rain);
+  if (open) frost.step(snow);
   walker.step(dt);
   log.part("move");
   point(dt);

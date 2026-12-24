@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { CELL, HALF, lots, patch, uni } from "../core";
-import { read } from "./catalog";
-import { type Placed, street, type Wall } from "./compose";
+import { low, type Placed, street, type Wall } from "./compose";
 import { H, shape, W } from "./parts";
-import told from "./styles.json";
+import type { Plan } from "./roofplan";
+import { styles } from "./styles";
+import { WOOD } from "./wood.glsl";
 
-const styles = told.map(read);
 uni.uStyles.value = styles.length;
 styles.forEach((s, k) => { uni.uTimber.value[k] = s.timber; });
 const leaf = (() => {
@@ -36,7 +36,7 @@ if (slot > 2.5 && slot < 3.5) transformed.x += 0.03 * sin(uT * 1.6 + position.x 
 vIn = transformed; vec3 wide1 = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), 1.0); vec3 out1 = (instanceMatrix * vec4(transformed, 1.0)).xyz - uMe.xzy * vec3(1.0, 1.0, -1.0); vRay = vec3(dot(normalize(instanceMatrix[0].xyz), out1), dot(vec3(0.0, 1.0, 0.0), out1), dot(normalize(instanceMatrix[2].xyz), out1)) / wide1;`;
 const tones = `
 varying float vSlot; varying vec4 vKind; varying vec2 vUvB; varying vec3 vIn; varying vec3 vRay; uniform sampler2D leafs;
-vec3 wood1(float k) { return k < 0.5 ? vec3(0.52, 0.30, 0.13) : k < 1.5 ? vec3(0.40, 0.20, 0.10) : k < 2.5 ? vec3(0.58, 0.44, 0.27) : k < 3.5 ? vec3(0.36, 0.33, 0.29) : k < 4.5 ? vec3(0.115, 0.092, 0.075) : vec3(0.33, 0.085, 0.05); }
+${WOOD}
 vec3 cloth1(float k) { return k < 0.5 ? vec3(0.62, 0.36, 0.07) : k < 1.5 ? vec3(0.50, 0.15, 0.08) : k < 2.5 ? vec3(0.07, 0.20, 0.13) : k < 3.5 ? vec3(0.70, 0.62, 0.46) : k < 4.5 ? vec3(0.06, 0.24, 0.25) : vec3(0.26, 0.10, 0.18); }
 vec3 room1(vec3 p, vec3 ray, float seed, float shop, out float lit) {
   vec3 d = normalize(ray); d += vec3(equal(d, vec3(0.0))) * 1e-4; float deep = shop > 0.5 ? 6.0 : 4.2; vec3 lo = vec3(-1.8, 0.0, -deep), hi = vec3(1.8, 3.05, 0.9), t = (mix(lo, hi, step(0.0, d)) - p) / d; float s = min(t.x, min(t.y, t.z)); vec3 q = p + d * s; float dim = 0.55 + 0.45 * hash1(seed);
@@ -68,14 +68,15 @@ else { vec2 g2 = vIn.xz * 9.0; float id2 = hash2(floor(g2) + floor(seedF)); vec3
 }, { leafs: { value: leaf } });
 const shade = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), "frontDepth", head, body, "varying float vSlot; varying vec2 vUvB; uniform sampler2D leafs;", { map_fragment: "if (vSlot > 2.5 && vSlot < 3.5 && texture2D(leafs, vUvB).a < 0.45) discard;" }, { leafs: { value: leaf } });
 
-export interface Fronted { i: number; j: number; group: THREE.Group; fronts?: { walls: () => Wall[]; group: THREE.Group | null } }
-const low = (h: number) => (h < 13.2 ? h : 13.2 + (h - 13.2) * 0.2);
+export interface Fronted { i: number; j: number; group: THREE.Group; roof?: Plan | null; fronts?: { walls: () => Wall[]; group: THREE.Group | null } }
 const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => boolean) => {
   const heap = new Map<string, Placed[]>(), group = new THREE.Group();
-  for (const wall of walls) for (const p of street(styles, { ...wall, from: low(wall.from), to: low(wall.to) }, blocked)) {
+  const add = (p: Placed) => {
     const key = `${p.part}|${p.plants ? 1 : 0}`, list = heap.get(key);
     if (list) list.push(p); else heap.set(key, [p]);
-  }
+  };
+  for (const wall of walls) for (const p of street(styles, { ...wall, from: low(wall.from), to: tile.roof?.tops[wall.at] ?? low(wall.to), covered: !!tile.roof?.covered[wall.at] }, blocked)) add(p);
+  for (const g of tile.roof?.gables ?? []) add({ ...g, part: "Gable", plants: g.seed % 1 < 0.5 });
   const at = new THREE.Object3D();
   for (const [key, list] of heap) {
     const [part, plants] = key.split("|"), g = shape(part as Placed["part"], plants === "1"), own = new THREE.InstancedBufferGeometry();
@@ -105,7 +106,7 @@ export const showFronts = (tile: Fronted, x: number, y: number, blocked: (x: num
   const f = tile.fronts;
   if (!f) return;
   const far = Math.hypot(tile.i * CELL + HALF - x, tile.j * CELL + HALF - y), on = uni.uWave.value.z > 1;
-  if (!f.group && on && far < SHOW && budget.left > 0) { budget.left -= 1; f.group = raise(tile, f.walls(), blocked); }
+  if (!f.group && on && far < SHOW && budget.left > 0 && tile.roof !== undefined) { budget.left -= 1; f.group = raise(tile, f.walls(), blocked); }
   else if (f.group && far > HIDE) { for (const m of f.group.children) (m as THREE.InstancedMesh).dispose(); tile.group.remove(f.group); f.group = null; }
   if (f.group) f.group.visible = on;
 };

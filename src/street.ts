@@ -3,6 +3,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { CELL, HALF, patch, uni } from "./core";
+import { slush } from "./slush";
 
 interface Tile { i: number; j: number; group: THREE.Group; street?: { near: THREE.Object3D[]; far: THREE.Object3D[]; paths?: THREE.Mesh; pools?: THREE.Mesh } }
 type Height = (x: number, y: number) => number;
@@ -42,7 +43,7 @@ const piece = (name: string) => {
 };
 export const paint = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }), "piece", "", "", "", { emissivemap_fragment: "totalEmissiveRadiance += vColor.rgb * step(0.55, min(vColor.r, min(vColor.g, vColor.b))) * vec3(2.6, 1.7, 0.85) * uNight;" });
 const pool = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12, uniforms: { uNight: uni.uNight }, vertexShader: "varying vec2 p; void main() { p = position.xz; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }", fragmentShader: "uniform float uNight; varying vec2 p; void main() { float r = 1.0 - min(1.0, length(p) * 2.0); gl_FragColor = vec4(vec3(1.0, 0.63, 0.30) * r * r * 0.46 * uNight, 1.0); }" }), disc = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-const laneMaterial = patch(new THREE.MeshStandardMaterial({ roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "lane", "attribute vec4 way; varying vec4 vWay; varying float vDream;", "vWay = way; vDream = dreamAt(vec2(position.x, -position.z));", "varying vec4 vWay; varying float vDream;", {
+const laneMaterial = patch(new THREE.MeshStandardMaterial({ roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "lane", "attribute vec4 way; varying vec4 vWay; varying vec2 vAt; varying float vDream;", "vWay = way; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying vec4 vWay; varying vec2 vAt; varying float vDream; float glaze = 0.9;${slush}`, {
   color_fragment: `float side = abs(vWay.x) * vWay.y, lat = vWay.x * vWay.y, soft = fwidth(side) + 0.004, rim = vWay.y - side, along = vWay.z, own = mod(vWay.w + 0.01, 2.0) > 0.9 ? 1.0 : 0.0, cross = smoothstep(1.6, 2.4, vWay.w + 0.5 - own);
 float edge = 1.0 - smoothstep(0.10, 0.10 + soft, rim), kerb = own * (1.0 - cross) * (1.0 - smoothstep(0.20, 0.20 + soft, rim)), dash = own * step(fract(along / 3.0), 0.36) * (1.0 - smoothstep(0.05, 0.05 + soft, side)), blocks = cross * step(fract(along / 0.9), 0.5) * (1.0 - smoothstep(0.22, 0.22 + soft, rim));
 vec2 sign = vec2(own > 0.5 ? abs(lat) - vWay.y * 0.5 : lat, mod(along, 36.0) - 18.0) * (own > 0.5 && lat < 0.0 ? vec2(1.0, -1.0) : vec2(1.0)); vec2 wheel = vec2(abs(sign.x) - 0.27, sign.y * 0.55); float w1 = abs(length(wheel) - 0.17), frameA = abs(sign.y * 0.55 - 0.02 - (0.24 - abs(sign.x) * 1.0) * 0.8), bike = max(1.0 - smoothstep(0.03, 0.03 + soft, w1), step(abs(sign.x), 0.27) * (1.0 - smoothstep(0.03, 0.03 + soft, frameA)));
@@ -51,7 +52,8 @@ vec3 tarry = vec3(0.215, 0.21, 0.205) * (0.86 + 0.26 * noise2(vec2(lat * 5.0, al
 now = mix(now, vec3(0.74, 0.52, 0.10), dash); now = mix(now, vec3(0.78), max(max(marks, blocks), (1.0 - own) * edge * (1.0 - cross))); now = mix(now, vec3(0.50, 0.49, 0.46), kerb);
 vec2 b = vec2(vWay.x * vWay.y, along) * vec2(8.0, 4.0); b.y += 0.5 * mod(floor(b.x), 2.0); vec2 bf = fract(b); float fine = 1.0 - smoothstep(0.2, 0.7, fwidth(b.x)), joint = 1.0 - step(0.06, bf.x) * step(0.05, bf.y);
 vec3 later = mix(vec3(0.44, 0.19, 0.11), vec3(0.56, 0.27, 0.16), hash2(floor(b))) * (1.0 - 0.45 * joint * fine); later = mix(later, vec3(0.74, 0.66, 0.52), max(edge, max(dash, marks)) * 0.8);
-diffuseColor.rgb = mix(now, later, smoothstep(0.2, 0.8, vDream)); ploughed = 0.8 - 0.3 * noise2(vec2(lat * 1.5, along * 0.4));`,
+diffuseColor.rgb = mix(now, later, smoothstep(0.2, 0.8, vDream)); if (uSeason.x > 0.004) { Ice ice = iceOn(vAt, tarry, own > 0.5 ? rim + 0.9 : 3.0); float icy = (1.0 - vDream) * smoothstep(0.1, 0.7, uSeason.x); diffuseColor.rgb = mix(diffuseColor.rgb, mix(ice.rgb, now, 0.22), icy); glaze = mix(glaze, ice.rough, icy); ploughed = max(icy, vDream * (0.8 - 0.3 * noise2(vec2(lat * 1.5, along * 0.4)))); }`,
+  roughnessmap_fragment: "roughnessFactor = glaze;",
 });
 export const street = (tile: Tile, things: Float32Array, paths: Float32Array, height: Height) => {
   const near: THREE.Object3D[] = [], far: THREE.Object3D[] = [], heap = new Map<string, number[][]>();
