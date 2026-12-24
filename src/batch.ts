@@ -1,0 +1,33 @@
+import * as THREE from "three";
+
+export interface Held { bed: THREE.BatchedMesh; geometry: number; instance: number; from: THREE.Mesh }
+const beds = new Map<THREE.Material, THREE.BatchedMesh>(), still = new THREE.Matrix4(), START = { vertices: 60000, indices: 120000, pieces: 256 };
+const make = (scene: THREE.Scene, m: THREE.Mesh) => {
+  const bed = new THREE.BatchedMesh(START.pieces, START.vertices, START.indices, m.material as THREE.Material);
+  Object.assign(bed, { castShadow: m.castShadow, receiveShadow: m.receiveShadow, customDepthMaterial: m.customDepthMaterial, renderOrder: m.renderOrder, frustumCulled: false });
+  scene.add(bed);
+  beds.set(m.material as THREE.Material, bed);
+  return bed;
+};
+const room = (bed: THREE.BatchedMesh, vertices: number, indices: number) => {
+  if (bed.instanceCount >= bed.maxInstanceCount) bed.setInstanceCount(bed.maxInstanceCount * 2);
+  if (bed.unusedVertexCount >= vertices && bed.unusedIndexCount >= indices) return;
+  bed.optimize();
+  const { position } = bed.geometry.attributes, index = bed.geometry.index, v = position?.count ?? START.vertices, i = index?.count ?? START.indices;
+  if (bed.unusedVertexCount < vertices * 4 || bed.unusedIndexCount < indices * 4) bed.setGeometrySize(Math.ceil(v * 1.6 + vertices * 4), Math.ceil(i * 1.6 + indices * 4));
+};
+export const hold = (scene: THREE.Scene, m: THREE.Mesh): Held => {
+  const bed = beds.get(m.material as THREE.Material) ?? make(scene, m), g = m.geometry;
+  if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);
+  if (!g.boundingSphere) g.computeBoundingSphere();
+  room(bed, g.attributes.position.count, g.index?.count ?? 0);
+  const geometry = bed.addGeometry(g), instance = bed.addInstance(geometry);
+  bed.setMatrixAt(instance, still);
+  return { bed, geometry, instance, from: m };
+};
+export const redo = (h: Held) => { h.bed.setGeometryAt(h.geometry, h.from.geometry); };
+export const release = (h: Held) => { h.bed.deleteGeometry(h.geometry); };
+export const gather = (scene: THREE.Scene, group: THREE.Object3D, keys: ReadonlySet<string>): Held[] => {
+  const mine = group.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && !Array.isArray(o.material) && keys.has(o.material.customProgramCacheKey()));
+  return mine.map((m) => { group.remove(m); return hold(scene, m); });
+};

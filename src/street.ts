@@ -94,6 +94,7 @@ export const street = (tile: Tile, things: Float32Array, paths: Float32Array, he
   g.setIndex(index);
   const m = new THREE.Mesh(g, laneMaterial);
   m.receiveShadow = true;
+  m.renderOrder = 3;
   tile.street.paths = m;
   tile.group.add(m);
 };

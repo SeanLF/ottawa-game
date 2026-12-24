@@ -4,11 +4,14 @@ import { ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, R
 import { bar, beam, finish, house, quad, roofMaterial, roofOf, shell, wallDepth, wallMaterial } from "./buildings";
 import { chrome } from "./chrome";
 import { cursor } from "./cursor";
+import { gather, redo, release } from "./batch";
 import { deck, deckAt } from "./decks";
+import { faces } from "./faces";
 import { folk } from "./folk";
 import { signs } from "./signs";
 import { water } from "./water";
 import { report } from "./report";
+import { begin, judge } from "./sharp";
 import { input } from "./controls";
 import { fingers } from "./fingers";
 import { landing, beside, roomy } from "./landing";
@@ -26,7 +29,8 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.05;
-let sharp = Math.min(devicePixelRatio, 2);
+const most = Math.min(devicePixelRatio, 2);
+let eyes = begin(most), sharp = eyes.now;
 renderer.setPixelRatio(sharp);
 const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600);
 const scene = new THREE.Scene();
@@ -54,8 +58,8 @@ diffuseColor.rgb = mix(land, mix(vec3(0.035, 0.075, 0.075), vec3(0.05, 0.11, 0.1
   normal_fragment_maps: "if (wet > 0.5) { float e = 0.35; normal = normalize(normal + (viewMatrix * vec4((noise2(wv * 1.6 + vec2(e, 0)) - noise2(wv * 1.6)) * 0.35, 0.0, (noise2(wv * 1.6 + vec2(0, e)) - noise2(wv * 1.6)) * 0.35, 0.0)).xyz); }",
 }, { air: tile.air, drive: { value: drive }, mask: { value: mask }, haveAir: tile.haveAir, corner: { value: new THREE.Vector2(tile.i * CELL, tile.j * CELL) } });
 
-const decks = [];
-fetch("/bridges").then((r) => r.json()).then((l) => { decks.push(...l.decks); l.decks.forEach((d) => { deck(scene, d); }); });
+const decks = [], SHARED = new Set(["wall", "roof", "beam", "masonry", "water", "lane", "deck", "line"]), LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
+fetch("/bridges").then((r) => r.json()).then((l) => { decks.push(...l.decks); const all = new THREE.Group(); l.decks.forEach((d) => { deck(all, d); }); for (const g of [...all.children]) gather(scene, g, SHARED); });
 const [marks, kinds] = await Promise.all([landmarks(scene, renderer), fetch("/kinds").then((r) => r.json())]);
 const kept = new Set(), tiles = new Map();
 const plant = async (i, j) => {
@@ -120,7 +124,10 @@ const plant = async (i, j) => {
   tile.when = performance.now();
   maskMap.flipY = false;
   maskMap.needsUpdate = true;
-  tile.group.add(mesh(ga, gi, {}, groundMaterial(tile, maskMap, driveMap), null, false));
+  tile.land = mesh(ga, gi, {}, groundMaterial(tile, maskMap, driveMap), null, false);
+  tile.land.renderOrder = 2;
+  tile.land.geometry.setIndex(LEVELS[0]);
+  tile.group.add(tile.land);
   plants(tile, T, floats(d.bush ?? ""), born, G[0], maskMap.image, floats(d.sort ?? ""));
   furnish(tile, floats(d.things ?? ""), floats(d.paths ?? ""), (x, y) => {
     const u = THREE.MathUtils.clamp((x - x0) / 2, 0, n - 1.001), v = THREE.MathUtils.clamp((y - y0) / 2, 0, n - 1.001), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * n + a;
@@ -136,12 +143,14 @@ const plant = async (i, j) => {
     return list;
   } };
   water(tile.group, d);
+  tile.held = gather(scene, tile.group, SHARED);
   scene.add(tile.group);
   image(`/air/${i}/${j}`, true).then((t) => { tile.air.value = t; tile.haveAir.value = 1; }, () => {});
   return tile;
 };
 const drop = (key, tile) => {
   scene.remove(tile.group);
+  for (const h of tile.held) { release(h); h.from.geometry.dispose(); }
   if (tile.sign) { tile.group.remove(tile.sign); tile.sign.userData.done(); tile.sign = null; }
   tile.group.traverse((o) => { if (o.geometry && !o.isInstancedMesh && !tile.trees.includes(o)) o.geometry.dispose(); });
   if (tile.air.value !== blank) tile.air.value.dispose();
@@ -198,6 +207,8 @@ const photo = async (id) => {
     const a = g.geometry.attributes.who;
     for (let k = 0; k < a.count; k += 1) if (kept.has(t.own[a.getW(k)])) a.setY(k, 1 + a.getY(k) % 1);
     a.needsUpdate = true;
+    const h = t.held.find((q) => q.from === g);
+    if (h) redo(h);
   }
 };
 const tileAt = (x, y) => tiles.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
@@ -270,6 +281,7 @@ const visit = (h) => {
   const [x, y] = beside(solid, h.x + nx * back, h.y + ny * back);
   go(x, y, true, { face: Math.atan2(h.y - y, h.x - x) });
 };
+const walls = await faces(scene);
 const pin = cursor(scene, camera, (x, y, near) => { const h = height(x, y), d = deckAt(x, y); return d !== null && (h === null || Math.abs(d - near) < Math.abs(h - near)) ? d : h ?? near; });
 let crowd = null;
 folk(scene, { height, deck: deckAt, solid }).then((f) => { crowd = f; if (window.lab) window.lab.crowd = f; }).catch((e) => { console.warn("no people", String(e)); });
@@ -312,7 +324,7 @@ fetch("/rides").then((r) => r.json()).then((l) => l.forEach(photo));
 const ui = chrome({ me, still, tiles, busy, decks, paints, go, clearSpot, solid, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
 let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, eye = null, slow = 0, count = 0, clock = 0, awake = 0;
 let cast = "", nearby = 0, placed = false;
-let middle = [1e9, 1e9, 0];
+let middle = [1e9, 1e9, 0], shaded = 0;
 const start = performance.now();
 const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, photos: paints.size, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
 if (still) Object.assign(window, { lab: { renderer, scene, tiles, camera, THREE, hit, me, solid, wallAt, trip: () => trip } });
@@ -380,7 +392,7 @@ renderer.setAnimationLoop((now) => {
   middle = [cx, cy, step];
   sun.target.position.set(cx, Math.round(eye / 6) * 6, -cy);
   const mark = `${cx} ${cy} ${sc.right} ${tiles.size} ${paints.size} ${nearby}`;
-  if (mark !== cast || (uni.uWave.value.z > 0 && uni.uWave.value.z < 900 && count % 5 === 0)) { cast = mark; renderer.shadowMap.needsUpdate = true; }
+  if (now - shaded > 125 && (mark !== cast || (uni.uWave.value.z > 0 && uni.uWave.value.z < 900 && count % 5 === 0))) { cast = mark; shaded = now; renderer.shadowMap.needsUpdate = true; }
   sun.position.copy(sun.target.position).addScaledVector(sunWay, 260);
   if (camera.aspect !== innerWidth / innerHeight) {
     renderer.setSize(innerWidth, innerHeight);
@@ -394,12 +406,13 @@ renderer.setAnimationLoop((now) => {
     marks.show();
     if (!placed && tileAt(me.x, me.y)) { placed = true; if (me.lift < 3 && (fresh ? !roomy(solid, me.x, me.y) : solid(me.x, me.y))) [me.x, me.y] = clearSpot(me.x, me.y); }
     ui.tick();
+    walls.show(me.x, me.y);
     const budget = { left: 1 };
     nearby = 0;
     for (const [k, t] of tiles) {
       const far = Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y);
       if (far > FORGET) drop(k, t);
-      else { showPlants(t, far); showStreet(t, me.x, me.y); signs(t, me.x, me.y); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
+      else { const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2]; if (t.land.geometry.index !== fine) t.land.geometry.setIndex(fine); showPlants(t, far); showStreet(t, me.x, me.y); signs(t, me.x, me.y, walls.covers); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
     }
   }
   log.part("city");
@@ -414,7 +427,7 @@ renderer.setAnimationLoop((now) => {
   slow += raw;
   if (count === 45) {
     const f = 45000 / slow;
-    if (clock > 6 && !still && f < 50 && sharp > 1) renderer.setPixelRatio(sharp = Math.max(1, sharp - 0.25));
+    if (clock > 6 && !still) { eyes = judge(eyes, f, slow / 1000, most); if (eyes.now !== sharp) renderer.setPixelRatio(sharp = eyes.now); }
     document.body.dataset.fps = f.toFixed(0);
     count = slow = 0;
   }
