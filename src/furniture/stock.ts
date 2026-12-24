@@ -1,0 +1,30 @@
+import * as THREE from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+export interface Shape { near: THREE.BufferGeometry; far: THREE.BufferGeometry }
+export interface Signals { poles: [x: number, y: number, size: number][]; beams: [pole: number, turn: number, long: number][]; heads: [pole: number, out: number, turn: number, up: number, face: number, crossing: number, way: 0 | 1, walk: 0 | 1][] }
+export interface Stock { pack: string; signals: Signals }
+const HOME = "/models/kit/";
+const SIZES = { position: 3, normal: 3, uv: 2, color: 4 } as const;
+const plain = (from: THREE.BufferGeometry, at: THREE.Matrix4): THREE.BufferGeometry => {
+  const g = new THREE.BufferGeometry();
+  for (const [name, size] of Object.entries(SIZES)) {
+    const a = from.getAttribute(name), own = new Float32Array(a.count * size);
+    for (let k = 0; k < a.count; k += 1) for (let q = 0; q < size; q += 1) own[k * size + q] = a.getComponent(k, q);
+    g.setAttribute(name === "color" ? "dye" : name, new THREE.BufferAttribute(own, size));
+  }
+  g.setIndex(from.index);
+  return g.applyMatrix4(at);
+};
+export const stock = async (): Promise<{ data: Stock; shapes: Map<string, Shape> }> => {
+  const data = await fetch(`${HOME}furniture.json`).then((r) => { if (!r.ok) throw new Error(`furniture ${r.status}`); return r.json() as Promise<Stock>; }), { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(HOME + data.pack), found = new Map<string, Partial<Shape>>();
+  scene.updateMatrixWorld(true);
+  scene.traverse((o) => {
+    const m = o as THREE.Mesh, cut = o.name.lastIndexOf("-");
+    if (!m.isMesh) return;
+    const name = o.name.slice(0, cut);
+    found.set(name, { ...found.get(name), [o.name.slice(cut + 1)]: plain(m.geometry, m.matrixWorld) });
+  });
+  return { data, shapes: found as Map<string, Shape> };
+};

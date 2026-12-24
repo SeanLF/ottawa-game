@@ -18,5 +18,5 @@ test("a gang spreads from the kerb and never leaves the road", () => {
 test("a plough that runs up to the one ahead slows, one left behind hurries", () => {
   const { stagger, apart } = rules.ploughs;
   assert.ok(hold(stagger * 0.7, stagger, apart) < 1 && hold(stagger, stagger, apart) === 1 && hold(stagger * 2, stagger, apart) > 1);
-  assert.ok(hold(apart, stagger, apart) < 0.05, "at a red light it stops before its blade reaches the next one");
+  assert.equal(hold(apart, stagger, apart), 0, "at a red light it stops before its blade reaches the next one");
 });
