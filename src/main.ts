@@ -250,7 +250,7 @@ beat.start(renderer, (now) => {
   fit();
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
-  if (open && out) forest(scene, camera, shown().map((t) => t.grove), cast);
+  if (doors.open() && out) forest(scene, camera, shown().map((t) => t.grove), cast);
   if (out) beyond.now?.step(dt, shown(), walker.trip(), doors.ready, doors.open());
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
