@@ -8,6 +8,7 @@ import frame from "./people/bikes.json";
 export type Part = [code: number, x: number, y: number, z: number];
 export interface Vehicle extends Machine { parts?: (Part | null)[]; wheels?: [x: number, y: number, z: number, r: number][]; fit?: string; gear?: number; base?: number }
 export interface Yard { list: Vehicle[]; cars: THREE.BatchedMesh; shade: THREE.BatchedMesh; shapeAt: number[]; shadeAt: number[]; slots: number[] }
+const files = new Map<string, string>(Object.entries(frame.bikes).flatMap(([id, spec]) => ("file" in spec ? [[`bike-${id}`, spec.file] as const] : [])));
 const axis = frame.headAngle * Math.PI / 180, seat = frame.seatAngle * Math.PI / 180, f = (n: number) => n.toFixed(5);
 const GEAR = `
 attribute vec4 gear;
@@ -58,7 +59,7 @@ const flat = (scene: THREE.Group, parts: (Part | null)[]): THREE.BufferGeometry 
   return out.setAttribute("gear", new THREE.BufferAttribute(gear, 4));
 };
 export const garage = async (scene: THREE.Scene, loader: GLTFLoader, all: Vehicle[], most: number, lit: boolean): Promise<Yard> => {
-  const plain = await Promise.all(all.flatMap((c) => ["near", "far"].map(async (level) => flat((await loader.loadAsync(`/models/rides/${c.id}-${level}.glb?4`)).scene, partsOf(c)))));
+  const plain = await Promise.all(all.flatMap((c) => ["near", "far"].map(async (level) => flat((await loader.loadAsync(`/models/rides/${files.get(c.id) ?? c.id}-${level}.glb?4`)).scene, partsOf(c)))));
   const total = (pick: (g: THREE.BufferGeometry) => number) => plain.reduce((a, g) => a + pick(g), 0), bed = (own: boolean) => { const m = new THREE.BatchedMesh(most, total((g) => g.attributes.position.count), total((g) => g.getIndex()?.count ?? 0), paintwork(own, lit)); m.sortObjects = false; m.frustumCulled = false; m.receiveShadow = true; scene.add(m); return m; };
   const cars = bed(true), shade = bed(false), shapeAt = plain.map((g) => cars.addGeometry(g)), shadeAt = plain.map((g) => shade.addGeometry(g)), slots: number[] = [];
   shade.renderOrder = 3;

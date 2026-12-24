@@ -28,13 +28,16 @@ function CommandInput({ className, children, ...props }: React.ComponentProps<ty
   )
 }
 
-function CommandList({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) {
+function CommandList({ className, children, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) {
   return (
     <CommandPrimitive.List
       data-slot="command-list"
-      className={cn("scroll-py-1 overflow-x-hidden overflow-y-auto border-t border-border p-1 outline-none", className)}
+      className={cn("aims scroll-py-2 overflow-x-hidden overflow-y-auto border-t border-border p-2.5 outline-none", className)}
       {...props}
-    />
+    >
+      <i className="halo" />
+      {children}
+    </CommandPrimitive.List>
   )
 }
 
@@ -53,7 +56,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item flex h-8 cursor-pointer items-center gap-2.25 rounded-[7px] px-2 text-sm outline-hidden select-none data-selected:bg-ring data-selected:text-white touch:h-10.5",
+        "group/command-item aim flex h-8 cursor-pointer items-center gap-2.25 rounded-[7px] px-2 text-sm outline-hidden select-none data-selected:bg-ring data-selected:text-white aimed:bg-transparent touch:h-10.5",
         className
       )}
       {...props}

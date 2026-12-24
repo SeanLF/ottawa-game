@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { guests, plotOf, type Spot as Plant } from "../green/shrubs";
 import { hash } from "../green/common";
+import { clumps } from "./clumps.ts";
 import rules from "./garden.json" with { type: "json" };
 import { LAMP, OAK, PAD, PETAL, ROCK } from "./kinds.ts";
 import shoreRules from "./shore.json" with { type: "json" };
@@ -12,9 +13,10 @@ export interface Place { does: "sit" | "swim" | "moor"; x: number; y: number; z:
 const pick = <T,>(mix: [T, number, number, number][], at: number) => { let left = at * mix.reduce((a, m) => a + m[3], 0); return mix.find((m) => (left -= m[3]) <= 0) ?? mix[0]; };
 const reeds = (run: Run): Plant[] => {
   const { nodes } = run, from = nodes[0].s, to = nodes[nodes.length - 1].s, wide = taperOf(nodes), out: Plant[] = [];
+  out.push(...clumps(run.nodes, wide, hash));
   for (const [n, r] of rules.rows.entries()) for (let s = from + 0.5; s < to - 0.4; s += rules.gap) {
     const a = hash(nodes[0].x + s * 1.7, n * 3.1 + nodes[0].y), b = hash(s * 2.3 + n, nodes[0].x), c = hash(nodes[0].y + s, n + 9.7);
-    if (a > r.give * (n < 2 && hash(Math.floor(s / 2.6), nodes[0].y + n) > 0.62 ? 0.25 : 1)) continue;
+    if (a > r.give) continue;
     const at = s + (b - 0.5) * 0.8, off = (r.off + (c - 0.5) * 0.8) * wide(at), [x, y, node] = spotOn(nodes, at, off), [kind, high, broad] = pick(r.mix as [Plant["kind"], number, number, number][], (a / r.give + hash(Math.floor(at / 3.5), n + nodes[0].x)) / 2);
     out.push({ kind, x, y, z: bankAt(node, off) - 0.06, high: high * (0.75 + 0.5 * b), wide: broad * (0.8 + 0.4 * c), turn: a * 6.28, only: "solarpunk" });
   }
@@ -75,8 +77,8 @@ export const places = (runs: Run[]): Place[] => runs.flatMap(({ kind, nodes }) =
     const [x, y, n] = spotOn(nodes, s + (hash(k, s) - 0.5) * 0.3, off + 0.02);
     out.push({ does: "sit", x, y, z: n.top + foot, face: Math.atan2(-n.oy, -n.ox) + (hash(s, 2) - 0.5) * 0.5 });
   }
-  const { every, from: near, to: far, deep } = rules.swim;
-  for (let s = from + 1; s < to; s += every) for (const k of [0, 1]) { const off = near + (far - near) * hash(s + k, nodes[0].y) + k * 0.9, [x, y, n] = spotOn(nodes, s + k * 0.7, -off); out.push({ does: "swim", x, y, z: n.level - deep, face: Math.atan2(n.oy, n.ox) + (k ? Math.PI : 0) + (hash(s, k) - 0.5) }); }
+  const { every, from: near, to: far } = rules.swim;
+  for (let s = from + 1; s < to; s += every) for (const k of [0, 1]) { const off = near + (far - near) * hash(s + k, nodes[0].y) + k * 0.9, [x, y, n] = spotOn(nodes, s + k * 0.7, -off); out.push({ does: "swim", x, y, z: n.level, face: Math.atan2(n.oy, n.ox) + (k ? Math.PI : 0) + (hash(s, k) - 0.5) }); }
   if (kind === "deck") { const [x, y, n] = spotOn(nodes, (from + to) / 2 + 0.8, -shoreRules.deck.wide - 0.62), [ax, ay] = spotOn(nodes, from + 1, 0), [bx, by] = spotOn(nodes, to - 1, 0); out.push({ does: "moor", x, y, z: n.level, face: Math.atan2(by - ay, bx - ax) }); }
   return out;
 });

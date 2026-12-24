@@ -1,14 +1,16 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createServer } from "vite";
 
 const SERVER = process.env.DATA ?? "http://127.0.0.1:8318", MINUTES = Number(process.env.MINUTES ?? 10), DT = 0.05;
 const PLACES = { rideau: [443, 638], dalhousie: [548, 700], elgin: [130, 380], slater: [10, 8], bank: [-370, -160], kingEdward: [840, 640] };
 const store = () => { const kept = new Map(); return { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }; };
 Object.assign(globalThis, { location: { search: `?still&hour=${process.env.HOUR ?? 8.5}`, href: SERVER }, sessionStorage: store(), localStorage: store(), self: globalThis, ProgressEvent: class extends Event {} });
-const real = globalThis.fetch, KEPT = process.env.KEPT;
+const real = globalThis.fetch, KEPT = process.env.KEPT ?? mkdtempSync(join(tmpdir(), "jam-"));
 globalThis.fetch = async (what, init) => {
   const path = (what instanceof Request ? what.url : String(what)).replace(SERVER, "");
-  if ((!KEPT && !process.env.DRIVES) || !path.startsWith("/")) return real(path.startsWith("/") ? SERVER + path : what, init);
+  if (!path.startsWith("/")) return real(path.startsWith("/") ? SERVER + path : what, init);
   if (path === "/drives" && process.env.DRIVES) return new Response(readFileSync(process.env.DRIVES));
   const file = `${KEPT}/${path.replace(/[^a-z0-9.-]/gi, "_")}`;
   if (!existsSync(file)) { const r = await real(SERVER + path); if (!r.ok) return r; writeFileSync(file, Buffer.from(await r.arrayBuffer())); }

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { HALF, patch, uni } from "../core";
-import { Bed, hash, ROW, season, shine, thinned, world } from "./common";
+import { Bed, hash, parted, parting, ROW, season, shine, thinned, world } from "./common";
 import { lean, seat, steep, unlean } from "./ground";
 import { KINDS } from "./kinds";
 import type { Sod } from "./low";
@@ -8,7 +8,7 @@ import { TILES, type Tile, tiles } from "./tiles";
 
 export const SHRUBS = ["shrub", "lilac", "dogwood", "column", "mound", "cedar", "box", "plume", "reed", "bloom", "cover", "climber", "sapling", "willow"] as const;
 const at = (name: (typeof SHRUBS)[number]) => SHRUBS.indexOf(name), BYTES = 9, DREAM = 1;
-const SWAP = [22, 24, 26], EDGE = 235, CAST = 48, STEP = 1.2, YOUNG = ["birch", "maple", "bloom", "linden", "spruce", "bloom"] as const;
+const SWAP = [22, 24, 26], EDGE = 200, SEEN = [70, 65], CAST = 48, STEP = 1.2, YOUNG = ["birch", "maple", "bloom", "linden", "spruce", "bloom"] as const;
 export interface Plot { rows: Float32Array; count: number; x: number; y: number }
 export interface Spot { kind: (typeof SHRUBS)[number]; x: number; y: number; z: number; high: number; wide: number; deep?: number; turn?: number; only?: "solarpunk" | "today"; gx?: number; gy?: number }
 export const guests = new Set<Plot>();
@@ -66,7 +66,7 @@ const bush = (lobes: number, cards: number, size: number, around: number, up: nu
   for (let k = 0; k < stems; k += 1) {
     const a = k * 2.39996 + r(), lean = 0.12 + 0.36 * Math.sqrt((k + 0.5) / stems), tall = 0.72 + 0.32 * r() - lean * 0.3, foot = new THREE.Vector3(Math.cos(a) * 0.09, 0, Math.sin(a) * 0.09), knee = new THREE.Vector3(Math.cos(a) * lean * 0.45, tall * 0.5, Math.sin(a) * lean * 0.45), tip = new THREE.Vector3(Math.cos(a + 0.2) * lean, tall, Math.sin(a + 0.2) * lean);
     const paths = [[foot, knee, tip], ...(stems > 8 ? [[knee, knee.clone().lerp(tip, 0.6).add(new THREE.Vector3(Math.cos(a + 1.6) * 0.09, 0.04, Math.sin(a + 1.6) * 0.09)), tip.clone().add(new THREE.Vector3(Math.cos(a + 1.5) * 0.15, -0.06 - 0.1 * r(), Math.sin(a + 1.5) * 0.15))]] : [])];
-    for (const line of paths) for (const turn of [0, 1.571]) {
+    for (const line of paths) for (const turn of stems > 8 ? [0, 1.571] : [0.8]) {
       const side = new THREE.Vector3(Math.cos(a + turn), 0, Math.sin(a + turn)), face = new THREE.Vector3(-side.z, 0.35, side.x).normalize(), o = s.spot.length / 3;
       line.forEach((p, j) => { for (const x of [-1, 1]) s.corner(p, face, x, j / 2, [STEM, 0.55 + 0.45 * p.y, 0.3 * p.y, 0]); });
       for (let j = 0; j < 2; j += 1) s.index.push(o + j * 2, o + j * 2 + 1, o + j * 2 + 2, o + j * 2 + 1, o + j * 2 + 3, o + j * 2 + 2);
@@ -117,7 +117,7 @@ const float BULK[12] = float[12](${table({ column: "cedarwall", cedar: "cedarwal
 const body = `
 vec3 set3 = unlean(kind.y); float code = floor(kind.z + 0.001), deep = (kind.z - code) * 8.0, when = floor(code / 16.0), k0 = code - when * 16.0, high = tree.w; int which = int(k0 + 0.5);
 bool ever = which >= 3 && which <= 6, grass = which == 7 || which == 8; vKind = k0; vTone = hash2(tree.xy); vWarm = clamp((noise2(tree.xy * 0.115 + 31.0) - 0.5) * 1.9 + 0.5 + 0.10 * (hash2(tree.yx + 17.0) - 0.5), 0.0, 1.0); vOpen = part.y; vPart = part.x;
-vFar = distance(vec3(tree.x, tree.y, tree.z + high * 0.5), uMe); float limit = min(${EDGE.toFixed(1)}, 95.0 + 80.0 * high), dream = dreamAt(tree.xy), t0 = risen(tree.xy, kind.w, 1.0, 1.4);
+vFar = distance(vec3(tree.x, tree.y, tree.z + high * 0.5), uMe); float limit = min(${EDGE.toFixed(1)}, ${SEEN[0].toFixed(1)} + ${SEEN[1].toFixed(1)} * high), dream = dreamAt(tree.xy), t0 = risen(tree.xy, kind.w, 1.0, 1.4);
 float have = (when < 0.5 ? 1.0 : when < 1.5 ? dream : 1.0 - dream) * t0 * (1.0 - smoothstep(limit * 0.84, limit, vFar)); if (which == 10) have *= 1.0 - smoothstep(0.2, 0.7, uSeason.x); if (doorway(tree.xyz, 0.8)) have = 0.0;
 vBare = ever || grass ? 0.0 : step(part.w * 0.98 + 0.01, clamp(uSeason.w * 1.51 - vTone * 0.5, 0.0, 1.0)); if (part.x < 0.5) vBare = ever || grass ? 0.0 : step(0.5, uSeason.w);
 bool gone = (part.x < 0.5 && vBare > 0.5) || (part.x > 1.5 && part.x < 2.5 && (ever || which == 10));
@@ -152,6 +152,7 @@ vec3 dye(vec3 c) {
   vec3 leaf = l * tint * mix(0.84, 1.16, vTone); bool ever = k >= 3 && k <= 6; if (k == 1) leaf = mix(leaf, vec3(0.13, 0.20, 0.06), petals);
   leaf = mix(leaf, l * (ever ? vec3(0.95, 1.40, 0.55) : vec3(1.25, 1.62, 0.44)), fresh * (ever ? 0.35 : 0.6));
   if (k == 1) leaf = mix(leaf, (vWarm < 0.6 ? vec3(0.62, 0.42, 0.80) : vec3(0.92, 0.88, 0.90)) * (0.4 + 2.2 * l), fresh * max(petals, 0.55));
+  if (k == 6) leaf = mix(leaf, l * vec3(1.02, 0.96, 0.46), 0.7 * uGarden.y);
   if (!ever) leaf = mix(leaf, l * (k == 0 ? (vWarm < 0.4 ? vec3(2.0, 0.38, 0.24) : vec3(2.0, 0.98, 0.30)) : k == 2 ? vec3(1.45, 0.46, 0.44) : k == 11 ? vec3(1.75, 0.30, 0.20) : k == 1 ? vec3(1.35, 1.25, 0.42) : vec3(1.7, 1.2, 0.4)), late);
   return leaf;
 }`;
@@ -159,8 +160,8 @@ const paint = `vec4 leaf4 = leafAt(); if (kept() < 0.5) discard;
 if (vPart > 1.5 && vPart < 2.5) { diffuseColor = vec4(stick(), 1.0); }
 else { diffuseColor.a = leaf4.a; diffuseColor.rgb = (vBare > 0.5 && vPart > 0.5 && vTile == ${tile("twig")} ? stick() * 1.1 : dye(leaf4.rgb) * (vPart < 0.5 ? 0.85 : 1.0)) * (0.22 + 0.78 * vOpen); }`;
 const material = (leaves: { value: THREE.Texture }, key: string, from: number[] | null, to: number[] | null) => {
-  const m = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), "shrub", head, body, tail, {
-    map_fragment: paint,
+  const m = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), "shrub", head, body, `${tail}\n${parted}`, {
+    map_fragment: `${parting} ${paint}`,
     normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal; dust(diffuseColor.rgb, normal, vPart > 1.5 && vPart < 2.5 ? 0.12 : vPart > 2.5 ? 0.42 * smoothstep(0.55, 1.0, vOpen) : vBare > 0.5 ? 0.2 : 0.95, vOpen, vAt * 5.0 + vTone * 40.0);",
     lights_fragment_begin: shine("1.0", "vBare > 0.5 || vPart < 0.5 ? 0.0 : 1.0"),
   }, { ...world, leaves });
@@ -170,7 +171,7 @@ const material = (leaves: { value: THREE.Texture }, key: string, from: number[] 
 };
 interface Beds { near: Bed; far: Bed; wall: Bed; wallFar: Bed; blades: Bed; vines: Bed; shade: Bed; wallShade: Bed }
 const build = async (scene: THREE.Scene): Promise<Beds> => {
-  const leaves = { value: await tiles() as THREE.Texture }, near = material(leaves, "shrub near", null, SWAP), far = material(leaves, "shrub far", SWAP, null), all = material(leaves, "shrub", null, null), simple = bush(4, 34, 0.15, 6, 3, 6), block = hedge(9, 0.17, 1);
+  const leaves = { value: await tiles() as THREE.Texture }, near = material(leaves, "shrub near", null, SWAP), far = material(leaves, "shrub far", SWAP, null), all = material(leaves, "shrub", null, null), simple = bush(3, 24, 0.17, 5, 2, 5), block = hedge(9, 0.17, 1);
   const dark = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.4, side: THREE.DoubleSide }), "shrub-shade", head, body.replace("vNormal = normalize(normalMatrix * vec3(normal.x * cs - normal.z * sn, normal.y, normal.x * sn + normal.z * cs));", ""), tail, { map_fragment: "diffuseColor.a = vPart > 1.5 && vPart < 2.5 ? 1.0 : leafAt().a;" }, { ...world, leaves });
   dark.defines = { FADE_IN: "vec2(-2.0, -1.0)", FADE_OUT: "vec2(1e6, 2e6)" };
   const hidden = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), seen = (room: number, g: THREE.BufferGeometry, m: THREE.Material) => new Bed(scene, room, [[g, m, null]], "seen", true), cast = (room: number, g: THREE.BufferGeometry) => new Bed(scene, room, [[g, hidden, dark]], "shadow", false);
@@ -188,7 +189,7 @@ export const tend = (scene: THREE.Scene, plots: Iterable<Plot | null>, shadow: {
   for (const b of all) b.count = 0;
   for (const p of close) for (let k = 0; k < p.count; k += 1) {
     const s = k * ROW, r = p.rows, high = r[s + 3], d = Math.hypot(r[s] - eye.x, r[s + 1] - eye.y, r[s + 2] + high * 0.5 - eye.z);
-    if (d > Math.min(EDGE, 95 + 80 * high) + STEP) continue;
+    if (d > Math.min(EDGE, SEEN[0] + SEEN[1] * high) + STEP) continue;
     const kind = Math.floor(r[s + 6]) % 16, straight = kind === CEDAR || kind === BOX, put = (b: Bed) => { if (b.count < b.data.length / ROW) { b.data.set(r.subarray(s, s + ROW), b.count * ROW); b.count += 1; } };
     if (kind === PLUME || kind === REED) put(blades); else if (kind === CLIMBER) put(vines);
     else { if (d < SWAP[2] + STEP) put(straight ? wall : near); if (d > SWAP[0] - STEP) put(straight ? wallFar : far); }

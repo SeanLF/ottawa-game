@@ -28,3 +28,7 @@ test("the nearest body under the pointer is meant, turned the way it drives, and
   assert.equal(bodyAt(from(5), all, 100)?.says, "Person");
   assert.equal(bodyAt(from(0), all, 10), null);
 });
+test("a pin at eye height on a truck is on the truck, not on the street behind it", () => {
+  const [truck] = bodiesOf([{ x: 0, y: 6, dx: 0, dy: -1, front: 4, rear: -4, wide: 2.4, fleet: "cars", model: "truck", tall: 3.76 }], [], [], () => 60);
+  assert.equal(bodyAt(new THREE.Ray(new THREE.Vector3(0, 61.7, 0), new THREE.Vector3(0, 0, -1)), [truck], 90)?.says, "Truck");
+});
