@@ -1,4 +1,4 @@
-import contextlib, fcntl, json, math, os, random, sys, urllib.request
+import contextlib, fcntl, json, math, os, random, signal, sys, urllib.request
 from playwright.sync_api import sync_playwright
 BANK = "/Users/sean/Developer/ottawa-3000/.work/splat/bank/"
 SHELL = "/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
@@ -34,14 +34,14 @@ WALK = """async ({ path, speed }) => {
 }"""
 PARTS = "navigator.sendBeacon = (to, body) => { (window.slowParts ??= []).push(...(JSON.parse(body).slow ?? [])); return true; };"
 COLD = """const make = WebGL2RenderingContext.prototype.shaderSource; WebGL2RenderingContext.prototype.shaderSource = function (s, text) { return make.call(this, s, text.replace("#define EPSILON 1e-6", "#define EPSILON %.6fe-6").replace("#define PI 3.141592653589793", "#define PI %.7f")); };"""
+TURN = 90
 @contextlib.contextmanager
-def slots(names):
-    held = []
-    for n in names:
-        f = open(BANK + n, "w"); fcntl.flock(f, fcntl.LOCK_EX); held.append(f)
-    try: yield
-    finally:
-        for f in held: f.close()
+def slot():
+    with open(BANK + "browser-3.lock", "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        signal.alarm(TURN)
+        try: yield
+        finally: signal.alarm(0)
 def route(name, side=55, deep=30):
     (x, y), (ox, oy), way = DOORS[name]
     tx, ty = oy * way, -ox * way
@@ -75,16 +75,17 @@ if __name__ == "__main__":
     names = [a for a in sys.argv[1:] if a in DOORS] or ["rideau"]
     dreams = [int(a) for a in sys.argv[1:] if a in "01"] or [0, 1]
     bad = 0
-    with slots(["browser.lock", "browser-2.lock", "browser-3.lock"]), sync_playwright() as p:
+    with sync_playwright() as p:
         for name in names:
             for dream in dreams:
-                runs, said, parts = walk(p, name, dream, "warm" not in sys.argv)
+                with slot(): runs, said, parts = walk(p, name, dream, "warm" not in sys.argv)
                 for way, r in runs:
                     fs = r["frames"][3:]
                     ms = sorted(f[0] for f in fs)
                     slow = [f for f in fs if f[0] > LIMIT]
                     bad += len(slow) + (r["reached"] < r["of"])
                     print(f"{name} {'solarpunk' if dream else 'today'} {way}: {len(fs)} frames, middle {ms[len(ms)//2]:.1f}, 99% {ms[int(len(ms)*.99)]:.1f}, worst {ms[-1]:.0f} ms, over {LIMIT}: {len(slow)}, reached {r['reached']} of {r['of']}, load {os.getloadavg()[0]:.1f}", flush=True)
+                    if r["reached"] < r["of"]: print(f"   stopped at {fs[-1][1]:.1f},{fs[-1][2]:.1f} indoors {fs[-1][3]}, {far(name, fs[-1])[0]:+.1f} m from the door plane", flush=True)
                     for f in sorted(slow, reverse=True)[:8]: 
                         why = min(parts, key=lambda q: abs(q["at"] - f[5]), default=None)
                         print(f"   {f[0]:.0f} ms at {f[1]:.0f},{f[2]:.0f} indoors {f[3]}, {far(name, f)[1]:.0f} m from the door, hall {('not asked', 'closed', 'open')[f[6]]}, longest parts: {why['most'] if why and abs(why['at'] - f[5]) < 60 else 'unknown'}")
