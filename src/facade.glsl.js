@@ -1,4 +1,5 @@
 import { rooms } from "./design/rooms.glsl.js";
+import { garden } from "./garden.glsl.js";
 export const shared = `
 uniform float uT; uniform vec4 uWave; uniform vec3 uMe; uniform float uStyles; uniform float uTimber[32]; uniform vec4 uDoors[8];
 float hash1(float n) { return fract(sin(n * 91.3458) * 47453.5453); }
@@ -8,7 +9,7 @@ float fbm(vec2 p) { return noise2(p) * 0.5 + noise2(p * 2.1 + 7.3) * 0.3 + noise
 float dreamAt(vec2 p) { float w = clamp((uWave.z - distance(p, uWave.xy)) / 45.0, 0.0, 1.0); w = w * w * (3.0 - 2.0 * w); return uWave.w > 0.5 ? w : 1.0 - w; }
 float low(float h) { return h < 13.2 ? h : 13.2 + (h - 13.2) * 0.2; }
 float box1(float a, float b, float x, float s) { return smoothstep(a - s, a + s, x) * (1.0 - smoothstep(b - s, b + s, x)); }
-bool doorway(vec3 p, float more) { for (int k = 0; k < 8; k++) if (distance(p.xy, uDoors[k].xy) < uDoors[k].w + more && p.z < uDoors[k].z + 2.4) return true; return false; }`;
+bool doorway(vec3 p, float more) { for (int k = 0; k < 8; k++) if (distance(p.xy, uDoors[k].xy) < uDoors[k].w + more && p.z < uDoors[k].z + 2.4) return true; return false; }${garden}`;
 
 export const sky = `
 vec3 skyIn(vec3 r, float seed) {
@@ -112,12 +113,13 @@ Skin timber(vec2 q, float len, float top, float seed, vec3 ray) {
   col *= 1.0 - 0.35 * box1(tall - 0.06, tall + 0.02, b, py);
   float bed = hash2(vec2(bay, level + 40.0) + seed), leafy = 0.0;
   float hang = noise2(vec2(q.x * 3.1, level * 13.0) + seed) * 0.9 + noise2(vec2(q.x * 11.0, level * 3.0)) * 0.35;
-  if (!shop && bed < 0.62) leafy = max(leafy, 1.0 - smoothstep(-0.04, 0.04, b - 0.30 - 0.55 * hang));
+  if (!shop && bed < 0.62) leafy = 1.0 - smoothstep(-0.04, 0.04, b - 0.30 - 0.55 * hang); float boxes = leafy, wild = 0.0;
   float bed2 = hash2(vec2(bay, level + 41.0) + seed);
-  if (bed2 < 0.62) leafy = max(leafy, smoothstep(-0.04, 0.04, b - (tall - 0.12 - 0.85 * hang * hang)));
-  if (hash1(seed + bay * 1.7) < 0.14) leafy = max(leafy, smoothstep(0.42, 0.52, fbm(q * 1.4 + seed)) * smoothstep(top * 0.95, top * 0.4, q.y));
+  if (bed2 < 0.62) wild = max(wild, smoothstep(-0.04, 0.04, b - (tall - 0.12 - 0.85 * hang * hang)));
+  if (hash1(seed + bay * 1.7) < 0.14) wild = max(wild, smoothstep(0.42, 0.52, fbm(q * 1.4 + seed)) * smoothstep(top * 0.95, top * 0.4, q.y));
+  wild *= stems(q, seed + bay, px); leafy = max(boxes, wild);
   float tuft = noise2(q * 9.0 + seed) * 0.6 + noise2(q * 23.0) * 0.4 * fine + 0.2 * (1.0 - fine);
-  vec3 leaf = mix(vec3(0.05, 0.12, 0.03), vec3(0.24, 0.36, 0.09), tuft); leaf = mix(leaf, vec3(0.62, 0.20, 0.24), step(0.83, noise2(q * 7.0 + 31.0)) * step(0.6, hash1(seed + bay)) * fine);
+  vec3 leaf = mix(vec3(0.05, 0.12, 0.03), vec3(0.24, 0.36, 0.09), tuft), petal = vec3(0.62, 0.20, 0.24); float bloom = step(0.83, noise2(q * 7.0 + 31.0)) * step(0.6, hash1(seed + bay)) * fine; leaf = wild > boxes ? vined(leaf, petal, bloom, q, seed + bay) : boxed(leaf, petal, bloom, q, seed + bay);
   col = mix(col, leaf, leafy * mid1 + leafy * 0.7 * (1.0 - mid1));
   if (q.y > top - 0.34) col = post * 0.8;
   if (shop && b > tall - bh && kind < 0.86 && len > 3.0) { vec3 paint = hash2(vec2(bay, seed)) < 0.5 ? vec3(0.08, 0.20, 0.17) : vec3(0.42, 0.13, 0.08); col = mix(post, paint, 0.0); }

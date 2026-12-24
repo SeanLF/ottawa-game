@@ -64,7 +64,7 @@ const deck: z.ZodType<Deck> = z.object({
   name: text, dry: number, closed: flag.optional(), rings: z.array(z.array(segment)), v: z.array(number), t: z.array(z.int().min(0)),
   grid: z.object({ x: number, y: number, n: z.int(), z: z.array(number) }), roads: z.array(z.looseObject({ line: z.array(z.tuple([number, number, number])), wide: number, lanes: number, way: text })),
   truss: z.array(z.tuple([number, number, number, number, number, number])),
-  piers: z.array(z.tuple([number, number, number, number, number, number, number])).optional(),
+  piers: z.array(z.tuple([number, number, number, number, number, number, number, number.optional()])).optional(),
 }).refine((d) => d.t.length % 3 === 0 && d.t.every((k) => k < d.v.length / 4) && d.v.length % 4 === 0, "a triangle has a corner that does not exist");
 const plate = z.object({ outer: z.array(point), holes: z.array(z.array(point)) }), plates = z.array(plate), segments = z.array(segment);
 const indoor: z.ZodType<Plan> = z.looseObject({

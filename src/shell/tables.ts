@@ -17,7 +17,7 @@ export const shapes = {
     lights: z.looseObject({ main: between(5, 90), cross: between(5, 90), clear: between(1, 20), amber: between(1, 10), flash: between(1, 60), wave: between(5, 100) }),
   }),
   flow: z.looseObject({ hours: z.looseObject({ cars: day, bikes: day, people: day }), seasons: z.looseObject({ cars: year, bikes: year, people: year }) }),
-  months: z.array(z.looseObject({ name: z.string(), season: z.enum(["spring", "summer", "autumn", "winter"]), snow: unit, autumn: unit, spring: unit, bare: unit, snowing: unit, rain: unit, cloud: unit, mist: unit })).length(12),
+  months: z.array(z.looseObject({ name: z.string(), season: z.enum(["spring", "summer", "autumn", "winter"]), snow: unit, autumn: unit, spring: unit, bare: unit, lawn: unit, beds: unit, boxes: unit, vines: unit, snowing: unit, rain: unit, cloud: unit, mist: unit })).length(12),
   light: z.array(z.looseObject({ up: between(-90, 90), sun: tone, power: between(0, 8), top: tone, haze: tone, sky: tone, ground: tone, fill: between(0, 4), mirror: between(0, 2), night: unit, exposure: between(0.2, 3) })).length(light.length).refine((rows) => rows.every((row, k) => !k || row.up > rows[k - 1].up), "the steps must stay in order of the sun's height"),
 };
 export type Table = keyof typeof shapes;

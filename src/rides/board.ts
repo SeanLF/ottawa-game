@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { uni } from "../core";
 import type { Drawer } from "../player/cycle";
 import { dark, dress, figure } from "../player/figure";
+import { nodded } from "./knock.ts";
 import type { Wheels } from "../player/move.ts";
 
 export interface About { id: string; bones: number; frames: number; acts: Record<string, readonly [first: number, count: number, fps: number, speed: number]>; board: { first: number; leans: number; rushes: number } }
@@ -23,7 +24,7 @@ const deck = (floor: THREE.IUniform<number>): THREE.Group => {
   return whole;
 };
 export const board = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
-  const { id, bones, frames, board: { first, leans, rushes } } = await about(), floor = { value: 0 }, me = await figure(id, bones, frames, floor), all = new THREE.Group(), up = new THREE.Vector3(0, 1, 0), within = (v: number, most: number) => Math.max(0, Math.min(most, (v + 1) / 2 * most));
+  const { id, bones, frames, board: { first, leans, rushes } } = await about(), floor = { value: 0 }, me = await figure(id, bones, frames, floor), all = new THREE.Group(), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(0, 0, 1), dive = new THREE.Quaternion(), within = (v: number, most: number) => Math.max(0, Math.min(most, (v + 1) / 2 * most));
   let rush = 0, was = 0;
   me.whole.position.y = THICK + 0.012;
   all.name = "board";
@@ -34,10 +35,10 @@ export const board = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> =>
     all.visible = p !== null;
     if (!p) return;
     if (dt) { rush += (Math.max(-1, Math.min(1, (p.ahead - was) / dt / row.push)) - rush) * (1 - Math.exp(-5 * dt)); was = p.ahead; }
-    const t = uni.uT.value, lean = within(p.lean / row.lean + Math.sin(t * 0.9) * 0.06, leans - 1), push = within(rush + Math.sin(t * 0.55 + 1) * 0.08, rushes - 1), low = Math.min(rushes - 2, Math.floor(push));
+    const t = uni.uT.value, lean = within(p.lean / row.lean + Math.sin(t * 0.9) * 0.06, leans - 1), push = within(rush + Math.sin(t * 0.55 + 1) * 0.08, rushes - 1), low = Math.min(rushes - 2, Math.floor(push)), { tip, lift } = nodded(row.knock, p.nod);
     floor.value = p.z;
-    all.position.set(p.x, p.z + row.hover + Math.sin(t * 1.9) * 0.018, -p.y);
-    all.quaternion.setFromAxisAngle(up, p.face);
+    all.position.set(p.x, p.z + row.hover + Math.sin(t * 1.9) * 0.018 + lift, -p.y);
+    all.quaternion.setFromAxisAngle(up, p.face).multiply(dive.setFromAxisAngle(side, -tip));
     me.play([first + low * leans, leans, 0, 0], lean, [first + (low + 1) * leans, leans, 0, 0], lean, push - low);
   };
 };
