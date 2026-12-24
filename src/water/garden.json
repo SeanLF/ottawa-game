@@ -10,5 +10,5 @@
   "pads": { "each": 1.5, "near": 0.9, "far": 5.4, "size": [0.17, 0.36], "clump": 9, "flower": 0.16 },
   "stones": { "every": 5.5, "size": [0.35, 0.95] },
   "sit": { "every": 2.6, "share": 0.5 },
-  "swim": { "every": 9, "from": 5.5, "to": 9.5, "deep": 1.32 }
+  "swim": { "every": 9, "from": 5.5, "to": 9.5, "deep": 1.45 }
 }

@@ -14,7 +14,7 @@ const reeds = (run: Run): Plant[] => {
   const { nodes } = run, from = nodes[0].s, to = nodes[nodes.length - 1].s, wide = taperOf(nodes), out: Plant[] = [];
   for (const [n, r] of rules.rows.entries()) for (let s = from + 0.5; s < to - 0.4; s += rules.gap) {
     const a = hash(nodes[0].x + s * 1.7, n * 3.1 + nodes[0].y), b = hash(s * 2.3 + n, nodes[0].x), c = hash(nodes[0].y + s, n + 9.7);
-    if (a > r.give) continue;
+    if (a > r.give * (n < 2 && hash(Math.floor(s / 2.6), nodes[0].y + n) > 0.62 ? 0.25 : 1)) continue;
     const at = s + (b - 0.5) * 0.8, off = (r.off + (c - 0.5) * 0.8) * wide(at), [x, y, node] = spotOn(nodes, at, off), [kind, high, broad] = pick(r.mix as [Plant["kind"], number, number, number][], (a / r.give + hash(Math.floor(at / 3.5), n + nodes[0].x)) / 2);
     out.push({ kind, x, y, z: bankAt(node, off) - 0.06, high: high * (0.75 + 0.5 * b), wide: broad * (0.8 + 0.4 * c), turn: a * 6.28, only: "solarpunk" });
   }

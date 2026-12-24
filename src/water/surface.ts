@@ -23,7 +23,7 @@ float dream = vDream, sort = floor(vRest.y + 0.5), narrow = step(0.5, sort) * st
 float breeze = mix(1.0, 0.42, narrow) * (1.0 - 0.35 * step(1.5, sort)) * (1.0 - ice), gust = 0.45 + 0.9 * smoothstep(0.30, 0.75, noise2(vAt * 0.022 + uT * vec2(0.05, 0.035))); float away = distance(vAt, uMe.xy);
 vec2 w1 = vAt * vec2(0.62, 0.80) + uT * vec2(0.34, 0.22), w2 = vAt * vec2(1.9, 1.5) + uT * vec2(-0.30, 0.62); vec3 q0 = vec3(noise2(w1), noise2(w1 + vec2(0.4, 0.0)), noise2(w1 + vec2(0.0, 0.4))), q1 = vec3(noise2(w2), noise2(w2 + vec2(0.4, 0.0)), noise2(w2 + vec2(0.0, 0.4)));
 vec2 lean = ((q0.yz - q0.x) * 0.085 + (q1.yz - q1.x) * 0.075 / (1.0 + away * 0.03)) * breeze * gust / (1.0 + away * 0.004);
-float shoal = 1.0 - smoothstep(0.0, mix(3.4, 1.4, narrow), far + wob * 1.2); vec3 murk = mix(mix(vec3(0.020, 0.040, 0.040), vec3(0.028, 0.046, 0.032), narrow), mix(vec3(0.016, 0.050, 0.050), vec3(0.020, 0.052, 0.040), narrow), dream), bed = mix(vec3(0.115, 0.095, 0.060), vec3(0.075, 0.080, 0.040), narrow);
+float shoal = 1.0 - smoothstep(0.0, mix(3.4, 1.4, narrow), far + wob * 1.2); vec3 murk = mix(mix(vec3(0.020, 0.040, 0.040), vec3(0.028, 0.046, 0.032), narrow), mix(vec3(0.020, 0.046, 0.044), vec3(0.030, 0.048, 0.030), narrow), dream), bed = mix(vec3(0.115, 0.095, 0.060), vec3(0.075, 0.080, 0.040), narrow);
 diffuseColor.rgb = mix(murk * (0.85 + 0.35 * noise2(vAt * 0.07 + uT * 0.01)), bed, shoal * mix(0.85, 0.45, narrow));
 ploughed = 1.0;
 if (ice > 0.0) {
