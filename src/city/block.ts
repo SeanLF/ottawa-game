@@ -88,7 +88,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, height 
   tile.land.renderOrder = 2;
   tile.land.geometry.setIndex(LEVELS[0]);
   tile.group.add(tile.land);
-  plants(tile, T, floats(d.bush ?? ""), born, G[0], maskMap.image, floats(d.sort ?? ""), d.shrubs);
+  plants(tile, T, floats(d.bush ?? ""), born, G[0], maskMap.image, floats(d.sort ?? ""), d.shrubs, d.scatter);
   tile.posts = [];
   for (let k = 0; k < T.length; k += 6) tile.posts.push({ x: T[k], y: T[k + 1], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5 });
   { const F2 = floats(d.things ?? ""); for (let k = 0; k < F2.length; k += 7) { const r = BULK[F2[k + 3]]; if (r) tile.posts.push({ x: F2[k], y: F2[k + 1], r, dream: false }); } }
