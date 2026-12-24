@@ -14,7 +14,7 @@ export interface Me { x: number; y: number; look: number; tilt: number; lift: nu
 export interface World {
   me: Me; still: boolean;
   tiles: Map<string, { i: number; j: number }>; busy: Map<string, unknown>; paints: Paints; decks: Deck[];
-  go(x: number, y: number, land?: boolean): void; clearSpot(x: number, y: number): [number, number]; turn(): void;
+  go(x: number, y: number, land?: boolean): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
   tour(): { x: number; y: number } | null; speed(): number; street(): string; roads(): Road[];
 }
 const winds = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
