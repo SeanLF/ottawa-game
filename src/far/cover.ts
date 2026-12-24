@@ -18,7 +18,7 @@ export const covering = (forget: number) => {
       const k = key(i, j), x = (i + 0.5) * CELL, y = (j + 0.5) * CELL;
       let c = cells.get(k);
       seen.add(k);
-      if (!c) { c = { i, j, since: begun ? now : -Infinity, share: begun || !ready ? 0 : 1 }; cells.set(k, c); }
+      if (!c) { c = { i, j, since: begun ? now : -Infinity, share: begun ? 0 : 1 }; cells.set(k, c); }
       const age = now - c.since, shown = age > GROWN + Math.hypot(x - eye.x, y - eye.y) * SLOW && (ready || age > PATIENCE) && away(x, y) < forget - LEAVE;
       const share = Math.min(1, Math.max(0, c.share + (shown ? dt : -dt) / FADE));
       if (share !== c.share) { c.share = share; moved = true; }
