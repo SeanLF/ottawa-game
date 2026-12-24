@@ -19,7 +19,11 @@ import { landmarks } from "./landmarks";
 import { showFronts } from "./design/fronts";
 import { forest, plants, showPlants } from "./plants";
 import { sky } from "./sky";
+import { light, seasons } from "./light";
+import { AIM, uNight, uSeason } from "./season";
+import { snowfall } from "./snowfall";
 import { stats } from "./stats";
+import { world } from "./world";
 import { showStreet, street as furnish } from "./street";
 
 const canvas = document.querySelector("#view");
@@ -34,7 +38,24 @@ let eyes = begin(most), sharp = eyes.now;
 renderer.setPixelRatio(sharp);
 const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600);
 const scene = new THREE.Scene();
-const { sun } = sky(renderer, scene);
+const { sun, apply, reflect, tick } = sky(renderer, scene), weather = snowfall(scene);
+let glow = light(world.get().season, world.get().hour), melt = [...AIM[world.get().season]], mirrored = -1e9, settled = false, lit = "";
+const shift = (dt, now) => {
+  const { season, hour } = world.get(), aim = light(season, hour), k = still ? 1 : 1 - Math.exp(-dt * 2.6), to = AIM[season];
+  if (settled && lit === `${season} ${hour}`) return;
+  let gap = 0;
+  const ease = (a, b) => { gap = Math.max(gap, Math.abs(b - a)); return a + (b - a) * k; };
+  melt = melt.map((v, i) => ease(v, to[i]));
+  glow = Object.fromEntries(Object.entries(aim).map(([n, v]) => [n, Array.isArray(v) ? v.map((q, i) => ease(glow[n][i], q)) : ease(glow[n], v)]));
+  const l = Math.hypot(...glow.way) || 1;
+  glow.way = glow.way.map((v) => v / l);
+  [uSeason.value.x, uSeason.value.y, uSeason.value.z, uSeason.value.w] = melt;
+  uNight.value = glow.night;
+  apply(glow, melt[0] * 0.8);
+  settled = gap < 0.004;
+  lit = `${season} ${hour}`;
+  if (settled || now - mirrored > 300) { mirrored = now; reflect(); }
+};
 const groundMaterial = (tile, mask, drive) => patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "ground", "varying vec2 vAt; varying vec2 vUv1; uniform vec2 corner;", "vAt = vec2(position.x, -position.z); vUv1 = (vAt - corner) / 128.0;", "varying vec2 vAt; varying vec2 vUv1; uniform sampler2D air; uniform sampler2D mask; uniform sampler2D drive; uniform float haveAir;", {
   color_fragment: `
 vec3 m = texture2D(mask, vUv1).rgb; if (m.b > 0.512) discard; float wob = (fbm(vAt * 0.45) - 0.5) * 0.9, way1 = (m.r - 0.502) * 15.94 + wob * 0.35, apron = (m.g - 0.502) * 15.94 + wob, wetd = (m.b - 0.502) * 15.94, wet = smoothstep(-0.12, 0.12, wetd + wob * 0.4), dr = dreamAt(vAt);
@@ -52,7 +73,7 @@ float g1 = fbm(vAt * 0.9), g2 = noise2(vAt * 7.0), g3 = noise2(vAt * 19.0); vec3
 float way = smoothstep(-0.05, 0.05, way1), kerb = smoothstep(-0.22, -0.17, way1) * (1.0 - way);
 vec3 dreamy = mix(lawn, slab, smoothstep(-0.04, 0.04, apron)); dreamy = mix(dreamy, vec3(0.55, 0.50, 0.42), kerb); dreamy = mix(dreamy, stone, way);
 dreamy = mix(dreamy, vec3(0.20, 0.17, 0.11) * (0.7 + 0.6 * g2), smoothstep(-2.6, -0.3, wetd + wob * 1.5) * (1.0 - way));
-vec3 land = mix(real, dreamy, smoothstep(0.1, 0.8, dr)); vec2 wv = vAt * 0.55 + uT * vec2(0.12, 0.09); float ripple = noise2(wv) + 0.5 * noise2(wv * 2.7 - uT * 0.1);
+vec3 land = mix(real, dreamy, smoothstep(0.1, 0.8, dr)); float leafy1 = max(green * (1.0 - road), dr * (1.0 - way)); land *= mix(vec3(1.0), mix(vec3(1.18, 0.98, 0.62), vec3(0.88, 1.10, 0.80), step(uSeason.y, uSeason.z)), leafy1 * 0.75 * max(uSeason.y, uSeason.z)); if (uSeason.y > 0.02) { vec2 lv = vAt * 5.3, li = floor(lv); float drop1 = step(0.80 - 0.16 * noise2(vAt * 0.16), hash2(li)) * (1.0 - smoothstep(0.16, 0.30, length(fract(lv) - 0.3 - 0.4 * vec2(hash2(li + 3.0), hash2(li + 7.0))))) * step(0.45, noise2(vAt * 0.11)) * uSeason.y * close; land = mix(land, mix(vec3(0.42, 0.12, 0.03), vec3(0.52, 0.33, 0.05), hash2(li + 1.7)), drop1); } float rut = smoothstep(0.35, 0.65, noise2(vAt * vec2(0.9, 0.9))); ploughed = mix(road * (0.62 + 0.25 * rut), way * 0.45, dr); land = mix(land, land * 0.72 + vec3(0.05, 0.055, 0.06), uSeason.x * road * (1.0 - dr) * 0.6); vec2 wv = vAt * 0.55 + uT * vec2(0.12, 0.09); float ripple = noise2(wv) + 0.5 * noise2(wv * 2.7 - uT * 0.1);
 diffuseColor.rgb = mix(land, mix(vec3(0.035, 0.075, 0.075), vec3(0.05, 0.11, 0.10), ripple), wet);`,
   roughnessmap_fragment: "roughnessFactor = mix(mix(0.95, 0.8, way * dr), 0.07, wet);",
   normal_fragment_maps: "if (wet > 0.5) { float e = 0.35; normal = normalize(normal + (viewMatrix * vec4((noise2(wv * 1.6 + vec2(e, 0)) - noise2(wv * 1.6)) * 0.35, 0.0, (noise2(wv * 1.6 + vec2(0, e)) - noise2(wv * 1.6)) * 0.35, 0.0)).xyz); }",
@@ -62,6 +83,10 @@ const decks = [], SHARED = new Set(["wall", "roof", "beam", "masonry", "water", 
 fetch("/bridges").then((r) => r.json()).then((l) => { decks.push(...l.decks); const all = new THREE.Group(); l.decks.forEach((d) => { deck(all, d); }); for (const g of [...all.children]) gather(scene, g, SHARED); });
 const [marks, kinds] = await Promise.all([landmarks(scene, renderer), fetch("/kinds").then((r) => r.json())]);
 const kept = new Set(), tiles = new Map();
+const aerial = (tile, size) => {
+  tile.fine = size;
+  image(`/air/${tile.i}/${tile.j}`, true, size === 1024 ? 0 : size).then((t) => { const old = tile.air.value; if (tile.gone || tile.fine > size) { t.dispose(); t.image.close?.(); return; } tile.air.value = t; tile.haveAir.value = 1; if (old !== blank) old.dispose(); }, () => {});
+};
 const plant = async (i, j) => {
   const d = await (await fetch(`/tile/${i}/${j}`)).json();
   const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, ground: floats(d.ground), levels: d.levels ? floats(d.levels) : null, signs: d.signs, sign: null, solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)), tops: Uint8Array.from(atob(d.tops), (c) => c.charCodeAt(0)), edges: floats(d.walls) };
@@ -118,12 +143,8 @@ const plant = async (i, j) => {
   const ga = [], gi = [];
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) ga.push(x0 + x * 2, G[y * n + x], -(y0 + y * 2));
   for (let y = 0; y < n - 1; y += 1) for (let x = 0; x < n - 1; x += 1) { const o = y * n + x; gi.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
-  const [maskMap, driveMap] = await Promise.all([image(d.mask, false), image(d.drive, false)]);
-  driveMap.flipY = false;
-  driveMap.needsUpdate = true;
+  const [maskMap, driveMap] = await Promise.all([image(d.mask, false, 0, false), image(d.drive, false, 0, false)]);
   tile.when = performance.now();
-  maskMap.flipY = false;
-  maskMap.needsUpdate = true;
   tile.land = mesh(ga, gi, {}, groundMaterial(tile, maskMap, driveMap), null, false);
   tile.land.renderOrder = 2;
   tile.land.geometry.setIndex(LEVELS[0]);
@@ -145,7 +166,8 @@ const plant = async (i, j) => {
   water(tile.group, d);
   tile.held = gather(scene, tile.group, SHARED);
   scene.add(tile.group);
-  image(`/air/${i}/${j}`, true).then((t) => { tile.air.value = t; tile.haveAir.value = 1; }, () => {});
+  tile.maps = [maskMap, driveMap];
+  aerial(tile, 512);
   return tile;
 };
 const drop = (key, tile) => {
@@ -153,6 +175,10 @@ const drop = (key, tile) => {
   for (const h of tile.held) { release(h); h.from.geometry.dispose(); }
   if (tile.sign) { tile.group.remove(tile.sign); tile.sign.userData.done(); tile.sign = null; }
   tile.group.traverse((o) => { if (o.geometry && !o.isInstancedMesh && !tile.trees.includes(o)) o.geometry.dispose(); });
+  tile.gone = true;
+  for (const m of [tile.land, tile.roofs]) if (m) { m.material.dispose(); }
+  for (const t of tile.maps) t.dispose();
+  tile.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); });
   if (tile.air.value !== blank) tile.air.value.dispose();
   tiles.delete(key);
 };
@@ -319,6 +345,7 @@ if (!still) {
   news.addEventListener("ride", (e) => photo(JSON.parse(e.data).name));
   addEventListener("pagehide", save);
 }
+addEventListener("pagehide", () => { renderer.setAnimationLoop(null); for (const [k, t] of [...tiles]) drop(k, t); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); canvas.width = canvas.height = 1; });
 fetch("/rides").then((r) => r.json()).then((l) => l.forEach(photo));
 
 const ui = chrome({ me, still, tiles, busy, decks, paints, go, clearSpot, solid, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
@@ -329,6 +356,11 @@ const start = performance.now();
 const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, photos: paints.size, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
 if (still) Object.assign(window, { lab: { renderer, scene, tiles, camera, THREE, hit, me, solid, wallAt, trip: () => trip } });
 input.on("stats", nerd.cycle);
+const HOURS = [0, 3, 5, 6.5, 8, 9.6, 12, 15, 18, 20, 21, 22.5];
+const step2 = (by) => { const { hour } = world.get(), at = by > 0 ? HOURS.findIndex((h) => h > hour + 0.01) : HOURS.findLastIndex((h) => h < hour - 0.01); world.set({ hour: HOURS[at < 0 ? (by > 0 ? 0 : HOURS.length - 1) : at] }); };
+input.on("later", () => step2(1));
+input.on("earlier", () => step2(-1));
+input.on("season", () => world.set({ season: seasons[(seasons.indexOf(world.get().season) + 1) % 4] }));
 const log = report(renderer, still);
 renderer.setAnimationLoop((now) => {
   nerd.begin();
@@ -336,6 +368,9 @@ renderer.setAnimationLoop((now) => {
   const dt = Math.min(0.05, (now - before) / 1000), raw = now - before;
   before = now;
   uni.uT.value = (now - start) / 1000;
+  tick(uni.uT.value);
+  shift(dt, now);
+  weather(melt[0], innerHeight * sharp);
   const { walk: [right, ahead], look: [lookX, lookY], up, hurry: push } = input.read(still), going = Math.min(1, Math.hypot(ahead, right));
   const goal = going * (push ? (me.lift > 6 ? (boost > 2.5 ? 110 : 60) : 22) : 5 + Math.min(me.lift, 60) * 0.35);
   boost = push && going > 0.8 && me.lift > 6 ? boost + dt : 0;
@@ -383,7 +418,7 @@ renderer.setAnimationLoop((now) => {
   const step = size * 2 / 3072 * Math.round(3072 / size / 2 * 14), [cx, cy] = [me.x, me.y].map((v, k) => (Math.abs(v - middle[k]) > 14 || Math.abs(middle[2] - step) > 0.01 ? Math.round(v / step) * step : middle[k]));
   middle = [cx, cy, step];
   sun.target.position.set(cx, Math.round(eye / 6) * 6, -cy);
-  const mark = `${cx} ${cy} ${sc.right} ${tiles.size} ${paints.size} ${nearby}`;
+  const mark = `${sunWay.x.toFixed(3)} ${sunWay.y.toFixed(3)} ${melt[3].toFixed(1)} ${cx} ${cy} ${sc.right} ${tiles.size} ${paints.size} ${nearby}`;
   if (now - shaded > 125 && (mark !== cast || (uni.uWave.value.z > 0 && uni.uWave.value.z < 900 && count % 5 === 0))) { cast = mark; shaded = now; renderer.shadowMap.needsUpdate = true; }
   sun.position.copy(sun.target.position).addScaledVector(sunWay, 260);
   if (camera.aspect !== innerWidth / innerHeight) {
@@ -404,7 +439,7 @@ renderer.setAnimationLoop((now) => {
     for (const [k, t] of tiles) {
       const far = Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y);
       if (far > FORGET) drop(k, t);
-      else { const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2]; if (t.land.geometry.index !== fine) t.land.geometry.setIndex(fine); showPlants(t, far); showStreet(t, me.x, me.y); signs(t, me.x, me.y, walls.covers); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
+      else { if (far < 170 && t.fine < 1024) aerial(t, 1024); const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2]; if (t.land.geometry.index !== fine) t.land.geometry.setIndex(fine); showPlants(t, far); showStreet(t, me.x, me.y); signs(t, me.x, me.y, walls.covers); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
     }
   }
   log.part("city");

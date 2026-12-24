@@ -1,11 +1,11 @@
 export const padButtons = {
   Gamepad_FaceButton_Bottom: 0, Gamepad_FaceButton_Right: 1, Gamepad_FaceButton_Left: 2, Gamepad_FaceButton_Top: 3,
   Gamepad_LeftTriggerAxis: 6, Gamepad_RightTriggerAxis: 7, Gamepad_Special_Left: 8, Gamepad_Special_Right: 9,
-  Gamepad_LeftThumbstick: 10, Gamepad_DPad_Up: 12, Gamepad_DPad_Down: 13, Gamepad_DPad_Left: 14, Touchpad: 17,
+  Gamepad_LeftThumbstick: 10, Gamepad_DPad_Up: 12, Gamepad_DPad_Down: 13, Gamepad_DPad_Left: 14, Gamepad_DPad_Right: 15, Touchpad: 17,
 } as const;
 const padSticks = { Gamepad_Left2D: 0, Gamepad_Right2D: 2 } as const;
 export type PadKey = keyof typeof padButtons | keyof typeof padSticks;
-export type Action = "walk" | "look" | "rise" | "sink" | "hurry" | "use" | "choose" | "swap" | "map" | "home" | "closer" | "wider" | "search" | "stats" | "help" | "close";
+export type Action = "walk" | "look" | "rise" | "sink" | "hurry" | "use" | "choose" | "swap" | "map" | "home" | "closer" | "wider" | "search" | "stats" | "later" | "earlier" | "season" | "help" | "close";
 export interface Control { action: Action; is: "stick" | "hold" | "press"; says: string; keyboard: string[]; gamepad: PadKey[]; when?: "map"; hidden?: true }
 export const controls: Control[] = [
   { action: "walk", is: "stick", says: "Walk", keyboard: ["KeyW:+y", "KeyA:-x", "KeyS:-y", "KeyD:+x"], gamepad: ["Gamepad_Left2D"] },
@@ -22,6 +22,9 @@ export const controls: Control[] = [
   { action: "wider", is: "press", says: "Zoom the map out", keyboard: ["-"], gamepad: ["Gamepad_DPad_Down"] },
   { action: "search", is: "press", says: "Search", keyboard: ["/"], gamepad: [] },
   { action: "stats", is: "press", says: "Statistics", keyboard: ["F3", "KeyN"], gamepad: ["Gamepad_DPad_Left"] },
+  { action: "earlier", is: "press", says: "Earlier in the day", keyboard: ["["], gamepad: [] },
+  { action: "later", is: "press", says: "Later in the day", keyboard: ["]"], gamepad: ["Gamepad_DPad_Right"] },
+  { action: "season", is: "press", says: "Next season", keyboard: ["KeyY"], gamepad: [] },
   { action: "help", is: "press", says: "Controls", keyboard: ["KeyH", "F1", "?"], gamepad: ["Gamepad_Special_Right"] },
   { action: "close", is: "press", says: "Close", keyboard: ["Escape"], gamepad: ["Gamepad_FaceButton_Right"] },
 ];

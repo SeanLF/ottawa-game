@@ -11,10 +11,10 @@ float box1(float a, float b, float x, float s) { return smoothstep(a - s, a + s,
 export const facade = `
 struct Skin { vec3 col; float rough; vec3 glow; };
 vec3 skyIn(vec3 r, float seed) {
-  vec3 c = mix(vec3(0.66, 0.73, 0.78), vec3(0.16, 0.36, 0.66), pow(max(r.y, 0.0), 0.55)); vec2 cl = r.xz / (abs(r.y) + 0.18) * 1.4;
+  vec3 c = mix(vec3(0.66, 0.73, 0.78), vec3(0.16, 0.36, 0.66), pow(max(r.y, 0.0), 0.55)); float dimS = 1.0 - 0.965 * uNight; vec2 cl = r.xz / (abs(r.y) + 0.18) * 1.4;
   c = mix(c, vec3(0.92, 0.91, 0.88), smoothstep(0.5, 0.85, noise2(cl) * 0.6 + noise2(cl * 2.7) * 0.4) * 0.7);
   float roofs = 0.10 + 0.34 * hash1(floor(r.x / max(r.z, 0.15) * 2.2) + floor(seed)); vec3 wall = mix(vec3(0.20, 0.16, 0.13), vec3(0.27, 0.27, 0.27), hash1(floor(r.x / max(r.z, 0.15) * 2.2) + 4.0));
-  return mix(wall, c, smoothstep(roofs - 0.02, roofs + 0.02, r.y));
+  return mix(wall, c, smoothstep(roofs - 0.02, roofs + 0.02, r.y)) * dimS;
 }
 Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
   float h1 = hash1(seed + 3.0), h2 = hash1(seed + 5.0), h3 = hash1(seed + 8.0), px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004, wide1 = max(px, py), fine = 1.0 - smoothstep(0.012, 0.05, wide1), mid1 = 1.0 - smoothstep(0.35, 1.3, wide1);
@@ -59,7 +59,7 @@ Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
   float one = hash2(vec2(bay, level) + seed), lamp = step(shop ? 0.1 : 0.55, one); vec3 room = mix(vec3(0.20, 0.18, 0.155), vec3(0.34, 0.31, 0.27), one);
   if (far1 == t3.y) room = d.y > 0.0 ? room * 0.8 + lamp * vec3(1.0, 0.92, 0.78) * box1(0.35, 0.65, fract(e.x / 1.4), 0.06) * box1(0.2, 0.8, fract(e.z / 1.6), 0.06) : room * 0.45;
   else if (hash2(floor(vec2((far1 == t3.x ? e.z : e.x) * 1.8, e.y * 1.6)) + seed + bay) > 0.55 && e.y < 2.2) room *= mix(vec3(0.45, 0.30, 0.22), vec3(0.9, 0.85, 0.7), hash2(floor(vec2((far1 == t3.x ? e.z : e.x) * 1.8, e.y * 1.6)) + 5.0));
-  room *= 0.35 + 0.65 * lamp; if (!shop && one > 0.42 && !glassy) room = mix(room, vec3(0.44, 0.42, 0.37), smoothstep(0.0, 0.02, g.y - (w.w - (w.w - w.z) * (0.2 + 0.6 * fract(one * 7.0)))));
+  room *= mix(0.35 + 0.65 * lamp, lamp * 1.7 + 0.015, uNight); room = mix(room, room * vec3(1.25, 0.95, 0.62), uNight); if (!shop && one > 0.42 && !glassy) room = mix(room, vec3(0.44, 0.42, 0.37), smoothstep(0.0, 0.02, g.y - (w.w - (w.w - w.z) * (0.2 + 0.6 * fract(one * 7.0)))));
   vec3 mirror = reflect(ray, vec3(0.0, 0.0, 1.0)); mirror.xy += (hash2(vec2(bay, level) + seed + 2.0) - 0.5) * 0.035; float fres = (glassy ? 0.42 : 0.16) + 0.6 * pow(1.0 - clamp(-ray.z, 0.0, 1.0), 4.0); vec3 seen = skyIn(normalize(mirror), seed);
   vec3 dark = mix(vec3(0.045, 0.055, 0.06), vec3(0.16, 0.18, 0.19), one);
   col = mix(col, dark * 0.25, pane); k.glow = pane * (1.0 - bar) * (room * (glassy ? 0.35 : 0.55) * (1.0 - fres) + seen * fres * 0.85);
@@ -107,5 +107,5 @@ Skin timber(vec2 q, float len, float top, float seed, float far) {
   col = mix(col, leaf, leafy * mid1 + leafy * 0.7 * (1.0 - mid1));
   if (q.y > top - 0.34) col = post * 0.8;
   if (shop && b > tall - bh && kind < 0.86 && len > 3.0) { vec3 paint = hash2(vec2(bay, seed)) < 0.5 ? vec3(0.08, 0.20, 0.17) : vec3(0.42, 0.13, 0.08); col = mix(post, paint, 0.0); }
-  Skin k; k.col = col; k.rough = mix(0.78, 0.08, glass * (1.0 - leafy)); k.glow = room * glass * (1.0 - leafy) * (shop ? 0.55 : 0.30 * step(0.35, lit)); return k;
+  Skin k; k.col = col; k.rough = mix(0.78, 0.08, glass * (1.0 - leafy)); k.glow = room * glass * (1.0 - leafy) * (shop ? 0.55 : 0.30 * step(0.35, lit)) * (1.0 + 0.7 * uNight); return k;
 }`;

@@ -13,7 +13,7 @@ export const faces = async (scene: THREE.Scene) => {
     g.setIndex([0, 1, 2, 0, 2, 3]);
     const m = new THREE.Mesh(g, patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.85 }), "face", head, "vDream = dreamAt(vec2(position.x, -position.z)); vPic = uv;", `${head} uniform sampler2D picture;`, {
       color_fragment: "vec4 pic = texture2D(picture, vPic); if (vDream > 0.45 || pic.a < 0.5) discard; diffuseColor.rgb = pic.rgb * 0.62;",
-      emissivemap_fragment: "totalEmissiveRadiance = pic.rgb * 0.42;",
+      emissivemap_fragment: "totalEmissiveRadiance = pic.rgb * (0.42 - 0.36 * uNight);",
     }, { picture: { value: map } }));
     m.receiveShadow = true;
     m.renderOrder = 1;

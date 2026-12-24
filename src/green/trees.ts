@@ -96,7 +96,7 @@ vec3 dye(vec3 c) {
   bool turns = vWarm < 0.10 && (vType < 0.5 || (vType > 4.5 && vType < 5.5)); return turns ? l * (vTone < 0.45 ? vec3(2.0, 0.92, 0.28) : vec3(1.8, 1.32, 0.34)) : c;
 }`;
 const shine = (dim: string) => `
-{ float back = saturate(dot(-normal, directLight.direction)) * 0.55 + 0.12, glow = pow(saturate(dot(-geometryViewDir, directLight.direction)), 4.0) * 0.5; reflectedLight.directDiffuse *= ${dim}; reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.15, 0.17, 0.19); reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * vec3(1.15, 1.1, 0.45) * (back + glow) * 0.32 * ${dim}; }`;
+{ float back = saturate(dot(-normal, directLight.direction)) * 0.55 + 0.12, glow = pow(saturate(dot(-geometryViewDir, directLight.direction)), 4.0) * 0.5; reflectedLight.directDiffuse *= ${dim}; reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.15, 0.17, 0.19) * (1.0 - 0.94 * uNight); reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * vec3(1.15, 1.1, 0.45) * (back + glow) * 0.32 * ${dim}; }`;
 const range = (from: number[] | null, to: number[] | null) => ({ FADE_IN: from ? `vec2(${from.map((v) => v.toFixed(1))})` : "vec2(-2.0, -1.0)", FADE_OUT: to ? `vec2(${to.map((v) => v.toFixed(1))})` : "vec2(1e6, 2e6)" });
 
 const loader = new THREE.TextureLoader().setPath("/trees/");
