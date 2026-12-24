@@ -11,6 +11,8 @@
   "board": 1.07,
   "seat": [0.46, 0.5],
   "gap": 2.2,
+  "trodden": 3.9,
+  "gates": { "Marion Dewar Plaza": [518, 75.5] },
   "heap": { "from": 0.25, "wide": 1.7, "high": [0.28, 0.75] },
   "hut": { "court": [11, 3.8, 2.7], "other": [5.4, 2.8, 2.3], "back": 3.4 },
   "lamp": 4.6,

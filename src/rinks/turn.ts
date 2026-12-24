@@ -49,3 +49,12 @@ export const frameOf = (loop: Loop): Frame => {
   return { mid: loop.mid, turn, long: u1 - u0, wide: v1 - v0 };
 };
 export const world = ({ mid, turn }: Frame, u: number, v: number): Point => { const c = Math.cos(turn), s = Math.sin(turn); return [mid[0] + u * c - v * s, mid[1] + u * s + v * c]; };
+export const gateOf = (loop: Loop, frame: Frame, level: number, height: (x: number, y: number) => number | null, fixed?: Point): number => {
+  let best = -Infinity, gate = 0;
+  for (let s = 0; s < loop.long; s += fixed ? 0.25 : 2) {
+    const [x, y] = pointOn(loop, s), [nx, ny] = outward(loop, s), dx = x - loop.mid[0], dy = y - loop.mid[1], far = height(x + nx * 5, y + ny * 5), side = Math.abs(dy * Math.cos(frame.turn) - dx * Math.sin(frame.turn)) / frame.wide;
+    const score = fixed ? -Math.hypot(x - fixed[0], y - fixed[1]) : side - (far === null ? 9 : Math.abs(far - level) * 0.3) + (ny < 0 ? 0.05 : 0);
+    if (score > best) { best = score; gate = s; }
+  }
+  return gate;
+};

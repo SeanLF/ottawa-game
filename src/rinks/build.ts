@@ -5,7 +5,7 @@ import { beam, face, FROST, heap, type Heap, ICE, type Spot } from "../water/swe
 import { built } from "../water/stone";
 import { hash } from "../green/chance";
 import rules from "./rinks.json" with { type: "json" };
-import { frameOf, type Loop, outward, pointOn, world } from "./turn";
+import { frameOf, gateOf, type Loop, outward, type Point, pointOn, world } from "./turn";
 import { sheet } from "./sheet";
 
 export interface Rink { name: string; kind: keyof typeof rules.kinds; change: string; light: boolean; world: string; spread: number; ring: [number, number][] }
@@ -57,9 +57,8 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
   const row = rules.kinds[rink.kind], show = row.frost === "early" ? FROST : ICE, frame = frameOf(loop), found: number[] = [];
   for (const out of [0.15, 0.5, 0.8, 1, 1.04]) for (let s = 0; s < loop.long; s += 3) { const [x, y] = pointOn(loop, s), z = height(loop.mid[0] + (x - loop.mid[0]) * out, loop.mid[1] + (y - loop.mid[1]) * out); if (z === null) return null; found.push(z); }
   const level = Math.max(...found) + 0.04, ground = (x: number, y: number) => height(x, y) ?? level, h = heap(), group = new THREE.Group(), seats: Seat[] = [], n = Math.round(loop.long), at = (u: number, v: number, high: number): Spot => [...world(frame, u, v), level + high];
-  let best = 0, gate = 0;
-  for (let s = 0; s < loop.long; s += 2) { const [x, y] = pointOn(loop, s), [nx, ny] = outward(loop, s), dx = x - loop.mid[0], dy = y - loop.mid[1], side = Math.abs(-dx * Math.sin(frame.turn) + dy * Math.cos(frame.turn)) / frame.wide, far = height(x + nx * 5, y + ny * 5), score = side - (far === null ? 9 : Math.abs(far - level) * 0.3) + (ny < 0 ? 0.05 : 0); if (score > best) { best = score; gate = s; } }
-  const apart = (s: number) => { const d = Math.abs(s - gate) % loop.long; return Math.min(d, loop.long - d); }, hut = rink.change === "hut", size = rink.kind === "court" ? rules.hut.court : rules.hut.other, open = (s: number) => apart(s) < (hut ? size[0] / 2 + 1.2 : rules.gap), thick = row.edge === "seat" ? rules.seat[1] : 0.12, tall = row.edge === "seat" ? rules.seat[0] : rules.board;
+  const gate = gateOf(loop, frame, level, height, rules.gates[rink.name as keyof typeof rules.gates] as Point | undefined);
+  const apart = (s: number) => { const d = Math.abs(s - gate) % loop.long; return Math.min(d, loop.long - d); }, hut = rink.change === "hut", size = rink.kind === "court" ? rules.hut.court : rules.hut.other, open = (s: number) => apart(s) < (hut ? size[0] : rules.gap) / 2 + rules.trodden, thick = row.edge === "seat" ? rules.seat[1] : 0.12, tall = row.edge === "seat" ? rules.seat[0] : rules.board;
   if (row.edge !== "none") for (let k = 0; k < n; k += 1) {
     const s = k * loop.long / n, t = (k + 1) * loop.long / n;
     if (apart((s + t) / 2) < rules.gap / 2) continue;

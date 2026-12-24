@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { kickOff, play } from "./game.ts";
 import places from "./places.json" with { type: "json" };
 import rules from "./rinks.json" with { type: "json" };
-import { circle, frameOf, loopOf, outward, type Point, spotOf, type Turner, widest, world } from "./turn.ts";
+import { circle, frameOf, gateOf, loopOf, outward, type Point, pointOn, spotOf, type Turner, widest, world } from "./turn.ts";
 
 const inside = (ring: Point[], x: number, y: number) => { let on = false; ring.forEach(([ax, ay], k) => { const [bx, by] = ring[(k + 1) % ring.length]; if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) on = !on; }); return on; };
 const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
@@ -39,3 +39,12 @@ test("in ten minutes of hockey nobody leaves the ice and the puck keeps moving",
   assert.ok(went > 600, String(went));
 });
 test("the long side of a rink is its long side", () => { for (const { loop } of rinks) { const f = frameOf(loop); assert.ok(f.long >= f.wide * 0.95); const [x, y] = world(f, 0, 0); assert.ok(Math.hypot(x - loop.mid[0], y - loop.mid[1]) < 1e-6); } });
+test("the gate before City Hall stays where the way from its door leads, whatever the ground says", () => {
+  const { loop } = rinks[places.findIndex((p) => p.name === "Marion Dewar Plaza")], fixed = rules.gates["Marion Dewar Plaza"] as Point, frame = frameOf(loop);
+  for (const height of [() => 70, (x: number) => 70 + x * 0.05, () => null]) { const [x, y] = pointOn(loop, gateOf(loop, frame, 70, height, fixed)); assert.ok(Math.hypot(x - fixed[0], y - fixed[1]) < 0.3); }
+});
+test("another rink opens on a long side, away from a steep bank", () => {
+  const loop = loopOf([[-20, -9], [20, -9], [20, 9], [-20, 9]]), frame = frameOf(loop), bank = (_: number, y: number) => (y < -9 ? 5 : 0);
+  const [x, y] = pointOn(loop, gateOf(loop, frame, 0, bank)); assert.ok(y > 8 && Math.abs(x) < 20.1, `${x} ${y}`);
+});
+test("every gate named in the rules belongs to a rink that exists", () => { for (const name of Object.keys(rules.gates)) assert.ok(places.some((p) => p.name === name), name); });
