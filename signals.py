@@ -1,7 +1,8 @@
 import json,math,collections,numpy as np,shapely
 from drives import drives
-import kerbs
-OUT_ARM=(2.4,10.5); JOIN=3.2
+from land import world
+import bridges,drawn,kerbs
+OUT_ARM=(2.4,10.5); JOIN=3.2; KERB=.6; WALL=.6; TRACK=.35; FAR=22; STRIP=2.5; EDGE=.5
 def arms(net,k):
     x,y,r,_=net["lights"][k]; c=np.array([x,y]); out=[]
     for w in net["ways"]:
@@ -13,16 +14,32 @@ def arms(net,k):
         near,far=np.array(line.interpolate(min(4,line.length/3)).coords[0]),np.array(line.interpolate(min(18,line.length)).coords[0]); u=(far-near)/np.hypot(*(far-near)); into,outof=(w[3],w[2]) if ins[0] else (w[2],w[3]); out.append({"at":q[0],"u":u,"in":into,"out":outof,"wide":w[4],"half":(into+outof)*w[4]/2+1.3})
     return c,r,out
 def phase(axis,d): return 0 if abs(d[0]*math.cos(axis)+d[1]*math.sin(axis))>.7 else 1
+def lifted(c,r):
+    B,G,T=bridges.cover(); here=shapely.Point(c); P,_,L,Lt,*_=world()
+    if not len(T.query(here.buffer(3),predicate="intersects")): return False
+    ends=[t.get("bridge") not in(None,"no") for l,t in(L[k] for k in Lt.query(here.buffer(r+1),predicate="intersects")) if t["highway"] not in kerbs.SOFT and min(here.distance(shapely.Point(q)) for q in(l.coords[0],l.coords[-1]))<r+1]; return bool(ends) and sum(ends)*2>=len(ends)
+def stand(c,r):
+    at,back,paved,ok=drawn.ground(c,r+FAR+6); ok&=(back>=KERB)&(paved>=.1); B,G,T=bridges.cover(); pts=shapely.points(at); i,k=T.query(pts,predicate="intersects"); ok[i]=False
+    if len(i) and lifted(c,r):
+        rim=np.zeros(len(at)); road=kerbs.road(shapely.Point(c).buffer(r+FAR+6),False,True); high=np.full(len(at),-1e9)
+        for a in np.unique(k):
+            m=i[k==a]; z=float(np.median(B[a]["grid"]["z"])); m=m[z>high[m]]; high[m]=z; rim[m]=shapely.distance(G[a].boundary,pts[m])
+        on=high>-1e9; ok[on]=(rim[on]>=EDGE)&(rim[on]<=STRIP-KERB)&(shapely.distance(road,pts[on])>=0.05); back=np.where(on,STRIP-rim,back)
+    return at[ok],back[ok]
 def plan(net,k):
     c,r,A=arms(net,k); axis=net["lights"][k][3]; poles=[]; beams=[]; heads=[]
     if not A: return poles,beams,heads
-    area=shapely.Point(c).buffer(r+24); road=kerbs.road(area,False); shut=kerbs.union(kerbs.houses(area)); track=kerbs.tracks(area)
-    for g in(road,shut,track): shapely.prepare(g)
-    def pole(ideal,short,reach=7.,join=JOIN):
+    area=shapely.Point(c).buffer(r+FAR+8); shut=kerbs.union(kerbs.houses(area)); track=kerbs.tracks(area); at,back=stand(c,r); pts=shapely.points(at); free=(shapely.distance(shut,pts)>=WALL)&(shapely.distance(track,pts)>=TRACK); at,back=at[free],back[free]
+    def snap(ideal,reach,beyond):
+        far=np.hypot(*(at-ideal).T); good=far<=reach
+        if beyond is not None: good&=(at-beyond[0])@beyond[1]>=beyond[2]
+        if not good.any(): return None
+        cost=far+1.2*np.maximum(0,back-KERB-.5); cost[~good]=1e9; return at[int(cost.argmin())]
+    def pole(ideal,short,reach=7.,join=JOIN,beyond=None):
         if poles:
             d=[math.dist(p[:2],ideal) for p in poles]; j=int(np.argmin(d))
             if d[j]<join: poles[j][2]=min(poles[j][2],short); return j
-        at=kerbs.snap(np.array(ideal),reach,road,shut,track)
+        at=next((q for far in(reach,FAR) if (q:=snap(np.array(ideal),far,beyond)) is not None),None)
         if at is None: return None
         d=[math.dist(p[:2],at) for p in poles]
         if d and min(d)<JOIN: j=int(np.argmin(d)); poles[j][2]=min(poles[j][2],short); return j
@@ -41,18 +58,21 @@ def plan(net,k):
             if not long: heads.append([j,.34,turn if off>0 else turn+math.pi,4.6,face,ph,0])
         s=pole(mid+h*(far+1.2)+right*(left-1.),1)
         if s is not None and s!=j: heads.append([s,.34,math.atan2(-right[1],-right[0]),4.4,math.atan2(-h[1],-h[0]),ph,0])
+    pairs=set()
     for a in A:
         u=a["u"]; side=np.array([-u[1],u[0]]); near=max([0]+[b["half"]/max(.45,abs(b["u"]@side)) for b in A if abs(b["u"]@side)>.45]); ends=[]
-        for s in(1,-1): ends.append(pole(a["at"]+u*(near+1.6)+side*s*(a["half"]+1.),2,6.,6.))
-        if None in ends or ends[0]==ends[1]: continue
+        for s in(1,-1): ends.append(pole(a["at"]+u*(near+1.6)+side*s*(a["half"]+1.),2,6.,6.,(a["at"],side*s,a["half"]-1.5)))
+        if None in ends or ends[0]==ends[1] or frozenset(ends) in pairs: continue
+        pairs.add(frozenset(ends))
         ph=phase(axis,side)
         for m,o in(ends,ends[::-1]):
             d=np.array(poles[o][:2])-poles[m][:2]; face=math.atan2(d[1],d[0]); heads.append([m,.27,face+math.pi/2*(1 if len(heads)%2 else -1),2.75,face,ph,1])
     return poles,beams,heads
+def deck(x,y): up=bridges.top(x,y); return [] if up is None else [round(float(up[0])+.06,2)]
 def signals():
     net=json.loads(drives()); P=[]; B=[]; H=[]
     for k in range(len(net["lights"])):
-        p,b,h=plan(net,k); n=len(P); P+=[[round(float(x),2),round(float(y),2),s] for x,y,s in p]; B+=[[n+j,round(t%math.tau,3),round(l,2)] for j,t,l in b]; H+=[[n+j,round(float(o),2),round(t%math.tau,3),z,round(f%math.tau,3),k,ph,kind] for j,o,t,z,f,ph,kind in h]
+        p,b,h=plan(net,k); n=len(P); P+=[[round(float(x),2),round(float(y),2),s]+deck(x,y) for x,y,s in p]; B+=[[n+j,round(t%math.tau,3),round(l,2)] for j,t,l in b]; H+=[[n+j,round(float(o),2),round(t%math.tau,3),z,round(f%math.tau,3),k,ph,kind] for j,o,t,z,f,ph,kind in h]
     return {"poles":P,"beams":B,"heads":H}
 if __name__=="__main__":
     s=signals(); print({k:len(v) for k,v in s.items()},"pole sizes",collections.Counter(p[2] for p in s["poles"]),"heads for walkers",sum(h[7] for h in s["heads"]))
