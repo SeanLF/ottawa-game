@@ -96,7 +96,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     return away;
   };
   const step = (dt: number): void => {
-    const on = layers().buses, state = `${me.dream} ${live()} ${live() ? "" : world.get().hour}`;
+    const on = layers().transit && !me.dream, state = `${me.dream} ${live()} ${live() ? "" : world.get().hour}`;
     frame += 1;
     for (const c of coaches.values()) c.begin();
     beam.count = 0;
