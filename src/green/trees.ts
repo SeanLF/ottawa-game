@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CELL, HALF, patch, sunWay, uni } from "../core";
 import { FRAMES, KINDS, type Kind, type Shape } from "./kinds";
 
-const ROW = 8, NEAR = [31, 34], FAR = [98, 104], CAST = 60;
+const ROW = 8, NEAR = [30, 32, 34], FAR = [96, 100, 104], CAST = 60;
 const BARK: Record<Kind, string> = { maple: "oak", oak: "oak", linden: "willow", locust: "willow", elm: "oak", birch: "birch", spruce: "pine", willow: "willow", bloom: "willow" };
 const shapes = new Map<Kind, Shape>();
 export interface Grove { rows: Float32Array; type: Uint8Array; count: number; x: number; y: number; z: number }
@@ -89,15 +89,16 @@ uniform highp sampler2DArray page; uniform highp sampler2DArray way; varying vec
 vec4 leafy(highp sampler2DArray t, vec2 at, vec2 cell) { vec2 q = clamp(at, 0.004, 0.996); return textureGrad(t, vec3((cell + q) / ${FRAMES.toFixed(1)}, vType), dFdx(at) / ${FRAMES.toFixed(1)}, dFdy(at) / ${FRAMES.toFixed(1)}); }
 vec4 three3(highp sampler2DArray t) { return leafy(t, vAt0, vCell) * vPart.x + leafy(t, vAt1, vCell + (vTurn > 0.5 ? vec2(1, 0) : vec2(0, 1))) * vPart.y + leafy(t, vAt2, vCell + 1.0) * vPart.z; }
 #endif
-void thin() { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (n < smoothstep(FADE_OUT.x, FADE_OUT.y, vFar) || n >= smoothstep(FADE_IN.x, FADE_IN.y, vFar) + 0.0001) discard; }
+float kept() { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), f = min(1.0 - smoothstep(FADE_OUT.x, FADE_OUT.y, vFar), smoothstep(FADE_IN.x, FADE_IN.y, vFar)); return f >= 1.0 ? 1.0 : clamp(f * 1.25 + (n - 0.5) * 0.25 - 0.125, 0.0, 1.0); }
 vec3 dye(vec3 c) {
   float l = dot(c, vec3(0.3, 0.6, 0.1)); vec3 base = vType < 0.5 ? vec3(0.80, 0.82, 0.95) : vType < 1.5 ? vec3(0.98, 0.95, 0.80) : vType < 2.5 ? vec3(1.10, 1.02, 0.95) : vType < 3.5 ? vec3(0.95, 1.0, 0.80) : vType < 4.5 ? vec3(1.0, 0.95, 0.72) : vType < 5.5 ? vec3(0.78, 0.86, 0.72) : vType < 6.5 ? vec3(0.62, 0.78, 0.92) : vType < 7.5 ? vec3(0.80, 0.98, 0.95) : vec3(1.0, 1.0, 1.0);
   c = mix(vec3(l), c, 0.74) * base * mix(vec3(0.74, 0.86, 0.80), vec3(1.16, 1.06, 0.84), vTone);
   bool turns = vWarm < 0.10 && (vType < 0.5 || (vType > 4.5 && vType < 5.5)); return turns ? l * (vTone < 0.45 ? vec3(2.0, 0.92, 0.28) : vec3(1.8, 1.32, 0.34)) : c;
 }`;
+const fade = "diffuseColor.a *= kept(); if (diffuseColor.a <= 0.0) discard;";
 const shine = (dim: string) => `
-{ float back = saturate(dot(-normal, directLight.direction)) * 0.55 + 0.12, glow = pow(saturate(dot(-geometryViewDir, directLight.direction)), 4.0) * 0.5; reflectedLight.directDiffuse *= ${dim}; reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.15, 0.17, 0.19); reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * vec3(1.15, 1.1, 0.45) * (back + glow) * 0.32 * ${dim}; }`;
-const range = (from: number[] | null, to: number[] | null) => ({ FADE_IN: from ? `vec2(${from.map((v) => v.toFixed(1))})` : "vec2(-2.0, -1.0)", FADE_OUT: to ? `vec2(${to.map((v) => v.toFixed(1))})` : "vec2(1e6, 2e6)" });
+{ float back = saturate(dot(-normal, directLight.direction)) * 0.55 + 0.14, glow = pow(saturate(dot(-geometryViewDir, directLight.direction)), 4.0) * 0.6; vec3 through = mix(directLight.color, directionalLights[0].color, 0.45); reflectedLight.directDiffuse *= ${dim}; reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.17, 0.20, 0.21); reflectedLight.directDiffuse += through * diffuseColor.rgb * vec3(1.1, 1.1, 0.5) * (back + glow) * 0.36 * ${dim}; }`;
+const range = (from: number[] | null, to: number[] | null) => ({ FADE_IN: from ? `vec2(${from[0].toFixed(1)}, ${from[1].toFixed(1)})` : "vec2(-2.0, -1.0)", FADE_OUT: to ? `vec2(${to[1].toFixed(1)}, ${to[2].toFixed(1)})` : "vec2(1e6, 2e6)" });
 
 const loader = new THREE.TextureLoader().setPath("/trees/");
 const picture = async (file: string, colour: boolean) => { const t = await loader.loadAsync(file); t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.flipY = true; return t; };
@@ -172,8 +173,8 @@ const build = async (scene: THREE.Scene): Promise<Beds> => {
     shapes.set(kind, sizes[kind]);
     const [thing, leaf, clump, bark, rough] = await Promise.all([gltf.loadAsync(`/trees/${kind}.glb`), picture(`${kind}-leaf.webp`, true), picture(`${kind}-clump.webp`, true), picture(`bark-${BARK[kind]}-color.webp`, true), picture(`bark-${BARK[kind]}-normal.webp`, false)]), part = (name: string) => plain(thing.scene.getObjectByName(name) as THREE.Mesh);
     for (const t of [bark, rough]) t.repeat.set(2, 1);
-    const leaves = (map: THREE.Texture, from: number[] | null, to: number[] | null, key: string) => { const m = patch(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: 0.42, alphaToCoverage: true }), `leaf-${key}`, head, body, tail, { map_fragment: `thin(); ${soft.map_fragment} diffuseColor.rgb = dye(diffuseColor.rgb) * (0.30 + 0.70 * vOpen);`, normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;", lights_fragment_begin: shine("1.0") }); m.defines = { ...m.defines, LEAF: 1, ...range(from, to) }; return m; };
-    const wood = (from: number[] | null, to: number[] | null, key: string) => { const m = patch(new THREE.MeshLambertMaterial({ map: bark, normalMap: rough }), `wood-${key}`, head, body, tail, { map_fragment: "thin(); diffuseColor.rgb *= 0.8;" }); m.defines = { ...m.defines, ...range(from, to) }; return m; };
+    const leaves = (map: THREE.Texture, from: number[] | null, to: number[] | null, key: string) => { const m = patch(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: 0.42, alphaToCoverage: true }), `leaf-${key}`, head, body, tail, { map_fragment: `${soft.map_fragment} diffuseColor.rgb = dye(diffuseColor.rgb) * (0.30 + 0.70 * vOpen);`, normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;", alphatest_fragment: fade, lights_fragment_begin: shine("1.0") }); m.defines = { ...m.defines, LEAF: 1, ...range(from, to) }; return m; };
+    const wood = (from: number[] | null, to: number[] | null, key: string) => { const m = patch(new THREE.MeshLambertMaterial({ map: bark, normalMap: rough }), `wood-${key}`, head, body, tail, { map_fragment: "if (kept() < 0.5) discard; diffuseColor.rgb *= 0.8;" }); m.defines = { ...m.defines, ...range(from, to) }; return m; };
     const shadeLeaf = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: clump, alphaTest: 0.4, side: THREE.DoubleSide }), "leaf-shade", head, body, tail, soft), shadeWood = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), "wood-shade", head, body, tail, {});
     shadeLeaf.defines = { LEAF: 1, DARK: 1, ...range(null, null) };
     shadeWood.defines = { DARK: 1, ...range(null, null) };
@@ -184,8 +185,9 @@ const build = async (scene: THREE.Scene): Promise<Beds> => {
   }));
   const card = new THREE.PlaneGeometry(2, 2), more = { page: { value: page }, way: { value: way }, ball: { value: KINDS.map((k) => sizes[k].ball) } };
   const flat = patch(new THREE.MeshLambertMaterial({ alphaTest: 0.45, alphaToCoverage: true, side: THREE.DoubleSide }), "tree-flat", flatHead, flatBody, tail, {
-    map_fragment: `thin(); vec4 way4 = three3(way); diffuseColor.a = way4.b * 1.08; vec3 sheet = three3(page).rgb; float green = smoothstep(-0.004, 0.02, sheet.g - sheet.r); diffuseColor.rgb = mix(sheet * 0.8, dye(sheet), green);`,
+    map_fragment: `vec4 way4 = three3(way); diffuseColor.a = way4.b * 1.08; vec3 sheet = three3(page).rgb; float green = smoothstep(-0.004, 0.02, sheet.g - sheet.r); diffuseColor.rgb = mix(sheet * 0.8, dye(sheet), green);`,
     normal_fragment_begin: "vec2 nn = (way4.rg - 0.502) * 2.0; normal = normalize(vSide * nn.x + vUp * nn.y + vOut * sqrt(max(0.04, 1.0 - dot(nn, nn)))); nonPerturbedNormal = normal;",
+    alphatest_fragment: fade,
     lights_fragment_begin: shine("0.8"),
   }, more);
   flat.defines = { ...flat.defines, FLAT: 1, ...range(FAR, null) };
@@ -220,8 +222,8 @@ export const forest = (scene: THREE.Scene, camera: THREE.PerspectiveCamera, grov
         ball.center.set(x, rows[s + 2] + high * 0.5, -y);
         ball.radius = high * 0.95;
         if (view.intersectsSphere(ball)) {
-          if (d < NEAR[1]) close.push({ d, kind, rows, k, wide });
-          if (d > NEAR[0] && d < FAR[1]) middle[kind].add(rows, k, wide);
+          if (d < NEAR[2]) close.push({ d, kind, rows, k, wide });
+          if (d > NEAR[0] && d < FAR[2]) middle[kind].add(rows, k, wide);
           if (d > FAR[0]) far.add(rows, k, wide);
         }
       }

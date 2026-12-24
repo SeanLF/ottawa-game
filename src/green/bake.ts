@@ -15,17 +15,17 @@ const recipes: Record<Kind, Recipe> = {
   maple: {
     preset: "Ash Medium", bark: "oak", cards: 190, big: 1.14,
     twig: { file: `${raw}/maple.webp`, pairs: 5, long: 0.19, angle: 0.95, leaves: [[37, 20, 285, 280, 128, 275], [338, 20, 545, 275, 447, 272], [40, 295, 268, 590, 168, 588], [358, 295, 545, 585, 427, 580]] },
-    edit: ({ branch, leaves }) => { Object.assign(branch, { children: levels(11, 6, 3), angle: after(56, 50, 46), start: after(0.28, 0.2, 0), length: levels(27, 20, 9, 4.5), sections: levels(10, 6, 4, 2), segments: levels(10, 5, 3, 3) }); branch.force.strength = 0.014; branch.radius[0] = 1.35; Object.assign(leaves, { count: 8, size: 3, sizeVariance: 0.35, angle: 55 }); },
+    edit: ({ branch, leaves }) => { Object.assign(branch, { children: levels(11, 6, 3), angle: after(54, 50, 46), start: after(0.4, 0.2, 0), length: levels(29, 20, 9, 4.5), sections: levels(10, 6, 4, 2), segments: levels(10, 5, 3, 3) }); branch.force.strength = 0.014; branch.radius[0] = 1.35; Object.assign(leaves, { count: 8, size: 3, sizeVariance: 0.35, angle: 55 }); },
   },
   oak: {
     preset: "Oak Medium", bark: "oak", cards: 200, big: 1.14,
     twig: { file: `${assets}/leaves/oak_color.png` },
-    edit: ({ branch, leaves }) => { Object.assign(branch, { children: levels(9, 6, 3), angle: after(66, 52, 42), start: after(0.42, 0.15, 0), length: levels(21, 20, 10, 6), gnarliness: levels(0.05, 0.18, 0.16, 0.09) }); branch.force.strength = 0.012; branch.segments[0] = 10; Object.assign(leaves, { count: 10, size: 3.2, sizeVariance: 0.4 }); },
+    edit: ({ branch, leaves }) => { Object.assign(branch, { children: levels(9, 6, 3), angle: after(66, 52, 42), start: after(0.5, 0.15, 0), length: levels(22, 20, 10, 6), gnarliness: levels(0.05, 0.18, 0.16, 0.09) }); branch.force.strength = 0.012; branch.segments[0] = 10; Object.assign(leaves, { count: 10, size: 3.2, sizeVariance: 0.4 }); },
   },
   linden: {
     preset: "Ash Medium", bark: "willow", cards: 190, big: 1.10,
     twig: { file: `${raw}/linden.webp`, pairs: 6, long: 0.155, angle: 0.95, leaves: ovate },
-    edit: ({ branch, leaves }) => { Object.assign(branch, { children: levels(24, 5, 2), angle: after(58, 46, 40), start: after(0.2, 0.15, 0), length: levels(38, 13, 8, 4), sections: levels(12, 5, 3, 2), segments: levels(10, 4, 3, 3), gnarliness: levels(0.03, 0.12, 0.12, 0.05) }); branch.force.strength = 0.012; branch.radius[0] = 1.25; Object.assign(leaves, { count: 7, size: 2.7, sizeVariance: 0.3, angle: 50 }); },
+    edit: ({ branch, leaves }) => { Object.assign(branch, { children: levels(24, 5, 2), angle: after(56, 46, 40), start: after(0.3, 0.15, 0), length: levels(38, 13, 8, 4), sections: levels(12, 5, 3, 2), segments: levels(10, 4, 3, 3), gnarliness: levels(0.03, 0.12, 0.12, 0.05) }); branch.force.strength = 0.012; branch.radius[0] = 1.25; Object.assign(leaves, { count: 7, size: 2.7, sizeVariance: 0.3, angle: 50 }); },
   },
   locust: {
     preset: "Ash Small", bark: "willow", cards: 150, big: 1.10,
@@ -55,7 +55,7 @@ const recipes: Record<Kind, Recipe> = {
   bloom: {
     preset: "Ash Small", bark: "willow", cards: 140, big: 1.10,
     twig: { file: `${raw}/linden.webp`, pairs: 6, long: 0.155, angle: 0.95, blossom: 46, leaves: ovate },
-    edit: ({ branch, leaves }) => { Object.assign(branch, { levels: 3, children: levels(8, 5, 3), angle: after(52, 46, 44), start: after(0.4, 0.2, 0), length: levels(12, 14, 7, 4), sections: levels(6, 5, 3, 2), segments: levels(8, 4, 3, 3) }); branch.force.strength = 0.01; Object.assign(leaves, { count: 8, size: 2.9, sizeVariance: 0.35, angle: 50 }); },
+    edit: ({ branch, leaves }) => { Object.assign(branch, { levels: 3, children: levels(8, 5, 3), angle: after(52, 46, 44), start: after(0.6, 0.2, 0), length: levels(14, 13, 7, 4), sections: levels(6, 5, 3, 2), segments: levels(8, 4, 3, 3) }); branch.force.strength = 0.01; Object.assign(leaves, { count: 8, size: 2.9, sizeVariance: 0.35, angle: 50 }); },
   },
 };
 
