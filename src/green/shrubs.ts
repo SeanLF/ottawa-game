@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { HALF, patch, uni } from "../core";
 import { Bed, hash, parted, parting, ROW, season, shine, thinned, world } from "./common";
-import { lean, seat, steep, unlean } from "./ground";
+import { across, type Front, lean, seat, steep, unlean } from "./ground";
 import { KINDS } from "./kinds";
 import type { Sod } from "./low";
 import { TILES, type Tile, tiles } from "./tiles";
@@ -15,12 +15,12 @@ export const guests = new Set<Plot>();
 const row = (s: Spot, born: number) => [s.x, s.y, s.z, s.high, s.wide, lean(-(s.turn ?? 0), s.gx ?? 0, s.gy ?? 0), at(s.kind) + (s.only === "solarpunk" ? 16 : s.only === "today" ? 32 : 0) + Math.min(0.99, (s.deep ?? s.wide) / 8), born];
 export const plotOf = (x: number, y: number, spots: Spot[], born = 0): Plot => ({ x, y, count: spots.length, rows: new Float32Array(spots.flatMap((s) => row(s, born))) });
 
-export const parse = (code: string, born: number, x0: number, y0: number, sod: Sod): { plot: Plot; trees: number[]; sort: number[] } => {
-  const bytes = Uint8Array.from(atob(code), (c) => c.charCodeAt(0)), many = Math.floor(bytes.length / BYTES), view = new DataView(bytes.buffer), rows = new Float32Array(many * ROW), trees: number[] = [], sort: number[] = [];
+export const parse = (code: string, born: number, x0: number, y0: number, sod: Sod, fronts: readonly Front[] = []): { plot: Plot; trees: number[]; sort: number[] } => {
+  const bytes = Uint8Array.from(atob(code), (c) => c.charCodeAt(0)), many = Math.floor(bytes.length / BYTES), view = new DataView(bytes.buffer), rows = new Float32Array(many * ROW), trees: number[] = [], sort: number[] = [], covers = across(fronts);
   let used = 0;
   for (let k = 0; k < many; k += 1) {
     const o = k * BYTES, u = view.getUint16(o, true) / 512, v = view.getUint16(o + 2, true) / 512, high = bytes[o + 4] / 28, wide = bytes[o + 5] / 24, deep = bytes[o + 6] / 24, turn = bytes[o + 7] / 256 * Math.PI * 2, kind = bytes[o + 8] & 31, when = bytes[o + 8] >> 5, x = x0 + u, y = y0 + v, tree = kind === at("sapling") || kind === at("willow"), sit = seat(sod, u, v, tree ? 0.3 : wide * 0.45), ground = sit.z;
-    if (steep(sit)) continue;
+    if (steep(sit) || (kind === at("climber") && covers(x, y, wide))) continue;
     if (tree) { trees.push(x, y, ground, high, wide, when === DREAM ? 1 : 0); sort.push(KINDS.indexOf(kind === at("willow") ? "willow" : YOUNG[Math.floor(hash(x * 1.9, y * 2.7) * YOUNG.length)]) + 1); continue; }
     rows.set([x, y, ground, high, wide, lean(-turn, sit.gx, sit.gy), kind + when * 16 + Math.min(0.99, deep / 8), born], used * ROW);
     used += 1;
@@ -99,10 +99,15 @@ const tuft = () => {
   return s.done();
 };
 const panel = () => {
-  const s = new Shape(), r = lots(91);
-  for (let k = 0; k < 46; k += 1) {
-    const h = Math.pow((k + 0.5) / 46, 1.15), x = ((k * 0.618) % 1 - 0.5) * (1 - 0.55 * h * h) * 0.9, a = (r() - 0.5) * 2.4, tilt = (r() - 0.5) * 0.35, side = new THREE.Vector3(Math.cos(a), Math.sin(a) * 0.55, tilt), up = new THREE.Vector3(-Math.sin(a), Math.cos(a) * 0.55, 0.12);
-    s.card(new THREE.Vector3(x, 0.06 + h * 0.88, 0.15 + 0.7 * r()), side.multiplyScalar(0.13), up.multiplyScalar(0.13), new THREE.Vector3(0, 0.25, 1).normalize(), () => 0.62 + 0.4 * r(), 0.2, r());
+  const s = new Shape(), r = lots(91), out = new THREE.Vector3(0, 0.25, 1).normalize(), tops = Array.from({ length: 7 }, (_, k) => 0.66 + 0.32 * r() - 0.04 * Math.abs(k - 3)), along = (k: number, h: number) => (k - 3) / 3 * (0.05 + 0.40 * Math.sqrt(h / tops[k]) * (1 - 0.45 * h * h)) + 0.03 * Math.sin(h * 11 + k * 1.7);
+  for (let k = 0; k < 7; k += 1) {
+    const top = tops[k], o = s.spot.length / 3;
+    for (let j = 0; j <= 5; j += 1) { const h = j / 5 * top, x = along(k, h); for (const e of [-1, 1]) s.corner(new THREE.Vector3(x, h, 0.12), out, e, j / 5, [STEM, 0.8, 0, 0]); }
+    for (let j = 0; j < 5; j += 1) s.index.push(o + j * 2, o + j * 2 + 1, o + j * 2 + 2, o + j * 2 + 1, o + j * 2 + 3, o + j * 2 + 2);
+  }
+  for (let k = 0; k < 77; k += 1) {
+    const own = k % 7, h = tops[own] * (Math.floor(k / 7) + 0.25 + 0.6 * r()) / 11, x = along(own, h) + (r() - 0.5) * 0.12, a = (r() - 0.5) * 2.4, tilt = (r() - 0.5) * 0.35, side = new THREE.Vector3(Math.cos(a), Math.sin(a) * 0.55, tilt), up = new THREE.Vector3(-Math.sin(a), Math.cos(a) * 0.55, 0.12);
+    s.card(new THREE.Vector3(x, h, 0.15 + 0.7 * r()), side.multiplyScalar(0.115), up.multiplyScalar(0.115), out, () => 0.62 + 0.4 * r(), 0.2, r());
   }
   return s.done();
 };
