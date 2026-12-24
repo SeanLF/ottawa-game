@@ -6,7 +6,7 @@ import { gait, type Name, pace } from "./gait.ts";
 import type { Player } from "./player";
 import { rows } from "./move.ts";
 
-interface About { id: string; bones: number; frames: number; acts: Record<string, Act> }
+interface About { id: string; bones: number; frames: number; acts: Record<string, Act>; board: { first: number; leans: number; rushes: number } }
 const PERSON = "Male_Adult_08", NEAR = 1.0, HOVER = rows.board.hover, LONG = 1.18, WIDE = 0.34, THICK = 0.05;
 const deck = (floor: THREE.IUniform<number>): THREE.Group => {
   const line = new THREE.Shape(), a = LONG / 2 - WIDE / 2, r = WIDE / 2, whole = new THREE.Group();
@@ -27,17 +27,20 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   const get = <T>(path: string): Promise<T> => fetch(path).then((r) => { if (!r.ok) throw new Error(`${path} ${r.status}`); return r.json(); });
   const about = await get<About>("/models/folk/me.json"), floor = { value: 0 };
   const [me, bike] = await Promise.all([figure(about.id, about.bones, about.frames, floor), cycle(scene, PERSON)]), board = deck(floor), all = new THREE.Group(), g = gait(), acts = about.acts as Record<Name, Act>;
-  const turn = new THREE.Quaternion(), tip = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), along = new THREE.Vector3(0, 0, 1), across = new THREE.Vector3(1, 0, 0), stand = (f: Figure | THREE.Group, on: boolean) => { ("whole" in f ? f.whole : f).visible = on; };
+  const turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), stand = (f: Figure | THREE.Group, on: boolean) => { ("whole" in f ? f.whole : f).visible = on; };
   all.name = "me";
   all.visible = false;
   all.add(me.whole, board);
   scene.add(all);
+  const { first, leans, rushes } = about.board, within = (v: number, most: number) => Math.max(0, Math.min(most, (v + 1) / 2 * most));
+  let rush = 0, was = 0;
   return (dt: number, outside: boolean): void => {
     const p = player.pose();
     all.visible = outside && p.known && p.far > NEAR;
     const onBike = p.ride === "bike", onBoard = p.ride === "board";
     bike(dt, all.visible && onBike ? p : null);
-    pace(g, acts, p.speed, onBoard, p.high && !p.ride, dt);
+    pace(g, acts, p.speed, p.high || onBoard, dt);
+    if (dt) { rush += (Math.max(-1, Math.min(1, (p.ahead - was) / dt / rows.board.push)) - rush) * (1 - Math.exp(-5 * dt)); was = p.ahead; }
     if (!all.visible) return;
     stand(me.whole, !onBike);
     stand(board, onBoard);
@@ -45,8 +48,13 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     floor.value = p.z;
     all.position.set(p.x, p.z + hover, -p.y);
     turn.setFromAxisAngle(up, p.face + (onBoard ? 0 : Math.PI / 2));
-    all.quaternion.copy(turn).multiply(tip.setFromAxisAngle(onBoard ? across : along, p.lean));
+    all.quaternion.copy(turn);
     me.whole.position.y = onBoard ? THICK + 0.012 : 0;
+    if (onBoard) {
+      const t = uni.uT.value, lean = within(p.lean / rows.board.lean + Math.sin(t * 0.9) * 0.06, leans - 1), push = within(rush + Math.sin(t * 0.55 + 1) * 0.08, rushes - 1), low = Math.min(rushes - 2, Math.floor(push));
+      me.play([first + low * leans, leans, 0, 0], lean, [first + (low + 1) * leans, leans, 0, 0], lean, push - low);
+      return;
+    }
     me.play(acts[g.now], g.at[g.now], acts[g.old], g.at[g.old], g.mix * g.mix * (3 - 2 * g.mix));
   };
 };
