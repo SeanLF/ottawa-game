@@ -42,7 +42,7 @@ Not at once, or not at all:
     traffic kinds, paints, teams and turn count for the next car, bicycle or plough, not for one already on the road
     traffic.ploughs.gangs goes up to 2: the page makes room for two when it opens
     words (names of months, seasons), rows added to a table, and every number in the code need the file and a reload
-    a number changed in the json files themselves reaches this door when it is started again
+    a number changed in the json files themselves reaches the door when it starts again, which node --watch does by itself
 
 Models:
 ${shelf ? `    ${Object.keys(shelf).join(" ")}` : `    the door at ${door} does not answer; start it to see them`}`;
