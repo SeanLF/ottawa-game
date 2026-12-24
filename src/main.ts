@@ -28,6 +28,7 @@ import { hands } from "./player/hands";
 import { player } from "./player/player";
 import { report } from "./report";
 import { shell } from "./shell/shell";
+import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
 import { shade } from "./shade";
 import { begin, judge } from "./sharp";
@@ -96,7 +97,9 @@ const pointer = hands(canvas, { stride: walker.stride, tap: (x, y) => {
   const room = walker.indoors(), h = room ? room.hit(x, y) : hit(x, y);
   if (h) { walker.visit(h); aim = h; (room?.pin ?? pin).press(); }
 } });
-tell.start({ canvas, camera, things: put, pointer, hit: (x, y) => { const room = walker.indoors(); return room ? room.hit(x, y) : hit(x, y); }, around: () => blocks.values(), street: () => street });
+tell.start({ canvas, camera, things: put, pointer, hit: (x, y) => { const room = walker.indoors(); return room ? room.hit(x, y) : hit(x, y); }, around: () => blocks.values(), street: (x, y) => streetAt(roads, x, y),
+  called: (own) => put.books.called(own) || (marks.list.find((m) => m.own.includes(own))?.name ?? ""), room: (x, y, z) => { const room = walker.indoors(); return room ? room.called(x, y, z) : null; },
+  bodies: () => bodiesOf(wheels.now?.rides ?? [], buses.now?.rides ?? [], crowd.now?.people ?? [], (x, y) => deckAt(x, y) ?? land.height(x, y) ?? 0) });
 const point = (dt: number): void => {
   const room = walker.indoors(), trip = walker.trip(), mark = room?.pin ?? pin, at = pointer();
   if (trip && aim) { mark.show(dt, aim, Math.min(1, (1 - trip.t) * 3)); return; }
