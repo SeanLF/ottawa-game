@@ -5,6 +5,7 @@ import type { World } from "../chrome";
 import { layered } from "../controls";
 import { keyOn } from "../controls/family.ts";
 import { Cue, Cues, Keys, PadGlyph, Sf } from "./glyphs";
+import { Levels } from "./levels";
 import { type MiniMap, sized } from "./map";
 import { registry } from "./parts";
 import type { Lesson } from "./lesson";
@@ -68,6 +69,7 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
       <div ref={(e) => { e?.append(chart.element); }} className="contents" />
       {large && pad && <span className="pointer-events-none absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full border-4 border-ring text-ring shadow-[0_0_0_2px_#fff,inset_0_0_0_2px_#fff,0_3px_10px_#0005]"><Sf name="plus" className="size-4.5" /></span>}
       {large && pad && <Cues actions={["pan", "zoom", "choose", "close"]} className="pointer-events-none absolute bottom-2 left-1/2 flex w-max -translate-x-1/2 gap-4 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium shadow-lift" />}
+      <Levels className="absolute right-1.75 bottom-1.75" />
       {held && (
         <div className="absolute bottom-1.75 left-1.75 flex items-center gap-1">
           <Tip says="Back to me" action="home" side="top"><Button variant="pill" size="corner" aria-label="Back to me" onClick={chart.home} className="text-ring"><Sf name="location.fill" className="size-4" /></Button></Tip>
