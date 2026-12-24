@@ -46,8 +46,10 @@ class Taken:
         n=int(reach//4)+1; a,b=int(x//4),int(y//4); return [q[:3] for u in range(a-n,a+n+1) for v in range(b-n,b+n+1) for q in self.cells.get((u,v),()) if not city or not q[3] or q[3]==city]
     def any(self,x,y,reach,names,city):
         n=int(reach//50)+1; a,b=int(x//50),int(y//50); return any((not city or not q[2] or q[2]==city) and math.hypot(q[0]-x,q[1]-y)<reach for m in names for u in range(a-n,a+n+1) for v in range(b-n,b+n+1) for q in self.far.get((m,u,v),()))
+def outline(kind,big=1.):
+    most=big*max(1.,kind.get("size",[1,1])[1]); return [[a*big,b*big,r*big] for a,b,r in kind.get("foot",[[0,0,kind["room"]]])]+[[a*most,b*most,r*most] for a,b,r in kind["solid"]]
 def feet(kind,face,big=1.):
-    ox,oy=math.cos(face),math.sin(face); return [(ox*a-oy*b,oy*a+ox*b,r) for a,b,r in [[a*big,b*big,r*big] for a,b,r in kind.get("foot",[[0,0,kind["room"]]])]]
+    ox,oy=math.cos(face),math.sin(face); return [(ox*a-oy*b,oy*a+ox*b,r) for a,b,r in outline(kind,big)]
 def room(pts,kind,taken,x,y,reach,face=0.,big=1.):
     ok=np.ones(len(pts),bool)
     for dx,dy,r in feet(kind,face,big):
@@ -160,7 +162,8 @@ def mapped(kinds,taken,rows,only=None):
                 if kind.get("flat") and drawn.slope(*at)>STEEP: lost[kind["name"]]+=1; continue
                 if lamp and far.lamp(kind,*at): lost[kind["name"]]+=1; continue
                 if lamp: far.add(at)
-                put(kind,*at,facing(kind,tags,*at,sd),(sd+n*17)%9973,taken,rows,None,big,words)
+                face=facing(kind,tags,*at,sd); face=face if room(np.array([at]),kind,taken,*at,1.,face,max(1.,big))[0] else facing(kind,tags,x,y,sd)
+                put(kind,*at,face,(sd+n*17)%9973,taken,rows,None,big,words)
     return seen,lost,high
 def kinds(): return json.loads((HERE/"kinds.json").read_text())
 def doors():

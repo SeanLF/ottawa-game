@@ -76,7 +76,7 @@ def lamps(kinds,taken,rows,E,box):
         for k in range(0 if side>0 else 3,len(s),6):
             if np.isnan(far[k]): continue
             q=p[k]+n[k]*(far[k]+.3)
-            if taken.any(*q,13,["lamp_low"],2) or (box is not None and not box.contains(shapely.Point(q))): continue
+            if taken.any(*q,13+11*min(1,max(0,(math.hypot(*q)-700)/900)),["lamp_low"],2) or (box is not None and not box.contains(shapely.Point(q))): continue
             at=place.settle(*q,{**c,"reach":1.6},taken)
             if at: place.put(c,*at,math.atan2(-n[k][1],-n[k][0]),place.seed(round(q[0]),round(q[1])),taken,rows)
 def lit(kinds,taken,rows,E,box):
