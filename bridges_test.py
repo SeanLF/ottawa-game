@@ -25,6 +25,10 @@ class Supports(unittest.TestCase):
     def test_a_low_truss_gets_shorter_spans(self):
         self.assertLessEqual(np.diff(bridges.supports(self.s,np.full(len(self.s),7.))).max(),77.1)
     def test_a_bridge_without_steel_gets_none(self): self.assertEqual(bridges.supports(self.s,np.zeros(len(self.s))),[])
+class Carriage(unittest.TestCase):
+    def test_a_short_piece_that_runs_on_gets_its_carriageway(self): t={"highway":"secondary"}; q=shapely.box(0,-6,64,6); got=bridges.carriage(q,[(shapely.LineString([(0,0),(60,0)]),t)],[{"on":(shapely.LineString([(60,0),(64,0)]),t)}]); self.assertEqual([round(s.length) for s,_ in got],[60,4])
+    def test_a_street_that_only_touches_the_edge_gets_none(self): self.assertEqual(bridges.carriage(shapely.box(0,-6,60,6),[(shapely.LineString([(58,9),(63,2)]),{"highway":"secondary"})],[]),[])
+
 class Joined(unittest.TestCase):
     def test_a_street_cut_into_short_lines_counts_as_one(self): got=list(bridges.joined([(shapely.LineString([(k*40,0),(k*40+40,0)]),{"highway":"secondary","name":"West" if k<2 else "East"}) for k in range(3)])); self.assertEqual([round(l.length) for l,_ in got],[120])
     def test_two_carriageways_stay_two(self): t={"highway":"motorway","name":"H"}; self.assertEqual(len(list(bridges.joined([(shapely.LineString([(0,y),(90,y)]),t) for y in(0,12)]))),2)

@@ -154,6 +154,9 @@ def pinned(c,q,ends):
     if not pins: return c
     pins=np.array([[x,y,h] for x,y,h,_ in pins]); miss=np.clip(pins[:,2]-at(c,pins[:,:2]),-3,3); far=np.maximum(EASE,abs(miss)/GRADE); yy,xx=np.nonzero(np.ones_like(z,bool)); p=np.c_[xx+x0+.5,yy+y0+.5]; d,k=cKDTree(pins[:,:2]).query(p,k=min(12,len(pins)),distance_upper_bound=50.); d,k=d.reshape(len(p),-1),k.reshape(len(p),-1); gone=k>=len(pins); k=np.where(gone,0,k)
     w=np.where(gone,0,1/(d+.4)**2); ease=np.where(gone,0,np.clip(1-d/far[k],0,1)); ease=ease*ease*(3-2*ease); move=(w*miss[k]).sum(1)/np.maximum(w.sum(1),1e-9)*ease.max(1); return x0,y0,z+move.reshape(z.shape),g,ok
+def carriage(q,ways,ends):
+    room=q.buffer(.5); every=[*((l,t,6.) for l,t in ways),*((*m["on"],1.) for m in ends)]
+    return [(s,t) for l,t,least in every for part in [l.intersection(room)] for s in getattr(part,"geoms",[part]) if s.geom_type=="LineString" and s.length>least]
 def decks(only=None,turn=0,of=1):
     P,T,L,Lt,W,Wt=world(); wet=shapely.STRtree(W); items,_=footprints(); ways=[(l,t) for l,t in L if bridge(t) and l.length>5]+[(l,t) for _,l,t in approaches()]
     tops=[crown(q) for q,_ in items]; mid=[None if c is None else float(np.median(c[2][c[4]])) for c in tops]; group=list(range(len(items)))
@@ -187,14 +190,11 @@ def decks(only=None,turn=0,of=1):
             for r in (q.exterior,*q.interiors):
                 b=np.array(shapely.segmentize(r,3.).coords); g.append(np.round(np.c_[b,at(c,b)],2).tolist())
             roads=[]; mine=[ways[i] for i in WT.query(q,predicate="intersects")]+[m["on"] for m in ends if m["on"][0].length>6]
-            for way,tags in mine:
-                part=way.intersection(q.buffer(.5))
-                for s in getattr(part,"geoms",[part]):
-                    if s.geom_type=="LineString" and s.length>6: b=np.array(shapely.segmentize(s,3.).coords); w,n=wide(tags); roads.append({"line":np.round(np.c_[b,at(c,b)],2).tolist(),"wide":w,"lanes":n,"way":tags["highway"]})
+            for s,tags in carriage(q,mine[:len(mine)-sum(m["on"][0].length>6 for m in ends)],ends): b=np.array(shapely.segmentize(s,3.).coords); w,n=wide(tags); roads.append({"line":np.round(np.c_[b,at(c,b)],2).tolist(),"wide":w,"lanes":n,"way":tags["highway"]})
             y,x=c[2].shape; frames=truss(q) if any(w in next((items[k][1] for k in ks if items[k][1]),"") for w in STEEL) else []; out.append({"truss":frames,"name":next((items[k][1] for k in ks if items[k][1]),""),"dry":int(not len(wet.query(q,predicate="intersects"))),"ends":[[*np.round([*m["at"],*m["way"],m["half"]],2).tolist(),m["kind"]] for m in ends],"piers":piers(q,c,mine,L,Lt,frames),"rings":g,"v":np.round(np.c_[v,z,rim],2).ravel().tolist(),"t":t.ravel().tolist(),"grid":{"x":float(c[0]),"y":float(c[1]),"n":len(range(0,x,2)),"z":np.round(c[2][::2,::2],2).ravel().tolist()},"roads":roads})
     return out
 def spans(each=map,of=1):
-    f=HERE/os.environ.get("BRIDGES","cache/bridges28.json")
+    f=HERE/os.environ.get("BRIDGES","cache/bridges29.json")
     if f.exists(): return f.read_bytes()
     d=json.dumps({"decks":[d for part in each(functools.partial(decks,None,of=of),range(of)) for d in part],"spans":json.loads((HERE/"cache/bridges3.json").read_text())},separators=(",",":")).encode(); k=HERE/f"cache/tmp_bridges_{os.getpid()}"; k.write_bytes(d); os.replace(k,f); return d
 def joined(mine):
