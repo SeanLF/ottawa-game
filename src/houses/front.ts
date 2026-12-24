@@ -74,6 +74,17 @@ const door = (s: Sink, f: Frame, u0: number, u1: number, g: number, high: number
   box(s, f, u1 - 0.24, u1 - 0.2, g + 0.85, g + 1.25, z, z + 0.06, dyed("#b8a888", "metal"));
   shopGlass(s, f, u0, u1, g, high, at);
 };
+/** The front door of a home: a panelled leaf with a light over it, so nobody looks through it into a shop. */
+const leaf = (s: Sink, f: Frame, u0: number, u1: number, g: number, high: number, at: Stand, tone: Tone) => {
+  const z = -DEEP + 0.05, top = Math.min(high - 0.3, g + 2.2), low = g + 0.12, m = (u0 + u1) / 2;
+  rect(s, f, u0, u1, low, top, z, tone);
+  rect(s, f, u0, u1, g, low, z, dim(tone, 0.6));
+  if (at.fine) for (const [a, b, c, d] of [[u0 + 0.12, m - 0.05, 0.12, 0.78], [m + 0.05, u1 - 0.12, 0.12, 0.78], [u0 + 0.12, m - 0.05, 0.92, 1.92], [m + 0.05, u1 - 0.12, 0.92, 1.92]]) box(s, f, a, b, low + c, Math.min(low + d, top - 0.1), z, z + 0.025, dim(tone, 0.88));
+  box(s, f, u1 - 0.14, u1 - 0.08, g + 0.98, g + 1.08, z, z + 0.07, dyed("#b8a888", "metal"));
+  rect(s, f, u0, u1, top, top + 0.07, z + 0.01, tone);
+  shopGlass(s, f, u0, u1, top + 0.07, high, at);
+};
+const LOW = 13;
 const shop = (s: Sink, f: Frame, unit: Unit, u0: number, u1: number, at: Stand, tall: number, wall: Tone, own: Tone, across: Tone | null) => {
   const g = at.ground, high = g + Math.min(SHOP, tall - 0.6), z = -DEEP + 0.05, wide = u1 - u0;
   const from = { none: null, left: u0 + 0.06, middle: (u0 + u1 - DOOR) / 2, right: u1 - DOOR - 0.06 }[unit.door], hole: Hole = { u0, u1, v0: g - 0.02, v1: high, shape: "flat" };
@@ -118,7 +129,7 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
     pierced(s, f, [a, b, g, g + tall], [h], wall);
     reveal(s, f, h, DEEP, wall);
     if (unit.kind === "gate") { rect(s, f, h.u0, h.u1, h.v0, h.v1, -DEEP, own); return; }
-    if (unit.kind === "door") { door(s, f, h.u0, h.u1, g, h.v1, stand, own); rect(s, f, h.u0, h.u1, h.v1 - 0.08, h.v1, -DEEP + 0.06, own); box(s, f, h.u0 - 0.16, h.u1 + 0.16, h.v1, h.v1 + 0.22, 0, 0.12, trim); }
+    if (unit.kind === "door") { (stand.top < LOW && !at.rooms.some((r) => r.signed && (a + b) / 2 >= r.from && (a + b) / 2 <= r.to) ? leaf : door)(s, f, h.u0, h.u1, g, h.v1, stand, own); rect(s, f, h.u0, h.u1, h.v1 - 0.08, h.v1, -DEEP + 0.06, own); box(s, f, h.u0 - 0.16, h.u1 + 0.16, h.v1, h.v1 + 0.22, 0, 0.12, trim); }
     else {
       const line = outline(h), inner = outline(h, 0.09), z = -DEEP + 0.05, spring = h.v1 - (h.u1 - h.u0) / 2;
       line.forEach((p, i) => { const q = (i + 1) % line.length; flat(s, f, [[p[0], p[1], z], [line[q][0], line[q][1], z], [inner[q][0], inner[q][1], z], [inner[i][0], inner[i][1], z]], own); });
