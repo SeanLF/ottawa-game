@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { shared } from "./facade.glsl.js";
+import { nearby, uNear } from "./nearby";
 import { install, uNight, uSeason } from "./season";
 import { uRoads, uRoadsAt } from "./slush";
 
@@ -16,13 +17,13 @@ for (const k of ["x", "y", "look", "tilt", "lift", "dream", "indoors"] as const)
 export const still = ask.has("still");
 export const haze = new THREE.Color(0xd9e4ea);
 export const sunWay = new THREE.Vector3(0.52, 0.62, 0.58).normalize();
-export const uni = { uSeason, uNight, uRoads, uRoadsAt, uT: { value: 0 }, uWave: { value: new THREE.Vector4(me.x, me.y, me.dream ? 1e5 : 0, 1) }, uMe: { value: new THREE.Vector3() }, uStyles: { value: 1 }, uTimber: { value: new Float32Array(32) } };
+export const uni = { uSeason, uNight, uRoads, uRoadsAt, uT: { value: 0 }, uWave: { value: new THREE.Vector4(me.x, me.y, me.dream ? 1e5 : 0, 1) }, uMe: { value: new THREE.Vector3() }, uNear, uStyles: { value: 1 }, uTimber: { value: new Float32Array(32) } };
 export const patch = <M extends THREE.Material>(material: M, key: string, vertexHead: string, vertexBody: string, fragmentHead: string, edits: Record<string, string>, more: Record<string, THREE.IUniform> = {}): M => {
   material.customProgramCacheKey = () => key;
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uni, more);
-    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${shared}\n${vertexHead}`).replace("#include <begin_vertex>", `vec3 transformed = position;\n${vertexBody}`);
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${shared}\n${fragmentHead}`);
+    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${shared}\n${nearby}\n${vertexHead}`).replace("#include <begin_vertex>", `vec3 transformed = position;\n${vertexBody}`);
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${shared}\n${nearby}\n${fragmentHead}`);
     for (const [a, b] of Object.entries(edits)) s.fragmentShader = s.fragmentShader.replace(`#include <${a}>`, `#include <${a}>\n${b}`);
   };
   return material;
@@ -30,7 +31,7 @@ export const patch = <M extends THREE.Material>(material: M, key: string, vertex
 export const rise = `
 attribute vec4 how; attribute vec4 who; attribute vec2 mid; attribute vec2 foot; varying vec2 vFoot;
 varying vec4 vHow; varying vec4 vWho; varying float vDream;
-float grown(float born) { float t = clamp((uT - born - distance(mid, uMe.xy) * 0.0025) / 1.1, 0.0, 1.0); return 1.0 - pow(1.0 - t, 3.0); }`;
+float grown(float born) { return risen(mid, born, 0.0, 1.1); }`;
 export const lift = `
 vDream = dreamAt(mid); vHow = how; vWho = who; vFoot = foot; float sink = vDream * step(who.y, 0.5);
 float hh = max(how.w, 0.0); hh = mix(hh, low(hh), sink) * grown(who.z); if (who.y > 1.5) hh = max(how.w, 0.0) * vDream * grown(who.z); transformed.y = position.y + hh + min(how.w, 0.0);
@@ -40,17 +41,20 @@ export const name = (i: number, j: number) => `${i},${j}`;
 export const blank = new THREE.DataTexture(new Uint8Array([60, 60, 60, 255]), 1, 1);
 blank.needsUpdate = true;
 const queue: [t: THREE.Texture, layer: number | undefined, ok: () => void][] = [];
-let chip: THREE.WebGLRenderer | null = null;
+let chip: THREE.WebGLRenderer | null = null, moved = 0;
+export const sentAt = () => moved;
 export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; };
 export const drain = (most: number, room: number) => {
   for (let k = 0, sent = 0; k < most && sent < room; k += 1) {
     const next = queue.shift();
     if (!next) return;
     const [t, layer, ok] = next, { width, height } = t.image as { width: number; height: number };
+    if (!width) { ok(); continue; }
     if (layer !== undefined) (t as THREE.DataArrayTexture).addLayerUpdate(layer);
     t.needsUpdate = true;
     chip?.initTexture(t);
     sent += width * height * 4;
+    moved = performance.now();
     ok();
   }
 };

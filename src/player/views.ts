@@ -6,13 +6,13 @@ import type { Player } from "./player";
 const ORDER: State["camera"][] = ["eyes", "shoulder", "photo"], FADE = "opacity 0.25s";
 export const views = (player: Player): void => {
   const panels = document.querySelector<HTMLElement>("#ui");
-  let before: State["camera"] = "eyes", lent = false, last: State["ride"] = "bike";
+  let before: State["camera"] = "eyes", lent = false, last: State["ride"] = me.dream ? "board" : "bike";
   const show = (on: boolean) => { if (panels) { panels.style.transition = FADE; panels.style.opacity = on ? "" : "0"; panels.inert = !on; } };
   const back = () => world.set({ camera: before === "photo" ? "eyes" : before });
   if (world.get().camera === "photo") world.set({ camera: "eyes" });
   if (world.get().ride !== "walk") last = world.get().ride;
   input.on("view", () => world.set({ camera: ORDER[(ORDER.indexOf(world.get().camera) + 1) % ORDER.length] }));
-  input.on("board", () => { if (world.get().camera !== "photo") world.set({ ride: world.get().ride === "walk" ? (me.dream ? "board" : last === "board" ? "bike" : last) : "walk" }); });
+  input.on("board", () => { if (world.get().camera !== "photo") world.set({ ride: world.get().ride === "walk" ? last : "walk" }); });
   input.on("panels", () => show(panels?.inert ?? false));
   input.on("unphoto", back);
   input.on("longer", () => player.zoom(0.8));
