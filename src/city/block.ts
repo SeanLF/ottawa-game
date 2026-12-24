@@ -15,12 +15,13 @@ import { forgetRoofs, roofs } from "../design/roofs";
 import type { Buildings } from "../shell/buildings";
 import { ownerAt } from "../shell/owner";
 import { showStreet, street as furnish } from "../street";
+import { pool, type Wet } from "../player/wet.ts";
 import { water } from "../water";
 import { groundMaterial } from "./look";
 
 export interface Block {
   i: number; j: number; n: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
-  ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array;
+  ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
   drive: string; things: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Plan | null; fronts: NonNullable<Fronted["fronts"]>;
   signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; gone?: boolean;
@@ -99,7 +100,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books }
   };
   let dreamt: Float32Array | null = null;
   const tile: Block = {
-    ...plot, n, own: d.own, group, grove, low, land, cap, held: [], posts, tracks, things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), drive: d.drive,
+    ...plot, n, own: d.own, group, grove, low, land, cap, held: [], posts, tracks, wet: pool(floats(d.pond ?? ""), floats(d.pondIndex ?? "")), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), drive: d.drive,
     get edges() { return me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
     signs: signed, sign: null, maps: [maskMap, driveMap], fine: 512, whole: W, look, fronts: { group: null, walls },
   };

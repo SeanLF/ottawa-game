@@ -4,7 +4,7 @@
     { "id": "walk", "count": "walked", "enough": 3, "says": { "mouse": "Walk with {walk}", "pad": "Walk with {walk}" } },
     { "id": "go", "count": "trips", "enough": 1, "says": { "mouse": "Click the street to go there", "touch": "Tap the street to go there" } },
     { "id": "fly", "count": "climbed", "enough": 20, "says": { "mouse": "Hold {rise} to go up, {sink} to come down", "pad": "Hold {rise} to go up, {sink} to come down" } },
-    { "id": "swap", "count": "swaps", "enough": 1, "says": { "mouse": "Press {swap} for a solarpunk Ottawa", "touch": "Tap Solarpunk for a greener Ottawa", "pad": "Press {swap} for a solarpunk Ottawa" } },
+    { "id": "swap", "count": "swaps", "enough": 1, "says": { "mouse": "Press {swap} for a solarpunk Ottawa", "touch": "Tap the sun, then Solarpunk", "pad": "Press {swap} for a solarpunk Ottawa" } },
     { "id": "world", "count": "changes", "enough": 1, "says": { "mouse": "Press {world} to change the month or time", "touch": "Tap the sun to change the month", "pad": "Press {help}, then {world}, for the month" } },
     { "id": "find", "count": "finds", "enough": 1, "says": { "mouse": "Press {map} for the map, {search} to search", "touch": "Tap the map, or search for a place", "pad": "Press {map} for the map, {search} to search" } }
   ],
