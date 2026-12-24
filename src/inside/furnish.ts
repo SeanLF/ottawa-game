@@ -1,7 +1,7 @@
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
 
 export interface Piece { id: string; file: string; size: [w: number, h: number, d: number]; against: "wall" | "middle" | "front"; for: string[] }
-export interface Put { id: string; x: number; y: number; z: number; turn: number; r: number; w: number; d: number; size?: number }
+export interface Put { id: string; x: number; y: number; z: number; turn: number; r: number; w: number; d: number; size?: number; month?: number }
 
 const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
@@ -24,6 +24,19 @@ export const fill = (r: Room, z: number, pieces: Piece[], seed: number): Put[] =
   const apart = (x: number, y: number, r2: number, gap: number) => out.every((o) => Math.hypot(o.x - x, o.y - y) > o.r + r2 + gap);
   const put = (p: Piece, x: number, y: number, turn: number) => out.push({ id: p.id, x, y, z, turn, r: Math.min(0.75, Math.max(p.size[0], p.size[2]) / 2), w: p.size[0], d: p.size[2] });
   const inside = (x: number, y: number) => on(r.floor, x, y);
+  for (const id of r.once ?? []) {
+    const p = pieces.find((q) => q.id === id), seat = pieces.find((q) => q.id === "bench"), mid: Point = [(gate[0] + gate[2]) / 2, (gate[1] + gate[3]) / 2], half = p ? Math.max(p.size[0], p.size[2]) / 2 : 0, box = r.floor.flatMap((q) => q.outer);
+    let best: { x: number; y: number; score: number } | null = null;
+    if (p) for (let x = Math.min(...box.map((q) => q[0])); x < Math.max(...box.map((q) => q[0])); x += 1.3) for (let y = Math.min(...box.map((q) => q[1])); y < Math.max(...box.map((q) => q[1])); y += 1.3) {
+      if (!inside(x, y)) continue;
+      const room = Math.min(...[...r.solid, ...r.glass].map((w) => near(w, x, y))), far = Math.hypot(x - mid[0], y - mid[1]), score = -Math.abs(far - 17) - Math.abs(room - half - 1.2) * 2;
+      if (room > half + 0.6 && (!best || score > best.score)) best = { x, y, score };
+    }
+    if (!p || !best) continue;
+    const turn = Math.atan2(mid[1] - best.y, mid[0] - best.x), c = Math.cos(turn), q = Math.sin(turn);
+    out.push({ id, x: best.x, y: best.y, z, turn, r: half * 0.9, w: p.size[0], d: p.size[2] });
+    if (seat) for (let row = 0; row < 5; row += 1) for (const a of [-3.3, -1.1, 1.1, 3.3]) { const b = 3.4 + row * 1.35, x = best.x - q * a + c * b, y = best.y + c * a + q * b; if (inside(x, y) && open(x, y, 0.9) && [...r.solid, ...r.glass].every((w) => near(w, x, y) > 1.6)) out.push({ id: "bench", x, y, z, turn: turn + Math.PI, r: 0.75, w: seat.size[0], d: seat.size[2] }); }
+  }
   for (const w of r.solid) {
     const l = Math.hypot(w[2] - w[0], w[3] - w[1]), n = into(r, w), ux = (w[2] - w[0]) / l, uy = (w[3] - w[1]) / l;
     let p = pick("wall");

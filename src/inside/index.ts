@@ -55,7 +55,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
   scene.add(sets.today.all, sets.dream.all);
   const within = () => me.indoors !== null && me.indoors !== undefined;
   const settle = function* (all: Promise<unknown>[]): Work { let left = all.length; for (const p of all) p.finally(() => { left -= 1; }); for (let k = 0; k < PATIENCE && left; k += 1) yield "frame"; };
-  const list: () => Promise<Piece[]> = () => Promise.all(["index", "garden"].map((f) => fetch(`/models/shop/${f}.json`, { cache: "no-cache" }).then((r) => r.json() as Promise<Piece[]>))).then(([shop, more]) => [...shop, ...more, ...(places.kit as unknown as Piece[])]);
+  const list: () => Promise<Piece[]> = () => Promise.all(["index", "winter"].map((f) => fetch(`/models/shop/${f}.json`, { cache: "no-cache" }).then((r) => r.json() as Promise<Piece[]>))).then(([shop, more]) => [...shop, ...more, ...(places.kit as unknown as Piece[])]);
   let stands: Awaited<ReturnType<typeof visitors>> | null = null;
   const all: Promise<unknown>[] = [], came: Crowd[] = [];
   const people = function* (): Work {
@@ -76,8 +76,8 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     if (first) yield* people();
     yield "frame";
     for (const s of own.plan.stories) { ceilings.set(s.level, ceiling(s, own.plan)); yield "frame"; }
-    yield* shine.paint(own.plan, style, ceilings, (map) => { own.map = map; });
-    yield* build(own.plan, gates, style, ceilings, own.made, put, (level) => green?.water.get(level) ?? []);
+    yield* shine.paint(own.plan, style, ceilings, (map) => { renderer.initTexture(map); own.map = map; });
+    yield* build(own.plan, gates, style, ceilings, own.made, put, green);
     yield* december(own.plan, ceilings, put, style.hall.garden, (all, at) => { own.feast = { all, posts: at ? [{ x: at[0], y: at[1], r: 1.5 }] : [] }; });
     if (first) yield* prep.warm();
     own.shown = true;
@@ -85,7 +85,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     if (first) { yield* settle(all); yield* prep.warm(); crowds.push(...came); }
     yield* settle([wait]);
     yield* things(found.pieces, own.plan, green, put, (g) => { own.goods = found.goods = g; });
-    if (found.goods && stands) yield* stands(own.plan, found.goods.puts, (p) => { own.standers = p; });
+    if (found.goods && stands) yield* stands(own.plan, found.goods.puts, [...(green?.islands.values() ?? [])].flat(), (p) => { own.standers = p; });
     document.body.dataset[first ? "hallFull" : "hallBoth"] = `${Math.round(performance.now())}`;
   };
   const begin = () => {

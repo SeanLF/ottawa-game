@@ -1,7 +1,7 @@
 export type Point = [x: number, y: number];
 export type Segment = [ax: number, ay: number, bx: number, by: number];
 export interface Plate { outer: Point[]; holes: Point[][] }
-export interface Room { name: string; kind: string; group: string; area: number; at: Point; floor: Plate[]; solid: Segment[]; glass: Segment[]; front: Segment[]; door: Segment | null; shut: boolean; goods?: string[] }
+export interface Room { name: string; kind: string; group: string; area: number; at: Point; floor: Plate[]; solid: Segment[]; glass: Segment[]; front: Segment[]; door: Segment | null; shut: boolean; goods?: string[]; once?: string[] }
 export interface Story { level: number; floor: number; ceiling: number; plates: Plate[]; over: Plate[]; holes: Plate[]; walls: Segment[]; rails: Segment[]; rooms: Room[]; ways: number[][] }
 export interface Ramp { levels: [number, number]; low: Point; high: Point }
 export interface Door { at: Point; out: Point; level: number; street: number; to: string; half: number; run: number }
@@ -22,6 +22,17 @@ export const on = (plates: Plate[], x: number, y: number) => plates.some((p) => 
 export const opened = (plan: Plan): Plan => {
   const top = Math.max(...plan.stories.map((s) => s.level)), within = (outer: Point[], h: Point[]) => h.filter(([x, y]) => crosses(outer, x, y)).length > h.length / 2;
   return { ...plan, stories: plan.stories.map((s) => (s.level === top ? { ...s, over: s.over.map((p) => ({ outer: p.outer, holes: [...p.holes, ...s.holes.map((h) => h.outer).filter((h) => within(p.outer, h) && !p.holes.some((o) => within(o, h)))] })) } : s)) };
+};
+
+/** Short walls between loose wall ends that nearly meet, also with the corners of a door bay, so that nobody looks out through a crack. */
+export const closing = (walls: readonly Segment[], corners: readonly Point[], most = 0.6): Segment[] => {
+  const ends = [...walls.flatMap(([ax, ay, bx, by]): Point[] => [[ax, ay], [bx, by]]), ...corners], loose = ends.filter((p, k) => ends.every((q, j) => j === k || Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.02)), out: Segment[] = [], used = new Set<Point>();
+  for (const p of loose) {
+    if (used.has(p)) continue;
+    const mate = loose.filter((q) => q !== p && !used.has(q) && Math.hypot(p[0] - q[0], p[1] - q[1]) < most).sort((a, b) => Math.hypot(p[0] - a[0], p[1] - a[1]) - Math.hypot(p[0] - b[0], p[1] - b[1]))[0];
+    if (mate) { used.add(p).add(mate); out.push([...p, ...mate]); }
+  }
+  return out;
 };
 
 const along = (r: Ramp, x: number, y: number) => {

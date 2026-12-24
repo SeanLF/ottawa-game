@@ -1,17 +1,19 @@
 import * as THREE from "three";
 import { draw, type Sign as Drawn, styleOf } from "../signs";
 import { doorway } from "./doorway";
-import { awning, lanterns, type Leaf, leaves, parapet, roof, stream } from "./garden";
-import { type Reach } from "./grove";
+import { awning, carpet, lanterns, parapet, roof, rug, stream } from "./garden";
+import { beams } from "./grove";
 import { BAND, type Ceiling } from "./lamps";
-import { beneath, type Lanes } from "./lanes";
-import { on, type Plan, type Point, type Room, type Segment } from "./plan";
+import { beneath, type Lanes, spotOf } from "./lanes";
+import { closing, on, type Plan, type Point, type Room, type Segment } from "./plan";
 import type { Put, Work } from "./ready";
 import { Shell, type Spot, type Tint } from "./shell";
+import { type Leaf, leaves } from "./plants";
 import { panels } from "./sides";
+import type { Green } from "./things";
 import { lookOf, type Style } from "./style";
 
-const HEAD = 2.85, SKY = 2.6, NAMES = 12;
+const HEAD = 2.85, SKY = 2.6, NAMES = 12, BEAMED = 130;
 const DARK: Tint = [0.035, 0.036, 0.038];
 
 const paint = (size: number, metres: number, how: (g: CanvasRenderingContext2D) => void, colour = true) => {
@@ -99,7 +101,7 @@ export const letters = (signs: Sign[]) => {
 
 const PARTS = ["tile", "wood", "water", "ceiling", "shop", "mural", "wall", "frame", "sky", "steps", "lamp", "glass"] as const, ORDER: Partial<Record<(typeof PARTS)[number], number>> = { glass: 3 };
 export interface Built { roll: (t: number) => void; day: (c: THREE.Color) => void }
-export const build = function* (plan: Plan, lanes: Lanes, style: Style, ceilings: Map<number, Ceiling>, made: Built, put: Put, water: (level: number) => Reach[]): Work {
+export const build = function* (plan: Plan, lanes: Lanes, style: Style, ceilings: Map<number, Ceiling>, made: Built, put: Put, green: Green | null): Work {
   const m = yield* materials(plan, style), white: Tint = [1, 1, 1], top = Math.max(...plan.stories.map((s) => s.level)), soft = style.hall.wall, bright = (t: Tint, k: number): Tint => [t[0] * k, t[1] * k, t[2] * k];
   const { garden } = style.hall, tones = { floor: garden ? style.hall.floor : white, soft: garden ? soft : [0.94, 0.93, 0.9] as Tint, dark: style.hall.dark, stone: style.hall.stone };
   made.roll = (t) => { m.moving.offset.y = (-t * 0.5) % 1; m.waves.offset.x = (-t * 0.22) % 1; };
@@ -116,9 +118,9 @@ export const build = function* (plan: Plan, lanes: Lanes, style: Style, ceilings
     });
     if (s.level === top) for (const h of s.holes) if (garden) roof(h, s.ceiling, style.hall, shells); else sky.plate({ outer: h.outer, holes: [] }, s.ceiling + SKY, false, white);
     const stairs = lanes.all.map((l) => l.door).filter((d) => d.level === s.level + 1 && d.street < s.ceiling), stand = (w: Segment, tint: Tint) => { for (const p of beneath(w, s.ceiling, stairs)) wall.wall(p.seg, s.floor, p.top, tint); };
-    for (const w of s.walls) stand(w, soft);
-    const grown: Leaf[] = [], hung: Leaf[] = [];
-    if (garden) { const { up, down } = parapet(s, style.hall, shells); grown.push(...up, ...stream(water(s.level), s.floor, style.hall, shells)); hung.push(...down); }
+    for (const w of [...s.walls, ...closing([...s.walls, ...s.rooms.flatMap((r) => r.front)], lanes.all.map((l) => l.door).filter((d) => d.level === s.level).flatMap((d) => [spotOf(d, -d.half, 0), spotOf(d, d.half, 0)]))]) stand(w, soft);
+    const grown: Leaf[] = [];
+    if (green) { grown.push(...parapet(s, style.hall, shells), ...stream(green.water.get(s.level) ?? [], s.floor, style.hall, shells)); for (const i of green.islands.get(s.level) ?? []) { if (i.kind === "bed") grown.push(...carpet(i, style.hall, shells)); else rug(i, shells); } }
     else for (const w of s.rails) { glass.wall(w, s.floor + 0.05, s.floor + 1.05, white, false); frame.box(w, s.floor + 1.05, s.floor + 1.1, 0.075, style.hall.rail); }
     yield "more";
     const above = ceilings.get(s.level), { hall } = style;
@@ -158,7 +160,7 @@ export const build = function* (plan: Plan, lanes: Lanes, style: Style, ceilings
       yield "more";
       const own = lookOf(style, r), { front } = own, [kind, floor] = own.floor, board = r.name && !r.shut ? (styleOf(r.kind, r.name).board as Tint) : soft, fits = Math.max(...board) < 0.75, face = front.fascia ?? (fits ? board : front.frame), pale = Math.max(...face) > 0.45;
       if (!r.shut) {
-        for (const p of r.floor) { (kind === "wood" ? wood : tile).plate(p, s.floor + 0.006, true, floor); shop.plate(p, s.ceiling - 0.35, false, bright(own.wall, 0.95)); }
+        for (const p of r.floor) { (kind === "wood" ? wood : tile).plate(p, s.floor + 0.006, true, floor); const glazed = garden && r.kind === "garden" && s.level === top; if (glazed) sky.plate(p, s.ceiling - 0.05, false, white, 1 / 9); else shop.plate(p, s.ceiling - 0.35, false, bright(own.wall, 0.95)); if (garden && r.area > BEAMED) for (const b of beams(p, glazed ? 2.4 : 3.6)) wood.box(b, s.ceiling - (glazed ? 0.4 : 0.62), s.ceiling - (glazed ? 0.05 : 0.35), 0.16, bright(style.hall.wood, 1.3)); }
         const gate = r.door, away = (w: Segment) => (gate ? Math.hypot((w[0] + w[2] - gate[0] - gate[2]) / 2, (w[1] + w[3] - gate[1] - gate[3]) / 2) : 0) + Math.hypot(w[2] - w[0], w[3] - w[1]) * 0.6, back = r.solid.reduce<Segment | null>((a, b) => (!a || away(b) > away(a) ? b : a), null);
         for (const w of r.solid) stand(w, w === back ? own.back : own.wall);
         const stall = r.group === "food" && r.area < 130;
@@ -206,7 +208,7 @@ export const build = function* (plan: Plan, lanes: Lanes, style: Style, ceilings
   for (const l of lanes.all) if (l.door.level === s.level) signs.push(doorway(l, s, shells, tones));
     yield "frame";
     for (const p of PARTS) if (!shells[p].empty) { yield* put(shells[p].mesh(m[p], ORDER[p])); yield "frame"; }
-    for (const l of leaves(grown, hung)) { yield* put(l); yield "frame"; }
+    if (grown.length) { let came: THREE.InstancedMesh[] | null = null; leaves(grown).then((l) => { came = l; }, (e) => { console.warn("no leaves", String(e)); came = []; }); while (!came) yield "frame"; for (const l of came as THREE.InstancedMesh[]) { yield* put(l); yield "frame"; } }
     for (let k = 0; k < signs.length; k += NAMES) { const names = letters(signs.slice(k, k + NAMES)); yield "frame"; yield* put(names); }
     yield "frame";
   }
