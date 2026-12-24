@@ -30,7 +30,7 @@ def scatter(bush,x0,y0):
     b=np.asarray(bush,float).reshape(-1,4); return base64.b64encode(np.c_[clear.packed(b,x0,y0),np.clip(np.where(b[:,3]<0,-b[:,3]*32,np.maximum(64,b[:,3]*128)),0,255)].astype(np.uint8).tobytes()).decode()
 def turf(H,tight,photo):
     n=H.shape[0]; m=((gaussian_filter(greens(photo,n,(n-CELL)//2),.7)>.66)&(H<2.6)&~tight).astype(np.uint8); m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3))),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))); parts,info=cv2.connectedComponentsWithStats(m)[1:3]; return (m>0)&(info[:,4][parts]>18)
-def plant(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo): return sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,shapely.Polygon(),np.zeros_like(H),0)[0]
+def plant(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo): return sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,shapely.Polygon(),np.zeros_like(H),(H.shape[0]-CELL)//2)[0]
 def sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,paths,ground,pad):
     n=H.shape[0]; rng=np.random.default_rng((i+700)*2003+j+700); rows=[]; full=np.zeros((n,n),np.uint8)
     away=lambda m: cv2.distanceTransform((~m).astype(np.uint8),cv2.DIST_L2,5) if m.any() else np.full((n,n),99.,np.float32)
