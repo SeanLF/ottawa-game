@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { haze, sunWay } from "./core";
 
 export const sky = (renderer, scene) => {
+renderer.domElement.style.background = "#000";
 scene.fog = new THREE.Fog(haze, 260, 1050);
 const skyMaterial = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { sun: { value: sunWay }, haze: { value: haze } },
   vertexShader: "varying vec3 d; void main() { d = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }",

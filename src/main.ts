@@ -13,7 +13,7 @@ import { input } from "./controls";
 import { landing, beside, roomy } from "./landing";
 import { landmarks } from "./landmarks";
 import { showFronts } from "./design/fronts";
-import { plants, showPlants } from "./plants";
+import { forest, plants, showPlants } from "./plants";
 import { sky } from "./sky";
 import { stats } from "./stats";
 import { showStreet, street as furnish } from "./street";
@@ -120,7 +120,7 @@ const plant = async (i, j) => {
   maskMap.flipY = false;
   maskMap.needsUpdate = true;
   tile.group.add(mesh(ga, gi, {}, groundMaterial(tile, maskMap, driveMap), null, false));
-  plants(tile, T, floats(d.bush ?? ""), born, G[0]);
+  plants(tile, T, floats(d.bush ?? ""), born, G[0], maskMap.image, floats(d.sort ?? ""));
   furnish(tile, floats(d.things ?? ""), floats(d.paths ?? ""), (x, y) => {
     const u = THREE.MathUtils.clamp((x - x0) / 2, 0, n - 1.001), v = THREE.MathUtils.clamp((y - y0) / 2, 0, n - 1.001), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * n + a;
     return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + n] * (1 - p) + G[o + n + 1] * p) * q;
@@ -387,6 +387,7 @@ renderer.setAnimationLoop((now) => {
   }
   log.part("city");
   crowd?.step(Math.min(dt, 0.1));
+  forest(scene, camera, [...tiles.values()].map((t) => t.grove), { x: cx, y: cy, r: size * 1.42 });
   log.part("people");
   log.draw(() => { renderer.render(scene, camera); });
   log.part("draw");

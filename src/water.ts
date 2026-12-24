@@ -13,7 +13,8 @@ export const water = (group: THREE.Group, d: Data) => {
   for (let k = 0; k < rows.length; k += 10) {
     const [ax, ay, bx, by, ta, tb, la, lb, s, stone] = rows.subarray(k, k + 10), l = Math.hypot(bx - ax, by - ay);
     face(walls, [[ax, ay, la - 1.2], [bx, by, lb - 1.2], [bx, by, tb], [ax, ay, ta]], [[s, la - 1.2], [s + l, lb - 1.2], [s + l, tb], [s, ta]], stone ? 0 : 4, (la + lb) / 2);
-    if (stone) block(walls, [ax, ay, ta - 0.12], [bx, by, tb - 0.12], 0.9, 0.2, 0, -99);
+    const wide = stone ? 1.5 : 1.1, ox = (by - ay) / l * (wide / 2 - 0.12), oy = -(bx - ax) / l * (wide / 2 - 0.12), deep = 1.3;
+    block(walls, [ax + ox, ay + oy, ta - deep + (stone ? 0.08 : -0.05)], [bx + ox, by + oy, tb - deep + (stone ? 0.08 : -0.05)], wide, deep, stone ? 0 : 4, -99);
   }
   for (const [ax, ay, bx, by, ux, uy, high, low] of d.gates ?? []) {
     const mx = (ax + bx) / 2, my = (ay + by) / 2, half = Math.hypot(bx - ax, by - ay) / 2, tip: [number, number] = [mx + ux * half * 0.34, my + uy * half * 0.34], base = low - 0.8, tall = high - low + 1.7;
