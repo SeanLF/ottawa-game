@@ -16,7 +16,7 @@ export const travel = (world: World) => {
   };
   const hop = (plan: Plan) => {
     goal = plan.spot();
-    if (calm.matches) Object.assign(me, { x: goal.x, y: goal.y, lift: low ? 0 : me.lift });
+    if (calm.matches) Object.assign(me, { x: goal.x, y: goal.y, lift: low ? 0 : me.lift, indoors: null });
     else world.go(goal.x, goal.y, low);
     aim(plan);
   };

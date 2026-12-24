@@ -19,7 +19,7 @@ interface Dog { x: number; y: number; z: number; face: number; breed: number; ow
 interface World extends Shore { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number }> }
 const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2;
 const outside = (): Air => { const { hour, month } = town.get(), { snow, rain } = skies(); return { hour, chill: chillOf(month, snow), rain }; }, inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true });
-export const folk = async (scene: THREE.Scene, world: World, own?: number[][], air: () => Air = own ? inside : outside) => {
+export const folk = async (scene: THREE.Scene, world: World, own?: number[][], dense = 1, air: () => Air = own ? inside : outside) => {
   const [draw, raw] = await Promise.all([company(scene), own ?? walks()]), road = own ? null : roadway((await drives()).ways);
   const ways: Way[] = [], meets = new Map<number, number[]>(), near = new Map<string, Set<number>>(), chance = lots(Math.floor(Math.random() * 1e9) + 7);
   for (const [kind, a, b, busy, ...xy] of raw) {
@@ -27,7 +27,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], a
     for (let k = 1; k < n; k += 1) far[k] = far[k - 1] + Math.hypot(xy[k * 2] - xy[k * 2 - 2], xy[k * 2 + 1] - xy[k * 2 - 1]);
     for (const e of [a, b]) meets.set(e, [...(meets.get(e) ?? []), me2]);
     for (let s = 0; s <= far[n - 1] + 12; s += 24) { const k = Math.min(n - 1, far.findIndex((f) => f >= s) < 0 ? n - 1 : far.findIndex((f) => f >= s)), cell = `${Math.floor(xy[k * 2] / GRID)},${Math.floor(xy[k * 2 + 1] / GRID)}`; near.set(cell, (near.get(cell) ?? new Set()).add(me2)); }
-    ways.push({ kind, ends: [a, b], at: new Float32Array(xy), far, long: far[n - 1], crowd: Math.min(7, 0.25 + busy * 0.16) });
+    ways.push({ kind, ends: [a, b], at: new Float32Array(xy), far, long: far[n - 1], crowd: Math.min(7, 0.25 + busy * 0.16) * dense });
   }
   const spot = (w: Way, s: number): [x: number, y: number, dx: number, dy: number] => {
     let k = 1;
