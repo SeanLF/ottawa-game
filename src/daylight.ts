@@ -9,6 +9,7 @@ export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
   let glow = light(first.season, first.hour), melt: number[] = [...AIM[first.season]], mirrored = -1e9, settled = false, lit = "";
   return {
     melt: () => melt,
+    light: () => glow,
     shift: (dt: number, now: number): void => {
       const { season, hour } = world.get(), aim = light(season, hour), k = still ? 1 : 1 - Math.exp(-dt * QUICK), to = AIM[season];
       if (settled && lit === `${season} ${hour}`) return;

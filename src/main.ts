@@ -15,6 +15,7 @@ import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
 import { seasons } from "./light";
+import { look } from "./look/look";
 import { listen } from "./news";
 import { forest } from "./plants";
 import { aimer } from "./player/aim";
@@ -49,7 +50,7 @@ const lab: Record<string, unknown> = {}, late = <T,>(name: string, making: Promi
 };
 const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
 
-const decks: Deck[] = [], blocks = new Map<string, Block>(), land = terrain(blocks);
+const decks: Deck[] = [], blocks = new Map<string, Block>(), land = terrain(blocks), seen = look(renderer, scene, blocks, day.light);
 json<{ decks: Deck[] }>("/bridges").then((l) => {
   const all = new THREE.Group();
   decks.push(...l.decks);
@@ -114,7 +115,7 @@ let street = "", nearby = 0, placed = false, awake = 0, told = 0, before = 0, cl
 const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.go, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? street, roads: () => roads });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp })), log = report(renderer, still), start = performance.now();
 input.on("stats", nerd.cycle);
-if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, me, solid: land.solid, wallAt, trip: walker.trip, cast: shadows.drawn, sunWay }) });
+if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, me, solid: land.solid, wallAt, trip: walker.trip, cast: shadows.drawn, sunWay, seen }) });
 
 const survey = (): void => {
   city.grow();
@@ -176,7 +177,7 @@ renderer.setAnimationLoop((now) => {
   mall.now?.step(calm, walker.eye() ?? 0);
   if (!hall) { crowd.now?.step(calm); wheels.now?.step(calm); }
   log.part("people");
-  log.draw(() => { renderer.render(hall ? hall.scene : scene, camera); });
+  log.draw(() => { seen.render(hall ? hall.scene : scene, camera, now); });
   log.part("draw");
   nerd.end();
   clock += dt;
