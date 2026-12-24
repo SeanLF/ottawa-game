@@ -54,7 +54,8 @@
   "sheet": {
     "only": ["help", "close"],
     "controls": [
-      { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": ["Gamepad_FaceButton_Left"] }
+      { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "guide", "is": "press", "says": "Show me around", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] }
     ]
   }
 }

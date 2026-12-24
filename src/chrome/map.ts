@@ -1,4 +1,5 @@
-import { Map as Chart, Marker, type MapLibreEvent } from "maplibre-gl";
+import { Map as Chart, Marker, setWorkerUrl, type MapLibreEvent } from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { World } from "../chrome";
 import { input } from "../controls";
@@ -7,6 +8,8 @@ import { dress, quiet, styleUrl } from "./look";
 import { type Landmark, landmarks, type Plan, spotOn, viewOf } from "./places";
 import type { Travel } from "./travel";
 import { type MapSize, see, show } from "./view";
+
+setWorkerUrl(workerUrl);
 
 export const sized = "w-(--w) h-(--h) data-[map=small]:[--w:196px] data-[map=small]:[--h:132px] data-[map=near]:[--w:312px] data-[map=near]:[--h:220px] data-[map=large]:[--w:min(880px,var(--wide))] data-[map=large]:[--h:min(620px,calc(var(--tall)-60px-var(--foot)-var(--under)))] max-sm:data-[map=small]:[--w:124px] max-sm:data-[map=small]:[--h:104px] max-sm:data-[map=near]:[--w:200px] max-sm:data-[map=near]:[--h:160px]";
 const rank: Record<MapSize, number> = { small: 0, near: 1, large: 2 }, SHRINK = 240;

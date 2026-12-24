@@ -1,4 +1,5 @@
 import { type Control, controlSets, type PadButton, padButtons, type PadKey, type PadStick, padSticks, type Remapping, remapping, resolve } from "./controls/resolve.ts";
+import { padOf } from "./controls/family.ts";
 import raw from "./controls/sets.json" with { type: "json" };
 
 export type { Control, PadKey };
@@ -29,7 +30,7 @@ export const layered = (...layers: string[]) => resolve(sets, ROOM, layers, mine
 export type Device = "mouse" | "touch" | "pad";
 type Pair = [number, number];
 const down = new Set<PadKey>(), counts = new Map<string, number>(), jobs = new Map<string, () => unknown>(), heard = new Set<() => void>();
-let device: Device = matchMedia("(hover: none)").matches ? "touch" : "mouse", from: Pair | null = null, layers: string[] = [], active = layered(), sticks: Record<PadStick, Pair> = { Gamepad_Left2D: [0, 0], Gamepad_Right2D: [0, 0] };
+let held: Gamepad | null = null, pad = padOf("DualSense"), device: Device = matchMedia("(hover: none)").matches ? "touch" : "mouse", from: Pair | null = null, layers: string[] = [], active = layered(), sticks: Record<PadStick, Pair> = { Gamepad_Left2D: [0, 0], Gamepad_Right2D: [0, 0] };
 const tell = () => heard.forEach((f) => f());
 const use = (d: Device) => { from = null; if (d !== device) { device = d; tell(); } };
 const press = (key: string, fits: (c: Control) => boolean) => {
@@ -66,6 +67,8 @@ const stick = (action: string): Pair => {
 };
 export const input = {
   device: () => device,
+  family: () => pad.family,
+  pad: () => pad.says,
   get active(): readonly Control[] { return active; },
   get down(): ReadonlySet<PadKey> { return down; },
   stick,
@@ -78,14 +81,20 @@ export const input = {
     tell();
   },
   read: (still: boolean) => {
-    const pad = still ? null : navigator.getGamepads().find((p) => p), was = new Set(down), level = (k: PadKey) => k in padButtons ? pad?.buttons[padButtons[k as PadButton]]?.value ?? 0 : 0;
+    const all = still ? [] : navigator.getGamepads().filter((p) => p !== null), was = new Set(down), level = (k: PadKey) => k in padButtons ? held?.buttons[padButtons[k as PadButton]]?.value ?? 0 : 0;
+    held = all.find((p) => p.buttons.some((b) => b.pressed)) ?? all.find((p) => p.index === held?.index) ?? all[0] ?? null;
     down.clear();
     for (const [k, at] of Object.entries(padSticks) as [PadStick, number][]) {
-      sticks[k] = [soft(pad?.axes[at] ?? 0), -soft(pad?.axes[at + 1] ?? 0)];
+      sticks[k] = [soft(held?.axes[at] ?? 0), -soft(held?.axes[at + 1] ?? 0)];
       if (sticks[k][0] || sticks[k][1]) down.add(k);
     }
     for (const k of Object.keys(padButtons) as PadButton[]) if (level(k) > 0.3) down.add(k);
-    if (down.size) use("pad");
+    if (down.size && held) {
+      const now = padOf(held.id), other = now.says !== pad.says;
+      pad = now;
+      if (other && device === "pad") tell();
+      use("pad");
+    }
     for (const k of was) if (!down.has(k)) counts.delete(k);
     for (const k of down) if (!was.has(k)) press(k, (c) => c.gamepad.includes(k));
     const hold = (action: string) => { const c = active.find((one) => one.action === action); return Math.max(0, ...(c?.keyboard ?? []).map((k) => Number(counting(k))), ...(c?.gamepad ?? []).map((k) => counting(k) ? level(k as PadKey) : 0)); };

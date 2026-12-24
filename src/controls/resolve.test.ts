@@ -26,7 +26,7 @@ test("B brings the map back only with the map layer on", () => {
   assert.deepEqual(on(resolve(sets, "base", ["map"]), "KeyB"), ["home"]);
 });
 test("the sheet leaves only its own actions, also over the map", () => {
-  assert.deepEqual(resolve(sets, "base", ["map", "sheet"]).map((c) => c.action), ["help", "close", "world"]);
+  assert.deepEqual(resolve(sets, "base", ["map", "sheet"]).map((c) => c.action), ["help", "close", "world", "guide"]);
 });
 test("the player's own key wins over a layer and over the base", () => {
   const own = { swap: { keyboard: ["KeyB"] } }, map = resolve(sets, "base", ["map"], own);

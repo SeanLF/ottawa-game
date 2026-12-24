@@ -13,22 +13,26 @@ import { push, rest } from "./split.ts";
 import { Popover, PopoverContent } from "./ui/popover";
 import { see, show, useFrame, useView } from "./view";
 
-const words = { "/hour": "Time", "/camera": "View", "/ride": "Travel" }, waiting = ["/style"];
-const fields = fieldsOf(z.toJSONSchema(shape, { io: "input" }), words, waiting);
+const words = { "/hour": "Time", "/camera": "View", "/ride": "Travel" }, schema = z.toJSONSchema(shape, { io: "input" });
+const waiting = ["/style", "/camera", "/ride", "/layers/today/trams", "/layers/today/buses", "/layers/solarpunk/trams", "/layers/solarpunk/buses"];
 const control = (f: Field) => {
   const bound = { $bindState: f.path };
   if (f.kind === "choice") return { type: "ToggleGroup", props: { items: f.options, type: "single", value: bound } };
   if (f.kind === "toggle") return { type: "Switch", props: { label: f.says, name: f.path, checked: bound, checks: null, validateOn: null } };
   return { type: "Slider", props: { label: f.says, min: f.low, max: f.high, step: f.step, value: bound, day: f.path === "/hour" ? { $computed: "daylight", args: { season: { $state: "/season" } } } : null } };
 };
-const rows = Object.entries(Object.groupBy(fields, (f) => f.kind === "toggle" ? f.path.slice(0, f.path.lastIndexOf("/")) : f.path));
-const spec: Spec = { root: "fields", elements: {
-  fields: { type: "Stack", props: { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null }, children: rows.map(([path]) => path) },
-  ...Object.fromEntries(rows.flatMap(([path, inside = []]) => inside[0].path === path ? [] : [[path, { type: "Grid", props: { columns: 2, gap: "sm", className: null }, children: inside.map((f) => f.path) }]])),
-  ...Object.fromEntries(fields.flatMap((f) => [[f.path, { type: "Field", props: { says: f.says, path: f.path }, children: [`${f.path} control`] }], [`${f.path} control`, { ...control(f), children: [] }]])),
-} };
-const told = catalog.validate(spec);
-if (!told.success) throw new Error(`the settings do not fit the catalog: ${told.error?.message ?? "unknown"}`);
+const panel = (other: State["style"]) => {
+  const fields = fieldsOf(schema, words, [...waiting, `/layers/${other}`]), rows = Object.entries(Object.groupBy(fields, (f) => f.kind === "toggle" ? f.path.slice(0, f.path.lastIndexOf("/")) : f.path));
+  const spec: Spec = { root: "fields", elements: {
+    fields: { type: "Stack", props: { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null }, children: rows.map(([path]) => path) },
+    ...Object.fromEntries(rows.flatMap(([path, inside = []]) => inside[0].path === path ? [] : [[path, { type: "Grid", props: { columns: 2, gap: "sm", className: null }, children: inside.map((f) => f.path) }]])),
+    ...Object.fromEntries(fields.flatMap((f) => [[f.path, { type: "Field", props: { says: f.says, path: f.path }, children: [`${f.path} control`] }], [`${f.path} control`, { ...control(f), children: [] }]])),
+  } };
+  const told = catalog.validate(spec);
+  if (!told.success) throw new Error(`the settings do not fit the catalog: ${told.error?.message ?? "unknown"}`);
+  return { fields, spec };
+};
+const today = panel("solarpunk"), solarpunk = panel("today");
 const functions = { daylight: ({ season }: Record<string, unknown>) => {
   const at = seasons.find((s) => s === season), up = at ? Array.from({ length: 97 }, (_, k) => k / 4).filter((h) => sunAt(at, h).altitude > 0) : [];
   return [up[0] ?? 0, up[up.length - 1] ?? 0];
@@ -36,8 +40,8 @@ const functions = { daylight: ({ season }: Record<string, unknown>) => {
 const store = createStoreAdapter({ getSnapshot: record.get, setSnapshot: (next) => record.set(next as State), subscribe: record.on });
 
 const Rows = () => {
-  const held = useRef(rest);
-  useEffect(() => { if (!fields.some((f) => f.path === see("row"))) show("row", fields[0].path); }, []);
+  const held = useRef(rest), { fields, spec } = useView("dream") ? solarpunk : today;
+  useEffect(() => { if (!fields.some((f) => f.path === see("row"))) show("row", fields[0].path); }, [fields]);
   useFrame((dt) => {
     const [next, way] = push(held.current, input.stick("adjust"), dt), at = fields.findIndex((f) => f.path === see("row"));
     held.current = next;

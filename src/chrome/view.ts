@@ -1,20 +1,37 @@
 import { createStateStore } from "@json-render/core";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { type Control, type Device, input } from "../controls";
+import { type Family, logos } from "../controls/family.ts";
+import { tell } from "./guide.ts";
 
 export type MapSize = "small" | "near" | "large";
 export type StatsSize = "off" | "small" | "large";
 export type SheetName = "none" | "help" | "world";
-export interface View { dream: number; device: Device; keys: readonly Control[]; map: MapSize; held: boolean; sheet: SheetName; row: string; tab: "desk" | "pad"; stats: StatsSize; place: string; hint: boolean; finding: boolean }
-const start: View = { dream: 0, device: input.device(), keys: input.active, map: "small", held: false, sheet: "none", row: "", tab: "desk", stats: "off", place: "", hint: false, finding: false };
+export interface Notice { symbol: string; says: string }
+export interface View { dream: number; device: Device; family: Family; keys: readonly Control[]; map: MapSize; held: boolean; sheet: SheetName; row: string; tab: "desk" | "pad"; stats: StatsSize; place: string; step: string; dots: string; notice: Notice; told: boolean; finding: boolean }
+const start: View = { dream: 0, device: input.device(), family: input.family(), keys: input.active, map: "small", held: false, sheet: "none", row: "", tab: "desk", stats: "off", place: "", step: "", dots: "", notice: { symbol: "", says: "" }, told: false, finding: false };
 export const store = createStateStore({ ...start });
 export const see = <K extends keyof View>(k: K) => store.get(`/${k}`) as View[K];
 export const show = <K extends keyof View>(k: K, v: View[K]) => store.set(`/${k}`, v);
 export const useView = <K extends keyof View>(k: K) => useSyncExternalStore(store.subscribe, () => see(k));
+const HOLD = 2500;
+const inHand = (): Notice => ({ mouse: { symbol: "keyboard", says: "Keyboard and mouse" }, touch: { symbol: "hand.tap", says: "Touch" }, pad: { symbol: logos[input.family()], says: input.pad() } })[input.device()];
+let told = { last: inHand().says, when: {} }, hide = 0;
+const notify = () => {
+  const notice = inHand(), [next, speak] = tell(told, notice.says, performance.now(), see("finding"));
+  if (next === told) return;
+  told = next;
+  clearTimeout(hide);
+  if (!speak) { show("told", false); return; }
+  store.update({ "/notice": notice, "/told": true });
+  hide = window.setTimeout(() => show("told", false), HOLD);
+};
 document.documentElement.dataset.device = input.device();
 input.heard(() => {
   const device = input.device();
   if (device !== see("device")) { show("device", device); show("tab", device === "pad" ? "pad" : "desk"); }
+  show("family", input.family());
+  notify();
   if (see("sheet") !== "help") show("keys", input.active);
   document.documentElement.dataset.device = device;
 });
