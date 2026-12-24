@@ -34,15 +34,15 @@ export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" 
   tile.fine = size;
   image(`/air/${tile.i}/${tile.j}`, true, size === 1024 ? 0 : size).then((t) => { const old = tile.air.value; if (tile.gone || tile.fine > size) { t.dispose(); t.image.close(); return; } tile.air.value = t; tile.haveAir.value = 1; if (old !== blank) old.dispose(); }, () => {});
 };
-/** Added to the kind of a house that src/houses draws in Today: its plain walls stand in Solarpunk only. core.ts knows the same number. */
+/** Added to the kind of a house that src/houses or a model from src/parts draws in Today: its plain walls stand in Solarpunk only. core.ts knows the same number. */
 const DREAMT = 4;
-interface Ways { scene: THREE.Scene; read: (own: number) => boolean; marks: { own: ReadonlySet<number>; thin: (trees: Float32Array, sort: Float32Array) => [Float32Array, Float32Array] }; kinds: Record<string, number>; books: Buildings }
+interface Ways { scene: THREE.Scene; read: (own: number) => boolean; marks: { own: ReadonlySet<number>; today: ReadonlySet<number>; thin: (trees: Float32Array, sort: Float32Array) => [Float32Array, Float32Array] }; kinds: Record<string, number>; books: Buildings }
 const bytes = (code: string) => Uint8Array.fromBase64(code);
 export const maskOf = async ({ i, j }: Pick<Block, "i" | "j">, which: "mask" | "drive"): Promise<Blob> => (await fetch((await (await fetch(`/tile/${i}/${j}`)).json() as Tile)[which])).blob();
 export const raise = async (i: number, j: number, { scene, marks, kinds, books, read }: Ways, was?: Block): Promise<Block> => {
   const d: Tile = await (await fetch(`/tile/${i}/${j}`)).json(), mine = d.own;
   const group = new THREE.Group(), plot = { i, j, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
-  const look = books.look(mine), skip = (own: number) => marks.own.has(own) || books.hidden(own), gone = new Set(mine.flatMap((own, b) => (books.hidden(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
+  const look = books.look(mine), skip = (own: number) => marks.own.has(own) || books.hidden(own), late = mine.map((own) => read(own) || marks.today.has(own)), gone = new Set(mine.flatMap((own, b) => (books.hidden(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
   const born = was ? -99 : uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), least = d.low ? floats(d.low) : null, R = floats(d.roofs), [T, S] = marks.thin(floats(d.trees), floats(d.sort ?? "")), G = floats(d.ground), n = d.n, x0 = i * CELL, y0 = j * CELL;
   const mids = mine.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
@@ -61,7 +61,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
       for (const [s, z] of [[from, z0 || deep], [to, z0 || deep], [to, z1], [from, z1]]) {
         at.push(ax + ((bx - ax) * s) / long, base, -(ay + ((by - ay) * s) / long));
         how.push(s, long, z1, z);
-        who.push(seed(b), kindOf(b) / 10 + (read(mine[b]) ? DREAMT : 0), born, books.paint(mine[b]));
+        who.push(seed(b), kindOf(b) / 10 + (late[b] ? DREAMT : 0), born, books.paint(mine[b]));
         mid.push(mm[0] / mm[2], mm[1] / mm[2]);
         foot.push(z0 ? -99 : F[k / 4], packed(F[k / 4 + 1], room, plan));
         normal.push((by - ay) / long, 0, (bx - ax) / long);
@@ -76,7 +76,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
     if (skip(mine[b])) continue;
     ra.push(R[k + q * 2], R[k + 7], -R[k + q * 2 + 1]);
     rh.push(0, 1, R[k + 6], R[k + 6]);
-    rw.push(seed(b), read(mine[b]) ? DREAMT : 0, born, b);
+    rw.push(seed(b), late[b] ? DREAMT : 0, born, b);
     rm.push(mids[b][0] / mids[b][2], mids[b][1] / mids[b][2]);
     rn.push(0, 1, 0);
   }

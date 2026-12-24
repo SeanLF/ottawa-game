@@ -1,4 +1,4 @@
-const MATTE = 0, METAL = 2, WOOD = 3, GLOW = 5, LEAF = 9, GLASS = 10;
+const MATTE = 0, METAL = 2, WOOD = 3, GLOW = 5, LEAF = 9, FALLING = 9.25, GLASS = 10;
 const LARCH = [0.44, 0.27, 0.13], DARK = [0.24, 0.14, 0.08], PALE = [0.52, 0.38, 0.22], SOIL = [0.05, 0.034, 0.024];
 const GREENS = [[0.10, 0.21, 0.05], [0.16, 0.28, 0.07], [0.07, 0.16, 0.06], [0.24, 0.32, 0.10]], BLOOMS = [[0.72, 0.42, 0.05], [0.58, 0.10, 0.09], [0.66, 0.60, 0.50], [0.36, 0.12, 0.34], [0.70, 0.24, 0.12]];
 const dice = (seed) => { let s = seed; return () => (s = (s * 16807 + 11) % 2147483647) / 2147483647; };
@@ -24,8 +24,8 @@ class Form {
     const way = unit(out.map((v) => v + (roll() - 0.5) * 1.5)), side = unit(cross(way, [roll() - 0.5, roll() - 0.5, roll() - 0.5])), tip = spot.map((v, k) => v + way[k] * size), half = (s) => spot.map((v, k) => v + way[k] * size * 0.45 + side[k] * size * 0.34 * s), n = unit(out.map((v, k) => v + (k === 1 ? 0.7 : 0)));
     this.face([spot, half(1), tip, half(-1)], tint(colour, 0.75 + roll() * 0.5), look, n);
   }
-  crown(roll, [x, y, z], [rx, ry, rz], many, size, colours) {
-    for (let k = 0; k < many; k += 1) { const a = roll() * Math.PI * 2, h = roll() * 2 - 1, r = Math.sqrt(1 - h * h), out = [Math.cos(a) * r, h, Math.sin(a) * r], deep = 0.62 + 0.38 * Math.sqrt(roll()); this.leaf(roll, [x + out[0] * rx * deep, y + out[1] * ry * deep, z + out[2] * rz * deep], out, size * (0.8 + roll() * 0.5), tint(colours[Math.floor(roll() * colours.length)], 0.62 + 0.42 * (h * 0.5 + 0.5))); }
+  crown(roll, [x, y, z], [rx, ry, rz], many, size, colours, look = FALLING) {
+    for (let k = 0; k < many; k += 1) { const a = roll() * Math.PI * 2, h = roll() * 2 - 1, r = Math.sqrt(1 - h * h), out = [Math.cos(a) * r, h, Math.sin(a) * r], deep = 0.62 + 0.38 * Math.sqrt(roll()); this.leaf(roll, [x + out[0] * rx * deep, y + out[1] * ry * deep, z + out[2] * rz * deep], out, size * (0.8 + roll() * 0.5), tint(colours[Math.floor(roll() * colours.length)], 0.62 + 0.42 * (h * 0.5 + 0.5)), look); }
   }
 }
 const crate = (f, w, d, h, boards, colour = LARCH) => {
@@ -36,14 +36,14 @@ const gable = (f, w, d, wall, ridge, over, colour, look, thick = 0.09) => { for 
 const pick = (level, close, near, far) => ({ close, near, far })[level];
 
 export const made = {
-  roof_bed: (level) => {
+  roof_border: (level) => {
     const f = new Form(), roll = dice(71), many = pick(level, 420, 120, 26), size = pick(level, 0.2, 0.34, 0.62);
     crate(f, 4, 1.3, 0.48, pick(level, 3, 1, 1));
     for (let k = 0; k < many; k += 1) { const x = (roll() - 0.5) * 3.8, z = (roll() - 0.5) * 1.1, tall = 0.12 + 0.3 * Math.abs(Math.sin(x * 2.1 + 1)) + 0.1 * roll(); f.leaf(roll, [x, 0.44 + tall * 0.5 * roll(), z], [(roll() - 0.5) * 0.9, 1, (roll() - 0.5) * 0.9 + z * 0.5], size * (0.7 + tall), GREENS[Math.floor((x + 2) * 1.3 + roll()) % 4]); }
-    for (let k = 0; k < pick(level, 90, 34, 8); k += 1) { const x = (roll() - 0.5) * 3.7, z = (roll() - 0.5) * 1.1, y = 0.62 + 0.3 * Math.abs(Math.sin(x * 2.1 + 1)) * roll(), r = pick(level, 0.05, 0.075, 0.13), c = BLOOMS[Math.floor((x + 2) * 1.25) % 5]; f.face([[x - r, y, z], [x, y + r * 0.4, z + r], [x + r, y, z], [x, y + r * 0.4, z - r]], tint(c, 0.8 + 0.4 * roll()), MATTE, [0, 1, 0]); }
+    for (let k = 0; k < pick(level, 90, 34, 8); k += 1) { const x = (roll() - 0.5) * 3.7, z = (roll() - 0.5) * 1.1, y = 0.62 + 0.3 * Math.abs(Math.sin(x * 2.1 + 1)) * roll(), r = pick(level, 0.05, 0.075, 0.13), c = BLOOMS[Math.floor((x + 2) * 1.25) % 5]; f.face([[x - r, y, z], [x, y + r * 0.4, z + r], [x + r, y, z], [x, y + r * 0.4, z - r]], tint(c, 0.8 + 0.4 * roll()), FALLING, [0, 1, 0]); }
     return f;
   },
-  roof_tree: (level) => {
+  roof_shrub: (level) => {
     const f = new Form(), roll = dice(29), stem = [0.30, 0.25, 0.20];
     crate(f, 1.5, 1.5, 0.55, pick(level, 4, 1, 1));
     const arms = [[0.55, 2.35, 0.2], [-0.5, 2.6, -0.25], [0.1, 3.15, -0.45], [-0.15, 2.2, 0.6]];
@@ -85,12 +85,12 @@ export const made = {
     if (level !== "far") { f.box([w / 2 - 0.01, 0, -0.55], [w / 2 + 0.05, 2.15, -0.45], PALE, WOOD, "b"); f.box([w / 2 - 0.01, 0, 0.45], [w / 2 + 0.05, 2.15, 0.55], PALE, WOOD, "b"); f.box([w / 2 - 0.01, 2.05, -0.55], [w / 2 + 0.05, 2.15, 0.55], PALE, WOOD); f.box([w / 2, 0, -0.45], [w / 2 + 0.03, 0.75, 0.45], [0.06, 0.2, 0.18], WOOD, "bw"); }
     return f;
   },
-  pergola: (level) => {
+  roof_pergola: (level) => {
     const f = new Form(), roll = dice(91), w = 5.2, d = 3.4, h = 2.5;
     for (const x of [-w / 2, 0, w / 2]) for (const z of [-d / 2, d / 2]) f.box([x - 0.07, 0, z - 0.07], [x + 0.07, h, z + 0.07], LARCH, WOOD, "bt");
     for (const z of [-d / 2, d / 2]) f.box([-w / 2 - 0.35, h, z - 0.05], [w / 2 + 0.35, h + 0.18, z + 0.05], LARCH, WOOD);
     for (let k = 0, n = pick(level, 12, 7, 0); k < n; k += 1) { const x = -w / 2 + (w * k) / (n - 1); f.box([x - 0.03, h + 0.18, -d / 2 - 0.35], [x + 0.03, h + 0.3, d / 2 + 0.35], PALE, WOOD); }
-    for (let k = 0, n = pick(level, 420, 120, 26); k < n; k += 1) { const x = (roll() - 0.62) * w * 1.05, z = (roll() - 0.5) * d * 1.15; f.leaf(roll, [x, h + 0.28 - 0.5 * roll() ** 3, z], [(roll() - 0.5) * 0.8, 0.8, (roll() - 0.5) * 0.8], pick(level, 0.26, 0.46, 1), GREENS[Math.floor(roll() * 4)]); }
+    for (let k = 0, n = pick(level, 420, 120, 26); k < n; k += 1) { const x = (roll() - 0.62) * w * 1.05, z = (roll() - 0.5) * d * 1.15; f.leaf(roll, [x, h + 0.28 - 0.5 * roll() ** 3, z], [(roll() - 0.5) * 0.8, 0.8, (roll() - 0.5) * 0.8], pick(level, 0.26, 0.46, 1), GREENS[Math.floor(roll() * 4)], FALLING); }
     if (level !== "far") for (const s of [-1, 1]) { f.box([-1.9, 0.4, s * 1.25 - 0.22], [1.9, 0.46, s * 1.25 + 0.22], PALE, WOOD); for (const x of [-1.7, 1.7]) f.box([x - 0.05, 0, s * 1.25 - 0.18], [x + 0.05, 0.4, s * 1.25 + 0.18], LARCH, WOOD, "bt"); }
     f.box([-1.3, 0.7, -0.42], [1.3, 0.76, 0.42], LARCH, WOOD); if (level !== "far") for (const x of [-1, 1]) f.box([x - 0.05, 0, -0.3], [x + 0.05, 0.7, 0.3], DARK, WOOD, "bt");
     return f;
