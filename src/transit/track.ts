@@ -6,14 +6,20 @@ import { block, face, type Heap, heap, raise } from "../masonry";
 import { BRIDGE, nearest, type Path, rail, spot, type Timetable, TUNNEL } from "./timetable";
 
 export interface Station { name: string; at: [number, number]; under: boolean; platforms: { at: number[]; z: number }[]; own: number[] }
+type When = "both" | "today" | "dream";
 interface Side { s: number; off: number; path: Path }
-const STEP = 6, CHUNK = 192, MAST = 44, WIRE = 5, GAUGE = 0.7175, STONE = 0, OAK = 2, EARTH = 4, DEEP = 21, OUT = 2.5, DRY = -99, SEEN = 1700, FINE = 260;
+const STEP = 6, CHUNK = 192, MAST = 44, WIRE = 5, GAUGE = 0.7175, STONE = 0, OAK = 2, EARTH = 4, GREEN = 5, SPAN = 2.4, PLATFORM = 3.1, DEEP = 21, OUT = 2.5, DRY = -99, SEEN = 1700, FINE = 260;
 const PART = { ballast: 0, rail: 1, dark: 2, edge: 3, lamp: 4, mouth: 5, slab: 6 };
-const paint = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }), "track", "attribute vec3 way; varying vec3 vWay;", "vWay = way;", "varying vec3 vWay;", {
+const paint = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }), "track", "attribute vec3 way; varying vec3 vWay; varying float vDream;", "vWay = way; vDream = dreamAt(vec2(position.x, -position.z));", "varying vec3 vWay; varying float vDream;", {
   color_fragment: `
 float part = floor(vWay.z + 0.5), grit = noise2(vWay.xy * 26.0) * 0.6 + noise2(vWay.xy * 61.0) * 0.4, fw = fwidth(vWay.y), tie = box1(0.31, 0.69, fract(vWay.y / 0.7), fw / 0.7 + 0.02) * step(abs(vWay.x), 1.22); tie = mix(tie, 0.38 * step(abs(vWay.x), 1.22), smoothstep(0.2, 0.7, fw));
 vec3 stones = mix(vec3(0.16, 0.145, 0.125), vec3(0.36, 0.335, 0.30), grit) * (0.85 + 0.3 * noise2(vWay.xy * 0.7)); stones = mix(stones, vec3(0.13, 0.085, 0.055), 0.45 * smoothstep(0.28, 0.0, abs(abs(vWay.x) - ${GAUGE.toFixed(4)})));
 vec3 c = part < 0.5 ? mix(stones, vec3(0.42, 0.40, 0.37) * (0.85 + 0.2 * grit), tie) : part < 1.5 ? mix(vec3(0.10, 0.062, 0.04), vec3(0.36, 0.35, 0.34), step(abs(vWay.x), 0.03)) : part < 2.5 ? vec3(0.018, 0.021, 0.022) : part < 3.5 ? mix(vec3(0.62, 0.56, 0.40), vec3(0.74, 0.67, 0.47), step(0.5, fract(vWay.y * 3.4)) * step(0.5, fract(vWay.x * 6.8))) : part < 4.5 ? vec3(0.55, 0.48, 0.36) : part < 5.5 ? vec3(0.006) : vec3(0.40, 0.385, 0.35) * (0.86 + 0.2 * grit);
+if (vDream > 0.01) {
+  float lush = noise2(vWay.xy * 9.0) * 0.6 + noise2(vWay.xy * 31.0) * 0.4, mown = step(abs(abs(vWay.x) - ${GAUGE.toFixed(4)}), 0.085); vec3 lawn = mix(vec3(0.060, 0.115, 0.022), vec3(0.150, 0.215, 0.048), lush) * (0.8 + 0.4 * noise2(vWay.xy * 0.6)); lawn = mix(lawn, vec3(0.17, 0.15, 0.115), mown);
+  float board = fract(vWay.x / 0.19), plank = hash2(vec2(floor(vWay.x / 0.19), 4.0)); vec3 deck = mix(vec3(0.24, 0.150, 0.080), vec3(0.36, 0.235, 0.130), plank) * (0.85 + 0.3 * noise2(vWay.xy * vec2(18.0, 1.3))) * (1.0 - 0.6 * (1.0 - box1(0.04, 0.96, board, fwidth(vWay.x / 0.19) + 0.02)));
+  c = mix(c, part < 0.5 ? lawn : part > 5.5 ? deck : c, smoothstep(0.2, 0.8, vDream)); if (part > 1.5 && part < 2.5 && vDream > 0.5) discard;
+}
 diffuseColor.rgb = c; if (part > 0.5 && part < 2.5 || part > 4.5 && part < 5.5) ploughed = 1.0;`,
   roughnessmap_fragment: "if (vWay.z > 0.5 && vWay.z < 1.5 && abs(vWay.x) < 0.03) roughnessFactor = 0.32;",
   emissivemap_fragment: `if (vWay.z > 3.5 && vWay.z < 4.5) totalEmissiveRadiance += vec3(1.0, 0.72, 0.42) * 1.8 * uNight;
@@ -86,9 +92,9 @@ const platform = (w: Way, h: Heap, { at: steps, z }: Station["platforms"][number
   ring.forEach((a, k) => { const b = ring[(k + 1) % ring.length], l = a.distanceTo(b); face(h, [[a.x, a.y, foot], [b.x, b.y, foot], [b.x, b.y, z], [a.x, a.y, z]], [[0, 0], [l, 0], [l, z - foot], [0, z - foot]], STONE, DRY); });
 };
 const plate = mergeGeometries([new THREE.PlaneGeometry(3.2, 0.5).translate(0, 0, 0.03), new THREE.PlaneGeometry(3.2, 0.5).rotateY(Math.PI).translate(0, 0, -0.03)]);
-const roof = (w: Way, h: Heap, { path, s, off }: Side, board: THREE.Material): THREE.Mesh => {
+const roof = (edge: Way, w: Way, h: Heap, { path, s, off }: Side, board: THREE.Material): THREE.Mesh => {
   const way = Math.sign(off), at = (along: number, more: number, up: number) => point(path, s + along, off + way * more, up) as [number, number, number], STAGE = 0.35;
-  for (let k = -48; k < 48; k += 6) sheet(w, [at(k, 0.05, STAGE + 0.015), at(k + 6, 0.05, STAGE + 0.015), at(k + 6, 0.6, STAGE + 0.015), at(k, 0.6, STAGE + 0.015)], [[0, k], [0, k + 6], [0.55, k + 6], [0.55, k]], PART.edge);
+  for (let k = -48; k < 48; k += 6) sheet(edge, [at(k, 0.05, STAGE + 0.015), at(k + 6, 0.05, STAGE + 0.015), at(k + 6, 0.6, STAGE + 0.015), at(k, 0.6, STAGE + 0.015)], [[0, k], [0, k + 6], [0.55, k + 6], [0.55, k]], PART.edge);
   for (let k = -30; k < 30; k += 6) {
     const a = at(k, 1.75, STAGE + 3.15), b = at(k + 6, 1.75, STAGE + 3.15);
     block(h, a, b, 3.1, 0.16, OAK, DRY);
@@ -100,6 +106,25 @@ const roof = (w: Way, h: Heap, { path, s, off }: Side, board: THREE.Material): T
   sign.position.set(p[0], p[2], -p[1]);
   sign.rotation.y = Math.atan2(d.dy, d.dx) + (way > 0 ? 0 : Math.PI);
   return sign;
+};
+const hall = (h: Heap, w: Way, a: Path, b: Path, s: number, [left, right]: [number, number]): void => {
+  const EAVE = 4.5, RIDGE = 6.6, BAY = 6, HALF = 45, frame = (k: number) => { const p = point(a, s + k, 0, 0), q = point(b, nearest(b, p[0], p[1]).s, 0, 0), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = [(p[0] - q[0]) / l, (p[1] - q[1]) / l], low = -l / 2 - right, high = l / 2 + left; return (t: number, up: number): [number, number, number] => { const off = low + (high - low) * t; return [(p[0] + q[0]) / 2 + u[0] * off, (p[1] + q[1]) / 2 + u[1] * off, Math.max(p[2], q[2]) + up]; }; };
+  const bow = (t: number) => EAVE + (RIDGE - EAVE) * Math.sin(Math.PI * t), ribs = [0, 0.14, 0.3, 0.44, 0.56, 0.7, 0.86, 1];
+  for (let k = -HALF; k <= HALF; k += BAY) {
+    const at = frame(k), next = frame(k + BAY);
+    for (const t of [0, 1]) { const foot = at(t, 0.3), over = next(t, 0.3), l = Math.hypot(over[0] - foot[0], over[1] - foot[1]) || 1; block(h, foot, [foot[0] + ((over[0] - foot[0]) / l) * 0.28, foot[1] + ((over[1] - foot[1]) / l) * 0.28, foot[2]], 0.34, EAVE - 0.3, OAK, DRY); }
+    for (let i = 1; i < ribs.length; i += 1) block(h, at(ribs[i - 1], bow(ribs[i - 1]) - 0.34), at(ribs[i], bow(ribs[i]) - 0.34), 0.24, 0.34, OAK, DRY);
+    if (k === HALF) break;
+    for (let i = 1; i < ribs.length; i += 1) {
+      if (i === 4) continue;
+      const [t, u] = [ribs[i - 1], ribs[i]], p = (up: number) => [at(t, bow(t) + up), at(u, bow(u) + up), next(u, bow(u) + up), next(t, bow(t) + up)], x = [t * 14, u * 14];
+      face(h, p(0.01), [[x[0], 0], [x[1], 0], [x[1], BAY], [x[0], BAY]], OAK, DRY);
+      face(h, p(0.34).reverse(), [[x[0], k + BAY], [x[1], k + BAY], [x[1], k], [x[0], k]], GREEN, DRY);
+      if (i === 3 || i === 5) { const e = i === 3 ? u : t; face(h, [at(e, bow(e)), next(e, bow(e)), next(e, bow(e) + 0.4), at(e, bow(e) + 0.4)], [[0, 0], [BAY, 0], [BAY, 0.4], [0, 0.4]], OAK, DRY); }
+    }
+    for (const t of [0, 1]) face(h, [at(t, EAVE - 0.05), next(t, EAVE - 0.05), next(t, EAVE + 0.36), at(t, EAVE + 0.36)], [[0, 0], [BAY, 0], [BAY, 0.4], [0, 0.4]], OAK, DRY);
+    for (const t of [0.14, 0.86]) sheet(w, [at(t, bow(t) - 0.02), at(t + 0.012, bow(t) - 0.02), next(t + 0.012, bow(t) - 0.02), next(t, bow(t) - 0.02)], [[0, 0], [0, 0], [0, 0], [0, 0]], PART.lamp);
+  }
 };
 const boardOf = (name: string): THREE.Material => {
   const canvas = new OffscreenCanvas(512, 80), pen = canvas.getContext("2d");
@@ -119,8 +144,8 @@ const solid = (w: Way): THREE.Mesh => {
   return m;
 };
 export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], edges: number[]) => {
-  const lines = [book.path(0), book.path(1)], pieces: { group: THREE.Group; fine: THREE.Object3D[]; x: number; y: number }[] = [], open = (p: Path, s: number) => ![-DEEP, 0, DEEP].every((d) => spot(p, s + d).kind === TUNNEL);
-  const keep = (w: Way, h: Heap, threads: number[], more: THREE.Object3D[], x: number, y: number) => {
+  const lines = [book.path(0), book.path(1)], pieces: { group: THREE.Group; fine: THREE.Object3D[]; when: When; x: number; y: number }[] = [], open = (p: Path, s: number) => ![-DEEP, 0, DEEP].every((d) => spot(p, s + d).kind === TUNNEL);
+  const keep = (w: Way, h: Heap, threads: number[], more: THREE.Object3D[], x: number, y: number, when: When = "both") => {
     const group = new THREE.Group(), fine: THREE.Object3D[] = [...more];
     if (w.index.length) group.add(solid(w));
     if (h.index.length) group.add(raise(h));
@@ -128,7 +153,7 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
     for (const f of fine) group.add(f);
     group.visible = false;
     scene.add(group);
-    pieces.push({ group, fine, x, y });
+    pieces.push({ group, fine, when, x, y });
   };
   lines.forEach((path, k) => {
     for (let from = 0; from < path.long; from += CHUNK) {
@@ -153,10 +178,22 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
   }
   for (const st of stations) {
     if (st.under) continue;
-    const w = fresh(), h = heap(), signs: THREE.Object3D[] = [], board = boardOf(st.name), done = new Set<number>();
+    const w = fresh(), h = heap(), old = { w: fresh(), h: heap() }, hallway = { w: fresh(), h: heap() }, signs: THREE.Object3D[] = [], board = boardOf(st.name), done = new Set<number>(), reach: [number, number] = [SPAN, SPAN];
     for (const p of st.platforms) { const s = nearest(a, st.at[0], st.at[1]).s, foot = Math.min(p.z - 0.8, spot(a, s).kind === BRIDGE ? p.z - 1.6 : lowAt(a, s) - 0.6); platform(w, h, p, foot); }
-    for (const trip of book.trips.slice(0, 40)) trip.stops.forEach((stop, k) => { if (done.has(stop) || book.stops[stop][2] !== st.name || !edges[stop]) return; done.add(stop); signs.push(roof(w, h, { path: book.path(trip.path), s: trip.dist[k], off: edges[stop] }, board)); });
+    for (const trip of book.trips.slice(0, 40)) trip.stops.forEach((stop, k) => { if (done.has(stop) || book.stops[stop][2] !== st.name || !edges[stop]) return; done.add(stop); if (edges[stop] > 0) reach[trip.path] = edges[stop] + PLATFORM; signs.push(roof(w, old.w, old.h, { path: book.path(trip.path), s: trip.dist[k], off: edges[stop] }, board)); });
+    hall(hallway.h, hallway.w, a, lines[1], nearest(a, st.at[0], st.at[1]).s, reach);
     keep(w, h, [], signs, st.at[0], st.at[1]);
+    keep(old.w, old.h, [], [], st.at[0], st.at[1], "today");
+    keep(hallway.w, hallway.h, [], [], st.at[0], st.at[1], "dream");
   }
-  return { step: (on: boolean): void => { thread.opacity = 0.4 - 0.2 * uni.uNight.value; for (const p of pieces) { const far = Math.hypot(p.x - me.x, p.y - me.y) - CHUNK / 2; p.group.visible = on && far < SEEN; for (const f of p.fine) f.visible = far < FINE; } }, pieces };
+  const step = (): void => {
+    const { x: x0, y: y0, z: wide, w: into } = uni.uWave.value;
+    thread.opacity = me.dream ? 0 : 0.4 - 0.2 * uni.uNight.value;
+    for (const { group, fine, when, x, y } of pieces) {
+      const away = Math.hypot(x - me.x, y - me.y) - CHUNK / 2, dream = Math.hypot(x - x0, y - y0) < wide - 22 === into > 0.5;
+      group.visible = away < SEEN && (when === "both" || dream === (when === "dream"));
+      for (const f of fine) f.visible = away < FINE;
+    }
+  };
+  return { step, pieces };
 };
