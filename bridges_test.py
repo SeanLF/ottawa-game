@@ -25,6 +25,12 @@ class Supports(unittest.TestCase):
     def test_a_low_truss_gets_shorter_spans(self):
         self.assertLessEqual(np.diff(bridges.supports(self.s,np.full(len(self.s),7.))).max(),77.1)
     def test_a_bridge_without_steel_gets_none(self): self.assertEqual(bridges.supports(self.s,np.zeros(len(self.s))),[])
+class Rims(unittest.TestCase):
+    Q=shapely.box(0,-10,60,10); V=np.array([[59.,0],[59,9],[30,0],[30,9],[1,0]])
+    def test_a_street_comes_in_without_an_edge_and_the_sides_keep_theirs(self): self.assertEqual(bridges.rims(self.Q,self.V,[(60.,0.,1.,0.,7.,"secondary")]).round().tolist(),[10,1,10,1,1])
+    def test_a_slanted_end_opens_too(self): q=shapely.Polygon([(0,-10),(56,-10),(64,10),(0,10)]); self.assertGreater(bridges.rims(q,np.array([[57.,-4.],[61.,4.]]),[(60.,0.,1.,0.,7.,"secondary")]).min(),5.9)
+    def test_the_end_of_a_footpath_stays_an_edge(self): self.assertEqual(bridges.rims(self.Q,self.V,[(60.,0.,1.,0.,7.,"footway")]).round().tolist(),[1,1,10,1,1])
+
 class Carriage(unittest.TestCase):
     def test_a_short_piece_that_runs_on_gets_its_carriageway(self): t={"highway":"secondary"}; q=shapely.box(0,-6,64,6); got=bridges.carriage(q,[(shapely.LineString([(0,0),(60,0)]),t)],[{"on":(shapely.LineString([(60,0),(64,0)]),t)}]); self.assertEqual([round(s.length) for s,_ in got],[60,4])
     def test_a_street_that_only_touches_the_edge_gets_none(self): self.assertEqual(bridges.carriage(shapely.box(0,-6,60,6),[(shapely.LineString([(58,9),(63,2)]),{"highway":"secondary"})],[]),[])

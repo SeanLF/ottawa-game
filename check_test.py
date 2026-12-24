@@ -17,4 +17,9 @@ class Walls(unittest.TestCase):
         for down,open_ in((-3.,1),(-9.,0)): c=city([wall(60,60.05,down)]); c.ground[28:33]=54; self.assertEqual(len(check.stand(c)["stand.open"]),open_)
     def test_a_wall_beyond_the_built_blocks_is_not_judged(self): self.assertEqual(self.found(140),{})
 
+class Band(unittest.TestCase):
+    def deck(self,rim): return {"name":"B","rings":[[[0,-8],[30,-8],[30,8],[0,8],[0,-8]]],"ends":[[30,0,1,0,7,"secondary"]],"v":[v for x,y in((0,-8),(24,-8),(30,-8),(30,0),(30,8),(24,8),(0,8),(24,0),(0,0)) for v in(x,y,9,rim(x,y))],"t":[0,1,7,0,7,8,8,7,5,8,5,6,1,2,3,1,3,7,7,3,4,7,4,5]}
+    def test_sidewalk_across_the_street_is_named(self): got,n=check.bands([self.deck(lambda x,y: min(x,30-x,8-abs(y)))]); self.assertEqual((len(got),n),(1,1)); self.assertAlmostEqual(got[0][0],2.4,delta=.4)
+    def test_sidewalk_along_the_sides_only_is_right(self): self.assertEqual(check.bands([self.deck(lambda x,y: 8-abs(y))]),([],1))
+
 if __name__=="__main__": unittest.main()
