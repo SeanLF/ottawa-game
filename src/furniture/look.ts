@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { patch, uni } from "../core";
-import { beat, PHASES } from "./phases";
+import { clocks, PHASES } from "./phases";
 
 const GLYPHS = `
 float rod(vec2 p, vec2 a, vec2 b, float r) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0)) - r; }
@@ -23,9 +23,9 @@ else if (code == 10.0) { float now = signAt(vTone.xy), left = leftAt(vTone.xy), 
 diffuseColor.rgb = own;`,
   roughnessmap_fragment: "roughnessFactor = glossy;",
   emissivemap_fragment: "totalEmissiveRadiance += shine; if (code > 5.5) ploughed = 1.0;",
-}, { uBeat: beat });
+}, clocks);
 export const flare = new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: uni.uNight, uBeat: beat },
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: uni.uNight, ...clocks },
   vertexShader: `uniform float uBeat; uniform float uNight; attribute vec4 tone; varying vec2 p; varying vec3 hue; ${PHASES}
 void main() { p = position.xy * 2.0; bool walk = tone.z > 0.5; float now = walk ? signAt(tone.xy) : lampAt(tone.xy); vec4 at = instanceMatrix * vec4(walk ? -0.09 : 0.0, walk ? 0.0 : (now - 1.0) * -0.345, walk ? 0.12 : 0.2, 1.0); vec3 eye = cameraPosition - at.xyz; float far = length(eye), face = smoothstep(0.05, 0.45, dot(eye / far, normalize((instanceMatrix * vec4(0.0, 0.0, 1.0, 0.0)).xyz)));
 hue = (walk ? (now > 1.5 ? ${MAN} : now > 0.5 ? ${HAND} * step(fract(uBeat), 0.5) : ${HAND}) * 0.45 : now > 1.5 ? ${GREEN} : now > 0.5 ? ${AMBER} : ${RED}) * face * (0.10 * smoothstep(25.0, 90.0, far) + 0.03 + 0.55 * uNight * (0.4 + 0.6 * smoothstep(8.0, 45.0, far)));

@@ -1,0 +1,5 @@
+{
+  "bus": { "sections": ["citybus"], "pivots": [[0, 6.55]], "front": 2.6, "long": 12.25, "wide": 2.55, "seats": 38 },
+  "bendy": { "sections": ["bendy-front", "bendy-rear"], "pivots": [[0, 5.75], [7.4, 13.0]], "front": 2.6, "long": 18.5, "wide": 2.55, "seats": 55 },
+  "routes": { "bendy": ["5", "6", "7", "10", "12", "39", "57", "61", "75", "85", "E1"] }
+}

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { type Ground, lay } from "./player/disc";
 
 export interface Hit { x: number; y: number; z: number; kind: "ground" | "wall" | "roof"; normal: [number, number, number]; far: number }
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -18,7 +19,7 @@ void main() {
   light = max(light, wave); float a = max(light, dark); if (a < 0.004) discard;
   gl_FragColor = vec4(vec3(light / max(a, light + dark * (1.0 - light))), (light + dark * (1.0 - light)) * fade * ghost);
 }`;
-export const cursor = (scene: THREE.Scene, camera: THREE.Camera, ground: (x: number, y: number, near: number) => number) => {
+export const cursor = (scene: THREE.Scene, camera: THREE.Camera, ground: Ground) => {
   const state = { frame: { value: 0 }, pulse: { value: 1 }, fade: { value: 0 } }, group = new THREE.Group(), sheet = new THREE.PlaneGeometry(2, 2, FINE, FINE), spots = sheet.attributes.position as THREE.BufferAttribute, uv = sheet.attributes.uv;
   spots.setUsage(THREE.DynamicDrawUsage);
   for (const [ghost, depthTest] of [[0.3, false], [1, true]] as const) {
@@ -29,7 +30,7 @@ export const cursor = (scene: THREE.Scene, camera: THREE.Camera, ground: (x: num
   }
   group.visible = false;
   scene.add(group);
-  const goal = new THREE.Vector3(), at = new THREE.Vector3(), aim = new THREE.Vector3(), out = new THREE.Vector3(0, 1, 0), way = new THREE.Vector3(), side = new THREE.Vector3(), eye = new THREE.Vector3(), spot = new THREE.Vector3();
+  const goal = new THREE.Vector3(), at = new THREE.Vector3(), aim = new THREE.Vector3(), out = new THREE.Vector3(0, 1, 0), way = new THREE.Vector3(), side = new THREE.Vector3(), eye = new THREE.Vector3(), spot = new THREE.Vector3(), flat = new Float32Array(spots.count * 3);
   let size = 1, fresh = true;
   return {
     press: () => { if (!calm.matches) state.pulse.value = 0; },
@@ -52,9 +53,10 @@ export const cursor = (scene: THREE.Scene, camera: THREE.Camera, ground: (x: num
       const off = 0.03 + far * 0.0012, laid = target.kind === "ground";
       for (let k = 0; k < spots.count; k += 1) {
         spot.copy(at).addScaledVector(side, (uv.getX(k) * 2 - 1) * WIDE * size).addScaledVector(way, (uv.getY(k) * 2 - 1) * WIDE * size);
-        if (laid) spot.y = ground(spot.x, -spot.z, spot.y) + off; else spot.addScaledVector(out, off);
-        spots.setXYZ(k, spot.x, spot.y, spot.z);
+        flat.set([spot.x, -spot.z, spot.y], k * 3);
       }
+      const bent = laid ? lay(ground, flat, FINE + 1, WIDE * size) : null;
+      for (let k = 0; k < spots.count; k += 1) spots.setXYZ(k, flat[k * 3] + out.x * off, flat[k * 3 + 2] + out.y * off + (bent?.[k] ?? 0), -flat[k * 3 + 1] + out.z * off);
       spots.needsUpdate = true;
       state.frame.value += ((wall ? 1 : 0) - state.frame.value) * (fresh ? 1 : Math.min(1, dt * 18));
       fresh = false;
