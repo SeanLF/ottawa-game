@@ -1,8 +1,8 @@
 import collections,cv2,functools,heapq,json,math,numpy as np,shapely,shapely.ops
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter1d,grey_closing,grey_opening,maximum_filter1d,percentile_filter
-from land import CHUNK,HERE,PAD,heights,local
-LINE="Confederation Line"; REPO=HERE.parents[2]; WEST,EAST=-3110.,3760.; FROM,TO="Tunney's Pasture","Tremblay"; NEAR=30.; STEEP=.05; LIFT=.3; HUMP=31; ROOF=3; HIGH=1.2; RAISED=2.; STEP=.35; COVER=.9; BED=4.5; TITLES={"UOTTAWA":"uOttawa","PARLIAMENT / PARLEMENT":"Parliament","TUNNEY'S PASTURE":"Tunney's Pasture"}
+from land import CHUNK,DATA,HERE,PAD,heights,local
+LINE="Confederation Line"; WEST,EAST=-3110.,3760.; FROM,TO="Tunney's Pasture","Tremblay"; NEAR=30.; STEEP=.05; LIFT=.3; HUMP=31; ROOF=3; HIGH=1.2; RAISED=2.; STEP=.35; COVER=.9; BED=4.5; TITLES={"UOTTAWA":"uOttawa","PARLIAMENT / PARLEMENT":"Parliament","TUNNEY'S PASTURE":"Tunney's Pasture"}
 def read(p,which):
     out=[]
     for x,y in p:
@@ -12,7 +12,7 @@ def floor(p): return read(p,0)
 def along(p): return np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]
 def ways():
     out=[]
-    for e in json.loads((REPO/"data/rail.json").read_text())["elements"]:
+    for e in json.loads((DATA/"rail.json").read_text())["elements"]:
         t=e.get("tags",{})
         if t.get("railway")=="light_rail" and LINE in t.get("name","") and "geometry" in e: out.append((e["nodes"],np.array(local([[g["lon"],g["lat"]] for g in e["geometry"]])),ROOF if t.get("tunnel")=="building_passage" else 1 if t.get("bridge") not in(None,"no") else 2 if t.get("tunnel")=="yes" else 0,500. if t.get("service") else 0.))
     return out
