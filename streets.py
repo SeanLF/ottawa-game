@@ -423,4 +423,4 @@ def surfaces(N,most=2):
     from concurrent.futures import ProcessPoolExecutor
     S=sheets(N); T={k:shapely.STRtree(v) for k,v in S.items()}; cs=[(i,j) for i in range(-26,26) for j in range(-26,26)]; near=lambda c,k: [S[k][q] for q in T[k].query(shapely.box(c[0]*CELL-14,c[1]*CELL-14,(c[0]+1)*CELL+14,(c[1]+1)*CELL+14),predicate="intersects")]
     with ProcessPoolExecutor(most) as pool: return {c:v for c,v in zip(cs,pool.map(cell,cs,[{k:near(c,k) for k in S} for c in cs],chunksize=16)) if v}
-def slim(N): return [{"at":p["at"],"normal":p["normal"],"left":p["kerb"][0],"right":p["kerb"][1],"place":p["place"],"small":N["edges"][p["run"][0][0]]["class"]=="service"} for p in N["spines"]]
+def slim(N): return [{"at":p["at"],"normal":p["normal"],"left":p["kerb"][0],"right":p["kerb"][1],"place":p["place"],"mouth":p["mouth"],"small":N["edges"][p["run"][0][0]]["class"]=="service"} for p in N["spines"]]
