@@ -3,11 +3,11 @@ import { type Held, hold } from "../batch";
 import { CELL, me, patch, uni } from "../core";
 import { type Field, heightIn } from "./field";
 import { links } from "./links";
-import type { Ask, Plan } from "./roofplan";
+import type { Ask, Plan, Roof } from "./roofplan";
 import { styles } from "./styles";
 import { WOOD } from "./wood.glsl";
 
-interface Roofed { i: number; j: number; own: number[]; held?: Held[]; gone?: boolean; roof?: Plan | null }
+interface Roofed { i: number; j: number; own: number[]; held?: Held[]; gone?: boolean; roof?: Roof | null }
 const head = "attribute vec4 face; attribute vec4 kind; attribute vec2 mid; varying vec4 vFace; varying vec4 vKind; varying vec2 vAt; varying float vDream;", body = `
 vDream = dreamAt(mid); vFace = face; vKind = kind; vAt = vec2(position.x, -position.z); float rose = risen(mid, kind.w, 0.0, 1.1), up = nearBy(mid);
 transformed.y = position.y + mix(face.z, low(face.z), vDream) * up + face.w * vDream * rose; if (vDream < 0.02 || up <= 0.0) transformed = vec3(0.0, -900.0, 0.0);`;
@@ -31,7 +31,7 @@ diffuseColor.rgb = c;`,
 });
 const cast = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), "pitchedDepth", head, body, "", {});
 
-const SILENT = 10_000, plans = new Map<string, Plan>(), waiting = new Map<string, { what: Ask; done: (p: Plan | null) => void }>();
+const SILENT = 10_000, plans = new Map<string, Roof>(), waiting = new Map<string, { what: Ask; done: (p: Plan | null) => void }>();
 let worker: Worker | null = null, count = 0, clock = 0;
 const end = (key: string, p: Plan | null) => { waiting.get(key)?.done(p); waiting.delete(key); };
 /** The worker plans one block after the other. If it says nothing for SILENT ms, the block it is on goes without a roof and a new worker takes the rest. */
@@ -64,16 +64,17 @@ export const roofsUp = () => count;
 export const roofs = async (scene: THREE.Scene, tile: Roofed, data: Pick<Ask, "walls" | "roofs" | "links">, seed: (own: number) => number, skip: (id: number) => boolean) => {
   const key = `${tile.i},${tile.j}`, made = await ask({ key, ...data, seeds: Float64Array.from(tile.own, (_, k) => seed(k)), skip: Uint8Array.from(tile.own, (id) => (skip(id) ? 1 : 0)), styles: styles.map(({ timber, eave }) => ({ timber, eave })) });
   if (tile.gone) return;
-  tile.roof = made;
-  if (!made) return;
-  plans.set(key, made);
+  if (!made) { tile.roof = null; return; }
+  const { at, normal, face, kind, mid, index, ...roof } = made;
+  tile.roof = roof;
+  plans.set(key, roof);
   count += 1;
-  if (made.links.length) tile.held?.push(...links(scene, made.links, uni.uT.value));
-  if (!made.index.length) return;
-  for (let k = 3; k < made.kind.length; k += 4) made.kind[k] = uni.uT.value;
+  if (roof.links.length) tile.held?.push(...links(scene, roof.links, uni.uT.value));
+  if (!index.length) return;
+  for (let k = 3; k < kind.length; k += 4) kind[k] = uni.uT.value;
   const g = new THREE.BufferGeometry();
-  for (const [name, list, n] of [["position", made.at, 3], ["normal", made.normal, 3], ["face", made.face, 4], ["kind", made.kind, 4], ["mid", made.mid, 2]] as const) g.setAttribute(name, new THREE.BufferAttribute(list, n));
-  g.setIndex(new THREE.BufferAttribute(made.index, 1));
+  for (const [name, list, n] of [["position", at, 3], ["normal", normal, 3], ["face", face, 4], ["kind", kind, 4], ["mid", mid, 2]] as const) g.setAttribute(name, new THREE.BufferAttribute(list, n));
+  g.setIndex(new THREE.BufferAttribute(index, 1));
   g.computeBoundingSphere();
   if (g.boundingSphere) g.boundingSphere.radius += 40;
   const m = new THREE.Mesh(g, roofSkin);

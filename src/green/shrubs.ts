@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { HALF, patch, uni } from "../core";
 import { Bed, hash, parted, parting, ROW, season, shine, thinned, world } from "./common";
-import { lean, seat, steep, unlean } from "./ground";
+import { across, type Front, lean, seat, steep, unlean } from "./ground";
 import { KINDS } from "./kinds";
 import type { Sod } from "./low";
 import { TILES, type Tile, tiles } from "./tiles";
 
-export const SHRUBS = ["shrub", "lilac", "dogwood", "column", "mound", "cedar", "box", "plume", "reed", "bloom", "cover", "climber", "sapling", "willow"] as const;
+export const SHRUBS = ["shrub", "lilac", "dogwood", "column", "mound", "cedar", "box", "plume", "reed", "bloom", "cover", "climber", "sapling", "willow", "planter"] as const;
 const at = (name: (typeof SHRUBS)[number]) => SHRUBS.indexOf(name), BYTES = 9, DREAM = 1;
 const SWAP = [16, 18, 20], AFAR = [60, 64, 68], EDGE = 200, SEEN = [70, 65], CAST = 48, STEP = 1.2, YOUNG = ["birch", "maple", "bloom", "linden", "spruce", "bloom"] as const;
 export interface Plot { rows: Float32Array; count: number; x: number; y: number }
@@ -15,12 +15,12 @@ export const guests = new Set<Plot>();
 const row = (s: Spot, born: number) => [s.x, s.y, s.z, s.high, s.wide, lean(-(s.turn ?? 0), s.gx ?? 0, s.gy ?? 0), at(s.kind) + (s.only === "solarpunk" ? 16 : s.only === "today" ? 32 : 0) + Math.min(0.99, (s.deep ?? s.wide) / 8), born];
 export const plotOf = (x: number, y: number, spots: Spot[], born = 0): Plot => ({ x, y, count: spots.length, rows: new Float32Array(spots.flatMap((s) => row(s, born))) });
 
-export const parse = (code: string, born: number, x0: number, y0: number, sod: Sod): { plot: Plot; trees: number[]; sort: number[] } => {
-  const bytes = Uint8Array.from(atob(code), (c) => c.charCodeAt(0)), many = Math.floor(bytes.length / BYTES), view = new DataView(bytes.buffer), rows = new Float32Array(many * ROW), trees: number[] = [], sort: number[] = [];
+export const parse = (code: string, born: number, x0: number, y0: number, sod: Sod, fronts: readonly Front[] = []): { plot: Plot; trees: number[]; sort: number[] } => {
+  const bytes = Uint8Array.from(atob(code), (c) => c.charCodeAt(0)), many = Math.floor(bytes.length / BYTES), view = new DataView(bytes.buffer), rows = new Float32Array(many * ROW), trees: number[] = [], sort: number[] = [], covers = across(fronts);
   let used = 0;
   for (let k = 0; k < many; k += 1) {
-    const o = k * BYTES, u = view.getUint16(o, true) / 512, v = view.getUint16(o + 2, true) / 512, high = bytes[o + 4] / 28, wide = bytes[o + 5] / 24, deep = bytes[o + 6] / 24, turn = bytes[o + 7] / 256 * Math.PI * 2, kind = bytes[o + 8] & 31, when = bytes[o + 8] >> 5, x = x0 + u, y = y0 + v, tree = kind >= at("sapling"), sit = seat(sod, u, v, tree ? 0.3 : wide * 0.45), ground = sit.z;
-    if (steep(sit)) continue;
+    const o = k * BYTES, u = view.getUint16(o, true) / 512, v = view.getUint16(o + 2, true) / 512, high = bytes[o + 4] / 28, wide = bytes[o + 5] / 24, deep = bytes[o + 6] / 24, turn = bytes[o + 7] / 256 * Math.PI * 2, kind = bytes[o + 8] & 31, when = bytes[o + 8] >> 5, x = x0 + u, y = y0 + v, tree = kind === at("sapling") || kind === at("willow"), sit = seat(sod, u, v, tree ? 0.3 : wide * 0.45), ground = sit.z;
+    if (steep(sit) || (kind === at("climber") && covers(x, y, wide))) continue;
     if (tree) { trees.push(x, y, ground, high, wide, when === DREAM ? 1 : 0); sort.push(KINDS.indexOf(kind === at("willow") ? "willow" : YOUNG[Math.floor(hash(x * 1.9, y * 2.7) * YOUNG.length)]) + 1); continue; }
     rows.set([x, y, ground, high, wide, lean(-turn, sit.gx, sit.gy), kind + when * 16 + Math.min(0.99, deep / 8), born], used * ROW);
     used += 1;
@@ -99,32 +99,37 @@ const tuft = () => {
   return s.done();
 };
 const panel = () => {
-  const s = new Shape(), r = lots(91);
-  for (let k = 0; k < 46; k += 1) {
-    const h = Math.pow((k + 0.5) / 46, 1.15), x = ((k * 0.618) % 1 - 0.5) * (1 - 0.55 * h * h) * 0.9, a = (r() - 0.5) * 2.4, tilt = (r() - 0.5) * 0.35, side = new THREE.Vector3(Math.cos(a), Math.sin(a) * 0.55, tilt), up = new THREE.Vector3(-Math.sin(a), Math.cos(a) * 0.55, 0.12);
-    s.card(new THREE.Vector3(x, 0.06 + h * 0.88, 0.15 + 0.7 * r()), side.multiplyScalar(0.13), up.multiplyScalar(0.13), new THREE.Vector3(0, 0.25, 1).normalize(), () => 0.62 + 0.4 * r(), 0.2, r());
+  const s = new Shape(), r = lots(91), out = new THREE.Vector3(0, 0.25, 1).normalize(), tops = Array.from({ length: 7 }, (_, k) => 0.66 + 0.32 * r() - 0.04 * Math.abs(k - 3)), along = (k: number, h: number) => (k - 3) / 3 * (0.05 + 0.40 * Math.sqrt(h / tops[k]) * (1 - 0.45 * h * h)) + 0.03 * Math.sin(h * 11 + k * 1.7);
+  for (let k = 0; k < 7; k += 1) {
+    const top = tops[k], o = s.spot.length / 3;
+    for (let j = 0; j <= 5; j += 1) { const h = j / 5 * top, x = along(k, h); for (const e of [-1, 1]) s.corner(new THREE.Vector3(x, h, 0.12), out, e, j / 5, [STEM, 0.8, 0, 0]); }
+    for (let j = 0; j < 5; j += 1) s.index.push(o + j * 2, o + j * 2 + 1, o + j * 2 + 2, o + j * 2 + 1, o + j * 2 + 3, o + j * 2 + 2);
+  }
+  for (let k = 0; k < 77; k += 1) {
+    const own = k % 7, h = tops[own] * (Math.floor(k / 7) + 0.25 + 0.6 * r()) / 11, x = along(own, h) + (r() - 0.5) * 0.12, a = (r() - 0.5) * 2.4, tilt = (r() - 0.5) * 0.35, side = new THREE.Vector3(Math.cos(a), Math.sin(a) * 0.55, tilt), up = new THREE.Vector3(-Math.sin(a), Math.cos(a) * 0.55, 0.12);
+    s.card(new THREE.Vector3(x, h, 0.15 + 0.7 * r()), side.multiplyScalar(0.115), up.multiplyScalar(0.115), out, () => 0.62 + 0.4 * r(), 0.2, r());
   }
   return s.done();
 };
 
 const tile = (name: Tile) => TILES.indexOf(name).toFixed(1);
 const table = (pick: Partial<Record<(typeof SHRUBS)[number], Tile>>, rest: Tile) => SHRUBS.slice(0, 12).map((k) => tile(pick[k] ?? rest)).join(", ");
-const vary = "varying float vKind; varying float vTone; varying float vWarm; varying float vFar; varying float vOpen; varying float vBare; varying float vPart; varying vec2 vAt; flat varying float vTile;";
+const vary = "varying float vKind; varying float vTone; varying float vWarm; varying float vFar; varying float vOpen; varying float vBare; varying float vPart; varying float vPot; varying vec2 vAt; flat varying float vTile;";
 const head = `attribute vec4 tree; attribute vec4 kind; attribute vec4 part; ${vary}
 const float LEAF[12] = float[12](${table({ dogwood: "elm", lilac: "petals", column: "cedar", cedar: "cedar", mound: "needle", plume: "plume", reed: "reed", bloom: "heads", cover: "feather", climber: "creeper" }, "broad")});
 const float BARE[12] = float[12](${table({ plume: "plume", reed: "reed", bloom: "dry", column: "cedar", cedar: "cedar", mound: "needle", box: "broad" }, "twig")});
 ${unlean}
 const float BULK[12] = float[12](${table({ column: "cedarwall", cedar: "cedarwall", mound: "cedarwall" }, "leafwall")});`;
 const body = `
-vec3 set3 = unlean(kind.y); float code = floor(kind.z + 0.001), deep = (kind.z - code) * 8.0, when = floor(code / 16.0), k0 = code - when * 16.0, high = tree.w; int which = int(k0 + 0.5);
+vec3 set3 = unlean(kind.y); float code = floor(kind.z + 0.001), deep = (kind.z - code) * 8.0, when = floor(code / 16.0), k0 = code - when * 16.0, high = tree.w; int which = int(k0 + 0.5); bool pot = which == 14; if (pot) { which = 6; k0 = 6.0; } vPot = pot ? position.y : 2.0;
 bool ever = which >= 3 && which <= 6, grass = which == 7 || which == 8; vKind = k0; vTone = hash2(tree.xy); vWarm = clamp((noise2(tree.xy * 0.115 + 31.0) - 0.5) * 1.9 + 0.5 + 0.10 * (hash2(tree.yx + 17.0) - 0.5), 0.0, 1.0); vOpen = part.y; vPart = part.x;
 vFar = distance(vec3(tree.x, tree.y, tree.z + high * 0.5), uMe); float limit = min(${EDGE.toFixed(1)}, ${SEEN[0].toFixed(1)} + ${SEEN[1].toFixed(1)} * high), dream = dreamAt(tree.xy), t0 = risen(tree.xy, kind.w, 1.0, 1.4);
 float have = (when < 0.5 ? 1.0 : when < 1.5 ? dream : 1.0 - dream) * t0 * (1.0 - smoothstep(limit * 0.84, limit, vFar)); if (which == 10) have *= 1.0 - smoothstep(0.2, 0.7, uSeason.x); if (doorway(tree.xyz, 0.8)) have = 0.0;
 vBare = ever || grass ? 0.0 : step(part.w * 0.98 + 0.01, clamp(uSeason.w * 1.51 - vTone * 0.5, 0.0, 1.0)); if (part.x < 0.5) vBare = ever || grass ? 0.0 : step(0.5, uSeason.w);
-bool gone = (part.x < 0.5 && vBare > 0.5) || (part.x > 1.5 && part.x < 2.5 && (ever || which == 10));
+bool gone = (part.x < 0.5 && vBare > 0.5) || (part.x > 1.5 && part.x < 2.5 && (ever || which == 10)) || (pot && part.x > 0.5 && position.y < 0.56);
 float cs = cos(set3.x), sn = sin(set3.x); vec3 size3 = vec3(kind.x, high, deep), pp = position * size3;
 if (which == 3) pp.xz *= mix(1.25, 0.30, position.y); if (!(which == 5 || which == 6 || grass || which == 11)) pp += (vec3(noise2(tree.xy * 3.1 + position.xy * 2.7), noise2(tree.yx * 2.3 + position.zx * 2.7), noise2(tree.xy * 1.9 + position.yz * 2.7)) - 0.5) * vec3(0.36 * kind.x, 0.16 * high * position.y, 0.36 * kind.x) * smoothstep(0.0, 0.25, position.y);
-if (part.x < 0.5 && (which == 5 || which == 6)) pp += normal * (noise2(tree.xy * 1.7 + pp.xz * 2.3 + pp.y * 1.9) - 0.5) * 0.16 * smoothstep(0.0, 0.2, position.y);
+if (part.x < 0.5 && (which == 5 || which == 6)) pp += normal * (noise2(tree.xy * 1.7 + pp.xz * 2.3 + pp.y * 1.9) - 0.5) * 0.16 * (pot ? 0.6 * step(0.6, position.y) : smoothstep(0.0, 0.2, position.y));
 if (part.x > 1.5 && part.x < 2.5) pp += cross(normal, vec3(0.0, 1.0, 0.0)) * uv.x * (0.011 - 0.007 * uv.y) * (vFar < 26.0 ? 1.0 : 1.0 + 0.045 * (vFar - 26.0));
 vTile = part.x < 0.5 ? BULK[which] : vBare > 0.5 ? BARE[which] : LEAF[which];
 vAt = part.x < 0.5 ? (part.w < 0.5 ? vec2(uv.x * 3.1 * kind.x, uv.y * high * 1.4) * 1.5 : part.w < 1.5 ? pp.xy : part.w < 2.5 ? pp.zy : pp.xz) * 1.15 : vec2(uv.x, 1.0 - uv.y);
@@ -159,11 +164,12 @@ vec3 dye(vec3 c) {
 }`;
 const paint = `vec4 leaf4 = leafAt(); if (kept() < 0.5) discard;
 if (vPart > 1.5 && vPart < 2.5) { diffuseColor = vec4(stick(), 1.0); }
+else if (vPot < 0.46) { float board = vPot * 7.0, seam = smoothstep(0.0, 0.10, fract(board)) * smoothstep(1.0, 0.94, fract(board)); diffuseColor = vec4(mix(vec3(0.36, 0.21, 0.105), vec3(0.45, 0.29, 0.16), hash2(vec2(floor(board), vTone * 40.0))) * (0.84 + 0.3 * noise2(vec2(vAt.x * 5.0, vPot * 90.0))) * mix(0.38, 1.0, seam), 1.0); }
 else { diffuseColor.a = leaf4.a; diffuseColor.rgb = (vBare > 0.5 && vPart > 0.5 && vTile == ${tile("twig")} ? stick() * 1.1 : dye(leaf4.rgb) * (vPart < 0.5 ? 0.85 : 1.0)) * (0.22 + 0.78 * vOpen); }`;
 const material = (leaves: { value: THREE.Texture }, key: string, from: number[] | null, to: number[] | null) => {
   const m = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), "shrub", head, body, `${tail}\n${parted}`, {
     map_fragment: `${parting} ${paint}`,
-    normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal; dust(diffuseColor.rgb, normal, vPart > 1.5 && vPart < 2.5 ? 0.12 : vPart > 2.5 ? 0.42 * smoothstep(0.55, 1.0, vOpen) : vBare > 0.5 ? 0.2 : 0.95, vOpen, vAt * 5.0 + vTone * 40.0);",
+    normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal; dust(diffuseColor.rgb, normal, vPart > 1.5 && vPart < 2.5 || vPot < 0.46 ? 0.12 : vPart > 2.5 ? 0.42 * smoothstep(0.55, 1.0, vOpen) : vBare > 0.5 ? 0.2 : 0.95, vOpen, vAt * 5.0 + vTone * 40.0);",
     lights_fragment_begin: shine("1.0", "vBare > 0.5 || vPart < 0.5 ? 0.0 : 1.0"),
   }, { ...world, leaves });
   m.name = key;
@@ -186,12 +192,12 @@ export const tend = (scene: THREE.Scene, plots: Iterable<Plot | null>, shadow: {
   const eye = uni.uMe.value, close = [...plots, ...guests].filter((p): p is Plot => !!p && Math.hypot(p.x - eye.x, p.y - eye.y) < EDGE + 92), same = close.length === last.plots.length && close.every((p, k) => p === last.plots[k]);
   if (Math.hypot(eye.x - last.x, eye.y - last.y, eye.z - last.z) < STEP && Math.hypot(shadow.x - last.sx, shadow.y - last.sy) < 4 && same) return;
   last = { x: eye.x, y: eye.y, z: eye.z, sx: shadow.x, sy: shadow.y, plots: close };
-  const all = Object.values(beds) as Bed[], { near, far, wall, wallFar, speck, blades, vines, shade, wallShade } = beds, CEDAR = at("cedar"), BOX = at("box"), PLUME = at("plume"), REED = at("reed"), CLIMBER = at("climber");
+  const all = Object.values(beds) as Bed[], { near, far, wall, wallFar, speck, blades, vines, shade, wallShade } = beds, CEDAR = at("cedar"), BOX = at("box"), PLUME = at("plume"), REED = at("reed"), CLIMBER = at("climber"), PLANTER = at("planter");
   for (const b of all) b.count = 0;
   for (const p of close) for (let k = 0; k < p.count; k += 1) {
     const s = k * ROW, r = p.rows, high = r[s + 3], d = Math.hypot(r[s] - eye.x, r[s + 1] - eye.y, r[s + 2] + high * 0.5 - eye.z);
     if (d > Math.min(EDGE, SEEN[0] + SEEN[1] * high) + STEP) continue;
-    const kind = Math.floor(r[s + 6]) % 16, straight = kind === CEDAR || kind === BOX, put = (b: Bed) => { if (b.count < b.data.length / ROW) { b.data.set(r.subarray(s, s + ROW), b.count * ROW); b.count += 1; } };
+    const kind = Math.floor(r[s + 6]) % 16, straight = kind === CEDAR || kind === BOX || kind === PLANTER, put = (b: Bed) => { if (b.count < b.data.length / ROW) { b.data.set(r.subarray(s, s + ROW), b.count * ROW); b.count += 1; } };
     if (kind === PLUME || kind === REED) put(blades); else if (kind === CLIMBER) put(vines);
     else { if (d < SWAP[2] + STEP) put(straight ? wall : near); if (d > SWAP[0] - STEP && (straight || d < AFAR[2] + STEP)) put(straight ? wallFar : far); if (!straight && d > AFAR[0] - STEP) put(speck); }
     if (d < CAST && kind !== CLIMBER && kind !== PLUME && kind !== REED && Math.hypot(r[s] - shadow.x, r[s + 1] - shadow.y) < shadow.r + 6) put(straight ? wallShade : shade);

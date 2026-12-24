@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { abutments } from "./abutment";
+import ends from "./abutment.json";
 import { patch } from "./core";
 import { block, face, heap, raise, sheet } from "./masonry";
 import { slush } from "./slush";
@@ -88,6 +90,16 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
       face(walls, [[ax, ay, foot[0]], [bx, by, foot[1]], [bx, by, bz], [ax, ay, az]], [[far, foot[0]], [far + l, foot[1]], [far + l, bz], [far, az]], kind, -99);
       if (Math.max(az - al, bz - bl) > 1.6 && l > 0.05) block(walls, [ax, ay, az - 0.05], [bx, by, bz - 0.05], 0.36, road ? 0.95 : 0.6, kind, -99);
       far += l;
+    }
+  }
+  for (const r of d.rings) for (const { front, piers } of abutments(r)) {
+    if (front) {
+      const [a, b] = front, low = Math.min(a[3], b[3]) - ends.deep * 2, long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      face(walls, [[a[0], a[1], low], [b[0], b[1], low], [b[0], b[1], b[2] - 0.1], [a[0], a[1], a[2] - 0.1]], [[0, low], [long, low], [long, b[2]], [0, a[2]]], kind, -99);
+    }
+    for (const [a, b] of piers) {
+      const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / long, uy = (b[1] - a[1]) / long, side = holds(d.rings, (a[0] + b[0]) / 2 - uy * 0.5, (a[1] + b[1]) / 2 + ux * 0.5) ? -1 : 1, off = side * (ends.out / 2 - 0.2), low = Math.min(a[3], b[3]) - ends.deep, spot = (p: typeof a, on: number): [number, number, number] => [p[0] - uy * off + ux * on, p[1] + ux * off + uy * on, low + p[2] - a[2]];
+      block(walls, spot(a, -0.3), spot(b, 0.3), ends.out, a[2] - low + (road ? 1.02 : 0.67), kind, -99);
     }
   }
   for (const r of d.roads) {

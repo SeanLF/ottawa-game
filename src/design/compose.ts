@@ -1,6 +1,6 @@
 import type { Pick, PartName, Row, Style } from "./catalog";
 
-export interface Wall { ax: number; ay: number; bx: number; by: number; from: number; to: number; base: number; ground: number; seed: number; at: number; covered?: boolean }
+export interface Wall { ax: number; ay: number; bx: number; by: number; from: number; to: number; base: number; ground: number; seed: number; at: number; covered?: boolean; plain?: boolean }
 export interface Placed { part: PartName | "Eave" | "Gable"; style: number; x: number; y: number; z: number; turn: number; wide: number; tall: number; seed: number; plants: boolean }
 export const FIRST = 4.1, STOREY = 3.3;
 export const low = (h: number) => (h < 13.2 ? h : 13.2 + (h - 13.2) * 0.2);
@@ -35,7 +35,7 @@ const compose = (style: Style, wall: Wall, blocked: (x: number, y: number) => bo
   for (let bay = 0; bay < n; bay += 1) {
     const u = (bay + 0.5) * wide, x = ax + dx * u, y = ay + dy * u;
     if (blocked(x + dy * 1.3, y - dx * 1.3)) continue;
-    for (const [z0, z1, level] of floors) {
+    if (!wall.plain) for (const [z0, z1, level] of floors) {
       const row = level === 0 ? style.rows.ground : level === count && count > 1 ? style.rows.top : style.rows.middle, narrow = wide < 2.2, pick = narrow ? { part: "Boards" as const, weight: 1, plants: 0.2 } : take(row, seed, bay, level, level === 0 ? 0 : 1);
       out.push({ part: pick.part, style: 0, x, y, z: base + z0, turn, wide, tall: z1 - z0, seed: hash(seed, bay, level + 50) * 97, plants: hash(seed, bay * 3 + 1, level) < pick.plants });
     }
