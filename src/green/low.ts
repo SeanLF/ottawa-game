@@ -5,7 +5,7 @@ import { CELL, HALF, patch, uni } from "../core";
 import { LOW, type Low } from "./kinds";
 import { Bed, hash, plain, range, ROW, shine, smooth, thinned } from "./trees";
 
-const CLOSE = [15, 16.5, 18], HALF_CARD = 0.74, SOD = 17, STEP = 0.42;
+const CLOSE = [12, 13.5, 15], HALF_CARD = 0.74, SOD = 15, STEP = 0.42;
 interface Sod { lawn: Uint8Array; w: number; ground: Float32Array; n: number }
 export interface Drift { sod: Sod; born: number; rows: Float32Array; count: number; x: number; y: number; z: number }
 
@@ -55,11 +55,12 @@ vec3 paint(vec3 c) {
   float petal = 0.0, stale = 0.0; vec3 hue = vec3(1.0);
   if (vKind > 3.5) { petal = smoothstep(0.03, 0.10, c.b - c.g); stale = (1.0 - petal) * smoothstep(0.04, 0.14, c.r - c.g); hue = vHue < 0.36 ? vec3(0.62, 0.42, 0.95) : vHue < 0.62 ? vec3(1.0, 0.94, 0.90) : vec3(1.0, 0.36, 0.60); }
   else if (vKind > 2.5) { petal = smoothstep(0.10, 0.28, c.r - c.g); hue = vHue < 0.42 ? vec3(1.0, 0.95, 0.86) : vHue < 0.72 ? vec3(1.0, 0.66, 0.10) : vec3(1.0, 0.44, 0.16); }
-  float l = dot(c, vec3(0.3, 0.6, 0.1)); vec3 leaf = mix(c, vec3(0.7, 1.05, 0.32) * l, 0.35 + 0.65 * stale) * mix(vec3(0.82, 0.96, 0.84), vec3(1.22, 1.10, 0.80), vTone) * 1.15;
+  else stale = 0.8 * smoothstep(0.0, 0.05, c.r - c.g);
+  float l = dot(c, vec3(0.3, 0.6, 0.1)); vec3 leaf = mix(c, vec3(0.78, 1.16, 0.34) * l, 0.35 + 0.65 * stale) * mix(vec3(0.82, 0.96, 0.84), vec3(1.22, 1.10, 0.80), vTone) * 1.3;
   return mix(leaf, hue * max(c.r, c.b) * 1.05, petal);
 }`;
 const keep = "diffuseColor.a *= 1.0; if (kept() < 0.5) discard;";
-const clear = (at: string, size: string) => `vec2 tx = ${at} * ${size}, ddx = dFdx(tx), ddy = dFdy(tx); diffuseColor.a *= 1.0 + 0.35 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy))));`;
+const clear = (at: string, size: string) => `vec2 tx = ${at} * ${size}, ddx = dFdx(tx), ddy = dFdy(tx); diffuseColor.a *= 1.0 + 0.24 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy))));`;
 
 const cardShape = (() => {
   const at: number[] = [], normal: number[] = [], uv: number[] = [], index: number[] = [];
@@ -114,23 +115,29 @@ const build = async (scene: THREE.Scene) => {
     return new Bed(scene, turf ? 2600 : 700, [[plain(thing.scene.getObjectByName("near") as THREE.Mesh), m, null]], "seen", true);
   }));
 };
-const blade = new Float32Array(ROW);
-const mow = (bed: Bed, view: THREE.Frustum, drifts: Drift[]) => {
-  const eye = uni.uMe.value, i0 = Math.floor((eye.x - SOD) / STEP), i1 = Math.ceil((eye.x + SOD) / STEP), j0 = Math.floor((eye.y - SOD) / STEP), j1 = Math.ceil((eye.y + SOD) / STEP);
-  for (let j = j0; j <= j1; j += 1) for (let i = i0; i <= i1; i += 1) {
-    const one = hash(i * 1.37 + 0.5, j * 1.91 + 0.5), x = (i + one) * STEP, y = (j + hash(j * 2.3 + 0.5, i * 1.7 + 0.5)) * STEP;
-    if ((x - eye.x) ** 2 + (y - eye.y) ** 2 > SOD * SOD) continue;
-    const d = drifts.find((t) => Math.abs(t.x - x) <= HALF && Math.abs(t.y - y) <= HALF);
-    if (!d) continue;
-    const u = x - d.x + HALF, v = y - d.y + HALF, room = roomAt(d.sod, u, v);
-    if (room < 3) continue;
-    const z = groundAt(d.sod, u, v);
-    ball.center.set(x, z + 0.1, -y);
-    ball.radius = 0.5;
-    if (!view.intersectsSphere(ball)) continue;
-    const high = (0.62 + 0.5 * one + 0.5 * smooth(x / 3, y / 3)) * Math.min(1, 0.4 + room / 12);
-    blade.set([x, y, z, high, 1.05, one * 40, LOW.indexOf("meadow"), d.born]);
-    bed.add(blade, 0, 1.7);
+const sward = new Float32Array(9000 * ROW);
+let mown = { x: 1e9, y: 1e9, near: "", count: 0 };
+const mow = (drifts: Drift[]) => {
+  const eye = uni.uMe.value, near = drifts.map((d) => `${d.x},${d.y}`).join(" "), wide = SOD + 1;
+  if (Math.hypot(eye.x - mown.x, eye.y - mown.y) < 0.8 && near === mown.near) return;
+  mown = { x: eye.x, y: eye.y, near, count: 0 };
+  for (const d of drifts) {
+    const i0 = Math.ceil(Math.max(eye.x - wide, d.x - HALF) / STEP), i1 = Math.floor(Math.min(eye.x + wide, d.x + HALF) / STEP), j0 = Math.ceil(Math.max(eye.y - wide, d.y - HALF) / STEP), j1 = Math.floor(Math.min(eye.y + wide, d.y + HALF) / STEP);
+    for (let j = j0; j <= j1; j += 1) for (let i = i0; i <= i1; i += 1) {
+      const one = hash(i * 1.37 + 0.5, j * 1.91 + 0.5), x = (i + one - 0.5) * STEP, y = (j + hash(j * 2.3 + 0.5, i * 1.7 + 0.5) - 0.5) * STEP;
+      if (mown.count >= 9000 || (x - eye.x) ** 2 + (y - eye.y) ** 2 > wide * wide) continue;
+      const u = x - d.x + HALF, v = y - d.y + HALF, room = roomAt(d.sod, u, v);
+      if (room < 3) continue;
+      sward.set([x, y, groundAt(d.sod, u, v), (0.62 + 0.5 * one + 0.5 * smooth(x / 3, y / 3)) * Math.min(1, 0.4 + room / 12), 1.7, one * 40, LOW.indexOf("meadow"), d.born], mown.count * ROW);
+      mown.count += 1;
+    }
+  }
+};
+const spread = (bed: Bed, view: THREE.Frustum) => {
+  const sides = [view.planes[0], view.planes[1]];
+  for (let k = 0; k < mown.count; k += 1) {
+    const x = sward[k * ROW], y = sward[k * ROW + 1], z = sward[k * ROW + 2];
+    if (sides.every(({ normal: n, constant }) => n.x * x + n.y * z - n.z * y + constant > -0.5)) bed.add(sward, k, 1.7);
   }
 };
 const ball = new THREE.Sphere();
@@ -151,6 +158,6 @@ export const underfoot = (scene: THREE.Scene, view: THREE.Frustum, drifts: Itera
       if (view.intersectsSphere(ball)) beds[d.rows[s + 6]].add(d.rows, k, d.rows[s + 4]);
     }
   }
-  if (uni.uWave.value.z > 1) mow(beds[LOW.length], view, here);
+  if (uni.uWave.value.z > 1) { mow(here); spread(beds[LOW.length], view); }
   for (const b of beds) b.close();
 };
