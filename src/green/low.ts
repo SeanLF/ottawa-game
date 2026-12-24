@@ -47,7 +47,7 @@ export const drift = (S: Float32Array, T: Float32Array, born: number, x0: number
 
 const stand = `
 vKind = kind.z; vTone = hash2(tree.xy); vHue = noise2(tree.xy * 0.13 + 5.0); vFar = distance(vec3(tree.xy, tree.z + 0.3), uMe); float cs = cos(kind.y), sn = sin(kind.y);
-float t0 = clamp((uT - kind.w - distance(tree.xy, uMe.xy) * 0.0025 - 0.6) / 1.2, 0.0, 1.0), have = dreamAt(tree.xy) * (1.0 - pow(1.0 - t0, 3.0)) * (1.0 - smoothstep(88.0, 118.0, vFar)) * (1.0 - smoothstep(0.25, 0.6, uSeason.x));
+float t0 = risen(tree.xy, kind.w, 1.2, 1.2), have = dreamAt(tree.xy) * t0 * (1.0 - smoothstep(88.0, 118.0, vFar)) * (1.0 - smoothstep(0.25, 0.6, uSeason.x));
 vec3 pp = position * vec3(kind.x, tree.w, kind.x); pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs);`;
 const short = `have *= 1.0 - smoothstep(${(SOD * 0.55).toFixed(1)}, ${SOD.toFixed(1)}, vFar); have = max(have, 0.001);`;
 const settle = "vNormal = normalize(normalMatrix * vec3(normal.x * cs - normal.z * sn, normal.y, normal.x * sn + normal.z * cs)); transformed = pp * have + vec3(tree.x, tree.z - 0.03, -tree.y);";

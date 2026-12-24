@@ -7,7 +7,7 @@ import { type Motion, pitch, start, steer as wheelTurn, sway, travel } from "./p
 import { beat, lamp, side } from "./furniture/phases";
 import { berth, due, hold, type Machine } from "./plough";
 import { beside, drives, trimmed } from "./roads";
-import { apart, boxes, fits, pick, type Turn, turning, type Gate, mark, type Mover, nextGate, pocket, settle, spotOn, TAPER, traced } from "./junction";
+import { apart, boxes, fits, pick, type Turn, turning, type Gate, mark, type Mover, nextGate, pocket, seek, settle, spotOn, TAPER, traced } from "./junction";
 import type { Shy } from "./people/beside";
 import * as steer from "./steer";
 import { type Rider, riders as crowd } from "./riders";
@@ -24,10 +24,11 @@ interface Path { at: number[]; up: number[]; far: number[]; pace: number[] }
 export interface Ride { fleet: Fleet; kind: number; path: Path; s: number; v: number; way: number; forth: boolean; lane: number; paint: THREE.Color; front: number; rear: number; wide: number; gap: number; lead: number; wait: number; x: number; y: number; z: number; dx: number; dy: number; move: Motion; rider: Rider | null; draw: number; look: number; yard: Yard | null; crew: Crew | null; leg: number; file: number; off: number; slide: number; goal: number; calm: number; peek: number; turned: number; rang: number; gates: Gate[]; seen: number; by: unknown; legs: { key: number; end: number }[] }
 interface Walker { x: number; y: number; z: number; kind?: number; shy?: Shy }
 interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[]; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; people: () => Walker[]; buses?: () => Box[]; swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
-const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 180, AHEAD = 42, SPARE = 2.4, FULL = 3, THICK = 0.3;
-const lane = (w: Way, forth: boolean, n: number, bike: boolean) => { const [f, b] = w.lanes, total = (f + b) * w.wide, [mine, other] = forth ? [f, b] : [b, f]; return bike ? (w.bike === 2 ? w.wide / 2 : total / 2 - 0.75) : (Math.min(n, mine - 1) + 0.5 + other) * w.wide - total / 2; };
+const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 180, AHEAD = 42, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, TRUCK = 1.35;
+const lane = (w: Way, forth: boolean, n: number, bike: boolean) => { const [f, b] = w.lanes, total = (f + b) * w.wide, [mine, other] = forth ? [f, b] : [b, f]; return bike ? (w.bike === 2 ? w.wide / 2 : total / 2 - BERTH) : (Math.min(n, mine - 1) + 0.5 + other) * w.wide - total / 2 - (w.bike === 1 && n >= mine - 1 ? Math.max(0, Math.min(BERTH, w.wide / 2 - TRUCK)) : 0); };
 const chosen = <T extends string>(table: Record<T, number>, toss: number): T => { const all = Object.entries(table) as [T, number][]; let left = toss * all.reduce((a, [, n]) => a + n, 0); for (const [k, n] of all) { left -= n; if (left <= 0) return k; } return all[0][0]; };
 
+const spread = async <T>(work: Generator<void, T>): Promise<T> => { for (let t = performance.now(); ;) { const step = work.next(); if (step.done) return step.value; if (performance.now() - t > 5) { await new Promise((go) => { setTimeout(go); }); t = performance.now(); } } };
 export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const json = <T>(url: string) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
   const [net, riders, ...lists] = await Promise.all([drives(), crowd(scene), ...["index", "bikes", "helmets"].map((name) => json<Vehicle[]>(`/models/rides/${name}.json?3`))]), list = lists.flat();
@@ -40,7 +41,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     return { ends: [a, b], lanes: [f, back], wide, pace: kmh / 3.6, rank, up: up === 1, bike, at, far, long: far[far.length - 1] };
   });
   net.lights.forEach(([x, y, r], k) => { for (let i = Math.floor((x - r) / GRID); i <= Math.floor((x + r) / GRID); i += 1) for (let j = Math.floor((y - r) / GRID); j <= Math.floor((y + r) / GRID); j += 1) signs.set(`${i},${j}`, [...(signs.get(`${i},${j}`) ?? []), k]); });
-  const crossings = boxes(ways, net.trim, net.lights);
+  const crossings = boxes(ways, net.trim, net.lights, await spread(seek(ways, net.trim)));
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const street = await garage(scene, loader, list, MOST, false), flashes = beacons(scene);
   let depot: Yard | null = null, asked = false, fresh = 160;
@@ -204,6 +205,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const place = new THREE.Matrix4(), ahead = new THREE.Vector3(), up = new THREE.Vector3(), left = new THREE.Vector3(), tone = new THREE.Vector4(), ray = new THREE.Matrix4();
   let frame = 0, dream = me.dream, eager = 160, clock = 0;
   const gone = (k: number) => { const r = rides[k]; riders.part(r); if (r.yard && r.draw >= 0) { r.yard.cars.setVisibleAt(r.draw, false); r.yard.shade.setVisibleAt(r.draw, false); r.yard.slots.push(r.draw); } r.crew?.gang.splice(r.crew.gang.indexOf(r), 1); rides.splice(k, 1); };
+  const unseen = (r: Ride, far: number): boolean => far > 60 && me.lift < 20 && (r.x - me.x) * Math.cos(me.look) + (r.y - me.y) * Math.sin(me.look) < far * 0.3;
   const one = (r: Ride) => (r.crew && r.crew.gang[0] !== r ? 0 : 1);
   const lead = (r: Ride, o: Ride): number => { const far = Math.hypot(o.x - r.x, o.y - r.y); if (far > 36) return far; let least = 1e9, at = far; for (let d = -12; d <= 40; d += 2) { const q = spot(r.path, Math.max(0, r.s + d)), ex = o.x - q.x, ey = o.y - q.y, e = Math.hypot(ex, ey); if (e < least) { least = e; at = d + Math.max(-2, Math.min(2, ex * q.dx + ey * q.dy)); } } return at; };
   const pack = (r: Ride) => { const gang = r.crew?.gang ?? [], file = gang.indexOf(r), { stagger, apart } = rules.ploughs; if (file > 0) return hold(Math.min(...gang.slice(0, file).map((o) => lead(r, o))), stagger, apart); return gang.length > 1 && Math.hypot(gang[1].x - r.x, gang[1].y - r.y) > stagger * 3 ? 0.5 : 1; };
@@ -235,7 +237,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       let open = true;
       while (open && p.far[p.far.length - 1] - r.s < AHEAD + 20) open = extend(r);
       const left2 = p.far[p.far.length - 1] - r.s;
-      if (far > (bike ? 220 : REACH * 1.12) || left2 < r.front + 0.5 || !want[r.fleet] || (have[r.fleet] > want[r.fleet] * 1.2 && far > 90)) { have[r.fleet] -= one(r); gone(k); continue; }
+      if (far > (bike ? 220 : REACH * 1.12) || left2 < r.front + 0.5 || !want[r.fleet] || (have[r.fleet] > want[r.fleet] * 1.2 && far > 90) || (r.wait > WEARY && !r.crew && unseen(r, far))) { have[r.fleet] -= one(r); gone(k); continue; }
       if (r.s > 160) { const cut = spot(p, r.s - 40).k - 1, base = p.far[cut]; p.at.splice(0, cut * 2); p.up.splice(0, cut); p.pace.splice(0, cut); p.far = p.far.slice(cut).map((v) => v - base); r.s -= base; r.seen -= base; for (const l of r.legs) l.end -= base; for (const g of r.gates) { g.edge -= base; g.a -= base; g.b -= base; g.trace = null; } }
       const at = spot(p, r.s + r.front * 0.5);
       if ((frame + r.look) % (bike ? 6 : 3) === 0) { if (bike) weave(r, clock); else see(r); }

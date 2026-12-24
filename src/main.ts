@@ -20,7 +20,7 @@ import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
 import { look } from "./look/look";
-import { listen } from "./news";
+import { aside, listen } from "./news";
 import { placed as standing } from "./placed";
 import { forest } from "./plants";
 import { aimer, flooring } from "./player/aim";
@@ -137,7 +137,7 @@ input.on("jump", walker.jump);
 clockwork();
 
 if (!still) {
-  listen(() => new EventSource("/news"), () => location.reload(), setTimeout);
+  listen(() => new EventSource(aside("/news", location)), () => location.reload(), setTimeout);
   addEventListener("pagehide", () => sessionStorage.setItem("me", JSON.stringify(me)));
 }
 addEventListener("pagehide", () => {
@@ -222,12 +222,14 @@ beat.start(renderer, (now) => {
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
   if (open && !hall) forest(scene, camera, shown().map((t) => t.grove), cast);
-  if (!hall) beyond.now?.step(dt, shown(), walker.trip());
+  if (!hall) beyond.now?.step(dt, shown(), walker.trip(), doors.ready);
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0);
   if (!hall) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
   log.part("people");
-  if (doors.step(raw, city.busy.keys())) log.draw(() => { seen.render(hall ? hall.scene : scene, camera, now); });
+  const clear = doors.step(raw, city.busy.keys());
+  log.part("gate");
+  if (clear) log.draw(() => { doors.watch(() => { seen.render(hall ? hall.scene : scene, camera, now); }); });
   tell.drawn();
   log.part("draw");
   nerd.end();
