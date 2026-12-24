@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, copyFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { NodeIO } from "@gltf-transform/core";
@@ -10,7 +9,6 @@ const [from, to] = process.argv.slice(2), here = createRequire(import.meta.url),
 new Function("module", "exports", "require", "__dirname", "__filename", readFileSync(`${lib}draco_decoder.js`, "utf8"))(box, box.exports, here, lib, "");
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "draco3d.decoder": await box.exports(), "meshopt.encoder": MeshoptEncoder });
 mkdirSync(`${to}/rides`, { recursive: true });
-const linear = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 const write = writer(io);
 const gather = (root) => {
   const at = [], up = [], uv = [], sort = [], bone = [], share = [], index = [], spots = [], v = new Vector3(), m3 = new Matrix4();
@@ -35,24 +33,6 @@ const gather = (root) => {
   }
   return { at: new Float32Array(at), up: new Float32Array(up), uv, sort, bone, share, index: new Uint32Array(index), spots };
 };
-const palette = (root) => { const t = root.listTextures()[0], h = createHash("md5").update(t.getImage()).digest("hex").slice(0, 8), rgb = readFileSync(`${from}/atlas-${h}.rgb`); return (u, v) => { const x = Math.min(511, Math.max(0, Math.floor((u - Math.floor(u)) * 512))), y = Math.min(511, Math.max(0, Math.floor((v - Math.floor(v)) * 512))), k = (y * 512 + x) * 3; return [rgb[k], rgb[k + 1], rgb[k + 2]]; }; };
-const CARS = { sedan: ["sedan", 1], suv: ["suv", 1], hatch: ["toyota-prius", 1], van: ["mini-bus", 1], truck: ["box-truck", 1], taxi: ["sedan-taxi", 0], bus: ["flyer", 1], tram: ["tram", 1] }, cars = [];
-for (const [id, [file, paints]] of Object.entries(CARS)) {
-  const root = (await io.read(`${from}/${file}.glb`)).getRoot(), g = gather(root), ink = palette(root), n = g.sort.length, tone = new Uint8Array(n * 4), area = new Map(), a = new Vector3(), b = new Vector3(), c = new Vector3(), low = [1e9, 1e9, 1e9], high = [-1e9, -1e9, -1e9];
-  for (let k = 0; k < n * 3; k += 1) { low[k % 3] = Math.min(low[k % 3], g.at[k]); high[k % 3] = Math.max(high[k % 3], g.at[k]); }
-  const raw = g.sort.map((s, k) => s === 1 ? [16, 22, 28] : ink(g.uv[k * 2], g.uv[k * 2 + 1])), key = (c2) => c2.map((q) => q >> 3).join();
-  for (let k = 0; k < g.index.length; k += 3) { const [i, j, l] = [g.index[k], g.index[k + 1], g.index[k + 2]]; a.fromArray(g.at, i * 3); b.fromArray(g.at, j * 3).sub(a); c.fromArray(g.at, l * 3).sub(a); if (g.sort[i] !== 1 && a.y > low[1] + 0.45) { const t = key(raw[i]); area.set(t, (area.get(t) ?? 0) + b.cross(c).length()); } }
-  const order = [...area].sort((x, y) => y[1] - x[1]), body = order.find(([t]) => { const [r, q, s] = t.split(",").map(Number); return Math.max(r, q, s) > 5; })?.[0];
-  for (let k = 0; k < n; k += 1) {
-    const [r, q, s] = raw[k], z = g.at[k * 3 + 2], end = Math.min(z - low[2], high[2] - z) < 0.5 && g.at[k * 3 + 1] < 1.4, bright = Math.max(r, q, s) > 200, red = r > 150 && q < 70 && s < 90, warm = r > 200 && q > 90 && s < 90, kind = g.sort[k] === 1 ? 64 : paints && key(raw[k]) === body ? 128 : end && red ? 255 : end && (bright && !warm) ? 191 : 0;
-    tone.set(kind === 128 ? [255, 255, 255, kind] : [linear(r) * 255, linear(q) * 255, linear(s) * 255, kind], k * 4);
-  }
-  const attr = new Float32Array(n * 7); for (let k = 0; k < n; k += 1) attr.set([g.up[k * 3], g.up[k * 3 + 1], g.up[k * 3 + 2], tone[k * 4] / 255, tone[k * 4 + 1] / 255, tone[k * 4 + 2] / 255, tone[k * 4 + 3] / 255], k * 7);
-  const extra = { COLOR_0: ["VEC4", 4, Uint8Array, tone, true] }, near = await write(`${to}/rides/${id}-near.glb`, g.at, g.up, extra, g.index), far = await write(`${to}/rides/${id}-far.glb`, g.at, g.up, extra, slim(g.index, g.at, attr, 7, [0.1, 0.1, 0.1, 0.8, 0.8, 0.8, 1.5], id === "tram" ? 3600 : 1500, 0.03));
-  cars.push({ id, paints: Boolean(paints), long: +(high[2] - low[2]).toFixed(2), wide: +(high[0] - low[0]).toFixed(2), tall: +(high[1] - low[1]).toFixed(2), front: +high[2].toFixed(2), rear: +low[2].toFixed(2) });
-  console.log(id, "near", near, "far", far, "body", body, order.slice(0, 4).map(([t, s]) => `${t}:${s.toFixed(0)}`).join(" "));
-}
-writeFileSync(`${to}/rides/index.json`, JSON.stringify(cars));
 const half = (v) => { const f = new Float32Array([v]), x = new Uint32Array(f.buffer)[0], s = (x >>> 16) & 0x8000, e = ((x >>> 23) & 0xff) - 112, m = x & 0x7fffff; return e <= 0 ? (e < -10 ? s : s | ((m | 0x800000) >> (14 - e))) : e >= 31 ? s | 0x7c00 : s | (e << 10) | (m >> 13); };
 const riders = [], RATE = 24;
 for (const [id, file, adult] of [["ride1", "cyc1", 1], ["ride2", "cyc2", 1], ["ride3", "cyc3", 1], ["ride4", "cyc4", 1], ["ride5", "cyc5", 1], ["ride6", "cyc6", 1], ["ride7", "cyc8", 1], ["ride8", "cyc7", 0]]) {

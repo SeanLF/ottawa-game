@@ -26,6 +26,7 @@
   "map": {
     "controls": [
       { "action": "pan", "is": "stick", "says": "Move", "keyboard": [], "gamepad": ["Gamepad_Left2D"] },
+      { "action": "zoom", "is": "stick", "says": "Zoom", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis:-y", "Gamepad_RightTriggerAxis:+y"] },
       { "action": "choose", "is": "press", "says": "Go there", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] },
       { "action": "home", "is": "press", "says": "Back to me", "keyboard": ["KeyB"], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "closer", "is": "press", "says": "Zoom in", "keyboard": ["+", "="], "gamepad": ["Gamepad_DPad_Up"] },

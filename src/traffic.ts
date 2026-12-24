@@ -43,7 +43,7 @@ const chosen = <T extends string>(table: Record<T, number>, toss: number): T => 
 
 export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const json = <T>(url: string) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
-  const [net, list, riders] = await Promise.all([drives(), json<Machine[]>("/models/rides/index.json"), json<Kind[]>("/models/folk/riders.json")]);
+  const [net, list, riders] = await Promise.all([drives(), json<Machine[]>("/models/rides/index.json?2"), json<Kind[]>("/models/folk/riders.json")]);
   const chance = lots(Math.floor(Math.random() * 1e9) + 3), arms = new Map<number, number[]>(), near = new Map<string, Set<number>>(), signs = new Map<string, number[]>();
   const ways: Way[] = net.ways.map(([a, b, f, back, wide, kmh, rank, up, bike, ...at], me2) => {
     const far = [0];
@@ -54,7 +54,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   });
   net.lights.forEach(([x, y, r], k) => { for (let i = Math.floor((x - r) / GRID); i <= Math.floor((x + r) / GRID); i += 1) for (let j = Math.floor((y - r) / GRID); j <= Math.floor((y + r) / GRID); j += 1) signs.set(`${i},${j}`, [...(signs.get(`${i},${j}`) ?? []), k]); });
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), garage = async (all: Machine[], most: number, lit: boolean): Promise<Yard> => {
-    const shapes = await Promise.all(all.flatMap((c) => ["near", "far"].map((t) => loader.loadAsync(`/models/rides/${c.id}-${t}.glb`)))), geometry = shapes.map(({ scene: s }) => { let g = new THREE.BufferGeometry(), at = new THREE.Matrix4(); s.updateMatrixWorld(true); s.traverse((o) => { if (o instanceof THREE.Mesh) { g = o.geometry; at = o.matrixWorld; } }); return { g, at }; });
+    const shapes = await Promise.all(all.flatMap((c) => ["near", "far"].map((t) => loader.loadAsync(`/models/rides/${c.id}-${t}.glb?2`)))), geometry = shapes.map(({ scene: s }) => { let g = new THREE.BufferGeometry(), at = new THREE.Matrix4(); s.updateMatrixWorld(true); s.traverse((o) => { if (o instanceof THREE.Mesh) { g = o.geometry; at = o.matrixWorld; } }); return { g, at }; });
     const plain = geometry.map(({ g, at }) => { const out = new THREE.BufferGeometry(); for (const name of ["position", "normal", "color"]) { const a = g.getAttribute(name), size = name === "color" ? 4 : 3, own = new Float32Array(a.count * size); for (let k = 0; k < a.count; k += 1) for (let q = 0; q < size; q += 1) own[k * size + q] = a.getComponent(k, q); out.setAttribute(name, new THREE.BufferAttribute(own, size)); } out.setIndex(g.getIndex()); return out.applyMatrix4(at); });
     const total = (pick: (g: THREE.BufferGeometry) => number) => plain.reduce((a, g) => a + pick(g), 0), bed = (own: boolean) => { const m = new THREE.BatchedMesh(most, total((g) => g.attributes.position.count), total((g) => g.getIndex()?.count ?? 0), paintwork(own, lit)); m.sortObjects = false; m.frustumCulled = false; m.receiveShadow = true; scene.add(m); return m; };
     const cars = bed(true), shade = bed(false), shapeAt = plain.map((g) => cars.addGeometry(g)), shadeAt = plain.map((g) => shade.addGeometry(g)), slots: number[] = [];
@@ -174,7 +174,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       }
     }
     const gaps = steer.free(seen);
-    r.goal = steer.line(gaps, r.off);
+    r.goal = halt < 99 ? steer.nearest(r.off) : steer.line(gaps, r.off);
     r.gap = Math.min(halt, steer.room(gaps, r.off, r.goal));
     r.lead = seen.find((o) => o.gap === r.gap)?.lead ?? 0;
   };
