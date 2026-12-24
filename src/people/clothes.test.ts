@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chillOf, coated, rowOf, wearOf, WORN } from "./clothes.ts";
+import { chillOf, coated, indoors, rowOf, wearOf, WORN } from "./clothes.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
 const everyone = Object.keys(table.people).map(rowOf), share = (cold: number, piece: number) => { let n = 0; for (let k = 0; k < 2000; k += 1) if (wearOf(everyone[0], cold, k)[3] & piece) n += 1; return n / 2000; };
@@ -22,3 +22,9 @@ test("the same person keeps the same clothes, and a crowd does not dress alike",
   assert.ok(new Set(Array.from({ length: 60 }, (_, k) => wearOf(everyone[0], 1, k).join())).size > 45);
 });
 test("nobody wears a hat, scarf, gloves or boots without a coat", () => { for (const row of everyone) for (let k = 0; k < 50; k += 1) assert.equal(wearOf(row, 0, k)[3] & 15, 0); });
+
+test("under a roof the gloves are off and about half of the hats", () => {
+  const all = Array.from({ length: 400 }, (_, k) => [k, wearOf(rowOf("nobody"), 1, k)] as const), hats = all.filter(([, w]) => w[3] & WORN.hat), left = hats.filter(([k, w]) => indoors(w, k)[3] & WORN.hat);
+  assert.ok(left.length / hats.length > 0.35 && left.length / hats.length < 0.55, `${left.length} of ${hats.length}`);
+  for (const [k, w] of all) { assert.equal(indoors(w, k)[3] & WORN.gloves, 0); assert.equal(indoors(w, k)[3] & WORN.boots, w[3] & WORN.boots); }
+});

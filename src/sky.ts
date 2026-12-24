@@ -35,21 +35,20 @@ export const sky = (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {
   let mirror: THREE.WebGLRenderTarget | null = null;
   const reflect = () => { const old = mirror; mirror = maker.fromScene(room, 0, 0.1, 100); scene.environment = mirror.texture; old?.dispose(); };
   const apply = (l: Light, milky: number, cloud: number) => {
-    const grey = (c: readonly number[]): [number, number, number] => { const m = c[0] * 0.3 + c[1] * 0.45 + c[2] * 0.25, k = cloud * 0.92; return [c[0] + (m * 0.94 - c[0]) * k, c[1] + (m * 0.97 - c[1]) * k, c[2] + (m - c[2]) * k]; };
     uniforms.cover.value = cloud;
     sunWay.set(...l.way);
-    uniforms.top.value.setRGB(...grey(l.top));
-    uniforms.haze.value.setRGB(...grey(l.haze));
+    uniforms.top.value.setRGB(...l.top);
+    uniforms.haze.value.setRGB(...l.haze);
     uniforms.tint.value.setRGB(...l.sun);
     uniforms.night.value = l.night;
-    fog.color.setRGB(...grey(l.haze));
+    fog.color.setRGB(...l.haze);
     fog.near = 260 - 150 * milky;
     fog.far = 1050 - 330 * milky;
     sun.color.setRGB(...l.sun);
-    sun.intensity = l.power * (1 - 0.35 * milky) * (1 - 0.88 * cloud);
-    fill.color.setRGB(...grey(l.sky));
+    sun.intensity = l.power;
+    fill.color.setRGB(...l.sky);
     fill.groundColor.setRGB(...l.ground);
-    fill.intensity = l.fill * (1 + 0.12 * milky + 0.55 * cloud);
+    fill.intensity = l.fill;
     scene.environmentIntensity = l.mirror;
     renderer.toneMappingExposure = l.exposure;
   };

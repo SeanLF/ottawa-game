@@ -5,6 +5,7 @@ import { type RefObject, useEffect, useRef } from "react";
 import { z } from "zod";
 import { input } from "../controls";
 import { sunAt } from "../light";
+import { rows } from "../player/move.ts";
 import { shape, type State, world as record } from "../world";
 import { catalog } from "./catalog";
 import { change, type Field, fieldsOf } from "./fields.ts";
@@ -13,7 +14,7 @@ import { push, rest } from "./split.ts";
 import { Popover, PopoverContent } from "./ui/popover";
 import { see, show, useFrame, useView } from "./view";
 
-const clockwork = ["/month", "/hour"], words = { "/style": "Ottawa", "/hour": "Time", "/camera": "View", "/ride": "Travel" }, schema = z.toJSONSchema(shape, { io: "input" });
+const clockwork = ["/month", "/hour"], words = { "/style": "Ottawa", "/hour": "Time", "/camera": "View", "/ride": "Travel", ...Object.fromEntries(Object.entries(rows).map(([id, { label }]) => [`/ride/${id}`, label])) }, schema = z.toJSONSchema(shape, { io: "input" });
 const waiting = ["/layers/solarpunk/transit"];
 const held = (f: Field) => clockwork.includes(f.path) ? { $state: "/now" } : null;
 const control = (f: Field) => {
