@@ -1,5 +1,7 @@
 {
   "reach": 170,
+  "stay": 90,
+  "room": 24,
   "skating": 0.9,
   "swimming": [6, 9],
   "skaters": { "every": 7, "most": 46, "pace": [2.2, 5.6], "size": [0.93, 1.05], "sway": 0.34, "edge": 3.2 },

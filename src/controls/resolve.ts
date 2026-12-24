@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const padButtons = {
   Gamepad_FaceButton_Bottom: 0, Gamepad_FaceButton_Right: 1, Gamepad_FaceButton_Left: 2, Gamepad_FaceButton_Top: 3,
-  Gamepad_LeftTriggerAxis: 6, Gamepad_RightTriggerAxis: 7, Gamepad_Special_Left: 8, Gamepad_Special_Right: 9,
+  Gamepad_RightShoulder: 5, Gamepad_LeftTriggerAxis: 6, Gamepad_RightTriggerAxis: 7, Gamepad_Special_Left: 8, Gamepad_Special_Right: 9,
   Gamepad_LeftThumbstick: 10, Gamepad_DPad_Up: 12, Gamepad_DPad_Down: 13, Gamepad_DPad_Left: 14, Gamepad_DPad_Right: 15, Touchpad: 17,
 } as const;
 export const padSticks = { Gamepad_Left2D: 0, Gamepad_Right2D: 2 } as const;

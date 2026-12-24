@@ -1,5 +1,5 @@
 import type * as THREE from "three";
-import { bodies, type Kind } from "./bodies";
+import { company } from "./bodies";
 import { lots, me } from "./core";
 import { drives, roadway, walks } from "./roads";
 import { flow, layers } from "./world";
@@ -9,7 +9,7 @@ interface Person { kind: number; x: number; y: number; z: number; face: number; 
 interface World { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number }> }
 const REACH = 150, GRID = 64, KERB = 2.2;
 export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) => {
-  const [list, raw] = await Promise.all([fetch("/models/folk/index.json").then((r) => r.json() as Promise<Kind[]>), own ?? walks()]), road = own ? null : roadway((await drives()).ways);
+  const [draw, raw] = await Promise.all([company(scene), own ?? walks()]), road = own ? null : roadway((await drives()).ways);
   const ways: Way[] = [], meets = new Map<number, number[]>(), near = new Map<string, Set<number>>(), chance = lots(Math.floor(Math.random() * 1e9) + 7);
   for (const [kind, a, b, busy, ...xy] of raw) {
     const n = xy.length / 2, far = new Float32Array(n), me2 = ways.length;
@@ -31,8 +31,8 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
     for (let s = 0; s <= w.long; s += 2) { const [x, y] = spot(w, s); if (world.height(x, y) === null) return false; n += 1; if (world.solid(x, y)) bad += 1; }
     return (w.open = bad / n < 0.15);
   };
-  const draw = bodies(scene, list);
-  const guests: Pick<Person, "kind" | "x" | "y" | "z" | "face" | "size" | "act">[] = [], people: Person[] = [], act = (kind: number, name: string, pace = 0): number[] => { const [first, count, fps, speed] = list[kind].acts[name]; return [first, count, speed ? fps * pace / speed : fps * (0.9 + chance() * 0.2), chance() * count]; };
+  const { list } = draw;
+  const people: Person[] = [], act = (kind: number, name: string, pace = 0): number[] => { const [first, count, fps, speed] = list[kind].acts[name]; return [first, count, speed ? fps * pace / speed : fps * (0.9 + chance() * 0.2), chance() * count]; };
   let most = 1, total = 0, looked = [1e9, 1e9];
   const count = () => {
     if (Math.hypot(looked[0] - me.x, looked[1] - me.y) < 25) return;
@@ -131,8 +131,6 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
       }
       draw.put(p.kind, p.x, p.y, p.z, p.face, p.size, p.act);
     }
-    for (const p of guests) draw.put(p.kind, p.x, p.y, p.z, p.face, p.size, p.act);
-    draw.end();
   };
-  return { step, people, guests };
+  return { step, people };
 };

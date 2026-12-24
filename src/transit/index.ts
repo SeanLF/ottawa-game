@@ -13,7 +13,7 @@ import { at, type Moment, open, type Path, type Raw, running, spot, type Trip, T
 
 interface Kind { sections: string[]; pivots: number[][]; front: number; long: number; wide: number; seats: number }
 interface Ground { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; crowd: () => Person[] | null; cars: () => Box[]; lights: () => Lights | null }
-export interface Bus { trip: Trip; path: Path; kind: Kind; pace: Pace; goal: number; now: Moment; gap: number; held: number; bold: number; seed: number; load: number; roll: number; brake: number; turn: number; seen: number; swap: number | null; boxes: Box[]; look: number }
+export interface Bus { trip: Trip; path: Path; kind: Kind; pace: Pace; goal: number; now: Moment; gap: number; held: number; bold: number; seed: number; load: number; roll: number; brake: number; turn: number; seen: number; swap: boolean; boxes: Box[]; look: number }
 const NOSE = 1, ALTER = 4, TYRE = 0.485, { ride } = rules, fleetKinds = kinds as unknown as { bus: Kind; bendy: Kind; routes: { bendy: string[] } };
 const json = <T>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
 const angle = (ax: number, ay: number, bx: number, by: number) => Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
@@ -32,7 +32,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
 
   const fleet = new Map<Trip, Bus>(), rides: Box[] = [], started = performance.now();
   let heard = new Map<number, Report>(), hour = world.get().hour, clock = hour * 3600, listed = -1e9, frame = 0, was = "";
-  const wait = await queue(book, fleet, land), ask = reports((r) => { heard = r; listed = -1e9; });
+  const line = await queue(book, fleet, land), ask = reports((r) => { heard = r; listed = -1e9; });
   const live = () => world.get().now;
   const place = new THREE.Matrix4(), ahead = new THREE.Vector3(), up = new THREE.Vector3(), left = new THREE.Vector3(), ray = new THREE.Matrix4();
   const height = (x: number, y: number, kind: number) => (kind === 1 ? land.deck(x, y) : null) ?? land.height(x, y);
@@ -49,19 +49,22 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   };
   const boxes = (b: Pick<Bus, "kind" | "path">, s: number, v: number): Box[] => frames(b, s).map((f, k) => { const { front, rear } = coaches.get(b.kind.sections[k])?.section ?? { front: 0, rear: 0 }; return { x: f.x, y: f.y, z: f.z ?? 0, dx: f.dx, dy: f.dy, front, rear, wide: b.kind.wide, v }; });
   const goalOf = (trip: Trip): number | null => { const r = live() ? heard.get(trip.id) : undefined; return r ? lateness(trip, book.path(trip.path), r, Date.now() / 1000, clock) : null; };
-  const enter = (trip: Trip): void => {
-    const path = book.path(trip.path), route = book.routes[trip.route], seed = ((trip.id * 0.61803) % 1 + 1) % 1, goal = goalOf(trip) ?? 0, kind = fleetKinds[long.has(route) ? "bendy" : "bus"], own = { path, kind };
+  const berth = (trip: Trip, own: Pick<Bus, "kind" | "path">, goal: number): number => {
+    const others = [...land.cars(), ...[...fleet.values()].filter((o) => o.trip !== trip).flatMap((o) => o.boxes)];
     let late = goal;
-    for (let tries = 0; tries < 30; tries += 1) { const { s, v } = at(trip, path, clock - late), mine = boxes(own, s, v); if (![...fleet.values()].some((o) => o.boxes.some((q) => mine.some((p) => clash(p, q))))) break; late += 3; }
-    const now = at(trip, path, clock - late), p = spot(path, now.s);
+    for (let tries = 0; tries < 24; tries += 1) { const { s, v } = at(trip, own.path, clock - late), mine = boxes(own, s, v); if (!others.some((q) => mine.some((p) => clash(p, q)))) break; late += 3; }
+    return late;
+  };
+  const enter = (trip: Trip): void => {
+    const path = book.path(trip.path), route = book.routes[trip.route], seed = ((trip.id * 0.61803) % 1 + 1) % 1, goal = goalOf(trip) ?? 0, kind = fleetKinds[long.has(route) ? "bendy" : "bus"], own = { path, kind }, late = berth(trip, own, goal), now = at(trip, path, clock - late), p = spot(path, now.s);
     if (clock - late < trip.from || clock - late > trip.to || Math.hypot(p.x - me.x, p.y - me.y) > rules.see) return;
-    fleet.set(trip, { trip, path, kind, pace: { late, rate: 1 }, goal, now, gap: Infinity, held: 0, bold: 0, seed, load: Math.min(0.75, 0.06 + 0.4 * flow("people") * (0.4 + seed)), roll: seed * 6, brake: 0, turn: 0, seen: performance.now() - started < 6000 || still ? 1 : 0, swap: null, boxes: boxes(own, now.s, now.v), look: Math.floor(seed * 3) });
+    fleet.set(trip, { trip, path, kind, pace: { late, rate: 1 }, goal, now, gap: Infinity, held: 0, bold: 0, seed, load: Math.min(0.75, 0.06 + 0.4 * flow("people") * (0.4 + seed)), roll: seed * 6, brake: 0, turn: 0, seen: performance.now() - started < 6000 || still ? 1 : 0, swap: false, boxes: boxes(own, now.s, now.v), look: Math.floor(seed * 3) });
   };
   const roll = (): void => {
     const want = new Set(running(book.trips, clock));
     if (live() && heard.size) for (const t of book.trips) if (!want.has(t) && heard.has(t.id) && t.from - clock < 3600 && clock - t.to < 3600) { const goal = goalOf(t); if (goal !== null && clock - goal >= t.from && clock - goal <= t.to) want.add(t); }
     for (const t of want) if (!fleet.has(t)) enter(t);
-    for (const b of fleet.values()) { const goal = goalOf(b.trip); b.goal = goal ?? 0; if (Math.abs(b.goal - b.pace.late) > rules.live.slew && (goal !== null || live()) && b.swap === null) b.swap = b.goal; }
+    for (const b of fleet.values()) { const goal = goalOf(b.trip); b.goal = goal ?? 0; if (Math.abs(b.goal - b.pace.late) > rules.live.slew) b.swap = true; }
   };
   const mind = (b: Bus, cars: Box[], lights: Lights | null, dt: number): void => {
     const nose = b.now.s + NOSE, p = b.boxes[0];
@@ -75,7 +78,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   };
   const show = (b: Bus, dt: number): number => {
     const parts = frames(b, b.now.s), away = Math.hypot(parts[0].x - me.x, parts[0].y - me.y) + me.lift * 0.6, names = cells.get(`${b.trip.route} ${b.trip.sign}`) ?? [0], cell = names[Math.floor(uni.uT.value / ALTER + b.seed) % names.length], under = spot(b.path, b.now.s).kind === TUNNEL;
-    b.seen = Math.max(0, Math.min(1, b.seen + (under || b.swap !== null ? -dt : dt) / 0.8));
+    b.seen = Math.max(0, Math.min(1, b.seen + (under || b.swap ? -dt : dt) / 0.8));
     b.boxes.length = 0;
     parts.forEach((f, k) => {
       const c = coaches.get(b.kind.sections[k]);
@@ -92,7 +95,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     return away;
   };
   const step = (dt: number): void => {
-    const on = layers().buses, state = `${me.dream} ${live()} ${live() ? "" : world.get().hour}`;
+    const on = layers().transit && !me.dream, state = `${me.dream} ${live()} ${live() ? "" : world.get().hour}`;
     frame += 1;
     for (const c of coaches.values()) c.begin();
     beam.count = 0;
@@ -106,7 +109,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
       for (const [trip, b] of fleet) {
         const before = b.now, close = Math.hypot(b.boxes[0]?.x - me.x, b.boxes[0]?.y - me.y) < rules.watch, speed = before.v * b.pace.rate;
         if (close) mind(b, all, lights, dt); else b.gap = Infinity;
-        if (b.swap !== null && b.seen < 0.02) { b.pace = { late: b.swap, rate: 1 }; b.swap = null; } else b.pace = keep(b.pace, before.v, dt, { gap: b.gap, goal: b.goal });
+        if (b.swap && b.seen < 0.02) { b.pace = { late: berth(trip, b, b.goal), rate: 1 }; b.swap = false; } else b.pace = keep(b.pace, before.v, dt, { gap: b.gap, goal: b.goal });
         b.now = at(trip, b.path, clock - b.pace.late);
         b.roll = (b.roll + Math.max(0, b.now.s - before.s) / TYRE) % (Math.PI * 2);
         const v = b.now.v * b.pace.rate, next = trip.dist.find((d) => d > b.now.s + 0.5), h = spot(b.path, b.now.s), f = spot(b.path, b.now.s + 16), corner = angle(h.dx, h.dy, f.dx, f.dy);
@@ -117,11 +120,11 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
         rides.push(...b.boxes);
       }
     } else if (fleet.size) fleet.clear();
-    wait(clock, dt);
+    line.step(clock, dt);
     for (const c of coaches.values()) c.end();
     beam.visible = beam.count > 0;
     if (beam.count) beam.instanceMatrix.needsUpdate = true;
   };
-  return { step, rides, fleet, book, clock: () => clock };
+  return { step, rides, fleet, book, waiting: line.here, clock: () => clock };
 };
 export type Transit = Awaited<ReturnType<typeof transit>>;

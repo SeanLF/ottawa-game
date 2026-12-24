@@ -30,6 +30,11 @@ export const stepsOf = (drop: number): Edge[] => {
   return chain(points, [...kinds, MOSSY]).reverse().map(({ a, b, kind }) => ({ a: b, b: a, kind }));
 };
 export const bankOf = (): Edge[] => chain([[-5.0, "level", -0.8], [-4.0, "level", -0.16], [-2.7, "level", 0.1], [-1.5, "level", 0.34], [-0.4, "top", -0.04], [0.55, "top", 0.05], [1.0, "top", -0.12]], [SOIL, SOIL, SOIL, SOIL, SOIL, SOIL]);
+export const bankAt = (n: Node, off: number): number => {
+  const edges = bankOf(), z = ([, from, more]: Point) => n[from] + more, on = edges.find((e) => off >= e.a[0] && off <= e.b[0]);
+  if (!on) return off < edges[0].a[0] ? z(edges[0].a) : z(edges[edges.length - 1].b);
+  return z(on.a) + (z(on.b) - z(on.a)) * (off - on.a[0]) / (on.b[0] - on.a[0]);
+};
 const taper = (nodes: Node[], far: number) => { const a = nodes[0].s, b = nodes[nodes.length - 1].s; return (s: number) => { const t = Math.min(1, Math.min(s - a, b - s) / far); return 0.12 + 0.88 * Math.sqrt(Math.max(0, t)) * (0.86 + 0.14 * Math.sin(s * 0.55) + 0.1 * Math.sin(s * 0.21 + 2)); }; };
 const along = (nodes: Node[], s: number): Node => {
   const k = Math.max(1, nodes.findIndex((n) => n.s >= s)), a = nodes[k - 1], b = nodes[k] ?? a, t = b.s > a.s ? Math.min(1, Math.max(0, (s - a.s) / (b.s - a.s))) : 0, mix = (p: number, q: number) => p + (q - p) * t;

@@ -8,7 +8,7 @@ export const links = (scene: THREE.Scene, list: Link[], born: number): Held[] =>
   const skin = shell(), wood = shell(), group = new THREE.Group();
   for (const { ax, ay, bx, by, wide, base, from, to, seed } of list) {
     const long = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / long, dy = (by - ay) / long, x = (ax + bx) / 2, y = (ay + by) / 2, who = [seed, 2, born, 0], mid = [x, y];
-    house(skin, shell(), wood, { x, y, base: base + from, ax: dx, ay: dy, long, deep: wide, tall: to - from, seed, born });
+    house(skin, { x, y, base: base + from, ax: dx, ay: dy, long, deep: wide, tall: to - from, seed, born });
     for (const s of [-0.42, 0.42]) {
       let last: number[] | null = null;
       for (let q = 0; q <= 10; q += 1) {
