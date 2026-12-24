@@ -79,7 +79,7 @@ const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
 const decks: Deck[] = [], blocks = new Map<string, Block>();
 const put = shell(scene, blocks);
 const outskirts = doors.beyond(far(scene, camera, renderer)), beyond = late("beyond", outskirts);
-const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?? null, posts: (x, y, room) => [...put.posts(x, y, room), ...props.posts(x, y, room)] }), props = standing(scene, land);
+const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?? null, posts: (x, y, room) => [...put.posts(x, y, room), ...props.posts(x, y, room), ...(drawn.now?.posts(x, y, room) ?? [])] }), props = standing(scene, land);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, blocks, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); decks.forEach(lay); });

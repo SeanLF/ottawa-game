@@ -47,7 +47,7 @@ const gathering = ({ x, y, along, game }: Site, drawings: readonly Drawing[], ch
   return drawn < FEWEST ? [] : out;
 };
 /** Blocks do not know each other: of two groups too near to each other the one with the higher rank stays, whichever came first. */
-export const spaced = (groups: readonly Group[]): Group[] => groups.filter((g) => !groups.some((o) => o !== g && Math.hypot(o.x - g.x, o.y - g.y) < APART && (o.rank > g.rank || (o.rank === g.rank && o.x + o.y > g.x + g.y))));
+export const spaced = <G extends Group>(groups: readonly G[]): G[] => groups.filter((g) => !groups.some((o) => o !== g && Math.hypot(o.x - g.x, o.y - g.y) < APART && (o.rank > g.rank || (o.rank === g.rank && o.x + o.y > g.x + g.y))));
 /** All the chalk of one block. Children draw where they are: beside each playground, school and market on the nearest paving, at most NEAR metres off, and now and then in front of a house. Between two groups there is nothing. */
 export const groupsIn = (i: number, j: number, wide: number, drawings: readonly Drawing[], spots: readonly Spot[], paving: Paving, round = 0): Group[] => {
   const { stone } = paving, roll = dice(i, j, 1 + round), paved: [number, number, number][] = [], held: Group[] = [], used = new Set<number>(), first = ((((i + 2 * j) % 4) + 4) % 4) * WINDOW, wholes = drawings.flatMap((d, k) => (d.sort === "whole" ? [k] : []));
