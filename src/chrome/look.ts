@@ -25,8 +25,8 @@ const wear: [RegExp, Tone, Tone?][] = [
   [/^(road|bridge)_motorway(_link)?$/, "fast"],
   [/^(road|bridge)_major_rail$/, "rail"],
   [/^highway-name-(minor|major)$/, "text", "halo"],
-  [/^(water_name_(line|point)_label|waterway_line_label)$/, "wet", "halo"],
-  [/^label_(city|city_capital|town)$/, "place", "halo"],
+  [/^water_name_(line|point)_label$/, "wet", "halo"],
+  [/^(label_(city|city_capital|town)|landmarks)$/, "place", "halo"],
 ];
 const colours = (layer: { id: string; type: string }, tones: typeof today): Record<string, string> => {
   const found = wear.find(([name]) => name.test(layer.id));
@@ -47,6 +47,7 @@ const plain = (layer: LayerSpecification): LayerSpecification => {
     if (layer.id.startsWith("highway-name")) more.minzoom = layer.id.endsWith("major") ? 14 : 15.4;
     if (layer.id.startsWith("water")) Object.assign(layout, { "text-size": 11, "text-letter-spacing": 0.05 });
   }
+  if (layer.id.startsWith("label_")) more.maxzoom = 13;
   if (layer.id === "building") Object.assign(more, { minzoom: 14, maxzoom: 24 });
   return { ...layer, ...more, paint, layout } as LayerSpecification;
 };

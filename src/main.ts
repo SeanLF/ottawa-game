@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, REACH, still, sunWay, uni } from "./core";
 import { bar, beam, deckAt, decks, finish, house, quad, roofMaterial, shell, span, wallDepth, wallMaterial } from "./buildings";
 import { chrome } from "./chrome";
+import { input } from "./controls";
 import { landmarks } from "./landmarks";
 import { showFronts } from "./design/fronts";
 import { plants, showPlants } from "./plants";
@@ -214,12 +215,8 @@ const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 48).rotateX(-Math.
 ring.renderOrder = 5;
 ring.visible = false;
 scene.add(ring);
-const held = new Set();
 const turn = () => { me.dream = me.dream ? 0 : 1; uni.uWave.value.set(me.x, me.y, 0, me.dream); };
 if (!me.dream) uni.uWave.value.w = 1, uni.uWave.value.z = 0;
-addEventListener("keydown", (e) => { if (!e.repeat && e.code === "KeyT") turn(); held.add(e.code); if (e.code === "Space") e.preventDefault(); });
-addEventListener("keyup", (e) => held.delete(e.code));
-addEventListener("blur", () => held.clear());
 canvas.addEventListener("pointerdown", (e) => canvas.setPointerCapture(e.pointerId));
 let pulled = 0;
 canvas.addEventListener("pointerdown", () => { pulled = 0; });
@@ -232,7 +229,6 @@ canvas.addEventListener("pointermove", (e) => {
   if (h) { ring.position.set(h.x, (h.z ?? 0) + 0.12, -h.y); ring.scale.setScalar(1 + Math.hypot(h.x - me.x, h.y - me.y) * 0.02); }
 });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); const k = -Math.sign(e.deltaY) * Math.min(30, Math.abs(e.deltaY)) * 0.06 * (1 + me.lift / 12); me.x += Math.cos(me.look) * k; me.y += Math.sin(me.look) * k; }, { passive: false });
-const key = (...codes) => codes.some((c) => held.has(c)) ? 1 : 0, stick = (v) => Math.abs(v) > 0.15 ? v : 0;
 const save = () => { if (!still) sessionStorage.setItem("me", JSON.stringify(me)); };
 if (!still) {
   const news = new EventSource("/news");
@@ -242,28 +238,26 @@ if (!still) {
 fetch("/rides").then((r) => r.json()).then((l) => l.forEach(photo));
 
 const ui = chrome({ me, still, tiles, busy, decks, paints, go, clearSpot, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
-let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, was = false, eye = null, slow = 0, count = 0, clock = 0, awake = 0;
+let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, eye = null, slow = 0, count = 0, clock = 0, awake = 0;
 const start = performance.now();
 const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, photos: paints.size, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
+input.on("stats", nerd.cycle);
 renderer.setAnimationLoop((now) => {
   nerd.begin();
   const dt = Math.min(0.05, (now - before) / 1000), raw = now - before;
   before = now;
   uni.uT.value = (now - start) / 1000;
-  const pad = still ? null : navigator.getGamepads?.().find((p) => p), [lx, ly, rx, ry] = pad ? pad.axes.map(stick) : [0, 0, 0, 0], tri = pad?.buttons[3]?.pressed;
-  if (tri && !was) turn();
-  was = tri;
-  const push = key("ShiftLeft", "ShiftRight") || pad?.buttons[10]?.pressed || pad?.buttons[0]?.pressed, going = Math.min(1, Math.hypot(key("KeyW") - key("KeyS") - ly, key("KeyD") - key("KeyA") + lx));
+  const { walk: [right, ahead], look: [lookX, lookY], up, hurry: push } = input.read(still), going = Math.min(1, Math.hypot(ahead, right));
   const goal = going * (push ? (me.lift > 6 ? (boost > 2.5 ? 110 : 60) : 22) : 5 + Math.min(me.lift, 60) * 0.35);
   boost = push && going > 0.8 && me.lift > 6 ? boost + dt : 0;
   speed += (goal - speed) * Math.min(1, dt * (goal > speed ? 1.8 : 4));
   const pace = speed * dt / Math.max(going, 0.01);
   const wideLook = 68 + Math.min(20, speed * 0.17);
   if (Math.abs(camera.fov - wideLook) > 0.2) { camera.fov = wideLook; camera.updateProjectionMatrix(); }
-  me.look -= (key("ArrowRight", "KeyE") - key("ArrowLeft", "KeyQ") + rx) * 1.9 * dt;
-  me.tilt = THREE.MathUtils.clamp(me.tilt + (key("ArrowUp") - key("ArrowDown") - ry) * 1.3 * dt, -1.45, 1.45);
-  me.lift = THREE.MathUtils.clamp(me.lift + (key("Space") - key("KeyC") + (pad?.buttons[7]?.value ?? 0) - (pad?.buttons[6]?.value ?? 0)) * (10 + me.lift * 0.5) * dt, 0, 260);
-  const ahead = key("KeyW") - key("KeyS") - ly, right = key("KeyD") - key("KeyA") + lx, c = Math.cos(me.look), s = Math.sin(me.look);
+  me.look -= lookX * 1.9 * dt;
+  me.tilt = THREE.MathUtils.clamp(me.tilt + lookY * 1.3 * dt, -1.45, 1.45);
+  me.lift = THREE.MathUtils.clamp(me.lift + up * (10 + me.lift * 0.5) * dt, 0, 260);
+  const c = Math.cos(me.look), s = Math.sin(me.look);
   const mx = (c * ahead + s * right) * pace, my = (s * ahead - c * right) * pace;
   const free = (a, b) => me.lift > 14 ? !!tileAt(a, b) : ![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => solid(a + i, b + j)) || solid(me.x, me.y);
   const ox = me.x, oy = me.y;
