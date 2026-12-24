@@ -1,5 +1,6 @@
 import type { World } from "../chrome";
 import { sunWay } from "../core";
+import known from "./known.json";
 import { nearestOn, type Spot } from "./photos";
 
 export interface Deck { P: [number, number, number][]; W: number; name: string }
@@ -70,19 +71,20 @@ export const placesOf = (world: World, marks: Landmark[]): Place[] => {
   const streets = new Map<string, number[][]>();
   for (const [name, line] of world.roads()) { const n = english(name), lines = streets.get(n); if (lines) lines.push(line); else streets.set(n, [line]); }
   return [
+    ...known.map(({ name, also, at: [x, y], see: [sx, sy] }): Place => ({ name, also, kind: "landmark", far: (from) => away(from, { x, y }), plan: () => ({ spot: () => clear(world, { x, y }), towards: () => ({ x: sx, y: sy }), tilt: 0.1, needs: [{ x, y }] }) })),
     ...marks.map((m): Place => ({ name: m.name, also: /^(Centre|East|West) Block$|^Peace Tower$/.test(m.name) ? "Parliament Hill" : "", kind: "landmark", far: (from) => away(from, { x: m.mx, y: m.my }), plan: () => viewOf(world, m) })),
     ...[...streets].map(([name, lines]): Place => ({ name, also: "", kind: "street", far: (from) => nearest(lines, from).far, plan: () => onStreet(world, lines) })),
   ];
 };
-const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const fold = (s: string) => s.normalize("NFD").replace(/[\p{M}'’]/gu, "").toLowerCase();
 export const find = (places: Place[], text: string, from: Spot, most = 7) => {
   const q = fold(text).trim(), words = q.split(/\s+/);
   const rank = (p: Place) => {
     if (!q) return p.kind === "landmark" ? 0 : -1;
-    const name = fold(p.name), all = fold(`${p.name} ${p.also}`).split(/[\s,'-]+/);
+    const name = fold(p.name), all = fold(`${p.name} ${p.also}`).split(/[\s,-]+/);
     if (name.startsWith(q)) return 0;
     return words.every((w) => all.some((a) => a.startsWith(w))) ? 1 : name.includes(q) ? 2 : -1;
   };
   return places.map((p) => ({ p, rank: rank(p) })).filter((o) => o.rank >= 0).map((o) => ({ ...o, far: o.p.far(from) }))
-    .sort((a, b) => a.rank - b.rank || a.p.kind.localeCompare(b.p.kind) || a.far - b.far).slice(0, most).map(({ p, far }) => ({ place: p, far }));
+    .sort((a, b) => Number(a.rank > 1) - Number(b.rank > 1) || a.p.kind.localeCompare(b.p.kind) || a.rank - b.rank || a.far - b.far).slice(0, most).map(({ p, far }) => ({ place: p, far }));
 };
