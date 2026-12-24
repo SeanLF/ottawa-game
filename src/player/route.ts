@@ -8,8 +8,9 @@ export interface Net { edges: Edge[]; meets: number[][]; near: Map<string, numbe
 const GRID = 64, STREET = 3, PATH = 1.35, TURN = 30, JOIN = 220, OFF = 6, ROUND = 9, EVERY = 2;
 const wayOf = (ax: number, ay: number, bx: number, by: number): [number, number] => { const l = Math.hypot(bx - ax, by - ay) || 1; return [(bx - ax) / l, (by - ay) / l]; };
 const cell = (x: number, y: number) => `${Math.floor(x / GRID)},${Math.floor(y / GRID)}`;
-export const net = (walks: readonly number[][]): Net => {
-  const edges: Edge[] = [], meets: number[][] = [], near = new Map<string, number[]>();
+export const empty = (): Net => ({ edges: [], meets: [], near: new Map() });
+export const net = (walks: readonly number[][], into = empty()): Net => {
+  const { edges, meets, near } = into;
   for (const [kind, a, b, , ...at] of walks) {
     const n = at.length, me = edges.length, cells = new Set<string>();
     let long = 0;
@@ -23,7 +24,7 @@ export const net = (walks: readonly number[][]): Net => {
     (meets[b] ??= []).push(me * 2 + 1);
     for (const c of cells) { const had = near.get(c); if (had) had.push(me); else near.set(c, [me]); }
   }
-  return { edges, meets, near };
+  return into;
 };
 const holds = ({ edges, near }: Net, p: Spot, most: number): Hold[] => {
   const found = new Set<number>(), out: Hold[] = [], r = Math.ceil(most / GRID), i = Math.floor(p.x / GRID), j = Math.floor(p.y / GRID);

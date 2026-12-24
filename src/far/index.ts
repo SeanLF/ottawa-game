@@ -99,5 +99,11 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     if (scene.fog instanceof THREE.Fog) { scene.fog.near = (260 - 120 * snow) * (1 - open); scene.fog.far = (1050 - 264 * snow) ** (1 - open) * (CLEAR - SNOWY * snow) ** open; }
     show();
   };
-  return { step, group, cover };
+  const height = (x: number, y: number): number | null => {
+    const c = got.heights.find(({ half }) => Math.abs(x) < half && Math.abs(y) < half);
+    if (!c) return null;
+    const { data, width: n } = c.map.image as { data: Uint16Array; width: number }, u = Math.max(0, Math.min(n - 1.001, (x / (2 * c.half) + 0.5) * n - 0.5)), v = Math.max(0, Math.min(n - 1.001, (y / (2 * c.half) + 0.5) * n - 0.5)), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, z = (i: number, j: number) => THREE.DataUtils.fromHalfFloat(data[j * n + i]);
+    return (z(a, b) * (1 - p) + z(a + 1, b) * p) * (1 - q) + (z(a, b + 1) * (1 - p) + z(a + 1, b + 1) * p) * q;
+  };
+  return { step, group, cover, height };
 };

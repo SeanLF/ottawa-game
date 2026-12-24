@@ -3,7 +3,7 @@ import type { Spot } from "./route.ts";
 export interface Level { ground: number; deck: number | null }
 export interface Ride { at: Spot[]; z: number[]; far: Float64Array; when: Float64Array; face: Float64Array; long: number; lasts: number }
 export interface Seat { x: number; y: number; z: number; face: number; speed: number; s: number }
-const BEHIND = 5, AHEAD = 24, SWING = 2.6, SHARE = 0.6, SHORT = 1.6, LONG = 4, USUAL = 2.5, FROM = 200, TWIST = 0.12, HOLD = 0.7, SLOW = 0.1, BRAKE = 0.3, EASE = 5;
+const BEHIND = 5, AHEAD = 24, SWING = 2.6, SHARE = 0.6, SHORT = 1.6, LONG = 4, USUAL = 2.5, FROM = 200, TWIST = 0.12, HOLD = 0.7, SLOW = 0.14, BRAKE = 0.3, EASE = 5;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 /** Septic smoothstep: speed, push and the change of push are all zero at both ends. */
 export const gentle = (t: number): number => { const u = clamp(t, 0, 1); return u ** 4 * (35 - 84 * u + 70 * u * u - 20 * u ** 3); };
@@ -59,7 +59,7 @@ export const seat = ({ at, z, far, when, face, lasts }: Ride, t: number): Seat =
   return { x: here.x + (next.x - here.x) * p, y: here.y + (next.y - here.y) * p, z: of(z, k, p), face: of(face, k, p), speed: (place(b) - place(a)) / ((b - a) * lasts), s };
 };
 /** How fast the clock of the ride runs: it slows down on the last part while the place we go to is not there yet, and never stops. */
-export const clock = (t: number, pace: number, ready: boolean, dt: number): [t: number, pace: number] => {
+export const clock = (t: number, pace: number, ready: boolean, lasts: number, dt: number): [t: number, pace: number] => {
   const goal = ready ? 1 : clamp((HOLD - t) / BRAKE, SLOW, 1), next = goal + (pace - goal) * Math.exp(-EASE * dt);
-  return [t + next * dt, next];
+  return [Math.min(1, t + next * dt / lasts), next];
 };

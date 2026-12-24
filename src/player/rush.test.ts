@@ -38,7 +38,7 @@ test("a river is crossed on the bridge and a path below a bridge stays below", (
   assert.equal(Math.max(...under), 42);
 });
 test("it waits for a place that is not there yet, but not for ever", () => {
-  const run = (ready: (s: number) => boolean) => { let t = 0, pace = 1, s = 0; while (t < 1 && s < 60) { [t, pace] = clock(t, pace, ready(s), 1 / 60 / 3.5); s += 1 / 60; } return s; };
+  const run = (ready: (s: number) => boolean) => { let t = 0, pace = 1, s = 0; while (t < 1 && s < 60) { [t, pace] = clock(t, pace, ready(s), 3.5, 1 / 60); s += 1 / 60; } return s; };
   assert.ok(Math.abs(run(() => true) - 3.5) < 0.1);
   const late = run((s) => s > 5);
   assert.ok(late > 5 && late < 8, `${late}`);
