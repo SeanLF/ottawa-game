@@ -53,9 +53,10 @@ const find = (all: Float64Array, v: number): [number, number] => {
   while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (all[mid] <= v) lo = mid; else hi = mid; }
   return [lo, clamp((v - all[lo]) / (all[hi] - all[lo] || 1), 0, 1)];
 };
-export const seat = ({ at, z, far, when, face, lasts }: Ride, t: number): Seat => {
+/** Where we are at a moment of the ride. With `trim` the ride ends earlier: decided at `from` metres, what is left of the way shrinks so that it ends at `end`. */
+export const seat = ({ at, z, far, when, face, lasts }: Ride, t: number, trim: { from: number; end: number } | null = null): Seat => {
   const last = at.length - 1, of = (all: ArrayLike<number>, k: number, p: number) => all[k] + (all[Math.min(k + 1, last)] - all[k]) * p;
-  const place = (u: number): number => of(far, ...find(when, gentle(u))), a = Math.max(0, t - 0.004), b = Math.min(1, t + 0.004), s = place(t), [k, p] = find(far, s), here = at[k], next = at[Math.min(k + 1, last)];
+  const place = (u: number): number => { const v = of(far, ...find(when, gentle(u))); return trim ? trim.from + (v - trim.from) * (trim.end - trim.from) / (far[last] - trim.from || 1) : v; }, a = Math.max(0, t - 0.004), b = Math.min(1, t + 0.004), s = place(t), [k, p] = find(far, s), here = at[k], next = at[Math.min(k + 1, last)];
   return { x: here.x + (next.x - here.x) * p, y: here.y + (next.y - here.y) * p, z: of(z, k, p), face: of(face, k, p), speed: (place(b) - place(a)) / ((b - a) * lasts), s };
 };
 /** The view follows the street, but never faster than an eye can. */

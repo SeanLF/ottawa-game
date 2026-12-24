@@ -48,3 +48,9 @@ test("the view goes the short way round and takes its time", () => {
   assert.ok(Math.abs(follow(3, -3, 0.01) - 3.065) < 1e-9);
   assert.ok(Math.abs(follow(0.2, 0.21, 0.1) - 0.21) < 1e-9);
 });
+test("stopping short is decided on the way and never takes us back", () => {
+  const n = 240, from = seat(straight, 0.7).s;
+  let s = from;
+  for (let k = 0.7 * n; k <= n; k += 1) { const p = seat(straight, k / n, { from, end: straight.long - 60 }); assert.ok(p.s >= s - 1e-6 && p.s - s < 40); s = p.s; }
+  assert.ok(Math.abs(straight.long - 60 - s) < 1e-6, `${s}`);
+});

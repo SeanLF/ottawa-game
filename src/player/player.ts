@@ -33,7 +33,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
   let narrow = false;
   const indoors = () => (me.indoors === null || me.indoors === undefined ? null : mall());
   const riding = (): "bike" | "board" | null => { const { ride } = world.get(); return ride === "walk" || left || narrow || indoors() ? null : ride; };
-  const run = dash(walks, { height, far, deck: deckAt, solid, known: (x, y) => at(x, y) !== undefined, above, ready }), touched = wake();
+  const run = dash(walks, { height, far, deck: deckAt, solid, known: (x, y) => at(x, y) !== undefined, above, ready, clearSpot }), touched = wake();
   const cut = (x: number, y: number, { face, tilt }: More): void => fade.to(() => {
     trip = null;
     me.indoors = null;
@@ -45,11 +45,15 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
     hop = fall = vx = vy = 0;
     wrote = me.look;
     view.jump();
-  }, () => ready(x, y));
+  }, () => {
+    if (!run.settled(x, y)) return false;
+    if (solid(me.x, me.y) && deckAt(me.x, me.y) === null) { const [a, b] = clearSpot(x, y); Object.assign(me, { x: a, y: b, look: face ?? Math.atan2(y - b, x - a) }); m.face = wrote = me.look; planted = [a, b]; view.jump(); return false; }
+    return true;
+  });
   const ashore = (x: number, y: number, d: number): boolean => { for (let s = 6; s < d; s += 6) if (drowned(me.x + (x - me.x) * s / d, me.y + (y - me.y) * s / d)) return false; return true; };
   const go = (x: number, y: number, down = true, more: More = {}): void => {
     const d = Math.hypot(x - me.x, y - me.y), end = more.lift ?? (down ? 0 : me.lift), base = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: end, t: 0, arc: 0, look0: me.look, tilt0: me.tilt, face: more.face ?? null, then: more.then ?? null };
-    if (trip?.rush && Math.hypot(trip.x - x, trip.y - y) < SAME) { run.shift(trip.rush, trip.t, trip, { x, y }, more.face ?? null, more.tilt ?? null); trip.x = x; trip.y = y; return; }
+    if (trip?.rush && Math.hypot(trip.x - x, trip.y - y) < SAME) { if (!trip.rush.street) { run.shift(trip.rush, trip.t, trip, { x, y }, more.face ?? null, more.tilt ?? null); trip.x = x; trip.y = y; } return; }
     if (fade.busy()) return;
     const over = d < 900 ? above(me.x, me.y, x, y) : 90, street = end === 0 && me.lift < LOFTY && !left && !more.seen;
     if (street && (indoors() || (calm.matches && d > JUST))) { cut(x, y, more); return; }
@@ -65,11 +69,8 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
   };
   const rushed = (dt: number, going: number, rush: Rush): void => {
     if (!trip) return;
-    if (!rush.checked && at(trip.x, trip.y)) {
-      const [x, y] = solid(trip.x, trip.y) ? clearSpot(trip.x, trip.y) : [trip.x, trip.y];
-      rush.checked = !solid(x, y);
-      if (rush.checked && Math.hypot(x - trip.x, y - trip.y) > 0.1) go(x, y);
-    }
+    const before = run.halt(rush, trip);
+    if (before) Object.assign(trip, before);
     const now = run.move(rush, trip.t, trip, (x, y, z) => { const deck = deckAt(x, y), ground = height(x, y); return deck !== null && Math.abs(deck - z) < Math.abs((ground ?? Infinity) - z) ? deck : ground; }, dt), stopped = touched.called(rush.since, going, input.down.size > 0);
     Object.assign(me, { x: now.x, y: now.y, lift: now.lift, look: now.look, tilt: now.tilt });
     eye = now.eye;
