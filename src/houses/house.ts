@@ -5,7 +5,7 @@ import { window } from "./opening.ts";
 import type { Face, Row } from "./shape.ts";
 import { box, dim, dyed, flat, type Frame, pane, rect, type Sink, sink, type Tone } from "./sink.ts";
 
-export interface Ask { row: Row; ring: Ring; /** Is there a house at this place? */ beside: (x: number, y: number) => boolean; seed: number; room: number; fine: boolean }
+export interface Ask { row: Row; ring: Ring; /** For each side: does the neighbour stand against it? */ shut: readonly boolean[]; seed: number; room: number; fine: boolean }
 const length = ({ a, b }: Side) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const frameOf = (side: Side, base: number, top: number): Frame => { const long = length(side); return { ax: side.a[0], ay: side.a[1], dx: (side.b[0] - side.a[0]) / long, dy: (side.b[1] - side.a[1]) / long, base, long, top }; };
 /** The same house from the side: its wall and its windows, without shops and ornament. */
@@ -18,17 +18,18 @@ const TALL = 18;
 const around = (face: Face): Face => ({ ...face, on: undefined, span: [0, 1], ground: { ...face.ground, units: [], sign: undefined }, porch: undefined });
 /** The upper part of a tower has no ground floor. */
 const lifted = (face: Face): Face => ({ ...around(face), ground: { tall: 0, units: [] } });
-const blocked = (side: Side, beside: Ask["beside"]) => {
+/** Does a neighbour stand against this side? */
+export const shutBy = (side: Side, beside: (x: number, y: number) => boolean): boolean => {
   const long = length(side), nx = (side.b[1] - side.a[1]) / long, ny = -(side.b[0] - side.a[0]) / long;
   return [0.2, 0.5, 0.8].filter((t) => beside(side.a[0] + (side.b[0] - side.a[0]) * t + nx * 0.9, side.a[1] + (side.b[1] - side.a[1]) * t + ny * 0.9)).length >= 2;
 };
 /** What each side shows: the faces read off its picture, the plain wall, or nothing because the neighbour stands there. */
-export const roles = ({ row, ring: { sides }, beside }: Pick<Ask, "row" | "ring" | "beside">): (Face[] | "plain" | "blank")[] => {
+export const roles = ({ row, ring: { sides }, shut }: Pick<Ask, "row" | "ring" | "shut">): (Face[] | "plain" | "blank")[] => {
   const shown = new Map(row.pictures.map((p) => [sideOf(sides, p.line), p.on]));
   return sides.map((side, k) => {
     const on = shown.get(k);
     if (on !== undefined) return [row.faces.filter((f) => f.on === on), row.faces.filter((f) => f.on === undefined), [row.faces[0]]].find((l) => l.length) ?? [];
-    return blocked(side, beside) || length(side) < 2.4 ? "blank" : "plain";
+    return shut[k] || length(side) < 2.4 ? "blank" : "plain";
   });
 };
 

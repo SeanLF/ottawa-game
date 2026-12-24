@@ -4,6 +4,8 @@ import { box, dim, dyed, flat, type Frame, pane, rect, type Sink, type Tone } fr
 
 /** Where a face stands in its front: along the wall, the ground at its foot, the top of the wall, and whether it ends at a corner of the house. */
 export interface Stand { u0: number; u1: number; ground: number; top: number; seed: number; room: number; corners: readonly [boolean, boolean]; fine: boolean }
+/** From the street nobody sees how deep a window sits above this height. */
+const HIGH = 32;
 const DEEP = 0.22, SHOP = 3.05, DARK = 0.7;
 const roll = (a: number, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 /** The storeys from the first floor up, each with its height, so that they fill the wall between the ground floor and the cornice. */
@@ -29,7 +31,7 @@ const storeyOf = (s: Sink, f: Frame, face: Face, at: Stand, { rule, v0, v1 }: { 
   const long = at.u1 - at.u0, n = Math.max(1, Math.round(long / (rule.each ?? face.each))), bay = long / n, tone = rule.wall ? dyed(rule.wall, face.wall.made) : wall, edge = rule.trim ? dyed(rule.trim, "plaster") : trim;
   for (let k = 0; k < n; k += 1) {
     const c0 = at.u0 + k * bay, c1 = c0 + bay, open = holes(rule, c0, c1, v0, v1), d = rule.out;
-    if (!at.fine) {
+    if (!at.fine || v0 > HIGH) {
       rect(s, f, c0, c1, v0, v1, 0, tone);
       for (const h of open) { pane(s, f, outline(h), 0.03, -1, roll(at.seed + k * 7.1, level + h.u0), h.v0); if (rule.sill) rect(s, f, h.u0 - 0.1, h.u1 + 0.1, h.v0 - 0.14, h.v0, 0.05, edge); }
       continue;

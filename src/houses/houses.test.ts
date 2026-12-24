@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { holes, storeys } from "./front.ts";
-import { house, roles } from "./house.ts";
+import { house, roles, shutBy } from "./house.ts";
 import { crown, outline } from "./opening.ts";
 import { inset, outlines, type Ring, sideOf } from "./outline.ts";
 import told from "./rows.json" with { type: "json" };
@@ -10,7 +10,7 @@ import { face, type Row, rows } from "./shape.ts";
 const list = rows.parse(told);
 const box = (w: number, d: number, top = 15, from = 0): Ring => ({ base: 70, from, top, sides: [[0, 0, w, 0], [w, 0, w, d], [w, d, 0, d], [0, d, 0, 0]].map(([ax, ay, bx, by]) => ({ a: [ax, ay] as const, b: [bx, by] as const, foot: 0 })) });
 const row = (more: Partial<Row> = {}): Row => ({ own: 1, sure: 1, roof: { form: "flat", ridge: "along", tone: "#444444", tall: 0 }, pictures: [{ on: 0, file: "a", credit: "b", line: [0, 0, 12, 0] }], faces: [face.parse({ wall: { made: "brick", tone: "#aa6644" }, trim: "#cccccc", frame: "#222222", each: 3, ground: { units: [{ kind: "shop", door: "left" }, { kind: "door" }] }, floors: [{ n: 2, shape: "round" }], cornice: { on: "both" } })], ...more });
-const ask = (r: Row, fine = true) => house({ row: r, ring: box(12, 10), beside: () => false, seed: 3, room: 12, fine });
+const ask = (r: Row, fine = true) => house({ row: r, ring: box(12, 10), shut: [], seed: 3, room: 12, fine });
 
 test("every row names its photo and its author, and no house stands twice", () => {
   assert.equal(new Set(list.map((r) => r.own)).size, list.length);
@@ -27,7 +27,7 @@ test("wall pieces in one line become one side", () => {
 test("the upper part of a tower stands on the lower one, without a ground floor of its own", () => {
   const flat = (from: number, to: number) => [[0, 0, 10, 0], [10, 0, 10, 8], [10, 8, 0, 8], [0, 8, 0, 0]].flatMap((q) => [...q, from, to, 70, 2]), rings = outlines(new Float32Array([...flat(0, 20), ...flat(20, 60)]), null, 2);
   assert.deepEqual(rings.map((r) => [r.from, r.top]), [[0, 20], [20, 60]]);
-  const { solid } = house({ row: row(), ring: rings[1], beside: () => false, seed: 3, room: 12, fine: true });
+  const { solid } = house({ row: row(), ring: rings[1], shut: [], seed: 3, room: 12, fine: true });
   for (let k = 1; k < solid.at.length; k += 3) assert.ok(solid.at[k] >= 70 + 20 - 0.5);
 });
 test("a photographed line finds its own side, not the one across the yard", () => {
@@ -60,7 +60,7 @@ test("a roof moves in only on the sides that lean", () => {
   assert.deepEqual(rim, [[2, 1], [12, 1], [12, 10], [2, 10]]);
 });
 test("the photographed side gets its faces, the side at the neighbour nothing", () => {
-  assert.deepEqual(roles({ row: row(), ring: box(12, 10), beside: (x) => x > 12 }).map((r) => (typeof r === "string" ? r : r.length)), [1, "blank", "plain", "plain"]);
+  assert.deepEqual(roles({ row: row(), ring: box(12, 10), shut: box(12, 10).sides.map((side) => shutBy(side, (x) => x > 12)) }).map((r) => (typeof r === "string" ? r : r.length)), [1, "blank", "plain", "plain"]);
 });
 test("a house is made of whole triangles with a length-one normal, and stays near its outline", () => {
   const roof = { ridge: "across" as const, tone: "#883333", tall: 3 }, [one] = row().faces;
