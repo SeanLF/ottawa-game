@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Block } from "../city/block";
+import { type Block, maskOf } from "../city/block";
 import { CELL, image, me, patch, uni } from "../core";
 import { skies } from "../skies";
 import { world } from "../world";
@@ -18,7 +18,7 @@ interface Land { height: (x: number, y: number) => number | null; solid: (x: num
 type Drawn = Group & { hands: Hand[]; lanterns: (Lantern & { z: number })[] };
 const DAY = [8.5, 18.5], MOST = 220, COLD = 0.2, ICE = 60, FAR = 85, AGAIN = 0.4, SHEET = "/models/drawn-chalk-6", LIFT = 0.015;
 const paving = async (tile: Block): Promise<(x: number, y: number) => number> => {
-  const b = await createImageBitmap(await (await fetch(tile.mask)).blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" }), n = b.width, board = new OffscreenCanvas(n, n).getContext("2d", { willReadFrequently: true });
+  const b = await createImageBitmap(await maskOf(tile, "mask"), { premultiplyAlpha: "none", colorSpaceConversion: "none" }), n = b.width, board = new OffscreenCanvas(n, n).getContext("2d", { willReadFrequently: true });
   if (!board) throw new Error("no canvas");
   board.drawImage(b, 0, 0);
   b.close();
