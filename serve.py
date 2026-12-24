@@ -10,7 +10,7 @@ def ahead():
     if os.environ.get("PORT")!="8318": return  # only the live server prepares the whole city
     from concurrent.futures import ProcessPoolExecutor as E
     time.sleep(8); far=sorted(((i,j) for i in range(-25,25) for j in range(-25,25)),key=lambda c:(c[0]+.5)**2+(c[1]+.5)**2); todo=[c for c in far if not (land.HERE/f"cache/t29_{c[0]}_{c[1]}.json").exists()]
-    with E(3,initializer=os.nice,initargs=(10,)) as p:
+    with E(3,initializer=tied,initargs=(10,)) as p:
         for k in range(0,len(todo),16):
             while jobs: time.sleep(.5)
             for r in [p.submit(tile.build,*c) for c in todo[k:k+16]]:
@@ -41,6 +41,12 @@ def same():
 def make(p,f):
     if not f.exists(): k=f.with_name(f"tmp_{f.name}_{os.getpid()}"); k.write_bytes(SLOW[p]()); os.replace(k,f)
     return f.read_bytes()
+def tied(slow=0):
+    if slow: os.nice(slow)
+    def watch_parent():
+        while os.getppid()!=1: time.sleep(2)
+        os._exit(0)
+    threading.Thread(target=watch_parent,daemon=True).start()
 ready={}
 def once(p):
     with lock:
@@ -105,4 +111,4 @@ def watch():
             old=now; time.sleep(.5)
             for q in list(ears): q.put(b"event: fresh\ndata: 1\n\n")
 if __name__=="__main__":
-    VERSION=same(); land.world(); pool=ProcessPoolExecutor(int(os.environ.get("HANDS","5"))); desk=ProcessPoolExecutor(2); threading.Thread(target=watch,daemon=True).start(); [threading.Thread(target=ahead,daemon=True).start() for _ in range(os.environ.get("AHEAD","1")=="1")]; [threading.Thread(target=once,args=(p,),daemon=True).start() for p in SLOW]; print("up",flush=True); ThreadingHTTPServer.request_queue_size=256; ThreadingHTTPServer(("127.0.0.1",int(os.environ.get("PORT","8317"))),H).serve_forever()
+    VERSION=same(); land.world(); pool=ProcessPoolExecutor(int(os.environ.get("HANDS","5")),initializer=tied); desk=ProcessPoolExecutor(2,initializer=tied); threading.Thread(target=watch,daemon=True).start(); [threading.Thread(target=ahead,daemon=True).start() for _ in range(os.environ.get("AHEAD","1")=="1")]; [threading.Thread(target=once,args=(p,),daemon=True).start() for p in SLOW]; print("up",flush=True); ThreadingHTTPServer.request_queue_size=256; ThreadingHTTPServer(("127.0.0.1",int(os.environ.get("PORT","8317"))),H).serve_forever()
