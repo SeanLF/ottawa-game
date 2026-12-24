@@ -28,6 +28,7 @@ import { snowfall } from "./snowfall";
 import { stats } from "./stats";
 import { type Named, streetAt } from "./streets";
 import { traffic } from "./traffic";
+import { type Transit, transit } from "./transit";
 import { world } from "./world";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
@@ -63,8 +64,9 @@ const [marks, kinds] = await Promise.all([landmarks(scene), json<Record<string, 
 let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
 const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: deckAt, posts: (x, y) => land.posts(x, y, 1.6) })));
-const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [] })));
-const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => wheels.now?.rides ?? [] });
+const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], buses: () => buses.now?.rides ?? [] })));
+const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...land, deck: deckAt, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
+const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? [])] });
 mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (inDoors()) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
 const city = growth(blocks, { raise: (i, j) => raise(i, j, { scene, marks, kinds, height: land.height }), raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift });
 
@@ -174,7 +176,7 @@ renderer.setAnimationLoop((now) => {
   if (open && !hall) forest(scene, camera, [...blocks.values()].map((t) => t.grove), cast);
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0);
-  if (!hall) { crowd.now?.step(calm); wheels.now?.step(calm); }
+  if (!hall) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
   log.part("people");
   log.draw(() => { renderer.render(hall ? hall.scene : scene, camera); });
   log.part("draw");

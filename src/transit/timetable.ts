@@ -1,0 +1,84 @@
+import rules from "./rules.json" with { type: "json" };
+
+export interface Raw {
+  day: string; like: string; note: string; routes: string[]; signs: string[]; stops: [x: number, y: number, name: string, code: string][];
+  paths: { at: number[]; up: number[]; under: number[] }[]; runs: number[][]; trips: number[][];
+}
+export interface Path { at: Float64Array; far: Float64Array; ease: Float64Array; kind: Uint8Array; long: number }
+export interface Trip { id: number; path: number; route: number; sign: number; stops: number[]; dist: Float64Array; times: Float64Array; from: number; to: number }
+export interface Spot { x: number; y: number; dx: number; dy: number; kind: number }
+export interface Moment { s: number; v: number; stop: number; door: number }
+export interface Timetable { note: string; routes: string[]; signs: string[]; stops: Raw["stops"]; trips: Trip[]; path: (k: number) => Path }
+export const GROUND = 0, BRIDGE = 1, TUNNEL = 2;
+const { stand, door, ride } = rules;
+
+export const seek = (list: ArrayLike<number>, v: number): number => {
+  let a = 1, b = list.length - 1;
+  while (a < b) { const m = (a + b) >> 1; if (list[m] < v) a = m + 1; else b = m; }
+  return a;
+};
+const read = (list: ArrayLike<number>, by: ArrayLike<number>, v: number): number => {
+  const k = seek(by, v), l = by[k] - by[k - 1];
+  return list[k - 1] + (list[k] - list[k - 1]) * (l > 0 ? Math.max(0, Math.min(1, (v - by[k - 1]) / l)) : 1);
+};
+const pathOf = ({ at: steps, up, under }: Raw["paths"][number]): Path => {
+  const n = steps.length / 2, at = new Float64Array(n * 2), far = new Float64Array(n), ease = new Float64Array(n), kind = new Uint8Array(n), bend = new Float64Array(n);
+  for (let k = 0; k < n * 2; k += 1) at[k] = steps[k] / 10 + (k > 1 ? at[k - 2] : 0);
+  for (let k = 1; k < n; k += 1) far[k] = far[k - 1] + Math.hypot(at[k * 2] - at[k * 2 - 2], at[k * 2 + 1] - at[k * 2 - 1]);
+  for (const [list, mark] of [[up, BRIDGE], [under, TUNNEL]] as const) for (let k = 0; k < list.length; k += 2) kind.fill(mark, list[k], list[k + 1]);
+  const turn = (k: number, r: number) => { const a = seek(far, far[k] - r) - 1, b = seek(far, far[k] + r), h = (p: number, q: number) => Math.atan2(at[q * 2 + 1] - at[p * 2 + 1], at[q * 2] - at[p * 2]), d = h(k, b) - h(a, k); return k > a && b > k ? Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) / ((far[b] - far[a]) / 2) : 0; };
+  for (let k = 0; k < n; k += 1) bend[k] = turn(k, 6);
+  for (let k = 1; k < n; k += 1) { const pace = Math.max(ride.slowest, Math.min(1, Math.sqrt(ride.side / Math.max(bend[k], bend[k - 1], 1e-4)) / stand.cruise)); ease[k] = ease[k - 1] + (far[k] - far[k - 1]) / pace; }
+  return { at, far, ease, kind, long: far[n - 1] };
+};
+export const open = (raw: Raw): Timetable => {
+  const paths: Path[] = [], path = (k: number) => (paths[k] ??= pathOf(raw.paths[k]));
+  const trips = raw.trips.map(([run, , id, start, ...gaps]): Trip => {
+    const [p, route, sign, ...calls] = raw.runs[run], dist = new Float64Array(calls.length / 2), times = new Float64Array(calls.length / 2), stops: number[] = [];
+    let s = 0, t = start;
+    for (let k = 0; k < dist.length; k += 1) { stops.push(calls[k * 2]); s += calls[k * 2 + 1] / 10; dist[k] = s; if (k) t += gaps[k - 1]; times[k] = t; }
+    return { id, path: p, route, sign, stops, dist, times, from: start - stand.early, to: t + stand.after };
+  });
+  return { note: raw.note, routes: raw.routes, signs: raw.signs, stops: raw.stops, trips, path };
+};
+export const spot = ({ at, far, kind }: Path, s: number): Spot => {
+  const k = seek(far, s), l = far[k] - far[k - 1] || 1, t = (s - far[k - 1]) / l, ax = at[k * 2 - 2], ay = at[k * 2 - 1], ux = at[k * 2] - ax, uy = at[k * 2 + 1] - ay;
+  return { x: ax + ux * t, y: ay + uy * t, dx: ux / l, dy: uy / l, kind: kind[t < 0.5 ? k - 1 : k] };
+};
+const pull = (tau: number, r: number): number => (tau < r ? (tau * tau) / (2 * r * (1 - r)) : tau > 1 - r ? 1 - (1 - tau) ** 2 / (2 * r * (1 - r)) : (tau - r / 2) / (1 - r));
+export const stay = (trip: Trip, k: number): number => {
+  if (k === trip.times.length - 1) return stand.after;
+  const gap = trip.times[k + 1] - trip.times[k];
+  return Math.max(Math.min(stand.least, gap * 0.25), Math.min(stand.most, gap * stand.share, gap - (trip.dist[k + 1] - trip.dist[k]) / stand.cruise));
+};
+const between = (trip: Trip, path: Path, k: number, t: number): number => {
+  const leave = trip.times[k] + stay(trip, k), T = trip.times[k + 1] - leave, D = trip.dist[k + 1] - trip.dist[k], a = read(path.ease, path.far, trip.dist[k]), b = read(path.ease, path.far, trip.dist[k + 1]), r = Math.max(0.06, Math.min(0.46, D / T / ride.ramp / T));
+  return read(path.far, path.ease, a + (b - a) * pull(Math.max(0, Math.min(1, (t - leave) / T)), r));
+};
+export const at = (trip: Trip, path: Path, t: number): Moment => {
+  const { times, dist } = trip, last = times.length - 1, k = t < times[0] ? 0 : t >= times[last] ? last : seek(times, t + 1e-9) - 1, leave = times[k] + stay(trip, k);
+  if (t <= leave || k === last) {
+    const held = stay(trip, k) >= door.need, from = k ? times[k] + door.open : -Infinity, to = k === last ? Infinity : leave - door.shut;
+    return { s: dist[k], v: 0, stop: k, door: held ? Math.max(0, Math.min(1, (t - from) / door.slow, (to - t) / door.slow + 1)) : 0 };
+  }
+  const s = between(trip, path, k, t), h = 0.05;
+  return { s, v: Math.max(0, (between(trip, path, k, t + h) - between(trip, path, k, t - h)) / (2 * h)), stop: -1, door: 0 };
+};
+export const when = (trip: Trip, path: Path, s: number): number => {
+  const { dist, times } = trip, last = dist.length - 1;
+  if (s <= dist[0]) return times[0];
+  if (s >= dist[last]) return times[last];
+  const k = seek(dist, s) - 1;
+  let a = times[k] + stay(trip, k), b = times[k + 1];
+  for (let n = 0; n < 24; n += 1) { const m = (a + b) / 2; if (between(trip, path, k, m) < s) a = m; else b = m; }
+  return (a + b) / 2;
+};
+export const nearest = ({ at, far }: Path, x: number, y: number): { s: number; off: number } => {
+  let best = { s: 0, off: Infinity };
+  for (let k = 1; k < far.length; k += 1) {
+    const ax = at[k * 2 - 2], ay = at[k * 2 - 1], ux = at[k * 2] - ax, uy = at[k * 2 + 1] - ay, l = ux * ux + uy * uy || 1, t = Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / l)), off = Math.hypot(x - ax - ux * t, y - ay - uy * t);
+    if (off < best.off) best = { s: far[k - 1] + (far[k] - far[k - 1]) * t, off };
+  }
+  return best;
+};
+export const running = (trips: Trip[], t: number, slack = 0): Trip[] => trips.filter((r) => t >= r.from - slack && t <= r.to + slack);
