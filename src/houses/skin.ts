@@ -1,0 +1,27 @@
+import * as THREE from "three";
+import { patch } from "../core";
+import { rooms } from "../design/rooms.glsl.js";
+import { sky } from "../facade.glsl.js";
+import { solid } from "../parts/skin";
+
+/** In Solarpunk the house sinks away while the timber house of the same place grows. home: its middle and its base. */
+const HEAD = "attribute vec3 home;", GO = "float gone1 = dreamAt(home.xy); transformed.y = mix(position.y, home.z - 3.0, gone1); if (gone1 > 0.98) transformed = vec3(0.0, -900.0, 0.0);";
+const walls = () => {
+  const m = solid(), before = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => { before.call(m, s, r); s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${HEAD}`).replace("vec3 transformed = position;", `vec3 transformed = position;\n${GO}`); };
+  m.customProgramCacheKey = () => "housewall";
+  m.side = THREE.FrontSide;
+  return m;
+};
+const glass = () => patch(new THREE.MeshStandardMaterial({ roughness: 0.1, metalness: 0 }), "houseglass", `${HEAD} attribute vec4 room; varying vec4 vRoom;`, `vRoom = room; ${GO}`, `varying vec4 vRoom; ${rooms} ${sky}`, {
+  color_fragment: "diffuseColor.rgb = vec3(0.02, 0.024, 0.027);",
+  emissivemap_fragment: `{ vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, alongV = normalize(cross(upV, normal) + vec3(1e-4, 0.0, 0.0)), eyeV = -normalize(vViewPosition);
+  vec3 ray = vec3(dot(eyeV, alongV), dot(eyeV, upV), min(dot(eyeV, normal), -0.02)), mirror = reflect(ray, vec3(0.0, 0.0, 1.0)); float px = max(fwidth(vRoom.x), 0.0005) + 0.002, one = vRoom.w, two = fract(one * 17.0); bool shop1 = vRoom.z > -0.5;
+  vec3 inside1; float fres = 0.07 + 0.70 * pow(1.0 - clamp(-ray.z, 0.0, 1.0), 4.0);
+  if (shop1) { inside1 = shopRoom(vRoom.z, vRoom.xy, ray, 3.9, floor(one * 7.0) + vRoom.z, px); inside1 = mix(inside1 * 0.62, inside1 * vec3(1.25, 0.95, 0.62) * 1.5, uNight); }
+  else { float lit = step(0.55, one), up = vRoom.y, cloth = step(0.35, two) * smoothstep(0.0, 0.015, up - 1.0 + 0.55 * fract(one * 7.0)); fres += 0.05;
+    inside1 = mix(vec3(0.030, 0.028, 0.026), vec3(0.115, 0.105, 0.09), smoothstep(0.1, 1.0, up)); inside1 = mix(inside1, vec3(0.30, 0.285, 0.25), cloth); inside1 = mix(inside1 * 0.8, (inside1 * 2.2 + vec3(0.10, 0.085, 0.06)) * vec3(1.25, 0.86, 0.50) * lit * 1.4 + inside1 * 0.02, uNight); mirror.xy += (vec2(two, fract(one * 41.0)) - 0.5) * 0.05; }
+  totalEmissiveRadiance = inside1 * (1.0 - fres) + skyIn(normalize(mirror), one * 97.0) * fres * 0.85; }`,
+});
+const cast = () => patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), "housedepth", HEAD, GO, "", {});
+export const skins = { walls: walls(), glass: glass(), cast: cast() };

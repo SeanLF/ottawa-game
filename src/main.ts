@@ -18,6 +18,7 @@ import { faces } from "./faces";
 import { far } from "./far";
 import { folk } from "./folk";
 import { furniture } from "./furniture";
+import { houses } from "./houses";
 import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
@@ -90,7 +91,8 @@ laid.then(async () => {
 });
 let roads: Named[] = [];
 json<Named[]>("/names").then((l) => { roads = l; });
-const known = Promise.all([landmarks(scene), json<Record<string, number>>("/kinds"), faces(scene, put.books.redone)]), sights = late("sights", known);
+const homes = houses(scene, land.solid), kept = (own: number) => homes.has(own) && !put.books.redone(own);
+const known = Promise.all([landmarks(scene), json<Record<string, number>>("/kinds"), faces(scene, (own) => put.books.redone(own) || homes.has(own))]), sights = late("sights", known);
 
 let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, shown = () => [...blocks.values()].filter(doors.shown), started = async () => { while (shown().length < 9 && performance.now() < 6000) await wait(60); open = true; };
@@ -106,7 +108,7 @@ const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () =>
 mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (me.indoors !== null) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
 const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
-const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; return doors.block(await raise(i, j, { scene, marks, kinds, books: put.books }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift });
+const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; return doors.block(await raise(i, j, { scene, marks, kinds, books: put.books, read: kept }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift });
 
 const { hit, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land));
 let aim: Hit | null = null;
@@ -188,6 +190,7 @@ const survey = (): void => {
   ui.tick();
   tell.look();
   sights.now?.[2].show(me.x, me.y);
+  homes.show(blocks.values(), me.x, me.y, kept);
   stuff.now?.step();
   city.forget();
   const budget = { left: 1 };
