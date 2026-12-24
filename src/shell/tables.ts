@@ -1,0 +1,62 @@
+import { z } from "zod";
+import flow from "../flow.json" with { type: "json" };
+import light from "../light.json" with { type: "json" };
+import months from "../months.json" with { type: "json" };
+import traffic from "../traffic.json" with { type: "json" };
+
+const between = (low: number, high: number) => z.number().min(low).max(high), unit = between(0, 1), hex = z.string().regex(/^#[0-9a-f]{6}$/);
+const chances = z.record(z.string(), between(0, 100)).refine((row) => Object.values(row).some((n) => n > 0), "one of them must be above 0");
+const drives = { accelerate: between(0.2, 8), brake: between(0.2, 10), gap: between(0.3, 20), headway: between(0.2, 8), turn: between(1, 20) };
+const year = z.object({ spring: between(0, 2), summer: between(0, 2), autumn: between(0, 2), winter: between(0, 2) }), day = z.array(between(0, 100)).length(24), tone = z.array(between(0, 2)).length(3);
+export const shapes = {
+  traffic: z.looseObject({
+    cars: z.looseObject({ ...drives, most: between(0, 160).int(), kinds: chances, paints: z.record(hex, between(0, 100)) }),
+    bikes: z.looseObject({ ...drives, most: between(0, 80).int(), pace: between(1, 15), kinds: chances }),
+    ploughs: z.looseObject({ ...drives, snow: unit, gangs: between(0, 2).int(), rank: between(0, 6).int(), first: between(10, 300), teams: chances, stagger: between(8, 60), pace: between(1, 15), kinds: chances, paints: chances }),
+    lights: z.looseObject({ main: between(5, 90), cross: between(5, 90), clear: between(1, 20) }),
+  }),
+  flow: z.looseObject({ hours: z.looseObject({ cars: day, bikes: day, people: day }), seasons: z.looseObject({ cars: year, bikes: year, people: year }) }),
+  months: z.array(z.looseObject({ name: z.string(), season: z.enum(["spring", "summer", "autumn", "winter"]), snow: unit, autumn: unit, spring: unit, bare: unit, snowing: unit, rain: unit, cloud: unit, mist: unit })).length(12),
+  light: z.array(z.looseObject({ up: between(-90, 90), sun: tone, power: between(0, 8), top: tone, haze: tone, sky: tone, ground: tone, fill: between(0, 4), mirror: between(0, 2), night: unit, exposure: between(0.2, 3) })).refine((rows) => rows.every((row, k) => !k || row.up > rows[k - 1].up), "the steps must stay in order of the sun's height"),
+};
+export type Table = keyof typeof shapes;
+export type Tables = Record<Table, unknown>;
+export const live = { traffic, flow, months, light } satisfies Tables;
+export const usual: Tables = structuredClone(live);
+export const isTable = (name: string): name is Table => Object.hasOwn(shapes, name);
+
+type Branch = Record<string, unknown>;
+const branch = (at: unknown): at is Branch => typeof at === "object" && at !== null;
+const step = (at: unknown, key: string): string | null => {
+  if (!branch(at)) return null;
+  if (Array.isArray(at) && branch(at[0]) && "name" in at[0]) { const k = at.findIndex((row) => row.name === key); return k < 0 ? null : String(k); }
+  return Object.hasOwn(at, key) ? key : null;
+};
+export const find = (table: unknown, path: readonly string[]): { holder: Branch; key: string } | null => {
+  let at = table, found: { holder: Branch; key: string } | null = null;
+  for (const name of path) {
+    const key = step(at, name);
+    if (key === null) return null;
+    found = { holder: at as Branch, key };
+    at = found.holder[key];
+  }
+  return found;
+};
+export const apart = (address: string): [table: string, path: string[]] => { const [table, ...path] = address.split("."); return [table, path]; };
+export const tuned = (table: Table, usually: Tables, tunes: Record<string, { to: number }>): unknown => {
+  const out = structuredClone(usually[table]);
+  for (const [address, { to }] of Object.entries(tunes)) {
+    const [name, path] = apart(address), at = name === table ? find(out, path) : null;
+    if (at) at.holder[at.key] = to;
+  }
+  return out;
+};
+const pour = (into: Branch, from: Branch): void => {
+  for (const [key, value] of Object.entries(from)) if (branch(value)) pour(into[key] as Branch, value); else into[key] = value;
+};
+export const settle = (tunes: Record<string, { to: number }>): void => {
+  for (const name of Object.keys(live) as Table[]) pour(live[name] as unknown as Branch, tuned(name, usual, tunes) as Branch);
+};
+export const addresses = (table: unknown, before = ""): string[] => branch(table)
+  ? Object.entries(table).flatMap(([key, value]) => addresses(value, `${before}.${Array.isArray(table) && branch(value) && typeof value.name === "string" ? value.name : key}`))
+  : typeof table === "number" ? [before.slice(1)] : [];
