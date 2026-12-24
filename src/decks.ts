@@ -3,7 +3,7 @@ import { patch } from "./core";
 import { block, face, heap, raise, sheet } from "./masonry";
 
 interface Road { line: [number, number, number][]; wide: number; lanes: number; way: string }
-export interface Deck { name: string; dry: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][] }
+export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][] }
 const THICK = 1.15, top = patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", "varying float vRim; varying vec2 vAt; varying float vDream;", {
   color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.235, 0.23, 0.225) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
 vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.43, 0.42, 0.39) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.17), joint * 0.6);
@@ -48,7 +48,23 @@ const steel = (panels: Deck["truss"]) => {
   m.computeBoundingSphere();
   return m;
 };
+const pane = new THREE.MeshStandardMaterial({ color: 0x7f97a3, roughness: 0.12, metalness: 0.35, side: THREE.DoubleSide }), lid = new THREE.MeshStandardMaterial({ color: 0x8a8d8c, roughness: 0.85, side: THREE.DoubleSide }), HALL = 3.7;
+const hall = (scene: THREE.Scene, d: Deck) => {
+  const group = new THREE.Group(), glass: number[] = [], solid: number[] = [], strip = (to: number[], a: number[], b: number[], from: number, up: number) => to.push(a[0], a[2] + from, -a[1], b[0], b[2] + from, -b[1], b[0], b[2] + up, -b[1], a[0], a[2] + from, -a[1], b[0], b[2] + up, -b[1], a[0], a[2] + up, -a[1]);
+  for (const r of d.rings) for (let k = 1; k < r.length; k += 1) { strip(solid, r[k - 1], r[k], -HALL, -HALL + 0.7); strip(glass, r[k - 1], r[k], -HALL + 0.7, -0.6); strip(solid, r[k - 1], r[k], -0.6, 0.1); }
+  for (const down of [0, HALL]) for (const o of d.t) solid.push(d.v[o * 4], d.v[o * 4 + 2] - down, -d.v[o * 4 + 1]);
+  for (const [list, material] of [[glass, pane], [solid, lid]] as const) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(list, 3));
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, material);
+    m.castShadow = m.receiveShadow = true;
+    group.add(m);
+  }
+  scene.add(group);
+};
 export const deck = (scene: THREE.Scene, d: Deck) => {
+  if (d.closed) { hall(scene, d); return; }
   const group = new THREE.Group(), walls = heap(), marks: number[] = [], order: number[] = [], kind = d.dry ? 1 : 0, ring = d.rings[0], xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]), road = d.roads.some((r) => r.lanes > 0);
   group.add(sheet(d.v, d.t, 4, "rim", top));
   const under = [...d.v];

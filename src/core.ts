@@ -10,8 +10,8 @@ export const floats = (s) => new Float32Array(Uint8Array.from(atob(s), (c) => c.
 export const ask = new URLSearchParams(location.search);
 const memo = JSON.parse(sessionStorage.getItem("me") ?? "null");
 export const fresh = !memo;
-export const me = memo ?? { x: 10.4, y: 7.8, look: -2.61, tilt: 0.1, lift: 0, dream: 0 };
-for (const k of ["x", "y", "look", "tilt", "lift", "dream"]) if (ask.has(k)) me[k] = Number(ask.get(k));
+export const me = memo ?? { x: 10.4, y: 7.8, look: -2.61, tilt: 0.1, lift: 0, dream: 0, indoors: null };
+for (const k of ["x", "y", "look", "tilt", "lift", "dream", "indoors"]) if (ask.has(k)) me[k] = Number(ask.get(k));
 export const still = ask.has("still");
 export const haze = new THREE.Color(0xd9e4ea);
 export const sunWay = new THREE.Vector3(0.52, 0.62, 0.58).normalize();

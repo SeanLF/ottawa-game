@@ -7,8 +7,8 @@ interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Flo
 interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[] }
 interface World { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown }
 const REACH = 150, GRID = 64;
-export const folk = async (scene: THREE.Scene, world: World) => {
-  const [list, raw] = await Promise.all([fetch("/models/folk/index.json").then((r) => r.json() as Promise<Kind[]>), fetch("/walks").then((r) => r.json() as Promise<number[][]>)]);
+export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) => {
+  const [list, raw] = await Promise.all([fetch("/models/folk/index.json").then((r) => r.json() as Promise<Kind[]>), own ?? fetch("/walks").then((r) => r.json() as Promise<number[][]>)]);
   const ways: Way[] = [], meets = new Map<number, number[]>(), near = new Map<string, Set<number>>(), chance = lots(Math.floor(Math.random() * 1e9) + 7);
   for (const [kind, a, b, busy, ...xy] of raw) {
     const n = xy.length / 2, far = new Float32Array(n), me2 = ways.length;

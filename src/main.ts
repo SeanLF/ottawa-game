@@ -14,6 +14,7 @@ import { water } from "./water";
 import { report } from "./report";
 import { begin, judge } from "./sharp";
 import { input } from "./controls";
+import { inside } from "./inside";
 import { fingers } from "./fingers";
 import { landing, beside, roomy } from "./landing";
 import { landmarks } from "./landmarks";
@@ -236,7 +237,7 @@ fetch("/names").then((r) => r.json()).then((l) => { roads = l; });
 const clearSpot = (x, y) => landing(solid, x, y);
 const go = (x, y, land = true, more = {}) => {
   const d = Math.hypot(x - me.x, y - me.y), end = more.lift ?? (land ? 0 : me.lift), over = d < 900 ? above(me.x, me.y, x, y) : 90, hop = Math.max(d > 90 && me.lift < 40 ? Math.min(70, d * 0.12) : 0, over ? over + 5 - Math.min(me.lift, end) : 0);
-  trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: end, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: Math.max(0, hop), look0: me.look, tilt0: me.tilt, face: more.face ?? null };
+  trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: end, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: Math.max(0, hop), look0: me.look, tilt0: me.tilt, face: more.face ?? null, gate: more.gate ?? null };
 };
 const wallAt = (from, way, near, far) => {
   const mx = from.x + way.x * (near + far) / 2, my = -(from.z + way.z * (near + far) / 2), i = Math.floor(mx / CELL), j = Math.floor(my / CELL), vx = way.x, vy = -way.z, ox = from.x, oy = -from.z;
@@ -273,6 +274,16 @@ const hit = (px, py) => {
   return { x, y, z, kind: "ground", normal: [n.x, n.y, n.z], far: was };
 };
 const visit = (h) => {
+  const room = indoors();
+  if (room) {
+    let { x, y } = h;
+    if (h.kind === "wall") { x += h.normal[0] * 1.5; y -= h.normal[2] * 1.5; }
+    [x, y] = clearOf([room], x, y, h.z + (h.kind === "wall" ? 0 : 1.7), 0.5);
+    trip = { x0: me.x, y0: me.y, l0: 0, x, y, l1: 0, t: 0, long: Math.min(2.4, 0.35 + Math.hypot(x - me.x, y - me.y) * 0.09), arc: 0, look0: me.look, tilt0: me.tilt, face: h.kind === "wall" ? Math.atan2(h.y - y, h.x - x) : null, z0: eye, z1: h.kind === "ground" ? h.z : eye };
+    return;
+  }
+  const gate = h.kind === "wall" && me.lift < 40 ? mall?.porch(h.x, h.y) : null;
+  if (gate) return go(gate.at[0] + gate.out[0] * 1.8, gate.at[1] + gate.out[1] * 1.8, true, { face: Math.atan2(-gate.out[1], -gate.out[0]), gate });
   if (h.kind === "roof") return go(h.x, h.y, false, { lift: roofAt(h.x, h.y) + 0.3 });
   if (h.kind === "ground") return go(...beside(solid, h.x, h.y));
   const nx = h.normal[0], ny = -h.normal[2];
@@ -283,7 +294,10 @@ const visit = (h) => {
 };
 const walls = await faces(scene);
 const pin = cursor(scene, camera, (x, y, near) => { const h = height(x, y), d = deckAt(x, y); return d !== null && (h === null || Math.abs(d - near) < Math.abs(h - near)) ? d : h ?? near; });
-let crowd = null, wheels = null, open = false;
+let crowd = null, wheels = null, open = false, mall = null;
+const indoors = () => (me.indoors === null || me.indoors === undefined ? null : mall);
+const wayIn = () => inside(scene, renderer, camera).then((m) => { mall = m; if (indoors()) eye = m.walk.story(me.indoors).floor; if (window.lab) window.lab.mall = m; }).catch((e) => { console.warn("no way in", String(e)); me.indoors = null; });
+if (me.indoors !== null && me.indoors !== undefined) wayIn(); else setTimeout(wayIn, 2500);
 const settle = () => { if (tiles.size < 9 && performance.now() < 6000) { setTimeout(settle, 60); return; } open = true;
   folk(scene, { height, deck: deckAt, solid }).then((f) => { crowd = f; if (window.lab) window.lab.crowd = f; }).catch((e) => { console.warn("no people", String(e)); });
   setTimeout(() => {
@@ -296,10 +310,11 @@ const turn = () => { me.dream = me.dream ? 0 : 1; uni.uWave.value.set(me.x, me.y
 if (!me.dream) uni.uWave.value.w = 1, uni.uWave.value.z = 0;
 const hand = fingers();
 const stride = (k) => {
+  if (indoors()) { slide += k; return; }
   const x = me.x + Math.cos(me.look) * k, y = me.y + Math.sin(me.look) * k;
   if (tileAt(x, y) && (above(me.x, me.y, x, y) <= me.lift || roofAt(me.x, me.y) > me.lift)) { me.x = x; me.y = y; }
 };
-let press = null;
+let press = null, slide = 0;
 canvas.addEventListener("pointerdown", (e) => {
   canvas.setPointerCapture(e.pointerId);
   if (hand.down(e) === 1) press = { x: e.clientX, y: e.clientY, drag: false }; else if (press) press.drag = true;
@@ -314,8 +329,8 @@ canvas.addEventListener("pointermove", (e) => {
 });
 canvas.addEventListener("click", (e) => {
   if (press?.drag) return;
-  const h = hit(e.clientX, e.clientY);
-  if (h) { visit(h); aim = h; pin.press(); }
+  const room = indoors(), h = room ? room.hit(e.clientX, e.clientY) : hit(e.clientX, e.clientY);
+  if (h) { visit(h); aim = h; (room?.pin ?? pin).press(); }
 });
 canvas.addEventListener("pointerleave", () => { pointer = null; });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); const k = -Math.sign(e.deltaY) * Math.min(30, Math.abs(e.deltaY)) * 0.06 * (1 + me.lift / 12); stride(k); }, { passive: false });
@@ -326,7 +341,7 @@ if (!still) {
 }
 addEventListener("pagehide", () => { renderer.setAnimationLoop(null); for (const [k, t] of [...tiles]) drop(k, t); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); canvas.width = canvas.height = 1; });
 
-const ui = chrome({ me, still, tiles, busy, decks, go, clearSpot, solid, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
+const ui = chrome({ me, still, tiles, busy, decks, go, clearSpot, solid, turn, tour: () => trip, speed: () => speed, street: () => (indoors() ? mall.label(eye ?? 0) : street), roads: () => roads });
 let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, eye = null, slow = 0, count = 0, clock = 0, awake = 0, within = 0;
 let cast = "", nearby = 0, placed = false;
 let middle = [1e9, 1e9, 0], shaded = 0;
@@ -351,14 +366,14 @@ lifts(renderer);
 renderer.setAnimationLoop((now) => {
   nerd.begin();
   log.begin();
-  const dt = Math.min(0.05, (now - before) / 1000), raw = now - before;
+  const dt = Math.min(0.05, (now - before) / 1000), raw = now - before, room = indoors();
   before = now;
   uni.uT.value = (now - start) / 1000;
   drain(tiles.size < 20 ? 24 : 5);
   tick(uni.uT.value);
   shift(dt, now);
   weather(melt[0], innerHeight * sharp);
-  const { walk: [right, ahead], look: [lookX, lookY], up, hurry: push } = input.read(still), going = Math.min(1, Math.hypot(ahead, right));
+  let { walk: [right, ahead], look: [lookX, lookY], up, hurry: push } = input.read(still), going = Math.min(1, Math.hypot(ahead, right));
   const goal = going * (push ? (me.lift > 6 ? (boost > 2.5 ? 110 : 60) : 22) : 5 + Math.min(me.lift, 60) * 0.35);
   boost = push && going > 0.8 && me.lift > 6 ? boost + dt : 0;
   speed += (goal - speed) * Math.min(1, dt * (goal > speed ? 1.8 : 4));
@@ -369,10 +384,11 @@ renderer.setAnimationLoop((now) => {
   me.tilt = THREE.MathUtils.clamp(me.tilt + lookY * 1.3 * dt, -1.45, 1.45);
   if (hop && up > 0) { me.lift += hop; hop = 0; }
   if (hop) { hop = Math.max(0, hop + leap * dt); leap -= PULL * dt; }
-  me.lift = THREE.MathUtils.clamp(me.lift + up * (10 + me.lift * 0.5) * dt, 0, 260);
+  me.lift = room ? 0 : THREE.MathUtils.clamp(me.lift + up * (10 + me.lift * 0.5) * dt, 0, 260);
+  if (room && slide) { const k = Math.sign(slide) * Math.min(Math.abs(slide), 6 * dt); slide = Math.abs(slide) > 0.01 ? slide - k : 0; ahead += k / Math.max(pace, 0.001); }
   const c = Math.cos(me.look), s = Math.sin(me.look);
   const mx = (c * ahead + s * right) * pace, my = (s * ahead - c * right) * pace;
-  const free = (a, b) => !!tileAt(a, b) && (![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => roofAt(a + i, b + j) > me.lift) || roofAt(me.x, me.y) > me.lift);
+  const free = room ? (a, b) => room.ground(a, b, eye) !== null : (a, b) => !!tileAt(a, b) && (![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => roofAt(a + i, b + j) > me.lift) || roofAt(me.x, me.y) > me.lift);
   const ox = me.x, oy = me.y;
   if (free(me.x + mx, me.y)) me.x += mx;
   if (free(me.x, me.y + my)) me.y += my;
@@ -386,16 +402,20 @@ renderer.setAnimationLoop((now) => {
       me.y = trip.y0 + (trip.y - trip.y0) * e;
       me.lift = trip.l0 + (trip.l1 - trip.l0) * e + Math.sin(Math.PI * e) * trip.arc;
       if (trip.face !== null) { const left = Math.atan2(Math.sin(trip.face - trip.look0), Math.cos(trip.face - trip.look0)); me.look = trip.look0 + left * e; me.tilt = trip.tilt0 + (0.12 - trip.tilt0) * e; }
-      if (trip.t >= 1) trip = null;
+      if (trip.t >= 1) { const { gate } = trip; trip = null; if (gate && mall) eye = mall.enter(gate); }
     }
   }
-  if (eye !== null && !(trip && trip.t < 0.97)) {
-    [me.x, me.y] = clearOf(around(tiles, CELL, me.x, me.y), me.x, me.y, eye + 1.7 + me.lift);
-    within = me.lift < 3 && !trip && solid(me.x, me.y) && roofAt(me.x, me.y) > me.lift ? within + dt : 0;
+  if (eye !== null && !(trip && trip.t < 0.97) && !(me.indoors != null && !mall)) {
+    if (room) room.carry(dt, eye);
+    [me.x, me.y] = clearOf(room ? [room] : around(tiles, CELL, me.x, me.y), me.x, me.y, eye + 1.7 + me.lift, room ? 0.42 : 0.7);
+    const gate = mall?.door(me.x - ox, me.y - oy);
+    if (gate) { eye = room ? mall.leave(gate) : mall.enter(gate); trip = null; }
+    within = !room && !gate && me.lift < 3 && !trip && solid(me.x, me.y) && roofAt(me.x, me.y) > me.lift ? within + dt : 0;
     if (within > 0.6) { within = 0; const [x, y] = clearSpot(me.x, me.y); go(x, y); }
   }
-  let ground = height(me.x, me.y) ?? eye ?? 70;
-  const deck = deckAt(me.x, me.y);
+  const hall = indoors();
+  let ground = hall ? (trip?.z1 !== undefined ? trip.z0 + (trip.z1 - trip.z0) * trip.t : hall.ground(me.x, me.y, eye ?? hall.walk.story(me.indoors).floor) ?? eye) : height(me.x, me.y) ?? eye ?? 70;
+  const deck = hall ? null : deckAt(me.x, me.y);
   if (deck !== null && (eye === null || eye + me.lift > deck - 2.5)) ground = Math.max(ground, deck);
   eye = eye === null ? ground : eye + (ground - eye) * Math.min(1, dt * 9);
   const top = eye + 1.7 + me.lift + hop;
@@ -404,7 +424,8 @@ renderer.setAnimationLoop((now) => {
   uni.uMe.value.set(me.x, me.y, top);
   camera.updateMatrixWorld();
   log.part("move");
-  if (trip && aim) pin.show(dt, aim, Math.min(1, (1 - trip.t) * 3)); else { aim = null; const h = pointer && !trip && input.device() === "mouse" ? hit(...pointer) : null; pin.show(dt, h && h.far > 1.6 ? h : null); }
+  const mark1 = hall?.pin ?? pin;
+  if (trip && aim) mark1.show(dt, aim, Math.min(1, (1 - trip.t) * 3)); else { aim = null; const h = pointer && !trip && input.device() === "mouse" ? (hall ? hall.hit(...pointer) : hit(...pointer)) : null; mark1.show(dt, h && h.far > 1.6 ? h : null); }
   if (uni.uWave.value.z < 1e5) uni.uWave.value.z += dt * (me.dream || clock > 0.1 ? 55 + uni.uWave.value.z * 0.25 : 0);
   if (!me.dream && uni.uWave.value.w === 1) uni.uWave.value.z = 0;
   const size = 118 + me.lift, sc = sun.shadow.camera;
@@ -425,7 +446,7 @@ renderer.setAnimationLoop((now) => {
     awake = now + 60;
     grow();
     marks.show();
-    if (!placed && tileAt(me.x, me.y)) { placed = true; if (me.lift < 3 && (fresh ? !roomy(solid, me.x, me.y) : solid(me.x, me.y))) [me.x, me.y] = clearSpot(me.x, me.y); }
+    if (!placed && tileAt(me.x, me.y)) { placed = true; if (me.indoors == null && me.lift < 3 && (fresh ? !roomy(solid, me.x, me.y) : solid(me.x, me.y))) [me.x, me.y] = clearSpot(me.x, me.y); }
     ui.tick();
     walls.show(me.x, me.y);
     const budget = { left: 1 };
@@ -436,12 +457,12 @@ renderer.setAnimationLoop((now) => {
       else { if (far < 170 && t.fine < 1024) aerial(t, 1024); const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2]; if (t.land.geometry.index !== fine) t.land.geometry.setIndex(fine); showPlants(t, far); showStreet(t, me.x, me.y); signs(t, me.x, me.y, walls.covers); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
     }
   }
-  if (open) forest(scene, camera, [...tiles.values()].map((t) => t.grove), { x: cx, y: cy, r: size * 1.42 });
+  if (open && !hall) forest(scene, camera, [...tiles.values()].map((t) => t.grove), { x: cx, y: cy, r: size * 1.42 });
   log.part("city");
-  crowd?.step(Math.min(dt, 0.1));
-  wheels?.step(Math.min(dt, 0.1));
+  mall?.step(Math.min(dt, 0.1), eye ?? 0);
+  if (!hall) { crowd?.step(Math.min(dt, 0.1)); wheels?.step(Math.min(dt, 0.1)); }
   log.part("people");
-  log.draw(() => { renderer.render(scene, camera); });
+  log.draw(() => { renderer.render(hall ? hall.scene : scene, camera); });
   log.part("draw");
   nerd.end();
   clock += dt;
