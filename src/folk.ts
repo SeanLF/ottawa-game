@@ -3,19 +3,19 @@ import { bodies, type Kind } from "./bodies";
 import { lots, me } from "./core";
 import { flow, layers } from "./world";
 
-interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; open?: boolean }
+interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; open?: boolean }
 interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[] }
 interface World { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown }
 const REACH = 150, GRID = 64;
 export const folk = async (scene: THREE.Scene, world: World) => {
   const [list, raw] = await Promise.all([fetch("/models/folk/index.json").then((r) => r.json() as Promise<Kind[]>), fetch("/walks").then((r) => r.json() as Promise<number[][]>)]);
   const ways: Way[] = [], meets = new Map<number, number[]>(), near = new Map<string, Set<number>>(), chance = lots(Math.floor(Math.random() * 1e9) + 7);
-  for (const [kind, a, b, ...xy] of raw) {
+  for (const [kind, a, b, busy, ...xy] of raw) {
     const n = xy.length / 2, far = new Float32Array(n), me2 = ways.length;
     for (let k = 1; k < n; k += 1) far[k] = far[k - 1] + Math.hypot(xy[k * 2] - xy[k * 2 - 2], xy[k * 2 + 1] - xy[k * 2 - 1]);
     for (const e of [a, b]) meets.set(e, [...(meets.get(e) ?? []), me2]);
     for (let s = 0; s <= far[n - 1] + 12; s += 24) { const k = Math.min(n - 1, far.findIndex((f) => f >= s) < 0 ? n - 1 : far.findIndex((f) => f >= s)), cell = `${Math.floor(xy[k * 2] / GRID)},${Math.floor(xy[k * 2 + 1] / GRID)}`; near.set(cell, (near.get(cell) ?? new Set()).add(me2)); }
-    ways.push({ kind, ends: [a, b], at: new Float32Array(xy), far, long: far[n - 1] });
+    ways.push({ kind, ends: [a, b], at: new Float32Array(xy), far, long: far[n - 1], crowd: Math.min(7, 0.25 + busy * 0.16) });
   }
   const spot = (w: Way, s: number): [x: number, y: number, dx: number, dy: number] => {
     let k = 1;
@@ -32,12 +32,22 @@ export const folk = async (scene: THREE.Scene, world: World) => {
   };
   const draw = bodies(scene, list);
   const people: Person[] = [], act = (kind: number, name: string, pace = 0): number[] => { const [first, count, fps, speed] = list[kind].acts[name]; return [first, count, speed ? fps * pace / speed : fps * (0.9 + chance() * 0.2), chance() * count]; };
+  let most = 1, total = 0, looked = [1e9, 1e9];
+  const count = () => {
+    if (Math.hypot(looked[0] - me.x, looked[1] - me.y) < 25) return;
+    looked = [me.x, me.y];
+    const here = new Set<number>(), g = Math.ceil(REACH / GRID), i = Math.floor(me.x / GRID), j = Math.floor(me.y / GRID);
+    for (let a = i - g; a <= i + g; a += 1) for (let b = j - g; b <= j + g; b += 1) for (const k of near.get(`${a},${b}`) ?? []) here.add(k);
+    most = 0.5;
+    total = 0;
+    for (const k of here) { const w = ways[k]; if (w.kind === 2 || (w.kind === 3 && !me.dream)) continue; most = Math.max(most, w.crowd); total += Math.min(w.long, REACH) * w.crowd / 100; }
+  };
   const find = (close: boolean): Way | null => {
     for (let k = 0; k < 24; k += 1) {
       const a = chance() * Math.PI * 2, r = close ? 6 + chance() * REACH * 0.9 : REACH * (0.6 + chance() * 0.38), here = near.get(`${Math.floor((me.x + Math.cos(a) * r) / GRID)},${Math.floor((me.y + Math.sin(a) * r) / GRID)}`);
       if (!here?.size) continue;
       const w = ways[[...here][Math.floor(chance() * here.size)]];
-      if (w.long > 1 && w.kind !== 2 && clear(w)) return w;
+      if (w.long > 1 && w.kind !== 2 && chance() < w.crowd / most && clear(w)) return w;
     }
     return null;
   };
@@ -74,8 +84,9 @@ export const folk = async (scene: THREE.Scene, world: World) => {
   };
   let filled = 0, dream = me.dream;
   const step = (dt: number) => {
-    if (dream !== me.dream) { dream = me.dream; filled = 0; }
-    const want = me.lift > 90 || !layers().people ? 0 : Math.round((me.dream ? 210 : 95) * flow("people"));
+    count();
+    if (dream !== me.dream) { dream = me.dream; filled = 0; looked = [1e9, 1e9]; }
+    const want = me.lift > 90 || !layers().people ? 0 : Math.round(Math.min(me.dream ? 210 : 130, total * (me.dream ? 1.8 : 1)) * flow("people"));
     for (let k = people.length - 1; k >= 0; k -= 1) { const p = people[k], far = Math.hypot(p.x - me.x, p.y - me.y); if (far > REACH * 1.12 || (people.length > want * 1.15 && (far > 45 || !want)) || (!me.dream && ways[p.way].kind === 3)) people.splice(k, 1); }
     for (let k = 0; k < 6 && people.length < want; k += 1) arrive(filled < want * 1.5);
     if (filled < want * 1.5) filled += 6;

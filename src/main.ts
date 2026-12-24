@@ -1,5 +1,6 @@
 // @ts-nocheck
 import * as THREE from "three";
+import { around, clearOf } from "./room";
 import { drain, lifts, ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, REACH, still, sunWay, uni, fresh } from "./core";
 import { bar, beam, finish, house, quad, roofMaterial, roofOf, shell, wallDepth, wallMaterial } from "./buildings";
 import { chrome } from "./chrome";
@@ -81,7 +82,7 @@ diffuseColor.rgb = mix(land, mix(vec3(0.035, 0.075, 0.075), vec3(0.05, 0.11, 0.1
 }, { air: tile.air, drive: { value: drive }, mask: { value: mask }, haveAir: tile.haveAir, corner: { value: new THREE.Vector2(tile.i * CELL, tile.j * CELL) } });
 
 const decks = [], SHARED = new Set(["wall", "roof", "beam", "masonry", "water", "lane", "deck", "line"]), LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
-fetch("/bridges").then((r) => r.json()).then((l) => { decks.push(...l.decks); const all = new THREE.Group(); l.decks.forEach((d) => { deck(all, d); }); for (const g of [...all.children]) gather(scene, g, SHARED); });
+fetch("/bridges").then((r) => r.json()).then((l) => { decks.push(...l.decks); const all = new THREE.Group(); l.decks.forEach((d) => { deck(all, d); }); for (const g of [...all.children]) { gather(scene, g, SHARED); if (g.children.length) scene.add(g); } });
 const [marks, kinds] = await Promise.all([landmarks(scene, renderer), fetch("/kinds").then((r) => r.json())]);
 const tiles = new Map();
 const aerial = (tile, size) => {
@@ -326,7 +327,7 @@ if (!still) {
 addEventListener("pagehide", () => { renderer.setAnimationLoop(null); for (const [k, t] of [...tiles]) drop(k, t); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); canvas.width = canvas.height = 1; });
 
 const ui = chrome({ me, still, tiles, busy, decks, go, clearSpot, solid, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
-let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, eye = null, slow = 0, count = 0, clock = 0, awake = 0;
+let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, eye = null, slow = 0, count = 0, clock = 0, awake = 0, within = 0;
 let cast = "", nearby = 0, placed = false;
 let middle = [1e9, 1e9, 0], shaded = 0;
 const start = performance.now();
@@ -387,6 +388,11 @@ renderer.setAnimationLoop((now) => {
       if (trip.face !== null) { const left = Math.atan2(Math.sin(trip.face - trip.look0), Math.cos(trip.face - trip.look0)); me.look = trip.look0 + left * e; me.tilt = trip.tilt0 + (0.12 - trip.tilt0) * e; }
       if (trip.t >= 1) trip = null;
     }
+  }
+  if (eye !== null && !(trip && trip.t < 0.97)) {
+    [me.x, me.y] = clearOf(around(tiles, CELL, me.x, me.y), me.x, me.y, eye + 1.7 + me.lift);
+    within = me.lift < 3 && !trip && solid(me.x, me.y) && roofAt(me.x, me.y) > me.lift ? within + dt : 0;
+    if (within > 0.6) { within = 0; const [x, y] = clearSpot(me.x, me.y); go(x, y); }
   }
   let ground = height(me.x, me.y) ?? eye ?? 70;
   const deck = deckAt(me.x, me.y);
