@@ -259,7 +259,7 @@ def squeezed(p,q,v):
     mine=[k for k,l in enumerate(q["lanes"]) if l["kind"] not in("park","strip")]
     if not mine: return v
     s=p["s"]; ok=~p["mouth"]; room=[]
-    for side in(0,1): w=inner_kerb(p,side); k=np.interp(s,s[ok],w[ok]) if ok.sum()>1 else w; room.append(gaussian_filter1d(minimum_filter1d(k,25,mode="nearest"),6.,mode="nearest")-.15)
+    for side in(0,1): w=inner_kerb(p,side); k=np.interp(s,s[ok],w[ok]) if ok.sum()>1 else w; room.append(gaussian_filter1d(minimum_filter1d(k,13,mode="nearest"),3.5,mode="nearest")-.15)
     a,b=mine[0],mine[-1]+1; wide=v[a]-v[b]; scale=np.minimum(1.,(room[0]+room[1])/np.maximum(wide,.1)); half=wide*scale/2; mid=(v[a]+v[b])/2; to=np.clip(mid,-room[1]+half,room[0]-half); out=to+(v-mid)*scale; out[:a]=np.maximum(v[:a],out[a]); out[b+1:]=np.minimum(v[b+1:],out[b]); return out
 def laid(p,edges):
     S=p["sections"]; n=len(p["s"]); p["mates"]=[]
@@ -423,4 +423,4 @@ def surfaces(N,most=2):
     from concurrent.futures import ProcessPoolExecutor
     S=sheets(N); T={k:shapely.STRtree(v) for k,v in S.items()}; cs=[(i,j) for i in range(-26,26) for j in range(-26,26)]; near=lambda c,k: [S[k][q] for q in T[k].query(shapely.box(c[0]*CELL-14,c[1]*CELL-14,(c[0]+1)*CELL+14,(c[1]+1)*CELL+14),predicate="intersects")]
     with ProcessPoolExecutor(most) as pool: return {c:v for c,v in zip(cs,pool.map(cell,cs,[{k:near(c,k) for k in S} for c in cs],chunksize=16)) if v}
-def slim(N): return [{"at":p["at"],"normal":p["normal"],"left":p["kerb"][0],"right":p["kerb"][1],"place":p["place"],"small":N["edges"][p["run"][0][0]]["class"]=="service"} for p in N["spines"]]
+def slim(N): return [{"at":p["at"],"normal":p["normal"],"left":p["kerb"][0],"right":p["kerb"][1],"place":p["place"],"mouth":p["mouth"],"small":N["edges"][p["run"][0][0]]["class"]=="service"} for p in N["spines"]]

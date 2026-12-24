@@ -34,13 +34,23 @@ def lanes(i,j,top):
             if s[u,4]==2: continue
             high=[(top(*s[v,:2]) or (float("nan"),))[0] if s[u,4]==1 else float("nan") for v in(u,u+1)]; out.append([*s[u,:2],*s[u+1,:2],float(s[u,2]),2*(s[u,3]>0),d[u],d[u+1],*high])
     return out
+def crosses(at,way,steep=.5):
+    P,T=spines(); on=np.ones(len(at),bool)
+    for a,b in zip(*T.query(shapely.points(at),predicate="dwithin",distance=16)):
+        p=P[b]; k=int(np.hypot(*(p["at"]-at[a]).T).argmin()); n=p["normal"][k]; off=float((at[a]-p["at"][k])@n)
+        if not p["mouth"][k] and -p["right"][k]-.5<off<p["left"][k]+.5 and abs(float(way[a]@n))<steep: on[a]=False
+    return on
+def free(trees,i,j,room=.4):
+    S,T=ground()[1:]; near=[S[k] for k in T.query(shapely.box(i*CELL,j*CELL,(i+1)*CELL,(j+1)*CELL),predicate="intersects")]
+    if not near or not trees: return trees
+    lines=shapely.STRtree([shapely.LineString(s[:,:2]).buffer(float(s[:,2].max())/2+room) for s in near]); hit=set(lines.query(shapely.points(np.array([t[:2] for t in trees])),predicate="intersects")[0].tolist()); return [t for k,t in enumerate(trees) if t[5]!=1 or k not in hit]
 def tracks(i,j,lines,edge,x0,y0,top):
     out=[]; box=shapely.box(i*CELL,j*CELL,(i+1)*CELL,(j+1)*CELL); n=edge.shape[0]
     for l,w,kind,high in lines:
         q=l.intersection(box)
         for q in getattr(q,"geoms",[q]):
             if q.geom_type!="LineString" or q.length<1: continue
-            p=np.array(q.segmentize(2.5).coords); d=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]; z=[(top(*v) or (float("nan"),))[0] if high else float("nan") for v in p]; m=(p[:-1]+p[1:])/2; on=edge[np.clip(m[:,1]-y0,0,n-1).astype(int),np.clip(m[:,0]-x0,0,n-1).astype(int)]>.3
+            p=np.array(q.segmentize(2.5).coords); d=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]; z=[(top(*v) or (float("nan"),))[0] if high else float("nan") for v in p]; m=(p[:-1]+p[1:])/2; on=edge[np.clip(m[:,1]-y0,0,n-1).astype(int),np.clip(m[:,0]-x0,0,n-1).astype(int)]>.3; f=np.flatnonzero(on); v=np.diff(p,axis=0); on[f]=crosses(m[f],v[f]/(np.hypot(*v[f].T)[:,None]+1e-9))
             out+=[[*p[u],*p[u+1],w,kind+(0 if high else 2*on[u]),d[u],d[u+1],z[u],z[u+1]] for u in range(len(p)-1)]
     return out
 def marks(i,j):

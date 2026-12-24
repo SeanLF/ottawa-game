@@ -1,7 +1,7 @@
 import base64,io,json,math,pickle,sys,numpy as np,cv2,shapely
 from scipy.ndimage import map_coordinates
 from land import *
-R=8; LIMIT={"guessed kerb bend p95, degrees in 2 m":3.,"kerb miss p95, m":.35,"height bump p95, cm in 4 m":4.,"road in houses, m2":1.,"trees on road":0,"things on road":0,"narrow sidewalk at shops, %":8.,"car path off road, %":1.5}
+R=8; LIMIT={"guessed kerb bend p95, degrees in 2 m":3.,"kerb miss p95, m":.35,"height bump p95, cm in 4 m":4.,"road in houses, m2":1.,"trees on road":0,"things on road":0,"narrow sidewalk at shops, %":8.,"car path off road, %":1.5,"lanes under 2.4 m, % of length":1.}
 f4=lambda s: np.frombuffer(base64.b64decode(s),"<f4")
 class City:
     def __init__(self,prefix,scale):
@@ -91,10 +91,11 @@ def report(C,N,new,name):
         for n in range(f+back):
             v=C.road(q+right*((n+.5)*wd-total/2)); tot+=len(v); bad+=int((v<.9).sum()); far.append((float(-v.min()),*q[v.argmin()].round()))
     out["car path off road, %"]=round(100*bad/max(tot,1),2); far.sort(reverse=True); print("car lanes closer than 0.9 m to the kerb or off the road",out["car path off road, %"],"%, worst",[(int(x),int(y),round(d,1)) for d,x,y in far[:5]])
+    lane=sorted((w[4],*map(int,w[9:11]),shapely.LineString(np.array(w[9:]).reshape(-1,2)).length) for w in D["ways"] if w[6]>=0); long=sum(v[3] for v in lane); out["lanes under 2.4 m, % of length"]=round(100*sum(v[3] for v in lane if v[0]<2.4)/long,2); print("lanes under 2.4 m",out["lanes under 2.4 m, % of length"],"% of the length, narrowest (metres, x, y)",[v[:3] for v in lane[:8]])
     print("block",round(float(np.mean(C.size))/1000,1),"kB,",round(float(np.median(C.ms))),"ms"); return out
 if __name__=="__main__":
     N=pickle.loads((HERE/"cache/st1_net.pkl").read_bytes()); got={}
-    for name,prefix,scale,new in(("before","t27",16,False),("now","st11",32,True)):
+    for name,prefix,scale,new in(("before","t27",16,False),("now","st13",32,True)):
         if name in sys.argv[1:] or len(sys.argv)<2: got[name]=report(City(prefix,scale),N,new,name)
     print("== limits")
     for k,most in LIMIT.items(): print(f"{k:34s}",*[f"{n} {v[k]:<8}" for n,v in got.items()],"limit",most,"" if "now" not in got else "ok" if got["now"][k]<=most else "TOO HIGH")
