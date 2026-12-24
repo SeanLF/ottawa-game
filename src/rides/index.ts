@@ -3,5 +3,6 @@ import { cycle, type Drawer } from "../player/cycle";
 import type { Wheels } from "../player/move.ts";
 import { board } from "./board";
 import { monowheel } from "./monowheel";
+import { scooter } from "./scooter";
 
-export const drawers: Record<string, (scene: THREE.Scene, row: Wheels) => Promise<Drawer>> = { cycle, board, monowheel };
+export const drawers: Record<string, (scene: THREE.Scene, row: Wheels) => Promise<Drawer>> = { cycle, board, monowheel, scooter };
