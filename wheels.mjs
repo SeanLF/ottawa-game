@@ -1,27 +1,17 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, copyFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { Document, NodeIO } from "@gltf-transform/core";
+import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { meshopt } from "@gltf-transform/functions";
-import { MeshoptEncoder, MeshoptSimplifier as S } from "meshoptimizer";
+import { MeshoptEncoder } from "meshoptimizer";
 import { Matrix4, Quaternion, Vector3 } from "three";
+import { slim, writer } from "./glb.mjs";
 const [from, to] = process.argv.slice(2), here = createRequire(import.meta.url), lib = new URL("./node_modules/three/examples/jsm/libs/draco/gltf/", import.meta.url).pathname, box = { exports: {} };
 new Function("module", "exports", "require", "__dirname", "__filename", readFileSync(`${lib}draco_decoder.js`, "utf8"))(box, box.exports, here, lib, "");
-await Promise.all([MeshoptEncoder.ready, S.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "draco3d.decoder": await box.exports(), "meshopt.encoder": MeshoptEncoder });
 mkdirSync(`${to}/rides`, { recursive: true });
 const linear = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-const write = async (path, at, up, extra, index) => {
-  const n = at.length / 3, [remap, count] = MeshoptEncoder.reorderMesh(new Uint32Array(index), true, true), pick = (src, size, T) => { const out = new T(count * size); for (let k = 0; k < n; k += 1) if (remap[k] !== 0xffffffff) for (let q = 0; q < size; q += 1) out[remap[k] * size + q] = src[k * size + q]; return out; }, tri = index.map((k) => k);
-  for (let k = 0; k < tri.length; k += 1) tri[k] = remap[tri[k]];
-  const doc = new Document(), buffer = doc.createBuffer(), acc = (type, array, norm = false) => doc.createAccessor().setType(type).setArray(array).setNormalized(norm).setBuffer(buffer), p = doc.createPrimitive().setIndices(acc("SCALAR", new Uint16Array(tri))).setAttribute("POSITION", acc("VEC3", pick(at, 3, Float32Array))).setAttribute("NORMAL", acc("VEC3", pick(up, 3, Float32Array)));
-  for (const [name, [type, size, T, src, norm]] of Object.entries(extra)) p.setAttribute(name, acc(type, pick(src, size, T), norm));
-  doc.createScene().addChild(doc.createNode().setMesh(doc.createMesh().addPrimitive(p)));
-  await io.write(path, doc);
-  return tri.length / 3;
-};
-const slim = (index, at, attr, size, weights, goal, error) => { let [out] = S.simplifyWithAttributes(index, at, 3, attr, size, weights, null, Math.min(index.length, goal * 3), error, ["Prune"]); if (out.length > goal * 4) [out] = S.simplifySloppy(index, at, 3, null, goal * 3, 0.3); return new Uint32Array(out); };
+const write = writer(io);
 const gather = (root) => {
   const at = [], up = [], uv = [], sort = [], bone = [], share = [], index = [], spots = [], v = new Vector3(), m3 = new Matrix4();
   for (const node of root.listNodes()) {
