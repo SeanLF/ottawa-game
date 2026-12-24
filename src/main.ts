@@ -5,7 +5,7 @@ import { type Block, raise, raze, SHARED, tend } from "./city/block";
 import { growth } from "./city/growth";
 import { terrain } from "./city/terrain";
 import { input } from "./controls";
-import { CELL, drain, fresh, HALF, lifts, me, sunWay, still, uni } from "./core";
+import { CELL, drain, fresh, HALF, lifts, me, name, sunWay, still, uni } from "./core";
 import { cursor, type Hit } from "./cursor";
 import { daylight } from "./daylight";
 import { type Deck, deck, deckAt } from "./decks";
@@ -66,7 +66,7 @@ const put = shell(scene, blocks);
 const land = terrain(blocks, put);
 const frost = winter(renderer, scene, land);
 const seen = look(renderer, scene, blocks, day.light);
-const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
+const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts), drawn = (i: number, j: number): boolean => blocks.get(name(i, j))?.haveAir.value === 1;
 json<{ decks: Deck[] }>("/bridges").then(async (l) => {
   const all = new THREE.Group();
   decks.push(...l.decks);
@@ -138,7 +138,7 @@ addEventListener("pagehide", () => {
 });
 
 let street = "", nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
-const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.go, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads });
+const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.go, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads, shown: () => beyond.now !== null });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp })), log = report(renderer, still), start = performance.now();
 input.on("stats", nerd.cycle);
 if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, me, solid: land.solid, wallAt, trip: walker.trip, cast: shadows.drawn, sunWay, frost, seen }) });
@@ -207,7 +207,7 @@ renderer.setAnimationLoop((now) => {
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
   if (open && !hall) forest(scene, camera, [...blocks.values()].map((t) => t.grove), cast);
-  if (!hall) beyond.now?.step(dt, blocks.values(), walker.trip());
+  if (!hall) beyond.now?.step(dt, blocks.values(), walker.trip(), drawn);
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0);
   if (!hall) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
