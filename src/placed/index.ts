@@ -7,7 +7,7 @@ import { roofHeight } from "../design/roofs";
 import { live } from "../shell/live";
 import { fire } from "./fire";
 import models from "./models.json";
-import { here, LEVELS, type Level, levelAt, type Model, type Post, postsOf, type Row, spread, type World } from "./rows";
+import { here, LEVELS, type Level, levelAt, type Model, type Post, postsOf, type Row, spread, unfold, type World } from "./rows";
 import { skin } from "./skin";
 
 interface Land { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean }
@@ -118,7 +118,7 @@ export const placed = (scene: THREE.Scene, land: Land) => {
     if (changed) shown += 1;
     for (const bed of beds.values()) bed.mesh.visible = bed.ids.size > 0 && (bed.world === "both" || moving || (bed.world === "solarpunk") === !!me.dream);
   };
-  import("./rows.json").then(({ default: list }) => { for (const row of list as Row[]) put(row); }, (e) => { console.warn("no placed things", String(e)); });
+  Promise.all([import("./rows.json"), import("./roofs.json")]).then(([street, roofs]) => { for (const row of [...(street.default as Row[]), ...unfold(roofs.default)]) put(row); }, (e) => { console.warn("no placed things", String(e)); });
   const posts = (x: number, y: number, wide: number): Post[] => {
     const out = new Set<Post>();
     for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1) for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) for (const p of grid.get(`${a},${b}`) ?? []) { const row = worlds.get(p); if (row && here(row, !!me.dream) && !Object.hasOwn(live.get().thing, row.id)) out.add(p); }

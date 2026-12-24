@@ -34,6 +34,7 @@ export const landmarks = async (scene: THREE.Scene) => {
     thing.traverse((o) => { if (o instanceof THREE.Mesh) parts.push(o); });
     const right = named(parts.map(({ material: { name, color } }) => ({ name, white: color.r + color.g + color.b === 3 })), (names as Record<string, string[]>)[mark.file] ?? []);
     parts.forEach((o, k) => {
+      if (tag === "far") o.geometry.deleteAttribute("normal");
       const flat = !(o.geometry as THREE.BufferGeometry).attributes.normal;
       if (o.material.name !== right[k]) { o.material = o.material.clone(); o.material.name = right[k]; }
       if (right[k] === "glass_window") panes(o);

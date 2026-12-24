@@ -1,7 +1,10 @@
 export type World = "today" | "solarpunk" | "both";
 export type Size = number | [number, number, number];
 export interface Row { id: string; model: string; x: number; y: number; turn: number; size: Size; world: World }
-export interface Model { parts: unknown[][]; sizes: Record<Level, number>; wide?: number; long?: number[]; wet?: boolean }
+export interface Model { parts?: unknown[][]; made?: boolean; sizes: Record<Level, number>; wide?: number; long?: number[]; wet?: boolean }
+export interface Folded { models: string[]; roofs: Record<string, number[][]> }
+/** The things on the big roofs are stored per roof, without the words every row repeats. */
+export const unfold = ({ models, roofs }: Folded): Row[] => Object.entries(roofs).flatMap(([roof, list]) => list.map(([model, x, y, turn, size = 1], k): Row => ({ id: `roof-${roof}-${k + 1}`, model: models[model], x, y, turn, size, world: "solarpunk" })));
 export type Level = "close" | "near" | "far";
 export interface Post { x: number; y: number; r: number }
 export const LEVELS: Level[] = ["close", "near", "far"];
