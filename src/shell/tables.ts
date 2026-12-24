@@ -12,8 +12,8 @@ export const shapes = {
   traffic: z.looseObject({
     cars: z.looseObject({ ...drives, most: between(0, 160).int(), kinds: chances, paints: z.record(hex, between(0, 100)) }),
     bikes: z.looseObject({ ...drives, most: between(0, 80).int(), pace: between(1, 15), kinds: chances }),
-    ploughs: z.looseObject({ ...drives, snow: unit, gangs: between(0, 2).int(), rank: between(0, 6).int(), first: between(10, 300), teams: chances, stagger: between(8, 60), pace: between(1, 15), kinds: chances, paints: chances }),
-    lights: z.looseObject({ main: between(5, 90), cross: between(5, 90), clear: between(1, 20) }),
+    ploughs: z.looseObject({ ...drives, snow: unit, gangs: between(0, 2).int(), rank: between(0, 6).int(), first: between(10, 300), teams: chances, stagger: between(8, 60), apart: between(4, 40), blade: between(1, 8), reachOut: between(0, 12), pace: between(1, 15), kinds: chances, paints: chances }),
+    lights: z.looseObject({ main: between(5, 90), cross: between(5, 90), clear: between(1, 20), amber: between(1, 10), flash: between(1, 60) }),
   }),
   flow: z.looseObject({ hours: z.looseObject({ cars: day, bikes: day, people: day }), seasons: z.looseObject({ cars: year, bikes: year, people: year }) }),
   months: z.array(z.looseObject({ name: z.string(), season: z.enum(["spring", "summer", "autumn", "winter"]), snow: unit, autumn: unit, spring: unit, bare: unit, snowing: unit, rain: unit, cloud: unit, mist: unit })).length(12),
@@ -63,6 +63,7 @@ export const settle = (tunes: Record<string, { to: number }>): void => {
   edition.now += 1;
   for (const name of Object.keys(live) as Table[]) pour(live[name] as unknown as Branch, tuned(name, usual, tunes) as Branch);
 };
+export const idle = (address: string): string | null => (address.startsWith("traffic.buses.") ? "nothing reads it: buses follow src/transit/rules.json, read once when the page opens" : null);
 export const addresses = (table: unknown, before = ""): string[] => branch(table)
   ? Object.entries(table).flatMap(([key, value]) => addresses(value, `${before}.${Array.isArray(table) && branch(value) && typeof value.name === "string" ? value.name : key}`))
   : typeof table === "number" ? [before.slice(1)] : [];

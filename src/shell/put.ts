@@ -2,7 +2,7 @@ import { parseArgs } from "node:util";
 import { z } from "zod";
 import type { About } from "./door.ts";
 import { type Change, type City, evolve, type Kind, kinds, type Wish } from "./records.ts";
-import { addresses, usual } from "./tables.ts";
+import { addresses, idle, usual } from "./tables.ts";
 
 interface Field { type?: string; enum?: unknown[]; default?: unknown; minimum?: number; maximum?: number; anyOf?: Field[] }
 const asked = process.argv.slice(2), below = asked.find((a) => /^-\d+$/.test(a)), HOLD = "below-zero";
@@ -36,7 +36,13 @@ ${rows.join("\n\n")}
   x is metres east and y is metres north of the middle. turn is the way the front faces, in radians counter-clockwise from east.
 
 Numbers that change while the page is open:
-${Object.entries(usual).map(([name, table]) => `    ${name}: ${name === "light" || name === "flow" ? `${addresses(table).filter((_, k, all) => k === 0 || k === all.length - 1).join(" ... ")}` : addresses(table).join(" ")}`).join("\n")}
+${Object.entries(usual).map(([name, table]) => `    ${name}: ${name === "light" || name === "flow" ? `${addresses(table).filter((_, k, all) => k === 0 || k === all.length - 1).join(" ... ")}` : addresses(table).filter((a) => !idle(`${name}.${a}`)).join(" ")}`).join("\n")}
+
+Not at once, or not at all:
+    traffic kinds, paints, teams and turn count for the next car, bicycle or plough, not for one already on the road
+    traffic.ploughs.gangs goes up to 2: the page makes room for two when it opens
+    words (names of months, seasons), rows added to a table, and every number in the code need the file and a reload
+    a number changed in the json files themselves reaches this door when it is started again
 
 Models:
 ${shelf ? `    ${Object.keys(shelf).join(" ")}` : `    the door at ${door} does not answer; start it to see them`}`;
