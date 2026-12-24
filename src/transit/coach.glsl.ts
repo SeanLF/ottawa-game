@@ -4,7 +4,7 @@ vec2 spun(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(c * v.x -
 vec3 moved(vec3 p, float solid) {
   float code = floor(_part.x + 0.5);
   if (code > 0.5 && code < 2.5) { vec3 mid = vec3(_part.w, _part.y, _part.z) * solid, q = p - mid; q.yz = spun(q.yz, own.x); if (code > 1.5) q.zx = spun(q.zx, own.y); return q + mid; }
-  if (code > 2.5 && code < 3.5) return p + solid * vec3(-0.07 * smoothstep(0.0, 0.25, own.z), 0.0, _part.y * _part.z * smoothstep(0.1, 1.0, own.z));
+  if (code > 2.5 && code < 3.5) { float side = p.x < 0.0 ? 1.0 : -1.0, wide = max(0.0, own.z * side); return p + solid * vec3(-0.07 * side * smoothstep(0.0, 0.25, wide), 0.0, _part.y * _part.z * smoothstep(0.1, 1.0, wide)); }
   if (code > 4.5) { p.zx = spun(p.zx, own.w * _part.y); return p; }
   return p;
 }`;
