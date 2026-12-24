@@ -96,14 +96,14 @@ const riding = async (cast: [bike: string, paint: string, who: number, crank: nu
   });
   return [`${renderer.info.render.calls} calls`];
 };
-const folk = async (who: number[], turns: [turn: number, tilt: number, high?: number, fov?: number][], across: number, act = "stand", at = 0, month = 7, by = 0, look = 0) => {
+const folk = async (who: number[], turns: [turn: number, tilt: number, high?: number, fov?: number][], across: number, act = "stand", at = 0, month = 7, by = 0, look = 0, beside?: [kind: number, act: string, left: number, size: number]) => {
   world.set({ month, now: false });
   const scene = stage(), { all: list, begin, put } = await company(scene);
   while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < list.length * 3) await new Promise((r) => { setTimeout(r, 100); });
   Object.assign(me, { lift: 0, y: 0 });
   uni.uT.value += 1;
   begin();
-  who.forEach((k, q) => { me.x = q * 6; const [first, count] = list[k].acts[act]; put(k, q * 6, 0, 0, -Math.PI / 2, 1, [first, count, 0, at + q * by], q, look); });
+  who.forEach((k, q) => { me.x = q * 6; const [first, count] = list[k].acts[act]; put(k, q * 6, 0, 0, -Math.PI / 2, 1, [first, count, 0, at + q * by], q, look); if (beside) { const [kid, does, left, size] = beside, [from, long] = list[kid].acts[does]; put(kid, q * 6 + left, 0, 0, -Math.PI / 2, size, [from, long, 0, 0], q, look); } });
   const shots = who.flatMap((_, q) => turns.map((t) => [q, ...t] as const)), rows = Math.ceil(shots.length / across), w = innerWidth / across, h = innerHeight / rows;
   renderer.setScissorTest(true);
   shots.forEach(([q, turn, tilt, high = 0.93, fov = 24], k) => {
@@ -165,18 +165,22 @@ const fleet = async (load = 0.6, month = 1, away = rules.folk) => {
   for (let k = 0; k < 90; k += 1) { runs.painted.push(frame(false)); runs.real.push(frame(true)); }
   return Object.entries(runs).map(([name, all]) => { const late = all.slice(30); return `${name} script ${mid(late.map((r) => r[0]))} ms, draw ${mid(late.map((r) => r[1]))} ms, ${late[0][2]} calls, ${late[0][3]} tris`; });
 };
-const crowd = async (hour: number, month: number, rain: number, seconds: number, wanted: (string | [eye: [number, number, number], to: [number, number, number], fov: number])[], across: number, wide = 24) => {
+const crowd = async (hour: number, month: number, rain: number, seconds: number, wanted: (string | [eye: [number, number, number], to: [number, number, number], fov: number])[], across: number, wide = 24, ride?: [from: number, x: number, y: number, vx: number, vy: number]) => {
+  let past = -1;
   world.set({ month, hour, now: false });
   Object.assign(me, { x: 0, y: -wide / 2, look: Math.PI / 2, lift: 4, dream: false });
-  const scene = stage(), rows = [-1.5, 1.5].flatMap((q) => [-6, 0, 6].map((d, k) => [0, 100 + k * 2 + (q > 0 ? 10 : 0), 101 + k * 2 + (q > 0 ? 10 : 0), 90, -wide * 1.4, q + d, wide * 1.4, q + d])), floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xa8adb0, roughness: 0.95 })), { all: list } = await company(scene), town = await walkers(scene, { height: () => 0, deck: () => null, solid: () => false }, rows, 1, () => ({ hour, chill: month > 11 || month < 4 ? 1 : 0, rain }));
+  const scene = stage(), rows = [-1.5, 1.5].flatMap((q) => [-6, 0, 6].map((d, k) => [0, 100 + k * 2 + (q > 0 ? 10 : 0), 101 + k * 2 + (q > 0 ? 10 : 0), 90, -wide * 1.4, q + d, wide * 1.4, q + d])), floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xa8adb0, roughness: 0.95 })), { all: list } = await company(scene), town = await walkers(scene, { height: () => 0, deck: () => null, solid: () => false, rush: () => (ride && past >= 0 ? { x: ride[1] + ride[3] * past, y: ride[2] + ride[4] * past, vx: ride[3], vy: ride[4], dread: 1 } : null) }, rows, 1, () => ({ hour, chill: month > 11 || month < 4 ? 1 : 0, rain }));
   floor.receiveShadow = true;
   scene.add(floor);
   while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < list.length * 3 + 18) await new Promise((r) => { setTimeout(r, 100); });
   uni.uT.value += 1;
-  for (let t = 0; t < seconds; t += 0.05) { uni.uT.value += 0.05; town.step(0.05); }
+  const tally: Record<string, number> = {};
+  const first = typeof wanted[0] === "string" ? wanted[0].split(":")[0] : "";
+  let held = 0;
+  for (let t = 0; t < seconds && held < 15; t += 0.05) { uni.uT.value += 0.05; past = ride && t > ride[0] ? (t - ride[0]) % 6 : -1; town.step(0.05); held = past >= 0 && town.people.some((p) => town.parts.get(p)?.plays === first) ? held + 1 : 0; if (past >= 0) for (const p of town.people) { const plays = town.parts.get(p)?.plays ?? ""; if (/startle|fist|shield/.test(plays)) tally[plays] = (tally[plays] ?? 0) + 1; } }
   const seen = new Set<unknown>(), views = wanted.flatMap((v): [eye: [number, number, number], to: [number, number, number], fov: number][] => {
     if (typeof v !== "string") return [v];
-    const [act, turn = "35", far = "3.4"] = v.split(":"), p = town.people.find((q) => !seen.has(q) && town.parts.get(q)?.shown === act), a = (p?.face ?? 0) + (Number(turn) * Math.PI) / 180;
+    const [act, turn = "35", far = "3.4"] = v.split(":"), p = town.people.find((q) => !seen.has(q) && town.parts.get(q)?.plays === act), a = (p?.face ?? 0) + (Number(turn) * Math.PI) / 180;
     seen.add(p);
     return p ? [[[p.x + Math.cos(a) * Number(far), 1.5, -(p.y + Math.sin(a) * Number(far))], [p.x, 1, -p.y], 40]] : [];
   }), lines = Math.ceil(views.length / across), w = innerWidth / across, h = innerHeight / lines;
@@ -194,7 +198,7 @@ const crowd = async (hour: number, month: number, rain: number, seconds: number,
   });
   const count: Record<string, number> = {};
   for (const p of town.people) { const id = town.parts.get(p)?.shown ?? "?"; count[id] = (count[id] ?? 0) + 1; }
-  return [JSON.stringify(count), `${town.people.length} people, ${renderer.info.render.calls} calls, ${renderer.info.render.triangles} tris`];
+  return [JSON.stringify(tally), JSON.stringify(count), `${town.people.length} people, ${renderer.info.render.calls} calls, ${renderer.info.render.triangles} tris`];
 };
 const mine = async (cast: [month: number, act: string, at: number][], turns: [turn: number, high: number, far: number][], across: number) => {
   const { id, bones, frames, acts, board } = await fetch("/models/folk/me.json").then((r) => r.json() as Promise<{ id: string; bones: number; frames: number; acts: Record<string, Act>; board: { first: number } }>), told: string[] = [], shots = cast.flatMap((c) => turns.map((t) => [...c, ...t] as const)), w = innerWidth / across, h = innerHeight / Math.ceil(shots.length / across), body = await figure(id, bones, frames, { value: 0 }), scene = stage();
