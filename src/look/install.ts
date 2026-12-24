@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { sunWay } from "../core";
-import { LAYERS, levels, STEP, WIDE } from "./shaders";
+import { develop, LAYERS, levels, STEP, WIDE } from "./shaders";
 import { stored } from "./probes";
 
 export const uLook = { value: { x: 0, y: 0.5, z: 860, w: 940 } };
@@ -9,6 +9,7 @@ const read = `
 uniform vec4 uLook; uniform highp sampler2D uLand; uniform highp sampler2D uSunset; uniform highp sampler3D uV0; uniform highp sampler3D uV1; uniform highp sampler3D uV2; uniform vec3 uSunWay;
 struct Traced { vec3 even; mat3 lean; };
 ${levels}
+${develop}
 Traced traced(vec3 at, vec3 n) {
   vec2 p = vec2(at.x, -at.z) + vec2(n.x, -n.z) * ${(STEP * 0.45).toFixed(2)}; float above = at.y - textureLod(uLand, p / ${WIDE}.0, 0.0).r, level = levelOf(above) + max(n.y, 0.0) * 0.8 * smoothstep(2.5, 7.0, above);
   vec3 q = vec3(p / ${WIDE}.0, (level + 0.5) / ${LAYERS}.0); vec4 a = textureLod(uV0, q, 0.0), b = textureLod(uV1, q, 0.0), c = textureLod(uV2, q, 0.0); return Traced(a.rgb, mat3(vec3(a.a, b.rg), c.gba, -vec3(b.ba, c.r)));
@@ -29,10 +30,10 @@ export const install = () => {
 ${LIT}
 if (uLook.x > 0.0) {
   float held = uLook.x * (1.0 - smoothstep(uLook.z, uLook.w, distance(seenAt.xz, cameraPosition.xz))); Traced here = traced(seenAt, seenUp);
-  vec3 fill1 = max(here.even + 0.6667 * (here.lean * seenUp), here.even * 0.12);
+  vec3 fill1 = develop(max(here.even + 0.6667 * (here.lean * seenUp), here.even * 0.12), uLook.y);
   #ifdef STANDARD
   vec3 flat1 = (irradiance + iblIrradiance) * RECIPROCAL_PI; reflectedLight.indirectDiffuse += diffuseColor.rgb * (fill1 - flat1) * held;
-  vec3 back1 = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix); float open1 = dot(max(here.even + here.lean * back1, vec3(0.0)), vec3(0.2126, 0.7152, 0.0722)) / max(uLook.y, 1e-4); reflectedLight.indirectSpecular *= mix(1.0, clamp(open1, 0.0, 1.0), held);
+  vec3 back1 = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix); float open1 = dot(max(here.even + here.lean * back1, vec3(0.0)), vec3(0.2126, 0.7152, 0.0722)) / max(uLook.y, 1e-4); open1 = sqrt(clamp(open1, 0.0, 1.0)); reflectedLight.indirectSpecular *= mix(1.0, open1, held);
   totalEmissiveRadiance *= mix(1.0, clamp(0.10 + 0.35 * open1 + 0.75 * dot(fill1, vec3(0.2126, 0.7152, 0.0722)) / max(uLook.y, 1e-4), 0.12, 1.0), held * (1.0 - uNight));
   #else
   vec3 flat1 = irradiance * RECIPROCAL_PI; reflectedLight.indirectDiffuse *= mix(vec3(1.0), clamp(fill1 / max(flat1, vec3(1e-4)), 0.0, 3.0), held);

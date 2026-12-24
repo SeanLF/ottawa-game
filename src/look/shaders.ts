@@ -2,6 +2,7 @@ export const WIDE = 2048, STEP = 4, LAYERS = 8, EDGE = 32, SINK = { from: 13.2, 
 const CURVE = 5 / 7, number = (n: number) => n.toFixed(6);
 export const levels = `float levelOf(float above) { return log2(max(above - 0.4, 0.0) * 0.5 + 1.0) / ${number(CURVE)}; }
 float aboveOf(float level) { return 2.0 * (exp2(level * ${number(CURVE)}) - 1.0) + 0.4; }`;
+export const develop = `vec3 develop(vec3 light, float sky) { return light * inversesqrt(clamp(dot(light, vec3(0.2126, 0.7152, 0.0722)) / max(sky, 1e-4), 0.02, 1.0)); }`;
 export const vertex = "in vec3 position; void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }";
 const top = `precision highp float; precision highp int; precision highp sampler2D; precision highp sampler3D;
 uniform vec2 uCorner; uniform vec2 uFrom; uniform float uDream; uniform float uNight; uniform vec4 uSeason; uniform vec3 uSun; uniform sampler2D uLand; uniform sampler2D uTall;
@@ -77,6 +78,7 @@ void main() {
   if (roof(tall(at).r) > above) {
     float best = 99.0; vec2 to = at;
     for (int r = 0; r < 5 && best > 90.0; r += 1) for (int k = 0; k < 8; k += 1) { float a = float(k) * 0.7854, l = 2.5 + float(r * r) * 1.0 + float(r) * 1.5; vec2 p = at + l * vec2(cos(a), sin(a)); if (roof(tall(p).r) <= above && l < best) { best = l; to = p + vec2(cos(a), sin(a)) * 0.8; } }
+    if (best > 90.0) { vec3 c = mix(uHaze, uTop, 0.6) * 0.36; A = vec4(c, 0.0); B = vec4(0.0); C = vec4(0.0, c * 0.9); return; }
     at = to;
   }
   vec3 o = vec3(at, z), sum = vec3(0.0), x = vec3(0.0), y = vec3(0.0), up = vec3(0.0);
@@ -87,9 +89,10 @@ void main() {
 
 export const gaze = `${top}
 layout(location = 0) out vec4 done; uniform sampler2D uSunset; uniform sampler3D uV0; uniform sampler3D uV1; uniform sampler3D uV2; uniform vec3 uSunlight; uniform vec4 uEye;
+${develop}
 float seen(vec3 p, vec3 n) {
   vec3 q = vec3(p.xy / ${WIDE}.0, (levelOf(p.z - land(p.xy)) + 0.5) / ${LAYERS}.0); vec4 a = textureLod(uV0, q, 0.0), b = textureLod(uV1, q, 0.0), c = textureLod(uV2, q, 0.0); vec2 s = textureLod(uSunset, p.xy / ${WIDE}.0, 0.0).rg;
-  vec3 e = max(a.rgb + 0.6667 * (vec3(a.a, b.rg) * n.x + vec3(b.ba, c.r) * n.y + c.gba * n.z), vec3(0.0)) + uSunlight * max(dot(n, uSun), 0.0) * smoothstep(s.r - 0.4, s.r + 0.6, p.z + 0.4) * mix(0.35, 1.0, smoothstep(s.g - 1.0, s.g + 1.0, p.z)); return dot(e, vec3(0.2126, 0.7152, 0.0722));
+  vec3 e = develop(max(a.rgb + 0.6667 * (vec3(a.a, b.rg) * n.x + vec3(b.ba, c.r) * n.y + c.gba * n.z), vec3(0.0)), uEye.z) + uSunlight * max(dot(n, uSun), 0.0) * smoothstep(s.r - 0.4, s.r + 0.6, p.z + 0.4) * mix(0.35, 1.0, smoothstep(s.g - 1.0, s.g + 1.0, p.z)); return dot(e, vec3(0.2126, 0.7152, 0.0722));
 }
 void main() {
   vec2 px = gl_FragCoord.xy - 0.5; float turn = uEye.w + (px.x / 7.0 - 0.5) * 1.3, far = 4.0 * pow(2.6, px.y); vec2 way = vec2(cos(turn), sin(turn)), at = uEye.xy + way * far; float open = step(roof(tall(at).r), 0.5), g = land(at);

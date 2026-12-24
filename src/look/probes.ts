@@ -132,11 +132,11 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
       }
       if (now - asked > LOOK && near.length > 4) {
         asked = now;
-        view.value.set(me.x, me.y, 0, me.look);
+        view.value.set(me.x, me.y, tone.mean, me.look);
         point({ i: Math.floor(me.x / BLOCK), j: Math.floor(me.y / BLOCK) });
         draw(seen, work.gaze, 0, 0, 4, 8);
-        const open = (tone.mean + luma(l.sun) * power / Math.PI * Math.max(wy, 0)) * 0.6 + (tone.mean * 0.6 + luma(l.sun) * power / Math.PI * Math.hypot(wx, wz) * 0.35) * 0.4;
-        renderer.readRenderTargetPixelsAsync(seen, 0, 0, 8, 4, read).then(() => { aim = widen(read, open); }, () => {});
+        const beam = luma(l.sun) * power / Math.PI, high = beam * Math.max(wy, 0), open = tone.flat * 0.84 + high * 0.6 + beam * Math.hypot(wx, wz) * 0.14, sun = high / (high + tone.flat);
+        renderer.readRenderTargetPixelsAsync(seen, 0, 0, 8, 4, read).then(() => { aim = widen(read, open, sun); }, () => {});
       }
       wide += (aim - wide) * (1 - Math.exp(-Math.min(0.1, (now - before) / 1000) * 2.2));
       before = now;
