@@ -9,7 +9,7 @@ def tell(kind,data):
 def ahead():
     if os.environ.get("PORT")!="8318": return  # only the live server prepares the whole city
     from concurrent.futures import ProcessPoolExecutor as E
-    time.sleep(8); far=sorted(((i,j) for i in range(-25,25) for j in range(-25,25)),key=lambda c:(c[0]+.5)**2+(c[1]+.5)**2); todo=[c for c in far if not (land.HERE/f"cache/st20_{c[0]}_{c[1]}.json").exists()]
+    time.sleep(8); far=sorted(((i,j) for i in range(-25,25) for j in range(-25,25)),key=lambda c:(c[0]+.5)**2+(c[1]+.5)**2); todo=[c for c in far if not (land.HERE/f"cache/st22_{c[0]}_{c[1]}.json").exists()]
     with E(3,initializer=tied,initargs=(10,)) as p:
         for k in range(0,len(todo),16):
             while jobs: time.sleep(.5)
@@ -56,7 +56,10 @@ class H(BaseHTTPRequestHandler):
     protocol_version="HTTP/1.1"
     def log_message(self,*a): pass
     def out(self,d,kind,keep=False,code=200):
-        self.send_response(code); self.send_header("Content-Type",kind); self.send_header("Content-Length",str(len(d))); self.send_header("Cache-Control","max-age=3600" if keep else "no-store"); self.end_headers(); self.wfile.write(d)
+        mark=f'"{hashlib.blake2b(d,digest_size=9).hexdigest()}"' if keep else None; same=keep and self.headers.get("If-None-Match")==mark
+        self.send_response(304 if same else code); self.send_header("Content-Type",kind); self.send_header("Content-Length",str(0 if same else len(d))); self.send_header("Cache-Control","no-cache" if keep else "no-store")
+        if mark: self.send_header("ETag",mark)
+        self.end_headers(); self.wfile.write(b"" if same else d)
     def do_POST(self):
         n=int(self.headers.get("Content-Length") or 0)
         if self.path!="/perf" or not 0<n<20000: return self.out(b"no","text/plain",code=404)

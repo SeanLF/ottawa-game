@@ -64,7 +64,7 @@ def grids():
     mid=low.reshape(384,2,384,2).mean((1,3)); w=dem("dtm96"); g=(np.arange(512)*128-WORLD+64+49152)/96-.5; wide=cv2.remap(cv2.GaussianBlur(w,(0,0),.5),*np.meshgrid(g.astype("f4"),g.astype("f4")),cv2.INTER_LINEAR)
     return [(4096,np.where(have,near,0)*ease+base*(1-ease)),(MID,mid),(WORLD,wide)]
 def pack(name,raw): OUT.mkdir(parents=True,exist_ok=True); f=OUT/name; w=f.with_suffix(".tmp"); w.write_bytes(gzip.compress(raw,9,mtime=0)); w.replace(f); print(name,f.stat().st_size//1000,"kB",flush=True)
-def index(**new): f=OUT/"index-3.json"; d=json.loads(f.read_text()) if f.exists() else {}; d.update(new); f.write_text(json.dumps(d,separators=(",",":")))
+def index(**new): f=OUT/"index-4.json"; d=json.loads(f.read_text()) if f.exists() else {}; d.update(new); f.write_text(json.dumps(d,separators=(",",":")))
 def ground():
     G=grids(); raw=b""
     for half,z in G: q=np.round((z-20)*20).clip(0,65535).astype(np.int64); raw+=np.diff(q,axis=1,prepend=0).astype("<i2").tobytes()
@@ -145,10 +145,20 @@ def ground_photo():
     C={}; wide=photo("wide"); cut=(49152-WORLD)/96; a=int(round(cut)); wide=wide[a:-a,a:-a].astype("f4"); empty=(wide.min(-1)>236)|(wide.max(-1)<6); empty=cv2.dilate(empty.astype(np.uint8),np.ones((5,5)))>0; n=len(wide); cover=lambda name: cv2.resize(dem(name),(1024,1024))[a:-a,a:-a]; z=cover("dtm96"); high=cover("dsm96")-z; print("no photo over",round(float(empty.mean()),2),"of the far ring, woods over",round(float((high>4).mean()),2),flush=True)
     gy,gx=np.gradient(z,96); shade=np.clip(-gx*.6+gy*.4,-.3,.3); grain=np.random.default_rng(3).normal(size=z.shape).astype("f4"); grain=cv2.GaussianBlur(grain,(0,0),2)*1.6+cv2.GaussianBlur(grain,(0,0),7)*5; woods=np.clip((cv2.GaussianBlur(high,(0,0),.6)-2.5)/3.5,0,1); made=np.where(woods[...,None]>.5,np.array([72,80,74],"f4"),np.array([118,120,100],"f4"))*(1+.16*np.clip(grain,-1.5,1.5)+shade)[...,None]; soft=np.clip(1-cv2.distanceTransform((~empty).astype(np.uint8),cv2.DIST_L2,5)/16+grain*.6,0,1)[...,None]; soft=np.where(empty[...,None],1,soft); C["wide"]=(clean(np.where(empty[...,None],0,wide)*(1-soft)+made*soft,woods,None),768,WORLD)
     tree,shut,_,_=growth(MID,4); down=lambda q,k: q.reshape(len(q)//k,k,len(q)//k,k).mean((1,3)).astype("f4"); C["mid"]=(clean(photo("mid"),down(tree>0,3),down(shut,3)),2048,MID)
-    tree,shut,_,_=growth(NEAR,2); C["near"]=(clean(photo("near"),cv2.GaussianBlur((tree>0).astype("f4"),(0,0),.7),shut),3072,NEAR); W,L=wet()
+    tree,shut,_,_=growth(NEAR,2); C["near"]=(clean(photo("near"),cv2.GaussianBlur((tree>0).astype("f4"),(0,0),.7),shut),2048,NEAR); W,L=wet()
     for name,(rgb,n,half) in C.items():
-        rgb=np.clip(rgb,0,255).astype(np.uint8); rgb=cv2.resize(rgb,(n,n),interpolation=cv2.INTER_AREA if rgb.shape[0]>n else cv2.INTER_CUBIC) if rgb.shape[0]!=n else rgb; m=mask(W,L,half,n); f=OUT/f"{name}-3.webp"; Image.fromarray(np.dstack([rgb,255-m])).save(f,quality={"near":34,"mid":54,"wide":70}[name],method=6,alpha_quality=100); print(name,n,f.stat().st_size//1000,"kB, water",round(float(m.mean()/255),3),flush=True); Image.fromarray(rgb[::-1]).resize((900,900)).save(KEEP/f"look_{name}.png")
-    index(photo=[[C[n][2],f"{n}-3"] for n in("near","mid","wide")])
+        rgb=np.clip(rgb,0,255).astype(np.uint8); rgb=cv2.resize(rgb,(n,n),interpolation=cv2.INTER_AREA if rgb.shape[0]>n else cv2.INTER_CUBIC) if rgb.shape[0]!=n else rgb; m=mask(W,L,half,n); f=OUT/f"{name}-4.webp"; Image.fromarray(np.dstack([rgb,255-m])).save(f,quality={"near":40,"mid":54,"wide":70}[name],method=6,alpha_quality=100); print(name,n,f.stat().st_size//1000,"kB, water",round(float(m.mean()/255),3),flush=True); Image.fromarray(rgb[::-1]).resize((900,900)).save(KEEP/f"look_{name}.png")
+    index(photo=[[C[n][2],f"{n}-4"] for n in("near","mid","wide")])
+def ways():
+    """One grey sheet from the finished blocks: distance to the road edge (4 m each way) at 2 m, below it lawn and Solarpunk path at 4 m, so that the first ground he sees has clean streets."""
+    import cv2,base64; from PIL import Image
+    n=NEAR; k=64; m=np.zeros((n,n,3),np.uint8); png=lambda t: cv2.imdecode(np.frombuffer(base64.b64decode(t.split(",")[1]),np.uint8),cv2.IMREAD_COLOR)[...,::-1]; done=0
+    for f in newest():
+        i,j=map(int,pathlib.Path(f).stem.split("_")[1:]); a=i*k+n//2; b=j*k+n//2
+        if min(a,b)<0 or max(a,b)+k>n: continue
+        d=json.loads(pathlib.Path(f).read_text()); drive=png(d["drive"]); m[b:b+k,a:a+k]=cv2.resize(np.dstack([drive[...,0],drive[...,1],png(d["mask"])[...,0]]),(k,k),interpolation=cv2.INTER_AREA); done+=1
+    half=lambda a: cv2.resize(a,(n//2,n//2),interpolation=cv2.INTER_AREA); road,sod,path=(m[...,q].astype("f4") for q in range(3)); wide=lambda v: np.clip(128+(v-128)*2,0,255); sheet=np.vstack([wide(road),np.hstack([half(np.clip(128+(sod-128)*3,0,255)),half(wide(path))])]).round().astype(np.uint8)
+    f=OUT/"ways.webp"; Image.fromarray(sheet).save(f,quality=36,method=6); print("ways",sheet.shape,done,"blocks",f.stat().st_size//1000,"kB",flush=True); index(ways=[NEAR,"ways"])
 def largest(m):
     best=(0,0,0,0,0); h=np.zeros(m.shape[1]+1,int); 
     for r in range(m.shape[0]):
@@ -195,12 +205,18 @@ def morton(x,y):
 def newest():
     """The block files of the build that covers most of the city."""
     made=max({f.stem.split("_")[0] for f in KEEP.parent.glob("t??_0_0.json")},key=lambda n: (len(list(KEEP.parent.glob(n+"_*.json"))),n)); return sorted(map(str,KEEP.parent.glob(made+"_*.json")))
+def roof(g,high,half=MID,step=4):
+    """Median height of the lidar surface above the ground inside one outline."""
+    import shapely
+    x0,y0,x1,y1=g.bounds
+    if min(x0,y0)<8-half or max(x1,y1)>half-8: return 0
+    a,b,c,d=(int((v+half)//step)+e for v,e in((x0,0),(x1,1),(y0,0),(y1,1))); X,Y=np.meshgrid((np.arange(a,b)+.5)*step-half,(np.arange(c,d)+.5)*step-half); w=high[c:d,a:b]; v=w[shapely.contains_xy(g,X,Y)]; v=v[np.isfinite(v)]; return float(np.median(v)) if len(v)>1 else 0
 def houses():
     import shapely,urllib.request; from concurrent.futures import ProcessPoolExecutor; from serve import HOMES,CIVIC; from land import back,MX,MY
     t=time.time(); kinds={int(k):v for k,v in json.loads(urllib.request.urlopen("http://127.0.0.1:8318/kinds",timeout=60).read()).items()}; marks={int(o) for m in json.loads((OUT.parent/"index.json").read_text()) for o in m["own"]}; files=newest(); made=pathlib.Path(files[0]).stem.split("_")[0]; built={tuple(map(int,pathlib.Path(f).stem.split("_")[1:])) for f in files}; rows=[]
     with ProcessPoolExecutor(3) as p:
         for r in p.map(block,files,chunksize=16): rows+=[[*x,kind_of(x[0],kinds.get(x[0],0),x[-1]),1] for x in r if x[0] not in marks]
-    print(made,len(files),"blocks",len(rows),"boxes",round(time.time()-t,1),"s",flush=True); G=grids(); guess=0; B=json.loads((KEEP.parent/"ov_building.geojson.state").read_text())["bbox"]
+    print(made,len(files),"blocks",len(rows),"boxes",round(time.time()-t,1),"s",flush=True); G=grids(); guess=seen=0; high=surface(MID,4)-ground_at(MID,4); B=json.loads((KEEP.parent/"ov_building.geojson.state").read_text())["bbox"]
     def level(x,y): half,z=G[0] if max(abs(x),abs(y))<4000 else G[1]; n=len(z); k=2*half/n; return float(z[int(np.clip((y+half)/k,0,n-1)),int(np.clip((x+half)/k,0,n-1))])
     R,P=shapes("building",lambda r: not r["is_underground"]); E=shapely.bounds(P); lo=back.transform(E[:,0]+MX,E[:,1]+MY); hi=back.transform(E[:,2]+MX,E[:,3]+MY); near=(lo[0]<B["xmax"])&(hi[0]>B["xmin"])&(lo[1]<B["ymax"])&(hi[1]>B["ymin"])
     for r,g,known in zip(R,P,near.tolist()):
@@ -208,16 +224,17 @@ def houses():
             m=q.centroid; i,j=math.floor(m.x/128),math.floor(m.y/128); far=math.hypot(m.x,m.y); a=q.area
             if known and (i,j) in built or a<40: continue
             c=r["class"] or r["subtype"] or ""; h=r["height"] or (r["num_floors"] or 0)*3.2; k=1 if c in HOMES else 5 if c in CIVIC else 6 if c in("apartments","residential","dormitory") else 0
+            if not h and a>=220 and (top:=roof(q,high))>2.5: seen+=1; h=min(top,120)
             if not h: guess+=1; h=3. if c in("garage","shed","garages") else 5.5 if k==1 or a<220 else 12. if c in("apartments","dormitory") else 8.
             if far>ALL and a<320 and h<10: continue
             own=-(int(abs(m.x*7.3)+abs(m.y*911.7))%99991)-1; z=level(m.x,m.y); h=round(h*4)/4; rows+=[[own,i if known else 200,j if known else 200,m.x,m.y,*x,round(z*2)/2,0,h,h,kind_of(own,k,h),0] for x in boxes([np.asarray(q.exterior.coords)[:,:2],*(np.asarray(i.coords)[:,:2] for i in q.interiors)],4,a<400)]
-    A=np.array(rows,float); x,y=A[:,5],A[:,6]; print(len(A),"boxes, height guessed for",guess,"buildings",round(time.time()-t,1),"s",flush=True)
+    A=np.array(rows,float); x,y=A[:,5],A[:,6]; print(len(A),"boxes, height guessed for",guess,"buildings, from lidar for",seen,round(time.time()-t,1),"s",flush=True)
     inner=np.maximum(np.abs(x),np.abs(y))<5120; g=lambda v,o,s,n: np.clip((v+o)//s,0,n-1).astype(int); sector=np.where(inner,g(x,5120,2560,4)+4*g(y,5120,2560,4),16+g(x,10240,5120,4)+4*g(y,10240,5120,4)); size=np.maximum(np.maximum(A[:,7],A[:,8])*.35,A[:,12]-A[:,11]); rank=sum((size<=v).astype(int) for v in STEPS); order=np.lexsort((morton(np.clip((x+13000)/26,0,1023).astype(int),np.clip((y+13000)/26,0,1023).astype(int)),rank,sector)); A,sector,rank,x,y=A[order],sector[order],rank[order],x[order],y[order]; S=[]
     for k in np.unique(sector):
         at=np.flatnonzero(sector==k); q=A[at]; reach=np.hypot(q[:,7],q[:,8])/2; S.append([int((x[at]-reach).min())-1,int((y[at]-reach).min())-1,int((x[at]+reach).max())+1,int((y[at]+reach).max())+1,int(q[:,10].min())-4,int((q[:,10]+q[:,12]).max())+1,int(at[0]),len(at),[int((rank[at]<=v).sum()) for v in(3,2,1,0)]])
     def col(v,step=False): v=np.round(v).astype(np.int64); v=np.diff(v,prepend=0) if step else v; v=(v&65535).astype("<u2"); return (v&255).astype("u1").tobytes()+(v>>8).astype("u1").tobytes()
     seed=np.array([abs(o*.61803)%1*97 for o in A[:,0]],"<f4"); mine=A[:,15]>0; one=lambda v: v.astype("u1").tobytes(); W=np.where(mine,A[:,7],np.round(A[:,7]*2)/2); D=np.where(mine,A[:,8],np.round(A[:,8]*2)/2)
-    raw=b"".join([col(x*2,True),col(y*2,True),col(W*10),col(D*10),col(A[:,10]*20,True),col(A[:,11]*20),col(A[:,12]*20),col((A[:,13]-A[:,12])*20),one(np.round(A[:,9]/math.pi*256).astype(int)&255),one(np.where(np.abs(A[:,1]+.5)<64,A[:,1]+64,255)),one(np.where(np.abs(A[:,2]+.5)<64,A[:,2]+64,255)),one(A[:,14]),one(mine),seed[mine].tobytes()]); pack("houses-2.bin",raw); index(houses=len(A),sectors=S)
+    raw=b"".join([col(x*2,True),col(y*2,True),col(W*10),col(D*10),col(A[:,10]*20,True),col(A[:,11]*20),col(A[:,12]*20),col((A[:,13]-A[:,12])*20),one(np.round(A[:,9]/math.pi*256).astype(int)&255),one(np.where(np.abs(A[:,1]+.5)<64,A[:,1]+64,255)),one(np.where(np.abs(A[:,2]+.5)<64,A[:,2]+64,255)),one(A[:,14]),one(mine),seed[mine].tobytes()]); pack("houses-4.bin",raw); index(houses=len(A),sectors=S)
 if __name__=="__main__":
     t=time.time(); what=sys.argv[1]
     if what=="fetch": f=fetch(sys.argv[2]); print(f.name,f.stat().st_size//1000,"kB",round(time.time()-t,1),"s")
@@ -226,5 +243,6 @@ if __name__=="__main__":
     if what=="ground": ground(); print(round(time.time()-t,1),"s")
     if what=="colour": ground_photo(); print(round(time.time()-t,1),"s")
     if what=="houses": houses(); print(round(time.time()-t,1),"s")
+    if what=="ways": ways(); print(round(time.time()-t,1),"s")
     if what=="canopy": canopy(); print(round(time.time()-t,1),"s")
     if what=="lidar": lidar("dsm")
