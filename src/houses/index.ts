@@ -8,7 +8,9 @@ import type { Glass, Heap } from "./sink";
 import { skins } from "./skin";
 
 const FINE = 150, SLACK = 25, SHOWN = 620;
-const list = rows.parse(told), byOwn = new Map(list.map((r) => [r.own, r]));
+/** Below this the picture showed too little to build from. */
+const SURE = 0.4;
+const list = rows.parse(told).filter((r) => r.sure >= SURE), byOwn = new Map(list.map((r) => [r.own, r]));
 interface Stood { row: Row; block: Block; rings: Ring[]; mid: [number, number]; fine: boolean; group: THREE.Group }
 const short = (list: number[]) => Uint16Array.from(list, (v) => Math.round(Math.min(1, Math.max(0, v)) * 65535)), signed = (list: number[]) => Int8Array.from(list, (v) => Math.round(v * 127));
 const meshed = (h: Heap | Glass, home: readonly number[], material: THREE.Material) => {
@@ -62,5 +64,7 @@ export const houses = (scene: THREE.Scene, solid: (x: number, y: number) => bool
     }
     if (next) build(next, best < FINE + (next.fine ? SLACK : 0));
   };
-  return { show, has: (own: number) => byOwn.has(own), up, list };
+  /** Is this a place at the front of such a house? Its awnings are the ones in its row, so the signs hang none. */
+  const at = (x: number, y: number) => [...up.values()].some((s) => s.rings.some((r) => r.sides.some(({ a, b }) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = ((x - a[0]) * dx + (y - a[1]) * dy) / l; return t > 0 && t < 1 && Math.abs((x - a[0]) * dy - (y - a[1]) * dx) / Math.sqrt(l) < 1; })));
+  return { show, at, has: (own: number) => byOwn.has(own), up, list };
 };

@@ -132,12 +132,12 @@ export const raze = (tile: Block, scene: THREE.Scene) => {
   if (tile.air.value !== blank) tile.air.value.dispose();
 };
 type At = (x: number, y: number) => boolean;
-export const tend = (tile: Block, far: number, me: { x: number; y: number }, { solid, covers, budget }: { solid: At; covers: At; budget: { left: number } }) => {
+export const tend = (tile: Block, far: number, me: { x: number; y: number }, { solid, covers, bare, budget }: { solid: At; covers: At; bare: At; budget: { left: number } }) => {
   if (far < 170 && tile.fine < 1024) aerial(tile, 1024);
   const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2];
   if (tile.land.geometry.index !== fine) tile.land.geometry.setIndex(fine);
   showPlants(tile, far);
   showStreet(tile, me.x, me.y);
-  signs(tile, me.x, me.y, covers);
+  signs(tile, me.x, me.y, covers, bare);
   showFronts(tile, me.x, me.y, solid, budget);
 };
