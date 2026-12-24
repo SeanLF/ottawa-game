@@ -4,6 +4,8 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptEncoder } from "meshoptimizer";
 import { BoxGeometry, CircleGeometry, Color, CylinderGeometry, Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { writer } from "./glb.mjs";
+import { holes, smears } from "./src/people/hull.ts";
+import { shellOf } from "./src/people/source.mjs";
 const [rides] = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder }), write = writer(io, true);
 const KIND = { plain: 0, sign: 32, glass: 64, inside: 80, turn: 96, paint: 128, chrome: 150, lamp: 191, brake: 255 }, PART = { still: 0, wheel: 1, steer: 2, leaf: 3, sign: 4, fold: 5 };
 const BLACK = "#0d0e10", RUBBER = "#131416", MASK = "#101215", GREY = "#4a4f54", WHITE = "#ffffff", STEEL = "#9aa0a5", RED = "#c20f0b", AMBER = "#ff8a10", FOLD = "#24272b";
@@ -107,21 +109,28 @@ const fold = (h, from, to, fine) => {
 };
 const spread = (from, to, aim, skip = []) => { const n = Math.max(1, Math.round((from - to) / aim)), out = []; for (let k = 0; k < n; k += 1) { const a = from - (from - to) * k / n - 0.04, b = from - (from - to) * (k + 1) / n + 0.04; if (!skip.some(([p, q]) => (a + b) / 2 < p && (a + b) / 2 > q)) out.push([a, b]); } return out; };
 const SECTIONS = {
-  "citybus": { front: 2.6, back: -9.65, axles: [0, -6.55], doors: [[1.42, 1.26], [-4.2, 1.34]], room: [2.1, -9.2], build: (h, s, fine) => { nose(h, s.front, fine); tail(h, s.back, fine); wheel(h, 0, true, fine, false); wheel(h, -6.55, false, fine, true); roof(h, -7.9, 2.5); if (fine) roof(h, -1.6, 2.2, 1.5, 0.16); side(h, -0.2, 1.7); } },
-  "bendy-front": { front: 2.6, back: -7.05, axles: [0, -5.75], doors: [[1.42, 1.26], [-3.55, 1.34]], room: [2.1, -7.05], cut: true, build: (h, s, fine) => { nose(h, s.front, fine); wheel(h, 0, true, fine, false); wheel(h, -5.75, false, fine, true); roof(h, -2.3, 2.6); side(h, -0.2, 1.7); } },
-  "bendy-rear": { front: -0.35, back: -8.5, axles: [-5.6], doors: [[-3.0, 1.34]], room: [0.2, -8.1], cut: true, open: true, build: (h, s, fine) => { tail(h, s.back, fine); wheel(h, -5.6, false, fine, true); fold(h, 0.35, -0.38, fine); roof(h, -6.7, 2.4); } },
+  "citybus": { front: 2.6, back: -9.65, axles: [0, -6.55], doors: [[1.42, 1.26], [-4.2, 1.34]], room: [2.1, -9.2], build: (h, s, fine) => { nose(h, s.front, fine); tail(h, s.back, fine); wheel(h, 0, true, fine, false); wheel(h, -6.55, false, fine, true); roof(h, -7.9, 2.5); roof(h, -1.6, 2.2, 1.5, 0.16); side(h, -0.2, 1.7); } },
+  "bendy-front": { front: 2.6, back: -7.05, axles: [0, -5.75], doors: [[1.42, 1.26], [-3.55, 1.34]], room: [2.1, -7.05], joint: "tail", build: (h, s, fine) => { nose(h, s.front, fine); wheel(h, 0, true, fine, false); wheel(h, -5.75, false, fine, true); roof(h, -2.3, 2.6); side(h, -0.2, 1.7); } },
+  "bendy-rear": { front: -0.35, back: -8.5, axles: [-5.6], doors: [[-3.0, 1.34]], room: [0.2, -8.1], joint: "nose", open: true, build: (h, s, fine) => { tail(h, s.back, fine); wheel(h, -5.6, false, fine, true); fold(h, 0.35, -0.38, fine); roof(h, -6.7, 2.4); } },
 };
+const LIMIT = { holes: 0.001, shape: 0.025, ink: 0.025 }, worst = (views, but) => Math.max(...Object.entries(views).filter(([view]) => view !== but).map(([, v]) => v));
 const rows = [];
+let sound = true;
 for (const [id, s] of Object.entries(SECTIONS)) {
-  const made = {};
+  const made = {}, shells = {};
   for (const [level, fine] of [["near", true], ["far", false]]) {
     const h = heap(), first = s.open ? s.front - 0.15 : 0.7, panes = [...(s.open ? [] : [[2.08, 0.72]]), ...spread(first, s.back + (id === "bendy-front" ? 0.15 : 1.1), fine ? 1.42 : 2.8)], doors = s.doors;
     shell(h, { front: s.front, back: s.back, nose: s.open ? "flat" : "nose", tail: id === "bendy-front" ? "flat" : "tail", wheels: s.axles.map((z) => [z]), doors, panes }, fine);
     for (const [z, w] of doors) door(h, z, w, fine);
     s.build(h, s, fine);
     made[level] = await write(`${rides}/${id}-${level}.glb`, new Float32Array(h.at), new Float32Array(h.up), { COLOR_0: ["VEC4", 4, Uint8Array, new Uint8Array(h.tone), true], _PART: ["VEC4", 4, Float32Array, new Float32Array(h.part), false] }, new Uint32Array(h.index));
+    shells[level] = await shellOf(`${rides}/${id}-${level}.glb`);
+    const own = shells[level], see = holes(own, own, 0.04), bad = worst(see, s.joint), shape = fine ? 0 : worst(holes(shells.near, own, 0.12), s.joint), ink = fine ? 0 : worst(smears(shells.near, own, 0.35), s.joint);
+    if (bad > LIMIT.holes || shape > LIMIT.shape || ink > LIMIT.ink) sound = false;
+    console.log(id, level, `holes ${(bad * 100).toFixed(2)}%`, `wrong shape ${(shape * 100).toFixed(2)}%`, `wrong colour ${(ink * 100).toFixed(2)}%`, bad > LIMIT.holes ? JSON.stringify(see) : "");
   }
   rows.push({ id, front: s.front, rear: s.back, axles: s.axles, doors: s.doors.map(([z]) => z), room: s.room });
   console.log(id, made);
 }
+if (!sound) process.exit(1);
 writeFileSync(`${rides}/transit.json`, JSON.stringify(rows));
