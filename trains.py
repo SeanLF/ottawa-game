@@ -1,8 +1,8 @@
-import collections,heapq,json,math,numpy as np,shapely,shapely.ops
+import collections,cv2,functools,heapq,json,math,numpy as np,shapely,shapely.ops
 from scipy.spatial import cKDTree
-from scipy.ndimage import gaussian_filter1d,grey_opening,percentile_filter
+from scipy.ndimage import gaussian_filter1d,grey_closing,grey_opening,maximum_filter1d,percentile_filter
 from land import CHUNK,HERE,PAD,heights,local
-LINE="Confederation Line"; REPO=HERE.parents[2]; WEST,EAST=-3110.,3760.; FROM,TO="Tunney's Pasture","Tremblay"; NEAR=30.; STEEP=.05; LIFT=.3; HUMP=31; ROOF=3; HIGH=1.2; RAISED=2.; STEP=.35; TITLES={"UOTTAWA":"uOttawa","PARLIAMENT / PARLEMENT":"Parliament","TUNNEY'S PASTURE":"Tunney's Pasture"}
+LINE="Confederation Line"; REPO=HERE.parents[2]; WEST,EAST=-3110.,3760.; FROM,TO="Tunney's Pasture","Tremblay"; NEAR=30.; STEEP=.05; LIFT=.3; HUMP=31; ROOF=3; HIGH=1.2; RAISED=2.; STEP=.35; COVER=.9; BED=4.5; TITLES={"UOTTAWA":"uOttawa","PARLIAMENT / PARLEMENT":"Parliament","TUNNEY'S PASTURE":"Tunney's Pasture"}
 def read(p,which):
     out=[]
     for x,y in p:
@@ -42,9 +42,15 @@ def kinds(kind,far,s): return kind[np.clip(np.searchsorted(far,s),0,len(kind)-1)
 def profile(p,kind):
     far=along(p); s=np.linspace(0,far[-1],int(far[-1]/2)+1); q=np.c_[np.interp(s,far,p[:,0]),np.interp(s,far,p[:,1])]; r=np.pad(q,((12,12),(0,0)),"reflect",reflect_type="odd"); q=gaussian_filter1d(r,2.5,axis=0)[12:-12]
     k=kinds(kind,far,s); side=np.gradient(q,axis=0); side=np.c_[side[:,1],-side[:,0]]/np.hypot(*side.T)[:,None]; ground=floor(q); dug=np.convolve(k==2,np.ones(7),"same")>0; seen=~dug&~(np.convolve(k==ROOF,np.ones(5),"same")>0)
-    bed=np.median([read(q+side*o,1) for o in(-1.,0.,1.)],axis=0); fill=lambda v: np.interp(s,s[seen],v[seen]); bed=grey_opening(percentile_filter(fill(bed),25,11),HUMP); soil=grey_opening(percentile_filter(fill(ground),50,7),HUMP); raised=grey_opening(((bed-soil>RAISED)|(k==1)&(bed>soil)).astype(int),9)>0; bed=np.where(raised,bed,soil); return q,s,k,bed,ground,seen,dug
+    bed=np.median([read(q+side*o,1) for o in(-1.,0.,1.)],axis=0); fill=lambda v: np.interp(s,s[seen],v[seen]); bed=grey_opening(percentile_filter(fill(bed),25,11),HUMP); soil=grey_opening(percentile_filter(fill(ground),50,7),HUMP); raised=grey_opening(((bed-soil>RAISED)|(k==1)&(bed>soil)).astype(int),9)>0; bed=np.where(raised,bed,soil); return q,s,k,bed,ground,seen,dug,raised
 def finish(one,other):
-    q,s,k,bed,ground,seen,dug=one; gap,at=cKDTree(other[0]).query(q); bed=np.where(gap<16,np.minimum(bed,other[3][at]),bed); z=gaussian_filter1d(eased(bed,2*STEEP),6); z+=gaussian_filter1d(np.where(seen,bed-z,0.).clip(0,1.),8)+LIFT
+    q,s,k,bed,ground,seen,dug,raised=one; gap,at=cKDTree(other[0]).query(q); bed=np.where(gap<16,np.minimum(bed,other[3][at]),bed); z=gaussian_filter1d(eased(bed,2*STEEP),6); z+=gaussian_filter1d(np.where(seen,bed-z,0.).clip(0,1.),8)+LIFT
+    side=np.gradient(q,axis=0); side=np.c_[side[:,1],-side[:,0]]/np.hypot(*side.T)[:,None]; over=np.max([floor(q+side*o) for o in(-1.5,0.,1.5)],axis=0)-z
+    cover=grey_closing(((over>COVER)|(k==2)).astype(int),15)>0; cover=grey_opening(cover.astype(int),5)>0
+    for step in(1,-1):
+        for i in range(len(q))[::step]:
+            if cover[max(0,min(len(q)-1,i-step))] and -.1<over[i]: cover[i]=True
+    cover|=k==2; far_in=maximum_filter1d(cover.astype(int),13)>0; z+=gaussian_filter1d(maximum_filter1d(np.where(far_in|raised,0.,(over+LIFT-.05).clip(0,1.)),9),4); k=np.where(cover,2,np.where(k==2,0,k)); dug=cover
     k=np.where(k==2,2,np.where((z-LIFT-ground>HIGH)&~dug,1,0)); k=np.where((k==0)&(grey_opening((k!=1).astype(int),5)==0),1,k)
     xy=shapely.LineString(q).simplify(.05); keep=np.zeros(len(s),bool); keep[[int(np.hypot(*(q-c).T).argmin()) for c in shapely.get_coordinates(xy)]]=True; keep[::10]=True; keep[-1]=True; keep|=np.r_[False,k[1:]!=k[:-1]]; return q[keep],z[keep],k[keep],ground[keep]
 def eased(z,rise):
@@ -79,3 +85,9 @@ def build(z,table,on,clock,spot):
         mine=[v[1] for v in seen.values() if title(v[0])==name]; c=np.mean(mine,0); rings=[r for r in plates if np.hypot(*(r.mean(0)-c))<75 and min(shapely.LineString(l[0]).distance(shapely.Polygon(r)) for l in lines)<4]; k=int(np.hypot(*(south[0]-c).T).argmin())
         stations.append({"name":name,"at":[round(float(v),1) for v in c],"under":bool(south[2][k]==2),"platforms":[{"at":deci(r),"z":round(float(south[1][int(np.hypot(*(south[0]-r.mean(0)).T).argmin())])+STEP,2)} for r in rings],"own":[i for i,r in halls if np.hypot(*(r.mean(0)-c))<90]})
     return {"routes":["1"],"signs":list(names),"stops":[[round(float(spot[i][1][0]),1),round(float(spot[i][1][1]),1),title(spot[i][0]),spot[i][2]] for i in halts],"paths":[{"at":deci(p),"z":np.diff(np.round(h*100).astype(int),prepend=0).tolist(),"low":np.diff(np.round(g*10).astype(int),prepend=0).tolist(),"up":edge(k==1),"under":edge(k==2)} for p,h,k,g in lines],"runs":[list(r) for r in runs],"trips":out,"edges":[edge_of(i) for i in halts],"stations":stations}
+@functools.lru_cache(1)
+def beds(): return shapely.STRtree([shapely.LineString(p).buffer(BED) for _,p,k,_ in ways() if k!=2])
+def bed(x0,y0,n):
+    hit=beds(); mask=np.zeros((n,n),np.uint8)
+    for k in hit.query(shapely.box(x0,y0,x0+n,y0+n),predicate="intersects"): cv2.fillPoly(mask,[np.round((np.asarray(hit.geometries[k].exterior.coords)-[x0,y0])*16).astype(np.int32)],1,shift=4)
+    return mask>0
