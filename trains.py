@@ -1,8 +1,8 @@
 import collections,cv2,functools,heapq,json,math,numpy as np,shapely,shapely.affinity,shapely.ops
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter1d,grey_closing,grey_opening,maximum_filter1d,percentile_filter
-from land import CHUNK,HERE,PAD,heights,local
-LINE="Confederation Line"; REPO=HERE.parents[2]; WEST,EAST=-3110.,3760.; FROM,TO="Tunney's Pasture","Tremblay"; NEAR=30.; STEEP=.05; LIFT=.3; HUMP=31; ROOF=3; HIGH=1.2; RAISED=2.; STEP=.35; COVER=.9; BED=4.5; RAMP=70.; EDGE=1.44; LONG=51.; TITLES={"UOTTAWA":"uOttawa","PARLIAMENT / PARLEMENT":"Parliament","TUNNEY'S PASTURE":"Tunney's Pasture"}
+from land import CHUNK,DATA,HERE,PAD,heights,local
+LINE="Confederation Line"; WEST,EAST=-3110.,3760.; FROM,TO="Tunney's Pasture","Tremblay"; NEAR=30.; STEEP=.05; LIFT=.3; HUMP=31; ROOF=3; HIGH=1.2; RAISED=2.; STEP=.35; COVER=.9; BED=4.5; RAMP=70.; EDGE=1.44; LONG=51.; TITLES={"UOTTAWA":"uOttawa","PARLIAMENT / PARLEMENT":"Parliament","TUNNEY'S PASTURE":"Tunney's Pasture"}
 def read(p,which):
     out=[]
     for x,y in p:
@@ -12,7 +12,7 @@ def floor(p): return read(p,0)
 def along(p): return np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]
 def ways():
     out=[]
-    for e in json.loads((REPO/"data/rail.json").read_text())["elements"]:
+    for e in json.loads((DATA/"rail.json").read_text())["elements"]:
         t=e.get("tags",{})
         if t.get("railway")=="light_rail" and LINE in t.get("name","") and "geometry" in e: out.append((e["nodes"],np.array(local([[g["lon"],g["lat"]] for g in e["geometry"]])),ROOF if t.get("tunnel")=="building_passage" else 1 if t.get("bridge") not in(None,"no") else 2 if t.get("tunnel")=="yes" else 0,500. if t.get("service") else 0.))
     return out
@@ -102,7 +102,11 @@ def build(z,table,on,clock,spot):
     return {"routes":["1"],"signs":list(names),"stops":[[round(float(spot[i][1][0]),1),round(float(spot[i][1][1]),1),title(spot[i][0]),spot[i][2]] for i in halts],"paths":[{"at":deci(p),"z":np.diff(np.round(h*100).astype(int),prepend=0).tolist(),"low":np.diff(np.round(g*10).astype(int),prepend=0).tolist(),"up":edge(k==1),"under":edge(k==2)} for p,h,k,g in lines],"runs":[list(r) for r in runs],"trips":out,"edges":[edge_of(i) for i in halts],"stations":stations}
 @functools.lru_cache(1)
 def beds(): return shapely.STRtree([shapely.LineString(p).buffer(BED) for _,p,k,_ in ways() if k!=2])
-def bed(x0,y0,n):
-    hit=beds(); mask=np.zeros((n,n),np.uint8)
-    for k in hit.query(shapely.box(x0,y0,x0+n,y0+n),predicate="intersects"): cv2.fillPoly(mask,[np.round((np.asarray(hit.geometries[k].exterior.coords)-[x0,y0])*16).astype(np.int32)],1,shift=4)
+@functools.lru_cache(1)
+def kept(): return shapely.STRtree([*beds().geometries,*(shapely.Polygon(r).buffer(1.) for r in platforms()[0])])
+def drawn(tree,x0,y0,n):
+    mask=np.zeros((n,n),np.uint8)
+    for k in tree.query(shapely.box(x0,y0,x0+n,y0+n),predicate="intersects"): cv2.fillPoly(mask,[np.round((np.asarray(tree.geometries[k].exterior.coords)-[x0,y0])*16).astype(np.int32)],1,shift=4)
     return mask>0
+def bed(x0,y0,n): return drawn(beds(),x0,y0,n)
+def clear(x0,y0,n): return drawn(kept(),x0,y0,n)

@@ -13,6 +13,7 @@ GAITS = {  # metres a stride, share on the ground, when each hoof lands, how hig
     "trot": dict(stride=2.55, duty=0.40, lands={"heel_l": 0.0, "hoof_r": 0.0, "heel_r": 0.5, "hoof_l": 0.5}, lift=(0.24, 0.17), sink=-0.012, bob=0.030, beats=2, late=0.45, neck=13, nod=1.2, tail=(20, 62)),
 }
 GALLOP, SEAT, HANDS, STIRRUP = 3.96, np.array([0.13, 1.70, 0.0]), np.array([0.50, 1.93, 0.075]), np.array([0.20, 1.10, 0.425])
+EYE = np.array([1.642, 1.800, 0.089])
 wave = lambda p: np.sin(2 * np.pi * p)
 smooth = lambda u: u * u * (3 - 2 * u)
 
@@ -92,6 +93,11 @@ def sheet(skin):
         a0 = rng.uniform(0, w); long = h * (0.99 if rng.random() < 0.35 else rng.uniform(0.55, 0.97)); lean, bend = rng.normal(0, 14), rng.normal(0, 10); g = int(rng.uniform(14, 36)); pts = [(a0 + lean * t + bend * np.sin(3 * t), t * long) for t in np.linspace(0, 1, 9)]; q.line(pts, fill=(g + 3, g, g, 255), width=int(rng.choice([2, 3, 4, 5])))
     out.paste(hair, (x, y)); return out
 
+def pieces(n, tri):
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    e = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]]]); return connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)), directed=False)
+
 class Parts:
     def __init__(self, body, weights, tri): self.v, self.uv, self.t, self.w, self.base, self.bw, self.bt = [body], [], [tri], [weights], len(body), weights, body[tri]; self.n = len(body)
     def add(self, v, uv, t, w): self.v.append(np.asarray(v, float)); self.uv.append(uv); self.t.append(np.asarray(t) + self.n); self.w.append(w); self.n += len(v)
@@ -108,17 +114,18 @@ class Parts:
     def round(self, along, angles, offset, tilt=lambda x: 0.0, axis=1.32):
         """A piece of cloth or leather laid on the barrel: x along, angle from the spine down each side, metres off the skin."""
         X, A = np.meshgrid(along, np.radians(angles), indexing="ij"); d = np.stack([np.zeros_like(X), np.cos(A), np.sin(A)], -1); o = np.stack([X + np.vectorize(tilt)(np.abs(A)), np.full_like(X, axis), np.zeros_like(X)], -1); far = self.shot(o.reshape(-1, 3), d.reshape(-1, 3)).reshape(X.shape)
+        skin = far.copy()
         for _ in range(2): far[1:-1] = (far[:-2] + 2 * far[1:-1] + far[2:]) / 4; far[:, 1:-1] = (far[:, :-2] + 2 * far[:, 1:-1] + far[:, 2:]) / 4
-        return o + d * (far + offset(X, np.degrees(A)))[..., None]
+        far = np.maximum(far, skin); return o + d * (far + offset(X, np.degrees(A)))[..., None]
 
 def one(names, n):
     w = np.zeros((n, len(NAMES))); [w.__setitem__((slice(None), AT[k]), s) for k, s in names.items()]; return w
 
 def dressed(horse):
     r = horse.r; body, w = r["shapes"][0], r["weights"]; p = Parts(body, w, r["tri"]); seat = one({"spine": 1.0}, 1)[0]; stiff = lambda v, k=0.75: p.near(v.reshape(-1, 3)) * (1 - k) + seat * k; ease = lambda e, a, b: smooth(np.clip((e - a) / (b - a), 0, 1))
-    cloth = p.round(np.linspace(-0.37, 0.42, 17), np.linspace(-104, 104, 31), lambda x, a: 0.016 + 0 * x, lambda a: 0.02 * a); p.grid(cloth.transpose(1, 0, 2), "cloth", weights=stiff(cloth.transpose(1, 0, 2), 0.4))
+    cloth = p.round(np.linspace(-0.37, 0.42, 17), np.linspace(-104, 104, 31), lambda x, a: 0.017 + 0.014 * (1 - ease(np.abs(a), 14, 34)), lambda a: 0.02 * a); p.grid(cloth.transpose(1, 0, 2), "cloth", weights=stiff(cloth.transpose(1, 0, 2), 0.4))
     def leather(x, a):
-        u = (x + 0.24) / 0.54; top = 1 - ease(np.abs(a), 16, 42); return 0.024 + 0.012 * (1 - ease(np.abs(a), 60, 88)) + top * (0.030 + 0.050 * ease(u, 0.55, 0.0) ** 1.5 + 0.058 * ease(u, 0.70, 1.0) ** 1.4)
+        u = (x + 0.24) / 0.54; top = 1 - ease(np.abs(a), 16, 42); return 0.026 + 0.012 * (1 - ease(np.abs(a), 60, 88)) + top * (0.030 + 0.050 * ease(u, 0.55, 0.0) ** 1.5 + 0.058 * ease(u, 0.70, 1.0) ** 1.4)
     saddle = p.round(np.linspace(-0.24, 0.30, 19), np.linspace(-88, 88, 35), leather, lambda a: 0.05 * np.sin(min(a, 1.6))); edge = saddle.copy(); p.grid(saddle.transpose(1, 0, 2), "leather", weights=stiff(saddle.transpose(1, 0, 2)))
     skin = lambda x, a: 0.012 + 0 * x
     for row in (0, -1): rim = np.stack([saddle[row], (p.round(np.array([-0.24, 0.30]), np.linspace(-88, 88, 35), skin, lambda a: 0.05 * np.sin(min(a, 1.6))))[row]]); p.grid(rim, "leather", weights=stiff(rim))
@@ -140,22 +147,26 @@ def dressed(horse):
         hand = HANDS * [1, 1, s]; u = np.linspace(0, 1, 15); run = bit + (hand - bit) * u[:, None]; run[:, 1] -= 0.10 * np.sin(np.pi * u); run[:, 2] += s * 0.11 * np.sin(np.pi * u) ** 0.7; v = np.stack([run + [0, k, 0] for k in (-0.0095, 0.0095)], 1); share = np.repeat(u, 2); rein = one({"head": 1.0}, 30) * (1 - share)[:, None] + seat * share[:, None]; p.grid(v, "strap", weights=rein)
     # mane, forelock and tail: soft cards of painted strands
     rng = np.random.default_rng(3); crest = []
-    for x in np.linspace(0.52, 1.40, 40): k = (np.abs(body[:, 0] - x) < 0.05) & (np.abs(body[:, 2]) < 0.06) & (w[:, AT["head"]] < 0.95); crest.append([x, body[k, 1].max() if k.any() else np.nan, 0])
+    for x in np.linspace(0.52, 1.37, 40): k = (np.abs(body[:, 0] - x) < 0.05) & (np.abs(body[:, 2]) < 0.06) & (w[:, AT["head"]] < 0.6); crest.append([x, body[k, 1].max() if k.any() else np.nan, 0])
     crest = np.array(crest); ok = ~np.isnan(crest[:, 1]); crest[:, 1] = np.interp(crest[:, 0], crest[ok, 0], crest[ok, 1]); crest[1:-1, 1] = (crest[:-2, 1] + crest[1:-1, 1] + crest[2:, 1]) / 3
     def lock(v, u0, wide, weights=None): r0, c0 = v.shape[:2]; U, V = np.meshgrid(np.linspace(u0, u0 + wide, c0), np.linspace(0, 1, r0)); i = np.arange((r0 - 1) * (c0 - 1)); a = i // (c0 - 1) * c0 + i % (c0 - 1); q = v.reshape(-1, 3); p.add(q, at("hair", U, V).reshape(-1, 2), np.concatenate([np.stack([a, a + 1, a + c0], 1), np.stack([a + 1, a + c0 + 1, a + c0], 1)]), p.near(q) if weights is None else weights)
     slope = np.gradient(crest[:, 1], crest[:, 0])
     for layer in range(3):
         for k in range(0, 37, 2):
-            c = crest[min(39, k + layer % 2)]; m = slope[k]; back = np.array([-1, -m, 0]) / np.hypot(1, m); down = np.array([m, -1, 0]) / np.hypot(1, m); fall = (0.24 + 0.05 * np.sin(k * 0.4)) * (1 - 0.13 * layer) * rng.uniform(0.9, 1.1); u = np.linspace(0, 1, 7); s = 1; mid = c + np.outer(u * fall, down * 0.75 + [0, -0.35, 0]) + np.outer(0.10 * u ** 1.4 * 0.7, back)
+            c = crest[min(39, k + layer % 2)]; m = slope[k]; thin = 1 - 0.55 * ease(k, 28, 38); back = np.array([-1, -m, 0]) / np.hypot(1, m); down = np.array([m, -1, 0]) / np.hypot(1, m); fall = (0.24 + 0.05 * np.sin(k * 0.4)) * (1 - 0.13 * layer) * rng.uniform(0.9, 1.1); u = np.linspace(0, 1, 7); s = 1; mid = c + np.outer(u * fall, down * 0.75 + [0, -0.35, 0]) + np.outer(0.10 * u ** 1.4 * 0.7, back)
             z0 = 0.018 + 0.012 * layer; high = np.interp(mid[:, 1], np.sort(body[:, 1])[::60], np.sort(body[:, 1])[::60]); wide = []
             for q in mid: near = (np.abs(body[:, 0] - q[0]) < 0.05) & (np.abs(body[:, 1] - q[1]) < 0.05); wide.append(body[near, 2].max() if near.any() else 0.05)
-            wide = np.maximum.accumulate(np.array(wide)); wide[0] = -0.02; wide[1] = max(wide[1], 0.035); out = wide + z0 * np.minimum(1, u * 4) + rng.uniform(0, 0.01); v = np.stack([np.c_[mid[:, 0] + e * 0.062 * (1 - 0.25 * u), mid[:, 1] + e * 0.062 * m * (1 - u), out] for e in (-1, 1)], 1); lock(v, rng.uniform(0, 0.72), 0.27)
+            wide = np.maximum.accumulate(np.array(wide)); wide[0] = -0.02; wide[1] = max(wide[1], 0.035); out = wide + z0 * np.minimum(1, u * 4) + rng.uniform(0, 0.01); v = np.stack([np.c_[mid[:, 0] + e * 0.062 * thin * (1 - 0.25 * u), mid[:, 1] + e * 0.062 * thin * m * (1 - u), out] for e in (-1, 1)], 1); lock(v, rng.uniform(0, 0.72), 0.27)
     brow = np.linspace(0.0, 0.26, 6); lay = p.shot(np.stack([core(q) for q in brow]), np.repeat(over[None], 6, 0))
     for k in range(5): e = (k - 2) * 0.022; u = np.linspace(0, 1, 6); mid = np.stack([core(q) for q in brow * rng.uniform(0.8, 1.0)]) + over * (lay + 0.008 + 0.012 * np.sin(np.pi * u))[:, None]; v = np.stack([mid + side * (e * (1 + u[:, None] * 0.7) + q * 0.028 * (1 - 0.5 * u[:, None])) for q in (-1, 1)], 1); lock(v, rng.uniform(0, 0.8), 0.18, one({"head": 1.0}, 12))
     dock, brush, end = horse.p["tail"], horse.p["brush"], horse.ends["brush"]; way = (end - dock) / np.linalg.norm(end - dock); a_tail = np.cross(way, side)
     for k in range(22):
         a = k * 2.4; ring = 0.026 if k < 11 else 0.04; long_ = rng.uniform(0.92, 1.12) * (1 if k < 13 else 0.84); u = np.linspace(0, 1, 9); swell = np.sin(np.pi * np.clip(u * 0.85 + 0.12, 0, 1)) ** 0.8; out = (a_tail * np.cos(a) + side * np.sin(a) * 0.85); mid = dock + np.outer(u * long_, way) + np.outer(ring * (0.6 + 1.5 * swell), out); across = side * np.cos(a) * 0.9 - a_tail * np.sin(a); v = np.stack([mid + across * (q * 0.055 * (0.5 + 0.9 * swell))[:, None] for q in (-1, 1)], 1); share = np.clip((np.repeat(u, 2) * long_ - 0.30) / 0.3, 0, 1); lock(v, rng.uniform(0, 0.76), 0.24, one({"brush": 1.0}, 18) * smooth(share)[:, None] + one({"tail": 1.0}, 18) * (1 - smooth(share))[:, None])
-    uv = np.concatenate([r["uv"] * [1024 / 1536, 1.0], *p.uv]); return np.concatenate(p.v), uv, np.concatenate(p.t), np.concatenate(p.w)
+    coat = r["uv"].copy(); side_of = np.abs(body[:, 2]); ball = (w[:, AT["head"]] > 0.99) & (np.linalg.norm(np.c_[body[:, :2], side_of] - EYE, axis=1) < 0.036); _, piece = pieces(len(body), r["tri"])
+    for k in np.unique(piece[ball]):  # the eyeballs point at the tongue in the maker's sheet; they get its dark eye instead
+        own = piece == k
+        if own.sum() < 700 and np.linalg.norm(np.c_[body[own, :2], side_of[own]].mean(0) - EYE) < 0.03: coat[own] = (np.array([527, 326]) + (body[own, :2] - body[own, :2].mean(0)) * [1, -1] / 0.03 * 20) / 1024
+    uv = np.concatenate([coat * [1024 / 1536, 1.0], *p.uv]); return np.concatenate(p.v), uv, np.concatenate(p.t), np.concatenate(p.w)
 
 def normals(v, t):
     n = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); out = np.zeros_like(v); _, same = np.unique(np.round(v, 4), axis=0, return_inverse=True); same = same.reshape(-1); acc = np.zeros((same.max() + 1, 3))
