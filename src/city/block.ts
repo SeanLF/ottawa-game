@@ -92,7 +92,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   land.renderOrder = 2;
   land.geometry.setIndex(LEVELS[0]);
   group.add(land);
-  const { grove, low } = plants({ i, j, n, ground: G, group }, T, floats(d.bush ?? ""), born, G[0], maskMap.image, S, d.shrubs, d.scatter, d.signs);
+  const { grove, low } = plants({ i, j, n, ground: G, group }, T, floats(d.bush ?? ""), born, G[0], maskMap.image, S, d.shrubs, d.scatter, ground.filter((k) => !late[W[k + 7]] && [1, 5].includes(kindOf(W[k + 7]))).map((k) => ({ line: W.subarray(k, k + 4), top: W[k + 5], civic: kindOf(W[k + 7]) === 5 })));
   const posts: Block["posts"] = [];
   for (let k = 0; k < T.length; k += 6) posts.push({ x: T[k], y: T[k + 1], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5, skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]) });
   const walls = () => {
