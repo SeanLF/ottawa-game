@@ -87,7 +87,7 @@ const seats: z.ZodType<Seats> = z.looseObject({ rows: z.record(text, z.looseObje
 const furniture: z.ZodType<Stock> = z.looseObject({ pack: text, signals: z.looseObject({
   poles: z.array(z.tuple([number, number, z.int().min(0), number.optional()])), beams: z.array(z.tuple([z.int().min(0), number, number])), heads: z.array(z.tuple([z.int().min(0), number, number, number, number, z.int().min(0), flag, flag])),
 }).refine(({ poles, beams, heads }) => [...beams, ...heads].every(([pole]) => pole in poles), "a traffic light hangs on a pole that does not exist") });
-const beyond: z.ZodType<Index> = z.looseObject({ ground: z.array(z.tuple([number, z.int().positive()])), photo: z.array(z.tuple([number, text])), houses: z.int().min(0), sectors: z.array(z.tuple([number, number, number, number, number, number, z.int().min(0), z.int().min(0), z.array(z.int().min(0))])) }).refine((d) => d.sectors.every(([, , , , , , start, count]) => start + count <= d.houses), "a sector holds houses that do not exist");
+const beyond: z.ZodType<Index> = z.looseObject({ ground: z.array(z.tuple([number, z.int().positive()])), photo: z.array(z.tuple([number, text])), canopy: z.tuple([number, text]), houses: z.int().min(0), sectors: z.array(z.tuple([number, number, number, number, number, number, z.int().min(0), z.int().min(0), z.array(z.int().min(0))])) }).refine((d) => d.sectors.every(([, , , , , , start, count]) => start + count <= d.houses), "a sector holds houses that do not exist");
 
 const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/tile\/-?\d+\/-?\d+$/, tile],
