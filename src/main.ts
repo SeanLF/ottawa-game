@@ -4,6 +4,7 @@ import { ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, R
 import { bar, beam, deckAt, decks, finish, house, quad, roofMaterial, shell, span, wallDepth, wallMaterial } from "./buildings";
 import { chrome } from "./chrome";
 import { landmarks } from "./landmarks";
+import { showFronts } from "./design/fronts";
 import { plants, showPlants } from "./plants";
 import { sky } from "./sky";
 import { showStreet, street as furnish } from "./street";
@@ -104,6 +105,15 @@ const plant = async (i, j) => {
     const u = THREE.MathUtils.clamp((x - x0) / 2, 0, n - 1.001), v = THREE.MathUtils.clamp((y - y0) / 2, 0, n - 1.001), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * n + a;
     return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + n] * (1 - p) + G[o + n + 1] * p) * q;
   });
+  tile.fronts = { group: null, walls: () => {
+    const list = [];
+    for (let k = 0; k < W.length; k += 8) {
+      const [ax, ay, bx, by, from, to, base, b] = W.subarray(k, k + 8);
+      if (marks.own.has(d.own[b]) || kept.has(d.own[b])) continue;
+      list.push({ ax, ay, bx, by, from, to, base, ground: height((ax + bx) / 2, (ay + by) / 2) ?? base, seed: seed(b) });
+    }
+    return list;
+  } };
   scene.add(tile.group);
   image(`/air/${i}/${j}`, true).then((t) => { tile.air.value = t; tile.haveAir.value = 1; }, () => {});
   return tile;
@@ -291,10 +301,11 @@ renderer.setAnimationLoop((now) => {
     grow();
     marks.show();
     ui.tick();
+    const budget = { left: 1 };
     for (const [k, t] of tiles) {
       const far = Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y);
       if (far > FORGET) drop(k, t);
-      else { showPlants(t, far); showStreet(t, me.x, me.y); }
+      else { showPlants(t, far); showStreet(t, me.x, me.y); showFronts(t, me.x, me.y, solid, budget); }
     }
   }
   renderer.render(scene, camera);

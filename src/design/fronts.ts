@@ -1,0 +1,110 @@
+import * as THREE from "three";
+import { CELL, HALF, lots, patch, uni } from "../core";
+import { read } from "./catalog";
+import { compose, type Placed, type Wall } from "./compose";
+import { H, shape, W } from "./parts";
+import told from "./styles.json";
+
+const styles = told.map(read);
+const leaf = (() => {
+  const c = document.createElement("canvas"), g = c.getContext("2d"), r = lots(33);
+  if (!g) throw new Error("no canvas");
+  c.width = c.height = 256;
+  for (let k = 0; k < 46; k += 1) {
+    const a = r() * 6.283, d = Math.sqrt(r()) * 104, l = 110 + r() * 140, w = 9 + r() * 8;
+    g.save();
+    g.translate(128 + Math.cos(a) * d, 128 + Math.sin(a) * d);
+    g.rotate(a + (r() - 0.5) * 1.6);
+    g.fillStyle = `rgb(${l},${l},${l})`;
+    g.beginPath();
+    g.moveTo(-w * 1.7, 0);
+    g.quadraticCurveTo(0, -w, w * 1.9, 0);
+    g.quadraticCurveTo(0, w, -w * 1.7, 0);
+    g.fill();
+    g.restore();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 4;
+  return t;
+})();
+const head = "attribute float slot; attribute vec4 kind; varying float vSlot; varying vec4 vKind; varying vec2 vUvB; varying vec3 vIn; varying vec3 vRay;";
+const body = `
+vSlot = slot; vKind = kind; vUvB = uv; vec2 place = vec2(instanceMatrix[3].x, -instanceMatrix[3].z); float come = smoothstep(0.35, 0.95, dreamAt(place)); transformed.z *= come; if (come < 0.01) transformed *= 0.0;
+if (slot > 2.5 && slot < 3.5) transformed.x += 0.03 * sin(uT * 1.6 + position.x * 4.0 + place.x);
+vIn = transformed; vec3 wide1 = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), 1.0); vec3 out1 = (instanceMatrix * vec4(transformed, 1.0)).xyz - uMe.xzy * vec3(1.0, 1.0, -1.0); vRay = vec3(dot(normalize(instanceMatrix[0].xyz), out1), dot(vec3(0.0, 1.0, 0.0), out1), dot(normalize(instanceMatrix[2].xyz), out1)) / wide1;`;
+const tones = `
+varying float vSlot; varying vec4 vKind; varying vec2 vUvB; varying vec3 vIn; varying vec3 vRay; uniform sampler2D leafs;
+vec3 wood1(float k) { return k < 0.5 ? vec3(0.52, 0.30, 0.13) : k < 1.5 ? vec3(0.40, 0.20, 0.10) : k < 2.5 ? vec3(0.58, 0.44, 0.27) : k < 3.5 ? vec3(0.36, 0.33, 0.29) : k < 4.5 ? vec3(0.115, 0.092, 0.075) : vec3(0.33, 0.085, 0.05); }
+vec3 cloth1(float k) { return k < 0.5 ? vec3(0.62, 0.36, 0.07) : k < 1.5 ? vec3(0.50, 0.15, 0.08) : k < 2.5 ? vec3(0.07, 0.20, 0.13) : k < 3.5 ? vec3(0.70, 0.62, 0.46) : k < 4.5 ? vec3(0.06, 0.24, 0.25) : vec3(0.26, 0.10, 0.18); }
+vec3 room1(vec3 p, vec3 ray, float seed, float shop, out float lit) {
+  vec3 d = normalize(ray); d += vec3(equal(d, vec3(0.0))) * 1e-4; float deep = shop > 0.5 ? 6.0 : 4.2; vec3 lo = vec3(-1.8, 0.0, -deep), hi = vec3(1.8, 3.05, 0.9), t = (mix(lo, hi, step(0.0, d)) - p) / d; float s = min(t.x, min(t.y, t.z)); vec3 q = p + d * s; float dim = 0.55 + 0.45 * hash1(seed);
+  vec3 warm = mix(vec3(0.62, 0.45, 0.28), vec3(0.72, 0.62, 0.48), hash1(seed + 3.0)), c;
+  if (s == t.y) c = d.y < 0.0 ? vec3(0.33, 0.20, 0.10) * (0.8 + 0.3 * step(0.5, fract(q.x * 3.0))) : warm * 1.15 + vec3(1.2, 0.85, 0.45) * exp(-4.0 * length(q.xz - vec2(0.4, -1.6)));
+  else {
+    vec2 w = s == t.x ? q.zy : q.xy; c = warm * (0.6 + 0.25 * w.y / 3.0);
+    vec2 g = vec2(w.x * 2.2, w.y * 2.4), id = floor(g), f = fract(g); float shelf = step(0.66, hash2(vec2(floor(seed * 3.0), s == t.x ? 1.0 : 2.0)) + shop * 0.35);
+    if (shelf > 0.5 && w.y > 0.25 && w.y < 2.2) { float tall = 0.35 + 0.5 * hash2(id + seed); vec3 thing = mix(vec3(0.42, 0.24, 0.13), vec3(0.58, 0.46, 0.30), hash2(id * 1.7 + seed)); thing = mix(thing, hash1(seed + 5.0) < 0.5 ? vec3(0.20, 0.30, 0.22) : vec3(0.46, 0.17, 0.10), step(0.78, hash2(id + 9.0))); c = f.y < 0.09 ? vec3(0.22, 0.13, 0.07) : f.y < 0.09 + tall && f.x > 0.12 && f.x < 0.9 ? thing : c * 0.55; }
+    else if (hash2(id + seed * 2.0) > 0.86 && f.x > 0.15 && f.x < 0.85 && f.y > 0.2 && f.y < 0.8) c = mix(vec3(0.20, 0.32, 0.36), vec3(0.70, 0.42, 0.20), hash2(id * 3.0));
+  }
+  lit = dim * (0.35 + 0.65 * exp(0.22 * q.z)); return c;
+}`;
+const front = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 }), "front", head, body, tones, {
+  color_fragment: `float seedF = vKind.z; vec3 wood = wood1(vKind.x) * (0.86 + 0.28 * hash1(seedF)), glowF = vec3(0.0); float roughF = 0.8;
+if (vSlot < 1.5 || vSlot > 7.5) { float fine = 1.0 - smoothstep(0.01, 0.05, fwidth(vUvB.y)), grain = noise2(vUvB * vec2(1.6, 22.0) + seedF) * 0.6 + noise2(vUvB * vec2(5.0, 90.0) + seedF) * 0.4 * fine; vec3 c = vSlot > 7.5 ? mix(wood, vec3(0.42, 0.30, 0.18), 0.55) : vSlot > 0.5 ? wood * 1.12 : wood * 0.92; if (vSlot > 0.5 && vSlot < 1.5) c *= 0.88 + 0.24 * hash1(floor(vUvB.y / 0.15) + seedF); diffuseColor.rgb = c * (0.66 + 0.5 * grain); }
+else if (vSlot < 2.5) { float litF, shopF = step(0.5, vKind.w); vec3 inF = room1(vIn, vRay, seedF, shopF, litF); diffuseColor.rgb = inF * 0.12; glowF = inF * litF * (0.55 + 0.35 * shopF); roughF = 0.04; }
+else if (vSlot < 3.5) { vec4 lf = texture2D(leafs, vUvB); if (lf.a < 0.45) discard; float n1 = noise2(vIn.xy * 2.3 + seedF); vec3 g1 = mix(vec3(0.075, 0.15, 0.04), vec3(0.26, 0.36, 0.10), n1); diffuseColor.rgb = g1 * (0.5 + 1.0 * lf.g); float fl = step(0.80, noise2(vIn.xy * 7.0 + seedF * 3.0)) * step(0.55, hash1(floor(seedF))); vec3 petal = hash1(seedF + 2.0) < 0.4 ? vec3(0.72, 0.60, 0.50) : hash1(seedF + 2.0) < 0.7 ? vec3(0.60, 0.17, 0.12) : vec3(0.66, 0.42, 0.08); diffuseColor.rgb = mix(diffuseColor.rgb, petal, fl * 0.85); glowF = diffuseColor.rgb * 0.12; roughF = 0.9; }
+else if (vSlot < 4.5) { float band = step(0.5, fract(vUvB.x / 0.6)); vec3 c = cloth1(vKind.y); diffuseColor.rgb = mix(c, hash1(seedF + 7.0) < 0.5 ? vec3(0.68, 0.61, 0.48) : c * 0.86, band) * (0.9 + 0.12 * noise2(vUvB * 40.0)); glowF = diffuseColor.rgb * 0.10; roughF = 0.95; }
+else if (vSlot < 5.5) diffuseColor.rgb = vec3(0.62, 0.55, 0.44) * (0.9 + 0.2 * noise2(vUvB * 5.0));
+else if (vSlot < 6.5) { diffuseColor.rgb = vec3(0.9, 0.7, 0.4); glowF = vec3(1.2, 0.75, 0.32); }
+else { vec2 g2 = vIn.xz * 9.0; float id2 = hash2(floor(g2) + floor(seedF)); vec3 a2 = hash1(floor(vIn.x * 2.56 + 9.0) + seedF) < 0.35 ? vec3(0.55, 0.13, 0.05) : hash1(floor(vIn.x * 2.56 + 9.0) + seedF) < 0.65 ? vec3(0.62, 0.40, 0.07) : vec3(0.20, 0.32, 0.08); vec2 f2 = fract(g2) - 0.5; float round1 = 1.0 - smoothstep(0.32, 0.5, length(f2)); diffuseColor.rgb = vIn.y > 0.64 ? mix(vec3(0.05), a2 * (0.75 + 0.5 * id2), round1) : wood1(2.0) * (0.7 + 0.4 * noise2(vUvB * vec2(2.0, 30.0))); }`,
+  roughnessmap_fragment: "roughnessFactor = roughF;",
+  emissivemap_fragment: "totalEmissiveRadiance = glowF;",
+}, { leafs: { value: leaf } });
+const shade = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), "frontDepth", head, body, "varying float vSlot; varying vec2 vUvB; uniform sampler2D leafs;", { map_fragment: "if (vSlot > 2.5 && vSlot < 3.5 && texture2D(leafs, vUvB).a < 0.45) discard;" }, { leafs: { value: leaf } });
+
+export interface Fronted { i: number; j: number; group: THREE.Group; fronts?: { walls: () => Wall[]; group: THREE.Group | null } }
+const low = (h: number) => (h < 13.2 ? h : 13.2 + (h - 13.2) * 0.2);
+const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => boolean) => {
+  const heap = new Map<string, Placed[]>(), group = new THREE.Group();
+  for (const wall of walls) {
+    const style = styles[Math.floor(wall.seed * 13.7) % styles.length], to = low(wall.to), from = low(wall.from), first = wall.seed;
+    for (const p of compose(style, { ...wall, from, to }, blocked)) {
+      const key = `${p.part}|${p.plants ? 1 : 0}`;
+      (p as Placed & { style: typeof style; mark: number }).style = style;
+      (p as Placed & { mark: number }).mark = first;
+      heap.set(key, [...(heap.get(key) ?? []), p]);
+    }
+  }
+  const at = new THREE.Object3D();
+  for (const [key, list] of heap) {
+    const [part, plants] = key.split("|"), g = shape(part as Placed["part"], plants === "1"), own = new THREE.InstancedBufferGeometry();
+    own.index = g.index;
+    Object.assign(own.attributes, g.attributes);
+    const kind = new Float32Array(list.length * 4), m = new THREE.InstancedMesh(own, front, list.length);
+    list.forEach((p, k) => {
+      const { style, mark } = p as Placed & { style: (typeof styles)[number]; mark: number }, own1 = (mark * 7.31) % 1;
+      at.position.set(p.x, p.z, -p.y);
+      at.rotation.y = p.turn;
+      at.scale.set(p.wide / W, part === "Eave" ? 1 : p.tall / H, part === "Eave" ? p.tall : 1);
+      at.updateMatrix();
+      m.setMatrixAt(k, at.matrix);
+      kind.set([own1 < 0.72 ? style.timber : Math.floor(own1 * 60) % 6, own1 < 0.6 ? style.cloth : Math.floor(own1 * 90) % 6, p.seed, part === "Shopfront" || part === "Arcade" ? 1 : 0], k * 4);
+    });
+    own.setAttribute("kind", new THREE.InstancedBufferAttribute(kind, 4));
+    m.customDepthMaterial = shade;
+    m.castShadow = m.receiveShadow = true;
+    m.computeBoundingSphere();
+    group.add(m);
+  }
+  tile.group.add(group);
+  return group;
+};
+const SHOW = 190, HIDE = 260;
+export const showFronts = (tile: Fronted, x: number, y: number, blocked: (x: number, y: number) => boolean, budget: { left: number }) => {
+  const f = tile.fronts;
+  if (!f) return;
+  const far = Math.hypot(tile.i * CELL + HALF - x, tile.j * CELL + HALF - y), on = uni.uWave.value.z > 1;
+  if (!f.group && on && far < SHOW && budget.left > 0) { budget.left -= 1; f.group = raise(tile, f.walls(), blocked); }
+  else if (f.group && far > HIDE) { for (const m of f.group.children) (m as THREE.InstancedMesh).dispose(); tile.group.remove(f.group); f.group = null; }
+  if (f.group) f.group.visible = on;
+};
