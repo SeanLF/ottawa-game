@@ -3,9 +3,11 @@
 <meta charset="utf-8">
 <title>Ottawa</title>
 <meta name="viewport" content="width=device-width, viewport-fit=cover">
+<script>document.documentElement.style.cssText = localStorage.getItem("veil") ?? "";</script>
 <body>
 <canvas id="view"></canvas>
+<div id="veil"></div>
 <div id="ui"></div>
-<script type="module" src="/src/main.ts"></script>
+<script type="module" src="/src/chrome/start.ts"></script>
 </body>
 </html>

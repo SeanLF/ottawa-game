@@ -9,10 +9,10 @@ interface Tile { i: number; j: number; group: THREE.Group; street?: { near: THRE
 type Height = (x: number, y: number) => number;
 const PIECE = ["lamp_street", "bench", "hoop", "bin", "bollard", "bollard", "fountain", "stop", "bollard", "", "bollard", "bench"];
 const SKIP = new Set([4, 5, 8, 9]), NEAR = 70, FAR = 330;
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+export const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const glow = new Set(["sheet", "glow"]);
-const melt = async (url: string) => {
-  const { scene } = await loader.loadAsync(url), parts: THREE.BufferGeometry[] = [];
+export const fuse = (scene: THREE.Object3D) => {
+  const parts: THREE.BufferGeometry[] = [];
   scene.updateMatrixWorld(true);
   scene.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
@@ -32,6 +32,7 @@ const melt = async (url: string) => {
   });
   return mergeGeometries(parts);
 };
+const melt = async (url: string) => fuse((await loader.loadAsync(url)).scene);
 const kit = new Map<string, Promise<[THREE.BufferGeometry, THREE.BufferGeometry]>>();
 const piece = (name: string) => {
   const had = kit.get(name);
@@ -40,7 +41,7 @@ const piece = (name: string) => {
   kit.set(name, made);
   return made;
 };
-const paint = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }), "piece", "", "", "", { emissivemap_fragment: "totalEmissiveRadiance += vColor.rgb * step(0.55, min(vColor.r, min(vColor.g, vColor.b))) * vec3(2.6, 1.7, 0.85) * uNight;" });
+export const paint = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }), "piece", "", "", "", { emissivemap_fragment: "totalEmissiveRadiance += vColor.rgb * step(0.55, min(vColor.r, min(vColor.g, vColor.b))) * vec3(2.6, 1.7, 0.85) * uNight;" });
 const pool = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12, uniforms: { uNight: uni.uNight }, vertexShader: "varying vec2 p; void main() { p = position.xz; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }", fragmentShader: "uniform float uNight; varying vec2 p; void main() { float r = 1.0 - min(1.0, length(p) * 2.0); gl_FragColor = vec4(vec3(1.0, 0.63, 0.30) * r * r * 0.46 * uNight, 1.0); }" }), disc = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 const laneMaterial = patch(new THREE.MeshStandardMaterial({ roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "lane", "attribute vec4 way; varying vec4 vWay; varying vec2 vAt; varying float vDream;", "vWay = way; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying vec4 vWay; varying vec2 vAt; varying float vDream; float glaze = 0.9;${slush}`, {
   color_fragment: `float side = abs(vWay.x) * vWay.y, lat = vWay.x * vWay.y, soft = fwidth(side) + 0.004, rim = vWay.y - side, along = vWay.z, own = mod(vWay.w + 0.01, 2.0) > 0.9 ? 1.0 : 0.0, cross = smoothstep(1.6, 2.4, vWay.w + 0.5 - own);
