@@ -124,7 +124,7 @@ def build(day):
 building=threading.Lock()
 @functools.lru_cache(2)
 def kept(day):
-    f=HERE/f"cache/buses7_{day}.json"
+    f=HERE/f"cache/buses9_{day}.json"
     with building:
         if not f.exists(): k=HERE/f"cache/tmp_buses_{os.getpid()}"; k.write_text(json.dumps(build(day)[0],separators=(",",":"))); os.replace(k,f)
     return f.read_bytes()
