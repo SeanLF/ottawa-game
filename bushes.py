@@ -25,6 +25,8 @@ LEAF=(2.197,3.967,-4.161,-15.058,7.774,2.47,1.41,13.241)
 def greens(photo,n,pad):
     small=lambda a: cv2.resize(a,(CELL,CELL),interpolation=cv2.INTER_AREA); p=np.flipud(cv2.imdecode(np.frombuffer(photo,np.uint8),cv2.IMREAD_COLOR)).astype(np.float32); m,g=small(p),p.mean(-1); s=m.sum(-1)+6; sd=np.sqrt(np.maximum(small(g*g)-small(g)**2,0))/(s/3)
     G,B,L=m[...,1]/s-1/3,m[...,0]/s-1/3,np.log(s/300); f=np.dstack([np.ones_like(G),G*30,B*30,L,G*30*L,B*30*L,sd*5,L*L])@np.array(LEAF,np.float32); return cv2.copyMakeBorder((1/(1+np.exp(-np.clip(f,-20,20)))).astype(np.float32),pad,pad,pad,pad,cv2.BORDER_REPLICATE)[:n,:n]
+def scatter(bush,x0,y0):
+    b=np.asarray(bush,float).reshape(-1,4); out=np.stack([(b[:,0]-x0)*2,(b[:,1]-y0)*2,b[:,3]*128],1); return base64.b64encode(np.clip(out,0,255).astype(np.uint8).tobytes()).decode()
 def turf(H,tight,photo):
     n=H.shape[0]; m=((gaussian_filter(greens(photo,n,(n-CELL)//2),.7)>.66)&(H<2.6)&~tight).astype(np.uint8); m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3))),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))); parts,info=cv2.connectedComponentsWithStats(m)[1:3]; return (m>0)&(info[:,4][parts]>18)
 def plant(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo):
