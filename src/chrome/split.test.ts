@@ -24,7 +24,7 @@ test("nothing wraps and nothing crosses the gap", () => {
 });
 test("a row that is too short is entered on its nearest key", () => {
   assert.equal(walk("left", "z", down), "space");
-  assert.equal(walk("right", "enter", down), ".");
+  assert.equal(walk("right", "-", down), "l");
 });
 test("a diagonal changes the row first, so up and right from the left space bar is b", () => {
   assert.equal(walk("left", "space", [1, 1]), "b");

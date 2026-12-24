@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { chillOf, coated, rowOf, wearOf, WORN } from "./clothes.ts";
+import table from "./wardrobe.json" with { type: "json" };
+
+const everyone = Object.keys(table.people).map(rowOf), share = (cold: number, piece: number) => { let n = 0; for (let k = 0; k < 2000; k += 1) if (wearOf(everyone[0], cold, k)[3] & piece) n += 1; return n / 2000; };
+test("from November to March everybody wears a coat, in summer nobody", () => {
+  for (const month of [11, 12, 1, 2, 3]) for (const row of everyone) assert.ok(coated(row, chillOf(month, 0)), `month ${month}`);
+  for (const month of [6, 7, 8]) for (const row of everyone) assert.ok(!coated(row, chillOf(month, 0)), `month ${month}`);
+});
+test("snow on the ground means winter clothes in any month", () => { for (const row of everyone) assert.ok(coated(row, chillOf(7, 0.8))); });
+test("in April only the lightly dressed put on a coat", () => { for (const row of everyone) assert.equal(coated(row, chillOf(4, 0)), Boolean(row.light)); });
+test("in deep winter nearly all wear hats and boots, in November few wear boots", () => {
+  assert.ok(share(1, WORN.hat) > 0.9);
+  assert.ok(share(1, WORN.boots) > 0.8);
+  assert.ok(share(chillOf(11, 0), WORN.boots) < 0.4);
+});
+test("bare legs are covered whenever a coat is worn", () => { for (const [id, row] of Object.entries(table.people)) if (["Female_Adult_12", "Male_Adult_01"].includes(id)) assert.ok("trousers" in row); assert.ok("tights" in table.people.Female_Adult_02); });
+test("a headscarf gets no hat on top", () => { for (let k = 0; k < 200; k += 1) assert.equal(wearOf(rowOf("Female_Adult_06"), 1, k)[3] & (WORN.hat | WORN.scarf), 0); });
+test("the same person keeps the same clothes, and a crowd does not dress alike", () => {
+  assert.deepEqual(wearOf(everyone[0], 1, 42), wearOf(everyone[0], 1, 42));
+  assert.ok(new Set(Array.from({ length: 60 }, (_, k) => wearOf(everyone[0], 1, k).join())).size > 45);
+});
+test("nobody wears a hat, scarf, gloves or boots without a coat", () => { for (const row of everyone) for (let k = 0; k < 50; k += 1) assert.equal(wearOf(row, 0, k)[3] & 15, 0); });

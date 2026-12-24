@@ -1,3 +1,4 @@
+import { aside } from "../news";
 import type { Asked, Change, City } from "./records";
 import type { Fate } from "./outbox";
 import { evolve, nothing } from "./records";
@@ -10,7 +11,7 @@ export const live = {
   get: (): City => city,
   on: (f: (now: City, old: City, whole: boolean) => void) => { ears.add(f); return () => { ears.delete(f); }; },
   follow: (): void => {
-    const line = new EventSource("/city/news");
+    const line = new EventSource(aside("/city/news", location));
     line.addEventListener("city", (e) => take(JSON.parse(e.data) as City, true));
     line.addEventListener("change", (e) => { const c = JSON.parse(e.data) as Change; if (c.kind in city) take(evolve(city, c)); });
     line.addEventListener("error", () => { if (line.readyState === CLOSED) setTimeout(live.follow, AGAIN); });
