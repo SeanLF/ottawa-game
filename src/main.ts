@@ -1,5 +1,6 @@
 // @ts-nocheck
 import * as THREE from "three";
+import { farFrom, worth } from "./reach";
 import { around, clearOf, offBoxes, offPosts } from "./room";
 import { drain, lifts, ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, REACH, still, sunWay, uni, fresh } from "./core";
 import { bar, beam, finish, house, quad, roofMaterial, roofOf, shell, wallDepth, wallMaterial } from "./buildings";
@@ -193,16 +194,13 @@ const drop = (key, tile) => {
 
 const busy = new Map(), sour = new Map();
 let built = 0;
-const cost = (i, j) => {
-  const dx = i * CELL + HALF - (trip ? trip.x : me.x + vx * 1.6), dy = j * CELL + HALF - (trip ? trip.y : me.y + vy * 1.6), far = Math.hypot(dx, dy) || 1;
-  return far * (1.15 - 0.55 * (dx * Math.cos(me.look) + dy * Math.sin(me.look)) / far);
-};
+const cost = (i, j) => worth(i * CELL + HALF, j * CELL + HALF, { x: me.x, y: me.y, vx, vy, look: me.look }, trip, REACH, FORGET);
 const grow = () => {
   if (busy.size >= (tiles.size < 9 ? 9 : 5)) return;
   const hx = trip ? trip.x : me.x, hy = trip ? trip.y : me.y, here = [Math.floor(hx / CELL), Math.floor(hy / CELL)], edge = new Map();
   for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) edge.set(name(here[0] + a, here[1] + b), [here[0] + a, here[1] + b]);
   for (const t of tiles.values()) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) edge.set(name(t.i + a, t.j + b), [t.i + a, t.j + b]);
-  let best = null, least = REACH;
+  let best = null, least = Infinity;
   for (const [key, c] of edge) {
     if (tiles.has(key) || busy.has(key) || (sour.get(key) ?? 0) > performance.now()) continue;
     const v = cost(...c);
@@ -461,7 +459,7 @@ renderer.setAnimationLoop((now) => {
     nearby = 0;
     for (const [k, t] of tiles) {
       const far = Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y);
-      if (far > FORGET) drop(k, t);
+      if (farFrom(t.i * CELL + HALF, t.j * CELL + HALF, me, trip) > FORGET) drop(k, t);
       else { if (far < 170 && t.fine < 1024) aerial(t, 1024); const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2]; if (t.land.geometry.index !== fine) t.land.geometry.setIndex(fine); showPlants(t, far); showStreet(t, me.x, me.y); signs(t, me.x, me.y, walls.covers); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
     }
   }
