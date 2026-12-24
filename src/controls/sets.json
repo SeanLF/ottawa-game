@@ -1,0 +1,35 @@
+{
+  "base": {
+    "controls": [
+      { "action": "walk", "is": "stick", "says": "Walk", "keyboard": ["KeyW:+y", "KeyA:-x", "KeyS:-y", "KeyD:+x"], "gamepad": ["Gamepad_Left2D"] },
+      { "action": "look", "is": "stick", "says": "Look around", "keyboard": ["ArrowLeft:-x", "ArrowUp:+y", "ArrowDown:-y", "ArrowRight:+x"], "gamepad": ["Gamepad_Right2D"] },
+      { "action": "hurry", "is": "hold", "says": "Go faster", "keyboard": ["ShiftLeft", "ShiftRight"], "gamepad": ["Gamepad_LeftThumbstick"] },
+      { "action": "jump", "is": "press", "says": "Hop", "keyboard": ["Space"], "gamepad": ["Gamepad_FaceButton_Bottom"] },
+      { "action": "rise", "is": "hold", "says": "Go up", "keyboard": ["Space"], "gamepad": ["Gamepad_RightTriggerAxis"] },
+      { "action": "sink", "is": "hold", "says": "Go down", "keyboard": ["KeyC"], "gamepad": ["Gamepad_LeftTriggerAxis"] },
+      { "action": "swap", "is": "press", "says": "Today or solarpunk", "keyboard": ["KeyT"], "gamepad": ["Gamepad_DPad_Up"] },
+      { "action": "search", "is": "press", "says": "Search", "keyboard": ["/"], "gamepad": [] },
+      { "action": "map", "is": "press", "says": "Large map", "keyboard": ["KeyM"], "gamepad": ["Gamepad_Special_Left", "Touchpad"] },
+      { "action": "closer", "is": "press", "says": "Zoom the map in", "keyboard": ["+", "="], "gamepad": [] },
+      { "action": "wider", "is": "press", "says": "Zoom the map out", "keyboard": ["-"], "gamepad": [] },
+      { "action": "earlier", "is": "press", "says": "Earlier in the day", "keyboard": ["["], "gamepad": [] },
+      { "action": "later", "is": "press", "says": "Later in the day", "keyboard": ["]"], "gamepad": ["Gamepad_DPad_Right"] },
+      { "action": "season", "is": "press", "says": "Next season", "keyboard": ["KeyY"], "gamepad": [] },
+      { "action": "stats", "is": "press", "says": "Statistics", "keyboard": ["F3", "KeyN"], "gamepad": ["Gamepad_DPad_Left"] },
+      { "action": "help", "is": "press", "says": "Controls", "keyboard": ["KeyH", "F1", "?"], "gamepad": ["Gamepad_Special_Right"] },
+      { "action": "close", "is": "press", "says": "Close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] },
+      { "action": "use", "is": "press", "says": "Use", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"], "hidden": true },
+      { "action": "board", "is": "press", "says": "Get on or off", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"], "hidden": true }
+    ]
+  },
+  "map": {
+    "controls": [
+      { "action": "pan", "is": "stick", "says": "Move", "keyboard": [], "gamepad": ["Gamepad_Left2D"] },
+      { "action": "choose", "is": "press", "says": "Go there", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] },
+      { "action": "home", "is": "press", "says": "Back to me", "keyboard": ["KeyB"], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "closer", "is": "press", "says": "Zoom in", "keyboard": ["+", "="], "gamepad": ["Gamepad_DPad_Up"] },
+      { "action": "wider", "is": "press", "says": "Zoom out", "keyboard": ["-"], "gamepad": ["Gamepad_DPad_Down"] }
+    ]
+  },
+  "sheet": { "only": ["help", "close"], "controls": [] }
+}

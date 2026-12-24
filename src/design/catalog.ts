@@ -22,7 +22,7 @@ export const parts = {
   Seat: module("window with a wide bench below it and a planter at its side; ground row only"),
 } as const;
 export type PartName = keyof typeof parts;
-const schema = defineSchema((s) => ({
+export const schema = defineSchema((s) => ({
   spec: s.object({ root: s.string(), elements: s.record(s.object({ type: s.ref("catalog.components"), props: s.propsOf("catalog.components"), children: s.array(s.string()) })) }),
   catalog: s.object({ components: s.map({ props: s.zod(), description: s.string() }) }),
 }));
