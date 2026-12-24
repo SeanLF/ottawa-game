@@ -4,8 +4,10 @@ import { ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, R
 import { bar, beam, deckAt, decks, finish, house, quad, roofMaterial, shell, span, wallDepth, wallMaterial } from "./buildings";
 import { chrome } from "./chrome";
 import { landmarks } from "./landmarks";
+import { showFronts } from "./design/fronts";
 import { plants, showPlants } from "./plants";
 import { sky } from "./sky";
+import { stats } from "./stats";
 import { showStreet, street as furnish } from "./street";
 
 const canvas = document.querySelector("#view");
@@ -22,7 +24,7 @@ const { sun } = sky(renderer, scene);
 const groundMaterial = (tile, mask) => patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "ground", "varying vec2 vAt; varying vec2 vUv1; uniform vec2 corner;", "vAt = vec2(position.x, -position.z); vUv1 = (vAt - corner) / 128.0;", "varying vec2 vAt; varying vec2 vUv1; uniform sampler2D air; uniform sampler2D mask; uniform float haveAir;", {
   color_fragment: `
 vec3 m = texture2D(mask, vUv1).rgb; float wob = (fbm(vAt * 0.45) - 0.5) * 0.9, way1 = (m.r - 0.502) * 15.94 + wob * 0.35, apron = (m.g - 0.502) * 15.94 + wob, wetd = (m.b - 0.502) * 15.94, wet = smoothstep(-0.12, 0.12, wetd + wob * 0.4), dr = dreamAt(vAt);
-vec3 real = mix(vec3(0.16), texture2D(air, vUv1).rgb, haveAir); float green = smoothstep(0.004, 0.03, real.g - max(real.r, real.b) * 0.99); float grey = dot(real, vec3(0.35, 0.45, 0.2)); real = mix(real, grey * vec3(1.03, 1.0, 0.95), 0.75 * (1.0 - green)); real = pow(real, vec3(0.72)) * 0.75;
+vec3 real = mix(vec3(0.16), texture2D(air, vUv1).rgb, haveAir); float green = smoothstep(0.004, 0.03, real.g - max(real.r, real.b) * 0.99); float grey = dot(real, vec3(0.35, 0.45, 0.2)); real = mix(real, grey * vec3(1.03, 1.0, 0.95), 0.75 * (1.0 - green)); real = pow(real, vec3(0.72)) * 0.78 * vec3(1.10, 1.0, 0.84);
 vec2 sett = vAt * vec2(6.0, 4.2); sett.x += 0.5 * mod(floor(sett.y), 2.0); vec2 sf = fract(sett); float soft = fwidth(sett.x) + 0.02, near = 1.0 - smoothstep(0.15, 0.6, soft);
 float joint = 1.0 - box1(0.06, 0.94, sf.x, soft) * box1(0.08, 0.92, sf.y, soft), one = hash2(floor(sett));
 vec3 stone = mix(vec3(0.36, 0.29, 0.23), vec3(0.50, 0.42, 0.34), mix(0.5, one, near)) * (0.85 + 0.3 * fbm(vAt * 0.35)); stone = mix(stone, vec3(0.13, 0.15, 0.06), joint * 0.75 * near);
@@ -104,6 +106,15 @@ const plant = async (i, j) => {
     const u = THREE.MathUtils.clamp((x - x0) / 2, 0, n - 1.001), v = THREE.MathUtils.clamp((y - y0) / 2, 0, n - 1.001), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * n + a;
     return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + n] * (1 - p) + G[o + n + 1] * p) * q;
   });
+  tile.fronts = { group: null, walls: () => {
+    const list = [];
+    for (let k = 0; k < W.length; k += 8) {
+      const [ax, ay, bx, by, from, to, base, b] = W.subarray(k, k + 8);
+      if (marks.own.has(d.own[b]) || kept.has(d.own[b])) continue;
+      list.push({ ax, ay, bx, by, from, to, base, ground: height((ax + bx) / 2, (ay + by) / 2) ?? base, seed: seed(b) });
+    }
+    return list;
+  } };
   scene.add(tile.group);
   image(`/air/${i}/${j}`, true).then((t) => { tile.air.value = t; tile.haveAir.value = 1; }, () => {});
   return tile;
@@ -116,6 +127,7 @@ const drop = (key, tile) => {
 };
 
 const busy = new Map(), sour = new Map();
+let built = 0;
 const cost = (i, j) => {
   const dx = i * CELL + HALF - (trip ? trip.x : me.x + vx * 1.6), dy = j * CELL + HALF - (trip ? trip.y : me.y + vy * 1.6), far = Math.hypot(dx, dy) || 1;
   return far * (1.15 - 0.55 * (dx * Math.cos(me.look) + dy * Math.sin(me.look)) / far);
@@ -134,7 +146,8 @@ const grow = () => {
   if (!best) return;
   const [key, c] = best;
   busy.set(key, 1);
-  plant(...c).then((t) => tiles.set(key, t), (e) => { console.warn("piece failed", key, String(e)); sour.set(key, performance.now() + 6000); }).finally(() => busy.delete(key));
+  const from = performance.now();
+  plant(...c).then((t) => { built = performance.now() - from; tiles.set(key, t); }, (e) => { console.warn("piece failed", key, String(e)); sour.set(key, performance.now() + 6000); }).finally(() => busy.delete(key));
   grow();
 };
 
@@ -231,7 +244,9 @@ fetch("/rides").then((r) => r.json()).then((l) => l.forEach(photo));
 const ui = chrome({ me, still, tiles, busy, decks, paints, go, clearSpot, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
 let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, was = false, eye = null, slow = 0, count = 0, clock = 0, awake = 0;
 const start = performance.now();
+const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, photos: paints.size, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
 renderer.setAnimationLoop((now) => {
+  nerd.begin();
   const dt = Math.min(0.05, (now - before) / 1000), raw = now - before;
   before = now;
   uni.uT.value = (now - start) / 1000;
@@ -291,13 +306,15 @@ renderer.setAnimationLoop((now) => {
     grow();
     marks.show();
     ui.tick();
+    const budget = { left: 1 };
     for (const [k, t] of tiles) {
       const far = Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y);
       if (far > FORGET) drop(k, t);
-      else { showPlants(t, far); showStreet(t, me.x, me.y); }
+      else { showPlants(t, far); showStreet(t, me.x, me.y); showFronts(t, me.x, me.y, solid, budget); }
     }
   }
   renderer.render(scene, camera);
+  nerd.end();
   clock += dt;
   count += 1;
   slow += raw;
