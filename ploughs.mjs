@@ -3,9 +3,10 @@ import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
 import { BoxGeometry, Color, CylinderGeometry, Euler, ExtrudeGeometry, IcosahedronGeometry, Matrix4, Quaternion, Shape, Vector3 } from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { slim, writer } from "./glb.mjs";
-const [rides] = process.argv.slice(2);
+const [rides, set = "machines"] = process.argv.slice(2);
 await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder }), write = writer(io, true);
 const KIND = { plain: 0, glass: 64, beacon: 96, paint: 128, lamp: 191, brake: 255 }, STEEL = "#8d959a", BLACK = "#17191b", BLADE = "#e2a21c", SAFETY = "#ff5a12", SNOW = "#eef3f8", SALT = "#9a8d78";
@@ -20,11 +21,12 @@ const heap = () => {
   return { at, up, tone, index, add };
 };
 const put = (x, y, z, rx = 0, ry = 0, rz = 0, size = 1) => new Matrix4().compose(new Vector3(x, y, z), new Quaternion().setFromEuler(new Euler(rx, ry, rz)), typeof size === "number" ? new Vector3(size, size, size) : new Vector3(...size));
-const box = (x, y, z) => new BoxGeometry(x, y, z), rod = (r, long, sides = 8) => new CylinderGeometry(r, r, long, sides);
+let coarse = false;
+const box = (x, y, z) => new BoxGeometry(x, y, z), soft = (x, y, z, r = 0.08, n = 3) => (coarse && r < 0.2 ? box(x, y, z) : new RoundedBoxGeometry(x, y, z, coarse ? 1 : n, r)), rod = (r, long, sides = 8) => new CylinderGeometry(r, r, long, coarse ? Math.min(sides, r > 0.15 ? 10 : 4) : sides);
 const between = (a, b) => { const p = new Vector3(...a), q = new Vector3(...b), way = q.clone().sub(p); return { long: way.length(), m: new Matrix4().compose(p.add(q).multiplyScalar(0.5), new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), way.normalize()), new Vector3(1, 1, 1)) }; };
 const bar = (h, a, b, r, colour, kind = KIND.plain) => { const { long, m } = between(a, b); h.add(rod(r, long), colour, kind, m); };
 const across = (points, wide) => { const s = new Shape(); points.forEach(([z, y], k) => { if (k) s.lineTo(-z, y); else s.moveTo(-z, y); }); return new ExtrudeGeometry(s, { depth: wide, bevelEnabled: false, curveSegments: 1 }).translate(0, 0, -wide / 2).rotateY(Math.PI / 2); };
-const lump = (seed, detail = 1) => { const round = new IcosahedronGeometry(1, detail); round.deleteAttribute("uv"); round.deleteAttribute("normal"); const g = mergeVertices(round), P = g.attributes.position; for (let k = 0; k < P.count; k += 1) { const [x, y, z] = [P.getX(k), P.getY(k), P.getZ(k)], f = 1 + 0.16 * Math.sin(x * 5.1 + seed) * Math.cos(z * 4.3 + seed * 2) + 0.1 * Math.sin(y * 7 + seed * 3); P.setXYZ(k, x * f, y * f, z * f); } g.computeVertexNormals(); return g; };
+const lump = (seed, detail = 1) => { const round = new IcosahedronGeometry(1, coarse ? 0 : detail); round.deleteAttribute("uv"); round.deleteAttribute("normal"); const g = mergeVertices(round), P = g.attributes.position; for (let k = 0; k < P.count; k += 1) { const [x, y, z] = [P.getX(k), P.getY(k), P.getZ(k)], f = 1 + 0.16 * Math.sin(x * 5.1 + seed) * Math.cos(z * 4.3 + seed * 2) + 0.1 * Math.sin(y * 7 + seed * 3); P.setXYZ(k, x * f, y * f, z * f); } g.computeVertexNormals(); return g; };
 const load = async (file) => { const p = (await io.read(`${rides}/${file}.glb`)).getRoot().listMeshes()[0].listPrimitives()[0], I = p.getIndices(), get = (name) => { const a = p.getAttribute(name), out = []; for (let k = 0; k < a.getCount(); k += 1) out.push(a.getElement(k, [])); return out; }; return { at: get("POSITION"), up: get("NORMAL"), tone: get("COLOR_0"), index: Array.from({ length: I.getCount() }, (_, k) => I.getScalar(k)) }; };
 const islands = (at, index) => {
   const key = (p) => p.map((v) => Math.round(v * 500)).join(), weld = new Map(), of = at.map((p, k) => { const t = key(p); if (!weld.has(t)) weld.set(t, k); return weld.get(t); }), up = at.map((_, k) => k), root = (k) => { while (up[k] !== k) k = up[k] = up[up[k]]; return k; };
@@ -38,7 +40,7 @@ const cab = async (h) => {
   t.at.forEach((p, k) => { const [r, , , a] = t.tone[k], white = a < 0.05 && r > 0.6 && p[1] > 0.9 && p[2] > 1.9, lamp = a > 0.7; h.at.push(...p); h.up.push(...t.up[k]); h.tone.push(...(white ? [255, 255, 255, KIND.paint] : [...t.tone[k].slice(0, 3).map((v) => Math.round(v * 255)), Math.round(a * 255)])); if (white && lamp) h.tone[h.tone.length - 1] = KIND.lamp; });
   for (let k = 0; k < t.index.length; k += 3) if (!cargo(t.index[k])) h.index.push(...[0, 1, 2].map((q) => base + t.index[k + q]));
 };
-const blade = (h, { wide, tall, turn, z, y = 0.08 }) => {
+const blade = (h, { wide, tall, turn, z, y = 0.08, flags = true }) => {
   const outer = [], inner = [], own = put(0, y, z, 0, turn, 0), r = tall * 0.72;
   for (let k = 0; k <= 7; k += 1) { const a = 2.42 + k / 7 * 1.72; outer.push([Math.cos(a) * r + r * 0.62, Math.sin(a) * r + r * 0.86]); inner.push([Math.cos(a) * (r + 0.06) + r * 0.62, Math.sin(a) * (r + 0.06) + r * 0.86]); }
   const face = across([...outer, ...inner.reverse()], wide), add = (g, c, m = new Matrix4(), kind = KIND.plain) => h.add(g, c, kind, own.clone().multiply(m));
@@ -46,13 +48,64 @@ const blade = (h, { wide, tall, turn, z, y = 0.08 }) => {
   add(box(wide, 0.16, 0.05), BLACK, put(0, 0.05, 0.03, 0.35));
   for (let k = 0; k < 6; k += 1) add(across([[-r * 0.36, 0.12], [-r * 0.44, r * 0.9], [-r * 0.1, r * 1.5], [-r * 0.62, r * 1.1], [-r * 0.66, r * 0.4]], 0.05), BLADE, put((k / 5 - 0.5) * (wide - 0.3), 0, 0));
   add(rod(0.06, wide - 0.2), BLACK, put(0, r * 0.75, -r * 0.62, 0, 0, Math.PI / 2));
-  for (const s of [-1, 1]) { add(rod(0.018, 1.0, 5), SAFETY, put(s * (wide / 2 - 0.05), tall + 0.42, -0.08)); add(box(0.16, 0.12, 0.02), SAFETY, put(s * (wide / 2 - 0.05), tall + 0.86, -0.08)); }
-  for (let k = 0; k < 9; k += 1) { const u = k / 8, big = 0.2 + 0.2 * (1 - u) + 0.05 * Math.sin(k * 2.3); add(lump(k * 1.7), SNOW, put((0.5 - u) * wide * 0.98 - 0.05, big * 0.5, 0.24 + 0.05 * Math.sin(k * 3.1), k, k * 2, 0, [wide / 11, big, big * 0.95])); }
+  if (flags) for (const s of [-1, 1]) { add(rod(0.018, 1.0, 5), SAFETY, put(s * (wide / 2 - 0.05), tall + 0.42, -0.08)); add(box(0.16, 0.12, 0.02), SAFETY, put(s * (wide / 2 - 0.05), tall + 0.86, -0.08)); }
+  for (let k = 0; k < 9; k += 1) { const u = k / 8, big = 0.2 + 0.2 * (1 - u) + 0.05 * Math.sin(k * 2.3); add(lump(k * 1.7), SNOW, put((0.5 - u) * wide * 0.98 - 0.05, big * 0.5, 0.24 + 0.05 * Math.sin(k * 3.1), k, k * 2, 0, [wide / 11, big * Math.min(1, tall), big * 0.95 * Math.min(1, tall)])); }
   const end = new Vector3(-wide / 2, 0, 0).applyMatrix4(own);
-  for (let k = 0; k < 5; k += 1) h.add(lump(k * 2.9 + 1), SNOW, KIND.plain, put(end.x - 0.14 - k * 0.03, 0.12, end.z - 0.1 - k * 0.42, 0, k, 0, [0.3, 0.27 - k * 0.02, 0.34]));
+  for (let k = 0; k < 5; k += 1) h.add(lump(k * 2.9 + 1), SNOW, KIND.plain, put(end.x - 0.14 - k * 0.03, 0.12, end.z - 0.1 - k * 0.42, 0, k, 0, [0.3, 0.27 - k * 0.02, 0.34].map((v) => v * Math.min(1, tall * 0.95))));
 };
 const beacon = (h, lamps, x, y, z, r = 0.09) => { h.add(rod(r * 1.15, 0.05, 10), BLACK, KIND.plain, put(x, y, z)); h.add(rod(r, 0.17, 10), "#ff8a00", KIND.beacon, put(x, y + 0.1, z)); lamps.push([x, +(y + 0.1).toFixed(2), z]); };
 const chevrons = (h, x, y, z, wide, tall) => { h.add(box(wide, tall, 0.04), "#f2d21b", KIND.plain, put(x, y, z)); const n = Math.max(2, Math.round(wide / 0.32)); for (let k = 0; k < n; k += 1) { const s = Math.sign(k + 0.5 - n / 2), w = wide / n * 0.52, u = (k + 0.5) / n * wide - wide / 2, slant = s * tall * 0.35, shape = new Shape([[u - w / 2 - slant, -tall / 2], [u + w / 2 - slant, -tall / 2], [u + w / 2 + slant, tall / 2], [u - w / 2 + slant, tall / 2]].map(([a, b]) => ({ x: Math.max(-wide / 2, Math.min(wide / 2, a)), y: b }))); h.add(new ExtrudeGeometry(shape, { depth: 0.01, bevelEnabled: false }).rotateY(Math.PI), "#c81f14", KIND.plain, put(x, y, z - 0.02)); } };
+const tracks = (h, { gauge, wide, long, tall, z }) => {
+  const r = tall / 2, half = long / 2 - r, n = 22, loop = [];
+  for (let k = 0; k < n; k += 1) { const a = k / (n - 1) * Math.PI - Math.PI / 2, up = k < n / 2; loop.push([half + Math.cos(a) * r, r + Math.sin(a) * r]); if (up && k === n / 2 - 1) continue; }
+  const ring = [...loop, ...loop.map(([u, y]) => [-u, tall - y])];
+  for (const s of [-1, 1]) {
+    h.add(across(ring.map(([u, y]) => [u + z, y]), wide), "#1b1c1d", KIND.plain, put(s * gauge / 2, 0.01, 0));
+    const round = 2 * half * 2 + 2 * Math.PI * r, lugs = 30;
+    if (!coarse) for (let k = 0; k < lugs; k += 1) { let d = k / lugs * round, u, y, turn; if (d < 2 * half) { u = -half + d; y = 0; turn = 0; } else if ((d -= 2 * half) < Math.PI * r) { const a = d / r; u = half + Math.sin(a) * r; y = r - Math.cos(a) * r; turn = -a; } else if ((d -= Math.PI * r) < 2 * half) { u = half - d; y = tall; turn = Math.PI; } else { const a = (d - 2 * half) / r; u = -half - Math.sin(a) * r; y = r + Math.cos(a) * r; turn = Math.PI - a; } h.add(box(wide + 0.02, 0.035, 0.05), "#2b2d2f", KIND.plain, put(s * gauge / 2, y + 0.01, u + z, turn)); }
+    for (let k = 0; k < 4; k += 1) h.add(rod(k % 3 ? r * 0.5 : r * 0.74, wide + 0.03, 14), k % 3 ? "#6a7277" : "#d9850f", KIND.plain, put(s * gauge / 2, k % 3 ? r * 0.58 : r, z + (k / 3 - 0.5) * 2 * half, 0, 0, Math.PI / 2));
+  }
+};
+const pane = (h, a, b, c, d) => { const s = [a, b, c, d].map((p) => new Vector3(...p)), mid = s.reduce((v, p) => v.add(p), new Vector3()).multiplyScalar(0.25), out = s[1].clone().sub(s[0]).cross(s[3].clone().sub(s[0])).normalize(), g = new BoxGeometry(1, 1, 0.02), P = g.attributes.position; for (let k = 0; k < P.count; k += 1) { const x = P.getX(k) > 0, y = P.getY(k) > 0, z = P.getZ(k), at = s[y ? (x ? 2 : 3) : (x ? 1 : 0)].clone().addScaledVector(out, z); P.setXYZ(k, at.x, at.y, at.z); } g.computeVertexNormals(); h.add(g, "#1c2a33", KIND.glass); return mid; };
+const SMALL = {
+  tractor: async (h, lamps) => {
+    const Y = "#ffffff";
+    tracks(h, { gauge: 0.92, wide: 0.3, long: 2.25, tall: 0.62, z: -0.1 });
+    h.add(soft(0.72, 0.36, 2.3, 0.06), BLACK, KIND.plain, put(0, 0.5, -0.1));
+    h.add(soft(1.16, 0.5, 1.0, 0.09), Y, KIND.paint, put(0, 0.92, -0.62));
+    h.add(soft(1.16, 0.34, 1.02, 0.08), Y, KIND.paint, put(0, 0.82, 0.42));
+    h.add(soft(0.98, 0.5, 0.42, 0.07), Y, KIND.paint, put(0, 0.88, 1.02));
+    for (let k = 0; k < 5; k += 1) for (const s of [-1, 1]) h.add(box(0.02, 0.03, 0.62), BLACK, KIND.plain, put(s * 0.585, 0.8 + k * 0.06, -0.62));
+    const f = 0.9, b = -0.12, w = 0.55, top = 2.02, low = 0.98, tf = 0.72, tw = 0.5;
+    pane(h, [-w, low, f], [w, low, f], [tw, top, tf], [-tw, top, tf]); pane(h, [w, low, b], [-w, low, b], [-tw, top, b], [tw, top, b]);
+    pane(h, [w, low, f], [w, low, b], [tw, top, b], [tw, top, tf]); pane(h, [-w, low, b], [-w, low, f], [-tw, top, tf], [-tw, top, b]);
+    for (const s of [-1, 1]) { bar(h, [s * w, low - 0.05, f], [s * tw, top, tf], 0.035, BLACK); bar(h, [s * w, low - 0.05, b], [s * tw, top, b], 0.035, BLACK); bar(h, [s * w * 1.0, low + 0.42, (f + b) / 2 + 0.1], [s * tw * 1.02, top, (tf + b) / 2 + 0.1], 0.022, BLACK); bar(h, [s * w, low, f], [s * w, low, b], 0.03, BLACK); }
+    h.add(soft(1.14, 0.1, 1.02, 0.045), Y, KIND.paint, put(0, top + 0.05, 0.3));
+    h.add(soft(0.34, 0.5, 0.24, 0.09), "#ff7a1a", KIND.plain, put(0, 1.24, 0.22)); h.add(new IcosahedronGeometry(0.12, 2), "#c89a7c", KIND.plain, put(0, 1.62, 0.25)); h.add(new IcosahedronGeometry(0.135, 2), "#20344f", KIND.plain, put(0, 1.67, 0.23, 0, 0, 0, [1, 0.8, 1]));
+    for (const s of [-1, 1]) { bar(h, [s * 0.14, 1.34, 0.3], [s * 0.16, 1.18, 0.56], 0.045, "#ff7a1a"); h.add(rod(0.06, 0.05, 12), "#fff3d8", KIND.lamp, put(s * 0.4, top - 0.02, tf + 0.1, Math.PI / 2)); h.add(rod(0.065, 0.05, 12), "#fff3d8", KIND.lamp, put(s * 0.36, 1.0, 1.24, Math.PI / 2)); h.add(box(0.12, 0.08, 0.03), "#c00b06", KIND.brake, put(s * 0.45, 1.02, -1.13)); bar(h, [s * 0.56, 1.5, 0.82], [s * 0.76, 1.52, 0.9], 0.012, BLACK); h.add(box(0.03, 0.22, 0.13), BLACK, KIND.plain, put(s * 0.78, 1.5, 0.9)); }
+    h.add(new ExtrudeGeometry(new Shape([[-0.22, 0], [0.22, 0], [0.5, 0.52], [-0.5, 0.52]].map(([x, y]) => ({ x, y }))), { depth: 0.55, bevelEnabled: false }).translate(0, 0, -0.275), "#d8dcdc", KIND.plain, put(0, 0.86, -1.42));
+    h.add(lump(3, 2), "#8a7a62", KIND.plain, put(0, 1.36, -1.42, 0, 0, 0, [0.42, 0.13, 0.24])); h.add(rod(0.2, 0.03, 12), STEEL, KIND.plain, put(0, 0.36, -1.5)); h.add(rod(0.025, 0.5), BLACK, KIND.plain, put(0, 0.6, -1.5));
+    chevrons(h, 0, 0.72, -1.72, 0.7, 0.2); h.add(rod(0.03, 0.62), BLACK, KIND.plain, put(0.42, 1.3, -0.95)); beacon(h, lamps, 0, top + 0.13, 0.05, 0.075);
+    for (const s of [-1, 1]) bar(h, [s * 0.3, 0.46, 1.0], [s * 0.26, 0.4, 1.56], 0.045, BLADE);
+    blade(h, { wide: 1.52, tall: 0.66, turn: -0.4, z: 1.78, y: 0.04, flags: false });
+  },
+  sweeper: async (h) => {
+    const WOOD = ["#a8743f", "#b98549", "#96652f"], CREAM = "#f3ead6";
+    h.add(soft(1.02, 0.24, 1.86, 0.1), "#4a4f45", KIND.plain, put(0, 0.3, -0.1));
+    h.add(soft(1.1, 0.72, 1.78, 0.26, 5), "#ffffff", KIND.paint, put(0, 0.76, -0.12));
+    h.add(soft(1.0, 0.5, 1.0, 0.24, 5), CREAM, KIND.plain, put(0, 1.22, -0.3));
+    h.add(soft(0.86, 0.3, 0.05, 0.024), "#1c2a33", KIND.glass, put(0, 1.23, 0.2, -0.12)); for (const s of [-1, 1]) h.add(soft(0.03, 0.26, 0.62, 0.014), "#1c2a33", KIND.glass, put(s * 0.5, 1.23, -0.32));
+    for (const s of [-1, 1]) { for (let k = 0; k < 4; k += 1) h.add(box(0.03, 0.09, 1.16), WOOD[k % 3], KIND.plain, put(s * 0.55, 0.58 + k * 0.1, -0.14)); for (const z of [-0.72, 0.46]) { h.add(rod(0.2, 0.14, 18), "#24272a", KIND.plain, put(s * 0.46, 0.2, z, 0, 0, Math.PI / 2)); h.add(rod(0.1, 0.16, 12), CREAM, KIND.plain, put(s * 0.46, 0.2, z, 0, 0, Math.PI / 2)); } h.add(rod(0.05, 0.03, 14), "#fff0cc", KIND.lamp, put(s * 0.32, 0.86, 0.775, Math.PI / 2)); h.add(soft(0.18, 0.05, 0.03, 0.012), "#c0301c", KIND.brake, put(s * 0.34, 0.86, -1.015)); }
+    h.add(soft(0.78, 0.035, 0.78, 0.015), "#22384f", KIND.glass, put(0, 1.485, -0.3)); for (let k = 0; k < 3; k += 1) h.add(box(0.78, 0.008, 0.012), "#6f8796", KIND.plain, put(0, 1.507, -0.5 + k * 0.2));
+    bar(h, [-0.4, 0.95, -0.9], [-0.4, 2.15, -0.98], 0.012, "#6d5133"); const flag = new Shape([[0, 0], [0.34, -0.1], [0, -0.22]].map(([x, y]) => ({ x, y }))); h.add(new ExtrudeGeometry(flag, { depth: 0.012, bevelEnabled: false }).rotateY(Math.PI / 2), "#e2723a", KIND.plain, put(-0.4, 2.14, -0.98));
+    const own = put(0, 0.27, 1.12, 0, -0.22, 0), sides = coarse ? 8 : 44, core = (r0, r1, w) => { const s = new Shape(); for (let k = 0; k < sides; k += 1) { const a = k / sides * Math.PI * 2, r = k % 2 ? r0 : r1; if (k) s.lineTo(Math.cos(a) * r, Math.sin(a) * r); else s.moveTo(Math.cos(a) * r, Math.sin(a) * r); } return new ExtrudeGeometry(s, { depth: w, bevelEnabled: false }).translate(0, 0, -w / 2).rotateY(Math.PI / 2); };
+    for (let k = 0; k < 9; k += 1) h.add(core(0.235, 0.27, 0.135), k % 2 ? "#cf9a45" : "#b9713a", KIND.plain, own.clone().multiply(put((k / 8 - 0.5) * 1.12, 0, 0, k * 0.4)));
+    h.add(rod(0.05, 1.36, 8), "#4a4f45", KIND.plain, own.clone().multiply(put(0, 0, 0, 0, 0, Math.PI / 2)));
+    const hood = []; for (let k = 0; k <= 6; k += 1) { const a = 0.5 + k / 6 * 1.9; hood.push([Math.cos(a) * 0.33, Math.sin(a) * 0.33]); } h.add(across([...hood, ...hood.map(([u, y]) => [u * 0.92, y * 0.92]).reverse()], 1.3), CREAM, KIND.plain, own.clone());
+    for (const s of [-1, 1]) bar(h, [s * 0.36, 0.42, 0.7], [s * 0.5, 0.32, 1.1 - s * 0.1], 0.035, "#4a4f45");
+    for (let k = 0; k < 6; k += 1) h.add(lump(k * 2.3), SNOW, KIND.plain, put((k / 5 - 0.5) * 1.1 + 0.05, 0.07, 1.46 + (k / 5 - 0.5) * 0.26, k, k * 2, 0, [0.15, 0.09 + 0.03 * Math.sin(k * 2), 0.13]));
+  },
+};
 const MACHINES = {
   plough: async (h, lamps) => {
     await cab(h);
@@ -73,15 +126,22 @@ const MACHINES = {
     blade(h, { wide: 3.35, tall: 1.12, turn: -0.44, z: 5.0 });
   },
 };
-const rows = [];
-for (const [id, build] of Object.entries(MACHINES)) {
+const rows = [], WEIGH = [0.05, 0.05, 0.05, 0.6, 0.6, 0.6, 1.2];
+const cast = async (build) => {
   const h = heap(), lamps = [];
   await build(h, lamps);
-  const at = new Float32Array(h.at), up = new Float32Array(h.up), tone = new Uint8Array(h.tone), n = at.length / 3, low = [1e9, 1e9, 1e9], high = [-1e9, -1e9, -1e9], attr = new Float32Array(n * 7), used = new Set(h.index);
-  for (const k of used) for (let q = 0; q < 3; q += 1) { low[q] = Math.min(low[q], at[k * 3 + q]); high[q] = Math.max(high[q], at[k * 3 + q]); }
+  const at = new Float32Array(h.at), up = new Float32Array(h.up), tone = new Uint8Array(h.tone), n = at.length / 3, low = [1e9, 1e9, 1e9], high = [-1e9, -1e9, -1e9], attr = new Float32Array(n * 7);
+  for (const k of new Set(h.index)) for (let q = 0; q < 3; q += 1) { low[q] = Math.min(low[q], at[k * 3 + q]); high[q] = Math.max(high[q], at[k * 3 + q]); }
   for (let k = 0; k < n; k += 1) attr.set([up[k * 3], up[k * 3 + 1], up[k * 3 + 2], ...[0, 1, 2, 3].map((q) => tone[k * 4 + q] / 255)], k * 7);
-  const extra = { COLOR_0: ["VEC4", 4, Uint8Array, tone, true] }, index = new Uint32Array(h.index), weigh = [0.05, 0.05, 0.05, 0.6, 0.6, 0.6, 1.2], near = await write(`${rides}/${id}-near.glb`, at, up, extra, slim(index, at, attr, 7, weigh, 10500, 0.004)), far = await write(`${rides}/${id}-far.glb`, at, up, extra, slim(index, at, attr, 7, weigh, 2600, 0.05));
+  const index = new Uint32Array(h.index), save = (file, goal, error) => write(`${rides}/${file}.glb`, at, up, { COLOR_0: ["VEC4", 4, Uint8Array, tone, true] }, index.length <= goal * 3 ? index : slim(index, at, attr, 7, WEIGH, goal, error));
+  return { low, high, lamps, save };
+};
+for (const [id, build] of Object.entries({ machines: MACHINES, small: SMALL }[set])) {
+  const { low, high, lamps, save } = await cast(build), near = await save(`${id}-near`, set === "small" ? 12000 : 10500, 0.004);
+  coarse = set === "small";
+  const far = await (coarse ? (await cast(build)).save : save)(`${id}-far`, 2600, 0.05);
+  coarse = false;
   rows.push({ id, paints: true, long: +(high[2] - low[2]).toFixed(2), wide: +(high[0] - low[0]).toFixed(2), tall: +(high[1] - low[1]).toFixed(2), front: +high[2].toFixed(2), rear: +low[2].toFixed(2), lamps });
   console.log(id, "near", near, "far", far, rows.at(-1));
 }
-writeFileSync(`${rides}/machines.json`, JSON.stringify(rows));
+writeFileSync(`${rides}/${set}.json`, JSON.stringify(rows));

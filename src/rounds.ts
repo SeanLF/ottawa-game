@@ -1,0 +1,126 @@
+import * as THREE from "three";
+import { beacons } from "./beacons";
+import type { Terrain } from "./city/terrain";
+import { lots, me, uni } from "./core";
+import { garage, type Yard } from "./garage";
+import type { Machine } from "./plough";
+import { along, roadway } from "./roads";
+import { longest, out, type Round, speed, worth } from "./sweeping";
+import type { Box } from "./transit/sight";
+import rules from "./winter.json";
+
+interface Way { kind: number; ends: [number, number]; at: number[]; far: number[]; long: number; fits: boolean | null; done: number }
+interface Small extends Box { row: Round; kind: number; way: number; forth: boolean; s: number; face: number; wait: number; slot: number; paint: THREE.Color }
+export interface Around { land: Terrain; deck: (x: number, y: number) => number | null; people: () => { x: number; y: number }[]; sweep: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
+const GRID = 64, LOOK = 1.5, TURN = 1.3, NEAR = 32, TRAIL = 36, { reach, first, apart, crossing } = rules.beat;
+export const rounds = async (scene: THREE.Scene, raw: number[][], streets: number[][], { land, deck, people, sweep }: Around) => {
+  const list = await fetch("/models/rides/small.json").then((r) => { if (!r.ok) throw new Error(`small.json ${r.status}`); return r.json() as Promise<Machine[]>; }), rows: Round[] = rules.rounds, most = rows.reduce((a, r) => a + r.most, 0), yard: Yard = await garage(scene, list, most, true), flashes = beacons(scene, 8);
+  const chance = lots(Math.floor(Math.random() * 1e9) + 5), meets = new Map<number, number[]>(), near = new Map<string, Set<number>>(), out2: Small[] = [], place = new THREE.Matrix4(), ahead = new THREE.Vector3(), up = new THREE.Vector3(), left = new THREE.Vector3();
+  const ways: Way[] = raw.map(([kind, a, b, , ...at], k) => {
+    const far = [0];
+    for (let q = 2; q < at.length; q += 2) far.push(far[far.length - 1] + Math.hypot(at[q] - at[q - 2], at[q + 1] - at[q - 1]));
+    for (const e of [a, b]) meets.set(e, [...(meets.get(e) ?? []), k]);
+    const cell = `${Math.floor(at[0] / GRID)},${Math.floor(at[1] / GRID)}`;
+    near.set(cell, (near.get(cell) ?? new Set()).add(k));
+    return { kind, ends: [a, b], at, far, long: far[far.length - 1], fits: null, done: -1e9 };
+  });
+  const road = roadway(streets), height = (x: number, y: number) => deck(x, y) ?? land.height(x, y);
+  const fits = (w: Way, row: Round): boolean => {
+    if (!row.ways.includes(w.kind)) return false;
+    if (w.fits !== null) return w.fits;
+    let was: number | null = null;
+    const on: boolean[] = [];
+    for (let s = 0; s <= w.long; s += 1) {
+      const [x, y, dx, dy] = along(w.at, w.far, s), z = height(x, y);
+      if (z === null || !land.at(x, y)) return false;
+      if ((was !== null && Math.abs(z - was) > row.steep) || [-row.half, 0, row.half].some((d) => land.solid(x - dy * d, y + dx * d)) || land.posts(x, y, 1.6).some((p) => Math.hypot(p.x - x, p.y - y) < p.r + row.half)) return (w.fits = false);
+      was = z;
+      on.push(!me.dream && road(x, y, 0));
+    }
+    return (w.fits = longest(on) <= crossing);
+  };
+  const gone = (k: number) => { const m = out2[k]; yard.cars.setVisibleAt(m.slot, false); yard.shade.setVisibleAt(m.slot, false); yard.slots.push(m.slot); out2.splice(k, 1); };
+  const arrive = (row: Round, early: boolean) => {
+    const a = chance() * Math.PI * 2, r = early ? 8 + chance() * first : reach * (0.75 + chance() * 0.2), here = [...(near.get(`${Math.floor((me.x + Math.cos(a) * r) / GRID)},${Math.floor((me.y + Math.sin(a) * r) / GRID)}`) ?? [])];
+    if (!here.length) return;
+    const way = here[Math.floor(chance() * here.length)], w = ways[way];
+    if (w.long < 12 || !fits(w, row)) return;
+    const forth = chance() < 0.5, s = w.long * (0.3 + chance() * 0.5), [x, y, ex, ey] = along(w.at, w.far, forth ? s : w.long - s), dx = forth ? ex : -ex, dy = forth ? ey : -ey, kind = yard.list.findIndex((m) => m.id === row.id), { front, rear, wide } = yard.list[kind], far = Math.hypot(x - me.x, y - me.y);
+    if (far < 7 || far > reach || out2.some((o) => Math.hypot(o.x - x, o.y - y) < apart)) return;
+    const slot = yard.slots.pop();
+    if (slot === undefined) return;
+    const one: Small = { row, kind, way, forth, s, x, y, z: height(x, y) ?? 0, dx, dy, face: Math.atan2(dy, dx), v: row.pace, wait: 0, slot, front, rear, wide, paint: new THREE.Color(row.paints[Math.floor(chance() * row.paints.length)]) };
+    out2.push(one);
+    for (let d = Math.min(s, TRAIL); d > 0; d -= 1.6) { const [u, v, fx, fy] = along(w.at, w.far, forth ? s - d : w.long - s + d), sign = forth ? 1 : -1; sweep(one, u + fx * sign * row.reachOut, v + fy * sign * row.reachOut, fx * sign, fy * sign, row.blade, uni.uT.value - d / row.pace); }
+  };
+  const next = (m: Small): void => {
+    const w = ways[m.way], end = w.ends[m.forth ? 1 : 0];
+    w.done = uni.uT.value;
+    let best = -9, to = m.way, forth = !m.forth;
+    for (const k of meets.get(end) ?? []) {
+      const o = ways[k];
+      if (k === m.way || !fits(o, m.row)) continue;
+      const leaves = o.ends[0] === end, [, , ex, ey] = along(o.at, o.far, leaves ? 0 : o.long), v = worth((ex * m.dx + ey * m.dy) * (leaves ? 1 : -1), uni.uT.value - o.done, chance());
+      if (v > best) { best = v; to = k; forth = leaves; }
+    }
+    m.s = Math.max(0, m.s - w.long);
+    m.way = to;
+    m.forth = forth;
+  };
+  const drive = (m: Small, dt: number): void => {
+    let gx = 0, gy = 0;
+    for (let tries = 0; tries < 12; tries += 1) {
+      const w = ways[m.way], [x, y] = along(w.at, w.far, m.forth ? m.s : w.long - m.s);
+      gx = x - m.x; gy = y - m.y;
+      if (gx * gx + gy * gy > LOOK * LOOK) break;
+      m.s += 0.3;
+      if (m.s > w.long) next(m);
+    }
+    let gap = 99;
+    const seen = (x: number, y: number, room: number) => { const a = (x - m.x) * m.dx + (y - m.y) * m.dy, b = Math.abs((y - m.y) * m.dx - (x - m.x) * m.dy); if (a > 0 && a < 9 && b < m.row.half + room) gap = Math.min(gap, a - m.front); };
+    for (const p of people()) seen(p.x, p.y, 0.25);
+    for (const o of out2) if (o !== m) seen(o.x, o.y, o.wide / 2);
+    if (me.lift < 3) seen(me.x, me.y, 0.5);
+    const turn = Math.atan2(Math.sin(Math.atan2(gy, gx) - m.face), Math.cos(Math.atan2(gy, gx) - m.face)), goal = speed(m.row, gap) * Math.max(0.12, 1 - Math.abs(turn) * 0.9);
+    m.v += Math.max(-3 * dt, Math.min(0.9 * dt, goal - m.v));
+    m.wait = m.v < 0.1 ? m.wait + dt : 0;
+    if (m.wait > m.row.patience) { m.s = Math.max(0, ways[m.way].long - m.s); m.forth = !m.forth; m.wait = 0; }
+    m.face += Math.max(-TURN * dt, Math.min(TURN * dt, turn));
+    m.dx = Math.cos(m.face); m.dy = Math.sin(m.face);
+    m.x += m.dx * m.v * dt; m.y += m.dy * m.v * dt;
+    if (m.v > 0.2 && Math.abs(turn) < 0.5) sweep(m, m.x + m.dx * m.row.reachOut, m.y + m.dy * m.row.reachOut, m.dx, m.dy, m.row.blade, uni.uT.value);
+  };
+  let dream = me.dream, early = 240;
+  return {
+    boxes: (): readonly Box[] => out2,
+    posts: (x: number, y: number) => out2.filter((m) => Math.abs(m.x - x) < 5 && Math.abs(m.y - y) < 5).flatMap((m) => [m.front * 0.8, m.front * 0.1, m.rear * 0.6].map((d) => ({ x: m.x + m.dx * d, y: m.y + m.dy * d, r: m.wide / 2 - 0.1, moving: true }))),
+    step: (dt: number, snow: number) => {
+      if (dream !== me.dream) { dream = me.dream; early = 240; for (const w of ways) w.fits = null; }
+      early = Math.max(0, early - 1);
+      flashes.begin();
+      for (const row of rows) { const want = me.lift > 90 ? 0 : out(row, snow, !!me.dream), have = out2.filter((m) => m.row === row).length; if (have < want) for (let k = 0; k < (early ? 4 : 1); k += 1) arrive(row, early > 0); if (!want && have) for (let k = out2.length - 1; k >= 0; k -= 1) if (out2[k].row === row) gone(k); }
+      for (let k = out2.length - 1; k >= 0; k -= 1) {
+        const m = out2[k];
+        drive(m, dt);
+        const far = Math.hypot(m.x - me.x, m.y - me.y), za = height(m.x + m.dx, m.y + m.dy), zb = height(m.x - m.dx, m.y - m.dy);
+        if (far > reach * 1.15 || za === null || zb === null) { gone(k); continue; }
+        m.z += ((za + zb) / 2 - m.z) * Math.min(1, dt * 9);
+        ahead.set(m.dx * 2, za - zb, -m.dy * 2).normalize();
+        left.set(-m.dy, 0, -m.dx);
+        up.crossVectors(ahead, left).normalize();
+        if (up.y < 0) up.negate();
+        left.crossVectors(up, ahead);
+        place.makeBasis(left, up, ahead).setPosition(m.x, m.z + 0.02, -m.y);
+        const { lamps } = yard.list[m.kind];
+        if (lamps?.length && far < 200) flashes.put(place, lamps);
+        yard.cars.setGeometryIdAt(m.slot, yard.shapeAt[m.kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1)]).setMatrixAt(m.slot, place);
+        yard.shade.setGeometryIdAt(m.slot, yard.shadeAt[m.kind * 2 + 1]).setMatrixAt(m.slot, place);
+        yard.cars.setVisibleAt(m.slot, true);
+        yard.shade.setVisibleAt(m.slot, far < 90 && uni.uNight.value < 0.8);
+        yard.cars.setColorAt(m.slot, new THREE.Vector4(m.paint.r, m.paint.g, m.paint.b, m.v < 0.2 ? 1 : 0) as unknown as THREE.Color);
+      }
+      flashes.end();
+      yard.cars.visible = yard.shade.visible = out2.length > 0;
+    },
+  };
+};

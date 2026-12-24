@@ -6,7 +6,7 @@ import { flow, layers } from "./world";
 
 interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; open?: boolean }
 interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[] }
-interface World { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number }> }
+interface World { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }> }
 const REACH = 150, GRID = 64, KERB = 2.2;
 export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) => {
   const [list, raw] = await Promise.all([fetch("/models/folk/index.json").then((r) => r.json() as Promise<Kind[]>), own ?? walks()]), road = own ? null : roadway((await drives()).ways);
@@ -72,7 +72,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
       if (world.track?.(cx, cy, 1.1) || (!me.dream && road?.(cx, cy, KERB))) return;
       for (let k = 0; k < many; k += 1) {
         const a = turn + k * 6.28 / many, r = many === 1 ? 0 : 0.42 + many * 0.09, px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r, other = (kind + k * 7) % list.length;
-        if (!world.solid(px, py)) people.push({ kind: other, x: px, y: py, z: world.deck(px, py) ?? world.height(px, py) ?? z, face: a + Math.PI + (chance() - 0.5) * 0.3, size, pace: 0, way, forth: true, s, side: 0, act: act(other, many === 1 ? (chance() < 0.6 ? "phone" : "stand") : k === 0 ? "talk" : "hear") });
+        if (!world.solid(px, py)) people.push({ kind: other, x: px, y: py, z: world.deck(px, py) ?? world.height(px, py) ?? z, face: a + Math.PI + (chance() - 0.5) * 0.3, size, pace: 0, way, forth: true, s, side: -Math.sign(off) * wide, act: act(other, many === 1 ? (chance() < 0.6 ? "phone" : "stand") : k === 0 ? "talk" : "hear") });
       }
       return;
     }
@@ -104,6 +104,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
     if (filled < want * 1.5) filled += 6;
     draw.begin();
     for (const p of people) {
+      if (!p.pace && !world.track?.(p.x, p.y, 0)) for (const q of world.posts?.(p.x, p.y) ?? []) if (q.moving && Math.hypot(q.x - p.x, q.y - p.y) < q.r + 1.1) { p.pace = 1.15 * p.size; p.act = act(p.kind, "walk", 1.15); break; }
       if (p.pace) {
         let w = ways[p.way], gx = 0, gy = 0;
         for (let tries = 0; tries < 12; tries += 1) {

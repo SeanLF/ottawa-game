@@ -59,7 +59,7 @@ const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
 const decks: Deck[] = [], blocks = new Map<string, Block>();
 const put = shell(scene, blocks);
 const land = terrain(blocks, put);
-const frost = winter(renderer, scene, land);
+const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, blocks, day.light);
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
 json<{ decks: Deck[] }>("/bridges").then(async (l) => {
@@ -76,8 +76,8 @@ const [marks, kinds, walls] = await Promise.all([landmarks(scene), json<Record<s
 let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
 const stuff = late("stuff", furniture(scene, blocks, land.height));
-const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: deckAt, posts: (x, y) => land.posts(x, y, 1.6) })));
-const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => buses.now?.rides ?? [] })));
+const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: deckAt, posts: (x, y) => [...land.posts(x, y, 1.6), ...frost.posts(x, y)] })));
+const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small()] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...land, deck: deckAt, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
 const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? [])] });
 mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (me.indoors !== null) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
@@ -187,7 +187,7 @@ renderer.setAnimationLoop((now) => {
   const { snow, snowing, rain, bare } = day.air();
   flakes(snowing, innerHeight * sharp);
   drops(rain);
-  if (open) frost.step(snow);
+  if (open) frost.step(snow, calm);
   walker.step(dt);
   log.part("move");
   point(dt);
