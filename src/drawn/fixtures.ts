@@ -30,7 +30,7 @@ export const fixturesIn = (i: number, j: number, wide: number, drawings: readonl
       let e = 0;
       while (e < MOST && stone(qx + nx * e, qy + ny * e) > BACK) e += 0.1;
       const bx = qx + nx * e, by = qy + ny * e;
-      if (e >= MOST || !within(bx, by, 2) || !clear(bx, by, along, 0.7, 0.9) || !out.crossings.every((k) => apart(boxOf(k, drawings), { x: bx, y: by, c, s, ...BENCH }, 0.3))) continue;
+      if (e >= MOST || !within(bx, by, 2) || !clear(bx, by, along, 0.7, 1.4) || !out.crossings.every((k) => apart(boxOf(k, drawings), { x: bx, y: by, c, s, ...BENCH }, 0.3))) continue;
       out.benches.push({ x: bx, y: by, face: Math.atan2(-ny, -nx), luck: Math.abs(Math.sin(bx * 12.9 + by * 78.2) * 43758.5) % 1 });
     }
   }
