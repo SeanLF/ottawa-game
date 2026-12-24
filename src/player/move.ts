@@ -1,9 +1,11 @@
 import table from "./rides.json" with { type: "json" };
 
-export type Ride = keyof typeof table;
 export type Feet = typeof table.walk;
-export type Wheels = typeof table.bike;
-export const rows = table;
+export interface Wheels { label: string; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number }
+export type Ride = keyof typeof table;
+export type Vehicle = Exclude<Ride, "walk">;
+export const rows: { walk: Feet } & Record<Vehicle, Wheels> = table;
+export const vehicles = (Object.keys(table) as Ride[]).filter((r): r is Vehicle => r !== "walk");
 export const STEP = 1 / 120, G = 9.81;
 export interface Motion { vx: number; vy: number; face: number; lean: number }
 export interface Wish { ahead: number; side: number; go: number; brake: number; hurry: boolean; look: number }

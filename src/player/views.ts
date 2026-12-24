@@ -1,12 +1,11 @@
 import { input } from "../controls";
-import { me } from "../core";
 import { type State, world } from "../world";
 import type { Player } from "./player";
 
 const ORDER: State["camera"][] = ["eyes", "shoulder", "photo"], FADE = "opacity 0.25s";
 export const views = (player: Player): void => {
   const panels = document.querySelector<HTMLElement>("#ui");
-  let before: State["camera"] = "eyes", lent = false, last: State["ride"] = me.dream ? "board" : "bike";
+  let before: State["camera"] = "eyes", lent = false, last: State["ride"] = "bike";
   const show = (on: boolean) => { if (panels) { panels.style.transition = FADE; panels.style.opacity = on ? "" : "0"; panels.inert = !on; } };
   const back = () => world.set({ camera: before === "photo" ? "eyes" : before });
   if (world.get().camera === "photo") world.set({ camera: "eyes" });

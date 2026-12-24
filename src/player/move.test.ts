@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { crowdPace, type Lie, type Motion, roll, rows, STEP, steps, walk, type Wish } from "./move.ts";
+import { crowdPace, type Lie, type Motion, type Ride, roll, rows, STEP, steps, vehicles, walk, type Wish } from "./move.ts";
+import shots from "./shots.json" with { type: "json" };
 
 const none: Wish = { ahead: 0, side: 0, go: 0, brake: 0, hurry: false, look: 0 }, flat: Lie = { slope: 0, most: Infinity };
 type Script = (t: number) => Partial<Wish>;
-const drive = (ride: "walk" | "bike" | "board", script: Script, seconds: number, fps: number, lie: (x: number) => Lie = () => flat) => {
+const drive = (ride: Ride, script: Script, seconds: number, fps: number, lie: (x: number) => Lie = () => flat) => {
   const m: Motion = { vx: 0, vy: 0, face: 0, lean: 0 };
   let x = 0, y = 0, most = 0;
   for (let f = 0; f < Math.round(seconds * fps); f += 1) {
@@ -19,7 +20,7 @@ const drive = (ride: "walk" | "bike" | "board", script: Script, seconds: number,
   return { x, y, face: m.face, lean: m.lean, v: Math.hypot(m.vx, m.vy), most };
 };
 const course: Script = (t) => ({ ahead: t < 6 ? 1 : 0, go: t < 6 ? 1 : 0, side: t >= 2 && t < 4 ? 0.8 : t >= 4 && t < 5 ? -1 : 0, hurry: t >= 3, brake: t >= 8 ? 1 : 0 });
-for (const ride of ["walk", "bike", "board"] as const) test(`the ${ride} goes the same way at 30, 60 and 120 frames a second`, () => {
+for (const ride of ["walk", ...vehicles] as const) test(`the ${ride} goes the same way at 30, 60 and 120 frames a second`, () => {
   const [a, b, c] = [30, 60, 120].map((fps) => drive(ride, course, 10, fps));
   for (const o of [a, b]) {
     assert.ok(Math.hypot(o.x - c.x, o.y - c.y) < 0.02, `ends ${Math.hypot(o.x - c.x, o.y - c.y).toFixed(3)} m apart`);
@@ -64,4 +65,7 @@ test("people ahead slow you down, people beside and behind do not", () => {
   assert.ok(crowdPace(rows.bike, m, 0, 0, [{ x: 4, y: 0.3 }]) < 5);
   assert.equal(crowdPace(rows.bike, m, 0, 0, [{ x: 4, y: 3 }, { x: -3, y: 0 }]), Infinity);
   assert.ok(crowdPace(rows.bike, m, 0, 0, [{ x: 4, y: 0 }]) < crowdPace(rows.bike, m, 0, 0, [{ x: 10, y: 0 }]));
+});
+test("every vehicle names a camera that exists", () => {
+  for (const ride of vehicles) assert.ok(rows[ride].shot in shots, `${ride}: ${rows[ride].shot}`);
 });
