@@ -8,7 +8,7 @@
   "water.gap": { "limit": 0, "says": "half metres of natural shore where the cut edge of the ground stands over 0.05 m above the water" },
   "ground.bridge": { "limit": 0, "says": "square metres where the ground comes up through a bridge" },
   "ground.slab": { "limit": 0, "says": "square metres of bare ground steeper than 60 degrees beside or under a bridge" },
-  "ground.wall": { "limit": 0, "says": "ground within 3 m of a wall that lies over 0.4 m off the ground 4 to 8 m away, and not in the lidar" },
+  "ground.wall": { "limit": 0, "says": "ground within 3 m of a wall that lies over 0.4 m off the open ground 4 to 8 m away, also off the nearest on its own side, and not in the lidar" },
   "front.sunk": { "limit": 0, "says": "ground floors with the pavement over 0.15 m above a door sill" },
   "front.high": { "limit": 0, "says": "ground floors with a door sill over 0.3 m above the pavement" },
   "stand.building": { "limit": 0, "says": "walls whose foot is over 0.3 m off the ground in front of them" },
