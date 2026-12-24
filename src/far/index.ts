@@ -1,14 +1,15 @@
 import * as THREE from "three";
 import { FORGET, me } from "../core";
+import { EVERYWHERE, uNear } from "../nearby";
 import { farFrom, type Spot } from "../reach";
 import { uSeason } from "../season";
 import { covering, type Node, WORLD } from "./cover";
 import { FIELDS, files, type Sector } from "./files";
-import { looks, ROW, uCells, uThin } from "./look";
+import { looks, ROW, uCells, uSprout, uThin } from "./look";
 
 interface Drawn { i: number; j: number }
 type Ready = (i: number, j: number) => boolean | number;
-const GRID = 8, CELLS = 128, MOST = 6000, STRIDE = 12, OPENING = 2.5, CLEAR = 27000, SNOWY = 11000, PIXEL = 0.0011, STREET = 12, STEPS = [3, 6, 12, 24], WOODS = 12288, CROWN = [[-0.36, -0.12], [0.36, -0.12], [0.5, 0.42], [0.32, 0.84], [0, 1], [-0.32, 0.86], [-0.5, 0.4]];
+const GRID = 8, CELLS = 128, MOST = 6000, STRIDE = 12, OPENING = 2.5, SOWN = 0.25, CLEAR = 27000, SNOWY = 11000, PIXEL = 0.0011, STREET = 12, STEPS = [3, 6, 12, 24], WOODS = 12288, CROWN = [[-0.36, -0.12], [0.36, -0.12], [0.5, 0.42], [0.32, 0.84], [0, 1], [-0.32, 0.86], [-0.5, 0.4]];
 const patchOf = (): THREE.InstancedBufferGeometry => {
   const at: number[] = [], index: number[] = [], n = GRID + 1, rim: number[] = [];
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) at.push(x / GRID, y / GRID, 0);
@@ -109,9 +110,10 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   };
   const step = (dt: number, blocks: Iterable<Drawn>, goal: Spot | null, ready: Ready): void => {
     clock += dt;
+    if (uSprout.value < EVERYWHERE) uSprout.value = clock < SOWN ? 0 : Math.min(EVERYWHERE, uSprout.value + dt * (180 + uSprout.value * 2.6));
     open = Math.min(1, open + dt / OPENING);
     group.visible = true;
-    const eye = { x: me.x, y: me.y, up: me.lift }, changed = cover.step(dt, clock, eye, (x, y) => farFrom(x, y, me, goal), [...blocks].map((b) => ({ i: b.i, j: b.j, ready: Number(ready(b.i, b.j)) === 1 })));
+    const eye = { x: me.x, y: me.y, up: me.lift }, changed = cover.step(dt, clock, eye, (x, y) => farFrom(x, y, me, goal), [...blocks].map((b) => ({ i: b.i, j: b.j, ready: Number(ready(b.i, b.j)) === 1 })), uNear.value.z < EVERYWHERE);
     if (changed) mask();
     if (changed || Math.hypot(eye.x - seen.x, eye.y - seen.y, eye.up - seen.up) > STRIDE) { nodes = cover.nodes(eye); seen = eye; thin(); }
     const close = Math.min(2.5, 0.12 + me.lift * 0.012), snow = uSeason.value.x;
