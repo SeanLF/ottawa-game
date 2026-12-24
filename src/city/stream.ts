@@ -2,13 +2,12 @@ import * as THREE from "three";
 import type { Held } from "../batch";
 import { CELL, me, name, sentAt, upload } from "../core";
 import { eager, edge, opens, order, paced, ring, stuck } from "./arrival";
+import { builder, depthOf, type Job, jobs, type Program, type Shown } from "./shaders";
 
-const HIDDEN = 30, WARM = 31, SLICE = 4, FULL = 12;
-type Shown = (THREE.Mesh | THREE.Points | THREE.Line | THREE.Sprite) & { count?: number; customDepthMaterial?: THREE.Material };
-interface Program { id: number; isReady: () => boolean }
+const HIDDEN = 30, WARM = 31, SLICE = 4, FULL = 12, LINKS = 1, MANY = 6;
 interface Known { programs?: Map<string, Program>; currentProgram?: Program; uniforms?: Record<string, { value: unknown }>; __version?: number }
 interface Block { i: number; j: number; group: THREE.Object3D; held: Held[]; haveAir: { value: number }; roof?: unknown; gone?: boolean }
-interface Arrival { root: THREE.Object3D; list: Shown[]; since: number; stage: "new" | "compiling" | "sending" | "ready"; far: number; first: boolean; block?: Block }
+interface Arrival { root: THREE.Object3D; list: Shown[]; since: number; stage: "new" | "compiling" | "sending" | "ready"; work: Job[]; built: number; far: number; first: boolean; block?: Block }
 const drawable = (o: THREE.Object3D): o is Shown => "material" in o && Boolean(o.material);
 const materials = (o: Shown) => [o.material, o.customDepthMaterial ?? []].flat();
 const empty = (o: Shown) => o instanceof THREE.BatchedMesh && !o.geometry.getAttribute("position");
@@ -19,7 +18,8 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   const waiting: Arrival[] = [], known = new WeakSet<THREE.Object3D>(), sent = new WeakSet<THREE.Texture>(), drawn = new Set<string>(), up = new Map<string, Block>(), unseen = new WeakSet<Held>(), view = new THREE.Vector4(), born = performance.now(), centre = new THREE.Vector3();
   const facts = (what: object) => renderer.properties.get(what) as Known;
   let opened: number | null = null, far = false, pace = eager, tide = 0, tiny: THREE.LightShadow["map"] = null, sun: THREE.DirectionalLight | null = null;
-  const whole = new Set<THREE.Object3D>();
+  const whole = new Set<THREE.Object3D>(), shaders = builder(renderer, scene, camera);
+  let links = MANY;
   const admit = (root: THREE.Object3D) => {
     const list: Shown[] = [];
     root.traverse((o) => {
@@ -27,7 +27,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
       if (!drawable(o)) o.addEventListener("childadded", added);
       else if (!known.has(o)) { known.add(o); o.layers.set(HIDDEN); list.push(o); if (o instanceof THREE.BatchedMesh && !materials(o).some((m) => m.transparent)) o.perObjectFrustumCulled = o.sortObjects = false; }
     });
-    if (list.length) waiting.push({ root, list, since: performance.now(), stage: "new", far: 0, first: !far });
+    if (list.length) waiting.push({ root, list, since: performance.now(), stage: "new", work: [], built: 0, far: 0, first: !far });
   };
   const added = ({ child }: { child: THREE.Object3D }) => admit(child);
   scene.addEventListener("childadded", added);
@@ -40,21 +40,23 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   };
   const pictures = (o: Shown) => materials(o).flatMap((m) => [...Object.values(m), ...Object.values(facts(m).uniforms ?? {}).map((u) => u.value)].flat())
     .filter((t): t is THREE.Texture => t instanceof THREE.Texture && t.version > 0 && !t.isRenderTargetTexture && !(t instanceof THREE.DepthTexture) && Boolean((t.image as { width?: number } | null)?.width) && facts(t).__version !== t.version && !sent.has(t));
-  const advance = (a: Arrival): void => {
-    if (a.stage === "new") { if (a.list.some(empty)) { a.since = performance.now(); return; } renderer.compile(a.root, camera, scene); a.stage = "compiling"; a.since = performance.now(); return; }
-    if (a.stage !== "compiling" || !a.list.every((o) => materials(o).every((m) => [...facts(m).programs?.values() ?? []].every((p) => p.isReady())))) return;
+  const advance = (a: Arrival, spent: () => number, most: number): void => {
+    if (a.stage === "new") { if (a.list.some(empty)) { a.since = performance.now(); return; } a.work = jobs(a.list); a.stage = "compiling"; a.since = performance.now(); }
+    if (a.stage !== "compiling") return;
+    for (; a.built < a.work.length; a.built += 1) { if (links <= 0 || spent() > most) return; links -= shaders.build(a.work[a.built]).length; }
+    if (!a.work.every(shaders.done)) return;
     a.stage = "sending";
     a.since = performance.now();
     const all = [...new Set(a.list.flatMap(pictures))];
     for (const t of all) sent.add(t);
     Promise.all(all.map((t) => upload(t))).then(() => { a.stage = "ready"; a.since = performance.now(); });
   };
-  const hide = (b: Block) => { for (const h of b.held) if (!unseen.has(h)) { unseen.add(h); h.bed.setVisibleAt(h.instance, false); } };
+  const hide = (b: Block) => { if (!b.gone) for (const h of b.held) if (!unseen.has(h)) { unseen.add(h); h.bed.setVisibleAt(h.instance, false); } };
   const circle = (i: number, j: number) => ring(i, j, Math.floor(me.x / CELL), Math.floor(me.y / CELL));
   const partners = (root: THREE.Object3D) => root.parent && whole.has(root.parent) ? waiting.filter((a) => a.root.parent === root.parent) : [];
-  const quiet = (a: Arrival) => Math.max(...[a, ...partners(a.root)].map(({ stage, since }) => (stage === "sending" ? Math.max(since, sentAt()) : since)));
+  const quiet = (a: Arrival) => Math.max(...[a, ...partners(a.root)].map(({ stage, since }) => (stage === "sending" ? Math.max(since, sentAt()) : stage === "compiling" ? Math.max(since, shaders.last()) : since)));
   const complete = ({ stage, block, root }: Arrival) => stage === "ready" && partners(root).every((a) => a.stage === "ready" || a.list.some(empty)) && (!block || (block.roof !== undefined && block.haveAir.value === 1 && block.held.every((h) => h.bed.layers.isEnabled(0))));
-  const kind = (o: Shown) => [...[o.material].flat().map((m) => facts(m).currentProgram?.id), o.castShadow && (o.customDepthMaterial?.customProgramCacheKey() ?? [o.material].flat().map((m) => `${m.side}${m.alphaTest}`)), "isInstancedMesh" in o, "isBatchedMesh" in o, "isSkinnedMesh" in o].join("|");
+  const kind = (o: Shown) => [...[o.material].flat().map((m) => facts(m).currentProgram?.id), o.castShadow && [o.material].flat().map((m) => [...facts(depthOf(o, m)).programs?.values() ?? []].map((p) => p.id)), "isInstancedMesh" in o, "isBatchedMesh" in o, "isSkinnedMesh" in o].join("|");
   const one = (o: Shown, undo: (() => void)[]) => {
     const { frustumCulled, count } = o;
     o.layers.set(WARM);
@@ -77,7 +79,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     camera.layers.set(WARM);
     shadowMap.needsUpdate = cast;
     if (shadow) { const { map, mapSize } = shadow, { x, y } = mapSize; shadow.map = tiny; mapSize.set(16, 16); undo.push(() => { tiny = shadow.map; shadow.map = map; mapSize.set(x, y); }); }
-    renderer.render(scene, camera);
+    watch(() => { renderer.render(scene, camera); }, "hidden draw");
     camera.layers.set(0);
     renderer.setViewport(view);
     shadowMap.needsUpdate = due;
@@ -112,31 +114,32 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     for (const a of now) show(a);
   };
   const late: { what: string; on: string; at: number; ms: number }[] = [];
-  const newest = () => (renderer.info.programs ?? []).reduce((most, p) => Math.max(most, p.id), -1);
-  const watch = (work: () => void): void => {
-    const before = newest(), from = performance.now();
+  const watch = (work: () => void, where = "visible frame"): void => {
+    const before = shaders.newest(), from = performance.now();
     work();
-    if (newest() === before) return;
+    if (shaders.newest() === before) return;
     const ms = Math.round(performance.now() - from), fresh = new Map((renderer.info.programs ?? []).filter((p) => p.id > before).map((p) => [p.id, p.name]));
     const seen = new Map<number, Set<string>>();
-    scene.traverse((o) => { if (drawable(o)) for (const m of materials(o)) for (const p of facts(m).programs?.values() ?? []) if (fresh.has(p.id)) seen.set(p.id, (seen.get(p.id) ?? new Set()).add(`${o.name || o.parent?.name || o.type}/${m.name || m.type}`)); });
+    scene.traverse((o) => { if (drawable(o)) for (const m of [...materials(o), ...(o.castShadow ? [o.material].flat().map((it) => depthOf(o, it)) : [])]) for (const p of facts(m).programs?.values() ?? []) if (fresh.has(p.id)) seen.set(p.id, (seen.get(p.id) ?? new Set()).add(`${o.name || o.parent?.name || o.type}/${m.name || m.type}`)); });
     for (const [id, what] of fresh) late.push({ what, on: [...seen.get(id) ?? []].slice(0, 4).join(", "), at: Math.round(from), ms });
-    console.warn("compiled in a visible frame", ms, "ms", late.slice(-fresh.size).map((l) => `${l.what} (${l.on})`).join("; "));
+    console.warn(`compiled in a ${where}`, ms, "ms", late.slice(-fresh.size).map((l) => `${l.what} (${l.on})`).join("; "));
   };
   const step = (frame: number, coming: Iterable<string> = []): boolean => {
     const from = performance.now(), spent = () => performance.now() - from;
     if (opened !== null && !hurry) pace = paced(pace, frame);
     for (const a of [...waiting]) {
-      if (a.block) hide(a.block);
       if (!within(a.root, scene)) { waiting.splice(waiting.indexOf(a), 1); for (const o of a.list) { known.delete(o); o.layers.set(0); } }
       else if (!complete(a) && stuck(quiet(a), opened, from)) { console.warn("shown before it was ready", a.stage, a.root.name || a.root.type, a.block ? `${a.block.i},${a.block.j}` : ""); show(a); }
-      else a.far = distance(a);
+      else { a.far = distance(a); if (a.block) hide(a.block); }
     }
     waiting.sort((a, b) => Number(b.first) - Number(a.first) || a.far - b.far);
     const missing = [...waiting.flatMap(({ block }) => (block ? [circle(block.i, block.j)] : [])), ...[...coming].filter((k) => !up.has(k)).map((k) => { const [i, j] = k.split(","); return circle(Number(i), Number(j)); })], most = edge(missing);
+    links = opened === null ? MANY : LINKS;
+    shaders.poll();
     if (pace.rest === 0) {
       present(opened === null ? 4 : 1, pace.room * 1e6, most);
-      for (const a of waiting) { if (spent() > (opened === null ? FULL : SLICE)) break; if (a.stage !== "ready") advance(a); }
+      const time = opened === null ? FULL : SLICE;
+      for (const a of waiting) { if (spent() > time) break; if (a.stage !== "ready") advance(a, spent, time); }
     }
     const first = waiting.filter((a) => a.first && !a.list.some(empty));
     if (opened === null && opens({ far, first: first.length, age: from - born })) {

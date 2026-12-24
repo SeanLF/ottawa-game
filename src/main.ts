@@ -52,6 +52,8 @@ const beat = pace(canvas, Number(ask.get("hz") ?? 60)), renderer = new THREE.Web
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
+const flats = renderer.getContext().getExtension("WEBGL_provoking_vertex");
+flats?.provokingVertexWEBGL(flats.FIRST_VERTEX_CONVENTION_WEBGL);
 renderer.toneMapping = THREE.NeutralToneMapping;
 let eyes = begin(most), sharp = eyes.now;
 const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600), scene = new THREE.Scene(), json = <T>(path: string): Promise<T> => fetch(path).then((r) => r.json()), doors = gate(renderer, scene, camera, still), life = doors.together(new THREE.Scene());
