@@ -26,7 +26,10 @@ export const hold = (scene: THREE.Scene, m: THREE.Mesh): Held => {
   return { bed, geometry, instance };
 };
 export const rowsOf = ({ bed, geometry }: Held, name: string): THREE.TypedArray => { const { array, itemSize } = bed.geometry.getAttribute(name), { vertexStart, vertexCount } = bed.getGeometryRangeAt(geometry)!; return array.subarray(vertexStart * itemSize, (vertexStart + vertexCount) * itemSize); };
-export const release = (h: Held) => { h.bed.deleteGeometry(h.geometry); };
+const GONE = -1;
+/** three gives a freed number to the next piece, so a released piece forgets its own and can no longer hide someone else's. */
+export const release = (h: Held) => { if (h.instance === GONE) return; h.bed.deleteGeometry(h.geometry); h.instance = GONE; };
+export const appear = ({ bed, instance }: Held, on: boolean) => { if (instance !== GONE) bed.setVisibleAt(instance, on); };
 export const gather = (scene: THREE.Scene, group: THREE.Object3D, keys: ReadonlySet<string>): Held[] => {
   const mine = group.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && !Array.isArray(o.material) && keys.has(o.material.customProgramCacheKey()));
   return mine.map((m) => { group.remove(m); return hold(scene, m); });

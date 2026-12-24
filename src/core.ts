@@ -40,7 +40,7 @@ export const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2
 export const name = (i: number, j: number) => `${i},${j}`;
 export const blank = new THREE.DataTexture(new Uint8Array([60, 60, 60, 255]), 1, 1);
 blank.needsUpdate = true;
-const queue: [t: THREE.Texture, layer: number | undefined, ok: () => void][] = [];
+const queue: [t: THREE.Texture, layers: number[], ok: () => void][] = [];
 let chip: THREE.WebGLRenderer | null = null, moved = 0;
 export const sentAt = () => moved;
 export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; }, onChip = () => chip;
@@ -48,17 +48,17 @@ export const drain = (most: number, room: number) => {
   for (let k = 0, sent = 0; k < most && sent < room; k += 1) {
     const next = queue.shift();
     if (!next) return;
-    const [t, layer, ok] = next, { width, height } = t.image as { width: number; height: number };
+    const [t, layers, ok] = next, { width, height } = t.image as { width: number; height: number };
     if (!width) { ok(); continue; }
-    if (layer !== undefined) (t as THREE.DataArrayTexture).addLayerUpdate(layer);
+    for (const layer of layers) (t as THREE.DataArrayTexture).addLayerUpdate(layer);
     t.needsUpdate = true;
     chip?.initTexture(t);
-    sent += width * height * 4;
+    sent += width * height * 4 * Math.max(1, layers.length);
     moved = performance.now();
     ok();
   }
 };
-export const upload = (t: THREE.Texture, layer?: number) => new Promise<void>((ok) => { queue.push([t, layer, ok]); });
+export const upload = (t: THREE.Texture, layers: number[] = []) => new Promise<void>((ok) => { queue.push([t, layers, ok]); });
 export const image = async (src: string, colour: boolean, size = 0, flip = true): Promise<THREE.Texture<ImageBitmap>> => {
   const r = await fetch(src);
   if (!r.ok) throw new Error(`${src} ${r.status}`);

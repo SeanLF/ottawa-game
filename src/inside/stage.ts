@@ -1,6 +1,7 @@
 import * as THREE from "three";
 
-export type Work = Generator<"more" | "frame", void>;
+/** A piece of work that pauses: "more" goes on at once if there is time, "frame" spreads the load over frames, "wait" is for something that is not there yet. */
+export type Work = Generator<"more" | "frame" | "wait", void>;
 const LAYER = 9, EVERY = 20, LONGEST = 600;
 interface Known { isReady: () => boolean }
 /** A world where a thing can be compiled and drawn once, one pixel large, before anybody looks at it. */
@@ -9,10 +10,9 @@ export const stage = (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {
   lens.layers.set(LAYER);
   const compiled = (m: THREE.Material): boolean => (renderer.properties.get(m) as { currentProgram?: Known }).currentProgram?.isReady() ?? true;
   const light = (l: THREE.Object3D): void => { if (l instanceof THREE.Light) l.layers.enable(LAYER); };
-  const prove = function* (m: THREE.Mesh): Work {
-    renderer.compile(m, lens, scene);
-    yield "more";
-    for (let k = 0; k < LONGEST && ![m.material].flat().every(compiled); k += 1) yield "frame";
+  const prove = function* (list: readonly THREE.Mesh[]): Work {
+    for (const m of list) { renderer.compile(m, lens, scene); yield "more"; }
+    for (let k = 0; k < LONGEST && !list.flatMap((m) => m.material).every(compiled); k += 1) yield "wait";
   };
   const show = (m: THREE.Mesh): void => {
     const many = m instanceof THREE.InstancedMesh, was = { layers: m.layers.mask, culled: m.frustumCulled, visible: m.visible, count: many ? m.count : 0 };

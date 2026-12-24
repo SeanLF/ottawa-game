@@ -1,6 +1,6 @@
 import table from "./wardrobe.json" with { type: "json" };
 
-export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean }
+export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean }
 export type Wear = readonly [coat: number, accent: number, leather: number, pieces: number];
 export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
 export const CUTS = ["parka", "puffer", "wool"] as const;
@@ -11,7 +11,7 @@ export const rowOf = (id: string): Row => people[id] ?? { cut: "parka" };
 export const chillOf = (month: number, snow: number): number => (snow > deep ? 1 : chill[Math.min(11, Math.max(0, Math.round(month) - 1))]);
 export const coated = (row: Row, cold: number): boolean => cold >= (row.light ? needs.light : needs.warm);
 export const wearOf = (row: Row, cold: number, seed: number): Wear => {
-  const on = (piece: keyof typeof WORN, k: number) => { const [from, to] = pieces[piece]; return coated(row, cold) && (row as unknown as Record<string, boolean | undefined>)[piece] !== false && toss(seed, k) < (cold - from) / (to - from) ? WORN[piece] : 0; };
+  const on = (piece: keyof typeof WORN, k: number) => { const [from, to] = pieces[piece]; return coated(row, cold) && (row as unknown as Record<string, boolean | undefined>)[piece] !== false && ((piece === "boots" && row.bare) || toss(seed, k) < (cold - from) / (to - from)) ? WORN[piece] : 0; };
   return [one(coats, toss(seed, 1)), one(accents, toss(seed, 2)), one(leather, toss(seed, 3)), on("hat", 4) + on("scarf", 5) + on("gloves", 6) + on("boots", 7) + 16 * Math.floor(toss(seed, 8) * legs.length)];
 };
 /** What is left of it under a roof: no gloves, and half of the hats and scarves in a pocket. */
