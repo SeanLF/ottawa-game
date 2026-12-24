@@ -1,4 +1,4 @@
-import functools,pickle,math,numpy as np,cv2,shapely
+import functools,pickle,math,numpy as np,cv2,shapely,shapely.affinity
 from scipy.ndimage import gaussian_filter1d,maximum_filter1d,median_filter,map_coordinates
 from land import HERE,CELL
 SCALE,FAR=32,3.9
@@ -29,14 +29,16 @@ def edge(i,j,x0,y0,n):
 def room(p,walk):
     edge=shapely.boundary(walk); q=shapely.get_coordinates(shapely.shortest_line(shapely.Point(p),edge))[1]; way=q-p; far=np.hypot(*way); way=way/far if far>1e-3 else np.array([1.,0.]); hit=shapely.LineString([p-way*25,p+way*25]).intersection(edge); s=(shapely.get_coordinates(hit)-p)@way
     return float(max(s[s>0].min(initial=25.),-s[s<0].max(initial=-25.)))
-def footed(trees,i,j,least=1.5,kerb=1.2,trunk=.25,pit=.6):
-    walk,road=area(i,j,2),area(i,j,1)
+def footed(trees,i,j,turn=0.,least=1.5,kerb=1.2,trunk=.25,pit=.6):
+    walk,road=area(i,j,2),area(i,j,1); path=paving(i,j,0)[1]
     if not trees or walk.is_empty: return trees,[]
     P=shapely.points(np.array([t[:2] for t in trees],float)); parts=[g for g in getattr(walk,"geoms",[walk])]; at=np.full(len(P),-1); a,b=shapely.STRtree(parts).query(P,predicate="within"); at[a]=b; keep=[]; pits=[]
     for t,p,k in zip(trees,P,at):
-        if k>=0:
+        if t[5]==1:
+            if path.contains(p): continue
+        elif k>=0:
             if room(np.array(t[:2],float),parts[k])-trunk<least and road.distance(p)>kerb: continue
-            pits.append(p.buffer(pit,cap_style="square"))
+            pits.append(shapely.affinity.rotate(p.buffer(pit,cap_style="square"),turn,use_radians=True))
         keep.append(t)
     return keep,pits
 def paving(i,j,inside=.3,away=3.5):
