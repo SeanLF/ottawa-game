@@ -20,7 +20,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/t
 import { bind, see, type SheetName, store, useView } from "./view";
 
 const first = makeSpec(false, "playstation"), statsSpec = first("stats"), guideSpec = first("guide"), inSheet = layered("sheet");
-export interface Deeds { sheet: (name: SheetName) => void; north: () => void; lesson: Lesson }
+export interface Deeds { sheet: (name: SheetName) => void; tell: () => void; north: () => void; lesson: Lesson }
 const Tip = ({ says, action = "", side, children }: { says: string; action?: string; side?: "top" | "bottom" | "left"; children: ReactElement }) => (
   <Tooltip><TooltipTrigger render={children} /><TooltipContent side={side}>{says}<Keys action={action} /></TooltipContent></Tooltip>
 );
@@ -90,7 +90,7 @@ const Sheet = ({ deeds }: { deeds: Deeds }) => {
       <DialogContent ref={popup} initialFocus={popup} className="block max-h-[calc(100dvh-28px)] max-w-[calc(100%-28px)] overflow-auto rounded-2xl px-4.5 pt-3.5 pb-3 sm:max-w-[680px]">
         <DialogTitle className="sr-only">Controls</DialogTitle>
         <Renderer spec={spec} registry={registry} />
-        <div className="mt-2.5 flex justify-center gap-2 border-t border-border pt-2"><Onward action="guide" onClick={deeds.lesson.start} />{device === "pad" && <Onward action="world" onClick={() => deeds.sheet("world")} />}</div>
+        <div className="mt-2.5 flex justify-center gap-2 border-t border-border pt-2"><Onward action="guide" onClick={deeds.lesson.start} />{device === "pad" && <><Onward action="world" onClick={() => deeds.sheet("world")} /><Onward action="tell" onClick={deeds.tell} /></>}</div>
       </DialogContent>
     </Dialog>
   );
