@@ -6,5 +6,6 @@ tail -1 out/pack.log
 sh py.sh furniture.py rows covers signals || exit 1
 sh py.sh check_signals.py; a=$?
 sh py.sh check_furniture.py; b=$?
-echo "checks $a $b"
-exit $((a + b))
+sh py.sh check_covers.py; c=$?
+echo "checks $a $b $c"
+exit $((a + b + c))

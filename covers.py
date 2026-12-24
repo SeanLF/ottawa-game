@@ -1,7 +1,7 @@
 import collections,json,math,numpy as np,shapely
 from land import CELL,HERE,world
 import bridges,drawn,place
-ROUND=.34; IN=.38; APART=1.1; EVERY=90; DRAINS=40; LONE=110; SOFT={"footway","path","cycleway","steps","pedestrian","corridor","elevator","service"}
+ROUND=.34; BACK=.5; IN=.38; APART=1.1; EVERY=90; DRAINS=40; LONE=110; SOFT={"footway","path","cycleway","steps","pedestrian","corridor","elevator","service"}
 def slope(p,e=.75):
     f=lambda d: drawn.sample(p+d,("road",))[0]["road"]; g=np.c_[f([e,0])-f([-e,0]),f([0,e])-f([0,-e])]; return g/(np.hypot(*g.T)[:,None]+1e-6)
 def ring(p):
@@ -28,7 +28,7 @@ def ruled(have):
     return holes,drains
 def rows():
     C=json.loads((HERE/"cache/city_covers.json").read_text()); M=np.array([q["at"] for n in("sanitary","storm","combined") for q in C[n]]); D=np.array([q["at"] for q in C["basin"]]); more,wet=ruled(np.r_[M,D]); real=len(M); M=np.r_[M,np.array(more).reshape(-1,2)]; W=np.array(wet).reshape(-1,2)
-    f,ok=drawn.sample(M,("road","pave","wet")); good=ok&((f["road"]>ROUND+.1)|((f["road"]<-ROUND)&(f["pave"]>ROUND)))&(f["wet"]<-.5)&~ring(M); out=[]; taken=place.Near()
+    f,ok=drawn.sample(M,("road","pave","wet")); good=ok&((f["road"]>ROUND+.1)|((f["road"]<-BACK)&(f["pave"]>ROUND)))&(f["wet"]<-.5)&~ring(M); out=[]; taken=place.Near()
     def add(p,turn,grate,sd):
         if taken.within(*p,APART): return
         taken.add(p); out.append([round(float(p[0]),2),round(float(p[1]),2),round(float(turn),2),grate,sd])

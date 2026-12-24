@@ -1,4 +1,4 @@
-import base64,functools,io,json,math,re,sys,numpy as np,shapely
+import base64,collections,functools,io,json,math,re,sys,numpy as np,shapely
 from PIL import Image
 from drives import drives
 import bridges,signals
@@ -26,31 +26,32 @@ def stands(x,y,_=0,high=None):
     if own is not None: return ("on the road" if back<0 else "closer than 0.4 m" if back<BEHIND else "not on the sidewalk" if own<0 else ""),back
     turf=read(x,y,"drive","G")/16; apron=read(x,y,"mask","G")/16
     return ("on the road" if back<0 else "closer than 0.4 m" if back<BEHIND else "on grass" if turf>.1 else "not on paving" if back>3.4 and apron<0 else ""),back
-if not edge(150,445) or edge(150,445)<=2.5: sys.exit("the check cannot see the road on Plaza Bridge")
-blind=[n for n,(x,y) in ASPHALT.items() if read(x,y,"drive","R")<=0]
-if blind: sys.exit(f"the check cannot see the road at {blind}")
-net=json.loads(drives()); s=json.loads(open(sys.argv[1]).read() if len(sys.argv)>1 else (HERE/"cache/signals.json").read_text()); s=s.get("signals",s); bad=[]; seen=0; lonely=[]; how=[stands(*p) for p in s["poles"]]; wrong={k for k,(w,_) in enumerate(how) if w}; hit=0
-on={}
-for h in s["heads"]:
-    on.setdefault(h[5],set()).add(h[0])
-served={}
-for j,o,t,z,f,k,ph,w in s["heads"]:
-    if not w: served.setdefault(k,[]).append((f,ph))
-for k,(x,y,r,axis) in enumerate(net["lights"]):
-    c,_,A=signals.arms(net,k)
-    for w in net["ways"]:
-        if w[6]<0: continue
-        for end,lanes in((1,w[2]),(0,w[3])):
-            if not lanes: continue
-            p=np.array(w[9:],float).reshape(-1,2); p=p if end else p[::-1]; d=np.hypot(*(p-c).T)
-            if d[-1]>=r or d[0]<=r: continue
-            hit+=bool(on.get(k,set())&wrong)
-            ring=shapely.LineString(p).intersection(shapely.Point(c).buffer(r).exterior); q=np.array((ring.geoms[0] if hasattr(ring,"geoms") else ring).coords[0]) if not ring.is_empty else p[-1]; l=shapely.LineString(p); m=l.project(shapely.Point(q)); a,b=(np.array(l.interpolate(v).coords[0]) for v in(max(0,m-3),m)); h=(b-a)/max(1e-6,np.hypot(*(b-a))); seen+=1
-            near=[(abs(math.remainder(math.atan2(-h[1],-h[0])-f,math.tau)),ph) for f,ph in served.get(k,[])]
-            if not near or min(near)[0]>.6: lonely.append((round(x),round(y)))
-            elif min(near)[1]!=signals.phase(axis,h): bad.append((round(x),round(y),round(float(h@[math.cos(axis),math.sin(axis)]),2)))
-import collections
-print(seen,"streets into",len(net["lights"]),"crossings;",len(bad),"where the lamp and the cars disagree",bad[:6],";",len(lonely),"without a lamp that faces them",lonely[:12])
-print(len(s["poles"]),"poles:",dict(collections.Counter(w or "right" for w,_ in how)),";",hit,"streets come to a crossing with a wrong pole; closest to the road",[(round(s["poles"][k][0]),round(s["poles"][k][1]),how[k][0],round(how[k][1],2)) for k in sorted(wrong,key=lambda k:how[k][1])[:8]])
-walk=collections.Counter(h[5] for h in s["heads"] if h[7]); print(sum(walk.values()),"walk signs;",[(round(net["lights"][k][0]),round(net["lights"][k][1])) for k in range(len(net["lights"])) if not walk[k]][:12],"crossings without one")
-sys.exit(len(bad)>2 or len(lonely)>8 or len(wrong)>0)
+def check():
+    if not edge(150,445) or edge(150,445)<=2.5: sys.exit("the check cannot see the road on Plaza Bridge")
+    blind=[n for n,(x,y) in ASPHALT.items() if read(x,y,"drive","R")<=0]
+    if blind: sys.exit(f"the check cannot see the road at {blind}")
+    net=json.loads(drives()); s=json.loads(open(sys.argv[1]).read() if len(sys.argv)>1 else (HERE/"cache/signals.json").read_text()); s=s.get("signals",s); bad=[]; seen=0; lonely=[]; how=[stands(*p) for p in s["poles"]]; wrong={k for k,(w,_) in enumerate(how) if w}; hit=0
+    on={}
+    for h in s["heads"]:
+        on.setdefault(h[5],set()).add(h[0])
+    served={}
+    for j,o,t,z,f,k,ph,w in s["heads"]:
+        if not w: served.setdefault(k,[]).append((f,ph))
+    for k,(x,y,r,axis) in enumerate(net["lights"]):
+        c,_,A=signals.arms(net,k)
+        for w in net["ways"]:
+            if w[6]<0: continue
+            for end,lanes in((1,w[2]),(0,w[3])):
+                if not lanes: continue
+                p=np.array(w[9:],float).reshape(-1,2); p=p if end else p[::-1]; d=np.hypot(*(p-c).T)
+                if d[-1]>=r or d[0]<=r: continue
+                hit+=bool(on.get(k,set())&wrong)
+                ring=shapely.LineString(p).intersection(shapely.Point(c).buffer(r).exterior); q=np.array((ring.geoms[0] if hasattr(ring,"geoms") else ring).coords[0]) if not ring.is_empty else p[-1]; l=shapely.LineString(p); m=l.project(shapely.Point(q)); a,b=(np.array(l.interpolate(v).coords[0]) for v in(max(0,m-3),m)); h=(b-a)/max(1e-6,np.hypot(*(b-a))); seen+=1
+                near=[(abs(math.remainder(math.atan2(-h[1],-h[0])-f,math.tau)),ph) for f,ph in served.get(k,[])]
+                if not near or min(near)[0]>.6: lonely.append((round(x),round(y)))
+                elif min(near)[1]!=signals.phase(axis,h): bad.append((round(x),round(y),round(float(h@[math.cos(axis),math.sin(axis)]),2)))
+    print(seen,"streets into",len(net["lights"]),"crossings;",len(bad),"where the lamp and the cars disagree",bad[:6],";",len(lonely),"without a lamp that faces them",lonely[:12])
+    print(len(s["poles"]),"poles:",dict(collections.Counter(w or "right" for w,_ in how)),";",hit,"streets come to a crossing with a wrong pole; closest to the road",[(round(s["poles"][k][0]),round(s["poles"][k][1]),how[k][0],round(how[k][1],2)) for k in sorted(wrong,key=lambda k:how[k][1])[:8]])
+    walk=collections.Counter(h[5] for h in s["heads"] if h[7]); print(sum(walk.values()),"walk signs;",[(round(net["lights"][k][0]),round(net["lights"][k][1])) for k in range(len(net["lights"])) if not walk[k]][:12],"crossings without one")
+    sys.exit(len(bad)>2 or len(lonely)>8 or len(wrong)>0)
+if __name__=="__main__": check()
