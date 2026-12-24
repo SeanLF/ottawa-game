@@ -46,7 +46,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const d: Tile = await (await fetch(`/tile/${i}/${j}`)).json(), mine = d.own;
   const group = new THREE.Group(), plot = { i, j, grain: d.grain ?? 0, kerb: d.pave ? FINE : COARSE, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
   const look = books.look(mine), skip = (own: number) => marks.own.has(own) || books.hidden(own), gone = new Set(mine.flatMap((own, b) => (books.hidden(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
-  const born = was ? -99 : uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), R = floats(d.roofs), [T, S] = marks.thin(floats(d.trees), floats(d.sort ?? "")), G = floats(d.ground), n = d.n, x0 = i * CELL, y0 = j * CELL;
+  const born = was ? -99 : uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), least = d.low ? floats(d.low) : null, R = floats(d.roofs), [T, S] = marks.thin(floats(d.trees), floats(d.sort ?? "")), G = floats(d.ground), n = d.n, x0 = i * CELL, y0 = j * CELL;
   const mids = mine.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
   const seed = (b: number) => Math.abs(mine[b] * 0.61803) % 1 * 97;
@@ -58,7 +58,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const ground = Array.from({ length: W.length / 8 }, (_, k) => k * 8).filter((k) => !W[k + 4] && !skip(mine[W[k + 7]])), rooms = fitted(ground.map((k) => ({ line: W.subarray(k, k + 4), seed: Math.fround(seed(W[k + 7])) })), signed), fronts = new Map(ground.map((k, n) => [k, rooms[n]]));
   for (let k = 0; k < W.length; k += 8) {
     if (skip(mine[W[k + 7]])) continue;
-    const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), mm = mids[b], deep = Math.min(-3, F[k / 4] - 2);
+    const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), mm = mids[b], deep = Math.min(-3, F[k / 4] - 2, (least?.[k / 8] ?? 0) - 0.5);
     for (const { from, to, room, plan } of fronts.get(k) ?? [{ from: 0, to: long, room: 0, plan: 0 }]) {
       const o = at.length / 3;
       for (const [s, z] of [[from, z0 || deep], [to, z0 || deep], [to, z1], [from, z1]]) {
