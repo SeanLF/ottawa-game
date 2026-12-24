@@ -44,7 +44,7 @@ const surroundings = function* (renderer: THREE.WebGLRenderer, scene: THREE.Scen
 };
 
 export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) => {
-  const plan = opened((await fetch("/indoor").then((r) => r.json())) as Plan), gates = lanes(plan), sides: Record<number, Segment[]> = {}, scene = new THREE.Scene(), view = portal(renderer), shine = glow(plan), prep = ready(renderer, scene, shine.dress), sight = sights(plan), size = new THREE.Vector2(), scout = new THREE.PerspectiveCamera(100, 1.8, camera.near, camera.far);
+  const plan = opened((await fetch("/indoor", { cache: "no-cache" }).then((r) => r.json())) as Plan), gates = lanes(plan), sides: Record<number, Segment[]> = {}, scene = new THREE.Scene(), view = portal(renderer), shine = glow(plan), prep = ready(renderer, scene, shine.dress), sight = sights(plan), size = new THREE.Vector2(), scout = new THREE.PerspectiveCamera(100, 1.8, camera.near, camera.far);
   plan.doors.forEach((d, k) => uni.uDoors.value[k]?.set(...spotOf(d, 0, 1.5), d.street, d.half));
   for (const s of plan.stories) sides[s.level] = lanes({ ...plan, doors: plan.doors.filter((d) => d.level === s.level) }).inner;
   const walk = rules(plan, sides), doors = entrances(outdoors, scene, plan, gates), dress = (own: Plan): Dress => ({ plan: own, all: new THREE.Group(), map: null, made: { roll: () => {}, day: () => {} }, goods: null, standers: null, feast: null, shown: false }), sets: Record<City, Dress> = { today: dress(plan), dream: dress(dreamed(plan)) }, pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near), crowds: Crowd[] = [];
@@ -55,7 +55,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
   scene.add(sets.today.all, sets.dream.all);
   const within = () => me.indoors !== null && me.indoors !== undefined;
   const settle = function* (all: Promise<unknown>[]): Work { let left = all.length; for (const p of all) p.finally(() => { left -= 1; }); for (let k = 0; k < PATIENCE && left; k += 1) yield "frame"; };
-  const list: () => Promise<Piece[]> = () => Promise.all(["index", "garden"].map((f) => fetch(`/models/shop/${f}.json`).then((r) => r.json() as Promise<Piece[]>))).then(([shop, more]) => [...shop, ...more, ...(places.kit as unknown as Piece[])]);
+  const list: () => Promise<Piece[]> = () => Promise.all(["index", "garden"].map((f) => fetch(`/models/shop/${f}.json`, { cache: "no-cache" }).then((r) => r.json() as Promise<Piece[]>))).then(([shop, more]) => [...shop, ...more, ...(places.kit as unknown as Piece[])]);
   let stands: Awaited<ReturnType<typeof visitors>> | null = null;
   const all: Promise<unknown>[] = [], came: Crowd[] = [];
   const people = function* (): Work {

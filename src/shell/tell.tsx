@@ -22,7 +22,7 @@ const Dot = ({ id, wish }: { id: string; wish: Told }) => {
   return (
     <div ref={tell.mark(id)} className="invisible absolute top-0 left-0">
       <Popover onOpenChange={turned}>
-        <PopoverTrigger openOnHover delay={80} closeDelay={150} aria-label={wish.text} className="absolute grid size-7 -translate-1/2 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <PopoverTrigger openOnHover delay={80} closeDelay={150} aria-label={wish.text} className="absolute grid size-7 -translate-1/2 cursor-pointer place-items-center rounded-full outline-none focus-visible:scale-115 focus-visible:shadow-aim">
           <i className={cn("size-3.5 rounded-full border-2 border-white shadow-raise", colour)} />
         </PopoverTrigger>
         <PopoverContent side="top" sideOffset={0} initialFocus={false} className="w-max max-w-72 gap-1 rounded-xl px-3 py-2">
