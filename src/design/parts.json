@@ -1,0 +1,15 @@
+{
+  "byward-market-building": ["brick_red", "canvas", "cut_stone", "flagstone", "glass_clear", "glass_window", "glow", "gold", "goods", "gravel_roof", "painted_metal", "painted_wood", "paper", "room", "sign", "stucco", "wall_tile"],
+  "centre-block": ["copper_brown", "copper_green", "glass_window", "gravel_roof", "iron", "painted_metal", "painted_wood", "room", "sandstone_rough", "sandstone_smooth"],
+  "chateau-laurier": ["canvas", "copper_green", "curtain", "cut_stone", "flagstone", "glass_window", "glow", "gold", "gravel_roof", "kerb", "metal_seam", "painted_metal"],
+  "commissariat-bytown-museum": ["concrete", "cut_stone", "glass_window", "iron", "painted_metal", "painted_wood", "raw_wood", "rock_face", "room", "shop_wood", "sign", "stucco", "timber"],
+  "connaught-building": ["canvas", "cut_stone", "flagstone", "glass_window", "gold", "gravel_roof", "iron", "metal_corrugated", "metal_seam", "painted_metal", "rock_face", "room"],
+  "east-block": ["copper_brown", "copper_green", "glass_window", "gravel_roof", "iron", "painted_metal", "painted_wood", "room", "sandstone_rough", "sandstone_smooth"],
+  "library-of-parliament": ["copper_brown", "glass_window", "gold", "painted_metal", "painted_wood", "room", "sandstone_rough", "sandstone_smooth"],
+  "national-war-memorial": ["bronze", "granite"],
+  "notre-dame-cathedral-basilica": ["cut_stone", "flagstone", "glass_window", "glow", "gold", "iron", "leaf", "painted_metal", "room", "soil", "tin"],
+  "peace-tower": ["copper_green", "cut_stone", "glass_window", "gold", "iron", "painted_metal", "painted_wood", "room", "sandstone_rough", "sandstone_smooth", "sign"],
+  "peace-tower_terrace": ["cut_stone", "flagstone", "painted_metal", "sandstone_rough", "sandstone_smooth", "sign"],
+  "union-station": ["copper_green", "curtain", "cut_stone", "flagstone", "glass_window", "glow", "gold", "gravel_roof", "iron", "metal_seam", "painted_metal"],
+  "west-block": ["copper_brown", "glass_window", "gravel_roof", "iron", "painted_metal", "painted_wood", "room", "sandstone_rough", "sandstone_smooth", "sign"]
+}
