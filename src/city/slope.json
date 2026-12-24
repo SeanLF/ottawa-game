@@ -1,0 +1,10 @@
+{
+  "starts": 30,
+  "bank": 36,
+  "rock": [39, 47],
+  "tall": [4, 7],
+  "window": 4,
+  "bed": 1.7,
+  "seam": 0.44,
+  "snow": { "full": 33, "none": 52 }
+}

@@ -7,7 +7,7 @@ import { uRoads, uRoadsAt } from "./slush";
 install();
 
 export const CELL = 128, HALF = 64, REACH = 760, FORGET = 1150;
-export const floats = (s: string) => new Float32Array(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer);
+export const floats = (s: string) => new Float32Array(Uint8Array.fromBase64(s).buffer);
 export const ask = new URLSearchParams(location.search);
 export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
 const memo: Me | null = JSON.parse(sessionStorage.getItem("me") ?? "null");
