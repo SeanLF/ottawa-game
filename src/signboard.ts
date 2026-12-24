@@ -37,5 +37,7 @@ export const hung = (names: readonly Line[], boards: readonly Board[]): (Board |
 const light = ([r, g, b]: Tint) => 0.2126 * r + 0.7152 * g + 0.0722 * b, CREAM: Tint = [1, 0.99, 0.95], DARK: Tint = [0.001, 0.001, 0.001];
 /** WCAG contrast of two linear colours. */
 export const contrast = (a: Tint, b: Tint): number => { const [x, y] = [light(a), light(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-/** The colour of the letters: the one of the trade when it can be read on this board, else light on dark or dark on light. */
-export const inkOn = (board: Tint, own: Tint): Tint => (contrast(board, own) >= 4.5 ? own : contrast(board, CREAM) > contrast(board, DARK) ? CREAM : DARK);
+/** Above this a board counts as bright and its letters are dark. White on a green or red board reads better than black, although black has more contrast by numbers. */
+const BRIGHT = 0.3;
+/** The colour of the letters: light on every board but a bright one, and the one of the trade when that can be read. */
+export const inkOn = (board: Tint, own: Tint): Tint => { const dark = light(board) > BRIGHT; return light(own) > BRIGHT !== dark && contrast(board, own) >= 4.5 ? own : dark ? DARK : CREAM; };

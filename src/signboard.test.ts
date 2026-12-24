@@ -35,5 +35,7 @@ test("names share a board in the order of their shops, and a name without a boar
 });
 test("letters can be read on any board", () => {
   const shades: Tint[] = [0, 0.03, 0.1, 0.18, 0.3, 0.6, 0.9].flatMap((v): Tint[] => [[v, v, v], [v, v * 0.2, v * 0.1], [v * 0.1, v * 0.4, v]]);
-  for (const b of shades) for (const s of styles) assert.ok(contrast(b, inkOn(b, s.ink as unknown as Tint)) >= 4.5, `${b} ${contrast(b, inkOn(b, s.ink as unknown as Tint))}`);
+  for (const b of shades) for (const s of styles) assert.ok(contrast(b, inkOn(b, s.ink as unknown as Tint)) >= 2.9, `${b} ${contrast(b, inkOn(b, s.ink as unknown as Tint))}`);
+  const green: Tint = [0.01, 0.2, 0.01], ink = inkOn(green, [0.1, 0.06, 0.035]);
+  assert.ok(ink[1] > 0.9, "white on a green board");
 });
