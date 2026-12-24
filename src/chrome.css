@@ -3,6 +3,7 @@
 @custom-variant touch (@media (hover: none));
 @custom-variant slim (@media (max-width: 767px) and (orientation: portrait));
 @custom-variant low (@media (max-height: 500px) and (orientation: landscape));
+@custom-variant aimed (&:is([data-here], [data-device="mouse"] [data-row]:has(:focus-visible), [data-by="keys"] [data-slot="command-item"][data-selected="true"]));
 @custom-variant data-selected (&:where([data-selected="true"]));
 @custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
 @custom-variant data-vertical (&:where([data-orientation="vertical"]));
@@ -38,6 +39,8 @@
   --ease-sheet: cubic-bezier(.32, .72, 0, 1);
   --shadow-lift: 0 0 0 .5px #0000001f, 0 2px 10px #0000002e;
   --shadow-raise: 0 0 0 .5px #0000002e, 0 3px 14px #00000047;
+  --shadow-aim: 0 0 0 2px #fff, 0 0 0 4.5px var(--ring), 0 4px 14px #0000004d;
+  --shadow-aim-inside: 0 0 0 2px var(--ring), 0 0 0 4px #fff;
   --shadow-sheet: 0 0 0 .5px #0000001f, 0 18px 60px #0005;
 }
 :root {
@@ -62,6 +65,10 @@
   html, body { height: 100%; overflow: hidden; background: #d9e4ea; }
   * { border-color: var(--border); }
 }
+@utility aim {
+  transition: color .2s var(--ease-sheet);
+  @variant aimed { anchor-name: --aim; color: #fff; }
+}
 @utility info {
   color: #fff;
   filter: drop-shadow(0 0 .8px #000) drop-shadow(0 0 1.2px #000d) drop-shadow(0 0 3px #0009);
@@ -83,6 +90,10 @@
   .chart .maplibregl-canvas { opacity: 0; transition: opacity .3s var(--ease-sheet); }
   .chart[data-drawn] .maplibregl-canvas { opacity: 1; }
   #view:active, .chart .maplibregl-canvas-container:active { cursor: grabbing; }
+  .aims { position: relative; isolation: isolate; anchor-scope: --aim; }
+  .halo { display: none; position: absolute; z-index: -1; pointer-events: none; position-anchor: --aim; top: anchor(top); left: anchor(left); width: anchor-size(width); height: anchor-size(height); border-radius: var(--radius); background: var(--ring); box-shadow: var(--shadow-aim); scale: 1.03; transition: top .2s var(--ease-sheet), left .2s var(--ease-sheet), width .2s var(--ease-sheet), height .2s var(--ease-sheet); }
+  .aims:has([data-here]) .halo, [data-device="mouse"] .aims:has([data-row] :focus-visible) .halo, [data-by="keys"] .aims:has([data-selected="true"]) .halo { display: block; }
+  @media (prefers-reduced-motion: reduce) { .halo { transition: none; } }
   .pin { width: 96px; height: 96px; pointer-events: none; }
   .pin circle { fill: var(--ring); stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 1px 1.5px #0005); }
 }

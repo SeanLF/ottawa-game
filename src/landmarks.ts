@@ -5,6 +5,7 @@ import { me } from "./core";
 import { glass, glow, panes } from "./design/glass";
 import { named } from "./design/panes";
 import names from "./design/parts.json";
+import halls from "./transit/halls.json" with { type: "json" };
 
 export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number }
 type Level = "close" | "near" | "far";
@@ -60,5 +61,5 @@ export const landmarks = async (scene: THREE.Scene) => {
     }
   };
   for (const mark of list) { mark.asked.add("far"); load(mark, "far").catch((e) => { console.warn("no model", mark.file, String(e)); }); }
-  return { own: new Set(list.flatMap((m) => m.own)), list, show };
+  return { own: new Set([...list.flatMap((m) => m.own), ...halls]), list, show };
 };
