@@ -10,6 +10,7 @@ import type { Frame } from "../frame";
 import type { Stock } from "../furniture/stock";
 import type { Piece } from "../inside/furnish";
 import type { Plan } from "../inside/plan";
+import { KINDS } from "../chrome/finder.ts";
 import type { Mark } from "../landmarks";
 import type { Machine } from "../plough";
 import type { Net } from "../roads";
@@ -36,7 +37,7 @@ const sign: z.ZodType<Sign> = z.tuple([number, number, number, number, number, n
 
 export const tile = z.looseObject({
   i: z.int(), j: z.int(), n: z.int().min(2), own: z.array(z.int()),
-  walls: packed(8), feet: packed(2), roofs: packed(9), links: packed(9).optional(), trees: packed(6), sort: packed(1).optional(), things: packed(7).optional(), paths: packed(10, ...DECK).optional(),
+  walls: packed(8), feet: packed(2), low: packed(1).optional(), roofs: packed(9), links: packed(9).optional(), trees: packed(6), sort: packed(1).optional(), things: packed(7).optional(), paths: packed(10, ...DECK).optional(),
   ground: packed(1), levels: packed(1, 0), scatter: raw(3).optional(), shrubs: raw(9).optional(), bush: packed(4).optional(),
   pond: packed(9).optional(), pondIndex: packed(1).optional(), shore: packed(11).optional(), locks: z.array(z.array(number).length(11)).optional(), lane: packed(9).optional(),
   signs: z.array(sign), mask: picture, drive: picture, solid: exactly(2048), tops: exactly(16384),
@@ -122,6 +123,7 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/models\/folk\/seats\.json$/, seats],
   [/^\/models\/folk\/(index|riders)\.json$/, z.array(kind).min(1)],
   [/^\/models\/shop\/index\.json$/, z.array(z.looseObject({ id: text, file: text, size: z.tuple([number, number, number]), against: z.enum(["wall", "middle", "front"]), for: z.array(text) })) satisfies z.ZodType<Piece[]>],
+  [/^\/models\/finds-names-\d+\.json$/, z.array(z.union([z.tuple([text, z.string(), z.enum(KINDS), number, number, number]), z.tuple([text, z.string(), z.literal("street"), number, number, number, z.array(z.array(number).min(4).refine((l) => l.length % 2 === 0, "half a point"))])]))],
   [/^\/models\/kit\/furniture(-\d+)?\.json$/, furniture],
   [/^\/models\/addresses\.json$/, z.array(z.tuple([text, z.array(z.union([text, number])).refine((l) => l.length % 3 === 0, "not number, x and y")]))],
 ];
