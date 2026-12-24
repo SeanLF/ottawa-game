@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apart, find, isTable, shapes, type Tables, tuned } from "./tables.ts";
+import { apart, find, idle, isTable, shapes, type Tables, tuned } from "./tables.ts";
 
 const metre = z.number().min(-12000).max(12000), id = z.string().regex(/^[\w-]{1,60}$/), model = z.string().regex(/^[\w./-]{1,80}$/), worlds = ["today", "solarpunk"] as const;
 export const styles = ["brick", "house", "glass", "concrete", "row", "stone"] as const;
@@ -29,6 +29,7 @@ export type Wish = z.infer<typeof wish>;
 export type Building = z.infer<typeof building>;
 export interface City { thing: Record<string, Thing>; wish: Record<string, Wish>; tune: Record<string, z.infer<typeof tune>>; building: Record<string, Building> }
 export interface Known { models: ReadonlySet<string>; tables: Tables }
+export const enough = (text: string): boolean => (text.match(/\p{L}/gu)?.length ?? 0) >= 3;
 export const nothing: City = { thing: {}, wish: {}, tune: {}, building: {} };
 
 export const evolve = (city: City, c: Change): City => {
@@ -44,7 +45,7 @@ export const objections = (city: City, c: Change, known: Known): string[] => {
   }
   if (c.kind === "wish") {
     const was = Object.hasOwn(city.wish, c.id) ? city.wish[c.id] : null, { state, answer, text } = c.value;
-    if (!was) return state === "new" ? [] : ["a wish starts as new"];
+    if (!was) return [...(state === "new" ? [] : ["a wish starts as new"]), ...(enough(text) ? [] : ["a wish has three letters or more"])];
     return [...(NEXT[was.state].includes(state) ? [] : [`a wish that is ${was.state} cannot become ${state}`]), ...(was.text === text ? [] : ["the words of a wish do not change"]), ...(state === "done" && !answer ? ["done needs an answer"] : [])];
   }
   if (c.kind === "tune") {
@@ -52,6 +53,8 @@ export const objections = (city: City, c: Change, known: Known): string[] => {
     if (!isTable(table)) return [`there is no table ${table}`];
     const at = find(known.tables[table], path), was = at?.holder[at.key];
     if (was === undefined || (typeof was === "object" && was !== null)) return [`there is no value ${c.id}`];
+    const unread = idle(c.id);
+    if (unread) return [`${c.id} does nothing: ${unread}`];
     if (typeof was !== "number") return [`${c.id} is a word; only numbers change while the page is open`];
     const read = shapes[table].safeParse(tuned(table, known.tables, { ...city.tune, [c.id]: c.value }));
     return read.success ? [] : read.error.issues.map((i) => `${c.id}: ${i.message}`);

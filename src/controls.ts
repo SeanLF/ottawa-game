@@ -29,7 +29,7 @@ export const layered = (...layers: string[]) => resolve(sets, ROOM, layers, mine
 
 export type Device = "mouse" | "touch" | "pad";
 type Pair = [number, number];
-const down = new Set<PadKey>(), counts = new Map<string, number>(), jobs = new Map<string, () => unknown>(), heard = new Set<() => void>();
+const down = new Set<PadKey>(), stale = new Set<PadButton>(), counts = new Map<string, number>(), jobs = new Map<string, () => unknown>(), heard = new Set<() => void>();
 let held: Gamepad | null = null, pad = padOf("DualSense"), device: Device = matchMedia("(hover: none)").matches ? "touch" : "mouse", from: Pair | null = null, layers: string[] = [], active = layered(), sticks: Record<PadStick, Pair> = { Gamepad_Left2D: [0, 0], Gamepad_Right2D: [0, 0] };
 const tell = () => heard.forEach((f) => f());
 const use = (d: Device) => { from = null; if (d !== device) { device = d; tell(); } };
@@ -56,6 +56,7 @@ addEventListener("pointermove", (e) => {
 }, true);
 
 const level = (k: string) => k in padButtons ? held?.buttons[padButtons[k as PadButton]]?.value ?? 0 : 1;
+const LET_GO = 0.05;
 const soft = (v: number) => Math.abs(v) > 0.15 ? v : 0, clip = (v: number) => Math.max(-1, Math.min(1, v));
 const stick = (action: string): Pair => {
   const c = active.find((one) => one.action === action), sum = { x: 0, y: 0 };
@@ -77,6 +78,7 @@ export const input = {
   heard: (f: () => void) => { heard.add(f); },
   layer: (name: string, on: boolean) => {
     if (layers.includes(name) === on) return;
+    if (on) for (const k of Object.keys(padButtons) as PadButton[]) if (level(k) > LET_GO) stale.add(k);
     layers = on ? [...layers, name] : layers.filter((l) => l !== name);
     active = layered(...layers);
     tell();
@@ -97,7 +99,8 @@ export const input = {
       use("pad");
     }
     for (const k of was) if (!down.has(k)) counts.delete(k);
-    for (const k of down) if (!was.has(k)) press(k, (c) => c.gamepad.includes(k));
+    for (const k of stale) if (level(k) <= LET_GO) stale.delete(k);
+    for (const k of down) if (!was.has(k) && !stale.has(k as PadButton)) press(k, (c) => c.gamepad.includes(k));
     const hold = (action: string) => { const c = active.find((one) => one.action === action); return Math.max(0, ...(c?.keyboard ?? []).map((k) => Number(counting(k))), ...(c?.gamepad ?? []).map((k) => counting(k) ? level(k as PadKey) : 0)); };
     return { walk: stick("walk"), look: stick("look"), up: hold("rise") - hold("sink"), hurry: hold("hurry") > 0.3 };
   },

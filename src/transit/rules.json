@@ -10,6 +10,6 @@
     "ride": { "ramp": 1, "side": 0.9, "slowest": 0.35, "top": 25 }
   },
   "live": { "every": 30, "stale": 180, "early": 420, "late": 5400, "slew": 90 },
-  "see": 900, "watch": 320, "near": 60, "shade": 170, "most": 90,
+  "see": 900, "watch": 320, "near": 60, "folk": 60, "shade": 170, "most": 90,
   "wait": { "from": 420, "most": 5, "reach": 120, "pace": 1.35, "people": 26 }
 }
