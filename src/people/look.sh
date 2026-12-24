@@ -1,0 +1,3 @@
+#!/bin/sh
+cd "$(dirname "$0")/../.." || exit 1
+exec uv run --no-project --offline --python 3.13 --with playwright==1.66.1 python -I src/people/look.py "$@"
