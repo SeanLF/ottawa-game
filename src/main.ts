@@ -10,6 +10,7 @@ import { cursor, type Hit } from "./cursor";
 import { daylight } from "./daylight";
 import { type Deck, deck, deckAt } from "./decks";
 import { faces } from "./faces";
+import { far } from "./far";
 import { folk } from "./folk";
 import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
@@ -65,6 +66,7 @@ let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
 const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: deckAt, posts: (x, y) => land.posts(x, y, 1.6) })));
 const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept })));
+const beyond = late("beyond", started().then(() => wait(800)).then(() => far(scene, camera, renderer)));
 const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => wheels.now?.rides ?? [] });
 mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (inDoors()) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
 const city = growth(blocks, { raise: (i, j) => raise(i, j, { scene, marks, kinds, height: land.height }), raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift });
@@ -177,6 +179,7 @@ renderer.setAnimationLoop((now) => {
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
   if (open && !hall) forest(scene, camera, [...blocks.values()].map((t) => t.grove), cast);
+  if (!hall) beyond.now?.step(dt, blocks.values(), walker.trip());
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0);
   if (!hall) { crowd.now?.step(calm); wheels.now?.step(calm); }
