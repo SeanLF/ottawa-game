@@ -95,8 +95,8 @@ const drawTwig = async (twig: Twig, size: number) => {
   } else b.drawImage(picture, 0, 0, size, size);
   return { twig: part(bare), clump: part(bunch(bare, !!twig.hang)) };
 };
-const bunch = (one: HTMLCanvasElement, hang: boolean) => {
-  const size = one.width, [page, g] = sheet(size), r = lots(77), many = hang ? 30 : 24;
+const bunch = (one: HTMLCanvasElement, hang: boolean, many = hang ? 30 : 24) => {
+  const size = one.width, [page, g] = sheet(size), r = lots(77);
   for (let k = 0; k < many; k += 1) {
     const deep = k / (many - 1), a = r() * 6.283, d = Math.sqrt(r()) * size * 0.3, s = 0.44 * (0.8 + 0.4 * r()), turn = hang ? Math.PI + (r() - 0.5) * 0.35 : a + Math.PI / 2 + (r() - 0.5) * 2.6;
     g.save(); g.translate(size / 2 + Math.cos(a) * d, size / 2 + Math.sin(a) * d); g.rotate(turn); g.filter = `brightness(${0.62 + 0.42 * deep})`;
@@ -116,14 +116,33 @@ const part = (bare: HTMLCanvasElement) => {
   return { colour, alpha };
 };
 
+const winter = () => {
+  const size = 512, [one, g] = sheet(size), r = lots(19), page = document.createElement("canvas"), c = page.getContext("2d")!;
+  g.strokeStyle = "#fff"; g.lineCap = "round";
+  const limb = (x: number, y: number, way: number, long: number, wide: number, deep: number) => {
+    const steps = 7;
+    let a = way;
+    for (let k = 0; k < steps; k += 1) {
+      const nx = x + Math.sin(a) * long / steps, ny = y - Math.cos(a) * long / steps;
+      g.lineWidth = Math.max(1.5, wide * (1 - 0.7 * k / steps)); g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke();
+      x = nx; y = ny; a += (r() - 0.5) * 0.28;
+      if (deep && k > 0) limb(x, y, a + (k % 2 ? 1 : -1) * (0.55 + 0.4 * r()), long * (0.52 - 0.045 * k) * (0.8 + 0.4 * r()), wide * 0.5, deep - 1);
+    }
+  };
+  limb(size * 0.5, size * 0.995, 0, size * 0.8, 8, 2);
+  page.width = size * 2; page.height = size;
+  c.fillStyle = "#000"; c.fillRect(0, 0, size * 2, size); c.drawImage(one, 0, 0); c.drawImage(bunch(one, false, 11), size, 0);
+  return page.toDataURL("image/png").split(",")[1];
+};
+
 const shapeOf = (leaves: THREE.BufferGeometry): { shape: Shape; middle: THREE.Vector3; scale: number } => {
   leaves.computeBoundingBox();
-  const box = leaves.boundingBox!, at = leaves.attributes.position, high = box.max.y, far: number[] = [];
+  const box = leaves.boundingBox!, at = leaves.attributes.position, high = box.max.y, far: number[] = [], low: number[] = [];
   let ball = 0;
   const middle = new THREE.Vector3(0, high / 2, 0), v = new THREE.Vector3();
-  for (let k = 0; k < at.count; k += 1) { v.fromBufferAttribute(at, k); far.push(Math.hypot(v.x, v.z)); ball = Math.max(ball, v.distanceTo(middle)); }
-  far.sort((a, b) => a - b);
-  return { shape: { high: 1, wide: far[Math.floor(far.length * 0.93)] / high, ball: ball / high }, middle, scale: 1 / high };
+  for (let k = 0; k < at.count; k += 1) { v.fromBufferAttribute(at, k); far.push(Math.hypot(v.x, v.z)); low.push(v.y); ball = Math.max(ball, v.distanceTo(middle)); }
+  for (const l of [far, low]) l.sort((a, b) => a - b);
+  return { shape: { high: 1, wide: far[Math.floor(far.length * 0.93)] / high, ball: ball / high, low: low[Math.floor(low.length * 0.04)] / high }, middle, scale: 1 / high };
 };
 
 const N = 28;
@@ -184,7 +203,7 @@ const grow = (kind: Kind) => {
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 document.body.append(renderer.domElement);
 const texture = (c: HTMLCanvasElement, colour: boolean) => { const t = new THREE.CanvasTexture(c); t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; return t; };
-const barkOf = async (name: string) => { const t = await new THREE.TextureLoader().loadAsync(`${assets}/bark/${name}_color_1k.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; };
+const barkOf = async (name: string) => { const t = await new THREE.TextureLoader().loadAsync(name === "birch" || name === "pine" ? `${raw}/bark-${name}-color.webp` : `${assets}/bark/${name}_color_1k.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; };
 const pages = (map: THREE.Texture | null, alphaMap: THREE.Texture | null, normals: boolean, right: THREE.Vector3, up: THREE.Vector3) => new THREE.ShaderMaterial({
   side: THREE.DoubleSide, defines: { ...(alphaMap ? { LEAF: 1 } : {}), ...(normals ? { NORMALS: 1 } : {}) }, uniforms: { map: { value: map }, bare: { value: alphaMap }, right: { value: right }, up: { value: up } },
   vertexShader: "attribute vec3 color; varying vec2 vUv1; varying vec3 vN; varying float vOpen; void main() { vUv1 = uv; vN = normal; vOpen = color.r; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
@@ -203,12 +222,12 @@ void main() {
 }` });
 export const unfold = (x: number, y: number, out = new THREE.Vector3()) => { const a = (x + y) / 2, b = (x - y) / 2; return out.set(a, 1 - Math.abs(a) - Math.abs(b), b).normalize(); };
 
-const flatten = async (made: ReturnType<typeof grow>, twig: ReturnType<typeof part>, bark: THREE.Texture, normals: boolean) => {
+const flatten = async (made: ReturnType<typeof grow>, twig: ReturnType<typeof part>, bark: THREE.Texture, normals: boolean, bare = false) => {
   const cell = 128, over = 4, size = FRAMES * cell, target = new THREE.WebGLRenderTarget(cell * over, cell * over), map = texture(twig.colour, true), alpha = texture(twig.alpha, false), [page, g] = sheet(size), [one, o] = sheet(cell * over);
   const mean = o; mean.drawImage(twig.colour, 0, 0, 1, 1);
   const back = twig.colour.getContext("2d")!.getImageData(0, 0, 1, 1).data;
   g.imageSmoothingQuality = "high";
-  g.fillStyle = normals ? "rgb(128,128,0)" : `rgb(${back[0] * 0.75},${back[1] * 0.75},${back[2] * 0.75})`;
+  g.fillStyle = bare ? "#000" : normals ? "rgb(128,128,0)" : `rgb(${back[0] * 0.75},${back[1] * 0.75},${back[2] * 0.75})`;
   g.fillRect(0, 0, size, size);
   const camera = new THREE.OrthographicCamera(-made.shape.ball, made.shape.ball, made.shape.ball, -made.shape.ball, 0.1, 10), pixels = new Uint8Array((cell * over) ** 2 * 4), heart = new THREE.Vector3(0, 0.5, 0), way = new THREE.Vector3();
   for (let j = 0; j < FRAMES; j += 1) for (let i = 0; i < FRAMES; i += 1) {
@@ -218,7 +237,8 @@ const flatten = async (made: ReturnType<typeof grow>, twig: ReturnType<typeof pa
     camera.lookAt(heart);
     camera.updateMatrixWorld();
     const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1), scene = new THREE.Scene();
-    scene.add(new THREE.Mesh(made.near, pages(map, alpha, normals, right, up)), new THREE.Mesh(made.bark, pages(bark, null, normals, right, up)));
+    if (!bare) scene.add(new THREE.Mesh(made.near, pages(map, alpha, normals, right, up)));
+    scene.add(new THREE.Mesh(made.bark, pages(bark, null, normals, right, up)));
     renderer.setRenderTarget(target);
     renderer.setClearColor(0x000000, 0);
     renderer.clear();
@@ -226,7 +246,7 @@ const flatten = async (made: ReturnType<typeof grow>, twig: ReturnType<typeof pa
     renderer.readRenderTargetPixels(target, 0, 0, cell * over, cell * over, pixels);
     renderer.setRenderTarget(null);
     const d = o.createImageData(cell * over, cell * over), w = cell * over, base = normals ? [128, 128, 0] : [back[0] * 0.75, back[1] * 0.75, back[2] * 0.75];
-    for (let y = 0; y < w; y += 1) for (let x = 0; x < w; x += 1) { const s = ((w - 1 - y) * w + x) * 4, t = (y * w + x) * 4, full = pixels[s + 3] > 127; for (let k = 0; k < 3; k += 1) d.data[t + k] = full ? pixels[s + k] : base[k]; d.data[t + 3] = 255; }
+    for (let y = 0; y < w; y += 1) for (let x = 0; x < w; x += 1) { const s = ((w - 1 - y) * w + x) * 4, t = (y * w + x) * 4, full = pixels[s + 3] > 127; for (let k = 0; k < 3; k += 1) d.data[t + k] = bare ? (full ? 255 : 0) : full ? pixels[s + k] : base[k]; d.data[t + 3] = 255; }
     o.putImageData(d, 0, 0);
     g.drawImage(one, i * cell, j * cell, cell, cell);
   }
@@ -241,7 +261,7 @@ const bake = async (kind: Kind) => {
   for (const [name, g] of [["near", made.near], ["middle", made.middle], ["bark", made.bark], ["thick@240", thickOf(made.bark, made.thick)]] as const) { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial()); m.name = name; scene.add(m); }
   const glb = await new GLTFExporter().parseAsync(scene, { binary: true }) as ArrayBuffer;
   const url = (c: HTMLCanvasElement) => c.toDataURL("image/png").split(",")[1];
-  return { kind, shape: made.shape, tris: [made.near.index!.count / 3, made.middle.index!.count / 3, made.bark.index!.count / 3], glb: base64(glb), leaf: url(twig.twig.colour), bare: url(twig.twig.alpha), clump: url(twig.clump.colour), clumpBare: url(twig.clump.alpha), page: url(await flatten(made, twig.twig, bark, false)), way: url(await flatten(made, twig.twig, bark, true)) };
+  return { kind, shape: made.shape, tris: [made.near.index!.count / 3, made.middle.index!.count / 3, made.bark.index!.count / 3], glb: base64(glb), leaf: url(twig.twig.colour), bare: url(twig.twig.alpha), clump: url(twig.clump.colour), clumpBare: url(twig.clump.alpha), page: url(await flatten(made, twig.twig, bark, false)), way: url(await flatten(made, twig.twig, bark, true)), winter: url(await flatten(made, twig.twig, bark, true, true)) };
 };
 
 const show = async (list: Kind[], piece: "near" | "middle") => {
@@ -265,5 +285,5 @@ const show = async (list: Kind[], piece: "near" | "middle") => {
   renderer.render(scene, camera);
   return told;
 };
-Object.assign(window, { bake, show, KINDS });
+Object.assign(window, { bake, show, winter, KINDS });
 document.body.dataset.ready = "1";
