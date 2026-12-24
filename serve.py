@@ -1,4 +1,4 @@
-import functools, json,os,queue,re,sys,threading,time,traceback
+import functools,hashlib,json,os,queue,re,sys,threading,time,traceback
 from concurrent.futures import ProcessPoolExecutor
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import tile,land,bridges,names,faces
@@ -30,6 +30,22 @@ def kinds():
         k=1 if c in HOMES else 5 if c in CIVIC else 6 if c in("apartments","residential","dormitory") else 0
         if k: out[own]=k
     return json.dumps(out,separators=(",",":")).encode()
+def footpaths(): return walks.walks()[0]
+def decks(): return json.dumps(bridges.served(),separators=(",",":")).encode()
+SLOW={"/walks":footpaths,"/bridges":decks,"/kinds":kinds,"/drives":drives.drives,"/indoor":inside.inside,"/names":names.names}
+def same():
+    h=hashlib.sha1()
+    for f in sorted(land.HERE.glob("*.py"))+sorted(land.HERE.glob("*.json")): h.update(f.name.encode()+f.read_bytes())
+    for f in sorted((land.HERE/"cache").glob("ov_*.geojson"))+sorted((land.HERE/"cache").glob("world*.json")): h.update(f"{f.name} {f.stat().st_size} {int(f.stat().st_mtime)}".encode())
+    return h.hexdigest()[:12]
+def make(p,f):
+    if not f.exists(): k=f.with_name(f"tmp_{f.name}_{os.getpid()}"); k.write_bytes(SLOW[p]()); os.replace(k,f)
+    return f.read_bytes()
+ready={}
+def once(p):
+    with lock:
+        if p not in ready or ready[p].done() and ready[p].exception(): ready[p]=desk.submit(make,p,land.HERE/f"cache/made_{p[1:]}_{VERSION}.json")
+    return ready[p].result()
 class H(BaseHTTPRequestHandler):
     protocol_version="HTTP/1.1"
     def log_message(self,*a): pass
@@ -59,17 +75,12 @@ class H(BaseHTTPRequestHandler):
                 finally: jobs.pop(k,None)
             if m:=re.fullmatch(r"/models/((?:kit/|folk/|rides/|shop/|far/|light/)?[\w.-]+)",p): return self.out((PAGE/"models"/m[1]).read_bytes(),"application/json" if m[1].endswith("json") else "model/gltf-binary",m[1].endswith("glb"))
             if p=="/frame": return self.out(frame(),"application/json")
-            if p=="/bridges": return self.out(json.dumps(bridges.served(),separators=(",",":")).encode(),"application/json")
-            if p=="/kinds": return self.out(kinds(),"application/json",True)
-            if p=="/drives": return self.out(drives.drives(),"application/json",True)
-            if p=="/indoor": return self.out(inside.inside(),"application/json",True)
-            if p=="/walks": return self.out(walks.walks()[0],"application/json",True)
+            if p in SLOW: return self.out(once(p),"application/json",p not in("/bridges","/names"))
             if p=="/faces": return self.out(faces.faces(),"application/json")
             if m:=re.fullmatch(r"/face/([\w-]+\.webp)",p): return self.out((faces.HOME/m[1]).read_bytes(),"image/webp",True)
             if p=="/buses": return self.out(buses.buses(),"application/json")
             if p=="/live": return self.out(buses.live(),"application/json")
             if p=="/weather": return self.out(weather.weather(),"application/json")
-            if p=="/names": return self.out(names.names(),"application/json")
             if p=="/news":
                 q=queue.Queue(); ears.add(q); self.send_response(200); self.send_header("Content-Type","text/event-stream"); self.send_header("Cache-Control","no-store"); self.send_header("Connection","close"); self.end_headers(); self.wfile.write(b"retry: 700\nevent: build\ndata: %d\n\n"%made()); self.wfile.flush()
                 try:
@@ -94,4 +105,4 @@ def watch():
             old=now; time.sleep(.5)
             for q in list(ears): q.put(b"event: fresh\ndata: 1\n\n")
 if __name__=="__main__":
-    land.world(); pool=ProcessPoolExecutor(int(os.environ.get("HANDS","5"))); threading.Thread(target=watch,daemon=True).start(); [threading.Thread(target=ahead,daemon=True).start() for _ in range(os.environ.get("AHEAD","1")=="1")]; print("up",flush=True); ThreadingHTTPServer.request_queue_size=256; ThreadingHTTPServer(("127.0.0.1",int(os.environ.get("PORT","8317"))),H).serve_forever()
+    VERSION=same(); land.world(); pool=ProcessPoolExecutor(int(os.environ.get("HANDS","5"))); desk=ProcessPoolExecutor(2); threading.Thread(target=watch,daemon=True).start(); [threading.Thread(target=ahead,daemon=True).start() for _ in range(os.environ.get("AHEAD","1")=="1")]; [threading.Thread(target=once,args=(p,),daemon=True).start() for p in SLOW]; print("up",flush=True); ThreadingHTTPServer.request_queue_size=256; ThreadingHTTPServer(("127.0.0.1",int(os.environ.get("PORT","8317"))),H).serve_forever()
