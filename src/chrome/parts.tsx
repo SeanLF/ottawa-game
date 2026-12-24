@@ -12,6 +12,7 @@ import { clock } from "./fields.ts";
 import { weatherLine } from "./weather.ts";
 import { world as record } from "../world";
 import { Kbd } from "./ui/kbd";
+import { Skeleton } from "./ui/skeleton";
 import { Slider } from "./ui/slider";
 import { Switch } from "./ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
@@ -24,8 +25,8 @@ const One = ({ kind, name }: How) => {
   return kind === "symbol" ? <Sf name={name} className="text-muted-foreground" /> : <span className="text-muted-foreground">{name}</span>;
 };
 const Row = ({ says, also, how }: { says: string; also: string | null; how: How[] }) => (
-  <li data-key={how[0]?.kind === "button" ? how[0].name : undefined} className="group/row flex min-h-7.5 items-center justify-between gap-3 leading-tight data-lit:text-ring in-data-[side]:min-h-7 in-data-[side]:justify-end in-data-[side]:gap-2 in-data-[side=right]:flex-row-reverse in-data-[side=top]:flex-row-reverse max-sm:in-data-[side]:flex-row-reverse">
-    <span>{says}{also && <small className="block text-xs text-muted-foreground group-data-lit/row:text-ring">{also}</small>}</span>
+  <li data-key={how[0]?.kind === "button" ? how[0].name : undefined} className="group/row -mx-2 flex min-h-7.5 rounded-lg px-2 transition-[background-color,color,scale,box-shadow] duration-150 ease-sheet data-lit:scale-104 data-lit:bg-ring data-lit:shadow-aim items-center justify-between gap-3 leading-tight data-lit:text-white in-data-[side]:min-h-7 in-data-[side]:justify-end in-data-[side]:gap-2 in-data-[side=right]:flex-row-reverse in-data-[side=top]:flex-row-reverse max-sm:in-data-[side]:flex-row-reverse">
+    <span>{says}{also && <small className="block text-xs text-muted-foreground group-data-lit/row:text-white/85">{also}</small>}</span>
     <span className="flex shrink-0 items-center gap-1">{how.map((h) => <One key={h.kind + h.name} {...h} />)}</span>
   </li>
 );
@@ -57,7 +58,7 @@ const Pad = ({ children }: { children: ReactNode }) => {
       <div ref={photo} className="relative col-start-2 row-start-2 max-sm:col-span-2 max-sm:col-start-1 max-sm:row-start-1 max-sm:mx-auto max-sm:mb-3.5 max-sm:w-55">
         <img src={`/pad/${family}.webp`} alt="" width={640} height={Math.round(640 * pad.high / pad.wide)} className="block h-auto w-full" />
         <svg viewBox={`0 0 ${pad.wide} ${pad.high}`} className="absolute inset-0 size-full" aria-hidden>
-          {Object.entries(pad.shapes).map(([k, points]) => <polygon key={k} data-key={k} points={points.join(" ")} className="fill-transparent data-lit:fill-[#4da0ffb3]" />)}
+          {Object.entries(pad.shapes).map(([k, points]) => <polygon key={k} data-key={k} points={points.join(" ")} className="fill-transparent stroke-2 stroke-transparent data-lit:fill-[#1a7bf2d9] data-lit:stroke-white" />)}
         </svg>
       </div>
       <svg viewBox={`0 0 ${size[0]} ${size[1]}`} className="pointer-events-none absolute inset-0 size-full overflow-visible stroke-[#8e8e93] stroke-1 max-sm:hidden" aria-hidden>
@@ -79,13 +80,13 @@ const Stats = ({ children }: { children: ReactNode }) => {
 const tint = (m: Climate) => m.snow > 0.3 ? "#b9d3ee" : m.autumn > 0.2 ? "#e2953f" : m.spring > 0.2 ? "#a9cf73" : m.bare > 0.5 ? "#b9ae9c" : "#5fae4e";
 const year = `linear-gradient(90deg, ${months.map((m, k) => `${tint(m)} ${k / (months.length - 1) * 100}%`).join(", ")})`, SIGN = { winter: ["snowflake", "text-[#5b8fc7]"], spring: ["camera.macro", "text-[#7aa83a]"], summer: ["sun.max.fill", "text-[#f59e0b]"], autumn: ["leaf.fill", "text-[#d97a1e]"] } as const;
 const Weather = () => {
-  const now = useSyncExternalStore(record.on, () => record.get().now), [line, say] = useState("");
+  const now = useSyncExternalStore(record.on, () => record.get().now), [line, say] = useState<string | null>(null);
   useEffect(() => { if (now) fetch("/weather").then((r) => r.json() as Promise<Live | null>).then((l) => say(weatherLine(l)), () => say("")); }, [now]);
-  return <p className="flex items-center justify-end text-right text-xs text-muted-foreground">{now && line}</p>;
+  return <div className="flex items-center justify-end text-right text-xs text-muted-foreground">{now && (line ?? <Skeleton className="h-3 w-24 motion-reduce:animate-none" />)}</div>;
 };
 const Field = ({ says, path, disabled, children }: { says: string; path: string; disabled: boolean | null; children: ReactNode }) => {
   const row = useView("row"), pad = useView("device") === "pad", here = pad && row === path;
-  return <div role="group" aria-label={says} className={cn("-mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5", here && "bg-ring/12")}><span className={cn("w-13 shrink-0 transition-opacity", disabled && "opacity-50")}>{says}</span><div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
+  return <div role="group" aria-label={says} data-row data-here={here || undefined} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5"><span className={cn("w-13 shrink-0 transition-opacity", disabled && "opacity-50")}>{says}</span><div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
 };
 export const { registry } = defineRegistry(catalog, {
   components: {
@@ -109,8 +110,8 @@ export const { registry } = defineRegistry(catalog, {
     ToggleGroup: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
       return (
-        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className="flex w-full rounded-lg bg-muted p-0.5">
-          {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:bg-white! aria-pressed:text-foreground aria-pressed:shadow-lift touch:h-9">{o.label}</ToggleGroupItem>)}
+        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className="flex w-full rounded-lg bg-muted p-0.5 group-aimed/field:bg-white/25">
+          {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:bg-white! aria-pressed:text-foreground aria-pressed:shadow-lift not-aria-pressed:group-aimed/field:text-white group-aimed/field:focus-visible:shadow-aim-inside! touch:h-9">{o.label}</ToggleGroupItem>)}
         </ToggleGroup>
       );
     },
@@ -121,7 +122,7 @@ export const { registry } = defineRegistry(catalog, {
     },
     Switch: ({ props, bindings }) => {
       const [value, set] = useBoundProp<boolean>(props.checked ?? undefined, bindings?.checked);
-      return <Switch aria-label={props.label} checked={value ?? false} onCheckedChange={set} className="data-checked:bg-[#34c759]" />;
+      return <Switch aria-label={props.label} checked={value ?? false} onCheckedChange={set} className="data-checked:bg-[#34c759] group-aimed/field:border-white/80 group-aimed/field:data-unchecked:bg-white/30 group-aimed/field:focus-visible:shadow-aim-inside" />;
     },
     Lines: ({ children }) => <>{children}</>,
     Line: ({ props }) => <p className="text-[15px] leading-7 font-semibold transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0">{props.parts.map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</p>,

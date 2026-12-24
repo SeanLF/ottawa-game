@@ -32,7 +32,7 @@ export const banks = (scene: THREE.Scene, land: Terrain, net: Net, feet: number[
       b.close();
       const rgba = board.getImageData(0, 0, n, n).data, row = new Uint8Array(n * n);
       for (let k = 0; k < row.length; k += 1) row[k] = rgba[k * 4];
-      masks.set(key, { kerb: (x, y) => { const u = Math.max(0, Math.min(n - 1.001, (x / CELL - i) * n - 0.5)), v = Math.max(0, Math.min(n - 1.001, (y / CELL - j) * n - 0.5)), a = Math.floor(u), c = Math.floor(v), p = u - a, q = v - c, o = c * n + a; return (((row[o] * (1 - p) + row[o + 1] * p) * (1 - q) + (row[o + n] * (1 - p) + row[o + n + 1] * p) * q) / 255 - 0.502) * 15.94; } });
+      masks.set(key, { kerb: (x, y) => { const u = Math.max(0, Math.min(n - 1.001, (x / CELL - i) * n - 0.5)), v = Math.max(0, Math.min(n - 1.001, (y / CELL - j) * n - 0.5)), a = Math.floor(u), c = Math.floor(v), p = u - a, q = v - c, o = c * n + a; return (((row[o] * (1 - p) + row[o + 1] * p) * (1 - q) + (row[o + n] * (1 - p) + row[o + n + 1] * p) * q) / 255 - 0.50196) * t.kerb; } });
     }, () => masks.delete(key));
     return null;
   };
