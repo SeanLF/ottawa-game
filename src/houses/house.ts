@@ -1,27 +1,34 @@
 import { ShapeUtils, Vector2 } from "three";
 import { front } from "./front.ts";
-import { inset, type Ring, type Side, sideOf } from "./outline.ts";
+import type { Room } from "./lot.ts";
+import { filled, inset, type Ring, type Side, sideOf } from "./outline.ts";
+import { type Bones, bonesOf, gabled, ridged } from "./ridge.ts";
 import { window } from "./opening.ts";
 import type { Face, Row } from "./shape.ts";
 import { box, dim, dyed, flat, type Frame, pane, rect, type Sink, sink, type Tone } from "./sink.ts";
 
-export interface Ask { row: Row; ring: Ring; /** For each side: does the neighbour stand against it? */ shut: readonly boolean[]; seed: number; room: number; fine: boolean }
+export interface Ask { row: Row; ring: Ring; /** For each side: does the neighbour stand against it? */ shut: readonly boolean[]; seed: number; room: number; /** What is behind each side. */ rooms: readonly (readonly Room[])[]; fine: boolean; /** Is this the highest part of the house? Only that one has a roof to look at. */ crown?: boolean }
 const length = ({ a, b }: Side) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const frameOf = (side: Side, base: number, top: number): Frame => { const long = length(side); return { ax: side.a[0], ay: side.a[1], dx: (side.b[0] - side.a[0]) / long, dy: (side.b[1] - side.a[1]) / long, base, long, top }; };
 /** The same house from the side: its wall and its windows, without shops and ornament. */
 export const plain = (face: Face): Face => ({
-  ...face, on: undefined, span: [0, 1], each: face.each * 1.5, ground: { tall: face.ground.tall, units: [] }, piers: undefined, quoins: undefined, swags: undefined, porch: undefined, cornice: face.cornice && { ...face.cornice, deep: 0.12, on: "none" },
+  ...face, on: undefined, span: [0, 1], each: face.each * 1.5, ground: { tall: face.ground.tall, units: [] }, piers: undefined, quoins: undefined, swags: undefined, porch: undefined, bays: undefined, cornice: face.cornice && { ...face.cornice, deep: 0.12, on: "none" },
   floors: face.floors.map((r) => ({ ...r, each: undefined, lights: Math.min(r.lights, 2), w: Math.min(r.w, 0.4), hood: "none", key: false, out: 0, shutters: undefined, balcony: undefined, awning: undefined })),
 });
 const TALL = 18;
 /** A tower looks the same from all sides. Only its shops stay at the street. */
-const around = (face: Face): Face => ({ ...face, on: undefined, span: [0, 1], ground: { ...face.ground, units: [], sign: undefined }, porch: undefined });
+const around = (face: Face): Face => ({ ...face, on: undefined, span: [0, 1], ground: { ...face.ground, units: [], sign: undefined }, porch: undefined, bays: undefined });
 /** The upper part of a tower has no ground floor. */
 const lifted = (face: Face): Face => ({ ...around(face), ground: { tall: 0, units: [] } });
 /** Does a neighbour stand against this side? */
 export const shutBy = (side: Side, beside: (x: number, y: number) => boolean): boolean => {
   const long = length(side), nx = (side.b[1] - side.a[1]) / long, ny = -(side.b[0] - side.a[0]) / long;
   return [0.2, 0.5, 0.8].filter((t) => beside(side.a[0] + (side.b[0] - side.a[0]) * t + nx * 0.9, side.a[1] + (side.b[1] - side.a[1]) * t + ny * 0.9)).length >= 2;
+};
+/** The city knows a shop where the picture shows nothing of the ground floor, or a side nobody photographed: then it gets its window. */
+export const signed = (face: Face, rooms: readonly Room[]): Face => {
+  if (face.porch || !rooms.some((r) => r.signed) || face.ground.units.some((u) => u.kind !== "wall")) return face;
+  return { ...face, ground: { ...face.ground, tall: Math.max(4, face.ground.tall), units: rooms.map((r) => ({ kind: r.signed ? "shop" : "window", wide: r.to - r.from, n: 1, door: r.signed ? "right" : "none" })) } };
 };
 /** What each side shows: the faces read off its picture, the plain wall, or nothing because the neighbour stands there. */
 export const roles = ({ row, ring: { sides }, shut }: Pick<Ask, "row" | "ring" | "shut">): (Face[] | "plain" | "blank")[] => {
@@ -78,16 +85,24 @@ const pitched = (s: Sink, f: Frame, [u0, u1, d0, d1]: readonly [number, number, 
   }
 };
 
+const BOXED = 0.93, STEEP = 1.15;
+/** Which short ends of a roof stand up as gables: the ones at a neighbour, and either the front or everything but the front. */
+const ends = (bones: Bones, sides: readonly Side[], role: ReturnType<typeof roles>, ridge: Row["roof"]["ridge"]): Bones => gabled(bones, (ax, ay, bx, by) => {
+  const x = (ax + bx) / 2, y = (ay + by) / 2, k = sides.findIndex(({ a, b }) => Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y) < 0.05), r = role[k];
+  return r === "blank" || (r === "plain") === (ridge === "along") || ridge === "across";
+});
 /** A whole house from its row and its outline. */
 export const house = (ask: Ask): Sink => {
-  const { row, ring: { sides, base, from, top }, seed, fine } = ask, s = sink(), role = roles(ask), roof = row.roof, sloped = roof.form !== "flat" ? roof.tall : 0, eave = top - sloped;
+  const { row, ring: { sides, base, from, top }, seed, fine } = ask, s = sink(), role = roles(ask), roof = row.roof, on = Math.max(0, role.findIndex((r) => typeof r !== "string")), crown = ask.crown !== false, ridge = crown && (roof.form === "gable" || roof.form === "hip"), boxed = ridge && filled(sides, sides[on]) > BOXED, bones = ridge && !boxed ? bonesOf(sides) : null;
+  const steep = bones ? Math.min(STEEP, roof.tall / bones.most) : 0, sloped = bones ? bones.most * steep : boxed || (roof.form === "mansard" && crown) ? roof.tall : 0, eave = top - sloped;
   const first = row.faces[0], faces = role.map((r) => (r === "blank" ? null : from > 0 ? [lifted(typeof r === "string" ? first : r[0])] : r === "plain" ? [top > TALL ? around(first) : plain(first)] : r)), wall = dyed(first.wall.tone, first.wall.made);
   sides.forEach((side, k) => {
     const f = frameOf(side, base, eave), own = faces[k], next = (d: number) => { const j = (k + d + sides.length) % sides.length, [p, q] = d > 0 ? [side, sides[j]] : [sides[j], side]; return role[j] !== "blank" && (p.b[0] - p.a[0]) * (q.b[1] - q.a[1]) - (p.b[1] - p.a[1]) * (q.b[0] - q.a[0]) > 0; };
     if (!own) { rect(s, f, 0, f.long, from || side.foot - 2.5, eave, 0, wall); return; }
-    for (const face of own) {
+    for (const read of own) {
+      const face = from > 0 ? read : signed(read, ask.rooms[k] ?? []);
       const [a, b] = face.span;
-      front(s, f, face, { u0: a * f.long, u1: b * f.long, ground: from || Math.max(0, side.foot), top: eave, seed: seed + k * 11.3 + a * 5, room: ask.room + k, corners: [a === 0 && next(-1), b === 1 && next(1)], fine });
+      front(s, f, face, { u0: a * f.long, u1: b * f.long, ground: from || Math.max(0, side.foot), top: eave, seed: seed + k * 11.3 + a * 5, room: ask.room + k, corners: [a === 0 && next(-1), b === 1 && next(1)], fine, rooms: ask.rooms[k] ?? [] });
     }
     if (fine) flat(s, f, [[0, from || side.foot, -0.34], [f.long, from || side.foot, -0.34], [f.long, eave, -0.34], [0, eave, -0.34]], dim(wall, 0.3));
   });
@@ -96,8 +111,9 @@ export const house = (ask: Ask): Sink => {
     lid(s, f, sides.map((q) => q.a), eave - 0.3, dyed("#57534e", "concrete"));
     return s;
   }
-  if (roof.form === "gable" || roof.form === "hip") {
-    const on = Math.max(0, role.findIndex((r) => typeof r !== "string")), g = frameOf(sides[on], base, top), at = sides.map(({ a: [x, y] }) => [(x - g.ax) * g.dx + (y - g.ay) * g.dy, (x - g.ax) * g.dy - (y - g.ay) * g.dx] as const), us = at.map((p) => p[0]), ds = at.map((p) => p[1]);
+  if (bones) { ridged(s, f, sides, role.map((r) => r === "blank"), roof.form === "gable" ? ends(bones, sides, role, roof.ridge) : bones, eave, steep, { tone, wall, trim: dyed(first.trim, "boards") }, (seed * 3.1) % 1); return s; }
+  if (boxed) {
+    const g = frameOf(sides[on], base, top), at = sides.map(({ a: [x, y] }) => [(x - g.ax) * g.dx + (y - g.ay) * g.dy, (x - g.ax) * g.dy - (y - g.ay) * g.dx] as const), us = at.map((p) => p[0]), ds = at.map((p) => p[1]);
     pitched(s, g, [Math.min(...us), Math.max(...us), Math.min(...ds), Math.max(...ds)], eave, top, roof, tone, wall, dyed(first.trim, "boards"), (seed * 3.1) % 1);
     return s;
   }

@@ -9,9 +9,10 @@ import { skirtOf } from "../green/kinds";
 import { plants, showPlants } from "../plants";
 import type { Post } from "../room";
 import { fitted, packed } from "../design/shops";
-import { type Sign, signs } from "../signs";
+import { type Fronts, type Sign, signs } from "../signs";
 import { type Fronted, showFronts } from "../design/fronts";
 import type { Plan } from "../design/roofplan";
+import { type Lot, lotsOf } from "../houses/lot";
 import { forgetRoofs, roofs } from "../design/roofs";
 import type { Buildings } from "../shell/buildings";
 import { ownerAt } from "../shell/owner";
@@ -25,7 +26,7 @@ export interface Block {
   ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
   drive: string; mask: string; things: Float32Array; feet: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Plan | null; fronts: NonNullable<Fronted["fronts"]>;
-  signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; gone?: boolean;
+  /** The houses that src/houses draws in Today. */ lots: Lot[]; signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; gone?: boolean;
 }
 export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "shore", "lane", "deck", "line"]);
 const LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list: number[] = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
@@ -36,7 +37,7 @@ export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" 
 const BULK: Record<number, number> = { 0: 0.22, 1: 0.55, 2: 0.4, 3: 0.35, 6: 1.6, 7: 0, 11: 0.55 };
 /** Added to the kind of a house that src/houses draws in Today: its plain walls stand in Solarpunk only. core.ts knows the same number. */
 const DREAMT = 4;
-interface Ways { scene: THREE.Scene; read: (own: number) => boolean; marks: { own: ReadonlySet<number>; thin: (trees: Float32Array, sort: Float32Array) => [Float32Array, Float32Array] }; kinds: Record<string, number>; books: Buildings }
+interface Ways { scene: THREE.Scene; read: (lot: Lot) => boolean; marks: { own: ReadonlySet<number>; thin: (trees: Float32Array, sort: Float32Array) => [Float32Array, Float32Array] }; kinds: Record<string, number>; books: Buildings }
 const bytes = (code: string) => Uint8Array.from(atob(code), (c) => c.charCodeAt(0));
 export const raise = async (i: number, j: number, { scene, marks, kinds, books, read }: Ways, was?: Block): Promise<Block> => {
   const d: Tile = await (await fetch(`/tile/${i}/${j}`)).json();
@@ -48,6 +49,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const seed = (b: number) => Math.abs(d.own[b] * 0.61803) % 1 * 97;
   const tops = d.own.map(() => 0);
   for (let k = 0; k < W.length; k += 8) tops[W[k + 7]] = Math.max(tops[W[k + 7]], W[k + 5]);
+  const known = lotsOf(d.own, W, kinds), told = known.map((lot) => !skip(lot.own) && read(lot));
   const today = keep(W, 8, 7), signed = gone.size ? d.signs.filter(([ax, ay, bx, by]) => ownerAt([{ own: d.own, edges: today }], (ax + bx) / 2, (ay + by) / 2) !== null) : d.signs;
   const kindOf = (b: number) => { const set = books.style(d.own[b]); if (set !== null) return set; const c = kinds[d.own[b]] ?? 0, h = tops[b]; return c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(d.own[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
   const at: number[] = [], how: number[] = [], who: number[] = [], mid: number[] = [], foot: number[] = [], normal: number[] = [], index: number[] = [];
@@ -60,7 +62,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
       for (const [s, z] of [[from, z0 || deep], [to, z0 || deep], [to, z1], [from, z1]]) {
         at.push(ax + ((bx - ax) * s) / long, base, -(ay + ((by - ay) * s) / long));
         how.push(s, long, z1, z);
-        who.push(seed(b), kindOf(b) / 10 + (read(d.own[b]) ? DREAMT : 0), born, books.paint(d.own[b]));
+        who.push(seed(b), kindOf(b) / 10 + (told[b] ? DREAMT : 0), born, books.paint(d.own[b]));
         mid.push(mm[0] / mm[2], mm[1] / mm[2]);
         foot.push(z0 ? -99 : F[k / 4], packed(F[k / 4 + 1], room, plan));
         normal.push((by - ay) / long, 0, (bx - ax) / long);
@@ -75,7 +77,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
     if (skip(d.own[b])) continue;
     ra.push(R[k + q * 2], R[k + 7], -R[k + q * 2 + 1]);
     rh.push(0, 1, R[k + 6], R[k + 6]);
-    rw.push(seed(b), read(d.own[b]) ? DREAMT : 0, born, b);
+    rw.push(seed(b), told[b] ? DREAMT : 0, born, b);
     rm.push(mids[b][0] / mids[b][2], mids[b][1] / mids[b][2]);
     rn.push(0, 1, 0);
   }
@@ -106,7 +108,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const tile: Block = {
     ...plot, n, own: d.own, group, grove, low, land, cap, held: [], posts, tracks, wet: pool(floats(d.pond ?? ""), floats(d.pondIndex ?? "")), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), drive: d.drive, mask: d.mask, feet: F,
     get edges() { return me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
-    signs: signed, sign: null, maps: [maskMap, driveMap], fine: 512, whole: W, look, fronts: { group: null, walls },
+    lots: known.filter((_, b) => told[b]), signs: signed, sign: null, maps: [maskMap, driveMap], fine: 512, whole: W, look, fronts: { group: null, walls },
   };
   furnish(tile, things, tracks, (x, y) => {
     const u = THREE.MathUtils.clamp((x - x0) / 2, 0, n - 1.001), v = THREE.MathUtils.clamp((y - y0) / 2, 0, n - 1.001), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * n + a;
@@ -132,12 +134,12 @@ export const raze = (tile: Block, scene: THREE.Scene) => {
   if (tile.air.value !== blank) tile.air.value.dispose();
 };
 type At = (x: number, y: number) => boolean;
-export const tend = (tile: Block, far: number, me: { x: number; y: number }, { solid, covers, bare, budget }: { solid: At; covers: At; bare: At; budget: { left: number } }) => {
+export const tend = (tile: Block, far: number, me: { x: number; y: number }, { solid, covers, fronts, budget }: { solid: At; covers: At; fronts: Fronts; budget: { left: number } }) => {
   if (far < 170 && tile.fine < 1024) aerial(tile, 1024);
   const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2];
   if (tile.land.geometry.index !== fine) tile.land.geometry.setIndex(fine);
   showPlants(tile, far);
   showStreet(tile, me.x, me.y);
-  signs(tile, me.x, me.y, covers, bare);
+  signs(tile, me.x, me.y, covers, fronts);
   showFronts(tile, me.x, me.y, solid, budget);
 };

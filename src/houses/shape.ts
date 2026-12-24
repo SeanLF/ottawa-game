@@ -16,6 +16,11 @@ const unit = z.strictObject({
   kind: z.enum(["shop", "door", "arch", "window", "wall", "gate"]), wide: z.number().positive().default(1), n: z.int().min(1).default(1),
   tone: tone.optional(), sign: tone.optional(), awning: tone.optional(), door: z.enum(["none", "left", "middle", "right"]).default("none"),
 });
+/** A bay window over the storeys `from` to `to`, the ground floor being 0. `at` is its middle as a share of the front, `cut` how much its side walls lean: 0 is a box. */
+const bay = z.strictObject({
+  at: share, wide: z.number().min(1.4).max(6).default(2.8), out: z.number().min(0.3).max(1.6).default(0.8), cut: share.default(0.7), from: z.int().min(0).default(0), to: z.int().min(0).default(1),
+  wall: tone.optional(), made: z.enum(MADE).optional(), trim: tone.optional(), top: z.enum(["flat", "hip", "gable"]).default("flat"), lights: z.int().min(1).max(4).default(2), up: share.default(0.24), h: share.default(0.6), bars: z.tuple([z.int().min(1), z.int().min(1)]).default([1, 2]),
+});
 /** One front, or the stretch `span` of it when one house number holds several houses. `on` is the number of the picture. `ground.sign` is one board across all shops, `swags` a band of garlands under the cornice, `porch` posts and decks before the lowest `up` storeys. */
 export const face = z.strictObject({
   on: z.int().optional(), span: z.tuple([share, share]).default([0, 1]), each: z.number().positive().default(2.6),
@@ -25,7 +30,8 @@ export const face = z.strictObject({
   piers: z.strictObject({ each: z.int().min(1), wide: z.number().positive().default(0.5), tone: tone.optional() }).optional(), quoins: tone.optional(),
   cornice: z.strictObject({ tall: z.number().positive().default(0.7), deep: z.number().positive().default(0.5), tone: tone.optional(), on: z.enum(["none", "brackets", "dentils", "both"]).default("none"), rise: z.number().min(0).default(0) }).optional(),
   swags: z.strictObject({ tall: z.number().positive(), each: z.number().positive().default(2), tone }).optional(),
-  porch: z.strictObject({ tone, span: z.tuple([share, share]).default([0, 1]), deep: z.number().min(0.8).max(3.5).default(1.8), up: z.int().min(1).max(3).default(1), roof: tone.default("#4a4744") }).optional(),
+  bays: z.array(bay).max(4).optional(),
+  porch: z.strictObject({ tone, span: z.tuple([share, share]).default([0, 1]), deep: z.number().min(0.8).max(3.5).default(1.8), /** Without posts it is a small roof over the door. */ posts: z.boolean().default(true), up: z.int().min(1).max(3).default(1), roof: tone.default("#4a4744") }).optional(),
 });
 const roof = z.strictObject({
   form: z.enum(["flat", "mansard", "gable", "hip"]).default("flat"), /** A gable shows its triangle to the pictured street ("across") or runs along it. */ ridge: z.enum(["across", "along"]).default("along"), tone: tone.default("#4a4744"), tall: z.number().min(0).default(0),
@@ -34,6 +40,8 @@ const roof = z.strictObject({
 const picture = z.strictObject({ on: z.int(), file: z.string(), credit: z.string(), line: z.tuple([z.number(), z.number(), z.number(), z.number()]) });
 export const row = z.strictObject({ own: z.int(), name: z.string().optional(), sure: share, faces: z.array(face).min(1), roof: roof.prefault({}), pictures: z.array(picture).min(1) });
 export const rows = z.array(row);
+/** Below this the picture showed too little to build from. */
+export const SURE = 0.4;
 export type Row = z.infer<typeof row>;
 export type Face = z.infer<typeof face>;
 export type Storey = z.infer<typeof storey>;

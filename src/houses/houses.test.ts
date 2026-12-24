@@ -1,16 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { holes, storeys } from "./front.ts";
-import { house, roles, shutBy } from "./house.ts";
+import { init } from "@matthewjacobson/str8";
+import { house, roles, shutBy, signed } from "./house.ts";
 import { crown, outline } from "./opening.ts";
-import { inset, outlines, type Ring, sideOf } from "./outline.ts";
+import { filled, inset, outlines, type Ring, sideOf } from "./outline.ts";
+import { bonesOf } from "./ridge.ts";
 import told from "./rows.json" with { type: "json" };
 import { face, type Row, rows } from "./shape.ts";
 
+await init();
 const list = rows.parse(told);
 const box = (w: number, d: number, top = 15, from = 0): Ring => ({ base: 70, from, top, sides: [[0, 0, w, 0], [w, 0, w, d], [w, d, 0, d], [0, d, 0, 0]].map(([ax, ay, bx, by]) => ({ a: [ax, ay] as const, b: [bx, by] as const, foot: 0 })) });
 const row = (more: Partial<Row> = {}): Row => ({ own: 1, sure: 1, roof: { form: "flat", ridge: "along", tone: "#444444", tall: 0 }, pictures: [{ on: 0, file: "a", credit: "b", line: [0, 0, 12, 0] }], faces: [face.parse({ wall: { made: "brick", tone: "#aa6644" }, trim: "#cccccc", frame: "#222222", each: 3, ground: { units: [{ kind: "shop", door: "left" }, { kind: "door" }] }, floors: [{ n: 2, shape: "round" }], cornice: { on: "both" } })], ...more });
-const ask = (r: Row, fine = true) => house({ row: r, ring: box(12, 10), shut: [], seed: 3, room: 12, fine });
+const ask = (r: Row, fine = true) => house({ row: r, ring: box(12, 10), shut: [], rooms: [], seed: 3, room: 12, fine });
 
 test("every row names its photo and its author, and no house stands twice", () => {
   assert.equal(new Set(list.map((r) => r.own)).size, list.length);
@@ -27,7 +30,7 @@ test("wall pieces in one line become one side", () => {
 test("the upper part of a tower stands on the lower one, without a ground floor of its own", () => {
   const flat = (from: number, to: number) => [[0, 0, 10, 0], [10, 0, 10, 8], [10, 8, 0, 8], [0, 8, 0, 0]].flatMap((q) => [...q, from, to, 70, 2]), rings = outlines(new Float32Array([...flat(0, 20), ...flat(20, 60)]), null, 2);
   assert.deepEqual(rings.map((r) => [r.from, r.top]), [[0, 20], [20, 60]]);
-  const { solid } = house({ row: row(), ring: rings[1], shut: [], seed: 3, room: 12, fine: true });
+  const { solid } = house({ row: row(), ring: rings[1], shut: [], rooms: [], seed: 3, room: 12, fine: true });
   for (let k = 1; k < solid.at.length; k += 3) assert.ok(solid.at[k] >= 70 + 20 - 0.5);
 });
 test("a photographed line finds its own side, not the one across the yard", () => {
@@ -65,7 +68,7 @@ test("the photographed side gets its faces, the side at the neighbour nothing", 
 test("a house is made of whole triangles with a length-one normal, and stays near its outline", () => {
   const roof = { ridge: "across" as const, tone: "#883333", tall: 3 }, [one] = row().faces;
   const porch = face.parse({ ...one, porch: { tone: "#ffffff", span: [0, 0.5], up: 2, deep: 1 }, swags: { tall: 1, tone: "#ccbbaa" } });
-  for (const r of [row(), row({ faces: [porch] }), row({ roof: { ...roof, form: "mansard", dormers: { shape: "arch", each: 3 } } }), row({ roof: { ...roof, form: "gable" } }), row({ roof: { ...roof, form: "gable", ridge: "along" } }), row({ roof: { ...roof, form: "hip" } })]) for (const fine of [true, false]) {
+  for (const r of [row(), row({ faces: [porch] }), ...(["flat", "hip", "gable"] as const).map((top) => row({ faces: [face.parse({ ...one, bays: [{ at: 0.2, to: 2, top }, { at: 0.8, from: 1, to: 1, cut: 0, top }] })] })), row({ roof: { ...roof, form: "mansard", dormers: { shape: "arch", each: 3 } } }), row({ roof: { ...roof, form: "gable" } }), row({ roof: { ...roof, form: "gable", ridge: "along" } }), row({ roof: { ...roof, form: "hip" } })]) for (const fine of [true, false]) {
     const { solid, glass } = ask(r, fine);
     for (const h of [solid, glass]) {
       assert.equal(h.index.length % 3, 0);
@@ -83,6 +86,40 @@ test("a pitched roof looks up, and its highest line is the top of the house", ()
     for (let k = 0; k < solid.at.length; k += 3) { high = Math.max(high, solid.at[k + 1]); if (Math.abs(solid.tone[(k / 3) * 4] - 0.2462) < 1e-3 && solid.at[k + 1] > top - 3.5) assert.ok(solid.up[k + 1] > 0.1, `${form} ${ridge} has a piece that looks down`); }
     assert.ok(Math.abs(high - top) < 0.1, `${form} ${ridge} ends at ${high}`);
   }
+});
+test("a bay window stands out over its own storeys only, and every wall of it looks away from the house", () => {
+  const { solid } = ask(row({ faces: [face.parse({ ...row().faces[0], ground: { tall: 4, units: [] }, floors: [{ n: 2, sill: false }], cornice: undefined, bays: [{ at: 0.5, wide: 3, out: 0.8, from: 1, to: 1, wall: "#ff0000" }] })] }));
+  let low = Infinity, high = -Infinity;
+  for (let k = 0; k < solid.at.length; k += 3) if (solid.tone[(k / 3) * 4] > 0.99 && solid.tone[(k / 3) * 4 + 1] === 0) { const v = solid.at[k + 1] - 70; low = Math.min(low, v); high = Math.max(high, v); assert.ok(solid.at[k + 2] > -0.02 && solid.at[k + 2] < 0.81 && solid.up[k + 2] > 0, "a wall of the bay looks inwards"); }
+  assert.ok(Math.abs(low - 4) < 0.01 && high > 8 && high < 10, `${low} to ${high}`);
+});
+const ell = (top = 11): Ring => ({ base: 70, from: 0, top, sides: [[0, 0], [12, 0], [12, 6], [6, 6], [6, 14], [0, 14]].map((a, k, all) => ({ a: a as [number, number], b: all[(k + 1) % all.length] as [number, number], foot: 0 })) });
+test("a house with a wing gets one roof over all of it, from the skeleton of its outline", () => {
+  const { sides } = ell(), bones = bonesOf(sides);
+  assert.ok(filled(sides, sides[0]) < 0.8 && bones && bones.faces.length === 6);
+  assert.ok(Math.abs(bones.most - 3) < 0.35, `${bones.most} m from the eaves`);
+  for (const form of ["gable", "hip"] as const) for (const ridge of ["across", "along"] as const) {
+    const { solid } = house({ row: row({ roof: { form, ridge, tone: "#ff0000", tall: 3 } }), ring: ell(), shut: [], rooms: [], seed: 3, room: 12, fine: true });
+    let high = 0, over = 0;
+    for (let k = 0; k < solid.index.length; k += 3) {
+      const t = [0, 1, 2].map((n) => solid.index[k + n]), red = solid.tone[t[0] * 4] > 0.99 && solid.tone[t[0] * 4 + 1] === 0;
+      if (!red) continue;
+      const [a, b, c] = t.map((n) => [solid.at[n * 3], solid.at[n * 3 + 1], -solid.at[n * 3 + 2]]);
+      high = Math.max(high, a[1], b[1], c[1]);
+      over += Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) / 2;
+      assert.ok(solid.up[t[0] * 3 + 1] > 0.3, "a slope looks down");
+    }
+    assert.ok(Math.abs(high - 81) < 0.4, `${form} ends at ${high - 70} of 11 m`);
+    assert.ok(over > 118 && over < 146, `${form} ${ridge} covers ${over} of 120 square metres`);
+  }
+});
+test("a shop the city knows gets its window where the picture shows no ground floor, but not behind a porch", () => {
+  const plainFront = face.parse({ ...row().faces[0], ground: { tall: 3, units: [{ kind: "wall" }] } }), rooms = [{ from: 0, to: 5, code: 16, signed: true }, { from: 5, to: 12, code: 4, signed: false }];
+  assert.deepEqual(signed(plainFront, rooms).ground.units.map((u) => u.kind), ["shop", "window"]);
+  assert.ok(signed(plainFront, rooms).ground.tall >= 4);
+  assert.equal(signed({ ...plainFront, porch: { tone: "#ffffff", span: [0, 1], deep: 1, up: 1, posts: true, roof: "#444444" } }, rooms).ground.units.length, 1);
+  const shop = row().faces[0];
+  assert.equal(signed(shop, rooms), shop);
 });
 test("windows sit in the wall, not on it, and the far version is much lighter", () => {
   const { glass, solid } = ask(row()), far = ask(row(), false);

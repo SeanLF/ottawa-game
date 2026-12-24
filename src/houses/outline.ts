@@ -33,6 +33,11 @@ export const inset = (sides: readonly Side[], by: readonly number[]): Spot[] => 
   const t = ((n.x - m.x) * n.uy - (n.y - m.y) * n.ux) / turn;
   return [m.x + m.ux * t, m.y + m.uy * t];
 });
+/** How much of the box around it, laid along one of its sides, a house covers: 1 is a plain rectangle. */
+export const filled = (sides: readonly Side[], { a, b }: Side): number => {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, us = sides.map((s) => s.a[0] * ux + s.a[1] * uy), vs = sides.map((s) => s.a[0] * uy - s.a[1] * ux), area = Math.abs(sides.reduce((n, s) => n + s.a[0] * s.b[1] - s.b[0] * s.a[1], 0) / 2);
+  return area / ((Math.max(...us) - Math.min(...us)) * (Math.max(...vs) - Math.min(...vs)) || 1);
+};
 /** The side a photographed line lies on, or -1. */
 export const sideOf = (sides: readonly Side[], [ax, ay, bx, by]: readonly [number, number, number, number]): number => {
   let best = -1, most = 0.5;
