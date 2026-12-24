@@ -22,6 +22,8 @@
   "place.building": { "limit": 0, "says": "trees and shrubs inside a building" },
   "place.water": { "limit": 0, "says": "trees and shrubs in the water" },
   "bridge.end": { "limit": 0, "says": "bridge ends where road and bridge differ by over 0.2 m" },
+  "bridge.band": { "limit": 0, "says": "street ends of a bridge where the page paints sidewalk across the middle of the carriageway" },
+  "bridge.ledge": { "limit": 0, "says": "ends of a bridge with an open step of over 3 cm between the deck and the street" },
   "bridge.wall": { "limit": 0, "says": "bridge ends with a side wall standing across the road" },
   "bridge.span": { "limit": 0, "says": "bridges with a point over 4 m up and no pier or bank within 30 m (95 m in a truss)" },
   "bridge.pierced": { "limit": 0, "says": "trees, lamps and other things under a bridge that stick through it" },
