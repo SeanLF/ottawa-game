@@ -108,7 +108,13 @@ const point = (dt: number): void => {
   mark.show(dt, h && h.far > 1.6 ? h : null);
 };
 
-const turn = () => { me.dream = me.dream ? 0 : 1; uni.uWave.value.set(me.x, me.y, 0, me.dream); };
+world.set({ style: me.dream ? "solarpunk" : "today" });
+world.on((now, old) => {
+  if (now.style === old.style) return;
+  me.dream = now.style === "solarpunk" ? 1 : 0;
+  uni.uWave.value.set(me.x, me.y, 0, me.dream);
+});
+const turn = () => { world.set({ style: me.dream ? "today" : "solarpunk" }); };
 if (!me.dream) uni.uWave.value.set(me.x, me.y, 0, 1);
 const wave = (dt: number, clock: number): void => {
   const w = uni.uWave.value;
