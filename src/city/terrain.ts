@@ -1,4 +1,5 @@
 import { CELL, me, name } from "../core";
+import { roofHeight } from "../design/roofs";
 import { landing } from "../landing";
 import type { Block } from "./block";
 
@@ -20,6 +21,8 @@ export const terrain = (blocks: Map<string, Block>) => {
     return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1;
   };
   const roof = (x: number, y: number): number => {
+    const z = roofHeight(x, y), ground = z === null ? null : height(x, y);
+    if (z !== null && ground !== null) { const up = Math.max(0, z - ground); return solid(x, y) || up < me.lift + 1 ? up : 0; }
     const t = at(x, y), h = t ? t.tops[cell(t, x, y)] : 0;
     return me.dream && h > 13.2 ? 13.2 + (h - 13.2) * 0.2 + 1 : h;
   };
