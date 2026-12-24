@@ -56,7 +56,7 @@ float c1 = cos(turn.x), s1 = sin(turn.x), side1 = abs(normal.x); vec2 eye1 = uMe
 vDream = dreamAt(spot.xy); vec3 flats = mix(tall.yzw, vec3(low(tall.y), low(tall.z), low(tall.w)), vDream); float up1 = position.y > 0.5 ? flats.y : tall.y < 0.1 ? -4.0 : flats.x, long1 = mix(spot.z, spot.w, side1);
 vWho = vec4(long1, flats.z, turn.y, turn.z); vWall = vec3((mix(position.x * normal.z, -position.z * normal.x, side1) + 0.5) * long1, up1, normal.y); vAt = at1;
 transformed = vShare > 0.995 ? vec3(0.0, -900.0, 0.0) : vec3(at1.x, tall.x + up1, -at1.y); vNormal = normalize(normalMatrix * vec3(facing * (c1 * normal.x + s1 * normal.z), normal.y, facing * (c1 * normal.z - s1 * normal.x)));`, `${maps}${photo}
-flat varying float vShare; flat varying vec4 vWho; flat varying float vDream; varying vec3 vWall; varying vec2 vAt; const vec2 vFoot = vec2(0.0); ${facade}`, {
+flat varying float vShare; flat varying vec4 vWho; flat varying float vDream; varying vec3 vWall; varying vec2 vAt; const vec2 vFoot = vec2(0.0); const vec4 vPaint = vec4(0.0); ${facade}`, {
     color_fragment: `${share}
 Skin skin; vec2 q1 = vWall.xy; float wide2 = max(fwidth(q1.x), fwidth(q1.y));
 if (vWall.z > 0.5) {
