@@ -91,7 +91,7 @@ const furniture: z.ZodType<Stock> = z.looseObject({
   signals: z.object({ poles: z.array(z.tuple([number, number, z.int().min(0).max(2), maybe])), beams: z.array(z.tuple([z.int().min(0), number, number])), heads: z.array(z.tuple([z.int().min(0), number, number, number, number, z.int().min(0), flag, flag])) }),
   kinds: z.array(z.looseObject({ name: text, city, see: number, near: number, looks: z.array(z.looseObject({ share: maybe, parts: z.array(z.tuple([text, maybe, maybe, maybe, maybe, maybe])).min(1) })).min(1), solid: z.array(z.tuple([number, number, number])), months: z.tuple([z.int().min(1).max(12), z.int().min(1).max(12)]).optional(), size: point.optional(), wear: point.optional(), rest: maybe, tints: z.array(z.union([text, z.array(text)])).optional(), glow: z.tuple([number, number, number, text]).optional() })),
   rows: z.record(z.string().regex(/^-?\d+,-?\d+$/), z.array(thing)),
-  covers: z.record(z.string().regex(/^-?\d+,-?\d+$/), z.array(z.tuple([number, number, number, flag, z.int().min(0)]))).optional(),
+  covers: z.record(z.string().regex(/^-?\d+,-?\d+$/), z.array(z.tuple([number, number, number, z.int().min(0).max(3), z.int().min(0)]))).optional(),
 }).superRefine((f, say) => {
   const lost = [...f.signals.beams, ...f.signals.heads].filter(([pole]) => pole >= f.signals.poles.length).length, unknown = Object.values(f.rows).flat().filter(([k]) => k >= f.kinds.length).length;
   const away = Object.entries(f.rows).flatMap(([key, list]) => list.filter(([, x, y]) => `${Math.floor(x / 128)},${Math.floor(y / 128)}` !== key)).length;
