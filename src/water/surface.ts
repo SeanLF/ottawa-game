@@ -9,10 +9,10 @@ struct Seen { vec3 rgb; float hid; };
 Seen bankIn(vec2 p, vec3 ray, vec2 way, vec2 reach, float wall, float sort, float dream) {
   vec2 side = vec2(-way.y, way.x), flat2 = vec2(ray.x, -ray.z); float rn = dot(flat2, side), far = rn > 0.0 ? reach.x : reach.y, t = far / max(abs(rn), 0.02), y = t * max(ray.y, 0.0), a = dot(p + flat2 * t, way) + (rn > 0.0 ? 0.0 : 311.0), wide = sort > 0.5 && sort < 2.5 ? 1.0 : 0.0;
   float tall = mix(9.0, mix(4.5, 6.5, dream), wide) + 9.0 * noise2(vec2(a * 0.055, 3.0)) * mix(1.0, 0.8 + 0.5 * dream, wide) + 2.6 * noise2(vec2(a * 0.31, 9.0)), soft = 0.25 + t * 0.012, crown = 1.0 - smoothstep(tall - soft * 2.0, tall + soft, y), thin = 1.0 - 0.62 * uSeason.w * step(uSeason.x + uSeason.y, 1.7);
-  float gap = smoothstep(0.30, 0.52, noise2(vec2(a * 0.09, 17.0)) + 0.25 * dream), leafy = crown * gap * thin, low1 = 1.0 - smoothstep(wall - 0.05, wall + 0.08, y);
+  float gap = smoothstep(0.22, 0.62, noise2(vec2(a * 0.09, 17.0)) + 0.25 * dream + 0.06 * noise2(vec2(a * 0.6, y * 0.5))), leafy = crown * gap * thin, low1 = 1.0 - smoothstep(wall - 0.05, wall + 0.08, y);
   vec3 leaf = mix(vec3(0.030, 0.055, 0.014), vec3(0.085, 0.125, 0.030), noise2(vec2(a * 0.7, y * 0.9))); leaf = mix(leaf, mix(vec3(0.24, 0.085, 0.02), vec3(0.26, 0.17, 0.03), noise2(vec2(a * 0.13, 5.0))), 0.75 * uSeason.y); leaf = mix(leaf, vec3(0.13, 0.12, 0.115), 0.8 * uSeason.w);
   vec3 stone = mix(vec3(0.20, 0.19, 0.16), vec3(0.28, 0.265, 0.225), noise2(vec2(a * 0.9, floor(y / 0.52)))); stone = mix(stone, vec3(0.09, 0.13, 0.05), 0.55 * dream);
-  return Seen(mix(leaf, stone, low1), max(leafy, low1) * (1.0 - smoothstep(420.0, 900.0, t)));
+  return Seen(mix(leaf, stone, low1), max(leafy, low1) * (1.0 - smoothstep(mix(35.0, 420.0, wide), mix(120.0, 900.0, wide), t)));
 }
 vec3 lampsIn(vec2 p, vec3 ray, vec2 way, vec2 reach) {
   vec2 side = vec2(-way.y, way.x), flat2 = vec2(ray.x, -ray.z); float rn = dot(flat2, side), far = (rn > 0.0 ? reach.x : reach.y) + 3.0, t = far / max(abs(rn), 0.02), y = t * max(ray.y, 0.0), a = dot(p + flat2 * t, way) + (rn > 0.0 ? 0.0 : 13.0), x = (fract(a / 27.0) - 0.5) * 27.0, one = hash2(vec2(floor(a / 27.0), rn > 0.0 ? 1.0 : 2.0)), wide = 0.35 + t * 0.012;

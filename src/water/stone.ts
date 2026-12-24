@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { patch } from "../core";
 import type { Heap } from "./sweep";
 
-const HIDE = `float seen = tell.y < 0.5 ? 1.0 : tell.y < 1.5 ? dreamAt(vec2(position.x, -position.z)) : 1.0 - dreamAt(vec2(position.x, -position.z)); if (tell.y > 0.5) transformed.y = seen < 0.02 ? -900.0 : position.y - (1.0 - seen) * 2.4;`;
+const HIDE = `float seen = tell.y < 0.5 ? 1.0 : tell.y < 1.5 ? dreamAt(vec2(position.x, -position.z)) : tell.y < 2.5 ? 1.0 - dreamAt(vec2(position.x, -position.z)) : step(0.9, uSeason.x); if (tell.y > 0.5) transformed.y = seen < 0.02 ? -900.0 : position.y - (1.0 - seen) * 2.4;`;
 const head = "attribute vec4 look; attribute vec2 tell; varying vec4 vLook; varying float vDream; varying vec2 vAt;", vary = "varying vec4 vLook; varying float vDream; varying vec2 vAt;";
 const material = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }), "shore", head, `vLook = look; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt); ${HIDE}`, vary, {
   color_fragment: `
@@ -21,10 +21,12 @@ else if (kind < 5.5) {
 } else if (kind < 6.5) {
   float wide = 1.9; vec2 s = vec2(at.x / wide + 0.31 * floor(at.y / 0.98), at.y / 0.98); float one = hash2(floor(s)), w = fwidth(s.x) + 0.006, w2 = fwidth(s.y) + 0.006, joint = (1.0 - box1(0.012, 0.988, fract(s.x), w) * box1(0.02, 0.98, fract(s.y), w2)) * (1.0 - smoothstep(0.15, 0.6, max(w, w2)));
   c = mix(vec3(0.36, 0.335, 0.285), vec3(0.50, 0.46, 0.385), one) * (0.78 + 0.3 * slow + 0.14 * fine); c = mix(c, vec3(0.09, 0.125, 0.045), joint * 0.85); c = mix(c, vec3(0.13, 0.19, 0.055) * (0.7 + 0.6 * fine), smoothstep(0.50, 0.72, fbm(at * vec2(0.55, 0.9) + 19.0)) * 0.7);
-} else c = mix(mix(vec3(0.085, 0.13, 0.035), vec3(0.18, 0.235, 0.07), fbm(vAt * 0.7)), vec3(0.105, 0.085, 0.055), smoothstep(0.52, 0.8, fbm(vAt * 1.6 + 5.0)) * 0.7) * (0.6 + 0.7 * fine);
+} else if (kind > 8.5) { float band = fract(at.x / 0.44), w = fwidth(at.x / 0.44); c = mix(vec3(0.66, 0.60, 0.49), vec3(0.50, 0.20, 0.09), box1(0.0, 0.5, band, w)) * (0.9 + 0.12 * fine); }
+else if (kind > 7.5) { float board = at.x / 0.16, w = fwidth(board), gap = (1.0 - box1(0.05, 0.95, fract(board), w + 0.02)) * (1.0 - smoothstep(0.3, 0.9, w)); c = vec3(0.34, 0.085, 0.05) * (0.85 + 0.2 * noise2(at * vec2(18.0, 1.3))) * (1.0 - 0.6 * gap); }
+else c = mix(mix(vec3(0.085, 0.13, 0.035), vec3(0.18, 0.235, 0.07), fbm(vAt * 0.7)), vec3(0.105, 0.085, 0.055), smoothstep(0.52, 0.8, fbm(vAt * 1.6 + 5.0)) * 0.7) * (0.6 + 0.7 * fine);
 if (kind < 1.5) { float moss = smoothstep(0.50, 0.75, fbm(at * vec2(0.5, 0.8) + 7.0) + vDream * 0.20 - 0.06); c = mix(c, vec3(0.105, 0.16, 0.05) * (0.65 + 0.7 * fine), moss * (0.12 + 0.68 * vDream)); }
-float high = vLook.w + 0.10 * (noise2(vec2(at.x * 1.3, 1.0)) - 0.5); if (kind < 0.5 || (kind > 1.5 && kind < 2.5) || kind > 5.5) { c *= mix(0.40, 1.0, smoothstep(0.02, 0.32, high)); c = mix(c, vec3(0.055, 0.075, 0.035), 0.55 * (1.0 - smoothstep(-0.05, 0.22, high))); }
-if (abs(vNormal.y) < 0.6 || kind > 6.5) ploughed = max(ploughed, 0.0); diffuseColor.rgb = c;`,
+float high = vLook.w + 0.10 * (noise2(vec2(at.x * 1.3, 1.0)) - 0.5); if (kind < 0.5 || (kind > 1.5 && kind < 2.5) || (kind > 5.5 && kind < 7.5)) { c *= mix(0.40, 1.0, smoothstep(0.02, 0.32, high)); c = mix(c, vec3(0.055, 0.075, 0.035), 0.55 * (1.0 - smoothstep(-0.05, 0.22, high))); }
+if (abs(vNormal.y) < 0.6 || kind > 6.5 && kind < 7.5) ploughed = max(ploughed, 0.0); diffuseColor.rgb = c;`,
   roughnessmap_fragment: "roughnessFactor = kind > 2.5 && kind < 4.5 ? 0.55 : mix(0.35, 0.92, smoothstep(0.0, 0.25, vLook.w));",
 });
 const depth = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), "shore-shade", "attribute vec2 tell;", HIDE, "", {});

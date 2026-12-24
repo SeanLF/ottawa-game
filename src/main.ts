@@ -34,6 +34,7 @@ import { stats } from "./stats";
 import { type Named, streetAt } from "./streets";
 import { traffic } from "./traffic";
 import { type Transit, transit } from "./transit";
+import { life } from "./water/life";
 import { winter } from "./winter";
 import { world } from "./world";
 
@@ -77,6 +78,7 @@ let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
 const stuff = late("stuff", furniture(scene, blocks, land.height));
 const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: deckAt, posts: (x, y) => land.posts(x, y, 1.6) })));
+const canal = late("canal", started().then(() => life(scene, { snow: () => day.air().snow, month: () => world.get().month, guests: () => crowd.now?.guests ?? null })));
 const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => buses.now?.rides ?? [] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...land, deck: deckAt, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
 const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? [])] });
@@ -200,7 +202,7 @@ renderer.setAnimationLoop((now) => {
   if (!hall) beyond.now?.step(dt, blocks.values(), walker.trip());
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0);
-  if (!hall) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
+  if (!hall) { canal.now?.(calm, uni.uT.value); crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
   log.part("people");
   log.draw(() => { seen.render(hall ? hall.scene : scene, camera, now); });
   tell.drawn();

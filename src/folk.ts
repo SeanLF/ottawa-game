@@ -32,7 +32,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
     return (w.open = bad / n < 0.15);
   };
   const draw = bodies(scene, list);
-  const people: Person[] = [], act = (kind: number, name: string, pace = 0): number[] => { const [first, count, fps, speed] = list[kind].acts[name]; return [first, count, speed ? fps * pace / speed : fps * (0.9 + chance() * 0.2), chance() * count]; };
+  const guests: Pick<Person, "kind" | "x" | "y" | "z" | "face" | "size" | "act">[] = [], people: Person[] = [], act = (kind: number, name: string, pace = 0): number[] => { const [first, count, fps, speed] = list[kind].acts[name]; return [first, count, speed ? fps * pace / speed : fps * (0.9 + chance() * 0.2), chance() * count]; };
   let most = 1, total = 0, looked = [1e9, 1e9];
   const count = () => {
     if (Math.hypot(looked[0] - me.x, looked[1] - me.y) < 25) return;
@@ -131,7 +131,8 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
       }
       draw.put(p.kind, p.x, p.y, p.z, p.face, p.size, p.act);
     }
+    for (const p of guests) draw.put(p.kind, p.x, p.y, p.z, p.face, p.size, p.act);
     draw.end();
   };
-  return { step, people };
+  return { step, people, guests };
 };
