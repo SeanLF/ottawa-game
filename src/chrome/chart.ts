@@ -1,0 +1,72 @@
+import { Map as Chart, Marker, setWorkerUrl, type MapLibreEvent } from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import "maplibre-gl/dist/maplibre-gl.css";
+import type { World } from "../chrome";
+import { input } from "../controls";
+import { northOffset, toLngLat, toLocal } from "../frame";
+import { dress, quiet, styleUrl } from "./look";
+import { type Landmark, landmarks, type Plan, type Spot, spotOn, viewOf } from "./places";
+import { see, show } from "./view";
+
+setWorkerUrl(workerUrl);
+
+export interface Hands { drag: (on: boolean) => void; visit: (plan: Plan) => void; grow: () => void }
+export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hands: Hands) => {
+  const { me } = world;
+  const map = new Chart({ container: element, style: styleUrl, transformStyle: quiet, center: toLngLat(me.x, me.y), zoom: 14.8, minZoom: 11, maxZoom: 18, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
+  map.touchZoomRotate.disableRotation();
+  map.keyboard.disableRotation();
+  const mark = new Marker({ element: pin, rotationAlignment: "map", subpixelPositioning: true }).setLngLat(toLngLat(me.x, me.y)).addTo(map);
+  map.once("load", () => { element.dataset.drawn = ""; });
+
+  let mode: "follow" | "hold" | "arrive" = "follow";
+  const watch = (next: typeof mode) => {
+    mode = next;
+    show("held", mode === "hold");
+    if (mode === "hold") map.scrollZoom.enable();
+    else map.scrollZoom.enable({ around: "center" });
+  };
+  const home = () => { map.easeTo({ center: toLngLat(me.x, me.y), duration: 350 }); watch("arrive"); };
+  const back = () => { if (mode === "hold") home(); };
+  const follow = (p: Spot) => { map.easeTo({ center: toLngLat(p.x, p.y), duration: 700 }); watch("arrive"); };
+  map.on("dragstart", () => { hands.drag(true); watch("hold"); });
+  map.on("movestart", (e: MapLibreEvent) => { if (e.originalEvent instanceof KeyboardEvent && e.originalEvent.key.startsWith("Arrow")) watch("hold"); });
+  map.on("dragend", () => hands.drag(false));
+  map.on("click", (e) => {
+    if (see("map") === "small" && matchMedia("(hover: none)").matches) { hands.grow(); return; }
+    const [x, y] = toLocal(e.lngLat.lng, e.lngLat.lat);
+    const named = map.getLayer("landmarks") && map.queryRenderedFeatures(e.point, { layers: ["landmarks"] })[0], one = marks.find((m) => m.name === named?.properties.name);
+    hands.visit(one ? viewOf(world, one) : spotOn(world, { x, y }));
+  });
+
+  let ready = false, worn: boolean | null = null, px = me.x, py = me.y, pl = NaN;
+  const colour = () => { if (ready && worn !== !!me.dream) dress(map, worn = !!me.dream); };
+  let marks: Landmark[] = [];
+  map.on("style.load", async () => {
+    marks = await landmarks;
+    map.addSource("landmarks", { type: "geojson", data: { type: "FeatureCollection", features: marks.map((m) => ({ type: "Feature", properties: { name: m.name }, geometry: { type: "Point", coordinates: toLngLat(m.mx, m.my) } })) } });
+    map.addLayer({ id: "landmarks", type: "symbol", source: "landmarks", minzoom: 14.2, layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-max-width": 8, "text-padding": 6 }, paint: { "text-halo-width": 1.4 } });
+    ready = true;
+    colour();
+  });
+  input.on("home", back);
+  input.on("closer", () => map.zoomIn());
+  input.on("wider", () => map.zoomOut());
+  input.on("choose", () => {
+    const c = map.getCenter(), [x, y] = toLocal(c.lng, c.lat);
+    hands.visit(spotOn(world, { x, y }));
+  });
+  const step = (dt: number) => {
+    colour();
+    const [ax, ay] = input.stick("pan");
+    if (ax || ay) { watch("hold"); map.panBy([ax * 620 * dt, -ay * 620 * dt], { animate: false }); }
+    if (pl !== me.look) { pl = me.look; mark.setRotation(90 - (me.look + northOffset) * 180 / Math.PI); }
+    const at = toLngLat(me.x, me.y);
+    if (px !== me.x || py !== me.y) { px = me.x; py = me.y; mark.setLngLat(at); }
+    if (mode === "arrive" && !map.isMoving() && !world.tour()) watch("follow");
+    if (mode !== "follow" || map.isZooming()) return;
+    const c = map.getCenter(), p = map.project(at), q = map.project(c);
+    if (Math.hypot(p.x - q.x, p.y - q.y) > 0.4) map.jumpTo({ center: at });
+  };
+  return { step, home, back, follow };
+};

@@ -1,14 +1,19 @@
 import "./chrome.css";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { input } from "./controls";
+import { me, still } from "./core";
 import type { Deck } from "./decks";
 import { northOffset } from "./frame";
-import { input } from "./controls";
+import { light } from "./light";
+import { world as record } from "./world";
 import { lesson } from "./chrome/lesson";
 import { miniMap } from "./chrome/map";
 import { type Deeds, Overlay } from "./chrome/overlay";
-import { away, deckName, english, type Landmark, landmarks, type Road } from "./chrome/places";
+import { away, deckName, english, type Landmark, landmarks, loaded, type Road } from "./chrome/places";
 import { travel } from "./chrome/travel";
-import { live, say, see, show } from "./chrome/view";
+import { veil } from "./chrome/veil";
+import { live, say, see, show, store } from "./chrome/view";
 
 export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number }
 export interface World {
@@ -17,43 +22,69 @@ export interface World {
   go(x: number, y: number, land?: boolean): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
   tour(): { x: number; y: number } | null; speed(): number; street(): string; roads(): Road[];
 }
-export const chrome = (world: World) => {
-  const { me } = world, trips = travel(world), chart = miniMap(world, trips), root = document.querySelector("#ui");
+const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", roads: () => [] };
+let marks: Landmark[] = [], attached = false, ready = Infinity;
+landmarks.then((l) => { marks = l; });
+const place = () => {
+  const named = deckName(world.decks, me) || english(world.street());
+  if (named) return named;
+  const [near] = marks.map((m) => ({ m, far: away(me, { x: m.mx, y: m.my }) - m.r })).sort((a, b) => a.far - b.far);
+  return near && near.far < 90 ? near.m.name : "";
+};
+const tick = () => {
+  const now = performance.now(), here = place(), fast = world.speed();
+  if (!see("ready") && loaded(world, me)) { ready = now; show("ready", true); document.documentElement.dataset.ready = ""; }
+  if (!see("named") && (here || now - ready > 1000)) show("named", true);
+  if (!see("roads") && world.roads().length) show("roads", true);
+  show("place", here);
+  say("pace", fast > 8 ? `${Math.round(fast * 3.6)} km/h` : "");
+};
+export const mount = () => {
+  const trips = travel(world), chart = miniMap(world, trips), root = document.querySelector("#ui"), style = document.documentElement.style;
   if (!root) throw new Error("no #ui");
   const guide = lesson(world);
   const deeds: Deeds = { sheet: (name) => { show("sheet", name); input.layer("sheet", name === "help"); input.layer("world", name === "world"); }, north: () => trips.turnTo(Math.PI / 2 - northOffset), lesson: { ...guide, start: () => { deeds.sheet("none"); guide.start(); } } };
-  let marks: Landmark[] = [];
-  landmarks.then((l) => { marks = l; });
-  input.on("swap", world.turn);
+  input.on("swap", () => world.turn());
   for (const name of ["help", "world"] as const) input.on(name, () => deeds.sheet(see("sheet") === name ? "none" : name));
   input.on("close", () => { if (see("sheet") !== "none") deeds.sheet("none"); else if (see("finding")) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); } else if (see("map") === "large" || !guide.skip()) chart.close(); });
   input.on("guide", deeds.lesson.start);
   show("dream", me.dream);
-  createRoot(root).render(<Overlay world={world} chart={chart} deeds={deeds} />);
 
-  const place = () => {
-    const named = deckName(world.decks, me) || english(world.street());
-    if (named) return named;
-    const [near] = marks.map((m) => ({ m, far: away(me, { x: m.mx, y: m.my }) - m.r })).sort((a, b) => a.far - b.far);
-    return near && near.far < 90 ? near.m.name : "";
+  let covered = "";
+  const cover = () => {
+    const { season, hour } = record.get(), mark = `${season} ${hour} ${me.tilt.toFixed(3)}`;
+    if (mark === covered) return;
+    covered = mark;
+    const { line, dark, paint } = veil(light(season, hour), me.tilt, season === "winter");
+    style.setProperty("--veil", paint);
+    style.setProperty("--horizon", `${line}%`);
+    style.setProperty("--veil-ink", dark ? "#fff" : "var(--foreground)");
   };
+  cover();
+  if (!still) addEventListener("pagehide", () => { cover(); localStorage.setItem("veil", ["--veil", "--horizon", "--veil-ink"].map((n) => `${n}: ${style.getPropertyValue(n)}`).join("; ")); });
   let before = performance.now();
   const loop = (now: number) => {
     const dt = Math.min(0.05, (now - before) / 1000), needle = live.get("needle"), turned = `rotate(${(me.look + northOffset) * 180 / Math.PI - 90}deg)`;
     before = now;
+    if (!attached) input.read(still);
+    if (!see("ready")) cover();
+    show("dream", me.dream);
     trips.step(dt);
     chart.step(dt);
     guide.step(dt);
     if (needle && needle.style.transform !== turned) needle.style.transform = turned;
     requestAnimationFrame(loop);
   };
+  flushSync(() => createRoot(root).render(<Overlay world={world} chart={chart} deeds={deeds} />));
   requestAnimationFrame(loop);
-  const tick = () => {
-    chart.tick();
-    show("dream", me.dream);
-    show("place", place());
-    const fast = world.speed();
-    say("pace", fast > 8 ? `${Math.round(fast * 3.6)} km/h` : "");
-  };
-  return { tick, map: chart.map };
+  const stop = store.subscribe(() => {
+    if (!see("ready") && !see("broken")) return;
+    stop();
+    chart.load().catch((e: unknown) => console.warn("no map", e));
+  });
+};
+export const chrome = (real: World) => {
+  Object.assign(world, real);
+  attached = true;
+  return { tick };
 };
