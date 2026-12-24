@@ -14,7 +14,7 @@ export const shapes = {
     cars: z.looseObject({ ...drives, most: between(0, 160).int(), lane: between(2, 5), kinds: chances, paints }),
     bikes: z.looseObject({ ...drives, most: between(0, 80).int(), pace: between(1, 15), kinds: chances, paints }),
     ploughs: z.looseObject({ ...drives, snow: unit, gangs: between(0, 2).int(), rank: between(0, 6).int(), first: between(10, 300), teams: chances, stagger: between(8, 60), apart: between(4, 40), blade: between(1, 8), reachOut: between(0, 12), pace: between(1, 15), kinds: chances, paints: chances }),
-    lights: z.looseObject({ main: between(5, 90), cross: between(5, 90), clear: between(1, 20), amber: between(1, 10), flash: between(1, 60) }),
+    lights: z.looseObject({ main: between(5, 90), cross: between(5, 90), clear: between(1, 20), amber: between(1, 10), flash: between(1, 60), wave: between(5, 100) }),
   }),
   flow: z.looseObject({ hours: z.looseObject({ cars: day, bikes: day, people: day }), seasons: z.looseObject({ cars: year, bikes: year, people: year }) }),
   months: z.array(z.looseObject({ name: z.string(), season: z.enum(["spring", "summer", "autumn", "winter"]), snow: unit, autumn: unit, spring: unit, bare: unit, snowing: unit, rain: unit, cloud: unit, mist: unit })).length(12),
