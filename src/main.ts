@@ -12,6 +12,7 @@ import { deck, deckAt } from "./decks";
 import { faces } from "./faces";
 import { folk } from "./folk";
 import { signs } from "./signs";
+import { slush, streets } from "./slush";
 import { water } from "./water";
 import { report } from "./report";
 import { begin, judge } from "./sharp";
@@ -61,7 +62,7 @@ const shift = (dt, now) => {
   lit = `${season} ${hour}`;
   if (settled || now - mirrored > 300) { mirrored = now; reflect(); }
 };
-const groundMaterial = (tile, mask, drive) => patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "ground", "varying vec2 vAt; varying vec2 vUv1; uniform vec2 corner;", "vAt = vec2(position.x, -position.z); vUv1 = (vAt - corner) / 128.0;", "varying vec2 vAt; varying vec2 vUv1; uniform sampler2D air; uniform sampler2D mask; uniform sampler2D drive; uniform float haveAir;", {
+const groundMaterial = (tile, mask, drive) => patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "ground", "varying vec2 vAt; varying vec2 vUv1; uniform vec2 corner;", "vAt = vec2(position.x, -position.z); vUv1 = (vAt - corner) / 128.0;", "varying vec2 vAt; varying vec2 vUv1; uniform sampler2D air; uniform sampler2D mask; uniform sampler2D drive; uniform float haveAir;" + slush, {
   color_fragment: `
 vec3 m = texture2D(mask, vUv1).rgb; if (m.b > 0.512) discard; float wob = (fbm(vAt * 0.45) - 0.5) * 0.9, way1 = (m.r - 0.502) * 15.94 + wob * 0.35, apron = (m.g - 0.502) * 15.94 + wob, wetd = (m.b - 0.502) * 15.94, wet = smoothstep(-0.12, 0.12, wetd + wob * 0.4), dr = dreamAt(vAt);
 vec3 real = mix(vec3(0.16), texture2D(air, vUv1).rgb, haveAir); float green = smoothstep(0.004, 0.03, real.g - max(real.r, real.b) * 0.99); float grey = dot(real, vec3(0.35, 0.45, 0.2)); real = mix(real, grey * vec3(1.03, 1.0, 0.95), 0.75 * (1.0 - green)); real = pow(real, vec3(0.72)) * 0.78 * vec3(1.10, 1.0, 0.84);
@@ -78,9 +79,9 @@ float g1 = fbm(vAt * 0.9), g2 = noise2(vAt * 7.0), g3 = noise2(vAt * 19.0); vec3
 float way = smoothstep(-0.05, 0.05, way1), kerb = smoothstep(-0.22, -0.17, way1) * (1.0 - way);
 vec3 dreamy = mix(lawn, slab, smoothstep(-0.04, 0.04, apron)); dreamy = mix(dreamy, vec3(0.55, 0.50, 0.42), kerb); dreamy = mix(dreamy, stone, way);
 dreamy = mix(dreamy, vec3(0.20, 0.17, 0.11) * (0.7 + 0.6 * g2), smoothstep(-2.6, -0.3, wetd + wob * 1.5) * (1.0 - way));
-vec3 land = mix(real, dreamy, smoothstep(0.1, 0.8, dr)); float leafy1 = max(green * (1.0 - road), dr * (1.0 - way)); land *= mix(vec3(1.0), mix(vec3(1.18, 0.98, 0.62), vec3(0.88, 1.10, 0.80), step(uSeason.y, uSeason.z)), leafy1 * 0.75 * max(uSeason.y, uSeason.z)); if (uSeason.y > 0.02) { vec2 lv = vAt * 5.3, li = floor(lv); float drop1 = step(0.80 - 0.16 * noise2(vAt * 0.16), hash2(li)) * (1.0 - smoothstep(0.16, 0.30, length(fract(lv) - 0.3 - 0.4 * vec2(hash2(li + 3.0), hash2(li + 7.0))))) * step(0.45, noise2(vAt * 0.11)) * uSeason.y * close; land = mix(land, mix(vec3(0.42, 0.12, 0.03), vec3(0.52, 0.33, 0.05), hash2(li + 1.7)), drop1); } float rut = smoothstep(0.35, 0.65, noise2(vAt * vec2(0.9, 0.9))); ploughed = mix(road * (0.62 + 0.25 * rut), way * 0.45, dr); land = mix(land, land * 0.72 + vec3(0.05, 0.055, 0.06), uSeason.x * road * (1.0 - dr) * 0.6); vec2 wv = vAt * 0.55 + uT * vec2(0.12, 0.09); float ripple = noise2(wv) + 0.5 * noise2(wv * 2.7 - uT * 0.1);
+vec3 land = mix(real, dreamy, smoothstep(0.1, 0.8, dr)); float leafy1 = max(green * (1.0 - road), dr * (1.0 - way)); land *= mix(vec3(1.0), mix(vec3(1.18, 0.98, 0.62), vec3(0.88, 1.10, 0.80), step(uSeason.y, uSeason.z)), leafy1 * 0.75 * max(uSeason.y, uSeason.z)); if (uSeason.y > 0.02) { vec2 lv = vAt * 5.3, li = floor(lv); float drop1 = step(0.80 - 0.16 * noise2(vAt * 0.16), hash2(li)) * (1.0 - smoothstep(0.16, 0.30, length(fract(lv) - 0.3 - 0.4 * vec2(hash2(li + 3.0), hash2(li + 7.0))))) * step(0.45, noise2(vAt * 0.11)) * uSeason.y * close; land = mix(land, mix(vec3(0.42, 0.12, 0.03), vec3(0.52, 0.33, 0.05), hash2(li + 1.7)), drop1); } float glaze = 0.95; ploughed = way * 0.45 * dr; if (uSeason.x > 0.004) { Ice ice = iceOn(vAt, tarmac, lane1); float lies = smoothstep(0.1, 0.7, uSeason.x) * (1.0 - dr), icy = smoothstep(-0.10, 0.45, lane1 + (noise2(vAt * 1.9) - 0.5) * 0.5) * lies, trod = ice.tread * (1.0 - road) * lies; land = mix(land, ice.rgb, icy); glaze = mix(glaze, ice.rough, icy); land = mix(land, mix(paving * 0.55, vec3(0.50, 0.52, 0.55), 0.55 + 0.45 * noise2(vAt * 5.0)) * (0.86 + 0.2 * grit), trod); ploughed = max(ploughed, max(icy, trod)); } vec2 wv = vAt * 0.55 + uT * vec2(0.12, 0.09); float ripple = noise2(wv) + 0.5 * noise2(wv * 2.7 - uT * 0.1);
 diffuseColor.rgb = mix(land, mix(vec3(0.035, 0.075, 0.075), vec3(0.05, 0.11, 0.10), ripple), wet);`,
-  roughnessmap_fragment: "roughnessFactor = mix(mix(0.95, 0.8, way * dr), 0.07, wet);",
+  roughnessmap_fragment: "roughnessFactor = mix(mix(glaze, 0.8, way * dr), 0.07, wet);",
   normal_fragment_maps: "if (wet > 0.5) { float e = 0.35; normal = normalize(normal + (viewMatrix * vec4((noise2(wv * 1.6 + vec2(e, 0)) - noise2(wv * 1.6)) * 0.35, 0.0, (noise2(wv * 1.6 + vec2(0, e)) - noise2(wv * 1.6)) * 0.35, 0.0)).xyz); }",
 }, { air: tile.air, drive: { value: drive }, mask: { value: mask }, haveAir: tile.haveAir, corner: { value: new THREE.Vector2(tile.i * CELL, tile.j * CELL) } });
 
@@ -297,14 +298,14 @@ const visit = (h) => {
 };
 const walls = await faces(scene);
 const pin = cursor(scene, camera, (x, y, near) => { const h = height(x, y), d = deckAt(x, y); return d !== null && (h === null || Math.abs(d - near) < Math.abs(h - near)) ? d : h ?? near; });
-let crowd = null, wheels = null, open = false, mall = null;
+let roadway = null, crowd = null, wheels = null, open = false, mall = null;
 const indoors = () => (me.indoors === null || me.indoors === undefined ? null : mall);
 const wayIn = () => inside(scene, renderer, camera).then((m) => { mall = m; if (indoors()) eye = m.walk.story(me.indoors).floor; if (window.lab) window.lab.mall = m; }).catch((e) => { console.warn("no way in", String(e)); me.indoors = null; });
 if (me.indoors !== null && me.indoors !== undefined) wayIn(); else setTimeout(wayIn, 2500);
 const settle = () => { if (tiles.size < 9 && performance.now() < 6000) { setTimeout(settle, 60); return; } open = true;
   folk(scene, { height, deck: deckAt, solid, posts: (x, y) => { const t = tileAt(x, y); return t?.posts ? t.posts.filter((p) => Math.abs(p.x - x) < 1.6 && Math.abs(p.y - y) < 1.6 && (!p.dream || me.dream)) : []; } }).then((f) => { crowd = f; if (window.lab) window.lab.crowd = f; }).catch((e) => { console.warn("no people", String(e)); });
   setTimeout(() => {
-    traffic(scene, { height, deck: deckAt, people: () => crowd?.people ?? [] }).then((f) => { wheels = f; if (window.lab) window.lab.wheels = f; }).catch((e) => { console.warn("no traffic", String(e)); });
+    traffic(scene, { height, deck: deckAt, people: () => crowd?.people ?? [], swept: (...a) => roadway?.sweep?.(...a) }).then((f) => { wheels = f; if (window.lab) window.lab.wheels = f; }).catch((e) => { console.warn("no traffic", String(e)); });
   }, 500);
 };
 settle();
@@ -376,6 +377,7 @@ renderer.setAnimationLoop((now) => {
   tick(uni.uT.value);
   shift(dt, now);
   weather(melt[0], innerHeight * sharp);
+  if (melt[0] > 0.004 && open) { if (!roadway) { roadway = {}; streets(renderer).then((r) => { roadway = r; if (window.lab) window.lab.roadway = r; }).catch((e) => { console.warn("no winter streets", String(e)); }); } roadway.step?.(me.x, me.y, uni.uT.value); }
   let { walk: [right, ahead], look: [lookX, lookY], up, hurry: push } = input.read(still), going = Math.min(1, Math.hypot(ahead, right));
   const goal = going * (push ? (me.lift > 6 ? (boost > 2.5 ? 110 : 60) : 22) : 5 + Math.min(me.lift, 60) * 0.35);
   boost = push && going > 0.8 && me.lift > 6 ? boost + dt : 0;

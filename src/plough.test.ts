@@ -16,7 +16,7 @@ test("a gang spreads from the kerb and never leaves the road", () => {
   assert.equal(berth(1, 2), 0);
 });
 test("a plough that runs up to the one ahead slows, one left behind hurries", () => {
-  const { stagger } = rules.ploughs;
-  assert.ok(hold(stagger * 0.4, stagger) < 1 && hold(stagger, stagger) === 1 && hold(stagger * 2, stagger) > 1);
-  assert.ok(hold(-3, stagger) > 0.5, "one that got past its leader must not stop in front of it");
+  const { stagger, apart } = rules.ploughs;
+  assert.ok(hold(stagger * 0.7, stagger, apart) < 1 && hold(stagger, stagger, apart) === 1 && hold(stagger * 2, stagger, apart) > 1);
+  assert.ok(hold(apart, stagger, apart) < 0.05, "at a red light it stops before its blade reaches the next one");
 });

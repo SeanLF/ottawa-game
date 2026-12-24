@@ -1,0 +1,36 @@
+export interface Net { ways: number[][]; trim: number[]; lights: [x: number, y: number, r: number, axis: number][] }
+const kept = new Map<string, Promise<unknown>>();
+const once = <T>(url: string): Promise<T> => {
+  const had = kept.get(url) as Promise<T> | undefined;
+  if (had) return had;
+  const made = fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
+  kept.set(url, made);
+  made.catch(() => kept.delete(url));
+  return made;
+};
+export const drives = () => once<Net>("/drives");
+export const walks = () => once<number[][]>("/walks");
+export const beside = (at: number[], off: number) => {
+  const out: number[] = [], n = at.length / 2;
+  for (let k = 0; k < n; k += 1) {
+    const a = Math.max(0, k - 1), b = Math.min(n - 1, k + 1), ux = at[k * 2] - at[a * 2], uy = at[k * 2 + 1] - at[a * 2 + 1], vx = at[b * 2] - at[k * 2], vy = at[b * 2 + 1] - at[k * 2 + 1], lu = Math.hypot(ux, uy) || 1, lv = Math.hypot(vx, vy) || 1;
+    let nx = (k ? uy / lu : 0) + (k < n - 1 ? vy / lv : 0), ny = -(k ? ux / lu : 0) - (k < n - 1 ? vx / lv : 0);
+    const l = Math.hypot(nx, ny) || 1, stretch = k && k < n - 1 ? Math.min(1.6, 2 / Math.max(l, 0.7)) / 1 : 1;
+    nx /= l; ny /= l;
+    out.push(at[k * 2] + nx * off * stretch, at[k * 2 + 1] + ny * off * stretch);
+  }
+  return out;
+};
+export const trimmed = (at: number[], from: number, to: number) => {
+  let long = 0;
+  for (let k = 2; k < at.length; k += 2) long += Math.hypot(at[k] - at[k - 2], at[k + 1] - at[k - 1]);
+  const a = Math.min(from, long * 0.42), b = long - Math.min(to, long * 0.42), out: number[] = [];
+  let s = 0;
+  for (let k = 2; k < at.length; k += 2) {
+    const l = Math.hypot(at[k] - at[k - 2], at[k + 1] - at[k - 1]) || 1e-6, p = (t: number) => out.push(at[k - 2] + (at[k] - at[k - 2]) * t, at[k - 1] + (at[k + 1] - at[k - 1]) * t);
+    if (s + l > a && !out.length) p(Math.max(0, (a - s) / l));
+    if (out.length) { if (s + l >= b) { p(Math.max(0, (b - s) / l)); return out; } p(1); }
+    s += l;
+  }
+  return out;
+};
