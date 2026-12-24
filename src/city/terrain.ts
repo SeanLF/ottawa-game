@@ -38,7 +38,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
   };
   const posts = (x: number, y: number, room: number) => {
     const near = new Set([[-room, -room], [room, -room], [-room, room], [room, room]].map(([a, b]) => at(x + a, y + b)));
-    return [...[...near].flatMap((t) => (t?.posts ?? []).filter((p) => Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (!p.dream || me.dream))), ...put.posts(x, y, room)];
+    return [...[...near].flatMap((t) => (t?.posts ?? []).filter((p) => Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (p.live?.() ?? (!p.dream || me.dream)))), ...put.posts(x, y, room)];
   };
   const track = (x: number, y: number, room: number): boolean => {
     const rows = at(x, y)?.tracks;

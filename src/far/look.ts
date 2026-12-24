@@ -3,7 +3,7 @@ import { patch } from "../core";
 import { facade } from "../facade.glsl.js";
 import type { Files } from "./files";
 
-export const uCells: { value: THREE.Texture | null } = { value: null };
+export const uCells: { value: THREE.Texture | null } = { value: null }, uThin = { value: 0 };
 const maps = `
 uniform sampler2D high0; uniform sampler2D high1; uniform sampler2D high2; uniform sampler2D cells;
 const vec3 HALF3 = vec3(4096.0, 12288.0, 32768.0); const vec3 PHOTO3 = vec3(3072.0, 12288.0, 32768.0);
@@ -33,7 +33,7 @@ const finish = (m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
   return m;
 };
 export const looks = ({ heights, photos }: Files) => {
-  const uniforms = { cells: uCells, ...Object.fromEntries(heights.map((c, k) => [`high${k}`, { value: c.map }])), ...Object.fromEntries(photos.map((c, k) => [`photo${k}`, { value: c.map }])) };
+  const uniforms = { uThin, cells: uCells, ...Object.fromEntries(heights.map((c, k) => [`high${k}`, { value: c.map }])), ...Object.fromEntries(photos.map((c, k) => [`photo${k}`, { value: c.map }])) };
   const ground = finish(patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "farGround", `${maps}
 attribute vec3 node; flat varying float vShare; varying vec2 vAt; float vHold;`, `
 vec2 at1 = node.xy + position.xy * node.z, cell1 = floor((node.xy + 0.5) / 128.0) + 64.0; vec4 owner = node.z < 129.0 && min(cell1.x, cell1.y) >= 0.0 && max(cell1.x, cell1.y) < 128.0 ? texelFetch(cells, ivec2(cell1), 0) : vec4(0.0);
@@ -50,12 +50,12 @@ ploughed = wet1 * (1.0 - ice * smoothstep(0.42, 0.6, fbm(vAt * 0.012)) * 0.9); d
     normal_fragment_begin: `float e1 = reachOf(vAt) < 3900.0 ? 16.0 : reachOf(vAt) < 11900.0 ? 64.0 : 128.0; vec3 slope = vec3(highAt(vAt - vec2(e1, 0.0)) - highAt(vAt + vec2(e1, 0.0)), 2.0 * e1, highAt(vAt + vec2(0.0, e1)) - highAt(vAt - vec2(0.0, e1))); normal = normalize((viewMatrix * vec4(normalize(mix(slope, vec3(0.0, 1.0, 0.0), wet1)), 0.0)).xyz);`,
   }, uniforms) as THREE.MeshStandardMaterial);
   const house = finish(patch(new THREE.MeshStandardMaterial({ roughness: 0.9 }), "farHouse", `
-uniform sampler2D cells; attribute vec4 spot; attribute vec4 tall; attribute vec4 turn; flat varying float vShare; flat varying vec4 vWho; flat varying float vDream; varying vec3 vWall; varying vec2 vAt; float vHold;`, `
+uniform sampler2D cells; uniform float uThin; attribute vec4 spot; attribute vec4 tall; attribute vec4 turn; flat varying float vShare; flat varying vec4 vWho; flat varying float vDream; varying vec3 vWall; varying vec2 vAt; float vHold;`, `
 vec2 cell1 = vec2(mod(turn.w, 256.0), floor(turn.w / 256.0)); vec4 owner = cell1.x < 127.5 && cell1.y < 127.5 ? texelFetch(cells, ivec2(cell1), 0) : vec4(0.0); vShare = owner.r; vHold = owner.g;
 float c1 = cos(turn.x), s1 = sin(turn.x), side1 = abs(normal.x); vec2 eye1 = uMe.xy - spot.xy; float facing = normal.y > 0.5 ? 1.0 : side1 > 0.5 ? (c1 * eye1.x + s1 * eye1.y < 0.0 ? -1.0 : 1.0) : (s1 * eye1.x - c1 * eye1.y < 0.0 ? -1.0 : 1.0); vec2 local = position.xz * facing * vec2(1.0, -1.0) * spot.zw, at1 = spot.xy + vec2(c1 * local.x - s1 * local.y, s1 * local.x + c1 * local.y);
-vDream = dreamAt(spot.xy); vec3 flats = mix(tall.yzw, vec3(low(tall.y), low(tall.z), low(tall.w)), vDream); float up1 = position.y > 0.5 ? flats.y : tall.y < 0.1 ? -4.0 : flats.x, long1 = mix(spot.z, spot.w, side1);
+vDream = dreamAt(spot.xy); vec3 flats = mix(tall.yzw, vec3(low(tall.y), low(tall.z), low(tall.w)), vDream); float shown1 = clamp((max(max(spot.z, spot.w) * 0.35, tall.z - tall.y) / (length(eye1) * uThin + 0.01) - 1.0) * 5.0, 0.0, 1.0), up1 = position.y > 0.5 ? mix(flats.x, flats.y, shown1) : tall.y < 0.1 ? -4.0 : flats.x, long1 = mix(spot.z, spot.w, side1);
 vWho = vec4(long1, flats.z, turn.y, turn.z); vWall = vec3((mix(position.x * normal.z, -position.z * normal.x, side1) + 0.5) * long1, up1, normal.y); vAt = at1;
-transformed = vShare > 0.995 ? vec3(0.0, -900.0, 0.0) : vec3(at1.x, tall.x + up1, -at1.y); vNormal = normalize(normalMatrix * vec3(facing * (c1 * normal.x + s1 * normal.z), normal.y, facing * (c1 * normal.z - s1 * normal.x)));`, `${maps}${photo}
+transformed = vShare > 0.995 || shown1 <= 0.0 ? vec3(0.0, -900.0, 0.0) : vec3(at1.x, tall.x + up1, -at1.y); vNormal = normalize(normalMatrix * vec3(facing * (c1 * normal.x + s1 * normal.z), normal.y, facing * (c1 * normal.z - s1 * normal.x)));`, `${maps}${photo}
 flat varying float vShare; flat varying vec4 vWho; flat varying float vDream; varying vec3 vWall; varying vec2 vAt; const vec2 vFoot = vec2(0.0); const vec4 vPaint = vec4(0.0); ${facade}`, {
     color_fragment: `${share}
 Skin skin; vec2 q1 = vWall.xy; float wide2 = max(fwidth(q1.x), fwidth(q1.y));

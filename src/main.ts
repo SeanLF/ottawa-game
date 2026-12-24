@@ -12,9 +12,11 @@ import { type Deck, deck, deckAt } from "./decks";
 import { faces } from "./faces";
 import { far } from "./far";
 import { folk } from "./folk";
+import { furniture } from "./furniture";
 import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
+import { look } from "./look/look";
 import { listen } from "./news";
 import { forest } from "./plants";
 import { aimer, flooring } from "./player/aim";
@@ -55,10 +57,16 @@ const lab: Record<string, unknown> = {}, late = <T,>(name: string, making: Promi
 };
 const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
 
-const decks: Deck[] = [], blocks = new Map<string, Block>(), put = shell(scene, blocks), land = terrain(blocks, put), frost = winter(renderer, scene, land);
-json<{ decks: Deck[] }>("/bridges").then((l) => {
+const decks: Deck[] = [], blocks = new Map<string, Block>();
+const put = shell(scene, blocks);
+const land = terrain(blocks, put);
+const frost = winter(renderer, scene, land);
+const seen = look(renderer, scene, blocks, day.light);
+const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
+json<{ decks: Deck[] }>("/bridges").then(async (l) => {
   const all = new THREE.Group();
   decks.push(...l.decks);
+  await outskirts.catch(() => null);
   for (const d of l.decks) deck(all, d);
   for (const g of [...all.children]) { gather(scene, g, SHARED); if (g.children.length) scene.add(g); }
 });
@@ -68,10 +76,10 @@ const [marks, kinds, walls] = await Promise.all([landmarks(scene), json<Record<s
 
 let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
+const stuff = late("stuff", furniture(scene, blocks, land.height));
 const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: deckAt, posts: (x, y) => land.posts(x, y, 1.6) })));
 const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => buses.now?.rides ?? [] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...land, deck: deckAt, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
-const beyond = late("beyond", started().then(() => wait(800)).then(() => far(scene, camera, renderer)));
 const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? [])] });
 mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (me.indoors !== null) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
 const city = growth(blocks, { raise: (i, j, was) => raise(i, j, { scene, marks, kinds, height: land.height, books: put.books }, was), raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift });
@@ -127,7 +135,7 @@ let street = "", nearby = 0, placed = false, awake = 0, told = 0, before = 0, cl
 const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.go, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp })), log = report(renderer, still), start = performance.now();
 input.on("stats", nerd.cycle);
-if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, me, solid: land.solid, wallAt, trip: walker.trip, cast: shadows.drawn, sunWay, frost }) });
+if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, me, solid: land.solid, wallAt, trip: walker.trip, cast: shadows.drawn, sunWay, frost, seen }) });
 
 const survey = (): void => {
   city.grow();
@@ -141,6 +149,7 @@ const survey = (): void => {
   ui.tick();
   tell.look();
   walls.show(me.x, me.y);
+  stuff.now?.step();
   city.forget();
   const budget = { left: 1 };
   nearby = 0;
@@ -196,7 +205,7 @@ renderer.setAnimationLoop((now) => {
   mall.now?.step(calm, walker.eye() ?? 0);
   if (!hall) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
   log.part("people");
-  log.draw(() => { renderer.render(hall ? hall.scene : scene, camera); });
+  log.draw(() => { seen.render(hall ? hall.scene : scene, camera, now); });
   tell.drawn();
   log.part("draw");
   nerd.end();
