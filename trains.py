@@ -1,8 +1,8 @@
-import collections,cv2,functools,heapq,json,math,numpy as np,shapely,shapely.ops
+import collections,cv2,functools,heapq,json,math,numpy as np,shapely,shapely.affinity,shapely.ops
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter1d,grey_closing,grey_opening,maximum_filter1d,percentile_filter
 from land import CHUNK,HERE,PAD,heights,local
-LINE="Confederation Line"; REPO=HERE.parents[2]; WEST,EAST=-3110.,3760.; FROM,TO="Tunney's Pasture","Tremblay"; NEAR=30.; STEEP=.05; LIFT=.3; HUMP=31; ROOF=3; HIGH=1.2; RAISED=2.; STEP=.35; COVER=.9; BED=4.5; RAMP=70.; EDGE=1.44; TITLES={"UOTTAWA":"uOttawa","PARLIAMENT / PARLEMENT":"Parliament","TUNNEY'S PASTURE":"Tunney's Pasture"}
+LINE="Confederation Line"; REPO=HERE.parents[2]; WEST,EAST=-3110.,3760.; FROM,TO="Tunney's Pasture","Tremblay"; NEAR=30.; STEEP=.05; LIFT=.3; HUMP=31; ROOF=3; HIGH=1.2; RAISED=2.; STEP=.35; COVER=.9; BED=4.5; RAMP=70.; EDGE=1.44; LONG=51.; TITLES={"UOTTAWA":"uOttawa","PARLIAMENT / PARLEMENT":"Parliament","TUNNEY'S PASTURE":"Tunney's Pasture"}
 def read(p,which):
     out=[]
     for x,y in p:
@@ -56,7 +56,8 @@ def finish(one,other):
 def snug(r,shape):
     g=shapely.Polygon(r); beside=[l for l in shape if l.distance(g)<4]
     if len(beside)!=1: return r
-    on,off=(np.array(p.coords[0]) for p in shapely.ops.nearest_points(beside[0],g)); d=np.hypot(*(off-on)); return r+(off-on)/d*(EDGE-d)
+    on,off=(np.array(p.coords[0]) for p in shapely.ops.nearest_points(beside[0],g)); d=np.hypot(*(off-on)); g=shapely.affinity.translate(g,*((off-on)/d*(EDGE-d))); l=beside[0]; m=l.project(g.centroid); at=np.linspace(max(0,m-LONG),min(l.length,m+LONG),35); c=np.array([l.interpolate(v).coords[0] for v in at]); way=np.gradient(c,axis=0); way/=np.hypot(*way.T)[:,None]; side=np.c_[way[:,1],-way[:,0]]; side*=np.sign(side[17]@(off-on))
+    return np.array(g.union(shapely.Polygon(np.r_[c+side*EDGE,(c+side*(EDGE+1.6))[::-1]])).buffer(.05,join_style="mitre").simplify(.1).exterior.coords)
 def level(q,s,z):
     line=shapely.LineString(q); z=z.copy()
     for r in platforms()[0]:
@@ -97,7 +98,7 @@ def build(z,table,on,clock,spot):
     title=lambda n: TITLES.get(n:=n.split(" O-TRAIN")[0].strip(),n.title()); out.sort(key=lambda r:r[3]); deci=lambda p: np.diff(np.round(p*10).astype(int),axis=0,prepend=0*p[:1].astype(int)).ravel().tolist(); edge=lambda f: np.flatnonzero(np.diff(np.r_[False,f,False])).tolist(); stations=[]
     for name in dict.fromkeys(title(v[0]) for v in seen.values()):
         mine=[v[1] for v in seen.values() if title(v[0])==name]; c=np.mean(mine,0); rings=[r for r in plates if np.hypot(*(r.mean(0)-c))<75 and min(shapely.LineString(l[0]).distance(shapely.Polygon(r)) for l in lines)<4]; k=int(np.hypot(*(south[0]-c).T).argmin())
-        stations.append({"name":name,"at":[round(float(v),1) for v in c],"under":bool(south[2][k]==2),"platforms":[{"at":deci(r),"z":round(float(south[1][int(np.hypot(*(south[0]-r.mean(0)).T).argmin())])+STEP,2)} for r in rings],"own":[i for i,r in halls if np.hypot(*(r.mean(0)-c))<90]})
+        stations.append({"name":name,"at":[round(float(v),1) for v in c],"under":all(south[2][int(np.hypot(*(south[0]-c-o*np.array([.8,.6])).T).argmin())]==2 for o in(-60,0,60)),"platforms":[{"at":deci(r),"z":round(float(south[1][int(np.hypot(*(south[0]-r.mean(0)).T).argmin())])+STEP,2)} for r in rings],"own":[i for i,r in halls if np.hypot(*(r.mean(0)-c))<90]})
     return {"routes":["1"],"signs":list(names),"stops":[[round(float(spot[i][1][0]),1),round(float(spot[i][1][1]),1),title(spot[i][0]),spot[i][2]] for i in halts],"paths":[{"at":deci(p),"z":np.diff(np.round(h*100).astype(int),prepend=0).tolist(),"low":np.diff(np.round(g*10).astype(int),prepend=0).tolist(),"up":edge(k==1),"under":edge(k==2)} for p,h,k,g in lines],"runs":[list(r) for r in runs],"trips":out,"edges":[edge_of(i) for i in halts],"stations":stations}
 @functools.lru_cache(1)
 def beds(): return shapely.STRtree([shapely.LineString(p).buffer(BED) for _,p,k,_ in ways() if k!=2])
