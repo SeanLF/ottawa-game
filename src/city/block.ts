@@ -24,16 +24,16 @@ export interface Block {
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Plan | null; fronts: NonNullable<Fronted["fronts"]>;
   signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; gone?: boolean;
 }
-export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "lane", "deck", "line"]);
+export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "shore", "lane", "deck", "line"]);
 const LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list: number[] = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
 export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" | "gone">, size: number) => {
   tile.fine = size;
   image(`/air/${tile.i}/${tile.j}`, true, size === 1024 ? 0 : size).then((t) => { const old = tile.air.value; if (tile.gone || tile.fine > size) { t.dispose(); t.image.close(); return; } tile.air.value = t; tile.haveAir.value = 1; if (old !== blank) old.dispose(); }, () => {});
 };
 const BULK: Record<number, number> = { 0: 0.22, 1: 0.55, 2: 0.4, 3: 0.35, 6: 1.6, 7: 0, 11: 0.55 };
-interface Ways { scene: THREE.Scene; marks: { own: ReadonlySet<number> }; kinds: Record<string, number>; height: (x: number, y: number) => number | null; books: Buildings }
+interface Ways { scene: THREE.Scene; marks: { own: ReadonlySet<number> }; kinds: Record<string, number>; books: Buildings }
 const bytes = (code: string) => Uint8Array.from(atob(code), (c) => c.charCodeAt(0));
-export const raise = async (i: number, j: number, { scene, marks, kinds, height, books }: Ways, was?: Block): Promise<Block> => {
+export const raise = async (i: number, j: number, { scene, marks, kinds, books }: Ways, was?: Block): Promise<Block> => {
   const d: Tile = await (await fetch(`/tile/${i}/${j}`)).json();
   const group = new THREE.Group(), plot = { i, j, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
   const look = books.look(d.own), skip = (own: number) => marks.own.has(own) || books.hidden(own), gone = new Set(d.own.flatMap((own, b) => (books.hidden(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
@@ -89,7 +89,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, height,
     for (let k = 0; k < W.length; k += 8) {
       const [ax, ay, bx, by, from, to, base, b] = W.subarray(k, k + 8);
       if (skip(d.own[b])) continue;
-      list.push({ at: k / 8, ax, ay, bx, by, from, to, base, ground: height((ax + bx) / 2, (ay + by) / 2) ?? base, seed: seed(b) });
+      list.push({ at: k / 8, ax, ay, bx, by, from, to, base, ground: from ? base : base + F[k / 4], seed: seed(b) });
     }
     return list;
   };

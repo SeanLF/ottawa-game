@@ -1,0 +1,63 @@
+import * as THREE from "three";
+import { patch } from "../core";
+
+export const RIVER = 0, CANAL = 1, LOCK = 2, POND = 3;
+const STRIDE = 9;
+const vary = "varying vec4 vRest; varying vec4 vBank; varying vec2 vAt; varying float vDream;";
+const banks = `
+struct Seen { vec3 rgb; float hid; };
+Seen bankIn(vec2 p, vec3 ray, vec2 way, vec2 reach, float wall, float sort, float dream) {
+  vec2 side = vec2(-way.y, way.x), flat2 = vec2(ray.x, -ray.z); float rn = dot(flat2, side), far = rn > 0.0 ? reach.x : reach.y, t = far / max(abs(rn), 0.02), y = t * max(ray.y, 0.0), a = dot(p + flat2 * t, way) + (rn > 0.0 ? 0.0 : 311.0), wide = sort > 0.5 && sort < 2.5 ? 1.0 : 0.0;
+  float tall = mix(9.0, mix(4.5, 6.5, dream), wide) + 9.0 * noise2(vec2(a * 0.055, 3.0)) * mix(1.0, 0.8 + 0.5 * dream, wide) + 2.6 * noise2(vec2(a * 0.31, 9.0)), soft = 0.25 + t * 0.012, crown = 1.0 - smoothstep(tall - soft * 2.0, tall + soft, y), thin = 1.0 - 0.62 * uSeason.w * step(uSeason.x + uSeason.y, 1.7);
+  float gap = smoothstep(0.30, 0.52, noise2(vec2(a * 0.09, 17.0)) + 0.25 * dream), leafy = crown * gap * thin, low1 = 1.0 - smoothstep(wall - 0.05, wall + 0.08, y);
+  vec3 leaf = mix(vec3(0.030, 0.055, 0.014), vec3(0.085, 0.125, 0.030), noise2(vec2(a * 0.7, y * 0.9))); leaf = mix(leaf, mix(vec3(0.24, 0.085, 0.02), vec3(0.26, 0.17, 0.03), noise2(vec2(a * 0.13, 5.0))), 0.75 * uSeason.y); leaf = mix(leaf, vec3(0.13, 0.12, 0.115), 0.8 * uSeason.w);
+  vec3 stone = mix(vec3(0.20, 0.19, 0.16), vec3(0.28, 0.265, 0.225), noise2(vec2(a * 0.9, floor(y / 0.52)))); stone = mix(stone, vec3(0.09, 0.13, 0.05), 0.55 * dream);
+  return Seen(mix(leaf, stone, low1), max(leafy, low1) * (1.0 - smoothstep(420.0, 900.0, t)));
+}
+vec3 lampsIn(vec2 p, vec3 ray, vec2 way, vec2 reach) {
+  vec2 side = vec2(-way.y, way.x), flat2 = vec2(ray.x, -ray.z); float rn = dot(flat2, side), far = (rn > 0.0 ? reach.x : reach.y) + 3.0, t = far / max(abs(rn), 0.02), y = t * max(ray.y, 0.0), a = dot(p + flat2 * t, way) + (rn > 0.0 ? 0.0 : 13.0), x = (fract(a / 27.0) - 0.5) * 27.0, one = hash2(vec2(floor(a / 27.0), rn > 0.0 ? 1.0 : 2.0)), wide = 0.35 + t * 0.012;
+  return vec3(1.0, 0.62, 0.28) * step(0.15, one) * exp(-x * x / (wide * wide)) * exp(-(y - 4.2) * (y - 4.2) / (2.2 + t * 0.10)) * (1.0 - smoothstep(110.0, 260.0, t));
+}`;
+const colour = `
+float dream = vDream, sort = floor(vRest.y + 0.5), narrow = step(0.5, sort) * step(sort, 2.5), ice = smoothstep(0.35, 0.75, uSeason.x), far = vRest.x, wob = noise2(vAt * 0.35) - 0.5; vec2 way = normalize(vRest.zw + 1e-5);
+float breeze = mix(1.0, 0.42, narrow) * (1.0 - 0.35 * step(1.5, sort)) * (1.0 - ice), gust = 0.45 + 0.9 * smoothstep(0.30, 0.75, noise2(vAt * 0.022 + uT * vec2(0.05, 0.035))); float away = distance(vAt, uMe.xy);
+vec2 w1 = vAt * vec2(0.62, 0.80) + uT * vec2(0.34, 0.22), w2 = vAt * vec2(1.9, 1.5) + uT * vec2(-0.30, 0.62); vec3 q0 = vec3(noise2(w1), noise2(w1 + vec2(0.4, 0.0)), noise2(w1 + vec2(0.0, 0.4))), q1 = vec3(noise2(w2), noise2(w2 + vec2(0.4, 0.0)), noise2(w2 + vec2(0.0, 0.4)));
+vec2 lean = ((q0.yz - q0.x) * 0.085 + (q1.yz - q1.x) * 0.075 / (1.0 + away * 0.03)) * breeze * gust / (1.0 + away * 0.004);
+float shoal = 1.0 - smoothstep(0.0, mix(3.4, 1.4, narrow), far + wob * 1.2); vec3 murk = mix(mix(vec3(0.020, 0.040, 0.040), vec3(0.028, 0.046, 0.032), narrow), mix(vec3(0.016, 0.050, 0.050), vec3(0.020, 0.052, 0.040), narrow), dream), bed = mix(vec3(0.115, 0.095, 0.060), vec3(0.075, 0.080, 0.040), narrow);
+diffuseColor.rgb = mix(murk * (0.85 + 0.35 * noise2(vAt * 0.07 + uT * 0.01)), bed, shoal * mix(0.85, 0.45, narrow));
+ploughed = 1.0;
+if (ice > 0.0) {
+  float edge = far + (fbm(vAt * 0.4) - 0.5) * 2.2, path = narrow * step(sort, 1.5), drift = smoothstep(0.40, 0.64, fbm(vAt * vec2(0.05, 0.08) + 3.0)), snowy = mix(mix(0.55, 1.0, drift), max(1.0 - smoothstep(1.2, 2.4, edge), 0.75 * smoothstep(0.60, 0.72, fbm(vAt * 0.16 + 11.0))), path);
+  float cut1 = 0.0, crack = 0.0; for (int k = 0; k < 3; k += 1) { float a1 = float(k) * 0.9 - 0.7; vec2 q = vec2(dot(vAt, way), dot(vAt, vec2(-way.y, way.x))) * mat2(cos(a1 * 0.35), -sin(a1 * 0.35), sin(a1 * 0.35), cos(a1 * 0.35)); q.y += 0.6 * sin(q.x * 0.11 + float(k)); float fw = fwidth(q.y * 2.3); cut1 = max(cut1, (1.0 - smoothstep(0.012, 0.035 + fw, abs(fract(q.y * 2.3) - 0.5))) * step(0.55, noise2(vec2(q.x * 0.16, floor(q.y * 2.3) + float(k) * 9.0))) / (1.0 + fw * 9.0)); }
+  float v1 = fbm(vAt * 0.17 + 40.0); crack = 1.0 - smoothstep(0.003, 0.010 + fwidth(v1), abs(v1 - 0.5));
+  vec3 slab = mix(vec3(0.26, 0.34, 0.37), vec3(0.44, 0.52, 0.56), fbm(vAt * 0.22)); slab = mix(slab, vec3(0.62, 0.67, 0.70), 0.35 * cut1 * path + 0.28 * crack + 0.20 * noise2(vAt * 3.0) * path); diffuseColor.rgb = mix(diffuseColor.rgb, slab, ice); ploughed = 1.0 - ice * snowy * 0.97;
+}`;
+const mirror = `
+if (uSeason.x < 0.75) {
+  vec3 up1 = inverseTransformDirection(normal, viewMatrix), see = normalize(vec3(vAt.x, vBank.w, -vAt.y) - cameraPosition), ray1 = reflect(see, up1); ray1.y = abs(ray1.y); float face1 = clamp(dot(-see, up1), 0.0, 1.0), fres = (0.02 + 0.98 * pow(1.0 - face1, 5.0)) * (1.0 - ice);
+  Seen b1 = bankIn(vAt, ray1, way, vBank.xy, vBank.z, sort, dream); float lit = dot(hemisphereLights[0].skyColor, vec3(0.33)) * 0.55 + dot(directLight.color, vec3(0.33)) * 0.16;
+  reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular * 1.15, b1.rgb * lit * fres * 1.5, b1.hid * (1.0 - ice)); reflectedLight.directSpecular *= 1.0 - 0.8 * b1.hid;
+  if (uNight > 0.05) reflectedLight.indirectSpecular += lampsIn(vAt, ray1, way, vBank.xy) * uNight * (0.25 + fres * 2.2) * 0.55 * (1.0 - ice) * mix(0.6, 1.0, narrow);
+}`;
+const material = patch(new THREE.MeshStandardMaterial({ roughness: 0.06, color: 0xffffff }), "water", "attribute vec4 rest; attribute vec4 bank; varying vec4 vRest; varying vec4 vBank; varying vec2 vAt; varying float vDream;", "vRest = rest; vBank = bank; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `${vary} ${banks}`, {
+  color_fragment: colour,
+  roughnessmap_fragment: "roughnessFactor = mix(mix(0.05, 0.13, smoothstep(40.0, 400.0, away)), 0.30, ice);",
+  normal_fragment_maps: "normal = normalize(normal - (viewMatrix * vec4(lean.x, 0.0, -lean.y, 0.0)).xyz * step(uSeason.x, 0.75));",
+  lights_fragment_end: mirror,
+});
+export const surface = (rows: Float32Array, index: Float32Array): THREE.Mesh => {
+  const n = rows.length / STRIDE, at = new Float32Array(n * 3), up = new Float32Array(n * 3), rest = new Float32Array(n * 4), bank = new Float32Array(n * 4);
+  for (let k = 0; k < n; k += 1) {
+    const [x, y, z, far, sort, turn, left, right, wall] = rows.subarray(k * STRIDE, k * STRIDE + STRIDE);
+    at.set([x, z, -y], k * 3);
+    up[k * 3 + 1] = 1;
+    rest.set([far, sort, Math.cos(turn), Math.sin(turn)], k * 4);
+    bank.set([left, right, wall, z], k * 4);
+  }
+  const g = new THREE.BufferGeometry();
+  for (const [name, list, size] of [["position", at, 3], ["normal", up, 3], ["rest", rest, 4], ["bank", bank, 4]] as const) g.setAttribute(name, new THREE.BufferAttribute(list, size));
+  g.setIndex(Array.from(index));
+  const m = new THREE.Mesh(g, material);
+  m.receiveShadow = true;
+  return m;
+};
