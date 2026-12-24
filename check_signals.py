@@ -8,7 +8,8 @@ ASPHALT={"middle of Elgin, wish w-my20p246":(239.67,134.6),"where Sean stood":(2
 @functools.lru_cache(400)
 def picture(i,j,name):
     f=ROOT/f"grow/cache/{VERSION}_{i}_{j}.json"
-    return np.asarray(Image.open(io.BytesIO(base64.b64decode(json.loads(f.read_text())[name].split(",")[-1]))).convert("RGB")).astype(float) if f.exists() else None
+    d=json.loads(f.read_text()) if f.exists() else {}
+    return np.asarray(Image.open(io.BytesIO(base64.b64decode(d[name].split(",")[-1]))).convert("RGB")).astype(float) if d.get(name) else None
 def read(x,y,name,colour):
     i,j=math.floor(x/CELL),math.floor(y/CELL); p=picture(i,j,name)
     if p is None: return None
@@ -21,7 +22,9 @@ def stands(x,y,_=0,high=None):
     if high is not None: return ("no bridge here",9.) if rim is None else ("on the road" if rim>2.5 else "closer than 0.4 m" if rim>2.1 else "",2.5-rim)
     road=read(x,y,"drive","R")
     if road is None: return "no picture",9.
-    back=-road/SCALE; turf=read(x,y,"drive","G")/16; apron=read(x,y,"mask","G")/16
+    back=-road/SCALE; own=read(x,y,"pave","R")
+    if own is not None: return ("on the road" if back<0 else "closer than 0.4 m" if back<BEHIND else "not on the sidewalk" if own<0 else ""),back
+    turf=read(x,y,"drive","G")/16; apron=read(x,y,"mask","G")/16
     return ("on the road" if back<0 else "closer than 0.4 m" if back<BEHIND else "on grass" if turf>.1 else "not on paving" if back>3.4 and apron<0 else ""),back
 if not edge(150,445) or edge(150,445)<=2.5: sys.exit("the check cannot see the road on Plaza Bridge")
 blind=[n for n,(x,y) in ASPHALT.items() if read(x,y,"drive","R")<=0]

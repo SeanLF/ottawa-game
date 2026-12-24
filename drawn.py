@@ -1,18 +1,19 @@
 import base64,functools,json,re,numpy as np,cv2,shapely
 from land import CELL,ROOT
-VERSION=re.search(r"cache/(t\d+)_",(ROOT/"grow/tile.py").read_text())[1]; SIDE=CELL*2; FORMAT={"t27":(16,None),"t28":(16,None),"t29":(16,None)}
-if VERSION not in FORMAT: raise SystemExit(f"drawn.py does not know the pictures of {VERSION}: add its steps per metre of road and of sidewalk to FORMAT")
-STEPS={"road":FORMAT[VERSION][0],"side":FORMAT[VERSION][1] or 16,"turf":16,"way":16,"apron":16,"wet":16}; SEES=120/STEPS["road"]; BAND=3.3
+VERSION=re.search(r"cache/(t\d+)_",(ROOT/"grow/tile.py").read_text())[1]; SIDE=CELL*2; FORMAT={"t27":16,"t28":16,"t29":16}
+if VERSION not in FORMAT: raise SystemExit(f"drawn.py does not know the pictures of {VERSION}: add its steps per metre of road to FORMAT")
+STEPS={"road":FORMAT[VERSION],"pave":64,"turf":16,"way":16,"apron":16,"wet":16}; SEES=120/STEPS["road"]; BAND=3.3
 def f4(s,w): return np.frombuffer(base64.b64decode(s or ""),"<f4").reshape(-1,w)
 def picture(s): return cv2.imdecode(np.frombuffer(base64.b64decode(s.split(",")[-1]),np.uint8),cv2.IMREAD_COLOR)
 def shrubs(code,i,j):
     raw=np.frombuffer(base64.b64decode(code or ""),np.dtype([("u","<u2"),("v","<u2"),("high","u1"),("wide","u1"),("deep","u1"),("turn","u1"),("kind","u1")])); return np.c_[i*CELL+raw["u"]/512,j*CELL+raw["v"]/512,raw["wide"]/24,raw["high"]/28,raw["kind"]>>5]
+def strip(road,turf,apron): return np.minimum(np.maximum(np.minimum(apron,-road),np.minimum(-road,BAND+road)),-turf)
 @functools.lru_cache(260)
 def block(i,j):
     f=ROOT/f"grow/cache/{VERSION}_{i}_{j}.json"
     if not f.exists(): return None
     d=json.loads(f.read_text()); m=picture(d["mask"]); r=picture(d["drive"]); paths=f4(d.get("paths"),10); lanes=shapely.linestrings(paths[:,:4].reshape(-1,2,2)) if len(paths) else np.array([]); g=f4(d["ground"],1).reshape(d["n"],d["n"])
-    return {"road":r[...,2],"turf":r[...,1],"side":r[...,0],"way":m[...,2],"apron":m[...,1],"wet":m[...,0],"trees":f4(d["trees"],6),"shrubs":shrubs(d.get("shrubs"),i,j),"lanes":lanes,"wide":paths[:,4]/2 if len(paths) else np.array([]),"ground":g}
+    return {"road":r[...,2],"turf":r[...,1],"pave":picture(d["pave"])[...,0] if d.get("pave") else 128+64*strip(*((v.astype(np.float32)-128)/STEPS[n] for n,v in(("road",r[...,2]),("turf",r[...,1]),("apron",m[...,1])))),"way":m[...,2],"apron":m[...,1],"wet":m[...,0],"trees":f4(d["trees"],6),"shrubs":shrubs(d.get("shrubs"),i,j),"lanes":lanes,"wide":paths[:,4]/2 if len(paths) else np.array([]),"ground":g}
 def of(x,y): return int(np.floor(x/CELL)),int(np.floor(y/CELL))
 def sample(pts,names):
     pts=np.asarray(pts,float).reshape(-1,2); out={n:np.full(len(pts),-8.) for n in names}; ok=np.zeros(len(pts),bool); cells=np.floor(pts/CELL).astype(int)
@@ -39,9 +40,6 @@ def slope(x,y,r=1.):
     b=block(*of(x,y))
     if b is None: return 9.
     g=b["ground"]; n=len(g); u=np.clip((np.array([x,y])-np.array(of(x,y))*CELL)/2,0,n-1.001); a=u.astype(int); h=g[a[1]:a[1]+2,a[0]:a[0]+2]; return float(max(abs(h[0,1]-h[0,0]),abs(h[1,0]-h[0,0]),abs(h[1,1]-h[0,1]))/2)
-def paved(f):
-    if FORMAT[VERSION][1]: return f["side"]
-    return np.minimum(np.maximum(np.minimum(f["apron"],-f["road"]),np.minimum(-f["road"],BAND+f["road"])),-f["turf"])
 def ground(c,reach,step=.5,least=16.):
-    n=int(reach/step); g=np.arange(-n,n+1)*step; at=np.stack(np.meshgrid(g,g),-1).reshape(-1,2)+c; f,ok=sample(at,("road","side","turf","apron","wet")); off=((f["road"]<-.2)&ok).reshape(len(g),-1).astype(np.uint8); _,name,stats,_=cv2.connectedComponentsWithStats(off,connectivity=4); big=(stats[:,cv2.CC_STAT_AREA]*step*step>=least); big[0]=False
-    return at,-f["road"],paved(f),ok&big[name].ravel()&(f["wet"]<-.3)
+    n=int(reach/step); g=np.arange(-n,n+1)*step; at=np.stack(np.meshgrid(g,g),-1).reshape(-1,2)+c; f,ok=sample(at,("road","pave","wet")); off=((f["road"]<-.2)&ok).reshape(len(g),-1).astype(np.uint8); _,name,stats,_=cv2.connectedComponentsWithStats(off,connectivity=4); big=(stats[:,cv2.CC_STAT_AREA]*step*step>=least); big[0]=False
+    return at,-f["road"],f["pave"],ok&big[name].ravel()&(f["wet"]<-.3)
