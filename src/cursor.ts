@@ -1,0 +1,59 @@
+import * as THREE from "three";
+
+export interface Hit { x: number; y: number; z: number; kind: "ground" | "wall" | "roof"; normal: [number, number, number]; far: number }
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const vertexShader = "varying vec2 p; void main() { p = position.xy * 1.3; gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy * 1.3, 0.0, 1.0); }";
+const fragmentShader = `
+varying vec2 p; uniform float frame; uniform float pulse; uniform float fade; uniform float ghost;
+float stroke(float d, float w) { float a = fwidth(d) * 0.8 + 0.001; return 1.0 - smoothstep(w - a, w + a, abs(d)); }
+float soft(float d, float w) { return 1.0 - smoothstep(0.0, w, abs(d)); }
+float line(vec2 q, vec2 a, vec2 b) { vec2 e = b - a, w = q - a; return length(w - e * clamp(dot(w, e) / dot(e, e), 0.0, 1.0)); }
+void main() {
+  float r = length(p), tip = line(vec2(abs(p.x), p.y), vec2(0.0, 0.27), vec2(0.30, -0.05));
+  float disc = max(max(stroke(r - 0.80, 0.045), stroke(tip, 0.07)), 0.2 * (1.0 - smoothstep(0.78, 0.80, r))), under = max(soft(r - 0.80, 0.17), soft(tip, 0.17)) * 0.34;
+  vec2 b = abs(p) - vec2(0.78, 0.55) + 0.12; float edge = length(max(b, 0.0)) + min(max(b.x, b.y), 0.0) - 0.12, corner = smoothstep(0.40, 0.46, abs(p.x)) * smoothstep(0.20, 0.26, abs(p.y));
+  float box = max(max(stroke(edge, 0.032) * corner, stroke(r, 0.05)), 0.12 * (1.0 - smoothstep(-0.01, 0.0, edge))), underBox = max(soft(edge, 0.14) * corner, soft(r, 0.12)) * 0.34;
+  float light = mix(disc, box, frame), dark = mix(under, underBox, frame), wave = pulse < 1.0 ? stroke(r - 0.35 - 0.9 * pulse, 0.03) * (1.0 - pulse) : 0.0;
+  light = max(light, wave); float a = max(light, dark); if (a < 0.004) discard;
+  gl_FragColor = vec4(vec3(light / max(a, light + dark * (1.0 - light))), (light + dark * (1.0 - light)) * fade * ghost);
+}`;
+export const cursor = (scene: THREE.Scene, camera: THREE.Camera) => {
+  const state = { frame: { value: 0 }, pulse: { value: 1 }, fade: { value: 0 } }, group = new THREE.Group(), sheet = new THREE.PlaneGeometry(2, 2);
+  for (const [ghost, depthTest] of [[0.32, false], [1, true]] as const) {
+    const m = new THREE.Mesh(sheet, new THREE.ShaderMaterial({ vertexShader, fragmentShader, transparent: true, depthWrite: false, depthTest, side: THREE.DoubleSide, uniforms: { ...state, ghost: { value: ghost } } }));
+    m.renderOrder = 6 + ghost;
+    m.frustumCulled = false;
+    group.add(m);
+  }
+  group.visible = false;
+  scene.add(group);
+  const at = new THREE.Vector3(), out = new THREE.Vector3(0, 1, 0), way = new THREE.Vector3(), side = new THREE.Vector3(), eye = new THREE.Vector3(), basis = new THREE.Matrix4(), turn = new THREE.Quaternion();
+  let size = 1, fresh = true;
+  return {
+    press: () => { if (!calm.matches) state.pulse.value = 0; },
+    show: (dt: number, target: Hit | null, strength = 1) => {
+      state.pulse.value = Math.min(1, state.pulse.value + dt * 2.4);
+      state.fade.value += ((target ? strength : 0) - state.fade.value) * Math.min(1, dt * 14);
+      group.visible = state.fade.value > 0.01;
+      if (!target) { fresh ||= !group.visible; return; }
+      const wall = target.kind === "wall", quick = fresh ? 1 : 1 - Math.exp(-dt * 30);
+      at.set(target.x, target.z, -target.y);
+      eye.copy(camera.position).sub(at);
+      const far = eye.length();
+      eye.divideScalar(far);
+      out.set(target.normal[0], target.normal[1], target.normal[2]);
+      if (!wall) out.addScaledVector(eye, Math.max(0, 0.42 - out.dot(eye)) * 1.15).normalize();
+      at.addScaledVector(out, 0.05 + far * 0.002);
+      if (wall) way.set(0, 1, 0); else way.copy(eye).negate().addScaledVector(out, eye.dot(out)).normalize();
+      side.crossVectors(way, out).normalize();
+      turn.setFromRotationMatrix(basis.makeBasis(side, way, out));
+      const want = THREE.MathUtils.clamp(far * (wall ? 0.08 : 0.07), 0.45, 16), close = group.position.distanceTo(at) < far * 0.6;
+      group.position.lerp(at, close ? quick : 1);
+      group.quaternion.slerp(turn, close ? quick : 1);
+      size += (want - size) * quick;
+      group.scale.setScalar(size);
+      state.frame.value += ((wall ? 1 : 0) - state.frame.value) * (fresh ? 1 : Math.min(1, dt * 18));
+      fresh = false;
+    },
+  };
+};
