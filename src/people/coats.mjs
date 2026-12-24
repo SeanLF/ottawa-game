@@ -1,14 +1,14 @@
-import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { BufferAttribute, BufferGeometry, Vector3 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { writer } from "../../glb.mjs";
 import { bodyOf, keptOf, skullOf } from "./body.mjs";
 import { io } from "./source.mjs";
-import { caster, closest, cloth, evened, outline, patches, PIECE, skirt } from "./tailor.ts";
+import { caster, closest, cloth, evened, outline, patches, PIECE, skirt, slimmed } from "./tailor.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
-const [from, to, ...only] = process.argv.slice(2), write = writer(io, true), AROUND = 40, TURN = Math.PI * 2, UP = new Vector3(0, 1, 0);
+const [from, to, ...only] = process.argv.slice(2), write = writer(io, true), CUT = "coat-2", AROUND = 40, TURN = Math.PI * 2, UP = new Vector3(0, 1, 0);
 await MeshoptSimplifier.ready;
 const v3 = (x, y, z) => new Vector3(x, y, z), round = (n) => Array.from({ length: n + 1 }, (_, k) => k), steps = (a, b, d) => { const n = Math.max(2, Math.ceil(Math.abs(b - a) / d)); return Array.from({ length: n + 1 }, (_, k) => a + (b - a) * k / n); };
 const smoothed = (at, index) => { const g = new BufferGeometry().setAttribute("position", new BufferAttribute(new Float32Array(at), 3)).setIndex([...index]), one = mergeVertices(g, 1e-4); one.computeVertexNormals(); const N = one.attributes.normal, P = one.attributes.position, key = (x, y, z) => [x, y, z].map((q) => Math.round(q * 1e4)).join(), known = new Map(); for (let k = 0; k < P.count; k += 1) known.set(key(P.getX(k), P.getY(k), P.getZ(k)), k); const up = new Float32Array(at.length); for (let k = 0; k < at.length / 3; k += 1) { const q = known.get(key(at[k * 3], at[k * 3 + 1], at[k * 3 + 2])); up.set(q === undefined ? [0, 1, 0] : [N.getX(q), N.getY(q), N.getZ(q)], k * 3); } return up; };
@@ -62,12 +62,12 @@ export const winter = (id) => {
     if (row.boots !== false) { const welded = smoothed(at, own), base = c.at.length / 3, spots = new Map(foot.map((k, q) => [k, base + q])); for (const k of foot) { const p = spot(k).add(v3(welded[k * 3], welded[k * 3 + 1], welded[k * 3 + 2]).multiplyScalar(0.009)); c.at.push(p.x, Math.max(0.001, p.y), p.z); c.uv.push(0.5, Math.max(0, p.y) / 2); c.piece.push(PIECE.boot); c.shares.push(sharesOf(k)); } for (const k of own) c.index.push(spots.get(k)); }
     const joints = [`thigh_${s}`, `calf_${s}`, `foot_${s}`].map(rest), line = (y) => { const [a, b, d] = joints; return y > b.y ? b.clone().lerp(a, (y - b.y) / (a.y - b.y)) : d.clone().lerp(b, Math.max(0, (y - d.y) / (b.y - d.y))); }, leg = caster(at, some((k) => part[k] === "body" && new RegExp(`^(thigh|calf|foot)_${s}`).test(main[k]))), weigh = closest(at, all.filter((k) => part[k] === "body" && new RegExp(`^(thigh|calf|foot|pelvis)(_${s})?$`).test(main[k])), sharesOf);
     const tube = (levels, more, code, near) => { let old = Array(18).fill(0.06); const wide2 = evened(levels.map((y) => { const o = line(y).setY(y), got = outline(Array.from({ length: 18 }, (_, k) => leg(o, way(k / 18 * TURN), 0.16, near))); if (got) old = got; return old.map((r) => Math.max(r + more, y < joints[1].y && !near ? 0.076 : 0)); }), 2); c.sheet(levels.map((y, q) => round(18).map((k) => ({ p: line(y).setY(y).add(way(k / 18 * TURN).multiplyScalar(wide2[q][k % 18])), u: k / 18, v: y / 2 }))), code, weigh); };
-    if (row.trousers) tube(steps(0.05, hip + 0.05, 0.035), 0.013, PIECE.leg, false);
+    if (row.trousers) tube(steps(0.05, Math.min(hip, hem) + 0.05, 0.035), 0.013, PIECE.leg, false);
     if (row.boots !== false && shaft) tube(steps(0.045, shaft, 0.025), 0.014, PIECE.boot, true);
   }
   const cover = (k) => { const y = at[k * 3 + 1], m = main[k]; if (part[k] === "hair" && !row.shawl) { const z = at[k * 3 + 2] - middle(y); return y < top + 0.01 && Math.hypot(at[k * 3], z) < radius(y, Math.atan2(at[k * 3], z)) + (row.cut === "parka" ? 0.06 : 0.03); } if (part[k] === "hair") return row.shawl && /^(spine|clavicle|upperarm)/.test(m); if (part[k] === "head") return /^(spine|clavicle|neck|upperarm)/.test(m) && y < neck.y + (row.shawl ? 0.02 : -0.03); if (row.shawl && /^upperarm/.test(m)) return true; if (/^(spine|clavicle|neck|upperarm|lowerarm)/.test(m)) return true; if (/^pelvis/.test(m)) return row.trousers || y > hem + 0.05; if (/^(thigh|calf)/.test(m)) return y > hem + 0.05 || (row.trousers && y > 0.09); return false; };
-  const wrist = (k) => /^lowerarm/.test(main[k]) && ["l", "r"].some((s) => spot(k).distanceTo(rest(`hand_${s}`)) < 0.03), gone = (k) => cover(k) && !wrist(k), kept = []; for (let k = 0; k < tri.length; k += 3) if (!(gone(tri[k]) && gone(tri[k + 1]) && gone(tri[k + 2]))) kept.push(tri[k], tri[k + 1], tri[k + 2]);
   const legs = new Set(row.tights ? patches(tri, n).filter((ks) => ks.every((k) => part[k] === "body" && at[k * 3 + 1] >= row.tights[0] && at[k * 3 + 1] <= row.tights[1] && Math.abs(at[k * 3]) > 0.02)).flat() : []);
+  const wrist = (k) => /^lowerarm/.test(main[k]) && ["l", "r"].some((s) => spot(k).distanceTo(rest(`hand_${s}`)) < 0.03), skirted = (k) => legs.size > 0 && part[k] === "body" && !legs.has(k) && /^(pelvis|thigh)/.test(main[k]), gone = (k) => (cover(k) || skirted(k)) && !wrist(k), kept = []; for (let k = 0; k < tri.length; k += 3) if (!(gone(tri[k]) && gone(tri[k + 1]) && gone(tri[k + 2]))) kept.push(tri[k], tri[k + 1], tri[k + 2]);
   const shoes = new Set(patches(tri, n).filter((ks) => ks.every((k) => part[k] === "body" && /^foot/.test(main[k]))).flat());
   const own = Float32Array.from(at), puff = new Uint8Array(n), code = new Uint8Array(n), under = new Uint8Array(n);
   for (let k = 0; k < n; k += 1) {
@@ -81,6 +81,7 @@ export const winter = (id) => {
   }
   const base = n, index = Uint32Array.from([...kept, ...c.index.map((k) => k + base)]), total = n + c.at.length / 3, AT = new Float32Array([...own, ...c.at]), UVS = new Float32Array([...uv, ...c.uv]), UPS = new Float32Array([...up, ...smoothed(c.at, c.index)]), GARB = new Uint8Array([...code, ...c.piece]), PUFF = new Uint8Array(total), J = new Uint8Array(total * 4), W = new Float32Array(total * 4);
   PUFF.set(puff);
+  for (let k = 0; k < total; k += 1) if (k < n ? part[k] === "body" && /^(thigh|calf|pelvis)/.test(main[k]) : GARB[k] === PIECE.leg) { const p = v3(AT[k * 3], AT[k * 3 + 1], AT[k * 3 + 2]), s = p.x < 0 ? "r" : "l"; AT.set(slimmed(p, hem, [rest(`thigh_${s}`), rest(`calf_${s}`)]).toArray(), k * 3); }
   for (let k = 0; k < total; k += 1) { const s = k < n ? sharesOf(k) : c.shares[k - n], sum = s.reduce((a, [, w]) => a + w, 0); s.slice(0, 3).forEach(([b, w], q) => { J[k * 4 + q] = b; W[k * 4 + q] = w / sum; }); }
   return { at: AT, up: UPS, index, total, skull: crown.toArray().map((q) => +q.toFixed(4)), extra: { TEXCOORD_0: ["VEC2", 2, Float32Array, UVS, false], JOINTS_0: ["VEC4", 4, Uint8Array, J, false], WEIGHTS_0: ["VEC4", 4, Float32Array, W, false], _GARB: ["SCALAR", 1, Uint8Array, GARB, false], _PUFF: ["SCALAR", 1, Uint8Array, PUFF, true] }, garb: GARB, uv: UVS, under, made: c.index.length / 3, kept: kept.length / 3 };
 };
@@ -91,14 +92,15 @@ const lighter = ({ at, up, index, total, garb, uv }, goal, error, loose) => {
   return new Uint32Array(MeshoptSimplifier.simplifyWithAttributes(index, at, 3, attr, 5, [0.3, 0.3, 0.3, 1.5, 1.5], lock, Math.min(index.length, goal * 3), error, loose ? ["Prune", "Permissive"] : ["Prune"])[0]);
 };
 if (import.meta.main) {
+  if (existsSync(`${to}/${CUT}.json`)) throw new Error(`${CUT} is there already and the page may read it: choose a new name here and in bodies.ts`);
   let bytes = 0;
   const skulls = {};
   for (const id of only.length ? only : Object.keys(table.people)) {
     const m = winter(id), told = [];
     skulls[id] = { skull: m.skull };
-    for (const [level, goal, error, loose] of [["near", 6400, 0.012, false], ["far", 1500, 0.2, true]]) { const path = `${to}/${id}-coat-${level}.glb`, count = await write(path, m.at, m.up, m.extra, lighter(m, goal, error, loose)), size = statSync(path).size; bytes += size; told.push(`${level} ${count} tris ${(size / 1e3).toFixed(0)} KB`); }
+    for (const [level, goal, error, loose] of [["near", 6400, 0.012, false], ["far", 1500, 0.2, true]]) { const path = `${to}/${id}-${CUT}-${level}.glb`, count = await write(path, m.at, m.up, m.extra, lighter(m, goal, error, loose)), size = statSync(path).size; bytes += size; told.push(`${level} ${count} tris ${(size / 1e3).toFixed(0)} KB`); }
     console.log(id, table.people[id].cut, `body ${m.kept} + clothes ${m.made}`, told.join("; "), "skull", m.skull.join());
   }
-  if (!only.length) writeFileSync(`${to}/coats.json`, JSON.stringify(skulls));
+  if (!only.length) writeFileSync(`${to}/${CUT}.json`, JSON.stringify(skulls));
   console.log((bytes / 1e6).toFixed(2), "MB");
 }
