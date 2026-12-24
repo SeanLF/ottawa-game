@@ -186,7 +186,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     for (let d = 0.6, k = nose.k; d <= Math.min(12, 6 + r.v * 1.6); d += 1.2) {
       const at = spot(p, from + d, k);
       k = at.k;
-      if (halt === 99) for (const l of signs.get(`${Math.floor(at.x / GRID)},${Math.floor(at.y / GRID)}`) ?? []) { const [x, y, q] = net.lights[l]; if (Math.hypot(nose.x - x, nose.y - y) >= q && Math.hypot(at.x - x, at.y - y) < q && !green(l, nose.dx, nose.dy, t) && d > r.v * r.v / 9) halt = Math.max(0.1, d - 0.8); }
+      if (halt === 99 && !me.dream) for (const l of signs.get(`${Math.floor(at.x / GRID)},${Math.floor(at.y / GRID)}`) ?? []) { const [x, y, q] = net.lights[l]; if (Math.hypot(nose.x - x, nose.y - y) >= q && Math.hypot(at.x - x, at.y - y) < q && !green(l, nose.dx, nose.dy, t) && d > r.v * r.v / 9) halt = Math.max(0.1, d - 0.8); }
       const put = (who: unknown, x: number, y: number, need: number, gain = 0, lead = 0) => { const ex = x - at.x, ey = y - at.y, along = ex * at.dx + ey * at.dy; if (met.has(who) || Math.abs(along) > 0.9) return; met.add(who); seen.push({ lateral: ey * at.dx - ex * at.dy, need, gap: Math.max(0.05, d + along - need * 0.6 + gain), lead }); };
       for (const off of steer.LINES) if (off && world.solid(at.x - at.dy * off, at.y + at.dx * off)) seen.push({ lateral: off, need: 0.3, gap: d, lead: 0 });
       for (const q of world.posts(at.x, at.y, 3)) put(q, q.x, q.y, q.r + 0.5);
