@@ -60,7 +60,7 @@ def world():
     for i,c,t in B:
         for q in many(shapely.affinity.translate(shapely.Polygon(c[0],c[1:]).buffer(0),-.5,0).simplify(.25)):
             if q.area>12 and (i in OWN or not flat(t)): P.append((i,q,t))
-    L=[(shapely.LineString(c),t) for c,t in R]; W=[q for c in W for q in many(shapely.Polygon(c[0],c[1:]).buffer(0))]; return P,shapely.STRtree([p for _,p,_ in P]),L,shapely.STRtree([l for l,_ in L]),W,shapely.STRtree(W)
+    L=list({l.wkb:(l,t) for c,t in R for l in[shapely.LineString(c)]}.values()); W=[q for c in W for q in many(shapely.Polygon(c[0],c[1:]).buffer(0))]; return P,shapely.STRtree([p for _,p,_ in P]),L,shapely.STRtree([l for l,_ in L]),W,shapely.STRtree(W)
 @functools.lru_cache(1)
 def lawns():
     keep={"grass","park","garden","pitch","playground","cemetery","recreation_ground","flowerbed","dog_park","allotments","nature_reserve","golf_course","wood","forest","scrub","grassland","wetland","farmland"}; out=[]

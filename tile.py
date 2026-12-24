@@ -2,7 +2,7 @@ import base64,json,math,os,time,numpy as np,cv2,shapely
 import ramps
 from scipy.ndimage import gaussian_filter,median_filter,maximum_filter
 from land import *
-import bridges,water,shops,things
+import bridges,water,shops,things,bushes
 f4=lambda a: base64.b64encode(np.asarray(a,"<f4").tobytes()).decode()
 from scipy.ndimage import distance_transform_edt
 def raster(polys,x0,y0,n,s,lines=()):
@@ -17,7 +17,7 @@ def filled(g,ok):
         if now.any(): out[now]=(gaussian_filter(np.where(ok,g,0),size)/np.maximum(w,1e-6))[now]; done|=now
     return np.where(done,gaussian_filter(np.where(done,out,g),.9),g)
 def build(i,j):
-    f=HERE/f"cache/t25_{i}_{j}.json"
+    f=HERE/f"cache/t27_{i}_{j}.json"
     if f.exists(): return f.read_bytes()
     t0=time.time(); a,b=i//4,j//4; g,s=heights(a,b); ox,oy=(i-a*4)*CELL+PAD,(j-b*4)*CELL+PAD; M=PAD-2; g2=g[oy-M:oy+CELL+M,ox-M:ox+CELL+M]; H=median_filter(s[oy-M:oy+CELL+M,ox-M:ox+CELL+M]-g2,3); n=CELL+2*M; x0,y0=i*CELL-M,j*CELL-M
     at=lambda x,y: float(g3[int(np.clip(y-y0,0,n-1)),int(np.clip(x-x0,0,n-1))])
@@ -130,7 +130,7 @@ def build(i,j):
         halves.setdefault(round(min(14,lanes*3.2/2+(0 if hw=="service" else 1.3))*2)/2,[]).append(l)
     edge=np.full((n,n),-60.,np.float32)
     for hw,ls in halves.items(): edge=np.maximum(edge,hw-dist(ls))
-    edge=np.minimum(edge,db-1.4); drive=np.clip(128+cv2.GaussianBlur(cv2.resize(edge,None,fx=2,fy=2,interpolation=cv2.INTER_LINEAR),(0,0),1.2)*16,0,255)[c2,c2].astype(np.uint8); G1,GT=lawns(); turf=raster([G1[k] for k in GT.query(box,predicate="intersects")],x0,y0,n,1)&~tight&(df>1.5)&(edge<-.6); ok,png2=cv2.imencode(".png",np.dstack([np.zeros_like(drive),sdf(turf)[c2,c2].astype(np.uint8),drive]))
+    edge=np.minimum(edge,db-1.4); drive=np.clip(128+cv2.GaussianBlur(cv2.resize(edge,None,fx=2,fy=2,interpolation=cv2.INTER_LINEAR),(0,0),1.2)*16,0,255)[c2,c2].astype(np.uint8); G1,GT=lawns(); photo=air(i,j); turf=(raster([G1[k] for k in GT.query(box,predicate="intersects")],x0,y0,n,1)|bushes.turf(H,tight,photo))&~tight&(df>1.5)&(edge<-.6); ok,png2=cv2.imencode(".png",np.dstack([np.zeros_like(drive),sdf(turf)[c2,c2].astype(np.uint8),drive]))
     tracks=[l for l,w,k,_ in things.lanes(box) if k==1]; busy=(edge>-.9)|(dist(tracks)<1.9 if tracks else False)|tight|wet; gone,(gv,gu)=distance_transform_edt(busy,return_indices=True)
     def aside(x,y,far):
         v,u=int(np.clip(y-y0,0,n-1)),int(np.clip(x-x0,0,n-1)); return (x,y) if not busy[v,u] else (x0+gu[v,u]+.5,y0+gv[v,u]+.5) if gone[v,u]<=far else None
@@ -183,7 +183,7 @@ def build(i,j):
             near3=[k for k in RT0.query(m0,predicate="dwithin",distance=.6)]
             if near3:
                 r=R0[max(near3,key=lambda k:abs((R0[k][2]-R0[k][0])*(bx-ax)+(R0[k][3]-R0[k][1])*(by-ay)))]; signs.append([ax,ay,bx,by,round(float(r[6]),2),round(float(r[5]-r[7]),2),name,sort1])
-    out=json.dumps({"pool":f4(pool),"poolIndex":f4(poolat),"banks":f4(banks),"gates":doors,"levels":f4(lv3) if lv3 is not None else "","signs":signs,"i":i,"j":j,"walls":f4(walls),"feet":f4(feet),"roofs":f4(roofs),"own":own,"trees":f4(trees),"sort":f4(sort),"links":f4(links),"bush":f4(bush),"things":f4(stuff),"paths":f4(paths),"ground":f4(gz),"n":gz.shape[0],"mask":"data:image/png;base64,"+base64.b64encode(png).decode(),"drive":"data:image/png;base64,"+base64.b64encode(png2).decode(),"solid":base64.b64encode(np.packbits(tight[c,c])).decode(),"tops":base64.b64encode(np.where(tight,np.clip(maximum_filter(H,3),3,250),0)[c,c].astype(np.uint8)).decode(),"ms":round((time.time()-t0)*1000)}).encode(); k=HERE/f"cache/tmp_{os.getpid()}_{i}_{j}"; k.write_bytes(out); os.replace(k,f); return out
+    out=json.dumps({"pool":f4(pool),"poolIndex":f4(poolat),"banks":f4(banks),"gates":doors,"levels":f4(lv3) if lv3 is not None else "","signs":signs,"i":i,"j":j,"walls":f4(walls),"feet":f4(feet),"roofs":f4(roofs),"own":own,"trees":f4(trees),"sort":f4(sort),"links":f4(links),"scatter":bushes.scatter(bush,x0,y0),"shrubs":bushes.plant(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo),"things":f4(stuff),"paths":f4(paths),"ground":f4(gz),"n":gz.shape[0],"mask":"data:image/png;base64,"+base64.b64encode(png).decode(),"drive":"data:image/png;base64,"+base64.b64encode(png2).decode(),"solid":base64.b64encode(np.packbits(tight[c,c])).decode(),"tops":base64.b64encode(np.where(tight,np.clip(maximum_filter(H,3),3,250),0)[c,c].astype(np.uint8)).decode(),"ms":round((time.time()-t0)*1000)}).encode(); k=HERE/f"cache/tmp_{os.getpid()}_{i}_{j}"; k.write_bytes(out); os.replace(k,f); return out
 def air(i,j):
     f=HERE/f"cache/a_{i}_{j}.jpg"
     if not f.exists():

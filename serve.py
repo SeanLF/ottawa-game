@@ -8,7 +8,7 @@ def tell(kind,data):
     for q in list(ears): q.put(f"event: {kind}\ndata: {json.dumps(data)}\n\n".encode())
 def ahead():
     from concurrent.futures import ProcessPoolExecutor as E
-    time.sleep(25); far=sorted(((i,j) for i in range(-17,17) for j in range(-17,18)),key=lambda c:(c[0]+.5)**2+(c[1]+.5)**2); todo=[c for c in far if not (land.HERE/f"cache/t25_{c[0]}_{c[1]}.json").exists()]
+    time.sleep(25); far=sorted(((i,j) for i in range(-17,17) for j in range(-17,18)),key=lambda c:(c[0]+.5)**2+(c[1]+.5)**2); todo=[c for c in far if not (land.HERE/f"cache/t27_{c[0]}_{c[1]}.json").exists()]
     with E(2) as p:
         for k in range(0,len(todo),16):
             while jobs: time.sleep(.5)
