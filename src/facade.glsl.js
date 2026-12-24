@@ -22,7 +22,14 @@ vec3 skyIn(vec3 r, float seed) {
 export const facade = `
 struct Skin { vec3 col; float rough; vec3 glow; };
 ${rooms}
-${sky}Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
+${sky}vec3 based(vec3 col, vec2 q) {
+  float down = vFoot.x - q.y, px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004, fine = 1.0 - smoothstep(0.03, 0.16, max(px, py));
+  vec2 st = q / vec2(0.74, 0.36); st.x += 0.5 * mod(floor(st.y), 2.0) + 0.22 * hash1(floor(st.y)); vec2 sf = fract(st);
+  float joint = 1.0 - box1(0.02, 0.98, sf.x, px / 0.74) * box1(0.04, 0.96, sf.y, py / 0.36), one = hash2(floor(st));
+  vec3 stone = mix(vec3(0.30, 0.275, 0.24), vec3(0.43, 0.395, 0.335), mix(0.5, one, fine)) * (0.84 + 0.3 * noise2(q * 1.1)); stone = mix(stone, vec3(0.17, 0.155, 0.135), joint * 0.6 * fine);
+  return mix(col, stone, smoothstep(0.0, py, down));
+}
+Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
   float h1 = hash1(seed + 3.0), h2 = hash1(seed + 5.0), h3 = hash1(seed + 8.0), px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004, wide1 = max(px, py), fine = 1.0 - smoothstep(0.012, 0.05, wide1), mid1 = 1.0 - smoothstep(0.35, 1.3, wide1);
   bool home = kind > 0.5 && kind < 1.5, glassy = kind > 1.5 && kind < 2.5, slab = kind > 2.5 && kind < 3.5, row = kind > 3.5 && kind < 4.5, civic = kind > 4.5;
   float first = min(home ? 3.0 : civic ? 4.6 : 4.2, max(2.5, top - 0.5)), storey = home ? 2.9 : glassy ? 3.8 : slab ? 3.0 + 0.5 * h2 : civic ? 4.2 : 3.5, rest = top - first - 0.7, count = max(1.0, floor(rest / storey + 0.5));
@@ -76,7 +83,7 @@ ${sky}Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray)
   if (mid1 < 1.0 && !crown) { float share1 = clamp((w.y - w.x) * (w.w - w.z) / (wide * tall), 0.0, 0.9) * step(1.7, len); col = mix(col, wall * (1.0 - share1) + share1 * dark * 0.4, 1.0 - mid1); k.glow += (1.0 - mid1) * share1 * seen * (glassy ? 0.45 : 0.22);
     if (uNight > 0.0) { float l1 = max(0.0, log2(wide1 * 2.2 / min(wide, tall))), l0 = exp2(floor(l1)), least = shop ? 0.1 : 0.55; vec2 at1 = vec2(bay, level); k.glow += (1.0 - mid1) * uNight * share1 * mix(step(least, hash2(floor(at1 / l0) + seed)), step(least, hash2(floor(at1 / l0 / 2.0) + seed)), fract(l1)) * (glassy ? vec3(0.11, 0.078, 0.045) : vec3(0.205, 0.165, 0.12)); } }
   col = mix(col, trim, bar); if (door && home) { float leaf1 = box1(w.x + 0.05, w.y - 0.05, g.x, px) * box1(0.1, 2.1, g.y, py) * pane; col = mix(col, h3 < 0.5 ? vec3(0.22, 0.05, 0.04) : vec3(0.05, 0.11, 0.10), leaf1); k.glow *= 1.0 - leaf1; }
-  k.col = col; k.rough = mix(rough, 0.2, pane * (1.0 - bar)); return k;
+  k.col = based(col, q); k.rough = mix(rough, 0.2, pane * (1.0 - bar)); return k;
 }
 Skin timber(vec2 q, float len, float top, float seed, vec3 ray) {
   float first = 4.1, storey = 3.3, line = vFoot.x + first, up = q.y < line ? (q.y - vFoot.x) / first : fract((q.y - first) / storey), level = q.y < line ? 0.0 : floor((q.y - first) / storey) + 1.0, tall = q.y < line ? first : storey; bool cut = q.y >= line && first + (level - 1.0) * storey < line - 0.8;
@@ -123,6 +130,6 @@ Skin timber(vec2 q, float len, float top, float seed, vec3 ray) {
   col = mix(col, leaf, leafy * mid1 + leafy * 0.7 * (1.0 - mid1));
   if (q.y > top - 0.34) col = post * 0.8;
   if (shop && b > tall - bh && kind < 0.86 && len > 3.0) { vec3 paint = hash2(vec2(bay, seed)) < 0.5 ? vec3(0.08, 0.20, 0.17) : vec3(0.42, 0.13, 0.08); col = mix(post, paint, 0.0); }
-  Skin k; k.col = col; k.rough = mix(0.78, 0.08, glass * (1.0 - leafy)); k.glow = glass * (1.0 - leafy) * (room * (shop ? 0.55 : 0.30 * mix(step(0.35, lit), 1.0, near1 * (1.0 - uNight))) * (1.0 + 0.7 * uNight) * (1.0 - fres) + seen * fres * 0.85); return k;
+  Skin k; k.col = based(col, q); k.rough = mix(0.78, 0.08, glass * (1.0 - leafy)); k.glow = glass * (1.0 - leafy) * (room * (shop ? 0.55 : 0.30 * mix(step(0.35, lit), 1.0, near1 * (1.0 - uNight))) * (1.0 + 0.7 * uNight) * (1.0 - fres) + seen * fres * 0.85); return k;
 }
 Skin timber(vec2 q, float len, float top, float seed, float far) { return timber(q, len, top, seed, vec3(0.0, 0.0, 1.0)); }`;
