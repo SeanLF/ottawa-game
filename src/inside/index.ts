@@ -41,7 +41,7 @@ const surroundings = function* (renderer: THREE.WebGLRenderer, scene: THREE.Scen
 };
 
 export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) => {
-  const plan = (await fetch("/indoor").then((r) => r.json())) as Plan, gates = lanes(plan), sides: Record<number, Segment[]> = {}, scene = new THREE.Scene(), view = portal(renderer), shine = glow(plan), prep = ready(renderer, scene, shine.dress), sight = sights(plan), size = new THREE.Vector2(), scout = new THREE.PerspectiveCamera(100, 1.8, camera.near, camera.far);
+  const plan = (await fetch("/indoor", { cache: "no-cache" }).then((r) => r.json())) as Plan, gates = lanes(plan), sides: Record<number, Segment[]> = {}, scene = new THREE.Scene(), view = portal(renderer), shine = glow(plan), prep = ready(renderer, scene, shine.dress), sight = sights(plan), size = new THREE.Vector2(), scout = new THREE.PerspectiveCamera(100, 1.8, camera.near, camera.far);
   plan.doors.forEach((d, k) => uni.uDoors.value[k]?.set(...spotOf(d, 0, 1.5), d.street, d.half));
   for (const s of plan.stories) sides[s.level] = lanes({ ...plan, doors: plan.doors.filter((d) => d.level === s.level) }).inner;
   const walk = rules(plan, sides), doors = entrances(outdoors, scene, plan, gates), made: Built = { roll: () => {}, day: () => {} }, pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near), crowds: Crowd[] = [];

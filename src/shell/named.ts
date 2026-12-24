@@ -4,13 +4,13 @@ import type { Sign } from "../signs";
 import { offWall } from "./owner.ts";
 
 export interface Body extends Box { says: string; z: number; tall: number }
-interface Rider extends Box { fleet: string }
+interface Rider extends Box { fleet: string; tall?: number; model?: string }
 interface Walker { x: number; y: number; face: number; size: number }
 interface Spot { x: number; y: number; z: number; on: "ground" | "wall" | "roof" | "nothing"; building?: number | null }
 interface Around { signs: Iterable<readonly Sign[]>; called: (own: number) => string; street: (x: number, y: number) => string }
-const RIDES: Record<string, [says: string, tall: number]> = { cars: ["Car", 1.6], bikes: ["Bicycle", 1.8], buses: ["Bus", 3.2], ploughs: ["Snow plough", 3.1], tractor: ["Pavement plough", 2.4], sweeper: ["Electric sweeper", 2.2] }, PERSON = 1.75, HALF = 0.35, BESIDE = 1.2, SHOP = 5.5;
+const RIDES: Record<string, [says: string, tall: number]> = { cars: ["Car", 1.6], bikes: ["Bicycle", 1.8], buses: ["Bus", 3.2], ploughs: ["Snow plough", 3.1], tractor: ["Pavement plough", 2.4], sweeper: ["Electric sweeper", 2.2] }, LARGE: Record<string, string> = { truck: "Truck", van: "Van", taxi: "Taxi" }, PERSON = 1.75, HALF = 0.35, BESIDE = 1.2, SHOP = 5.5;
 export const bodiesOf = (rides: Iterable<Rider>, buses: Iterable<Box>, people: Iterable<Walker>, floor: (x: number, y: number) => number): Body[] => [
-  ...[...rides, ...[...buses].map((b) => ({ ...b, fleet: "buses" }))].map(({ x, y, dx, dy, front, rear, wide, fleet }) => { const [says, tall] = RIDES[fleet] ?? ["Car", 1.6]; return { x, y, dx, dy, front, rear, wide, says, tall, z: floor(x, y) }; }),
+  ...[...rides, ...[...buses].map((b): Rider => ({ ...b, fleet: "buses" }))].map(({ x, y, dx, dy, front, rear, wide, fleet, tall, model = "" }) => { const [says, usual] = RIDES[fleet] ?? RIDES.cars; return { x, y, dx, dy, front, rear, wide, says: LARGE[model] ?? says, tall: tall ?? usual, z: floor(x, y) }; }),
   ...[...people].map(({ x, y, face, size }) => ({ x, y, dx: Math.cos(face), dy: Math.sin(face), front: HALF, rear: -HALF, wide: HALF * 2, says: "Person", tall: PERSON * size, z: floor(x, y) })),
 ];
 export const bodyAt = (ray: THREE.Ray, bodies: Iterable<Body>, within: number): { says: string; at: THREE.Vector3; far: number } | null => {
