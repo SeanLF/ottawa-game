@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { image, me, sunWay, uni } from "./core";
+import { me, sunWay, uni } from "./core";
+import { sheet } from "./people/closet";
+import { once } from "./people/once";
 import { BONE, LAID } from "./people/bones.glsl";
 import { chillOf, clad, coated, CUTS, FITTED, rowOf, type Wear, wearOf, WORN } from "./people/clothes";
 import { MOST, packedLook } from "./people/gaze";
@@ -53,23 +55,21 @@ export const plain = ({ scene: root }: { scene: THREE.Group }): THREE.BufferGeom
   });
   return out;
 };
+const still = new Map<string, Uint16Array>();
+const share = (to: THREE.BufferGeometry, from: THREE.BufferGeometry): THREE.BufferGeometry => { for (const [name, a] of Object.entries(from.attributes)) to.setAttribute(name, a); return to.setIndex(from.getIndex()); };
 const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, coats: Coats, moves: Moves) => {
   const riding = Math.max(...Object.values(seats.rows).flatMap((r) => Object.values(r).map(([first, count]) => first + count))), all = [...grown, ...young].map((k) => ({ ...k, acts: { ...k.acts, ...Object.fromEntries(Object.entries(moves.tables[moves.people[k.id]]).map(([name, [first, ...rest]]) => [name, [k.frames + riding + first, ...rest] as Kind["acts"][string]])) } }));
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), looks = all.map(() => null as Look | null), rows = all.map((k) => rowOf(k.id)), shapes = new Map<string, Promise<THREE.BufferGeometry>>(), worn = new Map<number, Wear>();
-  const shape = (id: string, coat: boolean, level: string) => { const file = `/models/folk/${id}${coat ? "-coat" : ""}-${level}.glb`, made = shapes.get(file) ?? loader.loadAsync(file).then(plain); shapes.set(file, made); return made; };
-  const still = new Map<string, Uint16Array>(), tables = new Map<string, Promise<THREE.DataTexture>>(), raw = (url: string) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.arrayBuffer(); }), sort = (id: string) => id.replace(/_\d+$/, "");
-  const motions = (kind: Kind): Promise<THREE.DataTexture> => {
-    const made = tables.get(sort(kind.id)) ?? Promise.all([raw(`/models/folk/${all.find((k) => sort(k.id) === sort(kind.id))?.id}.bones`), seats.people[kind.id] ? raw(`/models/folk/seat-${seats.people[kind.id].table}.pose`) : new ArrayBuffer(riding * kind.bones * 24), raw(`/models/folk/${MOVES}-${moves.people[kind.id]}.pose`)]).then((parts) => {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), looks = all.map(() => null as Look | null), rows = all.map((k) => rowOf(k.id)), worn = new Map<number, Wear>();
+  const shape = (id: string, coat: boolean, level: string) => { const file = `/models/folk/${id}${coat ? "-coat" : ""}-${level}.glb`; return once(file, () => loader.loadAsync(file).then(plain)); };
+  const raw = (url: string) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.arrayBuffer(); }), sort = (id: string) => id.replace(/_\d+$/, "");
+  const motions = (kind: Kind): Promise<THREE.DataTexture> => once(`motions ${sort(kind.id)}`, () => Promise.all([raw(`/models/folk/${all.find((k) => sort(k.id) === sort(kind.id))?.id}.bones`), seats.people[kind.id] ? raw(`/models/folk/seat-${seats.people[kind.id].table}.pose`) : new ArrayBuffer(riding * kind.bones * 24), raw(`/models/folk/${MOVES}-${moves.people[kind.id]}.pose`)]).then((parts) => {
       const wide = kind.bones * 12, poses = new Uint16Array(parts.reduce((a, p) => a + p.byteLength, 0) / 2);
       parts.forEach((p, q) => { poses.set(new Uint16Array(p), [0, kind.frames, kind.frames + riding][q] * wide); });
       const table = new THREE.DataTexture(poses, kind.bones * 3, poses.length / wide, THREE.RGBAFormat, THREE.HalfFloatType);
       table.needsUpdate = true;
       still.set(sort(kind.id), poses);
       return table;
-    });
-    tables.set(sort(kind.id), made);
-    return made;
-  };
+    }));
   let cold = 0, asked = "";
   const change = async (k: number): Promise<void> => {
     const look = looks[k], coat = coated(rows[k], cold);
@@ -77,7 +77,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     const [close, away] = await Promise.all(["near", "far"].map((level) => shape(all[k].id, coat, level)));
     if (coat !== coated(rows[k], cold)) return;
     look.coat = coat;
-    for (const [m, g] of [[look.near, close], [look.far, away], [look.shade, away]] as const) { for (const name of ["position", "normal", "uv", "joints", "shares", "garb", "puff"]) m.geometry.setAttribute(name, g.getAttribute(name)); m.geometry.setIndex(g.getIndex()); }
+    for (const [m, g] of [[look.near, close], [look.far, away], [look.shade, away]] as const) share(m.geometry, g);
   };
   const weather = () => {
     const { month } = world.get(), { snow } = skies(), now = `${month},${snow > 0.3}`;
@@ -88,11 +88,11 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     all.forEach((kind, k) => { change(k).catch((e) => { console.warn("no clothes", kind.id, String(e)); }); });
   };
   const dressed = async (kind: Kind, k: number) => {
-    const coat = coated(rows[k], cold), [map, table, close, away] = await Promise.all([image(`/models/folk/${kind.id}.webp`, true, 0, false) as Promise<THREE.Texture>, motions(kind), shape(kind.id, coat, "near"), shape(kind.id, coat, "far")]);
+    const coat = coated(rows[k], cold), [map, table, close, away] = await Promise.all([sheet(kind.id), motions(kind), shape(kind.id, coat, "near"), shape(kind.id, coat, "far")]);
     const skull = new THREE.Vector3(...(coats[kind.id]?.skull ?? [0, 1.65, 0])), neck = new THREE.Vector3(...moves.necks[kind.id]), cut = CUTS.indexOf(rows[k].cut as (typeof CUTS)[number]);
     const body = dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), table, false, skull, neck, cut), dark = dress(shadow(), table, true, skull, neck, cut);
     const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
-      const own = g.clone(), mesh = new THREE.InstancedMesh(own, m, ROOM);
+      const own = share(new THREE.BufferGeometry(), g), mesh = new THREE.InstancedMesh(own, m, ROOM);
       for (const name of ["act", "wear"]) own.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage));
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.frustumCulled = false;

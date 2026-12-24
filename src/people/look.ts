@@ -4,7 +4,7 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import "../season";
-import { me, uni } from "../core";
+import { drain, lifts, me, uni } from "../core";
 import { company } from "../bodies";
 import { folk as walkers } from "../folk";
 import { type Act, figure } from "../player/figure";
@@ -20,6 +20,8 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffe
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.NeutralToneMapping;
 document.body.append(renderer.domElement);
+lifts(renderer);
+setInterval(() => { drain(24, 1e9); }, 16);
 const air = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setDRACOLoader(new DRACOLoader().setDecoderPath("/draco/"));
 const stage = () => {
   const scene = new THREE.Scene(), lamp = new THREE.DirectionalLight(0xffeed8, 1.8);
