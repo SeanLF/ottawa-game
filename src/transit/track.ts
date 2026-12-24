@@ -107,12 +107,16 @@ const roof = (edge: Way, w: Way, h: Heap, { path, s, off }: Side, board: THREE.M
   sign.rotation.y = Math.atan2(d.dy, d.dx) + (way > 0 ? 0 : Math.PI);
   return sign;
 };
+const post = (h: Heap, [x, y, z]: [number, number, number], thick: number, tall: number): void => {
+  const r = thick / 2, ring = [[-r, -r], [r, -r], [r, r], [-r, r]].map(([a, b]) => [x + a, y + b] as const);
+  ring.forEach(([ax, ay], k) => { const [bx, by] = ring[(k + 1) % 4]; face(h, [[ax, ay, z], [bx, by, z], [bx, by, z + tall], [ax, ay, z + tall]], [[0, 0.03], [0, 0.2], [tall, 0.2], [tall, 0.03]], OAK, DRY); });
+};
 const hall = (h: Heap, w: Way, a: Path, b: Path, s: number, [left, right]: [number, number]): void => {
   const EAVE = 4.5, RIDGE = 6.6, BAY = 6, HALF = 45, frame = (k: number) => { const p = point(a, s + k, 0, 0), q = point(b, nearest(b, p[0], p[1]).s, 0, 0), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, u = [(p[0] - q[0]) / l, (p[1] - q[1]) / l], low = -l / 2 - right, high = l / 2 + left; return (t: number, up: number): [number, number, number] => { const off = low + (high - low) * t; return [(p[0] + q[0]) / 2 + u[0] * off, (p[1] + q[1]) / 2 + u[1] * off, Math.max(p[2], q[2]) + up]; }; };
   const bow = (t: number) => EAVE + (RIDGE - EAVE) * Math.sin(Math.PI * t), ribs = [0, 0.14, 0.3, 0.44, 0.56, 0.7, 0.86, 1];
   for (let k = -HALF; k <= HALF; k += BAY) {
     const at = frame(k), next = frame(k + BAY);
-    for (const t of [0, 1]) { const foot = at(t, 0.3), over = next(t, 0.3), l = Math.hypot(over[0] - foot[0], over[1] - foot[1]) || 1; block(h, foot, [foot[0] + ((over[0] - foot[0]) / l) * 0.28, foot[1] + ((over[1] - foot[1]) / l) * 0.28, foot[2]], 0.34, EAVE - 0.3, OAK, DRY); }
+    for (const t of [0, 1]) post(h, at(t, 0.3), 0.32, EAVE - 0.3);
     for (let i = 1; i < ribs.length; i += 1) block(h, at(ribs[i - 1], bow(ribs[i - 1]) - 0.34), at(ribs[i], bow(ribs[i]) - 0.34), 0.24, 0.34, OAK, DRY);
     if (k === HALF) break;
     for (let i = 1; i < ribs.length; i += 1) {
@@ -180,7 +184,7 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
     if (st.under) continue;
     const w = fresh(), h = heap(), old = { w: fresh(), h: heap() }, hallway = { w: fresh(), h: heap() }, signs: THREE.Object3D[] = [], board = boardOf(st.name), done = new Set<number>(), reach: [number, number] = [SPAN, SPAN];
     for (const p of st.platforms) { const s = nearest(a, st.at[0], st.at[1]).s, foot = Math.min(p.z - 0.8, spot(a, s).kind === BRIDGE ? p.z - 1.6 : lowAt(a, s) - 0.6); platform(w, h, p, foot); }
-    for (const trip of book.trips.slice(0, 40)) trip.stops.forEach((stop, k) => { if (done.has(stop) || book.stops[stop][2] !== st.name || !edges[stop]) return; done.add(stop); if (edges[stop] > 0) reach[trip.path] = edges[stop] + PLATFORM; signs.push(roof(w, old.w, old.h, { path: book.path(trip.path), s: trip.dist[k], off: edges[stop] }, board)); });
+    for (const trip of book.trips.slice(0, 40)) trip.stops.forEach((stop, k) => { if (done.has(stop) || book.stops[stop][2] !== st.name || !edges[stop]) return; done.add(stop); if (edges[stop] > 0) reach[trip.path] = edges[stop] + PLATFORM; const side = { path: book.path(trip.path), s: trip.dist[k], off: edges[stop] }, way = Math.sign(side.off); for (const along of [-1.3, 1.3]) post(hallway.h, point(side.path, side.s + along, side.off + way * 0.28, 3.4) as [number, number, number], 0.06, 2.3); signs.push(roof(w, old.w, old.h, { path: book.path(trip.path), s: trip.dist[k], off: edges[stop] }, board)); });
     hall(hallway.h, hallway.w, a, lines[1], nearest(a, st.at[0], st.at[1]).s, reach);
     keep(w, h, [], signs, st.at[0], st.at[1]);
     keep(old.w, old.h, [], [], st.at[0], st.at[1], "today");
