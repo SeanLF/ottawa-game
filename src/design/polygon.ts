@@ -55,8 +55,10 @@ const straight = (ring: Point[], loose: number): Point[] => {
   }
   return out;
 };
+/** str8 computes exactly: a corner with a long binary fraction can keep it busy for ever, one on a grid of a millimetre takes milliseconds. */
+export const snapped = (rings: Rings): Rings => rings.map((r) => r.map(([x, y]): Point => [Math.round(x * 1024) / 1024, Math.round(y * 1024) / 1024]).filter((p, k, all) => { const q = all[(k + 1) % all.length]; return p[0] !== q[0] || p[1] !== q[1]; }));
 const moved = (ring: Point[], by: number): Point[] | null => {
-  const made = offsetPolygon([ring], [Math.abs(by)], { exterior: by > 0 })?.contours[0] ?? [], rings = made.map(({ outer }) => Array.from({ length: outer.length / 2 }, (_, k): Point => [outer[k * 2], outer[k * 2 + 1]]));
+  const made = offsetPolygon(snapped([ring]), [Math.abs(by)], { exterior: by > 0 })?.contours[0] ?? [], rings = made.map(({ outer }) => Array.from({ length: outer.length / 2 }, (_, k): Point => [outer[k * 2], outer[k * 2 + 1]]));
   return rings.sort((a, b) => Math.abs(area(b)) - Math.abs(area(a)))[0] ?? null;
 };
 const NOTCH = 1.3, BUMP = 1, YARD = 40;

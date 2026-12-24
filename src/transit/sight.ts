@@ -1,3 +1,4 @@
+import { apart } from "../junction.ts";
 import { type Path, spot } from "./timetable.ts";
 
 export interface Box { x: number; y: number; z: number; dx: number; dy: number; front: number; rear: number; wide: number; v: number }
@@ -23,7 +24,8 @@ export const sight = (path: Path, nose: number, v: number, half: number, others:
   return { gap: Infinity, what: "road" };
 };
 export const clash = (a: Box, b: Box): boolean => {
-  if (Math.hypot(a.x - b.x, a.y - b.y) > 30) return false;
+  const far = Math.hypot(a.x - b.x, a.y - b.y);
+  if (far > 30 || apart(a.z - b.z, far)) return false;
   for (const [p, q] of [[a, b], [b, a]]) for (let d = p.rear; d <= p.front; d += 1.5) if (covers(q, p.x + p.dx * d, p.y + p.dy * d, p.wide / 2 - 0.2)) return true;
   return false;
 };

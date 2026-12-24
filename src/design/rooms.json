@@ -1,0 +1,10 @@
+[
+  { "room": 2, "name": "bank", "for": ["bank"] },
+  { "room": 3, "name": "cafe", "for": ["cafe", "coffee", "bakery", "tea", "dessert", "juice", "non_alcoholic", "food_truck"] },
+  { "room": 4, "name": "restaurant", "for": ["restaurant", "eatery", "bar", "brewery", "winery", "lounge", "club", "nightlife", "alcoholic", "music_venue", "food_and_drink"] },
+  { "room": 6, "name": "grocery", "for": ["food_and_beverage_store", "convenience", "pharmacy", "farmers_market", "discount", "warehouse", "department", "personal_care"] },
+  { "room": 7, "name": "salon", "for": ["beauty", "wellness", "fitness", "gym", "pet", "dance", "laundry"] },
+  { "room": 5, "name": "clothes", "for": ["fashion", "apparel", "second_hand", "sporting_goods", "shopping_mall"] },
+  { "room": 8, "name": "books and gifts", "for": ["store", "gallery", "library", "shopping"] },
+  { "room": 1, "name": "office", "for": [""] }
+]

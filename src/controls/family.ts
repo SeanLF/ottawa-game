@@ -19,7 +19,7 @@ const playstation: Record<PadKey, Glyph> = {
   Gamepad_FaceButton_Left: ["square.circle", "Square"], Gamepad_FaceButton_Top: ["triangle.circle", "Triangle"],
   Gamepad_RightShoulder: ["r1.button.roundedbottom.horizontal", "R1"], Gamepad_LeftTriggerAxis: ["l2.button.roundedtop.horizontal", "L2"], Gamepad_RightTriggerAxis: ["r2.button.roundedtop.horizontal", "R2"],
   Gamepad_Special_Left: ["rectangle.on.rectangle.button.angledtop.vertical.left", "Create"], Gamepad_Special_Right: ["line.3.horizontal.button.angledtop.vertical.right", "Options"],
-  Gamepad_LeftThumbstick: ["l.joystick.press.down", "Press the left stick"], Gamepad_Left2D: ["l.joystick", "Left stick"], Gamepad_Right2D: ["r.joystick", "Right stick"],
+  Gamepad_LeftThumbstick: ["l.joystick.press.down", "Press the left stick"], Gamepad_Left2D: ["l.joystick", "Left stick"], Gamepad_Right2D: ["r.joystick", "Right stick"], Gamepad_RightThumbstick: ["r.joystick.press.down", "Press the right stick"],
   Gamepad_DPad_Up: ["dpad.up.filled", "Up"], Gamepad_DPad_Down: ["dpad.down.filled", "Down"], Gamepad_DPad_Left: ["dpad.left.filled", "Left"], Gamepad_DPad_Right: ["dpad.right.filled", "Right"], Touchpad: ["hand.tap", "Touchpad"],
 };
 const { Touchpad: _, ...common } = playstation;

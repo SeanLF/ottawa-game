@@ -1,0 +1,9 @@
+{
+  "seconds": 0.6,
+  "eyes": { "back": 0, "side": 0, "up": 0, "wide": 68, "rush": 0.17, "roll": 0.4 },
+  "walk": { "back": 3.4, "side": 0.55, "up": 0.22, "wide": 60, "rush": 0.5, "roll": 0 },
+  "bike": { "back": 4.4, "side": 0, "up": 0.75, "wide": 62, "rush": 0.7, "roll": 0.12 },
+  "board": { "back": 4.8, "side": 0, "up": 0.8, "wide": 64, "rush": 0.75, "roll": 0.18 },
+  "photo": { "back": 0, "side": 0, "up": 0, "wide": 50, "rush": 0, "roll": 0 },
+  "lens": { "longest": 14, "widest": 74, "pace": 3, "hurry": 14, "rise": 2.2, "far": 150, "low": 1.35 }
+}
