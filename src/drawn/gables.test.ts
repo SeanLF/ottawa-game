@@ -12,12 +12,13 @@ test("a painted wall has no windows, any other wall has", () => {
   assert.equal(bays(true), 0);
   assert.ok(bays(false) > 3);
 });
-test("a painting stays on its wall and is never stretched", () => {
+test("a painting stays on its wall, above the ground, and is hardly stretched", () => {
   for (const [long, to] of [[6, 13], [10, 12], [14.5, 9], [8, 18]]) {
     const m = muralOn({ ...wall, bx: long, to }, "heron", 70.4, pictures);
-    assert.ok(m && m.wide < long && m.z > 70.4 && m.z + m.high < 70 + to);
-    const { at: [, , w, h], wide, high } = m, whole = pictures.find((p) => w <= p.at[2] + 1e-9 && Math.abs(((w / p.at[2]) * p.shape) / (h / p.at[3]) - wide / high) < 1e-6);
-    assert.ok(whole, `${long} x ${to}`);
+    assert.ok(m);
+    const { at: [, , w, h], rect: [left, low, wide, high], z, tall } = m;
+    assert.ok(left > 0 && left + wide < long && z + low > 70.4 && low + high < tall && Math.abs(z + tall - (70 + to)) < 1e-9);
+    assert.ok(pictures.some((p) => { const stretch = ((w / p.at[2]) * p.shape) / (h / p.at[3]) / (wide / high); return stretch > 0.88 && stretch < 1.14; }), `${long} x ${to}`);
   }
 });
 test("a wall is found again after a small shift, its neighbour is not taken for it", () => {

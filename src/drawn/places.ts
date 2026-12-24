@@ -1,5 +1,5 @@
 export type Spot = [kind: string, x: number, y: number, reach: number];
-export type Sort = "game" | "whole" | "half" | "scribble" | "stick";
+export type Sort = "game" | "whole" | "half" | "scribble" | "stick" | "snow" | "trace" | "glow";
 export interface Drawing { id: string; sort: Sort; metres: [wide: number, high: number]; at: [u: number, v: number, wide: number, high: number] }
 export interface Mark { x: number; y: number; turn: number; which: number; size: number; fresh: number; ink: number }
 export interface Paving { stone: (x: number, y: number) => number; free: (x: number, y: number, room: number) => boolean }
@@ -7,6 +7,10 @@ export interface Group { x: number; y: number; rank: number; marks: Mark[] }
 interface Site { x: number; y: number; along: number; game: boolean }
 export const RIM = 0.3, NEAR = 25, APART = 32;
 const GRID = 1.5, ROOM = 0.9, HOMES = 0.3, FEWEST = 3, MOST = 7, WINDOW = 5, GAP = 0.1, SECOND = 5;
+const BAND = 4.4, SHY = 0.5;
+/** In winter the same children draw with their mittens in the snow beside the path: other drawings, no chalk, no hopscotch. */
+export const inSnow = (drawings: readonly Drawing[]): Drawing[] => drawings.map((d) => ({ ...d, sort: d.sort === "snow" ? "whole" : d.sort === "trace" ? "scribble" : "glow" }));
+export const beside = (stone: Paving["stone"]): Paving["stone"] => (x, y) => { const s = stone(x, y); return Math.min(-SHY - s, s + BAND); };
 const toss = (a: number, b: number, salt: number): number => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(salt, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const dice = (a: number, b: number, salt: number): (() => number) => { let n = salt * 100003; return () => toss(a, b, (n += 1)); };
 const sides = ({ x, y, turn, size, which }: Mark, drawings: readonly Drawing[]) => { const [w, h] = drawings[which].metres; return { x, y, c: Math.cos(turn), s: Math.sin(turn), w: (w * size) / 2, h: (h * size) / 2 }; };

@@ -5,13 +5,15 @@ import { skies } from "../skies";
 import { world } from "../world";
 import { children } from "./children";
 import { crewOf, type Hand } from "./crew.ts";
-import { boxOf, type Drawing, type Group, groupsIn, type Mark, NEAR, spaced, type Spot } from "./places.ts";
+import { DYE, ice } from "./ice";
+import { type Lantern, lanternsOf } from "./lanterns.ts";
+import { beside, boxOf, type Drawing, type Group, groupsIn, inSnow, type Mark, NEAR, spaced, type Spot } from "./places.ts";
 import spots from "./spots.json";
 import { begin, weathered } from "./weather.ts";
 
 interface Land { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; track: (x: number, y: number, room: number) => boolean; posts: (x: number, y: number, room: number) => Iterable<{ x: number; y: number; r: number }> }
-type Drawn = Group & { hands: Hand[] };
-const DAY = [8.5, 18.5], MOST = 160, FAR = 85, AGAIN = 0.4, SHEET = "/models/drawn-chalk-3", LIFT = 0.015;
+type Drawn = Group & { hands: Hand[]; lanterns: (Lantern & { z: number })[] };
+const DAY = [8.5, 18.5], MOST = 220, COLD = 0.2, ICE = 60, FAR = 85, AGAIN = 0.4, SHEET = "/models/drawn-chalk-4", LIFT = 0.015;
 const paving = async (tile: Block): Promise<(x: number, y: number) => number> => {
   const b = await createImageBitmap(await (await fetch(tile.mask)).blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" }), n = b.width, board = new OffscreenCanvas(n, n).getContext("2d", { willReadFrequently: true });
   if (!board) throw new Error("no canvas");
@@ -31,18 +33,30 @@ export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Bloc
   const quad = new THREE.PlaneGeometry(1, 1, 4, 4).rotateX(-Math.PI / 2), wash = { value: 0 }, cells = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4), lifts = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4), fresh = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 2), 2);
   quad.setAttribute("cell", cells).setAttribute("lifts", lifts).setAttribute("fresh", fresh);
   const stuff = patch(new THREE.MeshStandardMaterial({ map: sheet, roughness: 0.95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), "chalk", "attribute vec4 cell; attribute vec4 lifts; attribute vec2 fresh; varying vec4 vMark;",
-    `vMapUv = cell.xy + uv * cell.zw; transformed.y = mix(mix(lifts.x, lifts.y, uv.x), mix(lifts.z, lifts.w, uv.x), uv.y) + ${LIFT}; vMark = vec4((instanceMatrix * vec4(position.x, 0.0, position.z, 1.0)).xz * vec2(1.0, -1.0), fresh);`, "varying vec4 vMark; uniform float uWash;",
-    { map_fragment: `float laid = max(0.0, diffuseColor.a - uWash * 1.02) * vMark.z * (1.0 - smoothstep(0.0, 0.12, uSeason.x)) * smoothstep(0.35, 0.65, dreamAt(vMark.xy)) * (1.0 - smoothstep(${(FAR * 0.75).toFixed(1)}, ${FAR.toFixed(1)}, distance(vMark.xy, uMe.xy))); if (laid < 0.01) discard; float most = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), least = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)), white = step(0.5, vMark.w) * (1.0 - smoothstep(0.15, 0.4, (most - least) / max(most, 0.01))) * smoothstep(0.45, 0.7, most); diffuseColor = vec4(mix(diffuseColor.rgb, vMark.w < 1.5 ? vec3(0.17, 0.08, 0.46) : vec3(0.86, 0.50, 0.03), white) * 0.86, laid);` }, { uWash: wash });
-  const all = new THREE.InstancedMesh(quad, stuff, MOST), known = new Map<string, { tile: Block; round: number; groups: Drawn[] | null }>(), place = new THREE.Matrix4(), at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+    `vMapUv = cell.xy + uv * cell.zw; transformed.y = mix(mix(lifts.x, lifts.y, uv.x), mix(lifts.z, lifts.w, uv.x), uv.y) + ${LIFT}; vMark = vec4((instanceMatrix * vec4(position.x, 0.0, position.z, 1.0)).xz * vec2(1.0, -1.0), fresh);`, `varying vec4 vMark; uniform float uWash; ${DYE}`,
+    { map_fragment: `bool pressed = vMark.w > 8.5, light = vMark.w > 2.5 && !pressed; float deep = diffuseColor.a, cold = smoothstep(0.15, 0.45, uSeason.x), flick = 0.9 + 0.1 * sin(uT * 5.0 + vMark.z * 40.0); float laid = (pressed ? smoothstep(0.03, 0.45, deep) * 0.9 * cold * (1.0 - uWash) : light ? deep * 0.62 * uNight * cold * flick : max(0.0, deep - uWash * 1.02) * vMark.z * (1.0 - smoothstep(0.0, 0.12, uSeason.x))) * smoothstep(0.35, 0.65, dreamAt(vMark.xy)) * (1.0 - smoothstep(${(FAR * 0.75).toFixed(1)}, ${FAR.toFixed(1)}, distance(vMark.xy, uMe.xy))); if (laid < 0.01) discard; float most = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), least = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)), white = step(0.5, vMark.w) * (1.0 - smoothstep(0.15, 0.4, (most - least) / max(most, 0.01))) * smoothstep(0.45, 0.7, most); diffuseColor = vec4(mix(diffuseColor.rgb, vMark.w < 1.5 ? vec3(0.17, 0.08, 0.46) : vec3(0.86, 0.50, 0.03), white) * 0.86, laid); if (pressed) diffuseColor.rgb = mix(vec3(0.74, 0.80, 0.88), vec3(0.44, 0.52, 0.66), smoothstep(0.2, 0.9, deep)); if (light) diffuseColor.rgb = vec3(0.0); ploughed = 1.0;`,
+      emissivemap_fragment: "if (light) totalEmissiveRadiance = dye(vMark.w - 3.0) * 0.85 + vec3(0.12, 0.08, 0.04);",
+      normal_fragment_maps: `if (pressed) { vec2 dH = -0.05 * vec2(dFdx(deep), dFdy(deep)); vec3 sX = dFdx(-vViewPosition), sY = dFdy(-vViewPosition), r1 = cross(sY, normal), r2 = cross(normal, sX); float det = dot(sX, r1) * faceDirection; normal = normalize(abs(det) * normal - sign(det) * (dH.x * r1 + dH.y * r2)); }` }, { uWash: wash });
+  const all = new THREE.InstancedMesh(quad, stuff, MOST), cups = ice(scene), snowy = inSnow(drawings), blob = drawings.findIndex((d) => d.sort === "glow"), known = new Map<string, { tile: Block; round: number; winter: boolean; groups: Drawn[] | null }>(), place = new THREE.Matrix4(), at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   Object.assign(all, { name: "chalk", frustumCulled: false, receiveShadow: true, renderOrder: 2.5, count: 0, visible: false });
   scene.add(all);
   let state = begin(), since = AGAIN, shown: Mark[] = [], crews: Hand[][] = [], learning = false, play: Awaited<ReturnType<typeof children>> | null = null;
   children(scene, land.height).then((ready) => { play = ready; }, (e) => { console.warn("no children", String(e)); });
   const free = (x: number, y: number, room: number): boolean => { for (let k = 0; k < 8; k += 1) if (land.solid(x + Math.cos(k * Math.PI / 4) * room, y + Math.sin(k * Math.PI / 4) * room)) return false; if (land.track(x, y, room + 0.3)) return false; for (const p of land.posts(x, y, room + 1)) if (Math.hypot(p.x - x, p.y - y) < p.r + room * 0.8) return false; return true; };
+  const wintry = (): boolean => uni.uSeason.value.x > COLD;
   const learn = (key: string, tile: Block): void => {
-    const own = { tile, round: state.round, groups: null as Drawn[] | null };
+    const winter = wintry(), own = { tile, winter, round: state.round, groups: null as Drawn[] | null };
     known.set(key, own);
-    paving(tile).then((stone) => { learning = true; own.groups = groupsIn(tile.i, tile.j, CELL, drawings, (spots as Spot[]).filter(([, x, y, r]) => Math.hypot(x - (tile.i + 0.5) * CELL, y - (tile.j + 0.5) * CELL) < r + NEAR + CELL * 0.72), { stone, free }, own.round).map((g) => ({ ...g, hands: crewOf(g, drawings, { stone, free }) })); since = AGAIN; }, (e) => { console.warn("no paving", key, String(e)); }).finally(() => { learning = false; });
+    paving(tile).then((paved) => {
+      const stone = winter ? beside(paved) : paved, dry = winter ? (x: number, y: number, room: number) => !tile.wet?.(x, y) && free(x, y, room) : free, ways = { stone, free: dry };
+      learning = true;
+      own.groups = groupsIn(tile.i, tile.j, CELL, winter ? snowy : drawings, (spots as Spot[]).filter(([, x, y, r]) => Math.hypot(x - (tile.i + 0.5) * CELL, y - (tile.j + 0.5) * CELL) < r + NEAR + CELL * 0.72), ways, own.round).map((g) => {
+        if (!winter) return { ...g, hands: crewOf(g, drawings, ways), lanterns: [] };
+        const lanterns = lanternsOf(g, { stone: paved, free: dry }).map((l) => ({ ...l, z: land.height(l.x, l.y) ?? 0 }));
+        return { ...g, marks: [...g.marks.map((m) => ({ ...m, ink: 9 })), ...lanterns.filter((l) => !l.up).map((l): Mark => ({ x: l.x, y: l.y, turn: 0, which: blob, size: 0.8 + 0.4 * l.luck, fresh: l.luck, ink: 3 + l.hue }))], hands: [], lanterns };
+      });
+      since = AGAIN;
+    }, (e) => { console.warn("no paving", key, String(e)); }).finally(() => { learning = false; });
   };
   const gather = (): void => {
     for (const key of known.keys()) if (!blocks.has(key)) known.delete(key);
@@ -52,11 +66,12 @@ export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Bloc
     for (const [key, tile] of blocks) {
       if (Math.hypot(Math.max(0, Math.abs(me.x - (tile.i + 0.5) * CELL) - CELL / 2), Math.max(0, Math.abs(me.y - (tile.j + 0.5) * CELL) - CELL / 2)) > FAR) continue;
       const had = known.get(key);
-      if (!had || had.tile !== tile || had.round !== state.round) { if (!asked) { asked = true; learn(key, tile); } continue; }
+      if (!had || had.tile !== tile || had.round !== state.round || had.winter !== wintry()) { if (!asked) { asked = true; learn(key, tile); } continue; }
       near.push(...(had.groups ?? []));
     }
     const here = spaced(near);
     crews = here.flatMap(({ hands }) => (hands.length ? [hands] : []));
+    cups(here.flatMap((g) => (Math.hypot(g.x - me.x, g.y - me.y) < ICE + 8 ? g.lanterns : [])), me.dream > 0);
     for (const { marks } of here) for (const mark of marks) if (shown.length < MOST && Math.hypot(mark.x - me.x, mark.y - me.y) < FAR) shown.push(mark);
     shown.forEach((mark, k) => {
       const { c, s, w, h } = boxOf(mark, drawings), z = land.height(mark.x, mark.y) ?? 0;
@@ -74,10 +89,11 @@ export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Bloc
     marks: () => shown, drawings, crews: () => crews,
     posts: (x: number, y: number, room: number): { x: number; y: number; r: number }[] => (learning || !out() ? [] : crews.flat().filter((h) => Math.hypot(h.x - x, h.y - y) < room + 0.4).map((h) => ({ x: h.x, y: h.y, r: 0.3 }))),
     step: (dt: number): void => {
-      state = weathered(state, skies().rain, dt);
-      wash.value = state.washed;
-      all.visible = me.dream > 0 && me.lift < 60 && all.count > 0 && state.washed < 1 && uni.uSeason.value.x < 0.12;
+      state = weathered(state, wintry() ? 0 : skies().rain, dt);
+      wash.value = wintry() ? 0.5 * skies().snowing : state.washed;
+      all.visible = me.dream > 0 && me.lift < 60 && all.count > 0 && wash.value < 1;
       if (out()) play?.(crews);
+      if (!me.dream) cups([], false);
       if (!me.dream || (since += dt) < AGAIN) return;
       since = 0;
       gather();
