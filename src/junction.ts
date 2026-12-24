@@ -7,7 +7,7 @@ export interface Road { ends: [number, number]; lanes: [forth: number, back: num
 export interface Box { x: number; y: number; r: number; knot: number; light: number }
 export interface Boxes { at: (x: number, y: number) => Box | null; top: Map<number, number>; tight: Set<number>; merges: Set<number> }
 export interface May { green: (m: Mover, g: Gate) => boolean; room: (m: Mover, g: Gate) => boolean; clear: (m: Mover, g: Gate) => boolean }
-export const STORE = 14, ASIDE = 0.5, BESIDE = 0.9, TAPER = 14;
+export const STORE = 14, ASIDE = 0.5, BESIDE = 0.9, PAIR = 1.12, TAPER = 14;
 const STRIDE = 1.4, BACK = 12, GRID = 32, JOIN = 4, SPOT = 2.5, BODY = 2.3, SLIM = 1, LEFT = 3, YIELD = 8, TAIL = 4, LINE = 3, MINOR = 2;
 
 const usable = (w: Road, trim: number[]): number => w.long - trim[w.ends[0]] - trim[w.ends[1]];
@@ -71,19 +71,26 @@ export const traced = (m: Mover, g: Gate): number[] => {
   for (let k = 0; k <= n; k += 1) { const s = g.a + (g.b - g.a) * k / n; out.push(s, ...spotOn(m.path, s)); }
   return (g.trace = out);
 };
-const heading = (t: number[], k: number): [number, number] => { const x = t[k + 4] - t[k + 1], y = t[k + 5] - t[k + 2], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+const along = (t: number[], k: number): [number, number] => { const j = Math.min(k, t.length - 6), x = t[j + 4] - t[j + 1], y = t[j + 5] - t[j + 2], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
 const alike = ([a, b]: [number, number], [c, d]: [number, number]): boolean => a * c + b * d > 0.85;
-const abreast = (m: Mover, a: number[], o: Mover, b: number[]): boolean => (m.wide < SLIM) !== (o.wide < SLIM) && alike(heading(a, 0), heading(b, 0)) && alike(heading(a, a.length - 6), heading(b, b.length - 6));
+const close = (m: Mover, o: Mover): number => ((m.wide + o.wide) / 2) * (Math.min(m.wide, o.wide) < SLIM ? BESIDE : PAIR);
 export const crosses = (m: Mover, g: Gate, o: Mover, h: Gate): boolean => {
   if (g.from === h.from) return false;
-  const a = traced(m, g), b = traced(o, h), both = (m.wide + o.wide) / 2, room = abreast(m, a, o, b) ? both * BESIDE : both + ASIDE, mine = m.s + m.rear - 0.5, theirs = o.s + o.rear - 0.5;
-  for (let j = 0; j < b.length; j += 3) if (b[j] > theirs) for (let k = 0; k < a.length; k += 3) if (a[k] > mine && Math.abs(a[k + 1] - b[j + 1]) < room && Math.hypot(a[k + 1] - b[j + 1], a[k + 2] - b[j + 2]) < room) return true;
+  const a = traced(m, g), b = traced(o, h), room = (m.wide + o.wide) / 2 + ASIDE, slim = close(m, o), mine = m.s + m.rear - 0.5, theirs = o.s + o.rear - 0.5;
+  for (let j = 0; j < b.length; j += 3) if (b[j] > theirs) for (let k = 0; k < a.length; k += 3) {
+    if (a[k] <= mine || Math.abs(a[k + 1] - b[j + 1]) >= room) continue;
+    const gap = Math.hypot(a[k + 1] - b[j + 1], a[k + 2] - b[j + 2]);
+    if (gap < slim || (gap < room && !alike(along(a, k), along(b, j)))) return true;
+  }
   return false;
 };
 export const intrudes = (m: Mover, g: Gate, o: Mover, h: Gate): number => {
   if (g.from === h.from) return 0;
   const b = traced(o, h), room = (m.wide + o.wide) / 2 + ASIDE, least = Math.max(0, g.a - BACK, (m.gates[m.gates.indexOf(g) - 1]?.b ?? -STORE) + STORE);
-  for (let s = least; s < g.a; s += 0.8) { const [x, y] = spotOn(m.path, s); for (let k = 0; k < b.length; k += 3) if (Math.hypot(x - b[k + 1], y - b[k + 2]) < room) return g.a - s + 0.8; }
+  for (let s = least; s < g.a; s += 0.8) {
+    const [x, y] = spotOn(m.path, s), [u, v] = spotOn(m.path, s + 1), way: [number, number] = [u - x, v - y];
+    for (let k = 0; k < b.length; k += 3) { const gap = Math.hypot(x - b[k + 1], y - b[k + 2]); if (gap < room && (gap < close(m, o) || !alike(way, along(b, k)))) return g.a - s + 0.8; }
+  }
   return 0;
 };
 export const mark = (m: Mover, { at, top, merges }: Boxes, leg: { from: string; to: string; rank: number; turn: number }, back: Map<string, number>): void => {

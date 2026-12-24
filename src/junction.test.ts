@@ -65,6 +65,14 @@ test("a cyclist whose path runs into the car's lane waits for the car, although 
   const squeezed = [-60, -4.2, -12, -4.2, 0, -2.2, 12, -2.2, 60, -4.2], both = [car(EAST), { ...car(squeezed), wide: 0.6, front: 0.9, rear: -0.9 }];
   assert.deepEqual([drive(both, ["east", "bike"], PLUS, TRIM, free, 40).hits, both.filter((m) => m.s > 72).length], [0, 2]);
 });
+test("two cars in narrow lanes side by side go together, and neither moves the other's stop line back", () => {
+  const near = car([-60, -2, 60, -2]), beside = car([-60, -4.1, 0, -4.1, 60, -22]), both = [near, beside], { most, hits } = drive(both, ["east", "beside"], PLUS, TRIM, free, 40);
+  assert.deepEqual([most, hits], [2, 0]);
+  const back = new Map<string, number>(), area = boxes(PLUS, TRIM, []), pair = [car([-60, -2, 60, -2], 40), car([-60, -4.1, 0, -4.1, 60, -22], 40)];
+  pair.forEach((m, k) => { mark(m, area, { from: `lane ${k}`, to: "out", rank: 2, turn: 1e9 }, back); });
+  settle(pair, 1, free, back);
+  assert.deepEqual([[...back.values()], pair.map((m) => m.gates[0].held)], [[], [true, true]]);
+});
 test("a car that stands in the way of the one with the permit may leave first", () => {
   const holder = car(EAST, 50), stuck = car(NORTH, 47), back = new Map<string, number>(), area = boxes(PLUS, TRIM, []);
   for (const [m, name] of [[holder, "east"], [stuck, "north"]] as const) mark(m, area, { from: name, to: `out ${name}`, rank: 2, turn: 1e9 }, back);

@@ -36,7 +36,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     for (let k = 2; k < at.length; k += 2) far.push(far[far.length - 1] + Math.hypot(at[k] - at[k - 2], at[k + 1] - at[k - 1]));
     for (const e of [a, b]) arms.set(e, [...(arms.get(e) ?? []), me2]);
     for (let k = 1; k < far.length; k += 1) for (let s = far[k - 1]; s <= far[k]; s += 24) { const t = (s - far[k - 1]) / (far[k] - far[k - 1] || 1), cell = `${Math.floor((at[k * 2 - 2] + (at[k * 2] - at[k * 2 - 2]) * t) / GRID)},${Math.floor((at[k * 2 - 1] + (at[k * 2 + 1] - at[k * 2 - 1]) * t) / GRID)}`; near.set(cell, (near.get(cell) ?? new Set()).add(me2)); }
-    return { ends: [a, b], lanes: [f, back], wide: f + back > 1 && rank >= 0 ? Math.max(wide, rules.cars.lane) : wide, pace: kmh / 3.6, rank, up: up === 1, bike, at, far, long: far[far.length - 1] };
+    return { ends: [a, b], lanes: [f, back], wide, pace: kmh / 3.6, rank, up: up === 1, bike, at, far, long: far[far.length - 1] };
   });
   net.lights.forEach(([x, y, r], k) => { for (let i = Math.floor((x - r) / GRID); i <= Math.floor((x + r) / GRID); i += 1) for (let j = Math.floor((y - r) / GRID); j <= Math.floor((y + r) / GRID); j += 1) signs.set(`${i},${j}`, [...(signs.get(`${i},${j}`) ?? []), k]); });
   const crossings = boxes(ways, net.trim, net.lights, await spread(seek(ways, net.trim)));
