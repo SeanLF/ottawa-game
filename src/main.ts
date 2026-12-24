@@ -10,13 +10,14 @@ import { cursor, type Hit } from "./cursor";
 import { daylight } from "./daylight";
 import { type Deck, deck, deckAt } from "./decks";
 import { faces } from "./faces";
+import { far } from "./far";
 import { folk } from "./folk";
 import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
 import { listen } from "./news";
 import { forest } from "./plants";
-import { aimer } from "./player/aim";
+import { aimer, flooring } from "./player/aim";
 import { hands } from "./player/hands";
 import { player } from "./player/player";
 import { report } from "./report";
@@ -30,6 +31,7 @@ import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
 import { type Named, streetAt } from "./streets";
 import { traffic } from "./traffic";
+import { type Transit, transit } from "./transit";
 import { winter } from "./winter";
 import { world } from "./world";
 
@@ -61,17 +63,19 @@ json<{ decks: Deck[] }>("/bridges").then((l) => {
 });
 let roads: Named[] = [];
 json<Named[]>("/names").then((l) => { roads = l; });
-const [marks, kinds] = await Promise.all([landmarks(scene), json<Record<string, number>>("/kinds")]), walls = await faces(scene, put.books.redone);
+const [marks, kinds, walls] = await Promise.all([landmarks(scene), json<Record<string, number>>("/kinds"), faces(scene, put.books.redone)]);
 
 let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
 const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: deckAt, posts: (x, y) => land.posts(x, y, 1.6) })));
-const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept })));
-const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => wheels.now?.rides ?? [] });
+const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => buses.now?.rides ?? [] })));
+const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...land, deck: deckAt, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
+const beyond = late("beyond", started().then(() => wait(800)).then(() => far(scene, camera, renderer)));
+const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? [])] });
 mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (me.indoors !== null) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
 const city = growth(blocks, { raise: (i, j, was) => raise(i, j, { scene, marks, kinds, height: land.height, books: put.books }, was), raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift });
 
-const { hit, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, (x, y, near) => { const h = land.height(x, y), d = deckAt(x, y); return d !== null && (h === null || Math.abs(d - near) < Math.abs(h - near)) ? d : h ?? near; });
+const { hit, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land));
 let aim: Hit | null = null;
 const pointer = hands(canvas, { stride: walker.stride, tap: (x, y) => {
   if (tell.tap(x, y)) return;
@@ -184,9 +188,10 @@ renderer.setAnimationLoop((now) => {
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
   if (open && !hall) forest(scene, camera, [...blocks.values()].map((t) => t.grove), cast);
+  if (!hall) beyond.now?.step(dt, blocks.values(), walker.trip());
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0);
-  if (!hall) { crowd.now?.step(calm); wheels.now?.step(calm); }
+  if (!hall) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
   log.part("people");
   log.draw(() => { renderer.render(hall ? hall.scene : scene, camera); });
   tell.drawn();

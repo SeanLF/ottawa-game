@@ -6,7 +6,7 @@ import { me } from "./core";
 export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number }
 type Level = "close" | "near" | "far";
 interface Placed extends Mark { made: Partial<Record<Level, THREE.Object3D>>; asked: Set<Level> }
-const LEVELS: [Level, number][] = [["close", 45], ["near", 260], ["far", 1100]];
+const LEVELS: [Level, number][] = [["close", 45], ["near", 260], ["far", 12000]];
 const surface: Record<string, Partial<THREE.MeshStandardMaterialParameters>> = {
   glass_window: { roughness: 0.08, metalness: 0.2 }, glass_clear: { roughness: 0.05, transparent: true, opacity: 0.35 }, gold: { roughness: 0.3, metalness: 0.9 },
   copper_green: { roughness: 0.7 }, copper_brown: { roughness: 0.6 }, iron: { roughness: 0.6, metalness: 0.4 }, room: { roughness: 1 },

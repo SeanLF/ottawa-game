@@ -52,7 +52,7 @@ vec3 tarry = vec3(0.215, 0.21, 0.205) * (0.86 + 0.26 * noise2(vec2(lat * 5.0, al
 now = mix(now, vec3(0.74, 0.52, 0.10), dash); now = mix(now, vec3(0.78), max(max(marks, blocks), (1.0 - own) * edge * (1.0 - cross))); now = mix(now, vec3(0.50, 0.49, 0.46), kerb);
 vec2 b = vec2(vWay.x * vWay.y, along) * vec2(8.0, 4.0); b.y += 0.5 * mod(floor(b.x), 2.0); vec2 bf = fract(b); float fine = 1.0 - smoothstep(0.2, 0.7, fwidth(b.x)), joint = 1.0 - step(0.06, bf.x) * step(0.05, bf.y);
 vec3 later = mix(vec3(0.44, 0.19, 0.11), vec3(0.56, 0.27, 0.16), hash2(floor(b))) * (1.0 - 0.45 * joint * fine); later = mix(later, vec3(0.74, 0.66, 0.52), max(edge, max(dash, marks)) * 0.8);
-diffuseColor.rgb = mix(now, later, smoothstep(0.2, 0.8, vDream)); if (uSeason.x > 0.004) { Ice ice = iceOn(vAt, tarry, own > 0.5 ? rim + 0.9 : 3.0); float icy = (1.0 - vDream) * smoothstep(0.1, 0.7, uSeason.x); diffuseColor.rgb = mix(diffuseColor.rgb, mix(ice.rgb, now, 0.22), icy); glaze = mix(glaze, ice.rough, icy); ploughed = max(icy, vDream * (0.8 - 0.3 * noise2(vec2(lat * 1.5, along * 0.4)))); }`,
+diffuseColor.rgb = mix(now, later, smoothstep(0.2, 0.8, vDream)); if (uSeason.x > 0.1) { Ice ice = iceOn(vAt, tarry, own > 0.5 ? rim + 0.9 : 3.0); float icy = (1.0 - vDream) * smoothstep(0.1, 0.7, uSeason.x); diffuseColor.rgb = mix(diffuseColor.rgb, mix(ice.rgb, now, 0.22), icy); glaze = mix(glaze, ice.rough, icy); ploughed = max(icy, vDream * (0.8 - 0.3 * noise2(vec2(lat * 1.5, along * 0.4)))); }`,
   roughnessmap_fragment: "roughnessFactor = glaze;",
 });
 export const street = (tile: Tile, things: Float32Array, paths: Float32Array, height: Height) => {
