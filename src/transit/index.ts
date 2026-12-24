@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { me, still, uni } from "../core";
+import { apart } from "../junction";
 import { flow, layers, world } from "../world";
 import { blinds, lines } from "./blinds";
 import { type Coach, coach, type Look, type Section } from "./coach";
@@ -69,7 +70,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   const mind = (b: Bus, cars: Box[], lights: Lights | null, dt: number): void => {
     const nose = b.now.s + NOSE, p = b.boxes[0];
     if ((frame + b.look) % 3 === 0) {
-      const near = cars.filter((c) => !b.boxes.includes(c) && Math.abs(c.x - p.x) < 60 && Math.abs(c.y - p.y) < 60), seen = b.now.v > 0.02 || b.pace.rate < 0.5 ? sight(b.path, nose, b.now.v * b.pace.rate, b.kind.wide / 2, near, lights, b.bold > 0) : { gap: Infinity, what: "road" };
+      const near = cars.filter((c) => !b.boxes.includes(c) && Math.abs(c.x - p.x) < 60 && Math.abs(c.y - p.y) < 60 && !apart(c.z - p.z, Math.hypot(c.x - p.x, c.y - p.y))), seen = b.now.v > 0.02 || b.pace.rate < 0.5 ? sight(b.path, nose, b.now.v * b.pace.rate, b.kind.wide / 2, near, lights, b.bold > 0) : { gap: Infinity, what: "road" };
       b.gap = seen.gap;
       b.held = seen.what === "vehicle" && b.pace.rate < 0.05 ? b.held + dt * 3 : 0;
       if (b.held > ride.patience) { b.bold = 4; b.held = 0; }
