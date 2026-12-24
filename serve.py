@@ -8,7 +8,7 @@ def tell(kind,data):
     for q in list(ears): q.put(f"event: {kind}\ndata: {json.dumps(data)}\n\n".encode())
 def ahead():
     from concurrent.futures import ProcessPoolExecutor as E
-    time.sleep(25); far=sorted(((i,j) for i in range(-17,17) for j in range(-17,18)),key=lambda c:(c[0]+.5)**2+(c[1]+.5)**2); todo=[c for c in far if not (land.HERE/f"cache/t27_{c[0]}_{c[1]}.json").exists()]
+    time.sleep(25); far=sorted(((i,j) for i in range(-17,17) for j in range(-17,18)),key=lambda c:(c[0]+.5)**2+(c[1]+.5)**2); todo=[c for c in far if not (land.HERE/f"cache/st1_{c[0]}_{c[1]}.json").exists()]
     with E(2) as p:
         for k in range(0,len(todo),16):
             while jobs: time.sleep(.5)
@@ -81,7 +81,7 @@ class H(BaseHTTPRequestHandler):
             traceback.print_exc()
             try: self.out(b"failed","text/plain",code=500)
             except OSError: pass
-BUILD=land.HERE.parent/"web/dist/index.html"
+BUILD=land.ROOT/"web/dist/index.html"
 made=lambda: int(BUILD.stat().st_mtime) if BUILD.exists() else 0
 def watch():
     page=BUILD; old=page.stat().st_mtime if page.exists() else 0
@@ -91,4 +91,4 @@ def watch():
             old=now; time.sleep(.5)
             for q in list(ears): q.put(b"event: fresh\ndata: 1\n\n")
 if __name__=="__main__":
-    land.world(); pool=ProcessPoolExecutor(5); threading.Thread(target=watch,daemon=True).start(); threading.Thread(target=ahead,daemon=True).start(); print("up",flush=True); ThreadingHTTPServer.request_queue_size=256; ThreadingHTTPServer(("127.0.0.1",int(os.environ.get("PORT","8317"))),H).serve_forever()
+    land.world(); pool=ProcessPoolExecutor(int(os.environ.get("CREW","5"))); threading.Thread(target=watch,daemon=True).start(); os.environ.get("AHEAD")!="0" and threading.Thread(target=ahead,daemon=True).start(); print("up",flush=True); ThreadingHTTPServer.request_queue_size=256; ThreadingHTTPServer(("127.0.0.1",int(os.environ.get("PORT","8317"))),H).serve_forever()
