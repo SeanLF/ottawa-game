@@ -1,8 +1,8 @@
 import functools,os,sys,time,numpy as np,cv2,shapely
 from scipy.ndimage import distance_transform_edt,median_filter
 from land import CELL,CHUNK,HERE,PAD,heights,world
-VERSION,REACH=4,104
-WALL,ROOFED,CALM,SHORE=2.2,1.5,.08,1.3
+VERSION,REACH=6,104
+WALL,ROOFED,CALM,SHORE,PIT,NEAR=2.2,1.5,.08,1.3,25,15
 def raster(polys,x0,y0,n):
     m=np.zeros((n,n),np.uint8); q=lambda c: np.round((np.asarray(c)[:,:2]-[x0,y0])*16).astype(np.int32)
     for p in polys: cv2.fillPoly(m,[q(r.coords) for r in(p.exterior,*p.interiors)],1,shift=4)
@@ -26,7 +26,9 @@ def patch(x0,y0,n):
     return G,S
 def roofs(G,S):
     calm=cv2.blur(np.abs(S-cv2.blur(S,(3,3))),(3,3))<CALM; flat=((median_filter(S-G,3)>ROOFED)&calm).astype(np.uint8); return cv2.dilate(cv2.morphologyEx(flat,cv2.MORPH_OPEN,np.ones((5,5))),np.ones((5,5)))>0
-def trusted(G,S,built): return (away(built)>WALL)&(away(roofs(G,S))>WALL)
+def pits(G,S,built):
+    drop=cv2.morphologyEx(G,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(PIT,PIT)))-G; deep=(drop>.5)&(S-G>1.)&(away(built)<NEAR); return (cv2.dilate(deep.astype(np.uint8),np.ones((7,7)))>0)&(drop>.08)
+def trusted(G,S,built): return (away(built)>WALL)&(away(roofs(G,S))>WALL)&~pits(G,S,built)
 def shape(x0,y0,n):
     import bridges,ramps,water
     P,T,*_=world(); box=shapely.box(x0,y0,x0+n,y0+n); G,S=patch(x0,y0,n); built=raster([P[k][1] for k in T.query(box,predicate="intersects")],x0,y0,n); pond=water.inside(x0,y0,n); B,D,DT=bridges.cover(); decks=raster([D[k] for k in DT.query(box,predicate="intersects") if not B[k]["dry"]],x0,y0,n); shore=away(pond)

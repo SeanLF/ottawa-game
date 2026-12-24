@@ -20,6 +20,8 @@ class Trusted(unittest.TestCase):
     def test_a_pit_under_a_roof_the_map_does_not_know_is_filled(self):
         cover=house(slice(30,60),slice(30,70)); mapped=house(slice(30,60),slice(30,58)); G,g=self.ground(cover,mapped)
         self.assertGreater(abs(G-SLOPE).max(),2.4); self.assertLess(abs(g-SLOPE).max(),.2)
+    def test_a_pit_under_a_narrow_porch_beside_a_house_is_filled(self):
+        cover=house(slice(38,52),slice(58,62)); mapped=house(slice(30,60),slice(30,58)); G=SLOPE.copy(); G[cover]-=2.5; S=SLOPE.copy(); S[cover]=70+RNG.normal(0,.5,cover.sum()); S[mapped]=76; self.assertFalse((soil.roofs(G,S)&cover&~soil.cv2.dilate(mapped.astype(np.uint8),np.ones((9,9))).astype(bool)).any()); g=soil.fill(G,soil.trusted(G,S,mapped)); self.assertLess(abs(g-SLOPE).max(),.25)
     def test_a_pit_open_to_the_sky_stays(self):
         pit=house(); G=SLOPE.copy(); G[pit]-=2.5; g=soil.fill(G,soil.trusted(G,G,np.zeros((N,N),bool))); np.testing.assert_array_equal(g,G)
     def test_ground_under_trees_is_kept(self):
