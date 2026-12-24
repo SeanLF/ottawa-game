@@ -227,7 +227,9 @@ beat.start(renderer, (now) => {
   mall.now?.step(calm, walker.eye() ?? 0);
   if (!hall) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
   log.part("people");
-  if (doors.step(raw, city.busy.keys())) log.draw(() => { seen.render(hall ? hall.scene : scene, camera, now); });
+  const clear = doors.step(raw, city.busy.keys());
+  log.part("gate");
+  if (clear) log.draw(() => { doors.watch(() => { seen.render(hall ? hall.scene : scene, camera, now); }); });
   tell.drawn();
   log.part("draw");
   nerd.end();
