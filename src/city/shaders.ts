@@ -58,5 +58,5 @@ export const builder = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camer
       last = performance.now();
     }
   };
-  return { build, poll, done: ({ look }: Job) => [...programs(look)].every((p) => !waiting.has(p)), newest, last: () => last };
+  return { build, poll, done: ({ look }: Job) => [...programs(look)].every((p) => !waiting.has(p)), newest, last: () => last, waits: () => waiting.size };
 };

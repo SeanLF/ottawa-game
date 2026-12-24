@@ -23,10 +23,10 @@ export interface World {
   me: Me; still: boolean;
   tiles: Map<string, { i: number; j: number }>; busy: Map<string, unknown>; decks: Deck[];
   go(x: number, y: number, land?: boolean, more?: { face?: number; tilt?: number }): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
-  tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean;
+  tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean; settled(): boolean;
   mall(): Pick<Inside, "plan"> | null; enter(x: number, y: number, level: number): void;
 }
-const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", roads: () => [], shown: () => false, mall: () => null, enter: () => {} };
+const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", roads: () => [], shown: () => false, settled: () => false, mall: () => null, enter: () => {} };
 let marks: Landmark[] = [], attached = false, ready = Infinity;
 landmarks.then((l) => { marks = l; });
 const place = () => {
@@ -43,7 +43,7 @@ const tick = () => {
   show("place", here);
   say("pace", fast > 8 ? `${Math.round(fast * 3.6)} km/h` : "");
 };
-const failed = new Set<string>();
+const failed = new Set<string>(), MAP = 6000;
 const attempt = (part: string, job: () => void) => {
   try { job(); } catch (e) { if (!failed.has(part)) { failed.add(part); reportError(e); } }
 };
@@ -89,7 +89,8 @@ export const mount = () => {
   const stop = store.subscribe(() => {
     if (!see("ready") && !see("broken")) return;
     stop();
-    chart.load().catch((e: unknown) => console.warn("no map", e));
+    const from = performance.now(), wait = () => { if (see("broken") || world.settled() || performance.now() - from > MAP) chart.begin(); else setTimeout(wait, 250); };
+    wait();
   });
 };
 export const chrome = (real: World) => {

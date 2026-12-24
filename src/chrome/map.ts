@@ -27,6 +27,7 @@ export const miniMap = (world: World, travel: Travel) => {
 
   let drawn: ReturnType<typeof chart> | null = null, inside = false, dragging = false, shrink = 0, hover = 0;
   const resize = (next: MapSize) => {
+    if (next !== "small") begin();
     const grows = rank[next] > rank[see("map")];
     clearTimeout(shrink);
     show("map", next);
@@ -45,12 +46,16 @@ export const miniMap = (world: World, travel: Travel) => {
     if (see("map") === "large") { inside = false; resize("small"); }
   };
   input.on("map", toggle);
+  let asked = false;
   const load = async () => {
+    if (asked) return;
+    asked = true;
     const made = await import("./chart");
     pin.classList.remove(...WAITING);
     pin.style.rotate = "";
     drawn = made.chart(world, element, pin, { drag: (on) => { dragging = on; if (!on) settle(); }, visit, grow: () => resize("large") });
   };
-  return { element, load, step: (dt: number) => drawn?.step(dt), visit, home: () => drawn?.home(), toggle, enter, leave, close: () => { if (see("map") === "large") large(false); } };
+  const begin = () => { load().catch((e: unknown) => console.warn("no map", e)); };
+  return { element, begin, step: (dt: number) => drawn?.step(dt), visit, home: () => drawn?.home(), toggle, enter, leave, close: () => { if (see("map") === "large") large(false); } };
 };
 export type MiniMap = ReturnType<typeof miniMap>;

@@ -5,7 +5,7 @@ import type { World } from "../chrome";
 import { input } from "../controls";
 import { northOffset, toLngLat, toLocal } from "../frame";
 import { floors } from "./floors";
-import { dress, quiet, styleUrl } from "./look";
+import { dress, type Laid, quiet, stages, styleUrl } from "./look";
 import { type Landmark, landmarks, type Plan, type Spot, spotOn, viewOf } from "./places";
 import { see, show } from "./view";
 
@@ -13,8 +13,8 @@ setWorkerUrl(workerUrl);
 
 export interface Hands { drag: (on: boolean) => void; visit: (plan: Plan) => void; grow: () => void }
 export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hands: Hands) => {
-  const { me } = world;
-  const map = new Chart({ container: element, style: styleUrl, transformStyle: quiet, center: toLngLat(me.x, me.y), zoom: 14.8, minZoom: 11, maxZoom: 20, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
+  const { me } = world, later: Laid[][] = [];
+  const map = new Chart({ container: element, style: styleUrl, transformStyle: (_, next) => { const whole = quiet(next); later.push(...stages(whole.layers)); return { ...whole, layers: (later.shift() ?? []).map(({ layer }) => layer) }; }, center: toLngLat(me.x, me.y), zoom: 14.8, minZoom: 11, maxZoom: 20, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   const mark = new Marker({ element: pin, rotationAlignment: "map", subpixelPositioning: true }).setLngLat(toLngLat(me.x, me.y)).addTo(map);
@@ -46,8 +46,15 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   let ready = false, worn: boolean | null = null, px = me.x, py = me.y, pl = NaN;
   const colour = () => { if (ready && worn !== !!me.dream) { dress(map, worn = !!me.dream); rooms.dress(worn); } };
   let marks: Landmark[] = [];
+  const lay = async () => {
+    for (const stage of later.splice(0)) {
+      await map.once("idle");
+      for (const { layer, before } of stage) map.addLayer(layer, before);
+      if (me.dream) dress(map, true);
+    }
+  };
   map.on("style.load", async () => {
-    marks = await landmarks;
+    [marks] = await Promise.all([landmarks, lay()]);
     map.addSource("landmarks", { type: "geojson", data: { type: "FeatureCollection", features: marks.map((m) => ({ type: "Feature", properties: { name: m.name }, geometry: { type: "Point", coordinates: toLngLat(m.mx, m.my) } })) } });
     map.addLayer({ id: "landmarks", type: "symbol", source: "landmarks", minzoom: 14.2, layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-max-width": 8, "text-padding": 6 }, paint: { "text-halo-width": 1.4 } });
     ready = true;

@@ -4,7 +4,7 @@ import { CELL, me, name, sentAt, upload } from "../core";
 import { eager, edge, opens, order, paced, ring, stuck } from "./arrival";
 import { builder, depthOf, type Job, jobs, type Program, type Shown } from "./shaders";
 
-const HIDDEN = 30, WARM = 31, SLICE = 4, FULL = 12, LINKS = 1, MANY = 6;
+const HIDDEN = 30, WARM = 31, SLICE = 4, FULL = 12, LINKS = 1, MANY = 6, FEW = 8;
 interface Known { programs?: Map<string, Program>; currentProgram?: Program; uniforms?: Record<string, { value: unknown }>; __version?: number }
 interface Block { i: number; j: number; group: THREE.Object3D; held: Held[]; haveAir: { value: number }; roof?: unknown; gone?: boolean }
 interface Arrival { root: THREE.Object3D; list: Shown[]; since: number; stage: "new" | "compiling" | "sending" | "ready"; work: Job[]; built: number; far: number; first: boolean; block?: Block }
@@ -19,7 +19,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   const facts = (what: object) => renderer.properties.get(what) as Known;
   let opened: number | null = null, far = false, pace = eager, tide = 0, tiny: THREE.LightShadow["map"] = null, sun: THREE.DirectionalLight | null = null;
   const whole = new Set<THREE.Object3D>(), shaders = builder(renderer, scene, camera);
-  let links = MANY;
+  let links = MANY, moved = 0;
   const admit = (root: THREE.Object3D) => {
     const list: Shown[] = [];
     root.traverse((o) => {
@@ -27,7 +27,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
       if (!drawable(o)) o.addEventListener("childadded", added);
       else if (!known.has(o)) { known.add(o); o.layers.set(HIDDEN); list.push(o); if (o instanceof THREE.BatchedMesh && !materials(o).some((m) => m.transparent)) o.perObjectFrustumCulled = o.sortObjects = false; }
     });
-    if (list.length) waiting.push({ root, list, since: performance.now(), stage: "new", work: [], built: 0, far: 0, first: !far });
+    if (list.length) waiting.push({ root, list, since: performance.now(), stage: "new", work: [], built: 0, far: 0, first: false });
   };
   const added = ({ child }: { child: THREE.Object3D }) => admit(child);
   scene.addEventListener("childadded", added);
@@ -43,7 +43,11 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   const advance = (a: Arrival, spent: () => number, most: number): void => {
     if (a.stage === "new") { if (a.list.some(empty)) { a.since = performance.now(); return; } a.work = jobs(a.list); a.stage = "compiling"; a.since = performance.now(); }
     if (a.stage !== "compiling") return;
-    for (; a.built < a.work.length; a.built += 1) { if (links <= 0 || spent() > most) return; links -= shaders.build(a.work[a.built]).length; }
+    for (; a.built < a.work.length; a.built += 1) {
+      if (links <= 0 || (opened === null && !a.first && shaders.waits() >= FEW) || spent() > most) return;
+      links -= shaders.build(a.work[a.built]).length;
+      moved = performance.now();
+    }
     if (!a.work.every(shaders.done)) return;
     a.stage = "sending";
     a.since = performance.now();
@@ -54,7 +58,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   const hide = (b: Block) => { if (!b.gone) for (const h of b.held) if (!unseen.has(h)) { unseen.add(h); h.bed.setVisibleAt(h.instance, false); } };
   const circle = (i: number, j: number) => ring(i, j, Math.floor(me.x / CELL), Math.floor(me.y / CELL));
   const partners = (root: THREE.Object3D) => root.parent && whole.has(root.parent) ? waiting.filter((a) => a.root.parent === root.parent) : [];
-  const quiet = (a: Arrival) => Math.max(...[a, ...partners(a.root)].map(({ stage, since }) => (stage === "sending" ? Math.max(since, sentAt()) : stage === "compiling" ? Math.max(since, shaders.last()) : since)));
+  const quiet = (a: Arrival) => Math.max(...[a, ...partners(a.root)].map(({ stage, since }) => (stage === "sending" ? Math.max(since, sentAt()) : stage === "ready" ? since : Math.max(since, shaders.last(), moved))));
   const complete = ({ stage, block, root }: Arrival) => stage === "ready" && partners(root).every((a) => a.stage === "ready" || a.list.some(empty)) && (!block || (block.roof !== undefined && block.haveAir.value === 1 && block.held.every((h) => h.bed.layers.isEnabled(0))));
   const kind = (o: Shown) => [...[o.material].flat().map((m) => facts(m).currentProgram?.id), o.castShadow && [o.material].flat().map((m) => [...facts(depthOf(o, m)).programs?.values() ?? []].map((p) => p.id)), "isInstancedMesh" in o, "isBatchedMesh" in o, "isSkinnedMesh" in o].join("|");
   const one = (o: Shown, undo: (() => void)[]) => {
@@ -89,6 +93,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     for (const o of a.list) o.layers.set(0);
     if (a.block) { hide(a.block); for (const h of a.block.held) h.bed.setVisibleAt(h.instance, true); up.set(name(a.block.i, a.block.j), a.block); }
     tide += 1;
+    moved = performance.now();
     waiting.splice(waiting.indexOf(a), 1);
   };
   const present = (kinds: number, room: number, most: number): void => {
@@ -159,7 +164,11 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     ready: (i: number, j: number): number => { const b = up.get(name(i, j)); return b && !b.gone ? 1 : 0; },
     waits: () => waiting.length,
     shown: (b: Block) => up.get(name(b.i, b.j)) === b,
-    beyond: <T>(making: Promise<T>): Promise<T> => { const end = () => { far = true; }; making.then(end, end); return making; },
+    beyond: <T extends { group: THREE.Object3D }>(making: Promise<T>): Promise<T> => {
+      for (const a of waiting) a.first = true;
+      making.then(({ group }) => { for (const a of waiting) if (a.root === group) a.first = true; far = true; }, () => { far = true; });
+      return making;
+    },
     block: <B extends Block>(b: B, now = false): B => {
       const a = waiting.find((it) => it.root === b.group);
       if (!a || now) { if (a) show(a); up.set(name(b.i, b.j), b); return b; }
