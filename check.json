@@ -12,6 +12,7 @@
   "front.sunk": { "limit": 0, "says": "ground floors with the pavement over 0.15 m above a door sill" },
   "front.high": { "limit": 0, "says": "ground floors with a door sill over 0.3 m above the pavement" },
   "stand.building": { "limit": 0, "says": "walls whose foot is over 0.3 m off the ground in front of them" },
+  "stand.open": { "limit": 0, "says": "walls that end above the ground, so the underside of the house is open" },
   "stand.buried": { "limit": 0, "says": "walls with the ground up to their roof" },
   "stand.tree": { "limit": 0, "says": "trees over 0.3 m off the ground" },
   "stand.shrub": { "limit": 0, "says": "shrubs and hedges with an end over 0.3 m off the ground" },

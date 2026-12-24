@@ -1,8 +1,8 @@
 import functools,os,sys,time,numpy as np,cv2,shapely
 from scipy.ndimage import distance_transform_edt,median_filter
 from land import CELL,CHUNK,HERE,PAD,heights,world
-VERSION,REACH=23,168
-WALL,ROOFED,CALM,SHORE,PIT,NEAR=2.2,1.5,.08,1.3,25,15
+VERSION,REACH=26,168
+WALL,ROOFED,CALM,SHORE,PIT,NEAR,RIM,BESIDE=2.2,1.5,.08,1.3,25,15,17,4.5
 def raster(polys,x0,y0,n):
     m=np.zeros((n,n),np.uint8); q=lambda c: np.round((np.asarray(c)[:,:2]-[x0,y0])*16).astype(np.int32)
     for p in polys: cv2.fillPoly(m,[q(r.coords) for r in(p.exterior,*p.interiors)],1,shift=4)
@@ -18,17 +18,27 @@ def fill(g,ok,turns=40):
     lost=(~ok).astype(np.float32); keep=np.where(ok,g,0).astype(np.float32); out=keep+out*lost
     for _ in range(turns): out=keep+cv2.filter2D(out,-1,CROSS,borderType=cv2.BORDER_REPLICATE)*lost
     return out
+def level(G,ok,built):
+    g=fill(G,ok); side=~ok&~built&(away(built)<=WALL+.5)
+    if not side.any() or not ok.any(): return g
+    far,(r,c)=distance_transform_edt(~ok,return_indices=True); side&=far<=WALL+1.5; most=.1+.1*far; g=np.where(side,np.clip(g,G[r,c]-most,G[r,c]+most),g).astype(np.float32); return fill(g,ok|side)
 def patch(x0,y0,n):
     G,S=(np.empty((n,n),np.float32) for _ in range(2))
     for a in range(x0//CHUNK,(x0+n-1)//CHUNK+1):
         for b in range(y0//CHUNK,(y0+n-1)//CHUNK+1):
             g,s=heights(a,b); c0,c1=max(x0,a*CHUNK),min(x0+n,(a+1)*CHUNK); r0,r1=max(y0,b*CHUNK),min(y0+n,(b+1)*CHUNK); to=np.s_[r0-y0:r1-y0,c0-x0:c1-x0]; at=np.s_[r0-b*CHUNK+PAD:r1-b*CHUNK+PAD,c0-a*CHUNK+PAD:c1-a*CHUNK+PAD]; G[to]=g[at]; S[to]=s[at]
     return G,S
+def bank(g,most=.25,rise=1.):
+    y,x=np.gradient(cv2.GaussianBlur(g.astype(np.float32),(0,0),1.)); part,info=cv2.connectedComponentsWithStats(cv2.morphologyEx((np.hypot(x,y)>most).astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3))))[1:3]; tall=np.array([0,*(np.ptp(g[t:t+h,l:l+w][part[t:t+h,l:l+w]==k]) for k,(l,t,w,h,_) in enumerate(info[1:],1))]); return tall[part]>rise
 def roofs(G,S):
     calm=cv2.blur(np.abs(S-cv2.blur(S,(3,3))),(3,3))<CALM; flat=((median_filter(S-G,3)>ROOFED)&calm).astype(np.uint8); return cv2.dilate(cv2.morphologyEx(flat,cv2.MORPH_OPEN,np.ones((5,5))),np.ones((5,5)))>0
 def pits(G,S,built):
-    drop=cv2.morphologyEx(G,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(PIT,PIT)))-G; deep=(drop>.5)&(S-G>1.)&(away(built)<NEAR); return (cv2.dilate(deep.astype(np.uint8),np.ones((7,7)))>0)&(drop>.08)
-def trusted(G,S,built,decks=np.False_,track=np.False_): return (away(built)>WALL)&(away(roofs(G,S)&~decks)>WALL)&~(pits(G,S,built)&~track)
+    drop=cv2.morphologyEx(G,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(PIT,PIT)))-G; deep=((drop>.5)&(S-G>1.)&(away(built)<NEAR)).astype(np.uint8)
+    if not deep.any(): return deep>0
+    pit=(cv2.dilate(deep,np.ones((7,7)))>0)&(drop>.08); ring=cv2.dilate(deep,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(RIM,RIM)))>0; return pit|ring&(fill(G,~(ring|pit|(away(built)<=WALL)))-G>.2)
+def guessed(G,S,built,ok):
+    beside=(away(built)<=BESIDE)&ok&(cv2.erode((S-G).astype(np.float32),np.ones((3,3)))>1.); return beside&(abs(fill(G,ok&(away(built)>BESIDE))-G)>.25) if beside.any() else beside
+def trusted(G,S,built,decks=np.False_,track=np.False_): ok=(away(built)>WALL)&(away(roofs(G,S)&~decks)>WALL)&~(pits(G,S,built)&~track); return ok&~(guessed(G,S,built,ok)&~decks&~track)
 def below(box):
     import bridges
     L,Lt=world()[2:4]; _,Q,QT=bridges.feet(); out=[]
@@ -48,7 +58,7 @@ def through(g,lost,ways,x0,y0):
 def shape(x0,y0,n):
     import trains,bridges,roads,water
     P,T,*_=world(); box=shapely.box(x0,y0,x0+n,y0+n); G,S=patch(x0,y0,n); built=raster([P[k][1] for k in T.query(box,predicate="intersects")],x0,y0,n); pond=water.inside(x0,y0,n); _,Q,QT=bridges.feet(); decks=raster([Q[k] for k in QT.query(box,predicate="intersects")],x0,y0,n); ways=below(box)
-    lost=decks&(S-G<bridges.SOLID)&(raster([s.buffer(h,cap_style="flat") for _,s,h in ways],x0,y0,n)|(away(pond)<SHORE)); g=fill(G,trusted(G,S,built,cv2.dilate(decks.astype(np.uint8),np.ones((7,7)))>0,trains.bed(x0,y0,n))&(away(pond)>SHORE)&~lost); g=through(cv2.GaussianBlur(g,(7,7),.9),lost,ways,x0,y0); lev=water.grid(x0,y0,n,pond)
+    lost=decks&(S-G<bridges.SOLID)&(raster([s.buffer(h,cap_style="flat") for _,s,h in ways],x0,y0,n)|(away(pond)<SHORE)); g=level(G,trusted(G,S,built,cv2.dilate(decks.astype(np.uint8),np.ones((7,7)))>0,trains.bed(x0,y0,n))&(away(pond)>SHORE)&~lost,built); g=through(cv2.GaussianBlur(g,(7,7),.9),lost,ways,x0,y0); lev=water.grid(x0,y0,n,pond)
     if pond.any(): gone=pond&np.isnan(lev); lev[gone]=G[gone]
     return water.meet(roads.graded(g,x0,y0,pond),x0,y0,pond).astype(np.float32),lev
 KEEP={}
@@ -82,10 +92,10 @@ def grid2(p,read):
 def drawn(p): return grid2(p,chunk)
 def standing(p): return grid2(p,bare)
 def floors(a,b,most=.25,least=3.):
-    a,b=np.asarray(a,float),np.asarray(b,float); long=float(np.hypot(*(b-a))); u=(b-a)/long; d=np.linspace(0,long,max(2,int(long*2)+1)); run=drawn(a+u*d[:,None]+np.array([u[1],-u[0]])*.6)
+    a,b=np.asarray(a,float),np.asarray(b,float); long=float(np.hypot(*(b-a))); u=(b-a)/long; d=np.linspace(0,long,max(2,int(long*2)+1)); line=a+u*d[:,None]; run,under=drawn(np.r_[line+np.array([u[1],-u[0]])*.6,line]).reshape(2,-1); lowest=lambda p,q: float(np.minimum(run,under)[(d>=p-.5)&(d<=q+.5)].min())
     for parts in range(1,max(1,int(long/least))+1):
         cut=np.linspace(0,long,parts+1); step=[np.r_[np.interp([p,q],d,run),run[(d>p)&(d<q)]] for p,q in zip(cut,cut[1:])]
         if all(np.ptp(s)<=most for s in step): break
-    return [(a+u*p,a+u*q,float(s.max()),bool(np.ptp(s)>most)) for p,q,s in zip(cut,cut[1:],step)]
+    return [(a+u*p,a+u*q,float(s.max()),bool(np.ptp(s)>most),lowest(p,q)) for p,q,s in zip(cut,cut[1:],step)]
 if __name__=="__main__":
     t=time.time(); g,s,lev=chunk(int(sys.argv[1]),int(sys.argv[2])); print("soil",g.shape,round(time.time()-t,1),"s",g.min(),g.max(),"water",round(float(np.isfinite(lev).mean()),2))

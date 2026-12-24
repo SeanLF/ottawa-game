@@ -11,5 +11,6 @@ def one(group):
     return bad
 if __name__=="__main__":
     t=time.time(); cs=blocks(int(sys.argv[1])); tile.world(); groups=collections.defaultdict(list); [groups[c[0]//4,c[1]//4].append(c) for c in cs]
-    with ProcessPoolExecutor(int(os.environ.get("HANDS","2"))) as p: sum(p.map(bare,groups)); tile.bridges.spans(); bad=sum(p.map(one,groups.values()))
+    hands=int(os.environ.get("HANDS","2"))
+    with ProcessPoolExecutor(hands) as p: sum(p.map(bare,groups)); tile.bridges.spans(p.map,hands); bad=sum(p.map(one,groups.values()))
     print(len(cs),"blocks",bad,"failed",round(time.time()-t),"s",flush=True); sys.exit(subprocess.call([sys.executable,"check.py"]) or bad>0)
