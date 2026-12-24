@@ -9,12 +9,15 @@ import { CELL, drain, fresh, HALF, lifts, me, sunWay, still, uni } from "./core"
 import { cursor, type Hit } from "./cursor";
 import { daylight } from "./daylight";
 import { type Deck, deck, deckAt } from "./decks";
+import { roofsUp } from "./design/roofs";
 import { faces } from "./faces";
 import { folk } from "./folk";
 import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
 import { listen } from "./news";
+import { placed as standing } from "./placed";
+import type { Row } from "./placed/rows";
 import { forest } from "./plants";
 import { aimer } from "./player/aim";
 import { hands } from "./player/hands";
@@ -57,6 +60,8 @@ json<{ decks: Deck[] }>("/bridges").then((l) => {
   for (const d of l.decks) deck(all, d);
   for (const g of [...all.children]) { gather(scene, g, SHARED); if (g.children.length) scene.add(g); }
 });
+const props = standing(scene, land, (await import("./placed/rows.json")).default as Row[]);
+land.more(props);
 let roads: Named[] = [];
 json<Named[]>("/names").then((l) => { roads = l; });
 const [marks, kinds] = await Promise.all([landmarks(scene), json<Record<string, number>>("/kinds")]), walls = await faces(scene);
@@ -121,6 +126,7 @@ if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, ti
 const survey = (): void => {
   city.grow();
   marks.show();
+  props.show(me.x, me.y);
   if (!placed && land.at(me.x, me.y)) {
     placed = true;
     if (!inDoors() && me.lift < 3 && (fresh ? !roomy(land.solid, me.x, me.y) : land.solid(me.x, me.y))) [me.x, me.y] = land.clearSpot(me.x, me.y);
@@ -172,7 +178,7 @@ renderer.setAnimationLoop((now) => {
   log.part("move");
   point(dt);
   wave(dt, clock);
-  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${blocks.size} ${nearby}`), hall = walker.indoors();
+  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${blocks.size} ${nearby} ${roofsUp()} ${props.changed()}`), hall = walker.indoors();
   fit();
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }

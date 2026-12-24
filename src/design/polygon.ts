@@ -67,6 +67,23 @@ export const tidy = ([outer, ...holes]: Rings): Rings => {
   if (area(ring) < 0) ring.reverse();
   return [straight(ring, 0.3), ...holes.filter((h) => Math.abs(area(h)) > YARD).map((h) => straight(h, 0.3))];
 };
+export const shut = ([outer, ...holes]: Rings, by: number): Rings | null => {
+  if (outer.length < 7) return null;
+  const wide = moved(straight(outer, 0.12), by), back = wide && moved(wide, -by);
+  if (!back) return null;
+  if (area(back) < 0) back.reverse();
+  const more = area(back) - Math.abs(area(outer));
+  return more < 0.8 || more > Math.abs(area(outer)) * 0.35 ? null : [straight(back, 0.05), ...holes.filter((h) => Math.abs(area(h)) > YARD)];
+};
+export const runs = (ring: Point[], old: Rings): [Point, Point][] => ring.flatMap((p, k): [Point, Point][] => {
+  const q = ring[(k + 1) % ring.length], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.4)), at = (t: number): Point => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], out: [Point, Point][] = [];
+  for (let i = 0, from = -1; i <= n; i += 1) {
+    const open = i < n && gap(old, ...at((i + 0.5) / n)) > 0.15;
+    if (open && from < 0) from = i;
+    if (!open && from >= 0) { out.push([at(from / n), at(i / n)]); from = -1; }
+  }
+  return out;
+});
 export const boxed = (ring: Point[], inside: (p: Point) => boolean): Point[] | null => {
   const full = Math.abs(area(ring));
   let best: ((by: number) => Point[]) | null = null, least = Infinity, inset = 0;

@@ -4,7 +4,9 @@ import { landing } from "../landing";
 import type { Block } from "./block";
 
 export type Terrain = ReturnType<typeof terrain>;
+interface Extra { posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[] }
 export const terrain = (blocks: Map<string, Block>) => {
+  let extra: Extra | null = null;
   const at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
   const height = (x: number, y: number): number | null => {
     const t = at(x, y);
@@ -32,9 +34,9 @@ export const terrain = (blocks: Map<string, Block>) => {
     for (let k = 0; k <= n; k += 1) most = Math.max(most, roof(x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n));
     return most;
   };
-  const posts = (x: number, y: number, room: number) => {
+  const posts = (x: number, y: number, room: number): { x: number; y: number; r: number }[] => {
     const near = new Set([[-room, -room], [room, -room], [-room, room], [room, room]].map(([a, b]) => at(x + a, y + b)));
-    return [...near].flatMap((t) => (t?.posts ?? []).filter((p) => Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (!p.dream || me.dream)));
+    return [...(extra?.posts(x, y, room) ?? []), ...[...near].flatMap((t) => (t?.posts ?? []).filter((p) => Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (!p.dream || me.dream)))];
   };
   const track = (x: number, y: number, room: number): boolean => {
     const rows = at(x, y)?.tracks;
@@ -44,5 +46,5 @@ export const terrain = (blocks: Map<string, Block>) => {
     }
     return false;
   };
-  return { at, height, solid, track, roof, above, posts, clearSpot: (x: number, y: number) => landing(solid, x, y) };
+  return { more: (e: Extra) => { extra = e; }, at, height, solid, track, roof, above, posts, clearSpot: (x: number, y: number) => landing(solid, x, y) };
 };
