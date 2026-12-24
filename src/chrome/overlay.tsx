@@ -9,6 +9,7 @@ import { type MiniMap, sized } from "./map";
 import { registry } from "./parts";
 import type { Lesson } from "./lesson";
 import { Search } from "./search";
+import { Tell } from "../shell/tell.tsx";
 import { Settings } from "./settings";
 import { makeSpec } from "./spec";
 import { Button } from "./ui/button";
@@ -108,6 +109,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <MapCard chart={chart} north={deeds.north} />
           <div className="pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto">
             <Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} />
+            <Tell />
             <Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip>
             <span className="info flex self-center empty:hidden"><Cue action="help" className="size-6" /></span>
             <Tip says="Controls" action="help" side="bottom"><Button variant="pill" size="round" aria-label="Controls" onClick={() => deeds.sheet("help")}><Sf name="questionmark" /></Button></Tip>

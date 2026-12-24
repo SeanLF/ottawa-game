@@ -58,7 +58,9 @@ export const tuned = (table: Table, usually: Tables, tunes: Record<string, { to:
 const pour = (into: Branch, from: Branch): void => {
   for (const [key, value] of Object.entries(from)) if (branch(value)) pour(into[key] as Branch, value); else into[key] = value;
 };
+export const edition = { now: 0 };
 export const settle = (tunes: Record<string, { to: number }>): void => {
+  edition.now += 1;
   for (const name of Object.keys(live) as Table[]) pour(live[name] as unknown as Branch, tuned(name, usual, tunes) as Branch);
 };
 export const addresses = (table: unknown, before = ""): string[] => branch(table)

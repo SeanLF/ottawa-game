@@ -7,6 +7,7 @@ const proxy = Object.fromEntries(["/tile", "/air", "/ride", "/bridges", "/names"
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { tsconfigPaths: true },
+  cacheDir: ".vite",
   server: { host: "127.0.0.1", port, strictPort: true, fs: { allow: [".", realpathSync("node_modules")] }, proxy },
   preview: { host: "127.0.0.1", port, strictPort: true, proxy },
   build: { target: "esnext" },

@@ -20,6 +20,8 @@ import { aimer } from "./player/aim";
 import { hands } from "./player/hands";
 import { player } from "./player/player";
 import { report } from "./report";
+import { shell } from "./shell/shell";
+import { tell } from "./shell/tell.ts";
 import { shade } from "./shade";
 import { begin, judge } from "./sharp";
 import { sky } from "./sky";
@@ -49,7 +51,7 @@ const lab: Record<string, unknown> = {}, late = <T,>(name: string, making: Promi
 };
 const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
 
-const decks: Deck[] = [], blocks = new Map<string, Block>(), land = terrain(blocks);
+const decks: Deck[] = [], blocks = new Map<string, Block>(), put = shell(scene), land = terrain(blocks, put);
 json<{ decks: Deck[] }>("/bridges").then((l) => {
   const all = new THREE.Group();
   decks.push(...l.decks);
@@ -71,9 +73,11 @@ const city = growth(blocks, { raise: (i, j) => raise(i, j, { scene, marks, kinds
 const { hit, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, (x, y, near) => { const h = land.height(x, y), d = deckAt(x, y); return d !== null && (h === null || Math.abs(d - near) < Math.abs(h - near)) ? d : h ?? near; });
 let aim: Hit | null = null;
 const pointer = hands(canvas, { stride: walker.stride, tap: (x, y) => {
+  if (tell.tap(x, y)) return;
   const room = walker.indoors(), h = room ? room.hit(x, y) : hit(x, y);
   if (h) { walker.visit(h); aim = h; (room?.pin ?? pin).press(); }
 } });
+tell.start({ canvas, camera, things: put, pointer, hit: (x, y) => { const room = walker.indoors(); return room ? room.hit(x, y) : hit(x, y); }, around: () => blocks.values(), street: () => street });
 const point = (dt: number): void => {
   const room = walker.indoors(), trip = walker.trip(), mark = room?.pin ?? pin, at = pointer();
   if (trip && aim) { mark.show(dt, aim, Math.min(1, (1 - trip.t) * 3)); return; }
@@ -120,11 +124,13 @@ if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, ti
 const survey = (): void => {
   city.grow();
   marks.show();
+  put.step((x, y) => deckAt(x, y) ?? land.height(x, y));
   if (!placed && land.at(me.x, me.y)) {
     placed = true;
     if (!inDoors() && me.lift < 3 && (fresh ? !roomy(land.solid, me.x, me.y) : land.solid(me.x, me.y))) [me.x, me.y] = land.clearSpot(me.x, me.y);
   }
   ui.tick();
+  tell.look();
   walls.show(me.x, me.y);
   city.forget();
   const budget = { left: 1 };
@@ -170,7 +176,7 @@ renderer.setAnimationLoop((now) => {
   log.part("move");
   point(dt);
   wave(dt, clock);
-  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${blocks.size} ${nearby}`), hall = walker.indoors();
+  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${blocks.size} ${nearby} ${put.mark()}`), hall = walker.indoors();
   fit();
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
@@ -180,6 +186,7 @@ renderer.setAnimationLoop((now) => {
   if (!hall) { crowd.now?.step(calm); wheels.now?.step(calm); }
   log.part("people");
   log.draw(() => { renderer.render(hall ? hall.scene : scene, camera); });
+  tell.drawn();
   log.part("draw");
   nerd.end();
   clock += dt;

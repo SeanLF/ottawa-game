@@ -1,9 +1,11 @@
 import { CELL, me, name } from "../core";
 import { landing } from "../landing";
+import type { Post } from "../room";
 import type { Block } from "./block";
 
 export type Terrain = ReturnType<typeof terrain>;
-export const terrain = (blocks: Map<string, Block>) => {
+export interface Put { posts: (x: number, y: number, room: number) => Post[] }
+export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
   const height = (x: number, y: number): number | null => {
     const t = at(x, y);
@@ -31,7 +33,7 @@ export const terrain = (blocks: Map<string, Block>) => {
   };
   const posts = (x: number, y: number, room: number) => {
     const near = new Set([[-room, -room], [room, -room], [-room, room], [room, room]].map(([a, b]) => at(x + a, y + b)));
-    return [...near].flatMap((t) => (t?.posts ?? []).filter((p) => Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (!p.dream || me.dream)));
+    return [...[...near].flatMap((t) => (t?.posts ?? []).filter((p) => Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (!p.dream || me.dream))), ...put.posts(x, y, room)];
   };
   const track = (x: number, y: number, room: number): boolean => {
     const rows = at(x, y)?.tracks;

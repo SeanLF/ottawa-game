@@ -15,7 +15,7 @@ export const touch: typeof mouse = [
   { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom the map", how: "Pinch on the map" },
 ];
 
-const LONG = 250, WAKE = 6, ROOM = "base", LAYERS = ["map", "find", "world", "sheet"];
+const LONG = 250, WAKE = 6, ROOM = "base", LAYERS = ["map", "find", "tell", "world", "sheet"], FIELDS = ["search", "tell"];
 const sets = controlSets.parse(raw), known = new Set(Object.values(sets).flatMap((s) => s.controls.map((c) => c.action)));
 const own = (): Remapping => {
   try {
@@ -44,7 +44,7 @@ addEventListener("keydown", (e) => {
   if (e.code === "Space") e.preventDefault();
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   const c = press(e.code, (one) => one.keyboard.some((k) => k.length === 1 ? e.key === k : e.code === k));
-  if (c && (e.key === "/" || /^F\d/.test(e.code))) e.preventDefault();
+  if (c && (FIELDS.includes(c.action) || /^F\d/.test(e.code))) e.preventDefault();
 });
 addEventListener("keyup", (e) => counts.delete(e.code));
 addEventListener("blur", () => counts.clear());
