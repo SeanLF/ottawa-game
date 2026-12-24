@@ -56,7 +56,7 @@ class H(BaseHTTPRequestHandler):
                     if k not in jobs: jobs[k]=pool.submit(tile.build if k[0]=="tile" else tile.air,k[1],k[2])
                 try: return self.out(jobs[k].result(),"application/json" if k[0]=="tile" else "image/jpeg",k[0]=="air")
                 finally: jobs.pop(k,None)
-            if m:=re.fullmatch(r"/models/((?:kit/|folk/|rides/|shop/)?[\w.-]+)",p): return self.out((PAGE/"models"/m[1]).read_bytes(),"application/json" if m[1].endswith("json") else "model/gltf-binary",m[1].endswith("glb"))
+            if m:=re.fullmatch(r"/models/((?:kit/|folk/|rides/|shop/|far/|light/)?[\w.-]+)",p): return self.out((PAGE/"models"/m[1]).read_bytes(),"application/json" if m[1].endswith("json") else "model/gltf-binary",m[1].endswith("glb"))
             if p=="/frame": return self.out(frame(),"application/json")
             if p=="/bridges": return self.out(json.dumps(bridges.served(),separators=(",",":")).encode(),"application/json")
             if p=="/kinds": return self.out(kinds(),"application/json",True)
@@ -67,7 +67,7 @@ class H(BaseHTTPRequestHandler):
             if m:=re.fullmatch(r"/face/([\w-]+\.webp)",p): return self.out((faces.HOME/m[1]).read_bytes(),"image/webp",True)
             if p=="/names": return self.out(names.names(),"application/json")
             if p=="/news":
-                q=queue.Queue(); ears.add(q); self.send_response(200); self.send_header("Content-Type","text/event-stream"); self.send_header("Cache-Control","no-store"); self.send_header("Connection","close"); self.end_headers(); self.wfile.write(b"retry: 700\n\n"); self.wfile.flush()
+                q=queue.Queue(); ears.add(q); self.send_response(200); self.send_header("Content-Type","text/event-stream"); self.send_header("Cache-Control","no-store"); self.send_header("Connection","close"); self.end_headers(); self.wfile.write(b"retry: 700\nevent: build\ndata: %d\n\n"%made()); self.wfile.flush()
                 try:
                     while True:
                         try: d=q.get(timeout=10)
@@ -80,8 +80,10 @@ class H(BaseHTTPRequestHandler):
             traceback.print_exc()
             try: self.out(b"failed","text/plain",code=500)
             except OSError: pass
+BUILD=land.HERE.parent/"web/dist/index.html"
+made=lambda: int(BUILD.stat().st_mtime) if BUILD.exists() else 0
 def watch():
-    page=land.HERE.parent/"web/dist/index.html"; old=page.stat().st_mtime if page.exists() else 0
+    page=BUILD; old=page.stat().st_mtime if page.exists() else 0
     while True:
         time.sleep(1); now=page.stat().st_mtime if page.exists() else old
         if now!=old:
