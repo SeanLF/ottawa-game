@@ -15,7 +15,7 @@ import { groundMaterial } from "./look";
 
 export interface Block {
   i: number; j: number; n: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
-  ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean })[];
+  ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean })[]; tracks?: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; fronts?: { group: THREE.Group | null };
 }
 export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "lane", "deck", "line"]);
@@ -92,7 +92,8 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, height 
   tile.posts = [];
   for (let k = 0; k < T.length; k += 6) tile.posts.push({ x: T[k], y: T[k + 1], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5 });
   { const F2 = floats(d.things ?? ""); for (let k = 0; k < F2.length; k += 7) { const r = BULK[F2[k + 3]]; if (r) tile.posts.push({ x: F2[k], y: F2[k + 1], r, dream: false }); } }
-  furnish(tile, floats(d.things ?? ""), floats(d.paths ?? ""), (x, y) => {
+  tile.tracks = floats(d.paths ?? "");
+  furnish(tile, floats(d.things ?? ""), tile.tracks, (x, y) => {
     const u = THREE.MathUtils.clamp((x - x0) / 2, 0, n - 1.001), v = THREE.MathUtils.clamp((y - y0) / 2, 0, n - 1.001), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * n + a;
     return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + n] * (1 - p) + G[o + n + 1] * p) * q;
   });

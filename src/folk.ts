@@ -5,7 +5,7 @@ import { flow, layers } from "./world";
 
 interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; open?: boolean }
 interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[] }
-interface World { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number }> }
+interface World { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number }> }
 const REACH = 150, GRID = 64;
 export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) => {
   const [list, raw] = await Promise.all([fetch("/models/folk/index.json").then((r) => r.json() as Promise<Kind[]>), own ?? fetch("/walks").then((r) => r.json() as Promise<number[][]>)]);
@@ -51,6 +51,15 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
     }
     return null;
   };
+  const aside = (w: Way, s: number, forth: boolean, wide: number): number => {
+    let side = 0;
+    for (let tries = 0; tries < 6; tries += 1) {
+      side = (tries < 3 ? 0.15 + chance() * 0.85 : -0.15 - chance() * 0.85) * wide;
+      const sign = forth ? 1 : -1, ok = [0, 6, 14].every((d) => { const [x, y, dx, dy] = spot(w, forth ? s + d : w.long - s - d); return !world.track?.(x + dy * sign * side, y - dx * sign * side, 0.25); });
+      if (ok) break;
+    }
+    return side;
+  };
   const arrive = (close: boolean) => {
     const w = find(close), kind = Math.floor(chance() * list.length);
     if (!w) return;
@@ -59,13 +68,14 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
     const size = 0.94 + chance() * 0.1, way = ways.indexOf(w), wide = w.kind === 3 ? 3.2 : w.kind === 1 ? 2 : 0.55;
     if (chance() < (me.dream ? 0.34 : 0.16) && w.long > 5) {
       const many = 1 + Math.floor(chance() * 2.6), off = (chance() < 0.5 ? -1 : 1) * (wide + 0.5), cx = x - dy * off, cy = y + dx * off, turn = chance() * 6.28;
+      if (world.track?.(cx, cy, 1.1)) return;
       for (let k = 0; k < many; k += 1) {
         const a = turn + k * 6.28 / many, r = many === 1 ? 0 : 0.42 + many * 0.09, px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r, other = (kind + k * 7) % list.length;
         if (!world.solid(px, py)) people.push({ kind: other, x: px, y: py, z: world.deck(px, py) ?? world.height(px, py) ?? z, face: a + Math.PI + (chance() - 0.5) * 0.3, size, pace: 0, way, forth: true, s, side: 0, act: act(other, many === 1 ? (chance() < 0.6 ? "phone" : "stand") : k === 0 ? "talk" : "hear") });
       }
       return;
     }
-    const pace = (0.95 + chance() * 0.5) * size, forth = chance() < 0.5, one: Person = { kind, x, y, z, face: Math.atan2(dy, dx) + (forth ? 0 : Math.PI), size, pace, way, forth, s: forth ? s : w.long - s, side: (0.15 + chance() * 0.85) * wide, act: act(kind, "walk", pace / size) };
+    const pace = (0.95 + chance() * 0.5) * size, forth = chance() < 0.5, one: Person = { kind, x, y, z, face: Math.atan2(dy, dx) + (forth ? 0 : Math.PI), size, pace, way, forth, s: forth ? s : w.long - s, side: aside(w, forth ? s : w.long - s, forth, wide), act: act(kind, "walk", pace / size) };
     people.push(one);
     if (chance() < 0.3) { const mate = (kind + 5) % list.length; people.push({ ...one, kind: mate, side: one.side - 0.75, act: act(mate, "walk", pace / size) }); }
   };
@@ -81,6 +91,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) =
     p.s = Math.max(0, p.s - w.long);
     p.way = to;
     p.forth = forth;
+    p.side = aside(ways[to], p.s, forth, ways[to].kind === 3 ? 3.2 : ways[to].kind === 1 ? 2 : 0.55);
   };
   let filled = 0, dream = me.dream;
   const step = (dt: number) => {
