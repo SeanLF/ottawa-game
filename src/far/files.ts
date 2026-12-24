@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 export type Sector = [x0: number, y0: number, x1: number, y1: number, z0: number, z1: number, start: number, count: number, over: number[]];
-interface Index { ground: [half: number, n: number][]; photo: [half: number, name: string][]; houses: number; sectors: Sector[] }
+export interface Index { ground: [half: number, n: number][]; photo: [half: number, name: string][]; houses: number; sectors: Sector[] }
 export interface Chart { half: number; map: THREE.Texture }
 export interface Files { heights: Chart[]; photos: Chart[]; houses: Float32Array; sectors: Sector[] }
 export const FIELDS = 12;
