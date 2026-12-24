@@ -134,8 +134,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       return;
     }
   };
-  const { main, cross, clear } = rules.lights, round = main + cross + clear * 2;
-  const green = (k: number, dx: number, dy: number, t: number) => { const [, , , axis] = net.lights[k], on = (t + k * 17.3) % round; return Math.abs(dx * Math.cos(axis) + dy * Math.sin(axis)) > 0.7 ? on < main : on > main + clear && on < main + clear + cross; };
+  const green = (k: number, dx: number, dy: number, t: number) => { const [, , , axis] = net.lights[k], { main, cross, clear } = rules.lights, on = (t + k * 17.3) % (main + cross + clear * 2); return Math.abs(dx * Math.cos(axis) + dy * Math.sin(axis)) > 0.7 ? on < main : on > main + clear && on < main + clear + cross; };
   const see = (r: Ride, t: number) => {
     const p = r.path, from = r.s + r.front, end = Math.min(AHEAD, 7 + r.v * 2.6), inside = new Set<number>(), nose = spot(p, from);
     r.gap = 99;
