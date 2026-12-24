@@ -4,13 +4,14 @@ import { BOARD, LAMP, OAK, PAINT, PANE, SNOW, WHITE } from "../water/kinds";
 import { beam, face, FROST, heap, type Heap, ICE, type Spot } from "../water/sweep";
 import { built } from "../water/stone";
 import { hash } from "../green/chance";
+import type { Post } from "../room";
 import rules from "./rinks.json" with { type: "json" };
 import { frameOf, gateOf, type Loop, outward, type Point, pointOn, world } from "./turn";
 import { sheet } from "./sheet";
 
 export interface Rink { name: string; kind: keyof typeof rules.kinds; change: string; light: boolean; world: string; spread: number; ring: [number, number][] }
 export interface Seat { x: number; y: number; z: number; face: number }
-export interface Built { group: THREE.Group; level: number; seats: Seat[] }
+export interface Built { group: THREE.Group; level: number; seats: Seat[]; posts: Post[] }
 type Height = (x: number, y: number) => number | null;
 const facing = (loop: Loop, s: number, level: number): Place => { const [x, y] = pointOn(loop, s), [nx, ny] = outward(loop, s); return (along, over, high) => [x - ny * along + nx * over, y + nx * along + ny * over, level + high]; };
 const post = (h: Heap, [x, y, z]: Spot, thick: number, tall: number, kind: number, show: number) => beam(h, [x - thick / 2, y, z], [x + thick / 2, y, z], thick, tall, kind, -9, show);
@@ -56,35 +57,39 @@ const heaped = (h: Heap, loop: Loop, ground: (x: number, y: number) => number, f
 export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
   const row = rules.kinds[rink.kind], show = row.frost === "early" ? FROST : ICE, frame = frameOf(loop), found: number[] = [];
   for (const out of [0.15, 0.5, 0.8, 1, 1.04]) for (let s = 0; s < loop.long; s += 3) { const [x, y] = pointOn(loop, s), z = height(loop.mid[0] + (x - loop.mid[0]) * out, loop.mid[1] + (y - loop.mid[1]) * out); if (z === null) return null; found.push(z); }
-  const level = Math.max(...found) + 0.04, ground = (x: number, y: number) => height(x, y) ?? level, h = heap(), group = new THREE.Group(), seats: Seat[] = [], n = Math.round(loop.long), at = (u: number, v: number, high: number): Spot => [...world(frame, u, v), level + high];
+  const level = Math.max(...found) + 0.04, ground = (x: number, y: number) => height(x, y) ?? level, h = heap(), group = new THREE.Group(), seats: Seat[] = [], posts: Post[] = [], n = Math.round(loop.long), at = (u: number, v: number, high: number): Spot => [...world(frame, u, v), level + high];
   const gate = gateOf(loop, frame, level, height, rules.gates[rink.name as keyof typeof rules.gates] as Point | undefined);
-  const apart = (s: number) => { const d = Math.abs(s - gate) % loop.long; return Math.min(d, loop.long - d); }, hut = rink.change === "hut", size = rink.kind === "court" ? rules.hut.court : rules.hut.other, open = (s: number) => apart(s) < (hut ? size[0] : rules.gap) / 2 + rules.trodden, thick = row.edge === "seat" ? rules.seat[1] : 0.12, tall = row.edge === "seat" ? rules.seat[0] : rules.board;
+  const apart = (s: number) => { const d = Math.abs(s - gate) % loop.long; return Math.min(d, loop.long - d); }, hut = rink.change === "hut", size = rink.kind === "court" ? rules.hut.court : rules.hut.other, ways = rules.ways[row.edge as keyof typeof rules.ways], way = (s: number) => { const part = loop.long / ways, d = (((s - gate) % part) + part) % part; return Math.min(d, part - d); }, open = (s: number) => apart(s) < (hut ? size[0] : rules.gap) / 2 + rules.trodden || way(s) < rules.gap / 2 + 0.7, thick = row.edge === "seat" ? rules.seat[1] : 0.12, tall = row.edge === "seat" ? rules.seat[0] : rules.board;
   if (row.edge !== "none") for (let k = 0; k < n; k += 1) {
     const s = k * loop.long / n, t = (k + 1) * loop.long / n;
-    if (apart((s + t) / 2) < rules.gap / 2) continue;
+    if (way((s + t) / 2) < rules.gap / 2) continue;
+    for (const q of [0.25, 0.75]) { const [x, y] = pointOn(loop, s + (t - s) * q), [nx, ny] = outward(loop, s); posts.push({ x: x + nx * thick / 2, y: y + ny * thick / 2, r: Math.max(0.12, thick / 2) }); }
     const P = [s, t].map((v) => { const [x, y] = pointOn(loop, v), [nx, ny] = outward(loop, v); return [x + nx * thick / 2, y + ny * thick / 2] as const; }), low = Math.min(...P.map(([x, y]) => ground(x, y)), level) - 0.25, [a, b] = P.map(([x, y]): Spot => [x, y, low]);
     beam(h, a, b, thick, level + tall - low, BOARD, -9, show);
     if (row.edge === "board") beam(h, [a[0], a[1], level + tall], [b[0], b[1], level + tall], 0.17, 0.05, OAK, -9, show);
   }
   heaped(h, loop, ground, row.edge === "none" ? 0 : thick + rules.heap.from, open, show);
+  if (hut) for (let a = -size[0] / 2; a <= size[0] / 2 + 0.01; a += size[0] / Math.ceil(size[0] / 0.8)) for (let o = 0.4; o < size[1]; o += 0.8) { const [x, y] = facing(loop, gate, level)(a, o + rules.hut.back, 0); posts.push({ x, y, r: 0.5 }); }
   if (hut) cabin(h, (a, o, z) => { const p = facing(loop, gate, level)(a, o + rules.hut.back, z); return [p[0], p[1], p[2] + Math.min(0, ground(...pointOn(loop, gate)) - level) + 0.1]; }, size, show);
   for (const [k, off] of (row.edge === "seat" ? [] : [-1, 1]).entries()) {
     const s = gate + off * (hut ? size[0] / 2 + 2.4 : rules.gap / 2 + 2.4), put = facing(loop, s, 0), [x, y] = put(0, 1.1, 0), z = ground(x, y), seated: Place = (a, o, high) => { const p = put(a, o + 1.1, 0); return [p[0], p[1], z + high]; };
     if (k && rink.kind === "puddle") continue;
     bench(h, seated, show);
+    for (const a of [-0.9, 0, 0.9]) { const [bx, by] = seated(a, 0, 0); posts.push({ x: bx, y: by, r: 0.3 }); }
     for (const a of [-0.6, 0.55]) { const p = seated(a, 0, rules.sit); seats.push({ x: p[0], y: p[1], z: p[2], face: Math.atan2(...((q: number[]) => [-q[1], -q[0]] as const)(outward(loop, s))) }); }
   }
   if (row.edge === "seat") for (let k = 0; k < 9; k += 1) { const s = gate + rules.gap + 2 + hash(k, 3) * (loop.long - rules.gap * 2 - 4), put = facing(loop, s, level), p = put(0, thick / 2, tall), [nx, ny] = outward(loop, s), inward = hash(k, 8) < 0.7 ? -1 : 1; seats.push({ x: p[0], y: p[1], z: p[2], face: Math.atan2(ny * inward, nx * inward) }); }
-  if (row.lines) for (const way of [-1, 1]) net(h, at, way * (frame.long / 2 - rules.game.behind), way, show);
+  if (row.lines) for (const end of [-1, 1]) { net(h, at, end * (frame.long / 2 - rules.game.behind), end, show); for (const v of [-0.8, 0, 0.8]) { const [x, y] = at(end * (frame.long / 2 - rules.game.behind + 0.6), v, 0); posts.push({ x, y, r: 0.35 }); } }
   if (rink.light && row.lamps) for (let k = 0, many = Math.max(4, Math.round(loop.long / row.lamps)); k < many; k += 1) {
     const s = gate + (k + 0.5) * loop.long / many;
     if (open(s)) continue;
     const put = facing(loop, s, 0), [x, y] = put(0, thick + 0.45, 0), z = ground(x, y) - 0.3, top = rules.lamp;
     post(h, [x, y, z], 0.16, top + 0.3, OAK, show);
+    posts.push({ x, y, r: 0.12 });
     const a = put(0, thick + 0.45, 0), b = put(0, thick - 0.75, 0);
     beam(h, [a[0], a[1], z + top + 0.2], [b[0], b[1], z + top + 0.2], 0.1, 0.1, OAK, -9, show);
     post(h, [b[0], b[1], z + top - 0.02], 0.34, 0.2, LAMP, show);
   }
   group.add(built(h), sheet(loop, frame, level, row.lines, rink.light && row.lamps > 0, show));
-  return { group, level, seats };
+  return { group, level, seats, posts };
 };

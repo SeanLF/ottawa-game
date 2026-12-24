@@ -3,6 +3,8 @@ import { company } from "../bodies";
 import { lots, me } from "../core";
 import { layers } from "../world";
 import { boat } from "./boats";
+import { comfort } from "./comfort";
+import { type Guest, guestsAt } from "./guests";
 import rules from "./life.json" with { type: "json" };
 import type { Place } from "./garden";
 import { settled } from "./settle";
@@ -18,12 +20,15 @@ export const wanted = (metres: number, every: number, most: number) => Math.min(
 export const waterside = async (scene: THREE.Scene, world: { snow: () => number; month: () => number}) => {
   const folk = await company(scene), { list } = folk, fleet = rules.kinds.map((k) => boat(k.name, rules.room)), skaters: Skater[] = [], afloat: Afloat[] = [];
   for (const m of fleet) scene.add(m);
-  const pose = (kind: number, name: string, fast = 1) => { const [first, count, fps] = list[kind].acts[name]; return [first, count, fps * fast, chance() * count]; };
-  let near: Stop[] = [], looked = [1e9, 1e9, 0];
+  const pose = (kind: number, name: string, fast = 1) => { const [first, count, fps] = list[kind].acts[name] ?? list[kind].acts.stand; return [first, count, fps * fast, chance() * count]; };
+  const warm = comfort(scene), poses = new WeakMap<Place | Guest, { kind: number; act: number[]; size: number; seed: number }>();
+  let guests: Guest[] = [], near: Stop[] = [], looked = [1e9, 1e9, 0];
   const look = () => {
     if (Math.hypot(looked[0] - me.x, looked[1] - me.y) < 20 && looked[2] === lane.size) return;
     looked = [me.x, me.y, lane.size];
-    near = [...lane.values()].filter((n) => Math.hypot(n.x - me.x, n.y - me.y) < rules.reach);
+    near = [...lane.values()].filter((n) => Math.hypot(n.x - me.x, n.y - me.y) < rules.reach).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y));
+    warm.refill(near);
+    guests = near.flatMap(guestsAt);
   };
   const start = (): Ride | null => { const n = near[Math.floor(chance() * near.length)]; return n ? { line: n.line, s: n.k + chance() * 0.9, forth: chance() < 0.5, side: 0 } : null; };
   const gone = (at: { x: number; y: number } | null) => !at || Math.hypot(at.x - me.x, at.y - me.y) > rules.reach * 1.15;
@@ -64,7 +69,6 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
       seats.forEach((s, n) => { folk.put(b.crew[n].kind, at.x + Math.cos(at.face) * s, at.y + Math.sin(at.face) * s, at.z - deep - 0.16 + bob, at.face, 1, b.crew[n].act, b.crew[n].seed); });
     }
   };
-  const poses = new WeakMap<Place, { kind: number; act: number[]; size: number; seed: number }>();
   const stay = (open: boolean, month: number, now: number) => {
     if (!open) return;
     const [from, to] = rules.swimming, warm = month >= from && month <= to;
@@ -78,11 +82,21 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
       folk.put(who.kind, p.x, p.y, p.z - deep, p.face, who.size, who.act, who.seed);
     }
   };
+  const rest = (open: boolean) => {
+    if (open) for (const g of guests) {
+      if (Math.hypot(g.x - me.x, g.y - me.y) > rules.winter.stay) continue;
+      let who = poses.get(g);
+      if (!who) { const kind = Math.floor(chance() * folk.grown); who = { kind, act: pose(kind, g.does), size: between(rules.skaters.size), seed: anyone() }; poses.set(g, who); }
+      folk.put(who.kind, g.x, g.y, g.z, g.face, who.size, who.act, who.seed);
+    }
+  };
   return (dt: number, now: number) => {
     look();
     folk.begin();
     const shown = me.lift < 90 && layers().people, snow = world.snow(), month = world.month(), [from, to] = rules.boats.months;
+    warm.tend(openIce(snow), snow >= 0.6);
     skate(dt, now, shown && openIce(snow));
+    rest(shown && openIce(snow));
     float(dt, now, shown && snow < 0.05 && month >= from && month <= to);
     stay(shown && Boolean(me.dream) && snow < 0.05, month, now);
   };

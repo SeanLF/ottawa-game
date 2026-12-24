@@ -16,9 +16,9 @@ export const learn = (rows: Float32Array): Stop[] => {
 };
 export interface Ride { line: number; s: number; forth: boolean; side: number }
 export interface At { x: number; y: number; z: number; face: number }
-export const placed = (k: number): { side: 1 | -1; hut: number; bench: boolean; stairs: boolean } => {
-  const { stairs, huts, benches } = rules.winter;
-  return { side: Math.floor(k / stairs.every) % 2 ? 1 : -1, hut: huts.at.indexOf(k % huts.every), bench: k % benches.every === benches.at, stairs: k % stairs.every === stairs.at };
+export const placed = (k: number): { side: 1 | -1; hut: number; bench: boolean; stairs: boolean; fire: boolean } => {
+  const { stairs, huts, benches, fire } = rules.winter;
+  return { side: Math.floor(k / stairs.every) % 2 ? 1 : -1, hut: huts.at.indexOf(k % huts.every), bench: k % benches.every === benches.at, stairs: k % stairs.every === stairs.at, fire: k % huts.every === fire.at };
 };
 export type Edges = [left: number, right: number];
 export const wide = (stop: Stop) => stop.left + stop.right >= rules.winter.narrowest;

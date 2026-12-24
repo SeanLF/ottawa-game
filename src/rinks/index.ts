@@ -29,7 +29,7 @@ export const rinks = async (scene: THREE.Scene, height: (x: number, y: number) =
   const start = (known: Known) => {
     const { rink, loop, frame } = known, built = build(rink, loop, height), row = rules.kinds[rink.kind];
     if (!built) return;
-    const { level, group, seats } = built, sheet = { ring: rink.ring, level, box: boxOf(rink.ring), frost: frostOf(rink.kind) }, most = widest(loop), game = row.game ? kickOff(frame.long, frame.wide, row.game) : null;
+    const { level, group, seats, posts } = built, sheet = { ring: rink.ring, level, box: boxOf(rink.ring), frost: frostOf(rink.kind), posts }, most = widest(loop), game = row.game ? kickOff(frame.long, frame.wide, row.game) : null;
     scene.add(group);
     sheets.add(sheet);
     if (!known.laid) {
