@@ -110,10 +110,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
     get edges() { return me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
     lots: known.filter((_, b) => told[b]), signs: signed, sign: null, maps: [maskMap, driveMap], fine: 512, whole: W, look, fronts: { group: null, walls },
   };
-  lanes(tile, tracks, (x, y) => {
-    const u = THREE.MathUtils.clamp((x - x0) / 2, 0, n - 1.001), v = THREE.MathUtils.clamp((y - y0) / 2, 0, n - 1.001), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * n + a;
-    return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + n] * (1 - p) + G[o + n + 1] * p) * q;
-  });
+  lanes(tile, tracks, { ground: G, n, x0, y0 });
   water(group, d);
   tile.held = gather(scene, group, SHARED);
   scene.add(group);
