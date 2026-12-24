@@ -309,6 +309,12 @@ const start = performance.now();
 const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, photos: paints.size, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
 if (still) Object.assign(window, { lab: { renderer, scene, tiles, camera, THREE, hit, me, solid, wallAt, trip: () => trip } });
 input.on("stats", nerd.cycle);
+const PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2);
+let hop = 0, leap = 0;
+input.on("jump", () => {
+  if (me.lift > 0.5 && Math.abs(me.lift - roofAt(me.x, me.y) - 0.3) > 0.3) return false;
+  if (!hop && !trip) { hop = 0.001; leap = LEAP; }
+});
 const log = report(renderer, still);
 renderer.setAnimationLoop((now) => {
   nerd.begin();
@@ -325,6 +331,8 @@ renderer.setAnimationLoop((now) => {
   if (Math.abs(camera.fov - wideLook) > 0.2) { camera.fov = wideLook; camera.updateProjectionMatrix(); }
   me.look -= lookX * 1.9 * dt;
   me.tilt = THREE.MathUtils.clamp(me.tilt + lookY * 1.3 * dt, -1.45, 1.45);
+  if (hop && up > 0) { me.lift += hop; hop = 0; }
+  if (hop) { hop = Math.max(0, hop + leap * dt); leap -= PULL * dt; }
   me.lift = THREE.MathUtils.clamp(me.lift + up * (10 + me.lift * 0.5) * dt, 0, 260);
   const c = Math.cos(me.look), s = Math.sin(me.look);
   const mx = (c * ahead + s * right) * pace, my = (s * ahead - c * right) * pace;
@@ -349,7 +357,7 @@ renderer.setAnimationLoop((now) => {
   const deck = deckAt(me.x, me.y);
   if (deck !== null && (eye === null || eye + me.lift > deck - 2.5)) ground = Math.max(ground, deck);
   eye = eye === null ? ground : eye + (ground - eye) * Math.min(1, dt * 9);
-  const top = eye + 1.7 + me.lift;
+  const top = eye + 1.7 + me.lift + hop;
   camera.position.set(me.x, top, -me.y);
   camera.lookAt(me.x + c * Math.cos(me.tilt), top + Math.sin(me.tilt), -me.y - s * Math.cos(me.tilt));
   uni.uMe.value.set(me.x, me.y, top);

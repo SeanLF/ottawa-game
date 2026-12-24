@@ -1,4 +1,8 @@
+import { cn } from "cn";
+import type { CSSProperties } from "react";
 import type { PadKey } from "../controls";
+import { keyName } from "../controls/resolve.ts";
+import { useView } from "./view";
 
 export const glyph: Record<PadKey, [symbol: string, name: string]> = {
   Gamepad_FaceButton_Bottom: ["xmark.circle", "Cross"], Gamepad_FaceButton_Right: ["circle.circle", "Circle"],
@@ -8,17 +12,14 @@ export const glyph: Record<PadKey, [symbol: string, name: string]> = {
   Gamepad_LeftThumbstick: ["l.joystick.press.down", "Press the left stick"], Gamepad_Left2D: ["l.joystick", "Left stick"], Gamepad_Right2D: ["r.joystick", "Right stick"],
   Gamepad_DPad_Up: ["dpad.up.filled", "Up"], Gamepad_DPad_Down: ["dpad.down.filled", "Down"], Gamepad_DPad_Left: ["dpad.left.filled", "Left"], Touchpad: ["hand.tap", "Touchpad"],
 };
-export const symbol = (name: string, label = "") => {
-  const e = document.createElement("i");
-  e.className = "sf";
-  e.style.setProperty("--symbol", `url("/symbols/${name}.png")`);
-  if (label) { e.role = "img"; e.ariaLabel = label; } else e.ariaHidden = "true";
-  return e;
-};
-export const button = (key: PadKey) => symbol(...glyph[key]);
+export const isPadKey = (k: string): k is PadKey => Object.hasOwn(glyph, k);
+export const Sf = ({ name, label, className, ref }: { name: string; label?: string; className?: string; ref?: (e: HTMLElement | null) => void }) => (
+  <i ref={ref} className={cn("sf size-5", className)} style={{ "--symbol": `url("/symbols/${name}.png")` } as CSSProperties} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} />
+);
+export const PadGlyph = ({ k, className }: { k: PadKey; className?: string }) => <Sf name={glyph[k][0]} label={glyph[k][1]} className={className} />;
 const caps: Record<string, string> = { ArrowLeft: "←", ArrowUp: "↑", ArrowDown: "↓", ArrowRight: "→", ShiftLeft: "Shift", ShiftRight: "Shift", Escape: "Esc" };
-export const cap = (code: string) => {
-  const k = code.length > 1 ? code.split(":")[0] : code, e = document.createElement("kbd");
-  e.textContent = caps[k] ?? k.replace(/^Key/, "");
-  return e;
+export const cap = (k: string) => caps[keyName(k)] ?? keyName(k).replace(/^Key/, "");
+export const Cue = ({ action, className }: { action: string; className?: string }) => {
+  const source = useView("source"), k = useView("keys").find((c) => c.action === action)?.gamepad[0];
+  return source === "pad" && k ? <PadGlyph k={k} className={className} /> : null;
 };

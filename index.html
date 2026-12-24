@@ -5,48 +5,7 @@
 <meta name="viewport" content="width=device-width, viewport-fit=cover">
 <body>
 <canvas id="view"></canvas>
-<div id="ui">
-  <div id="top">
-    <div id="find" class="card" role="search">
-      <label><i class="sf" style="--symbol: url(/symbols/magnifyingglass.png)" aria-hidden="true"></i><input type="text" role="combobox" aria-label="Search streets and places" aria-autocomplete="list" aria-expanded="false" aria-controls="found" placeholder="Search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><kbd aria-hidden="true">/</kbd></label>
-      <ul id="found" role="listbox" aria-label="Streets and places"></ul>
-      <p id="none" role="status"></p>
-    </div>
-    <button id="ask" class="card round" aria-label="Controls" title="Controls (H)"><i class="sf" style="--symbol: url(/symbols/questionmark.png)" aria-hidden="true"></i></button>
-  </div>
-  <div id="bar">
-    <div id="when" class="card" role="group" aria-label="Which Ottawa">
-      <button value="0" aria-pressed="true" title="Ottawa today (T)">Today</button><button value="1" aria-pressed="false" title="Solarpunk Ottawa (T)">Solarpunk</button>
-    </div>
-    <span class="cue" data-cue="swap"></span>
-    <button id="north" class="card round"><i class="sf" style="--symbol: url(/symbols/location.north.fill.png)" aria-hidden="true"></i></button>
-    <p id="place" class="card"><b id="where"></b><span id="pace"></span></p>
-  </div>
-  <p id="hint" class="card" hidden></p>
-  <section id="map" data-size="small" aria-label="Map">
-    <div id="chart" data-size="small"></div>
-    <i class="sf cross" style="--symbol: url(/symbols/plus.png)" aria-hidden="true"></i>
-    <button id="back" hidden title="Back to me"><i class="sf" style="--symbol: url(/symbols/location.fill.png)" aria-hidden="true"></i>Back to me</button>
-    <span class="cue" data-cue="map"></span>
-    <button id="size" aria-label="Make the map large" title="Make the map large (M)" aria-expanded="false"><i class="sf out" style="--symbol: url(/symbols/arrow.up.left.and.arrow.down.right.png)" aria-hidden="true"></i><i class="sf in" style="--symbol: url(/symbols/arrow.down.right.and.arrow.up.left.png)" aria-hidden="true"></i></button>
-  </section>
-  <small id="credits">Heights: NRCan. Air photo: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA</small>
-  <dialog id="help" aria-label="Controls" tabindex="-1">
-    <header>
-      <div class="tabs" role="tablist" aria-label="Controls for">
-        <button role="tab" value="keyboard" id="tab-desk" aria-controls="desk"></button><button role="tab" value="pad" id="tab-stage" aria-controls="stage">Controller</button>
-      </div>
-      <button class="shut" aria-label="Close"><i class="sf" style="--symbol: url(/symbols/xmark.png)" aria-hidden="true"></i></button>
-    </header>
-    <ul id="desk" role="tabpanel" aria-labelledby="tab-desk"></ul>
-    <div id="stage" role="tabpanel" aria-labelledby="tab-stage">
-      <div class="above"></div><div class="west"></div>
-      <div id="photo"><img src="/pad/pad.webp" alt="" width="640" height="414"><svg id="lit" viewBox="0 0 1502 972" aria-hidden="true"></svg></div>
-      <div class="east"></div>
-      <svg id="leads" aria-hidden="true"></svg>
-    </div>
-  </dialog>
-</div>
+<div id="ui"></div>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
