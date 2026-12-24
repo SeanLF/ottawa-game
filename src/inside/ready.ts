@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { stage, type Work } from "../ahead";
+import { stage, type Work } from "./stage";
 
 export type { Work };
 export type Put = (o: THREE.Object3D) => Work;

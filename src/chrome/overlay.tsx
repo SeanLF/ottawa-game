@@ -29,8 +29,8 @@ const Tip = ({ says, action = "", side, children }: { says: string; action?: str
 const Loading = () => {
   const ready = useView("ready"), broken = useView("broken");
   return (
-    <div role="status" className={cn("pointer-events-none! absolute inset-x-0 top-(--horizon) flex -translate-y-[calc(100%+20px)] flex-col items-center gap-2 font-medium text-(--veil-ink) transition-[opacity,visibility] duration-200 ease-sheet", ready ? "invisible opacity-0" : "delay-300 starting:opacity-0")}>
-      {broken ? <>The city did not load<Button variant="pill" size="sm" onClick={() => location.reload()} className="pointer-events-auto text-foreground touch:h-10">Try again</Button></> : "Loading the streets"}
+    <div role="status" className={cn("pointer-events-none! absolute inset-x-0 top-(--horizon) flex -translate-y-[calc(100%+20px)] flex-col items-center gap-2 font-medium text-(--veil-ink) transition-[opacity,visibility] duration-200 ease-sheet", broken ? "" : ready ? "invisible opacity-0" : "delay-6000 starting:opacity-0")}>
+      {broken ? <>The city did not load<Button variant="pill" size="sm" onClick={() => location.reload()} className="pointer-events-auto text-foreground touch:h-10">Try again</Button></> : "Loading the city"}
     </div>
   );
 };
@@ -55,10 +55,10 @@ const Guide = ({ lesson }: { lesson: Lesson }) => {
 const Where = () => {
   const place = useView("place"), size = useView("map"), named = useView("named");
   return (
-    <p data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 flex h-auto! translate-y-[calc(-1*var(--h))] justify-end gap-2 px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot)", size === "large" && "hidden")}>
+    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 flex h-auto! translate-y-[calc(-1*var(--h))] justify-end gap-2 px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot)", size === "large" && "hidden")}>
       {named ? <b className="truncate font-semibold">{place}</b> : <Skeleton className="my-0.75 h-3 w-24 bg-white/70 motion-reduce:animate-none" />}
       <span ref={bind("pace")} className="shrink-0 tabular-nums" />
-    </p>
+    </div>
   );
 };
 const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {

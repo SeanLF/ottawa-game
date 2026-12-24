@@ -89,6 +89,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     lane: gates.lane,
     pass: (z: number) => { const now = gates.within(me.x, me.y, z); if (now !== undefined && now !== (me.indoors ?? null)) me.indoors = now; },
     porch: gates.porch,
+    close: (x: number, y: number): boolean => plan.doors.some((d) => Math.hypot(d.at[0] - x, d.at[1] - y) < sizes.eyes),
     nearest: (x: number, y: number): Lane => gates.all.reduce((a, b) => (Math.hypot(b.door.at[0] - x, b.door.at[1] - y) < Math.hypot(a.door.at[0] - x, a.door.at[1] - y) ? b : a)),
     inner: (l: Lane): Point => [...spotOf(l.door, 0, -l.door.run - 2.4)],
     before: (l: Lane): Point => [...spotOf(l.door, 0, -l.door.run - 0.9)],

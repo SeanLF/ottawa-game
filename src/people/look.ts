@@ -5,6 +5,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import "../season";
 import { me, uni } from "../core";
+import { company } from "../bodies";
 import { type Cyclist, riders } from "../riders";
 import { garage, packed, type Vehicle } from "../wheels";
 import { start } from "./motion";
@@ -46,7 +47,7 @@ const raw = async (urls: string[], turns: number[], across: number) => {
   return sheet(models.flatMap(({ scene }) => turns.map((turn) => ({ model: scene, turn }))), across);
 };
 const painted = async (ids: string[], paints: string[], turns: [turn: number, tilt: number][], across: number) => {
-  const models = await Promise.all(ids.map((id) => loader.loadAsync(`/models/rides/${id}.glb?${Math.random()}`)));
+  const models = await Promise.all(ids.map((id) => loader.loadAsync(`${id.startsWith("/") ? id : `/models/rides/${id}`}.glb?${Math.random()}`)));
   return sheet(models.flatMap(({ scene }, k) => {
     scene.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
@@ -64,7 +65,7 @@ const riding = async (cast: [bike: string, paint: string, who: number, crank: nu
   uni.uT.value += 1;
   crowd.begin();
   cast.forEach(([bike, paint, who, crank, down, helmet, shell, v = 0, bend = 0], k) => {
-    const slot = yard.slots.pop() ?? 0, r: Cyclist = { x: k * 6, y: 0, kind: list.findIndex((q) => q.id === bike), v, paint: new THREE.Color(paint), draw: slot, look: 0, move: { ...start(0, 0), crank, down, bend }, yard, rider: { who, slot: helmet ? yard.slots.pop() ?? -1 : -1, shape: list.findIndex((q) => q.id === `helmet-${helmet}`), shell: packed(new THREE.Color(shell || "#fff")) } };
+    const slot = yard.slots.pop() ?? 0, r: Cyclist = { x: k * 6, y: 0, kind: list.findIndex((q) => q.id === bike), v, paint: new THREE.Color(paint), draw: slot, look: 0, move: { ...start(0, 0), crank, down, bend }, yard, rider: { who, own: k, slot: helmet ? yard.slots.pop() ?? -1 : -1, shape: list.findIndex((q) => q.id === `helmet-${helmet}`), shell: packed(new THREE.Color(shell || "#fff")) } };
     me.x = r.x; me.y = 0;
     crowd.tip(r, place.makeTranslation(r.x, 0, 0));
     yard.cars.setGeometryIdAt(slot, yard.shapeAt[r.kind * 2 + (lift > 30 ? 1 : 0)]).setMatrixAt(slot, place);
@@ -84,5 +85,24 @@ const riding = async (cast: [bike: string, paint: string, who: number, crank: nu
   });
   return [`${renderer.info.render.calls} calls`];
 };
-Object.assign(window, { looks: { raw, painted, riding } });
+const folk = async (who: number[], turns: [turn: number, tilt: number, high?: number, fov?: number][], across: number, act = "stand", at = 0) => {
+  const scene = stage(), { list, begin, put } = await company(scene);
+  while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < list.length * 3) await new Promise((r) => { setTimeout(r, 100); });
+  Object.assign(me, { lift: 0, y: 0 });
+  uni.uT.value += 1;
+  begin();
+  who.forEach((k, q) => { me.x = q * 6; const [first, count] = list[k].acts[act]; put(k, q * 6, 0, 0, -Math.PI / 2, 1, [first, count, 0, at]); });
+  const shots = who.flatMap((_, q) => turns.map((t) => [q, ...t] as const)), rows = Math.ceil(shots.length / across), w = innerWidth / across, h = innerHeight / rows;
+  renderer.setScissorTest(true);
+  shots.forEach(([q, turn, tilt, high = 0.93, fov = 24], k) => {
+    const camera = new THREE.PerspectiveCamera(fov, w / h, 0.05, 6.5), far = 4.9, spot = [(k % across) * w, innerHeight - (Math.floor(k / across) + 1) * h, w, h] as const;
+    camera.position.set(q * 6 + Math.sin(turn) * far * Math.cos(tilt), high + Math.sin(tilt) * far, Math.cos(turn) * far * Math.cos(tilt));
+    camera.lookAt(q * 6, high, 0);
+    renderer.setViewport(...spot);
+    renderer.setScissor(...spot);
+    renderer.render(scene, camera);
+  });
+  return who.map((k) => `${k} ${list[k].id}`);
+};
+Object.assign(window, { looks: { raw, painted, riding, folk } });
 document.body.dataset.ready = "1";
