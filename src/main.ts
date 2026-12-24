@@ -59,7 +59,7 @@ json<{ decks: Deck[] }>("/bridges").then((l) => {
 });
 let roads: Named[] = [];
 json<Named[]>("/names").then((l) => { roads = l; });
-const [marks, kinds] = await Promise.all([landmarks(scene), json<Record<string, number>>("/kinds")]), walls = await faces(scene);
+const [marks, kinds, walls] = await Promise.all([landmarks(scene), json<Record<string, number>>("/kinds"), faces(scene)]);
 
 let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
