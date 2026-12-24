@@ -5,7 +5,7 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { meshopt } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier as S } from "meshoptimizer";
 
-const [src, out] = process.argv.slice(2), index = JSON.parse(readFileSync(`${src}/index.json`)), LEVELS = [["near", 1500, 0.004], ["far", 150, 0.05]];
+const [src, out] = process.argv.slice(2), index = JSON.parse(readFileSync(`${src}/index.json`)), LEVELS = [["near", 1700, 0.003], ["far", 170, 0.04]];
 await Promise.all([MeshoptEncoder.ready, S.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder }), doc = new Document().setLogger(new Logger(Logger.Verbosity.WARN)), buffer = doc.createBuffer(), scene = doc.createScene(), say = [];
 const slim = (tri, at, look, goal, error) => {
