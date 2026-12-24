@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { contact } from "./contact";
 import { fill, hall, type Piece, type Put } from "./furnish";
 import type { Plan } from "./plan";
+import { beside, panels } from "./sides";
 import type { Put as Lay, Work } from "./ready";
 
 const NEAR = 55, OTHER = 26, CELL = 4, EACH = 3;
@@ -35,7 +36,8 @@ export const things = function* (list: Piece[], plan: Plan, bring: Lay, ready: (
   };
   for (const s of plan.stories) {
     for (const [k, r] of s.rooms.entries()) { for (const p of fill(r, s.floor, list, k + 1 + s.level * 400)) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]); yield "more"; }
-    for (const p of hall(s, list, plan)) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]);
+    const edge = beside(s, panels(s, plan));
+    for (const p of [...edge, ...hall(s, list, plan).filter((p) => edge.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > q.r + p.r + 1.1))]) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]);
     yield "more";
   }
   for (const p of [...kinds.values()].flat()) for (const i of [-CELL, 0, CELL]) for (const j of [-CELL, 0, CELL]) { const k = key(p.x + i, p.y + j), had = cells.get(k); if (had) had.push(p); else cells.set(k, [p]); }

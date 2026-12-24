@@ -10,14 +10,16 @@ const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
 };
 const into = (r: Room, [ax, ay, bx, by]: Segment): Point => {
   const l = Math.hypot(bx - ax, by - ay) || 1, n: Point = [-(by - ay) / l, (bx - ax) / l], mx = (ax + bx) / 2, my = (ay + by) / 2;
-  return on(r.floor, mx + n[0] * 0.3, my + n[1] * 0.3) ? n : [-n[0], -n[1]];
+  const depth = (side: number) => [0.3, 0.8, 1.5, 2.5].filter((d) => on(r.floor, mx + n[0] * d * side, my + n[1] * d * side)).length;
+  return depth(1) >= depth(-1) ? n : [-n[0], -n[1]];
 };
-const AISLE = 1.15, DOOR = 1.9;
+const AISLE = 1.15, DOOR = 1.9, LOW = 1.3, LIKE: Record<string, string> = { ticket: "service", information: "service", music: "home", "": "beauty" };
 
 export const fill = (r: Room, z: number, pieces: Piece[], seed: number): Put[] => {
-  const chance = lots(seed * 7919 + 13), fits = pieces.filter((p) => (p.for.includes(r.group) || (r.group === "tech" && p.id === "shelf_goods")) && (p.id !== "shelf_books" || /book|stationery|library/.test(r.kind))), out: Put[] = [];
+  const chance = lots(seed * 7919 + 13), group = r.group === "other" || r.group === "shop" ? (LIKE[r.kind] ?? "home") : r.group, fits = pieces.filter((p) => (p.for.includes(group) || (r.group === "tech" && p.id === "shelf_goods")) && (p.id !== "shelf_books" || /book|stationery|library|music/.test(r.kind))), out: Put[] = [];
   if (r.shut || !r.door || !fits.length) return out;
-  const pick = (how: Piece["against"]) => { const l = fits.filter((p) => p.against === how); return l.length ? l[Math.floor(chance() * l.length)] : null; };
+  const window = fits.some((p) => p.against === "front") ? null : fits.filter((p) => p.against === "middle" && p.size[1] < LOW && p.id !== "till");
+  const pick = (how: Piece["against"]) => { if (how === "front" && window) return window.length ? window[Math.floor(chance() * window.length)] : null; const l = fits.filter((p) => p.against === how); return l.length ? l[Math.floor(chance() * l.length)] : null; };
   const gate = r.door, open = (x: number, y: number, half: number) => near(gate, x, y) > DOOR + half * 0.6;
   const apart = (x: number, y: number, r2: number, gap: number) => out.every((o) => Math.hypot(o.x - x, o.y - y) > o.r + r2 + gap);
   const put = (p: Piece, x: number, y: number, turn: number) => out.push({ id: p.id, x, y, z, turn, r: Math.min(0.75, Math.max(p.size[0], p.size[2]) / 2), w: p.size[0], d: p.size[2] });
@@ -43,8 +45,8 @@ export const fill = (r: Room, z: number, pieces: Piece[], seed: number): Put[] =
   }
   const mid: Point = [(gate[0] + gate[2]) / 2, (gate[1] + gate[3]) / 2], n = into(r, gate), ux = -n[1], uy = n[0], till = fits.find((p) => p.id === "till");
   let paid = !till;
-  for (let a = 3.2; a < 60; a += 2.7) for (let b = -30; b <= 30; b += 2.9) {
-    const x = mid[0] + n[0] * a + ux * b, y = mid[1] + n[1] * a + uy * b;
+  for (let a = 3.2; a < 60; a += 2.7) for (let row = -10; row <= 10; row += 1) {
+    const b = row * 2.9, x = mid[0] + n[0] * a + ux * b, y = mid[1] + n[1] * a + uy * b;
     if (!inside(x, y) || [...r.solid, ...r.glass].some((w) => near(w, x, y) < AISLE + 0.75)) continue;
     const p = !paid && a > 5 && Math.abs(b) < 6 ? till : pick("middle");
     if (!p || (p.id === "till" && paid) || chance() < 0.12) continue;
@@ -53,6 +55,19 @@ export const fill = (r: Room, z: number, pieces: Piece[], seed: number): Put[] =
     if (p.id === "till") paid = true;
     put(p, x, y, Math.atan2(-n[1], -n[0]) + (Math.floor(chance() * 2) * Math.PI) / 2);
   }
+  const squeeze = (p: Piece): boolean => {
+    const half = Math.max(p.size[0], p.size[2]) / 2;
+    for (let a = 2.4; a < 40; a += 0.5) for (const b of [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, 3.6, -3.6, 5, -5]) {
+      const x = mid[0] + n[0] * a + ux * b, y = mid[1] + n[1] * a + uy * b;
+      if (!inside(x, y) || [...r.solid, ...r.glass].some((w) => near(w, x, y) < half + 0.25) || !open(x, y, half) || !apart(x, y, Math.min(0.75, half), 0.55)) continue;
+      put(p, x, y, Math.atan2(-n[1], -n[0]));
+      return true;
+    }
+    return false;
+  };
+  if (till && !paid) squeeze(till);
+  const middle = fits.filter((p) => p.against === "middle" && p.id !== "till").sort((a, b) => Math.max(a.size[0], a.size[2]) - Math.max(b.size[0], b.size[2]));
+  if (!out.some((o) => middle.some((p) => p.id === o.id))) for (let k = 0; k < 3; k += 1) if (!middle.slice(k % 2).some(squeeze)) break;
   return out;
 };
 
