@@ -63,9 +63,9 @@ const deck: z.ZodType<Deck> = z.object({
 }).refine((d) => d.t.length % 3 === 0 && d.t.every((k) => k < d.v.length / 4) && d.v.length % 4 === 0, "a triangle has a corner that does not exist");
 const plate = z.object({ outer: z.array(point), holes: z.array(z.array(point)) }), plates = z.array(plate), segments = z.array(segment);
 const indoor: z.ZodType<Plan> = z.looseObject({
-  name: text, half: number, outline: z.array(z.array(point)), doors: z.array(z.looseObject({ at: point, out: point, level: number, street: number, to: text })),
+  name: text, half: number, outline: z.array(z.array(point)), doors: z.array(z.looseObject({ at: point, out: point, level: number, street: number, to: text, half: number.positive(), run: number.positive() })),
   ramps: z.array(z.looseObject({ levels: point, low: point, high: point })), look: z.looseObject({ floor: text, floorTile: number, ceiling: text, bulkhead: text }),
-  stories: z.array(z.looseObject({ level: number, floor: number, ceiling: number, plates, over: plates, holes: plates, walls: segments, rails: segments, ways: z.array(z.array(number)), rooms: z.array(z.looseObject({ name: text, kind: text, group: text, area: number, floor: plates, solid: segments, glass: segments, front: segments, door: segment.nullable(), shut: z.boolean() })) })),
+  stories: z.array(z.looseObject({ level: number, floor: number, ceiling: number, plates, over: plates, holes: plates, walls: segments, rails: segments, ways: z.array(z.array(number)), rooms: z.array(z.looseObject({ name: text, kind: text, group: text, area: number, at: point, floor: plates, solid: segments, glass: segments, front: segments, door: segment.nullable(), shut: z.boolean() })) })),
 });
 const machine: z.ZodType<Machine> = z.looseObject({ id: text, paints: z.boolean(), long: number.positive(), wide: number.positive(), tall: number.positive(), front: number, rear: number, lamps: z.array(z.tuple([number, number, number])).optional() });
 const kind: z.ZodType<Kind> = z.looseObject({ id: text, bones: z.int().positive(), frames: z.int().positive(), acts: z.record(text, segment), tall: number.positive() });
