@@ -66,6 +66,19 @@ const kind: z.ZodType<Kind> = z.looseObject({ id: text, bones: z.int().positive(
 const mark: z.ZodType<Mark & Landmark> = z.looseObject({ name: text, file: text, x: number, y: number, z: number, turn: number, own: z.array(z.int()), r: number, mx: number, my: number });
 const weather: z.ZodType<Live | null> = z.looseObject({ snowing: number, rain: number, mist: number, cloud: number, depth: number, says: text.nullable(), degrees: number.nullable(), wind: number, from: number }).nullable();
 
+const city = z.union([z.literal(0), z.literal(1), z.literal(2)]), pair = z.tuple([number, number]), thing = z.tuple([z.int().min(0), number, number, number, z.int().min(0)], z.unknown());
+const furniture = z.looseObject({
+  pack: z.string().regex(/^furniture-[0-9a-f]{8}\.glb$/),
+  signals: z.object({ poles: z.array(z.tuple([number, number, z.int().min(0).max(2)], number)), beams: z.array(z.tuple([z.int().min(0), number, number])), heads: z.array(z.tuple([z.int().min(0), number, number, number, number, z.int().min(0), flag, flag])) }),
+  kinds: z.array(z.looseObject({ name: text, city, see: number, near: number, looks: z.array(z.looseObject({ parts: z.array(z.tuple([text], number)).min(1) })).min(1), solid: z.array(z.tuple([number, number, number])), months: z.tuple([z.int().min(1).max(12), z.int().min(1).max(12)]).optional(), size: pair.optional(), wear: pair.optional() })),
+  rows: z.record(z.string().regex(/^-?\d+,-?\d+$/), z.array(thing)),
+}).superRefine((f, say) => {
+  const lost = [...f.signals.beams, ...f.signals.heads].filter(([pole]) => pole >= f.signals.poles.length).length, unknown = Object.values(f.rows).flat().filter(([k]) => k >= f.kinds.length).length;
+  const away = Object.entries(f.rows).flatMap(([key, list]) => list.filter(([, x, y]) => `${Math.floor(x / 128)},${Math.floor(y / 128)}` !== key)).length;
+  if (lost) say.addIssue({ code: "custom", message: `${lost} lamps hang on a pole that does not exist` });
+  if (unknown) say.addIssue({ code: "custom", message: `${unknown} things are of a kind that does not exist` });
+  if (away) say.addIssue({ code: "custom", message: `${away} things are listed in the wrong block` });
+}) satisfies z.ZodType<unknown>;
 const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/tile\/-?\d+\/-?\d+$/, tile],
   [/^\/drives$/, drives],
@@ -81,6 +94,7 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/models\/rides\/(index|machines)\.json$/, z.array(machine).min(1)],
   [/^\/models\/folk\/(index|riders)\.json$/, z.array(kind).min(1)],
   [/^\/models\/shop\/index\.json$/, z.array(z.looseObject({ id: text, file: text, size: z.tuple([number, number, number]), against: z.enum(["wall", "middle", "front"]), for: z.array(text) })) satisfies z.ZodType<Piece[]>],
+  [/^\/models\/kit\/furniture\.json$/, furniture],
   [/^\/models\/addresses\.json$/, z.array(z.tuple([text, z.array(z.union([text, number])).refine((l) => l.length % 3 === 0, "not number, x and y")]))],
 ];
 export const faults = (path: string, answer: unknown): string[] | null => {
