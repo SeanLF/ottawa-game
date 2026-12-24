@@ -26,7 +26,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const BESIDE = 45, SIGHT = 260, SAME = 80, LOFTY = 14, JUST = 12, PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, SINK = 14, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
 export type Player = ReturnType<typeof player>;
 export const player = ({ blocks, land, camera, mall, rides, decks, people, street, walks, far, ready, fade }: Ways) => {
-  const { at, height, solid, roof, above, posts, clearSpot } = land;
+  const { at, coming, height, solid, roof, above, posts, clearSpot } = land;
   const m: Motion = parked(me.look), view = rig(camera), near: number[] = [], sides: Edges = {};
   let trip: Trip | null = null, eye: number | null = null, boost = 0, pace = rows.walk.cruise, vx = 0, vy = 0, slide = 0, hop = 0, leap = 0, within = 0, afloat = 0, fall = 0, wrote = me.look, quiet = 0, counted = 0, hit = 0, low = 0, zoom = 50, wanted = 50, left: Left | null = null, planted: [number, number] | null = [me.x, me.y];
   let walls: (Edges | undefined)[] = [], stems: Post[] = [], boxes: Box[] = [], folk: { x: number; y: number }[] = [];
@@ -200,7 +200,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, stree
   const free = (a: number, b: number, room: Inside | null, climb: number): boolean => {
     if (mall()?.lane(a, b, (eye ?? 0) + me.lift)) return true;
     if (room) return room.ground(a, b, eye ?? 0) !== null;
-    if (!at(a, b)) return false;
+    if (coming(a, b)) return false;
     const ride = riding();
     if (me.lift < (ride ? rows[ride].leap : 1) && barred() && drowned(a, b) && !drowned(me.x, me.y)) return false;
     return !(roof(a + 0.5, b) > me.lift + climb || roof(a - 0.5, b) > me.lift + climb || roof(a, b + 0.5) > me.lift + climb || roof(a, b - 0.5) > me.lift + climb) || roof(me.x, me.y) > me.lift;

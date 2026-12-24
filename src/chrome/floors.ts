@@ -1,4 +1,4 @@
-import type { FilterSpecification, LayerSpecification, Map as Chart, Marker } from "maplibre-gl";
+import type { FilterSpecification, GeoJSONSource, LayerSpecification, Map as Chart, Marker } from "maplibre-gl";
 import type { World } from "../chrome";
 import { toLngLat, toLocal } from "../frame";
 import { covers, drawing } from "../inside/drawing";
@@ -54,6 +54,7 @@ export const floors = (map: Chart, world: World, mark: Marker) => {
     step: (dt: number, following: boolean): void => {
       const now = me.indoors ?? null, inn = world.mall();
       if (!plan) { if (inn) begin(inn.plan); return; }
+      if (inn && inn.plan !== plan) { plan = inn.plan; map.getSource<GeoJSONSource>("mall")?.setData(drawing(plan, toLngLat)); }
       since += dt;
       if (now !== mine) { if ((now === null) !== (mine === null)) since = 0; mine = now; asked = null; }
       else if (see("floor") !== shown) asked = see("floor");
