@@ -9,7 +9,7 @@ import { nodded } from "./knock.ts";
 import { soft, tinted } from "./parts";
 import { away, type Loose, loose } from "./runaway.ts";
 
-const R = 0.148, TYRE = 0.168, PAD = 0.18, WOOD = 0xb07a42, RUBBER = 0x1d1f20, METAL = 0x3c4a46, GRIP = 0x23302b, CORAL = 0xe0703f, BLEND = 0.1, REBOUND = 3;
+const R = 0.148, TYRE = 0.168, PAD = 0.18, WOOD = 0xb07a42, RUBBER = 0x1d1f20, METAL = 0x3c4a46, GRIP = 0x23302b, CORAL = 0xe0703f, BLEND = 0.1, REBOUND = 6.5;
 const wheel = (): THREE.BufferGeometry => {
   const h = TYRE / 2, tread = [[0, 0.062], [-h * 0.5, 0.062], [-h * 0.82, 0.075], [-h, 0.1], [-h, 0.126], [-h * 0.8, 0.142], [-h * 0.46, R], [-h * 0.42, R - 0.006], [-h * 0.36, R], [h * 0.36, R], [h * 0.42, R - 0.006], [h * 0.46, R], [h * 0.8, 0.142], [h, 0.126], [h, 0.1], [h * 0.82, 0.075], [h * 0.5, 0.062], [0, 0.062]].map(([y, r]) => new THREE.Vector2(r, y));
   const parts = [tinted(new THREE.LatheGeometry(tread, 40), RUBBER), tinted(new THREE.CylinderGeometry(0.074, 0.074, TYRE * 0.7, 28), CORAL), tinted(new THREE.CylinderGeometry(0.026, 0.026, TYRE * 0.98, 16), METAL)];

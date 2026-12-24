@@ -26,7 +26,7 @@ interface More { lift?: number; face?: number; tilt?: number; seen?: boolean; th
 interface Ways { blocks: Map<string, Block>; land: Terrain; camera: THREE.PerspectiveCamera; mall: () => Inside | null; rides: () => Iterable<Box>; decks: readonly Deck[]; people: () => Iterable<{ x: number; y: number }>; kerb: (x: number, y: number) => Kerb | null; walks: Promise<number[][]>; far: (x: number, y: number) => number | null; ready: (x: number, y: number) => boolean; fade: Fade }
 interface Left { x: number; y: number; eye: number; lift: number; face: number; look: number; tilt: number }
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const BESIDE = 45, SIGHT = 260, SAME = 80, LOFTY = 14, JUST = 12, PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, SINK = 14, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
+const NOSE = 0.35, BESIDE = 45, SIGHT = 260, SAME = 80, LOFTY = 14, JUST = 12, PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, SINK = 14, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
 export type Player = ReturnType<typeof player>;
 export const player = ({ blocks, land, camera, mall, rides, decks, people, kerb, walks, far, ready, fade }: Ways) => {
   const { at, coming, height, solid, roof, above, posts, clearSpot } = land;
@@ -164,12 +164,12 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, kerb,
     if (room) room.carry(dt, eye);
     const tall = eye + EYES + me.lift - low;
     [me.x, me.y] = clearOf(walls, me.x, me.y, tall, room ? 0.42 : 0.7);
-    if (ride) { const nose = rows[ride].long * 0.7, nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = clearOf(walls, nx, ny, tall, 0.5); me.x += cx - nx; me.y += cy - ny; }
+    if (ride) { const nose = Math.max(0, rows[ride].long - NOSE), nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = clearOf(walls, nx, ny, tall, NOSE); me.x += cx - nx; me.y += cy - ny; }
     if (room) [me.x, me.y] = offPosts(room.posts(me.x, me.y, eye), me.x, me.y, 0.25);
     else if (me.lift < 3.5) {
       [me.x, me.y] = offPosts(stems, me.x, me.y);
       if (me.lift < 1.6) [me.x, me.y] = offBoxes(boxes, me.x, me.y);
-      if (me.lift < 1.6 && ride) { const nose = rows[ride].long, nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = offBoxes(boxes, nx, ny); me.x += cx - nx; me.y += cy - ny; }
+      if (me.lift < 1.6 && ride) { const nose = Math.max(0, rows[ride].long - NOSE), nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = offBoxes(boxes, nx, ny); me.x += cx - nx; me.y += cy - ny; }
     }
     if (!room) yielding(x, y);
     within = !room && me.lift < 3 && !trip && !left && solid(me.x, me.y) && roof(me.x, me.y) > me.lift ? within + dt : 0;
