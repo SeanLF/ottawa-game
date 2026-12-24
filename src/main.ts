@@ -1,5 +1,6 @@
 // @ts-nocheck
 import * as THREE from "three";
+import { listen } from "./news";
 import { farFrom, worth } from "./reach";
 import { around, clearOf, offBoxes, offPosts } from "./room";
 import { drain, lifts, ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, REACH, still, sunWay, uni, fresh } from "./core";
@@ -338,7 +339,7 @@ canvas.addEventListener("pointerleave", () => { pointer = null; });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); const k = -Math.sign(e.deltaY) * Math.min(30, Math.abs(e.deltaY)) * 0.06 * (1 + me.lift / 12); stride(k); }, { passive: false });
 const save = () => { if (!still) sessionStorage.setItem("me", JSON.stringify(me)); };
 if (!still) {
-  new EventSource("/news").addEventListener("fresh", () => location.reload());
+  listen(() => new EventSource("/news"), () => location.reload(), setTimeout);
   addEventListener("pagehide", save);
 }
 addEventListener("pagehide", () => { renderer.setAnimationLoop(null); for (const [k, t] of [...tiles]) drop(k, t); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); canvas.width = canvas.height = 1; });
