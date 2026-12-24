@@ -64,7 +64,7 @@ export const banks = (scene: THREE.Scene, land: Terrain, net: Net, feet: number[
         if (!h) { open2 = false; return; }
         const o = at.length / 3, fat = 0.62 + h * 0.5;
         SHAPE.forEach(([v, up], q) => {
-          const wob = (noise(p.x * 0.45 + q * 17, p.y * 0.45) - 0.5) * 0.3, lift = up * h * (1 + (noise(p.x * 0.6 + q * 41, p.y * 0.6) - 0.5) * 0.24), out = d + (v * fat) - 0.18 + (up ? wob : wob * 0.6), x = p.x + nx * out, y = p.y + ny * out;
+          const wob = (noise(p.x * 0.45 + q * 17, p.y * 0.45) - 0.5) * 0.3, lift = up * h * (1 + (noise(p.x * 0.6 + q * 41, p.y * 0.6) - 1) * 0.24), out = d + (v * fat) - 0.18 + (up ? wob : wob * 0.6), x = p.x + nx * out, y = p.y + ny * out;
           at.push(x, (land.height(x, y) ?? 0) + (up ? lift : -0.09), -y);
           heap.push(up * Math.min(1, h / 0.5), 1 - q / 5 * 0.8);
         });
