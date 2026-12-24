@@ -5,7 +5,9 @@ REACH=2900; REPO=ROOT.parents[1]; FILE=HERE/"cache/st1_drives.json"; SPEED={"mot
 TURNS={"left":1,"through":2,"right":4}
 RANK={"motorway":5,"motorway_link":4,"trunk":5,"trunk_link":4,"primary":4,"primary_link":3,"secondary":3,"secondary_link":2,"tertiary":2,"tertiary_link":1,"unclassified":1,"residential":1,"living_street":0}
 @functools.lru_cache(1)
-def drives(): return FILE.read_bytes()
+def drives():
+    import bridges
+    d=json.loads(FILE.read_bytes()); d["ways"]=bridges.boarded(d["ways"],json.loads(bridges.spans())["decks"]); return json.dumps(d,separators=(",",":")).encode()
 def tidy(p,tol=.12): return [round(float(v),1) for v in shapely.get_coordinates(shapely.simplify(shapely.LineString(p),tol)).ravel()]
 def line(p,off,a,b):
     s=p["s"]; t=np.unique(np.r_[a,s[(s>a)&(s<b)],b]); v=lambda q: np.interp(t,s,q); return np.c_[v(p["at"][:,0]),v(p["at"][:,1])]+np.c_[v(p["normal"][:,0]),v(p["normal"][:,1])]*v(off)[:,None]

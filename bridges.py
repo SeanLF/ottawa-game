@@ -210,6 +210,21 @@ def piers(q,c,mine,L,Lt,frames,every=28.,least=4.):
                 top_=float(at(c,p[None])[0]); low=float(soil.standing(p[None])[0])
                 if top_-low>least and all(np.hypot(*(p-o[:2]))>12 for o in out): out.append(np.round([*p,*e,w,top_,low,0],2).tolist())
     return out
+def ridden(line,decks,room,least):
+    on=[]; way=lambda l: np.subtract(l.coords[-1],l.coords[0])/max(1e-6,np.hypot(*np.subtract(l.coords[-1],l.coords[0])))
+    for d in decks:
+        part=line.intersection(shapely.Polygon([v[:2] for v in d["rings"][0]],[[v[:2] for v in h] for h in d["rings"][1:]]))
+        for r in d["roads"] if not part.is_empty else []:
+            if not r["lanes"]: continue
+            axis=shapely.LineString([v[:2] for v in r["line"]]); both=part.intersection(axis.buffer(room,cap_style="flat"))
+            for p in getattr(both,"geoms",[both]):
+                if p.geom_type=="LineString" and p.length>1: near=shapely.ops.substring(axis,*sorted(axis.project(shapely.Point(p.coords[k])) for k in(0,-1))); near.geom_type=="LineString" and abs(way(near)@way(p))>.94 and on.append(p)
+    return on if on and shapely.union_all(on).length>min(least,.8*line.length) else []
+def boarded(ways,decks):
+    T=shapely.STRtree([shapely.box(*shapely.LineString([v[:2] for v in d["rings"][0]]).bounds) for d in decks]); out=[]
+    for w in ways:
+        line=shapely.LineString(np.reshape(w[9:],(-1,2))); near=[decks[k] for k in T.query(line,predicate="intersects")] if not w[7] else []; out.append([*w[:7],1,*w[8:]] if near and ridden(line,near,3.,12.) else w)
+    return out
 @functools.lru_cache(1)
 def cover():
     B=json.loads(spans())["decks"]; G=[shapely.Polygon([p[:2] for p in b["rings"][0]],[[p[:2] for p in r] for r in b["rings"][1:]]) for b in B]; return B,G,shapely.STRtree(G)

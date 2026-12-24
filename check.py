@@ -198,7 +198,7 @@ def streets(c):
     for l,t in c.roads:
         up=t.get("bridge") not in(None,"no"); p=along(l,1.)
         if len(p)<3: continue
-        g=c.height(p); d=c.deck(p,c.tree.query(l,predicate="intersects")); z=np.where(np.isnan(d)|(not up)&(abs(d-g)>1.5),g,d); hop=abs(np.diff(z)); bad=np.flatnonzero(hop>.15); step+=rows(p[bad],hop[bad],t.get("name","-"))
+        near=c.tree.query(l,predicate="intersects"); g=c.height(p); d=c.deck(p,near); rides=np.full(len(p),up); part=[] if up else bridges.ridden(l,[c.decks[k] for k in near],.7,4.); rides|=shapely.distance(shapely.points(p),shapely.union_all(part))<.6 if part else False; z=np.where(np.isnan(d)|~rides&(abs(d-g)>1.5),g,d); hop=abs(np.diff(z)); bad=np.flatnonzero(hop>.15); step+=rows(p[bad],hop[bad],t.get("name","-"))
         if not up and l.length>12: r=abs(z-gaussian_filter1d(z,8,mode="nearest")); k=int(np.nanargmax(np.nan_to_num(r))); bump+=[(float(r[k]),*p[k],t.get("name","-"))] if r[k]>.3 else []
     return {"road.step":step,"road.bump":bump}
 def worst(found,many=10,apart=20.):
