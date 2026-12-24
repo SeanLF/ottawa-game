@@ -4,7 +4,7 @@ import { JSONUIProvider, Renderer } from "@json-render/react";
 import { type RefObject, useEffect, useRef } from "react";
 import { z } from "zod";
 import { input } from "../controls";
-import { seasons, sunAt } from "../light";
+import { sunAt } from "../light";
 import { shape, type State, world as record } from "../world";
 import { catalog } from "./catalog";
 import { change, type Field, fieldsOf } from "./fields.ts";
@@ -19,7 +19,7 @@ const control = (f: Field) => {
   const bound = { $bindState: f.path };
   if (f.kind === "choice") return { type: "ToggleGroup", props: { items: f.options, type: "single", value: bound } };
   if (f.kind === "toggle") return { type: "Switch", props: { label: f.says, name: f.path, checked: bound, checks: null, validateOn: null } };
-  return { type: "Slider", props: { label: f.says, min: f.low, max: f.high, step: f.step, value: bound, day: f.path === "/hour" ? { $computed: "daylight", args: { season: { $state: "/season" } } } : null } };
+  return { type: "Slider", props: { label: f.says, min: f.low, max: f.high, step: f.step, value: bound, day: f.path === "/hour" ? { $computed: "daylight", args: { month: { $state: "/month" } } } : null } };
 };
 const panel = (other: State["style"]) => {
   const fields = fieldsOf(schema, words, [...waiting, `/layers/${other}`]), rows = Object.entries(Object.groupBy(fields, (f) => f.kind === "toggle" ? f.path.slice(0, f.path.lastIndexOf("/")) : f.path));
@@ -33,8 +33,8 @@ const panel = (other: State["style"]) => {
   return { fields, spec };
 };
 const today = panel("solarpunk"), solarpunk = panel("today");
-const functions = { daylight: ({ season }: Record<string, unknown>) => {
-  const at = seasons.find((s) => s === season), up = at ? Array.from({ length: 97 }, (_, k) => k / 4).filter((h) => sunAt(at, h).altitude > 0) : [];
+const functions = { daylight: ({ month }: Record<string, unknown>) => {
+  const up = Array.from({ length: 97 }, (_, k) => k / 4).filter((h) => sunAt(Number(month), h).altitude > 0);
   return [up[0] ?? 0, up[up.length - 1] ?? 0];
 } };
 const store = createStoreAdapter({ getSnapshot: record.get, setSnapshot: (next) => record.set(next as State), subscribe: record.on });

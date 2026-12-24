@@ -16,3 +16,21 @@ vec3 eye = vec3(uMe.x, uMe.z, -uMe.y); p = mod(p - eye, ${BOX}.0) - ${BOX / 2}.0
   scene.add(m);
   return (amount: number, pixels: number) => { much.value = amount; m.visible = amount > 0.01; (m.material as THREE.ShaderMaterial).uniforms.scale.value = pixels; };
 };
+
+const DROPS = 2600, NEAR = 22, LONG = 0.42, FAST = 8.5;
+export const rainfall = (scene: THREE.Scene) => {
+  const g = new THREE.BufferGeometry(), at = new Float32Array(DROPS * 6), end = new Float32Array(DROPS * 2);
+  for (let k = 0; k < DROPS; k += 1) { const p = [Math.random(), Math.random(), Math.random()]; at.set([...p, ...p], k * 6); end.set([0, 1], k * 2); }
+  g.setAttribute("position", new THREE.BufferAttribute(at, 3));
+  g.setAttribute("end", new THREE.BufferAttribute(end, 1));
+  const much = { value: 0 }, m = new THREE.LineSegments(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: uni.uT, uMe: uni.uMe, uNight: uni.uNight, much },
+    vertexShader: `uniform float uT; uniform vec3 uMe; uniform float much; attribute float end; varying float a;
+void main() { float own = fract(position.x * 71.3 + position.z * 13.7); vec3 p = position * ${NEAR}.0; p.y -= uT * ${FAST.toFixed(1)} * (0.85 + 0.3 * own); p.x += uT * 0.9; vec3 eye = vec3(uMe.x, uMe.z, -uMe.y); p = mod(p - eye, ${NEAR}.0) - ${NEAR / 2}.0 + eye; vec4 v0 = viewMatrix * vec4(p, 1.0); p.y += end * ${LONG}; p.x -= end * ${(LONG * 0.1).toFixed(3)};
+a = step(own, much) * smoothstep(0.5, 1.6, -v0.z) * (1.0 - smoothstep(7.0, 10.5, -v0.z)) * (1.0 - 0.6 * end); gl_Position = a > 0.0 ? projectionMatrix * viewMatrix * vec4(p, 1.0) : vec4(2.0, 2.0, 2.0, 1.0); }`,
+    fragmentShader: "uniform float uNight; varying float a; void main() { gl_FragColor = vec4(vec3(mix(0.82, 0.5, uNight)), a * 0.34); }" }));
+  m.frustumCulled = false;
+  m.renderOrder = 20;
+  m.visible = false;
+  scene.add(m);
+  return (amount: number) => { much.value = 0.25 + amount * 0.75; m.visible = amount > 0.01; };
+};
