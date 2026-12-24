@@ -26,13 +26,18 @@ test("B brings the map back only with the map layer on", () => {
   assert.deepEqual(on(resolve(sets, "base", ["map"]), "KeyB"), ["home"]);
 });
 test("the sheet leaves only its own actions, also over the map", () => {
-  assert.deepEqual(resolve(sets, "base", ["map", "sheet"]).map((c) => c.action), ["help", "close"]);
+  assert.deepEqual(resolve(sets, "base", ["map", "sheet"]).map((c) => c.action), ["help", "close", "world"]);
 });
 test("the player's own key wins over a layer and over the base", () => {
   const own = { swap: { keyboard: ["KeyB"] } }, map = resolve(sets, "base", ["map"], own);
   assert.deepEqual(on(map, "KeyB"), ["swap"]);
   assert.deepEqual(on(map, "KeyT"), []);
   assert.deepEqual(on(resolve(sets, "base", [], { swap: { keyboard: ["KeyM"] } }), "KeyM"), ["swap"]);
+});
+test("a pad button that steers in a layer is taken from the base", () => {
+  const world = resolve(sets, "base", ["world"]), up = world.filter((c) => c.gamepad.some((k) => k.startsWith("Gamepad_DPad_Up")));
+  assert.deepEqual(up.map((c) => c.action), ["adjust"]);
+  assert.deepEqual(on(world, "Gamepad_Left2D"), ["walk"]);
 });
 test("two own keys that collide are an error", () => {
   assert.throws(() => resolve(sets, "base", [], { swap: { keyboard: ["KeyP"] }, map: { keyboard: ["KeyP"] } }), /swap and map on KeyP/);

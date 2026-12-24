@@ -2,21 +2,22 @@ import { JSONUIProvider, Renderer } from "@json-render/react";
 import { cn } from "cn";
 import { type ReactElement, useRef } from "react";
 import type { World } from "../chrome";
-import { Cue, Keys, Sf } from "./glyphs";
+import { layered } from "../controls";
+import { Cue, isPadKey, Keys, PadGlyph, Sf } from "./glyphs";
 import { type MiniMap, sized } from "./map";
 import { registry } from "./parts";
 import { Search } from "./search";
+import { Settings } from "./settings";
 import { makeSpec } from "./spec";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
-import { bind, store, useView } from "./view";
+import { bind, see, type SheetName, store, useView } from "./view";
 
-const cue = "size-6 text-white drop-shadow-[0_0_2px_#000a]";
-const desk = makeSpec(false), hand = makeSpec(true), sheets = { mouse: desk("sheet"), pad: desk("sheet"), touch: hand("sheet") }, statsSpec = desk("stats");
-export interface Deeds { sheet: (open: boolean) => void; north: () => void }
+const desk = makeSpec(false), hand = makeSpec(true), sheets = { mouse: desk("sheet"), pad: desk("sheet"), touch: hand("sheet") }, statsSpec = desk("stats"), onward = layered("sheet").find((c) => c.action === "world");
+export interface Deeds { sheet: (name: SheetName) => void; north: () => void }
 const Tip = ({ says, action = "", side, children }: { says: string; action?: string; side?: "top" | "bottom" | "left"; children: ReactElement }) => (
   <Tooltip><TooltipTrigger render={children} /><TooltipContent side={side}>{says}<Keys action={action} /></TooltipContent></Tooltip>
 );
@@ -28,7 +29,7 @@ const Bar = ({ world, deeds }: { world: World; deeds: Deeds }) => {
       <ToggleGroup aria-label="Which Ottawa" spacing={0} value={[String(dream)]} onValueChange={([v]) => { if (v !== undefined && Number(v) !== dream) world.turn(); }} className="relative grid h-8 grid-cols-2 rounded-lg bg-card p-0.5 shadow-lift before:absolute before:inset-y-0.5 before:left-0.5 before:w-[calc(50%-2px)] before:rounded-[7px] before:bg-primary before:transition-transform before:duration-200 before:ease-sheet data-dream:before:translate-x-full motion-reduce:before:transition-none hover:shadow-raise touch:h-10" data-dream={dream ? "" : undefined}>
         {["Today", "Solarpunk"].map((name, n) => <Tip key={name} says={n ? "Solarpunk Ottawa" : "Ottawa today"} action="swap"><ToggleGroupItem value={String(n)} className="relative h-full rounded-[7px]! bg-transparent! px-2.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:text-primary-foreground">{name}</ToggleGroupItem></Tip>)}
       </ToggleGroup>
-      <Cue action="swap" className={cn(cue, large)} />
+      <span className={cn("info flex empty:hidden", large)}><Cue action="swap" className="size-6" /></span>
       <Tip says="Look north"><Button variant="pill" size="round" aria-label="Look north" onClick={deeds.north} className={cn(large)}><Sf ref={bind("needle")} name="location.north.fill" className="size-4.5 text-[#e5402f]" /></Button></Tip>
       <p className={cn("info flex max-w-full gap-2 pl-1", large)}><b className="truncate font-semibold">{place}</b><span ref={bind("pace")} className="shrink-0 tabular-nums" /></p>
     </div>
@@ -52,36 +53,42 @@ const MapCard = ({ chart }: { chart: MiniMap }) => {
   );
 };
 const Sheet = ({ deeds }: { deeds: Deeds }) => {
-  const popup = useRef<HTMLDivElement>(null);
+  const popup = useRef<HTMLDivElement>(null), device = useView("device"), key = onward?.gamepad[0];
   return (
-    <Dialog open={useView("sheet")} onOpenChange={(open) => deeds.sheet(open)}>
+    <Dialog open={useView("sheet") === "help"} onOpenChange={(open) => deeds.sheet(open ? "help" : "none")}>
       <DialogContent ref={popup} initialFocus={popup} className="block max-h-[calc(100dvh-28px)] max-w-[calc(100%-28px)] overflow-auto rounded-2xl px-4.5 pt-3.5 pb-4.5 sm:max-w-[680px]">
         <DialogTitle className="sr-only">Controls</DialogTitle>
-        <Renderer spec={sheets[useView("device")]} registry={registry} />
+        <Renderer spec={sheets[device]} registry={registry} />
+        {onward && device === "pad" && key && isPadKey(key) && <Button variant="ghost" size="sm" onClick={() => deeds.sheet("world")} className="absolute top-3.5 left-3.5 gap-1.5 max-sm:static max-sm:mx-auto max-sm:mt-3 max-sm:flex"><PadGlyph k={key} />{onward.says}</Button>}
       </DialogContent>
     </Dialog>
   );
 };
-export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap; deeds: Deeds }) => (
-  <JSONUIProvider registry={registry} store={store}>
-    <TooltipProvider delay={500}>
-      <div
-        className="pointer-events-none fixed touch-pan-x touch-pan-y inset-safe text-sm text-foreground select-none *:pointer-events-auto [-webkit-tap-highlight-color:transparent]"
-        onClick={(e) => { if (e.detail && document.activeElement instanceof HTMLButtonElement && e.currentTarget.contains(document.activeElement)) document.activeElement.blur(); }}
-        onKeyDown={(e) => { if (/^(Space|Enter|Arrow\w+|Equal|Minus)$/.test(e.code)) e.stopPropagation(); }}
-      >
-        <Renderer spec={statsSpec} registry={registry} />
-        <small className="info absolute bottom-2.25 left-3.5 max-w-[calc(100%-246px)] text-[10.5px] leading-tight text-balance max-sm:max-w-[calc(100%-28px)] max-sm:text-[10px]">Heights: NRCan. Air photo: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA</small>
-        <Bar world={world} deeds={deeds} />
-        <Hint />
-        <MapCard chart={chart} />
-        <div className="pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto">
-          <Search world={world} visit={chart.visit} />
-          <Cue action="help" className={cn(cue, "self-center")} />
-          <Tip says="Controls" action="help" side="bottom"><Button variant="pill" size="round" aria-label="Controls" onClick={() => deeds.sheet(true)}><Sf name="questionmark" /></Button></Tip>
+export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap; deeds: Deeds }) => {
+  const sun = useRef<HTMLButtonElement>(null);
+  return (
+    <JSONUIProvider registry={registry} store={store}>
+      <TooltipProvider delay={500}>
+        <div
+          className="pointer-events-none fixed touch-pan-x touch-pan-y inset-safe text-sm text-foreground select-none *:pointer-events-auto [-webkit-tap-highlight-color:transparent]"
+          onClick={(e) => { if (e.detail && document.activeElement instanceof HTMLButtonElement && e.currentTarget.contains(document.activeElement)) document.activeElement.blur(); }}
+          onKeyDown={(e) => { if (/^(Space|Enter|Arrow\w+|Equal|Minus)$/.test(e.code)) e.stopPropagation(); }}
+        >
+          <Renderer spec={statsSpec} registry={registry} />
+          <small className="info absolute bottom-2.25 left-3.5 max-w-[calc(100%-246px)] text-[10.5px] leading-tight text-balance max-sm:max-w-[calc(100%-28px)] max-sm:text-[10px]">Heights: NRCan. Air photo: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA</small>
+          <Bar world={world} deeds={deeds} />
+          <Hint />
+          <MapCard chart={chart} />
+          <div className="pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto">
+            <Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} />
+            <Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip>
+            <span className="info flex self-center empty:hidden"><Cue action="help" className="size-6" /></span>
+            <Tip says="Controls" action="help" side="bottom"><Button variant="pill" size="round" aria-label="Controls" onClick={() => deeds.sheet("help")}><Sf name="questionmark" /></Button></Tip>
+          </div>
+          <Settings button={sun} close={() => deeds.sheet("none")} />
+          <Sheet deeds={deeds} />
         </div>
-        <Sheet deeds={deeds} />
-      </div>
-    </TooltipProvider>
-  </JSONUIProvider>
-);
+      </TooltipProvider>
+    </JSONUIProvider>
+  );
+};

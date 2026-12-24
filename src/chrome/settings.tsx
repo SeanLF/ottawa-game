@@ -1,0 +1,59 @@
+import type { Spec } from "@json-render/core";
+import { createStoreAdapter } from "@json-render/core/store-utils";
+import { JSONUIProvider, Renderer } from "@json-render/react";
+import { type RefObject, useEffect, useRef } from "react";
+import { z } from "zod";
+import { input } from "../controls";
+import { seasons, sunAt } from "../light";
+import { shape, type State, world as record } from "../world";
+import { catalog } from "./catalog";
+import { change, type Field, fieldsOf } from "./fields.ts";
+import { registry } from "./parts";
+import { push, rest } from "./split.ts";
+import { Popover, PopoverContent } from "./ui/popover";
+import { see, show, useFrame, useView } from "./view";
+
+const words = { "/hour": "Time", "/camera": "View", "/ride": "Travel" }, waiting = ["/style"];
+const fields = fieldsOf(z.toJSONSchema(shape, { io: "input" }), words, waiting);
+const control = (f: Field) => {
+  const bound = { $bindState: f.path };
+  if (f.kind === "choice") return { type: "ToggleGroup", props: { items: f.options, type: "single", value: bound } };
+  if (f.kind === "toggle") return { type: "Switch", props: { label: f.says, name: f.path, checked: bound, checks: null, validateOn: null } };
+  return { type: "Slider", props: { label: f.says, min: f.low, max: f.high, step: f.step, value: bound, day: f.path === "/hour" ? { $computed: "daylight", args: { season: { $state: "/season" } } } : null } };
+};
+const rows = Object.entries(Object.groupBy(fields, (f) => f.kind === "toggle" ? f.path.slice(0, f.path.lastIndexOf("/")) : f.path));
+const spec: Spec = { root: "fields", elements: {
+  fields: { type: "Stack", props: { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null }, children: rows.map(([path]) => path) },
+  ...Object.fromEntries(rows.flatMap(([path, inside = []]) => inside[0].path === path ? [] : [[path, { type: "Grid", props: { columns: 2, gap: "sm", className: null }, children: inside.map((f) => f.path) }]])),
+  ...Object.fromEntries(fields.flatMap((f) => [[f.path, { type: "Field", props: { says: f.says, path: f.path }, children: [`${f.path} control`] }], [`${f.path} control`, { ...control(f), children: [] }]])),
+} };
+const told = catalog.validate(spec);
+if (!told.success) throw new Error(`the settings do not fit the catalog: ${told.error?.message ?? "unknown"}`);
+const functions = { daylight: ({ season }: Record<string, unknown>) => {
+  const at = seasons.find((s) => s === season), up = at ? Array.from({ length: 97 }, (_, k) => k / 4).filter((h) => sunAt(at, h).altitude > 0) : [];
+  return [up[0] ?? 0, up[up.length - 1] ?? 0];
+} };
+const store = createStoreAdapter({ getSnapshot: record.get, setSnapshot: (next) => record.set(next as State), subscribe: record.on });
+
+const Rows = () => {
+  const held = useRef(rest);
+  useEffect(() => { if (!fields.some((f) => f.path === see("row"))) show("row", fields[0].path); }, []);
+  useFrame((dt) => {
+    const [next, way] = push(held.current, input.stick("adjust"), dt), at = fields.findIndex((f) => f.path === see("row"));
+    held.current = next;
+    if (!way || at < 0) return;
+    if (way[1]) show("row", fields[Math.max(0, Math.min(fields.length - 1, at - way[1]))].path);
+    else if (way[0]) store.set(fields[at].path, change(fields[at], store.get(fields[at].path), way[0]));
+  });
+  return <JSONUIProvider registry={registry} store={store} functions={functions}><Renderer spec={spec} registry={registry} /></JSONUIProvider>;
+};
+export const Settings = ({ button, close }: { button: RefObject<HTMLButtonElement | null>; close: () => void }) => (
+  <Popover open={useView("sheet") === "world"} onOpenChange={(open, why) => {
+    const on = why.event.target;
+    if (open || (why.reason === "outside-press" && on instanceof Element && (on.id === "view" || button.current?.contains(on)))) why.cancel(); else close();
+  }}>
+    <PopoverContent anchor={button} align="end" sideOffset={8} initialFocus={false} aria-label="World" className="w-84 max-w-[calc(100vw-28px)] py-2">
+      <Rows />
+    </PopoverContent>
+  </Popover>
+);

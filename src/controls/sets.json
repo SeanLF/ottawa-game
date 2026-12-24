@@ -16,6 +16,7 @@
       { "action": "later", "is": "press", "says": "Later in the day", "keyboard": ["]"], "gamepad": ["Gamepad_DPad_Right"] },
       { "action": "season", "is": "press", "says": "Next season", "keyboard": ["KeyY"], "gamepad": [] },
       { "action": "stats", "is": "press", "says": "Statistics", "keyboard": ["F3", "KeyN"], "gamepad": ["Gamepad_DPad_Left"] },
+      { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": [] },
       { "action": "help", "is": "press", "says": "Controls", "keyboard": ["KeyH", "F1", "?"], "gamepad": ["Gamepad_Special_Right"] },
       { "action": "close", "is": "press", "says": "Close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] },
       { "action": "use", "is": "press", "says": "Use", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"], "hidden": true },
@@ -45,5 +46,15 @@
       { "action": "below", "is": "press", "says": "Result below", "keyboard": [], "gamepad": ["Gamepad_DPad_Down"] }
     ]
   },
-  "sheet": { "only": ["help", "close"], "controls": [] }
+  "world": {
+    "controls": [
+      { "action": "adjust", "is": "stick", "says": "Choose and change", "keyboard": [], "gamepad": ["Gamepad_DPad_Up:+y", "Gamepad_DPad_Down:-y", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x"] }
+    ]
+  },
+  "sheet": {
+    "only": ["help", "close"],
+    "controls": [
+      { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": ["Gamepad_FaceButton_Left"] }
+    ]
+  }
 }

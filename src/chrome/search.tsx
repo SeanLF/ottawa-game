@@ -11,13 +11,13 @@ import { see, show, useView } from "./view";
 const metres = new Intl.NumberFormat("en", { style: "unit", unit: "meter" }), kilometres = new Intl.NumberFormat("en", { style: "unit", unit: "kilometer", maximumFractionDigits: 1 });
 const distance = (far: number) => far < 995 ? metres.format(Math.round(far / 10) * 10) : kilometres.format(far / 1000);
 const id = (p: Place) => `${p.kind} ${p.name}`;
-export const Search = ({ world, visit }: { world: World; visit: (plan: Plan, land?: boolean) => void }) => {
+export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Plan, land?: boolean) => void; clear: () => void }) => {
   const field = useRef<HTMLInputElement>(null), open = useView("finding"), pad = useView("device") === "pad", typing = open && pad;
   const [text, setText] = useState(""), [places, setPlaces] = useState<Place[]>([]), [marked, setMarked] = useState("");
   const found = useMemo(() => open ? find(places, text, world.me) : [], [open, places, text, world]);
   const at = found.some((f) => id(f.place) === marked) ? marked : found[0] ? id(found[0].place) : "";
   const leave = () => { show("finding", false); if (see("device") === "pad") setText(""); };
-  const load = async () => { show("finding", true); if (!places.length && world.roads().length) setPlaces(placesOf(world, await landmarks)); };
+  const load = async () => { if (see("sheet") === "world") clear(); show("finding", true); if (!places.length && world.roads().length) setPlaces(placesOf(world, await landmarks)); };
   const go = (p: Place) => { setText(""); field.current?.blur(); visit(p.plan(), true); };
   const write = (change: (t: string) => string) => { setText(change); setMarked(""); };
   const enter = () => { const f = found.find((one) => id(one.place) === at); if (f) go(f.place); };
@@ -31,7 +31,7 @@ export const Search = ({ world, visit }: { world: World; visit: (plan: Plan, lan
   });
   useEffect(() => input.layer("find", open), [open]);
   return (
-    <Command role="search" label="Search streets and places" shouldFilter={false} vimBindings={false} loop onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") { if (text) setText(""); else field.current?.blur(); } }} value={at} onValueChange={setMarked} className={cn("w-42 shadow-lift transition-[width,background-color,box-shadow] hover:bg-white hover:shadow-raise duration-200 ease-sheet focus-within:w-72 focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none max-sm:focus-within:w-[min(18rem,calc(100vw-76px))]", typing && "fixed bottom-[calc(var(--foot)+env(safe-area-inset-bottom))] left-1/2 w-auto! -translate-x-1/2 rounded-2xl bg-popover p-3.5 pt-2 shadow-sheet ring-0! transition-none hover:bg-popover")}>
+    <Command role="search" label="Search streets and places" shouldFilter={false} vimBindings={false} loop onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") { if (text) setText(""); else field.current?.blur(); } }} value={at} onValueChange={setMarked} className={cn("w-42 shadow-lift transition-[width,background-color,box-shadow] hover:bg-white hover:shadow-raise duration-200 ease-sheet focus-within:w-72 focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none max-sm:focus-within:w-[min(18rem,calc(100vw-124px))]", typing && "fixed bottom-[calc(var(--foot)+env(safe-area-inset-bottom))] left-1/2 w-auto! -translate-x-1/2 rounded-2xl bg-popover p-3.5 pt-2 shadow-sheet ring-0! transition-none hover:bg-popover")}>
       <CommandInput ref={field} value={text} onValueChange={(v) => write(() => v)} inputMode={pad ? "none" : undefined} placeholder="Search" enterKeyHint="go" onFocus={load} onBlur={leave}>
         {!open && <Keys action="search" />}
       </CommandInput>

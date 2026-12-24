@@ -9,11 +9,12 @@ export const padSticks = { Gamepad_Left2D: 0, Gamepad_Right2D: 2 } as const;
 export type PadButton = keyof typeof padButtons;
 export type PadStick = keyof typeof padSticks;
 export type PadKey = PadButton | PadStick;
+const ways = z.templateLiteral([z.enum(Object.keys(padButtons) as [PadButton, ...PadButton[]]), ":", z.enum(["+", "-"]), z.enum(["x", "y"])]);
 const padKeys = [...Object.keys(padButtons), ...Object.keys(padSticks)] as [PadKey, ...PadKey[]];
 
 const control = z.strictObject({
   action: z.string().regex(/^[a-z]+$/), is: z.enum(["stick", "hold", "press"]), says: z.string().min(1),
-  keyboard: z.array(z.string().min(1)), gamepad: z.array(z.enum(padKeys)), hidden: z.literal(true).optional(),
+  keyboard: z.array(z.string().min(1)), gamepad: z.array(z.union([z.enum(padKeys), ways])), hidden: z.literal(true).optional(),
 });
 const controlSet = z.strictObject({ extends: z.string().optional(), only: z.array(z.string()).optional(), controls: z.array(control) });
 export const controlSets = z.record(z.string(), controlSet);

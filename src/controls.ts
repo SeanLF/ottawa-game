@@ -14,7 +14,7 @@ export const touch: typeof mouse = [
   { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom the map", how: "Pinch on the map" },
 ];
 
-const LONG = 250, WAKE = 6, ROOM = "base", LAYERS = ["map", "find", "sheet"];
+const LONG = 250, WAKE = 6, ROOM = "base", LAYERS = ["map", "find", "world", "sheet"];
 const sets = controlSets.parse(raw), known = new Set(Object.values(sets).flatMap((s) => s.controls.map((c) => c.action)));
 const own = (): Remapping => {
   try {
@@ -57,8 +57,11 @@ addEventListener("pointermove", (e) => {
 const soft = (v: number) => Math.abs(v) > 0.15 ? v : 0, clip = (v: number) => Math.max(-1, Math.min(1, v));
 const stick = (action: string): Pair => {
   const c = active.find((one) => one.action === action), sum = { x: 0, y: 0 };
-  for (const k of c?.keyboard ?? []) { const [code, way] = k.split(":"); if (counting(code)) sum[way[1] as "x" | "y"] += way[0] === "-" ? -1 : 1; }
-  for (const k of c?.gamepad ?? []) { const [x, y] = sticks[k as PadStick]; sum.x += x; sum.y += y; }
+  for (const k of [...c?.keyboard ?? [], ...c?.gamepad ?? []]) {
+    const [code, way] = k.split(":");
+    if (code in padSticks) { const [x, y] = sticks[code as PadStick]; sum.x += x; sum.y += y; }
+    else if (counting(code)) sum[way[1] as "x" | "y"] += way[0] === "-" ? -1 : 1;
+  }
   return [clip(sum.x), clip(sum.y)];
 };
 export const input = {
@@ -85,7 +88,7 @@ export const input = {
     if (down.size) use("pad");
     for (const k of was) if (!down.has(k)) counts.delete(k);
     for (const k of down) if (!was.has(k)) press(k, (c) => c.gamepad.includes(k));
-    const hold = (action: string) => { const c = active.find((one) => one.action === action); return Math.max(0, ...(c?.keyboard ?? []).map((k) => Number(counting(k))), ...(c?.gamepad ?? []).map((k) => counting(k) ? level(k) : 0)); };
+    const hold = (action: string) => { const c = active.find((one) => one.action === action); return Math.max(0, ...(c?.keyboard ?? []).map((k) => Number(counting(k))), ...(c?.gamepad ?? []).map((k) => counting(k) ? level(k as PadKey) : 0)); };
     return { walk: stick("walk"), look: stick("look"), up: hold("rise") - hold("sink"), hurry: hold("hurry") > 0.3 };
   },
 };

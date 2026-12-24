@@ -3,6 +3,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { input } from "../controls";
 import { Cue, Sf } from "./glyphs";
 import { board, type Key, keyAt, push, rest, type Side, spotOf, step, wide } from "./split.ts";
+import { useFrame } from "./view";
 
 const sides: Side[] = ["left", "right"], trigger = { left: "Gamepad_LeftTriggerAxis", right: "Gamepad_RightTriggerAxis" } as const, badge = { left: "l2", right: "r2" };
 const homes = { left: spotOf("left", "f"), right: spotOf("right", "j") };
@@ -12,24 +13,16 @@ const Legend = ({ name }: { name: string }) => {
   return name === "space" ? <Cue action="space" className="size-4.5 opacity-60" /> : name;
 };
 export const Board = ({ press }: { press: (name: string) => void }) => {
-  const [at, setAt] = useState(homes), root = useRef<HTMLDivElement>(null), now = useRef(at);
+  const [at, setAt] = useState(homes), root = useRef<HTMLDivElement>(null), now = useRef(at), held = useRef({ left: rest, right: rest });
   useEffect(() => { for (const side of sides) input.on(`${side}type`, () => press(keyAt(side, now.current[side]).name)); });
-  useEffect(() => {
-    let frame = 0, before = performance.now(), held = { left: rest, right: rest };
-    const watch = (time: number) => {
-      const dt = Math.min(0.05, (time - before) / 1000);
-      before = time;
-      for (const side of sides) {
-        const [next, way] = push(held[side], input.stick(`${side}hand`), dt);
-        held = { ...held, [side]: next };
-        if (way) { now.current = { ...now.current, [side]: step(side, now.current[side], way) }; setAt(now.current); }
-        root.current?.querySelector(`[data-hand=${side}]`)?.toggleAttribute("data-lit", input.down.has(trigger[side]));
-      }
-      frame = requestAnimationFrame(watch);
-    };
-    frame = requestAnimationFrame(watch);
-    return () => cancelAnimationFrame(frame);
-  }, []);
+  useFrame((dt) => {
+    for (const side of sides) {
+      const [next, way] = push(held.current[side], input.stick(`${side}hand`), dt);
+      held.current[side] = next;
+      if (way) { now.current = { ...now.current, [side]: step(side, now.current[side], way) }; setAt(now.current); }
+      root.current?.querySelector(`[data-hand=${side}]`)?.toggleAttribute("data-lit", input.down.has(trigger[side]));
+    }
+  });
   const cap = (k: Key, side: Side, row: number, n: number) => {
     const here = at[side].row === row && at[side].at === n;
     return (
