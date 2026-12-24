@@ -1,29 +1,25 @@
-import { facade, shared } from "../facade.glsl.js";
-
-export const WIDE = 2048, STEP = 4, LAYERS = 8, EDGE = 32;
+export const WIDE = 2048, STEP = 4, LAYERS = 8, EDGE = 32, SINK = { from: 13.2, keep: 0.2 };
 const CURVE = 5 / 7, number = (n: number) => n.toFixed(6);
 export const levels = `float levelOf(float above) { return log2(max(above - 0.4, 0.0) * 0.5 + 1.0) / ${number(CURVE)}; }
 float aboveOf(float level) { return 2.0 * (exp2(level * ${number(CURVE)}) - 1.0) + 0.4; }`;
 export const vertex = "in vec3 position; void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }";
 const top = `precision highp float; precision highp int; precision highp sampler2D; precision highp sampler3D;
 uniform vec2 uCorner; uniform vec2 uFrom; uniform float uDream; uniform float uNight; uniform vec4 uSeason; uniform vec3 uSun; uniform sampler2D uLand; uniform sampler2D uTall;
-${shared}
+float chance(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 ${levels}
 float land(vec2 p) { return textureLod(uLand, p / ${WIDE}.0, 0.0).r; }
 vec4 tall(vec2 p) { return textureLod(uTall, p / ${WIDE}.0, 0.0) * 255.0; }
-float roof(float h) { return mix(h, low(h), uDream); }
+float roof(float h) { return mix(h, min(h, ${number(SINK.from)} + (h - ${number(SINK.from)}) * ${number(SINK.keep)}), uDream * step(${number(SINK.from)}, h)); }
 float leafy(vec4 h) { return max(h.b, h.a * uDream) / 210.0 * (1.0 - 0.72 * uSeason.w); }`;
 
-export const paint = `${top.replace("uniform vec2 uCorner;", "float wideOf(float v) { return 4.0; } vec2 vFoot = vec2(0.0); uniform vec2 uCorner;")}
-${facade.replaceAll("fwidth(", "wideOf(")}
+export const paint = `${top}
 layout(location = 0) out vec4 ground; layout(location = 1) out vec4 wall;
 uniform sampler2D uAir; uniform float uHave; uniform float uLod; uniform sampler2D uWho;
 void main() {
   ivec2 at = ivec2(gl_FragCoord.xy - uFrom); vec2 uv = (vec2(at) + 0.5) / 64.0; vec4 who = texelFetch(uWho, at, 0); vec3 photo = textureLod(uAir, uv, uLod).rgb;
   photo = mix(vec3(0.22), pow(photo, vec3(0.75)) * 0.75, uHave); photo = mix(photo, vec3(0.26, 0.27, 0.13), uDream * 0.6);
   ground = vec4(photo, min(who.a, 1.0));
-  vec3 c = vec3(0.36, 0.32, 0.25); if (who.g > -0.5) c = mix(today(vec2(who.r * 3.1, who.b * 0.5), 20.0, max(who.b, 3.0), who.r, floor(who.g + 0.5), vec3(0.0, 0.0, -1.0)).col, vec3(0.34, 0.22, 0.12), uDream);
-  wall = vec4(clamp(c * 1.25 + 0.02, 0.0, 0.8), who.g > 1.5 && who.g < 2.5 ? 0.55 : 0.3);
+  wall = vec4(clamp(mix(who.rgb, vec3(0.34, 0.22, 0.12), uDream) * 1.25 + 0.02, 0.0, 0.8), 0.35);
 }`;
 
 export const sunset = `${top}
@@ -61,7 +57,7 @@ vec3 meet(vec3 o, vec3 d) {
       if (house > 0.5 && was.z < g + house) {
         vec2 slope1 = vec2(tall(p.xy + vec2(1.5, 0.0)).r - tall(p.xy - vec2(1.5, 0.0)).r, tall(p.xy + vec2(0.0, 1.5)).r - tall(p.xy - vec2(0.0, 1.5)).r); n = vec3(length(slope1) > 0.5 ? -normalize(slope1) : -normalize(d.xy + 1e-5), 0.0);
         vec4 w = textureLod(uWall, p.xy / ${WIDE}.0, 0.0); vec3 at = vec3(was.xy + n.xy * 0.8, max(p.z, land(was.xy) + 0.3));
-        c = lit(at, n, w.rgb) + uLamp * w.a * 0.10 * step(0.35, hash2(floor(at.xy / 4.0) + floor(at.z / 3.4)));
+        c = lit(at, n, w.rgb) + uLamp * w.a * 0.10 * step(0.35, chance(floor(at.xy / 4.0) + floor(at.z / 3.4)));
       } else {
         vec4 w = textureLod(uGround, p.xy / ${WIDE}.0, 0.0); vec3 paint = mix(w.rgb, vec3(0.70, 0.74, 0.80), uSeason.x * 0.75);
         c = lit(vec3(p.xy, g + house + 0.3), n, paint) + uLamp * w.a * 0.42 * step(house, 0.5);

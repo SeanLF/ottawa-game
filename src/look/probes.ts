@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { wallMaterial } from "../buildings";
 import type { Block } from "../city/block";
 import { blank, me, uni } from "../core";
 import type { Light } from "../light";
@@ -18,12 +19,12 @@ volume.textures = volume.textures.map(() => own(Object.assign(new THREE.Data3DTe
 volume.scissorTest = true;
 export const stored = { land: land.texture, hidden: hidden.texture, volume: volume.textures };
 
-type Seen = Block & { gone?: boolean; walls?: THREE.Mesh; street?: { pools?: THREE.Mesh } };
+type Seen = Block & { street?: { pools?: THREE.Mesh } };
 interface Slot { block: Seen; air: THREE.Texture; at: number; sunset: boolean; rounds: number; lit: string; bare: boolean }
 type Uniforms = Record<string, THREE.IUniform>;
-const common = { uLand: { value: land.texture }, uTall: { value: tall.texture }, uCorner: { value: new THREE.Vector2() }, uFrom: { value: new THREE.Vector2() }, uDream: { value: 0 }, uSun: { value: new THREE.Vector3(0, 0, 1) }, uNight, uSeason, uWave: uni.uWave };
+const common = { uLand: { value: land.texture }, uTall: { value: tall.texture }, uCorner: { value: new THREE.Vector2() }, uFrom: { value: new THREE.Vector2() }, uDream: { value: 0 }, uSun: { value: new THREE.Vector3(0, 0, 1) }, uNight, uSeason };
 const sky = { uTop: { value: new THREE.Vector3() }, uHaze: { value: new THREE.Vector3() }, uSunlight: { value: new THREE.Vector3() }, uLamp: { value: new THREE.Vector3() }, uCeiling: { value: 260 } };
-const pass = (fragmentShader: string, more: Uniforms) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader, uniforms: { ...common, ...sky, ...more }, depthTest: false, depthWrite: false, blending: THREE.NoBlending });
+const pass = (fragmentShader: string, more: Uniforms) => new THREE.RawShaderMaterial({ name: "traced light", glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader, uniforms: { ...common, ...sky, ...more }, depthTest: false, depthWrite: false, blending: THREE.NoBlending });
 const who = new THREE.DataTexture(new Float32Array(EDGE * EDGE * 16), EDGE * 2, EDGE * 2, THREE.RGBAFormat, THREE.FloatType), air = { value: blank as THREE.Texture }, have = { value: 0 }, lod = { value: 3 }, layer = { value: 0 }, plain = { value: 0 };
 const trio = { uSunset: { value: hidden.texture }, uV0: { value: volume.textures[0] }, uV1: { value: volume.textures[1] }, uV2: { value: volume.textures[2] } }, view = { value: new THREE.Vector4() };
 const work = {
@@ -61,10 +62,10 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
     renderer.copyTextureToTexture(t, to, box, spot.set(a * size, b * size));
   };
   const soak = (s: Slot) => {
-    const { block } = s, [a, b] = slotOf(block.i, block.j), x = block.i * BLOCK, y = block.j * BLOCK, g = block.walls?.geometry.attributes, lamps = block.street?.pools instanceof THREE.InstancedMesh ? block.street.pools : null;
+    const { block } = s, [a, b] = slotOf(block.i, block.j), x = block.i * BLOCK, y = block.j * BLOCK, g = block.held.find((h) => h.from.material === wallMaterial)?.from.geometry.attributes, lamps = block.street?.pools instanceof THREE.InstancedMesh ? block.street.pools : null;
     send(pieces.tall, tallOf(block.tops, x, y, block.grove), BLOCK, tall.texture, a, b);
     send(pieces.land, Uint16Array.from(landOf(block.ground, block.n), THREE.DataUtils.toHalfFloat), BLOCK / 2, land.texture, a, b);
-    who.image.data!.set(paintOf(x, y, g ? { at: g.position.array, how: g.how.array, who: g.who.array } : null, lamps?.instanceMatrix.array ?? null));
+    who.image.data!.set(paintOf(x, y, g ? { at: g.position.array, who: g.who.array } : null, lamps?.instanceMatrix.array ?? null));
     who.needsUpdate = true;
   };
   const colour = (s: Slot) => {
@@ -78,6 +79,7 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
   const around = (s: Slot, reach: number, then: (o: Slot) => void) => { for (const o of slots.values()) if (Math.max(Math.abs(o.block.i - s.block.i), Math.abs(o.block.j - s.block.j)) <= reach) then(o); };
   const state = (b: Block) => `${sign} ${point(b)}`;
   return {
+    broken: () => (renderer.info.programs ?? []).some((p) => p.name === "traced light" && (p as { diagnostics?: { runnable: boolean } }).diagnostics?.runnable === false),
     left: () => [...slots.values()].reduce((n, s) => n + s.rounds, 0),
     step: (blocks: Map<string, Seen>, l: Light, now: number) => {
       const [wx, wy, wz] = l.way, tone = heavens(l), power = l.power, near: [number, Slot][] = [];

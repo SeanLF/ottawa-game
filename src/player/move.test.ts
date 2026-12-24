@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { crowdPace, type Lie, type Motion, roll, rows, STEP, steps, walk, type Wish } from "./move.ts";
+
+const none: Wish = { ahead: 0, side: 0, go: 0, brake: 0, hurry: false, look: 0 }, flat: Lie = { slope: 0, most: Infinity };
+type Script = (t: number) => Partial<Wish>;
+const drive = (ride: "walk" | "bike" | "board", script: Script, seconds: number, fps: number, lie: (x: number) => Lie = () => flat) => {
+  const m: Motion = { vx: 0, vy: 0, face: 0, lean: 0 };
+  let x = 0, y = 0, most = 0;
+  for (let f = 0; f < Math.round(seconds * fps); f += 1) {
+    const n = steps(1 / fps, Math.hypot(m.vx, m.vy)), h = 1 / fps / n, w = { ...none, ...script(f / fps) };
+    for (let k = 0; k < n; k += 1) {
+      if (ride === "walk") walk(rows.walk, m, w, w.hurry ? rows.walk.hurry : rows.walk.cruise, true, h); else roll(rows[ride], m, w, lie(x), h);
+      x += m.vx * h;
+      y += m.vy * h;
+    }
+    most = Math.max(most, Math.hypot(m.vx, m.vy));
+  }
+  return { x, y, face: m.face, lean: m.lean, v: Math.hypot(m.vx, m.vy), most };
+};
+const course: Script = (t) => ({ ahead: t < 6 ? 1 : 0, go: t < 6 ? 1 : 0, side: t >= 2 && t < 4 ? 0.8 : t >= 4 && t < 5 ? -1 : 0, hurry: t >= 3, brake: t >= 8 ? 1 : 0 });
+for (const ride of ["walk", "bike", "board"] as const) test(`the ${ride} goes the same way at 30, 60 and 120 frames a second`, () => {
+  const [a, b, c] = [30, 60, 120].map((fps) => drive(ride, course, 10, fps));
+  for (const o of [a, b]) {
+    assert.ok(Math.hypot(o.x - c.x, o.y - c.y) < 0.02, `ends ${Math.hypot(o.x - c.x, o.y - c.y).toFixed(3)} m apart`);
+    assert.ok(Math.abs(o.v - c.v) < 0.01);
+  }
+});
+test("odd frame times change the way by less than a step of a shoe", () => {
+  const even = drive("board", course, 10, 120), odd = drive("board", course, 10, 50);
+  assert.ok(Math.hypot(even.x - odd.x, even.y - odd.y) < 0.3, `${Math.hypot(even.x - odd.x, even.y - odd.y).toFixed(3)} m`);
+});
+test("each way of travelling is faster than the one before", () => {
+  const top = (ride: "walk" | "bike" | "board", hurry: boolean) => drive(ride, () => ({ ahead: 1, go: 1, hurry }), 20, 60).v;
+  assert.ok(top("walk", false) < top("bike", false) && top("bike", false) < top("board", false));
+  assert.ok(top("walk", true) < top("bike", true) && top("bike", true) < top("board", true));
+  for (const ride of ["bike", "board"] as const) for (const hurry of [false, true]) assert.ok(top(ride, hurry) <= (hurry ? rows[ride].hurry : rows[ride].cruise) + 0.1);
+});
+test("a bike coasts on, a brake stops it within a few metres and it does not roll back by itself", () => {
+  const coast = drive("bike", (t) => ({ go: t < 6 ? 1 : 0 }), 12, 60), stop = drive("bike", (t) => ({ go: t < 6 ? 1 : 0, brake: t >= 6 && t < 7.4 ? 1 : 0 }), 12, 60), before = drive("bike", () => ({ go: 1 }), 6, 60);
+  assert.ok(coast.v > 3.5, `coasts at ${coast.v.toFixed(1)}`);
+  assert.ok(stop.x - before.x < 5.5, `brakes over ${(stop.x - before.x).toFixed(1)} m`);
+  assert.ok(stop.v < 0.05);
+});
+test("a bike leans into the turn and turns that way, wider when it is faster", () => {
+  const right = drive("bike", (t) => ({ go: 1, side: t > 5 ? 1 : 0 }), 6, 60), fast = drive("bike", (t) => ({ go: 1, hurry: true, side: t > 8 ? 1 : 0 }), 9, 60);
+  assert.ok(right.lean > 0.2 && right.face < -0.3, `lean ${right.lean.toFixed(2)} face ${right.face.toFixed(2)}`);
+  assert.ok(Math.abs(fast.face) < Math.abs(right.face));
+});
+test("a board glides through a turn: it still slides sideways where a bike follows its wheels", () => {
+  const slide = (ride: "bike" | "board") => { const m: Motion = { vx: 9, vy: 0, face: 0, lean: 0 }; let most = 0; for (let k = 0; k < 120; k += 1) { roll(rows[ride], m, { ...none, go: 1, side: 1 }, flat, STEP); most = Math.max(most, Math.abs(-m.vx * Math.sin(m.face) + m.vy * Math.cos(m.face))); } return { most, v: Math.hypot(m.vx, m.vy) }; };
+  assert.ok(slide("board").most > 1.2, `board slides ${slide("board").most.toFixed(2)}`);
+  assert.ok(slide("bike").most < 0.35, `bike slides ${slide("bike").most.toFixed(2)}`);
+  assert.ok(slide("board").v > 8, `and keeps ${slide("board").v.toFixed(1)}`);
+});
+test("a hill slows a bike and a descent pushes it", () => {
+  const at = (slope: number) => drive("bike", () => ({ go: 1 }), 15, 60, () => ({ slope, most: Infinity })).v;
+  assert.ok(at(0.08) < at(0) - 0.8);
+  assert.ok(at(-0.08) > at(0) + 1);
+  assert.ok(at(-0.08) < 16);
+});
+test("people ahead slow you down, people beside and behind do not", () => {
+  const m: Motion = { vx: 9, vy: 0, face: 0, lean: 0 };
+  assert.ok(crowdPace(rows.bike, m, 0, 0, [{ x: 4, y: 0.3 }]) < 5);
+  assert.equal(crowdPace(rows.bike, m, 0, 0, [{ x: 4, y: 3 }, { x: -3, y: 0 }]), Infinity);
+  assert.ok(crowdPace(rows.bike, m, 0, 0, [{ x: 4, y: 0 }]) < crowdPace(rows.bike, m, 0, 0, [{ x: 10, y: 0 }]));
+});

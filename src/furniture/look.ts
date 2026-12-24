@@ -1,0 +1,34 @@
+import * as THREE from "three";
+import { patch, uni } from "../core";
+import { clocks, PHASES } from "./phases";
+
+const GLYPHS = `
+float rod(vec2 p, vec2 a, vec2 b, float r) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0)) - r; }
+float handAt(vec2 p) { float d = rod(p, vec2(-0.004, -0.045), vec2(0.004, -0.02), 0.042); d = min(d, rod(p, vec2(-0.030, 0.0), vec2(-0.036, 0.075), 0.0095)); d = min(d, rod(p, vec2(-0.010, 0.0), vec2(-0.011, 0.095), 0.0095)); d = min(d, rod(p, vec2(0.011, 0.0), vec2(0.014, 0.090), 0.0095)); d = min(d, rod(p, vec2(0.031, -0.01), vec2(0.037, 0.065), 0.0095)); return min(d, rod(p, vec2(-0.03, -0.05), vec2(-0.066, -0.005), 0.0105)); }
+float manAt(vec2 p) { float d = length(p - vec2(0.004, 0.092)) - 0.0165; d = min(d, rod(p, vec2(0.0, 0.055), vec2(-0.002, 0.0), 0.0165)); d = min(d, rod(p, vec2(0.0, 0.0), vec2(0.022, -0.045), 0.010)); d = min(d, rod(p, vec2(0.022, -0.045), vec2(0.030, -0.100), 0.0095)); d = min(d, rod(p, vec2(-0.004, 0.0), vec2(-0.016, -0.05), 0.010)); d = min(d, rod(p, vec2(-0.016, -0.05), vec2(-0.044, -0.092), 0.0095)); d = min(d, rod(p, vec2(0.006, 0.058), vec2(0.040, 0.018), 0.008)); return min(d, rod(p, vec2(-0.008, 0.055), vec2(-0.040, 0.012), 0.008)); }
+float digitAt(vec2 p, float n) { int k = int(n + 0.5), bits = k == 0 ? 119 : k == 1 ? 36 : k == 2 ? 93 : k == 3 ? 109 : k == 4 ? 46 : k == 5 ? 107 : k == 6 ? 123 : k == 7 ? 37 : k == 8 ? 127 : 111; float d = 1.0, w = 0.022, h = 0.036, r = 0.0062;
+  if ((bits & 1) > 0) d = min(d, rod(p, vec2(-w, 2.0 * h), vec2(w, 2.0 * h), r)); if ((bits & 2) > 0) d = min(d, rod(p, vec2(-w, h * 0.2), vec2(-w, 1.8 * h), r)); if ((bits & 4) > 0) d = min(d, rod(p, vec2(w, h * 0.2), vec2(w, 1.8 * h), r)); if ((bits & 8) > 0) d = min(d, rod(p, vec2(-w, 0.0), vec2(w, 0.0), r));
+  if ((bits & 16) > 0) d = min(d, rod(p, vec2(-w, -1.8 * h), vec2(-w, -h * 0.2), r)); if ((bits & 32) > 0) d = min(d, rod(p, vec2(w, -1.8 * h), vec2(w, -h * 0.2), r)); if ((bits & 64) > 0) d = min(d, rod(p, vec2(-w, -2.0 * h), vec2(w, -2.0 * h), r)); return d; }`;
+export const RED = "vec3(1.0, 0.012, 0.01)", AMBER = "vec3(1.0, 0.42, 0.015)", GREEN = "vec3(0.02, 0.95, 0.42)", HAND = "vec3(1.0, 0.30, 0.03)", MAN = "vec3(0.92, 0.96, 1.0)";
+export const material = patch(new THREE.MeshStandardMaterial({ roughness: 0.6, side: THREE.DoubleSide }), "furniture", "attribute vec4 dye; attribute vec4 tone; attribute vec2 uv; varying vec4 vDye; varying vec4 vTone; varying vec2 vWeave;".replace("attribute vec2 uv; ", ""), "vDye = dye; vTone = tone; vWeave = uv;", `varying vec4 vDye; varying vec4 vTone; varying vec2 vWeave; uniform float uBeat; vec3 shine = vec3(0.0); float glossy = 0.6; ${PHASES}${GLYPHS}`, {
+  color_fragment: `
+float code = floor(vDye.a * 255.0 / 16.0 + 0.02); vec3 own = pow(vDye.rgb, vec3(2.2));
+if (code == 1.0 || code == 2.0) { float fine = 1.0 - smoothstep(0.004, 0.02, fwidth(vWeave.y)), grain = noise2(vec2(vWeave.x * 3.0, vWeave.y * 110.0)) * 0.55 + noise2(vec2(vWeave.x * 1.1 + 5.0, vWeave.y * 26.0)) * 0.45; if (code == 2.0) own *= vTone.rgb; else own = mix(own, vec3(dot(own, vec3(0.3, 0.5, 0.2))) * vec3(1.04, 1.0, 0.95), vTone.a * 0.65); own *= mix(1.0, code == 1.0 ? 0.66 + 0.62 * grain : 0.92 + 0.14 * grain, fine); glossy = code == 1.0 ? 0.78 : 0.5; }
+else if (code == 3.0) { own *= vTone.rgb; glossy = 0.95; }
+else if (code == 4.0) glossy = 0.85;
+else if (code == 5.0) glossy = 0.08;
+else if (code == 6.0) shine = own * vec3(2.6, 1.75, 0.95) * uNight;
+else if (code > 6.5 && code < 9.5) { float lit = abs(lampAt(vTone.xy) - (code - 7.0)) < 0.5 ? 1.0 : 0.0; vec3 hue = code < 7.5 ? ${RED} : code < 8.5 ? ${AMBER} : ${GREEN}; own = hue * mix(0.05, 0.3, lit); shine = hue * lit * (0.62 + 1.2 * uNight); glossy = 0.25; }
+else if (code == 10.0) { float now = signAt(vTone.xy), left = leftAt(vTone.xy), soft = fwidth(vWeave.x) + 0.0015; vec2 at = vec2(vWeave.x, -vWeave.y); float man = now > 1.5 ? 1.0 - smoothstep(0.0, soft, manAt((at - vec2(-0.088, 0.0)) * 0.80)) : 0.0, hand = now < 1.5 ? (1.0 - smoothstep(0.0, soft, handAt((at - vec2(-0.088, -0.012)) * 0.80))) * (now > 0.5 ? step(fract(uBeat), 0.5) : 1.0) : 0.0, count = now > 0.5 && now < 1.5 ? 1.0 - smoothstep(0.0, soft, digitAt(at - vec2(0.098, 0.0), mod(left, 10.0))) : 0.0; own = vec3(0.012); shine = (${MAN} * man + ${HAND} * max(hand, count)) * (1.15 + 0.7 * uNight); glossy = 0.3; }
+diffuseColor.rgb = own;`,
+  roughnessmap_fragment: "roughnessFactor = glossy;",
+  emissivemap_fragment: "totalEmissiveRadiance += shine; if (code > 5.5) ploughed = 1.0;",
+}, clocks);
+export const flare = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: uni.uNight, ...clocks },
+  vertexShader: `uniform float uBeat; uniform float uNight; attribute vec4 tone; varying vec2 p; varying vec3 hue; ${PHASES}
+void main() { p = position.xy * 2.0; bool walk = tone.z > 0.5; float now = walk ? signAt(tone.xy) : lampAt(tone.xy); vec4 at = instanceMatrix * vec4(walk ? -0.09 : 0.0, walk ? 0.0 : (now - 1.0) * -0.345, walk ? 0.12 : 0.2, 1.0); vec3 eye = cameraPosition - at.xyz; float far = length(eye), face = smoothstep(0.05, 0.45, dot(eye / far, normalize((instanceMatrix * vec4(0.0, 0.0, 1.0, 0.0)).xyz)));
+hue = (walk ? (now > 1.5 ? ${MAN} : now > 0.5 ? ${HAND} * step(fract(uBeat), 0.5) : ${HAND}) * 0.45 : now > 1.5 ? ${GREEN} : now > 0.5 ? ${AMBER} : ${RED}) * face * (0.10 * smoothstep(25.0, 90.0, far) + 0.03 + 0.55 * uNight * (0.4 + 0.6 * smoothstep(8.0, 45.0, far)));
+vec4 v = viewMatrix * at; v.xy += position.xy * (walk ? 0.45 : 1.0) * (0.55 + 0.9 * uNight + 0.011 * far); gl_Position = projectionMatrix * v; }`,
+  fragmentShader: "varying vec2 p; varying vec3 hue; void main() { float r = max(0.0, 1.0 - length(p)); gl_FragColor = vec4(hue * (r * r * 0.7 + pow(r, 8.0) * 1.6), 1.0); }",
+});

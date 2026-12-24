@@ -1,20 +1,30 @@
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { join } from "node:path";
-import flow from "../flow.json" with { type: "json" };
-import months from "../months.json" with { type: "json" };
-import traffic from "../traffic.json" with { type: "json" };
-import { admit, type Known, replay } from "./records.ts";
+import { join, resolve } from "node:path";
+import { admit, type Kind, replay, type Verdict } from "./records.ts";
+import { type Shelf, shelve } from "./shelf.ts";
+import { usual } from "./tables.ts";
 
-const [home = "", shelf = "", port = "8319"] = process.argv.slice(2);
-if (!home || !shelf) throw new Error("usage: door.ts <folder of the log> <folder of the models> [port]");
-const LOG = join(home, "log.jsonl"), SHOTS = join(home, "shots"), MOST = 3e6, OURS = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/;
+export interface About { shots: string; shelf: Shelf }
+const [home = "", models = "", port = "8319"] = process.argv.slice(2);
+if (!home || !models) throw new Error("usage: door.ts <folder of the log> <folder of the models> [port]");
+const LOG = join(home, "log.jsonl"), SHOTS = resolve(home, "shots"), MOST = 3e6, HERE = 15000, OURS = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/, SHOT = /^\/city\/shot\/([\w-]{1,60})$/;
 mkdirSync(SHOTS, { recursive: true });
-const models = () => new Set(readdirSync(shelf, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".glb")).map((f) => f.replace(/(-near|-far)?\.glb$/, "")));
-let city = replay(existsSync(LOG) ? readFileSync(LOG, "utf8").split("\n") : []);
-const ears = new Set<ServerResponse>();
+const about = (): About => ({ shots: SHOTS, shelf: shelve(readdirSync(models, { recursive: true, encoding: "utf8" })) });
+const past = existsSync(LOG) ? readFileSync(LOG, "utf8") : "";
+if (past && !past.endsWith("\n")) appendFileSync(LOG, "\n");
+let city = replay(past.split("\n"));
+const ears = new Set<ServerResponse>(), told = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+const put = (asked: unknown): Verdict => {
+  const verdict = admit(city, asked, { models: new Set(Object.keys(about().shelf)), tables: usual });
+  if (!verdict.ok) return verdict;
+  appendFileSync(LOG, `${JSON.stringify({ at: new Date().toISOString(), ...verdict.change })}\n`);
+  city = verdict.city;
+  for (const ear of ears) ear.write(told("change", verdict.change));
+  return verdict;
+};
 const answer = (to: ServerResponse, code: number, body: unknown) => { to.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify(body)); };
-const ours = (from: IncomingMessage) => OURS.test(`http://${from.headers.host ?? ""}`) && (from.headers.origin === undefined || OURS.test(from.headers.origin));
+const ours = ({ headers: { host = "", origin } }: IncomingMessage) => OURS.test(`http://${host}`) && (origin === undefined || OURS.test(origin));
 const take = async (from: IncomingMessage): Promise<Buffer | null> => {
   const parts: Buffer[] = [];
   let size = 0;
@@ -23,26 +33,24 @@ const take = async (from: IncomingMessage): Promise<Buffer | null> => {
 };
 createServer(async (from, to) => {
   try {
+    const { method, url = "", headers } = from, shot = SHOT.exec(url)?.[1], picture = shot && join(SHOTS, `${shot}.jpg`);
     if (!ours(from)) { answer(to, 403, { why: ["only this Mac"] }); return; }
-    if (from.method === "GET" && from.url === "/city") { answer(to, 200, city); return; }
-    if (from.method === "GET" && from.url === "/city/news") {
-      to.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" }).write("retry: 1000\n\n");
+    if (method === "GET" && url === "/city") { answer(to, 200, city); return; }
+    if (method === "GET" && url === "/city/about") { answer(to, 200, about()); return; }
+    if (method === "GET" && picture && existsSync(picture)) { to.writeHead(200, { "content-type": "image/jpeg" }).end(readFileSync(picture)); return; }
+    if (method === "GET" && url === "/city/news") {
+      to.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" }).write(`retry: 1000\n${told("city", city)}`);
       ears.add(to);
       from.on("close", () => ears.delete(to));
       return;
     }
-    if (from.method !== "POST") { answer(to, 404, { why: ["not here"] }); return; }
+    if (method !== "POST") { answer(to, 404, { why: ["not here"] }); return; }
     const body = await take(from);
     if (!body) { answer(to, 413, { why: ["too large"] }); return; }
-    const shot = /^\/city\/shot\/([\w-]{1,60})$/.exec(from.url ?? "");
-    if (shot && from.headers["content-type"] === "image/jpeg") { writeFileSync(join(SHOTS, `${shot[1]}.jpg`), body); answer(to, 200, {}); return; }
-    if (from.url !== "/city" || !from.headers["content-type"]?.startsWith("application/json")) { answer(to, 404, { why: ["not here"] }); return; }
-    const known: Known = { models: models(), tables: { traffic, flow, months } }, verdict = admit(city, JSON.parse(body.toString("utf8")), known);
-    if (!verdict.ok) { answer(to, 422, { why: verdict.why }); return; }
-    appendFileSync(LOG, `${JSON.stringify({ at: new Date().toISOString(), ...verdict.change })}\n`);
-    city = verdict.city;
-    for (const ear of ears) ear.write(`event: change\ndata: ${JSON.stringify(verdict.change)}\n\n`);
-    answer(to, 200, verdict.change);
+    if (picture && headers["content-type"] === "image/jpeg") { writeFileSync(picture, body); answer(to, 200, {}); return; }
+    if (url !== "/city" || !headers["content-type"]?.startsWith("application/json")) { answer(to, 404, { why: ["not here"] }); return; }
+    const verdict = put(JSON.parse(body.toString("utf8")));
+    answer(to, verdict.ok ? 200 : 422, verdict.ok ? verdict.change : { why: verdict.why });
   } catch (e) { answer(to, 400, { why: [e instanceof SyntaxError ? "not JSON" : String(e)] }); }
-}).listen(Number(port), "127.0.0.1", () => { console.log(`door on ${port}, ${Object.values(city).map((r) => Object.keys(r).length).join(" ")}`); });
-setInterval(() => { for (const ear of ears) ear.write(": here\n\n"); }, 15000);
+}).listen(Number(port), "127.0.0.1", () => { console.log(`door on ${port}: ${(Object.keys(city) as Kind[]).map((k) => `${Object.keys(city[k]).length} ${k}`).join(", ")}`); });
+setInterval(() => { for (const ear of ears) ear.write(": here\n\n"); }, HERE);

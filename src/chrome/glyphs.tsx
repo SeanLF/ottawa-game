@@ -32,5 +32,5 @@ export const Slot = ({ action }: { action: string }) => {
     return k ? <PadGlyph k={k} className={big} /> : keys.some((one) => one.startsWith("Gamepad_DPad")) ? <Sf name="dpad" label="D-pad" className={big} /> : null;
   }
   const c = all.find((one) => one.keyboard.length);
-  return <span className="inline-flex gap-1 align-middle">{c?.keyboard.slice(0, c.is === "stick" ? 4 : 1).map((k) => <Kbd key={k} className="h-6 min-w-6 bg-card text-foreground">{cap(k)}</Kbd>)}</span>;
+  return <span className="inline-flex gap-1 align-middle">{c?.keyboard.slice(0, c.is === "stick" ? 4 : 1).map((k) => <Kbd key={k} className="h-6 min-w-6 text-[13px] text-foreground">{cap(k)}</Kbd>)}</span>;
 };

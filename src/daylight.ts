@@ -1,5 +1,6 @@
 import { type Light, light, veil } from "./light";
 import { uNight, uSeason, uWet } from "./season";
+import { edition } from "./shell/tables";
 import { skies } from "./skies";
 import { world } from "./world";
 
@@ -9,7 +10,7 @@ const NAMES = ["snow", "autumn", "spring", "bare", "snowing", "rain", "cloud", "
 interface Sky { apply: (l: Light, milky: number, cloud: number) => void; reflect: () => void }
 type Loose = Record<string, number | number[]>;
 export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
-  const aimed = () => { const { month, hour } = world.get(), air = skies(); return { air, sun: light(month, hour, air.snow), key: `${month} ${hour} ${NAMES.map((n) => air[n]).join(" ")}` }; };
+  const aimed = () => { const { month, hour } = world.get(), air = skies(); return { air, sun: light(month, hour, air.snow), key: `${edition.now} ${month} ${hour} ${NAMES.map((n) => air[n]).join(" ")}` }; };
   let { air: goal, sun: glow } = aimed(), air: Weather = { ...goal }, mirrored = -1e9, settled = false, lit = "", drawn = glow;
   return {
     air: (): Weather => air,
