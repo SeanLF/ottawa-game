@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { apart, boxes, fits, mark, type May, type Mover, nextGate, overlaps, pick, type Road, settle, spotOn } from "./junction.ts";
+import { allowed, apart, boxes, exit, mark, type May, type Mover, nextGate, overlaps, type Road, settle, spotOn, type Turn } from "./junction.ts";
 
 const road = (a: number, b: number, at: number[], more: Partial<Road> = {}): Road => ({ ends: [a, b], lanes: [1, 1], wide: 3.4, rank: 2, up: false, at, long: Math.hypot(at[at.length - 2] - at[0], at[at.length - 1] - at[1]), ...more });
 const line = (at: number[]) => { const far = [0]; for (let k = 2; k < at.length; k += 2) far.push(far[far.length - 1] + Math.hypot(at[k] - at[k - 2], at[k + 1] - at[k - 1])); return { at, far }; };
@@ -70,9 +70,22 @@ test("lanes that lie on each other belong to a crossing, a bridge over a street 
   assert.ok(apart(5, 10));
   assert.ok(!apart(1.5, 30));
 });
-test("cars turn from the lane on that side, and straight on they never cross each other", () => {
-  assert.deepEqual([0, 1, 2].map((lane) => fits(lane, 3, 2, "left")), [true, false, false]);
-  assert.deepEqual([0, 1, 2].map((lane) => fits(lane, 3, 2, "right")), [false, false, true]);
-  for (let few = 1; few < 5; few += 1) for (let many = 1; many < 5; many += 1) for (let lane = 1; lane < few; lane += 1) for (const a of [0, 0.99]) for (const b of [0, 0.99]) assert.ok(pick(lane, few, many, "on", a) >= pick(lane - 1, few, many, "on", b), `${lane} of ${few} into ${many}`);
-  for (const turn of ["left", "on", "right"] as const) for (let few = 1; few < 5; few += 1) for (let many = 1; many < 5; many += 1) for (let lane = 0; lane < few; lane += 1) { const to = pick(lane, few, many, turn, 0.99); assert.ok(to >= 0 && to < many, `${turn} ${lane} of ${few} into ${many}: ${to}`); }
+test("no two lanes leave a light into the same lane, and every lane has somewhere to go", () => {
+  const turns = ["left", "on", "right"] as const;
+  for (let few = 1; few < 6; few += 1) for (let many = 1; many < 5; many += 1) for (const has of [["on"], ["left", "on"], ["on", "right"], ["left", "on", "right"], ["left", "right"], ["left"]] as Turn[][]) {
+    const sets = allowed(few, has.map((turn) => ({ turn, many })));
+    sets.forEach((s, lane) => { assert.ok(s.length && s.every((t) => has.includes(t)), `lane ${lane} of ${few}`); });
+    for (const turn of turns) { const from = sets.flatMap((s, lane) => (s.includes(turn) ? [lane] : [])); if (from.length > many) { assert.ok(turn !== "on" || has.length === 1 || few === 1); continue; } const to = from.map((lane) => exit(lane, sets, turn, many, 0.99)); assert.ok(to.every((k, n) => k >= 0 && k < many && (!n || k > to[n - 1])), `${turn} of ${few} into ${many}: ${to}`); }
+  }
+});
+test("three lanes into two: the spare lane turns, the other two go straight side by side", () => {
+  const right = allowed(3, [{ turn: "on", many: 2 }, { turn: "right", many: 1 }]), left = allowed(3, [{ turn: "on", many: 2 }, { turn: "left", many: 1 }]);
+  assert.deepEqual(right, [["on"], ["on"], ["right"]]);
+  assert.deepEqual([0, 1].map((lane) => exit(lane, right, "on", 2, 0)), [0, 1]);
+  assert.deepEqual(left, [["left"], ["on"], ["on"]]);
+  assert.deepEqual([1, 2].map((lane) => exit(lane, left, "on", 2, 0)), [0, 1]);
+});
+test("painted arrows win over the guess, and an arrow without a street is ignored", () => {
+  assert.deepEqual(allowed(3, [{ turn: "on", many: 2 }, { turn: "left", many: 1 }, { turn: "right", many: 1 }], [1, 2, 6]), [["left"], ["on"], ["on", "right"]]);
+  assert.deepEqual(allowed(2, [{ turn: "on", many: 2 }], [1, 2]), [["on"], ["on"]]);
 });

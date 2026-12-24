@@ -7,7 +7,7 @@ import { type Motion, pitch, start, steer as wheelTurn, sway, travel } from "./p
 import { beat, lamp, side } from "./furniture/phases";
 import { berth, due, hold, type Machine } from "./plough";
 import { beside, drives, trimmed } from "./roads";
-import { apart, boxes, fits, pick, type Turn, turning, type Gate, mark, type Mover, nextGate, pocket, seek, settle, spotOn, TAPER, traced } from "./junction";
+import { allowed, apart, boxes, exit, type Turn, turning, type Gate, mark, type Mover, nextGate, pocket, seek, settle, spotOn, TAPER, traced } from "./junction";
 import * as steer from "./steer";
 import { type Rider, riders as crowd } from "./riders";
 import rules from "./traffic.json";
@@ -36,7 +36,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     for (let k = 2; k < at.length; k += 2) far.push(far[far.length - 1] + Math.hypot(at[k] - at[k - 2], at[k + 1] - at[k - 1]));
     for (const e of [a, b]) arms.set(e, [...(arms.get(e) ?? []), me2]);
     for (let k = 1; k < far.length; k += 1) for (let s = far[k - 1]; s <= far[k]; s += 24) { const t = (s - far[k - 1]) / (far[k] - far[k - 1] || 1), cell = `${Math.floor((at[k * 2 - 2] + (at[k * 2] - at[k * 2 - 2]) * t) / GRID)},${Math.floor((at[k * 2 - 1] + (at[k * 2 + 1] - at[k * 2 - 1]) * t) / GRID)}`; near.set(cell, (near.get(cell) ?? new Set()).add(me2)); }
-    return { ends: [a, b], lanes: [f, back], wide, pace: kmh / 3.6, rank, up: up === 1, bike, at, far, long: far[far.length - 1] };
+    return { ends: [a, b], lanes: [f, back], wide: f + back > 1 && rank >= 0 ? Math.max(wide, rules.cars.lane) : wide, pace: kmh / 3.6, rank, up: up === 1, bike, at, far, long: far[far.length - 1] };
   });
   net.lights.forEach(([x, y, r], k) => { for (let i = Math.floor((x - r) / GRID); i <= Math.floor((x + r) / GRID); i += 1) for (let j = Math.floor((y - r) / GRID); j <= Math.floor((y + r) / GRID); j += 1) signs.set(`${i},${j}`, [...(signs.get(`${i},${j}`) ?? []), k]); });
   const crossings = boxes(ways, net.trim, net.lights, await spread(seek(ways, net.trim)));
@@ -67,9 +67,20 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const shorten = (p: Path, least: number) => { const goal = Math.max(least, p.far[p.far.length - 1] - TAPER); if (goal >= p.far[p.far.length - 1] - 0.1) return; const at = spot(p, goal); p.at.length = at.k * 2; p.up.length = p.pace.length = p.far.length = at.k; push(p, at.x, at.y, at.up ? 1 : 0, at.pace); };
   const stops = (who: Ride): boolean => { const g = nextGate(who); return g !== undefined && g.a - who.s - who.front < 5; };
   const back = new Map<string, number>(), load = new Map<number, number>(), crammed = (way: number, forth: boolean): number => (load.get(way * 2 + Number(forth)) ?? 0) / Math.max(20, ways[way].long * ways[way].lanes[forth ? 0 : 1]);
+  const painted = new Map((net.turns ?? []).map(([way, end, arrows]) => [way * 2 + end, arrows])), plans = new Map<number, Turn[][]>();
+  const planOf = (way: number, forth: boolean): Turn[][] => {
+    const key = way * 2 + Number(forth), had = plans.get(key), { at, ends, lanes } = ways[way], n = at.length, node = ends[forth ? 1 : 0], hx = forth ? at[n - 2] - at[n - 4] : at[0] - at[2], hy = forth ? at[n - 1] - at[n - 3] : at[1] - at[3], lh = Math.hypot(hx, hy) || 1;
+    if (had) return had;
+    const plan = allowed(lanes[forth ? 0 : 1], (arms.get(node) ?? []).flatMap((k) => {
+      const o = ways[k], out = o.ends[0] === node, many = o.lanes[out ? 0 : 1], m = o.at.length, ex = out ? o.at[2] - o.at[0] : o.at[m - 4] - o.at[m - 2], ey = out ? o.at[3] - o.at[1] : o.at[m - 3] - o.at[m - 1], straight = (hx * ex + hy * ey) / lh / (Math.hypot(ex, ey) || 1);
+      return k === way || o.rank < 0 || !many || straight < -0.75 ? [] : [{ turn: turning(straight, hx * ey - hy * ex), many }];
+    }), painted.get(key));
+    plans.set(key, plan);
+    return plan;
+  };
   const extend = (r: Ride): boolean => {
     const w = ways[r.way], bike = r.fleet === "bikes", node = w.ends[r.forth ? 1 : 0], n = r.path.far.length, hx = r.path.at[n * 2 - 2] - r.path.at[n * 2 - 4], hy = r.path.at[n * 2 - 1] - r.path.at[n * 2 - 3], lh = Math.hypot(hx, hy) || 1;
-    const few = w.lanes[r.forth ? 0 : 1];
+    const plan = bike ? [] : planOf(r.way, r.forth);
     let best = -9, to = -1, forth = true, on: Turn = "on";
     const set = r.crew?.route[r.leg + 1];
     if (set) [to, forth] = set; else for (const k of arms.get(node) ?? []) {
@@ -80,7 +91,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const m = o.at.length, ex = out ? o.at[2] - o.at[0] : o.at[m - 4] - o.at[m - 2], ey = out ? o.at[3] - o.at[1] : o.at[m - 3] - o.at[m - 1], straight = (hx * ex + hy * ey) / lh / (Math.hypot(ex, ey) || 1);
       if (straight < -0.75) continue;
       const turn = turning(straight, hx * ey - hy * ex);
-      const worth = straight * 1.5 + chance() * 1.1 + (bike ? (o.bike === 2 ? 0.9 : -0.1 * o.rank) : o.rank * 0.22) - (r.crew && o.rank < rules.ploughs.rank ? 2 : 0) - (bike || r.crew || fits(r.lane, few, o.lanes[out ? 0 : 1], turn) ? 0 : 3) - (bike ? 0 : FULL * crammed(k, out));
+      const worth = straight * 1.5 + chance() * 1.1 + (bike ? (o.bike === 2 ? 0.9 : -0.1 * o.rank) : o.rank * 0.22) - (r.crew && o.rank < rules.ploughs.rank ? 2 : 0) - (bike || r.crew || plan[r.lane]?.includes(turn) ? 0 : 3) - (bike ? 0 : FULL * crammed(k, out));
       if (worth > best) { best = worth; to = k; forth = out; on = turn; }
     }
     if (to < 0) return false;
@@ -88,7 +99,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     const name = () => `${r.way} ${r.forth} ${bike ? "b" : r.lane}`, was = name();
     r.way = to;
     r.forth = forth;
-    r.lane = r.crew ? berth(ways[to].lanes[forth ? 0 : 1], r.file) : pick(r.lane, few, Math.max(1, ways[to].lanes[forth ? 0 : 1]), on, chance());
+    r.lane = r.crew ? berth(ways[to].lanes[forth ? 0 : 1], r.file) : bike ? 0 : exit(r.lane, plan, on, Math.max(1, ways[to].lanes[forth ? 0 : 1]), chance());
     let line = track(ways[to], forth, r.lane, bike);
     if (!net.trim[node] && Math.hypot(line[0] - r.path.at[n * 2 - 2], line[1] - r.path.at[n * 2 - 1]) > 0.6) { shorten(r.path, r.s + r.front + 2); line = trimmed(line, TAPER, 0); }
     join(r.path, line, ways[to], rules[r.fleet]);

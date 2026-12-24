@@ -108,11 +108,18 @@ export const pocket = (m: Mover, { at }: Boxes): boolean => {
 const bend = (m: Mover, g: Gate): number => { const [ax, ay] = spotOn(m.path, g.a - 1), [bx, by] = spotOn(m.path, g.a), [cx, cy] = spotOn(m.path, g.b - 1), [dx, dy] = spotOn(m.path, g.b); return (bx - ax) * (dy - cy) - (by - ay) * (dx - cx); };
 export type Turn = "left" | "on" | "right";
 export const turning = (straight: number, cross: number): Turn => (straight > 0.7 ? "on" : cross > 0 ? "left" : "right");
-export const fits = (lane: number, few: number, many: number, turn: Turn): boolean => turn === "on" ? lane < many : lane === (turn === "left" ? 0 : few - 1);
-export const pick = (lane: number, few: number, many: number, turn: Turn, toss: number): number => {
-  if (turn === "left") return Math.min(lane, many - 1);
-  if (turn === "right") return Math.max(0, many - few + lane);
-  const first = Math.floor(lane * many / few), last = Math.max(first, Math.floor((lane + 1) * many / few) - 1);
+export interface Arm { turn: Turn; many: number }
+const ARROW: Record<Turn, number> = { left: 1, on: 2, right: 4 };
+export const allowed = (few: number, arms: Arm[], painted: number[] = []): Turn[][] => {
+  const has = (t: Turn) => arms.some((a) => a.turn === t), turns = (["left", "on", "right"] as const).filter(has), out = Math.max(0, ...arms.filter((a) => a.turn === "on").map((a) => a.many)), spare = Math.max(0, few - out), left = !has("left") ? 0 : has("right") ? Math.floor(spare / 2) : spare;
+  const own = (lane: number): Turn[] => turns.filter((t) => (!has("on") ? turns.length === 1 || (t === "left" ? lane < Math.ceil(few / 2) : lane >= Math.floor(few / 2)) : t === "left" ? lane < Math.max(1, left) : t === "right" ? lane >= few - Math.max(1, spare - left) : lane >= left && lane < left + out));
+  return Array.from({ length: few }, (_, lane) => { const arrows = turns.filter((t) => (painted[lane] ?? 0) & ARROW[t]), free = own(lane); return arrows.length ? arrows : free.length ? free : has("on") ? ["on"] : [...turns]; });
+};
+export const exit = (lane: number, sets: Turn[][], turn: Turn, many: number, toss: number): number => {
+  const same = sets.flatMap((s, k) => (s.includes(turn) ? [k] : [])), k = Math.max(0, same.indexOf(lane)), n = Math.max(1, same.length);
+  if (turn === "left" || n > many) return Math.min(k, many - 1);
+  if (turn === "right") return many - n + k;
+  const first = Math.floor((k * many) / n), last = Math.max(first, Math.floor(((k + 1) * many) / n) - 1);
   return first + Math.floor(toss * (last - first + 1));
 };
 export const nextGate = (m: Mover): Gate | undefined => m.gates.find((g) => !g.held);
