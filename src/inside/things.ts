@@ -3,38 +3,55 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { fill, hall, type Piece, type Put } from "./furnish";
 import type { Plan } from "./plan";
+import type { Put as Lay, Work } from "./ready";
 
-const NEAR = 55, OTHER = 26;
-export const things = async (scene: THREE.Scene, plan: Plan) => {
-  const list = (await fetch("/models/shop/index.json").then((r) => r.json())) as Piece[], loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const puts = plan.stories.flatMap((s) => [...s.rooms.flatMap((r, k) => fill(r, s.floor, list, k + 1 + s.level * 400)), ...hall(s, list, plan)]), kinds = new Map<string, Put[]>();
-  for (const p of puts) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]);
+const NEAR = 55, OTHER = 26, CELL = 4, EACH = 3;
+const key = (x: number, y: number) => Math.floor(x / CELL) * 4096 + Math.floor(y / CELL);
+export interface Goods { step: (x: number, y: number, z: number) => void; posts: (x: number, y: number, z: number) => readonly Put[] }
+const NONE: readonly Put[] = [];
+export const things = function* (list: Piece[], plan: Plan, bring: Lay, ready: (g: Goods) => void): Work {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kinds = new Map<string, Put[]>(), cells = new Map<number, Put[]>();
   const drawn: { puts: Put[]; meshes: { m: THREE.InstancedMesh; own: THREE.Matrix4 }[] }[] = [], turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), spot = new THREE.Vector3(), full = new THREE.Matrix4();
-  let last = [1e9, 1e9, 1e9];
-  const show = (x: number, y: number, z: number) => {
-    if (Math.hypot(last[0] - x, last[1] - y) < 4 && Math.abs(last[2] - z) < 1) return;
-    last = [x, y, z];
-    for (const { puts: all, meshes } of drawn) {
-      let n = 0;
-      for (const p of all) {
-        if (Math.hypot(p.x - x, p.y - y) > (Math.abs(p.z - z) < 2.5 ? NEAR : OTHER)) continue;
-        at.compose(spot.set(p.x, p.z, -p.y), turn.setFromAxisAngle(up, p.turn + Math.PI / 2), one);
-        for (const { m, own } of meshes) m.setMatrixAt(n, full.multiplyMatrices(at, own));
-        n += 1;
-      }
-      for (const { m } of meshes) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; }
+  let last = [1e9, 1e9, 1e9], due = 0;
+  const lay = (k: number) => {
+    const { puts, meshes } = drawn[k], [x, y, z] = last;
+    let n = 0;
+    for (const p of puts) {
+      if (Math.hypot(p.x - x, p.y - y) > (Math.abs(p.z - z) < 2.5 ? NEAR : OTHER)) continue;
+      at.compose(spot.set(p.x, p.z, -p.y), turn.setFromAxisAngle(up, p.turn + Math.PI / 2), one);
+      for (const { m, own } of meshes) m.setMatrixAt(n, full.multiplyMatrices(at, own));
+      n += 1;
     }
+    for (const { m } of meshes) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; }
   };
-  for (const piece of list) {
-    const own = kinds.get(piece.id);
-    if (!own) continue;
-    loader.loadAsync(`/models/shop/${piece.file}`).then(({ scene: s }) => {
-      const meshes: (typeof drawn)[number]["meshes"] = [];
-      s.updateMatrixWorld(true);
-      s.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; const m = new THREE.InstancedMesh(o.geometry, o.material, own.length); m.frustumCulled = false; m.count = 0; scene.add(m); meshes.push({ m, own: o.matrixWorld.clone() }); });
-      drawn.push({ puts: own, meshes });
-      last = [1e9, 1e9, 1e9];
-    }, (e) => console.warn("no", piece.id, String(e)));
+  const goods: Goods = {
+    step: (x, y, z) => {
+      if (Math.hypot(last[0] - x, last[1] - y) > 5 || Math.abs(last[2] - z) > 1) { last = [x, y, z]; due = drawn.length; }
+      for (let k = 0; k < EACH && due > 0; k += 1) { due -= 1; lay(due); }
+    },
+    posts: (x, y, z) => { const near = cells.get(key(x, y)); return near ? near.filter((p) => Math.abs(p.z - z) < 1.5) : NONE; },
+  };
+  for (const s of plan.stories) {
+    for (const [k, r] of s.rooms.entries()) { for (const p of fill(r, s.floor, list, k + 1 + s.level * 400)) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]); yield "more"; }
+    for (const p of hall(s, list, plan)) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]);
+    yield "more";
   }
-  return { show, puts, posts: (x: number, y: number, z: number) => puts.filter((p) => Math.abs(p.z - z) < 1.5 && Math.abs(p.x - x) < 3 && Math.abs(p.y - y) < 3) };
+  for (const p of [...kinds.values()].flat()) for (const i of [-CELL, 0, CELL]) for (const j of [-CELL, 0, CELL]) { const k = key(p.x + i, p.y + j), had = cells.get(k); if (had) had.push(p); else cells.set(k, [p]); }
+  ready(goods);
+  yield "frame";
+  for (const piece of list) {
+    const puts = kinds.get(piece.id);
+    if (!puts) continue;
+    let s: THREE.Group | null = null, failed = false;
+    loader.loadAsync(`/models/shop/${piece.file}`).then((g) => { s = g.scene; }, (e) => { failed = true; console.warn("no", piece.id, String(e)); });
+    while (!s && !failed) yield "frame";
+    if (!s) continue;
+    const meshes: (typeof drawn)[number]["meshes"] = [], root = s as THREE.Group;
+    root.updateMatrixWorld(true);
+    root.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; const m = new THREE.InstancedMesh(o.geometry, o.material, puts.length); m.frustumCulled = false; m.count = 0; m.visible = false; meshes.push({ m, own: o.matrixWorld.clone() }); });
+    for (const { m } of meshes) yield* bring(m);
+    drawn.push({ puts, meshes });
+    lay(drawn.length - 1);
+    yield "frame";
+  }
 };

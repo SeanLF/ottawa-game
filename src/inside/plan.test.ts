@@ -9,7 +9,7 @@ const shop: Room = { name: "Shop", kind: "clothes", group: "clothes", area: 36, 
 const story = (level: number, floor: number, plates: Plan["stories"][number]["plates"], more = {}) => ({ level, floor, ceiling: floor + 4, plates, over: [], holes: [], walls: [], rails: [], rooms: [], ways: [], ...more });
 const plan: Plan = {
   name: "Mall", half: 1.1, outline: [], look: { floor: "", floorTile: 1, ceiling: "", bulkhead: "" },
-  doors: [{ at: [0, 0], out: [-1, 0], level: 0, street: 9.5, to: "Main Street" }], ramps: [{ levels: [0, 1], low: [10, 0], high: [18, 0] }],
+  doors: [{ at: [0, 0], out: [-1, 0], level: 0, street: 9.5, to: "Main Street", half: 3, run: 2 }], ramps: [{ levels: [0, 1], low: [10, 0], high: [18, 0] }],
   stories: [story(0, 10, [box(0, -4, 40, 4)], { rooms: [shop], walls: ring(0, -4, 40, 4).slice(0, 1) }), story(1, 14.6, [box(18, -4, 40, 4)])],
 };
 const mall = rules(plan);
@@ -34,12 +34,6 @@ test("nobody climbs an escalator from its side", () => {
 test("a shop is entered by its door and not through its window", () => {
   assert.ok(walk(23, 2, 10, 0, 0.08, 60)[1] > 6);
   assert.ok(walk(21, 2, 10, 0, 0.08, 60)[1] < 3.7);
-});
-test("a door works from the street and from its own floor only", () => {
-  assert.equal(mall.door(-0.8, 0.5, null)?.to, "Main Street");
-  assert.equal(mall.door(0.3, 0.5, 0)?.to, "Main Street");
-  assert.equal(mall.door(0.3, 0.5, 1), null);
-  assert.ok(mall.step(plan.doors[0])[0] > 1.5);
 });
 test("a click lands on the floor you see, not on a floor behind a wall", () => {
   const met = mall.meet([5, 0, 11.7], [0, -0.9, -0.43]);

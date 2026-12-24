@@ -9,11 +9,11 @@ import type { Inside } from "../inside";
 import { beside } from "../landing";
 import { around, type Box, clearOf, offBoxes, offPosts } from "../room";
 
-type Gate = NonNullable<ReturnType<Inside["door"]>>;
-interface Trip { x0: number; y0: number; l0: number; x: number; y: number; l1: number; t: number; long: number; arc: number; look0: number; tilt0: number; face: number | null; gate: Gate | null; z0?: number; z1?: number }
-interface More { lift?: number; face?: number; gate?: Gate }
+type Gate = NonNullable<ReturnType<Inside["porch"]>>;
+interface Trip { x0: number; y0: number; l0: number; x: number; y: number; l1: number; t: number; long: number; arc: number; look0: number; tilt0: number; face: number | null; then: (() => void) | null; z0?: number; z1?: number }
+interface More { lift?: number; face?: number; then?: () => void }
 interface Ways { blocks: Map<string, Block>; land: Terrain; camera: THREE.PerspectiveCamera; mall: () => Inside | null; rides: () => Iterable<Box> }
-const PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3;
+const PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4;
 export type Player = ReturnType<typeof player>;
 export const player = ({ blocks, land, camera, mall, rides }: Ways) => {
   const { at: blockAt, height, solid, roof, above, posts, clearSpot } = land;
@@ -21,17 +21,22 @@ export const player = ({ blocks, land, camera, mall, rides }: Ways) => {
   const indoors = () => (me.indoors === null || me.indoors === undefined ? null : mall());
   const go = (x: number, y: number, down = true, more: More = {}): void => {
     const d = Math.hypot(x - me.x, y - me.y), end = more.lift ?? (down ? 0 : me.lift), over = d < 900 ? above(me.x, me.y, x, y) : 90, rise = Math.max(d > 90 && me.lift < 40 ? Math.min(70, d * 0.12) : 0, over ? over + 5 - Math.min(me.lift, end) : 0);
-    trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: end, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: Math.max(0, rise), look0: me.look, tilt0: me.tilt, face: more.face ?? null, gate: more.gate ?? null };
+    trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: end, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: Math.max(0, rise), look0: me.look, tilt0: me.tilt, face: more.face ?? null, then: more.then ?? null };
+  };
+  const amble = (x: number, y: number, face: number, then: (() => void) | null = null): void => { trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: 0, t: 0, long: 0.3 + Math.hypot(x - me.x, y - me.y) / STROLL, arc: 0, look0: me.look, tilt0: me.tilt, face, then }; };
+  const pass = (inn: Inside, gate: Gate): void => {
+    const { out } = gate.door, inward = !indoors(), face = Math.atan2(inward ? -out[1] : out[1], inward ? -out[0] : out[0]), first = inward ? inn.outside(gate, 1.6) : inn.before(gate), last = inward ? inn.inner(gate) : inn.outside(gate, 2.6), on = () => amble(...last, face);
+    if (inward) go(...first, true, { face, then: on });
+    else amble(...first, face, on);
   };
   const visit = (h: Hit): void => {
-    const room = indoors(), wall = h.kind === "wall";
+    const room = indoors(), wall = h.kind === "wall", inn = mall(), gate = wall && me.lift < 40 ? inn?.porch(h.x, h.y) : null;
+    if (inn && gate) { pass(inn, gate); return; }
     if (room) {
       const [x, y] = clearOf([room], h.x + (wall ? h.normal[0] * 1.5 : 0), h.y - (wall ? h.normal[2] * 1.5 : 0), h.z + (wall ? 0 : EYES), 0.5);
-      trip = { x0: me.x, y0: me.y, l0: 0, x, y, l1: 0, t: 0, long: Math.min(2.4, 0.35 + Math.hypot(x - me.x, y - me.y) * 0.09), arc: 0, look0: me.look, tilt0: me.tilt, face: wall ? Math.atan2(h.y - y, h.x - x) : null, gate: null, z0: eye ?? 0, z1: h.kind === "ground" ? h.z : (eye ?? 0) };
+      trip = { x0: me.x, y0: me.y, l0: 0, x, y, l1: 0, t: 0, long: Math.min(2.4, 0.35 + Math.hypot(x - me.x, y - me.y) * 0.09), arc: 0, look0: me.look, tilt0: me.tilt, face: wall ? Math.atan2(h.y - y, h.x - x) : null, then: null, z0: eye ?? 0, z1: h.kind === "ground" ? h.z : (eye ?? 0) };
       return;
     }
-    const gate = wall && me.lift < 40 ? mall()?.porch(h.x, h.y) : null;
-    if (gate) { go(gate.at[0] + gate.out[0] * 1.8, gate.at[1] + gate.out[1] * 1.8, true, { face: Math.atan2(-gate.out[1], -gate.out[0]), gate }); return; }
     if (h.kind === "roof") { go(h.x, h.y, false, { lift: roof(h.x, h.y) + 0.3 }); return; }
     if (h.kind === "ground") { go(...beside(solid, h.x, h.y)); return; }
     const nx = h.normal[0], ny = -h.normal[2];
@@ -60,26 +65,27 @@ export const player = ({ blocks, land, camera, mall, rides }: Ways) => {
     me.lift = trip.l0 + (trip.l1 - trip.l0) * e + Math.sin(Math.PI * e) * trip.arc;
     if (trip.face !== null) { const left = Math.atan2(Math.sin(trip.face - trip.look0), Math.cos(trip.face - trip.look0)); me.look = trip.look0 + left * e; me.tilt = trip.tilt0 + (0.12 - trip.tilt0) * e; }
     if (trip.t < 1) return;
-    const { gate } = trip, inn = mall();
+    const { then } = trip;
     trip = null;
-    if (gate && inn) eye = inn.enter(gate);
+    then?.();
   };
-  const bump = (dt: number, room: Inside | null, ox: number, oy: number): void => {
-    const inn = mall();
+  const bump = (dt: number, room: Inside | null): void => {
+    const inn = mall(), lane = trip ? null : inn?.lane(me.x, me.y, (eye ?? 0) + me.lift);
     if (eye === null || (trip && trip.t < 0.97) || (me.indoors != null && !inn)) return;
+    if (lane) { [me.x, me.y] = lane.hold(me.x, me.y); within = 0; return; }
     if (room) room.carry(dt, eye);
-    [me.x, me.y] = clearOf(room ? [room] : around(blocks, CELL, me.x, me.y), me.x, me.y, eye + EYES + me.lift, room ? 0.42 : 0.7);
+    [me.x, me.y] = clearOf(room ? [room] : [...around(blocks, CELL, me.x, me.y), inn?.outer], me.x, me.y, eye + EYES + me.lift, room ? 0.42 : 0.7);
     if (room) [me.x, me.y] = offPosts(room.posts(me.x, me.y, eye), me.x, me.y, 0.25);
     else if (me.lift < 3.5) {
       [me.x, me.y] = offPosts(posts(me.x, me.y, 3), me.x, me.y);
       if (me.lift < 1.6) [me.x, me.y] = offBoxes(rides(), me.x, me.y);
     }
-    const gate = inn?.door(me.x - ox, me.y - oy);
-    if (gate && inn) { eye = room ? inn.leave(gate) : inn.enter(gate); trip = null; }
-    within = !room && !gate && me.lift < 3 && !trip && solid(me.x, me.y) && roof(me.x, me.y) > me.lift ? within + dt : 0;
+    within = !room && me.lift < 3 && !trip && solid(me.x, me.y) && roof(me.x, me.y) > me.lift ? within + dt : 0;
     if (within > STUCK) { within = 0; go(...clearSpot(me.x, me.y)); }
   };
   const floor = (room: Inside | null): number => {
+    const lane = trip?.z0 === undefined ? mall()?.lane(me.x, me.y, (eye ?? 0) + me.lift) : null;
+    if (lane) return lane.floor(me.x, me.y);
     if (room) return trip?.z0 !== undefined && trip.z1 !== undefined ? trip.z0 + (trip.z1 - trip.z0) * trip.t : room.ground(me.x, me.y, eye ?? room.walk.story(me.indoors).floor) ?? eye ?? 0;
     const ground = height(me.x, me.y) ?? eye ?? 70, deck = deckAt(me.x, me.y);
     return deck !== null && (eye === null || eye + me.lift > deck - 2.5) ? Math.max(ground, deck) : ground;
@@ -100,13 +106,14 @@ export const player = ({ blocks, land, camera, mall, rides }: Ways) => {
     if (room && slide) { const k = Math.sign(slide) * Math.min(Math.abs(slide), 6 * dt); slide = Math.abs(slide) > 0.01 ? slide - k : 0; ahead += k / Math.max(pace, 0.001); }
     const c = Math.cos(me.look), s = Math.sin(me.look), mx = (c * ahead + s * right) * pace, my = (s * ahead - c * right) * pace, ox = me.x, oy = me.y;
     const perch = !room && !trip && me.lift > 2.5 && Math.abs(me.lift - roof(ox, oy) - STAND) < 0.5, climb = perch ? 0.9 : 0;
-    const free = (a: number, b: number) => room ? room.ground(a, b, eye ?? 0) !== null : !!blockAt(a, b) && (![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => roof(a + i, b + j) > me.lift + climb) || roof(me.x, me.y) > me.lift);
+    const free = (a: number, b: number) => mall()?.lane(a, b, (eye ?? 0) + me.lift) ? true : room ? room.ground(a, b, eye ?? 0) !== null : !!blockAt(a, b) && (![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => roof(a + i, b + j) > me.lift + climb) || roof(me.x, me.y) > me.lift);
     if (free(me.x + mx, me.y)) me.x += mx;
     if (free(me.x, me.y + my)) me.y += my;
     if (perch && (me.x !== ox || me.y !== oy)) { const z = roof(me.x, me.y) + STAND; if (Math.abs(z - me.lift) < 1.6) me.lift = z; }
     if (dt) { vx += ((me.x - ox) / dt - vx) * 0.1; vy += ((me.y - oy) / dt - vy) * 0.1; }
     ride(dt, going);
-    bump(dt, room, ox, oy);
+    bump(dt, room);
+    if (eye !== null) mall()?.pass(eye + me.lift);
     const ground = floor(indoors());
     eye = eye === null ? ground : eye + (ground - eye) * Math.min(1, dt * 9);
     const top = eye + EYES + me.lift + hop, a = Math.cos(me.look), b = Math.sin(me.look);

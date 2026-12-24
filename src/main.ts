@@ -184,17 +184,17 @@ renderer.setAnimationLoop((now) => {
   log.part("move");
   point(dt);
   wave(dt, clock);
-  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${blocks.size} ${nearby} ${put.mark()}`), hall = walker.indoors();
+  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${blocks.size} ${nearby} ${put.mark()}`), out = mall.now?.look(walker.eye() ?? 0) ?? true;
   fit();
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
-  if (open && !hall) forest(scene, camera, [...blocks.values()].map((t) => t.grove), cast);
-  if (!hall) beyond.now?.step(dt, blocks.values(), walker.trip());
+  if (open && out) forest(scene, camera, [...blocks.values()].map((t) => t.grove), cast);
+  if (out) beyond.now?.step(dt, blocks.values(), walker.trip());
   log.part("city");
-  mall.now?.step(calm, walker.eye() ?? 0);
-  if (!hall) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
+  mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
+  if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
   log.part("people");
-  log.draw(() => { seen.render(hall ? hall.scene : scene, camera, now); });
+  log.draw(() => { const city = (eye: THREE.PerspectiveCamera) => { seen.render(scene, eye, now); }; if (mall.now) mall.now.draw(city); else city(camera); });
   tell.drawn();
   log.part("draw");
   nerd.end();

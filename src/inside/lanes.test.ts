@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import sizes from "./doors.json" with { type: "json" };
+import { beneath, lanes, outOf, sideOf, sights, spotOf } from "./lanes.ts";
+import type { Door, Plan, Room, Story } from "./plan.ts";
+
+const door = (more: Partial<Door>): Door => ({ at: [100, 200], out: [-0.6, 0.8], level: 0, street: 64, to: "Rideau Street", half: 3.2, run: 5, ...more });
+const story = (level: number, floor: number, more: Partial<Story> = {}): Story => ({ level, floor, ceiling: floor + 4, plates: [], over: [], holes: [], walls: [], rails: [], rooms: [], ways: [], ...more });
+const plan = (doors: Door[], stories: Story[]): Plan => ({ name: "Mall", half: 1.1, outline: [], look: { floor: "", floorTile: 1, ceiling: "", bulkhead: "" }, doors, ramps: [], stories });
+const heights = [["level", 64], ["a ramp down", 63.4], ["a ramp up", 64.5], ["stairs up", 66.2]] as const;
+
+for (const [name, floor] of heights) test(`one walks in and out in a straight line without a jump: ${name}`, () => {
+  const d = door({}), { lane, within } = lanes(plan([d], [story(0, floor)]));
+  let z = d.street, was: number | null | undefined, crossed = 0;
+  for (let out = sizes.front + 0.65; out > -d.run; out -= 0.02) {
+    const [x, y] = spotOf(d, 0.3, out), l = lane(x, y, z);
+    assert.ok(l, `no floor ${out.toFixed(2)} m from the wall`);
+    const next = l.floor(x, y), now = within(x, y, z);
+    assert.ok(Math.abs(next - z) < 0.02, `the floor jumps ${(next - z).toFixed(2)} m`);
+    if (was !== undefined && now !== was) crossed += 1;
+    assert.equal(now, out < sizes.front ? 0 : null);
+    was = now;
+    z = next;
+  }
+  assert.equal(crossed, 1);
+  assert.ok(Math.abs(z - floor) < 0.02, `ends ${z.toFixed(2)}, the floor is ${floor}`);
+});
+test("nobody walks into a door post, however they come", () => {
+  const d = door({}), { lane } = lanes(plan([d], [story(0, 63.4)]));
+  for (const side of [-1.49, -1, 0, 1.2, 1.49]) for (const out of [1.2, 0.9, 0.2, -2]) {
+    const [x, y] = spotOf(d, side, out), held = lane(x, y, 64 - Math.max(0, -out / 5) * 0.6)?.hold(x, y);
+    assert.ok(held && Math.abs(sideOf(d, held[0], held[1])) <= sizes.open - sizes.body + 1e-9);
+    assert.ok(Math.abs(outOf(d, held[0], held[1]) - out) < 1e-9, "held sideways only");
+  }
+});
+test("a door is no door for somebody on the roof or on the floor above", () => {
+  const d = door({}), { lane } = lanes(plan([d], [story(0, 64)]));
+  const [x, y] = spotOf(d, 0, 0.5);
+  assert.ok(lane(x, y, 64.4));
+  assert.equal(lane(x, y, 68.6), null);
+});
+test("a look through a doorway finds the door, one beside it does not", () => {
+  const d = door({}), { through } = lanes(plan([d], [story(0, 64)])), from = [...spotOf(d, 1, -8), 65.7] as [number, number, number];
+  assert.equal(through(from, [d.out[0], d.out[1], 0])?.lane.door, d);
+  assert.equal(through(from, [-d.out[0], -d.out[1], 0]), null);
+  assert.equal(through([...spotOf(d, 5, -8), 65.7], [d.out[0], d.out[1], 0]), null);
+  assert.equal(through(from, [d.out[0], d.out[1], 0.8]), null);
+});
+test("a door shows only where no wall stands between, and shop windows are no walls", () => {
+  const d = door({ at: [0, 0], out: [0, 1] }), room = (more: Partial<Room>): Room => ({ name: "Shop", kind: "", group: "", area: 9, floor: [], solid: [], glass: [], front: [], door: null, shut: false, ...more });
+  const seen = (s: Partial<Story>) => { const p = plan([d], [story(0, 64, s)]); return sights(p)(lanes(p).all[0], 0, -20); };
+  assert.equal(seen({}), true);
+  assert.equal(seen({ walls: [[-9, -10, 9, -10]] }), false);
+  assert.equal(seen({ rooms: [room({ glass: [[-9, -10, 9, -10]], front: [[-9, -10, 9, -10]] })] }), true);
+  assert.equal(seen({ rooms: [room({ shut: true, front: [[-9, -10, 9, -10]] })] }), false);
+  assert.equal(seen({ walls: [[-9, -10, 1, -10]] }), true);
+});
+test("a wall of the floor below never sticks up through the stairs to the street", () => {
+  const d = door({ at: [0, 0], out: [0, 1], street: 66, run: 4 });
+  const cut = beneath([-9, 0, 9, 0], 68, [d]);
+  assert.deepEqual(cut.map((p) => [...p.seg.map((v) => Math.round(v * 100) / 100), p.top]), [[-9, 0, -1.5, 0, 68], [-1.5, 0, 1.5, 0, 65.8], [1.5, 0, 9, 0, 68]]);
+  assert.deepEqual(beneath([-9, -5, 9, -5], 68, [d]), [{ seg: [-9, -5, 9, -5], top: 68 }]);
+  assert.deepEqual(beneath([-9, 0, 9, 0], 65, [d]).map((p) => p.top), [65]);
+  assert.equal(beneath([1, -20, 1, 9], 68, [d]).find((p) => p.top < 66)?.seg[1], -4);
+});
