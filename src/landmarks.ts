@@ -6,6 +6,7 @@ import { clear, glass, glow, panes } from "./design/glass";
 import { named } from "./design/panes";
 import names from "./design/parts.json";
 import { runs } from "./design/pieces";
+import looks from "./parts/looks.json" with { type: "json" };
 import { glassy, solid } from "./parts/skin";
 import halls from "./transit/halls.json" with { type: "json" };
 
@@ -41,7 +42,7 @@ const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): T
 });
 const through = (thing: THREE.Object3D) => thing.children.every((o) => o.layers.isEnabled(0));
 export const landmarks = async (scene: THREE.Scene) => {
-  const list: Placed[] = (await Promise.all(["index.json", "kit/parts.json"].map((f) => fetch(`/models/${f}`).then((r) => (r.ok ? r.json() : []))))).flat().map((m: Mark) => ({ ...m, made: {}, asked: new Set() })), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), made = new Map<string, THREE.Material>();
+  const list: Placed[] = (await Promise.all(["index.json", `kit/parts-${looks.version}.json`].map((f) => fetch(`/models/${f}`).then((r) => (r.ok ? r.json() : []))))).flat().map((m: Mark) => ({ ...m, made: {}, asked: new Set() })), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), made = new Map<string, THREE.Material>();
   const dress = (material: THREE.Material, flat: boolean) => {
     const key = `${material.name}${flat ? " flat" : ""}`, old = made.get(key);
     if (old) return old;
