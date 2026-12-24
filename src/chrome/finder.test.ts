@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { finder, type Row } from "./finder.ts";
+import known from "./known.json" with { type: "json" };
+
+const here = { x: 0, y: 0 }, flat = (f: ReturnType<typeof finder>, text: string, from = here) => f.search(text, from).flat();
+const small = finder([
+  ["Hill North", "Hill Nord; Hill", "area", 9000, 0, 3], ["Hill South", "Hill Sud; Hill", "area", 8000, 0, 3], ["Capital", "", "area", 0, 0, 5],
+  ["Tim's", "", "food", 500, 0, 0], ["Tim's", "", "food", 9000, 0, 0], ["Tim's", "", "food", 2000, 0, 0], ["Tim's", "", "food", 5000, 0, 0], ["Tim's Street Bakery", "", "food", 10, 0, 0],
+  ["Place-d'Orléans", "", "station", 7000, 0, 3], ["Centre Rideau", "", "mall", 400, 0, 3],
+  ["Main Street", "", "street", 1300, 0, 0, [[1300, -900, 1300, 900]]], ["Smyth Road", "Main Street", "street", 200, 0, 2, [[200, 0, 300, 0]]],
+]);
+const names = (text: string) => flat(small, text).map((f) => f.name);
+test("a name is found with or without accents, apostrophes, capitals, abbreviations and small typing errors, in French and English", () => {
+  for (const text of ["place d'orléans", "place d’orleans", "place dorleans", "Orleans Place", "PLACE D ORLEANS", "place orlaens"]) assert.equal(names(text)[0], "Place-d'Orléans", text);
+  for (const text of ["hill sud", "hill s", "hill south", "hil south"]) assert.equal(names(text)[0], "Hill South", text);
+  for (const text of ["rideau center", "centre rideau", "ridau"]) assert.equal(names(text)[0], "Centre Rideau", text);
+  assert.deepEqual(names("quite another word"), []);
+});
+test("an exact name comes first, and of equal names the nearest", () => {
+  assert.deepEqual(names("hill").slice(0, 2), ["Hill South", "Hill North"]);
+  assert.equal(names("main street")[0], "Main Street");
+  assert.deepEqual(flat(small, "tim's").map((f) => Math.round(f.far)), [500, 2000, 5000, 10]);
+  assert.equal(flat(small, "main street", { x: 1200, y: 800 })[0].far, 100);
+  assert.deepEqual(flat(small, "main street", { x: 1200, y: 800 }).slice(0, 1).map((f) => [f.x, f.y]), [[1300, 800]]);
+});
+test("equal names say where they are, others do not repeat it", () => {
+  assert.deepEqual(flat(small, "tim's", { x: 8500, y: 0 }).map((f) => [f.name, f.x, f.area]), [["Tim's", 9000, "Hill North"], ["Tim's", 5000, "Hill South"], ["Tim's", 2000, "Hill South"], ["Tim's Street Bakery", 10, undefined]]);
+  assert.equal(flat(small, "centre rideau")[0].area, undefined);
+});
+
+const CITY = process.env.CITY ?? "http://127.0.0.1:8318", list = await fetch(`${CITY}/models/finds-names-1.json`).then((r) => (r.ok ? r.json() as Promise<Row[]> : null), () => null);
+test("the city's own list knows the places people ask for", { skip: list ? false : "the data server is away" }, () => {
+  const city = finder([...known.map((k): Row => [k.name, k.also, "landmark", k.at[0], k.at[1], 4]), ...(list ?? [])]);
+  for (const [text, name, kind] of [
+    ["chapel hill south", "Chapel Hill South", "area"], ["rideau centre", "Rideau Centre", "landmark"], ["national gallery", "National Gallery of Canada", "sight"], ["parliament", "Parliament Hill", "landmark"], ["byward market", "ByWard Market", "landmark"],
+    ["marche by", "ByWard Market", "landmark"], ["orleans", "Orléans", "area"], ["kanata", "Kanata", "area"], ["hull", "Hull", "area"], ["lansdowne", "Lansdowne", "landmark"], ["uottawa", "uOttawa", "station"], ["maclaren st", "MacLaren Street", "street"], ["chaple hill south", "Chapel Hill South", "area"],
+  ]) { const [first] = flat(city, text); assert.deepEqual([first?.name, first?.kind], [name, kind], text); }
+});

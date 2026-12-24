@@ -28,3 +28,4 @@ test("under a roof the gloves are off and about half of the hats", () => {
   assert.ok(left.length / hats.length > 0.35 && left.length / hats.length < 0.55, `${left.length} of ${hats.length}`);
   for (const [k, w] of all) { assert.equal(indoors(w, k)[3] & WORN.gloves, 0); assert.equal(indoors(w, k)[3] & WORN.boots, w[3] & WORN.boots); }
 });
+test("whoever goes in sandals or open shoes puts on boots with the coat", () => { for (const id of ["Male_Adult_15", "Female_Adult_03", "Male_Child_02"]) for (let seed = 0; seed < 200; seed += 1) for (const cold of [0.8, 1]) { const row = rowOf(id); if (coated(row, cold)) assert.ok(wearOf(row, cold, seed)[3] & WORN.boots, `${id} ${seed} ${cold}`); } });
