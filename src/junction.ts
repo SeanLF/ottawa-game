@@ -45,7 +45,7 @@ export const boxes = (roads: Road[], trim: number[], lights: [x: number, y: numb
   const boss = trim.map((_, k) => k), root = (k: number): number => { let q = k; while (boss[q] !== q) q = boss[q]; return q; }, spots = new Map<number, [number, number]>(), lit = new Map<number, number>(), all: Box[] = [], grid = new Map<string, Box[]>(), top = new Map<number, number>();
   for (const { ends, at, rank } of roads) if (rank >= 0) { spots.set(ends[0], [at[0], at[1]]); spots.set(ends[1], [at[at.length - 2], at[at.length - 1]]); }
   lights.forEach(([x, y, r], k) => { let first = -1; for (const [n, [px, py]] of spots) if (trim[n] > 0 && Math.hypot(px - x, py - y) < r) { lit.set(n, k); if (first < 0) first = n; else boss[root(n)] = root(first); } if (first >= 0) all.push({ x, y, r, knot: first, light: k }); });
-  const link = () => { for (const w of roads) if (w.rank >= 0 && trim[w.ends[0]] > 0 && trim[w.ends[1]] > 0 && usable(w, trim) < STORE) boss[root(w.ends[0])] = root(w.ends[1]); };
+  const link = () => { for (const w of roads) if (w.rank >= 0 && trim[w.ends[0]] > 0 && trim[w.ends[1]] > 0 && usable(w, trim) < STORE + JOIN) boss[root(w.ends[0])] = root(w.ends[1]); };
   link();
   for (const [n, [x, y]] of spots) if (trim[n] > 0) all.push({ x, y, r: trim[n], knot: n, light: lit.get(n) ?? -1 });
   for (const n of narrows(roads, trim)) { const [x, y] = spots.get(n) ?? [0, 0]; all.push({ x, y, r: TAPER, knot: n, light: -1 }); }
