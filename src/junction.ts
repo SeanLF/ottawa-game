@@ -1,14 +1,14 @@
 import { beside, trimmed } from "./roads.ts";
 
 export interface Line { at: number[]; far: number[] }
-export interface Gate { knot: number; edge: number; a: number; b: number; from: string; exit: string; light: number; bonus: number; asked: number; given: number; right: boolean; held: boolean; trace: number[] | null }
+export interface Gate { knot: number; edge: number; a: number; b: number; from: string; exit: string; light: number; bonus: number; asked: number; open: number; given: number; right: boolean; held: boolean; trace: number[] | null }
 export interface Mover { path: Line; s: number; v: number; front: number; rear: number; wide: number; wait: number; gates: Gate[]; seen: number; z: number; by: unknown }
 export interface Road { ends: [number, number]; lanes: [forth: number, back: number]; long: number; at: number[]; rank: number; wide: number; up: boolean }
 export interface Box { x: number; y: number; r: number; knot: number; light: number }
 export interface Boxes { at: (x: number, y: number) => Box | null; top: Map<number, number>; tight: Set<number> }
 export interface May { green: (m: Mover, g: Gate) => boolean; room: (m: Mover, g: Gate) => boolean; clear: (m: Mover, g: Gate) => boolean }
 export const STORE = 14, ASIDE = 0.5, TAPER = 14;
-const STRIDE = 1.4, BACK = 12, GRID = 32, JOIN = 4, SPOT = 2.5, BODY = 2.3, SLIM = 1, LEFT = 3, MINOR = 2;
+const STRIDE = 1.4, BACK = 12, GRID = 32, JOIN = 4, SPOT = 2.5, BODY = 2.3, SLIM = 1, LEFT = 3, YIELD = 12, LINE = 3, MINOR = 2;
 
 const usable = (w: Road, trim: number[]): number => w.long - trim[w.ends[0]] - trim[w.ends[1]];
 export const spotOn = ({ at, far }: Line, s: number): [x: number, y: number] => {
@@ -94,7 +94,7 @@ export const mark = (m: Mover, { at, top }: Boxes, leg: { from: string; to: stri
     if (!box) continue;
     if (last && last.knot === box.knot && s - last.b < STORE + JOIN) { last.b = s; last.trace = null; last.exit = leg.to; if (last.light < 0) last.light = box.light; continue; }
     const from = s < leg.turn ? leg.from : leg.to, least = last ? last.b + STORE : 0;
-    m.gates.push({ knot: box.knot, edge: s, a: Math.max(Math.min(s, least), s - (back.get(from) ?? 0)), b: s, from, exit: leg.to, light: box.light, bonus: ((top.get(box.knot) ?? 0) - Math.max(0, leg.rank)) * MINOR, asked: 0, given: 0, right: false, held: false, trace: null });
+    m.gates.push({ knot: box.knot, edge: s, a: Math.max(Math.min(s, least), s - (back.get(from) ?? 0)), b: s, from, exit: leg.to, light: box.light, bonus: ((top.get(box.knot) ?? 0) - Math.max(0, leg.rank)) * MINOR, asked: 0, open: 0, given: 0, right: false, held: false, trace: null });
   }
 };
 export const pocket = (m: Mover, { at }: Boxes): boolean => {
@@ -108,12 +108,18 @@ export const pocket = (m: Mover, { at }: Boxes): boolean => {
 const bend = (m: Mover, g: Gate): number => { const [ax, ay] = spotOn(m.path, g.a - 1), [bx, by] = spotOn(m.path, g.a), [cx, cy] = spotOn(m.path, g.b - 1), [dx, dy] = spotOn(m.path, g.b); return (bx - ax) * (dy - cy) - (by - ay) * (dx - cx); };
 export type Turn = "left" | "on" | "right";
 export const turning = (straight: number, cross: number): Turn => (straight > 0.7 ? "on" : cross > 0 ? "left" : "right");
-export const fits = (lane: number, few: number, many: number, turn: Turn): boolean => turn === "on" ? lane < many : lane === (turn === "left" ? 0 : few - 1);
-export const pick = (lane: number, few: number, many: number, turn: Turn, toss: number): number => {
-  if (turn === "left") return Math.min(lane, many - 1);
-  if (turn === "right") return Math.max(0, many - few + lane);
-  const first = Math.floor(lane * many / few), last = Math.max(first, Math.floor((lane + 1) * many / few) - 1);
-  return first + Math.floor(toss * (last - first + 1));
+export interface Arm { turn: Turn; many: number }
+const ARROW: Record<Turn, number> = { left: 1, on: 2, right: 4 };
+export const allowed = (few: number, arms: Arm[], painted: number[] = []): Turn[][] => {
+  const has = (t: Turn) => arms.some((a) => a.turn === t), turns = (["left", "on", "right"] as const).filter(has), out = Math.max(0, ...arms.filter((a) => a.turn === "on").map((a) => a.many)), spare = Math.max(0, few - out), left = !has("left") ? 0 : has("right") ? Math.floor(spare / 2) : spare;
+  const own = (lane: number): Turn[] => turns.filter((t) => (!has("on") ? turns.length === 1 || (t === "left" ? lane < Math.ceil(few / 2) : lane >= Math.floor(few / 2)) : t === "left" ? lane < Math.max(1, left) : t === "right" ? lane >= few - Math.max(1, spare - left) : lane >= left && lane < left + out));
+  return Array.from({ length: few }, (_, lane) => { const arrows = turns.filter((t) => (painted[lane] ?? 0) & ARROW[t]), free = own(lane); return arrows.length ? arrows : free.length ? free : has("on") ? ["on"] : [...turns]; });
+};
+export const exit = (lane: number, sets: Turn[][], turn: Turn, many: number, full: (lane: number) => number): number => {
+  const same = sets.flatMap((s, k) => (s.includes(turn) ? [k] : [])), k = Math.max(0, same.indexOf(lane)), n = Math.max(1, same.length);
+  if (n > many) return Math.min(k, many - 1);
+  const first = Math.floor((k * many) / n), may = Array.from({ length: Math.floor(((k + 1) * many) / n) - first }, (_, q) => first + q);
+  return may.reduce((best, q) => (full(q) < full(best) ? q : best));
 };
 export const nextGate = (m: Mover): Gate | undefined => m.gates.find((g) => !g.held);
 
@@ -136,7 +142,7 @@ export const settle = (all: Mover[], now: number, may: May, back: Map<string, nu
       if (g.held) { put(inside, { m, g, off }); continue; }
       if (off < 10 + m.v * 2.6) { const c = { m, g, off }; put(asking, c); if (!g.asked) {
         g.asked = now;
-        g.bonus = (g.light < 0 ? g.bonus : 0) + (bend(m, g) > 0.5 ? LEFT : 0);
+        g.bonus = (g.light < 0 ? g.bonus : 0) + (bend(m, g) > 0.5 ? (g.light < 0 ? LEFT : YIELD) : 0);
         g.right = bend(m, g) < -0.5; fresh.push(c);
       } }
       break;
@@ -146,10 +152,12 @@ export const settle = (all: Mover[], now: number, may: May, back: Map<string, nu
   for (const [knot, calls] of asking) {
     const held = inside.get(knot) ?? [], claims: Call[] = [];
     const open = new Set(calls.filter((c) => may.green(c.m, c.g)));
-    calls.sort((p, q) => Number(open.has(q)) - Number(open.has(p)) || p.g.asked + p.g.bonus - q.g.asked - q.g.bonus);
+    const since = ({ g }: Call): number => Math.max(g.asked, g.open) + g.bonus;
+    for (const c of calls) if (!open.has(c)) c.g.open = 0; else if (!c.g.open) c.g.open = now;
+    calls.sort((p, q) => Number(open.has(q)) - Number(open.has(p)) || since(p) - since(q) || p.g.asked - q.g.asked);
     for (const c of calls) {
       if (calls.some((o) => o !== c && !o.g.held && o.g.from === c.g.from && nearer(o, c))) continue;
-      if (!(open.has(c) || (c.g.right && c.m.wait > 1)) || !may.clear(c.m, c.g) || !may.room(c.m, c.g)) continue;
+      if (!(open.has(c) || (c.g.right && c.m.wait > 1 && c.off < LINE)) || !may.clear(c.m, c.g) || !may.room(c.m, c.g)) continue;
       const blocked = (o: Call) => o.m.by !== c.m && crosses(c.m, c.g, o.m, o.g);
       if (held.some(blocked) || claims.some(blocked)) { if (open.has(c)) claims.push(c); continue; }
       c.g.held = true;
