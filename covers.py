@@ -13,7 +13,7 @@ def snapped(p,most):
 def along():
     P,T,L,*_=world()
     for l,t in L:
-        if t["highway"] in SOFT or t["highway"]=="motorway" or t.get("bridge") not in(None,"no") or t.get("tunnel") not in(None,"no") or l.length<12: continue
+        if t["highway"] in SOFT or t["highway"]=="motorway" or t.get("bridge") not in(None,"no") or t.get("tunnel") not in(None,"no") or l.length<12 or l.distance(shapely.Point(0,0))>4600: continue
         yield l,t
 def ruled(have):
     near=shapely.STRtree(shapely.points(have)); holes=[];drains=[]
@@ -34,11 +34,15 @@ def rows():
         taken.add(p); out.append([round(float(p[0]),2),round(float(p[1]),2),round(float(turn),2),grate,sd])
     for p,k in zip(M[good],np.flatnonzero(good)): sd=place.seed("round",round(p[0],1),round(p[1],1)); add(p,sd%628/100,0,sd)
     n=len(out); f,_=drawn.sample(D,("road",)); inner=f["road"]>1.6; kerb,ok1=snapped(D,1.5); kerb2,ok2=snapped(W,3.4); g=slope(D)
-    for p,o,k in zip(kerb,ok1&~ring(D),range(len(D))):
-        q=D[k] if inner[k] else p
-        if o or (inner[k] and f["road"][k]<7.4 and not ring(D[k:k+1])[0]): d=slope(q[None])[0] if not inner[k] else g[k]; add(q,math.atan2(d[1],d[0])+math.pi/2,1,place.seed("drain",round(q[0],1),round(q[1],1)))
-    for p,o in zip(kerb2,ok2&~ring(kerb2)):
-        if o: d=slope(p[None])[0]; add(p,math.atan2(d[1],d[0])+math.pi/2,1,place.seed("drain",round(p[0],1),round(p[1],1)))
+    side=slope(kerb); far=ring(D); far2=ring(kerb2); side2=slope(kerb2); turn=lambda d: math.atan2(d[1],d[0])+math.pi/2
+    for k in range(len(D)):
+        q,d=(D[k],g[k]) if inner[k] else (kerb[k],side[k])
+        if not far[k] and (f["road"][k]<7.4 if inner[k] else ok1[k]): add(q,turn(d),1,place.seed("drain",round(q[0],1),round(q[1],1)))
+    for k in range(len(W)):
+        if ok2[k] and not far2[k]: add(kerb2[k],turn(side2[k]),1,place.seed("drain",round(kerb2[k][0],1),round(kerb2[k][1],1)))
+    f,_=drawn.sample(np.array([r[:2] for r in out]),("way",)); lost=f["way"]<ROUND+.08
+    for r,off in zip(out,lost): r[3]+=2*int(off)
+    print(int((~lost).sum()),"of",len(out),"also lie on a Solarpunk path")
     print(real,"city manholes and",len(D),"city drains;",len(more),"and",len(wet),"by rule where the city has none;",n,"covers and",len(out)-n,"drains lie"); return out
 def blocks(rows):
     out=collections.defaultdict(list)
