@@ -9,7 +9,7 @@ export type Piece = [shape: string, out?: number, side?: number, up?: number, tu
 export interface Kind { name: string; city: 0 | 1 | 2; see: number; near: number; looks: { share?: number; parts: Piece[] }[]; tints?: (string | string[])[]; wear?: [number, number]; size?: [number, number]; solid: [out: number, side: number, r: number][]; months?: [from: number, to: number]; rest?: number; glow?: [out: number, reach: number, power: number, colour: string] }
 export type Row = [kind: number, x: number, y: number, face: number, seed: number, high?: number | null, size?: number, ...words: string[]];
 export interface Stock { pack: string; signals: Signals; kinds?: Kind[]; rows?: Record<string, Row[]>; covers?: Record<string, Cover[]> }
-const HOME = "/models/kit/", NOW = "furniture-2.json", BEFORE = "furniture.json";
+const HOME = "/models/kit/", NOW = "furniture-3.json", BEFORE = "furniture-2.json";
 const listed = async (): Promise<Stock> => { for (const name of [NOW, BEFORE]) { const r = await fetch(HOME + name); if (r.ok) return r.json() as Promise<Stock>; } throw new Error("the list of furniture is missing"); };
 const SIZES = { position: 3, normal: 3, uv: 2, color: 4 } as const;
 const plain = (from: THREE.BufferGeometry, at: THREE.Matrix4): THREE.BufferGeometry => {
