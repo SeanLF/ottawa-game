@@ -40,7 +40,7 @@ const bedOf = (scene: THREE.Scene, world: World): Bed => {
   const had = beds.get(world);
   if (had) return had;
   const mesh = new THREE.BatchedMesh(START.pieces, START.vertices, START.indices, skin(world)), bed = { world, mesh, ids: new Map(), free: [] };
-  Object.assign(mesh, { castShadow: true, receiveShadow: true, frustumCulled: false, sortObjects: false });
+  Object.assign(mesh, { castShadow: true, receiveShadow: true, frustumCulled: false, perObjectFrustumCulled: false, sortObjects: false });
   scene.add(mesh);
   beds.set(world, bed);
   return bed;

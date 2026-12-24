@@ -57,7 +57,7 @@ const lowFrame = (b, spec, { thick = 0.019, battery = false, colour = "#ffffff" 
   stays(b, up, rr, rz, y, z, 0.42); drive(b, fit.bottom, rz, rr, { motor: battery, guard: battery ? null : DARK });
   fender(b, fr, fz, PART.bars, 20, 172, "#ffffff"); fender(b, rr, rz, 0, 8, 190, "#ffffff"); rack(b, rr, rz, rr * 2 + 0.07);
   lights(b, high.clone().add(p3(0, -0.05, 0.02)), p3(0, rr * 2 + 0.055, rz - 0.205));
-  if (battery) { b.box(0.11, 0.07, 0.36, DARK, 0, rr * 2 + 0.115, rz); b.box(0.06, 0.05, 0.02, "#0c1a20", 0, top.y + 0.02, top.z - 0.03, { part: PART.bars, kind: KIND.glass }); }
+  if (battery) { b.box(0.11, 0.07, 0.36, DARK, 0, rr * 2 + 0.114, rz); b.box(0.074, 0.022, 0.32, STEEL, 0, rr * 2 + 0.076, rz); b.box(0.06, 0.05, 0.02, "#0c1a20", 0, top.y + 0.02, top.z - 0.03, { part: PART.bars, kind: KIND.glass }); }
   return { up, rr, rz, fr, fz, top, high };
 };
 const BUILD = {
@@ -113,7 +113,7 @@ const list = [];
 for (const [id, spec] of Object.entries(frame.bikes)) {
   const [[fr, fz], [rr, rz]] = spec.wheels, [y, z] = frame.fits[spec.fit].bottom, told = [], stem = id === "cargo" ? [0.34, 0.6] : [fr, fz];
   for (const level of ["near", "far"]) {
-    const b = builder(level === "near"), { h } = b, path = `${to}/rides/bike-${id}-${level}.glb`;
+    const b = builder(level === "near"), { h } = b, path = `${to}/rides/${spec.file ?? `bike-${id}`}-${level}.glb`;
     BUILD[id](b, spec);
     if (id === "cargo") h.part.forEach((q, k) => { if (q === PART.bars && h.at[k * 3 + 2] < 0.95) h.part[k] = 9; });
     const tris = await write(path, new Float32Array(h.at), new Float32Array(h.up), { COLOR_0: ["VEC4", 4, Uint8Array, new Uint8Array(h.tone), true], _PART: ["SCALAR", 1, Uint8Array, new Uint8Array(h.part), false] }, new Uint32Array(h.index));

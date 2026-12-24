@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { wallMaterial } from "../buildings";
 import type { Block } from "../city/block";
 import { blank, me, uni } from "../core";
 import type { Light } from "../light";
@@ -7,9 +8,7 @@ import { EDGE, gaze, LAYERS, paint, STEP, store, sunset, trace, vertex, WIDE } f
 import { BLOCK, landOf, paintOf, slotOf, tallOf } from "./soak";
 import { heavens, luma, widen } from "./tone";
 
-/** Light is traced once per block, when it arrives or when the sun, the season or the style changes, and kept in a wrapped volume of 2 x 2 km. The frame only reads it.
-    A whole block takes the GPU 8 ms, so each frame traces two of its eight layers and does one smaller job. */
-const RAYS = 64, REACH = 900, SETTLE = 900, LOOK = 250, SLICE = 2, own = <T extends THREE.Texture>(t: T): T => Object.assign(t, { isRenderTargetTexture: false, clone: () => t });
+const RAYS = 64, REACH = 900, SETTLE = 900, LOOK = 250, STALE = 0.04, SLICE = 2, own = <T extends THREE.Texture>(t: T): T => Object.assign(t, { isRenderTargetTexture: false, clone: () => t });
 const target = (size: number, count: number, options: THREE.RenderTargetOptions) => { const t = new THREE.WebGLRenderTarget(size, size, { depthBuffer: false, generateMipmaps: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, ...options, count }); t.textures.forEach(own); t.scissorTest = true; return t; };
 const NEAREST = { magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter } as const, HALF = { type: THREE.HalfFloatType } as const;
 const land = target(WIDE / 2, 1, { ...HALF, format: THREE.RedFormat }), tall = target(WIDE, 1, NEAREST), painted = target(WIDE / 2, 2, {}), hidden = target(WIDE, 1, { ...HALF, format: THREE.RGFormat });
@@ -20,13 +19,12 @@ volume.textures = volume.textures.map(() => own(Object.assign(new THREE.Data3DTe
 volume.scissorTest = true;
 export const stored = { land: land.texture, hidden: hidden.texture, volume: volume.textures };
 
-/** Parts of a block that only its builder fills in. */
-type Seen = Block & { gone?: boolean; walls?: THREE.Mesh; street?: { pools?: THREE.Mesh } };
+type Seen = Block & { street?: { pools?: THREE.Mesh } };
 interface Slot { block: Seen; air: THREE.Texture; at: number; sunset: boolean; rounds: number; lit: string; bare: boolean }
 type Uniforms = Record<string, THREE.IUniform>;
-const common = { uLand: { value: land.texture }, uTall: { value: tall.texture }, uCorner: { value: new THREE.Vector2() }, uFrom: { value: new THREE.Vector2() }, uDream: { value: 0 }, uSun: { value: new THREE.Vector3(0, 0, 1) }, uNight, uSeason, uWave: uni.uWave };
+const common = { uLand: { value: land.texture }, uTall: { value: tall.texture }, uCorner: { value: new THREE.Vector2() }, uFrom: { value: new THREE.Vector2() }, uDream: { value: 0 }, uSun: { value: new THREE.Vector3(0, 0, 1) }, uNight, uSeason };
 const sky = { uTop: { value: new THREE.Vector3() }, uHaze: { value: new THREE.Vector3() }, uSunlight: { value: new THREE.Vector3() }, uLamp: { value: new THREE.Vector3() }, uCeiling: { value: 260 } };
-const pass = (fragmentShader: string, more: Uniforms) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader, uniforms: { ...common, ...sky, ...more }, depthTest: false, depthWrite: false, blending: THREE.NoBlending });
+const pass = (fragmentShader: string, more: Uniforms) => new THREE.RawShaderMaterial({ name: "traced light", glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader, uniforms: { ...common, ...sky, ...more }, depthTest: false, depthWrite: false, blending: THREE.NoBlending });
 const who = new THREE.DataTexture(new Float32Array(EDGE * EDGE * 16), EDGE * 2, EDGE * 2, THREE.RGBAFormat, THREE.FloatType), air = { value: blank as THREE.Texture }, have = { value: 0 }, lod = { value: 3 }, layer = { value: 0 }, plain = { value: 0 };
 const trio = { uSunset: { value: hidden.texture }, uV0: { value: volume.textures[0] }, uV1: { value: volume.textures[1] }, uV2: { value: volume.textures[2] } }, view = { value: new THREE.Vector4() };
 const work = {
@@ -64,10 +62,10 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
     renderer.copyTextureToTexture(t, to, box, spot.set(a * size, b * size));
   };
   const soak = (s: Slot) => {
-    const { block } = s, [a, b] = slotOf(block.i, block.j), x = block.i * BLOCK, y = block.j * BLOCK, g = block.walls?.geometry.attributes, lamps = block.street?.pools instanceof THREE.InstancedMesh ? block.street.pools : null;
+    const { block } = s, [a, b] = slotOf(block.i, block.j), x = block.i * BLOCK, y = block.j * BLOCK, g = block.held.find((h) => h.from.material === wallMaterial)?.from.geometry.attributes, lamps = block.street?.pools instanceof THREE.InstancedMesh ? block.street.pools : null;
     send(pieces.tall, tallOf(block.tops, x, y, block.grove), BLOCK, tall.texture, a, b);
     send(pieces.land, Uint16Array.from(landOf(block.ground, block.n), THREE.DataUtils.toHalfFloat), BLOCK / 2, land.texture, a, b);
-    who.image.data!.set(paintOf(x, y, g ? { at: g.position.array, how: g.how.array, who: g.who.array } : null, lamps?.instanceMatrix.array ?? null));
+    who.image.data!.set(paintOf(x, y, g ? { at: g.position.array, who: g.who.array } : null, lamps?.instanceMatrix.array ?? null));
     who.needsUpdate = true;
   };
   const colour = (s: Slot) => {
@@ -81,6 +79,7 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
   const around = (s: Slot, reach: number, then: (o: Slot) => void) => { for (const o of slots.values()) if (Math.max(Math.abs(o.block.i - s.block.i), Math.abs(o.block.j - s.block.j)) <= reach) then(o); };
   const state = (b: Block) => `${sign} ${point(b)}`;
   return {
+    broken: () => (renderer.info.programs ?? []).some((p) => p.name === "traced light" && (p as { diagnostics?: { runnable: boolean } }).diagnostics?.runnable === false),
     left: () => [...slots.values()].reduce((n, s) => n + s.rounds, 0),
     step: (blocks: Map<string, Seen>, l: Light, now: number) => {
       const [wx, wy, wz] = l.way, tone = heavens(l), power = l.power, near: [number, Slot][] = [];
@@ -92,7 +91,7 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
       const auto = renderer.autoClear;
       renderer.autoClear = false;
       if (!begun) { begun = true; for (const t of [land, tall, painted, hidden, scratch, volume]) renderer.initRenderTarget(t); fill(0, 0, WIDE / STEP); }
-      sign = `${common.uSun.value.toArray().map((v) => v.toFixed(2)).join()} ${tone.mean.toFixed(2)} ${power.toFixed(1)} ${l.night.toFixed(1)} ${uSeason.value.x.toFixed(1)} ${uSeason.value.y.toFixed(1)} ${uSeason.value.w.toFixed(1)}`;
+      sign = `${[...common.uSun.value.toArray(), tone.mean, power / 4, l.night / 2].map((v) => Math.round(v / STALE)).join()} ${uSeason.value.x.toFixed(1)} ${uSeason.value.y.toFixed(1)} ${uSeason.value.w.toFixed(1)}`;
       let free = true;
       for (const [id, s] of slots) if (s.block.gone) { slots.delete(id); send(pieces.tall, NONE, BLOCK, tall.texture, ...slotOf(s.block.i, s.block.j)); }
       for (const block of blocks.values()) {
@@ -133,11 +132,11 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
       }
       if (now - asked > LOOK && near.length > 4) {
         asked = now;
-        view.value.set(me.x, me.y, 0, me.look);
+        view.value.set(me.x, me.y, tone.mean, me.look);
         point({ i: Math.floor(me.x / BLOCK), j: Math.floor(me.y / BLOCK) });
         draw(seen, work.gaze, 0, 0, 4, 8);
-        const open = (tone.mean + luma(l.sun) * power / Math.PI * Math.max(wy, 0)) * 0.6 + (tone.mean * 0.6 + luma(l.sun) * power / Math.PI * Math.hypot(wx, wz) * 0.35) * 0.4;
-        renderer.readRenderTargetPixelsAsync(seen, 0, 0, 8, 4, read).then(() => { aim = widen(read, open); }, () => {});
+        const beam = luma(l.sun) * power / Math.PI, high = beam * Math.max(wy, 0), open = tone.flat * 0.84 + high * 0.6 + beam * Math.hypot(wx, wz) * 0.14, sun = high / (high + tone.flat);
+        renderer.readRenderTargetPixelsAsync(seen, 0, 0, 8, 4, read).then(() => { aim = widen(read, open, sun); }, () => {});
       }
       wide += (aim - wide) * (1 - Math.exp(-Math.min(0.1, (now - before) / 1000) * 2.2));
       before = now;
