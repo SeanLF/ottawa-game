@@ -30,7 +30,7 @@ float grown(float born) { float t = clamp((uT - born - distance(mid, uMe.xy) * 0
 export const lift = `
 vDream = dreamAt(mid); vHow = how; vWho = who; float sink = vDream * step(who.y, 0.5);
 float hh = max(how.w, 0.0); hh = mix(hh, low(hh), sink) * grown(who.z); if (who.y > 1.5) hh = max(how.w, 0.0) * vDream * grown(who.z); transformed.y = position.y + hh + min(how.w, 0.0);
-vHow.w = hh; vHow.z = mix(how.z, low(how.z), clamp(sink, 0.0, 1.0)); if (who.y > 1.5 && vDream < 0.02) transformed = vec3(0.0, -900.0, 0.0);`;
+vHow.w = hh + min(how.w, 0.0); vHow.z = mix(how.z, low(how.z), clamp(sink, 0.0, 1.0)); if (who.y > 1.5 && vDream < 0.02) transformed = vec3(0.0, -900.0, 0.0);`;
 const pictures = new THREE.TextureLoader();
 export const lots = (s) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 export const name = (i, j) => `${i},${j}`;

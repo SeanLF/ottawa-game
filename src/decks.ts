@@ -1,0 +1,83 @@
+import * as THREE from "three";
+import { patch } from "./core";
+import { block, face, heap, raise, sheet } from "./masonry";
+
+interface Road { line: [number, number, number][]; wide: number; lanes: number; way: string }
+export interface Deck { name: string; dry: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[] }
+const THICK = 1.15, top = patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", "varying float vRim; varying vec2 vAt; varying float vDream;", {
+  color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.235, 0.23, 0.225) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
+vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.43, 0.42, 0.39) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.17), joint * 0.6);
+float soft = fwidth(vRim) + 0.02, walk = 1.0 - smoothstep(2.5 - soft, 2.5 + soft, vRim), kerb = walk * smoothstep(2.3 - soft, 2.3 + soft, vRim); vec3 now = mix(mix(tar, pave, walk), vec3(0.52, 0.51, 0.48), kerb);
+float g1 = fbm(vAt * 0.9), g2 = noise2(vAt * 7.0), g3 = noise2(vAt * 19.0); vec3 lawn = mix(vec3(0.075, 0.135, 0.03), vec3(0.24, 0.31, 0.085), g1 * 0.55 + g2 * 0.25 + g3 * 0.25); lawn = mix(lawn, mix(vec3(0.60, 0.46, 0.14), vec3(0.48, 0.24, 0.40), step(0.5, noise2(vAt * 0.4))), step(0.88, g3) * step(0.45, g1) * 0.8);
+vec2 b = vAt * mat2(0.86, 0.51, -0.51, 0.86) * vec2(5.5, 0.45); b.y += hash2(vec2(floor(b.x), 1.0)); float seam = 1.0 - box1(0.05, 0.95, fract(b.x), fwidth(b.x) + 0.03); vec3 board = mix(vec3(0.34, 0.22, 0.12), vec3(0.52, 0.36, 0.21), hash2(floor(b))) * (0.85 + 0.25 * noise2(vAt * vec2(3.0, 30.0))); board = mix(board, vec3(0.08), seam * 0.6 * (1.0 - smoothstep(0.3, 0.9, fwidth(b.x))));
+float bed = smoothstep(0.35, 0.45, vRim) * (1.0 - smoothstep(2.2, 2.5, vRim + 1.2 * noise2(vAt * 0.35))); diffuseColor.rgb = mix(now, mix(board, lawn, bed), smoothstep(0.2, 0.8, vDream));`,
+}), line = patch(new THREE.MeshStandardMaterial({ roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "line", "varying float vDream;", "vDream = dreamAt(vec2(position.x, -position.z));", "varying float vDream;", { color_fragment: "if (vDream > 0.4) discard; diffuseColor.rgb = vec3(0.76);" });
+const all: { box: [number, number, number, number]; rings: Deck["rings"]; grid: Deck["grid"] }[] = [];
+export const holds = (rings: Deck["rings"], x: number, y: number) => {
+  let inside = false;
+  for (const r of rings) for (let k = 1; k < r.length; k += 1) { const [ax, ay] = r[k - 1], [bx, by] = r[k]; if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside; }
+  return inside;
+};
+export const deckAt = (x: number, y: number): number | null => {
+  let best: number | null = null;
+  for (const d of all) {
+    if (x < d.box[0] || y < d.box[1] || x > d.box[2] || y > d.box[3] || !holds(d.rings, x, y)) continue;
+    const { x: x0, y: y0, n, z } = d.grid, u = Math.max(0, (x - x0 - 0.5) / 2), v = Math.max(0, (y - y0 - 0.5) / 2), a = Math.min(n - 2, Math.floor(u)), b = Math.min(z.length / n - 2, Math.floor(v)), p = Math.min(1, u - a), q = Math.min(1, v - b), o = b * n + a, h = (z[o] * (1 - p) + z[o + 1] * p) * (1 - q) + (z[o + n] * (1 - p) + z[o + n + 1] * p) * q;
+    best = best === null ? h : Math.max(best, h);
+  }
+  return best;
+};
+export const deck = (scene: THREE.Scene, d: Deck) => {
+  const group = new THREE.Group(), walls = heap(), marks: number[] = [], order: number[] = [], kind = d.dry ? 1 : 0, ring = d.rings[0], xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]), road = d.roads.some((r) => r.lanes > 0);
+  group.add(sheet(d.v, d.t, 4, "rim", top));
+  const under = [...d.v];
+  for (let k = 2; k < under.length; k += 4) under[k] -= THICK;
+  const belly = sheet(under, [...d.t].reverse(), 4, "rim", top), dark = heap();
+  for (let k = 0; k < d.t.length; k += 3) { const p = [2, 1, 0].map((q) => { const o = d.t[k + q] * 4; return [under[o], under[o + 1], under[o + 2]] as [number, number, number]; }); face(dark, p, p.map(([x, y]) => [x, y]), 1, -99); }
+  belly.geometry.dispose();
+  const low = raise(dark);
+  group.add(low);
+  for (const r of d.rings) {
+    let far = 0;
+    for (let k = 1; k < r.length; k += 1) {
+      const [ax, ay, az, al] = r[k - 1], [bx, by, bz, bl] = r[k], l = Math.hypot(bx - ax, by - ay), room = Math.min(az - al, bz - bl), foot = room < 2.8 ? [Math.min(al, az) - 1.4, Math.min(bl, bz) - 1.4] : [az - THICK, bz - THICK];
+      face(walls, [[ax, ay, foot[0]], [bx, by, foot[1]], [bx, by, bz], [ax, ay, az]], [[far, foot[0]], [far + l, foot[1]], [far + l, bz], [far, az]], kind, -99);
+      if (Math.max(az - al, bz - bl) > 1.6 && l > 0.05) block(walls, [ax, ay, az - 0.05], [bx, by, bz - 0.05], 0.36, road ? 0.95 : 0.6, kind, -99);
+      far += l;
+    }
+  }
+  for (const r of d.roads) {
+    if (!r.lanes) continue;
+    const edge = r.lanes * 3.6 / 2;
+    for (let q = 1; q < r.lanes; q += 1) {
+      const side = q * 3.6 - edge;
+      let far = 0;
+      for (let k = 1; k < r.line.length; k += 1) {
+        const [ax, ay, az] = r.line[k - 1], [bx, by, bz] = r.line[k], l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l, ny = (bx - ax) / l, o = marks.length / 3;
+        if (Math.floor(far / 3) % 3 === 0) { for (const [x, y, z, s] of [[ax, ay, az, -1], [bx, by, bz, -1], [bx, by, bz, 1], [ax, ay, az, 1]]) marks.push(x + nx * (side + s * 0.07), z + 0.03, -(y + ny * (side + s * 0.07))); order.push(o, o + 1, o + 2, o, o + 2, o + 3); }
+        far += l;
+      }
+    }
+    let far = 0, last = 0;
+    for (let k = 1; k < r.line.length - 1; k += 1) {
+      const [x, y, z] = r.line[k], [px, py] = r.line[k - 1];
+      far += Math.hypot(x - px, y - py);
+      if (far - last < 26) continue;
+      last = far;
+      const dx = (r.line[k + 1][0] - px), dy = (r.line[k + 1][1] - py), l = Math.hypot(dx, dy) || 1, near = ring.reduce((a, p) => (Math.hypot(p[0] - x, p[1] - y) < Math.hypot(a[0] - x, a[1] - y) ? p : a), ring[0]), floor = near[3];
+      if (z - floor > 4) for (const s of [-0.34, 0.34]) block(walls, [x - dy / l * r.wide * s - dx / l * 0.6, y + dx / l * r.wide * s - dy / l * 0.6, floor - 2], [x - dy / l * r.wide * s + dx / l * 0.6, y + dx / l * r.wide * s + dy / l * 0.6, floor - 2], 1.2, z - floor + 2 - THICK, kind, -99);
+    }
+  }
+  group.add(raise(walls));
+  if (marks.length) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(marks, 3));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(marks.map((_, k) => (k % 3 === 1 ? 1 : 0)), 3));
+    g.setIndex(order);
+    const m = new THREE.Mesh(g, line);
+    m.receiveShadow = true;
+    group.add(m);
+  }
+  scene.add(group);
+  all.push({ box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], rings: d.rings, grid: d.grid });
+};

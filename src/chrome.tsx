@@ -1,11 +1,12 @@
 import "./chrome.css";
 import { createRoot } from "react-dom/client";
+import type { Deck } from "./decks";
 import { northOffset } from "./frame";
 import { input } from "./controls";
 import { miniMap } from "./chrome/map";
 import { type Deeds, Overlay } from "./chrome/overlay";
 import type { Paints } from "./chrome/photos";
-import { away, type Deck, deckName, english, type Landmark, landmarks, type Road } from "./chrome/places";
+import { away, deckName, english, type Landmark, landmarks, type Road } from "./chrome/places";
 import { travel } from "./chrome/travel";
 import { live, say, see, show } from "./chrome/view";
 
