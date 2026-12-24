@@ -1,35 +1,42 @@
 import type * as THREE from "three";
 import { CELL, me, name, uni } from "../core";
 import type { Post } from "../room";
-import { grouped, type Part, signalParts } from "./signals";
+import { world } from "../world";
+import { grouped, type Part, type Stand } from "./parts";
+import { inMonth, standing } from "./pieces";
+import { signalParts, signalStands } from "./signals";
 import { type Group, stage } from "./stage";
 import { stock } from "./stock";
 
 interface Block { i: number; j: number; posts: (Post & { dream: boolean; live?: () => boolean })[] }
 const MOVED = 5, WIDEST = 1500;
-const stands = (city: Group["city"], x: number, y: number): boolean => {
+const there = ({ city, months }: Pick<Group, "city" | "months">, x: number, y: number): boolean => {
+  if (!inMonth(months, world.get().month)) return false;
   if (!city) return true;
   const w = uni.uWave.value, inside = Math.hypot(x - w.x, y - w.y) < w.z - 22;
   return (city === 2) === (w.w > 0.5 ? inside : !inside);
 };
+const cell = (x: number, y: number) => name(Math.floor(x / CELL), Math.floor(y / CELL));
 export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, height: (x: number, y: number) => number | null) => {
-  const { data, shapes } = await stock(), set = stage(scene, shapes), here = new Map<string, Part[]>(), up = new Map<Block, Group[]>();
-  for (const p of signalParts(data.signals)) { const [x, y] = p.foot ?? [p.x, p.y], key = name(Math.floor(x / CELL), Math.floor(y / CELL)); here.set(key, [...(here.get(key) ?? []), p]); }
-  let last = { x: 1e9, y: 1e9, lift: 0, wave: 0 }, stale = true, shown = 0;
+  const { data, shapes } = await stock(), set = stage(scene, shapes), here = new Map<string, { parts: Part[]; stands: Stand[] }>(), up = new Map<Block, Group[]>();
+  const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(data.kinds, data.rows[key] ?? []); here.set(key, made); return made; };
+  for (const p of signalParts(data.signals)) at(cell(...(p.foot ?? [p.x, p.y]))).parts.push(p);
+  for (const s of signalStands(data.signals)) at(cell(s.x, s.y)).stands.push(s);
+  let last = { x: 1e9, y: 1e9, lift: 0, wave: 0, month: 0, night: false }, stale = true, shown = 0;
   const step = (): void => {
     for (const b of up.keys()) if (blocks.get(name(b.i, b.j)) !== b) { up.delete(b); stale = true; }
     for (const [key, b] of blocks) {
       if (up.has(b)) continue;
-      const parts = here.get(key) ?? [];
+      const { parts, stands } = at(key);
       up.set(b, grouped(parts, (x, y) => height(x, y) ?? 0));
-      for (const p of parts) if (p.r) b.posts.push({ x: p.x, y: p.y, r: p.r, dream: false, live: () => stands(p.city, p.x, p.y) });
+      for (const s of stands) b.posts.push({ x: s.x, y: s.y, r: s.r, dream: false, live: () => there(s, s.x, s.y) });
       if (parts.length) stale = true;
     }
-    const wave = Math.min(WIDEST, uni.uWave.value.z);
-    if (!stale && wave === last.wave && Math.hypot(me.x - last.x, me.y - last.y, me.lift - last.lift) < MOVED) return;
-    last = { x: me.x, y: me.y, lift: me.lift, wave };
+    const wave = Math.min(WIDEST, uni.uWave.value.z), { month } = world.get(), night = uni.uNight.value > 0.03;
+    if (!stale && wave === last.wave && month === last.month && night === last.night && Math.hypot(me.x - last.x, me.y - last.y, me.lift - last.lift) < MOVED) return;
+    last = { x: me.x, y: me.y, lift: me.lift, wave, month, night };
     stale = false;
-    shown = set.show([...up.values()].flat(), me.x, me.y, me.lift, stands);
+    shown = set.show([...up.values()].flat(), me.x, me.y, me.lift, night, there);
   };
   return { step, shown: () => shown, beds: set.beds };
 };

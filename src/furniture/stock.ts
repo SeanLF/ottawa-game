@@ -4,7 +4,10 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 export interface Shape { near: THREE.BufferGeometry; far: THREE.BufferGeometry }
 export interface Signals { poles: [x: number, y: number, size: number][]; beams: [pole: number, turn: number, long: number][]; heads: [pole: number, out: number, turn: number, up: number, face: number, crossing: number, way: 0 | 1, walk: 0 | 1][] }
-export interface Stock { pack: string; signals: Signals }
+export type Piece = [shape: string, out?: number, side?: number, up?: number, turn?: number, paint?: number];
+export interface Kind { name: string; city: 0 | 1 | 2; see: number; near: number; looks: { share?: number; parts: Piece[] }[]; tints?: (string | string[])[]; wear?: [number, number]; size?: [number, number]; solid: [out: number, side: number, r: number][]; months?: [from: number, to: number]; rest?: number; glow?: [out: number, reach: number, power: number, colour: string] }
+export type Row = [kind: number, x: number, y: number, face: number, seed: number, high?: number | null, size?: number, ...words: string[]];
+export interface Stock { pack: string; signals: Signals; kinds: Kind[]; rows: Record<string, Row[]> }
 const HOME = "/models/kit/";
 const SIZES = { position: 3, normal: 3, uv: 2, color: 4 } as const;
 const plain = (from: THREE.BufferGeometry, at: THREE.Matrix4): THREE.BufferGeometry => {
