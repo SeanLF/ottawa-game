@@ -88,8 +88,8 @@ def stops(line,spots,goal):
     return out
 def drivable(times,dist):
     out=times[:1]
-    for t,a,b in zip(times[1:],dist,dist[1:]): out.append(max(t,out[-1]+math.ceil((b-a)/13+5)))
-    moved.update(min(30,b-a) for a,b in zip(times,out) if b>a); return out
+    for t,a,b in zip(times[1:],dist,dist[1:]): d=b-a; out.append(max(t,out[-1]+math.ceil(3+(2*math.sqrt(d/1.3) if d<197 else d/16+12.3))))
+    moved.update(b-a for a,b in zip(times,out) if b>a); return out
 def build(day):
     z=zipfile.ZipFile(ZIP); calendar,changes=list(table(z,"calendar")),list(table(z,"calendar_dates")); date=lambda s: datetime.datetime.strptime(s,"%Y%m%d").date(); first,last=date(min(c["start_date"] for c in calendar)),date(max(c["end_date"] for c in calendar)); days=[(covered(d,first,last),shift) for d,shift in((day,0),(day-datetime.timedelta(1),-86400))]; on=[(services(calendar,changes,d),shift) for d,shift in days]
     routes={r["route_id"]:(r["route_short_name"],int(r["route_type"])) for r in table(z,"routes")}; trips={r["trip_id"]:r for r in table(z,"trips") if any(r["service_id"] in s for s,_ in on)}; spot={r["stop_id"]:(r["stop_name"],float(r["stop_lon"]),float(r["stop_lat"]),r["stop_code"]) for r in table(z,"stops")}; ids=list(spot); xy=np.array(local([spot[i][1:3] for i in ids])); spot={i:(spot[i][0],p,spot[i][3]) for i,p in zip(ids,xy)}
@@ -123,7 +123,7 @@ def build(day):
     return {"day":str(day),"like":str(days[0][0]),"night":str(days[1][0]),"note":note,"routes":list(used),"signs":list(names),"stops":[[round(float(spot[i][1][0]),1),round(float(spot[i][1][1]),1),spot[i][0],spot[i][2]] for i in halts],"paths":[{"at":deci(p),"up":edge(f==1),"under":edge(f==2)} for p,f in paths],"runs":[list(r) for r in runs],"trips":out},far_off
 @functools.lru_cache(2)
 def kept(day):
-    f=HERE/f"cache/buses3_{day}.json"
+    f=HERE/f"cache/buses4_{day}.json"
     if not f.exists(): k=HERE/f"cache/tmp_buses_{os.getpid()}"; k.write_text(json.dumps(build(day)[0],separators=(",",":"))); os.replace(k,f)
     return f.read_bytes()
 def buses(): return kept(datetime.datetime.now(zoneinfo.ZoneInfo("America/Toronto")).date())
