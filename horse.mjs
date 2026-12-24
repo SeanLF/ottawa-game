@@ -5,7 +5,7 @@ const [from, to] = process.argv.slice(2), raw = (k, T) => { const b = readFileSy
 const COAT = 15634, GOAL = 6800;
 const at = raw("v", Float32Array), up = raw("n", Float32Array), uv = raw("uv", Float32Array), tri = raw("t", Uint32Array), bone = raw("b", Uint8Array), share = raw("w", Float32Array), n = at.length / 3, soft = new Float32Array(n * 8), four = new Uint8Array(n * 4), sum = new Uint8Array(n * 4);
 for (let k = 0; k < n; k += 1) {
-  soft.set([up[k * 3], up[k * 3 + 1], up[k * 3 + 2], uv[k * 2], uv[k * 2 + 1], share[k * 3], share[k * 3 + 1], bone[k * 3] / 23], k * 8);
+  soft.set([up[k * 3], up[k * 3 + 1], up[k * 3 + 2], uv[k * 2], uv[k * 2 + 1], share[k * 3], share[k * 3 + 1], bone[k * 3] / 24], k * 8);
   const b = Math.round(share[k * 3 + 1] * 255), c = Math.round(share[k * 3 + 2] * 255);
   four.set(bone.subarray(k * 3, k * 3 + 3), k * 4);
   sum.set([255 - b - c, b, c], k * 4);
