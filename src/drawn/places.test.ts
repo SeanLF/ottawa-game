@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { apart, APART, boxOf, type Drawing, groupsIn, type Mark, NEAR, type Paving, RIM, type Sort, spaced, type Spot } from "./places.ts";
 
 const one = (sort: Sort, metres: [number, number], id: string): Drawing => ({ id, sort, metres, at: [0, 0, 1, 1] });
-const drawings: Drawing[] = [one("game", [1, 4], "hopscotch"), ...Array.from({ length: 20 }, (_, k) => one("whole", k % 3 ? [1, 1] : [2, 1], `d${k}`)), one("half", [1, 1], "half-d1"), one("half", [2, 1], "half-d3"), one("scribble", [0.5, 0.5], "s1"), one("scribble", [0.5, 0.5], "s2"), one("stick", [0.3, 0.2], "c1")];
+const drawings: Drawing[] = [one("game", [1, 4], "hopscotch"), ...Array.from({ length: 20 }, (_, k) => one("whole", k % 3 ? [1, 1] : [2, 1], `d${k}`)), one("half", [1, 1], "half-d1"), one("half", [2, 1], "half-d3"), one("scribble", [0.5, 0.5], "s1"), one("scribble", [0.5, 0.5], "s2"), one("scribble", [0.5, 0.5], "s3"), one("stick", [0.3, 0.2], "c1"), one("stick", [0.3, 0.2], "c2")];
 const lane = (v: number) => 2.4 - Math.abs((((v % 64) + 64) % 64) - 32), city: Paving = { stone: (x, y) => Math.max(lane(x), lane(y)), free: () => true };
 const spots: Spot[] = [["playground", 300, 300, 12], ["school", 120, 420, 40], ["market", 460, 90, 10]], blocks = [0, 1, 2, 3].flatMap((i) => [0, 1, 2, 3].map((j) => [i, j]));
 const all = (places = spots, paving = city, round = 0): Mark[] => spaced(blocks.flatMap(([i, j]) => groupsIn(i, j, 128, drawings, places, paving, round))).flatMap((g) => g.marks);
@@ -34,7 +34,9 @@ test("a playground in the grass has its drawings on the nearest paving, and none
   assert.ok(near.some((m) => far(m, { x: 260, y: 230 }) < 45));
   assert.equal(away.length, 0);
 });
-test("the same drawing does not come twice within forty metres", () => {
+test("the same drawing does not come twice within forty metres, nor the same scribble in one group", () => {
+  const loose = all().filter((m) => sort(m) === "scribble" || sort(m) === "stick");
+  loose.forEach((a, k) => { for (const b of loose.slice(k + 1)) assert.ok(a.which !== b.which || far(a, b) > 12); });
   const marks = all().filter((m) => sort(m) === "whole");
   marks.forEach((a, k) => { for (const b of marks.slice(k + 1)) assert.ok(a.which !== b.which || far(a, b) > 40, drawings[a.which].id); });
 });

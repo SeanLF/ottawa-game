@@ -54,15 +54,17 @@ export const groupsIn = (i: number, j: number, wide: number, drawings: readonly 
   for (let a = GRID / 2; a < wide; a += GRID) for (let b = GRID / 2; b < wide; b += GRID) if (stone(i * wide + a, j * wide + b) > ROOM) paved.push([i * wide + a, j * wide + b, roll()]);
   const own = new Set(Array.from({ length: WINDOW }, (_, k) => wholes[(first + k + round * 3) % wholes.length]));
   const choice = (sort: Sort, more: () => number): number => {
-    const left = drawings.flatMap((d, k) => (d.sort === sort && (sort !== "whole" || !used.has(k)) && !(sort === "half" && [...used].some((u) => d.id.endsWith(drawings[u].id))) ? [k] : [])), mine = sort === "whole" ? left.filter((k) => own.has(k)) : left, from = mine.length ? mine : left, which = from[Math.floor(more() * from.length)] ?? -1;
-    if (sort === "whole" && which >= 0) used.add(which);
+    const left = drawings.flatMap((d, k) => (d.sort === sort && !used.has(k) && !(sort === "half" && [...used].some((u) => d.id.endsWith(drawings[u].id))) ? [k] : [])), mine = sort === "whole" ? left.filter((k) => own.has(k)) : left, from = mine.length ? mine : left, which = from[Math.floor(more() * from.length)] ?? -1;
+    if (which >= 0 && sort !== "game") used.add(which);
     return which;
   };
+  const fresh = (): void => { for (const k of used) if (drawings[k].sort !== "whole") used.delete(k); };
   const settle = (list: [number, number, number][], game: boolean): boolean => list.some(([x, y]) => {
     if (held.some((h) => Math.hypot(h.x - x, h.y - y) < APART)) return false;
     const site = { x, y, along: wayOf(stone, x, y), game }, before = [...used], marks = gathering(site, drawings, choice, paving, roll);
     if (!marks.length) { used.clear(); for (const k of before) used.add(k); return false; }
     held.push({ x, y, rank: roll(), marks });
+    fresh();
     return true;
   });
   for (const [kind, x, y, reach] of spots) {
