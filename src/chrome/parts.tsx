@@ -1,6 +1,7 @@
 import { defineRegistry, useBoundProp } from "@json-render/react";
 import { cn } from "cn";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type Climate, type Live, months } from "../calendar";
 import { input } from "../controls";
 import { catalog, type How } from "./catalog";
 import { isPadKey } from "../controls/family.ts";
@@ -8,6 +9,8 @@ import { PadGlyph, Sf, Slot } from "./glyphs";
 import pads from "./pads.json";
 import { Card } from "./ui/card";
 import { clock } from "./fields.ts";
+import { weatherLine } from "./weather.ts";
+import { world as record } from "../world";
 import { Kbd } from "./ui/kbd";
 import { Slider } from "./ui/slider";
 import { Switch } from "./ui/switch";
@@ -73,9 +76,16 @@ const Stats = ({ children }: { children: ReactNode }) => {
     </Card>
   );
 };
-const Field = ({ says, path, children }: { says: string; path: string; children: ReactNode }) => {
+const tint = (m: Climate) => m.snow > 0.3 ? "#b9d3ee" : m.autumn > 0.2 ? "#e2953f" : m.spring > 0.2 ? "#a9cf73" : m.bare > 0.5 ? "#b9ae9c" : "#5fae4e";
+const year = `linear-gradient(90deg, ${months.map((m, k) => `${tint(m)} ${k / (months.length - 1) * 100}%`).join(", ")})`, SIGN = { winter: ["snowflake", "text-[#5b8fc7]"], spring: ["camera.macro", "text-[#7aa83a]"], summer: ["sun.max.fill", "text-[#f59e0b]"], autumn: ["leaf.fill", "text-[#d97a1e]"] } as const;
+const Weather = () => {
+  const now = useSyncExternalStore(record.on, () => record.get().now), [line, say] = useState("");
+  useEffect(() => { if (now) fetch("/weather").then((r) => r.json() as Promise<Live | null>).then((l) => say(weatherLine(l)), () => say("")); }, [now]);
+  return <p className="flex items-center justify-end text-right text-xs text-muted-foreground">{now && line}</p>;
+};
+const Field = ({ says, path, disabled, children }: { says: string; path: string; disabled: boolean | null; children: ReactNode }) => {
   const row = useView("row"), pad = useView("device") === "pad", here = pad && row === path;
-  return <div role="group" aria-label={says} className={cn("-mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5", here && "bg-ring/12")}><span className="w-13 shrink-0">{says}</span><div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
+  return <div role="group" aria-label={says} className={cn("-mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5", here && "bg-ring/12")}><span className={cn("w-13 shrink-0 transition-opacity", disabled && "opacity-50")}>{says}</span><div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
 };
 export const { registry } = defineRegistry(catalog, {
   components: {
@@ -94,6 +104,7 @@ export const { registry } = defineRegistry(catalog, {
     Pad: ({ children }) => <Pad>{children}</Pad>,
     PadSide: ({ props, children }) => <div data-side={props.side} className={cn("grid content-center gap-3.5 max-sm:content-start max-sm:gap-1", place[props.side])}>{children}</div>,
     PadCard: ({ props, children }) => <ul data-dot={props.dot.join()}>{children}</ul>,
+    Weather: () => <Weather />,
     Field: ({ props, children }) => <Field {...props}>{children}</Field>,
     ToggleGroup: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
@@ -106,14 +117,14 @@ export const { registry } = defineRegistry(catalog, {
     Slider: ({ props, bindings }) => {
       const [value, set] = useBoundProp<number>(props.value ?? undefined, bindings?.value), now = value ?? props.min ?? 0;
       const [rise, fall] = props.day ?? [0, 0], span = (h: number) => `${h / (props.max ?? 100) * 100}%`, up = now >= rise && now <= fall;
-      return <><Slider aria-label={props.label ?? undefined} min={props.min ?? 0} max={props.max ?? 100} step={props.step ?? 1} value={[now]} onValueChange={(v) => set(Array.isArray(v) ? v[0] : v)} className="flex-1" {...(props.day ? { track: `linear-gradient(90deg, #59627a ${span(rise)}, #ffc94d ${span(rise)} ${span(fall)}, #59627a ${span(fall)})`, thumb: <Sf name={up ? "sun.max.fill" : "moon.fill"} className={cn("size-4", up ? "text-[#f59e0b]" : "text-[#59627a]")} /> } : {})} /><output className="w-9 shrink-0 text-right tabular-nums">{props.day ? clock(now) : now}</output></>;
+      return <><Slider aria-label={props.label ?? undefined} min={props.min ?? 0} max={props.max ?? 100} step={props.step ?? 1} value={[now]} onValueChange={(v) => set(Array.isArray(v) ? v[0] : v)} className="flex-1" disabled={props.disabled ?? false} {...(props.months ? { track: year, thumb: <Sf name={SIGN[months[now - 1].season][0]} className={cn("size-4", SIGN[months[now - 1].season][1])} /> } : {})} {...(props.day ? { track: `linear-gradient(90deg, #59627a ${span(rise)}, #ffc94d ${span(rise)} ${span(fall)}, #59627a ${span(fall)})`, thumb: <Sf name={up ? "sun.max.fill" : "moon.fill"} className={cn("size-4", up ? "text-[#f59e0b]" : "text-[#59627a]")} /> } : {})} /><output className={cn("w-17 shrink-0 text-right tabular-nums transition-opacity", props.disabled && "opacity-50")}>{props.months ? months[now - 1].name : props.day ? clock(now) : now}</output></>;
     },
     Switch: ({ props, bindings }) => {
       const [value, set] = useBoundProp<boolean>(props.checked ?? undefined, bindings?.checked);
       return <Switch aria-label={props.label} checked={value ?? false} onCheckedChange={set} className="data-checked:bg-[#34c759]" />;
     },
-    Lines: ({ children }) => <div className="text-center">{children}</div>,
-    Line: ({ props }) => <p className="text-[15px] leading-8 font-semibold text-balance transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0">{props.parts.map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</p>,
+    Lines: ({ children }) => <>{children}</>,
+    Line: ({ props }) => <p className="text-[15px] leading-7 font-semibold transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0">{props.parts.map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</p>,
     Stats: ({ children }) => <Stats>{children}</Stats>,
     Frames: () => <canvas ref={bind("frames")} width={360} height={72} className="mb-1.5 h-9 w-59" />,
     Reading: ({ props }) => <div className="flex justify-between gap-1.5"><span className="text-[#aab4b0]">{props.says}</span><b className="font-medium" ref={bind(props.name)} /></div>,
