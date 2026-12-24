@@ -72,6 +72,7 @@ const furniture = z.looseObject({
   signals: z.object({ poles: z.array(z.tuple([number, number, z.int().min(0).max(2)], number)), beams: z.array(z.tuple([z.int().min(0), number, number])), heads: z.array(z.tuple([z.int().min(0), number, number, number, number, z.int().min(0), flag, flag])) }),
   kinds: z.array(z.looseObject({ name: text, city, see: number, near: number, looks: z.array(z.looseObject({ parts: z.array(z.tuple([text], number)).min(1) })).min(1), solid: z.array(z.tuple([number, number, number])), months: z.tuple([z.int().min(1).max(12), z.int().min(1).max(12)]).optional(), size: pair.optional(), wear: pair.optional() })),
   rows: z.record(z.string().regex(/^-?\d+,-?\d+$/), z.array(thing)),
+  covers: z.record(z.string().regex(/^-?\d+,-?\d+$/), z.array(z.tuple([number, number, number, flag, z.int().min(0)]))).optional(),
 }).superRefine((f, say) => {
   const lost = [...f.signals.beams, ...f.signals.heads].filter(([pole]) => pole >= f.signals.poles.length).length, unknown = Object.values(f.rows).flat().filter(([k]) => k >= f.kinds.length).length;
   const away = Object.entries(f.rows).flatMap(([key, list]) => list.filter(([, x, y]) => `${Math.floor(x / 128)},${Math.floor(y / 128)}` !== key)).length;
