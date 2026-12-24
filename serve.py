@@ -84,7 +84,7 @@ class H(BaseHTTPRequestHandler):
             traceback.print_exc()
             try: self.out(b"failed","text/plain",code=500)
             except OSError: pass
-BUILD=land.HERE.parent/"web/dist/index.html"
+BUILD=land.ROOT/"web/dist/index.html"
 made=lambda: int(BUILD.stat().st_mtime) if BUILD.exists() else 0
 def watch():
     page=BUILD; old=page.stat().st_mtime if page.exists() else 0
