@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { gather, release } from "../batch";
 import { roofOf, wallDepth, wallMaterial } from "../buildings";
 import { blank, CELL, floats, image, me, mesh, uni } from "../core";
+import { overhead } from "../decks";
 import type { Held } from "../batch";
 import type { Tile } from "../contracts/answers";
 import type { Grove } from "../green/trees";
@@ -19,6 +20,7 @@ import { street as lanes } from "../street";
 import { pool, type Wet } from "../player/wet.ts";
 import { water } from "../water";
 import { groundMaterial } from "./look";
+import { shelter } from "./shelter";
 import { drops } from "./slope";
 
 export interface Block {
@@ -81,15 +83,15 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   }
   const cap = ra.length ? mesh(ra, null, { how: [rh, 4], who: [rw, 4], mid: [rm, 2], normal: [rn, 3] }, roofOf(plot), wallDepth, true) : null;
   if (cap) group.add(cap);
-  const ga: number[] = [], gi: number[] = [];
+  const ga: number[] = [], gi: number[] = [], tall = drops(G, n), shade = shelter(G, n, x0, y0, overhead(x0, y0, CELL));
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) ga.push(x0 + x * 2, G[y * n + x], -(y0 + y * 2));
   for (let y = 0; y < n - 1; y += 1) for (let x = 0; x < n - 1; x += 1) { const o = y * n + x; gi.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
   const [maskMap, driveMap] = await Promise.all([image(d.mask, false, 0, false), image(d.drive, false, 0, false)]);
-  const land = mesh(ga, gi, { drop: [Array.from(drops(G, n)), 1] }, groundMaterial(plot, maskMap, driveMap), null, false);
+  const land = mesh(ga, gi, { drop: [Array.from(tall), 1], shade: [Array.from(shade), 1] }, groundMaterial(plot, maskMap, driveMap), null, false);
   land.renderOrder = 2;
   land.geometry.setIndex(LEVELS[0]);
   group.add(land);
-  const { grove, low } = plants({ i, j, n, ground: G, group }, T, floats(d.bush ?? ""), born, G[0], maskMap.image, S, d.shrubs, d.scatter, d.signs);
+  const { grove, low } = plants({ i, j, n, ground: G, group, shade, tall }, T, floats(d.bush ?? ""), born, G[0], maskMap.image, S, d.shrubs, d.scatter, d.signs);
   const posts: Block["posts"] = [];
   for (let k = 0; k < T.length; k += 6) posts.push({ x: T[k], y: T[k + 1], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5, skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]) });
   const walls = () => {

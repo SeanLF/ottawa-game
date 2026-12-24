@@ -1,0 +1,12 @@
+{
+  "slope": [27, 43],
+  "drop": 2.5,
+  "most": 110,
+  "share": 0.3,
+  "patch": 11,
+  "kinds": [
+    { "kind": "shrub", "upTo": 0.42, "high": [0.8, 1.7], "wide": [1.2, 2.2] },
+    { "kind": "dogwood", "upTo": 0.72, "high": [0.8, 1.5], "wide": [1.1, 1.9] },
+    { "kind": "cover", "upTo": 1, "high": [0.3, 0.5], "wide": [1.4, 2.2] }
+  ]
+}

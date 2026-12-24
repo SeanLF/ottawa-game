@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { abutments } from "./abutment";
 import ends from "./abutment.json";
 import { patch } from "./core";
+import { fromEdge, type Overhead } from "./city/shelter";
 import { block, face, heap, raise, sheet } from "./masonry";
 import { slush } from "./slush";
 
@@ -27,14 +28,19 @@ export const holds = (rings: Deck["rings"], x: number, y: number) => {
   for (const r of rings) for (let k = 1; k < r.length; k += 1) { const [ax, ay] = r[k - 1], [bx, by] = r[k]; if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside; }
   return inside;
 };
-export const deckAt = (x: number, y: number): number | null => {
+const highest = (some: typeof all, x: number, y: number): number | null => {
   let best: number | null = null;
-  for (const d of all) {
+  for (const d of some) {
     if (x < d.box[0] || y < d.box[1] || x > d.box[2] || y > d.box[3] || !holds(d.rings, x, y)) continue;
     const { x: x0, y: y0, n, z } = d.grid, u = Math.max(0, (x - x0 - 0.5) / 2), v = Math.max(0, (y - y0 - 0.5) / 2), a = Math.min(n - 2, Math.floor(u)), b = Math.min(z.length / n - 2, Math.floor(v)), p = Math.min(1, u - a), q = Math.min(1, v - b), o = b * n + a, h = (z[o] * (1 - p) + z[o + 1] * p) * (1 - q) + (z[o + n] * (1 - p) + z[o + n + 1] * p) * q;
     best = best === null ? h : Math.max(best, h);
   }
   return best;
+};
+export const deckAt = (x: number, y: number): number | null => highest(all, x, y);
+export const overhead = (x0: number, y0: number, size: number): Overhead | null => {
+  const some = all.filter(({ box: [ax, ay, bx, by] }) => ax < x0 + size && bx > x0 && ay < y0 + size && by > y0);
+  return some.length ? (x, y) => { const z = highest(some, x, y); return z === null ? null : { z, edge: Math.min(...some.filter((d) => holds(d.rings, x, y)).flatMap((d) => d.rings.map((r) => fromEdge(r, x, y)))) }; } : null;
 };
 const iron = new THREE.MeshStandardMaterial({ color: 0x6f7672, roughness: 0.75, metalness: 0.15 }), unit = new THREE.BoxGeometry(1, 1, 1);
 const steel = (panels: Deck["truss"]) => {
