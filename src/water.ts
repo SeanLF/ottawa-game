@@ -16,9 +16,11 @@ export const water = (group: THREE.Group, d: Data) => {
     const wide = stone ? 1.5 : 1.1, ox = (by - ay) / l * (wide / 2 - 0.12), oy = -(bx - ax) / l * (wide / 2 - 0.12), deep = 1.3;
     block(walls, [ax + ox, ay + oy, ta - deep + (stone ? 0.08 : -0.05)], [bx + ox, by + oy, tb - deep + (stone ? 0.08 : -0.05)], wide, deep, stone ? 0 : 4, -99);
   }
-  for (const [ax, ay, bx, by, ux, uy, high, low] of d.gates ?? []) {
+  for (const [ax, ay, bx, by, ux, uy, high, low, ga = high + 1, gb = high + 1] of d.gates ?? []) {
     const mx = (ax + bx) / 2, my = (ay + by) / 2, half = Math.hypot(bx - ax, by - ay) / 2, tip: [number, number] = [mx + ux * half * 0.34, my + uy * half * 0.34], base = low - 0.8, tall = high - low + 1.7;
-    for (const [x, y] of [[ax, ay], [bx, by]]) {
+    for (const [x, y, g] of [[ax, ay, ga], [bx, by, gb]]) {
+      const px = (x - mx) / half * 0.55, py = (y - my) / half * 0.55;
+      block(walls, [x + px - ux * 1.1, y + py - uy * 1.1, low - 1.5], [x + px + ux * 1.1, y + py + uy * 1.1, low - 1.5], 1.5, Math.max(g, high + 0.6) - low + 1.66, 0, low);
       block(walls, [x, y, base], [tip[0], tip[1], base], 0.42, tall, 2, low);
       block(walls, [x, y, base + tall], [tip[0], tip[1], base + tall], 0.95, 0.1, 2, -99);
       const ox = x - tip[0], oy = y - tip[1], l = Math.hypot(ox, oy);

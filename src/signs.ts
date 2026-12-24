@@ -12,8 +12,8 @@ export const styleOf = (sort: string, name: string) => {
   return fits[count(name) % (fits.length || 1)] ?? told[told.length - 1];
 };
 const material = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.55 }), "sign", "attribute vec3 board; attribute vec3 ink; attribute vec3 cell; varying vec3 vBoard; varying vec3 vInk; varying vec3 vCell; varying float vDream;", "vBoard = board; vInk = ink; vCell = cell; vDream = dreamAt(vec2(position.x, -position.z));", "varying vec3 vBoard; varying vec3 vInk; varying vec3 vCell; varying float vDream; uniform sampler2D names;", {
-  color_fragment: "if (vDream > 0.45) discard; float ink1 = vCell.z > 0.5 ? texture2D(names, vCell.xy).r : 0.0; vec3 c1 = vCell.z > 0.5 ? mix(vBoard, vInk, ink1) : vCell.z > -0.5 ? vBoard : mix(vBoard, vBoard * 0.55 + vInk * 0.42, step(0.5, fract(vCell.x / 0.62))); diffuseColor.rgb = c1 * (0.93 + 0.1 * noise2(vCell.xy * 9.0));",
-  emissivemap_fragment: "totalEmissiveRadiance += diffuseColor.rgb * (vCell.z > 0.5 ? 0.10 : vCell.z < -0.5 ? 0.07 : 0.0);",
+  color_fragment: "if (vDream > 0.45) discard; float ink1 = vCell.z > 0.5 ? texture2D(names, vCell.xy).r : 0.0; vec3 c1 = vCell.z > 0.5 ? mix(vBoard, vInk, ink1) : vCell.z > -0.5 ? vBoard : mix(vBoard, vBoard * 0.55 + vInk * 0.42, step(0.5, fract(vCell.x / 0.62))); diffuseColor.rgb = c1;",
+  emissivemap_fragment: "totalEmissiveRadiance += diffuseColor.rgb * (vCell.z > 0.5 ? 0.12 * ink1 : vCell.z < -0.5 ? 0.07 : 0.0);",
 });
 const draw = (list: Sign[]) => {
   const canvas = document.createElement("canvas"), tall = Math.ceil(list.length / ACROSS) * HIGH, ends: number[] = [];
