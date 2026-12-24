@@ -3,7 +3,7 @@ from PIL import Image
 from drives import drives
 import bridges,signals
 from land import HERE,ROOT,CELL
-BEHIND=.4; VERSION=re.search(r"cache/(t\d+)_",(ROOT/"grow/tile.py").read_text())[1]; SCALE={"t27":16,"t28":16}[VERSION]
+BEHIND=.4; VERSION=re.search(r"cache/(t\d+)_",(ROOT/"grow/tile.py").read_text())[1]; SCALE={"t27":16,"t28":16,"t29":16}[VERSION]
 ASPHALT={"middle of Elgin, wish w-my20p246":(239.67,134.6),"where Sean stood":(238,125),"Metcalfe and Somerset":(376,-474)}
 @functools.lru_cache(400)
 def picture(i,j,name):
