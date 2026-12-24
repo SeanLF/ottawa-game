@@ -96,7 +96,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books }
   };
   let dreamt: Float32Array | null = null;
   const tile: Block = {
-    ...plot, n, own: d.own, group, grove, low, land, cap, held: [], posts, tracks, wet: pool(floats(d.pond ?? ""), floats(d.pondIndex ?? "")), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), drive: d.drive,
+    ...plot, n, own: d.own, group, grove, low, land, cap, held: [], posts, tracks, wet: pool(floats(d.pool ?? ""), floats(d.poolIndex ?? "")), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), drive: d.drive,
     get edges() { return me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
     signs: signed, sign: null, maps: [maskMap, driveMap], fine: 512, whole: W, look, fronts: { group: null, walls },
   };
