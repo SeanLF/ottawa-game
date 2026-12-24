@@ -6,7 +6,7 @@ import { LOW, type Low } from "./kinds";
 import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
 
 const CLOSE = [12, 13.5, 15], HALF_CARD = 0.74, SOD = 15, STEP = 0.42;
-interface Sod { lawn: Uint8Array; w: number; ground: Float32Array; n: number }
+export interface Sod { lawn: Uint8Array; w: number; ground: Float32Array; n: number }
 export interface Drift { sod: Sod; born: number; rows: Float32Array; count: number; x: number; y: number; z: number }
 
 const choose = (x: number, y: number, shade: boolean, shore: number): Low => {
@@ -18,7 +18,7 @@ const choose = (x: number, y: number, shade: boolean, shore: number): Low => {
   return green > 0.68 ? "fern" : green < 0.4 ? "sedge" : "meadow";
 };
 export const roomAt = ({ lawn, w }: Sod, u: number, v: number) => u < 0 || v < 0 || u >= CELL || v >= CELL ? 0 : lawn[Math.floor(v / CELL * w) * w + Math.floor(u / CELL * w)];
-const groundAt = ({ ground, n }: Sod, u: number, v: number) => {
+export const groundAt = ({ ground, n }: Sod, u: number, v: number) => {
   const p = u / 2, q = v / 2, a = Math.max(0, Math.min(n - 2, Math.floor(p))), b = Math.max(0, Math.min(n - 2, Math.floor(q))), f = p - a, g = q - b, o = b * n + a;
   return (ground[o] * (1 - f) + ground[o + 1] * f) * (1 - g) + (ground[o + n] * (1 - f) + ground[o + n + 1] * f) * g;
 };
