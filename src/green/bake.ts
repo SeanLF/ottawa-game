@@ -238,7 +238,7 @@ const thickOf = (bark: THREE.BufferGeometry, count: number) => { const g = bark.
 const base64 = (b: ArrayBuffer) => { let s = ""; const u = new Uint8Array(b); for (let k = 0; k < u.length; k += 32768) s += String.fromCharCode(...u.subarray(k, k + 32768)); return btoa(s); };
 const bake = async (kind: Kind) => {
   const how = recipes[kind], made = grow(kind), twig = await drawTwig(how.twig, 512), bark = await barkOf(how.bark), scene = new THREE.Scene();
-  for (const [name, g] of [["near", made.near], ["middle", made.middle], ["bark", made.bark], ["thick", thickOf(made.bark, made.thick)]] as const) { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial()); m.name = name; scene.add(m); }
+  for (const [name, g] of [["near", made.near], ["middle", made.middle], ["bark", made.bark], ["thick@240", thickOf(made.bark, made.thick)]] as const) { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial()); m.name = name; scene.add(m); }
   const glb = await new GLTFExporter().parseAsync(scene, { binary: true }) as ArrayBuffer;
   const url = (c: HTMLCanvasElement) => c.toDataURL("image/png").split(",")[1];
   return { kind, shape: made.shape, tris: [made.near.index!.count / 3, made.middle.index!.count / 3, made.bark.index!.count / 3], glb: base64(glb), leaf: url(twig.twig.colour), bare: url(twig.twig.alpha), clump: url(twig.clump.colour), clumpBare: url(twig.clump.alpha), page: url(await flatten(made, twig.twig, bark, false)), way: url(await flatten(made, twig.twig, bark, true)) };

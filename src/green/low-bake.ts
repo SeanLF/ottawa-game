@@ -1,0 +1,122 @@
+import * as THREE from "three";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { LOW, type Low } from "./kinds";
+
+type Piece = [part: string, many: number, spread: number, tall: number, lean?: number];
+const recipes: Record<Low, { models: [string, string]; pieces: Piece[]; keep: number }> = {
+  fern: { models: ["fern_02", "grass_medium_01"], keep: 2600, pieces: [["fern_02_a", 1, 0.1, 0.46], ["fern_02_d", 2, 0.42, 0.34], ["grass_medium_01_small_b", 1, 0.3, 0.2]] },
+  meadow: { models: ["grass_medium_01", "grass_medium_02"], keep: 4200, pieces: [["grass_medium_01_small_b", 3, 0.36, 0.38], ["grass_medium_01_tall_a", 2, 0.34, 0.78, 0.2], ["grass_medium_01_tall_b", 2, 0.4, 0.7, 0.2], ["grass_medium_01_tall_c", 2, 0.3, 0.62, 0.2], ["grass_medium_01_small_a", 1, 0.1, 0.44]] },
+  sedge: { models: ["grass_medium_02", "grass_medium_01"], keep: 4200, pieces: [["grass_medium_02_a", 3, 0.3, 0.52, 0.15], ["grass_medium_02_c", 1, 0.12, 0.5], ["grass_medium_01_small_b", 2, 0.4, 0.34]] },
+  daisy: { models: ["flower_gazania", "grass_medium_01"], keep: 5200, pieces: [["flower_gazania_f", 1, 0.12, 0.44], ["flower_gazania_e", 1, 0.36, 0.38], ["flower_gazania_g", 1, 0.38, 0.42], ["grass_medium_01_small_b", 1, 0.3, 0.3]] },
+  pink: { models: ["periwinkle_plant", "grass_medium_01"], keep: 5200, pieces: [["periwinkle_plant_01", 1, 0.12, 0.6], ["periwinkle_plant_04", 2, 0.34, 0.5, 0.2], ["periwinkle_plant_05", 2, 0.36, 0.42, 0.25], ["grass_medium_01_small_b", 2, 0.34, 0.32]] },
+};
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+document.body.append(renderer.domElement);
+const dress = async (model: string) => {
+  const { scene } = await new GLTFLoader().loadAsync(`/low-raw/${model}/${model}.gltf`), map = await new THREE.TextureLoader().loadAsync(`/low-raw/${model}/${model}.webp`);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.flipY = false;
+  map.anisotropy = 8;
+  const parts: THREE.Mesh[] = [];
+  scene.updateMatrixWorld(true);
+  scene.traverse((o) => { if (o instanceof THREE.Mesh) { const m = new THREE.Mesh(o.geometry.clone().applyMatrix4(new THREE.Matrix4().extractRotation(o.matrixWorld).scale(o.getWorldScale(new THREE.Vector3()))), new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 })); m.name = o.name; parts.push(m); } });
+  return parts;
+};
+const show = async (models: string[]) => {
+  const wide = 1800, tall = 1240, scene = new THREE.Scene(), across = 9, camera = new THREE.OrthographicCamera(0, across, across * tall / wide, 0, -20, 20), told: string[] = [];
+  camera.position.set(0, 0, 0);
+  camera.rotation.x = -0.25;
+  const sun = new THREE.DirectionalLight(0xffe6c0, 3);
+  sun.position.set(0.5, 0.8, 0.6);
+  scene.add(sun, new THREE.HemisphereLight(0xdfe9f2, 0x8a8260, 1.8));
+  renderer.setSize(wide, tall);
+  renderer.setClearColor(0x9fb6c6, 1);
+  let k = 0;
+  for (const model of models) for (const part of await dress(model)) {
+    part.geometry.computeBoundingBox();
+    const box = part.geometry.boundingBox!, size = box.getSize(new THREE.Vector3()), s = 0.85 / Math.max(size.x, size.y, size.z);
+    part.scale.setScalar(s);
+    part.position.set((k % 9) + 0.5 - (box.min.x + size.x / 2) * s, 5.55 - Math.floor(k / 9) * 1.03 - box.min.y * s, 0);
+    scene.add(part);
+    told.push(`${k}:${part.name}`);
+    k += 1;
+  }
+  renderer.render(scene, camera);
+  return told;
+};
+const lots = (n: number) => () => (n = (n * 16807 + 11) % 2147483647) / 2147483647;
+const sheet = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d", { willReadFrequently: true })!] as const; };
+const split = (page: HTMLCanvasElement) => {
+  const { width: w, height: h } = page, d = page.getContext("2d")!.getImageData(0, 0, w, h), sum = [0, 0, 0, 0];
+  for (let k = 0; k < d.data.length; k += 4) if (d.data[k + 3] > 200) { sum[0] += d.data[k]; sum[1] += d.data[k + 1]; sum[2] += d.data[k + 2]; sum[3] += 1; }
+  const [colour, c] = sheet(w, h), [alpha, a] = sheet(w, h);
+  c.fillStyle = `rgb(${sum.slice(0, 3).map((v) => v / sum[3])})`;
+  c.fillRect(0, 0, w, h);
+  c.drawImage(page, 0, 0);
+  for (let k = 0; k < d.data.length; k += 4) { d.data[k] = d.data[k + 1] = d.data[k + 2] = d.data[k + 3]; d.data[k + 3] = 255; }
+  a.putImageData(d, 0, 0);
+  return [colour, alpha].map((v) => v.toDataURL("image/png").split(",")[1]);
+};
+const bake = async (kind: Low) => {
+  const { models, pieces, keep } = recipes[kind], stock = await Promise.all(models.map(dress)), [page, g] = sheet(1024, 512), r = lots(kind.length * 97 + 5), all: THREE.BufferGeometry[] = [];
+  for (const [k, parts] of stock.entries()) g.drawImage((parts[0].material as THREE.MeshStandardMaterial).map!.image as CanvasImageSource, k * 512, 0, 512, 512);
+  let turn = 0;
+  for (const [name, many, spread, tall, lean] of pieces) {
+    const side = stock.findIndex((l) => l.some((m) => m.name.startsWith(name))), from = stock[side].find((m) => m.name.startsWith(name))!.geometry;
+    from.computeBoundingBox();
+    const box = from.boundingBox!, high = box.max.y - box.min.y, mid = box.getCenter(new THREE.Vector3());
+    for (let k = 0; k < many; k += 1) {
+      turn += 2.39996;
+      const s = tall / high * (0.88 + 0.24 * r()), out = many === 1 && spread < 0.2 ? spread * r() : spread * (0.6 + 0.5 * r()), one = new THREE.BufferGeometry(), at = from.attributes.uv, uv = new Float32Array(at.count * 2);
+      for (const a of ["position", "normal"]) { const b = from.attributes[a], v = new Float32Array(b.count * 3); for (let q = 0; q < b.count; q += 1) v.set([b.getX(q), b.getY(q), b.getZ(q)], q * 3); one.setAttribute(a, new THREE.BufferAttribute(v, 3)); }
+      for (let q = 0; q < at.count; q += 1) { uv[q * 2] = (side + THREE.MathUtils.clamp(at.getX(q), 0.002, 0.998)) / 2; uv[q * 2 + 1] = at.getY(q); }
+      one.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+      one.setIndex(Array.from(from.index!.array));
+      one.translate(-mid.x, -box.min.y - high * 0.02, -mid.z).scale(s, s, s).rotateY(r() * 6.283);
+      if (lean) one.rotateZ(-lean * (0.6 + 0.8 * r()));
+      all.push(one.rotateY(-turn).translate(Math.cos(turn) * out, 0, Math.sin(turn) * out));
+    }
+  }
+  const whole = mergeGeometries(all), at = whole.attributes.position, normal = whole.attributes.normal, colour = new Uint8Array(at.count * 3), n = new THREE.Vector3();
+  whole.computeBoundingBox();
+  const top = whole.boundingBox!.max.y;
+  for (let k = 0; k < at.count; k += 1) {
+    const up = Math.max(0, at.getY(k) / top), wide = Math.hypot(at.getX(k), at.getZ(k));
+    n.set(normal.getX(k), Math.abs(normal.getY(k)), normal.getZ(k)).multiplyScalar(0.45).add(new THREE.Vector3(at.getX(k) * 0.5, 0.75, at.getZ(k) * 0.5)).normalize();
+    normal.setXYZ(k, n.x, n.y, n.z);
+    colour.set([Math.round(255 * Math.min(1, 0.32 + 0.9 * up + 0.25 * wide)), Math.round(255 * Math.min(1, up * up * 1.2)), 0], k * 3);
+  }
+  whole.setAttribute("color", new THREE.BufferAttribute(colour, 3, true));
+  const map = new THREE.CanvasTexture(page);
+  Object.assign(map, { flipY: false, colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
+  const plain = new THREE.MeshBasicMaterial({ map, alphaTest: 0.4, side: THREE.DoubleSide }), mesh = new THREE.Mesh(whole, plain);
+  mesh.name = `near@${keep}`;
+  const scene = new THREE.Scene(), half = 0.74, [cards, c] = sheet(1024, 512), target = new THREE.WebGLRenderTarget(1024, 1024, { colorSpace: THREE.SRGBColorSpace }), camera = new THREE.OrthographicCamera(-half, half, half * 2 - 0.02, -0.02, -5, 5), pixels = new Uint8Array(1024 * 1024 * 4);
+  scene.add(mesh);
+  for (let k = 0; k < 2; k += 1) {
+    mesh.rotation.y = k * 1.7;
+    renderer.setRenderTarget(target);
+    renderer.setClearColor(0, 0);
+    renderer.clear();
+    renderer.render(scene, camera);
+    renderer.readRenderTargetPixels(target, 0, 0, 1024, 1024, pixels);
+    renderer.setRenderTarget(null);
+    const [one, o] = sheet(1024, 1024), d = o.createImageData(1024, 1024);
+    for (let y = 0; y < 1024; y += 1) for (let x = 0; x < 1024; x += 1) { const from = ((1023 - y) * 1024 + x) * 4, to = (y * 1024 + x) * 4; for (let q = 0; q < 3; q += 1) d.data[to + q] = pixels[from + q]; d.data[to + 3] = pixels[from + 3] > 127 ? 255 : 0; }
+    o.putImageData(d, 0, 0);
+    c.imageSmoothingQuality = "high";
+    c.drawImage(one, 0, 512, 1024, 512, k * 512, 0, 512, 512);
+  }
+  mesh.rotation.y = 0;
+  scene.updateMatrixWorld(true);
+  mesh.material = new THREE.MeshBasicMaterial();
+  const glb = await new GLTFExporter().parseAsync(scene, { binary: true }) as ArrayBuffer, bytes = new Uint8Array(glb);
+  let text = "";
+  for (let k = 0; k < bytes.length; k += 32768) text += String.fromCharCode(...bytes.subarray(k, k + 32768));
+  return { glb: btoa(text), page: split(page), cards: split(cards), tris: whole.index!.count / 3, top };
+};
+Object.assign(window, { show, bake, LOW });
+document.body.dataset.ready = "1";

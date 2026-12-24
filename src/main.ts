@@ -372,7 +372,7 @@ renderer.setAnimationLoop((now) => {
     }
   }
   crowd?.step(Math.min(dt, 0.1));
-  forest(scene, camera, [...tiles.values()].map((t) => t.grove), { x: me.x + c * size * 0.55, y: me.y + s * size * 0.55, r: size * 1.42 });
+  forest(scene, camera, [...tiles.values()].map((t) => t.grove), { x: cx, y: cy, r: size * 1.42 });
   renderer.render(scene, camera);
   nerd.end();
   clock += dt;

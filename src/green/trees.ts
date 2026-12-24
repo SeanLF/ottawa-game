@@ -3,14 +3,16 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CELL, HALF, patch, sunWay, uni } from "../core";
 import { FRAMES, KINDS, type Kind, type Shape } from "./kinds";
+import { underfoot, type Drift } from "./low";
 
-const ROW = 8, NEAR = [30, 32, 34], FAR = [96, 100, 104], CAST = 60;
+export const ROW = 8;
+const NEAR = [30, 32, 34], FAR = [96, 100, 104], CAST = 60;
 const BARK: Record<Kind, string> = { maple: "oak", oak: "oak", linden: "willow", locust: "willow", elm: "oak", birch: "birch", spruce: "pine", willow: "willow", bloom: "willow" };
 const shapes = new Map<Kind, Shape>();
-export interface Grove { rows: Float32Array; type: Uint8Array; count: number; x: number; y: number; z: number }
+export interface Grove { rows: Float32Array; type: Uint8Array; count: number; x: number; y: number; z: number; low: Drift | null }
 
-const hash = (x: number, y: number) => { let a = (x * 0.1031) % 1, b = (y * 0.1031) % 1, c = a; if (a < 0) a += 1, c += 1; if (b < 0) b += 1; const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a += d; b += d; c += d; const v = ((a + b) * c) % 1; return v < 0 ? v + 1 : v; };
-const smooth = (x: number, y: number) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
+export const hash = (x: number, y: number) => { let a = (x * 0.1031) % 1, b = (y * 0.1031) % 1, c = a; if (a < 0) a += 1, c += 1; if (b < 0) b += 1; const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a += d; b += d; c += d; const v = ((a + b) * c) % 1; return v < 0 ? v + 1 : v; };
+export const smooth = (x: number, y: number) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
 const pick = (x: number, y: number, high: number, wide: number, shore: number, road: number): Kind => {
   const one = hash(x * 1.7, y * 1.3), grove = smooth(x / 46 + 9, y / 46), other = smooth(x / 60, y / 60 + 31), lean = high / wide / 2, row = smooth(x / 90 + 50, y / 90);
   if (shore < 6.5 && high > 5.5 && one < 0.6) return "willow";
@@ -35,7 +37,7 @@ export const sow = (T: Float32Array, born: number, x0: number, y0: number, z: nu
     type[k] = KINDS.indexOf(kind);
     rows.set([x, y, ground, high, wide, hash(x * 3.1, y * 2.3) * 6.283, type[k] * 2 + (dream > 0.5 ? 1 : 0), born], k * ROW);
   }
-  return { rows, type, count, x: x0 + HALF, y: y0 + HALF, z };
+  return { rows, type, count, x: x0 + HALF, y: y0 + HALF, z, low: null };
 };
 
 const head = `
@@ -80,6 +82,7 @@ transformed = pp * have + vec3(tree.x, tree.z - 0.06, -tree.y);
 transformed = mix(transformed, vec3(uMe.x, uMe.z, -uMe.y), min(0.4, 0.55 * high / reach));
 vSide = mat3(viewMatrix) * vec3(side.x * cs - side.z * sn, side.y, side.x * sn + side.z * cs); vUp = mat3(viewMatrix) * vec3(over.x * cs - over.z * sn, over.y, over.x * sn + over.z * cs); vOut = mat3(viewMatrix) * vec3(see.x * cs - see.z * sn, see.y, see.x * sn + see.z * cs);
 #endif`;
+export const thinned = `float kept() { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), f = min(1.0 - smoothstep(FADE_OUT.x, FADE_OUT.y, vFar), smoothstep(FADE_IN.x, FADE_IN.y, vFar)); return f >= 1.0 ? 1.0 : clamp(f * 1.25 + (n - 0.5) * 0.25 - 0.125, 0.0, 1.0); }`;
 const tail = `varying float vTone; varying float vFar; varying float vType; varying float vWarm;
 #ifdef LEAF
 varying float vOpen;
@@ -89,16 +92,16 @@ uniform highp sampler2DArray page; uniform highp sampler2DArray way; varying vec
 vec4 leafy(highp sampler2DArray t, vec2 at, vec2 cell) { vec2 q = clamp(at, 0.004, 0.996); return textureGrad(t, vec3((cell + q) / ${FRAMES.toFixed(1)}, vType), dFdx(at) / ${FRAMES.toFixed(1)}, dFdy(at) / ${FRAMES.toFixed(1)}); }
 vec4 three3(highp sampler2DArray t) { return leafy(t, vAt0, vCell) * vPart.x + leafy(t, vAt1, vCell + (vTurn > 0.5 ? vec2(1, 0) : vec2(0, 1))) * vPart.y + leafy(t, vAt2, vCell + 1.0) * vPart.z; }
 #endif
-float kept() { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), f = min(1.0 - smoothstep(FADE_OUT.x, FADE_OUT.y, vFar), smoothstep(FADE_IN.x, FADE_IN.y, vFar)); return f >= 1.0 ? 1.0 : clamp(f * 1.25 + (n - 0.5) * 0.25 - 0.125, 0.0, 1.0); }
+${thinned}
 vec3 dye(vec3 c) {
   float l = dot(c, vec3(0.3, 0.6, 0.1)); vec3 base = vType < 0.5 ? vec3(0.80, 0.82, 0.95) : vType < 1.5 ? vec3(0.98, 0.95, 0.80) : vType < 2.5 ? vec3(1.10, 1.02, 0.95) : vType < 3.5 ? vec3(0.95, 1.0, 0.80) : vType < 4.5 ? vec3(1.0, 0.95, 0.72) : vType < 5.5 ? vec3(0.78, 0.86, 0.72) : vType < 6.5 ? vec3(0.62, 0.78, 0.92) : vType < 7.5 ? vec3(0.80, 0.98, 0.95) : vec3(1.0, 1.0, 1.0);
   c = mix(vec3(l), c, 0.74) * base * mix(vec3(0.74, 0.86, 0.80), vec3(1.16, 1.06, 0.84), vTone);
   bool turns = vWarm < 0.10 && (vType < 0.5 || (vType > 4.5 && vType < 5.5)); return turns ? l * (vTone < 0.45 ? vec3(2.0, 0.92, 0.28) : vec3(1.8, 1.32, 0.34)) : c;
 }`;
 const fade = "diffuseColor.a *= kept(); if (diffuseColor.a <= 0.0) discard;";
-const shine = (dim: string) => `
+export const shine = (dim: string) => `
 { float back = saturate(dot(-normal, directLight.direction)) * 0.55 + 0.14, glow = pow(saturate(dot(-geometryViewDir, directLight.direction)), 4.0) * 0.6; vec3 through = mix(directLight.color, directionalLights[0].color, 0.45); reflectedLight.directDiffuse *= ${dim}; reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.17, 0.20, 0.21); reflectedLight.directDiffuse += through * diffuseColor.rgb * vec3(1.1, 1.1, 0.5) * (back + glow) * 0.36 * ${dim}; }`;
-const range = (from: number[] | null, to: number[] | null) => ({ FADE_IN: from ? `vec2(${from[0].toFixed(1)}, ${from[1].toFixed(1)})` : "vec2(-2.0, -1.0)", FADE_OUT: to ? `vec2(${to[1].toFixed(1)}, ${to[2].toFixed(1)})` : "vec2(1e6, 2e6)" });
+export const range = (from: number[] | null, to: number[] | null) => ({ FADE_IN: from ? `vec2(${from[0].toFixed(1)}, ${from[1].toFixed(1)})` : "vec2(-2.0, -1.0)", FADE_OUT: to ? `vec2(${to[1].toFixed(1)}, ${to[2].toFixed(1)})` : "vec2(1e6, 2e6)" });
 
 const loader = new THREE.TextureLoader().setPath("/trees/");
 const picture = async (file: string, colour: boolean) => { const t = await loader.loadAsync(file); t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.flipY = true; return t; };
@@ -109,7 +112,7 @@ const stack = async (tail: string, colour: boolean) => {
   Object.assign(t, { format: THREE.RGBAFormat, colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
   return t;
 };
-const plain = (o: THREE.Mesh) => {
+export const plain = (o: THREE.Mesh) => {
   const g = new THREE.BufferGeometry(), from = o.geometry as THREE.BufferGeometry, v = new THREE.Vector3();
   o.updateWorldMatrix(true, false);
   for (const name of ["position", "normal", "uv", "color"]) {
@@ -123,7 +126,7 @@ const plain = (o: THREE.Mesh) => {
   return g.setIndex(from.index);
 };
 
-class Bed {
+export class Bed {
   data: Float32Array; count = 0; buffer: THREE.InstancedInterleavedBuffer; geometries: THREE.InstancedBufferGeometry[] = [];
   constructor(scene: THREE.Scene, private room: number, parts: [THREE.BufferGeometry, THREE.Material, THREE.Material | null][], how: "seen" | "shadow", receive: boolean) {
     this.data = new Float32Array(room * ROW);
@@ -202,13 +205,15 @@ const view = new THREE.Frustum(), both = new THREE.Matrix4(), ball = new THREE.S
 const dreamAt = (x: number, y: number) => { const w = uni.uWave.value, d = w.z - Math.hypot(x - w.x, y - w.y); return w.w > 0.5 ? d > 0 : d < 45; };
 export const forest = (scene: THREE.Scene, camera: THREE.PerspectiveCamera, groves: Iterable<Grove>, shadow: { x: number; y: number; r: number }) => {
   if (!asked) { asked = true; build(scene).then((b) => { beds = b; }, (e) => { console.error("no trees", e); }); }
+  camera.updateMatrixWorld();
+  view.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  const all = [...groves];
+  underfoot(scene, view, all.map((g) => g.low));
   if (!beds) return;
   const { near, middle, far, shade, shadeFar } = beds, eye = uni.uMe.value, sizes = KINDS.map((k) => shapes.get(k)!), low = eye.z;
   for (const b of [...near, ...middle, ...shade, far, shadeFar]) b.count = 0;
-  camera.updateMatrixWorld();
-  view.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   close.length = 0;
-  for (const g of groves) {
+  for (const g of all) {
     ball.center.set(g.x, g.z + 8, -g.y);
     ball.radius = 112;
     const seen = view.intersectsSphere(ball), dark = Math.hypot(g.x - shadow.x, g.y - shadow.y) < shadow.r + 100;
