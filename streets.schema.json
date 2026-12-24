@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Street network of the inner city",
+  "description": "Metres, x east and y north of land.MX, land.MY in EPSG:2959. Lanes, kerbs and sides read left to right looking from the edge's first node to its last.",
+  "type": "object",
+  "required": ["made", "nodes", "edges", "crossings", "walks"],
+  "additionalProperties": false,
+  "properties": {
+    "made": { "type": "object", "required": ["osm", "tool", "survey", "reach"], "properties": { "osm": { "type": "string" }, "tool": { "type": "string" }, "survey": { "type": "string" }, "reach": { "type": "number", "exclusiveMinimum": 0 } }, "additionalProperties": false },
+    "nodes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/node" } },
+    "edges": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/edge" } },
+    "crossings": { "type": "array", "items": { "$ref": "#/$defs/crossing" } },
+    "walks": { "type": "array", "items": { "$ref": "#/$defs/walk" } }
+  },
+  "$defs": {
+    "id": { "type": "integer", "minimum": 0 },
+    "point": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "items": false, "minItems": 2 },
+    "line": { "type": "array", "items": { "$ref": "#/$defs/point" }, "minItems": 2 },
+    "ring": { "type": "array", "items": { "$ref": "#/$defs/point" }, "minItems": 4 },
+    "osm": { "type": "array", "items": { "type": "integer" }, "uniqueItems": true },
+    "level": { "type": "integer", "minimum": -5, "maximum": 5 },
+    "node": {
+      "type": "object",
+      "required": ["id", "osm", "at", "ring", "kind", "control", "arms"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "osm": { "$ref": "#/$defs/osm" }, "at": { "$ref": "#/$defs/point" }, "ring": { "$ref": "#/$defs/ring" },
+        "kind": { "enum": ["junction", "joint", "end"] },
+        "control": { "enum": ["signals", "stop", "yield", "none"] },
+        "arms": { "description": "Edges around the node, clockwise. halt is the distance in metres from this node's end of the edge line to the stop line, null when nothing stops here.", "type": "array", "items": { "type": "object", "required": ["edge", "end", "halt"], "additionalProperties": false, "properties": { "edge": { "$ref": "#/$defs/id" }, "end": { "enum": [0, 1] }, "halt": { "type": ["number", "null"], "minimum": 0 } } } }
+      }
+    },
+    "lane": {
+      "type": "object",
+      "required": ["kind", "way", "wide"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["drive", "bus", "bike", "park", "strip", "median", "turn"] },
+        "way": { "description": "1 along the line, -1 against it, 0 both or neither.", "enum": [1, -1, 0] },
+        "wide": { "type": "number", "exclusiveMinimum": 0, "maximum": 16 },
+        "turns": { "type": "array", "items": { "enum": ["left", "through", "right"] }, "uniqueItems": true }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["id", "osm", "from", "to", "name", "class", "place", "level", "line", "trim", "lanes", "kerb", "walk", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "osm": { "$ref": "#/$defs/osm" }, "from": { "$ref": "#/$defs/id" }, "to": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "class": { "enum": ["motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link", "unclassified", "residential", "living_street", "service", "busway"] },
+        "place": { "enum": ["ground", "bridge", "tunnel"] },
+        "level": { "$ref": "#/$defs/level" },
+        "line": { "$ref": "#/$defs/line" },
+        "trim": { "description": "Metres of the line that belong to the first and the last node.", "type": "array", "prefixItems": [{ "type": "number", "minimum": 0 }, { "type": "number", "minimum": 0 }], "items": false, "minItems": 2 },
+        "lanes": { "type": "array", "items": { "$ref": "#/$defs/lane" }, "minItems": 1 },
+        "kerb": { "description": "Distance from the line to the left and right kerb of the cross-section.", "type": "array", "prefixItems": [{ "type": "number", "exclusiveMinimum": 0 }, { "type": "number", "exclusiveMinimum": 0 }], "items": false, "minItems": 2 },
+        "walk": { "description": "Is there a sidewalk on the left and on the right.", "type": "array", "prefixItems": [{ "type": "boolean" }, { "type": "boolean" }], "items": false, "minItems": 2 },
+        "source": { "description": "Where the kerb on each side comes from.", "type": "array", "prefixItems": [{ "enum": ["survey", "photo", "tags"] }, { "enum": ["survey", "photo", "tags"] }], "items": false, "minItems": 2 },
+        "speed": { "type": "number" }
+      }
+    },
+    "crossing": {
+      "type": "object",
+      "required": ["id", "osm", "line", "wide", "paint", "control", "bike", "node", "edge", "lands"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "osm": { "$ref": "#/$defs/osm" },
+        "line": { "description": "From kerb to kerb.", "$ref": "#/$defs/line" },
+        "wide": { "type": "number", "exclusiveMinimum": 0 },
+        "paint": { "enum": ["lines", "bars", "none"] },
+        "control": { "enum": ["signals", "marked", "none"] },
+        "bike": { "type": "boolean" },
+        "node": { "type": ["integer", "null"] }, "edge": { "type": ["integer", "null"] },
+        "lands": { "type": "array", "items": { "type": "boolean" }, "minItems": 2, "maxItems": 2 }
+      }
+    },
+    "walk": {
+      "type": "object",
+      "required": ["osm", "kind", "from", "to", "line", "level", "indoor"],
+      "additionalProperties": false,
+      "properties": {
+        "osm": { "$ref": "#/$defs/osm" },
+        "kind": { "enum": ["sidewalk", "crossing", "path", "steps", "plaza", "cycleway", "link"] },
+        "from": { "$ref": "#/$defs/id" }, "to": { "$ref": "#/$defs/id" },
+        "line": { "$ref": "#/$defs/line" }, "level": { "$ref": "#/$defs/level" }, "indoor": { "type": "boolean" }
+      }
+    }
+  }
+}

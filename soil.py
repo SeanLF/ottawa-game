@@ -1,7 +1,7 @@
 import functools,os,sys,time,numpy as np,cv2,shapely
 from scipy.ndimage import distance_transform_edt,median_filter
 from land import CELL,CHUNK,HERE,PAD,heights,world
-VERSION,REACH=14,168
+VERSION,REACH=17,168
 WALL,ROOFED,CALM,SHORE,PIT,NEAR=2.2,1.5,.08,1.3,25,15
 def raster(polys,x0,y0,n):
     m=np.zeros((n,n),np.uint8); q=lambda c: np.round((np.asarray(c)[:,:2]-[x0,y0])*16).astype(np.int32)
@@ -28,13 +28,13 @@ def roofs(G,S):
     calm=cv2.blur(np.abs(S-cv2.blur(S,(3,3))),(3,3))<CALM; flat=((median_filter(S-G,3)>ROOFED)&calm).astype(np.uint8); return cv2.dilate(cv2.morphologyEx(flat,cv2.MORPH_OPEN,np.ones((5,5))),np.ones((5,5)))>0
 def pits(G,S,built):
     drop=cv2.morphologyEx(G,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(PIT,PIT)))-G; deep=(drop>.5)&(S-G>1.)&(away(built)<NEAR); return (cv2.dilate(deep.astype(np.uint8),np.ones((7,7)))>0)&(drop>.08)
-def trusted(G,S,built): return (away(built)>WALL)&(away(roofs(G,S))>WALL)&~pits(G,S,built)
+def trusted(G,S,built,track=np.False_): return (away(built)>WALL)&(away(roofs(G,S))>WALL)&~(pits(G,S,built)&~track)
 def shape(x0,y0,n):
-    import bridges,ramps,water
+    import trains,bridges,ramps,roads,water
     P,T,*_=world(); box=shapely.box(x0,y0,x0+n,y0+n); G,S=patch(x0,y0,n); built=raster([P[k][1] for k in T.query(box,predicate="intersects")],x0,y0,n); pond=water.inside(x0,y0,n); B,D,DT=bridges.cover(); decks=raster([D[k] for k in DT.query(box,predicate="intersects") if not B[k]["dry"]],x0,y0,n); shore=away(pond)
-    g=fill(G,trusted(G,S,built)&(shore>SHORE)&~decks); g=cv2.GaussianBlur(g,(7,7),.9); g=ramps.joined(g,G,S,x0,y0,lambda p,a,b,m,_: raster(p,a,b,m)); lev=water.grid(x0,y0,n,pond)
+    g=fill(G,trusted(G,S,built,trains.bed(x0,y0,n))&(shore>SHORE)&~decks); g=cv2.GaussianBlur(g,(7,7),.9); g=ramps.joined(g,G,S,x0,y0,lambda p,a,b,m,_: raster(p,a,b,m)); lev=water.grid(x0,y0,n,pond)
     if pond.any(): lost=pond&np.isnan(lev); lev[lost]=G[lost]; near=lev[tuple(distance_transform_edt(~pond,return_indices=True)[1])]; path=decks&~pond&(shore<14); g[path]=near[path]+1.3
-    return water.meet(ramps.level(g,x0,y0,pond),x0,y0,pond).astype(np.float32),lev
+    return water.meet(roads.graded(g,x0,y0,pond),x0,y0,pond).astype(np.float32),lev
 KEEP={}
 def chunk(a,b):
     if (a,b) in KEEP: return KEEP[a,b]

@@ -1,6 +1,6 @@
 import functools,numpy as np,shapely
 from land import world
-import things
+import roads,things
 SOFT={"footway","path","cycleway","steps","pedestrian","corridor","elevator"}; USUAL={"motorway":3,"trunk":3,"primary":3,"secondary":3,"tertiary":2,"service":1.4}
 def half(t):
     try: n=float(str(t.get("lanes","")).split(";")[0])
@@ -10,7 +10,9 @@ def cars(area,service=True):
     P,T,L,Lt,W,Wt=world()
     return [(L[k][0],half(L[k][1]),L[k][1]) for k in Lt.query(area,predicate="intersects") if L[k][1]["highway"] not in SOFT and (service or L[k][1]["highway"]!="service")]
 def union(shapes): return shapely.union_all(shapes) if len(shapes) else shapely.Point(1e7,1e7).buffer(.1)
-def road(area,service=True,bridges=False): return union([l.buffer(h,cap_style="round") for l,h,t in cars(area.buffer(16),service) if bridges or t.get("bridge") in(None,"no")])
+def road(area,service=True,bridges=False):
+    decks=[l.buffer(h,cap_style="round") for l,h,t in cars(area.buffer(16),service) if t.get("bridge") not in(None,"no")] if bridges else []
+    return union([g for g in[roads.surface(area.buffer(16),service),*decks] if not g.is_empty])
 def tracks(area): return union([l.buffer(w/2) for l,w,k,_ in things.lanes(area.buffer(4))])
 def houses(area):
     P,T,L,Lt,W,Wt=world(); return [P[k][1] for k in T.query(area,predicate="intersects")]

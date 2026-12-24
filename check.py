@@ -8,7 +8,7 @@ THICK,PARAPET,FALL,STEP,REACH=1.15,1.6,2.4,.2,25.
 DRAWN=(0,1,2,3,6,7,11); TALL={0:8.,7:2.6}; HEDGE=(5,6); BOTH,DREAM,TODAY=0,1,2
 SHRUB=np.dtype([("x","<u2"),("y","<u2"),("high","u1"),("wide","u1"),("deep","u1"),("turn","u1"),("kind","u1")])
 f4=lambda s,n: np.frombuffer(base64.b64decode(s or ""),"<f4").reshape(-1,n)
-def version(home,name,start): return re.search(rf"cache/({start}\d+)",(home/name).read_text())[1]
+def version(home,name,start): return re.search(rf"cache/(s?{start}\d+)",(home/name).read_text())[1]
 def read(path):
     d=json.loads(pathlib.Path(path).read_text()); i,j=d["i"],d["j"]; n=d["n"]; o=np.array([i,j])*CELL; png=lambda s: cv2.imdecode(np.frombuffer(base64.b64decode(s.split(",")[1]),np.uint8),cv2.IMREAD_COLOR)[...,::-1]
     mask,drive=png(d["mask"]),png(d["drive"]); s=np.frombuffer(base64.b64decode(d["shrubs"]),SHRUB) if d.get("shrubs") else np.zeros(0,SHRUB); turn=s["turn"]/256*2*np.pi
@@ -98,7 +98,7 @@ def stand(c):
     q=c.things[np.isin(c.things[:,3],DRAWN)]; g,d=c.height(q),c.deck(q); miss=q[:,2]-g; other=q[:,2]-d; miss=np.where(~np.isnan(other)&(abs(other)<abs(miss)),other,miss); bad=abs(miss)>.3; out["stand.thing"]=rows(q[bad],abs(miss[bad]),[f"kind {int(k)} {'floats' if v>0 else 'sinks'}" for k,v in zip(q[bad,3],miss[bad])]); return out
 def place(c):
     t,s=c.trees,c.shrubs; every=np.r_[np.c_[t[:,:2],np.where(t[:,5]>.5,DREAM,BOTH),np.zeros(len(t))],np.c_[s[:,:2],s[:,7],np.ones(len(s))]]; name=np.where(every[:,3]>0,"shrub","tree"); free=c.pick(c.covered,every,1)==0; when=every[:,2]
-    road=c.pick(c.road,every,2)/16.-8; way=c.pick(c.way,every,2)/16.-8; amount=np.where(when==DREAM,way,road); bad=free&(amount>.3); out={"place.road":rows(every[bad],amount[bad],name[bad])}
+    road=(c.pick(c.road,every,2)-128.)/32; way=c.pick(c.way,every,2)/16.-8; amount=np.where(when==DREAM,way,road); bad=free&(amount>.3); out={"place.road":rows(every[bad],amount[bad],name[bad])}
     p=c.paths[np.isnan(c.paths[:,8])]; T=shapely.STRtree(shapely.linestrings(p[:,:4].reshape(-1,2,2))); at=shapely.points(every[:,:2]); i,k=T.query(at,predicate="dwithin",distance=1.4); over=np.zeros(len(every))
     if len(i): np.maximum.at(over,i,p[k,4]/2-shapely.distance(at[i],T.geometries[k]))
     bad=free&(over>0); out["place.path"]=rows(every[bad],over[bad],name[bad]); bad=c.pick(c.solid,every,1)>0; climb=np.r_[np.zeros(len(t),bool),s[:,6]==11]; deep=c.pick(np.minimum(cv2.distanceTransform(c.solid,cv2.DIST_L2,3)*10,250).astype(np.uint8),every,1)/10; bad&=(deep>1.)&~climb; out["place.building"]=rows(every[bad],deep[bad],name[bad]); wet=c.pick(c.wet,every,2)/16.-8; reed=np.r_[np.zeros(len(t),bool),s[:,6]==8]; bad=free&(wet>.5)&~reed; out["place.water"]=rows(every[bad],wet[bad],name[bad]); return out
