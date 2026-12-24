@@ -2,15 +2,15 @@ import functools, json,os,queue,re,sys,threading,time,traceback
 from concurrent.futures import ProcessPoolExecutor
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import tile,land,bridges,names,faces
-import walks,drives,inside,weather
+import walks,drives,inside,weather,buses
 PAGE=land.HERE/"page"; RIDES=land.HERE/"rides"; ears=set(); lock=threading.Lock(); jobs={}
 def tell(kind,data):
     for q in list(ears): q.put(f"event: {kind}\ndata: {json.dumps(data)}\n\n".encode())
 def ahead():
     if os.environ.get("PORT")!="8318": return  # only the live server prepares the whole city
     from concurrent.futures import ProcessPoolExecutor as E
-    time.sleep(25); far=sorted(((i,j) for i in range(-17,17) for j in range(-17,18)),key=lambda c:(c[0]+.5)**2+(c[1]+.5)**2); todo=[c for c in far if not (land.HERE/f"cache/t27_{c[0]}_{c[1]}.json").exists()]
-    with E(2) as p:
+    time.sleep(8); far=sorted(((i,j) for i in range(-25,25) for j in range(-25,25)),key=lambda c:(c[0]+.5)**2+(c[1]+.5)**2); todo=[c for c in far if not (land.HERE/f"cache/t27_{c[0]}_{c[1]}.json").exists()]
+    with E(3,initializer=os.nice,initargs=(10,)) as p:
         for k in range(0,len(todo),16):
             while jobs: time.sleep(.5)
             for r in [p.submit(tile.build,*c) for c in todo[k:k+16]]:
@@ -66,6 +66,8 @@ class H(BaseHTTPRequestHandler):
             if p=="/walks": return self.out(walks.walks()[0],"application/json",True)
             if p=="/faces": return self.out(faces.faces(),"application/json")
             if m:=re.fullmatch(r"/face/([\w-]+\.webp)",p): return self.out((faces.HOME/m[1]).read_bytes(),"image/webp",True)
+            if p=="/buses": return self.out(buses.buses(),"application/json")
+            if p=="/live": return self.out(buses.live(),"application/json")
             if p=="/weather": return self.out(weather.weather(),"application/json")
             if p=="/names": return self.out(names.names(),"application/json")
             if p=="/news":

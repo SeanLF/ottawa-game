@@ -1,4 +1,4 @@
-import json,cv2,numpy as np
+import functools,json,cv2,numpy as np
 from land import *
 HOME=HERE/"cache/faces"
 def crisp(f):
@@ -8,6 +8,7 @@ def crisp(f):
     if a.sum()<400: return 0
     d=np.abs(cv2.Laplacian(g,cv2.CV_32F))[a]; h,w=g.shape; cells=[np.mean(np.abs(cv2.Laplacian(g[y:y+h//3,x:x+w//3],cv2.CV_32F))) for y in range(0,h-h//3+1,h//3) for x in range(0,w-w//3+1,w//3) if a[y:y+h//3,x:x+w//3].mean()>.6] or [d.mean()]
     return float(min(np.mean(d),np.percentile(cells,20)*1.6)/(g[a].std()+8)*30)
+@functools.lru_cache(1)
 def faces():
     f=HERE/"cache/faces.json"
     if not f.exists(): return b"[]"
