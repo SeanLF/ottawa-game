@@ -1,0 +1,28 @@
+import unittest,numpy as np,shapely
+import bridges,soil
+
+class Through(unittest.TestCase):
+    def test_a_path_under_a_deck_runs_straight_between_its_two_mouths(self):
+        n=80; g=np.full((n,n),60.,np.float32); g[:,:]=np.linspace(50,54,n)[None]; lost=np.zeros((n,n),bool); lost[:,30:50]=True; g[lost]=61; way=shapely.LineString([(0,40),(80,40)]); part=shapely.LineString([(28,40),(52,40)])
+        now=soil.through(g.copy(),lost,[(way,part,3.)],0,0); row=now[40,26:54]; self.assertLess(abs(np.diff(row)).max(),.12); self.assertEqual(now[10,40],61)
+
+class Ends(unittest.TestCase):
+    def setUp(self): self.kept=soil.standing; soil.standing=lambda p: 60+np.asarray(p)[:,0]*.01-6*((np.asarray(p)[:,0]>4)&(np.asarray(p)[:,0]<116))
+    def tearDown(self): soil.standing=self.kept
+    def deck(self,lift):
+        x0,y0=-6.,-10.; yy,xx=np.mgrid[0:20,0:132]; z=np.full(xx.shape,60.+lift); q=shapely.box(0,-5,120,5); ends=[{"at":np.array([0.,0.]),"way":np.array([-1.,0.]),"half":5.},{"at":np.array([120.,0.]),"way":np.array([1.,0.]),"half":5.}]
+        return bridges.pinned((x0,y0,z,None,None),q,ends)
+    def test_a_deck_meets_the_street_at_both_ends_and_keeps_its_middle(self):
+        for lift in(-.5,.4,1.5):
+            c=self.deck(lift); end=bridges.at(c,[[.5,-3],[.5,3],[119.5,0]]); np.testing.assert_allclose(end,[60,60,61.2],atol=.12); self.assertAlmostEqual(float(bridges.at(c,[[60,0]])[0]),60+lift,delta=.05)
+    def test_the_way_down_to_the_street_is_no_steeper_than_a_street(self):
+        c=self.deck(1.5); row=bridges.at(c,np.c_[np.arange(1,119,1.),np.zeros(118)]); self.assertLess(abs(np.diff(row)).max(),.13)
+
+class Supports(unittest.TestCase):
+    s=np.arange(0,450,9.)
+    def test_a_truss_stands_under_its_towers_its_joint_and_its_ends(self):
+        tall=11+7*np.exp(-((self.s-190)/25)**2)+7*np.exp(-((self.s-360)/25)**2); tall[12]=3; got=bridges.supports(self.s,tall); self.assertEqual(len(got),5); [self.assertLess(min(abs(np.array(got)-v)),10,v) for v in(0,108,190,360,441)]
+    def test_a_low_truss_gets_shorter_spans(self):
+        self.assertLessEqual(np.diff(bridges.supports(self.s,np.full(len(self.s),7.))).max(),77.1)
+    def test_a_bridge_without_steel_gets_none(self): self.assertEqual(bridges.supports(self.s,np.zeros(len(self.s))),[])
+if __name__=="__main__": unittest.main()
