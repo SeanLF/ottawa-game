@@ -4,14 +4,15 @@ import { type Lane, spotOf } from "./lanes";
 import type { Plate, Segment, Story } from "./plan";
 import type { Shell, Spot, Tint } from "./shell";
 
-const WHITE: Tint = [1, 1, 1], SOFT: Tint = [0.94, 0.93, 0.9], DARK: Tint = [0.035, 0.036, 0.038], STONE: Tint = [0.62, 0.6, 0.56], RISER = 0.155, RAIL = 1.05, UNDER = 0.2;
+const WHITE: Tint = [1, 1, 1], RISER = 0.155, RAIL = 1.05, UNDER = 0.2;
 const FLAT: [number, number][] = [[0, 0], [1, 0], [1, 1], [0, 1]];
+export interface Tones { floor: Tint; soft: Tint; dark: Tint; stone: Tint }
 type Shells = Record<"tile" | "wall" | "frame" | "glass", Shell>;
 /** The inner half of a street door: its bay of glass, and the ramp or stairs from the pavement to the floor. */
-export const doorway = ({ door, high, walled }: Lane, s: Story, { tile, wall, frame, glass }: Shells): Sign => {
+export const doorway = ({ door, high, walled }: Lane, s: Story, { tile, wall, frame, glass }: Shells, { floor: FLOOR, soft: SOFT, dark: DARK, stone: STONE }: Tones): Sign => {
   const { street, run, half } = door, { open, front } = sizes, rise = s.floor - street, at = (side: number, out: number, z: number): Spot => [...spotOf(door, side, out), z], cross = (from: number, to: number, out: number): Segment => [...spotOf(door, from, out), ...spotOf(door, to, out)];
   const area = (side: number, from: number, to: number): Plate => ({ outer: [spotOf(door, -side, from), spotOf(door, side, from), spotOf(door, side, to), spotOf(door, -side, to)], holes: [] });
-  tile.plate(area(half, 0, front), street, true, WHITE);
+  tile.plate(area(half, 0, front), street, true, FLOOR);
   wall.plate(area(half, 0, front), street + high, false, SOFT);
   if (rise > 1) {
     const n = Math.round(rise / RISER), deep = run / n;
@@ -20,11 +21,11 @@ export const doorway = ({ door, high, walled }: Lane, s: Story, { tile, wall, fr
     for (let k = 0; k < n; k += 1) {
       const z = street + (rise * (k + 1)) / n, near = -k * deep, far = -(k + 1) * deep;
       wall.quad([at(-open, near, z - rise / n), at(open, near, z - rise / n), at(open, near, z), at(-open, near, z)], [[0, 0], [1, 0], [1, 1], [0, 1]], [0.8, 0.78, 0.74]);
-      tile.plate(area(open, near, far), z, true, WHITE);
+      tile.plate(area(open, near, far), z, true, FLOOR);
     }
   } else {
     const [a, b, c, d] = [at(open, 0, street), at(-open, 0, street), at(-open, -run, s.floor), at(open, -run, s.floor)];
-    tile.quad([a, b, c, d], [a, b, c, d].map(([x, y]) => [x, y]), WHITE);
+    tile.quad([a, b, c, d], [a, b, c, d].map(([x, y]) => [x, y]), FLOOR);
   }
   for (const side of [-1, 1]) {
     const edge: Segment = [...spotOf(door, side * open, 0), ...spotOf(door, side * open, -run)], low = Math.min(street, s.floor), top = Math.max(street, s.floor);

@@ -5,7 +5,7 @@ import { clock, follow, gentle, heights, ride, type Ride, seat } from "./rush.ts
 export interface Rush { ride: Ride; pace: number; off: number; lift: number; look: number; tilt: number; face: number | null; rise: number; t: number; from: number; dx: number; dy: number; since: number; speed: number; way: number; ready: boolean; view: number; leg: number; street: boolean; s: number; trim: { from: number; end: number } | null }
 export interface Ground { height: (x: number, y: number) => number | null; far: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; known: (x: number, y: number) => boolean; above: (ax: number, ay: number, bx: number, by: number) => number; ready: (x: number, y: number) => boolean; clearSpot: (x: number, y: number) => [number, number] }
 export interface Moment { x: number; y: number; eye: number; lift: number; look: number; tilt: number; t: number; face: number }
-const BESIDE = 5, ASIDE = 4.6, UP = 0.07, SLICE = 2500, CLOSE = 4, SHUT = 0.2, TURN = 0.7, LAND = 0.6, ARRIVE = 0.7, TILT = 0.02, FULL = 700, STICK = 0.3;
+const BESIDE = 2, NEAR = 10, ASIDE = 4.6, UP = 0.07, SLICE = 2500, CLOSE = 4, SHUT = 0.2, TURN = 0.7, LAND = 0.6, ARRIVE = 0.7, TILT = 0.02, FULL = 700, STICK = 0.3;
 const smooth = (t: number): number => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); }, wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const dash = (walks: Promise<number[][]>, land: Ground) => {
   let streets: Net | null = null;
@@ -40,7 +40,7 @@ export const dash = (walks: Promise<number[][]>, land: Ground) => {
     let k = at.length - 1;
     while (k > 0 && long - far[k] < back) k -= 1;
     let [x, y] = land.clearSpot(at[k].x, at[k].y);
-    if (Math.hypot(x - at[k].x, y - at[k].y) > BESIDE * 2) [x, y] = [at[k].x, at[k].y];
+    if (Math.hypot(x - at[k].x, y - at[k].y) > NEAR) [x, y] = [at[k].x, at[k].y];
     Object.assign(r, { trim: { from: r.s, end: far[k] }, dx: x - at[k].x, dy: y - at[k].y, from: r.from || Math.min(r.t, 0.95), face: Math.atan2(goal.y - y, goal.x - x), rise: UP });
     return { x, y };
   };

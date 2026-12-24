@@ -16,9 +16,9 @@ type Spot = Pick<Told, "x" | "y" | "z" | "on" | "building" | "thing"> & { what: 
 interface State { open: boolean; pin: Spot | null; busy: boolean; wrong: string; draft: string; again: boolean; sent: Spot | null }
 type Draft = Pick<State, "draft" | "pin" | "again">;
 interface Ways { canvas: HTMLCanvasElement; camera: THREE.PerspectiveCamera; things: Things; hit: (x: number, y: number) => Hit | null; pointer: () => [number, number] | null; around: () => Iterable<Walled & { signs: Sign[] }>; street: (x: number, y: number) => string; called: (own: number) => string; bodies: () => Body[]; room: (x: number, y: number, z: number) => string | null }
-const SKY = 40, WIDE = 1600, GOOD = 0.85, SLACK = 1.5, FAR = 700, CROWD = 300, BEHIND = 0.4, PACE = 420, THANKS = 3000, LATER = "note for later", ears = new Set<() => void>(), marks = new Map<string, HTMLElement>(), hidden = new Set<string>();
+const SKY = 40, WIDE = 1600, GOOD = 0.85, SLACK = 1.5, FAR = 700, CROWD = 300, BEHIND = 0.4, PACE = 420, THANKS = 3000, LATER = "note for later", STILL = 20000, ears = new Set<() => void>(), marks = new Map<string, HTMLElement>(), hidden = new Set<string>();
 const later = (): Partial<Draft> => { try { return JSON.parse(localStorage.getItem(LATER) ?? "{}") as Partial<Draft>; } catch { return {}; } };
-let state: State = { open: false, pin: null, busy: false, wrong: "", draft: "", again: false, sent: null, ...later() }, due = false, ways: Ways | null = null, waiting: ((jpeg: Blob | null) => void) | null = null, turn = 0;
+let state: State = { open: false, pin: null, busy: false, wrong: "", draft: "", again: false, sent: null, ...later() }, due = false, touched = -Infinity, ways: Ways | null = null, waiting: ((jpeg: Blob | null) => void) | null = null, turn = 0;
 const set = (more: Partial<State>): void => { state = { ...state, ...more }; ears.forEach((f) => { f(); }); };
 const keep = (): void => { const { draft, pin, again } = state; try { if (draft.trim()) localStorage.setItem(LATER, JSON.stringify({ draft, pin, again })); else localStorage.removeItem(LATER); } catch (e) { console.warn("no room for the unfinished note", String(e)); } };
 const round = (v: number, by = 100): number => Math.round(v * by) / by;
@@ -85,13 +85,15 @@ export const tell = {
   on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },
   mark: (name: string) => (e: HTMLElement | null): void => { if (e) marks.set(name, e); else marks.delete(name); },
   alive,
+  writing: (): boolean => state.open && performance.now() - touched < STILL,
   open: (): void => {
+    touched = performance.now();
     const [x, y] = (input.device() === "mouse" ? ways?.pointer() : null) ?? [innerWidth / 2, innerHeight / 2];
     set({ open: true, pin: (state.draft && state.pin) || pick(x, y), wrong: "" });
     input.layer("tell", true);
   },
   close: (): void => { set({ open: false, busy: false, wrong: "", ...(!state.draft.trim() && { draft: "", pin: null }) }); keep(); input.layer("tell", false); },
-  write: (change: (text: string) => string): void => { set({ draft: change(state.draft), again: false, wrong: "" }); keep(); },
+  write: (change: (text: string) => string): void => { touched = performance.now(); set({ draft: change(state.draft), again: false, wrong: "" }); keep(); },
   tap: (x: number, y: number): boolean => { if (state.open) set({ pin: pick(x, y) ?? state.pin }); return state.open; },
   nudge: ([x, y]: readonly [number, number], dt: number): void => { const at = state.pin && (x || y) ? onScreen(state.pin) : null, pin = at && pick(at.x + x * PACE * dt, at.y - y * PACE * dt); if (pin) set({ pin }); },
   send: async (): Promise<void> => {

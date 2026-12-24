@@ -3,12 +3,12 @@ import { me } from "./core";
 
 interface Timer { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number }
 const EVERY = 5000;
-export const report = (renderer: WebGLRenderer, still: boolean) => {
+export const report = (renderer: WebGLRenderer, still: boolean, build: string) => {
   const gl = renderer.getContext() as WebGL2RenderingContext, timer = gl.getExtension("EXT_disjoint_timer_query_webgl2") as Timer | null, waiting: WebGLQuery[] = [], spent = new Map<string, [sum: number, most: number]>(), frames: number[] = [], chips: number[] = [], slow: { ms: number; most: string; at: number }[] = [];
   let last = performance.now(), since = last, begun = last, now = new Map<string, number>(), asked: WebGLQuery | null = null, turn = 0, shadows = 0;
   const pick = (list: number[], share: number) => { const s = [...list].sort((a, b) => a - b); return +(s[Math.min(s.length - 1, Math.floor(s.length * share))] ?? 0).toFixed(1); };
   const send = (t: number) => {
-    const body = { at: new Date().toISOString(), still, browser: /Chrome/.test(navigator.userAgent) ? "chromium" : "safari", size: `${renderer.domElement.width}x${renderer.domElement.height}`, sharp: renderer.getPixelRatio(), x: Math.round(me.x), y: Math.round(me.y), lift: Math.round(me.lift), dream: me.dream, fps: +(frames.length * 1000 / (t - since)).toFixed(1), frame: { mid: pick(frames, 0.5), slow5: pick(frames, 0.95), slow1: pick(frames, 0.99) }, script: Object.fromEntries([...spent].map(([k, [sum, most]]) => [k, [+(sum / frames.length).toFixed(2), +most.toFixed(1)]])), chip: chips.length ? { mid: pick(chips, 0.5), slow5: pick(chips, 0.95) } : null, shadows, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, slow: slow.sort((a, b) => b.ms - a.ms).slice(0, 4) };
+    const body = { at: new Date().toISOString(), build, still, browser: /Chrome/.test(navigator.userAgent) ? "chromium" : "safari", size: `${renderer.domElement.width}x${renderer.domElement.height}`, sharp: renderer.getPixelRatio(), x: Math.round(me.x), y: Math.round(me.y), lift: Math.round(me.lift), dream: me.dream, fps: +(frames.length * 1000 / (t - since)).toFixed(1), frame: { mid: pick(frames, 0.5), slow5: pick(frames, 0.95), slow1: pick(frames, 0.99) }, script: Object.fromEntries([...spent].map(([k, [sum, most]]) => [k, [+(sum / frames.length).toFixed(2), +most.toFixed(1)]])), chip: chips.length ? { mid: pick(chips, 0.5), slow5: pick(chips, 0.95) } : null, shadows, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, slow: slow.sort((a, b) => b.ms - a.ms).slice(0, 4) };
     navigator.sendBeacon("/perf", JSON.stringify(body));
     spent.clear();
     frames.length = chips.length = slow.length = shadows = 0;

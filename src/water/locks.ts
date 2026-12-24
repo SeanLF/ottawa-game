@@ -16,7 +16,7 @@ const fall = (h: Heap, [ax, ay, bx, by, ux, uy, high, low]: number[]) => {
   for (const [x, y] of [[ax, ay], [bx, by]]) beam(h, [x + ux * deep, y + uy * deep, low - 1.5], [x - ux * deep, y - uy * deep, low - 1.5], deep, high - low + 2.1, MOSSY, low - 9);
 };
 export const lock = (h: Heap, [ax, ay, bx, by, ux, uy, high, low, above, below, gate]: Row) => {
-  const mx = (ax + bx) / 2, my = (ay + by) / 2, half = Math.hypot(bx - ax, by - ay) / 2, { thick, beam: bar, out, below: under, pier, along, climb, ends } = rules.gate;
+  const mx = (ax + bx) / 2, my = (ay + by) / 2, half = Math.hypot(bx - ax, by - ay) / 2, { thick, beam: bar, out, below: under, pier, along, climb, ends, stones } = rules.gate;
   if (!gate && high - low > rules.fall.least) { fall(h, [ax, ay, bx, by, ux, uy, high, low]); return; }
   if (!gate) { beam(h, [ax, ay, low - 1.5], [bx, by, low - 1.5], 1.1, high - low + 1.62, ASHLAR, low); return; }
   const top = Math.max(above, below, high + 0.45), tip: [number, number] = [mx + ux * half * 0.34, my + uy * half * 0.34], foot = low - under - 0.6;
@@ -26,6 +26,7 @@ export const lock = (h: Heap, [ax, ay, bx, by, ux, uy, high, low, above, below, 
     beam(h, at(-along[0] - 0.08, pier / 2 - 0.1, top - 0.3), at(along[1] + 0.08, pier / 2 - 0.1, top - 0.3), pier + 0.16, 0.32, SLAB, low);
     const rungs = Math.round((top - below) / 0.19);
     for (let k = 0; k < rungs; k += 1) { const d = -climb - ends + climb * k / rungs; beam(h, at(d, 2.35, below - 0.9), at(d + climb / rungs, 2.35, below - 0.9), 1.7, 0.9 + (top - below) * (k + 1) / rungs, SLAB, below - 9); }
+    if (rungs > 0) for (const [back, on, tall] of stones) beam(h, at(-climb - ends - back, 0.62, below - 0.9), at(-climb - ends + on, 0.62, below - 0.9), 1.56, 0.9 + tall, SLAB, below - 9);
     const ex = x - tip[0], ey = y - tip[1], l = Math.hypot(ex, ey), vx = ex / l, vy = ey / l;
     beam(h, [x, y, foot], [tip[0], tip[1], foot], thick, top - 0.35 - foot, OAK, low);
     for (const t of [0.04, 0.5, 0.97]) for (const s of [-1, 1]) { const px = x - ex * t - vy * s * (thick / 2 + 0.05), py = y - ey * t + vx * s * (thick / 2 + 0.05); beam(h, [px - vx * 0.13, py - vy * 0.13, foot], [px + vx * 0.13, py + vy * 0.13, foot], 0.1, top - 0.35 - foot, WHITE, low); }

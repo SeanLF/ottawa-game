@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CELL, HALF, patch, uni } from "../core";
-import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
+import { Bed, hash, plain, range, parted, parting, ROW, season, shine, smooth, thinned, world, year } from "./common";
 import { FRAMES, KINDS, type Kind, type Shape } from "./kinds";
 import { underfoot, type Drift } from "./low";
 import { picture, sheets } from "./sheets";
@@ -31,18 +31,25 @@ export const edgesOf = (mask: HTMLImageElement | ImageBitmap) => {
   for (let k = 0; k < w * h; k += 1) lawn[k] = Math.max(0, 128 - Math.max(d[k * 4], d[k * 4 + 1], d[k * 4 + 2] + 6));
   return { edges: (x: number, y: number) => { const o = (Math.max(0, Math.min(h - 1, Math.floor(y / CELL * h))) * w + Math.max(0, Math.min(w - 1, Math.floor(x / CELL * w)))) * 4; return [-(d[o] / 255 - 0.502) * 15.94, -(d[o + 2] / 255 - 0.502) * 15.94]; }, lawn, w };
 };
+const TURN = Math.PI * 2, LEAN = 7.5;
+export const overWater = (x: number, y: number, shore: (x: number, y: number) => number): number | null => {
+  if (shore(x, y) >= LEAN) return null;
+  const east = shore(x - 1.5, y) - shore(x + 1.5, y), north = shore(x, y - 1.5) - shore(x, y + 1.5);
+  return Math.hypot(east, north) < 0.5 ? null : (Math.atan2(-north, east) + TURN) % TURN;
+};
 export const sow = (T: Float32Array, born: number, x0: number, y0: number, z: number, edges: (x: number, y: number) => number[], sort: Float32Array, room: (x: number, y: number) => number): Grove => {
   const count = T.length / 6, rows = new Float32Array(count * ROW), type = new Uint8Array(count);
   for (let k = 0; k < count; k += 1) {
     const [x, y, ground, high, wide, dream] = T.subarray(k * 6, k * 6 + 6), [road, shore] = edges(x - x0, y - y0), kind = KINDS[(sort[k] ?? 0) - 1] ?? pick(x, y, high, wide, shore, road);
+    const over = overWater(x - x0, y - y0, (a, b) => edges(a, b)[1]);
     type[k] = KINDS.indexOf(kind);
-    rows.set([x, y, ground, high, wide, hash(x * 3.1, y * 2.3) * 6.283, type[k] * 2 + (dream > 0.5 ? 1 : 0) + (room(x - x0, y - y0) < 40 ? 0.5 : 0), born], k * ROW);
+    rows.set([x, y, ground, high, wide, over === null || type[k] === SPRUCE ? hash(x * 3.1, y * 2.3) * 6.283 : over + TURN, type[k] * 2 + (dream > 0.5 ? 1 : 0) + (room(x - x0, y - y0) < 40 ? 0.5 : 0), born], k * ROW);
   }
   return { rows, type, count, x: x0 + HALF, y: y0 + HALF, z, low: null, plot: null };
 };
 
 const head = `
-attribute vec4 tree; attribute vec4 kind; varying float vTone; varying float vFar; varying float vType; varying float vWarm; varying float vGone;
+attribute vec4 tree; attribute vec4 kind; varying float vTone; varying float vFar; varying float vType; varying float vWarm; varying float vGone; varying float vReach;
 #ifdef LEAF
 attribute vec3 color; varying float vOpen;
 #endif`;
@@ -51,10 +58,10 @@ float code = floor(kind.z + 0.001), rise = max(0.0, kind.z - code) * 4.0, dreamO
 vType = floor(code * 0.5 + 0.01); vTone = hash2(tree.xy); vWarm = hash2(tree.yx + 17.0); float high = tree.w, cs = cos(kind.y), sn = sin(kind.y); vec3 size3 = vec3(kind.x, high, kind.x);
 vFar = distance(vec3(tree.x, tree.y, tree.z + high * 0.5), uMe);
 vGone = vType > 5.5 && vType < 6.5 ? 0.0 : clamp(uSeason.w * 1.51 - vTone * 0.5, 0.0, 1.0);
-float lean = (sin(uT * 0.8 + tree.x * 0.11 + tree.y * 0.07) + 0.5 * sin(uT * 1.9 + tree.x * 0.3)) * 0.006 * high;`;
+float lean = (sin(uT * 0.8 + tree.x * 0.11 + tree.y * 0.07) + 0.5 * sin(uT * 1.9 + tree.x * 0.3)) * 0.006 * high, over1 = step(6.2832, kind.y) * dreamAt(tree.xy) * (0.16 + 0.14 * vWarm) * high;`;
 const body = `${stand}
 size3.y -= rise;
-vec3 pp = position * size3; pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs); pp.xz += vec2(0.8, 0.5) * lean * position.y * position.y; pp.y += rise * smoothstep(0.0, 0.1, position.y);
+vec3 pp = position * size3; vReach = length(pp.xz); pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs); pp.xz += vec2(0.8, 0.5) * lean * position.y * position.y; pp.xz += vec2(cs, sn) * over1 * position.y * (0.35 + 0.65 * position.y); pp.y += rise * smoothstep(0.0, 0.1, position.y);
 #ifdef LEAF
 vOpen = color.r; pp += vec3(0.6, 0.35, 0.5) * 0.035 * color.g * sin(uT * (1.6 + color.b * 1.4) + color.b * 40.0 + tree.x);
 #endif
@@ -83,13 +90,16 @@ vec3 fold = see / (abs(see.x) + abs(see.y) + abs(see.z)); vec2 grid = (vec2(fold
 vTurn = step(part.y, part.x); vPart = part.x > part.y ? vec3(1.0 - part.x, part.x - part.y, part.y) : vec3(1.0 - part.y, part.y - part.x, part.x);
 vec3 side = normalize(cross(vec3(0, 1, 0), see)), over = cross(see, side), pp = side * position.x + over * position.y;
 vAt0 = onto(pp, vCell); vAt1 = onto(pp, vCell + (vTurn > 0.5 ? vec2(1, 0) : vec2(0, 1))); vAt2 = onto(pp, vCell + 1.0);
-pp *= r0 * size3; pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs); pp += vec3(0.0, high * 0.5, 0.0);
+pp *= r0 * size3; pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs); pp += vec3(0.0, high * 0.5, 0.0); { float up1 = clamp(pp.y / high, 0.0, 1.1); pp.xz += vec2(cs, sn) * over1 * up1 * (0.35 + 0.65 * up1); }
 transformed = pp * have + vec3(tree.x, tree.z - 0.06, -tree.y);
 #ifndef CASTER
 transformed = mix(transformed, vec3(uMe.x, uMe.z, -uMe.y), min(0.4, 0.55 * high / reach));
 vSide = mat3(viewMatrix) * vec3(side.x * cs - side.z * sn, side.y, side.x * sn + side.z * cs); vUp = mat3(viewMatrix) * vec3(over.x * cs - over.z * sn, over.y, over.x * sn + over.z * cs); vOut = mat3(viewMatrix) * vec3(see.x * cs - see.z * sn, see.y, see.x * sn + see.z * cs);
 #endif`;
 const tail = `varying float vTone; varying float vFar; varying float vType; varying float vWarm; varying float vGone;
+#ifndef FLAT
+varying float vReach;
+#endif
 #ifdef LEAF
 varying float vOpen;
 #endif
@@ -128,8 +138,8 @@ const build = async (scene: THREE.Scene): Promise<Beds> => {
     shapes.set(kind, sizes[kind]);
     const [thing, leaf, clump, bark, rough] = await Promise.all([gltf.loadAsync(`/trees/${kind}.glb`), picture(`/trees/${kind}-leaf.webp`, true), picture(`/trees/${kind}-clump.webp`, true), picture(`/trees/bark-${BARK[kind]}-color.webp`, true), picture(`/trees/bark-${BARK[kind]}-normal.webp`, false)]), part = (name: string) => plain(thing.scene.getObjectByName(name) as THREE.Mesh);
     for (const t of [bark, rough]) t.repeat.set(2, 1);
-    const leaves = (map: THREE.Texture, from: number[] | null, to: number[] | null, key: string) => { const m = patch(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: 0.42, alphaToCoverage: true }), `leaf-${key}`, head, body, tail, { map_fragment: `${soft(key === "near" ? "0.0" : "0.5").map_fragment} diffuseColor.rgb = vGone > 0.5 ? twig() : dye(diffuseColor.rgb) * (0.30 + 0.70 * vOpen); float haze = -1.0; ${key === "near" ? "" : "if (vGone > 0.5) { haze = diffuseColor.a * 0.8; diffuseColor.a = 1.0; }"}`, alphatest_fragment: haze, normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal; dust(diffuseColor.rgb, normal, vGone > 0.5 ? 0.25 : 0.9, vOpen, vMapUv * 7.0 + vTone * 40.0);", lights_fragment_begin: shine("1.0", "1.0 - vGone") }, stick); m.defines = { ...m.defines, LEAF: 1, SPARE: key === "near" ? "0.45" : "0.0", ...range(from, to) }; return m; };
-    const wood = (from: number[] | null, to: number[] | null, key: string) => { const m = patch(new THREE.MeshLambertMaterial({ map: bark, normalMap: rough }), `wood-${key}`, head, body, tail, { map_fragment: "if (kept() < 0.5) discard; diffuseColor.rgb *= 0.8;" }, world); m.defines = { ...m.defines, ...range(from, to) }; return m; };
+    const leaves = (map: THREE.Texture, from: number[] | null, to: number[] | null, key: string) => { const m = patch(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: 0.42, alphaToCoverage: true }), `leaf-${key}`, head, body, `${tail}\n${parted}`, { map_fragment: `${parting} ${soft(key === "near" ? "0.0" : "0.5").map_fragment} diffuseColor.rgb = vGone > 0.5 ? twig() : dye(diffuseColor.rgb) * (0.30 + 0.70 * vOpen); float haze = -1.0; ${key === "near" ? "" : "if (vGone > 0.5) { haze = diffuseColor.a * 0.8; diffuseColor.a = 1.0; }"}`, alphatest_fragment: haze, normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal; dust(diffuseColor.rgb, normal, vGone > 0.5 ? 0.25 : 0.9, vOpen, vMapUv * 7.0 + vTone * 40.0);", lights_fragment_begin: shine("1.0", "1.0 - vGone") }, stick); m.defines = { ...m.defines, LEAF: 1, SPARE: key === "near" ? "0.45" : "0.0", ...range(from, to) }; return m; };
+    const wood = (from: number[] | null, to: number[] | null, key: string) => { const m = patch(new THREE.MeshLambertMaterial({ map: bark, normalMap: rough }), `wood-${key}`, head, body, `${tail}\n${parted}`, { map_fragment: `if (vReach > 0.5) { ${parting} } if (kept() < 0.5) discard; diffuseColor.rgb *= 0.8;` }, world); m.defines = { ...m.defines, ...range(from, to) }; return m; };
     const shadeLeaf = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: clump, alphaTest: 0.4, side: THREE.DoubleSide }), "leaf-shade", head, body, tail, soft("0.5"), stick), shadeWood = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), "wood-shade", head, body, tail, {}, world);
     shadeLeaf.defines = { LEAF: 1, SPARE: "0.0", DARK: 1, ...range(null, null) };
     shadeWood.defines = { DARK: 1, ...range(null, null) };

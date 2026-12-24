@@ -19,8 +19,8 @@ export const court = (plan: Plan): Point | null => {
   }
   return best;
 };
-export const december = function* (plan: Plan, ceilings: Map<number, Ceiling>, put: Put, ready: (all: THREE.Group, tree: Point | null) => void): Work {
-  const group = new THREE.Group(), at = court(plan), bulbs: [number, number, number, number][] = [], spin = (k: number) => (Math.sin(k * 127.1) * 43758.5453) % 1;
+export const december = function* (plan: Plan, ceilings: Map<number, Ceiling>, put: Put, garden: boolean, ready: (all: THREE.Group, tree: Point | null) => void): Work {
+  const group = new THREE.Group(), at = garden ? null : court(plan), bulbs: [number, number, number, number][] = [], spin = (k: number) => (Math.sin(k * 127.1) * 43758.5453) % 1;
   if (at) {
     const spots: number[] = [], ink: number[] = [], index: number[] = [], base = plan.stories[0].floor;
     for (let k = 0; k < TIERS; k += 1) {

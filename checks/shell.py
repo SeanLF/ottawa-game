@@ -32,6 +32,8 @@ def asking(g):
     g.keyboard.press("Escape"); g.wait_for_timeout(300)
     check("Escape closes and sends nothing", field.count() == 0 and not city()["wish"])
     g.get_by_role("button", name="Finish your note").click(); g.wait_for_timeout(400)
+    check("the text he did not send is there again", field.input_value() == "wasd tram here", field.input_value())
+    g.get_by_role("button", name="Delete", exact=True).click(); g.wait_for_timeout(150); print(picture(g, "tell-delete")); check("one click deletes nothing", field.input_value() == "wasd tram here"); g.get_by_role("button", name="Press again to delete").click(); g.wait_for_timeout(150); check("the second does", field.input_value() == "", field.input_value())
     field.press_sequentially("Put a bench here", delay=20); g.keyboard.press("Enter")
     g.wait_for_function("() => !document.querySelector('textarea')", timeout=8000); g.wait_for_timeout(500)
     wishes = city()["wish"]; check("Enter sends one wish", len(wishes) == 1, wishes)

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aside, assets, upToDate } from "./news.ts";
+import { aside, assets, buildOf, upToDate } from "./news.ts";
 
 const page = (build: string) => `<link rel="stylesheet" href="/assets/index-${build}.css"><script type="module" src="/assets/index-${build}.js"></script>`;
 const tab = (born: string) => {
@@ -21,16 +21,18 @@ test("a tab reloads for a new build, also one it missed while the server was awa
   await check();
   assert.equal(it.reloads, 1);
 });
-test("a reload that got no answer is tried again, but not while the first may still arrive", async () => {
-  const { it, check } = tab("a");
+test("a reload that got no answer is tried again, with growing pauses, at most once a minute and for as long as it takes", async () => {
+  const { it, check } = tab("a"), at: number[] = [];
   it.served = page("b");
-  await check();
-  it.clock = 5000;
-  await check();
-  assert.equal(it.reloads, 1);
-  it.clock = 20000;
-  await check();
-  assert.equal(it.reloads, 2);
+  for (; it.clock < 300; it.clock += 1) { const was = it.reloads; await check(); if (it.reloads > was) at.push(it.clock); }
+  assert.deepEqual([at, it.reloads], [[0], 1]);
+  for (at.length = 0; it.clock < 400000; it.clock += 1000) { const was = it.reloads; await check(); if (it.reloads > was) at.push(Math.round(it.clock / 1000)); }
+  assert.deepEqual(at.slice(0, 4), [8, 24, 56, 116]);
+  assert.ok(at.length >= 8 && at.slice(4).every((t, k) => t - at[k + 3] === 60), at.join());
+});
+test("a window can say which build it runs", () => {
+  assert.equal(buildOf(assets(page("D0oFZGVS"))), "D0oFZGVS");
+  assert.equal(buildOf(["/src/main.ts"]), "dev");
 });
 test("a line that stays open does not take one of the six connections to the page's own address", () => {
   const at = (hostname: string) => aside("/news", { protocol: "http:", hostname, port: "8317", origin: `http://${hostname}:8317` });
