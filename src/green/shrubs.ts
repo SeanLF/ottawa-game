@@ -152,6 +152,7 @@ vec3 dye(vec3 c) {
   vec3 leaf = l * tint * mix(0.84, 1.16, vTone); bool ever = k >= 3 && k <= 6; if (k == 1) leaf = mix(leaf, vec3(0.13, 0.20, 0.06), petals);
   leaf = mix(leaf, l * (ever ? vec3(0.95, 1.40, 0.55) : vec3(1.25, 1.62, 0.44)), fresh * (ever ? 0.35 : 0.6));
   if (k == 1) leaf = mix(leaf, (vWarm < 0.6 ? vec3(0.62, 0.42, 0.80) : vec3(0.92, 0.88, 0.90)) * (0.4 + 2.2 * l), fresh * max(petals, 0.55));
+  if (k == 6) leaf = mix(leaf, l * vec3(1.02, 0.96, 0.46), 0.7 * uGarden.y);
   if (!ever) leaf = mix(leaf, l * (k == 0 ? (vWarm < 0.4 ? vec3(2.0, 0.38, 0.24) : vec3(2.0, 0.98, 0.30)) : k == 2 ? vec3(1.45, 0.46, 0.44) : k == 11 ? vec3(1.75, 0.30, 0.20) : k == 1 ? vec3(1.35, 1.25, 0.42) : vec3(1.7, 1.2, 0.4)), late);
   return leaf;
 }`;
