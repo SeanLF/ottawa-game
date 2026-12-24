@@ -14,6 +14,13 @@ test("a bench stands beside the way and looks onto it", () => {
   assert.ok(made.benches.length >= 1);
   for (const { x, y, face } of made.benches) { assert.ok(way.stone(x, y) < -0.4 && way.stone(x, y) > -1.2); assert.ok(way.stone(x + Math.cos(face), y + Math.sin(face)) > way.stone(x, y) + 0.7); }
 });
+test("nothing at the border of a block, where the next one's paving is not known, and nothing beside a stall", () => {
+  const cut: Paving = { stone: (x, y) => (x < 0 || y < 0 || x > 128 || y > 128 ? -9 : 2.4 - Math.abs(x - 126)), free: () => true };
+  assert.deepEqual(fixturesIn(0, 0, 128, drawings, [["school", 120, 60, 2]], cut).crossings, []);
+  for (const { x } of fixturesIn(0, 0, 128, drawings, [["school", 120, 60, 2]], cut).benches) assert.ok(x < 126);
+  const stall = { x: 71.5, y: 66 }, beside = fixturesIn(0, 0, 128, drawings, spots, { ...way, free: (x, y, room) => Math.hypot(x - stall.x, y - stall.y) > 1 + room });
+  for (const c of beside.crossings) for (const k of [-2, 0, 2]) assert.ok(Math.hypot(c.x + Math.cos(c.turn) * k - stall.x, c.y + Math.sin(c.turn) * k - stall.y) > 2);
+});
 test("no crossing on a square, and none where no way passes", () => {
   assert.equal(fixturesIn(0, 0, 128, drawings, spots, { ...way, stone: () => 5 }).crossings.length, 0);
   assert.deepEqual(fixturesIn(0, 0, 128, drawings, [["school", 64, 0, 5]], way), { crossings: [], benches: [] });
