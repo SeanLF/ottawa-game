@@ -66,10 +66,10 @@ const Guide = ({ lesson }: { lesson: Lesson }) => {
 const Where = () => {
   const place = useView("place"), size = useView("map"), named = useView("named");
   return (
-    <p data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 flex h-auto! translate-y-[calc(-1*var(--h))] justify-end gap-2 px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot)", size === "large" && "hidden")}>
+    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 flex h-auto! translate-y-[calc(-1*var(--h))] justify-end gap-2 px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot)", size === "large" && "hidden")}>
       {named ? <b className="truncate font-semibold">{place}</b> : <Skeleton className="my-0.75 h-3 w-24 bg-white/70 motion-reduce:animate-none" />}
       <span ref={bind("pace")} className="shrink-0 tabular-nums" />
-    </p>
+    </div>
   );
 };
 const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
