@@ -144,9 +144,10 @@ clockwork();
 
 if (!still) {
   const mine = new Set([...document.querySelectorAll("script[src], link[href]")].map((e) => e.getAttribute("src") ?? e.getAttribute("href") ?? ""));
-  const check = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, reload: () => location.reload() });
+  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, reload: () => location.reload() });
+  const check = () => { if (!tell.get().open) void newest(); };
   setInterval(check, 5000);
-  for (const back of ["focus", "pageshow", "visibilitychange"]) addEventListener(back, () => void check());
+  for (const back of ["focus", "pageshow", "visibilitychange"]) addEventListener(back, check);
   addEventListener("pagehide", () => sessionStorage.setItem("me", JSON.stringify(me)));
 }
 addEventListener("pagehide", () => {

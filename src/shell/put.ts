@@ -52,7 +52,7 @@ ${shelf ? `    ${Object.keys(shelf).join(" ")}` : `    the door at ${door} does 
 };
 const line = (name: string, w: Wish, shots: string) => {
   const { x, y, look, tilt, lift, indoors } = w.eye, view = new URLSearchParams(Object.entries({ dream: w.world === "solarpunk" ? 1 : 0, month: w.month, hour: w.hour, x, y, look, lift, tilt, ...(indoors !== null && { indoors }) }).map(([k, v]) => [k, String(v)]));
-  return [name, w.state, JSON.stringify(w.text), `${w.what ? `${w.what}, ` : ""}${w.on} at x=${w.x} y=${w.y} z=${w.z}`, w.building === null ? "" : `building ${w.building}`, w.thing === null ? "" : `thing ${w.thing}`, w.street, w.shot === null ? "" : `${shots}/${w.shot}.jpg`, String(view)].filter(Boolean).join(" | ");
+  return [name, w.state, JSON.stringify(w.text), `${w.what ? `${JSON.stringify(w.what)}, ` : ""}${w.on} at x=${w.x} y=${w.y} z=${w.z}`, w.building === null ? "" : `building ${w.building}`, w.thing === null ? "" : `thing ${w.thing}`, w.street && JSON.stringify(w.street), w.shot === null ? "" : `${shots}/${w.shot}.jpg`, String(view)].filter(Boolean).join(" | ");
 };
 const inCode = (at: string): string => at.replaceAll(/assets\/([\w.-]+\.js):(\d+):(\d+)/g, (all, file: string, row: string, column: string) => {
   const map = `${process.env.DIST ?? "dist"}/assets/${file}.map`, spot = existsSync(map) ? new SourceMap(JSON.parse(readFileSync(map, "utf8"))).findOrigin(Number(row), Number(column)) as { fileName?: string; lineNumber?: number } : null;
@@ -60,7 +60,7 @@ const inCode = (at: string): string => at.replaceAll(/assets\/([\w.-]+\.js):(\d+
 });
 const LISTS: Record<string, (city: City, shots: string) => [id: string, line: () => string][]> = {
   wishes: ({ wish }, shots) => Object.entries(wish).filter(([, w]) => w.state === "new" || w.state === "doing").map(([name, w]) => [name, () => line(name, w, shots)]),
-  faults: ({ fault }) => Object.entries(fault).map(([name, { says, at }]) => [name, () => `${name} | ${says} | ${inCode(at)}`]),
+  faults: ({ fault }) => Object.entries(fault).map(([name, { says, at }]) => [name, () => [name, says, inCode(at)].map((s) => JSON.stringify(s)).join(" | ")]),
 };
 const watch = async (list: (typeof LISTS)[string]): Promise<void> => {
   const seen = new Set<string>(), { shots } = await get<About>("/city/about");
