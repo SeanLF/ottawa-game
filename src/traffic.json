@@ -6,5 +6,5 @@
   "buses": { "accelerate": 1.2, "brake": 1.8, "gap": 2.6, "headway": 1.5, "turn": 5.4, "paint": "#f2f2ee" },
   "ploughs": { "snow": 0.5, "gangs": 2, "rank": 2, "first": 80, "teams": { "2": 5, "3": 1, "1": 2 }, "stagger": 14, "apart": 8.5, "blade": 3.4, "reachOut": 4.6, "accelerate": 0.8, "brake": 1.6, "gap": 3, "headway": 1.5, "pace": 6.8, "turn": 3.8,
     "kinds": { "plough": 1 }, "paints": { "#d9850f": 4, "#e6e8e8": 1 } },
-  "lights": { "main": 24, "cross": 17, "clear": 4 }
+  "lights": { "main": 24, "cross": 17, "clear": 4, "amber": 3, "flash": 9 }
 }

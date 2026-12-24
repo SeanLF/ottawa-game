@@ -11,6 +11,7 @@ import { daylight } from "./daylight";
 import { type Deck, deck, deckAt } from "./decks";
 import { faces } from "./faces";
 import { folk } from "./folk";
+import { furniture } from "./furniture";
 import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
@@ -63,6 +64,7 @@ const [marks, kinds] = await Promise.all([landmarks(scene), json<Record<string, 
 
 let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
+const stuff = late("stuff", furniture(scene, blocks, land.height));
 const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: deckAt, posts: (x, y) => land.posts(x, y, 1.6) })));
 const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept })));
 const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => wheels.now?.rides ?? [] });
@@ -127,6 +129,7 @@ const survey = (): void => {
   }
   ui.tick();
   walls.show(me.x, me.y);
+  stuff.now?.step();
   city.forget();
   const budget = { left: 1 };
   nearby = 0;
