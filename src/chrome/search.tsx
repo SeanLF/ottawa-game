@@ -1,13 +1,12 @@
 import { cn } from "cn";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { World } from "../chrome";
 import { input } from "../controls";
 import { Board } from "./board";
 import { Cue, Keys, Sf } from "./glyphs";
-import { homes, type Row } from "./address";
 import type { Found, Kind } from "./finder.ts";
 import { finding } from "./finding.ts";
-import { away, english, landmarks, type Plan, planOf, rough } from "./places";
+import { english, landmarks, type Plan, planOf, rough } from "./places";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "./ui/command";
 import { Skeleton } from "./ui/skeleton";
 import { see, show, useView } from "./view";
@@ -20,14 +19,9 @@ const WIDE = [112, 168, 144, 88, 128, 104, 152];
 const id = ({ kind, name, x, y }: Found) => `${kind} ${name} ${x} ${y}`;
 export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Plan, land?: boolean) => void; clear: () => void }) => {
   const field = useRef<HTMLInputElement>(null), due = useRef(false), open = useView("finding"), pad = useView("device") === "pad", typing = open && pad;
-  const [text, setText] = useState(""), [marked, setMarked] = useState(""), [rows, setRows] = useState<Row[] | null>(null), answer = useSyncExternalStore(finding.on, finding.get);
-  const numbered = /^\s*\d/.test(text), ready = answer?.text === text && !(numbered && !rows);
+  const [text, setText] = useState(""), [marked, setMarked] = useState(""), answer = useSyncExternalStore(finding.on, finding.get);
+  const ready = answer?.text === text, groups = open ? answer?.groups ?? [] : [], found = groups.flat();
   useEffect(() => { if (open) finding.ask({ text, x: world.me.x, y: world.me.y }); }, [open, text, world]);
-  const groups = useMemo(() => {
-    const near = homes(rows ?? [], text).map((h): Found => ({ ...h, kind: "address", far: away(h, world.me) }));
-    return open ? [...(near.length ? [near] : []), ...(answer?.groups ?? [])] : [];
-  }, [open, answer, rows, text, world]), found = groups.flat();
-  useEffect(() => { if (numbered) fetch("/models/addresses.json").then((r) => r.json()).then(setRows, (e) => { console.warn("no addresses", String(e)); setRows([]); }); }, [numbered]);
   const far = found.some(rough);
   const at = found.some((f) => id(f) === marked) ? marked : found[0] ? id(found[0]) : "";
   const leave = () => { due.current = false; show("finding", false); if (see("device") === "pad") setText(""); };
