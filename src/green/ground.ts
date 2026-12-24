@@ -1,3 +1,4 @@
+import * as THREE from "three";
 export interface Grid { ground: Float32Array; n: number }
 export interface Seat { z: number; gx: number; gy: number }
 const STEP = 2, STEEP = Math.tan((35 * Math.PI) / 180);
@@ -19,3 +20,5 @@ export const steep = ({ gx, gy }: Seat): boolean => Math.hypot(gx, gy) > STEEP;
 const byte = (g: number) => Math.round((Math.max(-1, Math.min(1, g)) + 1) * 127);
 export const lean = (turn: number, gx: number, gy: number): number => (((Math.round((turn / (Math.PI * 2)) * 256) % 256) + 256) % 256) + byte(gx) * 256 + byte(gy) * 65536;
 export const unlean = `vec3 unlean(float c) { float t = mod(c, 256.0), b = floor(c / 256.0); return vec3(t / 256.0 * 6.2831853, mod(b, 256.0) / 127.0 - 1.0, floor(b / 256.0) / 127.0 - 1.0); }`;
+export type Front = readonly [ax: number, ay: number, bx: number, by: number, ...rest: unknown[]];
+export const across = (fronts: readonly Front[]) => { const lines = fronts.map(([ax, ay, bx, by]) => new THREE.Line3(new THREE.Vector3(ax, ay), new THREE.Vector3(bx, by))), p = new THREE.Vector3(), q = new THREE.Vector3(); return (x: number, y: number, wide: number) => lines.some((l) => l.closestPointToPoint(p.set(x, y, 0), true, q).distanceTo(p) < wide / 2 + 0.2); };
