@@ -5,11 +5,12 @@ import { CELL, HALF, patch, uni } from "../core";
 import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
 import { FRAMES, KINDS, type Kind, type Shape } from "./kinds";
 import { underfoot, type Drift } from "./low";
+import { tend, type Plot } from "./shrubs";
 
 const NEAR = [30, 32, 34], FAR = [96, 100, 104], CAST = 60, CLEAR = 2.7, SPRUCE = KINDS.indexOf("spruce");
 const BARK: Record<Kind, string> = { maple: "oak", oak: "oak", linden: "willow", locust: "willow", elm: "oak", birch: "birch", spruce: "pine", willow: "willow", bloom: "willow" };
 const shapes = new Map<Kind, Shape>();
-export interface Grove { rows: Float32Array; type: Uint8Array; count: number; x: number; y: number; z: number; low: Drift | null }
+export interface Grove { rows: Float32Array; type: Uint8Array; count: number; x: number; y: number; z: number; low: Drift | null; plot: Plot | null }
 
 const pick = (x: number, y: number, high: number, wide: number, shore: number, road: number): Kind => {
   const one = hash(x * 1.7, y * 1.3), grove = smooth(x / 46 + 9, y / 46), other = smooth(x / 60, y / 60 + 31), lean = high / wide / 2, row = smooth(x / 90 + 50, y / 90);
@@ -36,7 +37,7 @@ export const sow = (T: Float32Array, born: number, x0: number, y0: number, z: nu
     type[k] = KINDS.indexOf(kind);
     rows.set([x, y, ground, high, wide, hash(x * 3.1, y * 2.3) * 6.283, type[k] * 2 + (dream > 0.5 ? 1 : 0) + (room(x - x0, y - y0) < 40 ? 0.5 : 0), born], k * ROW);
   }
-  return { rows, type, count, x: x0 + HALF, y: y0 + HALF, z, low: null };
+  return { rows, type, count, x: x0 + HALF, y: y0 + HALF, z, low: null, plot: null };
 };
 
 const head = `
@@ -167,6 +168,7 @@ export const forest = (scene: THREE.Scene, camera: THREE.PerspectiveCamera, grov
   view.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const all = [...groves];
   underfoot(scene, view, all.map((g) => g.low));
+  tend(scene, all.map((g) => g.plot), shadow);
   if (!beds) return;
   const { near, middle, far, shade, shadeFar } = beds, eye = uni.uMe.value, sizes = KINDS.map((k) => shapes.get(k)!), low = eye.z, bare = year.value.w > 0.5;
   for (const b of [...near, ...middle, ...shade, far, shadeFar]) b.count = 0;

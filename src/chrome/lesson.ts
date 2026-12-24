@@ -38,7 +38,7 @@ export const lesson = (world: World) => {
     take(learn(known, counts));
     if (ended && performance.now() - ended > LAST) { on = false; ended = 0; draw(); }
   };
-  record.on(({ season, hour }) => { if (season !== light.season || hour !== light.hour) counts.changes += 1; light = record.get(); });
+  record.on(({ month, hour }) => { if (month !== light.month || hour !== light.hour) counts.changes += 1; light = record.get(); });
   store.subscribe(() => { if (see("device") !== seen) { seen = see("device"); draw(); } });
   let seen = see("device");
   if (on && !stand(known, input.device()).at) on = false;
