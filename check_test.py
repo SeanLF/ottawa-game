@@ -9,6 +9,10 @@ def wall(y,door): return [40,y,30,y,0,70,door-.05,0,0,0,0,10]
 class Walls(unittest.TestCase):
     def found(self,y): return {k:len(v) for k,v in check.stand(city([wall(y,59.5)])).items() if v}
     def test_a_door_under_its_pavement_is_found(self): self.assertEqual(self.found(60),{"front.sunk":1,"stand.building":1})
+    def test_a_wall_is_judged_when_its_own_house_covers_the_cell_in_front(self):
+        c=city([wall(60,59.5)]); c.solid[50:61,25:45]=1; got=check.stand(c); self.assertEqual(len(got["front.sunk"]),1)
+    def test_a_wall_against_another_house_is_not_judged(self):
+        c=city([wall(60,59.5)]); c.solid[50:70,25:45]=1; got=check.stand(c); self.assertEqual(len(got["front.sunk"]),0)
     def test_a_wall_beyond_the_built_blocks_is_not_judged(self): self.assertEqual(self.found(140),{})
 
 if __name__=="__main__": unittest.main()
