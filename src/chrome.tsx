@@ -43,6 +43,10 @@ const tick = () => {
   show("place", here);
   say("pace", fast > 8 ? `${Math.round(fast * 3.6)} km/h` : "");
 };
+const failed = new Set<string>();
+const attempt = (part: string, job: () => void) => {
+  try { job(); } catch (e) { if (!failed.has(part)) { failed.add(part); reportError(e); } }
+};
 export const mount = () => {
   const trips = travel(world), chart = miniMap(world, trips), root = document.querySelector("#ui"), style = document.documentElement.style;
   if (!root) throw new Error("no #ui");
@@ -71,14 +75,14 @@ export const mount = () => {
   const loop = (now: number) => {
     const dt = Math.min(0.05, (now - before) / 1000), needle = live.get("needle"), turned = `rotate(${(me.look + northOffset) * 180 / Math.PI - 90}deg)`;
     before = now;
-    if (!attached) input.read(still);
-    if (!see("ready")) cover();
-    show("dream", me.dream);
-    trips.step(dt);
-    chart.step(dt);
-    guide.step(dt);
-    if (needle && needle.style.transform !== turned) needle.style.transform = turned;
     requestAnimationFrame(loop);
+    if (!attached) attempt("controls", () => input.read(still));
+    if (!see("ready")) attempt("veil", cover);
+    show("dream", me.dream);
+    attempt("trips", () => trips.step(dt));
+    attempt("map", () => chart.step(dt));
+    attempt("guide", () => guide.step(dt));
+    if (needle && needle.style.transform !== turned) needle.style.transform = turned;
   };
   flushSync(() => createRoot(root).render(<Overlay world={world} chart={chart} deeds={deeds} />));
   requestAnimationFrame(loop);
