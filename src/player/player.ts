@@ -27,7 +27,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people }: Way
   let trip: Trip | null = null, eye: number | null = null, boost = 0, pace = rows.walk.cruise, vx = 0, vy = 0, slide = 0, hop = 0, leap = 0, within = 0, fall = 0, wrote = me.look, quiet = 0, counted = 0, hit = 0, low = 0, zoom = 50, wanted = 50, left: Left | null = null, planted: [number, number] | null = [me.x, me.y];
   let walls: (Edges | undefined)[] = [], stems: Post[] = [], boxes: Box[] = [], folk: { x: number; y: number }[] = [];
   const indoors = () => (me.indoors === null || me.indoors === undefined ? null : mall());
-  const riding = (): "bike" | "board" | null => { const { ride } = world.get(); return ride === "walk" || left || indoors() ? null : ride === "board" && !me.dream ? "bike" : ride; };
+  const riding = (): "bike" | "board" | null => { const { ride } = world.get(); return ride === "walk" || left || indoors() ? null : ride; };
   const go = (x: number, y: number, down = true, more: More = {}): void => {
     const d = Math.hypot(x - me.x, y - me.y), end = more.lift ?? (down ? 0 : me.lift), over = d < 900 ? above(me.x, me.y, x, y) : 90, rise = Math.max(d > 90 && me.lift < 40 ? Math.min(70, d * 0.12) : 0, over ? over + 5 - Math.min(me.lift, end) : 0);
     trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: end, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: Math.max(0, rise), look0: me.look, tilt0: me.tilt, face: more.face ?? null, gate: more.gate ?? null };
