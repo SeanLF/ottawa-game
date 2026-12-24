@@ -1,14 +1,14 @@
 import { beside, trimmed } from "./roads.ts";
 
 export interface Line { at: number[]; far: number[] }
-export interface Gate { knot: number; edge: number; a: number; b: number; from: string; exit: string; light: number; bonus: number; asked: number; open: number; given: number; right: boolean; held: boolean; trace: number[] | null }
+export interface Gate { knot: number; edge: number; a: number; b: number; from: string; exit: string; light: number; bonus: number; asked: number; open: number; shut: number; given: number; right: boolean; merge: boolean; held: boolean; trace: number[] | null }
 export interface Mover { path: Line; s: number; v: number; front: number; rear: number; wide: number; wait: number; gates: Gate[]; seen: number; z: number; by: unknown }
 export interface Road { ends: [number, number]; lanes: [forth: number, back: number]; long: number; at: number[]; rank: number; wide: number; up: boolean }
 export interface Box { x: number; y: number; r: number; knot: number; light: number }
-export interface Boxes { at: (x: number, y: number) => Box | null; top: Map<number, number>; tight: Set<number> }
+export interface Boxes { at: (x: number, y: number) => Box | null; top: Map<number, number>; tight: Set<number>; merges: Set<number> }
 export interface May { green: (m: Mover, g: Gate) => boolean; room: (m: Mover, g: Gate) => boolean; clear: (m: Mover, g: Gate) => boolean }
-export const STORE = 14, ASIDE = 0.5, TAPER = 14;
-const STRIDE = 1.4, BACK = 12, GRID = 32, JOIN = 4, SPOT = 2.5, BODY = 2.3, SLIM = 1, LEFT = 3, YIELD = 12, LINE = 3, MINOR = 2;
+export const STORE = 14, ASIDE = 0.5, BESIDE = 0.9, TAPER = 14;
+const STRIDE = 1.4, BACK = 12, GRID = 32, JOIN = 4, SPOT = 2.5, BODY = 2.3, SLIM = 1, LEFT = 3, YIELD = 8, TAIL = 4, LINE = 3, MINOR = 2;
 
 const usable = (w: Road, trim: number[]): number => w.long - trim[w.ends[0]] - trim[w.ends[1]];
 export const spotOn = ({ at, far }: Line, s: number): [x: number, y: number] => {
@@ -52,7 +52,8 @@ export const boxes = (roads: Road[], trim: number[], lights: [x: number, y: numb
   const link = () => { for (const w of roads) if (w.rank >= 0 && trim[w.ends[0]] > 0 && trim[w.ends[1]] > 0 && usable(w, trim) < STORE + JOIN) boss[root(w.ends[0])] = root(w.ends[1]); };
   link();
   for (const [n, [x, y]] of spots) if (trim[n] > 0) all.push({ x, y, r: trim[n], knot: n, light: lit.get(n) ?? -1 });
-  for (const n of narrows(roads, trim)) { const [x, y] = spots.get(n) ?? [0, 0]; all.push({ x, y, r: TAPER, knot: n, light: -1 }); }
+  const taper = new Set([...narrows(roads, trim)].map((n): Box => { const [x, y] = spots.get(n) ?? [0, 0]; return { x, y, r: TAPER, knot: n, light: -1 }; }));
+  all.push(...taper);
   for (const [x, y] of shared) { boss.push(boss.length); all.push({ x, y, r: SPOT, knot: boss.length - 1, light: -1 }); }
   const near = new Map<string, Box[]>();
   for (const b of all) for (let i = Math.floor((b.x - b.r) / GRID); i <= Math.floor((b.x + b.r) / GRID); i += 1) for (let j = Math.floor((b.y - b.r) / GRID); j <= Math.floor((b.y + b.r) / GRID); j += 1) { const c = `${i},${j}`, had = near.get(c); if (had) had.push(b); else near.set(c, [b]); }
@@ -60,7 +61,8 @@ export const boxes = (roads: Road[], trim: number[], lights: [x: number, y: numb
   for (const b of all) { b.knot = root(b.knot); for (let i = Math.floor((b.x - b.r) / GRID); i <= Math.floor((b.x + b.r) / GRID); i += 1) for (let j = Math.floor((b.y - b.r) / GRID); j <= Math.floor((b.y + b.r) / GRID); j += 1) { const c = `${i},${j}`, had = grid.get(c); if (had) had.push(b); else grid.set(c, [b]); } }
   for (const { ends, rank } of roads) for (const e of ends) top.set(root(e), Math.max(top.get(root(e)) ?? 0, rank));
   const tight = new Set(roads.flatMap((w, k) => (w.rank >= 0 && root(w.ends[0]) === root(w.ends[1]) && usable(w, trim) < STORE + JOIN ? [k] : [])));
-  return { top, tight, at: (x, y) => { let best: Box | null = null; for (const b of grid.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? []) if (Math.hypot(b.x - x, b.y - y) < b.r && (!best || b.light > best.light)) best = b; return best; } };
+  const busy = new Set(all.flatMap((b) => (taper.has(b) ? [] : [b.knot]))), merges = new Set([...taper].map((b) => b.knot).filter((n) => !busy.has(n)));
+  return { top, tight, merges, at: (x, y) => { let best: Box | null = null; for (const b of grid.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? []) if (Math.hypot(b.x - x, b.y - y) < b.r && (!best || b.light > best.light)) best = b; return best; } };
 };
 export const apart = (rise: number, far: number): boolean => Math.abs(rise) > 1.8 + 0.07 * far;
 export const traced = (m: Mover, g: Gate): number[] => {
@@ -74,9 +76,7 @@ const alike = ([a, b]: [number, number], [c, d]: [number, number]): boolean => a
 const abreast = (m: Mover, a: number[], o: Mover, b: number[]): boolean => (m.wide < SLIM) !== (o.wide < SLIM) && alike(heading(a, 0), heading(b, 0)) && alike(heading(a, a.length - 6), heading(b, b.length - 6));
 export const crosses = (m: Mover, g: Gate, o: Mover, h: Gate): boolean => {
   if (g.from === h.from) return false;
-  const a = traced(m, g), b = traced(o, h);
-  if (abreast(m, a, o, b)) return false;
-  const room = (m.wide + o.wide) / 2 + ASIDE, mine = m.s + m.rear - 0.5, theirs = o.s + o.rear - 0.5;
+  const a = traced(m, g), b = traced(o, h), both = (m.wide + o.wide) / 2, room = abreast(m, a, o, b) ? both * BESIDE : both + ASIDE, mine = m.s + m.rear - 0.5, theirs = o.s + o.rear - 0.5;
   for (let j = 0; j < b.length; j += 3) if (b[j] > theirs) for (let k = 0; k < a.length; k += 3) if (a[k] > mine && Math.abs(a[k + 1] - b[j + 1]) < room && Math.hypot(a[k + 1] - b[j + 1], a[k + 2] - b[j + 2]) < room) return true;
   return false;
 };
@@ -86,7 +86,7 @@ export const intrudes = (m: Mover, g: Gate, o: Mover, h: Gate): number => {
   for (let s = least; s < g.a; s += 0.8) { const [x, y] = spotOn(m.path, s); for (let k = 0; k < b.length; k += 3) if (Math.hypot(x - b[k + 1], y - b[k + 2]) < room) return g.a - s + 0.8; }
   return 0;
 };
-export const mark = (m: Mover, { at, top }: Boxes, leg: { from: string; to: string; rank: number; turn: number }, back: Map<string, number>): void => {
+export const mark = (m: Mover, { at, top, merges }: Boxes, leg: { from: string; to: string; rank: number; turn: number }, back: Map<string, number>): void => {
   const end = m.path.far[m.path.far.length - 1];
   for (let s = m.seen; s <= end; s += 1) {
     const box = at(...spotOn(m.path, s)), last = m.gates.at(-1);
@@ -94,7 +94,7 @@ export const mark = (m: Mover, { at, top }: Boxes, leg: { from: string; to: stri
     if (!box) continue;
     if (last && last.knot === box.knot && s - last.b < STORE + JOIN) { last.b = s; last.trace = null; last.exit = leg.to; if (last.light < 0) last.light = box.light; continue; }
     const from = s < leg.turn ? leg.from : leg.to, least = last ? last.b + STORE : 0;
-    m.gates.push({ knot: box.knot, edge: s, a: Math.max(Math.min(s, least), s - (back.get(from) ?? 0)), b: s, from, exit: leg.to, light: box.light, bonus: ((top.get(box.knot) ?? 0) - Math.max(0, leg.rank)) * MINOR, asked: 0, open: 0, given: 0, right: false, held: false, trace: null });
+    m.gates.push({ knot: box.knot, edge: s, a: Math.max(Math.min(s, least), s - (back.get(from) ?? 0)), b: s, from, exit: leg.to, light: box.light, bonus: ((top.get(box.knot) ?? 0) - Math.max(0, leg.rank)) * MINOR, asked: 0, open: 0, shut: 0, given: 0, right: false, merge: merges.has(box.knot), held: false, trace: null });
   }
 };
 export const pocket = (m: Mover, { at }: Boxes): boolean => {
@@ -151,13 +151,17 @@ export const settle = (all: Mover[], now: number, may: May, back: Map<string, nu
   for (const c of fresh) for (const o of inside.get(c.g.knot) ?? []) learn(c, o);
   for (const [knot, calls] of asking) {
     const held = inside.get(knot) ?? [], claims: Call[] = [];
-    const open = new Set(calls.filter((c) => may.green(c.m, c.g)));
+    const open = new Set(calls.filter(({ m, g }) => {
+      if (may.green(m, g)) { g.open ||= now; g.shut = 0; return true; }
+      if (g.open) g.shut ||= now;
+      if (now - g.shut > TAIL) g.open = 0;
+      return g.open > 0 && g.bonus >= YIELD && m.wait > TAIL;
+    }));
     const since = ({ g }: Call): number => Math.max(g.asked, g.open) + g.bonus;
-    for (const c of calls) if (!open.has(c)) c.g.open = 0; else if (!c.g.open) c.g.open = now;
     calls.sort((p, q) => Number(open.has(q)) - Number(open.has(p)) || since(p) - since(q) || p.g.asked - q.g.asked);
     for (const c of calls) {
       if (calls.some((o) => o !== c && !o.g.held && o.g.from === c.g.from && nearer(o, c))) continue;
-      if (!(open.has(c) || (c.g.right && c.m.wait > 1 && c.off < LINE)) || !may.clear(c.m, c.g) || !may.room(c.m, c.g)) continue;
+      if (!(open.has(c) || (c.g.right && c.m.wait > 1 && c.off < LINE)) || !may.clear(c.m, c.g) || !(c.g.merge || may.room(c.m, c.g))) continue;
       const blocked = (o: Call) => o.m.by !== c.m && crosses(c.m, c.g, o.m, o.g);
       if (held.some(blocked) || claims.some(blocked)) { if (open.has(c)) claims.push(c); continue; }
       c.g.held = true;

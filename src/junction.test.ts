@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { allowed, apart, boxes, exit, mark, type May, type Mover, nextGate, overlaps, type Road, settle, spotOn, type Turn } from "./junction.ts";
+import { allowed, apart, type Boxes, boxes, exit, mark, type May, type Mover, nextGate, overlaps, type Road, settle, spotOn, type Turn } from "./junction.ts";
 
 const road = (a: number, b: number, at: number[], more: Partial<Road> = {}): Road => ({ ends: [a, b], lanes: [1, 1], wide: 3.4, rank: 2, up: false, at, long: Math.hypot(at[at.length - 2] - at[0], at[at.length - 1] - at[1]), ...more });
 const line = (at: number[]) => { const far = [0]; for (let k = 2; k < at.length; k += 2) far.push(far[far.length - 1] + Math.hypot(at[k] - at[k - 2], at[k + 1] - at[k - 1])); return { at, far }; };
@@ -61,6 +61,10 @@ test("a cyclist beside a car does not hold it up, a cyclist across its way does"
   const across = drive([car(EAST), bike(NORTH)], ["east", "bike"], PLUS, TRIM, free, 40);
   assert.deepEqual([across.hits, across.through], [0, 2]);
 });
+test("a cyclist whose path runs into the car's lane waits for the car, although both go the same way", () => {
+  const squeezed = [-60, -4.2, -12, -4.2, 0, -2.2, 12, -2.2, 60, -4.2], both = [car(EAST), { ...car(squeezed), wide: 0.6, front: 0.9, rear: -0.9 }];
+  assert.deepEqual([drive(both, ["east", "bike"], PLUS, TRIM, free, 40).hits, both.filter((m) => m.s > 72).length], [0, 2]);
+});
 test("a car that stands in the way of the one with the permit may leave first", () => {
   const holder = car(EAST, 50), stuck = car(NORTH, 47), back = new Map<string, number>(), area = boxes(PLUS, TRIM, []);
   for (const [m, name] of [[holder, "east"], [stuck, "north"]] as const) mark(m, area, { from: name, to: `out ${name}`, rank: 2, turn: 1e9 }, back);
@@ -74,6 +78,12 @@ test("where two lanes become one there is a crossing, so cars go in turn", () =>
   const roads = [road(0, 1, [0, 0, 60, 0], { lanes: [2, 0] }), road(1, 2, [60, 0, 120, 0], { lanes: [1, 0] })];
   assert.ok(boxes(roads, [0, 0, 0], []).at(60, 0));
   assert.equal(boxes([roads[0], { ...roads[1], lanes: [2, 0] }], [0, 0, 0], []).at(60, 0), null);
+});
+test("where lanes only merge, cars close up behind a full street; a crossing they keep clear", () => {
+  const full: May = { ...free, room: () => false }, roads = [road(0, 1, [0, 0, 60, 0], { lanes: [2, 0] }), road(1, 2, [60, 0, 120, 0], { lanes: [1, 0] })];
+  const asks = (m: Mover, area: Boxes) => { mark(m, area, { from: "in", to: "out", rank: 2, turn: 1e9 }, new Map()); settle([m], 1, full, new Map()); return m.gates[0].held; };
+  assert.equal(asks(car([0, 0, 120, 0], 40), boxes(roads, [0, 0, 0], [])), true);
+  assert.equal(asks(car(EAST, 47), boxes(PLUS, TRIM, [])), false);
 });
 test("lanes that lie on each other belong to a crossing, a bridge over a street does not", () => {
   const low = road(0, 1, [-40, 0, 40, 0]), over = road(2, 3, [0, -40, 0, 40]);
