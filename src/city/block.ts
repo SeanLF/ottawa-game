@@ -7,7 +7,7 @@ import type { Tile } from "../contracts/answers";
 import type { Grove } from "../green/trees";
 import { plants, showPlants } from "../plants";
 import type { Post } from "../room";
-import { packed, stretches } from "../design/shops";
+import { fitted, packed } from "../design/shops";
 import { type Sign, signs } from "../signs";
 import { type Fronted, showFronts } from "../design/fronts";
 import type { Plan } from "../design/roofplan";
@@ -48,17 +48,18 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books }
   const today = keep(W, 8, 7), signed = gone.size ? d.signs.filter(([ax, ay, bx, by]) => ownerAt([{ own: d.own, edges: today }], (ax + bx) / 2, (ay + by) / 2) !== null) : d.signs;
   const kindOf = (b: number) => { const set = books.style(d.own[b]); if (set !== null) return set; const c = kinds[d.own[b]] ?? 0, h = tops[b]; return c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(d.own[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
   const at: number[] = [], how: number[] = [], who: number[] = [], mid: number[] = [], foot: number[] = [], normal: number[] = [], index: number[] = [];
+  const ground = Array.from({ length: W.length / 8 }, (_, k) => k * 8).filter((k) => !W[k + 4] && !skip(d.own[W[k + 7]])), rooms = fitted(ground.map((k) => ({ line: W.subarray(k, k + 4), seed: Math.fround(seed(W[k + 7])) })), signed), fronts = new Map(ground.map((k, n) => [k, rooms[n]]));
   for (let k = 0; k < W.length; k += 8) {
     if (skip(d.own[W[k + 7]])) continue;
     const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), mm = mids[b], deep = Math.min(-3, F[k / 4] - 2);
-    for (const { from, to, room } of z0 ? [{ from: 0, to: long, room: 0 }] : stretches([ax, ay, bx, by], signed)) {
+    for (const { from, to, room, plan } of fronts.get(k) ?? [{ from: 0, to: long, room: 0, plan: 0 }]) {
       const o = at.length / 3;
       for (const [s, z] of [[from, z0 || deep], [to, z0 || deep], [to, z1], [from, z1]]) {
         at.push(ax + ((bx - ax) * s) / long, base, -(ay + ((by - ay) * s) / long));
         how.push(s, long, z1, z);
         who.push(seed(b), kindOf(b) / 10, born, books.paint(d.own[b]));
         mid.push(mm[0] / mm[2], mm[1] / mm[2]);
-        foot.push(z0 ? -99 : F[k / 4], packed(F[k / 4 + 1], room));
+        foot.push(z0 ? -99 : F[k / 4], packed(F[k / 4 + 1], room, plan));
         normal.push((by - ay) / long, 0, (bx - ax) / long);
       }
       index.push(o, o + 1, o + 2, o, o + 2, o + 3);
