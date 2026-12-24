@@ -26,9 +26,22 @@ const heightsOf = (raw: ArrayBuffer, grids: Index["ground"]): Chart[] => {
   });
 };
 const housesOf = (raw: ArrayBuffer, n: number): Float32Array => {
-  const out = new Float32Array(n * FIELDS), seed = new Float32Array(raw, 0, n), one = (k: number, Kind: typeof Int16Array | typeof Uint16Array) => new Kind(raw, n * (4 + 2 * k), n), small = (k: number) => new Uint8Array(raw, n * (22 + k), n);
-  const x = one(0, Int16Array), y = one(1, Int16Array), w = one(2, Uint16Array), d = one(3, Uint16Array), turn = one(4, Int16Array), base = one(5, Uint16Array), lo = one(6, Uint16Array), hi = one(7, Uint16Array), top = one(8, Uint16Array), i = small(0), j = small(1), kind = small(2);
-  for (let k = 0; k < n; k += 1) out.set([x[k] / 2, y[k] / 2, w[k] / 10, d[k] / 10, base[k] / 20, lo[k] / 20, hi[k] / 20, top[k] / 20, (turn[k] * Math.PI) / 32768, seed[k], kind[k], i[k] + j[k] * 256], k * FIELDS);
+  const bytes = new Uint8Array(raw), out = new Float32Array(n * FIELDS), SMALL = n * 16;
+  const wide = (column: number, field: number, unit: number, running: boolean): void => {
+    let sum = 0;
+    for (let k = 0; k < n; k += 1) { const v = bytes[(2 * column) * n + k] | (bytes[(2 * column + 1) * n + k] << 8), signed = running && v > 32767 ? v - 65536 : v; sum = running ? sum + signed : v; out[k * FIELDS + field] = sum * unit; }
+  };
+  [[0, 0, 0.5], [1, 1, 0.5], [2, 2, 0.1], [3, 3, 0.1], [4, 4, 0.05], [5, 5, 0.05], [6, 6, 0.05], [7, 7, 0.05]].forEach(([column, field, unit]) => wide(column, field, unit, column < 2 || column === 4));
+  const seeds = new DataView(raw, SMALL + n * 5);
+  let own = 0;
+  for (let k = 0; k < n; k += 1) {
+    const o = k * FIELDS;
+    out[o + 7] += out[o + 6];
+    out[o + 8] = (bytes[SMALL + k] * Math.PI) / 256;
+    if (bytes[SMALL + 4 * n + k]) { out[o + 9] = seeds.getFloat32(own * 4, true); own += 1; } else out[o + 9] = (k * 0.61803 % 1) * 97;
+    out[o + 10] = bytes[SMALL + 3 * n + k];
+    out[o + 11] = bytes[SMALL + n + k] + bytes[SMALL + 2 * n + k] * 256;
+  }
   return out;
 };
 const picture = async (name: string): Promise<THREE.Texture> => {
@@ -41,7 +54,7 @@ const picture = async (name: string): Promise<THREE.Texture> => {
   return map;
 };
 export const files = async (): Promise<Files> => {
-  const index: Index = await (await read("index.json")).json();
-  const [ground, houses, ...maps] = await Promise.all([unzip("ground.bin"), unzip("houses.bin"), ...index.photo.map(([, name]) => picture(name))] as const);
+  const index: Index = await (await read("index-2.json")).json();
+  const [ground, houses, ...maps] = await Promise.all([unzip("ground.bin"), unzip("houses-2.bin"), ...index.photo.map(([, name]) => picture(name))] as const);
   return { heights: heightsOf(ground, index.ground), houses: housesOf(houses, index.houses), sectors: index.sectors, photos: index.photo.map(([half], k) => ({ half, map: maps[k] as THREE.Texture })) };
 };
