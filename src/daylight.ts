@@ -14,6 +14,7 @@ export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
   let { air: goal, sun: glow } = aimed(), air: Weather = { ...goal }, mirrored = -1e9, settled = false, lit = "";
   return {
     air: (): Weather => air,
+    light: () => glow,
     shift: (dt: number, now: number): void => {
       const { air: next, sun: aim, key } = aimed(), k = still ? 1 : 1 - Math.exp(-dt * QUICK);
       if (settled && lit === key) return;
