@@ -55,10 +55,10 @@ const plant = async (i, j) => {
   const born = uni.uT.value + 0.05, W = floats(d.walls), R = floats(d.roofs), T = floats(d.trees), G = tile.ground, n = d.n, x0 = i * CELL, y0 = j * CELL;
   const mids = d.own.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
-  const seed = (b) => (d.own[b] * 0.61803) % 1 * 97;
+  const seed = (b) => Math.abs(d.own[b] * 0.61803) % 1 * 97;
   const tops = d.own.map(() => 0);
   for (let k = 0; k < W.length; k += 8) tops[W[k + 7]] = Math.max(tops[W[k + 7]], W[k + 5]);
-  const kindOf = (b) => { const c = kinds[d.own[b]] ?? 0, h = tops[b]; return c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && d.own[b] % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
+  const kindOf = (b) => { const c = kinds[d.own[b]] ?? 0, h = tops[b]; return c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(d.own[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
   const at = [], how = [], who = [], mid = [], normal = [], index = [];
   for (let k = 0; k < W.length; k += 8) {
     if (marks.own.has(d.own[W[k + 7]])) continue;
@@ -254,11 +254,11 @@ fetch("/rides").then((r) => r.json()).then((l) => l.forEach(photo));
 
 const ui = chrome({ me, still, tiles, busy, decks, paints, go, clearSpot, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
 let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, eye = null, slow = 0, count = 0, clock = 0, awake = 0;
-let cast = "", nearby = 0;
+let cast = "", nearby = 0, placed = false;
 const start = performance.now();
 const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, photos: paints.size, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
-input.on("stats", nerd.cycle);
 if (still) Object.assign(window, { lab: { renderer, scene, tiles, camera, THREE } });
+input.on("stats", nerd.cycle);
 renderer.setAnimationLoop((now) => {
   nerd.begin();
   const dt = Math.min(0.05, (now - before) / 1000), raw = now - before;
@@ -318,6 +318,7 @@ renderer.setAnimationLoop((now) => {
     awake = now + 60;
     grow();
     marks.show();
+    if (!placed && tileAt(me.x, me.y)) { placed = true; if (me.lift < 3 && solid(me.x, me.y)) [me.x, me.y] = clearSpot(me.x, me.y); }
     ui.tick();
     const budget = { left: 1 };
     nearby = 0;

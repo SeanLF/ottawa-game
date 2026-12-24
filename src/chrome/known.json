@@ -1,0 +1,7 @@
+[
+  { "name": "Parliament Hill", "also": "Centennial Flame lawn", "at": [-165, 300], "see": [-224, 459] },
+  { "name": "ByWard Market", "also": "Byward", "at": [396, 720], "see": [344, 774] },
+  { "name": "Rideau Canal Locks", "also": "Ottawa Locks", "at": [-20, 545], "see": [-90, 610] },
+  { "name": "Confederation Square", "also": "", "at": [130, 330], "see": [95, 374] },
+  { "name": "Major's Hill Park", "also": "", "at": [-60, 760], "see": [-160, 860] }
+]
