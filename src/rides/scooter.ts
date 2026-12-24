@@ -13,7 +13,7 @@ const at = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const deck = () => mergeGeometries([
   tinted(soft(0.56, 0.028, 0.135, 0.012).translate(-0.03, TOP - 0.016, 0), DECK), tinted(soft(0.48, 0.006, 0.112, 0.002).translate(-0.03, TOP - 0.001, 0), DARK),
   between(at(0.24, TOP - 0.016, 0), HEAD, 0.021, DECK), ...[-1, 1].map((s) => between(at(-0.29, TOP - 0.02, s * 0.045), at(REAR, R, s * 0.032), 0.01, METAL)),
-  tinted(soft(0.15, 0.008, 0.06, 0.004).rotateZ(0.34).translate(REAR + 0.02, R * 2 + 0.018, 0), METAL),
+  tinted(new THREE.CylinderGeometry(R + 0.014, R + 0.014, 0.046, 16, 1, true, 1.75, 1.75).rotateX(Math.PI / 2).translate(REAR, R, 0), METAL),
 ]);
 const steer = () => mergeGeometries([
   between(HEAD.clone().lerp(BAR, -0.06), HEAD.clone().lerp(BAR, 0.2), 0.026, DARK), between(HEAD, BAR, 0.016, METAL), between(BAR.clone().setZ(-0.235), BAR.clone().setZ(0.235), 0.012, METAL),
@@ -23,7 +23,7 @@ const wheel = () => mergeGeometries([tinted(new THREE.TorusGeometry(R - 0.013, 0
 export const scooter = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { id, poses, bones, frames, leans, kick }: About = await fetch("/models/folk/me-scooter.json").then((r) => { if (!r.ok) throw new Error(`me-scooter.json ${r.status}`); return r.json(); });
   const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses), all = new THREE.Group(), under = new THREE.Group(), front = new THREE.Group(), wheels = [new THREE.Group(), new THREE.Group()], stance: Act = [0, leans, 0, 0], tip = new THREE.Quaternion(), ahead = new THREE.Vector3(1, 0, 0);
-  const put = (g: THREE.BufferGeometry, into: THREE.Group) => { const solid = new THREE.Mesh(g, dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.15 }), false, { uFloor: floor }, false)), shade = new THREE.Mesh(g, dress(dark(), true, { uFloor: floor }, false)); solid.receiveShadow = shade.receiveShadow = true; into.add(solid, shade); }, round = wheel();
+  const put = (g: THREE.BufferGeometry, into: THREE.Group) => { const solid = new THREE.Mesh(g, dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.15, side: THREE.DoubleSide }), false, { uFloor: floor }, false)), shade = new THREE.Mesh(g, dress(dark(), true, { uFloor: floor }, false)); solid.receiveShadow = shade.receiveShadow = true; into.add(solid, shade); }, round = wheel();
   put(deck(), under);
   put(steer(), front);
   for (const w of wheels) put(round, w);
