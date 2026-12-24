@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { reach } from "./reach.ts";
+import { pool } from "./wet.ts";
+import { railsOf } from "./rails.ts";
+
+const flat = () => 0;
+test("the camera goes all the way back in the open and stops before a wall behind you", () => {
+  assert.equal(reach(0, 0, 1.7, -4, 0, 0.5, [], flat), 1);
+  const k = reach(0, 0, 1.7, -4, 0, 0.5, [-2, -5, -2, 5], flat);
+  assert.ok(4 * k < 2 - 0.27 && 4 * k > 1.5, `${(4 * k).toFixed(2)} m`);
+});
+test("a wall met at a slant keeps the same distance, a wall beside or in front does not count", () => {
+  const k = reach(0, 0, 1.7, -4, 0, 0, [-4, -2, 0, 2], flat), x = -4 * k, off = Math.abs(x + 2) / Math.SQRT2;
+  assert.ok(off > 0.27, `${off.toFixed(2)} m`);
+  assert.equal(reach(0, 0, 1.7, -4, 0, 0, [1, -5, 1, 5, -3, 1, -1, 1], flat), 1);
+});
+test("the camera stays above a hill behind you and does not leave through the ground when you look up", () => {
+  assert.ok(reach(0, 0, 1.7, -4, 0, 0, [], (x) => (x < -2 ? 3 : 0)) <= 0.5);
+  assert.ok(reach(0, 0, 1.7, -1, 0, -4, [], flat) < 0.4);
+});
+test("water is known inside its triangles only, at its own height", () => {
+  const wet = pool([896.12, 0, 61.8, 908.91, -8.04, 61.8, 910.77, 0, 61.8, 0, 0, 5, 20, 0, 5, 20, 20, 7, 0, 20, 7], [0, 1, 2, 3, 4, 5, 3, 5, 6]);
+  assert.equal(wet(906, -2)?.toFixed(1), "61.8");
+  assert.equal(wet(10, 0.001)?.toFixed(1), "5.0");
+  assert.equal(wet(10, 10)?.toFixed(1), "6.0");
+  assert.equal(wet(21, 10), null);
+  assert.equal(pool([], [])(0, 0), null);
+});
+test("a bridge has solid sides over the water, none at its ends and none where a road goes through", () => {
+  const ring: [number, number, number, number][] = [[0, 0, 10, 10], [10, 0, 10, 5], [40, 0, 10, 5], [50, 0, 10, 10], [50, 8, 10, 10], [40, 8, 10, 5], [10, 8, 10, 5], [0, 8, 10, 10], [0, 0, 10, 10]], rails = (roads: { line: [number, number, number][] }[]) => railsOf([{ rings: [ring], truss: [], roads: roads as never }]).length / 8;
+  assert.equal(rails([]), 6);
+  assert.equal(rails([{ line: [[-10, 4, 10], [60, 4, 10]] }]), 6);
+  assert.equal(rails([{ line: [[25, -9, 10], [25, 20, 10]] }]), 4);
+});

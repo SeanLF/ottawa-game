@@ -11,12 +11,13 @@ import { signs } from "../signs";
 import { showFronts } from "../design/fronts";
 import { forgetRoofs, roofs } from "../design/roofs";
 import { showStreet, street as furnish } from "../street";
+import { pool, type Wet } from "../player/wet.ts";
 import { water } from "../water";
 import { groundMaterial } from "./look";
 
 export interface Block {
   i: number; j: number; n: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
-  ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean })[]; tracks?: Float32Array;
+  ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean })[]; tracks?: Float32Array; wet?: Wet;
   drive: string; things: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; fronts?: { group: THREE.Group | null };
 }
@@ -90,6 +91,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, height 
     }
     return list;
   } };
+  tile.wet = pool(floats(d.pool ?? ""), floats(d.poolIndex ?? ""));
   water(tile.group, d);
   tile.held = gather(scene, tile.group, SHARED);
   scene.add(tile.group);

@@ -20,6 +20,8 @@ import { forest } from "./plants";
 import { aimer, flooring } from "./player/aim";
 import { hands } from "./player/hands";
 import { player } from "./player/player";
+import { self } from "./player/self";
+import { views } from "./player/views";
 import { report } from "./report";
 import { shell } from "./shell/shell";
 import { tell } from "./shell/tell.ts";
@@ -72,14 +74,16 @@ const inDoors = () => me.indoors !== null && me.indoors !== undefined, started =
 const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: deckAt, posts: (x, y) => land.posts(x, y, 1.6) })));
 const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => buses.now?.rides ?? [] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...land, deck: deckAt, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
-const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? [])] });
+const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? [])], decks, people: () => crowd.now?.people ?? [] });
 mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (inDoors()) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
+const person = late("person", started().then(() => self(scene, walker)));
+views(walker);
 const city = growth(blocks, { raise: (i, j) => raise(i, j, { scene, marks, kinds, height: land.height }), raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift });
 
 const { hit, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land));
 let aim: Hit | null = null;
 const pointer = hands(canvas, { stride: walker.stride, tap: (x, y) => {
-  if (tell.tap(x, y)) return;
+  if (tell.tap(x, y) || world.get().camera === "photo") return;
   const room = walker.indoors(), h = room ? room.hit(x, y) : hit(x, y);
   if (h) { walker.visit(h); aim = h; (room?.pin ?? pin).press(); }
 } });
@@ -88,7 +92,7 @@ const point = (dt: number): void => {
   const room = walker.indoors(), trip = walker.trip(), mark = room?.pin ?? pin, at = pointer();
   if (trip && aim) { mark.show(dt, aim, Math.min(1, (1 - trip.t) * 3)); return; }
   aim = null;
-  const h = at && !trip && input.device() === "mouse" ? (room ? room.hit(...at) : hit(...at)) : null;
+  const h = at && !trip && input.device() === "mouse" && world.get().camera !== "photo" ? (room ? room.hit(...at) : hit(...at)) : null;
   mark.show(dt, h && h.far > 1.6 ? h : null);
 };
 
@@ -125,7 +129,7 @@ let street = "", nearby = 0, placed = false, awake = 0, told = 0, before = 0, cl
 const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.go, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? street, roads: () => roads });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp })), log = report(renderer, still), start = performance.now();
 input.on("stats", nerd.cycle);
-if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, me, solid: land.solid, wallAt, trip: walker.trip, cast: shadows.drawn, sunWay, frost }) });
+if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, me, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost }) });
 
 const survey = (): void => {
   city.grow();
@@ -180,6 +184,7 @@ renderer.setAnimationLoop((now) => {
   drops(rain);
   if (open) frost.step(snow);
   walker.step(dt);
+  person.now?.(dt, !walker.indoors());
   log.part("move");
   point(dt);
   wave(dt, clock);

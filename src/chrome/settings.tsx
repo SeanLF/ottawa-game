@@ -14,7 +14,7 @@ import { Popover, PopoverContent } from "./ui/popover";
 import { see, show, useFrame, useView } from "./view";
 
 const clockwork = ["/month", "/hour"], words = { "/hour": "Time", "/camera": "View", "/ride": "Travel" }, schema = z.toJSONSchema(shape, { io: "input" });
-const waiting = ["/style", "/camera", "/ride", "/layers/today/trams", "/layers/today/buses", "/layers/solarpunk/trams", "/layers/solarpunk/buses"];
+const waiting = ["/style", "/layers/today/trams", "/layers/today/buses", "/layers/solarpunk/trams", "/layers/solarpunk/buses"];
 const held = (f: Field) => clockwork.includes(f.path) ? { $state: "/now" } : null;
 const control = (f: Field) => {
   const bound = { $bindState: f.path };
