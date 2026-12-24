@@ -2,12 +2,16 @@ import * as THREE from "three";
 import type { Block } from "../city/block";
 import { CELL, image, me, patch, uni } from "../core";
 import { skies } from "../skies";
-import { type Drawing, type Mark, marksIn, type Spot } from "./places.ts";
+import { world } from "../world";
+import { children } from "./children";
+import { crewOf, type Hand } from "./crew.ts";
+import { boxOf, type Drawing, type Group, groupsIn, type Mark, NEAR, spaced, type Spot } from "./places.ts";
 import spots from "./spots.json";
 import { begin, weathered } from "./weather.ts";
 
 interface Land { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; track: (x: number, y: number, room: number) => boolean; posts: (x: number, y: number, room: number) => Iterable<{ x: number; y: number; r: number }> }
-const MOST = 160, FAR = 85, AGAIN = 0.4, SHEET = "/models/drawn/chalk-1", LIFT = 0.015;
+type Drawn = Group & { hands: Hand[] };
+const DAY = [8.5, 18.5], MOST = 160, FAR = 85, AGAIN = 0.4, SHEET = "/models/drawn-chalk-3", LIFT = 0.015;
 const paving = async (tile: Block): Promise<(x: number, y: number) => number> => {
   const b = await createImageBitmap(await (await fetch(tile.mask)).blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" }), n = b.width, board = new OffscreenCanvas(n, n).getContext("2d", { willReadFrequently: true });
   if (!board) throw new Error("no canvas");
@@ -24,48 +28,56 @@ const paving = async (tile: Block): Promise<(x: number, y: number) => number> =>
 };
 export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, land: Land) => {
   const [sheet, drawings] = await Promise.all([image(`${SHEET}.webp`, true, 0, true), fetch(`${SHEET}.json`).then((r) => { if (!r.ok) throw new Error(`${SHEET} ${r.status}`); return r.json() as Promise<Drawing[]>; })]);
-  const quad = new THREE.PlaneGeometry(1, 1, 4, 4).rotateX(-Math.PI / 2), wash = { value: 0 }, cells = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4), lifts = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4), fresh = new THREE.InstancedBufferAttribute(new Float32Array(MOST), 1);
+  const quad = new THREE.PlaneGeometry(1, 1, 4, 4).rotateX(-Math.PI / 2), wash = { value: 0 }, cells = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4), lifts = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4), fresh = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 2), 2);
   quad.setAttribute("cell", cells).setAttribute("lifts", lifts).setAttribute("fresh", fresh);
-  const stuff = patch(new THREE.MeshStandardMaterial({ map: sheet, roughness: 0.95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), "chalk", "attribute vec4 cell; attribute vec4 lifts; attribute float fresh; varying vec3 vMark;",
-    `vMapUv = cell.xy + uv * cell.zw; transformed.y = mix(mix(lifts.x, lifts.y, uv.x), mix(lifts.z, lifts.w, uv.x), uv.y) + ${LIFT}; vMark = vec3((instanceMatrix * vec4(position.x, 0.0, position.z, 1.0)).xz * vec2(1.0, -1.0), fresh);`, "varying vec3 vMark; uniform float uWash;",
-    { map_fragment: `float laid = max(0.0, diffuseColor.a - uWash * 1.02) * vMark.z * (1.0 - smoothstep(0.0, 0.12, uSeason.x)) * smoothstep(0.35, 0.65, dreamAt(vMark.xy)) * (1.0 - smoothstep(${(FAR * 0.75).toFixed(1)}, ${FAR.toFixed(1)}, distance(vMark.xy, uMe.xy))); if (laid < 0.01) discard; diffuseColor = vec4(diffuseColor.rgb * 0.86, laid);` }, { uWash: wash });
-  const all = new THREE.InstancedMesh(quad, stuff, MOST), known = new Map<string, { tile: Block; round: number; marks: Mark[] | null }>(), place = new THREE.Matrix4(), at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const stuff = patch(new THREE.MeshStandardMaterial({ map: sheet, roughness: 0.95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), "chalk", "attribute vec4 cell; attribute vec4 lifts; attribute vec2 fresh; varying vec4 vMark;",
+    `vMapUv = cell.xy + uv * cell.zw; transformed.y = mix(mix(lifts.x, lifts.y, uv.x), mix(lifts.z, lifts.w, uv.x), uv.y) + ${LIFT}; vMark = vec4((instanceMatrix * vec4(position.x, 0.0, position.z, 1.0)).xz * vec2(1.0, -1.0), fresh);`, "varying vec4 vMark; uniform float uWash;",
+    { map_fragment: `float laid = max(0.0, diffuseColor.a - uWash * 1.02) * vMark.z * (1.0 - smoothstep(0.0, 0.12, uSeason.x)) * smoothstep(0.35, 0.65, dreamAt(vMark.xy)) * (1.0 - smoothstep(${(FAR * 0.75).toFixed(1)}, ${FAR.toFixed(1)}, distance(vMark.xy, uMe.xy))); if (laid < 0.01) discard; float most = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), least = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)), white = step(0.5, vMark.w) * (1.0 - smoothstep(0.15, 0.4, (most - least) / max(most, 0.01))) * smoothstep(0.45, 0.7, most); diffuseColor = vec4(mix(diffuseColor.rgb, vMark.w < 1.5 ? vec3(0.17, 0.08, 0.46) : vec3(0.86, 0.50, 0.03), white) * 0.86, laid);` }, { uWash: wash });
+  const all = new THREE.InstancedMesh(quad, stuff, MOST), known = new Map<string, { tile: Block; round: number; groups: Drawn[] | null }>(), place = new THREE.Matrix4(), at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   Object.assign(all, { name: "chalk", frustumCulled: false, receiveShadow: true, renderOrder: 2.5, count: 0, visible: false });
   scene.add(all);
-  let state = begin(), since = AGAIN, shown: Mark[] = [];
+  let state = begin(), since = AGAIN, shown: Mark[] = [], crews: Hand[][] = [], learning = false, play: Awaited<ReturnType<typeof children>> | null = null;
+  children(scene, land.height).then((ready) => { play = ready; }, (e) => { console.warn("no children", String(e)); });
   const free = (x: number, y: number, room: number): boolean => { for (let k = 0; k < 8; k += 1) if (land.solid(x + Math.cos(k * Math.PI / 4) * room, y + Math.sin(k * Math.PI / 4) * room)) return false; if (land.track(x, y, room + 0.3)) return false; for (const p of land.posts(x, y, room + 1)) if (Math.hypot(p.x - x, p.y - y) < p.r + room * 0.8) return false; return true; };
   const learn = (key: string, tile: Block): void => {
-    const own = { tile, round: state.round, marks: null as Mark[] | null };
+    const own = { tile, round: state.round, groups: null as Drawn[] | null };
     known.set(key, own);
-    paving(tile).then((stone) => { own.marks = marksIn(tile.i * CELL, tile.j * CELL, CELL, drawings, (spots as Spot[]).filter(([, x, y, r]) => Math.hypot(x - (tile.i + 0.5) * CELL, y - (tile.j + 0.5) * CELL) < r + CELL * 1.2), { stone, free }, own.round); since = AGAIN; }, (e) => { console.warn("no paving", key, String(e)); });
+    paving(tile).then((stone) => { learning = true; own.groups = groupsIn(tile.i, tile.j, CELL, drawings, (spots as Spot[]).filter(([, x, y, r]) => Math.hypot(x - (tile.i + 0.5) * CELL, y - (tile.j + 0.5) * CELL) < r + NEAR + CELL * 0.72), { stone, free }, own.round).map((g) => ({ ...g, hands: crewOf(g, drawings, { stone, free }) })); since = AGAIN; }, (e) => { console.warn("no paving", key, String(e)); }).finally(() => { learning = false; });
   };
   const gather = (): void => {
     for (const key of known.keys()) if (!blocks.has(key)) known.delete(key);
     let asked = false;
+    const near: Drawn[] = [];
     shown = [];
     for (const [key, tile] of blocks) {
       if (Math.hypot(Math.max(0, Math.abs(me.x - (tile.i + 0.5) * CELL) - CELL / 2), Math.max(0, Math.abs(me.y - (tile.j + 0.5) * CELL) - CELL / 2)) > FAR) continue;
       const had = known.get(key);
       if (!had || had.tile !== tile || had.round !== state.round) { if (!asked) { asked = true; learn(key, tile); } continue; }
-      for (const mark of had.marks ?? []) if (shown.length < MOST && Math.hypot(mark.x - me.x, mark.y - me.y) < FAR) shown.push(mark);
+      near.push(...(had.groups ?? []));
     }
+    const here = spaced(near);
+    crews = here.flatMap(({ hands }) => (hands.length ? [hands] : []));
+    for (const { marks } of here) for (const mark of marks) if (shown.length < MOST && Math.hypot(mark.x - me.x, mark.y - me.y) < FAR) shown.push(mark);
     shown.forEach((mark, k) => {
-      const { metres: [w, h], at: cell } = drawings[mark.which], c = Math.cos(mark.turn), s = Math.sin(mark.turn), z = land.height(mark.x, mark.y) ?? 0;
-      all.setMatrixAt(k, place.compose(at.set(mark.x, z, -mark.y), turn.setFromAxisAngle(up, mark.turn), size.set(w, 1, h)));
-      cells.setXYZW(k, ...cell);
-      const [a, b, d, e] = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([p, q]) => (land.height(mark.x + (c * p * w - s * q * h) / 2, mark.y + (s * p * w + c * q * h) / 2) ?? z) - z);
+      const { c, s, w, h } = boxOf(mark, drawings), z = land.height(mark.x, mark.y) ?? 0;
+      all.setMatrixAt(k, place.compose(at.set(mark.x, z, -mark.y), turn.setFromAxisAngle(up, mark.turn), size.set(w * 2, 1, h * 2)));
+      cells.setXYZW(k, ...drawings[mark.which].at);
+      const [a, b, d, e] = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([p, q]) => (land.height(mark.x + c * p * w - s * q * h, mark.y + s * p * w + c * q * h) ?? z) - z);
       lifts.setXYZW(k, a, b, d, e);
-      fresh.setX(k, mark.fresh);
+      fresh.setXY(k, mark.fresh, mark.ink);
     });
     all.count = shown.length;
     all.instanceMatrix.needsUpdate = cells.needsUpdate = lifts.needsUpdate = fresh.needsUpdate = true;
   };
+  const out = (): boolean => me.dream > 0 && world.get().hour > DAY[0] && world.get().hour < DAY[1] && state.washed < 0.2 && skies().rain < 0.05 && uni.uSeason.value.x < 0.12;
   return {
-    marks: () => shown, drawings,
+    marks: () => shown, drawings, crews: () => crews,
+    posts: (x: number, y: number, room: number): { x: number; y: number; r: number }[] => (learning || !out() ? [] : crews.flat().filter((h) => Math.hypot(h.x - x, h.y - y) < room + 0.4).map((h) => ({ x: h.x, y: h.y, r: 0.3 }))),
     step: (dt: number): void => {
       state = weathered(state, skies().rain, dt);
       wash.value = state.washed;
       all.visible = me.dream > 0 && me.lift < 60 && all.count > 0 && state.washed < 1 && uni.uSeason.value.x < 0.12;
+      if (out()) play?.(crews);
       if (!me.dream || (since += dt) < AGAIN) return;
       since = 0;
       gather();
