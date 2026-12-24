@@ -19,8 +19,8 @@ const there = ({ city, months }: Pick<Group, "city" | "months">, x: number, y: n
 };
 const cell = (x: number, y: number) => name(Math.floor(x / CELL), Math.floor(y / CELL));
 export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, height: (x: number, y: number) => number | null) => {
-  const { data, shapes } = await stock(), set = stage(scene, shapes), lids = covers(scene, data.covers ?? {}, height), here = new Map<string, { parts: Part[]; stands: Stand[] }>(), up = new Map<Block, Group[]>();
-  const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(data.kinds, data.rows[key] ?? []); here.set(key, made); return made; };
+  const { data, shapes } = await stock(), { kinds = [], rows = {} } = data, set = stage(scene, shapes), lids = covers(scene, data.covers ?? {}, height), here = new Map<string, { parts: Part[]; stands: Stand[] }>(), up = new Map<Block, Group[]>();
+  const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, rows[key] ?? []); here.set(key, made); return made; };
   for (const p of signalParts(data.signals)) at(cell(...(p.foot ?? [p.x, p.y]))).parts.push(p);
   for (const s of signalStands(data.signals)) at(cell(s.x, s.y)).stands.push(s);
   let last = { x: 1e9, y: 1e9, lift: 0, wave: 0, month: 0, night: false }, stale = true, shown = 0;
@@ -32,7 +32,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
       const { parts, stands } = at(key);
       const groups = grouped(parts, (x, y) => height(x, y) ?? 0), lights = groups.filter((g) => g.shape === POOL && g.city !== 2);
       up.set(b, groups);
-      b.things = Float32Array.from((data.rows[key] ?? []).flatMap(([kind, x, y]) => { const what = DUG[data.kinds[kind].name]; return what ? [x, y, 0, what, 0, 0, 0] : []; }));
+      b.things = Float32Array.from((rows[key] ?? []).flatMap(([kind, x, y]) => { const what = DUG[kinds[kind].name]; return what ? [x, y, 0, what, 0, 0, 0] : []; }));
       b.pools = Float32Array.from(lights.flatMap((g) => [...g.places]));
       for (const s of stands) b.posts.push({ x: s.x, y: s.y, r: s.r, dream: false, live: () => there(s, s.x, s.y) });
       if (parts.length) stale = true;

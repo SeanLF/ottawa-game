@@ -23,7 +23,8 @@ test("an answer nobody described is let through", () => { assert.equal(faults("/
 test("furniture of an unknown kind, in the wrong block or on a lost pole is refused", () => {
   const kind = { name: "bench", city: 1, see: 100, near: 30, looks: [{ parts: [["bench_plain"]] }], solid: [] }, good = { pack: "furniture-0123abcd.glb", signals: { poles: [[1, 2, 0], [3, 4, 2, 71.5]], beams: [[0, 1, 5]], heads: [[1, 0.3, 1, 2.7, 1, 0, 0, 1]] }, kinds: [kind], rows: { "0,-1": [[0, 5, -5, 1, 77], [0, 6, -6, 1, 78, null, 1.2, "Elgin Street"]] } };
   const path = "/models/kit/furniture.json";
-  assert.deepEqual(faults(path, good), []);
+  for (const name of [path, "/models/kit/furniture-2.json"]) assert.deepEqual(faults(name, good), []);
+  assert.deepEqual(faults(path, { pack: good.pack, signals: good.signals }), []);
   assert.deepEqual(faults(path, { ...good, rows: { "0,0": [[0, 5, -5, 1, 77]] } }), ["1 things are listed in the wrong block"]);
   assert.deepEqual(faults(path, { ...good, rows: { "0,0": [[3, 5, 5, 1, 77]] } }), ["1 things are of a kind that does not exist"]);
   assert.deepEqual(faults(path, { ...good, signals: { ...good.signals, poles: [[1, 2, 0]] } }), ["1 lamps hang on a pole that does not exist"]);
