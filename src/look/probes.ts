@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { wallMaterial } from "../buildings";
+import { rowsOf } from "../batch";
 import type { Block } from "../city/block";
 import { blank, me, uni } from "../core";
 import type { Light } from "../light";
@@ -62,10 +63,10 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
     renderer.copyTextureToTexture(t, to, box, spot.set(a * size, b * size));
   };
   const soak = (s: Slot) => {
-    const { block } = s, [a, b] = slotOf(block.i, block.j), x = block.i * BLOCK, y = block.j * BLOCK, g = block.held.find((h) => h.from.material === wallMaterial)?.from.geometry.attributes, lamps = block.street?.pools instanceof THREE.InstancedMesh ? block.street.pools : null;
+    const { block } = s, [a, b] = slotOf(block.i, block.j), x = block.i * BLOCK, y = block.j * BLOCK, wall = block.held.find((h) => h.bed.material === wallMaterial), lamps = block.street?.pools instanceof THREE.InstancedMesh ? block.street.pools : null;
     send(pieces.tall, tallOf(block.tops, x, y, block.grove), BLOCK, tall.texture, a, b);
     send(pieces.land, Uint16Array.from(landOf(block.ground, block.n), THREE.DataUtils.toHalfFloat), BLOCK / 2, land.texture, a, b);
-    who.image.data!.set(paintOf(x, y, g ? { at: g.position.array, who: g.who.array } : null, lamps?.instanceMatrix.array ?? null));
+    who.image.data!.set(paintOf(x, y, wall ? { at: rowsOf(wall, "position"), who: rowsOf(wall, "who") } : null, lamps?.instanceMatrix.array ?? null));
     who.needsUpdate = true;
   };
   const colour = (s: Slot) => {

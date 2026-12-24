@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Block } from "../city/block";
+import { type Block, maskOf } from "../city/block";
 import { CELL, image, me, patch, uni } from "../core";
 import { skies } from "../skies";
 import { type Drawing, type Mark, marksIn, type Spot } from "./places.ts";
@@ -9,7 +9,7 @@ import { begin, weathered } from "./weather.ts";
 interface Land { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; track: (x: number, y: number, room: number) => boolean; posts: (x: number, y: number, room: number) => Iterable<{ x: number; y: number; r: number }> }
 const MOST = 160, FAR = 85, AGAIN = 0.4, SHEET = "/models/drawn/chalk-1", LIFT = 0.015;
 const paving = async (tile: Block): Promise<(x: number, y: number) => number> => {
-  const b = await createImageBitmap(await (await fetch(tile.mask)).blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" }), n = b.width, board = new OffscreenCanvas(n, n).getContext("2d", { willReadFrequently: true });
+  const b = await createImageBitmap(await maskOf(tile, "mask"), { premultiplyAlpha: "none", colorSpaceConversion: "none" }), n = b.width, board = new OffscreenCanvas(n, n).getContext("2d", { willReadFrequently: true });
   if (!board) throw new Error("no canvas");
   board.drawImage(b, 0, 0);
   b.close();
