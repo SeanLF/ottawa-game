@@ -8,7 +8,7 @@ import { TILES, type Tile, tiles } from "./tiles";
 
 export const SHRUBS = ["shrub", "lilac", "dogwood", "column", "mound", "cedar", "box", "plume", "reed", "bloom", "cover", "climber", "sapling", "willow"] as const;
 const at = (name: (typeof SHRUBS)[number]) => SHRUBS.indexOf(name), BYTES = 9, DREAM = 1;
-const SWAP = [22, 24, 26], EDGE = 200, SEEN = [70, 65], CAST = 48, STEP = 1.2, YOUNG = ["birch", "maple", "bloom", "linden", "spruce", "bloom"] as const;
+const SWAP = [16, 18, 20], AFAR = [60, 64, 68], EDGE = 200, SEEN = [70, 65], CAST = 48, STEP = 1.2, YOUNG = ["birch", "maple", "bloom", "linden", "spruce", "bloom"] as const;
 export interface Plot { rows: Float32Array; count: number; x: number; y: number }
 export interface Spot { kind: (typeof SHRUBS)[number]; x: number; y: number; z: number; high: number; wide: number; deep?: number; turn?: number; only?: "solarpunk" | "today"; gx?: number; gy?: number }
 export const guests = new Set<Plot>();
@@ -45,8 +45,9 @@ class Shape {
 }
 const LOBES = [[0.02, 0.0, 0.31, 1], [0.21, 0.09, 0.26, 0.76], [-0.18, 0.17, 0.27, 0.86], [0.05, -0.23, 0.25, 0.66], [-0.23, -0.12, 0.24, 0.56]];
 const within = ([x, z, r, h]: number[], p: THREE.Vector3) => Math.hypot((p.x - x) / r, (p.z - z) / r, (p.y - h * 0.46) / (h * 0.54));
-const bush = (lobes: number, cards: number, size: number, around: number, up: number, stems: number) => {
-  const s = new Shape(), r = lots(around * 7 + cards), set = LOBES.slice(0, lobes), total = set.reduce((n, l) => n + l[2] * l[3], 0);
+const ROUND = [[0.0, 0.0, 0.42, 0.96]];
+const bush = (set: number[][], cards: number, size: number, around: number, up: number, stems: number) => {
+  const s = new Shape(), r = lots(around * 7 + cards), total = set.reduce((n, l) => n + l[2] * l[3], 0);
   const skin = ([x, z, wide, h]: number[], a: number, t: number, k: number) => { const lump = 1 + 0.1 * Math.sin(a * 3 + t * 5 + x * 40) + 0.07 * Math.sin(a * 5 - t * 9), e = t * 2.55 - 0.98; return new THREE.Vector3(x + Math.cos(a) * Math.cos(e) * wide * lump * k, Math.max(0, h * 0.46 + Math.sin(e) * h * 0.54 * k), z + Math.sin(a) * Math.cos(e) * wide * lump * k); };
   const dim = (p: THREE.Vector3, own: number) => { const crease = set.reduce((d, l, k) => k === own ? d : Math.min(d, within(l, p)), 9); return THREE.MathUtils.clamp(0.26 + 0.78 * p.y + 0.3 * Math.hypot(p.x, p.z), 0.2, 1) * (0.55 + 0.45 * THREE.MathUtils.smoothstep(crease, 0.95, 1.4)); };
   const face = (p: THREE.Vector3, l: number[]) => p.clone().sub(new THREE.Vector3(l[0] * 0.75, l[3] * 0.3, l[1] * 0.75)).normalize();
@@ -169,13 +170,13 @@ const material = (leaves: { value: THREE.Texture }, key: string, from: number[] 
   m.defines = { ...m.defines, FADE_IN: from ? `vec2(${from[0].toFixed(1)}, ${from[1].toFixed(1)})` : "vec2(-2.0, -1.0)", FADE_OUT: to ? `vec2(${to[1].toFixed(1)}, ${to[2].toFixed(1)})` : "vec2(1e6, 2e6)" };
   return m;
 };
-interface Beds { near: Bed; far: Bed; wall: Bed; wallFar: Bed; blades: Bed; vines: Bed; shade: Bed; wallShade: Bed }
+interface Beds { near: Bed; far: Bed; wall: Bed; wallFar: Bed; speck: Bed; blades: Bed; vines: Bed; shade: Bed; wallShade: Bed }
 const build = async (scene: THREE.Scene): Promise<Beds> => {
-  const leaves = { value: await tiles() as THREE.Texture }, near = material(leaves, "shrub near", null, SWAP), far = material(leaves, "shrub far", SWAP, null), all = material(leaves, "shrub", null, null), simple = bush(3, 24, 0.17, 5, 2, 5), block = hedge(9, 0.17, 1);
+  const leaves = { value: await tiles() as THREE.Texture }, near = material(leaves, "shrub near", null, SWAP), far = material(leaves, "shrub far", SWAP, null), middle = material(leaves, "shrub middle", SWAP, AFAR), speck = material(leaves, "shrub speck", AFAR, null), all = material(leaves, "shrub", null, null), simple = bush(LOBES.slice(0, 3), 24, 0.17, 5, 2, 5), block = hedge(9, 0.17, 1);
   const dark = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.4, side: THREE.DoubleSide }), "shrub-shade", head, body.replace("vNormal = normalize(normalMatrix * vec3(normal.x * cs - normal.z * sn, normal.y, normal.x * sn + normal.z * cs));", ""), tail, { map_fragment: "diffuseColor.a = vPart > 1.5 && vPart < 2.5 ? 1.0 : leafAt().a;" }, { ...world, leaves });
   dark.defines = { FADE_IN: "vec2(-2.0, -1.0)", FADE_OUT: "vec2(1e6, 2e6)" };
   const hidden = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), seen = (room: number, g: THREE.BufferGeometry, m: THREE.Material) => new Bed(scene, room, [[g, m, null]], "seen", true), cast = (room: number, g: THREE.BufferGeometry) => new Bed(scene, room, [[g, hidden, dark]], "shadow", false);
-  return { near: seen(900, bush(5, 120, 0.11, 8, 4, 15), near), far: seen(9000, simple, far), wall: seen(400, hedge(64, 0.11, 5), near), wallFar: seen(2500, block, far), blades: seen(6000, tuft(), all), vines: seen(900, panel(), all), shade: cast(2600, simple), wallShade: cast(700, block) };
+  return { near: seen(900, bush(LOBES, 120, 0.11, 8, 4, 15), near), far: seen(4000, simple, middle), speck: seen(9000, bush(ROUND, 10, 0.27, 5, 2, 2), speck), wall: seen(400, hedge(64, 0.11, 5), near), wallFar: seen(2500, block, far), blades: seen(6000, tuft(), all), vines: seen(900, panel(), all), shade: cast(2600, simple), wallShade: cast(700, block) };
 };
 
 let beds: Beds | null = null, asked = false, last: { x: number; y: number; z: number; sx: number; sy: number; plots: Plot[] } = { x: 1e9, y: 1e9, z: 0, sx: 1e9, sy: 1e9, plots: [] };
@@ -185,14 +186,14 @@ export const tend = (scene: THREE.Scene, plots: Iterable<Plot | null>, shadow: {
   const eye = uni.uMe.value, close = [...plots, ...guests].filter((p): p is Plot => !!p && Math.hypot(p.x - eye.x, p.y - eye.y) < EDGE + 92), same = close.length === last.plots.length && close.every((p, k) => p === last.plots[k]);
   if (Math.hypot(eye.x - last.x, eye.y - last.y, eye.z - last.z) < STEP && Math.hypot(shadow.x - last.sx, shadow.y - last.sy) < 4 && same) return;
   last = { x: eye.x, y: eye.y, z: eye.z, sx: shadow.x, sy: shadow.y, plots: close };
-  const all = Object.values(beds) as Bed[], { near, far, wall, wallFar, blades, vines, shade, wallShade } = beds, CEDAR = at("cedar"), BOX = at("box"), PLUME = at("plume"), REED = at("reed"), CLIMBER = at("climber");
+  const all = Object.values(beds) as Bed[], { near, far, wall, wallFar, speck, blades, vines, shade, wallShade } = beds, CEDAR = at("cedar"), BOX = at("box"), PLUME = at("plume"), REED = at("reed"), CLIMBER = at("climber");
   for (const b of all) b.count = 0;
   for (const p of close) for (let k = 0; k < p.count; k += 1) {
     const s = k * ROW, r = p.rows, high = r[s + 3], d = Math.hypot(r[s] - eye.x, r[s + 1] - eye.y, r[s + 2] + high * 0.5 - eye.z);
     if (d > Math.min(EDGE, SEEN[0] + SEEN[1] * high) + STEP) continue;
     const kind = Math.floor(r[s + 6]) % 16, straight = kind === CEDAR || kind === BOX, put = (b: Bed) => { if (b.count < b.data.length / ROW) { b.data.set(r.subarray(s, s + ROW), b.count * ROW); b.count += 1; } };
     if (kind === PLUME || kind === REED) put(blades); else if (kind === CLIMBER) put(vines);
-    else { if (d < SWAP[2] + STEP) put(straight ? wall : near); if (d > SWAP[0] - STEP) put(straight ? wallFar : far); }
+    else { if (d < SWAP[2] + STEP) put(straight ? wall : near); if (d > SWAP[0] - STEP && (straight || d < AFAR[2] + STEP)) put(straight ? wallFar : far); if (!straight && d > AFAR[0] - STEP) put(speck); }
     if (d < CAST && kind !== CLIMBER && kind !== PLUME && kind !== REED && Math.hypot(r[s] - shadow.x, r[s + 1] - shadow.y) < shadow.r + 6) put(straight ? wallShade : shade);
   }
   for (const b of all) b.close();

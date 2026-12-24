@@ -19,7 +19,7 @@ volume.textures = volume.textures.map(() => own(Object.assign(new THREE.Data3DTe
 volume.scissorTest = true;
 export const stored = { land: land.texture, hidden: hidden.texture, volume: volume.textures };
 
-type Seen = Block & { street?: { pools?: THREE.Mesh } };
+type Seen = Block & { pools?: Float32Array };
 interface Slot { block: Seen; air: THREE.Texture; at: number; sunset: boolean; rounds: number; lit: string; bare: boolean }
 type Uniforms = Record<string, THREE.IUniform>;
 const common = { uLand: { value: land.texture }, uTall: { value: tall.texture }, uCorner: { value: new THREE.Vector2() }, uFrom: { value: new THREE.Vector2() }, uDream: { value: 0 }, uSun: { value: new THREE.Vector3(0, 0, 1) }, uNight, uSeason };
@@ -62,10 +62,10 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
     renderer.copyTextureToTexture(t, to, box, spot.set(a * size, b * size));
   };
   const soak = (s: Slot) => {
-    const { block } = s, [a, b] = slotOf(block.i, block.j), x = block.i * BLOCK, y = block.j * BLOCK, g = block.held.find((h) => h.from.material === wallMaterial)?.from.geometry.attributes, lamps = block.street?.pools instanceof THREE.InstancedMesh ? block.street.pools : null;
+    const { block } = s, [a, b] = slotOf(block.i, block.j), x = block.i * BLOCK, y = block.j * BLOCK, g = block.held.find((h) => h.from.material === wallMaterial)?.from.geometry.attributes;
     send(pieces.tall, tallOf(block.tops, x, y, block.grove), BLOCK, tall.texture, a, b);
     send(pieces.land, Uint16Array.from(landOf(block.ground, block.n), THREE.DataUtils.toHalfFloat), BLOCK / 2, land.texture, a, b);
-    who.image.data!.set(paintOf(x, y, g ? { at: g.position.array, who: g.who.array } : null, lamps?.instanceMatrix.array ?? null));
+    who.image.data!.set(paintOf(x, y, g ? { at: g.position.array, who: g.who.array } : null, block.pools ?? null));
     who.needsUpdate = true;
   };
   const colour = (s: Slot) => {

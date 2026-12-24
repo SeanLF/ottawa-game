@@ -17,7 +17,7 @@ import type { Plan } from "../design/roofplan";
 import { forgetRoofs, roofs } from "../design/roofs";
 import type { Buildings } from "../shell/buildings";
 import { ownerAt } from "../shell/owner";
-import { showStreet, street as furnish } from "../street";
+import { street as lanes } from "../street";
 import { pool, type Wet } from "../player/wet.ts";
 import { water } from "../water";
 import { groundMaterial } from "./look";
@@ -25,7 +25,7 @@ import { groundMaterial } from "./look";
 export interface Block {
   i: number; j: number; n: number; grain: number; kerb: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
   ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
-  drive: string; mask: string; things: Float32Array;
+  drive: string; mask: string; things: Float32Array; feet: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Plan | null; fronts: NonNullable<Fronted["fronts"]>;
   signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; gone?: boolean;
 }
@@ -35,11 +35,12 @@ export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" 
   tile.fine = size;
   image(`/air/${tile.i}/${tile.j}`, true, size === 1024 ? 0 : size).then((t) => { const old = tile.air.value; if (tile.gone || tile.fine > size) { t.dispose(); t.image.close(); return; } tile.air.value = t; tile.haveAir.value = 1; if (old !== blank) old.dispose(); }, () => {});
 };
-const BULK: Record<number, number> = { 0: 0.22, 1: 0.55, 2: 0.4, 3: 0.35, 6: 1.6, 7: 0, 11: 0.55 };
 const FINE = 255 / 32, COARSE = 255 / 16;
-interface Ways { scene: THREE.Scene; marks: { own: ReadonlySet<number>; thin: (trees: Float32Array, sort: Float32Array) => [Float32Array, Float32Array] }; kinds: Record<string, number>; books: Buildings }
+/** Added to the kind of a house that src/houses draws in Today: its plain walls stand in Solarpunk only. core.ts knows the same number. */
+const DREAMT = 4;
+interface Ways { scene: THREE.Scene; read: (own: number) => boolean; marks: { own: ReadonlySet<number>; thin: (trees: Float32Array, sort: Float32Array) => [Float32Array, Float32Array] }; kinds: Record<string, number>; books: Buildings }
 const bytes = (code: string) => Uint8Array.from(atob(code), (c) => c.charCodeAt(0));
-export const raise = async (i: number, j: number, { scene, marks, kinds, books }: Ways, was?: Block): Promise<Block> => {
+export const raise = async (i: number, j: number, { scene, marks, kinds, books, read }: Ways, was?: Block): Promise<Block> => {
   const d: Tile = await (await fetch(`/tile/${i}/${j}`)).json();
   const group = new THREE.Group(), plot = { i, j, grain: d.grain ?? 0, kerb: d.pave ? FINE : COARSE, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
   const look = books.look(d.own), skip = (own: number) => marks.own.has(own) || books.hidden(own), gone = new Set(d.own.flatMap((own, b) => (books.hidden(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
@@ -61,7 +62,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books }
       for (const [s, z] of [[from, z0 || deep], [to, z0 || deep], [to, z1], [from, z1]]) {
         at.push(ax + ((bx - ax) * s) / long, base, -(ay + ((by - ay) * s) / long));
         how.push(s, long, z1, z);
-        who.push(seed(b), kindOf(b) / 10, born, books.paint(d.own[b]));
+        who.push(seed(b), kindOf(b) / 10 + (read(d.own[b]) ? DREAMT : 0), born, books.paint(d.own[b]));
         mid.push(mm[0] / mm[2], mm[1] / mm[2]);
         foot.push(z0 ? -99 : F[k / 4], packed(F[k / 4 + 1], room, plan));
         normal.push((by - ay) / long, 0, (bx - ax) / long);
@@ -76,7 +77,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books }
     if (skip(d.own[b])) continue;
     ra.push(R[k + q * 2], R[k + 7], -R[k + q * 2 + 1]);
     rh.push(0, 1, R[k + 6], R[k + 6]);
-    rw.push(seed(b), 0, born, b);
+    rw.push(seed(b), read(d.own[b]) ? DREAMT : 0, born, b);
     rm.push(mids[b][0] / mids[b][2], mids[b][1] / mids[b][2]);
     rn.push(0, 1, 0);
   }
@@ -93,7 +94,6 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books }
   const { grove, low } = plants({ i, j, n, ground: G, group }, T, floats(d.bush ?? ""), born, G[0], maskMap.image, S, d.shrubs, d.scatter);
   const posts: Block["posts"] = [];
   for (let k = 0; k < T.length; k += 6) posts.push({ x: T[k], y: T[k + 1], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5, skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]) });
-  for (let k = 0; k < things.length; k += 7) { const r = BULK[things[k + 3]]; if (r) posts.push({ x: things[k], y: things[k + 1], r, dream: false }); }
   const walls = () => {
     const list: ReturnType<Block["fronts"]["walls"]> = [];
     for (let k = 0; k < W.length; k += 8) {
@@ -105,7 +105,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books }
   };
   let dreamt: Float32Array | null = null;
   const tile: Block = {
-    ...plot, n, own: d.own, group, grove, low, land, cap, held: [], posts, tracks, wet: pool(floats(d.pond ?? ""), floats(d.pondIndex ?? "")), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), drive: d.drive, mask: d.mask,
+    ...plot, n, own: d.own, group, grove, low, land, cap, held: [], posts, tracks, wet: pool(floats(d.pond ?? ""), floats(d.pondIndex ?? "")), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), drive: d.drive, mask: d.mask, feet: F,
     get edges() { return me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
     signs: signed, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], fine: 512, whole: W, look, fronts: { group: null, walls },
   };
@@ -113,7 +113,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books }
     const u = THREE.MathUtils.clamp((x - x0) / 2, 0, n - 1.001), v = THREE.MathUtils.clamp((y - y0) / 2, 0, n - 1.001), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * n + a;
     return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + n] * (1 - p) + G[o + n + 1] * p) * q;
   };
-  furnish(tile, things, tracks, floor);
+  lanes(tile, tracks, floor);
   const lines = paint(unpack(d.marks ?? ""), x0, y0, floor);
   if (lines) group.add(lines);
   water(group, d);
@@ -136,12 +136,11 @@ export const raze = (tile: Block, scene: THREE.Scene) => {
   if (tile.air.value !== blank) tile.air.value.dispose();
 };
 type At = (x: number, y: number) => boolean;
-export const tend = (tile: Block, far: number, me: { x: number; y: number }, { solid, covers, budget }: { solid: At; covers: At; budget: { left: number } }) => {
+export const tend = (tile: Block, far: number, me: { x: number; y: number }, { solid, covers, bare, budget }: { solid: At; covers: At; bare: At; budget: { left: number } }) => {
   if (far < 170 && tile.fine < 1024) aerial(tile, 1024);
   const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2];
   if (tile.land.geometry.index !== fine) tile.land.geometry.setIndex(fine);
   showPlants(tile, far);
-  showStreet(tile, me.x, me.y);
-  signs(tile, me.x, me.y, covers);
+  signs(tile, me.x, me.y, covers, bare);
   showFronts(tile, me.x, me.y, solid, budget);
 };
