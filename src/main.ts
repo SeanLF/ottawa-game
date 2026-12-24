@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gather } from "./batch";
 import { chrome } from "./chrome";
 import { type Block, raise, raze, SHARED, tend } from "./city/block";
@@ -205,6 +206,7 @@ const measure = (raw: number, now: number): void => {
   if (now > told) { told = now + 300; street = streetAt(roads, me.x, me.y); }
   Object.assign(document.body.dataset, { tiles: shown().length, calls: renderer.info.render.calls, tris: renderer.info.render.triangles });
 };
+MeshoptDecoder.useWorkers(2);
 city.grow();
 lifts(renderer);
 beat.start(renderer, (now) => {
@@ -214,6 +216,7 @@ beat.start(renderer, (now) => {
   before = now;
   uni.uT.value = (now - start) / 1000;
   drain(24, doors.room());
+  log.part("load");
   heaven.tick(uni.uT.value);
   day.shift(dt, now);
   const { snow, snowing, rain, bare } = day.air();

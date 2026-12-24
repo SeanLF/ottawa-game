@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import shoreRules from "./shore.json" with { type: "json" };
 import { benches, parse, raise, treads, wallOf } from "./shore.ts";
 import { heap, type Heap, type Node, sweep } from "./sweep.ts";
 
@@ -38,4 +39,8 @@ test("rows with the same run number make one piece", () => {
 });
 test("every kind of shore gives finite points", () => {
   for (const kind of ["wall", "steps", "reeds", "deck", "lilies"] as const) { const h = heap(); raise(h, { kind, sort: 1, ends: 3, nodes: line(5, 0.7) }); assert.ok([...h.at, ...h.up, ...h.look].every(Number.isFinite), kind); }
+});
+test("the winter level in a lock stays above the foot of its gates and walls, so nobody sees under them", () => {
+  const { below, winter } = shoreRules.gate;
+  assert.ok(winter < below && winter < shoreRules.wall.deep - 0.5);
 });
