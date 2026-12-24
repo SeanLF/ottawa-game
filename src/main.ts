@@ -6,6 +6,7 @@ import { chrome } from "./chrome";
 import { landmarks } from "./landmarks";
 import { plants, showPlants } from "./plants";
 import { sky } from "./sky";
+import { showStreet, street as furnish } from "./street";
 
 const canvas = document.querySelector("#view");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -99,13 +100,17 @@ const plant = async (i, j) => {
   maskMap.needsUpdate = true;
   tile.group.add(mesh(ga, gi, {}, groundMaterial(tile, maskMap), null, false));
   plants(tile, T, floats(d.bush ?? ""), born, G[0]);
+  furnish(tile, floats(d.things ?? ""), floats(d.paths ?? ""), (x, y) => {
+    const u = THREE.MathUtils.clamp((x - x0) / 2, 0, n - 1.001), v = THREE.MathUtils.clamp((y - y0) / 2, 0, n - 1.001), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * n + a;
+    return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + n] * (1 - p) + G[o + n + 1] * p) * q;
+  });
   scene.add(tile.group);
   image(`/air/${i}/${j}`, true).then((t) => { tile.air.value = t; tile.haveAir.value = 1; }, () => {});
   return tile;
 };
 const drop = (key, tile) => {
   scene.remove(tile.group);
-  tile.group.traverse((o) => { if (o.geometry && !tile.trees.includes(o)) o.geometry.dispose(); });
+  tile.group.traverse((o) => { if (o.geometry && !o.isInstancedMesh && !tile.trees.includes(o)) o.geometry.dispose(); });
   if (tile.air.value !== blank) tile.air.value.dispose();
   tiles.delete(key);
 };
@@ -289,7 +294,7 @@ renderer.setAnimationLoop((now) => {
     for (const [k, t] of tiles) {
       const far = Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y);
       if (far > FORGET) drop(k, t);
-      else showPlants(t, far);
+      else { showPlants(t, far); showStreet(t, me.x, me.y); }
     }
   }
   renderer.render(scene, camera);
