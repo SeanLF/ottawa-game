@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { image, me, sunWay, uni } from "./core";
-import { chillOf, CLOTH, coated, CUTS, FITTED, HIDDEN, rowOf, type Wear, wearOf, WORN } from "./people/clothes";
+import { chillOf, CLOTH, coated, CUTS, FITTED, HIDDEN, indoors, rowOf, type Wear, wearOf, WORN } from "./people/clothes";
 import type { Rows } from "./people/motion";
 import { skies } from "./skies";
 import { world } from "./world";
@@ -48,7 +48,7 @@ const plain = ({ scene: root }: { scene: THREE.Group }): THREE.BufferGeometry =>
   });
   return out;
 };
-const bodies = (scene: THREE.Scene, own: Kind[], seats: Seats, coats: Coats, moves: Moves) => {
+const bodies = (scene: THREE.Scene, own: Kind[], seats: Seats, coats: Coats, moves: Moves, roofed: boolean) => {
   const riding = Math.max(...Object.values(seats.rows).flatMap((r) => Object.values(r).map(([first, count]) => first + count))), list = own.map((k) => ({ ...k, acts: { ...k.acts, ...Object.fromEntries(Object.entries(moves.acts).map(([name, [first, ...rest]]) => [name, [k.frames + riding + first, ...rest] as Kind["acts"][string]])) } }));
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), looks = list.map(() => null as Look | null), rows = list.map((k) => rowOf(k.id)), shapes = new Map<string, Promise<THREE.BufferGeometry>>(), worn = new Map<number, Wear>();
   const shape = (id: string, coat: boolean, level: string) => { const file = `/models/folk/${id}${coat ? "-coat" : ""}-${level}.glb`, made = shapes.get(file) ?? loader.loadAsync(file).then(plain); shapes.set(file, made); return made; };
@@ -65,11 +65,12 @@ const bodies = (scene: THREE.Scene, own: Kind[], seats: Seats, coats: Coats, mov
     return made;
   };
   let cold = 0, asked = "";
+  const warm = (k: number): boolean => coated(rows[k], cold) && !(roofed && k % 2);
   const change = async (k: number): Promise<void> => {
-    const look = looks[k], coat = coated(rows[k], cold);
+    const look = looks[k], coat = warm(k);
     if (!look || look.coat === coat) return;
     const [close, away] = await Promise.all(["near", "far"].map((level) => shape(list[k].id, coat, level)));
-    if (coat !== coated(rows[k], cold)) return;
+    if (coat !== warm(k)) return;
     look.coat = coat;
     for (const [m, g] of [[look.near, close], [look.far, away], [look.shade, away]] as const) { for (const name of ["position", "normal", "uv", "joints", "shares", "garb", "puff"]) m.geometry.setAttribute(name, g.getAttribute(name)); m.geometry.setIndex(g.getIndex()); }
   };
@@ -82,7 +83,7 @@ const bodies = (scene: THREE.Scene, own: Kind[], seats: Seats, coats: Coats, mov
     list.forEach((kind, k) => { change(k).catch((e) => { console.warn("no clothes", kind.id, String(e)); }); });
   };
   const dressed = async (kind: Kind, k: number) => {
-    const coat = coated(rows[k], cold), [map, table, close, away] = await Promise.all([image(`/models/folk/${kind.id}.webp`, true, 0, false) as Promise<THREE.Texture>, motions(kind), shape(kind.id, coat, "near"), shape(kind.id, coat, "far")]);
+    const coat = warm(k), [map, table, close, away] = await Promise.all([image(`/models/folk/${kind.id}.webp`, true, 0, false) as Promise<THREE.Texture>, motions(kind), shape(kind.id, coat, "near"), shape(kind.id, coat, "far")]);
     const skull = new THREE.Vector3(...(coats[kind.id]?.skull ?? [0, 1.65, 0])), cut = CUTS.indexOf(rows[k].cut as (typeof CUTS)[number]);
     const body = dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), table, false, skull, cut), dark = dress(new THREE.ShadowMaterial({ color: 0x0b1420, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }), table, true, skull, cut);
     const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
@@ -108,7 +109,7 @@ const bodies = (scene: THREE.Scene, own: Kind[], seats: Seats, coats: Coats, mov
     weather();
     for (const l of looks) if (l) for (const m of [l.near, l.far, l.shade]) { m.count = 0; m.visible = false; }
   };
-  const wear = (kind: number, seed: number): Wear => { const key = kind * 4096 + (seed & 4095), known = worn.get(key) ?? wearOf(rows[kind], cold, key); worn.set(key, known); return known; };
+  const wear = (kind: number, seed: number): Wear => { const key = kind * 4096 + (seed & 4095), known = worn.get(key) ?? (roofed ? indoors(wearOf(rows[kind], cold, key), key) : wearOf(rows[kind], cold, key)); worn.set(key, known); return known; };
   const set = (kind: number, x: number, y: number, at4: THREE.Matrix4, act: ArrayLike<number>, seed = 0, helmet = false) => {
     const look = looks[kind], ex = x - me.x, ey = y - me.y, far = Math.hypot(ex, ey);
     if (!look || (far > 6 && (ex * Math.cos(me.look) + ey * Math.sin(me.look)) / far < 0.25)) return;
@@ -119,8 +120,8 @@ const bodies = (scene: THREE.Scene, own: Kind[], seats: Seats, coats: Coats, mov
 };
 export type Company = ReturnType<typeof bodies>;
 const known = new WeakMap<THREE.Scene, Promise<Company>>(), json = <T,>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
-export const company = (scene: THREE.Scene): Promise<Company> => {
-  const made = known.get(scene) ?? Promise.all([json<Kind[]>("/models/folk/index.json"), json<Seats>("/models/folk/seats.json"), json<Coats>("/models/folk/coats.json"), json<Moves>("/models/folk/moves.json")]).then((all) => bodies(scene, ...all));
+export const company = (scene: THREE.Scene, roofed = false): Promise<Company> => {
+  const made = known.get(scene) ?? Promise.all([json<Kind[]>("/models/folk/index.json"), json<Seats>("/models/folk/seats.json"), json<Coats>("/models/folk/coats.json"), json<Moves>("/models/folk/moves.json")]).then((all) => bodies(scene, ...all, roofed));
   known.set(scene, made);
   return made;
 };

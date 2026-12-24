@@ -17,15 +17,15 @@ vec3 glowAt(vec3 at, vec3 n) {
 /** The light of the halls, painted once per floor: pools under the lamps, light from the shop windows, daylight under the skylights, darker edges. */
 export const glow = (plan: Plan) => {
   const xs = plan.outline.flat().map((p) => p[0]), ys = plan.outline.flat().map((p) => p[1]), x0 = Math.min(...xs) - 6, y0 = Math.min(...ys) - 6, wide = Math.max(Math.max(...xs) - x0, Math.max(...ys) - y0) + 6, px = SIDE / wide, floors = plan.stories.map((s) => s.floor);
-  const data = new Uint8Array(SIDE * SIDE * 4 * plan.stories.length).fill(110), map = new THREE.DataArrayTexture(data, SIDE, SIDE, plan.stories.length), done = new WeakSet<THREE.Material>();
-  Object.assign(map, { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, needsUpdate: true });
-  const uniforms = { uGlow: { value: map }, uGlowBox: { value: new THREE.Vector4(x0, y0, wide, wide) }, uGlowRise: { value: new THREE.Vector2((floors[1] ?? 1e6) - 0.3, (floors[2] ?? 1e6) - 0.3) }, uGlowDay: { value: new THREE.Color(0.8, 0.88, 1) } };
+  const fresh = () => { const t = new THREE.DataArrayTexture(new Uint8Array(SIDE * SIDE * 4 * plan.stories.length).fill(110), SIDE, SIDE, plan.stories.length); Object.assign(t, { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, needsUpdate: true }); return t; }, blank = fresh(), done = new WeakSet<THREE.Material>();
+  const uniforms = { uGlow: { value: blank }, uGlowBox: { value: new THREE.Vector4(x0, y0, wide, wide) }, uGlowRise: { value: new THREE.Vector2((floors[1] ?? 1e6) - 0.3, (floors[2] ?? 1e6) - 0.3) }, uGlowDay: { value: new THREE.Color(0.8, 0.88, 1) } };
   const canvas = () => { const c = document.createElement("canvas"); c.width = c.height = SIDE; const g = c.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D; g.setTransform(px, 0, 0, px, -x0 * px, -y0 * px); g.lineCap = "round"; g.lineJoin = "round"; return g; };
   const shape = (g: CanvasRenderingContext2D, plates: Plate[]) => { g.beginPath(); for (const p of plates) for (const r of [p.outer, ...p.holes]) { r.forEach(([x, y], k) => { if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); } };
   const lines = (g: CanvasRenderingContext2D, all: Segment[]) => { g.beginPath(); for (const [ax, ay, bx, by] of all) { g.moveTo(ax, ay); g.lineTo(bx, by); } };
   const pool = (g: CanvasRenderingContext2D, [x, y]: Point, r: number, t: Tint, a: number) => { const s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, css(t, a)); s.addColorStop(0.45, css(t, a * 0.55)); s.addColorStop(1, css(t, 0)); g.fillStyle = s; g.fillRect(x - r, y - r, r * 2, r * 2); };
   const soft = (g: CanvasRenderingContext2D, widths: number[], t: Tint, a: number) => { g.strokeStyle = css(t, a); for (const w of widths) { g.lineWidth = w; g.stroke(); } };
-  const paint = function* (style: Style, ceilings: Map<number, Ceiling>): Work {
+  const paint = function* (plan: Plan, style: Style, ceilings: Map<number, Ceiling>, ready: (map: THREE.DataArrayTexture) => void): Work {
+    const map = fresh(), data = map.image.data as Uint8Array;
     const lit = canvas(), sun = canvas(), white: Tint = [1, 1, 1], black: Tint = [0, 0, 0], top = Math.max(...plan.stories.map((s) => s.level));
     for (const [layer, s] of plan.stories.entries()) {
       for (const [g, v] of [[lit, style.hall.lamp.map((c) => c * style.hall.base) as Tint], [sun, black]] as const) { g.globalCompositeOperation = "source-over"; g.fillStyle = css(v, 1); g.fillRect(x0, y0, wide, wide); g.globalCompositeOperation = "lighter"; }
@@ -53,7 +53,7 @@ export const glow = (plan: Plan) => {
       for (const d of plan.doors) if (d.level === s.level) pool(sun, d.at, 13, white, 0.55);
       const above = plan.stories.find((o) => o.level === Math.min(top, s.level + 1));
       shape(sun, above?.holes ?? []);
-      sun.fillStyle = css(white, 0.36 - 0.05 * (top - s.level));
+      sun.fillStyle = css(white, style.hall.sun - 0.05 * (top - s.level));
       sun.fill("evenodd");
       soft(sun, [9, 6, 3.5, 1.5], white, 0.05);
       for (const g of [lit, sun]) {
@@ -71,6 +71,7 @@ export const glow = (plan: Plan) => {
       yield "frame";
     }
     map.needsUpdate = true;
+    ready(map);
     yield "frame";
   };
   const dress = (m: THREE.Material): void => {
@@ -84,6 +85,6 @@ export const glow = (plan: Plan) => {
       shader.fragmentShader = shader.fragmentShader.replace("void main() {", `${read}\nvoid main() {`).replace("#include <aomap_fragment>", "#include <aomap_fragment>\nvec3 pool1 = glowAt(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix)); reflectedLight.directDiffuse *= pool1; reflectedLight.indirectDiffuse *= pool1; reflectedLight.directSpecular *= pool1; reflectedLight.indirectSpecular *= pool1;");
     };
   };
-  return { paint, dress, map, day: uniforms.uGlowDay.value };
+  return { paint, dress, show: (map: THREE.DataArrayTexture | null) => { uniforms.uGlow.value = map ?? blank; }, day: uniforms.uGlowDay.value };
 };
 export type Glow = ReturnType<typeof glow>;

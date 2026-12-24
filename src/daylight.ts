@@ -1,4 +1,4 @@
-import { type Light, light } from "./light";
+import { type Light, light, veil } from "./light";
 import { uNight, uSeason, uWet } from "./season";
 import { edition } from "./shell/tables";
 import { skies } from "./skies";
@@ -11,10 +11,10 @@ interface Sky { apply: (l: Light, milky: number, cloud: number) => void; reflect
 type Loose = Record<string, number | number[]>;
 export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
   const aimed = () => { const { month, hour } = world.get(), air = skies(); return { air, sun: light(month, hour, air.snow), key: `${edition.now} ${month} ${hour} ${NAMES.map((n) => air[n]).join(" ")}` }; };
-  let { air: goal, sun: glow } = aimed(), air: Weather = { ...goal }, mirrored = -1e9, settled = false, lit = "";
+  let { air: goal, sun: glow } = aimed(), air: Weather = { ...goal }, mirrored = -1e9, settled = false, lit = "", drawn = glow;
   return {
     air: (): Weather => air,
-    light: () => glow,
+    light: () => drawn,
     shift: (dt: number, now: number): void => {
       const { air: next, sun: aim, key } = aimed(), k = still ? 1 : 1 - Math.exp(-dt * QUICK);
       if (settled && lit === key) return;
@@ -28,7 +28,9 @@ export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
       Object.assign(uSeason.value, { x: air.snow, y: air.autumn, z: air.spring, w: air.bare });
       uWet.value = Math.min(1, air.rain * 2 + air.snow * (1 - air.snow) * THIN);
       uNight.value = glow.night;
-      apply(glow, Math.max(air.snowing, air.mist, air.rain * 0.7), air.cloud);
+      const milky = Math.max(air.snowing, air.mist, air.rain * 0.7);
+      drawn = veil(glow, milky, air.cloud);
+      apply(drawn, milky, air.cloud);
       settled = gap < 0.004;
       lit = key;
       if (settled || now - mirrored > MIRROR) { mirrored = now; reflect(); }
