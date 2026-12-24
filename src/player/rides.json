@@ -1,5 +1,5 @@
 {
-  "walk": { "kind": "feet", "cruise": 4.2, "hurry": 7.5, "gain": 7, "ease": 9, "turn": 10, "hop": 1.2, "wide": 0.45, "long": 0, "crowd": 0, "hover": 0, "follow": 9, "wet": false, "back": 1 },
-  "bike": { "kind": "wheels", "cruise": 6.6, "hurry": 10.5, "push": 2.6, "brake": 5.5, "roll": 0.18, "drag": 0.0045, "lean": 0.36, "settle": 5, "tight": 2.4, "pivot": 1.5, "grip": 18, "keep": 0.9, "slope": 0.75, "hop": 0.3, "wide": 0.45, "long": 0.75, "crowd": 1.1, "hover": 0, "follow": 16, "wet": false, "back": 1.3 },
-  "board": { "kind": "wheels", "cruise": 9.5, "hurry": 15, "push": 4.2, "brake": 7, "roll": 0.1, "drag": 0.003, "lean": 0.55, "settle": 3.6, "tight": 1.6, "pivot": 2.2, "grip": 2.4, "keep": 0.94, "slope": 0.55, "hop": 0.9, "wide": 0.45, "long": 0.55, "crowd": 1.3, "hover": 0.34, "follow": 6, "wet": true, "back": 1.6 }
+  "walk": {"kind": "feet", "cruise": 5, "hurry": 12, "gain": 7, "ease": 9, "turn": 10, "hop": 1.2, "wide": 0.45, "long": 0, "crowd": 0, "hover": 0, "follow": 9, "wet": false, "back": 1, "build": 4},
+  "bike": {"kind": "wheels", "cruise": 9, "hurry": 16, "push": 4.6, "brake": 7.5, "roll": 0.3, "drag": 0.002, "lean": 0.36, "settle": 5, "tight": 2.4, "pivot": 1.5, "grip": 18, "keep": 0.9, "slope": 1.0, "hop": 0.3, "wide": 0.45, "long": 0.75, "crowd": 1.1, "hover": 0, "follow": 16, "wet": false, "back": 1.3, "carve": 1.35},
+  "board": {"kind": "wheels", "cruise": 14, "hurry": 25, "push": 8, "brake": 11, "roll": 0.15, "drag": 0.0012, "lean": 0.6, "settle": 3.6, "tight": 1.6, "pivot": 2.2, "grip": 2.4, "keep": 0.94, "slope": 0.8, "hop": 0.9, "wide": 0.45, "long": 0.55, "crowd": 1.3, "hover": 0.34, "follow": 6, "wet": true, "back": 1.6, "carve": 1.8}
 }

@@ -2,7 +2,7 @@ import type { WebGLRenderer } from "three";
 import { StatsProfiler } from "stats-gl";
 import { live, say, see, show, type StatsSize } from "./chrome/view";
 
-export interface Facts { blocks: number; growing: number; built: number; fronts: number; x: number; y: number; height: number; speed: number; scale: number }
+export interface Facts { blocks: number; growing: number; built: number; fronts: number; x: number; y: number; height: number; speed: number; scale: number; finished: number | null }
 interface Now extends Facts { fps: number; cpu: number; worst: number; wide: number; high: number; triangles: number; calls: number; shapes: number; textures: number }
 const SIZES: StatsSize[] = ["off", "small", "large"], SPAN = 180, SLOW = 1000 / 30;
 const whole = new Intl.NumberFormat("en"), short = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
@@ -42,7 +42,7 @@ export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
   };
   const tell = () => {
     const { fps, cpu } = core.getData(), { render, memory } = renderer.info, sorted = Float32Array.from(frames).filter((v) => v > 0).sort();
-    const now: Now = { ...facts(), fps, cpu, worst: sorted[Math.floor(sorted.length * 0.99)] ?? 0, wide: renderer.domElement.width, high: renderer.domElement.height, triangles: render.triangles, calls: render.calls, shapes: memory.geometries, textures: memory.textures };
+    const own = facts(), now: Now = { ...own, fps: own.finished ?? fps, cpu, worst: sorted[Math.floor(sorted.length * 0.99)] ?? 0, wide: renderer.domElement.width, high: renderer.domElement.height, triangles: render.triangles, calls: render.calls, shapes: memory.geometries, textures: memory.textures };
     for (const r of readings) if (live.has(r.name)) say(r.name, r.of(now));
   };
   return {

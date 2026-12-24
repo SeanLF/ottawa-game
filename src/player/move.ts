@@ -12,6 +12,7 @@ export const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const share = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
 
 export const steps = (dt: number, speed: number, most = 0.3): number => Math.max(1, Math.ceil(dt / STEP - 1e-3), Math.ceil(speed * dt / most));
+export const build = (row: Feet, pace: number, hurry: boolean, dt: number): number => hurry ? Math.min(row.hurry, Math.max(row.cruise, pace) + row.build * dt) : Math.max(row.cruise, pace - row.ease * dt);
 export const walk = (row: Feet, m: Motion, w: Wish, pace: number, free: boolean, dt: number): void => {
   const long = Math.hypot(w.ahead, w.side), top = long > 1 ? pace / long : pace, c = Math.cos(w.look), s = Math.sin(w.look), gx = (c * w.ahead + s * w.side) * top, gy = (s * w.ahead - c * w.side) * top;
   const k = share(long > 0.01 ? row.gain : row.ease, dt);
@@ -34,7 +35,7 @@ export const roll = (row: Wheels, m: Motion, w: Wish, lie: Lie, dt: number): voi
   if (Math.abs(v) < 0.05 && w.go <= 0 && w.brake <= 0 && Math.abs(lie.slope) < 0.04) v = 0;
   const fast = Math.abs(v);
   m.lean += (w.side * row.lean * Math.min(1, fast / 4) - m.lean) * share(row.settle, dt);
-  const bend = Math.max(-fast / row.tight, Math.min(fast / row.tight, G * Math.tan(m.lean) / Math.max(fast, 0.8))), spin = w.side * row.pivot * Math.max(0, 1 - fast / 1.5) + bend * Math.sign(v || 1);
+  const bend = Math.max(-fast / row.tight, Math.min(fast / row.tight, G * row.carve * Math.tan(m.lean) / Math.max(fast, 0.8))), spin = w.side * row.pivot * Math.max(0, 1 - fast / 1.5) + bend * Math.sign(v || 1);
   m.face = wrap(m.face - spin * dt);
   const slip = side * Math.exp(-row.grip * dt), nc = Math.cos(m.face), ns = Math.sin(m.face), turned = -spin * dt, held = slip - v * Math.sin(turned) * Math.exp(-row.grip * dt), ahead = Math.sign(v) * Math.sqrt(Math.max(0, v * v + Math.max(0, side * side - held * held) * row.keep * (Math.abs(side) > 0.05 ? 1 : 0)));
   m.vx = nc * ahead - ns * held;
