@@ -20,12 +20,12 @@ export interface World {
 export const chrome = (world: World) => {
   const { me } = world, trips = travel(world), chart = miniMap(world, trips), root = document.querySelector("#ui");
   if (!root) throw new Error("no #ui");
-  const deeds: Deeds = { sheet: (open) => { show("sheet", open); input.layer("sheet", open); }, north: () => trips.turnTo(Math.PI / 2 - northOffset) };
+  const deeds: Deeds = { sheet: (name) => { show("sheet", name); input.layer("sheet", name === "help"); input.layer("world", name === "world"); }, north: () => trips.turnTo(Math.PI / 2 - northOffset) };
   let marks: Landmark[] = [];
   landmarks.then((l) => { marks = l; });
   input.on("swap", world.turn);
-  input.on("help", () => deeds.sheet(!see("sheet")));
-  input.on("close", () => { if (see("sheet")) deeds.sheet(false); else chart.close(); });
+  for (const name of ["help", "world"] as const) input.on(name, () => deeds.sheet(see("sheet") === name ? "none" : name));
+  input.on("close", () => { if (see("sheet") !== "none") deeds.sheet("none"); else if (see("finding")) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); } else chart.close(); });
   show("dream", me.dream);
   show("hint", localStorage.getItem("hint") !== "seen");
   createRoot(root).render(<Overlay world={world} chart={chart} deeds={deeds} />);

@@ -88,7 +88,7 @@ export const miniMap = (world: World, travel: Travel) => {
     visit(spotOn(world, photos.near(x, y, 25) ?? { x, y }));
   });
   const step = (dt: number) => {
-    const [ax, ay] = input.pan;
+    const [ax, ay] = input.stick("pan");
     if (ax || ay) { watch("hold"); map.panBy([ax * 620 * dt, -ay * 620 * dt], { animate: false }); }
     if (pl !== me.look) { pl = me.look; mark.setRotation(90 - (me.look + northOffset) * 180 / Math.PI); }
     const at = toLngLat(me.x, me.y);

@@ -22,7 +22,7 @@ const caps: Record<string, string> = { ArrowLeft: "←", ArrowUp: "↑", ArrowDo
 export const cap = (k: string) => caps[keyName(k)] ?? keyName(k).replace(/^Key/, "");
 export const Cue = ({ action, className }: { action: string; className?: string }) => {
   const device = useView("device"), k = useView("keys").find((c) => c.action === action)?.gamepad[0];
-  return device === "pad" && k ? <PadGlyph k={k} className={className} /> : null;
+  return device === "pad" && k && isPadKey(k) ? <PadGlyph k={k} className={className} /> : null;
 };
 export const Keys = ({ action, className }: { action: string; className?: string }) => {
   const device = useView("device"), k = useView("keys").find((c) => c.action === action)?.keyboard[0];
