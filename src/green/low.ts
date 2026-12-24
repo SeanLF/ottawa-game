@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CELL, HALF, image, patch, uni } from "../core";
 import { LOW, type Low } from "./kinds";
 import { drawnAt, seat, steep } from "./ground";
+import { sheets } from "./sheets";
 import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
 
 const CLOSE = [12, 13.5, 15], HALF_CARD = 0.74, SOD = 15, CLEAR = 0.85, ALONE = 60, STEP = 0.42;
@@ -62,8 +63,14 @@ vec3 paint(vec3 c) {
   else if (vKind > 2.5) { petal = smoothstep(0.10, 0.28, c.r - c.g); hue = vHue < 0.42 ? vec3(1.0, 0.95, 0.86) : vHue < 0.72 ? vec3(1.0, 0.66, 0.10) : vec3(1.0, 0.44, 0.16); }
   else stale = 0.8 * smoothstep(0.0, 0.05, c.r - c.g);
   float l = dot(c, vec3(0.3, 0.6, 0.1)); vec3 leaf = mix(c, vec3(0.78, 1.16, 0.34) * l, 0.35 + 0.65 * stale) * mix(vec3(0.82, 0.96, 0.84), vec3(1.22, 1.10, 0.80), vTone) * 1.3;
-  leaf = mix(leaf, l * vec3(1.15, 1.6, 0.42), uSeason.z * 0.6); float dry = clamp(max(uSeason.y * 1.3 - vTone * 0.4, uSeason.w), 0.0, 1.0); leaf = mix(leaf, l * (vKind < 0.5 ? vec3(1.8, 1.05, 0.42) : vec3(1.9, 1.5, 0.70)), dry * 0.85);
-  vec3 done = mix(leaf, hue * max(c.r, c.b) * 1.05, petal * (1.0 - 0.9 * dry)); dust(done, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.9, vOpen, vec2(vHue * 90.0, vOpen * 9.0)); return done;
+  leaf = mix(leaf, l * vec3(1.15, 1.6, 0.42), uSeason.z * 0.6); 
+#ifdef TURF
+  float dry = clamp(uGarden.x * 1.25 - vTone * 0.25, 0.0, 1.0);
+#else
+  float dry = clamp(max(uSeason.y * 1.3 - vTone * 0.4, uGarden.y), 0.0, 1.0); if (vKind > 2.5 && vKind < 3.5 && petal * dry > 0.35) discard;
+#endif
+  leaf = mix(leaf, l * (vKind < 0.5 ? vec3(1.8, 1.05, 0.42) : vec3(1.9, 1.5, 0.70)), dry * 0.85);
+  vec3 done = mix(leaf, mix(hue * max(c.r, c.b) * 1.05, vec3(0.20, 0.125, 0.07) * (0.5 + 2.0 * l), dry), petal); dust(done, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.9, vOpen, vec2(vHue * 90.0, vOpen * 9.0)); return done;
 }`;
 const keep = "diffuseColor.a *= 1.0; if (kept() < 0.5) discard;";
 const clear = (at: string, size: string) => `vec2 tx = ${at} * ${size}, ddx = dFdx(tx), ddy = dFdy(tx); diffuseColor.a *= 1.0 + 0.24 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy))));`;
@@ -107,11 +114,8 @@ export const free = ({ geometry }: THREE.Mesh) => { for (const name of Object.ke
 
 let beds: Bed[] | null = null, asked = false;
 const build = async (scene: THREE.Scene) => {
-  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), sheets = await Promise.all(LOW.map(async (k) => { const r = await fetch(`/low/${k}-cards.webp`); if (!r.ok) throw new Error(`${k} cards ${r.status}`); return createImageBitmap(await r.blob(), { premultiplyAlpha: "none" }); })), { width: w, height: h } = sheets[0], data = new Uint8Array(w * h * 4 * LOW.length), c = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true })!;
-  for (const [k, i] of sheets.entries()) { c.clearRect(0, 0, w, h); c.drawImage(i, 0, 0); data.set(c.getImageData(0, 0, w, h).data, k * w * h * 4); i.close(); await new Promise((ok) => setTimeout(ok)); }
-  const all = new THREE.DataArrayTexture(data, w, h, LOW.length);
-  Object.assign(all, { format: THREE.RGBAFormat, colorSpace: THREE.SRGBColorSpace, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
-  cards.cards.value = all;
+  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  cards.cards.value = await sheets({ size: 1024, tall: 512, pages: LOW.map((k) => ({ file: `/low/${k}-cards.webp` })) }, { colorSpace: THREE.SRGBColorSpace });
   const pages = await Promise.all(LOW.map((kind) => image(`/low/${kind}-page.webp`, true, 0, false)));
   return Promise.all([...LOW, "turf"].map(async (kind, k) => {
     const thing = await gltf.loadAsync(`/low/${kind}.glb`), turf = kind === "turf", m = patch(new THREE.MeshLambertMaterial({ map: pages[turf ? LOW.indexOf("meadow") : k], side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), turf ? "low-turf" : "low-near", `${head} attribute vec3 color;`, `${stand} vOpen = color.r; ${turf ? short : ""} ${wind("color.g * tree.w")} ${settle}`, tail, {
@@ -119,7 +123,7 @@ const build = async (scene: THREE.Scene) => {
       normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;",
       lights_fragment_begin: shine("1.0"),
     }, world);
-    m.defines = { ...m.defines, ...range(null, turf ? null : CLOSE) };
+    m.defines = { ...m.defines, ...(turf ? { TURF: 1 } : {}), ...range(null, turf ? null : CLOSE) };
     return new Bed(scene, turf ? 2600 : 700, [[plain(thing.scene.getObjectByName("near") as THREE.Mesh), m, null]], "seen", true);
   }));
 };

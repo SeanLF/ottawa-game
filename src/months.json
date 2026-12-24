@@ -1,14 +1,14 @@
 [
-  { "name": "January", "season": "winter", "snow": 1, "autumn": 0, "spring": 0, "bare": 1, "snowing": 0.8, "rain": 0, "cloud": 0.1, "mist": 0 },
-  { "name": "February", "season": "winter", "snow": 1, "autumn": 0, "spring": 0, "bare": 1, "snowing": 0.5, "rain": 0, "cloud": 0, "mist": 0 },
-  { "name": "March", "season": "winter", "snow": 0.62, "autumn": 0, "spring": 0, "bare": 1, "snowing": 0.1, "rain": 0, "cloud": 0.2, "mist": 0 },
-  { "name": "April", "season": "spring", "snow": 0.08, "autumn": 0, "spring": 0.45, "bare": 1, "snowing": 0, "rain": 0.25, "cloud": 0.6, "mist": 0 },
-  { "name": "May", "season": "spring", "snow": 0, "autumn": 0, "spring": 1, "bare": 0, "snowing": 0, "rain": 0, "cloud": 0, "mist": 0 },
-  { "name": "June", "season": "summer", "snow": 0, "autumn": 0, "spring": 0.25, "bare": 0, "snowing": 0, "rain": 0, "cloud": 0, "mist": 0 },
-  { "name": "July", "season": "summer", "snow": 0, "autumn": 0, "spring": 0, "bare": 0, "snowing": 0, "rain": 0, "cloud": 0, "mist": 0 },
-  { "name": "August", "season": "summer", "snow": 0, "autumn": 0, "spring": 0, "bare": 0, "snowing": 0, "rain": 0, "cloud": 0.1, "mist": 0 },
-  { "name": "September", "season": "autumn", "snow": 0, "autumn": 0.35, "spring": 0, "bare": 0, "snowing": 0, "rain": 0, "cloud": 0, "mist": 0 },
-  { "name": "October", "season": "autumn", "snow": 0, "autumn": 1, "spring": 0, "bare": 0.1, "snowing": 0, "rain": 0, "cloud": 0.1, "mist": 0 },
-  { "name": "November", "season": "autumn", "snow": 0.04, "autumn": 0.5, "spring": 0, "bare": 1, "snowing": 0, "rain": 0.3, "cloud": 0.85, "mist": 0.4 },
-  { "name": "December", "season": "winter", "snow": 0.85, "autumn": 0, "spring": 0, "bare": 1, "snowing": 0.7, "rain": 0, "cloud": 0.3, "mist": 0 }
+  { "name": "January", "season": "winter", "snow": 1, "autumn": 0, "spring": 0, "bare": 1, "lawn": 1, "beds": 1, "boxes": 1, "vines": 1, "snowing": 0.8, "rain": 0, "cloud": 0.1, "mist": 0 },
+  { "name": "February", "season": "winter", "snow": 1, "autumn": 0, "spring": 0, "bare": 1, "lawn": 1, "beds": 1, "boxes": 1, "vines": 1, "snowing": 0.5, "rain": 0, "cloud": 0, "mist": 0 },
+  { "name": "March", "season": "winter", "snow": 0.62, "autumn": 0, "spring": 0, "bare": 1, "lawn": 1, "beds": 1, "boxes": 1, "vines": 1, "snowing": 0.1, "rain": 0, "cloud": 0.2, "mist": 0 },
+  { "name": "April", "season": "spring", "snow": 0.08, "autumn": 0, "spring": 0.45, "bare": 1, "lawn": 0.65, "beds": 1, "boxes": 1, "vines": 1, "snowing": 0, "rain": 0.25, "cloud": 0.6, "mist": 0 },
+  { "name": "May", "season": "spring", "snow": 0, "autumn": 0, "spring": 1, "bare": 0, "lawn": 0, "beds": 0.15, "boxes": 0, "vines": 0, "snowing": 0, "rain": 0, "cloud": 0, "mist": 0 },
+  { "name": "June", "season": "summer", "snow": 0, "autumn": 0, "spring": 0.25, "bare": 0, "lawn": 0, "beds": 0, "boxes": 0, "vines": 0, "snowing": 0, "rain": 0, "cloud": 0, "mist": 0 },
+  { "name": "July", "season": "summer", "snow": 0, "autumn": 0, "spring": 0, "bare": 0, "lawn": 0, "beds": 0, "boxes": 0, "vines": 0, "snowing": 0, "rain": 0, "cloud": 0, "mist": 0 },
+  { "name": "August", "season": "summer", "snow": 0, "autumn": 0, "spring": 0, "bare": 0, "lawn": 0.1, "beds": 0, "boxes": 0, "vines": 0, "snowing": 0, "rain": 0, "cloud": 0.1, "mist": 0 },
+  { "name": "September", "season": "autumn", "snow": 0, "autumn": 0.35, "spring": 0, "bare": 0, "lawn": 0.05, "beds": 0.15, "boxes": 0, "vines": 0, "snowing": 0, "rain": 0, "cloud": 0, "mist": 0 },
+  { "name": "October", "season": "autumn", "snow": 0, "autumn": 1, "spring": 0, "bare": 0.1, "lawn": 0.15, "beds": 0.6, "boxes": 0.3, "vines": 0.35, "snowing": 0, "rain": 0, "cloud": 0.1, "mist": 0 },
+  { "name": "November", "season": "autumn", "snow": 0.04, "autumn": 0.5, "spring": 0, "bare": 1, "lawn": 0.6, "beds": 1, "boxes": 1, "vines": 1, "snowing": 0, "rain": 0.3, "cloud": 0.85, "mist": 0.4 },
+  { "name": "December", "season": "winter", "snow": 0.85, "autumn": 0, "spring": 0, "bare": 1, "lawn": 0.9, "beds": 1, "boxes": 1, "vines": 1, "snowing": 0.7, "rain": 0, "cloud": 0.3, "mist": 0 }
 ]
