@@ -1,0 +1,16 @@
+import sys,time,shapely,numpy as np
+from concurrent.futures import ProcessPoolExecutor
+def one(c):
+    import tile
+    t=time.time()
+    try: tile.build(*c); return c,round(time.time()-t,1),None
+    except Exception as e: import traceback; return c,0,traceback.format_exc()[-700:]
+if __name__=="__main__":
+    import water,land
+    far=float(sys.argv[1]) if len(sys.argv)>1 else 900; cx,cy=(float(v) for v in sys.argv[2:4]) if len(sys.argv)>3 else (150,450)
+    todo=[(i,j) for i in range(-17,17) for j in range(-17,18) if np.hypot((i+.5)*128-cx,(j+.5)*128-cy)<far and water.near(shapely.box(i*128,j*128,(i+1)*128,(j+1)*128).buffer(24))]; todo.sort(key=lambda c:np.hypot((c[0]+.5)*128-cx,(c[1]+.5)*128-cy)); t=time.time()
+    for i,j in todo: (land.HERE/f"cache/t29_{i}_{j}.json").unlink(missing_ok=True)
+    with ProcessPoolExecutor(3) as p:
+        for c,s,e in p.map(one,todo):
+            if e: print(c,e,flush=True)
+    print(len(todo),"blocks",round(time.time()-t),"s")

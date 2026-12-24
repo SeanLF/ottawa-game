@@ -9,7 +9,7 @@ def tell(kind,data):
 def ahead():
     if os.environ.get("PORT")!="8318": return  # only the live server prepares the whole city
     from concurrent.futures import ProcessPoolExecutor as E
-    time.sleep(8); far=sorted(((i,j) for i in range(-25,25) for j in range(-25,25)),key=lambda c:(c[0]+.5)**2+(c[1]+.5)**2); todo=[c for c in far if not (land.HERE/f"cache/t27_{c[0]}_{c[1]}.json").exists()]
+    time.sleep(8); far=sorted(((i,j) for i in range(-25,25) for j in range(-25,25)),key=lambda c:(c[0]+.5)**2+(c[1]+.5)**2); todo=[c for c in far if not (land.HERE/f"cache/t29_{c[0]}_{c[1]}.json").exists()]
     with E(3,initializer=os.nice,initargs=(10,)) as p:
         for k in range(0,len(todo),16):
             while jobs: time.sleep(.5)
@@ -94,4 +94,4 @@ def watch():
             old=now; time.sleep(.5)
             for q in list(ears): q.put(b"event: fresh\ndata: 1\n\n")
 if __name__=="__main__":
-    land.world(); pool=ProcessPoolExecutor(5); threading.Thread(target=watch,daemon=True).start(); threading.Thread(target=ahead,daemon=True).start(); print("up",flush=True); ThreadingHTTPServer.request_queue_size=256; ThreadingHTTPServer(("127.0.0.1",int(os.environ.get("PORT","8317"))),H).serve_forever()
+    land.world(); pool=ProcessPoolExecutor(int(os.environ.get("HANDS","5"))); threading.Thread(target=watch,daemon=True).start(); [threading.Thread(target=ahead,daemon=True).start() for _ in range(os.environ.get("AHEAD","1")=="1")]; print("up",flush=True); ThreadingHTTPServer.request_queue_size=256; ThreadingHTTPServer(("127.0.0.1",int(os.environ.get("PORT","8317"))),H).serve_forever()
