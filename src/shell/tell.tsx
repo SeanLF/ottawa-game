@@ -48,7 +48,7 @@ const Field = () => {
     <div className={cn("pointer-events-auto absolute bottom-(--foot) left-1/2 z-20 max-w-[calc(100%-28px)] -translate-x-1/2 rounded-2xl bg-popover shadow-sheet max-sm:bottom-44", pad ? "w-max px-2 pb-2" : "w-105")} role="dialog" aria-label="Ask for a change">
       <div className="flex items-end gap-1 p-1.5 pl-3.5">
         <textarea ref={field} value={draft} onChange={(e) => tell.write(() => e.target.value)} onKeyDown={press} rows={1} maxLength={2000} placeholder="What should change here?" aria-label="What should change here?" enterKeyHint="send" inputMode={pad ? "none" : undefined} className="field-sizing-content max-h-40 min-h-8 flex-1 resize-none bg-transparent py-1.75 text-sm outline-none select-text placeholder:text-muted-foreground touch:text-[16px]" />
-        {pad ? <p className="flex h-8 items-center gap-1 pr-2 text-xs font-medium whitespace-nowrap"><Cue action="enter" /><span>Send</span><Cue action="untell" className="ml-2" /><span>{draft.trim() ? "Keep for later" : "Close"}</span></p> : <Button variant="ghost" size="icon" aria-label="Send" disabled={!enough(draft) || busy} onClick={send} className="rounded-full text-ring"><Sf name="arrow.up.circle.fill" className="size-6.5" /></Button>}
+        {pad ? <p className="flex h-8 items-center gap-1 pr-2 text-xs font-medium whitespace-nowrap"><Cue action="enter" /><span>Send</span><Cue action="untell" className="ml-2" /><span>{draft.trim() ? "Keep for later" : "Close"}</span></p> : <Button variant="ghost" size="icon" aria-label="Send" disabled={!enough(draft) || busy} onClick={send} className="rounded-full text-tint"><Sf name="arrow.up.circle.fill" className="size-6.5" /></Button>}
       </div>
       <div className="flex items-start gap-3 px-3.5 pb-2 text-xs">
         <p role="status" className={cn("min-w-0 flex-1 text-muted-foreground", trouble && "text-foreground", pad && "w-0")}>{trouble || <>{pin?.what && <><b className="font-medium text-foreground">{english(pin.what)}</b><span aria-hidden> · </span></>}{MOVE[device]}</>}</p>
@@ -64,7 +64,7 @@ export const Tell = () => {
   return (
     <>
       <Tooltip>
-        <TooltipTrigger render={<Button variant="pill" size="round" aria-label={rests ? "Finish your note" : "Ask for a change"} aria-expanded={open} onClick={() => (open ? tell.close() : tell.open())} className="relative"><Sf name="text.bubble" />{rests && <i className="absolute top-0 right-0 size-2.5 rounded-full border-2 border-white bg-[#ff9500]" />}</Button>} />
+        <TooltipTrigger render={<Button variant="pill" size="round" aria-label={rests ? "Finish your note" : "Ask for a change"} aria-expanded={open} onClick={() => (open ? tell.close() : tell.open())} className="relative"><Sf name="text.bubble" />{rests && <i className="absolute top-0 right-0 size-2.5 rounded-full border-2 border-hover bg-[#ff9500]" />}</Button>} />
         <TooltipContent side="bottom">{rests ? "Finish your note" : "Ask for a change"}<Keys action="tell" /></TooltipContent>
       </Tooltip>
       {createPortal(
