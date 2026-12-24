@@ -65,20 +65,22 @@ const housesOf = (s: Square, home: THREE.BufferGeometry): THREE.InstancedBufferG
 };
 
 export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer) => {
-  const got = await files(), drawn = plan(renderer, got.heights[0]), home = homeOf(), towns = new Map<Square, THREE.Mesh>(), group = new THREE.Group();
-  let house: THREE.Material | null = null, thinned = false;
-  const around = squares(REACH, (s) => {
+  const early: Square[] = [], towns = new Map<Square, THREE.Mesh>();
+  let take = (s: Square): void => { early.push(s); }, leave = (_: Square): void => {}, thinned = false;
+  /** His own square is asked for together with everything else, so that the page does not open later because of it. */
+  const around = squares(REACH, (s) => take(s), (s) => leave(s)), his = around.known.then(async () => { for (let k = 0; k < 600 && !around.there(me.x, me.y); k += 1) { around.step(me.x, me.y); await new Promise((go) => { setTimeout(go, 8); }); } });
+  const got = await files(), drawn = plan(renderer, got.heights[0]), home = homeOf(), group = new THREE.Group(), { ground, tree, house } = looks(got, drawn.uniforms), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
+  take = (s) => {
     drawn.add(s);
-    if (!house) return;
     const mesh = new THREE.Mesh(housesOf(s, home), house);
     mesh.position.set(s.x, 0, -s.y);
     mesh.renderOrder = 7;
     group.add(mesh);
     towns.set(s, mesh);
     thinned = false;
-  }, (s) => { drawn.drop(s); const mesh = towns.get(s); mesh?.removeFromParent(); mesh?.geometry.dispose(); towns.delete(s); }), { ground, tree, ...rest } = looks(got, drawn.uniforms), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
+  };
+  leave = (s) => { drawn.drop(s); const mesh = towns.get(s); mesh?.removeFromParent(); mesh?.geometry.dispose(); towns.delete(s); };
   for (const c of [...got.heights, got.canopy, ...got.photos]) renderer.initTexture(c.map);
-  house = rest.house;
   cells.needsUpdate = true;
   uCells.value = cells;
   const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage), sheet = patchOf(), land = new THREE.Mesh(sheet, ground), crowns = clumpsOf(), woods = new THREE.Mesh(crowns, tree);
@@ -87,8 +89,8 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   land.frustumCulled = woods.frustumCulled = false;
   group.add(land, woods);
   land.renderOrder = woods.renderOrder = 7;
-  await around.known;
-  for (let k = 0; k < 400 && !around.there(me.x, me.y); k += 1) { around.step(me.x, me.y); await new Promise((go) => { setTimeout(go, 10); }); }
+  early.forEach(take);
+  await his;
   group.visible = false;
   scene.add(group);
   let nodes: Node[] = [], seen = { x: 1e9, y: 1e9, up: 1e9 }, open = 0, clock = 0, shown = 0;
