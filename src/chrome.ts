@@ -1,3 +1,4 @@
+import type { Deck } from "./decks";
 import "./chrome.css";
 import { northOffset } from "./frame";
 import { controls, input, type Source } from "./controls";
@@ -6,7 +7,7 @@ import { help } from "./chrome/help";
 import { miniMap } from "./chrome/map";
 import { need } from "./chrome/need";
 import type { Paints } from "./chrome/photos";
-import { away, type Deck, deckName, english, type Landmark, landmarks, type Road } from "./chrome/places";
+import { away, deckName, english, type Landmark, landmarks, type Road } from "./chrome/places";
 import { search } from "./chrome/search";
 import { travel } from "./chrome/travel";
 

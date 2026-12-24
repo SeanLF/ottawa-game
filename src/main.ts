@@ -1,11 +1,16 @@
 // @ts-nocheck
 import * as THREE from "three";
 import { ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, REACH, still, sunWay, uni, fresh } from "./core";
-import { bar, beam, deckAt, decks, finish, house, quad, roofMaterial, roofOf, shell, span, wallDepth, wallMaterial } from "./buildings";
+import { bar, beam, finish, house, quad, roofMaterial, roofOf, shell, wallDepth, wallMaterial } from "./buildings";
 import { chrome } from "./chrome";
 import { cursor } from "./cursor";
+import { deck, deckAt } from "./decks";
 import { folk } from "./folk";
+import { signs } from "./signs";
+import { water } from "./water";
+import { report } from "./report";
 import { input } from "./controls";
+import { fingers } from "./fingers";
 import { landing, beside, roomy } from "./landing";
 import { landmarks } from "./landmarks";
 import { showFronts } from "./design/fronts";
@@ -28,7 +33,7 @@ const scene = new THREE.Scene();
 const { sun } = sky(renderer, scene);
 const groundMaterial = (tile, mask, drive) => patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "ground", "varying vec2 vAt; varying vec2 vUv1; uniform vec2 corner;", "vAt = vec2(position.x, -position.z); vUv1 = (vAt - corner) / 128.0;", "varying vec2 vAt; varying vec2 vUv1; uniform sampler2D air; uniform sampler2D mask; uniform sampler2D drive; uniform float haveAir;", {
   color_fragment: `
-vec3 m = texture2D(mask, vUv1).rgb; float wob = (fbm(vAt * 0.45) - 0.5) * 0.9, way1 = (m.r - 0.502) * 15.94 + wob * 0.35, apron = (m.g - 0.502) * 15.94 + wob, wetd = (m.b - 0.502) * 15.94, wet = smoothstep(-0.12, 0.12, wetd + wob * 0.4), dr = dreamAt(vAt);
+vec3 m = texture2D(mask, vUv1).rgb; if (m.b > 0.512) discard; float wob = (fbm(vAt * 0.45) - 0.5) * 0.9, way1 = (m.r - 0.502) * 15.94 + wob * 0.35, apron = (m.g - 0.502) * 15.94 + wob, wetd = (m.b - 0.502) * 15.94, wet = smoothstep(-0.12, 0.12, wetd + wob * 0.4), dr = dreamAt(vAt);
 vec3 real = mix(vec3(0.16), texture2D(air, vUv1).rgb, haveAir); float green = smoothstep(0.004, 0.03, real.g - max(real.r, real.b) * 0.99); float grey = dot(real, vec3(0.35, 0.45, 0.2)); real = mix(real, grey * vec3(1.03, 1.0, 0.95), 0.75 * (1.0 - green)); real = pow(real, vec3(0.72)) * 0.78 * vec3(1.10, 1.0, 0.84);
 vec3 calm = texture2D(air, vUv1, 4.5).rgb; float close = 1.0 - smoothstep(18.0, 70.0, distance(vAt, uMe.xy) + uMe.z * 0.0), lane1 = (texture2D(drive, vUv1).r - 0.502) * 15.94, sod = smoothstep(-0.15, 0.15, (texture2D(drive, vUv1).g - 0.502) * 15.94 + wob * 0.3), road = smoothstep(-0.04, 0.04, lane1), rim = smoothstep(-0.20, -0.16, lane1) * (1.0 - road), walk = max(smoothstep(-0.05, 0.05, (m.g - 0.502) * 15.94), max(smoothstep(-3.4, -3.2, lane1) * (1.0 - green * 0.9), 0.85 * (1.0 - green))) * (1.0 - road); float tone = clamp(dot(calm, vec3(0.33)), 0.10, 0.5);
 float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5, patch1 = smoothstep(0.55, 0.58, noise2(floor(vAt * vec2(0.21, 0.34)) * 7.7)); vec3 tarmac = vec3(0.16, 0.158, 0.155) * (0.75 + tone * 0.9) * (0.82 + 0.36 * grit) * (1.0 - 0.13 * patch1); tarmac = mix(tarmac, vec3(0.62, 0.60, 0.55), 0.8 * smoothstep(0.10, 0.22, dot(texture2D(air, vUv1).rgb - calm, vec3(0.33))) * step(abs(real.r - real.b), 0.2));
@@ -49,12 +54,13 @@ diffuseColor.rgb = mix(land, mix(vec3(0.035, 0.075, 0.075), vec3(0.05, 0.11, 0.1
   normal_fragment_maps: "if (wet > 0.5) { float e = 0.35; normal = normalize(normal + (viewMatrix * vec4((noise2(wv * 1.6 + vec2(e, 0)) - noise2(wv * 1.6)) * 0.35, 0.0, (noise2(wv * 1.6 + vec2(0, e)) - noise2(wv * 1.6)) * 0.35, 0.0)).xyz); }",
 }, { air: tile.air, drive: { value: drive }, mask: { value: mask }, haveAir: tile.haveAir, corner: { value: new THREE.Vector2(tile.i * CELL, tile.j * CELL) } });
 
-fetch("/bridges").then((r) => r.json()).then((l) => l.forEach((b, k) => { if (!b.dry) span(scene, b, k + 1); }));
+const decks = [];
+fetch("/bridges").then((r) => r.json()).then((l) => { decks.push(...l.decks); l.decks.forEach((d) => { deck(scene, d); }); });
 const [marks, kinds] = await Promise.all([landmarks(scene, renderer), fetch("/kinds").then((r) => r.json())]);
 const kept = new Set(), tiles = new Map();
 const plant = async (i, j) => {
   const d = await (await fetch(`/tile/${i}/${j}`)).json();
-  const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, ground: floats(d.ground), solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)), tops: Uint8Array.from(atob(d.tops), (c) => c.charCodeAt(0)), edges: floats(d.walls) };
+  const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, ground: floats(d.ground), levels: d.levels ? floats(d.levels) : null, signs: d.signs, sign: null, solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)), tops: Uint8Array.from(atob(d.tops), (c) => c.charCodeAt(0)), edges: floats(d.walls) };
   const born = uni.uT.value + 0.05, W = floats(d.walls), R = floats(d.roofs), T = floats(d.trees), G = tile.ground, n = d.n, x0 = i * CELL, y0 = j * CELL;
   const mids = d.own.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
@@ -129,12 +135,14 @@ const plant = async (i, j) => {
     }
     return list;
   } };
+  water(tile.group, d);
   scene.add(tile.group);
   image(`/air/${i}/${j}`, true).then((t) => { tile.air.value = t; tile.haveAir.value = 1; }, () => {});
   return tile;
 };
 const drop = (key, tile) => {
   scene.remove(tile.group);
+  if (tile.sign) { tile.group.remove(tile.sign); tile.sign.userData.done(); tile.sign = null; }
   tile.group.traverse((o) => { if (o.geometry && !o.isInstancedMesh && !tile.trees.includes(o)) o.geometry.dispose(); });
   if (tile.air.value !== blank) tile.air.value.dispose();
   tiles.delete(key);
@@ -197,6 +205,7 @@ const height = (x, y) => {
   const t = tileAt(x, y);
   if (!t) return null;
   const u = (x - t.i * CELL) / 2, v = (y - t.j * CELL) / 2, a = Math.min(t.n - 2, Math.floor(u)), b = Math.min(t.n - 2, Math.floor(v)), p = u - a, q = v - b, G = t.ground, o = b * t.n + a;
+  if (t.levels) { const z = t.levels[Math.round(v) * t.n + Math.round(u)]; if (z === z) return z; }
   return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + t.n] * (1 - p) + G[o + t.n + 1] * p) * q;
 };
 const solid = (x, y) => {
@@ -267,14 +276,22 @@ folk(scene, { height, deck: deckAt, solid }).then((f) => { crowd = f; if (window
 let pointer = null, aim = null;
 const turn = () => { me.dream = me.dream ? 0 : 1; uni.uWave.value.set(me.x, me.y, 0, me.dream); };
 if (!me.dream) uni.uWave.value.w = 1, uni.uWave.value.z = 0;
+const hand = fingers();
+const stride = (k) => {
+  const x = me.x + Math.cos(me.look) * k, y = me.y + Math.sin(me.look) * k;
+  if (tileAt(x, y) && (above(me.x, me.y, x, y) <= me.lift || roofAt(me.x, me.y) > me.lift)) { me.x = x; me.y = y; }
+};
 let press = null;
-canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); press = { x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, drag: false }; });
+canvas.addEventListener("pointerdown", (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  if (hand.down(e) === 1) press = { x: e.clientX, y: e.clientY, drag: false }; else if (press) press.drag = true;
+});
+for (const end of ["pointerup", "pointercancel"]) canvas.addEventListener(end, (e) => hand.up(e));
 canvas.addEventListener("pointermove", (e) => {
   if (e.buttons && press) {
+    const { dx, dy, wider } = hand.move(e);
     press.drag ||= Math.hypot(e.clientX - press.x, e.clientY - press.y) > (e.pointerType === "mouse" ? 7 : 12);
-    if (press.drag) { me.look += (e.clientX - press.px) * 0.003; me.tilt += (e.clientY - press.py) * 0.003; pointer = null; }
-    press.px = e.clientX;
-    press.py = e.clientY;
+    if (press.drag) { me.look += dx * 0.003; me.tilt += dy * 0.003; pointer = null; if (wider) stride(wider * 0.05 * (1 + me.lift / 12)); }
   } else pointer = e.pointerType === "mouse" ? [e.clientX, e.clientY] : null;
 });
 canvas.addEventListener("click", (e) => {
@@ -283,7 +300,7 @@ canvas.addEventListener("click", (e) => {
   if (h) { visit(h); aim = h; pin.press(); }
 });
 canvas.addEventListener("pointerleave", () => { pointer = null; });
-canvas.addEventListener("wheel", (e) => { e.preventDefault(); const k = -Math.sign(e.deltaY) * Math.min(30, Math.abs(e.deltaY)) * 0.06 * (1 + me.lift / 12); me.x += Math.cos(me.look) * k; me.y += Math.sin(me.look) * k; }, { passive: false });
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); const k = -Math.sign(e.deltaY) * Math.min(30, Math.abs(e.deltaY)) * 0.06 * (1 + me.lift / 12); stride(k); }, { passive: false });
 const save = () => { if (!still) sessionStorage.setItem("me", JSON.stringify(me)); };
 if (!still) {
   const news = new EventSource("/news");
@@ -295,12 +312,15 @@ fetch("/rides").then((r) => r.json()).then((l) => l.forEach(photo));
 const ui = chrome({ me, still, tiles, busy, decks, paints, go, clearSpot, solid, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
 let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, eye = null, slow = 0, count = 0, clock = 0, awake = 0;
 let cast = "", nearby = 0, placed = false;
+let middle = [1e9, 1e9, 0];
 const start = performance.now();
 const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, photos: paints.size, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
 if (still) Object.assign(window, { lab: { renderer, scene, tiles, camera, THREE, hit, me, solid, wallAt, trip: () => trip } });
 input.on("stats", nerd.cycle);
+const log = report(renderer, still);
 renderer.setAnimationLoop((now) => {
   nerd.begin();
+  log.begin();
   const dt = Math.min(0.05, (now - before) / 1000), raw = now - before;
   before = now;
   uni.uT.value = (now - start) / 1000;
@@ -342,21 +362,24 @@ renderer.setAnimationLoop((now) => {
   camera.lookAt(me.x + c * Math.cos(me.tilt), top + Math.sin(me.tilt), -me.y - s * Math.cos(me.tilt));
   uni.uMe.value.set(me.x, me.y, top);
   camera.updateMatrixWorld();
+  log.part("move");
   if (trip && aim) pin.show(dt, aim, Math.min(1, (1 - trip.t) * 3)); else { aim = null; const h = pointer && !trip ? hit(...pointer) : null; pin.show(dt, h && h.far > 1.6 ? h : null); }
   if (uni.uWave.value.z < 1e5) uni.uWave.value.z += dt * (me.dream || clock > 0.1 ? 55 + uni.uWave.value.z * 0.25 : 0);
   if (!me.dream && uni.uWave.value.w === 1) uni.uWave.value.z = 0;
-  const size = 90 + me.lift, sc = sun.shadow.camera;
+  const size = 118 + me.lift, sc = sun.shadow.camera;
   if (Math.abs(sc.right - size) > 12) { Object.assign(sc, { left: -size, right: size, top: size, bottom: -size }); sc.updateProjectionMatrix(); }
-  const step = size * 2 / 3072 * 8, cx = Math.round((me.x + c * size * 0.55) / step) * step, cy = Math.round((me.y + s * size * 0.55) / step) * step;
-  sun.target.position.set(cx, eye, -cy);
+  const step = size * 2 / 3072 * Math.round(3072 / size / 2 * 14), [cx, cy] = [me.x, me.y].map((v, k) => (Math.abs(v - middle[k]) > 14 || Math.abs(middle[2] - step) > 0.01 ? Math.round(v / step) * step : middle[k]));
+  middle = [cx, cy, step];
+  sun.target.position.set(cx, Math.round(eye / 6) * 6, -cy);
   const mark = `${cx} ${cy} ${sc.right} ${tiles.size} ${paints.size} ${nearby}`;
-  if (mark !== cast || (uni.uWave.value.z < 900 && count % 2 === 0) || count === 0) { cast = mark; renderer.shadowMap.needsUpdate = true; }
+  if (mark !== cast || (uni.uWave.value.z > 0 && uni.uWave.value.z < 900 && count % 5 === 0)) { cast = mark; renderer.shadowMap.needsUpdate = true; }
   sun.position.copy(sun.target.position).addScaledVector(sunWay, 260);
   if (camera.aspect !== innerWidth / innerHeight) {
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
   }
+  log.part("pointer");
   if (now > awake) {
     awake = now + 60;
     grow();
@@ -368,12 +391,15 @@ renderer.setAnimationLoop((now) => {
     for (const [k, t] of tiles) {
       const far = Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y);
       if (far > FORGET) drop(k, t);
-      else { showPlants(t, far); showStreet(t, me.x, me.y); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
+      else { showPlants(t, far); showStreet(t, me.x, me.y); signs(t, me.x, me.y); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
     }
   }
-  crowd?.step(Math.min(dt, 0.1));
   forest(scene, camera, [...tiles.values()].map((t) => t.grove), { x: cx, y: cy, r: size * 1.42 });
-  renderer.render(scene, camera);
+  log.part("city");
+  crowd?.step(Math.min(dt, 0.1));
+  log.part("people");
+  log.draw(() => { renderer.render(scene, camera); });
+  log.part("draw");
   nerd.end();
   clock += dt;
   count += 1;

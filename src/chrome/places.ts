@@ -1,10 +1,10 @@
+import { type Deck, holds } from "../decks";
 import type { World } from "../chrome";
 import { CELL, name, sunWay } from "../core";
 import { roomy } from "../landing";
 import known from "./known.json";
 import { nearestOn, type Spot } from "./photos";
 
-export interface Deck { P: [number, number, number][]; W: number; name: string }
 export type Road = [string, number[]];
 export interface Landmark { name: string; mx: number; my: number; r: number }
 export interface Plan { spot(): Spot; towards?(from: Spot): Spot; tilt?: number; needs: Spot[] }
@@ -17,11 +17,8 @@ export const landmarks: Promise<Landmark[]> = fetch("/models/index.json").then((
 });
 export const english = (name: string) => name.replace(/^Pont (?:de la |du |d'|)(.+?)(?: Bridge)?$/, "$1 Bridge");
 export const deckName = (decks: Deck[], { x, y }: Spot) => {
-  for (const d of decks) for (let k = 1; k < d.P.length; k += 1) {
-    const p = nearestOn(d.P[k - 1][0], d.P[k - 1][1], d.P[k][0], d.P[k][1], x, y);
-    if (Math.hypot(p.x - x, p.y - y) < d.W) return english(d.name);
-  }
-  return "";
+  const d = decks.find((k) => k.name && holds(k.rings, x, y));
+  return d ? english(d.name) : "";
 };
 export const away = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y);
 export const loaded = (world: World, p: Spot) => world.tiles.has(name(Math.floor(p.x / CELL), Math.floor(p.y / CELL)));
