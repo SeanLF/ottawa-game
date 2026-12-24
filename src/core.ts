@@ -39,11 +39,22 @@ export const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2
 export const name = (i: number, j: number) => `${i},${j}`;
 export const blank = new THREE.DataTexture(new Uint8Array([60, 60, 60, 255]), 1, 1);
 blank.needsUpdate = true;
-const queue: [t: THREE.Texture, ok: () => void][] = [];
+const queue: [t: THREE.Texture, layer: number | undefined, ok: () => void][] = [];
 let chip: THREE.WebGLRenderer | null = null;
 export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; };
-export const drain = (most = 4) => { for (const [t, ok] of queue.splice(0, most)) { chip?.initTexture(t); ok(); } };
-const send = (t: THREE.Texture) => chip ? new Promise<void>((ok) => { queue.push([t, ok]); }) : null;
+export const drain = (most: number, room: number) => {
+  for (let k = 0, sent = 0; k < most && sent < room; k += 1) {
+    const next = queue.shift();
+    if (!next) return;
+    const [t, layer, ok] = next, { width, height } = t.image as { width: number; height: number };
+    if (layer !== undefined) (t as THREE.DataArrayTexture).addLayerUpdate(layer);
+    t.needsUpdate = true;
+    chip?.initTexture(t);
+    sent += width * height * 4;
+    ok();
+  }
+};
+export const upload = (t: THREE.Texture, layer?: number) => new Promise<void>((ok) => { queue.push([t, layer, ok]); });
 export const image = async (src: string, colour: boolean, size = 0, flip = true): Promise<THREE.Texture<ImageBitmap>> => {
   const r = await fetch(src);
   if (!r.ok) throw new Error(`${src} ${r.status}`);
@@ -54,7 +65,7 @@ export const image = async (src: string, colour: boolean, size = 0, flip = true)
   if (!colour) t.generateMipmaps = false, t.minFilter = THREE.LinearFilter;
   t.needsUpdate = true;
   t.onUpdate = () => { bitmap.close(); t.onUpdate = null; };
-  if (colour) await send(t);
+  if (colour && chip) await upload(t);
   return t;
 };
 export const mesh = (at: number[], index: number[] | null, extra: Record<string, [list: number[], width: number]>, material: THREE.Material, depth: THREE.Material | null, shadow: boolean): THREE.Mesh => {

@@ -32,7 +32,7 @@ export const tile = z.looseObject({
   i: z.int(), j: z.int(), n: z.int().min(2), own: z.array(z.int()),
   walls: packed(8), feet: packed(2), roofs: packed(9), links: packed(9).optional(), trees: packed(6), sort: packed(1).optional(), things: packed(7).optional(), paths: packed(10, ...DECK).optional(),
   ground: packed(1), levels: packed(1, 0), scatter: raw(3).optional(), shrubs: raw(9).optional(), bush: packed(4).optional(),
-  pool: packed(3).optional(), poolIndex: packed(1).optional(), banks: packed(10).optional(), gates: z.array(z.array(number).min(8).max(10)).optional(),
+  pond: packed(9).optional(), pondIndex: packed(1).optional(), shore: packed(11).optional(), locks: z.array(z.array(number).length(11)).optional(),
   signs: z.array(sign), mask: picture, drive: picture, solid: exactly(2048), tops: exactly(16384),
 }).superRefine((d, say) => {
   const bad = (message: string) => { say.addIssue({ code: "custom", message }); }, walls = read(d.walls), roofs = read(d.roofs), count = (code: string | undefined) => (code ? read(code).length : 0);
@@ -54,6 +54,7 @@ const deck: z.ZodType<Deck> = z.object({
   name: text, dry: number, closed: flag.optional(), rings: z.array(z.array(segment)), v: z.array(number), t: z.array(z.int().min(0)),
   grid: z.object({ x: number, y: number, n: z.int(), z: z.array(number) }), roads: z.array(z.looseObject({ line: z.array(z.tuple([number, number, number])), wide: number, lanes: number, way: text })),
   truss: z.array(z.tuple([number, number, number, number, number, number])),
+  piers: z.array(z.tuple([number, number, number, number, number, number, number])).optional(),
 }).refine((d) => d.t.length % 3 === 0 && d.t.every((k) => k < d.v.length / 4) && d.v.length % 4 === 0, "a triangle has a corner that does not exist");
 const plate = z.object({ outer: z.array(point), holes: z.array(z.array(point)) }), plates = z.array(plate), segments = z.array(segment);
 const indoor: z.ZodType<Plan> = z.looseObject({

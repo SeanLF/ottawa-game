@@ -7,6 +7,7 @@ import type { Tile } from "../contracts/answers";
 import type { Grove } from "../green/trees";
 import { plants, showPlants } from "../plants";
 import type { Post } from "../room";
+import { packed, stretches } from "../design/shops";
 import { type Sign, signs } from "../signs";
 import { type Fronted, showFronts } from "../design/fronts";
 import type { Plan } from "../design/roofplan";
@@ -14,26 +15,27 @@ import { forgetRoofs, roofs } from "../design/roofs";
 import type { Buildings } from "../shell/buildings";
 import { ownerAt } from "../shell/owner";
 import { showStreet, street as furnish } from "../street";
+import { pool, type Wet } from "../player/wet.ts";
 import { water } from "../water";
 import { groundMaterial } from "./look";
 
 export interface Block {
   i: number; j: number; n: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
-  ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array;
+  ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
   drive: string; things: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Plan | null; fronts: NonNullable<Fronted["fronts"]>;
   signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; gone?: boolean;
 }
-export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "lane", "deck", "line"]);
+export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "shore", "lane", "deck", "line"]);
 const LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list: number[] = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
 export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" | "gone">, size: number) => {
   tile.fine = size;
   image(`/air/${tile.i}/${tile.j}`, true, size === 1024 ? 0 : size).then((t) => { const old = tile.air.value; if (tile.gone || tile.fine > size) { t.dispose(); t.image.close(); return; } tile.air.value = t; tile.haveAir.value = 1; if (old !== blank) old.dispose(); }, () => {});
 };
 const BULK: Record<number, number> = { 0: 0.22, 1: 0.55, 2: 0.4, 3: 0.35, 6: 1.6, 7: 0, 11: 0.55 };
-interface Ways { scene: THREE.Scene; marks: { own: ReadonlySet<number> }; kinds: Record<string, number>; height: (x: number, y: number) => number | null; books: Buildings }
+interface Ways { scene: THREE.Scene; marks: { own: ReadonlySet<number> }; kinds: Record<string, number>; books: Buildings }
 const bytes = (code: string) => Uint8Array.from(atob(code), (c) => c.charCodeAt(0));
-export const raise = async (i: number, j: number, { scene, marks, kinds, height, books }: Ways, was?: Block): Promise<Block> => {
+export const raise = async (i: number, j: number, { scene, marks, kinds, books }: Ways, was?: Block): Promise<Block> => {
   const d: Tile = await (await fetch(`/tile/${i}/${j}`)).json();
   const group = new THREE.Group(), plot = { i, j, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
   const look = books.look(d.own), skip = (own: number) => marks.own.has(own) || books.hidden(own), gone = new Set(d.own.flatMap((own, b) => (books.hidden(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
@@ -48,16 +50,19 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, height,
   const at: number[] = [], how: number[] = [], who: number[] = [], mid: number[] = [], foot: number[] = [], normal: number[] = [], index: number[] = [];
   for (let k = 0; k < W.length; k += 8) {
     if (skip(d.own[W[k + 7]])) continue;
-    const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), o = at.length / 3, mm = mids[b], deep = Math.min(-3, F[k / 4] - 2);
-    for (const [x, y, z, s] of [[ax, ay, z0 || deep, 0], [bx, by, z0 || deep, long], [bx, by, z1, long], [ax, ay, z1, 0]]) {
-      at.push(x, base, -y);
-      how.push(s, long, z1, z);
-      who.push(seed(b), kindOf(b) / 10, born, books.paint(d.own[b]));
-      mid.push(mm[0] / mm[2], mm[1] / mm[2]);
-      foot.push(z0 ? -99 : F[k / 4], F[k / 4 + 1]);
-      normal.push((by - ay) / long, 0, (bx - ax) / long);
+    const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), mm = mids[b], deep = Math.min(-3, F[k / 4] - 2);
+    for (const { from, to, room } of z0 ? [{ from: 0, to: long, room: 0 }] : stretches([ax, ay, bx, by], signed)) {
+      const o = at.length / 3;
+      for (const [s, z] of [[from, z0 || deep], [to, z0 || deep], [to, z1], [from, z1]]) {
+        at.push(ax + ((bx - ax) * s) / long, base, -(ay + ((by - ay) * s) / long));
+        how.push(s, long, z1, z);
+        who.push(seed(b), kindOf(b) / 10, born, books.paint(d.own[b]));
+        mid.push(mm[0] / mm[2], mm[1] / mm[2]);
+        foot.push(z0 ? -99 : F[k / 4], packed(F[k / 4 + 1], room));
+        normal.push((by - ay) / long, 0, (bx - ax) / long);
+      }
+      index.push(o, o + 1, o + 2, o, o + 2, o + 3);
     }
-    index.push(o, o + 1, o + 2, o, o + 2, o + 3);
   }
   if (index.length) group.add(mesh(at, index, { how: [how, 4], who: [who, 4], mid: [mid, 2], foot: [foot, 2], normal: [normal, 3] }, wallMaterial, wallDepth, true));
   const ra: number[] = [], rh: number[] = [], rw: number[] = [], rm: number[] = [], rn: number[] = [];
@@ -89,13 +94,13 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, height,
     for (let k = 0; k < W.length; k += 8) {
       const [ax, ay, bx, by, from, to, base, b] = W.subarray(k, k + 8);
       if (skip(d.own[b])) continue;
-      list.push({ at: k / 8, ax, ay, bx, by, from, to, base, ground: height((ax + bx) / 2, (ay + by) / 2) ?? base, seed: seed(b) });
+      list.push({ at: k / 8, ax, ay, bx, by, from, to, base, ground: from ? base : base + F[k / 4], seed: seed(b) });
     }
     return list;
   };
   let dreamt: Float32Array | null = null;
   const tile: Block = {
-    ...plot, n, own: d.own, group, grove, low, land, cap, held: [], posts, tracks, things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), drive: d.drive,
+    ...plot, n, own: d.own, group, grove, low, land, cap, held: [], posts, tracks, wet: pool(floats(d.pond ?? ""), floats(d.pondIndex ?? "")), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), drive: d.drive,
     get edges() { return me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
     signs: signed, sign: null, maps: [maskMap, driveMap], fine: 512, whole: W, look, fronts: { group: null, walls },
   };

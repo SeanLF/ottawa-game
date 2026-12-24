@@ -1,8 +1,8 @@
 import { buildFromPolygon } from "@matthewjacobson/str8";
 import earcut from "earcut";
 import { hash, low, plots, styleAt } from "./compose.ts";
-import { type Field, field } from "./field.ts";
-import { area, boxed, gap, keep, largest, outlines, type Point, type Rings, tidy, within } from "./polygon.ts";
+import { type Field, field, heightIn } from "./field.ts";
+import { snapped, area, boxed, gap, keep, largest, outlines, type Point, type Rings, tidy, within, runs, shut } from "./polygon.ts";
 
 export const LOOK = { shingle: 0, deck: 1, board: 2, trim: 3, panel: 4 } as const;
 export interface Ask { key: string; roofs: Float32Array; walls: Float32Array; seeds: Float64Array; skip: Uint8Array; links: Float32Array; styles: { timber: number; eave: number }[] }
@@ -15,7 +15,7 @@ interface Body { x: number; y: number; base: number; top: number; rise: number; 
 interface Side { ia: number; ib: number; a: Point; dx: number; dy: number; long: number; slope: number; over: number; party: boolean; rake: { tip: Point; out: Point; tall: number } | null; pts: { i: number; p: Point }[] }
 interface Cross { u0: number; u1: number; um: number; tall: number; deep: number; steep: number; from: number; to: number }
 
-const STEP = 2.6, THICK = 0.16, FASCIA = 0.26, RAKE = 0.42, BIG = 7.4, PITCH = { small: 0.92, tallest: 4.9 }, SKIRT = { deep: 3, tall: 3 };
+const STEP = 2.6, SLIT = 2.4, THICK = 0.16, FASCIA = 0.26, RAKE = 0.42, BIG = 7.4, PITCH = { small: 0.92, tallest: 4.9 }, SKIRT = { deep: 3, tall: 3 };
 const PANEL = { wide: 1.08, tall: 1.76, rows: 4, columns: 14 }, TABLE = { deep: 1.9, low: 0.4, high: 1.06, pitch: 3.3 };
 
 class Draft {
@@ -50,7 +50,7 @@ const local = (s: Side, [x, y]: Point): Point => [(x - s.a[0]) * s.dx + (y - s.a
 
 const sidesOf = (rings: Rings): { sides: Side[]; most: number } | null => {
   let bones: ReturnType<typeof buildFromPolygon> = null;
-  try { bones = buildFromPolygon(rings); } catch { return null; }
+  try { bones = buildFromPolygon(snapped(rings)); } catch { return null; }
   if (!bones) return null;
   const { vertices: v, faces } = bones, sides: Side[] = [];
   let most = 0;
@@ -85,12 +85,13 @@ const rakes = (sides: Side[], wanted: (s: Side) => boolean) => {
     }
   }
 };
-const corner = (p: Side, q: Side): Point => {
-  const [cx, cy] = q.a, det = p.dx * q.dy - p.dy * q.dx, most = Math.max(p.over, q.over);
-  if (Math.abs(det) < 0.12) return [cx + q.dy * most, cy - q.dx * most];
-  const x = (q.over * p.dx - p.over * q.dx) / det, y = (q.over * p.dy - p.over * q.dy) / det, l = Math.hypot(x, y), k = l > 2.6 * most ? (2.6 * most) / l : 1;
+const mitre = (p: Side, q: Side, op: number, oq: number): Point => {
+  const [cx, cy] = q.a, det = p.dx * q.dy - p.dy * q.dx, most = Math.max(Math.abs(op), Math.abs(oq));
+  if (Math.abs(det) < 0.12) return [cx + q.dy * oq, cy - q.dx * oq];
+  const x = (oq * p.dx - op * q.dx) / det, y = (oq * p.dy - op * q.dy) / det, l = Math.hypot(x, y), k = l > 2.6 * most ? (2.6 * most) / l : 1;
   return [cx + x * k, cy + y * k];
 };
+const corner = (p: Side, q: Side): Point => mitre(p, q, p.over, q.over);
 
 const slab = (d: Draft, s: Side, poly: Point[], look: number, tone: number, lift = 0) => {
   const f = Math.hypot(1, s.slope), n: Spot = [(s.dy * s.slope) / f, (-s.dx * s.slope) / f, 1 / f];
@@ -104,6 +105,23 @@ const lath = (d: Draft, a: Spot, b: Spot, out: Point, tall = FASCIA, above = 0.0
   const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
   if (l < 0.02) return;
   d.put([[a[0], a[1], a[2] + above - tall], [b[0], b[1], b[2] + above - tall], [b[0], b[1], b[2] + above], [a[0], a[1], a[2] + above]], [...out, 0], [[0, 0], [l, 0], [l, tall], [0, tall]], look, tone);
+};
+
+const KERB = { high: 0.2, wide: 0.28, tall: 0.42 };
+const kerb = (d: Draft, rings: Rings, beside: (x: number, y: number) => boolean) => {
+  for (const ring of rings) {
+    const sides = ring.flatMap((p, k): Side[] => {
+      const q = ring[(k + 1) % ring.length], long = Math.hypot(q[0] - p[0], q[1] - p[1]), dx = (q[0] - p[0]) / long, dy = (q[1] - p[1]) / long;
+      return long < 0.02 ? [] : [{ ia: k, ib: k + 1, a: p, dx, dy, long, slope: 0, over: [0.2, 0.5, 0.8].some((t) => beside(p[0] + dx * long * t + dy * 0.7, p[1] + dy * long * t - dx * 0.7)) ? 0 : d.body.eave * 0.7, party: false, rake: null, pts: [] }];
+    });
+    sides.forEach((s, k) => {
+      const before = sides[(k + sides.length - 1) % sides.length], after = sides[(k + 1) % sides.length], [a, b, e, f] = [corner(before, s), corner(s, after), mitre(s, after, -KERB.wide, -KERB.wide), mitre(before, s, -KERB.wide, -KERB.wide)], z = KERB.high, up = (p: Point, h = z): Spot => [...p, h], w = s.over + KERB.wide;
+      d.put([up(a), up(b), up(e), up(f)], [0, 0, 1], [[0, 0], [s.long, 0], [s.long, w], [0, w]], LOOK.trim, d.body.wood);
+      lath(d, up(a), up(b), [s.dy, -s.dx], KERB.tall, 0);
+      lath(d, up(e), up(f), [-s.dy, s.dx], KERB.high, 0);
+      if (s.over > 0.05) d.put([up(b, z - KERB.tall), up(a, z - KERB.tall), up(s.a, z - KERB.tall), up(place(s, s.long, 0), z - KERB.tall)], [0, 0, -1], [[s.long, 0], [0, 0], [0, s.over], [s.long, s.over]], LOOK.board, d.body.wood);
+    });
+  }
 };
 
 const panels = (d: Draft, s: Side, deep: number, crosses: Cross[]) => {
@@ -203,8 +221,9 @@ const pitched = (d: Draft, sides: Side[], deep: number, tallest: number, sun: bo
 
 interface Known { box: number[]; ring: Rings; z: number; first: boolean }
 const known = new Map<string, Known[]>();
-const spanned = (d: Draft, k: Float32Array, styles: Ask["styles"]): Link | null => {
-  const [ax, ay, bx, by, wide, base, from, to, seed] = k, long = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / long, dy = (by - ay) / long, all = [...known.values()].flat(), inside = [[ax - dx * 1.8, ay - dy * 1.8], [bx + dx * 1.8, by + dy * 1.8]].flatMap(([x, y]) => [-0.45, 0, 0.45].map((s): Point => [x - dy * s * wide, y + dx * s * wide]));
+const around = (key: string): Known[] => { const [i, j] = key.split(",").map(Number); return [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => known.get(`${i + a},${j + b}`) ?? [])); };
+const spanned = (d: Draft, k: Float32Array, all: Known[], styles: Ask["styles"]): Link | null => {
+  const [ax, ay, bx, by, wide, base, from, to, seed] = k, long = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / long, dy = (by - ay) / long, inside = [[ax - dx * 1.8, ay - dy * 1.8], [bx + dx * 1.8, by + dy * 1.8]].flatMap(([x, y]) => [-0.45, 0, 0.45].map((s): Point => [x - dy * s * wide, y + dx * s * wide]));
   const room = Math.min(...inside.map(([x, y]) => Math.max(-Infinity, ...all.filter(({ box: b, ring }) => x > b[0] && x < b[2] && y > b[1] && y < b[3] && within(ring, x, y)).map((o) => o.z)))) - base, pitch = 0.62, ridge = (wide / 2) * pitch, top = [to, from + 3.3].find((z) => z + ridge + 0.3 < room);
   if (!top) return null;
   d.body = { x: ax, y: ay, base, top: 0, rise: 0, mid: [(ax + bx) / 2, (ay + by) / 2], seed, tone: Math.floor(hash(seed, 11) * 4), wood: styles[Math.floor(seed) % styles.length].timber, eave: 0.5, rows: [] };
@@ -217,6 +236,15 @@ const spanned = (d: Draft, k: Float32Array, styles: Ask["styles"]): Link | null 
   return { ax, ay, bx, by, wide, base, from, to: top, seed };
 };
 const box = (ring: Point[]) => [Math.min(...ring.map((p) => p[0])), Math.min(...ring.map((p) => p[1])), Math.max(...ring.map((p) => p[0])), Math.max(...ring.map((p) => p[1]))];
+/** No wall stands above the roof next to it: splinters in the map data that belong to no roof go, and the rest ends where the roof is. */
+const trim = (W: Float32Array, tops: Float32Array, roof: Field, skip: Uint8Array) => {
+  for (let k = 0; k < W.length; k += 8) {
+    const [ax, ay, bx, by, from, , base, own] = W.subarray(k, k + 8), l = Math.hypot(bx - ax, by - ay), nx = (0.3 * (by - ay)) / l, ny = (0.3 * (ax - bx)) / l;
+    if (skip[own] || !tops[k / 8] || l < 0.05) continue;
+    const beside = [0.2, 0.5, 0.8].map((t) => { const x = ax + (bx - ax) * t, y = ay + (by - ay) * t; return Math.max(heightIn(roof, x + nx, y + ny) ?? -Infinity, heightIn(roof, x - nx, y - ny) ?? -Infinity) - base; }), line = Math.min(...beside);
+    if (tops[k / 8] > line + 0.3) tops[k / 8] = line > low(from) + 0.1 ? line : 0;
+  }
+};
 export const plan = (ask: Ask): Plan => {
   const { roofs: R, walls: W, seeds, styles } = ask, d = new Draft(), gables: Gable[] = [], tops = new Float32Array(W.length / 8), covered = new Uint8Array(W.length / 8), today: number[] = [], mids = Array.from(seeds, () => [0, 0, 0]), rows: Row[][] = Array.from(seeds, () => []), sheets: Map<number, number[][]>[] = Array.from(seeds, () => new Map());
   let failed = 0;
@@ -234,7 +262,7 @@ export const plan = (ask: Ask): Plan => {
     sheet.set(z, [...(sheet.get(z) ?? []), [ax, ay, bx, by, cx, cy]]);
   }
   known.set(ask.key, sheets.flatMap((sheet, own) => [...sheet].flatMap(([z, list]) => outlines(list).map((ring): Known => ({ box: box(ring[0]), ring, z: (rows[own][0]?.base ?? 0) + low(z), first: z === Math.min(...sheet.keys()) })))));
-  const others = [...known.values()].flat().filter((o) => o.first), points = (known.get(ask.key) ?? []).flatMap((o) => o.ring[0]), here = box(points.length ? points : [[0, 0]]), near = others.filter(({ box: b }) => b[0] < here[2] + 2 && b[2] > here[0] - 2 && b[1] < here[3] + 2 && b[3] > here[1] - 2);
+  const all = around(ask.key), others = all.filter((o) => o.first), points = (known.get(ask.key) ?? []).flatMap((o) => o.ring[0]), here = box(points.length ? points : [[0, 0]]), near = others.filter(({ box: b }) => b[0] < here[2] + 2 && b[2] > here[0] - 2 && b[1] < here[3] + 2 && b[3] > here[1] - 2);
   const taken = (x: number, y: number) => near.some(({ box: b, ring }) => x > b[0] && x < b[2] && y > b[1] && y < b[3] && within(ring, x, y));
   sheets.forEach((sheet, own) => {
     const levels = [...sheet.keys()].sort((a, b) => a - b), seed = seeds[own], roll = (k: number) => hash(seed, k);
@@ -263,7 +291,20 @@ export const plan = (ask: Ask): Plan => {
         const bones = towers.length || clean[0].length > 18 ? null : sidesOf(clean);
         if (!bones) failed += towers.length || clean[0].length > 18 ? 0 : 1;
         const small = bones && bones.most <= BIG, flat = !bones || bones.most < 1.3 || (!small && roll(21) < 0.3) || (small && roll(21) < 0.12);
-        if (flat) { if (roll(31) < 0.6) tables(d, shape, towers.map(shift)); continue; }
+        if (flat) {
+          const inner = real[0][0], strange = near.filter((o) => !within(o.ring, ...inner) && gap(o.ring, ...inner) > 0.1), other = (a: number, b: number) => strange.some(({ box: q, ring }) => a > q[0] && a < q[2] && b > q[1] && b < q[3] && within(ring, a, b));
+          const closed = from > 0 ? shut(shape, SLIT) : null, open = closed ? runs(closed[0], shape) : [], fits = closed && open.every(([[a, b], [c, e]]) => !other((a + c) / 2 + x, (b + e) / 2 + y)), edge = fits ? closed : shape;
+          if (fits) {
+            for (const t of split(...closed)) d.put(t.map((p): Spot => [...p, 0.012]), [0, 0, 1], t, LOOK.deck, 0);
+            const drop = low(Math.min(...lots.map((r) => r.from), start)) - low(top);
+            for (const [a, b] of open) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); d.put([[...a, drop], [...b, drop], [...b, 0], [...a, 0]], [(b[1] - a[1]) / l, (a[0] - b[0]) / l, 0], [[0, drop], [l, drop], [l, 0], [0, 0]], LOOK.board, style.timber); }
+            for (const r of mine) { const m: Point = [(r.ax + r.bx) / 2 - x, (r.ay + r.by) / 2 - y]; if (within(closed, ...m) && gap(closed, ...m) > 0.15) tops[r.at] = 0; }
+          }
+          kerb(d, edge, (a, b) => other(a + x, b + y));
+          for (const r of mine) covered[r.at] = 1;
+          if (roll(31) < 0.6) tables(d, edge, towers.map(shift));
+          continue;
+        }
         const slope = small ? Math.min(PITCH.small, PITCH.tallest / bones.most) * (0.82 + 0.18 * roll(41)) : (SKIRT.tall * (0.85 + 0.3 * roll(41))) / SKIRT.deep, deep = small ? Infinity : SKIRT.deep;
         for (const s of bones.sides) {
           s.slope = slope;
@@ -278,12 +319,13 @@ export const plan = (ask: Ask): Plan => {
       from = to;
     }
   });
+  trim(W, tops, field(d.tops), ask.skip);
   const edges = W.slice(), links: Link[] = [];
   for (let k = 0; k < edges.length; k += 8) {
     edges[k + 4] = low(edges[k + 4]);
     edges[k + 5] = tops[k / 8];
     if (!tops[k / 8]) edges.set([edges[k], edges[k + 1], 1e4, 1e4], k + 2);
   }
-  for (let k = 0; k < ask.links.length; k += 9) { const l = spanned(d, ask.links.subarray(k, k + 9), styles); if (l) links.push(l); }
+  for (let k = 0; k < ask.links.length; k += 9) { const l = spanned(d, ask.links.subarray(k, k + 9), all, styles); if (l) links.push(l); }
   return { key: ask.key, at: new Float32Array(d.at), normal: new Float32Array(d.normal), face: new Float32Array(d.face), kind: new Float32Array(d.kind), mid: new Float32Array(d.mid), index: new Uint32Array(d.index), gables, tops, covered, edges, links, today: field(today), dream: field(d.tops), failed };
 };

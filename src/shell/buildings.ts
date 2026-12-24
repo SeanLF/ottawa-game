@@ -29,6 +29,7 @@ export const buildings = (blocks: Map<string, Block>) => {
     style: (own: number): number | null => { const style = of(own)?.style; return style ? styles.indexOf(style) : null; },
     paint: (own: number): number => { const colour = of(own)?.colour; return colour ? -1 - Number.parseInt(colour.slice(1), 16) : 0; },
     gone: (x: number, y: number): boolean => sites.some((s) => s.record.hidden && around(s, x, y, EDGE) && (inside(s.rows, x, y) || s.rows.some((r) => offWall(r, x, y) < EDGE))),
+    called: (own: number): string => of(own)?.name ?? "",
     named: (x: number, y: number): string | null => sites.find((s) => s.record.name && around(s, x, y, BESIDE) && (inside(s.rows, x, y) || s.rows.some((r) => offWall(r, x, y) < BESIDE)))?.record.name ?? null,
     settle: (again: (t: Block) => void): void => {
       const all = live.get().building;
