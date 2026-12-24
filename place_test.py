@@ -1,4 +1,4 @@
-import math,shapely,place
+import math,shapely,check_furniture,place
 LAMPS=[k for k in place.kinds() if k.get("family")=="lamp"]
 def lit(x,y,r):
     out=[]; place.mapped(LAMPS,place.start(),out,shapely.box(x-r,y-r,x+r,y+r)); return out
@@ -18,3 +18,14 @@ def test_a_lamp_of_ours_needs_thirty_metres_of_dark():
 def test_nobody_plays_beside_the_war_memorial_or_among_graves():
     at=lambda kind,x,y: [kind,x,y,0.,1,None,1.,[]]; rows=[at("hammock",153,367),at("muskoka",2908,2903),at("seat_back",153,367),at("hammock",300,20)]
     assert place.hushed(rows)==rows[2:]
+def near(name,x,y,r=20):
+    out=[]; place.mapped([k for k in place.kinds() if k["name"]==name],place.start(),out,shapely.box(x-r,y-r,x+r,y+r)); return out
+def test_a_shelter_whose_place_is_under_a_tree_stands_along_the_kerb_or_not_at_all():
+    kinds={k["name"]:k for k in place.kinds()}; stood=0
+    for x,y in((-36,1499),(-2583,-1612),(-207,43),(-823,-392)):
+        rows=near("shelter",x,y); stood+=len(rows); assert not check_furniture.trunks(rows,kinds)
+        for r in rows: assert not place.across(x,y,*r[1:3])
+    assert stood
+def test_no_lamp_stands_inside_a_gate_pier_on_parliament_hill():
+    rows=lit(-133,309,14)+lit(-191.5,275,8); assert not place.within_others(rows)
+    assert place.within_others([["lamp_town",-126.96,313.22,0.,1,None,1.,[]]])=={0}

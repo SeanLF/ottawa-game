@@ -3,6 +3,7 @@ from importlib import import_module
 from land import HERE
 from made import CODE,_mesh
 from mesh import Mesh
+import snowcap
 MAKERS=("shapes_street","shapes_today","shapes_more","shapes_dream"); RAW=HERE/"out/raw"
 def flat(m):
     at,up,dye,uv,tri=[],[],[],[],[]; n=0; mixed=bool({"own_colour","own_cloth","painted_wood"}&set(m.slots))
@@ -15,7 +16,7 @@ def make(only=()):
     for name in MAKERS:
         for piece,make in import_module(name).pieces().items():
             if only and piece not in only: continue
-            at,up,dye,uv,tri=flat(make()); f=RAW/f"{piece}.bin"; f.write_bytes(at.astype("<f4").tobytes()+up.astype("<f4").tobytes()+uv.astype("<f4").tobytes()+dye.astype("u1").tobytes()+tri.astype("<u4").tobytes()); out[piece]={"points":len(at),"triangles":len(tri),"low":at.min(0).round(3).tolist(),"high":at.max(0).round(3).tolist()}
+            at,up,dye,uv,tri=snowcap.covered(piece,*flat(make())); f=RAW/f"{piece}.bin"; f.write_bytes(at.astype("<f4").tobytes()+up.astype("<f4").tobytes()+uv.astype("<f4").tobytes()+dye.astype("u1").tobytes()+tri.astype("<u4").tobytes()); out[piece]={"points":len(at),"triangles":len(tri),"low":at.min(0).round(3).tolist(),"high":at.max(0).round(3).tolist()}
     return out
 if __name__=="__main__":
     f=RAW/"index.json"; old=json.loads(f.read_text()) if f.exists() else {}; new=make(sys.argv[1:]); f.write_text(json.dumps({**old,**new} if sys.argv[1:] else new))

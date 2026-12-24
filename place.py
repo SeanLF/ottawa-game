@@ -1,5 +1,5 @@
 import collections,functools,json,math,sys,time,zlib,numpy as np,shapely
-from land import HERE,local,rings,world
+from land import HERE,ROOT,local,rings,world
 import bridges,drawn,walks
 FREE=1.8; NEAR_WATER=26; STEEP=.16; DRY=.6
 def seed(*what): return zlib.crc32(repr(what).encode())%9973
@@ -33,7 +33,7 @@ def known():
         q=np.array(local(at)); shape=shapely.Point(q[0]) if len(q)==1 else shapely.Polygon(q) if len(q)>3 and (q[0]==q[-1]).all() else shapely.LineString(q); out.append((e["type"][0]+str(e["id"]),t,shape))
     return out+added(out)
 def walked():
-    f=HERE/"cache/walked.json"
+    f=HERE/f"cache/walked_{drawn.VERSION}.json"
     if not f.exists(): f.write_bytes(walks.walks()[0])
     return json.loads(f.read_text())
 @functools.lru_cache(1)
@@ -63,7 +63,7 @@ def clear(pts,kind,r,taken,x,y,reach):
     if city<2: ok&=(dr>=c.get("road",.4)+r)&((np.maximum(db,dr)-r>=FREE)|(dr>=drawn.SEES))
     if city!=1: ok&=dy>=c.get("way",.25)+r
     for l,w in zip(*drawn.lanes(x,y,far)): ok&=shapely.distance(l,at)>=w+.3+r
-    for a,b,q in drawn.stems(x,y,far,city): ok&=np.hypot(pts[:,0]-a,pts[:,1]-b)>=r+q
+    for a,b,q,tree in drawn.stems(x,y,far,city): ok&=np.hypot(pts[:,0]-a,pts[:,1]-b)>=r+q+(kind.get("trunk",0) if tree else 0)
     for a,b,q in taken.near(x,y,far,city): ok&=np.hypot(pts[:,0]-a,pts[:,1]-b)>=r+q+.15
     return ok
 def settle(x,y,kind,taken,face=0.,step=.4,big=1.):
@@ -72,7 +72,12 @@ def settle(x,y,kind,taken,face=0.,step=.4,big=1.):
     if room(np.array([[x,y]]),kind,taken,x,y,1.,face,big)[0]: return x,y
     g=np.arange(-reach,reach+step/2,step); pts=np.stack(np.meshgrid(g,g),-1).reshape(-1,2); far=np.hypot(*pts.T); pts=pts[far<=reach]+[x,y]; ok=room(pts,kind,taken,x,y,reach,face,big)
     if not ok.any(): return None
-    cost=np.hypot(pts[:,0]-x,pts[:,1]-y); cost[~ok]=1e9; k=int(cost.argmin()); return float(pts[k,0]),float(pts[k,1])
+    cost=np.hypot(pts[:,0]-x,pts[:,1]-y); cost[~ok]=1e9
+    if kind.get("kerb"):
+        back=drawn.sample(np.r_[[[x,y]],pts],("road",))[0]["road"]; cost[abs(back[1:]-min(back[0],-kind["clear"]["road"]))>1.5]=1e9
+        while cost.min()<1e9 and across(x,y,*pts[int(cost.argmin())]): cost[int(cost.argmin())]=1e9
+        if cost.min()>=1e9: return None
+    k=int(cost.argmin()); return float(pts[k,0]),float(pts[k,1])
 def toward(shape,x,y):
     q=shapely.shortest_line(shapely.Point(x,y),shape); a,b=q.coords; return math.atan2(b[1]-y,b[0]-x) if q.length>.05 else None
 def nearest(x,y,which):
@@ -168,8 +173,28 @@ def mapped(kinds,taken,rows,only=None):
 def kinds(): return json.loads((HERE/"kinds.json").read_text())
 def doors():
     return [s.coords[0] for i,t,s in known() if t.get("entrance") not in(None,"no","garage") and s.geom_type=="Point"]
+@functools.lru_cache(1)
+def others():
+    home=ROOT/"web/src/placed"; models=json.loads((home/"models.json").read_text()); out=[]
+    for r in json.loads((home/"rows.json").read_text()):
+        m=models[r["model"]]; wide,_,deep=r["size"] if isinstance(r["size"],list) else [r["size"]]*3; city={"both":0,"today":1,"solarpunk":2}[r["world"]]
+        if m.get("wide"): out.append((r["x"],r["y"],m["wide"]*max(wide,deep),city)); continue
+        if not m.get("long"): continue
+        long,q=m["long"][0]*wide,m["long"][1]*deep/2; n=max(1,math.ceil((long-2*q)/(q+.25)))
+        for k in range(n+1): u=(k/n-.5)*(long-2*q); out.append((r["x"]-math.sin(r["turn"])*u,r["y"]+math.cos(r["turn"])*u,q,city))
+    return out
+def within_others(rows):
+    O=others(); T=shapely.STRtree(shapely.points([o[:2] for o in O])); most=max(o[2] for o in O); K={k["name"]:k for k in kinds()}; bad=set()
+    for n,(name,x,y,face,_,z,size,_) in enumerate(rows):
+        k=K[name]
+        if z is not None: continue
+        for a,b,r in k["solid"]:
+            p=(x+(math.cos(face)*a-math.sin(face)*b)*size,y+(math.sin(face)*a+math.cos(face)*b)*size)
+            if any((not k["city"] or not O[q][3] or k["city"]==O[q][3]) and math.dist(p,O[q][:2])<O[q][2]+r*size-.08 for q in T.query(shapely.Point(p),predicate="dwithin",distance=most+r*size)): bad.add(n); break
+    return bad
 def start():
     taken=Taken()
+    for x,y,r,city in others(): taken.add(x,y,r,city,"placed")
     for x,y,*_ in json.loads((HERE/"cache/signals.json").read_text())["poles"]: taken.add(x,y,.25,1,"signal")
     for x,y in doors(): taken.add(x,y,1.5,0,"door")
     return taken
