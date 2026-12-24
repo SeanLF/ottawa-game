@@ -132,6 +132,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
       else if (!complete(a) && stuck(quiet(a), opened, from)) { console.warn("shown before it was ready", a.stage, a.root.name || a.root.type, a.block ? `${a.block.i},${a.block.j}` : ""); show(a); }
       else { a.far = distance(a); if (a.block) hide(a.block); }
     }
+    for (const [key, b] of up) if (b.gone) up.delete(key);
     waiting.sort((a, b) => Number(b.first) - Number(a.first) || a.far - b.far);
     const missing = [...waiting.flatMap(({ block }) => (block ? [circle(block.i, block.j)] : [])), ...[...coming].filter((k) => !up.has(k)).map((k) => { const [i, j] = k.split(","); return circle(Number(i), Number(j)); })], most = edge(missing);
     links = opened === null ? MANY : LINKS;

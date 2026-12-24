@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { type KeyboardEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Cue, Keys, Sf } from "../chrome/glyphs";
+import { Cues, Keys, Sf } from "../chrome/glyphs";
 import { Board } from "../chrome/board";
 import { english } from "../chrome/places";
 import { Button } from "../chrome/ui/button";
@@ -10,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../chrome/ui/tooltip";
 import { show, useFrame, useView } from "../chrome/view";
 import { input } from "../controls";
 import { live } from "./live";
+import { enough } from "./records";
 import { PIN, tell, unsent } from "./tell.ts";
 
 const MOVE = { mouse: "Click in the city to move the pin.", touch: "Tap in the city to move the pin.", pad: "Move the pin with the direction buttons." }, READ = 700, looks = { new: { says: "Not started yet", colour: "bg-[#ff9500]" }, doing: { says: "Being worked on", colour: "bg-ring" }, done: { says: "Done", colour: "bg-[#34c759]" }, seen: { says: "Done", colour: "" }, kept: { says: "Not sent yet. It is sent by itself.", colour: "bg-[#8e8e93]" } };
@@ -21,7 +22,7 @@ const Dot = ({ id, wish }: { id: string; wish: Told }) => {
   return (
     <div ref={tell.mark(id)} className="invisible absolute top-0 left-0">
       <Popover onOpenChange={turned}>
-        <PopoverTrigger openOnHover delay={80} closeDelay={150} aria-label={wish.text} className="absolute grid size-7 -translate-1/2 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <PopoverTrigger openOnHover delay={80} closeDelay={150} aria-label={wish.text} className="absolute grid size-7 -translate-1/2 cursor-pointer place-items-center rounded-full outline-none focus-visible:scale-115 focus-visible:shadow-aim">
           <i className={cn("size-3.5 rounded-full border-2 border-white shadow-raise", colour)} />
         </PopoverTrigger>
         <PopoverContent side="top" sideOffset={0} initialFocus={false} className="w-max max-w-72 gap-1 rounded-xl px-3 py-2">
@@ -45,10 +46,10 @@ const Field = () => {
     <div className={cn("pointer-events-auto absolute bottom-(--foot) left-1/2 z-20 max-w-[calc(100%-28px)] -translate-x-1/2 rounded-2xl bg-popover shadow-sheet max-sm:bottom-44", pad ? "w-max px-2 pb-2" : "w-105")} role="dialog" aria-label="Ask for a change">
       <div className="flex items-end gap-1 p-1.5 pl-3.5">
         <textarea ref={field} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={press} rows={1} maxLength={2000} placeholder="What should change here?" aria-label="What should change here?" enterKeyHint="send" inputMode={pad ? "none" : undefined} className="field-sizing-content max-h-40 min-h-8 flex-1 resize-none bg-transparent py-1.75 text-sm outline-none select-text placeholder:text-muted-foreground touch:text-[16px]" />
-        <Button variant="ghost" size="icon" aria-label="Send" disabled={!text.trim() || busy} onClick={send} className="rounded-full text-ring"><Sf name="arrow.up.circle.fill" className="size-6.5" /></Button>{pad && <Cue action="enter" className="mb-1.5 size-5" />}
+        {pad ? <Cues actions={["untell", "enter"]} className="flex h-8 items-center gap-3 pr-2 text-xs font-medium whitespace-nowrap" /> : <Button variant="ghost" size="icon" aria-label="Send" disabled={!enough(text) || busy} onClick={send} className="rounded-full text-ring"><Sf name="arrow.up.circle.fill" className="size-6.5" /></Button>}
       </div>
       <p role="status" className={cn("px-3.5 pb-2 text-xs text-muted-foreground", trouble && "text-foreground")}>{trouble || <>{pin?.what && <><b className="font-medium text-foreground">{english(pin.what)}</b><span aria-hidden> · </span></>}{MOVE[device]}</>}</p>
-      {pad && <Board press={type} go="Send" />}
+      {pad && <Board press={type} />}
     </div>
   );
 };

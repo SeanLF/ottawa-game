@@ -7,6 +7,10 @@ const DAY = 15, OFFSET = [5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5], PLACE = [45.4207,
 const steps = moods as (Omit<Light, "way"> & { up: number })[];
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const blend = <T extends number | Rgb>(a: T, b: T, t: number): T => (Array.isArray(a) ? a.map((v, k) => mix(v, (b as Rgb)[k], t)) : mix(a as number, b as number, t)) as T;
+export const veil = (l: Light, milky: number, cloud: number): Light => {
+  const k = cloud * 0.92, grey = (c: Rgb): Rgb => { const m = c[0] * 0.3 + c[1] * 0.45 + c[2] * 0.25; return blend(c, [m * 0.94, m * 0.97, m], k); };
+  return { ...l, top: grey(l.top), haze: grey(l.haze), sky: grey(l.sky), power: l.power * (1 - 0.35 * milky) * (1 - 0.88 * cloud), fill: l.fill * (1 + 0.12 * milky + 0.55 * cloud) };
+};
 export const sunAt = (month: number, hour: number) => getPosition(new Date(Date.UTC(2026, month - 1, DAY) + (hour + OFFSET[month - 1]) * 3600e3), ...PLACE);
 export const light = (month: number, hour: number, snow: number): Light => {
   const { azimuth, altitude } = sunAt(month, hour), k = Math.max(1, steps.findIndex((s) => s.up >= altitude)), b = altitude > steps[steps.length - 1].up ? steps[steps.length - 1] : steps[k], a = b === steps[k] ? steps[k - 1] : b, t = a === b ? 0 : Math.max(0, (altitude - a.up) / (b.up - a.up));

@@ -1,6 +1,6 @@
 import rules from "./shore.json" with { type: "json" };
-import { ASHLAR, IRON, OAK, SLAB, WHITE } from "./kinds.ts";
-import { beam, BOTH, type Heap, type Spot } from "./sweep.ts";
+import { ASHLAR, FALL, IRON, MOSSY, OAK, SLAB, WHITE } from "./kinds.ts";
+import { beam, BOTH, face, type Heap, type Spot } from "./sweep.ts";
 
 export type Row = [ax: number, ay: number, bx: number, by: number, ux: number, uy: number, high: number, low: number, above: number, below: number, gate: number];
 const crab = (h: Heap, x: number, y: number, z: number, ux: number, uy: number) => {
@@ -9,8 +9,15 @@ const crab = (h: Heap, x: number, y: number, z: number, ux: number, uy: number) 
   beam(h, [x - ux * 0.5, y - uy * 0.5, z + 0.5], [x + ux * 0.5, y + uy * 0.5, z + 0.5], 0.26, 0.26, IRON, z - 9);
   beam(h, [x + ux * 0.56, y + uy * 0.56, z + 0.38], [x + ux * 0.6, y + uy * 0.6, z + 0.38], 0.5, 0.5, IRON, z - 9);
 };
+const fall = (h: Heap, [ax, ay, bx, by, ux, uy, high, low]: number[]) => {
+  const cuts = Math.max(3, Math.round(Math.hypot(bx - ax, by - ay) / 3)), { steps, reach, deep } = rules.fall, at = (k: number, n: number): Spot => { const t = k / cuts, d = n / steps, rough = Math.sin(k * 2.3) * 0.5 + Math.sin(k * 5.1 + n) * 0.25, out = d * d * reach + rough * d; return [ax + (bx - ax) * t - ux * out, ay + (by - ay) * t - uy * out, high + 0.06 - (high - low + 0.5) * d ** 1.4]; };
+  const long = Math.hypot(bx - ax, by - ay) / cuts;
+  for (let k = 0; k < cuts; k += 1) for (let n = 0; n < steps; n += 1) face(h, [at(k, n), at(k + 1, n), at(k + 1, n + 1), at(k, n + 1)], [[k * long, at(k, n)[2]], [(k + 1) * long, at(k + 1, n)[2]], [(k + 1) * long, at(k + 1, n + 1)[2]], [k * long, at(k, n + 1)[2]]], FALL, low - 9, BOTH);
+  for (const [x, y] of [[ax, ay], [bx, by]]) beam(h, [x + ux * deep, y + uy * deep, low - 1.5], [x - ux * deep, y - uy * deep, low - 1.5], deep, high - low + 2.1, MOSSY, low - 9);
+};
 export const lock = (h: Heap, [ax, ay, bx, by, ux, uy, high, low, above, below, gate]: Row) => {
   const mx = (ax + bx) / 2, my = (ay + by) / 2, half = Math.hypot(bx - ax, by - ay) / 2, { thick, beam: bar, out, below: under, pier, along, climb, ends } = rules.gate;
+  if (!gate && high - low > rules.fall.least) { fall(h, [ax, ay, bx, by, ux, uy, high, low]); return; }
   if (!gate) { beam(h, [ax, ay, low - 1.5], [bx, by, low - 1.5], 1.1, high - low + 1.62, ASHLAR, low); return; }
   const top = Math.max(above, below, high + 0.45), tip: [number, number] = [mx + ux * half * 0.34, my + uy * half * 0.34], foot = low - under - 0.6;
   for (const [x, y] of [[ax, ay], [bx, by]]) {
