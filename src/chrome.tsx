@@ -25,7 +25,7 @@ export const chrome = (world: World) => {
   landmarks.then((l) => { marks = l; });
   input.on("swap", world.turn);
   input.on("help", () => deeds.sheet(!see("sheet")));
-  input.on("close", () => { if (see("sheet")) deeds.sheet(false); else chart.close(); });
+  input.on("close", () => { if (see("sheet")) deeds.sheet(false); else if (see("finding")) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); } else chart.close(); });
   show("dream", me.dream);
   show("hint", localStorage.getItem("hint") !== "seen");
   createRoot(root).render(<Overlay world={world} chart={chart} deeds={deeds} />);

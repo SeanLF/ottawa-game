@@ -14,7 +14,7 @@ export const touch: typeof mouse = [
   { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom the map", how: "Pinch on the map" },
 ];
 
-const LONG = 250, WAKE = 6, ROOM = "base", LAYERS = ["map", "sheet"];
+const LONG = 250, WAKE = 6, ROOM = "base", LAYERS = ["map", "find", "sheet"];
 const sets = controlSets.parse(raw), known = new Set(Object.values(sets).flatMap((s) => s.controls.map((c) => c.action)));
 const own = (): Remapping => {
   try {
@@ -38,8 +38,8 @@ const press = (key: string, fits: (c: Control) => boolean) => {
   return c;
 };
 const counting = (key: string) => (counts.get(key) ?? Infinity) <= performance.now();
+addEventListener("keydown", () => use("mouse"), true);
 addEventListener("keydown", (e) => {
-  use("mouse");
   if (e.code === "Space") e.preventDefault();
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   const c = press(e.code, (one) => one.keyboard.some((k) => k.length === 1 ? e.key === k : e.code === k));
@@ -65,7 +65,7 @@ export const input = {
   device: () => device,
   get active(): readonly Control[] { return active; },
   get down(): ReadonlySet<PadKey> { return down; },
-  get pan(): Pair { return stick("pan"); },
+  stick,
   on: (action: string, job: () => unknown) => { if (!known.has(action)) throw new Error(`no control ${action}`); jobs.set(action, job); },
   heard: (f: () => void) => { heard.add(f); },
   layer: (name: string, on: boolean) => {
