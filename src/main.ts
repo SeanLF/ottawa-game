@@ -37,8 +37,11 @@ import { rows } from "./player/move";
 import { player } from "./player/player";
 import { self } from "./player/self";
 import { views } from "./player/views";
+import { chalk } from "./drawn/chalk";
+import { murals } from "./drawn/murals";
 import { drives, kerbs, walks } from "./roads";
 import { report } from "./report";
+import { moveOn } from "./shell/move";
 import { live } from "./shell/live";
 import { shell } from "./shell/shell";
 import { bodiesOf } from "./shell/named";
@@ -79,7 +82,7 @@ const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
 const decks: Deck[] = [], blocks = new Map<string, Block>();
 const put = shell(scene, blocks);
 const outskirts = doors.beyond(far(scene, camera, renderer)), beyond = late("beyond", outskirts);
-const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?? null, posts: (x, y, room) => [...put.posts(x, y, room), ...props.posts(x, y, room)] }), props = standing(scene, land);
+const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?? null, posts: (x, y, room) => [...put.posts(x, y, room), ...props.posts(x, y, room), ...(drawn.now?.posts(x, y, room) ?? [])] }), props = standing(scene, land);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, blocks, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); decks.forEach(lay); });
@@ -99,6 +102,8 @@ const inDoors = () => me.indoors !== null && me.indoors !== undefined, shown = (
 const stuff = late("stuff", laid.catch(() => null).then(() => furniture(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y))));
 const floor = { ...land, deck: deckAt, height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
 const crowd = late("crowd", started().then(() => folk(life, { ...floor, posts: (x, y) => [...land.posts(x, y, 1.6), ...frost.posts(x, y)], rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: rows[ride].dread, down: down > 0 } : null; } })));
+const drawn = late("drawn", started().then(() => wait(1200)).then(() => chalk(scene, blocks, land)));
+const painted = late("painted", started().then(() => wait(900)).then(() => murals(scene, blocks, land.height)));
 const canal = late("canal", started().then(() => waterside(life, { snow: () => day.air().snow, month: () => world.get().month })));
 const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(life, { ...floor, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small()] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...floor, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
@@ -154,7 +159,7 @@ const mine = new Set([...document.querySelectorAll("script[src], link[href]")].m
 if (!still) {
   let line: EventSource | null = null;
   const listen = () => { line?.close(); line = new EventSource(aside("/news", location)); for (const name of ["fresh", "build"]) line.addEventListener(name, () => check()); };
-  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, reload: () => location.reload(), stillHere: () => { window.stop(); listen(); live.follow(); } });
+  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, reload: () => void moveOn(me, tell.writing), stillHere: () => { window.stop(); listen(); live.follow(); } });
   const check = (): void => { if (!tell.writing()) void newest(); };
   listen();
   setInterval(check, 5000);
@@ -175,7 +180,7 @@ const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker
 known.catch(() => ui.broken());
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine)), start = performance.now();
 input.on("stats", nerd.cycle);
-if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
+if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
 
 const survey = (): void => {
   city.grow();
@@ -196,7 +201,7 @@ const survey = (): void => {
   const budget = { left: 1 };
   nearby = 0;
   for (const t of blocks.values()) {
-    tend(t, Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y), me, { solid: land.solid, covers: sights.now?.[2].covers ?? (() => false), budget });
+    tend(t, Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y), me, { solid: land.solid, covers: sights.now?.[2].covers ?? (() => false), bare: homes.at, budget });
     nearby += t.group.children.length;
   }
 };
@@ -249,7 +254,7 @@ beat.start(renderer, (now) => {
   if (out) beyond.now?.step(dt, shown(), walker.trip(), doors.ready, doors.open());
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
-  if (out) { canal.now?.(calm, uni.uT.value); crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
+  if (out) { drawn.now?.step(calm); painted.now?.step(calm); canal.now?.(calm, uni.uT.value); crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
   log.part("people");
   const rush = walker.rush(), longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;
   const clear = doors.step(raw, city.busy.keys());

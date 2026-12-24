@@ -16,17 +16,19 @@ const unit = z.strictObject({
   kind: z.enum(["shop", "door", "arch", "window", "wall", "gate"]), wide: z.number().positive().default(1), n: z.int().min(1).default(1),
   tone: tone.optional(), sign: tone.optional(), awning: tone.optional(), door: z.enum(["none", "left", "middle", "right"]).default("none"),
 });
-/** One front, or the stretch `span` of it when one house number holds several houses. `on` is the number of the picture. */
+/** One front, or the stretch `span` of it when one house number holds several houses. `on` is the number of the picture. `ground.sign` is one board across all shops, `swags` a band of garlands under the cornice, `porch` posts and decks before the lowest `up` storeys. */
 export const face = z.strictObject({
   on: z.int().optional(), span: z.tuple([share, share]).default([0, 1]), each: z.number().positive().default(2.6),
   wall: z.strictObject({ made: z.enum(MADE), tone }), trim: tone, frame: tone,
-  ground: z.strictObject({ tall: z.number().min(2).max(12).default(4.2), wall: tone.optional(), units: z.array(unit).default([]) }).prefault({}),
+  ground: z.strictObject({ tall: z.number().min(1).max(12).default(4.2), wall: tone.optional(), units: z.array(unit).default([]), sign: tone.optional() }).prefault({}),
   floors: z.array(storey).default([]), top: z.number().min(0).default(0.5), band: z.boolean().default(false),
   piers: z.strictObject({ each: z.int().min(1), wide: z.number().positive().default(0.5), tone: tone.optional() }).optional(), quoins: tone.optional(),
   cornice: z.strictObject({ tall: z.number().positive().default(0.7), deep: z.number().positive().default(0.5), tone: tone.optional(), on: z.enum(["none", "brackets", "dentils", "both"]).default("none"), rise: z.number().min(0).default(0) }).optional(),
+  swags: z.strictObject({ tall: z.number().positive(), each: z.number().positive().default(2), tone }).optional(),
+  porch: z.strictObject({ tone, span: z.tuple([share, share]).default([0, 1]), deep: z.number().min(0.8).max(3.5).default(1.8), up: z.int().min(1).max(3).default(1), roof: tone.default("#4a4744") }).optional(),
 });
 const roof = z.strictObject({
-  form: z.enum(["flat", "mansard", "gable", "hip"]).default("flat"), tone: tone.default("#4a4744"), tall: z.number().min(0).default(0),
+  form: z.enum(["flat", "mansard", "gable", "hip"]).default("flat"), /** A gable shows its triangle to the pictured street ("across") or runs along it. */ ridge: z.enum(["across", "along"]).default("along"), tone: tone.default("#4a4744"), tall: z.number().min(0).default(0),
   dormers: z.strictObject({ shape: z.enum(["round", "arch", "gable", "flat"]), each: z.number().positive(), tone: tone.optional() }).optional(),
 });
 const picture = z.strictObject({ on: z.int(), file: z.string(), credit: z.string(), line: z.tuple([z.number(), z.number(), z.number(), z.number()]) });
