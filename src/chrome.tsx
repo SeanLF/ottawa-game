@@ -11,7 +11,7 @@ import { world as record } from "./world";
 import { lesson } from "./chrome/lesson";
 import { miniMap } from "./chrome/map";
 import { type Deeds, Overlay } from "./chrome/overlay";
-import { away, deckName, english, type Landmark, landmarks, loaded, type Road } from "./chrome/places";
+import { away, deckName, english, type Landmark, landmarks, type Road } from "./chrome/places";
 import { travel } from "./chrome/travel";
 import { veil } from "./chrome/veil";
 import { live, say, see, show, store } from "./chrome/view";
@@ -21,9 +21,9 @@ export interface World {
   me: Me; still: boolean;
   tiles: Map<string, { i: number; j: number }>; busy: Map<string, unknown>; decks: Deck[];
   go(x: number, y: number, land?: boolean): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
-  tour(): { x: number; y: number } | null; speed(): number; street(): string; roads(): Road[];
+  tour(): { x: number; y: number } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean;
 }
-const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", roads: () => [] };
+const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", roads: () => [], shown: () => false };
 let marks: Landmark[] = [], attached = false, ready = Infinity;
 landmarks.then((l) => { marks = l; });
 const place = () => {
@@ -34,7 +34,7 @@ const place = () => {
 };
 const tick = () => {
   const now = performance.now(), here = place(), fast = world.speed();
-  if (!see("ready") && loaded(world, me)) { ready = now; show("ready", true); document.documentElement.dataset.ready = ""; }
+  if (!see("ready") && world.shown()) { ready = now; show("ready", true); document.documentElement.dataset.ready = ""; }
   if (!see("named") && (here || now - ready > 1000)) show("named", true);
   if (!see("roads") && world.roads().length) show("roads", true);
   show("place", here);
@@ -87,5 +87,5 @@ export const mount = () => {
 export const chrome = (real: World) => {
   Object.assign(world, real);
   attached = true;
-  return { tick };
+  return { tick, broken: () => show("broken", true) };
 };
