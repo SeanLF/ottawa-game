@@ -3,7 +3,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me } from "./core";
 
-interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number }
+export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number }
 type Level = "close" | "near" | "far";
 interface Placed extends Mark { made: Partial<Record<Level, THREE.Object3D>>; asked: Set<Level> }
 const LEVELS: [Level, number][] = [["close", 45], ["near", 260], ["far", 12000]];
@@ -38,10 +38,10 @@ export const landmarks = async (scene: THREE.Scene) => {
     scene.add(thing);
     mark.made[tag] = thing;
   };
-  const show = () => {
+  const show = (hidden: (own: number) => boolean) => {
     for (const mark of list) {
       const far = Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r;
-      const now = LEVELS.findIndex(([, to]) => far < to);
+      const now = mark.own.some(hidden) ? -1 : LEVELS.findIndex(([, to]) => far < to);
       if (now >= 0) {
         const [tag] = LEVELS[now];
         if (!mark.asked.has(tag)) { mark.asked.add(tag); load(mark, tag).catch((e) => { console.warn("no model", mark.file, tag, String(e)); }); }

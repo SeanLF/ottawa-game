@@ -56,7 +56,11 @@ const lab: Record<string, unknown> = {}, late = <T,>(name: string, making: Promi
 };
 const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
 
-const decks: Deck[] = [], blocks = new Map<string, Block>(), put = shell(scene), land = terrain(blocks, put), frost = winter(renderer, scene, land), seen = look(renderer, scene, blocks, day.light);
+const decks: Deck[] = [], blocks = new Map<string, Block>();
+const put = shell(scene, blocks);
+const land = terrain(blocks, put);
+const frost = winter(renderer, scene, land);
+const seen = look(renderer, scene, blocks, day.light);
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
 json<{ decks: Deck[] }>("/bridges").then(async (l) => {
   const all = new THREE.Group();
@@ -67,7 +71,7 @@ json<{ decks: Deck[] }>("/bridges").then(async (l) => {
 });
 let roads: Named[] = [];
 json<Named[]>("/names").then((l) => { roads = l; });
-const [marks, kinds, walls] = await Promise.all([landmarks(scene), json<Record<string, number>>("/kinds"), faces(scene)]);
+const [marks, kinds, walls] = await Promise.all([landmarks(scene), json<Record<string, number>>("/kinds"), faces(scene, put.books.redone)]);
 
 let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
@@ -76,8 +80,8 @@ const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: de
 const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => buses.now?.rides ?? [] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...land, deck: deckAt, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
 const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? [])] });
-mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (inDoors()) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
-const city = growth(blocks, { raise: (i, j) => raise(i, j, { scene, marks, kinds, height: land.height }), raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift });
+mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (me.indoors !== null) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
+const city = growth(blocks, { raise: (i, j, was) => raise(i, j, { scene, marks, kinds, height: land.height, books: put.books }, was), raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift });
 
 const { hit, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land));
 let aim: Hit | null = null;
@@ -125,14 +129,15 @@ addEventListener("pagehide", () => {
 });
 
 let street = "", nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
-const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.go, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? street, roads: () => roads });
+const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.go, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp })), log = report(renderer, still), start = performance.now();
 input.on("stats", nerd.cycle);
 if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, me, solid: land.solid, wallAt, trip: walker.trip, cast: shadows.drawn, sunWay, frost, seen }) });
 
 const survey = (): void => {
   city.grow();
-  marks.show();
+  put.books.settle(city.again);
+  marks.show(put.books.hidden);
   put.step((x, y) => deckAt(x, y) ?? land.height(x, y));
   if (!placed && land.at(me.x, me.y)) {
     placed = true;
