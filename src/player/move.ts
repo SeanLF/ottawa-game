@@ -1,0 +1,55 @@
+import table from "./rides.json" with { type: "json" };
+
+export type Ride = keyof typeof table;
+export type Feet = typeof table.walk;
+export type Wheels = typeof table.bike;
+export const rows = table;
+export const STEP = 1 / 120, G = 9.81;
+export interface Motion { vx: number; vy: number; face: number; lean: number }
+export interface Wish { ahead: number; side: number; go: number; brake: number; hurry: boolean; look: number }
+export interface Lie { slope: number; most: number }
+export const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const share = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
+
+export const steps = (dt: number, speed: number, most = 0.3): number => Math.max(1, Math.ceil(dt / STEP - 1e-3), Math.ceil(speed * dt / most));
+export const walk = (row: Feet, m: Motion, w: Wish, pace: number, free: boolean, dt: number): void => {
+  const long = Math.hypot(w.ahead, w.side), top = long > 1 ? pace / long : pace, c = Math.cos(w.look), s = Math.sin(w.look), gx = (c * w.ahead + s * w.side) * top, gy = (s * w.ahead - c * w.side) * top;
+  const k = share(long > 0.01 ? row.gain : row.ease, dt);
+  m.vx += (gx - m.vx) * k;
+  m.vy += (gy - m.vy) * k;
+  const speed = Math.hypot(m.vx, m.vy), goal = free ? (speed > 0.3 && long > 0.01 ? Math.atan2(m.vy, m.vx) : m.face) : w.look;
+  m.face = wrap(m.face + wrap(goal - m.face) * share(row.turn, dt));
+  m.lean *= 1 - share(8, dt);
+};
+export const roll = (row: Wheels, m: Motion, w: Wish, lie: Lie, dt: number): void => {
+  const c = Math.cos(m.face), s = Math.sin(m.face), top = w.hurry ? row.hurry : row.cruise, was = m.vx * c + m.vy * s, side = -m.vx * s + m.vy * c;
+  let v = was, a = -lie.slope * G * row.slope;
+  if (w.go > 0 && v < top * w.go) a += row.push * (w.go - Math.max(0, v) / top) + (Math.max(0, v) / top) * row.roll;
+  else if (Math.abs(v) > 0.01) a -= Math.sign(v) * (row.roll + row.drag * v * v);
+  v += a * dt;
+  const slow = Math.max(w.brake, v > lie.most ? Math.min(1, (v - lie.most) / 2) : 0) * row.brake * dt;
+  if (v > 0) v = Math.max(0, v - slow);
+  else if (w.brake > 0 && w.go <= 0) v = Math.max(-row.back * w.brake, v - w.brake * 2 * dt);
+  else if (w.go <= 0) v = Math.min(0, v + (row.roll + 2) * dt);
+  if (Math.abs(v) < 0.05 && w.go <= 0 && w.brake <= 0 && Math.abs(lie.slope) < 0.04) v = 0;
+  const fast = Math.abs(v);
+  m.lean += (w.side * row.lean * Math.min(1, fast / 4) - m.lean) * share(row.settle, dt);
+  const bend = Math.max(-fast / row.tight, Math.min(fast / row.tight, G * Math.tan(m.lean) / Math.max(fast, 0.8))), spin = w.side * row.pivot * Math.max(0, 1 - fast / 1.5) + bend * Math.sign(v || 1);
+  m.face = wrap(m.face - spin * dt);
+  const slip = side * Math.exp(-row.grip * dt), nc = Math.cos(m.face), ns = Math.sin(m.face), turned = -spin * dt, held = slip - v * Math.sin(turned) * Math.exp(-row.grip * dt), ahead = Math.sign(v) * Math.sqrt(Math.max(0, v * v + Math.max(0, side * side - held * held) * row.keep * (Math.abs(side) > 0.05 ? 1 : 0)));
+  m.vx = nc * ahead - ns * held;
+  m.vy = ns * ahead + nc * held;
+};
+export const crowdPace = (row: Pick<Wheels, "crowd">, m: Motion, x: number, y: number, people: Iterable<{ x: number; y: number }>): number => {
+  if (!row.crowd) return Infinity;
+  const speed = Math.hypot(m.vx, m.vy);
+  if (speed < 1.5) return Infinity;
+  const ux = m.vx / speed, uy = m.vy / speed;
+  let most = Infinity;
+  for (const p of people) {
+    const dx = p.x - x, dy = p.y - y, along = dx * ux + dy * uy, off = Math.abs(dx * uy - dy * ux);
+    if (along < -1 || along > 14 || off > 1.6 + along * 0.05) continue;
+    most = Math.min(most, 2.2 + Math.max(0, along - 1.5) / row.crowd * 0.9);
+  }
+  return most;
+};
