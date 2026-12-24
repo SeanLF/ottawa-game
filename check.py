@@ -1,4 +1,4 @@
-import base64,collections,functools,json,multiprocessing,pathlib,re,sys,time,numpy as np,cv2,shapely
+import base64,collections,functools,json,multiprocessing,pathlib,re,sys,tempfile,time,numpy as np,cv2,shapely
 from concurrent.futures import ProcessPoolExecutor
 from scipy.ndimage import gaussian_filter1d,distance_transform_edt
 from land import CELL,CHUNK,HERE,PAD,heights,world
@@ -25,7 +25,7 @@ def read(path):
 class City:
     def __init__(self,home,only=None):
         self.home=home; self.version=version(home,"tile.py","t"); files=sorted((home/"cache").glob(self.version+"_*.json")); files=[f for f in files if not only or next((only/"cache").glob("t[0-9]*"+f.name[len(self.version):]),None)]
-        with ProcessPoolExecutor(3) as p: self.blocks=list(p.map(read,files,chunksize=16))
+        with ProcessPoolExecutor(2) as p: self.blocks=list(p.map(read,files,chunksize=16))
         at=np.array([b["at"] for b in self.blocks]); self.low=at.min(0); n=at.max(0)-self.low+1; self.origin=self.low*CELL; w,h=(n*CELL).tolist()
         self.ground=np.full((h//2+1,w//2+1),np.nan,np.float32); self.level=self.ground.copy(); big=lambda s,v=0: np.full((h*s,w*s),v,np.uint8); self.way,self.wet,self.road,self.pool,self.solid,self.tops,self.has=big(2),big(2),big(2),big(2),big(1),big(1),big(1)
         for b in self.blocks:
@@ -35,6 +35,7 @@ class City:
             for k in("solid","tops"): getattr(self,k)[c:c+CELL,a:a+CELL]=b[k]
             self.has[c:c+CELL,a:a+CELL]=1
         for k in("trees","things","paths","banks","quay","walls","shrubs"): setattr(self,k,np.concatenate([b[k] for b in self.blocks]))
+        self.blocks=[{"at":b["at"],"ground":b["ground"]} for b in self.blocks]
         self.decks=json.loads((home/"cache"/(version(home,"bridges.py","bridges")+".json")).read_text())["decks"]; self.shape=[shapely.Polygon([p[:2] for p in d["rings"][0]],[[p[:2] for p in r] for r in d["rings"][1:]]) for d in self.decks]; self.tree=shapely.STRtree(self.shape); [shapely.prepare(q) for q in self.shape]
     def pick(self,image,p,scale):
         q=np.floor((np.asarray(p)[:,:2]-self.origin)*scale).astype(int); ok=(q>=0).all(1)&(q[:,0]<image.shape[1])&(q[:,1]<image.shape[0]); out=np.zeros(len(q),image.dtype); out[ok]=image[q[ok,1],q[ok,0]]; return out
@@ -205,11 +206,17 @@ def worst(found,many=10,apart=20.):
         if all(np.hypot(r[1]-o[1],r[2]-o[2])>apart for o in out): out.append(r)
         if len(out)==many: break
     return out
-def take(city): global CITY; CITY=city
+def lend(city,room):
+    out={}
+    for k,v in vars(city).items():
+        if isinstance(v,np.ndarray) and v.nbytes>1e6 and v.dtype!=object: np.save(f"{room}/{k}.npy",v); v=pathlib.Path(room)/(k+".npy")
+        out[k]=v
+    return out
+def take(parts): global CITY; CITY=City.__new__(City); vars(CITY).update({k:np.load(v,mmap_mode="r") if isinstance(v,pathlib.Path) and v.suffix==".npy" else v for k,v in parts.items()})
 def part(name): t=time.time(); CITY.counts={}; out=globals()[name](CITY); return name,round(time.time()-t,1),out,CITY.counts
-def look(home=HERE,hands=3,only=None):
+def look(home=HERE,hands=2,only=None):
     city=City(home,only); city.counts={}; city.covered; found={}
-    with ProcessPoolExecutor(hands,initializer=take,initargs=(city,)) as p:
+    with tempfile.TemporaryDirectory(dir=HERE/"cache",prefix="tmp_check_") as room,ProcessPoolExecutor(hands,initializer=take,initargs=(lend(city,room),)) as p:
         for name,took,out,counts in p.map(part,("cross","ground","spans","streets","stand","place","pond")): found.update(out); city.counts.update(counts); print(name,took,"s",file=sys.stderr)
     return city,found
 if __name__=="__main__":
