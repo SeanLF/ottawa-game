@@ -16,7 +16,7 @@ float roof(float h) { return mix(h, low(h), uDream); }
 float leafy(vec4 h) { return max(h.b, h.a * uDream) / 210.0 * (1.0 - 0.72 * uSeason.w); }`;
 
 /** Flat paint of the ground, the roofs and the walls, taken from the air photo and from the facade shader itself seen from far away. */
-export const paint = `${top.replace("uniform vec2 uCorner;", "float wideOf(float v) { return 4.0; } vec2 vFoot = vec2(0.0); uniform vec2 uCorner;")}
+export const paint = `${top.replace("uniform vec2 uCorner;", "float wideOf(float v) { return 4.0; } vec2 vFoot = vec2(0.0); vec4 vPaint = vec4(0.0); uniform vec2 uCorner;")}
 ${facade.replaceAll("fwidth(", "wideOf(")}
 layout(location = 0) out vec4 ground; layout(location = 1) out vec4 wall;
 uniform sampler2D uAir; uniform float uHave; uniform float uLod; uniform sampler2D uWho;
