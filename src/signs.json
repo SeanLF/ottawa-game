@@ -1,0 +1,11 @@
+[
+  { "for": ["restaurant", "steakhouse", "wine", "lounge", "hotel", "inn"], "font": "500 40px Optima, 'Gill Sans', sans-serif", "case": "asis", "board": [0.035, 0.045, 0.05], "ink": [0.86, 0.74, 0.5], "awning": [0.16, 0.03, 0.035] },
+  { "for": ["restaurant", "asian", "noodle", "sushi", "fast_food", "eatery"], "font": "800 40px 'Avenir Next', Avenir, sans-serif", "case": "asis", "board": [0.5, 0.065, 0.045], "ink": [0.95, 0.91, 0.82], "awning": [0.42, 0.06, 0.04] },
+  { "for": ["cafe", "coffee", "bakery", "tea", "dessert", "juice", "non_alcoholic"], "font": "italic 600 42px Baskerville, Georgia, serif", "case": "asis", "board": [0.72, 0.65, 0.5], "ink": [0.1, 0.06, 0.035], "awning": [0.09, 0.2, 0.13] },
+  { "for": ["bar", "pub", "brewery", "club", "nightlife", "beer", "alcoholic"], "font": "700 40px Rockwell, 'American Typewriter', serif", "case": "asis", "board": [0.028, 0.085, 0.055], "ink": [0.88, 0.7, 0.3], "awning": [0.03, 0.09, 0.06] },
+  { "for": ["fashion", "jewel", "shoe", "beauty", "salon", "wellness", "spa", "eyewear", "optometrist"], "font": "400 40px Didot, 'Bodoni 72', serif", "case": "upper", "board": [0.8, 0.77, 0.71], "ink": [0.05, 0.05, 0.05], "awning": [0.55, 0.51, 0.44] },
+  { "for": ["food_and_beverage", "grocery", "market", "butcher", "farmers", "specialty", "convenience", "liquor"], "font": "700 40px 'Gill Sans', 'Avenir Next', sans-serif", "case": "upper", "board": [0.06, 0.18, 0.09], "ink": [0.93, 0.88, 0.72], "awning": [0.1, 0.27, 0.13] },
+  { "for": ["bank", "credit_union", "post_office", "pharmacy", "drug", "library", "gym", "fitness", "sport"], "font": "600 40px 'Helvetica Neue', Helvetica, sans-serif", "case": "asis", "board": [0.045, 0.1, 0.24], "ink": [0.95, 0.95, 0.95], "awning": null },
+  { "for": ["gift", "book", "art", "antique", "toy", "hobby", "music", "flower", "second_hand", "craft", "theatre", "theater", "cinema"], "font": "600 40px Futura, 'Avenir Next', sans-serif", "case": "asis", "board": [0.55, 0.34, 0.07], "ink": [0.07, 0.05, 0.03], "awning": [0.5, 0.27, 0.05] },
+  { "for": ["shopping", "service", "store", ""], "font": "600 40px 'Avenir Next', Avenir, sans-serif", "case": "asis", "board": [0.13, 0.14, 0.15], "ink": [0.92, 0.9, 0.85], "awning": [0.12, 0.17, 0.22] }
+]
