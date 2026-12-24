@@ -1,7 +1,7 @@
 export type Point = [x: number, y: number];
 export type Segment = [ax: number, ay: number, bx: number, by: number];
 export interface Plate { outer: Point[]; holes: Point[][] }
-export interface Room { name: string; kind: string; group: string; area: number; at: Point; floor: Plate[]; solid: Segment[]; glass: Segment[]; front: Segment[]; door: Segment | null; shut: boolean }
+export interface Room { name: string; kind: string; group: string; area: number; at: Point; floor: Plate[]; solid: Segment[]; glass: Segment[]; front: Segment[]; door: Segment | null; shut: boolean; goods?: string[] }
 export interface Story { level: number; floor: number; ceiling: number; plates: Plate[]; over: Plate[]; holes: Plate[]; walls: Segment[]; rails: Segment[]; rooms: Room[]; ways: number[][] }
 export interface Ramp { levels: [number, number]; low: Point; high: Point }
 export interface Door { at: Point; out: Point; level: number; street: number; to: string; half: number; run: number }
@@ -17,6 +17,12 @@ const crosses = (ring: Point[], x: number, y: number) => {
   return odd;
 };
 export const on = (plates: Plate[], x: number, y: number) => plates.some((p) => crosses(p.outer, x, y) && !p.holes.some((h) => crosses(h, x, y)));
+
+/** The plan with the ceiling of the top floor cut open above the openings in its floor, so that daylight falls down to the lowest hall. */
+export const opened = (plan: Plan): Plan => {
+  const top = Math.max(...plan.stories.map((s) => s.level)), within = (outer: Point[], h: Point[]) => h.filter(([x, y]) => crosses(outer, x, y)).length > h.length / 2;
+  return { ...plan, stories: plan.stories.map((s) => (s.level === top ? { ...s, over: s.over.map((p) => ({ outer: p.outer, holes: [...p.holes, ...s.holes.map((h) => h.outer).filter((h) => within(p.outer, h) && !p.holes.some((o) => within(o, h)))] })) } : s)) };
+};
 
 const along = (r: Ramp, x: number, y: number) => {
   const dx = r.high[0] - r.low[0], dy = r.high[1] - r.low[1], long = Math.hypot(dx, dy), ux = dx / long, uy = dy / long, a = x - r.low[0], b = y - r.low[1];

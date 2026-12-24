@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-export const uSeason = { value: { x: 0, y: 0, z: 0, w: 0 } }, uNight = { value: 0 }, uWet = { value: 0 };
+export const uSeason = { value: { x: 0, y: 0, z: 0, w: 0 } }, uGarden = { value: { x: 0, y: 0, z: 0, w: 0 } }, uNight = { value: 0 }, uWet = { value: 0 };
 export const install = () => {
   for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(s.uniforms, { uSeason, uNight, uWet });
   THREE.ShaderChunk.common += `

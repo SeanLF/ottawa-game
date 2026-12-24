@@ -1,13 +1,20 @@
 import * as THREE from "three";
 import { beside, drives, longer, marked, trimmed, walks } from "./roads";
+import { heated } from "./sweeping";
 import rules from "./winter.json";
 
-const { span, points, move, gutter, shoulder, stop, lap, wear, greys, paths } = rules.streets, LATE = 1000, STRIPS = 2048;
+const { span, points, move, gutter, shoulder, stop, lap, wear, greys, paths, heated: shares } = rules.streets, LATE = 1000, STRIPS = 2048;
 export const uRoads = { value: new THREE.DataTexture(new Uint8Array(4), 1, 1) as THREE.Texture }, uRoadsAt = { value: new THREE.Vector4(0, 0, 0, 0) };
 uRoads.value.needsUpdate = true;
-export const slush = `
+export const warm = `
 uniform sampler2D uRoads; uniform vec4 uRoadsAt;
-struct Ice { vec3 rgb; float rough; float tread; };
+float warmCell(ivec2 i) { vec4 w = texelFetch(uRoads, clamp(i, ivec2(0), ivec2(${points - 1})), 0); float many = floor(w.a / 4.0), street = w.r < 0.5 ? 1.0 : 1.0 - smoothstep(0.45, 0.9, abs(w.r - 4.0 - many * 0.5)); return max(smoothstep(1.0, 2.0, w.g), step(1.5, w.a - 4.0 * many) * street); }
+float warmAt(vec2 at) {
+  vec2 q = (at - uRoadsAt.xy) * uRoadsAt.z; if (uRoadsAt.z == 0.0 || max(abs(q.x), abs(q.y)) > 0.49) return 0.0;
+  q = (q + 0.5) * ${points}.0 - 0.5; ivec2 i = ivec2(floor(q)); vec2 f = fract(q); return mix(mix(warmCell(i), warmCell(i + ivec2(1, 0)), f.x), mix(warmCell(i + ivec2(0, 1)), warmCell(i + ivec2(1, 1)), f.x), f.y);
+}`;
+export const slush = `${warm}
+struct Ice { vec3 rgb; float rough; float tread; float fresh; };
 Ice iceOn(vec2 at, vec3 tar, float rim) {
   vec2 q = (at - uRoadsAt.xy) * uRoadsAt.z; float edge = max(abs(q.x), abs(q.y)), here = uRoadsAt.z * (1.0 - smoothstep(0.42, 0.49, edge)) * ${span}.0; vec4 w = textureLod(uRoads, q + 0.5, 0.0) * step(edge, 0.495);
   float kind = texelFetch(uRoads, ivec2(clamp(q + 0.5, 0.0, 0.999) * ${points}.0), 0).a * step(edge, 0.495), pure = (1.0 - smoothstep(0.03, 0.12, abs(kind - w.a))) * (1.0 - smoothstep(0.55, 0.85, fwidth(w.r) / max(1e-4, fwidth(at.x) + fwidth(at.y)))), many = floor(kind / 4.0), sort = kind - 4.0 * many, net = step(1.5, sort), busy = net * clamp(sort - 2.0, 0.0, 1.0), foot = smoothstep(0.25, 0.8, w.g), merge = 1.0 - smoothstep(0.1, 0.45, -w.g), u = w.r - 4.0, soft = min(fwidth(w.r), 1.0), laned = net * pure * merge * smoothstep(-0.03, 0.06, u) * (1.0 - smoothstep(many - 0.06, many + 0.03, u)), cross = net * foot;
@@ -18,7 +25,7 @@ Ice iceOn(vec2 at, vec3 tar, float rim) {
   vec3 wet = tar * 0.42, dust = mix(vec3(0.70, 0.74, 0.80), vec3(0.40, 0.41, 0.43), busy) * (0.86 + 0.24 * fine); vec3 rgb = mix(wet, dust, clamp(film, 0.0, 1.0)); float rough = mix(0.30, 0.86, clamp(film * 1.3, 0.0, 1.0));
   float pile = (1.0 - smoothstep(0.35, 1.9, rim + (mid - 0.5) * 1.1)) * mix(0.45, 1.0, busy) * (1.0 - cross * 0.8); vec3 mush = mix(mix(vec3(0.17, 0.15, 0.13), vec3(0.46, 0.44, 0.41), smoothstep(0.25, 0.75, fine * 0.6 + mid * 0.4)), vec3(0.72, 0.76, 0.82), 1.0 - max(busy, 0.15)); rgb = mix(rgb, mush, pile * 0.92); rough = mix(rough, 0.7, pile);
   float fresh = min(1.0, 1.04 * exp(-max(0.0, uT - uRoadsAt.w - w.b + ${LATE}.0) / ${greys}.0)) * step(1.5, w.b); fresh *= 0.94 + 0.12 * (mid - 0.5); vec3 clean = tar * (0.30 + 0.07 * fine) + vec3(0.30) * step(0.93, hash2(floor(at * 26.0))) * (1.0 - smoothstep(0.004, 0.02, fwidth(at.x) + fwidth(at.y))); rgb = mix(rgb, clean, fresh); rough = mix(rough, 0.24, fresh);
-  return Ice(rgb, rough, foot * min(here, 1.0));
+  return Ice(rgb, rough, foot * min(here, 1.0), fresh);
 }`;
 interface Strip { x0: number; y0: number; x1: number; y1: number; nx0: number; ny0: number; nx1: number; ny1: number; wide: number; when: number }
 const EDGE = 0.4, OLD = 700, bare = () => { const g = new THREE.BufferGeometry(); g.boundingSphere = new THREE.Sphere(); return g; };
@@ -45,7 +52,7 @@ export const streets = async (renderer: THREE.WebGLRenderer) => {
     for (const k of mine) road(k, shoulder);
     for (const [node, a] of arms) if (net.trim[node] && a.n > 2 && Math.abs(a.x - x) < span / 2 + 20 && Math.abs(a.y - y) < span / 2 + 20) { const o = hard.at.length / 2, r = net.trim[node] + 1, one = [0, 1, 0, 2 + a.busy]; hard.at.push(a.x, a.y); hard.say.push(...one); for (let k = 0; k < 20; k += 1) { hard.at.push(a.x + Math.cos(k * Math.PI / 10) * r, a.y + Math.sin(k * Math.PI / 10) * r); hard.say.push(...one); hard.index.push(o, o + 1 + k, o + 1 + (k + 1) % 20); } }
     for (const k of mine) road(k, gutter);
-    feet.forEach((w, k) => { const broad = paths[String(w[0]) as keyof typeof paths]; if (broad && near(footBox, k, x, y)) ribbon(soft, w.slice(4), [[-broad / 2 - EDGE, 0], [-broad / 2 + EDGE, 1], [broad / 2 - EDGE, 1], [broad / 2 + EDGE, 0]].map(([off, b]) => ({ off, u: 0, b })), 0); });
+    feet.forEach((w, k) => { const broad = paths[String(w[0]) as keyof typeof paths]; if (broad && near(footBox, k, x, y)) ribbon(soft, w.slice(4), [[-broad / 2 - EDGE, 0], [-broad / 2 + EDGE, 1], [broad / 2 - EDGE, 1], [broad / 2 + EDGE, 0]].map(([off, b]) => ({ off, u: 0, b: b * (heated(shares[String(w[0]) as keyof typeof shares], k) ? 2 : 1) })), 0); });
     return [hard.made(), soft.made()];
   };
   const base = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(new THREE.BufferGeometry(), flat(false)), tread = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(new THREE.BufferGeometry(), flat(true)), trail = new THREE.Mesh(bare(), flat(true)), corner = new THREE.BufferAttribute(new Float32Array(STRIPS * 16), 2).setUsage(THREE.DynamicDrawUsage), stamp = new THREE.BufferAttribute(new Float32Array(STRIPS * 32), 4).setUsage(THREE.DynamicDrawUsage);
