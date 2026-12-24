@@ -1,7 +1,7 @@
 import json,math,functools,collections,numpy as np,shapely
 from scipy.spatial import cKDTree
-from land import HERE,local
-REACH=2500; REPO=HERE.parents[2]; SPEED={"motorway":90,"motorway_link":55,"trunk":70,"primary":50,"secondary":50,"tertiary":45,"unclassified":40,"residential":35,"living_street":15}
+from land import HERE,ROOT,local
+REACH=2500; REPO=ROOT.parents[1]; SPEED={"motorway":90,"motorway_link":55,"trunk":70,"primary":50,"secondary":50,"tertiary":45,"unclassified":40,"residential":35,"living_street":15}
 RANK={"motorway":5,"motorway_link":4,"trunk":5,"primary":4,"secondary":3,"tertiary":2,"unclassified":1,"residential":1,"living_street":0}
 def num(v,other):
     try: return float(str(v).split(";")[0].split()[0])
