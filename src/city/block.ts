@@ -5,6 +5,7 @@ import { blank, CELL, floats, image, me, mesh, uni } from "../core";
 import type { Held } from "../batch";
 import type { Tile } from "../contracts/answers";
 import type { Grove } from "../green/trees";
+import { skirtOf } from "../green/kinds";
 import { plants, showPlants } from "../plants";
 import type { Post } from "../room";
 import { packed, stretches } from "../design/shops";
@@ -87,7 +88,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books }
   group.add(land);
   const { grove, low } = plants({ i, j, n, ground: G, group }, T, floats(d.bush ?? ""), born, G[0], maskMap.image, floats(d.sort ?? ""), d.shrubs, d.scatter);
   const posts: Block["posts"] = [];
-  for (let k = 0; k < T.length; k += 6) posts.push({ x: T[k], y: T[k + 1], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5 });
+  for (let k = 0; k < T.length; k += 6) posts.push({ x: T[k], y: T[k + 1], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5, skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]) });
   for (let k = 0; k < things.length; k += 7) { const r = BULK[things[k + 3]]; if (r) posts.push({ x: things[k], y: things[k + 1], r, dream: false }); }
   const walls = () => {
     const list: ReturnType<Block["fronts"]["walls"]> = [];

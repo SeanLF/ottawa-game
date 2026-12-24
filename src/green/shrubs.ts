@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { HALF, patch, uni } from "../core";
-import { Bed, hash, ROW, season, shine, thinned, world } from "./common";
+import { Bed, hash, parted, parting, ROW, season, shine, thinned, world } from "./common";
 import { lean, seat, steep, unlean } from "./ground";
 import { KINDS } from "./kinds";
 import type { Sod } from "./low";
@@ -159,8 +159,8 @@ const paint = `vec4 leaf4 = leafAt(); if (kept() < 0.5) discard;
 if (vPart > 1.5 && vPart < 2.5) { diffuseColor = vec4(stick(), 1.0); }
 else { diffuseColor.a = leaf4.a; diffuseColor.rgb = (vBare > 0.5 && vPart > 0.5 && vTile == ${tile("twig")} ? stick() * 1.1 : dye(leaf4.rgb) * (vPart < 0.5 ? 0.85 : 1.0)) * (0.22 + 0.78 * vOpen); }`;
 const material = (leaves: { value: THREE.Texture }, key: string, from: number[] | null, to: number[] | null) => {
-  const m = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), "shrub", head, body, tail, {
-    map_fragment: paint,
+  const m = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), "shrub", head, body, `${tail}\n${parted}`, {
+    map_fragment: `${parting} ${paint}`,
     normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal; dust(diffuseColor.rgb, normal, vPart > 1.5 && vPart < 2.5 ? 0.12 : vPart > 2.5 ? 0.42 * smoothstep(0.55, 1.0, vOpen) : vBare > 0.5 ? 0.2 : 0.95, vOpen, vAt * 5.0 + vTone * 40.0);",
     lights_fragment_begin: shine("1.0", "vBare > 0.5 || vPart < 0.5 ? 0.0 : 1.0"),
   }, { ...world, leaves });
