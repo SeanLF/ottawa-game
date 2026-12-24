@@ -65,7 +65,7 @@ const riding = async (cast: [bike: string, paint: string, who: number, crank: nu
   uni.uT.value += 1;
   crowd.begin();
   cast.forEach(([bike, paint, who, crank, down, helmet, shell, v = 0, bend = 0], k) => {
-    const slot = yard.slots.pop() ?? 0, r: Cyclist = { x: k * 6, y: 0, kind: list.findIndex((q) => q.id === bike), v, paint: new THREE.Color(paint), draw: slot, look: 0, move: { ...start(0, 0), crank, down, bend }, yard, rider: { who, slot: helmet ? yard.slots.pop() ?? -1 : -1, shape: list.findIndex((q) => q.id === `helmet-${helmet}`), shell: packed(new THREE.Color(shell || "#fff")) } };
+    const slot = yard.slots.pop() ?? 0, r: Cyclist = { x: k * 6, y: 0, kind: list.findIndex((q) => q.id === bike), v, paint: new THREE.Color(paint), draw: slot, look: 0, move: { ...start(0, 0), crank, down, bend }, yard, rider: { who, own: k, slot: helmet ? yard.slots.pop() ?? -1 : -1, shape: list.findIndex((q) => q.id === `helmet-${helmet}`), shell: packed(new THREE.Color(shell || "#fff")) } };
     me.x = r.x; me.y = 0;
     crowd.tip(r, place.makeTranslation(r.x, 0, 0));
     yard.cars.setGeometryIdAt(slot, yard.shapeAt[r.kind * 2 + (lift > 30 ? 1 : 0)]).setMatrixAt(slot, place);
