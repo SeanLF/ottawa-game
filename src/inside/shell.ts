@@ -14,12 +14,12 @@ export class Shell {
     const l = Math.hypot(bx - ax, by - ay), rows = soft && z1 - z0 > 1.6 ? [z0, z0 + 0.5, z1 - 0.6, z1] : [z0, z1], dim = soft ? (z1 - z0 > 1.6 ? [0.62, 0.95, 1, 0.8] : [0.9, 0.9]) : [1, 1];
     for (let k = 1; k < rows.length; k += 1) this.quad([[ax, ay, rows[k - 1]], [bx, by, rows[k - 1]], [bx, by, rows[k]], [ax, ay, rows[k]]], [[0, rows[k - 1]], [l, rows[k - 1]], [l, rows[k]], [0, rows[k]]], tint, [dim[k - 1], dim[k - 1], dim[k], dim[k]]);
   }
-  plate(p: Plate, z: number, up: boolean, tint: Tint, scale = 1) {
-    const v = (r: Point[]) => r.map(([x, y]) => new THREE.Vector2(x, y)), outer = v(p.outer), holes = p.holes.map(v), o = this.at.length / 3;
+  plate(p: Plate, z: number, up: boolean, tint: Tint, scale = 1, turn = 0) {
+    const v = (r: Point[]) => r.map(([x, y]) => new THREE.Vector2(x, y)), outer = v(p.outer), holes = p.holes.map(v), o = this.at.length / 3, c = Math.cos(turn), s = Math.sin(turn);
     if (THREE.ShapeUtils.isClockWise(outer)) outer.reverse();
     for (const h of holes) if (!THREE.ShapeUtils.isClockWise(h)) h.reverse();
     const faces = THREE.ShapeUtils.triangulateShape(outer, holes);
-    for (const q of [outer, ...holes].flat()) { this.at.push(q.x, z, -q.y); this.uv.push(q.x * scale, q.y * scale); this.ink.push(...tint); }
+    for (const q of [outer, ...holes].flat()) { this.at.push(q.x, z, -q.y); this.uv.push((q.x * c + q.y * s) * scale, (q.y * c - q.x * s) * scale); this.ink.push(...tint); }
     for (const [a, b, c] of faces) this.index.push(...(up ? [o + a, o + b, o + c] : [o + a, o + c, o + b]));
   }
   box([ax, ay, bx, by]: Segment, z0: number, z1: number, thick: number, tint: Tint, from = 0, to = 1, lift = 0) {

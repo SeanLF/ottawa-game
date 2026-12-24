@@ -1,3 +1,4 @@
+import { away, counters, serves, stall } from "./court.ts";
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
 
 export interface Piece { id: string; file: string; size: [w: number, h: number, d: number]; against: "wall" | "middle" | "front"; for: string[] }
@@ -13,17 +14,19 @@ const into = (r: Room, [ax, ay, bx, by]: Segment): Point => {
   const depth = (side: number) => [0.3, 0.8, 1.5, 2.5].filter((d) => on(r.floor, mx + n[0] * d * side, my + n[1] * d * side)).length;
   return depth(1) >= depth(-1) ? n : [-n[0], -n[1]];
 };
-const AISLE = 1.15, DOOR = 1.9, LOW = 1.3, LIKE: Record<string, string> = { ticket: "service", information: "service", music: "home", "": "beauty" };
+const SERVED = { counter_hot: 1, counter_till: 1 }, AISLE = 1.15, DOOR = 1.9, LOW = 1.3, LIKE: Record<string, string> = { ticket: "service", information: "service", music: "home", "": "beauty" };
 
 export const fill = (r: Room, z: number, pieces: Piece[], seed: number): Put[] => {
-  const chance = lots(seed * 7919 + 13), group = r.group === "other" || r.group === "shop" ? (LIKE[r.kind] ?? "home") : r.group, fits = r.goods ? pieces.filter((p) => r.goods?.includes(p.id)) : pieces.filter((p) => (p.for.includes(group) || (r.group === "tech" && p.id === "shelf_goods")) && (p.id !== "shelf_books" || /book|stationery|library|music/.test(r.kind))), out: Put[] = [];
+  const serving = serves(r) && pieces.some((p) => p.id === "counter_hot"), chance = lots(seed * 7919 + 13), group = r.group === "other" || r.group === "shop" ? (LIKE[r.kind] ?? "home") : r.group, fits = serving ? pieces.filter((p) => ["cookline", "fridge", ...(stall(r) ? [] : r.goods ? ["long_table", "fern"] : ["dine", "dine_two", "dine_free"])].includes(p.id)) : r.goods ? pieces.filter((p) => r.goods?.includes(p.id)) : pieces.filter((p) => (p.for.includes(group) || (r.group === "tech" && p.id === "shelf_goods")) && (p.id !== "shelf_books" || /book|stationery|library|music/.test(r.kind))), out: Put[] = [];
   if (r.shut || !r.door || !fits.length) return out;
-  const window = fits.some((p) => p.against === "front") ? null : fits.filter((p) => p.against === "middle" && p.size[1] < LOW && p.id !== "till");
+  const window = serving || fits.some((p) => p.against === "front") ? null : fits.filter((p) => p.against === "middle" && p.size[1] < LOW && p.id !== "till");
   const pick = (how: Piece["against"]) => { if (how === "front" && window) return window.length ? window[Math.floor(chance() * window.length)] : null; const l = fits.filter((p) => p.against === how); return l.length ? l[Math.floor(chance() * l.length)] : null; };
-  const gate = r.door, open = (x: number, y: number, half: number) => near(gate, x, y) > DOOR + half * 0.6;
+  const gate = r.door, open = (x: number, y: number, half: number) => near(gate, x, y) > (r.area < 20 ? 0.9 : DOOR) + half * 0.6;
   const apart = (x: number, y: number, r2: number, gap: number) => out.every((o) => Math.hypot(o.x - x, o.y - y) > o.r + r2 + gap);
   const put = (p: Piece, x: number, y: number, turn: number) => out.push({ id: p.id, x, y, z, turn, r: Math.min(0.75, Math.max(p.size[0], p.size[2]) / 2), w: p.size[0], d: p.size[2] });
   const inside = (x: number, y: number) => on(r.floor, x, y);
+  if (serving) out.push(...counters(r, z, (w) => into(r, w)));
+  const bar = out.filter((o) => o.id in SERVED), ahead = (x: number, y: number) => bar.every((o) => (x - o.x) * Math.cos(o.turn) + (y - o.y) * Math.sin(o.turn) > 1.7);
   for (const id of r.once ?? []) {
     const p = pieces.find((q) => q.id === id), seat = pieces.find((q) => q.id === "bench"), mid: Point = [(gate[0] + gate[2]) / 2, (gate[1] + gate[3]) / 2], half = p ? Math.max(p.size[0], p.size[2]) / 2 : 0, box = r.floor.flatMap((q) => q.outer);
     let best: { x: number; y: number; score: number } | null = null;
@@ -60,7 +63,7 @@ export const fill = (r: Room, z: number, pieces: Piece[], seed: number): Put[] =
   let paid = !till;
   for (let a = 3.2; a < 60; a += 2.7) for (let row = -10; row <= 10; row += 1) {
     const b = row * 2.9, x = mid[0] + n[0] * a + ux * b, y = mid[1] + n[1] * a + uy * b;
-    if (!inside(x, y) || [...r.solid, ...r.glass].some((w) => near(w, x, y) < AISLE + 0.75)) continue;
+    if (!inside(x, y) || !ahead(x, y) || [...r.solid, ...r.glass].some((w) => near(w, x, y) < AISLE + 0.75)) continue;
     const p = !paid && a > 5 && Math.abs(b) < 6 ? till : pick("middle");
     if (!p || (p.id === "till" && paid) || chance() < 0.12) continue;
     const half = Math.max(p.size[0], p.size[2]) / 2;
@@ -72,7 +75,7 @@ export const fill = (r: Room, z: number, pieces: Piece[], seed: number): Put[] =
     const half = Math.max(p.size[0], p.size[2]) / 2;
     for (let a = 2.4; a < 40; a += 0.5) for (const b of [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, 3.6, -3.6, 5, -5]) {
       const x = mid[0] + n[0] * a + ux * b, y = mid[1] + n[1] * a + uy * b;
-      if (!inside(x, y) || [...r.solid, ...r.glass].some((w) => near(w, x, y) < half + 0.25) || !open(x, y, half) || !apart(x, y, Math.min(0.75, half), 0.55)) continue;
+      if (!inside(x, y) || !ahead(x, y) || [...r.solid, ...r.glass].some((w) => near(w, x, y) < half + 0.25) || !open(x, y, half) || !apart(x, y, Math.min(0.75, half), 0.55)) continue;
       put(p, x, y, Math.atan2(-n[1], -n[0]));
       return true;
     }
@@ -91,7 +94,7 @@ export const hall = (s: Story, pieces: Piece[], plan: Plan): Put[] => {
     const ax = w[k - 2], ay = w[k - 1], l = Math.hypot(w[k] - ax, w[k + 1] - ay), ux = (w[k] - ax) / l, uy = (w[k + 1] - ay) / l;
     for (let d = 3; d < l - 2; d += 5.5 + chance() * 3) {
       const side = (chance() < 0.5 ? -1 : 1) * (0.2 + chance() * 0.5), x = ax + ux * d - uy * side, y = ay + uy * d + ux * side, room = Math.min(...edges.map((e) => near(e, x, y)));
-      if (room < 3.3 || !on(s.plates, x, y) || plan.ramps.some((r) => near([...r.low, ...r.high], x, y) < 4) || out.some((o) => Math.hypot(o.x - x, o.y - y) < 5)) continue;
+      if (room < 3.3 || away(s, x, y) < 1.4 || !on(s.plates, x, y) || plan.ramps.some((r) => near([...r.low, ...r.high], x, y) < 4) || out.some((o) => Math.hypot(o.x - x, o.y - y) < 5)) continue;
       const rare = out.length % 4 === 0, some = fits.filter((p) => (p.id === "planter" || p.id === "bench") !== rare), p = (some.length ? some : fits)[Math.floor(chance() * (some.length || fits.length))];
       out.push({ id: p.id, x, y, z: s.floor, turn: Math.atan2(uy, ux) + Math.PI / 2, r: Math.min(0.75, Math.max(p.size[0], p.size[2]) / 2), w: p.size[0], d: p.size[2] });
     }

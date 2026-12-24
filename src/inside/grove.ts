@@ -1,3 +1,4 @@
+import { away } from "./court.ts";
 import { on, type Plan, type Plate, type Point, type Segment, type Story } from "./plan.ts";
 
 export interface Tree { x: number; y: number; z: number; size: number; r: number }
@@ -52,7 +53,7 @@ export const grove = (plan: Plan): Tree[] => {
 /** The stream in the middle of the halls, cut into stretches with a crossing between them. */
 export const brook = (s: Story, plan: Plan, trees: readonly Tree[]): Reach[] => {
   const out: Reach[] = [], edges = hard(s), half = WATER + KERB, gates = plan.doors.filter((d) => d.level === s.level);
-  const clear = (x: number, y: number) => on(s.plates, x, y) && edges.every((e) => near(e, x, y) > half + 1.9) && stairs(plan, s, x, y) > half + 1.8 && trees.every((t) => t.z !== s.floor || Math.hypot(t.x - x, t.y - y) > t.r + half + 1.4) && gates.every((g) => Math.hypot(g.at[0] - x, g.at[1] - y) > 6) && out.every((r) => r.line.every((p) => Math.hypot(p[0] - x, p[1] - y) > BRIDGE));
+  const clear = (x: number, y: number) => on(s.plates, x, y) && away(s, x, y) > half + 0.9 && edges.every((e) => near(e, x, y) > half + 1.9) && stairs(plan, s, x, y) > half + 1.8 && trees.every((t) => t.z !== s.floor || Math.hypot(t.x - x, t.y - y) > t.r + half + 1.4) && gates.every((g) => Math.hypot(g.at[0] - x, g.at[1] - y) > 6) && out.every((r) => r.line.every((p) => Math.hypot(p[0] - x, p[1] - y) > BRIDGE));
   const length = (w: number[]) => w.reduce((a, _, k) => (k < 6 || k % 2 ? a : a + Math.hypot(w[k] - w[k - 2], w[k + 1] - w[k - 1])), 0), main = s.ways.filter((w) => w[0] === 1).sort((a, b) => length(b) - length(a));
   for (const [, , , , ...way] of main.filter((w, k) => s.level === 0 || (s.level === 1 && k === 0) || gates.some((g) => w.some((_, q) => q > 3 && q % 2 === 0 && Math.hypot(w[q] - g.at[0], w[q + 1] - g.at[1]) < ENTRY)))) {
     const path: Point[] = [];

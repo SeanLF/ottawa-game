@@ -1,3 +1,4 @@
+import { away } from "./court.ts";
 import type { Put } from "./furnish.ts";
 import { KERB, type Reach, type Tree, WATER } from "./grove.ts";
 import type { Guest } from "./guests.ts";
@@ -21,7 +22,7 @@ export const islands = (s: Story, plan: Plan, trees: readonly Tree[], water: rea
   const least = (list: number[]) => list.reduce((a, b) => Math.min(a, b), 99);
   for (let x = Math.min(...xs); x < Math.max(...xs); x += STEP) for (let y = Math.min(...ys); y < Math.max(...ys); y += STEP) {
     if (!on(s.plates, x, y)) continue;
-    const room = Math.min(least(hard.map((e) => near(e, x, y))) - PASS, least(ramps.map((e) => near(e, x, y))) - plan.half - PASS, least(gates.map((g) => Math.hypot(g.at[0] - x, g.at[1] - y))) - GATE, least(paths.map((e) => near(e, x, y))) - 0.3, least(trees.filter((t) => t.z === s.floor).map((t) => Math.hypot(t.x - x, t.y - y) - t.r)) - 1.2, least(water.flatMap((r) => r.line.map((p) => Math.hypot(p[0] - x, p[1] - y)))) - WATER - KERB - 1.2);
+    const room = Math.min(away(s, x, y) - PASS, least(hard.map((e) => near(e, x, y))) - PASS, least(ramps.map((e) => near(e, x, y))) - plan.half - PASS, least(gates.map((g) => Math.hypot(g.at[0] - x, g.at[1] - y))) - GATE, least(paths.map((e) => near(e, x, y))) - 0.3, least(trees.filter((t) => t.z === s.floor).map((t) => Math.hypot(t.x - x, t.y - y) - t.r)) - 1.2, least(water.flatMap((r) => r.line.map((p) => Math.hypot(p[0] - x, p[1] - y)))) - WATER - KERB - 1.2);
     if (room > WIDE.stall) spots.push({ x, y, room, bright: on(above, x, y) ? 4 : 0 });
   }
   for (let n = 0; n < MOST; n += 1) {

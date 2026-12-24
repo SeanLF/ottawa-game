@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { contact } from "./contact";
+import { eating } from "./court";
 import { fill, hall, type Piece, type Put } from "./furnish";
 import type { Plan } from "./plan";
 import { beside, panels } from "./sides";
@@ -51,14 +52,14 @@ export const things = function* (list: Piece[], plan: Plan, garden: Green | null
   };
   for (const s of plan.stories) {
     for (const [k, r] of s.rooms.entries()) { for (const p of fill(r, s.floor, list, k + 1 + s.level * 400)) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]); yield "more"; }
-    const wet = garden?.water.get(s.level) ?? [], edge = [...beside(s, panels(s, plan)), ...(garden?.trees ?? []).filter((t) => t.z === s.floor).map((t, k): Put => ({ id: "tree_big", x: t.x, y: t.y, z: t.z, turn: k * 1.9, r: t.r, w: t.r * 1.8, d: t.r * 1.8, size: t.size })), ...(garden?.islands.get(s.level) ?? []).flatMap(laid)];
+    const wet = garden?.water.get(s.level) ?? [], edge = [...beside(s, panels(s, plan)), ...(garden?.trees ?? []).filter((t) => t.z === s.floor).map((t, k): Put => ({ id: "tree_big", x: t.x, y: t.y, z: t.z, turn: k * 1.9, r: t.r, w: t.r * 1.8, d: t.r * 1.8, size: t.size })), ...(garden?.islands.get(s.level) ?? []).flatMap(laid), ...eating(s, !!garden)];
     for (const p of [...edge, ...hall(s, list, plan).filter((p) => edge.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > Math.max(q.r, q.w / 2) + p.r + 1.1) && wet.every((r) => r.line.every(([x, y]) => Math.hypot(x - p.x, y - p.y) > p.r + WATER + KERB + 0.9)))]) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]);
     for (const { line } of wet) line.forEach(([x, y], k) => { if (k % 2 === 0) banks.push({ id: "water", x, y, z: s.floor, turn: 0, r: WATER + KERB, w: 0, d: 0 }); });
     yield "more";
   }
   for (const p of [...[...kinds.values()].flat().flatMap(ground), ...banks]) for (const i of [-CELL, 0, CELL]) for (const j of [-CELL, 0, CELL]) { const k = key(p.x + i, p.y + j), had = cells.get(k); if (had) had.push(p); else cells.set(k, [p]); }
   goods.puts = [...kinds.values()].flat();
-  yield* bring(contact(goods.puts.filter((p) => !p.month && p.id !== "tree_bed")));
+  yield* bring(contact(goods.puts.filter((p) => !p.month && p.id !== "tree_bed" && p.id !== "menu")));
   ready(goods);
   yield "frame";
   const came: { puts: Put[]; root: THREE.Group }[] = [];
@@ -72,15 +73,18 @@ export const things = function* (list: Piece[], plan: Plan, garden: Green | null
     had.then((root) => { came.push({ puts, root }); }, (e) => { left -= 1; console.warn("no", piece.id, String(e)); });
   }
   while (left > 0) {
-    const next = came.shift();
-    if (!next) { yield "frame"; continue; }
-    left -= 1;
-    const { puts, root } = next, meshes: (typeof drawn)[number]["meshes"] = [];
-    root.updateMatrixWorld(true);
-    root.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; const m = new THREE.InstancedMesh(o.geometry, o.material, puts.length); m.frustumCulled = false; m.count = 0; m.visible = false; meshes.push({ m, own: o.matrixWorld.clone() }); });
-    for (const { m } of meshes) yield* bring(m);
-    drawn.push({ puts, meshes });
-    lay(drawn.length - 1);
-    yield "frame";
+    if (!came.length) { yield "wait"; continue; }
+    const batch = came.splice(0), group = new THREE.Group(), next: typeof drawn = [];
+    left -= batch.length;
+    for (const { puts, root } of batch) {
+      const meshes: (typeof drawn)[number]["meshes"] = [];
+      root.updateMatrixWorld(true);
+      root.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; const m = new THREE.InstancedMesh(o.geometry, o.material, puts.length); m.frustumCulled = false; m.count = 0; m.visible = false; meshes.push({ m, own: o.matrixWorld.clone() }); });
+      for (const { m } of meshes) group.add(m);
+      next.push({ puts, meshes });
+      yield "more";
+    }
+    yield* bring(group);
+    for (const one of next) { drawn.push(one); lay(drawn.length - 1); yield "frame"; }
   }
 };

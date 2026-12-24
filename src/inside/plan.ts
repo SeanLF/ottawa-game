@@ -1,8 +1,10 @@
+import type { Court } from "./court.ts";
+
 export type Point = [x: number, y: number];
 export type Segment = [ax: number, ay: number, bx: number, by: number];
 export interface Plate { outer: Point[]; holes: Point[][] }
 export interface Room { name: string; kind: string; group: string; area: number; at: Point; floor: Plate[]; solid: Segment[]; glass: Segment[]; front: Segment[]; door: Segment | null; shut: boolean; goods?: string[]; once?: string[] }
-export interface Story { level: number; floor: number; ceiling: number; plates: Plate[]; over: Plate[]; holes: Plate[]; walls: Segment[]; rails: Segment[]; rooms: Room[]; ways: number[][] }
+export interface Story { court?: Court; level: number; floor: number; ceiling: number; plates: Plate[]; over: Plate[]; holes: Plate[]; walls: Segment[]; rails: Segment[]; rooms: Room[]; ways: number[][] }
 export interface Ramp { levels: [number, number]; low: Point; high: Point }
 export interface Door { at: Point; out: Point; level: number; street: number; to: string; half: number; run: number }
 export interface Plan { name: string; half: number; doors: Door[]; ramps: Ramp[]; stories: Story[]; outline: Point[][]; look: { floor: string; floorTile: number; ceiling: string; bulkhead: string } }
@@ -18,10 +20,11 @@ const crosses = (ring: Point[], x: number, y: number) => {
 };
 export const on = (plates: Plate[], x: number, y: number) => plates.some((p) => crosses(p.outer, x, y) && !p.holes.some((h) => crosses(h, x, y)));
 
-/** The plan with the ceiling of the top floor cut open above the openings in its floor, so that daylight falls down to the lowest hall. */
+const HIGH = 3.5;
+/** The plan with the ceilings at the height of a real hall, and that of the top floor cut open above the openings in its floor, so that daylight falls down to the lowest hall. */
 export const opened = (plan: Plan): Plan => {
   const top = Math.max(...plan.stories.map((s) => s.level)), within = (outer: Point[], h: Point[]) => h.filter(([x, y]) => crosses(outer, x, y)).length > h.length / 2;
-  return { ...plan, stories: plan.stories.map((s) => (s.level === top ? { ...s, over: s.over.map((p) => ({ outer: p.outer, holes: [...p.holes, ...s.holes.map((h) => h.outer).filter((h) => within(p.outer, h) && !p.holes.some((o) => within(o, h)))] })) } : s)) };
+  return { ...plan, stories: plan.stories.map((s) => ({ ...s, ceiling: Math.min(s.ceiling, s.floor + HIGH) })).map((s) => (s.level === top ? { ...s, over: s.over.map((p) => ({ outer: p.outer, holes: [...p.holes, ...s.holes.map((h) => h.outer).filter((h) => within(p.outer, h) && !p.holes.some((o) => within(o, h)))] })) } : s)) };
 };
 
 /** Short walls between loose wall ends that nearly meet, also with the corners of a door bay, so that nobody looks out through a crack. */

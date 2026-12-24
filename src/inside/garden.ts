@@ -115,9 +115,9 @@ export const awning = (a: Segment, n: Point, z: number, tone: Tint, { wall, wood
   if (l < 1.2) return;
   for (let k = 0; k < many; k += 1) {
     const [u, w] = [k / many, (k + 1) / many], c: Tint = k % 2 ? [0.84, 0.74, 0.56] : bright(tone, 1.25);
-    wall.quad([at(u, 0.2, 0.3), at(w, 0.2, 0.3), at(w, 1.05, -0.12), at(u, 1.05, -0.12)], NONE, c);
-    wall.quad([at(u, 1.05, -0.12), at(w, 1.05, -0.12), at(w, 1.06, -0.3), at(u, 1.06, -0.3)], NONE, bright(c, 0.85));
+    wall.quad([at(u, 0.2, 0.03), at(w, 0.2, 0.03), at(w, 1.05, -0.24), at(u, 1.05, -0.24)], NONE, c);
+    wall.quad([at(u, 1.05, -0.24), at(w, 1.05, -0.24), at(w, 1.06, -0.42), at(u, 1.06, -0.42)], NONE, bright(c, 0.85));
   }
   const [p, q] = [at(0, 1.04, 0), at(1, 1.04, 0)];
-  wood.box([p[0], p[1], q[0], q[1]], z - 0.15, z - 0.11, 0.05, [0.4, 0.25, 0.13]);
+  wood.box([p[0], p[1], q[0], q[1]], z - 0.27, z - 0.23, 0.05, [0.4, 0.25, 0.13]);
 };
