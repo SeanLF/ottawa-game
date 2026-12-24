@@ -15,7 +15,7 @@ const words = (f: Field): string => f.anyOf ? f.anyOf.filter((o) => o.type !== "
 const wordy = (f: Field | undefined): boolean => f?.type === "string" || (f?.anyOf ?? []).some(wordy);
 const read = (raw: string, f: Field | undefined): unknown => { if (wordy(f) && raw !== "null") return raw; try { return JSON.parse(raw); } catch { return raw; } };
 
-const ID: Record<Kind, string> = { thing: "a name you choose, like bench-1", wish: "the id in the list of wishes", tune: "the address of a number, like traffic.cars.most", building: "the number of the building" };
+const ID: Record<Kind, string> = { thing: "a name you choose, like bench-1", wish: "the id in the list of wishes", tune: "the address of a number, like traffic.cars.most", building: "the number of the building", fault: "the id in the list of faults" };
 const manual = async () => {
   const { shelf } = await get<About>("/city/about").catch(() => ({ shelf: null }));
   const rows = (Object.keys(kinds) as Kind[]).map((kind) => {
@@ -28,6 +28,7 @@ const manual = async () => {
   put.ts <kind> <id> gone              take it away
   put.ts list [kind]                   what is there now, as JSON
   put.ts wishes [--follow]             open wishes, one line each; --follow waits for more
+  put.ts faults [--follow]             errors in an open page, one line each; "fault <id> gone" when it is mended
   put.ts wish <id> state=doing         then state=done answer="Moved the bench"
   --door <address> (${door})   --by <your name> (${by})
 
