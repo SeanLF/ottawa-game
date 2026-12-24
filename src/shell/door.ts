@@ -53,4 +53,4 @@ createServer(async (from, to) => {
     answer(to, verdict.ok ? 200 : 422, verdict.ok ? verdict.change : { why: verdict.why });
   } catch (e) { answer(to, 400, { why: [e instanceof SyntaxError ? "not JSON" : String(e)] }); }
 }).listen(Number(port), "127.0.0.1", () => { console.log(`door on ${port}: ${(Object.keys(city) as Kind[]).map((k) => `${Object.keys(city[k]).length} ${k}`).join(", ")}`); });
-setInterval(() => { for (const ear of ears) ear.write(": here\n\n"); }, HERE);
+setInterval(() => { for (const ear of ears) ear.write(told("here", 0)); }, HERE);
