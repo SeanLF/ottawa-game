@@ -1,10 +1,12 @@
 import { z } from "zod";
-import type { Kind } from "../bodies";
+import type { Kind, Seats } from "../bodies";
 import type { Live } from "../calendar";
 import type { Landmark } from "../chrome/places";
 import type { Deck } from "../decks";
 import type { Face } from "../faces";
+import type { Index } from "../far/files";
 import type { Frame } from "../frame";
+import type { Stock } from "../furniture/stock";
 import type { Piece } from "../inside/furnish";
 import type { Plan } from "../inside/plan";
 import type { Mark } from "../landmarks";
@@ -12,6 +14,9 @@ import type { Machine } from "../plough";
 import type { Net } from "../roads";
 import type { Sign } from "../signs";
 import type { Named } from "../streets";
+import type { Section } from "../transit/coach";
+import type { Answer } from "../transit/live";
+import type { Raw } from "../transit/timetable";
 
 const number = z.number(), text = z.string(), point = z.tuple([number, number]), segment = z.tuple([number, number, number, number]), flag = z.union([z.literal(0), z.literal(1)]);
 const HEAD = { way: 9, walk: 4 }, FLOAT = 4, DECK = [8, 9];
@@ -67,6 +72,23 @@ const kind: z.ZodType<Kind> = z.looseObject({ id: text, bones: z.int().positive(
 const mark: z.ZodType<Mark & Landmark> = z.looseObject({ name: text, file: text, x: number, y: number, z: number, turn: number, own: z.array(z.int()), r: number, mx: number, my: number });
 const weather: z.ZodType<Live | null> = z.looseObject({ snowing: number, rain: number, mist: number, cloud: number, depth: number, says: text.nullable(), degrees: number.nullable(), wind: number, from: number }).nullable();
 
+const RUN = 3, TRIP = 4, pairs = z.array(z.int().min(0)).refine((l) => l.length % 2 === 0, "not pairs of first and last");
+const buses: z.ZodType<Raw> = z.looseObject({
+  day: z.iso.date(), like: z.iso.date(), note: text, routes: z.array(text), signs: z.array(text), stops: z.array(z.tuple([number, number, text, text])),
+  paths: z.array(z.object({ at: line(0), up: pairs, under: pairs })), runs: z.array(z.array(z.int()).min(RUN + 4)), trips: z.array(z.array(z.int())),
+}).superRefine((d, say) => {
+  const bad = (message: string) => { say.addIssue({ code: "custom", message }); };
+  if (d.runs.some(([path, route, sign, ...calls]) => !(path in d.paths) || !(route in d.routes) || !(sign in d.signs) || calls.length % 2 || calls.some((stop, k) => k % 2 === 0 && !(stop in d.stops)))) bad("a run names a path, route, sign or stop that does not exist");
+  if (d.trips.some((t) => !(t[0] in d.runs) || t.length !== TRIP + (d.runs[t[0]].length - RUN) / 2 - 1)) bad("a trip has not one time for each stop of its run");
+});
+const live: z.ZodType<Answer> = z.looseObject({ now: number, cars: z.array(segment) });
+const section: z.ZodType<Section> = z.looseObject({ id: text, front: number, rear: number, axles: z.array(number).min(1), doors: z.array(number), room: point });
+const seats: z.ZodType<Seats> = z.looseObject({ rows: z.record(text, z.looseObject({ ride: point, stop: point })), stop: number, people: z.record(text, z.looseObject({ table: z.int().min(0), raise: z.record(text, number), heads: z.record(text, z.array(segment)), skull: z.object({ at: z.tuple([number, number, number]), size: z.tuple([number, number, number]) }) })) });
+const furniture: z.ZodType<Stock> = z.looseObject({ pack: text, signals: z.looseObject({
+  poles: z.array(z.tuple([number, number, z.int().min(0), number.optional()])), beams: z.array(z.tuple([z.int().min(0), number, number])), heads: z.array(z.tuple([z.int().min(0), number, number, number, number, z.int().min(0), flag, flag])),
+}).refine(({ poles, beams, heads }) => [...beams, ...heads].every(([pole]) => pole in poles), "a traffic light hangs on a pole that does not exist") });
+const beyond: z.ZodType<Index> = z.looseObject({ ground: z.array(z.tuple([number, z.int().positive()])), photo: z.array(z.tuple([number, text])), canopy: z.tuple([number, text]), houses: z.int().min(0), sectors: z.array(z.tuple([number, number, number, number, number, number, z.int().min(0), z.int().min(0), z.array(z.int().min(0))])) }).refine((d) => d.sectors.every(([, , , , , , start, count]) => start + count <= d.houses), "a sector holds houses that do not exist");
+
 const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/tile\/-?\d+\/-?\d+$/, tile],
   [/^\/drives$/, drives],
@@ -74,12 +96,18 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/names$/, z.array(z.tuple([text, line(0)])) satisfies z.ZodType<Named[]>],
   [/^\/bridges$/, z.looseObject({ decks: z.array(deck) })],
   [/^\/weather$/, weather],
+  [/^\/buses$/, buses],
+  [/^\/live$/, live],
   [/^\/indoor$/, indoor],
   [/^\/faces$/, z.array(z.looseObject({ ax: number, ay: number, bx: number, by: number, z0: number, z1: number, file: text, credit: text, own: z.string().regex(/^-?\d+$/) })) satisfies z.ZodType<Face[]>],
   [/^\/kinds$/, z.record(z.string().regex(/^-?\d+$/), z.int().min(0).max(9))],
   [/^\/frame$/, z.object({ lng: number, lat: number, toLngLat: segment, toLocal: segment }) satisfies z.ZodType<Frame>],
   [/^\/models\/index\.json$/, z.array(mark).min(1)],
   [/^\/models\/rides\/(index|machines)\.json$/, z.array(machine).min(1)],
+  [/^\/models\/rides\/transit\.json$/, z.array(section).min(1)],
+  [/^\/models\/kit\/furniture\.json$/, furniture],
+  [/^\/models\/far\/index(-\d+)?\.json$/, beyond],
+  [/^\/models\/folk\/seats\.json$/, seats],
   [/^\/models\/folk\/(index|riders)\.json$/, z.array(kind).min(1)],
   [/^\/models\/shop\/index\.json$/, z.array(z.looseObject({ id: text, file: text, size: z.tuple([number, number, number]), against: z.enum(["wall", "middle", "front"]), for: z.array(text) })) satisfies z.ZodType<Piece[]>],
   [/^\/models\/addresses\.json$/, z.array(z.tuple([text, z.array(z.union([text, number])).refine((l) => l.length % 3 === 0, "not number, x and y")]))],

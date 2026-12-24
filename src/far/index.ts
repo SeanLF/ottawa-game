@@ -4,10 +4,11 @@ import { farFrom, type Spot } from "../reach";
 import { uSeason } from "../season";
 import { covering, type Node, WORLD } from "./cover";
 import { FIELDS, files, type Sector } from "./files";
-import { looks, uCells, uThin } from "./look";
+import { looks, ROW, uCells, uThin } from "./look";
 
-interface Drawn { i: number; j: number; haveAir: { value: number } }
-const GRID = 8, CELLS = 128, MOST = 6000, STRIDE = 12, OPENING = 2.5, CLEAR = 27000, SNOWY = 11000, PIXEL = 0.0011, STREET = 12, STEPS = [3, 6, 12, 24];
+interface Drawn { i: number; j: number }
+type Ready = (i: number, j: number) => boolean | number;
+const GRID = 8, CELLS = 128, MOST = 6000, STRIDE = 12, OPENING = 2.5, CLEAR = 27000, SNOWY = 11000, PIXEL = 0.0011, STREET = 12, STEPS = [3, 6, 12, 24], WOODS = 12288, CROWN = [[-0.36, -0.12], [0.36, -0.12], [0.5, 0.42], [0.32, 0.84], [0, 1], [-0.32, 0.86], [-0.5, 0.4]];
 const patchOf = (): THREE.InstancedBufferGeometry => {
   const at: number[] = [], index: number[] = [], n = GRID + 1, rim: number[] = [];
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) at.push(x / GRID, y / GRID, 0);
@@ -22,6 +23,20 @@ const patchOf = (): THREE.InstancedBufferGeometry => {
   const g = new THREE.InstancedBufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute(at.map((_, k) => (k % 3 === 1 ? 1 : 0)), 3));
+  g.setIndex(index);
+  return g;
+};
+const clumpsOf = (): THREE.InstancedBufferGeometry => {
+  const at: number[] = [], spot: number[] = [], index: number[] = [];
+  for (let y = 0; y < ROW; y += 1) for (let x = 0; x < ROW; x += 1) {
+    const o = at.length / 3;
+    for (const [u, v] of CROWN) { at.push(u, v, 0); spot.push(x, y); }
+    for (let k = 1; k < CROWN.length - 1; k += 1) index.push(o, o + k, o + k + 1);
+  }
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(at.map((_, k) => (k % 3 === 1 ? 1 : 0)), 3));
+  g.setAttribute("spot", new THREE.Float32BufferAttribute(spot, 2));
   g.setIndex(index);
   return g;
 };
@@ -42,15 +57,16 @@ const sectorOf = ([x0, y0, x1, y1, z0, z1, start, count]: Sector, all: Float32Ar
 };
 
 export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer) => {
-  const got = await files(), { ground, house } = looks(got), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
-  for (const c of [...got.heights, ...got.photos]) { renderer.initTexture(c.map); await new Promise(requestAnimationFrame); }
+  const got = await files(), { ground, house, tree } = looks(got), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
+  for (const c of [...got.heights, got.canopy, ...got.photos]) { renderer.initTexture(c.map); await new Promise(requestAnimationFrame); }
   cells.needsUpdate = true;
   uCells.value = cells;
-  const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage), sheet = patchOf(), land = new THREE.Mesh(sheet, ground), group = new THREE.Group(), box = boxOf();
+  const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage), sheet = patchOf(), land = new THREE.Mesh(sheet, ground), crowns = clumpsOf(), woods = new THREE.Mesh(crowns, tree), group = new THREE.Group(), box = boxOf();
   sheet.setAttribute("node", node);
-  land.frustumCulled = false;
+  crowns.setAttribute("node", node);
+  land.frustumCulled = woods.frustumCulled = false;
   const towns = got.sectors.map((s) => ({ s, mesh: new THREE.Mesh(sectorOf(s, got.houses, box), house) }));
-  group.add(land, ...towns.map((t) => t.mesh));
+  group.add(land, woods, ...towns.map((t) => t.mesh));
   for (const m of group.children) m.renderOrder = 7;
   group.visible = false;
   scene.add(group);
@@ -69,10 +85,14 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   const show = (): void => {
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     let n = 0;
-    for (const { x, y, size } of nodes) {
-      ball.center.set(x + size / 2, 100, -(y + size / 2));
-      ball.radius = size * 0.71 + (size > 1024 ? 360 : 120);
-      if (n < MOST && frustum.intersectsSphere(ball)) { node.setXYZ(n, x, y, size); n += 1; }
+    for (const wooded of [true, false]) {
+      for (const { x, y, size } of nodes) {
+        if ((Math.max(Math.abs(x + size / 2), Math.abs(y + size / 2)) < WOODS + size / 2) !== wooded) continue;
+        ball.center.set(x + size / 2, 100, -(y + size / 2));
+        ball.radius = size * 0.71 + (size > 1024 ? 360 : 120);
+        if (n < MOST && frustum.intersectsSphere(ball)) { node.setXYZ(n, x, y, size); n += 1; }
+      }
+      if (wooded) crowns.instanceCount = n;
     }
     sheet.instanceCount = n;
     node.clearUpdateRanges();
@@ -87,11 +107,11 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
       mesh.visible = n > 0;
     }
   };
-  const step = (dt: number, blocks: Iterable<Drawn>, goal: Spot | null): void => {
+  const step = (dt: number, blocks: Iterable<Drawn>, goal: Spot | null, ready: Ready): void => {
     clock += dt;
     open = Math.min(1, open + dt / OPENING);
     group.visible = true;
-    const eye = { x: me.x, y: me.y, up: me.lift }, changed = cover.step(dt, clock, eye, (x, y) => farFrom(x, y, me, goal), [...blocks].map((b) => ({ i: b.i, j: b.j, ready: b.haveAir.value === 1 })));
+    const eye = { x: me.x, y: me.y, up: me.lift }, changed = cover.step(dt, clock, eye, (x, y) => farFrom(x, y, me, goal), [...blocks].map((b) => ({ i: b.i, j: b.j, ready: Number(ready(b.i, b.j)) === 1 })));
     if (changed) mask();
     if (changed || Math.hypot(eye.x - seen.x, eye.y - seen.y, eye.up - seen.up) > STRIDE) { nodes = cover.nodes(eye); seen = eye; thin(); }
     const close = Math.min(2.5, 0.12 + me.lift * 0.012), snow = uSeason.value.x;

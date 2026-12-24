@@ -6,6 +6,7 @@ export const footprint = (edges: Float32Array, whose: number): Row[] => {
   for (let k = 0; k < edges.length; k += ROW) if (edges[k + WHOSE] === whose && edges[k + FROM] === 0) rows.push([edges[k], edges[k + 1], edges[k + 2], edges[k + 3]]);
   return rows;
 };
+export const partsOf = (edges: Float32Array, all: readonly number[], own: number): Row[] => all.flatMap((o, whose) => (o === own ? footprint(edges, whose) : []));
 export const inside = (rows: readonly Row[], x: number, y: number): boolean => rows.reduce((odd, [ax, ay, bx, by]) => (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax) ? !odd : odd), false);
 export const offWall = ([ax, ay, bx, by]: Row, x: number, y: number): number => {
   const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));

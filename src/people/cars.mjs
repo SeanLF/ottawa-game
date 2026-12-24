@@ -1,10 +1,10 @@
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { Vector3 } from "three";
-import { MeshoptSimplifier } from "meshoptimizer";
 import { writer } from "../../glb.mjs";
 import { holes, seen, smears, worst } from "./hull.ts";
 import { islands, wheelAt, wheelsOf } from "./islands.ts";
+import { looksOf, plainer } from "./plainer.mjs";
 import { heap, io, linear, shellOf } from "./source.mjs";
 
 const [from, to] = process.argv.slice(2), write = writer(io, true), LIMIT = { near: [0.04, 0.001], far: [0.12, 0.005], ink: [0.35, 0.01] };
@@ -20,13 +20,6 @@ const load = async (file) => {
     for (let k = 0; k < I.getCount(); k += 1) index.push(base + I.getScalar(k));
   }
   return { at, up, rgb, glass, index };
-};
-const WEIGHT = [0.25, 0.25, 0.25, 1.5, 1.5, 1.5, 3], PROTECT = 2;
-const plainer = (index, at, tone, attr, goal) => {
-  const spots = new Map(), place = (k) => [at[k * 3], at[k * 3 + 1], at[k * 3 + 2]].map((v) => Math.round(v * 2e4)).join(), ink = (k) => tone.slice(k * 4, k * 4 + 4).join(), keep = new Uint8Array(at.length / 3);
-  for (let k = 0; k < keep.length; k += 1) spots.set(place(k), (spots.get(place(k)) ?? new Set()).add(ink(k)));
-  for (let k = 0; k < keep.length; k += 1) if (spots.get(place(k)).size > 1) keep[k] = PROTECT;
-  return new Uint32Array(MeshoptSimplifier.simplifyWithAttributes(index, at, 3, attr, 7, WEIGHT, keep, goal * 3, 0.12, ["Prune", "Permissive"])[0]);
 };
 const emblem = ({ low, high }, nose, tail) => Math.abs(low[0] + high[0]) < 0.04 && high[0] - low[0] < 0.22 && high[1] - low[1] < 0.2 && high[1] - low[1] > 0.04 && low[1] > 0.55 && Math.min(high[2] - nose.z, tail.z - low[2]) < 0.45 ? 1 : 0;
 const HUE = 0.25, STEP = 3, GREY = 0.2;
@@ -58,8 +51,7 @@ for (const [id, [file, paints]] of Object.entries(CARS)) {
     if (front) shell.face(corner(i, 1), corner(j, 1), corner(l, 1));
     if (back) shell.face(corner(i, -1), corner(l, -1), corner(j, -1));
   }
-  const n = shell.at.length / 3, at = new Float32Array(shell.at), up = new Float32Array(shell.up), index = new Uint32Array(shell.index), attr = new Float32Array(n * 7), extra = { COLOR_0: ["VEC4", 4, Uint8Array, new Uint8Array(shell.tone), true], _PART: ["SCALAR", 1, Uint8Array, new Uint8Array(shell.part), false] };
-  for (let k = 0; k < n; k += 1) attr.set([...shell.up.slice(k * 3, k * 3 + 3), ...shell.tone.slice(k * 4, k * 4 + 4).map((v) => v / 255)], k * 7);
+  const n = shell.at.length / 3, at = new Float32Array(shell.at), up = new Float32Array(shell.up), index = new Uint32Array(shell.index), attr = looksOf(shell.up, shell.tone), extra = { COLOR_0: ["VEC4", 4, Uint8Array, new Uint8Array(shell.tone), true], _PART: ["SCALAR", 1, Uint8Array, new Uint8Array(shell.part), false] };
   const told = [];
   let fine = null;
   for (const [level, tris] of [["near", index], ["far", plainer(index, at, shell.tone, attr, GOAL[id] ?? 2400)]]) {
