@@ -1,7 +1,7 @@
 import functools,os,sys,time,numpy as np,cv2,shapely
 from scipy.ndimage import distance_transform_edt,median_filter
 from land import CELL,CHUNK,HERE,PAD,heights,world
-VERSION,REACH=17,168
+VERSION,REACH=21,168
 WALL,ROOFED,CALM,SHORE,PIT,NEAR=2.2,1.5,.08,1.3,25,15
 def raster(polys,x0,y0,n):
     m=np.zeros((n,n),np.uint8); q=lambda c: np.round((np.asarray(c)[:,:2]-[x0,y0])*16).astype(np.int32)
@@ -28,28 +28,59 @@ def roofs(G,S):
     calm=cv2.blur(np.abs(S-cv2.blur(S,(3,3))),(3,3))<CALM; flat=((median_filter(S-G,3)>ROOFED)&calm).astype(np.uint8); return cv2.dilate(cv2.morphologyEx(flat,cv2.MORPH_OPEN,np.ones((5,5))),np.ones((5,5)))>0
 def pits(G,S,built):
     drop=cv2.morphologyEx(G,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(PIT,PIT)))-G; deep=(drop>.5)&(S-G>1.)&(away(built)<NEAR); return (cv2.dilate(deep.astype(np.uint8),np.ones((7,7)))>0)&(drop>.08)
-def trusted(G,S,built,track=np.False_): return (away(built)>WALL)&(away(roofs(G,S))>WALL)&~(pits(G,S,built)&~track)
+def trusted(G,S,built,decks=np.False_,track=np.False_): return (away(built)>WALL)&(away(roofs(G,S)&~decks)>WALL)&~(pits(G,S,built)&~track)
+def below(box):
+    import bridges
+    L,Lt=world()[2:4]; _,Q,QT=bridges.feet(); out=[]
+    for k in Lt.query(box,predicate="intersects"):
+        l,t=L[k]; over=[Q[o].buffer(2.) for o in QT.query(l,predicate="intersects")] if bridges.under(l,t) else []
+        if not over: continue
+        part=l.intersection(shapely.unary_union(over)).difference(bridges.carried()); out+=[(l,s,bridges.wide(t)[0]/2+1.5) for s in getattr(part,"geoms",[part]) if s.geom_type=="LineString" and s.length>9]
+    return out
+def through(g,lost,ways,x0,y0):
+    n=g.shape[0]; high=lambda p: float(g[int(np.clip(p[1]-y0,0,n-1)),int(np.clip(p[0]-x0,0,n-1))])
+    for l,s,half in ways:
+        a,b=sorted(l.project(shapely.Point(s.coords[e])) for e in(0,-1)); a,b=max(0,a-2),min(l.length,b+2); za,zb=(high(l.interpolate(d).coords[0]) for d in(a,b)); u0,v0,u1,v1=s.buffer(half).bounds; c0,c1,r0,r1=max(0,int(u0-x0)),min(n,int(u1-x0)+1),max(0,int(v0-y0)),min(n,int(v1-y0)+1)
+        if c1<=c0 or r1<=r0: continue
+        X,Y=np.meshgrid(np.arange(c0,c1)+x0+.5,np.arange(r0,r1)+y0+.5); p=shapely.points(X,Y); on=lost[r0:r1,c0:c1]&(shapely.distance(s,p)<half)
+        if on.any(): g[r0:r1,c0:c1][on]=np.interp(shapely.line_locate_point(l,p[on]),[a,b],[za,zb])
+    return g
 def shape(x0,y0,n):
-    import trains,bridges,ramps,roads,water
-    P,T,*_=world(); box=shapely.box(x0,y0,x0+n,y0+n); G,S=patch(x0,y0,n); built=raster([P[k][1] for k in T.query(box,predicate="intersects")],x0,y0,n); pond=water.inside(x0,y0,n); B,D,DT=bridges.cover(); decks=raster([D[k] for k in DT.query(box,predicate="intersects") if not B[k]["dry"]],x0,y0,n); shore=away(pond)
-    g=fill(G,trusted(G,S,built,trains.bed(x0,y0,n))&(shore>SHORE)&~decks); g=cv2.GaussianBlur(g,(7,7),.9); g=ramps.joined(g,G,S,x0,y0,lambda p,a,b,m,_: raster(p,a,b,m)); lev=water.grid(x0,y0,n,pond)
-    if pond.any(): lost=pond&np.isnan(lev); lev[lost]=G[lost]; near=lev[tuple(distance_transform_edt(~pond,return_indices=True)[1])]; path=decks&~pond&(shore<14); g[path]=near[path]+1.3
+    import trains,bridges,roads,water
+    P,T,*_=world(); box=shapely.box(x0,y0,x0+n,y0+n); G,S=patch(x0,y0,n); built=raster([P[k][1] for k in T.query(box,predicate="intersects")],x0,y0,n); pond=water.inside(x0,y0,n); _,Q,QT=bridges.feet(); decks=raster([Q[k] for k in QT.query(box,predicate="intersects")],x0,y0,n); ways=below(box)
+    lost=decks&(S-G<bridges.SOLID)&(raster([s.buffer(h,cap_style="flat") for _,s,h in ways],x0,y0,n)|(away(pond)<SHORE)); g=fill(G,trusted(G,S,built,cv2.dilate(decks.astype(np.uint8),np.ones((7,7)))>0,trains.bed(x0,y0,n))&(away(pond)>SHORE)&~lost); g=through(cv2.GaussianBlur(g,(7,7),.9),lost,ways,x0,y0); lev=water.grid(x0,y0,n,pond)
+    if pond.any(): gone=pond&np.isnan(lev); lev[gone]=G[gone]
     return water.meet(roads.graded(g,x0,y0,pond),x0,y0,pond).astype(np.float32),lev
 KEEP={}
+def kept(name,make,many=14):
+    if name not in KEEP:
+        KEEP[name]=make()
+        if len(KEEP)>many: KEEP.pop(next(iter(KEEP)))
+    return KEEP[name]
+def bare(a,b):
+    def make():
+        f=HERE/f"cache/soil{VERSION}_{a}_{b}.npz"
+        if not f.exists():
+            g,lev=(v[REACH:-REACH,REACH:-REACH] for v in shape(a*CHUNK-PAD-REACH,b*CHUNK-PAD-REACH,CHUNK+2*(PAD+REACH))); k=HERE/f"cache/tmp_soil_{os.getpid()}_{a}_{b}.npz"; np.savez_compressed(k,g=np.round(g*100).astype(np.int32),lev=np.nan_to_num(np.round(lev*100),nan=-1e6).astype(np.int32)); os.replace(k,f)
+        with np.load(f) as z: g,lev=z["g"].astype(np.float32)/100,z["lev"].astype(np.float32)/100
+        lev[lev<-999]=np.nan; return g,lev
+    return kept(("bare",a,b),make)
+def roofed(g,x0,y0):
+    import bridges
+    n=g.shape[0]; B,D,T=bridges.cover(); out=g.copy()
+    for k in T.query(shapely.box(x0,y0,x0+n,y0+n),predicate="intersects"):
+        on=raster([D[k]],x0-3,y0-3,n+6); edge=cv2.distanceTransform(on.astype(np.uint8),cv2.DIST_L2,3)[3:-3,3:-3]; r,c=np.nonzero(on[3:-3,3:-3]); z=bridges.high(B[k]["grid"],np.c_[c+x0+.5,r+y0+.5]); rim=edge[r,c]<2; out[r,c]=np.minimum(out[r,c],z-np.where(rim,.06,.15))
+    return out
 def chunk(a,b):
-    if (a,b) in KEEP: return KEEP[a,b]
-    f=HERE/f"cache/soil{VERSION}_{a}_{b}.npz"
-    if not f.exists():
-        g,lev=(v[REACH:-REACH,REACH:-REACH] for v in shape(a*CHUNK-PAD-REACH,b*CHUNK-PAD-REACH,CHUNK+2*(PAD+REACH))); k=HERE/f"cache/tmp_soil_{os.getpid()}_{a}_{b}.npz"; np.savez_compressed(k,g=np.round(g*100).astype(np.int32),lev=np.nan_to_num(np.round(lev*100),nan=-1e6).astype(np.int32)); os.replace(k,f)
-    with np.load(f) as z: g,lev=z["g"].astype(np.float32)/100,z["lev"].astype(np.float32)/100
-    lev[lev<-999]=np.nan; KEEP[a,b]=g,heights(a,b)[1],lev
-    if len(KEEP)>14: KEEP.pop(next(iter(KEEP)))
-    return KEEP[a,b]
-def drawn(p):
+    def make(): g,lev=bare(a,b); return roofed(g,a*CHUNK-PAD,b*CHUNK-PAD),heights(a,b)[1],lev
+    return kept(("whole",a,b),make)
+def grid2(p,read):
     p=np.asarray(p,float).reshape(-1,2); out=np.empty(len(p)); at=np.floor(p/CHUNK).astype(int)
     for q in np.unique(at,axis=0):
-        k=(at==q).all(1); g=chunk(*map(int,q))[0][PAD:PAD+CHUNK+2:2,PAD:PAD+CHUNK+2:2]; u=(p[k]-q*CHUNK)/2; a=u.astype(int); f=u-a; r,c=a[:,1],a[:,0]; out[k]=(g[r,c]*(1-f[:,0])+g[r,c+1]*f[:,0])*(1-f[:,1])+(g[r+1,c]*(1-f[:,0])+g[r+1,c+1]*f[:,0])*f[:,1]
+        k=(at==q).all(1); g=read(*map(int,q))[0][PAD:PAD+CHUNK+2:2,PAD:PAD+CHUNK+2:2]; u=(p[k]-q*CHUNK)/2; a=u.astype(int); f=u-a; r,c=a[:,1],a[:,0]; out[k]=(g[r,c]*(1-f[:,0])+g[r,c+1]*f[:,0])*(1-f[:,1])+(g[r+1,c]*(1-f[:,0])+g[r+1,c+1]*f[:,0])*f[:,1]
     return out
+def drawn(p): return grid2(p,chunk)
+def standing(p): return grid2(p,bare)
 def floors(a,b,most=.25,least=3.):
     a,b=np.asarray(a,float),np.asarray(b,float); long=float(np.hypot(*(b-a))); u=(b-a)/long; d=np.linspace(0,long,max(2,int(long*2)+1)); run=drawn(a+u*d[:,None]+np.array([u[1],-u[0]])*.6)
     for parts in range(1,max(1,int(long/least))+1):

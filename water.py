@@ -1,7 +1,7 @@
 import json,functools,os,numpy as np,shapely,shapely.ops
 from types import SimpleNamespace as Bag
 from land import *
-from bridges import sample,cover,top
+from bridges import sample,feet as cover
 from shapes import fill
 from scipy.ndimage import binary_propagation,distance_transform_edt,gaussian_filter1d,label,median_filter
 REACH=2500; RULES=json.loads((HERE/"water.json").read_text()); FILE="cache/water14.json"; LOCK,CANAL,CUT=0,1,2; DRY=2.
