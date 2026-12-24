@@ -20,7 +20,7 @@ import { water } from "../water";
 import { groundMaterial } from "./look";
 
 export interface Block {
-  i: number; j: number; n: number; grain: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
+  i: number; j: number; n: number; grain: number; kerb: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
   ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array;
   drive: string; things: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Plan | null; fronts: NonNullable<Fronted["fronts"]>;
@@ -33,11 +33,12 @@ export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" 
   image(`/air/${tile.i}/${tile.j}`, true, size === 1024 ? 0 : size).then((t) => { const old = tile.air.value; if (tile.gone || tile.fine > size) { t.dispose(); t.image.close(); return; } tile.air.value = t; tile.haveAir.value = 1; if (old !== blank) old.dispose(); }, () => {});
 };
 const BULK: Record<number, number> = { 0: 0.22, 1: 0.55, 2: 0.4, 3: 0.35, 6: 1.6, 7: 0, 11: 0.55 };
+const FINE = 255 / 32, COARSE = 255 / 16;
 interface Ways { scene: THREE.Scene; marks: { own: ReadonlySet<number> }; kinds: Record<string, number>; books: Buildings }
 const bytes = (code: string) => Uint8Array.from(atob(code), (c) => c.charCodeAt(0));
 export const raise = async (i: number, j: number, { scene, marks, kinds, books }: Ways, was?: Block): Promise<Block> => {
   const d: Tile = await (await fetch(`/tile/${i}/${j}`)).json();
-  const group = new THREE.Group(), plot = { i, j, grain: d.grain ?? 0, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
+  const group = new THREE.Group(), plot = { i, j, grain: d.grain ?? 0, kerb: d.pave ? FINE : COARSE, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
   const look = books.look(d.own), skip = (own: number) => marks.own.has(own) || books.hidden(own), gone = new Set(d.own.flatMap((own, b) => (books.hidden(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
   const born = was ? -99 : uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), R = floats(d.roofs), T = floats(d.trees), G = floats(d.ground), n = d.n, x0 = i * CELL, y0 = j * CELL;
   const mids = d.own.map(() => [0, 0, 0]);
@@ -77,8 +78,8 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books }
   const ga: number[] = [], gi: number[] = [];
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) ga.push(x0 + x * 2, G[y * n + x], -(y0 + y * 2));
   for (let y = 0; y < n - 1; y += 1) for (let x = 0; x < n - 1; x += 1) { const o = y * n + x; gi.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
-  const [maskMap, driveMap] = await Promise.all([image(d.mask, false, 0, false), image(d.drive, false, 0, false)]);
-  const land = mesh(ga, gi, {}, groundMaterial(plot, maskMap, driveMap), null, false);
+  const [maskMap, driveMap, paveMap] = await Promise.all([image(d.mask, false, 0, false), image(d.drive, false, 0, false), d.pave ? image(d.pave, false, 0, false).then((t) => Object.assign(t, { format: THREE.RedFormat })) : null]);
+  const land = mesh(ga, gi, {}, groundMaterial(plot, maskMap, driveMap, paveMap), null, false);
   land.renderOrder = 2;
   land.geometry.setIndex(LEVELS[0]);
   group.add(land);
@@ -99,7 +100,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books }
   const tile: Block = {
     ...plot, n, own: d.own, group, grove, low, land, cap, held: [], posts, tracks, things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), drive: d.drive,
     get edges() { return me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
-    signs: signed, sign: null, maps: [maskMap, driveMap], fine: 512, whole: W, look, fronts: { group: null, walls },
+    signs: signed, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], fine: 512, whole: W, look, fronts: { group: null, walls },
   };
   const floor = (x: number, y: number) => {
     const u = THREE.MathUtils.clamp((x - x0) / 2, 0, n - 1.001), v = THREE.MathUtils.clamp((y - y0) / 2, 0, n - 1.001), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * n + a;

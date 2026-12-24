@@ -36,7 +36,7 @@ export const tile = z.looseObject({
   ground: packed(1), levels: packed(1, 0), scatter: raw(3).optional(), shrubs: raw(9).optional(), bush: packed(4).optional(),
   pond: packed(9).optional(), pondIndex: packed(1).optional(), shore: packed(11).optional(), locks: z.array(z.array(number).length(11)).optional(),
   grain: number.optional(), marks: painted.optional(),
-  signs: z.array(sign), mask: picture, drive: picture, solid: exactly(2048), tops: exactly(16384),
+  signs: z.array(sign), mask: picture, drive: picture, pave: picture.optional(), solid: exactly(2048), tops: exactly(16384),
 }).superRefine((d, say) => {
   const bad = (message: string) => { say.addIssue({ code: "custom", message }); }, walls = read(d.walls), roofs = read(d.roofs), count = (code: string | undefined) => (code ? read(code).length : 0);
   const owned = (rows: Float32Array, width: number, whose: number) => { for (let k = whose; k < rows.length; k += width) if (!Number.isInteger(rows[k]) || rows[k] < 0 || rows[k] >= d.own.length) return false; return true; };
