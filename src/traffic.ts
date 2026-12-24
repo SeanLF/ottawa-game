@@ -145,7 +145,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       for (const l of signs.get(`${Math.floor(at.x / GRID)},${Math.floor(at.y / GRID)}`) ?? []) { const [x, y, q] = net.lights[l]; if (!inside.has(l) && Math.hypot(at.x - x, at.y - y) < q) { inside.add(l); if (!green(l, nose.dx, nose.dy, t) && d > r.v * r.v / 9) { r.gap = Math.max(0.1, d - 0.8); return; } } }
       for (let i = -1; i < 2; i += 1) for (let j = -1; j < 2; j += 1) for (const q of discs.get(key(Math.floor(at.x / CELL) + i, Math.floor(at.y / CELL) + j)) ?? []) {
         const o = store[q];
-        if (o.who === r) continue;
+        if (o.who === r || (o.who?.crew && o.who.crew === r.crew && r.crew.gang.indexOf(o.who) > r.crew.gang.indexOf(r))) continue;
         const ex = o.x - at.x, ey = o.y - at.y, side = Math.abs(ex * at.dy - ey * at.dx), along = ex * at.dx + ey * at.dy;
         if (Math.abs(along) > 1.7 || side > o.r + r.wide / 2 + (o.who ? 0.15 : 0.5)) continue;
         const same = o.who ? o.who.dx * at.dx + o.who.dy * at.dy : 0;
@@ -160,7 +160,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   let frame = 0, dream = me.dream, eager = 160, clock = 0;
   const gone = (k: number) => { const r = rides[k]; if (r.yard && r.draw >= 0) { r.yard.cars.setVisibleAt(r.draw, false); r.yard.shade.setVisibleAt(r.draw, false); r.yard.slots.push(r.draw); } r.crew?.gang.splice(r.crew.gang.indexOf(r), 1); rides.splice(k, 1); };
   const one = (r: Ride) => (r.crew && r.crew.gang[0] !== r ? 0 : 1);
-  const pack = (r: Ride) => { const gang = r.crew?.gang ?? [], me2 = gang.indexOf(r), { stagger, apart } = rules.ploughs; let front = 99, back = 99; gang.forEach((o, k) => { if (o === r) return; const a = (o.x - r.x) * r.dx + (o.y - r.y) * r.dy; if (a > 0 || (a === 0 && k < me2)) front = Math.min(front, a); else back = Math.min(back, -a); }); return front < 99 ? hold(front, stagger, apart) : back < 99 && back > stagger * 3 ? 0.5 : 1; };
+  const lead = (r: Ride, o: Ride): number => { const far = Math.hypot(o.x - r.x, o.y - r.y); if (far > 36) return far; let least = 1e9, at = far; for (let d = -12; d <= 40; d += 2) { const q = spot(r.path, Math.max(0, r.s + d)), ex = o.x - q.x, ey = o.y - q.y, e = Math.hypot(ex, ey); if (e < least) { least = e; at = d + Math.max(-2, Math.min(2, ex * q.dx + ey * q.dy)); } } return at; };
+  const pack = (r: Ride) => { const gang = r.crew?.gang ?? [], file = gang.indexOf(r), { stagger, apart } = rules.ploughs; if (file > 0) return hold(Math.min(...gang.slice(0, file).map((o) => lead(r, o))), stagger, apart); return gang.length > 1 && Math.hypot(gang[1].x - r.x, gang[1].y - r.y) > stagger * 3 ? 0.5 : 1; };
   const clear2 = (r: Ride, x: number, y: number, dx: number, dy: number, ago: number) => { const { blade, reachOut } = rules.ploughs; world.swept?.(r, x + dx * reachOut, y + dy * reachOut, dx, dy, blade, uni.uT.value - ago); };
   const step = (dt: number) => {
     clock += dt;
@@ -188,7 +189,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (r.s > 160) { const cut = spot(p, r.s - 40).k - 1, base = p.far[cut]; p.at.splice(0, cut * 2); p.up.splice(0, cut); p.pace.splice(0, cut); p.far = p.far.slice(cut).map((v) => v - base); r.s -= base; }
       const at = spot(p, r.s + r.front * 0.5);
       if ((frame + r.look) % 3 === 0) see(r, clock);
-      const wish = Math.max(2, Math.min(at.pace, spot(p, r.s + r.front + r.v * 1.1).pace)) * (r.crew ? pack(r) : uni.uSeason.value.x > 0.5 ? 0.8 : 1), dv = r.v - r.lead, brake = rule.gap + Math.max(0, r.v * rule.headway + r.v * dv / (2 * Math.sqrt(rule.accelerate * rule.brake))), pull = Math.max(-7, rule.accelerate * (1 - (r.v / wish) ** 4 - (brake / Math.max(r.gap, 0.3)) ** 2));
+      const wish = Math.max(0.01, Math.max(2, Math.min(at.pace, spot(p, r.s + r.front + r.v * 1.1).pace)) * (r.crew ? pack(r) : uni.uSeason.value.x > 0.5 ? 0.8 : 1)), dv = r.v - r.lead, brake = rule.gap + Math.max(0, r.v * rule.headway + r.v * dv / (2 * Math.sqrt(rule.accelerate * rule.brake))), pull = Math.max(-7, rule.accelerate * (1 - (r.v / wish) ** 4 - (brake / Math.max(r.gap, 0.3)) ** 2));
       r.v = Math.max(0, r.v + pull * dt);
       if (r.gap < rule.gap * 0.8 && r.lead < 0.3) r.v = Math.min(r.v, r.gap * 0.5);
       r.gap -= Math.max(0, r.v - r.lead) * dt;

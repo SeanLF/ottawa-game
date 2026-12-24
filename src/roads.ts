@@ -47,3 +47,7 @@ export const marked = (line: number[], spots: number[]): { cut: number[]; long: 
   }
   return { cut, long };
 };
+export const longer = (line: number[], from: number, to: number): number[] => {
+  const n = line.length, end = (x: number, y: number, bx: number, by: number, more: number) => { const l = Math.hypot(x - bx, y - by) || 1; return [x + (x - bx) / l * more, y + (y - by) / l * more]; };
+  return [...end(line[0], line[1], line[2], line[3], from), ...line.slice(2, n - 2), ...end(line[n - 2], line[n - 1], line[n - 4], line[n - 3], to)];
+};
