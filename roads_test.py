@@ -7,4 +7,19 @@ class Level(unittest.TestCase):
         z=np.linspace(70,66,30); under=np.arange(30)>20; self.assertTrue((roads.level(z,under)==z).all())
     def test_a_long_cover_is_not_a_bridge_over_the_street(self):
         z=np.linspace(70,60,90)**1.01; under=(np.arange(90)>10)&(np.arange(90)<70); self.assertTrue((roads.level(z,under)==z).all())
+class Footed(unittest.TestCase):
+    def setUp(self):
+        import shapely
+        self.was=roads.area; walk=shapely.unary_union([shapely.box(0,0,60,2.),shapely.box(0,20,60,24.)]); road=shapely.box(0,2.,60,20.); roads.area=lambda i,j,k: {1:road,2:walk}[k]
+    def tearDown(self): roads.area=self.was
+    def test_a_street_tree_stays_where_people_can_pass_or_at_the_kerb(self):
+        tree=lambda x,y: [x,y,70.,8.,2.,0]; kept,pits=roads.footed([tree(10,1.),tree(20,1.5),tree(30,21.),tree(40,10.)],0,0); self.assertEqual([t[0] for t in kept],[10,20,30,40]); self.assertEqual(len(pits),3)
+        kept,pits=roads.footed([tree(10,.75)],0,0); self.assertEqual(kept,[]); self.assertEqual(pits,[])
+    def test_plants_go_from_the_sidewalk_and_solarpunk_plants_only_from_paths_away_from_streets(self):
+        import bushes,shapely
+        walk,path=roads.paving(0,0); at=np.array([[10,1.],[10,1.],[10,2.1],[30,23.9],[10,1.]]); kind=np.array([bushes.SHRUB,bushes.SHRUB,bushes.SHRUB,bushes.BLOOM,bushes.CLIMBER]); dream=np.array([False,True,False,False,False])
+        self.assertEqual(bushes.trodden(at,kind,np.ones(5),np.zeros(5),dream,walk,path).tolist(),[True,False,False,False,False])
+    def test_a_hedge_that_reaches_onto_the_sidewalk_goes(self):
+        import bushes
+        walk,path=roads.paving(0,0); at=np.array([[30.,-1.],[30.,-1.]]); turn=np.array([np.pi/2,0.]); self.assertEqual(bushes.trodden(at,np.full(2,bushes.BOX),np.full(2,4.),turn,np.zeros(2,bool),walk,path).tolist(),[True,False])
 if __name__=="__main__": unittest.main()

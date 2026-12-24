@@ -21,11 +21,26 @@ def signed(shape,x0,y0,size,step):
     if not m.any(): return np.full((n,n),-60.,np.float32)
     if m.all(): return np.full((n,n),60.,np.float32)
     return (cv2.distanceTransform(m,cv2.DIST_L2,cv2.DIST_MASK_PRECISE)-cv2.distanceTransform(1-m,cv2.DIST_L2,cv2.DIST_MASK_PRECISE))*step
-def sheet(i,j,k,step=.125,rim=5.):
-    d=signed(area(i,j,k),i*CELL-rim,j*CELL-rim,CELL+2*rim,step); n=int((CELL+2*rim)*2); d=cv2.resize(d,(n,n),interpolation=cv2.INTER_AREA); r=int(rim*2); return cv2.GaussianBlur(d,(0,0),.7)[r:-r,r:-r]
+def sheet(i,j,k,step=.125,rim=5.,holes=None):
+    whole=area(i,j,k); whole=whole if holes is None else whole.difference(holes); d=signed(whole,i*CELL-rim,j*CELL-rim,CELL+2*rim,step); n=int((CELL+2*rim)*2); d=cv2.resize(d,(n,n),interpolation=cv2.INTER_AREA); r=int(rim*2); return cv2.GaussianBlur(d,(0,0),.7)[r:-r,r:-r]
 def coded(d,scale=SCALE): return np.clip(np.round(128+d*scale),0,255).astype(np.uint8)
 def edge(i,j,x0,y0,n):
     whole=shapely.unary_union([area(i+a,j+b,1).intersection(shapely.box((i+a)*CELL,(j+b)*CELL,(i+a+1)*CELL,(j+b+1)*CELL)) for a in(-1,0,1) for b in(-1,0,1)]).intersection(shapely.box(x0,y0,x0+n,y0+n)); return cv2.resize(signed(whole,x0,y0,n,.5),(n,n),interpolation=cv2.INTER_AREA)
+def room(p,walk):
+    edge=shapely.boundary(walk); q=shapely.get_coordinates(shapely.shortest_line(shapely.Point(p),edge))[1]; way=q-p; far=np.hypot(*way); way=way/far if far>1e-3 else np.array([1.,0.]); hit=shapely.LineString([p-way*25,p+way*25]).intersection(edge); s=(shapely.get_coordinates(hit)-p)@way
+    return float(max(s[s>0].min(initial=25.),-s[s<0].max(initial=-25.)))
+def footed(trees,i,j,least=1.5,kerb=1.2,trunk=.25,pit=.6):
+    walk,road=area(i,j,2),area(i,j,1)
+    if not trees or walk.is_empty: return trees,[]
+    P=shapely.points(np.array([t[:2] for t in trees],float)); parts=[g for g in getattr(walk,"geoms",[walk])]; at=np.full(len(P),-1); a,b=shapely.STRtree(parts).query(P,predicate="within"); at[a]=b; keep=[]; pits=[]
+    for t,p,k in zip(trees,P,at):
+        if k>=0:
+            if room(np.array(t[:2],float),parts[k])-trunk<least and road.distance(p)>kerb: continue
+            pits.append(p.buffer(pit,cap_style="square"))
+        keep.append(t)
+    return keep,pits
+def paving(i,j,inside=.3,away=3.5):
+    walk=area(i,j,2).buffer(-inside); path=walk.difference(area(i,j,1).buffer(away)); shapely.prepare(walk); shapely.prepare(path); return walk,path
 def lanes(i,j,top):
     out=[]; S,T=ground()[1:]; x0,y0=i*CELL,j*CELL
     for k in T.query(shapely.box(x0,y0,x0+CELL,y0+CELL),predicate="intersects"):
