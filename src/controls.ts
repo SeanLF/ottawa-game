@@ -5,23 +5,24 @@ export const padButtons = {
 } as const;
 const padSticks = { Gamepad_Left2D: 0, Gamepad_Right2D: 2 } as const;
 export type PadKey = keyof typeof padButtons | keyof typeof padSticks;
-export type Action = "walk" | "look" | "rise" | "sink" | "hurry" | "choose" | "swap" | "map" | "home" | "closer" | "wider" | "search" | "stats" | "help" | "close";
-export interface Control { action: Action; is: "stick" | "hold" | "press"; says: string; keyboard: string[]; gamepad: PadKey[] }
+export type Action = "walk" | "look" | "rise" | "sink" | "hurry" | "use" | "choose" | "swap" | "map" | "home" | "closer" | "wider" | "search" | "stats" | "help" | "close";
+export interface Control { action: Action; is: "stick" | "hold" | "press"; says: string; keyboard: string[]; gamepad: PadKey[]; when?: "map"; hidden?: true }
 export const controls: Control[] = [
   { action: "walk", is: "stick", says: "Walk", keyboard: ["KeyW:+y", "KeyA:-x", "KeyS:-y", "KeyD:+x"], gamepad: ["Gamepad_Left2D"] },
-  { action: "look", is: "stick", says: "Look around", keyboard: ["ArrowLeft:-x", "ArrowUp:+y", "ArrowDown:-y", "ArrowRight:+x", "KeyQ:-x", "KeyE:+x"], gamepad: ["Gamepad_Right2D"] },
+  { action: "look", is: "stick", says: "Look around", keyboard: ["ArrowLeft:-x", "ArrowUp:+y", "ArrowDown:-y", "ArrowRight:+x"], gamepad: ["Gamepad_Right2D"] },
   { action: "hurry", is: "hold", says: "Go faster", keyboard: ["ShiftLeft", "ShiftRight"], gamepad: ["Gamepad_LeftThumbstick", "Gamepad_FaceButton_Bottom"] },
   { action: "rise", is: "hold", says: "Go up", keyboard: ["Space"], gamepad: ["Gamepad_RightTriggerAxis"] },
   { action: "sink", is: "hold", says: "Go down", keyboard: ["KeyC"], gamepad: ["Gamepad_LeftTriggerAxis"] },
   { action: "swap", is: "press", says: "Today or solarpunk", keyboard: ["KeyT"], gamepad: ["Gamepad_FaceButton_Top"] },
   { action: "map", is: "press", says: "Large map", keyboard: ["KeyM"], gamepad: ["Gamepad_Special_Left", "Touchpad"] },
-  { action: "choose", is: "press", says: "Large map: go there", keyboard: [], gamepad: ["Gamepad_FaceButton_Bottom"] },
-  { action: "home", is: "press", says: "Map back to me", keyboard: ["KeyB"], gamepad: ["Gamepad_FaceButton_Left"] },
+  { action: "choose", is: "press", says: "Large map: go there", keyboard: [], gamepad: ["Gamepad_FaceButton_Bottom"], when: "map" },
+  { action: "home", is: "press", says: "Large map: back to me", keyboard: ["KeyB"], gamepad: ["Gamepad_FaceButton_Left"], when: "map" },
+  { action: "use", is: "press", says: "Use", keyboard: ["KeyE"], gamepad: ["Gamepad_FaceButton_Left"], hidden: true },
   { action: "closer", is: "press", says: "Zoom the map in", keyboard: ["+", "="], gamepad: ["Gamepad_DPad_Up"] },
   { action: "wider", is: "press", says: "Zoom the map out", keyboard: ["-"], gamepad: ["Gamepad_DPad_Down"] },
   { action: "search", is: "press", says: "Search", keyboard: ["/"], gamepad: [] },
-  { action: "stats", is: "press", says: "Statistics", keyboard: ["KeyN"], gamepad: ["Gamepad_DPad_Left"] },
-  { action: "help", is: "press", says: "Controls", keyboard: ["?"], gamepad: ["Gamepad_Special_Right"] },
+  { action: "stats", is: "press", says: "Statistics", keyboard: ["F3", "KeyN"], gamepad: ["Gamepad_DPad_Left"] },
+  { action: "help", is: "press", says: "Controls", keyboard: ["KeyH", "F1", "?"], gamepad: ["Gamepad_Special_Right"] },
   { action: "close", is: "press", says: "Close", keyboard: ["Escape"], gamepad: ["Gamepad_FaceButton_Right"] },
 ];
 export const mouse = [
@@ -31,8 +32,9 @@ export const mouse = [
 ];
 export const touch: typeof mouse = [
   { symbol: "hand.tap", says: "Go there", how: "Tap" },
-  { symbol: "hand.draw", says: "Look around", how: "Drag" },
-  { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom the map", how: "Pinch" },
+  { symbol: "hand.draw", says: "Look around", how: "Drag, one or two fingers" },
+  { symbol: "arrow.up.and.down", says: "Go forward or back", how: "Pinch" },
+  { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom the map", how: "Pinch on the map" },
 ];
 
 export type Source = "keyboard" | "pad";
@@ -42,14 +44,15 @@ const lent = new Set<"sheet" | "map">();
 let source: Source = "keyboard", sticks: Record<keyof typeof padSticks, Pair> = { Gamepad_Left2D: [0, 0], Gamepad_Right2D: [0, 0] };
 const use = (s: Source) => { if (s !== source) { source = s; heard.forEach((f) => f(s)); } };
 const matches = (k: string, e: KeyboardEvent) => k.length === 1 ? e.key === k : e.code === k;
+const fits = (c: Control) => !c.when || lent.has(c.when);
 const by = (action: Action) => { const c = controls.find((one) => one.action === action); if (!c) throw new Error(`no control ${action}`); return c; };
 addEventListener("keydown", (e) => {
   use("keyboard");
   held.add(e.code);
   if (e.code === "Space") e.preventDefault();
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-  const c = controls.find((one) => one.is === "press" && one.keyboard.some((k) => matches(k, e)));
-  if (c?.action === "search") e.preventDefault();
+  const c = controls.find((one) => one.is === "press" && fits(one) && one.keyboard.some((k) => matches(k, e)));
+  if (c && (c.action === "search" || /^F\d/.test(e.code))) e.preventDefault();
   if (c) jobs.get(c.action)?.();
 });
 addEventListener("keyup", (e) => held.delete(e.code));
@@ -82,7 +85,7 @@ export const input = {
     }
     for (const k of Object.keys(padButtons) as PadKey[]) if (level(k) > 0.3) down.add(k);
     if (down.size) use("pad");
-    for (const c of controls) if (c.is === "press" && c.gamepad.some((k) => down.has(k) && !was.has(k)) && (!lent.has("sheet") || c.action === "help" || c.action === "close")) jobs.get(c.action)?.();
+    for (const c of controls) if (c.is === "press" && fits(c) && c.gamepad.some((k) => down.has(k) && !was.has(k)) && (!lent.has("sheet") || c.action === "help" || c.action === "close")) jobs.get(c.action)?.();
     const hold = (action: Action) => { const c = by(action); return Math.max(c.keyboard.some((k) => held.has(k)) ? 1 : 0, ...c.gamepad.map(level)); };
     if (lent.has("sheet")) return { walk: [0, 0] as Pair, look: [0, 0] as Pair, up: 0, hurry: false };
     return { walk: lent.has("map") && source === "pad" ? [0, 0] as Pair : stick("walk"), look: stick("look"), up: hold("rise") - hold("sink"), hurry: hold("hurry") > 0.3 };

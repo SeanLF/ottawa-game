@@ -5,6 +5,7 @@ import { bar, beam, deckAt, decks, finish, house, quad, roofMaterial, roofOf, sh
 import { chrome } from "./chrome";
 import { cursor } from "./cursor";
 import { input } from "./controls";
+import { fingers } from "./fingers";
 import { landing, beside, roomy } from "./landing";
 import { landmarks } from "./landmarks";
 import { showFronts } from "./design/fronts";
@@ -257,14 +258,22 @@ const pin = cursor(scene, camera);
 let pointer = null, aim = null;
 const turn = () => { me.dream = me.dream ? 0 : 1; uni.uWave.value.set(me.x, me.y, 0, me.dream); };
 if (!me.dream) uni.uWave.value.w = 1, uni.uWave.value.z = 0;
+const hand = fingers();
+const stride = (k) => {
+  const x = me.x + Math.cos(me.look) * k, y = me.y + Math.sin(me.look) * k;
+  if (tileAt(x, y) && (above(me.x, me.y, x, y) <= me.lift || roofAt(me.x, me.y) > me.lift)) { me.x = x; me.y = y; }
+};
 let press = null;
-canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); press = { x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, drag: false }; });
+canvas.addEventListener("pointerdown", (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  if (hand.down(e) === 1) press = { x: e.clientX, y: e.clientY, drag: false }; else if (press) press.drag = true;
+});
+for (const end of ["pointerup", "pointercancel"]) canvas.addEventListener(end, (e) => hand.up(e));
 canvas.addEventListener("pointermove", (e) => {
   if (e.buttons && press) {
+    const { dx, dy, wider } = hand.move(e);
     press.drag ||= Math.hypot(e.clientX - press.x, e.clientY - press.y) > (e.pointerType === "mouse" ? 7 : 12);
-    if (press.drag) { me.look += (e.clientX - press.px) * 0.003; me.tilt += (e.clientY - press.py) * 0.003; pointer = null; }
-    press.px = e.clientX;
-    press.py = e.clientY;
+    if (press.drag) { me.look += dx * 0.003; me.tilt += dy * 0.003; pointer = null; if (wider) stride(wider * 0.05 * (1 + me.lift / 12)); }
   } else pointer = e.pointerType === "mouse" ? [e.clientX, e.clientY] : null;
 });
 canvas.addEventListener("click", (e) => {
@@ -273,7 +282,7 @@ canvas.addEventListener("click", (e) => {
   if (h) { visit(h); aim = h; pin.press(); }
 });
 canvas.addEventListener("pointerleave", () => { pointer = null; });
-canvas.addEventListener("wheel", (e) => { e.preventDefault(); const k = -Math.sign(e.deltaY) * Math.min(30, Math.abs(e.deltaY)) * 0.06 * (1 + me.lift / 12); me.x += Math.cos(me.look) * k; me.y += Math.sin(me.look) * k; }, { passive: false });
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); const k = -Math.sign(e.deltaY) * Math.min(30, Math.abs(e.deltaY)) * 0.06 * (1 + me.lift / 12); stride(k); }, { passive: false });
 const save = () => { if (!still) sessionStorage.setItem("me", JSON.stringify(me)); };
 if (!still) {
   const news = new EventSource("/news");

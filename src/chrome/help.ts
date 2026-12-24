@@ -1,9 +1,10 @@
-import { type Control, controls, input, mouse, type PadKey, type Source, touch } from "../controls";
+import { type Control, controls as all, input, mouse, type PadKey, type Source, touch } from "../controls";
 import { button, cap, glyph, symbol } from "./glyphs";
 import { need } from "./need";
 import pad from "./pad.json";
 
 const finger = matchMedia("(hover: none)").matches, groups: { side: string; keys: string[]; dot: number[] }[] = [...pad.groups, { side: "top", keys: ["Touchpad"], dot: [751, 120] }];
+const controls = all.filter((c) => !c.hidden);
 const known = (k: string): k is PadKey => k in glyph;
 const line = (says: string, ...how: Node[]) => {
   const row = document.createElement("li"), text = document.createElement("span"), keys = document.createElement("span");
@@ -67,7 +68,7 @@ export const help = () => {
   };
   sheet.addEventListener("close", () => input.lend("sheet", false));
   sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
-  sheet.addEventListener("keydown", (e) => { if (e.key !== "?") e.stopPropagation(); });
+  sheet.addEventListener("keydown", (e) => { if (!/^(\?|h|H|F1)$/.test(e.key)) e.stopPropagation(); });
   need<HTMLButtonElement>("#help .shut").onclick = () => sheet.close();
   need<HTMLButtonElement>("#ask").onclick = toggle;
   addEventListener("resize", () => { if (sheet.open) draw(); });
