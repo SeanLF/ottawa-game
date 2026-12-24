@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { drawnAt, lean, seat, steep } from "./ground.ts";
+import { across, drawnAt, lean, seat, steep } from "./ground.ts";
 
 const n = 65, grid = (f: (x: number, y: number) => number) => ({ n, ground: Float32Array.from({ length: n * n }, (_, k) => f((k % n) * 2, Math.floor(k / n) * 2)) });
 const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
@@ -31,4 +31,10 @@ test("turn and lean survive one 32 bit float", () => {
     const turn = (r() - 0.5) * 12, gx = r() * 2 - 1, gy = r() * 2 - 1, c = Math.fround(lean(turn, gx, gy)), b = Math.floor(c / 256), back = ((c % 256) / 256) * Math.PI * 2;
     assert.ok(Math.cos(back - turn) > 0.9998 && Math.abs((b % 256) / 127 - 1 - gx) < 0.0041 && Math.abs(Math.floor(b / 256) / 127 - 1 - gy) < 0.0041);
   }
+});
+
+test("a climber four metres wide keeps off a shop sign, also at its ends", () => {
+  const covers = across([[60, 40, 66, 40, 70, 73, "Grill"]]);
+  assert.deepEqual([63, 67.5, 70].map((x) => covers(x, 40.2, 4)), [true, true, false]);
+  assert.equal(across([])(63, 40, 4), false);
 });
