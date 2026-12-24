@@ -1,5 +1,5 @@
 import json,sys,time,os,pathlib,numpy as np
-W=pathlib.Path("/Users/sean/Developer/ottawa-3000/.claude/worktrees/u-all"); sys.dont_write_bytecode=True; sys.path.insert(0,str(W/"unreal/models"))
+W=pathlib.Path("/Users/sean/Developer/ottawa-3000/.work/splat/source"); sys.dont_write_bytecode=True; sys.path.insert(0,str(W/"unreal/models"))
 import mesh; keep=mesh.write
 import build,town
 from importlib import import_module
