@@ -69,9 +69,10 @@ export const winter = (id) => {
   const wrist = (k) => /^lowerarm/.test(main[k]) && ["l", "r"].some((s) => spot(k).distanceTo(rest(`hand_${s}`)) < 0.03), gone = (k) => cover(k) && !wrist(k), kept = []; for (let k = 0; k < tri.length; k += 3) if (!(gone(tri[k]) && gone(tri[k + 1]) && gone(tri[k + 2]))) kept.push(tri[k], tri[k + 1], tri[k + 2]);
   const legs = new Set(row.tights ? patches(tri, n).filter((ks) => ks.every((k) => part[k] === "body" && at[k * 3 + 1] >= row.tights[0] && at[k * 3 + 1] <= row.tights[1] && Math.abs(at[k * 3]) > 0.02)).flat() : []);
   const shoes = new Set(patches(tri, n).filter((ks) => ks.every((k) => part[k] === "body" && /^foot/.test(main[k]))).flat());
-  const own = Float32Array.from(at), puff = new Uint8Array(n), code = new Uint8Array(n);
+  const own = Float32Array.from(at), puff = new Uint8Array(n), code = new Uint8Array(n), under = new Uint8Array(n);
   for (let k = 0; k < n; k += 1) {
     const p = spot(k), q = held(p), out = Math.hypot(q.x / 1.06, q.y / 1.19, q.z / 1.04);
+    if (row.hat !== false && part[k] !== "body" && /^(head|lid)/.test(main[k]) && q.y > rim(Math.max(-1, Math.min(1, q.z))) + 0.08) under[k] = 1;
     if (row.hat !== false && part[k] !== "body" && /^(head|lid)/.test(main[k]) && q.y > rim(Math.max(-1, Math.min(1, q.z))) - 0.18 && out > 0.97) { const r = 0.97 / out; own.set(p.clone().sub(crown).multiplyScalar(r).add(crown).toArray(), k * 3); puff[k] = Math.min(255, Math.round((1 / r - 1) / 1.5 * 255)); }
     if (part[k] === "hair" && /^(spine|neck|clavicle)/.test(main[k]) && p.y < top) { const a = Math.atan2(p.x, p.z - middle(p.y)), need = radius(p.y, a) + 0.02, now = Math.hypot(p.x, p.z - middle(p.y)); if (now < need) own.set(face(p.y, a, 0.02).toArray(), k * 3); }
     if (part[k] === "body" && /^hand/.test(main[k])) code[k] = PIECE.glove;
@@ -81,7 +82,7 @@ export const winter = (id) => {
   const base = n, index = Uint32Array.from([...kept, ...c.index.map((k) => k + base)]), total = n + c.at.length / 3, AT = new Float32Array([...own, ...c.at]), UVS = new Float32Array([...uv, ...c.uv]), UPS = new Float32Array([...up, ...smoothed(c.at, c.index)]), GARB = new Uint8Array([...code, ...c.piece]), PUFF = new Uint8Array(total), J = new Uint8Array(total * 4), W = new Float32Array(total * 4);
   PUFF.set(puff);
   for (let k = 0; k < total; k += 1) { const s = k < n ? sharesOf(k) : c.shares[k - n], sum = s.reduce((a, [, w]) => a + w, 0); s.slice(0, 3).forEach(([b, w], q) => { J[k * 4 + q] = b; W[k * 4 + q] = w / sum; }); }
-  return { at: AT, up: UPS, index, total, skull: crown.toArray().map((q) => +q.toFixed(4)), extra: { TEXCOORD_0: ["VEC2", 2, Float32Array, UVS, false], JOINTS_0: ["VEC4", 4, Uint8Array, J, false], WEIGHTS_0: ["VEC4", 4, Float32Array, W, false], _GARB: ["SCALAR", 1, Uint8Array, GARB, false], _PUFF: ["SCALAR", 1, Uint8Array, PUFF, true] }, garb: GARB, uv: UVS, made: c.index.length / 3, kept: kept.length / 3 };
+  return { at: AT, up: UPS, index, total, skull: crown.toArray().map((q) => +q.toFixed(4)), extra: { TEXCOORD_0: ["VEC2", 2, Float32Array, UVS, false], JOINTS_0: ["VEC4", 4, Uint8Array, J, false], WEIGHTS_0: ["VEC4", 4, Float32Array, W, false], _GARB: ["SCALAR", 1, Uint8Array, GARB, false], _PUFF: ["SCALAR", 1, Uint8Array, PUFF, true] }, garb: GARB, uv: UVS, under, made: c.index.length / 3, kept: kept.length / 3 };
 };
 const lighter = ({ at, up, index, total, garb, uv }, goal, error, loose) => {
   const attr = new Float32Array(total * 5), lock = new Uint8Array(total), spots = new Map();

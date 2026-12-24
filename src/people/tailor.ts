@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, Ray, Vector2, Vector3 } from "three";
 import { MeshBVH } from "three-mesh-bvh";
 
-export const PIECE = { skin: 0, coat: 1, sleeve: 2, hood: 3, fur: 4, scarf: 5, hat: 6, pom: 7, glove: 8, boot: 9, leg: 10, phone: 11, screen: 12, shoe: 13 } as const;
+export const PIECE = { skin: 0, coat: 1, sleeve: 2, hood: 3, fur: 4, scarf: 5, hat: 6, pom: 7, glove: 8, boot: 9, leg: 10, phone: 11, screen: 12, shoe: 13, under: 14 } as const;
 export type Shares = [bone: number, share: number][];
 export interface Spot { p: Vector3; u: number; v: number }
 const TURN = Math.PI * 2;

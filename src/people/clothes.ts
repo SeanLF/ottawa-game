@@ -23,7 +23,7 @@ vec3 dyeOf(float packed) { vec3 c = vec3(floor(packed / 65536.0), floor(mod(pack
 vec3 fitted(vec3 p) {
   float g = floor(garb + 0.5); bool hat = wears(1.0);
   gone = (g == 5.0 && !wears(2.0)) || ((g == 6.0 || g == 7.0) && !hat) || (g == 9.0 && !wears(8.0));
-  if (g == 13.0) { gone = wears(8.0); g = 0.0; }
+  if (g > 12.5) { gone = wears(g < 13.5 ? 8.0 : 1.0); g = 0.0; }
   if (g == 8.0 && !wears(4.0)) g = 0.0;
   vGarb = g; vDye = g < 3.5 ? dyeOf(wear.x) : g < 4.5 ? vec3(0.42, 0.33, 0.24) : g < 7.5 ? dyeOf(wear.y) : g < 9.5 ? dyeOf(wear.z) : LEGS[int(wear.w / 16.0)];
   return hat ? p : uSkull + (p - uSkull) * (1.0 + puff * 1.5);
