@@ -186,7 +186,7 @@ def decks(only=None):
             y,x=c[2].shape; frames=truss(q) if any(w in next((items[k][1] for k in ks if items[k][1]),"") for w in STEEL) else []; out.append({"truss":frames,"name":next((items[k][1] for k in ks if items[k][1]),""),"dry":int(not len(wet.query(q,predicate="intersects"))),"ends":[[*np.round([*m["at"],*m["way"],m["half"]],2).tolist(),m["kind"]] for m in ends],"piers":piers(q,c,mine,L,Lt,frames),"rings":g,"v":np.round(np.c_[v,z,rim],2).ravel().tolist(),"t":t.ravel().tolist(),"grid":{"x":float(c[0]),"y":float(c[1]),"n":len(range(0,x,2)),"z":np.round(c[2][::2,::2],2).ravel().tolist()},"roads":roads})
     return out
 def spans():
-    f=HERE/os.environ.get("BRIDGES","cache/bridges13.json")
+    f=HERE/os.environ.get("BRIDGES","cache/bridges40.json")
     if f.exists(): return f.read_bytes()
     d=json.dumps({"decks":decks(),"spans":json.loads((HERE/"cache/bridges3.json").read_text())},separators=(",",":")).encode(); k=HERE/f"cache/tmp_bridges_{os.getpid()}"; k.write_bytes(d); os.replace(k,f); return d
 def piers(q,c,mine,L,Lt,frames,every=28.,least=4.):
