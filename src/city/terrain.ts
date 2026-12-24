@@ -1,4 +1,5 @@
 import { CELL, me, name } from "../core";
+import { roofHeight } from "../design/roofs";
 import { landing } from "../landing";
 import type { Block } from "./block";
 
@@ -20,6 +21,8 @@ export const terrain = (blocks: Map<string, Block>) => {
     return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1;
   };
   const roof = (x: number, y: number): number => {
+    const z = roofHeight(x, y), ground = z === null ? null : height(x, y);
+    if (z !== null && ground !== null) { const up = Math.max(0, z - ground); return solid(x, y) || up < me.lift + 1 ? up : 0; }
     const t = at(x, y), h = t ? t.tops[cell(t, x, y)] : 0;
     return me.dream && h > 13.2 ? 13.2 + (h - 13.2) * 0.2 + 1 : h;
   };
@@ -33,5 +36,13 @@ export const terrain = (blocks: Map<string, Block>) => {
     const near = new Set([[-room, -room], [room, -room], [-room, room], [room, room]].map(([a, b]) => at(x + a, y + b)));
     return [...near].flatMap((t) => (t?.posts ?? []).filter((p) => Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (!p.dream || me.dream)));
   };
-  return { at, height, solid, roof, above, posts, clearSpot: (x: number, y: number) => landing(solid, x, y) };
+  const track = (x: number, y: number, room: number): boolean => {
+    const rows = at(x, y)?.tracks;
+    if (rows) for (let k = 0; k < rows.length; k += 10) {
+      const ex = rows[k + 2] - rows[k], ey = rows[k + 3] - rows[k + 1], px = x - rows[k], py = y - rows[k + 1], t = Math.max(0, Math.min(1, (px * ex + py * ey) / (ex * ex + ey * ey || 1)));
+      if (Math.hypot(px - ex * t, py - ey * t) < rows[k + 4] / 2 + room) return true;
+    }
+    return false;
+  };
+  return { at, height, solid, track, roof, above, posts, clearSpot: (x: number, y: number) => landing(solid, x, y) };
 };
