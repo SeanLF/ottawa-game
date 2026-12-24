@@ -11,7 +11,7 @@ export interface Heap { at: number[]; up: number[]; tone: number[]; wall: number
 export interface Glass { at: number[]; up: number[]; room: number[]; index: number[] }
 export interface Sink { solid: Heap; glass: Glass; /** Where names can stand. */ boards: Board[] }
 
-const steps = (looks as { steps?: number }).steps ?? 20, NAMES: Record<Face["wall"]["made"], string[]> = { brick: ["brick"], stone: ["granite"], block: ["concrete"], boards: ["boards", "concrete"], plaster: ["plaster", "concrete"], metal: ["metal"], concrete: ["concrete"] };
+const steps = (looks as { steps?: number }).steps ?? 20, NAMES: Record<Face["wall"]["made"], string[]> = { brick: ["brick"], stone: ["ashlar", "granite"], block: ["concrete"], boards: ["boards", "concrete"], plaster: ["plaster", "concrete"], metal: ["metal"], concrete: ["concrete"] };
 const look = (names: string[]) => { const k = names.map((n) => looks.looks.indexOf(n)).find((n) => n >= 0); if (k === undefined) throw new Error(`no such wall: ${names}`); return k / steps; };
 const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 /** Colour of a wall or a piece of trim, and what it is made of, as the wall shader reads it. */
