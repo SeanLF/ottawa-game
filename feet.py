@@ -1,5 +1,5 @@
 import json,sys,pathlib,numpy as np
-W=pathlib.Path("/Users/sean/Developer/ottawa-3000/.claude/worktrees/u-all"); sys.dont_write_bytecode=True; sys.path.insert(0,str(W/"unreal/models")); import mesh
+W=pathlib.Path("/Users/sean/Developer/ottawa-3000/.work/splat/source"); sys.dont_write_bytecode=True; sys.path.insert(0,str(W/"unreal/models")); import mesh
 from land import *
 P,T,*_=world(); out=[]
 for f in sorted((HERE/"models").glob("*.json")):

@@ -1,7 +1,7 @@
 import sys,json,glob,math,pathlib
 sys.dont_write_bytecode=True
 from land import to,LAT,LON,KX,KZ,MX,MY
-GAME=pathlib.Path("/Users/sean/Developer/ottawa-3000/.claude/worktrees/u-next/build/unreal/places"); BEND=-0.00868
+GAME=pathlib.Path("/Users/sean/Developer/ottawa-3000/.work/splat/source/build/unreal/places"); BEND=-0.00868
 def spot(x,z): e,n=to.transform(LON+x/KX,LAT-z/KZ); return round(float(e-MX),2),round(float(n-MY),2)
 def rows(kind):
     for f in sorted((GAME/kind).glob("*.json")):
