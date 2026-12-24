@@ -4,7 +4,8 @@ import type { Light } from "../light";
 import { install, uLook } from "./install";
 import { probes } from "./probes";
 
-install();
+const traced = new URLSearchParams(location.search).has("traced");
+if (traced) install();
 
 /** Draws the frame with the traced light. Rooms have their own lamps, so they are drawn without it. */
 export const look = (renderer: THREE.WebGLRenderer, city: THREE.Scene, blocks: Map<string, Block>, light: () => Light) => {
@@ -12,7 +13,7 @@ export const look = (renderer: THREE.WebGLRenderer, city: THREE.Scene, blocks: M
   return {
     left: field.left,
     render: (scene: THREE.Scene, camera: THREE.Camera, now: number): void => {
-      const l = light(), out = scene === city ? field.step(blocks, l, now) : null;
+      const l = light(), out = traced && scene === city ? field.step(blocks, l, now) : null;
       uLook.value.x = out ? 1 : 0;
       uLook.value.y = out?.mean ?? 1;
       renderer.toneMappingExposure = l.exposure * (out?.wide ?? 1);
