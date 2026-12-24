@@ -41,6 +41,18 @@ def tracks(i,j,lines,edge,x0,y0,top):
             p=np.array(q.segmentize(2.5).coords); d=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]; z=[(top(*v) or (float("nan"),))[0] if high else float("nan") for v in p]; m=(p[:-1]+p[1:])/2; on=edge[np.clip(m[:,1]-y0,0,n-1).astype(int),np.clip(m[:,0]-x0,0,n-1).astype(int)]>.3
             out+=[[*p[u],*p[u+1],w,kind+(0 if high else 2*on[u]),d[u],d[u+1],z[u],z[u+1]] for u in range(len(p)-1)]
     return out
+def marks(i,j):
+    M,T=paints(); out=[]; x0,y0=i*CELL,j*CELL; box=shapely.box(x0,y0,x0+CELL,y0+CELL)
+    for k in T.query(box,predicate="intersects"):
+        kind,wide,at,s,say,high=M[k]; l=shapely.LineString(at)
+        if kind>3: c=l.centroid; got=[l] if x0<=c.x<x0+CELL and y0<=c.y<y0+CELL else []
+        else: got=[q for q in getattr(l.intersection(box),"geoms",[l.intersection(box)]) if q.geom_type=="LineString" and q.length>.3]
+        for q in got:
+            c=np.array((q if kind==7 else shapely.segmentize(shapely.simplify(q,.015),8. if kind<4 else 3.)).coords); a=(s+l.project(shapely.Point(c[0])))%9; out+=[kind,round(wide*100),round(a*100),say,len(c),*np.round((c-[x0,y0])*100).astype(int).ravel().tolist()]
+    return np.array(out,"<i2").tobytes()
+@functools.lru_cache(1)
+def paints():
+    M=[m for m in pickle.loads((HERE/"cache/st1_marks.pkl").read_bytes()) if m[5]==0]; return M,shapely.STRtree([shapely.LineString(m[2]) for m in M])
 def grain(i,j):
     P,T=spines(); a=[]; w=[]
     for k in T.query(shapely.box(i*CELL-10,j*CELL-10,(i+1)*CELL+10,(j+1)*CELL+10),predicate="intersects"):
@@ -59,5 +71,5 @@ def graded(g,x0,y0,pond):
             if c1<=c0 or r1<=r0: continue
             X,Y=np.meshgrid(np.arange(c0,c1)+x0+.5,np.arange(r0,r1)+y0+.5); pts=shapely.points(X,Y); far=shapely.distance(line,pts); reach=float(max(l.max(),r.max()))+more; on=far<reach+2.4
             if not on.any(): continue
-            d=np.r_[0,np.cumsum(np.hypot(*np.diff(c,axis=0).T))]; s=shapely.line_locate_point(line,pts[on]); u=np.interp(s,d,np.arange(len(d))); q=np.minimum(u.astype(int),len(d)-1); side=(X[on]-c[q,0])*nr[q,0]+(Y[on]-c[q,1])*nr[q,1]; h1=np.interp(s,d,z)+np.interp(s,d,tilt)*(side-np.interp(s,d,mid)); a1=np.clip((reach+2.4-far[on])/2.4,0,1); w=a1*(.05 if p["small"] else 1)/(.6+far[on])**2; sl=np.s_[r0:r1,c0:c1]; tz,tw,ta=np.zeros(far.shape,np.float32),np.zeros(far.shape,np.float32),np.zeros(far.shape,np.float32); tz[on]=w*h1; tw[on]=w; ta[on]=a1; Z[sl]+=tz; W[sl]+=tw; A[sl]=np.maximum(A[sl],ta)
+            d=np.r_[0,np.cumsum(np.hypot(*np.diff(c,axis=0).T))]; ends=np.minimum(np.clip(d/10,0,1) if a>0 and p["place"][a-1]==1 else 1.,np.clip((d[-1]-d)/10,0,1) if b<len(p["place"]) and p["place"][b]==1 else np.ones(len(d))); s=shapely.line_locate_point(line,pts[on]); u=np.interp(s,d,np.arange(len(d))); q=np.minimum(u.astype(int),len(d)-1); side=(X[on]-c[q,0])*nr[q,0]+(Y[on]-c[q,1])*nr[q,1]; h1=np.interp(s,d,z)+np.interp(s,d,tilt)*(side-np.interp(s,d,mid)); a1=np.clip((reach+2.4-far[on])/2.4,0,1)*np.interp(s,d,ends); w=a1*(.05 if p["small"] else 1)/(.6+far[on])**2; sl=np.s_[r0:r1,c0:c1]; tz,tw,ta=np.zeros(far.shape,np.float32),np.zeros(far.shape,np.float32),np.zeros(far.shape,np.float32); tz[on]=w*h1; tw[on]=w; ta[on]=a1; Z[sl]+=tz; W[sl]+=tw; A[sl]=np.maximum(A[sl],ta)
     ok=(W>0)&~pond; out=g.copy(); out[ok]=g[ok]*(1-A[ok])+Z[ok]/W[ok]*A[ok]; return out

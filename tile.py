@@ -17,7 +17,7 @@ def filled(g,ok):
         if now.any(): out[now]=(gaussian_filter(np.where(ok,g,0),size)/np.maximum(w,1e-6))[now]; done|=now
     return np.where(done,gaussian_filter(np.where(done,out,g),.9),g)
 def build(i,j):
-    f=HERE/f"cache/st1_{i}_{j}.json"
+    f=HERE/f"cache/st5_{i}_{j}.json"
     if f.exists(): return f.read_bytes()
     t0=time.time(); a,b=i//4,j//4; g,s=heights(a,b); ox,oy=(i-a*4)*CELL+PAD,(j-b*4)*CELL+PAD; M=PAD-2; g2=g[oy-M:oy+CELL+M,ox-M:ox+CELL+M]; H=median_filter(s[oy-M:oy+CELL+M,ox-M:ox+CELL+M]-g2,3); n=CELL+2*M; x0,y0=i*CELL-M,j*CELL-M
     at=lambda x,y: float(g3[int(np.clip(y-y0,0,n-1)),int(np.clip(x-x0,0,n-1))])
@@ -121,7 +121,7 @@ def build(i,j):
     def sdf(m): m=big(m); a=cv2.distanceTransform(m.astype(np.uint8),cv2.DIST_L2,5)-cv2.distanceTransform((~m).astype(np.uint8),cv2.DIST_L2,5); return cv2.GaussianBlur(np.clip(128+a*.5*16,0,255).astype(np.float32),(0,0),1.1)
     road=np.minimum((dc-2.7),(df-1.35)); fineway=cv2.resize(road.astype(np.float32),None,fx=2,fy=2,interpolation=cv2.INTER_LINEAR); way=np.clip(128-fineway*16,0,255); c2=slice(2*M,2*(M+CELL)); c=slice(M,M+CELL); apron=np.clip(128+cv2.resize((np.where(tight,8,3.4-db)).astype(np.float32),None,fx=2,fy=2)*16,0,255)
     mask=np.dstack([way,apron,sdf(wet)])[c2,c2].astype(np.uint8); ok,png=cv2.imencode(".png",mask[...,::-1]); gz=g3[M:M+CELL+1:2,M:M+CELL+1:2]
-    edge=np.minimum(roads.edge(i,j,x0,y0,n),db-.6); drive=roads.coded(roads.sheet(i,j,1)); pave=roads.coded(roads.sheet(i,j,2),64); G1,GT=lawns(); photo=air(i,j); turf=(raster([G1[k] for k in GT.query(box,predicate="intersects")],x0,y0,n,1)|bushes.turf(H,tight,photo))&~tight&(df>1.5)&(edge<-.6); ok,png2=cv2.imencode(".png",np.dstack([pave,sdf(turf)[c2,c2].astype(np.uint8),drive]))
+    edge=np.minimum(roads.edge(i,j,x0,y0,n),db-.6); drive=roads.coded(roads.sheet(i,j,1)); pave=roads.coded(roads.sheet(i,j,2),64); G1,GT=lawns(); photo=air(i,j); turf=(raster([G1[k] for k in GT.query(box,predicate="intersects")],x0,y0,n,1)|bushes.turf(H,tight,photo))&~tight&(df>1.5)&(edge<-.6); ok,png2=cv2.imencode(".png",np.dstack([np.zeros_like(drive),sdf(turf)[c2,c2].astype(np.uint8),drive])); ok,png3=cv2.imencode(".png",pave)
     tracks=[l for l,w,k,_ in things.lanes(box) if k==1]; busy=(edge>-.9)|(dist(tracks)<1.9 if tracks else False)|tight|wet; gone,(gv,gu)=distance_transform_edt(busy,return_indices=True)
     def aside(x,y,far):
         v,u=int(np.clip(y-y0,0,n-1)),int(np.clip(x-x0,0,n-1)); return (x,y) if not busy[v,u] else (x0+gu[v,u]+.5,y0+gv[v,u]+.5) if gone[v,u]<=far else None
@@ -158,7 +158,7 @@ def build(i,j):
             near3=[k for k in RT0.query(m0,predicate="dwithin",distance=.6)]
             if near3:
                 r=R0[max(near3,key=lambda k:abs((R0[k][2]-R0[k][0])*(bx-ax)+(R0[k][3]-R0[k][1])*(by-ay)))]; signs.append([ax,ay,bx,by,round(float(r[6]),2),round(float(r[5]-r[7]),2),name,sort1])
-    out=json.dumps({"pool":f4(pool),"poolIndex":f4(poolat),"banks":f4(banks),"gates":doors,"levels":f4(lv3) if lv3 is not None else "","signs":signs,"grain":roads.grain(i,j),"i":i,"j":j,"walls":f4(walls),"feet":f4(feet),"roofs":f4(roofs),"own":own,"trees":f4(trees),"sort":f4(sort),"links":f4(links),"scatter":bushes.scatter(bush,x0,y0),"shrubs":bushes.plant(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo),"things":f4(stuff),"paths":f4(paths),"ground":f4(gz),"n":gz.shape[0],"mask":"data:image/png;base64,"+base64.b64encode(png).decode(),"drive":"data:image/png;base64,"+base64.b64encode(png2).decode(),"solid":base64.b64encode(np.packbits(tight[c,c])).decode(),"tops":base64.b64encode(np.where(tight,np.clip(maximum_filter(H,3),3,250),0)[c,c].astype(np.uint8)).decode(),"ms":round((time.time()-t0)*1000)}).encode(); k=HERE/f"cache/tmp_{os.getpid()}_{i}_{j}"; k.write_bytes(out); os.replace(k,f); return out
+    out=json.dumps({"pool":f4(pool),"poolIndex":f4(poolat),"banks":f4(banks),"gates":doors,"levels":f4(lv3) if lv3 is not None else "","signs":signs,"grain":roads.grain(i,j),"pave":"data:image/png;base64,"+base64.b64encode(png3).decode(),"marks":base64.b64encode(roads.marks(i,j)).decode(),"i":i,"j":j,"walls":f4(walls),"feet":f4(feet),"roofs":f4(roofs),"own":own,"trees":f4(trees),"sort":f4(sort),"links":f4(links),"scatter":bushes.scatter(bush,x0,y0),"shrubs":bushes.plant(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo),"things":f4(stuff),"paths":f4(paths),"ground":f4(gz),"n":gz.shape[0],"mask":"data:image/png;base64,"+base64.b64encode(png).decode(),"drive":"data:image/png;base64,"+base64.b64encode(png2).decode(),"solid":base64.b64encode(np.packbits(tight[c,c])).decode(),"tops":base64.b64encode(np.where(tight,np.clip(maximum_filter(H,3),3,250),0)[c,c].astype(np.uint8)).decode(),"ms":round((time.time()-t0)*1000)}).encode(); k=HERE/f"cache/tmp_{os.getpid()}_{i}_{j}"; k.write_bytes(out); os.replace(k,f); return out
 def air(i,j):
     f=HERE/f"cache/a_{i}_{j}.jpg"
     if not f.exists():
