@@ -12,6 +12,7 @@ class Stack(unittest.TestCase):
             parts=[part(0,0,40,30,8)]+[part(x:=rnd.randint(0,30),y:=rnd.randint(0,20),x+rnd.randint(4,10),y+rnd.randint(4,10),rnd.randint(9,90)) for _ in range(6)]; t=podium.stack(parts,FOOT)
             for q,lo,hi in t:
                 self.assertLess(lo,hi); below=shapely.unary_union([w for w,_,b in t if b==lo]) if lo else FOOT; self.assertLess(q.difference(below.buffer(.3)).area,.5)
+    def test_ground_no_part_covers_takes_the_lowest_level_of_the_scan(self): self.assertEqual([(round(q.area),a,b) for q,a,b in podium.stack([part(0,0,30,30,70)],FOOT,9.)],[(1200,0,9),(900,9,70)])
     def test_a_small_step_makes_no_seam(self): self.assertEqual([(round(a),round(b)) for _,a,b in podium.stack([part(0,0,40,29,20),part(0,29,40,30,9)],FOOT)],[(0,20)])
     def test_parts_that_leave_most_of_the_house_open_are_not_used(self): self.assertIsNone(podium.stack([part(0,0,10,10,20)],FOOT)); self.assertIsNone(podium.stack([],FOOT))
 class Top(unittest.TestCase):
