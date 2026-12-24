@@ -3,7 +3,7 @@ import functools, json, math
 import numpy as np
 import shapely
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon
-from shapely.ops import linemerge, unary_union
+from shapely.ops import linemerge, polylabel, unary_union
 
 import indoor
 from land import world
@@ -57,6 +57,12 @@ def ramp(link, floor):
 def landing(p, way, long=2.2, wide=1.5):
     side = np.array([-way[1], way[0]]) * wide
     return Polygon([p - side, p + side, p + side + way * long, p - side + way * long])
+
+
+def label(shape):
+    big = max(parts(shape, "Polygon"), key=lambda p: p.area)
+    p = polylabel(big, 0.3)
+    return [round(p.x, 2), round(p.y, 2)]
 
 
 def along(at, way, lo, hi, half):
@@ -146,7 +152,7 @@ def inside():
             shut = r["group"] in CLOSED or not door
             gap = LineString([door["a"], door["b"]]) if door else None
             glass = front.difference(gap.buffer(0.06, cap_style="flat")) if gap else front
-            rooms.append({"name": r["name"], "kind": r["kind"], "group": r["group"], "area": r["area"], "floor": plates(shape), "solid": segments(solid), "glass": segments(glass), "front": segments(front), "door": [*door["a"], *door["b"]] if door else None, "shut": shut})
+            rooms.append({"name": r["name"], "kind": r["kind"], "group": r["group"], "area": r["area"], "at": label(shape), "floor": plates(shape), "solid": segments(solid), "glass": segments(glass), "front": segments(front), "door": [*door["a"], *door["b"]] if door else None, "shut": shut})
         gates = unary_union([along(d["at"], np.array(d["out"]), -0.5, 0.5, d["half"]) for d in doors if d["level"] == k] or [MultiPolygon()])
         plain = halls[k].boundary.difference(unary_union(fronts).buffer(0.2)).difference(gates)
         open_ends = unary_union([landing(r["high"] - r["way"] * 0.3, r["way"], 1.2, HALF + 0.1) for r in ramps if r["levels"][1] == k] or [MultiPolygon()])
