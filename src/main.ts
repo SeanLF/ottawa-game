@@ -6,6 +6,7 @@ import { chrome } from "./chrome";
 import { cursor } from "./cursor";
 import { gather, redo, release } from "./batch";
 import { deck, deckAt } from "./decks";
+import { faces } from "./faces";
 import { folk } from "./folk";
 import { signs } from "./signs";
 import { water } from "./water";
@@ -280,6 +281,7 @@ const visit = (h) => {
   const [x, y] = beside(solid, h.x + nx * back, h.y + ny * back);
   go(x, y, true, { face: Math.atan2(h.y - y, h.x - x) });
 };
+const walls = await faces(scene);
 const pin = cursor(scene, camera, (x, y, near) => { const h = height(x, y), d = deckAt(x, y); return d !== null && (h === null || Math.abs(d - near) < Math.abs(h - near)) ? d : h ?? near; });
 let crowd = null;
 folk(scene, { height, deck: deckAt, solid }).then((f) => { crowd = f; if (window.lab) window.lab.crowd = f; }).catch((e) => { console.warn("no people", String(e)); });
@@ -396,12 +398,13 @@ renderer.setAnimationLoop((now) => {
     marks.show();
     if (!placed && tileAt(me.x, me.y)) { placed = true; if (me.lift < 3 && (fresh ? !roomy(solid, me.x, me.y) : solid(me.x, me.y))) [me.x, me.y] = clearSpot(me.x, me.y); }
     ui.tick();
+    walls.show(me.x, me.y);
     const budget = { left: 1 };
     nearby = 0;
     for (const [k, t] of tiles) {
       const far = Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y);
       if (far > FORGET) drop(k, t);
-      else { const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2]; if (t.land.geometry.index !== fine) t.land.geometry.setIndex(fine); showPlants(t, far); showStreet(t, me.x, me.y); signs(t, me.x, me.y); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
+      else { const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2]; if (t.land.geometry.index !== fine) t.land.geometry.setIndex(fine); showPlants(t, far); showStreet(t, me.x, me.y); signs(t, me.x, me.y, walls.covers); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
     }
   }
   log.part("city");
