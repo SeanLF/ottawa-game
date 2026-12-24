@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { CELL, HALF, patch } from "./core";
+import { CELL, HALF, patch, uni } from "./core";
 
-interface Tile { i: number; j: number; group: THREE.Group; street?: { near: THREE.Object3D[]; far: THREE.Object3D[]; paths?: THREE.Mesh } }
+interface Tile { i: number; j: number; group: THREE.Group; street?: { near: THREE.Object3D[]; far: THREE.Object3D[]; paths?: THREE.Mesh; pools?: THREE.Mesh } }
 type Height = (x: number, y: number) => number;
 const PIECE = ["lamp_street", "bench", "hoop", "bin", "bollard", "bollard", "fountain", "stop", "bollard", "", "bollard", "bench"];
 const SKIP = new Set([4, 5, 8, 9]), NEAR = 70, FAR = 330;
@@ -39,7 +39,8 @@ const piece = (name: string) => {
   kit.set(name, made);
   return made;
 };
-const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide });
+const paint = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }), "piece", "", "", "", { emissivemap_fragment: "totalEmissiveRadiance += vColor.rgb * step(0.55, min(vColor.r, min(vColor.g, vColor.b))) * vec3(2.6, 1.7, 0.85) * uNight;" });
+const pool = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12, uniforms: { uNight: uni.uNight }, vertexShader: "varying vec2 p; void main() { p = position.xz; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }", fragmentShader: "uniform float uNight; varying vec2 p; void main() { float r = 1.0 - min(1.0, length(p) * 2.0); gl_FragColor = vec4(vec3(1.0, 0.63, 0.30) * r * r * 0.46 * uNight, 1.0); }" }), disc = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 const laneMaterial = patch(new THREE.MeshStandardMaterial({ roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "lane", "attribute vec4 way; varying vec4 vWay; varying float vDream;", "vWay = way; vDream = dreamAt(vec2(position.x, -position.z));", "varying vec4 vWay; varying float vDream;", {
   color_fragment: `float side = abs(vWay.x) * vWay.y, lat = vWay.x * vWay.y, soft = fwidth(side) + 0.004, rim = vWay.y - side, along = vWay.z, own = mod(vWay.w + 0.01, 2.0) > 0.9 ? 1.0 : 0.0, cross = smoothstep(1.6, 2.4, vWay.w + 0.5 - own);
 float edge = 1.0 - smoothstep(0.10, 0.10 + soft, rim), kerb = own * (1.0 - cross) * (1.0 - smoothstep(0.20, 0.20 + soft, rim)), dash = own * step(fract(along / 3.0), 0.36) * (1.0 - smoothstep(0.05, 0.05 + soft, side)), blocks = cross * step(fract(along / 0.9), 0.5) * (1.0 - smoothstep(0.22, 0.22 + soft, rim));
@@ -49,7 +50,7 @@ vec3 tarry = vec3(0.215, 0.21, 0.205) * (0.86 + 0.26 * noise2(vec2(lat * 5.0, al
 now = mix(now, vec3(0.74, 0.52, 0.10), dash); now = mix(now, vec3(0.78), max(max(marks, blocks), (1.0 - own) * edge * (1.0 - cross))); now = mix(now, vec3(0.50, 0.49, 0.46), kerb);
 vec2 b = vec2(vWay.x * vWay.y, along) * vec2(8.0, 4.0); b.y += 0.5 * mod(floor(b.x), 2.0); vec2 bf = fract(b); float fine = 1.0 - smoothstep(0.2, 0.7, fwidth(b.x)), joint = 1.0 - step(0.06, bf.x) * step(0.05, bf.y);
 vec3 later = mix(vec3(0.44, 0.19, 0.11), vec3(0.56, 0.27, 0.16), hash2(floor(b))) * (1.0 - 0.45 * joint * fine); later = mix(later, vec3(0.74, 0.66, 0.52), max(edge, max(dash, marks)) * 0.8);
-diffuseColor.rgb = mix(now, later, smoothstep(0.2, 0.8, vDream));`,
+diffuseColor.rgb = mix(now, later, smoothstep(0.2, 0.8, vDream)); ploughed = 0.8 - 0.3 * noise2(vec2(lat * 1.5, along * 0.4));`,
 });
 export const street = (tile: Tile, things: Float32Array, paths: Float32Array, height: Height) => {
   const near: THREE.Object3D[] = [], far: THREE.Object3D[] = [], heap = new Map<string, number[][]>();
@@ -62,6 +63,16 @@ export const street = (tile: Tile, things: Float32Array, paths: Float32Array, he
       const slide = (q - (many - 1) / 2) * 0.95, one = [row[0] - Math.sin(row[4]) * slide, row[1] + Math.cos(row[4]) * slide, row[2], row[4], row[6]];
       heap.set(PIECE[kind], [...(heap.get(PIECE[kind]) ?? []), one]);
     }
+  }
+  const lamps = heap.get("lamp_street");
+  if (lamps) {
+    const m = new THREE.InstancedMesh(disc, pool, lamps.length), at = new THREE.Object3D();
+    lamps.forEach(([x, y, z], k) => { at.position.set(x, z + 0.09, -y); at.scale.set(17, 1, 17); at.updateMatrix(); m.setMatrixAt(k, at.matrix); });
+    m.visible = false;
+    m.renderOrder = 12;
+    m.computeBoundingSphere();
+    tile.street.pools = m;
+    tile.group.add(m);
   }
   for (const [name, rows] of heap) piece(name).then((shapes) => shapes.forEach((shape, level) => {
     const m = new THREE.InstancedMesh(shape, paint, rows.length), at = new THREE.Object3D();
@@ -101,6 +112,7 @@ export const street = (tile: Tile, things: Float32Array, paths: Float32Array, he
 export const showStreet = (tile: Tile, x: number, y: number) => {
   if (!tile.street) return;
   const away = Math.hypot(tile.i * CELL + HALF - x, tile.j * CELL + HALF - y);
+  if (tile.street.pools) tile.street.pools.visible = uni.uNight.value > 0.03 && away < 420;
   for (const m of tile.street.near) m.visible = away < NEAR + HALF;
   for (const m of tile.street.far) m.visible = away >= NEAR + HALF && away < FAR;
 };

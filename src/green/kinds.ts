@@ -2,3 +2,5 @@ export const KINDS = ["maple", "oak", "linden", "locust", "elm", "birch", "spruc
 export type Kind = (typeof KINDS)[number];
 export const FRAMES = 8;
 export interface Shape { high: number; wide: number; ball: number }
+export const LOW = ["fern", "meadow", "sedge", "daisy", "pink"] as const;
+export type Low = (typeof LOW)[number];
