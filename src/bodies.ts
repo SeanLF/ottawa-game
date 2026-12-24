@@ -3,7 +3,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { image, me, sunWay, uni } from "./core";
 import { BONE, LAID } from "./people/bones.glsl";
-import { chillOf, CLOTH, coated, CUTS, FITTED, HIDDEN, rowOf, type Wear, wearOf, WORN } from "./people/clothes";
+import { chillOf, clad, coated, CUTS, FITTED, rowOf, type Wear, wearOf, WORN } from "./people/clothes";
 import { MOST, packedLook } from "./people/gaze";
 import type { Rows } from "./people/motion";
 import { shadow } from "./people/shadow";
@@ -18,7 +18,7 @@ type Palm = [bone: number, x: number, y: number, z: number];
 type Coats = Record<string, { skull: [number, number, number] }>;
 interface Look { near: THREE.InstancedMesh; far: THREE.InstancedMesh; shade: THREE.InstancedMesh; coat: boolean | null }
 export interface Kind { id: string; bones: number; frames: number; acts: Record<string, [first: number, count: number, fps: number, speed: number]>; tall: number }
-const NEAR = 26, ROOM = 40;
+const NEAR = 26, ROOM = 40, MOVES = "strides-2";
 const skin = `
 attribute vec4 act; attribute vec4 joints; attribute vec4 shares; uniform sampler2D uBones; uniform float uT; uniform vec3 uNeck; attribute vec4 wear; float look;
 ${BONE}
@@ -33,14 +33,12 @@ const dress = <M extends THREE.Material>(material: M, bones: THREE.Texture, flat
     Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uBones: { value: bones }, uSun: { value: sunWay }, uSkull: { value: skull }, uNeck: { value: neck }, uCut: { value: cut } });
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${skin}\n${FITTED.replace("attribute vec4 wear; ", "")}\nuniform vec3 uSun;`).replace("#include <beginnormal_vertex>", "mat4 pose = posed(); vec3 objectNormal = mat3(pose) * normal;")
       .replace("#include <begin_vertex>", `vec3 transformed = (pose * vec4(fitted(position), 1.0)).xyz;${flat ? `float floorAt = instanceMatrix[3].y; ${LAID}` : ""}`);
-    s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${HIDDEN}`);
-    if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${CLOTH}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);")
-      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nif (vGarb > 0.5) { float quilt = quiltAt(vMapUv); if (quilt >= 0.0) normal = normalize(normal + (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz * (fract(vMapUv.y * 2.0 / 0.068) - 0.5) * 0.9); }");
+    clad(s, flat);
     if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
   };
   return material;
 };
-const plain = ({ scene: root }: { scene: THREE.Group }): THREE.BufferGeometry => {
+export const plain = ({ scene: root }: { scene: THREE.Group }): THREE.BufferGeometry => {
   const out = new THREE.BufferGeometry();
   root.updateMatrixWorld(true);
   root.traverse((o) => {
@@ -61,7 +59,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   const shape = (id: string, coat: boolean, level: string) => { const file = `/models/folk/${id}${coat ? "-coat" : ""}-${level}.glb`, made = shapes.get(file) ?? loader.loadAsync(file).then(plain); shapes.set(file, made); return made; };
   const still = new Map<string, Uint16Array>(), tables = new Map<string, Promise<THREE.DataTexture>>(), raw = (url: string) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.arrayBuffer(); }), sort = (id: string) => id.replace(/_\d+$/, "");
   const motions = (kind: Kind): Promise<THREE.DataTexture> => {
-    const made = tables.get(sort(kind.id)) ?? Promise.all([raw(`/models/folk/${list.find((k) => sort(k.id) === sort(kind.id))?.id}.bones`), seats.people[kind.id] ? raw(`/models/folk/seat-${seats.people[kind.id].table}.pose`) : new ArrayBuffer(riding * kind.bones * 24), raw(`/models/folk/moves-${moves.people[kind.id]}.pose`)]).then((parts) => {
+    const made = tables.get(sort(kind.id)) ?? Promise.all([raw(`/models/folk/${list.find((k) => sort(k.id) === sort(kind.id))?.id}.bones`), seats.people[kind.id] ? raw(`/models/folk/seat-${seats.people[kind.id].table}.pose`) : new ArrayBuffer(riding * kind.bones * 24), raw(`/models/folk/${MOVES}-${moves.people[kind.id]}.pose`)]).then((parts) => {
       const wide = kind.bones * 12, poses = new Uint16Array(parts.reduce((a, p) => a + p.byteLength, 0) / 2);
       parts.forEach((p, q) => { poses.set(new Uint16Array(p), [0, kind.frames, kind.frames + riding][q] * wide); });
       const table = new THREE.DataTexture(poses, kind.bones * 3, poses.length / wide, THREE.RGBAFormat, THREE.HalfFloatType);
@@ -116,7 +114,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     weather();
     for (const l of looks) if (l) for (const m of [l.near, l.far, l.shade]) { m.count = 0; m.visible = false; }
   };
-  const wear = (kind: number, seed: number): Wear => { const key = kind * 4096 + (seed & 4095), known = worn.get(key) ?? wearOf(rows[kind], cold, key); worn.set(key, known); return known; };
+  const wear = (kind: number, seed: number): Wear => { const key = kind * 4096 + (seed & 4095), known = worn.get(key) ?? wearOf(rows[kind], cold, seed & 4095); worn.set(key, known); return known; };
   const set = (kind: number, x: number, y: number, at4: THREE.Matrix4, act: ArrayLike<number>, seed = 0, helmet = false, gazing = 0) => {
     const look = looks[kind], ex = x - me.x, ey = y - me.y, far = Math.hypot(ex, ey);
     if (!look || (far > 6 && (ex * Math.cos(me.look) + ey * Math.sin(me.look)) / far < 0.25)) return;
@@ -135,7 +133,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
 export type Company = ReturnType<typeof bodies>;
 const known = new WeakMap<THREE.Scene, Promise<Company>>(), json = <T,>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
 export const company = (scene: THREE.Scene): Promise<Company> => {
-  const made = known.get(scene) ?? Promise.all([json<Kind[]>("/models/folk/index.json"), json<Kind[]>("/models/folk/young.json"), json<Seats>("/models/folk/seats.json"), json<Coats>("/models/folk/coats.json"), json<Moves>("/models/folk/moves.json")]).then((all) => bodies(scene, ...all));
+  const made = known.get(scene) ?? Promise.all([json<Kind[]>("/models/folk/index.json"), json<Kind[]>("/models/folk/young.json"), json<Seats>("/models/folk/seats.json"), json<Coats>("/models/folk/coats.json"), json<Moves>(`/models/folk/${MOVES}.json`)]).then((all) => bodies(scene, ...all));
   known.set(scene, made);
   return made;
 };

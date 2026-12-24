@@ -5,7 +5,7 @@ export type Wear = readonly [coat: number, accent: number, leather: number, piec
 export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
 export const CUTS = ["parka", "puffer", "wool"] as const;
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table, people: Record<string, Row> = table.people;
-const toss = (seed: number, k: number): number => { const v = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+export const toss = (seed: number, k: number): number => { const v = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
 const one = (of: Record<string, number>, at: number): number => { const all = Object.entries(of); let left = at * all.reduce((a, [, n]) => a + n, 0); return Number.parseInt((all.find(([, n]) => (left -= n) <= 0) ?? all[0])[0].slice(1), 16); };
 export const rowOf = (id: string): Row => people[id] ?? { cut: "parka" };
 export const chillOf = (month: number, snow: number): number => (snow > deep ? 1 : chill[Math.min(11, Math.max(0, Math.round(month) - 1))]);
@@ -48,3 +48,8 @@ vec3 clothAt(vec2 at) {
   if (vGarb > 8.5 && vGarb < 9.5) c = mix(vec3(0.012), c, smoothstep(0.006, 0.011, at.y));
   return c * weave;
 }`;
+export const clad = (s: { vertexShader: string; fragmentShader: string }, flat: boolean): void => {
+  s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${HIDDEN}`);
+  if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${CLOTH}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);")
+    .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nif (vGarb > 0.5) { float quilt = quiltAt(vMapUv); if (quilt >= 0.0) normal = normalize(normal + (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz * (fract(vMapUv.y * 2.0 / 0.068) - 0.5) * 0.9); }");
+};

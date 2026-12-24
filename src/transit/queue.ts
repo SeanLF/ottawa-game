@@ -6,7 +6,7 @@ import rules from "./rules.json" with { type: "json" };
 import { calls, type Call, expected } from "./calls";
 import { type Path, spot, type Timetable, type Trip } from "./timetable";
 
-export interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[] }
+export interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[]; own: number }
 interface Waiter { body: Person; call: Call; stop: number; home: [number, number]; phase: number; mode: string }
 interface Land { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; crowd: () => Person[] | null }
 const { wait } = rules, DOOR = 1.42, KERB = 2.9;
@@ -31,7 +31,7 @@ export const queue = async (book: Timetable, fleet: Map<Trip, Bus>, land: Land) 
         const at = place(book.path(call.trip.path), call.trip.dist[call.k], taken, stop);
         if (land.solid(at.x, at.y) || land.height(at.x, at.y) === null) continue;
         const kind = Math.floor(chance() * kinds.length), near = far < 45 && next > 0, a = Math.atan2(at.y - y, at.x - x) + chance(), from = near ? [at.x + Math.cos(a) * 14, at.y + Math.sin(a) * 14] : [at.x, at.y], ok = !land.solid(from[0], from[1]);
-        const w: Waiter = { body: { ...model, kind, x: ok ? from[0] : at.x, y: ok ? from[1] : at.y, z: 0, face: at.face + (chance() - 0.5) * 1.1, size: 0.94 + chance() * 0.1, pace: 0, act: [0, 1, 0, 0] }, call, stop, home: [at.x, at.y], phase: chance(), mode: "" };
+        const w: Waiter = { body: { ...model, kind, x: ok ? from[0] : at.x, y: ok ? from[1] : at.y, z: 0, face: at.face + (chance() - 0.5) * 1.1, size: 0.94 + chance() * 0.1, pace: 0, act: [0, 1, 0, 0], own: Math.floor(chance() * 4096) }, call, stop, home: [at.x, at.y], phase: chance(), mode: "" };
         w.body.z = land.deck(w.body.x, w.body.y) ?? land.height(w.body.x, w.body.y) ?? 0;
         act(w, "stand");
         here.set(name, w);
