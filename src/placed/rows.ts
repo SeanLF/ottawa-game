@@ -6,7 +6,7 @@ export type Level = "close" | "near" | "far";
 export interface Post { x: number; y: number; r: number }
 export const LEVELS: Level[] = ["close", "near", "far"];
 export const spread = (size: Size): [number, number, number] => (typeof size === "number" ? [size, size, size] : size);
-export const reach = (radius: number): [number, number, number] => [10 + radius * 12, 30 + radius * 40, Math.min(700, 80 + radius * 160)];
+export const reach = (radius: number): [number, number, number] => [10 + radius * 8, 30 + radius * 32, Math.min(700, 80 + radius * 160)];
 export const levelAt = (away: number, radius: number): Level | null => LEVELS[reach(radius).findIndex((to) => away < to)] ?? null;
 export const here = (row: Row, dream: boolean): boolean => row.world === "both" || (row.world === "solarpunk") === dream;
 export const postsOf = (row: Row, model: Model): Post[] => {
