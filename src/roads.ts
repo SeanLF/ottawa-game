@@ -34,3 +34,16 @@ export const trimmed = (at: number[], from: number, to: number) => {
   }
   return out;
 };
+export const marked = (line: number[], spots: number[]): { cut: number[]; long: number } => {
+  let long = 0;
+  for (let k = 2; k < line.length; k += 2) long += Math.hypot(line[k] - line[k - 2], line[k + 1] - line[k - 1]);
+  const at = spots.map((s) => (s < 0 ? long + s : s)).filter((s) => s > 0.01 && s < long - 0.01).sort((a, b) => a - b), cut = line.slice(0, 2);
+  let s = 0, next = 0;
+  for (let k = 2; k < line.length; k += 2) {
+    const l = Math.hypot(line[k] - line[k - 2], line[k + 1] - line[k - 1]) || 1e-6;
+    for (; next < at.length && at[next] < s + l; next += 1) { const t = (at[next] - s) / l; cut.push(line[k - 2] + (line[k] - line[k - 2]) * t, line[k - 1] + (line[k + 1] - line[k - 1]) * t); }
+    cut.push(line[k], line[k + 1]);
+    s += l;
+  }
+  return { cut, long };
+};

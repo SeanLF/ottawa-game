@@ -1,0 +1,37 @@
+import { CELL, me, name } from "../core";
+import { landing } from "../landing";
+import type { Block } from "./block";
+
+export type Terrain = ReturnType<typeof terrain>;
+export const terrain = (blocks: Map<string, Block>) => {
+  const at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
+  const height = (x: number, y: number): number | null => {
+    const t = at(x, y);
+    if (!t) return null;
+    const u = (x - t.i * CELL) / 2, v = (y - t.j * CELL) / 2, a = Math.min(t.n - 2, Math.floor(u)), b = Math.min(t.n - 2, Math.floor(v)), p = u - a, q = v - b, G = t.ground, o = b * t.n + a;
+    if (t.levels) { const z = t.levels[Math.round(v) * t.n + Math.round(u)]; if (!Number.isNaN(z)) return z; }
+    return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + t.n] * (1 - p) + G[o + t.n + 1] * p) * q;
+  };
+  const cell = (t: Block, x: number, y: number) => Math.floor(y - t.j * CELL) * CELL + Math.floor(x - t.i * CELL);
+  const solid = (x: number, y: number): boolean => {
+    const t = at(x, y);
+    if (!t) return true;
+    const k = cell(t, x, y);
+    return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1;
+  };
+  const roof = (x: number, y: number): number => {
+    const t = at(x, y), h = t ? t.tops[cell(t, x, y)] : 0;
+    return me.dream && h > 13.2 ? 13.2 + (h - 13.2) * 0.2 + 1 : h;
+  };
+  const above = (x0: number, y0: number, x1: number, y1: number): number => {
+    const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4) + 1;
+    let most = 0;
+    for (let k = 0; k <= n; k += 1) most = Math.max(most, roof(x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n));
+    return most;
+  };
+  const posts = (x: number, y: number, room: number) => {
+    const near = new Set([[-room, -room], [room, -room], [-room, room], [room, room]].map(([a, b]) => at(x + a, y + b)));
+    return [...near].flatMap((t) => (t?.posts ?? []).filter((p) => Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (!p.dream || me.dream)));
+  };
+  return { at, height, solid, roof, above, posts, clearSpot: (x: number, y: number) => landing(solid, x, y) };
+};

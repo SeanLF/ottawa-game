@@ -51,7 +51,7 @@ const steel = (panels: Deck["truss"]) => {
   return m;
 };
 const pane = new THREE.MeshStandardMaterial({ color: 0x7f97a3, roughness: 0.12, metalness: 0.35, side: THREE.DoubleSide }), lid = new THREE.MeshStandardMaterial({ color: 0x8a8d8c, roughness: 0.85, side: THREE.DoubleSide }), HALL = 3.7;
-const hall = (scene: THREE.Scene, d: Deck) => {
+const hall = (scene: THREE.Object3D, d: Deck) => {
   const group = new THREE.Group(), glass: number[] = [], solid: number[] = [], strip = (to: number[], a: number[], b: number[], from: number, up: number) => to.push(a[0], a[2] + from, -a[1], b[0], b[2] + from, -b[1], b[0], b[2] + up, -b[1], a[0], a[2] + from, -a[1], b[0], b[2] + up, -b[1], a[0], a[2] + up, -a[1]);
   for (const r of d.rings) for (let k = 1; k < r.length; k += 1) { strip(solid, r[k - 1], r[k], -HALL, -HALL + 0.7); strip(glass, r[k - 1], r[k], -HALL + 0.7, -0.6); strip(solid, r[k - 1], r[k], -0.6, 0.1); }
   for (const down of [0, HALL]) for (const o of d.t) solid.push(d.v[o * 4], d.v[o * 4 + 2] - down, -d.v[o * 4 + 1]);
@@ -65,7 +65,7 @@ const hall = (scene: THREE.Scene, d: Deck) => {
   }
   scene.add(group);
 };
-export const deck = (scene: THREE.Scene, d: Deck) => {
+export const deck = (scene: THREE.Object3D, d: Deck) => {
   if (d.closed) { hall(scene, d); return; }
   const group = new THREE.Group(), walls = heap(), marks: number[] = [], order: number[] = [], kind = d.dry ? 1 : 0, ring = d.rings[0], xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]), road = d.roads.some((r) => r.lanes > 0);
   group.add(sheet(d.v, d.t, 4, "rim", top));
