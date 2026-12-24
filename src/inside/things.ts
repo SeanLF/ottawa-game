@@ -1,13 +1,14 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { contact } from "./contact";
 import { fill, hall, type Piece, type Put } from "./furnish";
 import type { Plan } from "./plan";
 import type { Put as Lay, Work } from "./ready";
 
 const NEAR = 55, OTHER = 26, CELL = 4, EACH = 3;
 const key = (x: number, y: number) => Math.floor(x / CELL) * 4096 + Math.floor(y / CELL);
-export interface Goods { step: (x: number, y: number, z: number) => void; posts: (x: number, y: number, z: number) => readonly Put[] }
+export interface Goods { step: (x: number, y: number, z: number) => void; puts: readonly Put[]; posts: (x: number, y: number, z: number) => readonly Put[] }
 const NONE: readonly Put[] = [];
 export const things = function* (list: Piece[], plan: Plan, bring: Lay, ready: (g: Goods) => void): Work {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kinds = new Map<string, Put[]>(), cells = new Map<number, Put[]>();
@@ -25,6 +26,7 @@ export const things = function* (list: Piece[], plan: Plan, bring: Lay, ready: (
     for (const { m } of meshes) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; }
   };
   const goods: Goods = {
+    puts: [],
     step: (x, y, z) => {
       if (Math.hypot(last[0] - x, last[1] - y) > 5 || Math.abs(last[2] - z) > 1) { last = [x, y, z]; due = drawn.length; }
       for (let k = 0; k < EACH && due > 0; k += 1) { due -= 1; lay(due); }
@@ -37,6 +39,8 @@ export const things = function* (list: Piece[], plan: Plan, bring: Lay, ready: (
     yield "more";
   }
   for (const p of [...kinds.values()].flat()) for (const i of [-CELL, 0, CELL]) for (const j of [-CELL, 0, CELL]) { const k = key(p.x + i, p.y + j), had = cells.get(k); if (had) had.push(p); else cells.set(k, [p]); }
+  goods.puts = [...kinds.values()].flat();
+  yield* bring(contact(goods.puts));
   ready(goods);
   yield "frame";
   const came: { puts: Put[]; root: THREE.Group }[] = [];

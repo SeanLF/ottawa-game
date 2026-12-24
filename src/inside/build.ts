@@ -1,14 +1,14 @@
 import * as THREE from "three";
 import { draw, type Sign as Drawn, styleOf } from "../signs";
 import { doorway } from "./doorway";
+import { BAND, type Ceiling } from "./lamps";
 import { beneath, type Lanes } from "./lanes";
 import { on, type Plan, type Point, type Room, type Segment } from "./plan";
 import type { Put, Work } from "./ready";
 import { Shell, type Spot, type Tint } from "./shell";
+import { lookOf, type Style } from "./style";
 
 const HEAD = 2.85, SKY = 2.6, NAMES = 12;
-const FLOORS: Record<string, Tint> = { clothes: [0.62, 0.5, 0.38], food: [0.34, 0.31, 0.29], market: [0.72, 0.71, 0.68], beauty: [0.86, 0.83, 0.8], health: [0.78, 0.79, 0.78], tech: [0.8, 0.8, 0.79], home: [0.55, 0.42, 0.3], sport: [0.42, 0.43, 0.45], big: [0.8, 0.76, 0.7] };
-const WALLS: Tint[] = [[0.93, 0.91, 0.87], [0.86, 0.82, 0.76], [0.78, 0.8, 0.79], [0.9, 0.86, 0.84], [0.72, 0.68, 0.62], [0.88, 0.89, 0.88]];
 const DARK: Tint = [0.035, 0.036, 0.038];
 
 const paint = (size: number, metres: number, how: (g: CanvasRenderingContext2D) => void, colour = true) => {
@@ -39,20 +39,19 @@ const materials = function* (plan: Plan) {
     for (let j = 0; j < 8; j += 1) { const cut = chance() * 512; for (const [x, w] of [[0, cut], [cut, 512 - cut]]) { const v = 205 + chance() * 50; fill(g, `rgb(${v},${v},${v})`, x, j * 64, w, 64); for (let k = 0; k < 26; k += 1) fill(g, `rgba(90,70,50,${0.04 + chance() * 0.07})`, x, j * 64 + chance() * 64, w, 1); fill(g, "rgba(40,30,20,0.5)", x, j * 64, 1.5, 64); } fill(g, "rgba(40,30,20,0.5)", 0, j * 64, 512, 1.5); }
   });
   yield "frame" as const;
-  const lamps = (n: number, w: number) => paint(256, 3, (g) => { fill(g, "#000"); for (let k = 0; k < n; k += 1) fill(g, "#fff", 128 - w / 2 + (k - (n - 1) / 2) * 34, 128 - w / 2, w, w); });
+  const pair = paint(256, 3, (g) => { fill(g, "#000"); fill(g, "#fff", 119, 119, 18, 18); });
   yield "frame" as const;
   const grid = paint(256, 1.5, (g) => { const s = g.createLinearGradient(0, 0, 256, 256); s.addColorStop(0, "#cfe2f2"); s.addColorStop(1, "#f3f8fc"); g.fillStyle = s; g.fillRect(0, 0, 256, 256); fill(g, "#4a4f52", 0, 0, 12, 256); fill(g, "#4a4f52", 0, 0, 256, 12); });
   yield "frame" as const;
   const steps = paint(256, 1, (g) => { fill(g, "#50555a"); for (let k = 0; k < 24; k += 1) fill(g, "#3a3e42", k * 10.7, 0, 4, 256); for (let k = 0; k < 2; k += 1) { fill(g, "#15171a", 0, k * 128, 256, 16); fill(g, "#c9a53a", 0, k * 128 + 16, 256, 4); } });
   yield "frame" as const;
-  const pair = lamps(2, 22), one = lamps(1, 34);
-  yield "frame" as const;
   const M = THREE.MeshStandardMaterial, both = THREE.DoubleSide;
   return {
-    tile: new M({ map: tile, vertexColors: true, roughness: 0.3, envMapIntensity: 0.9 }),
+    tile: new M({ map: tile, vertexColors: true, roughness: 0.42, envMapIntensity: 0.7 }),
     wood: new M({ map: wood, vertexColors: true, roughness: 0.5 }),
-    ceiling: new M({ color: look.ceiling, vertexColors: true, roughness: 0.95, emissive: 0xfff4e2, emissiveMap: pair, emissiveIntensity: 3 }),
-    shop: new M({ vertexColors: true, roughness: 0.95, emissive: 0xffedd4, emissiveMap: one, emissiveIntensity: 4 }),
+    ceiling: new M({ color: look.ceiling, vertexColors: true, roughness: 0.95 }),
+    shop: new M({ vertexColors: true, roughness: 0.95, emissive: 0xffe2bd, emissiveMap: pair, emissiveIntensity: 5 }),
+    lamp: new THREE.MeshBasicMaterial({ vertexColors: true, side: both }),
     wall: new M({ vertexColors: true, roughness: 0.9, side: both }),
     frame: new M({ vertexColors: true, roughness: 0.45, metalness: 0.4 }),
     glass: new M({ color: 0xdfeaea, transparent: true, opacity: 0.13, roughness: 0.04, metalness: 0, side: both, forceSinglePass: true, depthWrite: false, envMapIntensity: 1.6 }),
@@ -66,12 +65,12 @@ const outward = (r: Room, [ax, ay, bx, by]: Segment): Point => {
   const l = Math.hypot(bx - ax, by - ay) || 1, n: Point = [(by - ay) / l, -(bx - ax) / l], mx = (ax + bx) / 2, my = (ay + by) / 2;
   return on(r.floor, mx + n[0] * 0.25, my + n[1] * 0.25) ? [-n[0], -n[1]] : n;
 };
-export interface Sign { seg: Segment; out: Point; at: Point; low: number; high: number; room: number; name: string; kind: string; pale?: boolean }
+export interface Sign { seg: Segment; out: Point; at: Point; low: number; high: number; room: number; name: string; kind: string; pale?: boolean; plain?: boolean; lift?: number }
 export const letters = (signs: Sign[]) => {
   const { t, ends, tall } = draw(signs.map((s): Drawn => [...s.seg, 0, 0, s.name, s.kind])), shell = new Shell();
   signs.forEach((s, k) => {
-    const st = styleOf(s.kind, s.name), size = Math.min(0.55, ((s.room - 0.3) / ends[k]) * 64), wide = (ends[k] / 64) * size, rx = -s.out[1], ry = s.out[0], mid = (s.low + s.high) / 2, u0 = (k % 4) / 4, u1 = u0 + ends[k] / 2048, v0 = (Math.floor(k / 4) * 64) / tall, v1 = v0 + 64 / tall, bright = s.pale ? DARK : Math.max(...st.ink) > 0.45 ? st.ink : ([0.95, 0.93, 0.88] as Tint);
-    const p = (side: number, z: number): Spot => [s.at[0] + rx * wide * side / 2 + s.out[0] * 0.09, s.at[1] + ry * wide * side / 2 + s.out[1] * 0.09, z];
+    const st = styleOf(s.kind, s.name), size = Math.min(0.55, ((s.room - 0.3) / ends[k]) * 64), wide = (ends[k] / 64) * size, rx = -s.out[1], ry = s.out[0], mid = (s.low + s.high) / 2, u0 = (k % 4) / 4, u1 = u0 + ends[k] / 2048, v0 = (Math.floor(k / 4) * 64) / tall, v1 = v0 + 64 / tall, bright = s.pale ? DARK : Math.max(...st.ink) > 0.45 && !s.plain ? st.ink : ([0.95, 0.9, 0.8] as Tint), lift = 0.09 + (s.lift ?? 0);
+    const p = (side: number, z: number): Spot => [s.at[0] + rx * wide * side / 2 + s.out[0] * lift, s.at[1] + ry * wide * side / 2 + s.out[1] * lift, z];
     shell.quad([p(-1, mid - size / 2), p(1, mid - size / 2), p(1, mid + size / 2), p(-1, mid + size / 2)], [[u0, v1], [u1, v1], [u1, v0], [u0, v0]], bright as Tint);
   });
   const ink = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, toneMapped: false });
@@ -79,13 +78,14 @@ export const letters = (signs: Sign[]) => {
   return shell.mesh(ink, 4);
 };
 
-const PARTS = ["tile", "wood", "ceiling", "shop", "wall", "frame", "sky", "steps", "glass"] as const, ORDER: Partial<Record<(typeof PARTS)[number], number>> = { glass: 3 };
-export interface Built { roll: (t: number) => void }
-export const build = function* (plan: Plan, lanes: Lanes, made: Built, put: Put): Work {
-  const m = yield* materials(plan), white: Tint = [1, 1, 1], top = Math.max(...plan.stories.map((s) => s.level)), soft: Tint = [0.94, 0.93, 0.9];
+const PARTS = ["tile", "wood", "ceiling", "shop", "wall", "frame", "sky", "steps", "lamp", "glass"] as const, ORDER: Partial<Record<(typeof PARTS)[number], number>> = { glass: 3 };
+export interface Built { roll: (t: number) => void; day: (c: THREE.Color) => void }
+export const build = function* (plan: Plan, lanes: Lanes, style: Style, ceilings: Map<number, Ceiling>, made: Built, put: Put): Work {
+  const m = yield* materials(plan), white: Tint = [1, 1, 1], top = Math.max(...plan.stories.map((s) => s.level)), soft = style.hall.wall, bright = (t: Tint, k: number): Tint => [t[0] * k, t[1] * k, t[2] * k];
   made.roll = (t) => { m.moving.offset.y = (-t * 0.5) % 1; };
+  made.day = (c) => { m.sky.color.copy(c); };
   for (const s of plan.stories) {
-    const shells = Object.fromEntries(PARTS.map((p) => [p, new Shell()])) as Record<(typeof PARTS)[number], Shell>, { tile, wood, ceiling, shop, wall, frame, glass, sky, steps } = shells, signs: Sign[] = [];
+    const shells = Object.fromEntries(PARTS.map((p) => [p, new Shell()])) as Record<(typeof PARTS)[number], Shell>, { tile, wood, ceiling, shop, wall, frame, glass, sky, steps, lamp } = shells, signs: Sign[] = [];
     for (const p of s.plates) tile.plate(p, s.floor, true, white);
     for (const p of s.over) ceiling.plate(p, s.ceiling, false, white);
     const below = plan.stories.find((o) => o.level === s.level - 1);
@@ -99,24 +99,42 @@ export const build = function* (plan: Plan, lanes: Lanes, made: Built, put: Put)
     for (const w of s.walls) stand(w, soft);
     for (const w of s.rails) { glass.wall(w, s.floor + 0.05, s.floor + 1.05, white, false); frame.box(w, s.floor + 1.05, s.floor + 1.1, 0.06, DARK); }
     yield "more";
-    for (const [k, r] of s.rooms.entries()) {
+    const above = ceilings.get(s.level), { hall } = style;
+    for (const { x, y, ux, uy } of above?.slats ?? []) {
+      const at = (side: number, on1 = 0): Point => [x + uy * side + ux * on1, y - ux * side + uy * on1];
+      frame.box([...at(-BAND.half), ...at(BAND.half)], s.ceiling - 0.3, s.ceiling - 0.1, 0.075, hall.wood);
+      for (const side of [-1, 1]) {
+        frame.box([...at(side * BAND.half, -BAND.step / 2), ...at(side * BAND.half, BAND.step / 2)], s.ceiling - 0.34, s.ceiling - 0.02, 0.05, hall.wood);
+        const e = side * (BAND.half + 0.08), w = 0.05, z = s.ceiling - 0.012, q = (a: number, b: number): Spot => [...at(a, b), z];
+        lamp.quad([q(e - w, -BAND.step / 2), q(e - w, BAND.step / 2), q(e + w, BAND.step / 2), q(e + w, -BAND.step / 2)], [[0, 0], [0, 0], [0, 0], [0, 0]], bright(hall.lamp, 2.2));
+      }
+    }
+    for (const [x, y] of above?.lamps ?? []) { const h = 0.13, z = s.ceiling - 0.012; frame.box([x - h - 0.03, y, x + h + 0.03, y], s.ceiling - 0.01, s.ceiling, 0.32, bright(soft, 0.9)); lamp.quad([[x - h, y - h, z], [x + h, y - h, z], [x + h, y + h, z], [x - h, y + h, z]], [[0, 0], [0, 0], [0, 0], [0, 0]], bright(hall.lamp, 3)); }
+    yield "more";
+    for (const r of s.rooms) {
       yield "more";
-      const tint = WALLS[(k * 7 + r.name.length) % WALLS.length], floor = FLOORS[r.group] ?? [0.75, 0.73, 0.7], board = r.name && !r.shut ? (styleOf(r.kind, r.name).board as Tint) : soft, fits = Math.max(...board) < 0.75;
+      const own = lookOf(style, r), { front } = own, [kind, floor] = own.floor, board = r.name && !r.shut ? (styleOf(r.kind, r.name).board as Tint) : soft, fits = Math.max(...board) < 0.75, face = front.fascia ?? (fits ? board : front.frame), pale = Math.max(...face) > 0.45;
       if (!r.shut) {
-        for (const p of r.floor) { wood.plate(p, s.floor + 0.006, true, floor); shop.plate(p, s.ceiling - 0.35, false, soft); }
-        for (const w of r.solid) stand(w, tint);
+        for (const p of r.floor) { (kind === "wood" ? wood : tile).plate(p, s.floor + 0.006, true, floor); shop.plate(p, s.ceiling - 0.35, false, bright(own.wall, 0.95)); }
+        const gate = r.door, away = (w: Segment) => (gate ? Math.hypot((w[0] + w[2] - gate[0] - gate[2]) / 2, (w[1] + w[3] - gate[1] - gate[3]) / 2) : 0) + Math.hypot(w[2] - w[0], w[3] - w[1]) * 0.6, back = r.solid.reduce<Segment | null>((a, b) => (!a || away(b) > away(a) ? b : a), null);
+        for (const w of r.solid) stand(w, w === back ? own.back : own.wall);
         const stall = r.group === "food" && r.area < 130;
         for (const w of stall ? [] : r.glass) {
-          glass.wall(w, s.floor + 0.1, s.floor + HEAD, white, false);
-          frame.box(w, s.floor, s.floor + 0.1, 0.09, DARK);
-          const l = Math.hypot(w[2] - w[0], w[3] - w[1]), n = Math.max(1, Math.round(l / 2.2));
-          for (let q = 0; q <= n; q += 1) { const u = q / n, e = 0.025 / Math.max(l, 0.1); frame.box(w, s.floor + 0.1, s.floor + HEAD, 0.09, DARK, Math.max(0, u - e), Math.min(1, u + e)); }
+          glass.wall(w, s.floor + front.base, s.floor + HEAD, white, false);
+          frame.box(w, s.floor, s.floor + front.base, 0.12, front.frame);
+          const l = Math.hypot(w[2] - w[0], w[3] - w[1]), n = Math.max(1, Math.round(l / front.every));
+          for (let q = 0; q <= n; q += 1) { const u = q / n, e = front.post / Math.max(l, 0.1); frame.box(w, s.floor + front.base, s.floor + HEAD, 0.11, front.frame, Math.max(0, u - e), Math.min(1, u + e)); }
         }
       }
       for (const w of r.front) {
         if (r.shut) { stand(w, soft); continue; }
-        frame.box(w, s.floor + HEAD - 0.06, s.floor + HEAD, 0.12, DARK);
-        frame.box(w, s.floor + HEAD, s.ceiling, 0.14, fits ? board : soft);
+        const n = outward(r, w), l = Math.hypot(w[2] - w[0], w[3] - w[1]), to = (d: number): Segment => [w[0] + n[0] * d, w[1] + n[1] * d, w[2] + n[0] * d, w[3] + n[1] * d];
+        frame.box(w, s.floor + HEAD - 0.06, s.floor + HEAD, 0.12, front.frame);
+        frame.box(to(front.deep / 2), s.floor + HEAD, s.ceiling, 0.14 + front.deep, face);
+        if (front.deep > 0.15 && l > 1.5) for (const u of [0, 1]) { const e = 0.12 / l; frame.box(to(front.deep / 2), s.floor, s.floor + HEAD, 0.14 + front.deep, front.frame, u ? 1 - e : 0, u ? 1 : e); }
+        if (front.strip && l > 1) { const a = to(front.deep + 0.02), b = to(front.deep + 0.075), z = s.floor + HEAD - 0.004; lamp.quad([[a[0], a[1], z], [a[2], a[3], z], [b[2], b[3], z], [b[0], b[1], z]], [[0, 0], [0, 0], [0, 0], [0, 0]], bright(front.strip, 1.8)); }
+        const [a, b] = [to(0.75), to(1.1)], z = s.floor + 0.005, flat = [[a[0], a[1], z], [a[2], a[3], z], [b[2], b[3], z], [b[0], b[1], z]] as [Spot, Spot, Spot, Spot], turned = (a[2] - a[0]) * (b[1] - a[1]) - (a[3] - a[1]) * (b[0] - a[0]) > 0;
+        if (flat.every(([x, y]) => on(s.plates, x, y))) { const q = (turned ? flat : [flat[3], flat[2], flat[1], flat[0]]) as typeof flat; tile.quad(q, q.map(([x, y]) => [x, y]), hall.border); }
       }
       if (r.shut && r.door) { const d = r.door, l = Math.hypot(d[2] - d[0], d[3] - d[1]), half = Math.min(0.5, 0.55 / l); frame.box(d, s.floor, s.floor + 2.15, 0.12, [0.35, 0.34, 0.32], 0.5 - half, 0.5 + half); }
       if (!r.name && r.group !== "toilets") continue;
@@ -124,7 +142,7 @@ export const build = function* (plan: Plan, lanes: Lanes, made: Built, put: Put)
       const seg = [...r.front].filter((w) => Math.hypot(w[2] - w[0], w[3] - w[1]) > 1).sort((a, b) => far(a) - far(b) || Math.hypot(b[2] - b[0], b[3] - b[1]) - Math.hypot(a[2] - a[0], a[3] - a[1]))[0];
       if (!seg) continue;
       const l = Math.hypot(seg[2] - seg[0], seg[3] - seg[1]);
-      signs.push({ seg, out: outward(r, seg), at: [(seg[0] + seg[2]) / 2, (seg[1] + seg[3]) / 2], low: s.floor + HEAD, high: s.ceiling, room: l, name: r.name || "Washrooms", kind: r.kind, pale: r.shut || !fits });
+      signs.push({ seg, out: outward(r, seg), at: [(seg[0] + seg[2]) / 2, (seg[1] + seg[3]) / 2], low: s.floor + HEAD, high: s.ceiling, room: l, lift: front.deep, name: r.name || "Washrooms", kind: r.kind, pale: r.shut || pale, plain: front.fascia !== null || !fits });
     }
     for (const r of plan.ramps) {
       if (r.levels[0] !== s.level) continue;
