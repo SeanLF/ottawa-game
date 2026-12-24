@@ -35,6 +35,7 @@ export class Bed {
     this.buffer.setUsage(THREE.DynamicDrawUsage);
     for (const [shape, material, depth] of parts) {
       const g = new THREE.InstancedBufferGeometry(), m = new THREE.Mesh(g, material);
+      m.name = "plant";
       g.index = shape.index;
       Object.assign(g.attributes, shape.attributes);
       g.setAttribute("tree", new THREE.InterleavedBufferAttribute(this.buffer, 4, 0));

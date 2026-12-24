@@ -24,7 +24,7 @@ import { landmarks } from "./landmarks";
 import { look } from "./look/look";
 import { aside, listen } from "./news";
 import { placed as standing } from "./placed";
-import { forest } from "./plants";
+import { forest, sprout } from "./plants";
 import { aimer, flooring } from "./player/aim";
 import { hands } from "./player/hands";
 import { fair } from "./player/beat.ts";
@@ -91,7 +91,8 @@ let roads: Named[] = [];
 json<Named[]>("/names").then((l) => { roads = l; });
 const known = Promise.all([landmarks(scene), json<Record<string, number>>("/kinds"), faces(scene, put.books.redone)]), sights = late("sights", known);
 
-let mall: { now: Inside | null } = { now: null }, open = false;
+let mall: { now: Inside | null } = { now: null }, open = false, grown = false;
+outskirts.catch(() => null).then(() => sprout(scene)).then(() => { grown = true; });
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, shown = () => [...blocks.values()].filter(doors.shown), started = async () => { while (shown().length < 9 && performance.now() < 6000) await wait(60); open = true; };
 const stuff = late("stuff", laid.catch(() => null).then(() => furniture(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y))));
 const floor = { ...land, deck: deckAt, height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
@@ -161,7 +162,7 @@ addEventListener("pagehide", () => {
 });
 
 let street = "", nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
-const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.leave, enter: walker.enter, mall: () => mall.now, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads, shown: doors.open, settled: () => shown().length >= 25 });
+const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.leave, enter: walker.enter, mall: () => mall.now, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads, shown: doors.open, near: () => [-60, 0, 60].every((dx) => [-60, 0, 60].every((dy) => { const i = Math.floor((me.x + dx) / CELL), j = Math.floor((me.y + dy) / CELL); return !sourced(i, j) || doors.ready(i, j) > 0; })), settled: () => shown().length >= 25 });
 known.catch(() => ui.broken());
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still), start = performance.now();
 input.on("stats", nerd.cycle);
@@ -234,14 +235,14 @@ beat.start(renderer, (now) => {
   fit();
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
-  if (open && out) forest(scene, camera, shown().map((t) => t.grove), cast);
+  if (doors.open() && out) forest(camera, shown().map((t) => t.grove), cast);
   if (out) beyond.now?.step(dt, shown(), walker.trip(), doors.ready, doors.open());
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
   if (out) { canal.now?.(calm, uni.uT.value); crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
   log.part("people");
   const rush = walker.rush(), longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;
-  const clear = doors.step(raw, city.busy.keys());
+  const clear = doors.step(raw, city.busy.keys(), grown);
   log.part("gate");
   if (clear) log.draw(() => { doors.watch(() => { const town = (eye: THREE.PerspectiveCamera) => { seen.render(scene, eye, now, longer); }; if (mall.now) mall.now.draw(town); else town(camera); }); });
   streaks(rush?.much ?? 0, 0.5 + Math.max(-0.35, Math.min(0.35, -Math.tan(rush?.aside ?? 0) * 0.5 / (camera.aspect * Math.tan(camera.fov * Math.PI / 360)))));

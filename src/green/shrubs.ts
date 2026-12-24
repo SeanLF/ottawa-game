@@ -177,9 +177,9 @@ const build = async (scene: THREE.Scene): Promise<Beds> => {
   return { near: seen(900, bush(5, 120, 0.11, 8, 4, 15), near), far: seen(9000, simple, far), wall: seen(400, hedge(64, 0.11, 5), near), wallFar: seen(2500, block, far), blades: seen(6000, tuft(), all), vines: seen(900, panel(), all), shade: cast(2600, simple), wallShade: cast(700, block) };
 };
 
-let beds: Beds | null = null, asked = false, last: { x: number; y: number; z: number; sx: number; sy: number; plots: Plot[] } = { x: 1e9, y: 1e9, z: 0, sx: 1e9, sy: 1e9, plots: [] };
-export const tend = (scene: THREE.Scene, plots: Iterable<Plot | null>, shadow: { x: number; y: number; r: number }) => {
-  if (!asked) { asked = true; build(scene).then((b) => { beds = b; }, (e) => { console.error("no shrubs", e); }); }
+let beds: Beds | null = null, last: { x: number; y: number; z: number; sx: number; sy: number; plots: Plot[] } = { x: 1e9, y: 1e9, z: 0, sx: 1e9, sy: 1e9, plots: [] };
+export const bushes = (scene: THREE.Scene) => build(scene).then((b) => { beds = b; }).catch((e) => { console.error("no shrubs", e); });
+export const tend = (plots: Iterable<Plot | null>, shadow: { x: number; y: number; r: number }) => {
   if (!beds) return;
   const eye = uni.uMe.value, close = [...plots, ...guests].filter((p): p is Plot => !!p && Math.hypot(p.x - eye.x, p.y - eye.y) < EDGE + 92), same = close.length === last.plots.length && close.every((p, k) => p === last.plots[k]);
   if (Math.hypot(eye.x - last.x, eye.y - last.y, eye.z - last.z) < STEP && Math.hypot(shadow.x - last.sx, shadow.y - last.sy) < 4 && same) return;

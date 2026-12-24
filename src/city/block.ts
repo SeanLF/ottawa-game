@@ -30,7 +30,7 @@ export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "mas
 const LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list: number[] = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
 export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" | "gone">, size: number) => {
   tile.fine = size;
-  image(`/air/${tile.i}/${tile.j}`, true, size === 1024 ? 0 : size).then((t) => { const old = tile.air.value; if (tile.gone || tile.fine > size) { t.dispose(); t.image.close(); return; } tile.air.value = t; tile.haveAir.value = 1; if (old !== blank) old.dispose(); }, () => {});
+  image(`/air/${tile.i}/${tile.j}`, true, size === 1024 ? 0 : size).then((t) => { const old = tile.air.value; if (tile.gone || (tile.fine > size && tile.haveAir.value)) { t.dispose(); t.image.close(); return; } tile.air.value = t; tile.haveAir.value = 1; if (old !== blank) old.dispose(); }, () => {});
 };
 const BULK: Record<number, number> = { 0: 0.22, 1: 0.55, 2: 0.4, 3: 0.35, 6: 1.6, 7: 0, 11: 0.55 };
 interface Ways { scene: THREE.Scene; marks: { own: ReadonlySet<number>; thin: (trees: Float32Array, sort: Float32Array) => [Float32Array, Float32Array] }; kinds: Record<string, number>; books: Buildings }

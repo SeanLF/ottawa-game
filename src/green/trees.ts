@@ -4,9 +4,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CELL, HALF, patch, uni } from "../core";
 import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
 import { FRAMES, KINDS, type Kind, type Shape } from "./kinds";
-import { underfoot, type Drift } from "./low";
+import { lows, underfoot, type Drift } from "./low";
 import { picture, sheets } from "./sheets";
-import { tend, type Plot } from "./shrubs";
+import { bushes, tend, type Plot } from "./shrubs";
 
 const NEAR = [30, 32, 34], FAR = [96, 100, 104], CAST = 60, CLEAR = 2.7, SPRUCE = KINDS.indexOf("spruce");
 const BARK: Record<Kind, string> = { maple: "oak", oak: "oak", linden: "willow", locust: "willow", elm: "oak", birch: "birch", spruce: "pine", willow: "willow", bloom: "willow" };
@@ -121,15 +121,17 @@ const stack = (tail: string, colour: boolean, mask?: string) => sheets({ size: 1
 interface Beds { near: Bed[]; middle: Bed[]; far: Bed; shade: Bed[]; shadeFar: Bed }
 const build = async (scene: THREE.Scene): Promise<Beds> => {
   const sizes = await (await fetch("/trees/shapes.json")).json() as Record<Kind, Shape>, gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const [page, way, twigs] = await Promise.all([stack("page", true), stack("way", false, "winter"), picture("/trees/twigs.webp", false)]);
+  const barks = new Map<string, Promise<THREE.Texture>>(), bark = (name: string, colour: boolean) => barks.get(name) ?? barks.set(name, picture(`/trees/bark-${name}.webp`, colour).then((t) => { t.repeat.set(2, 1); return t; })).get(name)!;
+  const pictures = Promise.all([picture("/trees/twigs.webp", false), ...KINDS.map((kind) => Promise.all([gltf.loadAsync(`/trees/${kind}.glb`), picture(`/trees/${kind}-leaf.webp`, true), picture(`/trees/${kind}-clump.webp`, true), bark(`${BARK[kind]}-color`, true), bark(`${BARK[kind]}-normal`, false)]))]), flats = Promise.all([stack("page", true), stack("way", false, "winter")]);
+  const [twigs, ...models] = await pictures;
   const near: Bed[] = [], middle: Bed[] = [], shade: Bed[] = [], hidden = (map: THREE.Texture | null, alphaTest: number) => new THREE.MeshBasicMaterial({ map, alphaTest, side: THREE.DoubleSide, colorWrite: false, depthWrite: false });
   const soft = (side: string) => ({ map_fragment: `vec2 tx = vMapUv * 512.0, ddx = dFdx(tx), ddy = dFdy(tx); diffuseColor.a *= 1.0 + 0.28 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy)))); if (vGone > 0.5) diffuseColor.a = ${side === "0.0" ? "1.35" : "(1.5 + 0.4 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy)))))"} * textureGrad(twigs, vec2(vMapUv.x * 0.5 + ${side}, vMapUv.y), ddx / vec2(1024.0, 512.0), ddy / vec2(1024.0, 512.0)).r;` }), stick = { ...world, twigs: { value: twigs } };
-  await Promise.all(KINDS.map(async (kind, n) => {
+  for (const [n, kind] of KINDS.entries()) {
+    await new Promise((ok) => { setTimeout(ok); });
     shapes.set(kind, sizes[kind]);
-    const [thing, leaf, clump, bark, rough] = await Promise.all([gltf.loadAsync(`/trees/${kind}.glb`), picture(`/trees/${kind}-leaf.webp`, true), picture(`/trees/${kind}-clump.webp`, true), picture(`/trees/bark-${BARK[kind]}-color.webp`, true), picture(`/trees/bark-${BARK[kind]}-normal.webp`, false)]), part = (name: string) => plain(thing.scene.getObjectByName(name) as THREE.Mesh);
-    for (const t of [bark, rough]) t.repeat.set(2, 1);
+    const [thing, leaf, clump, skin, rough] = models[n], part = (name: string) => plain(thing.scene.getObjectByName(name) as THREE.Mesh);
     const leaves = (map: THREE.Texture, from: number[] | null, to: number[] | null, key: string) => { const m = patch(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: 0.42, alphaToCoverage: true }), `leaf-${key}`, head, body, tail, { map_fragment: `${soft(key === "near" ? "0.0" : "0.5").map_fragment} diffuseColor.rgb = vGone > 0.5 ? twig() : dye(diffuseColor.rgb) * (0.30 + 0.70 * vOpen); float haze = -1.0; ${key === "near" ? "" : "if (vGone > 0.5) { haze = diffuseColor.a * 0.8; diffuseColor.a = 1.0; }"}`, alphatest_fragment: haze, normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal; dust(diffuseColor.rgb, normal, vGone > 0.5 ? 0.25 : 0.9, vOpen, vMapUv * 7.0 + vTone * 40.0);", lights_fragment_begin: shine("1.0", "1.0 - vGone") }, stick); m.defines = { ...m.defines, LEAF: 1, SPARE: key === "near" ? "0.45" : "0.0", ...range(from, to) }; return m; };
-    const wood = (from: number[] | null, to: number[] | null, key: string) => { const m = patch(new THREE.MeshLambertMaterial({ map: bark, normalMap: rough }), `wood-${key}`, head, body, tail, { map_fragment: "if (kept() < 0.5) discard; diffuseColor.rgb *= 0.8;" }, world); m.defines = { ...m.defines, ...range(from, to) }; return m; };
+    const wood = (from: number[] | null, to: number[] | null, key: string) => { const m = patch(new THREE.MeshLambertMaterial({ map: skin, normalMap: rough }), `wood-${key}`, head, body, tail, { map_fragment: "if (kept() < 0.5) discard; diffuseColor.rgb *= 0.8;" }, world); m.defines = { ...m.defines, ...range(from, to) }; return m; };
     const shadeLeaf = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: clump, alphaTest: 0.4, side: THREE.DoubleSide }), "leaf-shade", head, body, tail, soft("0.5"), stick), shadeWood = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), "wood-shade", head, body, tail, {}, world);
     shadeLeaf.defines = { LEAF: 1, SPARE: "0.0", DARK: 1, ...range(null, null) };
     shadeWood.defines = { DARK: 1, ...range(null, null) };
@@ -137,8 +139,8 @@ const build = async (scene: THREE.Scene): Promise<Beds> => {
     near[n] = new Bed(scene, 400, [[full, leaves(leaf, null, NEAR, "near"), null], [stems, wood(null, NEAR, "near"), null]], "seen", true);
     middle[n] = new Bed(scene, 1500, [[some, leaves(clump, NEAR, FAR, "middle"), null], [thick, wood(NEAR, FAR, "middle"), null]], "seen", true);
     shade[n] = new Bed(scene, 600, [[some, hidden(clump, 0.4), shadeLeaf], [thick, hidden(null, 0), shadeWood]], "shadow", false);
-  }));
-  const card = new THREE.PlaneGeometry(2, 2), more = { ...world, page: { value: page }, way: { value: way }, ball: { value: KINDS.map((k) => sizes[k].ball) } };
+  }
+  const [page, way] = await flats, card = new THREE.PlaneGeometry(2, 2), more = { ...world, page: { value: page }, way: { value: way }, ball: { value: KINDS.map((k) => sizes[k].ball) } };
   const flat = patch(new THREE.MeshLambertMaterial({ alphaTest: 0.45, alphaToCoverage: true, side: THREE.DoubleSide }), "tree-flat", flatHead, flatBody, tail, {
     map_fragment: `vec4 way4 = three3(way); float leafed = way4.b * 1.08 * leaves(); diffuseColor.a = max(leafed, way4.a * 1.6 * step(0.01, vGone)); vec3 sheet = three3(page).rgb; float green = smoothstep(-0.004, 0.02, sheet.g - sheet.r); diffuseColor.rgb = mix(sheet * 0.8, dye(sheet), green); float haze = -1.0; if (leafed < 0.45) { diffuseColor.rgb = twig(); if (vGone > 0.5) { haze = way4.a * 1.35; diffuseColor.a = 1.0; } }`,
     normal_fragment_begin: "vec2 nn = (way4.rg - 0.502) * 2.0; normal = normalize(vSide * nn.x + vUp * nn.y + vOut * sqrt(max(0.04, 1.0 - dot(nn, nn)))); nonPerturbedNormal = normal; dust(diffuseColor.rgb, normal, vGone > 0.5 ? 0.25 : 0.85, 0.25 + 4.5 * dot(sheet, vec3(0.33)), vAt0 * 26.0 + vTone * 40.0);",
@@ -151,17 +153,17 @@ const build = async (scene: THREE.Scene): Promise<Beds> => {
   return { near, middle, shade, far: new Bed(scene, 14000, [[card, flat, null]], "seen", false), shadeFar: new Bed(scene, 5000, [[card, hidden(null, 0.45), flatShade]], "shadow", false) };
 };
 
-let beds: Beds | null = null, asked = false;
+let beds: Beds | null = null;
+export const sprout = (scene: THREE.Scene): Promise<unknown> => Promise.all([build(scene).then((b) => { beds = b; }).catch((e) => { console.error("no trees", e); }), lows(scene), bushes(scene)]);
 const close: { d: number; kind: number; rows: Float32Array; k: number; wide: number; lift: number }[] = [];
 const view = new THREE.Frustum(), both = new THREE.Matrix4(), ball = new THREE.Sphere();
 const dreamAt = (x: number, y: number) => { const w = uni.uWave.value, d = w.z - Math.hypot(x - w.x, y - w.y); return w.w > 0.5 ? d > 0 : d < 45; };
-export const forest = (scene: THREE.Scene, camera: THREE.PerspectiveCamera, groves: Iterable<Grove>, shadow: { x: number; y: number; r: number }) => {
-  if (!asked) { asked = true; build(scene).then((b) => { beds = b; }, (e) => { console.error("no trees", e); }); }
+export const forest = (camera: THREE.PerspectiveCamera, groves: Iterable<Grove>, shadow: { x: number; y: number; r: number }) => {
   camera.updateMatrixWorld();
   view.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const all = [...groves];
-  underfoot(scene, view, all.map((g) => g.low));
-  tend(scene, all.map((g) => g.plot), shadow);
+  underfoot(view, all.map((g) => g.low));
+  tend(all.map((g) => g.plot), shadow);
   if (!beds) return;
   const { near, middle, far, shade, shadeFar } = beds, eye = uni.uMe.value, sizes = KINDS.map((k) => shapes.get(k)!), low = eye.z;
   for (const b of [...near, ...middle, ...shade, far, shadeFar]) b.count = 0;

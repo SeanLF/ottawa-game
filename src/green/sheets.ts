@@ -9,9 +9,11 @@ const read = (what: Wanted) => new Promise<Uint8Array<ArrayBuffer>>((done, fail)
   worker.addEventListener("error", (e) => { worker.terminate(); fail(new Error(e.message)); });
   worker.postMessage(what);
 });
+const LOAD = 8e6;
 export const sheets = async (what: Wanted, look: Partial<THREE.DataArrayTexture>) => {
   const t = Object.assign(new THREE.DataArrayTexture(await read(what), what.size, what.tall ?? what.size, what.pages.length), { format: THREE.RGBAFormat, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 4, ...look });
-  for (const k of what.pages.keys()) await upload(t, k);
+  const at = Math.max(1, Math.round(LOAD / (t.image.width * t.image.height * 4))), all = [...what.pages.keys()];
+  await Promise.all(all.filter((k) => k % at === 0).map((k) => upload(t, all.slice(k, k + at))));
   return t;
 };
 const loader = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none" });

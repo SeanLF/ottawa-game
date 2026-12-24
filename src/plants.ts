@@ -5,7 +5,7 @@ import { seat } from "./green/ground";
 import { cardsOf, drift, free, roomAt, unpack } from "./green/low";
 import { parse } from "./green/shrubs";
 import { edgesOf, type Grove, sow } from "./green/trees";
-export { forest } from "./green/trees";
+export { forest, sprout } from "./green/trees";
 
 interface Plot { i: number; j: number; n: number; ground: Float32Array; group: THREE.Group }
 export const plants = ({ i, j, n, ground, group }: Plot, T: Float32Array, bush: Float32Array, born: number, h0: number, mask: ImageBitmap, sort: Float32Array, shrubs = "", scatter = ""): { grove: Grove; low: THREE.Mesh | null } => {

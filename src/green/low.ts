@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CELL, HALF, image, patch, uni } from "../core";
 import { LOW, type Low } from "./kinds";
 import { drawnAt, seat, steep } from "./ground";
+import { sheets } from "./sheets";
 import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
 
 const CLOSE = [12, 13.5, 15], HALF_CARD = 0.74, SOD = 15, CLEAR = 0.85, ALONE = 60, STEP = 0.42;
@@ -105,23 +106,20 @@ export const cardsOf = (d: Drift) => {
 
 export const free = ({ geometry }: THREE.Mesh) => { for (const name of Object.keys(cardShape.attributes)) geometry.deleteAttribute(name); geometry.setIndex(null); geometry.dispose(); };
 
-let beds: Bed[] | null = null, asked = false;
+let beds: Bed[] | null = null;
 const build = async (scene: THREE.Scene) => {
-  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), sheets = await Promise.all(LOW.map(async (k) => { const r = await fetch(`/low/${k}-cards.webp`); if (!r.ok) throw new Error(`${k} cards ${r.status}`); return createImageBitmap(await r.blob(), { premultiplyAlpha: "none" }); })), { width: w, height: h } = sheets[0], data = new Uint8Array(w * h * 4 * LOW.length), c = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true })!;
-  for (const [k, i] of sheets.entries()) { c.clearRect(0, 0, w, h); c.drawImage(i, 0, 0); data.set(c.getImageData(0, 0, w, h).data, k * w * h * 4); i.close(); await new Promise((ok) => setTimeout(ok)); }
-  const all = new THREE.DataArrayTexture(data, w, h, LOW.length);
-  Object.assign(all, { format: THREE.RGBAFormat, colorSpace: THREE.SRGBColorSpace, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
+  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kinds = [...LOW, "turf"], sheet = sheets({ size: 1024, tall: 512, pages: LOW.map((k) => ({ file: `/low/${k}-cards.webp` })) }, { colorSpace: THREE.SRGBColorSpace });
+  const [things, pages, all] = await Promise.all([Promise.all(kinds.map((kind) => gltf.loadAsync(`/low/${kind}.glb`))), Promise.all(LOW.map((kind) => image(`/low/${kind}-page.webp`, true, 0, false))), sheet]);
   cards.cards.value = all;
-  const pages = await Promise.all(LOW.map((kind) => image(`/low/${kind}-page.webp`, true, 0, false)));
-  return Promise.all([...LOW, "turf"].map(async (kind, k) => {
-    const thing = await gltf.loadAsync(`/low/${kind}.glb`), turf = kind === "turf", m = patch(new THREE.MeshLambertMaterial({ map: pages[turf ? LOW.indexOf("meadow") : k], side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), turf ? "low-turf" : "low-near", `${head} attribute vec3 color;`, `${stand} vOpen = color.r; ${turf ? short : ""} ${wind("color.g * tree.w")} ${settle}`, tail, {
+  return kinds.map((kind, k) => {
+    const thing = things[k], turf = kind === "turf", m = patch(new THREE.MeshLambertMaterial({ map: pages[turf ? LOW.indexOf("meadow") : k], side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), turf ? "low-turf" : "low-near", `${head} attribute vec3 color;`, `${stand} vOpen = color.r; ${turf ? short : ""} ${wind("color.g * tree.w")} ${settle}`, tail, {
       map_fragment: `${keep} ${clear("vMapUv", "vec2(1024.0, 512.0)")} diffuseColor.rgb = paint(diffuseColor.rgb) * vOpen;`,
       normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;",
       lights_fragment_begin: shine("1.0"),
     }, world);
     m.defines = { ...m.defines, ...range(null, turf ? null : CLOSE) };
     return new Bed(scene, turf ? 2600 : 700, [[plain(thing.scene.getObjectByName("near") as THREE.Mesh), m, null]], "seen", true);
-  }));
+  });
 };
 const sward = new Float32Array(9000 * ROW);
 let mown = { x: 1e9, y: 1e9, near: "", count: 0 };
@@ -149,8 +147,8 @@ const spread = (bed: Bed, view: THREE.Frustum) => {
   }
 };
 const ball = new THREE.Sphere();
-export const underfoot = (scene: THREE.Scene, view: THREE.Frustum, drifts: Iterable<Drift | null>) => {
-  if (!asked) { asked = true; build(scene).then((b) => { beds = b; }, (e) => { console.error("no low plants", e); }); }
+export const lows = (scene: THREE.Scene) => build(scene).then((b) => { beds = b; }).catch((e) => { console.error("no low plants", e); });
+export const underfoot = (view: THREE.Frustum, drifts: Iterable<Drift | null>) => {
   if (!beds) return;
   const eye = uni.uMe.value;
   for (const b of beds) b.count = 0;
