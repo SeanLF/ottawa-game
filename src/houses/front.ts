@@ -4,6 +4,8 @@ import { box, dim, dyed, flat, type Frame, pane, rect, type Sink, type Tone } fr
 
 /** Where a face stands in its front: along the wall, the ground at its foot, the top of the wall, and whether it ends at a corner of the house. */
 export interface Stand { u0: number; u1: number; ground: number; top: number; seed: number; room: number; corners: readonly [boolean, boolean]; fine: boolean }
+/** From the street nobody sees how deep a window sits above this height. */
+const HIGH = 32;
 const DEEP = 0.22, SHOP = 3.05, DARK = 0.7;
 const roll = (a: number, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 /** The storeys from the first floor up, each with its height, so that they fill the wall between the ground floor and the cornice. */
@@ -29,7 +31,7 @@ const storeyOf = (s: Sink, f: Frame, face: Face, at: Stand, { rule, v0, v1 }: { 
   const long = at.u1 - at.u0, n = Math.max(1, Math.round(long / (rule.each ?? face.each))), bay = long / n, tone = rule.wall ? dyed(rule.wall, face.wall.made) : wall, edge = rule.trim ? dyed(rule.trim, "plaster") : trim;
   for (let k = 0; k < n; k += 1) {
     const c0 = at.u0 + k * bay, c1 = c0 + bay, open = holes(rule, c0, c1, v0, v1), d = rule.out;
-    if (!at.fine) {
+    if (!at.fine || v0 > HIGH) {
       rect(s, f, c0, c1, v0, v1, 0, tone);
       for (const h of open) { pane(s, f, outline(h), 0.03, -1, roll(at.seed + k * 7.1, level + h.u0), h.v0); if (rule.sill) rect(s, f, h.u0 - 0.1, h.u1 + 0.1, h.v0 - 0.14, h.v0, 0.05, edge); }
       continue;
@@ -91,8 +93,10 @@ const shop = (s: Sink, f: Frame, unit: Unit, u0: number, u1: number, at: Stand, 
 };
 const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone, frame: Tone) => {
   const { tall, units } = face.ground, all = units.flatMap((u) => Array.from({ length: u.n }, () => u)), g = at.ground, sum = all.reduce((n, u) => n + u.wide, 0), long = at.u1 - at.u0;
+  if (tall <= 0) return;
   rect(s, f, at.u0, at.u1, g - 2.5, g, 0, dim(wall, DARK));
   if (!all.length) { rect(s, f, at.u0, at.u1, g, g + tall, 0, wall); return; }
+  if (face.ground.sign) { const board = dyed(face.ground.sign, "boards"), top = g + Math.min(tall - 0.05, SHOP + 0.86); box(s, f, at.u0, at.u1, g + Math.min(SHOP, tall - 0.6) + 0.02, top, 0, 0.1, board); box(s, f, at.u0, at.u1, top - 0.1, top, 0, 0.24, board); }
   let u = at.u0;
   all.forEach((unit, k) => {
     const a = u, b = (u += (long * unit.wide) / sum), own = unit.tone ? dyed(unit.tone, "boards") : frame, side = Math.min(0.32, (b - a) * 0.12), stand = { ...at, room: at.room + ((k * 5) % 4), seed: at.seed + k * 3.7 };
@@ -138,6 +142,34 @@ const cornice = (s: Sink, f: Frame, face: Face, at: Stand, trim: Tone) => {
   if (c.on === "dentils" || c.on === "both") row(0.3, 0.14, 0.42, 0.62, c.deep * 0.4);
 };
 
+/** Garlands in flat relief: a band with a hanging curve and a disc where two curves meet. */
+const swags = (s: Sink, f: Frame, { tall, each, tone: hex }: NonNullable<Face["swags"]>, at: Stand, v: number) => {
+  const tone = dyed(hex, "plaster"), n = Math.max(1, Math.round((at.u1 - at.u0) / each)), w = (at.u1 - at.u0) / n, STEPS = 8;
+  box(s, f, at.u0, at.u1, v, v + 0.08, 0, 0.06, tone);
+  box(s, f, at.u0, at.u1, v + tall - 0.08, v + tall, 0, 0.06, tone);
+  if (!at.fine) return;
+  for (let k = 0; k < n; k += 1) {
+    const a = at.u0 + k * w, line = (t: number, side: number) => { const sag = 1 - (2 * t - 1) ** 2; return [a + w * (0.1 + 0.8 * t), v + tall * (0.74 - 0.42 * sag) + side * (0.03 + 0.07 * sag), 0.06] as const; };
+    for (let j = 0; j < STEPS; j += 1) { const p = j / STEPS, q = (j + 1) / STEPS; flat(s, f, [line(p, -1), line(q, -1), line(q, 1), line(p, 1)], tone); const [x0, y0] = line(p, -1), [x1, y1] = line(q, -1); flat(s, f, [[x0, y0, 0], [x1, y1, 0], [x1, y1, 0.06], [x0, y0, 0.06]], dim(tone, 0.6)); }
+    for (const u of [a + w * 0.1, a + w * 0.9]) box(s, f, u - 0.1, u + 0.1, v + tall * 0.3, v + tall * 0.86, 0, 0.08, tone);
+  }
+};
+/** Posts, decks and a low roof before the house, as most old houses here have them. */
+const porch = (s: Sink, f: Frame, p: NonNullable<Face["porch"]>, at: Stand, first: number, each: number) => {
+  const tone = dyed(p.tone, "boards"), roof = dyed(p.roof, "metal"), long = at.u1 - at.u0, a = at.u0 + long * p.span[0] + 0.05, b = at.u0 + long * p.span[1] - 0.05, d = p.deep, n = Math.max(1, Math.round((b - a) / 2.6)), low = at.ground + 0.32;
+  box(s, f, a, b, at.ground - 0.4, low, 0, d, dim(tone, 0.8));
+  for (let k = 0; k < p.up; k += 1) {
+    const v0 = k ? first + (k - 1) * each + 0.1 : low, v1 = first + k * each - 0.12;
+    for (let j = 0; j <= n; j += 1) { const u = a + ((b - a - 0.2) * j) / n; box(s, f, u, u + 0.2, v0, v1, d - 0.24, d - 0.04, tone); }
+    if (k) { box(s, f, a, b, v0 + 0.85, v0 + 0.93, d - 0.17, d - 0.09, tone); if (at.fine) for (let u = a + 0.2; u < b - 0.1; u += 0.17) rect(s, f, u, u + 0.05, v0, v0 + 0.86, d - 0.12, tone); }
+    box(s, f, a - 0.05, b + 0.05, v1, v1 + 0.22, 0, d + 0.05, tone);
+  }
+  const v = first + (p.up - 1) * each + 0.1;
+  flat(s, f, [[a - 0.15, v, d + 0.2], [b + 0.15, v, d + 0.2], [b + 0.15, v + d * 0.32, 0.02], [a - 0.15, v + d * 0.32, 0.02]], roof, true);
+  flat(s, f, [[a - 0.15, v, 0.02], [a - 0.15, v, d + 0.2], [a - 0.15, v + d * 0.32, 0.02]], tone, true);
+  flat(s, f, [[b + 0.15, v, d + 0.2], [b + 0.15, v, 0.02], [b + 0.15, v + d * 0.32, 0.02]], tone, true);
+};
+
 /** One face of a house: ground floor, storeys, piers and cornice. */
 export const front = (s: Sink, f: Frame, face: Face, at: Stand) => {
   const wall = dyed(face.wall.tone, face.wall.made), trim = dyed(face.trim, "plaster"), frame = dyed(face.frame, "boards"), under = at.top - (face.cornice ? face.cornice.rise : 0), tall = Math.min(face.ground.tall, under - at.ground), first = at.ground + tall, high = Math.max(first, under - (face.cornice?.tall ?? 0) - face.top), plan = storeys(face, first, high);
@@ -148,5 +180,7 @@ export const front = (s: Sink, f: Frame, face: Face, at: Stand) => {
   if (face.piers) { const n = Math.max(1, Math.round((at.u1 - at.u0) / face.each / face.piers.each)), w = face.piers.wide, tone = face.piers.tone ? dyed(face.piers.tone, "plaster") : wall; for (let k = 0; k <= n; k += 1) { const u = Math.min(at.u1 - w, Math.max(at.u0, at.u0 + ((at.u1 - at.u0) * k) / n - w / 2)); box(s, f, u, u + w, first, under - (face.cornice?.tall ?? 0) * 0.9, 0, 0.12, tone); } }
   if (face.quoins && at.fine) { const t = dyed(face.quoins, "plaster"); for (let v = first, k = 0; v < under - 0.6; v += 0.36, k += 1) { const w = k % 2 ? 0.34 : 0.55; box(s, f, at.u0, at.u0 + w, v, v + 0.32, 0, 0.04, t); box(s, f, at.u1 - w, at.u1, v, v + 0.32, 0, 0.04, t); } }
   cornice(s, f, face, at, trim);
+  if (face.swags) swags(s, f, face.swags, at, under - (face.cornice?.tall ?? 0) - face.swags.tall);
+  if (face.porch) porch(s, f, face.porch, at, first, plan.length ? plan[0].v1 - plan[0].v0 : 3);
 };
 export { crown };

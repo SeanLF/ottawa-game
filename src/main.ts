@@ -41,6 +41,7 @@ import { chalk } from "./drawn/chalk";
 import { murals } from "./drawn/murals";
 import { drives, kerbs, walks } from "./roads";
 import { report } from "./report";
+import { moveOn } from "./shell/move";
 import { live } from "./shell/live";
 import { shell } from "./shell/shell";
 import { bodiesOf } from "./shell/named";
@@ -158,7 +159,7 @@ const mine = new Set([...document.querySelectorAll("script[src], link[href]")].m
 if (!still) {
   let line: EventSource | null = null;
   const listen = () => { line?.close(); line = new EventSource(aside("/news", location)); for (const name of ["fresh", "build"]) line.addEventListener(name, () => check()); };
-  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, reload: () => location.reload(), stillHere: () => { window.stop(); listen(); live.follow(); } });
+  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, reload: () => void moveOn(me, tell.writing), stillHere: () => { window.stop(); listen(); live.follow(); } });
   const check = (): void => { if (!tell.writing()) void newest(); };
   listen();
   setInterval(check, 5000);
@@ -179,7 +180,7 @@ const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker
 known.catch(() => ui.broken());
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine)), start = performance.now();
 input.on("stats", nerd.cycle);
-if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
+if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
 
 const survey = (): void => {
   city.grow();
@@ -200,7 +201,7 @@ const survey = (): void => {
   const budget = { left: 1 };
   nearby = 0;
   for (const t of blocks.values()) {
-    tend(t, Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y), me, { solid: land.solid, covers: sights.now?.[2].covers ?? (() => false), budget });
+    tend(t, Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y), me, { solid: land.solid, covers: sights.now?.[2].covers ?? (() => false), bare: homes.at, budget });
     nearby += t.group.children.length;
   }
 };

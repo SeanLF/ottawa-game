@@ -1,27 +1,27 @@
 export type Spot = readonly [x: number, y: number];
 /** One side of a house: from a to b with the outside on the right, and the height of the ground at its foot over the base. */
 export interface Side { a: Spot; b: Spot; foot: number }
-export interface Ring { sides: Side[]; base: number; top: number }
+export interface Ring { sides: Side[]; base: number; /** Where its walls start, over the base: 0 for a house, more for the upper part of a tower. */ from: number; top: number }
 const near = (a: Spot, b: Spot) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.05;
-/** The sides of a house from the wall pieces of its block, eight numbers a piece: a, b, from, to, base, house. Pieces in one line become one side. Walls that start higher up are not looked at. */
+/** The sides of a house from the wall pieces of its block, eight numbers a piece: a, b, from, to, base, house. Pieces in one line become one side. */
 export const outlines = (walls: Float32Array, feet: Float32Array | null, house: number): Ring[] => {
   const rings: Ring[] = [];
   let open: Side[] = [];
-  const close = (base: number, top: number) => {
+  const close = (base: number, from: number, top: number) => {
     const sides: Side[] = [];
     for (const s of open) {
       const last = sides.at(-1), ux = s.b[0] - s.a[0], uy = s.b[1] - s.a[1], l = Math.hypot(ux, uy);
       if (last) { const vx = last.b[0] - last.a[0], vy = last.b[1] - last.a[1], m = Math.hypot(vx, vy); if (Math.abs(ux * vy - uy * vx) / (l * m || 1) < 0.045 && ux * vx + uy * vy > 0) { sides[sides.length - 1] = { a: last.a, b: s.b, foot: Math.min(last.foot, s.foot) }; continue; } }
       sides.push(s);
     }
-    if (sides.length > 2) rings.push({ sides, base, top });
+    if (sides.length > 2) rings.push({ sides, base, from, top });
     open = [];
   };
   for (let k = 0; k < walls.length; k += 8) {
-    if (walls[k + 7] !== house || walls[k + 4] > 0) continue;
+    if (walls[k + 7] !== house) continue;
     const a: Spot = [walls[k], walls[k + 1]], b: Spot = [walls[k + 2], walls[k + 3]], foot = feet ? feet[k / 4] : 0;
     if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.02) open.push({ a, b, foot });
-    if (open.length && near(b, open[0].a)) close(walls[k + 6], walls[k + 5]);
+    if (open.length && near(b, open[0].a)) close(walls[k + 6], walls[k + 4], walls[k + 5]);
   }
   return rings;
 };
