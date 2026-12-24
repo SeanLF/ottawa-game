@@ -14,6 +14,8 @@ export const wearOf = (row: Row, cold: number, seed: number): Wear => {
   const on = (piece: keyof typeof WORN, k: number) => { const [from, to] = pieces[piece]; return coated(row, cold) && (row as unknown as Record<string, boolean | undefined>)[piece] !== false && toss(seed, k) < (cold - from) / (to - from) ? WORN[piece] : 0; };
   return [one(coats, toss(seed, 1)), one(accents, toss(seed, 2)), one(leather, toss(seed, 3)), on("hat", 4) + on("scarf", 5) + on("gloves", 6) + on("boots", 7) + 16 * Math.floor(toss(seed, 8) * legs.length)];
 };
+/** What is left of it under a roof: no gloves, and half of the hats and scarves in a pocket. */
+export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear => [coat, accent, trousers, on & ~(WORN.gloves | (toss(seed, 9) < 0.55 ? WORN.hat : 0) | (toss(seed, 10) < 0.5 ? WORN.scarf : 0))];
 const LEGS = legs.map((c) => `vec3(${[1, 3, 5].map((k) => ((Number.parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).toFixed(4)).join()})`).join();
 export const FITTED = `
 const vec3 LEGS[${legs.length}] = vec3[${legs.length}](${LEGS});

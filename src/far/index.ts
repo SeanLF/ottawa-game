@@ -59,7 +59,7 @@ const sectorOf = ([x0, y0, x1, y1, z0, z1, start, count]: Sector, all: Float32Ar
 
 export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer) => {
   const got = await files(), { ground, house, tree } = looks(got), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
-  for (const c of [...got.heights, got.canopy, ...got.photos]) { renderer.initTexture(c.map); await new Promise(requestAnimationFrame); }
+  for (const c of [...got.heights, got.canopy, got.ways, ...got.photos]) renderer.initTexture(c.map);
   cells.needsUpdate = true;
   uCells.value = cells;
   const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage), sheet = patchOf(), land = new THREE.Mesh(sheet, ground), crowns = clumpsOf(), woods = new THREE.Mesh(crowns, tree), group = new THREE.Group(), box = boxOf();
@@ -71,7 +71,7 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   for (const m of group.children) m.renderOrder = 7;
   group.visible = false;
   scene.add(group);
-  let nodes: Node[] = [], seen = { x: 1e9, y: 1e9, up: 1e9 }, open = 0, clock = 0;
+  let nodes: Node[] = [], seen = { x: 1e9, y: 1e9, up: 1e9 }, open = 0, clock = 0, shown = 0;
   const frustum = new THREE.Frustum(), matrix = new THREE.Matrix4(), ball = new THREE.Sphere();
   const mask = (): void => {
     state.fill(0);
@@ -108,9 +108,10 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
       mesh.visible = n > 0;
     }
   };
-  const step = (dt: number, blocks: Iterable<Drawn>, goal: Spot | null, ready: Ready): void => {
+  const step = (dt: number, blocks: Iterable<Drawn>, goal: Spot | null, ready: Ready, visible = true): void => {
     clock += dt;
-    if (uSprout.value < EVERYWHERE) uSprout.value = clock < SOWN ? 0 : Math.min(EVERYWHERE, uSprout.value + dt * (180 + uSprout.value * 2.6));
+    if (visible) shown += dt;
+    if (uSprout.value < EVERYWHERE) uSprout.value = shown < SOWN ? 0 : Math.min(EVERYWHERE, uSprout.value + dt * (180 + uSprout.value * 2.6));
     open = Math.min(1, open + dt / OPENING);
     group.visible = true;
     const eye = { x: me.x, y: me.y, up: me.lift }, changed = cover.step(dt, clock, eye, (x, y) => farFrom(x, y, me, goal), [...blocks].map((b) => ({ i: b.i, j: b.j, ready: Number(ready(b.i, b.j)) === 1 })), uNear.value.z < EVERYWHERE);
@@ -121,5 +122,11 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     if (scene.fog instanceof THREE.Fog) { scene.fog.near = (260 - 120 * snow) * (1 - open); scene.fog.far = (1050 - 264 * snow) ** (1 - open) * (CLEAR - SNOWY * snow) ** open; }
     show();
   };
-  return { step, group, cover };
+  const height = (x: number, y: number): number | null => {
+    const c = got.heights.find(({ half }) => Math.abs(x) < half && Math.abs(y) < half);
+    if (!c) return null;
+    const { data, width: n } = c.map.image as { data: Uint16Array; width: number }, u = Math.max(0, Math.min(n - 1.001, (x / (2 * c.half) + 0.5) * n - 0.5)), v = Math.max(0, Math.min(n - 1.001, (y / (2 * c.half) + 0.5) * n - 0.5)), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, z = (i: number, j: number) => THREE.DataUtils.fromHalfFloat(data[j * n + i]);
+    return (z(a, b) * (1 - p) + z(a + 1, b) * p) * (1 - q) + (z(a, b + 1) * (1 - p) + z(a + 1, b + 1) * p) * q;
+  };
+  return { step, group, cover, height };
 };
