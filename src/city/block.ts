@@ -16,6 +16,7 @@ import { groundMaterial } from "./look";
 export interface Block {
   i: number; j: number; n: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
   ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean })[]; tracks?: Float32Array;
+  drive: string; things: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; fronts?: { group: THREE.Group | null };
 }
 export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "lane", "deck", "line"]);
@@ -27,7 +28,7 @@ export const aerial = (tile, size) => {
 const BULK = { 0: 0.22, 1: 0.55, 2: 0.4, 3: 0.35, 6: 1.6, 7: 0, 11: 0.55 };
 export const raise = async (i: number, j: number, { scene, marks, kinds, height }: { scene: THREE.Scene; marks: { own: { has: (id: number) => boolean } }; kinds: Record<string, number>; height: (x: number, y: number) => number | null }): Promise<Block> => {
   const d = await (await fetch(`/tile/${i}/${j}`)).json();
-  const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, ground: floats(d.ground), levels: d.levels ? floats(d.levels) : null, signs: d.signs, sign: null, solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)), tops: Uint8Array.from(atob(d.tops), (c) => c.charCodeAt(0)), edges: floats(d.walls) };
+  const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, drive: d.drive, things: floats(d.things ?? ""), ground: floats(d.ground), levels: d.levels ? floats(d.levels) : null, signs: d.signs, sign: null, solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)), tops: Uint8Array.from(atob(d.tops), (c) => c.charCodeAt(0)), edges: floats(d.walls) };
   const born = uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), R = floats(d.roofs), T = floats(d.trees), G = tile.ground, n = d.n, x0 = i * CELL, y0 = j * CELL;
   const mids = d.own.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }

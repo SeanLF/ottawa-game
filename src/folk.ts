@@ -1,6 +1,7 @@
 import type * as THREE from "three";
 import { bodies, type Kind } from "./bodies";
 import { lots, me } from "./core";
+import { walks } from "./roads";
 import { flow, layers } from "./world";
 
 interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; open?: boolean }
@@ -8,7 +9,7 @@ interface Person { kind: number; x: number; y: number; z: number; face: number; 
 interface World { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number }> }
 const REACH = 150, GRID = 64;
 export const folk = async (scene: THREE.Scene, world: World, own?: number[][]) => {
-  const [list, raw] = await Promise.all([fetch("/models/folk/index.json").then((r) => r.json() as Promise<Kind[]>), own ?? fetch("/walks").then((r) => r.json() as Promise<number[][]>)]);
+  const [list, raw] = await Promise.all([fetch("/models/folk/index.json").then((r) => r.json() as Promise<Kind[]>), own ?? walks()]);
   const ways: Way[] = [], meets = new Map<number, number[]>(), near = new Map<string, Set<number>>(), chance = lots(Math.floor(Math.random() * 1e9) + 7);
   for (const [kind, a, b, busy, ...xy] of raw) {
     const n = xy.length / 2, far = new Float32Array(n), me2 = ways.length;

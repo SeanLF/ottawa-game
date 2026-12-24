@@ -5,6 +5,7 @@ import { bodies, type Kind } from "./bodies";
 import { beacons, TURN } from "./beacons";
 import { lots, me, sunWay, uni } from "./core";
 import { berth, due, hold, type Machine } from "./plough";
+import { beside, drives, trimmed } from "./roads";
 import * as steer from "./steer";
 import rules from "./traffic.json";
 import { flow, layers } from "./world";
@@ -16,33 +17,9 @@ interface Yard { list: Machine[]; cars: THREE.BatchedMesh; shade: THREE.BatchedM
 interface Crew { route: [way: number, forth: boolean][]; gang: Ride[] }
 interface Path { at: number[]; up: number[]; far: number[]; pace: number[] }
 export interface Ride { fleet: Fleet; kind: number; path: Path; s: number; v: number; way: number; forth: boolean; lane: number; paint: THREE.Color; front: number; rear: number; wide: number; gap: number; lead: number; wait: number; brave: number; x: number; y: number; z: number; dx: number; dy: number; pedal: number; draw: number; look: number; yard: Yard | null; crew: Crew | null; leg: number; file: number; off: number; goal: number }
-interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[]; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; people: () => { x: number; y: number }[] }
+interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[]; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; people: () => { x: number; y: number }[]; swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
 const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 180, AHEAD = 42;
 const lane = (w: Way, forth: boolean, n: number, bike: boolean) => { const [f, b] = w.lanes, total = (f + b) * w.wide, [mine, other] = forth ? [f, b] : [b, f]; return bike ? (w.bike === 2 ? w.wide / 2 : total / 2 - 0.75) : (Math.min(n, mine - 1) + 0.5 + other) * w.wide - total / 2; };
-const beside = (at: number[], off: number) => {
-  const out: number[] = [], n = at.length / 2;
-  for (let k = 0; k < n; k += 1) {
-    const a = Math.max(0, k - 1), b = Math.min(n - 1, k + 1), ux = at[k * 2] - at[a * 2], uy = at[k * 2 + 1] - at[a * 2 + 1], vx = at[b * 2] - at[k * 2], vy = at[b * 2 + 1] - at[k * 2 + 1], lu = Math.hypot(ux, uy) || 1, lv = Math.hypot(vx, vy) || 1;
-    let nx = (k ? uy / lu : 0) + (k < n - 1 ? vy / lv : 0), ny = -(k ? ux / lu : 0) - (k < n - 1 ? vx / lv : 0);
-    const l = Math.hypot(nx, ny) || 1, stretch = k && k < n - 1 ? Math.min(1.6, 2 / Math.max(l, 0.7)) / 1 : 1;
-    nx /= l; ny /= l;
-    out.push(at[k * 2] + nx * off * stretch, at[k * 2 + 1] + ny * off * stretch);
-  }
-  return out;
-};
-const trimmed = (at: number[], from: number, to: number) => {
-  let long = 0;
-  for (let k = 2; k < at.length; k += 2) long += Math.hypot(at[k] - at[k - 2], at[k + 1] - at[k - 1]);
-  const a = Math.min(from, long * 0.42), b = long - Math.min(to, long * 0.42), out: number[] = [];
-  let s = 0;
-  for (let k = 2; k < at.length; k += 2) {
-    const l = Math.hypot(at[k] - at[k - 2], at[k + 1] - at[k - 1]) || 1e-6, p = (t: number) => out.push(at[k - 2] + (at[k] - at[k - 2]) * t, at[k - 1] + (at[k + 1] - at[k - 1]) * t);
-    if (s + l > a && !out.length) p(Math.max(0, (a - s) / l));
-    if (out.length) { if (s + l >= b) { p(Math.max(0, (b - s) / l)); return out; } p(1); }
-    s += l;
-  }
-  return out;
-};
 const paintwork = (own: boolean, lit: boolean) => {
   const m = own ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.05 }) : new THREE.ShadowMaterial({ color: 0x0b1420, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
   m.customProgramCacheKey = () => `ride${own}${lit}`;
@@ -65,7 +42,7 @@ const chosen = <T extends string>(table: Record<T, number>, toss: number): T => 
 
 export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const json = <T>(url: string) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
-  const [net, list, riders] = await Promise.all([json<{ ways: number[][]; trim: number[]; lights: [number, number, number, number][] }>("/drives"), json<Machine[]>("/models/rides/index.json"), json<Kind[]>("/models/folk/riders.json")]);
+  const [net, list, riders] = await Promise.all([drives(), json<Machine[]>("/models/rides/index.json"), json<Kind[]>("/models/folk/riders.json")]);
   const chance = lots(Math.floor(Math.random() * 1e9) + 3), arms = new Map<number, number[]>(), near = new Map<string, Set<number>>(), signs = new Map<string, number[]>();
   const ways: Way[] = net.ways.map(([a, b, f, back, wide, kmh, rank, up, bike, ...at], me2) => {
     const far = [0];
@@ -152,7 +129,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       }
       if (made.length < size) continue;
       crew?.gang.push(...made);
-      for (const one of made) { if (yard) one.draw = yard.slots.pop() ?? -1; rides.push(one); lay(one.x, one.y, 2, one); }
+      for (const one of made) { if (yard) one.draw = yard.slots.pop() ?? -1; rides.push(one); lay(one.x, one.y, 2, one); if (crew) for (let d = 0; d < one.s; d += 2) { const q = spot(one.path, d); clear2(one, q.x, q.y, q.dx, q.dy, (one.s - d) / 6); } }
       return;
     }
   };
@@ -204,7 +181,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   let frame = 0, dream = me.dream, eager = 160, clock = 0;
   const gone = (k: number) => { const r = rides[k]; if (r.yard && r.draw >= 0) { r.yard.cars.setVisibleAt(r.draw, false); r.yard.shade.setVisibleAt(r.draw, false); r.yard.slots.push(r.draw); } r.crew?.gang.splice(r.crew.gang.indexOf(r), 1); rides.splice(k, 1); };
   const one = (r: Ride) => (r.crew && r.crew.gang[0] !== r ? 0 : 1);
-  const pack = (r: Ride) => { const gang = r.crew?.gang ?? [], k = gang.indexOf(r), { stagger } = rules.ploughs, ahead = (a: Ride, b: Ride) => (a.x - b.x) * b.dx + (a.y - b.y) * b.dy; return k > 0 ? hold(ahead(gang[k - 1], r), stagger) : gang[1] && ahead(r, gang[1]) > stagger * 3 ? 0.5 : 1; };
+  const pack = (r: Ride) => { const gang = r.crew?.gang ?? [], me2 = gang.indexOf(r), { stagger, apart } = rules.ploughs; let front = 99, back = 99; gang.forEach((o, k) => { if (o === r) return; const a = (o.x - r.x) * r.dx + (o.y - r.y) * r.dy; if (a > 0 || (a === 0 && k < me2)) front = Math.min(front, a); else back = Math.min(back, -a); }); return front < 99 ? hold(front, stagger, apart) : back < 99 && back > stagger * 3 ? 0.5 : 1; };
+  const clear2 = (r: Ride, x: number, y: number, dx: number, dy: number, ago: number) => { const { blade, reachOut } = rules.ploughs; world.swept?.(r, x + dx * reachOut, y + dy * reachOut, dx, dy, blade, uni.uT.value - ago); };
   const step = (dt: number) => {
     clock += dt;
     frame += 1;
@@ -243,6 +221,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const lx = b.x - a.x, ly = b.y - a.y, l = Math.hypot(lx, ly) || 1, za = height(a.x, a.y, a.up), zb = height(b.x, b.y, b.up), t = -r.rear / (r.front - r.rear);
       if (za === null || zb === null) { gone(k); continue; }
       r.dx = lx / l; r.dy = ly / l; r.x = a.x + lx * t; r.y = a.y + ly * t; r.z = za + (zb - za) * t;
+      if (r.crew) clear2(r, r.x, r.y, r.dx, r.dy, 0);
       if (!r.yard) { r.pedal += dt * 24 * Math.min(1.15, r.v / 4.4); riding.put(r.kind, r.x, r.y, r.z, Math.atan2(r.dy, r.dx) + Math.atan2((r.off - was) / Math.max(dt, 1e-4), Math.max(1.2, r.v)), 1, [0, riders[r.kind].frames, 0, r.pedal]); continue; }
       ahead.set(lx, zb - za, -ly).normalize();
       left.set(-ly / l, 0, -lx / l);
