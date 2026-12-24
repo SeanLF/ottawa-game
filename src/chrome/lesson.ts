@@ -10,7 +10,7 @@ const saved = (): string[] => { try { const all: unknown = JSON.parse(localStora
 export const lesson = (world: World) => {
   const { me, still } = world;
   const asked = new URLSearchParams(location.search).get("guide") === "1";
-  let known: readonly string[] = asked ? [] : saved(), counts = none(), on = asked || !still, ended = 0, was = { ...me, trip: false, open: false }, light = record.get();
+  let known: readonly string[] = asked ? [] : saved(), counts = none(), on = asked || !still, ended = 0, was = { ...me, trip: false, open: false };
   const draw = () => {
     const { at, dots } = stand(known, input.device());
     show("dots", dots);
@@ -38,7 +38,7 @@ export const lesson = (world: World) => {
     take(learn(known, counts));
     if (ended && performance.now() - ended > LAST) { on = false; ended = 0; draw(); }
   };
-  record.on(({ month, hour }) => { if (month !== light.month || hour !== light.hour) counts.changes += 1; light = record.get(); });
+  record.on((next, old) => { if (next.now !== old.now || (!next.now && (next.month !== old.month || next.hour !== old.hour))) counts.changes += 1; });
   store.subscribe(() => { if (see("device") !== seen) { seen = see("device"); draw(); } });
   let seen = see("device");
   if (on && !stand(known, input.device()).at) on = false;

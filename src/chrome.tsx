@@ -6,6 +6,7 @@ import { me, still } from "./core";
 import type { Deck } from "./decks";
 import { northOffset } from "./frame";
 import { light } from "./light";
+import { skies } from "./skies";
 import { world as record } from "./world";
 import { lesson } from "./chrome/lesson";
 import { miniMap } from "./chrome/map";
@@ -52,10 +53,10 @@ export const mount = () => {
 
   let covered = "";
   const cover = () => {
-    const { season, hour } = record.get(), mark = `${season} ${hour} ${me.tilt.toFixed(3)}`;
+    const { month, hour } = record.get(), air = skies(), mark = `${month} ${hour} ${air.snow} ${air.cloud} ${me.tilt.toFixed(3)}`;
     if (mark === covered) return;
     covered = mark;
-    const { line, dark, paint } = veil(light(season, hour), me.tilt, season === "winter");
+    const { line, dark, paint } = veil(light(month, hour, air.snow), me.tilt, air);
     style.setProperty("--veil", paint);
     style.setProperty("--horizon", `${line}%`);
     style.setProperty("--veil-ink", dark ? "#fff" : "var(--foreground)");
