@@ -58,7 +58,7 @@ const flat = (scene: THREE.Group, parts: (Part | null)[]): THREE.BufferGeometry 
   return out.setAttribute("gear", new THREE.BufferAttribute(gear, 4));
 };
 export const garage = async (scene: THREE.Scene, loader: GLTFLoader, all: Vehicle[], most: number, lit: boolean): Promise<Yard> => {
-  const plain = await Promise.all(all.flatMap((c) => ["near", "far"].map(async (level) => flat((await loader.loadAsync(`/models/rides/${c.id}-${level}.glb?3`)).scene, partsOf(c)))));
+  const plain = await Promise.all(all.flatMap((c) => ["near", "far"].map(async (level) => flat((await loader.loadAsync(`/models/rides/${c.id}-${level}.glb?4`)).scene, partsOf(c)))));
   const total = (pick: (g: THREE.BufferGeometry) => number) => plain.reduce((a, g) => a + pick(g), 0), bed = (own: boolean) => { const m = new THREE.BatchedMesh(most, total((g) => g.attributes.position.count), total((g) => g.getIndex()?.count ?? 0), paintwork(own, lit)); m.sortObjects = false; m.frustumCulled = false; m.receiveShadow = true; scene.add(m); return m; };
   const cars = bed(true), shade = bed(false), shapeAt = plain.map((g) => cars.addGeometry(g)), shadeAt = plain.map((g) => shade.addGeometry(g)), slots: number[] = [];
   shade.renderOrder = 3;
