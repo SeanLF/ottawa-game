@@ -7,6 +7,7 @@ import type { Hit } from "../cursor";
 import { type Deck, deckAt } from "../decks";
 import type { Inside } from "../inside";
 import { beside } from "../landing";
+import { brush } from "./brush";
 import { around, type Box, clearOf, type Edges, offBoxes, offPosts, type Post, wallsNear } from "../room";
 import { world } from "../world";
 import { rumble } from "./feel";
@@ -23,7 +24,7 @@ interface More { lift?: number; face?: number; tilt?: number; seen?: boolean; th
 interface Ways { blocks: Map<string, Block>; land: Terrain; camera: THREE.PerspectiveCamera; mall: () => Inside | null; rides: () => Iterable<Box>; decks: readonly Deck[]; people: () => Iterable<{ x: number; y: number }>; walks: Promise<number[][]>; far: (x: number, y: number) => number | null; ready: (x: number, y: number) => boolean; fade: Fade }
 interface Left { x: number; y: number; eye: number; lift: number; face: number; look: number; tilt: number }
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const BESIDE = 45, SIGHT = 260, SAME = 80, LOFTY = 14, JUST = 12, PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, SINK = 14, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
+const BRANCHES = 7, BESIDE = 45, SIGHT = 260, SAME = 80, LOFTY = 14, JUST = 12, PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, SINK = 14, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
 export type Player = ReturnType<typeof player>;
 export const player = ({ blocks, land, camera, mall, rides, decks, people, walks, far, ready, fade }: Ways) => {
   const { at, height, solid, roof, above, posts, clearSpot } = land;
@@ -161,11 +162,15 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
     [me.x, me.y] = clearOf(walls, me.x, me.y, tall, room ? 0.42 : 0.7);
     if (ride) { const nose = rows[ride].long * 0.7, nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = clearOf(walls, nx, ny, tall, 0.5); me.x += cx - nx; me.y += cy - ny; }
     if (room) [me.x, me.y] = offPosts(room.posts(me.x, me.y, eye), me.x, me.y, 0.25);
-    else if (me.lift < 3.5) {
-      [me.x, me.y] = offPosts(stems, me.x, me.y);
-      if (me.lift < 1.6) [me.x, me.y] = offBoxes(boxes, me.x, me.y);
+    else if (me.lift < 1.6) [me.x, me.y] = offBoxes(boxes, me.x, me.y);
+    if (!room) {
+      yielding(x, y);
+      const past = brush(stems, { x: me.x, y: me.y, vx: m.vx, vy: m.vy, face: m.face }, dt);
+      hit = Math.max(hit, Math.hypot(m.vx - past.vx, m.vy - past.vy));
+      if (ride) { me.look += past.face - m.face; m.face = past.face; }
+      Object.assign(me, { x: past.x, y: past.y });
+      Object.assign(m, { vx: past.vx, vy: past.vy });
     }
-    if (!room) yielding(x, y);
     within = !room && me.lift < 3 && !trip && !left && solid(me.x, me.y) && roof(me.x, me.y) > me.lift ? within + dt : 0;
     if (within > STUCK) { within = 0; go(...clearSpot(me.x, me.y), true, { seen: true }); }
   };
@@ -276,7 +281,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
   const gathered = (dt: number, room: Inside | null): void => {
     if (counted !== decks.length) { counted = decks.length; sides.edges = railsOf(decks); }
     walls = room ? [room] : [...around(blocks, CELL, me.x, me.y), sides, mall()?.outer];
-    stems = room || me.lift > 3.5 ? [] : posts(me.x, me.y, 3 + Math.hypot(m.vx, m.vy) * dt);
+    stems = room || me.lift > 3.5 ? [] : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt);
     boxes = room || me.lift > 1.6 ? [] : [...rides()];
     folk = riding() ? [...people()] : [];
   };
@@ -324,7 +329,8 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
     zoom += (wanted - zoom) * (1 - Math.exp(-3.5 * dt));
     const top = (eye ?? 0) + EYES + me.lift + hop - low + (ride ? rows[ride].hover : 0), up3 = !ride && me.lift > LOW && Math.abs(me.lift - rest()) > 0.5, { camera: chosen } = world.get(), rush = trip?.rush, wide = rush ? run.full(rush) : 0, shot: Shot = left ? "photo" : rush ? "eyes" : chosen !== "shoulder" || room || up3 || mall()?.close(me.x, me.y) ? "eyes" : ride ?? "walk";
     const reaches = shot === "eyes" || shot === "photo" ? near : [me.x, me.x - Math.cos(me.look) * 4].flatMap((x, k) => wallsNear(walls, x, me.y - (k ? Math.sin(me.look) * 4 : 0), top));
-    view.step(dt, { x: me.x, y: me.y, z: top, look: me.look, tilt: me.tilt, lean: m.lean, speed: Math.hypot(m.vx, m.vy), shot, zoom: left ? zoom : null, wide }, { walls: reaches, ground: (x, y) => surface(x, y, top) });
+    view.step(dt, { x: me.x, y: me.y, z: top, look: me.look, tilt: me.tilt, lean: m.lean, speed: Math.hypot(m.vx, m.vy), shot, zoom: left ? zoom : null, wide }, { walls: reaches, ground: (x, y) => surface(x, y, top), posts: stems });
+    uni.uClear.value.set(me.x, top, -me.y, view.clear());
     uni.uMe.value.set(me.x, me.y, top);
     camera.updateMatrixWorld();
   };
