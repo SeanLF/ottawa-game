@@ -1,0 +1,74 @@
+import * as React from "react"
+import { Command as CommandPrimitive } from "cmdk"
+import { cn } from "cn"
+
+import { Sf } from "@/chrome/glyphs"
+
+function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
+  return (
+    <CommandPrimitive
+      data-slot="command"
+      className={cn("flex flex-col overflow-hidden rounded-lg bg-card text-popover-foreground", className)}
+      {...props}
+    />
+  )
+}
+
+function CommandInput({ className, children, ...props }: React.ComponentProps<typeof CommandPrimitive.Input>) {
+  return (
+    <label data-slot="command-input-wrapper" className="flex h-8 shrink-0 cursor-text items-center gap-1.5 pr-1.5 pl-2.25 touch:h-10">
+      <Sf name="magnifyingglass" className="size-4.5 text-muted-foreground" />
+      <CommandPrimitive.Input
+        data-slot="command-input"
+        className={cn("min-w-0 flex-1 bg-transparent text-sm outline-hidden select-text placeholder:text-muted-foreground touch:text-[16px]", className)}
+        {...props}
+      />
+      {children}
+    </label>
+  )
+}
+
+function CommandList({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) {
+  return (
+    <CommandPrimitive.List
+      data-slot="command-list"
+      className={cn("scroll-py-1 overflow-x-hidden overflow-y-auto border-t border-border p-1 outline-none", className)}
+      {...props}
+    />
+  )
+}
+
+function CommandEmpty({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Empty>) {
+  return (
+    <CommandPrimitive.Empty
+      data-slot="command-empty"
+      className={cn("px-2 py-1.5 text-sm text-muted-foreground", className)}
+      {...props}
+    />
+  )
+}
+
+function CommandItem({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Item>) {
+  return (
+    <CommandPrimitive.Item
+      data-slot="command-item"
+      className={cn(
+        "group/command-item flex h-8 cursor-pointer items-center gap-2.25 rounded-[7px] px-2 text-sm outline-hidden select-none data-selected:bg-ring data-selected:text-white touch:h-10.5",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="command-shortcut"
+      className={cn("ml-auto text-xs text-muted-foreground tabular-nums group-data-selected/command-item:text-white", className)}
+      {...props}
+    />
+  )
+}
+
+export { Command, CommandInput, CommandList, CommandEmpty, CommandItem, CommandShortcut }

@@ -99,6 +99,8 @@ export const cardsOf = (d: Drift) => {
   return m;
 };
 
+export const free = ({ geometry }: THREE.Mesh) => { for (const name of Object.keys(cardShape.attributes)) geometry.deleteAttribute(name); geometry.setIndex(null); geometry.dispose(); };
+
 let beds: Bed[] | null = null, asked = false;
 const build = async (scene: THREE.Scene) => {
   const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), pictures = new THREE.TextureLoader().setPath("/low/"), sheets = await Promise.all(LOW.map((k) => new THREE.ImageLoader().loadAsync(`/low/${k}-cards.webp`))), { width: w, height: h } = sheets[0], data = new Uint8Array(w * h * 4 * LOW.length), c = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true })!;

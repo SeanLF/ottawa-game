@@ -16,7 +16,8 @@ mat4 posed() { float f = uT * act.z + act.w, i = floor(f); return poseAt(act.x +
 const dress = <M extends THREE.Material>(material: M, bones: THREE.Texture, flat: boolean): M => {
   material.customProgramCacheKey = () => `folk${flat}`;
   material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uT: uni.uT, uBones: { value: bones }, uSun: { value: sunWay } });
+    s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\nploughed = 1.0;");
+    Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uBones: { value: bones }, uSun: { value: sunWay } });
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${skin}\nuniform vec3 uSun;`).replace("#include <beginnormal_vertex>", "mat4 pose = posed(); vec3 objectNormal = mat3(pose) * normal;")
       .replace("#include <begin_vertex>", `vec3 transformed = (pose * vec4(position, 1.0)).xyz;${flat ? "vec4 there = instanceMatrix * vec4(transformed, 1.0); float up = max(0.0, there.y - instanceMatrix[3].y); there.xz -= uSun.xz / uSun.y * up; there.y = instanceMatrix[3].y + 0.035; transformed = (inverse(instanceMatrix) * there).xyz;" : ""}`);
     if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");

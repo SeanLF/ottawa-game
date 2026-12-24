@@ -1,30 +1,7 @@
-export const padButtons = {
-  Gamepad_FaceButton_Bottom: 0, Gamepad_FaceButton_Right: 1, Gamepad_FaceButton_Left: 2, Gamepad_FaceButton_Top: 3,
-  Gamepad_LeftTriggerAxis: 6, Gamepad_RightTriggerAxis: 7, Gamepad_Special_Left: 8, Gamepad_Special_Right: 9,
-  Gamepad_LeftThumbstick: 10, Gamepad_DPad_Up: 12, Gamepad_DPad_Down: 13, Gamepad_DPad_Left: 14, Touchpad: 17,
-} as const;
-const padSticks = { Gamepad_Left2D: 0, Gamepad_Right2D: 2 } as const;
-export type PadKey = keyof typeof padButtons | keyof typeof padSticks;
-export type Action = "walk" | "look" | "rise" | "sink" | "hurry" | "use" | "choose" | "swap" | "map" | "home" | "closer" | "wider" | "search" | "stats" | "help" | "close";
-export interface Control { action: Action; is: "stick" | "hold" | "press"; says: string; keyboard: string[]; gamepad: PadKey[]; when?: "map"; hidden?: true }
-export const controls: Control[] = [
-  { action: "walk", is: "stick", says: "Walk", keyboard: ["KeyW:+y", "KeyA:-x", "KeyS:-y", "KeyD:+x"], gamepad: ["Gamepad_Left2D"] },
-  { action: "look", is: "stick", says: "Look around", keyboard: ["ArrowLeft:-x", "ArrowUp:+y", "ArrowDown:-y", "ArrowRight:+x"], gamepad: ["Gamepad_Right2D"] },
-  { action: "hurry", is: "hold", says: "Go faster", keyboard: ["ShiftLeft", "ShiftRight"], gamepad: ["Gamepad_LeftThumbstick", "Gamepad_FaceButton_Bottom"] },
-  { action: "rise", is: "hold", says: "Go up", keyboard: ["Space"], gamepad: ["Gamepad_RightTriggerAxis"] },
-  { action: "sink", is: "hold", says: "Go down", keyboard: ["KeyC"], gamepad: ["Gamepad_LeftTriggerAxis"] },
-  { action: "swap", is: "press", says: "Today or solarpunk", keyboard: ["KeyT"], gamepad: ["Gamepad_FaceButton_Top"] },
-  { action: "map", is: "press", says: "Large map", keyboard: ["KeyM"], gamepad: ["Gamepad_Special_Left", "Touchpad"] },
-  { action: "choose", is: "press", says: "Large map: go there", keyboard: [], gamepad: ["Gamepad_FaceButton_Bottom"], when: "map" },
-  { action: "home", is: "press", says: "Large map: back to me", keyboard: ["KeyB"], gamepad: ["Gamepad_FaceButton_Left"], when: "map" },
-  { action: "use", is: "press", says: "Use", keyboard: ["KeyE"], gamepad: ["Gamepad_FaceButton_Left"], hidden: true },
-  { action: "closer", is: "press", says: "Zoom the map in", keyboard: ["+", "="], gamepad: ["Gamepad_DPad_Up"] },
-  { action: "wider", is: "press", says: "Zoom the map out", keyboard: ["-"], gamepad: ["Gamepad_DPad_Down"] },
-  { action: "search", is: "press", says: "Search", keyboard: ["/"], gamepad: [] },
-  { action: "stats", is: "press", says: "Statistics", keyboard: ["F3", "KeyN"], gamepad: ["Gamepad_DPad_Left"] },
-  { action: "help", is: "press", says: "Controls", keyboard: ["KeyH", "F1", "?"], gamepad: ["Gamepad_Special_Right"] },
-  { action: "close", is: "press", says: "Close", keyboard: ["Escape"], gamepad: ["Gamepad_FaceButton_Right"] },
-];
+import { type Control, controlSets, type PadButton, padButtons, type PadKey, type PadStick, padSticks, type Remapping, remapping, resolve } from "./controls/resolve.ts";
+import raw from "./controls/sets.json" with { type: "json" };
+
+export type { Control, PadKey };
 export const mouse = [
   { symbol: "cursorarrow.click", says: "Go there", how: "Click" },
   { symbol: "cursorarrow.motionlines", says: "Look around", how: "Drag" },
@@ -37,57 +14,78 @@ export const touch: typeof mouse = [
   { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom the map", how: "Pinch on the map" },
 ];
 
-export type Source = "keyboard" | "pad";
+const LONG = 250, WAKE = 6, ROOM = "base", LAYERS = ["map", "sheet"];
+const sets = controlSets.parse(raw), known = new Set(Object.values(sets).flatMap((s) => s.controls.map((c) => c.action)));
+const own = (): Remapping => {
+  try {
+    const mine = remapping.parse(JSON.parse(localStorage.getItem("controls") ?? "{}"));
+    for (const layers of [[], ...LAYERS.map((l) => [l])]) resolve(sets, ROOM, layers, mine);
+    return mine;
+  } catch (e) { console.warn("saved keys do not fit, using the standard ones", e); return {}; }
+};
+const mine = own();
+export const layered = (...layers: string[]) => resolve(sets, ROOM, layers, mine);
+
+export type Device = "mouse" | "touch" | "pad";
 type Pair = [number, number];
-const held = new Set<string>(), down = new Set<PadKey>(), jobs = new Map<Action, () => void>(), heard = new Set<(s: Source) => void>();
-const lent = new Set<"sheet" | "map">();
-let source: Source = "keyboard", sticks: Record<keyof typeof padSticks, Pair> = { Gamepad_Left2D: [0, 0], Gamepad_Right2D: [0, 0] };
-const use = (s: Source) => { if (s !== source) { source = s; heard.forEach((f) => f(s)); } };
-const matches = (k: string, e: KeyboardEvent) => k.length === 1 ? e.key === k : e.code === k;
-const fits = (c: Control) => !c.when || lent.has(c.when);
-const by = (action: Action) => { const c = controls.find((one) => one.action === action); if (!c) throw new Error(`no control ${action}`); return c; };
+const down = new Set<PadKey>(), counts = new Map<string, number>(), jobs = new Map<string, () => unknown>(), heard = new Set<() => void>();
+let device: Device = matchMedia("(hover: none)").matches ? "touch" : "mouse", from: Pair | null = null, layers: string[] = [], active = layered(), sticks: Record<PadStick, Pair> = { Gamepad_Left2D: [0, 0], Gamepad_Right2D: [0, 0] };
+const tell = () => heard.forEach((f) => f());
+const use = (d: Device) => { from = null; if (d !== device) { device = d; tell(); } };
+const press = (key: string, fits: (c: Control) => boolean) => {
+  const c = active.find((one) => one.is === "press" && fits(one)), job = c && jobs.get(c.action);
+  counts.set(key, performance.now() + (job && job() !== false ? LONG : 0));
+  return c;
+};
+const counting = (key: string) => (counts.get(key) ?? Infinity) <= performance.now();
 addEventListener("keydown", (e) => {
-  use("keyboard");
-  held.add(e.code);
+  use("mouse");
   if (e.code === "Space") e.preventDefault();
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-  const c = controls.find((one) => one.is === "press" && fits(one) && one.keyboard.some((k) => matches(k, e)));
-  if (c && (c.action === "search" || /^F\d/.test(e.code))) e.preventDefault();
-  if (c) jobs.get(c.action)?.();
+  const c = press(e.code, (one) => one.keyboard.some((k) => k.length === 1 ? e.key === k : e.code === k));
+  if (c && (e.key === "/" || /^F\d/.test(e.code))) e.preventDefault();
 });
-addEventListener("keyup", (e) => held.delete(e.code));
-addEventListener("blur", () => held.clear());
-addEventListener("pointerdown", () => use("keyboard"), true);
+addEventListener("keyup", (e) => counts.delete(e.code));
+addEventListener("blur", () => counts.clear());
+addEventListener("pointerdown", (e) => use(e.pointerType === "mouse" ? "mouse" : "touch"), true);
+addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse" || device === "mouse") return;
+  from ??= [e.clientX, e.clientY];
+  if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > WAKE) use("mouse");
+}, true);
 
-const keys = (action: Action): Pair => {
-  const v = { x: 0, y: 0 };
-  for (const k of by(action).keyboard) { const [code, way] = k.split(":"); if (held.has(code)) v[way[1] as "x" | "y"] = way[0] === "-" ? -1 : 1; }
-  return [v.x, v.y];
-};
 const soft = (v: number) => Math.abs(v) > 0.15 ? v : 0, clip = (v: number) => Math.max(-1, Math.min(1, v));
-const stick = (action: "walk" | "look"): Pair => {
-  const [x, y] = keys(action), pad = by(action).gamepad.map((k) => sticks[k as keyof typeof padSticks]);
-  return [clip(x + pad.reduce((s, p) => s + p[0], 0)), clip(y + pad.reduce((s, p) => s + p[1], 0))];
+const stick = (action: string): Pair => {
+  const c = active.find((one) => one.action === action), sum = { x: 0, y: 0 };
+  for (const k of c?.keyboard ?? []) { const [code, way] = k.split(":"); if (counting(code)) sum[way[1] as "x" | "y"] += way[0] === "-" ? -1 : 1; }
+  for (const k of c?.gamepad ?? []) { const [x, y] = sticks[k as PadStick]; sum.x += x; sum.y += y; }
+  return [clip(sum.x), clip(sum.y)];
 };
 export const input = {
-  get source() { return source; },
+  device: () => device,
+  get active(): readonly Control[] { return active; },
   get down(): ReadonlySet<PadKey> { return down; },
-  get left(): Pair { return sticks.Gamepad_Left2D; },
-  on: (action: Action, job: () => void) => { jobs.set(action, job); },
-  heard: (f: (s: Source) => void) => { heard.add(f); },
-  lend: (to: "sheet" | "map", on: boolean) => { if (on) lent.add(to); else lent.delete(to); },
+  get pan(): Pair { return stick("pan"); },
+  on: (action: string, job: () => unknown) => { if (!known.has(action)) throw new Error(`no control ${action}`); jobs.set(action, job); },
+  heard: (f: () => void) => { heard.add(f); },
+  layer: (name: string, on: boolean) => {
+    if (layers.includes(name) === on) return;
+    layers = on ? [...layers, name] : layers.filter((l) => l !== name);
+    active = layered(...layers);
+    tell();
+  },
   read: (still: boolean) => {
-    const pad = still ? null : navigator.getGamepads().find((p) => p), was = new Set(down), level = (k: PadKey) => k in padButtons ? pad?.buttons[padButtons[k as keyof typeof padButtons]]?.value ?? 0 : 0;
+    const pad = still ? null : navigator.getGamepads().find((p) => p), was = new Set(down), level = (k: PadKey) => k in padButtons ? pad?.buttons[padButtons[k as PadButton]]?.value ?? 0 : 0;
     down.clear();
-    for (const [k, at] of Object.entries(padSticks) as [keyof typeof padSticks, number][]) {
+    for (const [k, at] of Object.entries(padSticks) as [PadStick, number][]) {
       sticks[k] = [soft(pad?.axes[at] ?? 0), -soft(pad?.axes[at + 1] ?? 0)];
       if (sticks[k][0] || sticks[k][1]) down.add(k);
     }
-    for (const k of Object.keys(padButtons) as PadKey[]) if (level(k) > 0.3) down.add(k);
+    for (const k of Object.keys(padButtons) as PadButton[]) if (level(k) > 0.3) down.add(k);
     if (down.size) use("pad");
-    for (const c of controls) if (c.is === "press" && fits(c) && c.gamepad.some((k) => down.has(k) && !was.has(k)) && (!lent.has("sheet") || c.action === "help" || c.action === "close")) jobs.get(c.action)?.();
-    const hold = (action: Action) => { const c = by(action); return Math.max(c.keyboard.some((k) => held.has(k)) ? 1 : 0, ...c.gamepad.map(level)); };
-    if (lent.has("sheet")) return { walk: [0, 0] as Pair, look: [0, 0] as Pair, up: 0, hurry: false };
-    return { walk: lent.has("map") && source === "pad" ? [0, 0] as Pair : stick("walk"), look: stick("look"), up: hold("rise") - hold("sink"), hurry: hold("hurry") > 0.3 };
+    for (const k of was) if (!down.has(k)) counts.delete(k);
+    for (const k of down) if (!was.has(k)) press(k, (c) => c.gamepad.includes(k));
+    const hold = (action: string) => { const c = active.find((one) => one.action === action); return Math.max(0, ...(c?.keyboard ?? []).map((k) => Number(counting(k))), ...(c?.gamepad ?? []).map((k) => counting(k) ? level(k) : 0)); };
+    return { walk: stick("walk"), look: stick("look"), up: hold("rise") - hold("sink"), hurry: hold("hurry") > 0.3 };
   },
 };

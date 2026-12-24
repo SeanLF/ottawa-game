@@ -20,7 +20,7 @@ const recipes: Record<Kind, Recipe> = {
   oak: {
     preset: "Oak Medium", bark: "oak", cards: 200, big: 1.14,
     twig: { file: `${assets}/leaves/oak_color.png` },
-    edit: ({ branch, leaves }) => { Object.assign(branch, { children: levels(9, 6, 3), angle: after(66, 52, 42), start: after(0.5, 0.15, 0), length: levels(22, 20, 10, 6), gnarliness: levels(0.05, 0.18, 0.16, 0.09) }); branch.force.strength = 0.012; branch.segments[0] = 10; Object.assign(leaves, { count: 10, size: 3.2, sizeVariance: 0.4 }); },
+    edit: ({ branch, leaves }) => { Object.assign(branch, { children: levels(9, 6, 3), angle: after(60, 46, 42), start: after(0.5, 0.2, 0), length: levels(22, 19, 9, 6), gnarliness: levels(0.05, 0.1, 0.12, 0.09) }); branch.force.strength = 0.02; branch.segments[0] = 10; Object.assign(leaves, { count: 10, size: 3.2, sizeVariance: 0.4 }); },
   },
   linden: {
     preset: "Ash Medium", bark: "willow", cards: 190, big: 1.10,
@@ -142,7 +142,7 @@ const shapeOf = (leaves: THREE.BufferGeometry): { shape: Shape; middle: THREE.Ve
   const middle = new THREE.Vector3(0, high / 2, 0), v = new THREE.Vector3();
   for (let k = 0; k < at.count; k += 1) { v.fromBufferAttribute(at, k); far.push(Math.hypot(v.x, v.z)); low.push(v.y); ball = Math.max(ball, v.distanceTo(middle)); }
   for (const l of [far, low]) l.sort((a, b) => a - b);
-  return { shape: { high: 1, wide: far[Math.floor(far.length * 0.93)] / high, ball: ball / high, low: low[Math.floor(low.length * 0.04)] / high }, middle, scale: 1 / high };
+  return { shape: { high: 1, wide: far[Math.floor(far.length * 0.93)] / high, ball: ball / high, low: low[Math.floor(low.length * 0.015)] / high }, middle, scale: 1 / high };
 };
 
 const N = 28;

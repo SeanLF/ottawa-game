@@ -2,11 +2,11 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CELL, HALF, patch, uni } from "../core";
-import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world } from "./common";
+import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
 import { FRAMES, KINDS, type Kind, type Shape } from "./kinds";
 import { underfoot, type Drift } from "./low";
 
-const NEAR = [30, 32, 34], FAR = [96, 100, 104], CAST = 60, CLEAR = 2.7;
+const NEAR = [30, 32, 34], FAR = [96, 100, 104], CAST = 60, CLEAR = 2.7, SPRUCE = KINDS.indexOf("spruce");
 const BARK: Record<Kind, string> = { maple: "oak", oak: "oak", linden: "willow", locust: "willow", elm: "oak", birch: "birch", spruce: "pine", willow: "willow", bloom: "willow" };
 const shapes = new Map<Kind, Shape>();
 export interface Grove { rows: Float32Array; type: Uint8Array; count: number; x: number; y: number; z: number; low: Drift | null }
@@ -47,7 +47,7 @@ attribute vec3 color; varying float vOpen;
 const stand = `
 float code = floor(kind.z + 0.001), rise = max(0.0, kind.z - code) * 4.0, dreamOnly = mod(code, 2.0), have = mix(1.0, dreamAt(tree.xy), dreamOnly), t0 = clamp((uT - kind.w - distance(tree.xy, uMe.xy) * 0.0025 - 0.5) / 1.6, 0.0, 1.0); have *= 1.0 - pow(1.0 - t0, 3.0);
 vType = floor(code * 0.5 + 0.01); vTone = hash2(tree.xy); vWarm = hash2(tree.yx + 17.0); float high = tree.w, cs = cos(kind.y), sn = sin(kind.y); vec3 size3 = vec3(kind.x, high, kind.x);
-vFar = distance(vec3(tree.x, tree.y, tree.z + high * 0.5), uMe);
+vFar = distance(vec3(tree.x, tree.y, tree.z + high * 0.5), uMe); if (uSeason.w > 0.5 && vFar > 36.0 && !(vType > 5.5 && vType < 6.5)) vFar = 36.0 + (vFar - 36.0) * 8.0;
 vGone = vType > 5.5 && vType < 6.5 ? 0.0 : clamp(uSeason.w * 1.51 - vTone * 0.5, 0.0, 1.0) * (vType > 0.5 && vType < 1.5 ? 0.82 : 1.0);
 float lean = (sin(uT * 0.8 + tree.x * 0.11 + tree.y * 0.07) + 0.5 * sin(uT * 1.9 + tree.x * 0.3)) * 0.006 * high;`;
 const body = `${stand}
@@ -102,8 +102,8 @@ vec3 dye(vec3 c) {
   float l = dot(c, vec3(0.3, 0.6, 0.1)); vec3 base = vType < 0.5 ? vec3(0.80, 0.82, 0.95) : vType < 1.5 ? vec3(0.98, 0.95, 0.80) : vType < 2.5 ? vec3(1.10, 1.02, 0.95) : vType < 3.5 ? vec3(0.95, 1.0, 0.80) : vType < 4.5 ? vec3(1.0, 0.95, 0.72) : vType < 5.5 ? vec3(0.78, 0.86, 0.72) : vType < 6.5 ? vec3(0.62, 0.78, 0.92) : vType < 7.5 ? vec3(0.80, 0.98, 0.95) : vec3(1.0, 1.0, 1.0);
   bool ever = vType > 5.5 && vType < 6.5; float petal = vType > 7.5 ? smoothstep(0.24, 0.5, c.b) : 0.0;
   c = mix(vec3(l), c, 0.74) * base * mix(vec3(0.74, 0.86, 0.80), vec3(1.16, 1.06, 0.84), vTone);
-  c = mix(c, l * (ever ? vec3(0.95, 1.25, 0.72) : vec3(1.25, 1.55, 0.42)), uSeason.z * (ever ? 0.3 : 0.7));
-  if (petal > 0.0) c = mix(mix(c, vec3(0.13, 0.20, 0.06), petal), mix(vec3(0.95, 0.90, 0.86), vec3(0.95, 0.52, 0.64), step(0.45, vWarm)) * (0.55 + 0.45 * petal), petal * uSeason.z);
+  c = mix(c, l * (ever ? vec3(0.95, 1.25, 0.72) : vec3(1.4, 1.8, 0.5)), uSeason.z * (ever ? 0.3 : 0.7));
+  if (vType > 7.5) c = mix(mix(c, vec3(0.13, 0.20, 0.06), petal), mix(vec3(0.90, 0.84, 0.80), vec3(0.88, 0.46, 0.58), step(0.45, vWarm)) * (0.42 + 2.4 * l), uSeason.z * max(petal, 0.72));
   float late = vType > 6.5 && vType < 7.5 ? 0.35 : vType > 0.5 && vType < 1.5 ? 0.12 : 0.0, turned = ever ? 0.0 : clamp((uSeason.y * 1.62 - vTone * 0.5 - late) * 1.0, 0.0, 1.0);
   vec3 fall = vType < 0.5 ? (vWarm < 0.42 ? vec3(1.70, 0.34, 0.17) : vWarm < 0.82 ? vec3(1.95, 0.86, 0.24) : vec3(1.85, 1.32, 0.32)) : vType < 1.5 ? mix(vec3(1.45, 0.62, 0.28), vec3(1.35, 0.85, 0.42), vWarm) : vType < 2.5 ? vec3(1.75, 1.40, 0.34) : vType < 3.5 ? vec3(1.95, 1.50, 0.28) : vType < 4.5 ? vec3(1.70, 1.28, 0.34) : vType < 5.5 ? vec3(2.05, 1.62, 0.28) : vType < 7.5 ? vec3(1.45, 1.45, 0.42) : (vWarm < 0.5 ? vec3(1.9, 0.62, 0.26) : vec3(1.9, 1.15, 0.30));
   c = mix(c, l * fall * mix(0.85, 1.12, vTone), turned);
@@ -129,7 +129,7 @@ const build = async (scene: THREE.Scene): Promise<Beds> => {
   const sizes = await (await fetch("/trees/shapes.json")).json() as Record<Kind, Shape>, gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [page, way, twigs] = await Promise.all([stack("page", true), stack("way", false, "winter"), picture("twigs.webp", false)]);
   const near: Bed[] = [], middle: Bed[] = [], shade: Bed[] = [], hidden = (map: THREE.Texture | null, alphaTest: number) => new THREE.MeshBasicMaterial({ map, alphaTest, side: THREE.DoubleSide, colorWrite: false, depthWrite: false });
-  const soft = (side: string) => ({ map_fragment: `vec2 tx = vMapUv * 512.0, ddx = dFdx(tx), ddy = dFdy(tx); diffuseColor.a *= 1.0 + 0.28 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy)))); if (vGone > 0.5) diffuseColor.a = 1.5 * textureGrad(twigs, vec2(vMapUv.x * 0.5 + ${side}, vMapUv.y), ddx / vec2(1024.0, 512.0), ddy / vec2(1024.0, 512.0)).r;` }), stick = { ...world, twigs: { value: twigs } };
+  const soft = (side: string) => ({ map_fragment: `vec2 tx = vMapUv * 512.0, ddx = dFdx(tx), ddy = dFdy(tx); diffuseColor.a *= 1.0 + 0.28 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy)))); if (vGone > 0.5) diffuseColor.a = ${side === "0.0" ? "1.35" : "(1.5 + 0.4 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy)))))"} * textureGrad(twigs, vec2(vMapUv.x * 0.5 + ${side}, vMapUv.y), ddx / vec2(1024.0, 512.0), ddy / vec2(1024.0, 512.0)).r;` }), stick = { ...world, twigs: { value: twigs } };
   await Promise.all(KINDS.map(async (kind, n) => {
     shapes.set(kind, sizes[kind]);
     const [thing, leaf, clump, bark, rough] = await Promise.all([gltf.loadAsync(`/trees/${kind}.glb`), picture(`${kind}-leaf.webp`, true), picture(`${kind}-clump.webp`, true), picture(`bark-${BARK[kind]}-color.webp`, true), picture(`bark-${BARK[kind]}-normal.webp`, false)]), part = (name: string) => plain(thing.scene.getObjectByName(name) as THREE.Mesh);
@@ -168,7 +168,7 @@ export const forest = (scene: THREE.Scene, camera: THREE.PerspectiveCamera, grov
   const all = [...groves];
   underfoot(scene, view, all.map((g) => g.low));
   if (!beds) return;
-  const { near, middle, far, shade, shadeFar } = beds, eye = uni.uMe.value, sizes = KINDS.map((k) => shapes.get(k)!), low = eye.z;
+  const { near, middle, far, shade, shadeFar } = beds, eye = uni.uMe.value, sizes = KINDS.map((k) => shapes.get(k)!), low = eye.z, bare = year.value.w > 0.5;
   for (const b of [...near, ...middle, ...shade, far, shadeFar]) b.count = 0;
   close.length = 0;
   for (const g of all) {
@@ -180,7 +180,7 @@ export const forest = (scene: THREE.Scene, camera: THREE.PerspectiveCamera, grov
     for (let k = 0; k < g.count; k += 1) {
       const s = k * ROW, x = rows[s], y = rows[s + 1], high = rows[s + 3];
       if (Math.floor(rows[s + 6]) % 2 === 1 && !dreamAt(x, y)) continue;
-      const kind = type[k], d = Math.hypot(x - eye.x, y - eye.y, rows[s + 2] + high * 0.5 - low), wide = Math.min(high * 1.3, Math.max(high / 1.3, rows[s + 4] / sizes[kind].wide)), base = sizes[kind].low, lift = rows[s + 6] % 1 && base > 0.12 ? Math.min(3.6, high * 0.34, Math.max(0, (CLEAR - base * high) / (1 - base))) : 0;
+      const kind = type[k], away = Math.hypot(x - eye.x, y - eye.y, rows[s + 2] + high * 0.5 - low), d = bare && kind !== SPRUCE && away > 36 ? 36 + (away - 36) * 8 : away, wide = Math.min(high * 1.3, Math.max(high / 1.3, rows[s + 4] / sizes[kind].wide)), base = sizes[kind].low, lift = rows[s + 6] % 1 && base > 0.12 ? Math.min(3.6, high * 0.34, Math.max(0, (CLEAR - base * high) / (1 - base))) : 0;
       if (seen) {
         ball.center.set(x, rows[s + 2] + high * 0.5, -y);
         ball.radius = high * 0.95;
@@ -190,7 +190,7 @@ export const forest = (scene: THREE.Scene, camera: THREE.PerspectiveCamera, grov
           if (d > FAR[0]) far.add(rows, k, wide);
         }
       }
-      if (dark && Math.hypot(x - shadow.x, y - shadow.y) < shadow.r + 14) { if (d < CAST) shade[kind].add(rows, k, wide, lift); else shadeFar.add(rows, k, wide); }
+      if (dark && Math.hypot(x - shadow.x, y - shadow.y) < shadow.r + 14) { if (away < CAST && d < 300) shade[kind].add(rows, k, wide, lift); else shadeFar.add(rows, k, wide); }
     }
   }
   for (const c of close.sort((a, b) => a.d - b.d)) near[c.kind].add(c.rows, c.k, c.wide, c.lift);
