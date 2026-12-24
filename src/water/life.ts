@@ -14,7 +14,7 @@ interface Afloat { ride: Ride; what: number; pace: number; crew: { kind: number;
 const chance = lots(4177), between = ([a, b]: number[]) => a + (b - a) * chance();
 export const openIce = (snow: number) => snow >= rules.skating;
 export const wanted = (metres: number, every: number, most: number) => Math.min(most, Math.round(metres / every));
-export const life = async (scene: THREE.Scene, world: { snow: () => number; month: () => number}) => {
+export const waterside = async (scene: THREE.Scene, world: { snow: () => number; month: () => number}) => {
   const folk = await company(scene), { list } = folk, fleet = rules.kinds.map((k) => boat(k.name, rules.room)), skaters: Skater[] = [], afloat: Afloat[] = [];
   for (const m of fleet) scene.add(m);
   const pose = (kind: number, name: string, fast = 1) => { const [first, count, fps] = list[kind].acts[name]; return [first, count, fps * fast, chance() * count]; };
