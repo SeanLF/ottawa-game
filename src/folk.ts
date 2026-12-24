@@ -109,7 +109,8 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   };
   let goods: Props | null = null, pack: Dogs | null = null;
   if (!own) dogs(scene).then((d) => { pack = d; }, (e) => { console.warn("no dogs", String(e)); });
-  props(scene).then((g) => { goods = g; }, (e) => { console.warn("empty hands", String(e)); });
+  const hands = props(scene).then((g) => { goods = g; }, (e) => { console.warn("empty hands", String(e)); });
+  if (own) await hands;
   const settle = (p: { x: number; y: number; z: number }, dt: number) => { const ground = world.height(p.x, p.y), deck = world.deck(p.x, p.y), z = deck !== null && (ground === null || p.z > deck - 2.4) ? deck : ground; if (z !== null) p.z += (z - p.z) * Math.min(1, dt * 10); };
   const palm = new THREE.Vector3(), root = new THREE.Matrix4(), held = new THREE.Matrix4(), turn = new THREE.Quaternion(), tilt = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), size = new THREE.Vector3(), at = new THREE.Vector3(), hand = new THREE.Vector3(), collar = new THREE.Vector3(), ahead = new THREE.Vector3(0, 0, 1), tint = Object.fromEntries(Object.entries(COLOURS).map(([k, l]) => [k, l.map((c) => new THREE.Color(c))]));
   const heel = (p: Person, part: Part, dt: number) => {

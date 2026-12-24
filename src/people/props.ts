@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me, sunWay } from "../core";
+import { me, sunWay, uni } from "../core";
 import { LAID } from "./bones.glsl";
 import { shadow } from "./shadow";
 
@@ -20,7 +20,7 @@ ${flat ? `float floorAt = own.x; ${LAID}` : ""}`);
   };
   return material;
 };
-export const props = async (scene: THREE.Scene) => {
+const made = async (scene: THREE.Scene) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const load = async (id: Prop, level: string) => {
     const { scene: root } = await loader.loadAsync(`/models/folk/prop-${id}-${level}.glb`), out = new THREE.BufferGeometry();
@@ -38,9 +38,10 @@ export const props = async (scene: THREE.Scene) => {
     return mesh;
   };
   const kinds = Object.fromEntries(await Promise.all(PROPS.map(async (id) => { const [near, far] = await Promise.all([load(id, "near"), load(id, "far")]); return [id, { near: many(near, cloth), far: many(far, cloth), shade: many(far, dark) }]; }))) as Record<Prop, Record<"near" | "far" | "shade", THREE.InstancedMesh>>;
+  let drawn = -1;
   const all = Object.values(kinds).flatMap((k) => Object.values(k)), add = (mesh: THREE.InstancedMesh, at: THREE.Matrix4, a: number, b: number, c: number, d: number) => { if (mesh.count >= ROOM) return; const { own } = mesh.geometry.attributes; mesh.setMatrixAt(mesh.count, at); own.setXYZW(mesh.count, a, b, c, d); mesh.count += 1; mesh.visible = true; own.needsUpdate = true; mesh.instanceMatrix.needsUpdate = true; };
   return {
-    begin: () => { for (const m of all) { m.count = 0; m.visible = false; } },
+    begin: () => { if (drawn === uni.uT.value) return; drawn = uni.uT.value; for (const m of all) { m.count = 0; m.visible = false; } },
     put: (kind: Prop, at: THREE.Matrix4, floor: number, { r, g, b }: THREE.Color, rolled = 0) => {
       const e = at.elements, ex = e[12] - me.x, ey = -e[14] - me.y, far = Math.hypot(ex, ey), { near, far: away, shade } = kinds[kind];
       if (far > 6 && ex * Math.cos(me.look) + ey * Math.sin(me.look) < 0.25 * far) return;
@@ -49,4 +50,6 @@ export const props = async (scene: THREE.Scene) => {
     },
   };
 };
-export type Props = Awaited<ReturnType<typeof props>>;
+export type Props = Awaited<ReturnType<typeof made>>;
+const known = new WeakMap<THREE.Scene, Promise<Props>>();
+export const props = (scene: THREE.Scene): Promise<Props> => { const own = known.get(scene) ?? made(scene); known.set(scene, own); return own; };
