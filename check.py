@@ -4,7 +4,7 @@ from scipy.ndimage import gaussian_filter1d,distance_transform_edt
 from land import CELL,CHUNK,HERE,PAD,heights,world
 from scipy.spatial import cKDTree
 import bridges,soil,water
-THICK,PARAPET,FALL,STEP,REACH=1.15,1.6,2.4,.2,25.
+THICK,PARAPET,FALL,STEP,REACH,HEAD=1.15,1.6,2.4,.2,25.,2.1
 DRAWN=(0,1,2,3,6,7,11); TALL={0:8.,7:2.6}; HEDGE=(5,6); BOTH,DREAM,TODAY=0,1,2
 SHRUB=np.dtype([("x","<u2"),("y","<u2"),("high","u1"),("wide","u1"),("deep","u1"),("turn","u1"),("kind","u1")])
 f4=lambda s,n: np.frombuffer(base64.b64decode(s or ""),"<f4").reshape(-1,n)
@@ -136,7 +136,7 @@ def crossing(c,line,up,off,which,rule,step=.1):
             for i in order: now=z[i]=k[i] if not np.isnan(k[i]) and (now is None or np.isnan(g[i]) or now>k[i]-FALL) else g[i]
             return z
         both=[walk(range(len(p))),walk(range(len(p)-1,-1,-1))]
-    else: flag=up[np.minimum(np.searchsorted(far,d),len(up)-1)]>0; both=[np.where(flag&~np.isnan(k),k,g)]
+    else: flag=up[np.minimum(np.searchsorted(far,d),len(up)-1)]>0; both=[np.where(~np.isnan(k)&(flag|(k-g<HEAD)),k,g)]
     worst=None
     for z in both:
         gap=2; jump=abs(z[gap:]-z[:-gap]); hit=(c.pick(c.solid,p,1)==0)&(np.hypot(*(p-smooth).T)<abs(off)+.1); jump=np.where(hit[gap:]&hit[:-gap],jump,0); i=int(np.nanargmax(jump)) if np.isfinite(jump).any() else 0
