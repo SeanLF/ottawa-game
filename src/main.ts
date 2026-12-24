@@ -5,7 +5,7 @@ import { bar, beam, deckAt, decks, finish, house, quad, roofMaterial, shell, spa
 import { chrome } from "./chrome";
 import { landmarks } from "./landmarks";
 import { showFronts } from "./design/fronts";
-import { plants, showPlants } from "./plants";
+import { forest, plants, showPlants } from "./plants";
 import { sky } from "./sky";
 import { stats } from "./stats";
 import { showStreet, street as furnish } from "./street";
@@ -111,7 +111,7 @@ const plant = async (i, j) => {
   maskMap.flipY = false;
   maskMap.needsUpdate = true;
   tile.group.add(mesh(ga, gi, {}, groundMaterial(tile, maskMap, driveMap), null, false));
-  plants(tile, T, floats(d.bush ?? ""), born, G[0]);
+  plants(tile, T, floats(d.bush ?? ""), born, G[0], maskMap.image, floats(d.sort ?? ""));
   furnish(tile, floats(d.things ?? ""), floats(d.paths ?? ""), (x, y) => {
     const u = THREE.MathUtils.clamp((x - x0) / 2, 0, n - 1.001), v = THREE.MathUtils.clamp((y - y0) / 2, 0, n - 1.001), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * n + a;
     return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + n] * (1 - p) + G[o + n + 1] * p) * q;
@@ -328,6 +328,7 @@ renderer.setAnimationLoop((now) => {
       else { showPlants(t, far); showStreet(t, me.x, me.y); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
     }
   }
+  forest(scene, camera, [...tiles.values()].map((t) => t.grove), { x: me.x + c * size * 0.55, y: me.y + s * size * 0.55, r: size * 1.42 });
   renderer.render(scene, camera);
   nerd.end();
   clock += dt;
