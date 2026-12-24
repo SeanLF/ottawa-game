@@ -1,10 +1,10 @@
-const MATTE = 0, METAL = 2, WOOD = 3, GLOW = 5, LEAF = 9, FALLING = 9.25, GLASS = 10;
-const LARCH = [0.44, 0.27, 0.13], DARK = [0.24, 0.14, 0.08], PALE = [0.52, 0.38, 0.22], SOIL = [0.05, 0.034, 0.024];
+export const MATTE = 0, METAL = 2, WOOD = 3, GLOW = 5, LEAF = 9, FALLING = 9.25, GLASS = 10;
+export const LARCH = [0.44, 0.27, 0.13], DARK = [0.24, 0.14, 0.08], PALE = [0.52, 0.38, 0.22], SOIL = [0.05, 0.034, 0.024];
 const GREENS = [[0.10, 0.21, 0.05], [0.16, 0.28, 0.07], [0.07, 0.16, 0.06], [0.24, 0.32, 0.10]], BLOOMS = [[0.72, 0.42, 0.05], [0.58, 0.10, 0.09], [0.66, 0.60, 0.50], [0.36, 0.12, 0.34], [0.70, 0.24, 0.12]];
-const dice = (seed) => { let s = seed; return () => (s = (s * 16807 + 11) % 2147483647) / 2147483647; };
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], less = (a, b) => a.map((v, k) => v - b[k]), unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, tint = (c, k) => c.map((v) => v * k);
+export const dice = (seed) => { let s = seed; return () => (s = (s * 16807 + 11) % 2147483647) / 2147483647; };
+export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], less = (a, b) => a.map((v, k) => v - b[k]), unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, tint = (c, k) => c.map((v) => v * k);
 
-class Form {
+export class Form {
   at = []; up = []; tone = []; index = [];
   face(points, colour, look, normal = unit(cross(less(points[1], points[0]), less(points.at(-1), points[0])))) {
     const o = this.at.length / 3;
@@ -28,12 +28,12 @@ class Form {
     for (let k = 0; k < many; k += 1) { const a = roll() * Math.PI * 2, h = roll() * 2 - 1, r = Math.sqrt(1 - h * h), out = [Math.cos(a) * r, h, Math.sin(a) * r], deep = 0.62 + 0.38 * Math.sqrt(roll()); this.leaf(roll, [x + out[0] * rx * deep, y + out[1] * ry * deep, z + out[2] * rz * deep], out, size * (0.8 + roll() * 0.5), tint(colours[Math.floor(roll() * colours.length)], 0.62 + 0.42 * (h * 0.5 + 0.5)), look); }
   }
 }
-const crate = (f, w, d, h, boards, colour = LARCH) => {
+export const crate = (f, w, d, h, boards, colour = LARCH) => {
   for (const s of [-1, 1]) for (let k = 0; k < boards; k += 1) { const y0 = (h * k) / boards + 0.005, y1 = (h * (k + 1)) / boards - 0.005; f.box([-w / 2, y0, s * d / 2 - 0.02], [w / 2, y1, s * d / 2 + 0.02], tint(colour, 0.9 + 0.2 * (k % 2)), WOOD, "b"); f.box([s * w / 2 - 0.02, y0, -d / 2], [s * w / 2 + 0.02, y1, d / 2], tint(colour, 0.95 - 0.15 * (k % 2)), WOOD, "b"); }
   f.face([[-w / 2, h - 0.06, d / 2], [w / 2, h - 0.06, d / 2], [w / 2, h - 0.06, -d / 2], [-w / 2, h - 0.06, -d / 2]], SOIL, MATTE);
 };
 const gable = (f, w, d, wall, ridge, over, colour, look, thick = 0.09) => { for (const s of [-1, 1]) { const run = d / 2, out = over * s, y = (z) => ridge - ((ridge - wall) * Math.abs(z)) / run, z1 = run * s + out, p = [[-w / 2 - over, ridge, 0], [w / 2 + over, ridge, 0], [w / 2 + over, y(z1), z1], [-w / 2 - over, y(z1), z1]], q = p.map(([a, b, c]) => [a, b - thick, c]); f.face(s > 0 ? [p[3], p[2], p[1], p[0]] : p, colour, look); f.face(s > 0 ? q : [...q].reverse(), PALE, WOOD); f.face([q[3], q[2], p[2], p[3]], LARCH, WOOD); for (const [a, b] of [[0, 3], [2, 1]]) f.face([q[a], q[b], p[b], p[a]], LARCH, WOOD); } };
-const pick = (level, close, near, far) => ({ close, near, far })[level];
+export const pick = (level, close, near, far) => ({ close, near, far })[level];
 
 export const made = {
   roof_border: (level) => {
