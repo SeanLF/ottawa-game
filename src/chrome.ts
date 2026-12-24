@@ -1,38 +1,64 @@
-import { Map as Chart, Marker } from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
 import "./chrome.css";
-import { northOffset, toLngLat, toLocal } from "./frame";
+import { northOffset } from "./frame";
+import { miniMap } from "./chrome/map";
+import { need } from "./chrome/need";
+import type { Paints } from "./chrome/photos";
+import { type Deck, deckName, english, type Road } from "./chrome/places";
+import { travel } from "./chrome/travel";
 
 export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number }
 export interface World {
   me: Me; still: boolean;
-  tiles: Map<string, { i: number; j: number }>; busy: Map<string, unknown>; paints: Map<string, unknown>;
+  tiles: Map<string, { i: number; j: number }>; busy: Map<string, unknown>; paints: Paints; decks: Deck[];
   go(x: number, y: number, land?: boolean): void; clearSpot(x: number, y: number): [number, number]; turn(): void;
-  tour(): { x: number; y: number } | null; speed(): number; street(): string;
+  tour(): { x: number; y: number } | null; speed(): number; street(): string; roads(): Road[];
 }
-const need = <T extends Element>(q: string) => { const e = document.querySelector<T>(q); if (!e) throw new Error(`no ${q}`); return e; };
+const winds = ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"];
 export const chrome = (world: World) => {
-  const { me } = world, frame = need<HTMLElement>("#map"), swap = need<HTMLButtonElement>("#swap"), where = need<HTMLElement>("#where"), pin = document.createElement("div");
-  pin.className = "pin";
-  pin.innerHTML = '<svg viewBox="-60 -60 120 120" aria-hidden="true"><path class="cone" d="M0 0 L-26 -52 A58 58 0 0 1 26 -52 Z"/><circle r="9"/></svg>';
-  const map = new Chart({ container: "chart", style: "https://tiles.openfreemap.org/styles/liberty", center: toLngLat(me.x, me.y), zoom: 15, attributionControl: false, dragRotate: false, pitchWithRotate: false });
-  const mark = new Marker({ element: pin, rotationAlignment: "map" }).setLngLat(toLngLat(me.x, me.y)).addTo(map);
-  let large = false, held = 0;
-  const size = (big: boolean) => { large = big; frame.classList.toggle("large", big); if (!big) held = 0; };
-  new ResizeObserver(() => map.resize()).observe(frame);
-  map.on("dragstart", () => { held = performance.now() + 8000; });
-  map.on("wheel", () => { held = Math.max(held, performance.now() + 1500); });
-  map.on("click", (e) => { const [x, y] = toLocal(e.lngLat.lng, e.lngLat.lat); world.go(...world.clearSpot(x, y), me.lift < 14); size(false); });
-  need<HTMLButtonElement>("#size").onclick = () => size(!large);
-  addEventListener("keydown", (e) => { if (!e.repeat && e.code === "KeyM") size(!large); if (e.code === "Escape") size(false); });
-  swap.onclick = () => { world.turn(); swap.blur(); };
-  const tick = () => {
-    const at = toLngLat(me.x, me.y);
-    mark.setLngLat(at).setRotation(90 - (me.look + northOffset) * 180 / Math.PI);
-    if (performance.now() > held && !map.isZooming()) map.jumpTo({ center: at });
-    const text = me.dream ? "Show Ottawa today" : "Grow it solarpunk", fast = world.speed();
-    if (swap.textContent !== text) swap.textContent = text;
-    where.textContent = [world.street(), fast > 8 ? `${Math.round(fast * 3.6)} km/h` : ""].filter(Boolean).join(", ");
+  const { me } = world, trips = travel(world), chart = miniMap(world, trips);
+  const ui = need<HTMLElement>("#ui"), where = need<HTMLElement>("#where"), pace = need<HTMLElement>("#pace"), north = need<HTMLButtonElement>("#north"), needle = need<SVGElement>("#north svg"), hint = need<HTMLElement>("#hint");
+  const looks = [...document.querySelectorAll<HTMLButtonElement>("#when button")];
+  for (const b of looks) b.onclick = () => { if (Number(b.value) !== me.dream) world.turn(); };
+  north.onclick = () => trips.turnTo(Math.PI / 2 - northOffset);
+
+  ui.addEventListener("click", (e) => { if (e.detail && document.activeElement instanceof HTMLButtonElement) document.activeElement.blur(); });
+  ui.addEventListener("keydown", (e) => { if (/^(Space|Enter|Arrow\w+|Equal|Minus)$/.test(e.code)) e.stopPropagation(); });
+  addEventListener("keydown", (e) => {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === "KeyM") chart.toggle();
+    if (e.code === "Escape") chart.close();
+  });
+
+  const start = { x: me.x, y: me.y, look: me.look };
+  hint.hidden = localStorage.getItem("hint") === "seen";
+  const learn = () => {
+    if (hint.hidden || (Math.hypot(me.x - start.x, me.y - start.y) < 1 && Math.abs(me.look - start.look) < 0.1)) return;
+    hint.hidden = true;
+    localStorage.setItem("hint", "seen");
   };
-  return { tick, map };
+  const say = (e: Element, text: string) => { if (e.textContent !== text) e.textContent = text; };
+  let before = performance.now(), turned = NaN;
+  const loop = (now: number) => {
+    trips.step(Math.min(0.05, (now - before) / 1000));
+    before = now;
+    chart.step();
+    if (turned !== me.look) {
+      turned = me.look;
+      const bearing = 90 - (me.look + northOffset) * 180 / Math.PI;
+      needle.style.transform = `rotate(${-bearing}deg)`;
+      const wind = winds[((Math.round(bearing / 45) % 8) + 8) % 8];
+      if (north.title !== `Looking ${wind.toLowerCase()}. Click to look north.`) north.title = north.ariaLabel = `Looking ${wind.toLowerCase()}. Click to look north.`;
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  const tick = () => {
+    chart.tick();
+    learn();
+    for (const b of looks) b.ariaPressed = String(Number(b.value) === me.dream);
+    const fast = world.speed();
+    say(where, deckName(world.decks, me) || english(world.street()));
+    say(pace, fast > 8 ? `${Math.round(fast * 3.6)} km/h` : "");
+  };
+  return { tick, map: chart.map };
 };
