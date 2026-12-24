@@ -42,6 +42,7 @@ import { murals } from "./drawn/murals";
 import { drives, kerbs, walks } from "./roads";
 import { report } from "./report";
 import { moveOn } from "./shell/move";
+import { faultOf } from "./shell/faults";
 import { live } from "./shell/live";
 import { shell } from "./shell/shell";
 import { bodiesOf } from "./shell/named";
@@ -159,7 +160,7 @@ const mine = new Set([...document.querySelectorAll("script[src], link[href]")].m
 if (!still) {
   let line: EventSource | null = null;
   const listen = () => { line?.close(); line = new EventSource(aside("/news", location)); for (const name of ["fresh", "build"]) line.addEventListener(name, () => check()); };
-  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, reload: () => void moveOn(me, tell.writing), stillHere: () => { window.stop(); listen(); live.follow(); } });
+  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, reload: () => void moveOn(me, tell.writing, (step) => { console.warn("update:", step); void live.send(faultOf(`update: ${step}`, buildOf(mine))); }), stillHere: () => { window.stop(); listen(); live.follow(); } });
   const check = (): void => { if (!tell.writing()) void newest(); };
   listen();
   setInterval(check, 5000);
@@ -250,7 +251,7 @@ beat.start(renderer, (now) => {
   fit();
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
-  if (open && out) forest(scene, camera, shown().map((t) => t.grove), cast);
+  if (doors.open() && out) forest(scene, camera, shown().map((t) => t.grove), cast);
   if (out) beyond.now?.step(dt, shown(), walker.trip(), doors.ready, doors.open());
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
