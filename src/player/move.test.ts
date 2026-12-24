@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { crowdPace, type Lie, type Motion, type Ride, roll, rows, STEP, steps, parked, strain, vehicles, walk, type Wish } from "./move.ts";
+import { crowdPace, helped, type Lie, type Motion, type Ride, roll, rows, STEP, steps, parked, strain, vehicles, walk, type Wish } from "./move.ts";
 import shots from "./shots.json" with { type: "json" };
 
 const none: Wish = { ahead: 0, side: 0, go: 0, brake: 0, hurry: false, look: 0 }, flat: Lie = { slope: 0, most: Infinity };
@@ -101,4 +101,15 @@ test("after a fall nothing is lost: he lies parked, stands up and rides on, what
 test("a fall takes the same way at 30, 60 and 120 frames a second", () => {
   const [a, b, c] = [30, 60, 120].map((fps) => drive("monowheel", (t) => ({ go: 1, hurry: t >= 2 }), 14, fps));
   for (const o of [a, b]) assert.ok(Math.hypot(o.x - c.x, o.y - c.y) < 0.05, `${Math.hypot(o.x - c.x, o.y - c.y).toFixed(3)} m apart`);
+});
+test("an e-bike pulls away sooner and keeps its speed uphill, and the motor is silent above 32 km/h", () => {
+  const after = (ride: Ride, seconds: number, slope = 0) => drive(ride, () => ({ go: 1 }), seconds, 60, () => ({ slope, most: Infinity })).v;
+  for (const ride of ["ebike", "cargo"] as const) {
+    const { assist } = rows[ride], lost = (r: Ride) => after(r, 15) - after(r, 15, 0.08);
+    assert.ok(assist && assist.until * 3.6 <= 32.1);
+    assert.equal(helped(assist, 1, assist.until), 0);
+    assert.equal(helped(assist, 0, 2), 0);
+    assert.ok(after(ride, 1) > after("bike", 1) * 1.1, `${ride} ${after(ride, 1).toFixed(2)} m/s after a second, bike ${after("bike", 1).toFixed(2)}`);
+    assert.ok(lost(ride) < lost("bike") * 0.7, `${ride} loses ${lost(ride).toFixed(2)} m/s uphill, bike ${lost("bike").toFixed(2)}`);
+  }
 });

@@ -109,7 +109,7 @@ export const { registry } = defineRegistry(catalog, {
     ToggleGroup: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
       return (
-        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className="flex w-full rounded-lg bg-muted p-0.5">
+        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className={cn("w-full rounded-lg bg-muted p-0.5", props.items.length > 4 ? "grid grid-cols-4" : "flex")}>
           {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:bg-white! aria-pressed:text-foreground aria-pressed:shadow-lift touch:h-9">{o.label}</ToggleGroupItem>)}
         </ToggleGroup>
       );

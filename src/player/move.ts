@@ -2,7 +2,8 @@ import table from "./rides.json" with { type: "json" };
 
 export type Feet = typeof table.walk;
 export interface Limit { wobble: number; throw: number; shake: number; rate: number; skid: number; down: number }
-export interface Wheels { label: string; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number; limit?: Limit }
+export interface Assist { push: number; until: number; fade: number }
+export interface Wheels { label: string; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number; limit?: Limit; assist?: Assist }
 export type Ride = keyof typeof table;
 export type Vehicle = Exclude<Ride, "walk">;
 export const rows: { walk: Feet } & Record<Vehicle, Wheels> = table;
@@ -13,6 +14,7 @@ export interface Wish { ahead: number; side: number; go: number; brake: number; 
 export interface Lie { slope: number; most: number }
 export const parked = (face = 0): Motion => ({ vx: 0, vy: 0, face, lean: 0, down: 0, sway: 0 });
 export const strain = (limit: Limit | undefined, speed: number): number => limit ? Math.max(0, Math.min(1, (speed - limit.wobble) / (limit.throw - limit.wobble))) : 0;
+export const helped = (assist: Assist | undefined, go: number, speed: number): number => assist ? assist.push * go * Math.max(0, Math.min(1, (assist.until - speed) / assist.fade)) : 0;
 export const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const share = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
 
@@ -39,7 +41,7 @@ export const roll = (row: Wheels, m: Motion, w: Wish, lie: Lie, dt: number): voi
   if (limit && m.down > 0) { tumble(limit, m, dt); return; }
   const c = Math.cos(m.face), s = Math.sin(m.face), top = w.hurry ? row.hurry : row.cruise, was = m.vx * c + m.vy * s, side = -m.vx * s + m.vy * c;
   let v = was, a = -lie.slope * G * row.slope;
-  if (w.go > 0 && v < top * w.go) a += row.push * (w.go - Math.max(0, v) / top) + (Math.max(0, v) / top) * row.roll;
+  if (w.go > 0 && v < top * w.go) a += row.push * (w.go - Math.max(0, v) / top) + (Math.max(0, v) / top) * row.roll + helped(row.assist, w.go, v);
   else if (Math.abs(v) > 0.01) a -= Math.sign(v) * (row.roll + row.drag * v * v);
   v += a * dt;
   const slow = Math.max(w.brake, v > lie.most ? Math.min(1, (v - lie.most) / 2) : 0) * row.brake * dt;
