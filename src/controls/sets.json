@@ -15,7 +15,7 @@
       { "action": "earlier", "is": "press", "says": "Earlier in the day", "keyboard": ["["], "gamepad": [] },
       { "action": "later", "is": "press", "says": "Later in the day", "keyboard": ["]"], "gamepad": ["Gamepad_DPad_Right"] },
       { "action": "season", "is": "press", "says": "Next month", "keyboard": ["KeyY"], "gamepad": [] },
-      { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": ["KeyF"], "gamepad": [] },
+      { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": ["KeyF"], "gamepad": ["Gamepad_RightShoulder"] },
       { "action": "stats", "is": "press", "says": "Statistics", "keyboard": ["F3", "KeyN"], "gamepad": ["Gamepad_DPad_Left"] },
       { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": [] },
       { "action": "help", "is": "press", "says": "Controls", "keyboard": ["KeyH", "F1", "?"], "gamepad": ["Gamepad_Special_Right"] },
@@ -60,6 +60,14 @@
   "tell": {
     "only": [],
     "controls": [
+      { "action": "lefthand", "is": "stick", "says": "Left half", "keyboard": [], "gamepad": ["Gamepad_Left2D"] },
+      { "action": "righthand", "is": "stick", "says": "Right half", "keyboard": [], "gamepad": ["Gamepad_Right2D"] },
+      { "action": "lefttype", "is": "press", "says": "Type on the left", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
+      { "action": "righttype", "is": "press", "says": "Type on the right", "keyboard": [], "gamepad": ["Gamepad_RightTriggerAxis"] },
+      { "action": "space", "is": "press", "says": "Space", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] },
+      { "action": "erase", "is": "press", "says": "Delete", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "enter", "is": "press", "says": "Send", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] },
+      { "action": "nudge", "is": "stick", "says": "Move the pin", "keyboard": [], "gamepad": ["Gamepad_DPad_Up:+y", "Gamepad_DPad_Down:-y", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x"] },
       { "action": "untell", "is": "press", "says": "Close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
     ]
   },

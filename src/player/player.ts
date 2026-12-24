@@ -110,7 +110,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people }: Way
     return pond === null ? top : Math.max(top, pond);
   };
   const floor = (room: Inside | null): number => {
-    if (room) return trip?.z0 !== undefined && trip.z1 !== undefined ? trip.z0 + (trip.z1 - trip.z0) * trip.t : room.ground(me.x, me.y, eye ?? room.walk.story(me.indoors).floor) ?? eye ?? 0;
+    if (room) return trip?.z0 !== undefined && trip.z1 !== undefined ? trip.z0 + (trip.z1 - trip.z0) * trip.t : room.ground(me.x, me.y, eye ?? room.walk.story(me.indoors ?? 0).floor) ?? eye ?? 0;
     return surface(me.x, me.y, eye === null ? Infinity : eye + me.lift);
   };
   const drowned = (x: number, y: number): boolean => {

@@ -20,7 +20,7 @@ test("the camera stays above a hill behind you and does not leave through the gr
   assert.ok(reach(0, 0, 1.7, -1, 0, -4, [], flat) < 0.4);
 });
 test("water is known inside its triangles only, at its own height", () => {
-  const wet = pool([896.12, 0, 61.8, 908.91, -8.04, 61.8, 910.77, 0, 61.8, 0, 0, 5, 20, 0, 5, 20, 20, 7, 0, 20, 7], [0, 1, 2, 3, 4, 5, 3, 5, 6]);
+  const rest = [0, 1, 2.1, 9, 9, 1.4], wet = pool([[896.12, 0, 61.8], [908.91, -8.04, 61.8], [910.77, 0, 61.8], [0, 0, 5], [20, 0, 5], [20, 20, 7], [0, 20, 7]].flatMap((p) => [...p, ...rest]), [0, 1, 2, 3, 4, 5, 3, 5, 6]);
   assert.equal(wet(906, -2)?.toFixed(1), "61.8");
   assert.equal(wet(10, 0.001)?.toFixed(1), "5.0");
   assert.equal(wet(10, 10)?.toFixed(1), "6.0");

@@ -1,0 +1,21 @@
+{
+  "crank": 0.17,
+  "pedal": 0.125,
+  "sole": 0.012,
+  "seatAngle": 70,
+  "headAngle": 70,
+  "rake": 0.05,
+  "fits": {
+    "upright": { "bottom": [0.285, 0], "grip": [0.275, 1.1, 0.2], "fingers": [0.18, -0.5, 0.85], "across": [-0.88, 0.05, 0.42], "lean": [4, 34], "arm": 0.93, "stand": 0.05, "gaze": 4 },
+    "flat": { "bottom": [0.28, 0], "grip": [0.285, 1.03, 0.36], "fingers": [0.05, -0.55, 0.83], "across": [-1, 0, 0.1], "lean": [14, 52], "arm": 0.94, "stand": 0.09, "gaze": 6 },
+    "drop": { "bottom": [0.27, 0], "grip": [0.2, 0.985, 0.5], "fingers": [0.02, -0.4, 0.92], "across": [-0.75, 0.55, 0.2], "lean": [26, 64], "arm": 0.95, "stand": 0.13, "gaze": 10 }
+  },
+  "bikes": {
+    "city": { "fit": "upright", "wheels": [[0.34, 0.64], [0.34, -0.48]], "gear": 4.9 },
+    "carrier": { "fit": "upright", "wheels": [[0.34, 0.64], [0.34, -0.5]], "gear": 4.4 },
+    "electric": { "fit": "upright", "wheels": [[0.335, 0.66], [0.335, -0.49]], "gear": 5.6 },
+    "cargo": { "fit": "upright", "wheels": [[0.25, 1.62], [0.32, -0.5]], "gear": 4.2 },
+    "hybrid": { "fit": "flat", "wheels": [[0.345, 0.62], [0.345, -0.44]], "gear": 5.4 },
+    "road": { "fit": "drop", "wheels": [[0.335, 0.59], [0.335, -0.41]], "gear": 6.4 }
+  }
+}

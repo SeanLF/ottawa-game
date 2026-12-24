@@ -1,9 +1,9 @@
 export type Wet = (x: number, y: number) => number | null;
-const CELL = 8;
+const CELL = 8, ROW = 9;
 export const pool = (at: ArrayLike<number>, index: ArrayLike<number>): Wet => {
   const cells = new Map<string, number[]>();
   for (let k = 0; k + 2 < index.length; k += 3) {
-    const [a, b, c] = [index[k] * 3, index[k + 1] * 3, index[k + 2] * 3], xs = [at[a], at[b], at[c]], ys = [at[a + 1], at[b + 1], at[c + 1]];
+    const [a, b, c] = [index[k] * ROW, index[k + 1] * ROW, index[k + 2] * ROW], xs = [at[a], at[b], at[c]], ys = [at[a + 1], at[b + 1], at[c + 1]];
     for (let i = Math.floor(Math.min(...xs) / CELL); i <= Math.floor(Math.max(...xs) / CELL); i += 1) for (let j = Math.floor(Math.min(...ys) / CELL); j <= Math.floor(Math.max(...ys) / CELL); j += 1) { const name = `${i},${j}`, had = cells.get(name); if (had) had.push(a, b, c); else cells.set(name, [a, b, c]); }
   }
   return (x, y) => {

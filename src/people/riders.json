@@ -1,0 +1,7 @@
+{
+  "apart": 40,
+  "covered": ["Female_Adult_06"],
+  "bare": { "city": 0.45, "carrier": 0.1, "electric": 0.35, "cargo": 0.25, "hybrid": 0.15, "road": 0 },
+  "helmets": { "city": { "town": 3, "bowl": 2, "vent": 1 }, "carrier": { "town": 2, "bowl": 1, "vent": 1 }, "electric": { "town": 3, "vent": 1 }, "cargo": { "bowl": 2, "town": 1, "vent": 1 }, "hybrid": { "vent": 3, "town": 2, "bowl": 1 }, "road": { "vent": 1 } },
+  "shells": { "#f2f2ee": 5, "#1b1d20": 5, "#c8372d": 2, "#2b5fa8": 2, "#e0a526": 1, "#3f7f5c": 1, "#d8dfe3": 2, "#e4693b": 1, "#7fb6c9": 1, "#8d3b63": 1 }
+}
