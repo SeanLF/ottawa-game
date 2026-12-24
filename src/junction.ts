@@ -18,30 +18,34 @@ export const spotOn = ({ at, far }: Line, s: number): [x: number, y: number] => 
   return [at[k * 2 - 2] + (at[k * 2] - at[k * 2 - 2]) * t, at[k * 2 - 1] + (at[k * 2 + 1] - at[k * 2 - 1]) * t];
 };
 const lanesOf = ({ ends, lanes: [f, b], wide, at }: Road, trim: number[]): number[][] => Array.from({ length: f + b }, (_, k) => trimmed(beside(at, (k + 0.5 - (f + b) / 2) * wide), trim[ends[0]], trim[ends[1]]));
-export const overlaps = (roads: Road[], trim: number[]): [x: number, y: number][] => {
+export function* seek(roads: Road[], trim: number[]): Generator<void, [x: number, y: number][]> {
   const cells = new Map<number, [x: number, y: number, way: number][]>(), out: [number, number][] = [], at = (x: number, y: number) => (Math.floor(x / BODY) + 8192) * 16384 + Math.floor(y / BODY) + 8192;
   const joined = (a: Road, b: Road) => a.ends.some((n) => !trim[n] && b.ends.includes(n));
-  roads.forEach((w, k) => {
-    if (w.rank < 0) return;
+  for (const [k, w] of roads.entries()) {
+    if (k % 40 === 39) yield;
+    if (w.rank < 0) continue;
     for (const line of lanesOf(w, trim)) for (let q = 2; q < line.length; q += 2) {
       const ux = line[q] - line[q - 2], uy = line[q + 1] - line[q - 1], n = Math.max(1, Math.ceil(Math.hypot(ux, uy) / 2));
       for (let p = 0; p < n; p += 1) { const x = line[q - 2] + ux * p / n, y = line[q - 1] + uy * p / n, c = at(x, y), had = cells.get(c); if (had) had.push([x, y, k]); else cells.set(c, [[x, y, k]]); }
     }
-  });
+  }
+  let done = 0;
   for (const list of cells.values()) for (const [x, y, k] of list) {
+    if ((done += 1) % 2000 === 0) yield;
     let hit = false;
     for (let i = -1; i < 2 && !hit; i += 1) for (let j = -1; j < 2 && !hit; j += 1) hit = (cells.get(at(x + i * BODY, y + j * BODY)) ?? []).some(([u, v, o]) => o !== k && roads[o].up === roads[k].up && Math.hypot(u - x, v - y) < BODY && !joined(roads[o], roads[k]));
     if (hit) out.push([x, y]);
   }
   return out;
-};
+}
+export const overlaps = (roads: Road[], trim: number[]): [x: number, y: number][] => { const work = seek(roads, trim); for (;;) { const step = work.next(); if (step.done) return step.value; } };
 const narrows = (roads: Road[], trim: number[]): Set<number> => {
   const arms = new Map<number, [road: Road, end: 0 | 1][]>(), out = new Set<number>(), put = (n: number, w: Road, end: 0 | 1) => { const had = arms.get(n); if (had) had.push([w, end]); else arms.set(n, [[w, end]]); };
   for (const w of roads) if (w.rank >= 0) { put(w.ends[0], w, 0); put(w.ends[1], w, 1); }
   for (const [n, list] of arms) if (!trim[n] && list.length === 2) for (const [[a, x], [b, y]] of [list, [list[1], list[0]]]) if (a.lanes[x ? 0 : 1] > b.lanes[y ? 1 : 0] && b.lanes[y ? 1 : 0] > 0) out.add(n);
   return out;
 };
-export const boxes = (roads: Road[], trim: number[], lights: [x: number, y: number, r: number, axis: number][]): Boxes => {
+export const boxes = (roads: Road[], trim: number[], lights: [x: number, y: number, r: number, axis: number][], shared = overlaps(roads, trim)): Boxes => {
   const boss = trim.map((_, k) => k), root = (k: number): number => { let q = k; while (boss[q] !== q) q = boss[q]; return q; }, spots = new Map<number, [number, number]>(), lit = new Map<number, number>(), all: Box[] = [], grid = new Map<string, Box[]>(), top = new Map<number, number>();
   for (const { ends, at, rank } of roads) if (rank >= 0) { spots.set(ends[0], [at[0], at[1]]); spots.set(ends[1], [at[at.length - 2], at[at.length - 1]]); }
   lights.forEach(([x, y, r], k) => { let first = -1; for (const [n, [px, py]] of spots) if (trim[n] > 0 && Math.hypot(px - x, py - y) < r) { lit.set(n, k); if (first < 0) first = n; else boss[root(n)] = root(first); } if (first >= 0) all.push({ x, y, r, knot: first, light: k }); });
@@ -49,7 +53,7 @@ export const boxes = (roads: Road[], trim: number[], lights: [x: number, y: numb
   link();
   for (const [n, [x, y]] of spots) if (trim[n] > 0) all.push({ x, y, r: trim[n], knot: n, light: lit.get(n) ?? -1 });
   for (const n of narrows(roads, trim)) { const [x, y] = spots.get(n) ?? [0, 0]; all.push({ x, y, r: TAPER, knot: n, light: -1 }); }
-  for (const [x, y] of overlaps(roads, trim)) { boss.push(boss.length); all.push({ x, y, r: SPOT, knot: boss.length - 1, light: -1 }); }
+  for (const [x, y] of shared) { boss.push(boss.length); all.push({ x, y, r: SPOT, knot: boss.length - 1, light: -1 }); }
   const near = new Map<string, Box[]>();
   for (const b of all) for (let i = Math.floor((b.x - b.r) / GRID); i <= Math.floor((b.x + b.r) / GRID); i += 1) for (let j = Math.floor((b.y - b.r) / GRID); j <= Math.floor((b.y + b.r) / GRID); j += 1) { const c = `${i},${j}`, had = near.get(c); if (had) had.push(b); else near.set(c, [b]); }
   for (const list of near.values()) for (const a of list) if (a.r === SPOT) for (const b of list) if (root(a.knot) !== root(b.knot) && Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r) boss[root(a.knot)] = root(b.knot);
