@@ -49,11 +49,11 @@ const pull = (tau: number, r: number): number => (tau < r ? (tau * tau) / (2 * r
 export const stay = (trip: Trip, k: number): number => {
   if (k === trip.times.length - 1) return stand.after;
   const gap = trip.times[k + 1] - trip.times[k];
-  return Math.max(Math.min(stand.least, gap * 0.25), Math.min(stand.most, gap * stand.share, gap - (trip.dist[k + 1] - trip.dist[k]) / stand.cruise));
+  return Math.max(Math.min(stand.least, gap * 0.25), Math.min(stand.most, gap * stand.share, gap - (trip.dist[k + 1] - trip.dist[k]) / stand.cruise - stand.cruise / ride.ramp));
 };
 const between = (trip: Trip, path: Path, k: number, t: number): number => {
-  const leave = trip.times[k] + stay(trip, k), T = trip.times[k + 1] - leave, D = trip.dist[k + 1] - trip.dist[k], a = read(path.ease, path.far, trip.dist[k]), b = read(path.ease, path.far, trip.dist[k + 1]), r = Math.max(0.06, Math.min(0.46, D / T / ride.ramp / T));
-  return read(path.far, path.ease, a + (b - a) * pull(Math.max(0, Math.min(1, (t - leave) / T)), r));
+  const leave = trip.times[k] + stay(trip, k), T = trip.times[k + 1] - leave, D = trip.dist[k + 1] - trip.dist[k], a = read(path.ease, path.far, trip.dist[k]), b = read(path.ease, path.far, trip.dist[k + 1]), r = Math.max(0.06, Math.min(0.46, D / T / ride.ramp / T)), run = pull(Math.max(0, Math.min(1, (t - leave) / T)), r), even = D / T / (1 - r), eased = (b - a) / T / (1 - r), share = eased > ride.top ? Math.max(0, Math.min(1, (ride.top - even) / Math.max(1e-6, eased - even))) : 1;
+  return share * read(path.far, path.ease, a + (b - a) * run) + (1 - share) * (trip.dist[k] + D * run);
 };
 export const at = (trip: Trip, path: Path, t: number): Moment => {
   const { times, dist } = trip, last = times.length - 1, k = t < times[0] ? 0 : t >= times[last] ? last : seek(times, t + 1e-9) - 1, leave = times[k] + stay(trip, k);

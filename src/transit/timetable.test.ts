@@ -6,7 +6,7 @@ import rules from "./rules.json" with { type: "json" };
 import { at, open, type Raw, nearest, running, spot, stay, type Timetable, when } from "./timetable.ts";
 
 const corner: Raw = { day: "2026-12-24", like: "2026-12-24", note: "", routes: ["11"], signs: ["Bayshore"], stops: [[0, 3, "A", "1"], [200, 3, "B", "2"], [203, 150, "C", "3"]], paths: [{ at: [0, 0, 1000, 0, 900, 0, 70, 30, 30, 70, 0, 900, 0, 1000], up: [], under: [] }], runs: [[0, 0, 0, 0, 0, 1, 1500, 2, 2300]], trips: [[0, 0, 77, 30000, 45, 70]] };
-const real = (): Timetable | null => { const home = new URL("../../../../grow/cache/", import.meta.url); if (!existsSync(home)) return null; const file = readdirSync(home).filter((f) => f.startsWith("buses3_")).sort().at(-1); return file ? open(JSON.parse(readFileSync(new URL(file, home), "utf8"))) : null; };
+const real = (): Timetable | null => { const home = new URL("../../../../grow/cache/", import.meta.url); if (!existsSync(home)) return null; const file = readdirSync(home).filter((f) => f.startsWith("buses4_")).sort().at(-1); return file ? open(JSON.parse(readFileSync(new URL(file, home), "utf8"))) : null; };
 const books = [["a corner", open(corner)], ["the real day", real()]] as const;
 
 for (const [name, book] of books) test(`${name}: at each timetable time the bus stands at that stop`, { skip: !book }, () => {
@@ -19,7 +19,7 @@ for (const [name, book] of books) test(`${name}: a bus only goes forward, withou
   for (const trip of book!.trips.filter((_, k) => k % 29 === 0)) {
     const path = book!.path(trip.path);
     let last = at(trip, path, trip.from);
-    for (let t = trip.from; t <= trip.to; t += 0.25) { const now = at(trip, path, t), step = now.s - last.s; assert.ok(step >= -1e-6 && step < 25 * 0.25, `trip ${trip.id} at ${t}: ${step} m`); last = now; }
+    for (let t = trip.from; t <= trip.to; t += 0.25) { const now = at(trip, path, t), step = now.s - last.s; assert.ok(step >= -1e-6 && step < 20 * 0.25, `trip ${trip.id} at ${t}: ${step} m`); last = now; }
   }
 });
 test("the doors are open only while the bus stands", () => {

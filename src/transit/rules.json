@@ -1,7 +1,7 @@
 {
   "stand": { "most": 15, "least": 3, "share": 0.45, "cruise": 10.5, "early": 90, "after": 25 },
   "door": { "open": 0.8, "slow": 1.3, "shut": 2.2, "need": 6 },
-  "ride": { "ramp": 1.05, "side": 1.25, "slowest": 0.3, "most": 15.5, "start": 1.2, "brake": 2.6, "hard": 7, "gap": 2.4, "catch": 1.6, "rush": 3, "ahead": 38, "patience": 9 },
+  "ride": { "ramp": 1.05, "side": 1.25, "slowest": 0.3, "top": 16, "most": 15.5, "start": 1.2, "brake": 2.6, "hard": 7, "gap": 2.4, "catch": 1.6, "rush": 3, "ahead": 38, "patience": 9 },
   "live": { "every": 30, "stale": 180, "early": 420, "late": 5400, "slew": 90 },
   "see": 900, "watch": 320, "near": 60, "shade": 170, "most": 90,
   "wait": { "from": 420, "most": 5, "reach": 120, "pace": 1.35, "people": 26 }

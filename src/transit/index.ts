@@ -33,7 +33,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   const fleet = new Map<Trip, Bus>(), rides: Box[] = [], started = performance.now();
   let heard = new Map<number, Report>(), hour = world.get().hour, clock = hour * 3600, listed = -1e9, frame = 0, was = "";
   const wait = await queue(book, fleet, land), ask = reports((r) => { heard = r; listed = -1e9; });
-  const live = () => (world.get() as { now?: boolean }).now === true;
+  const live = () => world.get().now;
   const place = new THREE.Matrix4(), ahead = new THREE.Vector3(), up = new THREE.Vector3(), left = new THREE.Vector3(), ray = new THREE.Matrix4();
   const height = (x: number, y: number, kind: number) => (kind === 1 ? land.deck(x, y) : null) ?? land.height(x, y);
   const frames = (b: Pick<Bus, "kind" | "path">, s: number) => {
