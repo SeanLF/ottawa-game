@@ -150,7 +150,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         const ex = o.x - at.x, ey = o.y - at.y, side = Math.abs(ex * at.dy - ey * at.dx), along = ex * at.dx + ey * at.dy;
         if (Math.abs(along) > 1.7 || side > o.r + r.wide / 2 + (o.who ? 0.15 : 0.5)) continue;
         const same = o.who ? o.who.dx * at.dx + o.who.dy * at.dy : 0;
-        if (o.who && ((same < 0.5 && r.brave > 0) || (same < -0.3 && side > 0.9))) continue;
+        const past = o.who ? (o.who.x - r.x) * r.dx + (o.who.y - r.y) * r.dy : 1;
+        if (o.who && ((same < 0.5 && r.brave > 0) || (same < -0.3 && side > 0.9) || (same > 0.5 && (past < 0 || (past === 0 && rides.indexOf(o.who) > rides.indexOf(r)))))) continue;
         r.gap = Math.max(0.05, d + along - o.r);
         r.lead = o.who && same > 0.3 ? o.who.v * same : 0;
         return;
