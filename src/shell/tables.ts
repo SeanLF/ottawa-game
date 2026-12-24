@@ -6,12 +6,13 @@ import traffic from "../traffic.json" with { type: "json" };
 
 const between = (low: number, high: number) => z.number().min(low).max(high), unit = between(0, 1), hex = z.string().regex(/^#[0-9a-f]{6}$/);
 const chances = z.record(z.string(), between(0, 100)).refine((row) => Object.values(row).some((n) => n > 0), "one of them must be above 0");
+const paints = z.record(hex, between(0, 100));
 const drives = { accelerate: between(0.2, 8), brake: between(0.2, 10), gap: between(0.3, 20), headway: between(0.2, 8), turn: between(1, 20) };
 const year = z.object({ spring: between(0, 2), summer: between(0, 2), autumn: between(0, 2), winter: between(0, 2) }), day = z.array(between(0, 100)).length(24), tone = z.array(between(0, 2)).length(3);
 export const shapes = {
   traffic: z.looseObject({
-    cars: z.looseObject({ ...drives, most: between(0, 160).int(), kinds: chances, paints: z.record(hex, between(0, 100)) }),
-    bikes: z.looseObject({ ...drives, most: between(0, 80).int(), pace: between(1, 15), kinds: chances }),
+    cars: z.looseObject({ ...drives, most: between(0, 160).int(), kinds: chances, paints }),
+    bikes: z.looseObject({ ...drives, most: between(0, 80).int(), pace: between(1, 15), kinds: chances, paints }),
     ploughs: z.looseObject({ ...drives, snow: unit, gangs: between(0, 2).int(), rank: between(0, 6).int(), first: between(10, 300), teams: chances, stagger: between(8, 60), apart: between(4, 40), blade: between(1, 8), reachOut: between(0, 12), pace: between(1, 15), kinds: chances, paints: chances }),
     lights: z.looseObject({ main: between(5, 90), cross: between(5, 90), clear: between(1, 20), amber: between(1, 10), flash: between(1, 60) }),
   }),
