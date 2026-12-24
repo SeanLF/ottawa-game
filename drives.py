@@ -2,6 +2,7 @@ import json,math,functools,collections,pickle,numpy as np,shapely
 from scipy.spatial import cKDTree
 from land import HERE,ROOT,local
 REACH=2900; REPO=ROOT.parents[1]; FILE=HERE/"cache/st1_drives.json"; SPEED={"motorway":90,"motorway_link":55,"trunk":70,"trunk_link":50,"primary":50,"primary_link":45,"secondary":50,"secondary_link":40,"tertiary":45,"tertiary_link":40,"unclassified":40,"residential":35,"living_street":15}
+TURNS={"left":1,"through":2,"right":4}
 RANK={"motorway":5,"motorway_link":4,"trunk":5,"trunk_link":4,"primary":4,"primary_link":3,"secondary":3,"secondary_link":2,"tertiary":2,"tertiary_link":1,"unclassified":1,"residential":1,"living_street":0}
 @functools.lru_cache(1)
 def drives(): return FILE.read_bytes()
@@ -46,12 +47,12 @@ def merged(out,ids,trims):
         r,back,v=out[o]; whole=r["hi"]-r["lo"]; last=None
         for s,m,em in sorted(L,key=lambda q:q[0]):
             if last is None or s-last[0]>14: n=ids.setdefault(("cut",o,round(s,1)),len(ids)); last=(s,n); r.setdefault("cuts",[]).append((r["lo"]+s*whole/max(lines[o].length,.1),n)); trims[n]+=[3.,3.]
-            q=out[m][0]; was=q["ends"][em]; q["ends"]=[last[1] if k==em else e for k,e in enumerate(q["ends"])]; q["halts"]=[None if k==em else h for k,h in enumerate(q["halts"])]; trims[last[1]].append(q["hold"][em])
+            q=out[m][0]; was=q["ends"][em]; q["ends"]=[last[1] if k==em else e for k,e in enumerate(q["ends"])]; q["halts"],q["turns"]=([None if k==em else h for k,h in enumerate(q[key])] for key in("halts","turns")); trims[last[1]].append(q["hold"][em])
     done=[]
     for r,back,v in out:
         if "cuts" not in r: done.append((r,back,v)); continue
         at=[r["lo"],*(c for c,_ in r["cuts"]),r["hi"]]; names=[r["ends"][0],*(n for _,n in r["cuts"]),r["ends"][1]]
-        for k in range(len(at)-1): first,end=k==0,k==len(at)-2; done.append(({**r,"lo":at[k],"hi":at[k+1],"ends":names[k:k+2],"hold":[r["hold"][0] if first else 3.,r["hold"][1] if end else 3.],"halts":[r["halts"][0] if first else None,r["halts"][1] if end else None]},back,v))
+        for k in range(len(at)-1): first,end=k==0,k==len(at)-2; done.append(({**r,"lo":at[k],"hi":at[k+1],"ends":names[k:k+2],"hold":[r["hold"][0] if first else 3.,r["hold"][1] if end else 3.],**{key:[r[key][0] if first else None,r[key][1] if end else None] for key in("halts","turns")}},back,v))
     return done
 def lawful(ways,trim):
     from overlap import lanes
@@ -82,20 +83,22 @@ def built(N,control,cut):
         u=(p["s"]>=lo-1e-6)&(p["s"]<=hi+1e-6); u=u if u.any() else np.arange(len(u))==np.argmin(abs(p["s"]-lo)); wide=round(float(np.median((O[go[0]]-O[go[-1]+1])[u]))/len(go),2); hold=[cut[a][0] if a in cut and N["junction"][c] else 0. for _,c,a in ends]; up=int(e["place"]=="bridge"); names=[ids.setdefault(("net",c),len(ids)) for _,c,_ in ends]; bike={l["way"] for l in L if l["kind"]=="bike"}; t=e["tags"]
         if RANK[e["class"]]<2 and p["plaza"][u].mean()>.5: continue
         ride=0 if e["class"].startswith(("motor","trunk")) or t.get("bicycle") in("no","use_sidepath") or {w for w,c in((1,f),(-1,g)) if c}<=bike else 1
-        halts=[(control.get(c,"none"),c,cut[a][1]) if a in cut and cut[a][1] is not None else None for _,c,a in ends]; row={"halts":halts,"mid":(O[go[0]]+O[go[-1]+1])/2,"p":p,"lo":lo,"hi":hi,"hold":hold,"ends":names}; pace=min(float(e.get("speed") or SPEED[e["class"]]),SPEED[e["class"]]+10); out.append((row,f==0,[max(f,g) if f==0 or g==0 else f,0 if f==0 or g==0 else g,wide,pace,RANK[e["class"]],up,ride]))
+        halts=[(control.get(c,"none"),c,cut[a][1]) if a in cut and cut[a][1] is not None else None for _,c,a in ends]; say=lambda w: (lambda v: v if any(v) else None)([sum(TURNS.get(t,0) for t in L[k].get("turns") or []) for k in go if L[k]["way"]==w]); row={"turns":[say(-1),say(1)],"halts":halts,"mid":(O[go[0]]+O[go[-1]+1])/2,"p":p,"lo":lo,"hi":hi,"hold":hold,"ends":names}; pace=min(float(e.get("speed") or SPEED[e["class"]]),SPEED[e["class"]]+10); out.append((row,f==0,[max(f,g) if f==0 or g==0 else f,0 if f==0 or g==0 else g,wide,pace,RANK[e["class"]],up,ride]))
         for k,l in enumerate(L):
-            if l["kind"]=="bike" and l["way"]: out.append(({**row,"mid":(O[k]+O[k+1])/2},l["way"]==-1,[1,0,1.4,17,-1,up,2]))
+            if l["kind"]=="bike" and l["way"]: out.append(({**row,"turns":[None,None],"mid":(O[k]+O[k+1])/2},l["way"]==-1,[1,0,1.4,17,-1,up,2]))
         for name,h in zip(names,hold): trims[name].append(h)
         for (s,c,a),h in zip(ends,hold):
             if control.get(c)=="signals": stop=cut[a][1] if a in cut and cut[a][1] is not None else h; d=1 if s==lo else -1; j=lambda s: np.array([np.interp(s,p["s"],p["at"][:,q]+p["normal"][:,q]*row["mid"]) for q in(0,1)]); lit[c].append((j(s),j(s+d*stop),RANK[e["class"]],len(go),j(s+d*(h+8))-j(s+d*h)))
     out=merged(out,ids,trims); trims=collections.defaultdict(list)
     for r,*_ in out:
         for n,h in zip(r["ends"],r["hold"]): trims[n].append(h)
-    held={ids[key] for key in ids if key[0]=="cut" or key[0]=="net" and control.get(key[1])=="signals"}; least={k:min(v) if k in held or min(v)==0 else max(min(v),min(max(v),14.)) for k,v in trims.items()}; ways=[]; stops=[]
+    held={ids[key] for key in ids if key[0]=="cut" or key[0]=="net" and control.get(key[1])=="signals"}; least={k:min(v) if k in held or min(v)==0 else max(min(v),min(max(v),14.)) for k,v in trims.items()}; ways=[]; stops=[]; turns=[]
     for r,back,rest in out:
         a,b=(max(0.,h-least[n]) for h,n in zip(r["hold"],r["ends"])); most=(r["hi"]-r["lo"])*.75; xy=line(r["p"],r["mid"],r["lo"]+min(a,most),r["hi"]-min(b,most)); ends=r["ends"]
         for k,(h,cutoff) in enumerate(zip(r["halts"],(min(a,most),min(b,most)))):
             if h and rest[1 if (k==1)==back else 0]: stops.append((len(ways),int((k==1)!=back),h[0],h[1],round(float(max(0,h[2]-cutoff)),1)))
+        for k,t in enumerate(r["turns"]):
+            if t: turns.append([len(ways),int((k==1)!=back),t[::-1] if back else t])
         ways.append([*(ends[::-1] if back else ends),*rest,*tidy(xy[::-1] if back else xy)])
     ways+=list(tracks(ids,head)); trim=[round(float(least.get(k,0)),1) for k in range(len(ids))]; ways=lawful(ways,trim); spots=[(np.mean([a[0] for a in v],axis=0),v) for v in lit.values()]; group=np.arange(len(spots)); at_=np.array([s for s,_ in spots])
     for a,b in cKDTree(at_).query_pairs(26): group[group==group[b]]=group[a]
@@ -112,7 +115,7 @@ def built(N,control,cut):
         kept.append([w,end,l,d])
     for w,end,l,d in kept:
         if l>=0: q=shapely.LineString(np.array(ways[w][9:]).reshape(-1,2)); at_=q.interpolate(q.length-d if end else d); lights[l][2]=round(max(lights[l][2],math.dist(at_.coords[0],lights[l][:2])+.3),1)
-    return {"ways":ways,"trim":trim,"lights":lights,"stops":kept}
+    return {"ways":ways,"trim":trim,"lights":lights,"stops":kept,"turns":turns}
 def say(d): L=collections.Counter(w[6] for w in d["ways"]); arms=collections.Counter(k for w in d["ways"] if w[6]>=0 for k in w[:2]); print(len(d["ways"]),"ways",len(d["trim"]),"nodes",len(d["lights"]),"lit crossings",dict(L),"bridges",sum(w[7] for w in d["ways"]),"one way",sum(w[3]==0 for w in d["ways"]),"road ends",sum(v==1 for v in arms.values()),len(d.get("stops",[])),"stop lines, trim median",round(float(np.median([t for t in d["trim"] if t])),1))
 if __name__=="__main__":
     N=pickle.loads((HERE/"cache/st1_net.pkl").read_bytes()); _,control,cut=pickle.loads((HERE/"cache/st1_cross.pkl").read_bytes()); d=built(N,control,cut); FILE.write_text(json.dumps(d,separators=(",",":"))); say(d); print(round(FILE.stat().st_size/1e6,2),"MB")

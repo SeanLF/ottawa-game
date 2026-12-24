@@ -24,10 +24,32 @@ def ribbons(N,least=12.):
             for k in np.split(u,cuts):
                 if len(k)<3 or p["s"][k[-1]]-p["s"][k[0]]<least: continue
                 l,r=(gaussian_filter1d(np.interp(k,k[~p["mouth"][k]],p["kerb"][s][k][~p["mouth"][k]]) if (~p["mouth"][k]).any() else p["kerb"][s][k],4.,mode="nearest") for s in(0,1)); wide=float(np.percentile(l+r,15)); mid=(l-r)/2
-                for kind,a,b in shares(wide,e.get("name") in RAILS): at=p["at"][k]+p["normal"][k]*(mid+(a+b)/2)[:,None]; out.append({"kind":kind,"wide":a-b,"rank":RANK[c],"from":float(p["s"][k[0]]),"at":at})
+                for kind,a,b in shares(wide,e.get("name") in RAILS): at=p["at"][k]+p["normal"][k]*(mid+(a+b)/2)[:,None]; out.append({"kind":kind,"wide":a-b,"rank":RANK[c],"from":float(p["s"][k[0]]),"at":at,"mouth":p["mouth"][k]})
     out.sort(key=lambda v:v["rank"]); return out
+FILE=HERE/"cache/st1_strips.pkl"; EVERY=8.5
+def rows(v,mouth):
+    a=v["at"]; s=np.r_[0,np.cumsum(np.hypot(*np.diff(a,axis=0).T))]; t=np.arange(4.,s[-1]-3,EVERY); k=np.searchsorted(s,t).clip(0,len(s)-1); t=t[~mouth[k]]; return np.c_[np.interp(t,s,a[:,0]),np.interp(t,s,a[:,1])]
+def built(N):
+    R=ribbons(N); marks=[]; shape=[]; trees=[]
+    for v in R:
+        a,w,kind,shut=v["at"],v["wide"],v["kind"],v["mouth"]
+        if kind=="bed":
+            if w>=1.: trees.append(rows(v,shut))
+            continue
+        l=shapely.LineString(a)
+        if kind in("path","ride"): shape.append(shapely.simplify(l,.03).buffer(w/2,cap_style="flat",join_style="mitre"))
+        if kind=="path": continue
+        for q in ([np.arange(len(a))] if kind=="ride" else np.split(np.arange(len(a)),np.flatnonzero(np.diff(shut.astype(int)))+1)):
+            if len(q)>2 and (kind=="ride" or not shut[q[0]]): marks.append((KIND[kind],w,a[q],v["from"]+2.*float(q[0]),0,0))
+    return marks,shape,np.concatenate(trees)
+@functools.lru_cache(1)
+def kept():
+    marks,shape,trees=pickle.loads(FILE.read_bytes()); return marks,shapely.STRtree([shapely.LineString(m[2]) for m in marks]),shape,shapely.STRtree(shape),trees
+def off(x0,y0,n):
+    import cv2,roads
+    _,_,shape,T,_=kept(); b=shapely.box(x0-6,y0-6,x0+n+6,y0+n+6); s=[shape[k] for k in T.query(b,predicate="intersects")]
+    return -cv2.resize(roads.signed(shapely.unary_union(s),x0,y0,n,.25),(n,n),interpolation=cv2.INTER_AREA) if s else np.full((n,n),60.,np.float32)
+def trees(i,j):
+    t=kept()[4]; return t[((t>=[i*CELL,j*CELL])&(t<[(i+1)*CELL,(j+1)*CELL])).all(1)]
 if __name__=="__main__":
-    import collections
-    R=ribbons(pickle.loads((HERE/"cache/st1_net.pkl").read_bytes())); (HERE/"cache/st1_strips.pkl").write_bytes(pickle.dumps(R)); m=collections.Counter()
-    for v in R: m[v["kind"]]+=float(np.hypot(*np.diff(v["at"],axis=0).T).sum())/1000
-    print(len(R),"strips",{k:f"{v:.0f} km" for k,v in m.items()})
+    M,S,T=built(pickle.loads((HERE/"cache/st1_net.pkl").read_bytes())); FILE.write_bytes(pickle.dumps((M,S,T))); print(len(M),"marks",len(S),"paths",len(T),"trees")
