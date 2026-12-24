@@ -6,6 +6,7 @@ import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier as S } from "meshopti
 import { BufferAttribute, BufferGeometry, Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { LOOKS } from "./looks.mjs";
+import { made } from "./made.mjs";
 
 const [from, out, ...only] = process.argv.slice(2), models = JSON.parse(readFileSync(new URL("./models.json", import.meta.url), "utf8"));
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, S.ready]);
@@ -28,10 +29,7 @@ const gather = async (parts, skip = []) => {
       for (const i of p.getIndices().getArray()) index.push(start + i);
     }
   }
-  const g = new BufferGeometry();
-  for (const [name, list, n] of [["position", at, 3], ["normal", up, 3], ["color", tone, 4]]) g.setAttribute(name, new BufferAttribute(new Float32Array(list), n));
-  g.setIndex(index);
-  return mergeVertices(g, 1e-4);
+  return formed({ at, up, tone, index });
 };
 const reduce = (g, want) => {
   const at = g.attributes.position.array, n = at.length / 3, extra = new Float32Array(n * 7), index = new Uint32Array(g.index.array);
@@ -54,8 +52,20 @@ const write = async (file, g, list) => {
   await io.write(file, doc);
   return [list.length / 3, statSync(file).size];
 };
+const formed = ({ at, up, tone, index }) => {
+  const g = new BufferGeometry();
+  for (const [name, list, n] of [["position", at, 3], ["normal", up, 3], ["color", tone, 4]]) g.setAttribute(name, new BufferAttribute(new Float32Array(list), n));
+  g.setIndex(index);
+  return mergeVertices(g, 1e-4);
+};
 for (const [name, { parts, sizes, skip }] of Object.entries(models)) {
   if (only.length && !only.includes(name)) continue;
+  if (made[name]) {
+    const said = [];
+    for (const tag of Object.keys(sizes)) { const g = formed(made[name](tag)), [tri, size] = await write(`${out}/placed-${name}-${tag}.glb`, g, new Uint32Array(g.index.array)); said.push(`${tag} ${tri} (${(size / 1000).toFixed(0)} kB)`); }
+    console.log(`${name}: ${said.join(", ")}`);
+    continue;
+  }
   const g = await gather(parts, skip), said = [`${name}: ${g.index.count / 3}`];
   for (const [tag, want] of Object.entries(sizes)) { const [tri, size] = await write(`${out}/placed-${name}-${tag}.glb`, g, reduce(g, want)); said.push(`${tag} ${tri} (${(size / 1000).toFixed(0)} kB)`); }
   console.log(said.join(", "));
