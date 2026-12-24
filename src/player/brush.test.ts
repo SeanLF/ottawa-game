@@ -27,6 +27,11 @@ test("a rider who meets a spruce slows down, stays out of it and gets past, also
     assert.ok(Math.hypot(at.x - 20, at.y) > 5, `${y}: ${at.x},${at.y}`);
   }
 });
+test("the steering round a tree is slow enough for the eye", () => {
+  let was = 0;
+  for (let k = 0; k < 90; k += 1) { const { face } = brush([spruce], { x: 18, y: 0.1, vx: 9, vy: 0, face: was }, 1 / 60); assert.ok(Math.abs(face - was) <= 2.2 / 60 + 1e-9); was = face; }
+  assert.ok(Math.abs(was) > 1);
+});
 test("on foot you slide round it, and dead centre you stop in the outer branches", () => {
   assert.ok(move(spruce, 0.8, { wheels: false, speed: 5, seconds: 12 }).at.x > 22);
   const { at, near } = move(spruce, 0, { wheels: false, speed: 5 });
