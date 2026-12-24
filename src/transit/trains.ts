@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { me } from "../core";
 import { flow } from "../world";
-import { type Coach, coach, type Look, type Section } from "./coach";
+import { type Coach, coach, leaf, type Look, type Section } from "./coach";
 import type { blinds } from "./blinds";
 import { long, parts, places, wide } from "./cars";
 import kinds from "./kinds.json" with { type: "json" };
@@ -15,7 +15,7 @@ export interface Rails extends Pick<Raw, "routes" | "signs" | "stops" | "paths" 
 interface Train { trip: Trip; path: Path; now: Moment; roll: number; brake: number; seen: number; seed: number; load: number; boxes: Box[] }
 const { train: how } = rules, { tyre } = kinds.train;
 const SPREAD = 0.61803, platform = (raw: Rails, doors: Map<string, number[]>): Plan => ({
-  each: how.each, line: 40, people: how.people, inside: true,
+  each: how.each, line: 40, people: how.people, inside: true, dream: true,
   place: (path, s, k, stop) => { if (spot(path, s).kind === TUNNEL) return null; const p = spot(path, s + (((k * SPREAD + stop * 0.37) % 1) - 0.5) * 56), edge = raw.edges[stop], off = edge + Math.sign(edge) * (0.95 + ((k * 0.7548) % 1) * 1.1), face = Math.atan2(p.dx * Math.sign(edge), -p.dy * Math.sign(edge)); return { x: p.x + p.dy * off, y: p.y - p.dx * off, face }; },
   door: ({ boxes }, x, y, stop) => { const side = Math.sign(raw.edges[stop]) * 0.95; let best: [number, number] = [x, y], far = Infinity; for (const b of boxes) for (const d of doors.get(b.id ?? "") ?? []) { const at: [number, number] = [b.x + b.dx * d + b.dy * side, b.y + b.dy * d - b.dx * side], l = Math.hypot(at[0] - x, at[1] - y); if (l < far) { far = l; best = at; } } return best; },
 });
@@ -27,7 +27,8 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
   let listed = -1e9;
   const step = (clock: number, dt: number, on: boolean): void => {
     rides.length = 0;
-    way.step(!me.dream);
+    way.step();
+    leaf.value = me.dream;
     if (!on) fleet.clear();
     else {
       if (Math.abs(clock - listed) > 1) { for (const trip of running(book.trips, clock)) if (!fleet.has(trip)) { const seed = ((trip.id * 0.61803) % 1 + 1) % 1; fleet.set(trip, { trip, path: book.path(trip.path), now: at(trip, book.path(trip.path), clock), roll: seed, brake: 0, seen: listed < 0 || Math.abs(clock - listed) > 5 ? 1 : 0, seed, load: Math.min(0.9, 0.1 + 0.6 * flow("people") * (0.5 + seed)), boxes: [] }); } listed = clock; }
