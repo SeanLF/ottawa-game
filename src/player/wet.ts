@@ -1,5 +1,5 @@
 export type Wet = (x: number, y: number) => number | null;
-const CELL = 8, ROW = 9;
+const CELL = 8, ROW = 3;
 export const pool = (at: ArrayLike<number>, index: ArrayLike<number>): Wet => {
   const cells = new Map<string, number[]>();
   for (let k = 0; k + 2 < index.length; k += 3) {
