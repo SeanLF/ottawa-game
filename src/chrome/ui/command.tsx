@@ -51,6 +51,16 @@ function CommandEmpty({ className, ...props }: React.ComponentProps<typeof Comma
   )
 }
 
+function CommandGroup({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Group>) {
+  return (
+    <CommandPrimitive.Group
+      data-slot="command-group"
+      className={cn("[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted-foreground first-of-type:[&_[cmdk-group-heading]]:pt-0", className)}
+      {...props}
+    />
+  )
+}
+
 function CommandItem({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Item>) {
   return (
     <CommandPrimitive.Item
@@ -74,4 +84,4 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) 
   )
 }
 
-export { Command, CommandInput, CommandList, CommandEmpty, CommandItem, CommandShortcut }
+export { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem, CommandShortcut }
