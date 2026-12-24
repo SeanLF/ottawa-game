@@ -28,7 +28,7 @@ def grids():
     mid=low.reshape(384,2,384,2).mean((1,3)); w=dem("dtm96"); g=(np.arange(512)*128-WORLD+64+49152)/96-.5; wide=cv2.remap(cv2.GaussianBlur(w,(0,0),.5),*np.meshgrid(g.astype("f4"),g.astype("f4")),cv2.INTER_LINEAR)
     return [(4096,np.where(have,near,0)*ease+base*(1-ease)),(MID,mid),(WORLD,wide)]
 def pack(name,raw): OUT.mkdir(parents=True,exist_ok=True); f=OUT/name; w=f.with_suffix(".tmp"); w.write_bytes(gzip.compress(raw,9,mtime=0)); w.replace(f); print(name,f.stat().st_size//1000,"kB",flush=True)
-def index(**new): f=OUT/"index.json"; d=json.loads(f.read_text()) if f.exists() else {}; d.update(new); f.write_text(json.dumps(d,separators=(",",":")))
+def index(**new): f=OUT/"index-2.json"; d=json.loads(f.read_text()) if f.exists() else {}; d.update(new); f.write_text(json.dumps(d,separators=(",",":")))
 def ground():
     G=grids(); raw=b""
     for half,z in G: q=np.round((z-20)*20).clip(0,65535).astype(np.int64); raw+=np.diff(q,axis=1,prepend=0).astype("<i2").tobytes()
@@ -100,29 +100,34 @@ def block(f):
         for (lo,hi),R in flat.items():
             for x in boxes(R): out.append([own,d["i"],d["j"],mid[0],mid[1],*x,base,lo,hi,top])
     return out
+STEPS=(24,12,6,3); ALL=10000
+def morton(x,y):
+    out=np.zeros(len(x),np.int64)
+    for k in range(10): out|=((x>>k)&1)<<(2*k)|((y>>k)&1)<<(2*k+1)
+    return out
 def houses():
-    import shapely,cv2,urllib.request; from concurrent.futures import ProcessPoolExecutor; from serve import HOMES,CIVIC
-    t=time.time(); kinds={int(k):v for k,v in json.loads(urllib.request.urlopen("http://127.0.0.1:8318/kinds",timeout=60).read()).items()}; marks={int(o) for m in json.loads((OUT.parent/"index.json").read_text()) for o in m["own"]}; files=sorted(map(str,KEEP.parent.glob("t25_*.json"))); built={tuple(map(int,pathlib.Path(f).stem.split("_")[1:])) for f in files}; rows=[]
+    import shapely,urllib.request; from concurrent.futures import ProcessPoolExecutor; from serve import HOMES,CIVIC; from land import back,MX,MY
+    t=time.time(); kinds={int(k):v for k,v in json.loads(urllib.request.urlopen("http://127.0.0.1:8318/kinds",timeout=60).read()).items()}; marks={int(o) for m in json.loads((OUT.parent/"index.json").read_text()) for o in m["own"]}; made=sorted({f.stem.split("_")[0] for f in KEEP.parent.glob("t2?_0_0.json")},key=lambda n: (len(list(KEEP.parent.glob(n+"_*.json"))),n))[-1]; files=sorted(map(str,KEEP.parent.glob(made+"_*.json"))); built={tuple(map(int,pathlib.Path(f).stem.split("_")[1:])) for f in files}; rows=[]
     with ProcessPoolExecutor(3) as p:
-        for r in p.map(block,files,chunksize=16): rows+=[[*x,kind_of(x[0],kinds.get(x[0],0),x[-1])] for x in r if x[0] not in marks]
-    print("centre",len(rows),"boxes",round(time.time()-t,1),"s",flush=True); G=grids(); guess=0
+        for r in p.map(block,files,chunksize=16): rows+=[[*x,kind_of(x[0],kinds.get(x[0],0),x[-1]),1] for x in r if x[0] not in marks]
+    print(made,len(files),"blocks",len(rows),"boxes",round(time.time()-t,1),"s",flush=True); G=grids(); guess=0; B=json.loads((KEEP.parent/"ov_building.geojson.state").read_text())["bbox"]
     def level(x,y): half,z=G[0] if max(abs(x),abs(y))<4000 else G[1]; n=len(z); k=2*half/n; return float(z[int(np.clip((y+half)/k,0,n-1)),int(np.clip((x+half)/k,0,n-1))])
-    R,P=shapes("building",lambda r: not r["is_underground"])
-    for n,(r,g) in enumerate(zip(R,P)):
+    R,P=shapes("building",lambda r: not r["is_underground"]); E=shapely.bounds(P); lo=back.transform(E[:,0]+MX,E[:,1]+MY); hi=back.transform(E[:,2]+MX,E[:,3]+MY); near=(lo[0]<B["xmax"])&(hi[0]>B["xmin"])&(lo[1]<B["ymax"])&(hi[1]>B["ymin"])
+    for r,g,known in zip(R,P,near.tolist()):
         for q in shapely.get_parts(g):
             m=q.centroid; i,j=math.floor(m.x/128),math.floor(m.y/128); far=math.hypot(m.x,m.y); a=q.area
-            if (i,j) in built or a<40: continue
+            if known and (i,j) in built or a<40: continue
             c=r["class"] or r["subtype"] or ""; h=r["height"] or (r["num_floors"] or 0)*3.2; k=1 if c in HOMES else 5 if c in CIVIC else 6 if c in("apartments","residential","dormitory") else 0
-            if not h: guess+=1; h=5.5 if k==1 or a<220 else 12. if c in("apartments","dormitory") else 8.
-            if far>4600 and a<320 and h<10: continue
-            own=-(int(abs(m.x*7.3)+abs(m.y*911.7))%99991)-1; z=level(m.x,m.y); rows+=[[own,i,j,m.x,m.y,*x,z,0,h,h,kind_of(own,k,h)] for x in boxes([np.asarray(q.exterior.coords)[:,:2],*(np.asarray(i.coords)[:,:2] for i in q.interiors)],4,a<400)]
-    A=np.array(rows,float); print(len(A),"boxes, height guessed for",guess,round(time.time()-t,1),"s",flush=True); r=np.hypot(A[:,5],A[:,6]); ring=np.where(np.abs(A[:,5:7]).max(1)<5120,0,1); sx=np.clip((A[:,5]+5120)//2560,0,3)+4*np.clip((A[:,6]+5120)//2560,0,3); sector=np.where(ring==0,sx,16+(A[:,5]>0)+2*(A[:,6]>0)); big=np.maximum(np.maximum(A[:,7],A[:,8])*.35,A[:,12]-A[:,11]); order=np.lexsort((-big,sector)); A,sector,big=A[order],sector[order],big[order]; S=[]
-    for k in range(20):
-        at=np.flatnonzero(sector==k)
-        if not len(at): continue
-        a=A[at]; reach=np.hypot(a[:,7],a[:,8])/2; S.append([*(int(v) for v in((a[:,5]-reach).min(),(a[:,6]-reach).min(),(a[:,5]+reach).max()+1,(a[:,6]+reach).max()+1,a[:,10].min()-4,(a[:,10]+a[:,12]).max()+1)),int(at[0]),len(at),[int((big[at]>v).sum()) for v in(3,6,12,24)]])
-    seed=np.array([abs(o*.61803)%1*97 for o in A[:,0]],"<f4"); i2=lambda v,d: np.round(v/d).clip(-32768,32767).astype("<i2").tobytes(); u2=lambda v,d: np.round(v/d).clip(0,65535).astype("<u2").tobytes(); u1=lambda v: np.round(v).clip(0,255).astype("u1").tobytes(); ci=np.where(np.abs(A[:,1]+.5)<64,A[:,1]+64,255); cj=np.where(np.abs(A[:,2]+.5)<64,A[:,2]+64,255); ci=np.where(cj==255,255,ci)
-    pack("houses.bin",seed.tobytes()+i2(A[:,5],.5)+i2(A[:,6],.5)+u2(A[:,7],.1)+u2(A[:,8],.1)+i2(A[:,9],math.pi/32768)+u2(A[:,10],.05)+u2(A[:,11],.05)+u2(A[:,12],.05)+u2(A[:,13],.05)+u1(ci)+u1(cj)+u1(A[:,14])); index(houses=len(A),sectors=S)
+            if not h: guess+=1; h=3. if c in("garage","shed","garages") else 5.5 if k==1 or a<220 else 12. if c in("apartments","dormitory") else 8.
+            if far>ALL and a<320 and h<10: continue
+            own=-(int(abs(m.x*7.3)+abs(m.y*911.7))%99991)-1; z=level(m.x,m.y); h=round(h*4)/4; rows+=[[own,i if known else 200,j if known else 200,m.x,m.y,*x,round(z*2)/2,0,h,h,kind_of(own,k,h),0] for x in boxes([np.asarray(q.exterior.coords)[:,:2],*(np.asarray(i.coords)[:,:2] for i in q.interiors)],4,a<400)]
+    A=np.array(rows,float); x,y=A[:,5],A[:,6]; print(len(A),"boxes, height guessed for",guess,"buildings",round(time.time()-t,1),"s",flush=True)
+    inner=np.maximum(np.abs(x),np.abs(y))<5120; g=lambda v,o,s,n: np.clip((v+o)//s,0,n-1).astype(int); sector=np.where(inner,g(x,5120,2560,4)+4*g(y,5120,2560,4),16+g(x,10240,5120,4)+4*g(y,10240,5120,4)); size=np.maximum(np.maximum(A[:,7],A[:,8])*.35,A[:,12]-A[:,11]); rank=sum((size<=v).astype(int) for v in STEPS); order=np.lexsort((morton(np.clip((x+13000)/26,0,1023).astype(int),np.clip((y+13000)/26,0,1023).astype(int)),rank,sector)); A,sector,rank,x,y=A[order],sector[order],rank[order],x[order],y[order]; S=[]
+    for k in np.unique(sector):
+        at=np.flatnonzero(sector==k); q=A[at]; reach=np.hypot(q[:,7],q[:,8])/2; S.append([int((x[at]-reach).min())-1,int((y[at]-reach).min())-1,int((x[at]+reach).max())+1,int((y[at]+reach).max())+1,int(q[:,10].min())-4,int((q[:,10]+q[:,12]).max())+1,int(at[0]),len(at),[int((rank[at]<=v).sum()) for v in(3,2,1,0)]])
+    def col(v,step=False): v=np.round(v).astype(np.int64); v=np.diff(v,prepend=0) if step else v; v=(v&65535).astype("<u2"); return (v&255).astype("u1").tobytes()+(v>>8).astype("u1").tobytes()
+    seed=np.array([abs(o*.61803)%1*97 for o in A[:,0]],"<f4"); mine=A[:,15]>0; one=lambda v: v.astype("u1").tobytes(); W=np.where(mine,A[:,7],np.round(A[:,7]*2)/2); D=np.where(mine,A[:,8],np.round(A[:,8]*2)/2)
+    raw=b"".join([col(x*2,True),col(y*2,True),col(W*10),col(D*10),col(A[:,10]*20,True),col(A[:,11]*20),col(A[:,12]*20),col((A[:,13]-A[:,12])*20),one(np.round(A[:,9]/math.pi*256).astype(int)&255),one(np.where(np.abs(A[:,1]+.5)<64,A[:,1]+64,255)),one(np.where(np.abs(A[:,2]+.5)<64,A[:,2]+64,255)),one(A[:,14]),one(mine),seed[mine].tobytes()]); pack("houses-2.bin",raw); index(houses=len(A),sectors=S)
 if __name__=="__main__":
     t=time.time(); what=sys.argv[1]
     if what=="fetch": f=fetch(sys.argv[2]); print(f.name,f.stat().st_size//1000,"kB",round(time.time()-t,1),"s")
