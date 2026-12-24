@@ -23,6 +23,52 @@ def tracks(ids,head):
         for i,j in zip(cut,cut[1:]):
             if np.hypot(*np.diff(xy[i:j+1],axis=0).T).sum()<1: continue
             A,B=(ids.setdefault(("net",head[nodes[k]]) if nodes[k] in head else ("osm",nodes[k]),len(ids)) for k in(i,j)); yield [A,B,1,0 if t.get("oneway")=="yes" else 1,1.4,17,-1,int(t.get("bridge") not in(None,"no")),2,*tidy(xy[i:j+1],.2)]
+def middle(r): return line(r["p"],r["mid"],r["lo"],r["hi"])
+def merged(out,ids,trims):
+    arms=collections.defaultdict(list); splits=collections.defaultdict(list); cars=[k for k,(_,_,v) in enumerate(out) if v[4]>=0]; lines={k:shapely.LineString(middle(out[k][0])) for k in cars}; half={k:(out[k][2][0]+out[k][2][1])*out[k][2][2]/2 for k in cars}
+    for k in cars:
+        for end in(0,1): arms[out[k][0]["ends"][end]].append((k,end))
+    def flow(k,end): r,back,v=out[k]; return {1,-1} if v[1] else {(1 if end==0 else -1)*(-1 if back else 1)}
+    def way(k,end): l=lines[k]; q=l if end==0 else shapely.reverse(l); a,b=(np.array(q.interpolate(min(v,q.length)).coords[0]) for v in(0,15)); return (b-a)/max(np.hypot(*(b-a)),1e-6)
+    for n,A in arms.items():
+        if len(A)<3: continue
+        for x,(a,ea) in enumerate(A):
+            for b,eb in A[x+1:]:
+                if a==b or out[a][2][5]!=out[b][2][5] or way(a,ea)@way(b,eb)<.848 or not flow(a,ea)&flow(b,eb): continue
+                (m,em),(o,eo)=sorted(((a,ea),(b,eb)),key=lambda v:(out[v[0]][2][4],out[v[0]][2][0]+out[v[0]][2][1],lines[v[0]].length)); l,g=lines[m],lines[o]; s=np.arange(0,l.length*.7,2.); p=shapely.line_interpolate_point(l if em==0 else shapely.reverse(l),s); close=shapely.distance(p,g)<half[m]+half[o]-.5
+                if not close.any(): continue
+                stop=s[np.flatnonzero(close)[-1]]+1.
+                if stop<out[m][0]["hold"][em]+4: continue
+                at=g.project(p[np.flatnonzero(close)[-1]]); far=at if eo==0 else g.length-at; far=min(far-9.,g.length*.85)
+                out[m][0]["hold"][em]=max(out[m][0]["hold"][em],stop)
+                if far>14.: splits[o].append((far if eo==0 else g.length-far,m,em))
+    for o,L in splits.items():
+        r,back,v=out[o]; whole=r["hi"]-r["lo"]; last=None
+        for s,m,em in sorted(L,key=lambda q:q[0]):
+            if last is None or s-last[0]>14: n=ids.setdefault(("cut",o,round(s,1)),len(ids)); last=(s,n); r.setdefault("cuts",[]).append((r["lo"]+s*whole/max(lines[o].length,.1),n)); trims[n]+=[3.,3.]
+            q=out[m][0]; was=q["ends"][em]; q["ends"]=[last[1] if k==em else e for k,e in enumerate(q["ends"])]; q["halts"]=[None if k==em else h for k,h in enumerate(q["halts"])]; trims[last[1]].append(q["hold"][em])
+    done=[]
+    for r,back,v in out:
+        if "cuts" not in r: done.append((r,back,v)); continue
+        at=[r["lo"],*(c for c,_ in r["cuts"]),r["hi"]]; names=[r["ends"][0],*(n for _,n in r["cuts"]),r["ends"][1]]
+        for k in range(len(at)-1): first,end=k==0,k==len(at)-2; done.append(({**r,"lo":at[k],"hi":at[k+1],"ends":names[k:k+2],"hold":[r["hold"][0] if first else 3.,r["hold"][1] if end else 3.],"halts":[r["halts"][0] if first else None,r["halts"][1] if end else None]},back,v))
+    return done
+def lawful(ways,trim):
+    from overlap import lanes
+    P,U,K=[],[],[]; turn=lambda l: (lambda d: d/np.maximum(np.hypot(*d.T),1e-6)[:,None])(np.gradient(l,axis=0))
+    for k,w in enumerate(ways):
+        if w[6]>=0:
+            for m,l in enumerate(lanes(w,trim)):
+                if len(l)>1: P.append(l); U.append(turn(l)*(1 if m>=w[3] else -1)); K.append(np.full(len(l),w[7]))
+    P,U,K=map(np.concatenate,(P,U,K)); T=cKDTree(P); out=[]
+    for w in ways:
+        if w[6]<0:
+            q=shapely.LineString(np.array(w[9:]).reshape(-1,2)); p=shapely.get_coordinates(shapely.line_interpolate_point(q,np.arange(0,q.length+1e-6,1.)))
+            if len(p)>1:
+                far,i=T.query(p,distance_upper_bound=1.7); on=np.isfinite(far); c=np.zeros(len(p)); c[on]=(U[i[on]]*turn(p)[on]).sum(1)*(K[i[on]]==w[7]); w=[*w]; w[2],w[3]=w[2] if (c<-.7).sum()<=5 else 0,w[3] if (c>.7).sum()<=5 else 0
+                if not w[2] and w[3]: w=[w[1],w[0],w[3],0,*w[4:9],*np.array(w[9:]).reshape(-1,2)[::-1].ravel().tolist()]
+        out.append(w)
+    return out
 def built(N,control,cut):
     E,P,at=N["edges"],N["spines"],N["at"]; ids={}; out=[]; trims=collections.defaultdict(list); lit=collections.defaultdict(list); head={o:N["head"][n] for n,v in N["nodes"].items() if n in N["head"] for o in v["osm"]}
     for i,e in E.items():
@@ -42,13 +88,16 @@ def built(N,control,cut):
         for name,h in zip(names,hold): trims[name].append(h)
         for (s,c,a),h in zip(ends,hold):
             if control.get(c)=="signals": stop=cut[a][1] if a in cut and cut[a][1] is not None else h; d=1 if s==lo else -1; j=lambda s: np.array([np.interp(s,p["s"],p["at"][:,q]+p["normal"][:,q]*row["mid"]) for q in(0,1)]); lit[c].append((j(s),j(s+d*stop),RANK[e["class"]],len(go),j(s+d*(h+8))-j(s+d*h)))
-    least={k:min(v) for k,v in trims.items()}; ways=[]; stops=[]
+    out=merged(out,ids,trims); trims=collections.defaultdict(list)
+    for r,*_ in out:
+        for n,h in zip(r["ends"],r["hold"]): trims[n].append(h)
+    held={ids[key] for key in ids if key[0]=="cut" or key[0]=="net" and control.get(key[1])=="signals"}; least={k:min(v) if k in held or min(v)==0 else max(min(v),min(max(v),14.)) for k,v in trims.items()}; ways=[]; stops=[]
     for r,back,rest in out:
-        a,b=(h-least[n] for h,n in zip(r["hold"],r["ends"])); most=(r["hi"]-r["lo"])*.4; xy=line(r["p"],r["mid"],r["lo"]+min(a,most),r["hi"]-min(b,most)); ends=r["ends"]
+        a,b=(max(0.,h-least[n]) for h,n in zip(r["hold"],r["ends"])); most=(r["hi"]-r["lo"])*.75; xy=line(r["p"],r["mid"],r["lo"]+min(a,most),r["hi"]-min(b,most)); ends=r["ends"]
         for k,(h,cutoff) in enumerate(zip(r["halts"],(min(a,most),min(b,most)))):
             if h and rest[1 if (k==1)==back else 0]: stops.append((len(ways),int((k==1)!=back),h[0],h[1],round(float(max(0,h[2]-cutoff)),1)))
         ways.append([*(ends[::-1] if back else ends),*rest,*tidy(xy[::-1] if back else xy)])
-    ways+=list(tracks(ids,head)); trim=[round(float(least.get(k,0)),1) for k in range(len(ids))]; spots=[(np.mean([a[0] for a in v],axis=0),v) for v in lit.values()]; group=np.arange(len(spots)); at_=np.array([s for s,_ in spots])
+    ways+=list(tracks(ids,head)); trim=[round(float(least.get(k,0)),1) for k in range(len(ids))]; ways=lawful(ways,trim); spots=[(np.mean([a[0] for a in v],axis=0),v) for v in lit.values()]; group=np.arange(len(spots)); at_=np.array([s for s,_ in spots])
     for a,b in cKDTree(at_).query_pairs(26): group[group==group[b]]=group[a]
     lights=[]; names=list(lit); which={}
     for g in sorted(set(group)):

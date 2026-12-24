@@ -3,11 +3,11 @@ import streets as S,marks,drives,network
 from land import HERE
 STEPS=("net","lanes","ground","marks","drives","export"); at=lambda n: HERE/f"cache/{n}"; load=lambda n: pickle.loads(at(n).read_bytes()); save=lambda v,n: at(n).write_bytes(pickle.dumps(v))
 def lanes(N):
-    E=N["edges"]
+    E=N["edges"]; S.tracked(N["spines"])
     for p in N["spines"]:
         for q in p["sections"]: q["lanes"]=[dict(l) for l in S.across(E[q["run"][0][0]],q["run"][0][1])]
         S.laid(p,E)
-    N["trims"],N["corners"],N["at"]=S.trims(N["spines"],E,N["junction"],N["head"],N["arms"],N["members"],N["inner"])
+    N["trims"],N["corners"],N["at"]=S.trims(N["spines"],E,N["junction"],N["head"],N["arms"],N["members"],N["inner"]); print("divided streets lined up:",S.aligned(N),"moved apart:",S.apart(N))
 def main(steps):
     t=time.time(); say=lambda *a: print(f"{time.time()-t:6.1f} s",*a,flush=True)
     if "net" in steps: N=S.network(); N.pop("houses"); save(N,"st1_net.pkl"); say(len(N["spines"]),"streets")

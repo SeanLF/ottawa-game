@@ -2,6 +2,7 @@ import json,math,functools,os,collections,time,numpy as np,cv2,shapely
 from scipy.ndimage import binary_closing,binary_opening,gaussian_filter1d,minimum_filter1d
 from land import *
 import osm
+from scipy.spatial import cKDTree
 REACH=3700; STEP=2.; SOFT=3.; RAY=17.; NEAR=3.4
 RANK={"motorway":6,"trunk":5,"primary":4,"secondary":3,"tertiary":2,"unclassified":1,"residential":1,"living_street":0,"busway":2,"service":-1}
 LANE={"Driving":"drive","Bus":"bus","Biking":"bike","Parking":"park","SharedLeftTurn":"turn","Construction":"drive","Shoulder":"strip"}
@@ -240,21 +241,71 @@ def fewer(lanes,total):
         if n[w]<2 and n[-w]: break
         out.pop([k for k in go() if out[k]["way"]==w][-1 if w==1 else 0])
     return out
+def tracked(spines,half=1.55,least=12):
+    at=np.concatenate([p["at"] for p in spines]); normal=np.concatenate([p["normal"] for p in spines]); cut=np.cumsum([0]+[len(p["s"]) for p in spines]); mouth=np.concatenate([p["mouth"] for p in spines]); kerb=[np.concatenate([p["kerb"][side] for p in spines]) for side in(0,1)]; T=cKDTree(at); room=[np.full(len(at),np.inf) for _ in range(2)]
+    for e in json.loads((ROOT.parents[1]/"data/paths.json").read_text())["elements"]:
+        t=e.get("tags",{})
+        if e["type"]!="way" or "geometry" not in e or t.get("highway")!="cycleway" or t.get("tunnel") not in(None,"no") or t.get("bridge") not in(None,"no"): continue
+        q=shapely.LineString(np.array(local([[g["lon"],g["lat"]] for g in e["geometry"]]))); n=int(q.length)
+        if n<least: continue
+        d=np.arange(0,n+.5); p,u=(shapely.get_coordinates(shapely.line_interpolate_point(q,np.clip(d+k,0,q.length))) for k in(-.5,.5)); m,u=(p+u)/2,u-p; u/=np.maximum(np.hypot(*u.T),1e-6)[:,None]; far,k=T.query(m,distance_upper_bound=14.); ok=np.isfinite(far); k=np.where(ok,k,0); off=((m-at[k])*normal[k]).sum(1); flat=abs((u*normal[k]).sum(1))<.3
+        for side,sign in((0,1),(1,-1)):
+            w=off*sign; on=ok&flat&~mouth[k]&(w>1.4)&(w+half-.5<kerb[side][k]); r=np.flatnonzero(np.diff(np.r_[0,on,0]))
+            for a,b in zip(r[::2],r[1::2]):
+                if b-a>=least: np.minimum.at(room[side],k[a:b],w[a:b]-half)
+    for p,a,b in zip(spines,cut,cut[1:]): p["track"]=[r[a:b] for r in room]
+def inner_kerb(p,side): return np.minimum(p["kerb"][side],p["track"][side]) if "track" in p else p["kerb"][side]
 def squeezed(p,q,v):
     mine=[k for k,l in enumerate(q["lanes"]) if l["kind"] not in("park","strip")]
     if not mine: return v
     s=p["s"]; ok=~p["mouth"]; room=[]
-    for side in(0,1): k=np.interp(s,s[ok],p["kerb"][side][ok]) if ok.sum()>1 else p["kerb"][side]; room.append(gaussian_filter1d(minimum_filter1d(k,25,mode="nearest"),6.,mode="nearest")-.15)
+    for side in(0,1): w=inner_kerb(p,side); k=np.interp(s,s[ok],w[ok]) if ok.sum()>1 else w; room.append(gaussian_filter1d(minimum_filter1d(k,25,mode="nearest"),6.,mode="nearest")-.15)
     a,b=mine[0],mine[-1]+1; wide=v[a]-v[b]; scale=np.minimum(1.,(room[0]+room[1])/np.maximum(wide,.1)); half=wide*scale/2; mid=(v[a]+v[b])/2; to=np.clip(mid,-room[1]+half,room[0]-half); out=to+(v-mid)*scale; out[:a]=np.maximum(v[:a],out[a]); out[b+1:]=np.minimum(v[b+1:],out[b]); return out
 def laid(p,edges):
     S=p["sections"]; n=len(p["s"]); p["mates"]=[]
-    for q in S: q["lanes"]=fitted(fewer(q["lanes"],sum(q["kerb"])),*q["kerb"],edges[q["run"][0][0]]["class"],edges[q["run"][0][0]]["place"]=="bridge"); q["base"]=edges_of(q); q["ends"]=[None,None]
+    for q in S:
+        u=(p["s"]>=q["from"])&(p["s"]<=q["to"]); q.setdefault("kerbs",q["kerb"]); q["kerb"]=[min(k,float(np.median(t[u][np.isfinite(t[u])]))) if u.any() and np.isfinite(t[u]).mean()>.6 else k for k,t in zip(q["kerbs"],p["track"])] if "track" in p else q["kerbs"]
+        q["lanes"]=fitted(fewer(q["lanes"],sum(q["kerb"])),*q["kerb"],edges[q["run"][0][0]]["class"],edges[q["run"][0][0]]["place"]=="bridge"); q["base"]=edges_of(q); q["ends"]=[None,None]
     for a,b in zip(S,S[1:]): u,v,pr=matched(a,b); a["ends"][1]=u; b["ends"][0]=v; p["mates"].append(pr)
     for q in S:
         s=p["s"]; long=q["to"]-q["from"]; T=min(14.,long/2); ease=lambda x: np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); w0=1-ease((s-q["from"])/max(T,.1)); w1=1-ease((q["to"]-s)/max(T,.1)); v=np.repeat(q["base"][:,None],n,1)
         for w,t in((w0,q["ends"][0]),(w1,q["ends"][1])):
             if t is not None: v=v+(t-q["base"])[:,None]*w[None]
         q["off"]=squeezed(p,q,v)
+def aligned(N,near=.77,long=40.):
+    E,P,at=N["edges"],N["spines"],N["at"]; arms=collections.defaultdict(list); moved=0
+    for (i,k),(n,s,d,node) in at.items():
+        e=E[i]
+        if i in N["inner"] or e["class"]=="service" or e["place"]=="tunnel": continue
+        p=P[n]; length=abs(at[i,1-k][1]-s) if (i,1-k) in at else 0.; mid=s+d*min(1.,length/2); q=next((q for q in p["sections"] if q["from"]-1e-6<=mid<=q["to"]+1e-6),None)
+        if q is None or length<6: continue
+        go={w:[m for m,l in enumerate(q["lanes"]) if l["kind"] in("drive","bus","turn") and l["way"]==w] for w in(1,-1)}; j=int(np.argmin(abs(p["s"]-s))); far=int(np.argmin(abs(p["s"]-(s+d*min(20.,length)))))
+        if far==j: continue
+        arms[N["head"][node]].append({"p":p,"q":q,"s":s,"d":d,"j":j,"length":length,"go":go,"out":unit(p["at"][far]-p["at"][j])})
+    for node,A in arms.items():
+        two=[a for a in A if a["go"][1] and a["go"][-1]]; one=[a for a in A if bool(a["go"][1])!=bool(a["go"][-1])]
+        if len(two)!=1 or len(one)!=2: continue
+        w=two[0]; flow=lambda a: (1 if a["go"][1] else -1)*a["d"]
+        if flow(one[0])==flow(one[1]) or one[0]["out"]@one[1]["out"]<near or max(a["out"]@w["out"] for a in one)>-near: continue
+        for a in one:
+            side=-flow(a)*w["d"]; g=w["go"][side]; O=w["q"]["off"]; want=w["p"]["at"][w["j"]]+w["p"]["normal"][w["j"]]*(O[g[0]][w["j"]]+O[g[-1]+1][w["j"]])/2; p,q,j=a["p"],a["q"],a["j"]; mine=a["go"][1] or a["go"][-1]; have=p["at"][j]+p["normal"][j]*(q["off"][mine[0]][j]+q["off"][mine[-1]+1][j])/2; push=float((want-have)@p["normal"][j]); x=np.clip(abs(p["s"]-a["s"])/min(long,a["length"]*.8),0,1); q["off"]=q["off"]+push*(1-x*x*(3-2*x))[None]*((p["s"]-a["s"])*a["d"]>=-1e-6); moved+=1
+    return moved
+def apart(N,reach=17.,gap=.3):
+    P=N["spines"]; A,T,L,R,W,K,J,H=([] for _ in range(8))
+    for n,p in enumerate(P):
+        for m,q in enumerate(p["sections"]):
+            go=[k for k,l in enumerate(q["lanes"]) if l["kind"] in("drive","bus","turn","bike") and l["way"]]; ways={q["lanes"][k]["way"] for k in go}
+            if len(ways)!=1: continue
+            u=np.flatnonzero((p["s"]>=q["from"])&(p["s"]<=q["to"])&(p["place"]!=2)); f=ways.pop(); nr=p["normal"][u]
+            A.append(p["at"][u]); T.append(np.c_[nr[:,1],-nr[:,0]]*f); H.append(nr); L.append(q["off"][go[0]][u]); R.append(-q["off"][go[-1]+1][u]); W+=[(n,m)]*len(u); K.append(p["place"][u]); J.append(u)
+    A,T,H,L,R,K,J=map(np.concatenate,(A,T,H,L,R,K,J)); W=np.array(W); push=np.zeros(len(A)); far,who=cKDTree(A).query(A,k=24,distance_upper_bound=reach)
+    ok=np.isfinite(far); i,c=np.nonzero(ok); j=who[i,c]; good=(W[i,0]!=W[j,0])&(K[i]==K[j])&((T[i]*T[j]).sum(1)<-.94)&(abs(((A[j]-A[i])*T[i]).sum(1))<1.6); i,j=i[good],j[good]; d=((A[j]-A[i])*H[i]).sum(1); back=((A[i]-A[j])*H[j]).sum(1); over=np.where(d>0,L[i],R[i])+np.where(back>0,L[j],R[j])+gap-abs(d); hit=over>0; i,d,over=i[hit],d[hit],over[hit]; want=-np.sign(d)*over/2; order=np.argsort(abs(want)); push[i[order]]=want[order]; moved=0
+    for n,m in np.unique(W,axis=0):
+        k=np.flatnonzero((W==(n,m)).all(1)); v=np.zeros(len(P[n]["s"])); v[J[k]]=push[k]
+        if not v.any(): continue
+        p,q=P[n],P[n]["sections"][m]; near=np.interp(np.arange(len(v)),J[k],push[k]); v=gaussian_filter1d(near,3.,mode="nearest"); top=np.full(len(v),np.inf); low=-top; f=p["free"]
+        top=np.where(~f[0]&~p["mouth"],np.maximum(0,p["kerb"][0]-.2-q["off"][0]),np.inf); low=np.where(~f[1]&~p["mouth"],-np.maximum(0,p["kerb"][1]-.2+q["off"][-1]),-np.inf); q["off"]=q["off"]+np.clip(v,low,top)[None]; moved+=1
+    return moved
 def along(p,off,a,b):
     s=np.unique(np.r_[a,p["s"][(p["s"]>a+.3)&(p["s"]<b-.3)],b]); i=lambda v: np.interp(s,p["s"],v); return np.c_[i(p["at"][:,0])+i(p["normal"][:,0])*i(off),i(p["at"][:,1])+i(p["normal"][:,1])*i(off)]
 def trims(spines,edges,junction,head,arms,members,inner):
@@ -270,9 +321,9 @@ def trims(spines,edges,junction,head,arms,members,inner):
         if not junction[c]: continue
         A=[]
         for n,s,d,node,i,k in mine:
-            p=spines[n]; j=np.flatnonzero((p["s"]>=min(s,s+d*30)-1e-6)&(p["s"]<=max(s,s+d*30)+1e-6)&(p["place"]==0))
+            p=spines[n]; j=np.flatnonzero((p["s"]>=min(s,s+d*30)-1e-6)&(p["s"]<=max(s,s+d*30)+1e-6)&(p["place"]!=2))
             if len(j)<2: continue
-            j=j if d>0 else j[::-1]; line=shapely.LineString(p["at"][j]); A.append({"n":n,"s":s,"d":d,"i":i,"k":k,"line":line,"strip":strip(p,int(j.min()),int(j.max())+1,.0),"rank":rank(edges[i]["class"]),"way":unit(p["at"][j[min(6,len(j)-1)]]-p["at"][j[0]])})
+            j=j if d>0 else j[::-1]; line=shapely.LineString(p["at"][j]); A.append({"ground":bool((p["place"][j]==0).all()),"n":n,"s":s,"d":d,"i":i,"k":k,"line":line,"strip":strip(p,int(j.min()),int(j.max())+1,.0),"rank":rank(edges[i]["class"]),"way":unit(p["at"][j[min(6,len(j)-1)]]-p["at"][j[0]])})
         mid=np.mean([np.array(a["line"].interpolate(12.).coords[0]) for a in A],axis=0) if A else None; A.sort(key=lambda a:-math.atan2(*(np.array(a["line"].interpolate(14.).coords[0])-mid)[::-1]))
         for x,a in enumerate(A):
             t=0.
@@ -282,7 +333,7 @@ def trims(spines,edges,junction,head,arms,members,inner):
             out[a["i"],a["k"]]=min(t+1.2 if t else 2.,24.,a["line"].length*.48)
         for x in range(len(A)):
             a,b=A[x],A[(x+1)%len(A)]
-            if len(A)>1 and a is not b and 32<turn(a["way"],b["way"])<160: corners.append((c,a["strip"],b["strip"],7. if max(a["rank"],b["rank"])>=2 else 5.))
+            if len(A)>1 and a is not b and a["ground"] and b["ground"] and 32<turn(a["way"],b["way"])<160: corners.append((c,a["strip"],b["strip"],7. if max(a["rank"],b["rank"])>=2 else 5.))
     return out,corners,at
 def rounded(corners,walks):
     T=shapely.STRtree(walks); out=[]
@@ -347,9 +398,10 @@ def strands(spines,edges):
 def network():
     nodes,edges=graph(); head,members,arms,spot=merged(nodes,edges); inner={i for i,e in edges.items() if head[e["from"]]==head[e["to"]] and e["class"]!="service" and len(members[head[e["from"]]])>1}; busy={n:sum(edges[i]["class"]!="service" and i not in inner for m in ms for i,_ in arms[m]) for n,ms in members.items()}; junction={n:v>2 for n,v in busy.items()}
     spines=[spine(r,edges) for r in runs(edges,inner,None,members,arms)]; stations(spines,edges,junction,head); walks=survey(); houses=[p for _,p,_ in world()[0]]; kerbs(spines,edges,walks,houses,[p for _,p,q in world()[0] if (q.get("class") or q.get("subtype") or "") not in HOMES])
+    tracked(spines)
     for p in spines: laid(p,edges)
     cut,corners,at=trims(spines,edges,junction,head,arms,members,inner)
-    return {"nodes":nodes,"edges":edges,"head":head,"members":members,"arms":arms,"spot":spot,"inner":inner,"junction":junction,"spines":spines,"walks":walks,"houses":houses,"trims":cut,"corners":corners,"at":at}
+    N={"nodes":nodes,"edges":edges,"head":head,"members":members,"arms":arms,"spot":spot,"inner":inner,"junction":junction,"spines":spines,"walks":walks,"houses":houses,"trims":cut,"corners":corners,"at":at}; aligned(N); apart(N); return N
 def sheets(N):
     E,P,W=N["edges"],N["spines"],N["walks"]; big=[p for p in P if E[p["run"][0][0]]["class"]!="service"]; small=[p for p in P if E[p["run"][0][0]]["class"]=="service"]; fixed=[b for p in P for b in bands(p)]
     core=[shapely.LineString(E[i]["at"]).buffer(sum(l["wide"] for l in E[i]["lanes"])/2+.4,cap_style="flat") for i in N["inner"] if E[i]["place"]=="ground"]; road=[ribbon(p,0) for p in big]+core+[g for _,g in rounded(N["corners"],W)]
