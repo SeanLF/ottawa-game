@@ -32,7 +32,7 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
   const press = (name: string) => { if (name === "enter") enter(); else write((t) => name === "erase" ? t.slice(0, -1) : t + (name === "space" ? " " : name)); };
   useEffect(() => {
     input.on("search", () => { if (open) field.current?.blur(); else field.current?.focus(); });
-    for (const name of ["space", "erase", "enter"]) input.on(name, () => press(name));
+    if (open) for (const name of ["space", "erase", "enter"]) input.on(name, () => press(name));
     input.on("above", () => mark(-1));
     input.on("below", () => mark(1));
   });

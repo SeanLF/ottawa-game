@@ -3,7 +3,7 @@ import { type Eye, farFrom, type Spot, worth } from "../reach";
 import type { Block } from "./block";
 
 const ROUND = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], NEXT = [[1, 0], [-1, 0], [0, 1], [0, -1]], AGAIN = 6000;
-interface Ways { raise: (i: number, j: number) => Promise<Block>; raze: (b: Block) => void; goal: () => Spot | null; speed: () => [vx: number, vy: number] }
+interface Ways { raise: (i: number, j: number, was?: Block) => Promise<Block>; raze: (b: Block) => void; goal: () => Spot | null; speed: () => [vx: number, vy: number] }
 export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed }: Ways) => {
   const busy = new Map<string, number>(), sour = new Map<string, number>();
   let took = 0;
@@ -24,8 +24,14 @@ export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed }:
     raise(...c).then((t) => { took = performance.now() - from; blocks.set(key, t); }, (e) => { console.warn("piece failed", key, String(e)); sour.set(key, performance.now() + AGAIN); }).finally(() => busy.delete(key));
     grow();
   };
+  const again = (t: Block): void => {
+    const key = name(t.i, t.j);
+    if (busy.has(key)) return;
+    busy.set(key, 1);
+    raise(t.i, t.j, t).then((next) => { if (blocks.get(key) !== t) { raze(next); return; } raze(t); blocks.set(key, next); }, (e) => { console.warn("piece not redone", key, String(e)); }).finally(() => busy.delete(key));
+  };
   return {
-    busy, grow, took: () => took,
+    busy, grow, again, took: () => took,
     forget: () => { for (const [key, t] of blocks) if (farFrom(t.i * CELL + HALF, t.j * CELL + HALF, me, goal()) > FORGET) { raze(t); blocks.delete(key); } },
   };
 };

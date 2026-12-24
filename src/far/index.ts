@@ -4,7 +4,7 @@ import { farFrom, type Spot } from "../reach";
 import { uSeason } from "../season";
 import { covering, type Node, WORLD } from "./cover";
 import { FIELDS, files, type Sector } from "./files";
-import { looks, uCells } from "./look";
+import { looks, uCells, uThin } from "./look";
 
 interface Drawn { i: number; j: number; haveAir: { value: number } }
 const GRID = 8, CELLS = 128, MOST = 6000, STRIDE = 12, OPENING = 2.5, CLEAR = 27000, SNOWY = 11000, PIXEL = 0.0011, STREET = 12, STEPS = [3, 6, 12, 24];
@@ -42,7 +42,8 @@ const sectorOf = ([x0, y0, x1, y1, z0, z1, start, count]: Sector, all: Float32Ar
 };
 
 export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer) => {
-  const got = await files(), { ground, house } = looks(got), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS), wait = [...got.photos, ...got.heights].map((c) => c.map);
+  const got = await files(), { ground, house } = looks(got), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
+  for (const c of [...got.heights, ...got.photos]) { renderer.initTexture(c.map); await new Promise(requestAnimationFrame); }
   cells.needsUpdate = true;
   uCells.value = cells;
   const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage), sheet = patchOf(), land = new THREE.Mesh(sheet, ground), group = new THREE.Group(), box = boxOf();
@@ -79,14 +80,14 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     node.needsUpdate = true;
   };
   const thin = (): void => {
+    uThin.value = PIXEL * (2 - Math.min(1, me.lift / STREET));
     for (const { s: [x0, y0, x1, y1, , , , count, over], mesh } of towns) {
-      const edge = x1 - x0 > 6000 ? 5120 - Math.max(Math.abs(me.x), Math.abs(me.y)) : 0, away = Math.max(edge, Math.hypot(Math.max(x0 - me.x, 0, me.x - x1), Math.max(y0 - me.y, 0, me.y - y1), me.lift)), k = STEPS.findLastIndex((v) => v < away * PIXEL * (me.lift < STREET ? 2 : 1));
-      (mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = k < 0 ? count : over[k];
+      const away = Math.hypot(Math.max(x0 - me.x, 0, me.x - x1), Math.max(y0 - me.y, 0, me.y - y1)), k = STEPS.findLastIndex((v) => v < away * uThin.value), n = k < 0 ? count : over[k];
+      (mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = n;
+      mesh.visible = n > 0;
     }
   };
   const step = (dt: number, blocks: Iterable<Drawn>, goal: Spot | null): void => {
-    const map = wait.shift();
-    if (map) { renderer.initTexture(map); return; }
     clock += dt;
     open = Math.min(1, open + dt / OPENING);
     group.visible = true;

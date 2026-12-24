@@ -3,9 +3,10 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CELL, HALF, patch, uni } from "../core";
 import { LOW, type Low } from "./kinds";
+import { drawnAt, seat, steep } from "./ground";
 import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
 
-const CLOSE = [12, 13.5, 15], HALF_CARD = 0.74, SOD = 15, STEP = 0.42;
+const CLOSE = [12, 13.5, 15], HALF_CARD = 0.74, SOD = 15, CLEAR = 0.85, ALONE = 60, STEP = 0.42;
 export interface Sod { lawn: Uint8Array; w: number; ground: Float32Array; n: number }
 export interface Drift { sod: Sod; born: number; rows: Float32Array; count: number; x: number; y: number; z: number }
 
@@ -18,13 +19,10 @@ const choose = (x: number, y: number, shade: boolean, shore: number): Low => {
   return green > 0.68 ? "fern" : green < 0.4 ? "sedge" : "meadow";
 };
 export const roomAt = ({ lawn, w }: Sod, u: number, v: number) => u < 0 || v < 0 || u >= CELL || v >= CELL ? 0 : lawn[Math.floor(v / CELL * w) * w + Math.floor(u / CELL * w)];
-export const groundAt = ({ ground, n }: Sod, u: number, v: number) => {
-  const p = u / 2, q = v / 2, a = Math.max(0, Math.min(n - 2, Math.floor(p))), b = Math.max(0, Math.min(n - 2, Math.floor(q))), f = p - a, g = q - b, o = b * n + a;
-  return (ground[o] * (1 - f) + ground[o + 1] * f) * (1 - g) + (ground[o + n] * (1 - f) + ground[o + n + 1] * f) * g;
-};
+export const groundAt = drawnAt;
 export const unpack = (code: string, x0: number, y0: number, sod: Sod) => {
   const b = Uint8Array.from(atob(code), (c) => c.charCodeAt(0)), many = Math.floor(b.length / 3), out = new Float32Array(many * 4);
-  for (let k = 0; k < many; k += 1) { const u = (b[k * 3] + hash(k, b[k * 3 + 1])) / 2, v = (b[k * 3 + 1] + hash(b[k * 3], k)) / 2; out.set([x0 + u, y0 + v, groundAt(sod, u, v), b[k * 3 + 2] / 128], k * 4); }
+  for (let k = 0; k < many; k += 1) { const p = b[k * 3], q = b[k * 3 + 1], s = b[k * 3 + 2], u = (p + hash(p, q * 1.7)) / 2, v = (q + hash(q, p * 1.7)) / 2; out.set([x0 + u, y0 + v, groundAt(sod, u, v), s < ALONE ? -s / 32 : s / 128], k * 4); }
   return out;
 };
 export const drift = (S: Float32Array, T: Float32Array, born: number, x0: number, y0: number, z: number, edges: (x: number, y: number) => number[], sod: Sod): Drift => {
@@ -35,11 +33,12 @@ export const drift = (S: Float32Array, T: Float32Array, born: number, x0: number
   }
   let used = 0;
   for (let k = 0; k < S.length / 4; k += 1) {
-    const [x, y, ground, size] = S.subarray(k * 4, k * 4 + 4), cell = Math.max(0, Math.min(63, Math.floor((y - y0) / 2))) * 64 + Math.max(0, Math.min(63, Math.floor((x - x0) / 2))), kind = LOW.indexOf(choose(x, y, under[cell] === 1, edges(x - x0, y - y0)[1])), high = 0.62 + 0.42 * size;
-    for (let q = 0; q < 3; q += 1) {
+    const [x, y, , sized] = S.subarray(k * 4, k * 4 + 4), size = Math.abs(sized), cell = Math.max(0, Math.min(63, Math.floor((y - y0) / 2))) * 64 + Math.max(0, Math.min(63, Math.floor((x - x0) / 2))), kind = LOW.indexOf(choose(x, y, under[cell] === 1, edges(x - x0, y - y0)[1])), high = 0.62 + 0.42 * size;
+    for (let q = 0; q < (sized < 0 ? 1 : 3); q += 1) {
       const turn = hash(x * 5.3, y * 3.1) * 6.283 + q * 2.4, off = q ? 0.55 + 0.5 * hash(x * 1.3 + q, y * 2.9) : 0, px = x + Math.cos(turn) * off, py = y + Math.sin(turn) * off, tall = high * (q ? 0.62 + 0.3 * hash(px, py) : 1);
-      if (roomAt(sod, px - x0, py - y0) < 5) continue;
-      rows.set([px, py, off ? groundAt(sod, px - x0, py - y0) : ground, tall, tall * (0.95 + 0.2 * hash(x, y * 3.7)), hash(px * 3.1, py * 2.3) * 6.283, kind, born], used * ROW);
+      const wide = tall * (0.95 + 0.2 * hash(x, y * 3.7)), sit = seat(sod, px - x0, py - y0, wide * 0.4);
+      if (roomAt(sod, px - x0, py - y0) < 16 * (CLEAR + 0.6 * wide) || steep(sit)) continue;
+      rows.set([px, py, sit.z - 0.3 * wide * Math.hypot(sit.gx, sit.gy), tall, wide, hash(px * 3.1, py * 2.3) * 6.283, kind, born], used * ROW);
       used += 1;
     }
   }

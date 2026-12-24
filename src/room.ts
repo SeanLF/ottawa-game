@@ -1,20 +1,41 @@
 export interface Edges { edges?: Float32Array }
-export const clearOf = (list: Iterable<Edges | undefined>, x: number, y: number, z: number, room = 0.7): [number, number] => {
-  const near: number[][] = [];
+const CELL = 8, PAD = 1.5, grids = new WeakMap<Float32Array, Map<number, number[]>>();
+const key = (i: number, j: number): number => (i + 32768) * 65536 + j + 32768;
+const gridOf = (e: Float32Array): Map<number, number[]> => {
+  const had = grids.get(e);
+  if (had) return had;
+  const made = new Map<number, number[]>();
+  for (let k = 0; k < e.length; k += 8) {
+    const x1 = Math.floor((Math.max(e[k], e[k + 2]) + PAD) / CELL), y1 = Math.floor((Math.max(e[k + 1], e[k + 3]) + PAD) / CELL);
+    for (let i = Math.floor((Math.min(e[k], e[k + 2]) - PAD) / CELL); i <= x1; i += 1) for (let j = Math.floor((Math.min(e[k + 1], e[k + 3]) - PAD) / CELL); j <= y1; j += 1) { const old = made.get(key(i, j)); if (old) old.push(k); else made.set(key(i, j), [k]); }
+  }
+  grids.set(e, made);
+  return made;
+};
+const beside = (e: Float32Array, k: number, z: number): boolean => { const from = e[k + 4], base = e[k + 6]; return z >= base + from - (from ? 0.3 : 9) && z <= base + e[k + 5] + 0.4; };
+export const wallsNear = (list: Iterable<Edges | undefined>, x: number, y: number, z: number, out: number[] = []): number[] => {
+  out.length = 0;
   for (const t of list) {
     const e = t?.edges;
-    if (!e) continue;
-    for (let k = 0; k < e.length; k += 8) {
-      const [ax, ay, bx, by, from, to, base] = e.subarray(k, k + 7);
-      if (z < base + from - (from ? 0.3 : 9) || z > base + to + 0.4) continue;
-      if (Math.min(ax, bx) - 1.5 > x || Math.max(ax, bx) + 1.5 < x || Math.min(ay, by) - 1.5 > y || Math.max(ay, by) + 1.5 < y) continue;
-      near.push([ax, ay, bx, by]);
-    }
+    if (e) for (const k of gridOf(e).get(key(Math.floor(x / CELL), Math.floor(y / CELL))) ?? []) if (beside(e, k, z)) out.push(e[k], e[k + 1], e[k + 2], e[k + 3]);
   }
+  return out;
+};
+export const farFromWalls = (near: readonly number[], x: number, y: number): number => {
+  let best = Infinity;
+  for (let k = 0; k < near.length; k += 4) {
+    const ax = near[k], ay = near[k + 1], dx = near[k + 2] - ax, dy = near[k + 3] - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    best = Math.min(best, Math.hypot(x - ax - dx * u, y - ay - dy * u));
+  }
+  return best;
+};
+const found: number[] = [];
+export const clearOf = (list: Iterable<Edges | undefined>, x: number, y: number, z: number, room = 0.7): [number, number] => {
+  const near = wallsNear(list, x, y, z, found);
   for (let turn = 0; turn < 4; turn += 1) {
     let moved = false;
-    for (const [ax, ay, bx, by] of near) {
-      const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)), ox = x - ax - dx * u, oy = y - ay - dy * u, far = Math.hypot(ox, oy);
+    for (let k = 0; k < near.length; k += 4) {
+      const ax = near[k], ay = near[k + 1], dx = near[k + 2] - ax, dy = near[k + 3] - ay, l = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)), ox = x - ax - dx * u, oy = y - ay - dy * u, far = Math.hypot(ox, oy);
       if (far >= room - 1e-4) continue;
       const out = Math.sqrt(l), nx = far > 0.02 ? ox / far : dy / out, ny = far > 0.02 ? oy / far : -dx / out;
       x += nx * (room - far);

@@ -46,7 +46,7 @@ const Loading = () => {
   );
 };
 const Guide = ({ lesson }: { lesson: Lesson }) => {
-  const at = useView("step"), dots = useView("dots"), told = useView("told"), { symbol, says } = useView("notice"), busy = [useView("finding"), useView("map") === "large"].some(Boolean), here = dots.indexOf("0"), panel = useView("sheet") === "world";
+  const at = useView("step"), dots = useView("dots"), told = useView("told"), { symbol, says } = useView("notice"), busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean), here = dots.indexOf("0"), panel = useView("sheet") === "world";
   return (
     <div className="pointer-events-none! absolute bottom-(--foot) left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 slim:top-15.5 slim:bottom-auto slim:flex-col-reverse low:top-3.5 low:bottom-auto low:left-3.5 low:translate-x-0 low:flex-col-reverse low:items-start">
       <p role="status" className={cn("flex h-8 items-center gap-2 rounded-lg bg-card pr-3 pl-2.5 font-medium shadow-lift transition-opacity duration-200 ease-sheet", !told && "opacity-0")}>{symbol && <Sf name={symbol} className="size-5" />}{says}</p>
