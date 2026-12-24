@@ -41,11 +41,14 @@ const piece = (name: string) => {
 };
 const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide });
 const laneMaterial = patch(new THREE.MeshStandardMaterial({ roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "lane", "attribute vec4 way; varying vec4 vWay; varying float vDream;", "vWay = way; vDream = dreamAt(vec2(position.x, -position.z));", "varying vec4 vWay; varying float vDream;", {
-  color_fragment: `float side = abs(vWay.x) * vWay.y, soft = fwidth(side) + 0.004, rim = vWay.y - side, along = vWay.z, own = vWay.w;
-float edge = 1.0 - smoothstep(0.10, 0.10 + soft, rim), dash = own > 0.5 ? step(fract(along / 6.0), 0.5) * (1.0 - smoothstep(0.06, 0.06 + soft, side)) : 0.0;
-vec3 now = own > 0.5 ? vec3(0.20, 0.195, 0.19) : vec3(0.16, 0.30, 0.20); now *= 0.85 + 0.3 * noise2(vec2(vWay.x * vWay.y, along) * 3.0); now = mix(now, vec3(0.78), max(own > 0.5 ? 0.0 : edge, dash) * 0.85);
+  color_fragment: `float side = abs(vWay.x) * vWay.y, lat = vWay.x * vWay.y, soft = fwidth(side) + 0.004, rim = vWay.y - side, along = vWay.z, own = mod(vWay.w + 0.01, 2.0) > 0.9 ? 1.0 : 0.0, cross = smoothstep(1.6, 2.4, vWay.w + 0.5 - own);
+float edge = 1.0 - smoothstep(0.10, 0.10 + soft, rim), kerb = own * (1.0 - cross) * (1.0 - smoothstep(0.20, 0.20 + soft, rim)), dash = own * step(fract(along / 3.0), 0.36) * (1.0 - smoothstep(0.05, 0.05 + soft, side)), blocks = cross * step(fract(along / 0.9), 0.5) * (1.0 - smoothstep(0.22, 0.22 + soft, rim));
+vec2 sign = vec2(own > 0.5 ? abs(lat) - vWay.y * 0.5 : lat, mod(along, 36.0) - 18.0) * (own > 0.5 && lat < 0.0 ? vec2(1.0, -1.0) : vec2(1.0)); vec2 wheel = vec2(abs(sign.x) - 0.27, sign.y * 0.55); float w1 = abs(length(wheel) - 0.17), frameA = abs(sign.y * 0.55 - 0.02 - (0.24 - abs(sign.x) * 1.0) * 0.8), bike = max(1.0 - smoothstep(0.03, 0.03 + soft, w1), step(abs(sign.x), 0.27) * (1.0 - smoothstep(0.03, 0.03 + soft, frameA)));
+vec2 tip = vec2(abs(sign.x), sign.y - 1.5); float arrow = step(abs(tip.y + tip.x * 0.8), 0.13) * step(tip.x, 0.42); float marks = max(bike * step(abs(sign.y), 0.9), arrow) * (1.0 - cross);
+vec3 tarry = vec3(0.215, 0.21, 0.205) * (0.86 + 0.26 * noise2(vec2(lat * 5.0, along * 5.0))), now = mix(tarry, vec3(0.20, 0.45, 0.27) * (0.88 + 0.24 * noise2(vec2(lat * 7.0, along * 7.0))), cross);
+now = mix(now, vec3(0.74, 0.52, 0.10), dash); now = mix(now, vec3(0.78), max(max(marks, blocks), (1.0 - own) * edge * (1.0 - cross))); now = mix(now, vec3(0.50, 0.49, 0.46), kerb);
 vec2 b = vec2(vWay.x * vWay.y, along) * vec2(8.0, 4.0); b.y += 0.5 * mod(floor(b.x), 2.0); vec2 bf = fract(b); float fine = 1.0 - smoothstep(0.2, 0.7, fwidth(b.x)), joint = 1.0 - step(0.06, bf.x) * step(0.05, bf.y);
-vec3 later = mix(vec3(0.44, 0.19, 0.11), vec3(0.56, 0.27, 0.16), hash2(floor(b))) * (1.0 - 0.45 * joint * fine); later = mix(later, vec3(0.74, 0.66, 0.52), max(edge, dash) * 0.8);
+vec3 later = mix(vec3(0.44, 0.19, 0.11), vec3(0.56, 0.27, 0.16), hash2(floor(b))) * (1.0 - 0.45 * joint * fine); later = mix(later, vec3(0.74, 0.66, 0.52), max(edge, max(dash, marks)) * 0.8);
 diffuseColor.rgb = mix(now, later, smoothstep(0.2, 0.8, vDream));`,
 });
 export const street = (tile: Tile, things: Float32Array, paths: Float32Array, height: Height) => {
@@ -79,9 +82,9 @@ export const street = (tile: Tile, things: Float32Array, paths: Float32Array, he
   }), (e) => { console.warn("no piece", name, String(e)); });
   if (!paths.length) return;
   const at: number[] = [], way: number[] = [], index: number[] = [];
-  for (let k = 0; k < paths.length; k += 8) {
-    const [ax, ay, bx, by, w, kind, s0, s1] = paths.subarray(k, k + 8), l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l * w / 2, ny = (bx - ax) / l * w / 2, o = at.length / 3;
-    for (const [x, y, side, s] of [[ax - nx, ay - ny, -1, s0], [bx - nx, by - ny, -1, s1], [bx + nx, by + ny, 1, s1], [ax + nx, ay + ny, 1, s0]]) { at.push(x, height(x, y) + 0.05, -y); way.push(side, w / 2, s, kind); }
+  for (let k = 0; k < paths.length; k += 10) {
+    const [ax, ay, bx, by, w, kind, s0, s1, z0, z1] = paths.subarray(k, k + 10), l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l * w / 2, ny = (bx - ax) / l * w / 2, o = at.length / 3;
+    for (const [x, y, side, s, z] of [[ax - nx, ay - ny, -1, s0, z0], [bx - nx, by - ny, -1, s1, z1], [bx + nx, by + ny, 1, s1, z1], [ax + nx, ay + ny, 1, s0, z0]]) { at.push(x, (Number.isNaN(z) ? height(x, y) : z + 0.06) + 0.05, -y); way.push(side, w / 2, s, kind); }
     index.push(o, o + 1, o + 2, o, o + 2, o + 3);
   }
   const g = new THREE.BufferGeometry();

@@ -4,6 +4,7 @@ import { ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, R
 import { bar, beam, deckAt, decks, finish, house, quad, roofMaterial, roofOf, shell, span, wallDepth, wallMaterial } from "./buildings";
 import { chrome } from "./chrome";
 import { cursor } from "./cursor";
+import { folk } from "./folk";
 import { input } from "./controls";
 import { landmarks } from "./landmarks";
 import { showFronts } from "./design/fronts";
@@ -13,7 +14,7 @@ import { stats } from "./stats";
 import { showStreet, street as furnish } from "./street";
 
 const canvas = document.querySelector("#view");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: "high-performance" });
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
@@ -47,7 +48,7 @@ diffuseColor.rgb = mix(land, mix(vec3(0.035, 0.075, 0.075), vec3(0.05, 0.11, 0.1
   normal_fragment_maps: "if (wet > 0.5) { float e = 0.35; normal = normalize(normal + (viewMatrix * vec4((noise2(wv * 1.6 + vec2(e, 0)) - noise2(wv * 1.6)) * 0.35, 0.0, (noise2(wv * 1.6 + vec2(0, e)) - noise2(wv * 1.6)) * 0.35, 0.0)).xyz); }",
 }, { air: tile.air, drive: { value: drive }, mask: { value: mask }, haveAir: tile.haveAir, corner: { value: new THREE.Vector2(tile.i * CELL, tile.j * CELL) } });
 
-fetch("/bridges").then((r) => r.json()).then((l) => l.forEach((b, k) => span(scene, b, k + 1)));
+fetch("/bridges").then((r) => r.json()).then((l) => l.forEach((b, k) => { if (!b.dry) span(scene, b, k + 1); }));
 const [marks, kinds] = await Promise.all([landmarks(scene, renderer), fetch("/kinds").then((r) => r.json())]);
 const kept = new Set(), tiles = new Map();
 const plant = async (i, j) => {
@@ -216,15 +217,22 @@ const go = (x, y, land = true, more = {}) => {
   const d = Math.hypot(x - me.x, y - me.y), end = more.lift ?? (land ? 0 : me.lift), over = d < 900 ? above(me.x, me.y, x, y) : 90, hop = Math.max(d > 90 && me.lift < 40 ? Math.min(70, d * 0.12) : 0, over ? over + 5 - Math.min(me.lift, end) : 0);
   trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: end, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: Math.max(0, hop), look0: me.look, tilt0: me.tilt, face: more.face ?? null };
 };
-const facing = (x, y, vx, vy) => {
-  const t = tileAt(x, y);
-  let best = 4, n = null;
-  if (t) for (let k = 0; k < t.edges.length; k += 8) {
-    const ax = t.edges[k], ay = t.edges[k + 1], dx = t.edges[k + 2] - ax, dy = t.edges[k + 3] - ay, l = Math.hypot(dx, dy), u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (l * l))), q = Math.hypot(x - ax - dx * u, y - ay - dy * u);
-    const turned = (dy * vx - dx * vy) / l, worth = q + (1 + turned) * 0.9 + 1.2 / l;
-    if (turned < -0.05 && worth < best) { best = worth; n = [dy / l, -dx / l]; }
+const wallAt = (from, way, near, far) => {
+  const mx = from.x + way.x * (near + far) / 2, my = -(from.z + way.z * (near + far) / 2), i = Math.floor(mx / CELL), j = Math.floor(my / CELL), vx = way.x, vy = -way.z, ox = from.x, oy = -from.z;
+  let best = far, n = null;
+  for (let a = i - 1; a <= i + 1; a += 1) for (let b = j - 1; b <= j + 1; b += 1) {
+    const e = tiles.get(name(a, b))?.edges;
+    if (e) for (let k = 0; k < e.length; k += 8) {
+      const dx = e[k + 2] - e[k], dy = e[k + 3] - e[k + 1], cross = vx * dy - vy * dx;
+      if (Math.abs(cross) < 1e-6) continue;
+      const qx = e[k] - ox, qy = e[k + 1] - oy, t = (qx * dy - qy * dx) / cross, u = (qx * vy - qy * vx) / cross;
+      if (t < near || t >= best || u < -0.002 || u > 1.002) continue;
+      const l = Math.hypot(dx, dy), side = cross > 0 ? -1 : 1;
+      best = t;
+      n = [dy / l * side, -dx / l * side];
+    }
   }
-  return n;
+  return n && { t: best, n };
 };
 const hit = (px, py) => {
   const v = new THREE.Vector3(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, 0.5).unproject(camera).sub(camera.position).normalize(), at = (t) => [camera.position.x + v.x * t, -(camera.position.z + v.z * t), camera.position.y + v.y * t];
@@ -237,8 +245,8 @@ const hit = (px, py) => {
   if (what === "house") {
     const [ix, iy] = at(t + 0.3), h = height(ix, iy) ?? 0;
     if (roofAt(x, y) > 0 && z - h >= roofAt(x, y) - 0.4) return { x, y, z, kind: "roof", normal: [0, 1, 0], far: was };
-    const n = facing(x, y, v.x, -v.z) ?? [-v.x, v.z], s = n[0] * v.x - n[1] * v.z > 0 ? -1 : 1, l = Math.hypot(...n) || 1;
-    return { x, y, z, kind: "wall", normal: [n[0] * s / l, 0, -n[1] * s / l], far: was };
+    const w = wallAt(camera.position, v, Math.max(0.2, was - 5), t + 6), n = w?.n ?? [-v.x, v.z], l = Math.hypot(...n) || 1, [wx, wy, wz] = at(w?.t ?? was);
+    return { x: wx, y: wy, z: wz, kind: "wall", normal: [n[0] / l, 0, -n[1] / l], far: w?.t ?? was };
   }
   const g = (a, b) => deckAt(a, b) ?? height(a, b) ?? z, n = new THREE.Vector3(g(x - 0.7, y) - g(x + 0.7, y), 1.4, g(x, y + 0.7) - g(x, y - 0.7)).normalize();
   return { x, y, z, kind: "ground", normal: [n.x, n.y, n.z], far: was };
@@ -252,7 +260,9 @@ const visit = (h) => {
   const [x, y] = clearSpot(h.x + nx * back, h.y + ny * back);
   go(x, y, true, { face: Math.atan2(h.y - y, h.x - x) });
 };
-const pin = cursor(scene, camera);
+const pin = cursor(scene, camera, (x, y, near) => { const h = height(x, y), d = deckAt(x, y); return d !== null && (h === null || Math.abs(d - near) < Math.abs(h - near)) ? d : h ?? near; });
+let crowd = null;
+folk(scene, { height, deck: deckAt, solid }).then((f) => { crowd = f; if (window.lab) window.lab.crowd = f; }).catch((e) => { console.warn("no people", String(e)); });
 let pointer = null, aim = null;
 const turn = () => { me.dream = me.dream ? 0 : 1; uni.uWave.value.set(me.x, me.y, 0, me.dream); };
 if (!me.dream) uni.uWave.value.w = 1, uni.uWave.value.z = 0;
@@ -286,7 +296,7 @@ let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, eye
 let cast = "", nearby = 0, placed = false;
 const start = performance.now();
 const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, photos: paints.size, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
-if (still) Object.assign(window, { lab: { renderer, scene, tiles, camera, THREE, hit, me, solid, facing, trip: () => trip } });
+if (still) Object.assign(window, { lab: { renderer, scene, tiles, camera, THREE, hit, me, solid, wallAt, trip: () => trip } });
 input.on("stats", nerd.cycle);
 renderer.setAnimationLoop((now) => {
   nerd.begin();
@@ -360,6 +370,7 @@ renderer.setAnimationLoop((now) => {
       else { showPlants(t, far); showStreet(t, me.x, me.y); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
     }
   }
+  crowd?.step(Math.min(dt, 0.1));
   renderer.render(scene, camera);
   nerd.end();
   clock += dt;
