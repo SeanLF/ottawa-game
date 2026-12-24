@@ -13,7 +13,7 @@ export const outbox = ({ send, read, write }: Ways) => {
     on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },
     post: async (note: Note): Promise<Fate> => {
       const fate = await send(note);
-      set(fate === "sent" ? { fate } : { fate, notes: [...state.notes, note] });
+      set(fate === "away" ? { fate, notes: [...state.notes, note] } : { fate });
       return fate;
     },
     flush: async (there: (id: string) => boolean): Promise<void> => {

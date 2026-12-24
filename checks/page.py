@@ -8,6 +8,7 @@ kept = []
 def slot(alone):
     if kept and not alone: return []
     names = ["browser.lock", "browser-2.lock"]
+    since = time.time()
     while True:
         held = []
         for n in names:
@@ -17,6 +18,8 @@ def slot(alone):
             if held and not alone: return held
         if len(held) == len(names): return held
         for f in held: f.close()
+        if not alone and time.time() - since > 5:
+            f = open(BANK + names[os.getpid() % 2], "w"); fcntl.flock(f, fcntl.LOCK_EX); return [f]
         time.sleep(.3)
 @contextlib.contextmanager
 def page(query, wide=1440, high=810, alone=False, tiles=30, pad=False):

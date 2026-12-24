@@ -8,7 +8,7 @@ export const fieldsOf = (schema: z.core.JSONSchema.BaseSchema, words: Record<str
   const path = `${under}/${name}`, named = { path, says: words[path] ?? title(name) };
   if (typeof one === "boolean" || inside(path, without)) return [];
   if (one.type === "object") return fieldsOf(one, words, without, path);
-  if (one.enum) return [{ ...named, kind: "choice", options: one.enum.map((v) => ({ value: String(v), label: title(String(v)) })) }];
+  if (one.enum) return [{ ...named, kind: "choice", options: one.enum.map((v) => ({ value: String(v), label: words[`${path}/${v}`] ?? title(String(v)) })) }];
   if (one.type === "boolean") return [{ ...named, kind: "toggle" }];
   if (one.type === "number" && one.minimum !== undefined && one.maximum !== undefined) return [{ ...named, kind: "amount", low: one.minimum, high: one.maximum, step: one.multipleOf ?? (one.maximum - one.minimum) / STEPS }];
   throw new Error(`no control for ${path}`);

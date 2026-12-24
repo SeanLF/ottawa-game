@@ -1,0 +1,27 @@
+[
+  {
+    "own": 39036376, "file": "national-gallery", "name": "National Gallery of Canada", "plain": "granite",
+    "posts": { "most": 16, "wide": 0.55, "over": 0.5 },
+    "windows": [{ "x": -185, "y": 996, "north": true }],
+    "hall": { "x": -164, "y": 933, "reach": 30, "floor": 4.6 },
+    "ramp": { "x": -110, "y": 966, "side": [0.5, -0.86], "every": 4.5, "gap": 1.15, "out": 1.5, "wide": 0.5, "high": 17.4, "beams": [5.8, 11.6], "floor": [4.6, 0.3], "banners": [[0.55, 0.09, 0.05], [0.06, 0.17, 0.33], [0.62, 0.42, 0.06], [0.08, 0.27, 0.16], [0.40, 0.10, 0.22]] }
+  },
+  {
+    "own": 68588595, "file": "museum-of-history", "name": "Canadian Museum of History", "plain": "terrace", "cover": "terrace", "lift": 7,
+    "tones": { "copper": [0.115, 0.165, 0.135] },
+    "parts": { "0": { "high": 5 }, "1": { "wall": "stone", "look": "terrace" }, "2": { "wall": "stone", "look": "terrace" }, "3": { "min": 13.6 }, "6": { "high": 12 } },
+    "columns": [{ "part": 5, "every": 6.4, "wide": 1.5, "deep": 1.1, "out": 0.35 }]
+  },
+  {
+    "own": 103438401, "file": "war-museum", "name": "Canadian War Museum", "plain": "concrete",
+    "tones": { "copper": [0.085, 0.085, 0.085], "metal": [0.15, 0.115, 0.095], "concrete": [0.36, 0.345, 0.31] },
+    "parts": { "5": { "high": 5.9 }, "13": { "wall": "metal" } }
+  },
+  {
+    "own": 68588621, "file": "national-arts-centre", "name": "National Arts Centre", "plain": "ribbed", "tones": { "flat": [0.17, 0.155, 0.14] },
+    "parts": { "17": { "wall": "glass" }, "4": { "wall": "glass" } }
+  },
+  {
+    "own": 2894646, "file": "supreme-court", "name": "Supreme Court of Canada", "plain": "court", "cover": "copper", "tones": { "copper": [0.12, 0.20, 0.17] }
+  }
+]
