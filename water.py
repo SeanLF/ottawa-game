@@ -4,7 +4,7 @@ from land import *
 from bridges import sample,cover,top
 from shapes import fill
 from scipy.ndimage import gaussian_filter1d
-REACH=2300; RULES=json.loads((HERE/"water.json").read_text()); FILE="cache/water7.json"; LOCK,CANAL,CUT=0,1,2; DRY=2.
+REACH=2500; RULES=json.loads((HERE/"water.json").read_text()); FILE="cache/water9.json"; LOCK,CANAL,CUT=0,1,2; DRY=2.
 def stand(walls,river,full=RULES["full"],same=RULES["same"]):
     z=[w-full for w in walls]
     for k in range(len(z)-2,-1,-1):
@@ -17,30 +17,31 @@ def flight(f):
     return Bag(a=a,u=u,v=v,half=f["wide"]/2,gates=gates,walls=walls,at=lambda d,o: a+u*d+v*o)
 def mitre(f,d): h=f.half; return [tuple(f.at(d,-h)),tuple(f.at(d+h*.34,0)),tuple(f.at(d,h))]
 def flights(): return [flight(f) for f in RULES["flights"]]
-def canals():
+def canals(kind="canal"):
     out=[]
     for e in json.loads((HERE/"cache/ov_water.geojson").read_text())["features"]:
-        if e["geometry"]["type"]=="LineString" and e["properties"].get("subtype")=="canal":
+        if e["geometry"]["type"]=="LineString" and e["properties"].get("subtype")==kind:
             l=shapely.LineString(local(e["geometry"]["coordinates"])).intersection(shapely.box(-REACH,-REACH,REACH,REACH)); out+=[k for k in getattr(l,"geoms",[l]) if k.geom_type=="LineString" and k.length>1]
     return shapely.MultiLineString(out)
-def drops(whole,lines,decks,known):
+def drops(whole,lines,decks,known,least=1.1,side=18):
     out=[]; m=shapely.line_merge(lines)
     for l in getattr(m,"geoms",[m]):
         if l.length<20: continue
         d=np.arange(0,l.length,1.); p=np.array([l.interpolate(v).coords[0] for v in d]); g=sample(p)[0]; bad=shapely.contains_xy(decks,*p.T)|~shapely.contains_xy(whole,*p.T)|shapely.contains_xy(known,*p.T); ok=np.flatnonzero(~bad)
         if len(ok)<12: continue
         q=g[ok]; jump=np.array([np.median(q[max(0,i-9):i-1])-np.median(q[i+2:i+10]) if 4<=i<len(ok)-4 else 0. for i in range(len(ok))])
-        while abs(jump[i:=int(np.argmax(np.abs(jump)))])>=1.1:
+        while abs(jump[i:=int(np.argmax(np.abs(jump)))])>=least:
             k=ok[i]; u=p[min(len(p)-1,k+3)]-p[max(0,k-3)]; u=u/np.hypot(*u); hi,lo=np.median(q[max(0,i-9):i-1]),np.median(q[i+2:i+10])
             if hi<lo: hi,lo,u=lo,hi,-u
-            out.append([*p[k],*u,float(hi),float(lo)]); jump[np.abs(np.arange(len(ok))-i)<14]=0
+            out.append([*p[k],*u,float(hi),float(lo),side]); jump[np.abs(np.arange(len(ok))-i)<14]=0
     return out
 def make():
     W=world()[4]; B,G,GT=cover(); decks=shapely.unary_union([g.buffer(1) for g in G]); shapely.prepare(decks); lines=canals(); whole=shapely.unary_union([w.buffer(.05) for w in W]).intersection(shapely.box(-REACH,-REACH,REACH,REACH)); F=flights(); known=shapely.unary_union([shapely.LineString([f.at(f.gates[0]-3,0),f.at(f.gates[-1]+12,0)]).buffer(16,cap_style="flat") for f in F]); cuts,weirs=[],[]
     for f in F:
         lane=lambda a,b,h: shapely.LineString([f.at(a,0),f.at(b,0)]).buffer(h,cap_style="flat"); whole=whole.difference(lane(f.gates[0]-.5,f.gates[-1]+9,14)).union(lane(f.gates[0]-1.5,f.gates[-1]+10,f.half)); cuts+=[shapely.LineString(mitre(f,d)).buffer(.2,cap_style="square",join_style="mitre") for d in f.gates]
-    for x,y,ux,uy,hi,lo in drops(whole,lines,decks,known):
-        c=shapely.LineString([(x-uy*18,y+ux*18),(x+uy*18,y-ux*18)]).intersection(whole); c=min(getattr(c,"geoms",[c]),key=lambda s:s.distance(shapely.Point(x,y)))
+    fall=RULES["fall"]
+    for x,y,ux,uy,hi,lo,h in drops(whole,lines,decks,known)+drops(whole,canals("river"),decks,known,fall["least"],fall["side"]):
+        c=shapely.LineString([(x-uy*h,y+ux*h),(x+uy*h,y-ux*h)]).intersection(whole); c=min(getattr(c,"geoms",[c]),key=lambda s:s.distance(shapely.Point(x,y)))
         if c.geom_type=="LineString" and c.length>3 and all(np.hypot(x-w[8],y-w[9])>14 for w in weirs): a,b=c.coords[0],c.coords[-1]; cuts.append(shapely.LineString([a,b]).buffer(.2,cap_style="square")); weirs.append([*a,*b,-ux,-uy,round(hi,2),round(lo,2),x,y])
     rest=whole.difference(shapely.unary_union(cuts)); pieces=[]; head=stand(F[0].walls,0.)[-1] if F else None
     for q in getattr(rest,"geoms",[rest]):
@@ -81,10 +82,11 @@ def inside(x0,y0,n):
 def mask(cell,reach=7.9):
     n=CELL*2; x0,y0=cell.bounds[:2]; box=cell.buffer(9); local_=[q.intersection(box) for q in near(box)]
     if not local_: return np.zeros((n,n),np.uint8)
-    yy,xx=np.mgrid[0:n,0:n]; p=np.c_[xx.ravel()/2+x0+.25,yy.ravel()/2+y0+.25]; w=water(); wet=shapely.contains_xy(w.whole,*p.T); rim_=shapely.union_all([q.buffer(.05,join_style="mitre") for q in local_]).buffer(-.05,join_style="mitre").boundary.difference(box.boundary.buffer(.1)); far=np.full(len(p),reach); band=shapely.contains_xy(rim_.buffer(reach),*p.T) if not rim_.is_empty else np.zeros(len(p),bool); parts=[g for g in getattr(rim_,"geoms",[rim_]) if not g.is_empty]
+    yy,xx=np.mgrid[0:n,0:n]; p=np.c_[xx.ravel()/2+x0+.25,yy.ravel()/2+y0+.25]; w=water(); wet=shapely.contains_xy(w.whole,*p.T); rim_=w.whole.intersection(box).boundary.difference(box.boundary.buffer(.1)); far=np.full(len(p),reach); band=shapely.contains_xy(rim_.buffer(reach),*p.T) if not rim_.is_empty else np.zeros(len(p),bool); parts=[g for g in getattr(rim_,"geoms",[rim_]) if not g.is_empty]
     if band.any(): T=shapely.STRtree([shapely.LineString(c) for g in parts for c in np.lib.stride_tricks.sliding_window_view(np.array(g.coords),2,axis=0).transpose(0,2,1)]); P=shapely.points(p[band]); i,k=T.query_nearest(P,all_matches=False); d=np.zeros(len(P)); d[i]=shapely.distance(P[i],T.geometries[k]); far[band]=d
     far=np.where(wet,far,-far); A,E=edges()
-    if len(A) and band.any(): i,_=E.query_nearest(P,max_distance=3.,all_matches=False); q=np.flatnonzero(band)[i]; far[q]+=RULES["wall"]["under"]; far[q]=np.where(far[q]>0,far[q],far[q]-RULES["wall"]["dry"])
+    far=far-RULES["bed"]["under"]
+    if len(A) and band.any(): i,_=E.query_nearest(P,max_distance=3.,all_matches=False); q=np.flatnonzero(band)[i]; far[q]+=RULES["bed"]["under"]+RULES["wall"]["under"]; far[q]=np.where(far[q]>0,far[q],far[q]-RULES["wall"]["dry"])
     return np.clip(128+far*16,0,255).reshape(n,n).astype(np.uint8)
 def outward(c):
     d=np.diff(c,axis=0); d/=np.hypot(*d.T)[:,None]+1e-9; n=np.c_[d[:,1],-d[:,0]]; m=np.vstack([n[:1],n[:-1]+n[1:],n[-1:]]); m/=np.hypot(*m.T)[:,None]+1e-9; e=np.vstack([n,n[-1:]]); return m/np.maximum(.5,(m*e).sum(1))[:,None]
@@ -140,7 +142,7 @@ def meet(g,x0,y0,pond):
     if len(A) and len(T.query(box)):
         i,k=T.query_nearest(P,max_distance=r["blend"]+8,all_matches=False); a,e=A[k,:2],A[k,2:4]-A[k,:2]; t=np.clip(((p[i]-a)*e).sum(1)/(e*e).sum(1),0,1); far=np.hypot(*(a+e*t[:,None]-p[i]).T)*np.where(wet[i],-1,1); high=A[k,4]*(1-t)+A[k,5]*t-r["lip"]
         climb=np.zeros(len(high),bool)
-        for f in w.flights: up=ramp(f,p[i],high); climb|=up>high+.02; high=up
+        for f in w.flights: up=np.minimum(ramp(f,p[i],high),ramp(f,p[i]-f.u*r["behind"],high)); climb|=ramp(f,p[i],high)>high+.02; high=up
         climb=distance_transform_edt(~np.isin(np.arange(n*n),i[climb]).reshape(n,n)).ravel()[i]<3; high=high-climb*r["stair"]; full=1-smooth(r["flat"]+climb*1.6,r["blend"]+climb*1.2,far); z[i]=np.where(full>0,high*full+z[i]*(1-full),z[i]); wall[i]=far<r["blend"]
     soft=pond.copy(); soft[wall.reshape(n,n)]=False
     if soft.any():
@@ -156,6 +158,20 @@ def pool(cell):
             if not len(t): continue
             z=np.full(len(v),w.V[k]) if w.V[k] is not None else level(v); z=np.where(np.isnan(z),np.nanmedian(z) if np.isfinite(z).any() else 40,z); at.append(np.c_[v,z,sides(whole,v,k)]); tri.append(t+n); n+=len(v)
     return np.vstack(at) if at else np.zeros((0,9)),np.vstack(tri) if tri else np.zeros((0,3),int)
+@functools.lru_cache(1)
+def lanes():
+    w=water(); out=[]; step=RULES["lane"]
+    for n,l in enumerate(getattr(w.lines,"geoms",[w.lines])):
+        s=np.arange(0,l.length,step); p=shapely.get_coordinates(shapely.line_interpolate_point(l,s)); done=np.zeros(len(p),bool)
+        for k in w.tree.query(l,predicate="intersects"):
+            q=w.Q[k]
+            if q.area>1e6 or q.representative_point().within(w.rooms) or not q.representative_point().within(w.canal): continue
+            on=np.flatnonzero(shapely.contains_xy(q.buffer(-2),*p.T)&~done)
+            if not len(on): continue
+            m=sides(q,p[on],k); a=m[:,2]; lev=np.full(len(on),w.V[k]) if w.V[k] is not None else level(p[on]); done[on]=True; out.append(np.c_[np.full(len(on),n),on,p[on],np.cos(a),np.sin(a),np.minimum(m[:,3:5],60),lev])
+    L=np.vstack(out) if out else np.zeros((0,9)); f=w.flights[0]; return L[np.abs(L[:,8]-f_level(f,len(f.walls)-1))<.2]
+def lane(cell):
+    x0,y0,x1,y1=cell.bounds; L=lanes(); return L[(L[:,2]>=x0)&(L[:,2]<x1)&(L[:,3]>=y0)&(L[:,3]<y1)&np.isfinite(L[:,8])]
 @functools.lru_cache(64)
 def rim(k): q=water().Q[k]; b=q.boundary; shapely.prepare(q); return shapely.STRtree([shapely.LineString(c) for l in getattr(b,"geoms",[b]) for c in np.lib.stride_tricks.sliding_window_view(np.array(l.coords),2,axis=0).transpose(0,2,1)])
 def sides(q,v,k):
