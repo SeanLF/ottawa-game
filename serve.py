@@ -7,6 +7,7 @@ PAGE=land.HERE/"page"; RIDES=land.HERE/"rides"; ears=set(); lock=threading.Lock(
 def tell(kind,data):
     for q in list(ears): q.put(f"event: {kind}\ndata: {json.dumps(data)}\n\n".encode())
 def ahead():
+    if os.environ.get("PORT")!="8318": return  # only the live server prepares the whole city
     from concurrent.futures import ProcessPoolExecutor as E
     time.sleep(25); far=sorted(((i,j) for i in range(-17,17) for j in range(-17,18)),key=lambda c:(c[0]+.5)**2+(c[1]+.5)**2); todo=[c for c in far if not (land.HERE/f"cache/t27_{c[0]}_{c[1]}.json").exists()]
     with E(2) as p:
