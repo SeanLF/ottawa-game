@@ -1,4 +1,4 @@
-export interface Net { ways: number[][]; trim: number[]; lights: [x: number, y: number, r: number, axis: number][]; stops?: [way: number, end: number, light: number, metres: number][] }
+export interface Net { ways: number[][]; trim: number[]; lights: [x: number, y: number, r: number, axis: number][]; stops?: [way: number, end: number, light: number, metres: number][]; turns?: [way: number, end: number, lanes: number[]][] }
 const kept = new Map<string, Promise<unknown>>();
 const once = <T>(url: string): Promise<T> => {
   const had = kept.get(url) as Promise<T> | undefined;

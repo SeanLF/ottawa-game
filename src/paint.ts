@@ -15,9 +15,16 @@ if (kind == 7.0) {
   for (int k = 0; k < 2; k++) { float on = k == 0 ? left : right, x = k == 0 ? lat : -lat; out1 = max(out1, on * max(IN(0.0, 0.5, x, px) * IN(1.92, 2.15, s, py), IN(0.45, 0.93, x, px) * (1.0 - smoothstep(-py, py, abs(s - 2.035) - 0.42 * (0.93 - x) / 0.48)))); }
   ink = max(stem, max(head, out1));
 }
-float worn = 0.62 + 0.30 * noise2(vec2(lat * 6.0, s * 2.2) + vMark.w) + 0.08 * noise2(vec2(lat, s) * 26.0); ink *= worn * (1.0 - smoothstep(0.2, 0.6, vDream)) * (1.0 - 0.85 * smoothstep(0.1, 0.7, uSeason.x));
+float worn = 0.62 + 0.30 * noise2(vec2(lat * 6.0, s * 2.2) + vMark.w) + 0.08 * noise2(vec2(lat, s) * 26.0); vec3 tint = kind == 3.0 ? vec3(0.78, 0.55, 0.12) : vec3(0.80, 0.80, 0.77);
+if (kind > 7.5) {
+  ink = IN(-w, w, lat, px); float grain1 = 0.88 + 0.24 * noise2(vec2(lat * 9.0, s * 9.0));
+  if (kind == 9.0) { float dash1 = IN(-0.05, 0.05, lat, px) * IN(0.0, 1.5, fract(s / 4.5) * 4.5, py), side1 = 1.0 - IN(0.12 - w, w - 0.12, lat, px); tint = mix(vec3(0.42, 0.20, 0.13) * grain1, vec3(0.74, 0.70, 0.60), max(dash1, side1 * 0.8)); }
+  if (kind == 10.0) { float rail1 = IN(0.67, 0.77, abs(lat), px); ink *= max(rail1, 0.0); tint = vec3(0.50, 0.49, 0.47); }
+  if (kind == 11.0) { float rim1 = 1.0 - IN(0.14 - w, w - 0.14, lat, px), flow1 = noise2(vec2(lat * 5.0, s * 1.6 - uT * 1.1)) + 0.5 * noise2(vec2(lat * 11.0, s * 4.0 - uT * 2.0)); tint = mix(mix(vec3(0.05, 0.16, 0.17), vec3(0.22, 0.42, 0.42), smoothstep(0.55, 1.2, flow1)), vec3(0.52, 0.47, 0.39) * grain1, rim1); }
+  ink *= smoothstep(0.4, 0.8, vDream);
+} else ink *= worn * (1.0 - smoothstep(0.2, 0.6, vDream)) * (1.0 - 0.85 * smoothstep(0.1, 0.7, uSeason.x));
 if (ink < 0.02) discard;
-diffuseColor = vec4(kind == 3.0 ? vec3(0.78, 0.55, 0.12) : vec3(0.80, 0.80, 0.77), ink);`,
+diffuseColor = vec4(tint, ink);`,
 });
 export const paint = (list: Mark[], x0: number, y0: number, height: (x: number, y: number) => number): THREE.Mesh | null => {
   const at: number[] = [], mark: number[] = [], index: number[] = [];

@@ -50,7 +50,8 @@ export const tile = z.looseObject({
 });
 export type Tile = z.infer<typeof tile>;
 
-const drives: z.ZodType<Net> = z.object({ ways: z.array(line(HEAD.way)).min(1), trim: z.array(number), lights: z.array(segment), stops: z.array(segment).optional() }).superRefine((net, say) => {
+const drives: z.ZodType<Net> = z.object({ ways: z.array(line(HEAD.way)).min(1), trim: z.array(number), lights: z.array(segment), stops: z.array(segment).optional(), turns: z.array(z.tuple([number, number, z.array(number).min(1)])).optional() }).superRefine((net, say) => {
+  if (net.turns?.some(([way, end, lanes]) => net.ways[way]?.[end ? 2 : 3] !== lanes.length || lanes.some((t) => t < 0 || t > 7))) say.addIssue({ code: "custom", message: "turn lanes do not match the lanes that arrive there" });
   if (net.stops?.some(([way, , light]) => !(way in net.ways) || (light !== -1 && !(light in net.lights)))) say.addIssue({ code: "custom", message: "a stop line belongs to no way or no light" });
   if (net.ways.some(([a, b]) => !(a in net.trim) || !(b in net.trim))) say.addIssue({ code: "custom", message: "a way ends at a crossing that does not exist" });
 });
