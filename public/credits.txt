@@ -4,3 +4,6 @@ Oak, ash and pine leaves, birch and pine bark: from the ez-tree package; birch b
 Oak bark: Poly Haven, https://polyhaven.com/a/bark_brown_02 (CC0)
 Willow bark: Poly Haven, https://polyhaven.com/a/bark_willow_02 (CC0)
 Leaves of maple, linden, elm, birch and willow: ambientCG LeafSet010, LeafSet004, LeafSet005, LeafSet014, LeafSet013, https://ambientcg.com (CC0)
+
+Low plants
+Fern, grasses, gazania and periwinkle: Poly Haven models fern_02, grass_medium_01, grass_medium_02, flower_gazania, periwinkle_plant, https://polyhaven.com (CC0)

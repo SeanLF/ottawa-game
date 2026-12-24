@@ -69,7 +69,7 @@ float joint = 1.0 - box1(0.06, 0.94, sf.x, soft) * box1(0.08, 0.92, sf.y, soft),
 vec3 stone = mix(vec3(0.36, 0.29, 0.23), vec3(0.50, 0.42, 0.34), mix(0.5, one, near)) * (0.85 + 0.3 * fbm(vAt * 0.35)); stone = mix(stone, vec3(0.13, 0.15, 0.06), joint * 0.75 * near);
 vec2 slabv = vAt * vec2(1.1, 1.7); slabv.x += 0.5 * mod(floor(slabv.y), 2.0); vec2 lf = fract(slabv); float ls = fwidth(slabv.x) + 0.012, lj = (1.0 - box1(0.02, 0.98, lf.x, ls) * box1(0.03, 0.97, lf.y, ls)) * (1.0 - smoothstep(0.1, 0.5, ls));
 vec3 slab = mix(vec3(0.47, 0.43, 0.37), vec3(0.56, 0.52, 0.45), hash2(floor(slabv))) * (0.86 + 0.25 * fbm(vAt * 0.5)); slab = mix(slab, vec3(0.16, 0.20, 0.08), lj * 0.8);
-float g1 = fbm(vAt * 0.9), g2 = noise2(vAt * 7.0), g3 = noise2(vAt * 19.0); vec3 lawn = mix(vec3(0.075, 0.135, 0.03), vec3(0.24, 0.31, 0.085), g1 * 0.55 + g2 * 0.25 + g3 * 0.25); lawn = mix(lawn, mix(vec3(0.60, 0.46, 0.14), vec3(0.48, 0.24, 0.40), step(0.5, noise2(vAt * 0.4))), step(0.88, g3) * step(0.45, g1) * 0.8);
+float g1 = fbm(vAt * 0.9), g2 = noise2(vAt * 7.0), g3 = noise2(vAt * 19.0); vec3 lawn = mix(vec3(0.075, 0.135, 0.03), vec3(0.24, 0.31, 0.085), g1 * 0.55 + g2 * 0.25 + g3 * 0.25);
 float way = smoothstep(-0.05, 0.05, way1), kerb = smoothstep(-0.22, -0.17, way1) * (1.0 - way);
 vec3 dreamy = mix(lawn, slab, smoothstep(-0.04, 0.04, apron)); dreamy = mix(dreamy, vec3(0.55, 0.50, 0.42), kerb); dreamy = mix(dreamy, stone, way);
 dreamy = mix(dreamy, vec3(0.20, 0.17, 0.11) * (0.7 + 0.6 * g2), smoothstep(-2.6, -0.3, wetd + wob * 1.5) * (1.0 - way));
@@ -442,9 +442,9 @@ renderer.setAnimationLoop((now) => {
       else { if (far < 170 && t.fine < 1024) aerial(t, 1024); const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2]; if (t.land.geometry.index !== fine) t.land.geometry.setIndex(fine); showPlants(t, far); showStreet(t, me.x, me.y); signs(t, me.x, me.y, walls.covers); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
     }
   }
+  forest(scene, camera, [...tiles.values()].map((t) => t.grove), { x: cx, y: cy, r: size * 1.42 });
   log.part("city");
   crowd?.step(Math.min(dt, 0.1));
-  forest(scene, camera, [...tiles.values()].map((t) => t.grove), { x: cx, y: cy, r: size * 1.42 });
   log.part("people");
   log.draw(() => { renderer.render(scene, camera); });
   log.part("draw");
