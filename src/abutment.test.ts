@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { abutments, type Edge } from "./abutment.ts";
+import { abutments, hidden, type Edge } from "./abutment.ts";
 
 const bridge = (ground: (x: number) => number): Edge[] => {
   const out: Edge[] = [];
@@ -26,4 +26,9 @@ test("a deck that lies on the ground all along, or nowhere, has no abutment", ()
 test("a high bank halfway along one edge is no bridge end, so nothing is walled off across the deck", () => {
   const ring = bridge(valley).map((p): Edge => (p[1] === 0 && p[0] >= 28 && p[0] <= 32 ? [p[0], p[1], p[2], 9] : p));
   assert.equal(abutments(ring).filter((m) => m.front).length, 2);
+});
+test("the wall under a bridge end never stands out of the road, also where the road dips between its edges", () => {
+  const dip = (x: number, y: number) => 10 - 0.6 * Math.sin(Math.PI * y / 12), wall = hidden([[20, 0, 10, 2], [20, 12, 10, 2]], dip);
+  for (const [x, y, top] of wall) assert.ok(top <= dip(x, y) - 0.1);
+  assert.deepEqual([wall[0].slice(0, 2), wall.at(-1)!.slice(0, 2)], [[20, 0], [20, 12]]);
 });
