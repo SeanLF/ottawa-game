@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { input } from "./controls";
 import { me, still } from "./core";
 import type { Deck } from "./decks";
+import type { Inside } from "./inside";
 import { northOffset } from "./frame";
 import { light } from "./light";
 import { skies } from "./skies";
@@ -14,16 +15,18 @@ import { type Deeds, Overlay } from "./chrome/overlay";
 import { away, deckName, english, type Landmark, landmarks, type Road } from "./chrome/places";
 import { travel } from "./chrome/travel";
 import { veil } from "./chrome/veil";
+import { tell } from "./shell/tell";
 import { live, say, see, show, store } from "./chrome/view";
 
-export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number }
+export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
 export interface World {
   me: Me; still: boolean;
   tiles: Map<string, { i: number; j: number }>; busy: Map<string, unknown>; decks: Deck[];
   go(x: number, y: number, land?: boolean): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
   tour(): { x: number; y: number } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean;
+  mall(): Pick<Inside, "plan"> | null; enter(x: number, y: number, level: number): void;
 }
-const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", roads: () => [], shown: () => false };
+const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", roads: () => [], shown: () => false, mall: () => null, enter: () => {} };
 let marks: Landmark[] = [], attached = false, ready = Infinity;
 landmarks.then((l) => { marks = l; });
 const place = () => {
@@ -44,10 +47,11 @@ export const mount = () => {
   const trips = travel(world), chart = miniMap(world, trips), root = document.querySelector("#ui"), style = document.documentElement.style;
   if (!root) throw new Error("no #ui");
   const guide = lesson(world);
-  const deeds: Deeds = { sheet: (name) => { show("sheet", name); input.layer("sheet", name === "help"); input.layer("world", name === "world"); }, north: () => trips.turnTo(Math.PI / 2 - northOffset), lesson: { ...guide, start: () => { deeds.sheet("none"); guide.start(); } } };
+  const deeds: Deeds = { sheet: (name) => { show("sheet", name); input.layer("sheet", name === "help"); input.layer("world", name === "world"); }, tell: () => { deeds.sheet("none"); tell.open(); }, north: () => trips.turnTo(Math.PI / 2 - northOffset), lesson: { ...guide, start: () => { deeds.sheet("none"); guide.start(); } } };
   input.on("swap", () => world.turn());
   for (const name of ["help", "world"] as const) input.on(name, () => deeds.sheet(see("sheet") === name ? "none" : name));
   input.on("close", () => { if (see("sheet") !== "none") deeds.sheet("none"); else if (see("finding")) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); } else if (see("map") === "large" || !guide.skip()) chart.close(); });
+  input.on("tell", deeds.tell);
   input.on("guide", deeds.lesson.start);
   show("dream", me.dream);
 

@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { World } from "../chrome";
 import { input } from "../controls";
 import { northOffset, toLngLat, toLocal } from "../frame";
+import { floors } from "./floors";
 import { dress, quiet, styleUrl } from "./look";
 import { type Landmark, landmarks, type Plan, type Spot, spotOn, viewOf } from "./places";
 import { see, show } from "./view";
@@ -13,12 +14,13 @@ setWorkerUrl(workerUrl);
 export interface Hands { drag: (on: boolean) => void; visit: (plan: Plan) => void; grow: () => void }
 export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hands: Hands) => {
   const { me } = world;
-  const map = new Chart({ container: element, style: styleUrl, transformStyle: quiet, center: toLngLat(me.x, me.y), zoom: 14.8, minZoom: 11, maxZoom: 18, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
+  const map = new Chart({ container: element, style: styleUrl, transformStyle: quiet, center: toLngLat(me.x, me.y), zoom: 14.8, minZoom: 11, maxZoom: 20, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   const mark = new Marker({ element: pin, rotationAlignment: "map", subpixelPositioning: true }).setLngLat(toLngLat(me.x, me.y)).addTo(map);
   map.once("load", () => { element.dataset.drawn = ""; });
 
+  const rooms = floors(map, world, mark);
   let mode: "follow" | "hold" | "arrive" = "follow";
   const watch = (next: typeof mode) => {
     mode = next;
@@ -26,7 +28,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     if (mode === "hold") map.scrollZoom.enable();
     else map.scrollZoom.enable({ around: "center" });
   };
-  const home = () => { map.easeTo({ center: toLngLat(me.x, me.y), duration: 350 }); watch("arrive"); };
+  const home = () => { map.easeTo({ center: toLngLat(me.x, me.y), duration: 350 }); rooms.mine(); watch("arrive"); };
   const back = () => { if (mode === "hold") home(); };
   const follow = (p: Spot) => { map.easeTo({ center: toLngLat(p.x, p.y), duration: 700 }); watch("arrive"); };
   map.on("dragstart", () => { hands.drag(true); watch("hold"); });
@@ -35,12 +37,13 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   map.on("click", (e) => {
     if (see("map") === "small" && matchMedia("(hover: none)").matches) { hands.grow(); return; }
     const [x, y] = toLocal(e.lngLat.lng, e.lngLat.lat);
+    if (rooms.pick(x, y)) return;
     const named = map.getLayer("landmarks") && map.queryRenderedFeatures(e.point, { layers: ["landmarks"] })[0], one = marks.find((m) => m.name === named?.properties.name);
     hands.visit(one ? viewOf(world, one) : spotOn(world, { x, y }));
   });
 
   let ready = false, worn: boolean | null = null, px = me.x, py = me.y, pl = NaN;
-  const colour = () => { if (ready && worn !== !!me.dream) dress(map, worn = !!me.dream); };
+  const colour = () => { if (ready && worn !== !!me.dream) { dress(map, worn = !!me.dream); rooms.dress(worn); } };
   let marks: Landmark[] = [];
   map.on("style.load", async () => {
     marks = await landmarks;
@@ -58,6 +61,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   });
   const step = (dt: number) => {
     colour();
+    if (ready) rooms.step(dt, mode === "follow");
     const [ax, ay] = input.stick("pan");
     const [, near] = input.stick("zoom");
     if (near) map.jumpTo({ zoom: map.getZoom() + near * 2.4 * dt });

@@ -10,17 +10,19 @@ const home = (size: number, x: number, y: number): string => `${size} ${Math.flo
 
 export const covering = (forget: number) => {
   const cells = new Map<string, Cell>();
-  let touched = new Set<string>(), shape = "", begun = false;
-  const step = (dt: number, now: number, eye: Eye, away: (x: number, y: number) => number, blocks: Iterable<Loaded>): boolean => {
+  let touched = new Set<string>(), shape = "", begun = false, wave = false;
+  const step = (dt: number, now: number, eye: Eye, away: (x: number, y: number) => number, blocks: Iterable<Loaded>, running = false): boolean => {
     const seen = new Set<string>();
-    let moved = false;
+    let moved = wave !== running;
+    wave = running;
     for (const { i, j, ready } of blocks) {
       const k = key(i, j), x = (i + 0.5) * CELL, y = (j + 0.5) * CELL;
       let c = cells.get(k);
       seen.add(k);
-      if (!c) { c = { i, j, since: begun ? now : -Infinity, share: begun || !ready ? 0 : 1 }; cells.set(k, c); }
+      if (!c) { c = { i, j, since: begun ? now : -Infinity, share: begun || running ? 0 : 1 }; cells.set(k, c); }
+      if (running && ready) c.since = -Infinity;
       const age = now - c.since, shown = age > GROWN + Math.hypot(x - eye.x, y - eye.y) * SLOW && (ready || age > PATIENCE) && away(x, y) < forget - LEAVE;
-      const share = Math.min(1, Math.max(0, c.share + (shown ? dt : -dt) / FADE));
+      const share = running ? Number(ready) : Math.min(1, Math.max(0, c.share + (shown ? dt : -dt) / FADE));
       if (share !== c.share) { c.share = share; moved = true; }
     }
     begun = true;
@@ -37,7 +39,7 @@ export const covering = (forget: number) => {
     const out: Node[] = [];
     const visit = (x: number, y: number, size: number): void => {
       const has = touched.has(home(size, x + size / 2, y + size / 2));
-      if (size === CELL) { if (share(Math.floor(x / CELL), Math.floor(y / CELL)) < 1) out.push({ x, y, size }); return; }
+      if (size === CELL) { if (wave || share(Math.floor(x / CELL), Math.floor(y / CELL)) < 1) out.push({ x, y, size }); return; }
       const dx = Math.max(x - eye.x, 0, eye.x - x - size), dy = Math.max(y - eye.y, 0, eye.y - y - size);
       if (!has && Math.hypot(dx, dy, eye.up) > size * FINE) { out.push({ x, y, size }); return; }
       const h = size / 2;
