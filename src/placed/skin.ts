@@ -24,6 +24,8 @@ else { roughP = 0.12; vec3 upP = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, ou
   vec3 insideP = mix(vec3(0.30, 0.31, 0.27), mix(vec3(0.05, 0.13, 0.03), vec3(0.20, 0.34, 0.08), noise2(inP * 9.0)), rowP); insideP = mix(insideP, vec3(0.55, 0.10, 0.05), rowP * step(0.80, noise2(inP * 14.0 + 5.0)));
   float fresP = 0.16 + 0.6 * pow(1.0 + rayP.z, 4.0); cP = insideP * (1.0 - fresP) * 0.5; glowP = insideP * 0.35 * (1.0 - fresP) * mix(1.0, 0.03, uNight) + insideP * vec3(1.2, 0.85, 0.45) * uNight * step(0.55, vSeedP) + skyIn(normalize(backP), vSeedP * 97.0) * fresP * 0.85; }
 diffuseColor.rgb = cP;`,
+  normal_fragment_begin: `{ vec3 toP = normalize(vNormal); if (dot(toP, vViewPosition) < 0.0) toP = -toP; bool leafP = lookP > 8.5 && lookP < 9.5 || lookP < 0.5 && cP.g > cP.r * 1.15 && cP.g > cP.b * 1.2;
+  normal = leafP ? normalize(toP + 1.1 * (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz) : toP; }`,
   roughnessmap_fragment: "roughnessFactor = roughP;",
   metalnessmap_fragment: "metalnessFactor = metalP;",
   emissivemap_fragment: "totalEmissiveRadiance += glowP;",
