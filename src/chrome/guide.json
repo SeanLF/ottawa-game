@@ -1,0 +1,14 @@
+{
+  "steps": [
+    { "id": "look", "count": "turned", "enough": 0.3, "says": { "mouse": "Drag the picture to look around", "touch": "Drag the picture to look around", "pad": "Look around with {look}" } },
+    { "id": "walk", "count": "walked", "enough": 3, "says": { "mouse": "Walk with {walk}", "pad": "Walk with {walk}" } },
+    { "id": "go", "count": "trips", "enough": 1, "says": { "mouse": "Click a spot on the street to go there", "touch": "Tap a spot on the street to go there" } },
+    { "id": "fly", "count": "climbed", "enough": 20, "says": { "mouse": "Hold {rise} to go up and {sink} to come down", "pad": "Hold {rise} to go up and {sink} to come down" } },
+    { "id": "swap", "count": "swaps", "enough": 1, "says": { "mouse": "Press {swap} to see this street in a solarpunk Ottawa", "touch": "Tap Solarpunk to see this street in a greener Ottawa", "pad": "Press {swap} to see this street in a solarpunk Ottawa" } },
+    { "id": "world", "count": "changes", "enough": 1, "says": { "mouse": "Press {world} and change the season or the time", "touch": "Tap the sun and change the season or the time", "pad": "Press {help}, then {world}, and change the season or the time" } },
+    { "id": "find", "count": "finds", "enough": 1, "says": { "mouse": "Press {map} for the map or {search} to find a place", "touch": "Open the map, or search for a place at the top", "pad": "Press {map} for the map or {search} to find a place" } }
+  ],
+  "open": { "pad": "Change the season or the time with {adjust}" },
+  "shut": { "pad": "Press {close} to close this panel" },
+  "end": { "mouse": "Press {help} to see every control", "touch": "Tap ? to see every control", "pad": "Press {help} to see every control" }
+}

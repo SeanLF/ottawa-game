@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import type { Deck } from "./decks";
 import { northOffset } from "./frame";
 import { input } from "./controls";
+import { lesson } from "./chrome/lesson";
 import { miniMap } from "./chrome/map";
 import { type Deeds, Overlay } from "./chrome/overlay";
 import { away, deckName, english, type Landmark, landmarks, type Road } from "./chrome/places";
@@ -19,22 +20,17 @@ export interface World {
 export const chrome = (world: World) => {
   const { me } = world, trips = travel(world), chart = miniMap(world, trips), root = document.querySelector("#ui");
   if (!root) throw new Error("no #ui");
-  const deeds: Deeds = { sheet: (name) => { show("sheet", name); input.layer("sheet", name === "help"); input.layer("world", name === "world"); }, north: () => trips.turnTo(Math.PI / 2 - northOffset) };
+  const guide = lesson(world);
+  const deeds: Deeds = { sheet: (name) => { show("sheet", name); input.layer("sheet", name === "help"); input.layer("world", name === "world"); }, north: () => trips.turnTo(Math.PI / 2 - northOffset), lesson: { ...guide, start: () => { deeds.sheet("none"); guide.start(); } } };
   let marks: Landmark[] = [];
   landmarks.then((l) => { marks = l; });
   input.on("swap", world.turn);
   for (const name of ["help", "world"] as const) input.on(name, () => deeds.sheet(see("sheet") === name ? "none" : name));
-  input.on("close", () => { if (see("sheet") !== "none") deeds.sheet("none"); else if (see("finding")) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); } else chart.close(); });
+  input.on("close", () => { if (see("sheet") !== "none") deeds.sheet("none"); else if (see("finding")) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); } else if (see("map") === "large" || !guide.skip()) chart.close(); });
+  input.on("guide", deeds.lesson.start);
   show("dream", me.dream);
-  show("hint", localStorage.getItem("hint") !== "seen");
   createRoot(root).render(<Overlay world={world} chart={chart} deeds={deeds} />);
 
-  const start = { x: me.x, y: me.y, look: me.look };
-  const learn = () => {
-    if (!see("hint") || (away(me, start) < 1 && Math.abs(me.look - start.look) < 0.1)) return;
-    show("hint", false);
-    localStorage.setItem("hint", "seen");
-  };
   const place = () => {
     const named = deckName(world.decks, me) || english(world.street());
     if (named) return named;
@@ -47,13 +43,13 @@ export const chrome = (world: World) => {
     before = now;
     trips.step(dt);
     chart.step(dt);
+    guide.step(dt);
     if (needle && needle.style.transform !== turned) needle.style.transform = turned;
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
   const tick = () => {
     chart.tick();
-    learn();
     show("dream", me.dream);
     show("place", place());
     const fast = world.speed();
