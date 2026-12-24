@@ -73,11 +73,18 @@ def build():
             if long<40: continue
             mid=parts[0].interpolate(.5,normalized=True); lines.append([n,also[n],"street",round(mid.x),round(mid.y),2 if long>4000 else 1 if long>1200 else 0,[[round(v) for q in p.coords for v in q] for p in parts if p.length>25 or p is parts[0]]])
     out+=lines; out.sort(key=lambda r:(ORDER.index(r[2]),r[0])); return out
+FRENCH={"rue":"Rue","ch.":"Chemin","av.":"Avenue","boul.":"Boulevard","crois.":"Croissant","imp.":"Impasse","rte":"Route","prom.":"Promenade","mtée":"Montée"}; BANKS={"O":"Ouest","E":"Est","N":"Nord","S":"Sud","West":"Ouest","East":"Est","North":"Nord","South":"Sud"}
+def written(s):
+    w=s.split()
+    if w[0] in FRENCH: w[0]=FRENCH[w[0]]; w[-1]=BANKS.get(w[-1],w[-1])
+    elif len(w)>1 and w[-1]=="SIDERD": w[-1:]=["Side","Road"]
+    elif len(w)>1 and w[-1].isalpha() and w[-1].isupper() and len(w[-1])>2: w[-1]="Highway" if w[-1]=="HWY" else w[-1].capitalize()
+    return s[:1].upper()+s[1:] if w==s.split() else " ".join(w)
 def homes():
     import numpy as np,shapely; from land import to,MX,MY; from addresses import tidy
     t=table("address"); g=shapely.get_coordinates(shapely.from_wkb(t.column("geometry").to_numpy(zero_copy_only=False))); x,y=to.transform(g[:,0],g[:,1]); per=collections.defaultdict(dict)
     for s,n,a,b in zip(t.column("street").to_pylist(),t.column("number").to_pylist(),np.round(x-MX).astype(int).tolist(),np.round(y-MY).astype(int).tolist()):
-        if s and n: per[tidy(s)].setdefault((n.upper(),a//200,b//200),(a,b))
+        if s and n: per[written(tidy(s))].setdefault((n.upper(),a//200,b//200),(a,b))
     out=[]; key=lambda n: (int(m[0]) if (m:=re.match(r"\d+",n)) else 0,n)
     for s,d in sorted(per.items()):
         at=collections.defaultdict(list)
@@ -89,8 +96,10 @@ def homes():
     return out
 if __name__=="__main__":
     import gzip; at=HERE/"page/models"; v=sys.argv[1]
-    for name,made in (("names",build()),("homes",homes())):
+    for name,make in (("names",build),("homes",homes)):
+        if name not in (sys.argv[2:] or ["names","homes"]): continue
         f=at/f"finds-{name}-{v}.json"
         if f.exists(): sys.exit(f"{f} is there already; give a new number")
+        made=make()
         d=json.dumps(made,ensure_ascii=False,separators=(",",":")).encode(); f.write_bytes(d); print(name,len(made),len(d)//1000,"KB,",len(gzip.compress(d))//1000,"KB packed")
         print(collections.Counter(r[2] for r in made) if name=="names" else sum(len(r[1])//3 for r in made))
