@@ -20,7 +20,7 @@ import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
 import { look } from "./look/look";
-import { listen } from "./news";
+import { aside, listen } from "./news";
 import { placed as standing } from "./placed";
 import { forest } from "./plants";
 import { aimer, flooring } from "./player/aim";
@@ -137,7 +137,7 @@ input.on("jump", walker.jump);
 clockwork();
 
 if (!still) {
-  listen(() => new EventSource("/news"), () => location.reload(), setTimeout);
+  listen(() => new EventSource(aside("/news", location)), () => location.reload(), setTimeout);
   addEventListener("pagehide", () => sessionStorage.setItem("me", JSON.stringify(me)));
 }
 addEventListener("pagehide", () => {
