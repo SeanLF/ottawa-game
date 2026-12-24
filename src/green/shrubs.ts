@@ -1,14 +1,17 @@
 import * as THREE from "three";
 import { HALF, patch, uni } from "../core";
-import { Bed, hash, parted, parting, ROW, season, shine, thinned, world } from "./common";
+import { Bed, hash, parted, parting, ROW, season, shine, plain, thinned, world } from "./common";
 import { across, type Front, lean, seat, steep, unlean } from "./ground";
 import { KINDS } from "./kinds";
 import type { Sod } from "./low";
-import { TILES, type Tile, tiles } from "./tiles";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { TILES, TWIGS, type Tile, tiles } from "./tiles";
 
 export const SHRUBS = ["shrub", "lilac", "dogwood", "column", "mound", "cedar", "box", "plume", "reed", "bloom", "cover", "climber", "sapling", "willow", "planter"] as const;
 const at = (name: (typeof SHRUBS)[number]) => SHRUBS.indexOf(name), BYTES = 9, DREAM = 1;
-const SWAP = [16, 18, 20], AFAR = [60, 64, 68], EDGE = 200, SEEN = [70, 65], CAST = 48, STEP = 1.2, YOUNG = ["birch", "maple", "bloom", "linden", "spruce", "bloom"] as const;
+const SWAP = [11, 13, 15], AFAR = [60, 64, 68], EDGE = 200, SEEN = [70, 65], CAST = 48, STEP = 1.2, YOUNG = ["birch", "maple", "bloom", "linden", "spruce", "bloom"] as const;
 export interface Plot { rows: Float32Array; count: number; x: number; y: number }
 export interface Spot { kind: (typeof SHRUBS)[number]; x: number; y: number; z: number; high: number; wide: number; deep?: number; turn?: number; only?: "solarpunk" | "today"; gx?: number; gy?: number }
 export const guests = new Set<Plot>();
@@ -29,7 +32,7 @@ export const parse = (code: string, born: number, x0: number, y0: number, sod: S
 };
 
 const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
-const CORE = 0, CARD = 1, STEM = 2, BLADE = 3;
+const CORE = 0, CARD = 1, SPRAY = 1.25, STEM = 2, BLADE = 3;
 class Shape {
   spot: number[] = []; normal: number[] = []; uv: number[] = []; part: number[] = []; index: number[] = [];
   corner(p: THREE.Vector3, n: THREE.Vector3, u: number, v: number, part: [kind: number, open: number, sway: number, phase: number]) { this.spot.push(...p.toArray()); this.normal.push(...n.toArray()); this.uv.push(u, v); this.part.push(...part); return this.spot.length / 3 - 1; }
@@ -75,6 +78,15 @@ const bush = (set: number[][], cards: number, size: number, around: number, up: 
   }
   return s.done();
 };
+const grown = async () => {
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/trees/bush.glb"), piece = (name: string, wood: boolean) => {
+    const g = plain(scene.getObjectByName(name) as THREE.Mesh), { position: p, normal: n, color: c } = g.attributes, many = p.count, part = new Float32Array(many * 4), uv = new Float32Array(many * 2), way = new Float32Array(many * 3);
+    for (let k = 0; k < many; k += 1) { const y = p.getY(k); way.set([n.getX(k), n.getY(k), n.getZ(k)], k * 3); if (!wood) uv.set([g.attributes.uv.getX(k), g.attributes.uv.getY(k)], k * 2); part.set(wood ? [STEM, 0.35 + 0.5 * y, 0.3 * y, 0] : [SPRAY, c.getX(k), 0.25 + 0.5 * y, c.getZ(k)], k * 4); }
+    g.setAttribute("part", new THREE.BufferAttribute(part, 4)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); g.setAttribute("normal", new THREE.BufferAttribute(way, 3)); g.deleteAttribute("color");
+    return g;
+  };
+  return mergeGeometries([bush(LOBES.slice(0, 3), 0, 0.1, 6, 3, 0), piece("near", false), piece("bark", true)]);
+};
 const hedge = (cards: number, size: number, cuts: number) => {
   const s = new Shape(), r = lots(cards + 3), face = (o: THREE.Vector3, u: THREE.Vector3, w: THREE.Vector3, n: THREE.Vector3, nu: number, nw: number) => {
     const from = s.spot.length / 3;
@@ -114,10 +126,12 @@ const panel = () => {
 
 const tile = (name: Tile) => TILES.indexOf(name).toFixed(1);
 const table = (pick: Partial<Record<(typeof SHRUBS)[number], Tile>>, rest: Tile) => SHRUBS.slice(0, 12).map((k) => tile(pick[k] ?? rest)).join(", ");
+const twig = (pick: Partial<Record<(typeof SHRUBS)[number], (typeof TWIGS)[number]>>) => SHRUBS.slice(0, 12).map((k) => (pick[k] ? TILES.length + TWIGS.indexOf(pick[k]) : -1).toFixed(1)).join(", ");
 const vary = "varying float vKind; varying float vTone; varying float vWarm; varying float vFar; varying float vOpen; varying float vBare; varying float vPart; varying float vPot; varying vec2 vAt; flat varying float vTile;";
 const head = `attribute vec4 tree; attribute vec4 kind; attribute vec4 part; ${vary}
 const float LEAF[12] = float[12](${table({ dogwood: "elm", lilac: "petals", column: "cedar", cedar: "cedar", mound: "needle", plume: "plume", reed: "reed", bloom: "heads", cover: "feather", climber: "creeper" }, "broad")});
 const float BARE[12] = float[12](${table({ plume: "plume", reed: "reed", bloom: "dry", column: "cedar", cedar: "cedar", mound: "needle", box: "broad" }, "twig")});
+const float SPRIG[12] = float[12](${twig({ shrub: "linden", lilac: "bloom", dogwood: "elm" })});
 ${unlean}
 const float BULK[12] = float[12](${table({ column: "cedarwall", cedar: "cedarwall", mound: "cedarwall" }, "leafwall")});`;
 const body = `
@@ -126,12 +140,13 @@ bool ever = which >= 3 && which <= 6, grass = which == 7 || which == 8; vKind = 
 vFar = distance(vec3(tree.x, tree.y, tree.z + high * 0.5), uMe); float limit = min(${EDGE.toFixed(1)}, ${SEEN[0].toFixed(1)} + ${SEEN[1].toFixed(1)} * high), dream = dreamAt(tree.xy), t0 = risen(tree.xy, kind.w, 1.0, 1.4);
 float have = (when < 0.5 ? 1.0 : when < 1.5 ? dream : 1.0 - dream) * t0 * (1.0 - smoothstep(limit * 0.84, limit, vFar)); if (which == 10) have *= 1.0 - smoothstep(0.2, 0.7, uSeason.x); if (doorway(tree.xyz, 0.8)) have = 0.0;
 vBare = ever || grass ? 0.0 : step(part.w * 0.98 + 0.01, clamp(uSeason.w * 1.51 - vTone * 0.5, 0.0, 1.0)); if (part.x < 0.5) vBare = ever || grass ? 0.0 : step(0.5, uSeason.w);
-bool gone = (part.x < 0.5 && vBare > 0.5) || (part.x > 1.5 && part.x < 2.5 && (ever || which == 10)) || (pot && part.x > 0.5 && position.y < 0.56);
+bool spray = part.x > 1.1 && part.x < 1.5, leafy = which <= 2; bool gone = (part.x < 0.5 && (vBare > 0.5 || (NEARBY > 0.5 && leafy))) || (spray && vBare > 0.5 && part.w > 0.5) || (part.x > 1.5 && part.x < 2.5 && (ever || which == 10)) || (pot && part.x > 0.5 && position.y < 0.56);
 float cs = cos(set3.x), sn = sin(set3.x); vec3 size3 = vec3(kind.x, high, deep), pp = position * size3;
-if (which == 3) pp.xz *= mix(1.25, 0.30, position.y); if (!(which == 5 || which == 6 || grass || which == 11)) pp += (vec3(noise2(tree.xy * 3.1 + position.xy * 2.7), noise2(tree.yx * 2.3 + position.zx * 2.7), noise2(tree.xy * 1.9 + position.yz * 2.7)) - 0.5) * vec3(0.36 * kind.x, 0.16 * high * position.y, 0.36 * kind.x) * smoothstep(0.0, 0.25, position.y);
+if (NEARBY < 0.5 && part.x > 1.5 && part.x < 2.5 && leafy) pp *= mix(0.72, 1.0, uSeason.w);
+if (which == 3) pp.xz *= mix(1.25, 0.30, position.y); if (!(which == 5 || which == 6 || grass || which == 11)) pp += (vec3(noise2(tree.xy * 3.1 + position.xy * WARP.x), noise2(tree.yx * 2.3 + position.zx * WARP.x), noise2(tree.xy * 1.9 + position.yz * WARP.x)) - 0.5) * vec3(WARP.y * kind.x, 0.16 * high * position.y, WARP.y * kind.x) * smoothstep(0.0, 0.25, position.y);
 if (part.x < 0.5 && (which == 5 || which == 6)) pp += normal * (noise2(tree.xy * 1.7 + pp.xz * 2.3 + pp.y * 1.9) - 0.5) * 0.16 * (pot ? 0.6 * step(0.6, position.y) : smoothstep(0.0, 0.2, position.y));
 if (part.x > 1.5 && part.x < 2.5) pp += cross(normal, vec3(0.0, 1.0, 0.0)) * uv.x * (0.011 - 0.007 * uv.y) * (vFar < 26.0 ? 1.0 : 1.0 + 0.045 * (vFar - 26.0));
-vTile = part.x < 0.5 ? BULK[which] : vBare > 0.5 ? BARE[which] : LEAF[which];
+vTile = part.x < 0.5 ? BULK[which] : vBare > 0.5 ? BARE[which] : spray && leafy ? SPRIG[which] : LEAF[which];
 vAt = part.x < 0.5 ? (part.w < 0.5 ? vec2(uv.x * 3.1 * kind.x, uv.y * high * 1.4) * 1.5 : part.w < 1.5 ? pp.xy : part.w < 2.5 ? pp.zy : pp.xz) * 1.15 : vec2(uv.x, 1.0 - uv.y);
 pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs); if (which != 11) pp.y += (set3.y * pp.x - set3.z * pp.z) * (1.0 - 0.45 * position.y);
 pp.xz += vec2(0.8, 0.5) * part.z * min(high, 1.6) * (grass ? 1.0 : 0.3) * (0.05 * sin(uT * 1.5 + tree.x * 0.5 + tree.y * 0.3) + 0.022 * sin(uT * 3.7 + tree.x * 2.1 + position.x * 5.0));
@@ -140,7 +155,7 @@ transformed = gone ? vec3(tree.x, tree.z - 400.0, -tree.y) : pp * have + vec3(tr
 const tail = `${vary} uniform highp sampler2DArray leaves; ${thinned}
 ${season}
 vec4 leafAt() { vec2 at = vPart < 0.5 ? vAt : clamp(vAt, 0.003, 0.997); vec4 c = texture(leaves, vec3(at, vTile)); vec2 tx = vAt * 512.0, ddx = dFdx(tx), ddy = dFdy(tx); c.a *= 1.0 + 0.26 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy)))); return vPart < 0.5 ? vec4(c.rgb, 1.0) : c; }
-vec3 stick() { vec3 red = mix(vec3(0.42, 0.035, 0.03), vec3(0.56, 0.12, 0.04), vWarm); return (vKind > 1.5 && vKind < 2.5 ? red : mix(vec3(0.15, 0.115, 0.09), vec3(0.24, 0.17, 0.12), vWarm)) * (0.75 + 0.5 * vTone); }
+vec3 stick() { vec3 red = mix(vec3(0.13, 0.075, 0.045), mix(vec3(0.42, 0.035, 0.03), vec3(0.56, 0.12, 0.04), vWarm), max(uSeason.w, 0.5 * uSeason.y)); return (vKind > 1.5 && vKind < 2.5 ? red : mix(vec3(0.15, 0.115, 0.09), vec3(0.24, 0.17, 0.12), vWarm)) * (0.75 + 0.5 * vTone); }
 vec3 dye(vec3 c) {
   float l = dot(c, vec3(0.3, 0.6, 0.1)), fresh = uSeason.z, late = clamp(uSeason.y * 1.5 - vTone * 0.4, 0.0, 1.0); int k = int(vKind + 0.5);
   if (k == 7 || k == 8) {
@@ -163,9 +178,9 @@ vec3 dye(vec3 c) {
   return leaf;
 }`;
 const paint = `vec4 leaf4 = leafAt(); if (kept() < 0.5) discard;
-if (vPart > 1.5 && vPart < 2.5) { diffuseColor = vec4(stick(), 1.0); }
+if (vPart > 1.5 && vPart < 2.5) { diffuseColor = vec4(stick() * (0.4 + 0.6 * vOpen), 1.0); }
 else if (vPot < 0.46) { float board = vPot * 7.0, seam = smoothstep(0.0, 0.10, fract(board)) * smoothstep(1.0, 0.94, fract(board)); diffuseColor = vec4(mix(vec3(0.36, 0.21, 0.105), vec3(0.45, 0.29, 0.16), hash2(vec2(floor(board), vTone * 40.0))) * (0.84 + 0.3 * noise2(vec2(vAt.x * 5.0, vPot * 90.0))) * mix(0.38, 1.0, seam), 1.0); }
-else { diffuseColor.a = leaf4.a; diffuseColor.rgb = (vBare > 0.5 && vPart > 0.5 && vTile == ${tile("twig")} ? stick() * 1.1 : dye(leaf4.rgb) * (vPart < 0.5 ? 0.85 : 1.0)) * (0.22 + 0.78 * vOpen); }`;
+else { diffuseColor.a = leaf4.a; diffuseColor.rgb = (vBare > 0.5 && vPart > 0.5 && vTile == ${tile("twig")} ? stick() * 1.1 : dye(leaf4.rgb) * (vPart < 0.5 ? vec3(0.85) : vPart > 1.1 && vKind > 1.5 && vKind < 2.5 ? vec3(0.72, 0.80, 0.60) : vec3(1.0))) * (vPart > 1.1 ? mix(0.12, 1.04, smoothstep(0.08, 0.80, vOpen)) : 0.22 + 0.78 * vOpen); }`;
 const material = (leaves: { value: THREE.Texture }, key: string, from: number[] | null, to: number[] | null) => {
   const m = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), "shrub", head, body, `${tail}\n${parted}`, {
     map_fragment: `${parting} ${paint}`,
@@ -173,16 +188,16 @@ const material = (leaves: { value: THREE.Texture }, key: string, from: number[] 
     lights_fragment_begin: shine("1.0", "vBare > 0.5 || vPart < 0.5 ? 0.0 : 1.0"),
   }, { ...world, leaves });
   m.name = key;
-  m.defines = { ...m.defines, FADE_IN: from ? `vec2(${from[0].toFixed(1)}, ${from[1].toFixed(1)})` : "vec2(-2.0, -1.0)", FADE_OUT: to ? `vec2(${to[1].toFixed(1)}, ${to[2].toFixed(1)})` : "vec2(1e6, 2e6)" };
+  m.defines = { ...m.defines, NEARBY: from ? "0.0" : "1.0", WARP: from ? "vec2(2.7, 0.36)" : "vec2(1.3, 0.22)", FADE_IN: from ? `vec2(${from[0].toFixed(1)}, ${from[1].toFixed(1)})` : "vec2(-2.0, -1.0)", FADE_OUT: to ? `vec2(${to[1].toFixed(1)}, ${to[2].toFixed(1)})` : "vec2(1e6, 2e6)" };
   return m;
 };
 interface Beds { near: Bed; far: Bed; wall: Bed; wallFar: Bed; speck: Bed; blades: Bed; vines: Bed; shade: Bed; wallShade: Bed }
 const build = async (scene: THREE.Scene): Promise<Beds> => {
   const leaves = { value: await tiles() as THREE.Texture }, near = material(leaves, "shrub near", null, SWAP), far = material(leaves, "shrub far", SWAP, null), middle = material(leaves, "shrub middle", SWAP, AFAR), speck = material(leaves, "shrub speck", AFAR, null), all = material(leaves, "shrub", null, null), simple = bush(LOBES.slice(0, 3), 24, 0.17, 5, 2, 5), block = hedge(9, 0.17, 1);
   const dark = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.4, side: THREE.DoubleSide }), "shrub-shade", head, body.replace("vNormal = normalize(normalMatrix * vec3(normal.x * cs - normal.z * sn, normal.y, normal.x * sn + normal.z * cs));", ""), tail, { map_fragment: "diffuseColor.a = vPart > 1.5 && vPart < 2.5 ? 1.0 : leafAt().a;" }, { ...world, leaves });
-  dark.defines = { FADE_IN: "vec2(-2.0, -1.0)", FADE_OUT: "vec2(1e6, 2e6)" };
+  dark.defines = { NEARBY: "0.0", WARP: "vec2(2.7, 0.36)", FADE_IN: "vec2(-2.0, -1.0)", FADE_OUT: "vec2(1e6, 2e6)" };
   const hidden = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), seen = (room: number, g: THREE.BufferGeometry, m: THREE.Material) => new Bed(scene, room, [[g, m, null]], "seen", true), cast = (room: number, g: THREE.BufferGeometry) => new Bed(scene, room, [[g, hidden, dark]], "shadow", false);
-  return { near: seen(900, bush(LOBES, 120, 0.11, 8, 4, 15), near), far: seen(4000, simple, middle), speck: seen(9000, bush(ROUND, 10, 0.27, 5, 2, 2), speck), wall: seen(400, hedge(64, 0.11, 5), near), wallFar: seen(2500, block, far), blades: seen(6000, tuft(), all), vines: seen(900, panel(), all), shade: cast(2600, simple), wallShade: cast(700, block) };
+  return { near: seen(900, await grown(), near), far: seen(4000, simple, middle), speck: seen(9000, bush(ROUND, 10, 0.27, 5, 2, 2), speck), wall: seen(400, hedge(64, 0.11, 5), near), wallFar: seen(2500, block, far), blades: seen(6000, tuft(), all), vines: seen(900, panel(), all), shade: cast(2600, simple), wallShade: cast(700, block) };
 };
 
 let beds: Beds | null = null, asked = false, last: { x: number; y: number; z: number; sx: number; sy: number; plots: Plot[] } = { x: 1e9, y: 1e9, z: 0, sx: 1e9, sy: 1e9, plots: [] };

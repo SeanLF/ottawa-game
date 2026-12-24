@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { abutments } from "./abutment";
+import { abutments, hidden } from "./abutment";
 import ends from "./abutment.json";
 import { patch } from "./core";
 import { fromEdge, type Overhead } from "./city/shelter";
@@ -28,12 +28,16 @@ export const holds = (rings: Deck["rings"], x: number, y: number) => {
   for (const r of rings) for (let k = 1; k < r.length; k += 1) { const [ax, ay] = r[k - 1], [bx, by] = r[k]; if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside; }
   return inside;
 };
+const level = ({ x: x0, y: y0, n, z }: Deck["grid"], x: number, y: number) => {
+  const u = Math.max(0, (x - x0 - 0.5) / 2), v = Math.max(0, (y - y0 - 0.5) / 2), a = Math.min(n - 2, Math.floor(u)), b = Math.min(z.length / n - 2, Math.floor(v)), p = Math.min(1, u - a), q = Math.min(1, v - b), o = b * n + a;
+  return (z[o] * (1 - p) + z[o + 1] * p) * (1 - q) + (z[o + n] * (1 - p) + z[o + n + 1] * p) * q;
+};
 const highest = (some: typeof all, x: number, y: number): number | null => {
   let best: number | null = null;
   for (const d of some) {
     if (d.when && !d.when()) continue;
     if (x < d.box[0] || y < d.box[1] || x > d.box[2] || y > d.box[3] || !holds(d.rings, x, y)) continue;
-    const { x: x0, y: y0, n, z } = d.grid, u = Math.max(0, (x - x0 - 0.5) / 2), v = Math.max(0, (y - y0 - 0.5) / 2), a = Math.min(n - 2, Math.floor(u)), b = Math.min(z.length / n - 2, Math.floor(v)), p = Math.min(1, u - a), q = Math.min(1, v - b), o = b * n + a, h = (z[o] * (1 - p) + z[o + 1] * p) * (1 - q) + (z[o + n] * (1 - p) + z[o + n + 1] * p) * q;
+    const h = level(d.grid, x, y);
     best = best === null ? h : Math.max(best, h);
   }
   return best;
@@ -101,8 +105,8 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
   }
   for (const r of d.rings) for (const { front, piers } of abutments(r)) {
     if (front) {
-      const [a, b] = front, low = Math.min(a[3], b[3]) - ends.deep * 2, long = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      face(walls, [[a[0], a[1], low], [b[0], b[1], low], [b[0], b[1], b[2] - 0.1], [a[0], a[1], a[2] - 0.1]], [[0, low], [long, low], [long, b[2]], [0, a[2]]], kind, -99);
+      const low = Math.min(front[0][3], front[1][3]) - ends.deep * 2, wall = hidden(front, (x, y) => level(d.grid, x, y));
+      wall.slice(1).forEach(([bx, by, bz, to], k) => { const [ax, ay, az, from] = wall[k]; face(walls, [[ax, ay, low], [bx, by, low], [bx, by, bz], [ax, ay, az]], [[from, low], [to, low], [to, bz], [from, az]], kind, -99); });
     }
     for (const [a, b] of piers) {
       const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / long, uy = (b[1] - a[1]) / long, side = holds(d.rings, (a[0] + b[0]) / 2 - uy * 0.5, (a[1] + b[1]) / 2 + ux * 0.5) ? -1 : 1, off = side * (ends.out / 2 - 0.2), low = Math.min(a[3], b[3]) - ends.deep, spot = (p: typeof a, on: number): [number, number, number] => [p[0] - uy * off + ux * on, p[1] + ux * off + uy * on, low + p[2] - a[2]];

@@ -1,34 +1,42 @@
 import { cn } from "cn";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { World } from "../chrome";
 import { input } from "../controls";
 import { Board } from "./board";
 import { Cue, Keys, Sf } from "./glyphs";
 import { homes, type Row } from "./address";
-import { english, find, homeOf, landmarks, type Place, placesOf, type Plan } from "./places";
-import { Command, CommandEmpty, CommandInput, CommandItem, CommandList, CommandShortcut } from "./ui/command";
+import type { Found, Kind } from "./finder.ts";
+import { finding } from "./finding.ts";
+import { away, english, landmarks, type Plan, planOf, rough } from "./places";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "./ui/command";
 import { Skeleton } from "./ui/skeleton";
 import { see, show, useView } from "./view";
 
 const metres = new Intl.NumberFormat("en", { style: "unit", unit: "meter" }), kilometres = new Intl.NumberFormat("en", { style: "unit", unit: "kilometer", maximumFractionDigits: 1 });
 const distance = (far: number) => far < 995 ? metres.format(Math.round(far / 10) * 10) : kilometres.format(far / 1000);
-const ICON = { landmark: "building.columns.fill", street: "road.lanes", address: "mappin.and.ellipse" } as const;
+const ICON: Record<Kind, string> = { area: "building.2.fill", landmark: "building.columns.fill", mall: "storefront.fill", station: "tram.fill", sight: "building.columns.fill", park: "tree.fill", school: "graduationcap.fill", place: "mappin.circle.fill", shop: "bag.fill", food: "fork.knife", hotel: "bed.double.fill", street: "road.lanes", address: "mappin.and.ellipse" };
+const HEAD: Partial<Record<Kind, string>> = { area: "Areas", street: "Streets", address: "Addresses" };
 const WIDE = [112, 168, 144, 88, 128, 104, 152];
-const id = (p: Place) => `${p.kind} ${p.name}`;
+const id = ({ kind, name, x, y }: Found) => `${kind} ${name} ${x} ${y}`;
 export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Plan, land?: boolean) => void; clear: () => void }) => {
-  const field = useRef<HTMLInputElement>(null), open = useView("finding"), pad = useView("device") === "pad", typing = open && pad;
-  const [text, setText] = useState(""), [places, setPlaces] = useState<Place[]>([]), [marked, setMarked] = useState(""), [rows, setRows] = useState<Row[] | null>(null);
-  const found = useMemo(() => open ? [...homes(rows ?? [], text).map((h) => homeOf(world, h)).map((place) => ({ place, far: place.far(world.me) })), ...find(places, text, world.me)] : [], [open, places, rows, text, world]);
-  const numbered = /^\s*\d/.test(text);
+  const field = useRef<HTMLInputElement>(null), due = useRef(false), open = useView("finding"), pad = useView("device") === "pad", typing = open && pad;
+  const [text, setText] = useState(""), [marked, setMarked] = useState(""), [rows, setRows] = useState<Row[] | null>(null), answer = useSyncExternalStore(finding.on, finding.get);
+  const numbered = /^\s*\d/.test(text), ready = answer?.text === text && !(numbered && !rows);
+  useEffect(() => { if (open) finding.ask({ text, x: world.me.x, y: world.me.y }); }, [open, text, world]);
+  const groups = useMemo(() => {
+    const near = homes(rows ?? [], text).map((h): Found => ({ ...h, kind: "address", far: away(h, world.me) }));
+    return open ? [...(near.length ? [near] : []), ...(answer?.groups ?? [])] : [];
+  }, [open, answer, rows, text, world]), found = groups.flat();
   useEffect(() => { if (numbered) fetch("/models/addresses.json").then((r) => r.json()).then(setRows, (e) => { console.warn("no addresses", String(e)); setRows([]); }); }, [numbered]);
-  const at = found.some((f) => id(f.place) === marked) ? marked : found[0] ? id(found[0].place) : "";
-  const leave = () => { show("finding", false); if (see("device") === "pad") setText(""); };
-  const load = () => { if (see("sheet") === "world") clear(); show("finding", true); }, roads = useView("roads"), loading = !places.length, waiting = loading || (numbered && !rows);
-  useEffect(() => { if (open && roads && loading) landmarks.then((l) => setPlaces(placesOf(world, l)), (e) => console.warn("no places", String(e))); }, [open, roads, loading, world]);
-  const go = (p: Place) => { setText(""); field.current?.blur(); visit(p.plan(), true); };
-  const write = (change: (t: string) => string) => { setText(change); setMarked(""); };
-  const enter = () => { const f = found.find((one) => id(one.place) === at); if (f) go(f.place); };
-  const mark = (by: number) => { const n = found.findIndex((f) => id(f.place) === at); if (found.length) setMarked(id(found[(n + by + found.length) % found.length].place)); };
+  const far = found.some(rough);
+  const at = found.some((f) => id(f) === marked) ? marked : found[0] ? id(found[0]) : "";
+  const leave = () => { due.current = false; show("finding", false); if (see("device") === "pad") setText(""); };
+  const load = () => { if (see("sheet") === "world") clear(); show("finding", true); };
+  const go = (f: Found) => { setText(""); field.current?.blur(); void landmarks.catch(() => []).then((marks) => visit(planOf(world, marks, f), true)); };
+  const write = (change: (t: string) => string) => { due.current = false; setText(change); setMarked(""); };
+  const enter = () => { const f = found.find((one) => id(one) === at); due.current = !ready; if (ready && f) go(f); };
+  useEffect(() => { if (ready && due.current) enter(); });
+  const mark = (by: number) => { const n = found.findIndex((f) => id(f) === at); if (found.length) setMarked(id(found[(n + by + found.length) % found.length])); };
   const press = (name: string) => { if (name === "enter") enter(); else write((t) => name === "erase" ? t.slice(0, -1) : t + (name === "space" ? " " : name)); };
   useEffect(() => {
     input.on("search", () => { if (open) field.current?.blur(); else field.current?.focus(); });
@@ -38,23 +46,28 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
   });
   useEffect(() => input.layer("find", open), [open]);
   return (
-    <Command role="search" label="Search streets and places" shouldFilter={false} vimBindings={false} loop onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") { if (text) setText(""); else field.current?.blur(); } }} value={at} onValueChange={setMarked} className={cn("w-42 shadow-lift transition-[width,background-color,box-shadow] hover:bg-white hover:shadow-raise duration-200 ease-sheet focus-within:w-72 focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none max-sm:focus-within:w-[min(18rem,calc(100vw-124px))]", typing && "fixed bottom-[calc(var(--foot)+env(safe-area-inset-bottom))] left-1/2 w-auto! -translate-x-1/2 rounded-2xl bg-popover p-3.5 pt-2 shadow-sheet ring-0! transition-none hover:bg-popover")}>
+    <Command role="search" label="Search streets and places" shouldFilter={false} vimBindings={false} loop onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") { if (text) setText(""); else field.current?.blur(); } else if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); enter(); } }} value={at} onValueChange={setMarked} className={cn("w-42 shadow-lift transition-[width,background-color,box-shadow] hover:bg-white hover:shadow-raise duration-200 ease-sheet focus-within:w-72 focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none max-sm:focus-within:w-[min(18rem,calc(100vw-148px))]", typing && "fixed bottom-[calc(var(--foot)+env(safe-area-inset-bottom))] left-1/2 w-auto! -translate-x-1/2 rounded-2xl bg-popover p-3.5 pt-2 shadow-sheet ring-0! transition-none hover:bg-popover")}>
       <CommandInput ref={field} value={text} onValueChange={(v) => write(() => v)} inputMode={pad ? "none" : undefined} placeholder="Search" enterKeyHint="go" onFocus={load} onBlur={leave}>
         {!open && <Keys action="search" />}
       </CommandInput>
-      {open && (typing || loading || found.length > 0 || text.trim()) && (
-        <CommandList className={typing ? "-mx-3.5 h-[138px] max-h-[calc(100dvh-340px)] shrink-0 px-3.5" : "max-h-[min(320px,calc(100dvh-120px))]"} onPointerDown={(e) => e.preventDefault()}>
-          {waiting && !found.length && WIDE.map((w) => <div key={w} aria-hidden="true" className="flex h-8 items-center gap-2.25 px-2 touch:h-10.5"><Skeleton className="size-4.5 motion-reduce:animate-none" /><Skeleton className="h-3 motion-reduce:animate-none" style={{ width: w }} /><Skeleton className="ml-auto h-3 w-9 motion-reduce:animate-none" /></div>)}
-          {text.trim() && !waiting && <CommandEmpty>Nothing found</CommandEmpty>}
-          {found.map(({ place, far }) => (
-            <CommandItem key={id(place)} value={id(place)} onSelect={() => go(place)}>
-              <Sf name={ICON[place.kind]} className="size-4.5 text-muted-foreground group-data-selected/command-item:text-white" />
-              <span className="truncate">{english(place.name)}</span>
-              <CommandShortcut className="flex items-center gap-1.5">{distance(far)}{typing && id(place) === at && <Cue action="enter" className="size-4.5" />}</CommandShortcut>
-            </CommandItem>
+      {open && (
+        <CommandList className={typing ? cn("-mx-3.5 max-h-[calc(100dvh-340px)] shrink-0 px-3.5", far ? "h-[137px]" : "h-[170px]") : "max-h-[min(320px,calc(100dvh-120px))]"} onPointerDown={(e) => e.preventDefault()}>
+          {!ready && !found.length && WIDE.map((w) => <div key={w} aria-hidden="true" className="flex h-8 items-center gap-2.25 px-2 touch:h-10.5"><Skeleton className="size-4.5 motion-reduce:animate-none" /><Skeleton className="h-3 motion-reduce:animate-none" style={{ width: w }} /><Skeleton className="ml-auto h-3 w-9 motion-reduce:animate-none" /></div>)}
+          {ready && <CommandEmpty>{answer?.failed ? "The search does not answer right now." : "Nothing found"}</CommandEmpty>}
+          {groups.map((list) => (
+            <CommandGroup key={HEAD[list[0].kind] ?? "Places"} heading={text.trim() ? HEAD[list[0].kind] ?? "Places" : undefined}>
+              {list.map((f) => (
+                <CommandItem key={id(f)} value={id(f)} onSelect={() => go(f)}>
+                  <Sf name={ICON[f.kind]} className="size-4.5 shrink-0 text-muted-foreground group-data-selected/command-item:text-white" />
+                  <span className="truncate">{english(f.name)}{f.area && <span className="text-xs text-muted-foreground group-data-selected/command-item:text-white"> {f.area}</span>}</span>
+                  <CommandShortcut className="flex shrink-0 items-center gap-1.5">{distance(f.far)}{typing && id(f) === at && <Cue action="enter" className="size-4.5" />}</CommandShortcut>
+                </CommandItem>
+              ))}
+            </CommandGroup>
           ))}
         </CommandList>
       )}
+      {open && far && <p className={cn("border-t border-border py-2 text-xs text-muted-foreground", typing ? "px-2" : "px-3")}>Still rough beyond 3 km from the centre.</p>}
       {typing && <Board press={press} />}
     </Command>
   );

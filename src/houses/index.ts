@@ -1,18 +1,21 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
+import { CELL } from "../core";
+import { drives, type Kerb, kerbs } from "../roads";
+import type { Board } from "../signboard";
 import { shutBy } from "./house";
-import type { Made, Order } from "./houses.worker";
-import { outlines, type Ring } from "./outline";
+import type { Made, Told } from "./houses.worker";
+import { learns, type Lot, placeOf, type Site, standing } from "./lot";
+import { away, type Box, covered, outlines, type Side } from "./outline";
 import type { Packed } from "./pack";
 import told from "./rows.json";
-import { type Row, rows } from "./shape";
+import { rows, SURE } from "./shape";
 import { skins } from "./skin";
 
-/** Below this the picture showed too little to build from. */
-const SURE = 0.4;
-const FINE = 150, SLACK = 25, SHOWN = 620;
-const list = rows.parse(told).filter((r) => r.sure >= SURE), byOwn = new Map(list.map((r) => [r.own, r]));
-interface Stood { row: Row; block: Block; rings: Ring[]; mid: [number, number]; /** What stands now, and what the worker makes for it. */ fine: boolean | null; coming: boolean | null; group: THREE.Group }
+/** Metres from the edge of a block within which its houses have depth in their windows, and how much farther they keep it. */
+const FINE = 75, SLACK = 20;
+const list = rows.parse(told).filter((r) => r.sure >= SURE), byOwn = new Map(list.map((r) => [r.own, r])), taught = list.map(placeOf);
+interface Stood { block: Block; turn: number; sites: Site[]; fine: boolean | null; asked: boolean; boards: Board[] | null; /** What its houses cover: large ones reach into the next block. */ over: Box; now: THREE.Group | null; next: THREE.Group | null }
 const meshed = ({ index, parts }: Packed, material: THREE.Material, shadow: boolean) => {
   const g = new THREE.BufferGeometry();
   for (const { name, list: own, width, share } of parts) g.setAttribute(name, new THREE.BufferAttribute(own, width, share));
@@ -24,48 +27,64 @@ const meshed = ({ index, parts }: Packed, material: THREE.Material, shadow: bool
   m.receiveShadow = true;
   return m;
 };
+/** Metres from the middle of a side to the street in front of it, or null when there is none or another house stands between. */
+const streetAt = ({ a, b }: Side, near: (x: number, y: number) => Kerb | null, solid: (x: number, y: number) => boolean): number | null => {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l, x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
+  for (let d = 1.5; d < 26; d += 3) { if (solid(x + nx * d, y + ny * d)) return null; if ((near(x + nx * d, y + ny * d)?.off ?? 99) < 1) return d; }
+  return null;
+};
 
-/** Houses read off photographs: in Today they stand in place of the plain walls of their block. `kept` is false for a house the player has changed himself: that one keeps the plain walls. */
-export const houses = (scene: THREE.Scene, solid: (x: number, y: number) => boolean) => {
-  const up = new Map<number, Stood>(), worker = new Worker(new URL("./houses.worker.ts", import.meta.url), { type: "module" });
-  const clear = (s: Stood) => { for (const m of s.group.children) (m as THREE.Mesh).geometry.dispose(); s.group.clear(); };
-  const drop = (own: number, s: Stood) => { clear(s); scene.remove(s.group); up.delete(own); };
-  worker.addEventListener("message", ({ data: { id, rings } }: MessageEvent<Made>) => {
-    const s = up.get(id);
-    if (!s) return;
-    clear(s);
-    for (const r of rings) s.group.add(meshed(r.solid, skins.walls, true), meshed(r.glass, skins.glass, false));
-    s.fine = s.coming;
-    s.coming = null;
+/** Houses in the manner of photographs: in Today they stand in place of the plain walls of their block. `together` lets the parts of one group appear in the same moment. */
+export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block: (i: number, j: number) => Block | undefined; together: <T extends THREE.Object3D>(group: T) => T }) => {
+  const up = new Map<string, Stood>(), worker = new Worker(new URL("./houses.worker.ts", import.meta.url), { type: "module" }), tell = (say: Told) => worker.postMessage(say);
+  let near: ((x: number, y: number) => Kerb | null) | null = null, turn = 0;
+  drives().then(({ ways }) => { near = kerbs(ways); }, () => { near = () => null; });
+  const drop = (g: THREE.Group | null) => { if (!g) return; scene.remove(g); for (const m of g.children) (m as THREE.Mesh).geometry.dispose(); };
+  worker.addEventListener("message", ({ data: { key, turn: of, fine, packs, boards } }: MessageEvent<Made>) => {
+    const s = up.get(key);
+    if (s?.turn !== of) return;
+    s.next = together(new THREE.Group());
+    s.next.name = "houses";
+    s.fine = fine;
+    s.boards = boards;
+    s.asked = false;
+    scene.add(s.next);
+    for (const { solid: walls, glass } of packs) { if (walls) s.next.add(meshed(walls, skins.walls, true)); if (glass) s.next.add(meshed(glass, skins.glass, false)); }
   });
   worker.addEventListener("error", (e) => { console.warn("no photo houses", e.message); });
-  const order = (s: Stood, fine: boolean) => {
-    const seed = (Math.abs(s.row.own * 0.61803) % 1) * 97, room = (Math.floor(seed) % 12) + 12;
-    s.coming = fine;
-    worker.postMessage({ id: s.row.own, asks: s.rings.map((ring) => ({ row: s.row, ring, shut: ring.sides.map((side) => shutBy(side, solid)), seed, room, fine, home: [...s.mid, ring.base] })) } satisfies Order);
+  const crowds = new WeakMap<Block, ReturnType<typeof standing>>(), crowd = (b: Block) => { const had = crowds.get(b) ?? standing(b.whole); crowds.set(b, had); return had; };
+  const siteOf = (block: Block, lot: Lot): Site[] => {
+    const k = block.own.indexOf(lot.own), solid = (x: number, y: number) => { const other = blockAt(Math.floor(x / CELL), Math.floor(y / CELL)); return crowd(block)(x, y, k) || (other !== undefined && other !== block && crowd(other)(x, y, -1)); };
+    const rings = outlines(block.whole, block.feet, k), sides = rings[0]?.sides ?? [];
+    return rings.length ? [{ ...lot, rings, shut: rings.map((r) => r.sides.map((s) => shutBy(s, solid))), street: sides.map((s) => near && streetAt(s, near, solid)), seed: (Math.abs(lot.own * 0.61803) % 1) * 97 }] : [];
   };
-  const show = (blocks: Iterable<Block>, x: number, y: number, kept: (own: number) => boolean) => {
-    const all = new Set(blocks);
-    for (const [own, s] of up) if (!all.has(s.block) || !kept(own)) drop(own, s);
-    for (const block of all) for (const [k, own] of block.own.entries()) {
-      const row = byOwn.get(own);
-      if (!row || up.has(own) || !kept(own)) continue;
-      const rings = outlines(block.whole, block.feet, k), at = rings.flatMap((r) => r.sides.map((s) => s.a));
-      if (!at.length) continue;
-      const stood: Stood = { row, block, rings, mid: [at.reduce((n, p) => n + p[0], 0) / at.length, at.reduce((n, p) => n + p[1], 0) / at.length], fine: null, coming: null, group: new THREE.Group() };
-      scene.add(stood.group);
-      up.set(own, stood);
-      order(stood, false);
+  const learn = (key: string, block: Block, was?: Stood) => {
+    const sites = block.lots.flatMap((l) => siteOf(block, l)), s: Stood = { block, turn: (turn += 1), sites, over: covered(sites.flatMap((q) => q.rings)), fine: null, asked: false, boards: null, now: was?.now ?? null, next: null };
+    drop(was?.next ?? null);
+    up.set(key, s);
+    tell({ key, turn: s.turn, sites: s.sites, shops: block.signs });
+  };
+  /** Every frame: at most one new block is read and at most one is ordered from the worker, the nearest first. */
+  const show = (blocks: ReadonlyMap<string, Block>, x: number, y: number) => {
+    for (const [key, s] of up) if (!blocks.has(key)) { drop(s.now); drop(s.next); up.delete(key); tell({ key, turn: s.turn, gone: true }); }
+    if (!near) return;
+    const gap = (b: Block) => Math.hypot(Math.max(b.i * CELL - x, 0, x - (b.i + 1) * CELL), Math.max(b.j * CELL - y, 0, y - (b.j + 1) * CELL));
+    let fresh: [string, Block] | null = null, far = Infinity;
+    for (const [key, b] of blocks) if (b.lots.length && up.get(key)?.block !== b && gap(b) < far) { far = gap(b); fresh = [key, b]; }
+    if (fresh) learn(fresh[0], fresh[1], up.get(fresh[0]));
+    let next: [string, Stood, boolean] | null = null, best = Infinity;
+    for (const [key, s] of up) {
+      if (s.next?.children.every((m) => m.layers.mask & 1)) { drop(s.now); s.now = s.next; s.next = null; }
+      const d = away(s.over, x, y), fine = d < FINE + (s.fine ? SLACK : 0);
+      if (!s.asked && !s.next && s.fine !== fine && d < best) { best = d; next = [key, s, fine]; }
     }
-    let next: Stood | null = null, best = Infinity;
-    for (const s of up.values()) {
-      const far = Math.hypot(s.mid[0] - x, s.mid[1] - y), fine = far < FINE + (s.fine ? SLACK : 0);
-      s.group.visible = far < SHOWN;
-      if (s.fine !== null && s.coming === null && s.fine !== fine && far < best) { best = far; next = s; }
-    }
-    if (next) order(next, !next.fine);
+    if (next) { const [key, s, fine] = next; s.asked = true; tell({ key, turn: s.turn, fine }); }
   };
   /** Is this a place at the front of such a house? Its awnings are the ones in its row, so the signs hang none. */
-  const at = (x: number, y: number) => [...up.values()].some((s) => s.rings.some((r) => r.sides.some(({ a, b }) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = ((x - a[0]) * dx + (y - a[1]) * dy) / l; return t > 0 && t < 1 && Math.abs((x - a[0]) * dy - (y - a[1]) * dx) / Math.sqrt(l) < 1; })));
-  return { show, at, has: (own: number) => byOwn.has(own), up, list };
+  const at = (x: number, y: number) => {
+    return [...up.values()].some(({ over, sites }) => away(over, x, y) < 1 && sites.some((q) => q.rings[0].sides.some(({ a, b: e }) => { const dx = e[0] - a[0], dy = e[1] - a[1], l = dx * dx + dy * dy, t = ((x - a[0]) * dx + (y - a[1]) * dy) / l; return t > 0 && t < 1 && Math.abs((x - a[0]) * dy - (y - a[1]) * dx) / Math.sqrt(l) < 1; })));
+  };
+  /** Where the names of a block can stand on its houses, or null while that is not known yet. */
+  const boards = (i: number, j: number) => (blockAt(i, j)?.lots.length ? (up.get(`${i},${j}`)?.boards ?? null) : []);
+  return { show, at, boards, /** Was this house read off a photograph? */ has: (own: number) => byOwn.has(own), /** Is this house drawn here, from its own photograph or from those of its neighbours? */ draws: (lot: Lot) => byOwn.has(lot.own) || learns(lot, taught), up, list };
 };

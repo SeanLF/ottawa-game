@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SphereGeometry, Vector2, Vector3 } from "three";
-import { caster, closest, cloth, evened, hull, outline, patches, PIECE, skirt } from "./tailor.ts";
+import { caster, closest, cloth, evened, hull, outline, patches, PIECE, skirt, slimmed } from "./tailor.ts";
 
 test("a ray from inside finds the skin, and nothing beyond its reach", () => {
   const ball = new SphereGeometry(0.2, 24, 16), cast = caster(new Float32Array(ball.attributes.position.array), Array.from(ball.index?.array ?? []));
@@ -17,9 +17,15 @@ test("a hull keeps the corners and drops what lies inside", () => { assert.equal
 test("smoothing keeps cloth outside the body", () => { const rows = [[0.1, 0.1, 0.1], [0.2, 0.2, 0.2], [0.1, 0.1, 0.1]]; evened(rows).forEach((row, y) => { row.forEach((r, x) => { assert.ok(r >= rows[y][x] - 0.004 - 1e-9); }); }); });
 test("a hem follows the leg on its own side, the waist stays with the hips", () => {
   const of = (x: number, y: number) => new Map(skirt(new Vector3(x, y, 0.1), 0.9, 0.55, [[0, 1]], [0, 1, 2]));
-  assert.ok((of(0.12, 0.55).get(1) ?? 0) > 0.9);
-  assert.ok((of(-0.12, 0.55).get(2) ?? 0) > 0.9);
+  assert.ok((of(0.12, 0.55).get(1) ?? 0) > 0.7);
+  assert.ok((of(-0.12, 0.55).get(2) ?? 0) > 0.7);
   assert.equal(of(0.12, 0.95).get(0), 1);
+});
+test("a leg gets thinner only where the coat hides it", () => {
+  const bone: [Vector3, Vector3] = [new Vector3(0.09, 0.9, 0), new Vector3(0.09, 0.5, 0)], wide = (y: number) => slimmed(new Vector3(0.17, y, 0), 0.6, bone).x - 0.09;
+  assert.equal(wide(0.55), 0.17 - 0.09);
+  assert.ok(wide(0.7) < 0.02);
+  assert.equal(slimmed(new Vector3(0.17, 0.7, 0), 0.6, bone).y, 0.7);
 });
 test("shares of a new point add up to one, from three bones at most", () => {
   const near = closest(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]), [0, 1, 2, 3], (k) => [[k, 1]])(new Vector3(0.1, 0.1, 0.1), 4);

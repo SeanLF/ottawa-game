@@ -39,7 +39,6 @@ const tick = () => {
   const now = performance.now(), here = place(), fast = world.speed();
   if (!see("ready") && world.shown()) { ready = now; show("ready", true); document.documentElement.dataset.ready = ""; }
   if (!see("named") && (here || now - ready > 1000)) show("named", true);
-  if (!see("roads") && world.roads().length) show("roads", true);
   show("place", here);
   say("pace", fast > 8 ? `${Math.round(fast * 3.6)} km/h` : "");
 };
