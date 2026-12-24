@@ -44,6 +44,7 @@ import { stats } from "./stats";
 import { type Named, streetAt } from "./streets";
 import { traffic } from "./traffic";
 import { type Transit, transit } from "./transit";
+import { waterside } from "./water/life";
 import { winter } from "./winter";
 import { world } from "./world";
 
@@ -89,6 +90,7 @@ const inDoors = () => me.indoors !== null && me.indoors !== undefined, shown = (
 const stuff = late("stuff", laid.catch(() => null).then(() => furniture(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y))));
 const floor = { ...land, deck: deckAt, height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
 const crowd = late("crowd", started().then(() => folk(life, { ...floor, posts: (x, y) => [...land.posts(x, y, 1.6), ...frost.posts(x, y)], rush: () => { const { x, y, ride } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy } : null; } })));
+const canal = late("canal", started().then(() => waterside(life, { snow: () => day.air().snow, month: () => world.get().month })));
 const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(life, { ...floor, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small()] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...floor, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
 const carriage = late("carriage", started().then(drives).then(({ ways }) => roadway(ways)));
@@ -227,7 +229,7 @@ beat.start(renderer, (now) => {
   if (out) beyond.now?.step(dt, shown(), walker.trip(), doors.ready);
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
-  if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
+  if (out) { canal.now?.(calm, uni.uT.value); crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
   log.part("people");
   const clear = doors.step(raw, city.busy.keys());
   log.part("gate");

@@ -37,7 +37,7 @@ export const tile = z.looseObject({
   i: z.int(), j: z.int(), n: z.int().min(2), own: z.array(z.int()),
   walls: packed(8), feet: packed(2), roofs: packed(9), links: packed(9).optional(), trees: packed(6), sort: packed(1).optional(), things: packed(7).optional(), paths: packed(10, ...DECK).optional(),
   ground: packed(1), levels: packed(1, 0), scatter: raw(3).optional(), shrubs: raw(9).optional(), bush: packed(4).optional(),
-  pond: packed(9).optional(), pondIndex: packed(1).optional(), shore: packed(11).optional(), locks: z.array(z.array(number).length(11)).optional(),
+  pond: packed(9).optional(), pondIndex: packed(1).optional(), shore: packed(11).optional(), locks: z.array(z.array(number).length(11)).optional(), lane: packed(9).optional(),
   signs: z.array(sign), mask: picture, drive: picture, solid: exactly(2048), tops: exactly(16384),
 }).superRefine((d, say) => {
   const bad = (message: string) => { say.addIssue({ code: "custom", message }); }, walls = read(d.walls), roofs = read(d.roofs), count = (code: string | undefined) => (code ? read(code).length : 0);

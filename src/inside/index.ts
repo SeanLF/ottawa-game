@@ -1,21 +1,26 @@
 import * as THREE from "three";
-import { me, uni } from "../core";
+import { me, sunWay, uni } from "../core";
 import { cursor, type Hit } from "../cursor";
 import { folk } from "../folk";
 import { uLook } from "../look/install";
 import { uSeason } from "../season";
-import { layers } from "../world";
+import { flow, layers, world } from "../world";
 import { build, type Built } from "./build";
+import { december } from "./december";
 import sizes from "./doors.json";
 import { entrances } from "./entrances";
+import { glow } from "./glow";
+import { type Ceiling, ceiling } from "./lamps";
 import { type Lane, lanes, outOf, sights, spotOf } from "./lanes";
 import { type Plan, type Point, rules, type Segment } from "./plan";
 import { type Opening, portal } from "./portal";
+import { type Public, visitors } from "./public";
 import { ready, type Work } from "./ready";
+import { styleOf } from "./style";
 import type { Piece } from "./furnish";
 import { type Goods, things } from "./things";
 
-const BITE = 3, FIRST = 22, TRICKLE = 45, HOLD = 4, PATIENCE = 600, SETTLE = 900, WARM = new THREE.Color(0.72, 0.64, 0.52);
+const BITE = 3, FIRST = 22, TRICKLE = 45, HOLD = 4, PATIENCE = 600, SETTLE = 900, DENSE = 6, WARM = new THREE.Color(0.72, 0.64, 0.52);
 interface Crowd { level: number; step: (dt: number) => void; people: { x: number; y: number }[] }
 type World = (eye: THREE.PerspectiveCamera) => void;
 const surroundings = function* (renderer: THREE.WebGLRenderer, scene: THREE.Scene): Work {
@@ -36,27 +41,32 @@ const surroundings = function* (renderer: THREE.WebGLRenderer, scene: THREE.Scen
 };
 
 export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) => {
-  const plan = (await fetch("/indoor").then((r) => r.json())) as Plan, gates = lanes(plan), sides: Record<number, Segment[]> = {}, scene = new THREE.Scene(), view = portal(renderer), prep = ready(renderer, scene), sight = sights(plan), size = new THREE.Vector2(), scout = new THREE.PerspectiveCamera(100, 1.8, camera.near, camera.far);
+  const plan = (await fetch("/indoor").then((r) => r.json())) as Plan, gates = lanes(plan), sides: Record<number, Segment[]> = {}, scene = new THREE.Scene(), view = portal(renderer), shine = glow(plan), prep = ready(renderer, scene, shine.dress), sight = sights(plan), size = new THREE.Vector2(), scout = new THREE.PerspectiveCamera(100, 1.8, camera.near, camera.far);
   plan.doors.forEach((d, k) => uni.uDoors.value[k]?.set(...spotOf(d, 0, 1.5), d.street, d.half));
   for (const s of plan.stories) sides[s.level] = lanes({ ...plan, doors: plan.doors.filter((d) => d.level === s.level) }).inner;
-  const walk = rules(plan, sides), doors = entrances(outdoors, scene, plan, gates), made: Built = { roll: () => {} }, pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near), crowds: Crowd[] = [];
-  let begun = false, shown = false, goods: Goods | null = null, clock = 0, turn = 0, settling = SETTLE, seen: { o: Opening; box: NonNullable<ReturnType<typeof view.boxOf>> }[] = [];
+  const walk = rules(plan, sides), doors = entrances(outdoors, scene, plan, gates), made: Built = { roll: () => {}, day: () => {} }, pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near), crowds: Crowd[] = [];
+  let begun = false, shown = false, goods: Goods | null = null, standers: Public | null = null, feast: { all: THREE.Group; posts: { x: number; y: number; r: number }[] } | null = null, clock = 0, turn = 0, settling = SETTLE, seen: { o: Opening; box: NonNullable<ReturnType<typeof view.boxOf>> }[] = [];
   const openings = new Map<Lane, Opening>(gates.all.map((l) => [l, { at: spotOf(l.door, 0, sizes.front), out: l.door.out, half: l.door.half, low: l.door.street, high: l.door.street + l.high }]));
   const within = () => me.indoors !== null && me.indoors !== undefined;
   const settle = function* (all: Promise<unknown>[]): Work { let left = all.length; for (const p of all) p.finally(() => { left -= 1; }); for (let k = 0; k < PATIENCE && left; k += 1) yield "frame"; };
   const open = function* (): Work {
-    const lamp = new THREE.DirectionalLight(0xfff3e0, 0.55), list: Promise<Piece[]> = fetch("/models/shop/index.json").then((r) => r.json()), people: Promise<unknown>[] = [], came: Crowd[] = [];
+    const style = styleOf("today"), ceilings = new Map<number, Ceiling>(), lamp = new THREE.DirectionalLight(0xfff3e0, 0.55), list: Promise<Piece[]> = fetch("/models/shop/index.json").then((r) => r.json()), people: Promise<unknown>[] = [], came: Crowd[] = [];
     let pieces: Piece[] = [];
+    const found: { goods: Goods | null; place: Awaited<ReturnType<typeof visitors>> | null } = { goods: null, place: null };
     list.then((l) => { pieces = l; }, (e) => console.warn("empty shops", String(e)));
     lamp.position.set(0.4, 1, 0.3);
     prep.light(new THREE.HemisphereLight(0xfff6ea, 0xf2ebe1, 1.12));
     prep.light(lamp);
+    people.push(visitors(scene).then((v) => { found.place = v; }, (e) => { console.warn("nobody stands inside", String(e)); }));
     yield "frame";
     for (const s of plan.stories) {
-      people.push(folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => goods?.posts(x, y, s.floor) ?? [], solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways).then((f) => { came.push({ level: s.level, step: f.step, people: f.people }); }, (e) => { console.warn("nobody inside", String(e)); }));
+      people.push(folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => goods?.posts(x, y, s.floor) ?? [], solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways, DENSE).then((f) => { came.push({ level: s.level, step: f.step, people: f.people }); }, (e) => { console.warn("nobody inside", String(e)); }));
       yield "frame";
     }
-    yield* build(plan, gates, made, prep.put);
+    for (const s of plan.stories) { ceilings.set(s.level, ceiling(s, plan)); yield "frame"; }
+    yield* shine.paint(style, ceilings);
+    yield* build(plan, gates, style, ceilings, made, prep.put);
+    yield* december(plan, ceilings, prep.put, (all, at) => { feast = { all, posts: at ? [{ x: at[0], y: at[1], r: 1.5 }] : [] }; });
     yield* prep.warm();
     shown = true;
     document.body.dataset.hall = `${Math.round(performance.now())}`;
@@ -64,7 +74,8 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     yield* prep.warm();
     crowds.push(...came);
     yield* settle([list.catch(() => null)]);
-    yield* things(pieces, plan, prep.put, (g) => { goods = g; });
+    yield* things(pieces, plan, prep.put, (g) => { goods = found.goods = g; });
+    if (found.goods && found.place) yield* found.place(plan, found.goods.puts, (p) => { standers = p; });
     document.body.dataset.hallFull = `${Math.round(performance.now())}`;
   };
   const begin = () => {
@@ -72,14 +83,17 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     document.body.dataset.hallFrom = `${Math.round(performance.now())}`;
     prep.add(open());
   };
+  const way = new THREE.Vector3(), day = new THREE.Color();
   const hall: World = (eye) => {
-    const snow = { ...uSeason.value }, traced = uLook.value.x, light = renderer.toneMappingExposure;
+    const snow = { ...uSeason.value }, traced = uLook.value.x, light = renderer.toneMappingExposure, sun = way.copy(sunWay);
     Object.assign(uSeason.value, { x: 0, y: 0, z: 0, w: 0 });
     uLook.value.x = 0;
+    sunWay.set(0.1, 1, 0.06);
     renderer.toneMappingExposure = 1;
     renderer.render(scene, eye);
     Object.assign(uSeason.value, snow);
     uLook.value.x = traced;
+    sunWay.copy(sun);
     renderer.toneMappingExposure = light;
   };
   prep.add(surroundings(renderer, scene), (function* (): Work { renderer.compile(view.scene, view.lens); yield "frame"; })());
@@ -95,7 +109,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     before: (l: Lane): Point => [...spotOf(l.door, 0, -l.door.run - 0.9)],
     outside: (l: Lane, far: number): Point => [...spotOf(l.door, 0, sizes.front + far)],
     ground: walk.ground,
-    posts: (x: number, y: number, z: number) => goods?.posts(x, y, z) ?? [],
+    posts: (x: number, y: number, z: number) => { const stuff = goods?.posts(x, y, z) ?? [], folk = layers().people ? standers?.posts(x, y, z) ?? [] : [], tree = feast?.all.visible && z < plan.stories[0].floor + 1 ? feast.posts : []; return folk.length || tree.length ? [...stuff, ...folk, ...tree] : stuff; },
     hit: (px: number, py: number): Hit | null => {
       const v = new THREE.Vector3((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2, 0.5).unproject(camera).sub(camera.position).normalize(), o = camera.position, from = [o.x, -o.z, o.y] as [number, number, number], way = [v.x, -v.z, v.y] as [number, number, number], m = walk.meet(from, way), out = gates.through(from, way);
       if (out && (!m || out.t < m.t)) return { x: o.x + v.x * out.t, y: -(o.z + v.z * out.t), z: o.y + v.y * out.t, kind: "wall", normal: [-out.lane.door.out[0], 0, out.lane.door.out[1]], far: out.t };
@@ -155,8 +169,13 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
       if (inn) me.indoors = walk.near(z).level;
       if (!inn && !seen.length) return;
       made.roll(clock);
+      if (feast) feast.all.visible = world.get().month === 12;
+      if (outdoors.fog) day.copy(outdoors.fog.color).multiplyScalar(1.5 * (1 - 0.94 * uni.uNight.value));
+      shine.day.copy(day);
+      made.day(day);
       goods?.step(me.x, me.y, inn ? z : (plan.stories.find((s) => s.level === plan.doors.find((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y) === near)?.level)?.floor ?? z));
-      if (layers()) for (const c of crowds) c.step(dt);
+      if (layers().people) standers?.step(dt, me.x, me.y, z, Math.min(1, 0.25 + flow("people") * 0.75));
+      for (const c of crowds) if (Math.abs(c.level - walk.near(z).level) < 2) c.step(dt);
     },
   };
 };
