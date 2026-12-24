@@ -66,14 +66,13 @@ vWho = vec4(long1, flats.z, turn.y, turn.z); vWall = vec3((mix(position.x * norm
 transformed = vShare > 0.995 || shown1 <= 0.0 || rise1 <= 0.0 || cut1 >= flats.y ? vec3(0.0, -900.0, 0.0) : vec3(at1.x, tall.x + up1, -at1.y); vNormal = normalize(normalMatrix * vec3(facing * (c1 * normal.x + s1 * normal.z), normal.y, facing * (c1 * normal.z - s1 * normal.x)));`, `${maps}${photo}
 flat varying float vShare; flat varying vec4 vWho; flat varying float vDream; varying vec3 vWall; varying vec2 vAt; const vec2 vFoot = vec2(0.0); const vec4 vPaint = vec4(0.0); ${facade}`, {
     color_fragment: `${yields("vShare")}
-Skin skin; vec2 q1 = vWall.xy; float wide2 = max(fwidth(q1.x), fwidth(q1.y));
+Skin skin; vec2 q1 = vWall.xy;
 if (vWall.z > 0.5) {
   vec3 tar = mix(vec3(0.24, 0.235, 0.23) * (0.8 + 0.35 * noise2(vAt * 0.5)), pow(photoAt(vAt).rgb, vec3(0.85)) * 0.72, 1.0 - smoothstep(22.0, 40.0, vWall.y)), meadow = mix(vec3(0.07, 0.14, 0.03), vec3(0.25, 0.33, 0.09), fbm(vAt * 0.7 + vWho.z) * 0.7 + noise2(vAt * 6.0) * 0.4);
   skin = Skin(mix(tar, meadow, smoothstep(0.2, 0.7, vDream)), 0.95, vec3(0.0));
 } else {
   vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, outV = normalize(vNormal), alongV = cross(upV, outV), eyeV = -normalize(vViewPosition), ray1 = vec3(dot(eyeV, alongV), dot(eyeV, upV), dot(eyeV, outV));
   if (vDream < 0.5) skin = today(q1, vWho.x, vWho.y, vWho.z, vWho.w, ray1); else skin = timber(q1, vWho.x, vWho.y, vWho.z, 0.0);
-  float blur1 = smoothstep(0.35, 1.3, wide2) * uNight; if (blur1 > 0.0 && q1.y < vWho.y - 1.0) { float l1 = max(0.0, log2(wide2 / 1.1)), l0 = floor(l1); vec2 w0 = vec2(3.2, 3.4) * exp2(l0); float lit = mix(step(0.66, hash2(floor(q1 / w0) + vWho.z)), step(0.66, hash2(floor(q1 / w0 / 2.0) + vWho.z)), l1 - l0); skin.glow += blur1 * lit * mix(vec3(1.0, 0.66, 0.34), vec3(0.95, 0.88, 0.75), hash1(vWho.z)) * 0.2; }
 }
 diffuseColor.rgb = skin.col;`,
     roughnessmap_fragment: "roughnessFactor = skin.rough;",
