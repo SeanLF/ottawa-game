@@ -1,7 +1,7 @@
-import collections,csv,datetime,functools,io,json,math,os,time,zipfile,zoneinfo,numpy as np,shapely,shapely.ops
-from land import HERE,local
+import collections,csv,datetime,functools,io,json,math,os,threading,time,urllib.request,zipfile,zoneinfo,numpy as np,shapely,shapely.ops
+from land import AG,HERE,local
 import drives
-REACH=2450; STEP=4.; OFFSIDE=1.7; REPO=HERE.parents[2]; ZIP=HERE/"gtfs/gtfs.zip"; DAYS="monday tuesday wednesday thursday friday saturday sunday".split()
+REACH=2450; STEP=4.; OFFSIDE=1.7; REPO=HERE.parents[2]; ZIP=HERE/"gtfs/gtfs.zip"; moved=collections.Counter(); DAYS="monday tuesday wednesday thursday friday saturday sunday".split()
 def table(z,name): return csv.DictReader(io.TextIOWrapper(z.open(name+".txt"),"utf-8-sig"))
 def services(calendar,changes,day):
     s=day.strftime("%Y%m%d"); on={c["service_id"] for c in calendar if c["start_date"]<=s<=c["end_date"] and c[DAYS[day.weekday()]]=="1"}
@@ -86,6 +86,10 @@ def stops(line,spots,goal):
     for q,g in zip(spots,goal):
         cost=np.hypot(*(p-q).T)+np.where(s<low,1e3,0)+.03*np.abs(s-g); k=int(cost.argmin()); m=l.project(shapely.Point(q)); d=m if abs(m-s[k])<3 else s[k]; low=d+4; out.append((d,float(np.hypot(*(at(line,far,[d])[0]-q)))))
     return out
+def drivable(times,dist):
+    out=times[:1]
+    for t,a,b in zip(times[1:],dist,dist[1:]): out.append(max(t,out[-1]+math.ceil((b-a)/13+5)))
+    moved.update(min(30,b-a) for a,b in zip(times,out) if b>a); return out
 def build(day):
     z=zipfile.ZipFile(ZIP); calendar,changes=list(table(z,"calendar")),list(table(z,"calendar_dates")); date=lambda s: datetime.datetime.strptime(s,"%Y%m%d").date(); first,last=date(min(c["start_date"] for c in calendar)),date(max(c["end_date"] for c in calendar)); days=[(covered(d,first,last),shift) for d,shift in((day,0),(day-datetime.timedelta(1),-86400))]; on=[(services(calendar,changes,d),shift) for d,shift in days]
     routes={r["route_id"]:(r["route_short_name"],int(r["route_type"])) for r in table(z,"routes")}; trips={r["trip_id"]:r for r in table(z,"trips") if any(r["service_id"] in s for s,_ in on)}; spot={r["stop_id"]:(r["stop_name"],float(r["stop_lon"]),float(r["stop_lat"]),r["stop_code"]) for r in table(z,"stops")}; ids=list(spot); xy=np.array(local([spot[i][1:3] for i in ids])); spot={i:(spot[i][0],p,spot[i][3]) for i,p in zip(ids,xy)}
@@ -111,17 +115,31 @@ def build(day):
             if made is None: cuts[key]=None; continue
             fine,flag=made; mine=stops(fine,[spot[r[3]][1] for r in part],[d-lo for d,_ in put]); far_off.update(min(20,int(o)) for _,o in mine); paths.append((fine,flag)); cuts[key]=(len(paths)-1,[d for d,_ in mine])
         if cuts[key] is None: continue
-        path,dist=cuts[key]; sign=names.setdefault(t["trip_headsign"],len(names)); route=used.setdefault(routes[t["route_id"]][0],len(used)); at_=[halts.setdefault(r[3],len(halts)) for r in part]; dist10=[round(d*10) for d in dist]; run=runs.setdefault((path,route,sign,*[v for pair in zip(at_,np.diff(dist10,prepend=0).tolist()) for v in pair]),len(runs)); go=[r[1] for r in part]
+        path,dist=cuts[key]; sign=names.setdefault(t["trip_headsign"],len(names)); route=used.setdefault(routes[t["route_id"]][0],len(used)); at_=[halts.setdefault(r[3],len(halts)) for r in part]; dist10=[round(d*10) for d in dist]; run=runs.setdefault((path,route,sign,*[v for pair in zip(at_,np.diff(dist10,prepend=0).tolist()) for v in pair]),len(runs)); go=drivable([r[1] for r in part],dist)
         for s,shift in on:
-            if t["service_id"] in s and go[-1]+shift>=0 and go[0]+shift<=86400: out.append([run,blocks.setdefault((t["block_id"],shift),len(blocks)),go[0]+shift,*np.diff(go).tolist()])
-    out.sort(key=lambda r:r[2]); note="" if days[0][0]==day else f"The timetable covers {first} to {last}, so {day} is shown with {days[0][0]}."
+            if t["service_id"] in s and go[-1]+shift>=0 and go[0]+shift<=86400: out.append([run,blocks.setdefault((t["block_id"],shift),len(blocks)),int(trip),go[0]+shift,*np.diff(go).tolist()])
+    out.sort(key=lambda r:r[3]); note="" if days[0][0]==day else f"The timetable covers {first} to {last}, so {day} is shown with {days[0][0]}."
     deci=lambda p: np.diff(np.round(p*10).astype(int),axis=0,prepend=[[0,0]]).ravel().tolist(); edge=lambda f: np.flatnonzero(np.diff(np.r_[False,f,False])).tolist()
     return {"day":str(day),"like":str(days[0][0]),"night":str(days[1][0]),"note":note,"routes":list(used),"signs":list(names),"stops":[[round(float(spot[i][1][0]),1),round(float(spot[i][1][1]),1),spot[i][0],spot[i][2]] for i in halts],"paths":[{"at":deci(p),"up":edge(f==1),"under":edge(f==2)} for p,f in paths],"runs":[list(r) for r in runs],"trips":out},far_off
 @functools.lru_cache(2)
 def kept(day):
-    f=HERE/f"cache/buses1_{day}.json"
+    f=HERE/f"cache/buses3_{day}.json"
     if not f.exists(): k=HERE/f"cache/tmp_buses_{os.getpid()}"; k.write_text(json.dumps(build(day)[0],separators=(",",":"))); os.replace(k,f)
     return f.read_bytes()
 def buses(): return kept(datetime.datetime.now(zoneinfo.ZoneInfo("America/Toronto")).date())
+FEED="https://yowbus.ca/api/vehicles"; EVERY=30; seen={"asked":-1e9,"cars":[]}; gate=threading.Lock()
+def pack(vehicles):
+    cars=[v for v in vehicles if v.get("trip_id","").isdigit() and v.get("lat") and v.get("lon") and v.get("updated_at")]
+    if not cars: return []
+    xy=np.array(local([(v["lon"],v["lat"]) for v in cars])); when=lambda v: int(datetime.datetime.fromisoformat(v["updated_at"]).timestamp())
+    return [[int(v["trip_id"]),round(float(x),1),round(float(y),1),when(v)] for v,(x,y) in zip(cars,xy) if math.hypot(x,y)<REACH+600]
+def live():
+    with gate:
+        if time.monotonic()-seen["asked"]>=EVERY:
+            seen["asked"]=time.monotonic()
+            try:
+                with urllib.request.urlopen(urllib.request.Request(FEED,headers=AG),timeout=8) as r: seen["cars"]=pack(json.loads(r.read(3_000_000))["vehicles"])
+            except (OSError,ValueError,KeyError) as e: print("no live buses",repr(e)[:160],flush=True)
+        return json.dumps({"now":int(time.time()),"cars":seen["cars"]},separators=(",",":")).encode()
 if __name__=="__main__":
-    import gzip; t=time.time(); d,off=build(datetime.datetime.now(zoneinfo.ZoneInfo("America/Toronto")).date()); b=json.dumps(d,separators=(",",":")).encode(); print(round(time.time()-t,1),"s",d["day"],d["like"],d["night"],d["note"],len(d["routes"]),"routes",len(d["signs"]),"signs",len(d["paths"]),"paths",len(d["runs"]),"runs",len(d["trips"]),"trips",len(d["stops"]),"stops",round(len(b)/1e3),"kB",round(len(gzip.compress(b))/1e3),"kB packed"); print({k:round(len(json.dumps(v,separators=(",",":")))/1e3) for k,v in d.items()}); print("metres from pole to path",sorted(off.items()))
+    import gzip; t=time.time(); d,off=build(datetime.datetime.now(zoneinfo.ZoneInfo("America/Toronto")).date()); b=json.dumps(d,separators=(",",":")).encode(); print(round(time.time()-t,1),"s",d["day"],d["like"],d["night"],d["note"],len(d["routes"]),"routes",len(d["signs"]),"signs",len(d["paths"]),"paths",len(d["runs"]),"runs",len(d["trips"]),"trips",len(d["stops"]),"stops",round(len(b)/1e3),"kB",round(len(gzip.compress(b))/1e3),"kB packed"); print({k:round(len(json.dumps(v,separators=(",",":")))/1e3) for k,v in d.items()}); print("metres from pole to path",sorted(off.items())); print("stops moved later, by seconds",sorted(moved.items()))
