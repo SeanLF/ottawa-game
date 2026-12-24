@@ -1,0 +1,21 @@
+{
+  "reach": 330,
+  "people": 150,
+  "frost": { "early": 0.6, "late": 0.9 },
+  "kinds": {
+    "court": { "edge": "seat", "frost": "early", "lines": false, "each": 42, "most": 26, "game": 0, "lamps": 11 },
+    "oval": { "edge": "none", "frost": "late", "lines": false, "each": 70, "most": 26, "game": 0, "lamps": 16 },
+    "board": { "edge": "board", "frost": "late", "lines": true, "each": 150, "most": 4, "game": 8, "lamps": 14 },
+    "puddle": { "edge": "none", "frost": "late", "lines": false, "each": 30, "most": 7, "game": 0, "lamps": 0 }
+  },
+  "board": 1.07,
+  "seat": [0.46, 0.5],
+  "gap": 2.2,
+  "heap": { "from": 0.25, "wide": 1.7, "high": [0.28, 0.75] },
+  "hut": { "court": [11, 3.8, 2.7], "other": [5.4, 2.8, 2.3], "back": 3.4 },
+  "lamp": 4.6,
+  "skate": { "pace": [1.6, 4.2], "size": [0.94, 1.05], "inner": 0.34, "room": 1.5, "young": 0.35, "calm": 0.45 },
+  "game": { "speed": 5.2, "push": 5, "apart": 1.5, "shot": [6, 10], "slow": 0.45, "young": 0.6, "goal": [1.83, 1.22, 0.9], "behind": 3.2 },
+  "sit": 0.45,
+  "hours": [7, 22.5]
+}

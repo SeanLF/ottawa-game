@@ -3,7 +3,7 @@ import { placed, type Stop, wide } from "./lane.ts";
 import rules from "./life.json" with { type: "json" };
 import { beam, face, type Heap, ICE, ICE_TODAY, type Spot } from "./sweep.ts";
 
-type Place = (along: number, over: number, high: number) => Spot;
+export type Place = (along: number, over: number, high: number) => Spot;
 export const facing = (stop: Stop, side: 1 | -1, back: number): { put: Place; from: number } => {
   const from = (side > 0 ? stop.left : stop.right) - back, nx = -stop.uy * side, ny = stop.ux * side;
   return { from, put: (along, over, high) => [stop.x + stop.ux * along + nx * (from + over), stop.y + stop.uy * along + ny * (from + over), stop.level + high] };
@@ -12,9 +12,9 @@ const stairs = (h: Heap, put: Place) => {
   for (let k = 0; k < 5; k += 1) beam(h, put(-2.2, -k * 0.42, 0.02), put(2.2, -k * 0.42, 0.02), 0.42, 0.78 - k * 0.16, BOARD, -9, ICE_TODAY);
   for (const s of [-2.45, 2.45]) beam(h, put(s, 0.3, 0.02), put(s, -1.9, 0.02), 0.26, 0.46, OAK, -9, ICE_TODAY);
 };
-const bench = (h: Heap, put: Place) => {
-  beam(h, put(-1.3, 0, 0.4), put(1.3, 0, 0.4), 0.44, 0.07, BOARD, -9, ICE);
-  for (const s of [-1, 1]) beam(h, put(s, -0.18, 0.02), put(s, 0.18, 0.02), 0.14, 0.38, OAK, -9, ICE);
+export const bench = (h: Heap, put: Place, show = ICE) => {
+  beam(h, put(-1.3, 0, 0.4), put(1.3, 0, 0.4), 0.44, 0.07, BOARD, -9, show);
+  for (const s of [-1, 1]) beam(h, put(s, -0.18, 0.02), put(s, 0.18, 0.02), 0.14, 0.38, OAK, -9, show);
 };
 const hut = (h: Heap, put: Place, tone: number) => {
   const [long, deep, high] = rules.winter.hut, l = long / 2, d = deep / 2, top = high + 0.85, over = 0.32;
