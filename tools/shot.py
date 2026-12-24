@@ -1,10 +1,11 @@
-import sys,time,json,fcntl
-def slot():
+import sys,time,json,fcntl,os
+def slot(since=time.time()):
     while True:
         for n in ("browser-3.lock","browser-2.lock","browser.lock"):
             f=open("/Users/sean/Developer/ottawa-3000/.work/splat/bank/"+n,"w")
             try: fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB); return f
             except OSError: f.close()
+        if time.time()-since>5: f=open("/Users/sean/Developer/ottawa-3000/.work/splat/bank/"+("browser-3.lock","browser-2.lock")[os.getpid()%2],"w"); fcntl.flock(f,fcntl.LOCK_EX); return f
         time.sleep(.2)
 LOCK=slot()
 from playwright.sync_api import sync_playwright

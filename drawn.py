@@ -2,7 +2,7 @@ import base64,functools,json,re,numpy as np,cv2,shapely
 from land import CELL,ROOT
 VERSION=re.search(r"cache/(t\d+)_",(ROOT/"grow/tile.py").read_text())[1]; SIDE=CELL*2; FORMAT={"t27":16,"t28":16,"t29":16}
 if VERSION not in FORMAT: raise SystemExit(f"drawn.py does not know the pictures of {VERSION}: add its steps per metre of road to FORMAT")
-STEPS={"road":FORMAT[VERSION],"pave":64,"turf":16,"way":16,"apron":16,"wet":16}; SEES=120/STEPS["road"]; BAND=3.3
+STEPS={"road":FORMAT[VERSION],"pave":64,"turf":16,"way":16,"apron":16,"wet":16}; SEES=120/STEPS["road"]; BAND=3.3; CROSSWALK=(5,6)
 def f4(s,w): return np.frombuffer(base64.b64decode(s or ""),"<f4").reshape(-1,w)
 def picture(s): return cv2.imdecode(np.frombuffer(base64.b64decode(s.split(",")[-1]),np.uint8),cv2.IMREAD_COLOR)
 def shrubs(code,i,j):
@@ -14,6 +14,18 @@ def block(i,j):
     if not f.exists(): return None
     d=json.loads(f.read_text()); m=picture(d["mask"]); r=picture(d["drive"]); paths=f4(d.get("paths"),10); lanes=shapely.linestrings(paths[:,:4].reshape(-1,2,2)) if len(paths) else np.array([]); g=f4(d["ground"],1).reshape(d["n"],d["n"])
     return {"road":r[...,2],"turf":r[...,1],"pave":picture(d["pave"])[...,0] if d.get("pave") else 128+64*strip(*((v.astype(np.float32)-128)/STEPS[n] for n,v in(("road",r[...,2]),("turf",r[...,1]),("apron",m[...,1])))),"way":m[...,2],"apron":m[...,1],"wet":m[...,0],"trees":f4(d["trees"],6),"shrubs":shrubs(d.get("shrubs"),i,j),"lanes":lanes,"wide":paths[:,4]/2 if len(paths) else np.array([]),"ground":g}
+def painted(code,i,j):
+    v=np.frombuffer(base64.b64decode(code or ""),"<i2"); k=0; out=[]
+    while k<len(v):
+        kind,wide,_,_,n=v[k:k+5]; at=v[k+5:k+5+2*n].reshape(-1,2)/100+np.array([i,j])*CELL; k+=5+2*n
+        if kind in CROSSWALK and n>1: out.append(shapely.LineString(at).buffer(wide/200,cap_style="flat"))
+    return out
+@functools.lru_cache(1)
+def crosswalks():
+    out=[]
+    for f in (ROOT/"grow/cache").glob(f"{VERSION}_*_*.json"):
+        i,j=map(int,f.stem.split("_")[1:]); out+=painted(json.loads(f.read_text()).get("marks"),i,j)
+    return shapely.STRtree(out)
 def of(x,y): return int(np.floor(x/CELL)),int(np.floor(y/CELL))
 def sample(pts,names):
     pts=np.asarray(pts,float).reshape(-1,2); out={n:np.full(len(pts),-8.) for n in names}; ok=np.zeros(len(pts),bool); cells=np.floor(pts/CELL).astype(int)

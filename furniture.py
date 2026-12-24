@@ -1,7 +1,7 @@
 import collections,json,os,sys
 from land import HERE,ROOT,CELL
 import covers,place,signals
-NAME="furniture-2.json"; KIT=HERE/"out/models/kit"; SEEN=("name","city","see","near","looks","tints","wear","size","solid","months","rest","glow")
+NAME="furniture-3.json"; KIT=HERE/"out/models/kit"; SEEN=("name","city","see","near","looks","tints","wear","size","solid","months","rest","glow")
 def kept(name,make):
     f=HERE/f"cache/{name}.json"
     if not f.exists() or name in sys.argv or "all" in sys.argv: k=HERE/f"cache/tmp_{name}_{os.getpid()}"; k.write_text(json.dumps(make(),separators=(",",":"))); os.replace(k,f)

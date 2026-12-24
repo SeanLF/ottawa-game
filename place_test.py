@@ -15,3 +15,6 @@ def test_a_thing_keeps_room_for_every_solid_part():
 def test_a_lamp_of_ours_needs_thirty_metres_of_dark():
     for k in LAMPS:
         if "gap" in k: assert k["gap"]["mapped"]==30 and k["gap"]["own"]>=22 and k["gap"]["pace"]>=k["gap"]["own"]
+def test_nobody_plays_beside_the_war_memorial_or_among_graves():
+    at=lambda kind,x,y: [kind,x,y,0.,1,None,1.,[]]; rows=[at("hammock",153,367),at("muskoka",2908,2903),at("seat_back",153,367),at("hammock",300,20)]
+    assert place.hushed(rows)==rows[2:]

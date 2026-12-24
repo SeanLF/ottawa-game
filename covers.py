@@ -40,6 +40,7 @@ def rows():
         if not far[k] and (f["road"][k]<7.4 if inner[k] else ok1[k]): add(q,turn(d),1,place.seed("drain",round(q[0],1),round(q[1],1)))
     for k in range(len(W)):
         if ok2[k] and not far2[k]: add(kerb2[k],turn(side2[k]),1,place.seed("drain",round(kerb2[k][0],1),round(kerb2[k][1],1)))
+    lined=set(drawn.crosswalks().query(shapely.points([r[:2] for r in out]),predicate="dwithin",distance=ROUND+.1)[0]); out=[r for k,r in enumerate(out) if k not in lined]; print(len(lined),"left out because they lie on a crosswalk")
     f,_=drawn.sample(np.array([r[:2] for r in out]),("way",)); lost=f["way"]<ROUND+.08
     for r,off in zip(out,lost): r[3]+=2*int(off)
     print(int((~lost).sum()),"of",len(out),"also lie on a Solarpunk path")

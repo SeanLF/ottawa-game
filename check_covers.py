@@ -1,6 +1,7 @@
 import collections,json,sys,shapely
+import drawn,furniture
 from check_signals import ASPHALT,CELL,HERE,SCALE,edge,read,stands
-IN=.3; KERB=8.; APART=1.
+IN=.3; KERB=8.; APART=1.; ROUND=.34
 def wrong(x,y,sort):
     if edge(x,y) is not None: return "on a bridge"
     road=read(x,y,"drive","R")
@@ -17,6 +18,6 @@ def check(blocks):
         if why: bad[why].append((round(x),round(y)))
         if k!=f"{int(x//CELL)},{int(y//CELL)}": bad["in the wrong block"].append((round(x),round(y)))
         if not sort&2 and (read(x,y,"mask","R") or -1)/16<IN: bad["off the Solarpunk path"].append((round(x),round(y)))
-    at=shapely.points([r[:2] for _,r in rows]); bad["two in one place"]=[tuple(map(round,rows[a][1][:2])) for a,b in shapely.STRtree(at).query(at,predicate="dwithin",distance=APART).T if a<b]
+    at=shapely.points([r[:2] for _,r in rows]); bad["on a crosswalk"]=[tuple(map(round,rows[a][1][:2])) for a in set(drawn.crosswalks().query(at,predicate="dwithin",distance=ROUND)[0])]; bad["two in one place"]=[tuple(map(round,rows[a][1][:2])) for a,b in shapely.STRtree(at).query(at,predicate="dwithin",distance=APART).T if a<b]
     print(len(rows),"covers and drains;",{k:(len(v),v[:5]) for k,v in bad.items() if v} or "all in place"); return sum(map(len,bad.values()))
-if __name__=="__main__": sys.exit(check(json.loads(open(sys.argv[1] if len(sys.argv)>1 else HERE/"out/models/kit/furniture-2.json").read())["covers"])>0)
+if __name__=="__main__": sys.exit(check(json.loads(open(sys.argv[1] if len(sys.argv)>1 else furniture.KIT/furniture.NAME).read())["covers"])>0)

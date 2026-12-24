@@ -1,5 +1,5 @@
 import collections,functools,json,math,sys,time,zlib,numpy as np,shapely
-from land import HERE,local,world
+from land import HERE,local,rings,world
 import bridges,drawn,walks
 FREE=1.8; NEAR_WATER=26; STEEP=.16; DRY=.6
 def seed(*what): return zlib.crc32(repr(what).encode())%9973
@@ -175,9 +175,19 @@ def start():
     return taken
 def keep(name,rows,box):
     if box is None: (HERE/f"cache/rows_{name}.json").write_text(json.dumps(rows,separators=(",",":")))
+@functools.lru_cache(1)
+def solemn():
+    out=[s for _,t,s in known() if t.get("memorial")=="war_memorial" or "War Memorial" in t.get("name","")]
+    for e in json.loads((HERE/"cache/ov_land_use.geojson").read_text())["features"]:
+        if e["properties"].get("class")=="cemetery": out+=[shapely.Polygon(local(r[0])).buffer(0) for r in rings(e["geometry"])]
+    return shapely.STRtree(out)
+def loud(rows):
+    far={k["name"]:k["hush"] for k in kinds() if "hush" in k}; k=[n for n,r in enumerate(rows) if r[0] in far]
+    return {k[n] for n in solemn().query(shapely.points([rows[n][1:3] for n in k]),predicate="dwithin",distance=[far[rows[n][0]] for n in k])[0]}
+def hushed(rows): gone=loud(rows); return [r for n,r in enumerate(rows) if n not in gone]
 def rows(box=None):
     import gaps
     t=time.time(); out=[]; K=kinds(); taken=start(); seen,lost,high=mapped(K,taken,out,box); n=collections.Counter(r[0] for r in out); first=len(out); keep("mapped",out,box); print(first,"mapped things in",round(time.time()-t),"s",flush=True); gaps.fill(K,taken,out,box); m=collections.Counter(r[0] for r in out[first:]); print(len(out),"things in",round(time.time()-t),"s")
     for k in K: q=k["name"]; print(f"{q:13} mapped {seen[q]:5} placed {n[q]:5} no room {lost[q]:4} on bridges {high[q]:3} by rule {m[q]:5}")
-    return out
+    return hushed(out)
 if __name__=="__main__": rows(shapely.box(*map(float,sys.argv[1:5])) if len(sys.argv)>4 else None)

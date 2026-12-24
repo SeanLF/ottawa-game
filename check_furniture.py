@@ -2,7 +2,7 @@ import collections,itertools,json,math,sys,numpy as np,shapely
 from land import HERE,CELL,world
 import bridges,drawn,place
 from check_signals import ASPHALT
-LIMIT={"on a road":0,"on a bike lane":0,"on a walking line":0,"in a building":0,"in front of a door":0,"less than 1.8 m free":0,"two things in one place":0,"on the solarpunk way":0,"in water":0}
+LIMIT={"on a road":0,"on a bike lane":0,"on a walking line":0,"in a building":0,"in front of a door":0,"less than 1.8 m free":0,"two things in one place":0,"on the solarpunk way":0,"in water":0,"play beside a war memorial or a cemetery":0}
 FIXED={k["name"] for k in place.kinds() if not k.get("reach",3)}|{"blade_high","blade_low","cups"}; TOUCH=.08
 def discs(kind,x,y,face,size): return [(x+dx,y+dy,r*size) for dx,dy,r in ([(math.cos(face)*a-math.sin(face)*b,math.sin(face)*a+math.cos(face)*b,r) for a,b,r in kind["solid"]] or [(0,0,.05)])]
 LAMPS={"two lamps side by side":0,"a wall light drawn as a post":0,"a bridge lamp off the sidewalk strip":0}
@@ -42,8 +42,9 @@ def check():
     pair=shapely.STRtree(pts).query(pts,predicate="dwithin",distance=1.9); 
     for a,b in pair.T:
         if a<b and who[a]!=who[b] and (city[a]==city[b] or 0 in(city[a],city[b])) and math.hypot(*(at[a]-at[b]))<r[a]+r[b]-TOUCH: bad["two things in one place"].append((r[a]+r[b]-math.hypot(*(at[a]-at[b])),rows[who[a]][0]+" and "+rows[who[b]][0],*map(float,at[a].round(1))))
+    bad["play beside a war memorial or a cemetery"]=[(1.,*rows[n][:3]) for n in place.loud(rows)]
     print(len(rows),"things,",len(at),"solid places checked"); worst=0
     bad.update(lamps(rows,K))
-    for what,limit in {**LIMIT,**LAMPS}.items(): v=sorted(bad[what],reverse=True); worst+=len(v)>limit; print(f"{what:36} {len(v):4} of at most {limit}",[(k,round(x),round(y),round(h,2)) for h,k,x,y in v[:4]] if v else "")
+    for what,limit in {**LIMIT,**LAMPS}.items(): v=sorted(bad[what],reverse=True); worst+=len(v)>limit; print(f"{what:42} {len(v):4} of at most {limit}",[(k,round(x),round(y),round(h,2)) for h,k,x,y in v[:4]] if v else "")
     count=collections.Counter(r[0] for r in rows); print({k["name"]:count[k["name"]] for k in place.kinds()}); return worst
 if __name__=="__main__": sys.exit(check()>0)
