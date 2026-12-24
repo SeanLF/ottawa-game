@@ -5,7 +5,7 @@ import { actOf, lean, type Motion, pedal, pickOther, type Rows } from "./people/
 import table from "./people/riders.json";
 import { drive, packed, type Vehicle, type Yard } from "./wheels";
 
-export interface Rider { who: number; slot: number; shape: number; shell: number }
+export interface Rider { who: number; own: number; slot: number; shape: number; shell: number }
 export interface Cyclist { x: number; y: number; kind: number; v: number; paint: THREE.Color; draw: number; look: number; move: Motion; rider: Rider | null; yard: Yard | null }
 type Style = keyof typeof table.bare;
 const RAISED = 0.6, NEAR = 32;
@@ -18,7 +18,7 @@ export const riders = async (scene: THREE.Scene) => {
     if (!r.yard) return;
     const taken = new Set<number>(), style = r.yard.list[r.kind].id.slice(5) as Style, who = (() => { for (const o of others) if (o.rider && Math.hypot(o.x - r.x, o.y - r.y) < table.apart) taken.add(o.rider.who); return pickOther(list.length, taken, chance()); })();
     const shape = r.yard.list.findIndex((v) => v.id === `helmet-${chosen(table.helmets[style], chance())}`), slot = chance() < table.bare[style] || shape < 0 || table.covered.includes(list[who].id) ? -1 : r.yard.slots.pop() ?? -1;
-    r.rider = { who, slot, shape, shell: packed(new THREE.Color(chosen(table.shells, chance()))) };
+    r.rider = { who, own: Math.floor(chance() * 4096), slot, shape, shell: packed(new THREE.Color(chosen(table.shells, chance()))) };
   };
   const part = (r: Cyclist): void => {
     if (!r.rider || !r.yard || r.rider.slot < 0) return;
@@ -33,7 +33,7 @@ export const riders = async (scene: THREE.Scene) => {
   const show = (r: Cyclist, place: THREE.Matrix4): void => {
     if (!r.rider || !r.yard) return;
     const { who, slot, shape, shell } = r.rider, { cars, shapeAt } = r.yard, { seat, fit } = seatOf(who, r.yard.list[r.kind]);
-    set(who, r.x, r.y, place, actOf(r.move, rows[who][fit]));
+    set(who, r.x, r.y, place, actOf(r.move, rows[who][fit]), r.rider.own, slot >= 0);
     if (slot < 0) return;
     const poses = seat.heads[fit], f = r.move.down * (poses.length - 1), k = Math.min(poses.length - 2, Math.floor(f)), [a, b] = [poses[k], poses[k + 1]], mix = (q: number) => a[q] + (b[q] - a[q]) * (f - k), { skull } = seat;
     turn.setFromAxisAngle(across, mix(3));

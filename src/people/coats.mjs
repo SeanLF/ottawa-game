@@ -1,0 +1,103 @@
+import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { MeshoptSimplifier } from "meshoptimizer";
+import { BufferAttribute, BufferGeometry, Vector3 } from "three";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { writer } from "../../glb.mjs";
+import { bodyOf, keptOf, skullOf } from "./body.mjs";
+import { io } from "./source.mjs";
+import { caster, closest, cloth, evened, outline, patches, PIECE, skirt } from "./tailor.ts";
+import table from "./wardrobe.json" with { type: "json" };
+
+const [from, to, ...only] = process.argv.slice(2), write = writer(io, true), AROUND = 40, TURN = Math.PI * 2, UP = new Vector3(0, 1, 0);
+await MeshoptSimplifier.ready;
+const v3 = (x, y, z) => new Vector3(x, y, z), round = (n) => Array.from({ length: n + 1 }, (_, k) => k), steps = (a, b, d) => { const n = Math.max(2, Math.ceil(Math.abs(b - a) / d)); return Array.from({ length: n + 1 }, (_, k) => a + (b - a) * k / n); };
+const smoothed = (at, index) => { const g = new BufferGeometry().setAttribute("position", new BufferAttribute(new Float32Array(at), 3)).setIndex([...index]), one = mergeVertices(g, 1e-4); one.computeVertexNormals(); const N = one.attributes.normal, P = one.attributes.position, key = (x, y, z) => [x, y, z].map((q) => Math.round(q * 1e4)).join(), known = new Map(); for (let k = 0; k < P.count; k += 1) known.set(key(P.getX(k), P.getY(k), P.getZ(k)), k); const up = new Float32Array(at.length); for (let k = 0; k < at.length / 3; k += 1) { const q = known.get(key(at[k * 3], at[k * 3 + 1], at[k * 3 + 2])); up.set(q === undefined ? [0, 1, 0] : [N.getX(q), N.getY(q), N.getZ(q)], k * 3); } return up; };
+export const winter = (id) => {
+  const raw = (k, T) => { const b = readFileSync(`${from}/${id}.${k}`); return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+  const at = raw("v", Float32Array), up = raw("n", Float32Array), uv = raw("uv", Float32Array), tri = raw("t", Uint32Array), joint = raw("b", Uint8Array), share = raw("w", Float32Array), n = at.length / 3, row = table.people[id], cut = table.cuts[row.cut];
+  const body = bodyOf(id), names = keptOf(body.names), of = (name) => names.indexOf(name), rest = (name) => body.rest[body.names.indexOf(name)].clone(), tall = rest("head").y / 1.57, hem = cut.hem * tall, skull = skullOf(id, body);
+  const main = Array.from({ length: n }, (_, k) => names[joint[k * 3 + [1, 2].reduce((a, q) => (share[k * 3 + q] > share[k * 3 + a] ? q : a), 0)]]), part = Array.from({ length: n }, (_, k) => (uv[k * 2] < 2 / 3 - 1e-4 ? "body" : uv[k * 2 + 1] < 0.5 ? "head" : "hair")), spot = (k) => v3(at[k * 3], at[k * 3 + 1], at[k * 3 + 2]);
+  const some = (want) => { const out = []; for (let k = 0; k < tri.length; k += 3) if (want(tri[k]) && want(tri[k + 1]) && want(tri[k + 2])) out.push(tri[k], tri[k + 1], tri[k + 2]); return out; }, sharesOf = (k) => [0, 1, 2].map((q) => [joint[k * 3 + q], share[k * 3 + q]]).filter(([, s]) => s > 0.01), all = Array.from({ length: n }, (_, k) => k);
+  const trunk = /^(pelvis|spine|clavicle|neck|thigh)/, shoulder = rest("upperarm_l"), neck = rest("neck_01"), c = cloth(), weighTorso = closest(at, all.filter((k) => part[k] !== "hair" && trunk.test(main[k])), sharesOf), hip = rest("thigh_l").y, thighs = [of("pelvis"), of("thigh_l"), of("thigh_r")];
+  const spine = ["pelvis", "spine_02", "spine_04", "neck_01", "head"].map(rest), middle = (y) => { let k = 0; while (k < spine.length - 2 && spine[k + 1].y < y) k += 1; const a = spine[k], b = spine[k + 1], t = Math.min(1, Math.max(0, (y - a.y) / (b.y - a.y))); return a.z + (b.z - a.z) * t; };
+  const torso = caster(at, some((k) => part[k] !== "hair" && (trunk.test(main[k]) || (/^upperarm/.test(main[k]) && Math.abs(at[k * 3]) < shoulder.x)) && !/^(head|hand)/.test(main[k]))), top = neck.y + 0.055 * tall;
+  const heights = [...steps(hem, shoulder.y - 0.06, 0.03), ...steps(shoulder.y - 0.06, top, 0.014).slice(1)], way = (a) => v3(Math.sin(a), 0, Math.cos(a));
+  let last = Array(AROUND).fill(0.15);
+  const rows = evened(heights.map((y) => { const from3 = v3(0, y, middle(y)), line = outline(Array.from({ length: AROUND }, (_, k) => torso(from3, way(k / AROUND * TURN), 0.36))); if (line) last = line; return last.map((r) => Math.max(y > neck.y ? 0.058 : 0.09, r) + cut.thick * (y > shoulder.y ? 0.62 : 1) + (y < hip ? (hip - y) * 0.06 : 0)); }), 3);
+  const radius = (y, a) => { const past = heights.findIndex((h) => h >= y), k = past < 0 ? heights.length - 2 : Math.max(0, past - 1), t = Math.min(1, Math.max(0, (y - heights[k]) / (heights[k + 1] - heights[k]))), s = ((a / TURN) % 1 + 1) % 1 * AROUND, i = Math.floor(s), f = s - i, on = (r) => rows[r][i % AROUND] * (1 - f) + rows[r][(i + 1) % AROUND] * f; return on(k) * (1 - t) + on(k + 1) * t; };
+  const face = (y, a, more = 0) => way(a).multiplyScalar(radius(y, a) + more).add(v3(0, y, middle(y))), across = (a) => ((a / TURN + 0.5) % 1 + 1) % 1, ring = (y, more, tag = y) => round(AROUND).map((k) => { const a = k / AROUND * TURN - Math.PI; return { p: face(y, a, more), u: k / AROUND, v: tag / 2 }; });
+  c.sheet([ring(hem + 0.03, -0.014, hem), ring(hem, -0.004, hem), ...heights.map((y) => ring(y, 0)), ring(top, -0.012), ring(top - 0.05, -0.016)], PIECE.coat, (p) => skirt(p, hip, hem, weighTorso(p), thighs));
+  for (const [s, sign] of [["l", 1], ["r", -1]]) {
+    const joints = [`upperarm_${s}`, `lowerarm_${s}`, `hand_${s}`].map(rest), long = [joints[0].distanceTo(joints[1]), joints[1].distanceTo(joints[2])], all2 = long[0] + long[1], line = (d) => (d < long[0] ? joints[0].clone().lerp(joints[1], d / long[0]) : joints[1].clone().lerp(joints[2], (d - long[0]) / long[1])), heading = (d) => line(d + 0.05).sub(line(Math.max(0, d - 0.05))).normalize();
+    const arm = caster(at, some((k) => part[k] === "body" && new RegExp(`^(upperarm|lowerarm|clavicle|hand)_${s}`).test(main[k]))), weigh = closest(at, all.filter((k) => part[k] === "body" && new RegExp(`^(upperarm|lowerarm|hand|clavicle)_${s}`).test(main[k]) && Math.abs(at[k * 3]) > shoulder.x * 0.75), sharesOf), along = steps(0.0, all2 + 0.034, 0.03), M = 18;
+    let old = Array(M).fill(0.05);
+    const sides = (d) => { const z = heading(d), x = v3(0, 0, 1).addScaledVector(z, -z.z).normalize(); return [x, z.clone().cross(x), z]; };
+    const girth = evened(along.map((d) => { const [x, y] = sides(d), o = line(d), found = outline(Array.from({ length: M }, (_, k) => arm(o, x.clone().multiplyScalar(Math.cos(k / M * TURN)).addScaledVector(y, Math.sin(k / M * TURN)), 0.115))); if (found) old = found; return old.map((r) => Math.max(0.036, r) + cut.thick * 0.72 * (d > all2 - 0.04 ? 0.6 : 1)); }), 2);
+    const hoop = (d, scale, q) => { const [x, y] = sides(Math.max(0, d)), o = d < 0 ? line(0).addScaledVector(heading(0), d) : line(d); return round(M).map((k) => ({ p: o.clone().addScaledVector(x, Math.cos(k / M * TURN) * girth[q][k % M] * scale).addScaledVector(y, Math.sin(k / M * TURN) * girth[q][k % M] * scale), u: k / M, v: Math.max(0, d) / 2 })); };
+    const hoops = [hoop(-0.06, 0.45, 0), hoop(-0.035, 0.82, 0), ...along.map((d, q) => hoop(d, 1, q)), hoop(all2 + 0.034, 0.86, along.length - 1), hoop(all2 - 0.05, 0.75, along.length - 1)];
+    c.sheet(sign > 0 ? hoops.map((h) => h.reverse()) : hoops.map((h) => h.reverse()), PIECE.sleeve, weigh);
+  }
+  const loop = (points, thick, code, weigh, tags) => { const M = 10, P = points.map(([p]) => p), rings = P.map((p, k) => { const z = P[Math.min(P.length - 1, k + 1)].clone().sub(P[Math.max(0, k - 1)]).normalize(), x = UP.clone().addScaledVector(z, -z.y).normalize(), y = z.clone().cross(x), [, high, deep] = points[k]; return round(M).map((q) => ({ p: p.clone().addScaledVector(x, Math.cos(q / M * TURN) * high * thick).addScaledVector(y, Math.sin(q / M * TURN) * deep * thick), u: q / M, v: tags(k / (P.length - 1)) })); }); c.sheet(rings, code, weigh, true); };
+  const collar = (p) => [[of("spine_05"), 0.6], [of("neck_01"), 0.4]];
+  if (row.cut === "parka") {
+    const y = neck.y + 0.012, arc = (more, high, from2, to2) => round(18).map((k) => { const a = from2 + (to2 - from2) * k / 18, back = Math.max(0, -Math.cos(a)) ** 0.7; return [face(y - back * 0.045 + high, a, more + back * 0.028), 0.55 + back * 1.35, 0.5 + back * 0.75]; });
+    loop(arc(0.01, 0, 0.9, TURN - 0.9), 0.04, PIECE.hood, collar, (t) => t);
+    if (row.fur) loop(arc(0.028, 0.046, 1.0, TURN - 1.0), 0.02, PIECE.fur, collar, (t) => t);
+  }
+  if (row.scarf !== false) {
+    const y = neck.y + 0.045 * tall;
+    loop(round(28).map((k) => { const a = k / 28 * TURN + 0.4; return [face(y - Math.max(0, Math.cos(a)) * 0.022 + Math.sin(a * 2) * 0.004, a, 0.012), 1.25 + 0.12 * Math.sin(a * 5), 0.72]; }), 0.031, PIECE.scarf, collar, (t) => t);
+    const drop = steps(0, 0.24 * tall, 0.03), lie = (t, x, more) => { const yy = y - 0.03 - t, r = radius(yy, 0.2) + 0.1, a = Math.atan2(x + 0.05 + t * 0.12, r); return face(yy, a, more); };
+    for (const [more, flip] of [[0.02, false], [0.006, true]]) { const strip = drop.map((t) => [0.0, 0.05, 0.1, 0.15, 0.195].map((x, q) => ({ p: lie(t, x, more + (q === 0 || q === 4 ? -0.006 : 0)), u: q / 4, v: t / 0.6 }))); c.sheet(flip ? strip.map((s) => s.reverse()) : strip, PIECE.scarf, weighTorso); }
+  }
+  const crown = rest("head").add(v3(...skull.at)), [wide, high, deep] = skull.size, rim = (z) => 0.02 - 0.92 * (0.5 - z / 2), head = () => [[of("head"), 1]], held = (p) => v3((p.x - crown.x) / wide, (p.y - crown.y) / high, (p.z - crown.z) / deep);
+  if (row.hat !== false) {
+    const N = 28, cap = (low, grow) => round(N).map((k) => { const a = k / N * TURN - Math.PI, x = Math.sin(a), z = Math.cos(a), edge = rim(Math.cos(a)), y = edge + (1 - edge) * Math.sin(low), side = y < 0 ? 1 : Math.sqrt(Math.max(0, 1 - y * y)); return { p: crown.clone().add(v3(x * side * wide * 1.1 * grow, y * high * 1.24, z * side * deep * 1.08 * grow)), u: k / N, v: low / Math.PI * 2 }; });
+    c.sheet([cap(0.02, 0.95), cap(0, 1.05), cap(0.1, 1.09), cap(0.24, 1.09), cap(0.3, 1.03), ...steps(0.42, Math.PI / 2 - 0.02, 0.16).map((l) => cap(l, 1))], PIECE.hat, head, false);
+    if (row.pom) { const o = crown.clone().add(v3(0, high * 1.24 + 0.022, -0.006)); c.sheet(steps(-1.45, 1.45, 0.42).map((l) => round(12).map((k) => ({ p: o.clone().add(v3(Math.sin(k / 12 * TURN) * Math.cos(l), Math.sin(l), Math.cos(k / 12 * TURN) * Math.cos(l)).multiplyScalar(0.034 + 0.003 * Math.sin(k * 5 + l * 9))), u: k / 12, v: l / 4 + 0.5 }))), PIECE.pom, head); }
+  }
+  const shaft = row.shaft ? 0.3 * tall : 0;
+  for (const [s, sign] of [["l", 1], ["r", -1]]) {
+    const foot = [...new Set(some((k) => part[k] === "body" && main[k] === `foot_${s}`))], own = some((k) => part[k] === "body" && main[k] === `foot_${s}`);
+    if (row.boots !== false) { const welded = smoothed(at, own), base = c.at.length / 3, spots = new Map(foot.map((k, q) => [k, base + q])); for (const k of foot) { const p = spot(k).add(v3(welded[k * 3], welded[k * 3 + 1], welded[k * 3 + 2]).multiplyScalar(0.009)); c.at.push(p.x, Math.max(0.001, p.y), p.z); c.uv.push(0.5, Math.max(0, p.y) / 2); c.piece.push(PIECE.boot); c.shares.push(sharesOf(k)); } for (const k of own) c.index.push(spots.get(k)); }
+    const joints = [`thigh_${s}`, `calf_${s}`, `foot_${s}`].map(rest), line = (y) => { const [a, b, d] = joints; return y > b.y ? b.clone().lerp(a, (y - b.y) / (a.y - b.y)) : d.clone().lerp(b, Math.max(0, (y - d.y) / (b.y - d.y))); }, leg = caster(at, some((k) => part[k] === "body" && new RegExp(`^(thigh|calf|foot)_${s}`).test(main[k]))), weigh = closest(at, all.filter((k) => part[k] === "body" && new RegExp(`^(thigh|calf|foot|pelvis)(_${s})?$`).test(main[k])), sharesOf);
+    const tube = (levels, more, code, near) => { let old = Array(18).fill(0.06); const wide2 = evened(levels.map((y) => { const o = line(y).setY(y), got = outline(Array.from({ length: 18 }, (_, k) => leg(o, way(k / 18 * TURN), 0.16, near))); if (got) old = got; return old.map((r) => Math.max(r + more, y < joints[1].y && !near ? 0.076 : 0)); }), 2); c.sheet(levels.map((y, q) => round(18).map((k) => ({ p: line(y).setY(y).add(way(k / 18 * TURN).multiplyScalar(wide2[q][k % 18])), u: k / 18, v: y / 2 }))), code, weigh); };
+    if (row.trousers) tube(steps(0.05, hip + 0.05, 0.035), 0.013, PIECE.leg, false);
+    if (row.boots !== false && shaft) tube(steps(0.045, shaft, 0.025), 0.014, PIECE.boot, true);
+  }
+  const cover = (k) => { const y = at[k * 3 + 1], m = main[k]; if (part[k] === "hair" && !row.shawl) { const z = at[k * 3 + 2] - middle(y); return y < top + 0.01 && Math.hypot(at[k * 3], z) < radius(y, Math.atan2(at[k * 3], z)) + (row.cut === "parka" ? 0.06 : 0.03); } if (part[k] === "hair") return row.shawl && /^(spine|clavicle|upperarm)/.test(m); if (part[k] === "head") return /^(spine|clavicle|neck|upperarm)/.test(m) && y < neck.y + (row.shawl ? 0.02 : -0.03); if (row.shawl && /^upperarm/.test(m)) return true; if (/^(spine|clavicle|neck|upperarm|lowerarm)/.test(m)) return true; if (/^pelvis/.test(m)) return row.trousers || y > hem + 0.05; if (/^(thigh|calf)/.test(m)) return y > hem + 0.05 || (row.trousers && y > 0.09); return false; };
+  const wrist = (k) => /^lowerarm/.test(main[k]) && ["l", "r"].some((s) => spot(k).distanceTo(rest(`hand_${s}`)) < 0.03), gone = (k) => cover(k) && !wrist(k), kept = []; for (let k = 0; k < tri.length; k += 3) if (!(gone(tri[k]) && gone(tri[k + 1]) && gone(tri[k + 2]))) kept.push(tri[k], tri[k + 1], tri[k + 2]);
+  const legs = new Set(row.tights ? patches(tri, n).filter((ks) => ks.every((k) => part[k] === "body" && at[k * 3 + 1] >= row.tights[0] && at[k * 3 + 1] <= row.tights[1] && Math.abs(at[k * 3]) > 0.02)).flat() : []);
+  const shoes = new Set(patches(tri, n).filter((ks) => ks.every((k) => part[k] === "body" && /^foot/.test(main[k]))).flat());
+  const own = Float32Array.from(at), puff = new Uint8Array(n), code = new Uint8Array(n);
+  for (let k = 0; k < n; k += 1) {
+    const p = spot(k), q = held(p), out = Math.hypot(q.x / 1.06, q.y / 1.19, q.z / 1.04);
+    if (row.hat !== false && part[k] !== "body" && /^(head|lid)/.test(main[k]) && q.y > rim(Math.max(-1, Math.min(1, q.z))) - 0.18 && out > 0.97) { const r = 0.97 / out; own.set(p.clone().sub(crown).multiplyScalar(r).add(crown).toArray(), k * 3); puff[k] = Math.min(255, Math.round((1 / r - 1) / 1.5 * 255)); }
+    if (part[k] === "hair" && /^(spine|neck|clavicle)/.test(main[k]) && p.y < top) { const a = Math.atan2(p.x, p.z - middle(p.y)), need = radius(p.y, a) + 0.02, now = Math.hypot(p.x, p.z - middle(p.y)); if (now < need) own.set(face(p.y, a, 0.02).toArray(), k * 3); }
+    if (part[k] === "body" && /^hand/.test(main[k])) code[k] = PIECE.glove;
+    if (legs.has(k)) code[k] = PIECE.leg;
+    if (row.boots !== false && shoes.has(k)) code[k] = PIECE.shoe;
+  }
+  const base = n, index = Uint32Array.from([...kept, ...c.index.map((k) => k + base)]), total = n + c.at.length / 3, AT = new Float32Array([...own, ...c.at]), UVS = new Float32Array([...uv, ...c.uv]), UPS = new Float32Array([...up, ...smoothed(c.at, c.index)]), GARB = new Uint8Array([...code, ...c.piece]), PUFF = new Uint8Array(total), J = new Uint8Array(total * 4), W = new Float32Array(total * 4);
+  PUFF.set(puff);
+  for (let k = 0; k < total; k += 1) { const s = k < n ? sharesOf(k) : c.shares[k - n], sum = s.reduce((a, [, w]) => a + w, 0); s.slice(0, 3).forEach(([b, w], q) => { J[k * 4 + q] = b; W[k * 4 + q] = w / sum; }); }
+  return { at: AT, up: UPS, index, total, skull: crown.toArray().map((q) => +q.toFixed(4)), extra: { TEXCOORD_0: ["VEC2", 2, Float32Array, UVS, false], JOINTS_0: ["VEC4", 4, Uint8Array, J, false], WEIGHTS_0: ["VEC4", 4, Float32Array, W, false], _GARB: ["SCALAR", 1, Uint8Array, GARB, false], _PUFF: ["SCALAR", 1, Uint8Array, PUFF, true] }, garb: GARB, uv: UVS, made: c.index.length / 3, kept: kept.length / 3 };
+};
+const lighter = ({ at, up, index, total, garb, uv }, goal, error, loose) => {
+  const attr = new Float32Array(total * 5), lock = new Uint8Array(total), spots = new Map();
+  for (let k = 0; k < total; k += 1) attr.set([up[k * 3], up[k * 3 + 1], up[k * 3 + 2], uv[k * 2], uv[k * 2 + 1]], k * 5);
+  if (loose) { const key = (k) => [at[k * 3], at[k * 3 + 1], at[k * 3 + 2]].map((v) => Math.round(v * 1e4)).join(), ink = (k) => `${garb[k]},${Math.round(uv[k * 2] * 400)},${Math.round(uv[k * 2 + 1] * 400)}`; for (const k of new Set(index)) spots.set(key(k), (spots.get(key(k)) ?? new Set()).add(ink(k))); for (const k of new Set(index)) if (spots.get(key(k)).size > 1) lock[k] = 2; }
+  return new Uint32Array(MeshoptSimplifier.simplifyWithAttributes(index, at, 3, attr, 5, [0.3, 0.3, 0.3, 1.5, 1.5], lock, Math.min(index.length, goal * 3), error, loose ? ["Prune", "Permissive"] : ["Prune"])[0]);
+};
+if (import.meta.main) {
+  let bytes = 0;
+  const skulls = {};
+  for (const id of only.length ? only : Object.keys(table.people)) {
+    const m = winter(id), told = [];
+    skulls[id] = { skull: m.skull };
+    for (const [level, goal, error, loose] of [["near", 6400, 0.012, false], ["far", 1500, 0.2, true]]) { const path = `${to}/${id}-coat-${level}.glb`, count = await write(path, m.at, m.up, m.extra, lighter(m, goal, error, loose)), size = statSync(path).size; bytes += size; told.push(`${level} ${count} tris ${(size / 1e3).toFixed(0)} KB`); }
+    console.log(id, table.people[id].cut, `body ${m.kept} + clothes ${m.made}`, told.join("; "), "skull", m.skull.join());
+  }
+  if (!only.length) writeFileSync(`${to}/coats.json`, JSON.stringify(skulls));
+  console.log((bytes / 1e6).toFixed(2), "MB");
+}
