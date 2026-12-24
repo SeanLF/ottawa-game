@@ -124,7 +124,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
         rides.push(...b.boxes);
       }
     } else if (fleet.size) fleet.clear();
-    line1?.step(clock, dt, on);
+    line1?.step(clock, dt, layers().transit);
     if (line1) rides.push(...line1.rides);
     line.step(clock, dt);
     for (const c of all) c.end();

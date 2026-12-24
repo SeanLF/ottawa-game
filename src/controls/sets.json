@@ -60,6 +60,7 @@
   "tell": {
     "only": [],
     "controls": [
+      { "action": "drop", "is": "press", "says": "Delete", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "lefthand", "is": "stick", "says": "Left half", "keyboard": [], "gamepad": ["Gamepad_Left2D"] },
       { "action": "righthand", "is": "stick", "says": "Right half", "keyboard": [], "gamepad": ["Gamepad_Right2D"] },
       { "action": "lefttype", "is": "press", "says": "Type on the left", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
@@ -68,7 +69,7 @@
       { "action": "erase", "is": "press", "says": "Delete", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "enter", "is": "press", "says": "Send", "keyboard": [], "gamepad": ["Gamepad_Special_Right"] },
       { "action": "nudge", "is": "stick", "says": "Move the pin", "keyboard": [], "gamepad": ["Gamepad_DPad_Up:+y", "Gamepad_DPad_Down:-y", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x"] },
-      { "action": "untell", "is": "press", "says": "Close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
+      { "action": "untell", "is": "press", "says": "Keep for later", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
     ]
   },
   "world": {

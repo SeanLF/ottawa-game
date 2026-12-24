@@ -16,7 +16,7 @@ export const live = {
     let heard = performance.now();
     hush = () => { clearInterval(guard); line.close(); };
     for (const name of ["city", "change", "here"]) line.addEventListener(name, () => { heard = performance.now(); });
-    line.addEventListener("city", (e) => take(JSON.parse(e.data) as City, true));
+    line.addEventListener("city", (e) => take({ ...nothing, ...(JSON.parse(e.data) as City) }, true));
     line.addEventListener("change", (e) => { const c = JSON.parse(e.data) as Change; if (c.kind in city) take(evolve(city, c)); });
   },
   send: async (asked: Asked): Promise<Fate> => {

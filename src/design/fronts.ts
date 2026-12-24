@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { CELL, HALF, lots, patch, uni } from "../core";
+import { paintingOn } from "../drawn/gables";
 import { low, type Placed, street, type Wall } from "./compose";
 import { H, shape, W } from "./parts";
 import type { Plan } from "./roofplan";
@@ -76,7 +77,7 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
     const key = `${p.part}|${p.plants ? 1 : 0}`, list = heap.get(key);
     if (list) list.push(p); else heap.set(key, [p]);
   };
-  for (const wall of walls) for (const p of street(styles, { ...wall, from: low(wall.from), to: tile.roof?.tops[wall.at] ?? low(wall.to), covered: !!tile.roof?.covered[wall.at] }, blocked)) add(p);
+  for (const wall of walls) for (const p of street(styles, { ...wall, from: low(wall.from), to: tile.roof?.tops[wall.at] ?? low(wall.to), covered: !!tile.roof?.covered[wall.at], plain: paintingOn(wall) !== null }, blocked)) add(p);
   for (const g of tile.roof?.gables ?? []) add({ ...g, part: "Gable", plants: g.seed % 1 < 0.5 });
   const at = new THREE.Object3D();
   for (const [key, list] of heap) {
