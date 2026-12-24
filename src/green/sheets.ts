@@ -14,6 +14,7 @@ export const sheets = async (what: Wanted, look: Partial<THREE.DataArrayTexture>
   const t = Object.assign(new THREE.DataArrayTexture(await read(what), what.size, what.tall ?? what.size, what.pages.length), { format: THREE.RGBAFormat, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 4, ...look });
   const at = Math.max(1, Math.round(LOAD / (t.image.width * t.image.height * 4))), all = [...what.pages.keys()];
   await Promise.all(all.filter((k) => k % at === 0).map((k) => upload(t, all.slice(k, k + at))));
+  (t.image as { data: unknown }).data = null;
   return t;
 };
 const loader = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none" });

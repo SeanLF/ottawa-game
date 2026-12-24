@@ -63,8 +63,14 @@ vec3 paint(vec3 c) {
   else if (vKind > 2.5) { petal = smoothstep(0.10, 0.28, c.r - c.g); hue = vHue < 0.42 ? vec3(1.0, 0.95, 0.86) : vHue < 0.72 ? vec3(1.0, 0.66, 0.10) : vec3(1.0, 0.44, 0.16); }
   else stale = 0.8 * smoothstep(0.0, 0.05, c.r - c.g);
   float l = dot(c, vec3(0.3, 0.6, 0.1)); vec3 leaf = mix(c, vec3(0.78, 1.16, 0.34) * l, 0.35 + 0.65 * stale) * mix(vec3(0.82, 0.96, 0.84), vec3(1.22, 1.10, 0.80), vTone) * 1.3;
-  leaf = mix(leaf, l * vec3(1.15, 1.6, 0.42), uSeason.z * 0.6); float dry = clamp(max(uSeason.y * 1.3 - vTone * 0.4, uSeason.w), 0.0, 1.0); leaf = mix(leaf, l * (vKind < 0.5 ? vec3(1.8, 1.05, 0.42) : vec3(1.9, 1.5, 0.70)), dry * 0.85);
-  vec3 done = mix(leaf, hue * max(c.r, c.b) * 1.05, petal * (1.0 - 0.9 * dry)); dust(done, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.9, vOpen, vec2(vHue * 90.0, vOpen * 9.0)); return done;
+  leaf = mix(leaf, l * vec3(1.15, 1.6, 0.42), uSeason.z * 0.6); 
+#ifdef TURF
+  float dry = clamp(uGarden.x * 1.25 - vTone * 0.25, 0.0, 1.0);
+#else
+  float dry = clamp(max(uSeason.y * 1.3 - vTone * 0.4, uGarden.y), 0.0, 1.0); if (vKind > 2.5 && vKind < 3.5 && petal * dry > 0.35) discard;
+#endif
+  leaf = mix(leaf, l * (vKind < 0.5 ? vec3(1.8, 1.05, 0.42) : vec3(1.9, 1.5, 0.70)), dry * 0.85);
+  vec3 done = mix(leaf, mix(hue * max(c.r, c.b) * 1.05, vec3(0.20, 0.125, 0.07) * (0.5 + 2.0 * l), dry), petal); dust(done, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.9, vOpen, vec2(vHue * 90.0, vOpen * 9.0)); return done;
 }`;
 const keep = "diffuseColor.a *= 1.0; if (kept() < 0.5) discard;";
 const clear = (at: string, size: string) => `vec2 tx = ${at} * ${size}, ddx = dFdx(tx), ddy = dFdy(tx); diffuseColor.a *= 1.0 + 0.24 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy))));`;
@@ -117,7 +123,7 @@ const build = async (scene: THREE.Scene) => {
       normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;",
       lights_fragment_begin: shine("1.0"),
     }, world);
-    m.defines = { ...m.defines, ...range(null, turf ? null : CLOSE) };
+    m.defines = { ...m.defines, ...(turf ? { TURF: 1 } : {}), ...range(null, turf ? null : CLOSE) };
     return new Bed(scene, turf ? 2600 : 700, [[plain(thing.scene.getObjectByName("near") as THREE.Mesh), m, null]], "seen", true);
   });
 };

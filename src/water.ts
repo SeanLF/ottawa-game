@@ -12,9 +12,8 @@ import { heap } from "./water/sweep";
 
 interface Data { pond?: string; pondIndex?: string; shore?: string; locks?: number[][]; lane?: string }
 export const water = (group: THREE.Group, d: Data) => {
-  if (d.pond && d.pondIndex) group.add(surface(floats(d.pond), floats(d.pondIndex)));
-  const h = heap();
-  const runs = parse(d.shore ? floats(d.shore) : new Float32Array());
+  const h = heap(), runs = parse(d.shore ? floats(d.shore) : new Float32Array());
+  if (d.pond && d.pondIndex) group.add(surface(floats(d.pond), floats(d.pondIndex), runs));
   for (const run of runs) raise(h, run);
   plant(group, h, runs);
   settle(group, places(runs));
