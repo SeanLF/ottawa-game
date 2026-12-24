@@ -25,15 +25,13 @@ const Tip = ({ says, action = "", side, children }: { says: string; action?: str
 );
 
 const Bar = ({ world, deeds }: { world: World; deeds: Deeds }) => {
-  const dream = useView("dream"), place = useView("place"), large = useView("map") === "large" && "max-wide:hidden";
+  const dream = useView("dream"), large = useView("map") === "large" && "max-wide:hidden";
   return (
     <div className="pointer-events-none absolute bottom-(--foot) left-3.5 flex items-center gap-2 *:pointer-events-auto max-sm:max-w-[calc(100%-166px)] max-sm:flex-wrap-reverse">
       <ToggleGroup aria-label="Which Ottawa" spacing={0} value={[String(dream)]} onValueChange={([v]) => { if (v !== undefined && Number(v) !== dream) world.turn(); }} className="relative grid h-8 grid-cols-2 rounded-lg bg-card p-0.5 shadow-lift before:absolute before:inset-y-0.5 before:left-0.5 before:w-[calc(50%-2px)] before:rounded-[7px] before:bg-primary before:transition-transform before:duration-200 before:ease-sheet data-dream:before:translate-x-full motion-reduce:before:transition-none hover:shadow-raise touch:h-10" data-dream={dream ? "" : undefined}>
         {["Today", "Solarpunk"].map((name, n) => <Tip key={name} says={n ? "Solarpunk Ottawa" : "Ottawa today"} action="swap"><ToggleGroupItem value={String(n)} className="relative h-full rounded-[7px]! bg-transparent! px-2.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:text-primary-foreground">{name}</ToggleGroupItem></Tip>)}
       </ToggleGroup>
       <span className={cn("info flex empty:hidden", large)}><Cue action="swap" className="size-6" /></span>
-      <Tip says="Look north"><Button variant="pill" size="round" aria-label="Look north" onClick={deeds.north} className={cn(large)}><Sf ref={bind("needle")} name="location.north.fill" className="size-4.5 text-[#e5402f]" /></Button></Tip>
-      <p className={cn("info flex max-w-full gap-2 pl-1", large)}><b className="truncate font-semibold">{place}</b><span ref={bind("pace")} className="shrink-0 tabular-nums" /></p>
     </div>
   );
 };
@@ -57,13 +55,20 @@ const Guide = ({ lesson }: { lesson: Lesson }) => {
     </div>
   );
 };
-const MapCard = ({ chart }: { chart: MiniMap }) => {
+const Where = () => {
+  const place = useView("place"), size = useView("map");
+  return (
+    <p data-map={size} className={cn(sized, "info pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 flex h-auto! translate-y-[calc(-1*var(--h))] justify-end gap-2 px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot)", size === "large" && "hidden")}><b className="truncate font-semibold">{place}</b><span ref={bind("pace")} className="shrink-0 tabular-nums" /></p>
+  );
+};
+const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
   const size = useView("map"), held = useView("held"), pad = useView("device") === "pad", large = size === "large";
   return (
     <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "absolute right-3.5 bottom-3.5 z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict motion-reduce:transition-none max-sm:bottom-(--foot) data-[map=large]:bottom-[calc(var(--foot)+var(--under))]")}>
       <div ref={(e) => { e?.append(chart.element); }} className="contents" />
       {large && pad && <Sf name="plus" className="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2" />}
       {held && <Tip says="Move the map back to you" action="home"><Button variant="pill" size="xs" onClick={chart.home} className="absolute bottom-2 left-1/2 h-6.5 -translate-x-1/2 rounded-full pr-2.5 pl-2 font-semibold text-ring touch:h-9"><Sf name="location.fill" className="size-3.75" />Back to me<Cue action="home" className="size-4.5" /></Button></Tip>}
+      <Tip says="Look north" side="left"><Button variant="pill" size="corner" aria-label="Look north" onClick={north} className="absolute top-1.75 left-1.75"><Sf ref={bind("needle")} name="location.north.fill" className="size-3.75 text-[#e5402f]" /></Button></Tip>
       <span className="absolute top-2.25 right-9.5 flex rounded-md bg-card px-0.5 py-px empty:hidden touch:right-12"><Cue action="map" /></span>
       <Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle} className="absolute top-1.75 right-1.75"><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip>
     </Card>
@@ -99,7 +104,8 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <small className="info absolute bottom-2.25 left-3.5 max-w-[calc(100%-246px)] text-[10.5px] leading-tight text-balance max-sm:max-w-[calc(100%-28px)] max-sm:text-[10px]">Heights: NRCan. Air photo: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA</small>
           <Bar world={world} deeds={deeds} />
           <Guide lesson={deeds.lesson} />
-          <MapCard chart={chart} />
+          <Where />
+          <MapCard chart={chart} north={deeds.north} />
           <div className="pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto">
             <Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} />
             <Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip>

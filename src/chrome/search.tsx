@@ -4,17 +4,21 @@ import type { World } from "../chrome";
 import { input } from "../controls";
 import { Board } from "./board";
 import { Cue, Keys, Sf } from "./glyphs";
-import { english, find, landmarks, type Place, placesOf, type Plan } from "./places";
+import { homes, type Row } from "./address";
+import { english, find, homeOf, landmarks, type Place, placesOf, type Plan } from "./places";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList, CommandShortcut } from "./ui/command";
 import { see, show, useView } from "./view";
 
 const metres = new Intl.NumberFormat("en", { style: "unit", unit: "meter" }), kilometres = new Intl.NumberFormat("en", { style: "unit", unit: "kilometer", maximumFractionDigits: 1 });
 const distance = (far: number) => far < 995 ? metres.format(Math.round(far / 10) * 10) : kilometres.format(far / 1000);
+const ICON = { landmark: "building.columns.fill", street: "road.lanes", address: "mappin.and.ellipse" } as const;
 const id = (p: Place) => `${p.kind} ${p.name}`;
 export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Plan, land?: boolean) => void; clear: () => void }) => {
   const field = useRef<HTMLInputElement>(null), open = useView("finding"), pad = useView("device") === "pad", typing = open && pad;
-  const [text, setText] = useState(""), [places, setPlaces] = useState<Place[]>([]), [marked, setMarked] = useState("");
-  const found = useMemo(() => open ? find(places, text, world.me) : [], [open, places, text, world]);
+  const [text, setText] = useState(""), [places, setPlaces] = useState<Place[]>([]), [marked, setMarked] = useState(""), [rows, setRows] = useState<Row[]>([]);
+  const found = useMemo(() => open ? [...homes(rows, text).map((h) => homeOf(world, h)).map((place) => ({ place, far: place.far(world.me) })), ...find(places, text, world.me)] : [], [open, places, rows, text, world]);
+  const numbered = /^\s*\d/.test(text);
+  useEffect(() => { if (numbered) fetch("/models/addresses.json").then((r) => r.json()).then(setRows, (e) => console.warn("no addresses", String(e))); }, [numbered]);
   const at = found.some((f) => id(f.place) === marked) ? marked : found[0] ? id(found[0].place) : "";
   const leave = () => { show("finding", false); if (see("device") === "pad") setText(""); };
   const load = async () => { if (see("sheet") === "world") clear(); show("finding", true); if (!places.length && world.roads().length) setPlaces(placesOf(world, await landmarks)); };
@@ -40,7 +44,7 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
           {text.trim() && <CommandEmpty>Nothing found</CommandEmpty>}
           {found.map(({ place, far }) => (
             <CommandItem key={id(place)} value={id(place)} onSelect={() => go(place)}>
-              <Sf name={place.kind === "landmark" ? "building.columns.fill" : "road.lanes"} className="size-4.5 text-muted-foreground group-data-selected/command-item:text-white" />
+              <Sf name={ICON[place.kind]} className="size-4.5 text-muted-foreground group-data-selected/command-item:text-white" />
               <span className="truncate">{english(place.name)}</span>
               <CommandShortcut className="flex items-center gap-1.5">{distance(far)}{typing && id(place) === at && <Cue action="enter" className="size-4.5" />}</CommandShortcut>
             </CommandItem>

@@ -52,10 +52,7 @@ const Rows = () => {
   return <JSONUIProvider registry={registry} store={store} functions={functions}><Renderer spec={spec} registry={registry} /></JSONUIProvider>;
 };
 export const Settings = ({ button, close }: { button: RefObject<HTMLButtonElement | null>; close: () => void }) => (
-  <Popover open={useView("sheet") === "world"} onOpenChange={(open, why) => {
-    const on = why.event.target;
-    if (open || (why.reason === "outside-press" && on instanceof Element && (on.id === "view" || button.current?.contains(on)))) why.cancel(); else close();
-  }}>
+  <Popover modal open={useView("sheet") === "world"} onOpenChange={(open) => { if (!open) close(); }}>
     <PopoverContent anchor={button} align="end" sideOffset={8} initialFocus={false} aria-label="World" className="w-84 max-w-[calc(100vw-28px)] py-2">
       <Rows />
     </PopoverContent>

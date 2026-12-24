@@ -2,6 +2,7 @@ import { type Deck, holds } from "../decks";
 import type { World } from "../chrome";
 import { CELL, name, sunWay } from "../core";
 import { roomy } from "../landing";
+import type { Home } from "./address";
 import known from "./known.json";
 
 export interface Spot { x: number; y: number }
@@ -13,7 +14,7 @@ export const nearestOn = (ax: number, ay: number, bx: number, by: number, x: num
 export type Road = [string, number[]];
 export interface Landmark { name: string; mx: number; my: number; r: number }
 export interface Plan { spot(): Spot; towards?(from: Spot): Spot; tilt?: number; needs: Spot[] }
-export interface Place { name: string; also: string; kind: "landmark" | "street"; far(from: Spot): number; plan(): Plan }
+export interface Place { name: string; also: string; kind: "landmark" | "street" | "address"; far(from: Spot): number; plan(): Plan }
 
 export const landmarks: Promise<Landmark[]> = fetch("/models/index.json").then((r) => r.json()).then((l: Landmark[]) => {
   const largest = new Map<string, Landmark>();
@@ -40,6 +41,10 @@ export const spotOn = (world: World, p: Spot): Plan => {
 };
 
 const sunny = Math.atan2(-sunWay.z, sunWay.x);
+export const homeOf = (world: World, { name, x, y }: Home): Place => ({ name, also: "", kind: "address", far: (from) => away(from, { x, y }), plan: () => {
+  const road = nearest(world.roads().map(([, line]) => line), { x, y });
+  return { spot: () => clear(world, road.far < 60 ? road : { x, y }), towards: () => ({ x, y }), tilt: 0.12, needs: [{ x, y }, road] };
+} });
 export const viewOf = (world: World, { mx, my, r }: Landmark): Plan => {
   const hard = (x: number, y: number) => loaded(world, { x, y }) && world.solid(x, y);
   const spot = () => {
