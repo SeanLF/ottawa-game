@@ -97,7 +97,7 @@ export const tell = {
     const value: Told = { ...pin, text, street: ways?.street(pin.x, pin.y) ?? "", eye: { x: round(x), y: round(y), look: round(facing, 1000), tilt: round(tilt, 1000), lift: round(lift), indoors }, world: me.dream ? "solarpunk" : "today", month, hour: round(hour) };
     const fits = change.safeParse({ kind: "wish", id, value });
     if (!fits.success) { set({ busy: false, wrong: fits.error.issues[0].message }); return false; }
-    const jpeg = await picture(), fate = await unsent.post({ id, value, jpeg: jpeg && await written(jpeg) });
+    const jpeg = await picture(), fate = await unsent.post({ id, value, jpeg: jpeg && await written(jpeg).catch(() => null) });
     if (fate === "sent") tell.close(); else set({ busy: false });
     return true;
   },
