@@ -58,7 +58,7 @@ for (const [id, [file, paints]] of Object.entries(CARS)) {
     tone.set(kind === 128 ? [255, 255, 255, kind] : [linear(r) * 255, linear(q) * 255, linear(s) * 255, kind], k * 4);
   }
   const attr = new Float32Array(n * 7); for (let k = 0; k < n; k += 1) attr.set([g.up[k * 3], g.up[k * 3 + 1], g.up[k * 3 + 2], tone[k * 4] / 255, tone[k * 4 + 1] / 255, tone[k * 4 + 2] / 255, tone[k * 4 + 3] / 255], k * 7);
-  const big = id === "tram" ? 14000 : id === "bus" ? 7000 : 5000, extra = { COLOR_0: ["VEC4", 4, Uint8Array, tone, true] }, near = await write(`${to}/rides/${id}-near.glb`, g.at, g.up, extra, slim(g.index, g.at, attr, 7, [0.3, 0.3, 0.3, 1, 1, 1, 2], big, 0.01)), far = await write(`${to}/rides/${id}-far.glb`, g.at, g.up, extra, slim(g.index, g.at, attr, 7, [0.1, 0.1, 0.1, 0.8, 0.8, 0.8, 1.5], id === "tram" ? 1500 : 700, 0.12));
+  const extra = { COLOR_0: ["VEC4", 4, Uint8Array, tone, true] }, near = await write(`${to}/rides/${id}-near.glb`, g.at, g.up, extra, g.index), far = await write(`${to}/rides/${id}-far.glb`, g.at, g.up, extra, slim(g.index, g.at, attr, 7, [0.1, 0.1, 0.1, 0.8, 0.8, 0.8, 1.5], id === "tram" ? 3600 : 1500, 0.03));
   cars.push({ id, paints: Boolean(paints), long: +(high[2] - low[2]).toFixed(2), wide: +(high[0] - low[0]).toFixed(2), tall: +(high[1] - low[1]).toFixed(2), front: +high[2].toFixed(2), rear: +low[2].toFixed(2) });
   console.log(id, "near", near, "far", far, "body", body, order.slice(0, 4).map(([t, s]) => `${t}:${s.toFixed(0)}`).join(" "));
 }
@@ -80,7 +80,7 @@ for (const [id, file, adult] of [["ride1", "cyc1", 1], ["ride2", "cyc2", 1], ["r
   for (let k = 0; k < g.sort.length; k += 1) { sum.set(0, 0, 0); for (let q = 0; q < 3; q += 1) sum.addScaledVector(v.fromArray(g.at, k * 3).applyMatrix4(rest[g.bone[k * 3 + q]]), g.share[k * 3 + q]); low.min(sum); high.max(sum); }
   const n = g.sort.length, uv = new Float32Array(n * 2), four = new Uint8Array(n * 4), w4 = new Float32Array(n * 4), attr = new Float32Array(n * 5);
   for (let k = 0; k < n; k += 1) { uv.set(g.uv[k * 2] < 0 ? [485 / 512, 124 / 512] : [g.uv[k * 2], g.uv[k * 2 + 1]], k * 2); for (let q = 0; q < 3; q += 1) { four[k * 4 + q] = g.bone[k * 3 + q]; w4[k * 4 + q] = g.share[k * 3 + q]; } attr.set([g.up[k * 3], g.up[k * 3 + 1], g.up[k * 3 + 2], uv[k * 2] * 8, uv[k * 2 + 1] * 8], k * 5); }
-  const extra = { TEXCOORD_0: ["VEC2", 2, Float32Array, uv, false], JOINTS_0: ["VEC4", 4, Uint8Array, four, false], WEIGHTS_0: ["VEC4", 4, Float32Array, w4, false] }, near = await write(`${to}/folk/${id}-near.glb`, g.at, g.up, extra, slim(g.index, g.at, attr, 5, [0.3, 0.3, 0.3, 2, 2], 5200, 0.01)), far = await write(`${to}/folk/${id}-far.glb`, g.at, g.up, extra, slim(g.index, g.at, attr, 5, [0.1, 0.1, 0.1, 2, 2], 900, 0.15));
+  const extra = { TEXCOORD_0: ["VEC2", 2, Float32Array, uv, false], JOINTS_0: ["VEC4", 4, Uint8Array, four, false], WEIGHTS_0: ["VEC4", 4, Float32Array, w4, false] }, near = await write(`${to}/folk/${id}-near.glb`, g.at, g.up, extra, g.index), far = await write(`${to}/folk/${id}-far.glb`, g.at, g.up, extra, slim(g.index, g.at, attr, 5, [0.1, 0.1, 0.1, 2, 2], 1400, 0.05));
   writeFileSync(`${to}/folk/${id}.bones`, table);
   copyFileSync(`${from}/palette.webp`, `${to}/folk/${id}.webp`);
   riders.push({ id, bones: g.spots.length, frames, acts: { ride: [0, frames, RATE, 4.6] }, tall: +(high.y - low.y).toFixed(2), adult: Boolean(adult) });

@@ -21,8 +21,9 @@ Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
   bool home = kind > 0.5 && kind < 1.5, glassy = kind > 1.5 && kind < 2.5, slab = kind > 2.5 && kind < 3.5, row = kind > 3.5 && kind < 4.5, civic = kind > 4.5;
   float first = min(home ? 3.0 : civic ? 4.6 : 4.2, max(2.5, top - 0.5)), storey = home ? 2.9 : glassy ? 3.8 : slab ? 3.0 + 0.5 * h2 : civic ? 4.2 : 3.5, rest = top - first - 0.7, count = max(1.0, floor(rest / storey + 0.5));
   if (rest > 2.0) storey = rest / count;
-  bool low1 = q.y < first, crown = q.y > top - 0.7, shop = low1 && !home && !civic;
-  float aim = shop ? 4.2 + h3 : home ? 2.8 : glassy ? 1.5 : slab ? 3.0 + h1 : civic ? 3.3 : 2.6 + 0.7 * h3, n = max(1.0, floor(len / aim + 0.5)), wide = len / n, bay = floor(q.x / wide), a = q.x - bay * wide, level = low1 ? 0.0 : floor((q.y - first) / storey) + 1.0, b = low1 ? q.y : q.y - first - (level - 1.0) * storey, tall = low1 ? first : storey;
+  float most = home ? 3.0 : civic ? 4.6 : 4.2, own1 = min(most, max(2.5, top - vFoot.x - 0.5)), line = vFoot.x + own1;
+  bool low1 = q.y < line, crown = q.y > top - 0.7, shop = low1 && !home && !civic;
+  float aim = shop ? 4.2 + h3 : home ? 2.8 : glassy ? 1.5 : slab ? 3.0 + h1 : civic ? 3.3 : 2.6 + 0.7 * h3, n = max(1.0, floor(len / aim + 0.5)), wide = len / n, bay = floor(q.x / wide), a = q.x - bay * wide, level = low1 ? 0.0 : floor((q.y - first) / storey) + 1.0, b = low1 ? q.y - vFoot.x : q.y - first - (level - 1.0) * storey, tall = low1 ? own1 : storey; bay += vFoot.y * 13.0;
   vec4 w = vec4(0.23 * wide, 0.77 * wide, 0.9, tall - 0.55); float deep = 0.16;
   if (home) w = vec4(0.5 * wide - 0.55, 0.5 * wide + 0.55, 0.95, tall - 0.5);
   if (glassy) { w = vec4(0.03, wide - 0.03, 0.0, tall - 0.9); deep = 0.05; }
@@ -30,7 +31,7 @@ Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
   if (civic) { w = vec4(0.5 * wide - 0.65, 0.5 * wide + 0.65, 0.8, tall - 0.7); deep = 0.34; }
   bool door = (shop || home && low1) && hash2(vec2(bay, 3.0) + seed) < (home ? 0.4 : 0.3);
   if (shop) { w = vec4(0.22, wide - 0.22, 0.45, min(tall - 1.05, 3.0)); deep = 0.22; } if (door) w = home ? vec4(0.5 * wide - 0.48, 0.5 * wide + 0.48, 0.1, 2.25) : vec4(0.22, wide - 0.22, 0.05, min(tall - 1.05, 3.0));
-  float use = step(1.7, len) * step(w.x + 0.3, w.y) * (crown || rest < 1.6 && !low1 ? 0.0 : 1.0) * mid1;
+  float use = step(1.7, len) * step(w.x + 0.3, w.y) * (crown || rest < 1.6 && !low1 || !low1 && first + (level - 1.0) * storey < line - 0.8 ? 0.0 : 1.0) * mid1;
   vec2 slip = ray.xy / max(-ray.z, 0.14), g = vec2(a, b) + slip * deep;
   float hole = box1(w.x, w.y, a, px) * box1(w.z, w.w, b, py) * use, pane = hole * box1(w.x, w.y, g.x, px) * box1(w.z, w.w, g.y, py);
   vec3 wall; float rough = 0.92, spread = noise2(q * 0.45 + seed);
@@ -48,7 +49,7 @@ Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
     vec2 st = q / vec2(0.85, 0.38); st.x += 0.5 * mod(floor(st.y), 2.0); vec2 sf1 = fract(st); float seam = 1.0 - box1(0.02, 0.98, sf1.x, px / 0.85) * box1(0.04, 0.96, sf1.y, py / 0.38);
     wall = (h1 < 0.7 ? vec3(0.46, 0.39, 0.28) : vec3(0.42, 0.41, 0.38)) * (0.84 + 0.3 * mix(0.5, hash2(floor(st)), mid1)); wall *= 1.0 - 0.45 * seam * fine;
   }
-  wall *= 0.90 + 0.16 * spread; wall *= 1.0 - 0.30 * smoothstep(0.9, 0.0, q.y) * (0.5 + 0.5 * noise2(vec2(q.x * 1.7, 2.0)));
+  wall *= 0.90 + 0.16 * spread; wall *= 1.0 - 0.30 * smoothstep(0.9, 0.0, q.y - vFoot.x) * (0.5 + 0.5 * noise2(vec2(q.x * 1.7, 2.0)));
   vec3 trim = home ? vec3(0.62, 0.61, 0.57) : slab || glassy ? vec3(0.09, 0.09, 0.09) : h2 < 0.5 ? vec3(0.09, 0.10, 0.10) : vec3(0.40, 0.37, 0.31);
   if (crown && !home) wall = glassy ? wall : mix(wall, vec3(0.40, 0.37, 0.32), 0.7) * (1.0 - 0.45 * box1(top - 0.70, top - 0.60, q.y, py) - 0.3 * box1(top - 0.12, top - 0.06, q.y, py));
   if (shop) { float pick = hash2(vec2(bay, 7.0) + seed); vec3 sign1 = pick < 0.2 ? vec3(0.055, 0.10, 0.085) : pick < 0.38 ? vec3(0.21, 0.055, 0.045) : pick < 0.55 ? vec3(0.06, 0.075, 0.11) : pick < 0.7 ? vec3(0.36, 0.33, 0.27) : vec3(0.05); if (!glassy) { wall = mix(wall, vec3(0.30, 0.28, 0.25), 0.55 * h2); if (pick < 0.86) wall = mix(wall, sign1, box1(w.w + 0.14, w.w + 0.80, b, py) * box1(0.22, wide - 0.22, a, px) * mid1); } }
@@ -69,8 +70,8 @@ Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
   k.col = col; k.rough = mix(rough, 0.2, pane * (1.0 - bar)); return k;
 }
 Skin timber(vec2 q, float len, float top, float seed, float far) {
-  float first = 4.1, storey = 3.3, up = q.y < first ? q.y / first : fract((q.y - first) / storey), level = q.y < first ? 0.0 : floor((q.y - first) / storey) + 1.0, tall = q.y < first ? first : storey;
-  float n = max(1.0, floor(len / (3.0 + 1.3 * hash1(seed + 1.0)) + 0.5)), wide = len / n, s = q.x / wide, bay = floor(s), a = fract(s) * wide, b = up * tall;
+  float first = 4.1, storey = 3.3, line = vFoot.x + first, up = q.y < line ? (q.y - vFoot.x) / first : fract((q.y - first) / storey), level = q.y < line ? 0.0 : floor((q.y - first) / storey) + 1.0, tall = q.y < line ? first : storey; bool cut = q.y >= line && first + (level - 1.0) * storey < line - 0.8;
+  float n = max(1.0, floor(len / (3.0 + 1.3 * hash1(seed + 1.0)) + 0.5)), wide = len / n, s = q.x / wide, bay = floor(s), a = fract(s) * wide, b = up * tall; bay += vFoot.y * 13.0;
   float px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004, fine = 1.0 - smoothstep(0.02, 0.10, max(px, py)), mid1 = 1.0 - smoothstep(0.25, 0.9, max(px, py));
   float plots = len > 17.0 ? max(1.0, floor(len / 12.5 + 0.5)) : 1.0, plot = min(plots - 1.0, floor(q.x / len * plots)), kind = hash2(vec2(bay, level) + seed);
   int style1 = int(mod(floor(seed + 0.0005) + (plot > plots - 1.5 ? 0.0 : plot) * 5.0, uStyles)); float w = uTimber[style1];
@@ -78,10 +79,10 @@ Skin timber(vec2 q, float len, float top, float seed, float far) {
   float grain = noise2(vec2(q.x * 1.3, q.y * 14.0) + seed) * 0.6 + noise2(vec2(q.x * 4.0, q.y * 60.0)) * 0.4 * fine;
   vec3 post = wood * (0.72 + 0.4 * grain), slat = wood * 1.12 * (0.72 + 0.35 * grain);
   slat *= 1.0 - 0.5 * fine * (1.0 - box1(0.012, 0.088, mod(a, 0.1), px));
-  bool shop = level < 0.5;
+  bool shop = q.y < line;
   float pw = 0.13, bh = shop ? 0.42 : 0.30;
   float inside = box1(pw, wide - pw, a, px) * box1(shop ? 0.12 : 0.05, tall - bh, b, py);
-  bool open = shop ? kind < 0.86 : kind < 0.66;
+  bool open = !cut && (shop ? kind < 0.86 : kind < 0.66);
   float l0 = shop ? 0.5 : 0.14, sill = shop ? 0.55 : (kind < 0.33 ? 0.12 : 0.85);
   float glass = open ? box1(pw + 0.1, wide - pw - 0.1, a, px) * box1(sill, tall - bh - 0.12, b, py) : 0.0;
   float part = floor(wide / 1.25) + 1.0, mull = abs(fract(a / wide * part) - 0.5) * wide / part;
