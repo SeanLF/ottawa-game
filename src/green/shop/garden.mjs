@@ -2,18 +2,9 @@ import * as THREE from "three";
 import { loft, lots, pick, Piece, rod, slab, soft } from "./kit.mjs";
 import { bay, cushion, goods, jar, leaf, legs, stack } from "./pieces.mjs";
 
-const Q = Math.PI / 2, DARK = "#3b2c20", OAK = "#ffffff", SOIL = "#3a281b", BARK = "#5f4630", CREAM = "#efe4cd";
-const GREENS = ["#3f6b36", "#578544", "#6f9a4c", "#2f5a34"], FERN = ["#4d8a3f", "#6aa04a", "#3b7338"], CLOTH = ["#c65f3a", "#d9a441", "#3f7f7b", "#7c4a63", "#efe4cd"], STEEL = "#8b8f90";
+const Q = Math.PI / 2, DARK = "#3b2c20", OAK = "#ffffff", SOIL = "#3a281b", CREAM = "#efe4cd";
+const GREENS = ["#3f6b36", "#578544", "#6f9a4c", "#2f5a34"], CLOTH = ["#c65f3a", "#d9a441", "#3f7f7b", "#7c4a63", "#efe4cd"], STEEL = "#8b8f90";
 const plate = (p, x, y, z, r, colour) => p.add("paint", loft([[0, r * 0.6], [0.02, r]], 10, { shut: "first" }), colour, [x, y, z]);
-const crown = (p, dice, { foot, high, wide, many, size, tones, thick = 0.09 }) => {
-  const top = foot + high * 0.62;
-  p.add("paint", loft([[0, thick * 1.5], [foot * 0.5, thick], [top, thick * 0.55]], 8, { shut: "none" }), BARK);
-  const limbs = Array.from({ length: 9 }, (_, k) => { const a = k * 2.4 + dice() * 0.5, from = foot * 0.75 + (k / 9) * (top - foot * 0.75), long = wide * (0.62 + dice() * 0.35) * (1 - (k / 9) * 0.35), tip = [Math.sin(a) * long, from + high * (0.2 + 0.22 * dice()), Math.cos(a) * long]; p.add("paint", rod([0, from, 0], tip, thick * 0.32, 5), BARK); return tip; });
-  for (let k = 0; k < many; k++) {
-    const [tx, ty, tz] = limbs[k % limbs.length], a = dice() * Math.PI * 2, r = Math.sqrt(dice()) * wide * 0.46, at = [tx * 0.82 + Math.sin(a) * r, ty + (dice() - 0.42) * high * 0.34, tz * 0.82 + Math.cos(a) * r];
-    p.add("paint", leaf(size * (0.8 + dice() * 0.5), size * 0.62), pick(dice, tones), at, [0.2 + dice() * 0.9, dice() * Math.PI * 2, (dice() - 0.5) * 0.8]);
-  }
-};
 const tub = (p, r, h, colour) => { p.add("wood", loft([[0, r * 0.88], [h, r], [h, r * 0.9], [h - 0.06, r * 0.88]], 18, { shut: "first" }), colour); p.add("paint", loft([[h - 0.06, r * 0.89], [h - 0.03, r * 0.3]], 14, { shut: "last" }), SOIL); };
 const tool = (p, x, y, z, kind, dice) => {
   if (kind === 0) p.add("wood", slab(0.026, 0.3, 0.022), OAK, [x, y, z]).add("paint", slab(0.12, 0.045, 0.036), "#4a4d4f", [x, y + 0.16, z]);
@@ -81,22 +72,25 @@ export const pieces = {
     }
     return p;
   } },
-  fern: { against: "middle", for: ["garden", "corridor"], both: true, make: () => {
-    const p = new Piece(), dice = lots(306);
-    tub(p, 0.52, 0.46, "#e2cbb0");
-    for (let k = 0; k < 17; k++) {
-      const a = k * 2.4, up = 0.5 + dice() * 0.75, out = 0.42 + dice() * 0.36, at = (t) => [Math.sin(a) * out * t, 0.45 + up * Math.sin(t * 2.1) * 0.95, Math.cos(a) * out * t];
-      for (let q = 1; q <= 8; q++) for (const s of [-1, 1]) p.add("paint", leaf(0.24 * (1.12 - q / 9), 0.07), FERN[(k + q) % 3], at(q / 8), [0.25, a + s * 1.15, 0]);
-    }
-    return p;
-  } },
-  tree: { against: "middle", for: ["garden", "corridor"], both: true, make: () => { const p = new Piece(), dice = lots(307); tub(p, 0.62, 0.55, "#d8bd9e"); crown(p, dice, { foot: 1.7, high: 1.75, wide: 1.05, many: 330, size: 0.3, tones: GREENS, thick: 0.05 }); return p; } },
+  fern: { against: "middle", for: ["garden", "corridor"], both: true, make: () => { const p = new Piece(); tub(p, 0.52, 0.46, "#e2cbb0"); return p; } },
+  tree: { against: "middle", for: ["garden", "corridor"], both: true, make: () => { const p = new Piece(); tub(p, 0.62, 0.55, "#d8bd9e"); return p; } },
+  tree_bed: { against: "middle", for: ["garden"], both: true, make: () => new Piece().add("paint", loft([[0.3, 0.3], [0.38, 0.12]], 10, { shut: "last" }), SOIL) },
   tree_big: { against: "middle", for: ["garden"], both: true, make: () => {
-    const p = new Piece(), dice = lots(308);
-    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; p.add("wood", soft(0.86, 0.46, 0.42, 0.02), OAK, [Math.sin(a) * 1.55, 0.23, Math.cos(a) * 1.55], [0, a, 0]); }
-    p.add("paint", loft([[0.36, 1.4], [0.42, 0.3]], 20, { shut: "last" }), SOIL);
-    crown(p, dice, { foot: 3.6, high: 5.2, wide: 2.7, many: 820, size: 0.52, tones: GREENS, thick: 0.15 });
-    for (let k = 0; k < 46; k++) { const a = dice() * 7, r = 0.5 + dice() * 0.75; p.add("paint", leaf(0.34, 0.12), pick(dice, FERN), [Math.sin(a) * r, 0.42, Math.cos(a) * r], [-0.7 - dice() * 0.4, dice() * 7, 0]); }
+    const p = new Piece();
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; p.add("wood", soft(0.64, 0.46, 0.42, 0.02), OAK, [Math.sin(a) * 1.55, 0.23, Math.cos(a) * 1.55], [0, a, 0]); }
+    return p.add("paint", loft([[0.36, 1.4], [0.42, 0.3]], 20, { shut: "last" }), SOIL);
+  } },
+  piano: { against: "middle", for: ["garden"], make: () => {
+    const p = new Piece(), dice = lots(310);
+    p.add("wood", soft(1.5, 1.22, 0.36, 0.02), "#9c6b45", [0, 0.61, -0.12]).add("wood", soft(1.54, 0.04, 0.42, 0.012), "#8a5c3a", [0, 1.24, -0.12]).add("wood", soft(1.44, 0.09, 0.3, 0.014), "#9c6b45", [0, 0.68, 0.18]);
+    for (const x of [-0.7, 0.7]) p.add("wood", soft(0.08, 0.64, 0.08, 0.012), "#8a5c3a", [x, 0.32, 0.27]);
+    p.add("paint", slab(1.26, 0.016, 0.14), "#f2ead8", [0, 0.733, 0.22]);
+    for (let k = 0; k < 24; k++) if (k % 7 !== 2 && k % 7 !== 6) p.add("paint", slab(0.022, 0.016, 0.09), "#26211e", [-0.59 + k * 0.0515, 0.748, 0.195]);
+    p.add("wood", soft(0.62, 0.26, 0.02, 0.006), "#8a5c3a", [0, 1.02, 0.08], [-0.2, 0, 0]);
+    for (const x of [-0.13, 0.13]) p.add("paint", slab(0.23, 0.29, 0.006), CREAM, [x, 1.05, 0.1], [-0.2, 0, 0]);
+    jar(p, 0.55, 1.26, -0.12, 0.05, 0.12, pick(dice, CLOTH), CREAM);
+    p.add("wood", soft(0.62, 0.05, 0.36, 0.012), OAK, [0, 0.45, 0.62]);
+    for (const x of [-0.27, 0.27]) for (const z of [0.5, 0.74]) p.add("paint", rod([x, 0, z], [x, 0.44, z], 0.018, 6), DARK);
     return p;
   } },
   sewing: { against: "middle", for: ["garden"], make: () => {

@@ -1,0 +1,74 @@
+/** What a row in buildings.json can add to the mapped parts: traced boxes, dormers, battlements, panels and masts. */
+import { covers, edges, topAt } from "./shape.mjs";
+
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], minus = (a, b) => a.map((v, k) => v - b[k]), unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((q) => q / l); };
+const spun = ([u, v], turn) => { const t = (turn * Math.PI) / 180; return [+(u * Math.cos(t) - v * Math.sin(t)).toFixed(2), +(u * Math.sin(t) + v * Math.cos(t)).toFixed(2)]; };
+/** Buildings stand at an angle to north. A row can give its frame in degrees; then uv is a point and span a box [u0, u1, v0, v1] along the walls, and a face counts from there too. */
+export const framed = (frame, { uv, span, ...rest }) => ({
+  ...rest, ...(uv && { at: spun(uv, frame) }), ...(rest.face !== undefined && { face: rest.face + frame }), ...((uv || span) && { turn: (rest.turn ?? 0) + frame }),
+  ...(span && { ring: [[0, 2], [1, 2], [1, 3], [0, 3]].map(([a, b]) => spun([span[a], span[b]], frame)) }),
+});
+/** A traced part: a ring as it is, a round one, or a box by its middle, its two sides and the direction of the long one in degrees. */
+export const traced = ({ at, long, wide, turn = 0, round = 0, sides = 24, ring = undefined, ...rest }) => {
+  const t = (turn * Math.PI) / 180, put = (u, v) => [+(at[0] + u * Math.cos(t) - v * Math.sin(t)).toFixed(2), +(at[1] + u * Math.sin(t) + v * Math.cos(t)).toFixed(2)];
+  return { holes: [], measured: [0, rest.height ?? 0, 0], ...rest, ring: ring ?? (round ? Array.from({ length: sides }, (_, k) => { const a = ((k + 0.5) / sides) * Math.PI * 2; return put(Math.cos(a) * round, Math.sin(a) * round); }) : [put(-long / 2, -wide / 2), put(long / 2, -wide / 2), put(long / 2, wide / 2), put(-long / 2, wide / 2)]) };
+};
+/** The lower edges of steep roofs, where dormers stand: a to b with the outside on the right, and how steep the slope behind it is. */
+export const eaves = (parts, part, least, above = 0) => edges(part.roof).rim.flatMap(({ a, b, n }) => {
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1]), out = [(b[1] - a[1]) / long, (a[0] - b[0]) / long], x = (a[0] + b[0]) / 2 + out[0] * 0.5, y = (a[1] + b[1]) / 2 + out[1] * 0.5;
+  const low = Math.min(...part.roof.flat().map((p) => p[2])), steep = (n[0] * out[0] + n[1] * out[1]) / Math.max(n[2], 0.01);
+  if (long < least || a[2] < above || steep < 0.8 || steep > 8 || Math.abs(a[2] - b[2]) > 0.08 * long || Math.min(a[2], b[2]) > low + 1.5) return [];
+  return parts.some((o) => o !== part && covers(o, x, y) && (topAt(o.roof, x, y) ?? 0) > Math.max(a[2], b[2]) + 0.4) ? [] : [{ a, b, long, out, steep }];
+});
+const face = (s, points, look, tone, away, flat) => { const n = unit(cross(minus(points[1], points[0]), minus(points[2], points[0]))), sign = n[0] * away[0] + n[1] * away[1] + n[2] * away[2] < 0 ? -1 : 1; s.put("solid", points, n.map((v) => v * sign), flat ?? points.map(() => [0, 1, 0.5, 1]), look, tone); };
+export const dormers = (s, eave, { every, wide, high, inset = 0.5 }, look, tones) => {
+  const { a, b, long, out, steep } = eave, count = Math.max(1, Math.round(long / every)), way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long], peak = wide * 0.62;
+  for (let k = 0; k < count; k += 1) {
+    const u = ((k + 0.5) * long) / count, at = (side, deep, up) => [a[0] + way[0] * (u + side) - out[0] * deep, a[1] + way[1] * (u + side) - out[1] * deep, a[2] + ((b[2] - a[2]) * u) / long + up], foot = inset * steep, top = foot + high, w = wide / 2, front = [...out, 0];
+    face(s, [at(-w, inset, foot - 0.2), at(w, inset, foot - 0.2), at(w, inset, top), at(0, inset, top + peak), at(-w, inset, top)], look.wall, tones.wall, front);
+    face(s, [at(-w * 0.62, inset - 0.05, foot + 0.35), at(w * 0.62, inset - 0.05, foot + 0.35), at(w * 0.62, inset - 0.05, top - 0.1), at(-w * 0.62, inset - 0.05, top - 0.1)], "pane", tones.wall, front, [[0, 0, wide * 0.62, high - 0.45], [wide * 0.62, 0, wide * 0.62, high - 0.45], [wide * 0.62, high - 0.45, wide * 0.62, high - 0.45], [0, high - 0.45, wide * 0.62, high - 0.45]]);
+    for (const e of [-1, 1]) {
+      face(s, [at(w * e, inset, foot), at(w * e, inset, top), at(w * e, top / steep, top)], look.roof, tones.roof, [way[0] * e, way[1] * e, 0]);
+      face(s, [at((w + 0.15) * e, inset - 0.2, top - 0.12), at(0, inset - 0.2, top + peak + 0.03), at(0, (top + peak) / steep, top + peak + 0.03), at((w + 0.15) * e, top / steep, top - 0.12)], look.roof, tones.roof, [way[0] * e * 0.5, way[1] * e * 0.5, 1]);
+    }
+  }
+};
+export const battlements = (s, { a, b, n }, { every, wide, high }, look, tone) => {
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1]), count = Math.floor((long + every - wide) / every);
+  if (long < wide || Math.abs(a[2] - b[2]) > 0.05) return;
+  for (let k = 0; k < count; k += 1) { const u = (long - (count - 1) * every) / 2 + k * every, x = a[0] + ((b[0] - a[0]) * u) / long - n[0] * 0.2, y = a[1] + ((b[1] - a[1]) * u) / long - n[1] * 0.2; s.bar([x, y, a[2] - 0.05], [x, y, a[2] + high], wide, look, [...n, 0], 0.4, tone); }
+};
+/** A flat panel on a wall: its middle, the way it looks in degrees, its width, from and to which height. */
+export const panel = (s, { at: [x, y], face: way, wide, from, to, look, tone, out = 0.08 }) => {
+  const t = (way * Math.PI) / 180, n = [Math.cos(t), Math.sin(t), 0], at = (u, z) => [x + n[0] * out - n[1] * u, y + n[1] * out + n[0] * u, z], high = to - from;
+  s.put(look === "glass" ? "glass" : "solid", [at(-wide / 2, from), at(wide / 2, from), at(wide / 2, to), at(-wide / 2, to)], n, [[0, 0, wide, high], [wide, 0, wide, high], [wide, high, wide, high], [0, high, wide, high]], look === "glass" ? 1 : look, tone);
+};
+/** A beam, a coping or a hedge along the top of a wall: how high, how wide, how far in from the wall, and from where it counts. */
+export const lined = (s, { a, b, n }, { look, high, wide, inset = 0, from = 0 }, tone) => {
+  if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.6 || Math.abs(a[2] - b[2]) > 0.05) return;
+  const at = ([x, y, z]) => [x - n[0] * (inset + wide / 2), y - n[1] * (inset + wide / 2), z + from + high / 2];
+  s.bar(at(a), at(b), wide, look, [0, 0, 1], high, tone);
+};
+/** Storeys of glass set into a wall, each from one height to another: behind the glass a room of a few metres with a warm floor, ceiling and back wall. */
+export const recess = (s, w, bands, { wall, tone, detail, deep = 2.6, every = 3.1 }) => {
+  const long = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), low = Math.max(...w.down), top = Math.min(w.a[2], w.b[2]), open = long < 4 ? [] : bands.filter(([from, to]) => from >= low && to <= top - 0.2).sort((p, q) => p[0] - q[0]), way = [(w.b[0] - w.a[0]) / long, (w.b[1] - w.a[1]) / long];
+  const at = (u, d, z) => [w.a[0] + way[0] * u - w.n[0] * d, w.a[1] + way[1] * u - w.n[1] * d, z], side = 0.5, end = long - 0.5, piece = (from, to, u0, u1) => s.wall("solid", { a: [...at(u0, 0, 0).slice(0, 2), to[0]], b: [...at(u1, 0, 0).slice(0, 2), to[1]], down: from, n: w.n }, wall, tone);
+  let from = w.down;
+  for (const [z0, z1] of open) {
+    piece(from, [z0, z0], 0, long); piece([z0, z0], [z1, z1], 0, side); piece([z0, z0], [z1, z1], end, long);
+    const room = [[at(side, deep, z0), at(end, deep, z0), at(end, deep, z1), at(side, deep, z1), [...w.n, 0]], [at(side, 0, z0), at(end, 0, z0), at(end, deep, z0), at(side, deep, z0), [0, 0, 1]], [at(side, 0, z1), at(side, deep, z1), at(end, deep, z1), at(end, 0, z1), [0, 0, -1]], [at(side, 0, z0), at(side, deep, z0), at(side, deep, z1), at(side, 0, z1), [...way, 0]], [at(end, 0, z0), at(end, 0, z1), at(end, deep, z1), at(end, deep, z0), [-way[0], -way[1], 0]]];
+    for (const [a, b, c, d, n] of room) s.put("solid", [a, b, c, d], n, [[0, 0, 0, 0], [1, 0, 0, 0], [1, 1, 0, 0], [0, 1, 0, 0]], "floor", [0.40, 0.27, 0.16]);
+    s.wall("glass", { a: at(side, 0.12, z1), b: at(end, 0.12, z1), down: [z0, z0], n: w.n }, 1);
+    if (detail) { const count = Math.max(1, Math.round((end - side) / every)); for (let k = 0; k <= count; k += 1) { const u = side + ((end - side) * k) / count; s.bar(at(u, 0.06, z0), at(u, 0.06, z1), 0.13, "steel", [...w.n, 0], 0.3); } }
+    from = [z1, z1];
+  }
+  piece(from, [w.a[2], w.b[2]], 0, long);
+};
+export const mast = (s, { at: [x, y], wide, high, turn = 0, each = 3, tone }) => {
+  const t = (turn * Math.PI) / 180, h = wide / 2, c = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([u, v]) => [x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)]), rows = Math.round(high / each), side = [Math.cos(t), Math.sin(t), 0];
+  c.forEach((p, k) => {
+    const q = c[(k + 1) % 4];
+    s.bar([...p, -1], [...p, high], 0.32, "steel", side, 0.32, tone);
+    for (let r = 1; r <= rows; r += 1) { const z = (r * high) / rows, low = ((r - 1) * high) / rows; s.bar([...p, z], [...q, z], 0.2, "steel", [0, 0, 1], 0.2, tone); s.bar(r % 2 ? [...p, low] : [...q, low], r % 2 ? [...q, z] : [...p, z], 0.14, "steel", [0, 0, 1], 0.14, tone); }
+  });
+};

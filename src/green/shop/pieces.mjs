@@ -86,7 +86,7 @@ export const chair = (colour) => {
   for (const x of [-1, 1]) { p.add("paint", rod([x * 0.18, 0, 0.18], [x * 0.16, 0.44, 0.15], 0.012, 4), DARK); p.add("paint", rod([x * 0.19, 0, -0.22], [x * 0.17, 0.46, -0.17], 0.012, 4), DARK); p.add("paint", rod([x * 0.17, 0.46, -0.17], [x * 0.17, 0.76, -0.235], 0.011, 4), DARK); }
   return p;
 };
-const screen = (p, x, y, z, w, h, turn = 0, tilt = -0.18, light = "#dfe9ee") => { const g = new Piece(); g.add("paint", slab(w, h, 0.018), "#23211f"); g.add("paint", new THREE.PlaneGeometry(w * 0.93, h * 0.9), light, [0, 0, 0.0102]); p.join(g, [x, y, z], [tilt, turn, 0]); };
+export const screen = (p, x, y, z, w, h, turn = 0, tilt = -0.18, light = "#dfe9ee") => { const g = new Piece(); g.add("paint", slab(w, h, 0.018), "#23211f"); g.add("paint", new THREE.PlaneGeometry(w * 0.93, h * 0.9), light, [0, 0, 0.0102]); p.join(g, [x, y, z], [tilt, turn, 0]); };
 export const cushion = (w, h, d, r = 0.05) => new RoundedBoxGeometry(w, h, d, 1, r);
 export const leaf = (long, wide) => {
   const rows = [[0, 0.12, 0], [0.32, 1, 0.1], [0.7, 0.82, 0.05], [1, 0, -0.16]], spots = [], index = [];

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { clearOf } from "../room.ts";
-import { on, opened, type Plan, type Point, type Room, rules, type Segment } from "./plan.ts";
+import { closing, on, opened, type Plan, type Point, type Room, rules, type Segment } from "./plan.ts";
 
 const box = (x0: number, y0: number, x1: number, y1: number) => ({ outer: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] as [number, number][], holes: [] });
 const ring = (x0: number, y0: number, x1: number, y1: number): Segment[] => [[x0, y0, x1, y0], [x1, y0, x1, y1], [x1, y1, x0, y1], [x0, y1, x0, y0]];
@@ -44,4 +44,7 @@ test("no ceiling of the top floor covers an opening in its floor", () => {
   const square = (a: number, b: number): Point[] => [[a, a], [b, a], [b, b], [a, b]], empty = { plates: [], walls: [], rails: [], rooms: [], ways: [] }, story = (level: number) => ({ ...empty, level, floor: level * 5, ceiling: level * 5 + 4, over: [{ outer: square(0, 20), holes: [] }], holes: [{ outer: square(5, 9), holes: [square(6, 7)] }] });
   const after = opened({ stories: [story(0), story(1)] } as unknown as Plan);
   assert.deepEqual([on(after.stories[1].over, 7.5, 7.5), on(after.stories[1].over, 6.5, 6.5), on(after.stories[1].over, 12, 12), on(after.stories[0].over, 7.5, 7.5)], [false, false, true, true]);
+});
+test("two wall ends that nearly meet are joined, corners that meet are left alone", () => {
+  assert.deepEqual(closing([[0, 0, 5, 0], [5, 0, 5, 4], [5.15, 4.1, 9, 4]], [[9.2, 4]]), [[5, 4, 5.15, 4.1], [9, 4, 9.2, 4]]);
 });

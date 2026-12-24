@@ -5,14 +5,15 @@ import type { Work } from "./ready";
 import { lookOf, type Style } from "./style";
 import type { Tint } from "./shell";
 
-const SIDE = 768, FULL = 2.4, GRID = 3, SHOP = 0.35;
+const SIDE = 768, FULL = 2.4, GRID = 3, SHOP = 0.46;
 const css = (t: Tint, a: number) => `rgba(${t.map((v) => Math.round(v * 255)).join(",")},${a})`;
 const read = `
 uniform highp sampler2DArray uGlow; uniform vec4 uGlowBox; uniform vec2 uGlowRise; uniform vec3 uGlowDay;
 vec3 glowAt(vec3 at, vec3 n) {
   float layer = step(uGlowRise.x, at.y) + step(uGlowRise.y, at.y);
   vec4 g = textureLod(uGlow, vec3((vec2(at.x, -at.z) + vec2(n.x, -n.z) * 0.35 - uGlowBox.xy) / uGlowBox.zw, layer), n.y < -0.4 ? 4.0 : 0.0);
-  return (g.rgb + g.a * uGlowDay) * ${FULL.toFixed(1)};
+  vec3 light = (g.rgb + g.a * uGlowDay) * ${FULL.toFixed(1)};
+  return n.y < -0.4 ? mix(vec3(1.62, 1.55, 1.44), light, 0.25) : light;
 }`;
 /** The light of the halls, painted once per floor: pools under the lamps, light from the shop windows, daylight under the skylights, darker edges. */
 export const glow = (plan: Plan) => {
@@ -29,7 +30,7 @@ export const glow = (plan: Plan) => {
     const lit = canvas(), sun = canvas(), white: Tint = [1, 1, 1], black: Tint = [0, 0, 0], top = Math.max(...plan.stories.map((s) => s.level));
     for (const [layer, s] of plan.stories.entries()) {
       for (const [g, v] of [[lit, style.hall.lamp.map((c) => c * style.hall.base) as Tint], [sun, black]] as const) { g.globalCompositeOperation = "source-over"; g.fillStyle = css(v, 1); g.fillRect(x0, y0, wide, wide); g.globalCompositeOperation = "lighter"; }
-      for (const lamp of ceilings.get(s.level)?.lamps ?? []) pool(lit, lamp, 3.6, style.hall.lamp, 0.3);
+      for (const lamp of ceilings.get(s.level)?.lamps ?? []) pool(lit, lamp, 5.4, style.hall.lamp, 0.26);
       yield "more";
       for (const o of ceilings.get(s.level)?.slats ?? []) if (o.open) pool(lit, [o.x, o.y], 3.2, style.hall.lamp, 0.035);
       yield "more";
