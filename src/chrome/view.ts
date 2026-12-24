@@ -8,8 +8,8 @@ export type MapSize = "small" | "near" | "large";
 export type StatsSize = "off" | "small" | "large";
 export type SheetName = "none" | "help" | "world";
 export interface Notice { symbol: string; says: string }
-export interface View { dream: number; device: Device; family: Family; keys: readonly Control[]; map: MapSize; held: boolean; sheet: SheetName; row: string; tab: "desk" | "pad"; stats: StatsSize; place: string; step: string; dots: string; notice: Notice; told: boolean; finding: boolean; telling: boolean; ready: boolean; named: boolean; broken: boolean; roads: boolean }
-const start: View = { dream: 0, device: input.device(), family: input.family(), keys: input.active, map: "small", held: false, sheet: "none", row: "", tab: "desk", stats: "off", place: "", step: "", dots: "", notice: { symbol: "", says: "" }, told: false, finding: false, telling: false, ready: false, named: false, broken: false, roads: false };
+export interface View { dream: number; device: Device; family: Family; keys: readonly Control[]; map: MapSize; held: boolean; sheet: SheetName; row: string; tab: "desk" | "pad"; stats: StatsSize; place: string; step: string; dots: string; notice: Notice; told: boolean; finding: boolean; telling: boolean; ready: boolean; named: boolean; broken: boolean; roads: boolean; drawn: boolean }
+const start: View = { dream: 0, device: input.device(), family: input.family(), keys: input.active, map: "small", held: false, sheet: "none", row: "", tab: "desk", stats: "off", place: "", step: "", dots: "", notice: { symbol: "", says: "" }, told: false, finding: false, telling: false, ready: false, named: false, broken: false, roads: false, drawn: false };
 export const store = createStateStore({ ...start });
 export const see = <K extends keyof View>(k: K) => store.get(`/${k}`) as View[K];
 export const show = <K extends keyof View>(k: K, v: View[K]) => store.set(`/${k}`, v);
@@ -27,6 +27,10 @@ const notify = () => {
   hide = window.setTimeout(() => show("told", false), HOLD);
 };
 document.documentElement.dataset.device = input.device();
+const by = (hand: "keys" | "hand") => { document.documentElement.dataset.by = hand; };
+addEventListener("keydown", () => by("keys"), true);
+addEventListener("pointerdown", () => by("hand"), true);
+addEventListener("pointermove", (e) => { if (e.movementX || e.movementY) by("hand"); }, true);
 input.heard(() => {
   const device = input.device();
   if (device !== see("device")) { show("device", device); show("tab", device === "pad" ? "pad" : "desk"); }
@@ -34,6 +38,7 @@ input.heard(() => {
   notify();
   if (see("sheet") !== "help") show("keys", input.active);
   document.documentElement.dataset.device = device;
+  if (device === "pad") by("keys");
 });
 
 export const live = new Map<string, HTMLElement>();

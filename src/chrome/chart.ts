@@ -18,6 +18,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   map.keyboard.disableRotation();
   const mark = new Marker({ element: pin, rotationAlignment: "map", subpixelPositioning: true }).setLngLat(toLngLat(me.x, me.y)).addTo(map);
   map.once("load", () => { element.dataset.drawn = ""; });
+  for (const end of ["load", "error"] as const) map.once(end, () => show("drawn", true));
 
   let mode: "follow" | "hold" | "arrive" = "follow";
   const watch = (next: typeof mode) => {
