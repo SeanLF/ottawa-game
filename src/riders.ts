@@ -14,16 +14,16 @@ type Style = keyof typeof table.bare;
 const RAISED = 0.6, NEAR = 32;
 const chosen = (of: Record<string, number>, toss: number): string => { const all = Object.entries(of); let left = toss * all.reduce((a, [, n]) => a + n, 0); for (const [k, n] of all) { left -= n; if (left <= 0) return k; } return all[0][0]; };
 export const riders = async (scene: THREE.Scene) => {
-  const { list, grown, seats, perched, begin, set } = await company(scene), rows = list.slice(0, grown).map(({ frames }) => Object.fromEntries(Object.entries(seats.rows).map(([fit, { ride, stop }]) => [fit, { ride: [ride[0] + frames, ride[1]], stop: [stop[0] + frames, stop[1]] } satisfies Rows])));
+  const { all, list, grown, seats, perched, begin, set } = await company(scene), rows = list.map(({ frames }) => Object.fromEntries(Object.entries(seats.rows).map(([fit, { ride, stop }]) => [fit, { ride: [ride[0] + frames, ride[1]], stop: [stop[0] + frames, stop[1]] } satisfies Rows])));
   const tilt = new THREE.Matrix4(), cap = new THREE.Matrix4(), at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), across = new THREE.Vector3(1, 0, 0), up = new THREE.Vector3(0, 1, 0), bent = new THREE.Quaternion(), tone = new THREE.Vector4(), seated = new THREE.Matrix4(), bowl = (yard: Yard) => yard.list.findIndex((v) => v.id === "helmet-bowl");
   const seatOf = (who: number, bike: Vehicle) => { const seat = seats.people[list[who].id], fit = bike.fit ?? "upright"; return { seat, fit, raise: seat.raise[fit] - RAISED }; };
   const mount = (r: Cyclist, others: Iterable<Cyclist>, chance: () => number): void => {
     if (!r.yard) return;
-    const taken = new Set<number>(), style = r.yard.list[r.kind].id.slice(5) as Style, who = (() => { for (const o of others) if (o.rider && Math.hypot(o.x - r.x, o.y - r.y) < table.apart) taken.add(o.rider.who); return pickOther(grown, taken, chance()); })();
+    const taken = new Set<number>(), style = r.yard.list[r.kind].id.slice(5) as Style, who = (() => { for (const o of others) if (o.rider && Math.hypot(o.x - r.x, o.y - r.y) < table.apart) taken.add(o.rider.who); return pickOther(list.length, taken, chance()); })();
     const shape = r.yard.list.findIndex((v) => v.id === `helmet-${chosen(table.helmets[style], chance())}`), slot = chance() < table.bare[style] || shape < 0 || table.covered.includes(list[who].id) ? -1 : r.yard.slots.pop() ?? -1;
     r.rider = { who, own: Math.floor(chance() * 4096), slot, shape, shell: packed(new THREE.Color(chosen(table.shells, chance()))) };
     const { share, hours, size: [small, big] } = table.child, { own } = r.rider, luck = (k: number) => toss(own, 20 + k);
-    if (luck(0) < ((share as Record<string, number>)[style] ?? 0) && town.get().hour > hours[0] && town.get().hour < hours[1]) r.rider.child = { who: grown + Math.floor(luck(1) * (list.length - grown)), own: Math.floor(luck(2) * 4096), size: small + (big - small) * luck(3), slot: r.yard.slots.pop() ?? -1, shell: packed(new THREE.Color(chosen(table.shells, luck(4)))) };
+    if (luck(0) < ((share as Record<string, number>)[style] ?? 0) && town.get().hour > hours[0] && town.get().hour < hours[1]) r.rider.child = { who: grown + Math.floor(luck(1) * (all.length - grown)), own: Math.floor(luck(2) * 4096), size: small + (big - small) * luck(3), slot: r.yard.slots.pop() ?? -1, shell: packed(new THREE.Color(chosen(table.shells, luck(4)))) };
   };
   const part = (r: Cyclist): void => {
     for (const w of [r.rider, r.rider?.child]) {
@@ -51,7 +51,7 @@ export const riders = async (scene: THREE.Scene) => {
     const { who, slot, shape, shell, child } = r.rider, glance = r.rider.glance = (r.rider.glance ?? 0) + (peek - (r.rider.glance ?? 0)) * Math.min(1, dt * 9), { seat, fit } = seatOf(who, r.yard.list[r.kind]);
     set(who, r.x, r.y, place, actOf(r.move, rows[who][fit]), r.rider.own, slot >= 0, glance);
     if (child) {
-      const { acts, id } = list[child.who], [first] = acts.perch, { head, skull } = perched[id];
+      const { acts, id } = all[child.who], [first] = acts.perch, { head, skull } = perched[id];
       seated.compose(at.fromArray(table.child.seat), turn.identity(), size.setScalar(child.size)).premultiply(place);
       set(child.who, r.x, r.y, seated, [first, 1, 0, 0], child.own, child.slot >= 0);
       if (child.slot >= 0) wear(r, child.slot, bowl(r.yard), child.shell, head, skull, seated);

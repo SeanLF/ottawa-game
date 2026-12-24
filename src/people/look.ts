@@ -96,7 +96,7 @@ const riding = async (cast: [bike: string, paint: string, who: number, crank: nu
 };
 const folk = async (who: number[], turns: [turn: number, tilt: number, high?: number, fov?: number][], across: number, act = "stand", at = 0, month = 7, by = 0, look = 0) => {
   world.set({ month, now: false });
-  const scene = stage(), { list, begin, put } = await company(scene);
+  const scene = stage(), { all: list, begin, put } = await company(scene);
   while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < list.length * 3) await new Promise((r) => { setTimeout(r, 100); });
   Object.assign(me, { lift: 0, y: 0 });
   uni.uT.value += 1;
@@ -166,7 +166,7 @@ const fleet = async (load = 0.6, month = 1, away = rules.folk) => {
 const crowd = async (hour: number, month: number, rain: number, seconds: number, wanted: (string | [eye: [number, number, number], to: [number, number, number], fov: number])[], across: number, wide = 24) => {
   world.set({ month, hour, now: false });
   Object.assign(me, { x: 0, y: -wide / 2, look: Math.PI / 2, lift: 4, dream: false });
-  const scene = stage(), rows = [-1.5, 1.5].flatMap((q) => [-6, 0, 6].map((d, k) => [0, 100 + k * 2 + (q > 0 ? 10 : 0), 101 + k * 2 + (q > 0 ? 10 : 0), 90, -wide * 1.4, q + d, wide * 1.4, q + d])), floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xa8adb0, roughness: 0.95 })), { list } = await company(scene), town = await walkers(scene, { height: () => 0, deck: () => null, solid: () => false }, rows, 1, () => ({ hour, chill: month > 11 || month < 4 ? 1 : 0, rain }));
+  const scene = stage(), rows = [-1.5, 1.5].flatMap((q) => [-6, 0, 6].map((d, k) => [0, 100 + k * 2 + (q > 0 ? 10 : 0), 101 + k * 2 + (q > 0 ? 10 : 0), 90, -wide * 1.4, q + d, wide * 1.4, q + d])), floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xa8adb0, roughness: 0.95 })), { all: list } = await company(scene), town = await walkers(scene, { height: () => 0, deck: () => null, solid: () => false }, rows, 1, () => ({ hour, chill: month > 11 || month < 4 ? 1 : 0, rain }));
   floor.receiveShadow = true;
   scene.add(floor);
   while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < list.length * 3 + 18) await new Promise((r) => { setTimeout(r, 100); });
