@@ -4,10 +4,11 @@ import { me } from "./core";
 import { actOf, lean, type Motion, pedal, pickOther, type Rows } from "./people/motion";
 import table from "./people/riders.json";
 import { drive, packed, type Vehicle, type Yard } from "./wheels";
+import { toss } from "./people/clothes";
 import { world as town } from "./world";
 
 interface Child { who: number; own: number; size: number; slot: number; shell: number }
-export interface Rider { child?: Child; glance?: number; who: number; own?: number; slot: number; shape: number; shell: number }
+export interface Rider { child?: Child; glance?: number; who: number; own: number; slot: number; shape: number; shell: number }
 export interface Cyclist { x: number; y: number; kind: number; v: number; paint: THREE.Color; draw: number; look: number; move: Motion; rider: Rider | null; yard: Yard | null }
 type Style = keyof typeof table.bare;
 const RAISED = 0.6, NEAR = 32;
@@ -21,8 +22,8 @@ export const riders = async (scene: THREE.Scene) => {
     const taken = new Set<number>(), style = r.yard.list[r.kind].id.slice(5) as Style, who = (() => { for (const o of others) if (o.rider && Math.hypot(o.x - r.x, o.y - r.y) < table.apart) taken.add(o.rider.who); return pickOther(grown, taken, chance()); })();
     const shape = r.yard.list.findIndex((v) => v.id === `helmet-${chosen(table.helmets[style], chance())}`), slot = chance() < table.bare[style] || shape < 0 || table.covered.includes(list[who].id) ? -1 : r.yard.slots.pop() ?? -1;
     r.rider = { who, own: Math.floor(chance() * 4096), slot, shape, shell: packed(new THREE.Color(chosen(table.shells, chance()))) };
-    const { share, hours, size: [small, big] } = table.child;
-    if (chance() < ((share as Record<string, number>)[style] ?? 0) && town.get().hour > hours[0] && town.get().hour < hours[1]) r.rider.child = { who: grown + Math.floor(chance() * (list.length - grown)), own: Math.floor(chance() * 4096), size: small + (big - small) * chance(), slot: r.yard.slots.pop() ?? -1, shell: packed(new THREE.Color(chosen(table.shells, chance()))) };
+    const { share, hours, size: [small, big] } = table.child, { own } = r.rider, luck = (k: number) => toss(own, 20 + k);
+    if (luck(0) < ((share as Record<string, number>)[style] ?? 0) && town.get().hour > hours[0] && town.get().hour < hours[1]) r.rider.child = { who: grown + Math.floor(luck(1) * (list.length - grown)), own: Math.floor(luck(2) * 4096), size: small + (big - small) * luck(3), slot: r.yard.slots.pop() ?? -1, shell: packed(new THREE.Color(chosen(table.shells, luck(4)))) };
   };
   const part = (r: Cyclist): void => {
     for (const w of [r.rider, r.rider?.child]) {

@@ -7,8 +7,10 @@ import "../season";
 import { me, uni } from "../core";
 import { company } from "../bodies";
 import { folk as walkers } from "../folk";
+import { type Act, figure } from "../player/figure";
 import { coach, type Section } from "../transit/coach";
 import kinds from "../transit/kinds.json";
+import rules from "../transit/rules.json";
 import { type Cyclist, riders } from "../riders";
 import { garage, packed, type Vehicle } from "../wheels";
 import { world } from "../world";
@@ -22,6 +24,8 @@ const air = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 
 const stage = () => {
   const scene = new THREE.Scene(), lamp = new THREE.DirectionalLight(0xffeed8, 1.8);
   scene.background = new THREE.Color(0xcfd3d6);
+  renderer.setScissorTest(false);
+  renderer.clear();
   scene.environment = air;
   scene.environmentIntensity = 0.7;
   lamp.position.set(3, 8, 5);
@@ -65,7 +69,7 @@ const painted = async (ids: string[], paints: string[], turns: [turn: number, ti
 const riding = async (cast: [bike: string, paint: string, who: number, crank: number, down: number, helmet: string, shell: string, v?: number, bend?: number, kid?: number][], turns: [turn: number, tilt: number, high?: number, fov?: number][], across: number, lift = 0, month = 7) => {
   world.set({ month, now: false });
   const scene = stage(), crowd = await riders(scene), list = (await Promise.all(["index", "bikes", "helmets"].map((name) => fetch(`/models/rides/${name}.json?${Math.random()}`).then((r) => r.json() as Promise<Vehicle[]>)))).flat(), yard = await garage(scene, loader, list, 80, false), place = new THREE.Matrix4();
-  while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < 60) await new Promise((r) => { setTimeout(r, 100); });
+  while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < 72) await new Promise((r) => { setTimeout(r, 100); });
   me.lift = lift;
   uni.uT.value += 1;
   crowd.begin();
@@ -135,7 +139,8 @@ const bus = async (name: "bus" | "bendy", views: [eye: [number, number, number],
   uni.uNight.value = 0;
   return told;
 };
-const fleet = async (load = 0.6, month = 1) => {
+const fleet = async (load = 0.6, month = 1, away = rules.folk) => {
+  rules.folk = away;
   world.set({ month, now: false });
   const scene = stage(), kind = kinds.bus, sections = await fetch("/models/rides/transit.json").then((r) => r.json() as Promise<Section[]>), place = new THREE.Matrix4(), dots = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1), own = await coach(scene, sections[0], { map: dots, cells: new THREE.Vector2(1, 1) } as unknown as Parameters<typeof coach>[2], [kind.front, kind.long], 12), camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 400), gl = renderer.getContext(), px = new Uint8Array(4);
   while (!scene.children.some((o) => o instanceof THREE.BatchedMesh)) await new Promise((r) => { setTimeout(r, 100); });
@@ -164,7 +169,7 @@ const crowd = async (hour: number, month: number, rain: number, seconds: number,
   const scene = stage(), rows = [-1.5, 1.5].flatMap((q) => [-6, 0, 6].map((d, k) => [0, 100 + k * 2 + (q > 0 ? 10 : 0), 101 + k * 2 + (q > 0 ? 10 : 0), 90, -wide * 1.4, q + d, wide * 1.4, q + d])), floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xa8adb0, roughness: 0.95 })), { list } = await company(scene), town = await walkers(scene, { height: () => 0, deck: () => null, solid: () => false }, rows, () => ({ hour, chill: month > 11 || month < 4 ? 1 : 0, rain }));
   floor.receiveShadow = true;
   scene.add(floor);
-  while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < list.length * 3 + 9) await new Promise((r) => { setTimeout(r, 100); });
+  while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < list.length * 3 + 18) await new Promise((r) => { setTimeout(r, 100); });
   uni.uT.value += 1;
   for (let t = 0; t < seconds; t += 0.05) { uni.uT.value += 0.05; town.step(0.05); }
   const seen = new Set<unknown>(), views = wanted.flatMap((v): [eye: [number, number, number], to: [number, number, number], fov: number][] => {
@@ -189,5 +194,22 @@ const crowd = async (hour: number, month: number, rain: number, seconds: number,
   for (const p of town.people) { const id = town.parts.get(p)?.shown ?? "?"; count[id] = (count[id] ?? 0) + 1; }
   return [JSON.stringify(count), `${town.people.length} people, ${renderer.info.render.calls} calls, ${renderer.info.render.triangles} tris`];
 };
-Object.assign(window, { looks: { raw, painted, riding, folk, bus, fleet, crowd } });
+const mine = async (cast: [month: number, act: string, at: number][], turns: [turn: number, high: number, far: number][], across: number) => {
+  const { id, bones, frames, acts, board } = await fetch("/models/folk/me.json").then((r) => r.json() as Promise<{ id: string; bones: number; frames: number; acts: Record<string, Act>; board: { first: number } }>), told: string[] = [], shots = cast.flatMap((c) => turns.map((t) => [...c, ...t] as const)), w = innerWidth / across, h = innerHeight / Math.ceil(shots.length / across), body = await figure(id, bones, frames, { value: 0 }), scene = stage();
+  scene.add(body.whole);
+  renderer.setScissorTest(true);
+  for (const [k, [month, act, at, turn, high, far]] of shots.entries()) {
+    world.set({ month, now: false });
+    for (let t = 0; t < 12; t += 1) { body.play(acts[act] ?? [board.first + 10, 1, 1, 0], at); await new Promise((r) => { setTimeout(r, 100); }); }
+    const camera = new THREE.PerspectiveCamera(28, w / h, 0.05, 40), box = [(k % across) * w, innerHeight - (Math.floor(k / across) + 1) * h, w, h] as const;
+    camera.position.set(Math.sin(turn) * far, high + 0.2, Math.cos(turn) * far);
+    camera.lookAt(0, high, 0);
+    renderer.setViewport(...box);
+    renderer.setScissor(...box);
+    renderer.render(scene, camera);
+    told.push(`${month} ${act} ${renderer.info.render.triangles} tris`);
+  }
+  return told;
+};
+Object.assign(window, { looks: { raw, painted, riding, folk, bus, fleet, crowd, mine } });
 document.body.dataset.ready = "1";

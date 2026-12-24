@@ -31,12 +31,12 @@ const pramWheel = (b, x, r, z, part) => {
 export const PRAM = { handle: [1.0, 0], rear: [0.15, 0.3], front: [0.11, 0.98] };
 const BUILD = {
   umbrella: (b) => {
-    b.tube([p3(0, -0.02, 0), p3(0, 0.84, 0)], 0.006, STEEL, { sides: 6 });
+    b.tube([p3(0, -0.02, 0), p3(0, 0.96, 0)], 0.006, STEEL, { sides: 6 });
     b.tube([p3(0, 0.05, 0), p3(0, -0.05, 0), p3(0, -0.12, 0), p3(0, -0.155, 0.028), p3(0, -0.12, 0.056)], 0.0125, DARK, {});
-    b.tube([p3(0, 0.82, 0), p3(0, 0.875, 0)], 0.008, STEEL, { thin: 0.003, sides: 5 });
-    canopy(b, 0.56, 0.56, 0.82, 1, "#ffffff", PAINT);
-    canopy(b, 0.56, 0.56, 0.82, 0.985, "#8a8a8a", PAINT);
-    if (b.fine) for (let k = 0; k < RIBS; k += 1) { const a = (k / RIBS) * Math.PI * 2; b.tube([p3(0, 0.52, 0), p3(Math.cos(a) * 0.27, 0.735, Math.sin(a) * 0.27)], 0.0025, STEEL, { sides: 3 }); }
+    b.tube([p3(0, 0.94, 0), p3(0, 0.995, 0)], 0.008, STEEL, { thin: 0.003, sides: 5 });
+    canopy(b, 0.58, 0.68, 0.94, 1, "#ffffff", PAINT);
+    canopy(b, 0.58, 0.68, 0.94, 0.985, "#8a8a8a", PAINT);
+    if (b.fine) for (let k = 0; k < RIBS; k += 1) { const a = (k / RIBS) * Math.PI * 2; b.tube([p3(0, 0.64, 0), p3(Math.cos(a) * 0.28, 0.855, Math.sin(a) * 0.28)], 0.0025, STEEL, { sides: 3 }); }
   },
   bag: (b) => {
     for (const s of [1, -1]) b.tube([p3(s * 0.045, -0.155, 0.09), p3(s * 0.03, -0.05, 0.055), p3(0, 0.002, 0.03), p3(0, 0.002, -0.03), p3(s * 0.03, -0.05, -0.055), p3(s * 0.045, -0.155, -0.09)], 0.0045, "#6f6250", {});

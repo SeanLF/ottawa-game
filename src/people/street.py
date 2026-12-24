@@ -12,6 +12,13 @@ held = slot(SPLAT)
 signal.alarm(110)
 name, query, fleet, want, away, *turns = sys.argv[1:]
 AIM = """([fleet, want, away, turn]) => {
+  if (fleet === "me") {
+    const { me, walker, world } = lab;
+    world.set({ ride: want, camera: "shoulder" });
+    me.look += turn;
+    const p = walker.pose();
+    return `me ${p.ride} far ${p.far.toFixed(1)} at ${p.x.toFixed(0)}, ${p.y.toFixed(0)}`;
+  }
   if (fleet === "buses") {
     const { me, wheels, crowd, buses } = lab, near = (b) => Math.hypot(b.boxes[0].x - me.x, b.boxes[0].y - me.y), all = [...buses.fleet.values()].filter((b) => b.boxes.length && b.seen > 0.99 && (want === "any" || b.kind.sections[0] === want));
     window.aim ??= all.sort((a, b) => near(a) - near(b))[0];
@@ -42,12 +49,13 @@ with sync_playwright() as p:
     g = b.new_page(viewport={"width": 1280, "height": 720})
     g.on("console", lambda m: print(m.type, m.text[:300]) if m.type in ("error", "warning") and not any(q in m.text for q in ("GPU stall", "breaks its contract", "descendant of", "nested")) else None)
     g.on("pageerror", lambda e: print("ERROR", str(e)[:600]))
+    g.add_init_script("window.WebSocket = class extends EventTarget { send() {} close() {} }")
     g.goto(f"http://127.0.0.1:8330/?still&{query}", wait_until="domcontentloaded")
     g.wait_for_function("window.lab && lab.tiles.size>40 && lab.wheels && lab.wheels.rides.length>10" + (" && lab.buses && lab.buses.fleet.size>3" if fleet == "buses" else ""), timeout=60000)
     g.wait_for_timeout(5000)
     for k, turn in enumerate(turns):
         told = g.evaluate(AIM, [fleet, want, float(away), float(turn)])
-        g.wait_for_timeout(9000 if fleet == "buses" and k == 0 else 900)
+        g.wait_for_timeout(9000 if fleet == "buses" and k == 0 else 3500 if fleet == "me" else 900)
         g.screenshot(path=SPLAT / "bank" / f"{name}-{k}.png")
         print(name, k, told, g.evaluate("[lab.renderer.info.render.calls, lab.renderer.info.render.triangles]"), g.evaluate(ALONE))
     b.close()

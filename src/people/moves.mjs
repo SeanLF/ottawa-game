@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DataUtils, Euler, Matrix4 } from "three";
 import { bodyOf, half, keptOf, skullOf } from "./body.mjs";
 import { holder, HOLDS } from "./holds.ts";
@@ -6,7 +6,8 @@ import { MOVES, mover } from "./moves.ts";
 import { cell } from "./pose.ts";
 import { sitter } from "./sitting.ts";
 
-const [to] = process.argv.slice(2), SAME = 0.004, read = (name) => JSON.parse(readFileSync(`${to}/folk/${name}.json`, "utf8")), tables = [], people = {}, palms = {}, perched = {}, necks = {};
+const [to] = process.argv.slice(2), NAME = "strides-2", SAME = 0.004, read = (name) => JSON.parse(readFileSync(`${to}/folk/${name}.json`, "utf8")), tables = [], people = {}, palms = {}, perched = {}, necks = {};
+if (existsSync(`${to}/folk/${NAME}.json`)) throw new Error(`${NAME} is there already and the page may read it: choose a new name here and in bodies.ts`);
 const flat = (m) => { const e = m.elements; return [e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]]; };
 for (const { id, acts: own, bones: wide } of [...read("index"), ...read("young")]) {
   const body = bodyOf(id), kept = keptOf(body.names).map((n) => body.names.indexOf(n)), { pose } = mover(body), carry = holder(body), raw = readFileSync(`${to}/folk/${id}.bones`), clips = new Uint16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)), acts = {}, rows = [], spine = kept.indexOf(carry.of("spine_05"));
@@ -25,10 +26,10 @@ for (const { id, acts: own, bones: wide } of [...read("index"), ...read("young")
   if (id.includes("Child")) { const head = carry.of("head"); perched[id] = { head: [...perch.at[head].toArray(), new Euler().setFromQuaternion(perch.turn[head]).x].map((q) => +q.toFixed(3)), skull: skullOf(id, body) }; console.log(id, JSON.stringify(perched[id])); }
   const table = rows.flat();
   let mine = tables.findIndex((t) => t.table.length === table.length && t.table.every((v, k) => Math.abs(v - table[k]) < SAME));
-  if (mine < 0) { mine = tables.push({ table, acts }) - 1; writeFileSync(`${to}/folk/moves-${mine}.pose`, new Uint16Array(table.map(half))); }
+  if (mine < 0) { mine = tables.push({ table, acts }) - 1; writeFileSync(`${to}/folk/${NAME}-${mine}.pose`, new Uint16Array(table.map(half))); }
   people[id] = mine;
   necks[id] = body.rest[carry.of("head")].toArray().map((q) => +q.toFixed(4));
   palms[id] = ["l", "r"].map((s) => [kept.indexOf(carry.of(`hand_${s}`)), ...carry.palm(s).toArray().map((q) => +q.toFixed(4))]);
 }
-writeFileSync(`${to}/folk/moves.json`, JSON.stringify({ acts: Object.fromEntries(Object.keys(MOVES).map((name) => [name, tables[0].acts[name]])), tables: tables.map((t) => t.acts), people, palms, necks, perched }));
-console.log(tables.map((t, k) => `moves-${k} ${t.table.length * 2} bytes`).join(", "));
+writeFileSync(`${to}/folk/${NAME}.json`, JSON.stringify({ tables: tables.map((t) => t.acts), people, palms, necks, perched }));
+console.log(tables.map((t, k) => `${NAME}-${k} ${t.table.length * 2} bytes`).join(", "));
