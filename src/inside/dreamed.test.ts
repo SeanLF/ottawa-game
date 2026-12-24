@@ -21,7 +21,7 @@ test("the winter garden keeps every room, gives each a use, and names no shop of
   for (const must of ["Tool library", "Repair workshop", "Playground", "Winter greenhouse", "Food hall", "Bakery", "Theatre", "Clothes library"]) assert.ok(names.includes(must), must);
 });
 test("no room of the winter garden is empty", { skip }, async () => {
-  const after = dreamed(await ask<Plan>("/indoor")), pieces = [...await ask<Piece[]>("/models/shop/index.json"), ...await ask<Piece[]>("/models/shop/garden.json"), ...own], poor: string[] = [];
+  const after = dreamed(await ask<Plan>("/indoor")), pieces = [...await ask<Piece[]>("/models/shop/index.json"), ...await ask<Piece[]>("/models/shop/winter.json"), ...own], poor: string[] = [];
   for (const s of after.stories) s.rooms.forEach((r, k) => { if (r.shut || r.area < 40 || !r.door) return; const n = fill(r, s.floor, pieces, k + 1 + s.level * 400).length; if (n < Math.max(4, r.area * 0.02)) poor.push(`${r.name} on level ${s.level}: ${n} on ${Math.round(r.area)} m2`); });
   assert.deepEqual(poor, []);
 });
