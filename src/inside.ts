@@ -4,6 +4,7 @@ import { me } from "./core";
 import { cursor, type Hit } from "./cursor";
 import { folk } from "./folk";
 import { build, porch } from "./inside/build";
+import { things } from "./inside/things";
 import { type Door, type Plan, rules } from "./inside/plan";
 import { layers } from "./world";
 
@@ -11,7 +12,7 @@ const FADE = 260;
 export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRenderer, camera: THREE.Camera) => {
   const plan = (await fetch("/indoor").then((r) => r.json())) as Plan, walk = rules(plan), scene = new THREE.Scene(), canvas = renderer.domElement;
   outdoors.add(porch(plan));
-  let made: ReturnType<typeof build> | null = null, crowds: { level: number; step: (dt: number) => void }[] = [], clock = 0, shut = 0, bright = 1;
+  let made: ReturnType<typeof build> | null = null, goods: Awaited<ReturnType<typeof things>> | null = null, crowds: { level: number; step: (dt: number) => void }[] = [], clock = 0, shut = 0, bright = 1;
   const pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near);
   const furnish = () => {
     if (made) return;
@@ -24,7 +25,8 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     const lamp = new THREE.DirectionalLight(0xfff3e0, 0.55);
     lamp.position.set(0.4, 1, 0.3);
     scene.add(made.group, new THREE.HemisphereLight(0xfff6ea, 0xf2ebe1, 1.12), lamp);
-    for (const s of plan.stories) folk(scene, { height: () => s.floor, deck: () => null, solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways).then((f) => crowds.push({ level: s.level, step: f.step }), (e) => console.warn("nobody inside", String(e)));
+    things(scene, plan).then((g) => { goods = g; }, (e) => console.warn("empty shops", String(e)));
+    for (const s of plan.stories) folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => goods?.posts(x, y, s.floor) ?? [], solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways).then((f) => crowds.push({ level: s.level, step: f.step }), (e) => console.warn("nobody inside", String(e)));
   };
   const blink = () => { canvas.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: FADE, easing: "ease-out" }); shut = 0.8; };
   const enter = (d: Door) => {
@@ -51,6 +53,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
   return {
     scene, edges: walk.edges, plan, walk, pin, enter, leave,
     ground: walk.ground,
+    posts: (x: number, y: number, z: number) => goods?.posts(x, y, z) ?? [],
     door: (dx: number, dy: number) => {
       if (shut > 0) return null;
       const d = walk.door(me.x, me.y, me.indoors ?? null), way = d ? dx * d.out[0] + dy * d.out[1] : 0;
@@ -69,6 +72,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
       if (me.indoors === null || me.indoors === undefined) return;
       me.indoors = walk.near(z).level;
       made?.roll(clock);
+      goods?.show(me.x, me.y, z);
       if (layers()) for (const c of crowds) c.step(dt);
     },
   };
