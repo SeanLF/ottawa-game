@@ -2,7 +2,7 @@ import collections,cv2,functools,heapq,json,math,numpy as np,shapely,shapely.ops
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter1d,grey_closing,grey_opening,maximum_filter1d,percentile_filter
 from land import CHUNK,HERE,PAD,heights,local
-LINE="Confederation Line"; REPO=HERE.parents[2]; WEST,EAST=-3110.,3760.; FROM,TO="Tunney's Pasture","Tremblay"; NEAR=30.; STEEP=.05; LIFT=.3; HUMP=31; ROOF=3; HIGH=1.2; RAISED=2.; STEP=.35; COVER=.9; BED=4.5; TITLES={"UOTTAWA":"uOttawa","PARLIAMENT / PARLEMENT":"Parliament","TUNNEY'S PASTURE":"Tunney's Pasture"}
+LINE="Confederation Line"; REPO=HERE.parents[2]; WEST,EAST=-3110.,3760.; FROM,TO="Tunney's Pasture","Tremblay"; NEAR=30.; STEEP=.05; LIFT=.3; HUMP=31; ROOF=3; HIGH=1.2; RAISED=2.; STEP=.35; COVER=.9; BED=4.5; RAMP=70.; EDGE=1.44; TITLES={"UOTTAWA":"uOttawa","PARLIAMENT / PARLEMENT":"Parliament","TUNNEY'S PASTURE":"Tunney's Pasture"}
 def read(p,which):
     out=[]
     for x,y in p:
@@ -45,14 +45,28 @@ def profile(p,kind):
     bed=np.median([read(q+side*o,1) for o in(-1.,0.,1.)],axis=0); fill=lambda v: np.interp(s,s[seen],v[seen]); bed=grey_opening(percentile_filter(fill(bed),25,11),HUMP); soil=grey_opening(percentile_filter(fill(ground),50,7),HUMP); raised=grey_opening(((bed-soil>RAISED)|(k==1)&(bed>soil)).astype(int),9)>0; bed=np.where(raised,bed,soil); return q,s,k,bed,ground,seen,dug,raised
 def finish(one,other):
     q,s,k,bed,ground,seen,dug,raised=one; gap,at=cKDTree(other[0]).query(q); bed=np.where(gap<16,np.minimum(bed,other[3][at]),bed); z=gaussian_filter1d(eased(bed,2*STEEP),6); z+=gaussian_filter1d(np.where(seen,bed-z,0.).clip(0,1.),8)+LIFT
-    side=np.gradient(q,axis=0); side=np.c_[side[:,1],-side[:,0]]/np.hypot(*side.T)[:,None]; over=np.max([floor(q+side*o) for o in(-1.5,0.,1.5)],axis=0)-z
+    z=level(q,s,z); side=np.gradient(q,axis=0); side=np.c_[side[:,1],-side[:,0]]/np.hypot(*side.T)[:,None]; over=np.max([floor(q+side*o) for o in(-1.5,0.,1.5)],axis=0)-z
     cover=grey_closing(((over>COVER)|(k==2)).astype(int),15)>0; cover=grey_opening(cover.astype(int),5)>0
     for step in(1,-1):
         for i in range(len(q))[::step]:
             if cover[max(0,min(len(q)-1,i-step))] and -.1<over[i]: cover[i]=True
     cover|=k==2; far_in=maximum_filter1d(cover.astype(int),13)>0; z+=gaussian_filter1d(maximum_filter1d(np.where(far_in|raised,0.,(over+LIFT-.05).clip(0,1.)),9),4); k=np.where(cover,2,np.where(k==2,0,k)); dug=cover
     k=np.where(k==2,2,np.where((z-LIFT-ground>HIGH)&~dug,1,0)); k=np.where((k==0)&(grey_opening((k!=1).astype(int),5)==0),1,k)
-    xy=shapely.LineString(q).simplify(.05); keep=np.zeros(len(s),bool); keep[[int(np.hypot(*(q-c).T).argmin()) for c in shapely.get_coordinates(xy)]]=True; keep[::10]=True; keep[-1]=True; keep|=np.r_[False,k[1:]!=k[:-1]]; return q[keep],z[keep],k[keep],ground[keep]
+    xy=shapely.LineString(q).simplify(.05); keep=np.zeros(len(s),bool); keep[[int(np.hypot(*(q-c).T).argmin()) for c in shapely.get_coordinates(xy)]]=True; keep[::10]=True; keep[-1]=True; keep|=maximum_filter1d(np.r_[False,k[1:]!=k[:-1]].astype(int),7)>0; return q[keep],z[keep],k[keep],ground[keep]
+def snug(r,shape):
+    g=shapely.Polygon(r); beside=[l for l in shape if l.distance(g)<4]
+    if len(beside)!=1: return r
+    on,off=(np.array(p.coords[0]) for p in shapely.ops.nearest_points(beside[0],g)); d=np.hypot(*(off-on)); return r+(off-on)/d*(EDGE-d)
+def level(q,s,z):
+    line=shapely.LineString(q); z=z.copy()
+    for r in platforms()[0]:
+        g=shapely.Polygon(r)
+        if not 0<line.distance(g)<4: continue
+        m=[line.project(shapely.Point(c)) for c in r]; a,b=min(m)-3,max(m)+3; on=(s>=a)&(s<=b); flat=float(np.median(z[on])); off=np.clip(np.maximum(a-s,s-b),0,None)
+        for side in(s<a,s>b):
+            if side.any(): edge=np.flatnonzero(side)[-1 if s[side][0]<a else 0]; z[side]+=(flat-z[edge])*np.clip(1-off[side]/RAMP,0,1)
+        z[on]=flat
+    return z
 def eased(z,rise):
     low,high=z.copy(),z.copy()
     for a in(range(1,len(z)),range(len(z)-2,-1,-1)):
@@ -65,7 +79,7 @@ def build(z,table,on,clock,spot):
     routes={r["route_id"] for r in table(z,"routes") if r["route_short_name"]=="1" and r["route_type"]=="0"}; trips={t["trip_id"]:t for t in table(z,"trips") if t["route_id"] in routes and any(t["service_id"] in s for s,_ in on)}; calls=collections.defaultdict(list)
     for r in table(z,"stop_times"):
         if r["trip_id"] in trips: calls[r["trip_id"]].append((int(r["stop_sequence"]),clock(r["departure_time"]),r["stop_id"]))
-    south,north=tracks(); lines=[south,tuple(a[::-1] for a in north)]; shape=[shapely.LineString(l[0]) for l in lines]; far=[along(l[0]) for l in lines]; plates,halls=platforms(); plates=[r for r in plates if not any(l.intersects(shapely.Polygon(r)) for l in shape)]; names={}; halts={}; runs={}; out=[]; seen={}; marks={}
+    south,north=tracks(); lines=[south,tuple(a[::-1] for a in north)]; shape=[shapely.LineString(l[0]) for l in lines]; far=[along(l[0]) for l in lines]; plates,halls=platforms(); plates=[r for r in plates if not any(l.intersects(shapely.Polygon(r)) for l in shape)]; plates=[snug(r,shape) for r in plates]; names={}; halts={}; runs={}; out=[]; seen={}; marks={}
     for id_,rows in calls.items():
         rows=[(t,s) for _,t,s in sorted(rows)]; here=[(t,s,[g.project(shapely.Point(spot[s][1])) for g in shape]) for t,s in rows if min(g.distance(shapely.Point(spot[s][1])) for g in shape)<NEAR]
         if len(here)<2: continue
