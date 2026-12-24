@@ -5,7 +5,7 @@ import type { Post } from "../room";
 import type { Block } from "./block";
 
 export type Terrain = ReturnType<typeof terrain>;
-export interface Put { posts: (x: number, y: number, room: number) => Post[] }
+export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean }
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
   const height = (x: number, y: number): number | null => {
@@ -19,10 +19,12 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const solid = (x: number, y: number): boolean => {
     const t = at(x, y);
     if (!t) return true;
+    if (put.gone(x, y)) return false;
     const k = cell(t, x, y);
     return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1;
   };
   const roof = (x: number, y: number): number => {
+    if (put.gone(x, y)) return 0;
     const z = roofHeight(x, y), ground = z === null ? null : height(x, y);
     if (z !== null && ground !== null) { const up = Math.max(0, z - ground); return solid(x, y) || up < me.lift + 1 ? up : 0; }
     const t = at(x, y), h = t ? t.tops[cell(t, x, y)] : 0;
