@@ -4,7 +4,7 @@ import shots from "./shots.json" with { type: "json" };
 
 export type Shot = "eyes" | "walk" | "bike" | "board" | "photo";
 export const lens = shots.lens;
-interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; speed: number; shot: Shot; zoom: number | null }
+interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; speed: number; shot: Shot; zoom: number | null; wide: number }
 interface Around { walls: readonly number[]; ground: (x: number, y: number) => number }
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 export const rig = (camera: THREE.PerspectiveCamera) => {
@@ -33,7 +33,7 @@ export const rig = (camera: THREE.PerspectiveCamera) => {
     camera.lookAt(aim.copy(camera.position).add(way));
     roll = rollFrom + (-p.lean * row.roll - rollFrom) * k;
     if (Math.abs(roll) > 1e-4) camera.rotateZ(roll);
-    wide = wideFrom + ((p.zoom ?? row.wide + Math.min(20, p.speed * row.rush)) - wideFrom) * k;
+    wide = wideFrom + ((p.zoom ?? row.wide + Math.min(20, p.speed * row.rush)) - wideFrom) * k + Math.max(0, shots.lens.rush - row.wide) * p.wide;
     if (Math.abs(camera.fov - wide) > 0.02) { camera.fov = wide; camera.updateProjectionMatrix(); }
   };
   return { step, jump: () => { jumped = true; }, away: () => off.length() * pull, still: () => t >= 1 };

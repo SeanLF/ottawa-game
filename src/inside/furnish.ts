@@ -15,7 +15,7 @@ const into = (r: Room, [ax, ay, bx, by]: Segment): Point => {
 const AISLE = 1.15, DOOR = 1.9;
 
 export const fill = (r: Room, z: number, pieces: Piece[], seed: number): Put[] => {
-  const chance = lots(seed * 7919 + 13), fits = pieces.filter((p) => p.for.includes(r.group)), out: Put[] = [];
+  const chance = lots(seed * 7919 + 13), fits = pieces.filter((p) => (p.for.includes(r.group) || (r.group === "tech" && p.id === "shelf_goods")) && (p.id !== "shelf_books" || /book|stationery|library/.test(r.kind))), out: Put[] = [];
   if (r.shut || !r.door || !fits.length) return out;
   const pick = (how: Piece["against"]) => { const l = fits.filter((p) => p.against === how); return l.length ? l[Math.floor(chance() * l.length)] : null; };
   const gate = r.door, open = (x: number, y: number, half: number) => near(gate, x, y) > DOOR + half * 0.6;
@@ -61,10 +61,10 @@ export const hall = (s: Story, pieces: Piece[], plan: Plan): Put[] => {
   if (!fits.length) return out;
   for (const w of s.ways) for (let k = 6; k < w.length; k += 2) {
     const ax = w[k - 2], ay = w[k - 1], l = Math.hypot(w[k] - ax, w[k + 1] - ay), ux = (w[k] - ax) / l, uy = (w[k + 1] - ay) / l;
-    for (let d = 5; d < l - 4; d += 9 + chance() * 6) {
+    for (let d = 3; d < l - 2; d += 5.5 + chance() * 3) {
       const side = (chance() < 0.5 ? -1 : 1) * (0.2 + chance() * 0.5), x = ax + ux * d - uy * side, y = ay + uy * d + ux * side, room = Math.min(...edges.map((e) => near(e, x, y)));
-      if (room < 3.3 || !on(s.plates, x, y) || plan.ramps.some((r) => near([...r.low, ...r.high], x, y) < 4) || out.some((o) => Math.hypot(o.x - x, o.y - y) < 6)) continue;
-      const p = fits[Math.floor(chance() * fits.length)];
+      if (room < 3.3 || !on(s.plates, x, y) || plan.ramps.some((r) => near([...r.low, ...r.high], x, y) < 4) || out.some((o) => Math.hypot(o.x - x, o.y - y) < 5)) continue;
+      const rare = out.length % 4 === 0, some = fits.filter((p) => (p.id === "planter" || p.id === "bench") !== rare), p = (some.length ? some : fits)[Math.floor(chance() * (some.length || fits.length))];
       out.push({ id: p.id, x, y, z: s.floor, turn: Math.atan2(uy, ux) + Math.PI / 2, r: Math.min(0.75, Math.max(p.size[0], p.size[2]) / 2), w: p.size[0], d: p.size[2] });
     }
   }

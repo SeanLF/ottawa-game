@@ -4,7 +4,9 @@ BANK = "/Users/sean/Developer/ottawa-3000/.work/splat/bank/"
 SHELL = "/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell"
 BASE = os.environ.get("PAGE", "http://127.0.0.1:8332")
 PAD = """window.pad = { id: "DualSense Wireless Controller", index: 0, connected: true, mapping: "standard", axes: [0, 0, 0, 0], buttons: Array.from({ length: 18 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [window.pad];"""
+kept = []
 def slot(alone):
+    if kept and not alone: return []
     names = ["browser.lock", "browser-2.lock"]
     while True:
         held = []
@@ -19,6 +21,7 @@ def slot(alone):
 @contextlib.contextmanager
 def page(query, wide=1440, high=810, alone=False, tiles=30, pad=False):
     held = slot(alone)
+    if not alone and held: kept.extend(held); held = []
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True, executable_path=SHELL, args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
         g = b.new_page(viewport={"width": wide, "height": high})

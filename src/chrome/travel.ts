@@ -16,9 +16,9 @@ export const travel = (world: World) => {
   };
   const hop = (plan: Plan) => {
     goal = plan.spot();
-    if (calm.matches) Object.assign(me, { x: goal.x, y: goal.y, lift: low ? 0 : me.lift });
-    else world.go(goal.x, goal.y, low);
-    aim(plan);
+    const to = plan.towards?.(goal);
+    world.go(goal.x, goal.y, low, to ? { face: Math.atan2(to.y - goal.y, to.x - goal.x), tilt: plan.tilt } : {});
+    if (world.tour()?.rush) face = null; else aim(plan);
   };
   const to = (plan: Plan, land = me.lift < 14) => {
     low = land;
@@ -31,7 +31,7 @@ export const travel = (world: World) => {
       const plan = waits;
       waits = null;
       if (world.tour() || away(me, goal) < 1) {
-        if (away(plan.spot(), goal) > 0.5) hop(plan);
+        if (world.tour()?.rush || away(plan.spot(), goal) > 0.5) hop(plan);
         else if (Math.abs(me.look - wrote) < 1e-4) aim(plan);
       }
     }
