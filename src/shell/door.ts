@@ -7,7 +7,7 @@ import { usual } from "./tables.ts";
 
 export interface About { shots: string; shelf: Shelf }
 const [home = "", models = "", port = "8319"] = process.argv.slice(2);
-if (!home || !models) throw new Error("usage: door.ts <folder of the log> <folder of the models> [port]");
+if (!home || !models) throw new Error("usage: node --watch door.ts <folder of the log> <folder of the models> [port]");
 const LOG = join(home, "log.jsonl"), SHOTS = resolve(home, "shots"), MOST = 3e6, HERE = 15000, OURS = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/, SHOT = /^\/city\/shot\/([\w-]{1,60})$/;
 mkdirSync(SHOTS, { recursive: true });
 const about = (): About => ({ shots: SHOTS, shelf: shelve(readdirSync(models, { recursive: true, encoding: "utf8" })) });

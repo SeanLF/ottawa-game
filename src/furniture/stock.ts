@@ -3,7 +3,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 export interface Shape { near: THREE.BufferGeometry; far: THREE.BufferGeometry }
-export interface Signals { poles: [x: number, y: number, size: number][]; beams: [pole: number, turn: number, long: number][]; heads: [pole: number, out: number, turn: number, up: number, face: number, crossing: number, way: 0 | 1, walk: 0 | 1][] }
+export interface Signals { poles: [x: number, y: number, size: number, high?: number][]; beams: [pole: number, turn: number, long: number][]; heads: [pole: number, out: number, turn: number, up: number, face: number, crossing: number, way: 0 | 1, walk: 0 | 1][] }
 export interface Stock { pack: string; signals: Signals }
 const HOME = "/models/kit/";
 const SIZES = { position: 3, normal: 3, uv: 2, color: 4 } as const;

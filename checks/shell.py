@@ -1,4 +1,4 @@
-import json, os, subprocess, sys, urllib.request
+import json, os, subprocess, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from page import page, picture
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -58,14 +58,19 @@ def putting(g):
     put("thing", "seat", "gone"); g.wait_for_timeout(400); check("it goes away again", g.evaluate(count) == 0)
 def building(g):
     own = "167464018"
+    def put_and_see(*a):
+        put("building", own, *a); start = time.monotonic(); b = city()["building"].get(own)
+        look = "" if not b or not (b["hidden"] or b["style"] or b["colour"]) else f"{own} {str(b['hidden']).lower()} {b['style'] or 'null'} {b['colour'] or 'null'}"
+        g.wait_for_function("([own, look]) => { const t = [...lab.tiles.values()].find(b => b.own.includes(own)); return t && t.look === look && t.roof !== undefined; }", arg=[int(own), look], timeout=20000)
+        print(f"     seen after {time.monotonic() - start:.1f} s"); g.wait_for_timeout(300)
     red = """() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 64; lab.renderer.render(lab.scene, lab.camera); g.drawImage(lab.renderer.domElement, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k + 2] > d[k] * 1.3 && d[k + 1] < d[k + 2] * 0.8) n += 1; return n; }"""
     solid = "[...Array(9).keys()].some(k => lab.solid(-151 - k * .3, 251 + k * 1.2))"
     was = g.evaluate(red); check("the building is solid", g.evaluate(solid))
-    put("building", own, "colour=#1030c0"); g.wait_for_timeout(1500); check("its walls take a colour", g.evaluate(red) > was + 300, [was, g.evaluate(red)]); print(picture(g, "blue"))
-    put("building", own, "colour=null", "style=stone"); g.wait_for_timeout(1500); print(picture(g, "stone"))
-    put("building", own, "style=null", "name=Test House"); g.wait_for_timeout(1500); check("its name is told beside the map", g.get_by_text("Test House").count() > 0)
-    put("building", own, "hidden=true", "name="); g.wait_for_timeout(1500); check("hidden, it is no longer solid", not g.evaluate(solid)); print(picture(g, "hidden"))
-    put("building", own, "gone"); g.wait_for_timeout(1500); check("it comes back", g.evaluate(solid)); print(picture(g, "back"))
+    put_and_see("colour=#1030c0"); check("its walls take a colour", g.evaluate(red) > was + 300, [was, g.evaluate(red)]); print(picture(g, "blue"))
+    put_and_see("colour=null", "style=stone"); print(picture(g, "stone"))
+    put_and_see("style=null", "name=Test House"); check("its name is told beside the map", g.get_by_text("Test House").count() > 0)
+    put_and_see("hidden=true", "name="); check("hidden, it is no longer solid", not g.evaluate(solid)); print(picture(g, "hidden"))
+    put_and_see("gone"); check("it comes back", g.evaluate(solid)); print(picture(g, "back"))
 def naming(g):
     says = lambda: g.locator("[aria-label='Ask for a change'][role=dialog] [role=status]").inner_text()
     seen = """() => { const V = lab.camera.position.constructor, out = []; for (const [what, list] of [["Car", (lab.wheels?.rides ?? []).filter(r => r.fleet === "cars")], ["Person", lab.crowd?.people ?? []]]) for (const r of list) { const far = Math.hypot(r.x - lab.me.x, r.y - lab.me.y), at = new V(r.x, r.z + .9, -r.y).project(lab.camera); if (far < 60 && at.z < 1 && Math.abs(at.x) < .8 && Math.abs(at.y) < .5) out.push([what, (at.x + 1) * 720, (1 - at.y) * 405, far]); } return out.sort((a, b) => a[3] - b[3]); }"""
@@ -85,14 +90,37 @@ def guided(g):
     g.keyboard.press("Escape"); g.wait_for_timeout(500); check("then it is back at its step", guide.count() == 1 and guide.inner_text() == step, guide.inner_text() if guide.count() else "none")
     def push(k, ms=80):
         g.evaluate("k => { window.pad.buttons[k] = { pressed: true, value: 1 }; }", k); g.wait_for_timeout(ms); g.evaluate("k => { window.pad.buttons[k] = { pressed: false, value: 0 }; }", k); g.wait_for_timeout(120)
-    push(5); g.wait_for_timeout(400); check("R1 opens the field", field.is_visible())
-    for k in [6, 7, 0, 6, 6, 2]: push(k)
-    check("the triggers type, Cross is space, Square deletes", field.input_value() == "fj f", field.input_value())
+    def hold(k, v): g.evaluate("([k, v]) => { window.pad.buttons[k] = { pressed: v > .5, value: v }; }", [k, v]); g.wait_for_timeout(120)
+    def ask(): push(9); g.wait_for_timeout(500); push(5); g.wait_for_timeout(500)
+    push(5, 900); check("riding, R1 opens nothing, also when held", field.count() == 0)
+    push(9); g.wait_for_timeout(500); check("the menu says how to ask", g.get_by_role("button", name="Ask for a change").last.is_visible()); print(picture(g, "pad-menu"))
+    hold(6, .2); hold(7, 1); push(5); g.wait_for_timeout(500); check("the menu button and then R1 open the field", field.is_visible() and g.get_by_role("dialog", name="Controls").count() == 0)
+    hold(6, 1); hold(7, .6); hold(7, 1); check("triggers that were already pressed type nothing", field.input_value() == "", field.input_value())
+    hold(6, 0); hold(7, 0)
+    for k in [6, 7]: push(k)
+    check("let go once, they type", field.input_value() == "fj", field.input_value())
+    push(9); g.wait_for_timeout(1500); check("two letters are not sent", field.is_visible() and not city()["wish"])
+    for k in [0, 6, 6, 2]: push(k)
+    check("Cross is space, Square deletes", field.input_value() == "fj f", field.input_value())
     pin = "() => document.querySelector('i.size-6').getBoundingClientRect().x"
     was = g.evaluate(pin); push(14, 500); check("the direction buttons move the pin", g.evaluate(pin) < was - 60, [was, g.evaluate(pin)]); print(picture(g, "pad"))
-    push(1); check("Circle closes", field.count() == 0); push(5); g.wait_for_timeout(300)
-    for k in [6, 7]: push(k)
-    push(3); g.wait_for_timeout(2500); all = [w["text"] for w in city()["wish"].values()]; check("Triangle sends", all == ["fj"], all)
+    push(3); g.wait_for_timeout(800); check("Triangle sends nothing", field.is_visible() and not city()["wish"])
+    push(1); g.wait_for_timeout(300); check("Circle closes and sends nothing", field.count() == 0 and not city()["wish"]); ask()
+    for k in [6, 7, 6]: push(k)
+    push(9); g.wait_for_timeout(2500); all = [w["text"] for w in city()["wish"].values()]; check("the menu button sends", all == ["fjf"] and field.count() == 0, all)
+    find = g.get_by_placeholder("Search"); hold(7, 1); push(8); g.wait_for_timeout(500); hold(7, .5); hold(7, 1); check("the same for the search", find.input_value() == "", find.input_value()); hold(7, 0)
+    push(3); check("Triangle does not travel", g.evaluate("document.activeElement === document.querySelector('[cmdk-input]')")); push(9); g.wait_for_timeout(500); check("the menu button does", g.evaluate("document.activeElement !== document.querySelector('[cmdk-input]')"))
+def keeping(g):
+    field = g.get_by_role("textbox", name="What should change here?")
+    def ask(words): g.mouse.move(420, 560); g.keyboard.press("f"); g.wait_for_timeout(400); field.press_sequentially(words, delay=10); g.keyboard.press("Enter"); g.wait_for_timeout(1500)
+    g.route("**/city", lambda r: r.fulfill(status=422, body='{"why":["Unrecognized key"]}') if r.request.method == "POST" else r.continue_())
+    ask("one bench"); check("a refused note is kept, and he is told why", g.get_by_text("are different versions").is_visible() and field.input_value() == "" and not city()["wish"]); print(picture(g, "kept"))
+    g.keyboard.press("Escape"); g.unroute("**/city"); g.route("**/city", lambda r: r.abort() if r.request.method == "POST" else r.continue_())
+    ask("two benches"); check("so is one that nobody answers", g.get_by_text("Nothing answers at the other end").is_visible()); g.keyboard.press("Escape"); g.wait_for_timeout(300)
+    check("both stay as dots", g.get_by_role("button", name="one bench").count() == 1 and g.get_by_role("button", name="two benches").count() == 1)
+    g.unroute("**/city"); g.reload(); g.wait_for_function("() => Number(document.body.dataset.tiles) >= 9", timeout=60000); g.wait_for_timeout(3000); g.evaluate("window.mine = 1")
+    sent = city()["wish"].values(); check("after a reload both go out by themselves, with their pictures", sorted(w["text"] for w in sent) == ["one bench", "two benches"] and all(w["shot"] for w in sent), list(sent))
+    check("and none is left waiting", g.evaluate("localStorage.getItem('unsent notes')") == "[]"); g.said = [s for s in g.said if "refused" not in s and "Failed to load" not in s]
 def values(g):
     put("tune", "light.8.exposure", "to=0.3"); put("tune", "light.7.exposure", "to=0.3"); g.wait_for_timeout(1800); print(picture(g, "dark"))
     check("the light changes", g.evaluate("lab.renderer.toneMappingExposure") < .5, g.evaluate("lab.renderer.toneMappingExposure"))
@@ -104,7 +132,7 @@ def values(g):
     check("fewer cars drive", g.evaluate(cars) <= 12, g.evaluate(cars)); print("cars", g.evaluate(cars)); put("tune", "traffic.cars.most", "gone")
 if __name__ == "__main__":
     QUERY = {"putting": "still&" + LAWN, "naming": "still&" + SHOPS, "guided": "guide=1&" + SHOPS}
-    want = sys.argv[1:] or ["asking", "putting", "building", "values", "naming", "guided"]
+    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided"]
     clear()
     for name in want:
         with page(QUERY.get(name, "still&" + PLACE), pad=name == "guided") as g:
