@@ -20,7 +20,7 @@ for (const [tag, goal, most] of small ? [["near", 1800, 0.012], ["far", 160, 0.0
     if (tag === "far" && list.length > want * 1.6) [list] = S.simplifySloppy(index, at, 3, null, want, 0.05);
     if (list.length) p.getIndices().setArray(new Uint32Array(list)); else p.dispose();
   }
-  await doc.transform(prune({ keepAttributes: true }), dedup(), meshopt({ encoder: MeshoptEncoder, level: "medium" }));
+  await doc.transform(prune({ keepAttributes: true }), dedup({ keepUniqueNames: true }), meshopt({ encoder: MeshoptEncoder, level: "medium" }));
   await io.write(`${out}/${name}-${tag}.glb`, doc);
   say.push(tag, `${Math.round(before / 1000)}k > ${Math.round(count(doc) / 1000)}k`, (statSync(`${out}/${name}-${tag}.glb`).size / 1e6).toFixed(1), "MB");
 }
