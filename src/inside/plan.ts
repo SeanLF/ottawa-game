@@ -1,7 +1,7 @@
 export type Point = [x: number, y: number];
 export type Segment = [ax: number, ay: number, bx: number, by: number];
 export interface Plate { outer: Point[]; holes: Point[][] }
-export interface Room { name: string; kind: string; group: string; area: number; floor: Plate[]; solid: Segment[]; glass: Segment[]; front: Segment[]; door: Segment | null; shut: boolean }
+export interface Room { name: string; kind: string; group: string; area: number; at: Point; floor: Plate[]; solid: Segment[]; glass: Segment[]; front: Segment[]; door: Segment | null; shut: boolean }
 export interface Story { level: number; floor: number; ceiling: number; plates: Plate[]; over: Plate[]; holes: Plate[]; walls: Segment[]; rails: Segment[]; rooms: Room[]; ways: number[][] }
 export interface Ramp { levels: [number, number]; low: Point; high: Point }
 export interface Door { at: Point; out: Point; level: number; street: number; to: string; half: number; run: number }

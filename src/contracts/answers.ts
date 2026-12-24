@@ -1,0 +1,91 @@
+import { z } from "zod";
+import type { Kind } from "../bodies";
+import type { Live } from "../calendar";
+import type { Landmark } from "../chrome/places";
+import type { Deck } from "../decks";
+import type { Face } from "../faces";
+import type { Frame } from "../frame";
+import type { Piece } from "../inside/furnish";
+import type { Plan } from "../inside/plan";
+import type { Mark } from "../landmarks";
+import type { Machine } from "../plough";
+import type { Net } from "../roads";
+import type { Sign } from "../signs";
+import type { Named } from "../streets";
+
+const number = z.number(), text = z.string(), point = z.tuple([number, number]), segment = z.tuple([number, number, number, number]), flag = z.union([z.literal(0), z.literal(1)]);
+const HEAD = { way: 9, walk: 4 }, FLOAT = 4, DECK = [8, 9];
+const line = (head: number) => z.array(number).refine((l) => l.length >= head + 4 && (l.length - head) % 2 === 0, `not ${head} numbers and then two or more points`);
+const bytes = (code: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(code), (c) => c.charCodeAt(0));
+const read = (code: string): Float32Array => new Float32Array(bytes(code).buffer);
+const packed = (width: number, ...holes: number[]) => text.superRefine((code, say) => {
+  const raw = bytes(code);
+  if (raw.length % (width * FLOAT)) { say.addIssue({ code: "custom", message: `${raw.length} bytes are not rows of ${width} numbers` }); return; }
+  if (new Float32Array(raw.buffer).some((n, k) => !Number.isFinite(n) && !holes.includes(k % width))) say.addIssue({ code: "custom", message: "a number is missing" });
+});
+const raw = (width: number) => text.refine((code) => bytes(code).length % width === 0, `not rows of ${width} bytes`);
+const exactly = (size: number) => text.refine((code) => bytes(code).length === size, `not ${size} bytes`);
+const picture = z.templateLiteral(["data:image/", z.enum(["webp", "png"]), ";base64,", z.string()]);
+const sign: z.ZodType<Sign> = z.tuple([number, number, number, number, number, number, text, text]);
+
+export const tile = z.looseObject({
+  i: z.int(), j: z.int(), n: z.int().min(2), own: z.array(z.int()),
+  walls: packed(8), feet: packed(2), roofs: packed(9), links: packed(9).optional(), trees: packed(6), sort: packed(1).optional(), things: packed(7).optional(), paths: packed(10, ...DECK).optional(),
+  ground: packed(1), levels: packed(1, 0), scatter: raw(3).optional(), shrubs: raw(9).optional(), bush: packed(4).optional(),
+  pond: packed(9).optional(), pondIndex: packed(1).optional(), shore: packed(11).optional(), locks: z.array(z.array(number).length(11)).optional(),
+  signs: z.array(sign), mask: picture, drive: picture, solid: exactly(2048), tops: exactly(16384),
+}).superRefine((d, say) => {
+  const bad = (message: string) => { say.addIssue({ code: "custom", message }); }, walls = read(d.walls), roofs = read(d.roofs), count = (code: string | undefined) => (code ? read(code).length : 0);
+  const owned = (rows: Float32Array, width: number, whose: number) => { for (let k = whose; k < rows.length; k += width) if (!Number.isInteger(rows[k]) || rows[k] < 0 || rows[k] >= d.own.length) return false; return true; };
+  if (count(d.feet) / 2 !== walls.length / 8) bad("not one foot for each wall");
+  if (!owned(walls, 8, 7)) bad("a wall belongs to no building");
+  if (!owned(roofs, 9, 8)) bad("a roof belongs to no building");
+  if (d.sort && count(d.sort) !== count(d.trees) / 6) bad("not one sort for each tree");
+  if (count(d.ground) !== d.n * d.n) bad("the ground is not n by n");
+  if (d.levels && count(d.levels) !== d.n * d.n) bad("the levels are not n by n");
+  if (new Set(d.own).size !== d.own.length) bad("a building is listed twice");
+});
+export type Tile = z.infer<typeof tile>;
+
+const drives: z.ZodType<Net> = z.object({ ways: z.array(line(HEAD.way)).min(1), trim: z.array(number), lights: z.array(segment) }).superRefine((net, say) => {
+  if (net.ways.some(([a, b]) => !(a in net.trim) || !(b in net.trim))) say.addIssue({ code: "custom", message: "a way ends at a crossing that does not exist" });
+});
+const deck: z.ZodType<Deck> = z.object({
+  name: text, dry: number, closed: flag.optional(), rings: z.array(z.array(segment)), v: z.array(number), t: z.array(z.int().min(0)),
+  grid: z.object({ x: number, y: number, n: z.int(), z: z.array(number) }), roads: z.array(z.looseObject({ line: z.array(z.tuple([number, number, number])), wide: number, lanes: number, way: text })),
+  truss: z.array(z.tuple([number, number, number, number, number, number])),
+}).refine((d) => d.t.length % 3 === 0 && d.t.every((k) => k < d.v.length / 4) && d.v.length % 4 === 0, "a triangle has a corner that does not exist");
+const plate = z.object({ outer: z.array(point), holes: z.array(z.array(point)) }), plates = z.array(plate), segments = z.array(segment);
+const indoor: z.ZodType<Plan> = z.looseObject({
+  name: text, half: number, outline: z.array(z.array(point)), doors: z.array(z.looseObject({ at: point, out: point, level: number, street: number, to: text, half: number.positive(), run: number.positive() })),
+  ramps: z.array(z.looseObject({ levels: point, low: point, high: point })), look: z.looseObject({ floor: text, floorTile: number, ceiling: text, bulkhead: text }),
+  stories: z.array(z.looseObject({ level: number, floor: number, ceiling: number, plates, over: plates, holes: plates, walls: segments, rails: segments, ways: z.array(z.array(number)), rooms: z.array(z.looseObject({ name: text, kind: text, group: text, area: number, at: point, floor: plates, solid: segments, glass: segments, front: segments, door: segment.nullable(), shut: z.boolean() })) })),
+});
+const machine: z.ZodType<Machine> = z.looseObject({ id: text, paints: z.boolean(), long: number.positive(), wide: number.positive(), tall: number.positive(), front: number, rear: number, lamps: z.array(z.tuple([number, number, number])).optional() });
+const kind: z.ZodType<Kind> = z.looseObject({ id: text, bones: z.int().positive(), frames: z.int().positive(), acts: z.record(text, segment), tall: number.positive() });
+const mark: z.ZodType<Mark & Landmark> = z.looseObject({ name: text, file: text, x: number, y: number, z: number, turn: number, own: z.array(z.int()), r: number, mx: number, my: number });
+const weather: z.ZodType<Live | null> = z.looseObject({ snowing: number, rain: number, mist: number, cloud: number, depth: number, says: text.nullable(), degrees: number.nullable(), wind: number, from: number }).nullable();
+
+const answers: [path: RegExp, shape: z.ZodType][] = [
+  [/^\/tile\/-?\d+\/-?\d+$/, tile],
+  [/^\/drives$/, drives],
+  [/^\/walks$/, z.array(line(HEAD.walk)).min(1)],
+  [/^\/names$/, z.array(z.tuple([text, line(0)])) satisfies z.ZodType<Named[]>],
+  [/^\/bridges$/, z.looseObject({ decks: z.array(deck) })],
+  [/^\/weather$/, weather],
+  [/^\/indoor$/, indoor],
+  [/^\/faces$/, z.array(z.looseObject({ ax: number, ay: number, bx: number, by: number, z0: number, z1: number, file: text, credit: text, own: z.string().regex(/^-?\d+$/) })) satisfies z.ZodType<Face[]>],
+  [/^\/kinds$/, z.record(z.string().regex(/^-?\d+$/), z.int().min(0).max(9))],
+  [/^\/frame$/, z.object({ lng: number, lat: number, toLngLat: segment, toLocal: segment }) satisfies z.ZodType<Frame>],
+  [/^\/models\/index\.json$/, z.array(mark).min(1)],
+  [/^\/models\/rides\/(index|machines)\.json$/, z.array(machine).min(1)],
+  [/^\/models\/folk\/(index|riders)\.json$/, z.array(kind).min(1)],
+  [/^\/models\/shop\/index\.json$/, z.array(z.looseObject({ id: text, file: text, size: z.tuple([number, number, number]), against: z.enum(["wall", "middle", "front"]), for: z.array(text) })) satisfies z.ZodType<Piece[]>],
+  [/^\/models\/addresses\.json$/, z.array(z.tuple([text, z.array(z.union([text, number])).refine((l) => l.length % 3 === 0, "not number, x and y")]))],
+];
+export const faults = (path: string, answer: unknown): string[] | null => {
+  const shape = answers.find(([p]) => p.test(path))?.[1];
+  if (!shape) return null;
+  const { error } = shape.safeParse(answer);
+  return error ? error.issues.slice(0, 5).map((i) => `${i.path.join(".")} ${i.message}`.trim()) : [];
+};

@@ -62,8 +62,8 @@ def walk(p, name, dream, cold, month=12, hour=13):
     g.goto(f"{BASE}/?still&dream={dream}&month={month}&hour={hour}&x={sx}&y={sy}&look={math.atan2(ny - sy, nx - sx):.3f}&lift=0&tilt=0", wait_until="domcontentloaded")
     g.wait_for_function("window.lab && lab.tiles.size > 60", timeout=60000)
     g.wait_for_timeout(9000)
-    ready = g.evaluate("[document.body.dataset.hallFrom, document.body.dataset.hall, Math.round(performance.now())].join(' ')")
-    said.append("hall asked, ready, walk starts (ms): " + ready)
+    ready = g.evaluate("[document.body.dataset.hallFrom, document.body.dataset.hall, document.body.dataset.hallFull, Math.round(performance.now())].join(' ')")
+    said.append("hall asked, open, full, walk starts (ms): " + ready)
     runs = [("in", g.evaluate(WALK, {"path": path, "speed": 5}))]
     g.wait_for_timeout(1500)
     runs.append(("out", g.evaluate(WALK, {"path": [path[-1], path[-2], path[-3], path[1], path[0]], "speed": 5})))
@@ -87,6 +87,6 @@ if __name__ == "__main__":
                     print(f"{name} {'solarpunk' if dream else 'today'} {way}: {len(fs)} frames, middle {ms[len(ms)//2]:.1f}, 99% {ms[int(len(ms)*.99)]:.1f}, worst {ms[-1]:.0f} ms, over {LIMIT}: {len(slow)}, reached {r['reached']} of {r['of']}, load {os.getloadavg()[0]:.1f}", flush=True)
                     for f in sorted(slow, reverse=True)[:8]: 
                         why = min(parts, key=lambda q: abs(q["at"] - f[5]), default=None)
-                        print(f"   {f[0]:.0f} ms at {f[1]:.0f},{f[2]:.0f} indoors {f[3]}, {far(name, f)[1]:.0f} m from the door, hall {('not asked', 'preparing', 'ready')[f[6]]}, longest parts: {why['most'] if why and abs(why['at'] - f[5]) < 60 else 'unknown'}")
+                        print(f"   {f[0]:.0f} ms at {f[1]:.0f},{f[2]:.0f} indoors {f[3]}, {far(name, f)[1]:.0f} m from the door, hall {('not asked', 'closed', 'open')[f[6]]}, longest parts: {why['most'] if why and abs(why['at'] - f[5]) < 60 else 'unknown'}")
                 for s in list(dict.fromkeys(said))[:6]: print("   !", s)
     sys.exit(1 if bad else 0)

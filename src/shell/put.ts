@@ -41,7 +41,7 @@ ${shelf ? `    ${Object.keys(shelf).join(" ")}` : `    the door at ${door} does 
 };
 const line = (name: string, w: Wish, shots: string) => {
   const { x, y, look, tilt, lift, indoors } = w.eye, view = new URLSearchParams(Object.entries({ dream: w.world === "solarpunk" ? 1 : 0, month: w.month, hour: w.hour, x, y, look, lift, tilt, ...(indoors !== null && { indoors }) }).map(([k, v]) => [k, String(v)]));
-  return [name, w.state, JSON.stringify(w.text), `${w.on} at x=${w.x} y=${w.y} z=${w.z}`, w.building === null ? "" : `building ${w.building}`, w.thing === null ? "" : `thing ${w.thing}`, w.street, w.shot === null ? "" : `${shots}/${w.shot}.jpg`, String(view)].filter(Boolean).join(" | ");
+  return [name, w.state, JSON.stringify(w.text), `${w.what ? `${w.what}, ` : ""}${w.on} at x=${w.x} y=${w.y} z=${w.z}`, w.building === null ? "" : `building ${w.building}`, w.thing === null ? "" : `thing ${w.thing}`, w.street, w.shot === null ? "" : `${shots}/${w.shot}.jpg`, String(view)].filter(Boolean).join(" | ");
 };
 const wishes = async (): Promise<void> => {
   const seen = new Set<string>(), { shots } = await get<About>("/city/about");

@@ -39,14 +39,19 @@ export const things = function* (list: Piece[], plan: Plan, bring: Lay, ready: (
   for (const p of [...kinds.values()].flat()) for (const i of [-CELL, 0, CELL]) for (const j of [-CELL, 0, CELL]) { const k = key(p.x + i, p.y + j), had = cells.get(k); if (had) had.push(p); else cells.set(k, [p]); }
   ready(goods);
   yield "frame";
+  const came: { puts: Put[]; root: THREE.Group }[] = [];
+  let left = 0;
   for (const piece of list) {
     const puts = kinds.get(piece.id);
     if (!puts) continue;
-    let s: THREE.Group | null = null, failed = false;
-    loader.loadAsync(`/models/shop/${piece.file}`).then((g) => { s = g.scene; }, (e) => { failed = true; console.warn("no", piece.id, String(e)); });
-    while (!s && !failed) yield "frame";
-    if (!s) continue;
-    const meshes: (typeof drawn)[number]["meshes"] = [], root = s as THREE.Group;
+    left += 1;
+    loader.loadAsync(`/models/shop/${piece.file}`).then((g) => { came.push({ puts, root: g.scene }); }, (e) => { left -= 1; console.warn("no", piece.id, String(e)); });
+  }
+  while (left > 0) {
+    const next = came.shift();
+    if (!next) { yield "frame"; continue; }
+    left -= 1;
+    const { puts, root } = next, meshes: (typeof drawn)[number]["meshes"] = [];
     root.updateMatrixWorld(true);
     root.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; const m = new THREE.InstancedMesh(o.geometry, o.material, puts.length); m.frustumCulled = false; m.count = 0; m.visible = false; meshes.push({ m, own: o.matrixWorld.clone() }); });
     for (const { m } of meshes) yield* bring(m);

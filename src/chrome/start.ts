@@ -1,3 +1,4 @@
+import "../contracts/watch";
 import { mount } from "../chrome";
 import { show } from "./view";
 

@@ -2,9 +2,11 @@
   "cars": { "most": 78, "accelerate": 1.7, "brake": 2.4, "gap": 2.2, "headway": 1.35, "turn": 5.4,
     "kinds": { "sedan": 5, "suv": 7, "hatch": 3, "van": 1.2, "truck": 0.7, "taxi": 0.5 },
     "paints": { "#e8e9ea": 24, "#17181a": 22, "#6d7174": 18, "#b4b8bb": 13, "#1f3c66": 8, "#8e1f22": 7, "#24463a": 2, "#6a5a45": 2, "#c8742c": 1 } },
-  "bikes": { "most": 26, "accelerate": 1, "brake": 2, "gap": 1.1, "headway": 0.9, "pace": 5.2, "turn": 3.2, "kinds": { "ride1": 3, "ride2": 3, "ride3": 3, "ride4": 3, "ride5": 3, "ride6": 2, "ride7": 1.2, "ride8": 0.5 } },
+  "bikes": { "most": 26, "accelerate": 1, "brake": 2, "gap": 1.1, "headway": 0.9, "pace": 5.2, "turn": 3.2, 
+    "kinds": { "bike-city": 6, "bike-hybrid": 6, "bike-road": 3, "bike-electric": 3, "bike-carrier": 1.5, "bike-cargo": 1.2 },
+    "paints": { "#1d1f22": 7, "#2f6f5e": 3, "#23518c": 4, "#b8322a": 4, "#e6e4dc": 4, "#8d9499": 3, "#d9a21c": 2, "#7fb5b0": 2, "#c96a2b": 2, "#6b2f45": 1, "#cfd8a8": 1, "#4a5c3a": 2 } },
   "buses": { "accelerate": 1.2, "brake": 1.8, "gap": 2.6, "headway": 1.5, "turn": 5.4, "paint": "#f2f2ee" },
   "ploughs": { "snow": 0.5, "gangs": 2, "rank": 2, "first": 80, "teams": { "2": 5, "3": 1, "1": 2 }, "stagger": 16, "apart": 11.3, "blade": 3.4, "reachOut": 4.6, "accelerate": 0.8, "brake": 1.6, "gap": 3, "headway": 1.5, "pace": 6.8, "turn": 3.8,
     "kinds": { "plough": 1 }, "paints": { "#d9850f": 4, "#e6e8e8": 1 } },
-  "lights": { "main": 24, "cross": 17, "clear": 4 }
+  "lights": { "main": 24, "cross": 17, "clear": 4, "amber": 3, "flash": 9 }
 }

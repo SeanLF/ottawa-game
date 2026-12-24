@@ -45,6 +45,13 @@ export const player = ({ blocks, land, camera, mall, rides }: Ways) => {
     const [x, y] = beside(solid, h.x + nx * back, h.y + ny * back);
     go(x, y, true, { face: Math.atan2(h.y - y, h.x - x) });
   };
+  const enter = (x: number, y: number, level: number): void => {
+    const inn = mall();
+    if (!inn) return;
+    if (!indoors()) { pass(inn, inn.nearest(x, y)); return; }
+    visit({ x, y, z: inn.walk.story(level).floor, kind: "ground", normal: [0, 1, 0], far: 0 });
+  };
+  const leave = (x: number, y: number, down = true): void => { me.indoors = null; go(x, y, down); };
   const stride = (k: number): void => {
     if (indoors()) { slide += k; return; }
     const x = me.x + Math.cos(me.look) * k, y = me.y + Math.sin(me.look) * k;
@@ -86,7 +93,7 @@ export const player = ({ blocks, land, camera, mall, rides }: Ways) => {
   const floor = (room: Inside | null): number => {
     const lane = trip?.z0 === undefined ? mall()?.lane(me.x, me.y, (eye ?? 0) + me.lift) : null;
     if (lane) return lane.floor(me.x, me.y);
-    if (room) return trip?.z0 !== undefined && trip.z1 !== undefined ? trip.z0 + (trip.z1 - trip.z0) * trip.t : room.ground(me.x, me.y, eye ?? room.walk.story(me.indoors).floor) ?? eye ?? 0;
+    if (room) return trip?.z0 !== undefined && trip.z1 !== undefined ? trip.z0 + (trip.z1 - trip.z0) * trip.t : room.ground(me.x, me.y, eye ?? room.walk.story(me.indoors ?? 0).floor) ?? eye ?? 0;
     const ground = height(me.x, me.y) ?? eye ?? 70, deck = deckAt(me.x, me.y);
     return deck !== null && (eye === null || eye + me.lift > deck - 2.5) ? Math.max(ground, deck) : ground;
   };
@@ -122,5 +129,5 @@ export const player = ({ blocks, land, camera, mall, rides }: Ways) => {
     uni.uMe.value.set(me.x, me.y, top);
     camera.updateMatrixWorld();
   };
-  return { go, visit, stride, jump, step, indoors, trip: () => trip, eye: () => eye, stand: (z: number) => { eye = z; }, speed: () => speed, drift: (): [number, number] => [vx, vy] };
+  return { go, enter, leave, visit, stride, jump, step, indoors, trip: () => trip, eye: () => eye, stand: (z: number) => { eye = z; }, speed: () => speed, drift: (): [number, number] => [vx, vy] };
 };

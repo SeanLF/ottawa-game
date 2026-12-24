@@ -50,10 +50,11 @@ Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
     vec2 st = q / vec2(0.85, 0.38); st.x += 0.5 * mod(floor(st.y), 2.0); vec2 sf1 = fract(st); float seam = 1.0 - box1(0.02, 0.98, sf1.x, px / 0.85) * box1(0.04, 0.96, sf1.y, py / 0.38);
     wall = (h1 < 0.7 ? vec3(0.46, 0.39, 0.28) : vec3(0.42, 0.41, 0.38)) * (0.84 + 0.3 * mix(0.5, hash2(floor(st)), mid1)); wall *= 1.0 - 0.45 * seam * fine;
   }
+  wall = mix(wall, vPaint.rgb * (0.8 + 0.4 * smoothstep(0.0, 0.5, dot(wall, vec3(0.333)))), vPaint.a);
   wall *= 0.90 + 0.16 * spread; wall *= 1.0 - 0.30 * smoothstep(0.9, 0.0, q.y - vFoot.x) * (0.5 + 0.5 * noise2(vec2(q.x * 1.7, 2.0)));
   vec3 trim = home ? vec3(0.62, 0.61, 0.57) : slab || glassy ? vec3(0.09, 0.09, 0.09) : h2 < 0.5 ? vec3(0.09, 0.10, 0.10) : vec3(0.40, 0.37, 0.31);
   if (crown && !home) wall = glassy ? wall : mix(wall, vec3(0.40, 0.37, 0.32), 0.7) * (1.0 - 0.45 * box1(top - 0.70, top - 0.60, q.y, py) - 0.3 * box1(top - 0.12, top - 0.06, q.y, py));
-  if (shop) { float pick = hash2(vec2(bay, 7.0) + seed); vec3 sign1 = pick < 0.2 ? vec3(0.055, 0.10, 0.085) : pick < 0.38 ? vec3(0.21, 0.055, 0.045) : pick < 0.55 ? vec3(0.06, 0.075, 0.11) : pick < 0.7 ? vec3(0.36, 0.33, 0.27) : vec3(0.05); if (!glassy) { wall = mix(wall, vec3(0.30, 0.28, 0.25), 0.55 * h2); if (pick < 0.86) wall = mix(wall, sign1, box1(w.w + 0.14, w.w + 0.80, b, py) * box1(0.22, wide - 0.22, a, px) * mid1); } }
+  if (shop && !glassy) { wall = mix(wall, vec3(0.30, 0.28, 0.25), 0.55 * h2); vec3 plinth = vec3(0.34, 0.32, 0.29) * (0.88 + 0.2 * noise2(vec2(q.x * 3.0, q.y * 9.0))); wall = mix(wall, plinth, 1.0 - smoothstep(0.02, 0.04, b)); }
   Skin k; k.glow = vec3(0.0);
   float reveal = hole - pane; vec3 side = mix(wall, trim, 0.25) * (slip.y * deep > 0.0 && g.y > w.w ? 0.42 : 0.62); vec3 col = mix(wall, side, reveal);
   float cells = home ? 2.0 : glassy ? 1.0 : shop ? 3.0 : slab ? 2.0 : 2.0, gw = w.y - w.x, gx = fract((g.x - w.x) / gw * cells) * gw / cells, bar = 1.0 - box1(0.035, gw / cells - 0.035, gx, px) * box1(w.z + 0.05, w.w - 0.05, g.y, py); if (home || row || civic) bar = max(bar, box1(0.5 * (w.z + w.w) - 0.03, 0.5 * (w.z + w.w) + 0.03, g.y, py)); if (shop) bar = max(bar, box1(w.w - 0.62, w.w - 0.56, g.y, py)); bar *= pane * (1.0 - smoothstep(0.05, 0.16, wide1));
@@ -77,6 +78,7 @@ Skin timber(vec2 q, float len, float top, float seed, float far) {
   float plots = len > 17.0 ? max(1.0, floor(len / 12.5 + 0.5)) : 1.0, plot = min(plots - 1.0, floor(q.x / len * plots)), kind = hash2(vec2(bay, level) + seed);
   int style1 = int(mod(floor(seed + 0.0005) + (plot > plots - 1.5 ? 0.0 : plot) * 5.0, uStyles)); float w = uTimber[style1];
   vec3 wood = w < 0.5 ? vec3(0.52, 0.30, 0.13) : w < 1.5 ? vec3(0.40, 0.20, 0.10) : w < 2.5 ? vec3(0.58, 0.44, 0.27) : w < 3.5 ? vec3(0.36, 0.33, 0.29) : w < 4.5 ? vec3(0.115, 0.092, 0.075) : vec3(0.33, 0.085, 0.05);
+  wood = mix(wood, vPaint.rgb, vPaint.a);
   float grain = noise2(vec2(q.x * 1.3, q.y * 14.0) + seed) * 0.6 + noise2(vec2(q.x * 4.0, q.y * 60.0)) * 0.4 * fine;
   vec3 post = wood * (0.72 + 0.4 * grain), slat = wood * 1.12 * (0.72 + 0.35 * grain);
   slat *= 1.0 - 0.5 * fine * (1.0 - box1(0.012, 0.088, mod(a, 0.1), px));

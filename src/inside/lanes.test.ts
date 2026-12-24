@@ -47,7 +47,7 @@ test("a look through a doorway finds the door, one beside it does not", () => {
   assert.equal(through(from, [d.out[0], d.out[1], 0.8]), null);
 });
 test("a door shows only where no wall stands between, and shop windows are no walls", () => {
-  const d = door({ at: [0, 0], out: [0, 1] }), room = (more: Partial<Room>): Room => ({ name: "Shop", kind: "", group: "", area: 9, floor: [], solid: [], glass: [], front: [], door: null, shut: false, ...more });
+  const d = door({ at: [0, 0], out: [0, 1] }), room = (more: Partial<Room>): Room => ({ name: "Shop", kind: "", group: "", area: 9, at: [0, 0], floor: [], solid: [], glass: [], front: [], door: null, shut: false, ...more });
   const seen = (s: Partial<Story>) => { const p = plan([d], [story(0, 64, s)]); return sights(p)(lanes(p).all[0], 0, -20); };
   assert.equal(seen({}), true);
   assert.equal(seen({ walls: [[-9, -10, 9, -10]] }), false);

@@ -5,7 +5,7 @@ import { type Plan, type Room, rules, type Segment } from "./plan.ts";
 
 const box = (x0: number, y0: number, x1: number, y1: number) => ({ outer: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] as [number, number][], holes: [] });
 const ring = (x0: number, y0: number, x1: number, y1: number): Segment[] => [[x0, y0, x1, y0], [x1, y0, x1, y1], [x1, y1, x0, y1], [x0, y1, x0, y0]];
-const shop: Room = { name: "Shop", kind: "clothes", group: "clothes", area: 36, floor: [box(20, 4, 26, 10)], solid: [[20, 10, 26, 10]], glass: [[20, 4, 22, 4], [24, 4, 26, 4]], front: [[20, 4, 26, 4]], door: [22, 4, 24, 4], shut: false };
+const shop: Room = { name: "Shop", kind: "clothes", group: "clothes", area: 36, at: [23, 7], floor: [box(20, 4, 26, 10)], solid: [[20, 10, 26, 10]], glass: [[20, 4, 22, 4], [24, 4, 26, 4]], front: [[20, 4, 26, 4]], door: [22, 4, 24, 4], shut: false };
 const story = (level: number, floor: number, plates: Plan["stories"][number]["plates"], more = {}) => ({ level, floor, ceiling: floor + 4, plates, over: [], holes: [], walls: [], rails: [], rooms: [], ways: [], ...more });
 const plan: Plan = {
   name: "Mall", half: 1.1, outline: [], look: { floor: "", floorTile: 1, ceiling: "", bulkhead: "" },

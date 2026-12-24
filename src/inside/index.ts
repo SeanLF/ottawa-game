@@ -15,7 +15,8 @@ import { ready, type Work } from "./ready";
 import type { Piece } from "./furnish";
 import { type Goods, things } from "./things";
 
-const BITE = 3, FIRST = 22, TRICKLE = 45, HOLD = 4, PATIENCE = 600, WARM = new THREE.Color(0.72, 0.64, 0.52);
+const BITE = 3, FIRST = 22, TRICKLE = 45, HOLD = 4, PATIENCE = 600, SETTLE = 900, WARM = new THREE.Color(0.72, 0.64, 0.52);
+interface Crowd { level: number; step: (dt: number) => void; people: { x: number; y: number }[] }
 type World = (eye: THREE.PerspectiveCamera) => void;
 const surroundings = function* (renderer: THREE.WebGLRenderer, scene: THREE.Scene): Work {
   const room = new THREE.Scene(), ball = new THREE.SphereGeometry(5, 24, 16), ink: number[] = [], { position } = ball.attributes, lens = new THREE.PerspectiveCamera(), target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
@@ -35,16 +36,16 @@ const surroundings = function* (renderer: THREE.WebGLRenderer, scene: THREE.Scen
 };
 
 export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) => {
-  const plan = (await fetch("/indoor").then((r) => r.json())) as Plan, gates = lanes(plan), sides: Record<number, Segment[]> = {}, scene = new THREE.Scene(), view = portal(renderer), prep = ready(renderer, scene), sight = sights(plan), size = new THREE.Vector2();
+  const plan = (await fetch("/indoor").then((r) => r.json())) as Plan, gates = lanes(plan), sides: Record<number, Segment[]> = {}, scene = new THREE.Scene(), view = portal(renderer), prep = ready(renderer, scene), sight = sights(plan), size = new THREE.Vector2(), scout = new THREE.PerspectiveCamera(100, 1.8, camera.near, camera.far);
   plan.doors.forEach((d, k) => uni.uDoors.value[k]?.set(...spotOf(d, 0, 1.5), d.street, d.half));
   for (const s of plan.stories) sides[s.level] = lanes({ ...plan, doors: plan.doors.filter((d) => d.level === s.level) }).inner;
-  const walk = rules(plan, sides), doors = entrances(outdoors, scene, plan, gates), made: Built = { roll: () => {} }, pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near), crowds: { level: number; step: (dt: number) => void; people: { x: number; y: number }[] }[] = [];
-  let begun = false, shown = false, goods: Goods | null = null, clock = 0, turn = 0, seen: { o: Opening; box: NonNullable<ReturnType<typeof view.boxOf>> }[] = [];
+  const walk = rules(plan, sides), doors = entrances(outdoors, scene, plan, gates), made: Built = { roll: () => {} }, pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near), crowds: Crowd[] = [];
+  let begun = false, shown = false, goods: Goods | null = null, clock = 0, turn = 0, settling = SETTLE, seen: { o: Opening; box: NonNullable<ReturnType<typeof view.boxOf>> }[] = [];
   const openings = new Map<Lane, Opening>(gates.all.map((l) => [l, { at: spotOf(l.door, 0, sizes.front), out: l.door.out, half: l.door.half, low: l.door.street, high: l.door.street + l.high }]));
   const within = () => me.indoors !== null && me.indoors !== undefined;
   const settle = function* (all: Promise<unknown>[]): Work { let left = all.length; for (const p of all) p.finally(() => { left -= 1; }); for (let k = 0; k < PATIENCE && left; k += 1) yield "frame"; };
   const open = function* (): Work {
-    const lamp = new THREE.DirectionalLight(0xfff3e0, 0.55), list: Promise<Piece[]> = fetch("/models/shop/index.json").then((r) => r.json()), people: Promise<unknown>[] = [];
+    const lamp = new THREE.DirectionalLight(0xfff3e0, 0.55), list: Promise<Piece[]> = fetch("/models/shop/index.json").then((r) => r.json()), people: Promise<unknown>[] = [], came: Crowd[] = [];
     let pieces: Piece[] = [];
     list.then((l) => { pieces = l; }, (e) => console.warn("empty shops", String(e)));
     lamp.position.set(0.4, 1, 0.3);
@@ -52,16 +53,19 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     prep.light(lamp);
     yield "frame";
     for (const s of plan.stories) {
-      people.push(folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => goods?.posts(x, y, s.floor) ?? [], solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways).then((f) => crowds.push({ level: s.level, step: f.step, people: f.people }), (e) => console.warn("nobody inside", String(e))));
+      people.push(folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => goods?.posts(x, y, s.floor) ?? [], solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways).then((f) => { came.push({ level: s.level, step: f.step, people: f.people }); }, (e) => { console.warn("nobody inside", String(e)); }));
       yield "frame";
     }
     yield* build(plan, gates, made, prep.put);
-    yield* settle([list.catch(() => null)]);
-    yield* things(pieces, plan, prep.put, (g) => { goods = g; });
-    yield* settle(people);
     yield* prep.warm();
     shown = true;
     document.body.dataset.hall = `${Math.round(performance.now())}`;
+    yield* settle(people);
+    yield* prep.warm();
+    crowds.push(...came);
+    yield* settle([list.catch(() => null)]);
+    yield* things(pieces, plan, prep.put, (g) => { goods = g; });
+    document.body.dataset.hallFull = `${Math.round(performance.now())}`;
   };
   const begin = () => {
     begun = true;
@@ -85,6 +89,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     lane: gates.lane,
     pass: (z: number) => { const now = gates.within(me.x, me.y, z); if (now !== undefined && now !== (me.indoors ?? null)) me.indoors = now; },
     porch: gates.porch,
+    nearest: (x: number, y: number): Lane => gates.all.reduce((a, b) => (Math.hypot(b.door.at[0] - x, b.door.at[1] - y) < Math.hypot(a.door.at[0] - x, a.door.at[1] - y) ? b : a)),
     inner: (l: Lane): Point => [...spotOf(l.door, 0, -l.door.run - 2.4)],
     before: (l: Lane): Point => [...spotOf(l.door, 0, -l.door.run - 0.9)],
     outside: (l: Lane, far: number): Point => [...spotOf(l.door, 0, sizes.front + far)],
@@ -95,6 +100,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
       if (out && (!m || out.t < m.t)) return { x: o.x + v.x * out.t, y: -(o.z + v.z * out.t), z: o.y + v.y * out.t, kind: "wall", normal: [-out.lane.door.out[0], 0, out.lane.door.out[1]], far: out.t };
       return m && { x: o.x + v.x * m.t, y: -(o.z + v.z * m.t), z: m.z, kind: m.kind, normal: m.kind === "ground" ? [0, 1, 0] : [m.normal[0], 0, -m.normal[1]], far: m.t };
     },
+    called: (x: number, y: number, z: number) => walk.room(x, y, z)?.name || plan.name,
     label: (z: number) => { const s = walk.near(z), r = walk.room(me.x, me.y, z); return r?.name || `${plan.name}, level ${s.level}`; },
     carry: (dt: number, z: number) => { const r = walk.ramp(me.x, me.y, z); if (!r || Math.abs(r.side) < 0.1) return; const way = r.side > 0 ? 0.5 : -0.5; me.x += r.ux * way * dt; me.y += r.uy * way * dt; },
     /** Finds the doors in view. Says whether the city has to be drawn and kept moving. */
@@ -108,7 +114,8 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
         if (box) seen.push({ o, box });
       }
       if (inn && seen.length > 1) seen = [seen.reduce((a, b) => (b.box.w * b.box.h > a.box.w * a.box.h ? b : a))];
-      return !inn || seen.length > 0;
+      if (settling > 0) settling -= 1;
+      return !inn || seen.length > 0 || settling > 0;
     },
     draw: (city: World) => {
       const { info } = renderer;
@@ -122,8 +129,12 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
       }
       turn += 1;
       if (!seen.length && turn % TRICKLE === 0) {
+        const { door } = gates.all.reduce((a, b) => (Math.hypot(b.door.at[0] - me.x, b.door.at[1] - me.y) < Math.hypot(a.door.at[0] - me.x, a.door.at[1] - me.y) ? b : a)), z = door.street + 1.7, [x, y] = spotOf(door, 0, 0), [tx, ty] = spotOf(door, 0, 9);
+        scout.position.set(x, z, -y);
+        scout.lookAt(tx, z, -ty);
+        scout.updateMatrixWorld();
         renderer.setViewport(0, 0, 2, 2);
-        city(camera);
+        city(scout);
         renderer.getSize(size);
         renderer.setViewport(0, 0, size.x, size.y);
       }
