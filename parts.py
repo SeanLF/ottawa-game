@@ -2,6 +2,7 @@
 import json,math,sys,collections,numpy as np,shapely
 from land import CHUNK,PAD,MX,MY,HERE,to,heights,number
 REACH=3000
+ALONE={68588664,68588510,68588512,264390493} # City Hall and its old school, the Mint, Christ Church Cathedral: no mapped parts, so their outline is one part and the rest is traced by hand
 def ov(n): return json.loads((HERE/f"cache/ov_{n}.geojson").read_text())["features"]
 def flat(f): return shapely.transform(shapely.from_geojson(json.dumps(f["geometry"])),lambda p:np.stack(to.transform(p[:,0],p[:,1]),1)-[MX,MY])
 def scan(g,which):
@@ -14,6 +15,8 @@ KEEP={"height":"height","min_height":"min","num_floors":"floors","roof_shape":"s
 def main():
     B={f["id"]:f for f in ov("building")}; by=collections.defaultdict(list)
     for f in ov("building_part"): by[f["properties"]["building_id"]].append(f)
+    for b,f in B.items():
+        if number(f) in ALONE and b not in by: by[b]=[f]
     out=[]
     for b,l in by.items():
         if b not in B: continue
