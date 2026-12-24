@@ -11,7 +11,7 @@ for (const k of ["x", "y", "look", "tilt", "lift", "dream"]) if (ask.has(k)) me[
 export const still = ask.has("still");
 export const haze = new THREE.Color(0xd9e4ea);
 export const sunWay = new THREE.Vector3(0.52, 0.62, 0.58).normalize();
-export const uni = { uT: { value: 0 }, uWave: { value: new THREE.Vector4(me.x, me.y, me.dream ? 1e5 : 0, 1) }, uMe: { value: new THREE.Vector3() } };
+export const uni = { uT: { value: 0 }, uWave: { value: new THREE.Vector4(me.x, me.y, me.dream ? 1e5 : 0, 1) }, uMe: { value: new THREE.Vector3() }, uStyles: { value: 1 }, uTimber: { value: new Float32Array(32) } };
 export const patch = (material, key, vertexHead, vertexBody, fragmentHead, edits, more = {}) => {
   material.customProgramCacheKey = () => key;
   material.onBeforeCompile = (s) => {

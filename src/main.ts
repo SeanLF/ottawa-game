@@ -1,8 +1,10 @@
 // @ts-nocheck
 import * as THREE from "three";
 import { ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, REACH, still, sunWay, uni } from "./core";
-import { bar, beam, deckAt, decks, finish, house, quad, roofMaterial, shell, span, wallDepth, wallMaterial } from "./buildings";
+import { bar, beam, deckAt, decks, finish, house, quad, roofMaterial, roofOf, shell, span, wallDepth, wallMaterial } from "./buildings";
 import { chrome } from "./chrome";
+import { cursor } from "./cursor";
+import { input } from "./controls";
 import { landmarks } from "./landmarks";
 import { showFronts } from "./design/fronts";
 import { forest, plants, showPlants } from "./plants";
@@ -26,10 +28,10 @@ const groundMaterial = (tile, mask, drive) => patch(new THREE.MeshStandardMateri
   color_fragment: `
 vec3 m = texture2D(mask, vUv1).rgb; float wob = (fbm(vAt * 0.45) - 0.5) * 0.9, way1 = (m.r - 0.502) * 15.94 + wob * 0.35, apron = (m.g - 0.502) * 15.94 + wob, wetd = (m.b - 0.502) * 15.94, wet = smoothstep(-0.12, 0.12, wetd + wob * 0.4), dr = dreamAt(vAt);
 vec3 real = mix(vec3(0.16), texture2D(air, vUv1).rgb, haveAir); float green = smoothstep(0.004, 0.03, real.g - max(real.r, real.b) * 0.99); float grey = dot(real, vec3(0.35, 0.45, 0.2)); real = mix(real, grey * vec3(1.03, 1.0, 0.95), 0.75 * (1.0 - green)); real = pow(real, vec3(0.72)) * 0.78 * vec3(1.10, 1.0, 0.84);
-vec3 calm = texture2D(air, vUv1, 4.5).rgb; float close = 1.0 - smoothstep(18.0, 70.0, distance(vAt, uMe.xy) + uMe.z * 0.0), lane1 = (texture2D(drive, vUv1).r - 0.502) * 15.94, road = smoothstep(-0.04, 0.04, lane1), rim = smoothstep(-0.20, -0.16, lane1) * (1.0 - road), walk = max(smoothstep(-0.05, 0.05, (m.g - 0.502) * 15.94), smoothstep(-3.4, -3.2, lane1) * (1.0 - green * 0.9)) * (1.0 - road); float tone = clamp(dot(calm, vec3(0.33)), 0.10, 0.5);
+vec3 calm = texture2D(air, vUv1, 4.5).rgb; float close = 1.0 - smoothstep(18.0, 70.0, distance(vAt, uMe.xy) + uMe.z * 0.0), lane1 = (texture2D(drive, vUv1).r - 0.502) * 15.94, sod = smoothstep(-0.15, 0.15, (texture2D(drive, vUv1).g - 0.502) * 15.94 + wob * 0.3), road = smoothstep(-0.04, 0.04, lane1), rim = smoothstep(-0.20, -0.16, lane1) * (1.0 - road), walk = max(smoothstep(-0.05, 0.05, (m.g - 0.502) * 15.94), max(smoothstep(-3.4, -3.2, lane1) * (1.0 - green * 0.9), 0.85 * (1.0 - green))) * (1.0 - road); float tone = clamp(dot(calm, vec3(0.33)), 0.10, 0.5);
 float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5, patch1 = smoothstep(0.55, 0.58, noise2(floor(vAt * vec2(0.21, 0.34)) * 7.7)); vec3 tarmac = vec3(0.16, 0.158, 0.155) * (0.75 + tone * 0.9) * (0.82 + 0.36 * grit) * (1.0 - 0.13 * patch1); tarmac = mix(tarmac, vec3(0.62, 0.60, 0.55), 0.8 * smoothstep(0.10, 0.22, dot(texture2D(air, vUv1).rgb - calm, vec3(0.33))) * step(abs(real.r - real.b), 0.2));
 vec2 pav = vAt / 1.5, pf = fract(pav); float ps = fwidth(pav.x) + 0.006, pj = 1.0 - box1(0.012, 0.988, pf.x, ps) * box1(0.012, 0.988, pf.y, ps); vec3 paving = vec3(0.34, 0.33, 0.31) * (0.70 + tone * 0.7) * (0.9 + 0.14 * hash2(floor(pav)) + 0.10 * (grit - 0.5)); paving = mix(paving, vec3(0.14), pj * 0.7); paving = mix(paving, vec3(0.40, 0.39, 0.37) * (0.85 + 0.2 * grit), rim);
-vec3 turf = real * (0.70 + 0.35 * noise2(vAt * 9.0) + 0.35 * noise2(vAt * 28.0)); real = mix(real, mix(mix(mix(real, turf, green), paving, walk), tarmac, road), close * 0.92);
+green = max(green, sod); walk *= 1.0 - sod; real = mix(real, mix(vec3(0.115, 0.175, 0.055), vec3(0.20, 0.25, 0.085), fbm(vAt * 0.12)) * (0.65 + tone * 1.3), sod * 0.75); vec3 turf = real * (0.70 + 0.35 * noise2(vAt * 9.0) + 0.35 * noise2(vAt * 28.0)); real = mix(real, mix(mix(mix(real, turf, green), paving, walk), tarmac, road), close * 0.92);
 vec2 sett = vAt * vec2(6.0, 4.2); sett.x += 0.5 * mod(floor(sett.y), 2.0); vec2 sf = fract(sett); float soft = fwidth(sett.x) + 0.02, near = 1.0 - smoothstep(0.15, 0.6, soft);
 float joint = 1.0 - box1(0.06, 0.94, sf.x, soft) * box1(0.08, 0.92, sf.y, soft), one = hash2(floor(sett));
 vec3 stone = mix(vec3(0.36, 0.29, 0.23), vec3(0.50, 0.42, 0.34), mix(0.5, one, near)) * (0.85 + 0.3 * fbm(vAt * 0.35)); stone = mix(stone, vec3(0.13, 0.15, 0.06), joint * 0.75 * near);
@@ -50,14 +52,14 @@ const [marks, kinds] = await Promise.all([landmarks(scene, renderer), fetch("/ki
 const kept = new Set(), tiles = new Map();
 const plant = async (i, j) => {
   const d = await (await fetch(`/tile/${i}/${j}`)).json();
-  const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, ground: floats(d.ground), solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)) };
+  const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, ground: floats(d.ground), solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)), tops: Uint8Array.from(atob(d.tops), (c) => c.charCodeAt(0)), edges: floats(d.walls) };
   const born = uni.uT.value + 0.05, W = floats(d.walls), R = floats(d.roofs), T = floats(d.trees), G = tile.ground, n = d.n, x0 = i * CELL, y0 = j * CELL;
   const mids = d.own.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
-  const seed = (b) => (d.own[b] * 0.61803) % 1 * 97;
+  const seed = (b) => Math.abs(d.own[b] * 0.61803) % 1 * 97;
   const tops = d.own.map(() => 0);
   for (let k = 0; k < W.length; k += 8) tops[W[k + 7]] = Math.max(tops[W[k + 7]], W[k + 5]);
-  const kindOf = (b) => { const c = kinds[d.own[b]] ?? 0, h = tops[b]; return c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && d.own[b] % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
+  const kindOf = (b) => { const c = kinds[d.own[b]] ?? 0, h = tops[b]; return c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(d.own[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
   const at = [], how = [], who = [], mid = [], normal = [], index = [];
   for (let k = 0; k < W.length; k += 8) {
     if (marks.own.has(d.own[W[k + 7]])) continue;
@@ -82,7 +84,7 @@ const plant = async (i, j) => {
     rm.push(mids[b][0] / mids[b][2], mids[b][1] / mids[b][2]);
     rn.push(0, 1, 0);
   }
-  if (ra.length) tile.group.add(tile.roofs = mesh(ra, null, { how: [rh, 4], who: [rw, 4], mid: [rm, 2], normal: [rn, 3] }, roofMaterial, wallDepth, true));
+  if (ra.length) tile.group.add(tile.roofs = mesh(ra, null, { how: [rh, 4], who: [rw, 4], mid: [rm, 2], normal: [rn, 3] }, roofOf(tile), wallDepth, true));
   const K = floats(d.links ?? ""), ls = shell(), lr = shell(), lw = shell();
   for (let k = 0; k < K.length; k += 9) {
     const [ax, ay, bx, by, wide, base, z0, z1, sd] = K.subarray(k, k + 9), long = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / long, uy = (by - ay) / long, x = (ax + bx) / 2, y = (ay + by) / 2, who = [sd, 2, born, 0], mid = [x, y];
@@ -202,47 +204,75 @@ const solid = (x, y) => {
   return (t.solid[k >> 3] >> (7 - (k & 7))) & 1;
 };
 
+const roofAt = (x, y) => {
+  const t = tileAt(x, y), h = t ? t.tops[Math.floor(y - t.j * CELL) * CELL + Math.floor(x - t.i * CELL)] : 0;
+  return me.dream && h > 13.2 ? 13.2 + (h - 13.2) * 0.2 + 1 : h;
+};
+const above = (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4) + 1; let most = 0; for (let k = 0; k <= n; k += 1) most = Math.max(most, roofAt(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n)); return most; };
 let trip = null, roads = [];
 fetch("/names").then((r) => r.json()).then((l) => { roads = l; });
 const clearSpot = (x, y) => { for (let r = 0; r < 40; r += 1) for (let a = 0; a < 6.28; a += r ? 1.2 / r : 7) { const p = x + Math.cos(a) * r, q = y + Math.sin(a) * r; if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => solid(p + i, q + j))) return [p, q]; } return [x, y]; };
-const go = (x, y, land = true) => { const d = Math.hypot(x - me.x, y - me.y); trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: land ? 0 : me.lift, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: d > 90 && me.lift < 40 ? Math.min(70, d * 0.12) : 0 }; };
-const hit = (px, py) => {
-  const v = new THREE.Vector3(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, 0.5).unproject(camera).sub(camera.position).normalize();
-  let t = 0.6, free = null;
-  while (t < 700) {
-    const x = camera.position.x + v.x * t, y = -(camera.position.z + v.z * t), z = camera.position.y + v.y * t, d = deckAt(x, y), h = height(x, y);
-    if (h === null) return free;
-    const f = d !== null && z > d - 1.5 ? d : h;
-    if (z <= f) return { x, y, z: f, wall: false };
-    if (z < h + 24 && solid(x, y) && d === null) return free && { ...free, z: height(free.x, free.y), wall: true };
-    free = { x, y };
-    t += 0.25 + t * 0.012;
-  }
-  return null;
+const go = (x, y, land = true, more = {}) => {
+  const d = Math.hypot(x - me.x, y - me.y), end = more.lift ?? (land ? 0 : me.lift), over = d < 900 ? above(me.x, me.y, x, y) : 90, hop = Math.max(d > 90 && me.lift < 40 ? Math.min(70, d * 0.12) : 0, over ? over + 5 - Math.min(me.lift, end) : 0);
+  trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: end, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: Math.max(0, hop), look0: me.look, tilt0: me.tilt, face: more.face ?? null };
 };
-const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
-ring.renderOrder = 5;
-ring.visible = false;
-scene.add(ring);
-const held = new Set();
+const facing = (x, y, vx, vy) => {
+  const t = tileAt(x, y);
+  let best = 4, n = null;
+  if (t) for (let k = 0; k < t.edges.length; k += 8) {
+    const ax = t.edges[k], ay = t.edges[k + 1], dx = t.edges[k + 2] - ax, dy = t.edges[k + 3] - ay, l = Math.hypot(dx, dy), u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (l * l))), q = Math.hypot(x - ax - dx * u, y - ay - dy * u);
+    const turned = (dy * vx - dx * vy) / l, worth = q + (1 + turned) * 0.9 + 1.2 / l;
+    if (turned < -0.05 && worth < best) { best = worth; n = [dy / l, -dx / l]; }
+  }
+  return n;
+};
+const hit = (px, py) => {
+  const v = new THREE.Vector3(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, 0.5).unproject(camera).sub(camera.position).normalize(), at = (t) => [camera.position.x + v.x * t, -(camera.position.z + v.z * t), camera.position.y + v.y * t];
+  const meets = (t) => { const [x, y, z] = at(t), h = height(x, y); if (h === null) return "edge"; const d = deckAt(x, y); if (z <= (d !== null && z > d - 1.5 ? d : h)) return "ground"; return d === null && z - h < roofAt(x, y) ? "house" : null; };
+  let was = 0.4, t = 0.6, what = null;
+  while (t < 900 && !(what = meets(t))) { was = t; t += 0.25 + t * 0.012; }
+  if (!what || what === "edge") return null;
+  for (let k = 0; k < 8; k += 1) { const m = (was + t) / 2; if (meets(m)) t = m; else was = m; }
+  const [x, y, z] = at(was);
+  if (what === "house") {
+    const [ix, iy] = at(t + 0.3), h = height(ix, iy) ?? 0;
+    if (roofAt(x, y) > 0 && z - h >= roofAt(x, y) - 0.4) return { x, y, z, kind: "roof", normal: [0, 1, 0], far: was };
+    const n = facing(x, y, v.x, -v.z) ?? [-v.x, v.z], s = n[0] * v.x - n[1] * v.z > 0 ? -1 : 1, l = Math.hypot(...n) || 1;
+    return { x, y, z, kind: "wall", normal: [n[0] * s / l, 0, -n[1] * s / l], far: was };
+  }
+  const g = (a, b) => deckAt(a, b) ?? height(a, b) ?? z, n = new THREE.Vector3(g(x - 0.7, y) - g(x + 0.7, y), 1.4, g(x, y + 0.7) - g(x, y - 0.7)).normalize();
+  return { x, y, z, kind: "ground", normal: [n.x, n.y, n.z], far: was };
+};
+const visit = (h) => {
+  if (h.kind === "roof") return go(h.x, h.y, false, { lift: roofAt(h.x, h.y) + 0.3 });
+  if (h.kind === "ground") return go(...clearSpot(h.x, h.y));
+  const nx = h.normal[0], ny = -h.normal[2];
+  let back = 2;
+  while (back < 7.5 && !solid(h.x + nx * (back + 1.6), h.y + ny * (back + 1.6))) back += 0.5;
+  const [x, y] = clearSpot(h.x + nx * back, h.y + ny * back);
+  go(x, y, true, { face: Math.atan2(h.y - y, h.x - x) });
+};
+const pin = cursor(scene, camera);
+let pointer = null, aim = null;
 const turn = () => { me.dream = me.dream ? 0 : 1; uni.uWave.value.set(me.x, me.y, 0, me.dream); };
 if (!me.dream) uni.uWave.value.w = 1, uni.uWave.value.z = 0;
-addEventListener("keydown", (e) => { if (!e.repeat && e.code === "KeyT") turn(); held.add(e.code); if (e.code === "Space") e.preventDefault(); });
-addEventListener("keyup", (e) => held.delete(e.code));
-addEventListener("blur", () => held.clear());
-canvas.addEventListener("pointerdown", (e) => canvas.setPointerCapture(e.pointerId));
-let pulled = 0;
-canvas.addEventListener("pointerdown", () => { pulled = 0; });
-canvas.addEventListener("pointerup", (e) => { if (pulled < 5) { const h = hit(e.clientX, e.clientY); if (h) go(...clearSpot(h.x, h.y)); } });
-canvas.addEventListener("pointerleave", () => { ring.visible = false; });
+let press = null;
+canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); press = { x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, drag: false }; });
 canvas.addEventListener("pointermove", (e) => {
-  if (e.buttons) { pulled += Math.abs(e.movementX) + Math.abs(e.movementY); me.look += e.movementX * 0.003; me.tilt += e.movementY * 0.003; ring.visible = false; return; }
-  const h = hit(e.clientX, e.clientY);
-  ring.visible = !!h && Math.hypot(h.x - me.x, h.y - me.y) > 1.5;
-  if (h) { ring.position.set(h.x, (h.z ?? 0) + 0.12, -h.y); ring.scale.setScalar(1 + Math.hypot(h.x - me.x, h.y - me.y) * 0.02); }
+  if (e.buttons && press) {
+    press.drag ||= Math.hypot(e.clientX - press.x, e.clientY - press.y) > (e.pointerType === "mouse" ? 7 : 12);
+    if (press.drag) { me.look += (e.clientX - press.px) * 0.003; me.tilt += (e.clientY - press.py) * 0.003; pointer = null; }
+    press.px = e.clientX;
+    press.py = e.clientY;
+  } else pointer = e.pointerType === "mouse" ? [e.clientX, e.clientY] : null;
 });
+canvas.addEventListener("click", (e) => {
+  if (press?.drag) return;
+  const h = hit(e.clientX, e.clientY);
+  if (h) { visit(h); aim = h; pin.press(); }
+});
+canvas.addEventListener("pointerleave", () => { pointer = null; });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); const k = -Math.sign(e.deltaY) * Math.min(30, Math.abs(e.deltaY)) * 0.06 * (1 + me.lift / 12); me.x += Math.cos(me.look) * k; me.y += Math.sin(me.look) * k; }, { passive: false });
-const key = (...codes) => codes.some((c) => held.has(c)) ? 1 : 0, stick = (v) => Math.abs(v) > 0.15 ? v : 0;
 const save = () => { if (!still) sessionStorage.setItem("me", JSON.stringify(me)); };
 if (!still) {
   const news = new EventSource("/news");
@@ -252,32 +282,30 @@ if (!still) {
 fetch("/rides").then((r) => r.json()).then((l) => l.forEach(photo));
 
 const ui = chrome({ me, still, tiles, busy, decks, paints, go, clearSpot, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
-let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, was = false, eye = null, slow = 0, count = 0, clock = 0, awake = 0;
-let cast = "", nearby = 0;
+let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, eye = null, slow = 0, count = 0, clock = 0, awake = 0;
+let cast = "", nearby = 0, placed = false;
 const start = performance.now();
 const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, photos: paints.size, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
-if (still) Object.assign(window, { lab: { renderer, scene, tiles, camera, THREE } });
+if (still) Object.assign(window, { lab: { renderer, scene, tiles, camera, THREE, hit, me, solid, facing, trip: () => trip } });
+input.on("stats", nerd.cycle);
 renderer.setAnimationLoop((now) => {
   nerd.begin();
   const dt = Math.min(0.05, (now - before) / 1000), raw = now - before;
   before = now;
   uni.uT.value = (now - start) / 1000;
-  const pad = still ? null : navigator.getGamepads?.().find((p) => p), [lx, ly, rx, ry] = pad ? pad.axes.map(stick) : [0, 0, 0, 0], tri = pad?.buttons[3]?.pressed;
-  if (tri && !was) turn();
-  was = tri;
-  const push = key("ShiftLeft", "ShiftRight") || pad?.buttons[10]?.pressed || pad?.buttons[0]?.pressed, going = Math.min(1, Math.hypot(key("KeyW") - key("KeyS") - ly, key("KeyD") - key("KeyA") + lx));
+  const { walk: [right, ahead], look: [lookX, lookY], up, hurry: push } = input.read(still), going = Math.min(1, Math.hypot(ahead, right));
   const goal = going * (push ? (me.lift > 6 ? (boost > 2.5 ? 110 : 60) : 22) : 5 + Math.min(me.lift, 60) * 0.35);
   boost = push && going > 0.8 && me.lift > 6 ? boost + dt : 0;
   speed += (goal - speed) * Math.min(1, dt * (goal > speed ? 1.8 : 4));
   const pace = speed * dt / Math.max(going, 0.01);
   const wideLook = 68 + Math.min(20, speed * 0.17);
   if (Math.abs(camera.fov - wideLook) > 0.2) { camera.fov = wideLook; camera.updateProjectionMatrix(); }
-  me.look -= (key("ArrowRight", "KeyE") - key("ArrowLeft", "KeyQ") + rx) * 1.9 * dt;
-  me.tilt = THREE.MathUtils.clamp(me.tilt + (key("ArrowUp") - key("ArrowDown") - ry) * 1.3 * dt, -1.45, 1.45);
-  me.lift = THREE.MathUtils.clamp(me.lift + (key("Space") - key("KeyC") + (pad?.buttons[7]?.value ?? 0) - (pad?.buttons[6]?.value ?? 0)) * (10 + me.lift * 0.5) * dt, 0, 260);
-  const ahead = key("KeyW") - key("KeyS") - ly, right = key("KeyD") - key("KeyA") + lx, c = Math.cos(me.look), s = Math.sin(me.look);
+  me.look -= lookX * 1.9 * dt;
+  me.tilt = THREE.MathUtils.clamp(me.tilt + lookY * 1.3 * dt, -1.45, 1.45);
+  me.lift = THREE.MathUtils.clamp(me.lift + up * (10 + me.lift * 0.5) * dt, 0, 260);
+  const c = Math.cos(me.look), s = Math.sin(me.look);
   const mx = (c * ahead + s * right) * pace, my = (s * ahead - c * right) * pace;
-  const free = (a, b) => me.lift > 14 ? !!tileAt(a, b) : ![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => solid(a + i, b + j)) || solid(me.x, me.y);
+  const free = (a, b) => !!tileAt(a, b) && (![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => roofAt(a + i, b + j) > me.lift) || roofAt(me.x, me.y) > me.lift);
   const ox = me.x, oy = me.y;
   if (free(me.x + mx, me.y)) me.x += mx;
   if (free(me.x, me.y + my)) me.y += my;
@@ -290,6 +318,7 @@ renderer.setAnimationLoop((now) => {
       me.x = trip.x0 + (trip.x - trip.x0) * e;
       me.y = trip.y0 + (trip.y - trip.y0) * e;
       me.lift = trip.l0 + (trip.l1 - trip.l0) * e + Math.sin(Math.PI * e) * trip.arc;
+      if (trip.face !== null) { const left = Math.atan2(Math.sin(trip.face - trip.look0), Math.cos(trip.face - trip.look0)); me.look = trip.look0 + left * e; me.tilt = trip.tilt0 + (0.12 - trip.tilt0) * e; }
       if (trip.t >= 1) trip = null;
     }
   }
@@ -301,6 +330,8 @@ renderer.setAnimationLoop((now) => {
   camera.position.set(me.x, top, -me.y);
   camera.lookAt(me.x + c * Math.cos(me.tilt), top + Math.sin(me.tilt), -me.y - s * Math.cos(me.tilt));
   uni.uMe.value.set(me.x, me.y, top);
+  camera.updateMatrixWorld();
+  if (trip && aim) pin.show(dt, aim, Math.min(1, (1 - trip.t) * 3)); else { aim = null; const h = pointer && !trip ? hit(...pointer) : null; pin.show(dt, h && h.far > 1.6 ? h : null); }
   if (uni.uWave.value.z < 1e5) uni.uWave.value.z += dt * (me.dream || clock > 0.1 ? 55 + uni.uWave.value.z * 0.25 : 0);
   if (!me.dream && uni.uWave.value.w === 1) uni.uWave.value.z = 0;
   const size = 90 + me.lift, sc = sun.shadow.camera;
@@ -319,6 +350,7 @@ renderer.setAnimationLoop((now) => {
     awake = now + 60;
     grow();
     marks.show();
+    if (!placed && tileAt(me.x, me.y)) { placed = true; if (me.lift < 3 && solid(me.x, me.y)) [me.x, me.y] = clearSpot(me.x, me.y); }
     ui.tick();
     const budget = { left: 1 };
     nearby = 0;

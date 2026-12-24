@@ -1,37 +1,44 @@
 import type { World } from "../chrome";
 import { CELL, name } from "../core";
 import type { Spot } from "./photos";
+import { away, type Plan } from "./places";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 export const travel = (world: World) => {
   const { me } = world;
-  let aim: Spot | null = null, low = true, face: number | null = null, wrote = 0;
+  let goal: Spot = me, waits: Plan | null = null, low = true, face: number | null = null, tilt: number | null = null, wrote = 0;
   const loaded = (p: Spot) => world.tiles.has(name(Math.floor(p.x / CELL), Math.floor(p.y / CELL)));
-  const hop = (p: Spot) => {
-    if (calm.matches) Object.assign(me, { x: p.x, y: p.y, lift: low ? 0 : me.lift });
-    else world.go(p.x, p.y, low);
+  const turnTo = (look: number) => { face = look; tilt = null; wrote = me.look; };
+  const hop = (plan: Plan) => {
+    goal = plan.spot();
+    if (calm.matches) Object.assign(me, { x: goal.x, y: goal.y, lift: low ? 0 : me.lift });
+    else world.go(goal.x, goal.y, low);
+    face = null;
+    if (!plan.towards) return;
+    const to = plan.towards(goal);
+    turnTo(Math.atan2(to.y - goal.y, to.x - goal.x));
+    tilt = plan.tilt ?? null;
   };
-  const to = (p: Spot, towards?: Spot, land = me.lift < 14) => {
-    const [x, y] = world.clearSpot(p.x, p.y);
+  const to = (plan: Plan, land = me.lift < 14) => {
     low = land;
-    aim = loaded(p) ? null : p;
-    hop({ x, y });
-    face = towards ? Math.atan2(towards.y - y, towards.x - x) : null;
-    wrote = me.look;
+    hop(plan);
+    waits = [...plan.needs, goal].every(loaded) ? null : plan;
+    return goal;
   };
   const step = (dt: number) => {
-    if (aim && loaded(aim)) {
-      const [x, y] = world.clearSpot(aim.x, aim.y), waiting = world.tour() || Math.hypot(me.x - aim.x, me.y - aim.y) < 1;
-      if (waiting && Math.hypot(x - aim.x, y - aim.y) > 0.5) hop({ x, y });
-      aim = null;
+    if (waits && [...waits.needs, goal].every(loaded)) {
+      const plan = waits;
+      waits = null;
+      if ((world.tour() || away(me, goal) < 1) && away(plan.spot(), goal) > 0.5) hop(plan);
     }
     if (face === null) return;
-    const left = Math.atan2(Math.sin(face - me.look), Math.cos(face - me.look));
-    if (Math.abs(me.look - wrote) > 1e-4 || Math.abs(left) < 0.004) { face = null; return; }
-    me.look += calm.matches ? left : left * (1 - Math.exp(-dt * 4));
+    const left = Math.atan2(Math.sin(face - me.look), Math.cos(face - me.look)), part = calm.matches ? 1 : 1 - Math.exp(-dt * 4);
+    if (Math.abs(me.look - wrote) > 1e-4) { face = null; return; }
+    me.look += left * part;
+    if (tilt !== null) me.tilt += (tilt - me.tilt) * part;
     wrote = me.look;
+    if (Math.abs(left) < 0.004 && (tilt === null || Math.abs(tilt - me.tilt) < 0.004)) face = null;
   };
-  const turnTo = (look: number) => { face = look; wrote = me.look; };
   return { to, step, turnTo };
 };
 export type Travel = ReturnType<typeof travel>;
