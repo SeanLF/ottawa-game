@@ -1,0 +1,13 @@
+[out:json][timeout:50];
+(
+  way["railway"="platform"](45.395,-75.745,45.435,-75.640);
+  relation["railway"="platform"](45.395,-75.745,45.435,-75.640);
+  way["public_transport"="platform"]["light_rail"="yes"](45.395,-75.745,45.435,-75.640);
+  way["building"="train_station"](45.395,-75.745,45.435,-75.640);
+  relation["building"="train_station"](45.395,-75.745,45.435,-75.640);
+  way["public_transport"="station"](45.395,-75.745,45.435,-75.640);
+  way["man_made"="catenary_mast"](45.395,-75.745,45.435,-75.640);
+  node["power"="catenary_mast"](45.395,-75.745,45.435,-75.640);
+  way["tunnel"="building_passage"]["railway"](45.395,-75.745,45.435,-75.640);
+);
+out tags geom;

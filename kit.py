@@ -1,14 +1,22 @@
-import json,sys,pathlib,numpy as np
-W=pathlib.Path("/Users/sean/Developer/ottawa-3000/.claude/worktrees/u-all"); sys.dont_write_bytecode=True; sys.path.insert(0,str(W/"unreal/models")); import mesh
-from importlib import import_module as im
-out=pathlib.Path(__file__).parent/"models/kit"; out.mkdir(exist_ok=True); P={}
-for m in ("fixtures","seats","streetlamps","grit","street","tramstop","lawn","garden","shore"):
-    try: q=im(m); p=q.pieces() if hasattr(q,"pieces") else q.PIECES; P[m]=p; print(m,list(p)[:40])
-    except Exception as e: print(m,"no",repr(e)[:120])
-want={"lamp_street":[("streetlamps","lamp_market_one"),("streetlamps","lamp_market_one_lens")],"lamp_park":[("streetlamps","lamp_park"),("streetlamps","lamp_park_lens")],"bench":[("seats","bench_plank")],"bench_rib":[("seats","bench_rib")],"chair":[("seats","chair_muskoka_cedar")],"hoop":[("fixtures","hoop_bikes")],"bin":[("lawn","bin_hill")],"fountain":[("fixtures","fountain")],"bollard":[("fixtures","bollard")],"stop":[("tramstop","stop_shelter"),("tramstop","stop_shelter_panes"),("tramstop","stop_post")]}
-for name,parts in want.items():
-    try:
-        m=mesh.Mesh()
-        for a,b in parts: m.join(P[a][b]())
-        tri,size=mesh.write(out/f"{name}.glb",m); v=np.concatenate([x[0][:,:3] for s in m.slots.values() for x in s]); print(name,tri,"tri",np.round(v.min(0),2),np.round(v.max(0),2),list(m.slots))
-    except Exception as e: print(name,"failed",repr(e)[:160])
+import hashlib,json,subprocess,sys,numpy as np
+from importlib import import_module
+from land import HERE
+from made import CODE,_mesh
+from mesh import Mesh
+MAKERS=("shapes_street","shapes_today"); RAW=HERE/"out/raw"
+def flat(m):
+    at,up,dye,uv,tri=[],[],[],[],[]; n=0
+    for slot,(v,t) in Mesh().join(m).flat().items():
+        c=np.clip(_mesh.linear(_mesh.BASE[slot])*v[:,_mesh.TINT],0,1)**(1/2.2); at.append(v[:,:3]); up.append(v[:,3:6]); uv.append(v[:,_mesh.UV]); dye.append(np.c_[np.round(c*255),np.full(len(v),CODE.get(slot,0)*16+8)]); tri.append(t+n); n+=len(v)
+        if slot not in CODE: print("  plain slot",slot)
+    return [np.concatenate(a) for a in(at,up,dye,uv,tri)]
+def make(only=()):
+    RAW.mkdir(parents=True,exist_ok=True); out={}
+    for name in MAKERS:
+        for piece,make in import_module(name).pieces().items():
+            if only and piece not in only: continue
+            at,up,dye,uv,tri=flat(make()); f=RAW/f"{piece}.bin"; f.write_bytes(at.astype("<f4").tobytes()+up.astype("<f4").tobytes()+uv.astype("<f4").tobytes()+dye.astype("u1").tobytes()+tri.astype("<u4").tobytes()); out[piece]={"points":len(at),"triangles":len(tri),"low":at.min(0).round(3).tolist(),"high":at.max(0).round(3).tolist()}
+    return out
+if __name__=="__main__":
+    f=RAW/"index.json"; old=json.loads(f.read_text()) if f.exists() else {}; new=make(sys.argv[1:]); f.write_text(json.dumps({**old,**new} if sys.argv[1:] else new))
+    for k,v in new.items(): print(k,v)

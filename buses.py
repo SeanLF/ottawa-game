@@ -1,6 +1,6 @@
 import collections,csv,datetime,functools,io,json,math,os,threading,time,urllib.request,zipfile,zoneinfo,numpy as np,shapely,shapely.ops
 from land import AG,HERE,local
-import drives
+import drives,trains
 REACH=2450; STEP=4.; OFFSIDE=1.7; REPO=HERE.parents[2]; ZIP=HERE/"gtfs/gtfs.zip"; moved=collections.Counter(); DAYS="monday tuesday wednesday thursday friday saturday sunday".split()
 def table(z,name): return csv.DictReader(io.TextIOWrapper(z.open(name+".txt"),"utf-8-sig"))
 def services(calendar,changes,day):
@@ -120,11 +120,13 @@ def build(day):
             if t["service_id"] in s and go[-1]+shift>=0 and go[0]+shift<=86400: out.append([run,blocks.setdefault((t["block_id"],shift),len(blocks)),int(trip),go[0]+shift,*np.diff(go).tolist()])
     out.sort(key=lambda r:r[3]); note="" if days[0][0]==day else f"The timetable covers {first} to {last}, so {day} is shown with {days[0][0]}."
     deci=lambda p: np.diff(np.round(p*10).astype(int),axis=0,prepend=[[0,0]]).ravel().tolist(); edge=lambda f: np.flatnonzero(np.diff(np.r_[False,f,False])).tolist()
-    return {"day":str(day),"like":str(days[0][0]),"night":str(days[1][0]),"note":note,"routes":list(used),"signs":list(names),"stops":[[round(float(spot[i][1][0]),1),round(float(spot[i][1][1]),1),spot[i][0],spot[i][2]] for i in halts],"paths":[{"at":deci(p),"up":edge(f==1),"under":edge(f==2)} for p,f in paths],"runs":[list(r) for r in runs],"trips":out},far_off
+    return {"day":str(day),"like":str(days[0][0]),"night":str(days[1][0]),"note":note,"routes":list(used),"signs":list(names),"stops":[[round(float(spot[i][1][0]),1),round(float(spot[i][1][1]),1),spot[i][0],spot[i][2]] for i in halts],"paths":[{"at":deci(p),"up":edge(f==1),"under":edge(f==2)} for p,f in paths],"runs":[list(r) for r in runs],"trips":out,"trains":trains.build(z,table,on,clock,spot)},far_off
+building=threading.Lock()
 @functools.lru_cache(2)
 def kept(day):
-    f=HERE/f"cache/buses4_{day}.json"
-    if not f.exists(): k=HERE/f"cache/tmp_buses_{os.getpid()}"; k.write_text(json.dumps(build(day)[0],separators=(",",":"))); os.replace(k,f)
+    f=HERE/f"cache/buses8_{day}.json"
+    with building:
+        if not f.exists(): k=HERE/f"cache/tmp_buses_{os.getpid()}"; k.write_text(json.dumps(build(day)[0],separators=(",",":"))); os.replace(k,f)
     return f.read_bytes()
 def buses(): return kept(datetime.datetime.now(zoneinfo.ZoneInfo("America/Toronto")).date())
 FEED="https://yowbus.ca/api/vehicles"; EVERY=30; seen={"asked":-1e9,"cars":[]}; gate=threading.Lock()
