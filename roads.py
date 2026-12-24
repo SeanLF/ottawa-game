@@ -1,5 +1,5 @@
 import functools,pickle,math,numpy as np,cv2,shapely
-from scipy.ndimage import gaussian_filter1d,median_filter,map_coordinates
+from scipy.ndimage import gaussian_filter1d,maximum_filter1d,median_filter,map_coordinates
 from land import HERE,CELL
 SCALE,FAR=32,3.9
 @functools.lru_cache(1)
@@ -12,6 +12,8 @@ def spines():
     return out,shapely.STRtree([shapely.linestrings(p["at"]) for p in out])
 def area(i,j,k):
     got=ground()[0].get((i,j)); return shapely.from_wkb(got[k]) if got else shapely.Polygon()
+def surface(shape,service=True):
+    x0,y0,x1,y1=(int(np.floor(v/CELL)) for v in shape.bounds); return shapely.unary_union([area(i,j,1 if service else 0).intersection(shapely.box(i*CELL,j*CELL,(i+1)*CELL,(j+1)*CELL)) for i in range(x0,x1+1) for j in range(y0,y1+1)]).intersection(shape)
 def signed(shape,x0,y0,size,step):
     n=int(round(size/step)); m=np.zeros((n,n),np.uint8); at=lambda c: np.round((np.asarray(c)[:,:2]-[x0,y0])/step*16-8).astype(np.int32)
     for q in getattr(shape,"geoms",[shape]):
@@ -61,15 +63,16 @@ def grain(i,j):
     z=np.array(w)@np.exp(4j*np.array(a)); own=float(np.angle(z)/4); return MAIN if abs(math.remainder(own-MAIN,math.pi/2))<math.radians(4) else round(own,4)
 MAIN=round(math.radians(30.),4)
 def graded(g,x0,y0,pond):
-    n=g.shape[0]; box=shapely.box(x0,y0,x0+n,y0+n); P,T=spines(); Z,W,A=(np.zeros((n,n),np.float32) for _ in range(3)); at=lambda p: map_coordinates(g,np.clip(np.c_[p[:,1]-y0-.5,p[:,0]-x0-.5],0,n-1).T,order=1,mode="nearest")
+    n=g.shape[0]; box=shapely.box(x0,y0,x0+n,y0+n); P,T=spines(); Z,W,A,K=(np.zeros((n,n),np.float32) for _ in range(4)); at=lambda p: map_coordinates(g,np.clip(np.c_[p[:,1]-y0-.5,p[:,0]-x0-.5],0,n-1).T,order=1,mode="nearest")
     for k in T.query(box,predicate="intersects"):
         p=P[k]; inside=((p["at"]>=[x0,y0])&(p["at"]<[x0+n,y0+n])).all(1)&(p["place"]==0); e=np.flatnonzero(np.diff(np.r_[False,inside,False].astype(int)))
         for a,b in zip(e[::2],e[1::2]):
             if b-a<4: continue
             c,nr,l,r=p["at"][a:b],p["normal"][a:b],p["left"][a:b],p["right"][a:b]; f=np.array([-.8,-.4,0,.4,.8]); half=(l+r)/2; mid=(l-r)/2; h=np.stack([at(c+nr*(mid+half*v)[:,None]) for v in f],1); soft=lambda v,s: gaussian_filter1d(median_filter(v,5,mode="nearest"),s,mode="nearest"); z=soft(np.median(h,1),2.5); tilt=soft(((h[:,3:]-h[:,1::-1])@(1/np.array([.8,1.6]))/2)/np.maximum(half,1.5),5.); tilt=np.clip(tilt,-.06,.06)
-            more=1.2 if p["small"] else 4.; line=shapely.LineString(c); x1,y1,x2,y2=line.buffer(float(max(l.max(),r.max()))+more+2.4).bounds; c0,c1,r0,r1=max(0,int(x1-x0)),min(n,int(x2-x0)+1),max(0,int(y1-y0)),min(n,int(y2-y0)+1)
-            if c1<=c0 or r1<=r0: continue
-            X,Y=np.meshgrid(np.arange(c0,c1)+x0+.5,np.arange(r0,r1)+y0+.5); pts=shapely.points(X,Y); far=shapely.distance(line,pts); reach=float(max(l.max(),r.max()))+more; on=far<reach+2.4
+            more=1.2 if p["small"] else 4.; line=shapely.LineString(c); wide=gaussian_filter1d(maximum_filter1d(np.maximum(l,r),9,mode="nearest"),2.,mode="nearest")+more; reach=float(wide.max()); near=np.zeros((n,n),np.uint8); cv2.polylines(near,[np.round((c-[x0,y0]-.5)*16).astype(np.int32)],False,1,int(2*(reach+2.4))+4,shift=4); vv,uu=np.nonzero(near)
+            if not len(vv): continue
+            X,Y=uu+x0+.5,vv+y0+.5; pts=shapely.points(X,Y); far=shapely.distance(line,pts); on=far<reach+2.4
             if not on.any(): continue
-            d=np.r_[0,np.cumsum(np.hypot(*np.diff(c,axis=0).T))]; ends=np.minimum(np.clip(d/10,0,1) if a>0 and p["place"][a-1]==1 else 1.,np.clip((d[-1]-d)/10,0,1) if b<len(p["place"]) and p["place"][b]==1 else np.ones(len(d))); s=shapely.line_locate_point(line,pts[on]); u=np.interp(s,d,np.arange(len(d))); q=np.minimum(u.astype(int),len(d)-1); side=(X[on]-c[q,0])*nr[q,0]+(Y[on]-c[q,1])*nr[q,1]; h1=np.interp(s,d,z)+np.interp(s,d,tilt)*(side-np.interp(s,d,mid)); a1=np.clip((reach+2.4-far[on])/2.4,0,1)*np.interp(s,d,ends); w=a1*(.05 if p["small"] else 1)/(.6+far[on])**2; sl=np.s_[r0:r1,c0:c1]; tz,tw,ta=np.zeros(far.shape,np.float32),np.zeros(far.shape,np.float32),np.zeros(far.shape,np.float32); tz[on]=w*h1; tw[on]=w; ta[on]=a1; Z[sl]+=tz; W[sl]+=tw; A[sl]=np.maximum(A[sl],ta)
-    ok=(W>0)&~pond; out=g.copy(); out[ok]=g[ok]*(1-A[ok])+Z[ok]/W[ok]*A[ok]; return out
+            X,Y,far,pts,vv,uu=(q[on] for q in(X,Y,far,pts,vv,uu))
+            d=np.r_[0,np.cumsum(np.hypot(*np.diff(c,axis=0).T))]; ends=np.minimum(np.clip(d/10,0,1) if a>0 and p["place"][a-1]==1 else 1.,np.clip((d[-1]-d)/10,0,1) if b<len(p["place"]) and p["place"][b]==1 else np.ones(len(d))); s=shapely.line_locate_point(line,pts); reach=np.interp(s,d,wide); u=np.interp(s,d,np.arange(len(d))); q=np.minimum(u.astype(int),len(d)-1); side=(X-c[q,0])*nr[q,0]+(Y-c[q,1])*nr[q,1]; h1=np.interp(s,d,z)+np.interp(s,d,tilt)*(side-np.interp(s,d,mid)); a1=np.clip((reach+2.4-far)/2.4,0,1)*np.interp(s,d,ends); w=a1*(.05 if p["small"] else 1)/(.6+far)**2; Z[vv,uu]+=w*h1; W[vv,uu]+=w; A[vv,uu]=np.maximum(A[vv,uu],a1); K[vv,uu]=np.maximum(K[vv,uu],np.clip(reach-more+1.5-far,0,1))
+    ok=(W>0)&~pond; out=g.copy(); move=Z[ok]/W[ok]-g[ok]; out[ok]=g[ok]+move*A[ok]*np.maximum(K[ok],np.clip((1.1-abs(move))/.6,0,1)); return out

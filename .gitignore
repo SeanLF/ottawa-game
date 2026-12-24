@@ -13,4 +13,5 @@ rides
 *.png
 *.jpg
 *.zip
+out/
 net/node_modules

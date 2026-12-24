@@ -1,7 +1,7 @@
 import base64,io,json,math,pickle,sys,numpy as np,cv2,shapely
 from scipy.ndimage import map_coordinates
 from land import *
-R=8; LIMIT={"guessed kerb bend p95, degrees in 2 m":3.,"kerb miss p95, m":.35,"height bump p95, cm in 4 m":4.,"road in houses, m2":60.,"trees on road":0,"things on road":0,"narrow sidewalk at shops, %":8.,"car path off road, %":1.5}
+R=8; LIMIT={"guessed kerb bend p95, degrees in 2 m":3.,"kerb miss p95, m":.35,"height bump p95, cm in 4 m":4.,"road in houses, m2":1.,"trees on road":0,"things on road":0,"narrow sidewalk at shops, %":8.,"car path off road, %":1.5}
 f4=lambda s: np.frombuffer(base64.b64decode(s),"<f4")
 class City:
     def __init__(self,prefix,scale):
@@ -40,6 +40,13 @@ def shops():
         if (q.get("confidence") or 0)>.6 and any(w in c for w in("restaurant","eatery","cafe","coffee","bar","store","shop","bakery","pub")): out.append(local([f["geometry"]["coordinates"]])[0])
     from scipy.spatial import cKDTree
     return cKDTree(np.array(out))
+def housed():
+    import roads
+    P,T,*_=world(); total=0.
+    for i in range(-R,R):
+        for j in range(-R,R):
+            b=shapely.box(i*CELL,j*CELL,(i+1)*CELL,(j+1)*CELL); h=shapely.unary_union([shapely.make_valid(P[k][1]) for k in T.query(b,predicate="intersects")]); total+=roads.area(i,j,1).intersection(b).intersection(h).area
+    return round(total,1)
 def decks(N):
     from scipy.spatial import cKDTree
     return cKDTree(np.concatenate([p["at"][p["place"]!=0] for p in N["spines"]]))
@@ -54,9 +61,9 @@ def report(C,N,new,name):
         q=at+nr*(1 if s==0 else -1)*K[s][:,None]; v=np.roll(q,-1,0)-q; a=np.degrees(np.arctan2(v[:,1],v[:,0])-np.arctan2(*(np.roll(at,-1,0)-at).T[::-1])); a=np.abs((a+180)%360-180); bend.append(np.where(next_,a,np.nan)); sure.append((k[:,2+s]>0)&np.r_[k[1:,2+s]>0,False]); miss.append(np.where(k[:,2+s]>0,np.abs(K[s]-k[:,s]),np.nan)); z=C.height(q); two=next_&np.roll(next_,-1); bump.append(np.where(two,np.abs(z-2*np.roll(z,-1)+np.roll(z,-2))*100,np.nan))
     pc=lambda v,q: round(float(np.nanpercentile(np.concatenate(v),q)),2)
     gap=[(K[s]>k[:,s]+.2)|np.r_[K[s][1:]>k[1:,s]+.2,False] for s in(0,1)]; loose=[np.where(m|(g if new else False),np.nan,b) for m,g,b in zip(sure,gap,bend)]; print("openings of driveways and side roads left out of the guessed kerbs:",sum(int((g&~m).sum()) for g,m in zip(gap,sure)) if new else 0,"stations"); out["guessed kerb bend p95, degrees in 2 m"]=pc(loose,95); print("guessed kerbs, bend p50/p95/p99",pc(loose,50),pc(loose,95),pc(loose,99),"worst",worst(loose[0],at)); out["kerb miss p95, m"]=pc(miss,95); out["height bump p95, cm in 4 m"]=pc(bump,95); print("kerb bend p50/p95/p99",pc(bend,50),pc(bend,95),pc(bend,99),"worst",worst(bend[0],at)); print("kerb against the survey p50/p95",pc(miss,50),pc(miss,95),"worst",worst(miss[0],at)); print("height bump along the kerb p50/p95/p99 cm",pc(bump,50),pc(bump,95),pc(bump,99),"worst",worst(bump[0],at))
-    both=cv2.resize(C.solid.astype(np.uint8),None,fx=2,fy=2,interpolation=cv2.INTER_NEAREST)>0; hit=(C.drive>.3)&both; out["road in houses, m2"]=round(float(hit.sum()/4)); v,u=np.nonzero(hit); blocks={}
+    out["road in houses, m2"]=housed() if new else 0.; both=cv2.resize(C.solid.astype(np.uint8),None,fx=2,fy=2,interpolation=cv2.INTER_NEAREST)>0; hit=(C.drive>.3)&both; v,u=np.nonzero(hit); blocks={}
     for a,b in zip((u/256).astype(int)-R,(v/256).astype(int)-R): blocks[a,b]=blocks.get((a,b),0)+.25
-    print("road inside houses",out["road in houses, m2"],"m2, worst blocks",sorted(((round(m),c) for c,m in blocks.items()),reverse=True)[:4])
+    print("road inside houses, by exact shape",out["road in houses, m2"],"m2; by 1 m raster",round(float(hit.sum()/4)),"m2, worst blocks",sorted(((round(m),c) for c,m in blocks.items()),reverse=True)[:4])
     real=C.trees[C.trees[:,5]==0]; d=C.road(real[:,:2]); out["trees on road"]=int((d>.1).sum()); print("trees on the road",out["trees on road"],"of",len(real),worst(d,real,4)); t=C.things[np.isin(C.things[:,3],(0,1,2,3,4,7,11))]; t=t[t[:,2]-C.height(t[:,:2])<2]; d=C.road(t[:,:2]); out["things on road"]=int((d>.1).sum()); print("lamps, benches, racks, bins, hydrants, stops on the road",out["things on road"],"of",len(t),worst(d,t,4))
     S=shops(); wide=[]; W=N["walks"] if not new else None; B=[p for _,p,_ in world()[0]]; near=S.query(at)[0]<16
     for s in(0,1):
@@ -87,7 +94,7 @@ def report(C,N,new,name):
     print("block",round(float(np.mean(C.size))/1000,1),"kB,",round(float(np.median(C.ms))),"ms"); return out
 if __name__=="__main__":
     N=pickle.loads((HERE/"cache/st1_net.pkl").read_bytes()); got={}
-    for name,prefix,scale,new in(("before","t27",16,False),("now","st5",32,True)):
+    for name,prefix,scale,new in(("before","t27",16,False),("now","st8",32,True)):
         if name in sys.argv[1:] or len(sys.argv)<2: got[name]=report(City(prefix,scale),N,new,name)
     print("== limits")
     for k,most in LIMIT.items(): print(f"{k:34s}",*[f"{n} {v[k]:<8}" for n,v in got.items()],"limit",most,"" if "now" not in got else "ok" if got["now"][k]<=most else "TOO HIGH")
