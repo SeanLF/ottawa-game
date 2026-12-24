@@ -17,7 +17,7 @@ export const shapes = {
   }),
   flow: z.looseObject({ hours: z.looseObject({ cars: day, bikes: day, people: day }), seasons: z.looseObject({ cars: year, bikes: year, people: year }) }),
   months: z.array(z.looseObject({ name: z.string(), season: z.enum(["spring", "summer", "autumn", "winter"]), snow: unit, autumn: unit, spring: unit, bare: unit, snowing: unit, rain: unit, cloud: unit, mist: unit })).length(12),
-  light: z.array(z.looseObject({ up: between(-90, 90), sun: tone, power: between(0, 8), top: tone, haze: tone, sky: tone, ground: tone, fill: between(0, 4), mirror: between(0, 2), night: unit, exposure: between(0.2, 3) })).refine((rows) => rows.every((row, k) => !k || row.up > rows[k - 1].up), "the steps must stay in order of the sun's height"),
+  light: z.array(z.looseObject({ up: between(-90, 90), sun: tone, power: between(0, 8), top: tone, haze: tone, sky: tone, ground: tone, fill: between(0, 4), mirror: between(0, 2), night: unit, exposure: between(0.2, 3) })).length(light.length).refine((rows) => rows.every((row, k) => !k || row.up > rows[k - 1].up), "the steps must stay in order of the sun's height"),
 };
 export type Table = keyof typeof shapes;
 export type Tables = Record<Table, unknown>;
@@ -25,11 +25,15 @@ export const live = { traffic, flow, months, light } satisfies Tables;
 export const usual: Tables = structuredClone(live);
 export const isTable = (name: string): name is Table => Object.hasOwn(shapes, name);
 
+const INDEX = /^(0|[1-9]\d*)$/;
 type Branch = Record<string, unknown>;
 const branch = (at: unknown): at is Branch => typeof at === "object" && at !== null;
 const step = (at: unknown, key: string): string | null => {
   if (!branch(at)) return null;
-  if (Array.isArray(at) && branch(at[0]) && "name" in at[0]) { const k = at.findIndex((row) => row.name === key); return k < 0 ? null : String(k); }
+  if (Array.isArray(at)) {
+    const k = branch(at[0]) && "name" in at[0] ? at.findIndex((row) => row.name === key) : INDEX.test(key) ? Number(key) : -1;
+    return k >= 0 && k < at.length ? String(k) : null;
+  }
   return Object.hasOwn(at, key) ? key : null;
 };
 export const find = (table: unknown, path: readonly string[]): { holder: Branch; key: string } | null => {

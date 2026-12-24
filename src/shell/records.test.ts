@@ -45,6 +45,11 @@ test("a number changes by its address, inside what the table allows", () => {
   assert.match(no(tune("months.December.season", 1)), /is a word/);
   assert.match(no(tune("light.0.up", 80)), /in order/);
 });
+test("a list keeps its length: only the rows it has can be named", () => {
+  for (const at of ["light", "light.0.sun", "flow.hours.cars", "months"]) for (const key of ["length", "-1", "1e9", "01", "99", "__proto__", "constructor"]) for (const to of [0, 3, 1e9]) assert.match(no(tune(`${at}.${key}`, to)), /no value/, `${at}.${key}`);
+  for (const key of ["length", "-1", "1e9", "__proto__"]) assert.match(no(tune(`light.${key}.power`, 1)), /no value/, key);
+  assert.equal(shapes.light.safeParse((usual.light as unknown[]).slice(1)).success, false);
+});
 test("two tunes that are each fine may not break the table together", () => {
   const kinds = Object.keys((usual.traffic as typeof live.traffic).ploughs.teams).map((k) => tune(`traffic.ploughs.teams.${k}`, 0)), last = kinds.pop();
   assert.match(no(last, after(...kinds)), /above 0/);
