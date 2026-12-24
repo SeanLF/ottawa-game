@@ -99,6 +99,7 @@ def level(z,under,far=45):
         a,b=a-2,b+1
         if a>=0 and b<len(z) and b-a<far: out[a:b+1]=np.linspace(z[a],z[b],b+1-a)
     return out
+SHOULDER=4.
 def graded(g,x0,y0,pond,past=1.,fade=1.5,hold=1,wall=2.):
     import soil
     n=g.shape[0]; box=shapely.box(x0,y0,x0+n,y0+n); P,T=spines(); Z,W,A,K=(np.zeros((n,n),np.float32) for _ in range(4)); at=lambda p: map_coordinates(g,np.clip(np.c_[p[:,1]-y0-.5,p[:,0]-x0-.5],0,n-1).T,order=1,mode="nearest")
@@ -107,7 +108,7 @@ def graded(g,x0,y0,pond,past=1.,fade=1.5,hold=1,wall=2.):
         for a,b in zip(e[::2],e[1::2]):
             if b-a<4: continue
             c,nr,l,r=p["at"][a:b],p["normal"][a:b],p["left"][a:b],p["right"][a:b]; f=np.array([-.8,-.4,0,.4,.8]); half=(l+r)/2; mid=(l-r)/2; h=np.stack([at(c+nr*(mid+half*v)[:,None]) for v in f],1); soft=lambda v,s: gaussian_filter1d(median_filter(v,5,mode="nearest"),s,mode="nearest"); z=soft(level(np.median(h,1),beneath(k)[a:b]),2.5); tilt=soft(((h[:,3:]-h[:,1::-1])@(1/np.array([.8,1.6]))/2)/np.maximum(half,1.5),5.); tilt=np.clip(tilt,-.06,.06)
-            more=.6 if p["small"] else past; line=shapely.LineString(c); wide=[gaussian_filter1d(maximum_filter1d(k,9,mode="nearest"),2.,mode="nearest")+more for k in(l,r)]; reach=float(max(k.max() for k in wide)); near=np.zeros((n,n),np.uint8); cv2.polylines(near,[np.round((c-[x0,y0]-.5)*16).astype(np.int32)],False,1,int(2*(reach+fade))+4,shift=4); vv,uu=np.nonzero(near)
+            more=.6 if p["small"] else past; line=shapely.LineString(c); side=gaussian_filter1d(maximum_filter1d(np.where(beneath(k)[a:b],SHOULDER,0.),5,mode="nearest"),2.,mode="nearest"); wide=[gaussian_filter1d(maximum_filter1d(v,9,mode="nearest"),2.,mode="nearest")+more+side for v in(l,r)]; reach=float(max(k.max() for k in wide)); near=np.zeros((n,n),np.uint8); cv2.polylines(near,[np.round((c-[x0,y0]-.5)*16).astype(np.int32)],False,1,int(2*(reach+fade))+4,shift=4); vv,uu=np.nonzero(near)
             if not len(vv): continue
             X,Y=uu+x0+.5,vv+y0+.5; pts=shapely.points(X,Y); far=shapely.distance(line,pts); on=far<reach+fade
             if not on.any(): continue
