@@ -1,5 +1,5 @@
 export type Spot = [kind: string, x: number, y: number, reach: number];
-export type Sort = "game" | "whole" | "half" | "scribble" | "stick" | "snow" | "trace" | "glow";
+export type Sort = "game" | "whole" | "half" | "scribble" | "stick" | "snow" | "trace" | "glow" | "paint";
 export interface Drawing { id: string; sort: Sort; metres: [wide: number, high: number]; at: [u: number, v: number, wide: number, high: number] }
 export interface Mark { x: number; y: number; turn: number; which: number; size: number; fresh: number; ink: number }
 export interface Paving { stone: (x: number, y: number) => number; free: (x: number, y: number, room: number) => boolean }
