@@ -5,18 +5,19 @@ import { company } from "../bodies";
 import { uni } from "../core";
 import { start, steer, travel } from "../people/motion";
 import { type Cyclist, riders } from "../riders";
+import { nodded } from "../rides/knock.ts";
 import type { Wheels } from "./move.ts";
 import { garage, packed, type Vehicle } from "../wheels";
 
-export interface Riding { x: number; y: number; z: number; face: number; lean: number; ahead: number; down: number }
+export interface Riding { x: number; y: number; z: number; face: number; lean: number; ahead: number; down: number; jolt: number; nod: number }
 export type Drawer = (dt: number, p: Riding | null) => void;
 const PERSON = "Male_Adult_08", SMOOTH = 8;
-export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint = "#2f6f73" }: Pick<Wheels, "model" | "paint">, person = PERSON): Promise<Drawer> => {
+export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint = "#2f6f73", knock }: Pick<Wheels, "model" | "paint" | "knock">, person = PERSON): Promise<Drawer> => {
   const [people, crew, bikes] = await Promise.all([company(scene), riders(scene), fetch("/models/rides/bikes.json?3").then((r) => { if (!r.ok) throw new Error(`bikes.json ${r.status}`); return r.json() as Promise<Vehicle[]>; })]), make = bikes.find((b) => b.id === model), who = people.list.findIndex((p) => p.id === person);
   if (!make || who < 0) throw new Error(`no ${make ? person : model}`);
   const yard = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [make], 1, false), { cars, shade, shapeAt, shadeAt } = yard, base = make.base ?? (make.front - make.rear) * 0.6;
   const me: Cyclist = { x: 0, y: 0, kind: 0, v: 0, paint: new THREE.Color(paint), draw: 0, look: 0, move: start(0, 0), rider: { who, own: 0, slot: -1, shape: 0, shell: 0 }, yard };
-  const place = new THREE.Matrix4(), tilt = new THREE.Matrix4(), turn = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), tone = new THREE.Vector4();
+  const place = new THREE.Matrix4(), tilt = new THREE.Matrix4(), dive = new THREE.Matrix4(), turn = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), tone = new THREE.Vector4();
   let shown = false, pull = 0;
   cars.setGeometryIdAt(0, shapeAt[0]);
   shade.setGeometryIdAt(0, shadeAt[1]);
@@ -31,7 +32,8 @@ export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint =
     me.move = travel(me.move, p.face, Math.max(0, p.ahead), pull, dt);
     crew.begin();
     crew.step(me, pull, dt);
-    place.compose(at.set(p.x, p.z + 0.02, -p.y), turn.setFromAxisAngle(up, p.face + Math.PI / 2), one).multiply(tilt.makeRotationZ(p.lean - me.move.down * 0.06));
+    const { tip, lift } = nodded(knock, p.nod);
+    place.compose(at.set(p.x, p.z + 0.02 + lift, -p.y), turn.setFromAxisAngle(up, p.face + Math.PI / 2), one).multiply(dive.makeRotationX(tip)).multiply(tilt.makeRotationZ(p.lean - me.move.down * 0.06));
     cars.setMatrixAt(0, place);
     shade.setMatrixAt(0, place);
     shade.visible = uni.uNight.value < 0.8;

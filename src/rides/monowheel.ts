@@ -5,10 +5,11 @@ import type { Drawer } from "../player/cycle";
 import { dark, dress, figure } from "../player/figure";
 import { strain, type Wheels } from "../player/move.ts";
 import type { About } from "./board";
+import { nodded } from "./knock.ts";
 import { soft, tinted } from "./parts";
 import { away, type Loose, loose } from "./runaway.ts";
 
-const R = 0.148, TYRE = 0.168, PAD = 0.18, WOOD = 0xb07a42, RUBBER = 0x1d1f20, METAL = 0x3c4a46, GRIP = 0x23302b, CORAL = 0xe0703f, BLEND = 0.1;
+const R = 0.148, TYRE = 0.168, PAD = 0.18, WOOD = 0xb07a42, RUBBER = 0x1d1f20, METAL = 0x3c4a46, GRIP = 0x23302b, CORAL = 0xe0703f, BLEND = 0.1, REBOUND = 3;
 const wheel = (): THREE.BufferGeometry => {
   const h = TYRE / 2, tread = [[0, 0.062], [-h * 0.5, 0.062], [-h * 0.82, 0.075], [-h, 0.1], [-h, 0.126], [-h * 0.8, 0.142], [-h * 0.46, R], [-h * 0.42, R - 0.006], [-h * 0.36, R], [h * 0.36, R], [h * 0.42, R - 0.006], [h * 0.46, R], [h * 0.8, 0.142], [h, 0.126], [h, 0.1], [h * 0.82, 0.075], [h * 0.5, 0.062], [0, 0.062]].map(([y, r]) => new THREE.Vector2(r, y));
   const parts = [tinted(new THREE.LatheGeometry(tread, 40), RUBBER), tinted(new THREE.CylinderGeometry(0.074, 0.074, TYRE * 0.7, 28), CORAL), tinted(new THREE.CylinderGeometry(0.026, 0.026, TYRE * 0.98, 16), METAL)];
@@ -50,7 +51,7 @@ export const monowheel = async (scene: THREE.Scene, row: Wheels): Promise<Drawer
     if (!p) { own = null; return; }
     if (dt) { rush += (Math.max(-1, Math.min(1, (p.ahead - was) / dt / row.push)) - rush) * (1 - Math.exp(-5 * dt)); was = p.ahead; }
     const t = uni.uT.value, near = strain(limit, p.ahead), since = p.down ? limit.down - p.down : 0, c = Math.cos(p.face), s = Math.sin(p.face);
-    if (!p.down) own = null; else if (!own) own = loose(p.x, p.y, c * limit.throw, s * limit.throw);
+    if (!p.down) own = null; else if (!own) { const v = p.jolt ? -REBOUND : limit.throw; own = loose(p.x, p.y, c * v, s * v); }
     if (own && dt) away(own, since, p, dt);
     floor.value = p.z;
     all.position.set(p.x, p.z, -p.y);
@@ -62,7 +63,7 @@ export const monowheel = async (scene: THREE.Scene, row: Wheels): Promise<Drawer
     spun.rotation.z = turned;
     under.position.set(ox * c + oy * s, own?.high ?? 0, ox * s - oy * c);
     under.rotation.set(own ? 0 : p.lean * 0.55, 0, 0);
-    body.rotation.z = own ? own.pitch : -rush * 0.1 + near * (0.07 + 0.035 * Math.sin(t * 31));
+    body.rotation.z = own ? own.pitch : -nodded(row.knock, p.nod).tip - rush * 0.1 + near * (0.07 + 0.035 * Math.sin(t * 31));
     const lean = within(p.lean / row.lean + Math.sin(t * 1.1) * 0.08, leans - 1), push = within(rush + Math.sin(t * 0.7 + 1) * 0.1, rushes - 1), low = Math.min(rushes - 2, Math.floor(push)), stance = (k: number) => [first + (low + k) * leans, leans, 0, 0] as const;
     if (!p.down) { me.whole.position.y = PAD; me.play(stance(0), lean, stance(1), lean, push - low); return; }
     const mix = Math.min(1, since / BLEND, p.down / BLEND);
