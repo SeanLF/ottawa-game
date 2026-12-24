@@ -6,8 +6,8 @@ import { boat } from "./boats";
 import rules from "./life.json" with { type: "json" };
 import type { Place } from "./garden";
 import { settled } from "./settle";
-import { type Act, strideOf, swayAt } from "./stride";
-import { lane, onward, type Ride, STEP, type Stop, whereOn } from "./lane";
+import { type Act, aside, strideOf, swayAt } from "./stride";
+import { type Edges, lane, onward, type Ride, roundThings, STEP, type Stop, whereOn } from "./lane";
 
 interface Skater { ride: Ride; pace: number; kind: number; size: number; act: Act }
 interface Afloat { ride: Ride; what: number; pace: number; crew: { kind: number; act: number[] }[] }
@@ -28,20 +28,21 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
   const gone = (at: { x: number; y: number } | null) => !at || Math.hypot(at.x - me.x, at.y - me.y) > rules.reach * 1.15;
   const place = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   const skate = (dt: number, now: number, open: boolean) => {
-    const { every, most, pace, size, sway, edge, calm } = rules.skaters, want = open ? wanted(near.length * STEP, every, most) : 0;
+    const { every, most, pace, size, sway, edge, dream, calm } = rules.skaters, clear = me.dream ? dream : edge, want = open ? wanted(near.length * STEP, every, most) : 0;
     while (skaters.length > want) skaters.pop();
     if (skaters.length < want) { const ride = start(); if (ride) { const kind = Math.floor(chance() * list.length), fast = between(pace); skaters.push({ ride: { ...ride, side: 0.12 + chance() * 0.8 }, pace: fast, kind, size: between(size), act: strideOf(list[kind].acts, fast, chance() < calm, chance()) }); } }
     for (let k = skaters.length - 1; k >= 0; k -= 1) {
       const p = skaters[k];
       p.ride = onward(lane, p.ride, p.pace * dt);
-      const at = whereOn(lane, p.ride, edge);
+      const at = whereOn(lane, p.ride, (n) => roundThings(n, clear));
       if (!at || gone(at)) { skaters.splice(k, 1); continue; }
       const { right, turn: veer } = swayAt(p.act, now), nx = Math.sin(at.face), ny = -Math.cos(at.face);
-      folk.put(p.kind, at.x + nx * right * sway, at.y + ny * right * sway, at.z + 0.02, at.face + veer * 0.18, p.size, p.act);
+      const dx = at.x - me.x, dy = at.y - me.y, over = right * sway + (me.lift < 3 ? aside(dx * Math.cos(at.face) + dy * Math.sin(at.face), dx * nx + dy * ny + right * sway) : 0);
+      folk.put(p.kind, at.x + nx * over, at.y + ny * over, at.z + 0.02, at.face + veer * 0.18, p.size, p.act);
     }
   };
   const float = (dt: number, now: number, open: boolean) => {
-    const { every, most, edge } = rules.boats, want = open ? wanted(near.length * STEP, every, most) : 0, share = (k: (typeof rules.kinds)[number]) => (me.dream ? k.dream : k.today);
+    const { every, most, edge, dream } = rules.boats, clear: Edges = me.dream ? [dream, dream] : [edge, edge], want = open ? wanted(near.length * STEP, every, most) : 0, share = (k: (typeof rules.kinds)[number]) => (me.dream ? k.dream : k.today);
     while (afloat.length > want) afloat.pop();
     if (afloat.length < want) {
       const ride = start(), all = rules.kinds.reduce((a, k) => a + share(k), 0);
@@ -53,7 +54,7 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
     for (let k = afloat.length - 1; k >= 0; k -= 1) {
       const b = afloat[k], { seats, deep } = rules.kinds[b.what];
       b.ride = onward(lane, b.ride, b.pace * dt);
-      const at = whereOn(lane, b.ride, edge);
+      const at = whereOn(lane, b.ride, () => clear);
       if (!at || gone(at)) { afloat.splice(k, 1); continue; }
       const m = fleet[b.what], bob = Math.sin(now * 1.3 + k) * 0.012;
       m.setMatrixAt(m.count, place.compose(at3.set(at.x, at.z - deep + bob, -at.y), turn.setFromAxisAngle(up, at.face), one));

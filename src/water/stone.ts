@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { patch } from "../core";
 import type { Heap } from "./sweep";
 
-const HIDE = `float seen = tell.y < 0.5 ? 1.0 : tell.y < 1.5 ? dreamAt(vec2(position.x, -position.z)) : tell.y < 2.5 ? 1.0 - dreamAt(vec2(position.x, -position.z)) : step(0.9, uSeason.x); if (tell.y > 0.5) transformed.y = seen < 0.02 ? -900.0 : position.y - (1.0 - seen) * 2.4;`;
+const HIDE = `float seen = tell.y < 0.5 ? 1.0 : tell.y < 1.5 ? dreamAt(vec2(position.x, -position.z)) : tell.y < 2.5 ? 1.0 - dreamAt(vec2(position.x, -position.z)) : step(0.9, uSeason.x) * (tell.y > 3.5 ? 1.0 - dreamAt(vec2(position.x, -position.z)) : 1.0); if (tell.y > 0.5) transformed.y = seen < 0.02 ? -900.0 : position.y - (1.0 - seen) * 2.4;`;
 const head = "attribute vec4 look; attribute vec2 tell; varying vec4 vLook; varying float vDream; varying vec2 vAt;", vary = "varying vec4 vLook; varying float vDream; varying vec2 vAt;";
 const material = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }), "shore", head, `vLook = look; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt); ${HIDE}`, vary, {
   color_fragment: `

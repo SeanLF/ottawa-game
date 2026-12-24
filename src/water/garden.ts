@@ -44,7 +44,7 @@ const stone = (h: Heap, x: number, y: number, z: number, big: number, level: num
     h.look.push(a * 1.4 + 40, c * 1.4 + b, ROCK, z + c - level);
     h.tell.push(level, DREAM);
   }
-  for (const k of corners) h.index.push(o + k);
+  for (let k = 0; k < corners.length; k += 3) h.index.push(o + corners[k], o + corners[k + 2], o + corners[k + 1]);
 };
 const lamp = (h: Heap, [x, y, z]: Spot, level: number) => {
   beam(h, [x - 0.06, y, z - 0.6], [x + 0.06, y, z - 0.6], 0.12, 1.5, OAK, level - 9, DREAM);
