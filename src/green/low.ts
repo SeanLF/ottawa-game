@@ -3,7 +3,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CELL, HALF, patch, uni } from "../core";
 import { LOW, type Low } from "./kinds";
-import { Bed, hash, plain, range, ROW, shine, smooth, thinned } from "./trees";
+import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
 
 const CLOSE = [12, 13.5, 15], HALF_CARD = 0.74, SOD = 15, STEP = 0.42;
 interface Sod { lawn: Uint8Array; w: number; ground: Float32Array; n: number }
@@ -17,7 +17,7 @@ const choose = (x: number, y: number, shade: boolean, shore: number): Low => {
   if (bloom < 0.3) return "pink";
   return green > 0.68 ? "fern" : green < 0.4 ? "sedge" : "meadow";
 };
-const roomAt = ({ lawn, w }: Sod, u: number, v: number) => u < 0 || v < 0 || u >= CELL || v >= CELL ? 0 : lawn[Math.floor(v / CELL * w) * w + Math.floor(u / CELL * w)];
+export const roomAt = ({ lawn, w }: Sod, u: number, v: number) => u < 0 || v < 0 || u >= CELL || v >= CELL ? 0 : lawn[Math.floor(v / CELL * w) * w + Math.floor(u / CELL * w)];
 const groundAt = ({ ground, n }: Sod, u: number, v: number) => {
   const p = u / 2, q = v / 2, a = Math.max(0, Math.min(n - 2, Math.floor(p))), b = Math.max(0, Math.min(n - 2, Math.floor(q))), f = p - a, g = q - b, o = b * n + a;
   return (ground[o] * (1 - f) + ground[o + 1] * f) * (1 - g) + (ground[o + n] * (1 - f) + ground[o + n + 1] * f) * g;
@@ -43,7 +43,7 @@ export const drift = (S: Float32Array, T: Float32Array, born: number, x0: number
 
 const stand = `
 vKind = kind.z; vTone = hash2(tree.xy); vHue = noise2(tree.xy * 0.13 + 5.0); vFar = distance(vec3(tree.xy, tree.z + 0.3), uMe); float cs = cos(kind.y), sn = sin(kind.y);
-float t0 = clamp((uT - kind.w - distance(tree.xy, uMe.xy) * 0.0025 - 0.6) / 1.2, 0.0, 1.0), have = dreamAt(tree.xy) * (1.0 - pow(1.0 - t0, 3.0)) * (1.0 - smoothstep(88.0, 118.0, vFar));
+float t0 = clamp((uT - kind.w - distance(tree.xy, uMe.xy) * 0.0025 - 0.6) / 1.2, 0.0, 1.0), have = dreamAt(tree.xy) * (1.0 - pow(1.0 - t0, 3.0)) * (1.0 - smoothstep(88.0, 118.0, vFar)) * (1.0 - smoothstep(0.25, 0.6, uSeason.x));
 vec3 pp = position * vec3(kind.x, tree.w, kind.x); pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs);`;
 const short = `have *= 1.0 - smoothstep(${(SOD * 0.55).toFixed(1)}, ${SOD.toFixed(1)}, vFar); have = max(have, 0.001);`;
 const settle = "vNormal = normalize(normalMatrix * vec3(normal.x * cs - normal.z * sn, normal.y, normal.x * sn + normal.z * cs)); transformed = pp * have + vec3(tree.x, tree.z - 0.03, -tree.y);";
@@ -51,13 +51,15 @@ const wind = (bend: string) => `pp.xz += vec2(0.8, 0.5) * ${bend} * (0.05 * sin(
 const vary = "varying float vKind; varying float vTone; varying float vHue; varying float vFar; varying float vOpen;";
 const head = `attribute vec4 tree; attribute vec4 kind; ${vary}`;
 const tail = `${vary} ${thinned}
+${season}
 vec3 paint(vec3 c) {
   float petal = 0.0, stale = 0.0; vec3 hue = vec3(1.0);
   if (vKind > 3.5) { petal = smoothstep(0.03, 0.10, c.b - c.g); stale = (1.0 - petal) * smoothstep(0.04, 0.14, c.r - c.g); hue = vHue < 0.36 ? vec3(0.62, 0.42, 0.95) : vHue < 0.62 ? vec3(1.0, 0.94, 0.90) : vec3(1.0, 0.36, 0.60); }
   else if (vKind > 2.5) { petal = smoothstep(0.10, 0.28, c.r - c.g); hue = vHue < 0.42 ? vec3(1.0, 0.95, 0.86) : vHue < 0.72 ? vec3(1.0, 0.66, 0.10) : vec3(1.0, 0.44, 0.16); }
   else stale = 0.8 * smoothstep(0.0, 0.05, c.r - c.g);
   float l = dot(c, vec3(0.3, 0.6, 0.1)); vec3 leaf = mix(c, vec3(0.78, 1.16, 0.34) * l, 0.35 + 0.65 * stale) * mix(vec3(0.82, 0.96, 0.84), vec3(1.22, 1.10, 0.80), vTone) * 1.3;
-  return mix(leaf, hue * max(c.r, c.b) * 1.05, petal);
+  leaf = mix(leaf, l * vec3(1.15, 1.6, 0.42), uSeason.z * 0.6); float dry = clamp(max(uSeason.y * 1.3 - vTone * 0.4, uSeason.w), 0.0, 1.0); leaf = mix(leaf, l * (vKind < 0.5 ? vec3(1.8, 1.05, 0.42) : vec3(1.9, 1.5, 0.70)), dry * 0.85);
+  vec3 done = mix(leaf, hue * max(c.r, c.b) * 1.05, petal * (1.0 - 0.9 * dry)); dust(done, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.9, vOpen, vec2(vHue * 90.0, vOpen * 9.0)); return done;
 }`;
 const keep = "diffuseColor.a *= 1.0; if (kept() < 0.5) discard;";
 const clear = (at: string, size: string) => `vec2 tx = ${at} * ${size}, ddx = dFdx(tx), ddy = dFdy(tx); diffuseColor.a *= 1.0 + 0.24 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy))));`;
@@ -75,7 +77,7 @@ const cardShape = (() => {
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   return g.setIndex(index);
 })();
-const cards = { cards: { value: null as THREE.DataArrayTexture | null } };
+const cards = { ...world, cards: { value: null as THREE.DataArrayTexture | null } };
 const cardMaterial = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), "low-card", `${head} varying vec2 vAt;`, `${stand} vAt = uv; vOpen = 0.52 + 0.65 * uv.y; ${wind("uv.y * uv.y * tree.w")} ${settle}`, `${tail} varying vec2 vAt; uniform highp sampler2DArray cards;`, {
   map_fragment: `${keep} diffuseColor = texture(cards, vec3(vAt.x, 1.0 - vAt.y, vKind)); ${clear("vAt", "vec2(1024.0, 512.0)")} diffuseColor.rgb = paint(diffuseColor.rgb) * min(1.0, vOpen);`,
   normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;",
@@ -97,6 +99,8 @@ export const cardsOf = (d: Drift) => {
   return m;
 };
 
+export const free = ({ geometry }: THREE.Mesh) => { for (const name of Object.keys(cardShape.attributes)) geometry.deleteAttribute(name); geometry.setIndex(null); geometry.dispose(); };
+
 let beds: Bed[] | null = null, asked = false;
 const build = async (scene: THREE.Scene) => {
   const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), pictures = new THREE.TextureLoader().setPath("/low/"), sheets = await Promise.all(LOW.map((k) => new THREE.ImageLoader().loadAsync(`/low/${k}-cards.webp`))), { width: w, height: h } = sheets[0], data = new Uint8Array(w * h * 4 * LOW.length), c = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true })!;
@@ -110,7 +114,7 @@ const build = async (scene: THREE.Scene) => {
       map_fragment: `${keep} ${clear("vMapUv", "vec2(1024.0, 512.0)")} diffuseColor.rgb = paint(diffuseColor.rgb) * vOpen;`,
       normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;",
       lights_fragment_begin: shine("1.0"),
-    });
+    }, world);
     m.defines = { ...m.defines, ...range(null, turf ? null : CLOSE) };
     return new Bed(scene, turf ? 2600 : 700, [[plain(thing.scene.getObjectByName("near") as THREE.Mesh), m, null]], "seen", true);
   }));
@@ -148,7 +152,7 @@ export const underfoot = (scene: THREE.Scene, view: THREE.Frustum, drifts: Itera
   for (const b of beds) b.count = 0;
   const here: Drift[] = [];
   for (const d of drifts) {
-    if (!d || Math.max(Math.abs(d.x - eye.x), Math.abs(d.y - eye.y)) > CELL / 2 + CLOSE[2]) continue;
+    if (!d || year.value.x >= 0.6 || Math.max(Math.abs(d.x - eye.x), Math.abs(d.y - eye.y)) > CELL / 2 + CLOSE[2]) continue;
     here.push(d);
     for (let k = 0; k < d.count; k += 1) {
       const s = k * ROW, x = d.rows[s], y = d.rows[s + 1];
@@ -158,6 +162,6 @@ export const underfoot = (scene: THREE.Scene, view: THREE.Frustum, drifts: Itera
       if (view.intersectsSphere(ball)) beds[d.rows[s + 6]].add(d.rows, k, d.rows[s + 4]);
     }
   }
-  if (uni.uWave.value.z > 1) { mow(here); spread(beds[LOW.length], view); }
+  if (uni.uWave.value.z > 1 && year.value.x < 0.6) { mow(here); spread(beds[LOW.length], view); }
   for (const b of beds) b.close();
 };

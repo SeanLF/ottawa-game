@@ -1,6 +1,7 @@
 Trees
 Shapes: made with ez-tree by Daniel Greenheck (MIT), https://github.com/dgreenheck/ez-tree
-Oak, ash and pine leaves, birch and pine bark: from the ez-tree package; birch bark https://www.texturecan.com/details/221/, pine bark https://www.texturecan.com/details/588/ (CC0)
+Oak, ash and pine leaves: from the ez-tree package (MIT)
+Birch bark: Poly Haven sakura_bark, made paler; pine bark: Poly Haven pine_bark, https://polyhaven.com (CC0)
 Oak bark: Poly Haven, https://polyhaven.com/a/bark_brown_02 (CC0)
 Willow bark: Poly Haven, https://polyhaven.com/a/bark_willow_02 (CC0)
 Leaves of maple, linden, elm, birch and willow: ambientCG LeafSet010, LeafSet004, LeafSet005, LeafSet014, LeafSet013, https://ambientcg.com (CC0)

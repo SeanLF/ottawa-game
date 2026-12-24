@@ -13,21 +13,23 @@ const surface: Record<string, Partial<THREE.MeshStandardMaterialParameters>> = {
 };
 export const landmarks = async (scene: THREE.Scene) => {
   const list: Placed[] = (await (await fetch("/models/index.json")).json()).map((m: Mark) => ({ ...m, made: {}, asked: new Set() })), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), made = new Map<string, THREE.Material>();
-  const dress = (material: THREE.Material) => {
-    const old = made.get(material.name);
+  const dress = (material: THREE.Material, flat: boolean) => {
+    const key = `${material.name}${flat ? " flat" : ""}`, old = made.get(key);
     if (old) return old;
     const m = material as THREE.MeshStandardMaterial;
     m.vertexColors = true;
     m.side = THREE.DoubleSide;
     Object.assign(m, surface[m.name] ?? { roughness: 0.85 });
-    made.set(m.name, m);
+    m.flatShading = flat;
+    made.set(key, m);
     return m;
   };
   const load = async (mark: Placed, tag: Level) => {
     const { scene: thing } = await loader.loadAsync(`/models/${mark.file}-${tag}.glb`);
     thing.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
-      o.material = Array.isArray(o.material) ? o.material.map(dress) : dress(o.material);
+      const flat = !(o.geometry as THREE.BufferGeometry).attributes.normal;
+      o.material = Array.isArray(o.material) ? o.material.map((m) => dress(m, flat)) : dress(o.material, flat);
       o.castShadow = o.receiveShadow = true;
     });
     thing.position.set(mark.x, mark.z, -mark.y);

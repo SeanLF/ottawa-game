@@ -60,7 +60,7 @@ const build = (list: Sign[]) => {
     } else if (luck % 5 < 4) {
       const z0 = high + 0.25, w = 1.05, t1 = Math.min(0.42, w * 0.92 / ends[k] * HIGH), w1 = ends[k] / HIGH * t1, tallB = Math.max(0.42, t1 + 0.16), u = l * 0.5;
       for (const side of [-0.03, 0.03]) {
-        const m: Spot = [ux * Math.sign(side), uy * Math.sign(side), 0], q = (o: number, z: number, more = 0): Spot => [ax + ux * (u + side + more * Math.sign(side)) + nx * o, ay + uy * (u + side + more * Math.sign(side)) + ny * o, z], from = side > 0 ? 0.25 : 0.25 + w, to = side > 0 ? 0.25 + w : 0.25, a = 0.25 + w / 2 + (side > 0 ? -1 : 1) * w1 / 2, b = 0.25 + w / 2 + (side > 0 ? 1 : -1) * w1 / 2, c1 = z0 + tallB / 2;
+        const m: Spot = [ux * Math.sign(side), uy * Math.sign(side), 0], q = (o: number, z: number, more = 0): Spot => [ax + ux * (u + side + more * Math.sign(side)) + nx * o, ay + uy * (u + side + more * Math.sign(side)) + ny * o, z], from = side > 0 ? 0.25 : 0.25 + w, to = side > 0 ? 0.25 + w : 0.25, a = 0.25 + w / 2 + (side > 0 ? 1 : -1) * w1 / 2, b = 0.25 + w / 2 + (side > 0 ? -1 : 1) * w1 / 2, c1 = z0 + tallB / 2;
         quad([q(from, z0), q(to, z0), q(to, z0 + tallB), q(from, z0 + tallB)], m, none, s.board, s.ink);
         quad([q(a, c1 - t1 / 2, 0.006), q(b, c1 - t1 / 2, 0.006), q(b, c1 + t1 / 2, 0.006), q(a, c1 + t1 / 2, 0.006)], m, [[u0, v0 + h, 1], [u0 + long, v0 + h, 1], [u0 + long, v0, 1], [u0, v0, 1]], s.board, s.ink);
       }
