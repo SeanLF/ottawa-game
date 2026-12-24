@@ -10,6 +10,8 @@ import type { Post } from "../room";
 import { signs } from "../signs";
 import { showFronts } from "../design/fronts";
 import { forgetRoofs, roofs } from "../design/roofs";
+import type { Buildings } from "../shell/buildings";
+import { ownerAt } from "../shell/owner";
 import { showStreet, street as furnish } from "../street";
 import { water } from "../water";
 import { groundMaterial } from "./look";
@@ -18,7 +20,7 @@ export interface Block {
   i: number; j: number; n: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
   ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean })[]; tracks?: Float32Array;
   drive: string; things: Float32Array;
-  air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; fronts?: { group: THREE.Group | null };
+  air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: unknown; fronts?: { group: THREE.Group | null };
 }
 export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "lane", "deck", "line"]);
 const LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
@@ -27,24 +29,27 @@ export const aerial = (tile, size) => {
   image(`/air/${tile.i}/${tile.j}`, true, size === 1024 ? 0 : size).then((t) => { const old = tile.air.value; if (tile.gone || tile.fine > size) { t.dispose(); t.image.close?.(); return; } tile.air.value = t; tile.haveAir.value = 1; if (old !== blank) old.dispose(); }, () => {});
 };
 const BULK = { 0: 0.22, 1: 0.55, 2: 0.4, 3: 0.35, 6: 1.6, 7: 0, 11: 0.55 };
-export const raise = async (i: number, j: number, { scene, marks, kinds, height }: { scene: THREE.Scene; marks: { own: { has: (id: number) => boolean } }; kinds: Record<string, number>; height: (x: number, y: number) => number | null }): Promise<Block> => {
+export const raise = async (i: number, j: number, { scene, marks, kinds, height, books }: { scene: THREE.Scene; marks: { own: { has: (id: number) => boolean } }; kinds: Record<string, number>; height: (x: number, y: number) => number | null; books: Buildings }, was?: Block): Promise<Block> => {
   const d = await (await fetch(`/tile/${i}/${j}`)).json();
   const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, drive: d.drive, things: floats(d.things ?? ""), ground: floats(d.ground), levels: d.levels ? floats(d.levels) : null, signs: d.signs, sign: null, solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)), tops: Uint8Array.from(atob(d.tops), (c) => c.charCodeAt(0)), get edges() { return (me.dream && tile.roof?.edges) || W; } };
-  const born = uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), R = floats(d.roofs), T = floats(d.trees), G = tile.ground, n = d.n, x0 = i * CELL, y0 = j * CELL;
+  const look = books.look(d.own), skip = (own) => marks.own.has(own) || books.hidden(own), gone = new Set(d.own.flatMap((own, b) => (books.hidden(own) ? [b] : []))), keep = (rows, by, whose) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
+  const born = was ? -99 : uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), R = floats(d.roofs), T = floats(d.trees), G = tile.ground, n = d.n, x0 = i * CELL, y0 = j * CELL;
   const mids = d.own.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
   const seed = (b) => Math.abs(d.own[b] * 0.61803) % 1 * 97;
   const tops = d.own.map(() => 0);
   for (let k = 0; k < W.length; k += 8) tops[W[k + 7]] = Math.max(tops[W[k + 7]], W[k + 5]);
-  const kindOf = (b) => { const c = kinds[d.own[b]] ?? 0, h = tops[b]; return c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(d.own[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
+  Object.assign(tile, { whole: W, look, edges: keep(W, 8, 7) });
+  if (gone.size) tile.signs = d.signs.filter(([ax, ay, bx, by]) => ownerAt([{ own: d.own, edges: tile.edges }], (ax + bx) / 2, (ay + by) / 2) !== null);
+  const kindOf = (b) => { const set = books.style(d.own[b]); if (set !== null) return set; const c = kinds[d.own[b]] ?? 0, h = tops[b]; return c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(d.own[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
   const at = [], how = [], who = [], mid = [], foot = [], normal = [], index = [];
   for (let k = 0; k < W.length; k += 8) {
-    if (marks.own.has(d.own[W[k + 7]])) continue;
+    if (skip(d.own[W[k + 7]])) continue;
     const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), o = at.length / 3, mm = mids[b], deep = Math.min(-3, F[k / 4] - 2);
     for (const [x, y, z, s] of [[ax, ay, z0 || deep, 0], [bx, by, z0 || deep, long], [bx, by, z1, long], [ax, ay, z1, 0]]) {
       at.push(x, base, -y);
       how.push(s, long, z1, z);
-      who.push(seed(b), kindOf(b) / 10, born, b);
+      who.push(seed(b), kindOf(b) / 10, born, books.paint(d.own[b]));
       mid.push(mm[0] / mm[2], mm[1] / mm[2]);
       foot.push(z0 ? -99 : F[k / 4], F[k / 4 + 1]);
       normal.push((by - ay) / long, 0, (bx - ax) / long);
@@ -55,7 +60,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, height 
   const ra = [], rh = [], rw = [], rm = [], rn = [];
   for (let k = 0; k < R.length; k += 9) for (let q = 0; q < 3; q += 1) {
     const b = R[k + 8];
-    if (marks.own.has(d.own[b])) continue;
+    if (skip(d.own[b])) continue;
     ra.push(R[k + q * 2], R[k + 7], -R[k + q * 2 + 1]);
     rh.push(0, 1, R[k + 6], R[k + 6]);
     rw.push(seed(b), 0, born, b);
@@ -85,7 +90,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, height 
     const list = [];
     for (let k = 0; k < W.length; k += 8) {
       const [ax, ay, bx, by, from, to, base, b] = W.subarray(k, k + 8);
-      if (marks.own.has(d.own[b])) continue;
+      if (skip(d.own[b])) continue;
       list.push({ at: k / 8, ax, ay, bx, by, from, to, base, ground: height((ax + bx) / 2, (ay + by) / 2) ?? base, seed: seed(b) });
     }
     return list;
@@ -94,8 +99,8 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, height 
   tile.held = gather(scene, tile.group, SHARED);
   scene.add(tile.group);
   tile.maps = [maskMap, driveMap];
-  aerial(tile, 512);
-  roofs(scene, tile, { walls: W, roofs: R, links: floats(d.links ?? "") }, seed, (id) => marks.own.has(id));
+  if (was && !was.gone && was.haveAir.value) { tile.fine = 512; tile.air.value = was.air.value; tile.haveAir.value = 1; was.air.value = blank; } else aerial(tile, 512);
+  roofs(scene, tile, { walls: W, roofs: R, links: floats(d.links ?? "") }, seed, skip);
   return tile;
 };
 export const raze = (tile, scene) => {
