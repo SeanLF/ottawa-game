@@ -1,7 +1,7 @@
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
 
 export interface Piece { id: string; file: string; size: [w: number, h: number, d: number]; against: "wall" | "middle" | "front"; for: string[] }
-export interface Put { id: string; x: number; y: number; z: number; turn: number; r: number; w: number; d: number }
+export interface Put { id: string; x: number; y: number; z: number; turn: number; r: number; w: number; d: number; size?: number }
 
 const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
@@ -16,7 +16,7 @@ const into = (r: Room, [ax, ay, bx, by]: Segment): Point => {
 const AISLE = 1.15, DOOR = 1.9, LOW = 1.3, LIKE: Record<string, string> = { ticket: "service", information: "service", music: "home", "": "beauty" };
 
 export const fill = (r: Room, z: number, pieces: Piece[], seed: number): Put[] => {
-  const chance = lots(seed * 7919 + 13), group = r.group === "other" || r.group === "shop" ? (LIKE[r.kind] ?? "home") : r.group, fits = pieces.filter((p) => (p.for.includes(group) || (r.group === "tech" && p.id === "shelf_goods")) && (p.id !== "shelf_books" || /book|stationery|library|music/.test(r.kind))), out: Put[] = [];
+  const chance = lots(seed * 7919 + 13), group = r.group === "other" || r.group === "shop" ? (LIKE[r.kind] ?? "home") : r.group, fits = r.goods ? pieces.filter((p) => r.goods?.includes(p.id)) : pieces.filter((p) => (p.for.includes(group) || (r.group === "tech" && p.id === "shelf_goods")) && (p.id !== "shelf_books" || /book|stationery|library|music/.test(r.kind))), out: Put[] = [];
   if (r.shut || !r.door || !fits.length) return out;
   const window = fits.some((p) => p.against === "front") ? null : fits.filter((p) => p.against === "middle" && p.size[1] < LOW && p.id !== "till");
   const pick = (how: Piece["against"]) => { if (how === "front" && window) return window.length ? window[Math.floor(chance() * window.length)] : null; const l = fits.filter((p) => p.against === how); return l.length ? l[Math.floor(chance() * l.length)] : null; };

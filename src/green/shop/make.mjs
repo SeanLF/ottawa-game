@@ -4,9 +4,8 @@ import { ALL_EXTENSIONS, EXTTextureWebP } from "@gltf-transform/extensions";
 import { dedup, getBounds, meshopt, prune, simplify, textureCompress, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
-import { pieces } from "./pieces.mjs";
 
-const [raw, out] = process.argv.slice(2), index = [], credits = [], oak = readFileSync(new URL("./oak.webp", import.meta.url));
+const [raw, out, from = "pieces"] = process.argv.slice(2), { pieces } = await import(`./${from}.mjs`), index = [], credits = [], oak = readFileSync(new URL("./oak.webp", import.meta.url));
 await Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const tidy = (size) => size.map((v) => Number(v.toFixed(3)));
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
@@ -26,11 +25,12 @@ for (const [id, piece] of Object.entries(pieces)) {
   await doc.transform(prune({ keepAttributes: true }), dedup(), meshopt({ encoder: MeshoptEncoder, level: "medium" }));
   await io.write(`${out}/${id}.glb`, doc);
   index.push({ id, file: `${id}.glb`, size: tidy(size), against: piece.against, for: piece.for });
-  credits.push({ id, title: id.replaceAll("_", " "), author: "built for this map by a script", licence: "own work", source: "src/green/shop/pieces.mjs" });
+  credits.push({ id, title: id.replaceAll("_", " "), author: "built for this map by a script", licence: "own work", source: `src/green/shop/${from}.mjs` });
   console.log(id, tris, tidy(size).join(" x "), tris > 1500 ? "TOO MANY" : "");
 }
 credits.push({ id: "wood", title: "Oak Veneer 01, the wood on the shop furniture", author: "Jenelle van Heerden, Poly Haven", licence: "CC0", source: "https://polyhaven.com/a/oak_veneer_01" });
 
+if (from === "pieces") {
 const doc = await io.read(`${raw}/armchair/armchair.gltf`);
 await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: 0.168, error: 0.05 }));
 for (const m of doc.getRoot().listMaterials()) m.setMetallicRoughnessTexture(null).setOcclusionTexture(null).setMetallicFactor(0).setRoughnessFactor(m.getName().endsWith("pillow") ? 0.45 : 0.65);
@@ -40,5 +40,6 @@ await doc.transform(prune({ keepAttributes: false }), textureCompress({ encoder:
 await io.write(`${out}/armchair.glb`, doc);
 index.push({ id: "armchair", file: "armchair.glb", size: tidy(max.map((v, i) => v - min[i])), against: "middle", for: ["corridor", "home", "service"] });
 credits.push({ id: "armchair", title: "Modern Arm Chair 01", author: "Vibrant Nordic, Poly Haven", licence: "CC0", source: "https://polyhaven.com/a/modern_arm_chair_01" });
+}
 writeFileSync(`${out}/index.json`, `[\n${index.map((one) => `  ${JSON.stringify(one)}`).join(",\n")}\n]\n`);
 writeFileSync(`${out}/credits.json`, `[\n${credits.map((one) => `  ${JSON.stringify(one)}`).join(",\n")}\n]\n`);

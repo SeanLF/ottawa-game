@@ -2,9 +2,9 @@ import type { Room } from "./plan.ts";
 import type { Tint } from "./shell";
 import styles from "./styles.json" with { type: "json" };
 
-export interface Front { frame: Tint; post: number; every: number; base: number; deep: number; fascia: Tint | null; strip: Tint | null }
+export interface Front { frame: Tint; post: number; every: number; base: number; deep: number; fascia: Tint | null; strip: Tint | null; awning?: Tint }
 export interface Row { fronts: string[]; floors: ["wood" | "tile", Tint][]; walls: Tint[]; backs: Tint[]; light: Tint }
-export interface Hall { wall: Tint; border: Tint; wood: Tint; rail: Tint; lamp: Tint; base: number; paints: string[][] }
+export interface Hall { garden: boolean; sun: number; stone: Tint; dark: Tint; floor: Tint; wall: Tint; border: Tint; wood: Tint; rail: Tint; lamp: Tint; base: number; paints: string[][] }
 export interface Style { hall: Hall; fronts: Record<string, Front>; rows: Record<string, Row> }
 export interface Look { front: Front; floor: ["wood" | "tile", Tint]; wall: Tint; back: Tint; light: Tint }
 export type City = keyof typeof styles;
