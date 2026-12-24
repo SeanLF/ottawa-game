@@ -1,4 +1,5 @@
 import { bay } from "./bay.ts";
+import { escape, HANG } from "./escape.ts";
 import { crown, type Hole, hood, outline, pierced, reveal, window } from "./opening.ts";
 import type { Room } from "./lot.ts";
 import type { Face, Storey, Unit } from "./shape.ts";
@@ -196,6 +197,7 @@ export const front = (s: Sink, f: Frame, face: Face, at: Stand) => {
   cornice(s, f, face, at, trim);
   if (face.swags) swags(s, f, face.swags, at, under - (face.cornice?.tall ?? 0) - face.swags.tall);
   for (const [k, b] of (face.bays ?? []).entries()) bay(s, f, b, [at.u0, at.u1], [{ v0: at.ground, v1: first }, ...plan], at.ground, { wall, made: face.wall.made, trim, frame, roof: dyed("#4a4744", "metal") }, at.seed + k * 5.3, at.fine);
+  if (face.escape && at.fine) escape(s, f, face.escape, [at.u0, at.u1], plan.slice(face.escape.from - 1, face.escape.to), face.escape.from > 1 && plan.length > 1 ? plan[Math.min(plan.length, face.escape.from) - 2].v0 + 0.3 : at.ground + HANG);
   if (face.porch) porch(s, f, face.porch, at, first, plan.length ? plan[0].v1 - plan[0].v0 : 3);
 };
 export { crown };

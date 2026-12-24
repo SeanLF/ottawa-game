@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { flights, HANG } from "./escape.ts";
 import { holes, storeys } from "./front.ts";
 import { init } from "@matthewjacobson/str8";
 import { house, roles, shutBy, signed } from "./house.ts";
@@ -125,4 +126,17 @@ test("windows sit in the wall, not on it, and the far version is much lighter", 
   const { glass, solid } = ask(row()), far = ask(row(), false);
   for (let k = 0; k < glass.at.length; k += 3) if (glass.up[k + 2] > 0.99) assert.ok(-glass.at[k + 2] > 0.1, "glass in front of the wall");
   assert.ok(far.solid.index.length * 3 < solid.index.length);
+});
+
+test("a fire escape has a landing at each storey, flights that meet them, and nothing in the way of people below", () => {
+  const levels = [4, 7, 10].map((v0) => ({ v0, v1: v0 + 3 })), e = { at: 0.9, wide: 3.6, from: 1, to: 9, tone: "#2b2a2a" }, { landings, stairs } = flights(e, levels, [0, 9], HANG);
+  assert.equal(landings.length, 3);
+  assert.equal(stairs.length, 3);
+  for (const { a, z } of landings) assert.ok(a >= 0 && z <= 9);
+  stairs.forEach(({ from, to }, k) => {
+    assert.equal(to[1], landings[k].v);
+    assert.equal(from[1], k ? landings[k - 1].v : HANG);
+    for (const [u] of [from, to]) assert.ok(u > landings[k].a && u < landings[k].z);
+    if (k) assert.ok(Math.sign(to[0] - from[0]) !== Math.sign(stairs[k - 1].to[0] - stairs[k - 1].from[0]));
+  });
 });

@@ -12,12 +12,12 @@ const length = ({ a, b }: Side) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const frameOf = (side: Side, base: number, top: number): Frame => { const long = length(side); return { ax: side.a[0], ay: side.a[1], dx: (side.b[0] - side.a[0]) / long, dy: (side.b[1] - side.a[1]) / long, base, long, top }; };
 /** The same house from the side: its wall and its windows, without shops and ornament. */
 export const plain = (face: Face): Face => ({
-  ...face, on: undefined, span: [0, 1], each: face.each * 1.5, ground: { tall: face.ground.tall, units: [] }, piers: undefined, quoins: undefined, swags: undefined, porch: undefined, bays: undefined, cornice: face.cornice && { ...face.cornice, deep: 0.12, on: "none" },
+  ...face, on: undefined, span: [0, 1], each: face.each * 1.5, ground: { tall: face.ground.tall, units: [] }, piers: undefined, quoins: undefined, swags: undefined, porch: undefined, bays: undefined, escape: undefined, cornice: face.cornice && { ...face.cornice, deep: 0.12, on: "none" },
   floors: face.floors.map((r) => ({ ...r, each: undefined, lights: Math.min(r.lights, 2), w: Math.min(r.w, 0.4), hood: "none", key: false, out: 0, shutters: undefined, balcony: undefined, awning: undefined })),
 });
 const TALL = 18;
 /** A tower looks the same from all sides. Only its shops stay at the street. */
-const around = (face: Face): Face => ({ ...face, on: undefined, span: [0, 1], ground: { ...face.ground, units: [], sign: undefined }, porch: undefined, bays: undefined });
+const around = (face: Face): Face => ({ ...face, on: undefined, span: [0, 1], ground: { ...face.ground, units: [], sign: undefined }, porch: undefined, bays: undefined, escape: undefined });
 /** The upper part of a tower has no ground floor. */
 const lifted = (face: Face): Face => ({ ...around(face), ground: { tall: 0, units: [] } });
 /** Does a neighbour stand against this side? */
