@@ -4,10 +4,10 @@ import { facade } from "./facade.glsl.js";
 import { lift, lots, mesh, patch, rise, uni } from "./core";
 
 export const wallMaterial = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 }), "wall", rise, lift, `varying vec4 vHow; varying vec4 vWho; varying float vDream; ${facade}`, {
-  color_fragment: `float seed = vWho.x; Skin kA = today(vHow.xw, vHow.y, vHow.z, seed, 0.0), kB = timber(vHow.xw, vHow.y, vHow.z, seed, 0.0);
+  color_fragment: `float seed = vWho.x; vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, outV = normalize(vNormal), alongV = cross(upV, outV), eyeV = -normalize(vViewPosition); Skin kA = today(vHow.xw, vHow.y, vHow.z, seed, floor(fract(vWho.y + 0.001) * 10.0 + 0.5), vec3(dot(eyeV, alongV), dot(eyeV, upV), dot(eyeV, outV))), kB = timber(vHow.xw, vHow.y, vHow.z, seed, 0.0);
 float edge = smoothstep(0.0, 0.25, vDream * 1.25 - noise2(vHow.xw * 0.6 + seed)); diffuseColor.rgb = mix(kA.col, kB.col, edge);`,
   roughnessmap_fragment: "roughnessFactor = mix(kA.rough, kB.rough, edge);",
-  emissivemap_fragment: "totalEmissiveRadiance = kB.glow * edge;",
+  emissivemap_fragment: "totalEmissiveRadiance = mix(kA.glow, kB.glow, edge);",
 });
 export const wallDepth = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), "wallDepth", rise, lift, "", {});
 export const roofMaterial = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.95 }), "roof", rise + "varying vec2 vAt;", lift + "vAt = vec2(position.x, -position.z);", "varying vec4 vHow; varying vec4 vWho; varying float vDream; varying vec2 vAt;", {
