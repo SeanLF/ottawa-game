@@ -60,6 +60,7 @@ export const help = () => {
   const toggle = () => {
     if (sheet.open) { sheet.close(); return; }
     sheet.showModal();
+    sheet.focus();
     input.lend("sheet", true);
     view(input.source);
     watch();

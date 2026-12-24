@@ -10,15 +10,63 @@ float box1(float a, float b, float x, float s) { return smoothstep(a - s, a + s,
 
 export const facade = `
 struct Skin { vec3 col; float rough; vec3 glow; };
-Skin today(vec2 q, float len, float top, float seed, float far) {
-  float n = max(1.0, floor(len / (2.4 + 1.2 * hash1(seed)))), s = q.x / len * n;
-  float r = (q.y - 0.3) / 3.5; vec2 f = vec2(fract(s), fract(r)); vec2 id = vec2(floor(s), floor(r));
-  vec3 tones = mix(mix(vec3(0.42, 0.24, 0.17), vec3(0.55, 0.50, 0.42), step(0.35, hash1(seed + 3.0))), vec3(0.36, 0.38, 0.39), step(0.72, hash1(seed + 5.0)));
-  float sx = fwidth(s) + 0.01, sy = fwidth(r) + 0.01, near = 1.0 - smoothstep(0.35, 0.9, max(sx, sy));
-  float pane = box1(0.2, 0.8, f.x, sx) * box1(0.24, 0.82, f.y, sy) * near * step(1.6, len) * step(q.y, top - 0.6);
-  vec3 wall = tones * (0.85 + 0.25 * noise2(q * 0.7 + seed));
-  wall *= 1.0 - 0.18 * box1(0.0, 0.07, f.y, sy) * near;
-  Skin k; k.col = mix(wall, mix(vec3(0.05, 0.07, 0.09), vec3(0.18, 0.22, 0.25), hash2(id + seed)), pane); k.rough = mix(0.9, 0.12, pane); k.glow = vec3(0.0); return k;
+vec3 skyIn(vec3 r, float seed) {
+  vec3 c = mix(vec3(0.66, 0.73, 0.78), vec3(0.16, 0.36, 0.66), pow(max(r.y, 0.0), 0.55)); vec2 cl = r.xz / (abs(r.y) + 0.18) * 1.4;
+  c = mix(c, vec3(0.92, 0.91, 0.88), smoothstep(0.5, 0.85, noise2(cl) * 0.6 + noise2(cl * 2.7) * 0.4) * 0.7);
+  float roofs = 0.10 + 0.34 * hash1(floor(r.x / max(r.z, 0.15) * 2.2) + floor(seed)); vec3 wall = mix(vec3(0.20, 0.16, 0.13), vec3(0.27, 0.27, 0.27), hash1(floor(r.x / max(r.z, 0.15) * 2.2) + 4.0));
+  return mix(wall, c, smoothstep(roofs - 0.02, roofs + 0.02, r.y));
+}
+Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
+  float h1 = hash1(seed + 3.0), h2 = hash1(seed + 5.0), h3 = hash1(seed + 8.0), px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004, wide1 = max(px, py), fine = 1.0 - smoothstep(0.012, 0.05, wide1), mid1 = 1.0 - smoothstep(0.35, 1.3, wide1);
+  bool home = kind > 0.5 && kind < 1.5, glassy = kind > 1.5 && kind < 2.5, slab = kind > 2.5 && kind < 3.5, row = kind > 3.5 && kind < 4.5, civic = kind > 4.5;
+  float first = min(home ? 3.0 : civic ? 4.6 : 4.2, max(2.5, top - 0.5)), storey = home ? 2.9 : glassy ? 3.8 : slab ? 3.0 + 0.5 * h2 : civic ? 4.2 : 3.5, rest = top - first - 0.7, count = max(1.0, floor(rest / storey + 0.5));
+  if (rest > 2.0) storey = rest / count;
+  bool low1 = q.y < first, crown = q.y > top - 0.7, shop = low1 && !home && !civic;
+  float aim = shop ? 4.2 + h3 : home ? 2.8 : glassy ? 1.5 : slab ? 3.0 + h1 : civic ? 3.3 : 2.6 + 0.7 * h3, n = max(1.0, floor(len / aim + 0.5)), wide = len / n, bay = floor(q.x / wide), a = q.x - bay * wide, level = low1 ? 0.0 : floor((q.y - first) / storey) + 1.0, b = low1 ? q.y : q.y - first - (level - 1.0) * storey, tall = low1 ? first : storey;
+  vec4 w = vec4(0.23 * wide, 0.77 * wide, 0.9, tall - 0.55); float deep = 0.16;
+  if (home) w = vec4(0.5 * wide - 0.55, 0.5 * wide + 0.55, 0.95, tall - 0.5);
+  if (glassy) { w = vec4(0.03, wide - 0.03, 0.0, tall - 0.9); deep = 0.05; }
+  if (slab) { w = h1 < 0.5 ? vec4(0.06, wide - 0.06, 1.0, tall - 0.55) : vec4(0.35, wide - 0.35, 0.8, tall - 0.5); deep = h1 < 0.5 ? 0.12 : 0.38; }
+  if (civic) { w = vec4(0.5 * wide - 0.65, 0.5 * wide + 0.65, 0.8, tall - 0.7); deep = 0.34; }
+  bool door = (shop || home && low1) && hash2(vec2(bay, 3.0) + seed) < (home ? 0.4 : 0.3);
+  if (shop) { w = vec4(0.22, wide - 0.22, 0.45, min(tall - 1.05, 3.0)); deep = 0.22; } if (door) w = home ? vec4(0.5 * wide - 0.48, 0.5 * wide + 0.48, 0.1, 2.25) : vec4(0.22, wide - 0.22, 0.05, min(tall - 1.05, 3.0));
+  float use = step(1.7, len) * step(w.x + 0.3, w.y) * (crown || rest < 1.6 && !low1 ? 0.0 : 1.0) * mid1;
+  vec2 slip = ray.xy / max(-ray.z, 0.14), g = vec2(a, b) + slip * deep;
+  float hole = box1(w.x, w.y, a, px) * box1(w.z, w.w, b, py) * use, pane = hole * box1(w.x, w.y, g.x, px) * box1(w.z, w.w, g.y, py);
+  vec3 wall; float rough = 0.92, spread = noise2(q * 0.45 + seed);
+  if (home || row || kind < 0.5) {
+    vec3 clay = h1 < 0.45 ? vec3(0.30, 0.105, 0.065) : h1 < 0.7 ? vec3(0.36, 0.19, 0.11) : h1 < 0.85 ? vec3(0.42, 0.33, 0.23) : vec3(0.17, 0.10, 0.08);
+    vec2 br = q / vec2(0.215, 0.075); br.x += 0.5 * mod(floor(br.y), 2.0); vec2 bf = fract(br); float mortar = 1.0 - box1(0.05, 0.95, bf.x, px / 0.215) * box1(0.13, 0.87, bf.y, py / 0.075);
+    wall = clay * (0.82 + 0.36 * mix(0.5, hash2(floor(br)), fine)); wall = mix(wall, vec3(0.42, 0.39, 0.35), mortar * 0.6 * fine + 0.10 * (1.0 - fine));
+    if ((home && h2 < 0.55) || (row && h2 < 0.3)) { vec3 paint = h3 < 0.25 ? vec3(0.62, 0.60, 0.54) : h3 < 0.45 ? vec3(0.34, 0.40, 0.42) : h3 < 0.65 ? vec3(0.52, 0.47, 0.35) : h3 < 0.8 ? vec3(0.20, 0.27, 0.24) : vec3(0.45, 0.45, 0.44); float lap = fract(q.y / 0.14); wall = paint * (0.95 + 0.1 * spread) * (1.0 - 0.35 * fine * (1.0 - smoothstep(0.0, 0.16, lap))); }
+    float lintel = box1(w.x - 0.12, w.y + 0.12, a, px) * (box1(w.w, w.w + 0.22, b, py) + box1(w.z - 0.12, w.z, b, py)) * use * (shop ? 0.0 : 1.0); wall = mix(wall, vec3(0.50, 0.46, 0.39), lintel * 0.85);
+  } else if (glassy) { wall = mix(vec3(0.10, 0.13, 0.15), vec3(0.16, 0.20, 0.21), h1); rough = 0.25; }
+  else if (slab) {
+    wall = h2 < 0.35 ? vec3(0.42, 0.38, 0.31) : h2 < 0.65 ? vec3(0.34, 0.34, 0.33) : h2 < 0.85 ? vec3(0.27, 0.20, 0.155) : vec3(0.50, 0.48, 0.44); wall *= 0.86 + 0.2 * noise2(vec2(q.x * 2.2, q.y * 0.22) + seed) + 0.08 * noise2(q * 26.0) * fine;
+    wall *= 1.0 - 0.45 * (1.0 - box1(0.02, wide - 0.02, a, px)) * fine - 0.4 * (1.0 - box1(0.02, tall, b, py)) * fine;
+  } else {
+    vec2 st = q / vec2(0.85, 0.38); st.x += 0.5 * mod(floor(st.y), 2.0); vec2 sf1 = fract(st); float seam = 1.0 - box1(0.02, 0.98, sf1.x, px / 0.85) * box1(0.04, 0.96, sf1.y, py / 0.38);
+    wall = (h1 < 0.7 ? vec3(0.46, 0.39, 0.28) : vec3(0.42, 0.41, 0.38)) * (0.84 + 0.3 * mix(0.5, hash2(floor(st)), mid1)); wall *= 1.0 - 0.45 * seam * fine;
+  }
+  wall *= 0.90 + 0.16 * spread; wall *= 1.0 - 0.30 * smoothstep(0.9, 0.0, q.y) * (0.5 + 0.5 * noise2(vec2(q.x * 1.7, 2.0)));
+  vec3 trim = home ? vec3(0.62, 0.61, 0.57) : slab || glassy ? vec3(0.09, 0.09, 0.09) : h2 < 0.5 ? vec3(0.09, 0.10, 0.10) : vec3(0.40, 0.37, 0.31);
+  if (crown && !home) wall = glassy ? wall : mix(wall, vec3(0.40, 0.37, 0.32), 0.7) * (1.0 - 0.45 * box1(top - 0.70, top - 0.60, q.y, py) - 0.3 * box1(top - 0.12, top - 0.06, q.y, py));
+  if (shop) { float pick = hash2(vec2(bay, 7.0) + seed); vec3 sign1 = pick < 0.2 ? vec3(0.055, 0.10, 0.085) : pick < 0.38 ? vec3(0.21, 0.055, 0.045) : pick < 0.55 ? vec3(0.06, 0.075, 0.11) : pick < 0.7 ? vec3(0.36, 0.33, 0.27) : vec3(0.05); if (!glassy) { wall = mix(wall, vec3(0.30, 0.28, 0.25), 0.55 * h2); if (pick < 0.86) wall = mix(wall, sign1, box1(w.w + 0.14, w.w + 0.80, b, py) * box1(0.22, wide - 0.22, a, px) * mid1); } }
+  Skin k; k.glow = vec3(0.0);
+  float reveal = hole - pane; vec3 side = mix(wall, trim, 0.25) * (slip.y * deep > 0.0 && g.y > w.w ? 0.42 : 0.62); vec3 col = mix(wall, side, reveal);
+  float cells = home ? 2.0 : glassy ? 1.0 : shop ? 3.0 : slab ? 2.0 : 2.0, gw = w.y - w.x, gx = fract((g.x - w.x) / gw * cells) * gw / cells, bar = 1.0 - box1(0.035, gw / cells - 0.035, gx, px) * box1(w.z + 0.05, w.w - 0.05, g.y, py); if (home || row || civic) bar = max(bar, box1(0.5 * (w.z + w.w) - 0.03, 0.5 * (w.z + w.w) + 0.03, g.y, py)); if (shop) bar = max(bar, box1(w.w - 0.62, w.w - 0.56, g.y, py)); bar *= pane * (1.0 - smoothstep(0.05, 0.16, wide1));
+  float deepRoom = shop ? 7.0 : 4.0; vec3 d = ray + vec3(equal(ray, vec3(0.0))) * 1e-4, lo = vec3(0.0, 0.0, -deepRoom), hi = vec3(wide, tall - 0.15, 0.01), p0 = vec3(clamp(g, vec2(0.01), vec2(wide - 0.01, tall - 0.16)), 0.0), t3 = (mix(lo, hi, step(0.0, d)) - p0) / d; float far1 = min(t3.x, min(t3.y, t3.z)); vec3 e = p0 + d * far1;
+  float one = hash2(vec2(bay, level) + seed), lamp = step(shop ? 0.1 : 0.55, one); vec3 room = mix(vec3(0.20, 0.18, 0.155), vec3(0.34, 0.31, 0.27), one);
+  if (far1 == t3.y) room = d.y > 0.0 ? room * 0.8 + lamp * vec3(1.0, 0.92, 0.78) * box1(0.35, 0.65, fract(e.x / 1.4), 0.06) * box1(0.2, 0.8, fract(e.z / 1.6), 0.06) : room * 0.45;
+  else if (hash2(floor(vec2((far1 == t3.x ? e.z : e.x) * 1.8, e.y * 1.6)) + seed + bay) > 0.55 && e.y < 2.2) room *= mix(vec3(0.45, 0.30, 0.22), vec3(0.9, 0.85, 0.7), hash2(floor(vec2((far1 == t3.x ? e.z : e.x) * 1.8, e.y * 1.6)) + 5.0));
+  room *= 0.35 + 0.65 * lamp; if (!shop && one > 0.42 && !glassy) room = mix(room, vec3(0.44, 0.42, 0.37), smoothstep(0.0, 0.02, g.y - (w.w - (w.w - w.z) * (0.2 + 0.6 * fract(one * 7.0)))));
+  vec3 mirror = reflect(ray, vec3(0.0, 0.0, 1.0)); mirror.xy += (hash2(vec2(bay, level) + seed + 2.0) - 0.5) * 0.035; float fres = (glassy ? 0.42 : 0.16) + 0.6 * pow(1.0 - clamp(-ray.z, 0.0, 1.0), 4.0); vec3 seen = skyIn(normalize(mirror), seed);
+  vec3 dark = mix(vec3(0.045, 0.055, 0.06), vec3(0.16, 0.18, 0.19), one);
+  col = mix(col, dark * 0.25, pane); k.glow = pane * (1.0 - bar) * (room * (glassy ? 0.35 : 0.55) * (1.0 - fres) + seen * fres * 0.85);
+  if (glassy && !low1 && !crown) { float sp = 1.0 - box1(w.z, w.w, b, py); k.glow += sp * mid1 * seen * 0.16; }
+  if (mid1 < 1.0 && !crown) { float share1 = clamp((w.y - w.x) * (w.w - w.z) / (wide * tall), 0.0, 0.9) * step(1.7, len); col = mix(col, wall * (1.0 - share1) + share1 * dark * 0.4, 1.0 - mid1); k.glow += (1.0 - mid1) * share1 * seen * (glassy ? 0.45 : 0.22); }
+  col = mix(col, trim, bar); if (door && home) { float leaf1 = box1(w.x + 0.05, w.y - 0.05, g.x, px) * box1(0.1, 2.1, g.y, py) * pane; col = mix(col, h3 < 0.5 ? vec3(0.22, 0.05, 0.04) : vec3(0.05, 0.11, 0.10), leaf1); k.glow *= 1.0 - leaf1; }
+  k.col = col; k.rough = mix(rough, 0.2, pane * (1.0 - bar)); return k;
 }
 Skin timber(vec2 q, float len, float top, float seed, float far) {
   float first = 4.1, storey = 3.3, up = q.y < first ? q.y / first : fract((q.y - first) / storey), level = q.y < first ? 0.0 : floor((q.y - first) / storey) + 1.0, tall = q.y < first ? first : storey;
