@@ -16,7 +16,6 @@ import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { Skeleton } from "./ui/skeleton";
-import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import { bind, see, type SheetName, store, useView } from "./view";
 
@@ -26,17 +25,6 @@ const Tip = ({ says, action = "", side, children }: { says: string; action?: str
   <Tooltip><TooltipTrigger render={children} /><TooltipContent side={side}>{says}<Keys action={action} /></TooltipContent></Tooltip>
 );
 
-const Bar = ({ world, deeds }: { world: World; deeds: Deeds }) => {
-  const dream = useView("dream"), large = useView("map") === "large" && "max-wide:hidden";
-  return (
-    <div className="pointer-events-none absolute bottom-(--foot) left-3.5 flex items-center gap-2 *:pointer-events-auto max-sm:max-w-[calc(100%-166px)] max-sm:flex-wrap-reverse">
-      <ToggleGroup aria-label="Which Ottawa" spacing={0} value={[String(dream)]} onValueChange={([v]) => { if (v !== undefined && Number(v) !== dream) world.turn(); }} className="relative grid h-8 grid-cols-2 rounded-lg bg-card p-0.5 shadow-lift before:absolute before:inset-y-0.5 before:left-0.5 before:w-[calc(50%-2px)] before:rounded-[7px] before:bg-primary before:transition-transform before:duration-200 before:ease-sheet data-dream:before:translate-x-full motion-reduce:before:transition-none hover:shadow-raise touch:h-10" data-dream={dream ? "" : undefined}>
-        {["Today", "Solarpunk"].map((name, n) => <Tip key={name} says={n ? "Solarpunk Ottawa" : "Ottawa today"} action="swap"><ToggleGroupItem value={String(n)} className="relative h-full rounded-[7px]! bg-transparent! px-2.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:text-primary-foreground">{name}</ToggleGroupItem></Tip>)}
-      </ToggleGroup>
-      <span className={cn("info flex empty:hidden", large)}><Cue action="swap" className="size-6" /></span>
-    </div>
-  );
-};
 const Loading = () => {
   const ready = useView("ready"), broken = useView("broken");
   return (
@@ -120,7 +108,6 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Renderer spec={statsSpec} registry={registry} />
           <small className="info absolute bottom-2.25 left-3.5 max-w-[calc(100%-246px)] text-[10.5px] leading-tight text-balance max-sm:max-w-[calc(100%-28px)] max-sm:text-[10px]">Heights: NRCan. Air photo: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA</small>
           <Loading />
-          <Bar world={world} deeds={deeds} />
           <Guide lesson={deeds.lesson} />
           <Where />
           <MapCard chart={chart} north={deeds.north} />
