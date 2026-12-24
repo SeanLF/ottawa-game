@@ -114,7 +114,7 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/kinds$/, z.record(z.string().regex(/^-?\d+$/), z.int().min(0).max(9))],
   [/^\/frame$/, z.object({ lng: number, lat: number, toLngLat: segment, toLocal: segment }) satisfies z.ZodType<Frame>],
   [/^\/models\/index\.json$/, z.array(mark).min(1)],
-  [/^\/models\/rides\/(index|machines)\.json$/, z.array(machine).min(1)],
+  [/^\/models\/rides\/(index|machines-2|small-2)\.json$/, z.array(machine).min(1)],
   [/^\/models\/rides\/transit\.json$/, z.array(section).min(1)],
   [/^\/models\/far\/index(-\d+)?\.json$/, beyond],
   [/^\/models\/folk\/seats\.json$/, seats],

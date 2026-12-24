@@ -6,7 +6,7 @@ import type { Machine } from "./plough";
 import frame from "./people/bikes.json";
 
 export type Part = [code: number, x: number, y: number, z: number];
-export interface Vehicle extends Machine { parts?: (Part | null)[]; wheels?: [x: number, y: number, z: number, r: number][]; fit?: string; gear?: number; base?: number }
+export interface Vehicle extends Machine { file?: string; parts?: (Part | null)[]; farParts?: (Part | null)[]; wheels?: [x: number, y: number, z: number, r: number][]; fit?: string; gear?: number; base?: number }
 export interface Yard { list: Vehicle[]; cars: THREE.BatchedMesh; shade: THREE.BatchedMesh; shapeAt: number[]; shadeAt: number[]; slots: number[] }
 const files = new Map<string, string>(Object.entries(frame.bikes).flatMap(([id, spec]) => ("file" in spec ? [[`bike-${id}`, spec.file] as const] : [])));
 const axis = frame.headAngle * Math.PI / 180, seat = frame.seatAngle * Math.PI / 180, f = (n: number) => n.toFixed(5);
@@ -15,8 +15,21 @@ attribute vec4 gear;
 vec3 aboutX(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c); }
 vec3 aboutY(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(p.x * c + p.z * s, p.y, p.z * c - p.x * s); }
 vec3 aboutHead(vec3 p, float a) { vec3 d = vec3(0.0, ${f(Math.sin(axis))}, ${f(-Math.cos(axis))}); float c = cos(a); return p * c + cross(d, p) * sin(a) + d * dot(d, p) * (1.0 - c); }
+vec3 beltAt(float d, float reach, float r) {
+  float run = 2.0 * reach, arc = 3.14159265 * r; d = mod(d, 2.0 * (run + arc)); if (d < run) return vec3(0.0, d - reach, 0.0);
+  d -= run; if (d < arc) return vec3(r - cos(d / r) * r, reach + sin(d / r) * r, -d / r);
+  d -= arc; if (d < run) return vec3(2.0 * r, reach - d, 3.14159265);
+  d -= run; return vec3(r + cos(d / r) * r, -reach - sin(d / r) * r, 3.14159265 - d / r);
+}
+void snowGear(float code, inout vec3 p, inout vec3 n, vec4 own) {
+  float belt = mod(code, 2.0) > 0.5 ? own.y : own.z, lift = floor(own.w / 10.0) * 0.01;
+  if (code < 10.5) { vec3 was = beltAt(gear.y, gear.z, gear.w), now = beltAt(gear.y - belt, gear.z, gear.w), pin = vec3(0.0, was.x + 0.01, was.y + gear.x - code); float by = now.z - was.z; p = aboutX(p - pin, by) + vec3(0.0, now.x + 0.01, now.y + gear.x - code); n = aboutX(n, by); }
+  else if (code < 12.5) { vec3 pin = vec3(0.0, gear.yz); p = aboutX(p - pin, belt / gear.w) + pin; n = aboutX(n, belt / gear.w); }
+  else if (code < 13.5) { vec3 pin = vec3(0.0, gear.zw); p = aboutY(aboutX(aboutY(p - pin, -gear.y), own.z), gear.y) + pin; n = aboutY(aboutX(aboutY(n, -gear.y), own.z), gear.y); }
+  else { vec3 pin = vec3(0.0, gear.zw); p = aboutX(p - pin, -gear.y * lift) + pin; n = aboutX(n, -gear.y * lift); }
+}
 void geared(inout vec3 p, inout vec3 n, vec4 own) {
-  float code = floor(gear.x + 0.5); if (code < 0.5) return;
+  float code = floor(gear.x + 0.5); if (code < 0.5) return; if (code > 8.5) { snowGear(code, p, n, own); return; }
   float crank = mod(own.w, 10.0), raise = floor(own.w / 10.0) * 0.01, roll = own.y / max(gear.z, 0.1); vec3 at = gear.yzw;
   if (code < 2.5) { p = aboutX(p - at, roll); n = aboutX(n, roll); if (code > 1.5) { p = aboutY(p, own.z); n = aboutY(n, own.z); } p += at; }
   else if (code < 3.5) { p = aboutX(p - at, crank) + at; n = aboutX(n, crank); }
@@ -34,7 +47,7 @@ const paintwork = (own: boolean, lit: boolean) => {
     Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uSun: { value: sunWay } });
     if (own) {
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying float vBrake;").replace("void main() {", `${GEAR}\nvoid main() {`)
-        .replace("#include <color_vertex>", "vColor = color; vec4 mine = getBatchingColor(getIndirectIndex(gl_DrawID)); if (abs(color.a - 0.5) < 0.1) vColor.rgb *= paintOf(mine.x); vBrake = min(mine.w, 1.0); vec3 placed = position, upward = normal; geared(placed, upward, mine);")
+        .replace("#include <color_vertex>", `vColor = color; vec4 mine = getBatchingColor(getIndirectIndex(gl_DrawID)); if (abs(color.a - 0.5) < 0.1) vColor.rgb *= paintOf(mine.x); vBrake = min(${lit ? "mod(mine.w, 10.0)" : "mine.w"}, 1.0); vec3 placed = position, upward = normal; geared(placed, upward, mine);`)
         .replace("#include <beginnormal_vertex>", "vec3 objectNormal = upward;").replace("#include <begin_vertex>", "vec3 transformed = placed;");
       s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vBrake;").replace("#include <color_fragment>", "diffuseColor.rgb *= vColor.rgb; float kind = vColor.a; ploughed = 0.72;")
         .replace("#include <roughnessmap_fragment>", "float roughnessFactor = abs(kind - 0.25) < 0.1 ? 0.06 : abs(kind - 0.5) < 0.1 ? 0.3 : 0.7;")
@@ -59,7 +72,7 @@ const flat = (scene: THREE.Group, parts: (Part | null)[]): THREE.BufferGeometry 
   return out.setAttribute("gear", new THREE.BufferAttribute(gear, 4));
 };
 export const garage = async (scene: THREE.Scene, loader: GLTFLoader, all: Vehicle[], most: number, lit: boolean): Promise<Yard> => {
-  const plain = await Promise.all(all.flatMap((c) => ["near", "far"].map(async (level) => flat((await loader.loadAsync(`/models/rides/${files.get(c.id) ?? c.id}-${level}.glb?4`)).scene, partsOf(c)))));
+  const plain = await Promise.all(all.flatMap((c) => ["near", "far"].map(async (level) => flat((await loader.loadAsync(`/models/rides/${c.file ?? files.get(c.id) ?? c.id}-${level}.glb?4`)).scene, (level === "far" && c.farParts) || partsOf(c)))));
   const total = (pick: (g: THREE.BufferGeometry) => number) => plain.reduce((a, g) => a + pick(g), 0), bed = (own: boolean) => { const m = new THREE.BatchedMesh(most, total((g) => g.attributes.position.count), total((g) => g.getIndex()?.count ?? 0), paintwork(own, lit)); m.sortObjects = false; m.frustumCulled = false; m.receiveShadow = true; scene.add(m); return m; };
   const cars = bed(true), shade = bed(false), shapeAt = plain.map((g) => cars.addGeometry(g)), shadeAt = plain.map((g) => shade.addGeometry(g)), slots: number[] = [];
   shade.renderOrder = 3;
