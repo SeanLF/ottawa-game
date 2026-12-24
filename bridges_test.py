@@ -36,11 +36,12 @@ class Mouth(unittest.TestCase):
     def test_a_very_wide_square_does_not_run_on_whole(self): self.assertEqual(max(bridges.sides(shapely.box(0,-50,60,50),np.array([[58.,0]]),np.array([1.,0]),4.)),10)
 
 class Ridden(unittest.TestCase):
-    DECK={"rings":[[[0,-6],[60,-6],[60,6],[0,6],[0,-6]]],"roads":[{"line":[[0,0,9],[60,0,9]],"lanes":2}]}
+    DECK={"rings":[[[0,-6],[60,-6],[60,6],[0,6],[0,-6]]],"roads":[{"line":[[0,0,9],[60,0,9]],"lanes":2,"wide":11}]}
     def way(self,*p): return [0,1,1,1,3.,50,2,0,1,*[v for q in p for v in q]]
     def test_a_street_the_deck_runs_on_over_is_on_the_deck(self): self.assertEqual(bridges.boarded([self.way((40,1),(120,1))],[self.DECK])[0][7],1)
+    def test_a_bike_lane_at_the_side_of_the_deck_is_on_the_deck(self): self.assertEqual(bridges.boarded([self.way((40,5),(120,5))],[self.DECK])[0][7],1)
     def test_a_street_that_passes_under_stays_on_the_ground(self): self.assertEqual([w[7] for w in bridges.boarded([self.way((30,-50),(30,50)),self.way((10,-50),(50,50))],[self.DECK])],[0,0])
-    def test_a_street_under_many_lanes_side_by_side_stays_on_the_ground(self): wide={"rings":[[[0,-20],[60,-20],[60,20],[0,20],[0,-20]]],"roads":[{"line":[[0,y,9],[60,y,9]],"lanes":1} for y in range(-15,16,3)]}; self.assertEqual(bridges.boarded([self.way((30,-50),(34,50))],[wide])[0][7],0)
+    def test_a_street_under_many_lanes_side_by_side_stays_on_the_ground(self): wide={"rings":[[[0,-20],[60,-20],[60,20],[0,20],[0,-20]]],"roads":[{"line":[[0,y,9],[60,y,9]],"lanes":1,"wide":4} for y in range(-15,16,3)]}; self.assertEqual(bridges.boarded([self.way((30,-50),(34,50))],[wide])[0][7],0)
     def test_a_street_far_from_the_deck_stays_as_it_is(self): w=self.way((0,40),(60,40)); self.assertEqual(bridges.boarded([w],[self.DECK]),[w])
 
 if __name__=="__main__": unittest.main()
