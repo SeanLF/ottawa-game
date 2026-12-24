@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gather } from "./batch";
 import { chrome } from "./chrome";
 import { type Block, raise, raze, SHARED, tend } from "./city/block";
@@ -20,8 +21,9 @@ import { furniture } from "./furniture";
 import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
+import { empty } from "./leave";
 import { look } from "./look/look";
-import { aside, listen } from "./news";
+import { aside, buildOf, upToDate } from "./news";
 import { placed as standing } from "./placed";
 import { forest } from "./plants";
 import { aimer, flooring } from "./player/aim";
@@ -30,11 +32,13 @@ import { fair } from "./player/beat.ts";
 import { fade } from "./player/fade";
 import { smear } from "./player/smear";
 import { pace } from "./player/pace";
+import { rows } from "./player/move";
 import { player } from "./player/player";
 import { self } from "./player/self";
 import { views } from "./player/views";
-import { drives, roadway, walks } from "./roads";
+import { drives, kerbs, walks } from "./roads";
 import { report } from "./report";
+import { live } from "./shell/live";
 import { shell } from "./shell/shell";
 import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
@@ -92,13 +96,13 @@ let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, shown = () => [...blocks.values()].filter(doors.shown), started = async () => { while (shown().length < 9 && performance.now() < 6000) await wait(60); open = true; };
 const stuff = late("stuff", laid.catch(() => null).then(() => furniture(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y))));
 const floor = { ...land, deck: deckAt, height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
-const crowd = late("crowd", started().then(() => folk(life, { ...floor, posts: (x, y) => [...land.posts(x, y, 1.6), ...frost.posts(x, y)], rush: () => { const { x, y, ride } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy } : null; } })));
+const crowd = late("crowd", started().then(() => folk(life, { ...floor, posts: (x, y) => [...land.posts(x, y, 1.6), ...frost.posts(x, y)], rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: rows[ride].dread, down: down > 0 } : null; } })));
 const canal = late("canal", started().then(() => waterside(life, { snow: () => day.air().snow, month: () => world.get().month })));
 const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(life, { ...floor, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small()] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...floor, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
-const carriage = late("carriage", started().then(drives).then(({ ways }) => roadway(ways)));
+const carriage = late("carriage", started().then(drives).then(({ ways }) => kerbs(ways)));
 const cutting = fade(canvas, beat.surface), streaks = smear(renderer);
-const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], decks, people: () => crowd.now?.people ?? [], street: (x, y) => !me.dream && (carriage.now?.(x, y, 0) ?? false), walks: started().then(() => wait(1500)).then(walks), far: (x, y) => beyond.now?.height(x, y) ?? null, ready: (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); return !sourced(i, j) || doors.ready(i, j) === 1; }, fade: cutting });
+const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], decks, people: () => crowd.now?.people ?? [], kerb: (x, y) => (me.dream ? null : carriage.now?.(x, y) ?? null), walks: started().then(() => wait(1500)).then(walks), far: (x, y) => beyond.now?.height(x, y) ?? null, ready: (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); return !sourced(i, j) || doors.ready(i, j) === 1; }, fade: cutting });
 mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (me.indoors !== null) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
 const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
@@ -144,23 +148,30 @@ input.on("season", () => world.set({ month: (world.get().month % 12) + 1 }));
 input.on("jump", walker.jump);
 clockwork();
 
+const mine = new Set([...document.querySelectorAll("script[src], link[href]")].map((e) => e.getAttribute("src") ?? e.getAttribute("href") ?? ""));
 if (!still) {
-  listen(() => new EventSource(aside("/news", location)), () => location.reload(), setTimeout);
+  let line: EventSource | null = null;
+  const listen = () => { line?.close(); line = new EventSource(aside("/news", location)); for (const name of ["fresh", "build"]) line.addEventListener(name, () => check()); };
+  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, reload: () => location.reload(), stillHere: () => { window.stop(); listen(); live.follow(); } });
+  const check = (): void => { if (!tell.writing()) void newest(); };
+  listen();
+  setInterval(check, 5000);
+  for (const back of ["focus", "pageshow", "visibilitychange"]) addEventListener(back, check);
   addEventListener("pagehide", () => sessionStorage.setItem("me", JSON.stringify(me)));
 }
 addEventListener("pagehide", () => {
   beat.stop();
-  for (const t of blocks.values()) raze(t, scene);
+  empty([blocks, [...scene.children]], (o) => ("isMaterial" in o ? renderer.properties.get(o) : null));
   scene.clear();
   renderer.dispose();
-  renderer.forceContextLoss();
   beat.surface.width = beat.surface.height = 1;
-});
+}, { once: true });
+addEventListener("pageshow", ({ persisted }) => { if (persisted) location.reload(); });
 
 let street = "", nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
 const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.leave, enter: walker.enter, mall: () => mall.now, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads, shown: doors.open });
 known.catch(() => ui.broken());
-const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still), start = performance.now();
+const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine)), start = performance.now();
 input.on("stats", nerd.cycle);
 if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
 
@@ -204,6 +215,7 @@ const measure = (raw: number, now: number): void => {
   if (now > told) { told = now + 300; street = streetAt(roads, me.x, me.y); }
   Object.assign(document.body.dataset, { tiles: shown().length, calls: renderer.info.render.calls, tris: renderer.info.render.triangles });
 };
+MeshoptDecoder.useWorkers(2);
 city.grow();
 lifts(renderer);
 beat.start(renderer, (now) => {
@@ -213,6 +225,7 @@ beat.start(renderer, (now) => {
   before = now;
   uni.uT.value = (now - start) / 1000;
   drain(24, doors.room());
+  log.part("load");
   heaven.tick(uni.uT.value);
   day.shift(dt, now);
   const { snow, snowing, rain, bare } = day.air();
