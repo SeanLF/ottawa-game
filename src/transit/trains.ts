@@ -26,7 +26,6 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
   const place = new THREE.Matrix4(), ahead = new THREE.Vector3(), up = new THREE.Vector3(), left = new THREE.Vector3();
   let listed = -1e9;
   const step = (clock: number, dt: number, on: boolean): void => {
-    for (const m of models.values()) m.begin();
     rides.length = 0;
     way.step(!me.dream);
     if (!on) fleet.clear();
@@ -56,9 +55,8 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
         if (away < rules.watch) rides.push(...t.boxes);
       }
     }
-    for (const m of models.values()) m.end();
     waiting.step(clock, dt);
   };
-  return { step, rides, fleet, book, stations: raw.stations, edges: raw.edges, pieces: way.pieces, waiting: waiting.here };
+  return { step, models: [...models.values()], rides, fleet, book, stations: raw.stations, edges: raw.edges, pieces: way.pieces, waiting: waiting.here };
 };
 export type Trains = Awaited<ReturnType<typeof trains>>;

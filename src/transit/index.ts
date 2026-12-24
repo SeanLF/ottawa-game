@@ -30,7 +30,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   const blind = blinds(texts), coaches = new Map<string, Coach>();
   await Promise.all((["bus", "bendy"] as const).flatMap((name) => fleetKinds[name].sections.map(async (id, k) => { const section = sections.find((s) => s.id === id), kind = fleetKinds[name]; if (!section) throw new Error(`no model ${id}`); coaches.set(id, await coach(scene, section, blind, [kind.front + kind.pivots[k][0], kind.long], rules.most)); })));
   const line1 = raw.trains ? await trains(scene, raw.trains, sections, blind, cells, land) : null;
-  const beam = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12, uniforms: { uNight: uni.uNight }, vertexShader: "varying vec2 p; void main() { p = position.xz; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }", fragmentShader: "uniform float uNight; varying vec2 p; void main() { float along = p.y + 0.5, side = abs(p.x) * 2.0; float a = smoothstep(0.0, 0.1, along) * pow(1.0 - along, 1.6) * smoothstep(1.0, 0.1, side / (0.5 + 0.5 * along)); gl_FragColor = vec4(vec3(1.0, 0.93, 0.80) * a * 0.42 * uNight, 1.0); }" }), rules.most);
+  const all = [...coaches.values(), ...(line1?.models ?? [])], beam = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12, uniforms: { uNight: uni.uNight }, vertexShader: "varying vec2 p; void main() { p = position.xz; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }", fragmentShader: "uniform float uNight; varying vec2 p; void main() { float along = p.y + 0.5, side = abs(p.x) * 2.0; float a = smoothstep(0.0, 0.1, along) * pow(1.0 - along, 1.6) * smoothstep(1.0, 0.1, side / (0.5 + 0.5 * along)); gl_FragColor = vec4(vec3(1.0, 0.93, 0.80) * a * 0.42 * uNight, 1.0); }" }), rules.most);
   Object.assign(beam, { frustumCulled: false, renderOrder: 12, count: 0, visible: false });
   scene.add(beam);
 
@@ -101,7 +101,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   const step = (dt: number): void => {
     const on = layers().transit && !me.dream, state = `${me.dream} ${live()} ${live() ? "" : world.get().hour}`;
     frame += 1;
-    for (const c of coaches.values()) c.begin();
+    for (const c of all) c.begin();
     beam.count = 0;
     rides.length = 0;
     if (state !== was) { if (!live() && hour !== world.get().hour) { hour = world.get().hour; clock = hour * 3600; } if (was) fleet.clear(); was = state; listed = -1e9; }
@@ -109,10 +109,10 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     if (on) {
       if (live()) ask(performance.now() / 1000);
       if (Math.abs(clock - listed) > 1) { listed = clock; roll(); }
-      const cars = land.cars().filter((c) => Math.abs(c.x - me.x) < rules.watch && Math.abs(c.y - me.y) < rules.watch), lights = land.lights(), all = [...cars, ...[...fleet.values()].flatMap((b) => b.boxes)];
+      const cars = land.cars().filter((c) => Math.abs(c.x - me.x) < rules.watch && Math.abs(c.y - me.y) < rules.watch), lights = land.lights(), near = [...cars, ...[...fleet.values()].flatMap((b) => b.boxes)];
       for (const [trip, b] of fleet) {
         const before = b.now, close = Math.hypot(b.boxes[0]?.x - me.x, b.boxes[0]?.y - me.y) < rules.watch, speed = before.v * b.pace.rate;
-        if (close) mind(b, all, lights, dt); else b.gap = Infinity;
+        if (close) mind(b, near, lights, dt); else b.gap = Infinity;
         if (b.swap && b.seen < 0.02) { b.pace = { late: berth(trip, b, b.goal), rate: 1 }; b.swap = false; } else b.pace = keep(b.pace, before.v, dt, { gap: b.gap, goal: b.goal });
         b.now = at(trip, b.path, clock - b.pace.late);
         b.roll = (b.roll + Math.max(0, b.now.s - before.s) / TYRE) % (Math.PI * 2);
@@ -127,7 +127,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     line1?.step(clock, dt, on);
     if (line1) rides.push(...line1.rides);
     line.step(clock, dt);
-    for (const c of coaches.values()) c.end();
+    for (const c of all) c.end();
     beam.visible = beam.count > 0;
     if (beam.count) beam.instanceMatrix.needsUpdate = true;
   };
