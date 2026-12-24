@@ -42,7 +42,8 @@ const sectorOf = ([x0, y0, x1, y1, z0, z1, start, count]: Sector, all: Float32Ar
 };
 
 export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer) => {
-  const got = await files(), { ground, house } = looks(got), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS), wait = [...got.photos, ...got.heights].map((c) => c.map);
+  const got = await files(), { ground, house } = looks(got), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
+  for (const c of [...got.heights, ...got.photos]) { renderer.initTexture(c.map); await new Promise(requestAnimationFrame); }
   cells.needsUpdate = true;
   uCells.value = cells;
   const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage), sheet = patchOf(), land = new THREE.Mesh(sheet, ground), group = new THREE.Group(), box = boxOf();
@@ -85,8 +86,6 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     }
   };
   const step = (dt: number, blocks: Iterable<Drawn>, goal: Spot | null): void => {
-    const map = wait.shift();
-    if (map) { renderer.initTexture(map); return; }
     clock += dt;
     open = Math.min(1, open + dt / OPENING);
     group.visible = true;

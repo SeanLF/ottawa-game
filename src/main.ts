@@ -55,9 +55,11 @@ const lab: Record<string, unknown> = {}, late = <T,>(name: string, making: Promi
 const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
 
 const decks: Deck[] = [], blocks = new Map<string, Block>(), put = shell(scene), land = terrain(blocks, put), frost = winter(renderer, scene, land);
-json<{ decks: Deck[] }>("/bridges").then((l) => {
+const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
+json<{ decks: Deck[] }>("/bridges").then(async (l) => {
   const all = new THREE.Group();
   decks.push(...l.decks);
+  await outskirts.catch(() => null);
   for (const d of l.decks) deck(all, d);
   for (const g of [...all.children]) { gather(scene, g, SHARED); if (g.children.length) scene.add(g); }
 });
@@ -70,7 +72,6 @@ const inDoors = () => me.indoors !== null && me.indoors !== undefined, started =
 const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: deckAt, posts: (x, y) => land.posts(x, y, 1.6) })));
 const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => buses.now?.rides ?? [] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...land, deck: deckAt, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
-const beyond = late("beyond", started().then(() => wait(800)).then(() => far(scene, camera, renderer)));
 const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? [])] });
 mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (inDoors()) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
 const city = growth(blocks, { raise: (i, j) => raise(i, j, { scene, marks, kinds, height: land.height }), raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift });
