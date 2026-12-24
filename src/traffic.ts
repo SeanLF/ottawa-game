@@ -146,12 +146,13 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       for (const l of signs.get(`${Math.floor(at.x / GRID)},${Math.floor(at.y / GRID)}`) ?? []) { const [x, y, q] = net.lights[l]; if (!inside.has(l) && Math.hypot(at.x - x, at.y - y) < q) { inside.add(l); if (!green(l, nose.dx, nose.dy, t) && d > r.v * r.v / 9) { r.gap = Math.max(0.1, d - 0.8); return; } } }
       for (let i = -1; i < 2; i += 1) for (let j = -1; j < 2; j += 1) for (const q of discs.get(key(Math.floor(at.x / CELL) + i, Math.floor(at.y / CELL) + j)) ?? []) {
         const o = store[q];
-        if (o.who === r || (o.who?.crew && o.who.crew === r.crew && r.crew.gang.indexOf(o.who) > r.crew.gang.indexOf(r))) continue;
+        const mate = o.who && "crew" in o.who ? o.who : null;
+        if (o.who === r || (mate && r.crew && mate.crew === r.crew && r.crew.gang.indexOf(mate) > r.crew.gang.indexOf(r))) continue;
         const ex = o.x - at.x, ey = o.y - at.y, side = Math.abs(ex * at.dy - ey * at.dx), along = ex * at.dx + ey * at.dy;
         if (Math.abs(along) > 1.7 || side > o.r + r.wide / 2 + (o.who ? 0.15 : 0.5)) continue;
         const same = o.who ? o.who.dx * at.dx + o.who.dy * at.dy : 0;
         const past = o.who ? (o.who.x - r.x) * r.dx + (o.who.y - r.y) * r.dy : 1;
-        if (o.who && ((same < 0.5 && r.brave > 0) || (same < -0.3 && side > 0.9) || (same > 0.5 && (past < 0 || (past === 0 && rides.indexOf(o.who) > rides.indexOf(r)))))) continue;
+        if (o.who && ((same < 0.5 && r.brave > 0) || (same < -0.3 && side > 0.9) || (same > 0.5 && (past < 0 || (past === 0 && mate && rides.indexOf(mate) > rides.indexOf(r)))))) continue;
         r.gap = Math.max(0.05, d + along - o.r);
         r.lead = o.who && same > 0.3 ? o.who.v * same : 0;
         return;
