@@ -7,7 +7,7 @@ import { DEEDS, doer } from "./deeds.ts";
 import { cell } from "./pose.ts";
 import { sitter } from "./sitting.ts";
 
-const [to, out = `${to}/folk`] = process.argv.slice(2), NAME = "strides-3", SAME = 0.004, read = (name) => JSON.parse(readFileSync(`${to}/folk/${name}.json`, "utf8")), tables = [], people = {}, palms = {}, perched = {}, necks = {};
+const [to, out = `${to}/folk`] = process.argv.slice(2), NAME = "strides-4", SAME = 0.004, read = (name) => JSON.parse(readFileSync(`${to}/folk/${name}.json`, "utf8")), tables = [], people = {}, palms = {}, perched = {}, necks = {};
 if (existsSync(`${out}/${NAME}.json`)) throw new Error(`${NAME} is there already and the page may read it: choose a new name here and in bodies.ts`);
 const flat = (m) => { const e = m.elements; return [e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]]; };
 for (const { id, acts: own, bones: wide } of [...read("index"), ...read("young")]) {
