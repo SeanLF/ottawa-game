@@ -87,5 +87,5 @@ export const mount = () => {
 export const chrome = (real: World) => {
   Object.assign(world, real);
   attached = true;
-  return { tick };
+  return { tick, broken: () => show("broken", true) };
 };

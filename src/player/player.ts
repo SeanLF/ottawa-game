@@ -4,21 +4,30 @@ import type { Terrain } from "../city/terrain";
 import { CELL, me, still, uni } from "../core";
 import { input } from "../controls";
 import type { Hit } from "../cursor";
-import { deckAt } from "../decks";
+import { type Deck, deckAt } from "../decks";
 import type { Inside } from "../inside";
 import { beside } from "../landing";
-import { around, type Box, clearOf, offBoxes, offPosts } from "../room";
+import { around, type Box, clearOf, type Edges, offBoxes, offPosts, type Post, wallsNear } from "../room";
+import { world } from "../world";
+import { rumble } from "./feel";
+import { build, crowdPace, G, type Motion, roll, rows, steps, walk, type Wheels, type Wish, wrap } from "./move.ts";
+import { railsOf } from "./rails.ts";
+import { lens, rig, type Shot } from "./rig";
 
 type Gate = NonNullable<ReturnType<Inside["door"]>>;
 interface Trip { x0: number; y0: number; l0: number; x: number; y: number; l1: number; t: number; long: number; arc: number; look0: number; tilt0: number; face: number | null; gate: Gate | null; z0?: number; z1?: number }
 interface More { lift?: number; face?: number; gate?: Gate }
-interface Ways { blocks: Map<string, Block>; land: Terrain; camera: THREE.PerspectiveCamera; mall: () => Inside | null; rides: () => Iterable<Box> }
-const PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3;
+interface Ways { blocks: Map<string, Block>; land: Terrain; camera: THREE.PerspectiveCamera; mall: () => Inside | null; rides: () => Iterable<Box>; decks: readonly Deck[]; people: () => Iterable<{ x: number; y: number }> }
+interface Left { x: number; y: number; eye: number; lift: number; face: number; look: number; tilt: number }
+const PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, LOW = 2.5, DROP = 0.35, SINK = 14, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
 export type Player = ReturnType<typeof player>;
-export const player = ({ blocks, land, camera, mall, rides }: Ways) => {
-  const { at: blockAt, height, solid, roof, above, posts, clearSpot } = land;
-  let trip: Trip | null = null, eye: number | null = null, speed = 0, boost = 0, vx = 0, vy = 0, slide = 0, hop = 0, leap = 0, within = 0;
+export const player = ({ blocks, land, camera, mall, rides, decks, people }: Ways) => {
+  const { at, height, solid, roof, above, posts, clearSpot } = land;
+  const m: Motion = { vx: 0, vy: 0, face: me.look, lean: 0 }, view = rig(camera), near: number[] = [], sides: Edges = {};
+  let trip: Trip | null = null, eye: number | null = null, boost = 0, pace = rows.walk.cruise, vx = 0, vy = 0, slide = 0, hop = 0, leap = 0, within = 0, fall = 0, wrote = me.look, quiet = 0, counted = 0, hit = 0, low = 0, zoom = 50, wanted = 50, left: Left | null = null, planted: [number, number] | null = [me.x, me.y];
+  let walls: (Edges | undefined)[] = [], stems: Post[] = [], boxes: Box[] = [], folk: { x: number; y: number }[] = [];
   const indoors = () => (me.indoors === null || me.indoors === undefined ? null : mall());
+  const riding = (): "bike" | "board" | null => { const { ride } = world.get(); return ride === "walk" || left || indoors() ? null : ride; };
   const go = (x: number, y: number, down = true, more: More = {}): void => {
     const d = Math.hypot(x - me.x, y - me.y), end = more.lift ?? (down ? 0 : me.lift), over = d < 900 ? above(me.x, me.y, x, y) : 90, rise = Math.max(d > 90 && me.lift < 40 ? Math.min(70, d * 0.12) : 0, over ? over + 5 - Math.min(me.lift, end) : 0);
     trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: end, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: Math.max(0, rise), look0: me.look, tilt0: me.tilt, face: more.face ?? null, gate: more.gate ?? null };
@@ -41,79 +50,199 @@ export const player = ({ blocks, land, camera, mall, rides }: Ways) => {
     go(x, y, true, { face: Math.atan2(h.y - y, h.x - x) });
   };
   const stride = (k: number): void => {
-    if (indoors()) { slide += k; return; }
-    const x = me.x + Math.cos(me.look) * k, y = me.y + Math.sin(me.look) * k;
-    if (blockAt(x, y) && (above(me.x, me.y, x, y) <= me.lift || roof(me.x, me.y) > me.lift)) { me.x = x; me.y = y; }
+    if (left) { wanted = THREE.MathUtils.clamp(wanted * (1 - k * 0.05), lens.longest, lens.widest); return; }
+    slide += k;
   };
   const jump = () => {
-    if (me.lift > 0.5 && Math.abs(me.lift - roof(me.x, me.y) - 0.3) > 0.3) return false;
+    const ride = riding();
+    if (left) return false;
+    if (ride) { if (me.lift <= rest() + 0.02) { fall = Math.sqrt(2 * G * rows[ride].hop); me.lift += 0.01; rumble(0.1, 0.25, 60); } return true; }
+    if (me.lift > 0.5 && Math.abs(me.lift - roof(me.x, me.y) - STAND) > 0.3) return false;
     if (!hop && !trip) { hop = 0.001; leap = LEAP; }
     return true;
   };
-  const ride = (dt: number, going: number): void => {
+  const rest = (): number => { const r = roof(me.x, me.y); return r > 0 && me.lift >= r + STAND - 0.6 ? r + STAND : 0; };
+  const carried = (dt: number, going: number): void => {
     if (!trip) return;
     if (going > 0.2) { trip = null; return; }
     trip.t = Math.min(1, trip.t + dt / trip.long);
-    const e = trip.t < 0.5 ? 4 * trip.t ** 3 : 1 - (-2 * trip.t + 2) ** 3 / 2;
-    me.x = trip.x0 + (trip.x - trip.x0) * e;
-    me.y = trip.y0 + (trip.y - trip.y0) * e;
+    const e = trip.t < 0.5 ? 4 * trip.t ** 3 : 1 - (-2 * trip.t + 2) ** 3 / 2, dx = trip.x - trip.x0, dy = trip.y - trip.y0;
+    me.x = trip.x0 + dx * e;
+    me.y = trip.y0 + dy * e;
     me.lift = trip.l0 + (trip.l1 - trip.l0) * e + Math.sin(Math.PI * e) * trip.arc;
-    if (trip.face !== null) { const left = Math.atan2(Math.sin(trip.face - trip.look0), Math.cos(trip.face - trip.look0)); me.look = trip.look0 + left * e; me.tilt = trip.tilt0 + (0.12 - trip.tilt0) * e; }
+    m.vx = m.vy = fall = 0;
+    if (Math.hypot(dx, dy) > 1) m.face = wrap(m.face + wrap(Math.atan2(dy, dx) - m.face) * (1 - Math.exp(-8 * dt)));
+    if (trip.face !== null) { me.look = trip.look0 + wrap(trip.face - trip.look0) * e; me.tilt = trip.tilt0 + (0.12 - trip.tilt0) * e; }
     if (trip.t < 1) return;
     const { gate } = trip, inn = mall();
     trip = null;
     if (gate && inn) eye = inn.enter(gate);
   };
+  const yielding = (x: number, y: number): void => {
+    const dx = me.x - x, dy = me.y - y, far = Math.hypot(dx, dy);
+    if (far < 1e-4) return;
+    const into = (m.vx * dx + m.vy * dy) / far;
+    if (into >= 0) return;
+    m.vx -= (dx / far) * into;
+    m.vy -= (dy / far) * into;
+    hit = Math.max(hit, -into);
+  };
   const bump = (dt: number, room: Inside | null, ox: number, oy: number): void => {
-    const inn = mall();
+    const inn = mall(), ride = riding(), x = me.x, y = me.y;
     if (eye === null || (trip && trip.t < 0.97) || (me.indoors != null && !inn)) return;
     if (room) room.carry(dt, eye);
-    [me.x, me.y] = clearOf(room ? [room] : around(blocks, CELL, me.x, me.y), me.x, me.y, eye + EYES + me.lift, room ? 0.42 : 0.7);
+    const tall = eye + EYES + me.lift - low;
+    [me.x, me.y] = clearOf(walls, me.x, me.y, tall, room ? 0.42 : 0.7);
+    if (ride) { const nose = rows[ride].long * 0.7, nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = clearOf(walls, nx, ny, tall, 0.5); me.x += cx - nx; me.y += cy - ny; }
     if (room) [me.x, me.y] = offPosts(room.posts(me.x, me.y, eye), me.x, me.y, 0.25);
     else if (me.lift < 3.5) {
-      [me.x, me.y] = offPosts(posts(me.x, me.y, 3), me.x, me.y);
-      if (me.lift < 1.6) [me.x, me.y] = offBoxes(rides(), me.x, me.y);
+      [me.x, me.y] = offPosts(stems, me.x, me.y);
+      if (me.lift < 1.6) [me.x, me.y] = offBoxes(boxes, me.x, me.y);
     }
+    if (!room) yielding(x, y);
     const gate = inn?.door(me.x - ox, me.y - oy);
-    if (gate && inn) { eye = room ? inn.leave(gate) : inn.enter(gate); trip = null; }
-    within = !room && !gate && me.lift < 3 && !trip && solid(me.x, me.y) && roof(me.x, me.y) > me.lift ? within + dt : 0;
+    if (gate && inn) { eye = room ? inn.leave(gate) : inn.enter(gate); trip = null; m.vx = m.vy = 0; m.face = me.look; }
+    within = !room && !gate && me.lift < 3 && !trip && !left && solid(me.x, me.y) && roof(me.x, me.y) > me.lift ? within + dt : 0;
     if (within > STUCK) { within = 0; go(...clearSpot(me.x, me.y)); }
+  };
+  const surface = (x: number, y: number, z: number): number => {
+    const ground = height(x, y) ?? eye ?? 70, deck = deckAt(x, y), top = deck !== null && z > deck - 2.5 ? Math.max(ground, deck) : ground, pond = riding() === "board" ? at(x, y)?.wet?.(x, y) ?? null : null;
+    return pond === null ? top : Math.max(top, pond);
   };
   const floor = (room: Inside | null): number => {
     if (room) return trip?.z0 !== undefined && trip.z1 !== undefined ? trip.z0 + (trip.z1 - trip.z0) * trip.t : room.ground(me.x, me.y, eye ?? room.walk.story(me.indoors ?? 0).floor) ?? eye ?? 0;
-    const ground = height(me.x, me.y) ?? eye ?? 70, deck = deckAt(me.x, me.y);
-    return deck !== null && (eye === null || eye + me.lift > deck - 2.5) ? Math.max(ground, deck) : ground;
+    return surface(me.x, me.y, eye === null ? Infinity : eye + me.lift);
   };
-  const step = (dt: number): void => {
-    const room = indoors(), { walk: [right, forward], look: [lookX, lookY], up, hurry } = input.read(still), going = Math.min(1, Math.hypot(forward, right));
-    let ahead = forward;
-    const goal = going * (hurry ? (me.lift > 6 ? (boost > 2.5 ? 110 : 60) : 22) : 5 + Math.min(me.lift, 60) * 0.35);
-    boost = hurry && going > 0.8 && me.lift > 6 ? boost + dt : 0;
-    speed += (goal - speed) * Math.min(1, dt * (goal > speed ? 1.8 : 4));
-    const pace = (speed * dt) / Math.max(going, 0.01), wide = 68 + Math.min(20, speed * 0.17);
-    if (Math.abs(camera.fov - wide) > 0.2) { camera.fov = wide; camera.updateProjectionMatrix(); }
-    me.look -= lookX * 1.9 * dt;
-    me.tilt = THREE.MathUtils.clamp(me.tilt + lookY * 1.3 * dt, -1.45, 1.45);
+  const drowned = (x: number, y: number): boolean => {
+    const pond = at(x, y)?.wet?.(x, y) ?? null;
+    if (pond === null) return false;
+    const deck = deckAt(x, y);
+    return deck === null || eye === null || eye + me.lift <= deck - 2.5;
+  };
+  const free = (a: number, b: number, room: Inside | null, climb: number): boolean => {
+    if (room) return room.ground(a, b, eye ?? 0) !== null;
+    if (!at(a, b)) return false;
+    if (me.lift < (riding() === "bike" ? 4 : 1) && riding() !== "board" && uni.uSeason.value.x < 0.5 && drowned(a, b) && !drowned(me.x, me.y)) return false;
+    return !(roof(a + 0.5, b) > me.lift + climb || roof(a - 0.5, b) > me.lift + climb || roof(a, b + 0.5) > me.lift + climb || roof(a, b - 0.5) > me.lift + climb) || roof(me.x, me.y) > me.lift;
+  };
+  const settle = (dt: number, room: Inside | null, ride: "bike" | "board" | null): void => {
+    const ground = floor(room);
+    if (eye === null) { eye = ground; return; }
+    if (planted && !room && me.x === planted[0] && me.y === planted[1] && me.lift < LOW) { eye = surface(me.x, me.y, Infinity); return; }
+    planted = null;
+    const was = eye, flying = ride ? me.lift > rest() + 0.05 : false;
+    if (ride && !trip && (flying || was - ground > DROP)) { eye = ground; me.lift = Math.max(0, me.lift + was - ground); }
+    else eye += (ground - eye) * (1 - Math.exp(-(ride ? rows[ride].follow : 9) * dt));
+    if (left) me.lift = Math.max(0, me.lift + was - eye);
+  };
+  const wheels = (dt: number, ride: "bike" | "board", wish: Wish, most: number): void => {
+    const row: Wheels = rows[ride], base = rest(), face = m.face, c = Math.cos(face), s = Math.sin(face);
+    if (me.lift > base + 0.02 || fall > 0) {
+      fall = Math.max(-SINK, fall - G * dt);
+      me.lift += fall * dt;
+      if (me.lift <= base) { if (fall < -2) rumble(-fall / 14, -fall / 8, 90); me.lift = base; fall = 0; }
+      return;
+    }
+    me.lift = base;
+    fall = 0;
+    const z = (eye ?? 0) + me.lift, slope = base || eye === null ? 0 : THREE.MathUtils.clamp((surface(me.x + c * 0.9, me.y + s * 0.9, z) - surface(me.x - c * 0.9, me.y - s * 0.9, z)) / 1.8, -0.25, 0.25);
+    roll(row, m, wish, { slope, most }, dt);
+    const turned = wrap(m.face - face), speed = Math.hypot(m.vx, m.vy);
+    me.look += turned;
+    if (quiet > 0.9 && speed > 1.2) me.look += wrap(m.face - me.look) * (1 - Math.exp(-2.4 * dt));
+  };
+  const rise = (dt: number, up: number): void => {
+    if (left) {
+      const k = lens.rise * up * dt;
+      if (k < 0 && me.lift < -k) low = Math.min(lens.low, low - k - me.lift);
+      else if (k > 0 && low > 0) { low = Math.max(0, low - k); return; }
+      me.lift = Math.min(HIGH, Math.max(0, me.lift + k));
+      return;
+    }
+    const base = rest(), to = me.lift + up * (10 + me.lift * 0.5) * dt;
+    me.lift = THREE.MathUtils.clamp(up < 0 ? Math.max(base, to) : to, 0, HIGH);
+  };
+  const once = (dt: number, wish: Wish, up: number, most: number): void => {
+    const room = indoors(), ride = riding(), going = Math.min(1, Math.hypot(wish.ahead, wish.side)), ox = me.x, oy = me.y;
+    const perch = !room && !trip && me.lift > LOW && Math.abs(me.lift - roof(ox, oy) - STAND) < 0.5;
     if (hop && up > 0) { me.lift += hop; hop = 0; }
     if (hop) { hop = Math.max(0, hop + leap * dt); leap -= PULL * dt; }
-    me.lift = room ? 0 : THREE.MathUtils.clamp(me.lift + up * (10 + me.lift * 0.5) * dt, 0, HIGH);
-    if (room && slide) { const k = Math.sign(slide) * Math.min(Math.abs(slide), 6 * dt); slide = Math.abs(slide) > 0.01 ? slide - k : 0; ahead += k / Math.max(pace, 0.001); }
-    const c = Math.cos(me.look), s = Math.sin(me.look), mx = (c * ahead + s * right) * pace, my = (s * ahead - c * right) * pace, ox = me.x, oy = me.y;
-    const perch = !room && !trip && me.lift > 2.5 && Math.abs(me.lift - roof(ox, oy) - STAND) < 0.5, climb = perch ? 0.9 : 0;
-    const free = (a: number, b: number) => room ? room.ground(a, b, eye ?? 0) !== null : !!blockAt(a, b) && (![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => roof(a + i, b + j) > me.lift + climb) || roof(me.x, me.y) > me.lift);
-    if (free(me.x + mx, me.y)) me.x += mx;
-    if (free(me.x, me.y + my)) me.y += my;
-    if (perch && (me.x !== ox || me.y !== oy)) { const z = roof(me.x, me.y) + STAND; if (Math.abs(z - me.lift) < 1.6) me.lift = z; }
-    if (dt) { vx += ((me.x - ox) / dt - vx) * 0.1; vy += ((me.y - oy) / dt - vy) * 0.1; }
-    ride(dt, going);
+    if (room) me.lift = 0; else if (!ride) rise(dt, up);
+    pace = build(rows.walk, pace, wish.hurry && going > 0.5, dt);
+    if (trip) { if (going > 0.2 || (ride && (wish.go > 0.2 || wish.brake > 0.2))) trip = null; }
+    else if (ride) wheels(dt, ride, wish, most);
+    else if (left) walk(LENS, m, wish, (wish.hurry ? lens.hurry : lens.pace) * Math.min(1, zoom / 40), false, dt);
+    else {
+      const high = !room && !perch && me.lift > 0.5, top = !high ? pace : wish.hurry ? (me.lift > 6 ? (boost > 2.5 ? 110 : 60) : 22) : 5 + Math.min(me.lift, 60) * 0.35;
+      walk(high ? GLIDE : rows.walk, m, wish, top, view.away() > 0.5, dt);
+    }
+    let mx = m.vx * dt, my = m.vy * dt;
+    if (slide) { const k = Math.sign(slide) * Math.min(Math.abs(slide), Math.max(6, Math.abs(slide) * 9) * dt); slide = Math.abs(slide) > 0.01 ? slide - k : 0; mx += Math.cos(me.look) * k; my += Math.sin(me.look) * k; }
+    if (!trip) {
+      const climb = perch ? 0.9 : 0;
+      if (free(me.x + mx, me.y, room, climb)) me.x += mx; else { hit = Math.max(hit, Math.abs(m.vx)); m.vx = 0; }
+      if (free(me.x, me.y + my, room, climb)) me.y += my; else { hit = Math.max(hit, Math.abs(m.vy)); m.vy = 0; }
+      if (perch && !ride && (me.x !== ox || me.y !== oy)) { const z = roof(me.x, me.y) + STAND; if (Math.abs(z - me.lift) < 1.6) me.lift = z; }
+    }
+    if (left) { const dx = me.x - left.x, dy = me.y - left.y, far = Math.hypot(dx, dy); if (far > lens.far) { me.x = left.x + dx / far * lens.far; me.y = left.y + dy / far * lens.far; } }
+    carried(dt, going);
     bump(dt, room, ox, oy);
-    const ground = floor(indoors());
-    eye = eye === null ? ground : eye + (ground - eye) * Math.min(1, dt * 9);
-    const top = eye + EYES + me.lift + hop, a = Math.cos(me.look), b = Math.sin(me.look);
-    camera.position.set(me.x, top, -me.y);
-    camera.lookAt(me.x + a * Math.cos(me.tilt), top + Math.sin(me.tilt), -me.y - b * Math.cos(me.tilt));
+    settle(dt, indoors(), riding());
+  };
+  const gathered = (dt: number, room: Inside | null): void => {
+    if (counted !== decks.length) { counted = decks.length; sides.edges = railsOf(decks); }
+    walls = room ? [room] : [...around(blocks, CELL, me.x, me.y), sides];
+    stems = room || me.lift > 3.5 ? [] : posts(me.x, me.y, 3 + Math.hypot(m.vx, m.vy) * dt);
+    boxes = room || me.lift > 1.6 ? [] : [...rides()];
+    folk = riding() ? [...people()] : [];
+  };
+  const lensed = (): void => {
+    const on = world.get().camera === "photo";
+    if (on === (left !== null) || eye === null) return;
+    if (on) {
+      if (indoors()) { world.set({ camera: "eyes" }); return; }
+      const p = camera.position;
+      left = { x: me.x, y: me.y, eye, lift: me.lift + hop, face: m.face, look: me.look, tilt: me.tilt };
+      trip = null;
+      hop = fall = low = 0;
+      me.x = p.x;
+      me.y = -p.z;
+      eye = surface(me.x, me.y, p.y);
+      me.lift = Math.max(0, p.y - EYES - eye);
+      low = Math.min(lens.low, Math.max(0, EYES + eye - p.y));
+      zoom = wanted = 50;
+    } else if (left) {
+      ({ x: me.x, y: me.y, look: me.look, tilt: me.tilt, lift: me.lift } = left);
+      ({ eye, face: m.face } = left);
+      left = null;
+      low = 0;
+    }
+    m.vx = m.vy = m.lean = 0;
+    wrote = me.look;
+    view.jump();
+  };
+  const step = (dt: number): void => {
+    lensed();
+    const room = indoors(), ride = riding(), { walk: [side, ahead], look: [lookX, lookY], up, hurry } = input.read(still), going = Math.min(1, Math.hypot(ahead, side)), calm = left ? 0.35 + 0.5 * zoom / 68 : 1, x0 = me.x, y0 = me.y;
+    me.look -= lookX * 1.9 * dt * calm;
+    me.tilt = THREE.MathUtils.clamp(me.tilt + lookY * 1.3 * dt * calm, -1.45, 1.45);
+    quiet = lookX || Math.abs(wrap(me.look - wrote)) > 1e-4 ? 0 : quiet + dt;
+    boost = hurry && going > 0.8 && me.lift > 6 ? boost + dt : 0;
+    gathered(dt, room);
+    const wish: Wish = { ahead, side, go: Math.min(1, Math.max(0, ahead, up)), brake: Math.min(1, Math.max(0, -ahead, -up)), hurry, look: me.look }, speed = Math.hypot(m.vx, m.vy) + Math.abs(slide) * 9, most = ride ? crowdPace(rows[ride], m, me.x, me.y, folk) : Infinity, n = dt ? steps(dt, speed, me.lift > LOW ? 1 : 0.3) : 0;
+    hit = 0;
+    for (let k = 0; k < n; k += 1) { wish.look = me.look; once(dt / n, wish, up, most); }
+    if (!n) settle(1, room, ride);
+    if (ride && hit > 2) rumble(hit / 12, hit / 6, 110);
+    if (dt) { const k = 1 - Math.exp(-6.3 * dt); vx += ((me.x - x0) / dt - vx) * k; vy += ((me.y - y0) / dt - vy) * k; }
+    wrote = me.look;
+    zoom += (wanted - zoom) * (1 - Math.exp(-3.5 * dt));
+    const top = (eye ?? 0) + EYES + me.lift + hop - low + (ride ? rows[ride].hover : 0), up3 = !ride && me.lift > LOW && Math.abs(me.lift - rest()) > 0.5, { camera: chosen } = world.get(), shot: Shot = left ? "photo" : chosen !== "shoulder" || room || up3 ? "eyes" : ride ?? "walk";
+    const reaches = shot === "eyes" || shot === "photo" ? near : [me.x, me.x - Math.cos(me.look) * 4].flatMap((x, k) => wallsNear(walls, x, me.y - (k ? Math.sin(me.look) * 4 : 0), top));
+    view.step(dt, { x: me.x, y: me.y, z: top, look: me.look, tilt: me.tilt, lean: m.lean, speed: Math.hypot(m.vx, m.vy), shot, zoom: left ? zoom : null }, { walls: reaches, ground: (x, y) => surface(x, y, top) });
     uni.uMe.value.set(me.x, me.y, top);
     camera.updateMatrixWorld();
   };
-  return { go, visit, stride, jump, step, indoors, trip: () => trip, eye: () => eye, stand: (z: number) => { eye = z; }, speed: () => speed, drift: (): [number, number] => [vx, vy] };
+  const pose = () => ({ x: left?.x ?? me.x, y: left?.y ?? me.y, z: left ? left.eye + left.lift : (eye ?? 0) + me.lift + hop, face: left?.face ?? m.face, lean: m.lean, ride: left ? null : riding(), speed: left ? 0 : Math.hypot(vx, vy), ahead: m.vx * Math.cos(m.face) + m.vy * Math.sin(m.face), high: !left && me.lift > LOW, far: left ? Math.hypot(me.x - left.x, me.y - left.y) : view.away(), known: eye !== null });
+  return { drowned, turn: (face: number) => { m.face = me.look = wrote = face; m.vx = m.vy = 0; }, go, visit, stride, jump, step, indoors, pose, zoom: (k: number) => { wanted = THREE.MathUtils.clamp(wanted * k, lens.longest, lens.widest); }, trip: () => trip, eye: () => eye, stand: (z: number | null) => { eye = z; planted = z === null ? [me.x, me.y] : null; }, speed: () => Math.hypot(m.vx, m.vy), drift: (): [number, number] => [vx, vy] };
 };
