@@ -6,9 +6,10 @@ import { clear, glass, glow, panes } from "./design/glass";
 import { named } from "./design/panes";
 import names from "./design/parts.json";
 import { runs } from "./design/pieces";
+import { glassy, solid } from "./parts/skin";
 
-export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number }
 type Level = "close" | "near" | "far";
+export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; clear?: number }
 interface Placed extends Mark { made: Partial<Record<Level, THREE.Object3D>>; asked: Set<Level> }
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 const MOST = 90_000;
@@ -17,7 +18,7 @@ const surface: Record<string, Partial<THREE.MeshStandardMaterialParameters>> = {
   gold: { roughness: 0.3, metalness: 0.9 },
   copper_green: { roughness: 0.7 }, copper_brown: { roughness: 0.6 }, iron: { roughness: 0.6, metalness: 0.4 }, room: { roughness: 1 },
 };
-const special: Record<string, () => THREE.MeshStandardMaterial> = { glass_window: glass, glass_clear: clear, glow };
+const special: Record<string, () => THREE.MeshStandardMaterial> = { glass_window: glass, glass_clear: clear, glow, parts_solid: solid, parts_glass: glassy };
 /** One part as pieces of at most MOST triangles, so that no single frame has to send a whole building to the graphics card. */
 const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): THREE.Mesh[] => runs(g.index?.array ?? Uint32Array.from({ length: g.attributes.position.count }, (_, k) => k), MOST).map(({ from, to, low, high }) => {
   const own = new THREE.BufferGeometry(), shared = new Map<THREE.InterleavedBuffer, THREE.InterleavedBuffer>(), list = (g.index?.array ?? Uint32Array.from({ length: to }, (_, k) => k)).slice(from, to);
@@ -34,12 +35,12 @@ const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): T
   own.computeBoundingSphere();
   const m = new THREE.Mesh(own, material);
   m.applyMatrix4(matrixWorld);
-  m.castShadow = m.receiveShadow = true;
+  m.castShadow = m.receiveShadow = !material.transparent;
   return m;
 });
 const through = (thing: THREE.Object3D) => thing.children.every((o) => o.layers.isEnabled(0));
 export const landmarks = async (scene: THREE.Scene) => {
-  const list: Placed[] = (await (await fetch("/models/index.json")).json()).map((m: Mark) => ({ ...m, made: {}, asked: new Set() })), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), made = new Map<string, THREE.Material>();
+  const list: Placed[] = (await Promise.all(["index.json", "kit/parts.json"].map((f) => fetch(`/models/${f}`).then((r) => (r.ok ? r.json() : []))))).flat().map((m: Mark) => ({ ...m, made: {}, asked: new Set() })), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), made = new Map<string, THREE.Material>();
   const dress = (material: THREE.Material, flat: boolean) => {
     const key = `${material.name}${flat ? " flat" : ""}`, old = made.get(key);
     if (old) return old;
@@ -73,16 +74,20 @@ export const landmarks = async (scene: THREE.Scene) => {
   };
   const show = (hidden: (own: number) => boolean) => {
     for (const mark of list) {
-      const far = Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r;
-      const now = mark.own.some(hidden) ? -1 : LEVELS.findIndex(([, to]) => far < to);
+      const far = Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r, levels = LEVELS.filter(([tag]) => mark.levels?.includes(tag) ?? true);
+      const now = mark.own.some(hidden) ? -1 : levels.findIndex(([, to]) => far < to);
       if (now >= 0) {
-        const [tag] = LEVELS[now];
+        const [tag] = levels[now];
         if (!mark.asked.has(tag)) { mark.asked.add(tag); load(mark, tag).catch((e) => { console.warn("no model", mark.file, tag, String(e)); }); }
       }
-      const has = ([tag]: [Level, number]) => { const thing = mark.made[tag]; return thing !== undefined && through(thing); }, best = now < 0 ? undefined : LEVELS.slice(now).find(has) ?? LEVELS.slice(0, now).findLast(has);
+      const has = ([tag]: [Level, number]) => { const thing = mark.made[tag]; return thing !== undefined && through(thing); }, best = now < 0 ? undefined : levels.slice(now).find(has) ?? levels.slice(0, now).findLast(has);
       for (const [tag] of LEVELS) { const thing = mark.made[tag]; if (thing) thing.visible = tag === best?.[0]; }
     }
   };
   for (const mark of list) { mark.asked.add("far"); load(mark, "far").catch((e) => { console.warn("no model", mark.file, String(e)); }); }
-  return { own: new Set(list.flatMap((m) => m.own)), list, show };
+  const bare = list.filter((m) => m.clear), thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
+    const free = sort.map((_, k) => Number(bare.every((m) => Math.hypot(m.x - trees[k * 6], m.y - trees[k * 6 + 1]) > (m.clear ?? 0))));
+    return free.every(Boolean) ? [trees, sort] : [trees.filter((_, k) => free[Math.floor(k / 6)]), sort.filter((_, k) => free[k])];
+  };
+  return { thin, own: new Set(list.flatMap((m) => m.own)), list, show };
 };
