@@ -6,7 +6,7 @@ import type { Board } from "../signboard";
 import { shutBy } from "./house";
 import type { Made, Told } from "./houses.worker";
 import { learns, type Lot, placeOf, type Site, standing } from "./lot";
-import { outlines, type Side } from "./outline";
+import { away, type Box, covered, outlines, type Side } from "./outline";
 import type { Packed } from "./pack";
 import told from "./rows.json";
 import { rows, SURE } from "./shape";
@@ -15,7 +15,7 @@ import { skins } from "./skin";
 /** Metres from the edge of a block within which its houses have depth in their windows, and how much farther they keep it. */
 const FINE = 75, SLACK = 20;
 const list = rows.parse(told).filter((r) => r.sure >= SURE), byOwn = new Map(list.map((r) => [r.own, r])), taught = list.map(placeOf);
-interface Stood { block: Block; turn: number; sites: Site[]; fine: boolean | null; asked: boolean; boards: Board[] | null; now: THREE.Group | null; next: THREE.Group | null }
+interface Stood { block: Block; turn: number; sites: Site[]; fine: boolean | null; asked: boolean; boards: Board[] | null; /** What its houses cover: large ones reach into the next block. */ over: Box; now: THREE.Group | null; next: THREE.Group | null }
 const meshed = ({ index, parts }: Packed, material: THREE.Material, shadow: boolean) => {
   const g = new THREE.BufferGeometry();
   for (const { name, list: own, width, share } of parts) g.setAttribute(name, new THREE.BufferAttribute(own, width, share));
@@ -59,7 +59,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     return rings.length ? [{ ...lot, rings, shut: rings.map((r) => r.sides.map((s) => shutBy(s, solid))), street: sides.map((s) => near && streetAt(s, near, solid)), seed: (Math.abs(lot.own * 0.61803) % 1) * 97 }] : [];
   };
   const learn = (key: string, block: Block, was?: Stood) => {
-    const s: Stood = { block, turn: (turn += 1), sites: block.lots.flatMap((l) => siteOf(block, l)), fine: null, asked: false, boards: null, now: was?.now ?? null, next: null };
+    const sites = block.lots.flatMap((l) => siteOf(block, l)), s: Stood = { block, turn: (turn += 1), sites, over: covered(sites.flatMap((q) => q.rings)), fine: null, asked: false, boards: null, now: was?.now ?? null, next: null };
     drop(was?.next ?? null);
     up.set(key, s);
     tell({ key, turn: s.turn, sites: s.sites, shops: block.signs });
@@ -75,15 +75,14 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     let next: [string, Stood, boolean] | null = null, best = Infinity;
     for (const [key, s] of up) {
       if (s.next?.children.every((m) => m.layers.mask & 1)) { drop(s.now); s.now = s.next; s.next = null; }
-      const d = gap(s.block), fine = d < FINE + (s.fine ? SLACK : 0);
+      const d = away(s.over, x, y), fine = d < FINE + (s.fine ? SLACK : 0);
       if (!s.asked && !s.next && s.fine !== fine && d < best) { best = d; next = [key, s, fine]; }
     }
     if (next) { const [key, s, fine] = next; s.asked = true; tell({ key, turn: s.turn, fine }); }
   };
   /** Is this a place at the front of such a house? Its awnings are the ones in its row, so the signs hang none. */
   const at = (x: number, y: number) => {
-    const s = up.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`), around = s ? [s, ...up.values()] : [...up.values()];
-    return around.some(({ block: b, sites }) => x > b.i * CELL - 40 && x < (b.i + 1) * CELL + 40 && y > b.j * CELL - 40 && y < (b.j + 1) * CELL + 40 && sites.some((q) => q.rings[0].sides.some(({ a, b: e }) => { const dx = e[0] - a[0], dy = e[1] - a[1], l = dx * dx + dy * dy, t = ((x - a[0]) * dx + (y - a[1]) * dy) / l; return t > 0 && t < 1 && Math.abs((x - a[0]) * dy - (y - a[1]) * dx) / Math.sqrt(l) < 1; })));
+    return [...up.values()].some(({ over, sites }) => away(over, x, y) < 1 && sites.some((q) => q.rings[0].sides.some(({ a, b: e }) => { const dx = e[0] - a[0], dy = e[1] - a[1], l = dx * dx + dy * dy, t = ((x - a[0]) * dx + (y - a[1]) * dy) / l; return t > 0 && t < 1 && Math.abs((x - a[0]) * dy - (y - a[1]) * dx) / Math.sqrt(l) < 1; })));
   };
   /** Where the names of a block can stand on its houses, or null while that is not known yet. */
   const boards = (i: number, j: number) => (blockAt(i, j)?.lots.length ? (up.get(`${i},${j}`)?.boards ?? null) : []);

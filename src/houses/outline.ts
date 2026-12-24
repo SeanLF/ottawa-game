@@ -49,3 +49,8 @@ export const sideOf = (sides: readonly Side[], [ax, ay, bx, by]: readonly [numbe
   });
   return best;
 };
+/** West, south, east and north end of some outlines. */
+export type Box = readonly [west: number, south: number, east: number, north: number];
+export const covered = (rings: readonly Ring[]): Box => rings.flatMap((r) => r.sides).reduce<Box>(([w, s, e, n], { a: [x, y] }) => [Math.min(w, x), Math.min(s, y), Math.max(e, x), Math.max(n, y)], [Infinity, Infinity, -Infinity, -Infinity]);
+/** Metres from a place to the nearest point of a box, 0 inside it. */
+export const away = ([w, s, e, n]: Box, x: number, y: number): number => Math.hypot(Math.max(w - x, 0, x - e), Math.max(s - y, 0, y - n));

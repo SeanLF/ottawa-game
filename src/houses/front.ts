@@ -106,15 +106,20 @@ const shop = (s: Sink, f: Frame, unit: Unit, u0: number, u1: number, at: Stand, 
   named(s, f, u0, u1, high + 0.04, g + over - 0.12, across ? 0.1 : 0.08, across ?? sign);
   if (unit.awning) { const n = Math.max(1, Math.round(wide / 5)); for (let k = 0; k < n; k += 1) slope(s, f, u0 + (wide * k) / n + 0.03, u0 + (wide * (k + 1)) / n - 0.03, high, high - 0.72, 1.2, dyed(unit.awning, "cloth")); }
 };
+/** The units of a ground floor with their widths in metres. One window stands for as many as its stretch of wall has room for, in the rhythm of the storeys above. */
+export const along = (units: readonly Unit[], long: number, each: number): { unit: Unit; wide: number }[] => {
+  const sum = units.reduce((n, u) => n + u.wide * u.n, 0);
+  return units.flatMap((unit) => { const wide = (long * unit.wide) / sum, n = unit.kind === "window" && wide > each * 1.7 ? Math.round(wide / (each * 1.2)) : 1; return Array.from({ length: unit.n * n }, () => ({ unit, wide: wide / n })); });
+};
 const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone, frame: Tone) => {
-  const { tall, units } = face.ground, all = units.flatMap((u) => Array.from({ length: u.n }, () => u)), g = at.ground, sum = all.reduce((n, u) => n + u.wide, 0), long = at.u1 - at.u0;
+  const { tall, units } = face.ground, g = at.ground, all = along(units, at.u1 - at.u0, face.each);
   if (tall <= 0) return;
   rect(s, f, at.u0, at.u1, g - 2.5, g, 0, dim(wall, DARK));
   if (!all.length) { rect(s, f, at.u0, at.u1, g, g + tall, 0, wall); return; }
   if (face.ground.sign) { const board = dyed(face.ground.sign, "boards"), top = g + Math.min(tall - 0.05, SHOP + 0.86); box(s, f, at.u0, at.u1, g + Math.min(SHOP, tall - 0.6) + 0.02, top, 0, 0.1, board); box(s, f, at.u0, at.u1, top - 0.1, top, 0, 0.24, board); }
   let u = at.u0;
-  all.forEach((unit, k) => {
-    const a = u, b = (u += (long * unit.wide) / sum), own = unit.tone ? dyed(unit.tone, "boards") : frame, side = Math.min(0.32, (b - a) * 0.12), stand = { ...at, room: at.rooms.find((r) => (a + b) / 2 >= r.from && (a + b) / 2 <= r.to)?.code ?? at.room + ((k * 5) % 4), seed: at.seed + k * 3.7 };
+  all.forEach(({ unit, wide: room }, k) => {
+    const a = u, b = (u += room), own = unit.tone ? dyed(unit.tone, "boards") : frame, side = Math.min(0.32, (b - a) * 0.12), stand = { ...at, room: at.rooms.find((r) => (a + b) / 2 >= r.from && (a + b) / 2 <= r.to)?.code ?? at.room + ((k * 5) % 4), seed: at.seed + k * 3.7 };
     if (unit.kind === "wall") { rect(s, f, a, b, g, g + tall, 0, wall); return; }
     if (unit.kind === "shop") { rect(s, f, a, a + side, g, g + tall, 0, wall); rect(s, f, b - side, b, g, g + tall, 0, wall); shop(s, f, unit, a + side, b - side, stand, tall, wall, own, face.ground.sign ? dyed(face.ground.sign, "boards") : null); return; }
     if (unit.kind === "window") {

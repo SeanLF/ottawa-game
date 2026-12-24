@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { flights, HANG } from "./escape.ts";
-import { holes, storeys } from "./front.ts";
+import { along, holes, storeys } from "./front.ts";
 import { init } from "@matthewjacobson/str8";
 import { house, roles, shutBy, signed } from "./house.ts";
 import { crown, outline } from "./opening.ts";
-import { filled, inset, outlines, type Ring, sideOf } from "./outline.ts";
+import { away, covered, filled, inset, outlines, type Ring, sideOf } from "./outline.ts";
 import { bonesOf } from "./ridge.ts";
 import told from "./rows.json" with { type: "json" };
 import { face, type Row, rows } from "./shape.ts";
@@ -139,4 +139,16 @@ test("a fire escape has a landing at each storey, flights that meet them, and no
     for (const [u] of [from, to]) assert.ok(u > landings[k].a && u < landings[k].z);
     if (k) assert.ok(Math.sign(to[0] - from[0]) !== Math.sign(stairs[k - 1].to[0] - stairs[k - 1].from[0]));
   });
+});
+
+test("a large house counts as near by its own walls, not by the block it belongs to", () => {
+  const ring = { from: 0, sides: [[[100, 0], [180, 0]], [[180, 0], [180, 30]], [[180, 30], [100, 30]], [[100, 30], [100, 0]]].map(([a, b]) => ({ a, b, foot: 0 })) } as unknown as Ring, box = covered([ring]);
+  assert.deepEqual(box, [100, 0, 180, 30]);
+  assert.deepEqual([away(box, 90, 10), away(box, 150, 20), away(box, 183, 34)], [10, 0, 5]);
+});
+
+test("a long ground floor has a row of windows, and its units still fill the front", () => {
+  const units = face.parse({ wall: { made: "brick", tone: "#884433" }, trim: "#ffffff", frame: "#ffffff", ground: { units: [{ kind: "window", wide: 3 }, { kind: "door" }] } }).ground.units, all = along(units, 16, 2.6);
+  assert.deepEqual(all.map(({ unit }) => unit.kind), ["window", "window", "window", "window", "door"]);
+  assert.ok(Math.abs(all.reduce((n, { wide }) => n + wide, 0) - 16) < 1e-9);
 });
