@@ -1,23 +1,7 @@
-import { writeFileSync } from "node:fs";
-import { NodeIO } from "@gltf-transform/core";
-import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { MeshoptEncoder } from "meshoptimizer";
-import { BoxGeometry, CircleGeometry, Color, CylinderGeometry, Euler, Matrix4, Quaternion, Vector3 } from "three";
-import { writer } from "./glb.mjs";
-import { holes, smears } from "./src/people/hull.ts";
-import { shellOf } from "./src/people/source.mjs";
-const [rides] = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder }), write = writer(io, true);
-const KIND = { plain: 0, sign: 32, glass: 64, inside: 80, turn: 96, paint: 128, chrome: 150, lamp: 191, brake: 255 }, PART = { still: 0, wheel: 1, steer: 2, leaf: 3, sign: 4, fold: 5 };
+import { CircleGeometry, CylinderGeometry, Vector3 } from "three";
+import { box, cast, heap, KIND, list, PART, put } from "./coachwork.mjs";
 const BLACK = "#0d0e10", RUBBER = "#131416", MASK = "#101215", GREY = "#4a4f54", WHITE = "#ffffff", STEEL = "#9aa0a5", RED = "#c20f0b", AMBER = "#ff8a10", FOLD = "#24272b";
 const HALF = [[1.235, 0.34], [1.272, 0.5], [1.275, 0.98], [1.275, 1.1], [1.275, 2.36], [1.268, 2.5], [1.235, 2.7], [1.13, 2.9], [0.93, 3.02], [0.5, 3.075], [0, 3.09]], TALL = 3.09, WIDE = 1.275, WHEEL = 0.485;
-const heap = () => {
-  const at = [], up = [], tone = [], part = [], index = [], rgb = new Color();
-  const point = (p, n, colour, kind, own = [0, 0, 0, 0]) => { rgb.set(colour); at.push(...p); up.push(...n); tone.push(Math.round(rgb.r * 255), Math.round(rgb.g * 255), Math.round(rgb.b * 255), kind); part.push(...own); return at.length / 3 - 1; };
-  const quad = (p, n, colour, kind, own) => { const o = p.map((q, k) => point(q, Array.isArray(n[0]) ? n[k] : n, colour, kind, own?.[k] && Array.isArray(own[0]) ? own[k] : own)); index.push(o[0], o[1], o[2], o[0], o[2], o[3]); };
-  const add = (g, colour, kind, m = new Matrix4(), own) => { const c = g.clone().applyMatrix4(m), P = c.attributes.position, N = c.attributes.normal, base = at.length / 3; for (let k = 0; k < P.count; k += 1) point([P.getX(k), P.getY(k), P.getZ(k)], [N.getX(k), N.getY(k), N.getZ(k)], colour, kind, own); for (let k = 0; k < (c.index?.count ?? P.count); k += 1) index.push(base + (c.index ? c.index.getX(k) : k)); };
-  return { at, up, tone, part, index, quad, add };
-};
-const put = (x, y, z, rx = 0, ry = 0, rz = 0, size = [1, 1, 1]) => new Matrix4().compose(new Vector3(x, y, z), new Quaternion().setFromEuler(new Euler(rx, ry, rz)), new Vector3(...size)), box = (x, y, z) => new BoxGeometry(x, y, z);
 const upTo = (x) => { const a = Math.abs(x); for (let k = HALF.length - 1; k > 0; k -= 1) if (a <= HALF[k - 1][0] + 1e-9 && HALF[k - 1][1] > 2.4) return HALF[k][1] + (HALF[k - 1][1] - HALF[k][1]) * (a - HALF[k][0]) / (HALF[k - 1][0] - HALF[k][0] || 1); return 2.36; };
 const lean = { nose: (x, y) => -0.34 * Math.abs(x / WIDE) ** 3.4 - 0.1 * Math.max(0, y - 1.1) - 0.34 * Math.max(0, (y - 2.55) / 0.54) ** 2.4 + 0.05 * Math.min(0, (y - 0.7)), tail: (x, y) => 0.13 * Math.abs(x / WIDE) ** 5 + 0.12 * Math.max(0, (y - 2.6) / 0.49) ** 2, flat: () => 0 };
 const slope = (f, x, y, s) => { const h = 1e-3, dx = (f(x + h, y) - f(x - h, y)) / (2 * h), dy = (f(x, y + h) - f(x, y - h)) / (2 * h), v = new Vector3(-dx * s, -dy * s, 1).multiplyScalar(s).normalize(); return v.toArray(); };
@@ -113,24 +97,17 @@ const SECTIONS = {
   "bendy-front": { front: 2.6, back: -7.05, axles: [0, -5.75], doors: [[1.42, 1.26], [-3.55, 1.34]], room: [2.1, -7.05], joint: "tail", build: (h, s, fine) => { nose(h, s.front, fine); wheel(h, 0, true, fine, false); wheel(h, -5.75, false, fine, true); roof(h, -2.3, 2.6); side(h, -0.2, 1.7); } },
   "bendy-rear": { front: -0.35, back: -8.5, axles: [-5.6], doors: [[-3.0, 1.34]], room: [0.2, -8.1], joint: "nose", open: true, build: (h, s, fine) => { tail(h, s.back, fine); wheel(h, -5.6, false, fine, true); fold(h, 0.35, -0.38, fine); roof(h, -6.7, 2.4); } },
 };
-const LIMIT = { holes: 0.001, shape: 0.025, ink: 0.025 }, worst = (views, but) => Math.max(...Object.entries(views).filter(([view]) => view !== but).map(([, v]) => v));
 const rows = [];
-let sound = true;
 for (const [id, s] of Object.entries(SECTIONS)) {
-  const made = {}, shells = {};
+  const made = {};
   for (const [level, fine] of [["near", true], ["far", false]]) {
     const h = heap(), first = s.open ? s.front - 0.15 : 0.7, panes = [...(s.open ? [] : [[2.08, 0.72]]), ...spread(first, s.back + (id === "bendy-front" ? 0.15 : 1.1), fine ? 1.42 : 2.8)], doors = s.doors;
     shell(h, { front: s.front, back: s.back, nose: s.open ? "flat" : "nose", tail: id === "bendy-front" ? "flat" : "tail", wheels: s.axles.map((z) => [z]), doors, panes }, fine);
     for (const [z, w] of doors) door(h, z, w, fine);
     s.build(h, s, fine);
-    made[level] = await write(`${rides}/${id}-${level}.glb`, new Float32Array(h.at), new Float32Array(h.up), { COLOR_0: ["VEC4", 4, Uint8Array, new Uint8Array(h.tone), true], _PART: ["VEC4", 4, Float32Array, new Float32Array(h.part), false] }, new Uint32Array(h.index));
-    shells[level] = await shellOf(`${rides}/${id}-${level}.glb`);
-    const own = shells[level], see = holes(own, own, 0.04), bad = worst(see, s.joint), shape = fine ? 0 : worst(holes(shells.near, own, 0.12), s.joint), ink = fine ? 0 : worst(smears(shells.near, own, 0.35), s.joint);
-    if (bad > LIMIT.holes || shape > LIMIT.shape || ink > LIMIT.ink) sound = false;
-    console.log(id, level, `holes ${(bad * 100).toFixed(2)}%`, `wrong shape ${(shape * 100).toFixed(2)}%`, `wrong colour ${(ink * 100).toFixed(2)}%`, bad > LIMIT.holes ? JSON.stringify(see) : "");
+    made[level] = await cast(id, level, h, s.joint);
   }
   rows.push({ id, front: s.front, rear: s.back, axles: s.axles, doors: s.doors.map(([z]) => z), room: s.room });
   console.log(id, made);
 }
-if (!sound) process.exit(1);
-writeFileSync(`${rides}/transit.json`, JSON.stringify(rows));
+list(rows);

@@ -59,7 +59,7 @@ const deck: z.ZodType<Deck> = z.object({
   name: text, dry: number, closed: flag.optional(), rings: z.array(z.array(segment)), v: z.array(number), t: z.array(z.int().min(0)),
   grid: z.object({ x: number, y: number, n: z.int(), z: z.array(number) }), roads: z.array(z.looseObject({ line: z.array(z.tuple([number, number, number])), wide: number, lanes: number, way: text })),
   truss: z.array(z.tuple([number, number, number, number, number, number])),
-  piers: z.array(z.tuple([number, number, number, number, number, number, number])).optional(),
+  piers: z.array(z.tuple([number, number, number, number, number, number, number, number.optional()])).optional(),
 }).refine((d) => d.t.length % 3 === 0 && d.t.every((k) => k < d.v.length / 4) && d.v.length % 4 === 0, "a triangle has a corner that does not exist");
 const plate = z.object({ outer: z.array(point), holes: z.array(z.array(point)) }), plates = z.array(plate), segments = z.array(segment);
 const indoor: z.ZodType<Plan> = z.looseObject({
@@ -84,7 +84,7 @@ const buses: z.ZodType<Raw> = z.looseObject({
 const live: z.ZodType<Answer> = z.looseObject({ now: number, cars: z.array(segment) });
 const section: z.ZodType<Section> = z.looseObject({ id: text, front: number, rear: number, axles: z.array(number).min(1), doors: z.array(number), room: point });
 const seats: z.ZodType<Seats> = z.looseObject({ rows: z.record(text, z.looseObject({ ride: point, stop: point })), stop: number, people: z.record(text, z.looseObject({ table: z.int().min(0), raise: z.record(text, number), heads: z.record(text, z.array(segment)), skull: z.object({ at: z.tuple([number, number, number]), size: z.tuple([number, number, number]) }) })) });
-const beyond: z.ZodType<Index> = z.looseObject({ ground: z.array(z.tuple([number, z.int().positive()])), photo: z.array(z.tuple([number, text])), canopy: z.tuple([number, text]), houses: z.int().min(0), sectors: z.array(z.tuple([number, number, number, number, number, number, z.int().min(0), z.int().min(0), z.array(z.int().min(0))])) }).refine((d) => d.sectors.every(([, , , , , , start, count]) => start + count <= d.houses), "a sector holds houses that do not exist");
+const beyond: z.ZodType<Index> = z.looseObject({ ground: z.array(z.tuple([number, z.int().positive()])), photo: z.array(z.tuple([number, text])), canopy: z.tuple([number, text]), ways: z.tuple([number, text]), houses: z.int().min(0), sectors: z.array(z.tuple([number, number, number, number, number, number, z.int().min(0), z.int().min(0), z.array(z.int().min(0))])) }).refine((d) => d.sectors.every(([, , , , , , start, count]) => start + count <= d.houses), "a sector holds houses that do not exist");
 const city = z.union([z.literal(0), z.literal(1), z.literal(2)]), maybe = number.optional(), thing = z.tuple([z.int().min(0), number, number, number, z.int().min(0), number.nullish(), maybe], text);
 const furniture: z.ZodType<Stock> = z.looseObject({
   pack: z.string().regex(/^furniture-[0-9a-f]{8}\.glb$/),

@@ -25,10 +25,9 @@ export const dress = <M extends THREE.Material>(material: M, flat: boolean, more
   };
   return material;
 };
-export const figure = async (id: string, bones: number, frames: number, floor: THREE.IUniform<number>) => {
-  const [map, table, { scene }] = await Promise.all([image(`/models/folk/${id}.webp`, true, 0, false) as Promise<THREE.Texture>, fetch(`/models/folk/${id}.bones`).then((r) => { if (!r.ok) throw new Error(`${id}.bones ${r.status}`); return r.arrayBuffer(); }), loader.loadAsync(`/models/folk/${id}-near.glb`)]);
-  const rows = new THREE.DataTexture(new Uint16Array(table), bones * 3, frames, THREE.RGBAFormat, THREE.HalfFloatType), one = { value: new THREE.Vector3(0, 1, 0) }, two = { value: new THREE.Vector3(0, 1, 0) }, mix = { value: 0 }, more = { uBones: { value: rows }, uOne: one, uTwo: two, uMix: mix, uFloor: floor };
-  rows.needsUpdate = true;
+const bodies = new Map<string, Promise<[map: THREE.Texture, shape: THREE.BufferGeometry]>>();
+const body = async (id: string): Promise<[THREE.Texture, THREE.BufferGeometry]> => {
+  const [map, { scene }] = await Promise.all([image(`/models/folk/${id}.webp`, true, 0, false) as Promise<THREE.Texture>, loader.loadAsync(`/models/folk/${id}-near.glb`)]);
   let shape: THREE.BufferGeometry | null = null;
   scene.traverse((o) => { if (o instanceof THREE.Mesh) shape ??= o.geometry; });
   const g = shape as THREE.BufferGeometry | null;
@@ -37,10 +36,18 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
   g.setAttribute("shares", g.getAttribute("skinWeight"));
   g.deleteAttribute("skinIndex");
   g.deleteAttribute("skinWeight");
-  const body = new THREE.Mesh(g, dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), false, more, true)), shade = new THREE.Mesh(g, dress(dark(), true, more, true)), whole = new THREE.Group();
-  body.receiveShadow = shade.receiveShadow = true;
-  body.frustumCulled = shade.frustumCulled = false;
-  whole.add(body, shade);
+  return [map, g];
+};
+export const figure = async (id: string, bones: number, frames: number, floor: THREE.IUniform<number>, poses = id) => {
+  const own = bodies.get(id) ?? body(id);
+  bodies.set(id, own);
+  const [[map, g], table] = await Promise.all([own, fetch(`/models/folk/${poses}.bones`).then((r) => { if (!r.ok) throw new Error(`${poses}.bones ${r.status}`); return r.arrayBuffer(); })]);
+  const rows = new THREE.DataTexture(new Uint16Array(table), bones * 3, frames, THREE.RGBAFormat, THREE.HalfFloatType), one = { value: new THREE.Vector3(0, 1, 0) }, two = { value: new THREE.Vector3(0, 1, 0) }, mix = { value: 0 }, more = { uBones: { value: rows }, uOne: one, uTwo: two, uMix: mix, uFloor: floor };
+  rows.needsUpdate = true;
+  const skinned = new THREE.Mesh(g, dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), false, more, true)), shade = new THREE.Mesh(g, dress(dark(), true, more, true)), whole = new THREE.Group();
+  skinned.receiveShadow = shade.receiveShadow = true;
+  skinned.frustumCulled = shade.frustumCulled = false;
+  whole.add(skinned, shade);
   return { whole, play: (a: Act, at: number, b: Act = a, bt = at, k = 0) => { one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; } };
 };
 export type Figure = Awaited<ReturnType<typeof figure>>;
