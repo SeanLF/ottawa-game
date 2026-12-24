@@ -27,6 +27,12 @@ export const aimer = (blocks: Map<string, Block>, land: Terrain, camera: THREE.P
     }
     return n && { t: best, n };
   };
+  const lean = (x: number, y: number): [number, number, number] => {
+    const here = roof(x, y), around = [[-0.5, 0], [0.5, 0], [0, -0.5], [0, 0.5]].map(([a, b]) => roof(x + a, y + b));
+    if (around.some((z) => Math.abs(z - here) > 0.7)) return [0, 1, 0];
+    const n = new THREE.Vector3(around[0] - around[1], 1, around[3] - around[2]).normalize();
+    return [n.x, n.y, n.z];
+  };
   const hit = (px: number, py: number): Hit | null => {
     const v = new THREE.Vector3((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2, 0.5).unproject(camera).sub(camera.position).normalize(), at = (t: number): [number, number, number] => [camera.position.x + v.x * t, -(camera.position.z + v.z * t), camera.position.y + v.y * t];
     const meets = (t: number) => {
@@ -43,7 +49,7 @@ export const aimer = (blocks: Map<string, Block>, land: Terrain, camera: THREE.P
     const [x, y, z] = at(was);
     if (what === "house") {
       const [ix, iy] = at(t + 0.3), h = height(ix, iy) ?? 0;
-      if (roof(x, y) > 0 && z - h >= roof(x, y) - 0.4) return { x, y, z, kind: "roof", normal: [0, 1, 0], far: was };
+      if (roof(x, y) > 0 && z - h >= roof(x, y) - 0.4) return { x, y, z, kind: "roof", normal: lean(x, y), far: was };
       const w = wall(camera.position, v, Math.max(0.2, was - 5), t + 6), n = w?.n ?? [-v.x, v.z], l = Math.hypot(...n) || 1, [wx, wy, wz] = at(w?.t ?? was);
       return { x: wx, y: wy, z: wz, kind: "wall", normal: [n[0] / l, 0, -n[1] / l], far: w?.t ?? was };
     }
