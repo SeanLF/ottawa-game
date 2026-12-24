@@ -20,12 +20,12 @@ export const wallOf = (sort: number): Edge[] => {
   return chain([[0, "level", -deep], [0, "top", -slab], [-lip, "top", -slab], [-lip, "top", 0], [wide[sort], "top", 0], [wide[sort], "top", -back]], [ASHLAR, SLAB, SLAB, SLAB, ASHLAR]);
 };
 export const treads = (drop: number): number[] => {
-  const { rise, low } = rules.steps, n = Math.max(1, Math.round((drop - low) / rise));
+  const { rise, low } = rules.steps, n = Math.max(1, Math.ceil((drop - low) / rise - 0.05));
   return Array.from({ length: n }, (_, k) => -(drop - low) * (k + 1) / n);
 };
 export const stepsOf = (drop: number): Edge[] => {
-  const { tread, deep } = rules.steps, points: Point[] = [[-rules.wall.lip, "top", 0]], kinds: number[] = [];
-  treads(drop).forEach((z, k) => { const off = -rules.wall.lip - k * tread; points.push([off, "top", z], [off - tread, "top", z]); kinds.push(MOSSY, MOSSY); });
+  const { tread, deep, step } = rules.steps, points: Point[] = [[-rules.wall.lip - step, "top", 0.004]], kinds: number[] = [];
+  treads(drop).forEach((z, k) => { const off = -rules.wall.lip - step - k * tread; points.push([off, "top", z], [off - tread, "top", z]); kinds.push(MOSSY, MOSSY); });
   points.push([points[points.length - 1][0], "level", -deep]);
   return chain(points, [...kinds, MOSSY]).reverse().map(({ a, b, kind }) => ({ a: b, b: a, kind }));
 };
@@ -42,15 +42,16 @@ const along = (nodes: Node[], s: number): Node => {
 };
 export const spotOn = (nodes: Node[], s: number, off: number): [x: number, y: number, node: Node] => { const n = along(nodes, s); return [n.x + n.ox * off, n.y + n.oy * off, n]; };
 export const taperOf = (nodes: Node[]) => taper(nodes, rules.reeds.taper);
+export interface Bench { off: number; z: number; foot: number; a: number; b: number }
+export const benches = (nodes: Node[]): Bench[] => {
+  const mid = nodes[nodes.length >> 1], down = treads(mid.top - mid.level), { tread, seat, seatLong, seatGap, step } = rules.steps, from = nodes[0].s, to = nodes[nodes.length - 1].s, out: Bench[] = [];
+  down.forEach((foot, k) => { if (k % 2 === 0) for (let a = from + 0.9 + k * 1.4; a + seatLong < to - 0.6; a += seatLong + seatGap) out.push({ off: -rules.wall.lip - step - k * tread + seat / 2 + 0.05, z: k ? down[k - 1] : 0, foot, a, b: a + seatLong }); });
+  return out;
+};
 const steps = (h: Heap, { nodes }: Run) => {
-  const mid = nodes[nodes.length >> 1], drop = mid.top - mid.level, { tread, seat, seatLong, seatGap } = rules.steps, from = nodes[0].s, to = nodes[nodes.length - 1].s;
-  sweep(h, nodes, stepsOf(drop), DREAM, 3);
-  [0, ...treads(drop).slice(0, -1)].forEach((z, k) => {
-    for (let s = from + 1 + k * 1.3; s + seatLong < to - 0.8; s += seatLong + seatGap) {
-      const off = -rules.wall.lip - k * tread + seat / 2 + 0.05, [ax, ay, a] = spotOn(nodes, s, off), [bx, by, b] = spotOn(nodes, s + seatLong, off);
-      beam(h, [ax, ay, a.top + z - 0.01], [bx, by, b.top + z - 0.01], seat, 0.1, BOARD, a.level, DREAM);
-    }
-  });
+  const mid = nodes[nodes.length >> 1], { sit, seat } = rules.steps;
+  sweep(h, nodes, stepsOf(mid.top - mid.level), DREAM, 3);
+  for (const { off, z, foot, a, b } of benches(nodes)) { const [ax, ay, p] = spotOn(nodes, a, off), [bx, by, q] = spotOn(nodes, b, off); beam(h, [ax, ay, p.top + z - 0.01], [bx, by, q.top + z - 0.01], seat, Math.max(0.1, sit - (z - foot)), BOARD, p.level - 9, DREAM); }
 };
 const deck = (h: Heap, { nodes }: Run) => {
   const { wide, high, thick, leg, post } = rules.deck, edges = chain([[0.2, "level", high - thick], [-wide, "level", high - thick], [-wide, "level", high], [0.2, "level", high]], [BOARD, BOARD, BOARD]), from = nodes[0].s, to = nodes[nodes.length - 1].s;

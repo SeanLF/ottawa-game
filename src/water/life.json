@@ -4,7 +4,7 @@
   "room": 24,
   "skating": 0.9,
   "swimming": [6, 9],
-  "skaters": { "every": 7, "most": 46, "pace": [2.2, 5.6], "size": [0.93, 1.05], "sway": 0.34, "edge": 3.2 },
+  "skaters": { "every": 7, "most": 46, "pace": [2.2, 5.6], "size": [0.93, 1.05], "sway": 0.3, "rightmost": 0.3889, "calm": 0.35, "edge": 3.2 },
   "boats": { "every": 55, "most": 9, "edge": 4.5, "months": [5, 10] },
   "kinds": [
     { "name": "canoe", "today": 3, "dream": 6, "pace": 1.1, "seats": [-1.35, 1.25], "deep": 0.10 },

@@ -3,9 +3,9 @@ import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { guests, plotOf, type Spot as Plant } from "../green/shrubs";
 import { hash } from "../green/common";
 import rules from "./garden.json" with { type: "json" };
-import { LAMP, MOSSY, OAK, PAD, PETAL } from "./kinds.ts";
+import { LAMP, OAK, PAD, PETAL, ROCK } from "./kinds.ts";
 import shoreRules from "./shore.json" with { type: "json" };
-import { bankAt, type Run, spotOn, taperOf, treads } from "./shore.ts";
+import { bankAt, benches, type Run, spotOn, taperOf } from "./shore.ts";
 import { beam, DREAM, face, type Heap, type Spot } from "./sweep.ts";
 
 export interface Place { does: "sit" | "swim" | "moor"; x: number; y: number; z: number; face: number }
@@ -41,7 +41,7 @@ const stone = (h: Heap, x: number, y: number, z: number, big: number, level: num
     h.at.push(x + a * cs - b * sn, z + c, -(y + a * sn + b * cs));
     n.set(n.x / long, n.y / flat, n.z).normalize();
     h.up.push(n.x * cs - n.z * sn, n.y, -(n.x * sn + n.z * cs));
-    h.look.push(a * 1.4 + 40, c * 1.4 + b, MOSSY, z + c - level);
+    h.look.push(a * 1.4 + 40, c * 1.4 + b, ROCK, z + c - level);
     h.tell.push(level, DREAM);
   }
   for (const k of corners) h.index.push(o + k);
@@ -69,11 +69,11 @@ export const plant = (group: THREE.Group, h: Heap, runs: Run[]) => {
 };
 export const places = (runs: Run[]): Place[] => runs.flatMap(({ kind, nodes }) => {
   if (nodes.length < 2 || (kind !== "steps" && kind !== "deck")) return [];
-  const from = nodes[0].s, to = nodes[nodes.length - 1].s, mid = nodes[nodes.length >> 1], { lip } = shoreRules.wall, { tread, seat } = shoreRules.steps, down = treads(mid.top - mid.level), out: Place[] = [];
-  if (kind === "steps") for (const [k, z] of down.entries()) for (let s = from + 1.6 + k * 1.3; s < to - 1.2; s += rules.sit.every) {
-    if (hash(s, k + nodes[0].x) > rules.sit.share || k + 1 > down.length) continue;
-    const [x, y, n] = spotOn(nodes, s + (hash(k, s) - 0.5) * 0.8, -lip - k * tread + seat / 2 + 0.02);
-    out.push({ does: "sit", x, y, z: n.top + z - 0.02, face: Math.atan2(-n.oy, -n.ox) + (hash(s, 2) - 0.5) * 0.5 });
+  const from = nodes[0].s, to = nodes[nodes.length - 1].s, out: Place[] = [];
+  if (kind === "steps") for (const [k, { off, foot, a, b }] of benches(nodes).entries()) for (let s = a + 0.5; s < b - 0.3; s += rules.sit.every) {
+    if (hash(s, k + nodes[0].x) > rules.sit.share) continue;
+    const [x, y, n] = spotOn(nodes, s + (hash(k, s) - 0.5) * 0.3, off + 0.02);
+    out.push({ does: "sit", x, y, z: n.top + foot, face: Math.atan2(-n.oy, -n.ox) + (hash(s, 2) - 0.5) * 0.5 });
   }
   const { every, from: near, to: far, deep } = rules.swim;
   for (let s = from + 1; s < to; s += every) for (const k of [0, 1]) { const off = near + (far - near) * hash(s + k, nodes[0].y) + k * 0.9, [x, y, n] = spotOn(nodes, s + k * 0.7, -off); out.push({ does: "swim", x, y, z: n.level - deep, face: Math.atan2(n.oy, n.ox) + (k ? Math.PI : 0) + (hash(s, k) - 0.5) }); }

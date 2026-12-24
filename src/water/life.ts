@@ -6,9 +6,10 @@ import { boat } from "./boats";
 import rules from "./life.json" with { type: "json" };
 import type { Place } from "./garden";
 import { settled } from "./settle";
+import { type Act, strideOf, swayAt } from "./stride";
 import { lane, onward, type Ride, STEP, type Stop, whereOn } from "./lane";
 
-interface Skater { ride: Ride; pace: number; beat: number; kind: number; size: number; act: number[] }
+interface Skater { ride: Ride; pace: number; kind: number; size: number; act: Act }
 interface Afloat { ride: Ride; what: number; pace: number; crew: { kind: number; act: number[] }[] }
 const chance = lots(4177), between = ([a, b]: number[]) => a + (b - a) * chance();
 export const openIce = (snow: number) => snow >= rules.skating;
@@ -27,16 +28,16 @@ export const life = async (scene: THREE.Scene, world: { snow: () => number; mont
   const gone = (at: { x: number; y: number } | null) => !at || Math.hypot(at.x - me.x, at.y - me.y) > rules.reach * 1.15;
   const place = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   const skate = (dt: number, now: number, open: boolean) => {
-    const { every, most, pace, size, sway, edge } = rules.skaters, want = open ? wanted(near.length * STEP, every, most) : 0;
+    const { every, most, pace, size, sway, edge, calm } = rules.skaters, want = open ? wanted(near.length * STEP, every, most) : 0;
     while (skaters.length > want) skaters.pop();
-    if (skaters.length < want) { const ride = start(); if (ride) { const kind = Math.floor(chance() * list.length), fast = between(pace); skaters.push({ ride: { ...ride, side: 0.12 + chance() * 0.8 }, pace: fast, beat: chance() * 6.28, kind, size: between(size), act: pose(kind, "walk", 0.42 + fast * 0.05) }); } }
+    if (skaters.length < want) { const ride = start(); if (ride) { const kind = Math.floor(chance() * list.length), fast = between(pace); skaters.push({ ride: { ...ride, side: 0.12 + chance() * 0.8 }, pace: fast, kind, size: between(size), act: strideOf(list[kind].acts, fast, chance() < calm, chance()) }); } }
     for (let k = skaters.length - 1; k >= 0; k -= 1) {
       const p = skaters[k];
       p.ride = onward(lane, p.ride, p.pace * dt);
       const at = whereOn(lane, p.ride, edge);
       if (!at || gone(at)) { skaters.splice(k, 1); continue; }
-      const swing = Math.sin(now * 2.1 + p.beat), nx = -Math.sin(at.face), ny = Math.cos(at.face);
-      folk.put(p.kind, at.x + nx * swing * sway, at.y + ny * swing * sway, at.z + 0.02, at.face + Math.cos(now * 2.1 + p.beat) * 0.22, p.size, p.act);
+      const { right, turn: veer } = swayAt(p.act, now), nx = Math.sin(at.face), ny = -Math.cos(at.face);
+      folk.put(p.kind, at.x + nx * right * sway, at.y + ny * right * sway, at.z + 0.02, at.face + veer * 0.18, p.size, p.act);
     }
   };
   const float = (dt: number, now: number, open: boolean) => {
