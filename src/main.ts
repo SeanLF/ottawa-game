@@ -16,7 +16,7 @@ import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
 import { listen } from "./news";
 import { forest } from "./plants";
-import { aimer } from "./player/aim";
+import { aimer, flooring } from "./player/aim";
 import { hands } from "./player/hands";
 import { player } from "./player/player";
 import { report } from "./report";
@@ -69,7 +69,7 @@ const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () =>
 mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (inDoors()) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
 const city = growth(blocks, { raise: (i, j) => raise(i, j, { scene, marks, kinds, height: land.height }), raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift });
 
-const { hit, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, (x, y, near) => { const h = land.height(x, y), d = deckAt(x, y); return d !== null && (h === null || Math.abs(d - near) < Math.abs(h - near)) ? d : h ?? near; });
+const { hit, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land));
 let aim: Hit | null = null;
 const pointer = hands(canvas, { stride: walker.stride, tap: (x, y) => {
   const room = walker.indoors(), h = room ? room.hit(x, y) : hit(x, y);
