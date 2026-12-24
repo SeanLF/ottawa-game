@@ -1,13 +1,15 @@
-import { Map as Chart, Marker, type MapLibreEvent } from "maplibre-gl";
+import { Map as Chart, Marker, setWorkerUrl, type MapLibreEvent } from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { World } from "../chrome";
 import { input } from "../controls";
 import { northOffset, toLngLat, toLocal } from "../frame";
 import { dress, quiet, styleUrl } from "./look";
-import { photoStreets } from "./photos";
 import { type Landmark, landmarks, type Plan, spotOn, viewOf } from "./places";
 import type { Travel } from "./travel";
 import { type MapSize, see, show } from "./view";
+
+setWorkerUrl(workerUrl);
 
 export const sized = "w-(--w) h-(--h) data-[map=small]:[--w:196px] data-[map=small]:[--h:132px] data-[map=near]:[--w:312px] data-[map=near]:[--h:220px] data-[map=large]:[--w:min(880px,var(--wide))] data-[map=large]:[--h:min(620px,calc(var(--tall)-60px-var(--foot)-var(--under)))] max-sm:data-[map=small]:[--w:124px] max-sm:data-[map=small]:[--h:104px] max-sm:data-[map=near]:[--w:200px] max-sm:data-[map=near]:[--h:160px]";
 const rank: Record<MapSize, number> = { small: 0, near: 1, large: 2 }, SHRINK = 240;
@@ -28,7 +30,7 @@ export const miniMap = (world: World, travel: Travel) => {
   const map = new Chart({ container: element, style: styleUrl, transformStyle: quiet, center: toLngLat(me.x, me.y), zoom: 14.8, minZoom: 11, maxZoom: 18, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
-  const mark = new Marker({ element: pin, rotationAlignment: "map", subpixelPositioning: true }).setLngLat(toLngLat(me.x, me.y)).addTo(map), photos = photoStreets(map, world.paints);
+  const mark = new Marker({ element: pin, rotationAlignment: "map", subpixelPositioning: true }).setLngLat(toLngLat(me.x, me.y)).addTo(map);
 
   let inside = false, dragging = false, shrink = 0, hover = 0, mode: "follow" | "hold" | "arrive" = "follow";
   const resize = (next: MapSize) => {
@@ -64,9 +66,9 @@ export const miniMap = (world: World, travel: Travel) => {
   };
   map.on("click", (e) => {
     if (see("map") === "small" && matchMedia("(hover: none)").matches) { resize("large"); return; }
-    const [x, y] = toLocal(e.lngLat.lng, e.lngLat.lat), side = toLocal(...map.unproject([e.point.x + 14, e.point.y]).toArray());
-    const reach = Math.hypot(side[0] - x, side[1] - y), named = map.getLayer("landmarks") && map.queryRenderedFeatures(e.point, { layers: ["landmarks"] })[0], mark = marks.find((m) => m.name === named?.properties.name);
-    visit(mark ? viewOf(world, mark) : spotOn(world, photos.near(x, y, reach) ?? { x, y }));
+    const [x, y] = toLocal(e.lngLat.lng, e.lngLat.lat);
+    const named = map.getLayer("landmarks") && map.queryRenderedFeatures(e.point, { layers: ["landmarks"] })[0], mark = marks.find((m) => m.name === named?.properties.name);
+    visit(mark ? viewOf(world, mark) : spotOn(world, { x, y }));
   });
 
   let ready = false, worn: boolean | null = null, px = me.x, py = me.y, pl = NaN;
@@ -85,10 +87,10 @@ export const miniMap = (world: World, travel: Travel) => {
   input.on("wider", () => map.zoomOut());
   input.on("choose", () => {
     const c = map.getCenter(), [x, y] = toLocal(c.lng, c.lat);
-    visit(spotOn(world, photos.near(x, y, 25) ?? { x, y }));
+    visit(spotOn(world, { x, y }));
   });
   const step = (dt: number) => {
-    const [ax, ay] = input.pan;
+    const [ax, ay] = input.stick("pan");
     if (ax || ay) { watch("hold"); map.panBy([ax * 620 * dt, -ay * 620 * dt], { animate: false }); }
     if (pl !== me.look) { pl = me.look; mark.setRotation(90 - (me.look + northOffset) * 180 / Math.PI); }
     const at = toLngLat(me.x, me.y);
@@ -98,7 +100,7 @@ export const miniMap = (world: World, travel: Travel) => {
     const c = map.getCenter(), p = map.project(at), q = map.project(c);
     if (Math.hypot(p.x - q.x, p.y - q.y) > 0.4) map.jumpTo({ center: at });
   };
-  const tick = () => { photos.draw(); colour(); };
+  const tick = () => { colour(); };
   return { map, element, step, tick, visit, home, toggle, enter, leave, close: () => { if (see("map") === "large") large(false); } };
 };
 export type MiniMap = ReturnType<typeof miniMap>;

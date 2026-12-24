@@ -1,9 +1,12 @@
 import { z } from "zod";
+import { me } from "./core";
+import flows from "./flow.json";
 import { seasons } from "./light";
 
+const shown = z.object({ trams: z.boolean(), buses: z.boolean(), cars: z.boolean(), bikes: z.boolean(), people: z.boolean() });
 export const shape = z.object({
   style: z.enum(["today", "solarpunk"]).default("today"), season: z.enum(seasons).default("summer"), hour: z.number().min(0).max(24).default(9.6),
-  layers: z.object({ trams: z.boolean(), cars: z.boolean(), bikes: z.boolean(), people: z.boolean() }).default({ trams: true, cars: true, bikes: true, people: true }),
+  layers: z.object({ today: shown, solarpunk: shown }).default({ today: { trams: false, buses: true, cars: true, bikes: true, people: true }, solarpunk: { trams: true, buses: false, cars: false, bikes: true, people: true } }),
   camera: z.enum(["eyes", "shoulder", "photo"]).default("eyes"), ride: z.enum(["walk", "bike", "board"]).default("walk"),
 });
 export type State = z.infer<typeof shape>;
@@ -24,4 +27,9 @@ export const world = {
     ears.forEach((f) => { f(state, old); });
   },
   on: (f: (now: State, old: State) => void) => { ears.add(f); return () => ears.delete(f); },
+};
+export const layers = () => state.layers[me.dream ? "solarpunk" : "today"];
+export const flow = (who: keyof typeof flows.hours): number => {
+  const row = flows.hours[who], h = state.hour % 24, k = Math.floor(h);
+  return (row[k] + (row[(k + 1) % 24] - row[k]) * (h - k)) / 100 * flows.seasons[who][state.season];
 };

@@ -1,14 +1,19 @@
 import { defineRegistry, useBoundProp } from "@json-render/react";
 import { cn } from "cn";
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { input } from "../controls";
 import { catalog, type How } from "./catalog";
-import { isPadKey, PadGlyph, Sf } from "./glyphs";
-import pad from "./pad.json";
+import { isPadKey } from "../controls/family.ts";
+import { PadGlyph, Sf, Slot } from "./glyphs";
+import pads from "./pads.json";
 import { Card } from "./ui/card";
+import { clock } from "./fields.ts";
 import { Kbd } from "./ui/kbd";
+import { Slider } from "./ui/slider";
+import { Switch } from "./ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { bind, useView } from "./view";
+import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
+import { bind, useFrame, useView } from "./view";
 
 const One = ({ kind, name }: How) => {
   if (kind === "key") return <Kbd>{name}</Kbd>;
@@ -23,8 +28,8 @@ const Row = ({ says, also, how }: { says: string; also: string | null; how: How[
 );
 
 interface Lead { d: string; x: number; y: number }
-const lit = Object.entries(pad.shapes).filter(([k]) => isPadKey(k));
 const Pad = ({ children }: { children: ReactNode }) => {
+  const family = useView("family"), pad = pads[family];
   const stage = useRef<HTMLDivElement>(null), photo = useRef<HTMLDivElement>(null), [size, setSize] = useState([1, 1]), [leads, setLeads] = useState<Lead[]>([]);
   useLayoutEffect(() => {
     const at = stage.current, picture = photo.current;
@@ -41,21 +46,15 @@ const Pad = ({ children }: { children: ReactNode }) => {
     const sized = new ResizeObserver(draw);
     sized.observe(at);
     return () => sized.disconnect();
-  }, []);
-  useEffect(() => {
-    const keys = [...stage.current?.querySelectorAll<HTMLElement | SVGElement>("[data-key]") ?? []];
-    let frame = 0;
-    const watch = () => { for (const e of keys) e.toggleAttribute("data-lit", isPadKey(e.dataset.key ?? "") && input.down.has(e.dataset.key as never)); frame = requestAnimationFrame(watch); };
-    watch();
-    return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [pad]);
+  useFrame(() => { for (const e of stage.current?.querySelectorAll<HTMLElement | SVGElement>("[data-key]") ?? []) { const k = e.dataset.key ?? ""; e.toggleAttribute("data-lit", isPadKey(k) && input.down.has(k)); } });
   return (
     <div ref={stage} className="relative grid grid-cols-[1fr_300px_1fr] items-center gap-x-5.5 max-sm:grid-cols-2 max-sm:items-start max-sm:gap-x-3.5">
       {children}
       <div ref={photo} className="relative col-start-2 row-start-2 max-sm:col-span-2 max-sm:col-start-1 max-sm:row-start-1 max-sm:mx-auto max-sm:mb-3.5 max-sm:w-55">
-        <img src="/pad/pad.webp" alt="" width={640} height={414} className="block h-auto w-full" />
+        <img src={`/pad/${family}.webp`} alt="" width={640} height={Math.round(640 * pad.high / pad.wide)} className="block h-auto w-full" />
         <svg viewBox={`0 0 ${pad.wide} ${pad.high}`} className="absolute inset-0 size-full" aria-hidden>
-          {lit.map(([k, points]) => <polygon key={k} data-key={k} points={points.join(" ")} className="fill-transparent data-lit:fill-[#4da0ffb3]" />)}
+          {Object.entries(pad.shapes).map(([k, points]) => <polygon key={k} data-key={k} points={points.join(" ")} className="fill-transparent data-lit:fill-[#4da0ffb3]" />)}
         </svg>
       </div>
       <svg viewBox={`0 0 ${size[0]} ${size[1]}`} className="pointer-events-none absolute inset-0 size-full overflow-visible stroke-[#8e8e93] stroke-1 max-sm:hidden" aria-hidden>
@@ -74,6 +73,10 @@ const Stats = ({ children }: { children: ReactNode }) => {
     </Card>
   );
 };
+const Field = ({ says, path, children }: { says: string; path: string; children: ReactNode }) => {
+  const row = useView("row"), pad = useView("device") === "pad", here = pad && row === path;
+  return <div role="group" aria-label={says} className={cn("-mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5", here && "bg-ring/12")}><span className="w-13 shrink-0">{says}</span><div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
+};
 export const { registry } = defineRegistry(catalog, {
   components: {
     Tabs: ({ props, bindings, children }) => {
@@ -85,12 +88,32 @@ export const { registry } = defineRegistry(catalog, {
         </Tabs>
       );
     },
-    Grid: ({ props, children }) => <div className={cn("grid gap-x-9", props.columns === 2 && "sm:grid-cols-2")}>{children}</div>,
+    Grid: ({ props, children }) => <div className={cn("grid", props.gap === "sm" ? "grid-cols-2 gap-x-6" : cn("gap-x-9", props.columns === 2 && "sm:grid-cols-2"))}>{children}</div>,
     Stack: ({ children }) => <ul>{children}</ul>,
     Row: ({ props }) => <Row {...props} />,
     Pad: ({ children }) => <Pad>{children}</Pad>,
     PadSide: ({ props, children }) => <div data-side={props.side} className={cn("grid content-center gap-3.5 max-sm:content-start max-sm:gap-1", place[props.side])}>{children}</div>,
     PadCard: ({ props, children }) => <ul data-dot={props.dot.join()}>{children}</ul>,
+    Field: ({ props, children }) => <Field {...props}>{children}</Field>,
+    ToggleGroup: ({ props, bindings }) => {
+      const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
+      return (
+        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className="flex w-full rounded-lg bg-muted p-0.5">
+          {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:bg-white! aria-pressed:text-foreground aria-pressed:shadow-lift touch:h-9">{o.label}</ToggleGroupItem>)}
+        </ToggleGroup>
+      );
+    },
+    Slider: ({ props, bindings }) => {
+      const [value, set] = useBoundProp<number>(props.value ?? undefined, bindings?.value), now = value ?? props.min ?? 0;
+      const [rise, fall] = props.day ?? [0, 0], span = (h: number) => `${h / (props.max ?? 100) * 100}%`, up = now >= rise && now <= fall;
+      return <><Slider aria-label={props.label ?? undefined} min={props.min ?? 0} max={props.max ?? 100} step={props.step ?? 1} value={[now]} onValueChange={(v) => set(Array.isArray(v) ? v[0] : v)} className="flex-1" {...(props.day ? { track: `linear-gradient(90deg, #59627a ${span(rise)}, #ffc94d ${span(rise)} ${span(fall)}, #59627a ${span(fall)})`, thumb: <Sf name={up ? "sun.max.fill" : "moon.fill"} className={cn("size-4", up ? "text-[#f59e0b]" : "text-[#59627a]")} /> } : {})} /><output className="w-9 shrink-0 text-right tabular-nums">{props.day ? clock(now) : now}</output></>;
+    },
+    Switch: ({ props, bindings }) => {
+      const [value, set] = useBoundProp<boolean>(props.checked ?? undefined, bindings?.checked);
+      return <Switch aria-label={props.label} checked={value ?? false} onCheckedChange={set} className="data-checked:bg-[#34c759]" />;
+    },
+    Lines: ({ children }) => <div className="text-center">{children}</div>,
+    Line: ({ props }) => <p className="text-[15px] leading-8 font-semibold text-balance transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0">{props.parts.map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</p>,
     Stats: ({ children }) => <Stats>{children}</Stats>,
     Frames: () => <canvas ref={bind("frames")} width={360} height={72} className="mb-1.5 h-9 w-59" />,
     Reading: ({ props }) => <div className="flex justify-between gap-1.5"><span className="text-[#aab4b0]">{props.says}</span><b className="font-medium" ref={bind(props.name)} /></div>,

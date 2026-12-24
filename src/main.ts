@@ -1,6 +1,7 @@
 // @ts-nocheck
 import * as THREE from "three";
-import { ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, REACH, still, sunWay, uni, fresh } from "./core";
+import { around, clearOf } from "./room";
+import { drain, lifts, ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, REACH, still, sunWay, uni, fresh } from "./core";
 import { bar, beam, finish, house, quad, roofMaterial, roofOf, shell, wallDepth, wallMaterial } from "./buildings";
 import { chrome } from "./chrome";
 import { cursor } from "./cursor";
@@ -13,6 +14,7 @@ import { water } from "./water";
 import { report } from "./report";
 import { begin, judge } from "./sharp";
 import { input } from "./controls";
+import { inside } from "./inside";
 import { fingers } from "./fingers";
 import { landing, beside, roomy } from "./landing";
 import { landmarks } from "./landmarks";
@@ -23,6 +25,7 @@ import { light, seasons } from "./light";
 import { AIM, uNight, uSeason } from "./season";
 import { snowfall } from "./snowfall";
 import { stats } from "./stats";
+import { traffic } from "./traffic";
 import { world } from "./world";
 import { showStreet, street as furnish } from "./street";
 
@@ -80,9 +83,9 @@ diffuseColor.rgb = mix(land, mix(vec3(0.035, 0.075, 0.075), vec3(0.05, 0.11, 0.1
 }, { air: tile.air, drive: { value: drive }, mask: { value: mask }, haveAir: tile.haveAir, corner: { value: new THREE.Vector2(tile.i * CELL, tile.j * CELL) } });
 
 const decks = [], SHARED = new Set(["wall", "roof", "beam", "masonry", "water", "lane", "deck", "line"]), LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
-fetch("/bridges").then((r) => r.json()).then((l) => { decks.push(...l.decks); const all = new THREE.Group(); l.decks.forEach((d) => { deck(all, d); }); for (const g of [...all.children]) gather(scene, g, SHARED); });
+fetch("/bridges").then((r) => r.json()).then((l) => { decks.push(...l.decks); const all = new THREE.Group(); l.decks.forEach((d) => { deck(all, d); }); for (const g of [...all.children]) { gather(scene, g, SHARED); if (g.children.length) scene.add(g); } });
 const [marks, kinds] = await Promise.all([landmarks(scene, renderer), fetch("/kinds").then((r) => r.json())]);
-const kept = new Set(), tiles = new Map();
+const tiles = new Map();
 const aerial = (tile, size) => {
   tile.fine = size;
   image(`/air/${tile.i}/${tile.j}`, true, size === 1024 ? 0 : size).then((t) => { const old = tile.air.value; if (tile.gone || tile.fine > size) { t.dispose(); t.image.close?.(); return; } tile.air.value = t; tile.haveAir.value = 1; if (old !== blank) old.dispose(); }, () => {});
@@ -90,34 +93,35 @@ const aerial = (tile, size) => {
 const plant = async (i, j) => {
   const d = await (await fetch(`/tile/${i}/${j}`)).json();
   const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, ground: floats(d.ground), levels: d.levels ? floats(d.levels) : null, signs: d.signs, sign: null, solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)), tops: Uint8Array.from(atob(d.tops), (c) => c.charCodeAt(0)), edges: floats(d.walls) };
-  const born = uni.uT.value + 0.05, W = floats(d.walls), R = floats(d.roofs), T = floats(d.trees), G = tile.ground, n = d.n, x0 = i * CELL, y0 = j * CELL;
+  const born = uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), R = floats(d.roofs), T = floats(d.trees), G = tile.ground, n = d.n, x0 = i * CELL, y0 = j * CELL;
   const mids = d.own.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
   const seed = (b) => Math.abs(d.own[b] * 0.61803) % 1 * 97;
   const tops = d.own.map(() => 0);
   for (let k = 0; k < W.length; k += 8) tops[W[k + 7]] = Math.max(tops[W[k + 7]], W[k + 5]);
   const kindOf = (b) => { const c = kinds[d.own[b]] ?? 0, h = tops[b]; return c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(d.own[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
-  const at = [], how = [], who = [], mid = [], normal = [], index = [];
+  const at = [], how = [], who = [], mid = [], foot = [], normal = [], index = [];
   for (let k = 0; k < W.length; k += 8) {
     if (marks.own.has(d.own[W[k + 7]])) continue;
-    const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), o = at.length / 3, mm = mids[b];
-    for (const [x, y, z, s] of [[ax, ay, z0 || -3, 0], [bx, by, z0 || -3, long], [bx, by, z1, long], [ax, ay, z1, 0]]) {
+    const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), o = at.length / 3, mm = mids[b], deep = Math.min(-3, F[k / 4] - 2);
+    for (const [x, y, z, s] of [[ax, ay, z0 || deep, 0], [bx, by, z0 || deep, long], [bx, by, z1, long], [ax, ay, z1, 0]]) {
       at.push(x, base, -y);
       how.push(s, long, z1, z);
-      who.push(seed(b), (kept.has(d.own[b]) ? 1 : 0) + kindOf(b) / 10, born, b);
+      who.push(seed(b), kindOf(b) / 10, born, b);
       mid.push(mm[0] / mm[2], mm[1] / mm[2]);
+      foot.push(z0 ? -99 : F[k / 4], F[k / 4 + 1]);
       normal.push((by - ay) / long, 0, (bx - ax) / long);
     }
     index.push(o, o + 1, o + 2, o, o + 2, o + 3);
   }
-  if (index.length) tile.group.add(tile.walls = mesh(at, index, { how: [how, 4], who: [who, 4], mid: [mid, 2], normal: [normal, 3] }, wallMaterial, wallDepth, true));
+  if (index.length) tile.group.add(tile.walls = mesh(at, index, { how: [how, 4], who: [who, 4], mid: [mid, 2], foot: [foot, 2], normal: [normal, 3] }, wallMaterial, wallDepth, true));
   const ra = [], rh = [], rw = [], rm = [], rn = [];
   for (let k = 0; k < R.length; k += 9) for (let q = 0; q < 3; q += 1) {
     const b = R[k + 8];
     if (marks.own.has(d.own[b])) continue;
     ra.push(R[k + q * 2], R[k + 7], -R[k + q * 2 + 1]);
     rh.push(0, 1, R[k + 6], R[k + 6]);
-    rw.push(seed(b), kept.has(d.own[b]) ? 1 : 0, born, b);
+    rw.push(seed(b), 0, born, b);
     rm.push(mids[b][0] / mids[b][2], mids[b][1] / mids[b][2]);
     rn.push(0, 1, 0);
   }
@@ -158,7 +162,7 @@ const plant = async (i, j) => {
     const list = [];
     for (let k = 0; k < W.length; k += 8) {
       const [ax, ay, bx, by, from, to, base, b] = W.subarray(k, k + 8);
-      if (marks.own.has(d.own[b]) || kept.has(d.own[b])) continue;
+      if (marks.own.has(d.own[b])) continue;
       list.push({ ax, ay, bx, by, from, to, base, ground: height((ax + bx) / 2, (ay + by) / 2) ?? base, seed: seed(b) });
     }
     return list;
@@ -190,9 +194,9 @@ const cost = (i, j) => {
   return far * (1.15 - 0.55 * (dx * Math.cos(me.look) + dy * Math.sin(me.look)) / far);
 };
 const grow = () => {
-  if (busy.size >= 5) return;
+  if (busy.size >= (tiles.size < 9 ? 9 : 5)) return;
   const hx = trip ? trip.x : me.x, hy = trip ? trip.y : me.y, here = [Math.floor(hx / CELL), Math.floor(hy / CELL)], edge = new Map();
-  if (!tiles.has(name(...here))) edge.set(name(...here), here);
+  for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) edge.set(name(here[0] + a, here[1] + b), [here[0] + a, here[1] + b]);
   for (const t of tiles.values()) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) edge.set(name(t.i + a, t.j + b), [t.i + a, t.j + b]);
   let best = null, least = REACH;
   for (const [key, c] of edge) {
@@ -208,35 +212,6 @@ const grow = () => {
   grow();
 };
 
-const paints = new Map();
-const photo = async (id) => {
-  const d = await (await fetch(`/ride/${id}`)).json();
-  const old = paints.get(id);
-  const F = floats(d.faces), W = 17, at = [], uv = [], index = [], map = await image(d.wall, true);
-  map.flipY = false;
-  map.needsUpdate = true;
-  for (let k = 0; k < F.length; k += W) {
-    const [ax, ay, bx, by, z0, , , u, v, w, h, , , , tall] = F.subarray(k, k + W);
-    if (u < 0) continue;
-    const l = Math.hypot(bx - ax, by - ay), nx = (by - ay) / l * 0.07, ny = -(bx - ax) / l * 0.07, o = at.length / 3;
-    for (const [x, y, z, s, r] of [[ax, ay, z0, 0, 1], [bx, by, z0, 1, 1], [bx, by, z0 + tall, 1, 0], [ax, ay, z0 + tall, 0, 0]]) { at.push(x + nx, z, -(y + ny)); uv.push(u + s * w, v + r * h); }
-    index.push(o, o + 1, o + 2, o, o + 2, o + 3);
-  }
-  const m = mesh(at, index, { uv: [uv, 2] }, new THREE.MeshBasicMaterial({ map, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: 0xf4f0ea }), null, false);
-  m.renderOrder = 2;
-  if (old) scene.remove(old);
-  m.userData.street = d.street;
-  paints.set(id, m);
-  scene.add(m);
-  for (const o of d.own ?? []) kept.add(o);
-  for (const t of tiles.values()) for (const g of [t.walls, t.roofs]) if (g) {
-    const a = g.geometry.attributes.who;
-    for (let k = 0; k < a.count; k += 1) if (kept.has(t.own[a.getW(k)])) a.setY(k, 1 + a.getY(k) % 1);
-    a.needsUpdate = true;
-    const h = t.held.find((q) => q.from === g);
-    if (h) redo(h);
-  }
-};
 const tileAt = (x, y) => tiles.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
 const height = (x, y) => {
   const t = tileAt(x, y);
@@ -262,7 +237,7 @@ fetch("/names").then((r) => r.json()).then((l) => { roads = l; });
 const clearSpot = (x, y) => landing(solid, x, y);
 const go = (x, y, land = true, more = {}) => {
   const d = Math.hypot(x - me.x, y - me.y), end = more.lift ?? (land ? 0 : me.lift), over = d < 900 ? above(me.x, me.y, x, y) : 90, hop = Math.max(d > 90 && me.lift < 40 ? Math.min(70, d * 0.12) : 0, over ? over + 5 - Math.min(me.lift, end) : 0);
-  trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: end, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: Math.max(0, hop), look0: me.look, tilt0: me.tilt, face: more.face ?? null };
+  trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: end, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: Math.max(0, hop), look0: me.look, tilt0: me.tilt, face: more.face ?? null, gate: more.gate ?? null };
 };
 const wallAt = (from, way, near, far) => {
   const mx = from.x + way.x * (near + far) / 2, my = -(from.z + way.z * (near + far) / 2), i = Math.floor(mx / CELL), j = Math.floor(my / CELL), vx = way.x, vy = -way.z, ox = from.x, oy = -from.z;
@@ -299,6 +274,16 @@ const hit = (px, py) => {
   return { x, y, z, kind: "ground", normal: [n.x, n.y, n.z], far: was };
 };
 const visit = (h) => {
+  const room = indoors();
+  if (room) {
+    let { x, y } = h;
+    if (h.kind === "wall") { x += h.normal[0] * 1.5; y -= h.normal[2] * 1.5; }
+    [x, y] = clearOf([room], x, y, h.z + (h.kind === "wall" ? 0 : 1.7), 0.5);
+    trip = { x0: me.x, y0: me.y, l0: 0, x, y, l1: 0, t: 0, long: Math.min(2.4, 0.35 + Math.hypot(x - me.x, y - me.y) * 0.09), arc: 0, look0: me.look, tilt0: me.tilt, face: h.kind === "wall" ? Math.atan2(h.y - y, h.x - x) : null, z0: eye, z1: h.kind === "ground" ? h.z : eye };
+    return;
+  }
+  const gate = h.kind === "wall" && me.lift < 40 ? mall?.porch(h.x, h.y) : null;
+  if (gate) return go(gate.at[0] + gate.out[0] * 1.8, gate.at[1] + gate.out[1] * 1.8, true, { face: Math.atan2(-gate.out[1], -gate.out[0]), gate });
   if (h.kind === "roof") return go(h.x, h.y, false, { lift: roofAt(h.x, h.y) + 0.3 });
   if (h.kind === "ground") return go(...beside(solid, h.x, h.y));
   const nx = h.normal[0], ny = -h.normal[2];
@@ -309,17 +294,27 @@ const visit = (h) => {
 };
 const walls = await faces(scene);
 const pin = cursor(scene, camera, (x, y, near) => { const h = height(x, y), d = deckAt(x, y); return d !== null && (h === null || Math.abs(d - near) < Math.abs(h - near)) ? d : h ?? near; });
-let crowd = null;
-folk(scene, { height, deck: deckAt, solid }).then((f) => { crowd = f; if (window.lab) window.lab.crowd = f; }).catch((e) => { console.warn("no people", String(e)); });
+let crowd = null, wheels = null, open = false, mall = null;
+const indoors = () => (me.indoors === null || me.indoors === undefined ? null : mall);
+const wayIn = () => inside(scene, renderer, camera).then((m) => { mall = m; if (indoors()) eye = m.walk.story(me.indoors).floor; if (window.lab) window.lab.mall = m; }).catch((e) => { console.warn("no way in", String(e)); me.indoors = null; });
+if (me.indoors !== null && me.indoors !== undefined) wayIn(); else setTimeout(wayIn, 2500);
+const settle = () => { if (tiles.size < 9 && performance.now() < 6000) { setTimeout(settle, 60); return; } open = true;
+  folk(scene, { height, deck: deckAt, solid }).then((f) => { crowd = f; if (window.lab) window.lab.crowd = f; }).catch((e) => { console.warn("no people", String(e)); });
+  setTimeout(() => {
+    traffic(scene, { height, deck: deckAt, people: () => crowd?.people ?? [] }).then((f) => { wheels = f; if (window.lab) window.lab.wheels = f; }).catch((e) => { console.warn("no traffic", String(e)); });
+  }, 500);
+};
+settle();
 let pointer = null, aim = null;
 const turn = () => { me.dream = me.dream ? 0 : 1; uni.uWave.value.set(me.x, me.y, 0, me.dream); };
 if (!me.dream) uni.uWave.value.w = 1, uni.uWave.value.z = 0;
 const hand = fingers();
 const stride = (k) => {
+  if (indoors()) { slide += k; return; }
   const x = me.x + Math.cos(me.look) * k, y = me.y + Math.sin(me.look) * k;
   if (tileAt(x, y) && (above(me.x, me.y, x, y) <= me.lift || roofAt(me.x, me.y) > me.lift)) { me.x = x; me.y = y; }
 };
-let press = null;
+let press = null, slide = 0;
 canvas.addEventListener("pointerdown", (e) => {
   canvas.setPointerCapture(e.pointerId);
   if (hand.down(e) === 1) press = { x: e.clientX, y: e.clientY, drag: false }; else if (press) press.drag = true;
@@ -334,26 +329,24 @@ canvas.addEventListener("pointermove", (e) => {
 });
 canvas.addEventListener("click", (e) => {
   if (press?.drag) return;
-  const h = hit(e.clientX, e.clientY);
-  if (h) { visit(h); aim = h; pin.press(); }
+  const room = indoors(), h = room ? room.hit(e.clientX, e.clientY) : hit(e.clientX, e.clientY);
+  if (h) { visit(h); aim = h; (room?.pin ?? pin).press(); }
 });
 canvas.addEventListener("pointerleave", () => { pointer = null; });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); const k = -Math.sign(e.deltaY) * Math.min(30, Math.abs(e.deltaY)) * 0.06 * (1 + me.lift / 12); stride(k); }, { passive: false });
 const save = () => { if (!still) sessionStorage.setItem("me", JSON.stringify(me)); };
 if (!still) {
-  const news = new EventSource("/news");
-  news.addEventListener("ride", (e) => photo(JSON.parse(e.data).name));
+  new EventSource("/news").addEventListener("fresh", () => location.reload());
   addEventListener("pagehide", save);
 }
 addEventListener("pagehide", () => { renderer.setAnimationLoop(null); for (const [k, t] of [...tiles]) drop(k, t); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); canvas.width = canvas.height = 1; });
-fetch("/rides").then((r) => r.json()).then((l) => l.forEach(photo));
 
-const ui = chrome({ me, still, tiles, busy, decks, paints, go, clearSpot, solid, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
-let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, eye = null, slow = 0, count = 0, clock = 0, awake = 0;
+const ui = chrome({ me, still, tiles, busy, decks, go, clearSpot, solid, turn, tour: () => trip, speed: () => speed, street: () => (indoors() ? mall.label(eye ?? 0) : street), roads: () => roads });
+let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, eye = null, slow = 0, count = 0, clock = 0, awake = 0, within = 0;
 let cast = "", nearby = 0, placed = false;
 let middle = [1e9, 1e9, 0], shaded = 0;
 const start = performance.now();
-const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, photos: paints.size, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
+const nerd = stats(renderer, () => ({ blocks: tiles.size, growing: busy.size, built, fronts: [...tiles.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (eye ?? 0) + me.lift, speed, scale: sharp }));
 if (still) Object.assign(window, { lab: { renderer, scene, tiles, camera, THREE, hit, me, solid, wallAt, trip: () => trip } });
 input.on("stats", nerd.cycle);
 const HOURS = [0, 3, 5, 6.5, 8, 9.6, 12, 15, 18, 20, 21, 22.5];
@@ -368,16 +361,19 @@ input.on("jump", () => {
   if (!hop && !trip) { hop = 0.001; leap = LEAP; }
 });
 const log = report(renderer, still);
+grow();
+lifts(renderer);
 renderer.setAnimationLoop((now) => {
   nerd.begin();
   log.begin();
-  const dt = Math.min(0.05, (now - before) / 1000), raw = now - before;
+  const dt = Math.min(0.05, (now - before) / 1000), raw = now - before, room = indoors();
   before = now;
   uni.uT.value = (now - start) / 1000;
+  drain(tiles.size < 20 ? 24 : 5);
   tick(uni.uT.value);
   shift(dt, now);
   weather(melt[0], innerHeight * sharp);
-  const { walk: [right, ahead], look: [lookX, lookY], up, hurry: push } = input.read(still), going = Math.min(1, Math.hypot(ahead, right));
+  let { walk: [right, ahead], look: [lookX, lookY], up, hurry: push } = input.read(still), going = Math.min(1, Math.hypot(ahead, right));
   const goal = going * (push ? (me.lift > 6 ? (boost > 2.5 ? 110 : 60) : 22) : 5 + Math.min(me.lift, 60) * 0.35);
   boost = push && going > 0.8 && me.lift > 6 ? boost + dt : 0;
   speed += (goal - speed) * Math.min(1, dt * (goal > speed ? 1.8 : 4));
@@ -388,10 +384,11 @@ renderer.setAnimationLoop((now) => {
   me.tilt = THREE.MathUtils.clamp(me.tilt + lookY * 1.3 * dt, -1.45, 1.45);
   if (hop && up > 0) { me.lift += hop; hop = 0; }
   if (hop) { hop = Math.max(0, hop + leap * dt); leap -= PULL * dt; }
-  me.lift = THREE.MathUtils.clamp(me.lift + up * (10 + me.lift * 0.5) * dt, 0, 260);
+  me.lift = room ? 0 : THREE.MathUtils.clamp(me.lift + up * (10 + me.lift * 0.5) * dt, 0, 260);
+  if (room && slide) { const k = Math.sign(slide) * Math.min(Math.abs(slide), 6 * dt); slide = Math.abs(slide) > 0.01 ? slide - k : 0; ahead += k / Math.max(pace, 0.001); }
   const c = Math.cos(me.look), s = Math.sin(me.look);
   const mx = (c * ahead + s * right) * pace, my = (s * ahead - c * right) * pace;
-  const free = (a, b) => !!tileAt(a, b) && (![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => roofAt(a + i, b + j) > me.lift) || roofAt(me.x, me.y) > me.lift);
+  const free = room ? (a, b) => room.ground(a, b, eye) !== null : (a, b) => !!tileAt(a, b) && (![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => roofAt(a + i, b + j) > me.lift) || roofAt(me.x, me.y) > me.lift);
   const ox = me.x, oy = me.y;
   if (free(me.x + mx, me.y)) me.x += mx;
   if (free(me.x, me.y + my)) me.y += my;
@@ -405,11 +402,20 @@ renderer.setAnimationLoop((now) => {
       me.y = trip.y0 + (trip.y - trip.y0) * e;
       me.lift = trip.l0 + (trip.l1 - trip.l0) * e + Math.sin(Math.PI * e) * trip.arc;
       if (trip.face !== null) { const left = Math.atan2(Math.sin(trip.face - trip.look0), Math.cos(trip.face - trip.look0)); me.look = trip.look0 + left * e; me.tilt = trip.tilt0 + (0.12 - trip.tilt0) * e; }
-      if (trip.t >= 1) trip = null;
+      if (trip.t >= 1) { const { gate } = trip; trip = null; if (gate && mall) eye = mall.enter(gate); }
     }
   }
-  let ground = height(me.x, me.y) ?? eye ?? 70;
-  const deck = deckAt(me.x, me.y);
+  if (eye !== null && !(trip && trip.t < 0.97) && !(me.indoors != null && !mall)) {
+    if (room) room.carry(dt, eye);
+    [me.x, me.y] = clearOf(room ? [room] : around(tiles, CELL, me.x, me.y), me.x, me.y, eye + 1.7 + me.lift, room ? 0.42 : 0.7);
+    const gate = mall?.door(me.x - ox, me.y - oy);
+    if (gate) { eye = room ? mall.leave(gate) : mall.enter(gate); trip = null; }
+    within = !room && !gate && me.lift < 3 && !trip && solid(me.x, me.y) && roofAt(me.x, me.y) > me.lift ? within + dt : 0;
+    if (within > 0.6) { within = 0; const [x, y] = clearSpot(me.x, me.y); go(x, y); }
+  }
+  const hall = indoors();
+  let ground = hall ? (trip?.z1 !== undefined ? trip.z0 + (trip.z1 - trip.z0) * trip.t : hall.ground(me.x, me.y, eye ?? hall.walk.story(me.indoors).floor) ?? eye) : height(me.x, me.y) ?? eye ?? 70;
+  const deck = hall ? null : deckAt(me.x, me.y);
   if (deck !== null && (eye === null || eye + me.lift > deck - 2.5)) ground = Math.max(ground, deck);
   eye = eye === null ? ground : eye + (ground - eye) * Math.min(1, dt * 9);
   const top = eye + 1.7 + me.lift + hop;
@@ -418,7 +424,8 @@ renderer.setAnimationLoop((now) => {
   uni.uMe.value.set(me.x, me.y, top);
   camera.updateMatrixWorld();
   log.part("move");
-  if (trip && aim) pin.show(dt, aim, Math.min(1, (1 - trip.t) * 3)); else { aim = null; const h = pointer && !trip && input.device() === "mouse" ? hit(...pointer) : null; pin.show(dt, h && h.far > 1.6 ? h : null); }
+  const mark1 = hall?.pin ?? pin;
+  if (trip && aim) mark1.show(dt, aim, Math.min(1, (1 - trip.t) * 3)); else { aim = null; const h = pointer && !trip && input.device() === "mouse" ? (hall ? hall.hit(...pointer) : hit(...pointer)) : null; mark1.show(dt, h && h.far > 1.6 ? h : null); }
   if (uni.uWave.value.z < 1e5) uni.uWave.value.z += dt * (me.dream || clock > 0.1 ? 55 + uni.uWave.value.z * 0.25 : 0);
   if (!me.dream && uni.uWave.value.w === 1) uni.uWave.value.z = 0;
   const size = 118 + me.lift, sc = sun.shadow.camera;
@@ -426,7 +433,7 @@ renderer.setAnimationLoop((now) => {
   const step = size * 2 / 3072 * Math.round(3072 / size / 2 * 14), [cx, cy] = [me.x, me.y].map((v, k) => (Math.abs(v - middle[k]) > 14 || Math.abs(middle[2] - step) > 0.01 ? Math.round(v / step) * step : middle[k]));
   middle = [cx, cy, step];
   sun.target.position.set(cx, Math.round(eye / 6) * 6, -cy);
-  const mark = `${sunWay.x.toFixed(3)} ${sunWay.y.toFixed(3)} ${melt[3].toFixed(1)} ${cx} ${cy} ${sc.right} ${tiles.size} ${paints.size} ${nearby}`;
+  const mark = `${sunWay.x.toFixed(3)} ${sunWay.y.toFixed(3)} ${melt[3].toFixed(1)} ${cx} ${cy} ${sc.right} ${tiles.size} ${nearby}`;
   if (now - shaded > 125 && (mark !== cast || (uni.uWave.value.z > 0 && uni.uWave.value.z < 900 && count % 5 === 0))) { cast = mark; shaded = now; renderer.shadowMap.needsUpdate = true; }
   sun.position.copy(sun.target.position).addScaledVector(sunWay, 260);
   if (camera.aspect !== innerWidth / innerHeight) {
@@ -439,7 +446,7 @@ renderer.setAnimationLoop((now) => {
     awake = now + 60;
     grow();
     marks.show();
-    if (!placed && tileAt(me.x, me.y)) { placed = true; if (me.lift < 3 && (fresh ? !roomy(solid, me.x, me.y) : solid(me.x, me.y))) [me.x, me.y] = clearSpot(me.x, me.y); }
+    if (!placed && tileAt(me.x, me.y)) { placed = true; if (me.indoors == null && me.lift < 3 && (fresh ? !roomy(solid, me.x, me.y) : solid(me.x, me.y))) [me.x, me.y] = clearSpot(me.x, me.y); }
     ui.tick();
     walls.show(me.x, me.y);
     const budget = { left: 1 };
@@ -450,11 +457,12 @@ renderer.setAnimationLoop((now) => {
       else { if (far < 170 && t.fine < 1024) aerial(t, 1024); const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2]; if (t.land.geometry.index !== fine) t.land.geometry.setIndex(fine); showPlants(t, far); showStreet(t, me.x, me.y); signs(t, me.x, me.y, walls.covers); showFronts(t, me.x, me.y, solid, budget); nearby += t.group.children.length; }
     }
   }
-  forest(scene, camera, [...tiles.values()].map((t) => t.grove), { x: cx, y: cy, r: size * 1.42 });
+  if (open && !hall) forest(scene, camera, [...tiles.values()].map((t) => t.grove), { x: cx, y: cy, r: size * 1.42 });
   log.part("city");
-  crowd?.step(Math.min(dt, 0.1));
+  mall?.step(Math.min(dt, 0.1), eye ?? 0);
+  if (!hall) { crowd?.step(Math.min(dt, 0.1)); wheels?.step(Math.min(dt, 0.1)); }
   log.part("people");
-  log.draw(() => { renderer.render(scene, camera); });
+  log.draw(() => { renderer.render(hall ? hall.scene : scene, camera); });
   log.part("draw");
   nerd.end();
   clock += dt;

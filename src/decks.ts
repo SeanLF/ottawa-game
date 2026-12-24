@@ -3,7 +3,7 @@ import { patch } from "./core";
 import { block, face, heap, raise, sheet } from "./masonry";
 
 interface Road { line: [number, number, number][]; wide: number; lanes: number; way: string }
-export interface Deck { name: string; dry: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[] }
+export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][] }
 const THICK = 1.15, top = patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", "varying float vRim; varying vec2 vAt; varying float vDream;", {
   color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.235, 0.23, 0.225) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
 vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.43, 0.42, 0.39) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.17), joint * 0.6);
@@ -27,7 +27,44 @@ export const deckAt = (x: number, y: number): number | null => {
   }
   return best;
 };
+const iron = new THREE.MeshStandardMaterial({ color: 0x6f7672, roughness: 0.75, metalness: 0.15 }), unit = new THREE.BoxGeometry(1, 1, 1);
+const steel = (panels: Deck["truss"]) => {
+  const bars: THREE.Matrix4[] = [], up = new THREE.Vector3(0, 0, 1);
+  const bar = (a: THREE.Vector3, b: THREE.Vector3, wide: number, tall = wide) => { const way = b.clone().sub(a), long = way.length(); if (long > 0.3) bars.push(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(up, way.normalize()), new THREE.Vector3(wide, tall, long))); };
+  const at = (k: number, side: 0 | 1, top: boolean) => { const p = panels[k]; return new THREE.Vector3(p[side * 2], top ? p[5] : p[4] + 0.2, -p[side * 2 + 1]); }, tall = (k: number) => panels[k][5] - panels[k][4] > 3.5;
+  for (let k = 0; k < panels.length; k += 1) {
+    for (const side of [0, 1] as const) {
+      if (tall(k)) bar(at(k, side, false), at(k, side, true), 0.38);
+      if (k + 1 === panels.length || !tall(k) && !tall(k + 1)) continue;
+      bar(tall(k) ? at(k, side, true) : at(k, side, false), tall(k + 1) ? at(k + 1, side, true) : at(k + 1, side, false), 0.6, 0.7);
+      bar(at(k, side, false), at(k + 1, side, false), 0.5, 0.6);
+      if (tall(k) && tall(k + 1)) bar(at(k, side, k % 2 === 0), at(k + 1, side, k % 2 === 1), 0.3);
+    }
+    if (tall(k)) { bar(at(k, 0, true), at(k, 1, true), 0.4); if (k + 1 < panels.length && tall(k + 1)) { bar(at(k, 0, true), at(k + 1, 1, true), 0.18); bar(at(k, 1, true), at(k + 1, 0, true), 0.18); } }
+  }
+  const m = new THREE.InstancedMesh(unit, iron, bars.length);
+  bars.forEach((b, k) => { m.setMatrixAt(k, b); });
+  m.castShadow = m.receiveShadow = true;
+  m.computeBoundingSphere();
+  return m;
+};
+const pane = new THREE.MeshStandardMaterial({ color: 0x7f97a3, roughness: 0.12, metalness: 0.35, side: THREE.DoubleSide }), lid = new THREE.MeshStandardMaterial({ color: 0x8a8d8c, roughness: 0.85, side: THREE.DoubleSide }), HALL = 3.7;
+const hall = (scene: THREE.Scene, d: Deck) => {
+  const group = new THREE.Group(), glass: number[] = [], solid: number[] = [], strip = (to: number[], a: number[], b: number[], from: number, up: number) => to.push(a[0], a[2] + from, -a[1], b[0], b[2] + from, -b[1], b[0], b[2] + up, -b[1], a[0], a[2] + from, -a[1], b[0], b[2] + up, -b[1], a[0], a[2] + up, -a[1]);
+  for (const r of d.rings) for (let k = 1; k < r.length; k += 1) { strip(solid, r[k - 1], r[k], -HALL, -HALL + 0.7); strip(glass, r[k - 1], r[k], -HALL + 0.7, -0.6); strip(solid, r[k - 1], r[k], -0.6, 0.1); }
+  for (const down of [0, HALL]) for (const o of d.t) solid.push(d.v[o * 4], d.v[o * 4 + 2] - down, -d.v[o * 4 + 1]);
+  for (const [list, material] of [[glass, pane], [solid, lid]] as const) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(list, 3));
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, material);
+    m.castShadow = m.receiveShadow = true;
+    group.add(m);
+  }
+  scene.add(group);
+};
 export const deck = (scene: THREE.Scene, d: Deck) => {
+  if (d.closed) { hall(scene, d); return; }
   const group = new THREE.Group(), walls = heap(), marks: number[] = [], order: number[] = [], kind = d.dry ? 1 : 0, ring = d.rings[0], xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]), road = d.roads.some((r) => r.lanes > 0);
   group.add(sheet(d.v, d.t, 4, "rim", top));
   const under = [...d.v];
@@ -78,6 +115,7 @@ export const deck = (scene: THREE.Scene, d: Deck) => {
     m.receiveShadow = true;
     group.add(m);
   }
+  if (d.truss.length) group.add(steel(d.truss));
   scene.add(group);
   all.push({ box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], rings: d.rings, grid: d.grid });
 };

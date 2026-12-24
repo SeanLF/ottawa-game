@@ -3,11 +3,14 @@ import { type Control, layered, mouse, touch } from "../controls";
 import { conflicts } from "../controls/resolve.ts";
 import { readings } from "../stats";
 import { catalog, type How } from "./catalog";
-import { cap, isPadKey } from "./glyphs";
-import pad from "./pad.json";
+import { type Family, isPadKey } from "../controls/family.ts";
+import { cap } from "./glyphs";
+import { end, open, partsOf, shut, steps } from "./guide.ts";
+import pads from "./pads.json";
 
 const low = (s: string) => s[0].toLowerCase() + s.slice(1);
-export const makeSpec = (finger: boolean) => {
+export const makeSpec = (finger: boolean, family: Family) => {
+  const pad = pads[family];
   const elements: Spec["elements"] = {};
   const put = (id: string, type: string, props: Record<string, unknown>, children: string[] = [], visible?: Spec["elements"][string]["visible"]) => { elements[id] = { type, props, children, ...(visible ? { visible } : {}) }; return id; };
   const base = layered().filter((c) => !c.hidden);
@@ -23,12 +26,12 @@ export const makeSpec = (finger: boolean) => {
   const rows = [...pointers, ...typed], half = finger ? rows.length : Math.ceil(rows.length / 2), stack = { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null };
   const columns = [rows.slice(0, half), rows.slice(half)].filter((c) => c.length).map((c, n) => put(`column ${n}`, "Stack", stack, c));
 
-  const groups = [...pad.groups, { side: "top", keys: ["Touchpad"], dot: [751, 120] }].flatMap(({ side, keys: all, dot }) => {
+  const groups = pad.groups.flatMap(({ side, keys: all, dot }) => {
     const cards = all.filter(isPadKey).flatMap((k) => {
       const says = base.filter((c) => c.gamepad.includes(k)).map((c) => c.says), map = gained.filter((c) => c.gamepad.includes(k)).map((c) => `Map: ${low(c.says)}`), [first, ...rest] = [...says, ...map];
       return first ? [put(`button ${k}`, "Row", { says: first, also: rest.join(". ") || null, how: [{ kind: "button", name: k }] })] : [];
     });
-    return cards.length ? [{ side: all[0] === "Touchpad" ? "top" : side === "left" || (side === "top" && dot[0] < pad.wide / 2) ? "left" : "right", dot, id: put(`card ${all[0]}`, "PadCard", { dot }, cards) }] : [];
+    return cards.length ? [{ side, dot, id: put(`card ${all[0]}`, "PadCard", { dot }, cards) }] : [];
   }).sort((a, b) => a.dot[1] - b.dot[1]);
   const sides = ["top", "left", "right"].map((side) => put(`side ${side}`, "PadSide", { side }, groups.filter((g) => g.side === side).map((g) => g.id)));
 
@@ -41,7 +44,17 @@ export const makeSpec = (finger: boolean) => {
     ...readings.map((r) => put(`reading ${r.name}`, "Reading", { says: r.says, name: r.name }, [], r.small ? undefined : { $state: "/stats", eq: "large" })),
   ], { $state: "/stats", neq: "off" });
 
+  const step = (rule: { eq: string } | { neq: string }) => ({ $state: "/step", ...rule }), panel = (rule: { eq: string } | { neq: string }) => ({ $state: "/sheet", ...rule });
+  const lines = [
+    ...steps.map((s) => ({ id: s.id, says: s.says, when: [step({ eq: s.id })], beside: true })),
+    { id: "open", says: open, when: [step({ eq: "world" }), panel({ eq: "world" })], beside: false },
+    { id: "shut", says: shut, when: [step({ neq: "world" }), step({ neq: "end" }), panel({ eq: "world" })], beside: false },
+    { id: "end", says: end, when: [step({ eq: "end" })], beside: false },
+  ];
+  const asked = lines.flatMap(({ id, says, when, beside }) => Object.entries(says).map(([who, line]) => put(`guide ${id} ${who}`, "Line", { parts: partsOf(line) }, [], [...when, { $state: "/device", eq: who }, ...(beside && who === "pad" ? [panel({ neq: "world" })] : [])])));
+  put("guide", "Lines", {}, asked);
+
   const told = catalog.validate({ root: "sheet", elements });
   if (!told.success) throw new Error(`the page does not fit the catalog: ${told.error?.message ?? "unknown"}`);
-  return (root: "sheet" | "stats"): Spec => ({ root, elements });
+  return (root: "sheet" | "stats" | "guide"): Spec => ({ root, elements });
 };

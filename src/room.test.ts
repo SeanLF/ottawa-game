@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { clearOf } from "./room.ts";
+
+const wall = (ax: number, ay: number, bx: number, by: number) => [ax, ay, bx, by, 0, 12, 70, 0];
+test("nobody ends up with their eye in a wall, corner or narrow gap", () => {
+  const house = { edges: new Float32Array([...wall(0, 0, 10, 0), ...wall(10, 0, 10, 8), ...wall(10, 8, 0, 8), ...wall(0, 8, 0, 0)]) };
+  for (const [x, y] of [[5, -0.1], [5, -0.69], [10.05, -0.05], [10.2, 4], [-0.3, 8.3]]) {
+    const [a, b] = clearOf([house], x, y, 71.7), far = Math.hypot(Math.max(0 - a, 0, a - 10), Math.max(0 - b, 0, b - 8));
+    assert.ok(far > 0.69, `${x},${y} ended ${far.toFixed(2)} m from the wall`);
+  }
+});
+test("flying over a roof is not blocked by the walls below", () => {
+  const house = { edges: new Float32Array(wall(0, 0, 10, 0)) };
+  assert.deepEqual(clearOf([house], 5, -0.1, 90), [5, -0.1]);
+});

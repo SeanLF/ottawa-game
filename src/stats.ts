@@ -2,7 +2,7 @@ import type { WebGLRenderer } from "three";
 import { StatsProfiler } from "stats-gl";
 import { live, say, see, show, type StatsSize } from "./chrome/view";
 
-export interface Facts { blocks: number; growing: number; built: number; photos: number; fronts: number; x: number; y: number; height: number; speed: number; scale: number }
+export interface Facts { blocks: number; growing: number; built: number; fronts: number; x: number; y: number; height: number; speed: number; scale: number }
 interface Now extends Facts { fps: number; cpu: number; worst: number; wide: number; high: number; triangles: number; calls: number; shapes: number; textures: number }
 const SIZES: StatsSize[] = ["off", "small", "large"], SPAN = 180, SLOW = 1000 / 30;
 const whole = new Intl.NumberFormat("en"), short = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
@@ -18,7 +18,6 @@ export const readings: { name: string; says: string; small?: true; of: (n: Now) 
   { name: "blocks", says: "Blocks", small: true, of: (n) => `${n.blocks}${n.growing ? ` (+${n.growing} growing)` : ""}` },
   { name: "built", says: "Last block took", of: (n) => `${Math.round(n.built)} ms` },
   { name: "fronts", says: "Detailed blocks", of: (n) => String(n.fronts) },
-  { name: "photos", says: "Photo streets", of: (n) => String(n.photos) },
   { name: "at", says: "Place", of: (n) => `${Math.round(n.x)}, ${Math.round(n.y)} at ${Math.round(n.height)} m` },
   { name: "speed", says: "Speed", of: (n) => `${Math.round(n.speed * 3.6)} km/h` },
 ];
