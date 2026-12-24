@@ -1,14 +1,15 @@
 // @ts-nocheck
 import * as THREE from "three";
 import { gather, release } from "../batch";
-import { bar, beam, finish, house, quad, roofMaterial, roofOf, shell, wallDepth, wallMaterial } from "../buildings";
-import { blank, CELL, floats, image, mesh, uni } from "../core";
+import { roofOf, wallDepth, wallMaterial } from "../buildings";
+import { blank, CELL, floats, image, me, mesh, uni } from "../core";
 import type { Held } from "../batch";
 import type { Grove } from "../green/trees";
 import { plants, showPlants } from "../plants";
 import type { Post } from "../room";
 import { signs } from "../signs";
 import { showFronts } from "../design/fronts";
+import { forgetRoofs, roofs } from "../design/roofs";
 import { showStreet, street as furnish } from "../street";
 import { water } from "../water";
 import { groundMaterial } from "./look";
@@ -27,7 +28,7 @@ export const aerial = (tile, size) => {
 const BULK = { 0: 0.22, 1: 0.55, 2: 0.4, 3: 0.35, 6: 1.6, 7: 0, 11: 0.55 };
 export const raise = async (i: number, j: number, { scene, marks, kinds, height }: { scene: THREE.Scene; marks: { own: { has: (id: number) => boolean } }; kinds: Record<string, number>; height: (x: number, y: number) => number | null }): Promise<Block> => {
   const d = await (await fetch(`/tile/${i}/${j}`)).json();
-  const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, ground: floats(d.ground), levels: d.levels ? floats(d.levels) : null, signs: d.signs, sign: null, solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)), tops: Uint8Array.from(atob(d.tops), (c) => c.charCodeAt(0)), edges: floats(d.walls) };
+  const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, ground: floats(d.ground), levels: d.levels ? floats(d.levels) : null, signs: d.signs, sign: null, solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)), tops: Uint8Array.from(atob(d.tops), (c) => c.charCodeAt(0)), get edges() { return (me.dream && tile.roof?.edges) || W; } };
   const born = uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), R = floats(d.roofs), T = floats(d.trees), G = tile.ground, n = d.n, x0 = i * CELL, y0 = j * CELL;
   const mids = d.own.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
@@ -61,24 +62,6 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, height 
     rn.push(0, 1, 0);
   }
   if (ra.length) tile.group.add(tile.roofs = mesh(ra, null, { how: [rh, 4], who: [rw, 4], mid: [rm, 2], normal: [rn, 3] }, roofOf(tile), wallDepth, true));
-  const K = floats(d.links ?? ""), ls = shell(), lr = shell(), lw = shell();
-  for (let k = 0; k < K.length; k += 9) {
-    const [ax, ay, bx, by, wide, base, z0, z1, sd] = K.subarray(k, k + 9), long = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / long, uy = (by - ay) / long, x = (ax + bx) / 2, y = (ay + by) / 2, who = [sd, 2, born, 0], mid = [x, y];
-    house(ls, lr, lw, { x, y, base: base + z0, ax: ux, ay: uy, long, deep: wide, tall: z1 - z0, seed: sd, born, gable: 1.6 + (sd % 7) / 5 });
-    for (const s of [-0.42, 0.42]) {
-      let last = null;
-      for (let q = 0; q <= 10; q += 1) {
-        const u = (q / 10 - 0.5) * long, z = base + z0 - 0.35 - 2.6 * Math.pow(Math.abs(q / 5 - 1), 2.4), now = [x + ux * u - uy * s * wide, z, -(y + uy * u + ux * s * wide)];
-        if (last) bar(lw, last, now, 0.36, 0.5, who, mid);
-        last = now;
-      }
-    }
-    const c = (u, v) => [x + ux * u - uy * v, base + z0 - 0.05, -(y + uy * u + ux * v)];
-    quad(lw, [c(-long / 2, -wide / 2), c(long / 2, -wide / 2), c(long / 2, wide / 2), c(-long / 2, wide / 2)], [[0, long, 0, 0], [long, long, 0, 0], [long, long, 0, 0], [0, long, 0, 0]], who, mid, [0, -1, 0]);
-  }
-  finish(tile.group, ls, wallMaterial, wallDepth);
-  finish(tile.group, lr, roofMaterial, wallDepth);
-  finish(tile.group, lw, beam, wallDepth);
   const ga = [], gi = [];
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) ga.push(x0 + x * 2, G[y * n + x], -(y0 + y * 2));
   for (let y = 0; y < n - 1; y += 1) for (let x = 0; x < n - 1; x += 1) { const o = y * n + x; gi.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
@@ -101,7 +84,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, height 
     for (let k = 0; k < W.length; k += 8) {
       const [ax, ay, bx, by, from, to, base, b] = W.subarray(k, k + 8);
       if (marks.own.has(d.own[b])) continue;
-      list.push({ ax, ay, bx, by, from, to, base, ground: height((ax + bx) / 2, (ay + by) / 2) ?? base, seed: seed(b) });
+      list.push({ at: k / 8, ax, ay, bx, by, from, to, base, ground: height((ax + bx) / 2, (ay + by) / 2) ?? base, seed: seed(b) });
     }
     return list;
   } };
@@ -110,6 +93,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, height 
   scene.add(tile.group);
   tile.maps = [maskMap, driveMap];
   aerial(tile, 512);
+  roofs(scene, tile, { walls: W, roofs: R, links: floats(d.links ?? "") }, seed, (id) => marks.own.has(id));
   return tile;
 };
 export const raze = (tile, scene) => {
@@ -118,6 +102,7 @@ export const raze = (tile, scene) => {
   if (tile.sign) { tile.group.remove(tile.sign); tile.sign.userData.done(); tile.sign = null; }
   tile.group.traverse((o) => { if (o.geometry && !o.isInstancedMesh && !tile.trees.includes(o)) o.geometry.dispose(); });
   tile.gone = true;
+  forgetRoofs(tile);
   for (const m of [tile.land, tile.roofs]) if (m) { m.material.dispose(); }
   for (const t of tile.maps) t.dispose();
   tile.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); });
