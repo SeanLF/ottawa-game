@@ -6,6 +6,7 @@ export const CELL = 128, HALF = 64, REACH = 760, FORGET = 1150;
 export const floats = (s) => new Float32Array(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer);
 export const ask = new URLSearchParams(location.search);
 const memo = JSON.parse(sessionStorage.getItem("me") ?? "null");
+export const fresh = !memo;
 export const me = memo ?? { x: 10.4, y: 7.8, look: -2.61, tilt: 0.1, lift: 0, dream: 0 };
 for (const k of ["x", "y", "look", "tilt", "lift", "dream"]) if (ask.has(k)) me[k] = Number(ask.get(k));
 export const still = ask.has("still");

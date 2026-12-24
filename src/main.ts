@@ -1,9 +1,10 @@
 // @ts-nocheck
 import * as THREE from "three";
-import { ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, REACH, still, sunWay, uni } from "./core";
+import { ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, REACH, still, sunWay, uni, fresh } from "./core";
 import { bar, beam, deckAt, decks, finish, house, quad, roofMaterial, roofOf, shell, span, wallDepth, wallMaterial } from "./buildings";
 import { chrome } from "./chrome";
 import { input } from "./controls";
+import { landing, beside, roomy } from "./landing";
 import { landmarks } from "./landmarks";
 import { showFronts } from "./design/fronts";
 import { plants, showPlants } from "./plants";
@@ -210,7 +211,7 @@ const roofAt = (x, y) => {
 const above = (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4) + 1; let most = 0; for (let k = 0; k <= n; k += 1) most = Math.max(most, roofAt(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n)); return most; };
 let trip = null, roads = [];
 fetch("/names").then((r) => r.json()).then((l) => { roads = l; });
-const clearSpot = (x, y) => { for (let r = 0; r < 40; r += 1) for (let a = 0; a < 6.28; a += r ? 1.2 / r : 7) { const p = x + Math.cos(a) * r, q = y + Math.sin(a) * r; if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => solid(p + i, q + j))) return [p, q]; } return [x, y]; };
+const clearSpot = (x, y) => landing(solid, x, y);
 const go = (x, y, land = true) => { const d = Math.hypot(x - me.x, y - me.y); trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: land ? 0 : me.lift, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: Math.max(0, (d < 900 ? above(me.x, me.y, x, y) : 90) && Math.max(d > 90 ? Math.min(70, d * 0.12) : 0, (d < 900 ? above(me.x, me.y, x, y) : 90) + 5) - Math.min(me.lift, land ? 0 : me.lift)) || (d > 90 && me.lift < 40 ? Math.min(70, d * 0.12) : 0) }; };
 const hit = (px, py) => {
   const v = new THREE.Vector3(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, 0.5).unproject(camera).sub(camera.position).normalize();
@@ -235,7 +236,7 @@ if (!me.dream) uni.uWave.value.w = 1, uni.uWave.value.z = 0;
 canvas.addEventListener("pointerdown", (e) => canvas.setPointerCapture(e.pointerId));
 let pulled = 0;
 canvas.addEventListener("pointerdown", () => { pulled = 0; });
-canvas.addEventListener("pointerup", (e) => { if (pulled < 5) { const h = hit(e.clientX, e.clientY); if (h) go(...clearSpot(h.x, h.y)); } });
+canvas.addEventListener("pointerup", (e) => { if (pulled < 5) { const h = hit(e.clientX, e.clientY); if (h) go(...beside(solid, h.x, h.y)); } });
 canvas.addEventListener("pointerleave", () => { ring.visible = false; });
 canvas.addEventListener("pointermove", (e) => {
   if (e.buttons) { pulled += Math.abs(e.movementX) + Math.abs(e.movementY); me.look += e.movementX * 0.003; me.tilt += e.movementY * 0.003; ring.visible = false; return; }
@@ -252,7 +253,7 @@ if (!still) {
 }
 fetch("/rides").then((r) => r.json()).then((l) => l.forEach(photo));
 
-const ui = chrome({ me, still, tiles, busy, decks, paints, go, clearSpot, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
+const ui = chrome({ me, still, tiles, busy, decks, paints, go, clearSpot, solid, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
 let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, eye = null, slow = 0, count = 0, clock = 0, awake = 0;
 let cast = "", nearby = 0, placed = false;
 const start = performance.now();
@@ -318,7 +319,7 @@ renderer.setAnimationLoop((now) => {
     awake = now + 60;
     grow();
     marks.show();
-    if (!placed && tileAt(me.x, me.y)) { placed = true; if (me.lift < 3 && solid(me.x, me.y)) [me.x, me.y] = clearSpot(me.x, me.y); }
+    if (!placed && tileAt(me.x, me.y)) { placed = true; if (me.lift < 3 && (fresh ? !roomy(solid, me.x, me.y) : solid(me.x, me.y))) [me.x, me.y] = clearSpot(me.x, me.y); }
     ui.tick();
     const budget = { left: 1 };
     nearby = 0;
