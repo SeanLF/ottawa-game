@@ -1,4 +1,5 @@
 import looks from "../parts/looks.json" with { type: "json" };
+import type { Board, Tint } from "../signboard.ts";
 import type { Face } from "./shape.ts";
 
 type Spot = readonly [u: number, v: number, d: number];
@@ -8,9 +9,9 @@ export interface Frame { ax: number; ay: number; dx: number; dy: number; base: n
 export interface Heap { at: number[]; up: number[]; tone: number[]; wall: number[]; index: number[] }
 /** `room` is what the glass shader wants: metres along, height over the floor, room code, seed. A code below 0 is a window upstairs, then height is its share from 0 to 1. */
 export interface Glass { at: number[]; up: number[]; room: number[]; index: number[] }
-export interface Sink { solid: Heap; glass: Glass }
+export interface Sink { solid: Heap; glass: Glass; /** Where names can stand. */ boards: Board[] }
 
-const steps = (looks as { steps?: number }).steps ?? 20, NAMES: Record<Face["wall"]["made"], string[]> = { brick: ["brick"], stone: ["granite"], block: ["concrete"], boards: ["boards", "concrete"], plaster: ["plaster", "concrete"], metal: ["metal"], concrete: ["concrete"] };
+const steps = (looks as { steps?: number }).steps ?? 20, NAMES: Record<Face["wall"]["made"], string[]> = { brick: ["brick"], stone: ["ashlar", "granite"], block: ["concrete"], boards: ["boards", "concrete"], plaster: ["plaster", "concrete"], metal: ["metal"], concrete: ["concrete"] };
 const look = (names: string[]) => { const k = names.map((n) => looks.looks.indexOf(n)).find((n) => n >= 0); if (k === undefined) throw new Error(`no such wall: ${names}`); return k / steps; };
 const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 /** Colour of a wall or a piece of trim, and what it is made of, as the wall shader reads it. */
@@ -19,10 +20,12 @@ export const dyed = (hex: string, made: Face["wall"]["made"] | "cloth"): Tone =>
   return [linear((n >> 16) / 255), linear(((n >> 8) & 255) / 255), linear((n & 255) / 255), look(made === "cloth" ? ["cloth"] : NAMES[made])];
 };
 export const dim = ([r, g, b, l]: Tone, by: number): Tone => [r * by, g * by, b * by, l];
-export const sink = (): Sink => ({ solid: { at: [], up: [], tone: [], wall: [], index: [] }, glass: { at: [], up: [], room: [], index: [] } });
+export const sink = (): Sink => ({ solid: { at: [], up: [], tone: [], wall: [], index: [] }, glass: { at: [], up: [], room: [], index: [] }, boards: [] });
 
 const place = (f: Frame, [u, v, d]: Spot) => [f.ax + f.dx * u + f.dy * d, f.base + v, -(f.ay + f.dy * u - f.dx * d)] as const;
 const aim = (f: Frame, [u, v, d]: Spot) => [f.dx * u + f.dy * d, v, -(f.dy * u - f.dx * d)] as const;
+/** Keeps the wall between u0 and u1, v0 and v1 for a name. */
+export const named = (s: Sink, f: Frame, u0: number, u1: number, v0: number, v1: number, out: number, tone: Tone | null) => { s.boards.push({ ax: f.ax + f.dx * u0, ay: f.ay + f.dy * u0, bx: f.ax + f.dx * u1, by: f.ay + f.dy * u1, low: f.base + v0, high: f.base + v1, out, tint: tone && ([tone[0], tone[1], tone[2]] as Tint) }); };
 const facing = (p: readonly Spot[]): Spot => {
   const [a, b, c] = p, x = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], y = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]], l = Math.hypot(n[0], n[1], n[2]) || 1;
   return [n[0] / l, n[1] / l, n[2] / l];

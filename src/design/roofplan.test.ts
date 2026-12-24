@@ -5,9 +5,11 @@ import { init } from "@matthewjacobson/str8";
 import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from "three";
 import { hash, low } from "./compose.ts";
 import { field, heightIn } from "./field.ts";
-import { gap, outlines, type Point, tidy, within } from "./polygon.ts";
+import { lid, PLANNER } from "./lid.ts";
+import { area, gap, outlines, type Point, tidy, within } from "./polygon.ts";
 import { type Ask, LOOK, plan, type Plan } from "./roofplan.ts";
 
+const refused = lid(PLANNER);
 await init();
 const floats = (s: string) => new Float32Array(Uint8Array.from(Buffer.from(s, "base64")).buffer);
 const told: { key: string; own: number[]; roofs: string; walls: string; links: string }[] = JSON.parse(readFileSync(new URL("./roof.sample.json", import.meta.url), "utf8"));
@@ -107,4 +109,10 @@ test("a ring that is offset again and again is planned in time", () => {
   const ring = [[0, 0], [0, -6.75], [4, -7], [4.977783203125, -14.577880859375], [8.523681640625, -14.197265625], [17.627197265625, -12.769287109375], [16.457763671875, -1.865478515625], [5.75, -0.75], [5.75, 0.60791015625], [5.534912109375, 0.5849609375], [4.6650390625, 8.72509765625], [5.75, 8.840087890625], [5.75, 9], [8.75, 9.25], [8.75, 13], [5.75, 15.25], [4.75, 19], [1, 19], [-2, 12], [-2, 2.2236328125], [-1.887939453125, 1.179931640625]] as Point[], from = performance.now();
   assert.ok(tidy([ring]).length > 0);
   assert.ok(performance.now() - from < 3000);
+});
+
+test("a ring that asks for a gigabyte is planned without it", () => {
+  const ring = [[0,0],[-11.75,0],[-12.75,-6.75],[-19.75,-10],[-17.75,-17.75],[-12.813,-17.75],[-7.0556,-14.3191],[-7.2641,-12.7031],[-9.285,-9.335],[-7.8124,-8.454],[-8,-7],[-6.75,-5.75],[-4.4671,-6.4524],[-3.385,-5.8051],[-2.663,-7.0076],[2.4893,-8.5929],[8.1137,-5.2445],[8.8488,-1.9779],[6.775,1.495],[10.0722,3.46],[10.25,4.25],[11.3981,4.25],[12.665,5.005],[13.1167,4.25],[14,4.25],[15.25,1.25],[19,1.25],[19.6438,6.2395],[17.7798,9.3483],[7.25,11],[4.25,9],[4.25,3.25]] as Point[], before = refused();
+  assert.ok(Math.abs(area(tidy([ring])[0]) - 369) < 1);
+  assert.ok(refused() > before, "str8 no longer asks for so much: the lid can go");
 });

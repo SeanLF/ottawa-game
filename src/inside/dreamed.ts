@@ -1,7 +1,7 @@
 import type { Plan, Room } from "./plan.ts";
 import table from "./places.json" with { type: "json" };
 
-interface Kit { group: string; goods: string[] }
+interface Kit { group: string; goods: string[]; once?: string[] }
 const kits = table.kits as Record<string, Kit>, places = table.places as [name: string, kit: string, least: number][], WIDE = 260;
 const LIKE: Record<string, string[]> = { food: ["kitchen", "cafe"], market: ["market", "cafe"], tech: ["workshop"], health: ["care"], beauty: ["care", "sewing"], sport: ["play", "lending"], home: ["reading", "making"], service: ["help", "lending"] };
 /** The same rooms in the winter garden: every room keeps its walls and gets another use. Large rooms choose first. */
@@ -15,7 +15,7 @@ export const dreamed = (plan: Plan): Plan => {
     left.splice(left.indexOf(one), 1);
     const [name, kit] = one;
     last = kit;
-    given.set(r, { ...r, name, kind: kit, group: kits[kit].group, goods: kits[kit].goods });
+    given.set(r, { ...r, name, kind: kit, group: kits[kit].group, goods: kits[kit].goods, ...(kits[kit].once && { once: kits[kit].once }) });
   }
   return { ...plan, stories: plan.stories.map((s) => ({ ...s, rooms: s.rooms.map((r) => given.get(r) ?? r) })) };
 };

@@ -1,4 +1,4 @@
-/** Buildings out of their mapped parts: node src/parts/make.mjs /full/path/grow. Reads grow/cache/parts/parts.json (grow/parts.py), writes grow/page/models/kit/parts-<file>-near.glb and -far.glb, and the rows of all of them to kit/parts.json. They do not stand in models/index.json, because the block builder and a page with older code read that one. */
+/** Buildings out of their mapped parts: node src/parts/make.mjs /full/path/grow. Reads grow/cache/parts/parts.json (grow/parts.py), writes grow/page/models/kit/parts<version>-<file>-near.glb and -far.glb, and the rows of all of them to kit/parts-<version>.json. They do not stand in models/index.json, because the block builder reads that one. A look can carry the number of its window kind ("storeys:3"). cities says where the model stands; without a city the row waits. Give looks.json a new version with every new look: a page with older code keeps its own list then. */
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { Document, Logger, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
@@ -6,11 +6,12 @@ import { meshopt, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
 import buildings from "./buildings.json" with { type: "json" };
 import table from "./looks.json" with { type: "json" };
+import { battlements, dormers, eaves, framed, lined, mast, panel, recess, traced } from "./extras.mjs";
 import { maman } from "./maman.mjs";
 import { roofsOf } from "./roofs.mjs";
 import { covers, edges, inside, normal, topAt, wallsOf } from "./shape.mjs";
 
-const [grow] = process.argv.slice(2), DEEP = -4, STEPS = 20, SPIDER = { name: "Maman", file: "maman", x: -34.93, y: 965.15, z: 65.1 };
+const [grow] = process.argv.slice(2), STEPS = table.steps, DORMER = { every: 4.4, wide: 1.5, high: 1.7, above: 8 }, CROWN = { every: 1.9, wide: 1.0, high: 0.75 }, SPIDER = { name: "Maman", file: "maman", x: -34.93, y: 965.15, z: 65.1 };
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
 const all = JSON.parse(readFileSync(`${grow}/cache/parts/parts.json`));
@@ -21,7 +22,7 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const sheet = (ox, oy) => {
   const heap = { solid: { at: [], up: [], wall: [], tone: [], index: [] }, glass: { at: [], up: [], wall: [], tone: [], index: [] } };
   const put = (kind, points, n, walls, look, tone) => {
-    const h = heap[kind], o = h.at.length / 3, c = tone ?? table.tones[look] ?? [1, 1, 1], id = kind === "glass" ? look : table.looks.indexOf(look);
+    const h = heap[kind], o = h.at.length / 3, [plain, sort = "0"] = String(look).split(":"), c = tone ?? table.tones[plain] ?? [1, 1, 1], id = kind === "glass" ? look : table.looks.indexOf(plain) + sort / 8;
     if (id < 0) throw new Error(`no look ${look}`);
     points.forEach(([x, y, z], k) => { h.at.push(x - ox, z, oy - y); h.up.push(n[0], n[2], -n[1]); h.wall.push(...walls[k]); h.tone.push(...c, id / STEPS); });
     for (let k = 2; k < points.length; k += 1) h.index.push(o, o + k - 1, o + k);
@@ -35,10 +36,10 @@ const sheet = (ox, oy) => {
       for (const { q } of same) put(kind, q, n, q.map((p) => [dot(p, along) - u0, dot(p, rise) - v0, wide, -tall]), look, tone);
     }
   };
-  const bar = (a, b, w, look, up = [0, 0, 1], tall = w) => {
+  const bar = (a, b, w, look, up = [0, 0, 1], tall = w, tone = undefined) => {
     const way = unit(b.map((v, k) => v - a[k])), side = unit(Math.abs(dot(way, up)) > 0.98 ? cross(way, [1, 0, 0]) : cross(way, up)), over = cross(side, way), long = Math.hypot(...b.map((v, k) => v - a[k])), ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => side.map((v, k) => (v * p * w + over[k] * q * tall) / 2));
-    ring.forEach((r, k) => { const s = ring[(k + 1) % 4], n = unit(r.map((v, q) => v + s[q])), at = (p, q) => p.map((v, e) => v + q[e]), points = [at(a, r), at(b, r), at(b, s), at(a, s)], [p, q, e] = points; const fine = dot(cross(q.map((v, i) => v - p[i]), e.map((v, i) => v - q[i])), n) > 0; put("solid", fine ? points : points.reverse(), n, points.map(() => [0, 0, 0, long]), look); });
-    for (const [p, s] of [[a, -1], [b, 1]]) { const q = ring.map((r) => p.map((v, k) => v + r[k])), n = way.map((v) => v * s); put("solid", dot(cross(q[1].map((v, k) => v - q[0][k]), q[2].map((v, k) => v - q[1][k])), n) > 0 ? q : q.reverse(), n, q.map(() => [0, 0, 0, long]), look); }
+    ring.forEach((r, k) => { const s = ring[(k + 1) % 4], n = unit(r.map((v, q) => v + s[q])), at = (p, q) => p.map((v, e) => v + q[e]), points = [at(a, r), at(b, r), at(b, s), at(a, s)], [p, q, e] = points; const fine = dot(cross(q.map((v, i) => v - p[i]), e.map((v, i) => v - q[i])), n) > 0; const flat = [[0, 0, w, long], [0, long, w, long], [w, long, w, long], [w, 0, w, long]]; put("solid", fine ? points : points.reverse(), n, fine ? flat : flat.reverse(), look, tone); });
+    for (const [p, s] of [[a, -1], [b, 1]]) { const q = ring.map((r) => p.map((v, k) => v + r[k])), n = way.map((v) => v * s); put("solid", dot(cross(q[1].map((v, k) => v - q[0][k]), q[2].map((v, k) => v - q[1][k])), n) > 0 ? q : q.reverse(), n, [[0, 0, w, 0.5], [w, 0, w, 0.5], [w, tall, w, 0.5], [0, tall, w, 0.5]], look, tone); }
   };
   const mesh = ({ at, up, index, look }, x, y) => {
     const h = heap.solid, o = h.at.length / 3, id = table.looks.indexOf(look);
@@ -48,7 +49,7 @@ const sheet = (ox, oy) => {
   return { heap, put, wall, roof, bar, mesh };
 };
 
-const colonnade = (s, part, row, parts) => {
+const colonnade = (s, part, row, DEEP) => {
   const { side: want, every, gap, out, wide, high, beams, floor, banners } = row, sides = part.ring.map((a, k) => { const b = part.ring[(k + 1) % part.ring.length], long = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, long, n: [(b[1] - a[1]) / long, (a[0] - b[0]) / long] }; }).filter(({ n }) => n[0] * want[0] + n[1] * want[1] > 0.95).sort((p, q) => q.long - p.long), { a, b, long, n } = sides[0], way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long], count = Math.round(long / every), step = long / count, at = (u, d, z) => [a[0] + way[0] * u + n[0] * d, a[1] + way[1] * u + n[1] * d, z];
   for (let k = 0; k <= count; k += 1) for (const e of [-gap / 2, gap / 2]) {
     const u = Math.min(long, Math.max(0, k * step + e));
@@ -63,8 +64,8 @@ const colonnade = (s, part, row, parts) => {
 };
 
 const build = async (row, detail) => {
-  const from = all.find((b) => b.own === row.own), own = row.parts ?? {}, tone = (look) => row.tones?.[look], flat = (p) => !p.shape || p.shape === "flat";
-  const parts = from.parts.map((q, k) => { const p = { ...q, ...own[k] }, m = middle(p.ring), size = sizeOf(p.ring), slab = !p.wall && !p.roof, cluster = Boolean(row.posts) && slab && size < row.posts.most && p.ring.length === 4 && flat(p), high = p.height === undefined ? Math.max(3.5, p.measured[1]) : flat(p) && !cluster && p.wall === "stone" && Math.abs(p.measured[1] - p.height) < 5 ? p.measured[1] : p.height; return { ...p, m, size, cluster, high, glass: p.wall === "glass" || (p.roof === "glass" && Boolean(p.min)) || cluster, box: [Math.min(...p.ring.map((q) => q[0])), Math.min(...p.ring.map((q) => q[1])), Math.max(...p.ring.map((q) => q[0])), Math.max(...p.ring.map((q) => q[1]))] }; });
+  const from = all.find((b) => b.own === row.own), own = row.parts ?? {}, DEEP = row.deep ?? -4, tone = (look) => row.tones?.[look.split(":")[0]], flat = (p) => !p.shape || p.shape === "flat";
+  const parts = [...from.parts, ...(row.more ?? []).map((p) => traced(framed(row.frame ?? 0, p)))].map((q, k) => { const p = { ...q, ...own[k] }, m = middle(p.ring), size = sizeOf(p.ring), slab = !p.wall && !p.roof, cluster = Boolean(row.posts) && slab && size < row.posts.most && p.ring.length === 4 && flat(p), high = p.height === undefined || (row.scan && k < from.parts.length && !own[k]?.height) ? Math.max(3.5, p.measured[1]) : flat(p) && !cluster && p.wall === "stone" && Math.abs(p.measured[1] - p.height) < 5 ? p.measured[1] : p.height; return { ...p, m, size, cluster, high, glass: p.wall === "glass" || (p.roof === "glass" && Boolean(p.min)) || cluster, box: [Math.min(...p.ring.map((q) => q[0])), Math.min(...p.ring.map((q) => q[1])), Math.max(...p.ring.map((q) => q[0])), Math.max(...p.ring.map((q) => q[1]))] }; });
   const roofs = await roofsOf(`${grow}/cache/parts/osm2world-core-web.mjs`, parts), box = [0, 1, 2, 3].map((k) => (k < 2 ? Math.min : Math.max)(...parts.map((p) => p.box[k]))), ox = (box[0] + box[2]) / 2, oy = (box[1] + box[3]) / 2, s = sheet(ox, oy), bars = new Set();
   parts.forEach((p, k) => { p.roof3 = p.roof; p.roof = roofs[k]; });
   for (const p of parts) if (p.cluster) p.open = p.ring.some(([x, y], q) => { const [u, v] = p.ring[(q + 1) % 4], mx = (x + u) / 2, my = (y + v) / 2, long = Math.hypot(mx - p.m[0], my - p.m[1]), ex = mx + ((mx - p.m[0]) / long) * 0.4, ey = my + ((my - p.m[1]) / long) * 0.4; return !parts.some((o) => o !== p && o.glass && covers(o, ex, ey)); });
@@ -78,8 +79,10 @@ const build = async (row, detail) => {
       if (p.open) return;
     }
     for (const w of wallsOf(bodies, bodies.indexOf(p), DEEP)) {
-      if (!p.glass) { const wing = (row.windows ?? []).some((q) => near(p, q) && (!q.north || w.n[1] > 0.3)); s.wall("solid", w, wing ? "windowed" : stone, tone(wing ? "windowed" : stone)); continue; }
-      const line = floor ?? (p.min ? -99 : 0.35);
+      if (detail && p.edge) for (const e of p.edge) lined(s, w, e, tone(e.look));
+      if (p.band && !p.glass) { recess(s, w, p.band, { wall: stone, tone: tone(stone), detail }); continue; }
+      if (!p.glass) { const wing = (row.windows ?? []).some((q) => near(p, q) && (!q.north || w.n[1] > 0.3)); s.wall("solid", w, wing ? "windowed" : stone, tone(wing ? "windowed" : stone)); if (detail && (p.crown ?? row.crown) && flat(p)) battlements(s, w, { ...CROWN, ...row.crown }, row.trim ?? stone, tone(row.trim ?? stone)); continue; }
+      const line = floor ?? p.decks?.[0] ?? (p.min ? -99 : 0.35);
       if (Math.min(...w.down) < line) s.wall("solid", { ...w, a: [w.a[0], w.a[1], line], b: [w.b[0], w.b[1], line], down: w.down.map((v) => Math.min(v, line)) }, row.plain, tone(row.plain));
       const up = { ...w, down: w.down.map((v) => Math.max(v, line)) };
       if (Math.max(up.a[2] - up.down[0], up.b[2] - up.down[1]) < 0.05) continue;
@@ -89,7 +92,8 @@ const build = async (row, detail) => {
       if (Math.min(...up.down) > line) steel([up.a[0], up.a[1], up.down[0]], [up.b[0], up.b[1], up.down[1]]);
     }
     const clear = p.roof3 === "glass" || (p.glass && !p.roof3), { rim, creases } = edges(p.roof);
-    if (clear) { s.roof("glass", p.roof, 2); for (const e of [...rim, ...creases]) steel(e.a, e.b); } else { const over = table.roofs[p.roof3] ?? row.cover ?? "flat"; s.roof("solid", p.roof, over, tone(over)); }
+    if (clear) { s.roof("glass", p.roof, 2); for (const e of [...rim, ...creases]) steel(e.a, e.b); } else { const over = table.roofs[p.roof3] ?? row.cover ?? "flat"; s.roof("solid", p.roof, over, tone(over)); if (detail && (row.dormers ?? p.dormers) && !p.min && over !== "flat") for (const e of eaves(bodies, p, 3.4, DORMER.above)) dormers(s, e, { ...DORMER, ...row.dormers }, { wall: stone, roof: over }, { wall: tone(stone), roof: tone(over) }); }
+    for (const z of p.decks ?? []) s.roof("solid", p.roof.map((t) => t.map(([x, y]) => [x, y, z])), "floor", tone("floor"));
     if (floor !== null) s.put("solid", p.ring.map(([x, y]) => [x, y, floor]), [0, 0, 1], p.ring.map(([x, y]) => [x, y, 0, 0]), "floor");
   });
   for (const p of parts) if (p.cluster && inHall(p)) s.put("solid", p.ring.map(([x, y]) => [x, y, row.hall.floor]), [0, 0, 1], p.ring.map(([x, y]) => [x, y, 0, 0]), "floor");
@@ -105,8 +109,11 @@ const build = async (row, detail) => {
       left -= long;
     });
   }
-  if (row.ramp) colonnade(s, parts.find((p) => near(p, row.ramp)), row.ramp, parts);
-  return { heap: s.heap, mark: { name: row.name, file: `kit/parts-${row.file}`, x: +ox.toFixed(2), y: +oy.toFixed(2), z: +(from.base + (row.lift ?? 0)).toFixed(2), turn: 0, own: [row.own], r: +(Math.max(box[2] - box[0], box[3] - box[1]) / 2).toFixed(1), mx: +ox.toFixed(1), my: +oy.toFixed(1), levels: ["near", "far"] } };
+  for (const p of row.panels ?? []) panel(s, framed(row.frame ?? 0, p));
+  for (const p of row.pillars ?? []) { const { at: [x, y], from, to, wide, tone: c } = framed(row.frame ?? 0, p); s.bar([x, y, from], [x, y, to], wide, "steel", [1, 0, 0], wide, c); }
+  if (row.mast) mast(s, framed(row.frame ?? 0, row.mast));
+  if (row.ramp) colonnade(s, parts.find((p) => near(p, row.ramp)), row.ramp, DEEP);
+  return { heap: s.heap, mark: { name: row.name, file: `kit/parts${table.version}-${row.file}`, x: +ox.toFixed(2), y: +oy.toFixed(2), z: +(from.base + (row.lift ?? 0)).toFixed(2), turn: 0, own: [row.own], r: +(Math.max(box[2] - box[0], box[3] - box[1]) / 2).toFixed(1), mx: +ox.toFixed(1), my: +oy.toFixed(1), levels: ["near", "far"], cities: row.cities } };
 };
 const save = async (path, heap) => {
   const doc = new Document().setLogger(new Logger(Logger.Verbosity.ERROR)), buffer = doc.createBuffer(), scene = doc.createScene();
@@ -125,10 +132,10 @@ const save = async (path, heap) => {
 };
 const rows = [];
 for (const { name, file, x, y, z } of [SPIDER]) {
-  for (const tag of ["near", "far"]) { const s = sheet(x, y); for (const part of maman(tag === "near")) s.mesh(part, x, y); console.error(name, tag, await save(`${grow}/page/models/kit/parts-${file}-${tag}.glb`, s.heap)); }
-  rows.push({ name, file: `kit/parts-${file}`, x, y, z, turn: 0, own: [], r: 5, mx: x, my: y, clear: 6, levels: ["near", "far"] });
+  for (const tag of ["near", "far"]) { const s = sheet(x, y); for (const part of maman(tag === "near")) s.mesh(part, x, y); console.error(name, tag, await save(`${grow}/page/models/kit/parts${table.version}-${file}-${tag}.glb`, s.heap)); }
+  rows.push({ name, file: `kit/parts${table.version}-${file}`, x, y, z, turn: 0, own: [], r: 5, mx: x, my: y, clear: 6, levels: ["near", "far"] });
 }
-for (const row of buildings) {
-  for (const tag of ["near", "far"]) { const { heap, mark } = await build(row, tag === "near"); console.error(row.name, tag, await save(`${grow}/page/models/kit/parts-${row.file}-${tag}.glb`, heap)); if (tag === "near") rows.push(mark); }
+for (const row of buildings.filter((b) => b.cities.length)) {
+  for (const tag of ["near", "far"]) { const { heap, mark } = await build(row, tag === "near"); console.error(row.name, tag, await save(`${grow}/page/models/kit/parts${table.version}-${row.file}-${tag}.glb`, heap)); if (tag === "near") rows.push(mark); }
 }
-writeFileSync(`${grow}/page/models/kit/parts.json`, `${JSON.stringify(rows)}\n`);
+writeFileSync(`${grow}/page/models/kit/parts-${table.version}.json`, `${JSON.stringify(rows)}\n`);

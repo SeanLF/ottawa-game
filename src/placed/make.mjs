@@ -1,3 +1,4 @@
+/** Small models for the streets out of models.json: node src/placed/make.mjs .work/splat/source/build/unreal .work/splat/grow/page/models/kit [name ...], both as full paths. A changed model gets a new name, because open pages read the old file. */
 import { mkdirSync, readFileSync, statSync } from "node:fs";
 import { Document, Logger, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
