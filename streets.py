@@ -175,7 +175,7 @@ def kerbs(spines,edges,walks,houses,shops):
         for side in(0,1):
             v=k[side]; ok=~np.isnan(v)
             if not ok.any(): v[:]=p["sections"][0]["kerb"][side]; ok[:]=True
-            v=np.interp(p["s"],p["s"][ok],v[ok]); v=eased(v,p["free"][side]); w=wall[side][a:b]; d=hit[side][a:b]; v=np.where(p["free"][side],v,np.minimum(v,capped(np.where(np.isfinite(d)&(d>np.maximum(1.6,.55*v)),d,20.),9,2.))); p.setdefault("kerb",[]).append(np.minimum(v,capped(np.where(np.isfinite(w)&(w>2.),np.maximum(w-.9,1.4),20.)))); p["plaza"]=inside[a:b]
+            v=np.interp(p["s"],p["s"][ok],v[ok]); v=eased(v,p["free"][side]); w=wall[side][a:b]; d=hit[side][a:b]; v=np.where(p["free"][side],v,np.minimum(v,capped(np.where(np.isfinite(d)&(d>np.maximum(1.6,.55*v)),d,20.),9,2.))); p.setdefault("kerb",[]).append(np.minimum(v,capped(np.where(np.isfinite(w)&(w>2.),np.maximum(w-np.where(np.isfinite(shop[side][a:b])&~p["free"][side],2.1,.9),1.4),20.)))); p["plaza"]=inside[a:b]
         p["front"]=[np.full(b-a,np.nan)]*2 if edges[p["run"][0][0]]["class"]=="service" else fronted(p,a,[w[a:b] for w in shop],grass,keep,some,offs)
 def eased(v,fixed,turns=6):
     soft=v

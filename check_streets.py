@@ -94,7 +94,7 @@ def report(C,N,new,name):
     print("block",round(float(np.mean(C.size))/1000,1),"kB,",round(float(np.median(C.ms))),"ms"); return out
 if __name__=="__main__":
     N=pickle.loads((HERE/"cache/st1_net.pkl").read_bytes()); got={}
-    for name,prefix,scale,new in(("before","t27",16,False),("now","st10",32,True)):
+    for name,prefix,scale,new in(("before","t27",16,False),("now","st11",32,True)):
         if name in sys.argv[1:] or len(sys.argv)<2: got[name]=report(City(prefix,scale),N,new,name)
     print("== limits")
     for k,most in LIMIT.items(): print(f"{k:34s}",*[f"{n} {v[k]:<8}" for n,v in got.items()],"limit",most,"" if "now" not in got else "ok" if got["now"][k]<=most else "TOO HIGH")

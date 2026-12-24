@@ -1,7 +1,7 @@
 import collections,json,pickle,sys,time
-import streets as S,marks,drives,network,walks
+import streets as S,marks,drives,network,walks,strips
 from land import HERE
-STEPS=("net","lanes","ground","marks","drives","export","walks"); at=lambda n: HERE/f"cache/{n}"; load=lambda n: pickle.loads(at(n).read_bytes()); save=lambda v,n: at(n).write_bytes(pickle.dumps(v))
+STEPS=("net","lanes","ground","marks","drives","export","walks","strips"); at=lambda n: HERE/f"cache/{n}"; load=lambda n: pickle.loads(at(n).read_bytes()); save=lambda v,n: at(n).write_bytes(pickle.dumps(v))
 def lanes(N):
     E=N["edges"]; S.tracked(N["spines"])
     for p in N["spines"]:
@@ -21,5 +21,6 @@ def main(steps):
     if "drives" in steps: _,control,cut=load("st1_cross.pkl"); d=drives.built(N,control,cut); drives.FILE.write_text(json.dumps(d,separators=(",",":"))); drives.say(d)
     if "export" in steps: network.write()
     if "walks" in steps: v,seen,n=walks.built(); walks.FILE.write_text(json.dumps(v,separators=(",",":"))); say(len(v),"walking paths",n,"places",dict(seen))
+    if "strips" in steps: v=strips.built(N); strips.FILE.write_bytes(pickle.dumps(v)); say(len(v[0]),"Solarpunk strips",len(v[2]),"trees in beds")
     say("done")
 if __name__=="__main__": main(sys.argv[1:] or STEPS)
