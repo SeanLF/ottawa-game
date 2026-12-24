@@ -98,6 +98,17 @@ def guided(g):
     push(1); check("Circle closes", field.count() == 0); push(5); g.wait_for_timeout(300)
     for k in [6, 7]: push(k)
     push(3); g.wait_for_timeout(2500); all = [w["text"] for w in city()["wish"].values()]; check("Triangle sends", all == ["fj"], all)
+def keeping(g):
+    field = g.get_by_role("textbox", name="What should change here?")
+    def ask(words): g.mouse.move(420, 560); g.keyboard.press("f"); g.wait_for_timeout(400); field.press_sequentially(words, delay=10); g.keyboard.press("Enter"); g.wait_for_timeout(1500)
+    g.route("**/city", lambda r: r.fulfill(status=422, body='{"why":["Unrecognized key"]}') if r.request.method == "POST" else r.continue_())
+    ask("one"); check("a refused note is kept, and he is told why", g.get_by_text("are different versions").is_visible() and field.input_value() == "" and not city()["wish"]); print(picture(g, "kept"))
+    g.keyboard.press("Escape"); g.unroute("**/city"); g.route("**/city", lambda r: r.abort() if r.request.method == "POST" else r.continue_())
+    ask("two"); check("so is one that nobody answers", g.get_by_text("Nothing answers at the other end").is_visible()); g.keyboard.press("Escape"); g.wait_for_timeout(300)
+    check("both stay as dots", g.get_by_role("button", name="one").count() == 1 and g.get_by_role("button", name="two").count() == 1)
+    g.unroute("**/city"); g.reload(); g.wait_for_function("() => Number(document.body.dataset.tiles) >= 9", timeout=60000); g.wait_for_timeout(3000); g.evaluate("window.mine = 1")
+    sent = city()["wish"].values(); check("after a reload both go out by themselves, with their pictures", sorted(w["text"] for w in sent) == ["one", "two"] and all(w["shot"] for w in sent), list(sent))
+    check("and none is left waiting", g.evaluate("localStorage.getItem('unsent notes')") == "[]"); g.said = [s for s in g.said if "refused" not in s and "Failed to load" not in s]
 def values(g):
     put("tune", "light.8.exposure", "to=0.3"); put("tune", "light.7.exposure", "to=0.3"); g.wait_for_timeout(1800); print(picture(g, "dark"))
     check("the light changes", g.evaluate("lab.renderer.toneMappingExposure") < .5, g.evaluate("lab.renderer.toneMappingExposure"))
@@ -109,7 +120,7 @@ def values(g):
     check("fewer cars drive", g.evaluate(cars) <= 12, g.evaluate(cars)); print("cars", g.evaluate(cars)); put("tune", "traffic.cars.most", "gone")
 if __name__ == "__main__":
     QUERY = {"putting": "still&" + LAWN, "naming": "still&" + SHOPS, "guided": "guide=1&" + SHOPS}
-    want = sys.argv[1:] or ["asking", "putting", "building", "values", "naming", "guided"]
+    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided"]
     clear()
     for name in want:
         with page(QUERY.get(name, "still&" + PLACE), pad=name == "guided") as g:
