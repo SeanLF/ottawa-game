@@ -15,6 +15,7 @@
       { "action": "earlier", "is": "press", "says": "Earlier in the day", "keyboard": ["["], "gamepad": [] },
       { "action": "later", "is": "press", "says": "Later in the day", "keyboard": ["]"], "gamepad": ["Gamepad_DPad_Right"] },
       { "action": "season", "is": "press", "says": "Next month", "keyboard": ["KeyY"], "gamepad": [] },
+      { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": ["KeyF"], "gamepad": [] },
       { "action": "stats", "is": "press", "says": "Statistics", "keyboard": ["F3", "KeyN"], "gamepad": ["Gamepad_DPad_Left"] },
       { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": [] },
       { "action": "help", "is": "press", "says": "Controls", "keyboard": ["KeyH", "F1", "?"], "gamepad": ["Gamepad_Special_Right"] },
@@ -26,6 +27,7 @@
   "map": {
     "controls": [
       { "action": "pan", "is": "stick", "says": "Move", "keyboard": [], "gamepad": ["Gamepad_Left2D"] },
+      { "action": "zoom", "is": "stick", "says": "Zoom", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis:-y", "Gamepad_RightTriggerAxis:+y"] },
       { "action": "choose", "is": "press", "says": "Go there", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] },
       { "action": "home", "is": "press", "says": "Back to me", "keyboard": ["KeyB"], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "closer", "is": "press", "says": "Zoom in", "keyboard": ["+", "="], "gamepad": ["Gamepad_DPad_Up"] },
@@ -44,6 +46,12 @@
       { "action": "enter", "is": "press", "says": "Go there", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "above", "is": "press", "says": "Result above", "keyboard": [], "gamepad": ["Gamepad_DPad_Up"] },
       { "action": "below", "is": "press", "says": "Result below", "keyboard": [], "gamepad": ["Gamepad_DPad_Down"] }
+    ]
+  },
+  "tell": {
+    "only": [],
+    "controls": [
+      { "action": "untell", "is": "press", "says": "Close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
     ]
   },
   "world": {

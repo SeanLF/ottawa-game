@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { room } from "../batch";
 import { me, uni } from "../core";
 import { roofHeight } from "../design/roofs";
+import { live } from "../shell/live";
 import { fire } from "./fire";
 import models from "./models.json";
 import { here, LEVELS, type Level, levelAt, type Model, type Post, postsOf, type Row, spread, type World } from "./rows";
@@ -54,7 +55,7 @@ const shapeIn = (bed: Bed, key: string): number | null => {
   return id;
 };
 export const standing = () => [...rows.values()].map((s) => s.row);
-export const placed = (scene: THREE.Scene, land: Land, list: Row[]) => {
+export const placed = (scene: THREE.Scene, land: Land) => {
   let shown = 0;
   const cells = ({ x, y, r }: Post): string[] => { const out: string[] = []; for (let a = Math.floor((x - r) / CELLS); a <= Math.floor((x + r) / CELLS); a += 1) for (let b = Math.floor((y - r) / CELLS); b <= Math.floor((y + r) / CELLS); b += 1) out.push(`${a},${b}`); return out; };
   const drop = (id: string) => {
@@ -79,10 +80,10 @@ export const placed = (scene: THREE.Scene, land: Land, list: Row[]) => {
   };
   const at = new THREE.Object3D();
   const show = (x: number, y: number) => {
-    const wave = uni.uWave.value.z, moving = wave > 0 && wave < 900;
+    const wave = uni.uWave.value.z, moving = wave > 0 && wave < 900, { thing: moved } = live.get();
     let changed = 0;
     for (const s of rows.values()) {
-      const { row, bed } = s, away = Math.hypot(row.x - x, row.y - y), radius = (sizes.get(row.model) ?? 2) * Math.max(...spread(row.size)), level = moving || here(row, !!me.dream) ? levelAt(away, radius) : null;
+      const { row, bed } = s, away = Math.hypot(row.x - x, row.y - y), radius = (sizes.get(row.model) ?? 2) * Math.max(...spread(row.size)), level = !Object.hasOwn(moved, row.id) && (moving || here(row, !!me.dream)) ? levelAt(away, radius) : null;
       if (level && s.z === null) s.z = foot(s);
       let now: Level | null = null;
       if (level && s.z !== null) {
@@ -100,7 +101,7 @@ export const placed = (scene: THREE.Scene, land: Land, list: Row[]) => {
             if (bed.mesh.instanceCount >= bed.mesh.maxInstanceCount) bed.mesh.setInstanceCount(bed.mesh.maxInstanceCount * 2);
             s.instance = bed.mesh.addInstance(id);
             at.position.set(row.x, s.z ?? 0, -row.y);
-            at.rotation.y = row.turn;
+            at.rotation.y = row.turn + Math.PI / 2;
             at.scale.set(...spread(row.size));
             at.updateMatrix();
             bed.mesh.setMatrixAt(s.instance, at.matrix);
@@ -117,10 +118,10 @@ export const placed = (scene: THREE.Scene, land: Land, list: Row[]) => {
     if (changed) shown += 1;
     for (const bed of beds.values()) bed.mesh.visible = bed.ids.size > 0 && (bed.world === "both" || moving || (bed.world === "solarpunk") === !!me.dream);
   };
-  for (const row of list) put(row);
+  import("./rows.json").then(({ default: list }) => { for (const row of list as Row[]) put(row); }, (e) => { console.warn("no placed things", String(e)); });
   const posts = (x: number, y: number, wide: number): Post[] => {
     const out = new Set<Post>();
-    for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1) for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) for (const p of grid.get(`${a},${b}`) ?? []) if (here(worlds.get(p) as Row, !!me.dream)) out.add(p);
+    for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1) for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) for (const p of grid.get(`${a},${b}`) ?? []) { const row = worlds.get(p); if (row && here(row, !!me.dream) && !Object.hasOwn(live.get().thing, row.id)) out.add(p); }
     return [...out];
   };
   return { put, drop, show, posts, changed: () => shown };

@@ -14,5 +14,5 @@ export const postsOf = (row: Row, model: Model): Post[] => {
   if (model.wide) return [{ x: row.x, y: row.y, r: model.wide * Math.max(wide, deep) }];
   if (!model.long) return [];
   const long = model.long[0] * wide, r = (model.long[1] * deep) / 2, n = Math.max(1, Math.ceil((long - 2 * r) / (r + 0.25)));
-  return Array.from({ length: n + 1 }, (_, k) => { const u = (k / n - 0.5) * (long - 2 * r); return { x: row.x + Math.cos(row.turn) * u, y: row.y + Math.sin(row.turn) * u, r }; });
+  return Array.from({ length: n + 1 }, (_, k) => { const u = (k / n - 0.5) * (long - 2 * r); return { x: row.x - Math.sin(row.turn) * u, y: row.y + Math.cos(row.turn) * u, r }; });
 };
