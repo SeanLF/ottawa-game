@@ -78,9 +78,9 @@ const build = (list: Sign[]) => {
   m.userData.done = () => { t.dispose(); g.dispose(); m.material.dispose(); };
   return m;
 };
-export const signs = (tile: Holder, x: number, y: number) => {
+export const signs = (tile: Holder, x: number, y: number, covers: (x: number, y: number) => boolean) => {
   if (!tile.signs?.length) return;
   const far = Math.hypot(Math.max(tile.i * CELL - x, 0, x - (tile.i + 1) * CELL), Math.max(tile.j * CELL - y, 0, y - (tile.j + 1) * CELL));
-  if (!tile.sign && far < NEAR) { tile.sign = build(tile.signs); tile.group.add(tile.sign); }
+  if (!tile.sign && far < NEAR) { const list = tile.signs.filter(([ax, ay, bx, by]) => !covers((ax + bx) / 2, (ay + by) / 2)); if (!list.length) return; tile.sign = build(list); tile.group.add(tile.sign); }
   else if (tile.sign && far > NEAR + 40) { tile.group.remove(tile.sign); tile.sign.userData.done(); tile.sign = null; }
 };
