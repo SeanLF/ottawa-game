@@ -21,8 +21,9 @@ import { furniture } from "./furniture";
 import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
+import { empty } from "./leave";
 import { look } from "./look/look";
-import { aside, listen } from "./news";
+import { aside, buildOf, upToDate } from "./news";
 import { placed as standing } from "./placed";
 import { forest } from "./plants";
 import { aimer, flooring } from "./player/aim";
@@ -38,6 +39,7 @@ import { views } from "./player/views";
 import { chalk } from "./drawn/chalk";
 import { drives, kerbs, walks } from "./roads";
 import { report } from "./report";
+import { live } from "./shell/live";
 import { shell } from "./shell/shell";
 import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
@@ -148,23 +150,30 @@ input.on("season", () => world.set({ month: (world.get().month % 12) + 1 }));
 input.on("jump", walker.jump);
 clockwork();
 
+const mine = new Set([...document.querySelectorAll("script[src], link[href]")].map((e) => e.getAttribute("src") ?? e.getAttribute("href") ?? ""));
 if (!still) {
-  listen(() => new EventSource(aside("/news", location)), () => location.reload(), setTimeout);
+  let line: EventSource | null = null;
+  const listen = () => { line?.close(); line = new EventSource(aside("/news", location)); for (const name of ["fresh", "build"]) line.addEventListener(name, () => check()); };
+  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, reload: () => location.reload(), stillHere: () => { window.stop(); listen(); live.follow(); } });
+  const check = (): void => { if (!tell.writing()) void newest(); };
+  listen();
+  setInterval(check, 5000);
+  for (const back of ["focus", "pageshow", "visibilitychange"]) addEventListener(back, check);
   addEventListener("pagehide", () => sessionStorage.setItem("me", JSON.stringify(me)));
 }
 addEventListener("pagehide", () => {
   beat.stop();
-  for (const t of blocks.values()) raze(t, scene);
+  empty([blocks, [...scene.children]], (o) => ("isMaterial" in o ? renderer.properties.get(o) : null));
   scene.clear();
   renderer.dispose();
-  renderer.forceContextLoss();
   beat.surface.width = beat.surface.height = 1;
-});
+}, { once: true });
+addEventListener("pageshow", ({ persisted }) => { if (persisted) location.reload(); });
 
 let street = "", nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
 const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.leave, enter: walker.enter, mall: () => mall.now, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads, shown: doors.open });
 known.catch(() => ui.broken());
-const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still), start = performance.now();
+const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine)), start = performance.now();
 input.on("stats", nerd.cycle);
 if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
 

@@ -1,9 +1,16 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { image, sunWay, uni } from "../core";
+import { plain } from "../bodies";
+import { sunWay, uni } from "../core";
+import { sheet } from "../people/closet";
+import { once } from "../people/once";
+import { chillOf, clad, coated, CUTS, FITTED, rowOf, wearOf } from "../people/clothes";
+import { skies } from "../skies";
+import { world } from "../world";
 
 export type Act = readonly [first: number, count: number, fps: number, speed: number];
+export const MINE = { body: "me", person: "Male_Adult_08", own: 40 };
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const skin = `
 attribute vec4 joints; attribute vec4 shares; uniform sampler2D uBones; uniform vec3 uOne; uniform vec3 uTwo; uniform float uMix;
@@ -19,35 +26,33 @@ export const dress = <M extends THREE.Material>(material: M, flat: boolean, more
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uSun: { value: sunWay } }, more);
     s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", clean);
-    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nuniform vec3 uSun; uniform float uFloor;${posed ? skin : ""}`).replace("#include <begin_vertex>", `vec3 transformed = ${posed ? "(pose * vec4(position, 1.0)).xyz" : "position"};${flat ? laid : ""}`);
+    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nuniform vec3 uSun; uniform float uFloor;${posed ? `${skin}\n${FITTED.replace("attribute vec4 wear", "uniform vec4 wear")}` : ""}`).replace("#include <begin_vertex>", `vec3 transformed = ${posed ? "(pose * vec4(fitted(position), 1.0)).xyz" : "position"};${flat ? laid : ""}`);
     if (posed) s.vertexShader = s.vertexShader.replace("#include <beginnormal_vertex>", "mat4 pose = posed(); vec3 objectNormal = mat3(pose) * normal;");
+    if (posed) clad(s, flat);
     if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
   };
   return material;
 };
-const bodies = new Map<string, Promise<[map: THREE.Texture, shape: THREE.BufferGeometry]>>();
-const body = async (id: string): Promise<[THREE.Texture, THREE.BufferGeometry]> => {
-  const [map, { scene }] = await Promise.all([image(`/models/folk/${id}.webp`, true, 0, false) as Promise<THREE.Texture>, loader.loadAsync(`/models/folk/${id}-near.glb`)]);
-  let shape: THREE.BufferGeometry | null = null;
-  scene.traverse((o) => { if (o instanceof THREE.Mesh) shape ??= o.geometry; });
-  const g = shape as THREE.BufferGeometry | null;
-  if (!g) throw new Error(`no body in ${id}`);
-  g.setAttribute("joints", g.getAttribute("skinIndex"));
-  g.setAttribute("shares", g.getAttribute("skinWeight"));
-  g.deleteAttribute("skinIndex");
-  g.deleteAttribute("skinWeight");
-  return [map, g];
-};
+const row = rowOf(MINE.person), wardrobe = (id: string): string => (id === MINE.body ? MINE.person : id);
+const shape = (id: string): Promise<THREE.BufferGeometry> => { const file = `/models/folk/${id}-near.glb`; return once(file, () => loader.loadAsync(file).then(plain)); };
+const skullOf = async (): Promise<THREE.Vector3> => { const r = await fetch("/models/folk/coats.json"); if (!r.ok) throw new Error(`coats.json ${r.status}`); return new THREE.Vector3(...((await r.json()) as Record<string, { skull: [number, number, number] }>)[MINE.person].skull); };
 export const figure = async (id: string, bones: number, frames: number, floor: THREE.IUniform<number>, poses = id) => {
-  const own = bodies.get(id) ?? body(id);
-  bodies.set(id, own);
-  const [[map, g], table] = await Promise.all([own, fetch(`/models/folk/${poses}.bones`).then((r) => { if (!r.ok) throw new Error(`${poses}.bones ${r.status}`); return r.arrayBuffer(); })]);
-  const rows = new THREE.DataTexture(new Uint16Array(table), bones * 3, frames, THREE.RGBAFormat, THREE.HalfFloatType), one = { value: new THREE.Vector3(0, 1, 0) }, two = { value: new THREE.Vector3(0, 1, 0) }, mix = { value: 0 }, more = { uBones: { value: rows }, uOne: one, uTwo: two, uMix: mix, uFloor: floor };
+  const [map, summer, skull, table] = await Promise.all([sheet(wardrobe(id)), shape(wardrobe(id)), once("my skull", skullOf), fetch(`/models/folk/${poses}.bones`).then((r) => { if (!r.ok) throw new Error(`${poses}.bones ${r.status}`); return r.arrayBuffer(); })]);
+  const rows = new THREE.DataTexture(new Uint16Array(table), bones * 3, frames, THREE.RGBAFormat, THREE.HalfFloatType), one = { value: new THREE.Vector3(0, 1, 0) }, two = { value: new THREE.Vector3(0, 1, 0) }, mix = { value: 0 }, more = { uBones: { value: rows }, uOne: one, uTwo: two, uMix: mix, uFloor: floor, wear: { value: new THREE.Vector4() }, uSkull: { value: skull }, uCut: { value: CUTS.indexOf(row.cut as (typeof CUTS)[number]) } };
   rows.needsUpdate = true;
-  const skinned = new THREE.Mesh(g, dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), false, more, true)), shade = new THREE.Mesh(g, dress(dark(), true, more, true)), whole = new THREE.Group();
+  const skinned = new THREE.Mesh(summer, dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), false, more, true)), shade = new THREE.Mesh(summer, dress(dark(), true, more, true)), whole = new THREE.Group();
   skinned.receiveShadow = shade.receiveShadow = true;
   skinned.frustumCulled = shade.frustumCulled = false;
   whole.add(skinned, shade);
-  return { whole, play: (a: Act, at: number, b: Act = a, bt = at, k = 0) => { one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; } };
+  let cold = -1;
+  const weather = (): void => {
+    const { month } = world.get(), now = chillOf(month, skies().snow);
+    if (now === cold) return;
+    cold = now;
+    const put = (g: THREE.BufferGeometry): void => { if (now !== cold) return; more.wear.value.set(...wearOf(row, now, MINE.own)); skinned.geometry = shade.geometry = g; };
+    if (coated(row, now)) shape(`${MINE.person}-coat`).then(put, (e: unknown) => { console.warn("no coat", String(e)); });
+    else put(summer);
+  };
+  return { whole, play: (a: Act, at: number, b: Act = a, bt = at, k = 0) => { if (id === MINE.body) weather(); one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; } };
 };
 export type Figure = Awaited<ReturnType<typeof figure>>;

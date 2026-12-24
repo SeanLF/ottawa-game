@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { doing, fits, kindFor, party, ROWS } from "./habits.ts";
+import { HOLDS } from "./holds.ts";
+import { MOVES } from "./moves.ts";
+
+const lots = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+const many = (stand: boolean, hour: number, chill = 0, rain = 0) => { const chance = lots(7); return Array.from({ length: 3000 }, () => party(stand, { hour, chill, rain }, chance)); };
+test("at every hour, in every weather, there is somebody to send out", () => { for (let hour = 0; hour < 24; hour += 0.5) for (const chill of [0, 1]) for (const rain of [0, 1]) for (const stand of [true, false]) assert.ok(ROWS.some((r) => (r.stand ?? false) === stand && fits(r, { hour, chill, rain })), `${hour} ${chill} ${rain}`); });
+test("joggers run in the morning, not at noon, in deep winter or in heavy rain", () => { const runs = (l: ReturnType<typeof many>) => l.filter((p) => p.id.startsWith("jog")).length; assert.ok(runs(many(false, 8)) > 100); assert.equal(runs(many(false, 13)), 0); assert.equal(runs(many(false, 8, 1)), 0); assert.equal(runs(many(false, 8, 0, 0.8)), 0); });
+test("nobody runs indoors", () => { for (let hour = 0; hour < 24; hour += 1) assert.ok(ROWS.some((r) => !r.stand && fits(r, { hour, chill: 0, rain: 0, inside: true })) && ROWS.every((r) => !r.out || !fits(r, { hour, chill: 0, rain: 0, inside: true }))); });
+test("two who walk side by side share one umbrella", () => { for (const p of many(false, 10, 0, 0.5)) assert.ok(p.members.every((m, k) => k === 0 || m.back !== 0 || !m.brolly)); });
+test("small children are never out alone, nor at night", () => { for (const p of many(false, 16)) if (p.members.some((m) => m.as === "child" && m.size < 0.9)) assert.ok(p.members.some((m) => m.as === "adult")); assert.ok(many(false, 23).every((p) => p.members.every((m) => m.as !== "child"))); });
+test("old pairs go slower than everybody else, people in a hurry faster than all but runners", () => { const all = many(false, 8.2), of = (id: string) => all.filter((p) => p.id === id).map((p) => p.pace), rest = all.filter((p) => p.id !== "old pair").map((p) => p.pace); assert.ok(Math.max(...of("old pair")) < 1 && Math.max(...of("old pair")) <= Math.min(...rest) + 0.05); assert.ok(Math.min(...of("hurry")) > Math.max(...of("alone"))); });
+test("umbrellas open in the rain, only in a free hand, and close again", () => {
+  assert.deepEqual(doing({ act: "walk", brolly: true }, "bag", 0.5), { act: "umbrella", carry: "umbrella" });
+  assert.deepEqual(doing({ act: "walk", brolly: true }, "bag", 0), { act: "bag", carry: "bag" });
+  assert.deepEqual(doing({ act: "pram", brolly: true }, "pram", 0.5), { act: "pram", carry: "pram" });
+  assert.deepEqual(doing({ act: "stand", brolly: true }, "", 0.5), { act: "umbrella-stand", carry: "umbrella" });
+});
+test("every habit names a motion that exists", () => { const known = new Set(["walk", "stand", "talk", "hear", "phone", ...Object.keys(MOVES), ...Object.keys(HOLDS)]); for (const p of [...many(false, 8), ...many(true, 12)]) for (const m of p.members) for (const rain of [0, 1]) assert.ok(known.has(doing(m, m.carry, rain).act), m.act); });
+test("roles choose from their own people, and nobody meets a twin while others are free", () => { const ids = ["Female_Adult_01", "Male_Adult_05", "Female_Adult_02", "Female_Child_01"]; assert.equal(kindFor("child", ids, 3, new Set(), 0.99), 3); assert.equal(kindFor("old", ids, 3, new Set(), 0.5), 1); for (let k = 0; k < 10; k += 1) assert.notEqual(kindFor("adult", ids, 3, new Set([0]), k / 10), 0); });
