@@ -20,7 +20,7 @@ import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
 import { landmarks } from "./landmarks";
 import { look } from "./look/look";
-import { aside, listen } from "./news";
+import { upToDate } from "./news";
 import { placed as standing } from "./placed";
 import { forest } from "./plants";
 import { aimer, flooring } from "./player/aim";
@@ -143,7 +143,10 @@ input.on("jump", walker.jump);
 clockwork();
 
 if (!still) {
-  listen(() => new EventSource(aside("/news", location)), () => location.reload(), setTimeout);
+  const mine = new Set([...document.querySelectorAll("script[src], link[href]")].map((e) => e.getAttribute("src") ?? e.getAttribute("href") ?? ""));
+  const check = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, reload: () => location.reload() });
+  setInterval(check, 5000);
+  for (const back of ["focus", "pageshow", "visibilitychange"]) addEventListener(back, () => void check());
   addEventListener("pagehide", () => sessionStorage.setItem("me", JSON.stringify(me)));
 }
 addEventListener("pagehide", () => {

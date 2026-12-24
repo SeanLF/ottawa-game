@@ -1,39 +1,36 @@
 import assert from "node:assert/strict";
-import { createServer, type ServerResponse } from "node:http";
 import { test } from "node:test";
-import { aside, type Line, listen } from "./news.ts";
+import { aside, assets, upToDate } from "./news.ts";
 
-test("a tab whose data server was away still picks up the next build", async () => {
-  let build = "1", up = true, reloads = 0, over = false;
-  const open = new Set<ServerResponse>(), server = createServer((_, res) => {
-    if (!up) { res.writeHead(500).end(); return; }
-    res.writeHead(200, { "content-type": "text/event-stream" }).write(`retry: 10\nevent: build\ndata: ${build}\n\n`);
-    open.add(res);
-  });
-  await new Promise<void>((done) => { server.listen(0, "127.0.0.1", done); });
-  const at = server.address(), url = `http://127.0.0.1:${typeof at === "object" && at ? at.port : 0}`, wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
-  const line = (): Line => {
-    const ears = new Map<string, (e: { data?: string }) => void>(), me: Line = { readyState: 0, addEventListener: (n, f) => { ears.set(n, f); }, close: () => {} };
-    fetch(url).then(async (r) => {
-      if (!r.ok || !r.body) throw new Error("away");
-      for await (const part of r.body.pipeThrough(new TextDecoderStream())) for (const [, name, data] of part.matchAll(/event: (\w+)\ndata: (\w+)/g)) ears.get(name)?.({ data });
-      throw new Error("ended");
-    }).catch(() => { me.readyState = 2; ears.get("error")?.({}); });
-    return me;
-  };
-  listen(line, () => { reloads += 1; }, (f) => { if (!over) setTimeout(f, 20); });
-  await wait(80);
-  assert.equal(reloads, 0);
-  up = false;
-  for (const r of open) r.destroy();
-  await wait(80);
-  up = true;
-  build = "2";
-  await wait(120);
-  over = true;
-  for (const r of open) r.destroy();
-  server.close();
-  assert.equal(reloads, 1);
+const page = (build: string) => `<link rel="stylesheet" href="/assets/index-${build}.css"><script type="module" src="/assets/index-${build}.js"></script>`;
+const tab = (born: string) => {
+  const it = { served: page(born), away: false, reloads: 0, clock: 0 };
+  const check = upToDate({ mine: new Set(assets(page(born))), ask: async () => { if (it.away) throw new Error("away"); return it.served; }, reload: () => { it.reloads += 1; }, now: () => it.clock, settle: 0 });
+  return { it, check };
+};
+test("a tab reloads for a new build, also one it missed while the server was away, and never for its own", async () => {
+  const { it, check } = tab("a");
+  await check();
+  it.away = true;
+  await check();
+  it.away = false;
+  it.served = "";
+  await check();
+  assert.equal(it.reloads, 0);
+  it.served = page("b");
+  await check();
+  assert.equal(it.reloads, 1);
+});
+test("a reload that got no answer is tried again, but not while the first may still arrive", async () => {
+  const { it, check } = tab("a");
+  it.served = page("b");
+  await check();
+  it.clock = 5000;
+  await check();
+  assert.equal(it.reloads, 1);
+  it.clock = 20000;
+  await check();
+  assert.equal(it.reloads, 2);
 });
 test("a line that stays open does not take one of the six connections to the page's own address", () => {
   const at = (hostname: string) => aside("/news", { protocol: "http:", hostname, port: "8317", origin: `http://${hostname}:8317` });

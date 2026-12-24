@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+import { SourceMap } from "node:module";
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import type { About } from "./door.ts";
@@ -52,9 +54,17 @@ const line = (name: string, w: Wish, shots: string) => {
   const { x, y, look, tilt, lift, indoors } = w.eye, view = new URLSearchParams(Object.entries({ dream: w.world === "solarpunk" ? 1 : 0, month: w.month, hour: w.hour, x, y, look, lift, tilt, ...(indoors !== null && { indoors }) }).map(([k, v]) => [k, String(v)]));
   return [name, w.state, JSON.stringify(w.text), `${w.what ? `${w.what}, ` : ""}${w.on} at x=${w.x} y=${w.y} z=${w.z}`, w.building === null ? "" : `building ${w.building}`, w.thing === null ? "" : `thing ${w.thing}`, w.street, w.shot === null ? "" : `${shots}/${w.shot}.jpg`, String(view)].filter(Boolean).join(" | ");
 };
-const wishes = async (): Promise<void> => {
+const inCode = (at: string): string => at.replaceAll(/assets\/([\w.-]+\.js):(\d+):(\d+)/g, (all, file: string, row: string, column: string) => {
+  const map = `${process.env.DIST ?? "dist"}/assets/${file}.map`, spot = existsSync(map) ? new SourceMap(JSON.parse(readFileSync(map, "utf8"))).findOrigin(Number(row), Number(column)) as { fileName?: string; lineNumber?: number } : null;
+  return spot?.fileName ? `${spot.fileName.replace(/^(\.\.\/)+/, "")}:${spot.lineNumber}` : all;
+});
+const LISTS: Record<string, (city: City, shots: string) => [id: string, line: () => string][]> = {
+  wishes: ({ wish }, shots) => Object.entries(wish).filter(([, w]) => w.state === "new" || w.state === "doing").map(([name, w]) => [name, () => line(name, w, shots)]),
+  faults: ({ fault }) => Object.entries(fault).map(([name, { says, at }]) => [name, () => `${name} | ${says} | ${inCode(at)}`]),
+};
+const watch = async (list: (typeof LISTS)[string]): Promise<void> => {
   const seen = new Set<string>(), { shots } = await get<About>("/city/about");
-  const tell = (city: City) => { for (const [name, w] of Object.entries(city.wish)) if (!seen.has(name) && (w.state === "new" || w.state === "doing")) { seen.add(name); console.log(line(name, w, shots)); } };
+  const tell = (city: City) => { for (const [name, says] of list(city, shots)) if (!seen.has(name)) { seen.add(name); console.log(says()); } };
   if (!follow) { tell(await get<City>("/city")); return; }
   for (;;) {
     try {
@@ -83,7 +93,7 @@ const send = async (kind: Kind): Promise<void> => {
 };
 const run = async (): Promise<void> => {
   if (help || what === "help") console.log(await manual());
-  else if (what === "wishes") await wishes();
+  else if (Object.hasOwn(LISTS, what)) await watch(LISTS[what]);
   else if (what === "list") { const city = await get<City>("/city"); console.log(JSON.stringify(isKind(id) ? city[id] : city, null, 1)); }
   else if (isKind(what)) await send(what);
   else { console.error(`there is no ${what}; try --help`); process.exitCode = 1; }
