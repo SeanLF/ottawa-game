@@ -1,11 +1,11 @@
 import collections,itertools,json,math,sys,numpy as np,shapely
 from land import HERE,CELL,world
 import bridges,drawn,place
+from check_signals import ASPHALT
 LIMIT={"on a road":0,"on a bike lane":0,"on a walking line":0,"in a building":0,"in front of a door":0,"less than 1.8 m free":0,"two things in one place":0,"on the solarpunk way":0,"in water":0}
 FIXED={k["name"] for k in place.kinds() if not k.get("reach",3)}|{"blade_high","blade_low","cups"}; TOUCH=.08
 def discs(kind,x,y,face,size): return [(x+dx,y+dy,r*size) for dx,dy,r in ([(math.cos(face)*a-math.sin(face)*b,math.sin(face)*a+math.cos(face)*b,r) for a,b,r in kind["solid"]] or [(0,0,.05)])]
 LAMPS={"two lamps side by side":0,"a wall light drawn as a post":0,"a bridge lamp off the sidewalk strip":0}
-ASPHALT=[(239.67,134.6),(238,125),(376,-474)]
 def lamps(rows,K):
     S=[r for r in rows if K[r[0]].get("family")=="lamp"]; at=np.array([r[1:3] for r in S]); T=shapely.STRtree(shapely.points(at)); out={k:[] for k in LAMPS}
     for a,b in T.query(shapely.points(at),predicate="dwithin",distance=9.9).T:
@@ -21,7 +21,7 @@ def lamps(rows,K):
     P,_,L,Lt,*_=world(); box=shapely.box(-3072,-3072,3072,3072); street=[l for l,t in L if t["highway"] not in("footway","path","cycleway","steps","pedestrian","corridor","elevator","service")]; km=sum(l.intersection(box).length for l in street)/1000; here=at[(abs(at)<3072).all(1)]; near=len(set(shapely.STRtree(street).query(shapely.points(here),predicate="dwithin",distance=16)[0])); print(len(S),"lamps;",near,"along streets =",round(near/km,1),"per km of",round(km),"km")
     return out
 def check():
-    see,ok=drawn.sample(ASPHALT,("road",))
+    see,ok=drawn.sample(list(ASPHALT.values()),("road",))
     if not (ok&(see["road"]>0)).all(): sys.exit("the check cannot see the road where cars drive")
     K={k["name"]:k for k in place.kinds()}; rows=[r for r in json.loads(open(sys.argv[1] if len(sys.argv)>1 else HERE/"cache/rows.json").read()) if r[0] in K]; P,T,L,Lt,W,Wt=world(); foot,Ft,road,Rt=place.lines(); bad=collections.defaultdict(list); D=[]
     for n,(name,x,y,face,seed,z,size,words) in enumerate(rows):
