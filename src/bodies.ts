@@ -9,6 +9,7 @@ import { world } from "./world";
 
 export interface Seat { table: number; raise: Record<string, number>; heads: Record<string, [x: number, y: number, z: number, tilt: number][]>; skull: { at: [number, number, number]; size: [number, number, number] } }
 export interface Seats { rows: Record<string, Rows>; stop: number; people: Record<string, Seat> }
+interface Moves { acts: Kind["acts"]; people: Record<string, number> }
 type Coats = Record<string, { skull: [number, number, number] }>;
 interface Look { near: THREE.InstancedMesh; far: THREE.InstancedMesh; shade: THREE.InstancedMesh; coat: boolean | null }
 export interface Kind { id: string; bones: number; frames: number; acts: Record<string, [first: number, count: number, fps: number, speed: number]>; tall: number }
@@ -47,9 +48,22 @@ const plain = ({ scene: root }: { scene: THREE.Group }): THREE.BufferGeometry =>
   });
   return out;
 };
-const bodies = (scene: THREE.Scene, list: Kind[], seats: Seats, coats: Coats) => {
+const bodies = (scene: THREE.Scene, own: Kind[], seats: Seats, coats: Coats, moves: Moves) => {
+  const riding = Math.max(...Object.values(seats.rows).flatMap((r) => Object.values(r).map(([first, count]) => first + count))), list = own.map((k) => ({ ...k, acts: { ...k.acts, ...Object.fromEntries(Object.entries(moves.acts).map(([name, [first, ...rest]]) => [name, [k.frames + riding + first, ...rest] as Kind["acts"][string]])) } }));
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), looks = list.map(() => null as Look | null), rows = list.map((k) => rowOf(k.id)), shapes = new Map<string, Promise<THREE.BufferGeometry>>(), worn = new Map<number, Wear>();
   const shape = (id: string, coat: boolean, level: string) => { const file = `/models/folk/${id}${coat ? "-coat" : ""}-${level}.glb`, made = shapes.get(file) ?? loader.loadAsync(file).then(plain); shapes.set(file, made); return made; };
+  const tables = new Map<string, Promise<THREE.DataTexture>>(), raw = (url: string) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.arrayBuffer(); }), sort = (id: string) => id.replace(/_\d+$/, "");
+  const motions = (kind: Kind): Promise<THREE.DataTexture> => {
+    const made = tables.get(sort(kind.id)) ?? Promise.all([raw(`/models/folk/${list.find((k) => sort(k.id) === sort(kind.id))?.id}.bones`), raw(`/models/folk/seat-${seats.people[kind.id].table}.pose`), raw(`/models/folk/moves-${moves.people[kind.id]}.pose`)]).then((parts) => {
+      const wide = kind.bones * 12, poses = new Uint16Array(parts.reduce((a, p) => a + p.byteLength, 0) / 2);
+      parts.forEach((p, q) => { poses.set(new Uint16Array(p), [0, kind.frames, kind.frames + riding][q] * wide); });
+      const table = new THREE.DataTexture(poses, kind.bones * 3, poses.length / wide, THREE.RGBAFormat, THREE.HalfFloatType);
+      table.needsUpdate = true;
+      return table;
+    });
+    tables.set(sort(kind.id), made);
+    return made;
+  };
   let cold = 0, asked = "";
   const change = async (k: number): Promise<void> => {
     const look = looks[k], coat = coated(rows[k], cold);
@@ -68,12 +82,8 @@ const bodies = (scene: THREE.Scene, list: Kind[], seats: Seats, coats: Coats) =>
     list.forEach((kind, k) => { change(k).catch((e) => { console.warn("no clothes", kind.id, String(e)); }); });
   };
   const dressed = async (kind: Kind, k: number) => {
-    const raw = (url: string) => fetch(url).then((r) => r.arrayBuffer()), coat = coated(rows[k], cold), [map, bones, ride, close, away] = await Promise.all([image(`/models/folk/${kind.id}.webp`, true, 0, false) as Promise<THREE.Texture>, raw(`/models/folk/${kind.id}.bones`), raw(`/models/folk/seat-${seats.people[kind.id].table}.pose`), shape(kind.id, coat, "near"), shape(kind.id, coat, "far")]);
-    const wide = kind.bones * 12, poses = new Uint16Array((bones.byteLength + ride.byteLength) / 2), skull = new THREE.Vector3(...(coats[kind.id]?.skull ?? [0, 1.65, 0])), cut = CUTS.indexOf(rows[k].cut as (typeof CUTS)[number]);
-    poses.set(new Uint16Array(bones));
-    poses.set(new Uint16Array(ride), kind.frames * wide);
-    const table = new THREE.DataTexture(poses, kind.bones * 3, poses.length / wide, THREE.RGBAFormat, THREE.HalfFloatType);
-    table.needsUpdate = true;
+    const coat = coated(rows[k], cold), [map, table, close, away] = await Promise.all([image(`/models/folk/${kind.id}.webp`, true, 0, false) as Promise<THREE.Texture>, motions(kind), shape(kind.id, coat, "near"), shape(kind.id, coat, "far")]);
+    const skull = new THREE.Vector3(...(coats[kind.id]?.skull ?? [0, 1.65, 0])), cut = CUTS.indexOf(rows[k].cut as (typeof CUTS)[number]);
     const body = dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), table, false, skull, cut), dark = dress(new THREE.ShadowMaterial({ color: 0x0b1420, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }), table, true, skull, cut);
     const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
       const own = g.clone(), mesh = new THREE.InstancedMesh(own, m, ROOM);
@@ -110,7 +120,7 @@ const bodies = (scene: THREE.Scene, list: Kind[], seats: Seats, coats: Coats) =>
 export type Company = ReturnType<typeof bodies>;
 const known = new WeakMap<THREE.Scene, Promise<Company>>(), json = <T,>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
 export const company = (scene: THREE.Scene): Promise<Company> => {
-  const made = known.get(scene) ?? Promise.all([json<Kind[]>("/models/folk/index.json"), json<Seats>("/models/folk/seats.json"), json<Coats>("/models/folk/coats.json")]).then((all) => bodies(scene, ...all));
+  const made = known.get(scene) ?? Promise.all([json<Kind[]>("/models/folk/index.json"), json<Seats>("/models/folk/seats.json"), json<Coats>("/models/folk/coats.json"), json<Moves>("/models/folk/moves.json")]).then((all) => bodies(scene, ...all));
   known.set(scene, made);
   return made;
 };
