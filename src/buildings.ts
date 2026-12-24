@@ -13,9 +13,7 @@ export const wallDepth = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE
 const roofLook = (key, more, real) => patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.95 }), key, rise + "varying vec2 vAt;", lift + "vAt = vec2(position.x, -position.z);", "varying vec4 vHow; varying vec4 vWho; varying float vDream; varying vec2 vAt;" + (real ? "uniform sampler2D air; uniform float haveAir; uniform vec2 corner;" : ""), {
   color_fragment: `vec3 tar = vec3(0.24, 0.235, 0.23) * (0.8 + 0.35 * noise2(vAt * 0.5)); ${real ? "vec2 au = (vAt - corner) / 128.0, inside1 = step(0.004, au) * step(au, vec2(0.996)); vec3 photo1 = pow(texture2D(air, au).rgb, vec3(0.85)) * 0.72; tar = mix(tar, photo1, haveAir * inside1.x * inside1.y * (1.0 - smoothstep(22.0, 40.0, vHow.w)));" : ""} float g1 = fbm(vAt * 0.7 + vWho.x), g2 = noise2(vAt * 6.0);
 vec3 meadow = mix(vec3(0.07, 0.14, 0.03), vec3(0.25, 0.33, 0.09), g1 * 0.7 + g2 * 0.4); meadow = mix(meadow, vec3(0.55, 0.36, 0.42), step(0.86, g2) * step(0.5, g1));
-float a1 = vWho.x * 6.28, c1 = cos(a1), s1 = sin(a1); vec2 q1 = mat2(c1, -s1, s1, c1) * vAt; vec2 p1 = fract(q1 / vec2(2.0, 1.15)); float sunny = step(0.62, noise2(floor(q1 / 9.0) + vWho.x)) * step(0.04, p1.x) * step(p1.y, 0.8);
-meadow = mix(meadow, vec3(0.02, 0.035, 0.07), sunny); diffuseColor.rgb = mix(tar, meadow, smoothstep(0.2, 0.7, vDream));`,
-  roughnessmap_fragment: "roughnessFactor = mix(0.95, 0.12, sunny * vDream);",
+diffuseColor.rgb = mix(tar, meadow, smoothstep(0.2, 0.7, vDream));`,
 }, more);
 export const roofMaterial = roofLook("roof", {}, false);
 export const roofOf = (tile) => roofLook("roofAir", { air: tile.air, haveAir: tile.haveAir, corner: { value: new THREE.Vector2(tile.i * 128, tile.j * 128) } }, true);

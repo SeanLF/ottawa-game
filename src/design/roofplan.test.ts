@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { init } from "@matthewjacobson/str8";
+import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from "three";
+import { hash, low } from "./compose.ts";
+import { heightIn } from "./field.ts";
+import { gap, outlines, type Point, within } from "./polygon.ts";
+import { type Ask, LOOK, plan, type Plan } from "./roofplan.ts";
+
+await init();
+const floats = (s: string) => new Float32Array(Uint8Array.from(Buffer.from(s, "base64")).buffer);
+const told: { key: string; own: number[]; roofs: string; walls: string; links: string }[] = JSON.parse(readFileSync(new URL("./roof.sample.json", import.meta.url), "utf8"));
+const styles = Array.from({ length: 14 }, (_, k) => ({ timber: k % 6, eave: 0.5 + (k % 5) * 0.2 }));
+const asks = told.map((t): Ask => ({ key: t.key, roofs: floats(t.roofs), walls: floats(t.walls), seeds: Float64Array.from(t.own, (o) => (Math.abs(o * 0.61803) % 1) * 97), skip: new Uint8Array(t.own.length), links: floats(t.links), styles }));
+for (const a of asks) plan(a);
+const made = asks.map((a): [Ask, Plan] => [a, plan(a)]);
+const drawn = (p: Plan, looks: number[]) => {
+  const g = new BufferGeometry(), at = p.at.slice();
+  for (let k = 0; k < at.length / 3; k += 1) at[k * 3 + 1] += low(p.face[k * 4 + 2]) + p.face[k * 4 + 3];
+  g.setAttribute("position", new BufferAttribute(at, 3));
+  const index: number[] = [];
+  for (let k = 0; k < p.index.length; k += 3) if (looks.includes(p.kind[p.index[k] * 4 + 1]) && p.normal[p.index[k] * 3 + 1] > 0.2) index.push(...p.index.subarray(k, k + 3));
+  g.setIndex(index);
+  return new Mesh(g, new MeshBasicMaterial({ side: DoubleSide }));
+};
+const down = (m: Mesh, x: number, y: number) => new Raycaster(new Vector3(x, 500, -y), new Vector3(0, -1, 0)).intersectObject(m).map((h) => h.point.y);
+const bodies = (a: Ask) => {
+  const lists = new Map<string, number[][]>();
+  for (let k = 0; k < a.roofs.length; k += 9) { const id = `${a.roofs[k + 8]} ${a.roofs[k + 6]} ${a.roofs[k + 7]}`; lists.set(id, [...(lists.get(id) ?? []), [...a.roofs.subarray(k, k + 6)]]); }
+  return [...lists].flatMap(([id, l]) => outlines(l).map((ring) => ({ ring, base: Number(id.split(" ")[2]), top: Number(id.split(" ")[1]) })));
+};
+const spots = (a: Ask, count: number): { x: number; y: number; flat: number }[] => bodies(a).flatMap(({ ring, base, top }, b) => {
+  const xs = ring[0].map((p) => p[0]), ys = ring[0].map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, d = Math.max(...ys) - y0;
+  return Array.from({ length: count }, (_, k) => ({ x: x0 + w * hash(b, k, 1), y: y0 + d * hash(b, k, 2), flat: base + low(top) })).filter((p) => within(ring, p.x, p.y) && gap(ring, p.x, p.y) > 0.02);
+});
+
+test("you stand exactly on the highest thing drawn", () => {
+  let checked = 0;
+  for (const [a, p] of made) {
+    const all = drawn(p, [0, 1, 2, 3, 4]);
+    for (const { x, y, flat } of spots(a, 40)) {
+      const seen = Math.max(...down(all, x, y), ...bodies(a).filter((b) => within(b.ring, x, y)).map((b) => b.base + low(b.top)), flat), z = heightIn(p.dream, x, y);
+      assert.ok(z !== null && Math.abs(z - seen) < 0.02, `at ${x.toFixed(2)},${y.toFixed(2)} you stand at ${z} and see ${seen}`);
+      checked += 1;
+    }
+  }
+  assert.ok(checked > 400, `only ${checked} spots`);
+});
+test("a roof never has a second roof through it", () => {
+  for (const [a, p] of made) {
+    const slopes = drawn(p, [LOOK.shingle]);
+    for (const { x, y } of spots(a, 40)) { const z = [...new Set(down(slopes, x, y).map((v) => v.toFixed(1)))]; assert.ok(z.length < 2, `at ${x.toFixed(2)},${y.toFixed(2)} roofs lie at ${z}`); }
+  }
+});
+test("nothing covers a solar panel", () => {
+  let count = 0;
+  for (const [, p] of made) {
+    const all = drawn(p, [0, 1, 2, 3, 4]), sun = drawn(p, [LOOK.panel]), i = sun.geometry.index?.array ?? [], at = sun.geometry.attributes.position;
+    for (let k = 0; k < i.length; k += 3) {
+      const [x, z] = [0, 2].map((c) => (at.getComponent(i[k], c) + at.getComponent(i[k + 1], c) + at.getComponent(i[k + 2], c)) / 3);
+      assert.ok(Math.abs(Math.max(...down(all, x, -z)) - Math.max(...down(sun, x, -z))) < 0.01, `a panel at ${x.toFixed(1)},${(-z).toFixed(1)} is covered`);
+      count += 1;
+    }
+  }
+  assert.ok(count > 10);
+});
+test("no roof hangs over nothing", () => {
+  const rings = made.flatMap(([a]) => bodies(a).map((b) => b.ring));
+  for (const [, p] of made) for (let k = 0; k < p.at.length; k += 3) {
+    const spot: Point = [p.at[k], -p.at[k + 2]], over = rings.some((r) => within(r, ...spot)) ? 0 : Math.min(...rings.map((r) => gap(r, ...spot)));
+    assert.ok(over < 2.6, `${over.toFixed(1)} m out at ${spot}`);
+  }
+});
+test("a street bridge runs into two walls that are taller than its ridge", () => {
+  const all = made.flatMap(([a]) => bodies(a));
+  let count = 0;
+  for (const [, p] of made) for (const l of p.links) {
+    const long = Math.hypot(l.bx - l.ax, l.by - l.ay), dx = (l.bx - l.ax) / long, dy = (l.by - l.ay) / long, ridge = l.base + l.to + l.wide * 0.31;
+    for (const [x, y] of [[l.ax - dx * 1.8, l.ay - dy * 1.8], [l.bx + dx * 1.8, l.by + dy * 1.8]]) {
+      const wall = Math.max(0, ...all.filter((b) => within(b.ring, x, y)).map((b) => b.base + low(b.top)));
+      assert.ok(wall > ridge, `ridge at ${ridge.toFixed(1)}, wall at ${wall.toFixed(1)}`);
+    }
+    count += 1;
+  }
+  assert.ok(count > 0, "no bridge left");
+});
