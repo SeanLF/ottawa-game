@@ -1,6 +1,8 @@
 import { init } from "@matthewjacobson/str8";
+import { lid, PLANNER } from "./lid";
 import { type Ask, plan } from "./roofplan";
 
+lid(PLANNER);
 const ready = init();
 self.addEventListener("message", async ({ data }: MessageEvent<Ask>) => {
   await ready;
