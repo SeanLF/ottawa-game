@@ -1,5 +1,5 @@
 import base64,json,math,os,time,numpy as np,cv2,shapely
-import ramps
+import soil
 from scipy.ndimage import gaussian_filter,median_filter,maximum_filter
 from land import *
 import bridges,water,shops,things,bushes
@@ -10,28 +10,14 @@ def raster(polys,x0,y0,n,s,lines=()):
     for p in polys: cv2.fillPoly(m,[q(r.coords) for r in (p.exterior,*p.interiors)],1,shift=4)
     for l in lines: cv2.polylines(m,[q(l)],False,1,1,shift=4)
     return m>0
-def filled(g,ok):
-    out,done=np.zeros_like(g),np.zeros(g.shape,bool)
-    for size in(1.2,2.5,6,16,40):
-        w=gaussian_filter(ok.astype(np.float32),size); now=(w>.25)&~done
-        if now.any(): out[now]=(gaussian_filter(np.where(ok,g,0),size)/np.maximum(w,1e-6))[now]; done|=now
-    return np.where(done,gaussian_filter(np.where(done,out,g),.9),g)
 def build(i,j):
     f=HERE/f"cache/t27_{i}_{j}.json"
     if f.exists(): return f.read_bytes()
-    t0=time.time(); a,b=i//4,j//4; g,s=heights(a,b); ox,oy=(i-a*4)*CELL+PAD,(j-b*4)*CELL+PAD; M=PAD-2; g2=g[oy-M:oy+CELL+M,ox-M:ox+CELL+M]; H=median_filter(s[oy-M:oy+CELL+M,ox-M:ox+CELL+M]-g2,3); n=CELL+2*M; x0,y0=i*CELL-M,j*CELL-M
+    t0=time.time(); a,b=i//4,j//4; g,s,lev=soil.chunk(a,b); ox,oy=(i-a*4)*CELL+PAD,(j-b*4)*CELL+PAD; M=PAD-2; g2=g[oy-M:oy+CELL+M,ox-M:ox+CELL+M]; H=median_filter(s[oy-M:oy+CELL+M,ox-M:ox+CELL+M]-g2,3); n=CELL+2*M; x0,y0=i*CELL-M,j*CELL-M
     at=lambda x,y: float(g3[int(np.clip(y-y0,0,n-1)),int(np.clip(x-x0,0,n-1))])
     P,T,L,Lt,W,Wt=world(); box=shapely.box(x0,y0,x0+n,y0+n); near=[P[k] for k in T.query(box,predicate="intersects")]; shut=raster([p for _,p,_ in near],x0,y0,n,1); cell=shapely.box(i*CELL,j*CELL,(i+1)*CELL,(j+1)*CELL); pond=raster([W[k] for k in Wt.query(box,predicate="intersects")],x0,y0,n,1); B0,G0,T0=bridges.cover(); wetdeck=raster([G0[k] for k in T0.query(box,predicate="intersects") if not B0[k]["dry"]],x0,y0,n,1); away=lambda m: cv2.distanceTransform((~m).astype(np.uint8),cv2.DIST_L2,5) if m.any() else np.full((n,n),99.,np.float32)
-    g3=filled(g2,(away(shut)>2.2)&(away(pond)>1.3)&~wetdeck); g3=ramps.joined(g3,g2,s[oy-M:oy+CELL+M,ox-M:ox+CELL+M],x0,y0,raster); lev2=np.full((n,n),np.nan,np.float32)
-    if pond.any():
-        vv,uu=np.nonzero(pond); lev2[vv,uu]=water.level(np.c_[uu+x0+.5,vv+y0+.5]); miss=pond&np.isnan(lev2); lev2[miss]=(lev2[tuple(distance_transform_edt(np.isnan(lev2),return_indices=True)[1])] if np.isfinite(lev2).any() else g2)[miss]; near2=distance_transform_edt(~pond,return_indices=True)[1]; path=wetdeck&~pond&(away(pond)<14); g3[path]=lev2[tuple(near2)][path]+1.3; low3=~pond&(away(pond)<4); g3[low3]=np.maximum(g3[low3],lev2[tuple(near2)][low3]+.25); g3=ramps.level(g3,x0,y0,pond); g3[pond]=g3[tuple(distance_transform_edt(pond,return_indices=True)[1])][pond]
-    else: g3=ramps.level(g3,x0,y0,pond)
+    g3=g2.copy(); lev2=lev[oy-M:oy+CELL+M,ox-M:ox+CELL+M]
     mine=[(o,p,t) for o,p,t in near if i*CELL<=p.centroid.x<(i+1)*CELL and j*CELL<=p.centroid.y<(j+1)*CELL]; walls,roofs,own,feet=[],[],[],[]
-    def at2(x,y,ox,oy):
-        x,y=x+ox,y+oy; c,r=int(x-x0),int(y-y0)
-        if 0<=c<n and 0<=r<n: return float(g3[r,c])
-        c,r=int(x-a*CHUNK)+PAD,int(y-b*CHUNK)+PAD; return float(g[min(max(r,0),g.shape[0]-1),min(max(c,0),g.shape[1]-1)])
-    full=lambda: (g-g,0)
     for o,p,t in mine:
         x1,y1,x2,y2=p.bounds; u0,v0=int(x1-a*CHUNK+PAD)-2,int(y1-b*CHUNK+PAD)-2; w,h=int(x2-x1)+6,int(y2-y1)+6; big=shapely.box(x1,y1,x2,y2); ok=u0>=0 and v0>=0 and u0+w<=g.shape[1] and v0+h<=g.shape[0]
         if ok: GG=g[v0:v0+h,u0:u0+w]; HH=median_filter(s[v0:v0+h,u0:u0+w]-GG,3); bx,by=a*CHUNK-PAD+u0,b*CHUNK-PAD+v0; m=raster([p],bx,by,max(w,h),1)[:h,:w]; core=cv2.erode(m.astype(np.uint8),np.ones((3,3)))>0; core=core if core.sum()>12 else m; hs=HH[core&(HH>2.4)]
@@ -46,15 +32,14 @@ def build(i,j):
                 if hist[k]<max(24,.07*len(hs)): break
                 if all(abs(k-l)>=4 for l in lv): lv.append(int(k))
             lv=sorted(lv) or [int(np.median(hs))]; lv=[float(np.median(hs[np.abs(hs-l-.5)<2])) for l in lv]
-        own.append(o); bi=len(own)-1; area=p.area
+        own+=[o]*(o not in own); bi=own.index(o); area=p.area
         def put(q,z0,z1):
             q=shapely.geometry.polygon.orient(q,1.)
             for c in (np.array(r.coords) for r in (q.exterior,*q.interiors)):
                 for k in range(len(c)-1):
                     if np.hypot(*(c[k+1]-c[k]))<=.25: continue
                     if z0: walls.append([*c[k],*c[k+1],z0,z1,base,bi]); feet.append([-99,0]); continue
-                    l=np.hypot(*(c[k+1]-c[k])); ux,uy=(c[k+1]-c[k])/l; run=np.array([at2(*(c[k]+(c[k+1]-c[k])*t),uy*1.6,-ux*1.6) for t in np.linspace(0,1,max(2,int(l)))])-base; parts=int(np.clip(np.ceil(np.ptp(run)/.4),1,max(1,l//8)))
-                    for q0 in range(parts): a0,a1=c[k]+(c[k+1]-c[k])*q0/parts,c[k]+(c[k+1]-c[k])*(q0+1)/parts; mine2=run[int(len(run)*q0/parts):max(int(len(run)*(q0+1)/parts),int(len(run)*q0/parts)+1)]; walls.append([*a0,*a1,z0,z1,base,bi]); feet.append([float(np.median(mine2)),q0])
+                    for q0,(a0,a1,foot,steep) in enumerate(soil.floors(c[k],c[k+1])): walls.append([*a0,*a1,z0,z1,base,bi]); feet.append([foot-base,-1-q0 if steep else q0])
             for tr in shapely.constrained_delaunay_triangles(q).geoms: roofs.append([*np.array(shapely.geometry.polygon.orient(tr,1.).exterior.coords)[:3].ravel(),z1,base,bi])
         put(p,0,lv[0])
         for lo,hi in zip(lv[:-1],lv[1:]):
@@ -141,6 +126,8 @@ def build(i,j):
             else: t[5]=1
     MARKS=[(m["mx"],m["my"],m["r"]+5) for m in json.loads((HERE/"page/models/index.json").read_text())]; trees=[t for t in trees if t[5]==0 or not any((t[0]-x)**2+(t[1]-y)**2<r*r for x,y,r in MARKS)]; bush=[b for b in bush if not any((b[0]-x)**2+(b[1]-y)**2<r*r for x,y,r in MARKS)]
     if trees: BT=bridges.cover()[2]; far=BT.query(shapely.points(np.array([t[:2] for t in trees])),predicate="dwithin",distance=1.5)[0]; bad=set(far.tolist()); trees=[t for k,t in enumerate(trees) if k not in bad]
+    if trees:
+        for t,z in zip(trees,soil.drawn([t[:2] for t in trees])): t[2]=float(z)
     sort=np.zeros(len(trees))
     if trees:
         d1,k1=SP.query(np.array([t[:2] for t in trees]),distance_upper_bound=5.5); hit1=np.isfinite(d1)&(np.array([t[5] for t in trees])==0); sort[hit1]=SK[k1[hit1]]
@@ -150,7 +137,7 @@ def build(i,j):
         if i*CELL<=x<(i+1)*CELL and j*CELL<=y<(j+1)*CELL and not (tight[int(y-y0),int(x-x0)]):
             up=bridges.top(x,y)
             if up is None and kind in(0,1,2,3,7,11): x,y=aside(x,y,4.) or (x,y)
-            if up is None: stuff.append([x,y,at(x,y),kind,turn,cap,sd])
+            if up is None: stuff.append([x,y,float(soil.drawn([x,y])[0]),kind,turn,cap,sd])
             elif not up[1]: stuff.append([x,y,up[0]+.06,kind,turn,cap,sd])
     paths=[]
     roads=[(l,min(9.,wide)) for l,t in ways if t["highway"] not in("footway","path","cycleway","steps","service","pedestrian","corridor","elevator") and t.get("bridge") in(None,"no") for wide in[bridges.LANES.get(t["highway"],2)*1.7+1.2]]; RT=shapely.STRtree([l for l,_ in roads]) if roads else None
@@ -173,7 +160,7 @@ def build(i,j):
     if pond[c,c].any():
         pool,poolat=water.pool(cell); edge2,doors=water.banks(cell); doors=[[*q,*(round(at(e[0]+(e[0]-f[0])/9,e[1]+(e[1]-f[1])/9),2) for e,f in((q[0:2],q[2:4]),(q[2:4],q[0:2])))] for q in doors]; lv3=lev2[M:M+CELL+1:2,M:M+CELL+1:2]
         if len(edge2):
-            e2=edge2.copy(); turn2=(e2[:,3]-e2[:,1])*e2[:,4]-(e2[:,2]-e2[:,0])*e2[:,5]<0; e2[turn2]=e2[turn2][:,[2,3,0,1,4,5,6,7]]; ga2,gb2=(np.array([at(*q) for q in e2[:,o:o+2]+e2[:,4:6]*1.4]) for o in(0,2)); la2,lb2=(np.nan_to_num(water.level(e2[:,o:o+2]),nan=-99) for o in(0,2)); la2=np.where(la2<-50,ga2-.4,la2); lb2=np.where(lb2<-50,gb2-.4,lb2); banks=np.c_[e2[:,:4],np.maximum(ga2,la2+.2),np.maximum(gb2,lb2+.2),la2,lb2,e2[:,6:8]]; roof3=np.array([(bridges.top(*(q[:2]+q[2:4])/2) or (999,0))[0] for q in banks])-1.5; banks[:,4]=np.minimum(banks[:,4],roof3); banks[:,5]=np.minimum(banks[:,5],roof3)
+            e2=edge2.copy(); turn2=(e2[:,3]-e2[:,1])*e2[:,4]-(e2[:,2]-e2[:,0])*e2[:,5]<0; e2[turn2]=e2[turn2][:,[2,3,0,1,4,5,6,7]]; ga2,gb2=(soil.drawn(e2[:,o:o+2]+e2[:,4:6]*1.4) for o in(0,2)); la2,lb2=(np.nan_to_num(water.level(e2[:,o:o+2]),nan=-99) for o in(0,2)); la2=np.where(la2<-50,ga2-.4,la2); lb2=np.where(lb2<-50,gb2-.4,lb2); banks=np.c_[e2[:,:4],np.maximum(ga2,la2+.2),np.maximum(gb2,lb2+.2),la2,lb2,e2[:,6:8]]; roof3=np.array([(bridges.top(*(q[:2]+q[2:4])/2) or (999,0))[0] for q in banks])-1.5; banks[:,4]=np.minimum(banks[:,4],roof3); banks[:,5]=np.minimum(banks[:,5],roof3)
     signs=[]; base0=[r for r in walls if r[4]==0]
     if base0:
         R0=np.array([r[:6]+[r[6]+f[0],f[0]] for r,f in zip(walls,feet) if r[4]==0]); RT0=shapely.STRtree(shapely.linestrings(R0[:,:4].reshape(-1,2,2)))

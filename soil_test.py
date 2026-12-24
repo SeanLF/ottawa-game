@@ -1,0 +1,50 @@
+import unittest,numpy as np
+import soil
+
+N=96
+V,U=np.mgrid[:N,:N].astype(np.float32)
+SLOPE=60+U*.03-V*.05
+RNG=np.random.default_rng(3)
+
+def house(r=slice(30,60),c=slice(30,60)): m=np.zeros((N,N),bool); m[r,c]=True; return m
+
+class Fill(unittest.TestCase):
+    def test_a_slope_runs_on_under_a_house(self):
+        gone=house(); self.assertLess(abs(soil.fill(np.where(gone,0,SLOPE),~gone)-SLOPE).max(),.12)
+    def test_known_ground_is_never_moved(self):
+        gone=house(); np.testing.assert_array_equal(soil.fill(SLOPE,~gone)[~gone],SLOPE[~gone])
+
+class Trusted(unittest.TestCase):
+    def ground(self,cover,built):
+        G=SLOPE.copy(); G[cover]-=2.5; S=SLOPE.copy(); S[cover]=71; return G,soil.fill(G,soil.trusted(G,S,built))
+    def test_a_pit_under_a_roof_the_map_does_not_know_is_filled(self):
+        cover=house(slice(30,60),slice(30,70)); mapped=house(slice(30,60),slice(30,58)); G,g=self.ground(cover,mapped)
+        self.assertGreater(abs(G-SLOPE).max(),2.4); self.assertLess(abs(g-SLOPE).max(),.2)
+    def test_a_pit_open_to_the_sky_stays(self):
+        pit=house(); G=SLOPE.copy(); G[pit]-=2.5; g=soil.fill(G,soil.trusted(G,G,np.zeros((N,N),bool))); np.testing.assert_array_equal(g,G)
+    def test_ground_under_trees_is_kept(self):
+        S=SLOPE+8+RNG.normal(0,1.2,(N,N)).astype(np.float32); self.assertTrue(soil.trusted(SLOPE,S,np.zeros((N,N),bool)).all())
+
+class Floors(unittest.TestCase):
+    def setUp(self): self.kept=soil.drawn
+    def tearDown(self): soil.drawn=self.kept
+    def test_no_floor_lies_under_its_pavement(self):
+        for rise in(0,.02,.05,.08):
+            soil.drawn=lambda p: 60+np.asarray(p)[:,0]*rise
+            for a,b in(((0,0),(40,0)),((40,0),(0,0)),((0,0),(9,0)),((0,0),(1.2,0))):
+                parts=soil.floors(a,b); np.testing.assert_allclose(parts[0][0],a); np.testing.assert_allclose(parts[-1][1],b)
+                for p,q,foot,steep in parts:
+                    ground=60+np.linspace(p[0],q[0],50)*rise; self.assertGreaterEqual(foot+.05,ground.max())
+                    if np.hypot(*(np.array(q)-p))>=6: self.assertFalse(steep)
+                    if not steep: self.assertLessEqual(foot+.05-ground.min(),.3+1e-6)
+    def test_a_level_wall_stays_in_one_piece(self):
+        soil.drawn=lambda p: np.full(len(p),60.); self.assertEqual(len(soil.floors((0,0),(40,0))),1)
+
+class Seams(unittest.TestCase):
+    def test_neighbouring_chunks_agree_on_open_ground(self):
+        P,T=soil.world()[:2]; wide=2*soil.PAD
+        for x,y in((0,0),(-1,0)):
+            a,b=soil.chunk(x,y)[0],soil.chunk(x+1,y)[0]; x0,y0,n=(x+1)*soil.CHUNK-soil.PAD,y*soil.CHUNK-soil.PAD,a.shape[0]
+            off=soil.raster([P[k][1] for k in T.query(soil.shapely.box(x0,y0,x0+n,y0+n))],x0,y0,n)[:,:wide]; both=abs(a[:,-wide:]-b[:,:wide]); self.assertLess(both[~off].max(),.06,(x,y))
+
+if __name__=="__main__": unittest.main()

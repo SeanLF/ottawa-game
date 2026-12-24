@@ -1,9 +1,9 @@
-import functools,io,json,math,os,time,urllib.parse,urllib.request,pathlib,numpy as np,cv2,shapely
+import functools,hashlib,io,json,math,os,time,urllib.parse,urllib.request,pathlib,numpy as np,cv2,shapely
 from functools import cache
 from PIL import Image
 from pyproj import Transformer
 from scipy.ndimage import distance_transform_edt,gaussian_filter,median_filter,maximum_filter,map_coordinates
-HERE=pathlib.Path(__file__).parent; DATA=pathlib.Path("/Users/sean/Developer/ottawa-3000/data"); MX,MY=np.load(HERE.parent/"lidar/block.npz")["mid"]; CELL,CHUNK,PAD=128,512,24
+HERE=pathlib.Path(__file__).resolve().parent; ROOT=next(p for p in HERE.parents if (p/"lidar/block.npz").exists()); DATA=pathlib.Path("/Users/sean/Developer/ottawa-3000/data"); MX,MY=np.load(ROOT/"lidar/block.npz")["mid"]; CELL,CHUNK,PAD=128,512,24
 to=Transformer.from_crs(4326,2959,always_xy=True); back=Transformer.from_crs(2959,4326,always_xy=True); LAT,LON=45.4248,-75.6990; KX,KZ=math.cos(math.radians(45.42))*111320,111132; AG={"User-Agent":"map-sketch/1.0"}
 def get(url,tries=3):
     for k in range(tries):
@@ -35,11 +35,11 @@ def heights(a,b):
     k=HERE/f"cache/tmp_{os.getpid()}_{a}_{b}.npz"; np.savez_compressed(k,g=out[0],s=out[1]); os.replace(k,f); return out
 def rings(g): return [[list(map(tuple,r)) for r in q] for q in ([g["coordinates"]] if g["type"]=="Polygon" else g["coordinates"] if g["type"]=="MultiPolygon" else [])]
 def local(r): x,y=to.transform([p[0] for p in r],[p[1] for p in r]); return np.round(np.c_[x,y]-[MX,MY],2).tolist()
-def number(p):
-    r=((p.get("sources") or [{}])[0].get("record_id") or ""); d=r.split("@")[0]; return int(d[1:]) if d[:1] in "wr" and d[1:].isdigit() else -int.from_bytes(json.dumps(p.get("sources")).encode()[-6:],"big")
+def number(e):
+    d=((e["properties"].get("sources") or [{}])[0].get("record_id") or "").split("@")[0]; return int(d[1:]) if d[:1] in "wr" and d[1:].isdigit() else -int.from_bytes(hashlib.blake2b(e["id"].encode(),digest_size=6).digest(),"big")
 @cache
 def world():
-    f=HERE/"cache/world3.json"
+    f=HERE/"cache/world4.json"
     if not f.exists():
         def ov(n): return json.loads((HERE/f"cache/ov_{n}.geojson").read_text())["features"]
         B=[]
@@ -47,7 +47,7 @@ def world():
             p=e["properties"]
             if p.get("is_underground"): continue
             t={"name":(p.get("names") or {}).get("primary"),"building:levels":p.get("num_floors"),"height":p.get("height"),"colour":p.get("facade_color"),"material":p.get("facade_material"),"class":p.get("class") or p.get("subtype")}; t={k:v for k,v in t.items() if v is not None}
-            for r in rings(e["geometry"]): B.append([number(p),[local(c) for c in r],t])
+            for r in rings(e["geometry"]): B.append([number(e),[local(c) for c in r],t])
         def el(n): return json.loads((DATA/f"{n}.json").read_text())["elements"]
         R=[[local([(p["lon"],p["lat"]) for p in e["geometry"] if p]),{k:v for k,v in e["tags"].items() if k in("highway","bridge","name","lanes","layer","bicycle","oneway") or k.startswith("cycleway")}] for n in("roads","paths","local") for e in el(n) if e["type"]=="way" and "highway" in e.get("tags",{}) and len(e.get("geometry",[]))>1]
         W=[[local(c) for c in r] for e in ov("water") if e["properties"].get("subtype") in("river","canal","lake","pond","water","reservoir","stream") for r in rings(e["geometry"])]

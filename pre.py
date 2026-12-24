@@ -1,9 +1,14 @@
-import sys,time,tile
+import collections,os,subprocess,sys,time
 from concurrent.futures import ProcessPoolExecutor
-def one(c):
-    try: tile.build(*c); return 0
-    except Exception as e: print(c,repr(e)[:160],flush=True); return 1
+import tile
+def blocks(r): return sorted({(i+a,j+b) for a,b in((0,0),(2,5)) for i in range(-r,r+1) for j in range(-r,r+1)},key=lambda c:c[0]**2+c[1]**2)
+def one(group):
+    bad=0
+    for c in group:
+        try: tile.build(*c)
+        except Exception as e: bad+=1; print(c,repr(e)[:160],flush=True)
+    return bad
 if __name__=="__main__":
-    r=int(sys.argv[1]); cs=sorted({(i+a,j+b) for a,b in ((0,0),(2,5)) for i in range(-r,r+1) for j in range(-r,r+1)},key=lambda c:c[0]**2+c[1]**2); t=time.time(); tile.world()
-    with ProcessPoolExecutor(5) as p: bad=sum(p.map(one,cs))
-    print(len(cs),"blocks",bad,"failed",round(time.time()-t),"s")
+    t=time.time(); cs=blocks(int(sys.argv[1])); tile.world(); tile.bridges.spans(); groups=collections.defaultdict(list); [groups[c[0]//4,c[1]//4].append(c) for c in cs]
+    with ProcessPoolExecutor(int(os.environ.get("HANDS","5"))) as p: bad=sum(p.map(one,groups.values()))
+    print(len(cs),"blocks",bad,"failed",round(time.time()-t),"s",flush=True); sys.exit(subprocess.call([sys.executable,"check.py"]) or bad>0)
