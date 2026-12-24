@@ -51,6 +51,7 @@ export const miniMap = (world: World, travel: Travel) => {
 
   const enter = (e: { pointerType: string }) => { if (e.pointerType !== "mouse") return; inside = true; clearTimeout(hover); hover = window.setTimeout(() => { if (inside && see("map") === "small") resize("near"); }, 90); };
   const leave = (e: { pointerType: string }) => { if (e.pointerType === "mouse") { inside = false; settle(); } };
+  input.heard(() => { if (input.device() === "pad" && see("map") === "near") { inside = false; resize("small"); } });
   const toggle = () => large(see("map") !== "large");
   map.on("dragstart", () => { dragging = true; watch("hold"); });
   map.on("movestart", (e: MapLibreEvent) => { if (e.originalEvent instanceof KeyboardEvent && e.originalEvent.key.startsWith("Arrow")) watch("hold"); });

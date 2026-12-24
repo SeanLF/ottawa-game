@@ -2,6 +2,7 @@ import { cn } from "cn";
 import type { CSSProperties } from "react";
 import type { PadKey } from "../controls";
 import { keyName } from "../controls/resolve.ts";
+import { Kbd } from "./ui/kbd";
 import { useView } from "./view";
 
 export const glyph: Record<PadKey, [symbol: string, name: string]> = {
@@ -20,6 +21,10 @@ export const PadGlyph = ({ k, className }: { k: PadKey; className?: string }) =>
 const caps: Record<string, string> = { ArrowLeft: "←", ArrowUp: "↑", ArrowDown: "↓", ArrowRight: "→", ShiftLeft: "Shift", ShiftRight: "Shift", Escape: "Esc" };
 export const cap = (k: string) => caps[keyName(k)] ?? keyName(k).replace(/^Key/, "");
 export const Cue = ({ action, className }: { action: string; className?: string }) => {
-  const source = useView("source"), k = useView("keys").find((c) => c.action === action)?.gamepad[0];
-  return source === "pad" && k ? <PadGlyph k={k} className={className} /> : null;
+  const device = useView("device"), k = useView("keys").find((c) => c.action === action)?.gamepad[0];
+  return device === "pad" && k ? <PadGlyph k={k} className={className} /> : null;
+};
+export const Keys = ({ action, className }: { action: string; className?: string }) => {
+  const device = useView("device"), k = useView("keys").find((c) => c.action === action)?.keyboard[0];
+  return device === "mouse" && k ? <Kbd className={className}>{cap(k)}</Kbd> : <Cue action={action} className={className} />;
 };

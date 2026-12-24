@@ -32,8 +32,8 @@ export const makeSpec = (finger: boolean) => {
   }).sort((a, b) => a.dot[1] - b.dot[1]);
   const sides = ["top", "left", "right"].map((side) => put(`side ${side}`, "PadSide", { side }, groups.filter((g) => g.side === side).map((g) => g.id)));
 
-  put("sheet", "Tabs", { tabs: [{ label: finger ? "Touch" : "Keyboard and mouse", value: "keyboard" }, { label: "Controller", value: "pad" }], defaultValue: null, value: { $bindState: "/tab" } }, [
-    put("desk", "Grid", { columns: columns.length, gap: "xl", className: null }, columns, { $state: "/tab", eq: "keyboard" }),
+  put("sheet", "Tabs", { tabs: [{ label: finger ? "Touch" : "Keyboard and mouse", value: "desk" }, { label: "Controller", value: "pad" }], defaultValue: null, value: { $bindState: "/tab" } }, [
+    put("desk", "Grid", { columns: columns.length, gap: "xl", className: null }, columns, { $state: "/tab", eq: "desk" }),
     put("stage", "Pad", {}, sides, { $state: "/tab", eq: "pad" }),
   ]);
   put("stats", "Stats", {}, [
