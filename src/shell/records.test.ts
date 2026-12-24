@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { admit, type City, type Known, nothing, replay } from "./records.ts";
-import { addresses, find, live, settle, shapes, type Table, usual } from "./tables.ts";
+import { addresses, find, idle, live, settle, shapes, type Table, usual } from "./tables.ts";
 
 const known: Known = { models: new Set(["kit/bench"]), tables: usual };
 const bench = { kind: "thing", id: "b1", value: { model: "kit/bench", x: 10, y: 8 } };
@@ -57,6 +57,7 @@ test("two tunes that are each fine may not break the table together", () => {
 test("every table fits its own shape and every number in it can be named", () => {
   for (const name of Object.keys(shapes) as Table[]) assert.ok(shapes[name].safeParse(usual[name]).success, name);
   for (const [name, table] of Object.entries(usual)) for (const at of addresses(table)) {
+    if (idle(`${name}.${at}`)) continue;
     const found = find(table, at.split("."));
     after(tune(`${name}.${at}`, found?.holder[found.key]));
   }
@@ -71,4 +72,8 @@ test("a number settles into the table the page reads, and goes back when the tun
 test("the log alone gives the city back, and a line cut short by a crash does not lose the rest", () => {
   const lines = [JSON.stringify({ at: "2026-12-24T20:00:00Z", ...bench }), JSON.stringify({ kind: "old", id: "x", value: 1 }), "", '{"kind":"thi'];
   assert.equal(replay(lines).thing.b1.x, 10);
+});
+test("no number in the tables can be set without bounds, and one that nothing reads is refused with the reason", () => {
+  for (const [name, table] of Object.entries(usual)) for (const at of addresses(table)) for (const to of [-1e12, 1e12]) assert.ok(no(tune(`${name}.${at}`, to)), `${name}.${at}`);
+  assert.match(no(tune("traffic.buses.gap", 3)), /nothing reads it/);
 });
