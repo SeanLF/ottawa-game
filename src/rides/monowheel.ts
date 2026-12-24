@@ -21,9 +21,9 @@ const frame = (): THREE.BufferGeometry => {
     parts.push(tinted(soft(0.74, 0.05, 0.022, 0.01).translate(0, 0.142, s * 0.108), METAL), tinted(soft(0.24, 0.026, 0.262, 0.012).translate(s * 0.272, PAD - 0.022, 0), WOOD), tinted(soft(0.215, 0.008, 0.236, 0.003).translate(s * 0.27, PAD - 0.005, 0), GRIP));
     parts.push(tinted(soft(0.07, 0.06, 0.25, 0.026).rotateZ(s * 0.32).translate(s * 0.405, PAD - 0.018, 0), CORAL), tinted(soft(0.2, 0.045, 0.19, 0.018).translate(s * 0.265, 0.128, 0), METAL));
   }
-  const arch = new THREE.CylinderGeometry(R + 0.022, R + 0.022, TYRE + 0.05, 22, 1, true, Math.PI / 2 - 0.95, 1.9).rotateX(Math.PI / 2), inner = arch.clone(), I = inner.index;
+  const arch = new THREE.CylinderGeometry(R + 0.022, R + 0.022, TYRE + 0.05, 22, 1, true, Math.PI - 0.95, 1.9).rotateX(Math.PI / 2), inner = arch.clone(), I = inner.index;
   if (I) for (let k = 0; k < I.count; k += 3) { const a = I.getX(k); I.setX(k, I.getX(k + 1)); I.setX(k + 1, a); }
-  for (const g of [arch, inner]) parts.push(tinted(g.rotateZ(0).translate(0, R, 0), WOOD));
+  for (const g of [arch, inner]) parts.push(tinted(g.translate(0, R, 0), WOOD));
   return mergeGeometries(parts);
 };
 export const monowheel = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {

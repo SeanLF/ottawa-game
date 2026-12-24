@@ -22,7 +22,7 @@ export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint =
   shade.setGeometryIdAt(0, shadeAt[1]);
   cars.visible = shade.visible = false;
   return (dt: number, p: Riding | null): void => {
-    if ((p !== null) !== shown) { shown = p !== null; cars.setVisibleAt(0, shown); shade.setVisibleAt(0, shown); cars.visible = shade.visible = shown; if (p) { me.move = start(p.face, 0); me.move.down = 1; me.v = pull = 0; } }
+    if ((p !== null) !== shown) { shown = p !== null; cars.setVisibleAt(0, shown); shade.setVisibleAt(0, shown); cars.visible = shade.visible = shown; if (p) { me.move = start(p.face, 0); me.move.down = 1; me.v = pull = 0; } else crew.begin(); }
     if (!p || !dt) return;
     pull += ((p.ahead - me.v) / dt - pull) * (1 - Math.exp(-SMOOTH * dt));
     me.v = p.ahead;
