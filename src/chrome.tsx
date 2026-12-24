@@ -22,8 +22,8 @@ export interface Me { x: number; y: number; look: number; tilt: number; lift: nu
 export interface World {
   me: Me; still: boolean;
   tiles: Map<string, { i: number; j: number }>; busy: Map<string, unknown>; decks: Deck[];
-  go(x: number, y: number, land?: boolean): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
-  tour(): { x: number; y: number } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean;
+  go(x: number, y: number, land?: boolean, more?: { face?: number; tilt?: number }): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
+  tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean;
   mall(): Pick<Inside, "plan"> | null; enter(x: number, y: number, level: number): void;
 }
 const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", roads: () => [], shown: () => false, mall: () => null, enter: () => {} };
@@ -42,6 +42,10 @@ const tick = () => {
   if (!see("roads") && world.roads().length) show("roads", true);
   show("place", here);
   say("pace", fast > 8 ? `${Math.round(fast * 3.6)} km/h` : "");
+};
+const failed = new Set<string>();
+const attempt = (part: string, job: () => void) => {
+  try { job(); } catch (e) { if (!failed.has(part)) { failed.add(part); reportError(e); } }
 };
 export const mount = () => {
   const trips = travel(world), chart = miniMap(world, trips), root = document.querySelector("#ui"), style = document.documentElement.style;
@@ -71,14 +75,14 @@ export const mount = () => {
   const loop = (now: number) => {
     const dt = Math.min(0.05, (now - before) / 1000), needle = live.get("needle"), turned = `rotate(${(me.look + northOffset) * 180 / Math.PI - 90}deg)`;
     before = now;
-    if (!attached) input.read(still);
-    if (!see("ready")) cover();
-    show("dream", me.dream);
-    trips.step(dt);
-    chart.step(dt);
-    guide.step(dt);
-    if (needle && needle.style.transform !== turned) needle.style.transform = turned;
     requestAnimationFrame(loop);
+    if (!attached) attempt("controls", () => input.read(still));
+    if (!see("ready")) attempt("veil", cover);
+    show("dream", me.dream);
+    attempt("trips", () => trips.step(dt));
+    attempt("map", () => chart.step(dt));
+    attempt("guide", () => guide.step(dt));
+    if (needle && needle.style.transform !== turned) needle.style.transform = turned;
   };
   flushSync(() => createRoot(root).render(<Overlay world={world} chart={chart} deeds={deeds} />));
   requestAnimationFrame(loop);
