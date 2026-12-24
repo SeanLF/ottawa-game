@@ -1,0 +1,52 @@
+import table from "./wardrobe.json" with { type: "json" };
+
+export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean }
+export type Wear = readonly [coat: number, accent: number, leather: number, pieces: number];
+export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
+export const CUTS = ["parka", "puffer", "wool"] as const;
+const { chill, deep, needs, pieces, coats, accents, leather, legs } = table, people: Record<string, Row> = table.people;
+const toss = (seed: number, k: number): number => { const v = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+const one = (of: Record<string, number>, at: number): number => { const all = Object.entries(of); let left = at * all.reduce((a, [, n]) => a + n, 0); return Number.parseInt((all.find(([, n]) => (left -= n) <= 0) ?? all[0])[0].slice(1), 16); };
+export const rowOf = (id: string): Row => people[id] ?? { cut: "parka" };
+export const chillOf = (month: number, snow: number): number => (snow > deep ? 1 : chill[Math.min(11, Math.max(0, Math.round(month) - 1))]);
+export const coated = (row: Row, cold: number): boolean => cold >= (row.light ? needs.light : needs.warm);
+export const wearOf = (row: Row, cold: number, seed: number): Wear => {
+  const on = (piece: keyof typeof WORN, k: number) => { const [from, to] = pieces[piece]; return coated(row, cold) && (row as unknown as Record<string, boolean | undefined>)[piece] !== false && toss(seed, k) < (cold - from) / (to - from) ? WORN[piece] : 0; };
+  return [one(coats, toss(seed, 1)), one(accents, toss(seed, 2)), one(leather, toss(seed, 3)), on("hat", 4) + on("scarf", 5) + on("gloves", 6) + on("boots", 7) + 16 * Math.floor(toss(seed, 8) * legs.length)];
+};
+/** What is left of it under a roof: no gloves, and half of the hats and scarves in a pocket. */
+export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear => [coat, accent, trousers, on & ~(WORN.gloves | (toss(seed, 9) < 0.55 ? WORN.hat : 0) | (toss(seed, 10) < 0.5 ? WORN.scarf : 0))];
+const LEGS = legs.map((c) => `vec3(${[1, 3, 5].map((k) => ((Number.parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).toFixed(4)).join()})`).join();
+export const FITTED = `
+const vec3 LEGS[${legs.length}] = vec3[${legs.length}](${LEGS});
+attribute float garb; attribute float puff; attribute vec4 wear; uniform vec3 uSkull; flat varying float vGarb; flat varying vec3 vDye; bool gone;
+bool wears(float bit) { return mod(floor(wear.w / bit), 2.0) > 0.5; }
+vec3 dyeOf(float packed) { vec3 c = vec3(floor(packed / 65536.0), floor(mod(packed, 65536.0) / 256.0), mod(packed, 256.0)) / 255.0; return pow(c, vec3(2.2)); }
+vec3 fitted(vec3 p) {
+  float g = floor(garb + 0.5); bool hat = wears(1.0);
+  gone = (g == 5.0 && !wears(2.0)) || ((g == 6.0 || g == 7.0) && !hat) || (g == 9.0 && !wears(8.0));
+  if (g > 12.5) { gone = wears(g < 13.5 ? 8.0 : 1.0); g = 0.0; }
+  if (g == 8.0 && !wears(4.0)) g = 0.0;
+  vGarb = g; vDye = g < 3.5 ? dyeOf(wear.x) : g < 4.5 ? vec3(0.42, 0.33, 0.24) : g < 7.5 ? dyeOf(wear.y) : g < 9.5 ? dyeOf(wear.z) : LEGS[int(wear.w / 16.0)];
+  return hat ? p : uSkull + (p - uSkull) * (1.0 + puff * 1.5);
+}`;
+export const HIDDEN = "if (gone) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);";
+export const CLOTH = `
+flat varying float vGarb; flat varying vec3 vDye; uniform float uCut;
+float seamAt(float d, float w) { float e = max(fwidth(d), 0.0006); return 1.0 - smoothstep(w - e, w + e, abs(d)); }
+float quiltAt(vec2 at) { return vGarb < 2.5 && uCut > 0.5 && uCut < 1.5 ? abs(fract(at.y * 2.0 / 0.068) - 0.5) * 2.0 : -1.0; }
+vec3 clothAt(vec2 at) {
+  vec3 c = vDye; float x = (at.x - 0.5) * 1.05, y = at.y * 2.0, weave = 0.96 + 0.04 * sin(at.x * 900.0) * sin(at.y * 1700.0);
+  if (vGarb < 1.5) {
+    c *= 1.0 - 0.6 * seamAt(x, 0.004) - 0.28 * seamAt(abs(x) - 0.035, 0.0025);
+    if (uCut > 1.5) { vec2 b = vec2(abs(x) - 0.055, (fract(y / 0.13) - 0.5) * 0.13); if (y > 0.78 && y < 1.36) c = mix(vDye * 0.25, c, smoothstep(0.009, 0.013, length(b))); }
+    vec2 q = vec2(abs(x) - 0.15, y - 0.86); float edge = max(abs(q.x) - 0.065, abs(q.y) - 0.075); c *= 1.0 - (uCut < 0.5 ? 0.3 : 0.0) * seamAt(edge, 0.003);
+  }
+  float quilt = quiltAt(at); if (quilt >= 0.0) c *= mix(1.0, 0.6, smoothstep(0.72, 1.0, quilt));
+  if (vGarb > 3.5 && vGarb < 4.5) c *= 0.75 + 0.5 * fract(sin(dot(floor(at * vec2(24.0, 160.0)), vec2(12.98, 78.23))) * 43758.5);
+  if (vGarb > 4.5 && vGarb < 5.5) c *= 0.82 + 0.18 * smoothstep(0.2, 0.5, abs(fract(at.y * 26.0) - 0.5));
+  if (vGarb > 5.5 && vGarb < 6.5) c *= 0.78 + 0.22 * smoothstep(0.1, 0.45, abs(fract(at.x * 44.0) - 0.5)) - 0.25 * seamAt(at.y - 0.18, 0.012);
+  if (vGarb > 6.5 && vGarb < 7.5) c = c * 0.7 + 0.18;
+  if (vGarb > 8.5 && vGarb < 9.5) c = mix(vec3(0.012), c, smoothstep(0.006, 0.011, at.y));
+  return c * weave;
+}`;

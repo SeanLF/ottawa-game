@@ -32,7 +32,7 @@ const leaf = (() => {
 const leafy = "uniform sampler2D leafs; vec4 leafF(vec2 at, float seed) { bool vine = at.x > 1.5; vec2 q = vec2(vine ? at.x - 2.0 : at.x, at.y); vec4 c = texture2D(leafs, q); if (vine) c.a = mix(c.a, stems(q * 0.45 + floor(seed), seed, 0.45 * fwidth(q.x)) * step(q.y * 0.9, 0.95), wintered(uGarden.w, seed)); return c; }";
 const head = "attribute float slot; attribute vec4 kind; varying float vSlot; varying vec4 vKind; varying vec2 vUvB; varying vec3 vIn; varying vec3 vRay;";
 const body = `
-vSlot = slot; vKind = kind; vUvB = uv; vec2 place = vec2(instanceMatrix[3].x, -instanceMatrix[3].z); float come = smoothstep(0.35, 0.95, dreamAt(place)); transformed.z *= come; if (come < 0.01) transformed *= 0.0;
+vSlot = slot; vKind = kind; vUvB = uv; vec2 place = vec2(instanceMatrix[3].x, -instanceMatrix[3].z); float come = smoothstep(0.35, 0.95, dreamAt(place)); transformed.z *= come; if (come < 0.01 || doorway(vec3(place, instanceMatrix[3].y), 2.0)) transformed *= 0.0;
 if (slot > 2.5 && slot < 3.5) transformed.x += 0.03 * sin(uT * 1.6 + position.x * 4.0 + place.x);
 vIn = transformed; vec3 wide1 = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), 1.0); vec3 out1 = (instanceMatrix * vec4(transformed, 1.0)).xyz - uMe.xzy * vec3(1.0, 1.0, -1.0); vRay = vec3(dot(normalize(instanceMatrix[0].xyz), out1), dot(vec3(0.0, 1.0, 0.0), out1), dot(normalize(instanceMatrix[2].xyz), out1)) / wide1;`;
 const tones = `
