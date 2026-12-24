@@ -134,11 +134,10 @@ def ground_photo():
     import cv2; from PIL import Image
     C={}; wide=photo("wide"); cut=(49152-WORLD)/96; a=int(round(cut)); wide=wide[a:-a,a:-a].astype("f4"); empty=(wide.min(-1)>236)|(wide.max(-1)<6); empty=cv2.dilate(empty.astype(np.uint8),np.ones((5,5)))>0; n=len(wide); cover=lambda name: cv2.resize(dem(name),(1024,1024))[a:-a,a:-a]; z=cover("dtm96"); high=cover("dsm96")-z; print("no photo over",round(float(empty.mean()),2),"of the far ring, woods over",round(float((high>4).mean()),2),flush=True)
     gy,gx=np.gradient(z,96); shade=np.clip(-gx*.6+gy*.4,-.3,.3); grain=np.random.default_rng(3).normal(size=z.shape).astype("f4"); grain=cv2.GaussianBlur(grain,(0,0),2)*1.6+cv2.GaussianBlur(grain,(0,0),7)*5; woods=np.clip((cv2.GaussianBlur(high,(0,0),.6)-2.5)/3.5,0,1); made=np.where(woods[...,None]>.5,np.array([72,80,74],"f4"),np.array([118,120,100],"f4"))*(1+.16*np.clip(grain,-1.5,1.5)+shade)[...,None]; soft=np.clip(1-cv2.distanceTransform((~empty).astype(np.uint8),cv2.DIST_L2,5)/16+grain*.6,0,1)[...,None]; soft=np.where(empty[...,None],1,soft); C["wide"]=(clean(np.where(empty[...,None],0,wide)*(1-soft)+made*soft,woods,None),768,WORLD)
-    tree,shut,_,_=growth(MID,4); down=lambda q,k: q.reshape(len(q)//k,k,len(q)//k,k).mean((1,3)).astype("f4"); C["mid"]=(clean(photo("mid"),down(tree>0,3),down(shut,3)),2048,MID)
-    tree,shut,_,_=growth(NEAR,2); C["near"]=(clean(photo("near"),cv2.GaussianBlur((tree>0).astype("f4"),(0,0),.7),shut),2048,NEAR); W,L=wet()
+    tree,shut,_,_=growth(NEAR,2); C["near"]=(clean(photo("near"),cv2.GaussianBlur((tree>0).astype("f4"),(0,0),.7),shut),1536,NEAR); W,L=wet()
     for name,(rgb,n,half) in C.items():
-        rgb=np.clip(rgb,0,255).astype(np.uint8); rgb=cv2.resize(rgb,(n,n),interpolation=cv2.INTER_AREA if rgb.shape[0]>n else cv2.INTER_CUBIC) if rgb.shape[0]!=n else rgb; m=mask(W,L,half,n); f=OUT/f"{name}-4.webp"; Image.fromarray(np.dstack([rgb,255-m])).save(f,quality={"near":40,"mid":54,"wide":70}[name],method=6,alpha_quality=100); print(name,n,f.stat().st_size//1000,"kB, water",round(float(m.mean()/255),3),flush=True); Image.fromarray(rgb[::-1]).resize((900,900)).save(KEEP/f"look_{name}.png")
-    index(photo=[[C[n][2],f"{n}-4"] for n in("near","mid","wide")])
+        rgb=np.clip(rgb,0,255).astype(np.uint8); rgb=cv2.resize(rgb,(n,n),interpolation=cv2.INTER_AREA if rgb.shape[0]>n else cv2.INTER_CUBIC) if rgb.shape[0]!=n else rgb; m=mask(W,L,half,n); f=OUT/f"{name}-5.webp"; Image.fromarray(np.dstack([rgb,255-m])).save(f,quality={"near":48,"wide":70}[name],method=6,alpha_quality=100); print(name,n,f.stat().st_size//1000,"kB, water",round(float(m.mean()/255),3),flush=True); Image.fromarray(rgb[::-1]).resize((900,900)).save(KEEP/f"look_{name}.png")
+    index(photo=[[C[n][2],f"{n}-5"] for n in("near","wide")])
 def largest(m):
     best=(0,0,0,0,0); h=np.zeros(m.shape[1]+1,int); 
     for r in range(m.shape[0]):
