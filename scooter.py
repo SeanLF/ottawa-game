@@ -21,7 +21,7 @@ def standing(body, lean, kick=None):
         down, up = 0.42, (kick - 0.42) / 0.58
         if kick < down: k = kick / down; y, z, toe = 24 - 82 * k, 0.0, -42 * smooth(max(0, (k - 0.6) / 0.4)); z = 9 * smooth(max(0, (k - 0.6) / 0.4))
         else: y, z, toe = -58 + 82 * smooth(up), 9 * (1 - up) ** 2 + 15 * np.sin(np.pi * up), -42 * (1 - smooth(min(1, up * 1.6))) + 9 * np.sin(np.pi * up)
-        b.leg("r", np.array([-15.0, y, z + foot("r")]), [-0.12, 1.0, 0.1], about("x", toe))
+        b.leg("r", np.array([-15.0 - 5.0 * smooth(np.clip((8 - y) / 40, 0, 1)), y, z + foot("r")]), [-0.12, 1.0, 0.1], about("x", toe))
     for side, sign in (("l", 1), ("r", -1)): arm(b, side, sign, BAR * [sign, 1, 1] + [0, -8, 4])
     b.r = about("z", -90) @ b.r; b.t = b.t @ about("z", -90).T; return b
 

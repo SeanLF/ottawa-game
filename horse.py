@@ -9,16 +9,23 @@ from monowheel import Body, skeleton
 NAME, OUT = "horse", __import__("pathlib").Path(__file__).parent / "folk"
 COUNT = {"stand": (48, 8), "walk": (24, 24), "trot": (24, 24), "gallop": (24, 24)}
 GAITS = {  # metres a stride, share on the ground, when each hoof lands, how high it swings, how the trunk moves
-    "walk": dict(stride=1.62, duty=0.63, lands={"heel_l": 0.0, "hoof_l": 0.25, "heel_r": 0.5, "hoof_r": 0.75}, lift=(0.10, 0.08), sink=-0.022, bob=0.010, beats=2, late=0.1, neck=7, nod=3.5, tail=(36, 82)),
-    "trot": dict(stride=2.55, duty=0.40, lands={"heel_l": 0.0, "hoof_r": 0.0, "heel_r": 0.5, "hoof_l": 0.5}, lift=(0.24, 0.17), sink=-0.012, bob=0.030, beats=2, late=0.45, neck=13, nod=1.2, tail=(20, 62)),
+    "walk": dict(stride=1.62, duty=0.63, lands={"heel_l": 0.0, "hoof_l": 0.25, "heel_r": 0.5, "hoof_r": 0.75}, lift=(0.10, 0.08), sink=-0.022, bob=0.010, beats=2, late=0.1, neck=7, nod=3.5, tail=(36, 74, 88)),
+    "trot": dict(stride=2.55, duty=0.40, lands={"heel_l": 0.0, "hoof_r": 0.0, "heel_r": 0.5, "hoof_l": 0.5}, lift=(0.24, 0.17), sink=-0.012, bob=0.030, beats=2, late=0.45, neck=13, nod=1.2, tail=(14, 48, 72)),
 }
 GALLOP, SEAT, HANDS, STIRRUP = 3.96, np.array([0.13, 1.70, 0.0]), np.array([0.50, 1.93, 0.075]), np.array([0.20, 1.10, 0.425])
+TAIL = (0.34, 0.68)
 EYE = np.array([1.642, 1.800, 0.089])
 wave = lambda p: np.sin(2 * np.pi * p)
 smooth = lambda u: u * u * (3 - 2 * u)
 
 def z(deg): a = np.radians(deg); c, s = np.cos(a), np.sin(a); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
 def yaw(deg): a = np.radians(deg); c, s = np.cos(a), np.sin(a); return np.array([[c, 0, s], [0, 1.0, 0], [-s, 0, c]])
+
+def tailed(r):
+    """The clip's tail has two bones, too few for hair that lags and bends: a third takes the lower half."""
+    dock, end = r["pivot"]["tail"], r["ends"]["brush"]; way = (end - dock) / np.linalg.norm(end - dock); BONES["wisp"] = ("wisp", "tip", "brush"); AT["wisp"] = len(NAMES); NAMES.append("wisp"); UP.append(AT["brush"])
+    r["pivot"]["brush"], r["pivot"]["wisp"], r["ends"]["wisp"] = dock + way * TAIL[0], dock + way * TAIL[1], dock + way * 1.05; r["weights"] = np.c_[r["weights"], np.zeros(len(r["weights"]))]; one = np.eye(3)[None, None].repeat(FRAMES, 0); r["turn"] = np.concatenate([r["turn"], one], 1); r["move"] = np.concatenate([r["move"], np.zeros((FRAMES, 1, 3))], 1)
+    return r
 
 class Horse:
     def __init__(self, r):
@@ -42,7 +49,7 @@ class Horse:
         for n in (mid, low): turn[n] = 0
         _, P = self.chain(turn, root, glide); goal = sole - z(turn[foot]) @ (self.sole[foot] - self.p[foot]); (a0, a), (b0, b) = self.aim(mid, low), self.aim(low, foot); one, two, miss = self.reach(P[mid], goal, a, b, 1 if front else -1); turn[mid], turn[low] = one - a0, two - b0; self.straight = np.linalg.norm((goal - P[mid])[:2]) / (a + b); return miss * 100
     def carriage(self, turn, neck, tail, sway=0):
-        turn |= {"neck": self.level["neck"] + neck, "crest": self.level["crest"] + neck * 0.8, "head": self.level["head"] + neck * 0.15, "tail": yaw(sway) @ z(tail[0]), "brush": yaw(sway * 1.8) @ z(tail[1])}
+        turn |= {"neck": self.level["neck"] + neck, "crest": self.level["crest"] + neck * 0.8, "head": self.level["head"] + neck * 0.15, "tail": yaw(sway) @ z(tail[0]), "brush": yaw(sway * 1.8) @ z(tail[1]), "wisp": yaw(sway * 2.4) @ z(tail[2])}
     def pose(self, gait, p):
         """The trunk comes down just far enough for every carrying leg to reach, so hooves never leave the ground early."""
         drop = 0.0
@@ -64,7 +71,7 @@ class Horse:
             miss.append(self.leg(turn, root, foot, np.array([middle + x, y, sideways]), hoof, (17 * x / half + 1 if front else 24 * x / half + 12), glide))
         R, P = self.chain(turn, root, glide); return self.cells(R, P), max(miss)
     def stand(self, p):
-        turn, glide = {}, {}; root = np.array([0, 0.022 + 0.002 * wave(p * 3), 0]); turn["spine"] = turn["pelvis"] = -1.0; look = 6 * wave(p) ; self.carriage(turn, 9 + 2.5 * wave(p + 0.2), (40, 86), 9 * wave(p * 2) * max(0, wave(p + 0.1)))
+        turn, glide = {}, {}; root = np.array([0, 0.022 + 0.002 * wave(p * 3), 0]); turn["spine"] = turn["pelvis"] = -1.0; look = 6 * wave(p) ; self.carriage(turn, 9 + 2.5 * wave(p + 0.2), (40, 80, 90), 9 * wave(p * 2) * max(0, wave(p + 0.1)))
         for foot, x in (("hoof_r", 0.72), ("hoof_l", 0.67), ("heel_r", -0.84), ("heel_l", -0.70)): self.leg(turn, root, foot, np.array([x, 0, self.sole[foot][2]]), 0, 1 if foot.startswith("hoof") else 12, glide)
         turn["head"] = yaw(look) @ z(turn["head"]); turn["crest"] = yaw(look * 0.7) @ z(turn["crest"]); turn["neck"] = yaw(look * 0.35) @ z(turn["neck"]); R, P = self.chain(turn, root, glide); return self.cells(R, P)
     def gallop(self, p):
@@ -73,7 +80,10 @@ class Horse:
         for k, n in enumerate(NAMES):
             R = sum(w[q] * self.r["turn"][(i + q - 1) % FRAMES, k] for q in range(4)); at = sum(w[q] * (self.r["turn"][(i + q - 1) % FRAMES, k] @ self.p[n] + self.r["move"][(i + q - 1) % FRAMES, k]) for q in range(4)); a, _, b = np.linalg.svd(R); R = a @ np.diag([1, 1, np.linalg.det(a @ b)]) @ b
             out.append(np.c_[R, at - R @ self.p[n]])
-        out = np.stack(out); air = np.array([0, 0, 0, 0.02, 0.10, 0.17, 0.15, 0.07, 0, 0, 0, 0]); out[:, 1, 3] -= sum(w[q] * air[(i + q - 1) % FRAMES] for q in range(4)); return out
+        out = np.stack(out); air = np.array([0, 0, 0, 0.02, 0.10, 0.17, 0.15, 0.07, 0, 0, 0, 0]); out[:, 1, 3] -= sum(w[q] * air[(i + q - 1) % FRAMES] for q in range(4))
+        hung = {"tail": yaw(5 * wave(p + 0.1)) @ z(-12 + 7 * wave(p - 0.05)), "brush": yaw(11 * wave(p - 0.08)) @ z(10 + 13 * wave(p - 0.22)), "wisp": yaw(18 * wave(p - 0.24)) @ z(34 + 20 * wave(p - 0.42))}
+        for n, turn in hung.items(): up = out[AT[BONES[n][2]]]; out[AT[n]] = np.c_[turn, up[:, :3] @ self.p[n] + up[:, 3] - turn @ self.p[n]]
+        return out
 
 def skinned(v, w, cells): return np.einsum("vk,kij,vj->vi", w, cells[:, :, :3], v) + np.einsum("vk,ki->vi", w, cells[:, :, 3])
 
@@ -159,9 +169,9 @@ def dressed(horse):
             wide = np.maximum.accumulate(np.array(wide)); wide[0] = -0.02; wide[1] = max(wide[1], 0.035); out = wide + z0 * np.minimum(1, u * 4) + rng.uniform(0, 0.01); v = np.stack([np.c_[mid[:, 0] + e * 0.062 * thin * (1 - 0.25 * u), mid[:, 1] + e * 0.062 * thin * m * (1 - u), out] for e in (-1, 1)], 1); lock(v, rng.uniform(0, 0.72), 0.27)
     brow = np.linspace(0.0, 0.26, 6); lay = p.shot(np.stack([core(q) for q in brow]), np.repeat(over[None], 6, 0))
     for k in range(5): e = (k - 2) * 0.022; u = np.linspace(0, 1, 6); mid = np.stack([core(q) for q in brow * rng.uniform(0.8, 1.0)]) + over * (lay + 0.008 + 0.012 * np.sin(np.pi * u))[:, None]; v = np.stack([mid + side * (e * (1 + u[:, None] * 0.7) + q * 0.028 * (1 - 0.5 * u[:, None])) for q in (-1, 1)], 1); lock(v, rng.uniform(0, 0.8), 0.18, one({"head": 1.0}, 12))
-    dock, brush, end = horse.p["tail"], horse.p["brush"], horse.ends["brush"]; way = (end - dock) / np.linalg.norm(end - dock); a_tail = np.cross(way, side)
+    dock, end = horse.p["tail"], horse.ends["brush"]; way = (end - dock) / np.linalg.norm(end - dock); a_tail = np.cross(way, side)
     for k in range(22):
-        a = k * 2.4; ring = 0.026 if k < 11 else 0.04; long_ = rng.uniform(0.92, 1.12) * (1 if k < 13 else 0.84); u = np.linspace(0, 1, 9); swell = np.sin(np.pi * np.clip(u * 0.85 + 0.12, 0, 1)) ** 0.8; out = (a_tail * np.cos(a) + side * np.sin(a) * 0.85); mid = dock + np.outer(u * long_, way) + np.outer(ring * (0.6 + 1.5 * swell), out); across = side * np.cos(a) * 0.9 - a_tail * np.sin(a); v = np.stack([mid + across * (q * 0.055 * (0.5 + 0.9 * swell))[:, None] for q in (-1, 1)], 1); share = np.clip((np.repeat(u, 2) * long_ - 0.30) / 0.3, 0, 1); lock(v, rng.uniform(0, 0.76), 0.24, one({"brush": 1.0}, 18) * smooth(share)[:, None] + one({"tail": 1.0}, 18) * (1 - smooth(share))[:, None])
+        a = k * 2.4; ring = 0.026 if k < 11 else 0.04; long_ = rng.uniform(0.92, 1.12) * (1 if k < 13 else 0.84); u = np.linspace(0, 1, 13); swell = np.sin(np.pi * np.clip(u * 0.85 + 0.12, 0, 1)) ** 0.8; out = (a_tail * np.cos(a) + side * np.sin(a) * 0.85); mid = dock + np.outer(u * long_, way) + np.outer(ring * (0.6 + 1.5 * swell), out); across = side * np.cos(a) * 0.9 - a_tail * np.sin(a); v = np.stack([mid + across * (q * 0.055 * (0.5 + 0.9 * swell))[:, None] for q in (-1, 1)], 1); far = np.repeat(u, 2) * long_; low, last = (ease(far, k - 0.16, k + 0.16)[:, None] for k in TAIL); lock(v, rng.uniform(0, 0.76), 0.24, one({"tail": 1.0}, 26) * (1 - low) + one({"brush": 1.0}, 26) * low * (1 - last) + one({"wisp": 1.0}, 26) * last)
     coat = r["uv"].copy(); side_of = np.abs(body[:, 2]); ball = (w[:, AT["head"]] > 0.99) & (np.linalg.norm(np.c_[body[:, :2], side_of] - EYE, axis=1) < 0.036); _, piece = pieces(len(body), r["tri"])
     for k in np.unique(piece[ball]):  # the eyeballs point at the tongue in the maker's sheet; they get its dark eye instead
         own = piece == k
@@ -187,7 +197,7 @@ def rider(body, cell, hips, lean, head):
     b.r = about("z", -90) @ b.r; b.t = b.t @ about("z", -90).T; return b
 
 def main():
-    horse = Horse(rig()); v, uv, t, w = dressed(horse); names, parents, kept, rest, start = skeleton(); order = [names.index(k) for k in kept]; body = lambda: Body(names, parents, rest, start)
+    horse = Horse(tailed(rig())); v, uv, t, w = dressed(horse); names, parents, kept, rest, start = skeleton(); order = [names.index(k) for k in kept]; body = lambda: Body(names, parents, rest, start)
     def cells(b): m = b.r @ np.swapaxes(rest[0], 1, 2); s = b.t - np.einsum("bij,bj->bi", m, rest[1]); m = AX @ m @ AX.T; return np.concatenate([m, (s @ AX.T / 100)[:, :, None]], 2)[order]
     frames, people, acts, miss = [], [], {}, 0
     for act, (count, fps) in COUNT.items():
