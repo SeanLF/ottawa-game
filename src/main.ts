@@ -354,7 +354,7 @@ renderer.setAnimationLoop((now) => {
   const step = size * 2 / 3072 * 8, cx = Math.round((me.x + c * size * 0.55) / step) * step, cy = Math.round((me.y + s * size * 0.55) / step) * step;
   sun.target.position.set(cx, eye, -cy);
   const mark = `${cx} ${cy} ${sc.right} ${tiles.size} ${paints.size} ${nearby}`;
-  if (mark !== cast || (uni.uWave.value.z < 900 && count % 2 === 0) || count === 0) { cast = mark; renderer.shadowMap.needsUpdate = true; }
+  if (mark !== cast || (uni.uWave.value.z > 0 && uni.uWave.value.z < 900 && count % 2 === 0)) { cast = mark; renderer.shadowMap.needsUpdate = true; }
   sun.position.copy(sun.target.position).addScaledVector(sunWay, 260);
   if (camera.aspect !== innerWidth / innerHeight) {
     renderer.setSize(innerWidth, innerHeight);
