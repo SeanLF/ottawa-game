@@ -1,7 +1,7 @@
 import functools,os,sys,time,numpy as np,cv2,shapely
 from scipy.ndimage import distance_transform_edt,median_filter
 from land import CELL,CHUNK,HERE,PAD,heights,world
-VERSION,REACH=26,168
+VERSION,REACH=28,168
 WALL,ROOFED,CALM,SHORE,PIT,NEAR,RIM,BESIDE=2.2,1.5,.08,1.3,25,15,17,4.5
 def raster(polys,x0,y0,n):
     m=np.zeros((n,n),np.uint8); q=lambda c: np.round((np.asarray(c)[:,:2]-[x0,y0])*16).astype(np.int32)

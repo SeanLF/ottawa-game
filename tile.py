@@ -11,7 +11,7 @@ def raster(polys,x0,y0,n,s,lines=()):
     for l in lines: cv2.polylines(m,[q(l)],False,1,1,shift=4)
     return m>0
 def build(i,j):
-    f=HERE/f"cache/st26_{i}_{j}.json"
+    f=HERE/f"cache/st28_{i}_{j}.json"
     if f.exists(): return f.read_bytes()
     t0=time.time(); a,b=i//4,j//4; g,s,lev=soil.chunk(a,b); ox,oy=(i-a*4)*CELL+PAD,(j-b*4)*CELL+PAD; M=PAD-2; g2=g[oy-M:oy+CELL+M,ox-M:ox+CELL+M]; H=median_filter(s[oy-M:oy+CELL+M,ox-M:ox+CELL+M]-g2,3); n=CELL+2*M; x0,y0=i*CELL-M,j*CELL-M
     at=lambda x,y: float(g3[int(np.clip(y-y0,0,n-1)),int(np.clip(x-x0,0,n-1))])

@@ -25,6 +25,16 @@ class Supports(unittest.TestCase):
     def test_a_low_truss_gets_shorter_spans(self):
         self.assertLessEqual(np.diff(bridges.supports(self.s,np.full(len(self.s),7.))).max(),77.1)
     def test_a_bridge_without_steel_gets_none(self): self.assertEqual(bridges.supports(self.s,np.zeros(len(self.s))),[])
+class Joined(unittest.TestCase):
+    def test_a_street_cut_into_short_lines_counts_as_one(self): t={"highway":"secondary","name":"L"}; got=list(bridges.joined([(shapely.LineString([(k*40,0),(k*40+40,0)]),t) for k in range(3)])); self.assertEqual([round(l.length) for l,_ in got],[120])
+    def test_two_carriageways_stay_two(self): t={"highway":"motorway","name":"H"}; self.assertEqual(len(list(bridges.joined([(shapely.LineString([(0,y),(90,y)]),t) for y in(0,12)]))),2)
+
+class Mouth(unittest.TestCase):
+    def test_two_lines_that_start_at_one_point_are_not_each_others_continuation(self): a,b,c=[shapely.LineString(v) for v in([(0,0),(0,40)],[(0,0),(2,40)],[(0,0),(0,-40)])]; self.assertFalse(bridges.ahead(a,0,b,0)); self.assertTrue(bridges.ahead(a,0,c,0)); self.assertTrue(bridges.ahead(c,0,a,0))
+    def test_the_part_that_runs_on_is_as_wide_as_the_deck(self):
+        q=shapely.box(0,-10,60,8); m={"line":np.array([[55.,0],[80,0]]),"half":4.,"sides":bridges.sides(q,np.array([[58.,0],[55,0]]),np.array([1.,0]),4.)}; self.assertEqual([round(v) for v in m["sides"]],[8,10]); self.assertEqual([round(v) for v in bridges.strip(m).bounds],[55,-10,80,8])
+    def test_a_very_wide_square_does_not_run_on_whole(self): self.assertEqual(max(bridges.sides(shapely.box(0,-50,60,50),np.array([[58.,0]]),np.array([1.,0]),4.)),10)
+
 class Ridden(unittest.TestCase):
     DECK={"rings":[[[0,-6],[60,-6],[60,6],[0,6],[0,-6]]],"roads":[{"line":[[0,0,9],[60,0,9]],"lanes":2}]}
     def way(self,*p): return [0,1,1,1,3.,50,2,0,1,*[v for q in p for v in q]]

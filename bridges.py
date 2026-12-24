@@ -105,7 +105,15 @@ def landing(rise):
 def settled(p,half):
     import soil
     a,_=across(p,max(.5,half-.8)); s=sample(a.reshape(-1,2))[1].reshape(a.shape[:2]); g=soil.standing(a.reshape(-1,2)).reshape(a.shape[:2]); low=np.flatnonzero(median_filter(np.percentile(s,30,axis=1),3,mode="nearest")-np.percentile(g,15,axis=1)<LEVEL); return int(low[0]) if len(low) else None
-def outer(k,e): L=world()[2]; return not any(o!=k and bridge(L[o][1]) for o,_ in meeting(L[k][0].coords[e]))
+def ahead(l,e,other,f): a=np.array(l.coords); a=a if e else a[::-1]; b=np.array(other.coords); b=b[::-1] if f else b; return float((a[-1]-a[-2])@(b[1]-b[0]))>0
+def outer(k,e): L=world()[2]; return not any(o!=k and bridge(L[o][1]) and ahead(L[k][0],e,L[o][0],f) for o,f in meeting(L[k][0].coords[e]))
+def sides(q,p,way,half,most=6.):
+    out=[half,half]
+    for c in p:
+        for k,s in enumerate((1,-1)):
+            ray=shapely.LineString([c,c+np.array([-way[1],way[0]])*s*(half+most)]).intersection(q); out[k]=max(out[k],*(g.length for g in getattr(ray,"geoms",[ray]) if g.distance(shapely.Point(c))<.1),0)
+    return out
+def strip(m): l=shapely.LineString(m["line"]); return shapely.unary_union([l.buffer(m["half"],cap_style="flat"),l.buffer(m["sides"][0],single_sided=True),l.buffer(-m["sides"][1],single_sided=True)])
 @functools.lru_cache(1)
 def approaches():
     L=world()[2]; out=[]
@@ -126,7 +134,7 @@ def mouths(q,reach=60):
         l,t=L[k]
         if not bridge(t): continue
         for e in(0,-1):
-            if any(o!=k and bridge(L[o][1]) and L[o][0].intersects(q) for o,_ in meeting(l.coords[e])): continue
+            if any(o!=k and bridge(L[o][1]) and L[o][0].intersects(q) and ahead(l,e,L[o][0],f) for o,f in meeting(l.coords[e])): continue
             line=onward(k,e,reach+10+LONG); d=np.arange(0,line.length,1.); p=shapely.get_coordinates(shapely.line_interpolate_point(line,d)); on=shapely.contains_xy(q,*p.T)
             if len(p)<8 or not on.any(): continue
             last=int(np.flatnonzero(on&(d<=max(l.length,d[on][0]+1)))[-1])
@@ -134,7 +142,7 @@ def mouths(q,reach=60):
             if last+4>=len(p): continue
             half=wide(t)[0]/2; rise,way=rising(p[last:last+reach+2],half); run=settled(p[last:last+reach+2],half); run=(landing(rise) or 0) if run is None else run; end=min(run+1,len(way)-1)
             if any(np.hypot(*(p[last+end]-m["at"]))<3 and m["kind"]==t["highway"] for m in out): continue
-            out.append({"on":(shapely.LineString(p[last-1:last+end+1]),t),"line":p[max(0,last-LAP):last+end+1],"at":p[last+end],"way":way[end],"half":half,"kind":t["highway"],"name":t.get("name","")})
+            out.append({"on":(shapely.LineString(p[last-1:last+end+1]),t),"line":p[max(0,last-LAP):last+end+1],"at":p[last+end],"way":way[end],"half":half,"sides":sides(q,p[[max(0,last-k) for k in(2,5,8)]],way[0],half),"kind":t["highway"],"name":t.get("name","")})
     return out
 def pinned(c,q,ends):
     import soil
@@ -172,7 +180,7 @@ def decks(only=None,turn=0,of=1):
             if c is None: continue
             over=c[2]-c[3]
             if np.percentile(over[c[4]],90)<2 and not len(wet.query(q,predicate="intersects")): continue
-            ends=mouths(q); more=shapely.unary_union([q,*(shapely.LineString(m["line"]).buffer(m["half"],cap_style="flat") for m in ends if len(m["line"])>1)]); q=max(getattr(more,"geoms",[more]),key=lambda g:g.area).buffer(1.5,join_style="mitre").buffer(-1.5,join_style="mitre").simplify(.1); q=shapely.Polygon(q.exterior,[h for h in q.interiors if shapely.Polygon(h).area>6]); c=pinned(crown(q),q,ends)
+            ends=mouths(q); more=shapely.unary_union([q,*(strip(m) for m in ends if len(m["line"])>1)]); q=max(getattr(more,"geoms",[more]),key=lambda g:g.area).buffer(1.5,join_style="mitre").buffer(-1.5,quad_segs=3).simplify(.1); q=shapely.Polygon(q.exterior,[h for h in q.interiors if shapely.Polygon(h).area>6]); c=pinned(crown(q),q,ends)
             v,t=fill(q,3.,5.,4.4,3.)
             if not len(t): continue
             rim=shapely.distance(q.boundary,shapely.points(v)); z=at(c,v); g=[]
@@ -186,9 +194,14 @@ def decks(only=None,turn=0,of=1):
             y,x=c[2].shape; frames=truss(q) if any(w in next((items[k][1] for k in ks if items[k][1]),"") for w in STEEL) else []; out.append({"truss":frames,"name":next((items[k][1] for k in ks if items[k][1]),""),"dry":int(not len(wet.query(q,predicate="intersects"))),"ends":[[*np.round([*m["at"],*m["way"],m["half"]],2).tolist(),m["kind"]] for m in ends],"piers":piers(q,c,mine,L,Lt,frames),"rings":g,"v":np.round(np.c_[v,z,rim],2).ravel().tolist(),"t":t.ravel().tolist(),"grid":{"x":float(c[0]),"y":float(c[1]),"n":len(range(0,x,2)),"z":np.round(c[2][::2,::2],2).ravel().tolist()},"roads":roads})
     return out
 def spans(each=map,of=1):
-    f=HERE/os.environ.get("BRIDGES","cache/bridges26.json")
+    f=HERE/os.environ.get("BRIDGES","cache/bridges28.json")
     if f.exists(): return f.read_bytes()
     d=json.dumps({"decks":[d for part in each(functools.partial(decks,None,of=of),range(of)) for d in part],"spans":json.loads((HERE/"cache/bridges3.json").read_text())},separators=(",",":")).encode(); k=HERE/f"cache/tmp_bridges_{os.getpid()}"; k.write_bytes(d); os.replace(k,f); return d
+def joined(mine):
+    by={}; [by.setdefault((t["highway"],t.get("name")),[]).append((l,t)) for l,t in mine]
+    for v in by.values():
+        if len(v)<2: yield v[0]; continue
+        u=shapely.unary_union([l for l,_ in v]); u=shapely.line_merge(u) if u.geom_type=="MultiLineString" else u; yield from ((g,v[0][1]) for g in getattr(u,"geoms",[u]))
 def piers(q,c,mine,L,Lt,frames,every=28.,least=4.):
     import soil
     feet_,span=footed(frames); out=[]
@@ -196,13 +209,13 @@ def piers(q,c,mine,L,Lt,frames,every=28.,least=4.):
         top_,low=float(at(c,p[None])[0]),float(soil.standing(p[None])[0])
         if top_-low>least: out.append(np.round([*p,*e,w,top_,low,1],2).tolist())
     over=shapely.union_all([carried(),*(l.buffer(1.) for l,_ in mine)]); below=[(rest,wide(L[k][1])[0]/2+1.) for k in Lt.query(q,predicate="intersects") if under(*L[k]) and (rest:=L[k][0].intersection(q).difference(over)).length>5]
-    for way,tags in mine:
+    for way,tags in joined(mine):
         w,n=wide(tags); part=way.intersection(q)
         for s in getattr(part,"geoms",[part]) if n else ():
             if s.geom_type!="LineString" or s.length<every: continue
             many=round(s.length/every)
             for k in range(1,many):
-                for off in(0,3,-3,6,-6,9,-9):
+                for off in(0,3,-3,6,-6,9,-9,12,-12):
                     d=s.length*k/many+off; p=np.array(s.interpolate(d).coords[0]); e=np.array(s.interpolate(min(s.length,d+1)).coords[0])-np.array(s.interpolate(max(0,d-1)).coords[0]); e/=np.hypot(*e)+1e-9; bar=shapely.LineString([p+[-e[1]*w*.4,e[0]*w*.4],p-[-e[1]*w*.4,e[0]*w*.4]])
                     if all(l.distance(bar)>h for l,h in below): break
                 else: continue
