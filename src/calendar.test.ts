@@ -17,3 +17,8 @@ test("Now means Ottawa's clock, wherever the Mac is, in summer and winter time",
 test("no month has leaves and lying snow together", () => {
   for (const m of months) if (m.snow > 0.3) assert.ok(m.bare > 0.9, m.name);
 });
+test("bare trees never stand over July gardens: lawn, beds, boxes and vines turn with them", () => {
+  for (const m of months) if (m.bare === 1) assert.ok(m.lawn >= 0.6 && m.beds === 1 && m.boxes === 1 && m.vines === 1, m.name);
+  const { lawn, beds, boxes, vines } = climate(7);
+  assert.deepEqual([lawn, beds, boxes, vines], [0, 0, 0, 0]);
+});

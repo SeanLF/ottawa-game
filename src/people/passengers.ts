@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { image, me, uni } from "../core";
+import { me, uni } from "../core";
+import { sheet } from "./closet";
 import { skies } from "../skies";
 import { world } from "../world";
 import { BONE } from "./bones.glsl";
@@ -38,7 +39,7 @@ if (vGarb > ${PIECE.screen - 0.5}) diffuseColor.rgb = vec3(0.30, 0.42, 0.55) * (
   return m;
 };
 export const passengers = async (scene: THREE.Scene): Promise<Passengers> => {
-  const file = (kind: string) => `/models/folk/seated.${kind}`, [baked, raw, map, { scene: root }] = await Promise.all([fetch(file("json")).then((r) => r.json() as Promise<Baked>), fetch(file("pose")).then((r) => r.arrayBuffer()), image(file("webp"), true, 0, false), new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(file("glb"))]);
+  const file = (kind: string) => `/models/folk/seated.${kind}`, [baked, raw, map, { scene: root }] = await Promise.all([fetch(file("json")).then((r) => r.json() as Promise<Baked>), fetch(file("pose")).then((r) => r.arrayBuffer()), sheet("seated"), new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(file("glb"))]);
   const poses = new THREE.DataTexture(new Uint16Array(raw), baked.bones * 3, raw.byteLength / baked.bones / 24, THREE.RGBAFormat, THREE.HalfFloatType), whole = new THREE.BufferGeometry();
   poses.needsUpdate = true;
   root.updateMatrixWorld(true);

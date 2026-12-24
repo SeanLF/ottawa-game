@@ -5,6 +5,7 @@ import { type RefObject, useEffect, useRef } from "react";
 import { z } from "zod";
 import { input } from "../controls";
 import { sunAt } from "../light";
+import { rows } from "../player/move.ts";
 import { shape, type State, world as record } from "../world";
 import { catalog } from "./catalog";
 import { change, type Field, fieldsOf } from "./fields.ts";
@@ -13,8 +14,7 @@ import { push, rest } from "./split.ts";
 import { Popover, PopoverContent } from "./ui/popover";
 import { see, show, useFrame, useView } from "./view";
 
-const clockwork = ["/month", "/hour"], words = { "/style": "Ottawa", "/hour": "Time", "/camera": "View", "/ride": "Travel" }, schema = z.toJSONSchema(shape, { io: "input" });
-const waiting = ["/layers/solarpunk/transit"];
+const clockwork = ["/month", "/hour"], words = { "/style": "Ottawa", "/hour": "Time", "/camera": "View", "/ride": "Travel", ...Object.fromEntries(Object.entries(rows).map(([id, { label }]) => [`/ride/${id}`, label])) }, schema = z.toJSONSchema(shape, { io: "input" });
 const held = (f: Field) => clockwork.includes(f.path) ? { $state: "/now" } : null;
 const control = (f: Field) => {
   const bound = { $bindState: f.path };
@@ -23,7 +23,7 @@ const control = (f: Field) => {
   return { type: "Slider", props: { label: f.says, min: f.low, max: f.high, step: f.step, value: bound, day: f.path === "/hour" ? { $computed: "daylight", args: { month: { $state: "/month" } } } : null, months: f.path === "/month", disabled: held(f) } };
 };
 const panel = (other: State["style"]) => {
-  const fields = fieldsOf(schema, words, [...waiting, `/layers/${other}`]), rows = Object.entries(Object.groupBy(fields, (f) => f.kind === "toggle" ? f.path.slice(0, f.path.lastIndexOf("/")) : f.path));
+  const fields = fieldsOf(schema, words, [`/layers/${other}`]), rows = Object.entries(Object.groupBy(fields, (f) => f.kind === "toggle" ? f.path.slice(0, f.path.lastIndexOf("/")) : f.path));
   const spec: Spec = { root: "fields", elements: {
     fields: { type: "Stack", props: { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null }, children: rows.map(([path]) => path) },
     ...Object.fromEntries(rows.flatMap(([path, inside = []]) => inside[0].path === path ? [] : [[path, { type: "Grid", props: { columns: 2, gap: "sm", className: null }, children: [...inside.map((f) => f.path), ...(path ? [] : ["weather"])] }]])),

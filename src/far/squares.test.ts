@@ -26,15 +26,15 @@ test("the squares around him come nearest first, a broken one is not asked for a
   }) as typeof fetch;
   console.warn = () => {};
   try {
-    const around = squares(5000, (s) => { came.push(`${s.a}`); }, (s) => { went.push(`${s.a}`); }), walk = async (x: number) => { for (let k = 0; k < 12; k += 1) { around.step(x, 2000); await new Promise((go) => { setTimeout(go, 4); }); } };
+    const around = squares(5000, (s) => { came.push(`${s.a}`); }, (s) => { went.push(`${s.a}`); }), walk = async (x: number, done: () => boolean) => { for (let k = 0; k < 900 && !done(); k += 1) { around.step(x, 2000); await new Promise((go) => { setTimeout(go, 4); }); } around.step(x, 2000); };
     await around.known;
     assert.ok(!around.there(4000, 2000));
-    await walk(4000);
+    await walk(4000, () => came.length > 2 && asked.length > 4);
     assert.equal(asked[1], "/models/far/square_0_0.bin");
     assert.deepEqual([...came].sort(), ["-1", "0", "1"]);
     assert.ok(around.there(4000, 2000) && around.at(4000, 2000)?.a === 0);
     assert.equal(asked.filter((u) => u.includes("_2_0")).length, 1);
-    await walk(14000);
+    await walk(14000, () => went.length > 1);
     assert.deepEqual(went.sort(), ["-1", "0"]);
     assert.ok(!came.includes("9"));
   } finally { globalThis.fetch = real; console.warn = warn; }

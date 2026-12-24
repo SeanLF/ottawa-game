@@ -3,7 +3,7 @@ import rows from "./months.json" with { type: "json" };
 export const seasons = ["spring", "summer", "autumn", "winter"] as const;
 export type Season = (typeof seasons)[number];
 export interface Air { snowing: number; rain: number; cloud: number; mist: number }
-export interface Climate extends Air { name: string; season: Season; snow: number; autumn: number; spring: number; bare: number }
+export interface Climate extends Air { name: string; season: Season; snow: number; autumn: number; spring: number; bare: number; lawn: number; beds: number; boxes: number; vines: number }
 export interface Live extends Air { depth: number; says: string | null; degrees: number | null }
 const DEEP = 12;
 export const months = rows as Climate[];

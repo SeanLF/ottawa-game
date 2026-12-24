@@ -13,11 +13,12 @@ import { CAB, poseOf, seatsOf, standsOf, taken } from "./seats";
 export interface Section { id: string; front: number; rear: number; axles: number[]; doors: number[]; room: [ahead: number, behind: number] }
 export interface Look { roll: number; steer: number; door: number; bend: number; brake: number; sign: number; turn: number; seen: number; seed: number; load: number }
 type Blind = ReturnType<typeof blinds>;
+export const leaf = { value: 0 };
 const EXTRA = [["own", 4], ["lamp", 4], ["self", 2]] as const;
 const dress = <M extends THREE.Material>(material: M, uniforms: Record<string, THREE.IUniform>, flat: boolean): M => {
   material.customProgramCacheKey = () => `coach${flat}`;
   material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uSun: { value: sunWay } }, uniforms);
+    Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uSun: { value: sunWay }, uLeaf: leaf }, uniforms);
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${head}\n${varyings}\nuniform vec3 uSun;`).replace("#include <beginnormal_vertex>", "vec3 objectNormal = moved(normal, 0.0);")
       .replace("#include <begin_vertex>", `vec3 transformed = moved(position, 1.0); vAt = transformed; vEye = transpose(mat3(instanceMatrix)) * (cameraPosition - instanceMatrix[3].xyz); vSign = vec4(_part.y, _part.z, 0.0, _part.w); vLamp = lamp; vSelf = self;${flat ? "{ mat3 turn = mat3(instanceMatrix); vec3 low = transpose(turn) * uSun; float up = max(0.0, transformed.y); transformed.xz -= low.xz / max(low.y, 0.08) * up; transformed.y = 0.03; }" : ""}`);
     if (flat) { s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()"); return; }

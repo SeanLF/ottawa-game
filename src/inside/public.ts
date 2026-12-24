@@ -9,7 +9,7 @@ const FAR = 62, OTHER = 34, SPEED = 0.5, BESIDE = 0.52, SORT = 400;
 export interface Public { step: (dt: number, x: number, y: number, z: number, share: number) => void; posts: (x: number, y: number, z: number) => Guest[] }
 /** Draws the people who do not walk. They leave when you come too close to their place, as far as the rules say. */
 export const visitors = async (scene: THREE.Scene) => {
-  const draw = await company(scene), { list } = draw, act = (kind: number, name: string, seed: number): number[] => { const [first, count, fps] = list[kind].acts[name]; return [first, count, fps * (0.9 + (seed % 7) * 0.03), (seed * 37) % count]; };
+  const draw = await company(scene, true), { list } = draw, act = (kind: number, name: string, seed: number): number[] => { const [first, count, fps] = list[kind].acts[name]; return [first, count, fps * (0.9 + (seed % 7) * 0.03), (seed * 37) % count]; };
   return function* (plan: Plan, puts: readonly Put[], ready: (p: Public) => void): Work {
     const all: (Guest & { kind: number; own: number; size: number; moves: number[] })[] = [], on = riders(plan).map((r, k) => ({ ...r, kind: (k * 7) % list.length, own: k * 53 + 9, moves: act((k * 7) % list.length, r.act, k) }));
     for (const s of plan.stories) {
