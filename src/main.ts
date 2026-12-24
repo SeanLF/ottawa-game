@@ -1,0 +1,309 @@
+// @ts-nocheck
+import * as THREE from "three";
+import { ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, REACH, still, sunWay, uni } from "./core";
+import { bar, beam, deckAt, decks, finish, house, quad, roofMaterial, shell, span, wallDepth, wallMaterial } from "./buildings";
+import { chrome } from "./chrome";
+import { landmarks } from "./landmarks";
+import { plants, showPlants } from "./plants";
+import { sky } from "./sky";
+
+const canvas = document.querySelector("#view");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.05;
+let sharp = Math.min(devicePixelRatio, 2);
+renderer.setPixelRatio(sharp);
+const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600);
+const scene = new THREE.Scene();
+const { sun } = sky(renderer, scene);
+const groundMaterial = (tile, mask) => patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "ground", "varying vec2 vAt; varying vec2 vUv1; uniform vec2 corner;", "vAt = vec2(position.x, -position.z); vUv1 = (vAt - corner) / 128.0;", "varying vec2 vAt; varying vec2 vUv1; uniform sampler2D air; uniform sampler2D mask; uniform float haveAir;", {
+  color_fragment: `
+vec3 m = texture2D(mask, vUv1).rgb; float wob = (fbm(vAt * 0.45) - 0.5) * 0.9, way1 = (m.r - 0.502) * 15.94 + wob * 0.35, apron = (m.g - 0.502) * 15.94 + wob, wetd = (m.b - 0.502) * 15.94, wet = smoothstep(-0.12, 0.12, wetd + wob * 0.4), dr = dreamAt(vAt);
+vec3 real = mix(vec3(0.16), texture2D(air, vUv1).rgb, haveAir); float green = smoothstep(0.004, 0.03, real.g - max(real.r, real.b) * 0.99); float grey = dot(real, vec3(0.35, 0.45, 0.2)); real = mix(real, grey * vec3(1.03, 1.0, 0.95), 0.75 * (1.0 - green)); real = pow(real, vec3(0.72)) * 0.75;
+vec2 sett = vAt * vec2(6.0, 4.2); sett.x += 0.5 * mod(floor(sett.y), 2.0); vec2 sf = fract(sett); float soft = fwidth(sett.x) + 0.02, near = 1.0 - smoothstep(0.15, 0.6, soft);
+float joint = 1.0 - box1(0.06, 0.94, sf.x, soft) * box1(0.08, 0.92, sf.y, soft), one = hash2(floor(sett));
+vec3 stone = mix(vec3(0.36, 0.29, 0.23), vec3(0.50, 0.42, 0.34), mix(0.5, one, near)) * (0.85 + 0.3 * fbm(vAt * 0.35)); stone = mix(stone, vec3(0.13, 0.15, 0.06), joint * 0.75 * near);
+vec2 slabv = vAt * vec2(1.1, 1.7); slabv.x += 0.5 * mod(floor(slabv.y), 2.0); vec2 lf = fract(slabv); float ls = fwidth(slabv.x) + 0.012, lj = (1.0 - box1(0.02, 0.98, lf.x, ls) * box1(0.03, 0.97, lf.y, ls)) * (1.0 - smoothstep(0.1, 0.5, ls));
+vec3 slab = mix(vec3(0.47, 0.43, 0.37), vec3(0.56, 0.52, 0.45), hash2(floor(slabv))) * (0.86 + 0.25 * fbm(vAt * 0.5)); slab = mix(slab, vec3(0.16, 0.20, 0.08), lj * 0.8);
+float g1 = fbm(vAt * 0.9), g2 = noise2(vAt * 7.0), g3 = noise2(vAt * 19.0); vec3 lawn = mix(vec3(0.075, 0.135, 0.03), vec3(0.24, 0.31, 0.085), g1 * 0.55 + g2 * 0.25 + g3 * 0.25); lawn = mix(lawn, mix(vec3(0.60, 0.46, 0.14), vec3(0.48, 0.24, 0.40), step(0.5, noise2(vAt * 0.4))), step(0.88, g3) * step(0.45, g1) * 0.8);
+float way = smoothstep(-0.05, 0.05, way1), kerb = smoothstep(-0.22, -0.17, way1) * (1.0 - way);
+vec3 dreamy = mix(lawn, slab, smoothstep(-0.04, 0.04, apron)); dreamy = mix(dreamy, vec3(0.55, 0.50, 0.42), kerb); dreamy = mix(dreamy, stone, way);
+dreamy = mix(dreamy, vec3(0.20, 0.17, 0.11) * (0.7 + 0.6 * g2), smoothstep(-2.6, -0.3, wetd + wob * 1.5) * (1.0 - way));
+vec3 land = mix(real, dreamy, smoothstep(0.1, 0.8, dr)); vec2 wv = vAt * 0.55 + uT * vec2(0.12, 0.09); float ripple = noise2(wv) + 0.5 * noise2(wv * 2.7 - uT * 0.1);
+diffuseColor.rgb = mix(land, mix(vec3(0.035, 0.075, 0.075), vec3(0.05, 0.11, 0.10), ripple), wet);`,
+  roughnessmap_fragment: "roughnessFactor = mix(mix(0.95, 0.8, way * dr), 0.07, wet);",
+  normal_fragment_maps: "if (wet > 0.5) { float e = 0.35; normal = normalize(normal + (viewMatrix * vec4((noise2(wv * 1.6 + vec2(e, 0)) - noise2(wv * 1.6)) * 0.35, 0.0, (noise2(wv * 1.6 + vec2(0, e)) - noise2(wv * 1.6)) * 0.35, 0.0)).xyz); }",
+}, { air: tile.air, mask: { value: mask }, haveAir: tile.haveAir, corner: { value: new THREE.Vector2(tile.i * CELL, tile.j * CELL) } });
+
+fetch("/bridges").then((r) => r.json()).then((l) => l.forEach((b, k) => span(scene, b, k + 1)));
+const marks = await landmarks(scene, renderer);
+const kept = new Set(), tiles = new Map();
+const plant = async (i, j) => {
+  const d = await (await fetch(`/tile/${i}/${j}`)).json();
+  const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, ground: floats(d.ground), solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)) };
+  const born = uni.uT.value + 0.05, W = floats(d.walls), R = floats(d.roofs), T = floats(d.trees), G = tile.ground, n = d.n, x0 = i * CELL, y0 = j * CELL;
+  const mids = d.own.map(() => [0, 0, 0]);
+  for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
+  const seed = (b) => (d.own[b] * 0.61803) % 1 * 97;
+  const at = [], how = [], who = [], mid = [], normal = [], index = [];
+  for (let k = 0; k < W.length; k += 8) {
+    if (marks.own.has(d.own[W[k + 7]])) continue;
+    const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), o = at.length / 3, mm = mids[b];
+    for (const [x, y, z, s] of [[ax, ay, z0 || -3, 0], [bx, by, z0 || -3, long], [bx, by, z1, long], [ax, ay, z1, 0]]) {
+      at.push(x, base, -y);
+      how.push(s, long, z1, z);
+      who.push(seed(b), kept.has(d.own[b]) ? 1 : 0, born, b);
+      mid.push(mm[0] / mm[2], mm[1] / mm[2]);
+      normal.push((by - ay) / long, 0, (bx - ax) / long);
+    }
+    index.push(o, o + 1, o + 2, o, o + 2, o + 3);
+  }
+  if (index.length) tile.group.add(tile.walls = mesh(at, index, { how: [how, 4], who: [who, 4], mid: [mid, 2], normal: [normal, 3] }, wallMaterial, wallDepth, true));
+  const ra = [], rh = [], rw = [], rm = [], rn = [];
+  for (let k = 0; k < R.length; k += 9) for (let q = 0; q < 3; q += 1) {
+    const b = R[k + 8];
+    if (marks.own.has(d.own[b])) continue;
+    ra.push(R[k + q * 2], R[k + 7], -R[k + q * 2 + 1]);
+    rh.push(0, 1, R[k + 6], R[k + 6]);
+    rw.push(seed(b), kept.has(d.own[b]) ? 1 : 0, born, b);
+    rm.push(mids[b][0] / mids[b][2], mids[b][1] / mids[b][2]);
+    rn.push(0, 1, 0);
+  }
+  if (ra.length) tile.group.add(tile.roofs = mesh(ra, null, { how: [rh, 4], who: [rw, 4], mid: [rm, 2], normal: [rn, 3] }, roofMaterial, wallDepth, true));
+  const K = floats(d.links ?? ""), ls = shell(), lr = shell(), lw = shell();
+  for (let k = 0; k < K.length; k += 9) {
+    const [ax, ay, bx, by, wide, base, z0, z1, sd] = K.subarray(k, k + 9), long = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / long, uy = (by - ay) / long, x = (ax + bx) / 2, y = (ay + by) / 2, who = [sd, 2, born, 0], mid = [x, y];
+    house(ls, lr, lw, { x, y, base: base + z0, ax: ux, ay: uy, long, deep: wide, tall: z1 - z0, seed: sd, born, gable: 1.6 + (sd % 7) / 5 });
+    for (const s of [-0.42, 0.42]) {
+      let last = null;
+      for (let q = 0; q <= 10; q += 1) {
+        const u = (q / 10 - 0.5) * long, z = base + z0 - 0.35 - 2.6 * Math.pow(Math.abs(q / 5 - 1), 2.4), now = [x + ux * u - uy * s * wide, z, -(y + uy * u + ux * s * wide)];
+        if (last) bar(lw, last, now, 0.36, 0.5, who, mid);
+        last = now;
+      }
+    }
+    const c = (u, v) => [x + ux * u - uy * v, base + z0 - 0.05, -(y + uy * u + ux * v)];
+    quad(lw, [c(-long / 2, -wide / 2), c(long / 2, -wide / 2), c(long / 2, wide / 2), c(-long / 2, wide / 2)], [[0, long, 0, 0], [long, long, 0, 0], [long, long, 0, 0], [0, long, 0, 0]], who, mid, [0, -1, 0]);
+  }
+  finish(tile.group, ls, wallMaterial, wallDepth);
+  finish(tile.group, lr, roofMaterial, wallDepth);
+  finish(tile.group, lw, beam, wallDepth);
+  const ga = [], gi = [];
+  for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) ga.push(x0 + x * 2, G[y * n + x], -(y0 + y * 2));
+  for (let y = 0; y < n - 1; y += 1) for (let x = 0; x < n - 1; x += 1) { const o = y * n + x; gi.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
+  const maskMap = await image(d.mask, false);
+  tile.when = performance.now();
+  maskMap.flipY = false;
+  maskMap.needsUpdate = true;
+  tile.group.add(mesh(ga, gi, {}, groundMaterial(tile, maskMap), null, false));
+  plants(tile, T, floats(d.bush ?? ""), born, G[0]);
+  scene.add(tile.group);
+  image(`/air/${i}/${j}`, true).then((t) => { tile.air.value = t; tile.haveAir.value = 1; }, () => {});
+  return tile;
+};
+const drop = (key, tile) => {
+  scene.remove(tile.group);
+  tile.group.traverse((o) => { if (o.geometry && !tile.trees.includes(o)) o.geometry.dispose(); });
+  if (tile.air.value !== blank) tile.air.value.dispose();
+  tiles.delete(key);
+};
+
+const busy = new Map(), sour = new Map();
+const cost = (i, j) => {
+  const dx = i * CELL + HALF - (trip ? trip.x : me.x + vx * 1.6), dy = j * CELL + HALF - (trip ? trip.y : me.y + vy * 1.6), far = Math.hypot(dx, dy) || 1;
+  return far * (1.15 - 0.55 * (dx * Math.cos(me.look) + dy * Math.sin(me.look)) / far);
+};
+const grow = () => {
+  if (busy.size >= 5) return;
+  const hx = trip ? trip.x : me.x, hy = trip ? trip.y : me.y, here = [Math.floor(hx / CELL), Math.floor(hy / CELL)], edge = new Map();
+  if (!tiles.has(name(...here))) edge.set(name(...here), here);
+  for (const t of tiles.values()) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) edge.set(name(t.i + a, t.j + b), [t.i + a, t.j + b]);
+  let best = null, least = REACH;
+  for (const [key, c] of edge) {
+    if (tiles.has(key) || busy.has(key) || (sour.get(key) ?? 0) > performance.now()) continue;
+    const v = cost(...c);
+    if (v < least) [best, least] = [[key, c], v];
+  }
+  if (!best) return;
+  const [key, c] = best;
+  busy.set(key, 1);
+  plant(...c).then((t) => tiles.set(key, t), (e) => { console.warn("piece failed", key, String(e)); sour.set(key, performance.now() + 6000); }).finally(() => busy.delete(key));
+  grow();
+};
+
+const paints = new Map();
+const photo = async (id) => {
+  const d = await (await fetch(`/ride/${id}`)).json();
+  const old = paints.get(id);
+  const F = floats(d.faces), W = 17, at = [], uv = [], index = [], map = await image(d.wall, true);
+  map.flipY = false;
+  map.needsUpdate = true;
+  for (let k = 0; k < F.length; k += W) {
+    const [ax, ay, bx, by, z0, , , u, v, w, h, , , , tall] = F.subarray(k, k + W);
+    if (u < 0) continue;
+    const l = Math.hypot(bx - ax, by - ay), nx = (by - ay) / l * 0.07, ny = -(bx - ax) / l * 0.07, o = at.length / 3;
+    for (const [x, y, z, s, r] of [[ax, ay, z0, 0, 1], [bx, by, z0, 1, 1], [bx, by, z0 + tall, 1, 0], [ax, ay, z0 + tall, 0, 0]]) { at.push(x + nx, z, -(y + ny)); uv.push(u + s * w, v + r * h); }
+    index.push(o, o + 1, o + 2, o, o + 2, o + 3);
+  }
+  const m = mesh(at, index, { uv: [uv, 2] }, new THREE.MeshBasicMaterial({ map, transparent: true, toneMapped: false, side: THREE.DoubleSide, color: 0xf4f0ea }), null, false);
+  m.renderOrder = 2;
+  if (old) scene.remove(old);
+  m.userData.street = d.street;
+  paints.set(id, m);
+  scene.add(m);
+  for (const o of d.own ?? []) kept.add(o);
+  for (const t of tiles.values()) for (const g of [t.walls, t.roofs]) if (g) {
+    const a = g.geometry.attributes.who;
+    for (let k = 0; k < a.count; k += 1) if (kept.has(t.own[a.getW(k)])) a.setY(k, 1);
+    a.needsUpdate = true;
+  }
+};
+const tileAt = (x, y) => tiles.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
+const height = (x, y) => {
+  const t = tileAt(x, y);
+  if (!t) return null;
+  const u = (x - t.i * CELL) / 2, v = (y - t.j * CELL) / 2, a = Math.min(t.n - 2, Math.floor(u)), b = Math.min(t.n - 2, Math.floor(v)), p = u - a, q = v - b, G = t.ground, o = b * t.n + a;
+  return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + t.n] * (1 - p) + G[o + t.n + 1] * p) * q;
+};
+const solid = (x, y) => {
+  const t = tileAt(x, y);
+  if (!t) return true;
+  const k = Math.floor(y - t.j * CELL) * CELL + Math.floor(x - t.i * CELL);
+  return (t.solid[k >> 3] >> (7 - (k & 7))) & 1;
+};
+
+let trip = null, roads = [];
+fetch("/names").then((r) => r.json()).then((l) => { roads = l; });
+const clearSpot = (x, y) => { for (let r = 0; r < 40; r += 1) for (let a = 0; a < 6.28; a += r ? 1.2 / r : 7) { const p = x + Math.cos(a) * r, q = y + Math.sin(a) * r; if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => solid(p + i, q + j))) return [p, q]; } return [x, y]; };
+const go = (x, y, land = true) => { const d = Math.hypot(x - me.x, y - me.y); trip = { x0: me.x, y0: me.y, l0: me.lift, x, y, l1: land ? 0 : me.lift, t: 0, long: Math.min(2.6, 0.35 + Math.sqrt(d) * 0.075), arc: d > 90 && me.lift < 40 ? Math.min(70, d * 0.12) : 0 }; };
+const hit = (px, py) => {
+  const v = new THREE.Vector3(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, 0.5).unproject(camera).sub(camera.position).normalize();
+  let t = 0.6, free = null;
+  while (t < 700) {
+    const x = camera.position.x + v.x * t, y = -(camera.position.z + v.z * t), z = camera.position.y + v.y * t, d = deckAt(x, y), h = height(x, y);
+    if (h === null) return free;
+    const f = d !== null && z > d - 1.5 ? d : h;
+    if (z <= f) return { x, y, z: f, wall: false };
+    if (z < h + 24 && solid(x, y) && d === null) return free && { ...free, z: height(free.x, free.y), wall: true };
+    free = { x, y };
+    t += 0.25 + t * 0.012;
+  }
+  return null;
+};
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+ring.renderOrder = 5;
+ring.visible = false;
+scene.add(ring);
+const held = new Set();
+const turn = () => { me.dream = me.dream ? 0 : 1; uni.uWave.value.set(me.x, me.y, 0, me.dream); };
+if (!me.dream) uni.uWave.value.w = 1, uni.uWave.value.z = 0;
+addEventListener("keydown", (e) => { if (!e.repeat && e.code === "KeyT") turn(); held.add(e.code); if (e.code === "Space") e.preventDefault(); });
+addEventListener("keyup", (e) => held.delete(e.code));
+addEventListener("blur", () => held.clear());
+canvas.addEventListener("pointerdown", (e) => canvas.setPointerCapture(e.pointerId));
+let pulled = 0;
+canvas.addEventListener("pointerdown", () => { pulled = 0; });
+canvas.addEventListener("pointerup", (e) => { if (pulled < 5) { const h = hit(e.clientX, e.clientY); if (h) go(...clearSpot(h.x, h.y)); } });
+canvas.addEventListener("pointerleave", () => { ring.visible = false; });
+canvas.addEventListener("pointermove", (e) => {
+  if (e.buttons) { pulled += Math.abs(e.movementX) + Math.abs(e.movementY); me.look += e.movementX * 0.003; me.tilt += e.movementY * 0.003; ring.visible = false; return; }
+  const h = hit(e.clientX, e.clientY);
+  ring.visible = !!h && Math.hypot(h.x - me.x, h.y - me.y) > 1.5;
+  if (h) { ring.position.set(h.x, (h.z ?? 0) + 0.12, -h.y); ring.scale.setScalar(1 + Math.hypot(h.x - me.x, h.y - me.y) * 0.02); }
+});
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); const k = -Math.sign(e.deltaY) * Math.min(30, Math.abs(e.deltaY)) * 0.06 * (1 + me.lift / 12); me.x += Math.cos(me.look) * k; me.y += Math.sin(me.look) * k; }, { passive: false });
+const key = (...codes) => codes.some((c) => held.has(c)) ? 1 : 0, stick = (v) => Math.abs(v) > 0.15 ? v : 0;
+const save = () => { if (!still) sessionStorage.setItem("me", JSON.stringify(me)); };
+if (!still) {
+  const news = new EventSource("/news");
+  news.addEventListener("ride", (e) => photo(JSON.parse(e.data).name));
+  addEventListener("pagehide", save);
+}
+fetch("/rides").then((r) => r.json()).then((l) => l.forEach(photo));
+
+const ui = chrome({ me, still, tiles, busy, decks, paints, go, clearSpot, turn, tour: () => trip, speed: () => speed, street: () => street, roads: () => roads });
+let told = 0, street = "", speed = 0, boost = 0, vx = 0, vy = 0, before = 0, was = false, eye = null, slow = 0, count = 0, clock = 0, awake = 0;
+const start = performance.now();
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min(0.05, (now - before) / 1000), raw = now - before;
+  before = now;
+  uni.uT.value = (now - start) / 1000;
+  const pad = still ? null : navigator.getGamepads?.().find((p) => p), [lx, ly, rx, ry] = pad ? pad.axes.map(stick) : [0, 0, 0, 0], tri = pad?.buttons[3]?.pressed;
+  if (tri && !was) turn();
+  was = tri;
+  const push = key("ShiftLeft", "ShiftRight") || pad?.buttons[10]?.pressed || pad?.buttons[0]?.pressed, going = Math.min(1, Math.hypot(key("KeyW") - key("KeyS") - ly, key("KeyD") - key("KeyA") + lx));
+  const goal = going * (push ? (me.lift > 6 ? (boost > 2.5 ? 110 : 60) : 22) : 5 + Math.min(me.lift, 60) * 0.35);
+  boost = push && going > 0.8 && me.lift > 6 ? boost + dt : 0;
+  speed += (goal - speed) * Math.min(1, dt * (goal > speed ? 1.8 : 4));
+  const pace = speed * dt / Math.max(going, 0.01);
+  const wideLook = 68 + Math.min(20, speed * 0.17);
+  if (Math.abs(camera.fov - wideLook) > 0.2) { camera.fov = wideLook; camera.updateProjectionMatrix(); }
+  me.look -= (key("ArrowRight", "KeyE") - key("ArrowLeft", "KeyQ") + rx) * 1.9 * dt;
+  me.tilt = THREE.MathUtils.clamp(me.tilt + (key("ArrowUp") - key("ArrowDown") - ry) * 1.3 * dt, -1.45, 1.45);
+  me.lift = THREE.MathUtils.clamp(me.lift + (key("Space") - key("KeyC") + (pad?.buttons[7]?.value ?? 0) - (pad?.buttons[6]?.value ?? 0)) * (10 + me.lift * 0.5) * dt, 0, 260);
+  const ahead = key("KeyW") - key("KeyS") - ly, right = key("KeyD") - key("KeyA") + lx, c = Math.cos(me.look), s = Math.sin(me.look);
+  const mx = (c * ahead + s * right) * pace, my = (s * ahead - c * right) * pace;
+  const free = (a, b) => me.lift > 14 ? !!tileAt(a, b) : ![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([i, j]) => solid(a + i, b + j)) || solid(me.x, me.y);
+  const ox = me.x, oy = me.y;
+  if (free(me.x + mx, me.y)) me.x += mx;
+  if (free(me.x, me.y + my)) me.y += my;
+  if (dt) vx += ((me.x - ox) / dt - vx) * 0.1, vy += ((me.y - oy) / dt - vy) * 0.1;
+  if (trip) {
+    if (going > 0.2) trip = null;
+    else {
+      trip.t = Math.min(1, trip.t + dt / trip.long);
+      const e = trip.t < 0.5 ? 4 * trip.t ** 3 : 1 - (-2 * trip.t + 2) ** 3 / 2;
+      me.x = trip.x0 + (trip.x - trip.x0) * e;
+      me.y = trip.y0 + (trip.y - trip.y0) * e;
+      me.lift = trip.l0 + (trip.l1 - trip.l0) * e + Math.sin(Math.PI * e) * trip.arc;
+      if (trip.t >= 1) trip = null;
+    }
+  }
+  let ground = height(me.x, me.y) ?? eye ?? 70;
+  const deck = deckAt(me.x, me.y);
+  if (deck !== null && (eye === null || eye + me.lift > deck - 2.5)) ground = Math.max(ground, deck);
+  eye = eye === null ? ground : eye + (ground - eye) * Math.min(1, dt * 9);
+  const top = eye + 1.7 + me.lift;
+  camera.position.set(me.x, top, -me.y);
+  camera.lookAt(me.x + c * Math.cos(me.tilt), top + Math.sin(me.tilt), -me.y - s * Math.cos(me.tilt));
+  uni.uMe.value.set(me.x, me.y, top);
+  if (uni.uWave.value.z < 1e5) uni.uWave.value.z += dt * (me.dream || clock > 0.1 ? 55 + uni.uWave.value.z * 0.25 : 0);
+  if (!me.dream && uni.uWave.value.w === 1) uni.uWave.value.z = 0;
+  const size = 90 + me.lift, sc = sun.shadow.camera;
+  if (Math.abs(sc.right - size) > 12) { Object.assign(sc, { left: -size, right: size, top: size, bottom: -size }); sc.updateProjectionMatrix(); }
+  const step = size * 2 / 3072 * 8, cx = Math.round((me.x + c * size * 0.55) / step) * step, cy = Math.round((me.y + s * size * 0.55) / step) * step;
+  sun.target.position.set(cx, eye, -cy);
+  sun.position.copy(sun.target.position).addScaledVector(sunWay, 260);
+  if (camera.aspect !== innerWidth / innerHeight) {
+    renderer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+  }
+  if (now > awake) {
+    awake = now + 60;
+    grow();
+    marks.show();
+    ui.tick();
+    for (const [k, t] of tiles) {
+      const far = Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y);
+      if (far > FORGET) drop(k, t);
+      else showPlants(t, far);
+    }
+  }
+  renderer.render(scene, camera);
+  clock += dt;
+  count += 1;
+  slow += raw;
+  if (count === 45) {
+    const f = 45000 / slow;
+    if (clock > 6 && !still && f < 50 && sharp > 1) renderer.setPixelRatio(sharp = Math.max(1, sharp - 0.25));
+    document.body.dataset.fps = f.toFixed(0);
+    count = slow = 0;
+  }
+  if (now > told) { told = now + 300; let best = 30, text = ""; for (const [t, c] of roads) for (let k = 2; k < c.length; k += 2) { const ax = c[k - 2], ay = c[k - 1], dx = c[k] - ax, dy = c[k + 1] - ay, u = Math.max(0, Math.min(1, ((me.x - ax) * dx + (me.y - ay) * dy) / (dx * dx + dy * dy || 1))), q = Math.hypot(me.x - ax - dx * u, me.y - ay - dy * u); if (q < best) best = q, text = t; } street = text; }
+  document.body.dataset.tiles = tiles.size;
+  document.body.dataset.calls = renderer.info.render.calls;
+  document.body.dataset.tris = renderer.info.render.triangles;
+});
