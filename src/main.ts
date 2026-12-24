@@ -86,7 +86,7 @@ const stuff = late("stuff", furniture(scene, blocks, land.height));
 const crowd = late("crowd", started().then(() => folk(scene, { ...land, deck: deckAt, posts: (x, y) => [...land.posts(x, y, 1.6), ...frost.posts(x, y)] })));
 const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(scene, { ...land, deck: deckAt, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small()] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...land, deck: deckAt, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
-const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? [])] });
+const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()] });
 mall = late("mall", (inDoors() ? Promise.resolve() : wait(2500)).then(() => inside(scene, renderer, camera)).then((m) => { if (me.indoors !== null) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
 const city = growth(blocks, { raise: (i, j, was) => raise(i, j, { scene, marks, kinds, books: put.books }, was), raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift });
 
@@ -99,7 +99,7 @@ const pointer = hands(canvas, { stride: walker.stride, tap: (x, y) => {
 } });
 tell.start({ canvas, camera, things: put, pointer, hit: (x, y) => { const room = walker.indoors(); return room ? room.hit(x, y) : hit(x, y); }, around: () => blocks.values(), street: (x, y) => streetAt(roads, x, y),
   called: (own) => put.books.called(own) || (marks.list.find((m) => m.own.includes(own))?.name ?? ""), room: (x, y, z) => { const room = walker.indoors(); return room ? room.called(x, y, z) : null; },
-  bodies: () => bodiesOf(wheels.now?.rides ?? [], buses.now?.rides ?? [], crowd.now?.people ?? [], (x, y) => deckAt(x, y) ?? land.height(x, y) ?? 0) });
+  bodies: () => bodiesOf([...(wheels.now?.rides ?? []), ...frost.small()], buses.now?.rides ?? [], crowd.now?.people ?? [], (x, y) => deckAt(x, y) ?? land.height(x, y) ?? 0) });
 const point = (dt: number): void => {
   const room = walker.indoors(), trip = walker.trip(), mark = room?.pin ?? pin, at = pointer();
   if (trip && aim) { mark.show(dt, aim, Math.min(1, (1 - trip.t) * 3)); return; }
