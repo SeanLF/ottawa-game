@@ -1,6 +1,6 @@
 // @ts-nocheck
 import * as THREE from "three";
-import { ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, REACH, still, sunWay, uni, fresh } from "./core";
+import { drain, lifts, ask, blank, CELL, floats, FORGET, HALF, image, me, mesh, name, patch, REACH, still, sunWay, uni, fresh } from "./core";
 import { bar, beam, finish, house, quad, roofMaterial, roofOf, shell, wallDepth, wallMaterial } from "./buildings";
 import { chrome } from "./chrome";
 import { cursor } from "./cursor";
@@ -91,27 +91,28 @@ const aerial = (tile, size) => {
 const plant = async (i, j) => {
   const d = await (await fetch(`/tile/${i}/${j}`)).json();
   const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, ground: floats(d.ground), levels: d.levels ? floats(d.levels) : null, signs: d.signs, sign: null, solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)), tops: Uint8Array.from(atob(d.tops), (c) => c.charCodeAt(0)), edges: floats(d.walls) };
-  const born = uni.uT.value + 0.05, W = floats(d.walls), R = floats(d.roofs), T = floats(d.trees), G = tile.ground, n = d.n, x0 = i * CELL, y0 = j * CELL;
+  const born = uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), R = floats(d.roofs), T = floats(d.trees), G = tile.ground, n = d.n, x0 = i * CELL, y0 = j * CELL;
   const mids = d.own.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
   const seed = (b) => Math.abs(d.own[b] * 0.61803) % 1 * 97;
   const tops = d.own.map(() => 0);
   for (let k = 0; k < W.length; k += 8) tops[W[k + 7]] = Math.max(tops[W[k + 7]], W[k + 5]);
   const kindOf = (b) => { const c = kinds[d.own[b]] ?? 0, h = tops[b]; return c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(d.own[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
-  const at = [], how = [], who = [], mid = [], normal = [], index = [];
+  const at = [], how = [], who = [], mid = [], foot = [], normal = [], index = [];
   for (let k = 0; k < W.length; k += 8) {
     if (marks.own.has(d.own[W[k + 7]])) continue;
-    const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), o = at.length / 3, mm = mids[b];
-    for (const [x, y, z, s] of [[ax, ay, z0 || -3, 0], [bx, by, z0 || -3, long], [bx, by, z1, long], [ax, ay, z1, 0]]) {
+    const [ax, ay, bx, by, z0, z1, base, b] = W.subarray(k, k + 8), long = Math.hypot(bx - ax, by - ay), o = at.length / 3, mm = mids[b], deep = Math.min(-3, F[k / 4] - 2);
+    for (const [x, y, z, s] of [[ax, ay, z0 || deep, 0], [bx, by, z0 || deep, long], [bx, by, z1, long], [ax, ay, z1, 0]]) {
       at.push(x, base, -y);
       how.push(s, long, z1, z);
       who.push(seed(b), kindOf(b) / 10, born, b);
       mid.push(mm[0] / mm[2], mm[1] / mm[2]);
+      foot.push(z0 ? -99 : F[k / 4], F[k / 4 + 1]);
       normal.push((by - ay) / long, 0, (bx - ax) / long);
     }
     index.push(o, o + 1, o + 2, o, o + 2, o + 3);
   }
-  if (index.length) tile.group.add(tile.walls = mesh(at, index, { how: [how, 4], who: [who, 4], mid: [mid, 2], normal: [normal, 3] }, wallMaterial, wallDepth, true));
+  if (index.length) tile.group.add(tile.walls = mesh(at, index, { how: [how, 4], who: [who, 4], mid: [mid, 2], foot: [foot, 2], normal: [normal, 3] }, wallMaterial, wallDepth, true));
   const ra = [], rh = [], rw = [], rm = [], rn = [];
   for (let k = 0; k < R.length; k += 9) for (let q = 0; q < 3; q += 1) {
     const b = R[k + 8];
@@ -345,12 +346,14 @@ input.on("jump", () => {
 });
 const log = report(renderer, still);
 grow();
+lifts(renderer);
 renderer.setAnimationLoop((now) => {
   nerd.begin();
   log.begin();
   const dt = Math.min(0.05, (now - before) / 1000), raw = now - before;
   before = now;
   uni.uT.value = (now - start) / 1000;
+  drain(tiles.size < 20 ? 24 : 5);
   tick(uni.uT.value);
   shift(dt, now);
   weather(melt[0], innerHeight * sharp);

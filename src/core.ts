@@ -27,17 +27,22 @@ export const patch = (material, key, vertexHead, vertexBody, fragmentHead, edits
   return material;
 };
 export const rise = `
-attribute vec4 how; attribute vec4 who; attribute vec2 mid;
+attribute vec4 how; attribute vec4 who; attribute vec2 mid; attribute vec2 foot; varying vec2 vFoot;
 varying vec4 vHow; varying vec4 vWho; varying float vDream;
 float grown(float born) { float t = clamp((uT - born - distance(mid, uMe.xy) * 0.0025) / 1.1, 0.0, 1.0); return 1.0 - pow(1.0 - t, 3.0); }`;
 export const lift = `
-vDream = dreamAt(mid); vHow = how; vWho = who; float sink = vDream * step(who.y, 0.5);
+vDream = dreamAt(mid); vHow = how; vWho = who; vFoot = foot; float sink = vDream * step(who.y, 0.5);
 float hh = max(how.w, 0.0); hh = mix(hh, low(hh), sink) * grown(who.z); if (who.y > 1.5) hh = max(how.w, 0.0) * vDream * grown(who.z); transformed.y = position.y + hh + min(how.w, 0.0);
 vHow.w = hh + min(how.w, 0.0); vHow.z = mix(how.z, low(how.z), clamp(sink, 0.0, 1.0)); if (who.y > 1.5 && vDream < 0.02) transformed = vec3(0.0, -900.0, 0.0);`;
 export const lots = (s) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 export const name = (i, j) => `${i},${j}`;
 export const blank = new THREE.DataTexture(new Uint8Array([60, 60, 60, 255]), 1, 1);
 blank.needsUpdate = true;
+const queue = [];
+let chip = null;
+export const lifts = (renderer) => { chip = renderer; };
+export const drain = (most = 4) => { for (let k = 0; k < most && queue.length; k += 1) { const [t, ok] = queue.shift(); chip.initTexture(t); ok(); } };
+const send = (t) => chip ? new Promise((ok) => { queue.push([t, ok]); }) : null;
 export const image = async (src, colour, size = 0, flip = true) => {
   const r = await fetch(src);
   if (!r.ok) throw new Error(`${src} ${r.status}`);
@@ -48,6 +53,7 @@ export const image = async (src, colour, size = 0, flip = true) => {
   if (!colour) t.generateMipmaps = false, t.minFilter = THREE.LinearFilter;
   t.needsUpdate = true;
   t.onUpdate = () => { bitmap.close(); t.onUpdate = null; };
+  if (colour) await send(t);
   return t;
 };
 export const mesh = (at, index, extra, material, depth, shadow) => {
