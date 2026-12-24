@@ -5,6 +5,8 @@ import { roofOf, wallDepth, wallMaterial } from "../buildings";
 import { blank, CELL, floats, image, me, mesh, uni } from "../core";
 import type { Held } from "../batch";
 import type { Grove } from "../green/trees";
+import { unpack } from "../marks";
+import { paint } from "../paint";
 import { plants, showPlants } from "../plants";
 import type { Post } from "../room";
 import { signs } from "../signs";
@@ -15,12 +17,12 @@ import { water } from "../water";
 import { groundMaterial } from "./look";
 
 export interface Block {
-  i: number; j: number; n: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
+  i: number; j: number; n: number; grain: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
   ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean })[]; tracks?: Float32Array;
   drive: string; things: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; fronts?: { group: THREE.Group | null };
 }
-export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "lane", "deck", "line"]);
+export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "lane", "deck", "line", "mark"]);
 const LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
 export const aerial = (tile, size) => {
   tile.fine = size;
@@ -29,7 +31,7 @@ export const aerial = (tile, size) => {
 const BULK = { 0: 0.22, 1: 0.55, 2: 0.4, 3: 0.35, 6: 1.6, 7: 0, 11: 0.55 };
 export const raise = async (i: number, j: number, { scene, marks, kinds, height }: { scene: THREE.Scene; marks: { own: { has: (id: number) => boolean } }; kinds: Record<string, number>; height: (x: number, y: number) => number | null }): Promise<Block> => {
   const d = await (await fetch(`/tile/${i}/${j}`)).json();
-  const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, drive: d.drive, things: floats(d.things ?? ""), ground: floats(d.ground), levels: d.levels ? floats(d.levels) : null, signs: d.signs, sign: null, solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)), tops: Uint8Array.from(atob(d.tops), (c) => c.charCodeAt(0)), get edges() { return (me.dream && tile.roof?.edges) || W; } };
+  const tile = { i, j, air: { value: blank }, haveAir: { value: 0 }, group: new THREE.Group(), own: d.own, n: d.n, grain: d.grain ?? 0, drive: d.drive, things: floats(d.things ?? ""), ground: floats(d.ground), levels: d.levels ? floats(d.levels) : null, signs: d.signs, sign: null, solid: Uint8Array.from(atob(d.solid), (c) => c.charCodeAt(0)), tops: Uint8Array.from(atob(d.tops), (c) => c.charCodeAt(0)), get edges() { return (me.dream && tile.roof?.edges) || W; } };
   const born = uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), R = floats(d.roofs), T = floats(d.trees), G = tile.ground, n = d.n, x0 = i * CELL, y0 = j * CELL;
   const mids = d.own.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
@@ -77,10 +79,13 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, height 
   for (let k = 0; k < T.length; k += 6) tile.posts.push({ x: T[k], y: T[k + 1], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5 });
   { const F2 = floats(d.things ?? ""); for (let k = 0; k < F2.length; k += 7) { const r = BULK[F2[k + 3]]; if (r) tile.posts.push({ x: F2[k], y: F2[k + 1], r, dream: false }); } }
   tile.tracks = floats(d.paths ?? "");
-  furnish(tile, floats(d.things ?? ""), tile.tracks, (x, y) => {
+  const floor = (x: number, y: number) => {
     const u = THREE.MathUtils.clamp((x - x0) / 2, 0, n - 1.001), v = THREE.MathUtils.clamp((y - y0) / 2, 0, n - 1.001), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * n + a;
     return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + n] * (1 - p) + G[o + n + 1] * p) * q;
-  });
+  };
+  furnish(tile, floats(d.things ?? ""), tile.tracks, floor);
+  const lines = paint(unpack(d.marks ?? ""), x0, y0, floor);
+  if (lines) tile.group.add(lines);
   tile.fronts = { group: null, walls: () => {
     const list = [];
     for (let k = 0; k < W.length; k += 8) {
