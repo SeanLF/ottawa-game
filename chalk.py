@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter
 HERE = pathlib.Path(__file__).resolve().parent; OLD = HERE.parent / "source/unreal/export"; sys.path.insert(0, str(OLD))
 import chalk  # noqa: E402
-MORE = HERE / "chalk-more.json"; VERSION, PER, EDGE = 5, 164, 6; SNOW = HERE / "chalk-snow.json"; COLD = 100
+MORE = HERE / "chalk-more.json"; VERSION, PER, EDGE = 6, 164, 6; SNOW = HERE / "chalk-snow.json"; COLD = 100
 
 
 def packed(sizes, wide):
@@ -50,16 +50,17 @@ PRESSED = ["heart", "sun", "fish", "snail", "whale", "cat", "zoe", "milo", "butt
 
 
 def pressed(name, told, size=1.25):
-    """The same drawings with a mitten in the snow: how deep the snow is pushed down, from 0 to 1. Outlines only; a `press` is an area lain or stepped flat."""
-    metres = [round(v * size, 3) for v in told["metres"]]; wide, high = (round(v * COLD) for v in metres); fine = 4; dice = np.random.default_rng(list(name.encode())); image = Image.new("L", (wide * fine, high * fine)); pen = ImageDraw.Draw(image); spots = lambda p: [(x * COLD * fine, (metres[1] - y) * COLD * fine) for x, y in p]
+    """The same drawings with a mitten in the snow: how deep the snow is pushed down, from 0 to 1. Outlines only; a `press` is an area lain or stepped flat, and grey instead of white, so that the page shades only its edge."""
+    metres = [round(v * size, 3) for v in told["metres"]]; wide, high = (round(v * COLD) for v in metres); fine = 4; dice = np.random.default_rng(list(name.encode())); image, area = (Image.new("L", (wide * fine, high * fine)) for _ in range(2)); pen = ImageDraw.Draw(image); spots = lambda p: [(x * COLD * fine, (metres[1] - y) * COLD * fine) for x, y in p]
     for _, kind, points in told["strokes"]:
         points = np.array(points, float) * size
         if kind == "fill": continue
-        if kind == "press": pen.polygon(spots(chalk.smooth(np.concatenate([points, points[:1]]), 60)), fill=225); continue
+        if kind == "press": ring = spots(chalk.smooth(np.concatenate([points, points[:1]]), 60)); pen.polygon(ring, fill=235); ImageDraw.Draw(area).polygon(ring, fill=255); continue
         path = chalk.shaken(chalk.path_of(kind, points), dice); r = 0.026 * COLD * fine
         for x, y in spots(path): pen.ellipse((x - r, y - r, x + r, y + r), fill=255)
     deep = gaussian_filter(np.asarray(image, "f4") / 255, 0.009 * COLD * fine).reshape(high, fine, wide, fine).mean((1, 3)); crumbs = chalk.clouds(dice, deep.shape, (0.03 * COLD,) * 2)
-    return metres, np.concatenate([np.full((high, wide, 3), 0.95, "f4"), (deep * (0.92 + 0.08 * crumbs)).clip(0, 1)[..., None]], 2)
+    flat = gaussian_filter(np.asarray(area, "f4") / 255, 0.02 * COLD * fine).reshape(high, fine, wide, fine).mean((1, 3)); shade = np.repeat((0.95 - 0.6 * flat)[..., None], 3, 2)
+    return metres, np.concatenate([shade, (deep * (0.92 + 0.08 * crumbs)).clip(0, 1)[..., None]], 2)
 
 
 def glow(size=(1.6, 1.6), per=40):
