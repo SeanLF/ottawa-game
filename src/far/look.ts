@@ -68,7 +68,7 @@ flat varying float vShare; flat varying vec4 vWho; flat varying float vDream; va
     color_fragment: `${yields("vShare")}
 Skin skin; vec2 q1 = vWall.xy;
 if (vWall.z > 0.5) {
-  vec3 tar = mix(vec3(0.24, 0.235, 0.23) * (0.8 + 0.35 * noise2(vAt * 0.5)), pow(photoAt(vAt).rgb, vec3(0.85)) * 0.72, 1.0 - smoothstep(22.0, 40.0, vWall.y)), meadow = mix(vec3(0.07, 0.14, 0.03), vec3(0.25, 0.33, 0.09), fbm(vAt * 0.7 + vWho.z) * 0.7 + noise2(vAt * 6.0) * 0.4);
+  vec3 roof1 = pow(photoAt(vAt).rgb, vec3(0.85)) * 0.72, tar = mix(vec3(0.24, 0.235, 0.23) * (0.8 + 0.35 * noise2(vAt * 0.5)), mix(vec3(dot(roof1, vec3(0.3, 0.6, 0.1))) * vec3(1.0, 0.98, 1.0), roof1, clamp((roof1.r - roof1.g) * 25.0, 0.0, 1.0)), 1.0 - smoothstep(22.0, 40.0, vWall.y)), meadow = mix(vec3(0.07, 0.14, 0.03), vec3(0.25, 0.33, 0.09), fbm(vAt * 0.7 + vWho.z) * 0.7 + noise2(vAt * 6.0) * 0.4);
   skin = Skin(mix(tar, meadow, smoothstep(0.2, 0.7, vDream)), 0.95, vec3(0.0));
 } else {
   vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, outV = normalize(vNormal), alongV = cross(upV, outV), eyeV = -normalize(vViewPosition), ray1 = vec3(dot(eyeV, alongV), dot(eyeV, upV), dot(eyeV, outV));
@@ -86,7 +86,7 @@ vec2 at1 = (cell1 + 0.15 + 0.7 * vec2(hash2(cell1 + 3.1), hash2(cell1.yx + 7.7))
 vec2 own1 = floor(at1 / 128.0) + 64.0; vec4 owner = min(own1.x, own1.y) >= 0.0 && max(own1.x, own1.y) < 128.0 ? texelFetch(cells, ivec2(own1), 0) : vec4(0.0); vShare = owner.r * nearBy(at1); vHold = owner.g;
 float code1 = reachOf(at1) < 12280.0 ? textureLod(canopy, uvOf(at1, 12288.0), 0.0).r * 255.0 : 0.0, dream1 = dreamAt(at1), wide1 = unit1 * ${BASE.toFixed(1)}, thick1 = smoothstep(40.0, 150.0, textureLod(canopy, uvOf(at1, 12288.0), clamp(log2(wide1 / 12.0) + 1.0, 0.0, 6.0)).r * 255.0);
 float tall1 = code1 > 85.0 ? 4.5 + (code1 - 110.0) / 135.0 * 14.0 : code1 > 40.0 && vTone.y < 0.45 * dream1 ? 7.0 : 0.0; vec3 foot = vec3(at1.x, highAt(at1), -at1.y), eye1 = cameraPosition - foot; float grow1 = smoothstep(4.4, 6.0, length(eye1) / node.z);
-tall1 *= (0.75 + 0.6 * vTone.x) * mix(1.0, 1.3, dream1) * sprout(at1); wide1 *= mix(0.75, 1.4, thick1) * (stays ? 1.0 + grow1 : 1.0 - grow1); wide1 = max(wide1, step(0.01, wide1) * tall1 * 0.8 * min(1.0, stays ? 1.0 : 2.0 - 2.0 * grow1));
+tall1 *= (0.75 + 0.6 * vTone.x) * mix(1.0, 1.3, dream1) * sprout(at1); wide1 *= mix(0.75, 1.4, thick1) * (stays ? 1.0 + grow1 : 1.0 - grow1); wide1 = min(max(wide1, step(0.01, wide1) * tall1 * 0.8 * min(1.0, stays ? 1.0 : 2.0 - 2.0 * grow1)), tall1 * 1.3 * unit1);
 vec3 back1 = normalize(eye1), side1 = normalize(cross(vec3(0.0, 1.0, 0.0), back1)), over1 = cross(back1, side1); float bump1 = 0.86 + 0.28 * hash2(vTone.xy * 91.0 + position.xy * 7.0); vTone.z = wide1;
 vLeaf = vec3(position.xy, tall1); transformed = tall1 < 1.0 || wide1 < 1.0 || vShare > 0.995 ? vec3(0.0, -900.0, 0.0) : foot + side1 * position.x * wide1 * bump1 + over1 * (position.y * tall1 * mix(1.0, bump1, step(0.2, position.y)));
 vNormal = normalize(normalMatrix * (side1 * position.x * 1.5 + vec3(0.0, 0.25 + position.y * 0.9, 0.0) + back1 * 0.45));`, `
