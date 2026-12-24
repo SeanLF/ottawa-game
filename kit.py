@@ -3,7 +3,7 @@ from importlib import import_module
 from land import HERE
 from made import CODE,_mesh
 from mesh import Mesh
-MAKERS=("shapes_street",); RAW=HERE/"out/raw"
+MAKERS=("shapes_street","shapes_today"); RAW=HERE/"out/raw"
 def flat(m):
     at,up,dye,uv,tri=[],[],[],[],[]; n=0
     for slot,(v,t) in Mesh().join(m).flat().items():
