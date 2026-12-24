@@ -1,0 +1,128 @@
+import * as THREE from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { room } from "../batch";
+import { me, uni } from "../core";
+import { roofHeight } from "../design/roofs";
+import { live } from "../shell/live";
+import { fire } from "./fire";
+import models from "./models.json";
+import { here, LEVELS, type Level, levelAt, type Model, type Post, postsOf, type Row, spread, unfold, type World } from "./rows";
+import { skin } from "./skin";
+
+interface Land { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean }
+interface Standing { row: Row; bed: Bed; instance: number; z: number | null; posts: Post[]; shown: string; extra: ReturnType<typeof fire> | null }
+interface Bed { world: World; mesh: THREE.BatchedMesh; ids: Map<string, number>; free: number[] }
+const KIND = models as unknown as Record<string, Model>, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), shapes = new Map<string, THREE.BufferGeometry | null>(), sizes = new Map<string, number>(), rows = new Map<string, Standing>(), START = { pieces: 512, vertices: 120000, indices: 260000 };
+const fetchShape = async (key: string) => {
+  const { scene } = await loader.loadAsync(`/models/kit/placed-${key}.glb`), mesh = scene.getObjectByProperty("isMesh", true) as THREE.Mesh, from = mesh.geometry, n = from.attributes.position.count, at = new Float32Array(n * 3), up = new Float32Array(n * 3), tone = new Uint16Array(n * 4), v = new THREE.Vector3(), g = new THREE.BufferGeometry();
+  scene.updateMatrixWorld(true);
+  const turn = new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld);
+  for (let k = 0; k < n; k += 1) {
+    v.fromBufferAttribute(from.attributes.position, k).applyMatrix4(mesh.matrixWorld).toArray(at, k * 3);
+    v.fromBufferAttribute(from.attributes.normal, k).applyMatrix3(turn).normalize().toArray(up, k * 3);
+    for (let q = 0; q < 4; q += 1) tone[k * 4 + q] = Math.round(from.attributes.color.getComponent(k, q) * 65535);
+  }
+  g.setAttribute("position", new THREE.BufferAttribute(at, 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(up, 3));
+  g.setAttribute("color", new THREE.BufferAttribute(tone, 4, true));
+  g.setIndex(from.index);
+  g.computeBoundingSphere();
+  return g;
+};
+const want = (key: string) => {
+  if (shapes.has(key)) return;
+  shapes.set(key, null);
+  fetchShape(key).then((g) => { shapes.set(key, g); sizes.set(key.slice(0, key.lastIndexOf("-")), g.boundingSphere?.radius ?? 1); }, (e) => { console.warn("no placed model", key, String(e)); });
+};
+const beds = new Map<World, Bed>(), grid = new Map<string, Set<Post>>(), worlds = new WeakMap<Post, Row>(), CELLS = 4;
+const bedOf = (scene: THREE.Scene, world: World): Bed => {
+  const had = beds.get(world);
+  if (had) return had;
+  const mesh = new THREE.BatchedMesh(START.pieces, START.vertices, START.indices, skin(world)), bed = { world, mesh, ids: new Map(), free: [] };
+  Object.assign(mesh, { castShadow: true, receiveShadow: true, frustumCulled: false, sortObjects: false });
+  scene.add(mesh);
+  beds.set(world, bed);
+  return bed;
+};
+const shapeIn = (bed: Bed, key: string): number | null => {
+  const had = bed.ids.get(key), g = shapes.get(key);
+  if (had !== undefined) return had;
+  if (!g?.index) return null;
+  room(bed.mesh, g.attributes.position.count, g.index.count);
+  const id = bed.mesh.addGeometry(g);
+  bed.ids.set(key, id);
+  return id;
+};
+export const standing = () => [...rows.values()].map((s) => s.row);
+export const placed = (scene: THREE.Scene, land: Land) => {
+  let shown = 0;
+  const cells = ({ x, y, r }: Post): string[] => { const out: string[] = []; for (let a = Math.floor((x - r) / CELLS); a <= Math.floor((x + r) / CELLS); a += 1) for (let b = Math.floor((y - r) / CELLS); b <= Math.floor((y + r) / CELLS); b += 1) out.push(`${a},${b}`); return out; };
+  const drop = (id: string) => {
+    const s = rows.get(id);
+    if (!s) return;
+    for (const p of s.posts) for (const c of cells(p)) grid.get(c)?.delete(p);
+    if (s.instance >= 0) s.bed.mesh.deleteInstance(s.instance);
+    if (s.extra) scene.remove(s.extra.all);
+    rows.delete(id);
+  };
+  const put = (row: Row) => {
+    if (!KIND[row.model]) { console.warn("no model named", row.model); return; }
+    drop(row.id);
+    const posts = postsOf(row, KIND[row.model]);
+    for (const p of posts) { worlds.set(p, row); for (const c of cells(p)) { const cell = grid.get(c) ?? new Set(); cell.add(p); grid.set(c, cell); } }
+    rows.set(row.id, { row, bed: bedOf(scene, row.world), instance: -1, z: null, posts, shown: "", extra: null });
+  };
+  const foot = ({ row }: Standing): number | null => {
+    const ground = land.height(row.x, row.y);
+    if (ground === null || !land.solid(row.x, row.y)) return ground;
+    return roofHeight(row.x, row.y, row.world === "solarpunk");
+  };
+  const at = new THREE.Object3D();
+  const show = (x: number, y: number) => {
+    const wave = uni.uWave.value.z, moving = wave > 0 && wave < 900, { thing: moved } = live.get();
+    let changed = 0;
+    for (const s of rows.values()) {
+      const { row, bed } = s, away = Math.hypot(row.x - x, row.y - y), radius = (sizes.get(row.model) ?? 2) * Math.max(...spread(row.size)), level = !Object.hasOwn(moved, row.id) && (moving || here(row, !!me.dream)) ? levelAt(away, radius) : null;
+      if (level && s.z === null) s.z = foot(s);
+      let now: Level | null = null;
+      if (level && s.z !== null) {
+        want(`${row.model}-${level}`);
+        now = [level, ...LEVELS].find((l) => shapes.get(`${row.model}-${l}`)) ?? null;
+      }
+      const mark = now ? `${row.model}-${now}` : "";
+      if (mark !== s.shown) {
+        changed += 1;
+        s.shown = mark;
+        const id = mark ? shapeIn(bed, mark) : null;
+        if (id === null) { if (s.instance >= 0) bed.mesh.setVisibleAt(s.instance, false); }
+        else {
+          if (s.instance < 0) {
+            if (bed.mesh.instanceCount >= bed.mesh.maxInstanceCount) bed.mesh.setInstanceCount(bed.mesh.maxInstanceCount * 2);
+            s.instance = bed.mesh.addInstance(id);
+            at.position.set(row.x, s.z ?? 0, -row.y);
+            at.rotation.y = row.turn + Math.PI / 2;
+            at.scale.set(...spread(row.size));
+            at.updateMatrix();
+            bed.mesh.setMatrixAt(s.instance, at.matrix);
+          }
+          bed.mesh.setGeometryIdAt(s.instance, id);
+          bed.mesh.setVisibleAt(s.instance, true);
+        }
+      }
+      if (row.model === "flame") {
+        if (now && !s.extra) { s.extra = fire(); s.extra.all.position.set(row.x, s.z ?? 0, -row.y); scene.add(s.extra.all); }
+        if (s.extra) { s.extra.all.visible = !!now; s.extra.tend(); }
+      }
+    }
+    if (changed) shown += 1;
+    for (const bed of beds.values()) bed.mesh.visible = bed.ids.size > 0 && (bed.world === "both" || moving || (bed.world === "solarpunk") === !!me.dream);
+  };
+  Promise.all([import("./rows.json"), import("./roofs.json")]).then(([street, roofs]) => { for (const row of [...(street.default as Row[]), ...unfold(roofs.default)]) put(row); }, (e) => { console.warn("no placed things", String(e)); });
+  const posts = (x: number, y: number, wide: number): Post[] => {
+    const out = new Set<Post>();
+    for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1) for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) for (const p of grid.get(`${a},${b}`) ?? []) { const row = worlds.get(p); if (row && here(row, !!me.dream) && !Object.hasOwn(live.get().thing, row.id)) out.add(p); }
+    return [...out];
+  };
+  return { put, drop, show, posts, changed: () => shown };
+};

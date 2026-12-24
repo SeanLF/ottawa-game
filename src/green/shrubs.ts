@@ -117,8 +117,8 @@ const float BULK[12] = float[12](${table({ column: "cedarwall", cedar: "cedarwal
 const body = `
 vec3 set3 = unlean(kind.y); float code = floor(kind.z + 0.001), deep = (kind.z - code) * 8.0, when = floor(code / 16.0), k0 = code - when * 16.0, high = tree.w; int which = int(k0 + 0.5);
 bool ever = which >= 3 && which <= 6, grass = which == 7 || which == 8; vKind = k0; vTone = hash2(tree.xy); vWarm = clamp((noise2(tree.xy * 0.115 + 31.0) - 0.5) * 1.9 + 0.5 + 0.10 * (hash2(tree.yx + 17.0) - 0.5), 0.0, 1.0); vOpen = part.y; vPart = part.x;
-vFar = distance(vec3(tree.x, tree.y, tree.z + high * 0.5), uMe); float limit = min(${EDGE.toFixed(1)}, ${SEEN[0].toFixed(1)} + ${SEEN[1].toFixed(1)} * high), dream = dreamAt(tree.xy), t0 = clamp((uT - kind.w - distance(tree.xy, uMe.xy) * 0.0025 - 0.5) / 1.4, 0.0, 1.0);
-float have = (when < 0.5 ? 1.0 : when < 1.5 ? dream : 1.0 - dream) * (1.0 - pow(1.0 - t0, 3.0)) * (1.0 - smoothstep(limit * 0.84, limit, vFar)); if (which == 10) have *= 1.0 - smoothstep(0.2, 0.7, uSeason.x);
+vFar = distance(vec3(tree.x, tree.y, tree.z + high * 0.5), uMe); float limit = min(${EDGE.toFixed(1)}, ${SEEN[0].toFixed(1)} + ${SEEN[1].toFixed(1)} * high), dream = dreamAt(tree.xy), t0 = risen(tree.xy, kind.w, 1.0, 1.4);
+float have = (when < 0.5 ? 1.0 : when < 1.5 ? dream : 1.0 - dream) * t0 * (1.0 - smoothstep(limit * 0.84, limit, vFar)); if (which == 10) have *= 1.0 - smoothstep(0.2, 0.7, uSeason.x);
 vBare = ever || grass ? 0.0 : step(part.w * 0.98 + 0.01, clamp(uSeason.w * 1.51 - vTone * 0.5, 0.0, 1.0)); if (part.x < 0.5) vBare = ever || grass ? 0.0 : step(0.5, uSeason.w);
 bool gone = (part.x < 0.5 && vBare > 0.5) || (part.x > 1.5 && part.x < 2.5 && (ever || which == 10));
 float cs = cos(set3.x), sn = sin(set3.x); vec3 size3 = vec3(kind.x, high, deep), pp = position * size3;

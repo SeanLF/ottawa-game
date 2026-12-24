@@ -39,10 +39,10 @@ export const queue = async (book: Timetable, fleet: Map<Trip, Bus>, land: Land) 
       }
     });
   };
-  return (clock: number, dt: number): void => {
+  const step = (clock: number, dt: number): void => {
     const people = land.crowd();
     if (!people) return;
-    if (!layers().people || !layers().buses || me.lift > 60) { for (const w of here.values()) { const k = people.indexOf(w.body); if (k >= 0) people.splice(k, 1); } here.clear(); return; }
+    if (!layers().people || !layers().transit || me.dream || me.lift > 60) { for (const w of here.values()) { const k = people.indexOf(w.body); if (k >= 0) people.splice(k, 1); } here.clear(); return; }
     if (Math.abs(clock - next) > 1.5) { fill(clock, people); next = clock; }
     for (const [name, w] of here) {
       const bus = fleet.get(w.call.trip), front = bus?.boxes[0], open = bus && front && bus.now.stop === w.call.k && bus.now.door > 0.85, gone = clock - (bus?.pace.late ?? 0) > w.call.time + 60, at = people.indexOf(w.body);
@@ -58,4 +58,5 @@ export const queue = async (book: Timetable, fleet: Map<Trip, Bus>, land: Land) 
       w.body.z += (stand(w) - w.body.z) * Math.min(1, dt * 10);
     }
   };
+  return { step, here };
 };

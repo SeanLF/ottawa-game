@@ -3,29 +3,38 @@ import { me } from "../core";
 import { input } from "../controls";
 import type { Hit } from "../cursor";
 import { world } from "../world";
+import type { Sign } from "../signs";
 import { live } from "./live";
+import { type Body, bodyAt, nameOf } from "./named.ts";
 import { type Walled, ownerAt } from "./owner";
-import type { Asked, Wish } from "./records";
+import { type Note, outbox } from "./outbox.ts";
+import { type Asked, change, type Wish } from "./records";
 import type { Things } from "./things";
 
 type Told = Extract<Asked, { kind: "wish" }>["value"] & object;
-type Spot = Pick<Told, "x" | "y" | "z" | "on" | "building" | "thing">;
-interface State { open: boolean; pin: Spot | null; busy: boolean; lost: boolean }
-interface Ways { canvas: HTMLCanvasElement; camera: THREE.PerspectiveCamera; things: Things; hit: (x: number, y: number) => Hit | null; pointer: () => [number, number] | null; around: () => Iterable<Walled>; street: () => string }
-const SKY = 40, WIDE = 1600, GOOD = 0.85, SLACK = 1.5, FAR = 700, ears = new Set<() => void>(), marks = new Map<string, HTMLElement>(), hidden = new Set<string>();
-let state: State = { open: false, pin: null, busy: false, lost: false }, ways: Ways | null = null, waiting: ((jpeg: Blob | null) => void) | null = null, turn = 0;
+type Spot = Pick<Told, "x" | "y" | "z" | "on" | "building" | "thing"> & { what: string };
+interface State { open: boolean; pin: Spot | null; busy: boolean; wrong: string }
+interface Ways { canvas: HTMLCanvasElement; camera: THREE.PerspectiveCamera; things: Things; hit: (x: number, y: number) => Hit | null; pointer: () => [number, number] | null; around: () => Iterable<Walled & { signs: Sign[] }>; street: (x: number, y: number) => string; called: (own: number) => string; bodies: () => Body[]; room: (x: number, y: number, z: number) => string | null }
+const SKY = 40, WIDE = 1600, GOOD = 0.85, SLACK = 1.5, FAR = 700, CROWD = 300, BEHIND = 0.4, PACE = 420, ears = new Set<() => void>(), marks = new Map<string, HTMLElement>(), hidden = new Set<string>();
+let state: State = { open: false, pin: null, busy: false, wrong: "" }, ways: Ways | null = null, waiting: ((jpeg: Blob | null) => void) | null = null, turn = 0;
 const set = (more: Partial<State>): void => { state = { ...state, ...more }; ears.forEach((f) => { f(); }); };
 const round = (v: number, by = 100): number => Math.round(v * by) / by;
 
+const readable = (id: string): string => { const model = live.get().thing[id]?.model.split("/").pop()?.replaceAll(/[-_]/g, " ") ?? id; return model.charAt(0).toUpperCase() + model.slice(1); };
 const pick = (px: number, py: number): Spot | null => {
   if (!ways) return null;
-  const { camera, hit, things, around } = ways, ray = new THREE.Raycaster();
+  const { camera, hit, things, around, street, called, bodies, room } = ways, ray = new THREE.Raycaster();
   ray.setFromCamera(new THREE.Vector2((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2), camera);
   const h = hit(px, py), over = me.indoors === null ? things.under(ray) : null;
-  if (over && (!h || over.far < h.far)) return { x: round(over.at.x), y: round(-over.at.z), z: round(over.at.y), on: "ground", thing: over.id };
-  if (h) return { x: round(h.x), y: round(h.y), z: round(h.z), on: h.kind, building: h.kind === "ground" ? null : ownerAt(around(), h.x, h.y) };
+  if (over && (!h || over.far < h.far)) return { x: round(over.at.x), y: round(-over.at.z), z: round(over.at.y), on: "ground", thing: over.id, what: readable(over.id) };
+  const body = me.indoors === null ? bodyAt(ray.ray, bodies(), h?.far ?? CROWD) : null;
+  if (body) return { x: round(body.at.x), y: round(-body.at.z), z: round(body.at.y), on: "ground", what: body.says };
+  if (h) {
+    const spot = { x: round(h.x), y: round(h.y), z: round(h.z), on: h.kind, building: h.kind === "ground" || me.indoors !== null ? null : ownerAt(around(), h.x, h.y) }, { x: ahead, z: back } = ray.ray.direction;
+    return { ...spot, what: room(h.x + ahead * BEHIND, h.y - back * BEHIND, h.z) ?? nameOf(spot, { signs: [...around()].map((t) => t.signs), called, street }) };
+  }
   const at = ray.ray.at(SKY, new THREE.Vector3());
-  return { x: round(at.x), y: round(-at.z), z: round(at.y), on: "nothing" };
+  return { x: round(at.x), y: round(-at.z), z: round(at.y), on: "nothing", what: "" };
 };
 const onScreen = ({ x, y, z }: Pick<Spot, "x" | "y" | "z">): { x: number; y: number; far: number } | null => {
   if (!ways) return null;
@@ -42,7 +51,17 @@ const copy = (canvas: HTMLCanvasElement, at: { x: number; y: number } | null, do
   if (at) for (const [colour, wide] of [["#fff", 7], ["#ff9500", 3.5]] as const) { g.beginPath(); g.arc(at.x * (out.width / innerWidth), at.y * (out.height / innerHeight), 26, 0, 7); g.lineWidth = wide; g.strokeStyle = colour; g.stroke(); }
   out.toBlob(done, "image/jpeg", GOOD);
 };
-const alive = (w: Wish): boolean => w.state !== "seen" && (w.eye.indoors === null) === (me.indoors === null);
+const KEPT = "unsent notes";
+const written = (jpeg: Blob): Promise<string> => new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done(String(r.result)); r.onerror = () => fail(r.error); r.readAsDataURL(jpeg); });
+export const unsent = outbox({
+  send: async ({ id, value, jpeg }) => {
+    const shot = jpeg && (await live.picture(id, await (await fetch(jpeg)).blob()).catch(() => false)) ? id : null;
+    return live.send({ kind: "wish", id, value: { ...value, shot } });
+  },
+  read: () => { try { return JSON.parse(localStorage.getItem(KEPT) ?? "[]") as Note[]; } catch { return []; } },
+  write: (notes) => { for (const all of [notes, notes.map((n) => ({ ...n, jpeg: null }))]) try { localStorage.setItem(KEPT, JSON.stringify(all)); return; } catch (e) { console.warn("no room for the pictures of unsent notes", String(e)); } },
+});
+const alive = (w: Pick<Wish, "state" | "eye">): boolean => w.state !== "seen" && (w.eye.indoors === null) === (me.indoors === null);
 const lay = (name: string, spot: Pick<Spot, "x" | "y" | "z">): void => {
   const e = marks.get(name), at = onScreen(spot), show = at !== null && at.far < FAR && !hidden.has(name);
   if (!e) return;
@@ -50,7 +69,7 @@ const lay = (name: string, spot: Pick<Spot, "x" | "y" | "z">): void => {
   if (at) e.style.translate = `${at.x.toFixed(1)}px ${at.y.toFixed(1)}px`;
 };
 const look = (): void => {
-  const all = Object.entries(live.get().wish).filter(([, w]) => alive(w)), [name, spot] = all[turn++ % (all.length || 1)] ?? [];
+  const all: [string, Pick<Spot, "x" | "y" | "z">][] = [...Object.entries(live.get().wish).filter(([, w]) => alive(w)), ...unsent.get().notes.map((n): [string, Note["value"]] => [n.id, n.value])], [name, spot] = all[turn++ % (all.length || 1)] ?? [];
   if (!name || !spot || !ways) return;
   const at = onScreen(spot), h = at && ways.hit(at.x, at.y);
   if (at && h && h.far < at.far - SLACK - at.far * 0.03) hidden.add(name); else hidden.delete(name);
@@ -64,27 +83,28 @@ export const tell = {
   alive,
   open: (): void => {
     const [x, y] = (input.device() === "mouse" ? ways?.pointer() : null) ?? [innerWidth / 2, innerHeight / 2];
-    set({ open: true, pin: pick(x, y), lost: false });
+    set({ open: true, pin: pick(x, y), wrong: "" });
     input.layer("tell", true);
   },
-  close: (): void => { set({ open: false, pin: null, busy: false, lost: false }); input.layer("tell", false); },
+  close: (): void => { set({ open: false, pin: null, busy: false, wrong: "" }); input.layer("tell", false); },
   tap: (x: number, y: number): boolean => { if (state.open) set({ pin: pick(x, y) ?? state.pin }); return state.open; },
+  nudge: ([x, y]: readonly [number, number], dt: number): void => { const at = state.pin && (x || y) ? onScreen(state.pin) : null, pin = at && pick(at.x + x * PACE * dt, at.y - y * PACE * dt); if (pin) set({ pin }); },
   send: async (text: string): Promise<boolean> => {
     const { pin, busy } = state;
     if (!pin || busy || !text.trim()) return false;
-    set({ busy: true, lost: false });
+    set({ busy: true, wrong: "" });
     const id = `w-${Date.now().toString(36)}`, { month, hour } = world.get(), { x, y, look: facing, tilt, lift, indoors } = me;
-    const value: Told = { ...pin, text, street: ways?.street() ?? "", eye: { x: round(x), y: round(y), look: round(facing, 1000), tilt: round(tilt, 1000), lift: round(lift), indoors }, world: me.dream ? "solarpunk" : "today", month, hour: round(hour) };
-    try {
-      const jpeg = await picture(), shot = jpeg && (await live.picture(id, jpeg)) ? id : null;
-      if (!(await live.send({ kind: "wish", id, value: { ...value, shot } }))) throw new Error("refused");
-      tell.close();
-      return true;
-    } catch (e) { console.warn("not sent", String(e)); set({ busy: false, lost: true }); return false; }
+    const value: Told = { ...pin, text, street: ways?.street(pin.x, pin.y) ?? "", eye: { x: round(x), y: round(y), look: round(facing, 1000), tilt: round(tilt, 1000), lift: round(lift), indoors }, world: me.dream ? "solarpunk" : "today", month, hour: round(hour) };
+    const fits = change.safeParse({ kind: "wish", id, value });
+    if (!fits.success) { set({ busy: false, wrong: fits.error.issues[0].message }); return false; }
+    const jpeg = await picture(), fate = await unsent.post({ id, value, jpeg: jpeg && await written(jpeg).catch(() => null) });
+    if (fate === "sent") tell.close(); else set({ busy: false });
+    return true;
   },
-  seen: (id: string): void => { const w = live.get().wish[id]; if (w?.state === "done") void live.send({ kind: "wish", id, value: { ...w, state: "seen" } }).catch(() => {}); },
+  seen: (id: string): void => { const w = live.get().wish[id]; if (w?.state === "done") void live.send({ kind: "wish", id, value: { ...w, state: "seen" } }); },
   start: (all: Ways): void => {
     ways = all;
+    live.on((now, _, whole) => { if (whole || unsent.get().fate === "sent") void unsent.flush((id) => Object.hasOwn(now.wish, id)); });
     input.on("tell", tell.open);
     input.on("untell", tell.close);
   },
@@ -92,6 +112,7 @@ export const tell = {
   drawn: (): void => {
     if (state.pin) lay(PIN, state.pin);
     for (const [id, w] of Object.entries(live.get().wish)) if (alive(w)) lay(id, w);
+    for (const { id, value } of unsent.get().notes) if (alive({ state: "new", eye: { ...value.eye, indoors: value.eye.indoors ?? null } })) lay(id, value);
     if (waiting && ways) { const done = waiting; waiting = null; copy(ways.canvas, state.pin && onScreen(state.pin), done); }
   },
 };

@@ -19,7 +19,7 @@ export const heightIn = (f: Field, x: number, y: number): number | null => {
   let best: number | null = null;
   for (let i = f.start[v * f.wide + u]; i < f.start[v * f.wide + u + 1]; i += 1) {
     const k = f.items[i] * 9, ax = t[k], ay = t[k + 1], az = t[k + 2], ex = t[k + 3] - ax, ey = t[k + 4] - ay, gx = t[k + 6] - ax, gy = t[k + 7] - ay, full = ex * gy - ey * gx, px = x - ax, py = y - ay, p = (px * gy - py * gx) / full, q = (ex * py - ey * px) / full;
-    if (p < -1e-4 || q < -1e-4 || p + q > 1.0002) continue;
+    if (!(p >= -1e-4 && q >= -1e-4 && p + q <= 1.0002)) continue;
     const z = az + (t[k + 5] - az) * p + (t[k + 8] - az) * q;
     if (best === null || z > best) best = z;
   }

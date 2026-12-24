@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { apart, find, isTable, shapes, type Tables, tuned } from "./tables.ts";
+import { apart, find, idle, isTable, shapes, type Tables, tuned } from "./tables.ts";
 
 const metre = z.number().min(-12000).max(12000), id = z.string().regex(/^[\w-]{1,60}$/), model = z.string().regex(/^[\w./-]{1,80}$/), worlds = ["today", "solarpunk"] as const;
 export const styles = ["brick", "house", "glass", "concrete", "row", "stone"] as const;
 export const thing = z.strictObject({ model, x: metre, y: metre, turn: z.number().min(-7).max(7).default(0), size: z.number().min(0.05).max(20).default(1), world: z.enum([...worlds, "both"]).default("both") });
 export const wish = z.strictObject({
   text: z.string().trim().min(1).max(2000), x: metre, y: metre, z: z.number().min(-50).max(900),
-  on: z.enum(["ground", "wall", "roof", "nothing"]), building: z.number().int().nullable().default(null), thing: id.nullable().default(null), street: z.string().max(120).default(""),
+  on: z.enum(["ground", "wall", "roof", "nothing"]), building: z.number().int().nullable().default(null), thing: id.nullable().default(null), street: z.string().max(120).default(""), what: z.string().max(200).default(""),
   eye: z.strictObject({ x: metre, y: metre, look: z.number(), tilt: z.number(), lift: z.number(), indoors: z.number().nullable().default(null) }),
   world: z.enum(worlds), month: z.number().int().min(1).max(12), hour: z.number().min(0).max(24), shot: id.nullable().default(null),
   state: z.enum(["new", "doing", "done", "seen"]).default("new"), answer: z.string().max(400).default(""),
@@ -52,6 +52,8 @@ export const objections = (city: City, c: Change, known: Known): string[] => {
     if (!isTable(table)) return [`there is no table ${table}`];
     const at = find(known.tables[table], path), was = at?.holder[at.key];
     if (was === undefined || (typeof was === "object" && was !== null)) return [`there is no value ${c.id}`];
+    const unread = idle(c.id);
+    if (unread) return [`${c.id} does nothing: ${unread}`];
     if (typeof was !== "number") return [`${c.id} is a word; only numbers change while the page is open`];
     const read = shapes[table].safeParse(tuned(table, known.tables, { ...city.tune, [c.id]: c.value }));
     return read.success ? [] : read.error.issues.map((i) => `${c.id}: ${i.message}`);

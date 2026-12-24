@@ -9,8 +9,8 @@ import { WOOD } from "./wood.glsl";
 
 interface Roofed { i: number; j: number; own: number[]; held?: Held[]; gone?: boolean; roof?: Plan | null }
 const head = "attribute vec4 face; attribute vec4 kind; attribute vec2 mid; varying vec4 vFace; varying vec4 vKind; varying vec2 vAt; varying float vDream;", body = `
-vDream = dreamAt(mid); vFace = face; vKind = kind; vAt = vec2(position.x, -position.z); float rose = 1.0 - pow(1.0 - clamp((uT - kind.w) / 1.1, 0.0, 1.0), 3.0);
-transformed.y = position.y + mix(face.z, low(face.z), vDream) + face.w * vDream * rose; if (vDream < 0.02) transformed = vec3(0.0, -900.0, 0.0);`;
+vDream = dreamAt(mid); vFace = face; vKind = kind; vAt = vec2(position.x, -position.z); float rose = risen(mid, kind.w, 0.0, 1.1), up = nearBy(mid);
+transformed.y = position.y + mix(face.z, low(face.z), vDream) * up + face.w * vDream * rose; if (vDream < 0.02 || up <= 0.0) transformed = vec3(0.0, -900.0, 0.0);`;
 export const roofSkin = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }), "pitched", head, body, `varying vec4 vFace; varying vec4 vKind; varying vec2 vAt; varying float vDream; ${WOOD}
 vec3 shakes(float k) { return k < 0.5 ? vec3(0.35, 0.215, 0.125) : k < 1.5 ? vec3(0.40, 0.33, 0.25) : k < 2.5 ? vec3(0.20, 0.155, 0.125) : vec3(0.41, 0.275, 0.155); }`, {
   color_fragment: `float slotR = vKind.y, seedR = vKind.x, roughR = 0.9; vec2 qR = vFace.xy; float pxR = max(fwidth(qR.x), fwidth(qR.y)), fineR = 1.0 - smoothstep(0.03, 0.12, pxR), midR = 1.0 - smoothstep(0.12, 0.5, pxR); vec3 c;
@@ -31,16 +31,34 @@ diffuseColor.rgb = c;`,
 });
 const cast = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), "pitchedDepth", head, body, "", {});
 
-const plans = new Map<string, Plan>(), waiting = new Map<string, (p: Plan | null) => void>();
-let worker: Worker | null = null, count = 0;
+const SILENT = 10_000, plans = new Map<string, Plan>(), waiting = new Map<string, { what: Ask; done: (p: Plan | null) => void }>();
+let worker: Worker | null = null, count = 0, clock = 0;
+const end = (key: string, p: Plan | null) => { waiting.get(key)?.done(p); waiting.delete(key); };
+/** The worker plans one block after the other. If it says nothing for SILENT ms, the block it is on goes without a roof and a new worker takes the rest. */
+const watch = () => {
+  clearTimeout(clock);
+  const [stuck] = waiting.keys();
+  if (stuck === undefined) return;
+  clock = window.setTimeout(() => {
+    console.warn("no roofs in block", stuck, "the planner did not answer");
+    worker?.terminate();
+    worker = null;
+    end(stuck, null);
+    for (const { what } of waiting.values()) hire().postMessage(what);
+    watch();
+  }, SILENT);
+};
+const hire = (): Worker => {
+  if (worker) return worker;
+  worker = new Worker(new URL("./roof.worker.ts", import.meta.url), { type: "module" });
+  worker.addEventListener("message", ({ data }: MessageEvent<Plan>) => { end(data.key, data); watch(); });
+  worker.addEventListener("error", (e) => { console.warn("no roofs", e.message); for (const key of [...waiting.keys()]) end(key, null); watch(); });
+  return worker;
+};
 const ask = (what: Ask) => new Promise<Plan | null>((done) => {
-  if (!worker) {
-    worker = new Worker(new URL("./roof.worker.ts", import.meta.url), { type: "module" });
-    worker.addEventListener("message", ({ data }: MessageEvent<Plan>) => { waiting.get(data.key)?.(data); waiting.delete(data.key); });
-    worker.addEventListener("error", (e) => { console.warn("no roofs", e.message); for (const end of waiting.values()) end(null); waiting.clear(); });
-  }
-  waiting.set(what.key, done);
-  worker.postMessage(what);
+  waiting.set(what.key, { what, done });
+  hire().postMessage(what);
+  if (waiting.size === 1) watch();
 });
 export const roofsUp = () => count;
 export const roofs = async (scene: THREE.Scene, tile: Roofed, data: Pick<Ask, "walls" | "roofs" | "links">, seed: (own: number) => number, skip: (id: number) => boolean) => {

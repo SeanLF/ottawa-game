@@ -64,6 +64,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
       const v = new THREE.Vector3((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2, 0.5).unproject(camera).sub(camera.position).normalize(), o = camera.position, m = walk.meet([o.x, -o.z, o.y], [v.x, -v.z, v.y]);
       return m && { x: o.x + v.x * m.t, y: -(o.z + v.z * m.t), z: m.z, kind: m.kind, normal: m.kind === "ground" ? [0, 1, 0] : [m.normal[0], 0, -m.normal[1]], far: m.t };
     },
+    called: (x: number, y: number, z: number) => walk.room(x, y, z)?.name || plan.name,
     label: (z: number) => { const s = walk.near(z), r = walk.room(me.x, me.y, z); return r?.name || `${plan.name}, level ${s.level}`; },
     carry: (dt: number, z: number) => { const r = walk.ramp(me.x, me.y, z); if (!r || Math.abs(r.side) < 0.1) return; const way = r.side > 0 ? 0.5 : -0.5; me.x += r.ux * way * dt; me.y += r.uy * way * dt; },
     step: (dt: number, z: number) => {
