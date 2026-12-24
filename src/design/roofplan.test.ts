@@ -5,7 +5,7 @@ import { init } from "@matthewjacobson/str8";
 import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from "three";
 import { hash, low } from "./compose.ts";
 import { field, heightIn } from "./field.ts";
-import { gap, outlines, type Point, within } from "./polygon.ts";
+import { gap, outlines, type Point, tidy, within } from "./polygon.ts";
 import { type Ask, LOOK, plan, type Plan } from "./roofplan.ts";
 
 await init();
@@ -101,4 +101,10 @@ test("a street bridge runs into two walls that are taller than its ridge", () =>
     count += 1;
   }
   assert.ok(count > 0, "no bridge left");
+});
+
+test("a ring that is offset again and again is planned in time", () => {
+  const ring = [[0, 0], [0, -6.75], [4, -7], [4.977783203125, -14.577880859375], [8.523681640625, -14.197265625], [17.627197265625, -12.769287109375], [16.457763671875, -1.865478515625], [5.75, -0.75], [5.75, 0.60791015625], [5.534912109375, 0.5849609375], [4.6650390625, 8.72509765625], [5.75, 8.840087890625], [5.75, 9], [8.75, 9.25], [8.75, 13], [5.75, 15.25], [4.75, 19], [1, 19], [-2, 12], [-2, 2.2236328125], [-1.887939453125, 1.179931640625]] as Point[], from = performance.now();
+  assert.ok(tidy([ring]).length > 0);
+  assert.ok(performance.now() - from < 3000);
 });

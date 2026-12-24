@@ -2,7 +2,7 @@ import { buildFromPolygon } from "@matthewjacobson/str8";
 import earcut from "earcut";
 import { hash, low, plots, styleAt } from "./compose.ts";
 import { type Field, field, heightIn } from "./field.ts";
-import { area, boxed, gap, keep, largest, outlines, type Point, type Rings, tidy, within, runs, shut } from "./polygon.ts";
+import { snapped, area, boxed, gap, keep, largest, outlines, type Point, type Rings, tidy, within, runs, shut } from "./polygon.ts";
 
 export const LOOK = { shingle: 0, deck: 1, board: 2, trim: 3, panel: 4 } as const;
 export interface Ask { key: string; roofs: Float32Array; walls: Float32Array; seeds: Float64Array; skip: Uint8Array; links: Float32Array; styles: { timber: number; eave: number }[] }
@@ -50,7 +50,7 @@ const local = (s: Side, [x, y]: Point): Point => [(x - s.a[0]) * s.dx + (y - s.a
 
 const sidesOf = (rings: Rings): { sides: Side[]; most: number } | null => {
   let bones: ReturnType<typeof buildFromPolygon> = null;
-  try { bones = buildFromPolygon(rings); } catch { return null; }
+  try { bones = buildFromPolygon(snapped(rings)); } catch { return null; }
   if (!bones) return null;
   const { vertices: v, faces } = bones, sides: Side[] = [];
   let most = 0;
