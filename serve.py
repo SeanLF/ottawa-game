@@ -2,7 +2,7 @@ import functools, json,os,queue,re,sys,threading,time,traceback
 from concurrent.futures import ProcessPoolExecutor
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import tile,land,bridges,names,faces
-import walks,drives,inside,weather
+import walks,drives,inside,weather,buses
 PAGE=land.HERE/"page"; RIDES=land.HERE/"rides"; ears=set(); lock=threading.Lock(); jobs={}
 def tell(kind,data):
     for q in list(ears): q.put(f"event: {kind}\ndata: {json.dumps(data)}\n\n".encode())
@@ -65,6 +65,8 @@ class H(BaseHTTPRequestHandler):
             if p=="/walks": return self.out(walks.walks()[0],"application/json",True)
             if p=="/faces": return self.out(faces.faces(),"application/json")
             if m:=re.fullmatch(r"/face/([\w-]+\.webp)",p): return self.out((faces.HOME/m[1]).read_bytes(),"image/webp",True)
+            if p=="/buses": return self.out(buses.buses(),"application/json")
+            if p=="/live": return self.out(buses.live(),"application/json")
             if p=="/weather": return self.out(weather.weather(),"application/json")
             if p=="/names": return self.out(names.names(),"application/json")
             if p=="/news":
