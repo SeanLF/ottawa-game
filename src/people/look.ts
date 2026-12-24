@@ -96,14 +96,14 @@ const riding = async (cast: [bike: string, paint: string, who: number, crank: nu
   });
   return [`${renderer.info.render.calls} calls`];
 };
-const folk = async (who: number[], turns: [turn: number, tilt: number, high?: number, fov?: number][], across: number, act = "stand", at = 0, month = 7, by = 0, look = 0) => {
+const folk = async (who: number[], turns: [turn: number, tilt: number, high?: number, fov?: number][], across: number, act = "stand", at = 0, month = 7, by = 0, look = 0, beside?: [kind: number, act: string, left: number, size: number]) => {
   world.set({ month, now: false });
   const scene = stage(), { all: list, begin, put } = await company(scene);
   while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < list.length * 3) await new Promise((r) => { setTimeout(r, 100); });
   Object.assign(me, { lift: 0, y: 0 });
   uni.uT.value += 1;
   begin();
-  who.forEach((k, q) => { me.x = q * 6; const [first, count] = list[k].acts[act]; put(k, q * 6, 0, 0, -Math.PI / 2, 1, [first, count, 0, at + q * by], q, look); });
+  who.forEach((k, q) => { me.x = q * 6; const [first, count] = list[k].acts[act]; put(k, q * 6, 0, 0, -Math.PI / 2, 1, [first, count, 0, at + q * by], q, look); if (beside) { const [kid, does, left, size] = beside, [from, long] = list[kid].acts[does]; put(kid, q * 6 + left, 0, 0, -Math.PI / 2, size, [from, long, 0, 0], q, look); } });
   const shots = who.flatMap((_, q) => turns.map((t) => [q, ...t] as const)), rows = Math.ceil(shots.length / across), w = innerWidth / across, h = innerHeight / rows;
   renderer.setScissorTest(true);
   shots.forEach(([q, turn, tilt, high = 0.93, fov = 24], k) => {
@@ -175,7 +175,9 @@ const crowd = async (hour: number, month: number, rain: number, seconds: number,
   while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < list.length * 3 + 18) await new Promise((r) => { setTimeout(r, 100); });
   uni.uT.value += 1;
   const tally: Record<string, number> = {};
-  for (let t = 0; t < seconds; t += 0.05) { uni.uT.value += 0.05; past = ride ? t - ride[0] : -1; town.step(0.05); if (past >= 0) for (const p of town.people) { const plays = town.parts.get(p)?.plays ?? ""; if (/startle|fist|shield/.test(plays)) tally[plays] = (tally[plays] ?? 0) + 1; } }
+  const first = typeof wanted[0] === "string" ? wanted[0].split(":")[0] : "";
+  let held = 0;
+  for (let t = 0; t < seconds && held < 15; t += 0.05) { uni.uT.value += 0.05; past = ride && t > ride[0] ? (t - ride[0]) % 6 : -1; town.step(0.05); held = past >= 0 && town.people.some((p) => town.parts.get(p)?.plays === first) ? held + 1 : 0; if (past >= 0) for (const p of town.people) { const plays = town.parts.get(p)?.plays ?? ""; if (/startle|fist|shield/.test(plays)) tally[plays] = (tally[plays] ?? 0) + 1; } }
   const seen = new Set<unknown>(), views = wanted.flatMap((v): [eye: [number, number, number], to: [number, number, number], fov: number][] => {
     if (typeof v !== "string") return [v];
     const [act, turn = "35", far = "3.4"] = v.split(":"), p = town.people.find((q) => !seen.has(q) && town.parts.get(q)?.plays === act), a = (p?.face ?? 0) + (Number(turn) * Math.PI) / 180;
