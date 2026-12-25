@@ -135,11 +135,11 @@ export const medics = (site: Site, of: { /** Who lies there, and since when. */ 
       if (!help) return null;
       const [c, h] = help;
       if (c.phase === "leaves") return boards(c, p, h.k, RUNS);
-      const { at, sees } = post(c, h), dx = at.x - p.x, dy = at.y - p.y, far = Math.hypot(dx, dy), off = t - h.since;
+      const { at, sees } = post(c, h), dx = at.x - p.x, dy = at.y - p.y, far = Math.hypot(dx, dy), off = t - h.since, with2 = c.patients.length ? c.patients[h.k % c.patients.length] : undefined;
       if (h.at === null && c.sort === "hurt" && far < 4) for (const q of c.patients) aftermath.relieves(q);
       if (h.at === null && (far < NEAR || (off > SLOW && far < 2) || off > STUCK)) h.at = t;
-      if (h.at === null) return { act: "jog", pace: far > 1.2 ? RUNS : WALKS, to: [dx, dy], keep: true, into: off > SLOW };
-      return { act: c.sort === "hurt" ? "pins" : "paint-aim", pace: STEADY, to: [sees.x - p.x, sees.y - p.y], keep: true };
+      if (h.at === null) return { act: "jog", pace: far > 1.2 ? RUNS : WALKS, to: [dx, dy], keep: true, into: off > SLOW, by: with2 };
+      return { act: c.sort === "hurt" ? "pins" : "paint-aim", pace: STEADY, to: [sees.x - p.x, sees.y - p.y], keep: true, by: with2 };
     },
     /** Those who came with it are at work beside it, so nobody sits in it. */
     empty: (ride: Ride): boolean => calls.some((c) => c.ride === ride && c.crew.length > 0),
