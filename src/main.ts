@@ -28,6 +28,7 @@ import { furniture } from "./furniture";
 import { houses } from "./houses";
 import { type Inside, inside } from "./inside";
 import { roomy } from "./landing";
+import { around } from "./around";
 import { landmarks } from "./landmarks";
 import { empty } from "./leave";
 import { look } from "./look/look";
@@ -107,7 +108,7 @@ const joined = <T,>(all: T[], ...more: (Iterable<T> | undefined)[]): T[] => { fo
 const decks: Deck[] = [], blocks = new Map<string, Block>();
 const put = shell(scene, blocks);
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
-const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room)) }), props = standing(scene, land);
+const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room)) }), props = standing(scene, land);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, blocks, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); decks.forEach(lay); });

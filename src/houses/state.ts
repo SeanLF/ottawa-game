@@ -1,11 +1,13 @@
-/** Metres from the edge of a block within which its houses have depth in their windows, and how much farther they keep it. */
-const FINE = 75, SLACK = 20;
+/** How a block of houses is built: with depth in its windows and all ornament, without them, or as bare walls, panes and roofs. */
+export type Form = "deep" | "plain" | "bare";
+/** Metres from the edge of a block to which a form reaches, and how much farther houses keep the one they have. */
+const DEEP = 75, PLAIN = 250, SLACK = 20;
 export type State = "none" | "making" | "made";
-/** Whether houses this far away get depth, given the version they have now (null: none yet). */
-export const fits = (far: number, fine: boolean | null): boolean => far < FINE + (fine ? SLACK : 0);
+/** The form for houses this far away, given the one they have now (null: none yet). */
+export const fits = (far: number, form: Form | null): Form => (far < DEEP + (form === "deep" ? SLACK : 0) ? "deep" : far < PLAIN + (form === "bare" || form === null ? 0 : SLACK) ? "plain" : "bare");
 /** What is still to come for a block: `lots` houses are drawn there, `read` is the version that stands in the scene (null while the block has not been read), `broken` means that no answer will come any more. */
-export const stateOf = (lots: number, read: { far: number; fine: boolean | null } | null, broken: boolean): State => {
+export const stateOf = (lots: number, read: { far: number; form: Form | null } | null, broken: boolean): State => {
   if (!lots) return "none";
-  if (read && read.fine !== null && (broken || read.fine === fits(read.far, read.fine))) return "made";
+  if (read && read.form !== null && (broken || read.form === fits(read.far, read.form))) return "made";
   return broken ? "none" : "making";
 };
