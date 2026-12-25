@@ -26,6 +26,7 @@ import places from "./places.json";
 import { garden, type Goods, things } from "./things";
 import { tillAt } from "./till.ts";
 import { walkersNear } from "./walkers";
+import { way } from "../ways.ts";
 
 const BITE = 3, FIRST = 22, SOON = 7, PATIENCE = 600, DENSE = 9;
 /** Metres to the nearest door beyond which nobody moves or is drawn in the halls: behind its glass they are 30 pixels tall there. */
@@ -34,7 +35,7 @@ interface Crowd { level: number; step: (dt: number) => void; rest: () => void; p
 interface Dress { plan: Plan; all: THREE.Group; map: THREE.DataArrayTexture | null; made: Built; goods: Goods | null; standers: Public | null; feast: { all: THREE.Group; posts: { x: number; y: number; r: number }[] } | null; shown: boolean }
 /** The Rideau Centre. `holds` says whether he is in it when he is indoors, and not in another house. */
 export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, holds: () => boolean = () => true) => {
-  const plan = courted(opened((await fetch("/indoor", { cache: "no-cache" }).then((r) => r.json())) as Plan)), scene = new THREE.Scene(), view = portal(renderer), shine = glow(plan), prep = ready(renderer, scene, shine.dress);
+  const plan = courted(opened((await fetch(way("/indoor"), { cache: "no-cache" }).then((r) => r.json())) as Plan)), scene = new THREE.Scene(), view = portal(renderer), shine = glow(plan), prep = ready(renderer, scene, shine.dress);
   plan.doors.forEach((d, k) => uni.uDoors.value[k]?.set(...spotOf(d, 0, 1.5), d.street, d.half));
   const dress = (own: Plan): Dress => ({ plan: own, all: new THREE.Group(), map: null, made: { roll: () => {}, day: () => {} }, goods: null, standers: null, feast: null, shown: false }), sets: Record<City, Dress> = { today: dress(plan), dream: dress(dreamed(plan)) }, crowds: Crowd[] = [];
   let begun = false, stirred = false, clock = 0;

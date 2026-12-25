@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { cn } from "cn";
 
 const LONG = 2.5, MOST = 0.28, SQUEEZE = 0.45, REST = 110, WATCHED = ["data-here", "data-selected", "data-active", "aria-pressed", "data-by"];
-/** The glass drop of Watchy: it lies on what `on` finds among its siblings, stretches along the way it goes, squeezes across, and springs back. CSS places it, this only pulls it. */
+/** A drop of glass: it lies on what `on` finds among its siblings, stretches along the way it goes, squeezes across, and springs back. CSS places it, this only pulls it. */
 export const Glide = ({ on, className }: { on: string; className?: string }) => {
   const drop = useRef<HTMLElement>(null);
   useEffect(() => {

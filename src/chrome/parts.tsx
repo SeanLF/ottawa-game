@@ -28,6 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Toggle } from "./ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { bind, note, show, useFrame, useView } from "./view";
+import { weatherNow } from "../feeds.ts";
 
 const One = ({ kind, name }: How) => {
   if (kind === "key") return <Kbd>{name}</Kbd>;
@@ -155,7 +156,7 @@ const tint = (m: Climate) => m.snow > 0.3 ? "#b9d3ee" : m.autumn > 0.2 ? "#e2953
 const year = `linear-gradient(90deg, ${months.map((m, k) => `${tint(m)} ${k / (months.length - 1) * 100}%`).join(", ")})`, SIGN = { winter: ["snowflake", "text-(--snowflake)"], spring: ["camera.macro", "text-(--blossom)"], summer: ["sun.max.fill", "text-(--sunny)"], autumn: ["leaf.fill", "text-(--leaf)"] } as const;
 const Weather = () => {
   const now = useSyncExternalStore(record.on, () => record.get().now), [line, say] = useState<string | null>(null);
-  useEffect(() => { if (now) fetch("/weather").then((r) => r.json() as Promise<Live | null>).then((l) => say(weatherLine(l)), () => say("")); }, [now]);
+  useEffect(() => { if (now) weatherNow().then((l) => say(weatherLine(l)), () => say("")); }, [now]);
   return <div className="flex flex-1 items-center justify-end text-right text-xs text-muted-foreground">{now && (line ?? <Skeleton className="h-3 w-24 motion-reduce:animate-none" />)}</div>;
 };
 /** The row he is on, by controller, arrows or Tab. Its light shows only while he does not use the mouse. */

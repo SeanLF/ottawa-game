@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { newer, touches, unseen } from "./newer.ts";
+import { newer, seldom, touches, unseen } from "./newer.ts";
 
 test("a new version comes by itself in a hidden tab, or after 90 quiet seconds without a game or a ride", () => {
   const rows: [hidden: boolean, quiet: number, playing: boolean, by: boolean][] = [[true, 0, false, true], [true, 0, true, true], [false, 0, false, false], [false, 89, false, false], [false, 90, false, true], [false, 900, true, false]];
@@ -25,4 +25,9 @@ test("asking counts only while a new version waits", () => {
   newer.wait(true); newer.wait(true); newer.ask();
   assert.deepEqual([newer.get(), heard], [{ waits: true, asked: true }, 2]);
   stop();
+});
+test("the public page asks for a new version when somebody comes back, but not twice within ten minutes", () => {
+  let clock = 0, asked = 0;
+  const back = seldom(() => { asked += 1; }, 600, () => clock);
+  for (const [at, all] of [[1, 0], [599, 0], [600, 1], [700, 1], [1199, 1], [1200, 2]]) { clock = at; back(); assert.equal(asked, all, String(at)); }
 });

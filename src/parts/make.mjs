@@ -4,7 +4,7 @@ import { Document, Logger, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { meshopt, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
-import seen from "../houses/rows.json" with { type: "json" };
+import { told as seen } from "../houses/known.ts";
 import buildings from "./buildings.json" with { type: "json" };
 import table from "./looks.json" with { type: "json" };
 import { marquee } from "./marquee.mjs";

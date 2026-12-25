@@ -10,7 +10,7 @@ import type { Made, Told } from "./houses.worker";
 import { learns, type Lot, placeOf, type Site, standing } from "./lot";
 import { away, type Box, covered, outlines, type Side } from "./outline";
 import type { Packed } from "./pack";
-import told from "./rows.json";
+import { told } from "./known.ts";
 import { rows, SURE } from "./shape";
 import { skins } from "./skin";
 import { emptied, fits, type Form, type State, stateOf } from "./state.ts";

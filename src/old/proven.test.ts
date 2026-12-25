@@ -2,7 +2,7 @@ import { taken } from "./lots.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { elderly, teachersOf } from "../houses/learn.ts";
-import told from "../houses/rows.json" with { type: "json" };
+import { told } from "../houses/known.ts";
 import { rows, SURE } from "../houses/shape.ts";
 import lasting from "./lasting.json" with { type: "json" };
 import stock from "./stock.json" with { type: "json" };
@@ -24,7 +24,7 @@ test("a proven house above four storeys is a model, was photographed or stood on
 test("no proven house has a wall of concrete, metal or glass", () => {
   for (const { own, drawn } of proven) { if (drawn === "photo") assert.ok(!pictures.get(own)?.faces.some((f) => ["concrete", "metal", "block"].includes(f.wall.made)), `${own}`); else assert.ok(drawn === "model" || drawn === "learned", `${own}`); }
   const old = teachersOf([...pictures.values()].filter((r) => r.sure >= SURE)).filter(elderly);
-  assert.ok(old.length > 40 && new Set(old.map((t) => t.class)).size > 1);
+  assert.ok(old.length > told.length / 5 && new Set(old.map((t) => t.class)).size > 1);
   for (const { face, storeys } of old) assert.ok(["brick", "stone", "boards"].includes(face.wall.made) && storeys < 6);
 });
 

@@ -1,6 +1,7 @@
 import { fits, fresh } from "./pace.ts";
 import rules from "./rules.json" with { type: "json" };
 import { nearest, type Path, type Trip, when } from "./timetable.ts";
+import { PUBLIC } from "../ways.ts";
 
 export interface Report { x: number; y: number; at: number }
 export interface Answer { now: number; cars: [trip: number, x: number, y: number, at: number][] }
@@ -14,7 +15,7 @@ export const lateness = (trip: Trip, path: Path, r: Report, now: number, clock: 
 export const reports = (heard: (r: Map<number, Report>) => void) => {
   let asked = -Infinity, busy = false;
   return (now: number) => {
-    if (busy || now - asked < rules.live.every) return;
+    if (PUBLIC || busy || now - asked < rules.live.every) return;
     asked = now;
     busy = true;
     fetch("/live").then((r) => { if (!r.ok) throw new Error(`/live ${r.status}`); return r.json() as Promise<Answer>; }).then((a) => heard(new Map(a.cars.map(([trip, x, y, at]) => [trip, { x, y, at }]))), (e) => { console.warn("no live buses", String(e)); }).finally(() => { busy = false; });

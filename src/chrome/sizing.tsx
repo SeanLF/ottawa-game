@@ -7,6 +7,7 @@ import { stepped } from "./steps.ts";
 import { Card } from "./ui/card";
 import { Slider } from "./ui/slider";
 import { show, useFrame, useView } from "./view";
+import { PUBLIC } from "../ways.ts";
 import words from "./welcome.json" with { type: "json" };
 
 const card = "pointer-events-auto gap-0 rounded-2xl shadow-lift ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:translate-y-2 starting:opacity-0 motion-reduce:starting:translate-y-0";
@@ -44,6 +45,7 @@ const Welcome = ({ done }: { done: () => void }) => {
       {words.says.map((says) => <p key={says} className="mt-2.5 text-[0.9375rem] leading-5.5 text-pretty">{says}</p>)}
       {pad === "mouse" && <p className="mt-4 text-sm leading-5 text-pretty text-muted-foreground">{words.pad}</p>}
       <Act action="onward" size="lg" onClick={on} className="mt-5 h-11 w-full text-base">{words.button}</Act>
+      {PUBLIC && <p className="mt-3 text-center text-xs text-muted-foreground">{words.ages}</p>}
     </Card>
   );
 };
