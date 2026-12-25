@@ -94,6 +94,18 @@ export const officers = async (stage: Pick<Site, "free" | "view"> & { crowd: () 
     riders: (): Person[] => [...on].filter(([, b]) => b.rides).map(([p]) => p),
     /** Pulled off his horse: he stands beside it for a moment and then runs on foot. */
     unhorse: (p: Person, to: Spot): void => { const b = on.get(p); if (!b) return; Object.assign(p, to); Object.assign(b, { rides: false, fell: uni.uT.value, does: "walks" }); hand = null; sound.shout(heard(p), false); },
+    /** A shot meets his horse: it throws him and runs, and he goes on by foot. */
+    bolts: (p: Person, way: number): void => {
+      const { x, y, z, face } = p, b = on.get(p), was = home.has(p);
+      if (!b?.rides && !was) return;
+      crowd.herd.push({ kind: horse, x, y, z, face, bolts: { since: uni.uT.value, way } });
+      home.delete(p);
+      Object.assign(p, { x: x - Math.sin(face) * BESIDE, y: y + Math.cos(face) * BESIDE });
+      if (b) Object.assign(b, { rides: false, fell: uni.uT.value, does: "walks" });
+      hand = null;
+      sound.shout(heard(p), false);
+      for (let k = 0; k < 6; k += 1) sound.hooves(heard({ x: x + Math.cos(way) * k * 5, y: y + Math.sin(way) * k * 5 }), 0.4 + k * 0.4);
+    },
     /** A shot meets him: whether it is one too many. */
     hurt: (p: Person, part: Part, much = 1): boolean => { const left = (wounds.get(p) ?? health.full) - health.mountie[part] * much, b = on.get(p); wounds.set(p, left); if (b) b.struck = uni.uT.value; return left <= 0; },
     /** After the crowd has moved: what they hold in their hands. */

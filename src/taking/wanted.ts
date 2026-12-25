@@ -4,7 +4,7 @@ import { happen, onHappen } from "../happens.ts";
 import type { Order, Person } from "../folk";
 import type { Board } from "../games/board";
 import { patience } from "./chase.ts";
-import { dims, type End, ended, hint, outlook, release, says } from "./end.ts";
+import { dims, type End, ended, hint, outlook, release, says, titled } from "./end.ts";
 import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
 import { comes, gives, rules } from "./law.ts";
 import type { officers } from "./officers.ts";
@@ -25,7 +25,10 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     asked = true;
     import("./officers.ts").then((m) => m.officers({ ...site, fallen, serves: posts.serves, crowd: () => crowd }, rules, comes, sound)).then((now) => { chase = now; }).catch((e) => { asked = false; console.warn("no officers", String(e)); });
   };
+  /** Down he goes, forwards under a Mountie's hand or backwards from a blow, and stays there until he is brought away. */
+  const lies = (way: 1 | -1): void => { const { face } = site.pose(); site.throws(Math.cos(face) * way * 1.6, Math.sin(face) * way * 1.6, 0.6, Infinity); };
   const freed = (): void => {
+    site.rises();
     const to = release(grown(), me, FAR, (p) => outlook(p, site.free));
     law = CLEAN;
     life = WHOLE;
@@ -83,22 +86,24 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       if (law.leaves) top = Math.max(top, law.leaves);
       known = law.leaves;
       end = ended(end, { t, held, grips: patience(speed, rules, riding), fell: before > 0 && law.leaves === 0 });
-      if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; caught(); }
+      if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; caught(); lies(-1); }
       if (end?.kind === "lost" && was !== "lost") happen("lost", "", top);
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
         happen("caught", "", top);
         end = { kind: "caught", since: t, ride: caught() };
+        lies(1);
       }
       if (!law.leaves) top = 0;
       if (end?.kind === "free" && was === "caught") freed();
       lights.ring = hidden && law.leaves && t - law.hidden > SETTLED ? ahead(law, t, rules) : 0;
-      board = { ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught" && end.hurt === true, line: says(end), again: false, dims: dims(end, t) };
+      board = { ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught", line: says(end), title: titled(end), again: false, dims: dims(end, t) };
     },
     held: (): boolean => end?.kind === "caught",
     order: (p: Person): Order | null => chase?.order(p) ?? null,
     riders: (): Person[] => chase?.riders() ?? [],
     unhorse: (p: Person, to: { x: number; y: number }): void => chase?.unhorse(p, to),
     down: (p: Person): void => chase?.down(p),
+    bolts: (p: Person, way: number): void => chase?.bolts(p, way),
     hurt: (p: Person, part: Part, much?: number): boolean => chase?.hurt(p, part, much) ?? true,
     placed: (): void => chase?.placed(),
     is: (p: Person): boolean => chase?.is(p) ?? posts.serves(p),
