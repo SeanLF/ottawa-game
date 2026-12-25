@@ -2,6 +2,7 @@ import type { Spot } from "../houses/outline.ts";
 import { roll, shifted } from "../houses/learn.ts";
 import { type Row, rows, type Unit } from "../houses/shape.ts";
 import stock from "./stock.json" with { type: "json" };
+import { boards } from "./trades.ts";
 import dated from "./years.json" with { type: "json" };
 
 export type Use = "shop" | "home" | "barn" | "back";
@@ -23,7 +24,7 @@ const one = <T,>(list: readonly T[], dice: number): T => list[Math.min(list.leng
 const byMany = <T extends { many: number }>(list: readonly T[], dice: number): T => { let left = dice * list.reduce((s, m) => s + m.many, 0); return list.find((m) => (left -= m.many) < 0) ?? list[0]; };
 const fronts = (wide: number, tone: string, dice: number): Unit[] => {
   const shop = (door: Unit["door"]): Unit => ({ kind: "shop", wide: 2.6, n: 1, tone, door }), up: Unit = { kind: "door", wide: 1, n: 1, tone, door: "none" };
-  return wide > 11 ? [shop("middle"), up, shop("middle")] : wide > 7 ? (dice < 0.5 ? [shop("middle"), up] : [up, shop("middle")]) : [shop(dice < 0.5 ? "left" : "right")];
+  return wide > 11 ? [shop("middle"), up, shop("middle")] : wide > 7 ? (dice < 0.5 ? [shop("middle"), up] : [up, shop("middle")]) : [shop(wide > 5 ? "middle" : dice < 0.5 ? "left" : "right")];
 };
 /** The house for a plot, as src/houses reads one off a photograph, with its height and its chimneys. */
 export const houseOf = ({ a, b, deep, use, seed, like }: Plot): { row: Row; top: number; stacks: Stack[] } => {
@@ -41,8 +42,8 @@ export const houseOf = ({ a, b, deep, use, seed, like }: Plot): { row: Row; top:
 };
 /** An invented shop: the words on its board and its trade. */
 export const shopOf = (seed: number): { name: string; sort: string } => {
-  const trade = one(stock.names.trades, roll(seed, 41)), who = one(stock.names.of, roll(seed, 42)), what = one(trade.is, roll(seed, 43));
-  return { name: roll(seed, 44) < 0.7 ? `${who}  ${what}` : what, sort: trade.sort };
+  const who = one(stock.names.of, roll(seed, 42)), { what, sort } = one(boards, roll(seed, 41));
+  return { name: roll(seed, 44) < 0.7 ? `${who}  ${what}` : what, sort };
 };
 /** The four walls of a house on its plot, eight numbers a piece as the city data has them. */
 export const wallsOf = ({ a, b, deep }: Plot): [Spot, Spot][] => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -((b[1] - a[1]) / l) * deep, ny = ((b[0] - a[0]) / l) * deep, c: Spot = [b[0] + nx, b[1] + ny], d: Spot = [a[0] + nx, a[1] + ny]; return [[a, b], [b, c], [c, d], [d, a]]; };

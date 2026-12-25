@@ -33,16 +33,7 @@
     ]
   },
   "names": {
-    "why": "Invented: a rare family name and a trade. Not checked against directories of the time.",
-    "of": ["Abberthwaite", "Tollemarsh", "Pickersgale", "Beaudrimont", "Larocquette", "Quillinan", "Drumhallow", "Fennimarsh", "Ostrander-Pyle", "Vaillanfort", "Mortlake & Finch", "Kilbrannoch", "Thistlewood", "Desrochelle", "Hathersby", "Pomerville", "Garrowby & Son", "Whinfield", "Sauvarin", "McTavender", "Birdsall-Crane", "Chevremont", "Lindqvarn", "Overbeek Bros.", "Rattenbury-Low", "Tremblefort", "Eastlock", "Nettlefield", "Duquesnoy Frères", "Applegarth-Roe"],
-    "trades": [
-      { "sort": "1890/1890 fashion", "is": ["Dry Goods", "Millinery", "Hats & Furs", "Boots & Shoes", "Merchant Tailor", "Nouveautés"] },
-      { "sort": "1890/1890 food_and_beverage_store", "is": ["Groceries & Teas", "Family Grocer", "Épicerie", "Butter, Eggs & Cheese", "Flour & Feed"] },
-      { "sort": "1890/1890 pharmacy", "is": ["Chemist & Druggist", "Apothecary", "Pharmacien"] },
-      { "sort": "1890/1890 bakery", "is": ["Bread & Cakes", "Boulangerie", "Confectioner"] },
-      { "sort": "1890/1890 store", "is": ["Hardware & Stoves", "Harness & Saddles", "Tinsmith", "Clocks & Watches", "Tobacconist", "Furniture & Coffins", "Lamps & Oil", "Pianos & Organs", "Seeds & Tools"] },
-      { "sort": "1890/1890 books", "is": ["Books & Stationery", "Printer", "Libraire"] },
-      { "sort": "1890/1890 restaurant", "is": ["Oyster Rooms", "Dining Hall", "Temperance Hotel", "Billiards"] }
-    ]
+    "why": "Invented: a rare family name. The trade comes from src/old/shops.json. Not checked against directories of the time.",
+    "of": ["Abberthwaite", "Tollemarsh", "Pickersgale", "Beaudrimont", "Larocquette", "Quillinan", "Drumhallow", "Fennimarsh", "Ostrander-Pyle", "Vaillanfort", "Mortlake & Finch", "Kilbrannoch", "Thistlewood", "Desrochelle", "Hathersby", "Pomerville", "Garrowby & Son", "Whinfield", "Sauvarin", "McTavender", "Birdsall-Crane", "Chevremont", "Lindqvarn", "Overbeek Bros.", "Rattenbury-Low", "Tremblefort", "Eastlock", "Nettlefield", "Duquesnoy Bros.", "Applegarth-Roe"]
   }
 }

@@ -65,7 +65,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     const s: Stood = { block, turn: (turn += 1), sites, over: covered(sites.flatMap((q) => q.rings)), form: null, asked: false, boards: null, now: was?.now ?? null, next: null, lacks };
     drop(was?.next ?? null);
     up.set(key, s);
-    tell({ key, turn: s.turn, sites: s.sites, shops: block.signs });
+    tell({ key, turn: s.turn, sites: s.sites, shops: block.signs, aged: "homes" in block });
   };
   /** A neighbour has come: the houses beside it are read once more, and built again only when a side of them is no longer free. */
   const late = ({ lacks }: Stood): boolean => { for (const [i, j] of lacks.values()) if (blockAt(i, j)) return true; return false; };

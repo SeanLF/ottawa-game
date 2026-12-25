@@ -1,5 +1,6 @@
 import looks from "../parts/looks.json" with { type: "json" };
 import type { Board, Tint } from "../signboard.ts";
+import type { Hole } from "./opening.ts";
 import type { Face } from "./shape.ts";
 
 type Spot = readonly [u: number, v: number, d: number];
@@ -9,7 +10,7 @@ export interface Frame { ax: number; ay: number; dx: number; dy: number; base: n
 export interface Heap { at: number[]; up: number[]; tone: number[]; wall: number[]; index: number[] }
 /** `room` is what the glass shader wants: metres along, height over the floor, room code, seed. A code below 0 is a window upstairs, then height is its share from 0 to 1. */
 export interface Glass { at: number[]; up: number[]; room: number[]; index: number[] }
-export interface Sink { solid: Heap; glass: Glass; /** Where names can stand. */ boards: Board[] }
+export interface Sink { solid: Heap; glass: Glass; /** What the side just drawn has cut out of the dark wall behind it: doors that stand back. */ cuts: Hole[]; /** Where names can stand. */ boards: Board[] }
 
 const steps = (looks as { steps?: number }).steps ?? 20, NAMES: Record<Face["wall"]["made"], string[]> = { brick: ["brick"], stone: ["ashlar", "granite"], block: ["concrete"], boards: ["boards", "concrete"], plaster: ["plaster", "concrete"], metal: ["metal"], concrete: ["concrete"] };
 const look = (names: string[]) => { const k = names.map((n) => looks.looks.indexOf(n)).find((n) => n >= 0); if (k === undefined) throw new Error(`no such wall: ${names}`); return k / steps; };
@@ -22,7 +23,7 @@ export const dyed = (hex: string, made: Face["wall"]["made"] | "cloth"): Tone =>
 export const dim = ([r, g, b, l]: Tone, by: number): Tone => [r * by, g * by, b * by, l];
 /** Says that the windows upstairs belong to offices: their room code goes from -1 to -2. */
 export const worked = (s: Sink): Sink => { const { room } = s.glass; for (let k = 2; k < room.length; k += 4) if (room[k] < 0) room[k] = -2; return s; };
-export const sink = (): Sink => ({ solid: { at: [], up: [], tone: [], wall: [], index: [] }, glass: { at: [], up: [], room: [], index: [] }, boards: [] });
+export const sink = (): Sink => ({ solid: { at: [], up: [], tone: [], wall: [], index: [] }, glass: { at: [], up: [], room: [], index: [] }, cuts: [], boards: [] });
 
 const place = (f: Frame, [u, v, d]: Spot) => [f.ax + f.dx * u + f.dy * d, f.base + v, -(f.ay + f.dy * u - f.dx * d)] as const;
 const aim = (f: Frame, [u, v, d]: Spot) => [f.dx * u + f.dy * d, v, -(f.dy * u - f.dx * d)] as const;
