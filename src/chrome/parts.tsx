@@ -22,7 +22,7 @@ import { Switch } from "./ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Toggle } from "./ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
-import { bind, note, useFrame, useView } from "./view";
+import { bind, note, show, useFrame, useView } from "./view";
 
 const One = ({ kind, name }: How) => {
   if (kind === "key") return <Kbd>{name}</Kbd>;
@@ -132,27 +132,36 @@ const year = `linear-gradient(90deg, ${months.map((m, k) => `${tint(m)} ${k / (m
 const Weather = () => {
   const now = useSyncExternalStore(record.on, () => record.get().now), [line, say] = useState<string | null>(null);
   useEffect(() => { if (now) fetch("/weather").then((r) => r.json() as Promise<Live | null>).then((l) => say(weatherLine(l)), () => say("")); }, [now]);
-  return <div className="flex flex-1 items-center justify-end text-right text-xs text-muted-foreground group-aimed/field:text-white">{now && (line ?? <Skeleton className="h-3 w-24 motion-reduce:animate-none" />)}</div>;
+  return <div className="flex flex-1 items-center justify-end text-right text-xs text-muted-foreground">{now && (line ?? <Skeleton className="h-3 w-24 motion-reduce:animate-none" />)}</div>;
 };
-const Field = ({ says, path, disabled, bare, children }: { says: string; path: string; disabled: boolean | null; bare: boolean; children: ReactNode }) => {
-  const row = useView("row"), pad = useView("device") === "pad", here = pad && row === path;
-  return <div role="group" aria-label={says} data-row data-here={here || undefined} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5">{!bare && <span className={cn("min-w-13 shrink-0 whitespace-nowrap transition-opacity", disabled && "opacity-50")}>{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
-};
+/** The row he is on, by controller, arrows or Tab. Its light shows only while he does not use the mouse. */
+const useHere = (path: string) => ({ "data-row": true, "data-here": useView("row") === path || undefined, onFocus: () => show("row", path) });
+const Field = ({ says, path, bare, children }: { says: string; path: string; bare: boolean; children: ReactNode }) => (
+  <div role="group" aria-label={says} {...useHere(path)} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5 group-data-wide/rows:mx-0 group-data-wide/rows:min-h-12 group-data-wide/rows:px-3">{!bare && <span className="min-w-13 shrink-0 whitespace-nowrap">{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>
+);
 export const copy = (text: string, says = `Copied ${text}`) => { navigator.clipboard.writeText(text).then(() => note({ symbol: "checkmark", says }), (e) => { console.warn("not copied", String(e)); note({ symbol: "xmark", says: "The browser did not let the page copy" }); }); };
-const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; symbol: string; on: boolean; set: (on: boolean) => void }) => {
-  const row = useView("row"), here = useView("device") === "pad" && row === path;
-  return (
-    <div data-row data-here={here || undefined} className="group/field aim flex min-w-0 flex-1 rounded-lg">
-      <Toggle pressed={on} onPressedChange={set} className="h-7.5 min-w-0 flex-1 gap-1 rounded-lg border border-input bg-transparent! px-1! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:border-transparent aria-pressed:bg-pressed! aria-pressed:text-foreground group-aimed/field:border-white/70 group-aimed/field:text-white group-aimed/field:aria-pressed:bg-white! group-aimed/field:aria-pressed:text-[#1d1d1f] group-aimed/field:focus-visible:shadow-none! touch:h-10"><Sf name={symbol} className="size-3.5" />{says}</Toggle>
-    </div>
-  );
-};
+const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; symbol: string; on: boolean; set: (on: boolean) => void }) => (
+  <div {...useHere(path)} className="group/field aim flex min-w-0 flex-1 rounded-lg">
+    <Toggle pressed={on} onPressedChange={set} className="h-7.5 min-w-0 flex-1 gap-1 rounded-lg border border-input bg-transparent! px-1! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:border-transparent aria-pressed:bg-primary! aria-pressed:text-primary-foreground touch:h-10 group-data-wide/rows:h-9 group-data-wide/rows:gap-1.5 group-data-wide/rows:text-sm"><Sf name={symbol} className="size-3.5" />{says}</Toggle>
+  </div>
+);
+const scenes = import.meta.glob<string>("./scenes/*.webp", { query: "?url", import: "default", eager: true });
+/** The picture of a world, or nothing when the row is no world. */
+export const sceneOf = (name: string): string | undefined => scenes[`./scenes/${name}.webp`];
+const Scene = ({ says, path, picture, on, set }: { says: string; path: string; picture: string; on: boolean; set: () => void }) => (
+  <div {...useHere(path)} className="group/field aim flex min-w-0 flex-1 rounded-lg">
+    <button type="button" aria-pressed={on} onClick={set} className="group/scene relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg bg-muted text-left outline-none transition-[scale] duration-120 ease-sheet active:scale-98 motion-reduce:transition-none">
+      <img src={sceneOf(picture)} alt="" width={480} height={270} draggable={false} className="aspect-video w-full object-cover" />
+      <span className="flex h-10 items-center justify-between px-3 text-[.9375rem] font-semibold text-muted-foreground group-aria-pressed/scene:text-foreground">{says}{on && <Sf name="checkmark" className="size-4 text-tint" />}</span>
+    </button>
+  </div>
+);
 const percent = new Intl.NumberFormat("en", { style: "percent" });
 /** It takes hold when it is let go: the slider itself grows with the page, and would run away under the pointer. */
 const Share = ({ says, low, high, step, value, path }: { says: string; low: number; high: number; step: number; value: number | undefined; path: string | undefined }) => {
   const [set, change] = useBoundProp<number>(value, path), [drawn, draw] = useState(set ?? low), one = (v: number | readonly number[]) => (typeof v === "number" ? v : v[0]);
   useEffect(() => { draw(set ?? low); }, [set, low]);
-  return <><Slider aria-label={says} min={low} max={high} step={step} value={[drawn]} onValueChange={(v) => draw(one(v))} onValueCommitted={(v) => change(one(v))} className="flex-1" /><output className="w-17 shrink-0 text-right tabular-nums">{percent.format(drawn)}</output></>;
+  return <><Slider aria-label={says} min={low} max={high} step={step} value={[drawn]} onValueChange={(v) => draw(one(v))} onValueCommitted={(v) => change(one(v))} className="flex-1 group-data-wide/rows:max-w-80" /><output className="w-17 shrink-0 text-right tabular-nums">{percent.format(drawn)}</output></>;
 };
 const Menu = ({ label, items, value, waits, apart, set }: { label: string; items: { label: string; value: string }[]; value: string; waits: Record<string, string>; apart: string[]; set: (v: string) => void }) => {
   const [usual, rest] = offered(items, apart, waits, value), item = (o: { label: string; value: string }) => <SelectItem key={o.value} value={o.value} disabled={o.value in waits} note={waits[o.value]}>{o.label}</SelectItem>;
@@ -160,7 +169,7 @@ const Menu = ({ label, items, value, waits, apart, set }: { label: string; items
   useEffect(() => () => layer(false), []);
   return (
     <Select items={items} value={value} onValueChange={(v) => { if (v) set(v); }} onOpenChange={(open) => { if (open) layer(true); }} onOpenChangeComplete={(open) => { if (!open) layer(false); }}>
-      <SelectTrigger aria-label={label} className="group-aimed/field:bg-white group-aimed/field:text-[#1d1d1f] group-aimed/field:focus-visible:shadow-aim-inside"><SelectValue /></SelectTrigger>
+      <SelectTrigger aria-label={label}><SelectValue /></SelectTrigger>
       <SelectContent>{usual.map(item)}{rest.length > 0 && <SelectSeparator />}{rest.map(item)}</SelectContent>
     </Select>
   );
@@ -183,8 +192,13 @@ export const { registry } = defineRegistry(catalog, {
     PadSide: ({ props, children }) => <div data-side={props.side} className={cn("grid content-center gap-3.5 max-sm:content-start max-sm:gap-1", place[props.side])}>{children}</div>,
     PadCard: ({ props, children }) => <ul data-dot={props.dot.join()}>{children}</ul>,
     Weather: () => <Weather />,
-    Group: ({ children }) => <div className="border-border py-1.5 not-first:border-t">{children}</div>,
-    Pills: ({ props, children }) => <div role="group" aria-label={props.says} className="flex min-h-9 items-center gap-1.5 touch:min-h-12">{children}</div>,
+    Group: ({ props, children }) => props.says === null ? <div className="border-border py-1.5 not-first:border-t group-data-wide/rows:border-0 group-data-wide/rows:py-0">{children}</div> : <section aria-label={props.says} className="mt-6 first:mt-0"><h3 className="mb-2 px-3 text-sm font-semibold text-muted-foreground">{props.says}</h3><div className="divide-y divide-border rounded-xl bg-muted">{children}</div></section>,
+    Scenes: ({ props, children }) => <div role="group" aria-label={props.says} className="flex gap-3">{children}</div>,
+    Scene: ({ props, bindings }) => {
+      const [value, set] = useBoundProp<string>(props.of ?? undefined, bindings?.of);
+      return <Scene says={props.says} path={props.path} picture={props.picture} on={value === props.is} set={() => set(props.is)} />;
+    },
+    Pills: ({ props, children }) => <div role="group" aria-label={props.says} className="flex min-h-9 items-center gap-1.5 touch:min-h-12 group-data-wide/rows:gap-2.5 group-data-wide/rows:p-2.5">{children}</div>,
     Pill: ({ props, bindings }) => {
       const [value, set] = useBoundProp<boolean>(props.checked ?? undefined, bindings?.checked);
       return <Pill says={props.says} path={props.path} symbol={props.symbol} on={value ?? false} set={set} />;
@@ -197,8 +211,8 @@ export const { registry } = defineRegistry(catalog, {
     ToggleGroup: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
       return (
-        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className={"flex w-full rounded-lg bg-muted p-0.5 group-aimed/field:bg-black/20"}>
-          {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:bg-raised! aria-pressed:text-foreground aria-pressed:shadow-lift group-aimed/field:aria-pressed:bg-white! group-aimed/field:aria-pressed:text-[#1d1d1f] not-aria-pressed:group-aimed/field:text-white group-aimed/field:focus-visible:shadow-aim-inside! touch:h-9">{o.label}</ToggleGroupItem>)}
+        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className="flex w-full rounded-lg bg-muted p-0.5 group-data-wide/rows:w-84">
+          {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:bg-raised! aria-pressed:text-foreground aria-pressed:shadow-lift touch:h-9">{o.label}</ToggleGroupItem>)}
         </ToggleGroup>
       );
     },
@@ -206,11 +220,11 @@ export const { registry } = defineRegistry(catalog, {
       if (props.percent) return <Share says={props.label ?? ""} low={props.min ?? 0} high={props.max ?? 1} step={props.step ?? 0.1} value={props.value ?? undefined} path={bindings?.value} />;
       const [value, set] = useBoundProp<number>(props.value ?? undefined, bindings?.value), now = value ?? props.min ?? 0;
       const [rise, fall] = props.day ?? [0, 0], span = (h: number) => `${h / (props.max ?? 100) * 100}%`, up = now >= rise && now <= fall;
-      return <><Slider aria-label={props.label ?? undefined} min={props.min ?? 0} max={props.max ?? 100} step={props.step ?? 1} value={[now]} onValueChange={(v) => set(Array.isArray(v) ? v[0] : v)} className="flex-1" disabled={props.disabled ?? false} {...(props.months ? { track: year, thumb: <Sf name={SIGN[months[now - 1].season][0]} className={cn("size-4", SIGN[months[now - 1].season][1])} /> } : {})} {...(props.day ? { track: `linear-gradient(90deg, #59627a ${span(rise)}, #ffc94d ${span(rise)} ${span(fall)}, #59627a ${span(fall)})`, thumb: <Sf name={up ? "sun.max.fill" : "moon.fill"} className={cn("size-4", up ? "text-(--sunny)" : "text-(--moon)")} /> } : {})} /><output className={cn("w-17 shrink-0 text-right tabular-nums transition-opacity", props.disabled && "opacity-50")}>{props.months ? months[now - 1].name : props.day ? clock(now) : now}</output></>;
+      return <><Slider aria-label={props.label ?? undefined} min={props.min ?? 0} max={props.max ?? 100} step={props.step ?? 1} value={[now]} onValueChange={(v) => set(Array.isArray(v) ? v[0] : v)} className="flex-1 group-data-wide/rows:max-w-80" disabled={props.disabled ?? false} {...(props.months ? { track: year, thumb: <Sf name={SIGN[months[now - 1].season][0]} className={cn("size-4", SIGN[months[now - 1].season][1])} /> } : {})} {...(props.day ? { track: `linear-gradient(90deg, #59627a ${span(rise)}, #ffc94d ${span(rise)} ${span(fall)}, #59627a ${span(fall)})`, thumb: <Sf name={up ? "sun.max.fill" : "moon.fill"} className={cn("size-4", up ? "text-(--sunny)" : "text-(--moon)")} /> } : {})} /><output className={cn("w-17 shrink-0 text-right tabular-nums transition-opacity", props.disabled && "opacity-50")}>{props.months ? months[now - 1].name : props.day ? clock(now) : now}</output></>;
     },
     Switch: ({ props, bindings }) => {
       const [value, set] = useBoundProp<boolean>(props.checked ?? undefined, bindings?.checked);
-      return <Switch aria-label={props.label} checked={value ?? false} onCheckedChange={set} className="data-checked:bg-[#34c759] group-aimed/field:border-white/80 group-aimed/field:data-unchecked:bg-black/20 group-aimed/field:focus-visible:shadow-aim-inside" />;
+      return <Switch aria-label={props.label} checked={value ?? false} onCheckedChange={set} className="data-checked:bg-[#34c759]" />;
     },
     Game: () => <Round />,
     Stats: ({ children }) => <Stats>{children}</Stats>,

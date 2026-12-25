@@ -3,7 +3,7 @@
 @custom-variant touch (@media (hover: none));
 @custom-variant slim (@media (max-width: 767px) and (orientation: portrait));
 @custom-variant low (@media (max-height: 500px) and (orientation: landscape));
-@custom-variant aimed (&:is([data-here], [data-device="mouse"] [data-row]:has(:focus-visible), [data-by="keys"] [data-slot="command-item"][data-selected="true"]));
+@custom-variant aimed (&:is([data-by="keys"] [data-here], [data-by="keys"] [data-slot="command-item"][data-selected="true"]));
 @custom-variant data-selected (&:where([data-selected="true"]));
 @custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
 @custom-variant data-vertical (&:where([data-orientation="vertical"]));
@@ -49,7 +49,7 @@
   @keyframes mark { 0% { opacity: 1; scale: .8; } 60% { opacity: 1; } 100% { opacity: 0; scale: 1.1; } }
   --shadow-lift: 0 0 0 .5px var(--edge), 0 2px 10px #0000002e;
   --shadow-raise: 0 0 0 .5px var(--edge), 0 3px 14px #00000047;
-  --shadow-aim: 0 0 0 2px #fff, 0 0 0 4.5px var(--ring), 0 4px 14px #0000004d;
+  --shadow-aim: 0 0 0 3px var(--ring), 0 8px 22px #0000003d;
   --shadow-aim-inside: 0 0 0 2px var(--ring), 0 0 0 4px #fff;
   --shadow-sheet: 0 0 0 .5px var(--edge), 0 18px 60px #0005;
 }
@@ -116,15 +116,55 @@
   --edge: #000000b8;
   @media (prefers-color-scheme: dark) { --card: #101012; --popover: #101012; --muted: #ffffff2e; --muted-foreground: #e8e8ed; --border: #ffffff9e; --input: #ffffff9e; --edge: #ffffffb8; }
 }
+/** The menu lies over the city, so it is dark in every light. What he is on turns white, and everything inside it turns with it. */
+.menu {
+  color-scheme: dark;
+  --foreground: #f5f5f7;
+  --background: #1c1c1e;
+  --muted: #ffffff17;
+  --muted-foreground: #c9c9cf;
+  --border: #ffffff1f;
+  --input: #ffffff45;
+  --edge: #ffffff1f;
+  --raised: #636366;
+  --hover: #fff;
+  --pressed: #ffffff2e;
+  --tint: #7cbcff;
+  --well: #0c0f12c7;
+  color: var(--foreground);
+  .halo { box-shadow: 0 10px 34px #00000073; }
+}
+:root[data-contrast="more"] .menu { --well: #0c0f12; --muted: #ffffff24; --muted-foreground: #f0f0f2; --border: #ffffff9e; --input: #ffffffb8; }
+.lit, [data-by="keys"] .menu :is([data-here], [data-tile]:focus) {
+  color-scheme: light;
+  --foreground: #1d1d1f;
+  --background: #fff;
+  --muted: #0000000f;
+  --muted-foreground: #56565b;
+  --border: #0000001f;
+  --input: #00000038;
+  --edge: #0000001f;
+  --raised: #fff;
+  --pressed: #e9e9ee;
+  --tint: #1673e6;
+  color: var(--foreground);
+}
 /** A leaf that fades to green says nothing to an eye that takes red for green. */
 :root:is([data-colours="protan"], [data-colours="deutan"]) { --lost: #4f8fd0; }
+/** The row shows where he is, so the control inside it needs no second ring. */
+@layer base {
+  [data-by="keys"] [data-here] :focus-visible { box-shadow: none !important; }
+  [data-by="keys"] [data-here] [data-slot="slider-thumb"]:has(:focus-visible) { box-shadow: var(--shadow-lift) !important; }
+}
 @layer base {
   html, body { height: 100%; overflow: hidden; background: #d9e4ea; }
   * { border-color: var(--border); }
 }
 @utility aim {
   transition: color .2s var(--ease-sheet);
-  @variant aimed { anchor-name: --aim; color: #fff; }
+  position: relative;
+  z-index: 1;
+  @variant aimed { anchor-name: --aim; }
 }
 @utility info {
   color: #fff;
@@ -166,14 +206,14 @@
   [data-open] #cover img { transform: none; transition: transform .9s var(--ease-sheet); }
   [data-open] #cover > :not(img) { opacity: 0; }
   @media (prefers-reduced-motion: reduce) { #cover img { transform: none; } [data-open] #cover { --hole: -45%; opacity: 0; transition: opacity .4s, visibility 0s .4s; } }
-  .behind > * { transition: opacity .3s var(--ease-sheet), visibility .3s; }
-  :root:not([data-open]) .behind > * { opacity: 0; visibility: hidden; }
+  .behind > *, .behind > .contents > * { transition: opacity .3s var(--ease-sheet), visibility .3s; }
+  :root:not([data-open]) .behind > *, :root:not([data-open]) .behind > .contents > * { opacity: 0; visibility: hidden; }
   .chart .maplibregl-canvas { opacity: 0; transition: opacity .3s var(--ease-sheet); }
   .chart[data-drawn] .maplibregl-canvas { opacity: 1; }
   #view:active, .chart .maplibregl-canvas-container:active { cursor: grabbing; }
   .aims { position: relative; isolation: isolate; anchor-scope: --aim; }
-  .halo { display: none; position: absolute; z-index: -1; pointer-events: none; position-anchor: --aim; top: anchor(top); left: anchor(left); width: anchor-size(width); height: anchor-size(height); border-radius: var(--radius); background: var(--ring); box-shadow: var(--shadow-aim); scale: 1.03; transition: top .2s var(--ease-sheet), left .2s var(--ease-sheet), width .2s var(--ease-sheet), height .2s var(--ease-sheet); }
-  .aims:has([data-here]) .halo, [data-device="mouse"] .aims:has([data-row] :focus-visible) .halo, [data-by="keys"] .aims:has([data-selected="true"]) .halo { display: block; }
+  .halo { display: none; position: absolute; z-index: 0; pointer-events: none; position-anchor: --aim; top: anchor(top); left: anchor(left); width: anchor-size(width); height: anchor-size(height); border-radius: var(--radius-lg); background: var(--hover); box-shadow: var(--shadow-aim); transition: top .18s var(--ease-sheet), left .18s var(--ease-sheet), width .18s var(--ease-sheet), height .18s var(--ease-sheet); }
+  [data-by="keys"] .aims:has([data-here]) .halo, [data-by="keys"] .aims:has([data-selected="true"]) .halo { display: block; }
   @media (prefers-reduced-motion: reduce) { .halo { transition: none; } }
   .pin { width: 96px; height: 96px; pointer-events: none; }
   .pin circle { fill: var(--ring); stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 1px 1.5px #0005); }

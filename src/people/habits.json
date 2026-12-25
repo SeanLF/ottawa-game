@@ -11,6 +11,7 @@
   },
   "old": ["Male_Adult_05", "Male_Adult_03"],
   "sporty": ["Female_Adult_12", "Female_Adult_01", "Male_Adult_10", "Male_Adult_06", "Male_Adult_12", "Male_Adult_01"],
+  "student": ["Female_Adult_01", "Female_Adult_02", "Female_Adult_03", "Female_Adult_05", "Female_Adult_06", "Female_Adult_07", "Female_Adult_08", "Female_Adult_12", "Female_Adult_15", "Male_Adult_01", "Male_Adult_02", "Male_Adult_06", "Male_Adult_08", "Male_Adult_10", "Male_Adult_12", "Male_Adult_15"],
   "rows": [
     { "id": "alone", "share": 34, "pace": [1.15, 1.6], "who": [{ "as": "adult", "carry": { "bag": 1, "": 3 } }] },
     { "id": "hurry", "out": true, "share": 9, "pace": [1.75, 2.05], "hours": [[7, 9.5], [15.5, 18.5]], "who": [{ "as": "adult", "carry": { "bag": 1, "": 1 } }] },
@@ -30,6 +31,14 @@
     { "id": "parents talk", "stand": true, "share": 3, "hours": [[8, 19]], "rain": [0, 0.2], "who": [{ "as": "adult", "act": "talk" }, { "as": "adult", "act": "hear" }, { "as": "child", "act": "stand", "size": [0.78, 0.9] }] },
     { "id": "sniffing dog", "out": true, "stand": true, "share": 5, "hours": [[6, 23]], "who": [{ "as": "adult", "act": "leash-stand", "dog": true }] },
     { "id": "phone", "stand": true, "share": 9, "who": [{ "as": "adult", "act": "phone" }] },
-    { "id": "waiting", "stand": true, "share": 6, "who": [{ "as": "adult", "act": "stand" }] }
+    { "id": "waiting", "stand": true, "share": 6, "who": [{ "as": "adult", "act": "stand" }] },
+    { "id": "student", "of": "students", "share": 44, "pace": [1.2, 1.7], "who": [{ "as": "student" }] },
+    { "id": "late student", "of": "students", "share": 10, "pace": [1.8, 2.1], "hours": [[8, 18]], "who": [{ "as": "student" }] },
+    { "id": "two students", "of": "students", "share": 26, "pace": [1.1, 1.4], "who": [{ "as": "student" }, { "as": "student", "side": 0.72 }] },
+    { "id": "three students", "of": "students", "share": 12, "pace": [1.05, 1.3], "who": [{ "as": "student" }, { "as": "student", "side": 0.75 }, { "as": "student", "side": 0.36, "back": 0.85 }] },
+    { "id": "students before the door", "of": "students", "stand": true, "share": 12, "who": [{ "as": "student", "act": "talk" }, { "as": "student", "act": "hear" }] },
+    { "id": "student with a phone", "of": "students", "stand": true, "share": 14, "who": [{ "as": "student", "act": "phone" }] },
+    { "id": "three on the lawn", "of": "students", "stand": true, "off": [2, 8], "share": 20, "hours": [[8, 20]], "chill": [0, 0.5], "rain": [0, 0.1], "who": [{ "as": "student", "act": "talk" }, { "as": "student", "act": "hear" }, { "as": "student", "act": "hear" }] },
+    { "id": "four on the lawn", "of": "students", "stand": true, "off": [2.5, 9], "share": 16, "hours": [[9, 20]], "chill": [0, 0.5], "rain": [0, 0.1], "who": [{ "as": "student", "act": "talk" }, { "as": "student", "act": "hear" }, { "as": "student", "act": "phone" }, { "as": "student", "act": "hear" }] }
   ]
 }

@@ -1,6 +1,6 @@
 import type { z } from "zod";
 
-export type Field = { path: string; says: string } & ({ kind: "choice"; options: { label: string; value: string }[] } | { kind: "amount"; low: number; high: number; step: number } | { kind: "toggle" });
+export type Field = { path: string; says: string } & ({ kind: "choice"; options: { label: string; value: string }[] } | { kind: "amount"; low: number; high: number; step: number } | { kind: "toggle" } | { /** One answer of a choice that stands there as a picture of its own. */ kind: "one"; of: string; value: string });
 const STEPS = 96;
 const title = (s: string) => s[0].toUpperCase() + s.slice(1);
 const inside = (path: string, all: string[]) => all.some((a) => path === a || path.startsWith(`${a}/`));
@@ -13,10 +13,12 @@ export const fieldsOf = (schema: z.core.JSONSchema.BaseSchema, words: Record<str
   if (one.type === "number" && one.minimum !== undefined && one.maximum !== undefined) return [{ ...named, kind: "amount", low: one.minimum, high: one.maximum, step: one.multipleOf ?? (one.maximum - one.minimum) / STEPS }];
   throw new Error(`no control for ${path}`);
 });
+export const apart = (f: Field): Field[] => f.kind === "choice" ? f.options.map((o) => ({ path: `${f.path}/${o.value}`, says: o.label, kind: "one", of: f.path, value: o.value })) : [f];
 const within = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));
 export type Waits = Record<string, string>;
 export const offered = <T extends { value: string }>(options: T[], apart: string[], waits: Waits, now: string): [usual: T[], apart: T[]] => [options.filter((o) => !apart.includes(o.value)), options.filter((o) => apart.includes(o.value) && (o.value === now || !(o.value in waits)))];
 export const change = (f: Field, value: unknown, by: -1 | 1, waits: Waits = {}): unknown => {
+  if (f.kind === "one") return f.value;
   if (f.kind === "toggle") return by > 0;
   if (f.kind === "choice") {
     const at = f.options.findIndex((o) => o.value === value), free = (o: { value: string }) => !(o.value in waits);

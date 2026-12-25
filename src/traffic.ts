@@ -24,6 +24,7 @@ import rules from "./traffic.json";
 import type { Box } from "./transit/sight";
 import { drive, garage, packed, type Vehicle, type Yard } from "./wheels";
 import { buses as school, much } from "./day";
+import { dressed } from "./taking/livery.ts";
 import { layers } from "./world";
 
 interface Way { ends: [number, number]; lanes: [forth: number, back: number]; wide: number; pace: number; rank: number; up: boolean; bike: number; at: number[]; far: number[]; long: number }
@@ -44,6 +45,8 @@ interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, 
 const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 220, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, LEANS = 0.1, STEERED = 0.35, TIGHT = 6, HEEDLESS = 0.17, TRUCK = 1.35, LANES = 8, LIES = 1.36, PASS = 3.1, SHY = 2.2, SLAMS = 7.5, PANIC = 4.2, LITTER = 60, NEWS = 90;
 /** A place on a path. Hundreds are asked for in every frame, so `spot` fills the one it is given. */
 interface Spot { k: number; x: number; y: number; dx: number; dy: number; up: boolean; pace: number }
+/** Cars on duty, with their share among the kinds and their own paint. */
+const duty: Record<string, { share: number; paint: string } | undefined> = rules.cars.duty, onDuty = () => Object.fromEntries(Object.entries(rules.cars.duty).map(([id, { share }]) => [id, share]));
 /** Bikes lean on their stand, everything with an engine stands by itself. */
 const isMotor = (v: Vehicle): boolean => !v.id.startsWith("bike-"), HANDLE = 0.45;
 /** The ground a standing ride takes up, as circles along it. */
@@ -55,7 +58,7 @@ const chosen = <T extends string>(table: Record<T, number>, toss: number): T => 
 const spread = async <T>(work: Generator<void, T>): Promise<T> => { for (let t = performance.now(); ;) { const step = work.next(); if (step.done) return step.value; if (performance.now() - t > 5) { await new Promise((go) => { setTimeout(go); }); t = performance.now(); } } };
 export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const json = <T>(url: string) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
-  const [net, riders, ...lists] = await Promise.all([drives(), crowd(scene), ...["index", "school-1", "bikes", "helmets", "motorcycle-1"].map((name) => json<Vehicle[]>(`/models/rides/${name}.json?3`))]), list = lists.flat();
+  const [net, riders, ...lists] = await Promise.all([drives(), crowd(scene), ...["index", "school-1", "police-1", "bikes", "helmets", "motorcycle-1"].map((name) => json<Vehicle[]>(`/models/rides/${name}.json?3`))]), list = lists.flat();
   const chance = lots(Math.floor(Math.random() * 1e9) + 3), arms = new Map<number, number[]>(), near = new Map<string, Set<number>>(), signs = new Map<number, number[]>();
   const ways: Way[] = net.ways.map(([a, b, f, back, wide, kmh, rank, up, bike, ...at], me2) => {
     const far = [0];
@@ -160,7 +163,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const way = [...here][Math.floor(chance() * here.size)], w = ways[way], forth = w.lanes[1] ? chance() < 0.5 : true;
       if ((bike ? !w.bike || (w.bike === 1 && chance() < 0.5) : crews ? w.rank < crews.rank : w.rank < 0 || chance() > 0.25 - 0.17 * full + w.rank * (0.2 + 0.06 * full)) || w.long < 14 || crossings.tight.has(way) || (!bike && crammed(way, forth) > THICK) || (fleet !== "ploughs" && quieter(w, fleet))) continue;
       const count = w.lanes[forth ? 0 : 1], size = crews ? Math.min(count, Number(chosen(crews.teams, chance()))) : 1, crew: Crew | null = crews && { route: [[way, forth]], gang: [] }, along = chance() * 0.9, made: Ride[] = [];
-      const id = chosen((fleet === "cars" ? { ...rule.kinds, schoolbus: school() } : rule.kinds) as Record<string, number>, chance()), kind = yard?.list.findIndex((q) => q.id === id) ?? -1, car = yard?.list[kind], paint = new THREE.Color("paints" in rule ? chosen(rule.paints as Record<string, number>, chance()) : "#ffffff");
+      const id = chosen((fleet === "cars" ? { ...rule.kinds, ...onDuty(), schoolbus: school() } : rule.kinds) as Record<string, number>, chance()), kind = yard?.list.findIndex((q) => q.id === id) ?? -1, car = yard?.list[kind], paint = new THREE.Color(duty[id]?.paint ?? ("paints" in rule ? chosen(rule.paints as Record<string, number>, chance()) : "#ffffff"));
+      if (duty[id]) dressed(duty[id].paint);
       if (kind < 0 || (yard && yard.slots.length < size)) return;
       for (let q = 0; q < size; q += 1) {
         const file = size - 1 - q, n = crew ? berth(count, file) : Math.floor(chance() * count), path: Path = { at: [], up: [], far: [], pace: [] };

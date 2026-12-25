@@ -66,7 +66,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item aim flex h-8 cursor-pointer items-center gap-2.25 rounded-[7px] px-2 text-sm outline-hidden select-none data-selected:bg-ring data-selected:text-white aimed:bg-transparent touch:h-10.5",
+        "group/command-item aim flex h-8 cursor-pointer items-center gap-2.25 rounded-[7px] px-2 text-sm outline-hidden select-none data-selected:bg-muted aimed:bg-transparent touch:h-10.5",
         className
       )}
       {...props}
@@ -78,7 +78,7 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) 
   return (
     <span
       data-slot="command-shortcut"
-      className={cn("ml-auto text-xs text-muted-foreground tabular-nums group-data-selected/command-item:text-white", className)}
+      className={cn("ml-auto text-xs text-muted-foreground tabular-nums", className)}
       {...props}
     />
   )

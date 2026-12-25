@@ -7,10 +7,11 @@ import { pitch, start, steer, sway, travel } from "../people/motion";
 import { worn } from "../player/taken.ts";
 import type { Drawer } from "../player/cycle";
 import type { Wheels } from "../player/move.ts";
+import { dressed } from "../taking/livery.ts";
 import { garage, packed, type Vehicle } from "../wheels";
 import { nodded } from "./knock.ts";
 
-const LISTS = ["index", "school-1", "machines-4"], SMOOTH = 8, SLOW = 0.2, BRAKES = -0.9;
+const LISTS = ["index", "school-1", "police-1", "machines-4"], SMOOTH = 8, SLOW = 0.2, BRAKES = -0.9;
 /** The makes of the street, each from the list it stands in. */
 let makes: Promise<Vehicle[]> | null = null;
 const listed = (): Promise<Vehicle[]> => (makes ??= Promise.all(LISTS.map(async (name) => { const r = await fetch(`/models/rides/${name}.json?3`); if (!r.ok) throw new Error(`${name}.json ${r.status}`); return r.json() as Promise<Vehicle[]>; })).then((all) => all.flat()));
@@ -18,6 +19,7 @@ const listed = (): Promise<Vehicle[]> => (makes ??= Promise.all(LISTS.map(async 
 export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knock }: Wheels): Promise<Drawer> => {
   const make = (await listed()).find((v) => v.id === model);
   if (!make) throw new Error(`no ${model}`);
+  dressed(paint);
   const plough = make.lamps !== undefined && make.lamps.length > 0, { cars, shade, shapeAt, shadeAt, harm } = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [make], 1, plough), base = make.base ?? (make.front - make.rear) * 0.6, reach = [make.front * 0.62, make.rear * 0.62];
   const place = new THREE.Matrix4(), tilt = new THREE.Matrix4(), turn = new THREE.Quaternion(), dive = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(1, 0, 0), tone = new THREE.Vector4(), colour = new THREE.Color();
   let shown = false, pull = 0, v = 0, slope = 0, roll = 0, move = start(0, 0);

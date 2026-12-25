@@ -58,8 +58,8 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
             <CommandGroup key={HEAD[list[0].kind] ?? "Places"} heading={text.trim() ? HEAD[list[0].kind] ?? "Places" : undefined}>
               {list.map((f) => (
                 <CommandItem key={id(f)} value={id(f)} onSelect={() => go(f)}>
-                  <Sf name={ICON[f.kind]} className="size-4.5 shrink-0 text-muted-foreground group-data-selected/command-item:text-white" />
-                  <span className="truncate">{english(f.name)}{f.area && <span className="text-xs text-muted-foreground group-data-selected/command-item:text-white"> {f.area}</span>}</span>
+                  <Sf name={ICON[f.kind]} className="size-4.5 shrink-0 text-muted-foreground" />
+                  <span className="truncate">{english(f.name)}{f.area && <span className="text-xs text-muted-foreground"> {f.area}</span>}</span>
                   <CommandShortcut className="flex shrink-0 items-center gap-1.5">{distance(f.far)}{typing && id(f) === at && <Cue action="enter" className="size-4.5" />}</CommandShortcut>
                 </CommandItem>
               ))}

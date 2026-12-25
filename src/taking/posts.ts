@@ -7,13 +7,14 @@ const colour = z.string().regex(/^#[0-9a-f]{6}$/), span = z.tuple([z.number(), z
 export const table = z.strictObject({
   numbers: z.strictObject({ room: z.number(), eyes: z.number(), close: z.number(), walks: z.number(), back: z.number() }),
   dress: z.record(z.string(), z.strictObject({ bodies: z.array(z.string()).min(1), suit: z.string(), cut: z.enum(CUTS).optional(), coat: colour.optional(), boots: colour.optional(), legs: z.number().int().optional(), gloves: z.boolean().optional(), sentry: z.boolean().optional() })),
-  car: z.strictObject({ model: z.string(), paint: colour, says: z.string() }),
-  places: z.record(z.string(), z.strictObject({ more: z.number().int().nonnegative(), posts: z.array(z.discriminatedUnion("kind", [z.strictObject({ kind: z.literal("stands"), dress: z.string(), at, ...when }), z.strictObject({ kind: z.literal("walks"), dress: z.string(), at: at.length(2), ...when }), z.strictObject({ kind: z.literal("car"), at, ...when })])) })),
+  /** The cars of each service; the paint also says which livery it wears, see livery.ts. */
+  cars: z.record(z.string(), z.strictObject({ model: z.string(), paint: colour, says: z.string() })),
+  places: z.record(z.string(), z.strictObject({ more: z.number().int().nonnegative(), posts: z.array(z.discriminatedUnion("kind", [z.strictObject({ kind: z.literal("stands"), dress: z.string(), at, ...when }), z.strictObject({ kind: z.literal("walks"), dress: z.string(), at: at.length(2), ...when }), z.strictObject({ kind: z.literal("car"), car: z.string(), at, ...when })])) })),
 }).parse(raw);
 export interface Now { month: number; hour: number; dream: boolean }
 /** One guard or one car: `to` is the other end of a walk. */
-export interface Post { key: string; kind: "stands" | "walks" | "car"; dress: string; n: number; more: number; x: number; y: number; face: number; to: { x: number; y: number } | null; months?: readonly [number, number]; hours?: readonly [number, number]; dream: boolean }
-export const POSTS: readonly Post[] = Object.entries(table.places).flatMap(([place, { more, posts }]) => posts.flatMap((p, k) => (p.kind === "walks" ? p.at.slice(0, 1) : p.at).map(([x, y, face], n): Post => ({ key: `${place} ${k} ${n}`, kind: p.kind, dress: p.kind === "car" ? "" : p.dress, n: n + k, more, x, y, face, to: p.kind === "walks" ? { x: p.at[1][0], y: p.at[1][1] } : null, months: p.months, hours: p.hours, dream: p.dream ?? false }))));
+export interface Post { key: string; kind: "stands" | "walks" | "car"; /** A row of `dress`, or of `cars`. */ dress: string; n: number; more: number; x: number; y: number; face: number; to: { x: number; y: number } | null; months?: readonly [number, number]; hours?: readonly [number, number]; dream: boolean }
+export const POSTS: readonly Post[] = Object.entries(table.places).flatMap(([place, { more, posts }]) => posts.flatMap((p, k) => (p.kind === "walks" ? p.at.slice(0, 1) : p.at).map(([x, y, face], n): Post => ({ key: `${place} ${k} ${n}`, kind: p.kind, dress: p.kind === "car" ? p.car : p.dress, n: n + k, more, x, y, face, to: p.kind === "walks" ? { x: p.at[1][0], y: p.at[1][1] } : null, months: p.months, hours: p.hours, dream: p.dream ?? false }))));
 /** Whether that post is manned now. */
 export const manned = ({ months, hours, dream }: Post, now: Now): boolean => dream === now.dream && (!months || (Math.round(now.month) >= months[0] && Math.round(now.month) <= months[1])) && (!hours || (now.hour >= hours[0] && now.hour < hours[1]));
 interface Spot { x: number; y: number }

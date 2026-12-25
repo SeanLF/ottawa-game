@@ -77,6 +77,7 @@ import { sky } from "./sky";
 import { clockwork } from "./skies";
 import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
+import { murmur } from "./sound/murmur";
 import { stonework } from "./stone/stone";
 import { type Named, streetAt } from "./streets";
 import { alarms } from "./harm/alarm";
@@ -394,6 +395,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
   clock += dt;
 };
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
+const talk = murmur();
 /** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [
   { name: "mall", out: false, part: (dt) => { mall.now?.step(dt, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []); } },
@@ -410,6 +412,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "sitting", out: false, part: (dt) => { sitting.step(dt); } },
   { name: "witness", out: true, part: () => { witness.step(); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
+  { name: "talk", out: true, part: (dt) => { talk(dt, crowd.now?.people ?? []); } },
   { name: "wheels", out: true, part: (dt) => { wheels.now?.step(dt); } },
   { name: "alarms", out: true, part: () => { rung(uni.uT.value); } },
   { name: "buses", out: true, part: (dt) => { buses.now?.step(dt); } },
