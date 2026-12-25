@@ -4,9 +4,9 @@
   "town": { "why": "A lumber town of about 1893 is small: beyond its edge there are fields. Shops stand only in the core.", "at": [0, 350], "reach": 1700, "ragged": 260, "core": [120, 380], "trade": 640, "empty": 0.45, "barns": 0.04 },
   "stays": {
     "stood already": [46016942, 68588404, 313341879, 68588667, 477371947, 68588589, 68588704, 68588412, 139581491, 39613022, 1077048],
-    "stand-ins for the ones that burned": [68588665, 128127767, 128147952, 68665449]
+    "stand-ins for the ones that burned": [68588665, 128147952, 68665449]
   },
-  "stands": ["peace-tower_terrace", "registry"],
+  "stands": ["registry"],
   "lots": { "least": 4.4, "shop": 9, "home": 15, "back": 24, "deep": [12.5, 10.5, 8.5, 6.5, 4.6], "yard": [7, 5.5, 4.2], "thin": 13, "gap": 6.5, "near": 14, "walk": 7, "tram": 24 },
   "boards": ["#1c2620", "#4a1a17", "#1d2536", "#e2d6b8", "#c9a24b", "#2b1d14", "#6b2f1c", "#dcdccf"],
   "kinds": {

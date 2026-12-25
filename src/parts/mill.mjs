@@ -86,7 +86,7 @@ export const sulphite = (s, _x, _y, detail) => {
   d.plate(north, 2.6, 3.9, GROUND - 0.2, GROUND + 3, 0.04, "boards", [0.10, 0.065, 0.04]);
   /** The painted name, as it was read from the road. */
   const face = (Math.atan2(north.n[1], north.n[0]) * 180) / Math.PI, at = (u) => [north.a[0] + north.way[0] * u, north.a[1] + north.way[1] * u];
-  for (const [text, high, u, up] of [["THE", 0.42, 7.1, 6.35], ["E.B.EDDY Co.", 0.92, 7.1, 5.1], ["LIMITED", 0.26, 4.5, 4.66], ["SULPHITE DEPT.", 0.62, 7.1, 3.8], ["1909", 0.36, 7.1, 3.25]]) letters(s, { at: at(u), face, from: GROUND + up, out: 0.02, look: "plaster", tone: [0.035, 0.03, 0.03] }, word(text, high), false);
+  for (const [text, high, u, up] of [["THE", 0.42, 7.1, 6.35], ["E.B.EDDY Co.", 0.92, 7.1, 5.1], ["LIMITED", 0.26, 4.5, 4.66], ["SULPHITE DEPT.", 0.62, 7.1, 3.8], ["1909", 0.36, 7.1, 3.25]].slice(0, detail ? 5 : 2)) letters(s, { at: at(u), face, from: GROUND + up, out: 0.02, look: "plaster", tone: [0.035, 0.03, 0.03] }, word(text, high), false);
   /** On the roof the blow tank, its vents and a stove pipe. */
   const roof = (u, v) => spot(u, v), pot = (u, v, r, high, tone = RUST) => lathe(s, roof(u, v), [[r, top], [r, top + high], [r * 1.12, top + high], [r * 1.12, top + high + 0.15], [0, top + high + 0.3]], sides, 0, "metal", tone);
   pot(12, 3.4, 1.55, 3.9); pot(16.6, 5, 0.42, 1.8); pot(18, 4.2, 0.5, 1.5); pot(9, 2, 0.3, 5.6, [0.06, 0.06, 0.065]); if (detail) { pot(15, 2.2, 0.36, 1.3); pot(9.8, 6.2, 0.45, 1.1); }
