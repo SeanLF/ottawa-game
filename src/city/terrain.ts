@@ -39,9 +39,16 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     for (let k = 0; k <= n; k += 1) most = Math.max(most, roof(x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n));
     return most;
   };
-  const posts = (x: number, y: number, room: number) => {
-    const near = new Set([[-room, -room], [room, -room], [-room, room], [room, room]].map(([a, b]) => at(x + a, y + b)));
-    return [...[...near].flatMap((t) => (t?.posts ?? []).filter((p) => Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (p.live?.() ?? (!p.dream || me.dream)))), ...put.posts(x, y, room)];
+  const near: Block[] = [], posts = (x: number, y: number, room: number): Post[] => {
+    const out = put.posts(x, y, room);
+    near.length = 0;
+    for (let k = 0; k < 4; k += 1) {
+      const t = at(x + (k % 2 ? room : -room), y + (k > 1 ? room : -room));
+      if (!t || near.includes(t)) continue;
+      near.push(t);
+      for (const p of t.posts) if (Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (p.live?.() ?? (!p.dream || me.dream))) out.push(p);
+    }
+    return out;
   };
   const track = (x: number, y: number, room: number): boolean => {
     const rows = at(x, y)?.tracks;

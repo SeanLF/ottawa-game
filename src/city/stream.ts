@@ -149,6 +149,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     console.warn(`compiled in a ${where}`, ms, "ms", late.slice(-fresh.size).map((l) => `${l.what} (${l.on})`).join("; "));
   };
   const room = () => (phase() !== "open" ? ALL : hasty ? MOST : pace.rest ? 0 : pace.room) * 1e6;
+  const fallen = (b: Block, key: string): void => { if (b.gone) up.delete(key); };
   const step = (frame: number, coming: Iterable<string> = [], grown = true, housed = homes): boolean => {
     homes = housed;
     const from = performance.now(), spent = () => performance.now() - from;
@@ -161,7 +162,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
       else if (!complete(a) && stuck(quiet(a), opened, from)) { console.warn("shown before it was ready", a.stage, a.root.name || a.root.type, a.block ? `${a.block.i},${a.block.j}` : ""); show(a); }
       else { a.far = distance(a); if (a.block) hide(a.block); }
     }
-    for (const [key, b] of up) if (b.gone) up.delete(key);
+    up.forEach(fallen);
     const beside = waiting.filter(({ block }) => block && circle(block.i, block.j) <= NEAR), needed = new Set<THREE.Object3D>(beside.flatMap(({ block }) => block?.held.map((h) => h.bed) ?? []));
     for (const a of waiting) a.rank = a.root.name === "plant" || needed.has(a.root) || ringOf(homeOf(a)) <= NEAR ? 1 : beside.includes(a) ? 2 : 3;
     waiting.sort((a, b) => a.rank - b.rank || a.far - b.far);

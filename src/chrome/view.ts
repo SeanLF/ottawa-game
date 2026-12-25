@@ -27,12 +27,13 @@ const notify = () => {
   store.update({ "/notice": notice, "/told": true });
   hide = window.setTimeout(() => show("told", false), HOLD);
 };
-/** A short notice of what a key would do here, such as the skates on the ice. */
-export const offer = (action: string, says: string): void => {
+export const note = (notice: Notice, hold = HOLD): void => {
   clearTimeout(hide);
-  store.update({ "/notice": { symbol: "", says, action }, "/told": true });
-  hide = window.setTimeout(() => show("told", false), HOLD * 2);
+  store.update({ "/notice": notice, "/told": true });
+  hide = window.setTimeout(() => show("told", false), hold);
 };
+/** A short notice of what a key would do here, such as the skates on the ice. */
+export const offer = (action: string, says: string): void => note({ symbol: "", says, action }, HOLD * 2);
 document.documentElement.dataset.device = input.device();
 const by = (hand: "keys" | "hand") => { document.documentElement.dataset.by = hand; };
 addEventListener("keydown", () => by("keys"), true);

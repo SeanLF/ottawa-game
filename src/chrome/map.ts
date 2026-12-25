@@ -41,10 +41,10 @@ export const miniMap = (world: World, travel: Travel) => {
   const leave = (e: { pointerType: string }) => { if (e.pointerType === "mouse") { inside = false; settle(); } };
   input.heard(() => { if (input.device() === "pad" && see("map") === "near") { inside = false; resize("small"); } });
   const toggle = () => large(see("map") !== "large");
-  const went = () => { if (see("map") === "large") { inside = false; resize("small"); } };
   const visit = (plan: Plan, land?: boolean) => {
-    drawn?.follow(travel.to(plan, land));
-    went();
+    const goal = travel.to(plan, land);
+    drawn?.follow(goal);
+    if (see("map") === "large") { inside = false; resize("small"); }
   };
   input.on("map", toggle);
   let asked = false;
@@ -54,7 +54,7 @@ export const miniMap = (world: World, travel: Travel) => {
     const made = await import("./chart");
     pin.classList.remove(...WAITING);
     pin.style.rotate = "";
-    drawn = made.chart(world, element, pin, { drag: (on) => { dragging = on; if (!on) settle(); }, visit, went, grow: () => resize("large") });
+    drawn = made.chart(world, element, pin, { drag: (on) => { dragging = on; if (!on) settle(); }, visit, grow: () => resize("large") });
   };
   const begin = () => { load().catch((e: unknown) => console.warn("no map", e)); };
   return { element, begin, step: (dt: number) => drawn?.step(dt), visit, home: () => drawn?.home(), toggle, enter, leave, close: () => { if (see("map") === "large") large(false); } };
