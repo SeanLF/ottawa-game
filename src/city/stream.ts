@@ -138,7 +138,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     up.forEach(fallen);
     waiting.sort((a, b) => Number(b.first) - Number(a.first) || a.far - b.far);
     const missing = [...waiting.flatMap(({ block }) => (block ? [circle(block.i, block.j)] : [])), ...[...coming].filter((k) => !up.has(k)).map((k) => { const [i, j] = k.split(","); return circle(Number(i), Number(j)); })], most = edge(missing);
-    if (pace.rest === 0) {
+    if (pace.rest === 0 && (rests || opened === null)) {
       present(opened === null ? 4 : 1, pace.room * 1e6, most);
       for (const a of waiting) { if (spent() > (opened === null ? FULL : SLICE)) break; if (a.stage !== "ready") advance(a); }
     }

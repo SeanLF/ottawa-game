@@ -11,3 +11,15 @@ export const opens = ({ far, first, age }: { far: boolean; first: number; age: n
 export const ring = (i: number, j: number, x: number, y: number) => Math.max(Math.abs(i - x), Math.abs(j - y));
 export const edge = (missing: Iterable<number>) => Math.min(Number.POSITIVE_INFINITY, ...missing);
 export const order = (dx: number, dy: number, look: number) => { const d = Math.hypot(dx, dy); return d + (dx * Math.cos(look) + dy * Math.sin(look) < d * 0.5 ? BEHIND : 0); };
+/** Radians a second from which the view counts as turning, how long it must rest after that, and after how much turning without a pause the work goes on all the same (all in ms). */
+const FAST = 0.35, RESTS = 180, ENOUGH = 3000, FULL_TURN = Math.PI * 2;
+/** Says in every frame whether the view rests. What comes from far away waits for that: a turn shows a direction in which blocks reach only half as far, and building them in the middle of the turn made it stutter. */
+export const rests = () => {
+  let look = Number.NaN, at = 0, turned = -Infinity, since = 0;
+  return (now: number, next: number): boolean => {
+    const step = Math.abs(((next - look) % FULL_TURN + FULL_TURN * 1.5) % FULL_TURN - Math.PI), pace = step / Math.max(1, now - at) * 1000;
+    if (pace > FAST) { if (now - turned > RESTS) since = now; turned = now; }
+    look = next; at = now;
+    return now - turned > RESTS || now - since > ENOUGH;
+  };
+};

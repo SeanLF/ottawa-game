@@ -52,8 +52,10 @@ const queue: [t: THREE.Texture, layers: number[], ok: () => void][] = [];
 let chip: THREE.WebGLRenderer | null = null, moved = 0;
 export const sentAt = () => moved;
 export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; }, onChip = () => chip;
-export const drain = (most: number, room: number) => {
-  for (let k = 0, sent = 0; k < most && sent < room; k += 1) {
+/** Sends waiting pictures until so many bytes or milliseconds are spent. An aerial picture takes 3 to 9 ms in Safari, so after the opening one is enough for a frame. */
+export const drain = (most: number, room: number, ms = Infinity) => {
+  const from = performance.now();
+  for (let k = 0, sent = 0; k < most && sent < room && performance.now() - from < ms; k += 1) {
     const next = queue.shift();
     if (!next) return;
     const [t, layers, ok] = next, { width, height } = t.image as { width: number; height: number };
