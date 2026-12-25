@@ -61,7 +61,7 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
   );
 };
 export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap; deeds: Deeds }) => {
-  const sun = useRef<HTMLButtonElement>(null), away = TABS.some((one) => one === useView("sheet")), off = [useView("finding"), useView("map") === "large"].some(Boolean);
+  const sun = useRef<HTMLButtonElement>(null), sheet = useView("sheet"), away = TABS.some((one) => one === sheet), off = [useView("finding"), useView("map") === "large"].some(Boolean);
   return (
     <JSONUIProvider registry={registry} store={store}>
       <TooltipProvider delay={500}>
