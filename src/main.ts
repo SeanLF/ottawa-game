@@ -55,6 +55,8 @@ import { stats } from "./stats";
 import { type Named, streetAt } from "./streets";
 import { traffic } from "./traffic";
 import { type Transit, transit } from "./transit";
+import { settle, stairs } from "./stairs";
+import type { Stair } from "./stairs/flight";
 import { waterside } from "./water/life";
 import { winter } from "./winter";
 import { world } from "./world";
@@ -86,6 +88,7 @@ const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, blocks, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); decks.forEach(lay); });
+json<Stair[]>("/stairs").then((l) => { stairs(scene, settle(l)); }, () => {});
 laid.then(async () => {
   const all = new THREE.Group();
   await outskirts.catch(() => null);
