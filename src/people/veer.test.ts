@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { closed, type Track, track, veer } from "./veer.ts";
+import { closed, passing, type Track, track, veer } from "./veer.ts";
 
 const DT = 1 / 30, PACE = 2.6;
 const run = (blocked: (x: number, y: number) => boolean, seconds: number, own = 3) => {
@@ -27,4 +27,17 @@ test("somebody behind a planter gets round it within a few seconds, whichever si
 test("a way that ends at a wall is called closed, a planter on the way is not", () => {
   assert.ok(run((x) => x > 1, 8).shut >= 1);
   assert.equal(run((x, y) => x > 1 && x < 2 && Math.abs(y) < 1, 8).shut, 0);
+});
+test("after a closed way somebody gets out past what they flee from, instead of turning back to the wall", () => {
+  const wall = 1, zombie = -6;
+  let x = 0, forth = 1, way: Track | undefined, far = 0;
+  for (let t = 1; t < 20; t += DT) {
+    way = track(way, x, 0, t, 3);
+    if (closed(way, t)) forth = -forth;
+    if (!passing(way, t) && (zombie - x) * forth > 0) forth = -forth;
+    const nx = x + Math.cos(veer(way, t)) * forth * PACE * DT;
+    if (nx < wall) x = nx;
+    far = Math.min(far, x);
+  }
+  assert.ok(far < zombie, far.toFixed(1));
 });
