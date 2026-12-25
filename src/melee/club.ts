@@ -1,4 +1,4 @@
-import { breaks, dents } from "../harm/harm.ts";
+import { breaks, dents, wronged } from "../harm/harm.ts";
 import { jolted, type Standing, standing } from "../harm/standing";
 import { trained } from "../skills";
 import * as THREE from "three";
@@ -19,7 +19,7 @@ import { type Blade, type BladeId, couched, frameAt, lands, STILL, swept, swung 
 import { body } from "./body";
 import { shapes, stuff } from "./shapes";
 
-const /** Seconds after the last thrust before a lance goes up again, and how long it takes to lower it. */ RESTS = 1.2, LOWERS = 0.35, EYES = 0.6, EARLY = 0.3, SIDEWAYS = 0.9, CHEST = 1.15, HIPS = -0.42, KICK = 0.02, /** How near a window has to be to break, and what a blow is to the metal, as metres a second of a crash. */ BREAKS = 0.35, DINTS = 3.4;
+const /** Seconds after the last thrust before a lance goes up again, and how long it takes to lower it. */ RESTS = 1.2, LOWERS = 0.35, EYES = 0.6, EARLY = 0.3, SIDEWAYS = 0.9, CHEST = 1.15, HIPS = -0.42, KICK = 0.02, /** How near a window has to be to break, and what a blow is to the metal, as metres a second of a crash. */ BREAKS = 0.35, DINTS = 3.4, /** Below his chest, where a blow at nothing still finds a bin. */ LOWER = 0.55;
 const bearing = (x: number, y: number) => ({ left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look), far: Math.hypot(x - me.x, y - me.y) });
 /** Something he swings. It has the same outside as a gun, so the rack does not mind which one it holds. */
 export const club = async <T extends Body>(view: View, make: Blade & { id: BladeId }, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part, blow: Blow) => void, others: () => readonly T[] = () => [], town: Town = { ground: () => 0, street: () => null }, bleeds: (body: T) => boolean = () => false) => {
@@ -33,6 +33,7 @@ export const club = async <T extends Body>(view: View, make: Blade & { id: Blade
     if (on === up) return;
     up = on;
     if (on) sounds.draws(make.id);
+    if (on) view.breaks?.warms();
     pressed = -9;
     stroke = STILL;
     if (on) input.on("reload", () => false);
@@ -55,14 +56,19 @@ export const club = async <T extends Body>(view: View, make: Blade & { id: Blade
     }
     if (met.length) { if (!pierced) tempo.halt(make.halts); rumble("shot", make.shakes, 0.5, 110); return; }
     const low: Triple = [me.x, me.y, camera.position.y - 0.45], flat: Triple = [Math.cos(me.look), Math.sin(me.look), 0], car = boxed(low, flat, [...(town.street()?.rides ?? []).filter((r: Ride) => r.fleet !== "bikes"), ...standing()].filter((r) => Math.hypot(r.x - me.x, r.y - me.y) < 8).map(boxOf<Ride | Standing>), make.reaches), wall = view.hit(innerWidth / 2, innerHeight / 2), far = wall ? Math.hypot(wall.x - me.x, wall.y - me.y) : Infinity;
-    if (!car && (!wall || far > make.reaches)) return;
-    const at: Triple = car ? [low[0] + flat[0] * car.far, low[1] + flat[1] * car.far, low[2]] : [wall!.x, wall!.y, wall!.z], back: Triple = [-flat[0], -flat[1], 0.5], { tone, chips, dust, sparks: glints } = strikes[car ? "metal" : wall!.kind === "ground" ? "road" : "stone"];
+    const first = car ? null : ([[from, to], [low, flat], [[me.x, me.y, low[2] - LOWER], flat]] as const).map(([a, b]) => ({ a, b, thing: view.breaks?.struck(a, b, Math.min(make.reaches, far)) })).find(({ thing }) => thing), thing = first?.thing;
+    if (!car && !thing && (!wall || far > make.reaches)) return;
+    const pane = !car && !thing && wall!.kind === "wall" ? view.breaks?.pane([wall!.x, wall!.y, wall!.z], to, make.breaks) : null;
+    if (pane === "open") return;
+    const at: Triple = car ? [low[0] + flat[0] * car.far, low[1] + flat[1] * car.far, low[2]] : first && thing ? [first.a[0] + first.b[0] * thing.far, first.a[1] + first.b[1] * thing.far, first.a[2] + first.b[2] * thing.far] : [wall!.x, wall!.y, wall!.z], back: Triple = [-flat[0], -flat[1], 0.5], { tone, chips, dust, sparks: glints } = strikes[car ? "metal" : thing?.stuff ?? pane ?? (wall!.kind === "ground" ? "road" : "stone")];
     fly.over(at[0], at[1]);
     fly.chips(at, back, tone, chips);
     fly.dust(at, back, tone, dust);
-    if (car || sound === "steel") fly.glints(at, back, Math.max(6, glints));
-    sounds.strikes(make.id, "wall", bearing(at[0], at[1]));
-    if (car) { const own = car.box.car; sounds.clanks(bearing(at[0], at[1])); if (!breaks(own, at, BREAKS)) dents(own, { x: at[0], y: at[1] }, DINTS, true); jolted(own, uni.uT.value); }
+    if (car || thing?.stuff === "metal" || (sound === "steel" && !pane)) fly.glints(at, back, Math.max(6, glints));
+    if (!pane) sounds.strikes(make.id, "wall", bearing(at[0], at[1]));
+    thing?.strikes(make.breaks);
+    if (thing?.stuff === "metal") sounds.clanks(bearing(at[0], at[1]));
+    if (car) { const own = car.box.car; sounds.clanks(bearing(at[0], at[1])); if (!breaks(own, at, BREAKS)) dents(own, { x: at[0], y: at[1] }, DINTS, true); wronged.push({ car: own, by: "blow" }); jolted(own, uni.uT.value); }
     rumble("wall", make.shakes * 0.8, 0.4, 80);
   };
   return {

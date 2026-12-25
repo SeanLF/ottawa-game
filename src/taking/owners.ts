@@ -4,7 +4,7 @@ import { past } from "../past";
 import { chillOf, coated, WORN } from "../people/clothes";
 import { skies } from "../skies";
 import { world } from "../world";
-import { alongOf, driverOf, lineOf, mateOf, type Phase, table, temperOf, type Who, whoOf } from "./drivers.ts";
+import { alongOf, driverOf, lineOf, mateOf, moans, type Phase, table, temperOf, type Who, whoOf } from "./drivers.ts";
 import { upset } from "./taking.ts";
 
 interface Robbed { since: number; who: Who; phases: readonly Phase[]; /** For how long he has hold of the door, and that he has had his try. */ grips: number; tried: boolean }
@@ -44,6 +44,9 @@ export const owners = () => {
       if (drives && who.officer) police.set(p, false);
       return drives ? lineOf(who, own, ride) : null;
     },
+    officer: (model: string): boolean => whoOf(model).officer === true,
+    /** He hit it and did not take it: they get out as angry as if he had. It says what the driver shouts. */
+    hit: (p: Person, model: string, own: number, ride: string): string => { const who = whoOf(model); robbed.set(p, { since: uni.uT.value, who, phases: table.tempers[temperOf(who, own)], grips: 0, tried: true }); if (who.officer) police.set(p, false); return moans(who, own, ride); },
     /** An officer who got out on his own comes after him without a call. */
     enlist: (p: Person, model: string): boolean => { if (!whoOf(model).officer) return false; police.set(p, true); return true; },
     /** Those who saw him take it just now. */

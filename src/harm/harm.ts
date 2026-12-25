@@ -3,7 +3,7 @@ import raw from "./harm.json" with { type: "json" };
 
 const amount = z.number().positive();
 /** What a blow does to a car. Speeds in m/s, lengths in metres; a thin thing is a post or a trunk. */
-export const rows = z.strictObject({ least: amount, most: amount.int(), joins: amount, high: amount, rim: amount, deep: z.strictObject({ each: amount, most: amount }), wide: z.strictObject({ from: amount, each: amount, most: amount }), thin: z.strictObject({ deep: amount, wide: amount }), hood: z.strictObject({ from: amount, back: amount, high: amount, tall: amount, each: amount, most: amount }), glass: z.strictObject({ from: amount, reach: amount, each: amount, high: amount }), shot: amount, bumper: z.strictObject({ at: amount, third: amount, times: amount.int() }) }).parse(raw);
+export const rows = z.strictObject({ least: amount, most: amount.int(), joins: amount, high: amount, rim: amount, deep: z.strictObject({ each: amount, most: amount }), wide: z.strictObject({ from: amount, each: amount, most: amount }), thin: z.strictObject({ deep: amount, wide: amount }), hood: z.strictObject({ from: amount, back: amount, high: amount, tall: amount, each: amount, most: amount }), glass: z.strictObject({ from: amount, reach: amount, each: amount, high: amount }), shot: amount, bumper: z.strictObject({ at: amount, third: amount, times: amount.int() }), /** In dollars. */ costs: z.strictObject({ least: amount, most: amount, dent: amount, deep: amount, pane: amount, bumper: amount, hole: amount }) }).parse(raw);
 /** A place on the car as its model has it: to its left, up, ahead. */
 export type Spot = readonly [left: number, up: number, ahead: number];
 /** Where it is pushed in, which way and how far, how wide that is, and how much of the paint is gone there. */
@@ -64,6 +64,16 @@ export const models = new Map<string, { shell: Shell; panes: readonly Pane[] }>(
 /** Where a window has just broken, null for his own car: whoever makes the sounds takes them out. */
 export const shards: ({ x: number; y: number } | null)[] = [];
 export const splinters = (had: Harm | undefined, now: Harm | undefined, at: { x: number; y: number } | null): void => { if ((had?.panes ?? 0) !== (now?.panes ?? 0)) shards.push(at); };
+/** What it costs to make it good again, with so many bullet holes in the paint. */
+export const costOf = (harm: Harm | undefined, holes: number): number => {
+  const { least, most, dent, deep, pane, bumper, hole } = rows.costs, { dents, panes, loose } = harm ?? WHOLE;
+  let gone = 0;
+  for (let left = panes; left; left &= left - 1) gone += 1;
+  const sum = dents.reduce((n, { push }) => n + dent + length(push) * deep, 0) + gone * pane + ((loose.front ? 1 : 0) + (loose.rear ? 1 : 0)) * bumper + holes * hole;
+  return Math.round(Math.min(most, Math.max(least, sum)) / 50) * 50;
+};
+/** The vehicles he has harmed since somebody last asked, for the bill. */
+export const wronged: { car: Car; by: "shot" | "blow" | "crash" }[] = [];
 const wayOf = ({ dx, dy, face = 0 }: Car): number => (dx === undefined || dy === undefined ? face : Math.atan2(dy, dx));
 /** Something drove into this car from where `by` is. */
 export const dents = (car: Car, by: { x: number; y: number }, into: number, thin = false): void => { const model = models.get(car.model), had = car.harm; if (!model) return; car.harm = struck(had, model.shell, model.panes, { from: Math.atan2(by.y - car.y, by.x - car.x) - wayOf(car), into, thin }); splinters(had, car.harm, { x: car.x, y: car.y }); };

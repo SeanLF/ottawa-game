@@ -53,7 +53,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     s.boards = boards;
     s.asked = false;
     scene.add(stands(s.next));
-    for (const { solid: walls, glass } of packs) { if (walls) s.next.add(meshed(walls, skins.walls, true)); if (glass) s.next.add(meshed(glass, skins.glass, false)); }
+    for (const { solid: walls, glass, panes } of packs) { if (walls) s.next.add(meshed(walls, skins.walls, true)); if (glass) { const m = meshed(glass, skins.glass, false); m.userData.panes = panes; s.next.add(m); } }
   });
   worker.addEventListener("error", (e) => { broken = true; console.warn("no photo houses", e.message); });
   const crowds = new WeakMap<Block, ReturnType<typeof standing>>(), crowd = (b: Block) => { const had = crowds.get(b) ?? standing(b.whole); crowds.set(b, had); return had; };

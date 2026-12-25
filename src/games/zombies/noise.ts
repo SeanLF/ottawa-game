@@ -57,6 +57,8 @@ export const noise = () => {
     /** What he hears when a shot lands, by what it hit. */
     lands: (stuff: Stuff, way: Way) => play((c) => {
       if (stuff === "metal") real.say("shot metal", way, { after: 0.02, made: (c) => { tone(c, 0.4, 0.22, 2300 + Math.random() * 900, 1500, "triangle", way, 0.02); tone(c, 0.22, 0.34, 3900 + Math.random() * 800, 3300, "sine", way, 0.02); rush(c, 0.5, 0.05, 6000, 2400, way, 0.01, "bandpass"); } });
+      else if (stuff === "glass") real.say("glass", way, { after: 0.02 });
+      else if (stuff === "wood") real.say("axe wall", way, { after: 0.02, much: 0.5, rate: 1.5 });
       else if (stuff === "snow") rush(c, 0.5, 0.12, 1700, 420, way, 0.02);
       else { rush(c, 0.7, 0.06, 5200, 1500, way, 0.02, "bandpass"); rush(c, 0.3, 0.3, 2600, 700, way, 0.06, "bandpass"); if (Math.random() < 0.3) tone(c, 0.12, 0.4, 2600, 900, "sine", way, 0.03); }
     }),

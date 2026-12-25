@@ -12,7 +12,7 @@ import { note, see } from "../chrome/view";
 import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
 import { said } from "../chrome/said.ts";
 import { again, comes, gives, insurance, rules } from "./law.ts";
-import { bill, BLANK, charged, due, type Row, type Sheet } from "./charges.ts";
+import { bill, BLANK, charged, due, recalled, type Row, type Sheet, summed } from "./charges.ts";
 import { custody, keeps } from "./custody.ts";
 import type { officers } from "./officers.ts";
 import { rumble } from "../player/feel";
@@ -28,11 +28,15 @@ import { world } from "../world";
 
 /** On Parliament Hill, by the East Block, where the Mounties had their desk. */
 /** Before the door of the old Carleton County Gaol on Nicholas Street, with his back to it. It stood there in 1893, and today one can sleep in it for money. */
-const BROKEN = ["sign", "lamp", "signal", "fence", "thing"] as const, STATION = { x: 620.4, y: 475.6, face: 3.78 }, WAKES = 7, DOCTOR = 3;
+const BROKEN = ["sign", "lamp", "signal", "fence", "thing", "mailbox", "window"] as const, STATION = { x: 620.4, y: 475.6, face: 3.78 }, WAKES = 7, DOCTOR = 3;
 const /** How long the receipt lies there when he got away. */ MAILS = 10, FRESH = 7, FAR = 140, SETTLED = 0.6, /** Seconds after the first leaf in which nobody can take hold of him. */ HEAD_START = 6;
 /** The maple leaves he has, and the Mounties who come for them. They are loaded with the first leaf. */
 export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: () => string, fallen: (p: Person) => boolean, posts: { serves: (p: Person) => boolean; /** In uniform, on duty or not. */ wears: (p: Person) => boolean; watched: () => { seen: boolean; more: number } }) => {
   let sheet: Sheet = BLANK, owes: ReturnType<typeof bill> = [], law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), board: Board | null = null, end: End = null, life = WHOLE, hurts = 0, began = -Infinity, rose = -99, known = 0, top = 0, chase: Awaited<ReturnType<typeof officers>> | null = null, asked = false;
+  /** The vehicles on this bill, and what of their harm an earlier bill had already. */
+  const cars = new Map<object, { cost: number; meant: boolean }>(), billed = new WeakMap<object, number>();
+  const prices = (): typeof gives & Record<"vehicle", { sum?: number; pays?: number }> => (cars.size ? { ...gives, vehicle: { ...gives.vehicle, ...summed([...cars].map(([car, { cost, meant }]) => ({ cost: Math.max(0, cost - (billed.get(car) ?? 0)), meant }))) } } : gives);
+  const blank = (): void => { for (const [car, { cost }] of cars) billed.set(car, cost); cars.clear(); sheet = BLANK; };
   const grown = (): Person[] => { const crowd = site.crowd(); return crowd ? crowd.people.filter((p) => !crowd.child(p)) : []; };
   const call = (): void => {
     const crowd = site.crowd();
@@ -63,7 +67,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     site.rises();
     const { now, hour } = world.get();
     if (!now && chose !== "sorry") world.set({ hour: chose === "jail" ? WAKES : (hour + DOCTOR) % 24 });
-    sheet = BLANK;
+    blank();
     owes = [];
     if (chose !== "up") {
       law = CLEAN; life = WHOLE; chase?.leave();
@@ -88,6 +92,12 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     leaves: (): number => law.leaves,
     /** It goes on the bill and brings no new leaf. */
     notes: (what: keyof typeof gives): void => { sheet = charged(sheet, what); },
+    /** What a vehicle has suffered by him until now. True when it was not on this bill yet. */
+    harms: (car: object, cost: number, meant: boolean): boolean => {
+      const had = cars.get(car);
+      if (!had || cost > had.cost || (meant && !had.meant)) { cars.set(car, { cost: Math.max(cost, had?.cost ?? 0), meant: meant || (had?.meant ?? false) }); if (had) sheet = recalled(sheet, "vehicle"); }
+      return !had;
+    },
     /** An officer stops him: he gets the bill on the spot, and nobody comes after him. While they are after him it goes on that bill, and this is null. */
     stops: (what: keyof typeof gives): number | null => {
       if (law.leaves || end) { sheet = charged(sheet, what); return null; }
@@ -158,17 +168,17 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       else if (end.chose === "jail" && !led && dims(end, t - 0.35)) { led = true; site.brings(STATION.x, STATION.y); }
       if (end?.kind === "caught" && end.chose && end.at === t) {
         words = tells(end.chose);
-        if (!end.hurt) { owes = bill(sheet, gives, again, insurance, { regrets: end.chose === "sorry", old: past() }); if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", ")); }
+        if (!end.hurt) { owes = bill(sheet, prices(), again, insurance, { regrets: end.chose === "sorry", old: past() }); if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", ")); }
       }
-      if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; words = blown ? "" : tells("down"); caught(); lies(-1); owes = []; if (!blown) happen("down"); else if (sheet.has("wrecked")) { owes = bill(sheet, gives, again, insurance, { old: past() }).filter((r) => !r.aside); purse.fined(due(sheet, gives, again, past())); } blown = false; }
-      if (end?.kind === "lost" && was !== "lost") { if (!sheet.has("memorial")) { happen("lost", "", top); mail = { rows: bill(sheet, gives, again, insurance, { old: past(), sent: past() ? 1 : 5 }).filter((r) => !r.aside), until: t + MAILS }; } sheet = BLANK; }
+      if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; words = blown ? "" : tells("down"); caught(); lies(-1); owes = []; if (!blown) happen("down"); else if (sheet.has("wrecked")) { owes = bill(sheet, prices(), again, insurance, { old: past() }).filter((r) => !r.aside); purse.fined(due(sheet, prices(), again, past())); } blown = false; }
+      if (end?.kind === "lost" && was !== "lost") { if (!sheet.has("memorial")) { happen("lost", "", top); mail = { rows: bill(sheet, prices(), again, insurance, { old: past(), sent: past() ? 1 : 5 }).filter((r) => !r.aside), until: t + MAILS }; } blank(); }
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
         if (!sheet.has("memorial")) happen("caught", "", top);
         if (!sheet.has("memorial")) summons();
         end = { kind: "caught", since: t, ride: caught(), ...(trial && { court: "comes" as const }) };
         words = [tells("arrest"), end.ride && `The ${end.ride} goes back.`].filter(Boolean).join(" ");
-        owes = bill(sheet, gives, again, insurance, { old: past() });
-        const sum = Math.max(1, due(sheet, gives, again, past()));
+        owes = bill(sheet, prices(), again, insurance, { old: past() });
+        const sum = Math.max(1, due(sheet, prices(), again, past()));
         if (sheet.has("memorial")) purse.fined(sum); else happen("fined", "", sum);
         keeps(top, t);
         lies(1);
@@ -179,7 +189,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       input.layer("verdict", buttons.length > 0);
       lights.ring = hidden && law.leaves && t - law.hidden > SETTLED ? ahead(law, t, rules) : 0;
       const last = [...sheet.keys()].at(-1);
-      board = { ...(last && !end && !sheet.has("memorial") && { bill: { sum: due(sheet, gives, again, past()), last: gives[last].charge } }), ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, limits) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught" && end.court !== "hears", court: end?.kind === "caught" && end.court === "hears", line: says(end), title: titled(end, world.get().style), ...(end?.kind === "caught" && { words, asks: buttons, ...((!end.hurt || owes.length > 0) && end.chose !== "jail" && { owes }) }), again: false, dims: dims(end, t), ...(t < mail.until && !law.leaves && end?.kind !== "caught" && { mail: mail.rows }) };
+      board = { ...(last && !end && !sheet.has("memorial") && { bill: { sum: due(sheet, prices(), again, past()), last: gives[last].charge } }), ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, limits) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught" && end.court !== "hears", court: end?.kind === "caught" && end.court === "hears", line: says(end), title: titled(end, world.get().style), ...(end?.kind === "caught" && { words, asks: buttons, ...((!end.hurt || owes.length > 0) && end.chose !== "jail" && { owes }) }), again: false, dims: dims(end, t), ...(t < mail.until && !law.leaves && end?.kind !== "caught" && { mail: mail.rows }) };
     },
     held: (): boolean => end?.kind === "caught",
     order: (p: Person): Order | null => chase?.order(p) ?? null,

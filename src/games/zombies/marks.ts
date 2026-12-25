@@ -2,8 +2,8 @@ import * as THREE from "three";
 import type { Triple } from "./gun";
 
 const MOST = 64, OFF = 0.006;
-/** What a mark sticks to when that moves on: a car, by its place and its way. */
-export interface Bearer { x: number; y: number; z: number; dx: number; dy: number }
+/** What a mark sticks to when that moves on or falls: a car or a thing of the street, by its place and its way. */
+export interface Bearer { x: number; y: number; z: number; dx: number; dy: number; gone?: () => boolean }
 /** Marks that stay where something was hit; the oldest goes when there are too many. Places are east, north, up. */
 export const marks = (scene: THREE.Scene) => {
   const sheet = new THREE.PlaneGeometry(1, 1), paint = new THREE.ShaderMaterial({

@@ -7,7 +7,7 @@ interface Body { x: number; y: number; pace: number }
 const EACH = 0.3, HEARS = 45, HALF = 12, WALKS = 0.35, NEAR = 25, FEW = 3, APART = 5, SOON = 0.35;
 /** From how many talking people on each recording is right: nothing, full, full, gone. */
 const SIZES: readonly (readonly [Heard, number, number, number, number])[] = [["crowd small", 2, 5, 9, 14], ["crowd some", 8, 13, 24, 34], ["crowd large", 22, 34, 1e9, 1e9]];
-const GASPS = { shot: 1, blast: 1, weapon: 0.6, blade: 0.5, zombie: 0.8, scream: 0 };
+const GASPS = { shot: 1, blast: 1, glass: 0.5, weapon: 0.6, blade: 0.5, zombie: 0.8, scream: 0 };
 /** How much of a recording belongs to `n` people. */
 export const share = (n: number, [none, full, still, gone]: readonly [number, number, number, number]): number => Math.max(0, Math.min(1, (n - none) / (full - none), gone > still ? (gone - n) / (gone - still) : 1));
 /** The talk of the people round him, by how many there are, and the breath they all take when something frightens them. */

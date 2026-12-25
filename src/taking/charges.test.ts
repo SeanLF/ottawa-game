@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bill, BLANK, charged, due, owed, type Sheet } from "./charges.ts";
+import { bill, BLANK, charged, due, owed, recalled, type Sheet, summed } from "./charges.ts";
 import { again, gives, insurance } from "./law.ts";
 
 const did = (...all: (keyof typeof gives)[]): Sheet => all.reduce(charged, BLANK);
@@ -22,21 +22,21 @@ test("running somebody over is worse than taking a bike, a shot is worse than bo
   assert.ok(prices[1] - prices[0] > prices[0] && prices[2] - prices[1] > prices[1] - prices[0]);
 });
 test("the insurance pays a bent car and the first accident with a person, and never a shot, a blow or a hurt Mountie", () => {
-  assert.equal(due(did("crash", "crash"), gives, again), 0);
+  assert.equal(due(did("vehicle", "vehicle"), gives, again), 0);
   assert.equal(due(did("ran"), gives, again), 0);
   assert.ok(due(did("ran", "ran"), gives, again) >= gives.ran.fine);
   for (const what of ["shot", "blow", "mountie"] as const) assert.equal(due(did(what), gives, again), gives[what].fine);
 });
 test("who only bent a car hears no remark, who shot somebody hears one under the sum, and at the War Memorial nobody jokes", () => {
   const rows = (...all: Parameters<typeof did>) => bill(did(...all), gives, again, insurance);
-  assert.ok(rows("crash").every((r) => !r.aside) && rows("crash").at(-1)?.value === "$0");
+  assert.ok(rows("vehicle").every((r) => !r.aside) && rows("vehicle").at(-1)?.value === "$0");
   assert.ok(rows("shot").at(-1)?.aside);
   assert.ok(rows("shot", "memorial").every((r) => !r.aside));
 });
 test("saying sorry takes a little off, once, and never makes money", () => {
   const last = (sorry: boolean, ...all: Parameters<typeof did>) => bill(did(...all), gives, again, insurance, { regrets: sorry }).filter((r) => !r.aside).at(-1)?.value;
   assert.notEqual(last(true, "ride"), last(false, "ride"));
-  assert.equal(last(true, "crash"), "$0");
+  assert.equal(last(true, "vehicle"), "$0");
 });
 test("in the 1890s the same bill is in the dollars of that time, and no insurance pays it", () => {
   const values = (old: boolean) => bill(charged(BLANK, "ran"), gives, again, insurance, { old }).filter((r) => !r.aside).map((r) => r.value);
@@ -51,4 +51,15 @@ test("a bill that comes by mail is never for nothing: he got one of $0, and it s
   const last = (old: boolean, sent: number) => bill(did("ran"), gives, again, insurance, { old, sent }).filter((r) => !r.aside).slice(-2).map((r) => r.value);
   assert.deepEqual(last(false, 5), ["$5", "$5"]);
   assert.equal(last(true, 1)[0], "3¢");
+});
+test("each vehicle costs what it suffered, on one line, and the insurance pays only for those he did not mean to hit", () => {
+  const all = { ...gives, vehicle: { ...gives.vehicle, ...summed([{ cost: 800, meant: false }, { cost: 4300, meant: true }]) } }, sheet = did("vehicle", "vehicle"), rows = bill(sheet, all, again, insurance);
+  assert.deepEqual([rows[0].says, rows[0].value], [`${gives.vehicle.charge} × 2`, "$5,100"]);
+  assert.equal(due(sheet, all, again), 4300);
+  assert.equal(due(sheet, all, again, true), 5100);
+});
+test("more harm to the same vehicle makes it the last line again and counts it once", () => {
+  const sheet = recalled(did("vehicle", "window"), "vehicle");
+  assert.deepEqual([...sheet], [["window", 1], ["vehicle", 1]]);
+  assert.deepEqual([...recalled(did("window"), "vehicle")], [["window", 1]]);
 });
