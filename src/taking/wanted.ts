@@ -20,6 +20,7 @@ import type { Part } from "../games/zombies/gun.ts";
 import { harm, health, healed, hearts, struck, WHOLE } from "./health.ts";
 import type { Site } from ".";
 import type { whistle } from "./whistle.ts";
+import { purse } from "../purse";
 import { world } from "../world";
 
 /** On Parliament Hill, by the East Block, where the Mounties had their desk. */
@@ -133,7 +134,8 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
         end = { kind: "caught", since: t, ride: caught() };
         words = [tells("arrest"), end.ride && `The ${end.ride} goes back.`].filter(Boolean).join(" ");
         owes = bill(sheet, gives, again, insurance);
-        if (!sheet.has("memorial")) happen("fined", "", Math.max(1, due(sheet, gives, again)));
+        const sum = Math.max(1, due(sheet, gives, again));
+        if (sheet.has("memorial")) purse.fined(sum); else happen("fined", "", sum);
         keeps(top, t);
         lies(1);
       }
