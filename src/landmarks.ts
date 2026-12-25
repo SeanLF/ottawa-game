@@ -16,6 +16,7 @@ import { glassy, solid } from "./parts/skin";
 import { fire } from "./placed/fire";
 import halls from "./transit/halls.json" with { type: "json" };
 import { works } from "./works";
+import { quieten } from "./neon/quiet";
 import { world } from "./world";
 
 type Level = "close" | "near" | "mid" | "far";
@@ -132,6 +133,7 @@ export const landmarks = async (scene: THREE.Scene) => {
     if (mark.flock) continue;
     mark.asked.add("far"); load(mark, "far").catch((e) => { console.warn("no model", mark.file, String(e)); }); }
   keepOut(list.flatMap((m) => m.walls ?? []));
+  quieten(list);
   works.push(...list.flatMap((m) => (m.by ? [{ name: m.name, by: m.by, x: m.mx, y: m.my, r: m.r }] : [])));
   const rings = list.flatMap((m) => m.walls ?? []), felled = list.flatMap((m) => m.felled ?? []), within = (x: number, y: number) => rings.some((r) => inRing(r, x, y)), bare = list.filter((m) => m.clear), thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
     const free = sort.map((_, k) => Number(!within(trees[k * 6], trees[k * 6 + 1]) && !felled.some(([x, y]) => Math.hypot(x - trees[k * 6], y - trees[k * 6 + 1]) < 1) && bare.every((m) => Math.hypot(m.x - trees[k * 6], m.y - trees[k * 6 + 1]) > (m.clear ?? 0))));

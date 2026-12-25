@@ -93,6 +93,10 @@ import { barred, frozen, iceAt } from "./rinks/ice";
 import { inPool } from "./rinks/pools";
 import { rinks } from "./rinks";
 import { winter } from "./winter";
+import { clockFor } from "./versions";
+import type { Neon } from "./neon";
+import { next } from "./neon/rules";
+import { STYLES } from "./state";
 import { world } from "./world";
 import { yards } from "./yards";
 import { beaches } from "./beach";
@@ -200,13 +204,22 @@ const point = (dt: number): void => {
   mark.show(dt, h && h.far > 1.6 ? h : null);
 };
 
-world.set({ style: me.dream ? "solarpunk" : "today" });
+world.set({ style: me.dream ? "solarpunk" : world.get().style === "solarpunk" ? "today" : world.get().style });
 world.on((now, old) => {
   if (now.style === old.style) return;
-  me.dream = now.style === "solarpunk" ? 1 : 0;
+  const dream = now.style === "solarpunk" ? 1 : 0, clocked = clockFor(now, old);
+  if (clocked) queueMicrotask(() => world.set(clocked));
+  if (dream === me.dream) return;
+  me.dream = dream;
   uni.uWave.value.set(me.x, me.y, 0, me.dream);
 });
-const turn = () => { world.set({ style: me.dream ? "today" : "solarpunk" }); };
+let neon: { now: Neon | null } | null = null;
+/** The lights of the neon city are fetched when he first goes there. */
+const lights = (now: number): void => {
+  if (world.get().style === "cyberpunk") neon ??= late("neon", import("./neon").then((m) => m.neon(scene, blocks)));
+  neon?.now?.step(now);
+};
+const turn = () => { world.set({ style: next(STYLES, world.get().style) }); };
 if (!me.dream) uni.uWave.value.set(me.x, me.y, 0, 1);
 const wave = (dt: number, clock: number): void => {
   const w = uni.uWave.value;
@@ -396,6 +409,7 @@ beat.start(renderer, (now) => {
   log.part("move");
   point(dt);
   wave(dt, clock);
+  lights(now);
   const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`), out = mall.now?.look(walker.eye() ?? 0) ?? true;
   fit();
   log.part("pointer");
