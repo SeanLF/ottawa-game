@@ -19,10 +19,13 @@ const { play } = sounds(), lately = new Map<Moment, number>();
 let busy: Busy = { rank: -1, until: 0 }, last: { gain: GainNode; c: AudioContext } | null = null, asked: Moment[] = [], higher = 0;
 /** Loads the notes, as soon as he has pressed something. */
 export const tuned = (): void => want(Object.values(notes).flatMap((n) => Object.keys(n)));
+/** Told of every moment that is heard, as it begins. */
+export const struck = new Set<(name: Moment) => void>();
 const strike = (name: Moment, by: number): void => {
   const row = all[name], now = performance.now() / 1000;
   if (!heardNow(busy, row.rank, now) || now - (lately.get(name) ?? -Infinity) < (row.rests ?? 0)) return;
   lately.set(name, now);
+  for (const tell of struck) tell(name);
   busy = { rank: row.rank, until: now + row.holds };
   play((c) => {
     const t = c.currentTime, whole = c.createGain();

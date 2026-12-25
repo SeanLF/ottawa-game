@@ -6,10 +6,10 @@ import { honours, feats } from "../feats";
 import { onHappen } from "../happens.ts";
 import { skills } from "../skills";
 import { barred, slotsOf } from "../wheel";
-import { world } from "../world";
+import { cries } from "./crier.ts";
 import { best, type Moment, moment, tuned } from "./moments.ts";
 
-const SIZES: Record<string, Moment> = { common: "small", rare: "large", "very rare": "rare" }, PAYS = 2300, MENU = ".menu";
+const SIZES: Record<string, Moment> = { common: "small", rare: "large", "very rare": "rare" }, PAYS = 2300, FIVES = 5, MENU = ".menu";
 /** While a menu, the map or a search is open, what happens in the city waits, as its notice does. */
 const shut = (): boolean => !["none", "world"].includes(see("sheet")) || see("map") === "large" || see("finding") || see("telling");
 const sums = () => skills.all.reduce((n, s) => n + skills.level(s.id).at, 0);
@@ -32,10 +32,11 @@ const inside = (e: Event): HTMLElement | null => (e.target instanceof HTMLElemen
 /** Starts to listen. Everything the game tells him has its sound here, so that they are of one family and never two at once. */
 export const listens = (): void => {
   tuned();
+  cries();
   let level = sums(), won = new Set(Object.keys(honours.get().won));
   store.subscribe(looked);
   said.on(() => news("notice"));
-  skills.on(() => { const now = sums(); if (now > level) news("level"); level = now; });
+  skills.on(() => { const now = sums(); if (now > level) news(Math.floor(now / FIVES) > Math.floor(level / FIVES) ? "fifth" : "level"); level = now; });
   honours.on(() => { const now = Object.keys(honours.get().won); for (const id of now) if (!won.has(id)) news(SIZES[feats.find((f) => f.id === id)?.rare ?? ""] ?? "small"); won = new Set(now); });
   cheat.heard(() => moment("cheat"));
   let loud = ease.get().loud;

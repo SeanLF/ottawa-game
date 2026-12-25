@@ -74,6 +74,9 @@ How he shoots and reloads, and takes a long gun from his back: Mesh2Motion, http
 How he jumps, falls and lands: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0): jump-start, jump-running, freefall, jump-land. Changed: fitted to the player
 Smoke, sparks and chips move with three.quarks, https://github.com/Alchemist0823/three.quarks (MIT)
 
+Voices that call out achievements
+Four invented voices, made with OpenAI Codex for this city. Nobody real speaks there
+
 Music
 Maple Leaf Rag, Frogs Legs Rag, City Sunshine, Study and Relax, Connecting Rainbows, Midnight in the Green House, Future Setting A, Old Time Piano Slow Car Chase: Kevin MacLeod, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
 The Celebrated Minuet for Piano, Magic in the Garden: Rafael Krux, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
