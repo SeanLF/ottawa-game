@@ -33,7 +33,7 @@ export const aged = (block: Known, height: Height, near: Kerbs, names: readonly 
   const owner = (x: number, y: number): number => { let best = -1, least = 1.5; for (let k = 0; k < W.length; k += 8) { const ex = W[k + 2] - W[k], ey = W[k + 3] - W[k + 1], t = Math.max(0, Math.min(1, ((x - W[k]) * ex + (y - W[k + 1]) * ey) / (ex * ex + ey * ey || 1))), d = Math.hypot(W[k] + ex * t - x, W[k + 1] + ey * t - y); if (d < least) { least = d; best = W[k + 7]; } } return best; };
   for (const s of block.signs) { const [ax, ay, bx, by, base, top] = s, x = (ax + bx) / 2, y = (ay + by) / 2; if (!gone.has(owner(x, y))) { const { name: called, sort } = shopOf(x * 1.7 + y); signs.push([ax, ay, bx, by, base, top, called, sort]); } }
   for (const k of gone) {
-    if (airy(own[k]) !== null) continue; // a covered way over a street: nothing stood under it
+    if (airy(own[k]) !== null || stock.clear.includes(own[k])) continue; // nothing stood under a covered way, nor where `clear` says so
     const taken = (x: number, y: number): boolean => stands(x, y, k), street = (side: Side): boolean => { const { x, y, nx, ny } = middle(side); for (let d = 1.5; d < FAR; d += 3) { if (taken(x + nx * d, y + ny * d)) return false; if ((near(x + nx * d, y + ny * d)?.off ?? Infinity) < 1 || walks.some((line) => beside(line, x + nx * d, y + ny * d) < lots.walk)) return true; } return false; };
     for (const plot of plotsOf(outlines(W, F, k), { street, taken, trade, seed: (Math.abs(own[k] * 0.61803) % 1) * 97 })) {
       if (!inTown(...plot.a) && (plot.use !== "back" || (plot.seed * 7.13) % 1 > stock.town.barns)) continue;
