@@ -52,6 +52,8 @@ export const opened = (given: Walls, own: readonly number[], list: readonly Thro
   }
   return { walls: Float32Array.from(walls), feet: Float32Array.from(feet), low: given.low && Float32Array.from(low) };
 };
+/** Whether something that far above the ground has the way under a house over it, and not the house itself: its roof is no roof for whoever is below. */
+export const below = (lid: number | null, foot: number | null, up: number): boolean => lid !== null && (foot === null || foot + up < lid);
 /** Finds the first shape at a spot, without asking all of them. */
 export const finder = <T>(list: readonly T[], shape: (one: T) => number[][]) => {
   const cells = new Map<number, T[]>(), cell = (v: number) => Math.floor(v / CELL);

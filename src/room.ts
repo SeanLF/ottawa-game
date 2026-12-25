@@ -12,7 +12,8 @@ const gridOf = (e: Float32Array): Map<number, number[]> => {
   grids.set(e, made);
   return made;
 };
-const beside = (e: Float32Array, k: number, z: number): boolean => { const from = e[k + 4], base = e[k + 6]; return z >= base + from - (from ? 0.3 : 9) && z <= base + e[k + 5] + 0.4; };
+/** Whether a wall stands at this height: a wall over a way through ends at its ceiling. */
+export const beside = (e: Float32Array, k: number, z: number): boolean => { const from = e[k + 4], base = e[k + 6]; return z >= base + from - (from ? 0.3 : 9) && z <= base + e[k + 5] + 0.4; };
 export const wallsNear = (list: Iterable<Edges | undefined>, x: number, y: number, z: number, out: number[] = []): number[] => {
   out.length = 0;
   for (const t of list) {

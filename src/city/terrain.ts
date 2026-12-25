@@ -3,7 +3,8 @@ import { roofHeight } from "../design/roofs";
 import { landing } from "../landing";
 import type { Post } from "../room";
 import { stairAt } from "../stairs";
-import { passes } from "../through";
+import { overAt, passes } from "../through";
+import { below } from "../through/open";
 import { lowAt, rampAt } from "../under";
 import type { Block } from "./block";
 import { sourced } from "./sourced";
@@ -28,10 +29,13 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     const k = cell(t, x, y);
     return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1 && !passes(x, y);
   };
-  const roof = (x: number, y: number): number => {
+  /** How high the house here stands over the ground, asked by somebody who is `up` over it: under an open house there is none. */
+  const roof = (x: number, y: number, up = me.lift): number => {
     if (put.gone(x, y)) return 0;
+    const lid = overAt(x, y);
+    if (lid !== null && below(lid, height(x, y), up)) return 0;
     const z = roofHeight(x, y), ground = z === null ? null : height(x, y);
-    if (z !== null && ground !== null) { const up = Math.max(0, z - ground); return solid(x, y) || up < me.lift + 1 ? up : 0; }
+    if (z !== null && ground !== null) { const high = Math.max(0, z - ground); return lid !== null || solid(x, y) || high < me.lift + 1 ? high : 0; }
     const t = at(x, y), h = t ? t.tops[cell(t, x, y)] : waits(x, y) ? 0 : put.house(x, y);
     return me.dream && h > 13.2 ? 13.2 + (h - 13.2) * 0.2 + 1 : h;
   };
