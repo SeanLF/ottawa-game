@@ -95,7 +95,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   }
   const round: Beside = { photos: { value: SIDES.slice(1).map(() => blank) }, have: { value: SIDES.slice(1).map(() => 0) } };
   const cap = ra.length ? mesh(ra, null, { how: [rh, 4], who: [rw, 4], mid: [rm, 2], normal: [rn, 3] }, roofOf(plot, round), wallDepth, true) : null;
-  if (cap) cap.onBeforeRender = () => SIDES.slice(1).forEach(([x, y], k) => { const t = beside(i + x, j + y); round.photos.value[k] = t?.air.value ?? blank; round.have.value[k] = t?.haveAir.value ?? 0; });
+  if (cap) cap.onBeforeRender = () => { for (let k = 1; k < SIDES.length; k += 1) { const t = beside(i + SIDES[k][0], j + SIDES[k][1]); round.photos.value[k - 1] = t?.air.value ?? blank; round.have.value[k - 1] = t?.haveAir.value ?? 0; } };
   if (cap) group.add(cap);
   const ga: number[] = [], gi: number[] = [], tall = drops(G, n), shade = shelter(G, n, x0, y0, overhead(x0, y0, CELL));
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) ga.push(x0 + x * 2, G[y * n + x], -(y0 + y * 2));

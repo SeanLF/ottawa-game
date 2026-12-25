@@ -6,9 +6,9 @@ import { climate, monthOf, type Season } from "./calendar";
 export { shape, type State };
 const KEY = "world", ears = new Set<(now: State, old: State) => void>(), url = new URLSearchParams(location.search);
 const saved = (): unknown => { try { const was = JSON.parse(localStorage.getItem(KEY) ?? "{}"); return "season" in was && !("month" in was) ? { ...was, month: monthOf[was.season as Season] } : was; } catch { return {}; } };
-const first = () => restored(url.has("still") ? {} : saved() as object, {
+const first = () => restored(url.has("still") ? {} : { ...saved() as object, game: sessionStorage.getItem("game") }, {
   ...(url.has("hour") && { hour: Number(url.get("hour")) }), ...(url.has("season") && { month: monthOf[url.get("season") as Season] }), ...(url.has("month") && { month: Number(url.get("month")) }),
-  ...(url.has("now") && { now: true }), ...(url.has("dream") && { style: url.get("dream") === "1" ? "solarpunk" : "today" }), ...(url.has("game") && { game: url.get("game") }),
+  ...(url.has("now") && { now: true }), ...(url.has("dream") && { style: url.get("dream") === "1" ? "solarpunk" : "today" }), ...(url.has("game") && { game: url.get("game") }), ...(url.has("ride") && { ride: url.get("ride") }), ...(url.has("camera") && { camera: url.get("camera") }),
 });
 let state: State = first();
 export const world = {
@@ -17,7 +17,7 @@ export const world = {
     const old = state, next = shape.safeParse({ ...old, ...(("hour" in more || "month" in more) && { now: false }), ...more });
     if (!next.success) return;
     state = next.data;
-    if (!url.has("still")) localStorage.setItem(KEY, JSON.stringify({ ...state, game: undefined }));
+    if (!url.has("still")) { localStorage.setItem(KEY, JSON.stringify({ ...state, game: undefined })); sessionStorage.setItem("game", state.game); }
     ears.forEach((f) => { f(state, old); });
   },
   on: (f: (now: State, old: State) => void) => { ears.add(f); return () => ears.delete(f); },

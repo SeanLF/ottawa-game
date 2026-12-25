@@ -12,6 +12,9 @@ export const ACTS = {
   drop: { frames: 20, fps: 16, speed: 0, once: true },
   lie: { frames: 2, fps: 1, speed: 0, once: false },
   wake: { frames: 30, fps: 15, speed: 0, once: true },
+  struck: { frames: 24, fps: 16, speed: 0, once: true },
+  holds: { frames: 24, fps: 9, speed: 0, once: false },
+  duck: { frames: 16, fps: 14, speed: 0, once: true },
 } as const;
 export type Act = keyof typeof ACTS;
 export const STANCE = 0.62;
@@ -33,6 +36,10 @@ const HIT: Partial<Stance> = { chest: [-24, -14, 8], head: [-30, -20, 10] };
 const GRAB: Partial<Stance> = { chest: [0, 40, 0], head: [6, 14, 16] };
 const BACK: Stance = { hips: [0.02, 0.12, -0.42], low: [4, -88, 0], chest: [6, -87, 4], head: [22, -80, 0], l: { way: [0.4, -0.05, 0.28], fingers: [0.85, -0.1, 0.4], palm: [0, 1, 0], pole: [0.4, 0.2, 0.9] }, r: { way: [-0.36, -0.05, -0.3], fingers: [-0.8, -0.1, -0.5], palm: [0, 1, 0], pole: [-0.4, 0.2, 0.9] }, feet: { l: flat(0.075, 0.985), r: flat(-0.065, 0.965) } };
 
+const CLUTCH: Stance = { hips: [0.02, -0.12, -0.08], low: [4, 14, 0], chest: [8, 38, -4], head: [4, 34, -6], l: { way: [-0.14, -0.32, 0.15], fingers: [-0.9, -0.2, 0.15], palm: [0, 0, -1], pole: [0.8, -0.5, 0.1] }, r: { way: [0.13, -0.37, 0.15], fingers: [0.9, -0.2, 0.15], palm: [0, 0, -1], pole: [-0.8, -0.5, 0.1] }, feet: { l: flat(0.12, 0.14), r: flat(-0.12, -0.16, 12) } };
+const HOLDS: Stance = { ...BACK, chest: [4, -84, 2], head: [10, -64, 0], l: { way: [-0.15, 0.13, 0.36], fingers: [-0.9, 0, 0.3], palm: [0, -1, 0], pole: [0.9, -0.2, 0.1] }, r: { way: [0.13, 0.12, 0.42], fingers: [0.9, 0, 0.3], palm: [0, -1, 0], pole: [-0.9, -0.2, 0.1] }, feet: { l: flat(0.1, 0.985), r: flat(-0.12, 0.62, 58) } };
+const DUCK: Stance = { hips: [0, -0.34, -0.12], low: [0, 22, 0], chest: [0, 46, 0], head: [0, 60, 0], l: { way: [-0.1, 0.2, 0.17], fingers: [-0.6, 0.5, -0.3], palm: [0, -1, 0.2], pole: [0.8, -0.2, 0.5] }, r: { way: [0.1, 0.2, 0.17], fingers: [0.6, 0.5, -0.3], palm: [0, -1, 0.2], pole: [-0.8, -0.2, 0.5] }, feet: { l: flat(0.11, 0.1), r: flat(-0.11, -0.12, 16) } };
+
 export const undead = (body: Body) => {
   const { of, rest, leg, arm, foot, start, grip } = rig(body), [thigh, shin] = leg("l"), reach = arm("l")[0] + arm("l")[1], size = reach / 0.56, tall = rest("pelvis").y, drop = tall - rest("thigh_l").y;
   const solve = (s: Stance, place: "stand" | "knees" | "back" = "stand"): Solved => ({
@@ -42,7 +49,7 @@ export const undead = (body: Body) => {
     feet: SIDES.map(([side, sign]) => {
       const { at, tip, out, pole } = s.feet[side], turned = facing([sign * out, 0, 0]);
       if (place === "knees") return { ankle: v([sign * 0.1 * size, 0.075 * size, -shin * 0.995]), sole: facing([-sign * 6, 152, 0]), pole: v([0, -0.2, 1]) };
-      if (place === "back") return { ankle: v([at[0] * size, 0.07 * size, s.hips[2] * size + (thigh + shin) * at[2]]), sole: facing([sign * 20, -58, 0]), pole: v([sign * 0.04, 1, 0.1]) };
+      if (place === "back") return { ankle: v([at[0] * size, 0.07 * size, s.hips[2] * size + (thigh + shin) * at[2]]), sole: facing([sign * 20, tip - 58, 0]), pole: v([sign * 0.04, 1, 0.1]) };
       const { turn, sole } = foot(side, tip * RAD);
       return { ankle: v([at[0] * size, frame.sole + at[1], at[2] * size]).sub(sole.applyQuaternion(turned)), sole: turned.multiply(turn), pole: v(pole) };
     }),
@@ -77,7 +84,7 @@ export const undead = (body: Body) => {
       l: { ...REACHING, way: [REACHING.way[0], REACHING.way[1] + 0.035 * sway, REACHING.way[2] + 0.02 * slow] }, r: { ...LOW, way: [LOW.way[0] - 0.03 * slow, LOW.way[1] - 0.04 * sway, LOW.way[2]] }, feet: { l: tread(wrap(u), 0.1, false), r: tread(wrap(u + 0.5), -0.11, true) },
     };
   };
-  const still = solve(STILL), hurt = solve(HURT), knees = solve(KNEES, "knees"), first = walking(0), lurch = solve(first), back = solve(BACK, "back"), hit = solve({ ...first, ...HIT }), grab = solve({ ...first, ...GRAB, r: { ...REACHING, way: [-REACHING.way[0], REACHING.way[1], REACHING.way[2]], fingers: [0.1, -0.45, 0.85], pole: [-0.6, -0.7, -0.2] } });
+  const still = solve(STILL), hurt = solve(HURT), knees = solve(KNEES, "knees"), first = walking(0), lurch = solve(first), back = solve(BACK, "back"), clutch = solve(CLUTCH), holds = solve(HOLDS, "back"), duck = solve(DUCK), hit = solve({ ...first, ...HIT }), grab = solve({ ...first, ...GRAB, r: { ...REACHING, way: [-REACHING.way[0], REACHING.way[1], REACHING.way[2]], fingers: [0.1, -0.45, 0.85], pole: [-0.6, -0.7, -0.2] } });
   const pose = (name: Act, k: number): Pose => {
     const { frames } = ACTS[name], u = k / frames;
     if (name === "lurch") return show(solve(walking(u)));
@@ -88,6 +95,9 @@ export const undead = (body: Body) => {
     if (name === "jolt") return show(between(lurch, hit, ease(0, 0.25, u) - ease(0.4, 1, u)));
     if (name === "drop") { const s = between(lurch, back, ease(0.12, 0.92, u) ** 1.5), jerk = ease(0, 0.12, u) - ease(0.12, 0.5, u); s.head.multiply(facing([0, -18 * jerk, 0])); return show(s); }
     if (name === "wake") return show(u < 0.5 ? between(back, knees, ease(0, 0.5, u)) : between(knees, still, ease(0.5, 1, u)));
+    if (name === "struck") return show(u < 0.35 ? between(still, clutch, ease(0, 0.25, u)) : between(clutch, holds, ease(0.35, 0.95, u) ** 1.4));
+    if (name === "holds") { const s = between(holds, holds, 0), pain = Math.sin(u * Math.PI * 2); s.chest.multiply(facing([0, 2.5 * pain, 0])); s.head.multiply(facing([7 * pain, 4 * Math.sin(u * Math.PI * 4), 0])); s.arms.forEach(({ way }) => { way.y += 0.012 * pain * size; }); return show(s); }
+    if (name === "duck") return show(between(still, duck, ease(0, 0.3, u) - 0.5 * ease(0.8, 1, u)));
     return show(back);
   };
   return { pose, of };

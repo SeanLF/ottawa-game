@@ -32,6 +32,7 @@ export const note = (notice: Notice, hold = HOLD): void => {
   store.update({ "/notice": notice, "/told": true });
   hide = window.setTimeout(() => show("told", false), hold);
 };
+export const hush = (): void => { clearTimeout(hide); if (see("told")) show("told", false); };
 /** A short notice of what a key would do here, such as the skates on the ice. */
 export const offer = (action: string, says: string): void => note({ symbol: "", says, action }, HOLD * 2);
 document.documentElement.dataset.device = input.device();

@@ -53,8 +53,10 @@ const queue: [t: THREE.Texture, layers: number[], ok: () => void][] = [];
 let chip: THREE.WebGLRenderer | null = null, moved = 0;
 export const sentAt = () => moved;
 export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; }, onChip = () => chip;
-export const drain = (most: number, room: number): boolean => {
-  for (let k = 0, sent = 0; k < most && sent < room; k += 1) {
+/** Sends waiting pictures until so many bytes or milliseconds are spent, and says whether some are left. */
+export const drain = (most: number, room: number, ms = Infinity): boolean => {
+  const from = performance.now();
+  for (let k = 0, sent = 0; k < most && sent < room && performance.now() - from < ms; k += 1) {
     const next = queue.shift();
     if (!next) return false;
     const [t, layers, ok] = next, { width, height } = t.image as { width: number; height: number };
