@@ -1,0 +1,37 @@
+export interface Gun { rounds: number; ready: number; filled: number | null; shot: number }
+export interface Make { rounds: number; every: number; reloads: number }
+export const loaded = ({ rounds }: Make): Gun => ({ rounds, ready: 0, filled: null, shot: -9 });
+export const settle = (gun: Gun, make: Make, t: number): Gun => (gun.filled !== null && t >= gun.filled ? { ...gun, rounds: make.rounds, filled: null } : gun);
+export const reload = (gun: Gun, make: Make, t: number): Gun => (gun.filled !== null || gun.rounds === make.rounds ? gun : { ...gun, filled: t + make.reloads });
+export const fire = (gun: Gun, make: Make, t: number): { gun: Gun; bang: boolean } => {
+  const now = settle(gun, make, t);
+  if (now.filled !== null || t < now.ready) return { gun: now, bang: false };
+  if (now.rounds < 1) return { gun: reload(now, make, t), bang: false };
+  const next = { ...now, rounds: now.rounds - 1, ready: t + make.every, shot: t };
+  return { gun: next.rounds ? next : reload(next, make, t + make.every), bang: true };
+};
+
+type Triple = readonly [number, number, number];
+export interface Body { x: number; y: number; z: number; face: number; size: number }
+export type Part = "head" | "body";
+const LEAN = 0.24, HEAD = { high: 1.52, wide: 0.17 }, TRUNK = { low: 0.25, high: 1.3, wide: 0.27 };
+const ball = (from: Triple, way: Triple, at: Triple, wide: number): number | null => {
+  const d = at.map((v, k) => v - from[k]), along = d[0] * way[0] + d[1] * way[1] + d[2] * way[2], off = d[0] ** 2 + d[1] ** 2 + d[2] ** 2 - along ** 2;
+  return along > 0 && off < wide * wide ? along - Math.sqrt(wide * wide - off) : null;
+};
+const post = (from: Triple, way: Triple, x: number, y: number, low: number, high: number, wide: number): number | null => {
+  const flat = way[0] ** 2 + way[1] ** 2, dx = x - from[0], dy = y - from[1];
+  if (flat < 1e-6) return null;
+  const middle = (dx * way[0] + dy * way[1]) / flat, off = Math.abs(dx * way[1] - dy * way[0]) / Math.sqrt(flat);
+  if (off > wide) return null;
+  const t = middle - Math.sqrt((wide * wide - off * off) / flat), z = from[2] + way[2] * t;
+  return t > 0 && z > low && z < high ? t : null;
+};
+export const struck = <T extends Body>(from: Triple, way: Triple, bodies: Iterable<T>, reach: number): { body: T; part: Part; far: number } | null => {
+  let best: { body: T; part: Part; far: number } | null = null;
+  for (const body of bodies) {
+    const { x, y, z, face, size } = body, lx = Math.cos(face) * LEAN * size, ly = Math.sin(face) * LEAN * size;
+    for (const [part, far] of [["head", ball(from, way, [x + lx, y + ly, z + HEAD.high * size], HEAD.wide * size)], ["body", post(from, way, x + lx * 0.4, y + ly * 0.4, z + TRUNK.low * size, z + TRUNK.high * size, TRUNK.wide * size)]] as const) if (far !== null && far < (best?.far ?? reach)) best = { body, part, far };
+  }
+  return best;
+};
