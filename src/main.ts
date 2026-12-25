@@ -81,6 +81,8 @@ import { stonework } from "./stone/stone";
 import { type Named, streetAt } from "./streets";
 import { taking } from "./taking";
 import { stands } from "./taking/around";
+import { alarm } from "./alarm.ts";
+import { runaway } from "./street/runaway";
 import { traffic } from "./traffic";
 import { type Transit, transit } from "./transit";
 import { settle, stairAt, stairs } from "./stairs";
@@ -171,7 +173,7 @@ const feasts = late("events", started().then(() => events(life, props, land.heig
 frozen.canal = (x, y) => land.at(x, y)?.wet?.(x, y) ?? pondAt(x, y);
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
 const sport = late("courts", started().then(() => import("./courts")).then(({ courts }) => courts(life, land.height, () => day.air().rain, { camera, seize: (to) => pointer.seize(to), speed: () => walker.speed() })));
-const wheels = late("wheels", started().then(() => pause(500)).then(() => traffic(life, { ...floor, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()] })));
+const wheels = late("wheels", started().then(() => pause(500)).then(() => traffic(life, { ...floor, people: () => crowd.now?.people ?? [], alight: (id, at, from) => { const p = crowd.now?.alight(id, at); if (p) runaway.from(p, from); }, swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...floor, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
 const groomed = late("pistes", started().then(() => pause(3000)).then(() => pistes(scene, land.height)));
 const flights = late("planes", started().then(() => pause(1500)).then(() => planes(scene, camera, land.height, (x, y) => beyond.now?.there(x, y) ?? false)));
@@ -298,7 +300,7 @@ const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave,
 known.catch(() => ui.broken());
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine)), start = performance.now();
 input.on("stats", nerd.cycle);
-if (still) Object.assign(window, { lab: Object.assign(lab, { happen, onHappen, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
+if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, now: () => uni.uT.value, happen, onHappen, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
 
 /** What has to stand around him before the city is shown. Everything else may still arrive, but farther away. */
 /** Parts whose absence would look broken near him. Everything else comes when it is ready. */

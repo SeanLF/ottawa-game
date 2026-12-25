@@ -17,6 +17,7 @@ import { alarm, type Shy as Alarm } from "./rides/alarm";
 import { aside as dodge, type Rush } from "./rides/aside";
 import { drives, roadway, walks } from "./roads";
 import { skies } from "./skies";
+import { runaway } from "./street/runaway";
 import { much, tick } from "./day";
 import { flow, layers, world as town } from "./world";
 
@@ -271,7 +272,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     rule?.begin(people, dt);
     for (const p of people) {
       if (p.shy && (p.shy.left -= dt) < 0) p.shy = undefined;
-      const wasX = p.x, wasY = p.y, part = parts.get(p), order = part ? rule?.of(p) ?? street?.of(p) ?? null : null;
+      const wasX = p.x, wasY = p.y, part = parts.get(p), order = part ? rule?.of(p) ?? street?.of(p) ?? runaway.of(p) : null;
       if (part && order) obey(p, part, order, rain);
       else if (part?.told) { part.told = undefined; part.plays = ""; }
       const lead = part?.lead, flee = !order && rush && !lead && dodge(p.x, p.y, rush);
