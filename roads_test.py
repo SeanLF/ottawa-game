@@ -27,7 +27,8 @@ class Footed(unittest.TestCase):
 class Slopes(unittest.TestCase):
     at=np.c_[np.arange(0,100,2.),np.zeros(50)]
     def test_a_real_hill_stays_as_it_is(self): z=.1*self.at[:,0]; np.testing.assert_allclose(roads.eased(z,self.at),z)
-    def test_a_step_in_the_laser_becomes_a_slope_a_car_can_climb(self): z=np.where(self.at[:,0]<50,66.,69.4); got=roads.eased(z,self.at); self.assertLessEqual(abs(np.diff(got)).max()/2,.1401); self.assertAlmostEqual(got[0],66.); self.assertAlmostEqual(got[-1],69.4)
+    def test_a_step_in_the_laser_becomes_a_slope_a_car_can_climb(self): z=np.where(self.at[:,0]<50,66.,67.6); got=roads.eased(z,self.at); self.assertLessEqual(abs(np.diff(got)).max()/2,.1401); self.assertAlmostEqual(got[0],66.); self.assertAlmostEqual(got[-1],67.6)
+    def test_a_deep_underpass_is_no_error_and_stays_deep(self): z=np.where(abs(self.at[:,0]-50)<12,67.5,72.5); np.testing.assert_allclose(roads.eased(z,self.at),z)
 class Beds(unittest.TestCase):
     import shapely
     line=shapely.LineString([(4,32),(60,32)]); y,x=np.mgrid[:64,:64]+.5

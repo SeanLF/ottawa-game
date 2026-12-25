@@ -127,9 +127,12 @@ def level(z,under,far=45):
         a,b=a-2,b+1
         if a>=0 and b<len(z) and b-a<far: out[a:b+1]=np.linspace(z[a],z[b],b+1-a)
     return out
-SHOULDER=4.; OLDER=8.
-def eased(z,at,most=.14):
-    d=np.r_[0,np.cumsum(np.hypot(*np.diff(at,axis=0).T))]; far=abs(d[:,None]-d)*most; return ((z+far).min(1)+(z-far).max(1))/2
+SHOULDER=4.
+def eased(z,at,most=.14,trust=1.):
+    d=np.r_[0,np.cumsum(np.hypot(*np.diff(at,axis=0).T))]; far=abs(d[:,None]-d)*most; out=((z+far).min(1)+(z-far).max(1))/2; off=abs(out-z)
+    for k in np.split(np.arange(len(z)),np.flatnonzero(np.diff((off>.01).astype(int)))+1):
+        if off[k].max()>trust: out[k]=z[k]
+    return out
 @functools.lru_cache(1)
 def rides():
     f=HERE/"cache/st1_rides.pkl"; W=under.ways()[0]; low=shapely.union_all([W[k][2].buffer(.6) for k in {*under.tunnels(),*under.ramps()}]); rows=[(q,r[1]) for r in(pickle.loads(f.read_bytes())[0] if f.exists() else []) if not r[2] for q in shapely.get_parts(r[0].difference(low)) if q.length>4]; return rows,shapely.STRtree([r[0] for r in rows])
@@ -151,8 +154,8 @@ def graded(g,x0,y0,pond,past=1.,fade=1.5,hold=1,wall=2.):
         p=P[k]; inside=((p["at"]>=[x0,y0])&(p["at"]<[x0+n,y0+n])).all(1)&(p["place"]==0); e=np.flatnonzero(np.diff(np.r_[False,inside,False].astype(int)))
         for a,b in zip(e[::2],e[1::2]):
             if b-a<4: continue
-            c,nr,l,r=p["at"][a:b],p["normal"][a:b],p["left"][a:b],p["right"][a:b]; f=np.array([-.8,-.4,0,.4,.8]); half=(l+r)/2; mid=(l-r)/2; h=np.stack([at(c+nr*(mid+half*v)[:,None]) for v in f],1); soft=lambda v,s: gaussian_filter1d(median_filter(v,5,mode="nearest"),s,mode="nearest"); raw=soft(level(np.median(h,1),beneath(k)[a:b]),2.5); z=eased(raw,c); old=gaussian_filter1d(maximum_filter1d((abs(z-raw)>.1).astype(float),15,mode="nearest"),4.,mode="nearest")*OLDER; tilt=soft(((h[:,3:]-h[:,1::-1])@(1/np.array([.8,1.6]))/2)/np.maximum(half,1.5),5.); tilt=np.clip(tilt,-.06,.06)
-            more=.6 if p["small"] else past; line=shapely.LineString(c); side=gaussian_filter1d(maximum_filter1d(np.where(beneath(k)[a:b],SHOULDER,0.),5,mode="nearest"),2.,mode="nearest"); wide=[gaussian_filter1d(maximum_filter1d(v,9,mode="nearest"),2.,mode="nearest")+more+side+old for v in(l,r)]; reach=float(max(k.max() for k in wide)); near=np.zeros((n,n),np.uint8); cv2.polylines(near,[np.round((c-[x0,y0]-.5)*16).astype(np.int32)],False,1,int(2*(reach+fade))+4,shift=4); vv,uu=np.nonzero(near)
+            c,nr,l,r=p["at"][a:b],p["normal"][a:b],p["left"][a:b],p["right"][a:b]; f=np.array([-.8,-.4,0,.4,.8]); half=(l+r)/2; mid=(l-r)/2; h=np.stack([at(c+nr*(mid+half*v)[:,None]) for v in f],1); soft=lambda v,s: gaussian_filter1d(median_filter(v,5,mode="nearest"),s,mode="nearest"); raw=soft(level(np.median(h,1),beneath(k)[a:b]),2.5); z=eased(raw,c); tilt=soft(((h[:,3:]-h[:,1::-1])@(1/np.array([.8,1.6]))/2)/np.maximum(half,1.5),5.); tilt=np.clip(tilt,-.06,.06)
+            more=.6 if p["small"] else past; line=shapely.LineString(c); side=gaussian_filter1d(maximum_filter1d(np.where(beneath(k)[a:b],SHOULDER,0.),5,mode="nearest"),2.,mode="nearest"); wide=[gaussian_filter1d(maximum_filter1d(v,9,mode="nearest"),2.,mode="nearest")+more+side for v in(l,r)]; reach=float(max(k.max() for k in wide)); near=np.zeros((n,n),np.uint8); cv2.polylines(near,[np.round((c-[x0,y0]-.5)*16).astype(np.int32)],False,1,int(2*(reach+fade))+4,shift=4); vv,uu=np.nonzero(near)
             if not len(vv): continue
             X,Y=uu+x0+.5,vv+y0+.5; pts=shapely.points(X,Y); far=shapely.distance(line,pts); on=far<reach+fade
             if not on.any(): continue
