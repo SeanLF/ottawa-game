@@ -1,4 +1,6 @@
 export interface Latch { on: boolean; since: number | null; was: boolean; moved: number }
+/** A key that means one thing in the air and another on the ground keeps its first meaning until he lets go. */
+export const carried = (came: boolean, down: boolean, elsewhere: boolean): boolean => down && (came || elsewhere);
 export const loose: Latch = { on: false, since: null, was: false, moved: -Infinity };
 const TAP = 0.35, STOPS = 0.35;
 /** Running needs one tap: it stays on until he stops or taps again. Whoever holds the button down runs as long as he holds it. */
