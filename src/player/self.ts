@@ -9,7 +9,9 @@ import { type Act, figure } from "./figure";
 import { gait, type Name, pace, shown as steps, STEPS } from "./gait.ts";
 import { rows, type Vehicle } from "./move.ts";
 import { me as body } from "../core";
+import { spring } from "../fly/limbs.ts";
 import { hold } from "./hold";
+import { leant } from "./lean.ts";
 import { jet } from "../planes/jet";
 import { type Jumper, jumper, type Jumps } from "./jumper.ts";
 import { type Mount, nameOf, taken } from "./taken.ts";
@@ -23,8 +25,8 @@ const get = async (file: string): Promise<Response> => { const r = await fetch(`
 const half = (file: string): Promise<Uint16Array> => get(file).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b));
 const jumps = async (): Promise<Jumper> => { const [about, own, walks] = await Promise.all([get("me-jumps-1.json").then((r) => r.json() as Promise<Jumps>), half("me-jumps-1.bones"), half(`${MOVES}.bones`)]); return jumper(about, own, walks); };
 export const self = async (scene: THREE.Scene, player: Player) => {
-  const { id, bones, frames, acts: table } = await get(`${MOVES}.json`).then((r) => r.json() as Promise<About>), floor = { value: 0 }, me = await figure(id, bones, frames, floor, MOVES), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), over = new THREE.Quaternion(), across = new THREE.Vector3(), made = new Map<string, Drawer | null>(), cold = new Map<Drawer, number>();
-  let nod = 0, faces = 0, soon = SOON, leaps: Jumper | null = null, high = false;
+  const { id, bones, frames, acts: table } = await get(`${MOVES}.json`).then((r) => r.json() as Promise<About>), floor = { value: 0 }, me = await figure(id, bones, frames, floor, MOVES), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), over = new THREE.Quaternion(), across = new THREE.Vector3(), lean = spring(12, 0.65), tips = new THREE.Vector3(), made = new Map<string, Drawer | null>(), cold = new Map<Drawer, number>();
+  let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, high = false;
   jumps().then((made) => { leaps = made; }).catch((e) => { console.warn("he cannot jump", String(e)); });
   const keep = (name: string) => (d: Drawer): void => { made.set(name, d); cold.set(d, WARMS); };
   const fetched = (ride: Vehicle, other: Mount | null): Drawer | null => {
@@ -73,11 +75,16 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     faces += Math.atan2(Math.sin(turned), Math.cos(turned)) * (held ? 1 - Math.exp(-14 * dt) : 1);
     const aside = body.look - faces;
     held?.turns?.(Math.atan2(Math.sin(aside), Math.cos(aside)), body.tilt);
-    if (!shown) { leaps?.still(); return; }
+    const tip = held?.aims() ? { x: 0, y: 0 } : leant(went, p.goes, dt);
+    went = p.goes;
+    if (!shown) { leaps?.still(); lean.still(); return; }
+    lean.step(tips.set(tip.x, tip.y, 0), dt);
     const jump = p.flat ? null : leaps?.step(dt, p.air, p.speed, { a, x: goes.x, b, y: goes.y, k: goes.k }) ?? null;
     (held?.floor ?? floor).value = p.z - (p.air?.over ?? 0);
     whole.position.set(p.x, p.z - (jump?.sinks ?? 0), -p.y);
     whole.quaternion.setFromAxisAngle(up, faces + Math.PI / 2);
+    const leans = Math.hypot(lean.at.x, lean.at.y);
+    if (leans > 1e-4) whole.quaternion.premultiply(over.setFromAxisAngle(across.set(-lean.at.y / leans, 0, -lean.at.x / leans), leans));
     if (p.flat) {
       /** His head goes where he flies, so he turns over about the line across that way. */
       whole.quaternion.premultiply(over.setFromAxisAngle(across.set(Math.sin(p.way), 0, Math.cos(p.way)), -p.flat * FLAT));
