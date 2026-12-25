@@ -30,7 +30,7 @@ interface Crowd { level: number; step: (dt: number) => void; rest: () => void; p
 const TONE: Partial<Record<Stuff, keyof Omit<Look, "warm" | "carpet">>> = { stone: "stone", vault: "vault", trim: "trim", marble: "floor", wood: "wood", metal: "metal", cloth: "cloth", glow: "lamp" };
 const paints = (clad: Stage["clad"]): Record<Stuff, THREE.MeshStandardMaterial | THREE.MeshBasicMaterial> => {
   const plain = (more: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85, ...more });
-  return { stone: plain({ map: drawn(clad?.stone ?? "stone") }), vault: plain({ map: drawn(clad?.vault ?? "vault"), roughness: 1 }), trim: plain({}), marble: plain({ map: drawn("marble"), roughness: 0.32 }), carpet: plain({ roughness: 1 }), wood: plain({ map: drawn("wood"), roughness: 0.42 }), metal: plain({ metalness: 0.4, roughness: 0.38 }), cloth: plain({ roughness: 0.55 }), paint: plain({ roughness: 0.6 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) };
+  return { stone: plain({ map: drawn(clad?.stone ?? "stone") }), vault: plain({ map: drawn(clad?.vault ?? "vault"), roughness: 1 }), trim: plain({}), marble: plain({ map: drawn(clad?.marble ?? "marble"), roughness: 0.32 }), carpet: plain({ roughness: clad?.carpet ? 0.4 : 1 }), wood: plain({ map: drawn("wood"), roughness: 0.42 }), metal: plain({ metalness: 0.4, roughness: 0.38 }), cloth: plain({ roughness: 0.55 }), paint: plain({ roughness: 0.6 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) };
 };
 /** One hall of the city that he can walk into, built from its data when he comes near. It answers everything that the Rideau Centre answers. */
 export const hall = (h: Stage, { outdoors, renderer, camera, view, holds }: { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; view: Portal; holds: () => boolean }): Inside & { drop: () => void } => {
@@ -103,7 +103,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds }: { ou
   const dye = (): void => {
     const { look } = h;
     for (const k of ORDER) { const tone = TONE[k]; if (tone) m[k].color.set(look[tone]); }
-    m.carpet.map = drawn(h.leaves ? "carpet" : "pile", look.carpet ?? look.cloth);
+    m.carpet.map = h.clad?.carpet ? drawn(h.clad.carpet) : drawn(h.leaves ? "carpet" : "pile", look.carpet ?? look.cloth);
     sky.color.set(0xfffaf0).lerp(new THREE.Color(0xffdfae), look.warm);
     sun.color.set(0xfff1dc).lerp(new THREE.Color(0xffc985), look.warm);
   };

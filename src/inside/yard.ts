@@ -1,31 +1,25 @@
 import type { Blueprint } from "./blueprint.ts";
 import type { Kit } from "./fittings.ts";
+import { type Plane, planeOf, pointed } from "./gothic.ts";
 import type { Point, Segment } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
 
 export type Yard = NonNullable<Blueprint["yard"]>;
 type Side = Yard["windows"][number]["side"];
 /** One wall of the yard: metres along it, metres out from it into the yard, and where a place on the plan lies along it. */
-interface Face { line: Segment; long: number; at: (x: number) => number; spot: (along: number, out: number) => Point }
+interface Face extends Plane { at: (x: number) => number }
 const GREY = (v: number): Tint => [v, v, v], STEEL: Tint = [0.2, 0.195, 0.205], FRAME: Tint = [0.12, 0.018, 0.02], DARK: Tint = [0.028, 0.032, 0.04], WARM: Tint = [0.82, 0.6, 0.34], IRON: Tint = [0.05, 0.05, 0.055];
 const PANES: Tint[] = [[0.72, 0.8, 0.56], [0.84, 0.89, 0.72], [0.78, 0.85, 0.66], [0.9, 0.93, 0.84]], CLEAR: Tint = [0.96, 1, 1];
-const EVERY = 3, CURVE = 5, CELL = 5, RAIL = 0.9, SPLIT = 0.55;
+const EVERY = 3, CELL = 5, RAIL = 0.9, SPLIT = 0.55;
 
 export const facesOf = ({ box: [x0, y0, x1, y1] }: Pick<Yard, "box">): Record<Side, Face> => {
-  const face = (line: Segment, at: (v: number) => number): Face => { const long = Math.hypot(line[2] - line[0], line[3] - line[1]), ux = (line[2] - line[0]) / long, uy = (line[3] - line[1]) / long; return { line, long, at, spot: (s, out) => [line[0] + ux * s + uy * out, line[1] + uy * s - ux * out] }; };
+  const face = (line: Segment, at: (v: number) => number): Face => ({ ...planeOf(line), at });
   return { front: face([x1, y0, x0, y0], (x) => x1 - x), back: face([x0, y1, x1, y1], (x) => x - x0), left: face([x0, y0, x0, y1], (y) => y - y0), right: face([x1, y1, x1, y0], (y) => y1 - y) };
-};
-/** A pointed arch over a straight opening: each half is a part of a circle round the foot of the other one. */
-export const pointed = (at: number, half: number, low: number, straight: number): Point[] => {
-  const spring = low + straight, arc = Array.from({ length: CURVE + 1 }, (_, k): Point => { const a = Math.PI / 3 * k / CURVE; return [at - half + 2 * half * Math.cos(a), spring + 2 * half * Math.sin(a)]; });
-  return [[at - half, low], [at + half, low], ...arc, ...arc.slice(0, -1).reverse().map(([s, h]): Point => [2 * at - s, h])];
 };
 const round = (at: number, up: number, r: number, n = 20): Point[] => Array.from({ length: n }, (_, k) => [at + r * Math.cos(2 * Math.PI * k / n), up + r * Math.sin(2 * Math.PI * k / n)]);
 /** The height of the glass over a place of the yard: a low cushion on its rim. */
 export const glassOver = ({ box: [x0, y0, x1, y1], back, rim, crown }: Pick<Yard, "box" | "back" | "rim" | "crown">, x: number, y: number): number => { const u = (2 * x - x0 - x1) / (x1 - x0 + 2 * back), v = (2 * y - y0 - y1) / (y1 - y0 + 2 * back); return rim + (crown - rim) * (1 - u * u) * (1 - v * v); };
 
-/** A bar between two places in the air; one that climbs is as thick as one that lies. */
-const beam = (kit: Kit, stuff: "paint" | "glow", [ax, ay, az]: Spot, [bx, by, bz]: Spot, thick: number, tint: Tint): void => { const far = Math.hypot(bx - ax, by - ay) || 0.01, tall = Math.min(thick * 3, thick * Math.hypot(far, bz - az) / far); kit[stuff].box([ax, ay, bx, by], az - tall / 2, az + tall / 2, thick, tint, 0, 1, bz - az); };
 /** Dressed stone round an opening that stands out from the wall. */
 const surround = (kit: Kit, f: Face, inner: readonly Point[], outer: readonly Point[], out: number, from: number): void => {
   kit.trim.face(f.line, 0, outer, [inner], GREY(1), out);
@@ -79,10 +73,10 @@ const roof = (kit: Kit, y: Yard): void => {
   for (let i = 0; i < nx; i += 1) for (let j = 0; j < ny; j += 1) {
     const mid = Math.abs(i + 0.5 - nx / 2) + Math.abs(j + 0.5 - ny / 2) < 2.5, lean = (i < nx / 2) === (j < ny / 2);
     for (let k = 0; k < 4; k += 1) { const p = i + (k % 2) / 2, q = j + (k >> 1) / 2; kit.glass.quad([at(p, q), at(p + 0.5, q), at(p + 0.5, q + 0.5), at(p, q + 0.5)], [[0, 0], [1, 0], [1, 1], [0, 1]], mid ? CLEAR : PANES[(i * 7 + j * 5 + k * 3) % PANES.length]); }
-    beam(kit, "paint", low(lean ? at(i, j + 1) : at(i, j), 0.12), low(lean ? at(i + 1, j) : at(i + 1, j + 1), 0.12), 0.13, STEEL);
+    kit.paint.beam(low(lean ? at(i, j + 1) : at(i, j), 0.12), low(lean ? at(i + 1, j) : at(i + 1, j + 1), 0.12), 0.13, STEEL);
   }
-  for (let i = 0; i <= nx; i += 1) for (let j = 0; j < ny; j += 1) beam(kit, "paint", low(at(i, j), 0.1), low(at(i, j + 1), 0.1), i % 2 ? 0.1 : 0.2, STEEL);
-  for (let j = 0; j <= ny; j += 1) for (let i = 0; i < nx; i += 1) beam(kit, "paint", low(at(i, j), 0.1), low(at(i + 1, j), 0.1), j % 2 ? 0.1 : 0.2, STEEL);
+  for (let i = 0; i <= nx; i += 1) for (let j = 0; j < ny; j += 1) kit.paint.beam(low(at(i, j), 0.1), low(at(i, j + 1), 0.1), i % 2 ? 0.1 : 0.2, STEEL);
+  for (let j = 0; j <= ny; j += 1) for (let i = 0; i < nx; i += 1) kit.paint.beam(low(at(i, j), 0.1), low(at(i + 1, j), 0.1), j % 2 ? 0.1 : 0.2, STEEL);
 };
 /** Trees of steel: a post, four arms with a strip of light on each, and twigs that carry the glass. */
 const trees = (kit: Kit, y: Yard): void => {
@@ -91,9 +85,9 @@ const trees = (kit: Kit, y: Yard): void => {
     kit.paint.block([x, q], 0, [-thick / 2, thick / 2], [-thick / 2, thick / 2], [y.foot, y.fork + 0.2], STEEL);
     for (const i of [-1, 1]) for (const j of [-1, 1]) {
       const reach = y.reach, ex = x + i * reach, ey = q + j * reach, end: Spot = [ex, ey, glassOver(y, ex, ey) - 0.3], mid = fork.map((v, k) => v + (end[k] - v) * SPLIT) as unknown as Spot, lit = (s: number): Spot => fork.map((v, k) => v + (end[k] - v) * s - (k === 2 ? 0.42 : 0)) as unknown as Spot;
-      beam(kit, "paint", fork, end, 0.42, STEEL);
-      beam(kit, "glow", lit(0.14), lit(0.5), 0.2, GREY(1.15));
-      for (const [dx, dy] of [[i * reach * 0.1, -j * reach * 0.35], [-i * reach * 0.35, j * reach * 0.1]]) { const tx = ex + dx - i * reach * 0.1, ty = ey + dy - j * reach * 0.1; beam(kit, "paint", mid, [tx, ty, glassOver(y, tx, ty) - 0.3], 0.2, STEEL); }
+      kit.paint.beam(fork, end, 0.42, STEEL);
+      kit.glow.beam(lit(0.14), lit(0.5), 0.2, GREY(1.15));
+      for (const [dx, dy] of [[i * reach * 0.1, -j * reach * 0.35], [-i * reach * 0.35, j * reach * 0.1]]) { const tx = ex + dx - i * reach * 0.1, ty = ey + dy - j * reach * 0.1; kit.paint.beam(mid, [tx, ty, glassOver(y, tx, ty) - 0.3], 0.2, STEEL); }
     }
   }
 };

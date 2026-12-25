@@ -1,4 +1,5 @@
 import type { Blueprint } from "./blueprint.ts";
+import { CHAPTER } from "./chapter.ts";
 import kinds from "./fittings.json" with { type: "json" };
 import { COMMONS } from "./commons.ts";
 import { JOINERY } from "./joinery.ts";
@@ -31,12 +32,13 @@ export const roundsOf = (all: readonly Laid[]): (Place & { r: number })[] => all
 });
 /** Things that stand like a wall. */
 /** Metres round somebody who sits, within which a seat is his. */
-const TAKEN = 0.4;
+const TAKEN = 0.4, /** The sides of a round thing that keeps him out. */ RING = 12;
 /** The seats that nobody has yet. */
 export const vacant = (seats: readonly Place[], people: readonly { level: number; at: readonly number[] }[]): Place[] => seats.filter((s) => !people.some((p) => p.level === s.level && Math.hypot(p.at[0] - s.at[0], p.at[1] - s.at[1]) < TAKEN));
 export const wallsOf = (all: readonly Laid[], level: number): Segment[] => all.filter((t) => t.level === level).flatMap((t): Segment[] => {
   const { keeps } = KINDS[t.kind], a = t.wide / 2, b = t.deep / 2, line = (...[p, q, r, s]: Segment): Segment => [...from(t, p, q), ...from(t, r, s)];
   if (keeps === "wall") return [line(-a, 0, a, 0)];
+  if (keeps === "ring") return Array.from({ length: RING }, (_, k): Segment => { const p = (j: number): Point => { const q = 2 * Math.PI * j / RING; return [a * Math.cos(q), a * Math.sin(q)]; }; return line(...p(k), ...p(k + 1)); });
   if (keeps === "stall") return [line(-a, b, a, b), line(-a, -b, -a, b), line(a, -b, a, b)];
   return keeps === "box" ? [line(-a, b, a, b), line(-a, -b, -a, b), line(a, -b, a, b), line(-a, -b, a, -b)] : [];
 });
@@ -117,6 +119,6 @@ export const fit = (kit: Kit, t: Laid, z: number): void => {
     },
     bar: () => { put("wood", [-0.05, 0.05], [-half, half], [0.86, 0.94]); put("wood", [-0.04, 0.04], [-half, half], [0, 0.12], GREY(0.8)); for (let s = -half + 0.06; s <= half; s += 0.24) put("wood", [-0.025, 0.025], [s - 0.03, s + 0.03], [0.12, 0.86], GREY(0.85)); },
   };
-  const made = JOINERY[t.kind] ?? COMMONS[t.kind];
+  const made = JOINERY[t.kind] ?? COMMONS[t.kind] ?? CHAPTER[t.kind];
   if (made) made({ kit, t, z, half, put, line, spot: (left, ahead) => from(t, left, ahead), chair, leaf: leafAt }); else draw[t.kind]();
 };

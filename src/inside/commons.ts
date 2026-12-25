@@ -1,7 +1,7 @@
 import type { Tools } from "./joinery.ts";
 import type { Point } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
-import { pointed } from "./yard.ts";
+import { pointed } from "./gothic.ts";
 
 const GREY = (v: number): Tint => [v, v, v], PAPER: Tint = [0.8, 0.79, 0.75], DARK: Tint = [0.022, 0.021, 0.022], GOLD: Tint = [0.62, 0.36, 0.05], LINEN: Tint = [0.47, 0.44, 0.39], PLATE: Tint = [0.16, 0.18, 0.2], TREAD: Tint = [0.13, 0.125, 0.12];
 /** The rows of a gallery: how deep and how high each step is, how wide a seat, and where the rows are cut by a stair. */
