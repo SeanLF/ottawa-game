@@ -11,9 +11,9 @@ test("of what happens in one breath the arrest is heard, not the notice or the b
 });
 test("a push in the menu never covers what the game tells him", () => {
   const busy = { rank: rowOf("small").rank, until: 10 };
-  assert.equal(heardNow(busy, rowOf("move").rank, 9), false);
+  assert.equal(heardNow(busy, rowOf("choose").rank, 9), false);
   assert.equal(heardNow(busy, rowOf("arrested").rank, 9), true);
-  assert.equal(heardNow(busy, rowOf("move").rank, 10), true);
+  assert.equal(heardNow(busy, rowOf("choose").rank, 10), true);
 });
 test("no note is bent so far that the wood no longer sounds like itself", () => {
   for (const [name, { notes }] of Object.entries(table.moments)) for (const [instrument, pitch] of notes) assert.ok(Math.abs(12 * Math.log2(nearest(String(instrument), Number(pitch)).rate)) <= (instrument === "wood" ? 5 : 12), `${name} ${instrument} ${pitch}`);

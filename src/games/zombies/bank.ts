@@ -10,7 +10,7 @@ export const starts = (wave: Float32Array, rate: number, from: number, long: num
 export const bank = (into: (c: AudioContext) => AudioNode) => {
   const files = new Map<string, File | null>();
   const load = async (c: AudioContext, name: string): Promise<void> => {
-    if (files.has(name)) return;
+    if (files.has(name) || !clips[name]) return;
     files.set(name, null);
     const r = await fetch(`/sounds/${name}.mp3`);
     if (!r.ok) throw new Error(`${name}.mp3 ${r.status}`);

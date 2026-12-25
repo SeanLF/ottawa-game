@@ -20,7 +20,7 @@ const saved = (): unknown => { try { return JSON.parse(localStorage.getItem(KEEP
 export const barred = (s: Slot): string | null => s.hand && s.hand !== "empty" ? waits(uni.uT.value) : season(s);
 const season = (s: Slot): string | null => (s.set?.ride ? waiting(rows, skies().snow)[s.set.ride] ?? null : null);
 /** The airliner is there only while he has one. */
-const here = (s: Slot): boolean => cheat.on || (known(s, world.get().style) && (s.set?.fly !== "jet" || jet.now !== null));
+const here = (s: Slot): boolean => cheat.on || (known(s, world.get().style, world.get().game) && (s.set?.fly !== "jet" || jet.now !== null));
 /** Wheel and menu show what he can have in this city at this time of the year. */
 export const shows = (s: Slot): boolean => lit(s) || (here(s) && season(s) === null);
 export const slotsOf = (page: number): Slot[] => pages[page].slots.filter(shows);
@@ -58,12 +58,13 @@ const buttons: Button[] = [
   { action: "arms", thumb: true, press: { since: null, open: false }, page: () => 0, tap: () => { if (input.device() === "pad" && loads()) return; for (const what of taps(offered)) if (input.run(what) === true) return; } },
   { action: "swap", thumb: false, over: "map", press: { since: null, open: false }, page: () => CITIES, tap: () => { input.run("swap"); } },
 ];
-let city = world.get().style;
-/** He came to a city that does not have what he holds or rides: he gets what stands in for it, or lets it go. */
+let city = world.get().style, played = world.get().game;
+/** He came to a city that does not have what he holds or rides, or the game is over that had it there: he gets what stands in for it, or lets it go. */
 const moved = (): void => {
-  const { style, ride, fly } = world.get();
-  if (style === city) return;
+  const { style, ride, fly, game } = world.get();
+  if (style === city && game === played) return;
   city = style;
+  played = game;
   const held = all.get(see("hand")), rode = all.get(ride), flew = all.get(fly);
   if (held && !here(held)) show("hand", standIn(held, here)?.hand ?? "empty");
   if (rode && !here(rode)) world.set({ ride: standIn(rode, here)?.set?.ride ?? "walk" });

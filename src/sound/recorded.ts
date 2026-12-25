@@ -1,6 +1,7 @@
 import type { sounds, Way } from "../games/sounds.ts";
 import { bring, clipOf, even, want, waveOf } from "./clips.ts";
 import events from "./events.json" with { type: "json" };
+import { carried } from "./mix.ts";
 import { enter, leave, type Voice } from "./voices.ts";
 
 export type Heard = keyof typeof events;
@@ -15,7 +16,7 @@ export const level = ({ loud, reach }: { loud: number; reach: number }, loudness
 export const recorded = ({ play, into }: Pick<ReturnType<typeof sounds>, "play" | "into">) => {
   const said = new Map<Heard, string>();
   /** What far sounds lose first is their high part. */
-  const from = (c: AudioContext, { left, far }: From): { air: BiquadFilterNode; gain: GainNode; pan: StereoPannerNode } => { const air = c.createBiquadFilter(), gain = c.createGain(), pan = c.createStereoPanner(); air.type = "lowpass"; air.frequency.value = CLEAR / (1 + far / AIR); pan.pan.value = Math.max(-SIDE, Math.min(SIDE, -left)); air.connect(gain).connect(pan).connect(into(c)); return { air, gain, pan }; };
+  const from = (c: AudioContext, { left, far }: From): { air: BiquadFilterNode; gain: GainNode; pan: StereoPannerNode } => { const air = c.createBiquadFilter(), gain = c.createGain(), pan = c.createStereoPanner(); air.type = "lowpass"; air.frequency.value = CLEAR / (1 + far / AIR) * carried(far).high; pan.pan.value = Math.max(-SIDE, Math.min(SIDE, -left)); air.connect(gain).connect(pan).connect(into(c)); return { air, gain, pan }; };
   return {
     /** Loads what will be needed soon, as soon as he has pressed something. */
     wants: (...all: Heard[]): void => { want(all.flatMap((e) => events[e].clips)); },
@@ -23,7 +24,7 @@ export const recorded = ({ play, into }: Pick<ReturnType<typeof sounds>, "play" 
     say: (event: Heard, way: From = { left: 0, far: 0 }, { after = 0, much = 1, rate = 1, made }: Manner = {}): void => play((c) => {
       const row = events[event], here = row.clips.filter((id) => waveOf(id)), fresh = here.filter((id) => id !== said.get(event)), id = (fresh.length ? fresh : here)[Math.floor(Math.random() * (fresh.length || here.length))], clip = clipOf(id), file = waveOf(id);
       if (!clip || !file) { bring(row.clips); made?.(c); return; }
-      const loud = level(row, clip.loudness, much, way.far), at = c.currentTime + after, speed = rate * (1 + (Math.random() * 2 - 1) * row.vary);
+      const loud = level(row, clip.loudness, much, way.far) * carried(way.far).loud, at = c.currentTime + after, speed = rate * (1 + (Math.random() * 2 - 1) * row.vary);
       if (loud < FAINT) return;
       const s = c.createBufferSource(), voice: Voice = { loud, until: at + (file.wave.duration - file.from) / speed, end: () => { gain.gain.setTargetAtTime(0, c.currentTime, CUT); s.stop(c.currentTime + CUT * 6); } };
       if (!enter(c.currentTime, voice)) return;
@@ -43,7 +44,7 @@ export const recorded = ({ play, into }: Pick<ReturnType<typeof sounds>, "play" 
       let on: { door: AudioNode; s: AudioBufferSourceNode; way: ReturnType<typeof from>; voice: Voice } | null = null;
       const end = (c: AudioContext): void => { if (!on) return; const { s, way, voice } = on, t = c.currentTime; on = null; leave(voice); way.gain.gain.cancelScheduledValues(t); way.gain.gain.setTargetAtTime(0, t, SLIDES); s.stop(t + SLIDES * 7); };
       return (much: number, way: From = { left: 0, far: 0 }, rate = 1): void => {
-        const file = waveOf(id), loud = clip && much > 0 ? level(row, clip.loudness, much, way.far) : 0;
+        const file = waveOf(id), loud = clip && much > 0 ? level(row, clip.loudness, much, way.far) * carried(way.far).loud : 0;
         if (!clip || !file || (loud < FAINT && !on)) return;
         play((c) => {
           const t = c.currentTime, door = into(c);
@@ -65,7 +66,7 @@ export const recorded = ({ play, into }: Pick<ReturnType<typeof sounds>, "play" 
           gain.gain.setTargetAtTime(loud, t, SLIDES);
           gain.gain.setTargetAtTime(0, t + FORGETS, SLIDES);
           s.playbackRate.setTargetAtTime(rate, t, SLIDES / 4);
-          air.frequency.setTargetAtTime(CLEAR / (1 + way.far / AIR), t, SLIDES);
+          air.frequency.setTargetAtTime(CLEAR / (1 + way.far / AIR) * carried(way.far).high, t, SLIDES);
           pan.pan.setTargetAtTime(Math.max(-SIDE, Math.min(SIDE, -way.left)), t, SLIDES);
         });
       };

@@ -5,19 +5,20 @@ import { input } from "../controls.ts";
 import { silent, sounds } from "../games/sounds.ts";
 import type { State } from "../world.ts";
 import raw from "./music.json" with { type: "json" };
+import { first, rest, under } from "./mix.ts";
 import { out, strength } from "./out.ts";
 import { type List, next, wanted } from "./songs.ts";
 
 const song = z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), title: z.string().min(1), author: z.string().min(1) }), songs = z.array(song).min(1);
 const lists: Record<List, z.infer<typeof songs>> = z.strictObject({ today: songs, solarpunk: songs, cyberpunk: songs, old: songs, chase: songs, oldchase: songs }).parse(raw);
 /** Seconds: how long a song takes to come and to go, how long the street is alone between two, and how long a chase is remembered after it. */
-const COMES = 1.5, GOES = 1.2, RESTS = 25, CALMS = 5, FIRST = 4;
+const COMES = 1.5, GOES = 1.2, CALMS = 5;
 interface Playing { list: List; id: string; own: HTMLAudioElement; gain: GainNode; url: string; ends: boolean }
 /** One song at a time, from the list that fits the city or the chase. The slider Music is its own, and Volume counts too. */
 export const music = () => {
   const { play } = sounds();
-  let now: Playing | null = null, rests = FIRST, chased = -Infinity, clock = 0, busy = false, skips = false;
-  const last = new Map<List, string>(), loud = (): number => strength(ease.get().music);
+  let now: Playing | null = null, rests = first, chased = -Infinity, clock = 0, busy = false, skips = false;
+  const last = new Map<List, string>(), loud = (): number => strength(ease.get().music) * under;
   const stop = (one: Playing): void => {
     one.ends = true;
     one.gain.gain.setTargetAtTime(0, one.gain.context.currentTime, GOES / 3);
@@ -35,7 +36,7 @@ export const music = () => {
       own.play().then(() => {
         gain.gain.setTargetAtTime(loud(), c.currentTime, COMES / 3);
         now = { list, id, own, gain, url, ends: false };
-        own.addEventListener("ended", () => { if (now?.own === own) { stop(now); now = null; rests = RESTS; } });
+        own.addEventListener("ended", () => { if (now?.own === own) { stop(now); now = null; rests = rest(Math.random()); } });
         note({ symbol: "music.note", says: `${title}, ${author}` });
         done();
       }, fails);
@@ -55,6 +56,6 @@ export const music = () => {
     if (list.endsWith("chase")) rests = Math.min(rests, 0);
     if ((rests -= dt) > 0 || !navigator.userActivation.hasBeenActive) return;
     busy = true;
-    begin(list).catch((e: unknown) => { rests = RESTS; console.warn("no song", String(e)); }).finally(() => { busy = false; });
+    begin(list).catch((e: unknown) => { rests = rest(0); console.warn("no song", String(e)); }).finally(() => { busy = false; });
   };
 };

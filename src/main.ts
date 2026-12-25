@@ -79,7 +79,10 @@ import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
 import { listens } from "./sound/listens";
 import { music } from "./sound/music";
+import { lies } from "./sound/mix";
 import { feet, steps as treads } from "./sound/steps";
+import { street as rumbles } from "./sound/street";
+import { air as airs } from "./sound/air";
 import { murmur } from "./sound/murmur";
 import { stonework } from "./stone/stone";
 import { toLocal } from "./frame";
@@ -115,7 +118,7 @@ import { past } from "./past";
 import { next } from "./neon/rules";
 import { STYLES } from "./state";
 import { heft, share, weightOf } from "./weight";
-import { world } from "./world";
+import { flow, world } from "./world";
 import { yards } from "./yards";
 import { beaches } from "./beach";
 
@@ -430,7 +433,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
 };
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
 listens();
-const talk = murmur(), band = music();
+const talk = murmur(), band = music(), din = rumbles(), breath = airs({ wet: (x, y) => (land.at(x, y)?.wet?.(x, y) ?? pondAt(x, y)) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
 /** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [
   { name: "mall", out: false, part: (dt) => { mall.now?.stands(!past()); if (past() && mall.now && inDoors()) { [me.x, me.y] = mall.now.outside(mall.now.nearest(me.x, me.y), 4); me.indoors = null; } halls()?.step(dt, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []); } },
@@ -452,6 +455,15 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "wheels", out: true, part: (dt) => { wheels.now?.step(dt); } },
   { name: "alarms", out: true, part: () => { rung(uni.uT.value); } },
   { name: "buses", out: true, part: (dt) => { buses.now?.step(dt); } },
+  { name: "din", out: true, part: (dt) => {
+    const { ride } = world.get(), speed = walker.speed();
+    din(dt, [wheels.now?.rides ?? [], buses.now?.rides ?? []], { x: me.x, y: me.y, look: me.look, past: past(), dream: me.dream > 0.5, snow: uni.uSeason.value.x, bike: CYCLES.has(ride) ? { speed, pedals: input.stick("walk")[1] > 0.1 } : null, cart: ride === "carriage" ? { x: me.x, y: me.y, v: speed, dx: Math.cos(me.look), dy: Math.sin(me.look) } : null, paved: (x, y) => deckAt(x, y) !== null });
+  } },
+  { name: "air", out: true, part: (dt) => {
+    lies.snow = uni.uSeason.value.x;
+    const { hour, month, style } = world.get(), { snow, snowing, rain, bare } = day.air();
+    breath(dt, { x: me.x, y: me.y, look: me.look, lift: me.lift, hour, month: Math.round(month), snow, snowing, rain, bare, people: flow("people"), city: me.dream > 0.5 ? "solarpunk" : past() ? "old" : style === "cyberpunk" ? "cyberpunk" : "today" });
+  } },
   { name: "flights", out: true, part: (dt) => { flights.now?.step(dt); } },
 ];
 const safe = fuses(reportError);
