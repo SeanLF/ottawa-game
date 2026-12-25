@@ -14,6 +14,7 @@ import rules from "../traffic.json" with { type: "json" };
 import { garage, packed, type Vehicle, type Yard } from "../wheels";
 import { standsIn } from "../harm/standing";
 import { beside, type Car, type Garden, gardenOf, lotsOf, outside } from "./garden";
+import { keeps, wild } from "../old/country";
 import { past } from "../past";
 import { pondAt } from "../water/skateway";
 import { CELL, crownsIn, type Names, type Square, square, squareOf, thingsIn } from "./things";
@@ -27,6 +28,7 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
   const { names, trees, pieces } = await fetch(`${HOME}yards-1.json`).then((r) => { if (!r.ok) throw new Error(`the yards ${r.status}`); return r.json() as Promise<Names>; });
   const known = new Set(pieces.map(([a, b]) => `${a}_${b}`)), squares = new Map<string, Square | null>(), cells = new Map<string, Cell>(), going = new Map<string, Cell>();
   let lot: Yard | null = null, asked = false, seen = { x: 1e9, y: 1e9 }, busy = false, stale = true, parked = { x: 1e9, y: 1e9, dream: false, light: true };
+  let era = past();
   const away = (i: number, j: number): number => Math.hypot(Math.max(i * CELL - me.x, 0, me.x - (i + 1) * CELL), Math.max(j * CELL - me.y, 0, me.y - (j + 1) * CELL));
   const load = async (a: number, b: number): Promise<void> => {
     const key = `${a}_${b}`;
@@ -49,13 +51,14 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
   const raise = (i: number, j: number, s: Square, piece: Piece): Cell => {
     const key = name(i, j), lots = lotsOf(piece, i, j), born = clock(), z = (x: number, y: number): number => height(x, y) ?? 0;
     const free = (x: number, y: number, room: number): boolean => pondAt(x, y) === null && lots.homes.every((h) => Math.abs(h.x - x) + Math.abs(h.y - y) > 60 || outside(h, x, y) > room);
-    const garden: Garden = gardenOf(lots, (x, y) => free(x, y, 0.5)), things = thingsIn(s, names, i, j), rows: number[] = [], sort: number[] = [], bushes: Spot[] = garden.bushes.map((b) => ({ ...b, z: z(b.x, b.y) })), posts: Post[] = [], list: Lent[] = [], fences: Board[] = [];
-    const tree = (x: number, y: number, high: number, wide: number, kind: number, dream: boolean): void => { rows.push(x, y, z(x, y), high, wide, dream ? 1 : 0); sort.push(kind + 1); if (!dream) posts.push({ x, y, r: 0.28 }); };
+    const garden: Garden = era ? { bushes: [], trees: [], seats: [], cars: [] } : gardenOf(lots, (x, y) => free(x, y, 0.5)), things = thingsIn(s, names, i, j), rows: number[] = [], sort: number[] = [], bushes: Spot[] = garden.bushes.map((b) => ({ ...b, z: z(b.x, b.y) })), posts: Post[] = [], list: Lent[] = [], fences: Board[] = [];
+    const tree = (x: number, y: number, high: number, wide: number, kind: number, dream: boolean): void => { if (era && !keeps(x, y)) return; rows.push(x, y, z(x, y), high, wide, dream ? 1 : 0); sort.push(kind + 1); if (!dream) posts.push({ x, y, r: 0.28 }); };
     /** A garden gets a tree by rule only where no real one is near. */
     const alone = (x: number, y: number): boolean => { for (let k = 0; k < rows.length; k += 6) if (Math.hypot(rows[k] - x, rows[k + 1] - y) < GAP) return false; return true; };
     for (const t of things) {
       const kind = names.indexOf(t.name);
       if (kind < trees) { if (free(t.x, t.y, 1)) tree(t.x, t.y, t.a / 8, t.b / 8, KINDS.indexOf(t.name as (typeof KINDS)[number]), false); }
+      else if (era) continue; // no garden of today
       else if (t.name === "fence" || t.name === "hedge") {
         const long = t.a / 16, ux = Math.cos(t.turn), uy = Math.sin(t.turn), high = t.b / 64, n = Math.max(1, Math.ceil(long / HEDGE));
         if (t.name === "fence") fences.push([t.x - ux * long / 2, t.y - uy * long / 2, t.x + ux * long / 2, t.y + uy * long / 2, high]);
@@ -63,6 +66,7 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
       } else list.push([t.name, t.x, t.y, t.turn, t.a * 39]);
     }
     for (const c of crownsIn(s, i, j, MOST)) if (free(c.x, c.y, 1.4) && beside(lots.ways, c.x, c.y, 0.7)) tree(c.x, c.y, c.high, Math.min(c.high * 0.75, 3 + c.high * 0.42), -1, false);
+    if (era) for (const t of wild(i, j)) if (pondAt(t.x, t.y) === null) tree(t.x, t.y, t.high, t.wide, t.kind, false);
     for (const t of garden.trees) if (alone(t.x, t.y)) tree(t.x, t.y, t.high, t.wide, KINDS.indexOf(t.name as (typeof KINDS)[number]), t.dream);
     for (const t of garden.seats) list.push([t.name, t.x, t.y, t.face, t.seed]);
     const x0 = i * CELL, y0 = j * CELL, grove = sow(new Float32Array(rows), born, x0, y0, z(x0 + CELL / 2, y0 + CELL / 2), () => FAR, new Float32Array(sort), () => LAWN), plot = plotOf(x0 + CELL / 2, y0 + CELL / 2, bushes, born);
@@ -95,6 +99,7 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
     for (const c of cells.values()) if (c.share < 1) { c.share = Math.min(1, c.share + dt / FADE); hide(c.i, c.j, c.share); }
     for (const [key, c] of going) { c.share -= dt / FADE; hide(c.i, c.j, Math.max(0, c.share)); if (c.share <= 0) going.delete(key); }
     if (lot && (Math.hypot(me.x - parked.x, me.y - parked.y) > 6 || carless() !== parked.dream || uni.uNight.value < 0.8 !== parked.light)) { parked = { x: me.x, y: me.y, dream: carless(), light: uni.uNight.value < 0.8 }; show(lot); }
+    if (era !== past()) { era = past(); stale = true; for (const c of cells.values()) { raze(c); going.set(c.key, c); } cells.clear(); }
     if (busy || !stuff() || (!stale && Math.hypot(me.x - seen.x, me.y - seen.y) < 8)) return;
     for (const c of cells.values()) if (away(c.i, c.j) > DROP) { raze(c); cells.delete(c.key); going.set(c.key, c); }
     const reach = me.lift > NEAR ? 0 : NEAR, i0 = Math.floor(me.x / CELL), j0 = Math.floor(me.y / CELL), n = Math.ceil(NEAR / CELL);

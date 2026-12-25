@@ -3,6 +3,7 @@ import type { Spot } from "../houses/outline.ts";
 import type { Named } from "../streets.ts";
 import { builtAt, inTown, isOpen, trades } from "./limits.ts";
 import look from "./look.json" with { type: "json" };
+import { onRailway } from "./railway.ts";
 import { on, type Plot, type Use } from "./stock.ts";
 import stock from "./stock.json" with { type: "json" };
 import type { Kerbs } from "./street.ts";
@@ -23,7 +24,7 @@ const cut = (name: string, a: Spot, b: Spot, near: Kerbs): Lot[] => {
   const ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, at = (u: number, v: number): Spot => [a[0] + ux * u - uy * v, a[1] + uy * u + ux * v], shop = trades(name, ...at(l / 2, 0)), use: Use = shop ? "shop" : "home", set = shop ? lots.walk : lots.walk + 0.6, deep = shop ? lots.deep[0] : lots.yard, wide = lots[use];
   const front = (u: number): number => {
     const off = near(...at(u, 0))?.off ?? Infinity, from = (off < 0 ? -off : (halves.get(name) ?? WALKED)) + set;
-    for (let v = from; v < from + 6; v += 1) if ((near(...at(u, v))?.off ?? Infinity) > set - 0.7) return [v + deep / 2, v + deep - 0.5].every((w) => (near(...at(u, w))?.off ?? Infinity) > CLEAR) && inTown(...at(u, v + 2)) && !isOpen(...at(u, v + 2)) ? v : -1;
+    for (let v = from; v < from + 6; v += 1) if ((near(...at(u, v))?.off ?? Infinity) > set - 0.7) return [v + deep / 2, v + deep - 0.5].every((w) => (near(...at(u, w))?.off ?? Infinity) > CLEAR) && inTown(...at(u, v + 2)) && !isOpen(...at(u, v + 2)) && !onRailway(...at(u, v + deep / 2)) ? v : -1;
     return -1;
   };
   for (let u = PACE / 2, from = -1, far = 0; ; u += PACE) {

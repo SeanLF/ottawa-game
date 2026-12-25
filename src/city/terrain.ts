@@ -18,8 +18,8 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     const t = at(x, y), step = stairAt(x, y) ?? rampAt(x, y);
     if (step !== null) return step;
     if (!t) return waits(x, y) ? null : put.far(x, y);
-    const u = (x - t.i * CELL) / 2, v = (y - t.j * CELL) / 2, a = Math.min(t.n - 2, Math.floor(u)), b = Math.min(t.n - 2, Math.floor(v)), p = u - a, q = v - b, G = t.ground, o = b * t.n + a;
-    if (t.levels) { const z = t.levels[Math.round(v) * t.n + Math.round(u)]; if (!Number.isNaN(z)) return z; }
+    const u = (x - t.i * CELL) / 2, v = (y - t.j * CELL) / 2, a = Math.min(t.n - 2, Math.floor(u)), b = Math.min(t.n - 2, Math.floor(v)), p = u - a, q = v - b, { ground: G, levels } = t.older ?? t, o = b * t.n + a;
+    if (levels) { const z = levels[Math.round(v) * t.n + Math.round(u)]; if (!Number.isNaN(z)) return z; }
     return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + t.n] * (1 - p) + G[o + t.n + 1] * p) * q;
   };
   const height = (x: number, y: number): number | null => { const z = ground(x, y), pond = z === null ? null : put.pond(x, y); return pond === null ? z : Math.max(z ?? pond, pond); };

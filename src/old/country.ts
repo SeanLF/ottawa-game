@@ -3,6 +3,7 @@ import type { Spot } from "../houses/outline.ts";
 import { beside, type Field, fieldAt, isFarm, placeIn, roadAt } from "./fields.ts";
 import fields from "./fields.json" with { type: "json" };
 import { builtAt, inTown, isOpen } from "./limits.ts";
+import { onRailway } from "./railway.ts";
 import { on, type Plot } from "./stock.ts";
 
 /** One length of a fence, from corner to corner of its zigzag. */
@@ -24,13 +25,14 @@ const farmOf = (i: number, j: number, { long, deep }: Field): Plot[] => {
 /** The fields that reach into a block. */
 const fieldsIn = (i: number, j: number): Field[] => { const out = new Map<string, Field>(); for (let v = 0; v <= CELL; v += 16) for (let u = 0; u <= CELL; u += 16) { const f = fieldAt(i * CELL + u, j * CELL + v); out.set(`${f.i},${f.j}`, f); } return [...out.values()]; };
 /** The buildings of the farms whose front lies in this block. */
-export const farmsIn = (i: number, j: number): Plot[] => fieldsIn(i, j).filter((f) => isFarm(f.i, f.j)).flatMap((f) => farmOf(f.i, f.j, f)).filter(({ a, b }) => inside((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, i, j) && ![a, b].some(([x, y]) => inTown(x, y) || roadAt(x, y) > -3));
+export const farmsIn = (i: number, j: number): Plot[] => fieldsIn(i, j).filter((f) => isFarm(f.i, f.j)).flatMap((f) => farmOf(f.i, f.j, f)).filter(({ a, b }) => inside((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, i, j) && ![a, b].some(([x, y]) => inTown(x, y) || roadAt(x, y) > -3 || onRailway(x, y)));
 const atFarm = (x: number, y: number): boolean => { const f = fieldAt(x, y); return isFarm(f.i, f.j) && farmOf(f.i, f.j, f).some(({ a, b }) => Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y) < OFF); };
 /** Does a simple house of the far ring stand in the 1890s? Of today's only small ones can pass for it: in the town as many as there were lots with a house, beyond it those near a farm. */
 export const farStands = (x: number, y: number, area: number, top: number): boolean => area < SMALL.area && top < SMALL.top && (inTown(x, y) ? !isOpen(x, y) && dice(x, y, 0) < builtAt(x, y) * 0.8 : atFarm(x, y));
 
 /** Did a tree of today stand there? */
 export const keeps = (x: number, y: number): boolean => {
+  if (onRailway(x, y)) return false;
   if (inTown(x, y)) return true;
   const f = fieldAt(x, y);
   return roadAt(x, y) < -1 && (f.crop === "wood" || (rim(f) < trees.rim ? dice(x, y, 3) < 0.7 : (f.crop === "pasture" || f.crop === "stumps") && dice(x, y, 3) < trees.lone));
@@ -43,7 +45,7 @@ export const wild = (i: number, j: number): Tree[] => {
     if (!inside(x, y, i, j) || inTown(x, y)) continue;
     const f = fieldAt(x, y), edge = rim(f), deep = f.crop === "wood";
     if (deep ? edge < 2 || dice(a, b, 3) > trees.share : edge > 1.6 || edge < 0.5 || f.crop === "oats" || dice(a, b, 3) > trees.row) continue;
-    if (roadAt(x, y) > -2.6) continue;
+    if (roadAt(x, y) > -2.6 || onRailway(x, y)) continue;
     let left = dice(a, b, 4);
     const high = (trees.high[0] + (trees.high[1] - trees.high[0]) * dice(a, b, 5)) * (deep ? 1 : 0.75);
     out.push({ x, y, high, wide: high * (deep ? 0.42 : 0.62), kind: (kinds.find((k) => (left -= k.share) < 0) ?? kinds[0]).kind });
@@ -55,7 +57,7 @@ const strewn = (i: number, j: number, apart: number, share: number, fits: (f: Fi
   const out: Spot[] = [];
   for (const f of fieldsIn(i, j)) if (fits(f)) for (let v = apart / 2 + 1; v < f.deep - 4; v += apart) for (let u = apart / 2 + 1; u < f.long - 4; u += apart) {
     const [x, y] = placeIn(f.i, f.j, u + (dice(u, v, f.i) - 0.5) * apart * 0.5, v + (dice(v, u, f.j) - 0.5) * apart * 0.3);
-    if (inside(x, y, i, j) && dice(x, y, 6) < share && !inTown(x, y) && roadAt(x, y) < -3 && !(isFarm(f.i, f.j) && farmOf(f.i, f.j, f).some((p) => on(p, x, y, -5)))) out.push([x, y]);
+    if (inside(x, y, i, j) && dice(x, y, 6) < share && !inTown(x, y) && roadAt(x, y) < -3 && !onRailway(x, y) && !(isFarm(f.i, f.j) && farmOf(f.i, f.j, f).some((p) => on(p, x, y, -5)))) out.push([x, y]);
   }
   return out;
 };
@@ -68,7 +70,7 @@ export const fencesIn = (i: number, j: number): Panel[] => {
     const n = Math.max(1, Math.round((to - from) / panel)), each = (to - from) / n;
     for (let k = 0; k < n; k += 1) {
       const at = from + each * (k + 0.5), [x, y] = spot(at, 0);
-      if (!inside(x, y, i, j) || Math.abs(at - open) < gate / 2 || inTown(x, y) || roadAt(x, y) > -1.4) continue;
+      if (!inside(x, y, i, j) || Math.abs(at - open) < gate / 2 || inTown(x, y) || roadAt(x, y) > -1.4 || onRailway(x, y)) continue;
       const p = spot(at, 2.5), q = spot(at, -2.5);
       if (f.crop === "wood" && fieldAt(...p).crop === "wood" && fieldAt(...q).crop === "wood") continue;
       const side = k % 2 ? zig : -zig, a = spot(from + each * k, side), b = spot(from + each * (k + 1), -side);
