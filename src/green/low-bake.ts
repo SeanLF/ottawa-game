@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { ParametricGeometry } from "three/addons/geometries/ParametricGeometry.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { LOW, type Low } from "./kinds";
@@ -12,11 +13,39 @@ const recipes: Record<Low | "turf", { models: [string, string]; pieces: Piece[];
   sedge: { models: ["grass_medium_02", "grass_medium_01"], keep: 4200, pieces: [["grass_medium_02_a", 3, 0.3, 0.52, 0.15], ["grass_medium_02_c", 1, 0.12, 0.5], ["grass_medium_01_small_b", 2, 0.4, 0.34]] },
   daisy: { models: ["flower_gazania", "grass_medium_01"], keep: 5200, pieces: [["flower_gazania_f", 1, 0.12, 0.44], ["flower_gazania_e", 1, 0.36, 0.38], ["flower_gazania_g", 1, 0.38, 0.42], ["grass_medium_01_small_b", 1, 0.3, 0.3]] },
   pink: { models: ["periwinkle_plant", "grass_medium_01"], keep: 5200, pieces: [["periwinkle_plant_01", 1, 0.12, 0.6], ["periwinkle_plant_04", 2, 0.34, 0.5, 0.2], ["periwinkle_plant_05", 2, 0.36, 0.42, 0.25], ["grass_medium_01_small_b", 2, 0.34, 0.32]] },
+  tulip: { models: ["tulip", "grass_medium_01"], keep: 2600, pieces: [["tulip_shut", 5, 0.34, 0.44, 0.1], ["tulip_open", 3, 0.2, 0.4, 0.08], ["grass_medium_01_small_b", 1, 0.3, 0.2]] },
 };
 
+const lots = (n: number) => () => (n = (n * 16807 + 11) % 2147483647) / 2147483647;
+const sheet = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d", { willReadFrequently: true })!] as const; };
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 document.body.append(renderer.domElement);
+const tulip = () => {
+  const [page, g] = sheet(512, 512), r = lots(41);
+  for (const [x, stops] of [[0, ["#4d6b3c", "#6f9456", "#86a86a"]], [256, ["#c9a040", "#c92f2a", "#e2483c"]]] as const) {
+    const fill = g.createLinearGradient(0, 0, 0, 512);
+    stops.forEach((c, k) => fill.addColorStop([0, 0.22, 1][k], c));
+    g.fillStyle = fill;
+    g.fillRect(x, 0, 256, 512);
+    for (let k = 0; k < 90; k += 1) { g.fillStyle = k % 2 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.07)"; g.fillRect(x + r() * 252, 0, 1 + 3 * r(), 512); }
+  }
+  const map = new THREE.CanvasTexture(page), sheetOf = (side: number, across: number, up: number, at: (u: number, v: number, p: THREE.Vector3) => void) => { const s = new ParametricGeometry(at, across, up), uv = s.attributes.uv; for (let k = 0; k < uv.count; k += 1) uv.setX(k, (side + 0.04 + 0.92 * uv.getX(k)) / 2); return s; };
+  Object.assign(map, { colorSpace: THREE.SRGBColorSpace, flipY: false, anisotropy: 8 });
+  return (["shut", "open"] as const).map((name, n) => {
+    const petals = Array.from({ length: 6 }, (_, k) => sheetOf(1, 4, 5, (u, v, p) => {
+      const e = u * 2 - 1, a = k * Math.PI / 3 + e * 0.72 * (0.25 + 0.75 * Math.sin(Math.PI * (0.2 + 0.45 * v))) * Math.sqrt(1.02 - v ** 4), out = (0.088 * Math.sin(Math.PI * (0.08 + (0.66 - 0.16 * n) * v)) + 0.03 * n * v * v) * (k % 2 ? 0.94 : 1.05);
+      p.set(Math.cos(a) * out, 0.82 + 0.18 * v - 0.012 * e * e * v, Math.sin(a) * out);
+    })), leaves = Array.from({ length: 3 }, (_, k) => sheetOf(0, 2, 6, (u, v, p) => {
+      const e = u * 2 - 1, a = k * 2.2 + n, long = 0.62 - 0.1 * k, wide = 0.062 * Math.sin(Math.PI * Math.min(1, 0.22 + 0.78 * v)) + 0.002, out = 0.015 + long * 0.45 * v ** 1.7, fold = 0.5 * wide * e * e;
+      p.set(Math.cos(a) * (out - fold) - Math.sin(a) * wide * e, long * (v - 0.22 * v ** 3) + 0.02 + fold, Math.sin(a) * (out - fold) + Math.cos(a) * wide * e);
+    })), stem = sheetOf(0, 5, 3, (u, v, p) => p.set(Math.cos(u * Math.PI * 2) * 0.012 + 0.012 * Math.sin(v * 3), v * 0.83, Math.sin(u * Math.PI * 2) * 0.012));
+    const m = new THREE.Mesh(mergeGeometries([...petals, ...leaves, stem]), new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 }));
+    m.name = `tulip_${name}`;
+    return m;
+  });
+};
 const dress = async (model: string) => {
+  if (model === "tulip") return tulip();
   const { scene } = await new GLTFLoader().loadAsync(`/low-raw/${model}/${model}.gltf`), map = await new THREE.TextureLoader().loadAsync(`/low-raw/${model}/${model}.webp`);
   map.colorSpace = THREE.SRGBColorSpace;
   map.flipY = false;
@@ -48,8 +77,6 @@ const show = async (models: string[]) => {
   renderer.render(scene, camera);
   return told;
 };
-const lots = (n: number) => () => (n = (n * 16807 + 11) % 2147483647) / 2147483647;
-const sheet = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d", { willReadFrequently: true })!] as const; };
 const split = (page: HTMLCanvasElement) => {
   const { width: w, height: h } = page, d = page.getContext("2d")!.getImageData(0, 0, w, h), sum = [0, 0, 0, 0];
   for (let k = 0; k < d.data.length; k += 4) if (d.data[k + 3] > 200) { sum[0] += d.data[k]; sum[1] += d.data[k + 1]; sum[2] += d.data[k + 2]; sum[3] += 1; }

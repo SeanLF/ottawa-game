@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { gather, release } from "../batch";
 import { roofOf, wallDepth, wallMaterial } from "../buildings";
 import { blank, CELL, floats, image, me, mesh, uni } from "../core";
+import { overhead } from "../decks";
+import { taken, without } from "../rinks/clear";
 import type { Held } from "../batch";
 import type { Tile } from "../contracts/answers";
 import type { Grove } from "../green/trees";
@@ -25,6 +27,7 @@ import { facet } from "../drape";
 import { pool, type Wet } from "../player/wet.ts";
 import { water } from "../water";
 import { groundMaterial } from "./look";
+import { shelter } from "./shelter";
 import { drops } from "./slope";
 
 export interface Block {
@@ -50,7 +53,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const d: Tile = await (await fetch(`/tile/${i}/${j}`)).json(), mine = d.own;
   const group = new THREE.Group(), plot = { i, j, grain: d.grain ?? 0, kerb: d.pave ? FINE : COARSE, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
   const look = books.look(mine), skip = (own: number) => marks.own.has(own) || books.hidden(own), gone = new Set(mine.flatMap((own, b) => (books.hidden(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
-  const born = was ? -99 : uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), least = d.low ? floats(d.low) : null, R = floats(d.roofs), [T, S] = marks.thin(floats(d.trees), floats(d.sort ?? "")), G = floats(d.ground), n = d.n, x0 = i * CELL, y0 = j * CELL;
+  const born = was ? -99 : uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), least = d.low ? floats(d.low) : null, R = floats(d.roofs), [T0, S0] = marks.thin(floats(d.trees), floats(d.sort ?? "")), G = floats(d.ground), n = d.n, x0 = i * CELL, y0 = j * CELL, rink = taken(x0, y0, CELL), T = without(T0, 6, rink), S = without(S0, 1, rink, T0, 6);
   const mids = mine.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
   const seed = (b: number) => Math.abs(mine[b] * 0.61803) % 1 * 97;
@@ -58,7 +61,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   for (let k = 0; k < W.length; k += 8) tops[W[k + 7]] = Math.max(tops[W[k + 7]], W[k + 5]);
   const known = lotsOf(mine, W, kinds), told = known.map((lot) => !skip(lot.own) && read(lot)), late = known.map((lot, b) => told[b] || marks.today.has(lot.own));
   const today = keep(W, 8, 7), signed = gone.size ? d.signs.filter(([ax, ay, bx, by]) => ownerAt([{ own: mine, edges: today }], (ax + bx) / 2, (ay + by) / 2) !== null) : d.signs;
-  const kindOf = (b: number) => { const set = books.style(mine[b]); if (set !== null) return set; const c = kinds[mine[b]] ?? 0, h = tops[b]; return c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(mine[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
+  const kindOf = (b: number) => { const set = books.style(mine[b]); if (set !== null) return set; const c = kinds[mine[b]] ?? 0, h = tops[b]; return c > 6 ? c : c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(mine[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
   const at: number[] = [], how: number[] = [], who: number[] = [], mid: number[] = [], foot: number[] = [], normal: number[] = [], index: number[] = [];
   const ground = Array.from({ length: W.length / 8 }, (_, k) => k * 8).filter((k) => !W[k + 4] && !skip(mine[W[k + 7]])), rooms = fitted(ground.map((k) => ({ line: W.subarray(k, k + 4), seed: Math.fround(seed(W[k + 7])) })), signed), fronts = new Map(ground.map((k, n) => [k, rooms[n]]));
   for (let k = 0; k < W.length; k += 8) {
@@ -79,28 +82,30 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   }
   if (index.length) group.add(mesh(at, index, { how: [how, 4], who: [who, 4], mid: [mid, 2], foot: [foot, 2], normal: [normal, 3] }, wallMaterial, wallDepth, true));
   const ra: number[] = [], rh: number[] = [], rw: number[] = [], rm: number[] = [], rn: number[] = [];
+  const over = new Set<number>();
+  for (let k = 0; k < R.length; k += 9) for (let q = 0; q < 6; q += 2) if (Math.max(Math.abs(R[k + q] - x0 - CELL / 2), Math.abs(R[k + q + 1] - y0 - CELL / 2)) > CELL / 2 - 0.5) over.add(R[k + 8]);
   for (let k = 0; k < R.length; k += 9) for (let q = 0; q < 3; q += 1) {
     const b = R[k + 8];
     if (skip(mine[b])) continue;
     ra.push(R[k + q * 2], R[k + 7], -R[k + q * 2 + 1]);
-    rh.push(0, 1, R[k + 6], R[k + 6]);
+    rh.push(over.has(b) ? 1 : 0, 1, R[k + 6], R[k + 6]);
     rw.push(seed(b), late[b] ? DREAMT : 0, born, b);
     rm.push(mids[b][0] / mids[b][2], mids[b][1] / mids[b][2]);
     rn.push(0, 1, 0);
   }
   const cap = ra.length ? mesh(ra, null, { how: [rh, 4], who: [rw, 4], mid: [rm, 2], normal: [rn, 3] }, roofOf(plot), wallDepth, true) : null;
   if (cap) group.add(cap);
-  const ga: number[] = [], gi: number[] = [];
+  const ga: number[] = [], gi: number[] = [], tall = drops(G, n), shade = shelter(G, n, x0, y0, overhead(x0, y0, CELL));
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) ga.push(x0 + x * 2, G[y * n + x], -(y0 + y * 2));
   for (let y = 0; y < n - 1; y += 1) for (let x = 0; x < n - 1; x += 1) { const o = y * n + x; gi.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
   const [maskMap, driveMap, paveMap] = await Promise.all([image(d.mask, false, 0, false), image(d.drive, false, 0, false), d.pave ? image(d.pave, false, 0, false).then((t) => Object.assign(t, { format: THREE.RedFormat })) : null]);
-  const hole = opening(i, j), fall = Array.from(drops(G, n)), whole = LEVELS[0], own = hole ? new THREE.BufferAttribute(new Uint16Array(cut(whole.array, n * n, hole)), 1) : null;
-  for (let k = 0; hole && k < hole.left.length; k += 2) { const x = hole.left[k], y = hole.left[k + 1]; ga.push(x0 + x, facet(G, n, x, y), -(y0 + y)); fall.push(fall[Math.round(y / 2) * n + Math.round(x / 2)]); }
-  const land = mesh(ga, gi, { drop: [fall, 1] }, groundMaterial(plot, maskMap, driveMap, paveMap), null, false);
+  const hole = opening(i, j), fall = Array.from(tall), dark = Array.from(shade), whole = LEVELS[0], own = hole ? new THREE.BufferAttribute(new Uint16Array(cut(whole.array, n * n, hole)), 1) : null;
+  for (let k = 0; hole && k < hole.left.length; k += 2) { const x = hole.left[k], y = hole.left[k + 1]; ga.push(x0 + x, facet(G, n, x, y), -(y0 + y)); const near = Math.round(y / 2) * n + Math.round(x / 2); fall.push(tall[near]); dark.push(shade[near]); }
+  const land = mesh(ga, gi, { drop: [fall, 1], shade: [dark, 1] }, groundMaterial(plot, maskMap, driveMap, paveMap), null, false);
   land.renderOrder = 2;
   land.geometry.setIndex(own ?? whole);
   group.add(land);
-  const { grove, low } = plants({ i, j, n, ground: G, group }, T, floats(d.bush ?? ""), born, G[0], maskMap.image, S, d.shrubs, d.scatter, ground.filter((k) => !late[W[k + 7]] && [1, 5].includes(kindOf(W[k + 7]))).map((k) => ({ line: W.subarray(k, k + 4), top: W[k + 5], civic: kindOf(W[k + 7]) === 5 })));
+  const { grove, low } = plants({ i, j, n, ground: G, group, shade, tall }, T, floats(d.bush ?? ""), born, G[0], maskMap.image, S, d.shrubs, d.scatter, ground.filter((k) => !late[W[k + 7]] && [1, 5].includes(kindOf(W[k + 7]))).map((k) => ({ line: W.subarray(k, k + 4), top: W[k + 5], civic: kindOf(W[k + 7]) === 5 })), rink);
   const posts: Block["posts"] = [];
   for (let k = 0; k < T.length; k += 6) posts.push({ x: T[k], y: T[k + 1], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5, skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]) });
   const walls = () => {

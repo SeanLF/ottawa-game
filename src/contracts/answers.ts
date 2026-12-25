@@ -5,12 +5,15 @@ import type { Landmark } from "../chrome/places";
 import type { Deck } from "../decks";
 import type { Face } from "../faces";
 import type { Index } from "../far/files";
-import type { Entry } from "../far/squares";
+import type { Entry, Index as Pieces } from "../far/pieces";
 import type { Frame } from "../frame";
 import type { Stock } from "../furniture/stock";
 import type { Piece } from "../inside/furnish";
+import type { Heard } from "../planes";
+import type { Airport } from "../planes/pattern";
 import type { Plan } from "../inside/plan";
 import { KINDS } from "../chrome/finder.ts";
+import { grid } from "../day/shape.ts";
 import type { Mark } from "../landmarks";
 import { unpack } from "../marks.ts";
 import type { Machine } from "../plough";
@@ -92,7 +95,7 @@ const live: z.ZodType<Answer> = z.looseObject({ now: number, cars: z.array(segme
 const section: z.ZodType<Section> = z.looseObject({ id: text, front: number, rear: number, axles: z.array(number).min(1), doors: z.array(number), room: point });
 const seats: z.ZodType<Seats> = z.looseObject({ rows: z.record(text, z.looseObject({ ride: point, stop: point })), stop: number, people: z.record(text, z.looseObject({ table: z.int().min(0), raise: z.record(text, number), heads: z.record(text, z.array(segment)), skull: z.object({ at: z.tuple([number, number, number]), size: z.tuple([number, number, number]) }) })) });
 const beyond: z.ZodType<Index> = z.looseObject({ ground: z.array(z.tuple([number, z.int().positive()])).min(1), photo: z.array(z.tuple([number, text])), canopy: z.tuple([number, text]) });
-const rows = z.int().min(0), farSquares: z.ZodType<Entry[]> = z.array(z.tuple([z.int(), z.int(), rows, rows, rows, rows, rows, rows, rows, rows, rows, rows, rows, rows, rows]).refine(([, , lines, major, streets, , , houses, , , over3, over6, over12, over24]) => major <= streets && streets <= lines && over24 <= over12 && over12 <= over6 && over6 <= over3 && over3 <= houses, "a square counts more large things than things")).min(1);
+const rows = z.int().min(0), farPiece: z.ZodType<Entry> = z.tuple([z.int(), z.int(), rows, rows, rows, rows, rows, rows, rows, rows, rows, z.int().min(2).optional()]).refine(([, , lines, streets]) => streets <= lines, "a piece counts more streets than lines"), farPieces: z.ZodType<Pieces> = z.object({ wide: z.array(farPiece).min(1), near: z.array(farPiece).min(1), rows }).refine(({ wide, near, rows: all }) => [...wide, ...near].every((e) => e[9] + Math.ceil(e[6] / 512) <= all), "houses lie outside their table");
 const city = z.union([z.literal(0), z.literal(1), z.literal(2)]), maybe = number.optional(), thing = z.tuple([z.int().min(0), number, number, number, z.int().min(0), number.nullish(), maybe], text);
 const furniture: z.ZodType<Stock> = z.looseObject({
   pack: z.string().regex(/^furniture-[0-9a-f]{8}\.glb$/),
@@ -107,6 +110,8 @@ const furniture: z.ZodType<Stock> = z.looseObject({
   if (unknown) say.addIssue({ code: "custom", message: `${unknown} things are of a kind that does not exist` });
   if (away) say.addIssue({ code: "custom", message: `${away} things are listed in the wrong block` });
 });
+const flight = z.tuple([z.int(), z.int().min(0).max(2), number, number, number.nullable(), number, number, number, number.min(-0.2).max(0.2), number.min(0).max(90)]), flights: z.ZodType<Heard> = z.object({ now: number, at: number, live: z.boolean(), next: number.min(15), planes: z.array(flight) });
+const route = z.array(number).min(4).refine((l) => l.length % 2 === 0, "not pairs of x and y"), stand = z.tuple([number, number, number]), airport: z.ZodType<Airport> = z.object({ runways: z.array(z.tuple([number, number, number, number, number])).length(4), seats: z.array(stand).min(6), parked: z.array(stand), ways: z.array(z.array(z.tuple([route, route]))) }).refine((a) => a.ways.length === a.runways.length && a.ways.every((w) => w.length === a.seats.length), "a runway or a stand has no way to it");
 const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/tile\/-?\d+\/-?\d+$/, tile],
   [/^\/drives$/, drives],
@@ -116,21 +121,24 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/weather$/, weather],
   [/^\/buses$/, buses],
   [/^\/live$/, live],
+  [/^\/planes$/, flights],
+  [/^\/models\/far\/airport-1\.json$/, airport],
   [/^\/indoor$/, indoor],
   [/^\/faces$/, z.array(z.looseObject({ ax: number, ay: number, bx: number, by: number, z0: number, z1: number, file: text, credit: text, own: z.string().regex(/^-?\d+$/) })) satisfies z.ZodType<Face[]>],
   [/^\/kinds$/, z.record(z.string().regex(/^-?\d+$/), z.int().min(0).max(9))],
   [/^\/frame$/, z.object({ lng: number, lat: number, toLngLat: segment, toLocal: segment }) satisfies z.ZodType<Frame>],
   [/^\/models\/index\.json$/, z.array(mark).min(1)],
-  [/^\/models\/rides\/(index|machines-2|small-2)\.json$/, z.array(machine).min(1)],
+  [/^\/models\/rides\/(index|school-1|machines-4|small-4)\.json$/, z.array(machine).min(1)],
   [/^\/models\/rides\/transit\.json$/, z.array(section).min(1)],
   [/^\/models\/far\/index(-\d+)?\.json$/, beyond],
-  [/^\/models\/far\/squares\.json$/, farSquares],
+  [/^\/models\/far\/pieces(-\d+)?\.json$/, farPieces],
   [/^\/models\/folk\/seats\.json$/, seats],
   [/^\/models\/folk\/(index|riders)\.json$/, z.array(kind).min(1)],
   [/^\/models\/shop\/index\.json$/, z.array(z.looseObject({ id: text, file: text, size: z.tuple([number, number, number]), against: z.enum(["wall", "middle", "front"]), for: z.array(text) })) satisfies z.ZodType<Piece[]>],
   [/^\/models\/finds-names-\d+\.json$/, z.array(z.union([z.tuple([text, z.string(), z.enum(KINDS), number, number, number]), z.tuple([text, z.string(), z.literal("street"), number, number, number, z.array(z.array(number).min(4).refine((l) => l.length % 2 === 0, "half a point"))])]))],
   [/^\/models\/kit\/furniture(-\d+)?\.json$/, furniture],
-  [/^\/models\/addresses\.json$/, z.array(z.tuple([text, z.array(z.union([text, number])).refine((l) => l.length % 3 === 0, "not number, x and y")]))],
+  [/^\/models\/day-uses-\d+\.json$/, grid],
+  [/^\/models\/finds-homes-\d+\.json$/, z.array(z.tuple([text, z.array(z.union([text, number])).refine((l) => l.length % 3 === 0, "not number, x and y")]))],
 ];
 export const faults = (path: string, answer: unknown): string[] | null => {
   const shape = answers.find(([p]) => p.test(path))?.[1];

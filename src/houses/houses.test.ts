@@ -8,7 +8,9 @@ import { crown, outline } from "./opening.ts";
 import { away, covered, filled, inset, outlines, type Ring, sideOf } from "./outline.ts";
 import { bonesOf } from "./ridge.ts";
 import told from "./rows.json" with { type: "json" };
+import { offices } from "./lot.ts";
 import { face, type Row, rows } from "./shape.ts";
+import { worked } from "./sink.ts";
 
 await init();
 const list = rows.parse(told);
@@ -151,4 +153,10 @@ test("a long ground floor has a row of windows, and its units still fill the fro
   const units = face.parse({ wall: { made: "brick", tone: "#884433" }, trim: "#ffffff", frame: "#ffffff", ground: { units: [{ kind: "window", wide: 3 }, { kind: "door" }] } }).ground.units, all = along(units, 16, 2.6);
   assert.deepEqual(all.map(({ unit }) => unit.kind), ["window", "window", "window", "window", "door"]);
   assert.ok(Math.abs(all.reduce((n, { wide }) => n + wide, 0) - 16) < 1e-9);
+});
+test("offices upstairs are told from homes, and shop windows keep their room", () => {
+  assert.deepEqual([{ kind: 1, top: 20 }, { kind: 6, top: 40 }, { kind: 0, top: 9 }, { kind: 0, top: 22 }, { kind: 5, top: 8 }].map(offices), [false, false, false, true, true]);
+  const codes = (s: ReturnType<typeof ask>) => s.glass.room.filter((_, k) => k % 4 === 2), before = codes(ask(row())), after = codes(worked(ask(row())));
+  assert.ok(before.includes(-1) && !after.includes(-1));
+  assert.deepEqual(after.filter((c) => c >= 0), before.filter((c) => c >= 0));
 });

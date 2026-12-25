@@ -2,8 +2,9 @@ import * as THREE from "three";
 import { type Held, hold } from "../batch";
 import { CELL, me, patch, uni } from "../core";
 import { type Field, heightIn } from "./field";
+import { inLine } from "./line";
 import { links } from "./links";
-import type { Ask, Plan, Roof } from "./roofplan";
+import type { Ask, Broken, Plan, Roof } from "./roofplan";
 import { styles } from "./styles";
 import { WOOD } from "./wood.glsl";
 
@@ -31,34 +32,16 @@ diffuseColor.rgb = c;`,
 });
 const cast = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), "pitchedDepth", head, body, "", {});
 
-const SILENT = 10_000, plans = new Map<string, Roof>(), waiting = new Map<string, { what: Ask; done: (p: Plan | null) => void }>();
-let worker: Worker | null = null, count = 0, clock = 0;
-const end = (key: string, p: Plan | null) => { waiting.get(key)?.done(p); waiting.delete(key); };
-/** The worker plans one block after the other. If it says nothing for SILENT ms, the block it is on goes without a roof and a new worker takes the rest. */
-const watch = () => {
-  clearTimeout(clock);
-  const [stuck] = waiting.keys();
-  if (stuck === undefined) return;
-  clock = window.setTimeout(() => {
-    console.warn("no roofs in block", stuck, "the planner did not answer");
-    worker?.terminate();
-    worker = null;
-    end(stuck, null);
-    for (const { what } of waiting.values()) hire().postMessage(what);
-    watch();
-  }, SILENT);
-};
-const hire = (): Worker => {
-  if (worker) return worker;
-  worker = new Worker(new URL("./roof.worker.ts", import.meta.url), { type: "module" });
-  worker.addEventListener("message", ({ data }: MessageEvent<Plan>) => { end(data.key, data); watch(); });
-  worker.addEventListener("error", (e) => { console.warn("no roofs", e.message); for (const key of [...waiting.keys()]) end(key, null); watch(); });
-  return worker;
-};
-const ask = (what: Ask) => new Promise<Plan | null>((done) => {
-  waiting.set(what.key, { what, done });
-  hire().postMessage(what);
-  if (waiting.size === 1) watch();
+const plans = new Map<string, Roof>();
+let count = 0;
+const ask = inLine<Ask, Plan>({
+  silent: 10_000, tries: 2, tell: (key, why) => console.warn("no roofs in block", key, why),
+  hire: (says, breaks) => {
+    const worker = new Worker(new URL("./roof.worker.ts", import.meta.url), { type: "module" });
+    worker.addEventListener("message", ({ data }: MessageEvent<Plan | Broken>) => { if ("broke" in data) breaks(data.broke); else says(data); });
+    worker.addEventListener("error", (e) => { breaks(e.message || "the planner did not load"); });
+    return { give: (what) => { worker.postMessage(what); }, end: () => { worker.terminate(); } };
+  },
 });
 export const roofsUp = () => count;
 export const roofs = async (scene: THREE.Scene, tile: Roofed, data: Pick<Ask, "walls" | "roofs" | "links">, seed: (own: number) => number, skip: (id: number) => boolean) => {

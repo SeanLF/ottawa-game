@@ -5,17 +5,21 @@ import { type Climate, type Live, months } from "../calendar";
 import { input } from "../controls";
 import { catalog, type How } from "./catalog";
 import { isPadKey } from "../controls/family.ts";
-import { PadGlyph, Sf, Slot } from "./glyphs";
+import { Keys, PadGlyph, Sf, Slot } from "./glyphs";
 import pads from "./pads.json";
+import { partsOf } from "./guide.ts";
+import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { clock } from "./fields.ts";
 import { weatherLine } from "./weather.ts";
 import { world as record } from "../world";
 import { Kbd } from "./ui/kbd";
 import { Skeleton } from "./ui/skeleton";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Slider } from "./ui/slider";
 import { Switch } from "./ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import { Toggle } from "./ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { bind, useFrame, useView } from "./view";
 
@@ -69,6 +73,31 @@ const Pad = ({ children }: { children: ReactNode }) => {
 };
 const place = { top: "col-span-3 row-start-1 mb-5.5 justify-self-center max-sm:col-span-2 max-sm:row-start-2 max-sm:mb-2.5", left: "col-start-1 row-start-2 justify-items-end text-right max-sm:row-start-3 max-sm:justify-items-start max-sm:text-left", right: "col-start-3 row-start-2 max-sm:col-start-2 max-sm:row-start-3" };
 
+const Round = () => {
+  const now = useView("game"), busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
+  if (!now) return null;
+  const { hearts: [left, of], counts, sight, hits, hurts, line, again } = now;
+  return (
+    <>
+      {hurts > 0 && <i key={`hurt ${hurts}`} aria-hidden className="pointer-events-none! fixed inset-0 animate-hurt opacity-0 shadow-[inset_0_0_140px_36px_#d0021bdd]" />}
+      {sight !== "off" && !busy && (
+        <span aria-hidden className="pointer-events-none! fixed top-1/2 left-1/2 size-0">
+          <i className={cn("absolute -top-0.75 -left-0.75 size-1.5 rounded-full bg-white shadow-[0_0_0_1px_#0006] transition-[scale] duration-100", sight === "aim" && "scale-50")} />
+          {hits > 0 && <svg key={hits} viewBox="0 0 24 24" className="absolute -top-3 -left-3 size-6 animate-mark stroke-white stroke-2 opacity-0 drop-shadow-[0_0_1px_#0009]"><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" /></svg>}
+        </span>
+      )}
+      <Card role="region" aria-label="Game" className="pointer-events-none absolute bottom-10 left-3.5 flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0 max-sm:bottom-24">
+        <span role="img" aria-label={`${left} of ${of} hearts`} className="flex gap-0.5">{Array.from({ length: of }, (_, k) => <Sf key={k} name={k < left ? "heart.fill" : "heart"} className={cn("size-4.5 transition-colors duration-200", k < left ? "text-[#e5484d]" : "text-muted-foreground")} />)}</span>
+        {counts.map((c) => <span key={c.says} role="img" aria-label={`${c.says}: ${c.value}`} className="flex items-center gap-1 text-[13px]"><span className="font-normal text-muted-foreground">{c.says}</span>{c.value}</span>)}
+      </Card>
+      {line && (
+        <Card role="status" className="absolute top-[22%] left-1/2 w-max max-w-[calc(100vw-28px)] -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[15px] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
+          <span className="pr-2">{partsOf(line).map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</span>{again && <Button variant="secondary" size="sm" onClick={() => input.run("again")} className="gap-1.5 text-[13px] touch:h-9">Again<Keys action="again" /></Button>}
+        </Card>
+      )}
+    </>
+  );
+};
 const Stats = ({ children }: { children: ReactNode }) => {
   const large = useView("stats") === "large", busy = [useView("finding"), useView("map") === "large"].some(Boolean);
   return (
@@ -82,11 +111,29 @@ const year = `linear-gradient(90deg, ${months.map((m, k) => `${tint(m)} ${k / (m
 const Weather = () => {
   const now = useSyncExternalStore(record.on, () => record.get().now), [line, say] = useState<string | null>(null);
   useEffect(() => { if (now) fetch("/weather").then((r) => r.json() as Promise<Live | null>).then((l) => say(weatherLine(l)), () => say("")); }, [now]);
-  return <div className="flex items-center justify-end text-right text-xs text-muted-foreground">{now && (line ?? <Skeleton className="h-3 w-24 motion-reduce:animate-none" />)}</div>;
+  return <div className="flex flex-1 items-center justify-end text-right text-xs text-muted-foreground group-aimed/field:text-white">{now && (line ?? <Skeleton className="h-3 w-24 motion-reduce:animate-none" />)}</div>;
 };
-const Field = ({ says, path, disabled, children }: { says: string; path: string; disabled: boolean | null; children: ReactNode }) => {
+const Field = ({ says, path, disabled, bare, children }: { says: string; path: string; disabled: boolean | null; bare: boolean; children: ReactNode }) => {
   const row = useView("row"), pad = useView("device") === "pad", here = pad && row === path;
-  return <div role="group" aria-label={says} data-row data-here={here || undefined} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5"><span className={cn("w-13 shrink-0 transition-opacity", disabled && "opacity-50")}>{says}</span><div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
+  return <div role="group" aria-label={says} data-row data-here={here || undefined} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5">{!bare && <span className={cn("w-13 shrink-0 transition-opacity", disabled && "opacity-50")}>{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
+};
+const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; symbol: string; on: boolean; set: (on: boolean) => void }) => {
+  const row = useView("row"), here = useView("device") === "pad" && row === path;
+  return (
+    <div data-row data-here={here || undefined} className="group/field aim flex min-w-0 flex-1 rounded-lg">
+      <Toggle pressed={on} onPressedChange={set} className="h-7.5 min-w-0 flex-1 gap-1 rounded-lg border border-input bg-transparent! px-1! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:border-transparent aria-pressed:bg-pressed! aria-pressed:text-foreground group-aimed/field:border-white/70 group-aimed/field:text-white group-aimed/field:aria-pressed:bg-white! group-aimed/field:aria-pressed:text-[#1d1d1f] group-aimed/field:focus-visible:shadow-none! touch:h-10"><Sf name={symbol} className="size-3.5" />{says}</Toggle>
+    </div>
+  );
+};
+const Menu = ({ label, items, value, waits, set }: { label: string; items: { label: string; value: string }[]; value: string; waits: Record<string, string>; set: (v: string) => void }) => {
+  const layer = (on: boolean) => input.layer("menu", on);
+  useEffect(() => () => layer(false), []);
+  return (
+    <Select items={items} value={value} onValueChange={(v) => { if (v) set(v); }} onOpenChange={(open) => { if (open) layer(true); }} onOpenChangeComplete={(open) => { if (!open) layer(false); }}>
+      <SelectTrigger aria-label={label} className="group-aimed/field:bg-white group-aimed/field:text-[#1d1d1f] group-aimed/field:focus-visible:shadow-aim-inside"><SelectValue /></SelectTrigger>
+      <SelectContent>{items.map((o) => <SelectItem key={o.value} value={o.value} disabled={o.value in waits} note={waits[o.value]}>{o.label}</SelectItem>)}</SelectContent>
+    </Select>
+  );
 };
 export const { registry } = defineRegistry(catalog, {
   components: {
@@ -99,18 +146,28 @@ export const { registry } = defineRegistry(catalog, {
         </Tabs>
       );
     },
-    Grid: ({ props, children }) => <div className={cn("grid", props.gap === "sm" ? "grid-cols-2 gap-x-6" : cn("gap-x-9", props.columns === 2 && "sm:grid-cols-2"))}>{children}</div>,
+    Grid: ({ props, children }) => <div className={cn("grid gap-x-9", props.columns === 2 && "sm:grid-cols-2")}>{children}</div>,
     Stack: ({ children }) => <ul>{children}</ul>,
     Row: ({ props }) => <Row {...props} />,
     Pad: ({ children }) => <Pad>{children}</Pad>,
     PadSide: ({ props, children }) => <div data-side={props.side} className={cn("grid content-center gap-3.5 max-sm:content-start max-sm:gap-1", place[props.side])}>{children}</div>,
     PadCard: ({ props, children }) => <ul data-dot={props.dot.join()}>{children}</ul>,
     Weather: () => <Weather />,
+    Group: ({ children }) => <div className="border-border py-1.5 not-first:border-t">{children}</div>,
+    Pills: ({ props, children }) => <div role="group" aria-label={props.says} className="flex min-h-9 items-center gap-1.5 touch:min-h-12">{children}</div>,
+    Pill: ({ props, bindings }) => {
+      const [value, set] = useBoundProp<boolean>(props.checked ?? undefined, bindings?.checked);
+      return <Pill says={props.says} path={props.path} symbol={props.symbol} on={value ?? false} set={set} />;
+    },
+    Menu: ({ props, bindings }) => {
+      const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
+      return <Menu label={props.label} items={props.items} value={value ?? ""} waits={props.waits ?? {}} set={set} />;
+    },
     Field: ({ props, children }) => <Field {...props}>{children}</Field>,
     ToggleGroup: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
       return (
-        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className={cn("w-full rounded-lg bg-muted p-0.5 group-aimed/field:bg-black/20", props.items.length > 4 ? "grid grid-cols-[repeat(4,auto)] *:px-1!" : "flex")}>
+        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className={"flex w-full rounded-lg bg-muted p-0.5 group-aimed/field:bg-black/20"}>
           {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:bg-raised! aria-pressed:text-foreground aria-pressed:shadow-lift group-aimed/field:aria-pressed:bg-white! group-aimed/field:aria-pressed:text-[#1d1d1f] not-aria-pressed:group-aimed/field:text-white group-aimed/field:focus-visible:shadow-aim-inside! touch:h-9">{o.label}</ToggleGroupItem>)}
         </ToggleGroup>
       );
@@ -126,6 +183,7 @@ export const { registry } = defineRegistry(catalog, {
     },
     Lines: ({ children }) => <>{children}</>,
     Line: ({ props }) => <p className="text-[15px] leading-7 font-semibold transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0">{props.parts.map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</p>,
+    Game: () => <Round />,
     Stats: ({ children }) => <Stats>{children}</Stats>,
     Frames: () => <canvas ref={bind("frames")} width={360} height={72} className="mb-1.5 h-9 w-59" />,
     Reading: ({ props }) => <div className="flex justify-between gap-1.5"><span className="text-[#aab4b0]">{props.says}</span><b className="font-medium" ref={bind(props.name)} /></div>,
