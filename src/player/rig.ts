@@ -3,7 +3,7 @@ import type { Post } from "../room.ts";
 import { reach } from "./reach.ts";
 import shots from "./shots.json" with { type: "json" };
 
-export type Shot = "eyes" | "walk" | "bike" | "board" | "fly" | "photo";
+export type Shot = "eyes" | "walk" | "bike" | "board" | "fly" | "photo" | "down";
 export const lens = shots.lens;
 interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; speed: number; shot: Shot; zoom: number | null; wide: number; /** In place of the row of the shot. */ own?: { back: number; up: number } | null }
 interface Around { walls: readonly number[]; ground: (x: number, y: number) => number; posts: readonly Post[]; lid: (x: number, y: number) => number | null }

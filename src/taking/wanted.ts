@@ -94,19 +94,19 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       law = pass(law, !hidden, t, rules);
       if (law.leaves > known) {
         rose = t;
-        happen("wanted", "", law.leaves);
+        if (!sheet.has("memorial")) happen("wanted", "", law.leaves);
       }
       if (law.leaves) top = Math.max(top, law.leaves);
       known = law.leaves;
       end = ended(end, { t, held, grips: patience(speed, rules, riding), fell: before > 0 && law.leaves === 0 });
       const doctor = end?.kind === "free" && end.hurt === true;
       if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; caught(); lies(-1); happen("down"); }
-      if (end?.kind === "lost" && was !== "lost") { happen("lost", "", top); sheet = BLANK; }
+      if (end?.kind === "lost" && was !== "lost") { if (!sheet.has("memorial")) happen("lost", "", top); sheet = BLANK; }
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
-        happen("caught", "", top);
+        if (!sheet.has("memorial")) happen("caught", "", top);
         end = { kind: "caught", since: t, ride: caught() };
         owes = bill(sheet, gives);
-        happen("fined", "", [...sheet].reduce((n, [what, many]) => n + gives[what].fine * many, 1));
+        if (!sheet.has("memorial")) happen("fined", "", [...sheet].reduce((n, [what, many]) => n + gives[what].fine * many, 1));
         keeps(top, t);
         lies(1);
       }
