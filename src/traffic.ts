@@ -218,7 +218,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     frame += 1;
     if (dream !== me.dream) { dream = me.dream; eager = fresh = 160; }
     const on = layers(), high = me.lift > 150, want = { cars: on.cars && !high ? Math.round(rules.cars.most * flow("cars")) : 0, bikes: on.bikes && me.lift < 90 ? Math.round(rules.bikes.most * flow("bikes") * (me.dream ? 1.6 : 1)) : 0, buses: 0, ploughs: due(rules.ploughs, uni.uSeason.value.x, on.cars && !high && !me.dream) }, have = { cars: 0, bikes: 0, buses: 0, ploughs: 0 };
-    if (want.ploughs && !asked) { asked = true; json<Vehicle[]>("/models/rides/machines-2.json").then((l) => garage(scene, loader, l, rules.ploughs.gangs * 6, true)).then((y) => { depot = y; }).catch((e) => { console.warn("no ploughs", String(e)); }); }
+    if (want.ploughs && !asked) { asked = true; json<Vehicle[]>("/models/rides/machines-3.json").then((l) => garage(scene, loader, l, rules.ploughs.gangs * 6, true)).then((y) => { depot = y; }).catch((e) => { console.warn("no ploughs", String(e)); }); }
     discs.clear();
     store.length = 0;
     load.clear();
@@ -267,7 +267,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       place.makeBasis(left, up, ahead).setPosition(r.x, r.z + 0.02, -r.y);
       if (bike) riders.tip(r, place); else place.multiply(ray.makeRotationZ(-sway(r.move, r.v))).multiply(ray.makeRotationX(-pitch(r.move)));
       const { cars, shade, shapeAt, shadeAt, list: kinds } = r.yard, lamps = kinds[r.kind].lamps;
-      if (r.gear && far < 130) { const load = Math.min(1, r.v / rules.ploughs.pace); place.multiply(ray.makeRotationFromEuler(lean.set(...tremble(uni.uT.value + r.draw, load)))); for (const jet of make.jets ?? []) throws.put(place, jet, jet.fume ? 0.5 + 0.5 * load : load * (1 - r.gear.lift), r.z, r.dx * r.v, r.dy * r.v); }
+      if (r.gear && far < 130) { const load = Math.min(1, r.v / rules.ploughs.pace); place.multiply(ray.makeRotationFromEuler(lean.set(...tremble(uni.uT.value + r.draw, load)))); for (const jet of make.jets ?? []) throws.put(place, jet, jet.fume ? 0.5 + 0.5 * load : r.gear.flow, r.z, r.dx * r.v, r.dy * r.v); }
       if (lamps && far < 260) flashes.put(place, lamps);
       const slot = r.draw, shape = r.kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1);
       cars.setGeometryIdAt(slot, shapeAt[shape]).setMatrixAt(slot, place);

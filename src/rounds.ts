@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { beacons } from "./beacons";
 import type { Terrain } from "./city/terrain";
 import { lots, me, uni } from "./core";
-import { type Gear, geared, lever, still, tremble } from "./crawler.ts";
+import { type Gear, geared, type Landing, lever, still, throwTo, tremble } from "./crawler.ts";
 import { plume } from "./plume";
 import { along, roadway } from "./roads";
 import { longest, out, type Round, speed, worth } from "./sweeping";
@@ -13,11 +13,11 @@ import { garage, packed, type Vehicle, type Yard } from "./wheels";
 import rules from "./winter.json";
 
 interface Way { kind: number; ends: [number, number]; at: number[]; far: number[]; long: number; fits: boolean | null; done: number }
-interface Small extends Box { fleet: string; row: Round; kind: number; way: number; forth: boolean; s: number; face: number; wait: number; slot: number; paint: number; gear: Gear }
+interface Small extends Box { fleet: string; row: Round; kind: number; way: number; forth: boolean; s: number; face: number; wait: number; slot: number; paint: number; gear: Gear; aim: number; clear: boolean; looked: number }
 export interface Around { land: Terrain; deck: (x: number, y: number) => number | null; people: () => { x: number; y: number }[]; sweep: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
 const GRID = 64, LOOK = 1.5, TURN = 1.3, NEAR = 32, TRAIL = 36, { reach, first, apart, crossing } = rules.beat;
 export const rounds = async (scene: THREE.Scene, raw: number[][], streets: number[][], { land, deck, people, sweep }: Around) => {
-  const list = await fetch("/models/rides/small-2.json").then((r) => { if (!r.ok) throw new Error(`small.json ${r.status}`); return r.json() as Promise<Vehicle[]>; }), rows: Round[] = rules.rounds, most = rows.reduce((a, r) => a + r.most, 0), yard: Yard = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), list, most, true), flashes = beacons(scene, 8), throws = plume(scene);
+  const list = await fetch("/models/rides/small-3.json").then((r) => { if (!r.ok) throw new Error(`small.json ${r.status}`); return r.json() as Promise<Vehicle[]>; }), rows: Round[] = rules.rounds, most = rows.reduce((a, r) => a + r.most, 0), yard: Yard = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), list, most, true), flashes = beacons(scene, 8), throws = plume(scene);
   const chance = lots(Math.floor(Math.random() * 1e9) + 5), meets = new Map<number, number[]>(), near = new Map<string, Set<number>>(), out2: Small[] = [], place = new THREE.Matrix4(), ahead = new THREE.Vector3(), up = new THREE.Vector3(), left = new THREE.Vector3(), tone = new THREE.Vector4(), tilt = new THREE.Matrix4(), lean = new THREE.Euler();
   const ways: Way[] = raw.map(([kind, a, b, , ...at], k) => {
     const far = [0];
@@ -52,7 +52,7 @@ export const rounds = async (scene: THREE.Scene, raw: number[][], streets: numbe
     if (far < 7 || far > reach || out2.some((o) => Math.hypot(o.x - x, o.y - y) < apart)) return;
     const slot = yard.slots.pop();
     if (slot === undefined) return;
-    const one: Small = { fleet: row.id, row, kind, way, forth, s, x, y, z: height(x, y) ?? 0, dx, dy, face: Math.atan2(dy, dx), v: row.pace, wait: 0, slot, front, rear, wide, paint: packed(new THREE.Color(row.paints[Math.floor(chance() * row.paints.length)])), gear: { ...still(), lift: 0 } };
+    const one: Small = { fleet: row.id, row, kind, way, forth, s, x, y, z: height(x, y) ?? 0, dx, dy, face: Math.atan2(dy, dx), v: row.pace, wait: 0, slot, front, rear, wide, paint: packed(new THREE.Color(row.paints[Math.floor(chance() * row.paints.length)])), gear: { ...still(), lift: 0 }, aim: 0, clear: true, looked: -1 };
     out2.push(one);
     for (let d = Math.min(s, TRAIL); d > 0; d -= 1.6) { const [u, v, fx, fy] = along(w.at, w.far, forth ? s - d : w.long - s + d), sign = forth ? 1 : -1; sweep(one, u + fx * sign * row.reachOut, v + fy * sign * row.reachOut, fx * sign, fy * sign, row.blade, uni.uT.value - d / row.pace); }
   };
@@ -69,6 +69,10 @@ export const rounds = async (scene: THREE.Scene, raw: number[][], streets: numbe
     m.s = Math.max(0, m.s - w.long);
     m.way = to;
     m.forth = forth;
+  };
+  const landing = (m: Small, side: number): Landing => {
+    const ax = side ? -m.dy : m.dy, ay = side ? m.dx : -m.dx, x = m.x + m.dx * 1.5, y = m.y + m.dy * 1.5, spots = [1.4, 2.4, 3.4].map((d): [number, number] => [x + ax * d, y + ay * d]), hit = (p: { x: number; y: number }) => { const a = (p.x - x) * ax + (p.y - y) * ay, b = Math.abs((p.x - x) * m.dx + (p.y - y) * m.dy); return a > 0.6 && a < 4.8 && b < 1.6; };
+    return { shut: spots.some(([u, v]) => land.solid(u, v)), road: road(x + ax * 3.4, y + ay * 3.4, 0), people: people().some(hit) || (me.lift < 3 && hit(me)) };
   };
   const drive = (m: Small, dt: number): void => {
     let gx = 0, gy = 0;
@@ -89,7 +93,8 @@ export const rounds = async (scene: THREE.Scene, raw: number[][], streets: numbe
     m.wait = m.v < 0.1 ? m.wait + dt : 0;
     if (m.wait > m.row.patience) { m.s = Math.max(0, ways[m.way].long - m.s) + LOOK * 2 + 0.2; m.forth = !m.forth; m.wait = 0; if (m.s > ways[m.way].long) next(m); }
     const gauge = yard.list[m.kind].belts ?? 0, by = Math.max(-TURN * dt, Math.min(TURN * dt, turn)), works = m.v > 0.2 && Math.abs(turn) < 0.5;
-    m.gear = geared(m.gear, { ahead: m.v * dt, turn: by, gauge, works, dt });
+    if (yard.list[m.kind].jets?.some((j) => j.chute !== undefined) && uni.uT.value - m.looked > 0.4) { Object.assign(m, throwTo([landing(m, 0), landing(m, 1)], m.aim), { looked: uni.uT.value }); }
+    m.gear = geared(m.gear, { ahead: m.v * dt, turn: by, gauge, works, dt, aim: m.aim, clear: m.clear });
     m.face += by;
     m.dx = Math.cos(m.face); m.dy = Math.sin(m.face);
     m.x += m.dx * m.v * dt; m.y += m.dy * m.v * dt;
@@ -119,13 +124,13 @@ export const rounds = async (scene: THREE.Scene, raw: number[][], streets: numbe
         place.makeBasis(left, up, ahead).setPosition(m.x, m.z + 0.02, -m.y);
         const { gear, row } = m, { belts, jets = [], lamps } = yard.list[m.kind], load = Math.min(1, m.v / row.pace);
         if (far < NEAR && jets.some((j) => j.fume)) place.multiply(tilt.makeRotationFromEuler(lean.set(...tremble(uni.uT.value + m.slot, load))));
-        if (far < 70 && me.lift < 40) for (const jet of jets) throws.put(place, jet, jet.fume ? 0.55 + 0.45 * load : load * (1 - gear.lift), m.z, m.dx * m.v, m.dy * m.v);
+        if (far < 70 && me.lift < 40) for (const jet of jets) throws.put(place, jet, jet.fume ? 0.55 + 0.45 * load : gear.flow, m.z, m.dx * m.v, m.dy * m.v, gear.chute);
         if (lamps?.length && far < 200) flashes.put(place, lamps);
         yard.cars.setGeometryIdAt(m.slot, yard.shapeAt[m.kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1)]).setMatrixAt(m.slot, place);
         yard.shade.setGeometryIdAt(m.slot, yard.shadeAt[m.kind * 2 + 1]).setMatrixAt(m.slot, place);
         yard.cars.setVisibleAt(m.slot, true);
         yard.shade.setVisibleAt(m.slot, far < 90 && uni.uNight.value < 0.8);
-        yard.cars.setColorAt(m.slot, tone.set(m.paint, belts ? gear.left : (gear.left + gear.right) / 2, belts ? gear.right : gear.brush, lever(m.v < 0.2, gear.lift)) as unknown as THREE.Color);
+        yard.cars.setColorAt(m.slot, tone.set(m.paint, belts ? gear.left : (gear.left + gear.right) / 2, belts ? gear.right : gear.brush, lever(m.v < 0.2, gear.lift, gear.chute)) as unknown as THREE.Color);
       }
       flashes.end();
       throws.end();

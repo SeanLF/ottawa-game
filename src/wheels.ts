@@ -22,10 +22,11 @@ vec3 beltAt(float d, float reach, float r) {
   d -= run; return vec3(r + cos(d / r) * r, -reach - sin(d / r) * r, 3.14159265 - d / r);
 }
 void snowGear(float code, inout vec3 p, inout vec3 n, vec4 own) {
-  float belt = mod(code, 2.0) > 0.5 ? own.y : own.z, lift = floor(own.w / 10.0) * 0.01;
+  float belt = mod(code, 2.0) > 0.5 ? own.y : own.z, lift = floor(mod(own.w, 2000.0) / 10.0) * 0.01;
   if (code < 10.5) { vec3 was = beltAt(gear.y, gear.z, gear.w), now = beltAt(gear.y - belt, gear.z, gear.w), pin = vec3(0.0, was.x + 0.01, was.y + gear.x - code); float by = now.z - was.z; p = aboutX(p - pin, by) + vec3(0.0, now.x + 0.01, now.y + gear.x - code); n = aboutX(n, by); }
   else if (code < 12.5) { vec3 pin = vec3(0.0, gear.yz); p = aboutX(p - pin, belt / gear.w) + pin; n = aboutX(n, belt / gear.w); }
   else if (code < 13.5) { vec3 pin = vec3(0.0, gear.zw); p = aboutY(aboutX(aboutY(p - pin, -gear.y), own.z), gear.y) + pin; n = aboutY(aboutX(aboutY(n, -gear.y), own.z), gear.y); }
+  else if (code > 14.5) { float side = floor(own.w / 2000.0) * 0.0314159265; vec3 pin = vec3(0.0, 0.0, gear.w); p = aboutY(p - pin, side) + pin; n = aboutY(n, side); }
   else { vec3 pin = vec3(0.0, gear.zw); p = aboutX(p - pin, -gear.y * lift) + pin; n = aboutX(n, -gear.y * lift); }
 }
 void geared(inout vec3 p, inout vec3 n, vec4 own) {
