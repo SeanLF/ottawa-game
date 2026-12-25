@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { shared } from "./facade.glsl.js";
 import { nearby, uNear } from "./nearby";
-import { install, uGarden, uNight, uSeason } from "./season";
+import { install, uGarden, uLit, uNight, uSeason, uShut } from "./season";
 import { uRoads, uRoadsAt } from "./slush";
 
 install();
@@ -17,7 +17,7 @@ for (const k of ["x", "y", "look", "tilt", "lift", "dream", "indoors"] as const)
 export const still = ask.has("still");
 export const haze = new THREE.Color(0xd9e4ea);
 export const sunWay = new THREE.Vector3(0.52, 0.62, 0.58).normalize();
-export const uni = { uSeason, uGarden, uNight, uRoads, uRoadsAt, uT: { value: 0 }, uFloor: { value: 0 }, uWave: { value: new THREE.Vector4(me.x, me.y, me.dream ? 1e5 : 0, 1) }, uMe: { value: new THREE.Vector3() }, uClear: { value: new THREE.Vector4(0, 0, 0, 0) }, uNear, uStyles: { value: 1 }, uTimber: { value: new Float32Array(32) }, uDoors: { value: Array.from({ length: 8 }, () => new THREE.Vector4(1e6, 1e6, 0, 0)) } };
+export const uni = { uSeason, uGarden, uNight, uShut, uLit, uRoads, uRoadsAt, uT: { value: 0 }, uFloor: { value: 0 }, uWave: { value: new THREE.Vector4(me.x, me.y, me.dream ? 1e5 : 0, 1) }, uMe: { value: new THREE.Vector3() }, uClear: { value: new THREE.Vector4(0, 0, 0, 0) }, uNear, uStyles: { value: 1 }, uTimber: { value: new Float32Array(32) }, uDoors: { value: Array.from({ length: 8 }, () => new THREE.Vector4(1e6, 1e6, 0, 0)) } };
 export const patch = <M extends THREE.Material>(material: M, key: string, vertexHead: string, vertexBody: string, fragmentHead: string, edits: Record<string, string>, more: Record<string, THREE.IUniform> = {}): M => {
   material.customProgramCacheKey = () => key;
   material.onBeforeCompile = (s) => {
@@ -37,7 +37,15 @@ vDream = dreamAt(mid); vHow = how; vWho = who; vFoot = foot; float read1 = step(
 float hh = max(how.w, 0.0); hh = mix(hh, low(hh), sink) * grown(who.z); if (who.y > 1.5) hh = mix(max(how.w, 0.0) * grown(who.z), hh, read1) * vDream; transformed.y = position.y + hh + min(how.w, 0.0);
 vHow.w = hh + min(how.w, 0.0); vHow.z = mix(how.z, low(how.z), clamp(sink, 0.0, 1.0)); if (who.y > 1.5 && vDream < 0.02) transformed = vec3(0.0, -900.0, 0.0);`;
 export const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
-export const name = (i: number, j: number) => `${i},${j}`;
+const names = new Map<number, string>();
+/** The key of a block. Asked thousands of times a frame, so each is made once. */
+export const name = (i: number, j: number): string => {
+  const k = (i + 32768) * 65536 + j + 32768, had = names.get(k);
+  if (had !== undefined) return had;
+  const made = `${i},${j}`;
+  names.set(k, made);
+  return made;
+};
 export const blank = new THREE.DataTexture(new Uint8Array([60, 60, 60, 255]), 1, 1);
 blank.needsUpdate = true;
 const queue: [t: THREE.Texture, layers: number[], ok: () => void][] = [];

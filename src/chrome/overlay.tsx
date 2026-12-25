@@ -110,7 +110,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
         >
           <Renderer spec={statsSpec} registry={registry} />
           <Renderer spec={gameSpec} registry={registry} />
-          <small className="info absolute bottom-2.25 left-3.5 max-w-[calc(100%-246px)] text-[10.5px] leading-tight text-balance max-sm:max-w-[calc(100%-28px)] max-sm:text-[10px]">Heights: NRCan. Air photo: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA</small>
+          <small className="info absolute bottom-2.25 left-3.5 max-w-[calc(100%-246px)] text-[10.5px] leading-tight text-balance max-sm:max-w-[calc(100%-28px)] max-sm:text-[10px]">Heights: NRCan. Air photo: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA. Planes: adsb.lol, ODbL</small>
           <Loading />
           <Guide lesson={deeds.lesson} />
           <Where />

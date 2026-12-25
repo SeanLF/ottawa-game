@@ -9,6 +9,7 @@ import { chillOf, clad, coated, CUTS, FITTED, ILL, indoors, rowOf, type Wear, we
 import { MOST, packedLook } from "./people/gaze";
 import type { Rows } from "./people/motion";
 import { shadow } from "./people/shadow";
+import { sendRows } from "./rows";
 import { skies } from "./skies";
 import { world } from "./world";
 
@@ -135,7 +136,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     const look = looks[kind], ex = x - me.x, ey = y - me.y, far = Math.hypot(ex, ey);
     if (!look || (far > 6 && (ex * Math.cos(me.look) + ey * Math.sin(me.look)) / far < 0.25)) return;
     const [coat, accent, leather, pieces] = wear(kind, seed), on = helmet ? pieces & ~WORN.hat : pieces;
-    for (const m of [far + me.lift < NEAR ? look.near : look.far, far < 70 ? look.shade : null]) if (m && m.count < ROOM) { const { act: now, wear: own } = m.geometry.attributes; m.setMatrixAt(m.count, at4); now.setXYZW(m.count, act[0], act[1], act[2], act[3]); own.setXYZW(m.count, coat, accent, leather, packedLook(on, gazing) + ILL * Math.round(ill * 7)); m.count += 1; m.visible = true; m.instanceMatrix.needsUpdate = true; now.needsUpdate = true; own.needsUpdate = true; }
+    for (const m of [far + me.lift < NEAR ? look.near : look.far, far < 70 ? look.shade : null]) if (m && m.count < ROOM) { const { act: now, wear: own } = m.geometry.attributes; m.setMatrixAt(m.count, at4); now.setXYZW(m.count, act[0], act[1], act[2], act[3]); own.setXYZW(m.count, coat, accent, leather, packedLook(on, gazing) + ILL * Math.round(ill * 7)); m.count += 1; m.visible = true; sendRows(m.instanceMatrix, m.count); sendRows(now as THREE.BufferAttribute, m.count); sendRows(own as THREE.BufferAttribute, m.count); }
   };
   const palm = (kind: number, right: boolean, act: ArrayLike<number>, to: THREE.Vector3): THREE.Vector3 | null => {
     const { id, bones } = all[kind], poses = still.get(sort(id)), [bone, x, y, z] = moves.palms[id][right ? 1 : 0], f = uni.uT.value * act[2] + act[3], i = Math.floor(f), part = f - i;

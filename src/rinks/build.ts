@@ -47,7 +47,7 @@ const net = (h: Heap, at: (u: number, v: number, high: number) => Spot, u: numbe
 const heaped = (h: Heap, loop: Loop, ground: (x: number, y: number) => number, level: number, from: number, open: (s: number) => boolean, show: number) => {
   const { wide, high: [least, most] } = rules.heap, n = Math.round(loop.long), across = [0, 0.18, 0.42, 0.7, 1], shape = [0.1, 0.85, 1, 0.55, 0], P: THREE.Vector3[][] = [];
   for (let k = 0; k < n; k += 1) {
-    const s = k * loop.long / n, [x, y] = pointOn(loop, s), [nx, ny] = outward(loop, s), lump = 0.5 * hash(Math.floor(s / 3) + 0.5, loop.long) + 0.5 * hash(k, loop.mid[0]), rise = Math.max(0, level - ground(x + nx, y + ny)), tall = open(s) ? 0 : least + (most - least) * lump, sunk = tall || rise > 0.25 ? -0.12 : -0.4, w = wide * (0.8 + 0.4 * lump) + rise * 1.9;
+    const s = k * loop.long / n, [x, y] = pointOn(loop, s), [nx, ny] = outward(loop, s), lump = 0.5 * hash(Math.floor(s / 3) + 0.5, loop.long) + 0.5 * hash(k, loop.mid[0]), rise = Math.max(0, level - ground(x + nx, y + ny)), tall = open(s) ? 0 : least + (most - least) * lump, sunk = tall || rise > rules.bank ? -0.12 : -0.4, w = wide * (0.8 + 0.4 * lump) + rise * 1.9;
     P.push(across.map((a, q) => { const off = from + a * w, px = x + nx * off, py = y + ny * off; return new THREE.Vector3(px, ground(px, py) + shape[q] * tall + (sunk < -0.2 || a === 1 ? sunk : rise * (1 - a * a * (3 - 2 * a))), -py); }));
   }
   const o = h.at.length / 3, up = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), many = across.length;
@@ -77,7 +77,7 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
   if (hut) cabin(h, (a, o, z) => { const p = facing(loop, gate, level)(a, o + rules.hut.back, z); return [p[0], p[1], p[2] + Math.min(0, ground(...pointOn(loop, gate)) - level) + 0.1]; }, size, show);
   for (const [k, off] of (row.edge === "seat" ? [] : [-1, 1]).entries()) {
     const s = gate + off * (hut ? size[0] / 2 + 2.4 : rules.gap / 2 + 2.4), put = facing(loop, s, 0), [x, y] = put(0, 1.1, 0), z = ground(x, y), seated: Place = (a, o, high) => { const p = put(a, o + 1.1, 0); return [p[0], p[1], z + high]; };
-    if (k && rink.kind === "puddle") continue;
+    if (k && rink.kind === "puddle" || level - z > rules.bank) continue;
     bench(h, seated, show);
     for (const a of [-0.9, 0, 0.9]) { const [bx, by] = seated(a, 0, 0); posts.push({ x: bx, y: by, r: 0.3 }); }
     for (const a of [-0.6, 0.55]) { const p = seated(a, 0, 0); seats.push({ x: p[0], y: p[1], z: p[2], face: Math.atan2(...((q: number[]) => [-q[1], -q[0]] as const)(outward(loop, s))) }); }

@@ -26,7 +26,7 @@ export const lay = (d: Deck) => {
 };
 export const holds = (rings: Deck["rings"], x: number, y: number) => {
   let inside = false;
-  for (const r of rings) for (let k = 1; k < r.length; k += 1) { const [ax, ay] = r[k - 1], [bx, by] = r[k]; if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside; }
+  for (const r of rings) for (let k = 1; k < r.length; k += 1) { const a = r[k - 1], b = r[k]; if (a[1] > y !== b[1] > y && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; }
   return inside;
 };
 const level = ({ x: x0, y: y0, n, z }: Deck["grid"], x: number, y: number) => {

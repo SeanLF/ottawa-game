@@ -15,9 +15,10 @@ import { alarm, type Shy as Alarm } from "./rides/alarm";
 import { aside as dodge, type Rush } from "./rides/aside";
 import { drives, roadway, walks } from "./roads";
 import { skies } from "./skies";
+import { much, tick } from "./day";
 import { flow, layers, world as town } from "./world";
 
-interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; open?: boolean }
+interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; now?: number; open?: boolean }
 export interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[]; own: number; shy?: Shy }
 interface Part { habit: string; does: Member; shown: string; lead?: Person; mate?: Person; rolled: number; look: number; dog?: Dog; kid: boolean; nerves: Nerves; seen?: Alarm; plays: string; told?: Order; stood?: Person; track?: Track }
 export interface Order { act: string; since?: number; pace?: number; to?: [dx: number, dy: number]; from?: { x: number; y: number }; ill?: number; keep?: boolean; gone?: boolean; into?: boolean }
@@ -57,21 +58,26 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const stroll = (p: Person, rain: number): void => { const part = parts.get(p); p.pace = 1.15 * p.size; if (part) { part.does = { ...part.does, act: part.does.act === "leash-stand" ? "leash" : "walk" }; part.shown = part.plays = doing(part.does, part.does.carry, rain).act; } p.act = act(p.kind, part?.shown ?? "walk", 1.15); };
   const cast = (members: Member[], x: number, y: number): number[] => { const taken = new Set<number>(), ids = all.map((k) => k.id); for (const p of people) if (Math.hypot(p.x - x, p.y - y) < 22) taken.add(p.kind); return members.map((m) => { const kind = kindFor(m.as, ids, draw.grown, taken, chance()); taken.add(kind); return kind; }); };
   let most = 1, total = 0, looked = [1e9, 1e9];
+  const busy = (w: Way): number => { if (roofed) return flow("people"); const k = Math.floor(w.at.length / 4) * 2; return much("people", w.at[k], w.at[k + 1]); };
+  let share = 0, when = "";
   const count = () => {
-    if (Math.hypot(looked[0] - me.x, looked[1] - me.y) < 25) return;
+    if (Math.hypot(looked[0] - me.x, looked[1] - me.y) < 25 && when === tick()) return;
     looked = [me.x, me.y];
+    when = tick();
     const here = new Set<number>(), g = Math.ceil(REACH / GRID), i = Math.floor(me.x / GRID), j = Math.floor(me.y / GRID);
     for (let a = i - g; a <= i + g; a += 1) for (let b = j - g; b <= j + g; b += 1) for (const k of near.get(`${a},${b}`) ?? []) here.add(k);
-    most = 0.5;
+    most = 1e-3;
     total = 0;
-    for (const k of here) { const w = ways[k]; if (w.kind === 2 || (w.kind === 3 && !me.dream)) continue; most = Math.max(most, w.crowd); total += Math.min(w.long, REACH) * w.crowd / 100; }
+    let now = 0;
+    for (const k of here) { const w = ways[k]; if (w.kind === 2 || (w.kind === 3 && !me.dream)) continue; w.now = busy(w); const all = Math.min(w.long, REACH) * w.crowd / 100; most = Math.max(most, w.crowd * w.now); total += all; now += all * w.now; }
+    share = total ? now / total : 0;
   };
   const find = (close: boolean): Way | null => {
     for (let k = 0; k < 24; k += 1) {
       const a = chance() * Math.PI * 2, r = close ? 6 + chance() * REACH * 0.9 : REACH * (0.6 + chance() * 0.38), here = near.get(`${Math.floor((me.x + Math.cos(a) * r) / GRID)},${Math.floor((me.y + Math.sin(a) * r) / GRID)}`);
       if (!here?.size) continue;
       const w = ways[[...here][Math.floor(chance() * here.size)]];
-      if (w.long > 1 && w.kind !== 2 && chance() < w.crowd / most && clear(w)) return w;
+      if (w.long > 1 && w.kind !== 2 && chance() < w.crowd * (w.now ?? 0) / most && clear(w)) return w;
     }
     return null;
   };
@@ -203,7 +209,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const step = (dt: number) => {
     count();
     if (dream !== me.dream) { dream = me.dream; filled = 0; looked = [1e9, 1e9]; }
-    const usual = Math.round(Math.min(me.dream ? 210 : 130, total * (me.dream ? 1.8 : 1)) * flow("people")), want = me.lift > 90 || !layers().people ? 0 : Math.max(usual, rule?.least ?? 0);
+    const usual = Math.round(Math.min(me.dream ? 210 : 130, total * (me.dream ? 1.8 : 1)) * share), want = me.lift > 90 || !layers().people ? 0 : Math.max(usual, rule?.least ?? 0);
     let left = people.length;
     const gone = new Set<Person>();
     for (let k = people.length - 1; k >= 0; k -= 1) { const p = people[k], far = Math.hypot(p.x - me.x, p.y - me.y), told = parts.get(p)?.told; if (told?.gone && (told.into || far > 6)) { gone.add(p); left -= 1; continue; } if (told?.keep && far < REACH * 1.12) continue; if (!parts.get(p)?.lead && (far > REACH * 1.12 || (left > want * 1.15 && (far > 45 || !want)) || (!me.dream && ways[p.way].kind === 3))) { gone.add(p); left -= 1; } }
@@ -265,6 +271,8 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     }
     for (const d of strays) roam(d, dt);
   };
-  return { step, people, parts, dogs: pets, child, spared, learn: draw.learn, rule: (to: Rule | null): void => { rule = to; } };
+  /** Nobody is drawn until the next step; where they are is kept. */
+  const rest = (): void => { draw.begin(); goods?.begin(); pack?.begin(); };
+  return { step, rest, people, parts, dogs: pets, child, spared, learn: draw.learn, rule: (to: Rule | null): void => { rule = to; } };
 };
 export type Folk = Awaited<ReturnType<typeof folk>>;
