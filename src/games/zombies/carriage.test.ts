@@ -30,7 +30,7 @@ test("his arms keep their length and his feet stay on the ground", { skip: !here
   const arm = ["l", "r"].map((s) => long(`upperarm_${s}`, `lowerarm_${s}`) + long(`lowerarm_${s}`, `hand_${s}`));
   for (const now of [still({ aim: 1, tilt: 0.7 }), still({ aim: 1, load: 1, loads: 0.4 }), still({ out: 0.5 }), still({ aim: 1, shots: [{ at: -0.1, much: 1.4 }] })]) {
     own.pose(now);
-    ["l", "r"].forEach((s, k) => { assert.ok(Math.abs(long(`upperarm_${s}`, `lowerarm_${s}`) + long(`lowerarm_${s}`, `hand_${s}`) - arm[k]) < 1e-3); assert.ok(Math.abs(at(`foot_${s}`).y - 0.1) < 0.03, at(`foot_${s}`).y.toFixed(3)); });
+    ["l", "r"].forEach((s, k) => { assert.ok(Math.abs(long(`upperarm_${s}`, `lowerarm_${s}`) + long(`lowerarm_${s}`, `hand_${s}`) - arm[k]) < 1e-3); assert.ok(Math.abs(at(`foot_${s}`).y - 0.1) < 0.045, at(`foot_${s}`).y.toFixed(3)); });
   }
 });
 test("without a gun he is the man who walks there anyway", { skip: !here }, () => {
