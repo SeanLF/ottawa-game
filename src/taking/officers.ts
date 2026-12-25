@@ -1,17 +1,16 @@
-import type { Module } from "..";
-import { lights } from "../../chrome/lights";
-import { me, uni } from "../../core";
-import type { Order, Person } from "../../folk";
-import { headingTo } from "../../people/steer";
-import table from "../../people/wardrobe.json" with { type: "json" };
+import { lights } from "../chrome/lights";
+import { me, uni } from "../core";
+import type { Folk, Order, Person } from "../folk";
+import { headingTo } from "../people/steer";
+import table from "../people/wardrobe.json" with { type: "json" };
 import { apart, aside, type Chase, departs, duty, type Duty, type Force, type Gait, gait, gripped, missing, post, sees, type Spot, waitsRound } from "./chase.ts";
-import { whistle } from "./whistle.ts";
+import type { Site } from ".";
+import type { whistle } from "./whistle.ts";
 
 interface Beat { does: Duty; since: number; heading: number; sees: boolean; looks: number; rides: boolean; far: number; fell: number }
-type Stage = Parameters<Module["start"]>[0];
 const SUIT = "serge-2", LOOKS = 0.2, NEXT = 1.4, HALF = 0.7, THERE = 2.5, CALLS = 9, ROOM = 3.4, HOOVES = 1.5, BESIDE = 1.1, DAZED = 1.8, HERD = 3, RING = 4;
-export const officers = async (stage: Stage, rules: Chase, comes: readonly Force[]) => {
-  const crowd = stage.crowd(), sound = whistle(), who = await Promise.all(table.officers.map((body) => crowd.hire(body, SUIT))), horse = await crowd.beast("horse");
+export const officers = async (stage: Pick<Site, "free"> & { crowd: () => Folk }, rules: Chase, comes: readonly Force[], sound: ReturnType<typeof whistle>) => {
+  const crowd = stage.crowd(), who = await Promise.all(table.officers.map((body) => crowd.hire(body, SUIT))), horse = await crowd.beast("horse");
   await crowd.learn("officer-1");
   await crowd.learn("rider-1");
   const on = new Map<Person, Beat>(), home = new Map<Person, number>(), wall = (x: number, y: number): boolean => !stage.free(x, y);
@@ -85,10 +84,7 @@ export const officers = async (stage: Stage, rules: Chase, comes: readonly Force
     /** Pulled off his horse: he stands beside it for a moment and then runs on foot. */
     unhorse: (p: Person, to: Spot): void => { const b = on.get(p); if (!b) return; Object.assign(p, to); Object.assign(b, { rides: false, fell: uni.uT.value, does: "walks" }); hand = null; sound.shout(heard(p), false); },
     is: (p: Person): boolean => on.has(p) || home.has(p) || crowd.nameOf(p).endsWith(SUIT),
-    /** Whoever just lost his ride. */
-    shout: (p: Person): void => sound.shout(heard(p), crowd.nameOf(p).startsWith("Female")),
     /** They let him go. */
     leave: part,
-    stop: (): void => { for (const p of [...on].filter(([, b]) => b.rides).map(([p]) => p).concat([...home.keys()])) { const k = crowd.people.indexOf(p); if (k >= 0) crowd.people.splice(k, 1); } on.clear(); home.clear(); lights.now = []; sound.stop(); },
   };
 };

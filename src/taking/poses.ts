@@ -1,5 +1,5 @@
-import type { Body, Pose } from "../../people/pose.ts";
-import { ease, facing, flat, type Stance, stances, STILL } from "../../people/stance.ts";
+import type { Body, Pose } from "../people/pose.ts";
+import { ease, facing, flat, type Stance, stances, STILL } from "../people/stance.ts";
 
 export const ACTS = {
   hail: { frames: 36, fps: 16, speed: 0 },

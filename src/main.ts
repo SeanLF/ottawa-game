@@ -21,8 +21,7 @@ import { roofsUp } from "./design/roofs";
 import { faces } from "./faces";
 import { far } from "./far";
 import { folk } from "./folk";
-import { stands } from "./games/stands";
-import { games } from "./games";
+import { games, type Stage } from "./games";
 import { dry } from "./people/afoot";
 import { bushes } from "./people/bushes";
 import { furniture } from "./furniture";
@@ -70,6 +69,8 @@ import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
 import { stonework } from "./stone/stone";
 import { type Named, streetAt } from "./streets";
+import { taking } from "./taking";
+import { stands } from "./taking/around";
 import { traffic } from "./traffic";
 import { type Transit, transit } from "./transit";
 import { settle, stairs } from "./stairs";
@@ -149,8 +150,8 @@ mall = late("mall", (inDoors() ? Promise.resolve() : opened().then(() => wait(25
 const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
-const play = games({ crowd: () => crowd.now, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
-  view: { scene, camera, hit: (px, py) => hit(px, py), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } }, warm: async (things) => { for (const o of things) await renderer.compileAsync(o, camera, scene); } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn, stands: stands(() => stuff.now?.list), ground: (x, y) => land.height(x, y) ?? me.lift });
+const site: Stage = { crowd: () => crowd.now, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
+  view: { scene, camera, hit: (px, py) => hit(px, py), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } }, warm: async (things) => { for (const o of things) await renderer.compileAsync(o, camera, scene); } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn, stands: stands(() => stuff.now?.list), ground: (x, y) => land.height(x, y) ?? me.lift }, play = games(site), takes = taking(site);
 const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; await laid.catch(() => null); return doors.block(await raise(i, j, { scene, marks, kinds, books: put.books, at: (x, y) => blocks.get(`${x},${y}`), read: (lot) => homes.draws(lot) && !put.books.redone(lot.own) }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift, covered: () => curtain.phase !== "open" });
 
 const { hit, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land));
@@ -344,7 +345,7 @@ beat.start(renderer, (now) => {
   if (out) beyond.now?.step(curtain.phase === "open" ? dt : AT_ONCE, shown(), walker.trip(), doors.ready, doors.open());
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
-  if (out) { drawn.now?.step(calm); painted.now?.step(calm); groomed.now?.step(calm); canal.now?.(calm, uni.uT.value); rink.now?.(calm, uni.uT.value); } play.step(calm, out); if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); flights.now?.step(calm); }
+  if (out) { drawn.now?.step(calm); painted.now?.step(calm); groomed.now?.step(calm); canal.now?.(calm, uni.uT.value); rink.now?.(calm, uni.uT.value); } play.step(calm, out); takes.step(calm, out); if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); flights.now?.step(calm); }
   log.part("people");
   const rush = walker.rush(), longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;
   const clear = doors.step(raw, city.busy.keys(), grown, homes.state, rest);

@@ -1,4 +1,4 @@
-import { sounds, type Way } from "../sounds.ts";
+import { sounds, type Way } from "../games/sounds.ts";
 
 /** What is heard in a chase: the whistle with a pea in it, hooves on stone, and the shout of whoever lost his ride. */
 export const whistle = () => {
