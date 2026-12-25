@@ -6,6 +6,7 @@ export const WHAT = {
   honked: "he gives the signal of his ride; kind: the ride; much: how many metres it carries",
   jumped: "he hops or jumps",
   fell: "he falls into or down something; kind: canal, river, stairs, roof; much: metres",
+  landed: "he comes down under his parachute; kind: tower, roof, canal ice, hill lawn, ground; much: metres he fell",
   hurt: "he hits something too hard, or it hits him; kind: landing, crash, shot, struck; much: metres a second",
   hit: "his shot hits; kind: zombie, officer, person, horse, thing",
   swung: "he hits somebody with what he swings; kind: what he swings, officer, horse",
