@@ -25,6 +25,10 @@ class Supports(unittest.TestCase):
     def test_a_low_truss_gets_shorter_spans(self):
         self.assertLessEqual(np.diff(bridges.supports(self.s,np.full(len(self.s),7.))).max(),77.1)
     def test_a_bridge_without_steel_gets_none(self): self.assertEqual(bridges.supports(self.s,np.zeros(len(self.s))),[])
+class Whole(unittest.TestCase):
+    Q=lambda self,w,h: shapely.box(0,0,80,30).difference(shapely.box(10,10,10+w,10+h))
+    def test_a_gap_left_by_joining_two_outlines_is_closed(self): self.assertEqual(len(bridges.closed(self.Q(3.3,3.4)).interiors),0)
+    def test_the_long_opening_between_two_carriageways_stays(self): self.assertEqual(len(bridges.closed(self.Q(40,2)).interiors),1)
 class Rims(unittest.TestCase):
     Q=shapely.box(0,-10,60,10); V=np.array([[59.,0],[59,9],[30,0],[30,9],[1,0]])
     def test_a_street_comes_in_without_an_edge_and_the_sides_keep_theirs(self): self.assertEqual(bridges.rims(self.Q,self.V,[(60.,0.,1.,0.,7.,"secondary")]).round().tolist(),[10,1,10,1,1])
