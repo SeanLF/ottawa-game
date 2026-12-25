@@ -293,6 +293,8 @@ export const taking = (site: Site) => {
   };
   return {
     law,
+    /** Puts a car there that is his own; the one that he left somewhere comes along. */
+    his: (w: Omit<Parked, "kind" | "draw" | "z">): boolean => { const street = site.street(), z = site.ground(w.x, w.y); if (!street || z === null) return false; const k = left.findIndex((p) => p.model === w.model && p.paint === w.paint); if (k >= 0) street.unpark(left.splice(k, 1)[0]); const one = street.park({ ...w, z }); if (one) left.push(one); return one !== null; },
     step: (dt: number, out: boolean): void => {
       const crowd = site.crowd(), pose = site.pose(), own = taken.now, here = site.player();
       if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of, placed: () => law.placed() }); gun = armed(crowd, site.view, { ...law, drawn: pulled, frees }, (what) => {

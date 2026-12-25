@@ -8,6 +8,8 @@ import { MINE } from "../people/mine";
 import { once } from "../people/once";
 import { chillOf, clad, coated, CUTS, FITTED, olden, oldWear, rowOf, wearOf, WORN } from "../people/clothes";
 import { past } from "../past";
+import { kit } from "../shops/kit.ts";
+import { type Suit, suited } from "../shops/rules.ts";
 import { skies } from "../skies";
 import { world } from "../world";
 import { hold } from "./hold";
@@ -69,15 +71,16 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
   skinned.receiveShadow = shade.receiveShadow = true;
   skinned.frustumCulled = shade.frustumCulled = false;
   whole.add(skinned, shade);
-  let cold = -1, era = false, armed = false;
+  let cold = -1, era = false, armed = false, suit: Suit | null = null;
   const weather = (): void => {
-    const { month } = world.get(), now = chillOf(month, skies().snow);
-    if (now === cold && era === past()) return;
+    const { month } = world.get(), now = chillOf(month, skies().snow), bought = past() ? null : kit.suit();
+    if (now === cold && era === past() && bought === suit) return;
     cold = now;
+    suit = bought;
     era = past();
     const old = era ? olden(MINE.person, row, now) : null, was = era;
-    const put = (g: THREE.BufferGeometry): void => { if (now !== cold || was !== era) return; const [coat, accent, leather, on] = old ? oldWear(MINE.person, row, now, MINE.own) : wearOf(row, now, MINE.own); more.uCut.value = cutOf(old?.cut ?? row.cut); more.wear.value.set(coat, accent, leather, helmeted ? on & ~WORN.hat : on); skinned.geometry = shade.geometry = g; };
-    if (old || coated(row, now)) shape(`${MINE.person}-${old?.model ?? "coat-3"}`).then(put, (e: unknown) => { console.warn("no coat", String(e)); });
+    const put = (g: THREE.BufferGeometry): void => { if (now !== cold || was !== era || bought !== suit) return; const [coat, accent, leather, on] = old ? oldWear(MINE.person, row, now, MINE.own) : bought ? suited(wearOf(row, now, MINE.own), bought) : wearOf(row, now, MINE.own); more.uCut.value = cutOf(old?.cut ?? bought?.cut ?? row.cut); more.wear.value.set(coat, accent, leather, helmeted ? on & ~WORN.hat : on); skinned.geometry = shade.geometry = g; };
+    if (old || bought || coated(row, now)) shape(`${MINE.person}-${old?.model ?? "coat-3"}`).then(put, (e: unknown) => { console.warn("no coat", String(e)); });
     else put(summer);
   };
   /** Where a bone stands now, after `play`: takes a point of the resting body to its place in `whole`. */
