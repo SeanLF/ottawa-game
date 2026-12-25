@@ -40,6 +40,8 @@ import { groundMaterial } from "./look";
 import { shelter } from "./shelter";
 import { drops } from "./slope";
 import { pavingOf } from "../stone/stone";
+import { drives } from "../roads";
+import { type Lane, mains, sideOf } from "./shoulder";
 
 export interface Block {
   i: number; j: number; n: number; grain: number; kerb: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
@@ -66,6 +68,8 @@ const FINE = 255 / 32, COARSE = 255 / 16;
 /** Added to the kind of a house that src/houses or a model from src/parts draws in Today: its plain walls stand in Solarpunk only. core.ts knows the same number. */
 const DREAMT = 4;
 interface Ways { scene: THREE.Scene; read: (lot: Lot) => boolean; marks: { own: ReadonlySet<number>; today: ReadonlySet<number>; /** Buildings that carry no shop signs, such as churches. */ bare: ReadonlySet<number>; thin: (trees: Float32Array, sort: Float32Array) => [Float32Array, Float32Array] }; kinds: Record<string, number>; books: Buildings; /** The block that stands at a place now. */ at: (i: number, j: number) => Pick<Block, "air" | "haveAir"> | undefined }
+let mainWays: Lane[] | null = null;
+const mainRoads = async (): Promise<Lane[]> => { const all = mainWays ?? mains((await drives()).ways); mainWays = all; return all; };
 const bytes = (code: string) => Uint8Array.fromBase64(code);
 export const maskOf = async ({ pictures }: Pick<Block, "pictures">, which: "mask" | "drive"): Promise<Blob> => (await fetch(pictures[which])).blob();
 export const raise = async (i: number, j: number, { scene, marks, kinds, books, read, at: beside }: Ways, was?: Block): Promise<Block> => {
@@ -119,11 +123,11 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const ga: number[] = [], gi: number[] = [], tall = drops(G, n), shade = shelter(G, n, x0, y0, overhead(x0, y0, CELL));
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) ga.push(x0 + x * 2, G[y * n + x], -(y0 + y * 2));
   for (let y = 0; y < n - 1; y += 1) for (let x = 0; x < n - 1; x += 1) { const o = y * n + x; gi.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
-  const [maskMap, driveMap, paveMap] = await Promise.all([opaque(d.mask, false, { flip: false }), opaque(d.drive, false, { flip: false }), d.pave ? opaque(d.pave, false, { flip: false, red: true }) : null]), edge = { ...maskMap.image }, stone = paveMap && { pave: paveMap.image.data, drive: driveMap.image.data, kerb: plot.kerb }, laid = pavingOf(x0, y0, n, 2);
+  const [maskMap, driveMap, paveMap] = await Promise.all([opaque(d.mask, false, { flip: false }), opaque(d.drive, false, { flip: false }), d.pave ? opaque(d.pave, false, { flip: false, red: true }) : null]), edge = { ...maskMap.image }, stone = paveMap && { pave: paveMap.image.data, drive: driveMap.image.data, kerb: plot.kerb }, laid = pavingOf(x0, y0, n, 2), hard = sideOf(await mainRoads().catch(() => []), x0, y0, n, 2), curb = Array.from(hard);
   const hole = opening(i, j), fall = Array.from(tall), dark = Array.from(shade), whole = LEVELS[0], own = hole ? new THREE.BufferAttribute(new Uint16Array(cut(whole.array, n * n, hole)), 1) : null;
   const sides = Array.from(laid.side.side[0]), lanes4 = laid.side.side[1], zone = Array.from({ length: hole ? lanes4 : 0 }, (_, c) => Float32Array.from({ length: n * n }, (_, k) => sides[k * lanes4 + c]));
-  for (let k = 0; hole && k < hole.left.length; k += 2) { const x = hole.left[k], y = hole.left[k + 1]; ga.push(x0 + x, facet(G, n, x, y), -(y0 + y)); fall.push(facet(tall, n, x, y)); dark.push(facet(shade, n, x, y)); sides.push(...zone.map((z) => facet(z, n, x, y))); }
-  const land = mesh(ga, gi, { drop: [fall, 1], shade: [dark, 1], side: [sides, lanes4] }, groundMaterial(plot, maskMap, driveMap, paveMap, laid.uniforms), null, false);
+  for (let k = 0; hole && k < hole.left.length; k += 2) { const x = hole.left[k], y = hole.left[k + 1]; ga.push(x0 + x, facet(G, n, x, y), -(y0 + y)); fall.push(facet(tall, n, x, y)); dark.push(facet(shade, n, x, y)); curb.push(facet(hard, n, x, y)); sides.push(...zone.map((z) => facet(z, n, x, y))); }
+  const land = mesh(ga, gi, { drop: [fall, 1], shade: [dark, 1], side: [sides, lanes4], beside: [curb, 1] }, groundMaterial(plot, maskMap, driveMap, paveMap, laid.uniforms), null, false);
   if (hole) upright(land.geometry.getAttribute("normal"), n, hole.left);
   const sidesOf = hole ? lips(hole.left, x0, y0, (x, y) => facet(G, n, x - x0, y - y0), (x, y) => stairAt(x, y) ?? rampAt(x, y), lowAt) : [];
   if (sidesOf.length) {
