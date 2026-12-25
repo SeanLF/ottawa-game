@@ -60,6 +60,7 @@ const Field = () => {
   );
 };
 export const Tell = () => {
+  const map = useView("map"), wheel = useView("wheel"), sheet = useView("sheet"), /** Only the open city shows the pins of his notes. */ covered = map === "large" || wheel !== null || sheet !== "none";
   const { open, draft, sent } = useSyncExternalStore(tell.on, tell.get), rests = !open && draft.trim() !== "", city = useSyncExternalStore(live.on, live.get), { notes } = useSyncExternalStore(unsent.on, unsent.get);
   const wishes: [string, Told][] = [...Object.entries(city.wish).filter(([, w]) => w.state !== "seen"), ...notes.filter((n) => !Object.hasOwn(city.wish, n.id)).map((n): [string, Told] => [n.id, { text: n.value.text, answer: "", state: "kept" }])];
   return (
@@ -70,7 +71,7 @@ export const Tell = () => {
       </Tooltip>
       {createPortal(
         <div className="pointer-events-none fixed inset-0 overflow-hidden text-sm text-foreground select-none *:[div]:pointer-events-auto">
-          {wishes.map(([id, wish]) => <Dot key={id} id={id} wish={wish} />)}
+          <div hidden={covered}>{wishes.map(([id, wish]) => <Dot key={id} id={id} wish={wish} />)}</div>
           {open && <div ref={tell.mark(PIN)} className="invisible pointer-events-none! absolute top-0 left-0"><i className="absolute bottom-0 left-0 h-4 w-0.75 -translate-x-1/2 rounded-full bg-white shadow-raise" /><i className="absolute bottom-3.5 left-0 size-6 -translate-x-1/2 rounded-full border-3 border-white bg-[#ff9500] shadow-raise" /></div>}
           {sent && <div ref={tell.mark(SENT)} role="status" className="invisible pointer-events-none! absolute top-0 left-0"><span className="absolute bottom-4 left-0 -translate-x-1/2 rounded-full bg-popover px-3 py-1.5 text-xs font-semibold whitespace-nowrap shadow-raise">Sent</span></div>}
           {open && <Field />}

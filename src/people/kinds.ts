@@ -6,7 +6,7 @@ const share = z.number().min(0).max(1), clock = z.number().min(0).max(24), DAYS 
 export const table = z.strictObject({
   /** The outline of each place as x, y, x, y. */
   places: z.record(z.string(), z.array(z.number()).min(6).refine((r) => r.length % 2 === 0, "an outline is x, y, x, y")),
-  kinds: z.array(z.strictObject({ of: z.string(), at: z.array(z.string()).min(1), /** January to December, as a share of the best month. */ months: z.array(share).length(12).optional(), days: z.array(z.enum(DAYS)).min(1).optional(), /** From, to, and which share of the parties here they are then. */ hours: z.array(z.tuple([clock, clock, share])).min(1), /** They were there in the 1890s too. */ past: z.boolean().optional(), /** How many times the usual best hour of its paths the place draws in its best month because of them, as a campus does; without it the houses around decide. */ draws: z.number().min(0).max(5).optional() })),
+  kinds: z.array(z.strictObject({ of: z.string(), at: z.array(z.string()).min(1), /** January to December, as a share of the best month. */ months: z.array(share).length(12).optional(), days: z.array(z.enum(DAYS)).min(1).optional(), /** From, to, and which share of the parties here they are then. */ hours: z.array(z.tuple([clock, clock, share])).min(1), /** They were there in the 1890s too. */ past: z.boolean().optional(), /** How many times the usual best hour of its paths the place draws in its best month because of them, as a campus does; without it the houses around decide. */ draws: z.number().min(0).max(5).optional(), /** It never draws more than this, whatever the month: from 1 on every place has as many people as there may be, and the step of the crowd costs over a millisecond. */ most: share.optional() })),
 }).parse(raw);
 export interface When { month: number; hour: number; kind: (typeof DAYS)[number]; past: boolean }
 /** Whether a spot lies inside an outline. */
@@ -22,7 +22,7 @@ const shareOf = (k: Kind, x: number, y: number, { month, hour, kind, past }: Whe
   return !now || (past && !k.past) || (k.days && !k.days.includes(kind)) || !k.at.some((name) => within(table.places[name], x, y)) ? 0 : now[2] * (k.months?.[month - 1] ?? 1);
 };
 /** How many people come to this spot for what is there, whatever houses stand around. */
-export const drawsAt = (x: number, y: number, when: When): number => { let most = 0; for (const k of table.kinds) if (k.draws && shareOf(k, x, y, when)) most = Math.max(most, k.draws * (k.months?.[when.month - 1] ?? 1)); return most; };
+export const drawsAt = (x: number, y: number, when: When): number => { let most = 0; for (const k of table.kinds) if (k.draws && shareOf(k, x, y, when)) most = Math.max(most, Math.min(k.most ?? Infinity, k.draws * (k.months?.[when.month - 1] ?? 1))); return most; };
 /** Which kind the next party at this spot is, `undefined` for anybody. `luck` is from 0 to 1. */
 export const kindAt = (x: number, y: number, when: When, luck: number): string | undefined => {
   let left = luck;

@@ -8,6 +8,8 @@ export const clears = (gx: number, gy: number, at: { x: number; y: number }, by:
 /** At which share of his pace somebody goes whose companion is `lag` metres away: he waits for whoever is held up. */
 export const tarries = (lag: number): number => Math.max(0, Math.min(1, (WAITS_TO - lag) / (WAITS_TO - WAITS_FROM)));
 export interface Spot { x: number; y: number; face: number }
+/** The other place of somebody, when there is no room at his own: close behind the one he goes with, or still before him if he belongs there. */
+export const narrower = (side: number, back: number): [side: number, back: number] => [side * 0.15, back < -1 ? back : Math.abs(back) + 0.8];
 const CATCH = 5, SPINS = 3.4, /** How fast he may be shifted to the side he does not face. */ SIDLES = 0.4;
 export const beside = ({ x, y, face }: Spot, side: number, back: number): [x: number, y: number] => [x + Math.sin(face) * side - Math.cos(face) * back, y - Math.cos(face) * side - Math.sin(face) * back];
 export const keepUp = (me: Spot, lead: Spot & { pace: number }, side: number, back: number, dt: number, free: (x: number, y: number) => boolean): Spot => {

@@ -2,6 +2,7 @@ import { existsSync, statSync } from "node:fs";
 import { BufferAttribute, BufferGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { writer } from "../../glb.mjs";
+import { TILT } from "./press.ts";
 import { builder, DARK, KIND, p3, RUBBER, STEEL } from "./shapes.mjs";
 import { io } from "./source.mjs";
 
@@ -105,6 +106,12 @@ const BUILD = {
       b.add(new CylinderGeometry(0.034, 0.037, 0.02, b.fine ? 22 : 9), "#ffffff", { ...PAINT, m: b.at(s * (W + 0.008), -0.055, 0, 0, 0, s * -Math.PI / 2) });
       b.add(new CylinderGeometry(0.036, 0.033, 0.016, b.fine ? 22 : 9), DARK, { m: b.at(s * (W - 0.01), -0.055, 0, 0, 0, s * -Math.PI / 2) });
     }
+  },
+  mic: (b) => {
+    const on = (d) => p3(0, Math.sin(TILT) * d, Math.cos(TILT) * d), sides = b.fine ? 12 : 6;
+    b.tube([on(-0.075), on(0.095)], 0.0125, DARK, { sides });
+    b.tube([on(0.09), on(0.102)], 0.017, STEEL, { sides });
+    b.add(new SphereGeometry(0.031, b.fine ? 16 : 8, b.fine ? 12 : 6), "#ffffff", { ...PAINT, m: b.at(0, on(0.13).y, on(0.13).z) });
   },
   leash: (b) => { const many = b.fine ? 10 : 4; b.tube(Array.from({ length: many + 1 }, (_, k) => p3(0, -4 * (k / many) * (1 - k / many), k / many)), 0.006, "#ffffff", PAINT); },
   pram: (b) => {

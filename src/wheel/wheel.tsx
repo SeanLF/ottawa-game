@@ -5,7 +5,6 @@ import { Keys, Sf } from "../chrome/glyphs";
 import { Kbd } from "../chrome/ui/kbd";
 import { useView } from "../chrome/view";
 import { aboutOf, barred, lit, numberOf, pushed, slotsOf, wheel } from ".";
-import { sceneOf } from "../chrome/parts.tsx";
 import { pictureOf } from "./pictures.ts";
 import { pages, type Slot } from "./slots.ts";
 import { shortest } from "./swing.ts";
@@ -15,6 +14,13 @@ const HOLE = 116, BAND = 112, EDGE = 3, OUTWARD = 9, ACROSS = 2 * (HOLE + BAND +
 const wedge = (n: number, of: number, further = 0): string => {
   const inner = HOLE + EDGE, outer = HOLE + BAND - EDGE + further, at = (r: number, side: number): string => { const a = (n + side / 2) / of * 2 * Math.PI, gap = side * (EDGE + 3); return `${(r * Math.sin(a) - gap * Math.cos(a)).toFixed(1)} ${(-r * Math.cos(a) - gap * Math.sin(a)).toFixed(1)}`; };
   return `M${at(outer, -1)}A${outer} ${outer} 0 0 1 ${at(outer, 1)}L${at(inner, 1)}A${inner} ${inner} 0 0 0 ${at(inner, -1)}Z`;
+};
+const scenes = import.meta.glob<string>("./scenes/*.webp", { query: "?url", import: "default", eager: true }), sceneAt = (s: Slot): string | undefined => (s.set?.style ? scenes[`./scenes/${s.id}.webp`] : undefined);
+/** The box that a wedge fills, for the picture that is cut to it. */
+const boxOf = (n: number, of: number): { x: number; y: number; width: number; height: number } => {
+  const a = (n - 0.5) / of * 2 * Math.PI, b = (n + 0.5) / of * 2 * Math.PI, turns = [a, b, ...[0, 1, 2, 3, 4].map((q) => q * Math.PI / 2).filter((q) => q > a && q < b)], outer = HOLE + BAND + OUTWARD, all = turns.flatMap((q) => [HOLE, outer].map((far) => [far * Math.sin(q), -far * Math.cos(q)]));
+  const xs = all.map(([x]) => x), ys = all.map(([, y]) => y), x = Math.min(...xs), y = Math.min(...ys);
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 };
 let turned = 0;
 const Hub = ({ s, says }: { s: Slot | null; says: string }) => {
@@ -51,14 +57,16 @@ export const Wheel = () => {
         <svg viewBox={`${-ACROSS / 2} ${-ACROSS / 2} ${ACROSS} ${ACROSS}`} className="absolute inset-0 size-full overflow-visible" aria-hidden>
           <circle r={HOLE - 6} className="fill-[#0c0f12]/72" />
           {slots.map((one, n) => <path key={one.id} d={wedge(n, slots.length)} strokeWidth="6" strokeLinejoin="round" className={barred(one) ? "fill-[#0c0f12]/35 stroke-[#0c0f12]/35" : "fill-[#0c0f12]/72 stroke-[#0c0f12]/72"} />)}
+          <defs>{slots.map((one, n) => sceneAt(one) && <clipPath key={one.id} id={`cut-${one.id}`}><path d={wedge(n, slots.length)} /></clipPath>)}</defs>
           {swung.current?.page === now.page && s && <path d={wedge(0, slots.length, OUTWARD)} strokeWidth="6" strokeLinejoin="round" style={{ rotate: `${swung.current.angle}deg` }} className="swings fill-white stroke-white" />}
+          {slots.map((one, n) => { const scene = sceneAt(one); return scene && <image key={one.id} href={scene} {...boxOf(n, slots.length)} preserveAspectRatio="xMidYMid slice" clipPath={`url(#cut-${one.id})`} className={cn("transition-[filter] duration-180 ease-sheet", now.at !== null && n !== now.at && "brightness-60 saturate-75")} />; })}
         </svg>
         {slots.map((one, n) => {
-          const way = n / slots.length * 2 * Math.PI, number = numberOf(quick, one), at = n === now.at, scene = one.set?.style && sceneOf(one.id), picture = pictureOf(one.id), far = OUT + (at ? OUTWARD / 2 : 0), wants = barred(one) !== null;
+          const way = n / slots.length * 2 * Math.PI, number = numberOf(quick, one), at = n === now.at, scene = sceneAt(one), picture = pictureOf(one.id), far = OUT + (at ? OUTWARD / 2 : 0), wants = barred(one) !== null;
           return (
             <span key={one.id} role="menuitem" aria-label={one.says} aria-current={lit(one) || undefined} style={{ left: rem(ACROSS / 2 + far * Math.sin(way)), top: rem(ACROSS / 2 - far * Math.cos(way)) }}
-              className={cn("absolute grid -translate-1/2 place-items-center transition-[scale,left,top] duration-180 ease-sheet", big ? "size-22" : slots.length <= FULL * 1.5 ? "size-19" : "size-16", at && "scale-114 text-[#1d1d1f]")}>
-              {scene ? <img src={scene} alt="" draggable={false} className={cn("size-full rounded-2xl object-cover ring-2", at ? "ring-white" : "ring-white/25")} /> : picture ? <img src={picture} alt="" draggable={false} className={cn("size-full object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={one.symbol} className="size-9" />}
+              className={cn("absolute grid -translate-1/2 place-items-center transition-[scale,left,top] duration-180 ease-sheet", slots.length <= 6 ? "size-30" : big ? "size-24" : slots.length <= FULL * 1.5 ? "size-20" : "size-16", at && "scale-114 text-[#1d1d1f]")}>
+              {scene ? null : picture ? <img src={picture} alt="" draggable={false} className={cn("size-full object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={one.symbol} className="size-9" />}
               {lit(one) && <i className="absolute top-0 left-0 grid size-4.5 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-3" /></i>}
               {number > 0 && !pad && <small className={cn("absolute right-0 bottom-0 text-xs font-medium tabular-nums", at ? "text-[#56565b]" : "text-muted-foreground")}>{number}</small>}
             </span>
