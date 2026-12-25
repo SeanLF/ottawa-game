@@ -1,24 +1,15 @@
-import { z } from "zod";
 import { me } from "./core";
 import flows from "./flow.json";
-import rides from "./player/rides.json";
-import table from "./games/games.json";
+import { restored, shape, type State } from "./state";
 import { climate, monthOf, type Season } from "./calendar";
 
-const shown = z.object({ transit: z.boolean().default(true), cars: z.boolean(), bikes: z.boolean(), people: z.boolean() });
-export const shape = z.object({
-  style: z.enum(["today", "solarpunk"]).default("today"), now: z.boolean().default(false), month: z.number().min(1).max(12).multipleOf(1).default(7), hour: z.number().min(0).max(24).default(9.6),
-  layers: z.object({ today: shown, solarpunk: shown }).default({ today: { transit: true, cars: true, bikes: true, people: true }, solarpunk: { transit: true, cars: false, bikes: true, people: true } }),
-  camera: z.enum(["eyes", "shoulder", "photo"]).default("eyes"), ride: z.enum(Object.keys(rides) as (keyof typeof rides)[]).default("walk"),
-  game: z.enum(["none", ...(Object.keys(table) as (keyof typeof table)[])]).default("none"),
-});
-export type State = z.infer<typeof shape>;
+export { shape, type State };
 const KEY = "world", ears = new Set<(now: State, old: State) => void>(), url = new URLSearchParams(location.search);
 const saved = (): unknown => { try { const was = JSON.parse(localStorage.getItem(KEY) ?? "{}"); return "season" in was && !("month" in was) ? { ...was, month: monthOf[was.season as Season] } : was; } catch { return {}; } };
-const first = () => {
-  const base = shape.safeParse(url.has("still") ? {} : saved()), from = base.success ? base.data : shape.parse({}), asked = shape.partial().safeParse({ ...(url.has("hour") && { hour: Number(url.get("hour")) }), ...(url.has("season") && { month: monthOf[url.get("season") as Season] }), ...(url.has("month") && { month: Number(url.get("month")) }), ...(url.has("now") && { now: true }), ...(url.has("dream") && { style: url.get("dream") === "1" ? "solarpunk" : "today" }), ...(url.has("game") && { game: url.get("game") }) });
-  return asked.success ? { ...from, ...asked.data } : from;
-};
+const first = () => restored(url.has("still") ? {} : saved() as object, {
+  ...(url.has("hour") && { hour: Number(url.get("hour")) }), ...(url.has("season") && { month: monthOf[url.get("season") as Season] }), ...(url.has("month") && { month: Number(url.get("month")) }),
+  ...(url.has("now") && { now: true }), ...(url.has("dream") && { style: url.get("dream") === "1" ? "solarpunk" : "today" }), ...(url.has("game") && { game: url.get("game") }),
+});
 let state: State = first();
 export const world = {
   get: () => state,
