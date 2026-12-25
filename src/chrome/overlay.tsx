@@ -20,7 +20,7 @@ import { Card } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import { Wheel } from "../wheel/wheel";
-import { bind, see, type SheetName, store, useView } from "./view";
+import { bind, see, type SheetName, store, TABS, useView } from "./view";
 
 const first = makeSpec(false, "playstation", false), statsSpec = first("stats"), gameSpec = first("game");
 export interface Deeds { sheet: (name: SheetName) => void; tell: () => void; link: () => void; north: () => void; lesson: Lesson }
@@ -61,15 +61,16 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
   );
 };
 export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap; deeds: Deeds }) => {
-  const sun = useRef<HTMLButtonElement>(null), off = [useView("finding"), useView("map") === "large"].some(Boolean);
+  const sun = useRef<HTMLButtonElement>(null), away = TABS.some((one) => one === useView("sheet")), off = [useView("finding"), useView("map") === "large"].some(Boolean);
   return (
     <JSONUIProvider registry={registry} store={store}>
       <TooltipProvider delay={500}>
         <div
-          className="behind pointer-events-none fixed touch-pan-x touch-pan-y inset-safe text-sm text-foreground select-none *:pointer-events-auto [-webkit-tap-highlight-color:transparent]"
+          className="behind pointer-events-none fixed touch-pan-x touch-pan-y inset-safe text-sm text-foreground select-none *:pointer-events-auto [&>.contents>*]:pointer-events-auto [-webkit-tap-highlight-color:transparent]"
           onClick={(e) => { if (e.detail && document.activeElement instanceof HTMLButtonElement && e.currentTarget.contains(document.activeElement)) document.activeElement.blur(); }}
           onKeyDown={(e) => { if (/^(Space|Enter|Arrow\w+|Equal|Minus)$/.test(e.code)) e.stopPropagation(); }}
         >
+          <div className={cn("contents", away && "*:invisible")}>
           <Renderer spec={statsSpec} registry={registry} />
           <Renderer spec={gameSpec} registry={registry} />
           <small className="info absolute bottom-2.25 left-3.5 text-[0.6562rem] leading-tight max-sm:text-[0.625rem]"><span ref={bind("work")} /></small>
@@ -84,6 +85,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
             <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.sheet("things")}><Sf name="line.3.horizontal" /></Button></Tip><Sign action="menu" off={off} className="info *:size-6" /></div>
           </div>
           <Settings button={sun} close={() => deeds.sheet("none")} />
+          </div>
           <Wheel />
           <Toaster />
           <Menu deeds={deeds} />

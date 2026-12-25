@@ -206,8 +206,8 @@
   [data-open] #cover img { transform: none; transition: transform .9s var(--ease-sheet); }
   [data-open] #cover > :not(img) { opacity: 0; }
   @media (prefers-reduced-motion: reduce) { #cover img { transform: none; } [data-open] #cover { --hole: -45%; opacity: 0; transition: opacity .4s, visibility 0s .4s; } }
-  .behind > * { transition: opacity .3s var(--ease-sheet), visibility .3s; }
-  :root:not([data-open]) .behind > * { opacity: 0; visibility: hidden; }
+  .behind > *, .behind > .contents > * { transition: opacity .3s var(--ease-sheet), visibility .3s; }
+  :root:not([data-open]) .behind > *, :root:not([data-open]) .behind > .contents > * { opacity: 0; visibility: hidden; }
   .chart .maplibregl-canvas { opacity: 0; transition: opacity .3s var(--ease-sheet); }
   .chart[data-drawn] .maplibregl-canvas { opacity: 1; }
   #view:active, .chart .maplibregl-canvas-container:active { cursor: grabbing; }
