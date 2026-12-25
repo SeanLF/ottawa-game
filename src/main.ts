@@ -71,6 +71,7 @@ import { type Transit, transit } from "./transit";
 import { settle, stairs } from "./stairs";
 import type { Stair } from "./stairs/flight";
 import { waterside } from "./water/life";
+import { events } from "./events";
 import { barred, frozen, iceAt } from "./rinks/ice";
 import { inPool } from "./rinks/pools";
 import { rinks } from "./rinks";
@@ -132,6 +133,7 @@ const crowd = late("crowd", started().then(() => folk(life, { ...floor, at: (x: 
 const drawn = late("drawn", started().then(() => pause(1200)).then(() => chalk(scene, blocks, land)));
 const painted = late("painted", started().then(() => pause(900)).then(() => murals(scene, blocks, land.height)));
 const canal = late("canal", started().then(() => waterside(life, { snow: () => day.air().snow, month: () => world.get().month })));
+const feasts = late("events", started().then(() => events(life, props, land.height)));
 frozen.canal = (x, y) => land.at(x, y)?.wet?.(x, y) ?? null;
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
 const wheels = late("wheels", started().then(() => pause(500)).then(() => traffic(life, { ...floor, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()] })));
@@ -334,7 +336,7 @@ beat.start(renderer, (now) => {
   if (out) beyond.now?.step(curtain.phase === "open" ? dt : AT_ONCE, shown(), walker.trip(), doors.ready, doors.open());
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
-  if (out) { drawn.now?.step(calm); painted.now?.step(calm); groomed.now?.step(calm); canal.now?.(calm, uni.uT.value); rink.now?.(calm, uni.uT.value); } play.step(calm, out); if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); flights.now?.step(calm); }
+  if (out) { drawn.now?.step(calm); painted.now?.step(calm); groomed.now?.step(calm); canal.now?.(calm, uni.uT.value); if (curtain.phase === "open") feasts.now?.(uni.uT.value); rink.now?.(calm, uni.uT.value); } play.step(calm, out); if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); flights.now?.step(calm); }
   log.part("people");
   const rush = walker.rush(), longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;
   const clear = doors.step(raw, city.busy.keys(), grown, homes.state);

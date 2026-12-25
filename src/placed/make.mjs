@@ -7,9 +7,11 @@ import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier as S } from "meshopti
 import { BufferAttribute, BufferGeometry, Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { LOOKS } from "./looks.mjs";
-import { made } from "./made.mjs";
+import { shown } from "./events.mjs";
+import { made as built } from "./made.mjs";
 import { DRY, goods } from "./winter.mjs";
 
+const made = { ...built, ...shown };
 const [from, out, ...only] = process.argv.slice(2), models = JSON.parse(readFileSync(new URL("./models.json", import.meta.url), "utf8"));
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, S.ready]);
 mkdirSync(out, { recursive: true });

@@ -65,5 +65,14 @@
   "table_fire": { "parts": [["things/chair_muskoka_cedar", 0, 0, 1.2, 0], ["things/chair_muskoka_cedar", 1.12, 0, -0.6, 120], ["things/chair_muskoka_cedar", -1.12, 0, -0.6, -120]], "goods": "fire", "sizes": { "close": 6600, "near": 1600, "far": 200 }, "wide": 1.2, "hearth": [["fire", 0, 0.38, 0, 0.42]] },
   "table_rest": { "parts": [["things/table_muskoka"], ["things/chair_muskoka_cedar", 0, 0, 1.2, 0], ["things/chair_muskoka_cedar", 1.12, 0, -0.6, 120], ["things/chair_muskoka_cedar", -1.12, 0, -0.6, -120]], "goods": "rest", "sizes": { "close": 7600, "near": 1900, "far": 220 }, "wide": 1.2 },
   "bench_snow": { "parts": [["things/bench_rib"]], "goods": "seatSnow", "sizes": { "close": 7000, "near": 1300, "far": 260 }, "long": [1.9, 0.7] },
-  "pot_fir": { "goods": "potFir", "sizes": { "close": 0, "near": 0, "far": 0 }, "wide": 0.3 }
+  "pot_fir": { "goods": "potFir", "sizes": { "close": 0, "near": 0, "far": 0 }, "wide": 0.3 },
+  "lights_16": { "made": true, "sizes": { "close": 448, "near": 272, "far": 136 } },
+  "lights_17": { "made": true, "sizes": { "close": 464, "near": 280, "far": 144 } },
+  "lights_18": { "made": true, "sizes": { "close": 488, "near": 296, "far": 144 } },
+  "lights_19": { "made": true, "sizes": { "close": 504, "near": 312, "far": 152 } },
+  "lights_20": { "made": true, "sizes": { "close": 528, "near": 320, "far": 160 } },
+  "lit_gate": { "made": true, "sizes": { "close": 2500, "near": 1500, "far": 800 } },
+  "lit_star": { "made": true, "sizes": { "close": 134, "near": 134, "far": 134 }, "wide": 0.8 },
+  "lit_balls": { "made": true, "sizes": { "close": 8000, "near": 2500, "far": 420 }, "wide": 1.7 },
+  "lit_tree": { "made": true, "sizes": { "close": 3400, "near": 1500, "far": 470 }, "wide": 1.1 }
 }
