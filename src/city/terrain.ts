@@ -38,11 +38,13 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
   /** How high the house here stands over the ground, asked by somebody who is `up` over it: under an open house there is none. */
   const house = (x: number, y: number, up: number): number => {
     if (put.gone(x, y)) return 0;
+    const now = at(x, y), older = now?.older, k = older ? cell(now, x, y) : 0;
+    if (older && older.tops[k] !== now.tops[k]) return older.tops[k]; // the house of today is not there: its roof stopped him in the air
     const lid = past() ? null : overAt(x, y);
     if (lid !== null && below(lid, height(x, y), up)) return 0;
     const z = roofHeight(x, y), ground = z === null ? null : height(x, y);
     if (z !== null && ground !== null) { const high = Math.max(0, z - ground); return lid !== null || solid(x, y) || high < me.lift + 1 ? high : 0; }
-    const t = at(x, y), h = t ? (t.older ?? t).tops[cell(t, x, y)] : waits(x, y) ? 0 : put.house(x, y);
+    const h = now ? (older ?? now).tops[cell(now, x, y)] : waits(x, y) ? 0 : put.house(x, y);
     return me.dream && h > 13.2 ? 13.2 + (h - 13.2) * 0.2 + 1 : h;
   };
   /** The same with the towers of the neon city, which begin over the houses: whoever is under their foot has none over him. */
