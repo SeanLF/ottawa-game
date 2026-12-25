@@ -13,7 +13,8 @@ const send = (): void => {
   busy = true;
 };
 export const finding = {
-  ask: ({ text, x, y }: Ask): void => { next = { text, x, y }; send(); },
+  ask: ({ text, x, y, indoors }: Ask): void => { next = { text, x, y, indoors }; send(); },
+  warm: (): void => { if (!worker) finding.ask({ text: "", x: 0, y: 0 }); },
   get: (): Answer | null => answer,
   on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },
 };
