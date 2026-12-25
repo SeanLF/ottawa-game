@@ -1,0 +1,4106 @@
+{
+ "landmarks": [
+  {
+   "name": "Peace Tower",
+   "fr": "Tour de la Paix",
+   "osm": "way/128127767",
+   "kind": "parliament",
+   "style": "parliament-gothic",
+   "year": 1927,
+   "source": "https://en.wikipedia.org/wiki/Peace_Tower",
+   "floors": 0,
+   "eaves": 58,
+   "roof": "none",
+   "front": 150,
+   "line": "Bell tower of Parliament, raised after the 1916 fire. It holds 53 bells.",
+   "shape": "peace-tower",
+   "height": 92.2
+  },
+  {
+   "name": "Library of Parliament",
+   "fr": "Bibliothèque du Parlement",
+   "osm": "way/128127770",
+   "kind": "parliament",
+   "style": "parliament-gothic",
+   "year": 1876,
+   "source": "https://en.wikipedia.org/wiki/Library_of_Parliament",
+   "floors": 2,
+   "eaves": 13,
+   "roof": "none",
+   "front": 330,
+   "line": "The only part of the first Centre Block to survive the 1916 fire.",
+   "shape": "library",
+   "height": 58
+  },
+  {
+   "name": "Centre Block",
+   "fr": "Édifice du Centre",
+   "osm": "way/68588665",
+   "kind": "parliament",
+   "style": "parliament-gothic",
+   "year": 1927,
+   "source": "https://en.wikipedia.org/wiki/Centre_Block",
+   "floors": 5,
+   "eaves": 22,
+   "roof": "chateau",
+   "front": 150,
+   "line": "Home of the Commons and Senate, rebuilt after the fire of 1916.",
+   "view": true,
+   "rises": [
+    {
+     "box": [
+      -0.16,
+      0.16,
+      -0.9,
+      0.8
+     ],
+     "eaves": 26,
+     "roof": "chateau"
+    },
+    {
+     "box": [
+      -0.98,
+      -0.5,
+      0.2,
+      1
+     ],
+     "eaves": 24,
+     "roof": "chateau"
+    },
+    {
+     "box": [
+      0.5,
+      0.98,
+      0.2,
+      1
+     ],
+     "eaves": 24,
+     "roof": "chateau"
+    }
+   ],
+   "towers": [
+    {
+     "at": [
+      -0.9,
+      0.86
+     ],
+     "size": 9,
+     "eaves": 27,
+     "top": "pyramid",
+     "rise": 10
+    },
+    {
+     "at": [
+      0.9,
+      0.86
+     ],
+     "size": 9,
+     "eaves": 27,
+     "top": "pyramid",
+     "rise": 10
+    },
+    {
+     "at": [
+      -0.52,
+      0.86
+     ],
+     "size": 7,
+     "eaves": 27,
+     "top": "pyramid",
+     "rise": 9
+    },
+    {
+     "at": [
+      0.52,
+      0.86
+     ],
+     "size": 7,
+     "eaves": 27,
+     "top": "pyramid",
+     "rise": 9
+    },
+    {
+     "at": [
+      -0.9,
+      -0.7
+     ],
+     "size": 8,
+     "eaves": 26,
+     "top": "pyramid",
+     "rise": 9
+    },
+    {
+     "at": [
+      0.9,
+      -0.7
+     ],
+     "size": 8,
+     "eaves": 26,
+     "top": "pyramid",
+     "rise": 9
+    }
+   ]
+  },
+  {
+   "name": "East Block",
+   "fr": "Édifice de l’Est",
+   "osm": "relation/2187815",
+   "kind": "parliament",
+   "style": "parliament-gothic",
+   "year": 1866,
+   "source": "https://en.wikipedia.org/wiki/East_Block",
+   "floors": 3,
+   "eaves": 13,
+   "roof": "chateau",
+   "front": 240,
+   "line": "Its rooms still show how the first cabinets of Canada worked.",
+   "towers": [
+    {
+     "at": [
+      0.62,
+      0.72
+     ],
+     "size": 9.5,
+     "eaves": 28,
+     "top": "pyramid",
+     "rise": 19
+    },
+    {
+     "at": [
+      0,
+      0.84
+     ],
+     "size": 8,
+     "eaves": 18,
+     "top": "pyramid",
+     "rise": 9
+    },
+    {
+     "at": [
+      -0.8,
+      0.72
+     ],
+     "size": 7,
+     "eaves": 17,
+     "top": "pyramid",
+     "rise": 9
+    },
+    {
+     "at": [
+      0.86,
+      0.1
+     ],
+     "size": 7,
+     "eaves": 17,
+     "top": "pyramid",
+     "rise": 10
+    },
+    {
+     "at": [
+      0.7,
+      -0.8
+     ],
+     "size": 8,
+     "eaves": 18,
+     "top": "pyramid",
+     "rise": 10
+    }
+   ]
+  },
+  {
+   "name": "West Block",
+   "fr": "Édifice de l’Ouest",
+   "osm": "way/68588556",
+   "kind": "parliament",
+   "style": "parliament-gothic",
+   "year": 1865,
+   "source": "https://en.wikipedia.org/wiki/West_Block",
+   "floors": 3,
+   "eaves": 13,
+   "roof": "chateau",
+   "front": 150,
+   "line": "The Commons has met in its glass-roofed courtyard since 2019.",
+   "towers": [
+    {
+     "at": [
+      -0.9,
+      0.02
+     ],
+     "size": 10,
+     "eaves": 38,
+     "top": "pyramid",
+     "rise": 20
+    },
+    {
+     "at": [
+      -0.8,
+      0.86
+     ],
+     "size": 8,
+     "eaves": 18,
+     "top": "pyramid",
+     "rise": 10
+    },
+    {
+     "at": [
+      0.8,
+      0.86
+     ],
+     "size": 8,
+     "eaves": 19,
+     "top": "pyramid",
+     "rise": 12
+    },
+    {
+     "at": [
+      -0.7,
+      -0.9
+     ],
+     "size": 8,
+     "eaves": 22,
+     "top": "pyramid",
+     "rise": 12
+    },
+    {
+     "at": [
+      0,
+      0.9
+     ],
+     "size": 8,
+     "eaves": 18,
+     "top": "pyramid",
+     "rise": 10
+    }
+   ],
+   "rises": [
+    {
+     "box": [
+      -0.32,
+      0.6,
+      -0.05,
+      0.62
+     ],
+     "eaves": 16.5,
+     "roof": "glass"
+    }
+   ]
+  },
+  {
+   "name": "Confederation Building",
+   "fr": "Édifice de la Confédération",
+   "osm": "way/68588514",
+   "kind": "government",
+   "style": "federal-chateau",
+   "year": 1932,
+   "source": "https://en.wikipedia.org/wiki/Confederation_Building_(Ottawa)",
+   "floors": 8,
+   "eaves": 31,
+   "roof": "chateau",
+   "front": 150,
+   "line": "Members of Parliament have offices under its steep copper roofs.",
+   "towers": [
+    {
+     "at": [
+      0.72,
+      0.5
+     ],
+     "size": 16,
+     "eaves": 46,
+     "top": "chateau",
+     "rise": 22,
+     "sides": 8
+    },
+    {
+     "at": [
+      -0.92,
+      0.62
+     ],
+     "size": 8,
+     "eaves": 33,
+     "top": "cone",
+     "rise": 14,
+     "sides": 8
+    },
+    {
+     "at": [
+      0.94,
+      -0.9
+     ],
+     "size": 8,
+     "eaves": 33,
+     "top": "cone",
+     "rise": 14,
+     "sides": 8
+    }
+   ]
+  },
+  {
+   "name": "Justice Building",
+   "fr": "Édifice de la Justice",
+   "osm": "way/68588484",
+   "kind": "government",
+   "style": "federal-chateau",
+   "year": 1938,
+   "source": "https://en.wikipedia.org/wiki/Justice_Building",
+   "floors": 7,
+   "eaves": 26,
+   "roof": "chateau",
+   "front": 150,
+   "line": "Built for the Mounted Police, later home to the Department of Justice.",
+   "towers": [
+    {
+     "at": [
+      -0.8,
+      0.8
+     ],
+     "size": 12,
+     "eaves": 32,
+     "top": "chateau",
+     "rise": 16
+    },
+    {
+     "at": [
+      0.86,
+      0.7
+     ],
+     "size": 9,
+     "eaves": 30,
+     "top": "chateau",
+     "rise": 12
+    }
+   ]
+  },
+  {
+   "name": "Supreme Court of Canada",
+   "fr": "Cour suprême du Canada",
+   "osm": "relation/2894646",
+   "kind": "government",
+   "style": "federal-classical",
+   "year": 1941,
+   "source": "https://en.wikipedia.org/wiki/Supreme_Court_of_Canada_Building",
+   "floors": 4,
+   "eaves": 19,
+   "roof": "low",
+   "front": 150,
+   "line": "Designed by Ernest Cormier. Queen Elizabeth laid the cornerstone in 1939.",
+   "view": true,
+   "rises": [
+    {
+     "box": [
+      -0.52,
+      0.52,
+      0.25,
+      0.95
+     ],
+     "eaves": 22,
+     "roof": "chateau"
+    },
+    {
+     "box": [
+      -1,
+      -0.6,
+      0.35,
+      1
+     ],
+     "eaves": 19.5,
+     "roof": "chateau"
+    },
+    {
+     "box": [
+      0.6,
+      1,
+      0.35,
+      1
+     ],
+     "eaves": 19.5,
+     "roof": "chateau"
+    }
+   ],
+   "porticos": [
+    {
+     "at": [
+      -0.42,
+      0.42,
+      0.97
+     ],
+     "columns": 8,
+     "height": 16,
+     "pediment": false,
+     "square": true
+    }
+   ]
+  },
+  {
+   "name": "Château Laurier",
+   "osm": "way/68588409",
+   "kind": "hotel",
+   "style": "chateau",
+   "year": 1912,
+   "source": "https://en.wikipedia.org/wiki/Château_Laurier",
+   "floors": 7,
+   "eaves": 29,
+   "roof": "chateau",
+   "front": 150,
+   "line": "Railway hotel opened in June 1912 with the station across the street.",
+   "view": true,
+   "rises": [
+    {
+     "box": [
+      -0.95,
+      0.35,
+      0.05,
+      0.72
+     ],
+     "eaves": 37,
+     "roof": "chateau"
+    },
+    {
+     "box": [
+      0.2,
+      0.95,
+      -0.3,
+      0.35
+     ],
+     "eaves": 33,
+     "roof": "chateau"
+    },
+    {
+     "box": [
+      -0.95,
+      -0.55,
+      -0.9,
+      0.1
+     ],
+     "eaves": 31,
+     "roof": "chateau"
+    }
+   ],
+   "towers": [
+    {
+     "at": [
+      -0.72,
+      0.55
+     ],
+     "size": 13,
+     "eaves": 48,
+     "top": "cone",
+     "rise": 21,
+     "sides": 12
+    },
+    {
+     "at": [
+      0.3,
+      0.82
+     ],
+     "size": 12,
+     "eaves": 44,
+     "top": "chateau",
+     "rise": 20
+    },
+    {
+     "at": [
+      -0.18,
+      0.9
+     ],
+     "size": 9,
+     "eaves": 38,
+     "top": "cone",
+     "rise": 15,
+     "sides": 12
+    },
+    {
+     "at": [
+      0.8,
+      -0.2
+     ],
+     "size": 10,
+     "eaves": 38,
+     "top": "chateau",
+     "rise": 16
+    },
+    {
+     "at": [
+      0.7,
+      -0.9
+     ],
+     "size": 9,
+     "eaves": 34,
+     "top": "chateau",
+     "rise": 13
+    },
+    {
+     "at": [
+      -0.88,
+      -0.86
+     ],
+     "size": 8,
+     "eaves": 33,
+     "top": "cone",
+     "rise": 12,
+     "sides": 12
+    },
+    {
+     "at": [
+      -0.45,
+      0.3
+     ],
+     "size": 9,
+     "eaves": 45,
+     "top": "chateau",
+     "rise": 15
+    }
+   ]
+  },
+  {
+   "name": "Union Station",
+   "fr": "Gare Union",
+   "osm": "way/68588701",
+   "kind": "station",
+   "style": "beaux-arts",
+   "year": 1912,
+   "source": "https://en.wikipedia.org/wiki/Senate_of_Canada_Building",
+   "floors": 3,
+   "eaves": 19,
+   "roof": "flat",
+   "front": 24,
+   "line": "The last train left in 1966. The Senate sits here now.",
+   "view": true,
+   "rises": [
+    {
+     "box": [
+      -0.62,
+      0.55,
+      -0.6,
+      0.62
+     ],
+     "eaves": 26,
+     "roof": "low"
+    }
+   ],
+   "porticos": [
+    {
+     "at": [
+      -0.8,
+      0.55,
+      1
+     ],
+     "columns": 12,
+     "height": 15,
+     "pediment": false
+    },
+    {
+     "at": [
+      -0.8,
+      0.75,
+      0.9
+     ],
+     "columns": 5,
+     "height": 15,
+     "pediment": false,
+     "side": "right"
+    }
+   ]
+  },
+  {
+   "name": "Notre-Dame Cathedral Basilica",
+   "fr": "Basilique-cathédrale Notre-Dame",
+   "osm": "way/68588635",
+   "kind": "church",
+   "style": "tin-church",
+   "year": 1846,
+   "source": "https://en.wikipedia.org/wiki/Notre-Dame_Cathedral_Basilica_(Ottawa)",
+   "floors": 2,
+   "eaves": 17,
+   "roof": "nave",
+   "front": 240,
+   "line": "Its two tin spires shine over Lowertown. The main structure dates from 1846.",
+   "view": true,
+   "towers": [
+    {
+     "at": [
+      -0.52,
+      0.84
+     ],
+     "size": 8,
+     "eaves": 30,
+     "top": "tin-spire",
+     "rise": 26
+    },
+    {
+     "at": [
+      0.52,
+      0.84
+     ],
+     "size": 8,
+     "eaves": 30,
+     "top": "tin-spire",
+     "rise": 26
+    }
+   ]
+  },
+  {
+   "name": "National Gallery of Canada",
+   "fr": "Musée des beaux-arts du Canada",
+   "osm": "way/39036376",
+   "kind": "museum",
+   "style": "granite-gallery",
+   "year": 1988,
+   "source": "https://en.wikipedia.org/wiki/National_Gallery_of_Canada",
+   "floors": 3,
+   "eaves": 14,
+   "roof": "flat",
+   "front": 240,
+   "line": "Moshe Safdie’s glass hall answers the Library of Parliament across the water.",
+   "shape": "gallery",
+   "view": true,
+   "rises": [
+    {
+     "box": [
+      -0.95,
+      0.8,
+      0.1,
+      0.75
+     ],
+     "eaves": 17,
+     "roof": "flat"
+    },
+    {
+     "box": [
+      -0.1,
+      0.75,
+      -0.9,
+      -0.1
+     ],
+     "eaves": 16,
+     "roof": "flat"
+    }
+   ]
+  },
+  {
+   "name": "Maman",
+   "rings": [
+    [
+     129,
+     -513,
+     143,
+     -513,
+     143,
+     -499,
+     129,
+     -499
+    ]
+   ],
+   "kind": "museum",
+   "style": "monument",
+   "year": 2004,
+   "source": "https://en.wikipedia.org/wiki/Maman_(sculpture)",
+   "floors": 0,
+   "eaves": 9.3,
+   "roof": "none",
+   "front": 240,
+   "line": "Louise Bourgeois made this bronze spider for her mother, a weaver.",
+   "shape": "spider",
+   "height": 9.3
+  },
+  {
+   "name": "Canadian Museum of History",
+   "fr": "Musée canadien de l’histoire",
+   "osm": "way/68588595",
+   "kind": "museum",
+   "style": "cardinal-curves",
+   "year": 1989,
+   "source": "https://en.wikipedia.org/wiki/Canadian_Museum_of_History",
+   "floors": 4,
+   "eaves": 17,
+   "roof": "flat",
+   "front": 60,
+   "line": "Douglas Cardinal drew its curves. It opened here in 1989.",
+   "shape": "history-museum",
+   "view": true
+  },
+  {
+   "name": "Museum of History, curators’ wing",
+   "fr": "Musée canadien de l’histoire, pavillon du Bouclier",
+   "osm": "way/68588601",
+   "kind": "museum",
+   "style": "cardinal-curves",
+   "year": 1989,
+   "source": "https://en.wikipedia.org/wiki/Canadian_Museum_of_History",
+   "floors": 5,
+   "eaves": 20,
+   "roof": "flat",
+   "front": 60,
+   "line": "Collections and workshops, in the second of Cardinal’s two curved buildings.",
+   "shape": "strata"
+  },
+  {
+   "name": "National War Memorial",
+   "fr": "Monument commémoratif de guerre du Canada",
+   "osm": "way/948187547",
+   "kind": "military",
+   "style": "monument",
+   "year": 1939,
+   "source": "https://en.wikipedia.org/wiki/National_War_Memorial_(Canada)",
+   "floors": 0,
+   "eaves": 21,
+   "roof": "none",
+   "front": 150,
+   "line": "Twenty-two bronze figures pull a gun. The Russell House hotel stood here until 1928.",
+   "shape": "war-memorial",
+   "height": 21.3,
+   "view": true
+  },
+  {
+   "name": "Aberdeen Pavilion",
+   "fr": "Pavillon Aberdeen",
+   "osm": "way/68586146",
+   "kind": "market",
+   "style": "pavilion",
+   "year": 1898,
+   "source": "https://en.wikipedia.org/wiki/Aberdeen_Pavilion",
+   "floors": 1,
+   "eaves": 8,
+   "roof": "none",
+   "front": 60,
+   "line": "Exhibition hall that survived a council vote to demolish it in 1991.",
+   "shape": "aberdeen",
+   "height": 30,
+   "view": true,
+   "seen": "photo (Wikimedia, Aberdeen_Pavilion_2021.jpg)",
+   "wall": "photo"
+  },
+  {
+   "name": "Victoria Memorial Museum",
+   "fr": "Édifice commémoratif Victoria",
+   "osm": "way/222839600",
+   "kind": "museum",
+   "style": "tudor-gothic",
+   "year": 1912,
+   "source": "https://en.wikipedia.org/wiki/Canadian_Museum_of_Nature",
+   "floors": 4,
+   "eaves": 20,
+   "roof": "crenel",
+   "front": 330,
+   "line": "The castle of the Museum of Nature, with a glass lantern since 2010.",
+   "view": true,
+   "towers": [
+    {
+     "at": [
+      0,
+      0.8
+     ],
+     "size": 17,
+     "eaves": 24,
+     "top": "crenel",
+     "rise": 2
+    },
+    {
+     "at": [
+      0,
+      0.8
+     ],
+     "size": 14.5,
+     "eaves": 33,
+     "top": "lantern-glass",
+     "rise": 0
+    },
+    {
+     "at": [
+      -0.9,
+      0.72
+     ],
+     "size": 5,
+     "eaves": 24,
+     "top": "crenel",
+     "rise": 2,
+     "sides": 8
+    },
+    {
+     "at": [
+      0.9,
+      0.72
+     ],
+     "size": 5,
+     "eaves": 24,
+     "top": "crenel",
+     "rise": 2,
+     "sides": 8
+    },
+    {
+     "at": [
+      -0.9,
+      -0.72
+     ],
+     "size": 5,
+     "eaves": 24,
+     "top": "crenel",
+     "rise": 2,
+     "sides": 8
+    },
+    {
+     "at": [
+      0.9,
+      -0.72
+     ],
+     "size": 5,
+     "eaves": 24,
+     "top": "crenel",
+     "rise": 2,
+     "sides": 8
+    }
+   ],
+   "rises": [
+    {
+     "box": [
+      -1,
+      -0.64,
+      -1,
+      1
+     ],
+     "eaves": 23,
+     "roof": "crenel"
+    },
+    {
+     "box": [
+      0.64,
+      1,
+      -1,
+      1
+     ],
+     "eaves": 23,
+     "roof": "crenel"
+    }
+   ]
+  },
+  {
+   "name": "Rideau Hall",
+   "osm": "way/68586153",
+   "kind": "government",
+   "style": "stone-classical",
+   "year": 1838,
+   "source": "https://en.wikipedia.org/wiki/List_of_National_Historic_Sites_of_Canada_in_Ottawa",
+   "floors": 2,
+   "eaves": 9,
+   "roof": "low",
+   "front": 240,
+   "line": "Home of the governor general, grown from Thomas McKay’s villa.",
+   "view": true,
+   "rises": [
+    {
+     "box": [
+      -0.9,
+      -0.42,
+      0.3,
+      1
+     ],
+     "eaves": 13,
+     "roof": "low"
+    }
+   ],
+   "porticos": [
+    {
+     "at": [
+      -0.86,
+      -0.46,
+      1
+     ],
+     "columns": 6,
+     "height": 11,
+     "pediment": true,
+     "square": true
+    }
+   ],
+   "seen": "photo (Wikimedia, Ottawa - Rideau Hall.JPG): grey limestone",
+   "wall": "photo"
+  },
+  {
+   "name": "Royal Canadian Mint",
+   "fr": "Monnaie royale canadienne",
+   "osm": "way/68588512",
+   "kind": "industrial",
+   "style": "tudor-gothic",
+   "year": 1908,
+   "source": "https://en.wikipedia.org/wiki/Royal_Canadian_Mint",
+   "floors": 3,
+   "eaves": 12,
+   "roof": "crenel",
+   "front": 240,
+   "line": "A small stone castle that struck its first coins in 1908.",
+   "towers": [
+    {
+     "at": [
+      0,
+      0.86
+     ],
+     "size": 9,
+     "eaves": 17,
+     "top": "crenel",
+     "rise": 1.5
+    },
+    {
+     "at": [
+      -0.3,
+      0.86
+     ],
+     "size": 6,
+     "eaves": 16,
+     "top": "crenel",
+     "rise": 1.5,
+     "sides": 8
+    },
+    {
+     "at": [
+      0.9,
+      0.8
+     ],
+     "size": 8,
+     "eaves": 16,
+     "top": "crenel",
+     "rise": 1.5
+    },
+    {
+     "at": [
+      0.9,
+      -0.8
+     ],
+     "size": 7,
+     "eaves": 15,
+     "top": "crenel",
+     "rise": 1.5,
+     "sides": 8
+    }
+   ],
+   "wall": "photo",
+   "seen": "photo (Wikimedia, Royal Canadian Mint main façade.JPG): grey tan rough stone"
+  },
+  {
+   "name": "Connaught Building",
+   "fr": "Édifice Connaught",
+   "osm": "way/264388273",
+   "kind": "government",
+   "style": "tudor-gothic",
+   "year": 1915,
+   "source": "https://en.wikipedia.org/wiki/Connaught_Building",
+   "floors": 7,
+   "eaves": 28,
+   "roof": "crenel",
+   "front": 60,
+   "line": "David Ewart’s customs warehouse, begun in 1913 and slowed by war.",
+   "towers": [
+    {
+     "at": [
+      -0.13,
+      0.86
+     ],
+     "size": 5.5,
+     "eaves": 37,
+     "top": "crenel",
+     "rise": 1.8,
+     "sides": 8
+    },
+    {
+     "at": [
+      0.13,
+      0.86
+     ],
+     "size": 5.5,
+     "eaves": 37,
+     "top": "crenel",
+     "rise": 1.8,
+     "sides": 8
+    },
+    {
+     "at": [
+      0,
+      0.72
+     ],
+     "size": 12,
+     "eaves": 33,
+     "top": "crenel",
+     "rise": 1.5
+    },
+    {
+     "at": [
+      -0.95,
+      0.8
+     ],
+     "size": 5,
+     "eaves": 33,
+     "top": "crenel",
+     "rise": 1.6,
+     "sides": 8
+    },
+    {
+     "at": [
+      0.95,
+      0.8
+     ],
+     "size": 5,
+     "eaves": 33,
+     "top": "crenel",
+     "rise": 1.6,
+     "sides": 8
+    },
+    {
+     "at": [
+      -0.95,
+      -0.8
+     ],
+     "size": 5,
+     "eaves": 33,
+     "top": "crenel",
+     "rise": 1.6,
+     "sides": 8
+    },
+    {
+     "at": [
+      0.95,
+      -0.8
+     ],
+     "size": 5,
+     "eaves": 33,
+     "top": "crenel",
+     "rise": 1.6,
+     "sides": 8
+    }
+   ]
+  },
+  {
+   "name": "Office of the Prime Minister",
+   "fr": "Bureau du Premier ministre",
+   "osm": "way/40836246",
+   "kind": "government",
+   "style": "second-empire",
+   "year": 1889,
+   "source": "https://en.wikipedia.org/wiki/Office_of_the_Prime_Minister_and_Privy_Council",
+   "floors": 4,
+   "eaves": 18,
+   "roof": "mansard",
+   "front": 330,
+   "line": "The first federal office block beyond Parliament Hill, once the Langevin Block.",
+   "towers": [
+    {
+     "at": [
+      0,
+      0.62
+     ],
+     "size": 12,
+     "eaves": 20,
+     "top": "mansard",
+     "rise": 9
+    },
+    {
+     "at": [
+      -0.62,
+      0.7
+     ],
+     "size": 9,
+     "eaves": 19,
+     "top": "mansard",
+     "rise": 8
+    },
+    {
+     "at": [
+      0.9,
+      0.6
+     ],
+     "size": 10,
+     "eaves": 19,
+     "top": "mansard",
+     "rise": 8
+    },
+    {
+     "at": [
+      0.5,
+      0.7
+     ],
+     "size": 7,
+     "eaves": 19,
+     "top": "mansard",
+     "rise": 7
+    }
+   ],
+   "dress": {
+    "paint": [
+     "#ab8c5c"
+    ],
+    "trim": "#c4a97c",
+    "roof": "slate",
+    "tiles": [
+     "#50595b"
+    ]
+   },
+   "seen": "photo (Wikimedia, Langevin_Block_(2013)(cropped).jpg): tan sandstone, dark mansard",
+   "wall": "photo"
+  },
+  {
+   "name": "St Patrick’s Basilica",
+   "fr": "Basilique St. Patrick",
+   "osm": "way/313341879",
+   "kind": "church",
+   "style": "stone-church",
+   "year": 1875,
+   "source": "https://en.wikipedia.org/wiki/St_Patrick%27s_Basilica_(Ottawa)",
+   "floors": 2,
+   "eaves": 15,
+   "roof": "nave",
+   "front": 60,
+   "line": "Drawn by Augustus Laver and blessed in 1875, not quite complete.",
+   "view": true,
+   "towers": [
+    {
+     "at": [
+      0,
+      0.86
+     ],
+     "size": 9,
+     "eaves": 31,
+     "top": "tin-spire",
+     "rise": 28
+    }
+   ],
+   "seen": "photo (Wikimedia, St_Patrick_exterior_front.jpg): a dark lantern under the spire",
+   "dress": {
+    "paint": [
+     "#8a8985"
+    ]
+   },
+   "wall": "photo"
+  },
+  {
+   "name": "Commissariat, Bytown Museum",
+   "fr": "Commissariat, Musée Bytown",
+   "osm": "way/128142335",
+   "kind": "museum",
+   "style": "mill-stone",
+   "floors": 3,
+   "eaves": 9,
+   "roof": "gable",
+   "front": 240,
+   "line": "Ottawa’s oldest stone building, beside the locks it was built to serve."
+  },
+  {
+   "name": "Thompson-Perkins Mill",
+   "fr": "Moulin Thompson-Perkins",
+   "osm": "way/68588667",
+   "kind": "industrial",
+   "style": "mill-stone",
+   "year": 1842,
+   "source": "https://www.doorsopenontario.on.ca/ottawa/mill-street-brew-pub-ottawa",
+   "floors": 3,
+   "eaves": 10,
+   "roof": "gable",
+   "front": 240,
+   "line": "The oldest mill left in Ottawa. It brews and serves beer now.",
+   "wall": "guess"
+  },
+  {
+   "name": "Willson Carbide Mill",
+   "fr": "Usine de carbure Willson",
+   "osm": "way/87362895",
+   "kind": "industrial",
+   "style": "mill-stone",
+   "year": 1900,
+   "source": "https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=4634",
+   "floors": 4,
+   "eaves": 17,
+   "roof": "gable",
+   "front": 240,
+   "line": "Made calcium carbide, by a process that Thomas Willson invented.",
+   "towers": [
+    {
+     "at": [
+      -0.5,
+      -0.6
+     ],
+     "size": 4,
+     "eaves": 24,
+     "top": "flat",
+     "rise": 0
+    }
+   ],
+   "wall": "guess"
+  },
+  {
+   "name": "E.B. Eddy Digester Tower",
+   "fr": "Tour de lessivage E.B. Eddy",
+   "osm": "way/477371947",
+   "rings": [
+    [
+     -704.9,
+     -379.3,
+     -710.2,
+     -370.2,
+     -721.0,
+     -376.5,
+     -715.8,
+     -385.7
+    ]
+   ],
+   "kind": "industrial",
+   "style": "mill-stone",
+   "year": 1901,
+   "source": "https://www.heritageottawa.org/en/50years/34-eb-eddy-digester-tower",
+   "floors": 0,
+   "eaves": 18,
+   "roof": "tilt",
+   "front": 60,
+   "line": "Wood chips were cooked into pulp here. The bulldozers stopped just in time.",
+   "wall": "photo",
+   "seen": "photo (Wikimedia, E.B Eddy Digester Tower.JPG): grey stone, windows walled up, a roof with one slope",
+   "dress": {
+    "paint": [
+     "#989184"
+    ],
+    "trim": "#a59c8b"
+   }
+  },
+  {
+   "name": "Fleet Street Pumping Station",
+   "fr": "Station de pompage de la rue Fleet",
+   "osm": "way/167409976",
+   "kind": "industrial",
+   "style": "mill-stone",
+   "year": 1875,
+   "source": "https://en.wikipedia.org/wiki/Fleet_Street_Pumping_Station",
+   "floors": 2,
+   "eaves": 9,
+   "roof": "low",
+   "front": 60,
+   "line": "Pumps the city’s water with water power, as it did at first.",
+   "rises": [
+    {
+     "box": [
+      -0.1,
+      0.45,
+      -0.9,
+      0.95
+     ],
+     "eaves": 11,
+     "roof": "low"
+    }
+   ],
+   "seen": "photo (Wikimedia, Didn't_even_know_it_was_there!_(20564504320).jpg)",
+   "wall": "photo",
+   "dress": {
+    "look": "arches",
+    "paint": [
+     "#a7a5a0"
+    ],
+    "trim": "#b9b7b1"
+   }
+  },
+  {
+   "name": "National Arts Centre",
+   "fr": "Centre national des Arts",
+   "osm": "way/68588621",
+   "kind": "theatre",
+   "style": "concrete-brutal",
+   "year": 1969,
+   "source": "https://en.wikipedia.org/wiki/National_Arts_Centre",
+   "floors": 3,
+   "eaves": 12,
+   "roof": "flat",
+   "front": 240,
+   "line": "Its halls repeat a hexagon. Ottawa’s second city hall burned here in 1931.",
+   "view": true,
+   "towers": [
+    {
+     "at": [
+      -0.3,
+      0.72
+     ],
+     "size": 26,
+     "eaves": 25,
+     "top": "glass-hex",
+     "rise": 0,
+     "sides": 6
+    },
+    {
+     "at": [
+      0.35,
+      0.1
+     ],
+     "size": 46,
+     "eaves": 24,
+     "top": "flat",
+     "rise": 0,
+     "sides": 6
+    },
+    {
+     "at": [
+      -0.25,
+      -0.05
+     ],
+     "size": 36,
+     "eaves": 19,
+     "top": "flat",
+     "rise": 0,
+     "sides": 6
+    },
+    {
+     "at": [
+      0.55,
+      -0.55
+     ],
+     "size": 30,
+     "eaves": 17,
+     "top": "flat",
+     "rise": 0,
+     "sides": 6
+    }
+   ]
+  },
+  {
+   "name": "Ottawa Normal School",
+   "fr": "École normale d’Ottawa",
+   "osm": "way/68588510",
+   "kind": "school",
+   "style": "stone-gothic",
+   "year": 1875,
+   "source": "https://en.wikipedia.org/wiki/Ottawa_City_Hall",
+   "floors": 3,
+   "eaves": 12,
+   "roof": "hip",
+   "front": 240,
+   "line": "Trained teachers for a century. City Hall was wrapped around it.",
+   "towers": [
+    {
+     "at": [
+      0,
+      0.84
+     ],
+     "size": 8,
+     "eaves": 18,
+     "top": "pyramid",
+     "rise": 11
+    },
+    {
+     "at": [
+      -0.8,
+      0.84
+     ],
+     "size": 6,
+     "eaves": 13,
+     "top": "pyramid",
+     "rise": 8
+    },
+    {
+     "at": [
+      0.8,
+      0.84
+     ],
+     "size": 6,
+     "eaves": 13,
+     "top": "pyramid",
+     "rise": 8
+    }
+   ],
+   "dress": {
+    "paint": [
+     "#9c9684"
+    ],
+    "tiles": [
+     "#8b8f90"
+    ],
+    "roof": "slate"
+   },
+   "seen": "street photo (Mapillary, CC BY-SA): grey limestone, pale slate",
+   "wall": "photo"
+  },
+  {
+   "name": "Ottawa City Hall",
+   "fr": "Hôtel de ville d’Ottawa",
+   "osm": "way/68588664",
+   "kind": "government",
+   "style": "modern-stone",
+   "year": 1990,
+   "source": "https://en.wikipedia.org/wiki/Ottawa_City_Hall",
+   "floors": 4,
+   "eaves": 17,
+   "roof": "flat",
+   "front": 240,
+   "line": "Raymond Moriyama drew it for the old regional government.",
+   "rises": [
+    {
+     "box": [
+      -0.85,
+      -0.15,
+      -0.9,
+      0.1
+     ],
+     "eaves": 36,
+     "roof": "flat"
+    },
+    {
+     "box": [
+      0.42,
+      0.95,
+      -0.1,
+      0.95
+     ],
+     "eaves": 24,
+     "roof": "flat"
+    }
+   ],
+   "towers": [
+    {
+     "at": [
+      0.35,
+      0.45
+     ],
+     "size": 5,
+     "eaves": 46,
+     "top": "pyramid",
+     "rise": 6
+    }
+   ],
+   "seen": "photo (Wikimedia, Ottawa_City_Hall_Hotel_de_ville_d'Ottawa.jpg)",
+   "wall": "photo"
+  },
+  {
+   "name": "Laurier House",
+   "fr": "Maison Laurier",
+   "osm": "way/165790945",
+   "kind": "house",
+   "style": "brick-house",
+   "year": 1878,
+   "source": "https://en.wikipedia.org/wiki/Laurier_House",
+   "floors": 2,
+   "eaves": 9,
+   "roof": "mansard",
+   "front": 330,
+   "line": "Wilfrid Laurier lived here, then Mackenzie King, both prime ministers.",
+   "dress": {
+    "paint": [
+     "#b8975c"
+    ],
+    "trim": "#d8cdb0"
+   },
+   "seen": "photo (Wikimedia, Laurier_House_National_Historic_Site_2025.JPG): yellow brick, dark mansard",
+   "wall": "photo",
+   "porch": {
+    "path": [
+     [
+      1465.23,
+      789.29
+     ],
+     [
+      1459.18,
+      785.68
+     ],
+     [
+      1463.3,
+      778.04
+     ]
+    ],
+    "deep": 2.7,
+    "high": 3.7,
+    "tones": [
+     [
+      0.0284,
+      0.1144,
+      0.0666
+     ],
+     [
+      0.0467,
+      0.2051,
+      0.1195
+     ],
+     [
+      0.107,
+      0.3231,
+      0.2016
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Earnscliffe",
+   "osm": "way/68588404",
+   "kind": "house",
+   "style": "stone-house",
+   "year": 1857,
+   "source": "https://en.wikipedia.org/wiki/Earnscliffe",
+   "floors": 2,
+   "eaves": 7,
+   "roof": "hip",
+   "front": 150,
+   "line": "Once the home of John A. Macdonald, on the cliff over the river.",
+   "gables": true,
+   "dress": {
+    "paint": [
+     "#b7b5ad"
+    ],
+    "trim": "#e6e6e0",
+    "roof": "slate",
+    "tiles": [
+     "#4d5753"
+    ],
+    "dormers": 4.2
+   },
+   "seen": "photo (Wikimedia, Earnscliffe.JPG): pale grey stone, white trim, dark roof",
+   "wall": "photo"
+  },
+  {
+   "name": "National Library",
+   "fr": "Bibliothèque nationale",
+   "osm": "way/84609915",
+   "kind": "museum",
+   "style": "modern-stone",
+   "year": 1967,
+   "source": "https://en.wikipedia.org/wiki/Library_and_Archives_Canada",
+   "floors": 8,
+   "eaves": 33,
+   "roof": "flat",
+   "front": 330,
+   "line": "Opened on 20 June 1967. It holds the nation’s books and archives.",
+   "dress": {
+    "paint": [
+     "#d2d0c8"
+    ],
+    "trim": "#dddbd4"
+   },
+   "seen": "photo (Wikimedia, Library_and_Archives_Canada.JPG): very pale stone",
+   "wall": "photo"
+  },
+  {
+   "name": "Ādisōke",
+   "osm": "way/1271833261",
+   "rings": [
+    [
+     -852.3,
+     966.2,
+     -858.1,
+     980.4,
+     -864.6,
+     989.0,
+     -865.5,
+     998.1,
+     -894.0,
+     1065.9,
+     -886.2,
+     1069.6,
+     -886.4,
+     1071.1,
+     -857.8,
+     1084.8,
+     -841.9,
+     1067.4,
+     -836.9,
+     1057.5,
+     -834.3,
+     1056.2,
+     -822.2,
+     1034.9,
+     -816.9,
+     1017.8,
+     -809.6,
+     1011.4,
+     -807.6,
+     1003.8,
+     -804.7,
+     991.3,
+     -838.3,
+     972.1
+    ]
+   ],
+   "kind": "museum",
+   "style": "timber-glass",
+   "floors": 5,
+   "eaves": 24,
+   "roof": "low",
+   "front": 330,
+   "line": "One library for the city and the country. Our world is still building it.",
+   "wall": "guess"
+  },
+  {
+   "name": "Wabano Centre",
+   "fr": "Centre Wabano",
+   "osm": "way/315054343",
+   "rings": [
+    [
+     3109.9,
+     -1391.7,
+     3108.6,
+     -1394.2,
+     3109.6,
+     -1394.7,
+     3105.0,
+     -1403.2,
+     3115.6,
+     -1416.5,
+     3121.3,
+     -1411.8,
+     3132.9,
+     -1426.2,
+     3164.2,
+     -1403.9,
+     3163.2,
+     -1398.4,
+     3118.9,
+     -1375.3
+    ]
+   ],
+   "kind": "government",
+   "style": "cardinal-curves",
+   "year": 2013,
+   "source": "https://www.canada.ca/en/news/archive/2013/05/wabano-national-centre-excellence-ready-business.html",
+   "floors": 3,
+   "eaves": 12,
+   "roof": "flat",
+   "front": 150,
+   "line": "Aboriginal health centre with curving walls, opened on 9 May 2013.",
+   "shape": "strata",
+   "wall": "photo",
+   "seen": "photo (Wikimedia, Wabano Centre - Ottawa.jpg): tan stone in curves, blue-green glass",
+   "dress": {
+    "paint": [
+     "#c7b48c"
+    ],
+    "trim": "#d2c29d"
+   },
+   "wait": "a box of ribbons is not its real shape: curved stone and glass, by hand"
+  },
+  {
+   "name": "Canadian War Museum",
+   "fr": "Musée canadien de la guerre",
+   "osm": "way/103438401",
+   "kind": "museum",
+   "style": "bunker-green",
+   "year": 2005,
+   "source": "https://en.wikipedia.org/wiki/Canadian_War_Museum",
+   "floors": 2,
+   "eaves": 6,
+   "roof": "tilt",
+   "front": 150,
+   "line": "Rises from the grass by the river. The roof is a meadow.",
+   "shape": "war-museum",
+   "view": true
+  },
+  {
+   "name": "Main Dairy Barn",
+   "fr": "Grande étable laitière",
+   "osm": "way/68999461",
+   "kind": "industrial",
+   "style": "farm",
+   "year": 1914,
+   "source": "https://www.historicplaces.ca/en/rep-reg/place-lieu.aspx?id=3460",
+   "floors": 2,
+   "eaves": 6,
+   "roof": "barn",
+   "front": 150,
+   "line": "Rebuilt after a fire to match the first barn of the 1880s.",
+   "view": true,
+   "towers": [
+    {
+     "at": [
+      -0.85,
+      -0.4
+     ],
+     "size": 6,
+     "eaves": 14,
+     "top": "cone",
+     "rise": 4,
+     "sides": 12
+    },
+    {
+     "at": [
+      0,
+      -0.68
+     ],
+     "size": 4,
+     "eaves": 12.5,
+     "top": "pyramid",
+     "rise": 3
+    }
+   ]
+  },
+  {
+   "name": "Horse and Cattle Barn",
+   "fr": "Étable des chevaux et bovins",
+   "osm": "way/227872945",
+   "kind": "industrial",
+   "style": "farm",
+   "floors": 2,
+   "eaves": 5,
+   "roof": "barn",
+   "front": 150,
+   "line": "Part of the farm museum, with working animals in the middle of town."
+  },
+  {
+   "name": "Small Animal Barn",
+   "fr": "Étable des petits animaux",
+   "osm": "way/68999474",
+   "kind": "industrial",
+   "style": "farm",
+   "floors": 1,
+   "eaves": 4,
+   "roof": "barn",
+   "front": 150,
+   "line": "Sheep, goats and rabbits live here, a short ride from Parliament."
+  },
+  {
+   "name": "Friends of the Farm, Building 72",
+   "fr": "Amis de la Ferme, édifice 72",
+   "osm": "way/154814906",
+   "rings": [
+    [
+     -598.7,
+     3646.4,
+     -597.2,
+     3649.1,
+     -594.3,
+     3654.5,
+     -593.6,
+     3655.7,
+     -593.0,
+     3656.8,
+     -586.7,
+     3668.4,
+     -586.1,
+     3669.5,
+     -587.8,
+     3670.4,
+     -592.6,
+     3673.0,
+     -595.6,
+     3667.6,
+     -601.1,
+     3670.5,
+     -602.5,
+     3667.8,
+     -613.5,
+     3673.8,
+     -620.1,
+     3661.7,
+     -609.4,
+     3655.9,
+     -610.9,
+     3653.1
+    ]
+   ],
+   "kind": "house",
+   "style": "white-house",
+   "floors": 2,
+   "eaves": 6,
+   "roof": "hip",
+   "front": 60,
+   "line": "House in the Arboretum where volunteers look after the old gardens.",
+   "gables": true
+  },
+  {
+   "name": "Farm Horticulture Building",
+   "fr": "Édifice de l’horticulture de la Ferme",
+   "osm": "way/154815007",
+   "kind": "government",
+   "style": "brick-classical",
+   "floors": 2,
+   "eaves": 8,
+   "roof": "hip",
+   "front": 60,
+   "line": "Stands among the ornamental gardens of the Experimental Farm."
+  },
+  {
+   "name": "William Saunders Building",
+   "fr": "Édifice William-Saunders",
+   "osm": "way/68661188",
+   "kind": "government",
+   "style": "brick-classical",
+   "year": 1935,
+   "source": "https://en.wikipedia.org/wiki/Central_Experimental_Farm",
+   "floors": 3,
+   "eaves": 11,
+   "roof": "hip",
+   "front": 330,
+   "line": "Named for the first director of the Dominion’s experimental farms."
+  },
+  {
+   "name": "Dominion Observatory",
+   "fr": "Observatoire fédéral",
+   "osm": "way/491014703",
+   "kind": "museum",
+   "style": "observatory",
+   "year": 1905,
+   "source": "https://en.wikipedia.org/wiki/Dominion_Observatory",
+   "floors": 2,
+   "eaves": 10,
+   "roof": "low",
+   "front": 60,
+   "line": "Built from 1902 to 1905. A national historic site since 2025.",
+   "towers": [
+    {
+     "at": [
+      -0.6,
+      0.34
+     ],
+     "size": 11,
+     "eaves": 14,
+     "top": "dome",
+     "rise": 5.5,
+     "sides": 20
+    },
+    {
+     "at": [
+      0.55,
+      0.75
+     ],
+     "size": 6,
+     "eaves": 13,
+     "top": "pyramid",
+     "rise": 4,
+     "sides": 8
+    }
+   ],
+   "dress": {
+    "paint": [
+     "#9d6550"
+    ],
+    "trim": "#b58a72",
+    "tiles": [
+     "#6f9c86"
+    ]
+   },
+   "seen": "photo (Wikimedia, Dominion_Observatory_Ottawa_2022.jpg): red sandstone, a green copper dome",
+   "wall": "photo"
+  },
+  {
+   "name": "Cartier Square Drill Hall",
+   "fr": "Manège militaire de la place Cartier",
+   "osm": "way/68588589",
+   "kind": "military",
+   "style": "brick-works",
+   "year": 1879,
+   "source": "https://en.wikipedia.org/wiki/Cartier_Square_Drill_Hall",
+   "floors": 2,
+   "eaves": 9,
+   "roof": "gable",
+   "front": 331.5,
+   "line": "Home of the Governor General’s Foot Guards since 1879.",
+   "towers": [
+    {
+     "at": [
+      -0.92,
+      0.9
+     ],
+     "size": 7,
+     "eaves": 12.6,
+     "top": "mansard",
+     "rise": 3.4,
+     "mast": 9
+    },
+    {
+     "at": [
+      0.92,
+      0.9
+     ],
+     "size": 7,
+     "eaves": 12.6,
+     "top": "mansard",
+     "rise": 3.4,
+     "mast": 9
+    }
+   ],
+   "dress": {
+    "trim": "#c9ad83"
+   },
+   "seen": "photo (Wikimedia, Cartier_Square_Drill_Hall_in_2026.jpg): red brick, tan stone round the windows",
+   "wall": "photo",
+   "gables": [
+    {
+     "at": 0,
+     "wide": 6.2,
+     "from": 9,
+     "eaves": 15.3,
+     "rise": 2.5,
+     "shape": "round"
+    }
+   ]
+  },
+  {
+   "name": "Central Chambers",
+   "fr": "Édifice Central Chambers",
+   "osm": "way/264237280",
+   "kind": "government",
+   "style": "victorian-commercial",
+   "year": 1891,
+   "source": "https://en.wikipedia.org/wiki/List_of_National_Historic_Sites_of_Canada_in_Ottawa",
+   "floors": 6,
+   "eaves": 23,
+   "roof": "flat",
+   "front": 60,
+   "line": "Queen Anne offices with stacked bay windows over Confederation Square.",
+   "dress": {
+    "paint": [
+     "#8e4a38"
+    ],
+    "trim": "#7f8c99"
+   },
+   "seen": "street photo (Mapillary, CC BY-SA): red brick, blue-grey bay windows",
+   "wall": "photo"
+  },
+  {
+   "name": "Scottish Ontario Chambers",
+   "fr": "Édifice Scottish Ontario",
+   "osm": "way/264237279",
+   "kind": "government",
+   "style": "victorian-commercial",
+   "year": 1883,
+   "source": "https://en.wikipedia.org/wiki/Scottish_Ontario_Chambers",
+   "floors": 4,
+   "eaves": 17,
+   "roof": "flat",
+   "front": 330,
+   "line": "Brick offices at Sparks and Elgin, built in 1883.",
+   "seen": "photo (Wikimedia, Canadian_Pacific_Railway_Office_Sparks_Street_at_Elgin_Street_Ottawa.jpg)",
+   "wall": "photo"
+  },
+  {
+   "name": "Central Post Office",
+   "fr": "Bureau de poste central",
+   "osm": "way/40836247",
+   "kind": "government",
+   "style": "art-deco",
+   "year": 1939,
+   "source": "https://en.wikipedia.org/wiki/Central_Post_Office_(Ottawa)",
+   "floors": 6,
+   "eaves": 22,
+   "roof": "chateau",
+   "front": 60,
+   "line": "Replaced a Second Empire post office of 1876.",
+   "towers": [
+    {
+     "at": [
+      0.1,
+      0.2
+     ],
+     "size": 8,
+     "eaves": 28,
+     "top": "chateau",
+     "rise": 9
+    }
+   ],
+   "dress": {
+    "paint": [
+     "#b9a983"
+    ]
+   },
+   "seen": "photo (Wikimedia, 048_Central_Post_Office,_47-59_Sparks_Street_(Ottawa).jpg): tan stone, a steep copper roof",
+   "wall": "photo"
+  },
+  {
+   "name": "Wellington Building",
+   "fr": "Édifice Wellington",
+   "osm": "way/40836248",
+   "kind": "government",
+   "style": "beaux-arts",
+   "year": 1927,
+   "source": "https://en.wikipedia.org/wiki/Wellington_Building",
+   "floors": 7,
+   "eaves": 28,
+   "roof": "flat",
+   "front": 330,
+   "line": "Built for an insurance company. Parliament uses it now.",
+   "porticos": [
+    {
+     "at": [
+      -0.35,
+      0.35,
+      1
+     ],
+     "columns": 8,
+     "height": 11,
+     "pediment": false
+    }
+   ],
+   "seen": "photo (Wikimedia, -3458_-_180_Wellington_St._Wellington_Building_(5).jpg)",
+   "wall": "photo"
+  },
+  {
+   "name": "Bank of Canada",
+   "fr": "Banque du Canada",
+   "osm": "way/258418974",
+   "kind": "government",
+   "style": "federal-classical",
+   "year": 1938,
+   "source": "https://en.wikipedia.org/wiki/Bank_of_Canada_Building",
+   "floors": 5,
+   "eaves": 22,
+   "roof": "low",
+   "front": 330,
+   "line": "The granite block came first. Glass grew around it in the seventies.",
+   "dress": {
+    "paint": [
+     "#a3a5a3"
+    ],
+    "trim": "#b6b8b5"
+   },
+   "seen": "street photo (Mapillary, CC BY-SA): grey granite",
+   "wall": "photo"
+  },
+  {
+   "name": "Bank of Canada, glass towers",
+   "fr": "Banque du Canada, tours de verre",
+   "osm": "way/40836250",
+   "kind": "government",
+   "style": "glass-civic",
+   "year": 1979,
+   "source": "https://en.wikipedia.org/wiki/Bank_of_Canada_Building",
+   "floors": 12,
+   "eaves": 46,
+   "roof": "flat",
+   "front": 330,
+   "line": "Arthur Erickson’s glass towers and garden court replaced shops and the Regent Theatre.",
+   "seen": "photos (Wikimedia, Entrance (34149587394).jpg and four of the head office): silver blue mirror, green copper band at each floor",
+   "wall": "photo",
+   "dress": {
+    "look": "silver"
+   }
+  },
+  {
+   "name": "Sir John A. Macdonald Building",
+   "fr": "Édifice Sir-John-A.-Macdonald",
+   "osm": "way/55448967",
+   "kind": "government",
+   "style": "beaux-arts",
+   "year": 1930,
+   "source": "https://en.wikipedia.org/wiki/Sir_John_A._Macdonald_Building",
+   "floors": 3,
+   "eaves": 18,
+   "roof": "flat",
+   "front": 330,
+   "line": "A banking hall of 1930, now a room for state occasions.",
+   "porticos": [
+    {
+     "at": [
+      -0.8,
+      0.8,
+      1
+     ],
+     "columns": 4,
+     "height": 14,
+     "pediment": false
+    }
+   ],
+   "seen": "photo (Wikimedia, Wellington_BMO.JPG)",
+   "wall": "photo"
+  },
+  {
+   "name": "West Memorial Building",
+   "fr": "Édifice commémoratif de l’Ouest",
+   "osm": "relation/10142396",
+   "kind": "government",
+   "style": "federal-classical",
+   "year": 1955,
+   "source": "https://en.wikipedia.org/wiki/East_and_West_Memorial_Buildings",
+   "floors": 7,
+   "eaves": 25,
+   "roof": "low",
+   "front": 330,
+   "line": "One of two offices built to look after returning veterans.",
+   "dress": {
+    "paint": [
+     "#aaa69f"
+    ]
+   },
+   "seen": "photo (Wikimedia, West Memorial Building and East Memorial Building.jpg): pale grey stone, green copper caps",
+   "wall": "photo"
+  },
+  {
+   "name": "East Memorial Building",
+   "fr": "Édifice commémoratif de l’Est",
+   "osm": "way/40836251",
+   "kind": "government",
+   "style": "federal-classical",
+   "year": 1949,
+   "source": "https://en.wikipedia.org/wiki/East_and_West_Memorial_Buildings",
+   "floors": 7,
+   "eaves": 25,
+   "roof": "low",
+   "front": 330,
+   "line": "The first of the twin memorial buildings on Wellington Street.",
+   "seen": "photo (Wikimedia, Memorial_Buildings.jpg)",
+   "wall": "photo"
+  },
+  {
+   "name": "Christ Church Cathedral",
+   "fr": "Cathédrale Christ Church",
+   "osm": "way/264390493",
+   "kind": "church",
+   "style": "stone-church",
+   "year": 1873,
+   "source": "https://en.wikipedia.org/wiki/Christ_Church_Cathedral_(Ottawa)",
+   "floors": 2,
+   "eaves": 13,
+   "roof": "nave",
+   "front": 330,
+   "line": "Anglican cathedral on the bluff at the end of Sparks Street.",
+   "towers": [
+    {
+     "place": [
+      -893.9,
+      -290.8
+     ],
+     "size": 6.5,
+     "eaves": 21,
+     "rise": 18,
+     "top": "spire",
+     "roof": "copper"
+    }
+   ],
+   "seen": "photo (Wikimedia, Christ_Church_Cathedral_2025.JPG): tower with a green spire at the north end, chancel towards Queen Street",
+   "dress": {
+    "paint": [
+     "#82796a"
+    ]
+   },
+   "wall": "photo"
+  },
+  {
+   "name": "St Andrew’s Church",
+   "fr": "Église St. Andrew",
+   "osm": "way/68588638",
+   "kind": "church",
+   "style": "stone-church",
+   "year": 1874,
+   "source": "https://en.wikipedia.org/wiki/St._Andrew%27s_Presbyterian_Church_(Ottawa)",
+   "floors": 2,
+   "eaves": 12,
+   "roof": "nave",
+   "front": 330,
+   "line": "Presbyterians have worshipped on this corner since 1828.",
+   "towers": [
+    {
+     "at": [
+      -0.6,
+      0.72
+     ],
+     "size": 8,
+     "eaves": 24,
+     "top": "spire",
+     "rise": 22
+    }
+   ],
+   "dress": {
+    "paint": [
+     "#978b77"
+    ]
+   },
+   "seen": "photo (Wikimedia, St_AndrewsC_Ottawa.jpg): tan grey stone, a dark spire",
+   "wall": "photo"
+  },
+  {
+   "name": "St Alban’s Church",
+   "fr": "Église St. Alban",
+   "osm": "way/68665459",
+   "kind": "church",
+   "style": "stone-church",
+   "year": 1868,
+   "source": "https://en.wikipedia.org/wiki/St._Alban%27s_Anglican_Church_(Ottawa)",
+   "floors": 1,
+   "eaves": 8,
+   "roof": "nave",
+   "front": 240,
+   "line": "Designed by Thomas Fuller, who also drew the first Parliament.",
+   "dress": {
+    "paint": [
+     "#8b8d8c"
+    ]
+   },
+   "seen": "photo (Wikimedia, St_Albans_in_Ottawa.jpg): the colour of the stone",
+   "wall": "photo"
+  },
+  {
+   "name": "Sacré-Cœur Church",
+   "fr": "Église Sacré-Cœur",
+   "osm": "way/68665279",
+   "kind": "church",
+   "style": "modern-church",
+   "floors": 2,
+   "eaves": 12,
+   "roof": "low",
+   "front": 330,
+   "line": "French parish on the edge of the University of Ottawa.",
+   "towers": [],
+   "seen": "photo (Wikimedia, Sacre-Coeur (Ottawa) 2026.jpg): low tan brick hall, concrete bell frame; scan: nothing higher than 13 m",
+   "dress": {
+    "made": 1,
+    "paint": [
+     "#a98f6c"
+    ],
+    "trim": "#b8b1a2",
+    "roof": "flat"
+   },
+   "wall": "photo"
+  },
+  {
+   "name": "St Joseph’s Church",
+   "fr": "Église St. Joseph",
+   "osm": "way/68665520",
+   "kind": "church",
+   "style": "stone-church",
+   "floors": 2,
+   "eaves": 14,
+   "roof": "nave",
+   "front": 150,
+   "line": "English parish facing its French neighbour across Laurier Avenue.",
+   "towers": [
+    {
+     "at": [
+      -0.6,
+      0.88
+     ],
+     "size": 7.6,
+     "eaves": 27,
+     "top": "piers",
+     "rise": 5,
+     "roof": "copper"
+    }
+   ],
+   "dress": {
+    "made": 0,
+    "round": true,
+    "paint": [
+     "#8e897b"
+    ],
+    "trim": "#a9a491",
+    "roof": "slate",
+    "tiles": [
+     "#4c6656"
+    ]
+   },
+   "seen": "photo (Wikimedia, St Joseph's (Ottawa).JPG): grey limestone, green roof, a square tower with four copper points",
+   "wall": "photo"
+  },
+  {
+   "name": "Saint-François-d’Assise Church",
+   "fr": "Église Saint-François-d’Assise",
+   "osm": "way/68657520",
+   "kind": "church",
+   "style": "stone-church",
+   "year": 1913,
+   "source": "https://en.wikipedia.org/wiki/Hintonburg",
+   "floors": 2,
+   "eaves": 16,
+   "roof": "nave",
+   "front": 330,
+   "line": "Capuchins from France started this Hintonburg parish in 1890.",
+   "towers": [
+    {
+     "at": [
+      -0.5,
+      0.82
+     ],
+     "size": 8,
+     "eaves": 31,
+     "top": "spire",
+     "rise": 19
+    },
+    {
+     "at": [
+      0.5,
+      0.82
+     ],
+     "size": 8,
+     "eaves": 31,
+     "top": "spire",
+     "rise": 19
+    }
+   ],
+   "dress": {
+    "paint": [
+     "#8b8478"
+    ],
+    "trim": "#a59d8e"
+   },
+   "seen": "street photo (Mapillary, CC BY-SA): grey-brown stone, tin steeples; photo (Wikimedia, Parkdale_Ave_Ottawa.JPG)",
+   "wall": "photo"
+  },
+  {
+   "name": "Knox Church",
+   "fr": "Église Knox",
+   "osm": "way/68588519",
+   "kind": "church",
+   "style": "stone-church",
+   "year": 1932,
+   "source": "https://en.wikipedia.org/wiki/Knox_Presbyterian_Church_(Ottawa)",
+   "floors": 2,
+   "eaves": 13,
+   "roof": "nave",
+   "front": 240,
+   "line": "The third Knox. The second stood nearby until 1932.",
+   "towers": [
+    {
+     "at": [
+      -0.55,
+      0.66
+     ],
+     "size": 7.5,
+     "eaves": 24,
+     "top": "crenel",
+     "rise": 2
+    }
+   ],
+   "dress": {
+    "paint": [
+     "#8c8272"
+    ]
+   },
+   "seen": "photo (Wikimedia, Knoxpresbyterian.jpg): the colour of the stone",
+   "wall": "photo"
+  },
+  {
+   "name": "First Baptist Church",
+   "fr": "Première église baptiste",
+   "osm": "way/68588391",
+   "kind": "church",
+   "style": "stone-church",
+   "year": 1878,
+   "source": "https://en.wikipedia.org/wiki/First_Baptist_Church_(Ottawa)",
+   "floors": 2,
+   "eaves": 10,
+   "roof": "nave",
+   "front": 150,
+   "line": "James Mather’s stone church at Elgin and Laurier.",
+   "towers": [
+    {
+     "at": [
+      -0.12,
+      0.8
+     ],
+     "size": 6.5,
+     "eaves": 19,
+     "top": "spire",
+     "rise": 18,
+     "roof": "copper"
+    }
+   ],
+   "dress": {
+    "paint": [
+     "#98978f"
+    ]
+   },
+   "seen": "photo (Wikimedia, First_Baptist_Church,_Ottawa.jpg): grey stone, a green copper spire",
+   "wall": "photo"
+  },
+  {
+   "name": "Dominion-Chalmers",
+   "osm": "way/68588634",
+   "kind": "church",
+   "style": "romanesque-church",
+   "year": 1914,
+   "source": "https://en.wikipedia.org/wiki/Dominion-Chalmers_United_Church",
+   "floors": 2,
+   "eaves": 14,
+   "roof": "hip",
+   "front": 60,
+   "line": "A round-arched church where Carleton University now puts on concerts.",
+   "rises": [
+    {
+     "box": [
+      -0.5,
+      0.45,
+      -0.62,
+      0.5
+     ],
+     "eaves": 19,
+     "roof": "hip"
+    }
+   ],
+   "towers": [
+    {
+     "place": [
+      119.5,
+      -416.8
+     ],
+     "size": 7.5,
+     "eaves": 20.5,
+     "rise": 3.3,
+     "top": "dome",
+     "roof": "copper"
+    },
+    {
+     "at": [
+      0.72,
+      0.82
+     ],
+     "size": 5.5,
+     "eaves": 9.6,
+     "rise": 1.8,
+     "top": "hip",
+     "sides": 8,
+     "roof": "copper"
+    }
+   ],
+   "dress": {
+    "made": 0,
+    "paint": [
+     "#978469"
+    ],
+    "trim": "#c9b493",
+    "roof": "copper",
+    "tiles": [
+     "#6f9482"
+    ]
+   },
+   "seen": "photo (Wikimedia, Dominion_Chalmers_United_Church_Ottawa.jpg): tan sandstone, a tall square tower and a low eight-sided one",
+   "wall": "photo"
+  },
+  {
+   "name": "Saint Brigid’s",
+   "fr": "Sainte-Brigide",
+   "osm": "way/68588704",
+   "kind": "church",
+   "style": "romanesque-church",
+   "year": 1890,
+   "source": "https://en.wikipedia.org/wiki/Saint_Brigid%27s_Church_(Ottawa)",
+   "floors": 2,
+   "eaves": 14,
+   "roof": "nave",
+   "front": 330,
+   "line": "Built for Lowertown’s Irish parish, blessed in August 1890.",
+   "towers": [
+    {
+     "at": [
+      -0.62,
+      0.84
+     ],
+     "size": 7.5,
+     "eaves": 27,
+     "top": "tin-spire",
+     "rise": 14,
+     "roof": "tin"
+    },
+    {
+     "at": [
+      0.62,
+      0.84
+     ],
+     "size": 6.5,
+     "eaves": 21,
+     "top": "tin-spire",
+     "rise": 10,
+     "roof": "tin"
+    }
+   ],
+   "dress": {
+    "made": 0,
+    "paint": [
+     "#9b9b98"
+    ],
+    "trim": "#aeaeaa"
+   },
+   "seen": "photo (Wikimedia, St_Brigid's_Church_(Ottawa).JPG): grey limestone, silver lanterns and spires on both towers",
+   "wall": "photo"
+  },
+  {
+   "name": "MacKay Church",
+   "fr": "Église MacKay",
+   "osm": "way/58591642",
+   "kind": "church",
+   "style": "romanesque-church",
+   "year": 1910,
+   "source": "https://en.wikipedia.org/wiki/MacKay_United_Church",
+   "floors": 2,
+   "eaves": 11,
+   "roof": "nave",
+   "front": 240,
+   "line": "Named for Thomas McKay, who founded New Edinburgh.",
+   "towers": [
+    {
+     "place": [
+      1101.7,
+      2207.8
+     ],
+     "size": 6.5,
+     "eaves": 10.8,
+     "rise": 7.3,
+     "top": "pyramid"
+    }
+   ],
+   "dress": {
+    "made": 0,
+    "paint": [
+     "#8f908c"
+    ]
+   },
+   "seen": "photo (Wikimedia, MacKay_United_church_Ottawa.jpg): grey stone, a pointed roof on the tower",
+   "wall": "photo"
+  },
+  {
+   "name": "St Bartholomew’s Church",
+   "fr": "Église St. Bartholomew",
+   "osm": "way/68853675",
+   "kind": "church",
+   "style": "stone-church",
+   "year": 1868,
+   "source": "https://en.wikipedia.org/wiki/St._Bartholomew%27s_Anglican_Church_(Ottawa)",
+   "floors": 1,
+   "eaves": 7,
+   "roof": "nave",
+   "front": 240,
+   "line": "Small Anglican church beside the grounds of Rideau Hall.",
+   "dress": {
+    "paint": [
+     "#868581"
+    ]
+   },
+   "seen": "photo (Wikimedia, St_Bartholomew's_Anglican_Church_Ottawa.jpg): the colour of the stone",
+   "wall": "photo"
+  },
+  {
+   "name": "St Theresa’s Church",
+   "fr": "Église Ste-Thérèse",
+   "osm": "way/68588402",
+   "kind": "church",
+   "style": "romanesque-church",
+   "year": 1933,
+   "source": "https://en.wikipedia.org/wiki/St._Theresa%27s_Catholic_Church_(Ottawa)",
+   "floors": 2,
+   "eaves": 13,
+   "roof": "nave",
+   "front": 240,
+   "line": "Romanesque Revival parish church, finished in 1933.",
+   "towers": [
+    {
+     "at": [
+      -0.6,
+      0.84
+     ],
+     "size": 6.5,
+     "eaves": 24,
+     "top": "pyramid",
+     "rise": 6
+    }
+   ],
+   "dress": {
+    "paint": [
+     "#7c3b31"
+    ],
+    "roof": "copper",
+    "tiles": [
+     "#8bb39c"
+    ]
+   },
+   "seen": "photo (Wikimedia, St_Teresa's,_Ottawa.JPG): dark red brick, a copper roof",
+   "wall": "photo"
+  },
+  {
+   "name": "Blessed Sacrament Church",
+   "fr": "Église du Très-Saint-Sacrement",
+   "osm": "way/68661184",
+   "kind": "church",
+   "style": "stone-church",
+   "floors": 2,
+   "eaves": 14,
+   "roof": "nave",
+   "front": 240,
+   "line": "The Catholic parish church of the Glebe.",
+   "towers": [
+    {
+     "at": [
+      0.55,
+      0.86
+     ],
+     "size": 7,
+     "eaves": 26,
+     "top": "crenel",
+     "rise": 2
+    }
+   ],
+   "wall": "photo",
+   "seen": "photo (Wikimedia, Blessed Sacrament Church, Ottawa.JPG): warm grey stone, green copper roof",
+   "dress": {
+    "paint": [
+     "#a0978a"
+    ],
+    "trim": "#b5ac9e",
+    "roof": "copper",
+    "tiles": [
+     "#6f9484"
+    ]
+   }
+  },
+  {
+   "name": "Saint-François-de-Sales Church",
+   "fr": "Église Saint-François-de-Sales",
+   "osm": "way/68853669",
+   "kind": "church",
+   "style": "tin-church",
+   "floors": 2,
+   "eaves": 14,
+   "roof": "nave",
+   "front": 150,
+   "line": "Its spire marks where the Gatineau River meets the Ottawa.",
+   "towers": [
+    {
+     "at": [
+      0,
+      0.86
+     ],
+     "size": 8,
+     "eaves": 28,
+     "top": "tin-spire",
+     "rise": 25
+    }
+   ]
+  },
+  {
+   "name": "All Saints",
+   "fr": "Église All Saints",
+   "osm": "way/68665186",
+   "kind": "church",
+   "style": "stone-church",
+   "year": 1900,
+   "source": "https://en.wikipedia.org/wiki/List_of_designated_heritage_properties_in_Ottawa",
+   "floors": 2,
+   "eaves": 11,
+   "roof": "nave",
+   "front": 240,
+   "line": "A Sandy Hill church that neighbours bought to keep in use.",
+   "towers": [
+    {
+     "at": [
+      -0.75,
+      0.8
+     ],
+     "size": 7,
+     "eaves": 20,
+     "top": "crenel",
+     "rise": 1.8
+    }
+   ],
+   "wall": "guess"
+  },
+  {
+   "name": "St John the Baptist Shrine",
+   "fr": "Sanctuaire Saint-Jean-Baptiste",
+   "osm": "way/248137847",
+   "kind": "church",
+   "style": "modern-church",
+   "floors": 2,
+   "eaves": 11,
+   "roof": "flat",
+   "front": 240,
+   "line": "Ukrainian Catholic shrine, with green domes beside the Rideau.",
+   "towers": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "size": 13,
+     "eaves": 16,
+     "top": "onion",
+     "rise": 12,
+     "sides": 16
+    },
+    {
+     "at": [
+      -0.6,
+      -0.55
+     ],
+     "size": 6,
+     "eaves": 14,
+     "top": "onion",
+     "rise": 7,
+     "sides": 12
+    },
+    {
+     "at": [
+      -0.6,
+      0.55
+     ],
+     "size": 6,
+     "eaves": 14,
+     "top": "onion",
+     "rise": 7,
+     "sides": 12
+    },
+    {
+     "at": [
+      0.55,
+      -0.55
+     ],
+     "size": 6,
+     "eaves": 14,
+     "top": "onion",
+     "rise": 7,
+     "sides": 12
+    },
+    {
+     "at": [
+      0.55,
+      0.35
+     ],
+     "size": 6,
+     "eaves": 14,
+     "top": "onion",
+     "rise": 7,
+     "sides": 12
+    }
+   ]
+  },
+  {
+   "name": "Ottawa Mosque",
+   "fr": "Mosquée d’Ottawa",
+   "osm": "way/79880277",
+   "kind": "church",
+   "style": "modern-mosque",
+   "year": 1977,
+   "source": "https://en.wikipedia.org/wiki/Ottawa_Mosque",
+   "floors": 2,
+   "eaves": 9,
+   "roof": "flat",
+   "front": 60,
+   "line": "First prayers were held here in March 1975.",
+   "towers": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "size": 13,
+     "eaves": 10.5,
+     "top": "dome",
+     "rise": 7,
+     "sides": 24
+    },
+    {
+     "at": [
+      -0.8,
+      0.84
+     ],
+     "size": 3,
+     "eaves": 31,
+     "top": "cone",
+     "rise": 7,
+     "sides": 12
+    }
+   ]
+  },
+  {
+   "name": "Carleton County Gaol",
+   "fr": "Prison du comté de Carleton",
+   "osm": "way/46016942",
+   "kind": "government",
+   "style": "mill-stone",
+   "year": 1862,
+   "source": "https://en.wikipedia.org/wiki/Ottawa_Jail_Hostel",
+   "floors": 4,
+   "eaves": 16,
+   "roof": "hip",
+   "front": 60,
+   "line": "A jail, then a hostel where guests sleep in the cells.",
+   "seen": "photo (Wikimedia, Saintlo_Ottawa_Jail_Hostel_2025.JPG)",
+   "wall": "photo"
+  },
+  {
+   "name": "Arts Court",
+   "fr": "Cour des arts",
+   "osm": "way/68588388",
+   "kind": "theatre",
+   "style": "stone-classical",
+   "year": 1870,
+   "source": "https://en.wikipedia.org/wiki/Ottawa_Art_Gallery",
+   "floors": 3,
+   "eaves": 13,
+   "roof": "hip",
+   "front": 150,
+   "line": "The county courthouse until artists moved in.",
+   "seen": "street photo (rows.json of the houses): grey stone; photo (Wikimedia, Ottawa_Art_Gallery_-_Le_Germain_Hotel_-_02.jpg)",
+   "wall": "photo"
+  },
+  {
+   "name": "Lisgar Collegiate",
+   "osm": "way/68588412",
+   "kind": "school",
+   "style": "stone-gothic",
+   "year": 1874,
+   "source": "https://en.wikipedia.org/wiki/Lisgar_Collegiate_Institute",
+   "floors": 3,
+   "eaves": 14,
+   "roof": "mansard",
+   "front": 150,
+   "line": "Lord Dufferin laid the cornerstone. Classes have run here since 1874.",
+   "towers": [
+    {
+     "at": [
+      0.12,
+      0.8
+     ],
+     "size": 7,
+     "eaves": 24,
+     "top": "crenel",
+     "rise": 1
+    }
+   ],
+   "seen": "photo (Wikimedia, Lisgar Collegiate 2004.jpg): pale grey stone, a steep silver roof, a tower with battlements",
+   "wall": "photo",
+   "dress": {
+    "paint": [
+     "#a5a398"
+    ],
+    "trim": "#b9b6aa",
+    "roof": "slate",
+    "tiles": [
+     "#a3aaab"
+    ],
+    "dormers": 7
+   }
+  },
+  {
+   "name": "Glebe Collegiate",
+   "osm": "way/130297183",
+   "kind": "school",
+   "style": "brick-classical",
+   "year": 1923,
+   "source": "https://en.wikipedia.org/wiki/Glebe_Collegiate_Institute",
+   "floors": 4,
+   "eaves": 15,
+   "roof": "flat",
+   "front": 330,
+   "line": "Classes began in 1922, before the builders were done.",
+   "towers": [
+    {
+     "at": [
+      0,
+      0.96
+     ],
+     "size": 10,
+     "eaves": 17,
+     "top": "flat",
+     "rise": 0
+    }
+   ],
+   "porticos": [
+    {
+     "at": [
+      -0.16,
+      0.16,
+      1
+     ],
+     "columns": 4,
+     "height": 13,
+     "pediment": false
+    }
+   ],
+   "wall": "guess"
+  },
+  {
+   "name": "24 Sussex Drive",
+   "fr": "24, promenade Sussex",
+   "osm": "way/39675229",
+   "kind": "house",
+   "style": "stone-house",
+   "year": 1868,
+   "source": "https://en.wikipedia.org/wiki/24_Sussex_Drive",
+   "floors": 3,
+   "eaves": 8,
+   "roof": "hip",
+   "front": 150,
+   "line": "Official home of the prime minister, empty since 2015.",
+   "seen": "photo (Wikimedia, Residence_of_the_Prime_Minister_of_Canada.jpg)",
+   "wall": "photo"
+  },
+  {
+   "name": "Stornoway",
+   "osm": "way/117890075",
+   "kind": "house",
+   "style": "white-house",
+   "year": 1914,
+   "source": "https://en.wikipedia.org/wiki/Stornoway_(residence)",
+   "floors": 2,
+   "eaves": 7,
+   "roof": "hip",
+   "front": 240,
+   "line": "Home of the leader of the opposition since 1950."
+  },
+  {
+   "name": "ByWard Market Building",
+   "fr": "Édifice du marché By",
+   "osm": "way/128147952",
+   "kind": "market",
+   "style": "brick-works",
+   "year": 1927,
+   "source": "https://en.wikipedia.org/wiki/List_of_designated_heritage_properties_in_Ottawa",
+   "floors": 2,
+   "eaves": 8,
+   "roof": "gable",
+   "front": 60,
+   "line": "The market hall of 1927, in the middle of the stalls.",
+   "view": true,
+   "rises": [
+    {
+     "box": [
+      -0.12,
+      0.12,
+      -1,
+      1
+     ],
+     "eaves": 10,
+     "roof": "gable"
+    }
+   ]
+  },
+  {
+   "name": "Former Geological Survey",
+   "fr": "Ancienne Commission géologique",
+   "osm": "way/167637393",
+   "kind": "museum",
+   "style": "mill-stone",
+   "year": 1863,
+   "source": "https://en.wikipedia.org/wiki/Former_Geological_Survey_of_Canada_Building",
+   "floors": 4,
+   "eaves": 14,
+   "roof": "flat",
+   "front": 240,
+   "line": "Sussex Drive stone from 1863, first home of the national museum.",
+   "seen": "photo (Wikimedia, Former_Geological_Survey_of_Canada_Building.jpg)",
+   "wall": "photo"
+  },
+  {
+   "name": "Global Centre for Pluralism",
+   "fr": "Centre mondial du pluralisme",
+   "osm": "way/68588710",
+   "kind": "museum",
+   "style": "tudor-gothic",
+   "year": 1906,
+   "source": "https://en.wikipedia.org/wiki/Global_Centre_for_Pluralism",
+   "floors": 3,
+   "eaves": 13,
+   "roof": "crenel",
+   "front": 240,
+   "line": "The Dominion Archives, then the War Museum, now a centre for pluralism.",
+   "towers": [
+    {
+     "at": [
+      0.66,
+      0.8
+     ],
+     "size": 8,
+     "eaves": 17,
+     "top": "crenel",
+     "rise": 1.6
+    }
+   ],
+   "dress": {
+    "made": 0,
+    "paint": [
+     "#8f8775"
+    ],
+    "trim": "#b0a68f"
+   },
+   "seen": "photo (Wikimedia, 330_Sussex_Ottawa_Facade.JPG): grey brown rough stone",
+   "wall": "photo"
+  },
+  {
+   "name": "Booth House",
+   "fr": "Maison Booth",
+   "osm": "way/131639203",
+   "kind": "house",
+   "style": "brick-house",
+   "year": 1909,
+   "source": "https://en.wikipedia.org/wiki/Booth_House_(Ottawa)",
+   "floors": 3,
+   "eaves": 10,
+   "roof": "hip",
+   "front": 60,
+   "line": "Red brick house that lumber baron John R. Booth built for himself.",
+   "gables": true,
+   "towers": [
+    {
+     "at": [
+      0.62,
+      0.6
+     ],
+     "size": 5.4,
+     "eaves": 15,
+     "top": "crenel",
+     "rise": 1
+    }
+   ],
+   "dress": {
+    "paint": [
+     "#8b332c"
+    ],
+    "roof": "slate"
+   },
+   "seen": "photo (Wikimedia, Booth_House.JPG): red brick, pale stone below, a square tower with a copper crest",
+   "wall": "photo"
+  },
+  {
+   "name": "Billings Estate",
+   "fr": "Domaine Billings",
+   "osm": "way/238904302",
+   "kind": "house",
+   "style": "white-house",
+   "year": 1829,
+   "source": "https://en.wikipedia.org/wiki/List_of_National_Historic_Sites_of_Canada_in_Ottawa",
+   "floors": 2,
+   "eaves": 6,
+   "roof": "hip",
+   "front": 240,
+   "line": "Home of Braddish Billings, first settler of Gloucester Township."
+  },
+  {
+   "name": "Théâtre de l’Île",
+   "osm": "way/39613022",
+   "kind": "theatre",
+   "style": "mill-stone",
+   "year": 1886,
+   "source": "https://en.wikipedia.org/wiki/Théâtre_de_l%27Île",
+   "floors": 2,
+   "eaves": 8,
+   "roof": "hip",
+   "front": 150,
+   "line": "Hull’s water works, a theatre since the seventies.",
+   "seen": "photo (Wikimedia, Theatre_de_l'Ile.JPG)",
+   "wall": "photo"
+  },
+  {
+   "name": "Charron House",
+   "fr": "Maison Charron",
+   "osm": "way/139581491",
+   "kind": "house",
+   "style": "white-house",
+   "year": 1841,
+   "source": "https://www.pc.gc.ca/apps/dfhd/page_fhbro_eng.aspx?id=2540",
+   "floors": 1,
+   "eaves": 3.6,
+   "roof": "gable",
+   "front": 150,
+   "line": "Low stone house with a high gable roof, in Jacques-Cartier Park.",
+   "dress": {
+    "made": 3,
+    "paint": [
+     "#dcdbd6"
+    ],
+    "trim": "#4f8a74",
+    "tiles": [
+     "#6b5a50"
+    ]
+   },
+   "seen": "photo (Wikimedia, Maison Charron - 01.jpg): white walls, green shutters, brown shingles",
+   "wall": "photo"
+  },
+  {
+   "name": "John G. Diefenbaker Building",
+   "fr": "Édifice John-G.-Diefenbaker",
+   "osm": "way/768382129",
+   "kind": "government",
+   "style": "modern-stone",
+   "year": 1958,
+   "source": "https://en.wikipedia.org/wiki/John_G._Diefenbaker_Building",
+   "floors": 4,
+   "eaves": 15,
+   "roof": "flat",
+   "front": 330,
+   "line": "City Hall on Green Island, opened by Princess Margaret in 1958.",
+   "rises": [
+    {
+     "box": [
+      -0.1,
+      0.42,
+      0.35,
+      0.6
+     ],
+     "eaves": 27,
+     "roof": "flat"
+    }
+   ],
+   "dress": {
+    "look": "rows",
+    "paint": [
+     "#c3b8a2"
+    ]
+   },
+   "seen": "photo (Wikimedia, John_G._Diefenbaker_Building_2014_p3.jpg): pale concrete, many small square windows",
+   "wall": "photo"
+  },
+  {
+   "name": "Maplelawn",
+   "osm": "way/153031543",
+   "kind": "house",
+   "style": "stone-house",
+   "year": 1834,
+   "source": "https://en.wikipedia.org/wiki/Maplelawn",
+   "floors": 2,
+   "eaves": 7,
+   "roof": "hip",
+   "front": 150,
+   "line": "Farm estate of the Thomson family, with its walled garden."
+  },
+  {
+   "name": "Lord Elgin Hotel",
+   "fr": "Hôtel Lord Elgin",
+   "osm": "way/167410239",
+   "kind": "hotel",
+   "style": "chateau",
+   "year": 1941,
+   "source": "https://en.wikipedia.org/wiki/Lord_Elgin_Hotel",
+   "floors": 10,
+   "eaves": 34,
+   "roof": "chateau",
+   "front": 60,
+   "line": "Opened in July 1941, a smaller cousin of the Château Laurier.",
+   "rises": [
+    {
+     "box": [
+      -0.5,
+      0.5,
+      -1,
+      1
+     ],
+     "eaves": 37,
+     "roof": "chateau"
+    }
+   ]
+  },
+  {
+   "name": "Canada Aviation and Space Museum",
+   "fr": "Musée de l’aviation et de l’espace",
+   "osm": "way/68586489",
+   "kind": "museum",
+   "style": "hangar",
+   "floors": 1,
+   "eaves": 7,
+   "roof": "tilt",
+   "front": 240,
+   "line": "A triangle full of aircraft, beside the old Rockcliffe airfield.",
+   "view": true
+  },
+  {
+   "name": "Champagne car barn",
+   "fr": "Garage Champagne",
+   "osm": "way/68588671",
+   "kind": "industrial",
+   "style": "brick-works",
+   "floors": 2,
+   "eaves": 8,
+   "roof": "saw",
+   "front": 60,
+   "line": "Kept streetcars, then buses, then the War Museum’s tanks.",
+   "wall": "guess"
+  },
+  {
+   "name": "ByTowne Cinema",
+   "fr": "Cinéma ByTowne",
+   "osm": "way/152493238",
+   "kind": "theatre",
+   "style": "art-deco",
+   "year": 1947,
+   "source": "https://en.wikipedia.org/wiki/ByTowne_Cinema",
+   "floors": 2,
+   "eaves": 11,
+   "roof": "flat",
+   "front": 330,
+   "line": "Opened as the Nelson in 1947 and still shows films.",
+   "shape": "marquee",
+   "dress": {
+    "look": "rows",
+    "made": 1,
+    "paint": [
+     "#9a7647"
+    ],
+    "trim": "#cbb68c"
+   },
+   "seen": "photo (Wikimedia, ByTowne_entrance_.jpg): tan brick",
+   "wall": "photo"
+  },
+  {
+   "name": "Embassy of France",
+   "fr": "Ambassade de France",
+   "osm": "way/171420579",
+   "rings": [
+    [
+     334.3,
+     -2110.0,
+     339.0,
+     -2107.8,
+     336.1,
+     -2101.4,
+     342.1,
+     -2098.6,
+     336.6,
+     -2086.5,
+     344.9,
+     -2082.8,
+     346.3,
+     -2083.8,
+     350.8,
+     -2081.8,
+     349.7,
+     -2080.7,
+     352.2,
+     -2079.6,
+     334.9,
+     -2040.9,
+     317.5,
+     -2048.6,
+     307.9,
+     -2025.2,
+     299.3,
+     -2028.9,
+     309.7,
+     -2052.1,
+     307.8,
+     -2052.8,
+     325.1,
+     -2091.5,
+     325.3,
+     -2091.4,
+     325.4,
+     -2091.7,
+     327.2,
+     -2090.9,
+     331.3,
+     -2100.2,
+     330.1,
+     -2100.7
+    ]
+   ],
+   "kind": "government",
+   "style": "federal-classical",
+   "year": 1939,
+   "source": "https://en.wikipedia.org/wiki/Embassy_of_France,_Ottawa",
+   "floors": 3,
+   "eaves": 14,
+   "roof": "low",
+   "front": 150,
+   "line": "Art Deco embassy that opened in January 1939, above the river.",
+   "wall": "photo",
+   "seen": "photo (Wikimedia, Embassy of France in Ottawa.jpg): pale grey granite blocks, a low green copper roof with a deep edge",
+   "dress": {
+    "paint": [
+     "#a7a5a1"
+    ],
+    "trim": "#b3b1ab",
+    "roof": "copper",
+    "tiles": [
+     "#7f968d"
+    ]
+   }
+  },
+  {
+   "name": "Fleck House",
+   "fr": "Maison Fleck",
+   "osm": "way/152684434",
+   "kind": "house",
+   "style": "romanesque-house",
+   "year": 1903,
+   "source": "https://en.wikipedia.org/wiki/Fleck/Paterson_House",
+   "floors": 3,
+   "eaves": 10,
+   "roof": "hip",
+   "front": 240,
+   "line": "Built for a lumber baron, now the embassy of Algeria.",
+   "gables": true,
+   "towers": [
+    {
+     "at": [
+      0.8,
+      -0.2
+     ],
+     "size": 7,
+     "eaves": 14,
+     "top": "cone",
+     "rise": 6,
+     "sides": 16
+    }
+   ],
+   "dress": {
+    "paint": [
+     "#ab9068"
+    ],
+    "trim": "#c2ab84",
+    "tiles": [
+     "#8f4532"
+    ]
+   },
+   "seen": "photo (Wikimedia, Algeria,_Ottawa.JPG): tan sandstone, red tiles",
+   "wall": "photo"
+  },
+  {
+   "name": "Embassy of the United States",
+   "fr": "Ambassade des États-Unis",
+   "osm": "way/264388274",
+   "kind": "government",
+   "style": "glass-civic",
+   "year": 1999,
+   "source": "https://en.wikipedia.org/wiki/Embassy_of_the_United_States,_Ottawa",
+   "floors": 4,
+   "eaves": 18,
+   "roof": "flat",
+   "front": 60,
+   "line": "Opened in 1999 between Sussex Drive and Major’s Hill Park.",
+   "dress": {
+    "look": "rows",
+    "made": 3,
+    "paint": [
+     "#cdc2b0"
+    ],
+    "trim": "#b9ad9b",
+    "roof": "metal"
+   },
+   "seen": "photo (Wikimedia, Embassy_of_the_United_States_of_America_(14786429593).jpg): pale stone with small square windows, a glass lantern",
+   "wall": "photo"
+  },
+  {
+   "name": "Horticulture Building",
+   "fr": "Pavillon de l’horticulture",
+   "osm": "way/68587078",
+   "rings": [
+    [
+     1286.9,
+     2681.5,
+     1315.3,
+     2665.6,
+     1309.5,
+     2655.3,
+     1306.9,
+     2656.8,
+     1281.3,
+     2611.4,
+     1258.8,
+     2624.1,
+     1284.7,
+     2670.0,
+     1281.4,
+     2671.8
+    ]
+   ],
+   "kind": "market",
+   "style": "prairie",
+   "year": 1914,
+   "source": "https://en.wikipedia.org/wiki/Lansdowne_Park",
+   "floors": 2,
+   "eaves": 9,
+   "roof": "low",
+   "front": 240,
+   "line": "Francis Sullivan’s Prairie hall. In 2014 it was rolled to a new spot.",
+   "seen": "the photo we have shows only a sign",
+   "wall": "guess"
+  },
+  {
+   "name": "Champagne Bath",
+   "fr": "Bain Champagne",
+   "osm": "way/453774829",
+   "kind": "market",
+   "style": "brick-classical",
+   "year": 1924,
+   "source": "https://en.wikipedia.org/wiki/Champagne_Bath",
+   "floors": 2,
+   "eaves": 8,
+   "roof": "flat",
+   "front": 60,
+   "line": "A public bath of 1924, and still a swimming pool.",
+   "dress": {
+    "tiles": [
+     "#8f3b34"
+    ]
+   },
+   "seen": "photo (Wikimedia, Champagne_Bath.JPG): red brick, red roof",
+   "wall": "photo"
+  },
+  {
+   "name": "Plant Bath",
+   "fr": "Bain Plant",
+   "osm": "way/58123015",
+   "rings": [
+    [
+     -1219.1,
+     1855.3,
+     -1214.3,
+     1857.2,
+     -1214.2,
+     1856.9,
+     -1209.5,
+     1858.8,
+     -1209.4,
+     1858.7,
+     -1208.4,
+     1859.0,
+     -1208.6,
+     1859.6,
+     -1194.9,
+     1865.2,
+     -1194.7,
+     1864.7,
+     -1190.1,
+     1866.6,
+     -1190.1,
+     1866.5,
+     -1189.2,
+     1866.8,
+     -1189.3,
+     1867.4,
+     -1184.5,
+     1869.1,
+     -1189.6,
+     1882.6,
+     -1190.6,
+     1882.2,
+     -1191.3,
+     1884.1,
+     -1186.8,
+     1885.9,
+     -1188.1,
+     1889.0,
+     -1182.0,
+     1891.4,
+     -1185.2,
+     1899.9,
+     -1183.1,
+     1900.8,
+     -1189.2,
+     1916.2,
+     -1193.5,
+     1914.6,
+     -1201.4,
+     1918.1,
+     -1203.1,
+     1917.5,
+     -1218.0,
+     1924.1,
+     -1220.3,
+     1925.4,
+     -1219.9,
+     1926.7,
+     -1222.8,
+     1927.9,
+     -1223.2,
+     1926.8,
+     -1231.0,
+     1930.0,
+     -1232.4,
+     1926.7,
+     -1232.0,
+     1925.6,
+     -1236.7,
+     1914.5,
+     -1243.1,
+     1914.7,
+     -1245.2,
+     1915.6,
+     -1251.0,
+     1902.2,
+     -1252.6,
+     1902.9,
+     -1255.3,
+     1896.4,
+     -1253.9,
+     1895.8,
+     -1256.2,
+     1890.4,
+     -1245.3,
+     1887.0,
+     -1245.8,
+     1885.7,
+     -1235.6,
+     1881.4,
+     -1234.7,
+     1879.0,
+     -1227.3,
+     1876.0,
+     -1226.1,
+     1872.8,
+     -1231.7,
+     1870.6,
+     -1230.1,
+     1866.7,
+     -1219.9,
+     1870.8,
+     -1219.7,
+     1870.4,
+     -1224.1,
+     1868.6,
+     -1222.6,
+     1864.7,
+     -1223.5,
+     1864.4,
+     -1224.2,
+     1862.5,
+     -1223.1,
+     1860.0,
+     -1221.4,
+     1859.3,
+     -1220.9,
+     1859.6
+    ]
+   ],
+   "kind": "market",
+   "style": "brick-classical",
+   "year": 1924,
+   "source": "https://en.wikipedia.org/wiki/Plant_Bath",
+   "floors": 2,
+   "eaves": 8,
+   "roof": "hip",
+   "front": 330,
+   "line": "Built with the Champagne Bath so that everyone could wash.",
+   "seen": "photo (Wikimedia, Plant_Bath.JPG)",
+   "wall": "photo"
+  },
+  {
+   "name": "Glebe Community Centre",
+   "fr": "Centre communautaire Glebe",
+   "osm": "way/68661015",
+   "kind": "church",
+   "style": "brick-classical",
+   "year": 1924,
+   "source": "https://en.wikipedia.org/wiki/Glebe_Community_Centre",
+   "floors": 2,
+   "eaves": 10,
+   "roof": "hip",
+   "front": 150,
+   "line": "Built as a church. The Glebe dances under its dome.",
+   "towers": [
+    {
+     "at": [
+      0.05,
+      -0.3
+     ],
+     "size": 20,
+     "eaves": 13,
+     "top": "dome",
+     "rise": 9,
+     "sides": 24
+    }
+   ],
+   "porticos": [
+    {
+     "at": [
+      -0.3,
+      0.8,
+      0.4
+     ],
+     "columns": 6,
+     "height": 9,
+     "pediment": true
+    }
+   ],
+   "dress": {
+    "paint": [
+     "#94724c"
+    ],
+    "trim": "#d9d5c8"
+   },
+   "seen": "photo (Wikimedia, Glebe_Community_Centre.JPG): tan brown brick, a wide green dome, a white portico",
+   "wall": "photo"
+  },
+  {
+   "name": "École Guigues",
+   "osm": "way/172677258",
+   "kind": "school",
+   "style": "brick-classical",
+   "year": 1905,
+   "source": "https://en.wikipedia.org/wiki/List_of_designated_heritage_properties_in_Ottawa",
+   "floors": 3,
+   "eaves": 13,
+   "roof": "flat",
+   "front": 330,
+   "line": "In 1916 mothers guarded its doors so that children could learn in French.",
+   "wall": "photo",
+   "seen": "photo (Wikimedia, École Guigues, 159 rue Murray, Ottawa.jpg): red brick on a rough stone base, white cornice",
+   "dress": {
+    "paint": [
+     "#9a4f3c"
+    ],
+    "trim": "#cfccc2",
+    "pilasters": false
+   }
+  },
+  {
+   "name": "Wallis House",
+   "osm": "way/68665253",
+   "kind": "house",
+   "style": "brick-classical",
+   "year": 1875,
+   "source": "https://en.wikipedia.org/wiki/List_of_designated_heritage_properties_in_Ottawa",
+   "floors": 4,
+   "eaves": 14,
+   "roof": "mansard",
+   "front": 150,
+   "line": "A hospital of 1875, saved and turned into homes.",
+   "towers": [
+    {
+     "at": [
+      -0.45,
+      0.35
+     ],
+     "size": 7,
+     "eaves": 19,
+     "top": "crenel",
+     "rise": 1
+    }
+   ],
+   "dress": {
+    "paint": [
+     "#c3b7a6"
+    ],
+    "trim": "#a08a76",
+    "tiles": [
+     "#7a6047"
+    ],
+    "pilasters": false
+   },
+   "seen": "photo (Wikimedia, Wallis House.JPG): cream painted brick, brown roof, a tower with battlements",
+   "wall": "photo"
+  },
+  {
+   "name": "Protestant Children’s Hospital",
+   "fr": "Hôpital protestant pour enfants",
+   "osm": "way/152674551",
+   "kind": "house",
+   "style": "brick-house",
+   "year": 1869,
+   "source": "https://en.wikipedia.org/wiki/List_of_designated_heritage_properties_in_Ottawa",
+   "floors": 3,
+   "eaves": 10,
+   "roof": "mansard",
+   "front": 240,
+   "line": "Now the embassy of Turkey, above the Rideau.",
+   "towers": [
+    {
+     "at": [
+      0,
+      0.6
+     ],
+     "size": 6,
+     "eaves": 14,
+     "top": "mansard",
+     "rise": 5
+    }
+   ],
+   "wall": "guess"
+  },
+  {
+   "name": "Visitation Monastery",
+   "fr": "Monastère de la Visitation",
+   "osm": "relation/3108458",
+   "kind": "church",
+   "style": "stone-gothic",
+   "year": 1865,
+   "source": "https://en.wikipedia.org/wiki/List_of_designated_heritage_properties_in_Ottawa",
+   "floors": 3,
+   "eaves": 10,
+   "roof": "hip",
+   "front": 330,
+   "line": "A Gothic farmhouse that grew into a cloister of nuns."
+  },
+  {
+   "name": "Tabaret Hall",
+   "fr": "Pavillon Tabaret",
+   "osm": "way/68665449",
+   "kind": "university",
+   "style": "campus-classical",
+   "year": 1905,
+   "source": "https://en.wikipedia.org/wiki/University_of_Ottawa",
+   "floors": 4,
+   "eaves": 17,
+   "roof": "flat",
+   "front": 60,
+   "line": "The University of Ottawa’s front door, built after the 1903 fire.",
+   "view": true,
+   "rises": [
+    {
+     "box": [
+      -0.3,
+      0.3,
+      0.2,
+      0.9
+     ],
+     "eaves": 20,
+     "roof": "flat"
+    }
+   ],
+   "porticos": [
+    {
+     "at": [
+      -0.17,
+      0.17,
+      0.93
+     ],
+     "columns": 6,
+     "height": 17,
+     "pediment": true
+    }
+   ],
+   "towers": [
+    {
+     "at": [
+      0,
+      0.45
+     ],
+     "size": 11,
+     "eaves": 24,
+     "top": "dome",
+     "rise": 6,
+     "sides": 20
+    }
+   ],
+   "seen": "street photo (rows.json of the houses): grey stone",
+   "wall": "photo"
+  },
+  {
+   "name": "Academic Hall",
+   "fr": "Salle académique",
+   "osm": "way/55448742",
+   "kind": "university",
+   "style": "stone-classical",
+   "floors": 3,
+   "eaves": 12,
+   "roof": "hip",
+   "front": 150,
+   "line": "The university’s old theatre, next to Tabaret Hall.",
+   "dress": {
+    "made": 0,
+    "paint": [
+     "#a39b92"
+    ],
+    "trim": "#b3aca2"
+   },
+   "seen": "photo (Wikimedia, Department of Theatre (old building).jpg): pale grey stone, not brick",
+   "wall": "photo"
+  },
+  {
+   "name": "Dominican University College",
+   "fr": "Collège universitaire dominicain",
+   "osm": "relation/1077048",
+   "kind": "university",
+   "style": "stone-gothic",
+   "year": 1932,
+   "source": "https://en.wikipedia.org/wiki/Dominican_University_College",
+   "floors": 4,
+   "eaves": 15,
+   "roof": "hip",
+   "front": 240,
+   "line": "Friars have taught philosophy here since 1900, by Saint-Jean-Baptiste church.",
+   "towers": [
+    {
+     "at": [
+      0.6,
+      0.7
+     ],
+     "size": 8,
+     "eaves": 24,
+     "top": "pyramid",
+     "rise": 10
+    }
+   ],
+   "wall": "guess"
+  },
+  {
+   "name": "Dunton Tower",
+   "fr": "Tour Dunton",
+   "osm": "way/89181645",
+   "kind": "university",
+   "style": "campus-tower-brick",
+   "floors": 22,
+   "eaves": 74,
+   "roof": "flat",
+   "front": 60,
+   "line": "Twenty-two floors of Carleton professors. You can see it from everywhere.",
+   "view": true
+  },
+  {
+   "name": "MacOdrum Library",
+   "fr": "Bibliothèque MacOdrum",
+   "osm": "way/671842709",
+   "kind": "university",
+   "style": "campus-glass",
+   "year": 1959,
+   "source": "https://en.wikipedia.org/wiki/Carleton_University",
+   "floors": 5,
+   "eaves": 19,
+   "roof": "flat",
+   "front": 330,
+   "line": "One of the first three buildings on Carleton’s river campus.",
+   "rises": [
+    {
+     "box": [
+      -0.95,
+      0.1,
+      -0.9,
+      0.9
+     ],
+     "eaves": 23,
+     "roof": "flat"
+    }
+   ]
+  },
+  {
+   "name": "Tory Building",
+   "fr": "Pavillon Tory",
+   "osm": "way/244435010",
+   "kind": "university",
+   "style": "campus-mid",
+   "year": 1959,
+   "source": "https://en.wikipedia.org/wiki/Carleton_University",
+   "floors": 5,
+   "eaves": 18,
+   "roof": "flat",
+   "front": 150,
+   "line": "One of Carleton’s first three buildings here, for the sciences."
+  },
+  {
+   "name": "Paterson Hall",
+   "fr": "Pavillon Paterson",
+   "osm": "way/89181640",
+   "kind": "university",
+   "style": "campus-mid",
+   "year": 1959,
+   "source": "https://en.wikipedia.org/wiki/Carleton_University",
+   "floors": 4,
+   "eaves": 15,
+   "roof": "flat",
+   "front": 60,
+   "line": "One of Carleton’s first three buildings here, for the arts."
+  },
+  {
+   "name": "Richcraft Hall",
+   "fr": "Pavillon Richcraft",
+   "osm": "way/242713818",
+   "kind": "university",
+   "style": "campus-glass",
+   "year": 2011,
+   "source": "https://en.wikipedia.org/wiki/Carleton_University",
+   "floors": 6,
+   "eaves": 23,
+   "roof": "flat",
+   "front": 60,
+   "line": "Journalists learn here, on the bank of the Rideau River."
+  },
+  {
+   "name": "UQO, Alexandre-Taché Pavilion",
+   "fr": "UQO, pavillon Alexandre-Taché",
+   "osm": "relation/2169135",
+   "kind": "university",
+   "style": "stone-gothic",
+   "floors": 4,
+   "eaves": 15,
+   "roof": "hip",
+   "front": 150,
+   "line": "Main campus of the Université du Québec en Outaouais, in Hull.",
+   "towers": [
+    {
+     "at": [
+      0.35,
+      0.8
+     ],
+     "size": 8,
+     "eaves": 22,
+     "top": "pyramid",
+     "rise": 10
+    },
+    {
+     "at": [
+      0.05,
+      -0.9
+     ],
+     "size": 8,
+     "eaves": 20,
+     "top": "pyramid",
+     "rise": 8
+    }
+   ]
+  },
+  {
+   "name": "UQO, Lucien-Brault Pavilion",
+   "fr": "UQO, pavillon Lucien-Brault",
+   "osm": "way/68588545",
+   "kind": "university",
+   "style": "campus-brick",
+   "floors": 3,
+   "eaves": 12,
+   "roof": "flat",
+   "front": 150,
+   "line": "The second Hull campus of the Université du Québec en Outaouais."
+  },
+  {
+   "name": "Saint Paul University, Guigues Hall",
+   "fr": "Université Saint-Paul, pavillon Guigues",
+   "osm": "relation/4496956",
+   "kind": "university",
+   "style": "campus-limestone",
+   "floors": 4,
+   "eaves": 15,
+   "roof": "flat",
+   "front": 240,
+   "line": "Bilingual Catholic university on Main Street, federated with Ottawa since 1965.",
+   "towers": [
+    {
+     "at": [
+      0,
+      0.78
+     ],
+     "size": 10,
+     "eaves": 22,
+     "top": "crenel",
+     "rise": 1.5
+    }
+   ],
+   "dress": {
+    "paint": [
+     "#b7a67f"
+    ]
+   },
+   "seen": "street photo (Mapillary, CC BY-SA): cream walls",
+   "wall": "photo"
+  },
+  {
+   "name": "Capitol Theatre",
+   "fr": "Théâtre Capitol",
+   "rings": [
+    [
+     -144.1,
+     485.9,
+     -181.6,
+     508.9,
+     -157.6,
+     548.1,
+     -120.1,
+     525.2
+    ]
+   ],
+   "kind": "theatre",
+   "style": "movie-palace",
+   "year": 1920,
+   "source": "https://en.wikipedia.org/wiki/Capitol_Cinema_(Ottawa)",
+   "floors": 4,
+   "eaves": 19,
+   "roof": "flat",
+   "front": 330,
+   "line": "Ottawa’s only true movie palace, with 2,530 seats.",
+   "lost": 1970,
+   "shape": "marquee",
+   "view": true,
+   "towers": [
+    {
+     "at": [
+      -0.75,
+      -0.6
+     ],
+     "size": 14,
+     "eaves": 25,
+     "top": "flat",
+     "rise": 0
+    }
+   ]
+  },
+  {
+   "name": "Daly Building",
+   "fr": "Édifice Daly",
+   "rings": [
+    [
+     376.7,
+     -85.7,
+     352.7,
+     -127.3,
+     375.3,
+     -140.3,
+     399.3,
+     -98.7
+    ]
+   ],
+   "kind": "market",
+   "style": "chicago-school",
+   "year": 1905,
+   "source": "https://en.wikipedia.org/wiki/Daly_Building",
+   "floors": 6,
+   "eaves": 24,
+   "roof": "flat",
+   "front": 60,
+   "line": "Ottawa’s first department store, and its only one in the Chicago style.",
+   "lost": 1992
+  },
+  {
+   "name": "Cobourg streetcar barn",
+   "fr": "Garage de tramways Cobourg",
+   "rings": [
+    [
+     1489.2,
+     -902.4,
+     1549.8,
+     -937.4,
+     1572.8,
+     -897.6,
+     1512.2,
+     -862.6
+    ]
+   ],
+   "kind": "industrial",
+   "style": "brick-works",
+   "year": 1908,
+   "source": "https://churcher.crcml.org/candate/street.htm",
+   "floors": 2,
+   "eaves": 7,
+   "roof": "saw",
+   "front": 150,
+   "line": "Streetcars slept here until the last one ran in 1959.",
+   "lost": 1960,
+   "after": [
+    "Beausoleil Drive"
+   ]
+  },
+  {
+   "name": "E.B. Eddy Works",
+   "fr": "Usines E.B. Eddy",
+   "rings": [
+    [
+     -840.0,
+     -318.5,
+     -855.0,
+     -344.5,
+     -784.0,
+     -385.5,
+     -769.0,
+     -359.5
+    ]
+   ],
+   "kind": "industrial",
+   "style": "brick-works",
+   "floors": 4,
+   "eaves": 16,
+   "roof": "saw",
+   "front": 60,
+   "line": "Matches and paper, across from Parliament. The museum lawn covers it now.",
+   "lost": 1972,
+   "view": true,
+   "towers": [
+    {
+     "at": [
+      0.55,
+      -0.7
+     ],
+     "size": 5,
+     "eaves": 46,
+     "top": "chimney",
+     "rise": 0,
+     "sides": 12
+    },
+    {
+     "at": [
+      -0.4,
+      0.35
+     ],
+     "size": 12,
+     "eaves": 25,
+     "top": "hip",
+     "rise": 4
+    },
+    {
+     "at": [
+      0.6,
+      0.75
+     ],
+     "size": 3.6,
+     "eaves": 34,
+     "top": "chimney",
+     "rise": 0,
+     "sides": 12
+    }
+   ]
+  }
+ ]
+}

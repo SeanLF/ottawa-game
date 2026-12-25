@@ -64,7 +64,7 @@ def grids():
     mid=low.reshape(384,2,384,2).mean((1,3)); w=dem("dtm96"); g=(np.arange(512)*128-WORLD+64+49152)/96-.5; wide=cv2.remap(cv2.GaussianBlur(w,(0,0),.5),*np.meshgrid(g.astype("f4"),g.astype("f4")),cv2.INTER_LINEAR)
     return [(4096,np.where(have,near,0)*ease+base*(1-ease)),(MID,mid),(WORLD,wide)]
 def pack(name,raw): OUT.mkdir(parents=True,exist_ok=True); f=OUT/name; w=f.with_suffix(".tmp"); w.write_bytes(gzip.compress(raw,9,mtime=0)); w.replace(f); print(name,f.stat().st_size//1000,"kB",flush=True)
-def index(**new): f=OUT/"index-5.json"; d=json.loads(f.read_text()) if f.exists() else {}; d.update(new); f.write_text(json.dumps(d,separators=(",",":")))
+def index(**new): f=OUT/"index-6.json"; d=json.loads(f.read_text()) if f.exists() else {}; d.update(new); f.write_text(json.dumps(d,separators=(",",":")))
 def ground():
     half,z=grids()[2]; q=np.round((z-20)*20).clip(0,65535).astype(np.int64); pack("ground-5.bin",np.diff(q,axis=1,prepend=0).astype("<i2").tobytes()); index(ground=[[half,len(z)]])
 def shapes(kind,keep):
@@ -121,10 +121,10 @@ def growth(half,step):
     tree=np.where(have,np.where(shut&(house<60),0,mine),np.where(np.isfinite(high)&(high>2.5)&(high<42)&~shut&lush,high,np.where(~known&~shut&lush&(rgb.mean(-1)<92),14,0))).astype("f4"); return tree,shut,known,rgb
 def canopy():
     """One byte per 12 m: 0 where nothing may grow, 60 open land, then four heights of trees."""
-    import cv2; from PIL import Image
+    import cv2,airport; from PIL import Image
     tree,shut,known,rgb=growth(MID,4); m=2048; cell=lambda a: a.reshape(m,3,m,3).transpose(0,2,1,3).reshape(m,m,9); t=cell(tree); n=(t>0).sum(-1); h=t.sum(-1)/np.maximum(n,1); none=cell(shut).mean(-1); lost=cell(~known).mean(-1)>.5; dark=cell(rgb.mean(-1)).mean(-1); lush=cell((rgb[...,1]>=rgb[...,2]-3)&(rgb[...,1]>=rgb[...,0]-7)).mean(-1)
-    soft=cv2.GaussianBlur(np.where(n>1,h,0).astype("f4"),(0,0),1.5)/np.maximum(cv2.GaussianBlur((n>1).astype("f4"),(0,0),1.5),.02); step=np.digitize(soft,(7,11.5,17))+2; code=np.where(n>1,step,np.where(none>.4,0,1)); code=np.where(lost&(none<.4)&(lush>.7)&(dark<92),4,code); a=np.array(LEVELS,np.uint8)[code]
-    f=OUT/"canopy.webp"; Image.fromarray(np.dstack([a]*3)).save(f,lossless=True,quality=100,method=6); print("canopy",f.stat().st_size//1000,"kB, no lidar over",round(float(lost.mean()),3),"trees over",[round(float((code==k).mean()),3) for k in range(6)],flush=True); index(canopy=[MID,"canopy"])
+    soft=cv2.GaussianBlur(np.where(n>1,h,0).astype("f4"),(0,0),1.5)/np.maximum(cv2.GaussianBlur((n>1).astype("f4"),(0,0),1.5),.02); step=np.digitize(soft,(7,11.5,17))+2; code=np.where(n>1,step,np.where(none>.4,0,1)); code=np.where(lost&(none<.4)&(lush>.7)&(dark<92),4,code); a=airport.cleared(np.array(LEVELS,np.uint8)[code],MID)
+    f=OUT/"canopy-6.webp"; Image.fromarray(np.dstack([a]*3)).save(f,lossless=True,quality=100,method=6); print("canopy",f.stat().st_size//1000,"kB, no lidar over",round(float(lost.mean()),3),"trees over",[round(float((code==k).mean()),3) for k in range(6)],flush=True); index(canopy=[MID,"canopy-6"])
 def clean(rgb,tree,shut,far=False):
     """Summer colours from the hazy photo: woods, lawns and fields get their green back, streets and lots stay grey."""
     import cv2; c=np.maximum(rgb.astype("f4")-[20,24,34],1)*[1.09,1.11,1.18]; l=(c@np.array([.3,.6,.1],"f4"))/255; v=(c[...,1]-c[...,2])/(c[...,1]+6); red=(c[...,0]-c[...,1])/(c[...,1]+6); ramp=lambda x,a,b: np.clip((x-a)/(b-a),0,1)[...,None]

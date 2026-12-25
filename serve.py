@@ -1,8 +1,9 @@
-import functools,hashlib,json,os,queue,re,sys,threading,time,traceback
+import functools,hashlib,json,os,queue,re,signal,sys,threading,time,traceback
 from concurrent.futures import ProcessPoolExecutor
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
-import tile,land,bridges,names,faces
+import tile,land,bridges,names,faces,campus
 import walks,drives,inside,weather,buses,stairs,under,through
+import planes
 PAGE=land.HERE/"page"; RIDES=land.HERE/"rides"; ears=set(); lock=threading.Lock(); jobs={}
 def tell(kind,data):
     for q in list(ears): q.put(f"event: {kind}\ndata: {json.dumps(data)}\n\n".encode())
@@ -29,6 +30,7 @@ def kinds():
         c=q.get("class") or q.get("subtype") or ""
         k=1 if c in HOMES else 5 if c in CIVIC else 6 if c in("apartments","residential","dormitory") else 0
         if k: out[own]=k
+    out.update(campus.kinds(land.world()[0],HOMES))
     return json.dumps(out,separators=(",",":")).encode()
 def footpaths(): return walks.walks()[0]
 def decks(): return json.dumps(bridges.served(),separators=(",",":")).encode()
@@ -89,6 +91,7 @@ class H(BaseHTTPRequestHandler):
             if m:=re.fullmatch(r"/face/([\w-]+\.webp)",p): return self.out((faces.HOME/m[1]).read_bytes(),"image/webp",True)
             if p=="/buses": return self.out(buses.buses(),"application/json")
             if p=="/live": return self.out(buses.live(),"application/json")
+            if p=="/planes": return self.out(planes.planes(),"application/json")
             if p=="/weather": return self.out(weather.weather(),"application/json")
             if p=="/news":
                 q=queue.Queue(); ears.add(q); self.send_response(200); self.send_header("Content-Type","text/event-stream"); self.send_header("Cache-Control","no-store"); self.send_header("Connection","close"); self.end_headers(); self.wfile.write(b"retry: 700\nevent: build\ndata: %d\n\n"%made()); self.wfile.flush()
@@ -114,4 +117,14 @@ def watch():
             old=now; time.sleep(.5)
             for q in list(ears): q.put(b"event: fresh\ndata: 1\n\n")
 if __name__=="__main__":
-    VERSION=same(); land.world(); pool=ProcessPoolExecutor(int(os.environ.get("HANDS","5")),initializer=tied); desk=ProcessPoolExecutor(2,initializer=tied); threading.Thread(target=watch,daemon=True).start(); [threading.Thread(target=ahead,daemon=True).start() for _ in range(os.environ.get("AHEAD","1")=="1")]; [threading.Thread(target=once,args=(p,),daemon=True).start() for p in SLOW]; print("up",flush=True); ThreadingHTTPServer.request_queue_size=256; ThreadingHTTPServer(("127.0.0.1",int(os.environ.get("PORT","8317"))),H).serve_forever()
+    VERSION=same(); land.world(); pool=ProcessPoolExecutor(int(os.environ.get("HANDS","5")),initializer=tied); desk=ProcessPoolExecutor(2,initializer=tied); threading.Thread(target=watch,daemon=True).start(); [threading.Thread(target=ahead,daemon=True).start() for _ in range(os.environ.get("AHEAD","1")=="1")]; early=[threading.Thread(target=once,args=(p,),daemon=True) for p in SLOW]; [t.start() for t in early]
+    if ready_file:=os.environ.get("READY"): [t.join() for t in early]  # another server still answers: take over only when nothing is left to compute
+    ThreadingHTTPServer.request_queue_size=256; ThreadingHTTPServer.allow_reuse_port=True; print("computed",flush=True)
+    for tries in range(600):
+        try: server=ThreadingHTTPServer(("127.0.0.1",int(os.environ.get("PORT","8317"))),H); break
+        except OSError:  # held by a server that does not share the port
+            if tries==599: raise
+            time.sleep(.1)
+    signal.signal(signal.SIGTERM,lambda *_:threading.Thread(target=server.shutdown,daemon=True).start())
+    if ready_file: open(ready_file,"w").close()
+    print("up",flush=True); server.serve_forever(); server.server_close(); time.sleep(3); os._exit(0)  # whoever is being served gets the rest of the answer

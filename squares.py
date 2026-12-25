@@ -74,6 +74,13 @@ def lidar(g,x,y):
     H=above(); v=float(H[int((y-BOUNDS[1])/8),int((x-BOUNDS[0])/8)]); x0,y0,x1,y1=g.bounds
     if g.area<400: return v
     a,c=int((x0-BOUNDS[0])//8),int((y0-BOUNDS[1])//8); w=H[c:int((y1-BOUNDS[1])//8)+1,a:int((x1-BOUNDS[0])//8)+1]; X,Y=np.meshgrid((np.arange(w.shape[1])+a+.5)*8+BOUNDS[0],(np.arange(w.shape[0])+c+.5)*8+BOUNDS[1]); q=w[shapely.contains_xy(g,X,Y)]; return float(np.percentile(q,70)) if len(q)>3 else v
+HALL,DECKS,GLAZED,MODEL=10,11,12,13; GLASS=2
+def link(w,s): return w>25 and w>7*s and s<6
+def wall_of(c,area,h,own,k):
+    """Halls and parking garages have walls of their own; every other building gets what the city's blocks would give it."""
+    if c=="parking" and h>5: return DECKS
+    if c in("hangar","warehouse","industrial") and area>250 or c=="commercial" and area>3000 and h<14: return HALL
+    return kind_of(own,k,h)
 def homes():
     """Boxes with roofs: centre, long side, short side, turn, foot, top, whole, roof height, kind, number, own block."""
     import shapely; from concurrent.futures import ProcessPoolExecutor; from serve import HOMES,CIVIC; from land import back
@@ -95,12 +102,13 @@ def homes():
         if not pitched and a>=400 or pitched and fill<.55 and a>150:
             for x,y,bw,bd,bt in boxes([np.asarray(q.exterior.coords)[:,:2] for q in shapely.get_parts(g)[:1]]+[np.asarray(i.coords)[:,:2] for q in shapely.get_parts(g)[:1] for i in q.interiors],3 if pitched else 5):
                 if bw<bd: bw,bd,bt=bd,bw,bt+math.pi/2
-                up=min(3.4,bd*.3) if pitched and bd<17 else 0; rows.append([x,y,bw,bd,bt,0,max(2.3,h-up*.6),h,up,kind_of(own,k,h),own])
+                up=min(3.4,bd*.3) if pitched and bd<17 else 0; rows.append([x,y,bw,bd,bt,0,max(2.3,h-up*.6),h,up,wall_of(c,a,h,own,k),own])
             continue
         z=math.sqrt(max(min(fill,1),.5)); w,s=w*z,s*z; eave=None
         if k==1 and not small and a>60 and c!="static_caravan": mean=top if real else h+.6; eave=(3.1 if mean<4.9 else 5.8 if mean<8.2 else 8.6)+.35*(abs(own)*.2137%1)
+        if not c and link(w,s): pitched,eave=False,None
         if c=="terrace" and w>1.25*s and w<17 and s<9: w,s,turn=s,w,turn+math.pi/2
-        up=min(3.6,min(s,14)*(.22+.16*(abs(own)*.7548%1))) if pitched and not (small and a<12) else 0; hip=pitched and w>=s*1.02 and (r["roof_shape"]=="hipped" or r["roof_shape"] is None and c!="terrace" and abs(own)*.5698%1<.45); rows.append([m[0],m[1],w,s,turn,0,eave or max(2.2,h-up*.55),eave or h,-up if hip else up,kind_of(own,k,h),own])
+        up=min(3.6,min(s,14)*(.22+.16*(abs(own)*.7548%1))) if pitched and not (small and a<12) else 0; hip=pitched and w>=s*1.02 and (r["roof_shape"]=="hipped" or r["roof_shape"] is None and c!="terrace" and abs(own)*.5698%1<.45); rows.append([m[0],m[1],w,s,turn,0,eave or max(2.2,h-up*.55),eave or h,-up if hip else up,GLASS if not c and link(w,s) else wall_of(c,a,h,own,k),own])
     print(len(rows)-mine,"region boxes, height guessed for",guess,"from lidar for",seen,flush=True); return np.array(rows,float),mine
 def driveways(H,first,roads,drives):
     """A paved strip from each home to its street, where none is mapped."""
