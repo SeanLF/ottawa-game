@@ -57,5 +57,5 @@
       "pad": { "action": "swap", "moves": "press", "says": "Press {swap} to see it." },
       "mouse": { "action": "swap", "moves": "press", "says": "Press {swap} to see it." } } }
   ],
-  "all": { "lasts": 6, "says": { "pad": "{help} shows all controls", "mouse": "{help} shows all controls", "touch": "Tap ? for all controls" } }
+  "all": { "lasts": 6, "says": { "pad": "{menu} shows all controls", "mouse": "{help} shows all controls", "touch": "Tap ? for all controls" } }
 }

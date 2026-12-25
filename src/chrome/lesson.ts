@@ -3,6 +3,7 @@ import { input } from "../controls";
 import { onHappen } from "../happens.ts";
 import { world as record } from "../world";
 import { calm, type Counts, type Facts, fresh, hintOf, next, type Offer, restored, saved, type Situation, skipped } from "./guide.ts";
+import { ease } from "./ease.ts";
 import { learning } from "./learning.ts";
 import { away } from "./places";
 import { see, show } from "./view";
@@ -14,11 +15,11 @@ export const lesson = (world: World) => {
   let m = begins ? fresh() : restored(localStorage.getItem(KEY)), on = begins || !still, kept = saved(m), drawn = "", trouble = false, offer: Offer | null = null, was = { ...me, trip: false, open: false, ride: record.get().ride, style: record.get().style };
   let up = 0, down = 0, against = 0, rests = 0, far = 0, alone = 0, hops = 0, freed = 0;
   const draw = () => {
-    const hint = on ? hintOf(m, input.device(), offer) : null, text = JSON.stringify(hint);
+    const hint = on ? hintOf(m, input.device(), offer) : null, step = see("sizing") ? "size" : hint?.id ?? "", text = step + JSON.stringify(hint);
     if (text === drawn) return;
     drawn = text;
     show("hint", hint);
-    show("step", hint?.id ?? "");
+    show("step", step);
   };
   const keep = () => { const text = saved(m); if (text !== kept && !still) localStorage.setItem(KEY, text); kept = text; };
   const facts = (dt: number): Facts => {
@@ -62,7 +63,7 @@ export const lesson = (world: World) => {
     trouble = false;
     return seen;
   };
-  let asks = (begins || !still) && localStorage.getItem("ease") === null;
+  let asks = (begins || !still) && !ease.chosen();
   const step = (dt: number) => {
     if (!on) return;
     if (asks && world.shown()) { asks = false; show("sizing", true); }
@@ -81,7 +82,7 @@ export const lesson = (world: World) => {
   return {
     step,
     /** One press ends the lessons; what the city needs him to know still comes when he needs it. */
-    skip: () => { const { now } = m; if (!on || !now || now.id === "all" || now.yes !== null) return false; m = skipped(m); keep(); draw(); return true; },
+    skip: () => { const { now } = m; if (!on || !now || now.id === "all") return false; m = skipped(m); keep(); draw(); return true; },
     start: () => { m = fresh({ asked: true }); on = true; keep(); draw(); },
   };
 };

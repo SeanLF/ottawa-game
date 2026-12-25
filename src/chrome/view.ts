@@ -5,11 +5,14 @@ import { type Control, type Device, input } from "../controls";
 import { type Family, logos } from "../controls/family.ts";
 import type { Board } from "../games/board";
 import { type Hint, tell } from "./guide.ts";
-import { reads, said } from "./said.ts";
+import { post } from "./toasts.ts";
 
 export type MapSize = "small" | "near" | "large";
 export type StatsSize = "off" | "small" | "large";
-export type SheetName = "none" | "help" | "world" | "feats";
+/** The tabs of the menu, and `world`, the small panel at the sun with the city in view beside it. */
+export const TABS = ["things", "words", "feats", "city", "ease", "help"] as const;
+export type Tab = (typeof TABS)[number];
+export type SheetName = "none" | "world" | Tab;
 export interface Notice { symbol: string; says: string; action?: string }
 export interface View { game: Board | null; dream: number; device: Device; family: Family; touchpad: boolean; keys: readonly Control[]; map: MapSize; held: boolean; floor: number | null; floors: number[]; sheet: SheetName; row: string; tab: "desk" | "pad"; stats: StatsSize; place: string; /** Which hint the guide shows now. */ step: string; hint: Hint | null; sizing: boolean; notice: Notice; told: boolean; finding: boolean; telling: boolean; ready: boolean; named: boolean; night: boolean; broken: boolean; drawn: boolean; hand: Hand; wheel: { page: number; at: number | null } | null; quick: readonly string[] }
 const start: View = { game: null, dream: 0, device: input.device(), family: input.family(), touchpad: false, keys: input.active, map: "small", held: false, floor: null, floors: [], sheet: "none", row: "", tab: "desk", stats: "off", place: "", step: "", hint: null, sizing: false, notice: { symbol: "", says: "" }, told: false, finding: false, telling: false, ready: false, named: false, night: false, broken: false, drawn: false, hand: "empty", wheel: null, quick: [] };
@@ -29,12 +32,12 @@ const notify = () => {
   store.update({ "/notice": notice, "/told": true });
   hide = window.setTimeout(() => show("told", false), HOLD);
 };
-/** What a key would do goes when he goes. News stays until it can be read, and can be read again. */
+/** What a key would do stands in the middle and goes when he goes. News joins the pile on the left. */
 export const note = (notice: Notice, hold = HOLD): void => {
+  if (!notice.action) return post({ title: notice.says, symbol: notice.symbol || undefined, least: hold });
   clearTimeout(hide);
   store.update({ "/notice": notice, "/told": true });
-  if (!notice.action) said.add(notice.says);
-  hide = window.setTimeout(() => show("told", false), notice.action ? hold : Math.max(hold, reads(notice.says)));
+  hide = window.setTimeout(() => show("told", false), hold);
 };
 export const hush = (): void => { clearTimeout(hide); if (see("told")) show("told", false); };
 /** A short notice of what a key would do here, such as the skates on the ice. */
@@ -50,7 +53,7 @@ input.heard(() => {
   show("family", input.family());
   show("touchpad", input.touchpad());
   notify();
-  if (see("sheet") !== "help") show("keys", input.active);
+  if (see("sheet") === "none" || see("sheet") === "world") show("keys", input.active);
   document.documentElement.dataset.device = device;
   if (device === "pad") by("keys");
 });
