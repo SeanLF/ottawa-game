@@ -36,7 +36,7 @@ interface Left { x: number; y: number; eye: number; lift: number; face: number; 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 /** A trigger pulled this far is full throttle, without the run button. */
 const FULL = 0.85;
-const NOSE = 0.35, STEP_DOGS = 0.4, FOLD = 14, HARD = 2, BRANCHES = 7, BESIDE = 45, SIGHT = 260, SAME = 80, STAYS = 2, LOFTY = 14, JUST = 12, PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, SINK = 14, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
+const NOSE = 0.35, STEP_DOGS = 0.4, FOLD = 14, HARD = 2, BRANCHES = 7, BESIDE = 45, SIGHT = 260, SAME = 80, STAYS = 2, LOFTY = 14, JUST = 12, PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, EDGE = 1.2, SINK = 45, HARSH = 8, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
 export type Player = ReturnType<typeof player>;
 export const player = ({ blocks, land, camera, mall, rides, decks, people, walks, far, ready, fade, ice, paved }: Ways) => {
   const { at, coming, height, low: beneath, solid, roof, above, posts, clearSpot } = land;
@@ -44,6 +44,8 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
   let trip: Trip | null = null, eye: number | null = null, boost = 0, pace = rows.walk.cruise, vx = 0, vy = 0, slide = 0, hop = 0, leap = 0, within = 0, afloat = 0, fall = 0, wrote = me.look, quiet = 0, counted = 0, low = 0, zoom = 50, wanted = 50, left: Left | null = null, planted: [number, number] | null = [me.x, me.y];
   let walls: (Edges | undefined)[] = [], stems: Post[] = [], boxes: Box[] = [], folk: { x: number; y: number }[] = [];
   let touches: Contact[] = [], against: Held[] = [];
+  /** He holds himself up in the air. Else what is over the ground falls. */
+  let aloft = me.lift > 0;
   let narrow = false, footing: Footing | null = null, turned = 0, line = 1;
   const indoors = () => (me.indoors === null || me.indoors === undefined ? null : mall());
   const own = (ride: Vehicle): Wheels => rowOn(ride, footing);
@@ -60,6 +62,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
     Object.assign(me, { x, y, lift: lift ?? 0, look: face ?? me.look, tilt: tilt ?? 0.02 });
     Object.assign(m, parked(me.look));
     hop = fall = vx = vy = 0;
+    aloft = me.lift > 0;
     wrote = me.look;
     view.jump();
   };
@@ -161,6 +164,17 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
     return true;
   };
   const rest = (): number => { const r = roof(me.x, me.y); return r > 0 && me.lift >= r + STAND - 0.6 ? r + STAND : 0; };
+  /** Down he comes. Water takes him softly, stone does not. */
+  const falls = (dt: number, base: number): void => {
+    fall = Math.max(-SINK, fall - G * dt);
+    me.lift += fall * dt;
+    if (me.lift > base) return;
+    const speed = -fall;
+    me.lift = base;
+    fall = 0;
+    if (speed > 2) rumble("landing", speed / 14, speed / 8, 90);
+    if (speed > HARSH && !drowned(me.x, me.y)) happen("hurt", "landing", speed);
+  };
   const carried = (dt: number, going: number): void => {
     if (!trip) return;
     if (trip.rush) { rushed(dt, going, trip.rush); return; }
@@ -176,6 +190,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
     if (trip.t < 1) return;
     const { then } = trip;
     trip = null;
+    aloft = me.lift > rest() + 0.5;
     then?.();
   };
   /** Notes what a ride runs into, before the knock takes its speed. What has not been drawn yet is no contact. */
@@ -301,18 +316,13 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
     if (planted && !room && me.x === planted[0] && me.y === planted[1] && me.lift < LOW) { eye = surface(me.x, me.y, Infinity); return; }
     planted = null;
     const was = eye, flying = ride ? me.lift > rest() + 0.05 : false;
-    if (ride && !trip && (flying || was - ground > DROP)) { eye = ground; me.lift = Math.max(0, me.lift + was - ground); }
+    if (!trip && (ride ? flying || was - ground > DROP : !left && !room && !aloft && (me.lift > rest() + 0.05 || was - ground > EDGE))) { eye = ground; me.lift = Math.max(0, me.lift + was - ground); }
     else eye += (ground - eye) * (1 - Math.exp(-(ride ? own(ride).follow : 9) * dt));
     if (left) me.lift = Math.max(0, me.lift + was - eye);
   };
   const wheels = (dt: number, ride: Vehicle, wish: Wish, most: number): void => {
     const row: Wheels = own(ride), base = rest(), face = m.face, c = Math.cos(face), s = Math.sin(face);
-    if (me.lift > base + 0.02 || fall > 0) {
-      fall = Math.max(-SINK, fall - G * dt);
-      me.lift += fall * dt;
-      if (me.lift <= base) { if (fall < -2) rumble("landing", -fall / 14, -fall / 8, 90); me.lift = base; fall = 0; }
-      return;
-    }
+    if (me.lift > base + 0.02 || fall > 0) { falls(dt, base); return; }
     me.lift = base;
     fall = 0;
     const z = (eye ?? 0) + me.lift, slope = base || eye === null ? 0 : THREE.MathUtils.clamp((surface(me.x + c * 0.9, me.y + s * 0.9, z) - surface(me.x - c * 0.9, me.y - s * 0.9, z)) / 1.8, -0.25, 0.25);
@@ -332,6 +342,8 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
       return;
     }
     const base = rest(), to = me.lift + up * (10 + me.lift * 0.5) * dt;
+    if (up > 0.1) { aloft = true; fall = 0; } else if (me.lift <= base + 0.02) { aloft = false; fall = 0; }
+    if (!aloft && !trip && me.lift > base + 0.02) { falls(dt, base); return; }
     if (!trip && !indoors() && barred() && me.lift < 12 && drowned(me.x, me.y)) {
       const soft = settling(me.lift, ABOVE, Math.max(0, -up) * (10 + me.lift * 0.5), dt);
       me.lift = Math.min(HIGH, up > 0 ? Math.max(to, soft) : soft);
@@ -418,7 +430,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
     if (!n) settle(1, room, ride);
     const { held, felt } = bumped(against, touches, me, performance.now() / 1000);
     against = held;
-    if (felt) rumble(felt.cause, felt.into / 12, felt.into / 6, 110);
+    if (felt) { rumble(felt.cause, felt.into / 12, felt.into / 6, 110); if (felt.into > HARSH) happen("hurt", "crash", felt.into); }
     if (dt) { const k = 1 - Math.exp(-6.3 * dt); vx += ((me.x - x0) / dt - vx) * k; vy += ((me.y - y0) / dt - vy) * k; }
     wrote = me.look;
     zoom += (wanted - zoom) * (1 - Math.exp(-3.5 * dt));

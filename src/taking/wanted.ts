@@ -1,6 +1,6 @@
 import { lights } from "../chrome/lights";
 import { me, uni } from "../core";
-import { happen } from "../happens.ts";
+import { happen, onHappen } from "../happens.ts";
 import type { Order, Person } from "../folk";
 import type { Board } from "../games/board";
 import { patience } from "./chase.ts";
@@ -10,7 +10,7 @@ import { comes, gives, rules } from "./law.ts";
 import type { officers } from "./officers.ts";
 import { rumble } from "../player/feel";
 import type { Part } from "../games/zombies/gun.ts";
-import { health, healed, hearts, struck, WHOLE } from "./health.ts";
+import { harm, health, healed, hearts, struck, WHOLE } from "./health.ts";
 import type { Site } from ".";
 import type { whistle } from "./whistle.ts";
 
@@ -33,8 +33,12 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     if (!to) return;
     me.x = to.x;
     me.y = to.y;
+    me.lift = 0;
     site.turn(to.face);
   };
+  let shield = 1;
+  const hit = (blow: number): void => { if (end?.kind === "caught" || blow <= 0) return; life = struck(life, blow * shield, uni.uT.value); hurts += 1; sound.hurt(); rumble("bite", 0.7, 0.5, 170); };
+  onHappen(({ what, kind, much }) => { if (what === "hurt" && (kind === "landing" || kind === "crash")) hit(harm(kind, much)); });
   return {
     leaves: (): number => law.leaves,
     /** What stands on the screen about it. */
@@ -45,8 +49,9 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     },
     /** A game has begun or he does not want them: they go their way, and nothing is left of it. */
     drop: (dt: number): void => {
+      life = WHOLE;
       chase?.step(dt, 0, true, 0);
-      if (!law.leaves && !end) return;
+      if (!board && !law.leaves && !end) return;
       law = CLEAN;
       end = null;
       known = top = 0;
@@ -65,8 +70,9 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       }
       const { seen, held, arrows, hits } = chase?.step(dt, end?.kind === "caught" && end.hurt ? 0 : law.leaves, here, speed) ?? { seen: false, held: null, arrows: [], hits: [] };
       life = healed(life, t, dt);
-      if (end?.kind !== "caught") for (const part of hits) { life = struck(life, health.him[part] * (inside ? health.shield : 1), t); hurts += 1; sound.hurt(); rumble("bite", 0.7, 0.5, 170); }
-      if (!law.leaves && !end) { known = hurts = 0; board = null; return; }
+      shield = inside ? health.shield : 1;
+      for (const part of hits) hit(health.him[part]);
+      if (!law.leaves && !end && life.left >= health.full) { known = hurts = 0; board = null; return; }
       const hidden = !seen && !robbed.some((p) => off(p) < rules.far);
       law = pass(law, !hidden, t, rules);
       if (law.leaves > known) {
@@ -76,7 +82,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       if (law.leaves) top = Math.max(top, law.leaves);
       known = law.leaves;
       end = ended(end, { t, held, grips: patience(speed, rules, riding), fell: before > 0 && law.leaves === 0 });
-      if (!life.left && end?.kind !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; caught(); }
+      if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; caught(); }
       if (end?.kind === "lost" && was !== "lost") happen("lost", "", top);
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
         happen("caught", "", top);
@@ -85,7 +91,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       if (!law.leaves) top = 0;
       if (end?.kind === "free" && was === "caught") freed();
       lights.ring = hidden && law.leaves && t - law.hidden > SETTLED ? ahead(law, t, rules) : 0;
-      board = !law.leaves && !end ? null : { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) }, arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught" && end.hurt === true, line: says(end), again: false, dims: dims(end, t) };
+      board = { ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught" && end.hurt === true, line: says(end), again: false, dims: dims(end, t) };
     },
     held: (): boolean => end?.kind === "caught",
     order: (p: Person): Order | null => chase?.order(p) ?? null,
