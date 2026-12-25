@@ -1,37 +1,40 @@
-import json,functools,numpy as np,shapely,collections
+import json,functools,collections,numpy as np,shapely
 from scipy.spatial import cKDTree
-from land import HERE,local
-import bridges
-FOOT={"footway","pedestrian","path","steps","living_street","cycleway"}; ROAD={"residential","tertiary","secondary","primary","unclassified","service"}
-PULL={"bus_stop":2,"train_station":14,"metro_station":14,"light_rail_and_subway_stations":14,"shopping_center":10,"museum":8,"landmark_and_historical_building":4,"park":2,"restaurant":1.4,"cafe":1.4,"coffee_shop":1.4,"bar":1.2,"hotel":2}
-@functools.lru_cache(1)
+from land import HERE,CELL,local
+FILE=HERE/"cache/st1_walks.json"; KIND={"sidewalk":0,"path":0,"crossing":0,"steps":0,"link":0,"plaza":1,"cycleway":2}; STREET={"residential","tertiary","secondary","primary","unclassified","living_street"}
+PULL={"restaurant":1.4,"casual_eatery":1.4,"cafe":1.4,"coffee_shop":1.4,"bar":1.2,"hotel":2,"museum":8,"historic_site":4,"park":2,"shopping":6,"shopping_mall":10,"department_store":4,"food_and_beverage_store":1.6,"fashion_and_apparel_store":1.2,"college_university":2,"theatre_or_performing_arts_venue":3,"library":3,"train_station":14,"bus_station":8,"transit_station":14}
 def pull():
     at,w=[],[]
     for f in json.loads((HERE/"cache/ov_place.geojson").read_text())["features"]:
         q=f["properties"]
-        if (q.get("confidence") or 0)<.55: continue
-        at.append(local([f["geometry"]["coordinates"]])[0]); w.append(PULL.get((q.get("categories") or {}).get("primary"),.6))
+        if (q.get("confidence") or 0)>=.55: at.append(local([f["geometry"]["coordinates"]])[0]); w.append(PULL.get(q.get("basic_category"),.6))
     return cKDTree(np.array(at)),np.array(w)
-def busy(p):
-    T,w=pull(); l=shapely.LineString(p); pts=[l.interpolate(d).coords[0] for d in np.arange(0,l.length+1,20.)]; return round(float(np.mean([w[T.query_ball_point(q,45)].sum() for q in pts])),1)
+def beside(line,edge=.45):
+    import roads
+    q=shapely.LineString(line); s=np.unique(np.r_[np.arange(0,q.length,4.),q.length]); p=shapely.get_coordinates(shapely.line_interpolate_point(q,s)); out=p.copy(); cell=np.floor(p/CELL).astype(int); moved=0
+    for c in np.unique(cell,axis=0):
+        road,pave=roads.area(*map(int,c),1),roads.area(*map(int,c),2); k=np.flatnonzero((cell==c).all(1)); wrong=k[shapely.contains_xy(road,p[k,0],p[k,1])]
+        if not len(wrong) or pave.is_empty: continue
+        room=pave.buffer(-edge)
+        if room.is_empty: continue
+        a,b=shapely.get_coordinates(shapely.shortest_line(shapely.points(p[wrong]),room)).reshape(-1,2,2).transpose(1,0,2); ok=np.hypot(*(b-a).T)<4.; out[wrong[ok]]=b[ok]; moved+=int(ok.sum())
+    out[[0,-1]]=p[[0,-1]]; return (shapely.get_coordinates(shapely.simplify(shapely.LineString(out),.15)) if moved else np.asarray(line)),moved
+def built():
+    S=json.loads((HERE/"cache/streets.json").read_text()); T,w=pull(); ids={}; out=[]; seen=collections.Counter()
+    def crowd(l): p=shapely.get_coordinates(shapely.line_interpolate_point(l,np.arange(0,l.length+1,20.))); return round(float(np.mean([w[k].sum() for k in T.query_ball_point(p,45)])),1)
+    def add(kind,a,b,xy):
+        l=shapely.LineString(xy)
+        if l.length>=.5: out.append([kind,ids.setdefault(a,len(ids)),ids.setdefault(b,len(ids)),crowd(l),*[round(float(v),1) for v in np.asarray(xy).ravel()]])
+    for q in S["walks"]:
+        if q["indoor"] or q["level"]<0 or len(q["line"])<2: continue
+        xy=q["line"]
+        if q["kind"]=="sidewalk" and not q["level"]: xy,n=beside(xy); seen["points moved off the road"]+=n
+        seen[q["kind"]]+=1; add(KIND[q["kind"]],("osm",q["from"]),("osm",q["to"]),xy)
+    edges=S["edges"].values() if isinstance(S["edges"],dict) else S["edges"]
+    for e in edges:
+        if e["class"] in STREET and e.get("place","ground")=="ground": seen["street"]+=1; add(3,("net",e["from"]),("net",e["to"]),e["line"])
+    return out,seen,len(ids)
 @functools.lru_cache(1)
-def walks():
-    nodes={}; ways=[]; seen=collections.Counter(); shut=shapely.unary_union([shapely.Polygon([p[:2] for p in d['rings'][0]]).buffer(1.) for d in bridges.served()['decks'] if d['closed']]); shapely.prepare(shut)
-    def node(p):
-        k=(round(p[0],1),round(p[1],1)); return nodes.setdefault(k,len(nodes))
-    for e in json.loads((HERE/"cache/ov_segment.geojson").read_text())["features"]:
-        q=e["properties"]; c=q.get("class")
-        if q.get("subtype")!="road" or c not in FOOT|ROAD or c=="service": continue
-        if any("is_tunnel" in (f.get("values") or []) or "is_indoor" in (f.get("values") or []) for f in q.get("road_flags") or []): continue
-        kind=0 if c in("footway","path","steps") else 1 if c in("pedestrian","living_street") else 2 if c=="cycleway" else 3; seen[c]+=1
-        xy=np.array(local(e["geometry"]["coordinates"])); s=np.r_[0,np.cumsum(np.hypot(*np.diff(xy,axis=0).T))]
-        if s[-1]<.5: continue
-        cuts=sorted({0.,1.}|{round(k["at"],6) for k in q.get("connectors") or []}); line=shapely.LineString(xy); at=lambda t: np.array(line.interpolate(t,normalized=True).coords[0])
-        for a,b in zip(cuts,cuts[1:]):
-            if (b-a)*s[-1]<.3: continue
-            if shut.intersects(shapely.LineString([at(a),at((a+b)/2),at(b)])) and any('is_bridge' in (f.get('values') or []) for f in q.get('road_flags') or []): continue
-            mid=xy[(s/s[-1]>a+1e-6)&(s/s[-1]<b-1e-6)]; p=np.vstack([at(a),mid,at(b)]) if len(mid) else np.vstack([at(a),at(b)]); p=np.array(shapely.LineString(p).simplify(.15).coords)
-            ways.append([kind,node(p[0]),node(p[-1]),busy(p),*[round(float(v),1) for v in p.ravel()]])
-    return json.dumps(ways,separators=(",",":")).encode(),seen,len(nodes)
+def walks(): b=FILE.read_bytes(); return b,None,None
 if __name__=="__main__":
-    b,seen,n=walks(); w=json.loads(b); print(len(w),"ways",n,"places",round(len(b)/1e6,2),"MB",seen); d=collections.Counter(k for x in w for k in x[1:3]); print("dead ends",sum(v==1 for v in d.values()))
+    v,seen,n=built(); FILE.write_text(json.dumps(v,separators=(",",":"))); print(len(v),"ways",n,"places",round(FILE.stat().st_size/1e6,2),"MB",dict(seen)); d=collections.Counter(k for x in v if x[0]<3 for k in x[1:3]); print("dead ends on foot",sum(c==1 for c in d.values()),"of",len(d))

@@ -1,8 +1,8 @@
 import base64,functools,json,numpy as np,cv2,shapely,clear
 from scipy.ndimage import gaussian_filter
 from land import CELL,HERE,rings,local
-KINDS=("shrub","lilac","dogwood","column","mound","cedar","box","plume","reed","bloom","cover","climber","sapling","willow")
-SHRUB,LILAC,DOGWOOD,COLUMN,MOUND,CEDAR,BOX,PLUME,REED,BLOOM,COVER,CLIMBER,SAPLING,WILLOW=range(14)
+KINDS=("shrub","lilac","dogwood","column","mound","cedar","box","plume","reed","bloom","cover","climber","sapling","willow","planter")
+SHRUB,LILAC,DOGWOOD,COLUMN,MOUND,CEDAR,BOX,PLUME,REED,BLOOM,COVER,CLIMBER,SAPLING,WILLOW,PLANTER=range(15)
 BOTH,DREAM,TODAY=0,32,64
 ROW=np.dtype([("x","<u2"),("y","<u2"),("high","u1"),("wide","u1"),("deep","u1"),("turn","u1"),("kind","u1")])
 TALL={LILAC:(1.8,2.6),SHRUB:(.9,1.5),DOGWOOD:(1.2,1.9),MOUND:(.5,1.),PLUME:(.9,1.6),BLOOM:(.6,1.),COVER:(.22,.38),REED:(1.3,2.1),COLUMN:(1.8,3.2)}
@@ -31,7 +31,7 @@ def scatter(bush,x0,y0):
 def turf(H,tight,photo):
     n=H.shape[0]; m=((gaussian_filter(greens(photo,n,(n-CELL)//2),.7)>.66)&(H<2.6)&~tight).astype(np.uint8); m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3))),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))); parts,info=cv2.connectedComponentsWithStats(m)[1:3]; return (m>0)&(info[:,4][parts]>18)
 def plant(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo): return sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,shapely.Polygon(),np.zeros_like(H),(H.shape[0]-CELL)//2)[0]
-def sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,paths,ground,pad):
+def sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,paths,ground,pad,rail=None,paving=None):
     n=H.shape[0]; rng=np.random.default_rng((i+700)*2003+j+700); rows=[]; full=np.zeros((n,n),np.uint8)
     away=lambda m: cv2.distanceTransform((~m).astype(np.uint8),cv2.DIST_L2,5) if m.any() else np.full((n,n),99.,np.float32)
     db,dw=away(tight),away(wet); likely=gaussian_filter(greens(photo,n,pad),.7); leaf=likely>.6; lawn=likely>.66; road=edge>-.5; path=df<1.5; slope=clear.slope(ground,pad); steep=cv2.dilate((slope>clear.STEEP).astype(np.uint8),np.ones((3,3)))>0; free=~tight&~wet&~road&~path&~steep
@@ -127,7 +127,7 @@ def sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,paths,ground,pad):
                 if keep and lawn[s] and dice.random()<.86: put(kind,*q,h,w)
                 elif free[spot(*q)] and edge[spot(*(q+out*1.2))]<-1.2 and dice.random()<.75: put(kind,*q,h,w,None,None,DREAM)
                 d+=max(.9,w*.92)
-            if long>4.5 and vine<(.10 if small else .05) and street<40: put(CLIMBER,*(a+u1*min(long*.3,2.4)+out*.12),dice.uniform(3.2,5.6),min(4.2,long*.5),.3,np.arctan2(u1[1],u1[0]),BOTH,force=True)
+            if small and share>.35 and long>4.5 and vine<.10 and street<40: put(CLIMBER,*(a+u1*min(long*.3,2.4)+out*.12),dice.uniform(3.2,5.6),min(4.2,long*.5),.3,np.arctan2(u1[1],u1[0]),BOTH,force=True)
             elif long>4.5 and dice.random()<.4: put(CLIMBER,*(a+u1*long*dice.uniform(.25,.75)+out*.12),dice.uniform(3.,6.),dice.uniform(2.5,4.6),.3,np.arctan2(u1[1],u1[0]),DREAM,force=True)
     for v,u in rng.permutation(np.argwhere(free&(dw<5.5)&(dw>.6)&(db>2)))[:900]:
         x,y=x0+u+rng.random(),y0+v+rng.random(); t=taste[v,u]; near_edge=dw[v,u]<2.6
@@ -138,6 +138,16 @@ def sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,paths,ground,pad):
         if when is None: continue
         kind=(COVER,BLOOM,COVER,PLUME)[int(rng.integers(0,4))]
         for k in range(int(rng.integers(3,7))): a=k*2.4+t*9; r=.95+.5*rng.random(); grow(kind,x+np.cos(a)*r,y+np.sin(a)*r,when)
+    fall=gaussian_filter(edge.astype(np.float32),1.5); gv,gu=np.gradient(fall)
+    for x,y,z,h,w,made in trees:
+        v,u=spot(x,y)
+        if made or lawn[v,u] or not -25<edge[v,u]<-.4 or db[v,u]<1.9: continue
+        dice=np.random.default_rng(int(abs(x)*97+abs(y)*31)%2**31); keen=dice.random(); g=np.array([gu[v,u],gv[v,u]]); size=np.hypot(*g)
+        if keen>.62 or size<.2: continue
+        along=np.array([-g[1],g[0]])/size
+        for side in ((1,-1) if keen<.24 else (1,) if keen<.43 else (-1,)):
+            q=np.array([x,y])+along*side*1.75; ends=[spot(*(q+along*e)) for e in(-1.1,0,1.1)]
+            if all(free[e] and edge[e]<-.7 for e in ends): put(PLANTER,*q,dice.uniform(.92,1.12),1.9,.62,np.arctan2(along[1],along[0]),BOTH,force=True)
     plot=lawn&~road&~tight&~wet; inner=cv2.distanceTransform(plot.astype(np.uint8),cv2.DIST_L2,5); count,parts,info,_=cv2.connectedComponentsWithStats(plot.astype(np.uint8),connectivity=4); size=info[:,4][parts]; thick=cv2.dilate(np.where(plot,inner,0).astype(np.float32),np.ones((15,15)))
     strip=plot&free&(thick<3.2)&(size>14)&(edge<-3.2)&(H<2.6)
     for v,u in rng.permutation(np.argwhere(strip))[:700]:
@@ -157,15 +167,20 @@ def sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,paths,ground,pad):
         t=taste[v,u]
         if t<.46: grow((PLUME,SHRUB,DOGWOOD,LILAC,BLOOM,PLUME,MOUND,SHRUB)[int(t/.46*7.99)],x0+u+rng.random(),y0+v+rng.random(),DREAM,1.12)
     if not rows: return "",np.zeros((n,n),bool),np.zeros((n,n),bool)
-    raw=np.array([r[:7] for r in rows],float); at=np.array([r[7:] for r in rows]); kind=raw[:,6].astype(int)&31; wide,deep=raw[:,3]/24,raw[:,4]/24; turn=raw[:,5]/256*2*np.pi; long=np.isin(kind,(CEDAR,BOX,CLIMBER)); stemmed=np.isin(kind,(SAPLING,WILLOW)); keep=np.ones(len(rows),bool)
+    raw=np.array([r[:7] for r in rows],float); at=np.array([r[7:] for r in rows]); kind=raw[:,6].astype(int)&31; wide,deep=raw[:,3]/24,raw[:,4]/24; turn=raw[:,5]/256*2*np.pi; long=np.isin(kind,(CEDAR,BOX,CLIMBER,PLANTER)); stemmed=np.isin(kind,(SAPLING,WILLOW)); keep=np.ones(len(rows),bool)
     if long.any(): keep[long]=np.min([clear.gap(paths,at[long]+np.c_[np.cos(turn[long]),np.sin(turn[long])]*(wide[long]*e/2)[:,None]) for e in(-1,-.5,0,.5,1)],0)>=deep[long]/2+clear.GAP
     at[~long],keep[~long]=clear.aside(paths,at[~long],np.where(stemmed,np.minimum(.4,.1+raw[:,2]/28*.02),wide*.5)[~long]); uv=np.clip(np.floor(at-[x0,y0]).astype(int),0,n-1); inside=(at[:,0]>=i*CELL)&(at[:,0]<(i+1)*CELL)&(at[:,1]>=j*CELL)&(at[:,1]<(j+1)*CELL)
+    if rail is not None: keep&=~rail[uv[:,1],uv[:,0]]
+    if paving is not None: keep&=~trodden(at,kind,wide,turn,raw[:,6].astype(int)&96==DREAM,*paving)
     keep&=inside&(long|~(tight|wet|road|steep)[uv[:,1],uv[:,0]]); raw[:,0]=np.minimum(65535,(at[:,0]-i*CELL)*512); raw[:,1]=np.minimum(65535,(at[:,1]-j*CELL)*512); bed=np.zeros((n,n),np.uint8); soil=bed.copy()
     for (x,y),w,k,t,when in zip(at[keep],wide[keep],kind[keep],turn[keep],raw[keep,6].astype(int)&96):
-        if k in(CLIMBER,SAPLING,WILLOW): continue
+        if k in(CLIMBER,SAPLING,WILLOW,PLANTER): continue
         u,v=x-x0,y-y0
         for m in ((soil,) if when==DREAM else (soil,bed)):
             if k in(CEDAR,BOX): cv2.line(m,(int(u-np.cos(t)*w/2),int(v-np.sin(t)*w/2)),(int(u+np.cos(t)*w/2),int(v+np.sin(t)*w/2)),1,1)
             else: cv2.circle(m,(int(u*16-8),int(v*16-8)),int(max(1.,w*.5+.35)*16),1,-1,cv2.LINE_8,4)
     return base64.b64encode(np.array([tuple(r) for r in raw[keep]],ROW).tobytes()).decode(),(bed>0)&~tight&~wet&(df>1.5)&(edge<-.6),(soil>0)&~wet&(df>1.5)
+def trodden(at,kind,wide,turn,dream,walk,path):
+    way=np.c_[np.cos(turn),np.sin(turn)]*np.where(np.isin(kind,(CEDAR,BOX)),wide*.4,0)[:,None]; on=lambda shape: np.any([shapely.contains_xy(shape,*(at+way*e).T) for e in(-1,0,1)],0)
+    return ~np.isin(kind,(CLIMBER,PLANTER))&np.where(dream,on(path),on(walk))
 def read(s): return np.frombuffer(base64.b64decode(s),ROW)

@@ -7,7 +7,7 @@ BEHIND=.4; VERSION=re.search(r"cache/(s?t\d+)_",(HERE/"tile.py").read_text())[1]
 ASPHALT={"Elgin beside the island of wish w-my20p246":(232,140),"where Sean stood":(238,125),"Metcalfe and Somerset":(376,-474)}
 @functools.lru_cache(400)
 def picture(i,j,name):
-    f=ROOT/f"grow/cache/{VERSION}_{i}_{j}.json"
+    f=HERE/f"cache/{VERSION}_{i}_{j}.json"
     d=json.loads(f.read_text()) if f.exists() else {}
     return np.asarray(Image.open(io.BytesIO(base64.b64decode(d[name].split(",")[-1]))).convert("RGB")).astype(float) if d.get(name) else None
 def read(x,y,name,colour):

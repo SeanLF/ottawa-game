@@ -2,7 +2,7 @@ import json, struct
 from pathlib import Path
 import numpy as np
 
-SRC = Path("/Users/sean/Developer/ottawa-3000/.work/things/elk/found/objaverse/8451f03c.glb")
+SRC = Path("/Users/sean/Developer/ottawa-3000/.work/splat/source/things/elk/8451f03c.glb")
 KIND, WIDE = {5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}, {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 WITHERS, FRAMES = 1.64, 12
 # joints as (x, y, reach) in the first shape's own units, found on the elk's rig: the lead legs differ from the trailing ones

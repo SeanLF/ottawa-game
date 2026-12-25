@@ -1,13 +1,14 @@
-import base64,collections,functools,json,multiprocessing,pathlib,re,sys,time,numpy as np,cv2,shapely
+import base64,collections,functools,json,multiprocessing,pathlib,re,sys,tempfile,time,numpy as np,cv2,shapely
 from concurrent.futures import ProcessPoolExecutor
 from scipy.ndimage import gaussian_filter1d,distance_transform_edt
 from land import CELL,CHUNK,HERE,PAD,heights,world
-import bridges,soil
-THICK,PARAPET,FALL,STEP,REACH=1.15,1.6,2.4,.2,25.
+from scipy.spatial import cKDTree
+import bridges,soil,water
+THICK,PARAPET,FALL,STEP,REACH,HEAD,LEDGE,WALKS=1.15,1.6,2.4,.2,25.,2.1,.03,2.5
 DRAWN=(0,1,2,3,6,7,11); TALL={0:8.,7:2.6}; HEDGE=(5,6); BOTH,DREAM,TODAY=0,1,2
 SHRUB=np.dtype([("x","<u2"),("y","<u2"),("high","u1"),("wide","u1"),("deep","u1"),("turn","u1"),("kind","u1")])
 f4=lambda s,n: np.frombuffer(base64.b64decode(s or ""),"<f4").reshape(-1,n)
-def version(home,name,start): return re.search(rf"cache/({start}\d+)",(home/name).read_text())[1]
+def version(home,name,start): return re.search(rf"cache/(s?{start}\d+)",(home/name).read_text())[1]
 def read(path):
     d=json.loads(pathlib.Path(path).read_text()); i,j=d["i"],d["j"]; n=d["n"]; o=np.array([i,j])*CELL; png=lambda s: cv2.imdecode(np.frombuffer(base64.b64decode(s.split(",")[1]),np.uint8),cv2.IMREAD_COLOR)[...,::-1]
     mask,drive=png(d["mask"]),png(d["drive"]); s=np.frombuffer(base64.b64decode(d["shrubs"]),SHRUB) if d.get("shrubs") else np.zeros(0,SHRUB); turn=s["turn"]/256*2*np.pi
@@ -15,16 +16,16 @@ def read(path):
     if d.get("pond") or d.get("pool"):
         v=(f4(d["pond"],9) if "pond" in d else f4(d["pool"],3))[:,:2]-o; t=f4(d["pondIndex"] if "pond" in d else d["poolIndex"],3).astype(int)
         for q in v[t]: cv2.fillConvexPoly(pool,np.round((q*2-.5)*16).astype(np.int32),1,shift=4)
-    if "shore" in d: r=f4(d["shore"],11); r=r[r[:,7]==0]; banks=r[:,:5]
-    else: b=f4(d["banks"],10); e=b[:,2:4]-b[:,:2]; banks=np.c_[(b[:,:2]+b[:,2:4])/2,np.c_[e[:,1],-e[:,0]]/np.maximum(np.hypot(*e.T),1e-6)[:,None],(b[:,4]+b[:,5])/2]
-    walls=np.c_[f4(d["walls"],8),f4(d["feet"],2)]; own=np.array(d["own"],float); walls=walls[walls[:,4]==0]; tip=walls[:,5].copy(); roofs=f4(d["roofs"],9)
+    if "shore" in d: r=f4(d["shore"],11); quay=r[:,:2]; r=r[r[:,7]==0]; banks=r[:,:5]
+    else: b=f4(d["banks"],10); e=b[:,2:4]-b[:,:2]; banks=np.c_[(b[:,:2]+b[:,2:4])/2,np.c_[e[:,1],-e[:,0]]/np.maximum(np.hypot(*e.T),1e-6)[:,None],(b[:,4]+b[:,5])/2]; quay=banks[:,:2]
+    walls=np.c_[f4(d["walls"],8),f4(d["feet"],2)]; own=np.array(d["own"],float); down=np.minimum(np.minimum(-3,walls[:,8]-2),f4(d["low"],1)[:,0]-.5 if "low" in d else 0.)[walls[:,4]==0]; walls=walls[walls[:,4]==0]; tip=walls[:,5].copy(); roofs=f4(d["roofs"],9)
     if len(walls) and len(roofs):
         a=walls[:,:2]; b=walls[:,2:4]; l=np.maximum(np.hypot(*(b-a).T),1e-6)[:,None]; at,k=shapely.STRtree(shapely.polygons(roofs[:,:6].reshape(-1,3,2))).query(shapely.points((a+b)/2+np.c_[a[:,1]-b[:,1],b[:,0]-a[:,0]]/l*1.5),predicate="intersects"); same=walls[at,7]==roofs[k,8]; np.maximum.at(tip,at[same],roofs[k[same],6])
-    return {"at":(i,j),"ground":f4(d["ground"],n).copy(),"level":f4(d["levels"],n).copy() if d["levels"] else None,"way":mask[...,0].copy(),"wet":mask[...,2].copy(),"road":drive[...,0].copy(),"solid":np.unpackbits(np.frombuffer(base64.b64decode(d["solid"]),np.uint8)).reshape(CELL,CELL),"tops":np.frombuffer(base64.b64decode(d["tops"]),np.uint8).reshape(CELL,CELL),"pool":pool,"trees":f4(d["trees"],6).copy(),"things":f4(d["things"],7).copy(),"paths":f4(d["paths"],10).copy(),"banks":banks,"walls":np.c_[walls,own[walls[:,7].astype(int)],tip] if len(walls) else np.zeros((0,12)),"shrubs":np.c_[s["x"]/512+o[0],s["y"]/512+o[1],s["high"]/28,s["wide"]/24,s["deep"]/24,turn,s["kind"]&31,s["kind"]>>5]}
+    return {"at":(i,j),"quay":quay,"ground":f4(d["ground"],n).copy(),"level":f4(d["levels"],n).copy() if d["levels"] else None,"way":mask[...,0].copy(),"wet":mask[...,2].copy(),"road":drive[...,0].copy(),"solid":np.unpackbits(np.frombuffer(base64.b64decode(d["solid"]),np.uint8)).reshape(CELL,CELL),"tops":np.frombuffer(base64.b64decode(d["tops"]),np.uint8).reshape(CELL,CELL),"pool":pool,"trees":f4(d["trees"],6).copy(),"things":f4(d["things"],7).copy(),"paths":f4(d["paths"],10).copy(),"banks":banks,"walls":np.c_[walls,own[walls[:,7].astype(int)],tip,down] if len(walls) else np.zeros((0,13)),"shrubs":np.c_[s["x"]/512+o[0],s["y"]/512+o[1],s["high"]/28,s["wide"]/24,s["deep"]/24,turn,s["kind"]&31,s["kind"]>>5]}
 class City:
     def __init__(self,home,only=None):
         self.home=home; self.version=version(home,"tile.py","t"); files=sorted((home/"cache").glob(self.version+"_*.json")); files=[f for f in files if not only or next((only/"cache").glob("t[0-9]*"+f.name[len(self.version):]),None)]
-        with ProcessPoolExecutor(3) as p: self.blocks=list(p.map(read,files,chunksize=16))
+        with ProcessPoolExecutor(2) as p: self.blocks=list(p.map(read,files,chunksize=16))
         at=np.array([b["at"] for b in self.blocks]); self.low=at.min(0); n=at.max(0)-self.low+1; self.origin=self.low*CELL; w,h=(n*CELL).tolist()
         self.ground=np.full((h//2+1,w//2+1),np.nan,np.float32); self.level=self.ground.copy(); big=lambda s,v=0: np.full((h*s,w*s),v,np.uint8); self.way,self.wet,self.road,self.pool,self.solid,self.tops,self.has=big(2),big(2),big(2),big(2),big(1),big(1),big(1)
         for b in self.blocks:
@@ -33,7 +34,8 @@ class City:
             for k in("way","wet","road","pool"): getattr(self,k)[c*2:c*2+2*CELL,a*2:a*2+2*CELL]=b[k]
             for k in("solid","tops"): getattr(self,k)[c:c+CELL,a:a+CELL]=b[k]
             self.has[c:c+CELL,a:a+CELL]=1
-        for k in("trees","things","paths","banks","walls","shrubs"): setattr(self,k,np.concatenate([b[k] for b in self.blocks]))
+        for k in("trees","things","paths","banks","quay","walls","shrubs"): setattr(self,k,np.concatenate([b[k] for b in self.blocks]))
+        self.blocks=[{"at":b["at"],"ground":b["ground"]} for b in self.blocks]
         self.decks=json.loads((home/"cache"/(version(home,"bridges.py","bridges")+".json")).read_text())["decks"]; self.shape=[shapely.Polygon([p[:2] for p in d["rings"][0]],[[p[:2] for p in r] for r in d["rings"][1:]]) for d in self.decks]; self.tree=shapely.STRtree(self.shape); [shapely.prepare(q) for q in self.shape]
     def pick(self,image,p,scale):
         q=np.floor((np.asarray(p)[:,:2]-self.origin)*scale).astype(int); ok=(q>=0).all(1)&(q[:,0]<image.shape[1])&(q[:,1]<image.shape[0]); out=np.zeros(len(q),image.dtype); out[ok]=image[q[ok,1],q[ok,0]]; return out
@@ -79,11 +81,17 @@ def ground(c):
     hole=(c.wet>131)&~(cv2.dilate(c.pool,np.ones((5,5)))>0)&~big(c.solid)&~big(c.covered)&big(c.has); n,mark,info,mid=cv2.connectedComponentsWithStats(hole.astype(np.uint8)); out["ground.hole"]=[(float(info[k,4]),*(mid[k]/2+c.origin).tolist(),"") for k in range(1,n)]
     b=c.banks; land=b[:,:2]+b[:,2:4]*1.6; miss=c.land(land)-b[:,4]; bad=(abs(miss)>.35)&(c.pick(c.covered,land,1)==0)&(c.pick(c.solid,land,1)==0)&(c.pick(c.has,land,1)>0); out["ground.bank"]=rows(b[bad,:2],abs(miss[bad]),["land above" if v>0 else "gap" for v in miss[bad]]); c.counts["ground.bank"]=len(b)
     v,u=np.nonzero(c.covered); p=np.c_[u,v]+c.origin+.5; z,d=c.land(p),c.deck(p); bad=z>d+.02; out["ground.bridge"]=rows(p[bad],(z-d)[bad])
-    gy,gx=np.gradient(c.ground,2.); tilt=np.hypot(gx,gy); wall=cv2.resize(cv2.distanceTransform(1-c.solid,cv2.DIST_L2,5)[::2,::2],c.ground.shape[::-1],interpolation=cv2.INTER_NEAREST); land=np.isnan(c.level)&~np.isnan(c.ground); smooth=soil.fill(np.nan_to_num(c.ground,nan=60.),(wall>4)|~land); miss=c.ground-smooth; shown=~R&(abs(c.ground-G)<.3); inner=cv2.distanceTransform(np.pad((~np.isnan(c.ground)).astype(np.uint8),1),cv2.DIST_L2,5)[1:-1,1:-1]>5; bad=land&inner&(wall>0)&(wall<=3)&(abs(miss)>.4)&~shown&(cv2.resize(c.covered,c.ground.shape[::-1],interpolation=cv2.INTER_NEAREST)==0); out['ground.wall']=rows(c.nodes(bad),abs(miss[bad]),['hump' if v>0 else 'pit' for v in miss[bad]]); beside=cv2.dilate(cv2.resize(c.covered,(c.ground.shape[1],c.ground.shape[0]),interpolation=cv2.INTER_NEAREST),np.ones((7,7)))>0; bad=(tilt>1.73)&beside&np.isnan(c.level); out["ground.slab"]=rows(np.repeat(c.nodes(bad),4,0),np.repeat(tilt[bad],4)); return out
+    gy,gx=np.gradient(c.ground,2.); tilt=np.hypot(gx,gy); wall=cv2.resize(cv2.distanceTransform(1-c.solid,cv2.DIST_L2,5)[::2,::2],c.ground.shape[::-1],interpolation=cv2.INTER_NEAREST); land=np.isnan(c.level)&~np.isnan(c.ground); known=(wall>4)|~land; smooth=soil.fill(np.nan_to_num(c.ground,nan=60.),known); side=distance_transform_edt(~known,return_distances=False,return_indices=True); miss=c.ground-smooth; own=c.ground-c.ground[side[0],side[1]]; miss=np.where(np.sign(miss)==np.sign(own),np.sign(miss)*np.minimum(abs(miss),abs(own)),0.); shown=~R&(abs(c.ground-G)<.3); inner=cv2.distanceTransform(np.pad((~np.isnan(c.ground)).astype(np.uint8),1),cv2.DIST_L2,5)[1:-1,1:-1]>5; bad=land&inner&(wall>0)&(wall<=3)&(abs(miss)>.4)&~shown&(cv2.resize(c.covered,c.ground.shape[::-1],interpolation=cv2.INTER_NEAREST)==0); out['ground.wall']=rows(c.nodes(bad),abs(miss[bad]),['hump' if v>0 else 'pit' for v in miss[bad]]); beside=cv2.dilate(cv2.resize(c.covered,(c.ground.shape[1],c.ground.shape[0]),interpolation=cv2.INTER_NEAREST),np.ones((7,7)))>0; bad=(tilt>1.73)&beside&np.isnan(c.level); out["ground.slab"]=rows(np.repeat(c.nodes(bad),4,0),np.repeat(tilt[bad],4)); return out
+def pond(c):
+    out={}; G,_,_=c.lidar; known=~np.isnan(c.level); dry=cv2.resize(c.covered,c.ground.shape[::-1],interpolation=cv2.INTER_NEAREST)==0; off=cv2.medianBlur(np.where(known&~np.isnan(G),G-c.level,0).astype(np.float32),5); inner=cv2.distanceTransform(known.astype(np.uint8),cv2.DIST_L2,5)>2; bad=known&dry&inner&(abs(off)>1.5); p=c.nodes(bad); w=water.water(); canal=shapely.union_all([q for q in w.Q if q.intersection(w.canal).area>q.area/2]); drained=shapely.contains_xy(canal.buffer(1),*p.T)&(off[bad]<0); out["water.level"]=rows(p[~drained],abs(off[bad][~drained]),["water too low" if v>0 else "water too high" for v in off[bad][~drained]])
+    cut=(c.wet>130).astype(np.uint8); edge=(cv2.dilate(cut,np.ones((3,3),np.uint8))>0)&(cut==0); v,u=np.nonzero(edge); p=np.c_[u,v]/2+c.origin+.25; p=p[(c.pick(c.covered,p,1)==0)&(c.pick(c.solid,p,1)==0)&(c.pick(c.has,p,1)>0)]
+    if len(c.quay) and len(p): p=p[cKDTree(c.quay).query(p,distance_upper_bound=4.)[0]>4]
+    far,at=distance_transform_edt(~known,return_indices=True); q=tuple(np.clip(np.round((p-c.origin)/2).astype(int),0,np.array(known.shape[::-1])-1).T[::-1]); rise=c.land(p)-c.level[at[0][q],at[1][q]]; bad=(far[q]<4)&(rise>.05); out["water.gap"]=rows(p[bad],rise[bad]); c.counts["water.gap"]=len(p); return out
 def stand(c):
-    out={}; marks={int(o) for m in json.loads((HERE/"page/models/index.json").read_text()) for o in m["own"]}; w=c.walls; l=np.hypot(w[:,2]-w[:,0],w[:,3]-w[:,1]); mid=(w[:,:2]+w[:,2:4])/2; front=mid+np.c_[w[:,3]-w[:,1],w[:,0]-w[:,2]]/np.maximum(l,1e-6)[:,None]*1.6; g=c.land(front); mine=~np.isin(w[:,10].astype(np.int64),list(marks))&(l>2)&(c.pick(c.solid,front,1)==0)
+    out={}; marks={int(o) for m in json.loads((HERE/"page/models/index.json").read_text()) for o in m["own"]}; w=c.walls; l=np.hypot(w[:,2]-w[:,0],w[:,3]-w[:,1]); mid=(w[:,:2]+w[:,2:4])/2; front=mid+np.c_[w[:,3]-w[:,1],w[:,0]-w[:,2]]/np.maximum(l,1e-6)[:,None]*1.6; g=c.land(front); mine=~np.isin(w[:,10].astype(np.int64),list(marks))&(l>2)&(c.pick(c.solid,front,1)==0)&(c.pick(c.has,front,1)>0)
+    t=np.linspace(0,1,9)[:,None]; line=(w[:,None,:2]*(1-t)+w[:,None,2:4]*t).reshape(-1,2); under=w[:,6]+w[:,12]-c.land(line).reshape(-1,9).min(1); bad=(l>1)&(under>.02)&(c.pick(c.has,mid,1)>0)&~np.isin(w[:,10].astype(np.int64),list(marks)); out["stand.open"]=rows(mid[bad],under[bad],[f"house {int(o)}" for o in w[bad,10]])
     bad=mine&(g>w[:,6]+w[:,11]-1.5); out["stand.buried"]=rows(mid[bad],(g-w[:,6]-w[:,11]+1.5)[bad],[f"house {int(o)}" for o in w[bad,10]])
-    part=np.linspace(0,1,9); at=(w[:,None,:2]*(1-part)[:,None]+w[:,None,2:4]*part[:,None])+(np.c_[w[:,3]-w[:,1],w[:,0]-w[:,2]]/np.maximum(l,1e-6)[:,None])[:,None]*.6; far=at.reshape(-1,2); z=c.land(far).reshape(-1,9); z[c.pick(c.solid,far,1).reshape(-1,9)>0]=np.nan; door=w[:,6]+w[:,8]+.05; seen=mine&(l>1.7)&(w[:,5]-w[:,8]>2.4)&~np.isnan(z).all(1); high=np.where(np.isnan(z),-1e9,z).max(1)-door; low=door-np.where(np.isnan(z),1e9,z).min(1)
+    part=np.linspace(0,1,9); at=(w[:,None,:2]*(1-part)[:,None]+w[:,None,2:4]*part[:,None])+(np.c_[w[:,3]-w[:,1],w[:,0]-w[:,2]]/np.maximum(l,1e-6)[:,None])[:,None]*.6; far=at.reshape(-1,2); z=c.land(far).reshape(-1,9); past=far+(front-mid).repeat(9,0)/1.6; z[((c.pick(c.solid,past,1)>0)|(c.pick(c.has,far,1)==0)).reshape(-1,9)]=np.nan; door=w[:,6]+w[:,8]+.05; seen=mine&(l>1.7)&(w[:,5]-w[:,8]>2.4)&~np.isnan(z).all(1); high=np.where(np.isnan(z),-1e9,z).max(1)-door; low=door-np.where(np.isnan(z),1e9,z).min(1)
     miss=high+.05; bad=mine&~np.isnan(z).all(1)&(abs(miss)>.3); out["stand.building"]=rows(mid[bad],abs(miss[bad]),["sinks" if v>0 else "floats" for v in miss[bad]])
     bad=seen&(high>.15); out["front.sunk"]=rows(mid[bad],high[bad]); bad=seen&(low>.3)&(w[:,9]>=0); out["front.high"]=rows(mid[bad],low[bad]); c.counts["front.sunk"]=c.counts["front.high"]=int(seen.sum())
     t=c.trees; miss=t[:,2]-c.land(t); bad=abs(miss)>.3; out["stand.tree"]=rows(t[bad],abs(miss[bad]),["floats" if v>0 else "sinks" for v in miss[bad]])
@@ -91,7 +99,7 @@ def stand(c):
     q=c.things[np.isin(c.things[:,3],DRAWN)]; g,d=c.height(q),c.deck(q); miss=q[:,2]-g; other=q[:,2]-d; miss=np.where(~np.isnan(other)&(abs(other)<abs(miss)),other,miss); bad=abs(miss)>.3; out["stand.thing"]=rows(q[bad],abs(miss[bad]),[f"kind {int(k)} {'floats' if v>0 else 'sinks'}" for k,v in zip(q[bad,3],miss[bad])]); return out
 def place(c):
     t,s=c.trees,c.shrubs; every=np.r_[np.c_[t[:,:2],np.where(t[:,5]>.5,DREAM,BOTH),np.zeros(len(t))],np.c_[s[:,:2],s[:,7],np.ones(len(s))]]; name=np.where(every[:,3]>0,"shrub","tree"); free=c.pick(c.covered,every,1)==0; when=every[:,2]
-    road=c.pick(c.road,every,2)/16.-8; way=c.pick(c.way,every,2)/16.-8; amount=np.where(when==DREAM,way,road); bad=free&(amount>.3); out={"place.road":rows(every[bad],amount[bad],name[bad])}
+    road=(c.pick(c.road,every,2)-128.)/32; way=c.pick(c.way,every,2)/16.-8; amount=np.where(when==DREAM,way,road); bad=free&(amount>.3); out={"place.road":rows(every[bad],amount[bad],name[bad])}
     p=c.paths[np.isnan(c.paths[:,8])]; T=shapely.STRtree(shapely.linestrings(p[:,:4].reshape(-1,2,2))); at=shapely.points(every[:,:2]); i,k=T.query(at,predicate="dwithin",distance=1.4); over=np.zeros(len(every))
     if len(i): np.maximum.at(over,i,p[k,4]/2-shapely.distance(at[i],T.geometries[k]))
     bad=free&(over>0); out["place.path"]=rows(every[bad],over[bad],name[bad]); bad=c.pick(c.solid,every,1)>0; climb=np.r_[np.zeros(len(t),bool),s[:,6]==11]; deep=c.pick(np.minimum(cv2.distanceTransform(c.solid,cv2.DIST_L2,3)*10,250).astype(np.uint8),every,1)/10; bad&=(deep>1.)&~climb; out["place.building"]=rows(every[bad],deep[bad],name[bad]); wet=c.pick(c.wet,every,2)/16.-8; reed=np.r_[np.zeros(len(t),bool),s[:,6]==8]; bad=free&(wet>.5)&~reed; out["place.water"]=rows(every[bad],wet[bad],name[bad]); return out
@@ -128,7 +136,7 @@ def crossing(c,line,up,off,which,rule,step=.1):
             for i in order: now=z[i]=k[i] if not np.isnan(k[i]) and (now is None or np.isnan(g[i]) or now>k[i]-FALL) else g[i]
             return z
         both=[walk(range(len(p))),walk(range(len(p)-1,-1,-1))]
-    else: flag=up[np.minimum(np.searchsorted(far,d),len(up)-1)]>0; both=[np.where(flag&~np.isnan(k),k,g)]
+    else: flag=up[np.minimum(np.searchsorted(far,d),len(up)-1)]>0; both=[np.where(~np.isnan(k)&(flag|(k-g<HEAD)),k,g)]
     worst=None
     for z in both:
         gap=2; jump=abs(z[gap:]-z[:-gap]); hit=(c.pick(c.solid,p,1)==0)&(np.hypot(*(p-smooth).T)<abs(off)+.1); jump=np.where(hit[gap:]&hit[:-gap],jump,0); i=int(np.nanargmax(jump)) if np.isfinite(jump).any() else 0
@@ -147,6 +155,28 @@ def cross(c):
             if worst and worst[0]>STEP: bad.append((*worst,"falls" if worst[0]>1 else "steps"))
         out[name]=bad; c.counts[name]=n
     return out
+def painted(d,p):
+    v=np.reshape(d["v"],(-1,4)); t=np.reshape(d["t"],(-1,3)); out=np.full(len(p),np.nan); T=shapely.STRtree(shapely.polygons(v[t][:,:,:2]))
+    for i,k in zip(*T.query(shapely.points(p),predicate="intersects")): a,b,e=v[t[k]]; m=np.array([a[:2]-e[:2],b[:2]-e[:2]]).T; u=np.linalg.solve(m,p[i]-e[:2]) if abs(np.linalg.det(m))>1e-9 else (1/3,1/3); out[i]=a[3]*u[0]+b[3]*u[1]+e[3]*(1-u[0]-u[1])
+    return out
+def bands(decks):
+    out=[]; n=0
+    for d in decks:
+        q=shapely.Polygon([p[:2] for p in d["rings"][0]],[[p[:2] for p in r] for r in d["rings"][1:]])
+        for x,y,ex,ey,half,kind in d.get("ends",[]):
+            if kind not in bridges.KINDS[:bridges.CARS]: continue
+            s=np.arange(.3,3.4,.3); p=np.c_[x-ex*s,y-ey*s]; ray=[shapely.LineString([p[-1],p[-1]+np.array([-ey,ex])*w*40]).intersection(q.boundary) for w in(1,-1)]; side=min((r.distance(shapely.Point(p[-1])) for r in ray if not r.is_empty),default=99.)
+            if side<WALKS+.5: continue
+            n+=1; rim=painted(d,p); wide=float((rim<WALKS).sum()*.3)
+            if wide>0: out.append((round(wide,1),x,y,f"{d['name'] or '-'} {kind}"))
+    return out,n
+def ledges(decks,ground,made=bridges.aprons):
+    out=[]; n=0
+    for d in decks:
+        if not d.get("ends"): continue
+        edge=np.array(bridges.aprons(d,ground,.3,0.,99.)).reshape(-1,14); has={tuple(r[:2]) for r in made(d,ground)} if made else set(); n+=len(d["ends"]); bad=[(float(r[2]-r[6]),float(r[0]),float(r[1]),d["name"] or "-") for r in edge if r[2]-r[6]>LEDGE and tuple(r[:2]) not in has]
+        for x,y,ex,ey,half,_ in d["ends"]: near=[b for b in bad if abs((b[1]-x)*ex+(b[2]-y)*ey)<6 and abs((b[2]-y)*ex-(b[1]-x)*ey)<half]; out+=[max(near)] if near else []
+    return out,n
 def spans(c):
     out={"bridge.end":[],"bridge.wall":[],"bridge.span":[],"bridge.pierced":[]}; L,Lt=world()[2:4]; key=lambda p:(round(p[0],1),round(p[1],1)); over=[k for k,(l,t) in enumerate(L) if t.get("bridge") not in(None,"no") and t["highway"] in bridges.KINDS and len(c.tree.query(l,predicate="intersects"))]; meet=collections.defaultdict(list)
     for k,(l,t) in enumerate(L):
@@ -168,7 +198,7 @@ def spans(c):
                 for r in c.decks[i]["rings"]:
                     r=np.array(r); low=r[:,3] if r.shape[1]>3 else bridges.sample(r[:,:2])[0]; high=np.maximum(r[1:,2]-low[1:],r[:-1,2]-low[:-1]); s=shapely.linestrings(np.stack([r[:-1,:2],r[1:,:2]],1)); bad=np.flatnonzero((high>PARAPET)&shapely.intersects(s,mid))
                     if len(bad): b=bad[np.argmax(high[bad])]; m=r[b:b+2,:2].mean(0); o=c.deck([m+(m-c.shape[i].centroid.coords[0])*0+v for v in((.8,0),(-.8,0),(0,.8),(0,-.8))],[v for v in range(len(c.decks)) if v!=i]); out["bridge.wall"]+=[] if not np.isnan(o).all() else [(float(high[b]),*m,t.get("name","-"))]
-    c.counts["bridge.end"]=n
+    c.counts["bridge.end"]=n; out["bridge.band"],c.counts["bridge.band"]=bands(c.decks); out["bridge.ledge"],c.counts["bridge.ledge"]=ledges(c.decks,c.land)
     for k,(d,q) in enumerate(zip(c.decks,c.shape)):
         x0,y0,x1,y1=q.bounds; g=np.stack(np.meshgrid(np.arange(x0+1,x1,3.),np.arange(y0+1,y1,3.)),-1).reshape(-1,2); g=g[shapely.contains_xy(q,g[:,0],g[:,1])]
         if len(g)<4: continue
@@ -190,7 +220,7 @@ def streets(c):
     for l,t in c.roads:
         up=t.get("bridge") not in(None,"no"); p=along(l,1.)
         if len(p)<3: continue
-        g=c.height(p); d=c.deck(p,c.tree.query(l,predicate="intersects")); z=np.where(np.isnan(d)|(not up)&(abs(d-g)>1.5),g,d); hop=abs(np.diff(z)); bad=np.flatnonzero(hop>.15); step+=rows(p[bad],hop[bad],t.get("name","-"))
+        near=c.tree.query(l,predicate="intersects"); g=c.height(p); d=c.deck(p,near); rides=np.full(len(p),up); part=[] if up else bridges.ridden(l,[c.decks[k] for k in near],.7,4.); rides|=shapely.distance(shapely.points(p),shapely.union_all(part))<.6 if part else False; z=np.where(np.isnan(d)|~rides&(abs(d-g)>1.5),g,d); hop=abs(np.diff(z)); bad=np.flatnonzero(hop>.15); step+=rows(p[bad],hop[bad],t.get("name","-"))
         if not up and l.length>12: r=abs(z-gaussian_filter1d(z,8,mode="nearest")); k=int(np.nanargmax(np.nan_to_num(r))); bump+=[(float(r[k]),*p[k],t.get("name","-"))] if r[k]>.3 else []
     return {"road.step":step,"road.bump":bump}
 def worst(found,many=10,apart=20.):
@@ -199,12 +229,18 @@ def worst(found,many=10,apart=20.):
         if all(np.hypot(r[1]-o[1],r[2]-o[2])>apart for o in out): out.append(r)
         if len(out)==many: break
     return out
-def take(city): global CITY; CITY=city
+def lend(city,room):
+    out={}
+    for k,v in vars(city).items():
+        if isinstance(v,np.ndarray) and v.nbytes>1e6 and v.dtype!=object: np.save(f"{room}/{k}.npy",v); v=pathlib.Path(room)/(k+".npy")
+        out[k]=v
+    return out
+def take(parts): global CITY; CITY=City.__new__(City); vars(CITY).update({k:np.load(v,mmap_mode="r") if isinstance(v,pathlib.Path) and v.suffix==".npy" else v for k,v in parts.items()})
 def part(name): t=time.time(); CITY.counts={}; out=globals()[name](CITY); return name,round(time.time()-t,1),out,CITY.counts
-def look(home=HERE,hands=3,only=None):
+def look(home=HERE,hands=2,only=None):
     city=City(home,only); city.counts={}; city.covered; found={}
-    with ProcessPoolExecutor(hands,initializer=take,initargs=(city,)) as p:
-        for name,took,out,counts in p.map(part,("cross","ground","spans","streets","stand","place")): found.update(out); city.counts.update(counts); print(name,took,"s",file=sys.stderr)
+    with tempfile.TemporaryDirectory(dir=HERE/"cache",prefix="tmp_check_") as room,ProcessPoolExecutor(hands,initializer=take,initargs=(lend(city,room),)) as p:
+        for name,took,out,counts in p.map(part,("cross","ground","spans","streets","stand","place","pond")): found.update(out); city.counts.update(counts); print(name,took,"s",file=sys.stderr)
     return city,found
 if __name__=="__main__":
     t=time.time(); given=lambda k: pathlib.Path(sys.argv[sys.argv.index(k)+1]) if k in sys.argv else None; home=given("--city") or HERE; c,found=look(home,only=given("--only")); limits=json.loads((HERE/"check.json").read_text()); fail=0

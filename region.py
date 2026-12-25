@@ -27,5 +27,17 @@ def streets():
     tags=pa.list_(pa.list_(pa.string())); T=pa.table({"id":[w[0] for w in W],"nodes":[w[1] for w in W],"lon":[w[2] for w in W],"lat":[w[3] for w in W],"tags":pa.array([w[4] for w in W],tags),**dict(zip(("x0","y0","x1","y1"),B))}).take(order); pq.write_table(T,KEEP/"way.parquet",compression="zstd",row_group_size=2048)
     x,y=sides([n[1] for n in N],[n[2] for n in N]); x,y=x.astype("f4"),y.astype("f4"); T=pa.table({"id":[n[0] for n in N],"lon":[n[1] for n in N],"lat":[n[2] for n in N],"tags":pa.array([n[3] for n in N],tags),"x0":x,"y0":y,"x1":x,"y1":y}).take(np.lexsort((x,np.floor(x/CELL),np.floor(y/CELL)))); pq.write_table(T,KEEP/"node.parquet",compression="zstd",row_group_size=4096)
     print(len(W),"ways",len(N),"nodes",[round((KEEP/f"{k}.parquet").stat().st_size/1e6,1) for k in("way","node")],"MB",round(time.time()-t,1),"s",flush=True)
+LIDAR="/vsicurl/https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/{}-mosaic-1m-{}.tif"; LAND=(-26624,-24576,26624,20480)
+def lidar(kind,step):
+    """One lidar surface of the whole region on our own grid, south first, read from the coarse levels of the two files that meet in the west."""
+    import rasterio; from rasterio.vrt import WarpedVRT; from rasterio.transform import from_origin; from rasterio.enums import Resampling; from land import MX,MY
+    f=KEEP/f"{kind}{step}.npy"; t=time.time()
+    if f.exists(): return np.load(f,mmap_mode="r")
+    x0,y0,x1,y1=LAND; w,h=(x1-x0)//step,(y1-y0)//step; out=np.full((h,w),np.nan,"f4")
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",GDAL_HTTP_USERAGENT="map-sketch/1.0",GDAL_HTTP_MAX_RETRY=3,GDAL_HTTP_RETRY_DELAY=1,CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",GDAL_CACHEMAX=512):
+        for part in("9_2","8_2"):
+            with rasterio.open(LIDAR.format(part,kind),overview_level=int(np.log2(step))-1) as d,WarpedVRT(d,crs="EPSG:2959",transform=from_origin(x0+MX,y1+MY,step,step),width=w,height=h,resampling=Resampling.bilinear) as v: a=np.flipud(v.read(1,masked=True).astype("f4").filled(np.nan))
+            out=np.where(np.isnan(out),a,out); print(kind,step,"m",part,"covers",round(float(np.isfinite(a).mean()),3),round(time.time()-t,1),"s",flush=True)
+    w=f.with_suffix(".tmp.npy"); np.save(w,out); w.replace(f); return out
 if __name__=="__main__":
-    for k in sys.argv[1:] or KINDS: streets() if k=="osm" else fetch(k)
+    for k in sys.argv[1:] or KINDS: streets() if k=="osm" else lidar(k[:3],int(k[3:])) if k[:3] in("dtm","dsm") else fetch(k)
