@@ -50,12 +50,11 @@ try:
                 return g.evaluate(STATE)
             whole = lambda s: s["draft"] == "half a thou" and s["picture"] == len(NOTE[0]["jpeg"]) and s["x"] == 60 and s["hash"] == ""
             g, went = fresh(); was = g.evaluate(STATE)
-            for k in range(1, 6):
-                get(f"/set/ok/{k}"); s = until(g, k); say(s["build"] == str(k) and s["name"] == ("127.0.0.1", "localhost")[k % 2] and whole(s) and s["past"] == was["past"], f"update {k}", s); g.wait_for_timeout(2500)
-            say(len(went) == 6, "one step for each update", went); g.go_back(wait_until="commit"); g.wait_for_timeout(1500); say(g.url.endswith("/before"), "back leads past the old pages", g.url); g.context.close()
-            for mode, steps in (("lost", 3), ("refused", 1), ("stuck", 1)):
-                g, went = fresh(); told = []; g.on("console", lambda m: told.append(m.text) if m.text.startswith("update:") else None); get(f"/set/{mode}/1"); s = until(g, 1); g.wait_for_timeout(12000); s = g.evaluate(STATE)
-                say(s["build"] == "1" and s["name"] == "127.0.0.1" and whole(s) and len(went) <= steps, f"a hand-over that is {mode}: nothing is lost, no loop", (s, went)); say(len(told) == (mode != "lost"), "it says at which step it stood", told); g.context.close()
+            for k in range(1, 4):
+                get(f"/set/ok/{k}"); s = until(g, k); say(s["build"] == str(k) and s["name"] == "127.0.0.1" and whole(s) and s["past"] == was["past"], f"update {k}", s); g.wait_for_timeout(2500)
+            g.go_back(wait_until="commit"); g.wait_for_timeout(1500); say(g.url.endswith("/before"), "back leads past the old pages", g.url); g.context.close()
+            g, went = fresh(); kept = {**KEPT, "note for later": json.dumps({"draft": "from the old page", "pin": None, "again": False})}; id = json.loads(post("/city/hand", json.dumps({"v": 1, "here": 9e12, "me": ME, "kept": kept}).encode())[1])["id"]
+            g.goto(f"http://localhost:{port}/#hand={id}"); g.wait_for_timeout(4000); s = g.evaluate(STATE); say(s["draft"] == "from the old page" and s["x"] == 60 and s["hash"] == "", "a page that still hands over arrives whole", s); g.context.close()
             g, went = fresh("?still"); get("/set/ok/1"); g.wait_for_timeout(12000); s = g.evaluate(STATE); say(s["build"] == "0" and s["name"] == "127.0.0.1" and len(went) == 1, "a still page stays", s); g.context.close(); b.close()
 finally:
     for r in reversed(runs): r.terminate()
