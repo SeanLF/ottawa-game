@@ -12,6 +12,8 @@ import { rowOf } from "../people/clothes";
 import { rows, type Vehicle } from "../player/move.ts";
 import { type Mount, taken, worn } from "../player/taken.ts";
 import { plume } from "../plume";
+import { dents } from "../harm/harm.ts";
+import { jolted, standing } from "../harm/standing";
 import { hum, VOICES } from "../rides/hum.ts";
 import { struck } from "./struck.ts";
 import { skid } from "../rides/skid";
@@ -51,7 +53,7 @@ export const taking = (site: Site) => {
   const did = (...deed: Parameters<typeof law.did>): void => { if (minded() && !(learning.on && ACCIDENTS.has(deed[0]))) law.did(...deed); };
   const heard = (p: Spot) => { const dx = p.x - me.x, dy = p.y - me.y; return { left: Math.sin(Math.atan2(dy, dx) - me.look), far: Math.hypot(dx, dy) }; };
   const modelOf = ({ ride, stands, small }: Prize): string => (ride ?? stands)?.model ?? small?.fleet ?? "horse";
-  const mountOf = (p: Prize): Mount => { const model = modelOf(p); return { ride: rides.takes[model].ride as Vehicle, model, paint: p.ride ? `#${p.ride.paint.getHexString()}` : p.stands?.paint ?? "" }; };
+  const mountOf = (p: Prize): Mount => { const model = modelOf(p); return { ride: rides.takes[model].ride as Vehicle, model, paint: p.ride ? `#${p.ride.paint.getHexString()}` : p.stands?.paint ?? "", harm: p.ride?.harm ?? p.stands?.car?.harm }; };
   const thing = ({ ride, stands, rider, loose, small }: Prize): object | undefined => ride ?? stands ?? small ?? rider ?? loose;
   const same = (a: Prize | null, b: Prize): boolean => a !== null && thing(a) === thing(b);
   const motorOf = (model: string) => (rows[rides.takes[model]?.ride as Vehicle]?.found ? site.street()?.make(model) ?? null : null);
@@ -83,7 +85,7 @@ export const taking = (site: Site) => {
     const { x, y, z, face } = last, side = [1, -1].map((s) => ({ x: x + Math.sin(face) * BESIDE * s, y: y - Math.cos(face) * BESIDE * s })).find((p) => site.free(p.x, p.y)) ?? { x, y };
     if (his) { const m = his; his = null; Object.assign(m, { his: "stands" }); const out = landing({ x, y, face }, { x: x - Math.sin(face), y: y + Math.cos(face) }, m.wide / 2 + BESIDE, site.free); me.x = out.x; me.y = out.y; worn.now = 0; return; }
     if (own.ride === "horse") { if (horse !== null) crowd?.herd.push({ kind: horse, ...side, z, face }); return; }
-    const motor = motorOf(own.model), one = street?.park({ model: own.model, paint: own.paint, ...(motor ? { x, y } : side), z, face });
+    const motor = motorOf(own.model), one = street?.park({ model: own.model, paint: own.paint, harm: worn.harm, ...(motor ? { x, y } : side), z, face });
     if (motor) { const out = landing({ x, y, face }, { x: x - Math.sin(face), y: y + Math.cos(face) }, motor.wide / 2 + BESIDE, site.free); me.x = out.x; me.y = out.y; }
     if (one) { left.push(one); if (worn.now >= WRECK) wrecks.set(one, uni.uT.value); else suffered.set(one, worn.now); }
     worn.now = 0;
@@ -158,7 +160,9 @@ export const taking = (site: Site) => {
     if (kind === "shot") { suffers(ram.bullet); return; }
     if (kind === "crash" && (rows[ride as Vehicle].engine || rows[ride as Vehicle].motor) && street) {
       const body = bodyOf(ride as Vehicle), c = Math.cos(last.face) * last.speed * ram.shove, s = Math.sin(last.face) * last.speed * ram.shove, met = street.rides.find((r) => !r.rider && under({ ...me, face: last.face }, { ...body, front: body.front + r.front }, 0, r, r.wide / 2 + 0.6));
-      if (met) { street.shove(met, c, s, ram.stands); did("crash", true); }
+      if (met) { street.shove(met, c, s, ram.stands); dents(met, me, much); did("crash", true); }
+      const still = met ? null : standing().find((r) => under({ ...me, face: last.face }, { ...body, front: body.front + r.front }, 0, r, r.wide / 2 + 0.6));
+      if (still) { dents(still, me, much); jolted(still, uni.uT.value); }
     }
     sound.crash(Math.min(1, much / 16));
     suffers(wears(build(ride as Vehicle), much));
