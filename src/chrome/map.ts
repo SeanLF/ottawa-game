@@ -57,6 +57,6 @@ export const miniMap = (world: World, travel: Travel) => {
     drawn = made.chart(world, element, pin, { drag: (on) => { dragging = on; if (!on) settle(); }, visit, grow: () => resize("large") });
   };
   const begin = () => { load().catch((e: unknown) => console.warn("no map", e)); };
-  return { element, begin, step: (dt: number) => drawn?.step(dt), visit, home: () => drawn?.home(), toggle, enter, leave, close: () => { if (see("map") === "large") large(false); } };
+  return { element, begin, step: (dt: number) => drawn?.step(dt), visit, home: () => drawn?.home(), end: () => { drawn?.end(); drawn = null; }, toggle, enter, leave, close: () => { if (see("map") === "large") large(false); } };
 };
 export type MiniMap = ReturnType<typeof miniMap>;
