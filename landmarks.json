@@ -1148,7 +1148,12 @@
      "rise": 28
     }
    ],
-   "seen": "photo: a dark lantern under the spire"
+   "seen": "photo: a dark lantern under the spire",
+   "dress": {
+    "paint": [
+     "#8a8985"
+    ]
+   }
   },
   {
    "name": "Commissariat, Bytown Museum",
@@ -2002,7 +2007,12 @@
      "roof": "copper"
     }
    ],
-   "seen": "photo: tower with a green spire at the north end, chancel towards Queen Street"
+   "seen": "photo: tower with a green spire at the north end, chancel towards Queen Street",
+   "dress": {
+    "paint": [
+     "#82796a"
+    ]
+   }
   },
   {
    "name": "St Andrew’s Church",
@@ -2031,7 +2041,7 @@
    ],
    "dress": {
     "paint": [
-     "#a69a85"
+     "#978b77"
     ]
    },
    "seen": "photo: tan grey stone, a dark spire"
@@ -2048,7 +2058,13 @@
    "eaves": 8,
    "roof": "nave",
    "front": 240,
-   "line": "Designed by Thomas Fuller, who also drew the first Parliament."
+   "line": "Designed by Thomas Fuller, who also drew the first Parliament.",
+   "dress": {
+    "paint": [
+     "#8b8d8c"
+    ]
+   },
+   "seen": "photo: the colour of the stone"
   },
   {
    "name": "Sacré-Cœur Church",
@@ -2148,7 +2164,13 @@
      "top": "crenel",
      "rise": 2
     }
-   ]
+   ],
+   "dress": {
+    "paint": [
+     "#8c8272"
+    ]
+   },
+   "seen": "photo: the colour of the stone"
   },
   {
    "name": "First Baptist Church",
@@ -2178,7 +2200,7 @@
    ],
    "dress": {
     "paint": [
-     "#a9a89f"
+     "#98978f"
     ]
    },
    "seen": "photo: grey stone, a green copper spire"
@@ -2336,7 +2358,13 @@
    "eaves": 7,
    "roof": "nave",
    "front": 240,
-   "line": "Small Anglican church beside the grounds of Rideau Hall."
+   "line": "Small Anglican church beside the grounds of Rideau Hall.",
+   "dress": {
+    "paint": [
+     "#868581"
+    ]
+   },
+   "seen": "photo: the colour of the stone"
   },
   {
    "name": "St Theresa’s Church",
