@@ -1,6 +1,10 @@
 Thank you
 This city was built with AI. It leans on the work of a great many people who share their maps, models, sounds, songs and code for free. Without them it would have been far harder to make. They are all listed below.
-It also leans on ideas from people we admire. The cheeky achievements owe their spirit to Dungeon Crawler Carl by Matt Dinniman: go and read it. The words and voices in here are our own, and he has nothing to do with this game.
+It also leans on ideas from people we admire. The cheeky achievements owe their spirit to Dungeon Crawler Carl by Matt Dinniman: go and read it. The words and voices in here are our own, and Dinniman has nothing to do with this game.
+
+Help out
+Found something wrong? Fix it if you can and send it in, or leave a note from inside the game.
+If something in here reads as unfair or biased towards anybody, say so, and say what would be better. Nobody is meant to be made small. This is for fun, and to share Canadian things.
 
 The city
 Map: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright, with OpenMapTiles, https://openmaptiles.org, OpenFreeMap, https://openfreemap.org, and Overture Maps, https://docs.overturemaps.org/attribution
@@ -8,6 +12,7 @@ Heights: High Resolution Digital Elevation Model, Natural Resources Canada (Open
 Air photo and street trees: City of Ottawa open data
 Street photos: Mapillary contributors (CC BY-SA 4.0), https://www.mapillary.com
 Planes: adsb.lol (ODbL), https://adsb.lol
+Flags of the embassies: flag-icons by Panayiotis Lipiridis (MIT), https://github.com/lipis/flag-icons
 
 Trees
 Shapes: made with ez-tree by Daniel Greenheck (MIT), https://github.com/dgreenheck/ez-tree
@@ -84,6 +89,7 @@ Weapons in the games
 Shapes: Quaternius, 50 Low Poly Guns, https://quaternius.com/packs/ultimategun.html (CC0)
 Shots, reloads and clicks: The Free Firearm Sound Library by Still North Media, https://archive.org/details/the-free-firearm-sound-effects-library-by-still-north-media (CC0). Changed: cut, filtered and made louder
 How he carries, draws, aims, fires and reloads a gun: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0): pistol-idle-aim, pistol-aim-neutral, pistol-walk, pistol-shoot, pistol-reload, rifle-idle, rifle-walk, rifle-fire, rifle-reload, weapon-draw. Changed: fitted to the player, arms raised and lowered, the draw from the belt made by code
+How he claps, salutes, bows and dances: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0): clapping, salute, bow, dance-arm-pump, dance-reach-hip. Changed: fitted to the player, cut, and laid over his walk. The wave, the thumb, the fingers, the hand on the heart and the cartwheel are made by code
 How he jumps, falls and lands: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0): jump-start, jump-running, freefall, jump-land. Changed: fitted to the player
 How he runs and sprints: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0): sprint. Changed: fitted to the player, made even on both feet, and mixed with his jog
 How he turns on the spot: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0): turn-left-90, turn-right-90. Changed: fitted to the player
@@ -94,15 +100,51 @@ Voices that call out achievements
 Four invented voices, made with OpenAI Codex for this city. Nobody real speaks there
 
 Music
-Maple Leaf Rag, Frogs Legs Rag, City Sunshine, Study and Relax, Connecting Rainbows, Midnight in the Green House, Future Setting A, Old Time Piano Slow Car Chase: Kevin MacLeod, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
-The Celebrated Minuet for Piano, Magic in the Garden: Rafael Krux, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
-Folk Song: Brian Boyko, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
-Isolation Waltz, Neptunian Princess, Patron Saint of Heists, Drop Point: Bryan Teoh, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
-Be Chillin, Parhelion: Alexander Nakarada, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
-Chill Urban, Electronic Q 80s Incarnate, ElectroFreak, Drum n Bass B Drive: Frank Nora, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
-Goldcrest: James Anderson, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
-River Meditation: Jason Shaw, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
-Changed: brought to one loudness.
+After the Ball: George J. Gaskin, https://archive.org/details/AfterTheBallByGeorgeJ.Gaskin1893 (recorded in 1893, public domain by age in the United States)
+Vive la Canadienne: Eva Gauthier, https://archive.org/details/loc-jukebox-21851-vive-la-canadienne (public domain)
+The Washington Post: 82nd Airborne Division Band, https://archive.org/details/WashingtonPostMarch (public domain, work of the US government)
+A la claire fontaine: Olivier Alary, https://archive.org/details/a-la-claire-fontaine (CC BY-NC-SA 4.0)
+Daisy Bell: Dan W. Quinn, https://archive.org/details/daisy-bell-original-1894-phonograph-recording-with-lyrics (recorded in 1893, public domain by age in the United States)
+The Maple Leaf Forever: Victor Military Band, https://archive.org/details/loc-jukebox-15739-the-maple-leaf-forever (recorded in 1915, public domain by age in the United States)
+Alouette: Eva Gauthier, https://archive.org/details/loc-jukebox-22494-alouette (recorded in 1917, public domain by age in the United States)
+The Blue Danube: Metropolitan Orchestra, https://archive.org/details/78_the-blue-danube-waltz_metropolitan-orchestra_gbia0388473a (recorded in 1902, public domain by age in the United States)
+Over the Waves: Dance Orchestra, https://archive.org/details/78_sobre-las-olas-waltz-over-the-waves-waltz_dance-orchestra-rosas_gbia0297572a (recorded in 1904, public domain by age in the United States)
+The Kiss Waltz: United States Marine Band, https://archive.org/details/TheKissWaltzByTheUnitedStatesMarineBand1893 (recorded in 1893, public domain by age in the United States)
+US Army Lancers, Second Figure: Peerless Orchestra, https://archive.org/details/PeerlessOrchestra (recorded in 1902, public domain by age in the United States)
+Durang's Hornpipe: Don Richardson, https://archive.org/details/Don_Richardson_Durangs_Hornipe_1916 (recorded in 1916, public domain by age in the United States)
+The Liberty Bell (banjo): Vess L. Ossman, https://archive.org/details/LibertybellbybyOssman1896ish (recorded in 1896, public domain by age in the United States)
+The High School Cadets: United States Marine Band, https://archive.org/details/InternetJukebox.JPS.40 (public domain)
+Waltz in C sharp minor, Op. 64 No. 2: Chopin (Musopen), https://archive.org/details/musopen-chopin (CC0 1.0)
+Night Owl, Day Bird, My Always Mood: Broke For Free, https://archive.org/details/Directionless_EP-8295 (CC BY 3.0)
+Something Elated: Broke For Free, https://archive.org/details/Something_EP-9563 (CC BY-NC 3.0)
+Enthusiast: Tours, https://archive.org/details/Enthusiast-12325 (CC BY 3.0)
+Decompress: Lee Rosevere, https://archive.org/details/leerosevere_musicforpodcasts_5 (CC BY 4.0)
+As Colourful As Ever, Knock Knock: Broke For Free, https://archive.org/details/BrokeForFreeLayers (CC BY 3.0)
+Caught In The Beat: Broke For Free, https://archive.org/details/Slam_Funk-7603 (CC BY 3.0)
+Chasing Fireflies, Early Evening, Morning Sun: Lee Rosevere, https://archive.org/details/lee-rosevere-promise (CC BY-NC 4.0)
+Going In Circles: Lee Rosevere, https://archive.org/details/leerosevere_musicforpodcasts_6 (CC BY 4.0)
+Shoepop: Loyalty Freak Music, https://archive.org/details/LoyaltyFreakMusicMELODIESWITHABEAT2018030251947223 (CC0 1.0)
+Chillin with a Drink at the Club: Loyalty Freak Music, https://archive.org/details/LoyaltyFreakMusicTOCHILLANDSTAYAWAKE20170923132621469 (CC0 1.0)
+Together We Are Stronger: Komiku, https://archive.org/details/Komiku-Poupis_incredible_adventures (CC0 1.0)
+Go to the Picnic, Sweet Sun, Yippee!: Loyalty Freak Music, https://archive.org/details/LoyaltyFreakMusicPOSITIVEATTITUDE20170920175908839 (CC0 1.0)
+Floating Temple, Red Hair, Blue Sky: Monplaisir, https://archive.org/details/Monplaisir-RelaxingUkulele (CC0 1.0)
+Harbor, Scenery: Kai Engel, https://archive.org/details/KaiEngelTheRun (CC BY 3.0)
+Together to Play, Play the Guitar for Me, A Happy Mandolin, Time to Do Some Sport, Play Play Play: Komiku, https://archive.org/details/komiku-animal-summer-music-camp (CC0 1.0)
+The Calling, On the Tracks of the Elders, Tonight, We Feast: Komiku, https://archive.org/details/komiku-the-adventure-goes-on-vol.-1 (CC0 1.0)
+Neon Riding, Time for Love, After Wave, The Night Heat: Herr Doktor, https://archive.org/details/enrmp397_herr_doktor_-_time_for_love (CC BY-NC-SA 3.0)
+Revenge, Miami Call: Herr Doktor, https://archive.org/details/enrmp345_herr_doktor_-_199x (CC BY-NC-SA 3.0)
+Resonance: HOME, https://archive.org/details/Home-Odyssey (CC BY-NC 3.0 US)
+High Technologic Beat Explosion, Everyone Is So Alive, After Party: Loyalty Freak Music, https://archive.org/details/ROBOTDANCE (CC0 1.0)
+Under Control, Walking on a Blackhole: the Transisters, https://archive.org/details/afm022_thetransisters_undercontrol (CC BY-NC-SA 2.0 DE)
+Dark City Lights, Conform to the Norm: Antonio Bizarro, https://archive.org/details/enrmp428_antonio_bizarro_-_city_of_industry__cruel_devices (CC BY-NC-SA 4.0)
+Can't Stop My Feet!, Dance Robot Activate, Sweat Time: Loyalty Freak Music, https://archive.org/details/LoyaltyFreakMusic-ROLLERDISCODANCEDANCE (CC0 1.0)
+Rakish Paddy and Miss McLeod's Reel: Tom Ennis, Redie Johnson, Tom Quigley, https://archive.org/details/TomEnnisRedieJohnsonAndTomQuigleyMissMcleodsReelRakishPaddy (recorded in 1923, public domain by age in the United States)
+Post Horn Galop: H.M. Scots Guards Band, https://archive.org/details/78_post-horn-galop_hm-scotch-guards-band-koenig_gbia3015883a (recorded in 1922, public domain by age in the United States)
+Orpheus in the Underworld Overture, Part 2: Cincinnati Symphony Orchestra, Eugene Ysaye, https://archive.org/details/a6140borpheusinhadesr7333507 (recorded in 1920, public domain by age in the United States)
+The Prohibition and The Contradiction (reels): Michael Coleman and Tom Gannon, https://archive.org/details/MichaelColemanandTomGannonProhibitionReel (recorded in 1922, public domain by age in the United States)
+Old Time Piano Slow Car Chase: Kevin MacLeod, https://archive.org/details/freepd (public domain, CC0 1.0)
+Changed: brought to one loudness. Licences: https://creativecommons.org/licenses/
+
 
 Recorded sounds
 04776 Noisy street car moving.wav: Robinhood76, https://freesound.org/s/213560/ (CC BY-NC 3.0)

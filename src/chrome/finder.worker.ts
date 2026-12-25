@@ -3,6 +3,7 @@ import type { Inside } from "../inside";
 import { finder, type Found, type From, type Row } from "./finder.ts";
 import known from "./known.json";
 import { withShops } from "./shops.ts";
+import { PUBLIC, way } from "../ways.ts";
 
 export interface Ask extends From { text: string }
 export interface Answer { text: string; groups: Found[][]; failed: boolean }
@@ -11,11 +12,12 @@ const HILL = /^(Centre|East|West) Block$|^Peace Tower$/;
 const get = async <T>(path: string): Promise<T> => { const r = await fetch(path); if (!r.ok) throw new Error(`${path} ${r.status}`); return r.json() as Promise<T>; };
 const once = <T>(make: () => Promise<T>) => { let made: Promise<T> | null = null; return () => (made ??= make().catch((e) => { made = null; throw e; })); };
 const names = once(async () => {
-  const [rows, marks, plan] = await Promise.all([get<Row[]>("/models/finds-names-2.json"), get<Mark[]>("/models/index.json"), get<Inside["plan"]>("/indoor").catch((e: unknown) => { console.warn("no shops of the shopping centre to search", String(e)); return null; })]), largest = new Map<string, Mark>();
+  const [rows, marks, plan] = await Promise.all([get<Row[]>("/models/finds-names-2.json"), get<Mark[]>("/models/index.json"), get<Inside["plan"]>(way("/indoor")).catch((e: unknown) => { console.warn("no shops of the shopping centre to search", String(e)); return null; })]), largest = new Map<string, Mark>();
   for (const m of marks) if (m.r > (largest.get(m.name)?.r ?? 0)) largest.set(m.name, m);
   return finder([...known.map(({ name, also, at: [x, y], level }): Row => [name, also, "landmark", x, y, 4, null, level]), ...[...largest.values()].map(({ name, mx, my }): Row => [name, HILL.test(name) ? "Parliament Hill" : "", "landmark", mx, my, 3]), ...(plan ? withShops(rows, plan) : rows)]);
 });
-const streets = once(async () => homes(await get<Street[]>("/models/finds-homes-1.json")));
+/** The house numbers may not be passed on (Overture marks those of Ottawa LicenseRef-Proprietary), so the public page finds streets only. */
+const streets = once(async () => (PUBLIC ? null : homes(await get<Street[]>("/models/finds-homes-1.json"))));
 self.addEventListener("message", async ({ data: { text, ...from } }: MessageEvent<Ask>) => {
   const [places, houses] = await Promise.allSettled([names(), numbered(text) ? streets() : null]), groups: Found[][] = [];
   for (const one of [places, houses]) if (one.status === "rejected") console.warn("no list to search", String(one.reason));

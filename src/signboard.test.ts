@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { face, rows } from "./houses/shape.ts";
-import told from "./houses/rows.json" with { type: "json" };
+import { told } from "./houses/known.ts";
 import { front } from "./houses/front.ts";
 import { sink } from "./houses/sink.ts";
 import { type Board, contrast, hung, inkOn, lettered, MARGIN, type Tint, usual } from "./signboard.ts";

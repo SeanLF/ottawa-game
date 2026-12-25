@@ -114,6 +114,12 @@ const BUILD = {
     b.tube([on(0.09), on(0.102)], 0.017, STEEL, { sides });
     b.add(new SphereGeometry(0.031, b.fine ? 16 : 8, b.fine ? 12 : 6), "#ffffff", { ...PAINT, m: b.at(0, on(0.13).y, on(0.13).z) });
   },
+  cigarette: (b) => {
+    const n = b.fine ? 8 : 5;
+    b.add(new CylinderGeometry(0.0042, 0.0042, 0.06, n, 1), "#ffffff", { ...PAINT, m: b.at(0, 0.02, 0.07, 1.25) });
+    b.add(new CylinderGeometry(0.0043, 0.0043, 0.02, n, 1), "#c98a4b", { m: b.at(0, 0.008, 0.032, 1.25) });
+    b.add(new CylinderGeometry(0.0046, 0.0044, 0.008, n, 1), "#ff6a1c", { m: b.at(0, 0.031, 0.103, 1.25) });
+  },
   bedroll: (b) => {
     const many = b.fine ? 24 : 7, round = b.fine ? 18 : 8, high = [[0, 0.29], [0.15, 0.3], [0.36, 0.325], [0.55, 0.315], [0.75, 0.335], [0.88, 0.32], [0.96, 0.2], [1, 0.04]], wide = [[0, 0.29], [0.2, 0.29], [0.6, 0.25], [0.88, 0.24], [0.96, 0.19], [1, 0.1]];
     const read = (rows, t) => { const k = Math.max(1, rows.findIndex(([q]) => q >= t)), [a, p] = rows[k - 1], [c, q] = rows[k], u = (t - a) / (c - a), s = u * u * (3 - 2 * u); return p + (q - p) * s; };

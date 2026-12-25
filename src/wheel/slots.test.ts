@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { test } from "node:test";
+import { isDrawn } from "../chrome/open.ts";
 import { latch, loose } from "../controls/latch.ts";
 import sets from "../controls/sets.json" with { type: "json" };
 import flyers from "../fly/flyers.json" with { type: "json" };
@@ -13,7 +13,7 @@ test("every ride, every flyer and every game is on the wheel, with a picture and
   for (const [id, row] of Object.entries(rides)) assert.equal(all.has(id), !("found" in row), id);
   for (const id of Object.keys(games)) assert.ok(all.has(id), id);
   for (const id of Object.keys(flyers)) assert.deepEqual(all.get(id)?.set, { fly: id });
-  for (const s of all.values()) { assert.ok(existsSync(new URL(`../chrome/symbols/${s.symbol}.png`, import.meta.url)), s.symbol); assert.notEqual(s.says, ""); }
+  for (const s of all.values()) { assert.ok(isDrawn(s.symbol), s.symbol); assert.notEqual(s.says, ""); }
   const known = Object.values(sets).flatMap((s) => s.controls.map((c) => c.action));
   for (const { run } of all.values()) assert.ok(run === undefined || known.includes(run), run);
   for (const id of standard) assert.ok(all.has(id), id);

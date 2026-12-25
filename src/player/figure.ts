@@ -24,11 +24,18 @@ mat4 boneAt(float b, float row) { ivec2 o = ivec2(int(b + 0.5) * 3, int(row + 0.
 mat4 poseAt(float row) { return boneAt(joints.x, row) * shares.x + boneAt(joints.y, row) * shares.y + boneAt(joints.z, row) * shares.z; }
 mat4 actAt(vec3 a) { float i = floor(a.z); return poseAt(a.x + mod(i, a.y)) * (1.0 - a.z + i) + poseAt(a.x + mod(i + 1.0, a.y)) * (a.z - i); }
 mat4 posed() { return actAt(uOne) * (1.0 - uMix) + actAt(uTwo) * uMix; }
-uniform float uShod; uniform vec2 uFists; uniform vec2 uGust; uniform vec3 uHands[6];
+uniform float uShod; uniform vec2 uFists; uniform vec2 uUp; uniform vec2 uThumb; uniform vec2 uGust; uniform vec3 uHands[6]; uniform vec3 uThumbs[6];
+vec3 spun(vec3 v, vec3 e, float a) { return v * cos(a) + cross(e, v) * sin(a) + e * dot(e, v) * (1.0 - cos(a)); }
 vec3 closed(vec3 p, inout vec3 n) {
-  int k = p.x > 0.0 ? 0 : 3; float much = p.x > 0.0 ? uFists.x : uFists.y;
+  int k = p.x > 0.0 ? 0 : 3; float much = p.x > 0.0 ? uFists.x : uFists.y, lifts = p.x > 0.0 ? uThumb.x : uThumb.y;
+  if (abs(lifts) > 0.02) {
+    vec3 from = p - uThumbs[k], w = uThumbs[k + 1], e = uThumbs[k + 2]; float out1 = dot(from, w);
+    if (out1 > 0.0 && out1 < 0.1 && length(from - w * out1) < 0.03) { float a = lifts * smoothstep(0.0, 0.015, out1); n = spun(n, e, a); return uThumbs[k] + spun(from, e, a); }
+  }
   if (much < 0.02) return p;
   vec3 at = uHands[k], f = uHands[k + 1], h = uHands[k + 2], d = p - at; float far = dot(d, f), up = dot(d, h);
+  if (abs(dot(d, cross(f, h))) < 0.0105) much *= 1.0 - (p.x > 0.0 ? uUp.x : uUp.y);
+  if (much < 0.02) return p;
   if (far <= 0.0 || up > 0.03 || length(d) > 0.14) return p;
   float big = 0.021 / much, t = far / big, nf = dot(n, f), nh = dot(n, h);
   n += f * (nf * cos(t) - nh * sin(t) - nf) + h * (nf * sin(t) + nh * cos(t) - nh);
@@ -66,7 +73,7 @@ const posed = (table: Uint16Array, bones: number, bone: number, { x: first, y: c
 /** The player's own body. `poses` is a file, or rows that somebody writes himself. After the rows of a file there is one more, for a jump and for what he does with a gun on a ride. With `helmeted` he leaves his hat at home. */
 export const figure = async (id: string, bones: number, frames: number, floor: THREE.IUniform<number>, poses: string | Uint16Array = id, helmeted = false) => {
   const [map, summer, skull, table] = await Promise.all([sheet(wardrobe(id)), shape(wardrobe(id)), once("my skull", skullOf), typeof poses === "string" ? fetch(`/models/folk/${poses.includes(".") ? poses : `${poses}.bones`}`).then((r) => { if (!r.ok) throw new Error(`${poses}.bones ${r.status}`); return r.arrayBuffer(); }) : poses]);
-  const live = table instanceof Uint16Array, wide = bones * 12, own = (): Uint16Array => { const all = new Uint16Array((frames + 1) * wide); all.set(new Uint16Array(table as ArrayBuffer).subarray(0, frames * wide)); return all; }, cells = live ? table : own(), mixed = new Float32Array(wide), before = new THREE.Vector2(), feel = { /** His feet are in skating boots: his own shoes and the ends of his trousers go inside them. */ uShod: { value: 0 }, uFists: { value: new THREE.Vector2() }, uGust: { value: new THREE.Vector2() }, uHands: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) } }, twelve = new Float64Array(12), rows = new THREE.DataTexture(cells, bones * 3, live ? frames : frames + 1, THREE.RGBAFormat, THREE.HalfFloatType), one = { value: new THREE.Vector3(0, 1, 0) }, two = { value: new THREE.Vector3(0, 1, 0) }, mix = { value: 0 }, more = { ...feel, uBones: { value: rows }, uOne: one, uTwo: two, uMix: mix, uFloor: floor, wear: { value: new THREE.Vector4() }, uSkull: { value: skull }, uCut: { value: CUTS.indexOf(row.cut as (typeof CUTS)[number]) } }, cutOf = (name: string): number => CUTS.indexOf(name as (typeof CUTS)[number]);
+  const live = table instanceof Uint16Array, wide = bones * 12, own = (): Uint16Array => { const all = new Uint16Array((frames + 1) * wide); all.set(new Uint16Array(table as ArrayBuffer).subarray(0, frames * wide)); return all; }, cells = live ? table : own(), mixed = new Float32Array(wide), before = new THREE.Vector2(), feel = { /** His feet are in skating boots: his own shoes and the ends of his trousers go inside them. */ uShod: { value: 0 }, uFists: { value: new THREE.Vector2() }, /** A hand that is closed but for its middle finger, and how far its thumb is turned out, in radians. */ uUp: { value: new THREE.Vector2() }, uThumb: { value: new THREE.Vector2() }, uThumbs: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, uGust: { value: new THREE.Vector2() }, uHands: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) } }, twelve = new Float64Array(12), rows = new THREE.DataTexture(cells, bones * 3, live ? frames : frames + 1, THREE.RGBAFormat, THREE.HalfFloatType), one = { value: new THREE.Vector3(0, 1, 0) }, two = { value: new THREE.Vector3(0, 1, 0) }, mix = { value: 0 }, more = { ...feel, uBones: { value: rows }, uOne: one, uTwo: two, uMix: mix, uFloor: floor, wear: { value: new THREE.Vector4() }, uSkull: { value: skull }, uCut: { value: CUTS.indexOf(row.cut as (typeof CUTS)[number]) } }, cutOf = (name: string): number => CUTS.indexOf(name as (typeof CUTS)[number]);
   rows.needsUpdate = true;
   const skinned = new THREE.Mesh(summer, dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), false, more, true)), shade = new THREE.Mesh(summer, dress(dark(), true, more, true)), whole = new THREE.Group();
   skinned.receiveShadow = shade.receiveShadow = true;

@@ -48,14 +48,15 @@ const clumpsOf = (): THREE.InstancedBufferGeometry => {
   g.setIndex(index);
   return g;
 };
-/** Two walls that turn towards him and a roof of six triangles. Each triangle of the roof ends in a corner of its own, which carries the direction it faces. */
-const homeOf = (): THREE.BufferGeometry => {
+/** Two walls that turn towards him and a roof of six triangles. Each triangle of the roof has a corner of its own, which carries the direction it faces: the one the graphics card reads, the `first` since main.ts asks for that, the last where it cannot. */
+const homeOf = (first: boolean): THREE.BufferGeometry => {
   const wall = (x: number, z: number): number[][] => [[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1]].map(([a, y]) => (x ? [0.5, y, -a, 1, 0, 0] : [a, y, 0.5, 0, 0, z]));
   const roof = [[-0.5, 2, 0.5, 0, 0, 1], [0.5, 2, 0.5, 0, 0, 1], [0.5, 2, -0.5, 0, 0, -1], [-0.5, 2, -0.5, 0, 0, -1], [-0.5, 3, 0, -1, 0, 0], [0.5, 3, 0, 1, 0, 0]], all = [...wall(0, 1), ...wall(1, 0), ...roof], g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(all.flatMap((v) => v.slice(0, 3)), 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute(all.flatMap((v) => v.slice(3)), 3));
   const [a, b, c, d, p, q] = [8, 9, 10, 11, 12, 13];
-  return g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7, q, a, b, q, p, a, p, c, d, p, q, c, b, c, q, d, a, p]);
+  const faces = [[q, a, b], [q, p, a], [p, c, d], [p, q, c], [b, c, q], [d, a, p]].flatMap(([u, v, own]) => (first ? [own, u, v] : [u, v, own]));
+  return g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7, ...faces]);
 };
 export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer) => {
   const early: Piece[] = [];
@@ -63,7 +64,7 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   /** The ground under him is asked for together with everything else, so that the page does not open later because of it. */
   const index = fetch("/models/far/pieces-3.json").then((r) => r.json() as Promise<Index>), near = pieces("near", index.then((i) => i.near), CLOSE, (p) => take(p), (p) => leave(p)), wide = pieces("wide", index.then((i) => i.wide), REACH, (p) => take(p), (p) => leave(p)), there = (x: number, y: number): boolean => near.there(x, y) && wide.there(x, y);
   const his = Promise.all([near.known, wide.known]).then(async () => { for (let k = 0; k < 600 && !there(me.x, me.y); k += 1) { if (!near.there(me.x, me.y)) near.step(me.x, me.y); if (!wide.there(me.x, me.y)) wide.step(me.x, me.y); await new Promise((go) => { setTimeout(go, 8); }); } });
-  const [got, { rows }] = await Promise.all([files(), index]), drawn = plan(renderer, got.heights[0]), town = homes(renderer, rows, homeOf()), group = new THREE.Group(), { ground, tree, house } = looks(got, { ...drawn.uniforms, homes: { value: town.table } }), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
+  const [got, { rows }] = await Promise.all([files(), index]), drawn = plan(renderer, got.heights[0]), town = homes(renderer, rows, homeOf(renderer.getContext().getExtension("WEBGL_provoking_vertex") !== null)), group = new THREE.Group(), { ground, tree, house } = looks(got, { ...drawn.uniforms, homes: { value: town.table } }), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
   /** The far ring as it was: other ground for the pieces it has, and other streets. The pieces change one a frame. */
   let then: Afar | null = null;
   const aged = new Map<Piece, Float32Array>(), waits: Piece[] = [], raw = (x: number, y: number): number | null => heightIn(x, y, (p) => p.high);

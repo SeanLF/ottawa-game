@@ -7,7 +7,7 @@ import { house, roles, shutBy, signed } from "./house.ts";
 import { crown, outline } from "./opening.ts";
 import { away, covered, filled, inset, outlines, type Ring, sideOf } from "./outline.ts";
 import { bonesOf } from "./ridge.ts";
-import told from "./rows.json" with { type: "json" };
+import { told } from "./known.ts";
 import { offices } from "./lot.ts";
 import { face, type Row, rows } from "./shape.ts";
 import { worked } from "./sink.ts";

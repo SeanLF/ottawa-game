@@ -1,5 +1,7 @@
+import { say, words } from "../shell/words.ts";
 import { filled, lineFor } from "./line.ts";
 import lines from "./lines.json";
+import { way } from "../ways.ts";
 
 const KEY = "view", LAST = "line", SLOW = 3000, AGAIN = 500, GONE = 1300, READ = 6500, FINE = 0.7;
 const part = <E extends Element = HTMLElement>(name: string): E => {
@@ -18,25 +20,28 @@ const spot = (): { x: number; y: number } => {
   const url = new URLSearchParams(location.search), me = JSON.parse(sessionStorage.getItem("me") ?? "null") ?? { x: 10, y: 8 };
   return { x: Number(url.get("x") ?? me.x), y: Number(url.get("y") ?? me.y) };
 };
+const WAITS = "Waiting for the server";
 const speak = ({ x, y }: { x: number; y: number }): void => {
   const says = lineFor(lines, x, y, sessionStorage.getItem(LAST) ?? "", Math.random());
   sessionStorage.setItem(LAST, says);
-  line.textContent = says;
+  line.textContent = say(says);
   clearTimeout(turns);
   turns = window.setTimeout(() => speak({ x, y }), READ);
 };
+/** The first line may stand there before the French book has come. */
+void words.speak(document.documentElement.lang === "fr" ? "fr" : "en").then(() => { if (line.textContent) line.textContent = say(line.textContent); });
 /** Everything else waits for the data server, which is away for some 15 s when it starts again. Only this part can say so. */
 const server = async (): Promise<void> => {
-  const slow = setTimeout(() => { clearTimeout(turns); line.textContent = "Waiting for the server"; }, SLOW);
+  const slow = setTimeout(() => { clearTimeout(turns); line.textContent = say(WAITS); }, SLOW);
   for (;;) {
-    const r = await fetch("/kinds").catch(() => null);
+    const r = await fetch(way("/kinds")).catch(() => null);
     void r?.body?.cancel();
     if (r?.ok) break;
     await new Promise((done) => { setTimeout(done, AGAIN); });
   }
   clearTimeout(slow);
   served = true;
-  if (line.textContent === "Waiting for the server") speak(spot());
+  if (line.textContent === say(WAITS)) speak(spot());
   fill();
 };
 const store = (image: string): void => {
@@ -57,7 +62,7 @@ export const cover = {
     speak(to);
     fill();
   },
-  broken: (): void => { clearTimeout(turns); line.textContent = "The city did not load."; retry.hidden = false; },
+  broken: (): void => { clearTimeout(turns); line.textContent = say("The city did not load."); retry.hidden = false; },
   /** Keeps his view for the next start: at once when the page goes, in the background while he stands. */
   keep: (now: HTMLCanvasElement): void => store(now.toDataURL(type, FINE)),
   remember: (now: HTMLCanvasElement): void => now.toBlob((blob) => {

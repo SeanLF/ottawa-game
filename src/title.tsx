@@ -1,3 +1,4 @@
+import { words } from "./shell/words.ts";
 import "./chrome.css";
 import "./chrome/ease.ts";
 import { useEffect, useRef, useSyncExternalStore } from "react";
@@ -12,6 +13,7 @@ import { saves } from "./saves";
 const none = (): void => undefined;
 /** The first page: the city is not loaded, so it costs next to nothing to leave it open. */
 const Title = () => {
+  useSyncExternalStore(words.on, words.get);
   const page = useView("page"), rows = useRows(saves.goOn, false), all = useSyncExternalStore(saves.on, saves.get), inside = useRef<HTMLDivElement>(null);
   useFrame(() => { input.read(false); });
   useThumbs({ page: `title ${page}`, inside, leads: page === "credits" ? "scroll" : "tiles", turn: none });

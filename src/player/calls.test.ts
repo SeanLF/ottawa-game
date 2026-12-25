@@ -27,5 +27,5 @@ test("on a ride the left stick gives the signal and no longer makes him run", ()
   assert.deepEqual(who(on, "Gamepad_LeftThumbstick"), ["signal"]);
   assert.deepEqual(who(on, "KeyG"), ["signal"]);
   assert.deepEqual(who(foot, "Gamepad_LeftThumbstick"), ["hurry"]);
-  assert.deepEqual(who(foot, "KeyG"), []);
+  assert.deepEqual(who(foot, "KeyG"), ["moves"]);
 });

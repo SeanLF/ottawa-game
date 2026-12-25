@@ -76,11 +76,12 @@ import { saves } from "./saves";
 import { left } from "./saves/left.ts";
 import { happen, onHappen } from "./happens.ts";
 import { resting } from "./seats";
+import { drinking } from "./drink";
 import { shopping } from "./shops";
 import { tall } from "./solids";
 import { arrived } from "./shell/link.ts";
 import { moveOn } from "./shell/move";
-import { newer, touches, unseen } from "./shell/newer.ts";
+import { newer, seldom, touches, unseen } from "./shell/newer.ts";
 import { sweep } from "./shell/sweep";
 import { fuses } from "./fuse";
 import { faultOf } from "./shell/faults";
@@ -111,6 +112,7 @@ import { taking } from "./taking";
 import { stands } from "./taking/around";
 import { alarm } from "./alarm.ts";
 import { runaway } from "./street/runaway";
+import { emotes } from "./emotes";
 import { witness } from "./street/witness";
 import { traffic } from "./traffic";
 import { type Transit, transit } from "./transit";
@@ -143,6 +145,7 @@ import { heft, share, weightOf } from "./weight";
 import { flow, world } from "./world";
 import { yards } from "./yards";
 import { beaches } from "./beach";
+import { PUBLIC, way } from "./ways.ts";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
 if (!canvas) throw new Error("no #view");
@@ -191,9 +194,9 @@ const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirt
 const land = terrain(blocks, { ...put, gone: (x, y) => put.gone(x, y) || (!past() && emptied(x, y)), pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, sea: (x, y) => beyond.now?.wet(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, stand, day.light);
-const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); for (const d of decks) lay(d, younger(d)); });
+const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) => { decks.push(...l.decks); for (const d of decks) lay(d, younger(d)); });
 const sunk: THREE.Group[] = [];
-const steps = json<Stair[]>("/stairs"), dug = Promise.all([json<Dug>("/under").then((d) => { dig(withHalls(d)); }, () => {}).then(() => steps).then((l) => { sunk.push(stairs(scene, settle([...l, ...stations.flatMap(stairsOf)])), portals(scene)); }, () => {}).then(() => { sunk.push(passages(scene, part(stairAt, doorAt))); }), json<Through[]>("/through").then((l) => { sunk.push(rooming(scene, pierce(l))); }, () => {})]);
+const steps = json<Stair[]>(way("/stairs")), dug = Promise.all([json<Dug>(way("/under")).then((d) => { dig(withHalls(d)); }, () => {}).then(() => steps).then((l) => { sunk.push(stairs(scene, settle([...l, ...stations.flatMap(stairsOf)])), portals(scene)); }, () => {}).then(() => { sunk.push(passages(scene, part(stairAt, doorAt))); }), json<Through[]>(way("/through")).then((l) => { sunk.push(rooming(scene, pierce(l))); }, () => {})]);
 laid.then(async () => {
   spirals(scene, decks.flatMap((d) => d.spirals ?? []));
   const all = new THREE.Group();
@@ -203,9 +206,9 @@ laid.then(async () => {
 let roads: Named[] = [];
 /** The streets by their names, of the time he is in. */
 const ways = (): Named[] => (past() ? formerly(toLocal) : roads);
-const named = json<Named[]>("/names").then((l) => { roads = l; });
+const named = json<Named[]>(way("/names")).then((l) => { roads = l; });
 const homes = houses(scene, { block: (i, j) => stand().get(name(i, j)), together: doors.together });
-const marked = landmarks(scene, () => curtain.phase === "open"), known = Promise.all([marked, json<Record<string, number>>("/kinds"), faces(scene, (own) => put.books.redone(own) || homes.has(own) || past()), dug]), sights = late("sights", known);
+const marked = landmarks(scene, () => curtain.phase === "open"), known = Promise.all([marked, json<Record<string, number>>(way("/kinds")), faces(scene, (own) => put.books.redone(own) || homes.has(own) || past()), dug]), sights = late("sights", known);
 
 let mall: { now: Inside | null } = { now: null }, indoor: Buildings | null = null, open = false, grown = false;
 outskirts.catch(() => null).then(() => sprout(scene)).then(() => { grown = true; });
@@ -248,6 +251,7 @@ const sitting = resting(walker), shops = shopping({ mall: halls, eye: walker.eye
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
 const site: Stage = { crowd: () => crowd.now, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
   view: { scene, camera, hit: (px, py) => hit(px, py), ray: (from, way, far) => ray(from, way, far), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } }, warm: async (things) => { for (const o of things) await renderer.compileAsync(o, camera, scene); } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn, throws: walker.throws, rises: walker.rises, machines: frost.small, brings: (x, y) => leave(x, y), docks: (to) => { walker.binds(to !== null); if (to) { Object.assign(me, { x: to.x, y: to.y, lift: 0, indoors: to.level, tilt: 0 }); walker.stand(to.z); walker.turn(to.look); } }, rolling: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], stands: stands(() => stuff.now?.list), ground: (x, y) => land.height(x, y) ?? me.lift, posts: land.posts }, play = games(site), takes = taking(site);
+const bars = drinking({ walker, signs: () => (past() ? aged.now?.up.values() ?? [] : [...blocks.values()].filter((b) => Math.hypot(b.i * CELL + HALF - me.x, b.j * CELL + HALF - me.y) < CELL * 1.2)), ground: (x, y) => land.height(x, y), free: site.free, fade: cutting, leaves: () => takes.law.leaves() });
 const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; await laid.catch(() => null); return doors.block(await raise(i, j, { scene, marks, kinds, books: put.books, at: (x, y) => blocks.get(`${x},${y}`), read: (lot) => homes.draws(lot) && !put.books.redone(lot.own) }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift, covered: () => curtain.phase !== "open" });
 
 const { hit, ray, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land));
@@ -307,7 +311,7 @@ input.on("season", () => world.set({ month: (world.get().month % 12) + 1 }));
 input.on("jump", walker.jump);
 clockwork();
 
-const touched = touches();
+const touched = touches(), SELDOM = 600_000;
 for (const kind of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(kind, touched.touch, { capture: true, passive: true });
 addEventListener("pointermove", (e) => { if (e.movementX || e.movementY) touched.touch(); }, true);
 const mine = new Set([...document.querySelectorAll("script[src], link[href]")].map((e) => e.getAttribute("src") ?? e.getAttribute("href") ?? ""));
@@ -315,13 +319,13 @@ if (!still) {
   const address = arrived(location.search);
   if (address !== null) history.replaceState(null, "", location.pathname + address);
   let line: EventSource | null = null;
-  const listen = () => { line?.close(); line = new EventSource(aside("/news", location)); for (const name of ["fresh", "build"]) line.addEventListener(name, () => check()); };
+  const listen = () => { if (PUBLIC) return; line?.close(); line = new EventSource(aside("/news", location)); for (const name of ["fresh", "build"]) line.addEventListener(name, () => check()); };
   const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, may: () => unseen({ hidden: document.hidden, quiet: touched.quiet(), playing: world.get().game !== "none" || walker.pose().ride !== null }), waits: newer.wait, asked: () => newer.get().asked, reload: () => moveOn(() => !newer.get().asked && tell.writing(), (step) => { console.warn("update:", step); void live.send(faultOf(`update: ${step}`, buildOf(mine))); }), stillHere: () => { window.stop(); listen(); live.follow(); } });
   const check = (): void => { if (newer.get().asked || !tell.writing()) void newest(); };
   newer.on(() => { if (newer.get().asked) check(); });
   listen();
-  setInterval(check, 5000);
-  for (const back of ["focus", "pageshow", "visibilitychange"]) addEventListener(back, check);
+  if (!PUBLIC) setInterval(check, 5000);
+  for (const back of ["focus", "pageshow", "visibilitychange"]) addEventListener(back, PUBLIC ? seldom(check, SELDOM) : check);
   addEventListener("pagehide", () => { if (!left.now) sessionStorage.setItem("me", JSON.stringify(me)); });
 }
 addEventListener("pagehide", () => {
@@ -462,6 +466,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
   reveal(raw, now);
   clock += dt;
 };
+emotes.begin({ pose: walker.pose, turn: walker.turn, push: (dx, dy) => { site.view?.push(dx, dy); }, crowd: () => crowd.now, rides: () => wheels.now?.rides ?? [] });
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
 listens();
 const talk = murmur(), band = music(), din = rumbles(), hisOwn = own(), breath = airs({ wet: (x, y) => land.wet(x, y) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
@@ -485,6 +490,8 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "calls", out: false, part: (dt, out) => { calls.step(out); } },
   { name: "sitting", out: false, part: (dt) => { sitting.step(dt); } },
   { name: "shops", out: false, part: (dt) => { shops.step(dt); } },
+  { name: "bars", out: false, part: (dt) => { bars.step(dt); } },
+  { name: "emotes", out: false, part: (dt) => { emotes.step(dt); } },
   { name: "witness", out: true, part: () => { witness.step(); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
   { name: "music", out: false, part: (dt) => { band(dt, { style: world.get().style, leaves: takes.law.leaves() }); } },

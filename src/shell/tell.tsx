@@ -10,6 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../chrome/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../chrome/ui/tooltip";
 import { show, useFrame, useView } from "../chrome/view";
 import { input } from "../controls";
+import { asks } from "./issue.ts";
 import { live } from "./live";
 import { Newer } from "./newer.tsx";
 import { enough } from "./records";
@@ -82,6 +83,13 @@ const Field = () => {
     </div>
   );
 };
+/** The button of the public page. It has no notes to show: they are issues on GitHub. */
+export const Ask = () => (
+  <>
+    {asks && <Tooltip><TooltipTrigger render={<Button variant="pill" size="round" aria-label="Ask for a change" onClick={tell.open}><Sf name="text.bubble" /></Button>} /><TooltipContent side="bottom">Ask for a change<Keys action="tell" /></TooltipContent></Tooltip>}
+    {createPortal(<div className="pointer-events-none fixed inset-0 overflow-hidden text-sm text-foreground select-none *:[div]:pointer-events-auto"><Newer /></div>, document.body)}
+  </>
+);
 export const Tell = () => {
   const map = useView("map"), wheel = useView("wheel"), sheet = useView("sheet"), sizing = useView("sizing"), /** Only the open city shows the pins of his notes. */ covered = map === "large" || wheel !== null || sheet !== "none" || sizing;
   const { open, draft, sent } = useSyncExternalStore(tell.on, tell.get), rests = !open && draft.trim() !== "", city = useSyncExternalStore(live.on, live.get), { notes } = useSyncExternalStore(unsent.on, unsent.get);

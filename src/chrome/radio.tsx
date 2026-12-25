@@ -1,5 +1,6 @@
 import { cn } from "cn";
-import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { say } from "../shell/words.ts";
 import { radio } from "../sound/music.ts";
 import type { List, Station } from "../sound/songs.ts";
 import { ease } from "./ease.ts";
@@ -13,26 +14,30 @@ import { useView } from "./view";
 
 const NAMES: Record<Station, string> = { fits: "Fits the city", today: "Today", solarpunk: "Solarpunk", cyberpunk: "Cyberpunk", old: "1890s" };
 const cityOf = (list: List): Station => (list === "chase" ? "today" : list === "oldchase" ? "old" : list);
-const Press = ({ says, symbol, action, run, children }: { says: string; symbol: string; action?: string; run: () => void; children?: ReactNode }) => (
-  <Button variant="ghost" aria-label={says} title={says} onClick={run} className="h-10 min-w-10 gap-1 rounded-full px-2 font-normal">{action && <Mark action={action} className="size-5.5 *:*:size-5.5" />}<Sf name={symbol} className="size-5" />{children}</Button>
+const Press = ({ says, symbol, action, run }: { says: string; symbol: string; action?: string; run: () => void }) => (
+  <Button variant="ghost" aria-label={says} title={says} onClick={run} className="h-9 gap-0.5 rounded-lg px-1.5">{action && <Mark action={action} className="size-5 *:*:size-5 *:*:min-w-5" />}<Sf name={symbol} className="size-4.5" /></Button>
 );
-/** What plays, bottom left. It comes with each song and each press and then makes itself small, so the city stays in view. */
+/** What plays, bottom left, and whether there is any sound at all. It comes with each song and each press and then makes itself small, so the city stays in view. */
 export const Player = () => {
-  const { song, station, on, since } = useView("radio"), way = useSyncExternalStore(ease.on, () => ease.get().radio), fresh = useShown("radio", since, STAYS.song, true), [open, setOpen] = useState(false), [over, setOver] = useState(false), pad = useView("device") === "pad", busy = [useView("finding"), useView("telling"), useView("sizing"), useView("map") === "large", useView("wheel") !== null].some(Boolean), shown = !busy && way !== "never" && (fresh || open || (over && !pad));
+  const { song, station, on, since } = useView("radio"), mute = useView("mute"), way = useSyncExternalStore(ease.on, () => ease.get().radio), fresh = useShown("radio", `${since} ${mute}`, STAYS.song, true), [open, setOpen] = useState(false), [over, setOver] = useState(false), pad = useView("device") === "pad";
+  const busy = [useView("finding"), useView("telling"), useView("sizing"), useView("map") === "large", useView("wheel") !== null].some(Boolean), shown = !busy && way !== "never" && (fresh || open || (over && !pad)), small = !shown && !busy && (mute || (!pad && way !== "never"));
   useEffect(() => { if (!open) return; const t = setTimeout(() => setOpen(false), STAYS.song * 1000); return () => clearTimeout(t); }, [open]);
-  const city = station === "fits" ? song && cityOf(song.list) : station, scene = city ? sceneOf(city) : undefined;
+  const city = station === "fits" ? song && cityOf(song.list) : station, scene = city && !mute ? sceneOf(city) : undefined;
+  const title = mute ? "No sound yet" : !on ? "Music off" : song?.title ?? "Tuning in", line = mute ? (pad ? "Press any key on the keyboard" : "Press any key") : [on ? song?.author : null, NAMES[station]].filter(Boolean).map((one) => say(one as string)).join(" · ");
   return (
-    <section aria-label="Music" onPointerEnter={() => setOver(true)} onPointerLeave={() => setOver(false)} className={cn("relative w-10 transition-[height] duration-200 ease-sheet motion-reduce:transition-none", shown ? "h-13" : pad || way === "never" ? "h-0" : "h-10")}>
-      <Button variant="pill" size="round" aria-label="Show the music" aria-expanded={shown} onClick={() => setOpen(!open)} className={cn("absolute bottom-0 left-0 transition-opacity duration-150", (shown || busy || pad || way === "never") && "pointer-events-none opacity-0")}><Sf name={on ? "music.note" : "speaker.slash.fill"} /></Button>
-      <div inert={!shown} className={cn("absolute bottom-0 left-0 flex h-13 w-max origin-bottom-left items-center gap-2.5 rounded-2xl bg-card pr-1.5 pl-1.5 shadow-lift transition-[opacity,scale] duration-200 ease-sheet motion-reduce:transition-opacity", !shown && "pointer-events-none scale-96 opacity-0")}>
-        {scene ? <img src={scene} alt="" draggable={false} className={cn("size-10 rounded-[0.625rem] object-cover", !on && "grayscale")} /> : <span className="grid size-10 place-items-center rounded-[0.625rem] bg-muted"><Sf name="music.note" className="size-5" /></span>}
-        <div role="status" className="w-40">
-          <p className="truncate text-sm leading-4.5 font-semibold">{!on ? "Music off" : song?.title ?? "Tuning in"}</p>
-          <p className="truncate text-xs leading-4 text-muted-foreground">{[on ? song?.author : null, pad || !on ? NAMES[station] : null].filter(Boolean).join(" · ")}</p>
+    <section aria-label="Music" onPointerEnter={() => setOver(true)} onPointerLeave={() => setOver(false)} className={cn("relative w-10 transition-[height] duration-200 ease-sheet motion-reduce:transition-none", shown ? "h-11" : small ? "h-10" : "h-0")}>
+      <Button variant="pill" size="round" aria-label="Show the music" aria-expanded={shown} onClick={() => setOpen(!open)} className={cn("absolute bottom-0 left-0 transition-opacity duration-150", !small && "pointer-events-none opacity-0")}><Sf name={mute ? "speaker.slash.fill" : on ? "music.note" : "pause.fill"} /></Button>
+      <div inert={!shown} className={cn("absolute bottom-0 left-0 flex h-11 w-max origin-bottom-left items-center gap-2 rounded-xl bg-card pr-1.5 pl-1.5 shadow-lift transition-[opacity,scale] duration-200 ease-sheet motion-reduce:transition-opacity", !shown && "pointer-events-none scale-96 opacity-0")}>
+        {scene ? <img src={scene} alt="" draggable={false} className={cn("size-8 rounded-md object-cover", !on && "grayscale")} /> : <span className="grid size-8 place-items-center rounded-md bg-muted"><Sf name={mute ? "speaker.slash.fill" : "music.note"} className="size-4" /></span>}
+        <div role="status" className="max-w-52 pr-1">
+          <p className="truncate text-[0.8125rem] leading-4 font-semibold">{title}</p>
+          <p className="truncate text-xs leading-3.75 text-muted-foreground">{line}</p>
         </div>
-        <Press says={on ? "Music off" : "Music on"} symbol={on ? "pause.fill" : "play.fill"} action="quiet" run={() => radio.quiet()} />
-        <Press says="Next song" symbol="forward.fill" action="song" run={() => radio.next()} />
-        {!pad && <Press says="Another station" symbol="antenna.radiowaves.left.and.right" run={() => radio.dial()}><span className="text-xs text-muted-foreground">{NAMES[station]}</span></Press>}
+        {!mute && <div className="flex">
+          <Press says={on ? "Music off" : "Music on"} symbol={on ? "pause.fill" : "play.fill"} action="quiet" run={() => radio.quiet()} />
+          <Press says="Next song" symbol="forward.fill" action="song" run={() => radio.next()} />
+          {!pad && <Press says="Another station" symbol="antenna.radiowaves.left.and.right" run={() => radio.dial()} />}
+        </div>}
       </div>
     </section>
   );

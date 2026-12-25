@@ -5,7 +5,7 @@ import raw from "./blades.json" with { type: "json" };
 const amount = z.number().positive(), swing = z.enum(["forehand", "backhand"]);
 export type Swing = z.infer<typeof swing>;
 /** What he swings: the blows in turn, the seconds until one lands, until it is over and until the next may begin, how far it reaches in metres, how wide in degrees to each side, and how many it can hit. `push` is as with the guns, where 1 is a shot of the pistol. */
-const row = z.strictObject({ says: z.string().min(1), sound: z.enum(["wood", "steel"]), hands: z.union([z.literal(1), z.literal(2)]), swings: z.array(swing).min(1), winds: amount, follows: amount, next: amount, reaches: amount, wide: amount.max(180), most: amount.int(), push: amount, halts: amount, shakes: amount.max(1) });
+const row = z.strictObject({ says: z.string().min(1), sound: z.enum(["wood", "steel"]), hands: z.union([z.literal(1), z.literal(2)]), swings: z.array(swing).min(1), winds: amount, follows: amount, next: amount, reaches: amount, wide: amount.max(180), most: amount.int(), push: amount, halts: amount, shakes: amount.max(1), /** One hand is enough for it on a ride. */ rides: z.boolean().default(false) });
 export type Blade = z.infer<typeof row>;
 export const blades = z.strictObject({ bat: row, sword: row, axe: row, pike: row, spade: row, glow: row }).parse(raw);
 export type BladeId = keyof typeof blades;

@@ -49,7 +49,7 @@ test("the ball flies over the net and is hit where a player stands", () => {
 const file = new URL("../../../../grow/page/models/far/beaches-1.json", import.meta.url);
 let real: Sands | null = null;
 try { real = JSON.parse(readFileSync(file, "utf8")) as Sands; } catch { real = null; }
-test("the four beaches Sean asked for are there and have room for people", { skip: real ? false : "the city is not here" }, () => {
+test("the four beaches are there and have room for people", { skip: real ? false : "the city is not here" }, () => {
   for (const name of ["Mooney's Bay Beach", "Britannia Beach", "Westboro Beach", "Petrie Island Beach"]) {
     const one = real?.beaches.find((b) => b.name === name);
     assert.ok(one, name);

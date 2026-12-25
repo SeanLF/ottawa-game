@@ -1,5 +1,6 @@
 import { input } from "../controls";
 import { me, uni } from "../core";
+import { answers } from "../emotes/answers";
 import type { Folk, Order, Person } from "../folk";
 import { past } from "../past";
 import { WORN } from "../people/clothes";
@@ -58,6 +59,8 @@ export const guards = (site: Site, fallen: (p: Person) => boolean) => {
       if (!g) return null;
       const { step, away } = beat(p, g.post, g.away, numbers);
       g.away = away;
+      const says = sentry(p) ? null : answers.of(p, { child: false, spared: false, officer: true });
+      if (says) return { ...says, keep: true };
       return { act: step.act, ...(step.pace && { pace: step.pace }), ...(step.to && { to: step.to }), keep: true };
     },
     /** Whether one of them sees him, and how many leaves more that costs. */

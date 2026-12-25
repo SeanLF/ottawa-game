@@ -28,6 +28,7 @@
       { "action": "close", "is": "press", "says": "Close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"], "part": "Menu" },
       { "action": "arms", "is": "hold", "says": "Take what is next to you, load the gun, hold for weapons", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"], "part": "Hands and rides" },
       { "action": "take", "is": "press", "says": "Take a ride", "keyboard": [], "gamepad": [], "hidden": true },
+      { "action": "moves", "is": "hold", "taps": "map", "says": "Again, hold to choose a move such as a wave", "keyboard": ["KeyG"], "gamepad": ["Gamepad_DPad_Down"], "part": "Hands and rides" },
       { "action": "wheel", "is": "hold", "says": "Quick wheel, or tap to put away and take again", "keyboard": ["Tab"], "gamepad": ["Gamepad_LeftShoulder"], "part": "Hands and rides" },
       { "action": "first", "is": "press", "says": "Quick slots 1 to 8", "keyboard": ["Digit1"], "gamepad": [], "part": "Hands and rides" },
       { "action": "second", "is": "press", "says": "Quick slot 2", "keyboard": ["Digit2"], "gamepad": [], "hidden": true },
@@ -42,12 +43,13 @@
       { "action": "fare", "is": "press", "says": "Ride along with the driver", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "lace", "is": "press", "says": "Put on the skates", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "shop", "is": "press", "says": "Buy and sell", "keyboard": [], "gamepad": [], "hidden": true },
+      { "action": "drink", "is": "press", "says": "Buy a drink", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "board", "is": "hold", "says": "Get on or off, hold to choose a ride", "keyboard": ["KeyR"], "gamepad": ["Gamepad_FaceButton_Top"], "part": "Hands and rides" },
       { "action": "view", "is": "press", "says": "Change the view", "keyboard": ["KeyV"], "gamepad": ["Gamepad_RightThumbstick"], "part": "Map and camera" }
     ]
   },
   "wheel": {
-    "only": ["walk", "hurry", "rise", "sink", "wheel", "board", "arms", "swap", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"],
+    "only": ["walk", "hurry", "rise", "sink", "wheel", "moves", "board", "arms", "swap", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"],
     "controls": [
       { "action": "point", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_Right2D"] },
       { "action": "nextpage", "is": "press", "says": "Next page", "keyboard": ["KeyE"], "gamepad": ["Gamepad_RightShoulder", "Gamepad_DPad_Right"] },
@@ -74,7 +76,7 @@
       { "action": "search", "is": "press", "says": "Search", "keyboard": ["/"], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "home", "is": "press", "says": "Back to me", "keyboard": ["KeyB"], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "closer", "is": "press", "says": "Zoom in", "keyboard": ["+", "="], "gamepad": ["Gamepad_DPad_Up"], "alone": true },
-      { "action": "wider", "is": "press", "says": "Zoom out", "keyboard": ["-"], "gamepad": ["Gamepad_DPad_Down"] }
+      { "action": "wider", "is": "press", "says": "Zoom out", "keyboard": ["-"], "gamepad": ["Gamepad_DPad_Down"], "alone": true }
     ]
   },
   "levels": {
@@ -102,7 +104,7 @@
       { "action": "panels", "is": "press", "says": "Show or hide the panels", "keyboard": ["KeyP"], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "unphoto", "is": "press", "says": "Stop taking photos", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] },
       { "action": "longer", "is": "press", "says": "Zoom in", "keyboard": ["+", "="], "gamepad": ["Gamepad_DPad_Up"], "alone": true },
-      { "action": "wide", "is": "press", "says": "Zoom out", "keyboard": ["-"], "gamepad": ["Gamepad_DPad_Down"] }
+      { "action": "wide", "is": "press", "says": "Zoom out", "keyboard": ["-"], "gamepad": ["Gamepad_DPad_Down"], "alone": true }
     ]
   },
   "tell": {
@@ -164,6 +166,7 @@
     "only": [],
     "controls": [
       { "action": "sizes", "is": "stick", "says": "Smaller or larger", "keyboard": ["ArrowLeft:-x", "ArrowRight:+x"], "gamepad": ["Gamepad_Left2D", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x"] },
+      { "action": "tongue", "is": "press", "says": "Other language", "keyboard": ["KeyF"], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "onward", "is": "press", "says": "Go on", "keyboard": ["Enter", "Escape", "Space", "KeyW", "KeyA", "KeyS", "KeyD"], "gamepad": ["Gamepad_FaceButton_Bottom", "Gamepad_FaceButton_Right"] }
     ]
   },

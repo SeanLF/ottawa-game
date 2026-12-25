@@ -56,9 +56,9 @@ const glaze = (kit: Kit, wall: Segment, z: number, w: Hole): void => {
   for (const s of posts) { const thick = slim ? 0.03 : 0.13; bar(w.at + s - thick, w.at + s + thick, w.low, w.round ? spring + Math.sqrt(w.half ** 2 - s ** 2) : w.top, slim ? 0.07 : 0.12); }
   bar(w.at - w.half, w.at + w.half, w.low, w.low + (slim ? 0.1 : 0.42), 0.14);
 };
-const beams = (kit: Kit, r: Room, z: number, across: number, along: number, deep: number): void => {
-  const [x0, y0, x1, y1] = r.box, low = z + r.high - deep, top = z + r.high, m = kit.trim, wide = 0.55;
-  kit.trim.quad([[x0, y0, top], [x1, y0, top], [x1, y1, top], [x0, y1, top]], [[0, 0], [1, 0], [1, 1], [0, 1]], GREY(0.94));
+const beams = (kit: Kit, r: Room, z: number, { across, along, deep, gilt }: Extract<Room["ceiling"], { kind: "beams" }>): void => {
+  const [x0, y0, x1, y1] = r.box, low = z + r.high - deep, top = z + r.high, m = gilt ? kit.metal : kit.trim, wide = 0.55;
+  m.quad([[x0, y0, top], [x1, y0, top], [x1, y1, top], [x0, y1, top]], [[0, 0], [1, 0], [1, 1], [0, 1]], GREY(0.94));
   for (let k = 0; k <= across; k += 1) { const x = x0 + (x1 - x0) * k / across; m.box([x, y0, x, y1], low, top, wide, GREY(1.02)); }
   for (let k = 0; k <= along; k += 1) { const y = y0 + (y1 - y0) * k / along; m.box([x0, y, x1, y], low + 0.01, top, wide, GREY(1.02)); }
   for (let i = 0; i < across; i += 1) for (let j = 0; j < along; j += 1) {
@@ -76,7 +76,7 @@ const tray = (kit: Kit, { box: [x0, y0, x1, y1], high }: Room, z: number, border
 const ceil = (kit: Kit, r: Room, z: number): void => {
   const { ceiling: c, box: [x0, y0, x1, y1] } = r;
   if (c.kind === "barrel") { barrel(kit.vault, r.box, z, c, GREY(1)); return; }
-  if (c.kind === "beams") { beams(kit, r, z, c.across, c.along, c.deep); return; }
+  if (c.kind === "beams") { beams(kit, r, z, c); return; }
   if (c.kind === "tray") { tray(kit, r, z, c.border, c.deep); return; }
   if (c.kind !== "flat" && c.kind !== "arc") return;
   if (c.kind === "flat") { kit.trim.quad([[x0, y0, z + r.high], [x1, y0, z + r.high], [x1, y1, z + r.high], [x0, y1, z + r.high]], [[0, 0], [1, 0], [1, 1], [0, 1]], GREY(0.95)); return; }
@@ -153,11 +153,15 @@ const waysUp = (kit: Kit, h: Shape): void => {
     kit.marble.quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], GREY(0.8));
   }
 };
+/** What a room is built with: one with its own colour has it on its carpet and its seats. */
+const dressed = (kit: Kit, r: Room | undefined): Kit => (r?.dress ? { ...kit, cloth: kit[r.dress], carpet: kit[r.dress] } : kit);
+const holding = (h: Shape, { level, at: [x, y] }: Laid): Room | undefined => h.rooms.find(({ level: own, box: [x0, y0, x1, y1] }) => own === level && x >= x0 && x <= x1 && y >= y0 && y <= y1);
 /** Builds a hall in its own frame, a part at a time. */
 export const raise = function* (kit: Kit, h: Shape, things: readonly Laid[]): Generator<"frame", void> {
   for (const r of h.rooms) {
+    const own = dressed(kit, r);
     const z = heightOf(h, r.level), [x0, y0, x1, y1] = r.box;
-    if (r.sides === 4) kit[r.floor].quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], GREY(1));
+    if (r.sides === 4) own[r.floor].quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], GREY(1));
     else { const ring = sidesOf(r), mid: Point = [(x0 + x1) / 2, (y0 + y1) / 2]; for (let k = 0; k < ring.length; k += 2) { const [ax, ay, bx, by] = ring[k], [, , cx, cy] = ring[k + 1], all: Point[] = [mid, [ax, ay], [bx, by], [cx, cy]]; kit[r.floor].quad(all.map(([x, y]): [number, number, number] => [x, y, z]) as Parameters<Mason["quad"]>[0], all as Parameters<Mason["quad"]>[1], GREY(1)); } }
     wallsUp(kit, h, r);
     yield "frame";
@@ -173,7 +177,7 @@ export const raise = function* (kit: Kit, h: Shape, things: readonly Laid[]): Ge
   stairsUp(kit, h);
   waysUp(kit, h);
   yield "frame";
-  for (const [k, t] of things.entries()) { fit(kit, t, heightOf(h, t.level) + t.up + (t.kind === "lantern" ? t.size[2] ?? 4 : 0)); if (k % 12 === 11) yield "frame"; }
+  for (const [k, t] of things.entries()) { fit(dressed(kit, holding(h, t)), t, heightOf(h, t.level) + t.up + (t.kind === "lantern" ? t.size[2] ?? 4 : 0)); if (k % 12 === 11) yield "frame"; }
 };
 /** Dark seams where the walls meet the floor and under the furniture: a strip with its two ends, and how dark it is at each. */
 export const seams = (h: Shape, things: readonly Laid[]): { at: number[]; ink: number[]; index: number[] } => {

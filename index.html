@@ -19,6 +19,7 @@
 <script>
   {
     const part = (name) => document.querySelector(`#cover ${name}`), last = JSON.parse(sessionStorage.getItem("view") ?? "null"), kept = JSON.parse(localStorage.getItem("world") ?? "{}"), today = new Date();
+    document.documentElement.lang = (JSON.parse(localStorage.getItem("ease") ?? "{}").tongue ?? navigator.language).startsWith("fr") ? "fr" : "en";
     const month = kept.now ? today.getMonth() + 1 : kept.month ?? 7, hour = kept.now ? today.getHours() : kept.hour ?? 9.6, cold = month < 4 || month > 11, dark = hour < 7 || hour >= (cold ? 17 : 21);
     part("img").src = last?.image ?? `/covers/start-${cold ? "winter" : "summer"}-${dark ? "night" : "day"}.webp`;
     part("b").textContent = last?.place ?? "Slater Street";

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { register } from "../games/register.ts";
 import flyers from "../fly/flyers.json" with { type: "json" };
 import { GUNS, isGun } from "../games/zombies/guns.ts";
+import { MOVES } from "../emotes/rows.ts";
 import { type ArmId, BLADES, isArm } from "../melee/blades.ts";
 import rides from "../player/rides.json" with { type: "json" };
 import { shape, type State } from "../state.ts";
@@ -9,8 +10,8 @@ import table from "./wheel.json" with { type: "json" };
 
 export const HANDS = ["empty", ...GUNS, ...BLADES] as const;
 export type Hand = (typeof HANDS)[number];
-const slot = z.strictObject({ id: z.string().min(1), /** One line in the menu. */ about: z.string().min(1).max(90), /** What the menu says in a city that has its own word for it. */ called: z.partialRecord(shape.shape.style.unwrap(), z.string().min(1)).optional(), told: z.partialRecord(shape.shape.style.unwrap(), z.string().min(1).max(90)).optional(), /** The cities that do not have it. */ not: z.array(shape.shape.style.unwrap()).optional(), /** The slot whose place and number it takes where that one does not exist. */ instead: z.string().optional(), says: z.string().min(1).optional(), symbol: z.string().min(1), hand: z.enum(HANDS).optional(), run: z.string().optional(), set: z.strictObject({ ride: shape.shape.ride.unwrap().optional(), style: shape.shape.style.unwrap().optional(), game: shape.shape.game.unwrap().optional(), camera: shape.shape.camera.unwrap().optional(), fly: shape.shape.fly.unwrap().optional() }).optional() })
-  .refine((s) => [s.hand, s.run, s.set].filter((v) => v !== undefined).length === 1, "a slot does one thing");
+const slot = z.strictObject({ id: z.string().min(1), /** One line in the menu. */ about: z.string().min(1).max(90), /** What the menu says in a city that has its own word for it. */ called: z.partialRecord(shape.shape.style.unwrap(), z.string().min(1)).optional(), told: z.partialRecord(shape.shape.style.unwrap(), z.string().min(1).max(90)).optional(), /** The cities that do not have it. */ not: z.array(shape.shape.style.unwrap()).optional(), /** The slot whose place and number it takes where that one does not exist. */ instead: z.string().optional(), says: z.string().min(1).optional(), symbol: z.string().min(1), hand: z.enum(HANDS).optional(), /** Something he does with his hands or his whole body. */ move: z.enum(MOVES).optional(), run: z.string().optional(), set: z.strictObject({ ride: shape.shape.ride.unwrap().optional(), style: shape.shape.style.unwrap().optional(), game: shape.shape.game.unwrap().optional(), camera: shape.shape.camera.unwrap().optional(), fly: shape.shape.fly.unwrap().optional() }).optional() })
+  .refine((s) => [s.hand, s.run, s.set, s.move].filter((v) => v !== undefined).length === 1, "a slot does one thing");
 const wheel = z.strictObject({ pages: z.array(z.strictObject({ says: z.string().min(1), slots: z.array(slot).min(2).max(20) })).min(1), quick: z.array(z.string()).length(8) });
 export type Slot = z.infer<typeof slot> & { says: string };
 const names: Record<string, string> = { ...Object.fromEntries(Object.entries(rides).map(([id, { label }]) => [id, label])), ...Object.fromEntries(Object.entries(flyers).map(([id, { label }]) => [id, label])), ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [id, says])) };

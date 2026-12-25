@@ -3,6 +3,7 @@
   "wares": {
     "sandwich": { "says": "Sandwich to go", "symbol": "fork.knife", "price": 15, "gives": { "hearts": 1 }, "about": "One more heart in your next zombie round. You eat it when the round begins." },
     "soup": { "says": "Flask of hot soup", "symbol": "cup.and.saucer.fill", "price": 40, "gives": { "hearts": 2 }, "about": "Two more hearts in your next zombie round. You drink it when the round begins." },
+    "water": { "says": "Bottle of water", "symbol": "drop.fill", "price": 3, "gives": { "sobers": true }, "about": "You drink it at once. Good after a beer." },
     "plasters": { "says": "Box of plasters", "symbol": "bandage.fill", "price": 25, "gives": { "mends": 1 }, "about": "Gives you one heart back when you are down to your last one. It opens by itself." },
     "tin": { "says": "First-aid tin", "symbol": "cross.case.fill", "price": 60, "gives": { "mends": 3 }, "about": "Gives you three hearts back when you are down to your last one. It opens by itself." },
     "rounds": { "says": "Box of rounds", "symbol": "shippingbox.fill", "price": 30, "gives": { "rounds": true }, "about": "When your gun runs empty in a zombie round, it is full at once, with twice as many rounds." },
@@ -16,13 +17,13 @@
   },
   "trades": [
     { "id": "clothes", "kinds": ["clothes", "tailor", "fashion_accessories", "sewing"], "wares": ["puffer", "parka", "wool"] },
-    { "id": "food", "kinds": ["bakery", "cafe", "chocolate", "coffee", "fast_food", "ice_cream", "restaurant", "tea"], "wares": ["sandwich", "soup"] },
-    { "id": "market", "kinds": ["supermarket", "health_food", "newsagent", "variety_store", "market"], "wares": ["sandwich", "soup", "plasters"] },
+    { "id": "food", "kinds": ["bakery", "cafe", "chocolate", "coffee", "fast_food", "ice_cream", "restaurant", "tea"], "wares": ["water", "sandwich", "soup"] },
+    { "id": "market", "kinds": ["supermarket", "health_food", "newsagent", "variety_store", "market"], "wares": ["water", "sandwich", "soup", "plasters"] },
     { "id": "health", "kinds": ["pharmacy"], "wares": ["plasters", "tin"] },
     { "id": "beauty", "kinds": ["beauty", "cosmetics", "perfumery"], "wares": ["plasters"] },
     { "id": "games", "kinds": ["toys", "video_games"], "wares": ["rounds"] },
-    { "id": "sport", "kinds": ["sports"], "wares": ["soup", "rounds", "tin", "vest"] },
+    { "id": "sport", "kinds": ["sports"], "wares": ["water", "soup", "rounds", "tin", "vest"] },
     { "id": "tech", "kinds": ["electronics", "mobile_phone", "telecommunication"], "wares": ["hatch", "van", "plough"] },
-    { "id": "big", "kinds": ["department_store"], "wares": ["sandwich", "tin", "rounds", "vest", "puffer", "parka", "wool", "hatch", "van"] }
+    { "id": "big", "kinds": ["department_store"], "wares": ["water", "sandwich", "tin", "rounds", "vest", "puffer", "parka", "wool", "hatch", "van"] }
   ]
 }

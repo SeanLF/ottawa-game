@@ -88,6 +88,14 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     leaves: (): number => law.leaves,
     /** It goes on the bill and brings no new leaf. */
     notes: (what: keyof typeof gives): void => { sheet = charged(sheet, what); },
+    /** An officer stops him: he gets the bill on the spot, and nobody comes after him. While they are after him it goes on that bill, and this is null. */
+    stops: (what: keyof typeof gives): number | null => {
+      if (law.leaves || end) { sheet = charged(sheet, what); return null; }
+      const one = charged(BLANK, what), sum = due(one, gives, again, past());
+      mail = { rows: bill(one, gives, again, insurance, { old: past() }), until: uni.uT.value + MAILS };
+      purse.fined(sum);
+      return sum;
+    },
     /** What stands on the screen about it. */
     board: (): Board | null => board,
     did: (what: keyof typeof gives, sure: boolean, ride = ""): void => {
@@ -170,7 +178,8 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       const open = see("sheet") === "none" && see("map") !== "large", buttons = open && !(end?.kind === "caught" && end.chose === "jail" && !there()) ? asks(end, t) : [];
       input.layer("verdict", buttons.length > 0);
       lights.ring = hidden && law.leaves && t - law.hidden > SETTLED ? ahead(law, t, rules) : 0;
-      board = { ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, limits) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught" && end.court !== "hears", court: end?.kind === "caught" && end.court === "hears", line: says(end), title: titled(end, world.get().style), ...(end?.kind === "caught" && { words, asks: buttons, ...(!end.hurt && end.chose !== "jail" && { owes }) }), again: false, dims: dims(end, t), ...(t < mail.until && !law.leaves && end?.kind !== "caught" && { mail: mail.rows }) };
+      const last = [...sheet.keys()].at(-1);
+      board = { ...(last && !end && !sheet.has("memorial") && { bill: { sum: due(sheet, gives, again, past()), last: gives[last].charge } }), ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, limits) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught" && end.court !== "hears", court: end?.kind === "caught" && end.court === "hears", line: says(end), title: titled(end, world.get().style), ...(end?.kind === "caught" && { words, asks: buttons, ...(!end.hurt && end.chose !== "jail" && { owes }) }), again: false, dims: dims(end, t), ...(t < mail.until && !law.leaves && end?.kind !== "caught" && { mail: mail.rows }) };
     },
     held: (): boolean => end?.kind === "caught",
     order: (p: Person): Order | null => chase?.order(p) ?? null,

@@ -25,13 +25,8 @@ const Bar = ({ className }: { className: string }) => {
     </div>
   );
 };
-/** His health, along the lower edge of the map. */
-export const Health = () => {
-  const [left, of] = useView("game")?.hearts ?? WHOLE, shown = useShown("status", left, STAYS.health, left >= of);
-  return <Bar className={cn("absolute inset-x-0 bottom-0 transition-opacity duration-300", !shown && "opacity-0")} />;
-};
 /** His money, under the menu: what he has, and what just came or went. While the wheel is open his health stands with it, for the wheel covers the map. */
-export const Cash = () => {
+const Purse = () => {
   const has = useSyncExternalStore(purse.on, purse.get).money, was = useRef(has), [step, setStep] = useState(0), peek = useView("wheel") !== null, shown = useShown("status", has, STAYS.money, true), old = past();
   useEffect(() => { if (has === was.current) return; setStep(has - was.current); was.current = has; }, [has]);
   useEffect(() => { if (!shown) setStep(0); }, [shown]);
@@ -43,14 +38,29 @@ export const Cash = () => {
     </div>
   );
 };
-/** What he holds and what a round counts. */
+export const Cash = () => <><Purse /><Tally /></>;
+/** What he owes for so far: it grows while they are after him, and names what came last. */
+const Tally = () => {
+  const bill = useView("game")?.bill, sum = bill?.sum ?? 0, way = useWay("status"), fresh = useShown("status", sum, STAYS.money, true), old = past();
+  return sum > 0 && way !== "never" ? (
+    <div role="status" className="info pointer-events-none! absolute top-34 right-4 z-10 text-right leading-5 font-semibold tabular-nums">
+      <p className="text-base text-[#ffb4ab]">{`Bill ${money(sum, old)}`}</p>
+      <p className={cn("text-sm font-medium transition-opacity duration-300", !fresh && "opacity-0")}>{bill?.last}</p>
+    </div>
+  ) : null;
+};
+const Count = ({ says, value, tone }: { says: string; value: string | number; tone?: string }) => (
+  <span role="img" aria-label={`${says}: ${value}`} className="flex items-center gap-1 text-[0.8125rem]">{tone && <i aria-hidden className="size-2.5 rounded-full transition-colors duration-200" style={{ backgroundColor: tone }} />}<span className="font-normal text-muted-foreground">{says}</span>{value}</span>
+);
+/** How he is, beside what he drives and what he holds, and what a round counts. */
 export const Held = () => {
-  const now = useView("game"), way = useWay("status"), busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean);
-  if (!now || busy || way === "never" || now.end || now.drained || !(now.counts.length || now.keys?.length)) return null;
+  const now = useView("game"), [left, of] = now?.hearts ?? WHOLE, way = useWay("status"), hurt = useShown("status", left, STAYS.health, left >= of), busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean), counts = now?.counts ?? [];
+  if (busy || way === "never" || now?.end || now?.drained || !(hurt || counts.length || now?.keys?.length)) return null;
   return (
     <Card role="region" aria-label="Game" className="pointer-events-none flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0">
-      {now.counts.map((c) => <span key={c.says} role="img" aria-label={`${c.says}: ${c.value}`} className="flex items-center gap-1 text-[0.8125rem]">{c.tone && <i aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: c.tone }} />}<span className="font-normal text-muted-foreground">{c.says}</span>{c.value}</span>)}
-      {now.keys?.map((k) => <span key={k.action} className="flex items-center gap-1 text-[0.8125rem] font-normal text-muted-foreground"><Keys action={k.action} />{k.says}</span>)}
+      <Count says="Health" value={Math.round(left / of * 100)} tone={toneOf(left, of)} />
+      {counts.map((c) => <Count key={c.says} {...c} />)}
+      {now?.keys?.map((k) => <span key={k.action} className="flex items-center gap-1 text-[0.8125rem] font-normal text-muted-foreground"><Keys action={k.action} />{k.says}</span>)}
     </Card>
   );
 };

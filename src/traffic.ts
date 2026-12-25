@@ -38,7 +38,7 @@ import { past } from "./past";
 import rules from "./traffic.json";
 import type { Box } from "./transit/sight";
 import { drive, garage, packed, type Vehicle, type Yard } from "./wheels";
-import { buses as school, much } from "./day";
+import { buses as school, cabs, much } from "./day";
 import { dressed } from "./taking/livery.ts";
 import { hailed, hails, NODS } from "./seats/hail.ts";
 import { offered } from "./seats/places.ts";
@@ -225,7 +225,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const way = [...here][Math.floor(chance() * here.size)], w = ways[way], forth = w.lanes[1] ? chance() < 0.5 : true;
       if ((bike ? !w.bike || (w.bike === 1 && chance() < 0.5) : crews ? w.rank < crews.rank : w.rank < 0 || chance() > 0.25 - 0.17 * full + w.rank * (0.2 + 0.06 * full)) || w.long < 14 || crossings.tight.has(way) || (cart && w.pace > rules.carts.fast) || (old && lost(w)) || (!bike && crammed(way, forth) > THICK) || (fleet !== "ploughs" && quieter(w, cart ? "cars" : fleet))) continue;
       const count = w.lanes[forth ? 0 : 1], size = crews ? Math.min(count, Number(chosen(crews.teams, chance()))) : 1, crew: Crew | null = crews && { route: [[way, forth]], gang: [] }, along = chance() * 0.9, made: Ride[] = [];
-      const id = chosen((fleet === "cars" ? { ...rule.kinds, ...onDuty(), schoolbus: school() } : bike && old ? rules.bikes.old.kinds : rule.kinds) as Record<string, number>, chance()), found = yard?.list.findIndex((q) => q.id === id) ?? -1, kind = cart && found >= 0 ? footed(found, uni.uSeason.value.x) : found, car = yard?.list[kind], paint = new THREE.Color(duty[id]?.paint ?? ("paints" in rule ? chosen((bike && old ? rules.bikes.old.paints : rule.paints) as Record<string, number>, chance()) : "#ffffff"));
+      const id = chosen((fleet === "cars" ? { ...rule.kinds, ...onDuty(), schoolbus: school(), taxi: rules.cars.kinds.taxi * cabs() } : bike && old ? rules.bikes.old.kinds : rule.kinds) as Record<string, number>, chance()), found = yard?.list.findIndex((q) => q.id === id) ?? -1, kind = cart && found >= 0 ? footed(found, uni.uSeason.value.x) : found, car = yard?.list[kind], paint = new THREE.Color(duty[id]?.paint ?? ("paints" in rule ? chosen((bike && old ? rules.bikes.old.paints : rule.paints) as Record<string, number>, chance()) : "#ffffff"));
       if (duty[id]) dressed(duty[id].paint);
       if (kind < 0 || (yard && yard.slots.length < size + HELD)) return;
       for (let q = 0; q < size; q += 1) {

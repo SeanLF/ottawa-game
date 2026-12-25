@@ -4,6 +4,7 @@ import { guns } from "./guns.ts";
 import type { Body, Part, Blow, Triple } from "./gun.ts";
 import type { noise } from "./noise.ts";
 import type { View } from "..";
+import { barOn } from "../../player/arms.ts";
 import { world } from "../../world";
 import { shooter, type Town } from "./shooter";
 
@@ -24,8 +25,7 @@ export const rack = <T extends Body>({ view, sounds, hit, others, past, town, bl
     step: (dt: number, on: boolean, targets: readonly T[], which: ArmId): { bang: boolean } => {
       if (on) fetch(which);
       id = which;
-      /** What he swings needs the ground under his feet. */
-      const may = on && !(isBlade(which) && world.get().ride !== "walk");
+      const may = on && barOn(world.get().ride, which) === null;
       let busy = false;
       for (const [k, s] of all) if (k !== id && s) { s.step(dt, false, []); busy ||= "out" in s && s.out() > 0; }
       return all.get(id)?.step(dt, may && !busy, targets) ?? { bang: false };

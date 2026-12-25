@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import test from "node:test";
+import { isDrawn } from "../chrome/open.ts";
 import { balance, type Book, fined, goodsOf, may, opened, table as purse } from "../purse/rules.ts";
 import rides from "../taking/rides.json" with { type: "json" };
 import { armourOf, bars, buys, lasts, nextOf, receipt, sells, sold, suited, suitOf, table, tradeOf, used, wareOf, wares, type Ware } from "./rules.ts";
@@ -18,18 +18,18 @@ test("from the lowest he can fall, one job brings him back to zero and one more 
   for (const job of jobs) { assert.ok(low + job >= 0); for (const t of table.trades) assert.ok(sold(t).some((w) => bars(w, low + job * 2, {}) === null), t.id); }
 });
 test("nothing asks for a number of the same thing, for upkeep or for a repair", () => {
-  const known = new Set(["hearts", "mends", "rounds", "armour", "wears", "ride"]);
+  const known = new Set(["hearts", "mends", "rounds", "armour", "wears", "ride", "sobers"]);
   for (const w of wares) {
     assert.deepEqual(Object.keys(w).sort(), ["about", "gives", "id", "price", "says", "symbol"]);
     assert.ok(Object.keys(w.gives).every((g) => known.has(g)), w.id);
-    assert.deepEqual(buys(w).goods, { [w.id]: 1 });
+    assert.deepEqual(buys(w).goods, w.gives.sobers ? undefined : { [w.id]: 1 });
     if (lasts(w)) for (const what of ["hearts", "mends", "rounds"] as const) assert.equal(nextOf(what, { [w.id]: 1 }), null);
   }
 });
 test("every ware is sold somewhere, has its symbol, and a car is one that the streets know", () => {
   for (const w of wares) {
     assert.ok(table.trades.some((t) => t.wares.includes(w.id)), w.id);
-    assert.ok(existsSync(new URL(`../chrome/symbols/${w.symbol}.png`, import.meta.url)), w.symbol);
+    assert.ok(isDrawn(w.symbol), w.symbol);
     if (w.gives.ride) assert.ok(w.gives.ride.model in rides.takes, w.id);
   }
   for (const t of table.trades) for (const id of t.wares) assert.ok(wareOf(id), id);

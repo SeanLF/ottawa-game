@@ -13,13 +13,14 @@ import { LAMPS, lamps, paint, trail, under } from "./look";
 import { type Airport, between, pattern, SOLARPUNK, type Stand, TODAY } from "./pattern";
 import { plume } from "../plume";
 import { kinds } from "./shapes";
+import { PUBLIC } from "../ways.ts";
 
 /** What the data server says: the clock of the answer, whether it is live, and how long to wait before asking again. */
 export interface Heard { now: number; at: number; live: boolean; next: number; planes: Row[] }
 interface Seen { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; pitch: number; bank: number; speed: number; flies: boolean; wreck?: boolean; marks?: number }
 const MOST = 64, FIELD = [2060, -10924] as const, HIGH = 7800, LINE = 13000, NEAR = 4000, DOWN = 2200, STAND = 45, SHOWN = 2500, G = 9.81;
 /** A broken one lies on its belly, a little on one wing: how far down, and how far over. Smoke comes from the engine on that side. */
-const BELLY = 1.15, TIPPED = 0.07, SMOKES = { at: [-5.7, 1.8, 3], to: [0, 1, 0], fume: true }, /** How near his own engines sound, idle and at full power, in metres. */ IDLE = 900, FULL = 60;
+const BELLY = 1.15, TIPPED = 0.07, /** Up to this speed on the ground, in metres per second, he can still get into it: it taxies at 9. */ CATCH = 12, SMOKES = { at: [-5.7, 1.8, 3], to: [0, 1, 0], fume: true }, /** How near his own engines sound, idle and at full power, in metres. */ IDLE = 900, FULL = 60;
 const soft = (a: number, b: number, v: number): number => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 /** The planes around the airport: the real ones while the city shows this very minute, a few invented ones otherwise. */
 export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, ground: (x: number, y: number) => number | null, ready: (x: number, y: number) => boolean) => {
@@ -36,7 +37,7 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
   const frame = cockpit(scene, camera), over = new THREE.Vector3(0, 1, 0);
   const clock = (): number => Date.now() / 1000 + shift;
   const ask = (now: number): void => {
-    if (busy || document.hidden || !world.get().now || me.dream || now - asked < every) return;
+    if (PUBLIC || busy || document.hidden || !world.get().now || me.dream || now - asked < every) return;
     asked = now;
     busy = true;
     fetch("/planes").then((r) => { if (!r.ok) throw new Error(`/planes ${r.status}`); return r.json() as Promise<Heard>; }).then((h) => {
@@ -45,7 +46,7 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
       for (const row of h.planes) { const r: Report = report(row, h.at); tracks.set(r.id, hear(tracks.get(r.id), r, clock(), home)); }
     }).catch((e) => { live = false; every = 60; console.warn("no live planes", String(e)); }).finally(() => { busy = false; });
   };
-  const standing = (dream: boolean): Seen[] => (dream ? port.parked : [...port.parked, ...(live && world.get().now ? port.seats : [])]).flatMap(([x, y, turn]: Stand, k) => (hash(k, 31) < (dream ? 0.55 : 0.8) && (dream || !jet.gone.has(1e10 + k)) ? [{ id: 1e10 + k, kind: dream || hash(k, 32) < 0.35 ? 1 : 0, coat: hash(k, 33), x, y, z: ground(x, y) ?? home, way: turn, pitch: 0, bank: 0, speed: 0, flies: false }] : []));
+  const standing = (dream: boolean): Seen[] => (dream ? port.parked : [...port.parked, ...(live && world.get().now ? port.seats : [])]).flatMap(([x, y, turn]: Stand, k) => (hash(k, 31) < (dream ? 0.55 : 0.8) && !jet.gone.has(1e10 + k) ? [{ id: 1e10 + k, kind: dream || hash(k, 32) < 0.35 ? 1 : 0, coat: hash(k, 33), x, y, z: ground(x, y) ?? home, way: turn, pitch: 0, bank: 0, speed: 0, flies: false }] : []));
   const heard = (now: number, dt: number): Seen[] => [...tracks].flatMap(([id, t]) => {
     if (lost(t, now)) { tracks.delete(id); turned.delete(id); return []; }
     const p = where(t, now), q = where(t, now + 0.5), speed = Math.hypot(p.vx, p.vy), flies = p.z !== null, had = turned.get(id) ?? { way: speed > 1 ? Math.atan2(p.vy, p.vx) : hash(id % 1e5, 3) * 6.28, bank: 0 }, turning = flies && now - t.last.at < 20 ? t.last.turn : 0;
@@ -61,9 +62,9 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
     if (past()) { jet.near = []; smoke?.begin(); smoke?.end(); for (const mesh of all) mesh.visible = false; marks?.show(Infinity, 0); sound(Infinity, false); return; }
     const now = clock(), dream = me.dream > 0.5, { now: minute, month } = world.get(), real = minute && live && !dream, eye = camera.position, near = Math.hypot(me.x - FIELD[0], me.y - FIELD[1]);
     ask(now);
-    const moving = real ? heard(now, dt) : invented(now, dream), still = standing(dream).filter((s) => !moving.some((m) => !m.flies && Math.hypot(m.x - s.x, m.y - s.y) < STAND)), cold = month < 4 || month > 10 ? HIGH : HIGH + 700;
-    jet.near = dream || near > SHOWN ? [] : still.map(({ id, kind, coat, x, y, z, way }): Parked => ({ id, kind, coat, x, y, z, way }));
-    const own = dream ? [] : jet.left.map((p): Seen => ({ ...p, z: (ground(p.x, p.y) ?? home) - (p.wreck ? BELLY : 0), pitch: 0, bank: p.wreck ? TIPPED : 0, speed: 0, flies: false }));
+    const moving = (real ? heard(now, dt) : invented(now, dream)).filter((m) => !jet.gone.has(m.id)), still = standing(dream).filter((s) => !moving.some((m) => !m.flies && Math.hypot(m.x - s.x, m.y - s.y) < STAND)), cold = month < 4 || month > 10 ? HIGH : HIGH + 700;
+    jet.near = near > SHOWN ? [] : [...still, ...moving].filter((p) => !p.flies).map(({ id, kind, coat, x, y, z, way, speed }): Parked => ({ id, kind, coat, x, y, z, way, rolls: speed > CATCH }));
+    const own = jet.left.map((p): Seen => ({ ...p, z: (ground(p.x, p.y) ?? home) - (p.wreck ? BELLY : 0), pitch: 0, bank: p.wreck ? TIPPED : 0, speed: 0, flies: false }));
     if (!smoke && own.some((p) => p.wreck)) smoke = plume(scene, 4);
     smoke?.begin();
     for (const p of own) if (p.wreck) smoke?.put(place.compose(at.set(p.x, p.z, -p.y), spin.setFromAxisAngle(over, p.way + Math.PI / 2), size.setScalar(1)), SMOKES, 1, p.z, 0, 0);

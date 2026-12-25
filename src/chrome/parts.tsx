@@ -1,3 +1,4 @@
+import { say } from "../shell/words.ts";
 import { Act } from "./act";
 import { defineRegistry, useBoundProp } from "@json-render/react";
 import { cn } from "cn";
@@ -27,6 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Toggle } from "./ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { bind, note, show, useFrame, useView } from "./view";
+import { weatherNow } from "../feeds.ts";
 
 const One = ({ kind, name }: How) => {
   if (kind === "key") return <Kbd>{name}</Kbd>;
@@ -136,7 +138,7 @@ const Round = () => {
       {end && <Ending {...end} />}
       {line && (
         <Card role="status" className="absolute bottom-24 left-1/2 w-max max-w-[calc(100vw-1.75rem)] max-[85rem]:bottom-36 max-[85rem]:[@media(min-height:44rem)]:bottom-56 -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[0.9375rem] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
-          <span className="pr-2">{partsOf(line).map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</span>{again && <Act action="again" variant="secondary" size="sm" onClick={() => input.run("again")} className="gap-1.5 text-[0.8125rem] touch:h-9">Again</Act>}
+          <span className="pr-2">{partsOf(say(line)).map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</span>{again && <Act action="again" variant="secondary" size="sm" onClick={() => input.run("again")} className="gap-1.5 text-[0.8125rem] touch:h-9">Again</Act>}
         </Card>
       )}
     </>
@@ -154,7 +156,7 @@ const tint = (m: Climate) => m.snow > 0.3 ? "#b9d3ee" : m.autumn > 0.2 ? "#e2953
 const year = `linear-gradient(90deg, ${months.map((m, k) => `${tint(m)} ${k / (months.length - 1) * 100}%`).join(", ")})`, SIGN = { winter: ["snowflake", "text-(--snowflake)"], spring: ["camera.macro", "text-(--blossom)"], summer: ["sun.max.fill", "text-(--sunny)"], autumn: ["leaf.fill", "text-(--leaf)"] } as const;
 const Weather = () => {
   const now = useSyncExternalStore(record.on, () => record.get().now), [line, say] = useState<string | null>(null);
-  useEffect(() => { if (now) fetch("/weather").then((r) => r.json() as Promise<Live | null>).then((l) => say(weatherLine(l)), () => say("")); }, [now]);
+  useEffect(() => { if (now) weatherNow().then((l) => say(weatherLine(l)), () => say("")); }, [now]);
   return <div className="flex flex-1 items-center justify-end text-right text-xs text-muted-foreground">{now && (line ?? <Skeleton className="h-3 w-24 motion-reduce:animate-none" />)}</div>;
 };
 /** The row he is on, by controller, arrows or Tab. Its light shows only while he does not use the mouse. */

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Sign } from "../signs.ts";
 import { corrected } from "./shops.ts";
 
 test("the café of the note hangs on its own house, and the one of the same name on Bank Street stays", () => {
@@ -10,4 +11,8 @@ test("the café of the note hangs on its own house, and the one of the same name
   assert.ok(Math.abs(facing(moved) - facing(elgin)) < 0.05, "it faces the same street");
   assert.deepEqual(moved.slice(4), elgin.slice(4));
   assert.deepEqual(kept, [...other]);
+});
+test("no restaurant stands on Parliament Hill, and the same name elsewhere stays", () => {
+  const at = (x: number, y: number): Sign => [x, y, x + 4, y - 8, 73, 6, "Wendy's", "food_and_drink/restaurant"] as unknown as Sign;
+  assert.deepEqual(corrected([at(-424.05, 200.06), at(373.33, -137.76)]).map((s) => s[0]), [373.33]);
 });

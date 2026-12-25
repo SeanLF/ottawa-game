@@ -52,14 +52,26 @@
     { "says": "Things", "slots": [
       { "id": "camera", "about": "Look closer with every panel out of the way.", "says": "Camera", "symbol": "camera.fill", "set": { "camera": "photo" }, "told": { "old": "Hold still. No, stiller than that." } },
       { "id": "map", "about": "The whole city. Choose a place and go.", "says": "Map", "symbol": "map.fill", "run": "map" },
-      { "id": "search", "about": "Streets, shops and addresses.", "says": "Search", "symbol": "magnifyingglass", "run": "search" },
-      { "id": "note", "about": "Pin a wish to this spot, and it gets built.", "says": "Leave a note", "symbol": "square.and.pencil", "run": "tell" }
+      { "id": "search", "about": "Streets, shops and places.", "says": "Search", "symbol": "magnifyingglass", "run": "search" },
+      { "id": "note", "about": "Say what should change at this spot.", "says": "Leave a note", "symbol": "square.and.pencil", "run": "tell" }
     ] },
     { "says": "Cities", "slots": [
       { "id": "today", "says": "Today", "symbol": "car.fill", "set": { "style": "today" }, "about": "Ottawa as it is, with its cars, buses and trains." },
       { "id": "solarpunk", "says": "Solarpunk", "symbol": "leaf.fill", "set": { "style": "solarpunk" }, "about": "No cars, timber houses, trams and gardens." },
       { "id": "cyberpunk", "says": "Cyberpunk", "symbol": "moon.stars.fill", "set": { "style": "cyberpunk" }, "about": "Neon, rain and towers at night." },
       { "id": "old", "says": "1890s", "symbol": "building.columns.fill", "set": { "style": "old" }, "about": "A lumber town with carts, trams and coal smoke." }
+    ] },
+    { "says": "Moves", "slots": [
+      { "id": "wave", "about": "To anybody. Most of them wave back.", "says": "Wave", "symbol": "hand.wave.fill", "move": "wave" },
+      { "id": "thumb", "about": "All good.", "says": "Thumbs up", "symbol": "hand.thumbsup.fill", "move": "thumb" },
+      { "id": "sorry", "about": "Hand on the heart and a small bow. Use it before you know what for.", "says": "Sorry", "symbol": "heart.fill", "move": "sorry", "told": {"old": "Hand on the heart. It was already the custom."} },
+      { "id": "clap", "about": "For the carillon, a parked car, or yourself.", "says": "Clap", "symbol": "hands.clap.fill", "move": "clap" },
+      { "id": "salute", "about": "Hand to the brow, and down again.", "says": "Salute", "symbol": "figure.stand", "move": "salute" },
+      { "id": "bow", "about": "All the way down. A little much for a coffee, just right for an encore.", "says": "Bow", "symbol": "figure.cooldown", "move": "bow" },
+      { "id": "dance", "about": "Until you walk on. Ask again for other steps.", "says": "Dance", "symbol": "figure.dance", "move": "dance" },
+      { "id": "cartwheel", "about": "Needs about three metres and no neighbours.", "says": "Cartwheel", "symbol": "figure.gymnastics", "move": "cartwheel" },
+      { "id": "finger", "about": "A right of every Canadian, says a judge. Not a very nice one.", "says": "Middle finger", "symbol": "hand.raised.fill", "move": "finger", "told": {"old": "Older than this town. They know what it means."} },
+      { "id": "fingers", "about": "The same, in stereo.", "says": "Both middle fingers", "symbol": "hand.raised.fill", "move": "fingers" }
     ] }
   ],
   "quick": ["hands", "pistol", "shotgun", "fast", "rifle", "bike", "board", "horse"]

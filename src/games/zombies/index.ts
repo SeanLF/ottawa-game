@@ -288,7 +288,7 @@ export const start: Module["start"] = async (stage, row) => {
   const target = (b: Being): Target => ({ x: b.x, y: b.y, z: b.z, face: b.face, size: b.size * (isDog(b) ? LOW : crowd.child(b) ? SMALL : 1), wide: isDog(b) ? 2 : 1, ...(!isDog(b) && ill(b) && { head: TAKES[mindOf(b).walk as Recorded].head }), b });
   return {
     step: (dt, ready) => {
-      const t = uni.uT.value, you = stage.player(), up = ready && !over && !!you && !you.rides;
+      const t = uni.uT.value, you = stage.player(), up = ready && !over && !!you;
       if (gun?.step(dt, up, undead.map(target), weapon()).bang) { loud = { x: me.x, y: me.y, t, far: wrong === t ? rules.panics : rules.loud, sure: wrong === t }; draws(me.x, me.y, rules.loud, t); alarm.raise({ kind: "shot", x: me.x, y: me.y, by: "player", t }); }
       if (Math.abs(shove.x) + Math.abs(shove.y) > 0.05) { stage.view?.push(shove.x * dt, shove.y * dt); const k = Math.exp(-STEP_BACK * dt); shove = { x: shove.x * k, y: shove.y * k }; }
       if (up && undead.length && gun && gun.state()?.rounds === 0 && gun.takes() && kit.rounds()) { gun.gives(); sounds.gains(); Object.assign(found, { t, says: "You opened your box of rounds." }); }
