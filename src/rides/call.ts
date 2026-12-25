@@ -1,0 +1,69 @@
+import * as THREE from "three";
+import { note } from "../chrome/view";
+import { input } from "../controls";
+import { me, uni } from "../core";
+import type { Folk } from "../folk";
+import { sounds } from "../games/sounds";
+import { happen } from "../happens";
+import { ahead, calls, complains, numbers, type Press, pressed, sirens } from "../player/calls";
+import { taken } from "../player/taken";
+import { recorded } from "../sound/recorded";
+import { manners } from "../street/manners";
+import { type Signals, signals } from "../street/signals";
+import type { Traffic } from "../traffic";
+import { world } from "../world";
+
+interface Site { scene: THREE.Scene; pose: () => { x: number; y: number; z: number; face: number; speed: number; ride: string | null }; /** What he drives from its seat and what has a gong of its own. */ gong: () => (() => void) | null; crowd: () => Folk | null; street: () => Traffic | null }
+/** The signal of whatever he rides: people on the way step aside, a driver ahead goes on, horses shy, and too much of it is a noise complaint. */
+export const calling = (site: Site) => {
+  const { say, wants } = recorded(sounds()), place = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot = new THREE.Vector3();
+  let press: Press = null, had: number[] = [], wails = false, wailed = -99, lights: Signals | null = null, said = 0, lit = false;
+  const model = (): string | null => taken.now?.model ?? null;
+  const reaches = (carries: number): void => {
+    const from = site.pose(), t = uni.uT.value, far = carries + from.speed * numbers.steps, street = site.street(), dx = Math.cos(from.face), dy = Math.sin(from.face);
+    for (const p of site.crowd()?.people ?? []) if (ahead(from, p, far)) p.shy = { x: from.x, y: from.y, dx, dy, left: 2.2 };
+    for (const r of street?.rides ?? []) {
+      if (r.team && Math.hypot(r.x - from.x, r.y - from.y) < numbers.shies && r.nerve.does === "rides") { r.nerve = { ...r.nerve, does: "starts", since: t, heard: t, x: from.x, y: from.y, mild: true }; say("whinny", { left: 0, far: Math.hypot(r.x - from.x, r.y - from.y) }, { after: 0.35 }); }
+      if (r.fleet === "cars" && !r.team && r.dx * dx + r.dy * dy > 0.5 && ahead(from, r, far, numbers.aside)) r.urged = t + numbers.urges;
+    }
+  };
+  const calls2 = (ride: string, long: boolean): void => {
+    const row = calls[ride], t = uni.uT.value;
+    if (!row) return;
+    const clip = long ? row.long ?? row.sound : row.sound;
+    if (clip) say(clip, undefined, { rate: row.rate });
+    if (row.says) { note({ symbol: "", says: row.says[said % row.says.length] }, numbers.shows); said += 1; }
+    reaches(row.carries);
+    const { had: kept, now } = complains(had, t);
+    had = kept;
+    happen("honked", ride, row.carries);
+    if (now) happen("honked", "too much", row.carries);
+  };
+  const flashes = (on: boolean): void => {
+    if (!on && !lit) return;
+    lights ??= signals(site.scene);
+    lights.begin();
+    const { x, y, z, face } = site.pose();
+    if (on) lights.siren(place.compose(spot.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), whole), manners.patrol.lamps as [number, number, number][]);
+    lights.end();
+    lit = on;
+  };
+  return {
+    siren: (): boolean => wails,
+    step: (out: boolean): void => {
+      const { ride } = world.get(), gong = site.gong(), t = uni.uT.value, on = out && (ride !== "walk" || gong !== null) && me.lift < 2;
+      input.layer("riding", on);
+      const { now, does } = pressed(press, on && input.hold("signal") > 0.3, t);
+      press = now;
+      if (on && ride !== "walk" && calls[ride]?.sound) wants(calls[ride].sound);
+      const police = on && sirens.includes(model() ?? "");
+      if (does && gong && ride === "walk") gong();
+      else if (does === "long" && police) wails = !wails;
+      else if (does && on) calls2(ride, does === "long");
+      if (!police) wails = false;
+      if (wails && t - wailed > numbers.siren) { wailed = t; say("siren wail"); reaches(calls.car.carries); }
+      if (!wails) wailed = -99;
+      flashes(wails);
+    },
+  };
+};

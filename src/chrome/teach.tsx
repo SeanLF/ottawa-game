@@ -1,3 +1,4 @@
+import { say } from "../shell/words.ts";
 import { Act } from "./act";
 import { cn } from "cn";
 import { Drawing } from "./drawings";
@@ -8,7 +9,7 @@ import { Sizing } from "./sizing";
 import { Card } from "./ui/card";
 import { useView } from "./view";
 
-const Words = ({ says }: { says: string }) => <>{partsOf(says).map((p, n) => (p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} side={p.side} />))}</>;
+const Words = ({ says }: { says: string }) => <>{partsOf(say(says)).map((p, n) => (p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} side={p.side} />))}</>;
 const pill = "flex min-h-8 items-center gap-2 rounded-lg bg-card py-1 pr-3 pl-2.5 font-medium shadow-lift transition-opacity duration-200 ease-sheet";
 const Shows = ({ hint: { title, way, says, slow, yes, step }, skip }: { hint: Hint; skip: () => void }) => (
   <Card role="region" aria-label="Guide" className="pointer-events-auto w-124 max-w-[calc(100vw-1.75rem)] flex-row items-center gap-4 rounded-2xl p-3 pr-4 shadow-lift ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:translate-y-2 starting:opacity-0 motion-reduce:starting:translate-y-0">

@@ -1,0 +1,13 @@
+{
+  "wave": { "lasts": 2.6, "loops": true, "body": "right", "shut": [0, 0.06], "says": "wave" },
+  "thumb": { "lasts": 1.9, "body": "right", "shut": [0, 1], "thumb": [0, 1.15] },
+  "sorry": { "lasts": 2.3, "body": "upper", "shut": [0, 0.1] },
+  "clap": { "lasts": 3.2, "loops": true, "body": "arms", "shut": [0.05, 0.05], "lifts": 14, "take": { "name": "clapping", "first": 0, "last": 19 } },
+  "salute": { "lasts": 2.3, "body": "right", "shut": [0, 0.04], "take": { "name": "salute", "first": 22, "last": 50 } },
+  "bow": { "lasts": 2.4, "body": "upper", "shut": [0.1, 0.1], "take": { "name": "bow", "first": 12, "last": 84 } },
+  "dance": { "loops": true, "body": "whole", "shut": [0.35, 0.35], "take": { "name": "dance-arm-pump", "first": 0, "last": 59 }, "next": "groove" },
+  "groove": { "loops": true, "body": "whole", "shut": [0.3, 0.3], "take": { "name": "dance-reach-hip", "first": 0, "last": 75 }, "hidden": true, "next": "dance" },
+  "cartwheel": { "lasts": 1.75, "body": "whole", "shut": [0, 0] },
+  "finger": { "lasts": 2.4, "body": "right", "shut": [0, 1], "thumb": [0, -0.95], "up": [0, 1], "says": "rude" },
+  "fingers": { "lasts": 2.6, "body": "arms", "shut": [1, 1], "thumb": [-0.95, -0.95], "up": [1, 1], "says": "rude" }
+}

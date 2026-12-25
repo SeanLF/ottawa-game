@@ -1,3 +1,4 @@
+import { say } from "../shell/words.ts";
 import { Act } from "./act";
 import { defineRegistry, useBoundProp } from "@json-render/react";
 import { cn } from "cn";
@@ -137,7 +138,7 @@ const Round = () => {
       {end && <Ending {...end} />}
       {line && (
         <Card role="status" className="absolute bottom-24 left-1/2 w-max max-w-[calc(100vw-1.75rem)] max-[85rem]:bottom-36 max-[85rem]:[@media(min-height:44rem)]:bottom-56 -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[0.9375rem] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
-          <span className="pr-2">{partsOf(line).map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</span>{again && <Act action="again" variant="secondary" size="sm" onClick={() => input.run("again")} className="gap-1.5 text-[0.8125rem] touch:h-9">Again</Act>}
+          <span className="pr-2">{partsOf(say(line)).map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</span>{again && <Act action="again" variant="secondary" size="sm" onClick={() => input.run("again")} className="gap-1.5 text-[0.8125rem] touch:h-9">Again</Act>}
         </Card>
       )}
     </>

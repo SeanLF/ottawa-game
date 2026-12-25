@@ -2,6 +2,8 @@
 export const WHAT = {
   felt: "his controller had a reason to shake; kind: wall, post, tree, car, landing, jump, tip, shot, bite; much: how hard, 0 to 1",
   bumped: "he drives into something on wheels; kind: car, bike, cart, bus, parked car, parked cart; much: metres a second",
+  felled: "he knocks over something of the city; kind: sign, lamp, signal, fence, thing; much: the kilojoules it held",
+  honked: "he gives the signal of his ride; kind: the ride; much: how many metres it carries",
   jumped: "he hops or jumps",
   fell: "he falls into or down something; kind: canal, river, stairs, roof; much: metres",
   hurt: "he hits something too hard, or it hits him; kind: landing, crash, shot, struck; much: metres a second",
@@ -34,6 +36,7 @@ export const WHAT = {
   jammed: "drivers wait because he stands in the road; much: how many",
   sat: "he sits; much: seconds since the last time it was said",
   searched: "he goes to a place he looked up",
+  gestured: "a move of his is seen or done; kind: officer when a Mountie saw the finger, cartwheel, cartwheel hill on Parliament Hill",
 } as const;
 export type What = keyof typeof WHAT;
 export interface Event { what: What; kind: string; much: number }

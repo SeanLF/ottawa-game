@@ -35,11 +35,15 @@ export const welcomed = (): boolean => localStorage.getItem(KEY) !== null;
 /** What this place is, once, before anything else. A key he still held from loading does not send it away. */
 const Welcome = ({ done }: { done: () => void }) => {
   const since = useRef(performance.now()), on = () => { if (performance.now() - since.current < GUARD) return; localStorage.setItem(KEY, "1"); done(); };
+  const other = useSyncExternalStore(ease.on, () => ease.get().tongue) === "en" ? "fr" : "en", swap = () => ease.wear({ tongue: other }), pad = useView("device");
   useEffect(() => { input.on("onward", on); }, []);
+  useEffect(() => { input.on("tongue", swap); });
   return (
-    <Card role="dialog" aria-label={words.title} className={cn(card, "w-104 max-w-[92vw] px-6 pt-5.5 pb-5")}>
+    <Card role="dialog" aria-label={words.title} className={cn(card, "relative w-104 max-w-[92vw] px-6 pt-5.5 pb-5")}>
       <h2 className="text-xl leading-7 font-semibold">{words.title}</h2>
+      <Act action="tongue" variant="ghost" size="sm" onClick={swap} className="absolute top-4.5 right-4 gap-1.5 text-sm text-muted-foreground">{other === "fr" ? "Français" : "English"}</Act>
       {words.says.map((says) => <p key={says} className="mt-2.5 text-[0.9375rem] leading-5.5 text-pretty">{says}</p>)}
+      {pad === "mouse" && <p className="mt-4 text-sm leading-5 text-pretty text-muted-foreground">{words.pad}</p>}
       <Act action="onward" size="lg" onClick={on} className="mt-5 h-11 w-full text-base">{words.button}</Act>
       {PUBLIC && <p className="mt-3 text-center text-xs text-muted-foreground">{words.ages}</p>}
     </Card>

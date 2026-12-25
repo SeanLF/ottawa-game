@@ -20,6 +20,7 @@ import { gate } from "./city/stream";
 import { terrain } from "./city/terrain";
 import { input } from "./controls";
 import { ask, CELL, drain, fresh, HALF, lifts, me, name, sunWay, still, uni } from "./core";
+import { crashes } from "./crash";
 import { cursor, type Hit } from "./cursor";
 import { daylight } from "./daylight";
 import { bridging, type Deck, deck, deckAt, goes, lay, younger } from "./decks";
@@ -60,6 +61,7 @@ import { passes } from "./player/room";
 import { pistes } from "./pistes";
 import { self } from "./player/self";
 import { planes } from "./planes";
+import { calling } from "./rides/call";
 import { paving } from "./rides/paving";
 import { views } from "./player/views";
 import { chalk } from "./drawn/chalk";
@@ -108,6 +110,7 @@ import { taking } from "./taking";
 import { stands } from "./taking/around";
 import { alarm } from "./alarm.ts";
 import { runaway } from "./street/runaway";
+import { emotes } from "./emotes";
 import { witness } from "./street/witness";
 import { traffic } from "./traffic";
 import { type Transit, transit } from "./transit";
@@ -364,7 +367,7 @@ const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave,
 known.catch(() => ui.broken());
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine)), start = performance.now();
 input.on("stats", nerd.cycle);
-if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, justice, now: () => uni.uT.value, happen, onHappen, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
+if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, justice, now: () => uni.uT.value, happen, onHappen, knocks: () => knocks, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
 
 /** What has to stand around him before the city is shown. Everything else may still arrive, but farther away. */
 /** Parts whose absence would look broken near him. Everything else comes when it is ready. */
@@ -460,9 +463,13 @@ const prepare = (raw: number, dt: number, now: number): void => {
   reveal(raw, now);
   clock += dt;
 };
+emotes.begin({ pose: walker.pose, turn: walker.turn, push: (dx, dy) => { site.view?.push(dx, dy); }, crowd: () => crowd.now, rides: () => wheels.now?.rides ?? [] });
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
 listens();
 const talk = murmur(), band = music(), din = rumbles(), hisOwn = own(), breath = airs({ wet: (x, y) => land.wet(x, y) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
+/** What gives way to him in the streets, and the signal of his ride. */
+const knocks = crashes({ things: () => stuff.now, pose: walker.pose, body: takes.body, level: (x, y) => levelAt(floor, x, y), out: () => !inDoors() && me.lift < 1.6 && !walker.trip() && !walker.pose().fly && !walker.seated(), rams: walker.rams, dims: (spots) => { wheels.now?.dims(spots); } });
+const calls = calling({ scene, pose: walker.pose, gong: () => walker.aboard()?.rings ?? null, crowd: () => crowd.now, street: () => wheels.now });
 /** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [
   { name: "mall", out: false, part: (dt) => { indoor?.step(dt, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []); } },
@@ -477,8 +484,10 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "courts", out: true, part: (dt) => { sport.now?.(dt, uni.uT.value); } },
   { name: "play", out: false, part: (dt, out) => { play.step(dt, out); } },
   { name: "takes", out: false, part: (dt, out) => { takes.step(dt, out); } },
+  { name: "calls", out: false, part: (dt, out) => { calls.step(out); } },
   { name: "sitting", out: false, part: (dt) => { sitting.step(dt); } },
   { name: "shops", out: false, part: (dt) => { shops.step(dt); } },
+  { name: "emotes", out: false, part: (dt) => { emotes.step(dt); } },
   { name: "witness", out: true, part: () => { witness.step(); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
   { name: "music", out: false, part: (dt) => { band(dt, { style: world.get().style, leaves: takes.law.leaves() }); } },
@@ -518,6 +527,7 @@ beat.start(renderer, (now) => {
   if (open) safe("frost", () => { frost.step(snow, calm); }, undefined);
   pointer.glide(dt);
   wheel.step();
+  safe("knocks", () => { knocks.step(dt); }, undefined);
   walker.step(dt);
   play.eyes(camera);
   honours.step(now / 1000, { out: !walker.indoors(), snowing });
@@ -528,7 +538,7 @@ beat.start(renderer, (now) => {
   wave(dt, clock);
   safe("neon", () => { lights(now); }, undefined);
   safe("old", () => { olden(now); }, undefined);
-  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`), out = indoor?.look(walker.eye() ?? 0) ?? true;
+  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()} ${knocks.mark()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`), out = indoor?.look(walker.eye() ?? 0) ?? true;
   fit();
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }

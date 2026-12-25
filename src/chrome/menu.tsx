@@ -1,3 +1,4 @@
+import words from "./welcome.json" with { type: "json" };
 import { Renderer } from "@json-render/react";
 import { cn } from "cn";
 import { Fragment, type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -96,7 +97,7 @@ const Things = ({ inside, take }: { inside: Inside; take: (s: Slot) => void }) =
     </Page>
   );
 };
-const SIGNS: Record<string, string> = { now: "clock.fill", month: "calendar", hour: "moon.fill", transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk", camera: "eye.fill", game: "gamecontroller.fill", mounties: "shield.fill", vibration: "iphone.radiowaves.left.and.right", size: "textformat.size", loud: "speaker.wave.2.fill", music: "music.note.list", contrast: "circle.lefthalf.filled", colours: "eyedropper.halffull", status: "heart.fill", chart: "location.fill", radio: "music.note" };
+const SIGNS: Record<string, string> = { now: "clock.fill", month: "calendar", hour: "moon.fill", transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk", camera: "eye.fill", game: "gamecontroller.fill", mounties: "shield.fill", vibration: "iphone.radiowaves.left.and.right", size: "textformat.size", loud: "speaker.wave.2.fill", music: "music.note.list", contrast: "circle.lefthalf.filled", colours: "eyedropper.halffull", status: "heart.fill", chart: "location.fill", radio: "music.note", tongue: "bubble.left.fill" };
 /** Beside the settings: what the row he is on does. */
 const AboutRow = () => {
   const { says, line, last } = aboutRow(useView("row")), scene = sceneOf(last);
@@ -129,7 +130,7 @@ const Skills = () => {
 };
 const Helps = () => {
   const device = useView("device"), family = useView("family"), touchpad = useView("touchpad"), spec = useMemo(() => makeSpec(device === "touch", family, touchpad)("sheet"), [device, family, touchpad]);
-  return <Renderer spec={spec} registry={registry} />;
+  return <>{device === "mouse" && <p className="mb-5 flex items-center gap-3 rounded-xl bg-muted px-4 py-3 text-[.9375rem] leading-5"><Sf name="gamecontroller.fill" className="size-5.5 shrink-0" />{words.pad}</p>}<Renderer spec={spec} registry={registry} /></>;
 };
 /** Each push in the menu may belong to the code. */
 const coded = (way: readonly [number, number]): void => { if (cheat.push(way)) post(cheat.on ? { title: "Everything, everywhere", line: "Every weapon and ride in every city. The same code takes it back.", symbol: "lock.open.fill" } : { title: "Back in its own time", line: "Each city shows only what it has.", symbol: "lock.fill" }); };

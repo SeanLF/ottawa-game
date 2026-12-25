@@ -75,6 +75,8 @@ export const jumper = ({ wide, acts, bones, above, rest: places }: Jumps, jumps:
       written();
       return out;
     },
+    /** The same for a moment of his walk alone, for whoever lays something over it. */
+    walks: (walk: Steps): Jumped => { clear(sum); walking(sum, walk, 1); now.turns.forEach((t, b) => t.copy(sum.turns[b]).normalize()); now.hips.copy(sum.hips); out.share = out.sinks = 0; return out; },
     still: (): void => { leap = null; },
   };
 };

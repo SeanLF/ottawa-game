@@ -13,7 +13,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True, executable_path=P.SHELL, args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
         try:
-            c = b.new_context(viewport={"width": 1440, "height": 810})
+            c = b.new_context(viewport={"width": 1440, "height": 810}, locale=os.environ.get("TONGUE", "en-CA"))
             c.route("https://github.com/**", lambda r: (tabs.append(r.request.url), r.abort()))
             g = c.new_page()
             g.on("response", lambda r: (hosts.update([urlparse(r.url).netloc]), kinds.update([urlparse(r.url).path.split("/")[1]]) if r.url.startswith(base) else None, lost.append(f"{r.status} {r.url}") if r.status >= 400 else None))
