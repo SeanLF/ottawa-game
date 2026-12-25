@@ -26,7 +26,7 @@ const One = ({ kind, name }: How) => {
 };
 const Row = ({ says, also, how }: { says: string; also: string | null; how: How[] }) => (
   <li data-key={how[0]?.kind === "button" ? how[0].name : undefined} className="group/row -mx-2 flex min-h-7.5 rounded-lg px-2 transition-[background-color,color,scale,box-shadow] duration-150 ease-sheet data-lit:scale-104 data-lit:bg-ring data-lit:shadow-aim items-center justify-between gap-3 leading-tight data-lit:text-white in-data-[side]:min-h-7 in-data-[side]:justify-end in-data-[side]:gap-2 in-data-[side=right]:flex-row-reverse in-data-[side=top]:flex-row-reverse max-sm:in-data-[side]:flex-row-reverse">
-    <span>{says}{also && <small className="block text-xs text-muted-foreground group-data-lit/row:text-white/85">{also}</small>}</span>
+    <span>{says}{also && <small className="block text-xs text-muted-foreground group-data-lit/row:text-white">{also}</small>}</span>
     <span className="flex shrink-0 items-center gap-1">{how.map((h) => <One key={h.kind + h.name} {...h} />)}</span>
   </li>
 );
@@ -78,7 +78,7 @@ const Stats = ({ children }: { children: ReactNode }) => {
   );
 };
 const tint = (m: Climate) => m.snow > 0.3 ? "#b9d3ee" : m.autumn > 0.2 ? "#e2953f" : m.spring > 0.2 ? "#a9cf73" : m.bare > 0.5 ? "#b9ae9c" : "#5fae4e";
-const year = `linear-gradient(90deg, ${months.map((m, k) => `${tint(m)} ${k / (months.length - 1) * 100}%`).join(", ")})`, SIGN = { winter: ["snowflake", "text-[#5b8fc7]"], spring: ["camera.macro", "text-[#7aa83a]"], summer: ["sun.max.fill", "text-[#f59e0b]"], autumn: ["leaf.fill", "text-[#d97a1e]"] } as const;
+const year = `linear-gradient(90deg, ${months.map((m, k) => `${tint(m)} ${k / (months.length - 1) * 100}%`).join(", ")})`, SIGN = { winter: ["snowflake", "text-(--snowflake)"], spring: ["camera.macro", "text-(--blossom)"], summer: ["sun.max.fill", "text-(--sunny)"], autumn: ["leaf.fill", "text-(--leaf)"] } as const;
 const Weather = () => {
   const now = useSyncExternalStore(record.on, () => record.get().now), [line, say] = useState<string | null>(null);
   useEffect(() => { if (now) fetch("/weather").then((r) => r.json() as Promise<Live | null>).then((l) => say(weatherLine(l)), () => say("")); }, [now]);
@@ -110,19 +110,19 @@ export const { registry } = defineRegistry(catalog, {
     ToggleGroup: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
       return (
-        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className={cn("w-full rounded-lg bg-muted p-0.5 group-aimed/field:bg-white/25", props.items.length > 4 ? "grid grid-cols-[repeat(4,auto)] *:px-1!" : "flex")}>
-          {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:bg-white! aria-pressed:text-foreground aria-pressed:shadow-lift not-aria-pressed:group-aimed/field:text-white group-aimed/field:focus-visible:shadow-aim-inside! touch:h-9">{o.label}</ToggleGroupItem>)}
+        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className={cn("w-full rounded-lg bg-muted p-0.5 group-aimed/field:bg-black/20", props.items.length > 4 ? "grid grid-cols-[repeat(4,auto)] *:px-1!" : "flex")}>
+          {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:bg-raised! aria-pressed:text-foreground aria-pressed:shadow-lift group-aimed/field:aria-pressed:bg-white! group-aimed/field:aria-pressed:text-[#1d1d1f] not-aria-pressed:group-aimed/field:text-white group-aimed/field:focus-visible:shadow-aim-inside! touch:h-9">{o.label}</ToggleGroupItem>)}
         </ToggleGroup>
       );
     },
     Slider: ({ props, bindings }) => {
       const [value, set] = useBoundProp<number>(props.value ?? undefined, bindings?.value), now = value ?? props.min ?? 0;
       const [rise, fall] = props.day ?? [0, 0], span = (h: number) => `${h / (props.max ?? 100) * 100}%`, up = now >= rise && now <= fall;
-      return <><Slider aria-label={props.label ?? undefined} min={props.min ?? 0} max={props.max ?? 100} step={props.step ?? 1} value={[now]} onValueChange={(v) => set(Array.isArray(v) ? v[0] : v)} className="flex-1" disabled={props.disabled ?? false} {...(props.months ? { track: year, thumb: <Sf name={SIGN[months[now - 1].season][0]} className={cn("size-4", SIGN[months[now - 1].season][1])} /> } : {})} {...(props.day ? { track: `linear-gradient(90deg, #59627a ${span(rise)}, #ffc94d ${span(rise)} ${span(fall)}, #59627a ${span(fall)})`, thumb: <Sf name={up ? "sun.max.fill" : "moon.fill"} className={cn("size-4", up ? "text-[#f59e0b]" : "text-[#59627a]")} /> } : {})} /><output className={cn("w-17 shrink-0 text-right tabular-nums transition-opacity", props.disabled && "opacity-50")}>{props.months ? months[now - 1].name : props.day ? clock(now) : now}</output></>;
+      return <><Slider aria-label={props.label ?? undefined} min={props.min ?? 0} max={props.max ?? 100} step={props.step ?? 1} value={[now]} onValueChange={(v) => set(Array.isArray(v) ? v[0] : v)} className="flex-1" disabled={props.disabled ?? false} {...(props.months ? { track: year, thumb: <Sf name={SIGN[months[now - 1].season][0]} className={cn("size-4", SIGN[months[now - 1].season][1])} /> } : {})} {...(props.day ? { track: `linear-gradient(90deg, #59627a ${span(rise)}, #ffc94d ${span(rise)} ${span(fall)}, #59627a ${span(fall)})`, thumb: <Sf name={up ? "sun.max.fill" : "moon.fill"} className={cn("size-4", up ? "text-(--sunny)" : "text-(--moon)")} /> } : {})} /><output className={cn("w-17 shrink-0 text-right tabular-nums transition-opacity", props.disabled && "opacity-50")}>{props.months ? months[now - 1].name : props.day ? clock(now) : now}</output></>;
     },
     Switch: ({ props, bindings }) => {
       const [value, set] = useBoundProp<boolean>(props.checked ?? undefined, bindings?.checked);
-      return <Switch aria-label={props.label} checked={value ?? false} onCheckedChange={set} className="data-checked:bg-[#34c759] group-aimed/field:border-white/80 group-aimed/field:data-unchecked:bg-white/30 group-aimed/field:focus-visible:shadow-aim-inside" />;
+      return <Switch aria-label={props.label} checked={value ?? false} onCheckedChange={set} className="data-checked:bg-[#34c759] group-aimed/field:border-white/80 group-aimed/field:data-unchecked:bg-black/20 group-aimed/field:focus-visible:shadow-aim-inside" />;
     },
     Lines: ({ children }) => <>{children}</>,
     Line: ({ props }) => <p className="text-[15px] leading-7 font-semibold transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0">{props.parts.map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</p>,

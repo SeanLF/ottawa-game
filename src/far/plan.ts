@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { GROUND, SIDE, type Square, UNIT } from "./squares";
+import { GROUND, MARGIN, type Piece, UNIT } from "./pieces";
 
 /** Half the width of each map window in metres, and how far he may walk before it is drawn anew. */
 export const HALVES = [1024, 4096, 16384];
@@ -25,8 +25,8 @@ const dot = plain("in vec2 position; in vec4 tree; flat out float high; void mai
 const ground = plain("in vec2 position; out vec2 at; uniform vec4 place; void main() { at = position * 0.5 + 0.5; gl_Position = vec4(place.xy + place.zw * at, 0.0, 1.0); }", "precision highp sampler2D; in vec2 at; uniform sampler2D from; uniform vec4 part; void main() { paint = vec4(texture(from, part.xy + part.zw * at).r - 80.0, 0.0, 0.0, 1.0); }", false);
 Object.assign(ground.uniforms, { from: { value: null }, place: { value: new THREE.Vector4() }, part: { value: new THREE.Vector4(0, 0, 1, 1) } });
 /** Trees seen by the lidar, one cell of 8 m each, where the page has no finer picture of them. */
-const wood = (crowns: Uint8Array): THREE.RawShaderMaterial => {
-  const n = Math.sqrt(crowns.length), map = new THREE.DataTexture(crowns, n, n, THREE.RedFormat), m = plain("in vec2 position; out vec2 at; void main() { at = position * 0.5 + 0.5; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4((at * 4096.0 + 2048.0) * 8.0, 0.0, 1.0); }", "precision highp sampler2D; in vec2 at; uniform sampler2D from; void main() { float h = texture(from, at).r * 25.5; paint = vec4(h > 1.2 ? 0.5 + h * 0.012 : 0.0, 0.0, 0.0, 0.0); }", true);
+const wood = (crowns: Uint8Array, side: number): THREE.RawShaderMaterial => {
+  const n = Math.sqrt(crowns.length), map = new THREE.DataTexture(crowns, n, n, THREE.RedFormat), m = plain(`in vec2 position; out vec2 at; void main() { at = position * 0.5 + 0.5; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4((at * ${side.toFixed(1)} + ${MARGIN.toFixed(1)}) * ${UNIT.toFixed(1)}, 0.0, 1.0); }`, "precision highp sampler2D; in vec2 at; uniform sampler2D from; void main() { float h = texture(from, at).r * 25.5; paint = vec4(h > 1.2 ? 0.5 + h * 0.012 : 0.0, 0.0, 0.0, 0.0); }", true);
   Object.assign(map, { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, needsUpdate: true });
   m.uniforms.from = { value: map };
   return m;
@@ -43,7 +43,9 @@ const shape = (parts: [name: string, data: Uint16Array | Uint8Array, stride: num
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
   return g;
 };
-interface Drawn { square: Square; marks: THREE.Mesh; hard: THREE.Mesh; land: THREE.Mesh; trees: THREE.Mesh; wood: THREE.Mesh | null }
+/** Where the fine shapes of a piece come, the coarse ones of the view are wiped away first. */
+const wipe = plain(`in vec2 position; void main() { gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4((position * 1024.0 + ${(MARGIN + 1024).toFixed(1)}) * ${UNIT.toFixed(1)}, 0.0, 1.0); }`, "void main() { paint = vec4(0.0); }", false);
+interface Drawn { piece: Piece; middle: THREE.Vector2; meshes: Partial<Record<"marks" | "hard" | "land" | "trees" | "wood" | "clean" | "blank", THREE.Mesh>> }
 /** The chip draws streets, paths, water and land around him into three maps of growing width. Streets and water are kept as the distance to their edge, so that an edge stays sharp under his feet. */
 export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: THREE.Texture }) => {
   const target = (size: number): THREE.WebGLArrayRenderTarget => {
@@ -51,11 +53,11 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
     renderer.initRenderTarget(t);
     return t;
   };
-  const edges = target(SIZE), land = target(COARSE), eye = new THREE.OrthographicCamera(), hardly = new THREE.Scene(), softly = new THREE.Scene(), drawn = new Map<Square, Drawn>(), clear = new THREE.Color();
+  const edges = target(SIZE), land = target(COARSE), eye = new THREE.OrthographicCamera(), hardly = new THREE.Scene(), softly = new THREE.Scene(), drawn = new Map<Piece, Drawn>(), clear = new THREE.Color();
   const high = new THREE.WebGLRenderTarget(REGION.w / 16, REGION.h / 16, { type: THREE.HalfFloatType, format: THREE.RedFormat, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }), sheet = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", quad).setIndex(corners), ground), flat = new THREE.Scene().add(sheet);
   sheet.frustumCulled = false;
   sheet.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
-  /** Pastes heights into the map; what has not come yet keeps the coarse heights. */
+  /** Pastes heights into the map from the south-west corner on; what has not come yet keeps the coarse heights. */
   const paste = (from: THREE.Texture, x: number, y: number, w: number, h: number): void => {
     const was = renderer.getRenderTarget(), auto = renderer.autoClear;
     ground.uniforms.from.value = from;
@@ -71,7 +73,7 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
   ground.uniforms.part.value.set(0, 0, 1, 1);
   const middles = HALVES.map(() => new THREE.Vector2(1e9, 1e9)), stale = HALVES.map(() => true), uniforms = { high: { value: high.texture }, plans: { value: edges.texture }, lands: { value: land.texture }, uWin: { value: HALVES.map((h) => new THREE.Vector3(1e9, 1e9, h)) } };
   hardly.matrixWorldAutoUpdate = softly.matrixWorldAutoUpdate = false;
-  const put = (scene: THREE.Scene, g: THREE.BufferGeometry, m: THREE.Material, { x, y }: Square, order: number): THREE.Mesh => {
+  const put = (scene: THREE.Scene, g: THREE.BufferGeometry, m: THREE.Material, { x, y }: Piece, order: number): THREE.Mesh => {
     const mesh = new THREE.Mesh(g, m);
     mesh.position.set(x, y, 0);
     mesh.scale.setScalar(1 / UNIT);
@@ -81,41 +83,41 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
     scene.add(mesh);
     return mesh;
   };
-  const touch = (s: Square): void => { HALVES.forEach((h, k) => { if (Math.abs(s.x + SIDE - middles[k].x) < h + SIDE && Math.abs(s.y + SIDE - middles[k].y) < h + SIDE) stale[k] = true; }); };
-  const add = (s: Square): void => {
-    drawn.set(s, {
-      square: s,
-      marks: put(hardly, shape([["line", s.lines, 6, [["line", 4, 0], ["kind", 2, 4]], false]], true), stroke, s, 1), hard: put(hardly, shape([["spot", s.hard, 4, [["spot", 4, 0]], false]], false), full, s, 2),
-      land: put(softly, shape([["spot", s.land, 2, [["spot", 2, 0]], false], ["tone", s.tones, 4, [["tone", 4, 0]], true]], false), cover, s, 1), trees: put(softly, shape([["tree", s.trees, 4, [["tree", 4, 0]], false]], true), dot, s, 2),
-      wood: s.crowns.length ? put(softly, sheet.geometry, wood(s.crowns), s, 3) : null,
-    });
-    const tile = new THREE.DataTexture(s.high, GROUND, GROUND, THREE.RedFormat, THREE.FloatType);
-    tile.needsUpdate = true;
-    paste(tile, s.x + SIDE / 2, s.y + SIDE / 2, SIDE, SIDE);
-    tile.dispose();
-    touch(s);
+  const inside = ({ middle, piece }: Drawn, x: number, y: number, h: number): boolean => Math.max(Math.abs(middle.x - x), Math.abs(middle.y - y)) < h + piece.side / 2 + 64;
+  const add = (p: Piece): void => {
+    const near = p.kind === "near", first = near ? 4 : 0, half = p.side / 2, middle = new THREE.Vector2(p.a * p.side + half, p.b * p.side + half), meshes: Drawn["meshes"] = {};
+    if (near) { meshes.clean = put(hardly, sheet.geometry, wipe, p, 3); meshes.blank = put(softly, sheet.geometry, wipe, p, 3); }
+    if (p.lines.length) meshes.marks = put(hardly, shape([["line", p.lines, 6, [["line", 4, 0], ["kind", 2, 4]], false]], true), stroke, p, first + 1);
+    if (p.hard.length) meshes.hard = put(hardly, shape([["spot", p.hard, 4, [["spot", 4, 0]], false]], false), full, p, first + 2);
+    if (p.land.length) meshes.land = put(softly, shape([["spot", p.land, 2, [["spot", 2, 0]], false], ["tone", p.tones, 4, [["tone", 4, 0]], true]], false), cover, p, first + 1);
+    if (p.trees.length) meshes.trees = put(softly, shape([["tree", p.trees, 4, [["tree", 4, 0]], false]], true), dot, p, first + 2);
+    if (p.crowns.length) meshes.wood = put(softly, sheet.geometry, wood(p.crowns, p.side), p, first + 3);
+    const one = { piece: p, middle, meshes };
+    drawn.set(p, one);
+    if (near) {
+      const tile = new THREE.DataTexture(p.high, GROUND, GROUND, THREE.RedFormat, THREE.FloatType);
+      tile.needsUpdate = true;
+      paste(tile, p.a * p.side, p.b * p.side, p.side, p.side);
+      tile.dispose();
+    }
+    HALVES.forEach((h, k) => { if ((k < 2 || !near) && inside(one, middles[k].x, middles[k].y, h)) stale[k] = true; });
   };
-  const drop = (s: Square): void => {
-    const d = drawn.get(s);
-    if (!d) return;
-    for (const m of [d.marks, d.hard, d.land, d.trees]) { m.removeFromParent(); m.geometry.dispose(); }
-    if (d.wood) { d.wood.removeFromParent(); const m = d.wood.material as THREE.RawShaderMaterial; m.uniforms.from.value.dispose(); m.dispose(); }
-    drawn.delete(s);
+  const drop = (p: Piece): void => {
+    const { marks, hard, land: soil, trees, wood: crowns, clean, blank } = drawn.get(p)?.meshes ?? {};
+    for (const m of [marks, hard, soil, trees]) { m?.removeFromParent(); m?.geometry.dispose(); }
+    for (const m of [clean, blank, crowns]) m?.removeFromParent();
+    if (crowns) { const m = crowns.material as THREE.RawShaderMaterial; m.uniforms.from.value.dispose(); m.dispose(); }
+    drawn.delete(p);
   };
   const draw = (k: number): void => {
     const { x, y } = middles[k], h = HALVES[k], was = renderer.getRenderTarget(), auto = renderer.autoClear, alpha = renderer.getClearAlpha(), range = (4 * 2 * h) / SIZE;
     renderer.getClearColor(clear);
     Object.assign(eye, { left: x - h, right: x + h, bottom: y - h, top: y + h, near: -1, far: 1 });
     eye.updateProjectionMatrix();
-    for (const { square: s, marks, hard, land: soil, trees, wood: crowns } of drawn.values()) {
-      const near = Math.abs(s.x + SIDE - x) < h + SIDE / 2 + 64 && Math.abs(s.y + SIDE - y) < h + SIDE / 2 + 64;
-      (marks.geometry as THREE.InstancedBufferGeometry).instanceCount = [s.lines.length / 6, s.streets, s.major][k];
-      marks.visible = near && [s.lines.length, s.streets, s.major][k] > 0;
-      hard.visible = near && s.hard.length > 0;
-      soil.visible = near && s.land.length > 0;
-      (trees.geometry as THREE.InstancedBufferGeometry).instanceCount = s.trees.length / 4;
-      if (crowns) crowns.visible = near;
-      trees.visible = near && k < 2 && s.trees.length > 0;
+    for (const one of drawn.values()) {
+      const { marks } = one.meshes, on = (k < 2 || one.piece.kind === "wide") && inside(one, x, y, h);
+      for (const m of Object.values(one.meshes)) m.visible = on;
+      if (marks) (marks.geometry as THREE.InstancedBufferGeometry).instanceCount = k ? one.piece.streets : one.piece.lines.length / 6;
     }
     for (const m of [stroke, full, cover, dot]) m.uniforms.range.value = range;
     renderer.autoClear = true;
@@ -130,7 +132,7 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
     uniforms.uWin.value[k].set(x, y, h);
   };
   const last = HALVES.map(() => -1e9);
-  /** At most one map is drawn in a frame, the finest first; while squares keep coming, the wide ones wait and take several at once. */
+  /** At most one map is drawn in a frame, the finest first; while pieces keep coming, the wide ones wait and take several at once. */
   const step = (x: number, y: number, now: number): void => {
     middles.forEach((m, k) => { const s = STRIDES[k], a = Math.round(x / s) * s, b = Math.round(y / s) * s; if (Math.max(Math.abs(m.x - x), Math.abs(m.y - y)) > s) { m.set(a, b); stale[k] = true; last[k] = -1e9; } });
     const k = stale.findIndex((old, n) => old && now - last[n] > RESTS[n]);
