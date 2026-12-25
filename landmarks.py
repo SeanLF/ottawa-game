@@ -9,7 +9,7 @@ from shapely.ops import split,unary_union
 from land import CHUNK,PAD,HERE,DATA,MX,MY,to,heights,number
 STEP=0.5
 PITCH={"chateau":(1.55,6.5),"hip":(0.62,40),"low":(0.3,40),"glass":(0.35,40)}
-MODELLED={"Peace Tower","Library of Parliament","Centre Block","East Block","West Block","Confederation Building","Justice Building","Supreme Court of Canada","Château Laurier","Union Station","Notre-Dame Cathedral Basilica","National Gallery of Canada","Canadian Museum of History","Museum of History, curators’ wing","National War Memorial","Victoria Memorial Museum","Connaught Building","Commissariat, Bytown Museum","National Arts Centre","Canadian War Museum","ByWard Market Building","Lord Elgin Hotel","Maman"}
+MODELLED={"Tabaret Hall","Peace Tower","Library of Parliament","Centre Block","East Block","West Block","Confederation Building","Justice Building","Supreme Court of Canada","Château Laurier","Union Station","Notre-Dame Cathedral Basilica","National Gallery of Canada","Canadian Museum of History","Museum of History, curators’ wing","National War Memorial","Victoria Memorial Museum","Connaught Building","Commissariat, Bytown Museum","National Arts Centre","Canadian War Museum","ByWard Market Building","Lord Elgin Hotel","Maman"}
 
 def largest(shape):
     return max((g for g in getattr(shape, "geoms", [shape]) if g.geom_type == "Polygon"), key=lambda g: g.area)
@@ -333,14 +333,16 @@ def settle(place,t,taken):
     if not good(best):
         wide=search(list(zip(*[v.tolist() for v in grid(place.shape,2.0)])),.06)
         if good(wide): best=wide
-    _,u,w,top,middle,lift=best; flat=t["top"] in("crenel","flat","lantern-glass","glass-hex","chimney"); eaves,rise,source=t["eaves"],t["rise"],"table"
+    _,u,w,top,middle,lift=best
+    if t["top"]=="mansard": top=float(np.percentile(place.high(inner[:,0]+u,inner[:,1]+w),75))
+    flat=t["top"] in("crenel","flat","lantern-glass","glass-hex","chimney"); eaves,rise,source=t["eaves"],t["rise"],"table"
     if good(best):
         source="scan"
         if flat: eaves=middle
         elif top>.72*total and top<total and t["top"] in("spire","tin-spire","cone","pyramid","chateau") and s<11: k=max(top/total,.92); eaves,rise=eaves*k,rise*k
         else: k=min(top/total,1.35); eaves,rise=eaves*k,rise*k
     else: u,w=u0,w0
-    x,y=place.world(u,w); return (u,w,s),{**{k:t[k] for k in("size","top","roof") if k in t},"sides":t.get("sides",4),"at":[round(float(x),2),round(float(y),2)],"eaves":round(eaves,2),"rise":round(rise,2),"from":source,"seen":round(top,1),"told":round(total,1)}
+    x,y=place.world(u,w); return (u,w,s),{**{k:t[k] for k in("size","top","roof","mast") if k in t},"sides":t.get("sides",4),"at":[round(float(x),2),round(float(y),2)],"eaves":round(eaves,2),"rise":round(rise,2),"from":source,"seen":round(top,1),"told":round(total,1)}
 
 
 def face_of(place,u,inward=True):
@@ -372,11 +374,17 @@ def record(row,shape,own):
         if not side: reach=min(reach,face_of(place,m))
         x,y=place.world(*((reach,-m) if side else (m,reach))); turn=math.degrees(math.atan2(-f.fz,f.fx))+(-90 if side else 0); g=place.ground(*((reach+3,-m) if side else (m,reach+3)))
         porticos.append({"at":[round(float(x),2),round(float(y),2)],"face":round(turn,2),"wide":round(b-a,2),"columns":p["columns"],"high":round(min(p["height"],main[0]["eaves"]),2),"pediment":p["pediment"],"square":p.get("square",False),"ground":round(g,2)})
+    gables=row.get("gables")
+    if isinstance(gables,list):
+        done=[]
+        for g in gables:
+            u=g["at"]*f.half[0]; x,y=place.world(u,face_of(place,u)); done.append({**g,"at":[round(float(x),2),round(float(y),2)],"face":round(math.degrees(math.atan2(-f.fz,f.fx)),2)})
+        gables=done
     first=next(((u,w) for u,w,s in spots if abs(u)<.25*f.half[0] and w>.5*f.half[1]),None); church="church" in row["style"]
     doors=[door(place,first[0] if first else mid,2.2 if church else 1.9,3.4 if church else 2.9)] if form not in("war-memorial","spider") else []
     name=unicodedata.normalize("NFKD",re.sub("[’']","",row["name"])).encode("ascii","ignore").decode().lower(); slug=re.sub("[^a-z0-9]+","-",name).strip("-")
     x,y=shape.centroid.coords[0]
-    return {"own":own,"name":row["name"],"file":slug,"style":row["style"],"dress":row.get("dress",{}),"floors":row["floors"],"kind":row["kind"],"shape":form,"base":round(place.base,2),"x":round(x,1),"y":round(y,1),"crenel":crenel,"turn":round(math.degrees(math.atan2(f.fx,f.fz)),2),"parts":main,"towers":towers,"porticos":porticos,"doors":doors,"asked":{"towers":len(row.get("towers",[])),"porticos":len(row.get("porticos",[])),"rises":len(row.get("rises",[])),"roof":kind}}
+    return {"own":own,"name":row["name"],"file":slug,"style":row["style"],"dress":row.get("dress",{}),"floors":row["floors"],"kind":row["kind"],"shape":form,**({"porch":row["porch"]} if "porch" in row else {}),**({"gables":gables} if gables else {}),"base":round(place.base,2),"x":round(x,1),"y":round(y,1),"crenel":crenel,"turn":round(math.degrees(math.atan2(f.fx,f.fz)),2),"parts":main,"towers":towers,"porticos":porticos,"doors":doors,"asked":{"towers":len(row.get("towers",[])),"porticos":len(row.get("porticos",[])),"rises":len(row.get("rises",[])),"roof":kind}}
 
 
 def ours():
@@ -389,6 +397,7 @@ def made(rows,B):
     out,left=[],[]; flat=lambda f:shapely.transform(shapely.from_geojson(json.dumps(f["geometry"])),lambda p:np.stack(to.transform(p[:,0],p[:,1]),1)-[MX,MY])
     for row in rows:
         if row["name"] in MODELLED: continue
+        if row.get("wait"): left.append([row["name"],row.get("osm"),row["wait"]]); continue
         n=int(row["osm"].split("/")[1]) if "osm" in row else 0
         if n not in B: left.append([row["name"],row.get("osm"),"lost" if row.get("lost") else "no outline"]); continue
         out.append(record(row,tidy(unary_union([flat(f) for f in B[n]]),.3),n))

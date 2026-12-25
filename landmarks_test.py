@@ -1,6 +1,6 @@
 """sh py.sh landmarks_test.py: every landmark whose outline we have stands with its towers, porticos and roof, and no door lies under its pavement."""
 import collections,json,unittest,landmarks as L
-ROWS=[r for r in json.loads((L.HERE/"landmarks.json").read_text())["landmarks"] if r["name"] not in L.MODELLED]
+ROWS=[r for r in json.loads((L.HERE/"landmarks.json").read_text())["landmarks"] if r["name"] not in L.MODELLED and "wait" not in r]
 class Landmarks(unittest.TestCase):
     @classmethod
     def setUpClass(c):
@@ -24,4 +24,9 @@ class Landmarks(unittest.TestCase):
     def test_no_door_is_sunk(self):
         for n,o in self.out.items():
             for d in o["doors"]: self.assertGreaterEqual(d["from"],d["ground"],n)
+    def test_every_wall_says_photo_or_guess(self):
+        for r in L.json.loads((L.HERE/"landmarks.json").read_text())["landmarks"]:
+            if r["name"] in {o["name"] for o in self.out.values()}:
+                self.assertIn(r.get("wall"),("photo","guess"),r["name"])
+                if r["wall"]=="photo": self.assertIn("photo",r.get("seen",""),r["name"])
 if __name__=="__main__": unittest.main()

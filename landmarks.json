@@ -765,7 +765,9 @@
    "line": "Exhibition hall that survived a council vote to demolish it in 1991.",
    "shape": "aberdeen",
    "height": 30,
-   "view": true
+   "view": true,
+   "seen": "photo (Wikimedia, Aberdeen_Pavilion_2021.jpg)",
+   "wall": "photo"
   },
   {
    "name": "Victoria Memorial Museum",
@@ -907,7 +909,9 @@
      "pediment": true,
      "square": true
     }
-   ]
+   ],
+   "seen": "photo (Wikimedia, Ottawa - Rideau Hall.JPG): grey limestone",
+   "wall": "photo"
   },
   {
    "name": "Royal Canadian Mint",
@@ -965,7 +969,9 @@
      "rise": 1.5,
      "sides": 8
     }
-   ]
+   ],
+   "wall": "photo",
+   "seen": "photo (Wikimedia, Royal Canadian Mint main façade.JPG): grey tan rough stone"
   },
   {
    "name": "Connaught Building",
@@ -1124,7 +1130,8 @@
      "#50595b"
     ]
    },
-   "seen": "photo: tan sandstone, dark mansard"
+   "seen": "photo (Wikimedia, Langevin_Block_(2013)(cropped).jpg): tan sandstone, dark mansard",
+   "wall": "photo"
   },
   {
    "name": "St Patrick’s Basilica",
@@ -1152,12 +1159,13 @@
      "rise": 28
     }
    ],
-   "seen": "photo: a dark lantern under the spire",
+   "seen": "photo (Wikimedia, St_Patrick_exterior_front.jpg): a dark lantern under the spire",
    "dress": {
     "paint": [
      "#8a8985"
     ]
-   }
+   },
+   "wall": "photo"
   },
   {
    "name": "Commissariat, Bytown Museum",
@@ -1183,7 +1191,8 @@
    "eaves": 10,
    "roof": "gable",
    "front": 240,
-   "line": "The oldest mill left in Ottawa. It brews and serves beer now."
+   "line": "The oldest mill left in Ottawa. It brews and serves beer now.",
+   "wall": "guess"
   },
   {
    "name": "Willson Carbide Mill",
@@ -1209,7 +1218,8 @@
      "top": "flat",
      "rise": 0
     }
-   ]
+   ],
+   "wall": "guess"
   },
   {
    "name": "E.B. Eddy Digester Tower",
@@ -1233,9 +1243,17 @@
    "source": "https://www.heritageottawa.org/en/50years/34-eb-eddy-digester-tower",
    "floors": 0,
    "eaves": 18,
-   "roof": "hip",
+   "roof": "tilt",
    "front": 60,
-   "line": "Wood chips were cooked into pulp here. The bulldozers stopped just in time."
+   "line": "Wood chips were cooked into pulp here. The bulldozers stopped just in time.",
+   "wall": "photo",
+   "seen": "photo (Wikimedia, E.B Eddy Digester Tower.JPG): grey stone, windows walled up, a roof with one slope",
+   "dress": {
+    "paint": [
+     "#989184"
+    ],
+    "trim": "#a59c8b"
+   }
   },
   {
    "name": "Fleet Street Pumping Station",
@@ -1261,7 +1279,16 @@
      "eaves": 11,
      "roof": "low"
     }
-   ]
+   ],
+   "seen": "photo (Wikimedia, Didn't_even_know_it_was_there!_(20564504320).jpg)",
+   "wall": "photo",
+   "dress": {
+    "look": "arches",
+    "paint": [
+     "#a7a5a0"
+    ],
+    "trim": "#b9b7b1"
+   }
   },
   {
    "name": "National Arts Centre",
@@ -1368,7 +1395,18 @@
      "top": "pyramid",
      "rise": 8
     }
-   ]
+   ],
+   "dress": {
+    "paint": [
+     "#9c9684"
+    ],
+    "tiles": [
+     "#8b8f90"
+    ],
+    "roof": "slate"
+   },
+   "seen": "street photo (Mapillary, CC BY-SA): grey limestone, pale slate",
+   "wall": "photo"
   },
   {
    "name": "Ottawa City Hall",
@@ -1416,7 +1454,9 @@
      "top": "pyramid",
      "rise": 6
     }
-   ]
+   ],
+   "seen": "photo (Wikimedia, Ottawa_City_Hall_Hotel_de_ville_d'Ottawa.jpg)",
+   "wall": "photo"
   },
   {
    "name": "Laurier House",
@@ -1437,7 +1477,43 @@
     ],
     "trim": "#d8cdb0"
    },
-   "seen": "photo: yellow brick, dark mansard"
+   "seen": "photo (Wikimedia, Laurier_House_National_Historic_Site_2025.JPG): yellow brick, dark mansard",
+   "wall": "photo",
+   "porch": {
+    "path": [
+     [
+      1465.23,
+      789.29
+     ],
+     [
+      1459.18,
+      785.68
+     ],
+     [
+      1463.3,
+      778.04
+     ]
+    ],
+    "deep": 2.7,
+    "high": 3.7,
+    "tones": [
+     [
+      0.0284,
+      0.1144,
+      0.0666
+     ],
+     [
+      0.0467,
+      0.2051,
+      0.1195
+     ],
+     [
+      0.107,
+      0.3231,
+      0.2016
+     ]
+    ]
+   }
   },
   {
    "name": "Earnscliffe",
@@ -1454,11 +1530,17 @@
    "gables": true,
    "dress": {
     "paint": [
-     "#b3b2aa"
+     "#b7b5ad"
     ],
-    "trim": "#e4e2da"
+    "trim": "#e6e6e0",
+    "roof": "slate",
+    "tiles": [
+     "#4d5753"
+    ],
+    "dormers": 4.2
    },
-   "seen": "photo: pale grey stone, white trim, dark roof"
+   "seen": "photo (Wikimedia, Earnscliffe.JPG): pale grey stone, white trim, dark roof",
+   "wall": "photo"
   },
   {
    "name": "National Library",
@@ -1479,7 +1561,8 @@
     ],
     "trim": "#dddbd4"
    },
-   "seen": "photo: very pale stone"
+   "seen": "photo (Wikimedia, Library_and_Archives_Canada.JPG): very pale stone",
+   "wall": "photo"
   },
   {
    "name": "Ādisōke",
@@ -1528,7 +1611,8 @@
    "eaves": 24,
    "roof": "low",
    "front": 330,
-   "line": "One library for the city and the country. Our world is still building it."
+   "line": "One library for the city and the country. Our world is still building it.",
+   "wall": "guess"
   },
   {
    "name": "Wabano Centre",
@@ -1567,7 +1651,16 @@
    "roof": "flat",
    "front": 150,
    "line": "Aboriginal health centre with curving walls, opened on 9 May 2013.",
-   "shape": "strata"
+   "shape": "strata",
+   "wall": "photo",
+   "seen": "photo (Wikimedia, Wabano Centre - Ottawa.jpg): tan stone in curves, blue-green glass",
+   "dress": {
+    "paint": [
+     "#c7b48c"
+    ],
+    "trim": "#d2c29d"
+   },
+   "wait": "a box of ribbons is not its real shape: curved stone and glass, by hand"
   },
   {
    "name": "Canadian War Museum",
@@ -1768,7 +1861,8 @@
      "#6f9c86"
     ]
    },
-   "seen": "photo: red sandstone, a green copper dome"
+   "seen": "photo (Wikimedia, Dominion_Observatory_Ottawa_2022.jpg): red sandstone, a green copper dome",
+   "wall": "photo"
   },
   {
    "name": "Cartier Square Drill Hall",
@@ -1781,7 +1875,7 @@
    "floors": 2,
    "eaves": 9,
    "roof": "gable",
-   "front": 240,
+   "front": 331.5,
    "line": "Home of the Governor General’s Foot Guards since 1879.",
    "towers": [
     {
@@ -1790,9 +1884,10 @@
       0.9
      ],
      "size": 7,
-     "eaves": 14,
+     "eaves": 12.6,
      "top": "mansard",
-     "rise": 5
+     "rise": 3.4,
+     "mast": 9
     },
     {
      "at": [
@@ -1800,15 +1895,27 @@
       0.9
      ],
      "size": 7,
-     "eaves": 14,
+     "eaves": 12.6,
      "top": "mansard",
-     "rise": 5
+     "rise": 3.4,
+     "mast": 9
     }
    ],
    "dress": {
     "trim": "#c9ad83"
    },
-   "seen": "photo: red brick, tan stone round the windows"
+   "seen": "photo (Wikimedia, Cartier_Square_Drill_Hall_in_2026.jpg): red brick, tan stone round the windows",
+   "wall": "photo",
+   "gables": [
+    {
+     "at": 0,
+     "wide": 6.2,
+     "from": 9,
+     "eaves": 15.3,
+     "rise": 2.5,
+     "shape": "round"
+    }
+   ]
   },
   {
    "name": "Central Chambers",
@@ -1822,7 +1929,15 @@
    "eaves": 23,
    "roof": "flat",
    "front": 60,
-   "line": "Queen Anne offices with stacked bay windows over Confederation Square."
+   "line": "Queen Anne offices with stacked bay windows over Confederation Square.",
+   "dress": {
+    "paint": [
+     "#8e4a38"
+    ],
+    "trim": "#7f8c99"
+   },
+   "seen": "street photo (Mapillary, CC BY-SA): red brick, blue-grey bay windows",
+   "wall": "photo"
   },
   {
    "name": "Scottish Ontario Chambers",
@@ -1836,7 +1951,9 @@
    "eaves": 17,
    "roof": "flat",
    "front": 330,
-   "line": "Brick offices at Sparks and Elgin, built in 1883."
+   "line": "Brick offices at Sparks and Elgin, built in 1883.",
+   "seen": "photo (Wikimedia, Canadian_Pacific_Railway_Office_Sparks_Street_at_Elgin_Street_Ottawa.jpg)",
+   "wall": "photo"
   },
   {
    "name": "Central Post Office",
@@ -1868,7 +1985,8 @@
      "#b9a983"
     ]
    },
-   "seen": "photo: tan stone, a steep copper roof"
+   "seen": "photo (Wikimedia, 048_Central_Post_Office,_47-59_Sparks_Street_(Ottawa).jpg): tan stone, a steep copper roof",
+   "wall": "photo"
   },
   {
    "name": "Wellington Building",
@@ -1894,7 +2012,9 @@
      "height": 11,
      "pediment": false
     }
-   ]
+   ],
+   "seen": "photo (Wikimedia, -3458_-_180_Wellington_St._Wellington_Building_(5).jpg)",
+   "wall": "photo"
   },
   {
    "name": "Bank of Canada",
@@ -1915,7 +2035,8 @@
     ],
     "trim": "#b6b8b5"
    },
-   "seen": "photo: grey granite between glass towers"
+   "seen": "street photo (Mapillary, CC BY-SA): grey granite",
+   "wall": "photo"
   },
   {
    "name": "Bank of Canada, glass towers",
@@ -1929,7 +2050,12 @@
    "eaves": 46,
    "roof": "flat",
    "front": 330,
-   "line": "Arthur Erickson’s green glass and garden court replaced shops and the Regent Theatre."
+   "line": "Arthur Erickson’s glass towers and garden court replaced shops and the Regent Theatre.",
+   "seen": "photos (Wikimedia, Entrance (34149587394).jpg and four of the head office): silver blue mirror, green copper band at each floor",
+   "wall": "photo",
+   "dress": {
+    "look": "silver"
+   }
   },
   {
    "name": "Sir John A. Macdonald Building",
@@ -1955,7 +2081,9 @@
      "height": 14,
      "pediment": false
     }
-   ]
+   ],
+   "seen": "photo (Wikimedia, Wellington_BMO.JPG)",
+   "wall": "photo"
   },
   {
    "name": "West Memorial Building",
@@ -1969,7 +2097,14 @@
    "eaves": 25,
    "roof": "low",
    "front": 330,
-   "line": "One of two offices built to look after returning veterans."
+   "line": "One of two offices built to look after returning veterans.",
+   "dress": {
+    "paint": [
+     "#aaa69f"
+    ]
+   },
+   "seen": "photo (Wikimedia, West Memorial Building and East Memorial Building.jpg): pale grey stone, green copper caps",
+   "wall": "photo"
   },
   {
    "name": "East Memorial Building",
@@ -1983,7 +2118,9 @@
    "eaves": 25,
    "roof": "low",
    "front": 330,
-   "line": "The first of the twin memorial buildings on Wellington Street."
+   "line": "The first of the twin memorial buildings on Wellington Street.",
+   "seen": "photo (Wikimedia, Memorial_Buildings.jpg)",
+   "wall": "photo"
   },
   {
    "name": "Christ Church Cathedral",
@@ -2011,12 +2148,13 @@
      "roof": "copper"
     }
    ],
-   "seen": "photo: tower with a green spire at the north end, chancel towards Queen Street",
+   "seen": "photo (Wikimedia, Christ_Church_Cathedral_2025.JPG): tower with a green spire at the north end, chancel towards Queen Street",
    "dress": {
     "paint": [
      "#82796a"
     ]
-   }
+   },
+   "wall": "photo"
   },
   {
    "name": "St Andrew’s Church",
@@ -2048,7 +2186,8 @@
      "#978b77"
     ]
    },
-   "seen": "photo: tan grey stone, a dark spire"
+   "seen": "photo (Wikimedia, St_AndrewsC_Ottawa.jpg): tan grey stone, a dark spire",
+   "wall": "photo"
   },
   {
    "name": "St Alban’s Church",
@@ -2068,7 +2207,8 @@
      "#8b8d8c"
     ]
    },
-   "seen": "photo: the colour of the stone"
+   "seen": "photo (Wikimedia, St_Albans_in_Ottawa.jpg): the colour of the stone",
+   "wall": "photo"
   },
   {
    "name": "Sacré-Cœur Church",
@@ -2082,7 +2222,16 @@
    "front": 330,
    "line": "French parish on the edge of the University of Ottawa.",
    "towers": [],
-   "seen": "scan: nothing higher than 13 m on the outline, so the tower of the table is left out; the front turned to Laurier Avenue"
+   "seen": "photo (Wikimedia, Sacre-Coeur (Ottawa) 2026.jpg): low tan brick hall, concrete bell frame; scan: nothing higher than 13 m",
+   "dress": {
+    "made": 1,
+    "paint": [
+     "#a98f6c"
+    ],
+    "trim": "#b8b1a2",
+    "roof": "flat"
+   },
+   "wall": "photo"
   },
   {
    "name": "St Joseph’s Church",
@@ -2120,7 +2269,8 @@
      "#4c6656"
     ]
    },
-   "seen": "photo (Wikimedia, St Joseph's (Ottawa).JPG): grey limestone, green roof, a square tower with four copper points"
+   "seen": "photo (Wikimedia, St Joseph's (Ottawa).JPG): grey limestone, green roof, a square tower with four copper points",
+   "wall": "photo"
   },
   {
    "name": "Saint-François-d’Assise Church",
@@ -2156,7 +2306,15 @@
      "top": "spire",
      "rise": 19
     }
-   ]
+   ],
+   "dress": {
+    "paint": [
+     "#8b8478"
+    ],
+    "trim": "#a59d8e"
+   },
+   "seen": "street photo (Mapillary, CC BY-SA): grey-brown stone, tin steeples; photo (Wikimedia, Parkdale_Ave_Ottawa.JPG)",
+   "wall": "photo"
   },
   {
    "name": "Knox Church",
@@ -2188,7 +2346,8 @@
      "#8c8272"
     ]
    },
-   "seen": "photo: the colour of the stone"
+   "seen": "photo (Wikimedia, Knoxpresbyterian.jpg): the colour of the stone",
+   "wall": "photo"
   },
   {
    "name": "First Baptist Church",
@@ -2221,7 +2380,8 @@
      "#98978f"
     ]
    },
-   "seen": "photo: grey stone, a green copper spire"
+   "seen": "photo (Wikimedia, First_Baptist_Church,_Ottawa.jpg): grey stone, a green copper spire",
+   "wall": "photo"
   },
   {
    "name": "Dominion-Chalmers",
@@ -2283,7 +2443,8 @@
      "#6f9482"
     ]
    },
-   "seen": "photo: tan sandstone, a tall square tower and a low eight-sided one"
+   "seen": "photo (Wikimedia, Dominion_Chalmers_United_Church_Ottawa.jpg): tan sandstone, a tall square tower and a low eight-sided one",
+   "wall": "photo"
   },
   {
    "name": "Saint Brigid’s",
@@ -2329,7 +2490,8 @@
     ],
     "trim": "#aeaeaa"
    },
-   "seen": "photo: grey limestone, silver lanterns and spires on both towers"
+   "seen": "photo (Wikimedia, St_Brigid's_Church_(Ottawa).JPG): grey limestone, silver lanterns and spires on both towers",
+   "wall": "photo"
   },
   {
    "name": "MacKay Church",
@@ -2362,7 +2524,8 @@
      "#8f908c"
     ]
    },
-   "seen": "photo: grey stone, a pointed roof on the tower"
+   "seen": "photo (Wikimedia, MacKay_United_church_Ottawa.jpg): grey stone, a pointed roof on the tower",
+   "wall": "photo"
   },
   {
    "name": "St Bartholomew’s Church",
@@ -2382,7 +2545,8 @@
      "#868581"
     ]
    },
-   "seen": "photo: the colour of the stone"
+   "seen": "photo (Wikimedia, St_Bartholomew's_Anglican_Church_Ottawa.jpg): the colour of the stone",
+   "wall": "photo"
   },
   {
    "name": "St Theresa’s Church",
@@ -2418,7 +2582,8 @@
      "#8bb39c"
     ]
    },
-   "seen": "photo: dark red brick, a copper roof"
+   "seen": "photo (Wikimedia, St_Teresa's,_Ottawa.JPG): dark red brick, a copper roof",
+   "wall": "photo"
   },
   {
    "name": "Blessed Sacrament Church",
@@ -2442,7 +2607,19 @@
      "top": "crenel",
      "rise": 2
     }
-   ]
+   ],
+   "wall": "photo",
+   "seen": "photo (Wikimedia, Blessed Sacrament Church, Ottawa.JPG): warm grey stone, green copper roof",
+   "dress": {
+    "paint": [
+     "#a0978a"
+    ],
+    "trim": "#b5ac9e",
+    "roof": "copper",
+    "tiles": [
+     "#6f9484"
+    ]
+   }
   },
   {
    "name": "Saint-François-de-Sales Church",
@@ -2492,7 +2669,8 @@
      "top": "crenel",
      "rise": 1.8
     }
-   ]
+   ],
+   "wall": "guess"
   },
   {
    "name": "St John the Baptist Shrine",
@@ -2613,7 +2791,9 @@
    "eaves": 16,
    "roof": "hip",
    "front": 60,
-   "line": "A jail, then a hostel where guests sleep in the cells."
+   "line": "A jail, then a hostel where guests sleep in the cells.",
+   "seen": "photo (Wikimedia, Saintlo_Ottawa_Jail_Hostel_2025.JPG)",
+   "wall": "photo"
   },
   {
    "name": "Arts Court",
@@ -2627,7 +2807,9 @@
    "eaves": 13,
    "roof": "hip",
    "front": 150,
-   "line": "The county courthouse until artists moved in."
+   "line": "The county courthouse until artists moved in.",
+   "seen": "street photo (rows.json of the houses): grey stone; photo (Wikimedia, Ottawa_Art_Gallery_-_Le_Germain_Hotel_-_02.jpg)",
+   "wall": "photo"
   },
   {
    "name": "Lisgar Collegiate",
@@ -2638,7 +2820,7 @@
    "source": "https://en.wikipedia.org/wiki/Lisgar_Collegiate_Institute",
    "floors": 3,
    "eaves": 14,
-   "roof": "hip",
+   "roof": "mansard",
    "front": 150,
    "line": "Lord Dufferin laid the cornerstone. Classes have run here since 1874.",
    "towers": [
@@ -2647,12 +2829,25 @@
       0.12,
       0.8
      ],
-     "size": 8,
-     "eaves": 20,
-     "top": "pyramid",
-     "rise": 9
+     "size": 7,
+     "eaves": 24,
+     "top": "crenel",
+     "rise": 1
     }
-   ]
+   ],
+   "seen": "photo (Wikimedia, Lisgar Collegiate 2004.jpg): pale grey stone, a steep silver roof, a tower with battlements",
+   "wall": "photo",
+   "dress": {
+    "paint": [
+     "#a5a398"
+    ],
+    "trim": "#b9b6aa",
+    "roof": "slate",
+    "tiles": [
+     "#a3aaab"
+    ],
+    "dormers": 7
+   }
   },
   {
    "name": "Glebe Collegiate",
@@ -2689,7 +2884,8 @@
      "height": 13,
      "pediment": false
     }
-   ]
+   ],
+   "wall": "guess"
   },
   {
    "name": "24 Sussex Drive",
@@ -2703,7 +2899,9 @@
    "eaves": 8,
    "roof": "hip",
    "front": 150,
-   "line": "Official home of the prime minister, empty since 2015."
+   "line": "Official home of the prime minister, empty since 2015.",
+   "seen": "photo (Wikimedia, Residence_of_the_Prime_Minister_of_Canada.jpg)",
+   "wall": "photo"
   },
   {
    "name": "Stornoway",
@@ -2757,7 +2955,9 @@
    "eaves": 14,
    "roof": "flat",
    "front": 240,
-   "line": "Sussex Drive stone from 1863, first home of the national museum."
+   "line": "Sussex Drive stone from 1863, first home of the national museum.",
+   "seen": "photo (Wikimedia, Former_Geological_Survey_of_Canada_Building.jpg)",
+   "wall": "photo"
   },
   {
    "name": "Global Centre for Pluralism",
@@ -2791,7 +2991,8 @@
     ],
     "trim": "#b0a68f"
    },
-   "seen": "photo: grey brown rough stone"
+   "seen": "photo (Wikimedia, 330_Sussex_Ottawa_Facade.JPG): grey brown rough stone",
+   "wall": "photo"
   },
   {
    "name": "Booth House",
@@ -2825,7 +3026,8 @@
     ],
     "roof": "slate"
    },
-   "seen": "photo: red brick, pale stone below, a square tower with a copper crest"
+   "seen": "photo (Wikimedia, Booth_House.JPG): red brick, pale stone below, a square tower with a copper crest",
+   "wall": "photo"
   },
   {
    "name": "Billings Estate",
@@ -2852,21 +3054,35 @@
    "eaves": 8,
    "roof": "hip",
    "front": 150,
-   "line": "Hull’s water works, a theatre since the seventies."
+   "line": "Hull’s water works, a theatre since the seventies.",
+   "seen": "photo (Wikimedia, Theatre_de_l'Ile.JPG)",
+   "wall": "photo"
   },
   {
    "name": "Charron House",
    "fr": "Maison Charron",
    "osm": "way/139581491",
    "kind": "house",
-   "style": "stone-house",
+   "style": "white-house",
    "year": 1841,
    "source": "https://www.pc.gc.ca/apps/dfhd/page_fhbro_eng.aspx?id=2540",
    "floors": 1,
    "eaves": 3.6,
    "roof": "gable",
    "front": 150,
-   "line": "Low stone house with a high gable roof, in Jacques-Cartier Park."
+   "line": "Low stone house with a high gable roof, in Jacques-Cartier Park.",
+   "dress": {
+    "made": 3,
+    "paint": [
+     "#dcdbd6"
+    ],
+    "trim": "#4f8a74",
+    "tiles": [
+     "#6b5a50"
+    ]
+   },
+   "seen": "photo (Wikimedia, Maison Charron - 01.jpg): white walls, green shutters, brown shingles",
+   "wall": "photo"
   },
   {
    "name": "John G. Diefenbaker Building",
@@ -2899,7 +3115,8 @@
      "#c3b8a2"
     ]
    },
-   "seen": "photo: pale concrete, many small square windows"
+   "seen": "photo (Wikimedia, John_G._Diefenbaker_Building_2014_p3.jpg): pale concrete, many small square windows",
+   "wall": "photo"
   },
   {
    "name": "Maplelawn",
@@ -2963,7 +3180,8 @@
    "eaves": 8,
    "roof": "saw",
    "front": 60,
-   "line": "Kept streetcars, then buses, then the War Museum’s tanks."
+   "line": "Kept streetcars, then buses, then the War Museum’s tanks.",
+   "wall": "guess"
   },
   {
    "name": "ByTowne Cinema",
@@ -2987,7 +3205,8 @@
     ],
     "trim": "#cbb68c"
    },
-   "seen": "photo: tan brick"
+   "seen": "photo (Wikimedia, ByTowne_entrance_.jpg): tan brick",
+   "wall": "photo"
   },
   {
    "name": "Embassy of France",
@@ -3049,7 +3268,19 @@
    "eaves": 14,
    "roof": "low",
    "front": 150,
-   "line": "Art Deco embassy that opened in January 1939, above the river."
+   "line": "Art Deco embassy that opened in January 1939, above the river.",
+   "wall": "photo",
+   "seen": "photo (Wikimedia, Embassy of France in Ottawa.jpg): pale grey granite blocks, a low green copper roof with a deep edge",
+   "dress": {
+    "paint": [
+     "#a7a5a1"
+    ],
+    "trim": "#b3b1ab",
+    "roof": "copper",
+    "tiles": [
+     "#7f968d"
+    ]
+   }
   },
   {
    "name": "Fleck House",
@@ -3087,7 +3318,8 @@
      "#8f4532"
     ]
    },
-   "seen": "photo: tan sandstone, red tiles"
+   "seen": "photo (Wikimedia, Algeria,_Ottawa.JPG): tan sandstone, red tiles",
+   "wall": "photo"
   },
   {
    "name": "Embassy of the United States",
@@ -3111,7 +3343,8 @@
     "trim": "#b9ad9b",
     "roof": "metal"
    },
-   "seen": "photo: pale stone with small square windows, a glass lantern"
+   "seen": "photo (Wikimedia, Embassy_of_the_United_States_of_America_(14786429593).jpg): pale stone with small square windows, a glass lantern",
+   "wall": "photo"
   },
   {
    "name": "Horticulture Building",
@@ -3145,7 +3378,9 @@
    "eaves": 9,
    "roof": "low",
    "front": 240,
-   "line": "Francis Sullivan’s Prairie hall. In 2014 it was rolled to a new spot."
+   "line": "Francis Sullivan’s Prairie hall. In 2014 it was rolled to a new spot.",
+   "seen": "the photo we have shows only a sign",
+   "wall": "guess"
   },
   {
    "name": "Champagne Bath",
@@ -3165,7 +3400,8 @@
      "#8f3b34"
     ]
    },
-   "seen": "photo: red brick, red roof"
+   "seen": "photo (Wikimedia, Champagne_Bath.JPG): red brick, red roof",
+   "wall": "photo"
   },
   {
    "name": "Plant Bath",
@@ -3301,7 +3537,9 @@
    "eaves": 8,
    "roof": "hip",
    "front": 330,
-   "line": "Built with the Champagne Bath so that everyone could wash."
+   "line": "Built with the Champagne Bath so that everyone could wash.",
+   "seen": "photo (Wikimedia, Plant_Bath.JPG)",
+   "wall": "photo"
   },
   {
    "name": "Glebe Community Centre",
@@ -3347,7 +3585,8 @@
     ],
     "trim": "#d9d5c8"
    },
-   "seen": "photo: tan brown brick, a wide green dome, a white portico"
+   "seen": "photo (Wikimedia, Glebe_Community_Centre.JPG): tan brown brick, a wide green dome, a white portico",
+   "wall": "photo"
   },
   {
    "name": "École Guigues",
@@ -3360,7 +3599,16 @@
    "eaves": 13,
    "roof": "flat",
    "front": 330,
-   "line": "In 1916 mothers guarded its doors so that children could learn in French."
+   "line": "In 1916 mothers guarded its doors so that children could learn in French.",
+   "wall": "photo",
+   "seen": "photo (Wikimedia, École Guigues, 159 rue Murray, Ottawa.jpg): red brick on a rough stone base, white cornice",
+   "dress": {
+    "paint": [
+     "#9a4f3c"
+    ],
+    "trim": "#cfccc2",
+    "pilasters": false
+   }
   },
   {
    "name": "Wallis House",
@@ -3382,10 +3630,22 @@
      ],
      "size": 7,
      "eaves": 19,
-     "top": "mansard",
-     "rise": 5
+     "top": "crenel",
+     "rise": 1
     }
-   ]
+   ],
+   "dress": {
+    "paint": [
+     "#c3b7a6"
+    ],
+    "trim": "#a08a76",
+    "tiles": [
+     "#7a6047"
+    ],
+    "pilasters": false
+   },
+   "seen": "photo (Wikimedia, Wallis House.JPG): cream painted brick, brown roof, a tower with battlements",
+   "wall": "photo"
   },
   {
    "name": "Protestant Children’s Hospital",
@@ -3411,7 +3671,8 @@
      "top": "mansard",
      "rise": 5
     }
-   ]
+   ],
+   "wall": "guess"
   },
   {
    "name": "Visitation Monastery",
@@ -3477,19 +3738,30 @@
      "rise": 6,
      "sides": 20
     }
-   ]
+   ],
+   "seen": "street photo (rows.json of the houses): grey stone",
+   "wall": "photo"
   },
   {
    "name": "Academic Hall",
    "fr": "Salle académique",
    "osm": "way/55448742",
    "kind": "university",
-   "style": "brick-classical",
+   "style": "stone-classical",
    "floors": 3,
    "eaves": 12,
    "roof": "hip",
    "front": 150,
-   "line": "The university’s old theatre, next to Tabaret Hall."
+   "line": "The university’s old theatre, next to Tabaret Hall.",
+   "dress": {
+    "made": 0,
+    "paint": [
+     "#a39b92"
+    ],
+    "trim": "#b3aca2"
+   },
+   "seen": "photo (Wikimedia, Department of Theatre (old building).jpg): pale grey stone, not brick",
+   "wall": "photo"
   },
   {
    "name": "Dominican University College",
@@ -3515,7 +3787,8 @@
      "top": "pyramid",
      "rise": 10
     }
-   ]
+   ],
+   "wall": "guess"
   },
   {
    "name": "Dunton Tower",
@@ -3666,7 +3939,14 @@
      "top": "crenel",
      "rise": 1.5
     }
-   ]
+   ],
+   "dress": {
+    "paint": [
+     "#b7a67f"
+    ]
+   },
+   "seen": "street photo (Mapillary, CC BY-SA): cream walls",
+   "wall": "photo"
   },
   {
    "name": "Capitol Theatre",
