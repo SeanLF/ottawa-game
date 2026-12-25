@@ -14,5 +14,5 @@ def main():
     def cells(b): m = b.r @ np.swapaxes(rest[0], 1, 2); s = b.t - np.einsum("bij,bj->bi", m, rest[1]); m = AX @ m @ AX.T; return np.concatenate([m, (s @ AX.T / 100)[:, :, None]], 2)[order]
     poses, acts = [], {}; wave = lambda k: np.sin(2 * np.pi * k / IDLE)
     for name, made, own in (("stand", [sat(body, 66 + 0.3 * wave(k), 7 + 1.2 * wave(k), 0, 0) for k in range(IDLE)], (6, 0)), ("curve", [sat(body, 66, 19, t, t) for t in (-1, 0, 1)], (0, 0)), ("up", [sat(body, 77, 30, t, t) for t in (-1, 0, 1)], (0, 0))): acts[name] = [len(poses), len(made), *own]; poses += [cells(b) for b in made]
-    (PAGE / f"{NAME}.bones").write_bytes(np.array(poses, "<f2").reshape(len(poses), -1).tobytes()); (PAGE / f"{NAME}.json").write_text(json.dumps({"id": "me", "poses": NAME, "bones": len(kept), "frames": len(poses), "acts": acts})); print(len(poses), "frames", acts)
+    (PAGE / f"{NAME}.bones").write_bytes(np.array(poses, "<f2").reshape(len(poses), -1).tobytes()); (PAGE / f"{NAME}.json").write_text(json.dumps({"id": "me", "poses": NAME, "bones": len(kept), "frames": len(poses), "acts": acts, "head": kept.index("head")})); print(len(poses), "frames", acts)
 if __name__ == "__main__": main()
