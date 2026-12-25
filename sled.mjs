@@ -1,0 +1,11 @@
+import { readFileSync, statSync } from "node:fs";
+import { NodeIO } from "@gltf-transform/core";
+import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import { MeshoptEncoder } from "meshoptimizer";
+import { writer } from "./glb.mjs";
+const [from, to] = process.argv.slice(2), write = writer(new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder }), true);
+for (const level of ["near", "far"]) {
+  const raw = (k, T) => { const b = readFileSync(`${from}/sled-dog-${level}.${k}`); return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }, path = `${to}/sled-dog-${level}.glb`;
+  const extra = { COLOR_0: ["VEC4", 4, Uint8Array, raw("c", Uint8Array), true], JOINTS_0: ["VEC4", 4, Uint8Array, raw("b", Uint8Array), false], WEIGHTS_0: ["VEC4", 4, Float32Array, raw("w", Float32Array), false] };
+  console.log(level, await write(path, raw("v", Float32Array), raw("n", Float32Array), extra, raw("t", Uint32Array)), "triangles", Math.round(statSync(path).size / 1024), "KB");
+}

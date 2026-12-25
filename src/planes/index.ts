@@ -1,0 +1,83 @@
+import * as THREE from "three";
+import { me, uni } from "../core";
+import { hash } from "../design/compose";
+import { world } from "../world";
+import { field } from "./field";
+import { hear, lost, type Report, report, type Row, type Track, where } from "./flight";
+import { hum } from "./hum";
+import { LAMPS, lamps, paint, trail, under } from "./look";
+import { type Airport, between, pattern, SOLARPUNK, type Stand, TODAY } from "./pattern";
+import { kinds } from "./shapes";
+
+/** What the data server says: the clock of the answer, whether it is live, and how long to wait before asking again. */
+export interface Heard { now: number; at: number; live: boolean; next: number; planes: Row[] }
+interface Seen { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; pitch: number; bank: number; speed: number; flies: boolean }
+const MOST = 64, FIELD = [2060, -10924] as const, HIGH = 7800, LINE = 13000, NEAR = 4000, DOWN = 2200, STAND = 45, SHOWN = 2500, G = 9.81;
+const COATS = ["#0f6f78", "#c2452d", "#22407a", "#e0a526", "#2f6b45", "#7a3458", "#d9743a"].map((c) => new THREE.Color(c)), GREENS = ["#5f8a3a", "#c08a2e", "#3f7d6a", "#b5653a"].map((c) => new THREE.Color(c));
+const soft = (a: number, b: number, v: number): number => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
+/** The planes around the airport: the real ones while the city shows this very minute, a few invented ones otherwise. */
+export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, ground: (x: number, y: number) => number | null, ready: (x: number, y: number) => boolean) => {
+  const port = await fetch("/models/far/airport-1.json").then((r) => { if (!r.ok) throw new Error(`the airport ${r.status}`); return r.json() as Promise<Airport>; }), shapes = kinds(), sound = hum(), tracks = new Map<number, Track>(), turned = new Map<number, { way: number; bank: number }>();
+  const many = (g: THREE.BufferGeometry, m: THREE.Material, order: number, name: string): THREE.InstancedMesh => { const mesh = new THREE.InstancedMesh(g, m, MOST); Object.assign(mesh, { frustumCulled: false, count: 0, visible: false, renderOrder: order, name }); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(mesh); return mesh; };
+  const extra = (g: THREE.BufferGeometry, name: string, size: number): THREE.InstancedBufferAttribute => { const a = new THREE.InstancedBufferAttribute(new Float32Array(MOST * size), size).setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, a); return a; };
+  const bodies = shapes.map((k, n) => many(k.body, paint(k, ["airliner", "turboprop", "small"][n]), 6.5, `planes ${n}`)), coats = bodies.map((b) => extra(b.geometry, "coat", 4));
+  const flat = new THREE.PlaneGeometry(1, 1), beads = new THREE.BufferGeometry(), index = flat.index!.array;
+  beads.setAttribute("position", new THREE.Float32BufferAttribute(Array.from({ length: LAMPS }, () => [...flat.attributes.position.array]).flat(), 3)).setAttribute("lamp", new THREE.Float32BufferAttribute(Array.from({ length: LAMPS * 4 }, (_, k) => Math.floor(k / 4)), 1)).setIndex(Array.from({ length: LAMPS }, (_, k) => [...index].map((v) => v + k * 4)).flat());
+  const lights = many(beads, lamps(shapes), 13, "plane lamps"), who = extra(beads, "who", 4), ribbon = new THREE.PlaneGeometry(1, 1, 24, 1).translate(0.5, 0, 0), lines = many(ribbon, trail(), 9.5, "contrails"), tips = extra(ribbon, "tip", 4), backs = extra(ribbon, "back", 3), dark = many(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), under(), 7.6, "plane shadows");
+  const all = [...bodies, lights, lines, dark], place = new THREE.Matrix4(), spin = new THREE.Quaternion(), lean = new THREE.Euler(0, 0, 0, "YZX"), at = new THREE.Vector3(), size = new THREE.Vector3(), home = ground(...FIELD) ?? 114;
+  let asked = -Infinity, every = 15, busy = false, live = false, shift = 0, marks: ReturnType<typeof field> | null = null;
+  const clock = (): number => Date.now() / 1000 + shift;
+  const ask = (now: number): void => {
+    if (busy || document.hidden || !world.get().now || me.dream || now - asked < every) return;
+    asked = now;
+    busy = true;
+    fetch("/planes").then((r) => { if (!r.ok) throw new Error(`/planes ${r.status}`); return r.json() as Promise<Heard>; }).then((h) => {
+      every = Math.max(5, h.next);
+      live = h.live;
+      for (const row of h.planes) { const r: Report = report(row, h.at); tracks.set(r.id, hear(tracks.get(r.id), r, clock(), home)); }
+    }).catch((e) => { live = false; every = 60; console.warn("no live planes", String(e)); }).finally(() => { busy = false; });
+  };
+  const standing = (dream: boolean): Seen[] => (dream ? port.parked : [...port.parked, ...(live && world.get().now ? port.seats : [])]).flatMap(([x, y, turn]: Stand, k) => (hash(k, 31) < (dream ? 0.55 : 0.8) ? [{ id: 1e10 + k, kind: dream || hash(k, 32) < 0.35 ? 1 : 0, coat: hash(k, 33), x, y, z: ground(x, y) ?? home, way: turn, pitch: 0, bank: 0, speed: 0, flies: false }] : []));
+  const heard = (now: number, dt: number): Seen[] => [...tracks].flatMap(([id, t]) => {
+    if (lost(t, now)) { tracks.delete(id); turned.delete(id); return []; }
+    const p = where(t, now), q = where(t, now + 0.5), speed = Math.hypot(p.vx, p.vy), flies = p.z !== null, had = turned.get(id) ?? { way: speed > 1 ? Math.atan2(p.vy, p.vx) : hash(id % 1e5, 3) * 6.28, bank: 0 }, turning = flies && now - t.last.at < 20 ? t.last.turn : 0;
+    had.way = between(had.way, Math.hypot(q.x - p.x, q.y - p.y) > 0.5 ? Math.atan2(q.y - p.y, q.x - p.x) : had.way, 1 - Math.exp(-dt * 1.5));
+    had.bank += (Math.max(-0.5, Math.min(0.5, Math.atan(speed * turning / G))) - had.bank) * (1 - Math.exp(-dt * 0.8));
+    turned.set(id, had);
+    const low = p.z === null ? 0 : p.z - home, z = ground(p.x, p.y) ?? home, climb = t.last.climb / Math.max(speed, 40);
+    return [{ id, kind: t.last.kind, coat: hash(id % 1e5, 8), x: p.x, y: p.y, z: flies ? Math.max(z, p.z ?? z) : z, way: had.way, pitch: flies ? Math.max(-0.05, Math.min(0.2, climb)) + 0.045 * (1 - soft(300, 1500, low)) : 0, bank: had.bank, speed, flies }];
+  });
+  const invented = (now: number, dream: boolean): Seen[] => pattern(port, now, dream ? SOLARPUNK : TODAY).map((p) => { const z = ground(p.x, p.y) ?? home, up = p.up ?? 0, k = soft(0, 60, up); return { ...p, z: p.kind === 2 ? Math.max(z, home - 45) + up : z * (1 - k) + home * k + up, flies: p.up !== null }; });
+  const step = (dt: number): void => {
+    const now = clock(), dream = me.dream > 0.5, { now: minute, month } = world.get(), real = minute && live && !dream, eye = camera.position, near = Math.hypot(me.x - FIELD[0], me.y - FIELD[1]);
+    ask(now);
+    const moving = real ? heard(now, dt) : invented(now, dream), still = standing(dream).filter((s) => !moving.some((m) => !m.flies && Math.hypot(m.x - s.x, m.y - s.y) < STAND)), cold = month < 4 || month > 10 ? HIGH : HIGH + 700;
+    for (const mesh of all) mesh.count = 0;
+    let nearest = Infinity;
+    for (const s of [...moving, ...(near < SHOWN * 4 ? still : [])]) {
+      const body = bodies[s.kind], n = body.count, far = Math.hypot(s.x - eye.x, s.z - eye.y, -s.y - eye.z), up = s.z - (ground(s.x, s.y) ?? home), runs = s.speed > 0 || s.flies, wheels = !s.flies || up < DOWN && s.pitch < 0.1 || s.kind === 2;
+      if (n >= MOST || lights.count >= MOST) continue;
+      /** A dot in the sky catches the eye better than it does on a screen: beyond 2.5 km a flying plane is drawn larger, three times at 10 km. */
+      const big = 1 + (Math.max(1, far / SHOWN) ** 0.8 - 1) * soft(60, 400, up);
+      place.compose(at.set(s.x, s.z, -s.y), spin.setFromEuler(lean.set(-s.bank, s.way, s.pitch)), size.setScalar(big));
+      body.setMatrixAt(n, place);
+      const tones = dream ? GREENS : COATS, tone = tones[Math.floor(s.coat * tones.length) % tones.length];
+      coats[s.kind].setXYZW(n, tone.r, tone.g, tone.b, (wheels ? 1 : 0) + (runs ? 2 : 0));
+      body.count += 1;
+      if (runs) {
+        nearest = Math.min(nearest, far);
+        lights.setMatrixAt(lights.count, place);
+        who.setXYZW(lights.count, s.kind, s.flies ? soft(3200, 2400, s.z) : s.speed > 20 ? 1 : 0.35, 1, s.coat);
+        lights.count += 1;
+      }
+      if (!s.flies && far < NEAR) { dark.setMatrixAt(dark.count, place.compose(at.set(s.x, s.z + 0.06, -s.y), spin.setFromEuler(lean.set(0, s.way, 0)), size.set(shapes[s.kind].long, 1, shapes[s.kind].span))); dark.count += 1; }
+      if (s.z > cold && !dream) { const c = Math.cos(s.pitch); tips.setXYZW(lines.count, s.x, s.z, -s.y, LINE * (0.6 + 0.8 * s.coat)); backs.setXYZ(lines.count, -Math.cos(s.way) * c, 0, Math.sin(s.way) * c); lines.count += 1; }
+    }
+    for (const mesh of all) { mesh.visible = mesh.count > 0; if (mesh.count) mesh.instanceMatrix.needsUpdate = true; }
+    for (const a of [...coats, who, tips, backs]) a.needsUpdate = true;
+    if (!marks && near < 1600 && port.runways.every(([x, y]) => ready(x, y))) marks = field(scene, port, ground);
+    marks?.show(near, innerHeight * devicePixelRatio);
+    sound(nearest, dream);
+  };
+  return { step, tracks, port, at: (seconds: number) => { shift = seconds - Date.now() / 1000; }, live: () => live };
+};

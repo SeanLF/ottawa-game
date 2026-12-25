@@ -6,6 +6,7 @@ import { snapped, area, boxed, gap, keep, largest, outlines, type Point, type Ri
 
 export const LOOK = { shingle: 0, deck: 1, board: 2, trim: 3, panel: 4 } as const;
 export interface Ask { key: string; roofs: Float32Array; walls: Float32Array; seeds: Float64Array; skip: Uint8Array; links: Float32Array; styles: { timber: number; eave: number }[] }
+export interface Broken { key: string; broke: string }
 export interface Gable { x: number; y: number; z: number; turn: number; wide: number; tall: number; style: number; seed: number }
 export interface Plan { key: string; at: Float32Array; normal: Float32Array; face: Float32Array; kind: Float32Array; mid: Float32Array; index: Uint32Array; gables: Gable[]; tops: Float32Array; covered: Uint8Array; edges: Float32Array; links: Link[]; today: Field; dream: Field; failed: number }
 export type Roof = Omit<Plan, "at" | "normal" | "face" | "kind" | "mid" | "index">;

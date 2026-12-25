@@ -6,51 +6,60 @@ import { z } from "zod";
 import { input } from "../controls";
 import { sunAt } from "../light";
 import { rows } from "../player/move.ts";
+import { waiting as unmet } from "../rides/needs.ts";
+import { skies } from "../skies";
 import { shape, type State, world as record } from "../world";
 import { register } from "../games/register";
 import { catalog } from "./catalog";
-import { change, type Field, fieldsOf } from "./fields.ts";
+import { aim, change, type Field, fieldsOf, groupsOf, rowsOf, type Waits } from "./fields.ts";
 import { registry } from "./parts";
 import { push, rest } from "./split.ts";
 import { Popover, PopoverContent } from "./ui/popover";
 import { see, show, useFrame, useView } from "./view";
 
 const clockwork = ["/month", "/hour"], words = { "/style": "Ottawa", "/hour": "Time", "/camera": "View", "/ride": "Travel", ...Object.fromEntries(Object.entries(rows).map(([id, { label }]) => [`/ride/${id}`, label])), "/game/none": "Off", ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [`/game/${id}`, says])) }, schema = z.toJSONSchema(shape, { io: "input" });
+const menus = ["/ride", "/game"], starts = ["/now", "/layers", "/camera"], bare = ["/style"], symbols: Record<string, string> = { transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk" };
+const waits = (): Waits => unmet(rows, skies().snow), waiting = (f: Field): Waits => f.path === "/ride" ? waits() : {};
 const held = (f: Field) => clockwork.includes(f.path) ? { $state: "/now" } : null;
 const control = (f: Field) => {
   const bound = { $bindState: f.path };
+  if (menus.includes(f.path) && f.kind === "choice") return { type: "Menu", props: { label: f.says, items: f.options, value: bound, waits: f.path === "/ride" ? { $computed: "waits", args: { month: { $state: "/month" }, now: { $state: "/now" } } } : null } };
   if (f.kind === "choice") return { type: "ToggleGroup", props: { items: f.options, type: "single", value: bound } };
   if (f.kind === "toggle") return { type: "Switch", props: { label: f.says, name: f.path, checked: bound, checks: null, validateOn: null } };
   return { type: "Slider", props: { label: f.says, min: f.low, max: f.high, step: f.step, value: bound, day: f.path === "/hour" ? { $computed: "daylight", args: { month: { $state: "/month" } } } : null, months: f.path === "/month", disabled: held(f) } };
 };
 const panel = (other: State["style"]) => {
-  const fields = fieldsOf(schema, words, [`/layers/${other}`]), rows = Object.entries(Object.groupBy(fields, (f) => f.kind === "toggle" ? f.path.slice(0, f.path.lastIndexOf("/")) : f.path));
+  const rows = rowsOf(fieldsOf(schema, words, [`/layers/${other}`])), groups = groupsOf(rows, starts), pills = (row: Field[]) => row[0].path.startsWith("/layers/"), name = (row: Field[]) => pills(row) ? "show" : row[0].path;
   const spec: Spec = { root: "fields", elements: {
-    fields: { type: "Stack", props: { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null }, children: rows.map(([path]) => path) },
-    ...Object.fromEntries(rows.flatMap(([path, inside = []]) => inside[0].path === path ? [] : [[path, { type: "Grid", props: { columns: 2, gap: "sm", className: null }, children: [...inside.map((f) => f.path), ...(path ? [] : ["weather"])] }]])),
+    fields: { type: "Stack", props: { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null }, children: groups.map((_, n) => `group ${n}`) },
+    ...Object.fromEntries(groups.map((group, n) => [`group ${n}`, { type: "Group", props: {}, children: group.map(name) }])),
+    ...Object.fromEntries(rows.filter(pills).flatMap((row) => [[name(row), { type: "Pills", props: { says: "Show" }, children: row.map((f) => f.path) }], ...row.map((f) => [f.path, { type: "Pill", props: { says: f.says, path: f.path, symbol: symbols[f.path.slice(f.path.lastIndexOf("/") + 1)], checked: { $bindState: f.path } }, children: [] }])])),
+    ...Object.fromEntries(rows.filter((row) => !pills(row)).flat().flatMap((f) => [[f.path, { type: "Field", props: { says: f.says, path: f.path, disabled: held(f), bare: bare.includes(f.path) }, children: [`${f.path} control`, ...(f.path === "/now" ? ["weather"] : [])] }], [`${f.path} control`, { ...control(f), children: [] }]])),
     weather: { type: "Weather", props: {}, children: [] },
-    ...Object.fromEntries(fields.flatMap((f) => [[f.path, { type: "Field", props: { says: f.says, path: f.path, disabled: held(f) }, children: [`${f.path} control`] }], [`${f.path} control`, { ...control(f), children: [] }]])),
   } };
   const told = catalog.validate(spec);
   if (!told.success) throw new Error(`the settings do not fit the catalog: ${told.error?.message ?? "unknown"}`);
-  return { fields, spec };
+  return { rows, spec };
 };
 const today = panel("solarpunk"), solarpunk = panel("today");
 const functions = { daylight: ({ month }: Record<string, unknown>) => {
   const up = Array.from({ length: 97 }, (_, k) => k / 4).filter((h) => sunAt(Number(month), h).altitude > 0);
   return [up[0] ?? 0, up[up.length - 1] ?? 0];
-} };
+}, waits };
 const store = createStoreAdapter({ getSnapshot: record.get, setSnapshot: (next) => record.set(next as State), subscribe: record.on });
 
 const Rows = () => {
-  const held = useRef(rest), { fields, spec } = useView("dream") ? solarpunk : today;
-  useEffect(() => { if (!fields.some((f) => f.path === see("row"))) show("row", fields[0].path); }, [fields]);
+  const held = useRef(rest), { rows, spec } = useView("dream") ? solarpunk : today;
+  useEffect(() => {
+    show("row", aim(rows, see("row"), [0, 0]));
+    input.on("pick", () => { const f = rows.flat().find((one) => one.path === see("row")); if (f?.kind === "toggle") store.set(f.path, !store.get(f.path)); });
+  }, [rows]);
   useFrame((dt) => {
-    const [next, way] = push(held.current, input.stick("adjust"), dt), at = fields.findIndex((f) => f.path === see("row"));
+    const [next, way] = push(held.current, input.stick("adjust"), dt), row = rows.find((r) => r.some((f) => f.path === see("row")));
     held.current = next;
-    if (!way || at < 0) return;
-    if (way[1]) show("row", fields[Math.max(0, Math.min(fields.length - 1, at - way[1]))].path);
-    else if (way[0] && !(record.get().now && clockwork.includes(fields[at].path))) store.set(fields[at].path, change(fields[at], store.get(fields[at].path), way[0]));
+    if (!way || !row) return;
+    if (way[1] || row.length > 1) return show("row", aim(rows, see("row"), way));
+    if (way[0] && !(record.get().now && clockwork.includes(row[0].path))) store.set(row[0].path, change(row[0], store.get(row[0].path), way[0], waiting(row[0])));
   });
   return <div className="aims"><i className="halo" /><JSONUIProvider registry={registry} store={store} functions={functions}><Renderer spec={spec} registry={registry} /></JSONUIProvider></div>;
 };

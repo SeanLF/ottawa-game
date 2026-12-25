@@ -1,3 +1,4 @@
+import { bare } from "./bare.ts";
 import { bay } from "./bay.ts";
 import { escape, HANG } from "./escape.ts";
 import { crown, type Hole, hood, outline, pierced, reveal, window } from "./opening.ts";
@@ -115,12 +116,13 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
   const { tall, units } = face.ground, g = at.ground, all = along(units, at.u1 - at.u0, face.each);
   if (tall <= 0) return;
   rect(s, f, at.u0, at.u1, g - 2.5, g, 0, dim(wall, DARK));
-  if (!all.length) { rect(s, f, at.u0, at.u1, g, g + tall, 0, wall); return; }
+  const empty = (u0: number, u1: number, seed: number): void => { if (at.fine) bare(s, f, { u0, u1, low: g, high: face.floors.length ? g + tall : at.top - (face.cornice?.tall ?? 0), made: face.wall.made, seed }, wall); };
+  if (!all.length) { rect(s, f, at.u0, at.u1, g, g + tall, 0, wall); empty(at.u0, at.u1, at.seed); return; }
   if (face.ground.sign) { const board = dyed(face.ground.sign, "boards"), top = g + Math.min(tall - 0.05, SHOP + 0.86); box(s, f, at.u0, at.u1, g + Math.min(SHOP, tall - 0.6) + 0.02, top, 0, 0.1, board); box(s, f, at.u0, at.u1, top - 0.1, top, 0, 0.24, board); }
   let u = at.u0;
   all.forEach(({ unit, wide: room }, k) => {
     const a = u, b = (u += room), own = unit.tone ? dyed(unit.tone, "boards") : frame, side = Math.min(0.32, (b - a) * 0.12), stand = { ...at, room: at.rooms.find((r) => (a + b) / 2 >= r.from && (a + b) / 2 <= r.to)?.code ?? at.room + ((k * 5) % 4), seed: at.seed + k * 3.7 };
-    if (unit.kind === "wall") { rect(s, f, a, b, g, g + tall, 0, wall); return; }
+    if (unit.kind === "wall") { rect(s, f, a, b, g, g + tall, 0, wall); empty(a, b, stand.seed); return; }
     if (unit.kind === "shop") { rect(s, f, a, a + side, g, g + tall, 0, wall); rect(s, f, b - side, b, g, g + tall, 0, wall); shop(s, f, unit, a + side, b - side, stand, tall, wall, own, face.ground.sign ? dyed(face.ground.sign, "boards") : null); return; }
     if (unit.kind === "window") {
       const w = Math.min(1.3, (b - a) * 0.6), h: Hole = { u0: (a + b - w) / 2, u1: (a + b + w) / 2, v0: g + tall * 0.24, v1: g + tall * 0.78, shape: "flat" };
