@@ -2,7 +2,6 @@ import type { Module } from "..";
 import { input } from "../../controls";
 import { me, uni } from "../../core";
 import type { Order, Person } from "../../folk";
-import { quietAt } from "../quiet";
 import { register } from "../register.ts";
 import { grazed, mayHit } from "../zombies/bystander.ts";
 import type { Body } from "../zombies/gun.ts";
@@ -19,7 +18,7 @@ export const armed = (stage: Stage, make: { rounds: number; every: number; reloa
   let out = false, lowers = -9, asked = false, stopped = false, bang: Fright["bang"] = null, gun: Awaited<ReturnType<typeof import("../zombies/shooter").shooter<Target>>> | null = null;
   const heard = (p: Person): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });
   const spared = (p: Person): boolean => officer(p) || crowd.spared(p);
-  const others = (): Target[] => crowd.people.filter((p) => !hit.has(p) && mayHit((crowd.child(p) ? kinds?.children : kinds?.adults) ?? { shot: "spared" }, "calm", { safe: spared(p), quiet: quietAt(p.x, p.y) !== null, pram: crowd.parts.get(p)?.shown === "pram" })).map((p) => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size * (crowd.child(p) ? SMALL : 1), p }));
+  const others = (): Target[] => crowd.people.filter((p) => !hit.has(p) && mayHit((crowd.child(p) ? kinds?.children : kinds?.adults) ?? { shot: "spared" }, "calm", { safe: spared(p), pram: crowd.parts.get(p)?.shown === "pram" })).map((p) => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size * (crowd.child(p) ? SMALL : 1), p }));
   const strike = ({ p }: Target): void => {
     const t = uni.uT.value;
     hit.set(p, t);

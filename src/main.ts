@@ -57,6 +57,7 @@ import { chalk } from "./drawn/chalk";
 import { murals } from "./drawn/murals";
 import { drives, kerbs, walks } from "./roads";
 import { report } from "./report";
+import { arrived } from "./shell/link.ts";
 import { moveOn } from "./shell/move";
 import { newer, touches, unseen } from "./shell/newer.ts";
 import { sweep } from "./shell/sweep";
@@ -203,6 +204,8 @@ for (const kind of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventLi
 addEventListener("pointermove", (e) => { if (e.movementX || e.movementY) touched.touch(); }, true);
 const mine = new Set([...document.querySelectorAll("script[src], link[href]")].map((e) => e.getAttribute("src") ?? e.getAttribute("href") ?? ""));
 if (!still) {
+  const address = arrived(location.search);
+  if (address !== null) history.replaceState(null, "", location.pathname + address);
   let line: EventSource | null = null;
   const listen = () => { line?.close(); line = new EventSource(aside("/news", location)); for (const name of ["fresh", "build"]) line.addEventListener(name, () => check()); };
   const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, may: () => unseen({ hidden: document.hidden, quiet: touched.quiet(), playing: world.get().game !== "none" || walker.pose().ride !== null }), waits: newer.wait, asked: () => newer.get().asked, reload: () => moveOn(() => !newer.get().asked && tell.writing(), (step) => { console.warn("update:", step); void live.send(faultOf(`update: ${step}`, buildOf(mine))); }), stillHere: () => { window.stop(); listen(); live.follow(); } });
@@ -225,20 +228,31 @@ renderer.domElement.addEventListener("webglcontextrestored", () => location.relo
 
 const calmly = rests();
 let rest = true, street = "", ahead = 0, lifted = Infinity, nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
-const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.leave, enter: walker.enter, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: () => mall.now, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads, shown: () => curtain.phase === "open", share: () => curtain.share, settled: () => shown().length >= 25 });
+const townAt = (x: number, y: number) => cellsWithin(x, y, NEAR, CELL).every(([i, j]) => !sourced(i, j) || city.failed(i, j) || doors.ready(i, j) > 0);
+/** Metres from which a jump to a place that does not stand yet goes behind the loading screen. */
+const LONG = 500;
+const leave: typeof walker.leave = (x, y, down = true, more = {}) => {
+  const open = curtain.phase === "open";
+  if (open && (Math.hypot(x - me.x, y - me.y) < LONG || townAt(x, y))) { walker.leave(x, y, down, more); return; }
+  if (open) { curtain = closed(performance.now()); lifted = Infinity; }
+  me.indoors = null;
+  walker.put(x, y, { ...more, lift: more.lift ?? (down ? 0 : me.lift) });
+};
+const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave, enter: walker.enter, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: () => mall.now, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads, shown: () => curtain.phase === "open", share: () => curtain.share });
 known.catch(() => ui.broken());
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine)), start = performance.now();
 input.on("stats", nerd.cycle);
 if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
 
 /** What has to stand around him before the city is shown. Everything else may still arrive, but farther away. */
+/** Parts whose absence would look broken near him. Everything else comes when it is ready. */
+const HOLD: ReadonlySet<string> = new Set(["beyond", "sights", "stuff", "drawn", "canal", "rinks", "crowd", "wheels"]);
 const needed = (): Part[] => {
   const comes = ([i, j]: [number, number]) => sourced(i, j) && !city.failed(i, j), near = cellsWithin(me.x, me.y, NEAR, CELL), cells = near.filter(comes), wide = withNeighbours(near).filter(comes), all = cells.length, standing = cells.map(([i, j]) => blocks.get(`${i},${j}`)).filter((b) => b !== undefined);
-  const count = (name: string, good: (b: Block) => boolean): Part => ({ name, all, done: standing.filter(good).length }), away = (b: Block) => Math.hypot(b.i * CELL + HALF - me.x, b.j * CELL + HALF - me.y);
+  const count = (name: string, good: (b: Block) => boolean): Part => ({ name, all, done: standing.filter(good).length });
   return [
     { name: "blocks", all: wide.length, done: wide.filter(([i, j]) => blocks.has(`${i},${j}`)).length }, count("shown", (b) => doors.ready(b.i, b.j) > 0), count("houses", (b) => homes.state(b.i, b.j) !== "making"), count("shop fronts", (b) => !lacksFronts(b, me.x, me.y)),
-    count("air photos", (b) => away(b) >= 170 || (b.air.value.image as { width: number }).width >= 1024),
-    ...[...systems].filter(([name]) => name !== "mall" || inDoors()).map(([name, done]) => ({ name, all: 1, done: Number(done) })), { name: "plants", all: 1, done: Number(grown) }, { name: "last pieces", all: 1, done: Number(doors.coming(NEAR) === 0) },
+    ...[...systems].filter(([name]) => HOLD.has(name) || (name === "mall" && inDoors())).map(([name, done]) => ({ name, all: 1, done: Number(done) })), { name: "plants", all: 1, done: Number(grown) }, { name: "last pieces", all: 1, done: Number(doors.coming(NEAR) === 0) },
   ];
 };
 const survey = (): void => {
@@ -298,8 +312,9 @@ const reveal = (raw: number, now: number): void => {
   if (curtain.phase !== "open") return;
   lifted = clock;
   if (!curtain.missing.length) return;
-  console.warn("opened without", curtain.missing.join(", "));
-  if (!still) void live.send(faultOf(`opened without ${curtain.missing.join(", ")}`, buildOf(mine)));
+  const lacking = `opened without ${[...curtain.missing, ...doors.lacking(NEAR)].join(", ")}`;
+  console.warn(lacking);
+  if (!still && !navigator.webdriver) void live.send(faultOf(lacking, buildOf(mine)));
 };
 const prepare = (raw: number, dt: number, now: number): void => {
   const from = performance.now();
