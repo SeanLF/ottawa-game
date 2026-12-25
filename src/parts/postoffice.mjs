@@ -10,7 +10,7 @@ import { pointed, spot, storey } from "./gothic.mjs";
 import { crest, hip } from "./wings.mjs";
 
 const TURN = (Math.atan2(-WALL.way[1], -WALL.way[0]) * 180) / Math.PI, FRAME = frameOf(TURN, WALL.at(23.5, -8.5));
-export const FLOOR = 75;
+const FLOOR = 75, FACE = 13.35;
 const STONE = [0.55, 0.50, 0.395], TRIM = [0.61, 0.565, 0.455], SASH = [0.085, 0.07, 0.055], SLATE = [0.115, 0.115, 0.13], LEAD = [0.17, 0.165, 0.17], IRON = [0.05, 0.05, 0.055], OAK = [0.12, 0.07, 0.04], CUT = "masonry:3", STYLE = { look: CUT, tone: STONE, trim: TRIM, red: TRIM, sash: SASH };
 const H = 15.5, DEEP = 27, C = 4.6, FOOT = -3, FIRST = 5.2, FRIEZE = 10.3, ATTIC = 11.5, EAVES = 14.2, MID = 4.7;
 const OUTLINE = [[-H, 0], [-H + C, 0], [-H + C, 0.5], [-MID, 0.5], [-MID, -0.5], [MID, -0.5], [MID, 0.5], [H - C, 0.5], [H - C, 0], [H, 0], [H, C], [H - 0.5, C], [H - 0.5, DEEP - C], [H, DEEP - C], [H, DEEP], [H - C, DEEP], [H - C, DEEP - 0.5], [-H + C, DEEP - 0.5], [-H + C, DEEP], [-H, DEEP], [-H, DEEP - C], [-H + 0.5, DEEP - C], [-H + 0.5, C], [-H, C]];
@@ -27,7 +27,7 @@ const holes = (long, front) => {
 };
 const MIDDLE = 1.05;
 /** The dial in the gable: the other three of the clock lie inside the stone. */
-export const CLOCK = { up: 13.35, out: MIDDLE + 0.5 + 0.03, r: 0.92, turn: -(Math.atan2(WALL.way[0], -WALL.way[1])) }, PLACE = FRAME.place([0, MIDDLE]).slice(0, 2);
+export const CLOCK = { up: FLOOR + FACE, out: MIDDLE + 0.5 + 0.03, r: 0.92, turn: -(Math.atan2(WALL.way[0], -WALL.way[1])) }, PLACE = FRAME.place([0, MIDDLE]).slice(0, 2);
 const place2 = ([u, v]) => FRAME.place([u, v]).slice(0, 2).map((c) => +c.toFixed(2));
 export const POST_WALLS = [[[-H, 0], [-MID, 0], [-MID, -0.6], [MID, -0.6], [MID, 0], [H, 0], [H, DEEP], [-H, DEEP]].map(place2)];
 
@@ -44,9 +44,9 @@ const gable = (d, detail) => {
     d.face([spot(w, m + e * 3.3, top, 0.1), spot(w, m, 17.65, 0.1), spot(w, m, 17.65, -4.4), spot(w, m + e * 3.3, top, -4.4)], [w.way[0] * e * 2.65, w.way[1] * e * 2.65, 3.3], "slate", SLATE, [[0, 0, 9, -9], [0, 4, 9, -9], [4.5, 4, 9, -9], [4.5, 0, 9, -9]]);
     for (const u of detail ? [1.35, 2.6] : [2]) d.block(w, m + e * u - 0.28, m + e * u + 0.28, ATTIC + 0.1, top - 0.35, 0, 0.16, CUT, TRIM);
   }
-  const disc = (r, e, look, tone) => { const n = detail ? 24 : 10; d.face(Array.from({ length: n }, (_, k) => { const t = (k / n) * Math.PI * 2; return spot(w, m + Math.cos(t) * r, CLOCK.up + Math.sin(t) * r, e); }), w.n, look, tone); };
+  const disc = (r, e, look, tone) => { const n = detail ? 24 : 10; d.face(Array.from({ length: n }, (_, k) => { const t = (k / n) * Math.PI * 2; return spot(w, m + Math.cos(t) * r, FACE + Math.sin(t) * r, e); }), w.n, look, tone); };
   disc(1.16, 0.01, CUT, TRIM); disc(0.98, 0.02, "plaster", [0.55, 0.53, 0.46]);
-  if (detail) for (let k = 0; k < 24; k += 1) { const t = ((k + 0.5) / 24) * Math.PI * 2, at = (r, q) => d.place(spot(w, m + Math.cos(q) * r, CLOCK.up + Math.sin(q) * r, 0.06)); d.s.bar(at(1.08, t - 0.14), at(1.08, t + 0.14), 0.2, CUT, [...FRAME.way(w.n)].slice(0, 2).concat(0), 0.14, TRIM); }
+  if (detail) for (let k = 0; k < 24; k += 1) { const t = ((k + 0.5) / 24) * Math.PI * 2, at = (r, q) => d.place(spot(w, m + Math.cos(q) * r, FACE + Math.sin(q) * r, 0.06)); d.s.bar(at(1.08, t - 0.14), at(1.08, t + 0.14), 0.2, CUT, [...FRAME.way(w.n)].slice(0, 2).concat(0), 0.14, TRIM); }
 };
 /** The slate tower: a stone foot with round windows, a curved mansard, an open lantern and the staff. */
 const tower = (d, detail) => {
@@ -101,7 +101,8 @@ export const office = (s, x, y, detail) => {
 
 /** The house of the lock masters: one storey of grey stone, a steep roof, a gable towards the canal. */
 const LOCK = { turn: 141.5, at: [100.7, 464.2] }, HOUSE = frameOf(LOCK.turn, LOCK.at), U = 5, V = 6.6, GREY = [0.36, 0.335, 0.285], PALE = [0.47, 0.44, 0.37];
-export const LOCK_WALLS = [[[-U, 0], [-1.8, 0], [-1.8, -0.7], [1.8, -0.7], [1.8, 0], [U, 0], [U, V], [-U, V]].map((p) => HOUSE.place(p).slice(0, 2).map((c) => +c.toFixed(2)))], LOCK_PLACE = HOUSE.place([0, V / 2]).slice(0, 2).map((c) => +c.toFixed(1)), LOCK_FLOOR = +ground(...LOCK_PLACE).toFixed(2);
+export const LOCK_WALLS = [[[-U, 0], [-1.8, 0], [-1.8, -0.7], [1.8, -0.7], [1.8, 0], [U, 0], [U, V], [-U, V]].map((p) => HOUSE.place(p).slice(0, 2).map((c) => +c.toFixed(2)))], LOCK_PLACE = HOUSE.place([0, V / 2]).slice(0, 2).map((c) => +c.toFixed(1));
+const LOCK_FLOOR = +ground(...LOCK_PLACE).toFixed(2);
 export const lockhouse = (s, x, y, detail) => {
   const base = pen(s, HOUSE), d = pen(s, { ...HOUSE, place: (p) => { const q = HOUSE.place(p); return [q[0], q[1], q[2] + LOCK_FLOOR]; } }), style = { look: "masonry:0", tone: GREY, trim: PALE, red: PALE, sash: SASH, deep: 0.3 }, window = { half: 0.5, from: 1.0, spring: 2.0, rise: 0.5, rim: 0.2 }, door = { half: 0.55, from: 0.1, spring: 2.0, rise: 0.55, rim: 0.22, look: "arch:1", tone: OAK };
   d.s = s; d.turned = (p, list, ...more) => base.turned(p, list.map(([r, z]) => [r, z + LOCK_FLOOR]), ...more);

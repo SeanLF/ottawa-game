@@ -17,7 +17,7 @@ import tram from "./tram.json";
 interface Kind { name: string }
 type Row = [kind: number, x: number, y: number, ...rest: unknown[]];
 interface Laid { tall: THREE.Matrix4[]; short: THREE.Matrix4[]; wires: number[] }
-interface Built { block: Block; lamps: THREE.Matrix4[]; tall: THREE.Matrix4[]; short: THREE.Matrix4[]; below: THREE.Object3D[] }
+interface Built { block: Block; lamps: THREE.Matrix4[]; pools: THREE.Matrix4[]; tall: THREE.Matrix4[]; short: THREE.Matrix4[]; below: THREE.Object3D[] }
 const REACH = 360, PAUSE = 200, AGAIN = 3000, MOST = { lamps: 700, poles: 320 }, HANG = 5, RAIL = 0.036, GAUGE = 0.7175, UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
 const placed = (x: number, y: number, z: number, turn: number) => new THREE.Matrix4().compose(new THREE.Vector3(x, z, -y), new THREE.Quaternion().setFromAxisAngle(UP, turn), ONE);
 const iron = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), "old-iron", "attribute float shine; varying float vShine; varying vec2 vOwn;", "vShine = shine; vOwn = vec2(instanceMatrix[3].x, instanceMatrix[3].z);", "varying float vShine; varying vec2 vOwn;", { emissivemap_fragment: "totalEmissiveRadiance += vColor.rgb * vShine * uNight * (vShine > 0.9 ? 3.2 : 1.1) * vec3(1.0, 0.74, 0.42) * (0.88 + 0.12 * noise2(vec2(uT * 7.0, vOwn.x * 3.7 + vOwn.y)));" });
@@ -31,6 +31,14 @@ const halo = new THREE.ShaderMaterial({
   vertexShader: `varying vec2 p; varying float weak; void main() { p = position.xy * 2.0; vec4 v = viewMatrix * instanceMatrix * vec4(0.0, ${(look.lamps.tall - 0.3).toFixed(2)}, 0.0, 1.0); weak = 1.0 - smoothstep(180.0, 380.0, -v.z); v.xy += position.xy * (${look.lamps.halo.toFixed(2)} + 0.012 * -v.z); v.z += 0.3; gl_Position = projectionMatrix * v; }`,
   fragmentShader: "uniform float uNight; uniform vec3 hue; varying vec2 p; varying float weak; void main() { float r = max(0.0, 1.0 - length(p)); gl_FragColor = vec4((hue * r * r * 0.34 + vec3(1.0, 0.80, 0.52) * pow(r, 9.0) * 1.5) * uNight * weak, 1.0); }",
 });
+/** The light of a lamp lies on the floor, also where that is a slope. Beyond a parapet the floor ends, so a side that drops away does not count. */
+const poolOn = (height: (x: number, y: number) => number | null, x: number, y: number, z: number): THREE.Matrix4 => {
+  const lean = (ux: number, uy: number) => { const all = [5, -5].flatMap((s) => { const at = height(x + ux * s, y + uy * s), d = at === null ? 1 : (at - z) / s; return Math.abs(d) < 0.12 ? [d] : []; }); return all.reduce((a, b) => a + b, 0) / Math.max(1, all.length); };
+  const wide = look.lamps.reach * 2, m = new THREE.Matrix4().makeScale(wide, 1, wide);
+  m.elements[1] = lean(1, 0) * wide;
+  m.elements[9] = -lean(0, 1) * wide;
+  return m.setPosition(x, z + 0.07, -y);
+};
 /** What stands on the streets of the old city: gas lamps, the rails of the trams, and the poles and wires of the electric ones. It is made block by block when he is there, and taken away when he leaves. */
 export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, height: (x: number, y: number) => number | null, { kinds, rows }: { kinds: readonly Kind[]; rows: Record<string, readonly Row[]> }, ways: readonly (readonly number[])[]) => {
   const group = new THREE.Group(), lampKinds = new Set(kinds.flatMap(({ name }, k) => (look.lamps.from.includes(name) ? [k] : []))), built = new Map<string, Built>(), stood = new WeakSet<Block>();
@@ -93,14 +101,13 @@ export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, heig
       for (const [x, y] of spots) block.posts.push({ x, y, r: 0.14, dream: false, live: past });
       for (const { elements: e } of [...laid.tall, ...laid.short]) block.posts.push({ x: e[12], y: -e[14], r: 0.18, dream: false, live: past });
     }
-    return { block, lamps: spots.map(([x, y]) => placed(x, y, height(x, y) ?? 0, (x * 7.3 + y) % 6.283)), tall: laid.tall, short: laid.short, below };
+    return { block, lamps: spots.map(([x, y]) => placed(x, y, height(x, y) ?? 0, (x * 7.3 + y) % 6.283)), pools: spots.map(([x, y]) => poolOn(height, x, y, height(x, y) ?? 0)), tall: laid.tall, short: laid.short, below };
   };
   const drop = (key: string): void => { const had = built.get(key); if (!had) return; for (const o of had.below) { group.remove(o); (o as THREE.Mesh).geometry.dispose(); } built.delete(key); };
-  const flat = new THREE.Matrix4(), wide = look.lamps.reach * 2;
   const count = (): void => {
     let [l, a, b] = [0, 0, 0];
     for (const s of built.values()) {
-      for (const m of s.lamps) if (l < MOST.lamps) { lamps.setMatrixAt(l, m); glow.setMatrixAt(l, flat.makeScale(wide, 1, wide).setPosition(m.elements[12], m.elements[13] + 0.07, m.elements[14])); l += 1; }
+      s.lamps.forEach((m, k) => { if (l < MOST.lamps) { lamps.setMatrixAt(l, m); glow.setMatrixAt(l, s.pools[k]); l += 1; } });
       for (const m of s.tall) if (a < MOST.poles) tall.setMatrixAt(a++, m);
       for (const m of s.short) if (b < MOST.poles) short.setMatrixAt(b++, m);
     }
