@@ -39,6 +39,16 @@ class Trusted(unittest.TestCase):
     def test_ground_under_trees_is_kept(self):
         S=SLOPE+8+RNG.normal(0,1.2,(N,N)).astype(np.float32); self.assertTrue(soil.trusted(SLOPE,S,np.zeros((N,N),bool)).all())
 
+class Paved(unittest.TestCase):
+    ROAD={"at":np.array([[10.,20.],[20,20],[30,20],[40,20]]),"normal":np.array([[0.,1.]]*4),"left":np.full(4,4.),"right":np.full(4,3.),"place":np.array([0,0,0,1])}
+    def test_a_street_covers_its_width_and_stops_at_a_bridge(self): m=soil.paved([self.ROAD],0,0,60); self.assertTrue(m[18:23,11:29].all()); self.assertFalse(m[26:].any() or m[:15].any() or m[:,33:].any())
+    def test_a_drive_over_a_covered_pit_proves_nothing_a_street_under_trees_does(self):
+        G=np.zeros((60,60),np.float32); S=G+4; S[:,:20]=0; road=lambda small: soil.opened([{**self.ROAD,"small":small}],G,S,0,0)
+        self.assertTrue(road(True)[18:23,12:19].all()); self.assertFalse(road(True)[:,21:].any()); S[18:23,25]=0; self.assertFalse(road(True)[:,21:].any()); self.assertTrue(road(False)[18:23,12:29].all())
+    def test_a_street_between_high_banks_is_no_building_pit(self):
+        G=np.full((90,90),10.,np.float32); G[:,30:44]=6; S=G.copy(); S[:,30:35]+=6; built=np.zeros((90,90),bool); built[:,18:28]=True; S[built]+=9; street=np.zeros((90,90),bool); street[:,36:43]=True
+        self.assertFalse(soil.trusted(G,S,built)[20:70,37:42].any()); self.assertTrue(soil.trusted(G,S,built,np.False_,street)[20:70,37:42].all())
+
 class Bank(unittest.TestCase):
     def test_only_a_steep_and_tall_slope_is_a_bank(self):
         ramp=lambda tilt,long: 60+np.clip(U-30,0,long)*tilt; at=(48,34)

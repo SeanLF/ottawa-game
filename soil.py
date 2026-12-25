@@ -1,7 +1,7 @@
 import functools,os,sys,time,numpy as np,cv2,shapely
 from scipy.ndimage import distance_transform_edt,median_filter
 from land import CELL,CHUNK,HERE,PAD,heights,world
-VERSION,REACH=28,168
+VERSION,REACH=33,168
 WALL,ROOFED,CALM,SHORE,PIT,NEAR,RIM,BESIDE=2.2,1.5,.08,1.3,25,15,17,4.5
 def raster(polys,x0,y0,n):
     m=np.zeros((n,n),np.uint8); q=lambda c: np.round((np.asarray(c)[:,:2]-[x0,y0])*16).astype(np.int32)
@@ -38,7 +38,7 @@ def pits(G,S,built):
     pit=(cv2.dilate(deep,np.ones((7,7)))>0)&(drop>.08); ring=cv2.dilate(deep,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(RIM,RIM)))>0; return pit|ring&(fill(G,~(ring|pit|(away(built)<=WALL)))-G>.2)
 def guessed(G,S,built,ok):
     beside=(away(built)<=BESIDE)&ok&(cv2.erode((S-G).astype(np.float32),np.ones((3,3)))>1.); return beside&(abs(fill(G,ok&(away(built)>BESIDE))-G)>.25) if beside.any() else beside
-def trusted(G,S,built,decks=np.False_,track=np.False_): ok=(away(built)>WALL)&(away(roofs(G,S)&~decks)>WALL)&~(pits(G,S,built)&~track); return ok&~(guessed(G,S,built,ok)&~decks&~track)
+def trusted(G,S,built,decks=np.False_,track=np.False_,ramp=np.False_): track=track|ramp; ok=(away(built)>WALL)&(away(roofs(G,S)&~decks)>WALL)&~(pits(G,S,built)&~track); return ok&~(guessed(G,S,built,ok)&~decks&~track)|ramp&~built
 def below(box):
     import bridges
     L,Lt=world()[2:4]; _,Q,QT=bridges.feet(); out=[]
@@ -55,10 +55,19 @@ def through(g,lost,ways,x0,y0):
         X,Y=np.meshgrid(np.arange(c0,c1)+x0+.5,np.arange(r0,r1)+y0+.5); p=shapely.points(X,Y); on=lost[r0:r1,c0:c1]&(shapely.distance(s,p)<half)
         if on.any(): g[r0:r1,c0:c1][on]=np.interp(shapely.line_locate_point(l,p[on]),[a,b],[za,zb])
     return g
+def paved(spines,x0,y0,n):
+    m=np.zeros((n,n),np.uint8)
+    for p in spines:
+        a,b=p["at"]+p["normal"]*p["left"][:,None],p["at"]-p["normal"]*p["right"][:,None]
+        for u in np.flatnonzero((p["place"][:-1]==0)&(p["place"][1:]==0)): cv2.fillConvexPoly(m,np.round((np.array([a[u],a[u+1],b[u+1],b[u]])-[x0,y0])*16-8).astype(np.int32),1,shift=4)
+    return m>0
+def opened(spines,G,S,x0,y0):
+    """Where a street proves that a hollow is real: a street with traffic always, a drive or a path only under open sky, because those also run over covered pits."""
+    n=G.shape[0]; sky=cv2.morphologyEx((S-G<.8).astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)))>0; return paved([p for p in spines if not p["small"]],x0,y0,n)|paved([p for p in spines if p["small"]],x0,y0,n)&sky
 def shape(x0,y0,n):
-    import trains,bridges,roads,water
-    P,T,*_=world(); box=shapely.box(x0,y0,x0+n,y0+n); G,S=patch(x0,y0,n); built=raster([P[k][1] for k in T.query(box,predicate="intersects")],x0,y0,n); pond=water.inside(x0,y0,n); _,Q,QT=bridges.feet(); decks=raster([Q[k] for k in QT.query(box,predicate="intersects")],x0,y0,n); ways=below(box)
-    lost=decks&(S-G<bridges.SOLID)&(raster([s.buffer(h,cap_style="flat") for _,s,h in ways],x0,y0,n)|(away(pond)<SHORE)); g=level(G,trusted(G,S,built,cv2.dilate(decks.astype(np.uint8),np.ones((7,7)))>0,trains.bed(x0,y0,n))&(away(pond)>SHORE)&~lost,built); g=through(cv2.GaussianBlur(g,(7,7),.9),lost,ways,x0,y0); lev=water.grid(x0,y0,n,pond)
+    import trains,bridges,roads,water,under
+    P,T,*_=world(); box=shapely.box(x0,y0,x0+n,y0+n); G,S=patch(x0,y0,n); built=raster([P[k][1] for k in T.query(box,predicate="intersects")],x0,y0,n); pond=water.inside(x0,y0,n); _,Q,QT=bridges.feet(); decks=raster([Q[k] for k in QT.query(box,predicate="intersects")],x0,y0,n); ways=below(box); W,WT=roads.spines(); street=opened([W[k] for k in WT.query(box,predicate="intersects")],G,S,x0,y0)&~decks&~built
+    lost=decks&(S-G<bridges.SOLID)&(raster([s.buffer(h,cap_style="flat") for _,s,h in ways],x0,y0,n)|(away(pond)<SHORE)); g=level(G,trusted(G,S,built,cv2.dilate(decks.astype(np.uint8),np.ones((7,7)))>0,trains.bed(x0,y0,n)|street,raster([q for q in shapely.get_parts(under.seen().intersection(box)) if q.geom_type=="Polygon" and not q.is_empty],x0,y0,n)&~decks)&(away(pond)>SHORE)&~lost,built); g=through(cv2.GaussianBlur(g,(7,7),.9),lost,ways,x0,y0); lev=water.grid(x0,y0,n,pond)
     if pond.any(): gone=pond&np.isnan(lev); lev[gone]=G[gone]
     return water.meet(roads.graded(g,x0,y0,pond),x0,y0,pond).astype(np.float32),lev
 KEEP={}
