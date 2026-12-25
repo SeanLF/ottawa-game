@@ -46,11 +46,10 @@ def footed(trees,i,j,turn=0.,least=1.5,kerb=1.2,trunk=.25,pit=.6):
         keep.append(t)
     return keep,pits
 def trails(walk,road,lines,cars=(),wide=2.7,lane=5.4,away=3.5,reach=2.5,deep=8.):
-    paved=[]; near=shapely.unary_union(lines) if len(lines) else shapely.LineString(); band=road.buffer(away); street=road.buffer(deep); shapely.prepare(road)
-    for q in getattr(walk,"geoms",[walk]):
-        if q.is_empty: continue
-        paved.append(q if road.is_empty or q.distance(road)>away else q.difference(band).intersection(shapely.union(near.buffer(reach),q.difference(street).buffer(-.3).buffer(deep+.3))))
-    return shapely.union_all([near.buffer(wide/2),*(l.buffer(lane/2) for l in cars),*paved]).buffer(-.3).buffer(.6).buffer(-.3)
+    near=shapely.union_all(lines) if len(lines) else shapely.LineString(); round_=lambda g,r: shapely.buffer(g,r,quad_segs=4); paved=shapely.get_parts(walk); paved=paved[~shapely.is_empty(paved)]
+    if len(paved) and not road.is_empty:
+        road=shapely.simplify(road,.05); by=shapely.distance(paved,road)<=away; side=shapely.union_all(paved[by]); core=round_(round_(shapely.difference(side,round_(road,deep)),-.3),deep+.3); paved=[*paved[~by],shapely.difference(side,round_(road,away)).intersection(shapely.union(round_(near,reach),core))]
+    return round_(round_(round_(shapely.union_all([round_(near,wide/2),*(round_(l,lane/2) for l in cars),*paved]),-.3),.6),-.3)
 def far(shape,x0,y0,n,fine=2): return -cv2.resize(signed(shape.intersection(shapely.box(x0-6,y0-6,x0+n+6,y0+n+6)),x0,y0,n,.125),(n*fine,n*fine),interpolation=cv2.INTER_AREA)
 def ridden(i,j): return shapely.union_all([l.buffer(w/2,cap_style="flat") for l,w,_,high in things.lanes(shapely.box(i*CELL-6,j*CELL-6,(i+1)*CELL+6,(j+1)*CELL+6)) if not high]).difference(under.shut())
 def paving(i,j,inside=.3,away=3.5):
