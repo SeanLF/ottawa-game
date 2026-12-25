@@ -1,0 +1,59 @@
+import * as THREE from "three";
+import look from "./look.json";
+
+/** x: how much of the old city stands, 0 to 1. y: how thick the smoke of its chimneys lies in the air. */
+export const uOld = { value: { x: 0, y: 0, z: 0, w: 0 } };
+/** Whether he is in the old city, for everything that is either there or not. */
+export const past = (): boolean => uOld.value.x > 0.5;
+export const install = (): void => {
+  for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical, THREE.ShaderLib.lambert]) Object.assign(s.uniforms, { uOld });
+  THREE.ShaderChunk.common += "\nuniform vec4 uOld;";
+};
+const metres = (v: number): string => v.toFixed(2);
+/** Streets that carry no cars today but had a road then: how far a place lies from their kerb goes into `laneO`. */
+const roads = look.roads.map(({ half, line }) => line.slice(1).map(([bx, by], k) => `strollO(vAt, vec2(${metres(line[k][0])}, ${metres(line[k][1])}), vec2(${metres(bx)}, ${metres(by)}), ${metres(half)}, laneO, outO);`).join(" ")).join(" ");
+/** Earth and planks. `lane` is the metres from the kerb into the road, below 0 beside it; `out1` points from the road to the houses; `px` is one pixel in metres. `oldRise` keeps the height in metres for the relief. */
+export const EARTH = `
+float oldRise = 0.0;
+void strollO(vec2 p, vec2 a, vec2 b, float wide, inout float lane, inout vec2 out1) { vec2 e = b - a, q = p - a - e * clamp(dot(p - a, e) / dot(e, e), 0.0, 1.0); float off = length(q), mine = wide - off; if (mine > lane) { lane = mine; out1 = q / max(off, 1e-3); } }
+vec3 oldEarth(vec2 p, float px) {
+  float slow = fbm(p * 0.13), mid = noise2(p * 1.7), fine = mix(0.5, noise2(p * 23.0) * 0.6 + noise2(p * 61.0) * 0.4, 1.0 - smoothstep(0.02, 0.12, px));
+  vec3 c = mix(vec3(0.150, 0.118, 0.085), vec3(0.285, 0.236, 0.176), 0.55 * slow + 0.45 * mid) * (0.78 + 0.44 * fine);
+  float seen = 1.0 - smoothstep(0.006, 0.028, px); if (seen <= 0.0) return c;
+  vec2 q = p * 19.0 + 3.0 * vec2(mid, slow), id = floor(q); float one = hash2(id), two = hash2(id + 7.0), size = 0.10 + 0.26 * two, off = length((fract(q) - 0.5 - 0.22 * (vec2(one, two) - 0.5)) * vec2(1.0, 0.75 + 0.5 * one)), stone = step(0.72, hash2(id + 13.0)) * smoothstep(size, size * 0.65, off);
+  return mix(c, mix(vec3(0.20, 0.185, 0.165), vec3(0.37, 0.345, 0.30), one) * (0.7 + 0.5 * smoothstep(size, 0.0, off)), stone * seen * 0.8);
+}
+vec3 oldRoad(vec2 p, float lane, vec2 out1, float px) {
+  float sure = smoothstep(0.25, 0.7, length(out1)), near = 1.0 - smoothstep(0.05, 0.30, px); vec2 across = sure > 0.0 ? normalize(out1) : vec2(1.0, 0.0); across *= across.x + 0.001 * across.y < 0.0 ? -1.0 : 1.0; vec2 along = vec2(-across.y, across.x);
+  float s = dot(p, along), drift = (noise2(p * 0.23) - 0.5) * 0.7, w = lane + drift; vec3 c = oldEarth(p, px);
+  float rut = 0.0; for (int k = 0; k < 4; k++) { float at = k == 0 ? 0.95 : k == 1 ? 2.05 : k == 2 ? 2.45 : 3.45, wide = 0.10 + 0.07 * noise2(vec2(s * 0.21, float(k) * 7.0)); rut = max(rut, (1.0 - smoothstep(wide * 0.45, wide + px * 0.8, abs(w - at))) * (0.45 + 0.55 * noise2(vec2(s * 0.35 + float(k) * 13.0, 3.0)))); }
+  rut *= sure * step(0.0, lane); float streak = mix(0.5, noise2(vec2(s * 0.35, dot(p, across) * 7.0)), sure), mud = smoothstep(0.56, 0.74, fbm(p * 0.16 + 31.0)), hoof = smoothstep(0.62, 0.80, noise2(p * 4.6)) * near;
+  c *= 0.86 + 0.28 * streak; c = mix(c, vec3(0.105, 0.078, 0.052) * (0.8 + 0.4 * noise2(p * 9.0)), max(rut * 0.72, mud * 0.55)); c *= 1.0 - 0.18 * hoof;
+  c *= 1.0 - 0.30 * (1.0 - smoothstep(0.05, 0.55, lane)) * step(0.0, lane); c = mix(c, vec3(0.115, 0.088, 0.040), step(0.965, hash2(floor(p * 1.9))) * smoothstep(0.30, 0.14, distance(fract(p * 1.9), vec2(0.5))) * near * 0.8);
+  oldRise = (0.02 * streak - 0.055 * rut - 0.012 * hoof) * near; return c;
+}
+/** Boards laid across the way, 24 cm each, on a beam along the kerb. */
+vec3 oldPlanks(vec2 p, float lane, vec2 out1, vec2 grain, float px) {
+  vec2 g = length(out1) > 0.25 ? out1 : vec2(grain.y, -grain.x); bool turned = abs(dot(g, grain)) > abs(dot(g, vec2(-grain.y, grain.x))); vec2 along = turned ? vec2(-grain.y, grain.x) : grain, lie = vec2(-along.y, along.x);
+  float s = dot(p, along) / 0.24, id = floor(s), f = fract(s), soft = px / 0.24 + 0.02, fine = 1.0 - smoothstep(0.03, 0.13, px), one = hash2(vec2(id, 5.0)), two = hash2(vec2(id, 11.0)), v = dot(p, lie), end = -2.65 - 0.10 * two;
+  float seam = (1.0 - box1(0.05, 0.95, f, soft)) * fine, joint = (1.0 - smoothstep(0.012, 0.03 + px, abs(lane - end))) * fine, beam = smoothstep(-0.26, -0.22, lane) * step(lane, 0.0), veins = mix(0.5, noise2(vec2(v * 2.1 + one * 40.0, s * 5.0)) * 0.6 + noise2(vec2(v * 5.0 + one * 70.0, s * 13.0)) * 0.4, fine);
+  vec3 wood = mix(vec3(0.245, 0.215, 0.175), vec3(0.385, 0.335, 0.262), mix(0.5, one, 0.35 + 0.65 * fine)); wood = mix(wood, vec3(0.350, 0.270, 0.178), step(0.93, two) * fine * 0.8); wood *= 0.72 + 0.56 * veins; wood *= 0.88 + 0.24 * noise2(p * 0.6);
+  float nail = (1.0 - smoothstep(0.012, 0.022, length(vec2((abs(f - 0.5) - 0.28) * 0.24, abs(abs(lane + 1.4) - 1.05))))) * (1.0 - smoothstep(0.004, 0.015, px));
+  wood = mix(wood, vec3(0.055, 0.045, 0.035), max(max(seam, joint) * 0.85, nail * 0.7)); wood = mix(wood, vec3(0.255, 0.215, 0.165) * (0.62 + 0.7 * noise2(vec2(dot(p, along) * 0.7, v * 24.0))), beam);
+  oldRise = (0.012 * (one - 0.5) - 0.014 * max(seam, joint)) * (1.0 - beam) * fine; return wood;
+}`;
+/** Bends the normal by \`oldRise\`. Goes where the normal maps end. */
+export const RELIEF = "if (uOld.x > 0.004) { vec3 axO = -dFdx(vViewPosition), ayO = -dFdy(vViewPosition), r1O = cross(ayO, normal), r2O = cross(normal, axO); float dtO = dot(axO, r1O); vec3 bentO = abs(dtO) * normal - sign(dtO) * (dFdx(oldRise) * r1O + dFdy(oldRise) * r2O); if (dot(bentO, bentO) > 0.0) normal = normalize(mix(normal, normalize(bentO), uOld.x)); }";
+/** The ground of the old city in place of `real`, today's. It asks the words of src/city/look.ts and tells them where its roads and its grass are. */
+export const GROUND = `
+if (uOld.x > 0.004 && dr < 0.99) {
+  float pxO = max(length(dFdx(vAt)), length(dFdy(vAt))), laneO = lane1; vec2 outO = vec2(texture2D(drive, vUv1 - vec2(0.0078125, 0.0)).r - texture2D(drive, vUv1 + vec2(0.0078125, 0.0)).r, texture2D(drive, vUv1 - vec2(0.0, 0.0078125)).r - texture2D(drive, vUv1 + vec2(0.0, 0.0078125)).r) * kerb * 0.5; ${roads}
+  float roadO = max(max(road, hard), smoothstep(-0.04, 0.04, laneO)), rimO = smoothstep(-0.26, -0.22, laneO) * (1.0 - roadO), boardsO = max(paved, rimO) * (1.0 - roadO);
+  float lawnO = (texture2D(drive, vUv1).g - 0.502) * 15.94, rough1O = noise2(vAt * 2.7) - 0.5, rough2O = noise2(vAt * 0.33 + 7.0), closeO = 1.0 - smoothstep(60.0, 240.0, away1);
+  vec3 grassO = mix(vec3(0.088, 0.128, 0.036), vec3(0.215, 0.222, 0.082), 0.55 * fbm(vAt * 0.21 + 3.0) + 0.45 * noise2(vAt * 5.0)) * (0.72 + 0.56 * mix(0.5, noise2(vAt * 31.0), closeO));
+  float homely = smoothstep(-6.5, -3.5, lawnO), verge = homely * (1.0 - roadO) * smoothstep(-1.05, -0.75, laneO + 0.35 * rough1O), ragged = homely * (1.0 - smoothstep(-0.10, 0.65, laneO - 0.9 * rough2O + 0.5 * rough1O)) * roadO * (1.0 - hard), creep = smoothstep(-0.55, 0.0, lawnO + 0.8 * rough1O) * (1.0 - roadO);
+  vec3 oldO = mix(mix(oldEarth(vAt, pxO), grassO, 0.9 * smoothstep(0.46, 0.60, fbm(vAt * 0.17 + 13.0) + 0.05 * rough1O)), mix(mix(real, grassO, 0.35), grassO, max(sod, creep) * 0.75), max(max(green * (1.0 - roadO) * (1.0 - paved), sod), creep));
+  if (boardsO > 0.0) oldO = mix(oldO, oldPlanks(vAt, laneO, outO, grain, pxO), boardsO * (1.0 - creep) * (1.0 - verge));
+  oldO = mix(oldO, grassO, verge); if (roadO > 0.0) oldO = mix(oldO, mix(oldRoad(vAt, laneO, outO, pxO), grassO, ragged), roadO);
+  real = mix(real, oldO, uOld.x); green = mix(green, max(green * (1.0 - roadO), max(verge, creep)), uOld.x); walk = mix(walk, max(walk, boardsO) * (1.0 - roadO) * (1.0 - max(verge, creep)), uOld.x); road = mix(road, roadO * (1.0 - ragged), uOld.x); lane1 = mix(lane1, laneO, uOld.x); paving = mix(paving, vec3(0.30, 0.265, 0.21), uOld.x);
+}`;

@@ -19,7 +19,7 @@ const when = z.strictObject({
 export const row = z.strictObject({ id: z.string().regex(/^[a-z-]+$/), group: z.enum(["Trouble", "Getting around", "Places and weather", "Accidents", "Games", "Small things"]), symbol: z.string().min(1), title: z.string().min(1).max(44), line: z.string().min(1).max(190), reward: z.string().min(1).max(80), rare: z.enum(["common", "rare", "very rare"]), when });
 export type Feat = z.infer<typeof row>;
 export type When = Feat["when"];
-export interface Now { t: number; month: number; hour: number; city: "today" | "solarpunk" | "cyberpunk" }
+export interface Now { t: number; month: number; hour: number; city: "today" | "solarpunk" | "cyberpunk" | "old" }
 const progress = z.object({ n: z.number(), sum: z.number(), kinds: z.array(z.string()) });
 export const shape = z.object({ won: z.record(z.string(), z.number()).default({}), had: z.record(z.string(), progress).default({}) });
 export type Kept = z.infer<typeof shape>;
