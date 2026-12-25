@@ -124,10 +124,10 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
   const levelsOf = new Map(list.map((mark) => [mark, (mark.mid ? LEVELS : WITHOUT).filter(([tag]) => tag === "mid" || (mark.levels?.includes(tag) ?? true))]));
   const tower = list.find((m) => m.file === "peace-tower"), dials = tower && clock(tower);
   if (dials) scene.add(dials.all);
-  const show = (hidden: (own: number) => boolean) => {
+  const show = (hidden: (own: number) => boolean, missing: (mark: Mark) => boolean = () => false) => {
     for (const mark of list) {
       const far = Math.hypot(Math.max(0, Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r), Math.max(0, uni.uMe.value.z - mark.z - mark.body)), levels = levelsOf.get(mark) ?? WITHOUT;
-      const dream = both(mark) ? 0 : dreamAt(mark.mx, mark.my), now = mark.own.some(hidden) || dream > 0.98 ? -1 : levels.findIndex(([, to]) => far < reach(mark, to));
+      const dream = both(mark) ? 0 : dreamAt(mark.mx, mark.my), now = mark.own.some(hidden) || dream > 0.98 || missing(mark) ? -1 : levels.findIndex(([, to]) => far < reach(mark, to));
       if (now >= 0) {
         const [tag] = levels[levels[now][0] === "close" && levels.length > 1 && !fine() ? now + 1 : now];
         if (!mark.asked.has(tag)) { mark.asked.add(tag); load(mark, tag).catch((e) => { console.warn("no model", mark.file, tag, String(e)); }); }

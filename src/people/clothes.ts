@@ -3,7 +3,7 @@ import table from "./wardrobe.json" with { type: "json" };
 export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean; spared?: boolean }
 export type Wear = readonly [coat: number, accent: number, leather: number, pieces: number];
 export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
-export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide"] as const;
+export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle"] as const;
 /** Red serge, felt hat, brown leather, dark blue breeches. */
 export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table, people: Record<string, Row> = table.people;
@@ -16,15 +16,25 @@ export const wearOf = (row: Row, cold: number, seed: number): Wear => {
   const on = (piece: keyof typeof WORN, k: number) => { const [from, to] = pieces[piece]; return coated(row, cold) && (row as unknown as Record<string, boolean | undefined>)[piece] !== false && ((piece === "boots" && row.bare) || toss(seed, k) < (cold - from) / (to - from)) ? WORN[piece] : 0; };
   return [one(coats, toss(seed, 1)), one(accents, toss(seed, 2)), one(leather, toss(seed, 3)), on("hat", 4) + on("scarf", 5) + on("gloves", 6) + on("boots", 7) + 16 * Math.floor(toss(seed, 8) * legs.length)];
 };
+const older = table.olden, once = older.people as Record<string, { cut?: string; cold?: string; hat: string | false; shawled?: boolean }>;
+/** What somebody wears in the 1890s: which model, and how it is painted. Nobody goes out without a hat and boots. */
+export const olden = (id: string, row: Row, cold: number): { model: "old-1" | "old-2"; cut: string } => { const own = once[id], winter = coated(row, cold); return { model: winter ? "old-2" : "old-1", cut: (winter ? own?.cold ?? "mantle" : own?.cut) ?? "bodice" }; };
+/** Coat or blouse, what is worn at the neck, trousers or skirt, and the pieces with the number of the hat's colour. */
+export const oldWear = (id: string, row: Row, cold: number, seed: number): Wear => {
+  const own = once[id], hers = !own?.cut, winter = coated(row, cold), [from, to] = hers ? older.shawl : older.muffler, lower = one(hers ? older.gowns : older.lowers, toss(seed, 2)), matched = hers && toss(seed, 6) < older.matched, wraps = hers && !own?.shawled ? 0 : (cold - from) / (to - from);
+  return [matched ? lower : one(hers && !winter ? older.blouses : older.coats, toss(seed, 1)), one(older.wraps, toss(seed, 3)), lower, (own?.hat === false ? 0 : WORN.hat) + (toss(seed, 5) < wraps ? WORN.scarf : 0) + (winter && toss(seed, 7) < older.gloves + cold * 0.4 ? WORN.gloves : 0) + WORN.boots + 16 * Math.floor(toss(seed, 8) * older.hats.length)];
+};
 /** What is left of it under a roof: no gloves, and half of the hats and scarves in a pocket. */
 export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear => [coat, accent, trousers, on & ~(WORN.gloves | (toss(seed, 9) < 0.55 ? WORN.hat : 0) | (toss(seed, 10) < 0.5 ? WORN.scarf : 0))];
 /** Swimwear is told by a coat below zero: its colour is that of the trunks, and the accent says whether it reaches the chest. The whole body below the head is painted, so no other model is needed. */
 export const swimsuit = (colour: number, whole: boolean): Wear => [-1 - colour, whole ? 1 : 0, 0, 0];
-const LEGS = legs.map((c) => `vec3(${[1, 3, 5].map((k) => ((Number.parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).toFixed(4)).join()})`).join();
+const inks = (list: readonly string[]): string => list.map((c) => `vec3(${[1, 3, 5].map((k) => ((Number.parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).toFixed(4)).join()})`).join(), LEGS = inks(legs);
 export const ILL = 128;
+/** In the 1890s the third colour is that of the skirt or the trousers, the second that of what is worn at the neck. */
+const OLDER = `if (uCut > 8.5) { float g = floor(garb + 0.5); if (g == 4.0 || g == 10.0) vDye = dyeOf(wear.z); else if (g == 5.0) vDye = vTwo.rgb; }`;
 export const FITTED = `
 const vec3 LEGS[${legs.length}] = vec3[${legs.length}](${LEGS});
-attribute float garb; attribute float puff; attribute vec4 wear; uniform vec3 uSkull; flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; flat varying float vSwim; varying vec2 vRest; bool gone;
+attribute float garb; attribute float puff; attribute vec4 wear; uniform vec3 uSkull; flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; flat varying vec4 vTwo; flat varying float vSwim; varying vec2 vRest; bool gone;
 bool wears(float bit) { return mod(floor(wear.w / bit), 2.0) > 0.5; }
 vec3 dyeOf(float packed) { vec3 c = vec3(floor(packed / 65536.0), floor(mod(packed, 65536.0) / 256.0), mod(packed, 256.0)) / 255.0; return pow(c, vec3(2.2)); }
 bool hair() { return garb < 0.5 && uv.x > 0.6667 && uv.y > 0.5 && distance(position, uSkull) < 0.5; }
@@ -35,13 +45,13 @@ vec3 fitted(vec3 p) {
   if (g > 12.5) { gone = wears(g < 13.5 ? 8.0 : 1.0); g = 0.0; }
   if (g == 8.0 && !wears(4.0)) g = 0.0;
   vGarb = g < 0.5 && hair() ? 0.25 : g; vDye = g < 3.5 ? dyeOf(wear.x) : g < 4.5 ? vec3(0.42, 0.33, 0.24) : g < 7.5 ? dyeOf(wear.y) : g < 9.5 ? dyeOf(wear.z) : LEGS[int(mod(wear.w, ${ILL}.0) / 16.0)];
-  vSwim = wear.x < -0.5 ? 1.0 + wear.y : 0.0; vRest = vec2(abs(position.x), position.y / uSkull.y); if (vSwim > 0.5) vDye = dyeOf(-1.0 - wear.x);
-  return hat ? p : uSkull + (p - uSkull) * (1.0 + puff * 1.5);
+  vTwo = vec4(dyeOf(wear.y), floor(mod(wear.w, ${ILL}.0) / 16.0)); vSwim = wear.x < -0.5 ? 1.0 + wear.y : 0.0; vRest = vec2(abs(position.x), position.y / uSkull.y); if (vSwim > 0.5) vDye = dyeOf(-1.0 - wear.x);
+  return hat ? p : uSkull + (p - uSkull) * (1.0 + (g > 3.5 && g < 4.5 ? 0.0 : puff) * 1.5);
 }`;
 export const HIDDEN = "if (gone) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);";
 /** The colours of all clothes, by piece and cut. The cuts "duty" (Mounted Police) and "hill" (Parliamentary Protective Service) use the fur piece as a vest: metres from its middle and its lower edge, the back in the lower half. A letter is a set of strokes: top, upper left, upper right, middle, lower left, lower right, bottom, and one down the middle for I. */
 export const CLOTH = `
-flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; flat varying float vSwim; varying vec2 vRest; uniform float uCut;
+flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; flat varying vec4 vTwo; flat varying float vSwim; varying vec2 vRest; uniform float uCut;
 vec3 paleAt(vec3 c) {
   float light = dot(c, vec3(0.3, 0.59, 0.11)), skin = vGarb > 0.1 ? 0.0 : smoothstep(1.2, 1.55, c.r / max(c.g, 0.004)) * smoothstep(1.02, 1.25, c.g / max(c.b, 0.004)) * (1.0 - smoothstep(3.2, 5.0, c.r / max(c.g, 0.004)));
   vec3 dusty = mix(c, vec3(light) * vec3(1.05, 1.0, 0.88), 0.45) * 0.72, grey = pow(light, 0.95) * vec3(0.72, 0.8, 0.62);
@@ -174,7 +184,74 @@ vec3 dutyAt(vec2 at) {
   else if (vGarb > 9.5 && vGarb < 10.5) { float w = max(fwidth(at.x), 0.002); c = hill ? navy : mix(GOLD, navy, smoothstep(0.045 - w, 0.045 + w, abs(at.x - 0.25))); }
   return c * weave;
 }
+const vec3 HATS[${older.hats.length}] = vec3[${older.hats.length}](${inks(older.hats)}), STRAWS[${older.hats.length}] = vec3[${older.hats.length}](${inks(older.straws)}), LINEN = vec3(0.62, 0.58, 0.49), HORN = vec3(0.018, 0.014, 0.011), GILT = vec3(0.42, 0.27, 0.08);
+float knotsAt(vec2 at) { return 0.86 + 0.28 * fract(sin(dot(floor(at * vec2(260.0, 420.0)), vec2(12.98, 78.23))) * 43758.5); }
+/** Hats, wraps, gloves and boots of the 1890s, the same for everybody. */
+vec3 trimsAt(vec2 at) {
+  vec3 c = vDye; int own = int(clamp(vTwo.w + 0.5, 0.0, float(${older.hats.length} - 1)));
+  if (vGarb < 5.5) { float edge = min(at.y * 2.0, 1.0); c *= knotsAt(at * 0.6) * (0.86 + 0.14 * smoothstep(0.1, 0.5, abs(fract(at.x * 46.0 + at.y * 22.0) - 0.5))); if (uCut > 13.5) { c = mix(c * 0.55, c, smoothstep(0.045, 0.055, abs(edge - 0.13))); if (edge < 0.05) c *= 0.55 + 0.75 * step(0.5, fract(at.x * 120.0)); } return c; }
+  if (vGarb < 6.5) {
+    if (at.y < 0.46) { c = STRAWS[own] * (0.86 + 0.14 * sin(at.y * 900.0)); return at.y > 0.27 && at.y < 0.405 ? vTwo.rgb * 0.8 : c; }
+    c = HATS[own];
+    if (at.y < 0.70) return c * (at.y > 0.552 && at.y < 0.592 ? 0.35 : 1.0);
+    if (at.y < 0.90) return c * (0.7 + 0.3 * smoothstep(0.0, 0.5, abs(fract(at.x * (at.y < 0.755 ? 38.0 : 14.0)) - 0.5) * 2.0)) * (at.y < 0.755 ? 1.7 : 1.0);
+    return c * knotsAt(at) * (at.y > 0.95 ? 0.75 : 1.0 - 0.45 * seamAt(fract(at.x * 8.0) - 0.5, 0.012));
+  }
+  if (vGarb < 7.5) return c * 0.9;
+  if (vGarb < 8.5) return vec3(0.040, 0.024, 0.014);
+  return vec3(0.0085, 0.0070, 0.0062) * (0.7 + 0.6 * smoothstep(0.0, 0.03, at.y));
+}
+/** Coats, waistcoats and trousers. The coat falls open over the waistcoat, and that over the shirt; the last buttons close when it is cold. */
+vec3 suitAt(vec2 at) {
+  vec3 c = vDye; float x = (at.x - 0.5) * 1.05, side = abs(x), y = at.y * 2.0, e = max(fwidth(y), 0.001), weave = knotsAt(at);
+  bool work = uCut > 9.5 && uCut < 10.5, frock = uCut > 10.5 && uCut < 11.5, closed = uCut > 11.5; float back = step(0.25, abs(at.x - 0.5));
+  if (vGarb < 1.5) {
+    float foot = closed ? 1.375 : work ? 1.29 : frock ? 1.17 : 1.205, open = side - (closed ? 0.40 : work ? 0.42 : 0.31) * (y - foot) - 0.9 * max(0.0, y - 1.47);
+    if (back > 0.5) return c * weave * (1.0 - 0.35 * seamAt(abs(at.x - 0.5) - 0.5, 0.002) - (work ? 0.5 * seamAt(y - 1.06, 0.004) : 0.0)) * (work ? 0.7 : 1.0);
+    float lapel = open - 0.056 * smoothstep(foot, foot + 0.14, y), first = foot - 0.025, last = work ? 0.96 : frock ? 1.02 : closed ? 0.98 : 0.98, gap = closed ? 0.125 : work ? 0.062 : 0.095;
+    if (y < foot) c *= 1.0 - 0.5 * seamAt(x - (closed || frock ? 0.085 : 0.018), 0.0018);
+    if (y < first && y > last) { vec2 b = vec2(closed || frock ? side - 0.055 : x, mod(first - y, gap) - gap * 0.5); c = mix(HORN, c, smoothstep(0.0085, 0.0110, length(b))); }
+    if (!work) { float flap = max(abs(side - 0.112) - 0.062, abs(y - 0.93) - 0.024); c *= 1.0 - 0.45 * seamAt(flap, 0.0022); if (frock) c *= 1.0 - 0.4 * seamAt(y - 1.07, 0.0025); }
+    if (y > foot) {
+      if (!work) c *= 1.0 - 0.5 * max(seamAt(lapel, 0.0022), lapel < 0.0 && open > 0.012 ? seamAt(y - 1.425 + 0.55 * (side - 0.05), 0.002) : 0.0);
+      float shirt = side - 0.40 * (y - 1.33) - 0.6 * max(0.0, y - 1.47), knot = side - 0.017 - 0.05 * max(0.0, y - 1.45); vec3 vest = mix(c, vTwo.rgb, 0.10) * 0.72; vest = mix(HORN * 2.2, vest, smoothstep(0.0055, 0.0075, length(vec2(x, mod(y - 1.20, 0.05) - 0.025))));
+      vec3 white = LINEN * (1.0 - 0.3 * seamAt(y - 1.502, 0.002)), under = work ? mix(vTwo.rgb, white, smoothstep(-e, e, abs(y - 1.475) - 0.03)) : mix(vTwo.rgb * 0.8, white, max(smoothstep(-e, e, knot), smoothstep(-e, e, y - 1.512)));
+      if (!work && !closed) under = mix(under, vest, smoothstep(-e, e, shirt));
+      c = mix(under, c, smoothstep(-e, e, open));
+    }
+    return c * weave;
+  }
+  if (vGarb < 2.5) return work ? LINEN * mix(0.80, 0.94, smoothstep(0.1, 0.3, abs(fract(at.x * 26.0) - 0.5))) * (1.0 - 0.35 * seamAt(y - 0.93, 0.006)) : y > 0.972 && !closed ? LINEN : c * weave * (1.0 - 0.4 * seamAt(y - 0.90, 0.004));
+  if (vGarb > 9.5) return c * weave * (0.80 + 0.20 * smoothstep(0.06, 0.14, abs(fract(at.x * 22.0) - 0.5))) * mix(0.75, 1.0, smoothstep(0.0, 0.18, at.y));
+  return trimsAt(at);
+}
+/** Blouses, jackets and long skirts; some wear a white apron over them. */
+vec3 gownAt(vec2 at) {
+  vec3 c = vDye; float x = (at.x - 0.5) * 0.92, side = abs(x), y = at.y * 2.0, e = max(fwidth(y), 0.001), weave = 0.93 + 0.14 * fract(sin(dot(floor(at * vec2(300.0, 520.0)), vec2(12.98, 78.23))) * 43758.5); bool cold = uCut > 14.5; float front = 1.0 - step(0.25, abs(at.x - 0.5));
+  if (vGarb < 1.5) {
+    if (cold) {
+      if (front > 0.5) { c *= 1.0 - 0.5 * seamAt(x - 0.05, 0.002); if (y > 0.84 && y < 1.40) c = mix(HORN, c, smoothstep(0.0095, 0.0120, length(vec2(x - 0.025, mod(y - 0.84, 0.112) - 0.056)))); }
+      c *= 1.0 - 0.4 * max(seamAt(y - 0.735, 0.0025), seamAt(y - 0.765, 0.0025)); if (y > 1.445) c = vTwo.rgb * 0.35 * (0.8 + 0.5 * grainAt(at * vec2(220.0, 260.0)));
+      return c * weave;
+    }
+    float yoke = 1.375 - 0.05 * cos(at.x * 12.566);
+    if (y < yoke) c *= 1.0 - 0.22 * smoothstep(0.55, 0.95, abs(fract(side / 0.024) - 0.5) * 2.0) * front; c *= 1.0 - 0.4 * seamAt(y - yoke, 0.0022);
+    if (front > 0.5 && y > 1.13 && y < 1.485) c = mix(vTwo.rgb * 0.5, c, smoothstep(0.0045, 0.0062, length(vec2(x, mod(y - 1.13, 0.042) - 0.021))));
+    if (y > 1.488) { c = mix(c, vTwo.rgb, 0.75); if (length(vec2(x, y - 1.505)) < 0.011) c = GILT; }
+    return c * weave;
+  }
+  if (vGarb < 2.5) return (y > 0.958 && !cold ? LINEN : c * (1.0 - 0.4 * seamAt(y - 0.90, 0.004)) * (1.0 - 0.20 * smoothstep(0.45, 0.20, y) * (0.5 + 0.5 * sin(at.x * 62.8)))) * weave;
+  if (vGarb < 3.5) return abs(x) < 0.022 && abs(y - 1.0) < 0.02 ? GILT : HORN * 1.4;
+  if (vGarb < 4.5) {
+    c *= 0.84 + 0.16 * cos(at.x * 62.8); c *= 1.0 - 0.35 * max(seamAt(y - 0.16, 0.004), seamAt(y - 0.20, 0.004)); c = mix(vec3(0.07, 0.055, 0.04), c, 0.55 + 0.45 * smoothstep(0.07, 0.17, y));
+    if (!cold && vTwo.w > 5.5) { float hem = max(abs(at.x - 0.5) - 0.135, 0.30 - y); c = mix(LINEN * (0.88 + 0.12 * cos(at.x * 62.8)) * (1.0 - 0.25 * seamAt(y - 0.36, 0.004)), c, smoothstep(-0.003, 0.003, hem)); }
+    return c * weave;
+  }
+  return trimsAt(at);
+}
 vec3 clothAt(vec2 at) {
+  if (uCut > 13.5) return gownAt(at);
+  if (uCut > 8.5) return suitAt(at);
   if (uCut > 5.5) return dutyAt(at);
   if (uCut > 4.5) return dressAt(at);
   if (uCut > 3.5) return guardAt(at);
@@ -200,7 +277,7 @@ const SWIM = `if (vSwim > 0.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
   diffuseColor = vec4(mix(cheek * fold, vDye * (0.7 + 0.3 * fold), on1), 1.0);
 }`;
 export const clad = (s: { vertexShader: string; fragmentShader: string }, flat: boolean): void => {
-  s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${HIDDEN}`).replace("mat3(pose) * normal", "mat3(pose) * combed(normal)");
-  if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${CLOTH}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (uCut > 7.5) diffuseColor.rgb = hideOf(diffuseColor.rgb);\nelse if (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\nif (vIll > 0.0 && uCut < 7.5) diffuseColor.rgb = paleAt(diffuseColor.rgb);\n" + SWIM)
+  s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${OLDER}\n${HIDDEN}`).replace("mat3(pose) * normal", "mat3(pose) * combed(normal)");
+  if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${CLOTH}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (uCut > 7.5 && uCut < 8.5) diffuseColor.rgb = hideOf(diffuseColor.rgb);\nelse if (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\nif (vIll > 0.0 && (uCut < 7.5 || uCut > 8.5)) diffuseColor.rgb = paleAt(diffuseColor.rgb);\n" + SWIM)
     .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nif (vGarb > 0.1 && vGarb < 0.5) normal = normalize(vNormal);\nif (vGarb > 0.5) { float quilt = quiltAt(vMapUv); if (quilt >= 0.0) normal = normalize(normal + (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz * (fract(vMapUv.y * 2.0 / 0.068) - 0.5) * 0.9); }");
 };

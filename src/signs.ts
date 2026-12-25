@@ -3,7 +3,6 @@ import { CELL, patch } from "./core";
 import { type Board, hung, inkOn, lettered, type Tint, usual } from "./signboard";
 import { roomOf } from "./design/shops";
 import { bright as mayShine } from "./neon/quiet";
-import { past } from "./old/shader";
 import told from "./signs.json";
 
 export type Sign = [ax: number, ay: number, bx: number, by: number, base: number, top: number, name: string, sort: string];
@@ -14,9 +13,11 @@ type Spot = [x: number, y: number, z: number];
 type At = (x: number, y: number) => boolean;
 const NEAR = 190, LONG = 512, HIGH = 64, ACROSS = 4;
 const count = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + (c.codePointAt(0) ?? 0)) % 99991; return h; };
+/** The boards of the 1890s have hands of their own. */
+const OLD = "1890";
 export const toneOf = (name: string): number => count(name) % 97;
 export const styleOf = (sort: string, name: string) => {
-  const kind = sort.split("/").pop() ?? "", fits = told.filter((s) => s.for.some((w) => w && kind.includes(w)));
+  const kind = sort.split("/").pop() ?? "", fits = told.filter((s) => (kind.startsWith(OLD) ? s.for.includes(OLD) : s.for.some((w) => w && kind.includes(w))));
   return fits[count(name) % (fits.length || 1)] ?? told[told.length - 1];
 };
 const material = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.55 }), "sign", "attribute vec3 board; attribute vec3 ink; attribute vec3 cell; attribute float tube; varying float vTube; varying vec3 vBoard; varying vec3 vInk; varying vec3 vCell; varying float vDream;", "vBoard = board; vInk = ink; vCell = cell; vTube = tube; vDream = dreamAt(vec2(position.x, -position.z));", "varying float vTube; varying vec3 vBoard; varying vec3 vInk; varying vec3 vCell; varying float vDream; uniform sampler2D names;", {
@@ -96,10 +97,10 @@ const build = (list: Sign[], fronts: Fronts, boards: readonly Board[]) => {
   return m;
 };
 /** Hangs the names of a block when the player is near. A name on its board needs no second one; where no board is, it hangs across the pavement. */
-export const signs = (tile: Holder, x: number, y: number, covers: At, fronts: Fronts) => {
+export const signs = (tile: Holder, x: number, y: number, covers: At, fronts: Fronts, shown = true) => {
   if (!tile.signs?.length) return;
   const far = Math.hypot(Math.max(tile.i * CELL - x, 0, x - (tile.i + 1) * CELL), Math.max(tile.j * CELL - y, 0, y - (tile.j + 1) * CELL));
-  if (tile.sign) tile.sign.visible = !past();
-  if (!tile.sign && far < NEAR && !past()) { const list = tile.signs.filter(([ax, ay, bx, by]) => !covers((ax + bx) / 2, (ay + by) / 2)); const boards = fronts.boards(tile.i, tile.j); if (!list.length || !boards) return; tile.sign = build(list, fronts, boards); tile.group.add(tile.sign); }
+  if (tile.sign) tile.sign.visible = shown;
+  if (!tile.sign && far < NEAR && shown) { const list = tile.signs.filter(([ax, ay, bx, by]) => !covers((ax + bx) / 2, (ay + by) / 2)); const boards = fronts.boards(tile.i, tile.j); if (!list.length || !boards) return; tile.sign = build(list, fronts, boards); tile.group.add(tile.sign); }
   else if (tile.sign && far > NEAR + 40) { tile.group.remove(tile.sign); tile.sign.userData.done(); tile.sign = null; }
 };

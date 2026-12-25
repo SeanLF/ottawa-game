@@ -9,12 +9,13 @@ import { type DogAct, type Dogs, dogs } from "./people/dogs";
 import { bolt, type Loose } from "./people/bolt.ts";
 import { type Fear, frighten, type Nerves, posture } from "./people/fright";
 import { gaze, sight } from "./people/gaze";
-import { type Air, COLOURS, doing, HELD, kindFor, type Member, type Party, party, WET } from "./people/habits";
+import { type Air, COLOURS, dated, doing, HELD, kindFor, type Member, type Party, party, WET } from "./people/habits";
 import { type Prop, type Props, props } from "./people/props";
 import { headingTo } from "./people/steer";
 import { closed, passing, type Track, track, veer } from "./people/veer";
 import { alarm, type Shy as Alarm } from "./rides/alarm";
 import { aside as dodge, type Rush } from "./rides/aside";
+import { past } from "./past";
 import { drives, roadway, walks } from "./roads";
 import { skies } from "./skies";
 import { runaway } from "./street/runaway";
@@ -32,7 +33,7 @@ export interface PetOrder { act: DogAct; since?: number; back?: boolean; pace?: 
 export interface Dog { x: number; y: number; z: number; face: number; breed: number; own: number; size: number; act: "walk" | "run" | "stand" | "sniff"; from?: { x: number; y: number } }
 interface World extends Shore { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; lure?: (chance: () => number, x: number, y: number, stand: (far: number) => number, fit: (x: number, y: number) => boolean) => { x: number; y: number } | null }
 const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2, BOLT = 5, EACH = 4, FIRST = 8, NONE: readonly Near[] = [];
-const outside = (): Air => { const { hour, month } = town.get(), { snow, rain } = skies(); return { hour, chill: chillOf(month, snow), rain }; }, inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true });
+const outside = (): Air => { const { hour, month } = town.get(), { snow, rain } = skies(); return { hour, chill: chillOf(month, snow), rain, past: past() }; }, inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true, past: past() });
 /** A horse and its rider are modelled along the x axis, people along the other one. */
 const ALONG = Math.PI / 2;
 export const folk = async (scene: THREE.Scene, world: World, own?: number[][], dense = 1, air: () => Air = own ? inside : outside) => {
@@ -255,7 +256,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   };
   const pets = (): Dog[] => [...people.flatMap((p) => parts.get(p)?.dog ?? []), ...strays];
   /** People may come up close to him only when a place is filled for the first time: at the start, after a jump to another place, hour or season, and when a game begins. Later they come from afar. */
-  let filled = 0, since = uni.uT.value, was = { x: me.x, y: me.y, hour: town.get().hour, month: town.get().month }, dream = me.dream, gx = 0, gy = 0;
+  let filled = 0, since = uni.uT.value, was = { x: me.x, y: me.y, hour: town.get().hour, month: town.get().month }, dream = me.dream, era = past(), gx = 0, gy = 0;
   const afresh = (): void => { filled = 0; since = uni.uT.value; };
   const jumped = (): boolean => { const { hour, month } = town.get(), far = Math.hypot(me.x - was.x, me.y - was.y) > 40, late = Math.abs(hour - was.hour); was = { x: me.x, y: me.y, hour, month }; return far || (late > 0.1 && late < 23.9) || month !== was.month; };
   const goalAt: [number, number, number, number] = [0, 0, 0, 0];
@@ -265,6 +266,11 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const step = (dt: number) => {
     count();
     if (dream !== me.dream) { dream = me.dream; afresh(); looked = [1e9, 1e9]; }
+    if (era !== past()) {
+      era = past();
+      afresh();
+      if (era) for (let k = people.length - 1; k >= 0; k -= 1) { const part = parts.get(people[k]); if (part?.does.act === "jog") people.splice(k, 1); else if (part) { part.does = dated(part.does); part.shown = doing(part.does, part.does.carry, air().rain).act; part.plays = ""; } }
+    }
     if (jumped()) afresh();
     const usual = Math.round(Math.min((me.dream ? 210 : 130) * Math.min(1, share), total * (me.dream ? 1.8 : 1) * share)), want = me.lift > 90 || !layers().people ? 0 : Math.max(usual, rule?.least ?? 0);
     let left = people.length;

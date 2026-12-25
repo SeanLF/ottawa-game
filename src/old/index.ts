@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { CELL, HALF, me, patch } from "../core";
+import { CELL, HALF, me, patch, uni } from "../core";
 import { pool } from "../furniture/look";
 import { beside } from "../roads";
 import look from "./look.json";
@@ -20,6 +20,12 @@ const rail = patch(new THREE.MeshStandardMaterial({ color: 0x6d655c, roughness: 
 /** A wire is thinner than a pixel from ten metres on, so its line fades instead of growing. */
 const wire = patch(new THREE.LineBasicMaterial({ color: 0x100e0c, transparent: true, depthWrite: false }), "old-wire", "varying float vFar;", "vFar = distance(cameraPosition, position);", "varying float vFar;", { color_fragment: "diffuseColor.a = min(1.0, 13.0 / vFar);" });
 
+/** The light round a flame, a disc that faces him. From afar it keeps a size that can be seen. */
+const halo = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: uni.uNight, uT: uni.uT, hue: { value: new THREE.Color(look.lamps.colour) } },
+  vertexShader: `varying vec2 p; varying float weak; void main() { p = position.xy * 2.0; vec4 v = viewMatrix * instanceMatrix * vec4(0.0, ${(look.lamps.tall - 0.3).toFixed(2)}, 0.0, 1.0); weak = 1.0 - smoothstep(180.0, 380.0, -v.z); v.xy += position.xy * (${look.lamps.halo.toFixed(2)} + 0.012 * -v.z); v.z += 0.3; gl_Position = projectionMatrix * v; }`,
+  fragmentShader: "uniform float uNight; uniform vec3 hue; varying vec2 p; varying float weak; void main() { float r = max(0.0, 1.0 - length(p)); gl_FragColor = vec4((hue * r * r * 0.34 + vec3(1.0, 0.80, 0.52) * pow(r, 9.0) * 1.5) * uNight * weak, 1.0); }",
+});
 /** What stands on the streets of the old city: gas lamps, the poles, wires and rails of the electric tram. It is made block by block when he is there, and taken away when he leaves. */
 export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, height: (x: number, y: number) => number | null, { kinds, rows }: { kinds: readonly Kind[]; rows: Record<string, readonly Row[]> }, near: Kerbs) => {
   const group = new THREE.Group(), lampKinds = new Set(kinds.flatMap(({ name }, k) => (look.lamps.from.includes(name) ? [k] : []))), built = new Map<string, Built>(), stood = new WeakSet<Block>();
@@ -28,7 +34,9 @@ export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, heig
   const lamps = many(gasLamp(), MOST.lamps, "gas lamps"), tall = many(pole(true), MOST.poles, "wire poles"), short = many(pole(false), MOST.poles, "span poles"), glow = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), pool, MOST.lamps), hue = new THREE.Color(look.lamps.colour);
   glow.geometry.setAttribute("tone", new THREE.InstancedBufferAttribute(Float32Array.from({ length: MOST.lamps * 4 }, (_, k) => [hue.r, hue.g, hue.b, look.lamps.power][k % 4]), 4));
   Object.assign(glow, { name: "gas light", count: 0, frustumCulled: false, renderOrder: 12 });
-  group.add(glow);
+  const shine = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), halo, MOST.lamps);
+  Object.assign(shine, { name: "gas flames", count: 0, frustumCulled: false, renderOrder: 13, instanceMatrix: lamps.instanceMatrix });
+  group.add(glow, shine);
   group.visible = false;
   scene.add(group);
   /** Poles and wires whose span begins in this block. Null while the ground of the next one is not there yet. */
@@ -91,7 +99,7 @@ export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, heig
       for (const m of s.tall) if (a < MOST.poles) tall.setMatrixAt(a++, m);
       for (const m of s.short) if (b < MOST.poles) short.setMatrixAt(b++, m);
     }
-    glow.count = l;
+    glow.count = shine.count = l;
     for (const [mesh, n] of [[lamps, l], [tall, a], [short, b]] as const) { mesh.count = n; mesh.visible = n > 0; }
     for (const mesh of [lamps, glow, tall, short]) mesh.instanceMatrix.needsUpdate = true;
   };
@@ -102,14 +110,14 @@ export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, heig
     /** Every frame. Looks round only a few times a second and makes at most one block each time. */
     step: (now: number, night: number): void => {
       group.visible = past();
-      glow.visible = group.visible && night > 0.03 && glow.count > 0;
+      glow.visible = shine.visible = group.visible && night > 0.03 && glow.count > 0;
       if (now < due) return;
       due = now + PAUSE;
       if (!group.visible) { if (built.size) { for (const key of [...built.keys()]) drop(key); count(); } return; }
       let changed = false, best: { key: string; block: Block; far: number } | null = null;
       for (const [key, { block }] of built) if (blocks.get(key) !== block) { drop(key); changed = true; }
       for (const [key, block] of blocks) { const far = Math.hypot(block.i * CELL + HALF - me.x, block.j * CELL + HALF - me.y); if (far < REACH && !built.has(key) && (waits.get(key) ?? 0) < now && (!best || far < best.far)) best = { key, block, far }; }
-      if (best) { const made = raise(best.key, best.block); if (made) { waits.delete(best.key); built.set(best.key, made); for (const o of made.below) group.add(o); changed = true; } else waits.set(best.key, now + AGAIN); }
+      if (best) { const made = raise(best.key, best.block); due = now; if (made) { waits.delete(best.key); built.set(best.key, made); for (const o of made.below) group.add(o); changed = true; } else waits.set(best.key, now + AGAIN); }
       if (changed) count();
     },
   };

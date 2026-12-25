@@ -97,7 +97,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     return [...up.values()].some(({ over, sites }) => away(over, x, y) < 1 && sites.some((q) => q.rings[0].sides.some(({ a, b: e }) => { const dx = e[0] - a[0], dy = e[1] - a[1], l = dx * dx + dy * dy, t = ((x - a[0]) * dx + (y - a[1]) * dy) / l; return t > 0 && t < 1 && Math.abs((x - a[0]) * dy - (y - a[1]) * dx) / Math.sqrt(l) < 1; })));
   };
   /** Where the names of a block can stand on its houses, or null while that is not known yet. */
-  const boards = (i: number, j: number) => (blockAt(i, j)?.lots.length ? (up.get(`${i},${j}`)?.boards ?? null) : []);
+  const boards = (i: number, j: number) => { const b = blockAt(i, j), s = up.get(`${i},${j}`); return b?.lots.length ? (s?.block === b ? s.boards : null) : []; };
   const state = (i: number, j: number): State => {
     const key = `${i},${j}`, block = blockAt(i, j), s = up.get(key);
     return stateOf(block?.lots.length ?? 0, s && s.block === block && !late(s) ? { far: Math.hypot(Math.max(0, away(s.over, me.x, me.y)), me.lift), form: s.form } : null, broken);

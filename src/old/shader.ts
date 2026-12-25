@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import look from "./look.json";
 
-/** x: how much of the old city stands, 0 to 1. y: how thick the smoke of its chimneys lies in the air. */
+/** x: how much of the old city stands, 0 to 1. */
 export const uOld = { value: { x: 0, y: 0, z: 0, w: 0 } };
 /** Whether he is in the old city, for everything that is either there or not. */
 export { past } from "../past";
 export const install = (): void => {
   for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical, THREE.ShaderLib.lambert]) Object.assign(s.uniforms, { uOld });
-  THREE.ShaderChunk.common += "\nuniform vec4 uOld;";
+  THREE.ShaderChunk.common += "\nuniform vec4 uOld;\n/* An oil lamp or a gas flame behind a window, in place of the light of today. */ vec3 flameLit(vec3 c) { return mix(c, c * vec3(0.66, 0.44, 0.24), uOld.x * uNight); }";
 };
 const metres = (v: number): string => v.toFixed(2);
 /** Streets that carry no cars today but had a road then: how far a place lies from their kerb goes into `laneO`. */
@@ -44,6 +44,16 @@ vec3 oldPlanks(vec2 p, float lane, vec2 out1, vec2 grain, float px) {
 }`;
 /** Bends the normal by \`oldRise\`. Goes where the normal maps end. */
 export const RELIEF = "if (uOld.x > 0.004) { vec3 axO = -dFdx(vViewPosition), ayO = -dFdy(vViewPosition), r1O = cross(ayO, normal), r2O = cross(normal, axO); float dtO = dot(axO, r1O); vec3 bentO = abs(dtO) * normal - sign(dtO) * (dFdx(oldRise) * r1O + dFdy(oldRise) * r2O); if (dot(bentO, bentO) > 0.0) normal = normalize(mix(normal, normalize(bentO), uOld.x)); }";
+/** A road in winter before there were ploughs and salt: snow trodden hard, pairs of runner tracks, a brown path where the horses go. It asks for the struct Ice of src/slush.ts. */
+export const SLEIGHS = `
+Ice packedOn(vec2 at, float rim, float lane, float laned, float foot, float fine, float mid, float slow) {
+  float across = laned > 0.5 ? fract(lane) * 3.3 : rim, px = fwidth(at.x) + fwidth(at.y), wander = 0.62 * (noise2(at * 0.045) - 0.5) + 0.10 * (noise2(at * 0.31 + 9.0) - 0.5), runs = 0.0, hoofs = 0.0;
+  if (abs(rim) < 3.9 || laned > 0.5) for (int k = 0; k < 2; k++) { float way = across - 1.15 - 0.62 * float(k) + wander * (1.0 + 0.6 * float(k)), off = abs(abs(way) - 0.50), worn = 0.45 + 0.55 * noise2(at * 0.07 + 31.0 * float(k)); runs = max(runs, worn * (1.0 - smoothstep(0.022, 0.045 + px, off)) * min(1.0, 0.09 / max(px, 0.001))); hoofs = max(hoofs, worn * (1.0 - smoothstep(0.10, 0.36, abs(way)))); }
+  vec3 snow = mix(vec3(0.60, 0.63, 0.68), vec3(0.78, 0.81, 0.86), 0.5 * mid + 0.5 * slow) * (0.90 + 0.16 * fine), straw1 = vec3(0.37, 0.30, 0.215);
+  vec3 c = mix(snow, straw1, 0.42 * smoothstep(0.50, 0.82, noise2(at * 0.9 + 4.0)) * smoothstep(0.35, 0.75, slow) + 0.55 * hoofs * smoothstep(0.30, 0.75, noise2(at * 3.1))); c = mix(c, c * vec3(0.60, 0.65, 0.73), runs * 0.8);
+  c = mix(c, vec3(0.80, 0.83, 0.88) * (0.92 + 0.12 * fine), 1.0 - smoothstep(0.1, 0.9, rim + 0.5 * (mid - 0.5)));
+  return Ice(c, mix(0.82, 0.38, runs), foot, 0.0);
+}`;
 /** The ground of the old city in place of `real`, today's. It asks the words of src/city/look.ts and tells them where its roads and its grass are. */
 export const GROUND = `
 if (uOld.x > 0.004 && dr < 0.99) {
