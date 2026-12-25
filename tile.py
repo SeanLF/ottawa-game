@@ -2,7 +2,8 @@ import base64,json,math,os,time,numpy as np,cv2,shapely
 import soil
 from scipy.ndimage import gaussian_filter,median_filter,maximum_filter
 from land import *
-import bridges,water,shops,things,bushes,clear,roads,trains,yards,under
+import bridges,water,shops,things,bushes,clear,roads,trains,yards
+from under import taken
 f4=lambda a: base64.b64encode(np.asarray(a,"<f4").tobytes()).decode()
 from scipy.ndimage import distance_transform_edt
 def raster(polys,x0,y0,n,s,lines=()):
@@ -117,7 +118,7 @@ def build(i,j):
             else: t[5]=1
     MARKS=[(m["mx"],m["my"],m["r"]+5) for m in json.loads((HERE/"page/models/index.json").read_text())]; trees=[t for t in trees if t[5]==0 or not any((t[0]-x)**2+(t[1]-y)**2<r*r for x,y,r in MARKS)]; bush=[b for b in bush if not any((b[0]-x)**2+(b[1]-y)**2<r*r for x,y,r in MARKS)]
     trees=[t for t in water.standing(trees,i,j) if not rail[int(np.clip(t[1]-y0,0,n-1)),int(np.clip(t[0]-x0,0,n-1))]]
-    if trees: far=under.taken().query(shapely.points(np.array([t[:2] for t in trees])),predicate="dwithin",distance=1.5)[0]; bad=set(far.tolist()); trees=[t for k,t in enumerate(trees) if k not in bad]
+    if trees: far=taken().query(shapely.points(np.array([t[:2] for t in trees])),predicate="dwithin",distance=1.5)[0]; bad=set(far.tolist()); trees=[t for k,t in enumerate(trees) if k not in bad]
     walks=clear.paved(i,j,way,x0,y0); trees=roads.free(clear.trees(trees,walks,i,j,tight|wet,edge>-.9,x0,y0,g3),i,j); trees,pits=roads.footed(trees,i,j,roads.grain(i,j)); trees,isles=yards.rooted(trees,i,j,roads.grain(i,j)); drive=roads.coded(roads.sheet(i,j,1,holes=shapely.unary_union(isles) if isles else None)); ok,png3=cv2.imencode(".png",roads.coded(roads.sheet(i,j,2,holes=shapely.unary_union(pits) if pits else None),64)); bush=clear.scatter(bush,shapely.union(walks,roads.paving(i,j,0)[1]),i*CELL,j*CELL)
     if trees:
         for t,z in zip(trees,soil.drawn([t[:2] for t in trees])): t[2]=float(z)
@@ -143,7 +144,7 @@ def build(i,j):
             near3=[k for k in RT0.query(m0,predicate="dwithin",distance=.6)]
             if near3:
                 r=R0[max(near3,key=lambda k:abs((R0[k][2]-R0[k][0])*(bx-ax)+(R0[k][3]-R0[k][1])*(by-ay)))]; signs.append([ax,ay,bx,by,round(float(r[6]),2),round(float(r[5]-r[7]),2),name,sort1])
-    shrubs,bed,loose=bushes.sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,walks,g3,M,rail,roads.paving(i,j),under.taken()); bed=bed|raster(pits+isles,x0,y0,n,1) if pits+isles else bed; ok,png2=cv2.imencode(".png",np.dstack([bushes.rim(sdf(loose|bank))[c2,c2],bushes.rim(sdf(turf|bed))[c2,c2],drive]))
+    shrubs,bed,loose=bushes.sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,walks,g3,M,rail,roads.paving(i,j),taken()); bed=bed|raster(pits+isles,x0,y0,n,1) if pits+isles else bed; ok,png2=cv2.imencode(".png",np.dstack([bushes.rim(sdf(loose|bank))[c2,c2],bushes.rim(sdf(turf|bed))[c2,c2],drive]))
     out=json.dumps({"pond":f4(pool),"pondIndex":f4(poolat),"shore":f4(shore),"locks":doors,"lane":f4(water.lane(cell)),"levels":f4(lv3) if lv3 is not None else "","signs":signs,"grain":roads.grain(i,j),"pave":"data:image/png;base64,"+base64.b64encode(png3).decode(),"marks":base64.b64encode(roads.marks(i,j)).decode(),"i":i,"j":j,"walls":f4(walls),"feet":f4(feet),"low":f4(low),"roofs":f4(roofs),"own":own,"trees":f4(trees),"sort":f4(sort),"links":f4(links),"scatter":bushes.scatter(bush,i*CELL,j*CELL),"shrubs":water.gaps(shrubs,i,j),"things":f4(stuff),"paths":f4(paths),"ground":f4(gz),"n":gz.shape[0],"mask":"data:image/png;base64,"+base64.b64encode(png).decode(),"drive":"data:image/png;base64,"+base64.b64encode(png2).decode(),"solid":base64.b64encode(np.packbits(tight[c,c])).decode(),"tops":base64.b64encode(np.where(tight,np.clip(maximum_filter(H,3),3,250),0)[c,c].astype(np.uint8)).decode(),"ms":round((time.time()-t0)*1000)}).encode(); k=HERE/f"cache/tmp_{os.getpid()}_{i}_{j}"; k.write_bytes(out); os.replace(k,f); return out
 def air(i,j):
     f=HERE/f"cache/a_{i}_{j}.jpg"
