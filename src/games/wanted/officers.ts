@@ -76,7 +76,7 @@ export const officers = async (stage: Stage, rules: Chase, comes: readonly Force
       if (b.rides) { const { act, pace } = gait(b.far, b.sees, rules); return { ...mounted(act), pace, to: ahead(), keep: true }; }
       return b.does === "runs" ? { act: "jog", pace: rules.runs, to: ahead(), keep: true } : { act: "walk", pace: rules.walks, to: ahead(), keep: true };
     },
-    all: () => [...on.keys()],
+    is: (p: Person): boolean => on.has(p) || home.has(p) || crowd.nameOf(p).endsWith(SUIT),
     /** Whoever just lost his ride. */
     shout: (p: Person): void => sound.shout(heard(p), crowd.nameOf(p).startsWith("Female")),
     /** They let him go. */

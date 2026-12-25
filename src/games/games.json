@@ -17,6 +17,7 @@
       "ride": { "leaves": 1, "says": "Took a {ride}" },
       "bump": { "leaves": 1, "says": "Bumped into people" },
       "crowd": { "leaves": 1, "says": "Rode through a crowd" },
+      "bang": { "leaves": 1, "says": "Fired a gun" },
       "shot": { "leaves": 2, "says": "Shot somebody" }
     }
   }

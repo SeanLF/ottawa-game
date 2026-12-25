@@ -11,6 +11,8 @@ import { type Mount, taken } from "../../player/taken.ts";
 import type { Parked, Ride } from "../../traffic";
 import { world } from "../../world";
 import { quietAt } from "../quiet";
+import { register } from "../register.ts";
+import { armed } from "./armed.ts";
 import { patience } from "./chase.ts";
 import { dims, type End, ended, release, says } from "./end.ts";
 import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
@@ -19,14 +21,17 @@ import { changes, KINDS, waiting } from "./stands.ts";
 import { landing, meant, rides, upset } from "./taking.ts";
 
 type Prize = { x: number; y: number; ride: Ride; stands?: undefined } | { x: number; y: number; stands: Parked; ride?: undefined };
-const amount = z.number().positive(), numbers = z.strictObject({ most: amount.int(), falls: amount, tells: amount, far: amount, close: amount, touch: amount, brisk: amount, bumps: amount.int(), within: amount, passes: amount, crowd: amount.int(), swift: amount, eyes: amount, walks: amount, runs: amount, holds: amount, grips: amount, escapes: amount, arrives: amount, trots: amount, gallops: amount, leans: amount }), deed = z.strictObject({ leaves: amount.int(), says: z.string() }), deeds = z.strictObject({ ride: deed, bump: deed, crowd: deed, shot: deed });
+const amount = z.number().positive(), numbers = z.strictObject({ most: amount.int(), falls: amount, tells: amount, far: amount, close: amount, touch: amount, brisk: amount, bumps: amount.int(), within: amount, passes: amount, crowd: amount.int(), swift: amount, eyes: amount, walks: amount, runs: amount, holds: amount, grips: amount, escapes: amount, arrives: amount, trots: amount, gallops: amount, leans: amount }), deed = z.strictObject({ leaves: amount.int(), says: z.string() }), deeds = z.strictObject({ ride: deed, bump: deed, crowd: deed, bang: deed, shot: deed });
 const HELLO = 9, FRESH = 7, FAR = 140, CLEAR = 1.6, TELLS = 1.2, SETTLED = 0.6, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4;
+const { rounds, every, reloads, holds, helps, reaches } = z.record(z.string(), z.number()).parse(register.zombies.numbers), PISTOL = { rounds, every, reloads, holds, helps, reaches };
 export const start: Module["start"] = async (stage, row) => {
   const rules = numbers.parse(row.numbers), gives = deeds.parse(row.gives), crowd = stage.crowd(), robbed = new Map<Person, number>(), begun = uni.uT.value, chase = await officers(stage, rules, row.comes ?? [{ foot: 1, horse: 0 }]);
   let law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), told = "", end: End = null, rose = -99, known = 0;
   const seen = (): boolean => witnessed(crowd.people.filter((p) => !crowd.child(p)), me, rules);
   const locked = new Map<string, Parked>(), gone = new Set<string>();
   let stocked = -99, near: Prize | null = null, said = 0, stopped = false, last = stage.pose();
+  /** Everybody hears a shot; the first one is a leaf, and whoever hits somebody gets more at once. */
+  const gun = armed(stage, PISTOL, chase.is, (what) => { if (what === "shot" || !law.leaves) law = did(law, gives[what], true, uni.uT.value, rules); });
   const mountOf = (p: Prize): Mount => { const { model } = p.ride ?? p.stands; return { ride: rides.takes[model].ride as Vehicle, model, paint: p.ride ? `#${p.ride.paint.getHexString()}` : p.stands.paint }; };
   const nameOf = (p: Prize): string => `Take the ${rides.takes[(p.ride ?? p.stands).model].says}`;
   const offers = (): Prize[] => {
@@ -86,6 +91,8 @@ export const start: Module["start"] = async (stage, row) => {
   const of = (p: Person): Order | null => {
     const beat = chase.order(p);
     if (beat) return beat;
+    const scared = gun.order(p);
+    if (scared) return scared;
     const since = robbed.get(p), t = uni.uT.value, now = since === undefined ? null : upset(rides.robbed, since, t);
     if (!now) { if (since !== undefined) robbed.delete(p); return null; }
     const dx = me.x - p.x, dy = me.y - p.y;
@@ -97,6 +104,7 @@ export const start: Module["start"] = async (stage, row) => {
     const own = taken.now;
     if (end?.kind === "caught" && own) end = { ...end, ride: rides.takes[own.model]?.says ?? "ride" };
     if (own) { leave(); world.set({ ride: "walk" }); }
+    gun.calm();
   };
   const freed = (): void => {
     const to = release(crowd.people.filter((p) => !crowd.child(p) && quietAt(p.x, p.y) === null), me, FAR, stage.free);
@@ -124,8 +132,8 @@ export const start: Module["start"] = async (stage, row) => {
     if (end?.kind === "caught" && was !== "caught") caught();
     if (end?.kind === "free" && was === "caught") freed();
     lights.ring = hidden && law.leaves && t - law.hidden > SETTLED ? ahead(law, t, rules) : 0;
-    const leaves = { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: reason(law, t, rules) }, line = says(end, { leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) || (t - begun < HELLO ? "Walk up to somebody on a bike and take it: {take}" : ""), turns = arrows.map((a) => Math.round(a * 20) / 20), dark = dims(end, t), now = JSON.stringify([leaves, line, dark, turns]);
-    if (now !== told) { told = now; stage.board({ leaves, arrows: turns, counts: [], sight: "off", hits: 0, hurts: 0, line, again: false, dims: dark }); }
+    const leaves = { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: reason(law, t, rules) }, line = says(end, { leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) || (t - begun < HELLO ? "Walk up to somebody on a bike and take it: {take}" : ""), turns = arrows.map((a) => Math.round(a * 20) / 20), dark = dims(end, t), pistol = gun.state(), sight = pistol?.up ? (pistol.aim > 0.5 ? "aim" : "hip") : "off", hits = pistol?.hits ?? 0, now = JSON.stringify([leaves, line, dark, turns, sight, hits]);
+    if (now !== told) { told = now; stage.board({ leaves, arrows: turns, counts: [], sight, hits, hurts: 0, line, again: false, dims: dark }); }
   };
   return {
     step: (dt, ready) => {
@@ -133,6 +141,7 @@ export const start: Module["start"] = async (stage, row) => {
       if (own && world.get().ride !== own.ride) leave();
       last = pose;
       stock();
+      gun.step(dt, ready && stage.player() !== null && pose.ride === null && quietAt(me.x, me.y) === null && end?.kind !== "caught");
       const quiet = quietAt(me.x, me.y) !== null;
       minds(dt, stage.player() !== null, quiet, pose.speed, pose.ride !== null);
       const you = ready && !quiet && end?.kind !== "caught" ? stage.player() : null, found = you ? meant({ x: me.x, y: me.y, look: me.look }, offers(), rides.reach, near) : null, was = near;
@@ -147,6 +156,7 @@ export const start: Module["start"] = async (stage, row) => {
       crowd.rule(null);
       stage.board(null);
       chase.stop();
+      gun.stop();
       lights.ring = 0;
       input.on("take", () => false);
       hush();

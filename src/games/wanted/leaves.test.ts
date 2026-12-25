@@ -45,3 +45,4 @@ test("the same person twice is one person; three of them in time are enough", ()
   assert.ok(tally(now, ["c"], 5, rule).full);
   assert.ok(!tally(now, ["c"], 30, rule).full);
 });
+test("a bang alone is a leaf, a hit is worth more than a bang and a ride", () => assert.ok(gives.bang.leaves >= 1 && gives.shot.leaves > gives.bang.leaves));
