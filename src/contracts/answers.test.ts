@@ -35,3 +35,8 @@ test("furniture of an unknown kind, in the wrong block or on a lost pole is refu
   assert.deepEqual(faults(path, { ...good, rows: { "0,0": [[3, 5, 5, 1, 77]] } }), ["1 things are of a kind that does not exist"]);
   assert.deepEqual(faults(path, { ...good, signals: { ...good.signals, poles: [[1, 2, 0]] } }), ["1 lamps hang on a pole that does not exist"]);
 });
+test("a fence that leaves its block, or of an unknown kind, is refused", () => {
+  const path = "/models/kit/fences-1.json", names = ["fence_low"];
+  assert.deepEqual(faults(path, { names, rows: { "0,-1": [[0, 100, 7, 12000, 40, 800, 0]] } }), []);
+  for (const bad of [[0, 100, 7, 12000, 40, 900, 0], [1, 100, 7, 12000, 40, 800, 0], [0, 100, 7, 12000, 40]]) assert.equal(faults(path, { names, rows: { "0,-1": [bad] } })?.length, 1);
+});

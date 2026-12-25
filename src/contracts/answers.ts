@@ -7,6 +7,7 @@ import type { Face } from "../faces";
 import type { Index } from "../far/files";
 import type { Entry, Index as Pieces } from "../far/pieces";
 import type { Frame } from "../frame";
+import type { Fences } from "../furniture/fences";
 import type { Stock } from "../furniture/stock";
 import type { Piece } from "../inside/furnish";
 import type { Plan } from "../inside/plan";
@@ -107,6 +108,11 @@ const furniture: z.ZodType<Stock> = z.looseObject({
   if (unknown) say.addIssue({ code: "custom", message: `${unknown} things are of a kind that does not exist` });
   if (away) say.addIssue({ code: "custom", message: `${away} things are listed in the wrong block` });
 });
+const fences: z.ZodType<Fences> = z.looseObject({ names: z.array(text).min(1), rows: z.record(z.string().regex(/^-?\d+,-?\d+$/), z.array(z.tuple([z.int().min(0), z.int().min(20).max(450), z.int().min(0)], z.int()).refine((l) => l.length >= 7 && l.length % 2 === 1, "not a shape, a height, a seed and then two or more points"))) }).superRefine((f, say) => {
+  const all = Object.values(f.rows).flat(), unknown = all.filter(([k]) => k >= f.names.length).length, away = all.filter((l) => { let x = 0, y = 0; for (let k = 3; k < l.length; k += 2) { x += l[k]; y += l[k + 1]; if (Math.min(x, y) < 0 || Math.max(x, y) > 12800) return true; } return false; }).length;
+  if (unknown) say.addIssue({ code: "custom", message: `${unknown} fences are of a kind that does not exist` });
+  if (away) say.addIssue({ code: "custom", message: `${away} fences leave their block` });
+});
 const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/tile\/-?\d+\/-?\d+$/, tile],
   [/^\/drives$/, drives],
@@ -130,6 +136,7 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/models\/shop\/index\.json$/, z.array(z.looseObject({ id: text, file: text, size: z.tuple([number, number, number]), against: z.enum(["wall", "middle", "front"]), for: z.array(text) })) satisfies z.ZodType<Piece[]>],
   [/^\/models\/finds-names-\d+\.json$/, z.array(z.union([z.tuple([text, z.string(), z.enum(KINDS), number, number, number]), z.tuple([text, z.string(), z.literal("street"), number, number, number, z.array(z.array(number).min(4).refine((l) => l.length % 2 === 0, "half a point"))])]))],
   [/^\/models\/kit\/furniture(-\d+)?\.json$/, furniture],
+  [/^\/models\/kit\/fences-\d+\.json$/, fences],
   [/^\/models\/addresses\.json$/, z.array(z.tuple([text, z.array(z.union([text, number])).refine((l) => l.length % 3 === 0, "not number, x and y")]))],
 ];
 export const faults = (path: string, answer: unknown): string[] | null => {

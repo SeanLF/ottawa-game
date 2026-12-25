@@ -4,11 +4,12 @@ import { drives } from "../roads";
 import type { Post } from "../room";
 import { world } from "../world";
 import { covers } from "./covers";
-import { grouped, type Part, POOL, type Stand } from "./parts";
+import { barrier, panels, run } from "./fences";
+import { ALWAYS, grouped, type Part, POOL, type Stand } from "./parts";
 import { inMonth, standing } from "./pieces";
 import { signalParts, signalStands } from "./signals";
 import { type Group, stage } from "./stage";
-import { stock } from "./stock";
+import { lines, stock } from "./stock";
 
 interface Block { i: number; j: number; posts: (Post & { dream: boolean; live?: () => boolean })[]; pools?: Float32Array; things?: Float32Array }
 const MOVED = 5, WIDEST = 1500, DUG: Record<string, number> = { hydrant: 4, stop: 7, shelter: 7 };
@@ -20,8 +21,8 @@ const there = ({ city, months }: Pick<Group, "city" | "months">, x: number, y: n
 };
 const cell = (x: number, y: number) => name(Math.floor(x / CELL), Math.floor(y / CELL));
 export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, height: (x: number, y: number) => number | null) => {
-  const [{ data, shapes }] = await Promise.all([stock(), drives()]), { kinds = [], rows = {} } = data, set = stage(scene, shapes), lids = covers(scene, data.covers ?? {}, height), here = new Map<string, { parts: Part[]; stands: Stand[] }>(), up = new Map<Block, Group[]>();
-  const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, rows[key] ?? []); here.set(key, made); return made; };
+  const [{ data, shapes }, fences] = await Promise.all([stock(), lines().catch(() => null), drives()]), wall = barrier(), drawn = fences?.names.every((n) => shapes.has(n)) ?? false, { kinds = [], rows = {} } = data, set = stage(scene, shapes), lids = covers(scene, data.covers ?? {}, height), here = new Map<string, { parts: Part[]; stands: Stand[] }>(), up = new Map<Block, Group[]>();
+  const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, rows[key] ?? []), [i, j] = key.split(",").map(Number); here.set(key, made); for (const l of (drawn && fences?.rows[key]) || []) { made.parts.push(...panels(l, i, j, fences?.names ?? [])); wall.add(run(l, i, j)); } return made; };
   for (const p of signalParts(data.signals)) at(cell(...(p.foot ?? [p.x, p.y]))).parts.push(p);
   for (const s of signalStands(data.signals)) at(cell(s.x, s.y)).stands.push(s);
   let last = { x: 1e9, y: 1e9, lift: 0, wave: 0, month: 0, night: false }, stale = true, shown = 0;
@@ -44,5 +45,6 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
     stale = false;
     shown = set.show([...up.values()].flat(), me.x, me.y, me.lift, night, there);
   };
-  return { step, shown: () => shown, beds: set.beds, lids: lids.mesh };
+  const posts = (x: number, y: number, room: number) => (there({ city: 1, months: ALWAYS }, x, y) ? wall.posts(x, y, room) : []);
+  return { step, posts, shown: () => shown, beds: set.beds, lids: lids.mesh };
 };

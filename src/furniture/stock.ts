@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Cover } from "./covers";
+import type { Fences } from "./fences";
 
 export type Level = "near" | "far" | "speck";
 export type Shape = Record<"near" | "far", THREE.BufferGeometry> & { speck?: THREE.BufferGeometry };
@@ -10,8 +11,9 @@ export type Piece = [shape: string, out?: number, side?: number, up?: number, tu
 export interface Kind { name: string; city: 0 | 1 | 2; see: number; near: number; looks: { share?: number; parts: Piece[] }[]; tints?: (string | string[])[]; wear?: [number, number]; size?: [number, number]; solid: [out: number, side: number, r: number][]; months?: [from: number, to: number]; rest?: number; glow?: [out: number, reach: number, power: number, colour: string] }
 export type Row = [kind: number, x: number, y: number, face: number, seed: number, high?: number | null, size?: number, ...words: string[]];
 export interface Stock { pack: string; signals: Signals; kinds?: Kind[]; rows?: Record<string, Row[]>; covers?: Record<string, Cover[]> }
-const HOME = "/models/kit/", NOW = "furniture-4.json", BEFORE = "furniture-3.json";
+const HOME = "/models/kit/", NOW = "furniture-5.json", BEFORE = "furniture-4.json";
 const listed = async (): Promise<Stock> => { for (const name of [NOW, BEFORE]) { const r = await fetch(HOME + name); if (r.ok) return r.json() as Promise<Stock>; } throw new Error("the list of furniture is missing"); };
+export const lines = async (): Promise<Fences | null> => { const r = await fetch(`${HOME}fences-1.json`); return r.ok ? r.json() as Promise<Fences> : null; };
 const SIZES = { position: 3, normal: 3, uv: 2, color: 4 } as const;
 const plain = (from: THREE.BufferGeometry, at: THREE.Matrix4): THREE.BufferGeometry => {
   const g = new THREE.BufferGeometry();
