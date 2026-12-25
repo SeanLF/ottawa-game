@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { keep, type Pace } from "../transit/pace.ts";
-import { eases, hailed } from "./hail.ts";
+import { eases, hailed, NODS } from "./hail.ts";
 
 const car = { x: 0, y: 0, z: 70, dx: 1, dy: 0, front: 4, rear: -4 }, him = (x: number, y: number, look: number) => ({ x, y, z: 70.2, look });
 test("a car stops for somebody who stands beside its way and looks at it", () => {
@@ -9,6 +9,10 @@ test("a car stops for somebody who stands beside its way and looks at it", () =>
   assert.equal(hailed(him(0, -8, Math.PI / 2), car, -2.6, 14), 2.6);
   assert.equal(hailed(him(0, 8, -Math.PI / 2), car, 0, 14), 0);
   assert.equal(hailed(him(4, -3, Math.atan2(3, -7)), car, 0, 14, undefined, 0.95), 4);
+});
+test("a driver who has seen him stops although he looks on down the street, but not when he turns his back", () => {
+  assert.deepEqual([undefined, NODS].map((sees) => hailed(him(3, -13, Math.PI), car, 0, 14, undefined, sees)), [null, 3]);
+  assert.equal(hailed(him(3, -13, -Math.PI / 2), car, 0, 14, undefined, NODS), null);
 });
 test("it goes on when he looks away, stands on the rails, too far off, behind it, on the side without doors or is busy", () => {
   assert.deepEqual([him(30, -8, 0), him(20, 0, Math.PI), him(30, -20, 2.5), him(-9, -5, 0.5), him(70, -5, Math.PI), null].map((h) => hailed(h, car, 0, 14)), [null, null, null, null, null, null]);

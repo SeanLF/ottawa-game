@@ -8,7 +8,7 @@ import type { Section } from "./coach";
 import { seatsOf, taken } from "./seats.ts";
 
 const section: Section = { id: "citybus", front: 2.6, rear: -9.65, axles: [0, -6.55], doors: [1.42, -4.2], room: [2.1, -9.2] };
-const bus = (load: number, more: Partial<Carrier> = {}): Carrier & { car: Car } => { const car: Car = { x: 100, y: 50, z: 70, dx: 0, dy: 1, rise: 0, v: 0 }; return { car, id: car, goes: () => true, part: () => car, tells: (on) => { on.open = true; on.next = "Next stop: Bank"; }, parts: [{ section, nose: true }], side: -1, road: 0, seed: 0.37, load, ...more }; };
+const bus = (load: number, more: Partial<Carrier> = {}): Carrier & { car: Car } => { const car: Car = { x: 100, y: 50, z: 70, dx: 0, dy: 1, rise: 0, v: 0 }; return { car, id: car, what: "bus", goes: () => true, part: () => car, tells: (on) => { on.open = true; on.next = "Next stop: Bank"; }, parts: [{ section, nose: true }], side: -1, road: 0, seed: 0.37, load, ...more }; };
 test("beside an open door he is offered a free seat at a window, beside the bus he is offered none", () => {
   const b = bus(0.5), seat = seatOn(b, 102, 51.4);
   assert.ok(seat?.on && !seat.on.stands);

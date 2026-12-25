@@ -49,7 +49,7 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
     const { trip, path, seed, load } = t, stops = trip.stops, last = stops.length - 1, car: Car = { x: 0, y: 0, z: 0, dx: 1, dy: 0, rise: 0, v: 0 };
     const sideOf = (): 1 | -1 => (raw.edges[stops[t.now.stop]] < 0 ? 1 : -1);
     const one: Carrier = {
-      id: t, seed, load, side: sideOf(), road: STAGE, parts: places(path, t.now.s).flatMap(({ id }) => models.get(id) ?? []),
+      id: t, what: "train", seed, load, side: sideOf(), road: STAGE, parts: places(path, t.now.s).flatMap(({ id }) => models.get(id) ?? []),
       goes: (dt) => { const now = clockIn(dt); if (!runs || fleet.get(trip) !== t || Math.abs(now - clock) > 5 || now > trip.to - 1) return false; if (!t.moved) { moves(t, now, dt); t.moved = true; } if (t.now.stop >= 0) one.side = sideOf(); places(path, t.now.s, HIS); return true; },
       part: (k) => { const f = (HIS.length ? HIS : places(path, t.now.s, HIS))[k]; car.x = f.x; car.y = f.y; car.z = f.z; car.dx = f.dx; car.dy = f.dy; car.rise = f.rise; car.v = t.now.v; return car; },
       tells: (on) => {

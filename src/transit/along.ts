@@ -6,6 +6,7 @@ import { FLOOR, seatsOf, windowSeat } from "./seats.ts";
 /** A bus or a train, as somebody who rides along needs it. */
 export interface Carrier {
   id: object;
+  what: "bus" | "train";
   /** Brings it to where it is in this frame. It says no when it runs no more. */ goes: (dt: number) => boolean;
   /** One of its parts, as it stands now. */ part: (k: number) => Car;
   /** Writes down whether its doors are open, and its stops. */ tells: (on: Aboard) => void;
@@ -52,7 +53,7 @@ export const seatOn = (c: Carrier, x: number, y: number): Seat | null => {
     his.id = c.id; his.part = by.k; his.kept = kept; his.live = true;
     placed(seat, on, c.part(by.k), berth, dt);
     c.tells(on);
-  }, gone: false, says: "Ride along", stands: kept < 0, step: { x: 0, y: 0 }, mid: { x: 0, y: 0 }, side: c.side, floor: 0, road: 0, dx: 1, dy: 0, v: 0, open: true, holds: c.holds };
+  }, gone: false, says: "Ride along", what: c.what, stands: kept < 0, step: { x: 0, y: 0 }, mid: { x: 0, y: 0 }, side: c.side, floor: 0, road: 0, dx: 1, dy: 0, v: 0, open: true, holds: c.holds };
   placed(seat, on, c.part(by.k), berth, Infinity);
   c.tells(on);
   return seat;

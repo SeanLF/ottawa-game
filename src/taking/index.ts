@@ -33,7 +33,7 @@ import { heft, share, weightOf } from "../weight.ts";
 import { type Body, type Build, leapt, ram, under, wears, WRECK } from "./ram.ts";
 import { loan } from "../placed/loan";
 import { changes, fits, KINDS, type Stand, waiting } from "./stands.ts";
-import { beside, faces, headway, landing, meant, rides, type Spot, upset } from "./taking.ts";
+import { beside, headway, landing, meant, rides, type Spot, upset } from "./taking.ts";
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
@@ -47,7 +47,7 @@ const ACCIDENTS = new Set(["ran", "crash", "bump", "crowd"]), ROOMS = new Set(["
 /** Whatever somebody rides or has left standing near him, he can take, and leave anywhere again. */
 export const taking = (site: Site) => {
   const robbed = new Map<Person, number>(), locked = new Map<string, Parked>(), gone = new Set<string>(), left: Parked[] = [], sound = whistle();
-  let stocked = -99, near: Prize | null = null, /** What he was offered a moment ago, and when he took the last ride. */ lately: { prize: Prize; t: number } | null = null, began = -99, said = 0, aboard: string | null = null, last = site.pose(), ruled: Folk | null = null, gun: ReturnType<typeof armed> | null = null, told = "null", drawn = -99;
+  let stocked = -99, near: Prize | null = null, /** What he was offered a moment ago, and when he took the last ride. */ lately: { prize: Prize; t: number } | null = null, began = -99, /** What the other key said last. */ added: string | null = null, said = 0, aboard: string | null = null, last = site.pose(), ruled: Folk | null = null, gun: ReturnType<typeof armed> | null = null, told = "null", drawn = -99;
   const suffered = new WeakMap<Parked, number>(), wrecks = new Map<Parked, number>(), place = new THREE.Matrix4(), turned = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot3 = new THREE.Vector3();
   const engine = hum();
   let tyres: ReturnType<typeof skid> | null = null, smoke: ReturnType<typeof plume> | null = null, rode = site.pose().ride;
@@ -321,7 +321,7 @@ export const taking = (site: Site) => {
       if (!plane && aboard && !offered.ride) hush();
       const other = plane !== aboard;
       aboard = plane;
-      offered.prize = near ? faces(eye, near) : -2;
+      offered.prize = near !== null;
       if (near) lately = { prize: near, t: uni.uT.value };
       const cab = near?.ride, place = cab?.team && !pose.ride && !empty(near as Prize) ? rides.takes[cab.model].seat : undefined;
       offered.fare = cab && place && (place.x === 0 || (cab.team?.sits.length ?? 0) < 2) ? () => fare(cab, place, me, () => site.street()?.rides.includes(cab) === true && cab.team?.gone === false && cab.team.sits.length > 0) : null;
@@ -330,7 +330,11 @@ export const taking = (site: Site) => {
       if (wagon && ready) { if ((uni.uT.value - began < REMINDS || Math.abs(pose.ahead) < STANDS) && uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: "Get off", action: by() }, SHOW); } return; }
       if (plane) { if (other || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: plane, action: by() }, SHOW); } return; }
       if (!near) { if (was) hush(); said = 0; return; }
-      if (near !== was || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: hint(near, pose.ride !== null), action: by(), ...(offered.fare && { other: { says: "Ride along", action: "board" } }) }, SHOW); }
+      const more = offered.second ?? (offered.fare ? "Ride along" : null);
+      if (near !== was || more !== added || uni.uT.value - said > TELLS) {
+        added = more;
+        said = uni.uT.value; note({ symbol: "", says: hint(near, pose.ride !== null), action: by(), ...(more && { other: { says: more, action: "board" } }) }, SHOW);
+      }
     },
   };
 };
