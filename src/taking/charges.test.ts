@@ -43,3 +43,7 @@ test("in the 1890s the same bill is in the dollars of that time", () => {
   assert.equal(values(true).length, values(false).length);
   assert.notDeepEqual(values(true), values(false));
 });
+test("every line of the receipt stands there in both languages", () => {
+  const all = (Object.keys(gives) as (keyof typeof gives)[]).reduce(charged, charged(BLANK, "ran"));
+  assert.ok(bill(all, gives, again, insurance, true).filter((r) => !r.aside).every((r) => r.dit));
+});
