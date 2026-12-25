@@ -1,6 +1,7 @@
 import { type Control, controlSets, type PadButton, padButtons, type PadKey, type PadStick, padSticks, type Remapping, remapping, resolve } from "./controls/resolve.ts";
 import { padOf } from "./controls/family.ts";
 import raw from "./controls/sets.json" with { type: "json" };
+import games from "./games/games.json" with { type: "json" };
 
 export type { Control, PadKey };
 export const mouse = [
@@ -15,7 +16,7 @@ export const touch: typeof mouse = [
   { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom the map", how: "Pinch on the map" },
 ];
 
-const LONG = 250, WAKE = 6, ROOM = "base", LAYERS = ["photo", "map", "find", "tell", "world", "sheet", "menu"], FIELDS = ["search", "tell"];
+const LONG = 250, WAKE = 6, ROOM = "base", LAYERS = ["photo", "map", "find", "tell", "world", "sheet", "menu", ...Object.keys(games), "over"], FIELDS = ["search", "tell"];
 const sets = controlSets.parse(raw), known = new Set(Object.values(sets).flatMap((s) => s.controls.map((c) => c.action)));
 const own = (): Remapping => {
   try {
@@ -67,14 +68,18 @@ const stick = (action: string): Pair => {
   }
   return [clip(sum.x), clip(sum.y)];
 };
+const hold = (action: string) => { const c = active.find((one) => one.action === action); return Math.max(0, ...(c?.keyboard ?? []).map((k) => Number(counting(k))), ...(c?.gamepad ?? []).map((k) => counting(k) ? level(k as PadKey) : 0)); };
 export const input = {
   device: () => device,
   family: () => pad.family,
   pad: () => pad.says,
   get active(): readonly Control[] { return active; },
+  get layers(): readonly string[] { return layers; },
   get down(): ReadonlySet<PadKey> { return down; },
   stick,
+  hold,
   on: (action: string, job: () => unknown) => { if (!known.has(action)) throw new Error(`no control ${action}`); jobs.set(action, job); },
+  run: (action: string) => { jobs.get(action)?.(); },
   heard: (f: () => void) => { heard.add(f); },
   layer: (name: string, on: boolean) => {
     if (layers.includes(name) === on) return;
@@ -101,7 +106,6 @@ export const input = {
     for (const k of was) if (!down.has(k)) counts.delete(k);
     for (const k of stale) if (level(k) <= LET_GO) stale.delete(k);
     for (const k of down) if (!was.has(k) && !stale.has(k as PadButton)) press(k, (c) => c.gamepad.includes(k));
-    const hold = (action: string) => { const c = active.find((one) => one.action === action); return Math.max(0, ...(c?.keyboard ?? []).map((k) => Number(counting(k))), ...(c?.gamepad ?? []).map((k) => counting(k) ? level(k as PadKey) : 0)); };
     return { walk: stick("walk"), look: stick("look"), up: hold("rise") - hold("sink"), hurry: hold("hurry") > 0.3 };
   },
 };

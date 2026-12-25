@@ -5,8 +5,10 @@ import { type Climate, type Live, months } from "../calendar";
 import { input } from "../controls";
 import { catalog, type How } from "./catalog";
 import { isPadKey } from "../controls/family.ts";
-import { PadGlyph, Sf, Slot } from "./glyphs";
+import { Keys, PadGlyph, Sf, Slot } from "./glyphs";
 import pads from "./pads.json";
+import { partsOf } from "./guide.ts";
+import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { clock } from "./fields.ts";
 import { weatherLine } from "./weather.ts";
@@ -71,6 +73,31 @@ const Pad = ({ children }: { children: ReactNode }) => {
 };
 const place = { top: "col-span-3 row-start-1 mb-5.5 justify-self-center max-sm:col-span-2 max-sm:row-start-2 max-sm:mb-2.5", left: "col-start-1 row-start-2 justify-items-end text-right max-sm:row-start-3 max-sm:justify-items-start max-sm:text-left", right: "col-start-3 row-start-2 max-sm:col-start-2 max-sm:row-start-3" };
 
+const Round = () => {
+  const now = useView("game"), busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
+  if (!now) return null;
+  const { hearts: [left, of], counts, sight, hits, hurts, line, again } = now;
+  return (
+    <>
+      {hurts > 0 && <i key={`hurt ${hurts}`} aria-hidden className="pointer-events-none! fixed inset-0 animate-hurt opacity-0 shadow-[inset_0_0_140px_36px_#d0021bdd]" />}
+      {sight !== "off" && !busy && (
+        <span aria-hidden className="pointer-events-none! fixed top-1/2 left-1/2 size-0">
+          <i className={cn("absolute -top-0.75 -left-0.75 size-1.5 rounded-full bg-white shadow-[0_0_0_1px_#0006] transition-[scale] duration-100", sight === "aim" && "scale-50")} />
+          {hits > 0 && <svg key={hits} viewBox="0 0 24 24" className="absolute -top-3 -left-3 size-6 animate-mark stroke-white stroke-2 opacity-0 drop-shadow-[0_0_1px_#0009]"><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" /></svg>}
+        </span>
+      )}
+      <Card role="region" aria-label="Game" className="pointer-events-none absolute bottom-10 left-3.5 flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0 max-sm:bottom-24">
+        <span role="img" aria-label={`${left} of ${of} hearts`} className="flex gap-0.5">{Array.from({ length: of }, (_, k) => <Sf key={k} name={k < left ? "heart.fill" : "heart"} className={cn("size-4.5 transition-colors duration-200", k < left ? "text-[#e5484d]" : "text-muted-foreground")} />)}</span>
+        {counts.map((c) => <span key={c.says} role="img" aria-label={`${c.says}: ${c.value}`} className="flex items-center gap-1 text-[13px]"><span className="font-normal text-muted-foreground">{c.says}</span>{c.value}</span>)}
+      </Card>
+      {line && (
+        <Card role="status" className="absolute top-[22%] left-1/2 w-max max-w-[calc(100vw-28px)] -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[15px] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
+          <span className="pr-2">{partsOf(line).map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</span>{again && <Button variant="secondary" size="sm" onClick={() => input.run("again")} className="gap-1.5 text-[13px] touch:h-9">Again<Keys action="again" /></Button>}
+        </Card>
+      )}
+    </>
+  );
+};
 const Stats = ({ children }: { children: ReactNode }) => {
   const large = useView("stats") === "large", busy = [useView("finding"), useView("map") === "large"].some(Boolean);
   return (
@@ -156,6 +183,7 @@ export const { registry } = defineRegistry(catalog, {
     },
     Lines: ({ children }) => <>{children}</>,
     Line: ({ props }) => <p className="text-[15px] leading-7 font-semibold transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0">{props.parts.map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</p>,
+    Game: () => <Round />,
     Stats: ({ children }) => <Stats>{children}</Stats>,
     Frames: () => <canvas ref={bind("frames")} width={360} height={72} className="mb-1.5 h-9 w-59" />,
     Reading: ({ props }) => <div className="flex justify-between gap-1.5"><span className="text-[#aab4b0]">{props.says}</span><b className="font-medium" ref={bind(props.name)} /></div>,
