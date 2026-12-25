@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { heated, longest, out, speed, worth } from "./sweeping.ts";
+import { heated, longest, out, room, speed, worth } from "./sweeping.ts";
 import rules from "./winter.json" with { type: "json" };
 
 const row = (id: string) => rules.rounds.find((r) => r.id === id) ?? assert.fail(id);
@@ -25,4 +25,9 @@ test("crossing a street is one short stretch of roadway; walking along it is a l
   assert.ok(longest(way(20, 34)) <= rules.beat.crossing);
   assert.ok(longest(way(5, 55)) > rules.beat.crossing);
   assert.equal(longest([]), 0);
+});
+test("the room people leave covers every corner of a machine, and reaches ahead only while it drives", () => {
+  const m = { rear: -1.72, front: 2.1, wide: 1.52 }, inside = (v: number, a: number, b: number) => room({ ...m, v }).some(([d, r]) => Math.hypot(a - d, b) < r);
+  for (const v of [0, 1.7]) for (let a = m.rear; a <= m.front; a += 0.1) for (const b of [-0.76, 0, 0.76]) assert.ok(inside(v, a, b) || Math.abs(a - m.rear) < 0.35 || Math.abs(a - m.front) < 0.35, `${a.toFixed(1)}, ${b}`);
+  assert.ok(inside(1.7, m.front + 2, 0) && !inside(0, m.front + 2, 0));
 });
