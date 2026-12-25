@@ -56,7 +56,8 @@ const tick = () => {
   show("place", here);
   const { month, hour } = record.get();
   show("night", light(month, hour, 0).night > 0.5);
-  say("work", past() ? "" : creditAt(works, me.x, me.y));
+  const near = see("game")?.leaves ? "" : creditAt(works, me.x, me.y, me.look);
+  say("work", near.startsWith(here) && here ? "" : near);
   say("pace", fast > 8 ? `${Math.round(fast * 3.6)} km/h` : "");
 };
 const failed = new Set<string>(), MAP = 6000;

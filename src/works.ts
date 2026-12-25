@@ -1,10 +1,16 @@
-/** A work of art that stands as a model of ours, with the people who made it. */
-export interface Work { name: string; by: string; x: number; y: number; r: number }
-const SEEN = 160;
-/** What the credit line adds near a work: its title and its makers, the nearest one only. */
-export const creditAt = (works: readonly Work[], x: number, y: number): string => {
+import years from "./years.json" with { type: "json" };
+
+/** Something that stands as a model of ours and has a name: a building, or a work of art with the people who made it. */
+export interface Work { name: string; by?: string | undefined; x: number; y: number; r: number; /** Whether it is there now, in this version of the city. */ stands?: () => boolean }
+const SEEN = 110, BEHIND = 2.2, YEARS: Partial<Record<string, { year: number }>> = years.years, SAYS: Partial<Record<string, string>> = years.says;
+export const nameOf = (name: string): string => SAYS[name] ?? name;
+/** The name of what he stands before, its makers and its year, the nearest one only. What lies behind him counts as farther away. */
+export const creditAt = (works: readonly Work[], x: number, y: number, look = Number.NaN): string => {
   let best: Work | null = null, far = SEEN;
-  for (const w of works) { const d = Math.hypot(w.x - x, w.y - y) - w.r; if (d < far) { far = d; best = w; } }
-  return best ? `${best.name}: ${best.by}` : "";
+  for (const w of works) {
+    const dx = w.x - x, dy = w.y - y, flat = Math.hypot(dx, dy), out = Math.max(0, flat - w.r), ahead = Number.isNaN(look) || flat < w.r ? 1 : (dx * Math.cos(look) + dy * Math.sin(look)) / flat, d = out * (BEHIND - (BEHIND - 1) * Math.max(0, ahead));
+    if (d < far && nameOf(w.name) && w.stands?.() !== false) { far = d; best = w; }
+  }
+  return best ? [nameOf(best.name), best.by, YEARS[best.name]?.year].filter(Boolean).join(", ") : "";
 };
 export const works: Work[] = [];
