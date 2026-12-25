@@ -135,8 +135,7 @@ const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, blocks, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); decks.forEach(lay); });
-const dug = Promise.all([json<Dug>("/under").then((l) => { passages(scene, dig(l)); }, () => {}), json<Through[]>("/through").then((l) => { rooming(scene, pierce(l)); }, () => {})]);
-json<Stair[]>("/stairs").then((l) => { stairs(scene, settle(l)); }, () => {});
+const dug = Promise.all([json<Dug>("/under").then((l) => { passages(scene, dig(l)); }, () => {}), json<Through[]>("/through").then((l) => { rooming(scene, pierce(l)); }, () => {}), json<Stair[]>("/stairs").then((l) => { stairs(scene, settle(l)); }, () => {})]);
 laid.then(async () => {
   const all = new THREE.Group();
   await outskirts.catch(() => null);
