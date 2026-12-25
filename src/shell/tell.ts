@@ -55,7 +55,7 @@ const copy = (canvas: HTMLCanvasElement, at: { x: number; y: number } | null, do
   if (at) for (const [colour, wide] of [["#fff", 7], ["#ff9500", 3.5]] as const) { g.beginPath(); g.arc(at.x * (out.width / innerWidth), at.y * (out.height / innerHeight), 26, 0, 7); g.lineWidth = wide; g.strokeStyle = colour; g.stroke(); }
   out.toBlob(done, "image/jpeg", GOOD);
 };
-const KEPT = "unsent notes";
+const KEPT = "unsent notes", INSIDE = 120;
 const written = (jpeg: Blob): Promise<string> => new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done(String(r.result)); r.onerror = () => fail(r.error); r.readAsDataURL(jpeg); });
 export const unsent = outbox({
   send: async ({ id, value, jpeg }) => {
@@ -65,7 +65,8 @@ export const unsent = outbox({
   read: () => { try { return JSON.parse(localStorage.getItem(KEPT) ?? "[]") as Note[]; } catch { return []; } },
   write: (notes) => { for (const all of [notes, notes.map((n) => ({ ...n, jpeg: null }))]) try { localStorage.setItem(KEPT, JSON.stringify(all)); return; } catch (e) { console.warn("no room for the pictures of unsent notes", String(e)); } },
 });
-const alive = (w: Pick<Wish, "state" | "eye">): boolean => w.state !== "seen" && (w.eye.indoors === null) === (me.indoors === null);
+/** In a building only the notes of that building. */
+const alive = (w: Pick<Wish, "state" | "eye">): boolean => w.state !== "seen" && (w.eye.indoors === null) === (me.indoors === null) && (me.indoors === null || Math.hypot(w.eye.x - me.x, w.eye.y - me.y) < INSIDE);
 const lay = (name: string, spot: Pick<Spot, "x" | "y" | "z">): void => {
   const e = marks.get(name), at = onScreen(spot), show = at !== null && at.far < FAR && !hidden.has(name);
   if (!e) return;

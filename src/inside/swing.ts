@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import sizes from "./doors.json";
-import type { Blueprint } from "./blueprint";
+import { type Blueprint, placed } from "./blueprint";
 import type { Leaves } from "./house";
 import { type Lanes, openOf, outOf, spotOf } from "./lanes";
 import type { Segment } from "./plan";
@@ -8,7 +8,7 @@ import { Shell, type Tint } from "./shell";
 
 const WOOD: Tint = [0.2, 0.09, 0.033], BRASS: Tint = [0.75, 0.52, 0.2], BRONZE: Tint = [0.15, 0.085, 0.034], OUT = 0.05, WIDE = 1.9, SQUARE = 1.45, PEOPLE = 1.8, MORE = 3;
 /** The old doors of a house: two leaves of wood and glass, or heavy ones of bronze or wood, that open to the street before whoever comes. */
-export const swings = (outdoors: THREE.Scene, hall: THREE.Scene, { case: frame, leaves: made }: Pick<Blueprint["door"], "case" | "leaves">) => (gates: Lanes): Leaves => {
+export const swings = (outdoors: THREE.Scene, hall: THREE.Scene, { door: { case: frame, leaves: made }, approach, ...site }: Pick<Blueprint, "door" | "approach" | "at" | "facing" | "street">) => (gates: Lanes): Leaves => {
   const own = new THREE.Group(), day = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), bright = new Shell(), wood = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 }), glass = new THREE.MeshStandardMaterial({ color: 0xdfeaea, transparent: true, opacity: 0.16, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false });
   const solid = made !== "glass", body = made === "bronze" ? BRONZE : WOOD, back = new Map<object, THREE.Object3D>(), street = new THREE.Group();
   const all = gates.all.map((l) => {
@@ -45,6 +45,13 @@ export const swings = (outdoors: THREE.Scene, hall: THREE.Scene, { case: frame, 
     }
     return { lane: l, leaves, shut: Math.atan2(-door.out[0], door.out[1]), wide: -1 };
   });
+  if (approach?.steps.length) {
+    const { page } = placed(site), s = new Shell(), c = new THREE.Color(approach.tone), tint: Tint = [c.r, c.g, c.b];
+    for (const { box: [x0, y0, x1, y1], from, high } of approach.steps) s.box([...page([(x0 + x1) / 2, y0]), ...page([(x0 + x1) / 2, y1])], site.street + from, site.street + from + high, x1 - x0, tint);
+    const m = s.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+    m.castShadow = m.receiveShadow = true;
+    own.add(m);
+  }
   outdoors.add(own);
   const daylight = bright.mesh(day);
   street.add(daylight);

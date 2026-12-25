@@ -1,34 +1,36 @@
 import * as THREE from "three";
 import { type Held, rowsOf } from "../batch";
 import type { Block } from "../city/block";
-import { ASHLAR, BOARD, OAK } from "../water/kinds.ts";
+import { patch } from "../core";
+import { past } from "../past";
+import { raise } from "../raised";
 import { byBlock, sheet } from "../water/sheet.ts";
 import { built } from "../water/stone.ts";
 import { surface } from "../water/surface.ts";
-import { beam, BOTH, type Edge, heap, type Node, sweep } from "../water/sweep.ts";
-import table from "./basin.json" with { type: "json" };
-import { basined, holds, LEVEL, ring } from "./dock.ts";
+import { heap } from "../water/sweep.ts";
+import { basined, holds, LEVEL, QUAY, ring } from "./dock.ts";
+import { EARTH } from "./shader";
 import { unwalled } from "./unwalled.ts";
+import { edges, floors, type Run, timber, yard } from "./wharf.ts";
 
-const { bed, quay, boards, pace } = table, CELL = 128, OUT = 1.2, DEEP = LEVEL - bed + 0.4, HOME = [Math.floor(430 / CELL), Math.floor(330 / CELL)] as const;
-/** A wall of stone with an oak beam on its edge, and boards behind it as far as the ground slopes away under them. */
-const EDGES: Edge[] = [{ a: [0, "level", -DEEP], b: [0, "top", -0.28], kind: ASHLAR }, { a: [0, "top", -0.28], b: [0, "top", 0.1], kind: OAK }, { a: [0, "top", 0.1], b: [0.32, "top", 0.1], kind: OAK }, { a: [0.32, "top", 0.1], b: [0.32, "top", 0.02], kind: OAK }, { a: [0.32, "top", 0.02], b: [boards, "top", 0.02], kind: BOARD }, { a: [boards, "top", 0.02], b: [boards, "top", -0.7], kind: BOARD }];
-type Wet = (x: number, y: number) => boolean;
-/** The walls of the basin as runs of places. Where the canal goes through it there is none. */
-const walls = (wet: Wet): Node[][] => {
-  const area = ring.reduce((sum, [x, y], k) => { const [u, v] = ring[(k + 1) % ring.length]; return sum + x * v - u * y; }, 0), left = area > 0 ? 1 : -1, runs: Node[][] = [];
-  let run: Node[] = [], s = 0;
-  const close = (): void => { if (run.length > 1) runs.push(run); run = []; }, corner = (k: number): readonly number[] => ring[(k + ring.length) % ring.length], out = (k: number): [number, number] => { const [ax, ay] = corner(k), [bx, by] = corner(k + 1), l = Math.hypot(bx - ax, by - ay); return [((by - ay) / l) * left, (-(bx - ax) / l) * left]; };
-  for (let k = 0; k <= ring.length; k += 1) {
-    const [ax, ay] = corner(k), [bx, by] = corner(k + 1), l = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(l / pace)), own = out(k), last = out(k - 1), one = 1 + own[0] * last[0] + own[1] * last[1];
-    for (let q = 0; q < (k === ring.length ? 1 : n); q += 1) {
-      const x = ax + ((bx - ax) * q) / n, y = ay + ((by - ay) * q) / n, [ox, oy] = q || one < 0.3 ? own : [(own[0] + last[0]) / one, (own[1] + last[1]) / one];
-      if (wet(x, y) || wet(x + own[0] * OUT, y + own[1] * OUT)) close(); else run.push({ x, y, ox, oy, top: quay, level: LEVEL, s });
-      s += l / n;
-    }
-  }
-  close();
-  return runs;
+const CELL = 128, /** The water of a canal mirrors trees along its banks. Round the basin stand none: it mirrors the sky. */ BARE = 2000, HOME = [Math.floor(430 / CELL), Math.floor(330 / CELL)] as const;
+/** Trodden earth round the basin, with cinders where coal lies and sawdust where boards lie. It ends in grass, ragged. */
+const trodden = patch(new THREE.MeshStandardMaterial({ roughness: 0.97, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), "old-quay", "attribute vec4 how; varying vec4 vHow2; varying vec2 vAtQ;", "vHow2 = how; vAtQ = vec2(position.x, -position.z);", `varying vec4 vHow2; varying vec2 vAtQ;${EARTH}`, {
+  color_fragment: `float pxQ = length(fwidth(vAtQ)) + 1e-4, slowQ = fbm(vAtQ * 0.31 + 4.0), midQ = noise2(vAtQ * 1.9), fineQ = mix(0.5, noise2(vAtQ * 27.0), 1.0 - smoothstep(0.02, 0.12, pxQ)), rimQ = vHow2.x + 3.4 * (slowQ - 0.62) + 0.9 * (midQ - 0.5);
+if (rimQ < 0.0 || vHow2.y < 0.05) discard;
+vec3 earthQ = oldEarth(vAtQ, pxQ), cinderQ = mix(vec3(0.030, 0.028, 0.027), vec3(0.120, 0.108, 0.096), 0.4 * midQ + 0.6 * fineQ), dustQ = mix(vec3(0.300, 0.225, 0.130), vec3(0.440, 0.340, 0.205), 0.5 * midQ + 0.5 * fineQ), grassQ = mix(vec3(0.088, 0.128, 0.036), vec3(0.215, 0.222, 0.082), midQ) * (0.72 + 0.56 * fineQ);
+earthQ = mix(earthQ, cinderQ, vHow2.z * smoothstep(0.36, 0.60, slowQ + 0.12 * midQ)); earthQ = mix(earthQ, dustQ, vHow2.w * 0.75 * smoothstep(0.42, 0.66, slowQ + 0.12 * midQ));
+diffuseColor.rgb = mix(earthQ, grassQ, max(0.8 * (1.0 - smoothstep(0.2, 1.4, rimQ)), 0.7 * smoothstep(0.60, 0.72, fbm(vAtQ * 0.23 + 21.0)) * smoothstep(3.0, 7.0, vHow2.y)));`,
+});
+/** He walks on the timber that is drawn: with more blocks round it the edge has other gaps, and each shape is laid down once. */
+const laid = new Set<string>();
+let drawn = "";
+const floored = (runs: readonly Run[]): void => {
+  const key = runs.map(({ wide, nodes }) => `${wide} ${nodes[0].s.toFixed(1)} ${nodes.at(-1)!.s.toFixed(1)}`).join();
+  drawn = key;
+  if (laid.has(key)) return;
+  laid.add(key);
+  raise(floors(runs), [], { alone: true, stands: () => past() && drawn === key });
 };
 /** The basin itself: water, walls and quays. It is there while the block in its middle is one of the 1890s. */
 export const basin = (scene: THREE.Scene) => {
@@ -54,15 +56,18 @@ export const basin = (scene: THREE.Scene) => {
       if (!wets.has(block)) { const was = block.wet; wets.set(block, was); block.wet = (x, y) => was?.(x, y) ?? (holds(x, y) ? LEVEL : null); open(block); }
       if (i !== HOME[0] || j !== HOME[1]) return;
       sink();
-      const canal = (x: number, y: number): boolean => { const b = around.find((q) => q.i === Math.floor(x / CELL) && q.j === Math.floor(y / CELL)), was = b && (wets.has(b) ? wets.get(b) : b.wet); return (was?.(x, y) ?? null) !== null; }, runs = walls(canal), h = heap(), places = runs.flat();
-      for (const run of runs) { sweep(h, run, EDGES, BOTH, 3); for (let k = 2; k < run.length; k += 5) { const { x, y, ox, oy } = run[k]; beam(h, [x + ox * 0.55 - 0.13, y + oy * 0.55, quay], [x + ox * 0.55 + 0.13, y + oy * 0.55, quay], 0.26, 0.62, OAK, LEVEL); } }
+      const canal = (x: number, y: number): boolean => { const b = around.find((q) => q.i === Math.floor(x / CELL) && q.j === Math.floor(y / CELL)), was = b && (wets.has(b) ? wets.get(b) : b.wet); return (was?.(x, y) ?? null) !== null; }, runs = edges(canal), h = heap(), places = runs.flatMap((r) => r.nodes);
+      timber(h, runs);
+      floored(runs);
       group = new THREE.Group();
       group.name = "canal basin";
       for (const tris of byBlock([ring.map(([x, y]): [number, number] => [x, y])]).values()) {
-        const { rows, index } = sheet(tris, (x, y) => { const far = places.reduce((least, p) => Math.min(least, Math.hypot(p.x - x, p.y - y)), 40); return [LEVEL + 0.01, far, 1, 0.9, far, far, quay - LEVEL]; });
+        const { rows, index } = sheet(tris, (x, y) => { const far = places.reduce((least, p) => Math.min(least, Math.hypot(p.x - x, p.y - y)), 40); return [LEVEL + 0.01, far, 1, 0, BARE, BARE, QUAY - LEVEL]; });
         group.add(surface(rows, index, []));
       }
-      if (h.index.length) group.add(built(h));
+      const { at, how, index } = yard(canal), g = new THREE.BufferGeometry().setIndex(index);
+      g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3)).setAttribute("normal", new THREE.Float32BufferAttribute(at.map((_, k) => Number(k % 3 === 1)), 3)).setAttribute("how", new THREE.Float32BufferAttribute(how, 4));
+      group.add(built(h), Object.assign(new THREE.Mesh(g, trodden), { name: "quay ground", receiveShadow: true }));
       scene.add(group);
     },
     lift: (block: Block): void => {

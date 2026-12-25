@@ -3,6 +3,7 @@ import county from "./halls/county.json" with { type: "json" };
 import court from "./halls/court.json" with { type: "json" };
 import supreme from "./halls/supreme.json" with { type: "json" };
 import senate from "./halls/senate.json" with { type: "json" };
+import west from "./halls/west.json" with { type: "json" };
 
 /** Every house in the city, besides the Rideau Centre, that he can walk into. */
-export const HALLS: readonly Blueprint[] = [senate, court, supreme, county].map((h) => blueprint.parse(h));
+export const HALLS: readonly Blueprint[] = [senate, court, supreme, county, west].map((h) => blueprint.parse(h));

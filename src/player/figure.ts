@@ -24,7 +24,7 @@ mat4 boneAt(float b, float row) { ivec2 o = ivec2(int(b + 0.5) * 3, int(row + 0.
 mat4 poseAt(float row) { return boneAt(joints.x, row) * shares.x + boneAt(joints.y, row) * shares.y + boneAt(joints.z, row) * shares.z; }
 mat4 actAt(vec3 a) { float i = floor(a.z); return poseAt(a.x + mod(i, a.y)) * (1.0 - a.z + i) + poseAt(a.x + mod(i + 1.0, a.y)) * (a.z - i); }
 mat4 posed() { return actAt(uOne) * (1.0 - uMix) + actAt(uTwo) * uMix; }
-uniform vec2 uFists; uniform vec2 uGust; uniform vec3 uHands[6];
+uniform float uShod; uniform vec2 uFists; uniform vec2 uGust; uniform vec3 uHands[6];
 vec3 closed(vec3 p, inout vec3 n) {
   int k = p.x > 0.0 ? 0 : 3; float much = p.x > 0.0 ? uFists.x : uFists.y;
   if (much < 0.02) return p;
@@ -34,6 +34,7 @@ vec3 closed(vec3 p, inout vec3 n) {
   n += f * (nf * cos(t) - nh * sin(t) - nf) + h * (nf * sin(t) + nh * cos(t) - nh);
   return at + d - f * far - h * up + h * big + (f * sin(t) - h * cos(t)) * (big - up);
 }
+vec3 tucked(vec3 p) { float much = uShod * (1.0 - smoothstep(0.235, 0.33, p.y)); vec2 leg = vec2(sign(p.x) * 0.117, -0.018); return vec3(leg.x + (p.x - leg.x) * (1.0 - 0.62 * much), mix(p.y, max(p.y, 0.05), much), leg.y + (p.z - leg.y) * (1.0 - 0.62 * much)); }
 vec3 beaten(vec3 p, vec3 rest, vec3 n, bool curls) {
   float y = rest.y / uSkull.y, shirt = smoothstep(0.5, 0.56, y) * (1.0 - smoothstep(0.76, 0.86, y)) * (1.0 - smoothstep(0.2, 0.28, abs(rest.x))), legs = smoothstep(0.04, 0.1, y) * (1.0 - smoothstep(0.4, 0.5, y));
   float wave = 0.6 * sin(rest.y * 34.0 - uGust.y + rest.x * 19.0) + 0.4 * sin(rest.y * 67.0 + rest.z * 41.0 - uGust.y * 1.7);
@@ -47,7 +48,7 @@ export const dress = <M extends THREE.Material>(material: M, flat: boolean, more
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uSun: { value: sunWay } }, more);
     s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", clean);
-    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nuniform vec3 uSun; uniform float uFloor;${posed ? `uniform float uCut;\n${FITTED.replace("attribute vec4 wear", "uniform vec4 wear")}\n${skin}` : ""}`).replace("#include <begin_vertex>", `vec3 transformed = ${posed ? "beaten((pose * vec4(fitted(shut), 1.0)).xyz, position, objectNormal, hair())" : "position"};${flat ? laid : ""}`);
+    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nuniform vec3 uSun; uniform float uFloor;${posed ? `uniform float uCut;\n${FITTED.replace("attribute vec4 wear", "uniform vec4 wear")}\n${skin}` : ""}`).replace("#include <begin_vertex>", `vec3 transformed = ${posed ? "beaten((pose * vec4(fitted(tucked(shut)), 1.0)).xyz, position, objectNormal, hair())" : "position"};${flat ? laid : ""}`);
     if (posed) s.vertexShader = s.vertexShader.replace("#include <beginnormal_vertex>", "vec3 plain = normal; vec3 shut = closed(position, plain); mat4 pose = posed(); vec3 objectNormal = mat3(pose) * normal;");
     if (posed) { clad(s, flat); s.vertexShader = s.vertexShader.replace("combed(normal)", "combed(plain)"); }
     if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
@@ -65,7 +66,7 @@ const posed = (table: Uint16Array, bones: number, bone: number, { x: first, y: c
 /** The player's own body. `poses` is a file, or rows that somebody writes himself. After the rows of a file there is one more, for a jump and for what he does with a gun on a ride. With `helmeted` he leaves his hat at home. */
 export const figure = async (id: string, bones: number, frames: number, floor: THREE.IUniform<number>, poses: string | Uint16Array = id, helmeted = false) => {
   const [map, summer, skull, table] = await Promise.all([sheet(wardrobe(id)), shape(wardrobe(id)), once("my skull", skullOf), typeof poses === "string" ? fetch(`/models/folk/${poses.includes(".") ? poses : `${poses}.bones`}`).then((r) => { if (!r.ok) throw new Error(`${poses}.bones ${r.status}`); return r.arrayBuffer(); }) : poses]);
-  const live = table instanceof Uint16Array, wide = bones * 12, own = (): Uint16Array => { const all = new Uint16Array((frames + 1) * wide); all.set(new Uint16Array(table as ArrayBuffer).subarray(0, frames * wide)); return all; }, cells = live ? table : own(), mixed = new Float32Array(wide), before = new THREE.Vector2(), feel = { uFists: { value: new THREE.Vector2() }, uGust: { value: new THREE.Vector2() }, uHands: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) } }, twelve = new Float64Array(12), rows = new THREE.DataTexture(cells, bones * 3, live ? frames : frames + 1, THREE.RGBAFormat, THREE.HalfFloatType), one = { value: new THREE.Vector3(0, 1, 0) }, two = { value: new THREE.Vector3(0, 1, 0) }, mix = { value: 0 }, more = { ...feel, uBones: { value: rows }, uOne: one, uTwo: two, uMix: mix, uFloor: floor, wear: { value: new THREE.Vector4() }, uSkull: { value: skull }, uCut: { value: CUTS.indexOf(row.cut as (typeof CUTS)[number]) } }, cutOf = (name: string): number => CUTS.indexOf(name as (typeof CUTS)[number]);
+  const live = table instanceof Uint16Array, wide = bones * 12, own = (): Uint16Array => { const all = new Uint16Array((frames + 1) * wide); all.set(new Uint16Array(table as ArrayBuffer).subarray(0, frames * wide)); return all; }, cells = live ? table : own(), mixed = new Float32Array(wide), before = new THREE.Vector2(), feel = { /** His feet are in skating boots: his own shoes and the ends of his trousers go inside them. */ uShod: { value: 0 }, uFists: { value: new THREE.Vector2() }, uGust: { value: new THREE.Vector2() }, uHands: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) } }, twelve = new Float64Array(12), rows = new THREE.DataTexture(cells, bones * 3, live ? frames : frames + 1, THREE.RGBAFormat, THREE.HalfFloatType), one = { value: new THREE.Vector3(0, 1, 0) }, two = { value: new THREE.Vector3(0, 1, 0) }, mix = { value: 0 }, more = { ...feel, uBones: { value: rows }, uOne: one, uTwo: two, uMix: mix, uFloor: floor, wear: { value: new THREE.Vector4() }, uSkull: { value: skull }, uCut: { value: CUTS.indexOf(row.cut as (typeof CUTS)[number]) } }, cutOf = (name: string): number => CUTS.indexOf(name as (typeof CUTS)[number]);
   rows.needsUpdate = true;
   const skinned = new THREE.Mesh(summer, dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), false, more, true)), shade = new THREE.Mesh(summer, dress(dark(), true, more, true)), whole = new THREE.Group();
   skinned.receiveShadow = shade.receiveShadow = true;

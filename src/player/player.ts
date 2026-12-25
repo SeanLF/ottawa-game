@@ -25,6 +25,7 @@ import { type Air, PULL } from "./leaps.ts";
 import { knocked } from "../rides/knock.ts";
 import { allowed, along, around as fold, closed, longOf, room as roomAhead, pairs } from "../rides/gangline.ts";
 import { type Footing, footingOn, iced, waits } from "../rides/needs.ts";
+import { cheeks, climbing } from "../steps";
 import type { Kerb } from "../roads";
 import { feet, ridden, trained } from "../skills";
 import { build, crowdPace, G, type Motion, parked, roll, rowOn, rows, steered, steps, walk, type Vehicle, type Wheels, type Wish, wrap } from "./move.ts";
@@ -328,7 +329,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     if (lane) { [me.x, me.y] = lane.hold(x, y); within = 0; return; }
     if (room) room.carry(dt, eye);
     const tall = eye + EYES + me.lift - low;
-    [me.x, me.y] = clearOf(walls, me.x, me.y, tall, room || tight(me.x, me.y) ? 0.42 : 0.7);
+    [me.x, me.y] = clearOf(walls, me.x, me.y, tall, room || tight(me.x, me.y) || climbing(me.x, me.y) ? 0.42 : 0.7);
     if (ride) { const nose = Math.max(0, own(ride).long - NOSE), nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = clearOf(walls, nx, ny, tall, NOSE); me.x += cx - nx; me.y += cy - ny; }
     if (me.x !== x || me.y !== y) meetsWall();
     const wx = me.x, wy = me.y;
@@ -615,7 +616,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
   };
   const gathered = (dt: number, room: Inside | null): void => {
     const walled = [...held(), ...inner(), ...raised()]; const now = (decks.length + walled.length) * (past() ? -1 : 1); if (counted !== now) { counted = now; const there = past() ? decks.filter((d) => !younger(d)) : decks; sides.edges = Float32Array.from([...railsOf(there), ...endsOf(there), ...walled]); }
-    walls = room ? [room] : [...(down(me.x, me.y, (eye ?? 0) + me.lift) ? [] : around(blocks, CELL, me.x, me.y)), sides, ...tall.near(me.x, me.y), mall()?.outer];
+    walls = room ? [room] : [...(down(me.x, me.y, (eye ?? 0) + me.lift) ? [] : around(blocks, CELL, me.x, me.y)), sides, ...cheeks(me.x, me.y), ...tall.near(me.x, me.y), mall()?.outer];
     stems = room || me.lift > 3.5 ? [] : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt);
     boxes = room || me.lift > 1.6 ? [] : [...rides(), ...jets.solid()];
     folk = riding() ? [...people()] : [];

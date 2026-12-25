@@ -16,7 +16,7 @@ import { slush } from "./slush";
 import type { Spiral } from "./stairs/spiral";
 
 interface Road { line: [number, number, number][]; wide: number; lanes: number; way: string }
-export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; /** Where its first ring has no wall, because a road goes on there. */ open?: Open; /** Stairs that wind up to it. */ spirals?: Spiral[]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][]; aprons?: Apron[]; when?: () => boolean }
+export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; /** Where its first ring has no wall, because a road goes on there. */ open?: Open; /** Stairs that wind up to it. */ spirals?: Spiral[]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; /** Its floor, when it is made of treads and not of a grid. */ top?: (x: number, y: number) => number | null; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][]; aprons?: Apron[]; when?: () => boolean }
 const THICK = 1.15, CAP = 0.9, top = patch(Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), { defines: { ...WET } }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying float vRim; varying vec2 vAt; varying float vDream; float glaze = 0.95;${EARTH}${slush}`, {
   color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.235, 0.23, 0.225) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
 vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.43, 0.42, 0.39) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.17), joint * 0.6);
@@ -27,7 +27,7 @@ if (uSeason.x > 0.1) { Ice ice = iceOn(vAt, tar, vRim - 2.5); float icy = (1.0 -
   roughnessmap_fragment: "roughnessFactor = glaze;",
   normal_fragment_maps: RELIEF,
 }, { ...WETTED }), line = patch(new THREE.MeshStandardMaterial({ roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "line", "varying float vDream;", "vDream = dreamAt(vec2(position.x, -position.z));", "varying float vDream;", { color_fragment: "if (vDream > 0.4 || uOld.x > 0.5) discard; diffuseColor.rgb = vec3(0.76);" });
-const all: { box: [number, number, number, number]; rings: Deck["rings"]; grid: Deck["grid"]; when?: () => boolean; later?: boolean }[] = [], named = new Set(bridges.later), lost: { held: readonly Held[]; group: THREE.Object3D }[] = [];
+const all: { box: [number, number, number, number]; rings: Deck["rings"]; grid: Deck["grid"]; top?: Deck["top"]; when?: () => boolean; later?: boolean }[] = [], named = new Set(bridges.later), lost: { held: readonly Held[]; group: THREE.Object3D }[] = [];
 /** Was this bridge not there in the 1890s? */
 export const younger = (d: Pick<Deck, "dry" | "name">): boolean => d.dry === 1 || named.has(d.name);
 /** Remembers what is drawn of a bridge that was not there then. */
@@ -37,7 +37,7 @@ export const bridging = (): void => { const on = !past(); for (const { held, gro
 export const lay = (d: Deck, gone = false) => {
   if (d.closed) return;
   const xs = d.rings[0].map((p) => p[0]), ys = d.rings[0].map((p) => p[1]);
-  all.push({ box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], rings: d.rings, grid: d.grid, when: d.when, later: gone });
+  all.push({ box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], rings: d.rings, grid: d.grid, top: d.top, when: d.when, later: gone });
 };
 export const holds = (rings: Deck["rings"], x: number, y: number) => {
   let inside = false;
@@ -53,7 +53,8 @@ const highest = (some: typeof all, x: number, y: number, old = false): number | 
   for (const d of some) {
     if ((d.when && !d.when()) || (old && d.later)) continue;
     if (x < d.box[0] || y < d.box[1] || x > d.box[2] || y > d.box[3] || !holds(d.rings, x, y)) continue;
-    const h = level(d.grid, x, y);
+    const h = d.top ? d.top(x, y) : level(d.grid, x, y);
+    if (h === null) continue;
     best = best === null ? h : Math.max(best, h);
   }
   return best;
