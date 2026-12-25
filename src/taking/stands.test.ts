@@ -4,7 +4,7 @@ import kinds from "../traffic.json" with { type: "json" };
 import { changes, KINDS, type Stand, waiting } from "./stands.ts";
 import { rides } from "./taking.ts";
 
-const street: Stand[] = Array.from({ length: 200 }, (_, k) => ({ kind: KINDS[k % KINDS.length], x: (k % 20) * 9 - 90, y: Math.floor(k / 20) * 9 - 45, face: k, seed: k * 37, city: KINDS[k % KINDS.length] === "rack_way" ? 2 : 1 })), me = { x: 0, y: 0 };
+const street: Stand[] = Array.from({ length: 200 }, (_, k) => ({ kind: KINDS[k % KINDS.length], x: (k % 20) * 9 - 90, y: Math.floor(k / 20) * 9 - 45, face: k, seed: k * 37 })), me = { x: 0, y: 0 };
 test("the same bikes stand at the same stands, not at every one, and never more than the limit", () => {
   const all = waiting(street, me, false);
   assert.deepEqual(waiting(street, me, false), all);

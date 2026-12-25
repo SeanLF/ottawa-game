@@ -7,6 +7,7 @@ import { keyOn } from "../controls/family.ts";
 import { Cues, Keys, PadGlyph, Sf, Sign, Slot } from "./glyphs";
 import { Levels } from "./levels";
 import { type MiniMap, sized } from "./map";
+import { Leaves } from "./leaves";
 import { registry } from "./parts";
 import type { Lesson } from "./lesson";
 import { Search } from "./search";
@@ -17,9 +18,9 @@ import { Button } from "./ui/button";
 import { Announced, Roll } from "../feats/card";
 import { Card } from "./ui/card";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
-import { Progress } from "./ui/progress";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
+import { Wheel } from "../wheel/wheel";
 import { bind, see, type SheetName, store, useView } from "./view";
 
 const first = makeSpec(false, "playstation", false), statsSpec = first("stats"), guideSpec = first("guide"), gameSpec = first("game"), inSheet = layered("sheet");
@@ -28,15 +29,6 @@ const Tip = ({ says, action = "", side, children }: { says: string; action?: str
   <Tooltip><TooltipTrigger render={children} /><TooltipContent side={side}>{says}<Keys action={action} /></TooltipContent></Tooltip>
 );
 
-const Loading = () => {
-  const ready = useView("ready"), broken = useView("broken"), place = useView("place"), share = useView("share");
-  return (
-    <div data-loading className={cn("pointer-events-none! absolute inset-x-0 top-[clamp(30%,var(--horizon),70%)] flex -translate-y-[calc(100%+20px)] flex-col items-center gap-3 font-medium text-(--veil-ink) transition-[opacity,visibility] duration-300 ease-sheet", ready && !broken && "invisible opacity-0")}>
-      {broken ? <p role="status" className="flex flex-col items-center gap-2">The city did not load<Button variant="pill" size="sm" onClick={() => location.reload()} className="pointer-events-auto text-foreground touch:h-10">Try again</Button></p>
-        : <><p className="min-h-7 text-xl font-semibold">{place}</p><Progress value={Math.round(share * 100)} aria-label="Loading the city" /></>}
-    </div>
-  );
-};
 const Guide = ({ lesson }: { lesson: Lesson }) => {
   const at = useView("step"), dots = useView("dots"), told = useView("told"), { symbol, says, action } = useView("notice"), busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean), here = dots.indexOf("0"), panel = useView("sheet") === "world";
   return (
@@ -64,12 +56,15 @@ const Where = () => {
     </div>
   );
 };
+/** What the Mounties hold against him stands over the map, where their dots are. */
+const Hunted = () => { const size = useView("map"); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! translate-y-[calc(-1*var(--h))] max-sm:bottom-(--foot)", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-8 w-max" /></div>; };
 const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
   const size = useView("map"), held = useView("held"), pad = useView("device") === "pad", large = size === "large", drawn = useView("drawn");
   return (
     <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "absolute right-3.5 bottom-3.5 z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 dark:bg-[#23262a] shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict has-[canvas:focus-visible]:shadow-aim motion-reduce:transition-none max-sm:bottom-(--foot) data-[map=large]:bottom-[calc(var(--foot)+var(--under))]")}>
       {!drawn && <Skeleton className="absolute inset-0 rounded-none motion-reduce:animate-none" />}
       <div ref={(e) => { e?.append(chart.element); }} className="contents" />
+      {large && <small className="pointer-events-none absolute bottom-1 left-2 text-[10px] text-foreground/60">© OpenStreetMap</small>}
       {large && pad && <span className="pointer-events-none absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full border-4 border-ring text-ring shadow-[0_0_0_2px_#fff,inset_0_0_0_2px_#fff,0_3px_10px_#0005]"><Sf name="plus" className="size-4.5" /></span>}
       {large && pad && <Cues actions={["pan", "zoom", "choose", "close"]} className="pointer-events-none absolute bottom-2 left-1/2 flex w-max -translate-x-1/2 gap-4 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium shadow-lift" />}
       <Levels className="absolute right-1.75 bottom-1.75" />
@@ -96,6 +91,7 @@ const Sheet = ({ deeds }: { deeds: Deeds }) => {
         <DialogTitle className="sr-only">Controls</DialogTitle>
         <Renderer spec={spec} registry={registry} />
         <div className="mt-2.5 flex flex-wrap justify-center gap-x-2 border-t border-border pt-2"><Onward action="guide" onClick={deeds.lesson.start} /><Onward action="feats" onClick={() => deeds.sheet("feats")} />{device === "pad" && <><Onward action="world" onClick={() => deeds.sheet("world")} /><Onward action="tell" onClick={deeds.tell} /></>}{device !== "mouse" && <Onward action="link" onClick={deeds.link} />}</div>
+        <p className="mt-2 text-center text-[11px] leading-4 text-balance text-muted-foreground">Heights: NRCan. Air photo and street trees: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA. Planes: adsb.lol, ODbL. <a href="/credits.txt" target="_blank" rel="noreferrer" className="underline underline-offset-2">All credits and licences</a></p>
       </DialogContent>
     </Dialog>
   );
@@ -112,10 +108,10 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
         >
           <Renderer spec={statsSpec} registry={registry} />
           <Renderer spec={gameSpec} registry={registry} />
-          <small className="info absolute bottom-2.25 left-3.5 max-w-[calc(100%-246px)] text-[10.5px] leading-tight text-balance max-sm:max-w-[calc(100%-28px)] max-sm:text-[10px]">Heights: NRCan. Air photo and street trees: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA. Planes: adsb.lol, ODbL<span ref={bind("work")} /></small>
-          <Loading />
+          <small className="info absolute bottom-2.25 left-3.5 text-[10.5px] leading-tight max-sm:text-[10px]"><span ref={bind("work")} /></small>
           <Guide lesson={deeds.lesson} />
           <Where />
+          <Hunted />
           <MapCard chart={chart} north={deeds.north} />
           <div className="pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto">
             <div className="relative"><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} /><Sign action="search" off={off} className="info left-4.5 *:size-6" /></div>
@@ -125,6 +121,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           </div>
           <Settings button={sun} close={() => deeds.sheet("none")} />
           <Sheet deeds={deeds} />
+          <Wheel />
           <Announced />
           <Roll close={() => deeds.sheet("none")} />
         </div>

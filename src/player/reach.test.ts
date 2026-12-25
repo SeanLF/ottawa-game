@@ -41,3 +41,7 @@ test("a trunk behind the rider shortens the arm, one beside or in front of it do
   assert.ok(back([{ x: -2, y: 0, r: 0.3 }, { x: -1, y: 0.1, r: 0.2 }]) < 0.7);
   assert.equal(back([{ x: 0.1, y: 0, r: 0.5 }]), 4);
 });
+test("the camera stays under a ceiling, and one behind the walker does not hold it", () => {
+  assert.ok(reach(0, 0, 1.7, -4, 0, 2, [], flat, [], () => 3) * 2 + 1.7 < 3);
+  assert.equal(reach(0, 0, 1.7, -4, 0, 0.5, [], flat, [], (x) => (x > 1 ? 1 : null)), 1);
+});

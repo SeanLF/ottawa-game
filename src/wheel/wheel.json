@@ -1,0 +1,32 @@
+{
+  "pages": [
+    { "says": "Things", "slots": [
+      { "id": "hands", "says": "Empty hands", "symbol": "hand.raised.fill", "hand": "empty" },
+      { "id": "pistol", "says": "Pistol", "symbol": "scope", "hand": "pistol" },
+      { "id": "camera", "says": "Camera", "symbol": "camera.fill", "set": { "camera": "photo" } },
+      { "id": "map", "says": "Map", "symbol": "map.fill", "run": "map" },
+      { "id": "search", "says": "Search", "symbol": "magnifyingglass", "run": "search" },
+      { "id": "note", "says": "Leave a note", "symbol": "square.and.pencil", "run": "tell" }
+    ] },
+    { "says": "Rides", "slots": [
+      { "id": "walk", "symbol": "figure.walk", "set": { "ride": "walk" } },
+      { "id": "bike", "symbol": "bicycle", "set": { "ride": "bike" } },
+      { "id": "ebike", "symbol": "bolt.fill", "set": { "ride": "ebike" } },
+      { "id": "cargo", "symbol": "shippingbox.fill", "set": { "ride": "cargo" } },
+      { "id": "scooter", "symbol": "scooter", "set": { "ride": "scooter" } },
+      { "id": "board", "symbol": "skateboard.fill", "set": { "ride": "board" } },
+      { "id": "monowheel", "symbol": "circle.inset.filled", "set": { "ride": "monowheel" } },
+      { "id": "horse", "symbol": "figure.equestrian.sports", "set": { "ride": "horse" } },
+      { "id": "skates", "symbol": "figure.ice.skating", "set": { "ride": "skates" } },
+      { "id": "dogsled", "symbol": "dog.fill", "set": { "ride": "dogsled" } },
+      { "id": "skis", "symbol": "figure.skiing.crosscountry", "set": { "ride": "skis" } },
+      { "id": "snowmobile", "symbol": "snowflake", "set": { "ride": "snowmobile" } }
+    ] },
+    { "says": "Games", "slots": [
+      { "id": "none", "says": "No game", "symbol": "slash.circle", "set": { "game": "none" } },
+      { "id": "zombies", "symbol": "figure.barre", "set": { "game": "zombies" } },
+      { "id": "paintball", "symbol": "paintbrush.pointed.fill", "set": { "game": "paintball" } }
+    ] }
+  ],
+  "quick": ["hands", "pistol", "camera", "bike", "board", "horse", "monowheel", "scooter"]
+}

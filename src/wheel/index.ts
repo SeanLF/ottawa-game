@@ -1,0 +1,67 @@
+import { see, show } from "../chrome/view";
+import { input } from "../controls";
+import { tempo } from "../games/tempo";
+import { rows } from "../player/move.ts";
+import { waiting } from "../rides/needs.ts";
+import { skies } from "../skies";
+import { world } from "../world";
+import { aimed, all, assigned, inUse, isOn, pages, type Press, pressed, quicks, type Slot } from "./slots.ts";
+
+const KEEP = "quick", SLOW = 0.18, REACH = 70, KEYS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
+const saved = (): unknown => { try { return JSON.parse(localStorage.getItem(KEEP) ?? "[]"); } catch { return []; } };
+/** The word a slot waits for, such as snow, or null when he can take it now. */
+export const barred = (s: Slot): string | null => (s.set?.ride ? waiting(rows, skies().snow)[s.set.ride] ?? null : null);
+export const lit = (s: Slot): boolean => isOn(s, world.get(), see("hand"));
+
+let last = all.get("pistol"), push: [number, number] = [0, 0], page = 0;
+const use = (s: Slot): void => {
+  if (barred(s)) return;
+  if (s.hand) { show("hand", s.hand); if (s.hand !== "empty" && world.get().ride !== "walk") world.set({ ride: "walk" }); }
+  else if (s.set) world.set(s.set);
+  else if (s.run) input.run(s.run);
+  if (s.hand === "pistol" || (s.set?.ride && s.set.ride !== "walk")) last = s;
+};
+const away = (s: Slot): void => { last = s; if (s.hand) show("hand", "empty"); else world.set({ ride: "walk" }); };
+const shut = (): void => { show("wheel", null); input.layer("thumb", false); input.layer("wheel", false); };
+const turn = (by: number): void => { const now = see("wheel"); if (now) { push = [0, 0]; show("wheel", { page: (now.page + by + pages.length) % pages.length, at: null }); } };
+const take = (): void => { const now = see("wheel"); shut(); if (now?.at != null) use(pages[now.page].slots[now.at]); };
+/** The mouse pushes the wheel as a stick does, from wherever it is. */
+export const pushed = (dx: number, dy: number): void => { const x = push[0] + dx / REACH, y = push[1] - dy / REACH, far = Math.max(1, Math.hypot(x, y)); push = [x / far, y / far]; };
+const BUSY = ["map", "find", "tell", "world", "feats", "sheet", "menu", "over", "cover"], RIDES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.ride)), DONE: Press = { since: Infinity, open: false };
+interface Button { action: string; press: Press; tap: () => void; page: () => number; /** Held with the right thumb, so the left stick chooses. */ thumb: boolean }
+/** Each button that opens the wheel, what a tap of it does, and the page it opens. */
+const buttons: Button[] = [
+  { action: "wheel", thumb: false, press: { since: null, open: false }, page: () => (see("hand") !== "empty" ? 0 : world.get().ride !== "walk" ? RIDES : page), tap: () => { const now = inUse(world.get(), see("hand")); if (now) away(now); else if (world.get().ride !== "walk") world.set({ ride: "walk" }); else if (last) use(last); } },
+  { action: "board", thumb: true, press: { since: null, open: false }, page: () => RIDES, tap: () => { if (world.get().ride !== "walk" || input.run("take") !== true) input.run("board"); } },
+];
+export const wheel = {
+  turn,
+  /** A click takes it before the button is let go. */
+  take: (): void => { take(); for (const b of buttons) if (b.press.open) b.press = DONE; },
+  step: (): void => {
+    const t = performance.now() / 1000, busy = BUSY.some((l) => input.layers.includes(l));
+    for (const b of buttons) {
+      if (!b.press.open && (busy || buttons.some((other) => other.press.open))) { b.press = input.hold(b.action) > 0.3 ? DONE : { since: null, open: false }; continue; }
+      const [next, did] = pressed(b.press, input.hold(b.action) > 0.3, t);
+      b.press = next;
+      if (did === "tap") b.tap();
+      if (did === "open") { push = [0, 0]; show("wheel", { page: b.page(), at: null }); input.layer("wheel", true); input.layer("thumb", b.thumb); }
+      if (did === "take") { page = see("wheel")?.page ?? page; take(); }
+    }
+    const now = see("wheel");
+    if (!now) return;
+    tempo.slow(0, SLOW);
+    const stick = input.stick("point"), at = aimed(Math.hypot(...stick) > 0.2 ? stick : push, pages[now.page].slots.length);
+    if (at !== null && at !== now.at) show("wheel", { ...now, at });
+  },
+};
+show("quick", quicks(saved()));
+input.on("nextpage", () => turn(1));
+input.on("lastpage", () => turn(-1));
+input.on("unwheel", () => { shut(); for (const b of buttons) if (b.press.open) b.press = DONE; });
+KEYS.forEach((action, n) => input.on(action, () => {
+  const now = see("wheel"), quick = see("quick");
+  if (now) { if (now.at !== null) { const next = assigned(quick, n, pages[now.page].slots[now.at].id); show("quick", next); localStorage.setItem(KEEP, JSON.stringify(next)); } return; }
+  const s = all.get(quick[n]);
+  if (s) { if (s.set?.ride && lit(s)) away(s); else use(s); }
+}));

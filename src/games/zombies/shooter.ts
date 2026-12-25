@@ -4,75 +4,159 @@ import { input } from "../../controls";
 import { me, uni } from "../../core";
 import { rumble } from "../../player/feel";
 import { hold } from "../../player/hold";
-import { type Body, fire, helped, loaded, type Make, type Part, reload, settle, type Spring, sprung, struck, type Triple } from "./gun";
+import { skies } from "../../skies";
+import type { Ride, Traffic } from "../../traffic";
+import { tempo } from "../tempo";
+import { echoes } from "./bank";
+import { glare } from "./glare";
+import { type Blow, type Body, boxed, boxOf, broken, fire, HANDS, helped, loaded, type Make, type Part, pushed, reload, REST, settle, sprung, stepped, struck, type Triple } from "./gun";
+import { marks } from "./marks";
 import type { noise } from "./noise";
-import { puffs } from "./puffs";
+import { sparks } from "./sparks";
+import { bloomed, dragged, nearest, pulled, spread, strayed } from "./steady";
+import { type Stuff, strikes } from "./strikes";
 import { weapon } from "./weapon";
 
-export interface Piece extends Make { helps: number; reaches: number }
-const EASE = 16, NARROW = 0.7, CALM = 0.5, KICK = 1.05, LATE = 0.14, STONE = [0.72, 0.7, 0.66] as const, DUST = [0.5, 0.54, 0.46] as const, EYES = 0.6;
-export const shooter = async <T extends Body>(view: View, make: Piece, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part) => void, others: () => readonly T[] = () => [], past: (from: Triple, way: Triple, reach: number) => void = () => {}) => {
-  const own = await weapon(view.scene), dust = puffs(view.scene), way = new THREE.Vector3(), { camera } = view;
-  await view.warm([...own.all, ...dust.all]);
-  let gun = loaded(make), up = false, aims = false, aim = 0, pulls = -9, held = false, given = 0, kick = 0, step = 0, spring: Spring = { at: 0, speed: 0 }, shots = 0, was = { x: me.x, y: me.y };
+export interface Piece extends Make { helps: number; reaches: number; sound?: string }
+export interface Town { ground: (x: number, y: number) => number; street: () => Traffic | null }
+const EASE = 20, CONE = 0.11, RUNS = 5.8, LOWERS = 11, NARROW = 0.7, CALM = 0.5, UP = 1.5, ASIDE = 0.9, HARD = 44, PUNCH = 0.022, LATE = 0.14, EYES = 0.6, STOP = 0.05, NEAR = 4, AIR = 70, WISPS = 0.5, WISP = 0.07, WHITE = 0.35;
+const bearing = (x: number, y: number) => ({ left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look), far: Math.hypot(x - me.x, y - me.y) });
+export const shooter = async <T extends Body>(view: View, { sound = "pistol-1", ...rest }: Piece, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part, blow: Blow) => void, others: () => readonly T[] = () => [], past: (from: Triple, way: Triple, reach: number) => void = () => {}, town: Town = { ground: () => 0, street: () => null }) => {
+  const own = await weapon(view.scene), fly = sparks(view.scene, town.ground), light = glare(view.scene), scars = marks(view.scene), way = new THREE.Vector3(), spot = new THREE.Vector3(), out = new THREE.Vector3(), ray = new THREE.Raycaster(), place = new THREE.Matrix4(), { camera } = view;
+  const make = { ...rest, sound };
+  ray.layers.enableAll();
+  sounds.fetch(sound);
+  await view.warm([...own.all, fly.all, light.all, scars.all]);
+  let gun = loaded(make), up = false, aims = false, aim = 0, pulls = -9, held = false, given = 0, gave = 0, step = 0, rise = REST, side = REST, kick = REST, twist = REST, shots = 0, load = 0, wisp = 0, bloom = 0, speed = 0, low = 0, near: ReturnType<typeof nearest> = null, was = { x: me.x, y: me.y };
   const calm = (): number => 1 - CALM * aim;
   const grab = { press: (button: number): void => { if (button === 0) pulls = uni.uT.value; if (button === 2) aims = true; }, release: (button: number): void => { if (button === 2) aims = false; }, calm };
-  own.hold.calm = calm;
-  input.on("reload", () => { if (!up || gun.filled !== null || gun.rounds === make.rounds) return; gun = reload(gun, make, uni.uT.value); sounds.load(); });
+  own.hold.calm = () => calm() * dragged(near?.near ?? 0);
+  input.on("reload", () => { if (!up || gun.filled !== null || gun.rounds === make.rounds) return; gun = reload(gun, make, uni.uT.value); load = 0; });
   const raise = (on: boolean): void => {
     if (on === up) return;
     up = on;
     aims = false;
     pulls = -9;
     hold.now = on ? own.hold : null;
-    if (!on) { own.glow(camera, 1); own.hold.figure.whole.visible = false; own.hold.carry(0); own.first(camera, false, { aim, kick, load: 0, step, go: 0 }); aim = 0; }
+    if (!on) { own.glow(camera, 1); own.hold.figure.whole.visible = false; own.hold.carry(0); own.first(camera, false, { aim, kick: 0, load: 0, step, go: 0 }); aim = 0; }
     view.seize(on ? grab : null);
+  };
+  const plain = (v: THREE.Vector3): Triple => [v.x, -v.z, v.y];
+  /** The place on the car itself, where its box was hit: the box is coarse, a mark has to lie on the paint. */
+  const onCar = (from: Triple, to: Triple, car: Ride, reach: number): { far: number; normal: Triple } | null => {
+    const drawn = town.street()?.drawn;
+    if (!drawn) return null;
+    ray.set(spot.set(from[0], from[2], -from[1]), out.set(to[0], to[2], -to[1]));
+    ray.far = reach;
+    const met = ray.intersectObject(drawn, false).find((m) => m.batchId === car.draw);
+    if (!met?.face) return null;
+    drawn.getMatrixAt(car.draw, place);
+    out.copy(met.face.normal).transformDirection(place);
+    if (out.dot(ray.ray.direction) > 0) out.negate();
+    return { far: met.distance, normal: plain(out) };
+  };
+  /** Chips, dust, sparks, the mark that stays and the sound where a shot ends. */
+  const lands = (stuff: Stuff, at: Triple, to: Triple, normal: Triple, on: Ride | null): void => {
+    const { tone, chips, dust, sparks: glints, mark, shade } = strikes[stuff], bounce = to.map((v, k) => v - 2 * normal[k] * (to[0] * normal[0] + to[1] * normal[1] + to[2] * normal[2])), off = normal.map((v, k) => v * 0.7 + bounce[k] * 0.45) as [number, number, number], from = at.map((v, k) => v + normal[k] * 0.03) as [number, number, number];
+    fly.over(at[0], at[1]);
+    fly.chips(from, off, tone, chips);
+    fly.dust(from, normal, tone, dust);
+    fly.glints(from, off, glints);
+    scars.put(at, normal, mark * (0.8 + Math.random() * 0.5), shade, on);
+    sounds.lands(stuff, bearing(at[0], at[1]));
   };
   const bang = (targets: readonly T[]): void => {
     camera.getWorldDirection(way);
-    const back = Math.hypot(camera.position.x - me.x, camera.position.z + me.y), from = [camera.position.x + way.x * back, -(camera.position.z + way.z * back), camera.position.y + way.y * back] as const, wall = view.hit(innerWidth / 2, innerHeight / 2), cover = wall ? wall.far - back : Infinity, reach = Math.min(make.reaches, cover + 0.3);
-    const to = helped(from, [way.x, -way.z, way.y], targets, (make.helps * (input.device() === "mouse" ? 1 : 2.6) * Math.PI) / 180, reach), met = struck(from, to, [...targets, ...others()], reach);
-    if (met) { dust.burst(from[0] + to[0] * met.far, from[1] + to[1] * met.far, from[2] + to[2] * met.far, DUST, 7, 0.16); shots += 1; hit(met.body, met.part); }
-    else if (wall && wall.far < make.reaches * 2) dust.burst(wall.x, wall.y, wall.z + 0.02, STONE, 5, 0.12);
+    const back = Math.hypot(camera.position.x - me.x, camera.position.z + me.y), from = [camera.position.x + way.x * back, -(camera.position.z + way.z * back), camera.position.y + way.y * back] as const, wall = view.hit(innerWidth / 2, innerHeight / 2), solid = wall ? wall.far - back : Infinity;
+    const to = strayed(helped(from, [way.x, -way.z, way.y], targets, (make.helps * (input.device() === "mouse" ? 1 : 2.6) * Math.PI) / 180, Math.min(make.reaches, solid + 0.3)), spread({ aim, speed, bloom }), Math.random), boxes = (town.street()?.rides ?? []).filter((r) => r.fleet !== "bikes" && Math.hypot(r.x - me.x, r.y - me.y) < make.reaches).map(boxOf), box = boxed(from, to, boxes, Math.min(make.reaches, solid)), car = box && onCar(from, to, box.box.car, make.reaches), reach = Math.min(make.reaches, solid + 0.3, car?.far ?? Infinity);
+    const met = struck(from, to, [...targets, ...others()], reach), at = (far: number): Triple => [from[0] + to[0] * far, from[1] + to[1] * far, from[2] + to[2] * far];
+    let ends = at(AIR);
+    if (met) {
+      const { tone, chips, dust } = strikes.cloth, high = met.high;
+      ends = at(met.far);
+      fly.over(ends[0], ends[1]);
+      fly.dust(ends, [-to[0], -to[1], 0.25 - to[2]], tone, dust);
+      fly.chips(ends, [-to[0], -to[1], 0.4 - to[2]], tone, chips);
+      shots += 1;
+      tempo.halt(STOP);
+      sounds.meets(met.part, bearing(met.body.x, met.body.y));
+      hit(met.body, met.part, { way: { x: to[0], y: to[1], z: to[2] }, high, side: met.side, push: 1 });
+    } else if (car && box) { ends = at(car.far); lands("metal", ends, to, car.normal, box.box.car); }
+    else if (wall && wall.far < make.reaches * 2) { ends = [wall.x, wall.y, wall.z]; lands(wall.kind !== "ground" ? "stone" : skies().snow > WHITE ? "snow" : "road", ends, to, [wall.normal[0], -wall.normal[2], wall.normal[1]], null); }
     past(from, to, met?.far ?? reach);
+    const tip = plain(own.muzzle(spot)), line = ends.map((v, k) => v - tip[k]) as [number, number, number], far = Math.hypot(...line);
+    if (far > NEAR) fly.trace(tip, line, far);
+    fly.smoke(tip, to, 4);
+    light.at(own.muzzle(spot));
+    own.port(spot, out);
+    fly.shell(plain(spot), plain(out));
+    sounds.tink();
   };
   return {
     own, calm,
     state: () => ({ up, aim, rounds: gun.rounds, loads: gun.filled !== null, hits: shots }),
     step: (dt: number, on: boolean, targets: readonly T[]): { bang: boolean } => {
-      const t = uni.uT.value, before = gun, pad = input.hold("fire") > 0.45;
+      const t = uni.uT.value, before = gun, pad = input.hold("fire") > 0.45, far = Math.min(1, Math.hypot(me.x - was.x, me.y - was.y));
       raise(on);
       let went = false;
       if (up) {
         if (pad && !held) pulls = t;
-        aim += ((aims || input.hold("aim") > 0.3 ? 1 : 0) - aim) * (1 - Math.exp(-EASE * dt));
+        const wants = aims || input.hold("aim") > 0.3, runs = speed > RUNS && input.hurries() && !wants && t - pulls > LATE && t - gun.shot > 0.35;
+        aim += ((wants ? 1 : 0) - aim) * (1 - Math.exp(-EASE * dt));
+        low += ((runs ? 1 : 0) - low) * (1 - Math.exp(-LOWERS * dt));
+        if (runs) gun = broken(gun);
         gun = settle(gun, make, t);
+        const [aside, along] = input.stick("look"), [across, ahead] = input.stick("walk"), eye: Triple = [camera.position.x, -camera.position.z, camera.position.y];
+        near = input.device() === "pad" ? nearest(eye, me.look, me.tilt, targets, CONE, make.reaches / 2) : null;
+        if (near) me.look += pulled(near, Math.max(Math.hypot(aside, along), 0.6 * Math.hypot(across, ahead)), dt);
         if (t - pulls < LATE) {
           const next = fire(gun, make, t);
           gun = next.gun;
           went = next.bang;
-          if (went) { pulls = -9; kick = 1; spring = { at: spring.at, speed: spring.speed + KICK * (1 - 0.45 * aim) }; own.flash(); sounds.shot(); rumble("shot", 0.85, 0.5, 70); bang(targets); }
-          else if (gun.filled !== null && before.rounds < 1) sounds.empty();
+          if (went) {
+            const sway = Math.random() - 0.5, less = 1 - 0.4 * aim;
+            pulls = -9;
+            rise = pushed(rise, UP * less);
+            side = pushed(side, ASIDE * sway * less);
+            kick = pushed(kick, HARD);
+            twist = pushed(twist, HARD * sway * 2);
+            wisp = WISPS;
+            own.flash();
+            sounds.shot(make.sound, echoes(view.wall, me.x, me.y, me.look));
+            rumble("shot", 0.85, 0.5, 70);
+            bang(targets);
+          } else if (gun.filled !== null && before.rounds < 1) sounds.empty(make.sound);
         }
-        if (gun.filled !== null && before.filled === null) sounds.load();
+        const gone = load;
+        load = gun.filled === null ? 0 : Math.min(1, 1 - (gun.filled - t) / make.reloads);
+        if (load > gone) for (const is of stepped(gone, load)) sounds.load(make.sound, is);
       }
       held = pad;
-      spring = sprung(spring, dt);
-      me.tilt += spring.at - given;
-      given = spring.at;
-      kick *= Math.exp(-14 * dt);
-      const far = Math.min(1, Math.hypot(me.x - was.x, me.y - was.y));
+      bloom = bloomed(bloom, dt, went ? 1 : 0);
+      if (dt) speed += (far / dt - speed) * (1 - Math.exp(-12 * dt));
+      rise = sprung(rise, dt);
+      side = sprung(side, dt);
+      kick = sprung(kick, dt, HANDS);
+      twist = sprung(twist, dt, HANDS);
+      me.tilt += rise.at - given;
+      me.look += side.at - gave;
+      given = rise.at;
+      gave = side.at;
       step += far * 3.1;
       was = { x: me.x, y: me.y };
       if (up) {
-        const eyes = Math.hypot(camera.position.x - me.x, camera.position.z + me.y) < EYES, load = gun.filled === null ? 0 : 1 - Math.max(0, gun.filled - t) / make.reloads;
-        own.first(camera, eyes, { aim, kick, load: Math.min(1, load), step, go: dt ? Math.min(1, far / dt / 1.6) : 0 });
-        if (aim > 0.002) { camera.fov *= 1 - (1 - NARROW) * aim * aim * (3 - 2 * aim); camera.updateProjectionMatrix(); }
+        const eyes = Math.hypot(camera.position.x - me.x, camera.position.z + me.y) < EYES;
+        own.first(camera, eyes, { aim, kick: kick.at, twist: twist.at, low, load: Math.max(0, load), step, go: dt ? Math.min(1, far / dt / 1.6) : 0 });
+        const zoom = 1 - (1 - NARROW) * aim * aim * (3 - 2 * aim), punch = 1 - PUNCH * Math.max(0, kick.at);
+        if (zoom * punch < 0.9999) { camera.fov *= zoom * punch; camera.updateProjectionMatrix(); }
+        if (wisp > 0) { const n = Math.floor(wisp / WISP); wisp -= dt; if (Math.floor(wisp / WISP) < n) fly.smoke(plain(own.muzzle(spot)), [0, 0, 1], 1, 0.16); }
         own.glow(camera, dt);
       }
-      dust.step();
+      light.step(dt, uni.uNight.value);
+      fly.step(dt);
+      scars.step((car) => !town.street()?.rides.includes(car as Ride));
       return { bang: went };
     },
-    stow: (): void => { raise(false); input.on("reload", () => {}); own.stow(); dust.stow(); },
+    stow: (): void => { raise(false); input.on("reload", () => {}); own.stow(); fly.stow(); light.stow(); scars.stow(); },
   };
 };

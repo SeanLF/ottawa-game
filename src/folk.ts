@@ -23,13 +23,15 @@ interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Flo
 export interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[]; own: number; shy?: Shy; /** What stands near, asked again every few frames. */ about?: Iterable<Near> }
 interface Near { x: number; y: number; r: number; moving?: boolean }
 interface Part { habit: string; does: Member; shown: string; lead?: Person; mate?: Person; rolled: number; look: number; dog?: Dog; kid: boolean; nerves: Nerves; seen?: Alarm; plays: string; told?: Order; stood?: Person; track?: Track }
-export interface Order { act: string; /** Goes that way with the face the other way. */ backs?: boolean; since?: number; pace?: number; to?: [dx: number, dy: number]; from?: { x: number; y: number }; ill?: number; keep?: boolean; gone?: boolean; into?: boolean; lies?: boolean; mount?: { kind: number; act: string } }
-export interface Rule { least: number; begin: (people: Person[], dt: number) => void; of: (p: Person) => Order | null; pet?: (d: Dog) => PetOrder | null }
+export interface Order { act: string; since?: number; pace?: number; to?: [dx: number, dy: number]; from?: { x: number; y: number }; ill?: number; keep?: boolean; gone?: boolean; into?: boolean; lies?: boolean; mount?: { kind: number; act: string } }
+export interface Rule { least: number; begin: (people: Person[], dt: number) => void; of: (p: Person) => Order | null; pet?: (d: Dog) => PetOrder | null; placed?: () => void }
 export interface PetOrder { act: DogAct; since?: number; back?: boolean; pace?: number; to?: [dx: number, dy: number]; ill?: number; gone?: boolean }
 export interface Dog { x: number; y: number; z: number; face: number; breed: number; own: number; size: number; act: "walk" | "run" | "stand" | "sniff"; from?: { x: number; y: number } }
 interface World extends Shore { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; lure?: (chance: () => number, x: number, y: number, stand: (far: number) => number, fit: (x: number, y: number) => boolean) => { x: number; y: number } | null }
 const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2, BOLT = 5, EACH = 4, NONE: readonly Near[] = [];
 const outside = (): Air => { const { hour, month } = town.get(), { snow, rain } = skies(); return { hour, chill: chillOf(month, snow), rain }; }, inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true });
+/** A horse and its rider are modelled along the x axis, people along the other one. */
+const ALONG = Math.PI / 2;
 export const folk = async (scene: THREE.Scene, world: World, own?: number[][], dense = 1, air: () => Air = own ? inside : outside) => {
   const roofed = air === inside, [draw, raw] = await Promise.all([company(scene, roofed), own ?? walks()]), road = own ? null : roadway((await drives()).ways);
   const ways: Way[] = [], meets = new Map<number, number[]>(), near = new Map<string, Set<number>>(), chance = lots(Math.floor(Math.random() * 1e9) + 7);
@@ -260,10 +262,9 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     const { rain } = air();
     frame += 1;
     draw.begin();
-    for (const b of herd) draw.put(b.kind, b.x, b.y, b.z, b.face, 1, [...all[b.kind].acts.stand.slice(0, 3), 0] as [number, number, number, number]);
+    for (const b of herd) draw.put(b.kind, b.x, b.y, b.z, b.face - ALONG, 1, [...all[b.kind].acts.stand.slice(0, 3), 0] as [number, number, number, number]);
     goods?.begin();
     pack?.begin();
-    if (pack) for (const d of kennel) { const breed = pack.breeds.findIndex((b) => b.id === "husky"), { id } = pack.breeds[breed]; pack.put(breed, root.compose(at.set(d.x, d.z, -d.y), turn.setFromAxisAngle(up, d.face + Math.PI / 2), size.setScalar(1)), { act: d.own % 3 === 1 ? "sniff" : "stand", pace: 0, phase: d.own * 0.37 % 1 }, tint[id][d.own % tint[id].length]); }
     const rush = world.rush?.() ?? null;
     rule?.begin(people, dt);
     for (const p of people) {
@@ -302,26 +303,27 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
         if (p.shy) { const [ax, ay] = yields(p, p.shy); gx += ax * 1.4; gy += ay * 1.4; }
         const runs = part && order?.act === "jog" && !order.into ? (part.track = track(part.track, p.x, p.y, uni.uT.value, p.own)) : null;
         if (runs && closed(runs, uni.uT.value) && !order?.to) back(p);
-        const want = Math.atan2(gy, gx) + (runs ? veer(runs, uni.uT.value) : 0), goal = runs ? headingTo(p.x, p.y, want, p.face, open) ?? want : want, heading = p.face + (order?.backs ? Math.PI : 0), left = Math.atan2(Math.sin(goal - heading), Math.cos(goal - heading));
+        const want = Math.atan2(gy, gx) + (runs ? veer(runs, uni.uT.value) : 0), goal = runs ? headingTo(p.x, p.y, want, p.face, open) ?? want : want, left = Math.atan2(Math.sin(goal - p.face), Math.cos(goal - p.face));
         const nimble = (order?.from ? 7 : 2.8) * dt;
         p.face += Math.max(-nimble, Math.min(nimble, left));
         const go = (order?.pace ?? p.pace * (flee ? 1.7 : 1)) * dt * (Math.abs(left) > 1.2 ? 0.35 : 1);
-        const way = order?.backs ? -go : go, nx = p.x + Math.cos(p.face) * way, ny = p.y + Math.sin(p.face) * way;
+        const nx = p.x + Math.cos(p.face) * go, ny = p.y + Math.sin(p.face) * go;
         if (dry(world, nx, ny) && !(order && !order.into && world.solid(nx, ny) && !world.solid(p.x, p.y))) { p.x = nx; p.y = ny; } else p.side *= 0.5;
         settle(p, dt);
       }
       if (part) { part.rolled += Math.hypot(p.x - wasX, p.y - wasY); part.look += ((part.shown === "phone" ? 0 : gaze(uni.uT.value, p.own, me.lift < 3 ? sight(p, me) : null, part.mate ? sight(p, part.mate) : null, part.seen ? sight(p, part.seen) : p.shy ? sight(p, p.shy) : null)) - part.look) * Math.min(1, dt * 5); if (part.stood) carry(part.stood, { ...part, shown: "pram" }); if (!order || part.shown === "pram") carry(p, part); if ((order && (order.ill !== undefined || !order.pace)) || (part.dog && rule?.pet?.(part.dog))) loose(part, p); else heel(p, part, dt); }
-      draw.put(p.kind, p.x, p.y, p.z, p.face, p.size, p.act, p.own, order && !order.from ? 0 : part?.look, order?.ill);
-      if (order?.mount) draw.put(order.mount.kind, p.x, p.y, p.z, p.face, p.size, [all[order.mount.kind].acts[order.mount.act][0], p.act[1], p.act[2], p.act[3]]);
+      const face = order?.mount ? p.face - ALONG : p.face;
+      draw.put(p.kind, p.x, p.y, p.z, face, p.size, p.act, p.own, order && !order.from ? 0 : part?.look, order?.ill);
+      if (order?.mount) draw.put(order.mount.kind, p.x, p.y, p.z, face, p.size, [all[order.mount.kind].acts[order.mount.act][0], p.act[1], p.act[2], p.act[3]]);
     }
     for (const d of strays) roam(d, dt);
+    rule?.placed?.();
+    street?.placed?.();
   };
   /** Nobody is drawn until the next step; where they are is kept. */
   /** Animals nobody sits on: they stand where they were left. */
   const herd: { kind: number; x: number; y: number; z: number; face: number }[] = [];
-  /** The dogs before a sled that waits. */
-  const kennel: { x: number; y: number; z: number; face: number; own: number }[] = [];
   const rest = (): void => { draw.begin(); goods?.begin(); pack?.begin(); };
-  return { step, rest, people, parts, dogs: pets, child, spared, herd, kennel, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, hire: draw.hire, beast: draw.beast, rule: (to: Rule | null): void => { rule = to; }, minds: (to: Rule): void => { street = to; } };
+  return { step, rest, people, parts, dogs: pets, child, spared, herd, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, hire: draw.hire, beast: draw.beast, rule: (to: Rule | null): void => { rule = to; }, minds: (to: Rule): void => { street = to; } };
 };
 export type Folk = Awaited<ReturnType<typeof folk>>;

@@ -1,36 +1,44 @@
 import { lights } from "../chrome/lights";
 import { me, uni } from "../core";
-import { happen } from "../happens.ts";
+import { happen, onHappen } from "../happens.ts";
 import type { Order, Person } from "../folk";
 import type { Board } from "../games/board";
 import { patience } from "./chase.ts";
-import { dims, type End, ended, outlook, release, says } from "./end.ts";
+import { dims, type End, ended, hint, outlook, release, says } from "./end.ts";
 import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
 import { comes, gives, rules } from "./law.ts";
 import type { officers } from "./officers.ts";
+import { rumble } from "../player/feel";
+import type { Part } from "../games/zombies/gun.ts";
+import { harm, health, healed, hearts, struck, WHOLE } from "./health.ts";
 import type { Site } from ".";
 import type { whistle } from "./whistle.ts";
 
 const FRESH = 7, FAR = 140, SETTLED = 0.6;
 /** The maple leaves he has, and the Mounties who come for them. They are loaded with the first leaf. */
-export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: () => string) => {
-  let law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), board: Board | null = null, end: End = null, rose = -99, known = 0, top = 0, chase: Awaited<ReturnType<typeof officers>> | null = null, asked = false;
+export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: () => string, fallen: (p: Person) => boolean) => {
+  let law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), board: Board | null = null, end: End = null, life = WHOLE, hurts = 0, rose = -99, known = 0, top = 0, chase: Awaited<ReturnType<typeof officers>> | null = null, asked = false;
   const grown = (): Person[] => { const crowd = site.crowd(); return crowd ? crowd.people.filter((p) => !crowd.child(p)) : []; };
   const call = (): void => {
     const crowd = site.crowd();
     if (asked || !crowd) return;
     asked = true;
-    import("./officers.ts").then((m) => m.officers({ ...site, crowd: () => crowd }, rules, comes, sound)).then((now) => { chase = now; }).catch((e) => { asked = false; console.warn("no officers", String(e)); });
+    import("./officers.ts").then((m) => m.officers({ ...site, fallen, crowd: () => crowd }, rules, comes, sound)).then((now) => { chase = now; }).catch((e) => { asked = false; console.warn("no officers", String(e)); });
   };
   const freed = (): void => {
     const to = release(grown(), me, FAR, (p) => outlook(p, site.free));
     law = CLEAN;
+    life = WHOLE;
     chase?.leave();
     if (!to) return;
     me.x = to.x;
     me.y = to.y;
+    me.lift = 0;
     site.turn(to.face);
   };
+  let shield = 1;
+  const hit = (blow: number): void => { if (end?.kind === "caught" || blow * shield < 3) return; life = struck(life, blow * shield, uni.uT.value); hurts += 1; sound.hurt(); rumble("bite", 0.7, 0.5, 170); };
+  onHappen(({ what, kind, much }) => { if (what === "hurt" && (kind === "landing" || kind === "crash")) hit(harm(kind, much)); });
   return {
     leaves: (): number => law.leaves,
     /** What stands on the screen about it. */
@@ -41,15 +49,16 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     },
     /** A game has begun or he does not want them: they go their way, and nothing is left of it. */
     drop: (dt: number): void => {
-      chase?.step(dt, 0, true);
-      if (!law.leaves && !end) return;
+      life = WHOLE;
+      chase?.step(dt, 0, true, 0);
+      if (!board && !law.leaves && !end) return;
       law = CLEAN;
       end = null;
-      known = 0;
+      known = top = 0;
       lights.ring = 0;
       board = null;
     },
-    step: (dt: number, { here, speed, riding, robbed }: { here: boolean; speed: number; riding: boolean; robbed: readonly Person[] }): void => {
+    step: (dt: number, { here, speed, riding, inside, robbed }: { here: boolean; speed: number; riding: boolean; /** In a car: most of a shot stays in the door. */ inside: boolean; robbed: readonly Person[] }): void => {
       const t = uni.uT.value, before = law.leaves, was = end?.kind, off = (p: Person): number => Math.hypot(p.x - me.x, p.y - me.y);
       if (before || end) {
         const close = before && speed > rules.brisk ? grown().filter((p) => off(p) < rules.passes && !robbed.includes(p)) : [];
@@ -59,8 +68,11 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
         if (bumps.full) law = did(law, gives.bump, true, t, rules);
         if (passes.full) law = did(law, gives.crowd, true, t, rules);
       }
-      const { seen, held, arrows } = chase?.step(dt, law.leaves, here) ?? { seen: false, held: null, arrows: [] };
-      if (!law.leaves && !end) { known = 0; return; }
+      const { seen, held, arrows, hits } = chase?.step(dt, end?.kind === "caught" && end.hurt ? 0 : law.leaves, here, speed) ?? { seen: false, held: null, arrows: [], hits: [] };
+      life = healed(life, t, dt);
+      shield = inside ? health.shield : 1;
+      for (const part of hits) { hit(health.him[part]); if (riding) happen("hurt", "shot"); }
+      if (!law.leaves && !end && life.left >= health.full) { known = hurts = 0; board = null; return; }
       const hidden = !seen && !robbed.some((p) => off(p) < rules.far);
       law = pass(law, !hidden, t, rules);
       if (law.leaves > known) {
@@ -69,21 +81,25 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       }
       if (law.leaves) top = Math.max(top, law.leaves);
       known = law.leaves;
-      end = ended(end, { t, held, grips: patience(speed, rules), fell: before > 0 && law.leaves === 0 });
+      end = ended(end, { t, held, grips: patience(speed, rules, riding), fell: before > 0 && law.leaves === 0 });
+      if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; caught(); }
       if (end?.kind === "lost" && was !== "lost") happen("lost", "", top);
-      if (end?.kind === "caught" && was !== "caught") {
+      if (end?.kind === "caught" && !end.hurt && was !== "caught") {
         happen("caught", "", top);
         end = { kind: "caught", since: t, ride: caught() };
       }
       if (!law.leaves) top = 0;
       if (end?.kind === "free" && was === "caught") freed();
       lights.ring = hidden && law.leaves && t - law.hidden > SETTLED ? ahead(law, t, rules) : 0;
-      board = !law.leaves && !end ? null : { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: reason(law, t, rules) }, arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts: 0, line: says(end, { leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }), again: false, dims: dims(end, t) };
+      board = { ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught" && end.hurt === true, line: says(end), again: false, dims: dims(end, t) };
     },
     held: (): boolean => end?.kind === "caught",
     order: (p: Person): Order | null => chase?.order(p) ?? null,
     riders: (): Person[] => chase?.riders() ?? [],
     unhorse: (p: Person, to: { x: number; y: number }): void => chase?.unhorse(p, to),
+    down: (p: Person): void => chase?.down(p),
+    hurt: (p: Person, part: Part): boolean => chase?.hurt(p, part) ?? true,
+    placed: (): void => chase?.placed(),
     is: (p: Person): boolean => chase?.is(p) ?? false,
     horse: (): number | null => chase?.horse ?? null,
   };

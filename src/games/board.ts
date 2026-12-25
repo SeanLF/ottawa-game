@@ -1,4 +1,4 @@
-export interface Count { says: string; value: number }
+export interface Count { says: string; value: number; tone?: string }
 export interface Leaves { now: number; of: number; fades: number; why: string }
 /** The card at the end of a round. */
 export interface End { title: string; facts: readonly { says: string; value: string }[]; note?: string }

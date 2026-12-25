@@ -5,7 +5,7 @@ import { type RefObject, useEffect, useRef } from "react";
 import { z } from "zod";
 import { input } from "../controls";
 import { sunAt } from "../light";
-import { rows } from "../player/move.ts";
+import { owned, rows } from "../player/move.ts";
 import { waiting as unmet } from "../rides/needs.ts";
 import { skies } from "../skies";
 import { shape, type State, world as record } from "../world";
@@ -24,7 +24,7 @@ const waits = (): Waits => unmet(rows, skies().snow), waiting = (f: Field): Wait
 const held = (f: Field) => clockwork.includes(f.path) ? { $state: "/now" } : null;
 const control = (f: Field) => {
   const bound = { $bindState: f.path };
-  if (menus.includes(f.path) && f.kind === "choice") return { type: "Menu", props: { label: f.says, items: f.options, value: bound, waits: f.path === "/ride" ? { $computed: "waits", args: { month: { $state: "/month" }, now: { $state: "/now" } } } : null, apart: f.path === "/ride" ? winter : [] } };
+  if (menus.includes(f.path) && f.kind === "choice") return { type: "Menu", props: { label: f.says, items: f.options.filter((o) => f.path !== "/ride" || owned(o.value)), value: bound, waits: f.path === "/ride" ? { $computed: "waits", args: { month: { $state: "/month" }, now: { $state: "/now" } } } : null, apart: f.path === "/ride" ? winter : [] } };
   if (f.kind === "choice") return { type: "ToggleGroup", props: { items: f.options, type: "single", value: bound } };
   if (f.kind === "toggle") return { type: "Switch", props: { label: f.says, name: f.path, checked: bound, checks: null, validateOn: null } };
   return { type: "Slider", props: { label: f.says, min: f.low, max: f.high, step: f.step, value: bound, day: f.path === "/hour" ? { $computed: "daylight", args: { month: { $state: "/month" } } } : null, months: f.path === "/month", disabled: held(f) } };

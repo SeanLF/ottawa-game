@@ -1,30 +1,21 @@
 {
   "reach": 3.2, "leaps": 5, "stands": { "share": 0.6, "room": 85, "most": 16, "shared": { "model": "bike-city", "paint": "#2f6f5e" }, "at": { "ring": { "turn": 1.571, "out": -0.3, "side": 0 }, "hoop": { "turn": 0, "out": 0, "side": 0.3 }, "comb": { "turn": 0, "out": 0, "side": 0.5 }, "rack_way": { "turn": 1.571, "out": -0.3, "side": 0.8 } } },
-  "spots": {
-    "scooter": { "every": 90, "by": ["ring", "hoop", "comb", "rack_way", "bench", "seat_back"], "out": 0.55, "side": 0.9, "turn": 0, "long": 1.2 },
-    "board": { "every": 130, "by": ["bench", "seat_back", "picnic", "picnic_way"], "out": 0.1, "side": 1.35, "turn": 1.571, "long": 0.9 },
-    "monowheel": { "every": 130, "by": ["bench", "seat_back", "ring", "hoop"], "out": 0.7, "side": 1.1, "turn": 1.571, "long": 0.5 },
-    "horse": { "every": 230, "by": ["picnic", "picnic_way", "flag", "table_long"], "out": 2.4, "side": 0.6, "turn": 1.571, "long": 2.4 },
-    "skis": { "every": 110, "needs": "snow", "by": ["bench", "seat_back", "picnic", "picnic_way"], "out": 0.1, "side": 1.3, "turn": 0, "long": 1.8 },
-    "snowmobile": { "every": 190, "needs": "snow", "dream": "snowmobile-quiet", "by": ["picnic", "picnic_way", "flag", "bench"], "out": 2.2, "side": 0.4, "turn": 1.571, "long": 3 },
-    "dogsled": { "every": 230, "needs": "snow", "by": ["picnic", "picnic_way", "flag", "bench"], "out": 2.6, "side": 0.8, "turn": 1.571, "long": 3 }
-  },
   "aside": 1.05,
-  "takes": {
-    "horse": { "ride": "horse", "says": "horse" },
+  "takes": { "horse": { "ride": "horse", "says": "horse" }, 
     "bike-city": { "ride": "bike", "says": "bike" },
     "bike-hybrid": { "ride": "bike", "says": "bike" },
     "bike-road": { "ride": "bike", "says": "bike" },
     "bike-carrier": { "ride": "bike", "says": "bike" },
     "bike-electric": { "ride": "ebike", "says": "e-bike" },
     "bike-cargo": { "ride": "cargo", "says": "cargo bike" },
-    "scooter": { "ride": "scooter", "says": "scooter" },
-    "board": { "ride": "board", "says": "board" },
-    "monowheel": { "ride": "monowheel", "says": "monowheel" },
-    "skis": { "ride": "skis", "says": "skis" },
-    "snowmobile": { "ride": "snowmobile", "says": "snowmobile" },
-    "snowmobile-quiet": { "ride": "snowmobile", "says": "snowmobile" },
-    "dogsled": { "ride": "dogsled", "says": "dogsled" }
+    "sedan": { "ride": "car", "says": "car" },
+    "suv": { "ride": "car", "says": "car" },
+    "hatch": { "ride": "car", "says": "car" },
+    "van": { "ride": "car", "says": "van" },
+    "taxi": { "ride": "car", "says": "taxi" },
+    "truck": { "ride": "truck", "says": "truck" },
+    "schoolbus": { "ride": "bus", "says": "school bus" },
+    "plough": { "ride": "truck", "says": "snow plough" }
   },
   "robbed": [
     { "act": "startle", "lasts": 1 },

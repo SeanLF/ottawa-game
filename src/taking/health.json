@@ -1,0 +1,7 @@
+{
+  "full": 100, "parts": 5, "rests": 5, "heals": 16, "shield": 0.35,
+  "him": { "head": 55, "chest": 22, "belly": 20, "leg": 12 },
+  "mountie": { "head": 100, "chest": 40, "belly": 35, "leg": 25 },
+  "harm": { "landing": { "safe": 8.5, "each": 7.4 }, "crash": { "safe": 9, "each": 5 } },
+  "aim": { "leaves": 3, "range": 17, "settles": 0.9, "each": 1.3, "best": 0.72, "least": 0.06, "far": 0.017, "fast": 0.045, "head": 0.07, "leg": 0.28 }
+}

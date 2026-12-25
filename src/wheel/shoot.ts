@@ -1,0 +1,65 @@
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import "../season";
+import { company } from "../bodies";
+import { drain, lifts, me, uni } from "../core";
+import type { Riding } from "../player/cycle";
+import { rows, type Vehicle } from "../player/move.ts";
+import { drawers } from "../rides";
+import { world } from "../world";
+
+/** Makes the wheel's pictures out of the city's own models: run src/wheel/shoot.py. */
+const SIZE = 512, renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(SIZE, SIZE);
+renderer.setClearColor(0, 0);
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.25;
+document.body.append(renderer.domElement);
+lifts(renderer);
+setInterval(() => { drain(24, 1e9); }, 16);
+const air = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture, wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
+export const stage = () => {
+  const scene = new THREE.Scene(), lamp = new THREE.DirectionalLight(0xfff0dc, 2.4);
+  scene.environment = air;
+  scene.environmentIntensity = 0.95;
+  lamp.position.set(3, 8, 6);
+  scene.add(lamp);
+  return scene;
+};
+const shut = (scene: THREE.Scene) => { scene.traverse((o) => { if (o instanceof THREE.Mesh && ([o.material].flat().some((m: THREE.Material) => m instanceof THREE.ShadowMaterial) || ["trail", "dust"].includes(o.name))) o.layers.set(5); if (o instanceof THREE.Points || o instanceof THREE.Line) o.layers.set(5); }); };
+export const taken = (scene: THREE.Scene, eye: [number, number, number], high: number, tall: number, along = 0): void => {
+  shut(scene);
+  const camera = new THREE.OrthographicCamera(-tall / 2, tall / 2, tall / 2, -tall / 2, 0.1, 40), way = new THREE.Vector3(...eye).normalize();
+  camera.position.copy(way.multiplyScalar(12)).add(new THREE.Vector3(along, high, 0));
+  camera.lookAt(along, high, 0);
+  uni.uMe.value.copy(camera.position);
+  renderer.render(scene, camera);
+};
+const ride = async (id: Vehicle, eye: [number, number, number], high: number, tall: number, month = 7, along = 0, line = 0) => {
+  world.set({ month, now: false });
+  Object.assign(me, { x: 0, y: 0, look: 0, lift: 0, dream: 0 });
+  const scene = stage(), draw = await drawers[rows[id].draw](scene, rows[id]), p: Riding = { x: 0, y: 0, z: 0, face: 0, lean: 0, ahead: 0, down: 0, jolt: 0, nod: 0, beat: 0, stop: 0, on: null, bend: 0, line, under: () => 0 };
+  for (let k = 0; k < 60; k += 1) { uni.uT.value += 1 / 60; Object.assign(p, { ahead: rows[id].cruise * 0.6 }); draw(1 / 60, p); await wait(16); }
+  taken(scene, eye, high, tall, along);
+};
+/** Somebody of the city in the middle of something. */
+const body = async (who: string, act: string, lesson: string, row: number, face: number, ill: number, eye: [number, number, number], high: number, tall: number, along = 0) => {
+  world.set({ month: 7, now: false });
+  Object.assign(me, { x: 0, y: 0, look: 0, lift: 0, dream: 0 });
+  const scene = stage(), town = await company(scene), one = town.list.findIndex((k) => k.id === who);
+  while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < town.list.length * 3) await wait(100);
+  if (lesson) await town.learn(lesson);
+  for (let k = 0; k < 40; k += 1) { uni.uT.value += 1 / 60; town.begin(); town.put(one, 0, 0, 0, face, 1, [town.list[one].acts[act][0], town.list[one].acts[act][1], 0, row], 0, 0, ill); await wait(16); }
+  taken(scene, eye, high, tall, along);
+};
+const thing = async (url: string, turn: number, eye: [number, number, number], high: number, tall: number, along = 0) => {
+  const scene = stage(), { scene: model } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
+  model.traverse((o) => { if (o instanceof THREE.Mesh) o.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35, side: THREE.DoubleSide }); });
+  model.rotation.y = turn;
+  scene.add(model);
+  taken(scene, eye, high, tall, along);
+};
+Object.assign(window, { shoot: { ride, body, thing } });
+document.body.dataset.ready = "";

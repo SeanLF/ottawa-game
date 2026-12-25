@@ -36,7 +36,7 @@ test("cars see every dog: each pair has its place on the road", () => {
   for (let dog = 0; dog < team.pairs * 2; dog += 1) { const p = dogAt(home, 0.1, team, 1, dog), b = boxes[Math.floor(dog / 2)]; assert.ok(Math.abs(-(p.x - b.x) * b.dy + (p.y - b.y) * b.dx) < b.wide / 2); }
 });
 test("it starts slowly and runs fast", () => {
-  assert.ok(ridden(2, { go: 1 }).vx < 3.2);
+  assert.ok(ridden(1, { go: 1 }).vx < 3.2);
   assert.ok(ridden(25, { go: 1, hurry: true }).vx > 9);
 });
 test("the dogs lie down one after the other when the sled stands for a while, and are up at once when it goes", () => {

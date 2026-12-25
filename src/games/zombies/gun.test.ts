@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fire, helped, loaded, reload, settle, type Spring, sprung, struck } from "./gun.ts";
+import { boxed, broken, fire, HANDS, helped, loaded, pushed, reload, REST, settle, type Spring, sprung, stepped, struck } from "./gun.ts";
 
 const make = { rounds: 3, every: 0.2, reloads: 1.5 }, way = (x: number, y: number, z: number): [number, number, number] => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
 test("a held trigger fires no faster than the gun can, and an empty gun loads itself", () => {
@@ -21,7 +21,7 @@ test("a shot meets the nearest body, tells head from trunk, and stops at a wall 
   const near = { x: 10, y: 0, z: 0, face: Math.PI, size: 1 }, far = { ...near, x: 14 }, eye: [number, number, number] = [0, 0, 1.6];
   assert.equal(struck(eye, way(9.76, 0, -0.08), [far, near], 50)?.part, "head");
   assert.equal(struck(eye, way(10, 0, -0.6), [far, near], 50)?.body, near);
-  assert.equal(struck(eye, way(10, 0, -0.6), [far, near], 50)?.part, "body");
+  assert.equal(struck(eye, way(10, 0, -0.6), [far, near], 50)?.part, "chest");
   assert.equal(struck(eye, way(10, 0, -0.6), [near], 6), null);
   assert.equal(struck(eye, way(10, 2, 0), [near], 50), null);
   assert.equal(struck(eye, way(-1, 0, 0), [near], 50), null);
@@ -38,4 +38,43 @@ test("the kick goes up at once, comes back to rest and never swings far below", 
   for (let t = 0; t < 1; t += 1 / 60) { kick = sprung(kick, 1 / 60); if (kick.at > high) { high = kick.at; when = t; } low = Math.min(low, kick.at); }
   assert.ok(high > 0.015 && high < 0.04 && when < 0.1, `${high} ${when}`);
   assert.ok(Math.abs(kick.at) < 1e-4 && low > -high * 0.08);
+});
+test("a hit says which part it met, how high, and on which side as the body sees it", () => {
+  const at = (y: number, z: number) => struck([0, y, z], [1, 0, 0], [{ ...body, lean: 0 }], 50);
+  assert.deepEqual([1.52, 1.2, 0.9, 0.5].map((z) => at(0, z)?.part), ["head", "chest", "belly", "leg"]);
+  assert.ok(Math.abs((at(0, 0.9)?.high ?? 0) - 0.9) < 1e-9);
+  assert.deepEqual([-0.2, 0, 0.2].map((y) => at(y, 1.2)?.side), ["left", "middle", "right"]);
+  assert.equal(struck([0, 0, 0.9], [1, 0, 0], [{ ...body, size: 0.6, lean: 0 }], 50)?.part, "head");
+});
+test("a car stops a shot at the side that faces him, and one beside it or behind the reach does not", () => {
+  const car = { x: 10, y: 0, z: 0, dx: 0, dy: 1, front: 2, rear: -2, half: 0.9, low: 0.2, high: 1.4 }, side = boxed([0, 1, 1], [1, 0, 0], [car], 50);
+  assert.ok(side && Math.abs(side.far - 9.1) < 1e-9);
+  assert.deepEqual(side.normal.map((v) => v + 0), [-1, 0, 0]);
+  assert.deepEqual(boxed([10, 9, 1], [0, -1, 0], [car], 50)?.normal.map((v) => v + 0), [0, 1, 0]);
+  assert.deepEqual(boxed([10, 0, 5], [0, 0, -1], [car], 50)?.normal.map((v) => v + 0), [0, 0, 1]);
+  assert.equal(boxed([0, 3, 1], [1, 0, 0], [car], 50), null);
+  assert.equal(boxed([0, 0, 1.8], [1, 0, 0], [car], 50), null);
+  assert.equal(boxed([0, 0, 1], [1, 0, 0], [car], 9), null);
+  assert.equal(boxed([0, 0, 1], [-1, 0, 0], [car], 50), null);
+  assert.equal(boxed([0, 0, 1], [1, 0, 0], [{ ...car, x: 20 }, car], 50)?.box, car);
+});
+test("what he holds swings once past its rest and is still again within half a second", () => {
+  let gun: Spring = pushed(REST, 1), high = 0, low = 0;
+  for (let t = 0; t < 0.5; t += 1 / 60) { gun = sprung(gun, 1 / 60, HANDS); high = Math.max(high, gun.at); low = Math.min(low, gun.at); }
+  assert.ok(low < -high * 0.08 && low > -high * 0.4, `${high} ${low}`);
+  assert.ok(Math.abs(gun.at) < high * 0.03);
+});
+test("loading goes out, in, slide, each once, however long a frame takes", () => {
+  const all: string[] = [];
+  for (let k = 0; k <= 60; k += 1) all.push(...stepped(k / 60, (k + 1) / 60));
+  assert.deepEqual(all, ["out", "in", "slide"]);
+  assert.deepEqual(stepped(0, 1), all);
+});
+test("a sprint breaks loading off, and an empty gun begins again at the next pull", () => {
+  let gun = loaded(make);
+  for (const t of [0, 0.3, 0.6]) gun = fire(gun, make, t).gun;
+  assert.notEqual(gun.filled, null);
+  gun = broken(gun);
+  assert.equal(settle(gun, make, 9).rounds, 0);
+  assert.equal(fire(gun, make, 9).gun.filled, 9 + make.reloads);
 });

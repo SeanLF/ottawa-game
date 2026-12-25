@@ -3,6 +3,8 @@ export interface Make { rounds: number; every: number; reloads: number }
 export const loaded = ({ rounds }: Make): Gun => ({ rounds, ready: 0, filled: null, shot: -9 });
 export const settle = (gun: Gun, make: Make, t: number): Gun => (gun.filled !== null && t >= gun.filled ? { ...gun, rounds: make.rounds, filled: null } : gun);
 export const reload = (gun: Gun, make: Make, t: number): Gun => (gun.filled !== null || gun.rounds === make.rounds ? gun : { ...gun, filled: t + make.reloads });
+/** He runs off while loading: the magazine stays as it was, and he has to begin again. */
+export const broken = (gun: Gun): Gun => (gun.filled === null ? gun : { ...gun, filled: null });
 export const fire = (gun: Gun, make: Make, t: number): { gun: Gun; bang: boolean } => {
   const now = settle(gun, make, t);
   if (now.filled !== null || t < now.ready) return { gun: now, bang: false };
@@ -11,9 +13,17 @@ export const fire = (gun: Gun, make: Make, t: number): { gun: Gun; bang: boolean
   return { gun: next.rounds ? next : reload(next, make, t + make.every), bang: true };
 };
 
+/** The steps of loading, by the share of its time that has passed. */
+export const STEPS = [["out", 0.12], ["in", 0.52], ["slide", 0.84]] as const;
+/** The steps that came between two moments of loading. */
+export const stepped = (before: number, now: number): (typeof STEPS)[number][0][] => STEPS.filter(([, at]) => before < at && now >= at).map(([is]) => is);
+
 export type Triple = readonly [number, number, number];
 export interface Body { x: number; y: number; z: number; face: number; size: number; wide?: number; lean?: number }
-export type Part = "head" | "body";
+export type Part = "head" | "chest" | "belly" | "leg";
+export type Side = "left" | "middle" | "right";
+/** How a shot came in: its way as a unit vector (east, north, up), how high above his feet it hit, on which side as he sees it, and how hard; 1 is the pistol. */
+export interface Blow { way: { x: number; y: number; z: number }; high: number; side: Side; push: number }
 const LEAN = 0.24, HEAD = { high: 1.52, wide: 0.17 }, TRUNK = { low: 0.25, high: 1.3, wide: 0.27 };
 const ball = (from: Triple, way: Triple, at: Triple, wide: number): number | null => {
   const d = at.map((v, k) => v - from[k]), along = d[0] * way[0] + d[1] * way[1] + d[2] * way[2], off = d[0] ** 2 + d[1] ** 2 + d[2] ** 2 - along ** 2;
@@ -27,11 +37,39 @@ const post = (from: Triple, way: Triple, x: number, y: number, low: number, high
   const t = middle - Math.sqrt((wide * wide - off * off) / flat), z = from[2] + way[2] * t;
   return t > 0 && z > low && z < high ? t : null;
 };
-export const struck = <T extends Body>(from: Triple, way: Triple, bodies: Iterable<T>, reach: number): { body: T; part: Part; far: number } | null => {
-  let best: { body: T; part: Part; far: number } | null = null;
+const LEGS = 0.78, BELLY = 1.02, MIDDLE = 0.08;
+const partAt = (high: number): Part => (high < LEGS ? "leg" : high < BELLY ? "belly" : "chest");
+export interface Struck<T> { body: T; part: Part; side: Side; high: number; far: number }
+export const struck = <T extends Body>(from: Triple, way: Triple, bodies: Iterable<T>, reach: number): Struck<T> | null => {
+  let best: { body: T; head: boolean; far: number } | null = null;
   for (const body of bodies) {
     const { x, y, z, face, size, wide: more = 1, lean = LEAN } = body, lx = Math.cos(face) * lean * size, ly = Math.sin(face) * lean * size;
-    for (const [part, far] of [["head", ball(from, way, [x + lx, y + ly, z + HEAD.high * size], HEAD.wide * size * more)], ["body", post(from, way, x + lx * 0.4, y + ly * 0.4, z + TRUNK.low * size, z + TRUNK.high * size, TRUNK.wide * size * more)]] as const) if (far !== null && far < (best?.far ?? reach)) best = { body, part, far };
+    for (const [part, far] of [["head", ball(from, way, [x + lx, y + ly, z + HEAD.high * size], HEAD.wide * size * more)], ["body", post(from, way, x + lx * 0.4, y + ly * 0.4, z + TRUNK.low * size, z + TRUNK.high * size, TRUNK.wide * size * more)]] as const) if (far !== null && far < (best?.far ?? reach)) best = { body, head: part === "head", far };
+  }
+  if (!best) return null;
+  const { body, head, far } = best, [x, y, z] = from.map((v, k) => v + way[k] * far), high = z - body.z, off = (y - body.y) * Math.cos(body.face) - (x - body.x) * Math.sin(body.face);
+  return { body, part: head ? "head" : partAt(high / body.size), side: Math.abs(off) < MIDDLE * body.size ? "middle" : off > 0 ? "left" : "right", high, far };
+};
+/** A box that stands along its own way: a car or a bus, in metres from its middle. */
+export interface Box { x: number; y: number; z: number; dx: number; dy: number; front: number; rear: number; half: number; low: number; high: number }
+interface Car { x: number; y: number; z: number; dx: number; dy: number; front: number; rear: number; wide: number; tall: number }
+/** The box round a car, a little larger than it is, because its rides know their width without the mirrors. */
+export const boxOf = <T extends Car>(car: T): Box & { car: T } => { const { x, y, z, dx, dy, front, rear, wide, tall } = car; return { x, y, z, dx, dy, front: front + 0.05, rear: rear - 0.05, half: wide / 2 + 0.2, low: 0.1, high: tall + 0.05, car }; };
+/** Where a shot meets the nearest of these boxes, and the side of it that it hits. */
+export const boxed = <T extends Box>(from: Triple, way: Triple, boxes: Iterable<T>, reach: number): { box: T; far: number; normal: Triple } | null => {
+  let best: { box: T; far: number; normal: Triple } | null = null;
+  for (const box of boxes) {
+    const { dx, dy } = box, px = from[0] - box.x, py = from[1] - box.y, at = [px * dx + py * dy, py * dx - px * dy, from[2] - box.z], to = [way[0] * dx + way[1] * dy, way[1] * dx - way[0] * dy, way[2]], span = [[box.rear, box.front], [-box.half, box.half], [box.low, box.high]];
+    let enters = 0, leaves = best?.far ?? reach, axis = -1;
+    for (let k = 0; k < 3; k += 1) {
+      if (Math.abs(to[k]) < 1e-9) { if (at[k] < span[k][0] || at[k] > span[k][1]) leaves = -1; continue; }
+      const a = (span[k][0] - at[k]) / to[k], b = (span[k][1] - at[k]) / to[k];
+      if (Math.min(a, b) > enters) { enters = Math.min(a, b); axis = k; }
+      leaves = Math.min(leaves, Math.max(a, b));
+    }
+    if (axis < 0 || enters >= leaves) continue;
+    const s = -Math.sign(to[axis]);
+    best = { box, far: enters, normal: axis === 0 ? [dx * s, dy * s, 0] : axis === 1 ? [-dy * s, dx * s, 0] : [0, 0, s] };
   }
   return best;
 };
@@ -48,5 +86,9 @@ export const helped = (from: Triple, way: Triple, bodies: Iterable<Body>, cone: 
 };
 
 export interface Spring { at: number; speed: number }
-const STIFF = 230, DAMP = 25;
-export const sprung = ({ at, speed }: Spring, dt: number): Spring => { const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n; let a = at, v = speed; for (let k = 0; k < n; k += 1) { v += (-STIFF * a - DAMP * v) * h; a += v * h; } return { at: a, speed: v }; };
+export interface Coil { stiff: number; damp: number }
+/** The view comes back without swinging; what he holds in his hands swings once past its rest. */
+export const VIEW: Coil = { stiff: 230, damp: 25 }, HANDS: Coil = { stiff: 520, damp: 25 };
+export const REST: Spring = { at: 0, speed: 0 };
+export const sprung = ({ at, speed }: Spring, dt: number, { stiff, damp }: Coil = VIEW): Spring => { const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n; let a = at, v = speed; for (let k = 0; k < n; k += 1) { v += (-stiff * a - damp * v) * h; a += v * h; } return { at: a, speed: v }; };
+export const pushed = ({ at, speed }: Spring, by: number): Spring => ({ at, speed: speed + by });

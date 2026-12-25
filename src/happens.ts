@@ -3,6 +3,7 @@ export const WHAT = {
   felt: "his controller had a reason to shake; kind: wall, post, tree, car, landing, jump, tip, shot, bite; much: how hard, 0 to 1",
   jumped: "he hops or jumps",
   fell: "he falls into or down something; kind: canal, river, stairs, roof; much: metres",
+  hurt: "he hits something too hard; kind: landing, crash, shot; much: metres a second",
   hit: "his shot hits; kind: zombie, officer, person, thing",
   head: "his shot hits a head; kind: zombie, officer, person",
   cured: "somebody bitten is well again because of him; kind: adult, dog",

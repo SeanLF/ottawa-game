@@ -5,9 +5,10 @@ import { board } from "./board";
 import { dogsled } from "./dogsled";
 import { horse } from "./horse";
 import { monowheel } from "./monowheel";
+import { motor } from "./motor";
 import { scooter } from "./scooter";
 import { skates } from "./skates";
 import { skis } from "./skis";
 import { snowmobile } from "./snowmobile";
 
-export const drawers: Record<string, (scene: THREE.Scene, row: Wheels) => Promise<Drawer>> = { cycle, board, monowheel, dogsled, horse, scooter, skates, skis, snowmobile };
+export const drawers: Record<string, (scene: THREE.Scene, row: Wheels) => Promise<Drawer>> = { cycle, board, monowheel, motor, dogsled, horse, scooter, skates, skis, snowmobile };

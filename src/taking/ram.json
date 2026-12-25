@@ -1,0 +1,9 @@
+{
+  "swift": 4.2, "reach": 0.55, "leap": 0.9, "shove": 0.45, "stands": 7, "bullet": 6, "body": 5,
+  "smokes": 55,
+  "worn": {
+    "motor": { "safe": 4, "each": 3.4 },
+    "heavy": { "safe": 5, "each": 1.7 },
+    "light": { "safe": 6, "each": 6 }
+  }
+}

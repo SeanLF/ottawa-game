@@ -6,7 +6,7 @@ import type { Machine } from "./plough";
 import frame from "./people/bikes.json";
 
 export type Part = [code: number, x: number, y: number, z: number];
-export interface Vehicle extends Machine { file?: string; parts?: (Part | null)[]; farParts?: (Part | null)[]; wheels?: [x: number, y: number, z: number, r: number][]; fit?: string; /** Its rider stands on it and moves like this. */ act?: string; gear?: number; base?: number }
+export interface Vehicle extends Machine { file?: string; parts?: (Part | null)[]; farParts?: (Part | null)[]; wheels?: [x: number, y: number, z: number, r: number][]; fit?: string; gear?: number; base?: number }
 export interface Yard { list: Vehicle[]; cars: THREE.BatchedMesh; shade: THREE.BatchedMesh; shapeAt: number[]; shadeAt: number[]; slots: number[] }
 const files = new Map<string, string>(Object.entries(frame.bikes).flatMap(([id, spec]) => ("file" in spec ? [[`bike-${id}`, spec.file] as const] : [])));
 const axis = frame.headAngle * Math.PI / 180, seat = frame.seatAngle * Math.PI / 180, f = (n: number) => n.toFixed(5);

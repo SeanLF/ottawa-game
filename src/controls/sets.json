@@ -3,7 +3,7 @@
     "controls": [
       { "action": "walk", "is": "stick", "says": "Walk", "keyboard": ["KeyW:+y", "KeyA:-x", "KeyS:-y", "KeyD:+x"], "gamepad": ["Gamepad_Left2D"] },
       { "action": "look", "is": "stick", "says": "Look around", "keyboard": ["ArrowLeft:-x", "ArrowUp:+y", "ArrowDown:-y", "ArrowRight:+x"], "gamepad": ["Gamepad_Right2D"] },
-      { "action": "hurry", "is": "hold", "says": "Go faster", "keyboard": ["ShiftLeft", "ShiftRight"], "gamepad": ["Gamepad_LeftThumbstick"] },
+      { "action": "hurry", "is": "hold", "says": "Run, one tap is enough", "keyboard": ["ShiftLeft", "ShiftRight"], "gamepad": ["Gamepad_LeftThumbstick"] },
       { "action": "jump", "is": "press", "says": "Hop", "keyboard": ["Space"], "gamepad": ["Gamepad_FaceButton_Bottom"] },
       { "action": "rise", "is": "hold", "says": "Go up", "keyboard": ["Space"], "gamepad": ["Gamepad_RightTriggerAxis"] },
       { "action": "sink", "is": "hold", "says": "Go down", "keyboard": ["KeyC"], "gamepad": ["Gamepad_LeftTriggerAxis"] },
@@ -22,9 +22,33 @@
       { "action": "help", "is": "press", "says": "Controls", "keyboard": ["KeyH", "F1", "?"], "gamepad": ["Gamepad_Special_Right"] },
       { "action": "close", "is": "press", "says": "Close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] },
       { "action": "take", "is": "press", "says": "Take a ride", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "wheel", "is": "hold", "says": "Quick wheel, or tap to put away and take again", "keyboard": ["Tab"], "gamepad": ["Gamepad_LeftShoulder"] },
+      { "action": "first", "is": "press", "says": "Quick slots 1 to 8", "keyboard": ["Digit1"], "gamepad": [] },
+      { "action": "second", "is": "press", "says": "Quick slot 2", "keyboard": ["Digit2"], "gamepad": [], "hidden": true },
+      { "action": "third", "is": "press", "says": "Quick slot 3", "keyboard": ["Digit3"], "gamepad": [], "hidden": true },
+      { "action": "fourth", "is": "press", "says": "Quick slot 4", "keyboard": ["Digit4"], "gamepad": [], "hidden": true },
+      { "action": "fifth", "is": "press", "says": "Quick slot 5", "keyboard": ["Digit5"], "gamepad": [], "hidden": true },
+      { "action": "sixth", "is": "press", "says": "Quick slot 6", "keyboard": ["Digit6"], "gamepad": [], "hidden": true },
+      { "action": "seventh", "is": "press", "says": "Quick slot 7", "keyboard": ["Digit7"], "gamepad": [], "hidden": true },
+      { "action": "eighth", "is": "press", "says": "Quick slot 8", "keyboard": ["Digit8"], "gamepad": [], "hidden": true },
       { "action": "draw", "is": "press", "says": "Take out the pistol", "keyboard": ["KeyQ"], "gamepad": [] },
-      { "action": "board", "is": "press", "says": "Get on or off", "keyboard": ["KeyR"], "gamepad": ["Gamepad_FaceButton_Top"] },
+      { "action": "board", "is": "hold", "says": "Get on or off, hold to choose a ride", "keyboard": ["KeyR"], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "view", "is": "press", "says": "Change the view", "keyboard": ["KeyV"], "gamepad": ["Gamepad_RightThumbstick"] }
+    ]
+  },
+  "wheel": {
+    "only": ["walk", "hurry", "rise", "sink", "wheel", "board", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"],
+    "controls": [
+      { "action": "point", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_Right2D"] },
+      { "action": "nextpage", "is": "press", "says": "Next page", "keyboard": ["KeyE"], "gamepad": ["Gamepad_RightShoulder", "Gamepad_DPad_Right"] },
+      { "action": "lastpage", "is": "press", "says": "Page before", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_DPad_Left"] },
+      { "action": "unwheel", "is": "press", "says": "Leave it", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
+    ]
+  },
+  "thumb": {
+    "only": ["hurry", "rise", "sink", "wheel", "board", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "nextpage", "lastpage", "unwheel"],
+    "controls": [
+      { "action": "point", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_Left2D"] }
     ]
   },
   "map": {
@@ -120,6 +144,13 @@
       { "action": "aim", "is": "hold", "says": "Aim", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
       { "action": "reload", "is": "press", "says": "Load the pistol", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "seize", "is": "hold", "says": "Take a ride", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Left"] }
+    ]
+  },
+  "paintball": {
+    "controls": [
+      { "action": "fire", "is": "hold", "says": "Fire", "keyboard": [], "gamepad": ["Gamepad_RightTriggerAxis"] },
+      { "action": "aim", "is": "hold", "says": "Aim", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
+      { "action": "reload", "is": "press", "says": "Fill the hopper", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_FaceButton_Left"] }
     ]
   },
   "tennis": {

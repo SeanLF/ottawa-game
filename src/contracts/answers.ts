@@ -21,6 +21,9 @@ import type { Mark } from "../landmarks";
 import { unpack } from "../marks.ts";
 import type { Machine } from "../plough";
 import type { Net } from "../roads";
+import type { Stair } from "../stairs/flight";
+import type { Through } from "../through/open";
+import type { Dug } from "../under/dig";
 import type { Sign } from "../signs";
 import type { Named } from "../streets";
 import type { Section } from "../transit/coach";
@@ -121,6 +124,10 @@ const fences: z.ZodType<Fences> = z.looseObject({ names: z.array(text).min(1), r
 const flight = z.tuple([z.int(), z.int().min(0).max(2), number, number, number.nullable(), number, number, number, number.min(-0.2).max(0.2), number.min(0).max(90)]), flights: z.ZodType<Heard> = z.object({ now: number, at: number, live: z.boolean(), next: number.min(15), planes: z.array(flight) });
 const spot4 = z.tuple([number, number, number, number]), ring = z.array(z.tuple([number, number])).min(2), sands: z.ZodType<Sands> = z.object({ beaches: z.array(z.object({ name: z.string(), x: number, y: number, sand: ring.min(3), shore: z.array(ring).min(1), chairs: z.array(spot4).min(1) })).min(4), nets: z.array(spot4) });
 const yards: z.ZodType<Names> = z.object({ names: z.array(z.string()).min(10), trees: number, pieces: z.array(z.tuple([number, number, number])).min(100) }).refine((y) => y.trees < y.names.length, "more kinds of trees than names");
+const sheet = z.object({ v: z.array(number).refine((l) => l.length % 3 === 0, "not x, y and z"), t: z.array(z.int().min(0)).refine((l) => l.length % 3 === 0, "not triangles") }).refine(({ v, t }) => t.every((k) => k < v.length / 3), "a triangle without a corner"), many = z.array(z.array(number));
+const dug: z.ZodType<Dug> = z.object({ passages: z.array(z.object({ ids: z.array(z.int()).min(1), floor: sheet, roof: sheet, walls: z.array(z.tuple([z.int(), z.array(number)])), gates: many, ways: many })).min(1), ground: z.record(z.string().regex(/^-?\d+,-?\d+$/), z.object({ gone: z.array(z.int().min(0)), left: z.array(number) })) });
+const through: z.ZodType<Through[]> = z.array(z.object({ ways: z.array(z.int()).min(1), house: z.int(), kind: z.enum(["house", "link", "canopy"]), whole: z.boolean(), z: number, floor: number, room: many, open: many, roof: sheet, walls: many, posts: z.array(segment), lamps: z.array(point) }).refine((p) => p.z > p.floor, "the ceiling is below the floor")).min(1);
+const stair: z.ZodType<Stair> = z.looseObject({ id: z.int(), wide: number.positive(), sort: z.int().min(0), n: z.int().min(1), at: z.array(number).min(8).refine((l) => l.length % 4 === 0, "not x, y, ground and top"), bank: z.array(number).optional() });
 const route = z.array(number).min(4).refine((l) => l.length % 2 === 0, "not pairs of x and y"), stand = z.tuple([number, number, number]), airport: z.ZodType<Airport> = z.object({ runways: z.array(z.tuple([number, number, number, number, number])).length(4), seats: z.array(stand).min(6), parked: z.array(stand), ways: z.array(z.array(z.tuple([route, route]))) }).refine((a) => a.ways.length === a.runways.length && a.ways.every((w) => w.length === a.seats.length), "a runway or a stand has no way to it");
 const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/tile\/-?\d+\/-?\d+$/, tile],
@@ -136,6 +143,9 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/models\/far\/yards-\d+\.json$/, yards],
   [/^\/models\/far\/beaches-\d+\.json$/, sands],
   [/^\/indoor$/, indoor],
+  [/^\/under$/, dug],
+  [/^\/through$/, through],
+  [/^\/stairs$/, z.array(stair).min(1)],
   [/^\/faces$/, z.array(z.looseObject({ ax: number, ay: number, bx: number, by: number, z0: number, z1: number, file: text, credit: text, own: z.string().regex(/^-?\d+$/) })) satisfies z.ZodType<Face[]>],
   [/^\/kinds$/, z.record(z.string().regex(/^-?\d+$/), z.int().min(0).max(9))],
   [/^\/frame$/, z.object({ lng: number, lat: number, toLngLat: segment, toLocal: segment }) satisfies z.ZodType<Frame>],
