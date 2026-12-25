@@ -31,7 +31,7 @@ const HURT: Stance = { hips: [-0.05, -0.1, -0.06], low: [14, 6, -4], chest: [26,
 const KNEES: Stance = { hips: [0, 0, 0], low: [0, 14, 0], chest: [6, 52, 0], head: [4, 74, 6], l: { way: [-0.1, 0.06, 0.3], fingers: [-0.5, 0.55, -0.4], palm: [-0.6, 0, -0.8], pole: [0.8, -0.6, 0.2] }, r: { way: [0.1, 0.06, 0.3], fingers: [0.5, 0.55, -0.4], palm: [0.6, 0, -0.8], pole: [-0.8, -0.6, 0.2] }, feet: { l: flat(0.1, 0), r: flat(-0.1, 0) } };
 const HIT: Partial<Stance> = { chest: [-24, -14, 8], head: [-30, -20, 10] };
 const GRAB: Partial<Stance> = { chest: [0, 40, 0], head: [6, 14, 16] };
-const BACK: Stance = { hips: [0.02, 0.12, -0.42], low: [4, -88, 0], chest: [6, -87, 4], head: [22, -80, 0], l: { way: [0.4, -0.05, 0.28], fingers: [0.85, -0.1, 0.4], palm: [0, 1, 0], pole: [0.4, 0.2, 0.9] }, r: { way: [-0.36, -0.05, -0.3], fingers: [-0.8, -0.1, -0.5], palm: [0, 1, 0], pole: [-0.4, 0.2, 0.9] }, feet: { l: flat(0.16, 0.42), r: flat(-0.13, 0.36) } };
+const BACK: Stance = { hips: [0.02, 0.12, -0.42], low: [4, -88, 0], chest: [6, -87, 4], head: [22, -80, 0], l: { way: [0.4, -0.05, 0.28], fingers: [0.85, -0.1, 0.4], palm: [0, 1, 0], pole: [0.4, 0.2, 0.9] }, r: { way: [-0.36, -0.05, -0.3], fingers: [-0.8, -0.1, -0.5], palm: [0, 1, 0], pole: [-0.4, 0.2, 0.9] }, feet: { l: flat(0.075, 0.985), r: flat(-0.065, 0.965) } };
 
 export const undead = (body: Body) => {
   const { of, rest, leg, arm, foot, start, grip } = rig(body), [thigh, shin] = leg("l"), reach = arm("l")[0] + arm("l")[1], size = reach / 0.56, tall = rest("pelvis").y, drop = tall - rest("thigh_l").y;
@@ -42,7 +42,7 @@ export const undead = (body: Body) => {
     feet: SIDES.map(([side, sign]) => {
       const { at, tip, out, pole } = s.feet[side], turned = facing([sign * out, 0, 0]);
       if (place === "knees") return { ankle: v([sign * 0.1 * size, 0.075 * size, -shin * 0.995]), sole: facing([-sign * 6, 152, 0]), pole: v([0, -0.2, 1]) };
-      if (place === "back") return { ankle: v([at[0] * size, 0.07 * size, at[2] * size]), sole: facing([sign * 34, -62, 0]), pole: v([sign * 0.3, 1, 0.1]) };
+      if (place === "back") return { ankle: v([at[0] * size, 0.07 * size, s.hips[2] * size + (thigh + shin) * at[2]]), sole: facing([sign * 20, -58, 0]), pole: v([sign * 0.04, 1, 0.1]) };
       const { turn, sole } = foot(side, tip * RAD);
       return { ankle: v([at[0] * size, frame.sole + at[1], at[2] * size]).sub(sole.applyQuaternion(turned)), sole: turned.multiply(turn), pole: v(pole) };
     }),

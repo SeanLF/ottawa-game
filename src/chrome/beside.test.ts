@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Plan } from "../inside/plan.ts";
-import { beside } from "./beside.ts";
+import { beside, roomAt } from "./beside.ts";
 
 const plan = { outline: [[[0, 0], [100, 0], [100, 50], [0, 50]]] } as unknown as Plan;
 const doors: [number, number, number][] = [[0, 25, -1], [100, 25, 1]];
@@ -14,4 +14,9 @@ test("nobody is set down under the shopping centre, but in front of its nearest 
 test("a place beside the centre stays where it is", () => {
   assert.deepEqual(beside(inn, { x: 120, y: 20 }), { x: 120, y: 20 });
   assert.deepEqual(beside(null, { x: 80, y: 20 }), { x: 80, y: 20 });
+});
+test("a place under the roof is a place inside, on the level asked for", () => {
+  assert.deepEqual(roomAt(plan, { x: 80, y: 20 }, 2), { x: 80, y: 20, level: 2 });
+  assert.equal(roomAt(plan, { x: 120, y: 20 }, 2), null);
+  assert.equal(roomAt(undefined, { x: 80, y: 20 }), null);
 });

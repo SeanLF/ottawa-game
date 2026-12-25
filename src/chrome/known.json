@@ -2,7 +2,7 @@
   { "name": "Parliament Hill", "also": "Parliament; Centennial Flame lawn; Colline du Parlement", "at": [-165, 300], "see": [-224, 459] },
   { "name": "ByWard Market", "also": "Marché By", "at": [396, 720], "see": [344, 774] },
   { "name": "Rideau Canal Locks", "also": "Ottawa Locks", "at": [-20, 545], "see": [-90, 610] },
-  { "name": "Rideau Centre", "also": "CF Rideau Centre; Centre Rideau", "at": [352, 587], "see": [430, 480] },
+  { "name": "Rideau Centre", "also": "CF Rideau Centre; Centre Rideau", "at": [383, 577], "see": [430, 480], "level": 0 },
   { "name": "Lansdowne", "also": "Lansdowne Park; TD Place; Parc Lansdowne", "at": [1030, -2420], "see": [1100, -2560] },
   { "name": "Confederation Square", "also": "", "at": [130, 330], "see": [95, 374] },
   { "name": "Major's Hill Park", "also": "", "at": [-60, 760], "see": [-160, 860] }

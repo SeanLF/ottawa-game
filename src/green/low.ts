@@ -114,21 +114,20 @@ export const cardsOf = (d: Drift) => {
 
 export const free = ({ geometry }: THREE.Mesh) => { for (const name of Object.keys(cardShape.attributes)) geometry.deleteAttribute(name); geometry.setIndex(null); geometry.dispose(); };
 
-let beds: Bed[] | null = null, asked = false;
+let beds: Bed[] | null = null;
 const build = async (scene: THREE.Scene) => {
-  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const pictures = Promise.all(LOW.map((kind) => image(`/low/${kind}-page.webp`, true, 0, false))), models = [...LOW, "turf"].map((kind) => gltf.loadAsync(`/low/${kind}.glb`));
-  cards.cards.value = await sheets({ size: 1024, tall: 512, pages: LOW.map((k) => ({ file: `/low/${k}-cards.webp` })) }, { colorSpace: THREE.SRGBColorSpace });
-  const pages = await pictures;
-  return Promise.all([...LOW, "turf"].map(async (kind, k) => {
-    const thing = await models[k], turf = kind === "turf", m = patch(new THREE.MeshLambertMaterial({ map: pages[turf ? LOW.indexOf("meadow") : k], side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), turf ? "low-turf" : "low-near", `${head} attribute vec3 color;`, `${stand} vOpen = color.r; ${turf ? short : ""} ${wind("color.g * tree.w")} ${settle}`, tail, {
+  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kinds = [...LOW, "turf"], sheet = sheets({ size: 1024, tall: 512, pages: LOW.map((k) => ({ file: `/low/${k}-cards.webp` })) }, { colorSpace: THREE.SRGBColorSpace });
+  const [things, pages, all] = await Promise.all([Promise.all(kinds.map((kind) => gltf.loadAsync(`/low/${kind}.glb`))), Promise.all(LOW.map((kind) => image(`/low/${kind}-page.webp`, true, 0, false))), sheet]);
+  cards.cards.value = all;
+  return kinds.map((kind, k) => {
+    const thing = things[k], turf = kind === "turf", m = patch(new THREE.MeshLambertMaterial({ map: pages[turf ? LOW.indexOf("meadow") : k], side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), turf ? "low-turf" : "low-near", `${head} attribute vec3 color;`, `${stand} vOpen = color.r; ${turf ? short : ""} ${wind("color.g * tree.w")} ${settle}`, tail, {
       map_fragment: `${keep} ${clear("vMapUv", "vec2(1024.0, 512.0)")} diffuseColor.rgb = paint(diffuseColor.rgb) * vOpen;`,
       normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;",
       lights_fragment_begin: shine("1.0"),
     }, world);
     m.defines = { ...m.defines, ...(turf ? { TURF: 1 } : {}), ...range(null, turf ? null : CLOSE) };
     return new Bed(scene, turf ? 2600 : 700, [[plain(thing.scene.getObjectByName("near") as THREE.Mesh), m, null]], "seen", true);
-  }));
+  });
 };
 const sward = new Float32Array(9000 * ROW);
 let mown = { x: 1e9, y: 1e9, near: "", count: 0 };
@@ -156,8 +155,11 @@ const spread = (bed: Bed, view: THREE.Frustum) => {
   }
 };
 const ball = new THREE.Sphere();
-export const underfoot = (scene: THREE.Scene, view: THREE.Frustum, drifts: Iterable<Drift | null>) => {
-  if (!asked) { asked = true; sow().catch((e) => console.error("no lawn grain", e)); build(scene).then((b) => { beds = b; }, (e) => { console.error("no low plants", e); }); }
+export const lows = (scene: THREE.Scene) => {
+  sow().catch((e) => { console.error("no lawn grain", e); });
+  return build(scene).then((b) => { beds = b; }).catch((e) => { console.error("no low plants", e); });
+};
+export const underfoot = (view: THREE.Frustum, drifts: Iterable<Drift | null>) => {
   if (!beds) return;
   const eye = uni.uMe.value;
   for (const b of beds) b.count = 0;
