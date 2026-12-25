@@ -35,7 +35,7 @@ const kinds = z.strictObject({ adults: z.custom<Kind>(Boolean), children: z.cust
 type Being = Person | Dog;
 interface Mind { soul: Soul; think: number; prey: Being | "player" | null; heading: number; pace: number; lunge: number; threat: Spot | null; fear: boolean; bite: boolean; shot: boolean; hits: number; hurt: number; stuck: number; at: Spot; kind: Kind; safe: boolean; healed: boolean; door: Door | null; nears: Nearing | null; shut: number; inside: number; duck: number; /** Which sort it is. */ sort: string; /** It comes for him, not for whoever is nearest. */ his: boolean; /** It hurries until then. */ quick: number; cries: number; /** It was sent as one of the wave. */ sent: boolean; /** Taken away where nobody looks. */ left: boolean; /** How it walks. */ walk: Act; /** How hard its legs were hit in all. */ legs: number; /** Since when it lies and can only crawl. */ sank: number; jerk: Act; /** Metres a second it is pushed back by a hit, for a moment. */ kick: Spot; fall: Fall; /** Which way it turns as it falls. */ turns: number; /** He put down the one that was after this person. */ saved: boolean }
 interface Target extends Body { b: Being }
-const SMALL = 0.82, LOW = 0.45, /** Larger than this, no hit in the legs or shove moves it. */ HEAVY = 1.15, /** What a hit in the leg counts for the rest of it. */ LIMB = 0.5, KICKS = 3.2, KICK_ENDS = 9, TOPPLES = 0.4, /** Metres ahead of its feet it lies once it has fallen on its face. */ SPRAWLS = 0.72, /** So much faster than recorded a walk may be played. */ BEATS = 1.6, TELLS = 5, SCREAMS = 3, DOORSTEP = 1.5, GIVES_UP = 10, THINK = 0.25, BITES = 0.42, RESTS = 1.6, DASH = 4, FREES = 5, CLOSE = 0.8, FROZEN = 1.05, SAFE = 2.4, /** So near, an arrow tells him of one that he does not see. */ WARNS = 11, HALF = 0.7, /** Without a bite for so long, he gets a heart back. */ MENDS = 9, HELLO = 9, SAYS = 5, STEP_BACK = 6, SLOW = 0.3, FALLS = 1, LAST = 1.4, HURRY = 1.35, SETS_OUT = 6, DRAWN = 4, CRIES = 9, HEARD = 22, NEAR = 3, SAVES = 6, RUNNERS = 0.2, STILL = 0.02, THERE = 0.9, HIDES = 0.6, ROW = 3, FEW = 3;
+const SMALL = 0.82, LOW = 0.45, /** Larger than this, no hit in the legs or shove moves it. */ HEAVY = 1.15, /** What a hit in the leg counts for the rest of it. */ LIMB = 0.5, KICKS = 3.2, KICK_ENDS = 9, TOPPLES = 0.4, /** Metres ahead of its feet it lies once it has fallen on its face. */ SPRAWLS = 0.72, /** So much faster than recorded a walk may be played. */ BEATS = 1.6, TELLS = 5, SCREAMS = 3, DOORSTEP = 1.5, GIVES_UP = 10, THINK = 0.25, BITES = 0.42, RESTS = 1.6, DASH = 4, FREES = 5, CLOSE = 0.8, FROZEN = 1.05, SAFE = 2.4, /** So near, an arrow tells him of one that he does not see. */ WARNS = 11, HALF = 0.7, /** Without a bite for so long, he gets a heart back. */ MENDS = 9, HELLO = 9, SAYS = 5, STEP_BACK = 6, SLOW = 0.3, FALLS = 1, LAST = 1.4, HURRY = 1.5, /** So long the first one hurries and wants nobody but him. */ SETS_OUT = 10, SURE = 1.1, DRAWN = 4, CRIES = 9, HEARD = 22, NEAR = 3, SAVES = 6, RUNNERS = 0.2, STILL = 0.02, THERE = 0.9, HIDES = 0.6, ROW = 3, FEW = 3;
 const HINT = { mouse: "The right mouse button aims, the left one fires.", touch: "Tap to fire.", pad: "{aim} aims, {fire} fires." } as const;
 const quietly = new URLSearchParams(location.search).has("still");
 const isDog = (b: Being): b is Dog => "breed" in b;
@@ -113,7 +113,7 @@ export const start: Module["start"] = async (stage, row) => {
   const coming = horde({ stage, crowd, rules, waves, well: () => crowd.people.filter((p) => isWell(p) && hunted(p) && !crowd.child(p)), enters: (p, sort) => {
     const m = mindOf(p), t = uni.uT.value;
     m.soul = { state: "zombie", since: t - long("rise"), until: Infinity };
-    Object.assign(m, { sort, walk: begun < 0 ? "shuffles" : walkOf(sort, Math.random()), his: true, sent: true, pace: paceOf(p, m.kind, sort), heading: p.face, hits: 0, quick: begun < 0 ? t + SETS_OUT : -9 });
+    Object.assign(m, { sort, walk: begun < 0 ? "shuffles" : walkOf(sort, Math.random()), his: true, sent: true, pace: begun < 0 ? sorts[sort].pace * SURE : paceOf(p, m.kind, sort), heading: p.face, hits: 0, quick: begun < 0 ? t + SETS_OUT : -9 });
     p.size = sorts[sort].size * (0.96 + 0.08 * roll(p, 0.377));
     if (begun < 0) begun = t;
   } });
@@ -131,7 +131,7 @@ export const start: Module["start"] = async (stage, row) => {
       m.prey = null;
       const you = stage.player();
       if (you && hunted("player")) { const far = tempts(Math.hypot(you.x - b.x, you.y - b.y), m.his); if (far < best) { best = far; m.prey = "player"; } }
-      for (const o of prey) { const far = seems(Math.hypot(o.x - b.x, o.y - b.y), { dog: isDog(o), lies: mindOf(o).soul.state === "hurt" }); if (far < best) { best = far; m.prey = o; } }
+      if (m.prey !== "player" || t >= m.quick) for (const o of prey) { const far = seems(Math.hypot(o.x - b.x, o.y - b.y), { dog: isDog(o), lies: mindOf(o).soul.state === "hurt" }); if (far < best) { best = far; m.prey = o; } }
       m.stuck = Math.hypot(b.x - m.at.x, b.y - m.at.y) < 0.12 ? m.stuck + THINK * 2 : m.stuck > 3 ? m.stuck - THINK : 0;
       m.at = { x: b.x, y: b.y };
     }
@@ -140,11 +140,11 @@ export const start: Module["start"] = async (stage, row) => {
   };
   const chase = (b: Being, m: Mind): { pace: number; to?: [number, number] } => {
     const goal = m.prey && m.stuck < 3 ? spotOf(m.prey) : null, facing = (): [number, number] => [Math.cos(m.heading), Math.sin(m.heading)];
-    const { speed } = ACTS[m.walk], quick = m.pace * (uni.uT.value < m.quick ? HURRY : 1), pace = isDog(b) ? quick : Math.min(quick, speed * BEATS * b.size);
+    const { speed } = ACTS[m.walk], more = uni.uT.value < m.quick ? HURRY : 1, pace = (isDog(b) ? m.pace : Math.min(m.pace, speed * BEATS * b.size)) * more;
     if (!goal) { if (m.stuck >= 3 + FREES) m.stuck = 0; return { pace }; }
     const far = Math.hypot(goal.x - b.x, goal.y - b.y), straight = Math.atan2(goal.y - b.y, goal.x - b.x);
     if (far < CLOSE * m.kind.reach) { m.heading = straight; return { pace: 0.02, to: facing() }; }
-    const leads = m.prey === "player" && far > NEAR ? coming.way(b.x, b.y) : null, way = headingTo(b.x, b.y, fanned(leads ?? straight, straight, far, roll(b, 0.437)), m.heading, free);
+    const leads = m.prey === "player" && far > NEAR ? coming.way(b.x, b.y) : null, way = headingTo(b.x, b.y, fanned(leads ?? straight, straight, far, uni.uT.value < m.quick ? 0.5 : roll(b, 0.437)), m.heading, free);
     if (way === null) { m.stuck += 0.02; return { pace }; }
     m.heading = way;
     return { pace: far < DASH ? pace * (isDog(b) ? 1.7 : sorts[m.sort].rushes) : pace, to: facing() };
