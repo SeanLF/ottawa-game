@@ -56,7 +56,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   for (let k = 0; k < W.length; k += 8) tops[W[k + 7]] = Math.max(tops[W[k + 7]], W[k + 5]);
   const known = lotsOf(mine, W, kinds), told = known.map((lot) => !skip(lot.own) && read(lot)), late = known.map((lot, b) => told[b] || marks.today.has(lot.own));
   const today = keep(W, 8, 7), signed = gone.size ? d.signs.filter(([ax, ay, bx, by]) => ownerAt([{ own: mine, edges: today }], (ax + bx) / 2, (ay + by) / 2) !== null) : d.signs;
-  const kindOf = (b: number) => { const set = books.style(mine[b]); if (set !== null) return set; const c = kinds[mine[b]] ?? 0, h = tops[b]; return c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(mine[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
+  const kindOf = (b: number) => { const set = books.style(mine[b]); if (set !== null) return set; const c = kinds[mine[b]] ?? 0, h = tops[b]; return c > 6 ? c : c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(mine[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
   const at: number[] = [], how: number[] = [], who: number[] = [], mid: number[] = [], foot: number[] = [], normal: number[] = [], index: number[] = [];
   const ground = Array.from({ length: W.length / 8 }, (_, k) => k * 8).filter((k) => !W[k + 4] && !skip(mine[W[k + 7]])), rooms = fitted(ground.map((k) => ({ line: W.subarray(k, k + 4), seed: Math.fround(seed(W[k + 7])) })), signed), fronts = new Map(ground.map((k, n) => [k, rooms[n]]));
   for (let k = 0; k < W.length; k += 8) {
@@ -77,11 +77,13 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   }
   if (index.length) group.add(mesh(at, index, { how: [how, 4], who: [who, 4], mid: [mid, 2], foot: [foot, 2], normal: [normal, 3] }, wallMaterial, wallDepth, true));
   const ra: number[] = [], rh: number[] = [], rw: number[] = [], rm: number[] = [], rn: number[] = [];
+  const over = new Set<number>();
+  for (let k = 0; k < R.length; k += 9) for (let q = 0; q < 6; q += 2) if (Math.max(Math.abs(R[k + q] - x0 - CELL / 2), Math.abs(R[k + q + 1] - y0 - CELL / 2)) > CELL / 2 - 0.5) over.add(R[k + 8]);
   for (let k = 0; k < R.length; k += 9) for (let q = 0; q < 3; q += 1) {
     const b = R[k + 8];
     if (skip(mine[b])) continue;
     ra.push(R[k + q * 2], R[k + 7], -R[k + q * 2 + 1]);
-    rh.push(0, 1, R[k + 6], R[k + 6]);
+    rh.push(over.has(b) ? 1 : 0, 1, R[k + 6], R[k + 6]);
     rw.push(seed(b), late[b] ? DREAMT : 0, born, b);
     rm.push(mids[b][0] / mids[b][2], mids[b][1] / mids[b][2]);
     rn.push(0, 1, 0);
