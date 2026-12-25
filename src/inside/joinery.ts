@@ -9,14 +9,14 @@ const DAIS = 0.85, DESK = 1.5;
 
 /** A gown over somebody who sits: rings from the lap up to the neck, wider from side to side than from front to back. */
 const gown = ({ kit, spot, z, put }: Tools, cloth: Tint, sash: boolean, fur: boolean): void => {
-  const rings = [[0.4, 0.34, 0.3, 0.06], [0.58, 0.33, 0.25, 0.04], [0.76, 0.3, 0.2, 0.01], [0.92, 0.285, 0.18, 0], [1, 0.25, 0.155, 0], [1.05, 0.16, 0.115, 0], [1.085, 0.085, 0.08, 0.01]], n = 20, side = (up: number, grow = 1) => { let k = 1; while (k < rings.length - 1 && rings[k][0] < up) k += 1; const [a, b] = [rings[k - 1], rings[k]], s = Math.max(0, Math.min(1, (up - a[0]) / (b[0] - a[0]))), mix = (q: number): number => a[q] + (b[q] - a[q]) * s; return (turn: number): Spot => { const [x, y] = spot(Math.sin(turn) * mix(1) * grow, mix(3) + Math.cos(turn) * mix(2) * grow); return [x, y, z + up]; }; };
+  const rings = [[0.4, 0.38, 0.3, 0.06], [0.58, 0.38, 0.26, 0.04], [0.76, 0.37, 0.215, 0.01], [0.92, 0.36, 0.195, 0], [1.02, 0.335, 0.185, -0.01], [1.09, 0.265, 0.155, -0.01], [1.13, 0.15, 0.115, 0], [1.155, 0.095, 0.09, 0.01]], n = 20, side = (up: number, grow = 1) => { let k = 1; while (k < rings.length - 1 && rings[k][0] < up) k += 1; const [a, b] = [rings[k - 1], rings[k]], s = Math.max(0, Math.min(1, (up - a[0]) / (b[0] - a[0]))), mix = (q: number): number => a[q] + (b[q] - a[q]) * s; return (turn: number): Spot => { const [x, y] = spot(Math.sin(turn) * mix(1) * grow, mix(3) + Math.cos(turn) * mix(2) * grow); return [x, y, z + up]; }; };
   kit.paint.sheet(rings.map(([up]) => Array.from({ length: n }, (_, k) => side(up)(2 * Math.PI * k / n))), cloth, undefined, true);
   const lap = [[0.16, 0.6], [0.36, 0.61], [0.52, 0.57], [0.6, 0.44], [0.6, 0.16]];
   kit.paint.sheet(lap.map(([ahead, up]) => [-0.33, -0.26, -0.1, 0.1, 0.26, 0.33].map((left): Spot => { const [x, y] = spot(left, ahead); return [x, y, z + up - (Math.abs(left) > 0.3 ? 0.14 : 0) * (up > 0.2 ? 1 : 0)]; })), cloth);
-  const band = (from: [number, number], to: [number, number], wide: number, tint: Tint): void => { kit.paint.sheet(Array.from({ length: 9 }, (_, k) => { const s = k / 8, turn = from[0] + (to[0] - from[0]) * s, up = from[1] + (to[1] - from[1]) * s; return [-1, 1].map((e) => side(Math.max(0.41, Math.min(1.08, up)), 1.05)(turn + e * wide)); }), tint); };
+  const band = (from: [number, number], to: [number, number], wide: number, tint: Tint): void => { kit.paint.sheet(Array.from({ length: 9 }, (_, k) => { const s = k / 8, turn = from[0] + (to[0] - from[0]) * s, up = from[1] + (to[1] - from[1]) * s; return [-1, 1].map((e) => side(Math.max(0.41, Math.min(1.15, up)), 1.06)(turn + e * wide)); }), tint); };
   if (sash) band([0.75, 1.01], [-0.75, 0.5], 0.17, SASH);
-  if (fur) for (const e of [-1, 1]) band([e * 0.2, 1.06], [e * 0.24, 0.42], 0.15, FUR);
-  for (const e of [-1, 1]) put("paint", [0.145, 0.165], [e * 0.024 - 0.02, e * 0.024 + 0.02], [0.89, 1.05], [0.9, 0.9, 0.88]);
+  if (fur) for (const e of [-1, 1]) band([e * 0.2, 1.13], [e * 0.24, 0.42], 0.15, FUR);
+  for (const e of [-1, 1]) put("paint", [0.175, 0.195], [e * 0.024 - 0.02, e * 0.024 + 0.02], [0.93, 1.1], [0.9, 0.9, 0.88]);
 };
 const stall = ({ put, half }: Tools): void => {
   put("wood", [0.58, 0.65], [-half, half], [0, 0.98]);
@@ -24,6 +24,9 @@ const stall = ({ put, half }: Tools): void => {
   put("wood", [0.54, 0.7], [-half - 0.05, half + 0.05], [0.98, 1.04], GREY(0.78));
   for (const q of [-0.5, 0.5]) put("wood", [0.65, 0.675], [q * half - half * 0.4, q * half + half * 0.4], [0.16, 0.86], GREY(1.12));
 };
+const RED: Tint = [1, 1, 1], UP = 0.45, TOP = 1.16;
+/** An outline with its two upper corners cut off. */
+const cut = (half: number, low: number, high: number, off: number, mid: number): Point[] => [[mid - half, low], [mid + half, low], [mid + half, high - off], [mid + half - off, high], [mid - half + off, high], [mid - half, high - off]];
 /** The furniture of a courtroom. */
 export const JOINERY: Record<string, (k: Tools) => void> = {
   podium: ({ put, half, t }) => {
@@ -55,7 +58,8 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
     put("paint", [0.12, 0.16], [-0.24, 0.24], [0.86, 1.16], DARK);
     put("paint", [0.06, 0.2], [-0.07, 0.07], [0.77, 0.86], DARK);
   },
-  pew: ({ put, half }) => {
+  pew: ({ put, half, t }) => {
+    if (t.size[1]) for (const q of [-2, 0, 2]) put("cloth", [-0.2, 0.24], [(q - 0.97) * half / 3, (q + 0.97) * half / 3], [0.46, 0.52]);
     put("wood", [-0.22, 0.24], [-half, half], [0.41, 0.46], GREY(1.05));
     put("wood", [-0.3, -0.24], [-half, half], [0.46, 0.92]);
     put("wood", [-0.33, -0.21], [-half, half], [0.92, 0.97], GREY(0.8));
@@ -91,6 +95,66 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
   },
   light: ({ put, half, t }) => { const up = t.size[1] ?? 3, wide = (t.size[2] ?? 0.3) / 2; put("trim", [-wide - 0.05, wide + 0.05], [-half - 0.05, half + 0.05], [up - 0.05, up], GREY(0.8)); put("glow", [-wide, wide], [-half, half], [up - 0.065, up - 0.05], GREY(1)); },
   inner_door: ({ put, half, t }) => { const high = t.size[1] ?? 2.1; put("wood", [0, 0.07], [-half - 0.12, half + 0.12], [0, high + 0.12], GREY(0.66)); put("wood", [0.05, 0.09], [-half, half], [0, high], GREY(1.02)); for (const [a, b] of [[0.2, 0.85], [1.05, high - 0.18]]) put("wood", [0.09, 0.105], [-half + 0.14, half - 0.14], [a, b], GREY(1.16)); put("metal", [0.09, 0.15], [half - 0.12, half - 0.07], [0.95, 1.05], GREY(1.2)); },
+  /** One of the places at a long bench of judges: its floor, its panel to the room, ribs between it and the next, and a small desk on top. */
+  place: ({ put, half, t }) => {
+    const front = t.deep / 2;
+    put("wood", [-front, front - 0.1], [-half, half], [0, UP], GREY(0.7));
+    put("wood", [front - 0.12, front], [-half, half], [0.12, TOP]);
+    put("paint", [front - 0.12, front + 0.03], [-half, half], [0, 0.12], [0.03, 0.022, 0.022]);
+    for (const [a, b, v] of [[-0.41, -0.205, 1.2], [-0.2, 0, 1.08], [0, 0.2, 1.2], [0.205, 0.41, 1.08]]) put("wood", [front, front + 0.012], [a, b], [0.24, TOP - 0.1], GREY(v));
+    for (const k of [-0.052, 0, 0.052]) put("wood", [front, front + 0.045], [half + k - 0.019, half + k + 0.019], [0.12, TOP], GREY(0.86));
+    put("wood", [front - 0.62, front + 0.06], [-half, half], [TOP, TOP + 0.045], GREY(0.8));
+    put("wood", [front - 0.4, front - 0.06], [-0.4, 0.4], [TOP + 0.045, TOP + 0.16], GREY(0.95));
+    put("paint", [front - 0.56, front - 0.42], [-0.12, 0.12], [TOP + 0.046, TOP + 0.052], PAPER);
+    put("metal", [front - 0.3, front - 0.285], [0.3, 0.315], [TOP + 0.16, TOP + 0.42], GREY(0.25));
+  },
+  /** A high chair of red leather with cut corners in a wooden frame. */
+  throne_red: ({ kit, put, line, z }) => {
+    const back = line(-0.29, 0.36), behind = line(-0.36, 0.36);
+    kit.wood.face(back, z, cut(0.35, 0.42, 1.62, 0.16, 0.36), [], GREY(0.72), 0);
+    kit.wood.face(behind, z, cut(0.35, 0.42, 1.62, 0.16, 0.36), [], GREY(0.72), 0);
+    kit.cloth.face(back, z, cut(0.3, 0.5, 1.56, 0.14, 0.36), [], RED, 0.05);
+    put("cloth", [-0.27, 0.27], [-0.3, 0.3], [0.38, 0.5], RED);
+    for (const s of [-1, 1]) { put("wood", [-0.36, -0.28], [s * 0.35 - 0.012, s * 0.35 + 0.012], [0.42, 1.46], GREY(0.6)); put("wood", [-0.3, 0.2], [s * 0.36 - 0.035, s * 0.36 + 0.035], [0.64, 0.7], GREY(0.75)); put("wood", [0.12, 0.18], [s * 0.36 - 0.03, s * 0.36 + 0.03], [0.1, 0.64], GREY(0.75)); }
+    put("wood", [-0.25, 0.25], [-0.25, 0.25], [0.06, 0.38], GREY(0.5));
+  },
+  /** A flat pillar of wood with ribs, from the floor up. */
+  flutes: ({ put, half, t }) => {
+    const high = t.size[1] ?? 4, n = Math.round(t.wide / 0.13), each = (t.wide - 0.08) / n;
+    put("wood", [0, 0.07], [-half, half], [0, high], GREY(0.78));
+    put("wood", [0.06, 0.15], [-half - 0.03, half + 0.03], [0, 0.3], GREY(0.7));
+    for (let k = 0; k < n; k += 1) put("wood", [0.06, 0.12], [-half + 0.04 + each * (k + 0.2), -half + 0.04 + each * (k + 0.8)], [0.3, high], GREY(1.1));
+  },
+  /** A round column of marble with a plain head. */
+  pillar: ({ kit, t, z }) => {
+    const high = t.size[1] ?? 8, r = t.wide / 2;
+    kit.stone.turned(t.at, z, [[r * 1.25, 0], [r * 1.25, 0.3], [r * 1.12, 0.36], [r * 1.12, 0.5], [r, 0.6]], GREY(0.8), 28);
+    kit.stone.turned(t.at, z, [[r, 0.6], [r * 0.96, high * 0.5], [r * 0.9, high - 0.6]], GREY(1.05), 28);
+    kit.metal.turned(t.at, z, [[r * 0.93, high - 0.66], [r * 0.98, high - 0.62], [r * 0.93, high - 0.56]], GREY(0.9), 28);
+    kit.stone.turned(t.at, z, [[r * 0.9, high - 0.6], [r * 1.05, high - 0.3], [r * 1.2, high - 0.25], [r * 1.2, high]], GREY(0.95), 28);
+  },
+  /** Three shells of glass in bronze on a wall, light inside. */
+  sconce: ({ kit, spot, put, z }) => {
+    const at = spot(0, 0.16);
+    put("metal", [0, 0.1], [-0.05, 0.05], [0.05, 0.4], GREY(0.9));
+    kit.metal.turned(at, z - 0.16, [[0.001, 0], [0.04, 0.03], [0.05, 0.09], [0.09, 0.13], [0.1, 0.18]], GREY(1), 14);
+    for (const [up, a, b] of [[0.02, 0.09, 0.15], [0.2, 0.12, 0.185], [0.4, 0.15, 0.24]]) { kit.glow.turned(at, z + up, [[a, 0], [(a + b) / 2, 0.1], [b, 0.2]], GREY(0.92), 16); kit.metal.turned(at, z + up + 0.2, [[b - 0.004, 0], [b + 0.008, 0.008], [b - 0.004, 0.016]], GREY(1.1), 16); }
+  },
+  /** A great lamp of bronze bars: rods from the ceiling, eight arms in a zigzag, a cup of light on each. */
+  crown: ({ kit, t, z }) => {
+    const [x, y] = t.at, r = t.wide / 2, drop = t.size[1] ?? 2.4, n = 8, at = (k: number, far: number): Point => { const a = Math.PI * 2 * k / n + Math.PI / 8; return [x + Math.cos(a) * far, y + Math.sin(a) * far]; }, bar = (a: Point, b: Point, up: number, thick: number, tint: number): void => { kit.metal.box([...a, ...b], z + up, z + up + thick, thick * 0.8, GREY(tint)); };
+    kit.metal.turned(t.at, z + drop - 0.12, [[0.001, 0], [0.24, 0.02], [0.28, 0.12]], GREY(0.9), 8);
+    for (let k = 0; k < n; k += 1) {
+      if (k % 2) kit.metal.block(at(k, 0.13), 0, [-0.02, 0.02], [-0.02, 0.02], [z, z + drop - 0.1], GREY(1.1));
+      for (const [up, far] of [[0, r], [0.22, r * 0.94]]) bar(at(k, far), at(k + 1, far), up, 0.07, 1);
+      bar(at(k, 0.1), at(k, r), 0.02, 0.08, 0.9);
+      bar(at(k, r * 0.94), at(k + 0.5, r * 0.5), 0.2, 0.05, 1.15);
+      bar(at(k + 0.5, r * 0.5), at(k + 1, r * 0.94), 0.2, 0.05, 1.15);
+      kit.metal.turned(at(k, r), z + 0.05, [[0.03, 0], [0.05, 0.2], [0.1, 0.26], [0.13, 0.42]], GREY(1.15), 10);
+      kit.glow.turned(at(k, r), z + 0.44, [[0.12, 0], [0.07, 0.05], [0.001, 0.07]], GREY(1), 10);
+    }
+    for (const up of [0.6, 1.1, 1.6]) if (up < drop - 0.2) kit.metal.turned(t.at, z + up, [[0.12, 0], [0.18, 0.02], [0.18, 0.08], [0.12, 0.1]], GREY(1), 8);
+  },
   low_table: ({ kit, t, z }) => { kit.wood.turned(t.at, z, [[0.3, 0], [0.3, 0.05], [0.08, 0.1], [0.08, 0.36], [t.wide / 2, 0.38], [t.wide / 2, 0.43], [0.001, 0.43]], GREY(1), 28); },
   terminal: ({ put }) => { put("wood", [-0.2, 0.2], [-0.3, 0.3], [0, 1], GREY(0.7)); put("paint", [-0.18, 0.18], [-0.28, 0.28], [1, 1.04], DARK); put("glow", [-0.15, 0.15], [-0.25, 0.25], [1.04, 1.044], [0.12, 0.5, 0.55]); },
 };
