@@ -8,5 +8,6 @@
       "children": { "bitten": true, "hit": "cured", "pace": 1.35, "reach": 0.75 },
       "dogs": { "bitten": true, "hit": "cured", "pace": 2.4, "reach": 0.9 }
     }
-  }
+  },
+  "wanted": { "says": "Wanted", "numbers": {} }
 }
