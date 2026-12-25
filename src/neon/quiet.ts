@@ -1,5 +1,5 @@
 import look from "./look.json";
-import { mayGlow, type Zone, zonesOf } from "./rules";
+import { hush, mayGlow, type Zone, zonesOf } from "./rules";
 
 const zones: Zone[] = [], plain: Zone[] = [], models = new Set<number>();
 type Marks = (Parameters<typeof zonesOf>[0][number] & { own?: number[] })[];
@@ -8,5 +8,6 @@ export const quieten = (marks: Marks): void => { zones.push(...zonesOf(marks, lo
 export const model = (own: number): boolean => models.has(own);
 /** Whether neon may shine here. */
 export const bright = (x: number, y: number): boolean => mayGlow(zones, look.quiet.metres, x, y);
+export const quiet = (picture: Uint8Array, wide: number, texel: number, x0: number, y0: number): void => { hush(picture, wide, texel, x0, y0, zones, look.quiet.metres); };
 /** Whether an advert may hang here: nowhere near a quiet place, and not on Parliament. */
 export const advert = (x: number, y: number): boolean => bright(x, y) && mayGlow(plain, 4, x, y);
