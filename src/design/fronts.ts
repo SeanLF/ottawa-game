@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { CELL, HALF, lots, patch, uni } from "../core";
+import { CELL, HALF, lots, me, patch, uni } from "../core";
 import { paintingOn } from "../drawn/gables";
 import { low, type Placed, street, type Wall } from "./compose";
 import { H, shape, W } from "./parts";
@@ -135,5 +135,5 @@ export const showFronts = (tile: Fronted, x: number, y: number, blocked: (x: num
   const far = Math.hypot(tile.i * CELL + HALF - x, tile.j * CELL + HALF - y), on = uni.uWave.value.z > 1;
   if (!f.group && on && far < SHOW && budget.left > 0 && tile.roof !== undefined) { budget.left -= 1; f.group = raise(tile, f.walls(), blocked); detail(f.group, tile.i, tile.j, x, y); }
   else if (far > HIDE) dropFronts(tile);
-  if (f.group) f.group.visible = on;
+  if (f.group) f.group.visible = on && Math.hypot(far, me.lift) < HIDE;
 };

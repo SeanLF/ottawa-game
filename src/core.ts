@@ -53,8 +53,10 @@ const queue: [t: THREE.Texture, layers: number[], ok: () => void][] = [];
 let chip: THREE.WebGLRenderer | null = null, moved = 0;
 export const sentAt = () => moved;
 export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; }, onChip = () => chip;
-export const drain = (most: number, room: number): boolean => {
-  for (let k = 0, sent = 0; k < most && sent < room; k += 1) {
+/** Sends waiting pictures until so many bytes or milliseconds are spent, and says whether some are left. */
+export const drain = (most: number, room: number, ms = Infinity): boolean => {
+  const from = performance.now();
+  for (let k = 0, sent = 0; k < most && sent < room && performance.now() - from < ms; k += 1) {
     const next = queue.shift();
     if (!next) return false;
     const [t, layers, ok] = next, { width, height } = t.image as { width: number; height: number };
@@ -89,7 +91,7 @@ export const image = async (src: string, colour: boolean, size = 0, flip = true)
   if (colour && chip) await upload(t);
   return t;
 };
-export const mesh = (at: number[], index: number[] | null, extra: Record<string, [list: number[], width: number]>, material: THREE.Material, depth: THREE.Material | null, shadow: boolean): THREE.Mesh => {
+export const mesh = (at: number[], index: number[] | null, extra: Record<string, [list: number[] | Float32Array, width: number]>, material: THREE.Material, depth: THREE.Material | null, shadow: boolean): THREE.Mesh => {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
   for (const [k, [list, n]] of Object.entries(extra)) g.setAttribute(k, new THREE.Float32BufferAttribute(list, n));
