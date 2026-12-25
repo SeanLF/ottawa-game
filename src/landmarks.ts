@@ -32,7 +32,7 @@ const surface: Record<string, Partial<THREE.MeshStandardMaterialParameters>> = {
 };
 const special: Record<string, () => THREE.MeshStandardMaterial> = { glass_window: glass, glass_clear: clear, glow, parts_solid: solid, parts_glass: glassy };
 /** One part as pieces of at most MOST triangles, so that no single frame has to send a whole building to the graphics card. */
-const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): THREE.Mesh[] => runs(g.index?.array ?? Uint32Array.from({ length: g.attributes.position.count }, (_, k) => k), MOST).map(({ from, to, low, high }) => {
+const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): (() => THREE.Mesh)[] => runs(g.index?.array ?? Uint32Array.from({ length: g.attributes.position.count }, (_, k) => k), MOST).map(({ from, to, low, high }) => () => {
   const own = new THREE.BufferGeometry(), shared = new Map<THREE.InterleavedBuffer, THREE.InterleavedBuffer>(), list = (g.index?.array ?? Uint32Array.from({ length: to }, (_, k) => k)).slice(from, to);
   for (const [name, a] of Object.entries(g.attributes)) {
     if (a instanceof THREE.InterleavedBufferAttribute) {
@@ -57,6 +57,8 @@ const both = ({ cities }: Pick<Mark, "cities">) => !cities || cities.length === 
 /** An old landmark is one of many: its fine model shows only close by, its far one is part of the flock. */
 const reach = (mark: Mark, to: number) => (mark.flock ? Math.min(to, 190) : to);
 const middle = (parts: THREE.Mesh[]): number => { const at = new THREE.Vector3(), all = parts.flatMap((m) => { const p = m.geometry.attributes.position; return Array.from({ length: p.count }, (_, k) => at.fromBufferAttribute(p, k).applyMatrix4(m.matrix).y); }).sort((a, b) => a - b); return all[all.length >> 1] ?? 0; };
+/** A large model is cut up over several frames: after so many milliseconds of work the page draws first. */
+const BITE = 5, rest = () => new Promise<void>((go) => { setTimeout(go); });
 const through = (thing: THREE.Object3D) => thing.children.every((o) => o.layers.isEnabled(0));
 export const landmarks = async (scene: THREE.Scene) => {
   const list: Placed[] = (await Promise.all(["index.json", `kit/parts-${looks.version}.json`].map((f) => fetch(`/models/${f}`).then((r) => (r.ok ? r.json() : []))))).flat().map((m: Mark) => ({ ...m, made: {}, asked: new Set(), body: 0 })), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), made = new Map<string, THREE.Material>();
@@ -76,13 +78,18 @@ export const landmarks = async (scene: THREE.Scene) => {
     whole.updateMatrixWorld(true);
     whole.traverse((o) => { if (o instanceof THREE.Mesh) parts.push(o); });
     const right = named(parts.map(({ material: { name, color } }) => ({ name, white: color.r + color.g + color.b === 3 })), (names as Record<string, string[]>)[mark.file] ?? []);
-    const ready = parts.flatMap((o, k) => {
+    const ready: THREE.Mesh[] = [];
+    let since = performance.now();
+    for (const [k, o] of parts.entries()) {
       if (tag === "far") o.geometry.deleteAttribute("normal");
       const flat = !(o.geometry as THREE.BufferGeometry).attributes.normal;
       if (o.material.name !== right[k]) { o.material = o.material.clone(); o.material.name = right[k]; }
       if (/^glass/.test(right[k])) panes(o);
-      return pieces(o, dress(o.material, flat));
-    });
+      for (const cut of pieces(o, dress(o.material, flat))) {
+        ready.push(cut());
+        if (performance.now() - since > BITE) { await rest(); since = performance.now(); }
+      }
+    }
     if (tag === "far") mark.body = middle(ready);
     thing.position.set(mark.x, mark.z, -mark.y);
     thing.rotation.y = mark.turn;
