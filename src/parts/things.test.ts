@@ -30,6 +30,8 @@ const THINGS = { court: (f: boolean) => drawn(628, 522, (s, fine) => court(s, 62
   ...Object.fromEntries(Object.entries({ champlain, innini, line, majestic, nest, planet, reclaim, ...Object.fromEntries(["moose", "bear", "thunderbird", "jay", "otter", "walleye", "beaver"].map((n) => [n, beast(n)])) }).map(([n, draw]) => [n, (f: boolean) => drawn(PLACES[n][0], PLACES[n][1], (s, fine) => draw(s, 0, 0, fine), f)])) };
 const heights = ({ at }: { at: number[] }) => at.filter((_, k) => k % 3 === 1);
 
+/** Triangles that cost nothing even far away. */
+const SMALL = 1000;
 test("no face of a thing is wound against its normal, and its far model is much smaller", () => {
   for (const [name, make] of Object.entries(THINGS)) for (const fine of [true, false]) {
     const { at, up, index } = make(fine);
@@ -37,7 +39,7 @@ test("no face of a thing is wound against its normal, and its far model is much 
       const [a, b, c] = [0, 1, 2].map((q) => [0, 1, 2].map((e) => at[index[k + q] * 3 + e])), u = b.map((v, q) => v - a[q]), w = c.map((v, q) => v - a[q]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
       if (Math.hypot(...n) > 1e-6) assert.ok(n[0] * up[index[k] * 3] + n[1] * up[index[k] * 3 + 1] + n[2] * up[index[k] * 3 + 2] > 0, `${name} ${fine}`);
     }
-    if (!fine) assert.ok(index.length * 2 < make(true).index.length, name);
+    if (!fine && index.length > 3 * SMALL) assert.ok(index.length * 2 < make(true).index.length, name);
   }
 });
 test("the leaf cauldron is as high as in the photos and its leaves stay within its circle", () => {
