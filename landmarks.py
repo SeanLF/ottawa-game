@@ -274,6 +274,8 @@ class Place:
     def world(self,u,w):
         f=self.frame; return f.x+np.asarray(u)*f.fz+np.asarray(w)*f.fx,-(f.z-np.asarray(u)*f.fx+np.asarray(w)*f.fz)
 
+    def local(self,x,y): f=self.frame; a,b=x-f.x,-y-f.z; return a*f.fz-b*f.fx,a*f.fx+b*f.fz
+
     def read(self,u,w,which=1): return scan(*self.world(u,w),which)
 
     def high(self,u,w): return self.read(u,w)-self.base
@@ -316,7 +318,7 @@ def body(place,shape,low,eaves,kind,part,towers,slant=(1,0,0),like=None):
 
 def settle(place,t,taken):
     """Where the tower of the table really stands: the square nearby that rises most above what is round it, and if none does, the best one anywhere on the outline."""
-    half=place.frame.half; u0,w0,s=t["at"][0]*half[0],t["at"][1]*half[1],t["size"]; total=t["eaves"]+t["rise"]; best=None
+    half=place.frame.half; s=t["size"]; u0,w0=place.local(*t["place"]) if "place" in t else (t["at"][0]*half[0],t["at"][1]*half[1]); total=t["eaves"]+t["rise"]; best=None
     inner=np.array([(a,b) for a in np.linspace(-.35,.35,5) for b in np.linspace(-.35,.35,5)])*s; ring=np.array([(a*q,b*q) for q in(.9,1.1) for a,b in[(-1,0),(1,0),(0,-1),(0,1),(-.7,-.7),(.7,-.7),(-.7,.7),(.7,.7)]])*s
     def search(spots,pull):
         found=None
@@ -337,7 +339,7 @@ def settle(place,t,taken):
         elif top>.72*total and top<total and t["top"] in("spire","tin-spire","cone","pyramid","chateau") and s<11: k=max(top/total,.92); eaves,rise=eaves*k,rise*k
         else: k=min(top/total,1.35); eaves,rise=eaves*k,rise*k
     else: u,w=u0,w0
-    x,y=place.world(u,w); return (u,w,s),{**{k:t[k] for k in("size","top")},"sides":t.get("sides",4),"at":[round(float(x),2),round(float(y),2)],"eaves":round(eaves,2),"rise":round(rise,2),"from":source,"seen":round(top,1),"told":round(total,1)}
+    x,y=place.world(u,w); return (u,w,s),{**{k:t[k] for k in("size","top","roof") if k in t},"sides":t.get("sides",4),"at":[round(float(x),2),round(float(y),2)],"eaves":round(eaves,2),"rise":round(rise,2),"from":source,"seen":round(top,1),"told":round(total,1)}
 
 
 def face_of(place,u,inward=True):
@@ -373,7 +375,7 @@ def record(row,shape,own):
     doors=[door(place,first[0] if first else mid,2.2 if church else 1.9,3.4 if church else 2.9)] if form not in("war-memorial","spider") else []
     name=unicodedata.normalize("NFKD",re.sub("[’']","",row["name"])).encode("ascii","ignore").decode().lower(); slug=re.sub("[^a-z0-9]+","-",name).strip("-")
     x,y=shape.centroid.coords[0]
-    return {"own":own,"name":row["name"],"file":slug,"style":row["style"],"floors":row["floors"],"kind":row["kind"],"shape":form,"base":round(place.base,2),"x":round(x,1),"y":round(y,1),"crenel":crenel,"turn":round(math.degrees(math.atan2(f.fx,f.fz)),2),"parts":main,"towers":towers,"porticos":porticos,"doors":doors,"asked":{"towers":len(row.get("towers",[])),"porticos":len(row.get("porticos",[])),"rises":len(row.get("rises",[])),"roof":kind}}
+    return {"own":own,"name":row["name"],"file":slug,"style":row["style"],"dress":row.get("dress",{}),"floors":row["floors"],"kind":row["kind"],"shape":form,"base":round(place.base,2),"x":round(x,1),"y":round(y,1),"crenel":crenel,"turn":round(math.degrees(math.atan2(f.fx,f.fz)),2),"parts":main,"towers":towers,"porticos":porticos,"doors":doors,"asked":{"towers":len(row.get("towers",[])),"porticos":len(row.get("porticos",[])),"rises":len(row.get("rises",[])),"roof":kind}}
 
 
 def ours():

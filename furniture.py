@@ -2,7 +2,7 @@ import collections,json,math,os,sys,numpy as np,shapely
 from drives import drives
 from land import HERE,ROOT,CELL
 import bridges,covers,drawn,place,signals
-NAME="furniture-4.json"; WAS="furniture-3.json"; KIT=HERE/"out/models/kit"; SEEN=("name","city","see","near","looks","tints","wear","size","solid","months","rest","glow")
+NAME="furniture-5.json"; WAS="furniture-4.json"; LINES="fences-1.json"; KIT=HERE/"out/models/kit"; SEEN=("name","city","see","near","looks","tints","wear","size","solid","months","rest","glow")
 def kept(name,make):
     f=HERE/f"cache/{name}.json"
     if not f.exists() or name in sys.argv or "all" in sys.argv: k=HERE/f"cache/tmp_{name}_{os.getpid()}"; k.write_text(json.dumps(make(),separators=(",",":"))); os.replace(k,f)
@@ -29,7 +29,7 @@ def beyond(out,rows,kinds):
     if built is None: return out
     old=json.loads((KIT/WAS).read_text()); far=lambda name: tuple(map(int,name.split(","))) not in built; index={k["name"]:n for n,k in enumerate(out["kinds"])}; names=[k["name"] for k in old["kinds"]]; lids={k:v for k,v in out["covers"].items() if not far(k)}; seam=lambda x,y: any(drawn.of(x+a,y+b) in built for a in(-4,4) for b in(-4,4)); had=[r for name,v in old["rows"].items() if far(name) for r in full(v,names) if r[0] in index]; kept_=still([r for r in had if not seam(*r[1:3])],rows,kinds) if had else []; inside_=set(place.within_others(kept_)); kept_=[r for n,r in enumerate(kept_) if n not in inside_]; print(len(had)-len(kept_),"things outside the new blocks left out, because a new walking line, bridge or thing is there"); rows=packed([r for r in rows if not far(cell(r))]+kept_,index); B,G,T=bridges.cover()
     lined=drawn.crosswalks(); lids|={k:[c for c in v if not seam(*c[:2]) and check_covers.wrong(*c[:2],c[3]) in("","no picture") and not len(lined.query(shapely.Point(c[:2]),predicate="dwithin",distance=.5)) and not len(T.query(shapely.Point(c[:2]),predicate="intersects"))] for k,v in old["covers"].items() if far(k)}; print(sum(map(len,rows.values())),"things,",sum(len(v) for k,v in rows.items() if far(k)),"of them outside the new blocks and unchanged")
-    return {**out,"rows":dict(sorted(rows.items())),"covers":dict(sorted(lids.items())),"signals":shifted(out["signals"],old["signals"],json.loads((HERE/"cache/drives_3.json").read_text())["lights"],json.loads(drives())["lights"],built)}
+    return {**out,"rows":dict(sorted(rows.items())),"covers":dict(sorted(lids.items())),"signals":shifted(out["signals"],old["signals"],json.loads((HERE/"cache/drives_4.json").read_text())["lights"],json.loads(drives())["lights"],built)}
 def cell(r): return f"{int(r[1]//CELL)},{int(r[2]//CELL)}"
 def packed(rows,index):
     blocks=collections.defaultdict(list)
