@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { bendPace, type Lie, type Motion, parked, roll, rowOn, rows, STEP, steered, type Vehicle, type Wish, wrap } from "./move.ts";
 
 const flat: Lie = { slope: 0, most: Infinity }, go: Wish = { ahead: 1, side: 0, go: 1, brake: 0, hurry: false, look: 0 };
-const most: Partial<Record<Vehicle, [cruise: number, hurry: number]>> = { bike: [7, 16], ebike: [7, 16], board: [7, 16], monowheel: [7, 16], skates: [7, 16], scooter: [5, 10], cargo: [9, 20], snowmobile: [11, 28], motorcycle: [9, 32], dogsled: [11, 28] }, all = Object.entries(most) as [Vehicle, [number, number]][];
+const most: Partial<Record<Vehicle, [cruise: number, hurry: number]>> = { bike: [7, 16], ebike: [7, 16], board: [7, 16], monowheel: [7, 16], skates: [7, 16], scooter: [5, 10], cargo: [9, 20], snowmobile: [11, 28], motorcycle: [9, 32], dogsled: [11, 28], carriage: [6, 14] }, all = Object.entries(most) as [Vehicle, [number, number]][];
 const speed = (m: Motion): number => Math.hypot(m.vx, m.vy);
 const ridden = (ride: Vehicle, wish: Partial<Wish>, seconds: number, m = parked()): Motion => { const row = rowOn(ride, "smooth"); for (let t = 0; t < seconds; t += STEP) roll(row, m, { ...go, ...wish }, flat, STEP); return m; };
 const radius = (ride: Vehicle, wish: Partial<Wish>, m: Motion): number => { ridden(ride, wish, 4, m); const from = Math.atan2(m.vy, m.vx); ridden(ride, wish, 0.25, m); return speed(m) * 0.25 / Math.abs(wrap(Math.atan2(m.vy, m.vx) - from)); };

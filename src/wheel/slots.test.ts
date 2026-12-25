@@ -6,6 +6,7 @@ import sets from "../controls/sets.json" with { type: "json" };
 import flyers from "../fly/flyers.json" with { type: "json" };
 import games from "../games/games.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
+import { STYLES } from "../state.ts";
 import { aimed, all, assigned, inUse, isOn, pages, type Press, pressed, quicks, standard } from "./slots.ts";
 
 test("every ride, every flyer and every game is on the wheel, with a picture and a name", () => {
@@ -36,7 +37,7 @@ test("a number given to something else leaves nothing lost and nothing twice", (
   assert.deepEqual(quicks(["cargo", "gone"]).slice(0, 2), ["cargo", standard[1]]);
 });
 test("a tap puts away what is in the hand first, then the ride", () => {
-  const now = { ride: "bike", game: "none", camera: "eyes" } as const;
+  const now = { ride: "bike", game: "none", camera: "eyes", style: "today" } as const;
   assert.deepEqual([inUse(now, "pistol")?.id, inUse(now, "empty")?.id, inUse({ ...now, ride: "walk" }, "empty")], ["pistol", "bike", null]);
 });
 const run = (steps: [down: boolean, moving: boolean, t: number][]) => { let now = loose; return steps.map(([down, moving, t]) => (now = latch(now, down, moving, t)).on); };
@@ -45,8 +46,11 @@ test("one tap keeps him running until he stops, a second tap ends it, and holdin
   assert.deepEqual(run([[true, true, 0], [false, true, 0.1], [true, true, 2], [false, true, 2.1]]), [true, true, true, false]);
   assert.deepEqual(run([[true, true, 0], [true, true, 2], [false, true, 2.1]]), [true, true, false]);
 });
+test("every city of the game is on the wheel, each once", () => {
+  assert.deepEqual([...all.values()].flatMap((s) => s.set?.style ?? []).sort(), [...STYLES].sort());
+});
 test("on the ground no flyer is in use, and in the air walking is not", () => {
-  const plane = all.get("plane")!, walk = all.get("walk")!, now = { game: "none", camera: "eyes" } as const;
+  const plane = all.get("plane")!, walk = all.get("walk")!, now = { game: "none", camera: "eyes", style: "today" } as const;
   assert.deepEqual([isOn(plane, { ...now, ride: "walk", fly: null }, "empty"), isOn(walk, { ...now, ride: "walk", fly: null }, "empty")], [false, true]);
   assert.deepEqual([isOn(plane, { ...now, ride: null, fly: "plane" }, "empty"), isOn(walk, { ...now, ride: null, fly: "plane" }, "empty")], [true, false]);
 });

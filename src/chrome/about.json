@@ -7,8 +7,8 @@
   "/month": "Leaves, snow, clothes and the ice on the canal follow the month.",
   "/hour": "Shops open, streets fill and lamps come on by the hour.",
   "/transit": "Buses and the O-Train.",
-  "/cars": "Everything with an engine, driving and parked.",
-  "/bikes": "People on bikes and scooters.",
+  "/cars": "Everything with an engine, driving and parked. Your own ride stays.",
+  "/bikes": "People on bikes and scooters. Your own ride stays.",
   "/people": "Everybody on foot.",
   "/camera": "Through your own eyes, over the shoulder, or as a camera with no panels.",
   "/game": "Something to play in the middle of the city.",
@@ -17,5 +17,10 @@
   "/size": "Text, buttons and the map grow together.",
   "/loud": "Every sound of the city, down to silence.",
   "/contrast": "Stronger text and clear edges.",
-  "/colours": "Moves colours apart that look alike to you, in the whole city."
+  "/colours": "Moves colours apart that look alike to you, in the whole city.",
+  "/old/transit": "Electric cars on rails, and in time the horse cars beside them.",
+  "/old/cars": "Carts, buggies and cabs, or sleighs in snow. Your own stays.",
+  "/old/bikes": "Safety bicycles, the newest thing in town. Your own stays.",
+  "/solarpunk/transit": "Trams, trains and the boats on the river.",
+  "/cyberpunk/cars": "Cars, day and night. Your own ride stays."
 }

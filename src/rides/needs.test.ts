@@ -2,15 +2,21 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
 import rides from "../player/rides.json" with { type: "json" };
-import { iced, needs, pavedAt, waiting, waits } from "./needs.ts";
+import { iced, LATER, needs, pavedAt, waiting, waits } from "./needs.ts";
 
-const rows = z.record(z.string(), z.object({ label: z.string(), needs: needs.optional() })).parse(rides), IN = 140, OUT = 10;
+const rows = z.record(z.string(), z.object({ label: z.string(), needs: needs.optional(), later: z.literal(true).optional() })).parse(rides), IN = 140, OUT = 10;
 const SNOW = { dogsled: "Snow", skis: "Snow", snowmobile: "Snow" };
 test("sled, skis and snowmobile wait for snow, skates for ice or dry ground, everything else is always there", () => {
   assert.deepEqual(waiting(rows, 0), SNOW);
   assert.deepEqual(waiting(rows, 0.2), { skates: "Ice", ...SNOW });
   assert.deepEqual(waiting(rows, 0.5), { skates: "Ice" });
   assert.deepEqual(waiting(rows, 1), {});
+});
+test("in the 1890s he has his feet, a bicycle, a horse and a carriage from the street; the rest waits", () => {
+  const word = waiting(rows, 1, true);
+  assert.deepEqual(Object.keys(rows).filter((id) => !word[id]), ["walk", "bike", "horse", "carriage"]);
+  assert.ok(Object.values(word).every((w) => w === LATER));
+  assert.equal(waiting(rows, 0, true).skis, LATER);
 });
 test("the first rinks open with the snow of December and March, not in April", () => assert.deepEqual([0.85, 0.62, 0.08].map((snow) => waits(["ice"], snow)), [null, null, "Ice"]));
 test("a rink is ice although it is a floor, a bridge over the canal is not, and under the bridge is ice again", () => {
