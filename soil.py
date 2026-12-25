@@ -84,6 +84,13 @@ def roofed(g,x0,y0):
 def chunk(a,b):
     def make(): g,lev=bare(a,b); return roofed(g,a*CHUNK-PAD,b*CHUNK-PAD),heights(a,b)[1],lev
     return kept(("whole",a,b),make)
+def span(x,y,w,h):
+    out=np.empty((2,h,w),np.float32)
+    for a in range(x//CHUNK,(x+w-1)//CHUNK+1):
+        for b in range(y//CHUNK,(y+h-1)//CHUNK+1):
+            x0,x1,y0,y1=max(x,a*CHUNK),min(x+w,(a+1)*CHUNK),max(y,b*CHUNK),min(y+h,(b+1)*CHUNK); u,v=x0-a*CHUNK+PAD,y0-b*CHUNK+PAD
+            for k,z in enumerate(chunk(a,b)[:2]): out[k,y0-y:y1-y,x0-x:x1-x]=z[v:v+y1-y0,u:u+x1-x0]
+    return out
 def grid2(p,read):
     p=np.asarray(p,float).reshape(-1,2); out=np.empty(len(p)); at=np.floor(p/CHUNK).astype(int)
     for q in np.unique(at,axis=0):

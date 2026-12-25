@@ -1,7 +1,7 @@
 """The simple city of the whole region: streets, land, trees and houses as shapes, one small file per 4 km square. The page draws them into maps that travel with him."""
 import sys,time,math,json,gzip,pathlib,functools,numpy as np
 from region import LAND as BOUNDS
-from far import OUT,STEPS,boxes,kind_of,morton,newest,block
+from far import OUT,boxes,kind_of,morton,newest,block
 SIDE=4096; UNIT=8; EDGE=SIDE//2; REGION=pathlib.Path(__file__).resolve().parent/"cache/region"
 ROAD,WALK,LOOSE,WATER=range(4)
 WIDE={"motorway":(ROAD,3.7,3.0,0),"motorway_link":(ROAD,4.2,2.5,0),"trunk":(ROAD,3.6,1.5,0),"trunk_link":(ROAD,4.2,1.5,0),"primary":(ROAD,3.5,1.0,0),"primary_link":(ROAD,4.2,1.0,0),"secondary":(ROAD,3.5,1.0,0),"secondary_link":(ROAD,4.2,1.0,0),"tertiary":(ROAD,3.5,1.5,0),"tertiary_link":(ROAD,4.2,1.0,0),"busway":(ROAD,3.7,.5,0),"residential":(ROAD,0,8.5,1),"unclassified":(ROAD,0,7.6,1),"living_street":(ROAD,0,6.5,1),"raceway":(ROAD,0,9,1),"service":(ROAD,0,5.5,1),"pedestrian":(WALK,0,6,1),"footway":(WALK,0,1.9,2),"cycleway":(WALK,0,3,1),"path":(LOOSE,0,1.8,2),"steps":(WALK,0,2,2),"track":(LOOSE,0,3,1),"bridleway":(LOOSE,0,2,2),"rail":(LOOSE,0,4,0),"light_rail":(LOOSE,0,4,0)}
@@ -121,40 +121,52 @@ def rimmed(rank,area,kind):
     import shapely
     area=shapely.make_valid(shapely.simplify(area,.4)); core=shapely.buffer(area,-RIM,join_style="mitre"); thin=shapely.difference(area,shapely.buffer(core,RIM+.3,join_style="mitre")) if not core.is_empty else area; only=lambda g,least: [p for p in shapely.get_parts(g) if p.geom_type=="Polygon" and p.area>least]
     return [(rank,p,kind,RIM) for p in only(core,1)]+[(rank,p,kind,0) for p in only(thin,8)]
-def squares():
+CELL,TABLE,LARGE,KEEP=512,512,6,(-6,-6,6,5)
+def sizes(h): return np.maximum(np.maximum(h[:,2],h[:,3])*.35,h[:,6]-h[:,5])
+def table(h,o,side):
+    """Houses as rows for the chip, by cell of 512 m and in it the largest first; the rows end full, so that the page can hand them on as they are."""
+    n=side//CELL; c=np.clip((h[:,:2]-o-EDGE)//CELL,0,n-1).astype(int); cell=c[:,1]*n+c[:,0]; order=np.lexsort((-sizes(h),cell)); h=h[order]; seed=(np.abs(h[:,10]*.61803)%1*97).astype("<f4").view("<u2").reshape(-1,2); corner=int(o[0]//EDGE+64)|int(o[1]//EDGE+64)<<8
+    rows=np.c_[np.round((h[:,:2]-o)*UNIT),np.round(h[:,2:4]*100),np.round(h[:,5:8]*50),np.round(np.abs(h[:,8])*50)+np.where(h[:,8]<0,32768,0),(np.round(h[:,4]/math.pi*256).astype(int)&255)+h[:,9].astype(int)*256,np.full(len(h),corner),seed]
+    full=np.zeros((-(-len(h)//TABLE)*TABLE,12),"<u2"); full[:len(h)]=np.clip(rows,0,65535); return full,np.bincount(cell,minlength=n*n).astype("<u2")
+def pieces_of():
+    """Two kinds: `wide`, 4 km with land, water, main roads and large houses, for the view; `near`, 2 km with all the rest, for where he is."""
     import shapely,cv2
     t=time.time(); say=lambda *a: print(*a,round(time.time()-t,1),"s",flush=True); L,roads,drives,lots=lines(); say(len(L),"stretches",len(lots),"lots from their aisles"); land,hard=surfaces(); hard+=[(0,p,ROAD) for p in lots]; say(len(land),"areas",len(hard),"paved or wet")
     H,first=homes(); say(len(H),"houses"); at=H[first:][(H[first:,9]==1)&(H[first:,2]>5.5)]; land+=[(3.5,p,LAWN) for g in [shapely.union_all(shapely.buffer(shapely.points(at[k:k+3000,:2]),at[k:k+3000,2]*.5+15,quad_segs=2)) for k in range(0,len(at),3000)] for p in shapely.get_parts(shapely.simplify(g,1.5))]; D=driveways(H,first,roads,drives); L=np.vstack([L,D]); say(len(D),"driveways added")
-    R,G=shapes("land","class"); T=np.array([(*g.coords[0][:2],9+6*(abs(g.x*7.1+g.y*3.3)%1)) for r,g in zip(R,G) if r["class"]=="tree" and g.geom_type=="Point"]); T=np.vstack([T,gardens(H,first)]); say(len(T),"trees")
-    out=OUT; lo,hi=[(-6,-6),(6,5)]; index=[]; Z=np.load(REGION/"dtm16.npy",mmap_mode="r"); Z=np.where(np.isfinite(Z),Z,np.nanmedian(Z)); BP=shapes("building","class")[1]; BT=shapely.STRtree(BP); LP=[x[1] for x in land]; LT=shapely.STRtree(LP); hard=[r for x in hard for r in rimmed(*x)]; HP=[x[1] for x in hard]; HT=shapely.STRtree(HP); mid=(L[:,:2]+L[:,2:4])/2; where=lambda P,a,b: np.flatnonzero((P[:,0]>=a*SIDE)&(P[:,0]<(a+1)*SIDE)&(P[:,1]>=b*SIDE)&(P[:,1]<(b+1)*SIDE)); total=0
-    def cut(P,box,simple):
-        g=shapely.intersection(shapely.simplify(P,simple),box); g=[q for q in shapely.get_parts(g) if q.geom_type=="Polygon" and q.area>4]; return g
+    R,G=shapes("land","class"); T=np.array([(*g.coords[0][:2],9+6*(abs(g.x*7.1+g.y*3.3)%1)) for r,g in zip(R,G) if r["class"]=="tree" and g.geom_type=="Point"]); T=np.vstack([T,gardens(H,first)]); say(len(T),"trees"); big=sizes(H)>LARGE
+    Z=np.load(REGION/"dtm16.npy",mmap_mode="r"); Z=np.where(np.isfinite(Z),Z,np.nanmedian(Z)); BP=shapes("building","class")[1]; BT=shapely.STRtree(BP); LP=[x[1] for x in land]; LT=shapely.STRtree(LP); whole=hard; WP=[x[1] for x in whole]; WT=shapely.STRtree(WP); hard=[r for x in hard for r in rimmed(*x)]; HP=[x[1] for x in hard]; HT=shapely.STRtree(HP); mid=(L[:,:2]+L[:,2:4])/2; index={"wide":[],"near":[]}; total={"wide":0,"near":0}; start=0
+    def cut(P,box,simple,least):
+        return [q for q in shapely.get_parts(shapely.intersection(shapely.make_valid(shapely.simplify(P,simple)),box)) if q.geom_type=="Polygon" and q.area>least]
     def triangles(g):
         try: c=shapely.get_coordinates(shapely.get_parts(shapely.constrained_delaunay_triangles(g))).reshape(-1,4,2)[:,:3]
         except shapely.GEOSException: c=shapely.get_coordinates(shapely.get_parts(shapely.constrained_delaunay_triangles(shapely.make_valid(g)))).reshape(-1,4,2)[:,:3]
         return c.reshape(-1,2)
-    for b in range(lo[1],hi[1]):
-        for a in range(lo[0],hi[0]):
-            box=shapely.box(a*SIDE,b*SIDE,(a+1)*SIDE,(b+1)*SIDE); o=np.array([a*SIDE-EDGE,b*SIDE-EDGE]); q=lambda v: np.clip(np.round((v-o)*UNIT),0,65535).astype("<u2"); s=L[where(mid,a,b)]
-            v0,u0=(b*SIDE-BOUNDS[1])//16,(a*SIDE-BOUNDS[0])//16; paint=[]; tone=[]; wet=[]; way=[]; edge=[]
-            for k in sorted(LT.query(box,"intersects").tolist(),key=lambda k: (land[k][0],-LP[k].area)):
-                for g in cut(LP[k],box,1.5): v=triangles(g); paint.append(v); tone.append(np.tile(land[k][2],(len(v),1)))
-            for k in HT.query(box,"intersects").tolist():
-                for g in cut(HP[k],box,0): v=triangles(g); wet.append(v); way.append(np.full(len(v),hard[k][2]))
-                rim=shapely.intersection(shapely.boundary(HP[k]),box)
-                for r in shapely.get_parts(shapely.line_merge(rim) if rim.geom_type=="MultiLineString" else rim):
-                    if r.geom_type=="LineString": e=pieces(np.asarray(r.coords)[:,:2]); edge.append(np.c_[e,np.tile([2*hard[k][3],hard[k][2],1],(len(e),1))])
-            s=np.vstack([s,*edge]) if edge else s; h=H[at] if len(at:=where(H,a,b)) else H[:0]; tr=T[where(T,a,b)]
-            s=s[np.lexsort((morton(np.clip((s[:,0]-o[0])/8,0,1023).astype(int),np.clip((s[:,1]-o[1])/8,0,1023).astype(int)),s[:,6]))]; size=np.maximum(np.maximum(h[:,2],h[:,3])*.35,h[:,6]-h[:,5]); rank=sum((size<=v).astype(int) for v in STEPS); order=np.lexsort((morton(np.clip((h[:,0]-o[0])/8,0,1023).astype(int),np.clip((h[:,1]-o[1])/8,0,1023).astype(int)),rank)); h,rank=h[order],rank[order]
-            seg=np.c_[q(s[:,:2]),q(s[:,2:4]),np.round(s[:,4]*20),s[:,5]].astype("<u2"); pv=np.vstack(paint) if paint else np.zeros((0,2)); pt=np.vstack(tone).astype("u1") if tone else np.zeros((0,4),"u1"); wv=np.vstack(wet) if wet else np.zeros((0,2)); wk=np.concatenate(way) if way else np.zeros(0); hard2=np.c_[q(wv),wk,wk*0].astype("<u2")
-            body=np.c_[q(h[:,:2]),np.round(h[:,2:4]*100),np.round(h[:,5:8]*50),np.round(np.abs(h[:,8])*50)+np.where(h[:,8]<0,32768,0)].astype("<u2"); skin=np.c_[np.round(h[:,4]/math.pi*256).astype(int)&255,h[:,9].astype(int),h[:,9]*0,h[:,9]*0].astype("u1"); seed=(np.abs(h[:,10]*.61803)%1*97).astype("<f4"); tree=np.c_[q(tr[:,:2]),np.round(tr[:,2]*10),tr[:,2]*0].astype("<u2")
-            if min(a,b)>=-3 and max(a,b)<3: green=np.zeros(0,"u1")
-            else:
-                shut=np.zeros((2048,2048),"u1"); at2=lambda c: np.round((np.asarray(c)[:,:2]-[a*SIDE,b*SIDE])/2*16-8).astype(np.int32)
-                for k in BT.query(box).tolist(): [cv2.fillPoly(shut,[at2(p.exterior.coords)],255,cv2.LINE_8,4) for p in shapely.get_parts(BP[k]) if p.geom_type=="Polygon"]
-                for x0,y0,x1,y1,wide,kind,r in s[(s[:,6]<1)|(s[:,5]==WATER)].tolist(): cv2.line(shut,*(tuple(map(int,q)) for q in at2([(x0,y0),(x1,y1)])),255,max(2,round(wide*.8)),cv2.LINE_8,4)
-                T8=above()[v0*2:v0*2+512,u0*2:u0*2+512]; full=cv2.resize(cv2.dilate(shut,np.ones((3,3),"u1")),(512,512),interpolation=cv2.INTER_AREA); green=np.where((T8>2.4)&(T8<34)&(full<90),np.clip(T8*1.15,4,25.5)*10,0).astype("u1").ravel(); tr=tr[:0]; tree=tree[:0]
-            counts=[len(seg),int((s[:,6]<1).sum()),int((s[:,6]<2).sum()),len(pv),len(hard2),len(h),len(tree),len(green)]; high=np.clip(np.round((Z[v0:v0+256,u0:u0+256]-20)*50),0,32767).astype(np.int64); raw=seed.tobytes()+seg.tobytes()+q(pv).tobytes()+hard2.tobytes()+body.tobytes()+tree.tobytes()+np.diff(high,axis=1,prepend=0).astype("<i2").tobytes()+pt.tobytes()+skin.tobytes()+green.tobytes(); f=out/f"square_{a}_{b}.bin"; f.write_bytes(gzip.compress(raw,9,mtime=0)); total+=f.stat().st_size; index.append([a,b,*counts,*[int((rank<=v).sum()) for v in(3,2,1,0)],int(h[:,6].max()+4) if len(h) else 0])
-        say("row",b,len(index),"squares",round(total/1e6,1),"MB")
-    (out/"squares.json").write_text(json.dumps(index,separators=(",",":"))); print("largest",sorted((round((out/f"square_{r[0]}_{r[1]}.bin").stat().st_size/1e3),r[0],r[1]) for r in index)[-6:])
-if __name__=="__main__": squares()
+    def crowns(a,b,side,box,s):
+        shut=np.zeros((side//2,side//2),"u1"); at2=lambda c: np.round((np.asarray(c)[:,:2]-[a*side,b*side])/2*16-8).astype(np.int32)
+        for k in BT.query(box).tolist(): [cv2.fillPoly(shut,[at2(p.exterior.coords)],255,cv2.LINE_8,4) for p in shapely.get_parts(BP[k]) if p.geom_type=="Polygon"]
+        for x0,y0,x1,y1,wide,kind,r in s[(s[:,6]<1)|(s[:,5]==WATER)].tolist(): cv2.line(shut,*(tuple(map(int,q)) for q in at2([(x0,y0),(x1,y1)])),255,max(2,round(wide*.8)),cv2.LINE_8,4)
+        n=side//8; v0,u0=(b*side-BOUNDS[1])//8,(a*side-BOUNDS[0])//8; T8=above()[v0:v0+n,u0:u0+n]; full=cv2.resize(cv2.dilate(shut,np.ones((3,3),"u1")),(n,n),interpolation=cv2.INTER_AREA); return np.where((T8>2.4)&(T8<34)&(full<90),np.clip(T8*1.15,4,25.5)*10,0).astype("u1")
+    for name,side in(("wide",SIDE),("near",SIDE//2)):
+        near=name=="near"; m=SIDE//side; where=lambda P,a,b: (P[:,0]>=a*side)&(P[:,0]<(a+1)*side)&(P[:,1]>=b*side)&(P[:,1]<(b+1)*side)
+        for b in range(KEEP[1]*m,KEEP[3]*m):
+            for a in range(KEEP[0]*m,KEEP[2]*m):
+                box=shapely.box(a*side,b*side,(a+1)*side,(b+1)*side); o=np.array([a*side-EDGE,b*side-EDGE]); q=lambda v: np.clip(np.round((v-o)*UNIT),0,65535).astype("<u2"); here=L[where(mid,a,b)]; s=here if near else here[here[:,6]<1]; paint,tone,wet,way,edge=[],[],[],[],[]
+                for k in sorted(LT.query(box,"intersects").tolist(),key=lambda k: (land[k][0],-LP[k].area)):
+                    for g in cut(LP[k],box,*((1.5,4) if near else (12,6000))): v=triangles(g); paint.append(v); tone.append(np.tile(land[k][2],(len(v),1)))
+                tree_of,shapes_of,kinds=(HT,HP,hard) if near else (WT,WP,whole)
+                for k in tree_of.query(box,"intersects").tolist():
+                    for g in cut(shapes_of[k],box,*((0,4) if near else (5,4000))): v=triangles(g); wet.append(v); way.append(np.full(len(v),kinds[k][2]))
+                    rim=shapely.intersection(shapely.boundary(HP[k]),box) if near else None
+                    for r in shapely.get_parts(shapely.line_merge(rim) if rim.geom_type=="MultiLineString" else rim) if near else []:
+                        if r.geom_type=="LineString": e=pieces(np.asarray(r.coords)[:,:2]); edge.append(np.c_[e,np.tile([2*hard[k][3],hard[k][2],1],(len(e),1))])
+                s=np.vstack([s,*edge]) if edge else s; s=s[np.lexsort((morton(np.clip((s[:,0]-o[0])/8,0,1023).astype(int),np.clip((s[:,1]-o[1])/8,0,1023).astype(int)),s[:,6]))]; h=H[where(H,a,b)&(big!=near)]; rows,cells=table(h,o,side); tr=T[where(T,a,b)] if near else T[:0]
+                if min(a//m,b//m)>=-3 and max(a//m,b//m)<3: green=np.zeros((0,0),"u1")
+                else: green=crowns(a,b,side,box,here); tr=tr[:0]; green=green if near else cv2.resize(green,(128,128),interpolation=cv2.INTER_AREA)
+                v0,u0=(b*side-BOUNDS[1])//16,(a*side-BOUNDS[0])//16; high=np.clip(np.round((Z[v0:v0+128,u0:u0+128]-20)*50),0,32767).astype(np.int64) if near else np.zeros((0,1),int)
+                pv=np.vstack(paint) if paint else np.zeros((0,2)); pt=np.vstack(tone).astype("u1") if tone else np.zeros((0,4),"u1"); wv=np.vstack(wet) if wet else np.zeros((0,2)); wk=np.concatenate(way) if way else np.zeros(0)
+                raw=cells.tobytes()+np.c_[q(s[:,:2]),q(s[:,2:4]),np.round(s[:,4]*20),s[:,5]].astype("<u2").tobytes()+q(pv).tobytes()+np.c_[q(wv),wk,wk*0].astype("<u2").tobytes()+rows.tobytes()+np.c_[q(tr[:,:2]),np.round(tr[:,2]*10),tr[:,2]*0].astype("<u2").tobytes()+np.diff(high,axis=1,prepend=0).astype("<i2").tobytes()+pt.tobytes()+green.tobytes()
+                f=OUT/f"{name}_{a}_{b}.bin"; f.write_bytes(gzip.compress(raw,9,mtime=0)); total[name]+=f.stat().st_size; index[name].append([a,b,len(s),int((s[:,6]<2).sum()),len(pv),len(wv),len(h),len(tr),green.size,start,int(h[:,6].max()+4) if len(h) else 0]); start+=len(rows)//TABLE
+            say(name,"row",b,len(index[name]),"pieces",round(total[name]/1e6,1),"MB",start,"rows of houses")
+    (OUT/"pieces.json").write_text(json.dumps({**index,"rows":start},separators=(",",":")))
+    for name in index: print(name,"largest",sorted((round((OUT/f"{name}_{r[0]}_{r[1]}.bin").stat().st_size/1e3),r[0],r[1]) for r in index[name])[-4:])
+if __name__=="__main__": pieces_of()

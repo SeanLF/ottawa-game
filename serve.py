@@ -1,8 +1,9 @@
 import functools,hashlib,json,os,queue,re,sys,threading,time,traceback
 from concurrent.futures import ProcessPoolExecutor
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
-import tile,land,bridges,names,faces
-import walks,drives,inside,weather,buses
+import tile,land,bridges,names,faces,campus
+import walks,drives,inside,weather,buses,stairs
+import planes
 PAGE=land.HERE/"page"; RIDES=land.HERE/"rides"; ears=set(); lock=threading.Lock(); jobs={}
 def tell(kind,data):
     for q in list(ears): q.put(f"event: {kind}\ndata: {json.dumps(data)}\n\n".encode())
@@ -29,10 +30,11 @@ def kinds():
         c=q.get("class") or q.get("subtype") or ""
         k=1 if c in HOMES else 5 if c in CIVIC else 6 if c in("apartments","residential","dormitory") else 0
         if k: out[own]=k
+    out.update(campus.kinds(land.world()[0],HOMES))
     return json.dumps(out,separators=(",",":")).encode()
 def footpaths(): return walks.walks()[0]
 def decks(): return json.dumps(bridges.served(),separators=(",",":")).encode()
-SLOW={"/walks":footpaths,"/bridges":decks,"/kinds":kinds,"/drives":drives.drives,"/indoor":inside.inside,"/names":names.names}
+SLOW={"/walks":footpaths,"/bridges":decks,"/stairs":stairs.served,"/kinds":kinds,"/drives":drives.drives,"/indoor":inside.inside,"/names":names.names}
 def same():
     h=hashlib.sha1()
     for f in sorted(land.HERE.glob("*.py"))+sorted(land.HERE.glob("*.json")): h.update(f.name.encode()+f.read_bytes())
@@ -89,6 +91,7 @@ class H(BaseHTTPRequestHandler):
             if m:=re.fullmatch(r"/face/([\w-]+\.webp)",p): return self.out((faces.HOME/m[1]).read_bytes(),"image/webp",True)
             if p=="/buses": return self.out(buses.buses(),"application/json")
             if p=="/live": return self.out(buses.live(),"application/json")
+            if p=="/planes": return self.out(planes.planes(),"application/json")
             if p=="/weather": return self.out(weather.weather(),"application/json")
             if p=="/news":
                 q=queue.Queue(); ears.add(q); self.send_response(200); self.send_header("Content-Type","text/event-stream"); self.send_header("Cache-Control","no-store"); self.send_header("Connection","close"); self.end_headers(); self.wfile.write(b"retry: 700\nevent: build\ndata: %d\n\n"%made()); self.wfile.flush()

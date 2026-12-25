@@ -113,6 +113,7 @@ def sides(q,p,way,half,most=6.):
         for k,s in enumerate((1,-1)):
             ray=shapely.LineString([c,c+np.array([-way[1],way[0]])*s*(half+most)]).intersection(q); out[k]=max(out[k],*(g.length for g in getattr(ray,"geoms",[ray]) if g.distance(shapely.Point(c))<.1),0)
     return out
+def closed(q,least=40.): return shapely.Polygon(q.exterior,[h for h in q.interiors if shapely.Polygon(h).area>least])
 def strip(m): l=shapely.LineString(m["line"]); return shapely.unary_union([l.buffer(m["half"],cap_style="flat"),l.buffer(m["sides"][0],single_sided=True),l.buffer(-m["sides"][1],single_sided=True)])
 @functools.lru_cache(1)
 def approaches():
@@ -194,11 +195,11 @@ def decks(only=None,turn=0,of=1):
         whole=shapely.unary_union([items[k][0].buffer(.15,join_style="mitre") for k in ks]).simplify(.2)
         for q in getattr(whole,"geoms",[whole]):
             if q.area<14 or only is not None and not q.intersects(only): continue
-            q=shapely.Polygon(q.exterior,[h for h in q.interiors if shapely.Polygon(h).area>6]); c=crown(q)
+            q=closed(q); c=crown(q)
             if c is None: continue
             over=c[2]-c[3]
             if np.percentile(over[c[4]],90)<2 and not len(wet.query(q,predicate="intersects")): continue
-            ends=mouths(q); more=shapely.unary_union([q,*(strip(m) for m in ends if len(m["line"])>1)]); q=max(getattr(more,"geoms",[more]),key=lambda g:g.area).buffer(1.5,join_style="mitre").buffer(-1.5,quad_segs=3).simplify(.1); q=shapely.Polygon(q.exterior,[h for h in q.interiors if shapely.Polygon(h).area>6]); c=pinned(crown(q),q,ends)
+            ends=mouths(q); more=shapely.unary_union([q,*(strip(m) for m in ends if len(m["line"])>1)]); q=max(getattr(more,"geoms",[more]),key=lambda g:g.area).buffer(1.5,join_style="mitre").buffer(-1.5,quad_segs=3).simplify(.1); q=closed(q); c=pinned(crown(q),q,ends)
             v,t=fill(q,3.,5.,4.4,3.)
             if not len(t): continue
             rim=rims(q,v,[(*m["at"],*m["way"],m["half"],m["kind"]) for m in ends]); z=at(c,v); g=[]
@@ -209,7 +210,7 @@ def decks(only=None,turn=0,of=1):
             y,x=c[2].shape; frames=truss(q) if any(w in next((items[k][1] for k in ks if items[k][1]),"") for w in STEEL) else []; out.append({"truss":frames,"name":next((items[k][1] for k in ks if items[k][1]),""),"dry":int(not len(wet.query(q,predicate="intersects"))),"ends":[[*np.round([*m["at"],*m["way"],m["half"]],2).tolist(),m["kind"]] for m in ends],"piers":piers(q,c,mine,L,Lt,frames),"rings":g,"v":np.round(np.c_[v,z,rim],2).ravel().tolist(),"t":t.ravel().tolist(),"grid":{"x":float(c[0]),"y":float(c[1]),"n":len(range(0,x,2)),"z":np.round(c[2][::2,::2],2).ravel().tolist()},"roads":roads})
     return out
 def spans(each=map,of=1):
-    f=HERE/os.environ.get("BRIDGES","cache/bridges32.json")
+    f=HERE/os.environ.get("BRIDGES","cache/bridges33.json")
     if f.exists(): return f.read_bytes()
     d=json.dumps({"decks":[d for part in each(functools.partial(decks,None,of=of),range(of)) for d in part],"spans":json.loads((HERE/"cache/bridges3.json").read_text())},separators=(",",":")).encode(); k=HERE/f"cache/tmp_bridges_{os.getpid()}"; k.write_bytes(d); os.replace(k,f); return d
 def joined(mine):
