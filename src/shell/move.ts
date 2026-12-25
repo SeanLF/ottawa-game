@@ -27,7 +27,7 @@ const renew = async (): Promise<void> => {
   const hop = aside("/hop.html", location);
   if (hop.startsWith(location.origin)) return;
   await new Promise<unknown>((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); setTimeout(done, PAINT); });
-  location.replace(`${hop}#${encodeURIComponent(here())}|${encodeURIComponent(localStorage.getItem("veil") ?? "")}`);
+  location.replace(`${hop}#${encodeURIComponent(here())}`);
   await new Promise((done) => { setTimeout(done, GONE); });
   console.warn("the hop to a new process did not happen");
 };
