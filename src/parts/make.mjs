@@ -34,6 +34,7 @@ import { peace, WALLS as PEACE } from "./peace.mjs";
 import { FORMS, plaza } from "./plaza.mjs";
 import { refuge, WALLS as REFUGE } from "./refuge.mjs";
 import { BASE, garage } from "./garage.mjs";
+import { folly, PLACE as FOLLY_PLACE, WALLS as FOLLY_WALLS } from "./folly.mjs";
 import { maman } from "./maman.mjs";
 import { FOOT, FRAME, registry, RING as OFFICE } from "./registry.mjs";
 import { rideau, RINGS as WINGS } from "./rideau.mjs";
@@ -185,6 +186,7 @@ const onMap = (ring, frame = FRAME) => ring.map((p) => frame.place(p).slice(0, 2
 /** A work of art at its place on Kiweki Point or round the Gallery, with free ground of so many metres round it. */
 const work = (name, by, file, r, draw) => ({ name, by, file, x: PLACES[file][0], y: PLACES[file][1], z: 0, r, clear: r + 0.6, walls: [round(PLACES[file][0], PLACES[file][1], r)], draw });
 const THINGS = [
+  { name: "Strathcona's Folly", by: "Stephen Brathwaite", file: "folly", x: FOLLY_PLACE[0], y: FOLLY_PLACE[1], z: 56.51, r: 10, clear: 0, walls: FOLLY_WALLS, felled: [], draw: folly },
   { name: "Maman", by: "Louise Bourgeois", file: "maman", x: -34.93, y: 965.15, z: 65.1, r: 5, clear: 6, draw: (s, x, y, fine) => { for (const part of maman(fine)) s.mesh(part, x, y); } },
   { name: "Maple leaf cauldron", file: "cauldron", x: 411.6, y: 80.5, z: 68.55, r: 2.5, clear: 3, walls: [round(411.6, 80.5, 2.1)], fire: [3.45, 2.1], draw: cauldron },
   { name: "City Hall car park", file: "garage", x: 402, y: 64, z: BASE, r: 16, clear: 0, draw: (s, x, y, fine) => garage(s, fine) },
