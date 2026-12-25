@@ -9,7 +9,7 @@ import { type DogAct, type Dogs, dogs } from "./people/dogs";
 import { bolt, type Loose } from "./people/bolt.ts";
 import { type Fear, frighten, type Nerves, posture } from "./people/fright";
 import { gaze, sight } from "./people/gaze";
-import { type Air, COLOURS, doing, kindFor, type Member, type Party, party, WET } from "./people/habits";
+import { type Air, COLOURS, doing, HELD, kindFor, type Member, type Party, party, WET } from "./people/habits";
 import { type Prop, type Props, props } from "./people/props";
 import { headingTo } from "./people/steer";
 import { closed, passing, type Track, track, veer } from "./people/veer";
@@ -177,14 +177,19 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     turn.setFromUnitVectors(ahead, collar.divideScalar(far || 1));
     goods.put("leash", held.compose(hand, turn, size.set(1, 0.12, far)), p.z, tint.leash[d.own % tint.leash.length]);
   };
-  const carry = (p: Person, { shown, rolled }: Part) => {
-    const thing = shown.startsWith("umbrella") ? "umbrella" : shown === "bag" || shown === "pram" ? shown : "";
+  const carry = (p: Person, { shown, rolled, does }: Part) => {
+    const thing = shown.startsWith("umbrella") ? (HELD.includes(does.carry) ? does.carry : "umbrella") : shown === "bag" || shown === "pram" ? shown : "";
     if (!goods || !thing || Math.hypot(p.x - me.x, p.y - me.y) > 90) return;
     if (!draw.palm(p.kind, true, thing === "pram" ? [p.act[0], p.act[1], 0, 0] : p.act, palm)) return;
     root.compose(at.set(p.x, p.z, -p.y), turn.setFromAxisAngle(up, p.face + Math.PI / 2), size.setScalar(p.size));
     if (thing === "pram") held.compose(at.set(0, 0, palm.z), tilt.identity(), size.set(1 / p.size, palm.y, 1 / p.size));
     else held.compose(palm, thing === "umbrella" ? tilt.setFromEuler(LEAN) : tilt.identity(), size.setScalar(1 / p.size));
     goods.put(thing as Prop, root.multiply(held), p.z, tint[thing][p.own % tint[thing].length], thing === "pram" ? rolled : 0);
+  };
+  const pocket = new THREE.Matrix4(), hangs = (p: Person, high: number, face: number): void => {
+    const row = goods && Math.hypot(p.x - me.x, p.y - me.y) < 110 ? goods.rowOf(all[p.kind].id, draw.coated(p.kind)) : -1;
+    if (!goods || row < 0 || !draw.bone(p.kind, goods.bone, p.act, pocket)) return;
+    goods.put("pack", root.compose(at.set(p.x, p.z + high, -p.y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(p.size)).multiply(pocket), p.z, tint.pack[p.own % tint.pack.length], row);
   };
   const scared = (p: Person, part: Part, rush: Rush | null, flees: boolean, dt: number): boolean => {
     const { acts } = all[p.kind], t = uni.uT.value, boss = part.lead && parts.get(part.lead), seen = rush && alarm({ x: p.x, y: p.y, own: p.own, child: part.kid }, rush), fear = seen?.act && acts[seen.act] ? seen.act : undefined;
@@ -323,6 +328,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
       if (part) { part.rolled += Math.hypot(p.x - wasX, p.y - wasY); part.look += ((part.shown === "phone" ? 0 : gaze(uni.uT.value, p.own, me.lift < 3 ? sight(p, me) : null, part.mate ? sight(p, part.mate) : null, part.seen ? sight(p, part.seen) : p.shy ? sight(p, p.shy) : null)) - part.look) * Math.min(1, dt * 5); if (part.stood) carry(part.stood, { ...part, shown: "pram" }); if (!order || part.shown === "pram") carry(p, part); if ((order && (order.ill !== undefined || !order.pace)) || (part.dog && rule?.pet?.(part.dog))) loose(part, p); else heel(p, part, dt); }
       const face = order?.mount ? p.face - ALONG : p.face;
       draw.put(p.kind, p.x, p.y, p.z + (order?.high ?? 0), face, p.size, p.act, p.own, order && !order.from ? 0 : part?.look, order?.ill);
+      if (part?.does.pack) hangs(p, order?.high ?? 0, face);
       if (order?.mount) draw.put(order.mount.kind, p.x, p.y, p.z, face, p.size, [all[order.mount.kind].acts[order.mount.act][0], p.act[1], p.act[2], p.act[3]]);
     }
     for (const d of strays) roam(d, dt);
