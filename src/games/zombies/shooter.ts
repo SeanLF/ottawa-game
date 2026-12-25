@@ -12,7 +12,7 @@ import type { Ride, Traffic } from "../../traffic";
 import { tempo } from "../tempo";
 import { echoes } from "./bank";
 import { glare } from "./glare";
-import { type Blow, type Body, boxed, boxOf, broken, fire, HANDS, helped, loaded, type Make, type Part, pushed, reload, REST, settle, sprung, stepped, struck, type Triple } from "./gun";
+import { type Blow, type Body, boxed, boxOf, broken, fire, handsAt, HANDS, helped, loaded, type Make, type Part, pushed, reload, REST, settle, sprung, stepped, struck, type Triple } from "./gun";
 import { marks } from "./marks";
 import type { noise } from "./noise";
 import { sparks } from "./sparks";
@@ -31,7 +31,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
   sounds.fetch(make.sound);
   await view.warm([...own.all, fly.all, light.all, scars.all]);
   let gun = loaded(make), eyes = false, down = false, up = false, aims = false, aim = 0, pulls = -9, held = false, given = 0, gave = 0, step = 0, rise = REST, side = REST, kick = REST, twist = REST, shots = 0, load = 0, wisp = 0, bloom = 0, speed = 0, low = 0, near: ReturnType<typeof nearest> = null, was = { x: me.x, y: me.y };
-  const calm = (): number => 1 - CALM * aim;
+  const works = make.slides ?? make.turns, calm = (): number => 1 - CALM * aim;
   const grab = { press: (button: number): void => { if (button === 0) { pulls = uni.uT.value; down = true; } if (button === 2) aims = true; }, release: (button: number): void => { if (button === 0) down = false; if (button === 2) aims = false; }, calm };
   own.hold.calm = () => calm() * dragged(near?.near ?? 0);
   const loads = (): boolean => { if (!up || gun.filled !== null || gun.rounds === make.rounds) return false; gun = reload(gun, make, uni.uT.value); load = 0; return true; };
@@ -108,6 +108,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
     if (far > NEAR) fly.trace(tip, line, far);
     fly.smoke(tip, middle, Math.round(3 + 2 * make.kick));
     light.at(own.muzzle(spot), make.flash);
+    if (!make.shells) return;
     own.port(spot, out);
     fly.shell(plain(spot), plain(out));
     sounds.tink();
@@ -152,9 +153,10 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
           } else if (gun.filled !== null && before.rounds < 1) sounds.empty(make.sound);
         }
         const gone = load;
-        load = gun.filled === null ? 0 : Math.min(1, 1 - (gun.filled - t) / make.reloads);
-        if (load > gone) for (const is of stepped(gone, load)) sounds.load(make.sound, is);
-        if (make.slides?.from && gun.filled === null && t - gun.shot >= make.slides.from && t - dt - gun.shot < make.slides.from) sounds.load(make.sound, "slide");
+        load = handsAt(gun, make, t);
+        if (make.one) { if (gun.rounds > before.rounds) sounds.load(make.sound, "in"); }
+        else if (load > gone) for (const is of stepped(gone, load)) sounds.load(make.sound, is);
+        if (works?.from && gun.filled === null && t - gun.shot >= works.from && t - dt - gun.shot < works.from) { if (make.shells) sounds.load(make.sound, "slide"); else sounds.empty(make.sound); }
       }
       else aim *= Math.exp(-EASE * dt);
       held = pad;

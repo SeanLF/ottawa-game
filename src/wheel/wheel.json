@@ -3,12 +3,16 @@
     { "says": "Weapons", "slots": [
       { "id": "hands", "about": "Nothing in them. The city likes you best this way.", "says": "Empty hands", "symbol": "hand.raised.fill", "hand": "empty", "told": { "old": "Nothing in them. A gentleman keeps them in his pockets." } },
       { "id": "pistol", "about": "Light and quick, good for one careful shot at a time.", "says": "Pistol", "symbol": "scope", "hand": "pistol", "not": ["old"] },
+      { "id": "revolver", "about": "Six rounds, loaded one by one. It fires before it is full.", "says": "Revolver", "symbol": "scope", "hand": "revolver", "not": ["today", "solarpunk", "cyberpunk"], "instead": "pistol" },
       { "id": "sawn", "about": "Two shells. Very loud, very short range.", "says": "Sawed-off", "symbol": "scope", "hand": "sawn" },
       { "id": "shotgun", "about": "Pumped by hand. Opens up across a street.", "says": "Shotgun", "symbol": "scope", "hand": "shotgun" },
       { "id": "fast", "about": "Thirty-two rounds in under three seconds.", "says": "Submachine gun", "symbol": "scope", "hand": "fast", "not": ["old"] },
+      { "id": "lever", "about": "Ten rounds and a lever. Quick for its day, loaded one by one.", "says": "Lever rifle", "symbol": "scope", "hand": "lever", "not": ["today", "solarpunk", "cyberpunk"], "instead": "fast" },
       { "id": "rifle", "about": "One careful shot through a scope, then a slow bolt.", "says": "Hunting rifle", "symbol": "scope", "hand": "rifle" },
       { "id": "bat", "about": "Wood. Swings wide and sends people flying.", "says": "Baseball bat", "symbol": "figure.baseball", "hand": "bat", "told": { "old": "Wood, like everything else in this town." } },
-      { "id": "sword", "about": "One hand, long reach, and no reason at all to carry it downtown.", "says": "Sword", "symbol": "figure.fencing", "hand": "sword", "told": { "old": "In fashion again any day now, says the man who sold it." } }
+      { "id": "axe", "about": "Made for white pine. Slow, heavy, and it settles things.", "says": "Felling axe", "symbol": "tree.fill", "hand": "axe", "not": ["today", "solarpunk", "cyberpunk"] },
+      { "id": "sword", "about": "One hand, long reach, and no reason at all to carry it downtown.", "says": "Sword", "symbol": "figure.fencing", "hand": "sword", "not": ["old"] },
+      { "id": "pike", "about": "Moves logs on the river, and keeps four people at a distance.", "says": "Pike pole", "symbol": "water.waves", "hand": "pike", "not": ["today", "solarpunk", "cyberpunk"], "instead": "sword" }
     ] },
     { "says": "Rides", "slots": [
       { "id": "walk", "about": "On foot. One tap runs, and almost every bench is yours.", "symbol": "figure.walk", "set": { "ride": "walk" }, "told": { "old": "On foot. Mind the horses, and what they leave behind.", "cyberpunk": "On foot. The only way to move here without a subscription." } },

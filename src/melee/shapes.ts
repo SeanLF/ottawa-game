@@ -1,15 +1,23 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BladeId } from "./blades.ts";
 
-const toned = (g: THREE.BufferGeometry, tone: number, shine = 0): THREE.BufferGeometry => {
+export const toned = (g: THREE.BufferGeometry, tone: number, shine = 0): THREE.BufferGeometry => {
   const c = new THREE.Color(tone), n = g.getAttribute("position").count, bare = g.index ? g.toNonIndexed() : g, many = bare.getAttribute("position").count;
   bare.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: Math.max(n, many) }, () => [c.r, c.g, c.b]).flat(), 3));
   bare.setAttribute("uv", new THREE.Float32BufferAttribute(Array.from({ length: Math.max(n, many) }, () => [0, shine]).flat(), 2));
   return bare;
 };
-const turned = (line: [r: number, y: number][], tone: number, sides = 20, shine = 0) => toned(new THREE.LatheGeometry(line.map(([r, y]) => new THREE.Vector2(r, y)), sides), tone, shine);
-const ASH = 0xb98a55, BURNT = 0x6d4426, TAPE = 0x2a2624, LEATHER = 0x4a2d1c, BRASS = 0xb08a3e, STEEL = 0xc9ced2;
+export const turned = (line: [r: number, y: number][], tone: number, sides = 20, shine = 0) => toned(new THREE.LatheGeometry(line.map(([r, y]) => new THREE.Vector2(r, y)), sides), tone, shine);
+/** A flat piece cut along an outline seen from the side, `ahead` and `high` in metres, with its edges broken. `round` draws the outline as one soft line. */
+export const plate = (line: [ahead: number, high: number][], thick: number, tone: number, { shine = 0, edge = 0.002, round = false }: { shine?: number; edge?: number; round?: boolean } = {}): THREE.BufferGeometry => {
+  const at = line.map(([z, y]) => new THREE.Vector2(z, y)), form = round ? new THREE.Shape(new THREE.SplineCurve([...at, at[0]]).getPoints(line.length * 6).slice(0, -1)) : new THREE.Shape(at);
+  const cut = new THREE.ExtrudeGeometry(form, { depth: thick - edge * 2, bevelEnabled: true, bevelThickness: edge, bevelSize: edge, bevelOffset: -edge, bevelSegments: round ? 3 : 1 }).translate(0, 0, edge - thick / 2).rotateY(-Math.PI / 2);
+  return toned(round ? toCreasedNormals(cut, 0.8) : cut, tone, shine);
+};
+/** Ground thinner towards an edge that lies ahead: at `to` only that share of its thickness is left. */
+const ground = (g: THREE.BufferGeometry, from: number, to: number, left: number): THREE.BufferGeometry => { const p = g.getAttribute("position"); for (let k = 0; k < p.count; k += 1) p.setX(k, p.getX(k) * (1 - (1 - left) * THREE.MathUtils.clamp((p.getZ(k) - from) / (to - from), 0, 1))); g.computeVertexNormals(); return g; };
+const ASH = 0xb98a55, BURNT = 0x6d4426, TAPE = 0x2a2624, LEATHER = 0x4a2d1c, BRASS = 0xb08a3e, STEEL = 0xc9ced2, IRON = 0x5d6266, HICKORY = 0xa9793f;
 /** The bat of ash wood with a taped handle. As with the rackets the end of the handle is at the origin and the head up. */
 const bat = (): THREE.BufferGeometry => mergeGeometries([
   turned([[0, -0.012], [0.022, -0.01], [0.025, 0], [0.022, 0.012], [0.0135, 0.02]], BURNT),
@@ -26,9 +34,21 @@ const sword = (): THREE.BufferGeometry => {
   const blade = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
   blade.computeVertexNormals();
   const guard = new THREE.CapsuleGeometry(0.0085, 0.15, 4, 10).rotateZ(Math.PI / 2).translate(0, 0.198, 0), wrap = Array.from({ length: 9 }, (_, k): [number, number] => [k % 2 ? 0.0148 : 0.0134, 0.035 + k * 0.0185]);
-  return mergeGeometries([toned(blade, STEEL, 1), toned(guard, BRASS, 0.8), turned([[0, 0.03], ...wrap, [0.012, 0.19]], LEATHER, 14), toned(new THREE.SphereGeometry(0.0215, 14, 10).scale(1, 0.85, 0.75).translate(0, 0.016, 0), BRASS, 0.8)]);
+  return mergeGeometries([toned(blade, STEEL, 1), toned(guard, BRASS, 0.8), turned([[0, 0.03], ...wrap, [0.012, 0.19]], LEATHER, 14), toned(new THREE.SphereGeometry(0.0215, 14, 10).scale(1, 0.85, 0.75).translate(0, 0.016, 0), BRASS, 0.8)]).rotateY(Math.PI / 2);
 };
-export const shapes: Record<BladeId, () => THREE.BufferGeometry> = { bat, sword };
+/** The axe a logger fells with: one bit, a flat poll behind it, and a long handle of hickory with a swell at its end. The edge goes ahead in both swings. */
+const axe = (): THREE.BufferGeometry => mergeGeometries([
+  plate([[-0.012, -0.015], [0.02, -0.012], [0.017, 0.05], [0.014, 0.2], [0.02, 0.4], [0.017, 0.62], [0.016, 0.83], [-0.014, 0.83], [-0.015, 0.62], [-0.009, 0.4], [-0.018, 0.2], [-0.016, 0.05]], 0.024, HICKORY, { edge: 0.009, round: true }),
+  ground(plate([[-0.052, 0.752], [0.022, 0.75], [0.075, 0.732], [0.112, 0.706], [0.122, 0.765], [0.112, 0.826], [0.072, 0.81], [0.022, 0.802], [-0.052, 0.8]], 0.034, IRON, { shine: 0.8, edge: 0.004 }), 0.02, 0.13, 0.12),
+  ground(plate([[0.09, 0.722], [0.116, 0.7], [0.13, 0.765], [0.116, 0.832], [0.09, 0.817]], 0.0365, STEEL, { shine: 1, edge: 0.001 }), 0.02, 0.13, 0.06),
+]);
+/** The pole of a log driver: spruce as long as he is, an iron socket, a spike and a hook beside it. His hands lie a little above its end. */
+const pike = (): THREE.BufferGeometry => mergeGeometries([
+  turned([[0, -0.32], [0.014, -0.318], [0.0165, -0.3], [0.0175, 0.2], [0.0165, 0.9], [0.0145, 1.42]], ASH, 14),
+  turned([[0.0148, 1.36], [0.0185, 1.362], [0.018, 1.42], [0.0125, 1.5], [0.0065, 1.54], [0.0045, 1.6], [0, 1.66]], IRON, 14, 0.8),
+  toned(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.004, 1.47], [0.04, 1.515], [0.072, 1.5], [0.082, 1.45], [0.076, 1.415]].map(([z, y]) => new THREE.Vector3(0, y, z))), 14, 0.0055, 7), IRON, 0.8),
+]);
+export const shapes: Record<BladeId, () => THREE.BufferGeometry> = { bat, sword, axe, pike };
 /** Wood and steel in one material: `uv.y` says how much of it is metal. */
 export const stuff = (): THREE.MeshStandardMaterial => Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide }), {
   customProgramCacheKey: () => "blade",

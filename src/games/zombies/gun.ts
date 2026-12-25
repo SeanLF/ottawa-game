@@ -1,18 +1,33 @@
 export interface Gun { rounds: number; ready: number; filled: number | null; shot: number }
-export interface Make { rounds: number; every: number; reloads: number }
+export interface Make { rounds: number; every: number; reloads: number; /** Round by round, each of them taking `reloads`. */ one?: boolean }
 export const loaded = ({ rounds }: Make): Gun => ({ rounds, ready: 0, filled: null, shot: -9 });
-export const settle = (gun: Gun, make: Make, t: number): Gun => (gun.filled !== null && t >= gun.filled ? { ...gun, rounds: make.rounds, filled: null } : gun);
-export const reload = (gun: Gun, make: Make, t: number): Gun => (gun.filled !== null || gun.rounds === make.rounds ? gun : { ...gun, filled: t + make.reloads });
+export const settle = (gun: Gun, make: Make, t: number): Gun => {
+  if (gun.filled === null) return gun;
+  if (t >= gun.filled) return { ...gun, rounds: make.rounds, filled: null };
+  const rounds = make.one ? Math.max(gun.rounds, make.rounds - Math.ceil((gun.filled - t) / make.reloads - 1e-9)) : gun.rounds;
+  return rounds === gun.rounds ? gun : { ...gun, rounds };
+};
+export const reload = (gun: Gun, make: Make, t: number): Gun => (gun.filled !== null || gun.rounds === make.rounds ? gun : { ...gun, filled: t + make.reloads * (make.one ? make.rounds - gun.rounds : 1) });
 /** He runs off while loading: the magazine stays as it was, and he has to begin again. */
 export const broken = (gun: Gun): Gun => (gun.filled === null ? gun : { ...gun, filled: null });
 export const fire = (gun: Gun, make: Make, t: number): { gun: Gun; bang: boolean } => {
   const now = settle(gun, make, t);
+  if (now.filled !== null && make.one && now.rounds > 0) return { gun: { ...now, filled: null, ready: t + SHUTS }, bang: false };
   if (now.filled !== null || t < now.ready) return { gun: now, bang: false };
   if (now.rounds < 1) return { gun: reload(now, make, t), bang: false };
   const next = { ...now, rounds: now.rounds - 1, ready: t + make.every, shot: t };
   return { gun: next.rounds ? next : reload(next, make, t + make.every), bang: true };
 };
 
+/** A gun that is loaded round by round can be closed and fired before it is full; so long that takes. */
+const SHUTS = 0.08, /** Between these shares of the recorded loading his hand goes from his belt to the gun. */ BELT = 0.3, GATE = 0.5;
+/** Where his hands are in the recorded loading, from 0 to 1. Round by round they go to and fro, and are at the gun when a round goes in. */
+export const handsAt = ({ filled }: Gun, make: Make, t: number): number => {
+  if (filled === null) return 0;
+  const left = (filled - t) / make.reloads;
+  if (!make.one) return Math.min(1, 1 - left);
+  return left > make.rounds ? 0 : BELT + (GATE - BELT) * (0.5 + 0.5 * Math.cos(2 * Math.PI * left));
+};
 /** The steps of loading, by the share of its time that has passed. */
 export const STEPS = [["out", 0.12], ["in", 0.52], ["slide", 0.84]] as const;
 /** The steps that came between two moments of loading. */
@@ -23,7 +38,7 @@ export interface Body { x: number; y: number; z: number; face: number; size: num
 export type Part = "head" | "chest" | "belly" | "leg";
 export type Side = "left" | "middle" | "right";
 /** How a shot came in: its way as a unit vector (east, north, up), how high above his feet it hit, on which side as he sees it, and how hard; 1 is the pistol. */
-export interface Blow { way: { x: number; y: number; z: number }; high: number; side: Side; push: number; /** What he struck with, when it was no shot. */ by?: "bat" | "sword" }
+export interface Blow { way: { x: number; y: number; z: number }; high: number; side: Side; push: number; /** What he struck with, when it was no shot. */ by?: string }
 const LEAN = 0.24, HEAD = { high: 1.52, wide: 0.17 }, TRUNK = { low: 0.25, high: 1.3, wide: 0.27 };
 const ball = (from: Triple, way: Triple, at: Triple, wide: number): number | null => {
   const d = at.map((v, k) => v - from[k]), along = d[0] * way[0] + d[1] * way[1] + d[2] * way[2], off = d[0] ** 2 + d[1] ** 2 + d[2] ** 2 - along ** 2;
