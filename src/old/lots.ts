@@ -69,8 +69,10 @@ const known = lasting.gone.flatMap(({ use, plot: [ax, ay, bx, by, deep] }): Plot
 }).map(beside);
 /** Those whose middle lies in this block. A building that is still there comes first. */
 export const knownIn = (i: number, j: number, kept: Ground["kept"]): Plot[] => known.filter((p) => { const spots = corners(p), [x, y] = spots[8]; return Math.floor(x / CELL) === i && Math.floor(y / CELL) === j && !spots.some(([u, v]) => kept(u, v)); });
-/** Does one of them stand on this ground? */
-export const taken = (p: Plot): boolean => known.some((q) => corners(p).some(([x, y]) => on(q, x, y, ROOM)) || corners(q).some(([x, y]) => on(p, x, y, ROOM)));
+/** The yards of landmarks that stood here: nothing is made up on them. */
+const grounds = stock.grounds.map(({ plot: [ax, ay, bx, by, deep] }): Plot => ({ a: [ax, ay], b: [bx, by], deep, use: "hall", seed: 0, like: 0 }));
+/** Does one of them stand on this ground, or is it the yard of a landmark? */
+export const taken = (p: Plot): boolean => [...known, ...grounds].some((q) => corners(p).some(([x, y]) => on(q, x, y, ROOM)) || corners(q).some(([x, y]) => on(p, x, y, ROOM)));
 /** Is this a lot that somebody built on? */
 export const housed = ({ a, seed, use }: Lot): boolean => use === "shop" || roll(seed, 9) <= builtAt(...a);
 /** What stands on a lot: a shop from side to side, or a house in its yard with a shed behind it, or nothing. */

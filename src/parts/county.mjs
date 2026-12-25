@@ -12,9 +12,8 @@ export const COUNTY = frameOf(213.47, [598.3, 520.3]), LEVEL = 67.16;
 const ROUGH = [0.36, 0.342, 0.30], SMOOTH = [0.47, 0.435, 0.36], ROCK = [0.32, 0.302, 0.262], PALE = [0.50, 0.465, 0.395], GAOL = [0.475, 0.45, 0.385], RUBBLE = [0.31, 0.30, 0.275], ROOF = [0.27, 0.30, 0.325], EDGE = [0.075, 0.085, 0.10], SASH = [0.66, 0.65, 0.60], WHITE = [0.76, 0.76, 0.73], BLACK = [0.02, 0.021, 0.023], LOUVRE = [0.16, 0.155, 0.14];
 const box = (u0, u1, v0, v1) => [[u1, v0], [u1, v1], [u0, v1], [u0, v0]];
 const pane = (mid, wide, z0, z1, more = {}) => ({ u0: mid - wide / 2, u1: mid + wide / 2, z0, z1, grid: [1, 4], tone: SASH, ...more });
-/** What both houses are put together from. */
-const mason = (s, detail) => {
-  const d = pen(s, COUNTY);
+/** What both houses are put together from, and other stone houses with a pen of their own. */
+export const mason = (s, detail, d = pen(s, COUNTY)) => {
   /** Stones round the corner between a side and the next one. */
   const quoin = (sides, k, z0, z1, tone, wide = 0.9, high = 0.56) => { if (!detail) return; const a = sides[k], b = sides[(k + 1) % sides.length], n = Math.round((z1 - z0) / high), step = (z1 - z0) / n; for (let q = 0; q < n; q += 1) { const z = z0 + q * step, [l, r] = q % 2 ? [wide, wide * 0.68] : [wide * 0.68, wide]; d.block(a, a.long - l, a.long + 0.12, z + 0.05, z + step, 0, 0.12, "masonry:3", tone, { top: true, under: true }); d.block(b, 0, r, z + 0.05, z + step, 0, 0.12, "masonry:3", tone, { top: true, under: true }); } };
   /** The dressed stones round a window. */

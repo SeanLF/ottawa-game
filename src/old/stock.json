@@ -3,9 +3,10 @@
   "until": 1893,
   "byHand": {
     "2187815": [1866, "East Block"], "68588556": [1865, "West Block"], "68586153": [1838, "Rideau Hall"], "128142335": [1827, "Commissariat"], "128149655": [1868, "Coach house of 24 Sussex Drive"],
-    "167637393": [1863, "Geological Survey"], "264388285": [1870, "Canada's Four Corners"], "452702781": [1849, "Château Lafayette"], "68588667": [1842, "Thompson-Perkins Mill"], "139581491": [1826, "Charron House"], "39613022": [1886, "Waterworks of Hull, now Théâtre de l'Île"]
+    "167637393": [1863, "Geological Survey"], "264165569": [1884, "Lock Office"], "264388285": [1870, "Canada's Four Corners"], "452702781": [1849, "Château Lafayette"], "68588667": [1842, "Thompson-Perkins Mill"], "139581491": [1826, "Charron House"], "39613022": [1886, "Waterworks of Hull, now Théâtre de l'Île"]
   },
   "lost": [{ "why": "A market hall of 1876 stood here until it burned in 1926. The map of 1893 does not have it, so its size is a guess on the ground of the hall of today.", "name": "ByWard Market hall", "use": "hall", "year": 1876, "plot": [318.2, 799.5, 353.4, 739, 18] }],
+  "grounds": [{ "why": "No house of a rule stands in the yard of the college.", "name": "College of Ottawa", "plot": [867.0, 516.0, 769.4, 459.4, 60] }],
   "stands": ["registry"],
   "lots": { "why": "Metres. Shops stand wall to wall at the walk, houses in a yard of their own; `walk` is from the kerb to the front line.", "shop": 7.8, "home": 15.5, "walk": 3.1, "yard": 25, "deep": [12.5, 10.5, 8.5, 6.5] },
   "boards": ["#1c2620", "#4a1a17", "#1d2536", "#e2d6b8", "#c9a24b", "#2b1d14", "#6b2f1c", "#dcdccf"],

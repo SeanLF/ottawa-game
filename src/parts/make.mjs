@@ -17,7 +17,9 @@ import { word } from "./word.mjs";
 import { DIAL, FOOT as HILL, TOWER, TOWER_WALLS, victoria } from "./centre.mjs";
 import { wings, WINGS_WALLS } from "./wings.mjs";
 import { CORNERS, dufferin, LOWER, LOWER_EDGES, sappers, TERRACE, TERRACE_EDGES, UPPER, UPPER_EDGES } from "./bridges.mjs";
-import { CLOCK, LOCK_PLACE, LOCK_WALLS, lockhouse, office, PLACE, POST_WALLS } from "./postoffice.mjs";
+import { CLOCK, office, PLACE, POST_WALLS } from "./postoffice.mjs";
+import { COLLEGE, COLLEGE_EDGES, COLLEGE_WALLS, college } from "./college.mjs";
+import { LOCK_OFFICE, LOCK_OFFICE_WALLS, lockoffice } from "./lockoffice.mjs";
 import { SAWMILLS } from "./sawmill.mjs";
 import { cauldron } from "./cauldron.mjs";
 import { COUNTY, court, gaol, LEVEL, PORCH, RAMPART, STEPS } from "./county.mjs";
@@ -222,7 +224,8 @@ const THINGS = [
   { name: "Sappers' Bridge", file: "sappers-bridge", x: 153.7, y: 423.5, z: 0, r: 32, walls: [], only: ["old"], decks: [LOWER], edges: LOWER_EDGES, draw: sappers },
   { name: "Dufferin Bridge", file: "dufferin-bridge", x: 115, y: 443, z: 0, r: 38, walls: [], only: ["old"], decks: [UPPER, CORNERS], edges: UPPER_EDGES, draw: dufferin },
   { name: "Post Office of 1876", file: "post-office", x: PLACE[0], y: PLACE[1], z: 0, r: 24, walls: POST_WALLS, only: ["old"], decks: [TERRACE], edges: TERRACE_EDGES, dial: CLOCK, draw: office },
-  { name: "Lock house", file: "lock-house", x: LOCK_PLACE[0], y: LOCK_PLACE[1], z: 0, r: 6, walls: LOCK_WALLS, only: ["old"], draw: lockhouse },
+  { name: "College of Ottawa", file: "college", x: COLLEGE[0], y: COLLEGE[1], z: 0, r: 62, walls: COLLEGE_WALLS, only: ["old"], edges: COLLEGE_EDGES, draw: college },
+  { name: "Lock Office", by: "Thomas Fuller", file: "lock-office", x: LOCK_OFFICE[0], y: LOCK_OFFICE[1], z: 0, r: 9, own: [264165569], walls: LOCK_OFFICE_WALLS, draw: lockoffice },
   ...SAWMILLS,
   ...SHELTERS,
   ...STATIONS,

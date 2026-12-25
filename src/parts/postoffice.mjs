@@ -1,10 +1,10 @@
 /**
- * The Post Office of Ottawa between Sappers' Bridge and Dufferin Bridge, about 1876 to 1938, and the small stone house at the locks below it.
+ * The Post Office of Ottawa between Sappers' Bridge and Dufferin Bridge, about 1876 to 1938.
  * Two tall storeys of pale sandstone, a low third one under a mansard roof, a pavilion at every corner, and in the middle the clock under its gable before a curved slate tower. Shapes after photos of 1877 to 1896 (Topley Studio and others, Wikimedia Commons, public domain), only looked at: how many windows stand in the two fronts away from the water, and what the back looked like, is a guess.
  * Points are [along the front to the north, behind it], from the middle of the front.
  */
 import { WALL } from "../old/quay.ts";
-import { ground, wallOf } from "./bridges.mjs";
+import { wallOf } from "./bridges.mjs";
 import { frameOf, pen, sidesOf } from "./classic.mjs";
 import { pointed, spot, storey } from "./gothic.mjs";
 import { crest, hip } from "./wings.mjs";
@@ -97,25 +97,4 @@ export const office = (s, x, y, detail) => {
   gable(d, detail); tower(d, detail);
   const [front] = sidesOf([[-MID, -0.5], [MID, -0.5], [0, 9]]);
   for (let k = 0; k < 6; k += 1) d.block(front, MID - 1.7 - k * 0.12, MID + 1.7 + k * 0.12, -3, -0.02 - k * 0.165, 0, 0.6 + k * 0.32, CUT, TRIM, { top: true });
-};
-
-/** The house of the lock masters: one storey of grey stone, a steep roof, a gable towards the canal. */
-const LOCK = { turn: 141.5, at: [100.7, 464.2] }, HOUSE = frameOf(LOCK.turn, LOCK.at), U = 5, V = 6.6, GREY = [0.36, 0.335, 0.285], PALE = [0.47, 0.44, 0.37];
-export const LOCK_WALLS = [[[-U, 0], [-1.8, 0], [-1.8, -0.7], [1.8, -0.7], [1.8, 0], [U, 0], [U, V], [-U, V]].map((p) => HOUSE.place(p).slice(0, 2).map((c) => +c.toFixed(2)))], LOCK_PLACE = HOUSE.place([0, V / 2]).slice(0, 2).map((c) => +c.toFixed(1));
-const LOCK_FLOOR = +ground(...LOCK_PLACE).toFixed(2);
-export const lockhouse = (s, x, y, detail) => {
-  const base = pen(s, HOUSE), d = pen(s, { ...HOUSE, place: (p) => { const q = HOUSE.place(p); return [q[0], q[1], q[2] + LOCK_FLOOR]; } }), style = { look: "masonry:0", tone: GREY, trim: PALE, red: PALE, sash: SASH, deep: 0.3 }, window = { half: 0.5, from: 1.0, spring: 2.0, rise: 0.5, rim: 0.2 }, door = { half: 0.55, from: 0.1, spring: 2.0, rise: 0.55, rim: 0.22, look: "arch:1", tone: OAK };
-  d.s = s; d.turned = (p, list, ...more) => base.turned(p, list.map(([r, z]) => [r, z + LOCK_FLOOR]), ...more);
-  const body = [[-U, 0], [U, 0], [U, V], [-U, V]], bay = [[-1.8, -0.7], [1.8, -0.7], [1.8, 2], [-1.8, 2]];
-  sidesOf(body).forEach((w, k) => storey(d, w, [0, w.long, -1.5, 3.1], k === 0 ? [1.6, w.long - 1.6].map((mid) => ({ ...window, mid })) : k === 2 ? [{ ...door, mid: 3 }, { ...window, mid: 7.4 }] : [{ ...window, mid: w.long / 2 - 1.4 }, { ...window, mid: w.long / 2 + 1.4 }], style, detail));
-  sidesOf(bay).forEach((w, k) => { if (k !== 2) storey(d, w, [0, w.long, -1.5, 3.1], k === 0 ? [{ ...window, mid: 1.8, half: 0.75, rise: 0.75, spring: 2.1 }] : [], style, detail); });
-  const [w] = sidesOf(bay), ridge = 6.1;
-  d.face([spot(w, 0, 3.1, 0), spot(w, 3.6, 3.1, 0), spot(w, 1.8, ridge - 0.7, 0)], w.n, "masonry:0", GREY);
-  if (detail) d.face(pointed({ mid: 1.8, half: 0.28, from: 3.7, spring: 4.1, rise: 0.28 }, 3).map(([u, z]) => spot(w, u, z, 0.03)), w.n, "flat", SASH);
-  for (const e of [-1, 1]) {
-    d.face([spot(w, 1.8 + e * 2.1, 2.75, 0.25), spot(w, 1.8, ridge - 0.45, 0.25), spot(w, 1.8, ridge - 0.45, -4), spot(w, 1.8 + e * 2.1, 2.75, -4)], [w.way[0] * e * 2.9, w.way[1] * e * 2.9, 2.1], "slate", SLATE, [[0, 0, 9, -9], [0, 3.6, 9, -9], [4.2, 3.6, 9, -9], [4.2, 0, 9, -9]]);
-    s.bar(d.place(spot(w, 1.8 + e * 2.15, 2.7, 0.22)), d.place(spot(w, 1.8, ridge - 0.42, 0.22)), 0.2, "boards", [0, 0, 1], 0.24, PALE);
-  }
-  hip(d, [-U - 0.35, U + 0.35, -0.35, V + 0.35], 2.95, ridge, 2.2, 3.55, SLATE);
-  s.bar(d.place([3.1, V / 2, 4.4]), d.place([3.1, V / 2, 7.4]), 0.8, "masonry:0", [...HOUSE.way([1, 0]).slice(0, 2), 0], 1.1, GREY); s.bar(d.place([3.1, V / 2, 7.3]), d.place([3.1, V / 2, 7.6]), 1.0, CUT, [...HOUSE.way([1, 0]).slice(0, 2), 0], 1.3, PALE);
 };
