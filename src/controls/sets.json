@@ -74,7 +74,14 @@
   },
   "world": {
     "controls": [
-      { "action": "adjust", "is": "stick", "says": "Choose and change", "keyboard": [], "gamepad": ["Gamepad_DPad_Up:+y", "Gamepad_DPad_Down:-y", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x"] }
+      { "action": "adjust", "is": "stick", "says": "Choose and change", "keyboard": [], "gamepad": ["Gamepad_DPad_Up:+y", "Gamepad_DPad_Down:-y", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x"] },
+      { "action": "pick", "is": "press", "says": "Turn on or off", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] }
+    ]
+  },
+  "menu": {
+    "only": [],
+    "controls": [
+      { "action": "close", "is": "press", "says": "Close", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Right"] }
     ]
   },
   "sheet": {
