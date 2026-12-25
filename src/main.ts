@@ -75,6 +75,7 @@ import { saves } from "./saves";
 import { left } from "./saves/left.ts";
 import { happen, onHappen } from "./happens.ts";
 import { resting } from "./seats";
+import { drinking } from "./drink";
 import { shopping } from "./shops";
 import { tall } from "./solids";
 import { arrived } from "./shell/link.ts";
@@ -248,6 +249,7 @@ const sitting = resting(walker), shops = shopping({ mall: halls, eye: walker.eye
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
 const site: Stage = { crowd: () => crowd.now, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
   view: { scene, camera, hit: (px, py) => hit(px, py), ray: (from, way, far) => ray(from, way, far), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } }, warm: async (things) => { for (const o of things) await renderer.compileAsync(o, camera, scene); } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn, throws: walker.throws, rises: walker.rises, machines: frost.small, brings: (x, y) => leave(x, y), docks: (to) => { walker.binds(to !== null); if (to) { Object.assign(me, { x: to.x, y: to.y, lift: 0, indoors: to.level, tilt: 0 }); walker.stand(to.z); walker.turn(to.look); } }, rolling: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], stands: stands(() => stuff.now?.list), ground: (x, y) => land.height(x, y) ?? me.lift, posts: land.posts }, play = games(site), takes = taking(site);
+const bars = drinking({ walker, signs: () => (past() ? aged.now?.up.values() ?? [] : [...blocks.values()].filter((b) => Math.hypot(b.i * CELL + HALF - me.x, b.j * CELL + HALF - me.y) < CELL * 1.2)), ground: (x, y) => land.height(x, y), free: site.free, fade: cutting, leaves: () => takes.law.leaves() });
 const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; await laid.catch(() => null); return doors.block(await raise(i, j, { scene, marks, kinds, books: put.books, at: (x, y) => blocks.get(`${x},${y}`), read: (lot) => homes.draws(lot) && !put.books.redone(lot.own) }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift, covered: () => curtain.phase !== "open" });
 
 const { hit, ray, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land));
@@ -486,6 +488,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "calls", out: false, part: (dt, out) => { calls.step(out); } },
   { name: "sitting", out: false, part: (dt) => { sitting.step(dt); } },
   { name: "shops", out: false, part: (dt) => { shops.step(dt); } },
+  { name: "bars", out: false, part: (dt) => { bars.step(dt); } },
   { name: "emotes", out: false, part: (dt) => { emotes.step(dt); } },
   { name: "witness", out: true, part: () => { witness.step(); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },

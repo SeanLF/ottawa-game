@@ -88,6 +88,14 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     leaves: (): number => law.leaves,
     /** It goes on the bill and brings no new leaf. */
     notes: (what: keyof typeof gives): void => { sheet = charged(sheet, what); },
+    /** An officer stops him: he gets the bill on the spot, and nobody comes after him. While they are after him it goes on that bill, and this is null. */
+    stops: (what: keyof typeof gives): number | null => {
+      if (law.leaves || end) { sheet = charged(sheet, what); return null; }
+      const one = charged(BLANK, what), sum = due(one, gives, again, past());
+      mail = { rows: bill(one, gives, again, insurance, { old: past() }), until: uni.uT.value + MAILS };
+      purse.fined(sum);
+      return sum;
+    },
     /** What stands on the screen about it. */
     board: (): Board | null => board,
     did: (what: keyof typeof gives, sure: boolean, ride = ""): void => {

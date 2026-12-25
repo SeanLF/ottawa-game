@@ -1,6 +1,7 @@
 import { climate } from "../calendar";
 import { me } from "../core";
 import { type Event, happen, onHappen } from "../happens.ts";
+import { glass } from "../drink/state.ts";
 import { restoredAs } from "../state";
 import { world } from "../world";
 import table from "./feats.json";
@@ -20,6 +21,7 @@ const heckles: Heckle[] = remarks.map(({ id, when, says }) => ({ id, says, when:
 const ears = new Set<() => void>(), told = (): void => { view = { won: going.kept.won }; ears.forEach((f) => { f(); }); };
 const keep = (): void => { localStorage.setItem(KEY, JSON.stringify(both(going.kept, restoredAs(shape, saved())))); };
 const heard = (e: Event): void => {
+  if (glass.drove()) return;
   const { month, hour, style } = world.get(), now = { t: performance.now() / 1000, month, hour, city: style }, next = raise(feats, going, e, now, Date.now());
   going = next.going;
   if (!next.won.length) {

@@ -18,11 +18,11 @@ test("from the lowest he can fall, one job brings him back to zero and one more 
   for (const job of jobs) { assert.ok(low + job >= 0); for (const t of table.trades) assert.ok(sold(t).some((w) => bars(w, low + job * 2, {}) === null), t.id); }
 });
 test("nothing asks for a number of the same thing, for upkeep or for a repair", () => {
-  const known = new Set(["hearts", "mends", "rounds", "armour", "wears", "ride"]);
+  const known = new Set(["hearts", "mends", "rounds", "armour", "wears", "ride", "sobers"]);
   for (const w of wares) {
     assert.deepEqual(Object.keys(w).sort(), ["about", "gives", "id", "price", "says", "symbol"]);
     assert.ok(Object.keys(w.gives).every((g) => known.has(g)), w.id);
-    assert.deepEqual(buys(w).goods, { [w.id]: 1 });
+    assert.deepEqual(buys(w).goods, w.gives.sobers ? undefined : { [w.id]: 1 });
     if (lasts(w)) for (const what of ["hearts", "mends", "rounds"] as const) assert.equal(nextOf(what, { [w.id]: 1 }), null);
   }
 });
