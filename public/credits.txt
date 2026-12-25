@@ -8,6 +8,7 @@ Leaves of maple, linden, elm, birch and willow: ambientCG LeafSet010, LeafSet004
 
 Low plants
 Fern, grasses, gazania and periwinkle: Poly Haven models fern_02, grass_medium_01, grass_medium_02, flower_gazania, periwinkle_plant, https://polyhaven.com (CC0)
+Tulips: made for this map with three.js
 
 People and dogs
 Adults, children and their motion: Microsoft Rocketbox avatar library, copyright Microsoft Corporation (MIT), https://github.com/microsoft/Microsoft-Rocketbox
