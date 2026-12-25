@@ -217,7 +217,7 @@ export const taking = (site: Site) => {
       const safe = crowd.child(p) || crowd.spared(p) || crowd.parts.get(p)?.shown === "pram";
       if (safe) { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); continue; }
       if (riders.includes(p)) law.bolts(p, face);
-      happen("ran", law.is(p) ? "officer" : "person", speed);
+      if (!crowd.quiet(p)) happen("ran", law.is(p) ? "officer" : "person", speed);
       gun.knock(p, ...pushed(at, p, speed));
       sound.thud();
       did("ran", true);

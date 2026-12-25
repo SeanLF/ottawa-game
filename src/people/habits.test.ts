@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { ACTS } from "./elder.ts";
 import { ABOVE, BELOW } from "./parents.ts";
 import { ASKS } from "./press.ts";
+import { LOW, WALKS } from "./unhoused.ts";
 import { doing, fits, kindFor, LEARNT, party, ROWS, SLOWED } from "./habits.ts";
 import { HOLDS } from "./holds.ts";
 import { MOVES } from "./moves.ts";
@@ -21,7 +22,7 @@ test("umbrellas open in the rain, only in a free hand, and close again", () => {
   assert.deepEqual(doing({ act: "pram", brolly: true }, "pram", 0.5), { act: "pram", carry: "pram" });
   assert.deepEqual(doing({ act: "stand", brolly: true }, "", 0.5), { act: "umbrella-stand", carry: "umbrella" });
 });
-test("every habit names a motion that exists", () => { const known = new Set(["walk", "stand", "talk", "hear", "phone", ...Object.keys(MOVES), ...Object.keys(HOLDS), ...Object.keys(ACTS), ...Object.keys(BELOW), ...Object.keys(ABOVE), ...Object.keys(ASKS), "films"]); for (const p of [...many(false, 8), ...many(true, 12)]) for (const m of p.members) for (const rain of [0, 1]) assert.ok(known.has(doing(m, m.carry, rain).act), m.act); });
+test("every habit names a motion that exists", () => { const known = new Set(["walk", "stand", "talk", "hear", "phone", ...Object.keys(MOVES), ...Object.keys(HOLDS), ...Object.keys(ACTS), ...Object.keys(BELOW), ...Object.keys(ABOVE), ...Object.keys(ASKS), ...Object.keys(WALKS), ...Object.keys(LOW), "films"]); for (const p of [...many(false, 8), ...many(true, 12)]) for (const m of p.members) for (const rain of [0, 1]) assert.ok(known.has(doing(m, m.carry, rain).act), m.act); });
 test("roles choose from their own people, and nobody meets a twin while others are free", () => { const ids = ["Female_Adult_01", "Male_Adult_05", "Female_Adult_02", "Female_Child_01"]; assert.equal(kindFor("child", ids, 3, new Set(), 0.99), 3); assert.equal(kindFor("old", ids, 3, new Set(), 0.5), 1); for (let k = 0; k < 10; k += 1) assert.notEqual(kindFor("adult", ids, 3, new Set([0]), k / 10), 0); });
 test("in the 1890s nobody jogs or carries a phone, a cup or a backpack", () => {
   let t = 0.137;

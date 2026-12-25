@@ -72,7 +72,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
     if (mountie && !law.hurt(p, part, push)) { sounds.cry(heard(p), crowd.nameOf(p).startsWith("Female")); did(by ? "blow" : "bang"); return; }
     falls(p, PANICS);
     did(mountie ? "mountie" : by ? "blow" : "shot");
-    if (!grave()) happen(by ? "swung" : "hit", mountie ? "officer" : by ?? "person");
+    if (!grave() && !crowd.quiet(p)) happen(by ? "swung" : "hit", mountie ? "officer" : by ?? "person");
   };
   const load = async (): Promise<void> => {
     if (asked || !view) return;

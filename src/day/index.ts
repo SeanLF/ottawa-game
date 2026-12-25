@@ -5,6 +5,7 @@ import flows from "../flow.json";
 import { uLit, uShut } from "../season";
 import { past } from "../past";
 import { drawsAt, kindAt, type When } from "../people/kinds.ts";
+import { type Nook, nooksOf } from "../people/nooks.ts";
 import { versionOf } from "../versions";
 import { world } from "../world";
 import { crowd, HOMES, type Mix, wheels } from "./busy";
@@ -82,6 +83,16 @@ export const lure = (tiles: () => Iterable<{ signs?: Sign[] }>, chill: () => num
     let left = chance() * near.reduce((a, one) => a + close(one), 0);
     return near.find((one) => (left -= close(one)) < 0) ?? null;
   };
+};
+/** Places at house walls near a spot, the nearest first. `shut`: before the doors of shops that are closed. */
+export const nooks = (tiles: () => Iterable<{ signs?: Sign[] }>) => {
+  const known = new WeakMap<Sign[], [Nook[], Nook[]]>();
+  return (x: number, y: number, far: number, shut: boolean): Nook[] => [...tiles()].flatMap(({ signs }) => {
+    if (!signs?.length) return [];
+    let all = known.get(signs);
+    if (!all) { all = [nooksOf(signs, false), nooksOf(signs, true)]; known.set(signs, all); }
+    return all[shut ? 1 : 0].filter((n) => Math.hypot(n.x - x, n.y - y) < far);
+  }).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
 };
 /** The weight of school buses among the cars at this moment. */
 export const buses = (): number => schoolbus(day(), world.get().hour);

@@ -1,6 +1,7 @@
 import { existsSync, statSync } from "node:fs";
 import { BufferAttribute, BufferGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { writer } from "../../glb.mjs";
 import { TILT } from "./press.ts";
 import { builder, DARK, KIND, p3, RUBBER, STEEL } from "./shapes.mjs";
@@ -112,6 +113,37 @@ const BUILD = {
     b.tube([on(-0.075), on(0.095)], 0.0125, DARK, { sides });
     b.tube([on(0.09), on(0.102)], 0.017, STEEL, { sides });
     b.add(new SphereGeometry(0.031, b.fine ? 16 : 8, b.fine ? 12 : 6), "#ffffff", { ...PAINT, m: b.at(0, on(0.13).y, on(0.13).z) });
+  },
+  bedroll: (b) => {
+    const many = b.fine ? 24 : 7, round = b.fine ? 18 : 8, high = [[0, 0.29], [0.15, 0.3], [0.36, 0.325], [0.55, 0.315], [0.75, 0.335], [0.88, 0.32], [0.96, 0.2], [1, 0.04]], wide = [[0, 0.29], [0.2, 0.29], [0.6, 0.25], [0.88, 0.24], [0.96, 0.19], [1, 0.1]];
+    const read = (rows, t) => { const k = Math.max(1, rows.findIndex(([q]) => q >= t)), [a, p] = rows[k - 1], [c, q] = rows[k], u = (t - a) / (c - a), s = u * u * (3 - 2 * u); return p + (q - p) * s; };
+    const spot = (k, n, more = 0) => { const t = k / many, a = (n / round) * Math.PI, fold = 1 + 0.02 * Math.sin(n * 1.1 + t * 17) + 0.022 * Math.sin(t * 41); return [Math.cos(a) * (read(wide, t) * fold + more), 0.012 + Math.sin(a) ** 0.8 * (read(high, t) * fold + more), t * 1.02]; };
+    const cloth = (from, to, more, colour, o) => { const at = []; for (let k = from; k < to; k += 1) for (let n = 0; n < round; n += 1) { const [a, c, d, e] = [spot(k, n, more), spot(k + 1, n, more), spot(k + 1, n + 1, more), spot(k, n + 1, more)]; at.push(...a, ...d, ...c, ...a, ...e, ...d); } const raw = new BufferGeometry().setAttribute("position", new BufferAttribute(new Float32Array(at), 3)), g = mergeVertices(raw, 1e-4); g.computeVertexNormals(); b.add(g.toNonIndexed(), colour, o); };
+    cloth(0, many, 0, "#ffffff", PAINT);
+    cloth(0, 1, 0.014, "#b9ad97", {});
+    b.box(0.74, 0.012, 1.3, "#a5814f", 0, 0.006, 0.42);
+    b.add(new RoundedBoxGeometry(0.3, 0.38, 0.2, b.fine ? 3 : 1, 0.06), "#33373d", { m: b.at(-0.56, 0.19, 0.0, -0.12) });
+    b.add(new RoundedBoxGeometry(0.22, 0.17, 0.07, b.fine ? 3 : 1, 0.03), "#3f444b", { m: b.at(-0.56, 0.13, 0.11, -0.12) });
+  },
+  cart: (b) => {
+    const wire = "#9da2a6", W = 0.24, floor = [0.13, 0.86, 0.47], mouth = [0.1, 0.98, 0.93], sides = b.fine ? 5 : 3, r = b.fine ? 0.0035 : 0.006;
+    b.tube([p3(-W, 1.0, 0), p3(W, 1.0, 0)], 0.0145, "#7b2a2a", { sides: 10 });
+    for (const s of [1, -1]) {
+      b.tube([p3(s * W, 1.0, 0), p3(s * W, 0.93, 0.09), p3(s * (W - 0.02), 0.2, 0.13), p3(s * (W - 0.04), 0.17, 0.82)], 0.0125, STEEL, { sides: 7 });
+      for (const z of [0.18, 0.78]) { b.add(new TorusGeometry(0.048, 0.015, b.fine ? 6 : 4, b.fine ? 16 : 8), RUBBER, { m: b.at(s * (W - 0.03), 0.063, z, 0, Math.PI / 2) }); b.tube([p3(s * (W - 0.03), 0.063, z), p3(s * (W - 0.03), 0.17, z)], 0.008, STEEL, { sides: 5 }); }
+      const many = b.fine ? 13 : 5;
+      for (let k = 0; k <= many; k += 1) { const t = k / many; b.tube([p3(s * (W - 0.03), floor[2], floor[0] + (floor[1] - floor[0]) * t), p3(s * W, mouth[2] - 0.06 * t, mouth[0] + (mouth[1] - mouth[0]) * t)], r, wire, { sides }); }
+      for (const q of b.fine ? [0, 0.33, 0.66, 1] : [0, 1]) b.tube([p3(s * (W - 0.03 + 0.03 * q), floor[2] + (mouth[2] - floor[2]) * q, floor[0] + (mouth[0] - floor[0]) * q), p3(s * (W - 0.03 + 0.03 * q), floor[2] + (mouth[2] - 0.06 - floor[2]) * q, floor[1] + (mouth[1] - floor[1]) * q)], q === 1 ? 0.007 : r * 1.3, wire, { sides });
+    }
+    const across = b.fine ? 8 : 4;
+    for (let k = 0; k <= across; k += 1) { const x = -W + 0.03 + (2 * W - 0.06) * (k / across); for (const [z0, z1, y1] of [[floor[0], mouth[0], mouth[2]], [floor[1], mouth[1], mouth[2] - 0.06]]) b.tube([p3(x, floor[2], z0), p3(x, y1, z1)], r, wire, { sides }); b.tube([p3(x, floor[2], floor[0]), p3(x, floor[2], floor[1])], r, wire, { sides }); }
+    const sack = (w, h, l, x, y, z, turn, colour, o = {}) => b.add(new RoundedBoxGeometry(w, h, l, b.fine ? 3 : 1, Math.min(w, h, l) * 0.35), colour, { ...o, m: b.at(x, y, z, 0.05, turn) });
+    sack(0.4, 0.36, 0.34, 0, 0.67, 0.32, 0.1, "#2e3238");
+    sack(0.38, 0.3, 0.32, 0.01, 0.65, 0.66, -0.12, "#6b5b45");
+    sack(0.3, 0.22, 0.28, 0.05, 0.93, 0.32, 0.3, "#8a8f94");
+    b.add(new CylinderGeometry(0.11, 0.11, 0.44, b.fine ? 18 : 8), "#ffffff", { ...PAINT, m: b.at(0, 0.94, 0.63, 0, 0, Math.PI / 2) });
+    for (const x of [0.12, -0.12]) b.add(new CylinderGeometry(0.113, 0.113, 0.025, b.fine ? 18 : 8), DARK, { m: b.at(x, 0.94, 0.63, 0, 0, Math.PI / 2) });
+    sack(0.13, 0.3, 0.24, W + 0.07, 0.66, 0.4, 0.05, "#d9d6cc");
   },
   leash: (b) => { const many = b.fine ? 10 : 4; b.tube(Array.from({ length: many + 1 }, (_, k) => p3(0, -4 * (k / many) * (1 - k / many), k / many)), 0.006, "#ffffff", PAINT); },
   pram: (b) => {
