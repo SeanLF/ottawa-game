@@ -4,13 +4,14 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { plain } from "../bodies";
 import { sunWay, uni } from "../core";
 import { sheet } from "../people/closet";
+import { MINE } from "../people/mine";
 import { once } from "../people/once";
 import { chillOf, clad, coated, CUTS, FITTED, rowOf, wearOf, WORN } from "../people/clothes";
 import { skies } from "../skies";
 import { world } from "../world";
 
 export type Act = readonly [first: number, count: number, fps: number, speed: number];
-export const MINE = { body: "me", person: "Male_Adult_08", own: 40 };
+export { MINE };
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const skin = `
 attribute vec4 joints; attribute vec4 shares; uniform sampler2D uBones; uniform vec3 uOne; uniform vec3 uTwo; uniform float uMix;

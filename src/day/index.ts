@@ -1,10 +1,12 @@
 import { ask } from "../core";
 import { climate, ottawaNow } from "../calendar";
+import type { Sign } from "../signs";
 import flows from "../flow.json";
 import { uLit, uShut } from "../season";
 import { world } from "../world";
 import { crowd, HOMES, type Mix, wheels } from "./busy";
 import { about, type Date3, type Day, ordinary, schoolbus } from "./date";
+import { type Door, doorsOf, lingers } from "./doors";
 import type { Grid } from "./shape";
 import { lit, margins } from "./shut";
 
@@ -47,6 +49,24 @@ export const much = (who: Who, x: number, y: number): number => {
   const { month, hour } = world.get(), mix = mixAt(i, j), level = who === "people" ? crowd(mix, day(), hour) : wheels(who, mix, day(), hour, flows.hours[who]), out = Math.min(1, level * flows.seasons[who][climate(month).season]);
   known.set(key, out);
   return out;
+};
+/** Places before open bars and restaurants, asked once for every group of people that comes: null means they go anywhere. `stand` tells which share of the people within so many metres stands already; it is held at `HALF` times the pull of the hour, because those who stand stay while those who walk leave, and a mere chance would turn the whole crowd into standing people. Well liked houses and nearer doors come first; `fit` says where a group can appear without being seen to. */
+export const lure = (tiles: () => Iterable<{ signs?: Sign[] }>, chill: () => number) => {
+  const known = new WeakMap<Sign[], Door[]>(), HALF = 0.6, FAR = 95;
+  return (chance: () => number, x: number, y: number, stand: (far: number) => number, fit: (x: number, y: number) => boolean): Door | null => {
+    const { hour } = world.get(), d = day(), cold = chill(), stay = { night: lingers("night", d, hour, cold), food: lingers("food", d, hour, cold) }, near: Door[] = [];
+    const share = HALF * Math.max(stay.night, stay.food);
+    if (share < 0.03 || stand(FAR) >= share) return null;
+    for (const { signs } of tiles()) {
+      if (!signs?.length) continue;
+      let doors = known.get(signs);
+      if (!doors) { doors = doorsOf(signs); known.set(signs, doors); }
+      for (const one of doors) { const far = Math.hypot(one.x - x, one.y - y); if (far < FAR && chance() < stay[one.use] && fit(one.x, one.y)) near.push(one); }
+    }
+    const close = (one: Door): number => one.fame / (12 + Math.hypot(one.x - x, one.y - y));
+    let left = chance() * near.reduce((a, one) => a + close(one), 0);
+    return near.find((one) => (left -= close(one)) < 0) ?? null;
+  };
 };
 /** The weight of school buses among the cars at this moment. */
 export const buses = (): number => schoolbus(day(), world.get().hour);

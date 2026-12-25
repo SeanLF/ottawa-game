@@ -16,11 +16,13 @@
       { "action": "later", "is": "press", "says": "Later in the day", "keyboard": ["]"], "gamepad": ["Gamepad_DPad_Right"] },
       { "action": "season", "is": "press", "says": "Next month", "keyboard": ["KeyY"], "gamepad": [] },
       { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": ["KeyF"], "gamepad": [] },
+      { "action": "link", "is": "press", "says": "Copy a link to this spot", "keyboard": ["KeyL"], "gamepad": [] },
       { "action": "stats", "is": "press", "says": "Statistics", "keyboard": ["F3", "KeyN"], "gamepad": ["Gamepad_DPad_Left"] },
       { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": [] },
       { "action": "help", "is": "press", "says": "Controls", "keyboard": ["KeyH", "F1", "?"], "gamepad": ["Gamepad_Special_Right"] },
       { "action": "close", "is": "press", "says": "Close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] },
-      { "action": "use", "is": "press", "says": "Use", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"], "hidden": true },
+      { "action": "take", "is": "press", "says": "Take a ride", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "draw", "is": "press", "says": "Take out the pistol", "keyboard": ["KeyQ"], "gamepad": [] },
       { "action": "board", "is": "press", "says": "Get on or off", "keyboard": ["KeyR"], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "view", "is": "press", "says": "Change the view", "keyboard": ["KeyV"], "gamepad": ["Gamepad_RightThumbstick"] }
     ]
@@ -89,7 +91,8 @@
     "controls": [
       { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "guide", "is": "press", "says": "Show me around", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] },
-      { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": [], "gamepad": ["Gamepad_RightShoulder"] }
+      { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": [], "gamepad": ["Gamepad_RightShoulder"] },
+      { "action": "link", "is": "press", "says": "Copy a link", "keyboard": ["KeyL"], "gamepad": ["Gamepad_FaceButton_Bottom"] }
     ]
   },
   "cover": { "only": [], "controls": [] },
@@ -98,16 +101,26 @@
       { "action": "renew", "is": "press", "says": "New version", "keyboard": ["KeyU"], "gamepad": ["Gamepad_RightShoulder"] }
     ]
   },
-  "wanted": {
-    "controls": [
-      { "action": "take", "is": "press", "says": "Take a ride", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"] }
-    ]
-  },
   "zombies": {
     "controls": [
       { "action": "fire", "is": "hold", "says": "Fire", "keyboard": [], "gamepad": ["Gamepad_RightTriggerAxis"] },
       { "action": "aim", "is": "hold", "says": "Aim", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
-      { "action": "reload", "is": "press", "says": "Load the gun", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_FaceButton_Left"] }
+      { "action": "reload", "is": "press", "says": "Load the gun", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "seize", "is": "hold", "says": "Take a ride", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Left"] }
+    ]
+  },
+  "armed": {
+    "controls": [
+      { "action": "fire", "is": "hold", "says": "Fire", "keyboard": [], "gamepad": ["Gamepad_RightTriggerAxis"] },
+      { "action": "aim", "is": "hold", "says": "Aim", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
+      { "action": "reload", "is": "press", "says": "Load the pistol", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "seize", "is": "hold", "says": "Take a ride", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Left"] }
+    ]
+  },
+  "tennis": {
+    "controls": [
+      { "action": "strike", "is": "press", "says": "Hit the ball", "keyboard": ["Space"], "gamepad": ["Gamepad_FaceButton_Bottom"] },
+      { "action": "use", "is": "press", "says": "Stop playing", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"] }
     ]
   },
   "over": {

@@ -9,6 +9,7 @@ Leaves of maple, linden, elm, birch and willow: ambientCG LeafSet010, LeafSet004
 Low plants
 Fern, grasses, gazania and periwinkle: Poly Haven models fern_02, grass_medium_01, grass_medium_02, flower_gazania, periwinkle_plant, https://polyhaven.com (CC0)
 Tulips: made for this map with three.js
+Lawn and clover grain: ambientCG, Grass005 and Grass006, https://ambientcg.com (CC0)
 
 Paving
 Setts, cobbles, fans, herringbone, basket weave, flagstones and planks: Poly Haven materials cobblestone_color, cobblestone_floor_08, floor_pattern_02, herringbone_brick_03, double_brick_floor, rock_tile_floor, brown_planks_09, https://polyhaven.com (CC0). Changed: colours evened out, tops rounded
@@ -23,3 +24,8 @@ Horse: Horse Run Cycle On Place by Amitesh Nandan, https://sketchfab.com/3d-mode
 Outdoor rinks
 Outlines: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright
 Kinds, huts and lights of the rinks: City of Ottawa open data, layer Outdoor Rinks, https://maps.ottawa.ca/arcgis/rest/services/Parks_Inventory/MapServer/13
+
+Tennis and pickleball courts
+Outlines: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright
+Names, surfaces and lamps of the courts: City of Ottawa open data, layers Tennis Courts and Pickleball Courts, https://maps.ottawa.ca/arcgis/rest/services/Parks_Inventory/MapServer
+Forehand and backhand: The used tennis motion capture dataset was obtained from https://tennisdb.cs.pollub.pl at the Lublin University of Technology. Changed: one of each, right-handed, 33 pictures a second, fitted to the people of this map

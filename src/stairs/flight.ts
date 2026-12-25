@@ -1,8 +1,8 @@
 import rules from "./stairs.json" with { type: "json" };
 
 /** One stair of the map, as the city server gives it. `at` holds x, y, height and the lowest ground for each point where it bends or changes its slope. */
-export interface Stair { id: number; wide: number; sort: number; n: number; at: number[] }
-export interface Cut { s: number; x: number; y: number; nx: number; ny: number; line: number; low: number }
+export interface Stair { id: number; wide: number; sort: number; n: number; at: number[]; /** Ground beside the stair at each point of `at`, left and right of the way the points run. */ bank?: number[] }
+export interface Cut { s: number; x: number; y: number; nx: number; ny: number; line: number; low: number; /** Ground at the side of the normal, and at the other side. */ bank: [number, number] }
 export interface Flight { stair: Stair; cuts: Cut[]; risers: number[]; foot: number; rise: number; long: number; box: [x0: number, y0: number, x1: number, y1: number] }
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 type Spot = [s: number, z: number];
@@ -19,15 +19,16 @@ export const landings = (line: Spot[], bends: [s: number, reach: number][], stee
 /** Lays a stair out from its low end to its high end: where each riser stands, and a cut across it there and at each bend. */
 export const flight = (stair: Stair): Flight => {
   let nodes = Array.from({ length: stair.at.length / 4 }, (_, k) => stair.at.slice(k * 4, k * 4 + 4));
-  if (nodes[nodes.length - 1][2] < nodes[0][2]) nodes = nodes.reverse();
+  const turned = nodes[nodes.length - 1][2] < nodes[0][2], pairs = nodes.map((n, k): [number, number] => (stair.bank ? [stair.bank[k * 2], stair.bank[k * 2 + 1]] : [n[3], n[3]])), banks = turned ? pairs.reverse().map(([l, r]): [number, number] => [r, l]) : pairs;
+  if (turned) nodes = nodes.reverse();
   const far = [0];
   for (let k = 1; k < nodes.length; k += 1) far.push(far[k - 1] + Math.hypot(nodes[k][0] - nodes[k - 1][0], nodes[k][1] - nodes[k - 1][1]));
   const way = nodes.slice(1).map((b, k) => { const l = far[k + 1] - far[k] || 1; return [(b[0] - nodes[k][0]) / l, (b[1] - nodes[k][1]) / l]; }), foot = nodes[0][2], long = far[far.length - 1], rise = (nodes[nodes.length - 1][2] - foot) / stair.n;
   const normal = (k: number) => { const u = way[Math.max(0, k - 1)], v = way[Math.min(way.length - 1, k)], x = u[0] + v[0], y = u[1] + v[1], l = Math.hypot(x, y); if (l < 0.5) return [-v[1], v[0]]; const c = Math.min(2, 1 / Math.max(0.1, (x * v[0] + y * v[1]) / l)); return [-y / l * c, x / l * c]; };
   const half = stair.wide / 2 + rules.cheek.wide, turn = (k: number) => Math.acos(Math.min(1, Math.max(-1, way[k - 1][0] * way[k][0] + way[k - 1][1] * way[k][1]))), sharp = Array.from({ length: Math.max(0, nodes.length - 2) }, (_, k) => k + 1).filter((k) => turn(k) > rules.sharp), room = (k: number, side: number) => (far[side > 0 ? k + 1 : k] - far[side > 0 ? k : k - 1]) * (sharp.includes(k + side) ? 0.5 : 0.95);
   const bends = sharp.map((k): [number, number] => [far[k], Math.min(half * Math.tan(Math.min(turn(k), 2.1) / 2), room(k, 1), room(k, -1))]), line = landings(nodes.map((n, k): Spot => [far[k], n[2]]), bends);
-  const risers = Array.from({ length: stair.n }, (_, i) => { const z = foot + i * rise + 1e-4, k = Math.max(1, line.findIndex((n) => n[1] > z)); return mix(line[k - 1][0], line[k][0], (z - line[k - 1][1]) / Math.max(1e-6, line[k][1] - line[k - 1][1])); });
-  const cut = (s: number): Cut => { const k = Math.max(1, far.findIndex((d) => d >= s - 1e-6)), a = nodes[k - 1], b = nodes[k], t = Math.min(1, Math.max(0, (s - far[k - 1]) / (far[k] - far[k - 1] || 1))), [nx, ny] = t > 0.999 ? normal(k) : t < 0.001 ? normal(k - 1) : [-way[k - 1][1], way[k - 1][0]]; return { s, x: mix(a[0], b[0], t), y: mix(a[1], b[1], t), nx, ny, line: heightAt(line, s), low: Math.min(a[3], b[3]) }; };
+  const risers = Array.from({ length: stair.n }, (_, i) => { const z = foot + i * rise + (i ? 1e-4 : Math.min(rules.start, rise / 3)), k = Math.max(1, line.findIndex((n) => n[1] > z)); return mix(line[k - 1][0], line[k][0], (z - line[k - 1][1]) / Math.max(1e-6, line[k][1] - line[k - 1][1])); });
+  const cut = (s: number): Cut => { const k = Math.max(1, far.findIndex((d) => d >= s - 1e-6)), a = nodes[k - 1], b = nodes[k], t = Math.min(1, Math.max(0, (s - far[k - 1]) / (far[k] - far[k - 1] || 1))), [nx, ny] = t > 0.999 ? normal(k) : t < 0.001 ? normal(k - 1) : [-way[k - 1][1], way[k - 1][0]]; return { s, x: mix(a[0], b[0], t), y: mix(a[1], b[1], t), nx, ny, line: heightAt(line, s), low: Math.min(a[3], b[3]), bank: [mix(banks[k - 1][0], banks[k][0], t), mix(banks[k - 1][1], banks[k][1], t)] }; };
   const cuts = [...new Set([...risers, ...far, ...line.map((p) => p[0])].map((s) => Math.round(s * 1000) / 1000))].sort((a, b) => a - b).map(cut), r = stair.wide / 2 + rules.cheek.wide;
   return { stair, cuts, risers, foot, rise, long, box: [Math.min(...nodes.map((n) => n[0])) - r, Math.min(...nodes.map((n) => n[1])) - r, Math.max(...nodes.map((n) => n[0])) + r, Math.max(...nodes.map((n) => n[1])) + r] };
 };

@@ -4,7 +4,7 @@ import { type ReactElement, useMemo, useRef } from "react";
 import type { World } from "../chrome";
 import { layered } from "../controls";
 import { keyOn } from "../controls/family.ts";
-import { Cue, Cues, Keys, PadGlyph, Sf, Slot } from "./glyphs";
+import { Cues, Keys, PadGlyph, Sf, Sign, Slot } from "./glyphs";
 import { Levels } from "./levels";
 import { type MiniMap, sized } from "./map";
 import { registry } from "./parts";
@@ -20,8 +20,8 @@ import { Skeleton } from "./ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import { bind, see, type SheetName, store, useView } from "./view";
 
-const first = makeSpec(false, "playstation"), statsSpec = first("stats"), guideSpec = first("guide"), gameSpec = first("game"), inSheet = layered("sheet");
-export interface Deeds { sheet: (name: SheetName) => void; tell: () => void; north: () => void; lesson: Lesson }
+const first = makeSpec(false, "playstation", false), statsSpec = first("stats"), guideSpec = first("guide"), gameSpec = first("game"), inSheet = layered("sheet");
+export interface Deeds { sheet: (name: SheetName) => void; tell: () => void; link: () => void; north: () => void; lesson: Lesson }
 const Tip = ({ says, action = "", side, children }: { says: string; action?: string; side?: "top" | "bottom" | "left"; children: ReactElement }) => (
   <Tooltip><TooltipTrigger render={children} /><TooltipContent side={side}>{says}<Keys action={action} /></TooltipContent></Tooltip>
 );
@@ -29,7 +29,7 @@ const Tip = ({ says, action = "", side, children }: { says: string; action?: str
 const Guide = ({ lesson }: { lesson: Lesson }) => {
   const at = useView("step"), dots = useView("dots"), told = useView("told"), { symbol, says, action } = useView("notice"), busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean), here = dots.indexOf("0"), panel = useView("sheet") === "world";
   return (
-    <div className="pointer-events-none! absolute bottom-(--foot) left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 slim:top-15.5 slim:bottom-auto slim:flex-col-reverse low:top-3.5 low:bottom-auto low:left-3.5 low:translate-x-0 low:flex-col-reverse low:items-start">
+    <div className="pointer-events-none! absolute bottom-(--foot) left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 slim:top-19.5 slim:bottom-auto slim:flex-col-reverse low:top-3.5 low:bottom-auto low:left-3.5 low:translate-x-0 low:flex-col-reverse low:items-start">
       <p role="status" className={cn("flex h-8 items-center gap-2 rounded-lg bg-card pr-3 pl-2.5 font-medium shadow-lift transition-opacity duration-200 ease-sheet", !told && "opacity-0")}>{symbol && <Sf name={symbol} className="size-5" />}{action && <Slot action={action} />}{says}</p>
       {at && !busy && (
         <Card role="region" aria-label="Guide" className={cn("pointer-events-auto w-140 flex-row items-center gap-3 py-2 pr-2 pl-4 shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-2 starting:opacity-0 motion-reduce:starting:translate-y-0 max-wide:w-[min(340px,calc(100vw-28px))] max-wide:flex-wrap max-wide:gap-y-1 max-wide:pl-3.5 low:w-[min(340px,calc(100vw-310px))]", panel && "slim:hidden")}>
@@ -63,14 +63,13 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
       {large && pad && <Cues actions={["pan", "zoom", "choose", "close"]} className="pointer-events-none absolute bottom-2 left-1/2 flex w-max -translate-x-1/2 gap-4 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium shadow-lift" />}
       <Levels className="absolute right-1.75 bottom-1.75" />
       {held && (
-        <div className="absolute bottom-1.75 left-1.75 flex items-center gap-1">
+        <div className="absolute bottom-1.75 left-1.75 flex">
           <Tip says="Back to me" action="home" side="top"><Button variant="pill" size="corner" aria-label="Back to me" onClick={chart.home} className="text-tint"><Sf name="location.fill" className="size-4" /></Button></Tip>
-          <span className="flex rounded-md bg-card px-0.5 py-px empty:hidden"><Cue action="home" /></span>
+          <Sign action="home" className="top-auto bottom-full mt-0 mb-1 rounded-md bg-card px-0.5 py-px" />
         </div>
       )}
       <Tip says="Look north" side="left"><Button variant="pill" size="corner" aria-label="Look north" onClick={north} className="absolute top-1.75 left-1.75"><Sf ref={bind("needle")} name="location.north.fill" className="size-3.75 text-(--compass)" /></Button></Tip>
-      <span className="absolute top-2.25 right-9.5 flex rounded-md bg-card px-0.5 py-px empty:hidden touch:right-12"><Cue action="map" /></span>
-      <Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle} className="absolute top-1.75 right-1.75"><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip>
+      <div className="absolute top-1.75 right-1.75 flex"><Tip says={large ? "Make the map small" : "Make the map large"} action="map" side="left"><Button variant="pill" size="corner" aria-label={large ? "Make the map small" : "Make the map large"} aria-expanded={large} onClick={chart.toggle}><Sf name={large ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"} className="size-4.25" /></Button></Tip><Sign action="map" className="rounded-md bg-card px-0.5 py-px" /></div>
     </Card>
   );
 };
@@ -79,19 +78,19 @@ const Onward = ({ action, onClick }: { action: string; onClick: () => void }) =>
   return c ? <Button variant="ghost" size="sm" onClick={onClick} className="gap-1.5 touch:h-10">{c.says}{pad && k && <PadGlyph k={k} />}</Button> : null;
 };
 const Sheet = ({ deeds }: { deeds: Deeds }) => {
-  const popup = useRef<HTMLDivElement>(null), device = useView("device"), family = useView("family"), spec = useMemo(() => makeSpec(device === "touch", family)("sheet"), [device, family]);
+  const popup = useRef<HTMLDivElement>(null), device = useView("device"), family = useView("family"), touchpad = useView("touchpad"), spec = useMemo(() => makeSpec(device === "touch", family, touchpad)("sheet"), [device, family, touchpad]);
   return (
     <Dialog open={useView("sheet") === "help"} onOpenChange={(open) => deeds.sheet(open ? "help" : "none")}>
       <DialogContent ref={popup} initialFocus={popup} className="block max-h-[calc(100dvh-28px)] max-w-[calc(100%-28px)] overflow-auto rounded-2xl px-4.5 pt-3.5 pb-3 sm:max-w-[680px]">
         <DialogTitle className="sr-only">Controls</DialogTitle>
         <Renderer spec={spec} registry={registry} />
-        <div className="mt-2.5 flex justify-center gap-2 border-t border-border pt-2"><Onward action="guide" onClick={deeds.lesson.start} />{device === "pad" && <><Onward action="world" onClick={() => deeds.sheet("world")} /><Onward action="tell" onClick={deeds.tell} /></>}</div>
+        <div className="mt-2.5 flex justify-center gap-2 border-t border-border pt-2"><Onward action="guide" onClick={deeds.lesson.start} />{device === "pad" && <><Onward action="world" onClick={() => deeds.sheet("world")} /><Onward action="tell" onClick={deeds.tell} /></>}{device !== "mouse" && <Onward action="link" onClick={deeds.link} />}</div>
       </DialogContent>
     </Dialog>
   );
 };
 export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap; deeds: Deeds }) => {
-  const sun = useRef<HTMLButtonElement>(null);
+  const sun = useRef<HTMLButtonElement>(null), off = [useView("finding"), useView("map") === "large"].some(Boolean);
   return (
     <JSONUIProvider registry={registry} store={store}>
       <TooltipProvider delay={500}>
@@ -102,16 +101,15 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
         >
           <Renderer spec={statsSpec} registry={registry} />
           <Renderer spec={gameSpec} registry={registry} />
-          <small className="info absolute bottom-2.25 left-3.5 max-w-[calc(100%-246px)] text-[10.5px] leading-tight text-balance max-sm:max-w-[calc(100%-28px)] max-sm:text-[10px]">Heights: NRCan. Air photo: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA. Planes: adsb.lol, ODbL<span ref={bind("work")} /></small>
+          <small className="info absolute bottom-2.25 left-3.5 max-w-[calc(100%-246px)] text-[10.5px] leading-tight text-balance max-sm:max-w-[calc(100%-28px)] max-sm:text-[10px]">Heights: NRCan. Air photo and street trees: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA. Planes: adsb.lol, ODbL<span ref={bind("work")} /></small>
           <Guide lesson={deeds.lesson} />
           <Where />
           <MapCard chart={chart} north={deeds.north} />
           <div className="pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto">
-            <Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} />
-            <Tell />
-            <Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip>
-            <span className="info flex self-center empty:hidden"><Cue action="help" className="size-6" /></span>
-            <Tip says="Controls" action="help" side="bottom"><Button variant="pill" size="round" aria-label="Controls" onClick={() => deeds.sheet("help")}><Sf name="questionmark" /></Button></Tip>
+            <div className="relative"><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} /><Sign action="search" off={off} className="info left-4.5 *:size-6" /></div>
+            <div className="relative flex"><Tell /><Sign action="tell" off={off} className="info *:size-6" /></div>
+            <div className="relative flex"><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip><Sign action="world" off={off} className="info *:size-6" /></div>
+            <div className="relative flex"><Tip says="Controls" action="help" side="bottom"><Button variant="pill" size="round" aria-label="Controls" onClick={() => deeds.sheet("help")}><Sf name="questionmark" /></Button></Tip><Sign action="help" off={off} className="info *:size-6" /></div>
           </div>
           <Settings button={sun} close={() => deeds.sheet("none")} />
           <Sheet deeds={deeds} />

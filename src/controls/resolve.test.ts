@@ -26,7 +26,7 @@ test("B brings the map back only with the map layer on", () => {
   assert.deepEqual(on(resolve(sets, "base", ["map"]), "KeyB"), ["home"]);
 });
 test("the sheet leaves only its own actions, also over the map", () => {
-  assert.deepEqual(resolve(sets, "base", ["map", "sheet"]).map((c) => c.action), ["help", "close", "world", "guide", "tell"]);
+  assert.deepEqual(resolve(sets, "base", ["map", "sheet"]).map((c) => c.action), ["help", "close", "world", "guide", "tell", "link"]);
 });
 test("riding never opens a note, and what is typed goes out only with the menu button", () => {
   const keys = (layers: string[], action: string) => resolve(sets, "base", layers).find((c) => c.action === action)?.gamepad;
@@ -51,6 +51,12 @@ test("in the zombie game the triggers aim and fire and no longer lift you", () =
   const game = resolve(sets, "base", ["zombies"]);
   assert.deepEqual([on(game, "Gamepad_LeftTriggerAxis"), on(game, "Gamepad_RightTriggerAxis"), on(game, "KeyQ"), on(game, "KeyR")], [["aim"], ["fire"], ["reload"], ["board"]]);
   assert.deepEqual(on(resolve(sets, "base", ["zombies", "map"]), "Gamepad_RightTriggerAxis:+y"), ["zoom"]);
+});
+test("with a gun in his hand Square loads it when pressed and takes a ride when held, without one it takes the ride at once", () => {
+  const square = (layers: string[]) => resolve(sets, "base", layers).filter((c) => c.gamepad.includes("Gamepad_FaceButton_Left")).map((c) => `${c.action} ${c.is}`);
+  assert.deepEqual(square([]), ["take press"]);
+  for (const layer of ["armed", "zombies"]) assert.deepEqual(square([layer]).sort(), ["reload press", "seize hold"], layer);
+  assert.deepEqual([on(resolve(sets, "base", ["armed"]), "Gamepad_RightTriggerAxis"), on(resolve(sets, "base"), "KeyQ"), on(resolve(sets, "base", ["armed"]), "KeyQ")], [["fire"], ["draw"], ["draw"]]);
 });
 test("a room extends the base and keeps the map layer on top", () => {
   const more = controlSets.parse({ ...raw, arena: { extends: "base", controls: [press("fire", "KeyT")] } });

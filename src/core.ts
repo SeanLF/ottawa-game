@@ -12,7 +12,7 @@ export const floats = (s: string) => new Float32Array(Uint8Array.fromBase64(s).b
 export const ask = new URLSearchParams(location.search);
 export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
 const memo: Me | null = JSON.parse(sessionStorage.getItem("me") ?? "null");
-export const fresh = !memo;
+export const fresh = !memo && !ask.has("x");
 export const me: Me = memo ?? { x: 10.4, y: 7.8, look: -2.61, tilt: 0.1, lift: 0, dream: 0, indoors: null };
 for (const k of ["x", "y", "look", "tilt", "lift", "dream", "indoors"] as const) if (ask.has(k)) me[k] = Number(ask.get(k));
 export const still = ask.has("still");

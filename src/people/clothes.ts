@@ -3,7 +3,9 @@ import table from "./wardrobe.json" with { type: "json" };
 export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean; spared?: boolean }
 export type Wear = readonly [coat: number, accent: number, leather: number, pieces: number];
 export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
-export const CUTS = ["parka", "puffer", "wool"] as const;
+export const CUTS = ["parka", "puffer", "wool", "serge"] as const;
+/** Red serge, felt hat, brown leather, dark blue breeches. */
+export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table, people: Record<string, Row> = table.people;
 export const toss = (seed: number, k: number): number => { const v = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
 const one = (of: Record<string, number>, at: number): number => { const all = Object.entries(of); let left = at * all.reduce((a, [, n]) => a + n, 0); return Number.parseInt((all.find(([, n]) => (left -= n) <= 0) ?? all[0])[0].slice(1), 16); };
@@ -16,11 +18,13 @@ export const wearOf = (row: Row, cold: number, seed: number): Wear => {
 };
 /** What is left of it under a roof: no gloves, and half of the hats and scarves in a pocket. */
 export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear => [coat, accent, trousers, on & ~(WORN.gloves | (toss(seed, 9) < 0.55 ? WORN.hat : 0) | (toss(seed, 10) < 0.5 ? WORN.scarf : 0))];
+/** Swimwear is told by a coat below zero: its colour is that of the trunks, and the accent says whether it reaches the chest. The whole body below the head is painted, so no other model is needed. */
+export const swimsuit = (colour: number, whole: boolean): Wear => [-1 - colour, whole ? 1 : 0, 0, 0];
 const LEGS = legs.map((c) => `vec3(${[1, 3, 5].map((k) => ((Number.parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).toFixed(4)).join()})`).join();
 export const ILL = 128;
 export const FITTED = `
 const vec3 LEGS[${legs.length}] = vec3[${legs.length}](${LEGS});
-attribute float garb; attribute float puff; attribute vec4 wear; uniform vec3 uSkull; flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; bool gone;
+attribute float garb; attribute float puff; attribute vec4 wear; uniform vec3 uSkull; flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; flat varying float vSwim; varying vec2 vRest; bool gone;
 bool wears(float bit) { return mod(floor(wear.w / bit), 2.0) > 0.5; }
 vec3 dyeOf(float packed) { vec3 c = vec3(floor(packed / 65536.0), floor(mod(packed, 65536.0) / 256.0), mod(packed, 256.0)) / 255.0; return pow(c, vec3(2.2)); }
 bool hair() { return garb < 0.5 && uv.x > 0.6667 && uv.y > 0.5 && distance(position, uSkull) < 0.5; }
@@ -31,11 +35,12 @@ vec3 fitted(vec3 p) {
   if (g > 12.5) { gone = wears(g < 13.5 ? 8.0 : 1.0); g = 0.0; }
   if (g == 8.0 && !wears(4.0)) g = 0.0;
   vGarb = g < 0.5 && hair() ? 0.25 : g; vDye = g < 3.5 ? dyeOf(wear.x) : g < 4.5 ? vec3(0.42, 0.33, 0.24) : g < 7.5 ? dyeOf(wear.y) : g < 9.5 ? dyeOf(wear.z) : LEGS[int(mod(wear.w, ${ILL}.0) / 16.0)];
+  vSwim = wear.x < -0.5 ? 1.0 + wear.y : 0.0; vRest = vec2(abs(position.x), position.y / uSkull.y); if (vSwim > 0.5) vDye = dyeOf(-1.0 - wear.x);
   return hat ? p : uSkull + (p - uSkull) * (1.0 + puff * 1.5);
 }`;
 export const HIDDEN = "if (gone) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);";
 export const CLOTH = `
-flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; uniform float uCut;
+flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; flat varying float vSwim; varying vec2 vRest; uniform float uCut;
 vec3 paleAt(vec3 c) {
   float light = dot(c, vec3(0.3, 0.59, 0.11)), skin = vGarb > 0.1 ? 0.0 : smoothstep(1.2, 1.55, c.r / max(c.g, 0.004)) * smoothstep(1.02, 1.25, c.g / max(c.b, 0.004)) * (1.0 - smoothstep(3.2, 5.0, c.r / max(c.g, 0.004)));
   vec3 dusty = mix(c, vec3(light) * vec3(1.05, 1.0, 0.88), 0.45) * 0.72, grey = pow(light, 0.95) * vec3(0.72, 0.8, 0.62);
@@ -43,7 +48,28 @@ vec3 paleAt(vec3 c) {
 }
 float seamAt(float d, float w) { float e = max(fwidth(d), 0.0006); return 1.0 - smoothstep(w - e, w + e, abs(d)); }
 float quiltAt(vec2 at) { return vGarb < 2.5 && uCut > 0.5 && uCut < 1.5 ? abs(fract(at.y * 2.0 / 0.068) - 0.5) * 2.0 : -1.0; }
+const vec2 LEAF[14] = vec2[14](vec2(0.00, 2.00), vec2(2.00, 5.00), vec2(4.00, 5.00), vec2(2.37, 9.90), vec2(5.79, 6.00), vec2(6.79, 7.73), vec2(10.39, 7.96), vec2(8.79, 11.19), vec2(9.79, 13.00), vec2(4.00, 16.00), vec2(5.00, 18.00), vec2(1.00, 17.25), vec2(1.00, 21.00), vec2(0.00, 21.00));
+bool leafAt(vec2 p) { p.x = abs(p.x); if (p.x > 10.4 || p.y < 2.0 || p.y > 21.0) return false; bool odd = false; for (int k = 0; k < 14; k++) { vec2 a = LEAF[k], b = LEAF[k == 13 ? 0 : k + 1]; if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) odd = !odd; } return odd; }
+vec3 sergeAt(vec2 at) {
+  const vec3 NAVY = vec3(0.012, 0.017, 0.052), GOLD = vec3(0.72, 0.38, 0.012), BRASS = vec3(0.58, 0.36, 0.07), HIDE = vec3(0.10, 0.032, 0.009);
+  vec3 c = vDye; float x = (at.x - 0.5) * 1.05, y = at.y * 2.0, weave = 0.95 + 0.05 * sin(at.x * 900.0) * sin(at.y * 1700.0);
+  if (vGarb < 1.5) {
+    c *= 1.0 - 0.5 * seamAt(x - 0.018, 0.0016);
+    vec2 up = vec2(abs(x) - 0.098, y - 1.262), low = vec2(abs(x) - 0.105, y - 0.915); float box = max(abs(up.x) - 0.052, abs(up.y) - 0.062), wide = max(abs(low.x) - 0.066, abs(low.y) - 0.075);
+    c *= 1.0 - 0.45 * max(seamAt(box, 0.0016), seamAt(wide, 0.0016)) - 0.4 * (box < 0.0 ? max(seamAt(up.y - 0.028 + 0.10 * abs(up.x), 0.0016), up.y < 0.02 ? seamAt(up.x, 0.0014) : 0.0) : 0.0) - 0.4 * (wide < 0.0 ? seamAt(low.y - 0.045, 0.0016) : 0.0);
+    float knob = length(vec2(x, mod(y - 0.862, 0.088) - 0.044)); if (y > 0.862 && y < 1.48) c = mix(BRASS, c, smoothstep(0.0075, 0.0095, knob));
+    c = mix(BRASS, c, smoothstep(0.0055, 0.0075, length(up - vec2(0.0, 0.012))));
+    float strap = max(abs(abs(at.x - 0.5) - 0.25) * 1.05 - 0.034, 1.40 - y), collar = 1.505 - y; float e = max(fwidth(y), 0.001); c = mix(c, NAVY, 1.0 - smoothstep(-e, e, min(strap, collar)));
+    if (collar < 0.0) c = mix(BRASS, c, smoothstep(0.008, 0.011, length(vec2(abs(x) - 0.045, y - 1.53))));
+  } else if (vGarb > 2.5 && vGarb < 3.5) { c = HIDE; if (at.y < 0.1 && abs(x) < 0.03) c = mix(c, BRASS, 1.0 - smoothstep(0.004, 0.006, abs(max(abs(x) - 0.019, abs(at.y * 2.0) - 0.019)))); }
+  else if (vGarb > 5.5 && vGarb < 6.5) { float band = smoothstep(0.302, 0.306, at.y) - smoothstep(0.40, 0.405, at.y); c = mix(c, HIDE * 0.7, band); if (leafAt(vec2((at.x - 0.5) * 380.0, 21.0 - (at.y - 0.43) * 95.0))) c = BRASS; }
+  else if (vGarb > 7.5 && vGarb < 8.5) c = vec3(0.155, 0.066, 0.024);
+  else if (vGarb > 8.5 && vGarb < 9.5) { c *= 0.55 + 0.45 * smoothstep(0.0, 0.03, at.y); weave = 1.0; }
+  else if (vGarb > 9.5 && vGarb < 10.5) { float e = max(fwidth(at.x), 0.002); c = mix(GOLD, NAVY, smoothstep(0.055 - e, 0.055 + e, abs(at.x - 0.25))); }
+  return c * weave;
+}
 vec3 clothAt(vec2 at) {
+  if (uCut > 2.5) return sergeAt(at);
   vec3 c = vDye; float x = (at.x - 0.5) * 1.05, y = at.y * 2.0, weave = 0.96 + 0.04 * sin(at.x * 900.0) * sin(at.y * 1700.0);
   if (vGarb < 1.5) {
     c *= 1.0 - 0.6 * seamAt(x, 0.004) - 0.28 * seamAt(abs(x) - 0.035, 0.0025);
@@ -58,8 +84,14 @@ vec3 clothAt(vec2 at) {
   if (vGarb > 8.5 && vGarb < 9.5) c = mix(vec3(0.012), c, smoothstep(0.006, 0.011, at.y));
   return c * weave;
 }`;
+/** The head keeps the right third of the picture, the body the rest. Skin takes the tone of the cheek and the folds of the cloth that was there. */
+const SWIM = `if (vSwim > 0.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
+  vec3 cheek = textureLod(map, vec2(0.835, 0.235), 5.0).rgb, around1 = textureLod(map, vMapUv, 5.0).rgb; float fold = clamp(dot(diffuseColor.rgb, vec3(0.33)) / max(dot(around1, vec3(0.33)), 0.01), 0.80, 1.15), soft1 = fwidth(vRest.y) + 0.003, wide1 = fwidth(vRest.x) + 0.004;
+  float trunks = smoothstep(0.375 - soft1, 0.375 + soft1, vRest.y) * (1.0 - smoothstep(0.605 - soft1, 0.605 + soft1, vRest.y)), whole = smoothstep(0.505 - soft1, 0.505 + soft1, vRest.y + vRest.x * -0.25) * (1.0 - smoothstep(0.80 - soft1, 0.80 + soft1, vRest.y)) * (1.0 - smoothstep(0.185 - wide1, 0.185 + wide1, vRest.x)), on1 = vSwim > 1.5 ? whole : trunks * (1.0 - smoothstep(0.29, 0.30, vRest.x));
+  diffuseColor = vec4(mix(cheek * fold, vDye * (0.7 + 0.3 * fold), on1), 1.0);
+}`;
 export const clad = (s: { vertexShader: string; fragmentShader: string }, flat: boolean): void => {
   s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${HIDDEN}`).replace("mat3(pose) * normal", "mat3(pose) * combed(normal)");
-  if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${CLOTH}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\nif (vIll > 0.0) diffuseColor.rgb = paleAt(diffuseColor.rgb);")
+  if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${CLOTH}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\nif (vIll > 0.0) diffuseColor.rgb = paleAt(diffuseColor.rgb);\n" + SWIM)
     .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nif (vGarb > 0.1 && vGarb < 0.5) normal = normalize(vNormal);\nif (vGarb > 0.5) { float quilt = quiltAt(vMapUv); if (quilt >= 0.0) normal = normalize(normal + (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz * (fract(vMapUv.y * 2.0 / 0.068) - 0.5) * 0.9); }");
 };
