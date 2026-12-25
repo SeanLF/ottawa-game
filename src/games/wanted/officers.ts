@@ -4,7 +4,7 @@ import { me, uni } from "../../core";
 import type { Order, Person } from "../../folk";
 import { headingTo } from "../../people/steer";
 import table from "../../people/wardrobe.json" with { type: "json" };
-import { aside, type Chase, departs, duty, type Duty, type Force, gait, gripped, missing, post, sees, type Spot } from "./chase.ts";
+import { aside, type Chase, departs, duty, type Duty, type Force, type Gait, gait, gripped, missing, post, sees, type Spot } from "./chase.ts";
 import { whistle } from "./whistle.ts";
 
 interface Beat { does: Duty; since: number; heading: number; sees: boolean; looks: number; rides: boolean; far: number }
@@ -16,6 +16,7 @@ export const officers = async (stage: Stage, rules: Chase, comes: readonly Force
   await crowd.learn("rider-1");
   const on = new Map<Person, Beat>(), home = new Map<Person, number>(), wall = (x: number, y: number): boolean => !stage.free(x, y);
   let waits = 0, turn = 0, hand: number | null = null, last: Spot = { x: me.x, y: me.y }, called = -99, beat = 0;
+  const mounted = (act: Gait): Pick<Order, "act" | "mount"> => ({ act: `horse-${act}`, mount: { kind: horse, act } });
   const riders = who.filter((id) => id.startsWith("Male"));
   const heard = (p: Spot) => { const dx = p.x - me.x, dy = p.y - me.y; return { left: Math.sin(Math.atan2(dy, dx) - me.look), far: Math.hypot(dx, dy) }; };
   const call = (p: Spot): void => { const t = uni.uT.value; if (t - called < CALLS) return; called = t; sound.call(heard(p)); };
@@ -63,16 +64,16 @@ export const officers = async (stage: Stage, rules: Chase, comes: readonly Force
       const b = on.get(p);
       if (!b) {
         const way = home.get(p);
-        if (way !== undefined) { const at = headingTo(p.x, p.y, way, p.face, stage.free) ?? way; return { act: "horse-walk", pace: 1.62, to: [Math.cos(at), Math.sin(at)], keep: true, gone: departs(me, p, wall), mount: { kind: horse, act: "horse-walk" } }; }
+        if (way !== undefined) { const at = headingTo(p.x, p.y, way, p.face, stage.free) ?? way; return { ...mounted("walk"), pace: 1.62, to: [Math.cos(at), Math.sin(at)], keep: true, gone: departs(me, p, wall) }; }
         for (const [o, { rides, heading }] of on) { const dx = p.x - o.x, dy = p.y - o.y; if (rides && dx * dx + dy * dy < ROOM * ROOM && dx * Math.cos(heading) + dy * Math.sin(heading) > -BESIDE) { const left = dy * Math.cos(heading) - dx * Math.sin(heading) >= 0 ? 1 : -1; return { act: "jog", pace: 2.8, to: [-Math.sin(heading) * left, Math.cos(heading) * left] }; } }
         return null;
       }
       const goal = b.sees ? me : last, dx = goal.x - p.x, dy = goal.y - p.y, straight = Math.atan2(dy, dx), ahead = (): [number, number] => [Math.cos(b.heading), Math.sin(b.heading)];
-      if (b.does === "catches" && b.rides) { b.heading = straight; return { act: "horse-stand", pace: 0.02, to: ahead(), keep: true, mount: { kind: horse, act: "horse-stand" } }; }
+      if (b.does === "catches" && b.rides) { b.heading = straight; return { ...mounted("stand"), pace: 0.02, to: ahead(), keep: true }; }
       if (b.does === "catches" || b.does === "hails") { b.heading = straight; return { act: b.does === "hails" ? "hail" : "catches", since: b.since, pace: 0.02, to: ahead(), keep: true }; }
       if (Math.hypot(dx, dy) < THERE && !b.sees) { last = { x: p.x + Math.cos(b.heading) * 9, y: p.y + Math.sin(b.heading) * 9 }; }
       b.heading = headingTo(p.x, p.y, straight, b.heading, stage.free) ?? b.heading;
-      if (b.rides) { const { act, pace } = gait(b.far, b.sees, rules); return { act, pace, to: ahead(), keep: true, mount: { kind: horse, act } }; }
+      if (b.rides) { const { act, pace } = gait(b.far, b.sees, rules); return { ...mounted(act), pace, to: ahead(), keep: true }; }
       return b.does === "runs" ? { act: "jog", pace: rules.runs, to: ahead(), keep: true } : { act: "walk", pace: rules.walks, to: ahead(), keep: true };
     },
     all: () => [...on.keys()],

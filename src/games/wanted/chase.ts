@@ -20,8 +20,10 @@ export const duty = ({ leaves, far, since, t, sees: seen, rides = false }: { lea
   const turn = (t - since) % (WALKS + HAILS);
   return seen && turn < HAILS ? { does: "hails", since: t - turn } : { does: "walks", since };
 };
+export const GAITS = ["stand", "walk", "trot", "gallop"] as const;
+export type Gait = (typeof GAITS)[number];
 /** How a horse goes: it gallops down an open street towards him and trots where it must look for him or is near. */
-export const gait = (far: number, seen: boolean, { trots, gallops }: Chase): { act: "horse-trot" | "horse-gallop"; pace: number } => (seen && far > 14 ? { act: "horse-gallop", pace: gallops } : { act: "horse-trot", pace: trots });
+export const gait = (far: number, seen: boolean, { trots, gallops }: Chase): { act: Gait; pace: number } => (seen && far > 14 ? { act: "gallop", pace: gallops } : { act: "trot", pace: trots });
 /** Whom to send next: horses before anybody else on foot, as many as this many leaves ask for. */
 export const missing = (comes: readonly Force[], leaves: number, out: Force): keyof Force | null => { const want = comes[Math.min(comes.length, leaves) - 1]; return !want ? null : out.foot + out.horse === 0 && want.foot ? "foot" : out.horse < want.horse ? "horse" : out.foot < want.foot ? "foot" : null; };
 /** Since when somebody is near enough to lay a hand on his shoulder. */
