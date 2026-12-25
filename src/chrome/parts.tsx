@@ -30,7 +30,7 @@ const One = ({ kind, name }: How) => {
   return kind === "symbol" ? <Sf name={name} className="text-muted-foreground" /> : <span className="text-muted-foreground">{name}</span>;
 };
 const Row = ({ says, also, how }: { says: string; also: string | null; how: How[] }) => (
-  <li data-key={how[0]?.kind === "button" ? how[0].name : undefined} className="group/row -mx-2 flex min-h-7.5 rounded-lg px-2 transition-[background-color,color,scale,box-shadow] duration-150 ease-sheet data-lit:scale-104 data-lit:bg-ring data-lit:shadow-aim items-center justify-between gap-3 leading-tight data-lit:text-white in-data-[side]:min-h-7 in-data-[side]:justify-end in-data-[side]:gap-2 in-data-[side=right]:flex-row-reverse in-data-[side=top]:flex-row-reverse max-sm:in-data-[side]:flex-row-reverse">
+  <li data-key={how[0]?.kind === "button" ? how[0].name : undefined} className="group/row -mx-2 flex min-h-7.5 rounded-lg px-2 in-[section]:mx-0 in-[section]:min-h-10 in-[section]:px-3.5 in-[section]:text-[.9375rem] transition-[background-color,color,scale,box-shadow] duration-150 ease-sheet data-lit:scale-104 data-lit:bg-ring data-lit:shadow-aim items-center justify-between gap-3 leading-tight data-lit:text-white in-data-[side]:min-h-7 in-data-[side]:justify-end in-data-[side]:gap-2 in-data-[side=right]:flex-row-reverse in-data-[side=top]:flex-row-reverse max-sm:in-data-[side]:flex-row-reverse">
     <span>{says}{also && <small className="block text-xs text-muted-foreground group-data-lit/row:text-white">{also}</small>}</span>
     <span className="flex shrink-0 items-center gap-1">{how.map((h) => <One key={h.kind + h.name} {...h} />)}</span>
   </li>
@@ -185,7 +185,7 @@ export const { registry } = defineRegistry(catalog, {
         </Tabs>
       );
     },
-    Grid: ({ props, children }) => <div className={cn("grid gap-x-9", props.columns === 2 && "sm:grid-cols-2")}>{children}</div>,
+    Grid: ({ props, children }) => <div className={cn("grid gap-x-9", props.columns === 2 && "sm:grid-cols-2", props.columns === 3 && "gap-x-6! md:grid-cols-2 lg:grid-cols-3")}>{children}</div>,
     Stack: ({ children }) => <ul>{children}</ul>,
     Row: ({ props }) => <Row {...props} />,
     Pad: ({ children }) => <Pad>{children}</Pad>,

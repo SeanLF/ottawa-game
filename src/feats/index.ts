@@ -5,7 +5,7 @@ import { restoredAs } from "../state";
 import { world } from "../world";
 import table from "./feats.json";
 import places from "./places.json";
-import { both, type Feat, type Going, raise, row, shape } from "./rules.ts";
+import { both, far, type Feat, type Going, raise, row, shape } from "./rules.ts";
 import { type Heckle, heckled, QUIET } from "./heckle.ts";
 import remarks from "./heckles.json";
 import { post } from "../chrome/toasts.ts";
@@ -36,6 +36,7 @@ const heard = (e: Event): void => {
 onHappen(heard);
 addEventListener("pagehide", keep);
 export const honours = {
+  far: (f: Feat) => far(f, going.kept),
   get: () => view,
   on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },
   step: (t: number, { out, snowing }: { out: boolean; snowing: number }): void => {

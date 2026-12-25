@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 import rides from "../player/rides.json" with { type: "json" };
 import { restoredAs } from "../state.ts";
 import table from "./feats.json" with { type: "json" };
 import places from "./places.json" with { type: "json" };
-import { both, type Feat, type Going, type Now, raise, row, shape } from "./rules.ts";
+import { both, far, type Feat, type Going, type Now, raise, row, shape } from "./rules.ts";
 
 const feats = table.map((r) => row.parse(r)), none: Going = { kept: { won: {}, had: {} }, times: {} }, noon: Now = { t: 0, month: 7, hour: 12, city: "today" };
-const make = (when: object): Feat => row.parse({ id: "one", title: "t", line: "l", reward: "r", rare: "common", when });
+const make = (when: object): Feat => row.parse({ id: "one", group: "Games", symbol: "scope", title: "t", line: "l", reward: "r", rare: "common", when });
 const run = (f: Feat, all: [what: Parameters<typeof raise>[2]["what"], kind?: string, much?: number, t?: number][], now = noon): number[] => {
   let going = none;
   return all.flatMap(([what, kind = "", much = 1, t = 0], k) => { const next = raise([f], going, { what, kind, much }, { ...now, t }, 1); going = next.going; return next.won.length ? [k] : []; });
@@ -20,6 +21,12 @@ const least = ({ when: w }: Feat): [Parameters<typeof raise>[2]["what"], string,
 test("every row can be won, at the last thing it asks for and not before", () => {
   for (const f of feats) { const all = least(f), now = { ...noon, hour: f.when.hours?.[0] ?? 12, month: f.when.months?.[0] ?? 7, city: f.when.city ?? "today" as const }; assert.deepEqual(run(f, [...all, ...all], now), [all.length - 1], f.id); }
 });
+test("the menu says how far he is, unless it has to happen quickly", () => {
+  const kept = { won: {}, had: { one: { n: 3, sum: 740.6, kinds: ["a", "b"] } } };
+  assert.deepEqual([{ event: "caught", count: 5 }, { event: "rode", sum: 1000 }, { event: "place", different: 10 }, { event: "ran", count: 5, within: 60 }, { event: "caught" }].map((w) => far(make(w), kept)),
+    [{ have: 3, of: 5, metres: false }, { have: 740, of: 1000, metres: true }, { have: 2, of: 10, metres: false }, null, null]);
+});
+test("every row has its picture", () => { for (const f of feats) assert.ok(existsSync(new URL(`../chrome/symbols/${f.symbol}.png`, import.meta.url)), f.symbol); });
 test("nothing rewards aiming at a child", () => {
   for (const { id, when } of feats) if (["hit", "head", "cured"].includes(when.event)) { assert.ok(when.kinds, `${id} names what is hit`); assert.ok(!when.kinds.some((k) => /child|kid|boy|girl/.test(k)), id); }
 });
