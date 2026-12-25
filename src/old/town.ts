@@ -16,6 +16,7 @@ import { clear, type Ground, knownIn, laidOut, type Lot, settled, taken } from "
 import { deckAt } from "../decks";
 import { altered, bend, earlier, groundOf, sampled } from "./relief";
 import { basin } from "./basin";
+import { quayside } from "./dock.ts";
 import { beds } from "./ground";
 import { netOf } from "./net";
 import { tracks } from "./rails";
@@ -34,7 +35,7 @@ type Height = (x: number, y: number) => number | null;
 export interface Home extends Plot { top: number; base: number; stacks: Stack[]; row: Row }
 /** A block as it was: the same ground, but other houses, other names and other heights. All that asks a block for its houses can ask this one. */
 export type Aged = Older & { homes: readonly Home[]; /** What stands in its yards and fields, made after the houses, and how to make it. */ yard: Yard | null; lay: () => Yard };
-const REACH = 45, YARDS = 330, STEEP = 2.4, LOOK = 40, SHORE = [99, 99], LAWN = 255, LEANS = 6.28, plants = [look.plants.country, look.plants.town].map((names) => new Set(names.map((n) => SHRUBS.findIndex((s) => s === n))));
+const REACH = 45, YARDS = 330, STEEP = 2.4, LOOK = 40, SHORE = [99, 99], LAWN = 255, LEANS = 6.28, BARE = 6, plants = [look.plants.country, look.plants.town].map((names) => new Set(names.map((n) => SHRUBS.findIndex((s) => s === n))));
 const middle = ([a, b]: readonly [Spot, Spot]): Spot => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 const lasting = new WeakMap<Known, (x: number, y: number, but: number) => boolean>();
 /** The houses of a block that stood in the 1890s already: does one of them stand at a place? */
@@ -45,7 +46,7 @@ const those = (rows: Float32Array, stays: (at: number) => boolean): number[] => 
 const only = (rows: Float32Array, list: readonly number[], more = 0): Float32Array => { const out = new Float32Array((list.length + more) * ROW); list.forEach((k, n) => { out.set(rows.subarray(k * ROW, (k + 1) * ROW), n * ROW); }); return out; };
 /** The trees and shrubs of a block: those of today that stood there, and the bush. One that leans over the water has grown there long. */
 const wooded = (g: Grove, trees: readonly { x: number; y: number; z: number; high: number; wide: number; kind: number }[], felled: (x: number, y: number) => boolean): Grove => {
-  const stay = those(g.rows, (o) => g.rows[o + 5] >= LEANS || !felled(g.rows[o], g.rows[o + 1])), more = sow(Float32Array.from(trees.flatMap((t) => [t.x, t.y, t.z, t.high, t.wide, 0])), -99, g.x - HALF, g.y - HALF, g.z, () => SHORE, Float32Array.from(trees, (t) => t.kind + 1), () => LAWN), rows = only(g.rows, stay, more.count);
+  const stay = those(g.rows, (o) => (g.rows[o + 5] >= LEANS && !quayside(g.rows[o], g.rows[o + 1], 0)) || !felled(g.rows[o], g.rows[o + 1])), more = sow(Float32Array.from(trees.flatMap((t) => [t.x, t.y, t.z, t.high, t.wide, 0])), -99, g.x - HALF, g.y - HALF, g.z, () => SHORE, Float32Array.from(trees, (t) => t.kind + 1), () => LAWN), rows = only(g.rows, stay, more.count);
   rows.set(more.rows, stay.length * ROW);
   const plot = g.plot && { ...g.plot, rows: only(g.plot.rows, those(g.plot.rows, (o) => { const [x, y] = g.plot!.rows.subarray(o, o + 2); return plants[Number(inTown(x, y))].has(Math.floor(g.plot!.rows[o + 6]) % 16) && !felled(x, y); })) };
   return { ...g, rows, type: Uint8Array.from([...stay.map((k) => g.type[k]), ...more.type]), count: stay.length + more.count, plot: plot && { ...plot, count: plot.rows.length / ROW } };
@@ -97,7 +98,7 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
     const spots = wallsOf(h).map(([a]) => a), [u0, u1, v0, v1] = [Math.min(...spots.map((p) => p[0])) - x0, Math.max(...spots.map((p) => p[0])) - x0, Math.min(...spots.map((p) => p[1])) - y0, Math.max(...spots.map((p) => p[1])) - y0];
     for (let v = Math.max(0, Math.floor(v0)); v <= Math.min(CELL - 1, v1); v += 1) for (let u = Math.max(0, Math.floor(u0)); u <= Math.min(CELL - 1, u1); u += 1) if (on(h, x0 + u + 0.5, y0 + v + 0.5)) tops[v * CELL + u] = Math.round(h.top);
   }
-  const moved = (x: number, y: number): boolean => flat !== null && Math.abs((flat(x, y) ?? 0) - (ground0(x, y) ?? 0)) > 0.3, felled = (x: number, y: number): boolean => !keeps(x, y) || moved(x, y) || inside.some((h) => on(h, x, y, -1)), trees = [...(country ? wild(i, j) : []), ...held.flatMap(shade)].flatMap((t) => { const z = height(t.x, t.y); return z === null || ground.kept(t.x, t.y) || ground.wet(t.x, t.y) || onRailway(t.x, t.y) || inside.some((h) => on(h, t.x, t.y, -3)) ? [] : [{ ...t, z }]; });
+  const moved = (x: number, y: number): boolean => flat !== null && Math.abs((flat(x, y) ?? 0) - (ground0(x, y) ?? 0)) > 0.3, felled = (x: number, y: number): boolean => !keeps(x, y) || quayside(x, y, BARE) || moved(x, y) || inside.some((h) => on(h, x, y, -1)), trees = [...(country ? wild(i, j) : []), ...held.flatMap(shade)].flatMap((t) => { const z = height(t.x, t.y); return z === null || ground.kept(t.x, t.y) || ground.wet(t.x, t.y) || onRailway(t.x, t.y) || inside.some((h) => on(h, t.x, t.y, -3)) ? [] : [{ ...t, z }]; });
   const posts = trees.map(({ x, y, high }) => ({ x, y, r: 0.12 + high * 0.013, dream: false }));
   const lay = (): Yard => raised(yardsOf(held, farms, country, i, j, (x, y) => !ground.kept(x, y) && !ground.wet(x, y) && !onRailway(x, y) && !inside.some((h) => on(h, x, y, 0.1))), height), fenced = (x: number, y: number, room: number): Post[] => mine.yard?.fenced(x, y, room) ?? [];
   const mine = { ...(flat && { ground: sampled(block, flat), levels: null }), edges: Float32Array.from(walls), posts, felled, grove: wooded(block.grove, trees, felled), own: all, whole: Float32Array.from(walls), feet: Float32Array.from(feet), lots: [...block.lots.filter((l) => !modern[own.indexOf(l.own)]), ...news], signs, sign: null, tops, homes, yard: null as Yard | null, lay, fenced };

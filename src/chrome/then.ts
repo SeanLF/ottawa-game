@@ -16,4 +16,5 @@ export const then = async (map: Chart): Promise<void> => {
   ];
   for (const layer of layers) map.addLayer(layer, names);
   map.addLayer({ id: "then-name", type: "symbol", source: "then-street", minzoom: 14.4, layout: { "symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 11 }, paint: { "text-halo-width": 1.4 } });
+  map.addLayer({ id: "then-wet", type: "symbol", source: "then-water", minzoom: 14, filter: ["has", "name"], layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Italic"], "text-size": 11, "text-letter-spacing": 0.05, "text-max-width": 6 }, paint: { "text-halo-width": 1.4 } });
 };

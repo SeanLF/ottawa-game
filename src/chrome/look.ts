@@ -44,7 +44,7 @@ const wear: [RegExp, Tone, Tone?][] = [
   [/^then-house$/, "building", "rim"],
   [/^then-water$/, "water"],
   [/^(highway-name-(minor|major)|then-name)$/, "text", "halo"],
-  [/^water_name_(line|point)_label$/, "wet", "halo"],
+  [/^(water_name_(line|point)_label|then-wet)$/, "wet", "halo"],
   [/^(label_(city|city_capital|town)|landmarks)$/, "place", "halo"],
 ];
 const colours = (layer: { id: string; type: string }, tones: typeof today): Record<string, string> => {

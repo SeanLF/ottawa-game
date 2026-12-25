@@ -12,6 +12,8 @@ const within = (x: number, y: number, room: number): boolean => x > box[0] - roo
 export const holds = (x: number, y: number): boolean => { if (!within(x, y, 0)) return false; let inside = false; ring.forEach(([bx, by], k) => { const [ax, ay] = ring[(k + ring.length - 1) % ring.length]; if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax)) inside = !inside; }); return inside; };
 /** Metres to the edge of the basin. */
 export const toRing = (x: number, y: number): number => ring.reduce((least, [bx, by], k) => { const [ax, ay] = ring[(k + ring.length - 1) % ring.length], ex = bx - ax, ey = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1))); return Math.min(least, Math.hypot(ax + ex * t - x, ay + ey * t - y)); }, Infinity);
+/** Is this in the basin, or on the quay up to so many metres from it? */
+export const quayside = (x: number, y: number, room: number): boolean => holds(x, y) || (within(x, y, room) && toRing(x, y) < room);
 /** Does the basin or the slope to it reach into this block? */
 export const basined = (i: number, j: number): boolean => (i + 1) * CELL > box[0] - REACH && i * CELL < box[1] + REACH && (j + 1) * CELL > box[2] - REACH && j * CELL < box[3] + REACH;
 /** The ground with the basin dug into it, a little wider than its outline because the boards of the quay hide that, and level with the quay round it. What lies under the water of the canal already stays. */

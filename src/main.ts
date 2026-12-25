@@ -95,7 +95,7 @@ import { air as airs } from "./sound/air";
 import { murmur } from "./sound/murmur";
 import { stonework } from "./stone/stone";
 import { toLocal } from "./frame";
-import { formerly, type Named, streetAt } from "./streets";
+import { formerly, formerlyAt, type Named, streetAt } from "./streets";
 import { alarms } from "./harm/alarm";
 import { taking } from "./taking";
 import { stands } from "./taking/around";
@@ -396,7 +396,7 @@ const fit = (): void => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 };
-const find = (now: number): void => { if (now > told) { told = now + 300; street = streetAt(ways(), me.x, me.y); } };
+const find = (now: number): void => { if (now > told) { told = now + 300; street = (past() ? formerlyAt : streetAt)(ways(), me.x, me.y); } };
 const measure = (raw: number): void => {
   count += 1;
   slow += raw;
