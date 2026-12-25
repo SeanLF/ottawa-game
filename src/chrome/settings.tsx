@@ -55,7 +55,7 @@ const Rows = () => {
 };
 export const Settings = ({ button, close }: { button: RefObject<HTMLButtonElement | null>; close: () => void }) => (
   <Popover modal open={useView("sheet") === "world"} onOpenChange={(open) => { if (!open) close(); }}>
-    <PopoverContent anchor={button} align="end" sideOffset={8} initialFocus={false} aria-label="World" className="w-86 max-w-[calc(100vw-28px)] px-4.5 py-2">
+    <PopoverContent anchor={button} align="end" sideOffset={8} initialFocus={false} aria-label="World" className="max-h-(--available-height) w-86 max-w-[calc(100vw-28px)] overflow-y-auto px-4.5 py-2">
       <Rows />
     </PopoverContent>
   </Popover>
