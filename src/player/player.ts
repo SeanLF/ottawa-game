@@ -18,7 +18,8 @@ import { type Footing, iced, waits } from "../rides/needs.ts";
 import { rein } from "../rides/rein.ts";
 import type { Kerb } from "../roads";
 import { build, crowdPace, G, type Motion, parked, roll, rowOn, rows, steps, walk, type Vehicle, type Wheels, type Wish, wrap } from "./move.ts";
-import { held } from "../under";
+import { inner, lidAt } from "../through";
+import { held, roofAt } from "../under";
 import { railsOf } from "./rails.ts";
 import { dash, type Rush, wake } from "./dash";
 import type { Fade } from "./fade";
@@ -330,7 +331,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, kerb,
     floating(dt, up);
   };
   const gathered = (dt: number, room: Inside | null): void => {
-    const walled = held(); if (counted !== decks.length + walled.length) { counted = decks.length + walled.length; sides.edges = Float32Array.from([...railsOf(decks), ...walled]); }
+    const walled = [...held(), ...inner()]; if (counted !== decks.length + walled.length) { counted = decks.length + walled.length; sides.edges = Float32Array.from([...railsOf(decks), ...walled]); }
     walls = room ? [room] : [...around(blocks, CELL, me.x, me.y), sides, mall()?.outer];
     stems = room || me.lift > 3.5 ? [] : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt);
     boxes = room || me.lift > 1.6 ? [] : [...rides()];
@@ -382,7 +383,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, kerb,
     zoom += (wanted - zoom) * (1 - Math.exp(-3.5 * dt));
     const top = (eye ?? 0) + EYES + me.lift + hop - low + (ride ? own(ride).hover : 0), up3 = !ride && me.lift > LOW && Math.abs(me.lift - rest()) > 0.5, { camera: chosen } = world.get(), rush = trip?.rush, wide = rush ? run.full(rush) : 0, shot: Shot = left ? "photo" : rush ? "eyes" : chosen !== "shoulder" || room || up3 || mall()?.close(me.x, me.y) ? "eyes" : ride ? own(ride).shot as Shot : "walk";
     const reaches = shot === "eyes" || shot === "photo" ? near : [me.x, me.x - Math.cos(me.look) * 4].flatMap((x, k) => wallsNear(walls, x, me.y - (k ? Math.sin(me.look) * 4 : 0), top));
-    view.step(dt, { x: me.x, y: me.y, z: top, look: me.look, tilt: me.tilt, lean: m.lean, speed: Math.hypot(m.vx, m.vy), shot, zoom: left ? zoom : null, wide }, { walls: reaches, ground: (x, y) => surface(x, y, top), posts: stems });
+    view.step(dt, { x: me.x, y: me.y, z: top, look: me.look, tilt: me.tilt, lean: m.lean, speed: Math.hypot(m.vx, m.vy), shot, zoom: left ? zoom : null, wide }, { walls: reaches, ground: (x, y) => surface(x, y, top), posts: stems, lid: (x, y) => lidAt(x, y, top) ?? roofAt(x, y, top) });
     uni.uClear.value.set(me.x, top, -me.y, view.clear());
     uni.uMe.value.set(me.x, me.y, top);
     camera.updateMatrixWorld();

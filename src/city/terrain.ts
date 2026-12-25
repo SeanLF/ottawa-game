@@ -3,6 +3,7 @@ import { roofHeight } from "../design/roofs";
 import { landing } from "../landing";
 import type { Post } from "../room";
 import { stairAt } from "../stairs";
+import { passes } from "../through";
 import { lowAt, rampAt } from "../under";
 import type { Block } from "./block";
 import { sourced } from "./sourced";
@@ -25,7 +26,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     if (!t) return waits(x, y) || put.house(x, y) > 0;
     if (put.gone(x, y) || lowAt(x, y) !== null) return false;
     const k = cell(t, x, y);
-    return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1;
+    return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1 && !passes(x, y);
   };
   const roof = (x: number, y: number): number => {
     if (put.gone(x, y)) return 0;

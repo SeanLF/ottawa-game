@@ -6,12 +6,12 @@ import shots from "./shots.json" with { type: "json" };
 export type Shot = "eyes" | "walk" | "bike" | "board" | "photo";
 export const lens = shots.lens;
 interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; speed: number; shot: Shot; zoom: number | null; wide: number }
-interface Around { walls: readonly number[]; ground: (x: number, y: number) => number; posts: readonly Post[] }
+interface Around { walls: readonly number[]; ground: (x: number, y: number) => number; posts: readonly Post[]; lid: (x: number, y: number) => number | null }
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 export const rig = (camera: THREE.PerspectiveCamera) => {
   const off = new THREE.Vector3(), from = new THREE.Vector3(), goal = new THREE.Vector3(), head = new THREE.Vector3(), way = new THREE.Vector3(), aim = new THREE.Vector3();
   let shot: Shot | null = null, t = 1, wide = shots.eyes.wide, wideFrom = wide, roll = 0, rollFrom = 0, thin = 0, pull = 1, jumped = false;
-  const step = (dt: number, p: Pose, { walls, ground, posts }: Around): void => {
+  const step = (dt: number, p: Pose, { walls, ground, posts, lid }: Around): void => {
     const row = shots[p.shot], c = Math.cos(p.look), s = Math.sin(p.look), flat = Math.cos(p.tilt), back = row.back + (row.back ? p.speed * 0.045 : 0);
     head.set(p.x, p.z, -p.y);
     way.set(c * flat, Math.sin(p.tilt), -s * flat);
@@ -28,7 +28,7 @@ export const rig = (camera: THREE.PerspectiveCamera) => {
     goal.z += c * row.side;
     goal.y += row.up;
     off.copy(from).lerp(goal, k);
-    const free = off.lengthSq() > 1e-4 && from.length() * (1 - k) < 8 ? reach(p.x, p.y, p.z, off.x, -off.z, off.y, walls, ground, posts) : 1;
+    const free = off.lengthSq() > 1e-4 && from.length() * (1 - k) < 8 ? reach(p.x, p.y, p.z, off.x, -off.z, off.y, walls, ground, posts, lid) : 1;
     pull = free < pull ? free : pull + (free - pull) * (1 - Math.exp(-4 * dt));
     camera.position.copy(head).addScaledVector(off, pull);
     camera.lookAt(aim.copy(camera.position).add(way));

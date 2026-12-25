@@ -21,6 +21,7 @@ import { forgetRoofs, roofs } from "../design/roofs";
 import type { Buildings } from "../shell/buildings";
 import { ownerAt } from "../shell/owner";
 import { street as lanes } from "../street";
+import { airy, columns, hollow, pierced } from "../through";
 import { beneath, opening } from "../under";
 import { cut, upright } from "../under/dig";
 import { facet } from "../drape";
@@ -54,15 +55,15 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const d: Tile = await (await fetch(`/tile/${i}/${j}`)).json(), mine = d.own;
   const group = new THREE.Group(), plot = { i, j, grain: d.grain ?? 0, kerb: d.pave ? FINE : COARSE, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
   const look = books.look(mine), skip = (own: number) => marks.own.has(own) || books.hidden(own), gone = new Set(mine.flatMap((own, b) => (books.hidden(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
-  const born = was ? -99 : uni.uT.value + 0.05, W = floats(d.walls), F = floats(d.feet), least = d.low ? floats(d.low) : null, R = floats(d.roofs), [T0, S0] = marks.thin(floats(d.trees), floats(d.sort ?? "")), G = floats(d.ground), n = d.n, x0 = i * CELL, y0 = j * CELL, rink = taken(x0, y0, CELL), T = without(T0, 6, rink), S = without(S0, 1, rink, T0, 6);
+  const born = was ? -99 : uni.uT.value + 0.05, { walls: W, feet: F, low: least } = hollow({ walls: floats(d.walls), feet: floats(d.feet), low: d.low ? floats(d.low) : null }, mine), R = floats(d.roofs), [T0, S0] = marks.thin(floats(d.trees), floats(d.sort ?? "")), G = floats(d.ground), n = d.n, x0 = i * CELL, y0 = j * CELL, rink = taken(x0, y0, CELL), T = without(T0, 6, rink), S = without(S0, 1, rink, T0, 6);
   const mids = mine.map(() => [0, 0, 0]);
   for (let k = 0; k < W.length; k += 8) { const o = mids[W[k + 7]]; o[0] += W[k]; o[1] += W[k + 1]; o[2] += 1; }
   const seed = (b: number) => Math.abs(mine[b] * 0.61803) % 1 * 97;
   const tops = mine.map(() => 0);
   for (let k = 0; k < W.length; k += 8) tops[W[k + 7]] = Math.max(tops[W[k + 7]], W[k + 5]);
-  const known = lotsOf(mine, W, kinds), told = known.map((lot) => !skip(lot.own) && read(lot)), late = known.map((lot, b) => told[b] || marks.today.has(lot.own));
+  const known = lotsOf(mine, W, kinds), told = known.map((lot) => !skip(lot.own) && !pierced(lot.own) && read(lot)), late = known.map((lot, b) => told[b] || marks.today.has(lot.own));
   const today = keep(W, 8, 7), signed = gone.size || mine.some((own) => marks.bare.has(own)) ? d.signs.filter(([ax, ay, bx, by]) => { const own = ownerAt([{ own: mine, edges: today }], (ax + bx) / 2, (ay + by) / 2); return own === null ? !gone.size : !marks.bare.has(own); }) : d.signs;
-  const kindOf = (b: number) => { const set = books.style(mine[b]); if (set !== null) return set; const c = kinds[mine[b]] ?? 0, h = tops[b]; return c > 6 ? c : c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(mine[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
+  const kindOf = (b: number) => { const set = books.style(mine[b]) ?? airy(mine[b]); if (set !== null) return set; const c = kinds[mine[b]] ?? 0, h = tops[b]; return c > 6 ? c : c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(mine[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
   const at: number[] = [], how: number[] = [], who: number[] = [], mid: number[] = [], foot: number[] = [], normal: number[] = [], index: number[] = [];
   const ground = Array.from({ length: W.length / 8 }, (_, k) => k * 8).filter((k) => !W[k + 4] && !skip(mine[W[k + 7]])), rooms = fitted(ground.map((k) => ({ line: W.subarray(k, k + 4), seed: Math.fround(seed(W[k + 7])) })), signed), fronts = new Map(ground.map((k, n) => [k, rooms[n]]));
   for (let k = 0; k < W.length; k += 8) {
@@ -112,6 +113,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const { grove, low } = plants({ i, j, n, ground: G, group, shade, tall }, T, floats(d.bush ?? ""), born, G[0], maskMap.image, S, d.shrubs, d.scatter, ground.filter((k) => !late[W[k + 7]] && [1, 5].includes(kindOf(W[k + 7]))).map((k) => ({ line: W.subarray(k, k + 4), top: W[k + 5], civic: kindOf(W[k + 7]) === 5 })), rink);
   const posts: Block["posts"] = [];
   for (let k = 0; k < T.length; k += 6) posts.push({ x: T[k], y: T[k + 1], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5, skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]) });
+  posts.push(...columns(x0, y0, CELL));
   const walls = () => {
     const list: ReturnType<Block["fronts"]["walls"]> = [];
     for (let k = 0; k < W.length; k += 8) {
