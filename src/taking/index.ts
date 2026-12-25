@@ -20,13 +20,16 @@ import { armed } from "./armed.ts";
 import { guards } from "./guards.ts";
 import { rules } from "./law.ts";
 import { type Body, type Build, leapt, ram, under, wears, WRECK } from "./ram.ts";
-import { changes, KINDS, waiting } from "./stands.ts";
+import { loan } from "../placed/loan";
+import { changes, KINDS, type Stand, waiting } from "./stands.ts";
 import { beside, headway, landing, meant, rides, type Spot, upset } from "./taking.ts";
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
-export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "view" | "rolling" | "throws">;
+export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "view" | "rolling" | "throws" | "rises">;
 type Loose = Folk["herd"][number];
+/** The cargo bikes that stand about in Solarpunk are there to be taken. */
+const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
 type Prize = Spot & { ride?: Ride; stands?: Parked; rider?: Person; loose?: Loose };
 const TELLS = 1.2, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4, KEEPS = 12, GONE = 120, GUIDES = 7, HORNS = 45, STOREY = 2.2, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
 const ROOMS = new Set(["armed", "wheel", "thumb", ...Object.keys(register)]);
@@ -60,7 +63,7 @@ export const taking = (site: Site) => {
     const street = site.street(), herd = site.crowd()?.herd ?? [], t = uni.uT.value;
     if (!street || t - stocked < STOCKS) return;
     stocked = t;
-    const { room } = rides.stands, { put, away } = changes(locked, waiting(site.stands(KINDS, me.x, me.y, room * 1.3), me, me.dream > 0), gone);
+    const { room } = rides.stands, { put, away } = changes(locked, waiting([...site.stands(KINDS, me.x, me.y, room * 1.3), ...cargo()], me, me.dream > 0), gone);
     for (const key of away) { const one = locked.get(key); locked.delete(key); if (one) street.unpark(one); }
     for (const { key, ...w } of put) { const one = site.free(w.x, w.y) && street.park({ ...w, z: site.ground(w.x, w.y) }); if (one) locked.set(key, one); }
     if (left.length > KEEPS) { const k = left.findIndex(far); if (k >= 0) street.unpark(left.splice(k, 1)[0]); }
@@ -144,25 +147,29 @@ export const taking = (site: Site) => {
     sound.crash(Math.min(1, much / 16));
     suffers(wears(build(ride as Vehicle), much));
   });
+  /** Off the front of it and a little to the side they stand on. */
+  const pushed = (at: Spot & { face: number }, p: Spot, speed: number): [number, number] => { const c = Math.cos(at.face), s = Math.sin(at.face), l = Math.sign((p.y - at.y) * c - (p.x - at.x) * s) || 1, out = Math.min(speed, 9) * 0.22 * l, on = speed * 0.78; return [c * on - s * out, s * on + c * out]; };
   /** Whoever is in the way: grown people go down, children jump clear, and nobody falls who is spared. */
   const rams = (crowd: Folk, ride: Vehicle, speed: number, dt: number): void => {
     const { face } = last, at = { x: me.x, y: me.y, face }, body = bodyOf(ride), motor = rows[ride].engine !== undefined, street = site.street(), riders = law.riders();
     if (speed < ram.swift || !gun?.taught()) return;
     for (const p of crowd.people) {
       if (gun.fallen(p) || Math.abs(p.x - me.x) + Math.abs(p.y - me.y) > 12 || !under(at, body, speed * dt * 2, p)) continue;
-      const safe = crowd.child(p) || crowd.spared(p) || crowd.parts.get(p)?.shown === "pram" || riders.includes(p);
+      const safe = crowd.child(p) || crowd.spared(p) || crowd.parts.get(p)?.shown === "pram";
       if (safe) { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); continue; }
-      gun.knock(p);
+      if (riders.includes(p)) law.bolts(p, face);
+      gun.knock(p, ...pushed(at, p, speed));
       sound.thud();
       did("ran", true);
       suffers(ram.body);
     }
+    for (const b of crowd.herd) if (!b.bolts && Math.abs(b.x - me.x) + Math.abs(b.y - me.y) < 12 && under(at, body, speed * dt * 2, b, 1)) { b.bolts = { since: uni.uT.value, way: face }; sound.thud(); suffers(ram.body); }
     if (!motor || !street) return;
     for (const r of [...street.rides]) {
       if (!r.rider || r.rider.child || rowOf(street.who(r)).spared || Math.abs(r.x - me.x) + Math.abs(r.y - me.y) > 12 || !under(at, body, speed * dt * 2, r, 0.8)) continue;
       const got = street.take(r), to = got && leapt(at, body, got), who = got && to && crowd.alight(got.rider, { ...to, z: got.z, face: got.face });
       if (got && to) { const lies = street.park({ model: got.model, paint: got.paint, x: to.x + Math.cos(face), y: to.y + Math.sin(face), z: got.z, face: got.face + 0.7 }); if (lies) left.push(lies); }
-      if (who) gun.knock(who);
+      if (who) gun.knock(who, ...pushed(at, who, speed));
       sound.thud();
       did("ran", true);
       suffers(ram.body);

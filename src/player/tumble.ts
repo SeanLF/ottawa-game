@@ -1,7 +1,9 @@
 /** Something has thrown him: he flies, slides, lies for a moment and gets up again. All as a function of the time since then. */
 export interface Tumble { t: number; lies: number; way: number; vx: number; vy: number; ground: number | null }
 const DOWN = 0.32, RISES = 0.75, SLIDES = 3.4, STAYS = { from: 0.7, each: 0.09, most: 1.8 };
-export const thrown = (vx: number, vy: number): Tumble => { const fast = Math.hypot(vx, vy); return { t: 0, lies: Math.min(STAYS.most, STAYS.from + fast * STAYS.each), way: Math.atan2(vy, vx), vx, vy, ground: null }; };
+export const thrown = (vx: number, vy: number, lies?: number): Tumble => { const fast = Math.hypot(vx, vy); return { t: 0, lies: lies ?? Math.min(STAYS.most, STAYS.from + fast * STAYS.each), way: Math.atan2(vy, vx), vx, vy, ground: null }; };
+/** He may get up now. */
+export const rises = (f: Tumble): void => { f.lies = Math.min(f.lies, f.t - (f.ground ??= f.t)); };
 /** One step; `air` while he has not come down yet. Says whether it goes on. */
 export const tumbles = (f: Tumble, air: boolean, dt: number): boolean => {
   f.t += dt;

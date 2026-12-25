@@ -6,6 +6,7 @@ import { dry, footfall, type Shore } from "./people/afoot";
 import { beside, keepUp, type Shy, yields } from "./people/beside";
 import { chillOf, rowOf } from "./people/clothes";
 import { type DogAct, type Dogs, dogs } from "./people/dogs";
+import { bolt, type Loose } from "./people/bolt.ts";
 import { type Fear, frighten, type Nerves, posture } from "./people/fright";
 import { gaze, sight } from "./people/gaze";
 import { type Air, COLOURS, doing, kindFor, type Member, party, WET } from "./people/habits";
@@ -23,7 +24,7 @@ interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Flo
 export interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[]; own: number; shy?: Shy; /** What stands near, asked again every few frames. */ about?: Iterable<Near> }
 interface Near { x: number; y: number; r: number; moving?: boolean }
 interface Part { habit: string; does: Member; shown: string; lead?: Person; mate?: Person; rolled: number; look: number; dog?: Dog; kid: boolean; nerves: Nerves; seen?: Alarm; plays: string; told?: Order; stood?: Person; track?: Track }
-export interface Order { act: string; since?: number; pace?: number; to?: [dx: number, dy: number]; from?: { x: number; y: number }; ill?: number; keep?: boolean; gone?: boolean; into?: boolean; lies?: boolean; mount?: { kind: number; act: string } }
+export interface Order { act: string; since?: number; pace?: number; to?: [dx: number, dy: number]; from?: { x: number; y: number }; ill?: number; keep?: boolean; gone?: boolean; into?: boolean; lies?: boolean; /** Metres above the ground: something threw them. */ high?: number; mount?: { kind: number; act: string } }
 export interface Rule { least: number; begin: (people: Person[], dt: number) => void; of: (p: Person) => Order | null; pet?: (d: Dog) => PetOrder | null; placed?: () => void }
 export interface PetOrder { act: DogAct; since?: number; back?: boolean; pace?: number; to?: [dx: number, dy: number]; ill?: number; gone?: boolean }
 export interface Dog { x: number; y: number; z: number; face: number; breed: number; own: number; size: number; act: "walk" | "run" | "stand" | "sniff"; from?: { x: number; y: number } }
@@ -263,7 +264,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     const { rain } = air();
     frame += 1;
     draw.begin();
-    for (const b of herd) draw.put(b.kind, b.x, b.y, b.z, b.face - ALONG, 1, [...all[b.kind].acts.stand.slice(0, 3), 0] as [number, number, number, number]);
+    for (const b of herd) { const runs = bolt(b, uni.uT.value, dt, (x, y) => !world.solid(x, y) && dry(world, x, y)), z = runs ? world.height(b.x, b.y) : null; if (z !== null) b.z = z; draw.put(b.kind, b.x, b.y, b.z, b.face - ALONG, 1, [...all[b.kind].acts[runs ? "gallop" : "stand"].slice(0, 3), 0] as [number, number, number, number]); }
     goods?.begin();
     pack?.begin();
     const rush = world.rush?.() ?? null;
@@ -314,7 +315,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
       }
       if (part) { part.rolled += Math.hypot(p.x - wasX, p.y - wasY); part.look += ((part.shown === "phone" ? 0 : gaze(uni.uT.value, p.own, me.lift < 3 ? sight(p, me) : null, part.mate ? sight(p, part.mate) : null, part.seen ? sight(p, part.seen) : p.shy ? sight(p, p.shy) : null)) - part.look) * Math.min(1, dt * 5); if (part.stood) carry(part.stood, { ...part, shown: "pram" }); if (!order || part.shown === "pram") carry(p, part); if ((order && (order.ill !== undefined || !order.pace)) || (part.dog && rule?.pet?.(part.dog))) loose(part, p); else heel(p, part, dt); }
       const face = order?.mount ? p.face - ALONG : p.face;
-      draw.put(p.kind, p.x, p.y, p.z, face, p.size, p.act, p.own, order && !order.from ? 0 : part?.look, order?.ill);
+      draw.put(p.kind, p.x, p.y, p.z + (order?.high ?? 0), face, p.size, p.act, p.own, order && !order.from ? 0 : part?.look, order?.ill);
       if (order?.mount) draw.put(order.mount.kind, p.x, p.y, p.z, face, p.size, [all[order.mount.kind].acts[order.mount.act][0], p.act[1], p.act[2], p.act[3]]);
     }
     for (const d of strays) roam(d, dt);
@@ -323,7 +324,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   };
   /** Nobody is drawn until the next step; where they are is kept. */
   /** Animals nobody sits on: they stand where they were left. */
-  const herd: { kind: number; x: number; y: number; z: number; face: number }[] = [];
+  const herd: Loose[] = [];
   const rest = (): void => { draw.begin(); goods?.begin(); pack?.begin(); };
   return { step, rest, people, parts, dogs: pets, child, spared, spare, herd, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, hire: draw.hire, beast: draw.beast, rule: (to: Rule | null): void => { rule = to; }, minds: (to: Rule): void => { street = to; } };
 };

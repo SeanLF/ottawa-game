@@ -9,6 +9,7 @@ import { live } from "../shell/live";
 import { fire } from "./fire";
 import { type Hearth, hearths } from "./hearths";
 import models from "./models.json";
+import { LOANED, loan } from "./loan";
 import { dressed, FARTHEST, here, LEVELS, type Level, levelAt, type Model, type Post, postsOf, type Row, spread, unfold, type World } from "./rows";
 import { skin } from "./skin";
 
@@ -146,7 +147,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     if (changed) shown += 1;
     for (const bed of beds.values()) bed.mesh.visible = bed.ids.size > 0 && (bed.world === "both" || moving || (bed.world === "solarpunk") === !!me.dream);
   };
-  Promise.all([import("./rows.json"), import("./roofs.json")]).then(([street, roofs]) => { for (const row of [...(street.default as Row[]), ...unfold(roofs.default)]) put(row); }, (e) => { console.warn("no placed things", String(e)); });
+  Promise.all([import("./rows.json"), import("./roofs.json")]).then(([street, roofs]) => { for (const row of [...(street.default as Row[]), ...unfold(roofs.default)]) if (row.model === LOANED) loan.push(row); else put(row); }, (e) => { console.warn("no placed things", String(e)); });
   const posts = (x: number, y: number, wide: number): Post[] => {
     const out: Post[] = [], { thing } = live.get();
     for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1) for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) { const cell = grid.get(cellOf(a, b)); if (cell) for (const p of cell) { const s = owners.get(p); if (s?.wears && here(s.row, !!me.dream) && !Object.hasOwn(thing, s.row.id) && !out.includes(p)) out.push(p); } }

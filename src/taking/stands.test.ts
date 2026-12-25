@@ -13,7 +13,7 @@ test("the same bikes stand at the same stands, not at every one, and never more 
   for (const b of all) assert.ok(b.model in kinds.bikes.kinds && b.model in rides.takes && b.paint in kinds.bikes.paints, b.model);
 });
 test("in Solarpunk they are all alike, because they belong to everybody", () => {
-  const all = waiting(street, me, true);
+  const all = waiting(street.filter((s) => s.kind !== "cargo"), me, true);
   assert.ok(all.length > 3);
   for (const b of all) assert.deepEqual([b.model, b.paint], [rides.stands.shared.model, rides.stands.shared.paint]);
 });
