@@ -50,7 +50,7 @@ export interface Block {
   ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
   things: Float32Array; feet: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Roof | null; fronts: NonNullable<Fronted["fronts"]>;
-  /** The houses that src/houses draws in Today. */ lots: Lot[]; /** For each house: does it make room for older ones in the 1890s? */ modern: readonly boolean[]; signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; pictures: Pick<Tile, "mask" | "drive" | "pave">; gone?: boolean; dug?: THREE.BufferAttribute | null; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean; /** The same block in the 1890s, while he is there. */ older: Older | null;
+  /** The houses that src/houses draws in Today. */ lots: Lot[]; /** For each house: does it make room for older ones in the 1890s? */ modern: readonly boolean[]; signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; pictures: Pick<Tile, "mask" | "drive">; gone?: boolean; dug?: THREE.BufferAttribute | null; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean; /** The same block in the 1890s, while he is there. */ older: Older | null;
 }
 /** A block as it was in the 1890s. Its posts are only those that are not there today. */
 export type Older = Block & { /** Is a tree of today not there? */ felled: (x: number, y: number) => boolean };
@@ -162,7 +162,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
     ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: (x, y) => pond(x, y) ?? pondAt(x, y), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
     older: null,
     get edges() { return tile.older ? tile.older.edges : me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
-    lots: known.filter((_, b) => told[b]), modern, signs: signed, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures: { mask: d.mask, drive: d.drive, pave: d.pave }, fine: 512, whole: W, look, fronts: { group: null, walls },
+    lots: known.filter((_, b) => told[b]), modern, signs: signed, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures: { mask: d.mask, drive: d.drive }, fine: 512, whole: W, look, fronts: { group: null, walls },
   };
   lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath });
   const lines = paint(unpack(d.marks ?? ""), x0, y0, (x, y) => facet(G, n, x - x0, y - y0));

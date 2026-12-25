@@ -27,7 +27,6 @@ import { footed } from "./old/drawn.ts";
 import { heeds, rounds } from "./street/heed.ts";
 import { type Team, teams } from "./old/teams";
 import { unbuilt } from "./decks";
-import { bygone } from "./old/bygone";
 import { onRailway } from "./old/railway";
 import { past } from "./past";
 import rules from "./traffic.json";
@@ -38,7 +37,7 @@ import { dressed } from "./taking/livery.ts";
 import { offered } from "./seats/places.ts";
 import { layers } from "./world";
 
-interface Way { ends: [number, number]; lanes: [forth: number, back: number]; wide: number; pace: number; rank: number; up: boolean; bike: number; at: number[]; far: number[]; long: number; /** Did its street not exist in 1893? Null until the streets of that year are known. */ later: boolean | null; /** Is it not there in the 1890s? Null until somebody asks. */ unbuilt: boolean | null }
+interface Way { ends: [number, number]; lanes: [forth: number, back: number]; wide: number; pace: number; rank: number; up: boolean; bike: number; at: number[]; far: number[]; long: number; /** Is it not there in the 1890s? Null until somebody asks. */ unbuilt: boolean | null }
 type Fleet = "cars" | "bikes" | "buses" | "ploughs" | "carts";
 interface Rule { accelerate: number; brake: number; gap: number; headway: number; pace?: number; turn?: number }
 interface Crew { route: [way: number, forth: boolean][]; gang: Ride[] }
@@ -65,7 +64,7 @@ const roundsOf = (x: number, y: number, face: number, v: Vehicle): Post[] => { i
 const blank = (): Spot => ({ k: 1, x: 0, y: 0, dx: 0, dy: 0, up: false, pace: 0 });
 const lane = (w: Way, forth: boolean, n: number, bike: boolean) => { const [f, b] = w.lanes, total = (f + b) * w.wide, [mine, other] = forth ? [f, b] : [b, f]; return bike ? (w.bike === 2 ? w.wide / 2 : total / 2 - BERTH) : (Math.min(n, mine - 1) + 0.5 + other) * w.wide - total / 2 - (w.bike === 1 && n >= mine - 1 ? Math.max(0, Math.min(BERTH, w.wide / 2 - TRUCK)) : 0); };
 /** A way of today that the 1890s do not have: over a later bridge, or along the highway where the railway lay. */
-const lost = (w: Way): boolean => (w.later ??= bygone.net && !bygone.net.stood(w.at)) || (w.unbuilt ??= (w.up && [0.25, 0.5, 0.75].some((t) => { const k = Math.min(w.far.length - 2, Math.max(0, w.far.findIndex((s) => s > w.long * t) - 1)), q = (w.long * t - w.far[k]) / (w.far[k + 1] - w.far[k] || 1); return unbuilt(w.at[k * 2] + (w.at[k * 2 + 2] - w.at[k * 2]) * q, w.at[k * 2 + 1] + (w.at[k * 2 + 3] - w.at[k * 2 + 1]) * q); })) || (w.long > 40 && onRailway(w.at[0], w.at[1]) && onRailway(w.at[w.at.length - 2], w.at[w.at.length - 1])));
+const lost = (w: Way): boolean => (w.unbuilt ??= (w.up && [0.25, 0.5, 0.75].some((t) => { const k = Math.min(w.far.length - 2, Math.max(0, w.far.findIndex((s) => s > w.long * t) - 1)), q = (w.long * t - w.far[k]) / (w.far[k + 1] - w.far[k] || 1); return unbuilt(w.at[k * 2] + (w.at[k * 2 + 2] - w.at[k * 2]) * q, w.at[k * 2 + 1] + (w.at[k * 2 + 3] - w.at[k * 2 + 1]) * q); })) || (w.long > 40 && onRailway(w.at[0], w.at[1]) && onRailway(w.at[w.at.length - 2], w.at[w.at.length - 1])));
 const chosen = <T extends string>(table: Record<T, number>, toss: number): T => { const all = Object.entries(table) as [T, number][]; let left = toss * all.reduce((a, [, n]) => a + n, 0); for (const [k, n] of all) { left -= n; if (left <= 0) return k; } return all[0][0]; };
 
 const spread = async <T>(work: Generator<void, T>): Promise<T> => { for (let t = performance.now(); ;) { const step = work.next(); if (step.done) return step.value; if (performance.now() - t > 5) { await new Promise((go) => { setTimeout(go); }); t = performance.now(); } } };
@@ -78,7 +77,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     for (let k = 2; k < at.length; k += 2) far.push(far[far.length - 1] + Math.hypot(at[k] - at[k - 2], at[k + 1] - at[k - 1]));
     for (const e of [a, b]) arms.set(e, [...(arms.get(e) ?? []), me2]);
     for (let k = 1; k < far.length; k += 1) for (let s = far[k - 1]; s <= far[k]; s += 24) { const t = (s - far[k - 1]) / (far[k] - far[k - 1] || 1), cell = `${Math.floor((at[k * 2 - 2] + (at[k * 2] - at[k * 2 - 2]) * t) / GRID)},${Math.floor((at[k * 2 - 1] + (at[k * 2 + 1] - at[k * 2 - 1]) * t) / GRID)}`; near.set(cell, (near.get(cell) ?? new Set()).add(me2)); }
-    return { ends: [a, b], lanes: [f, back], wide, pace: kmh / 3.6, rank, up: up === 1, bike, at, far, long: far[far.length - 1], unbuilt: null, later: null };
+    return { ends: [a, b], lanes: [f, back], wide, pace: kmh / 3.6, rank, up: up === 1, bike, at, far, long: far[far.length - 1], unbuilt: null };
   });
   net.lights.forEach(([x, y, r], k) => { for (let i = Math.floor((x - r) / GRID); i <= Math.floor((x + r) / GRID); i += 1) for (let j = Math.floor((y - r) / GRID); j <= Math.floor((y + r) / GRID); j += 1) signs.set(cellOf(i, j), [...(signs.get(cellOf(i, j)) ?? []), k]); });
   const crossings = boxes(ways, net.trim, net.lights, await spread(seek(ways, net.trim)));
