@@ -14,6 +14,8 @@
     "bike-cargo": { "ride": "cargo", "says": "cargo bike" },
     "sedan": { "ride": "car", "says": "car" },
     "suv": { "ride": "car", "says": "car" },
+    "police-suv": { "ride": "car", "says": "police car" },
+    "guard-suv": { "ride": "car", "says": "patrol car" },
     "hatch": { "ride": "car", "says": "car" },
     "van": { "ride": "car", "says": "van" },
     "taxi": { "ride": "car", "says": "taxi" },
