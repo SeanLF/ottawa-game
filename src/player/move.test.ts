@@ -97,7 +97,7 @@ test("whoever lets go while it wobbles stays on", () => {
   assert.ok(least > 0.45);
 });
 test("after a fall nothing is lost: he lies parked, stands up and rides on, whatever he pressed meanwhile", () => {
-  const { limit } = rows.monowheel, m = { ...parked(), vx: 17 };
+  const { limit } = rows.monowheel, m = { ...parked(), vx: (limit?.throw ?? 0) + 0.5 };
   assert.ok(limit);
   roll(rows.monowheel, m, none, flat, STEP);
   assert.equal(m.down, limit.down);
