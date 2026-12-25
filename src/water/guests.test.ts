@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { guestsAt } from "./guests.ts";
-import { placed, type Stop } from "./lane.ts";
+import { postsAt } from "./ice.ts";
+import { across, placed, roundThings, type Stop } from "./lane.ts";
 import rules from "./life.json" with { type: "json" };
 
 const { huts, fire, hut: [long, deep] } = rules.winter, stop = (k: number, half = 14): Stop => ({ line: 1, k, x: k * 5, y: -5000, ux: 1, uy: 0, left: half, right: half, level: 63.75 });
@@ -21,9 +22,12 @@ test("guests stand on the ice, not in the wall of a hut and not in the fire", ()
 });
 test("where the canal is narrow nobody stands in the way", () => { for (let k = 0; k < 96; k += 1) assert.equal(guestsAt(stop(k, 8)).length, 0); });
 test("downtown, two huts and a fire stand between every two bridges, and no other hut close by", () => {
-  for (const [x, y] of rules.winter.downtown) for (const slip of [-2.4, 0, 1.9]) {
+  for (const { at: [x, y] } of rules.winter.rests.filter((r) => r.as === "pair" && r.at[1] > -100)) for (const slip of [-2.4, 0, 1.9]) {
     const u = [-0.88, 0.47], l = Math.hypot(...u), row = Array.from({ length: 37 }, (_, n): Stop => { const s = (n - 18) * 5 + slip; return { line: 43, k: 600 + n, x: x + u[0] / l * s, y: y + u[1] / l * s, ux: u[0] / l, uy: u[1] / l, left: 10, right: 12, level: 63.8 }; }), at = row.map((n) => placed(n));
     assert.equal(at.filter((p) => p.hut >= 0).length, 2, `${x} ${slip}`); assert.equal(at.filter((p) => p.fire).length, 1);
     row.forEach((n, k) => { if (k && k < 36) for (const o of [-1, 1]) assert.deepEqual([placed(n, o).hut, placed(n, o).fire], [at[k + o].hut, at[k + o].fire]); });
   }
+});
+test("skaters keep clear of everything solid on the ice", () => {
+  for (const { n } of all) for (const side of [-1, 0, 1]) { const y = n.y + across(n, side, roundThings(n, 3.2)); for (const p of postsAt(n)) assert.ok(Math.abs(p.y - y) > p.r + 0.35, `${n.k} ${side}`); }
 });

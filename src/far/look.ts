@@ -66,8 +66,10 @@ Skin glazed(vec2 q, float len, float top, float seed) {
 /** The edge of the water at the nearest beach: metres to the water and to the sand in a square window (src/beach). */
 export const uBeach = { value: new THREE.Vector4(0, 0, 512, 0) }, uEdges = { value: new THREE.DataTexture(new Uint8Array(8), 2, 2, THREE.RGFormat) };
 uEdges.value.needsUpdate = true;
+/** Where the ice has a sheet of its own (src/water): what this ground still shows of the water there lies under snow. */
+export const uSheet = { value: new THREE.Vector4(1, 1, 0, 0) };
 const strand = `
-uniform vec4 uBeach; uniform sampler2D uEdges;
+uniform vec4 uBeach; uniform vec4 uSheet; uniform sampler2D uEdges;
 vec4 strand(vec2 p, float pix) {
   vec2 at = (p - uBeach.xy) / uBeach.z; if (uBeach.w < 0.5 || at.x <= 0.0 || at.y <= 0.0 || at.x >= 1.0 || at.y >= 1.0) return vec4(0.0);
   vec2 e = (texture(uEdges, at).rg - 0.5) * 32.0; float ice = smoothstep(0.35, 0.75, uSeason.x), here = smoothstep(-14.0, -5.0, e.y) * (1.0 - smoothstep(13.0, 15.0, abs(e.x)));
@@ -78,7 +80,7 @@ vec4 strand(vec2 p, float pix) {
 /** Kinds of walls from 10 on are these; a building of kind 13 has a model of its own, so its walls only stop him. */
 const HALL = 10, DECKS = 11, GLAZED = 12, MODEL = 13;
 export const looks = ({ heights, photos, canopy }: Files, drawn: ReturnType<typeof plan>["uniforms"] & { homes: THREE.IUniform }) => {
-  const uniforms = { uBeach, uEdges, uThin, uSprout, cells: uCells, canopy: { value: canopy.map }, ...drawn, wide: { value: heights[0].map }, ...Object.fromEntries(photos.map((c, k) => [`photo${k}`, { value: c.map }])) };
+  const uniforms = { uBeach, uEdges, uSheet, uThin, uSprout, cells: uCells, canopy: { value: canopy.map }, ...drawn, wide: { value: heights[0].map }, ...Object.fromEntries(photos.map((c, k) => [`photo${k}`, { value: c.map }])) };
   const ground = finish(patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "farGround", `${maps}${owned}
 attribute vec3 node; flat varying float vShare; varying vec2 vAt; varying vec2 vNear; float vHold;`, `
 ${here} vec2 rel1 = node.xy + position.xy * node.z, at1 = home1 + rel1; vec4 owner = node.z < 129.0 ? ownerAt(home1 + node.xy + 64.0) : vec4(0.0);
@@ -114,7 +116,7 @@ if (sea1.w > 0.0) {
   deep = mix(deep, floor2 * mix(vec3(1.0), vec3(0.55, 0.92, 0.85), min(out1 * 0.12, 1.0)), exp(-out1 * 0.15) * sea1.y * (1.0 - ice));
   float foam1 = (1.0 - smoothstep(0.0, 0.16 + pix1, abs(sea1.x - 0.10))) * smoothstep(0.35, 0.65, noise2(vAt * 1.3 + uT * 0.3)) * sea1.y * (1.0 - ice); deep = mix(deep, vec3(0.62, 0.66, 0.64), foam1 * 0.55);
 }
-ploughed = wet1 * (1.0 - ice * smoothstep(0.42, 0.6, fbm(vAt * 0.012)) * 0.9); ploughed = max(ploughed, max(wood * 0.62, max(road * 0.85, walk * 0.5) * (1.0 - dr)) * (1.0 - wet1)); diffuseColor.rgb = mix(land, deep, wet1);`,
+float laid1 = step(uSheet.x, vAt.x) * step(uSheet.y, vAt.y) * step(vAt.x, uSheet.z) * step(vAt.y, uSheet.w); ploughed = wet1 * (1.0 - ice * max(laid1, smoothstep(0.42, 0.6, fbm(vAt * 0.012)) * 0.9)); ploughed = max(ploughed, max(wood * 0.62, max(road * 0.85, walk * 0.5) * (1.0 - dr)) * (1.0 - wet1)); diffuseColor.rgb = mix(land, deep, wet1);`,
     roughnessmap_fragment: "roughnessFactor = mix(mix(0.95, 0.42, damp1), mix(0.12, 0.35, ice), wet1);",
     normal_fragment_begin: `float e1 = clamp(off1 * 0.02, 16.0, 128.0); vec3 slope = vec3(highAt(vAt - vec2(e1, 0.0)) - highAt(vAt + vec2(e1, 0.0)), 2.0 * e1, highAt(vAt + vec2(0.0, e1)) - highAt(vAt - vec2(0.0, e1))); normal = normalize((viewMatrix * vec4(normalize(mix(slope, vec3(0.0, 1.0, 0.0), wet1)), 0.0)).xyz);`,
   }, uniforms) as THREE.MeshStandardMaterial);

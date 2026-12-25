@@ -1,3 +1,4 @@
+import { learning } from "../chrome/learning.ts";
 import { see, show } from "../chrome/view";
 import { input } from "../controls";
 import { uni } from "../core";
@@ -6,17 +7,18 @@ import { sky } from "../fly/sky.ts";
 import { tempo } from "../games/tempo";
 import { rows } from "../player/move.ts";
 import { waiting } from "../rides/needs.ts";
+import { offered, taps } from "../seats/places.ts";
 import { skies } from "../skies";
 import { world } from "../world";
 import { aimed, all, assigned, inUse, isOn, pages, type Press, pressed, quicks, type Slot } from "./slots.ts";
 
-const KEEP = "quick", SLOW = 0.18, REACH = 70, KEYS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
+const KEEP = "quick", SLOW = 0.18, STILL = 0.02, REACH = 70, KEYS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
 const saved = (): unknown => { try { return JSON.parse(localStorage.getItem(KEEP) ?? "[]"); } catch { return []; } };
 /** The word a slot waits for, such as snow, or null when he can take it now. */
 export const barred = (s: Slot): string | null => s.hand && s.hand !== "empty" ? waits(uni.uT.value) : (s.set?.ride ? waiting(rows, skies().snow)[s.set.ride] ?? null : null);
 export const lit = (s: Slot): boolean => isOn(s, { ...world.get(), fly: sky.up ? world.get().fly : null, ride: sky.up ? null : world.get().ride }, see("hand"));
 
-let last = all.get("pistol"), push: [number, number] = [0, 0], page = 0;
+let last = all.get("pistol"), push: [number, number] = [0, 0], page = 0, over: string | null = null;
 const use = (s: Slot): void => {
   if (barred(s)) return;
   if (s.hand) { show("hand", s.hand); if (s.hand !== "empty" && world.get().ride !== "walk") world.set({ ride: "walk" }); }
@@ -31,21 +33,26 @@ const turn = (by: number): void => { const now = see("wheel"); if (now) { push =
 const take = (): void => { const now = see("wheel"); shut(); if (now?.at != null) use(pages[now.page].slots[now.at]); };
 /** The mouse pushes the wheel as a stick does, from wherever it is. */
 export const pushed = (dx: number, dy: number): void => { const x = push[0] + dx / REACH, y = push[1] - dy / REACH, far = Math.max(1, Math.hypot(x, y)); push = [x / far, y / far]; };
-const BUSY = ["map", "find", "tell", "world", "feats", "sheet", "menu", "over", "cover"], RIDES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.ride)), SKY = pages.findIndex(({ slots }) => slots.some((s) => s.set?.fly)), DONE: Press = { since: Infinity, open: false };
+const BUSY = ["map", "find", "tell", "world", "sheet", "menu", "over", "cover"], RIDES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.ride)), SKY = pages.findIndex(({ slots }) => slots.some((s) => s.set?.fly)), DONE: Press = { since: Infinity, open: false };
 interface Button { action: string; press: Press; tap: () => void; page: () => number; /** Held with the right thumb, so the left stick chooses. */ thumb: boolean }
 /** With a gun in his hand the same button loads it: Square on a pad, R on a keyboard, as everywhere. */
 const loads = (): boolean => see("hand") !== "empty" && input.run("reload") === true;
 /** Each button that opens the wheel, what a tap of it does, and the page it opens. */
 const buttons: Button[] = [
   { action: "wheel", thumb: false, press: { since: null, open: false }, page: () => (see("hand") !== "empty" ? 0 : world.get().ride !== "walk" ? RIDES : sky.up ? SKY : page), tap: () => { const now = inUse(world.get(), see("hand")); if (now) away(now); else if (world.get().ride !== "walk") world.set({ ride: "walk" }); else if (last) use(last); } },
-  { action: "board", thumb: true, press: { since: null, open: false }, page: () => RIDES, tap: () => { if (input.device() === "mouse" && loads()) return; if (world.get().ride !== "walk" || input.run("take") !== true) input.run("board"); } },
-  { action: "arms", thumb: true, press: { since: null, open: false }, page: () => 0, tap: () => { if (input.device() === "pad" && loads()) return; for (const what of ["take", "use", "lace", "reload"]) if (input.run(what) === true) return; } },
+  { action: "board", thumb: true, press: { since: null, open: false }, page: () => RIDES, tap: () => { if (input.device() === "mouse" && loads()) return; if (world.get().ride !== "walk" || learning.on || input.run("take") !== true) input.run("board"); } },
+  { action: "arms", thumb: true, press: { since: null, open: false }, page: () => 0, tap: () => { if (input.device() === "pad" && loads()) return; for (const what of taps(offered)) if (input.run(what) === true) return; } },
 ];
 export const wheel = {
   turn,
+  /** The menu takes a thing as the wheel does, and puts away what is in use. */
+  choose: (s: Slot): void => { if (lit(s) && ((s.hand && s.hand !== "empty") || (s.set?.ride && s.set.ride !== "walk"))) away(s); else use(s); },
+  /** What the menu points at, so that a number key gives it that number. */
+  over: (id: string | null): void => { over = id; },
   /** A click takes it before the button is let go. */
   take: (): void => { take(); for (const b of buttons) if (b.press.open) b.press = DONE; },
   step: (): void => {
+    if (input.layers.includes("sheet")) tempo.slow(0, STILL);
     const t = performance.now() / 1000, busy = BUSY.some((l) => input.layers.includes(l));
     for (const b of buttons) {
       if (!b.press.open && (busy || buttons.some((other) => other.press.open))) { b.press = input.hold(b.action) > 0.3 ? DONE : { since: null, open: false }; continue; }
@@ -67,8 +74,8 @@ input.on("nextpage", () => turn(1));
 input.on("lastpage", () => turn(-1));
 input.on("unwheel", () => { shut(); for (const b of buttons) if (b.press.open) b.press = DONE; });
 KEYS.forEach((action, n) => input.on(action, () => {
-  const now = see("wheel"), quick = see("quick");
-  if (now) { if (now.at !== null) { const next = assigned(quick, n, pages[now.page].slots[now.at].id); show("quick", next); localStorage.setItem(KEEP, JSON.stringify(next)); } return; }
+  const now = see("wheel"), quick = see("quick"), listed = input.layers.includes("sheet"), id = now ? now.at === null ? null : pages[now.page].slots[now.at].id : over;
+  if (now || listed) { if (id) { const next = assigned(quick, n, id); show("quick", next); localStorage.setItem(KEEP, JSON.stringify(next)); } return; }
   const s = all.get(quick[n]);
   if (s) { if (s.set?.ride && lit(s)) away(s); else use(s); }
 }));

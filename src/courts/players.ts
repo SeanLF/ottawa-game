@@ -6,6 +6,8 @@ import { lots, me, patch, uni } from "../core";
 import { hash } from "../green/chance";
 import { happen } from "../happens.ts";
 import type { Grab } from "../player/hands";
+import { banks, offered } from "../seats/places.ts";
+import { BENCH } from "../water/ice";
 import { layers, world as settings } from "../world";
 import type { Made } from "./build";
 import rules from "./courts.json";
@@ -95,7 +97,7 @@ export const players = async (scene: THREE.Scene, rain: () => number, stage: Sta
   const follow = (): void => {
     const was = here;
     here = where();
-    if (!on) { if (here && !see("game") && (was?.yard !== here.yard || was.k !== here.k)) offer("arms", `Play ${here.yard.courts[here.k].sport}`); return; }
+    if (!on) { if (here && !see("game") && (was?.yard !== here.yard || was.k !== here.k) && !offered.seated) offer("arms", `Play ${here.yard.courts[here.k].sport}`); return; }
     const g = gameOn(), you = g?.m.players.find((p) => p.you);
     if (!g || !you || !here || here.yard !== on.yard || here.k !== on.k || (here.u < 0) !== (on.side < 0)) { leave(); return; }
     you.home = [here.u, here.v];
@@ -105,10 +107,13 @@ export const players = async (scene: THREE.Scene, rain: () => number, stage: Sta
     scored = [mineWon, they];
     if (now !== told) { told = now; show("game", { counts: [{ says: "You", value: mineWon }, { says: "Partner", value: they }], sight: "off", hits: 0, hurts: 0, line, again: false }); }
   };
+  let shown: readonly { yard: Yard; made: Made }[] = [];
+  banks.set("courts", { near: () => shown.flatMap(({ made }) => made.seats.map((s) => ({ ...s, z: s.z + BENCH }))), sat: () => shown.flatMap(({ yard, made }) => made.seats.filter((_, k) => all.get(yard)?.sitting[k])) });
   const watched = (x: number, y: number): boolean => { const far = Math.hypot(x - me.x, y - me.y); return far < 75 && (far < 12 || ((x - me.x) * Math.cos(me.look) + (y - me.y) * Math.sin(me.look)) / far > 0.3); };
   return (yards: { yard: Yard; x: number; y: number; made: Made }[], dt: number): void => {
     for (const m of meshes) m.count = 0;
     const { hour, month } = settings.get();
+    shown = yards;
     follow();
     if (layers().people && me.lift < 90 && !me.indoors) {
       let left = play.most;

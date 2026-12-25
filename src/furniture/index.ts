@@ -5,10 +5,13 @@ import type { Post } from "../room";
 import { world } from "../world";
 import { covers } from "./covers";
 import { fenced } from "../courts/yards";
-import { barrier, type Line, panels, run } from "./fences";
+import bare from "./bare.json";
+import { barrier, type Line, panels, run, without } from "./fences";
+import { atWater, skateway } from "../water/skateway";
 import { ALWAYS, grouped, type Part, POOL, type Stand } from "./parts";
-import { inMonth, monthsOf, standing } from "./pieces";
+import { inMonth, monthsOf, standing, under } from "./pieces";
 import { signalParts, signalStands } from "./signals";
+import { benched } from "./seats";
 import { type Group, stage } from "./stage";
 import { lines, type Row, stock } from "./stock";
 
@@ -16,6 +19,8 @@ interface Block { i: number; j: number; posts: (Post & { dream: boolean; live?: 
 /** What the streets outside the built blocks hand in: things by name, and board fences from end to end with their height. */
 export type Lent = [name: string, x: number, y: number, face: number, seed: number];
 export type Board = [ax: number, ay: number, bx: number, by: number, high: number];
+/** Places where a survey shows fences that do not stand there. */
+const BARE: readonly { x: number; y: number; far: number }[] = bare;
 /** What our own model of the real thing replaces. */
 const SHAPED = /^(art|statue|bust|fountain)/;
 const MOVED = 5, WIDEST = 1500, DUG: Record<string, number> = { hydrant: 4, stop: 7, shelter: 7 };
@@ -27,14 +32,16 @@ const there = ({ city, months }: Pick<Group, "city" | "months">, x: number, y: n
 };
 const cell = (x: number, y: number) => name(Math.floor(x / CELL), Math.floor(y / CELL));
 export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, height: (x: number, y: number) => number | null, holds: (x: number, y: number) => boolean = () => false) => {
-  const [{ data, shapes }, fences] = await Promise.all([stock(), lines().catch(() => null), drives()]), wall = barrier(), drawn = fences?.names.every((n) => shapes.has(n)) ?? false, { kinds = [], rows = {} } = data, set = stage(scene, shapes), lids = covers(scene, data.covers ?? {}, height), here = new Map<string, { parts: Part[]; stands: Stand[] }>(), up = new Map<Block, Group[]>();
-  const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, (rows[key] ?? []).filter(([kind, x, y]) => !(SHAPED.test(kinds[kind].name) && holds(x, y)))), [i, j] = key.split(",").map(Number); here.set(key, made); for (const l of drawn && fences ? fenced(key, fences.rows[key] ?? [], fences.names) : []) { made.parts.push(...panels(l, i, j, fences?.names ?? [])); wall.add(run(l, i, j)); } return made; };
+  const [{ data, shapes }, fences] = await Promise.all([stock(), lines().catch(() => null), drives(), skateway.catch(() => null)]), wall = barrier(), drawn = fences?.names.every((n) => shapes.has(n)) ?? false, { kinds = [], rows = {} } = data, set = stage(scene, shapes), lids = covers(scene, data.covers ?? {}, height), here = new Map<string, { parts: Part[]; stands: Stand[] }>(), up = new Map<Block, Group[]>();
+  const tops = new Map([...shapes].map(([name, { near }]) => { near.computeBoundingBox(); return [name, near.boundingBox?.max.y ?? Infinity]; }));
+  for (const kind of kinds) kind.low = under(kind, (shape) => tops.get(shape) ?? Infinity);
+  const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, (rows[key] ?? []).filter(([kind, x, y]) => !(SHAPED.test(kinds[kind].name) && holds(x, y)))), [i, j] = key.split(",").map(Number); here.set(key, made); for (const l of drawn && fences ? fenced(key, fences.rows[key] ?? [], fences.names).flatMap((l) => without(l, i, j, (x, y) => atWater(x, y) || BARE.some((b) => Math.hypot(x - b.x, y - b.y) < b.far))) : []) { made.parts.push(...panels(l, i, j, fences?.names ?? [])); wall.add(run(l, i, j)); } return made; };
   for (const p of signalParts(data.signals)) at(cell(...(p.foot ?? [p.x, p.y]))).parts.push(p);
   for (const s of signalStands(data.signals)) at(cell(s.x, s.y)).stands.push(s);
   const guests = new Map<string, { groups: Group[]; stands: Stand[]; wall: ReturnType<typeof barrier> }>();
   const lend = (key: string, things: readonly Lent[], boards: readonly Board[]): void => {
     const { parts, stands } = standing(kinds, things.flatMap(([called, ...at]): Row[] => { const kind = kinds.findIndex((k) => k.name === called); return kind < 0 ? [] : [[kind, ...at]]; })), own = barrier(), [i, j] = key.split(",").map(Number), shape = drawn ? fences?.names.indexOf("fence_board") ?? -1 : -1, cm = (v: number) => Math.round(v * 100);
-    for (const [ax, ay, bx, by, high] of shape < 0 ? [] : boards) { const l: Line = [shape, cm(high), cm(Math.abs(ax + by)) % 9973, cm(ax - i * CELL), cm(ay - j * CELL), cm(bx - ax), cm(by - ay)]; parts.push(...panels(l, i, j, fences?.names ?? [])); own.add(run(l, i, j)); }
+    for (const [ax, ay, bx, by, high] of shape < 0 ? [] : boards.filter(([ax, ay, bx, by]) => !atWater((ax + bx) / 2, (ay + by) / 2))) { const l: Line = [shape, cm(high), cm(Math.abs(ax + by)) % 9973, cm(ax - i * CELL), cm(ay - j * CELL), cm(bx - ax), cm(by - ay)]; parts.push(...panels(l, i, j, fences?.names ?? [])); own.add(run(l, i, j)); }
     guests.set(key, { groups: grouped(parts, (x, y) => height(x, y) ?? 0), stands, wall: own });
     stale = true;
   };
@@ -50,7 +57,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
       up.set(b, groups);
       b.things = Float32Array.from((rows[key] ?? []).flatMap(([kind, x, y]) => { const what = DUG[kinds[kind].name]; return what ? [x, y, 0, what, 0, 0, 0] : []; }));
       b.pools = Float32Array.from(lights.flatMap((g) => [...g.places]));
-      for (const s of stands) b.posts.push({ x: s.x, y: s.y, r: s.r, dream: false, live: () => there(s, s.x, s.y) });
+      for (const s of stands) b.posts.push({ x: s.x, y: s.y, r: s.r, low: s.low, dream: false, live: () => there(s, s.x, s.y) });
       if (parts.length) stale = true;
     }
     const wave = Math.min(WIDEST, uni.uWave.value.z), { month } = world.get(), night = uni.uNight.value > 0.03;
@@ -66,6 +73,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
     if (there({ city: 1, months: ALWAYS }, x, y)) out.push(...lent.wall.posts(x, y, room));
     return out;
   };
+  benched((x, y) => [...up].flatMap(([b, groups]) => (Math.abs((b.i + 0.5) * CELL - x) < CELL && Math.abs((b.j + 0.5) * CELL - y) < CELL ? groups : [])).concat([...guests.values()].flatMap((g) => g.groups)), there);
   /** The terrace tables that stand on the shown blocks this month. */
   const patios = (): { x: number; y: number; face: number; seed: number }[] => [...up.keys()].flatMap((b) => (rows[name(b.i, b.j)] ?? []).filter(([kind, x, y]) => kinds[kind].name.startsWith("patio") && there({ city: kinds[kind].city, months: kinds[kind].months ? monthsOf(kinds[kind].months) : ALWAYS }, x, y)).map(([, x, y, face, seed]) => ({ x, y, face, seed })));
   return { step, posts, lend, back, patios, list: { kinds, rows }, shown: () => shown, beds: set.beds, lids: lids.mesh };

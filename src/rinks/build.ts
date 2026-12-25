@@ -80,7 +80,7 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
     const s = gate + off * (hut ? size[0] / 2 + 2.4 : rules.gap / 2 + 2.4), put = facing(loop, s, 0), [x, y] = put(0, 1.1, 0), z = ground(x, y), seated: Place = (a, o, high) => { const p = put(a, o + 1.1, 0); return [p[0], p[1], z + high]; };
     if (k && rink.kind === "puddle" || level - z > rules.bank) continue;
     bench(h, seated, show);
-    for (const a of [-0.9, 0, 0.9]) { const [bx, by] = seated(a, 0, 0); posts.push({ x: bx, y: by, r: 0.3 }); }
+    for (const a of [-0.9, 0, 0.9]) { const [bx, by] = seated(a, 0, 0); posts.push({ x: bx, y: by, r: 0.3, low: true }); }
     for (const a of [-0.6, 0.55]) { const p = seated(a, 0, 0); seats.push({ x: p[0], y: p[1], z: p[2], face: Math.atan2(...((q: number[]) => [-q[1], -q[0]] as const)(outward(loop, s))) }); }
   }
   if (row.edge === "seat") for (let k = 0; k < 9; k += 1) { const s = gate + rules.gap + 2 + hash(k, 3) * (loop.long - rules.gap * 2 - 4), put = facing(loop, s, level), [nx, ny] = outward(loop, s), inward = hash(k, 8) < 0.7 ? -1 : 1, p = put(0, thick / 2 + inward * 0.12, 0); seats.push({ x: p[0], y: p[1], z: p[2], face: Math.atan2(ny * inward, nx * inward) }); }

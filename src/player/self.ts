@@ -12,6 +12,8 @@ import { me as body } from "../core";
 import { hold } from "./hold";
 import { type Mount, nameOf, taken } from "./taken.ts";
 import type { Player } from "./player";
+import { sits } from "./sits";
+import { offered } from "../seats/places.ts";
 
 const WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, NOD = 16, FLAT = 1.5, THICK = 0.16;
 export const self = async (scene: THREE.Scene, player: Player) => {
@@ -28,6 +30,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     if (!made.has(name)) { made.set(name, null); flights[fly](scene, flyers[fly]).then(keep(name)).catch((e) => { console.warn(`no ${name}`, String(e)); }); }
     return made.get(name) ?? null;
   };
+  const seated = (): Drawer | null => { if (!made.has("sits")) { made.set("sits", null); sits(scene, id, bones).then(keep("sits")).catch((e) => { console.warn("he cannot sit", String(e)); }); } return made.get("sits") ?? null; };
   const around = air(scene);
   all.name = "me";
   all.visible = false;
@@ -35,22 +38,28 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   return (dt: number, outside: boolean): void => {
     const now = player.pose();
     nod += (now.jolt - nod) * (1 - Math.exp(-NOD * dt));
-    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : null, drawn = comes && cold.has(comes) ? null : comes;
+    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : p.sits ? seated() : null, drawn = comes && cold.has(comes) ? null : comes;
     if (soon > 0 && outside && (soon -= dt) <= 0) flew("arms");
     around(dt, p);
+    if (offered.now) seated();
     if (taken.near) fetched(taken.near.ride, taken.near);
+    const arms = seen && p.ride && rows[p.ride].arms && !p.down ? hold.now : null;
+    if (p.ride && hold.now) { hold.now.figure.whole.visible = false; hold.now.carry(0); }
     for (const draw of made.values()) {
       const left = draw && cold.get(draw);
       /** The first pictures of something new do not reach the screen, so it is drawn deep under the street before it takes over. */
       if (draw && left && p.known) { draw(dt, { ...p, z: p.z - DEEP }); if (left > 1) cold.set(draw, left - 1); else { cold.delete(draw); if (draw !== comes) draw(dt, null); } }
-      else draw?.(dt, seen && draw === drawn ? { ...p, paint: other?.paint } : null);
+      else { hold.astride = draw === drawn ? arms : null; draw?.(dt, seen && draw === drawn ? { ...p, paint: other?.paint } : null); hold.astride = null; }
     }
     const held = p.ride ? null : hold.now, whole = held?.figure.whole ?? all, shown = seen && !drawn;
     all.visible = shown && !held;
-    if (hold.now) { hold.now.figure.whole.visible = shown && held !== null; if (!shown || !held) hold.now.carry(0); }
-    pace(g, acts, p.speed, p.high || p.ride !== null, dt);
-    const turned = (held?.aims() ? body.look : p.face) - faces;
+    if (hold.now) { hold.now.figure.whole.visible = shown && held !== null; if ((!shown || !held) && !p.ride) hold.now.carry(0); }
+    const feet = held?.feet?.({ look: body.look, way: p.face, speed: p.speed }) ?? { to: held?.aims() ? body.look : p.face, back: false };
+    pace(g, acts, p.speed, p.high || p.ride !== null, dt, feet.back);
+    const turned = feet.to - faces;
     faces += Math.atan2(Math.sin(turned), Math.cos(turned)) * (held ? 1 - Math.exp(-14 * dt) : 1);
+    const aside = body.look - faces;
+    held?.turns?.(Math.atan2(Math.sin(aside), Math.cos(aside)), body.tilt);
     if (!shown) return;
     (held?.floor ?? floor).value = p.z;
     whole.position.set(p.x, p.z, -p.y);

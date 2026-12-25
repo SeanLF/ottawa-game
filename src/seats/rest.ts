@@ -1,0 +1,30 @@
+import type { Seat, Spot } from "./places.ts";
+
+/** The heights that his poses are made for, and the four ways he sits at each: hands in his lap looking ahead, left or right, and on the phone. The first row stands. */
+export const HEIGHTS = [0.32, 0.38, 0.45, 0.52, 0.6], WAYS = [0, 1, 0, 2, 3, 2];
+export const ROWS = 1 + HEIGHTS.length * 4;
+const REACH = 1.6, LOW = 0.1, HIGH = 0.85, TAKEN = 0.42, BEHIND = 0.35, FRONT = [0.62, 0.78, 0.95], ROUND = [0, 0.6, -0.6, 1.2, -1.2, 1.6, -1.6], EVERY = 17, OVER = 1.6;
+/** The seat he means: near, free, at the height of a seat above his feet, and rather before him than behind. */
+export const meant = ({ x, y, z, look }: { x: number; y: number; z: number; look: number }, seats: Iterable<Seat>, sat: readonly Spot[]): Seat | null => {
+  let best: Seat | null = null, least = REACH;
+  for (const s of seats) {
+    const dx = s.x - x, dy = s.y - y, far = Math.hypot(dx, dy), up = s.z - z;
+    if (far > REACH || up < LOW || up > HIGH || sat.some((p) => Math.hypot(p.x - s.x, p.y - s.y) < TAKEN)) continue;
+    const ahead = far < 0.05 ? 1 : (dx * Math.cos(look) + dy * Math.sin(look)) / far, cost = far + (1 - ahead) * BEHIND;
+    if (cost < least + (1 - ahead) * 0.001) { best = s; least = cost; }
+  }
+  return best;
+};
+/** Where he stands when he gets up: before the seat, else beside it, else where he came from. */
+export const leaves = (seat: Seat, from: Spot, open: (x: number, y: number) => boolean): [number, number] => {
+  for (const turn of ROUND) for (const far of FRONT) { const x = seat.x + Math.cos(seat.face + turn) * far, y = seat.y + Math.sin(seat.face + turn) * far; if (open(x, y)) return [x, y]; }
+  return [from.x, from.y];
+};
+const rowsAt = (high: number): number => 1 + 4 * HEIGHTS.reduce((best, h, k) => (Math.abs(h - high) < Math.abs(HEIGHTS[best] - high) ? k : best), 0);
+/** The two rows between which he is after so many seconds, and how far. He is never quite still. */
+export const idles = (high: number, t: number): [from: number, to: number, share: number] => {
+  const k = Math.floor(t / EVERY), before = k ? OVER : 0, row = rowsAt(high), share = Math.min(1, (t - k * EVERY) / OVER), last = WAYS[(k + WAYS.length - 1) % WAYS.length], now = WAYS[k % WAYS.length];
+  if (k > 0 && share < 1) return [row + last, row + now, share * share * (3 - 2 * share)];
+  return [row + now, row + (now === 3 ? 0 : (now + 1) % 3), 0.05 * (1 - Math.cos((t - k * EVERY - before) / (EVERY - before) * Math.PI * 4))];
+};
+export const eased = (t: number): number => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };

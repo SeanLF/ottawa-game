@@ -3,10 +3,13 @@
   "deep": 0.3,
   "needs": { "light": 0.4, "warm": 0.7 },
   "pieces": { "hat": [0.5, 1.02], "scarf": [0.4, 1.3], "gloves": [0.6, 1.1], "boots": [0.7, 1.05] },
-  "cuts": { "parka": { "hem": 0.64, "thick": 0.026 }, "puffer": { "hem": 0.79, "thick": 0.032 }, "wool": { "hem": 0.55, "thick": 0.018 }, "patrol": { "hem": 0.8, "thick": 0.012 }, "serge": { "hem": 0.725, "thick": 0.007 } },
+  "cuts": { "parka": { "hem": 0.64, "thick": 0.026 }, "puffer": { "hem": 0.79, "thick": 0.032 }, "wool": { "hem": 0.55, "thick": 0.018 }, "serge": { "hem": 0.725, "thick": 0.007 }, "guard": { "hem": 0.77, "thick": 0.009 }, "dress": { "hem": 0.76, "thick": 0.012 }, "duty": { "hem": 0.815, "thick": 0.01 }, "hill": { "hem": 0.815, "thick": 0.01 } },
   "suits": {
     "serge-2": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "serge", "hat": "felt", "scarf": false, "trousers": true, "shaft": 0.27 } },
-    "patrol-1": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12", "Male_Adult_08", "Female_Adult_12"], "row": { "cut": "patrol", "hat": "cap", "scarf": false, "trousers": true } }
+    "guard-1": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "row": { "cut": "guard", "hat": "bearskin", "scarf": false, "trousers": true } },
+    "dress-1": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "row": { "cut": "dress", "hat": "beret", "scarf": false, "trousers": true } },
+    "duty-2": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "duty", "hat": "forage", "scarf": false, "trousers": true } },
+    "hill-2": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "hill", "hat": "cap", "scarf": false, "trousers": true } }
   },
   "officers": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"],
   "coats": { "#1b1d22": 9, "#2a3550": 6, "#4b5157": 4, "#6d6558": 3, "#7a2a2c": 3, "#2f4a3d": 3, "#8a6a45": 3, "#b9b2a3": 2, "#3f5f78": 2, "#b5652f": 1, "#5a3550": 1, "#c9a640": 1 },

@@ -95,4 +95,35 @@ export const made = {
     f.box([-1.3, 0.7, -0.42], [1.3, 0.76, 0.42], LARCH, WOOD); if (level !== "far") for (const x of [-1, 1]) f.box([x - 0.05, 0, -0.3], [x + 0.05, 0.7, 0.3], DARK, WOOD, "bt");
     return f;
   },
+  /** The two sentry huts beside the Tomb of the Unknown Soldier, after photos of August 2025 on Wikimedia Commons (Dpalma01, CC BY-SA 4.0). It looks along +z. */
+  sentry_hut: (level) => {
+    const f = new Form(), W = 0.58, D = 0.52, H = 1.95, RIDGE = 2.68, OPEN = 0.4, SPRING = 1.3, TOP = 2.28, GREY = [0.185, 0.16, 0.142], INSIDE = [0.125, 0.108, 0.098], LIGHT = [0.5, 0.415, 0.36], SHINGLE = [0.13, 0.118, 0.108], n = pick(level, 14, 6, 2);
+    const gableAt = (x) => RIDGE - (RIDGE - H) * Math.abs(x) / W, archAt = (x) => SPRING + (TOP - SPRING) * Math.sin(Math.acos(Math.min(1, Math.abs(x) / OPEN))) ** 1.15, wall = (points, normal, tone = GREY) => f.face(points, tone, WOOD, normal);
+    for (const s of [-1, 1]) {
+      const [a, b] = s < 0 ? [-W, -OPEN] : [OPEN, W];
+      wall([[a, 0, D], [b, 0, D], [b, gableAt(b), D], [a, gableAt(a), D]], [0, 0, 1]);
+      wall(s > 0 ? [[W, 0, D], [W, 0, -D], [W, H, -D], [W, H, D]] : [[-W, 0, -D], [-W, 0, D], [-W, H, D], [-W, H, -D]], [s, 0, 0]);
+      const u = OPEN + 0.09; wall(s > 0 ? [[u, 0, -D + 0.05], [u, 0, D - 0.06], [u, H, D - 0.06], [u, H, -D + 0.05]] : [[-u, 0, D - 0.06], [-u, 0, -D + 0.05], [-u, H, -D + 0.05], [-u, H, D - 0.06]], [-s, 0, 0], INSIDE);
+      wall(s > 0 ? [[OPEN, 0, D - 0.07], [OPEN, 0, D], [OPEN, SPRING, D], [OPEN, SPRING, D - 0.07]] : [[-OPEN, 0, D], [-OPEN, 0, D - 0.07], [-OPEN, SPRING, D - 0.07], [-OPEN, SPRING, D]], [-s, 0, 0], LIGHT);
+      if (level !== "far") for (let k = 0; k < 9; k += 1) { const y = 0.06 + k * 0.205, long = k % 2 ? 0.13 : 0.21; f.box(s > 0 ? [W, y, -long] : [-W - 0.012, y, -long], s > 0 ? [W + 0.012, y + 0.2, long] : [-W, y + 0.2, long], tint(LIGHT, 0.94 + 0.05 * (k % 3)), WOOD, s > 0 ? "wtb" : "etb"); }
+    }
+    for (let k = 0; k < n; k += 1) {
+      const a = -OPEN + (2 * OPEN * k) / n, b = -OPEN + (2 * OPEN * (k + 1)) / n, ya = archAt(a), yb = archAt(b), l = Math.hypot(b - a, yb - ya);
+      wall([[a, ya, D], [b, yb, D], [b, gableAt(b), D], [a, gableAt(a), D]], [0, 0, 1]);
+      wall([[a, ya, D - 0.07], [b, yb, D - 0.07], [b, yb, D], [a, ya, D]], [(yb - ya) / l, -(b - a) / l, 0], LIGHT);
+    }
+    wall([[W, 0, -D], [-W, 0, -D], [-W, H, -D], [0, RIDGE, -D], [W, H, -D]], [0, 0, -1]);
+    wall([[-W, 0, -D + 0.05], [W, 0, -D + 0.05], [W, H, -D + 0.05], [0, RIDGE, -D + 0.05], [-W, H, -D + 0.05]], [0, 0, 1], INSIDE);
+    f.face([[-W, 0.03, D], [W, 0.03, D], [W, 0.03, -D], [-W, 0.03, -D]], INSIDE, WOOD, [0, 1, 0]);
+    if (level !== "far") for (const y of [0.62, 1.28, 1.92]) f.box([-OPEN - 0.08, y, -D + 0.05], [OPEN + 0.08, y + 0.022, -D + 0.062], tint(INSIDE, 0.6), WOOD, "bw");
+    const OVER = 0.1, slope = (RIDGE - H) / W, rows = pick(level, 6, 3, 1), long = W + OVER, z0 = -D - 0.07, z1 = D + 0.09;
+    for (const s of [-1, 1]) {
+      const up = unit([s * slope, 1, 0]), at = (t, lift) => [s * long * t + up[0] * lift, RIDGE - slope * long * t + up[1] * lift + 0.01];
+      for (let k = 0; k < rows; k += 1) { const [xa, ya] = at(k / rows, 0.03), [xb, yb] = at((k + 1) / rows, 0.052), [xc, yc] = at((k + 1) / rows, 0.03), tone = tint(SHINGLE, 0.88 + 0.14 * ((k * 7) % 3) / 2); f.face(s > 0 ? [[xa, ya, z1], [xb, yb, z1], [xb, yb, z0], [xa, ya, z0]] : [[xa, ya, z0], [xb, yb, z0], [xb, yb, z1], [xa, ya, z1]], tone, MATTE, up); f.face(s > 0 ? [[xb, yb, z1], [xc, yc, z1], [xc, yc, z0], [xb, yb, z0]] : [[xb, yb, z0], [xc, yc, z0], [xc, yc, z1], [xb, yb, z1]], tint(SHINGLE, 0.5), MATTE, [s, 0, 0]); }
+      const [xa, ya] = at(0, 0.03), [xb, yb] = at(1, 0.03), [xc, yc] = at(1, -0.05), [xd, yd] = at(0, -0.05);
+      for (const [z, w] of [[z1, 1], [z0, -1]]) f.face(s * w > 0 ? [[xd, yd, z], [xc, yc, z], [xb, yb, z], [xa, ya, z]] : [[xa, ya, z], [xb, yb, z], [xc, yc, z], [xd, yd, z]], GREY, WOOD, [0, 0, w]);
+      f.face(s > 0 ? [[xc, yc, z1], [xd, yd, z1], [xd, yd, z0], [xc, yc, z0]] : [[xc, yc, z0], [xd, yd, z0], [xd, yd, z1], [xc, yc, z1]], tint(GREY, 0.7), WOOD, up.map((v) => -v));
+    }
+    return f;
+  },
 };

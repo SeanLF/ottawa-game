@@ -1,3 +1,4 @@
+import { alarm } from "../alarm.ts";
 import { see, show } from "../chrome/view";
 import { input } from "../controls";
 import { me, uni } from "../core";
@@ -7,7 +8,7 @@ import { happen } from "../happens.ts";
 import { register } from "../games/register.ts";
 import { grazed, mayHit } from "../games/zombies/bystander.ts";
 import type { Blow, Body, Part } from "../games/zombies/gun.ts";
-import { type GunId, isGun } from "../games/zombies/guns.ts";
+import { type ArmId, isArm, isBlade } from "../melee/blades.ts";
 import { marks } from "../games/zombies/marks";
 import { noise } from "../games/zombies/noise.ts";
 import { long } from "../games/zombies/soul.ts";
@@ -15,6 +16,7 @@ import type { Rack } from "../games/zombies/rack";
 import type { Site } from ".";
 import { waits } from "./custody.ts";
 import { type Fright, PEACE, plight } from "./shots.ts";
+import { world } from "../world";
 
 /** A person, or a part of a horse: its rider's, or one that stands alone. */
 type Horse = Person | Loose;
@@ -23,12 +25,12 @@ const SMALL = 0.82, SCREAMS = 3, PANICS = 45, STARTLES = 30, FLEES = 3.1, LOWERS
 /** The War Memorial, where a soldier lies buried. Nobody makes a joke here. */
 const GRAVE = { x: 95, y: 374, far: 42 }, grave = (): boolean => Math.hypot(me.x - GRAVE.x, me.y - GRAVE.y) < GRAVE.far;
 /** The pistol in the city: put away at first, and nothing of it is loaded before he takes it out. `did` hears of every shot and of everybody hit. */
-export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) => boolean; riders: () => Person[]; down: (p: Person) => void; bolts: (p: Person, way: number) => void; hurt: (p: Person, part: Part, much?: number) => boolean }, did: (what: "bang" | "shot" | "mountie" | "memorial") => void, free: Site["free"]) => {
+export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) => boolean; riders: () => Person[]; down: (p: Person) => void; bolts: (p: Person, way: number) => void; hurt: (p: Person, part: Part, much?: number) => boolean }, did: (what: "bang" | "shot" | "blow" | "mountie" | "memorial") => void, free: Site["free"]) => {
   const sounds = noise(), hit = new Map<Person, number>(), ducked = new Map<Person, number>();
-  let last: GunId = "pistol";
+  let last: ArmId = "pistol";
   /** Whom a hard blow threw, and how fast he still slides. */
   const flung = new Map<Person, { vx: number; vy: number; up: number; since: number }>(), highOf = (p: Person): number => { const f = flung.get(p), t = f ? uni.uT.value - f.since : 0; return f ? Math.max(0, f.up * t - 4.9 * t * t) : 0; };
-  const out = (): boolean => { const id = see("hand"); if (isGun(id)) last = id; return isGun(id); }, hand = (on: boolean): void => { if (on !== out()) show("hand", on ? last : "empty"); };
+  const out = (): boolean => { const id = see("hand"); if (isArm(id)) last = id; return isArm(id); }, hand = (on: boolean): void => { if (on !== out()) show("hand", on ? last : "empty"); };
   let taught: boolean | null = null, lowers = -9, asked = false, rests = false, bang: Fright["bang"] = null, gun: Rack<Target> | null = null;
   const heard = (p: Person): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });
   /** Three bodies along its back stand for a horse. */
@@ -50,19 +52,19 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
     crowd.people.filter((q) => !hit.has(q) && !crowd.child(q) && !law.is(q)).map(heard).filter((q) => q.far < far).sort((a, b) => a.far - b.far).slice(0, SCREAMS).forEach((way, k) => sounds.scream(way, 0.35 + k * 0.4));
     if (law.is(p)) law.down(p);
   };
-  const strike = ({ p, horse }: Target, part: Part, { way, push }: Blow): void => {
+  const strike = ({ p, horse }: Target, part: Part, { way, push, by }: Blow): void => {
     if (horse) {
       const away = Math.atan2(way.y, way.x), loose = crowd.herd.find((b) => b === horse);
       if (loose) loose.bolts = { since: uni.uT.value, way: away }; else if (law.riders().includes(p)) { law.bolts(p, away); did("mountie"); }
-      if (!grave()) happen("hit", "horse");
+      if (!grave()) happen(by ? "swung" : "hit", "horse");
       return;
     }
     const mountie = law.is(p), flat = Math.hypot(way.x, way.y) || 1, hard = Math.min(3, push) * THROWS;
     if (push > 1) flung.set(p, { vx: way.x / flat * hard, vy: way.y / flat * hard, up: push > 2.5 ? 1.6 : 0, since: uni.uT.value });
-    if (mountie && !law.hurt(p, part, push)) { sounds.cry(heard(p), crowd.nameOf(p).startsWith("Female")); did("bang"); return; }
+    if (mountie && !law.hurt(p, part, push)) { sounds.cry(heard(p), crowd.nameOf(p).startsWith("Female")); did(by ? "blow" : "bang"); return; }
     falls(p, PANICS);
-    did(mountie ? "mountie" : "shot");
-    if (!grave()) happen("hit", mountie ? "officer" : "person");
+    did(mountie ? "mountie" : by ? "blow" : "shot");
+    if (!grave()) happen(by ? "swung" : "hit", mountie ? "officer" : by ?? "person");
   };
   const load = async (): Promise<void> => {
     if (asked || !view) return;
@@ -77,7 +79,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
     step: (dt: number, ready: boolean): void => {
       const t = uni.uT.value;
       bleed(t);
-      const aims = input.hold("aim") > 0.3 || (input.device() === "pad" && me.lift < LOW && input.hold("sink") > 0.3);
+      const aims = input.hold("aim") > 0.3 || (input.device() === "pad" && me.lift < LOW && world.get().ride === "walk" && input.hold("sink") > 0.3);
       if (ready && aims && !waits(t)) { lowers = t + LOWERS; fetch(); }
       if (ready && out()) fetch();
       const drawn = ready && (out() || t < lowers);
@@ -86,6 +88,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
       if (!gun?.step(dt, drawn, [], last).bang) return;
       if (bang?.t !== t) bang = { x: me.x, y: me.y, t, far: STARTLES };
       did(grave() ? "memorial" : "bang");
+      alarm.raise({ kind: "shot", x: me.x, y: me.y, by: "player", t });
       happen("fired", grave() ? "memorial" : "street");
     },
     fallen: (p: Person): boolean => hit.has(p),

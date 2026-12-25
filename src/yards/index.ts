@@ -8,16 +8,19 @@ import { KINDS } from "../green/kinds";
 import { guests, type Plot, plotOf, type Spot } from "../green/shrubs";
 import { type Grove, sow } from "../green/trees";
 import type { Board, furniture, Lent } from "../furniture";
+import type { Harm } from "../harm/harm.ts";
 import type { Post } from "../room";
 import rules from "../traffic.json" with { type: "json" };
 import { garage, packed, type Vehicle, type Yard } from "../wheels";
+import { standsIn } from "../harm/standing";
 import { beside, type Car, type Garden, gardenOf, lotsOf, outside } from "./garden";
+import { pondAt } from "../water/skateway";
 import { CELL, crownsIn, type Names, type Square, square, squareOf, thingsIn } from "./things";
 
 /** Life along the streets where no detailed block stands: real trees, lamps and benches, and what a house brings with it. Only near him, one cell of 128 m at a time. */
 const HOME = "/models/far/", NEAR = 300, DROP = 384, MOST = 110, CARS = 160, CLOSE = 45, SHADED = 110, BIG = 5, HEDGE = 3.6, LAWN = 255, GAP = 6.5, FAR = [99, 99], KEPT = 9, FADE = 0.8, KINDSOF = ["sedan", "suv", "hatch", "van"];
 interface World { height: (x: number, y: number) => number | null; near: (x: number, y: number) => Piece | undefined; hide: (i: number, j: number, share: number) => void; stuff: () => Awaited<ReturnType<typeof furniture>> | null; clock: () => number }
-interface Cell { i: number; j: number; key: string; grove: Grove; plot: Plot; cars: { x: number; y: number; z: number; face: number; kind: number; paint: number }[]; posts: Post[]; share: number }
+interface Cell { i: number; j: number; key: string; grove: Grove; plot: Plot; cars: { x: number; y: number; z: number; face: number; kind: number; paint: number; harm?: Harm; rings?: number }[]; posts: Post[]; share: number }
 const chosen = (list: Record<string, number>, at: number): string => { let left = at * Object.values(list).reduce((a, b) => a + b, 0); return Object.entries(list).find(([, w]) => (left -= w) < 0)?.[0] ?? Object.keys(list)[0]; };
 export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clock }: World) => {
   const { names, trees, pieces } = await fetch(`${HOME}yards-1.json`).then((r) => { if (!r.ok) throw new Error(`the yards ${r.status}`); return r.json() as Promise<Names>; });
@@ -44,7 +47,7 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
   };
   const raise = (i: number, j: number, s: Square, piece: Piece): Cell => {
     const key = name(i, j), lots = lotsOf(piece, i, j), born = clock(), z = (x: number, y: number): number => height(x, y) ?? 0;
-    const free = (x: number, y: number, room: number): boolean => lots.homes.every((h) => Math.abs(h.x - x) + Math.abs(h.y - y) > 60 || outside(h, x, y) > room);
+    const free = (x: number, y: number, room: number): boolean => pondAt(x, y) === null && lots.homes.every((h) => Math.abs(h.x - x) + Math.abs(h.y - y) > 60 || outside(h, x, y) > room);
     const garden: Garden = gardenOf(lots, (x, y) => free(x, y, 0.5)), things = thingsIn(s, names, i, j), rows: number[] = [], sort: number[] = [], bushes: Spot[] = garden.bushes.map((b) => ({ ...b, z: z(b.x, b.y) })), posts: Post[] = [], list: Lent[] = [], fences: Board[] = [];
     const tree = (x: number, y: number, high: number, wide: number, kind: number, dream: boolean): void => { rows.push(x, y, z(x, y), high, wide, dream ? 1 : 0); sort.push(kind + 1); if (!dream) posts.push({ x, y, r: 0.28 }); };
     /** A garden gets a tree by rule only where no real one is near. */
@@ -73,16 +76,17 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
   const show = (yard: Yard): void => {
     const dream = Boolean(me.dream), near1 = dream || me.lift > BIG * 40 ? [] : [...cells.values()].flatMap((c) => c.cars).map((c) => ({ c, far: Math.hypot(c.x - me.x, c.y - me.y, me.lift) })).sort((a, b) => a.far - b.far).slice(0, CARS);
     yard.cars.visible = yard.shade.visible = near1.length > 0;
+    standsIn("yards", near1.map(({ c }, draw) => { const { id, front, rear, wide, tall } = yard.list[c.kind]; return Object.assign(c, { model: id, front, rear, wide, tall, dx: Math.cos(c.face), dy: Math.sin(c.face), draw, yard }); }));
     for (let k = 0; k < CARS; k += 1) {
       const at = near1[k];
       yard.cars.setVisibleAt(k, Boolean(at));
       yard.shade.setVisibleAt(k, Boolean(at) && at.far < SHADED && uni.uNight.value < 0.8);
-      if (!at) continue;
+      if (!at) { yard.harm.clean(k); continue; }
       const { c, far } = at;
       place.makeRotationAxis(up, c.face + Math.PI / 2).setPosition(c.x, c.z + 0.03, -c.y);
       yard.cars.setGeometryIdAt(k, yard.shapeAt[c.kind * 2 + (far < CLOSE ? 0 : 1)]).setMatrixAt(k, place);
       yard.shade.setGeometryIdAt(k, yard.shadeAt[c.kind * 2 + 1]).setMatrixAt(k, place);
-      yard.cars.setColorAt(k, tone.set(c.paint, 0, 0, 0) as unknown as THREE.Color);
+      yard.cars.setColorAt(k, tone.set(yard.harm.stain(k, c.kind, c.paint, c.harm, place), 0, 0, 0) as unknown as THREE.Color);
     }
   };
   const step = (dt: number): void => {

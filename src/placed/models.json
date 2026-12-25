@@ -45,6 +45,7 @@
   "roof_shrub": { "made": true, "sizes": { "close": 2218, "near": 754, "far": 158 }, "wide": 0.8 },
   "roof_path": { "made": true, "sizes": { "close": 540, "near": 160, "far": 6 } },
   "stair_house": { "made": true, "sizes": { "close": 750, "near": 334, "far": 40 }, "long": [4.4, 3.2] },
+  "sentry_hut": { "made": true, "sizes": { "close": 272, "near": 216, "far": 52 }, "wide": 0.62 },
   "glasshouse": { "made": true, "sizes": { "close": 722, "near": 482, "far": 82 }, "long": [8, 4.2] },
   "roof_pergola": { "made": true, "sizes": { "close": 1140, "near": 480, "far": 136 }, "long": [2.6, 0.8] },
   "firewood": { "parts": [["things/firewood_0"]], "sizes": { "close": 5000, "near": 1100, "far": 420 }, "wide": 0.7 },

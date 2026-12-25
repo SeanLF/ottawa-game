@@ -46,9 +46,9 @@ const Field = () => {
   useEffect(() => { show("telling", true); return () => show("telling", false); }, []);
   const press = (e: KeyboardEvent) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } };
   return (
-    <div className={cn("pointer-events-auto absolute bottom-(--foot) left-1/2 z-20 max-w-[calc(100%-28px)] -translate-x-1/2 rounded-2xl bg-popover shadow-sheet max-sm:bottom-44", pad ? "w-max px-2 pb-2" : "w-105")} role="dialog" aria-label="Ask for a change">
+    <div className={cn("pointer-events-auto absolute bottom-(--foot) left-1/2 z-20 max-w-[calc(100%-1.75rem)] -translate-x-1/2 rounded-2xl bg-popover shadow-sheet max-sm:bottom-44", pad ? "w-max px-2 pb-2" : "w-105")} role="dialog" aria-label="Ask for a change">
       <div className="flex items-end gap-1 p-1.5 pl-3.5">
-        <textarea ref={field} value={draft} onChange={(e) => tell.write(() => e.target.value)} onKeyDown={press} rows={1} maxLength={2000} placeholder="What should change here?" aria-label="What should change here?" enterKeyHint="send" inputMode={pad ? "none" : undefined} className="field-sizing-content max-h-40 min-h-8 flex-1 resize-none bg-transparent py-1.75 text-sm outline-none select-text placeholder:text-muted-foreground touch:text-[16px]" />
+        <textarea ref={field} value={draft} onChange={(e) => tell.write(() => e.target.value)} onKeyDown={press} rows={1} maxLength={2000} placeholder="What should change here?" aria-label="What should change here?" enterKeyHint="send" inputMode={pad ? "none" : undefined} className="field-sizing-content max-h-40 min-h-8 flex-1 resize-none bg-transparent py-1.75 text-sm outline-none select-text placeholder:text-muted-foreground touch:text-[1rem]" />
         {pad ? <p className="flex h-8 items-center gap-1 pr-2 text-xs font-medium whitespace-nowrap"><Cue action="enter" /><span>Send</span><Cue action="untell" className="ml-2" /><span>{draft.trim() ? "Keep for later" : "Close"}</span></p> : <Button variant="ghost" size="icon" aria-label="Send" disabled={!enough(draft) || busy} onClick={send} className="rounded-full text-tint"><Sf name="arrow.up.circle.fill" className="size-6.5" /></Button>}
       </div>
       <div className="flex items-start gap-3 px-3.5 pb-2 text-xs">

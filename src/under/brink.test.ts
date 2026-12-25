@@ -16,3 +16,7 @@ test("ground over a step gets a side down to it, and ground below or beside the 
   assert.deepEqual(side(70.4).map(({ top, foot }) => [top, foot]), [[[71, 71], [70.4, 70.4]], [[71, 71], [70.4, 70.4]]]);
   assert.deepEqual([side(71.2), side(null)], [[], []]);
 });
+test("the ground over the mouth of a tunnel gets no side, or the tunnel would be walled up", () => {
+  const mouth = (tunnel: (x: number) => number | null) => lips(left, 100, 200, () => 70, (x) => (x > 101.3 ? 66.4 : null), tunnel).length;
+  assert.deepEqual([mouth(() => null), mouth((x) => (x < 101.3 ? 66.4 : null)), mouth((x) => (x > 101.3 ? 66.4 : null))], [2, 0, 2]);
+});

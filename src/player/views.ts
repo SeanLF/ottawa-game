@@ -24,6 +24,7 @@ export const views = (player: Player): void => {
   /** The photo camera lies on the wheel, so this only steps in and out of his eyes. */
   input.on("view", () => { const { camera } = world.get(); if (camera === "photo") back(); else world.set({ camera: camera === "eyes" ? "shoulder" : "eyes" }); });
   input.on("board", () => { if (world.get().camera !== "photo") world.set({ ride: world.get().ride === "walk" ? last : "walk" }); });
+  input.on("photo", () => { if (world.get().camera === "photo") back(); else world.set({ camera: "photo" }); });
   input.on("panels", () => show(panels?.inert ?? false));
   input.on("unphoto", back);
   input.on("longer", () => player.zoom(0.8));
@@ -34,7 +35,7 @@ export const views = (player: Player): void => {
     if (sky.up !== wasOut) lends();
     const now = player.onIce(), { ride, camera } = world.get();
     /** Said again while he stands on the ice in his boots, for the first time may lie behind the loading screen. */
-    if (now && ride === "walk" && camera !== "photo" && see("ready") && see("hand") === "empty" && !see("told") && said < TIMES) { said += 1; offer("arms", "Put on the skates"); }
+    if (now && ride === "walk" && camera !== "photo" && see("ready") && see("hand") === "empty" && !player.seated() && !see("told") && said < TIMES) { said += 1; offer("arms", "Put on the skates"); }
     if (now === iced) return;
     iced = now;
     said = 0;

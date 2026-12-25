@@ -2,30 +2,30 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { sweeper } from "./sweep.ts";
 
-const stand = (after: number) => {
-  let now = 0, dropped = 0, gone = () => {};
-  const broom = sweeper({ drop: () => { dropped += 1; if (dropped % after === 0) gone(); }, mark: (f) => { gone = f; }, first: 100, early: 1000, every: 5000, most: 20, gap: 10 });
-  return { run: (ms: number) => { for (const end = now + ms; now < end; now += 5) broom.step(now); return dropped; }, told: broom.told };
+const stand = (after: number, room = Infinity) => {
+  let now = 0, asked = 0, whole = () => {};
+  const broom = sweeper({ ask: () => { if (asked >= room) return false; asked += 1; if (asked % after === 0) whole(); return true; }, watch: (f) => { whole = f; }, first: 100, every: 1000, most: 6, gap: 10 });
+  return { run: (ms: number) => { for (const end = now + ms; now < end; now += 5) broom.step(now); return asked; }, told: broom.told, own: () => whole() };
 };
-test("it waits, drops buffers until the browser has collected, then rests", () => {
-  const { run, told } = stand(7);
+test("it waits, asks until everything is collected, rests, and asks again", () => {
+  const { run, told } = stand(2);
   assert.equal(run(95), 0);
-  assert.equal(run(500), 7);
-  assert.equal(run(400), 7);
-  assert.equal(run(600), 14);
+  assert.equal(run(400), 2);
+  assert.equal(run(500), 2);
+  assert.equal(run(400), 4);
   assert.equal(told().times, 2);
 });
-test("a browser that never collects is left alone after the most it may cost", () => {
+test("a browser that never collects is asked six times and then left alone", () => {
   const { run, told } = stand(1e9);
-  assert.equal(run(900), 20);
+  assert.equal(run(60_000), 6);
   assert.equal(told().times, 0);
 });
-test("after three rounds it takes its time", () => {
-  const { run, told } = stand(3);
-  run(3500);
-  assert.equal(told().times, 3);
-  run(3000);
-  assert.equal(told().times, 3);
-  run(2000);
-  assert.equal(told().times, 4);
+test("a browser that refuses is not asked again", () => { assert.equal(stand(1e9, 2).run(60_000), 2); });
+test("when the browser collects by itself, the next round waits its whole time", () => {
+  const { run, own, told } = stand(1);
+  run(50);
+  own();
+  assert.equal(run(900), 0);
+  assert.equal(run(200), 1);
+  assert.equal(told().times, 2);
 });

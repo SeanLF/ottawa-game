@@ -1,5 +1,6 @@
-import { statSync } from "node:fs";
-import { BufferAttribute, BufferGeometry, SphereGeometry, TorusGeometry } from "three";
+import { existsSync, statSync } from "node:fs";
+import { BufferAttribute, BufferGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { writer } from "../../glb.mjs";
 import { builder, DARK, KIND, p3, RUBBER, STEEL } from "./shapes.mjs";
 import { io } from "./source.mjs";
@@ -29,7 +30,38 @@ const pramWheel = (b, x, r, z, part) => {
   for (let k = 0; k < 5; k += 1) { const a = k / 5 * Math.PI * 2; b.tube([p3(x, r, z), p3(x, r + Math.cos(a) * (r - 0.03), z + Math.sin(a) * (r - 0.03))], 0.008, STEEL, { ...o, sides: 4 }); }
 };
 export const PRAM = { handle: [1.0, 0], rear: [0.15, 0.3], front: [0.11, 0.98] };
+/** A strap in its own measures, bent around each body by the shader of the props: metres beside its middle line, the way along it, metres above the cloth. */
+const strap = (b, [t0, t1], [wide0, wide1], thick, side, many) => {
+  const at = [], up = [], edge = (t) => { const w = wide0 + (wide1 - wide0) * ((t - t0) / (t1 - t0)); return [[-w, t, -0.004], [-w, t, thick], [w, t, thick], [w, t, -0.004]]; }, WAYS = [[-1, 0, 0], [0, 0, 1], [1, 0, 0]];
+  for (let k = 0; k < many; k += 1) { const [a, c] = [k, k + 1].map((q) => edge(t0 + (t1 - t0) * q / many)); WAYS.forEach((n, q) => { const four = [a[q], c[q], c[q + 1], a[q + 1]], order = side > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]; for (const o of order) { at.push(...four[o]); up.push(...n); } }); }
+  return new BufferGeometry().setAttribute("position", new BufferAttribute(new Float32Array(at), 3)).setAttribute("normal", new BufferAttribute(new Float32Array(up), 3));
+};
 const BUILD = {
+  pack: (b) => {
+    const part = 3, soft = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, b.fine ? 3 : 1, r), put = (g, colour, x, y, z, o = {}) => b.add(g, colour, { part, m: b.at(x, y, z, o.rx ?? 0), kind: o.kind ?? KIND.plain });
+    put(soft(0.29, 0.43, 0.13, 0.05), "#ffffff", 0, -0.215, -0.062, PAINT);
+    put(soft(0.225, 0.2, 0.05, 0.022), "#e4e4e4", 0, -0.3, -0.137, PAINT);
+    put(soft(0.27, 0.05, 0.12, 0.022), "#8c8c8c", 0, -0.413, -0.062, PAINT);
+    if (!b.fine) return void [1, -1].forEach((side) => { b.add(strap(b, [0, 1], [0.03, 0.022], 0.012, side, 7), "#5a5a5a", { ...PAINT, part: side > 0 ? 4 : 5 }); });
+    put(soft(0.236, 0.007, 0.054, 0.003), DARK, 0, -0.207, -0.136);
+    b.tube(Array.from({ length: 13 }, (_, k) => { const a = k / 12 * Math.PI; return p3(Math.cos(a) * 0.132, -0.16 + Math.sin(a) ** 0.6 * 0.138, -0.104 + Math.sin(a) * 0.004); }), 0.0035, DARK, { part });
+    b.tube([p3(-0.03, -0.012, -0.03), p3(-0.024, 0.022, -0.03), p3(0.024, 0.022, -0.03), p3(0.03, -0.012, -0.03)], 0.006, DARK, { part });
+    for (const side of [1, -1]) {
+      put(soft(0.02, 0.15, 0.085, 0.009), "#707070", side * 0.147, -0.33, -0.06, PAINT);
+      b.add(strap(b, [0, 1], [0.031, 0.024], 0.013, side, 26), "#5a5a5a", { ...PAINT, part: side > 0 ? 4 : 5 });
+      b.add(strap(b, [1, 2], [0.011, 0.011], 0.005, side, 12), DARK, { part: side > 0 ? 4 : 5 });
+    }
+  },
+  cup: (b) => {
+    const n = b.fine ? 20 : 8;
+    b.add(new CylinderGeometry(0.041, 0.031, 0.105, n, 1), "#ffffff", { ...PAINT, m: b.at(0, 0.012, 0.012) });
+    b.add(new CylinderGeometry(0.0395, 0.035, 0.046, n, 1, true), "#8a6a48", { m: b.at(0, 0.008, 0.012, 0, 0, 0, [1.03, 1, 1.03]) });
+    b.add(new CylinderGeometry(0.039, 0.0435, 0.012, n, 1), "#1d1e20", { m: b.at(0, 0.07, 0.012) });
+  },
+  phone: (b) => {
+    b.add(new RoundedBoxGeometry(0.073, 0.15, 0.009, b.fine ? 2 : 1, 0.004), "#ffffff", { ...PAINT, m: b.at(0, 0.045, 0.02, 0.6) });
+    b.box(0.066, 0.14, 0.001, "#9fb4c9", 0, 0.0477, 0.0159, { rx: 0.6 });
+  },
   umbrella: (b) => {
     b.tube([p3(0, -0.02, 0), p3(0, 0.96, 0)], 0.006, STEEL, { sides: 6 });
     b.tube([p3(0, 0.05, 0), p3(0, -0.05, 0), p3(0, -0.12, 0), p3(0, -0.155, 0.028), p3(0, -0.12, 0.056)], 0.0125, DARK, {});
@@ -74,6 +106,7 @@ const BUILD = {
 };
 for (const [id, make] of Object.entries(BUILD)) for (const level of ["near", "far"]) {
   const b = builder(level === "near"), { h } = b, path = `${to}/folk/prop-${id}-${level}.glb`;
+  if (existsSync(path)) { console.log(path, "is there already and the page may read it"); continue; }
   make(b);
   const tris = await write(path, new Float32Array(h.at), new Float32Array(h.up), { COLOR_0: ["VEC4", 4, Uint8Array, new Uint8Array(h.tone), true], _PART: ["SCALAR", 1, Uint8Array, new Uint8Array(h.part), false] }, new Uint32Array(h.index));
   console.log(id, level, tris, "tris", (statSync(path).size / 1e3).toFixed(0), "KB");

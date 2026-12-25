@@ -6,18 +6,20 @@ import { beat, manned, POSTS, table } from "./posts.ts";
 const NOON = { month: 7, hour: 13, dream: false }, at = (place: string, now = NOON) => POSTS.filter((p) => p.key.startsWith(place) && manned(p, now));
 test("the Hill is heavily guarded today, and by two on foot in Solarpunk", () => {
   assert.ok(at("Parliament Hill").filter((p) => p.kind !== "car").length >= 11);
-  assert.equal(at("Parliament Hill").filter((p) => p.kind === "car").length, 2);
+  assert.equal(at("Parliament Hill").filter((p) => p.kind === "car").length, 3);
   assert.deepEqual(at("Parliament Hill", { ...NOON, dream: true }).map((p) => p.dress), ["serge", "serge"]);
   assert.equal(POSTS.filter((p) => p.dream && !p.key.startsWith("Parliament Hill")).length, 0);
 });
-test("the sentries stand at the Tomb from April to October by day, the officer always", () => {
+test("the sentries stand at the Tomb from April to October by day, in scarlet from June to August, the officer always", () => {
   const sentries = (month: number, hour: number) => at("National War Memorial", { month, hour, dream: false }).map((p) => p.dress).sort();
-  assert.deepEqual(sentries(7, 13), ["patrol", "sentry", "sentry"]);
+  for (const month of [6, 7, 8]) assert.deepEqual(sentries(month, 13), ["patrol", "scarlet", "scarlet"]);
+  for (const month of [4, 5, 9, 10]) assert.deepEqual(sentries(month, 13), ["green", "green", "patrol"]);
   for (const [month, hour] of [[1, 13], [3, 13], [12, 13], [7, 20], [7, 7]]) assert.deepEqual(sentries(month, hour), ["patrol"]);
 });
 test("every dress exists for its bodies, and the sentries have bodies of their own", () => {
   const suits = wardrobe.suits as Record<string, { bodies: string[] }>, used = (sentry: boolean) => Object.values(table.dress).filter((d) => !!d.sentry === sentry).flatMap((d) => d.bodies.map((b) => `${b}-${d.suit}`));
-  for (const p of POSTS) if (p.kind !== "car") assert.ok(table.dress[p.dress], p.dress);
+  for (const p of POSTS) assert.ok(p.kind === "car" ? table.cars[p.dress] : table.dress[p.dress], p.dress);
+  assert.equal(new Set(Object.values(table.cars).map((c) => c.paint)).size, Object.keys(table.cars).length, "a livery is told by its paint");
   for (const { bodies, suit } of Object.values(table.dress)) for (const b of bodies) assert.ok(suits[suit].bodies.includes(b), `${b} ${suit}`);
   assert.equal(used(true).filter((id) => used(false).includes(id)).length, 0);
 });

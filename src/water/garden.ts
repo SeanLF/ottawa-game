@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { guests, plotOf, type Spot as Plant } from "../green/shrubs";
 import { hash } from "../green/common";
+import type { Seat } from "../seats/places.ts";
 import { clumps } from "./clumps.ts";
 import rules from "./garden.json" with { type: "json" };
 import { LAMP, OAK, PAD, PETAL, ROCK } from "./kinds.ts";
@@ -9,6 +10,7 @@ import shoreRules from "./shore.json" with { type: "json" };
 import { bankAt, benches, type Run, spotOn, taperOf } from "./shore.ts";
 import { beam, DREAM, face, type Heap, type Spot, WARM_DREAM } from "./sweep.ts";
 
+const BESIDE = 0.62;
 export interface Place { does: "sit" | "swim" | "moor"; x: number; y: number; z: number; face: number }
 const pick = <T,>(mix: [T, number, number, number][], at: number) => { let left = at * mix.reduce((a, m) => a + m[3], 0); return mix.find((m) => (left -= m[3]) <= 0) ?? mix[0]; };
 const reeds = (run: Run): Plant[] => {
@@ -69,6 +71,8 @@ export const plant = (group: THREE.Group, h: Heap, runs: Run[]) => {
   guests.add(plot);
   group.addEventListener("removed", () => { guests.delete(plot); });
 };
+/** Everywhere on the steps of the canal where one can sit, with the feet on the step below. */
+export const benched = (runs: Run[]): Seat[] => runs.flatMap(({ kind, nodes }) => (kind !== "steps" || nodes.length < 2 ? [] : benches(nodes).flatMap(({ off, foot, a, b }) => Array.from({ length: Math.floor((b - a - 0.5) / BESIDE) + 1 }, (_, k): Seat => { const [x, y, n] = spotOn(nodes, a + 0.3 + k * BESIDE, off - 0.04); return { x, y, z: n.top + foot + shoreRules.steps.sit, high: shoreRules.steps.sit, face: Math.atan2(-n.oy, -n.ox) }; }))));
 export const places = (runs: Run[]): Place[] => runs.flatMap(({ kind, nodes }) => {
   if (nodes.length < 2 || (kind !== "steps" && kind !== "deck")) return [];
   const from = nodes[0].s, to = nodes[nodes.length - 1].s, out: Place[] = [];

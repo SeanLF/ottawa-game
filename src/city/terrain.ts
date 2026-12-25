@@ -10,10 +10,10 @@ import type { Block } from "./block";
 import { sourced } from "./sourced";
 
 export type Terrain = ReturnType<typeof terrain>;
-export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null; house: (x: number, y: number) => number }
+export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null; /** The height of still water the blocks know nothing of. */ pond: (x: number, y: number) => number | null; house: (x: number, y: number) => number }
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const waits = (x: number, y: number) => sourced(Math.floor(x / CELL), Math.floor(y / CELL)), at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
-  const height = (x: number, y: number): number | null => {
+  const ground = (x: number, y: number): number | null => {
     const t = at(x, y), step = stairAt(x, y) ?? rampAt(x, y);
     if (step !== null) return step;
     if (!t) return waits(x, y) ? null : put.far(x, y);
@@ -21,6 +21,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     if (t.levels) { const z = t.levels[Math.round(v) * t.n + Math.round(u)]; if (!Number.isNaN(z)) return z; }
     return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + t.n] * (1 - p) + G[o + t.n + 1] * p) * q;
   };
+  const height = (x: number, y: number): number | null => { const z = ground(x, y), pond = z === null ? null : put.pond(x, y); return pond === null ? z : Math.max(z ?? pond, pond); };
   const cell = (t: Block, x: number, y: number) => Math.floor(y - t.j * CELL) * CELL + Math.floor(x - t.i * CELL);
   const solid = (x: number, y: number): boolean => {
     const t = at(x, y);

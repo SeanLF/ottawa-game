@@ -6,6 +6,7 @@ import { uLit, uShut } from "../season";
 import { versionOf } from "../versions";
 import { world } from "../world";
 import { crowd, HOMES, type Mix, wheels } from "./busy";
+import { onCampus, pull, students } from "./campus";
 import { about, type Date3, type Day, ordinary, schoolbus } from "./date";
 import { type Door, doorsOf, lingers } from "./doors";
 import type { Grid } from "./shape";
@@ -14,6 +15,8 @@ import { lit, margins } from "./shut";
 export type Who = "people" | "cars" | "bikes";
 const NEAR = [0.25, 0.5, 0.25], parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "numeric", day: "numeric" });
 let grid: { cell: number; at: Map<string, readonly number[]> } | null = null, schools: Grid["schools"] = [], stamp = "", today: Day = about({ year: 2026, month: 1, day: 13 }), seen: { month: number; now: boolean } | null = null;
+/** How much the universities draw just now. */
+let drawn = 0;
 const mixes = new Map<string, Mix>(), known = new Map<string, number>();
 const real = (at: Date): Date3 => { const get = Object.fromEntries(parts.formatToParts(at).map((p) => [p.type, Number(p.value)])); return { year: get.year, month: get.month, day: get.day }; };
 /** Which date the city lives in: today when it follows the clock or shows this month, `?day=2026-12-25` when asked, else an ordinary Wednesday of the chosen month. */
@@ -35,15 +38,15 @@ const mixAt = (i: number, j: number): Mix => {
   return mix;
 };
 const refresh = (): void => {
-  const { hour, style } = world.get(), own = versionOf(style), d = day(), now = `${style} ${d.year} ${d.month} ${d.day} ${Math.round(hour * 6)}`;
+  const { hour, style } = world.get(), own = versionOf(style), d = day(), now = `${style} ${d.year} ${d.month} ${d.day} ${Math.floor(hour * 12)} ${grid !== null}`;
   if (now === stamp) return;
   stamp = now;
   known.clear();
+  drawn = pull(d, hour);
   uShut.value.set(own?.open ? margins(d, hour).map(() => 12) : margins(d, hour));
   uLit.value.set(own?.lit ?? lit(d, hour));
 };
-/** How much is going on here just now, 0 to 1: 1 is the best hour of an ordinary working day at this very place, with the season in it. It takes the place of flow() for people, cars and bikes and never asks for more than their limits. */
-export const much = (who: Who, x: number, y: number): number => {
+const usual = (who: Who, x: number, y: number): number => {
   refresh();
   const cell = grid?.cell ?? 64, i = Math.floor(x / cell), j = Math.floor(y / cell), key = `${who}${i},${j}`, had = known.get(key);
   if (had !== undefined) return had;
@@ -51,6 +54,13 @@ export const much = (who: Who, x: number, y: number): number => {
   known.set(key, out);
   return out;
 };
+const campus = (who: Who, x: number, y: number): number => (drawn && who !== "cars" && onCampus(x, y) ? drawn * flows.seasons[who][climate(world.get().month).season] : 0);
+/** How much is going on here just now, 0 to 1: 1 is the best hour of an ordinary working day at this very place, with the season in it. It takes the place of flow() for people, cars and bikes and never asks for more than their limits. */
+export const much = (who: Who, x: number, y: number): number => Math.min(1, Math.max(usual(who, x, y), campus(who, x, y)));
+/** The same for people on foot, without the limit: on a campus between two lectures more than 1. */
+export const throng = (x: number, y: number): number => Math.max(usual("people", x, y), campus("people", x, y));
+/** Which kind of people the next party at this spot is, by the name in habits.json; nothing means anybody. */
+export const crew = (x: number, y: number, chance: () => number): string | undefined => (onCampus(x, y) && chance() < students(day(), world.get().hour) ? "students" : undefined);
 /** Places before open bars and restaurants, asked once for every group of people that comes: null means they go anywhere. `stand` tells which share of the people within so many metres stands already; it is held at `HALF` times the pull of the hour, because those who stand stay while those who walk leave, and a mere chance would turn the whole crowd into standing people. Well liked houses and nearer doors come first; `fit` says where a group can appear without being seen to. */
 export const lure = (tiles: () => Iterable<{ signs?: Sign[] }>, chill: () => number) => {
   const known = new WeakMap<Sign[], Door[]>(), HALF = 0.6, FAR = 95;
@@ -71,7 +81,7 @@ export const lure = (tiles: () => Iterable<{ signs?: Sign[] }>, chill: () => num
 };
 /** The weight of school buses among the cars at this moment. */
 export const buses = (): number => schoolbus(day(), world.get().hour);
-/** Changes whenever `much` may answer differently: every ten minutes of the city's clock and with the date. */
+/** Changes whenever `much` may answer differently: every five minutes of the city's clock and with the date. */
 export const tick = (): string => { refresh(); return stamp; };
 export const schoolsNear = (x: number, y: number, reach: number): Grid["schools"] => schools.filter((s) => Math.hypot(s[1] - x, s[2] - y) < reach);
 export const days = async (): Promise<{ much: typeof much; day: typeof day; schoolsNear: typeof schoolsNear }> => {

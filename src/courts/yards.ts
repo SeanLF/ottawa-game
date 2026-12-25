@@ -1,4 +1,4 @@
-import type { Line } from "../furniture/fences.ts";
+import { type Line, without } from "../furniture/fences.ts";
 import { type Frame, loopOf, world } from "../rinks/turn.ts";
 import table from "./places.json" with { type: "json" };
 import rules from "./courts.json" with { type: "json" };
@@ -26,20 +26,11 @@ const inside = (ring: Point[], x: number, y: number): number => {
 };
 /** The parts of a fence that do not run along a court or across it. The court has its own, high one. */
 export const beside = (line: Line, i: number, j: number, rings: Point[][] = yards.map((y) => y.ring)): Line[] => {
-  const [shape, tall, seed] = line, at: Point[] = [], out: Line[] = [];
+  const at: Point[] = [];
   for (let k = 3, x = i * CELL, y = j * CELL; k + 1 < line.length; k += 2) { x += line[k]; y += line[k + 1]; at.push([x, y]); }
   const near = rings.filter((ring) => at.some(([x, y]) => Math.hypot(ring[0][0] - x / 100, ring[0][1] - y / 100) < 160));
   if (!near.length) return [line];
-  let now: Point[] = [];
-  const end = () => { if (now.length > 1) out.push([shape, tall, seed, ...now.flatMap(([x, y], k) => (k ? [x - now[k - 1][0], y - now[k - 1][1]] : [x - i * CELL, y - j * CELL]))]); now = []; };
-  for (let k = 1; k < at.length; k += 1) {
-    const [a, b] = [at[k - 1], at[k]], gone = near.some((ring) => [0.1, 0.5, 0.9].every((t) => inside(ring, (a[0] + (b[0] - a[0]) * t) / 100, (a[1] + (b[1] - a[1]) * t) / 100) < ALONG));
-    if (gone) { end(); continue; }
-    if (!now.length) now.push(a);
-    now.push(b);
-  }
-  end();
-  return out;
+  return without(line, i, j, (x, y) => near.some((ring) => inside(ring, x, y) < ALONG));
 };
 export const fenced = (key: string, had: Line[], names: readonly string[]): Line[] => {
   const [i, j] = key.split(",").map(Number), mesh = names.indexOf(MESH);

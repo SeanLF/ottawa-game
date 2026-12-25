@@ -6,7 +6,7 @@ export const wanted = (g: Gait, speed: number, high: boolean): Name => {
   if (high || speed < (g.now === "walk" || g.now === "run" ? 0.25 : 0.45)) return g.idle > IDLE ? "look" : "stand";
   return speed > (g.now === "run" ? 2.5 : 3) ? "run" : "walk";
 };
-export const pace = (g: Gait, acts: Record<Name, readonly number[]>, speed: number, high: boolean, dt: number): void => {
+export const pace = (g: Gait, acts: Record<Name, readonly number[]>, speed: number, high: boolean, dt: number, back = false): void => {
   g.idle = high || speed > 0.3 ? 0 : g.idle + dt;
   if (g.idle > IDLE + acts.look[1] / acts.look[2]) g.idle = 0;
   const next = wanted(g, speed, high);
@@ -17,5 +17,5 @@ export const pace = (g: Gait, acts: Record<Name, readonly number[]>, speed: numb
     g.mix = 1;
   }
   g.mix = Math.max(0, g.mix - dt / FADE);
-  for (const name of new Set([g.now, g.old])) { const [, count, fps, own] = acts[name]; g.at[name] = (g.at[name] + dt * fps * (own ? Math.min(2.1, speed / own) : 1)) % count; }
+  for (const name of new Set([g.now, g.old])) { const [, count, fps, own] = acts[name]; const far = (dt * fps * (own ? Math.min(2.1, speed / own) : 1)) % count; g.at[name] = (g.at[name] + (back && own ? count - far : far)) % count; }
 };

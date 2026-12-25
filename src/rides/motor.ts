@@ -4,12 +4,14 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { uni } from "../core";
 import { lever } from "../crawler.ts";
 import { pitch, start, steer, sway, travel } from "../people/motion";
+import { worn } from "../player/taken.ts";
 import type { Drawer } from "../player/cycle";
 import type { Wheels } from "../player/move.ts";
+import { dressed } from "../taking/livery.ts";
 import { garage, packed, type Vehicle } from "../wheels";
 import { nodded } from "./knock.ts";
 
-const LISTS = ["index", "school-1", "machines-4"], SMOOTH = 8, SLOW = 0.2, BRAKES = -0.9;
+const LISTS = ["index", "school-1", "police-1", "machines-4"], SMOOTH = 8, SLOW = 0.2, BRAKES = -0.9;
 /** The makes of the street, each from the list it stands in. */
 let makes: Promise<Vehicle[]> | null = null;
 const listed = (): Promise<Vehicle[]> => (makes ??= Promise.all(LISTS.map(async (name) => { const r = await fetch(`/models/rides/${name}.json?3`); if (!r.ok) throw new Error(`${name}.json ${r.status}`); return r.json() as Promise<Vehicle[]>; })).then((all) => all.flat()));
@@ -17,14 +19,15 @@ const listed = (): Promise<Vehicle[]> => (makes ??= Promise.all(LISTS.map(async 
 export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knock }: Wheels): Promise<Drawer> => {
   const make = (await listed()).find((v) => v.id === model);
   if (!make) throw new Error(`no ${model}`);
-  const plough = make.lamps !== undefined && make.lamps.length > 0, { cars, shade, shapeAt, shadeAt } = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [make], 1, plough), base = make.base ?? (make.front - make.rear) * 0.6, reach = [make.front * 0.62, make.rear * 0.62];
+  dressed(paint);
+  const plough = make.lamps !== undefined && make.lamps.length > 0, { cars, shade, shapeAt, shadeAt, harm } = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [make], 1, plough), base = make.base ?? (make.front - make.rear) * 0.6, reach = [make.front * 0.62, make.rear * 0.62];
   const place = new THREE.Matrix4(), tilt = new THREE.Matrix4(), turn = new THREE.Quaternion(), dive = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(1, 0, 0), tone = new THREE.Vector4(), colour = new THREE.Color();
   let shown = false, pull = 0, v = 0, slope = 0, roll = 0, move = start(0, 0);
   cars.setGeometryIdAt(0, shapeAt[0]);
   shade.setGeometryIdAt(0, shadeAt[1]);
   cars.visible = shade.visible = false;
   return (dt, p) => {
-    if ((p !== null) !== shown) { shown = p !== null; cars.setVisibleAt(0, shown); shade.setVisibleAt(0, shown); cars.visible = shade.visible = shown; if (p) { move = start(p.face, 0); v = pull = 0; } }
+    if ((p !== null) !== shown) { shown = p !== null; cars.setVisibleAt(0, shown); shade.setVisibleAt(0, shown); cars.visible = shade.visible = shown; if (p) { move = start(p.face, 0); v = pull = 0; } else harm.clean(0); }
     if (!p) return;
     const c = Math.cos(p.face), s = Math.sin(p.face), [front, rear] = reach.map((d) => p.under(p.x + c * d, p.y + s * d)), rise = THREE.MathUtils.clamp((front - rear) / (reach[0] - reach[1]), -0.35, 0.35), k = dt ? 1 - Math.exp(-SMOOTH * dt) : 0;
     if (dt) { pull += ((p.ahead - v) / dt - pull) * k; v = p.ahead; slope += (rise - slope) * k; roll += v * dt; move = travel(move, p.face, Math.max(0, v), pull, dt); }
@@ -33,6 +36,6 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
     cars.setMatrixAt(0, place);
     shade.setMatrixAt(0, place);
     shade.visible = uni.uNight.value < 0.8;
-    cars.setColorAt(0, tone.set(packed(colour.set(p.paint ?? paint)), roll, steer(move, base), plough ? lever(stops, 1) : stops ? 1 : 0) as unknown as THREE.Color);
+    cars.setColorAt(0, tone.set(harm.stain(0, 0, packed(colour.set(p.paint ?? paint)), worn.harm, place), roll, steer(move, base), plough ? lever(stops, 1) : stops ? 1 : 0) as unknown as THREE.Color);
   };
 };

@@ -53,7 +53,7 @@ export const around = <T>(tiles: Map<string, T>, cell: number, x: number, y: num
   return out;
 };
 
-export interface Post { x: number; y: number; r: number; skirt?: number; /** The nearest spot of a fence, and not a thing that stands alone. */ fence?: boolean }
+export interface Post { x: number; y: number; r: number; /** Not as high as his head when he sits, such as a bench: the camera looks over it. */ low?: boolean; skirt?: number; /** The nearest spot of a fence, and not a thing that stands alone. */ fence?: boolean }
 export const offPosts = (posts: Iterable<Post>, x: number, y: number, me = 0.32): [number, number] => {
   for (const p of posts) {
     const dx = x - p.x, dy = y - p.y, far = Math.hypot(dx, dy), room = p.r + me;
