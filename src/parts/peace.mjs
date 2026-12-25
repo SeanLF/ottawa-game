@@ -4,6 +4,7 @@
  */
 import { letters } from "./extras.mjs";
 import { frameOf, pen } from "./classic.mjs";
+import { standing } from "./standing.mjs";
 import { statue } from "./statues.mjs";
 import { word } from "./word.mjs";
 
@@ -14,24 +15,15 @@ const along = ([a, b], [c, d], half) => { const l = Math.hypot(c - a, d - b), n 
 export const WALLS = { north: along(EAST, [-3, 901.45], 0.55), south: along(SOUTH, [-2.4, 899.9], 0.5), words: along([5.5, 902.7], [10.8, 899.6], 0.5), stairs: along([15.1, 899.5], [32.7, 899.5], 0.45), low: along([10.5, 894.1], [34.9, 886.6], 0.45) };
 export const peace = (s, x, y, detail) => {
   const d = pen(s, frameOf(0, [0, 0]));
-  /** A wall along a line whose top follows steps [metres from the start, height]; where open is given its foot hangs in the air up to that length. */
-  const wall = (from, to, half, tops, { open, foot = true, tone = STONE } = {}) => {
-    const l = Math.hypot(to[0] - from[0], to[1] - from[1]), w = [(to[0] - from[0]) / l, (to[1] - from[1]) / l], n = [w[1], -w[0]], at = (u, e, z) => [from[0] + w[0] * u + n[0] * half * e, from[1] + w[1] * u + n[1] * half * e, z], low = (u) => (open && u < open[0] ? open[1] : -2);
-    const cuts = [...new Set([...tops.map((t) => t[0]), ...(open ? [open[0]] : [])])].sort((a, b) => a - b), high = (u) => { const k = Math.max(1, tops.findIndex((t) => t[0] >= u)), [a, b] = [tops[k - 1], tops[k]]; return a[1] + ((b[1] - a[1]) * (u - a[0])) / (b[0] - a[0]); };
-    for (let k = 1; k < cuts.length; k += 1) {
-      const [a, b] = [cuts[k - 1], cuts[k]], z = low((a + b) / 2);
-      for (const e of [-1, 1]) d.face([at(a, e, z), at(b, e, z), at(b, e, high(b)), at(a, e, high(a))], [n[0] * e, n[1] * e, 0], "masonry:3", tone, [[a, z, l, 1], [b, z, l, 1], [b, high(b), l, 1], [a, high(a), l, 1]]);
-      d.face([at(a, -1, high(a)), at(b, -1, high(b)), at(b, 1, high(b)), at(a, 1, high(a))], [0, 0, 1], "masonry:3", tone, [[a, 0, 9, 1], [b, 0, 9, 1], [b, half * 2, 9, 1], [a, half * 2, 9, 1]]);
-      if (z > -2) d.face([at(a, -1, z), at(b, -1, z), at(b, 1, z), at(a, 1, z)], [0, 0, -1], "masonry:3", tone);
-    }
-    if (open) d.face([at(open[0], -1, -2), at(open[0], 1, -2), at(open[0], 1, open[1]), at(open[0], -1, open[1])], [-w[0], -w[1], 0], "masonry:3", tone);
-    for (const [u, e] of [[0, -1], [l, 1]]) d.face([at(u, -1, low(u)), at(u, 1, low(u)), at(u, 1, high(u)), at(u, -1, high(u))], [w[0] * e, w[1] * e, 0], "masonry:3", tone, [[0, low(u), half * 2, 1], [half * 2, low(u), half * 2, 1], [half * 2, high(u), half * 2, 1], [0, high(u), half * 2, 1]]);
-    if (detail && foot) for (const e of [-1, 1]) s.bar(at(open?.[0] ?? 0, e, 0.04), at(l, e, 0.04), 0.16, "granite", [0, 0, 1], 0.3, DARK);
-    return { at, l, n };
+  /** A wall of pale stone on a dark foot. */
+  const wall = (from, to, half, tops, open = undefined) => {
+    const w = standing(d, from, to, half, tops, { open, tone: STONE });
+    if (detail) for (const e of [-1, 1]) s.bar(w.at(open?.[0] ?? 0, e, 0.04), w.at(w.l, e, 0.04), 0.16, "granite", [0, 0, 1], 0.3, DARK);
+    return w;
   };
   const long = Math.hypot(EAST[0] - APEX[0], EAST[1] - APEX[1]);
-  const north = wall(APEX, EAST, 0.55, [[0, 4.1], [3.1, 4.1], [6.3, 2.5], [long, 2.5]], { open: [4.6, 1.65] });
-  const south = wall(APEX, SOUTH, 0.5, [[0, 4.1], [4.1, 4.1], [4.8, 3.65], [6.7, 3.65], [7.3, 3.2], [9.2, 3.2], [10.0, 2.7], [16.95, 2.35]], { open: [5.1, 1.65] });
+  const north = wall(APEX, EAST, 0.55, [[0, 4.1], [3.1, 4.1], [6.3, 2.5], [long, 2.5]], [4.6, 1.65]);
+  const south = wall(APEX, SOUTH, 0.5, [[0, 4.1], [4.1, 4.1], [4.8, 3.65], [6.7, 3.65], [7.3, 3.2], [9.2, 3.2], [10.0, 2.7], [16.95, 2.35]], [5.1, 1.65]);
   const words = wall([5.5, 902.7], [10.8, 899.6], 0.5, [[0, 2.35], [2.6, 2.45], [6.14, 2.4]]);
   wall([15.1, 899.5], [32.7, 899.5], 0.45, [[0, 1.8], [17.6, 1.8]]); wall([10.5, 894.1], [34.9, 886.6], 0.45, [[0, 2.35], [25.5, 2.2]]);
   const feet = (wallOf, u, z) => wallOf.at(u, 0, z), soldier = (name, place, face, held) => statue(s, name, place, face, TALL, "bronze", BRONZE, detail, detail ? held : undefined);
