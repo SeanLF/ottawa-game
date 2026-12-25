@@ -1,7 +1,7 @@
 import json,re,base64,functools,sys,numpy as np,shapely
 from land import HERE,CELL,local,world
 import under
-RULES=json.loads((HERE/"through.json").read_text()); FILE=HERE/"cache/through2.json"; ROADS={"service","residential","tertiary","unclassified","secondary","living_street"}
+RULES=json.loads((HERE/"through.json").read_text()); FILE=HERE/"cache/through3.json"; ROADS={"service","residential","tertiary","unclassified","secondary","living_street"}
 def feet(v):
     """A mapped height in metres; feet and inches are written 9'6"."""
     if m:=re.fullmatch(r"\s*(\d+)'\s*(?:(\d+)\"?)?\s*",str(v)): return int(m[1])*.3048+int(m[2] or 0)*.0254
@@ -61,7 +61,7 @@ def ways():
         if x["type"]=="way" and len(x.get("geometry",[]))>1 and (passing(x.get("tags",{})) or plain(x.get("tags",{}))): out.append((x["id"],x["tags"],shapely.LineString(np.array(local([[g["lon"],g["lat"]] for g in x["geometry"]])))))
     return out
 @functools.lru_cache(64)
-def block(i,j): d=json.loads((HERE/f"cache/t33_{i}_{j}.json").read_bytes()); return d["own"],np.frombuffer(base64.b64decode(d["walls"]),"<f4").reshape(-1,8)
+def block(i,j): d=json.loads((HERE/f"cache/t34_{i}_{j}.json").read_bytes()); return d["own"],np.frombuffer(base64.b64decode(d["walls"]),"<f4").reshape(-1,8)
 def tops(own,p):
     """Heights of the lowest and the highest roof of a house, as its block draws it."""
     o,w=block(int(p.centroid.x//CELL),int(p.centroid.y//CELL)); r=w[w[:,7]==o.index(own)]; z=r[:,5]+r[:,6]; return float(z[r[:,4]==0].min()),float(z.max())

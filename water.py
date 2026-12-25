@@ -4,7 +4,7 @@ from land import *
 from bridges import sample,feet as cover
 from shapes import fill
 from scipy.ndimage import binary_propagation,distance_transform_edt,gaussian_filter1d,label,median_filter
-REACH=2500; RULES=json.loads((HERE/"water.json").read_text()); FILE="cache/water14.json"; LOCK,CANAL,CUT=0,1,2; DRY=2.
+REACH=2500; RULES=json.loads((HERE/"water.json").read_text()); INNER,FILE="cache/water14.json","cache/water15.json"; LOCK,CANAL,CUT=0,1,2; DRY=2.
 def stand(walls,river,full=RULES["full"],same=RULES["same"]):
     z=[w-full for w in walls]
     for k in range(len(z)-2,-1,-1):
@@ -66,10 +66,10 @@ def make():
         first=next(k for k,(q,_) in enumerate(pieces) if q.intersects(shapely.Point(f.at(f.gates[0]-1,0)))); river=pieces[first][1]; z=stand(f.walls,river); f.river=river
         for k,l in enumerate(z): next(p for p in pieces if p[0].contains(shapely.Point(f.at(f.gates[k]+f.gates[1]/2,0))))[1]=round(l,2)
         next(p for p in pieces if p[0].contains(shapely.Point(f.at(f.gates[-1]+5,0))))[1]=round(z[-1],2)
-    d=json.dumps({"pieces":[[shapely.to_wkt(q,rounding_precision=2),l] for q,l in pieces],"weirs":[w[:8] for w in weirs],"lines":shapely.to_wkt(lines,rounding_precision=1)}); k=HERE/f"cache/tmp_water_{os.getpid()}"; k.write_text(d); os.replace(k,HERE/FILE)
+    d=json.dumps({"pieces":[[shapely.to_wkt(q,rounding_precision=2),l] for q,l in pieces],"weirs":[w[:8] for w in weirs],"lines":shapely.to_wkt(lines,rounding_precision=1)}); k=HERE/f"cache/tmp_water_{os.getpid()}"; k.write_text(d); os.replace(k,HERE/INNER)
 @functools.lru_cache(1)
 def water():
-    if not (HERE/FILE).exists(): make()
+    if not (HERE/FILE).exists(): raise SystemExit(f"{FILE} is missing: water.make() writes {INNER}, then node src/water/reach-bake.ts in the page carries it on past the last block")
     d=json.loads((HERE/FILE).read_text()); Q=[shapely.from_wkt(p) for p,_ in d["pieces"]]; V=[v for _,v in d["pieces"]]; flat=[k for k,v in enumerate(V) if isinstance(v,float)]
     for k,v in enumerate(V):
         if v=="near": V[k]=V[min(flat,key=lambda o:Q[o].distance(Q[k]))]
