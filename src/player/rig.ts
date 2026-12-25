@@ -25,7 +25,7 @@ export const rig = (camera: THREE.PerspectiveCamera) => {
     way.set(c * flat, Math.sin(p.tilt), -s * flat);
     if (shot !== p.shot || jumped) {
       if (shot === null) t = 1; else { t = 0; from.copy(camera.position).sub(head); wideFrom = wide; rollFrom = roll; pull = 1; }
-      if (jumped && from.length() > 40) t = 1;
+      if ((jumped && from.length() > 40) || p.shot === "down") t = 1; // whoever holds him down is where the camera would pass
       shot = p.shot;
       jumped = false;
     }
