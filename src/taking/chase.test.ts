@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import motions from "../../player/rides.json" with { type: "json" };
-import { register } from "../register.ts";
-import { apart, aside, type Chase, departs, duty, gait, gripped, missing, patience, post, sees, waitsRound } from "./chase.ts";
+import motions from "../player/rides.json" with { type: "json" };
+import { comes, rules } from "./law.ts";
+import { apart, aside, departs, duty, gait, gripped, missing, patience, post, sees, waitsRound } from "./chase.ts";
 
-const rules = register.wanted.numbers as unknown as Chase, me = { x: 0, y: 0 }, open = () => false;
+const me = { x: 0, y: 0 }, open = () => false;
 test("an officer sees him down the street, but not through a house nor from too far off", () => {
   const house = (x: number, y: number) => x > 10 && x < 14 && Math.abs(y) < 5;
   assert.ok(sees({ x: 30, y: 0 }, me, rules.eyes, open));
@@ -27,8 +27,8 @@ test("an officer on foot is slower than a bike, a galloping horse is faster than
   assert.deepEqual([gait(40, true, rules).act, gait(40, false, rules).act, gait(6, true, rules).act], ["gallop", "trot", "trot"]);
 });
 test("more leaves send more officers, never fewer, and horses only from two leaves on", () => {
-  const comes = register.wanted.comes ?? [], sent = (leaves: number) => { const out = { foot: 0, horse: 0 }; for (let who = missing(comes, leaves, out); who; who = missing(comes, leaves, out)) out[who] += 1; return out; };
-  assert.equal(comes.length, register.wanted.numbers.most);
+  const sent = (leaves: number) => { const out = { foot: 0, horse: 0 }; for (let who = missing(comes, leaves, out); who; who = missing(comes, leaves, out)) out[who] += 1; return out; };
+  assert.equal(comes.length, rules.most);
   assert.deepEqual(sent(1), { foot: 1, horse: 0 });
   const all = [1, 2, 3, 4, 5].map(sent), many = all.map(({ foot, horse }) => foot + horse);
   assert.ok(all[1].horse > 0 && many.every((n, k) => !k || n > many[k - 1]), JSON.stringify(all));

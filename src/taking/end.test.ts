@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dims, type End, ended, release, says } from "./end.ts";
+import { dims, type End, ended, outlook, release, says } from "./end.ts";
 
 const run = (from: End, steps: { t: number; held?: number | null; fell?: boolean }[]) => steps.reduce<End>((was, { t, held = null, fell = false }) => ended(was, { t, held, grips: 0.35, fell }), from);
 test("a short touch does not catch him, a hand that stays does, and then he is set free by itself", () => {
@@ -30,6 +30,13 @@ test("while they are after him a line always says how to get away or that it wor
 });
 test("he is set free some streets away, at the nearest open spot", () => {
   const at = [{ x: 30, y: 0 }, { x: 170, y: 0 }, { x: 0, y: 150 }, { x: 0, y: 145 }];
-  assert.equal(release(at, { x: 0, y: 0 }, 140, (_, y) => y !== 145), at[2]);
-  assert.equal(release(at.slice(0, 1), { x: 0, y: 0 }, 140, () => true), null);
+  assert.equal(release(at, { x: 0, y: 0 }, 140, (p) => (p.y === 145 ? null : p)), at[2]);
+  assert.equal(release(at.slice(0, 1), { x: 0, y: 0 }, 140, (p) => p), null);
+});
+test("set free, he never looks at a wall: the street is open before him, along the way people walk", () => {
+  const street = (_: number, y: number) => Math.abs(y) < 5, wall = (x: number, y: number) => street(x, y) && x < 6, there = outlook({ x: 0, y: 3, face: 0 }, wall);
+  assert.equal(outlook({ x: 0, y: 3, face: 0 }, street)?.face, 0);
+  assert.equal(there?.face, Math.PI);
+  assert.ok(there && Math.abs(there.y) < 4);
+  assert.equal(outlook({ x: 0, y: 0, face: Math.PI / 2 }, street), null);
 });

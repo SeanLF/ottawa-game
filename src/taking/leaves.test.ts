@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { register } from "../register.ts";
+import { gives, rules as limits } from "./law.ts";
 import { ahead, CLEAN, did, fades, type Law, pass, reason, tally, witnessed } from "./leaves.ts";
 
-const { numbers, gives = {} } = register.wanted, limits = { most: numbers.most, falls: numbers.falls, tells: numbers.tells };
 const wait = (law: Law, from: number, to: number, seen: (t: number) => boolean): Law => { for (let t = from; t <= to; t += 0.1) law = pass(law, seen(t), t, limits); return law; };
 test("a ride taken in front of somebody gives a leaf, one that nobody saw gives none", () => {
   assert.equal(did(CLEAN, gives.ride, true, 5, limits, "bike").leaves, 1);
@@ -14,7 +13,6 @@ test("there are never more than five leaves, whatever he does", () => {
   for (let k = 0; k < 40; k += 1) { law = did(law, Object.values(gives)[k % Object.keys(gives).length], true, k, limits); assert.ok(law.leaves >= 1 && law.leaves <= 5); }
   assert.equal(law.leaves, 5);
 });
-test("a shot at somebody is worth more than a ride", () => assert.ok(gives.shot.leaves > gives.ride.leaves));
 test("the reason stands there for two seconds and names what he took", () => {
   const law = did(CLEAN, gives.ride, true, 5, limits, "bike");
   assert.equal(reason(law, 6.9, limits), "Took a bike");
@@ -46,4 +44,4 @@ test("the same person twice is one person; three of them in time are enough", ()
   assert.ok(tally(now, ["c"], 5, rule).full);
   assert.ok(!tally(now, ["c"], 30, rule).full);
 });
-test("a bang alone is a leaf, a hit is worth more than a bang and a ride", () => assert.ok(gives.bang.leaves >= 1 && gives.shot.leaves > gives.bang.leaves));
+test("a Mountie's horse is worth more than anybody else's ride", () => assert.ok(gives.horse.leaves > gives.ride.leaves));

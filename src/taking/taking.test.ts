@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import motions from "../../player/rides.json" with { type: "json" };
-import street from "../../traffic.json" with { type: "json" };
-import { landing, meant, rides, upset } from "./taking.ts";
+import motions from "../player/rides.json" with { type: "json" };
+import street from "../traffic.json" with { type: "json" };
+import { headway, landing, meant, rides, upset } from "./taking.ts";
 
 const me = { x: 0, y: 0, look: 0 };
 test("he is offered the ride he looks at, not one behind him or out of reach", () => {
@@ -29,4 +29,10 @@ test("the rider lands beside the bike on his side, and never in a wall", () => {
 });
 test("every bike of the street can be ridden", () => {
   for (const model of Object.keys(street.bikes.kinds)) assert.ok(rides.takes[model] && rides.takes[model].ride in motions, model);
+});
+test("a bike that stands with its nose to a shop window is turned to the open street", () => {
+  const shop = (x: number) => x < 2.5;
+  assert.equal(headway({ x: 0, y: 0, face: 0 }, () => true), 0);
+  assert.equal(headway({ x: 0, y: 0, face: 0 }, shop), Math.PI);
+  assert.equal(headway({ x: 0, y: 0, face: 0 }, (x) => shop(x) && x > -3), Math.PI / 2);
 });
