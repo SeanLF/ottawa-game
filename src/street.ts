@@ -43,16 +43,17 @@ vec3 later = mix(vec3(0.44, 0.19, 0.11), vec3(0.56, 0.27, 0.16), hash2(floor(b))
 diffuseColor.rgb = mix(now, later, smoothstep(0.2, 0.8, vDream)); if (uSeason.x > 0.1) { Ice ice = iceOn(vAt, tarry, own > 0.5 ? rim + 0.9 : 3.0); float icy = (1.0 - vDream) * smoothstep(0.1, 0.7, uSeason.x); diffuseColor.rgb = mix(diffuseColor.rgb, mix(ice.rgb, now, 0.22), icy); glaze = mix(glaze, ice.rough, icy); ploughed = max(icy, vDream * (0.8 - 0.3 * noise2(vec2(lat * 1.5, along * 0.4)))); }`,
   roughnessmap_fragment: "roughnessFactor = glaze;",
 });
-interface Land { ground: ArrayLike<number>; n: number; x0: number; y0: number }
-export const pave = (paths: Float32Array, { ground, n, x0, y0 }: Land) => {
+interface Land { ground: ArrayLike<number>; n: number; x0: number; y0: number; under?: (a: Spot, b: Spot) => ((x: number, y: number) => number | null) | null }
+export const pave = (paths: Float32Array, { ground, n, x0, y0, under }: Land) => {
   const at: number[] = [], way: number[] = [], index: number[] = [], rows = Array.from({ length: paths.length / 10 }, (_, k) => paths.subarray(k * 10, k * 10 + 10));
   ribbons(rows.map(([ax, ay, bx, by, wide]) => ({ a: [ax, ay], b: [bx, by], wide }))).forEach(({ a, b, left, right }, k) => {
     const [, , , , w, kind, s0, s1, z0, z1] = rows[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ex = (b[0] - a[0]) / l, ey = (b[1] - a[1]) / l, free = Number.isNaN(z0) && Number.isNaN(z1), whole: Spot[] = [right[0], right[1], left[1], left[0]];
+    const low = free ? under?.(a, b) : null;
     for (const part of free ? along(whole) : [whole]) {
       const o = at.length / 3;
       part.forEach(([x, y], c) => {
         const u = (x - a[0]) * ex + (y - a[1]) * ey, z = free ? NaN : [z0, z1, z1, z0][c];
-        at.push(x, (Number.isNaN(z) ? facet(ground, n, x - x0, y - y0) : z + 0.06) + 0.008, -y);
+        at.push(x, (Number.isNaN(z) ? low?.(x, y) ?? facet(ground, n, x - x0, y - y0) : z + 0.06) + 0.008, -y);
         way.push(((y - a[1]) * ex - (x - a[0]) * ey) / (w / 2), w / 2, s0 + (s1 - s0) * u / l, kind);
       });
       for (let c = 2; c < part.length; c += 1) index.push(o, o + c - 1, o + c);

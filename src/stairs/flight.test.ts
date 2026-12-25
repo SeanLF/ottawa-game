@@ -22,9 +22,13 @@ test("where the ground is flat halfway up, the stair has a landing", () => {
   assert.ok(Math.max(...gaps) > 4.9);
   assert.equal(treadAt(f, 4), treadAt(f, 7));
 });
+test("a stair that starts with a nearly flat path has its first step where the slope begins", () => {
+  const f = flight({ id: 3, wide: 2, sort: 0, n: 10, at: [0, 0, 10, 10, 6, 0, 10.04, 10, 9, 0, 11.6, 10] });
+  assert.ok(f.risers[0] > 5.9, `first step at ${f.risers[0]}`);
+});
 test("people stand on a tread, and nobody stands on air beside, before or behind the stair", () => {
   const f = flight(plain);
-  assert.ok(Math.abs(standing(f, 0.1, 0)! - 10.16) < 1e-6);
+  assert.ok(Math.abs(standing(f, 0.3, 0)! - 10.16) < 1e-6);
   assert.deepEqual([standing(f, 2, 1.4), standing(f, -0.2, 0), standing(f, 5.2, 0)], [null, null, null]);
 });
 test("walking up is a climb without a jump of more than a step", () => {
@@ -41,6 +45,10 @@ test("no step stands in a sharp corner: there the stair has a landing, and it st
   assert.equal(f.risers.length, 10);
   assert.ok(Math.abs(treadAt(f, f.long) - 13) < 1e-6);
   for (const c of f.cuts.slice(1)) assert.ok(treadAt(f, c.s) >= c.line - 1e-3);
+});
+test("the ground beside a stair stays on its side, whichever way the map draws the stair", () => {
+  const up = flight({ ...plain, bank: [12, 9, 13, 10] }), down = flight({ ...plain, at: [5, 0, 11.6, 9.8, 0, 0, 10, 9.8], bank: [10, 13, 9, 12] });
+  for (const f of [up, down]) { assert.deepEqual(f.cuts[0].bank, [12, 9]); assert.deepEqual(f.cuts[f.cuts.length - 1].bank, [13, 10]); }
 });
 test("two corners close together share the room between them", () => {
   const f = flight({ ...plain, at: [0, 0, 10, 9, 5, 0, 11, 9, 5, 1.5, 11.3, 9, 0, 1.5, 12.3, 9] });

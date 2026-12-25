@@ -19,6 +19,8 @@ import { forgetRoofs, roofs } from "../design/roofs";
 import type { Buildings } from "../shell/buildings";
 import { ownerAt } from "../shell/owner";
 import { street as lanes } from "../street";
+import { beneath, opening } from "../under";
+import { cut } from "../under/dig";
 import { facet } from "../drape";
 import { pool, type Wet } from "../player/wet.ts";
 import { water } from "../water";
@@ -30,7 +32,7 @@ export interface Block {
   ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
   things: Float32Array; feet: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Roof | null; fronts: NonNullable<Fronted["fronts"]>;
-  /** The houses that src/houses draws in Today. */ lots: Lot[]; signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; gone?: boolean;
+  /** The houses that src/houses draws in Today. */ lots: Lot[]; signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; gone?: boolean; dug?: THREE.BufferAttribute | null;
 }
 export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "shore", "lane", "deck", "line", "mark"]);
 const LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list: number[] = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
@@ -92,9 +94,11 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) ga.push(x0 + x * 2, G[y * n + x], -(y0 + y * 2));
   for (let y = 0; y < n - 1; y += 1) for (let x = 0; x < n - 1; x += 1) { const o = y * n + x; gi.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
   const [maskMap, driveMap, paveMap] = await Promise.all([image(d.mask, false, 0, false), image(d.drive, false, 0, false), d.pave ? image(d.pave, false, 0, false).then((t) => Object.assign(t, { format: THREE.RedFormat })) : null]);
-  const land = mesh(ga, gi, { drop: [Array.from(drops(G, n)), 1] }, groundMaterial(plot, maskMap, driveMap, paveMap), null, false);
+  const hole = opening(i, j), fall = Array.from(drops(G, n)), whole = LEVELS[0], own = hole ? new THREE.BufferAttribute(new Uint16Array(cut(whole.array, n * n, hole)), 1) : null;
+  for (let k = 0; hole && k < hole.left.length; k += 2) { const x = hole.left[k], y = hole.left[k + 1]; ga.push(x0 + x, facet(G, n, x, y), -(y0 + y)); fall.push(fall[Math.round(y / 2) * n + Math.round(x / 2)]); }
+  const land = mesh(ga, gi, { drop: [fall, 1] }, groundMaterial(plot, maskMap, driveMap, paveMap), null, false);
   land.renderOrder = 2;
-  land.geometry.setIndex(LEVELS[0]);
+  land.geometry.setIndex(own ?? whole);
   group.add(land);
   const { grove, low } = plants({ i, j, n, ground: G, group }, T, floats(d.bush ?? ""), born, G[0], maskMap.image, S, d.shrubs, d.scatter, ground.filter((k) => !late[W[k + 7]] && [1, 5].includes(kindOf(W[k + 7]))).map((k) => ({ line: W.subarray(k, k + 4), top: W[k + 5], civic: kindOf(W[k + 7]) === 5 })));
   const posts: Block["posts"] = [];
@@ -110,11 +114,11 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   };
   let dreamt: Float32Array | null = null;
   const tile: Block = {
-    ...plot, n, own: mine, group, grove, low, land, cap, held: [], posts, tracks, wet: pool(floats(d.pond ?? ""), floats(d.pondIndex ?? "")), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
+    ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: pool(floats(d.pond ?? ""), floats(d.pondIndex ?? "")), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
     get edges() { return me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
     lots: known.filter((_, b) => told[b]), signs: signed, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], fine: 512, whole: W, look, fronts: { group: null, walls },
   };
-  lanes(tile, tracks, { ground: G, n, x0, y0 });
+  lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath });
   const lines = paint(unpack(d.marks ?? ""), x0, y0, (x, y) => facet(G, n, x - x0, y - y0));
   if (lines) group.add(lines);
   water(group, d);
@@ -140,7 +144,7 @@ export const raze = (tile: Block, scene: THREE.Scene) => {
 type At = (x: number, y: number) => boolean;
 export const tend = (tile: Block, far: number, me: { x: number; y: number }, { solid, covers, fronts, budget }: { solid: At; covers: At; fronts: Fronts; budget: { left: number } }) => {
   if (far < 170 && tile.fine < 1024) aerial(tile, 1024);
-  const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2];
+  const fine = far < 230 ? tile.dug ?? LEVELS[0] : LEVELS[far < 460 ? 1 : 2];
   if (tile.land.geometry.index !== fine) tile.land.geometry.setIndex(fine);
   showPlants(tile, far);
   signs(tile, me.x, me.y, covers, fronts);

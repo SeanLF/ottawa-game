@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { cut, follows, lookup, type Sheet } from "./dig.ts";
+
+const ramp: Sheet = { v: [0, 0, 66, 10, 0, 67, 10, 4, 67, 0, 4, 66], t: [0, 1, 2, 0, 2, 3] };
+test("the floor has the height of its mesh everywhere, and none beside it", () => {
+  const at = lookup([ramp]);
+  for (const [x, y, z] of [[0, 0, 66], [5, 2, 66.5], [10, 4, 67], [2.5, 3.9, 66.25]]) assert.ok(Math.abs((at(x, y) ?? 0) - z) < 1e-6, `${x} ${y} ${at(x, y)}`);
+  assert.deepEqual([at(-0.1, 2), at(5, 4.1), at(40, 40)], [null, null, null]);
+});
+test("the path of the tunnel goes down with it, a path that crosses above stays on the ground", () => {
+  const ways = [[0, 0, 66, 20, 0, 66]];
+  assert.equal(follows(ways, [4, 0.3], [6, 0.3]), true);
+  assert.equal(follows(ways, [6, 0.3], [4, 0.3]), true);
+  assert.equal(follows(ways, [5, -1], [5, 1]), false);
+  assert.equal(follows(ways, [4, 3], [6, 3]), false);
+});
+test("the opening takes its triangles out of the ground and puts back what is left of them", () => {
+  assert.deepEqual(cut([0, 1, 2, 1, 3, 2, 4, 5, 6], 7, { gone: [1], left: [0, 0, 1, 0, 0, 1] }), [0, 1, 2, 4, 5, 6, 7, 8, 9]);
+});

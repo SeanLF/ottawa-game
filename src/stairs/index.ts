@@ -20,7 +20,7 @@ export const stairAt = (x: number, y: number): number | null => {
 };
 const beside = (c: Cut, off: number, z: number): Spot => [c.x + c.nx * off, c.y + c.ny * off, z];
 const build = (h: Heap, f: Flight) => {
-  const { stair, cuts, risers, rise } = f, half = stair.wide / 2, { wide, over, least, deep } = rules.cheek, curb = stair.n >= least ? over : 0, board = stair.sort === 1, wall = board ? OAK : ASHLAR, cap = board ? BOARD : SLAB, risen = new Set(risers.map((s) => Math.round(s * 1000) / 1000));
+  const { stair, cuts, risers, rise } = f, half = stair.wide / 2, { wide, over, least, deep, hold } = rules.cheek, curb = stair.n >= least ? over : 0, board = stair.sort === 1, wall = board ? OAK : ASHLAR, cap = board ? BOARD : SLAB, risen = new Set(risers.map((s) => Math.round(s * 1000) / 1000));
   const looks: [tread: number, riser: number, show: number][] = board ? [[BOARD, BOARD, BOTH]] : [[stair.sort === 2 ? ASHLAR : SLAB, SLAB, TODAY], [BOARD, MOSSY, DREAM]];
   cuts.forEach((a, k) => {
     const b = cuts[k + 1], z = treadAt(f, a.s + 1e-3 - (b ? 0 : 2e-3)), low = Math.min(a.low, a.line) - deep;
@@ -29,9 +29,9 @@ const build = (h: Heap, f: Flight) => {
       if (b && b.s - a.s > 0.005) face(h, [beside(a, half, z), beside(a, -half, z), beside(b, -half, z), beside(b, half, z)], [[a.s, 0], [a.s, stair.wide], [b.s, stair.wide], [b.s, 0]], tread, low, show);
     }
   });
-  const rail = cuts.filter((c, k) => !k || k === cuts.length - 1 || !risen.has(c.s) || k % 6 === 0), top = (c: Cut) => c.line + rise + curb, floor = (c: Cut) => Math.min(c.low, c.line) - deep;
+  const rail = cuts.filter((c, k) => !k || k === cuts.length - 1 || !risen.has(c.s) || k % 6 === 0), floor = (c: Cut) => Math.min(c.low, c.line) - deep;
   for (const side of [1, -1]) {
-    const inner = side * half, outer = side * (half + wide);
+    const inner = side * half, outer = side * (half + wide), top = (c: Cut) => Math.max(c.line + rise + curb, c.bank[side > 0 ? 0 : 1] + hold);
     rail.slice(1).forEach((b, k) => {
       const a = rail[k];
       for (const off of [inner, outer]) face(h, [beside(a, off, floor(a)), beside(b, off, floor(b)), beside(b, off, top(b)), beside(a, off, top(a))], [[a.s, floor(a)], [b.s, floor(b)], [b.s, top(b)], [a.s, top(a)]], wall, floor(a), BOTH);
