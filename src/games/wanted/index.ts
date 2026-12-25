@@ -1,0 +1,88 @@
+import type { Module } from "..";
+import { hush, note } from "../../chrome/view";
+import { input } from "../../controls";
+import { me, uni } from "../../core";
+import type { Order, Person } from "../../folk";
+import { rows, type Vehicle } from "../../player/move.ts";
+import { type Mount, taken } from "../../player/taken.ts";
+import type { Parked, Ride } from "../../traffic";
+import { world } from "../../world";
+import { landing, meant, rides, upset } from "./taking.ts";
+
+type Prize = { x: number; y: number; ride: Ride; stands?: undefined } | { x: number; y: number; stands: Parked; ride?: undefined };
+const TELLS = 1.2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4;
+export const start: Module["start"] = async (stage) => {
+  const crowd = stage.crowd(), robbed = new Map<Person, number>();
+  let near: Prize | null = null, said = 0, stopped = false, last = stage.pose();
+  const mountOf = (p: Prize): Mount => { const { model } = p.ride ?? p.stands; return { ride: rides.takes[model].ride as Vehicle, model, paint: p.ride ? `#${p.ride.paint.getHexString()}` : p.stands.paint }; };
+  const nameOf = (p: Prize): string => `Take the ${rides.takes[(p.ride ?? p.stands).model].says}`;
+  const offers = (): Prize[] => {
+    const street = stage.street();
+    if (!street) return [];
+    const open = (model: string): boolean => model in rides.takes;
+    return [...street.rides.filter((r) => r.rider && !r.rider.child && open(r.model)).map((ride) => ({ x: ride.x, y: ride.y, ride })), ...street.parked.filter((s) => open(s.model)).map((stands) => ({ x: stands.x, y: stands.y, stands }))];
+  };
+  const same = (a: Prize | null, b: Prize): boolean => a !== null && (a.ride ?? a.stands) === (b.ride ?? b.stands);
+  /** What he took stays where he gets off it. */
+  const leave = (): void => {
+    const own = taken.now, street = stage.street();
+    taken.now = null;
+    if (!own || !street) return;
+    const { x, y, z, face } = last, side = [1, -1].map((s) => ({ x: x + Math.sin(face) * BESIDE * s, y: y - Math.cos(face) * BESIDE * s })).find((p) => stage.free(p.x, p.y)) ?? { x, y };
+    street.park({ model: own.model, paint: own.paint, ...side, z, face });
+  };
+  const take = (): boolean => {
+    const street = stage.street(), prize = near;
+    if (!prize || !street) return false;
+    const mount = mountOf(prize), from = { x: me.x, y: me.y };
+    let at: { x: number; y: number; z: number; face: number };
+    if (prize.ride) {
+      const got = street.take(prize.ride);
+      if (!got) return false;
+      const spot = landing(got, from, rides.aside, stage.free), who = crowd.alight(got.rider, { ...spot, z: got.z, face: Math.atan2(got.y - spot.y, got.x - spot.x) });
+      if (who) robbed.set(who, uni.uT.value);
+      at = got;
+    } else { at = prize.stands; street.unpark(prize.stands); }
+    if (taken.now) leave();
+    near = null;
+    hush();
+    taken.now = mount;
+    me.x = at.x;
+    me.y = at.y;
+    stage.turn(at.face);
+    world.set({ ride: mount.ride });
+    last = { ...at, ride: mount.ride };
+    return true;
+  };
+  input.on("take", take);
+  const of = (p: Person): Order | null => {
+    const since = robbed.get(p), t = uni.uT.value, now = since === undefined ? null : upset(rides.robbed, since, t);
+    if (!now) { if (since !== undefined) robbed.delete(p); return null; }
+    const dx = me.x - p.x, dy = me.y - p.y;
+    return now.act === "jog" ? (Math.hypot(dx, dy) < AWAY ? { act: "fist", since: now.since } : { act: "jog", pace: now.pace ?? rows.walk.cruise / 2, to: [dx, dy] }) : { act: now.act, since: now.since };
+  };
+  crowd.rule({ least: 0, begin: () => {}, of });
+  return {
+    step: (_, ready) => {
+      const pose = stage.pose(), own = taken.now;
+      if (own && world.get().ride !== own.ride) leave();
+      last = pose;
+      const you = ready ? stage.player() : null, found = you ? meant({ x: me.x, y: me.y, look: me.look }, offers(), rides.reach, near) : null, was = near;
+      near = found && was && same(was, found) ? Object.assign(was, { x: found.x, y: found.y }) : found;
+      taken.near = near ? mountOf(near) : null;
+      if (!near) { if (was) hush(); said = 0; return; }
+      if (near !== was || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: nameOf(near), action: "take" }, SHOW); }
+    },
+    stop: () => {
+      if (stopped) return;
+      stopped = true;
+      crowd.rule(null);
+      input.on("take", () => false);
+      hush();
+      taken.near = null;
+      if (taken.now) { taken.now = null; world.set({ ride: "walk" }); }
+      const street = stage.street();
+      for (const p of [...(street?.parked ?? [])]) street?.unpark(p);
+    },
+  };
+};
