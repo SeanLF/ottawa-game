@@ -33,6 +33,7 @@ import { build, crowdPace, G, type Motion, parked, roll, rowOn, rows, steered, s
 import { raised } from "../raised";
 import { tall } from "../solids";
 import { inner, lidAt } from "../through";
+import { meant } from "../controls/latch.ts";
 import { down, held, roofAt } from "../under";
 import { endsOf, railsOf } from "./rails.ts";
 import { dash, type Rush, wake } from "./dash";
@@ -72,6 +73,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
   const m: Motion = parked(me.look), view = rig(camera), near: number[] = [], sides: Edges = {};
   const springs = knees();
   let trip: Trip | null = null, eye: number | null = null, boost = 0, pace = rows.walk.cruise, vx = 0, vy = 0, slide = 0, hop = 0, leap = 0, within = 0, afloat = 0, fall = 0, wrote = me.look, quiet = 0, counted = 0, low = 0, zoom = 50, wanted = 50, left: Left | null = null, planted: [number, number] | null = [me.x, me.y];
+  let trigger: "drives" | "flies" | null = null;
   let walls: (Edges | undefined)[] = [], stems: Post[] = [], boxes: Box[] = [], folk: { x: number; y: number }[] = [];
   let touches: Contact[] = [], against: Held[] = [];
   /** He holds himself up in the air. Else what is over the ground falls. */
@@ -671,7 +673,9 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     stood(dt);
     const room = indoors(), ride = riding(), driven = input.read(still || hold.down);
     whip = ride && own(ride).whip ? whipped(whip, driven.walk[1], dt) : idle;
-    const { walk: [side, ahead], look: [lookX, lookY], up, hurry: runs } = driven, helpless = fling !== null || bound || emotes.stands(), hurry = runs || whip.on || ride !== null && up > FULL && input.device() === "pad", going = Math.min(1, Math.hypot(ahead, side)), calm = left ? 0.35 + 0.5 * zoom / 68 : hold.now?.calm?.() ?? 1, x0 = me.x, y0 = me.y, z0 = (eye ?? 0) + me.lift;
+    const { walk: [side, ahead], look: [lookX, lookY], hurry: runs } = driven, means = ride || jet.now || rests?.seat.on ? "drives" : "flies";
+    trigger = meant(trigger, Math.abs(driven.up) > 0.05, means);
+    const up = trigger === null || trigger === means ? driven.up : 0, helpless = fling !== null || bound || emotes.stands(), hurry = runs || whip.on || ride !== null && up > FULL && input.device() === "pad", going = Math.min(1, Math.hypot(ahead, side)), calm = left ? 0.35 + 0.5 * zoom / 68 : hold.now?.calm?.() ?? 1, x0 = me.x, y0 = me.y, z0 = (eye ?? 0) + me.lift;
     me.look -= lookX * 1.9 * dt * calm;
     me.tilt = THREE.MathUtils.clamp(me.tilt + lookY * 1.3 * dt * calm, -1.45, 1.45);
     quiet = lookX || (ride && hold.now?.aims()) || Math.abs(wrap(me.look - wrote)) > 1e-4 ? 0 : quiet + dt;
