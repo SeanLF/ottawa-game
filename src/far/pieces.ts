@@ -1,7 +1,7 @@
 export const UNIT = 8, GROUND = 128, CELL = 512, TABLE = 512, WORDS = 12, MARGIN = 2048;
 const HOME = "/models/far/", SEEN = 64;
-/** One line of pieces.json: where the piece lies, how many rows of each kind it holds, its first row in the table of houses, and its height. */
-export type Entry = [a: number, b: number, lines: number, streets: number, land: number, hard: number, houses: number, trees: number, crowns: number, start: number, top: number];
+/** One line of the index: where the piece lies, how many rows of each kind it holds, its first row in the table of houses, its height, and which edition of the file it is when it was made anew. */
+export type Entry = [a: number, b: number, lines: number, streets: number, land: number, hard: number, houses: number, trees: number, crowns: number, start: number, top: number, edition?: number];
 /** `wide` is the view: land, water, main roads and large houses. `near` is where he is: every street, garden and small house. */
 export type Kind = "wide" | "near";
 export type Index = Record<Kind, Entry[]> & { rows: number };
@@ -25,7 +25,7 @@ export const pieces = (kind: Kind, index: Promise<Entry[]>, reach: number, came:
   let list: { key: string; e: Entry }[] = [], done = { x: Infinity, y: Infinity };
   const known = index.then((entries) => { list = entries.map((e) => ({ key: `${e[0]}_${e[1]}`, e })); });
   const load = async (e: Entry, key: string): Promise<void> => {
-    const r = await fetch(`${HOME}${kind}_${key}.bin`);
+    const r = await fetch(`${HOME}${kind}_${key}${e[11] ? `-${e[11]}` : ""}.bin`);
     if (!r.ok) throw new Error(`${r.url} ${r.status}`);
     const p = split(kind, await new Response((r.body as ReadableStream).pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(), e);
     all.set(key, p);

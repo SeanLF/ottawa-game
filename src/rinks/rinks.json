@@ -1,6 +1,7 @@
 {
   "reach": 330,
   "people": 150,
+  "boots": 60,
   "frost": { "early": 0.6, "late": 0.9 },
   "kinds": {
     "court": { "edge": "seat", "frost": "early", "lines": false, "each": 42, "most": 26, "game": 0, "lamps": 11 },
@@ -13,6 +14,7 @@
   "gap": 2.2,
   "round": 9,
   "trodden": 3.9,
+  "bank": 0.25,
   "ways": { "seat": 4, "board": 1, "none": 1 },
   "gates": { "Marion Dewar Plaza": [518, 75.5] },
   "heap": { "from": 0.25, "wide": 1.7, "high": [0.28, 0.75] },

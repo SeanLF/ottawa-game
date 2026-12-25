@@ -25,7 +25,9 @@ import places from "./places.json";
 import { garden, type Goods, things } from "./things";
 
 const BITE = 3, FIRST = 22, SOON = 7, TRICKLE = 45, HOLD = 4, PATIENCE = 600, SETTLE = 900, DENSE = 9, WARM = new THREE.Color(0.72, 0.64, 0.52);
-interface Crowd { level: number; step: (dt: number) => void; people: { x: number; y: number }[] }
+/** Metres to the nearest door beyond which nobody moves or is drawn in the halls: behind its glass they are 30 pixels tall there. */
+const STIR = 45;
+interface Crowd { level: number; step: (dt: number) => void; rest: () => void; people: { x: number; y: number }[] }
 interface Dress { plan: Plan; all: THREE.Group; map: THREE.DataArrayTexture | null; made: Built; goods: Goods | null; standers: Public | null; feast: { all: THREE.Group; posts: { x: number; y: number; r: number }[] } | null; shown: boolean }
 type World = (eye: THREE.PerspectiveCamera) => void;
 const surroundings = function* (renderer: THREE.WebGLRenderer, scene: THREE.Scene): Work {
@@ -50,7 +52,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
   plan.doors.forEach((d, k) => uni.uDoors.value[k]?.set(...spotOf(d, 0, 1.5), d.street, d.half));
   for (const s of plan.stories) sides[s.level] = lanes({ ...plan, doors: plan.doors.filter((d) => d.level === s.level) }).inner;
   const walk = rules(plan, sides), doors = entrances(outdoors, scene, plan, gates), dress = (own: Plan): Dress => ({ plan: own, all: new THREE.Group(), map: null, made: { roll: () => {}, day: () => {} }, goods: null, standers: null, feast: null, shown: false }), sets: Record<City, Dress> = { today: dress(plan), dream: dress(dreamed(plan)) }, pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near), crowds: Crowd[] = [];
-  let begun = false, clock = 0, turn = 0, settling = SETTLE, seen: { o: Opening; box: NonNullable<ReturnType<typeof view.boxOf>> }[] = [];
+  let begun = false, stirred = false, clock = 0, turn = 0, settling = SETTLE, seen: { o: Opening; box: NonNullable<ReturnType<typeof view.boxOf>> }[] = [];
   const openings = new Map<Lane, Opening>(gates.all.map((l) => [l, { at: spotOf(l.door, 0, sizes.front), out: l.door.out, half: l.door.half, low: l.door.street, high: l.door.street + l.high }]));
   const city = (): City => (me.dream ? "dream" : "today"), now = (): Dress => { const own = sets[city()], other = sets[me.dream ? "today" : "dream"]; return own.shown || !other.shown ? own : other; };
   const renamed = new Map<Room, Room>(plan.stories.flatMap((s, k) => s.rooms.map((r, q) => [r, sets.dream.plan.stories[k].rooms[q]] as const))), room = (x: number, y: number, z: number): Room | null => { const r = walk.room(x, y, z); return r && me.dream ? (renamed.get(r) ?? r) : r; };
@@ -68,7 +70,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     all.push(visitors(scene).then((v) => { stands = v; }, (e) => { console.warn("nobody stands inside", String(e)); }));
     yield "frame";
     for (const s of plan.stories) {
-      all.push(folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => now().goods?.posts(x, y, s.floor) ?? [], solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways, DENSE).then((f) => { came.push({ level: s.level, step: f.step, people: f.people }); }, (e) => { console.warn("nobody inside", String(e)); }));
+      all.push(folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => now().goods?.posts(x, y, s.floor) ?? [], solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways, DENSE).then((f) => { came.push({ level: s.level, step: f.step, rest: f.rest, people: f.people }); }, (e) => { console.warn("nobody inside", String(e)); }));
       yield "frame";
     }
   };
@@ -125,6 +127,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     lane: gates.lane,
     pass: (z: number) => { const now = gates.within(me.x, me.y, z); if (now !== undefined && now !== (me.indoors ?? null)) me.indoors = now; },
     porch: gates.porch,
+    ready: (): boolean => now().shown,
     close: (x: number, y: number): boolean => plan.doors.some((d) => Math.hypot(d.at[0] - x, d.at[1] - y) < sizes.eyes),
     nearest: (x: number, y: number): Lane => gates.all.reduce((a, b) => (Math.hypot(b.door.at[0] - x, b.door.at[1] - y) < Math.hypot(a.door.at[0] - x, a.door.at[1] - y) ? b : a)),
     inner: (l: Lane): Point => [...spotOf(l.door, 0, -l.door.run - 2.4)],
@@ -201,6 +204,9 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
       shine.day.copy(day);
       made.day(day);
       goods?.step(me.x, me.y, inn ? z : (plan.stories.find((s) => s.level === plan.doors.find((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y) === near)?.level)?.floor ?? z));
+      const lively = inn || near < STIR;
+      if (!lively) { if (stirred) for (const c of crowds) c.rest(); stirred = false; return; }
+      stirred = true;
       if (layers().people) standers?.step(dt, me.x, me.y, z, full(world.get().hour, world.get().month));
       for (const c of crowds) if (Math.abs(c.level - walk.near(z).level) < 2) c.step(dt);
     },
