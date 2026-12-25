@@ -17,11 +17,13 @@ test("a finer run goes the same way and leaves no long gap", () => {
   assert.deepEqual([run.length, run[0], run[3], run[run.length - 1]], [7, [0, 0], [6, 0], [6, 5]]);
   run.forEach(([x, y], k) => { if (k) assert.ok(Math.hypot(x - run[k - 1][0], y - run[k - 1][1]) <= 2 + 1e-9); });
 });
-test("a place on the ribbon is known, west and south of the middle too", () => {
-  const on = covered();
-  on.add(-12.4, -3.2);
-  assert.deepEqual([on.has(-12.9, -3.9), on.has(-11.9, -3.2), on.has(12.4, 3.2)], [true, false, false]);
-  on.clear();
-  assert.equal(on.has(-12.4, -3.2), false);
+test("a ribbon has no gap in it and no edge outside it, whatever its direction, west and south of the middle too", () => {
+  for (let turn = -3.1; turn < 3.2; turn += 0.17) {
+    const on = covered(1.9), c = Math.cos(turn), s = Math.sin(turn);
+    for (let k = 0; k < 20; k += 1) on.add([c * k * 2, s * k * 2], [c * (k + 1) * 2, s * (k + 1) * 2]);
+    for (let u = 0; u <= 40; u += 0.23) for (let v = -2.45; v <= 2.45; v += 0.19) if (Math.abs(Math.abs(v) - 1.9) > 0.01) assert.equal(on.has(c * u - s * v, s * u + c * v), Math.abs(v) < 1.9, `${turn} ${u} ${v}`);
+    on.clear();
+    assert.equal(on.has(c, s), false);
+  }
 });
 test("left of a trail to the east is north", () => assert.deepEqual(sideways([[0, 0], [6, 0]])[0].map((v) => v + 0), [0, 1]));

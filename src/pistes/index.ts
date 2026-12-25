@@ -31,7 +31,7 @@ const awaited = (all: readonly Piste[], load: () => Promise<(dt: number, out: bo
 export const pistes = async (scene: THREE.Scene, height: Height) => {
   const [all, paved] = await Promise.all([lines("pistes"), lines("rolls")]), onSkis = awaited(all, () => skiers(scene, all, height, STANDS)), onWheels = awaited(paved, () => rollers(scene, paved, height));
   const look = patch(new THREE.MeshStandardMaterial({ roughness: 0.75, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -4 }), "piste", "attribute vec2 lane; attribute vec2 kind; varying vec2 vLane; varying vec2 vKind;", "vLane = lane; vKind = kind;", "varying vec2 vLane; varying vec2 vKind;", { color_fragment: GROOMED }), mesh = new THREE.Mesh(new THREE.BufferGeometry(), look);
-  const on = covered();
+  const on = covered(HALF);
   let x = Infinity, y = Infinity, holes = 0;
   Object.assign(mesh, { name: "pistes", receiveShadow: true, frustumCulled: false, visible: false, renderOrder: 3 });
   scene.add(mesh);
@@ -44,8 +44,8 @@ export const pistes = async (scene: THREE.Scene, height: Height) => {
       let far = 0;
       run.forEach(([px, py], k) => {
         const base = at.length / 3;
-        if (k) far += Math.hypot(px - run[k - 1][0], py - run[k - 1][1]);
-        for (let q = 0; q <= ACROSS; q += 1) { const off = (q / ACROSS * 2 - 1) * HALF, ex = px + side[k][0] * off, ey = py + side[k][1] * off, z = height(ex, ey); if (z === null) holes += 1; on.add(ex, ey); if (k) { const [ox, oy] = run[k - 1]; on.add((ex + ox + side[k - 1][0] * off) / 2, (ey + oy + side[k - 1][1] * off) / 2); } at.push(ex, (z ?? -999) + LIFT, -ey); up.push(0, 1, 0); lane.push(off, far); kind.push(p.classic ? 1 : 0, p.skating ? 1 : 0); }
+        if (k) { far += Math.hypot(px - run[k - 1][0], py - run[k - 1][1]); on.add(run[k - 1], [px, py]); }
+        for (let q = 0; q <= ACROSS; q += 1) { const off = (q / ACROSS * 2 - 1) * HALF, ex = px + side[k][0] * off, ey = py + side[k][1] * off, z = height(ex, ey); if (z === null) holes += 1; at.push(ex, (z ?? -999) + LIFT, -ey); up.push(0, 1, 0); lane.push(off, far); kind.push(p.classic ? 1 : 0, p.skating ? 1 : 0); }
         if (k && at.slice((base - ACROSS - 1) * 3).every((v, n) => n % 3 !== 1 || v > -900)) for (let q = 0; q < ACROSS; q += 1) { const a = base - ACROSS - 1 + q, b = base + q; index.push(a, b, a + 1, a + 1, b, b + 1); }
       });
     }

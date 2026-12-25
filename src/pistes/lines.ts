@@ -22,10 +22,17 @@ export const finer = (run: readonly (readonly [number, number])[], most: number)
   const [ox, oy] = run[k - 1], n = Math.max(1, Math.ceil(Math.hypot(x - ox, y - oy) / most));
   return Array.from({ length: n }, (_, q) => [ox + (x - ox) * (q + 1) / n, oy + (y - oy) * (q + 1) / n]);
 });
-/** The square metres that a ribbon covers, so that asking whether a place lies on it costs nothing. */
-export const covered = () => {
-  const cells = new Set<number>(), key = (x: number, y: number) => (Math.floor(x) + 65536) * 131072 + Math.floor(y) + 65536;
-  return { clear: () => { cells.clear(); }, add: (x: number, y: number) => { cells.add(key(x, y)); }, has: (x: number, y: number) => cells.has(key(x, y)) };
+/** The ribbons on the ground, `half` metres to each side of their line, so that asking whether a place lies on one costs little. */
+export const covered = (half: number) => {
+  type Place = readonly [number, number];
+  const ROOM = 4, cells = new Map<number, [Place, Place][]>(), key = (i: number, j: number) => (i + 65536) * 131072 + j + 65536, cell = (v: number) => Math.floor(v / ROOM);
+  return {
+    clear: () => { cells.clear(); },
+    add: (a: Place, b: Place): void => {
+      for (let i = cell(Math.min(a[0], b[0]) - half); i <= cell(Math.max(a[0], b[0]) + half); i += 1) for (let j = cell(Math.min(a[1], b[1]) - half); j <= cell(Math.max(a[1], b[1]) + half); j += 1) { const k = key(i, j), here = cells.get(k); if (here) here.push([a, b]); else cells.set(k, [[a, b]]); }
+    },
+    has: (x: number, y: number): boolean => (cells.get(key(cell(x), cell(y))) ?? []).some(([[ax, ay], [bx, by]]) => { const dx = bx - ax, dy = by - ay, t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * t, y - ay - dy * t) <= half; }),
+  };
 };
 /** The direction to the left of the trail at each point, so that a ribbon keeps its width in bends. */
 export const sideways = (run: readonly (readonly [number, number])[]): [number, number][] => run.map((_, k) => { const [ax, ay] = run[Math.max(0, k - 1)], [bx, by] = run[Math.min(run.length - 1, k + 1)], long = Math.hypot(bx - ax, by - ay) || 1; return [-(by - ay) / long, (bx - ax) / long]; });
