@@ -7,6 +7,7 @@ import { input } from "../controls";
 import { sunAt } from "../light";
 import { rows } from "../player/move.ts";
 import { shape, type State, world as record } from "../world";
+import { register } from "../games/register";
 import { catalog } from "./catalog";
 import { change, type Field, fieldsOf } from "./fields.ts";
 import { registry } from "./parts";
@@ -14,7 +15,7 @@ import { push, rest } from "./split.ts";
 import { Popover, PopoverContent } from "./ui/popover";
 import { see, show, useFrame, useView } from "./view";
 
-const clockwork = ["/month", "/hour"], words = { "/style": "Ottawa", "/hour": "Time", "/camera": "View", "/ride": "Travel", ...Object.fromEntries(Object.entries(rows).map(([id, { label }]) => [`/ride/${id}`, label])) }, schema = z.toJSONSchema(shape, { io: "input" });
+const clockwork = ["/month", "/hour"], words = { "/style": "Ottawa", "/hour": "Time", "/camera": "View", "/ride": "Travel", ...Object.fromEntries(Object.entries(rows).map(([id, { label }]) => [`/ride/${id}`, label])), "/game/none": "Off", ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [`/game/${id}`, says])) }, schema = z.toJSONSchema(shape, { io: "input" });
 const held = (f: Field) => clockwork.includes(f.path) ? { $state: "/now" } : null;
 const control = (f: Field) => {
   const bound = { $bindState: f.path };
