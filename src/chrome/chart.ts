@@ -5,16 +5,16 @@ import type { World } from "../chrome";
 import { input } from "../controls";
 import { northOffset, toLngLat, toLocal } from "../frame";
 import { floors } from "./floors";
-import { dress, type Look, lookOf, quiet, styleUrl } from "./look";
+import { dress, type Laid, type Look, lookOf, quiet, stages, styleUrl } from "./look";
 import { type Landmark, landmarks, type Plan, type Spot, spotOn, viewOf } from "./places";
 import { see, show } from "./view";
 
 setWorkerUrl(workerUrl);
 
-export interface Hands { drag: (on: boolean) => void; visit: (plan: Plan) => void; went: () => void; grow: () => void }
+export interface Hands { drag: (on: boolean) => void; visit: (plan: Plan) => void; grow: () => void }
 export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hands: Hands) => {
-  const { me } = world;
-  const map = new Chart({ container: element, style: styleUrl, transformStyle: quiet, center: toLngLat(me.x, me.y), zoom: 14.8, minZoom: 11, maxZoom: 20, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
+  const { me } = world, later: Laid[][] = [];
+  const map = new Chart({ container: element, style: styleUrl, transformStyle: (_, next) => { const whole = quiet(next); later.push(...stages(whole.layers)); return { ...whole, layers: (later.shift() ?? []).map(({ layer }) => layer) }; }, center: toLngLat(me.x, me.y), zoom: 14.8, minZoom: 11, maxZoom: 20, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   const mark = new Marker({ element: pin, rotationAlignment: "map", subpixelPositioning: true }).setLngLat(toLngLat(me.x, me.y)).addTo(map);
@@ -35,8 +35,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   const choose = (at: LngLat): void => {
     const [x, y] = toLocal(at.lng, at.lat), named = !rooms.open() && map.getLayer("landmarks") && map.queryRenderedFeatures(map.project(at), { layers: ["landmarks"] })[0], one = named && marks.find((m) => m.name === named.properties.name);
     if (one) hands.visit(viewOf(world, one));
-    else if (rooms.pick(x, y)) { follow({ x, y }); hands.went(); }
-    else hands.visit(spotOn(world, { x, y }));
+    else hands.visit(spotOn(world, { x, y }, rooms.level()));
   };
   map.on("dragstart", () => { hands.drag(true); watch("hold"); });
   map.on("movestart", (e: MapLibreEvent) => { if (e.originalEvent instanceof KeyboardEvent && e.originalEvent.key.startsWith("Arrow")) watch("hold"); });
@@ -48,10 +47,17 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
 
   let ready = false, worn: Look | null = null, px = me.x, py = me.y, pl = NaN;
   const dark = matchMedia("(prefers-color-scheme: dark)");
-  const colour = () => { const next = lookOf(!!me.dream, dark.matches && see("night")); if (ready && worn !== next) { dress(map, worn = next); rooms.dress(next); } };
+  const shade = () => lookOf(!!me.dream, dark.matches && see("night")), colour = () => { const next = shade(); if (ready && worn !== next) { dress(map, worn = next); rooms.dress(next); } };
   let marks: Landmark[] = [];
+  const lay = async () => {
+    for (const stage of later.splice(0)) {
+      await map.once("idle");
+      for (const { layer, before } of stage) map.addLayer(layer, before);
+      if (shade() !== "today") dress(map, shade());
+    }
+  };
   map.on("style.load", async () => {
-    marks = await landmarks;
+    [marks] = await Promise.all([landmarks, lay()]);
     map.addSource("landmarks", { type: "geojson", data: { type: "FeatureCollection", features: marks.map((m) => ({ type: "Feature", properties: { name: m.name }, geometry: { type: "Point", coordinates: toLngLat(m.mx, m.my) } })) } });
     map.addLayer({ id: "landmarks", type: "symbol", source: "landmarks", minzoom: 14.2, layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-max-width": 8, "text-padding": 6 }, paint: { "text-halo-width": 1.4 } });
     ready = true;

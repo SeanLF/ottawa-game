@@ -1,4 +1,4 @@
-import json, math, os, subprocess, sys, time, urllib.request
+import json, math, os, re, subprocess, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from page import page, picture
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -136,18 +136,34 @@ def values(g):
     check("fewer cars drive", g.evaluate(cars) <= 12, g.evaluate(cars)); print("cars", g.evaluate(cars)); put("tune", "traffic.cars.most", "gone")
 def searching(g):
     find, empty = g.get_by_placeholder("Search"), g.get_by_text("Nothing found")
-    late = []; g.route("**/models/finds-names-*.json", lambda r: late.append(r)); at = lambda: g.evaluate("[lab.me.x, lab.me.y].map(Math.round)"); start = at()
+    late = []; g.route("**/models/finds-names-*.json", lambda r: late.append(r)); g.reload(); g.wait_for_function("() => window.lab && document.querySelector('[cmdk-input]')", timeout=60000); g.wait_for_timeout(3000); g.evaluate("window.mine = 1"); at = lambda: g.evaluate("[lab.me.x, lab.me.y].map(Math.round)"); start = at()
     g.keyboard.press("/"); find.press_sequentially("chapel hill south", delay=10); g.wait_for_timeout(700)
     check("while the names load, it never says Nothing found", empty.count() == 0 and g.locator("[cmdk-list] [data-slot=skeleton]").count() > 5); print(picture(g, "search-loading"))
     g.keyboard.press("Enter"); g.wait_for_timeout(300); check("Enter waits for the names", at() == start, at())
     for r in late: r.continue_()
     g.unroute("**/models/finds-names-*.json"); g.wait_for_function("() => Math.hypot(lab.me.x - 13109, lab.me.y - 2340) < 60", timeout=20000); check("and then it goes to Chapel Hill South", True)
-    g.keyboard.press("/"); find.fill("rideau centre"); g.wait_for_timeout(500); g.keyboard.press("Enter"); g.wait_for_timeout(5000); check("Rideau Centre is where the shops are", math.dist(at(), (352, 587)) < 80, at())
+    g.keyboard.press("/"); find.fill("rideau centre"); g.wait_for_timeout(500); g.keyboard.press("Enter"); g.wait_for_function("() => lab.me.indoors === 0 && !lab.walker.trip()", timeout=60000); g.wait_for_timeout(1500); check("Rideau Centre ends inside it", math.dist(at(), (383, 577)) < 40 and g.evaluate("lab.me.indoors") == 0, [at(), g.evaluate("lab.me.indoors")])
+    g.keyboard.press("/"); find.fill("apple"); g.wait_for_timeout(700); check("inside, its own shops come first", g.locator("[cmdk-item]").first.inner_text().startswith("Apple Store"), g.locator("[cmdk-item]").first.inner_text())
+    g.keyboard.press("Enter"); g.wait_for_timeout(6000); check("and the way there ends on their floor", math.dist(at(), (489, 516)) < 12 and g.evaluate("lab.me.indoors") == 1, [at(), g.evaluate("lab.me.indoors")])
+    g.keyboard.press("/"); find.fill("national gallery"); g.wait_for_timeout(700); inn = at(); g.keyboard.press("Enter"); way = []
+    for _ in range(80): g.wait_for_timeout(250); way.append(at())
+    check("the National Gallery is seen from the street before it", math.dist(way[-1], (-177, 910)) < 15 and g.evaluate("lab.me.indoors ?? null") is None, way[-1]); check("and nowhere else on the way there", not [p for p in way if math.dist(p, inn) > 5 and math.dist(p, (-177, 910)) > 90], way); print(picture(g, "search-gallery"))
     g.keyboard.press("/"); find.fill("zzqq"); g.wait_for_timeout(500); check("a word that is nowhere is said so", empty.is_visible())
     first = lambda q: (find.fill(q), g.wait_for_timeout(900), g.locator("[cmdk-item]").first.inner_text().split("\n")[0])[2]
     for q, want in (("287 maclaren st", "287 MacLaren Street"), ("25 rue laurier", "25 Rue Laurier"), ("99999 orleans blvd", "Orléans Boulevard")): check(f"{q} is found", first(q) == want, first(q))
     print(picture(g, "search-address")); find.fill("chaple hil"); g.wait_for_timeout(500)
     check("typing errors are forgiven", empty.count() == 0 and "Chapel Hill" in g.locator("[cmdk-item]").first.inner_text()); print(picture(g, "search-typo"))
+def pointing(g):
+    g.context.grant_permissions(["clipboard-read", "clipboard-write"]); find = g.get_by_placeholder("Search"); at = lambda: g.evaluate("[lab.me.x, lab.me.y].map(Math.round)"); heavy = []; g.on("request", lambda r: heavy.append(r.url) if "finds-homes" in r.url else None)
+    go = lambda text: (g.keyboard.press("/"), find.fill(text), g.wait_for_timeout(500), g.keyboard.press("Enter"), g.wait_for_timeout(4000))
+    go("C8C5+QR Ottawa"); check("a short Plus Code leads to its own corner", math.dist(at(), (492, 136)) < 60, at())
+    [(g.keyboard.press("n"), g.wait_for_timeout(500)) for _ in range(2)]; here = at(); took = []
+    for name, form in (("Copy latitude and longitude", r"^45\.\d{6}, -75\.\d{6}$"), ("Copy the Plus Code", r"^87Q6C8C5\+\w\w$")):
+        one = g.get_by_role("button", name=name); one.click(); g.wait_for_timeout(400); took.append(g.evaluate("navigator.clipboard.readText()")); check(f"{name}: one click does it", re.match(form, took[-1]) is not None, took[-1])
+    wide = g.get_by_role("region", name="Statistics").evaluate("e => [...e.querySelectorAll('div, button')].filter(c => c.scrollWidth > c.clientWidth + 1).map(c => c.textContent)"); check("nothing in the numbers panel is cut", not wide, wide); print(picture(g, "point-panel"))
+    go("0, 0"); check("our own metres lead there", math.dist(at(), (0, 0)) < 60, at()); go(took[0]); check("what was copied leads back", math.dist(at(), here) < 60, [at(), here])
+    g.keyboard.press("/"); find.fill("43.6532, -79.3832"); g.wait_for_timeout(500); check("a place in Toronto is said to be outside", g.get_by_text("That place is outside the map").is_visible() and g.locator("[cmdk-item]").count() == 0); print(picture(g, "point-outside")); before = at(); g.keyboard.press("Enter"); g.wait_for_timeout(800); check("and Enter goes nowhere", at() == before, at())
+    find.fill("45.421928, -75.690428"); g.wait_for_timeout(500); print(picture(g, "point-found")); check("numbers of a place never load the house numbers", not heavy, heavy)
 def panel(g):
     kept = lambda: g.evaluate("JSON.parse(localStorage.getItem('world') ?? '{}')"); sheet, menu = g.get_by_role("dialog", name="World"), g.locator("[data-slot=select-content]"); travel = g.get_by_role("combobox", name="Travel")
     def tap(k):
@@ -163,7 +179,7 @@ def panel(g):
     tap(0); check("its button turns the pill on", kept()["layers"]["today"]["cars"] is True); print(picture(g, "panel-pad")); tap(13); tap(13); tap(14); check("left goes one ride back", here() == "Travel" and kept()["ride"] == "monowheel", [here(), kept()["ride"]])
 if __name__ == "__main__":
     QUERY = {"putting": "still&" + LAWN, "naming": "still&" + SHOPS, "guided": "guide=1&" + SHOPS, "panel": SHOPS}
-    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided", "searching", "panel"]
+    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided", "searching", "pointing", "panel"]
     clear()
     for name in want:
         with page(QUERY.get(name, "still&" + PLACE), pad=name in ("guided", "panel")) as g:

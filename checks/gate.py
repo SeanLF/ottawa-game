@@ -7,7 +7,7 @@ PLACES = {
     "park in solarpunk": "x=60&y=330&look=1.1&dream=1&month=7&hour=13",
     "hill at dusk": "x=-60&y=420&look=1.6&dream=0&month=12&hour=17",
 }
-FAULTS = ("compiled in a visible frame", "shown before it was ready", "THREE.WebGLProgram", "PAGE ")
+FAULTS = ("compiled in a ", "shown before it was ready", "THREE.WebGLProgram", "PAGE ")
 bad = 0
 for name, query in PLACES.items():
     with page(query, pad=True) as g:

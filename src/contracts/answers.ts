@@ -6,6 +6,7 @@ import type { Deck } from "../decks";
 import type { Face } from "../faces";
 import type { Index } from "../far/files";
 import type { Entry, Index as Pieces } from "../far/pieces";
+import type { Names } from "../yards/things";
 import type { Frame } from "../frame";
 import type { Fences } from "../furniture/fences";
 import type { Stock } from "../furniture/stock";
@@ -117,6 +118,7 @@ const fences: z.ZodType<Fences> = z.looseObject({ names: z.array(text).min(1), r
   if (away) say.addIssue({ code: "custom", message: `${away} fences leave their block` });
 });
 const flight = z.tuple([z.int(), z.int().min(0).max(2), number, number, number.nullable(), number, number, number, number.min(-0.2).max(0.2), number.min(0).max(90)]), flights: z.ZodType<Heard> = z.object({ now: number, at: number, live: z.boolean(), next: number.min(15), planes: z.array(flight) });
+const yards: z.ZodType<Names> = z.object({ names: z.array(z.string()).min(10), trees: number, pieces: z.array(z.tuple([number, number, number])).min(100) }).refine((y) => y.trees < y.names.length, "more kinds of trees than names");
 const route = z.array(number).min(4).refine((l) => l.length % 2 === 0, "not pairs of x and y"), stand = z.tuple([number, number, number]), airport: z.ZodType<Airport> = z.object({ runways: z.array(z.tuple([number, number, number, number, number])).length(4), seats: z.array(stand).min(6), parked: z.array(stand), ways: z.array(z.array(z.tuple([route, route]))) }).refine((a) => a.ways.length === a.runways.length && a.ways.every((w) => w.length === a.seats.length), "a runway or a stand has no way to it");
 const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/tile\/-?\d+\/-?\d+$/, tile],
@@ -129,6 +131,7 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/live$/, live],
   [/^\/planes$/, flights],
   [/^\/models\/far\/airport-\d+\.json$/, airport],
+  [/^\/models\/far\/yards-\d+\.json$/, yards],
   [/^\/indoor$/, indoor],
   [/^\/faces$/, z.array(z.looseObject({ ax: number, ay: number, bx: number, by: number, z0: number, z1: number, file: text, credit: text, own: z.string().regex(/^-?\d+$/) })) satisfies z.ZodType<Face[]>],
   [/^\/kinds$/, z.record(z.string().regex(/^-?\d+$/), z.int().min(0).max(9))],
