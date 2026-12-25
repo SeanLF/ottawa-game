@@ -1,7 +1,8 @@
 import json,functools,collections,numpy as np,shapely
 from scipy.spatial import cKDTree
 from land import HERE,CELL,local
-FILE=HERE/"cache/st1_walks.json"; KIND={"sidewalk":0,"path":0,"crossing":0,"steps":0,"link":0,"plaza":1,"cycleway":2}; STREET={"residential","tertiary","secondary","primary","unclassified","living_street"}
+import under
+FILE=HERE/"cache/st1_walks34.json"; KIND={"sidewalk":0,"path":0,"crossing":0,"steps":0,"link":0,"plaza":1,"cycleway":2}; STREET={"residential","tertiary","secondary","primary","unclassified","living_street"}
 PULL={"restaurant":1.4,"casual_eatery":1.4,"cafe":1.4,"coffee_shop":1.4,"bar":1.2,"hotel":2,"museum":8,"historic_site":4,"park":2,"shopping":6,"shopping_mall":10,"department_store":4,"food_and_beverage_store":1.6,"fashion_and_apparel_store":1.2,"college_university":2,"theatre_or_performing_arts_venue":3,"library":3,"train_station":14,"bus_station":8,"transit_station":14}
 def pull():
     at,w=[],[]
@@ -26,7 +27,7 @@ def built():
         l=shapely.LineString(xy)
         if l.length>=.5: out.append([kind,ids.setdefault(a,len(ids)),ids.setdefault(b,len(ids)),crowd(l),*[round(float(v),1) for v in np.asarray(xy).ravel()]])
     for q in S["walks"]:
-        if q["indoor"] or q["level"]<0 or len(q["line"])<2: continue
+        if (q["indoor"] or q["level"]<0) and not under.leads(q["osm"]) or len(q["line"])<2: continue
         xy=q["line"]
         if q["kind"]=="sidewalk" and not q["level"]: xy,n=beside(xy); seen["points moved off the road"]+=n
         seen[q["kind"]]+=1; add(KIND[q["kind"]],("osm",q["from"]),("osm",q["to"]),xy)

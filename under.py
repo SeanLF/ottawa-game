@@ -46,6 +46,11 @@ def ramps():
                 if end<REACH: todo.append((end,shapely.Point(l.coords[other])))
         todo.sort(key=lambda v:v[0])
     return far
+def leads(ids):
+    """Whether a way of the map belongs to an underpass, so that people walk there although it lies under the ground."""
+    return bool(set(ids)&mine())
+@functools.lru_cache(1)
+def mine(): W,_=ways(); return {W[k][0] for k in [*tunnels(),*ramps()]}
 def reached(k):
     """The part of an open way that lies within REACH of a mouth."""
     l=ways()[0][k][2]; a,b=ramps()[k]; parts=[shapely.ops.substring(l,0,min(l.length,REACH-a)) if a<REACH else None,shapely.ops.substring(l,max(0,l.length-(REACH-b)),l.length) if b<REACH else None]; return [q for q in parts if q is not None and q.length>.5]
@@ -88,16 +93,18 @@ def spread(q,p=2.):
     """A flat shape as triangles, with points along its edge so that heights can follow a bend."""
     T=[shapely.get_coordinates(t)[:3] for part in shapely.get_parts(q) for t in shapely.get_parts(shapely.constrained_delaunay_triangles(shapely.segmentize(part,p)))]; v,i=np.unique(np.round(np.concatenate(T),3),axis=0,return_inverse=True); i=i.reshape(-1,3); a,b,c=v[i[:,0]],v[i[:,1]],v[i[:,2]]; turn=(b[:,0]-a[:,0])*(c[:,1]-a[:,1])-(b[:,1]-a[:,1])*(c[:,0]-a[:,0]); return v,np.where((turn<0)[:,None],i[:,::-1],i)[abs(turn)>1e-6]
 def whole(g): return [q for q in shapely.get_parts(g) if q.geom_type=="Polygon" and q.area>.3]
-def remains(q):
-    """The squares of the ground mesh that an opening touches: which triangles go, and what is left of them, block by block."""
-    out={}; x0,y0,x1,y1=q.bounds; shapely.prepare(q)
-    for a in range(int(x0//2),int(x1//2)+1):
-        for b in range(int(y0//2),int(y1//2)+1):
-            for up,c in enumerate(([(0,0),(2,0),(0,2)],[(2,0),(2,2),(0,2)])):
-                t=shapely.Polygon([(a*2+x,b*2+y) for x,y in c])
-                if not q.intersects(t) or q.intersection(t).area<1e-4: continue
-                i,j=a//64,b//64; e=out.setdefault((i,j),{"gone":[],"left":[]}); e["gone"].append(((b-j*64)*64+a-i*64)*2+up)
-                for part in whole_small(t.difference(q)): v,k=spread(part,99.); e["left"]+=np.round(v[k].reshape(-1,2)-[i*128,j*128],3).ravel().tolist()
+def remains(shapes):
+    """The squares of the ground mesh that the openings touch: which triangles go, and what is left of them, block by block."""
+    out={}; T=shapely.STRtree(shapes); cells={(a,b) for q in shapes for a in range(int(q.bounds[0]//2),int(q.bounds[2]//2)+1) for b in range(int(q.bounds[1]//2),int(q.bounds[3]//2)+1)}
+    for a,b in sorted(cells):
+        near=T.query(shapely.box(a*2,b*2,a*2+2,b*2+2),predicate="intersects")
+        if not len(near): continue
+        hole=shapely.unary_union([shapes[k] for k in near])
+        for up,c in enumerate(([(0,0),(2,0),(0,2)],[(2,0),(2,2),(0,2)])):
+            t=shapely.Polygon([(a*2+x,b*2+y) for x,y in c])
+            if hole.intersection(t).area<1e-4: continue
+            i,j=a//64,b//64; e=out.setdefault((i,j),{"gone":[],"left":[]}); e["gone"].append(((b-j*64)*64+a-i*64)*2+up)
+            for part in whole_small(t.difference(hole)): v,k=spread(part,99.); e["left"]+=np.round(v[k].reshape(-1,2)-[i*128,j*128],3).ravel().tolist()
     return out
 def whole_small(g): return [q for q in shapely.get_parts(g) if q.geom_type=="Polygon" and q.area>1e-4]
 def edge(q,step=2.):
@@ -158,12 +165,14 @@ def built():
             if s.geom_type=="LineString" and s.length>1.:
                 q=shapely.get_coordinates(s)[[0,-1]]; e=(q[1]-q[0])/np.hypot(*(q[1]-q[0])); n=np.array([-e[1],e[0]]); n=n if O.distance(shapely.Point(q.mean(0)+n*.2))<.05 else -n; f=floor_at(mine,q); gates.append(np.round([*q[0],*q[1],*n,*lift(q,f),*(over(q)+PARAPET)],2).tolist())
         way=[np.round(np.c_[shapely.get_coordinates(shapely.line_interpolate_point(l,s)),z],2).ravel().tolist() for l,h,s,z,low in mine if low]
-        out.append({"ids":[W[q][0] for q in ks if L[q][4]],"floor":{"v":np.round(np.c_[v,z],3).ravel().tolist(),"t":t.ravel().tolist()},"roof":{"v":np.round(np.c_[r,lift(r,floor_at(mine,r))],3).ravel().tolist(),"t":k.ravel().tolist()},"walls":walls,"gates":gates,"ways":way,"ground":{f"{i},{j}":c for (i,j),c in remains(O).items()}})
+        out.append({"ids":[W[q][0] for q in ks if L[q][4]],"floor":{"v":np.round(np.c_[v,z],3).ravel().tolist(),"t":t.ravel().tolist()},"roof":{"v":np.round(np.c_[r,lift(r,floor_at(mine,r))],3).ravel().tolist(),"t":k.ravel().tolist()},"walls":walls,"gates":gates,"ways":way,"open":O})
     return out
-def served(): return json.dumps(built(),separators=(",",":")).encode()
+def served():
+    import stairs
+    B=built(); holes=[q for b in B for q in whole(b.pop("open"))]+stairs.openings(); return json.dumps({"passages":B,"ground":{f"{i},{j}":c for (i,j),c in remains(holes).items()}},separators=(",",":")).encode()
 @functools.lru_cache(1)
 def shut(least=3.):
     """The ground on top of the tunnels, where no path may be painted."""
     W,_=ways(); return shapely.unary_union([shapely.ops.substring(W[k][2],least,W[k][2].length-least).buffer(half(W[k][1])+.8,cap_style="flat") for k in tunnels()])
 if __name__=="__main__":
-    B=built(); print(round(len(served())/1e3),"kB"); [print(b["ids"],"floor",len(b["floor"]["t"])//3,"roof",len(b["roof"]["t"])//3,"walls",[(w,len(q)//6) for w,q in b["walls"]],"gates",b["gates"],"ground",{k:(len(c["gone"]),len(c["left"])//6) for k,c in b["ground"].items()}) for b in B]
+    B=built(); [print(b["ids"],"floor",len(b["floor"]["t"])//3,"roof",len(b["roof"]["t"])//3,"walls",[(w,len(q)//6) for w,q in b["walls"]],"gates",b["gates"],"open",round(b["open"].area),"m2") for b in B]
