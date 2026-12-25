@@ -3,7 +3,7 @@ import { uni } from "../core";
 import type { Drawer } from "../player/cycle";
 import { type Act as Clip, figure } from "../player/figure";
 import type { Wheels } from "../player/move.ts";
-import { boot, HIGH } from "./boot";
+import { HIGH } from "./boot";
 import { dust } from "./dust";
 import { nodded } from "./knock.ts";
 import { type Feet, shoes } from "./shoes";
@@ -17,7 +17,7 @@ export const skates = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> =
   if (!stroke) throw new Error(`${row.label} has no stroke`);
   const { id, poses, bones, frames, acts, feet }: About = await fetch("/models/folk/me-skate.json").then((r) => { if (!r.ok) throw new Error(`me-skate.json ${r.status}`); return r.json(); });
   const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses);
-  const all = new THREE.Group(), ice = row.ground === "ice", boots = shoes(me, feet, boot(!ice, "own"), floor), snow = dust(scene), cuts = trail(scene, 2, 0.02, 0.35, "blade");
+  const all = new THREE.Group(), ice = row.ground === "ice", boots = shoes(me, feet, !ice, floor), snow = dust(scene), cuts = trail(scene, 2, 0.02, 0.35, "blade");
   all.name = "skates";
   all.visible = false;
   me.whole.position.y = HIGH;

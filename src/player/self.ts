@@ -3,7 +3,7 @@ import { drawers as flights } from "../fly";
 import { air } from "../fly/air";
 import { type Fly, flyers } from "../fly/flight.ts";
 import { drawers } from "../rides";
-import { boot, HIGH } from "../rides/boot";
+import { HIGH } from "../rides/boot";
 import { type Feet as Pair, type Shoes, shoes } from "../rides/shoes";
 import type { About } from "../rides/board";
 import type { Drawer } from "./cycle";
@@ -48,7 +48,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     return made.get(name) ?? null;
   };
   const seated = (): Drawer | null => { if (!made.has("sits")) { made.set("sits", null); sits(scene, id, bones).then(keep("sits")).catch((e) => { console.warn("he cannot sit", String(e)); }); } return made.get("sits") ?? null; };
-  const laces = (): void => { if (asked) return; asked = true; get("me-skate.json").then((r) => r.json() as Promise<{ feet: Pair }>).then(({ feet }) => { boots = shoes(me, feet, boot(false, "own", true), floor); }).catch((e) => { console.warn("no boots beside the ice", String(e)); }); };
+  const laces = (): void => { if (asked) return; asked = true; get("me-skate.json").then((r) => r.json() as Promise<{ feet: Pair }>).then(({ feet }) => { boots = shoes(me, feet, false, floor, true); }).catch((e) => { console.warn("no boots beside the ice", String(e)); }); };
   const around = air(scene);
   all.name = "me";
   all.visible = false;

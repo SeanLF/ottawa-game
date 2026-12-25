@@ -43,7 +43,7 @@ const use = (s: Slot): void => {
 };
 const away = (s: Slot): void => { last = s; if (s.hand) show("hand", "empty"); else world.set({ ride: "walk" }); };
 const shut = (): void => { show("wheel", null); input.layer("thumb", false); input.layer("wheel", false); };
-const turn = (by: number): void => { const now = see("wheel"); if (now) { push = [0, 0]; show("wheel", { page: (now.page + by + pages.length) % pages.length, at: null }); } };
+const turn = (by: number): void => { const now = see("wheel"); if (now) { push = [0, 0]; show("wheel", { ...now, page: (now.page + by + pages.length) % pages.length, at: null }); } };
 const take = (): void => { const now = see("wheel"); shut(); if (now?.at != null) use(slotsOf(now.page)[now.at]); };
 /** The mouse pushes the wheel as a stick does, from wherever it is. */
 export const pushed = (dx: number, dy: number): void => { const x = push[0] + dx / REACH, y = push[1] - dy / REACH, far = Math.max(1, Math.hypot(x, y)); push = [x / far, y / far]; };
@@ -84,11 +84,11 @@ export const wheel = {
     const t = performance.now() / 1000, open = BUSY.filter((l) => input.layers.includes(l));
     for (const b of buttons) {
       const busy = open.some((l) => l !== b.over);
-      if (!b.press.open && (busy || buttons.some((other) => other.press.open))) { b.press = input.hold(b.action) > 0.3 ? DONE : { since: null, open: false }; continue; }
+      if (!b.press.open && (busy || buttons.some((other) => other.press.open))) { if (b.action === "wheel" && !busy && b.press !== DONE && input.device() === "pad" && input.hold("wheel") > 0.3) turn(-1); b.press = input.hold(b.action) > 0.3 ? DONE : { since: null, open: false }; continue; }
       const [next, did] = pressed(b.press, input.hold(b.action) > 0.3, t);
       b.press = next;
       if (did === "tap") b.tap();
-      if (did === "open") { push = [0, 0]; show("wheel", { page: b.page(), at: null }); input.layer("wheel", true); input.layer("thumb", b.thumb); }
+      if (did === "open") { push = [0, 0]; show("wheel", { by: b.action, page: b.page(), at: null }); input.layer("wheel", true); input.layer("thumb", b.thumb); }
       if (did === "take") { page = see("wheel")?.page ?? page; take(); }
     }
     const now = see("wheel");

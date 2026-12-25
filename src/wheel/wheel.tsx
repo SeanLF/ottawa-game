@@ -43,9 +43,9 @@ export const Wheel = () => {
     <div role="menu" aria-label="Quick wheel" className="menu fixed inset-0 z-30 grid cursor-none place-items-center bg-[#0c0f12]/45 backdrop-blur-md transition-opacity duration-120 starting:opacity-0" onPointerMove={(e) => pushed(e.movementX, e.movementY)} onClick={wheel.take}
       onWheel={(e) => { if (e.timeStamp - turned > REST && Math.abs(e.deltaY) > 2) { turned = e.timeStamp; wheel.turn(Math.sign(e.deltaY)); } }}>
       <div className="absolute top-[max(1rem,calc(50%-19rem))] flex items-center gap-3 text-foreground">
-      <Keys action="lastpage" className={TURNS} />
+      {!(pad && now.by === "wheel") && <Keys action={pad ? "wheel" : "lastpage"} className={TURNS} />}
       <ol className="flex gap-1 rounded-full bg-[#0c0f12]/60 p-1 text-sm font-semibold">{pages.map((p, n) => <li key={p.says} aria-current={n === now.page || undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground", n === now.page && "bg-white text-[#1d1d1f]")}>{p.says}</li>)}</ol>
-      <Keys action="nextpage" className={TURNS} />
+      {(pad || now.by !== "arms") && <Keys action="nextpage" className={TURNS} />}
       </div>
       <div key={now.page} className="relative transition-[opacity,scale] duration-180 ease-sheet starting:scale-94 starting:opacity-0 motion-reduce:starting:scale-100" style={{ width: rem(ACROSS), height: rem(ACROSS) }}>
         <svg viewBox={`${-ACROSS / 2} ${-ACROSS / 2} ${ACROSS} ${ACROSS}`} className="absolute inset-0 size-full overflow-visible" aria-hidden>
