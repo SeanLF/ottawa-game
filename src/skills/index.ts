@@ -18,7 +18,7 @@ onHappen((e: Event) => {
   ears.forEach((f) => { f(); });
   if (!next.ups.length) return;
   turned += 1;
-  for (const { skill, at } of next.ups) post({ title: `${skill.says}, level ${at}`, line: [skill.lines[at], given(skill, at)].filter(Boolean).join(" "), symbol: skill.symbol, least: LEAST });
+  for (const { skill, at } of next.ups) post({ title: `${skill.says}, level ${at}`, line: [skill.lines[at], given(skill, at)].filter(Boolean).join(" "), symbol: skill.symbol, least: LEAST, rings: at in skill.lines && at > 1 });
   keep();
 });
 addEventListener("pagehide", keep);
