@@ -18,6 +18,8 @@ import { dents } from "../harm/harm.ts";
 import { jolted, standing } from "../harm/standing";
 import { hum, VOICES } from "../rides/hum.ts";
 import { struck } from "./struck.ts";
+import { aftermath } from "../people/aftermath.ts";
+import { deeds } from "../people/harm.ts";
 import { crossed, manners, speeding } from "../street/manners.ts";
 import { mayFall, unseat } from "../street/unseated.ts";
 import { skid } from "../rides/skid";
@@ -45,7 +47,7 @@ type Loose = Folk["herd"][number];
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
 type Prize = Spot & { ride?: Ride; stands?: Parked; rider?: Person; loose?: Loose; small?: Small };
 const LATELY = 0.7, CURB = 3.4, REMINDS = 7, STANDS = 0.4, TELLS = 1.2, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4, KEEPS = 12, GONE = 120, GUIDES = 7, HORNS = 45, STOREY = 2.2, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
-const BROKE = 8, /** Before his middle, so that he meets a post before it stops him. */ NOSED = 0.5, ACCIDENTS = new Set(["ran", "crash", "bump", "crowd"]), CITY = new Set(["sign", "lamp", "signal", "fence", "thing"]), ROOMS = new Set(["riding", "armed", "wheel", "thumb", ...Object.keys(register)]);
+const BROKE = 8, /** Before his middle, so that he meets a post before it stops him. */ NOSED = 0.5, ACCIDENTS = new Set(["ran", "knocked", "killed", "crash", "bump", "crowd"]), CITY = new Set(["sign", "lamp", "signal", "fence", "thing"]), ROOMS = new Set(["riding", "armed", "wheel", "thumb", ...Object.keys(register)]);
 /** Whatever somebody rides or has left standing near him, he can take, and leave anywhere again. */
 export const taking = (site: Site) => {
   const robbed = new Map<Person, number>(), locked = new Map<string, Parked>(), gone = new Set<string>(), left: Parked[] = [], sound = whistle();
@@ -216,14 +218,15 @@ export const taking = (site: Site) => {
     const { face } = last, at = { x: me.x, y: me.y, face }, body = bodyOf(ride), street = site.street(), riders = law.riders();
     if (speed < ram.swift || !gun?.taught()) return;
     for (const p of crowd.people) {
-      if (gun.fallen(p) || Math.abs(p.x - me.x) + Math.abs(p.y - me.y) > 12 || !under(at, body, speed * dt * 2, p)) continue;
+      if (gun.fallen(p) || aftermath.suffers(p) || Math.abs(p.x - me.x) + Math.abs(p.y - me.y) > 12 || !under(at, body, speed * dt * 2, p)) continue;
       const safe = crowd.child(p) || crowd.spared(p) || crowd.parts.get(p)?.shown === "pram";
       if (safe) { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); continue; }
       if (riders.includes(p)) law.bolts(p, face);
-      if (!crowd.quiet(p)) happen("ran", law.is(p) ? "officer" : "person", speed);
-      gun.knock(p, ...pushed(at, p, speed));
+      const harm = law.is(p) ? null : aftermath.ran(p, ride, speed);
+      if (harm !== "dead" && !crowd.quiet(p)) happen("ran", law.is(p) ? "officer" : "person", speed);
+      if (harm === "stumbles") { const to = leapt(at, body, p); if (site.free(to.x, to.y)) Object.assign(p, to); } else gun.knock(p, ...pushed(at, p, speed), harm ? harm === "dead" : undefined);
       sound.thud();
-      did("ran", true);
+      did(harm ? deeds[harm] : "ran", true);
       suffers(ram.body);
     }
     for (const b of crowd.herd) if (!b.bolts && Math.abs(b.x - me.x) + Math.abs(b.y - me.y) < 12 && under(at, body, speed * dt * 2, b, 1)) { b.bolts = { since: uni.uT.value, way: face }; sound.thud(); suffers(ram.body); }
@@ -232,9 +235,11 @@ export const taking = (site: Site) => {
       if (share(weightOf(ride), heft(r)) > 0 || !r.rider || r.rider.child || rowOf(street.who(r)).spared || Math.abs(r.x - me.x) + Math.abs(r.y - me.y) > 12 || !under(at, body, speed * dt * 2, r, 0.8)) continue;
       const got = street.take(r), to = got && leapt(at, body, got), who = got && to && crowd.alight(got.rider, { ...to, z: got.z, face: got.face });
       if (got && to) { const lies = street.park({ model: got.model, paint: got.paint, x: to.x + Math.cos(face), y: to.y + Math.sin(face), z: got.z, face: got.face + 0.7 }); if (lies) left.push(lies); }
-      if (who) { happen("ran", "person", speed); gun.knock(who, ...pushed(at, who, speed)); }
+      const harm = who && aftermath.ran(who, ride, speed);
+      if (who && harm !== "dead") happen("ran", "person", speed);
+      if (who && harm !== "stumbles") gun.knock(who, ...pushed(at, who, speed), harm === "dead");
       sound.thud();
-      did("ran", true);
+      did(harm ? deeds[harm] : "ran", true);
       suffers(ram.body);
     }
   };
@@ -311,7 +316,7 @@ export const taking = (site: Site) => {
     return true;
   };
   return {
-    law,
+    law, /** He stands again and may fall again. */ rises: (p: Person): void => { gun?.rises(p); }, high: (p: Person): number => gun?.high(p) ?? 0,
     /** How big he is on a ride: the car he took, or the ride with him on it. */
     body: (ride: string | null): Body & { steel: boolean } => { const kind = (ride ?? "walk") as Vehicle, own = bodyOf(kind); return { ...own, front: Math.max(NOSED, own.front), steel: Boolean(rows[kind].engine) }; },
     /** Puts a car there that is his own; the one that he left somewhere comes along. */

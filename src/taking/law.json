@@ -11,6 +11,8 @@
     "bump": { "leaves": 1, "says": "Bumped into people", "fine": 50, "charge": "Elbows", "accuse": "Coups de coude", "covered": "all" },
     "crowd": { "leaves": 1, "says": "Rode through a crowd", "fine": 400, "charge": "Riding through a crowd", "accuse": "Course à travers la foule" },
     "ran": { "leaves": 2, "says": "Ran somebody over", "fine": 7500, "charge": "Ran somebody over", "accuse": "Personne renversée", "covered": "once" },
+    "knocked": { "leaves": 1, "says": "Knocked somebody over", "fine": 900, "charge": "Knocked somebody over", "accuse": "Personne bousculée", "covered": "once" },
+    "killed": { "leaves": 4, "says": "Killed somebody", "fine": 90000, "charge": "Dangerous driving causing death", "accuse": "Conduite dangereuse causant la mort" },
     "sign": { "leaves": 1, "says": "Knocked over a sign", "fine": 350, "charge": "A street sign", "accuse": "Un panneau de rue", "covered": "all" },
     "lamp": { "leaves": 1, "says": "Knocked over a lamp post", "fine": 6800, "charge": "A lamp post", "accuse": "Un lampadaire" },
     "signal": { "leaves": 1, "says": "Knocked over a traffic light", "fine": 24000, "charge": "A traffic light", "accuse": "Un feu de circulation" },
