@@ -30,9 +30,9 @@
       { "id": "monowheel", "about": "One wheel and no excuse. Turns tighter than anything.", "symbol": "circle.inset.filled", "set": { "ride": "monowheel" } },
       { "id": "motorcycle", "about": "The fastest thing here without doors.", "symbol": "motorcycle.fill", "set": { "ride": "motorcycle" }, "not": ["solarpunk"] },
       { "id": "horse", "about": "Walks, trots, gallops. Needs no charging.", "symbol": "figure.equestrian.sports", "set": { "ride": "horse" }, "told": { "old": "One horsepower. Runs on oats.", "cyberpunk": "A real one. Everybody will ask." } },
-      { "id": "skates", "about": "For the canal and the rinks. On dry pavement they have wheels.", "symbol": "figure.ice.skating", "set": { "ride": "skates" } },
-      { "id": "dogsled", "about": "A team of dogs, and brakes in name only.", "symbol": "dog.fill", "set": { "ride": "dogsled" } },
-      { "id": "skis", "about": "Cross-country. Quiet, steady, all winter.", "symbol": "figure.skiing.crosscountry", "set": { "ride": "skis" } },
+      { "id": "skates", "about": "For the canal and the rinks. On dry pavement they have wheels.", "symbol": "figure.ice.skating", "set": { "ride": "skates" }, "told": { "old": "Blades on boots. On dry ground they have wheels, the latest craze." } },
+      { "id": "dogsled", "about": "A team of dogs, and brakes in name only.", "symbol": "dog.fill", "set": { "ride": "dogsled" }, "told": { "old": "Six dogs and a stack of blankets. The mail comes this way too." } },
+      { "id": "skis", "about": "Cross-country. Quiet, steady, all winter.", "symbol": "figure.skiing.crosscountry", "set": { "ride": "skis" }, "told": { "old": "Two planks from Norway. People will stop and point." } },
       { "id": "snowmobile", "about": "The loudest way across fresh snow.", "symbol": "snowflake", "set": { "ride": "snowmobile" }, "not": ["solarpunk"] }
     ] },
     { "says": "Sky", "slots": [
