@@ -10,7 +10,7 @@ import { post } from "./toasts.ts";
 export type MapSize = "small" | "near" | "large";
 export type StatsSize = "off" | "small" | "large";
 /** The tabs of the menu, and `world`, the small panel at the sun with the city in view beside it. */
-export const TABS = ["things", "words", "feats", "city", "ease", "help"] as const;
+export const TABS = ["things", "skills", "words", "feats", "city", "ease", "help"] as const;
 export type Tab = (typeof TABS)[number];
 export type SheetName = "none" | "world" | Tab;
 export interface Notice { symbol: string; says: string; action?: string }

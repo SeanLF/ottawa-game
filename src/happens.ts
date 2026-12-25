@@ -29,6 +29,7 @@ export const WHAT = {
   high: "he is up in the air; much: metres",
   asked: "he sends a note about the city",
   linked: "he copies a link to a spot",
+  sat: "he sits; much: seconds since the last time it was said",
   searched: "he goes to a place he looked up",
 } as const;
 export type What = keyof typeof WHAT;

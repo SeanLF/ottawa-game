@@ -12,6 +12,7 @@ import type { Post } from "../room";
 import rules from "../traffic.json" with { type: "json" };
 import { garage, packed, type Vehicle, type Yard } from "../wheels";
 import { beside, type Car, type Garden, gardenOf, lotsOf, outside } from "./garden";
+import { pondAt } from "../water/skateway";
 import { CELL, crownsIn, type Names, type Square, square, squareOf, thingsIn } from "./things";
 
 /** Life along the streets where no detailed block stands: real trees, lamps and benches, and what a house brings with it. Only near him, one cell of 128 m at a time. */
@@ -44,7 +45,7 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
   };
   const raise = (i: number, j: number, s: Square, piece: Piece): Cell => {
     const key = name(i, j), lots = lotsOf(piece, i, j), born = clock(), z = (x: number, y: number): number => height(x, y) ?? 0;
-    const free = (x: number, y: number, room: number): boolean => lots.homes.every((h) => Math.abs(h.x - x) + Math.abs(h.y - y) > 60 || outside(h, x, y) > room);
+    const free = (x: number, y: number, room: number): boolean => pondAt(x, y) === null && lots.homes.every((h) => Math.abs(h.x - x) + Math.abs(h.y - y) > 60 || outside(h, x, y) > room);
     const garden: Garden = gardenOf(lots, (x, y) => free(x, y, 0.5)), things = thingsIn(s, names, i, j), rows: number[] = [], sort: number[] = [], bushes: Spot[] = garden.bushes.map((b) => ({ ...b, z: z(b.x, b.y) })), posts: Post[] = [], list: Lent[] = [], fences: Board[] = [];
     const tree = (x: number, y: number, high: number, wide: number, kind: number, dream: boolean): void => { rows.push(x, y, z(x, y), high, wide, dream ? 1 : 0); sort.push(kind + 1); if (!dream) posts.push({ x, y, r: 0.28 }); };
     /** A garden gets a tree by rule only where no real one is near. */
