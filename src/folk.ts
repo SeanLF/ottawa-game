@@ -82,18 +82,19 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     }
     return 0;
   };
+  const planted = (x: number, y: number): boolean => { for (const q of world.posts?.(x, y) ?? []) if (Math.hypot(q.x - x, q.y - y) < q.r + 0.35) return true; return false; };
   const arrive = (close: boolean) => {
     const w = find(close);
     if (!w) return;
     const s = chance() * w.long, [x, y, dx, dy] = spot(w, s), z = world.deck(x, y) ?? world.height(x, y), far = Math.hypot(x - me.x, y - me.y);
-    if (z === null || far > REACH || far < 5 || world.solid(x, y)) return;
+    if (z === null || far > REACH || far < 5 || world.solid(x, y) || planted(x, y)) return;
     const now = air(), way = ways.indexOf(w), wide = w.kind === 3 ? 3.2 : w.kind === 1 ? 2 : 0.55;
     if (chance() < (me.dream ? 0.34 : 0.16) && w.long > 5) {
       const { id, members } = party(true, now, chance), many = members.length, kinds = cast(members, x, y), off = (chance() < 0.5 ? -1 : 1) * (wide + 0.5), cx = x - dy * off, cy = y + dx * off, turn = chance() * 6.28;
       if (world.track?.(cx, cy, 1.1) || (!me.dream && road?.(cx, cy, KERB))) return;
       for (let k = 0; k < many; k += 1) {
         const a = turn + k * 6.28 / many, r = many === 1 ? 0 : 0.42 + many * 0.09, px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
-        if (!world.solid(px, py) && dry(world, px, py)) enter(members[k], id, 0, now.rain, kinds[k], { x: px, y: py, z: world.deck(px, py) ?? world.height(px, py) ?? z, face: a + Math.PI + (chance() - 0.5) * 0.3, way, forth: true, s, side: -Math.sign(off) * wide });
+        if (!world.solid(px, py) && !planted(px, py) && dry(world, px, py)) enter(members[k], id, 0, now.rain, kinds[k], { x: px, y: py, z: world.deck(px, py) ?? world.height(px, py) ?? z, face: a + Math.PI + (chance() - 0.5) * 0.3, way, forth: true, s, side: -Math.sign(off) * wide });
       }
       return;
     }
