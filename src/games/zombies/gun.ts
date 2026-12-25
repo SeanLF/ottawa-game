@@ -11,8 +11,8 @@ export const fire = (gun: Gun, make: Make, t: number): { gun: Gun; bang: boolean
   return { gun: next.rounds ? next : reload(next, make, t + make.every), bang: true };
 };
 
-type Triple = readonly [number, number, number];
-export interface Body { x: number; y: number; z: number; face: number; size: number; wide?: number }
+export type Triple = readonly [number, number, number];
+export interface Body { x: number; y: number; z: number; face: number; size: number; wide?: number; lean?: number }
 export type Part = "head" | "body";
 const LEAN = 0.24, HEAD = { high: 1.52, wide: 0.17 }, TRUNK = { low: 0.25, high: 1.3, wide: 0.27 };
 const ball = (from: Triple, way: Triple, at: Triple, wide: number): number | null => {
@@ -30,7 +30,7 @@ const post = (from: Triple, way: Triple, x: number, y: number, low: number, high
 export const struck = <T extends Body>(from: Triple, way: Triple, bodies: Iterable<T>, reach: number): { body: T; part: Part; far: number } | null => {
   let best: { body: T; part: Part; far: number } | null = null;
   for (const body of bodies) {
-    const { x, y, z, face, size, wide: more = 1 } = body, lx = Math.cos(face) * LEAN * size, ly = Math.sin(face) * LEAN * size;
+    const { x, y, z, face, size, wide: more = 1, lean = LEAN } = body, lx = Math.cos(face) * lean * size, ly = Math.sin(face) * lean * size;
     for (const [part, far] of [["head", ball(from, way, [x + lx, y + ly, z + HEAD.high * size], HEAD.wide * size * more)], ["body", post(from, way, x + lx * 0.4, y + ly * 0.4, z + TRUNK.low * size, z + TRUNK.high * size, TRUNK.wide * size * more)]] as const) if (far !== null && far < (best?.far ?? reach)) best = { body, part, far };
   }
   return best;

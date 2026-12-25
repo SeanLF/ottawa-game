@@ -1,10 +1,10 @@
 import { ACTS, type Act } from "./poses.ts";
 
-export type State = "calm" | "flees" | "bitten" | "turning" | "zombie" | "down" | "cured";
-export interface Soul { state: State; since: number; until: number }
+export type State = "calm" | "flees" | "bitten" | "turning" | "zombie" | "down" | "cured" | "hurt";
+export interface Soul { state: State; since: number; until: number; lay?: true }
 export interface Happens { t: number; fear: boolean; bite: boolean; shot: boolean; cures: boolean; spared: boolean; calms: number; turns: number }
 export const long = (act: Act): number => (ACTS[act].frames - 1) / ACTS[act].fps;
-const LIES = 1.1, HEALS = long("drop") + LIES + long("wake");
+const LIES = 1.1, HEALS = long("drop") + LIES + long("wake"), KNEELS = long("wake") / 2;
 export const CALM: Soul = { state: "calm", since: 0, until: 0 };
 const to = (state: State, since: number, lasts = Infinity): Soul => ({ state, since, until: since + lasts });
 export const next = (soul: Soul, { t, fear, bite, shot, cures, spared, calms, turns }: Happens): Soul => {
@@ -12,12 +12,14 @@ export const next = (soul: Soul, { t, fear, bite, shot, cures, spared, calms, tu
     case "calm":
     case "flees":
       if (bite && !spared) return to("bitten", t, long("bitten"));
+      if (shot && !spared) return to("hurt", t);
       if (fear) return soul.state === "flees" ? { ...soul, until: t + calms } : to("flees", t, calms);
       return soul.state === "flees" && t >= soul.until ? to("calm", t) : soul;
     case "bitten": return t >= soul.until ? to("turning", soul.until, turns) : soul;
     case "turning": return t >= soul.until ? to("zombie", soul.until) : soul;
     case "zombie": return shot ? (cures ? to("cured", t, HEALS) : to("down", t)) : soul;
     case "cured": return t >= soul.until ? to("flees", soul.until, calms) : soul;
+    case "hurt": return bite && !spared ? { ...to("turning", t, turns + KNEELS), lay: true } : soul;
     case "down": return soul;
   }
 };
@@ -31,10 +33,11 @@ export const petted = ({ state, since, until }: Soul, t: number): Petted | null 
   if (state === "cured") return t < until - FALL ? { act: "fall", since } : { act: "fall", since: until - FALL, back: true };
   return null;
 };
-export const posed = ({ state, since }: Soul, t: number): { act: Act; since: number } | null => {
+export const posed = ({ state, since, lay }: Soul, t: number): { act: Act; since: number } | null => {
   const age = t - since;
   if (state === "bitten") return { act: "bitten", since };
-  if (state === "turning") return { act: "turning", since };
+  if (state === "hurt") return age < long("struck") ? { act: "struck", since } : { act: "holds", since };
+  if (state === "turning") return { act: lay && age < KNEELS ? "wake" : "turning", since };
   if (state === "zombie") return age < long("rise") ? { act: "rise", since } : null;
   if (state === "down") return age < long("drop") ? { act: "drop", since } : { act: "lie", since };
   if (state === "cured") return age < long("drop") ? { act: "drop", since } : age < long("drop") + LIES ? { act: "lie", since } : { act: "wake", since: since + long("drop") + LIES };

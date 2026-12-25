@@ -9,8 +9,8 @@ export type MapSize = "small" | "near" | "large";
 export type StatsSize = "off" | "small" | "large";
 export type SheetName = "none" | "help" | "world";
 export interface Notice { symbol: string; says: string; action?: string }
-export interface View { game: Board | null; dream: number; device: Device; family: Family; keys: readonly Control[]; map: MapSize; held: boolean; floor: number | null; floors: number[]; sheet: SheetName; row: string; tab: "desk" | "pad"; stats: StatsSize; place: string; step: string; dots: string; notice: Notice; told: boolean; finding: boolean; telling: boolean; ready: boolean; named: boolean; night: boolean; broken: boolean; drawn: boolean }
-const start: View = { game: null, dream: 0, device: input.device(), family: input.family(), keys: input.active, map: "small", held: false, floor: null, floors: [], sheet: "none", row: "", tab: "desk", stats: "off", place: "", step: "", dots: "", notice: { symbol: "", says: "" }, told: false, finding: false, telling: false, ready: false, named: false, night: false, broken: false, drawn: false };
+export interface View { share: number; game: Board | null; dream: number; device: Device; family: Family; touchpad: boolean; keys: readonly Control[]; map: MapSize; held: boolean; floor: number | null; floors: number[]; sheet: SheetName; row: string; tab: "desk" | "pad"; stats: StatsSize; place: string; step: string; dots: string; notice: Notice; told: boolean; finding: boolean; telling: boolean; ready: boolean; named: boolean; night: boolean; broken: boolean; drawn: boolean }
+const start: View = { share: 0, game: null, dream: 0, device: input.device(), family: input.family(), touchpad: false, keys: input.active, map: "small", held: false, floor: null, floors: [], sheet: "none", row: "", tab: "desk", stats: "off", place: "", step: "", dots: "", notice: { symbol: "", says: "" }, told: false, finding: false, telling: false, ready: false, named: false, night: false, broken: false, drawn: false };
 export const store = createStateStore({ ...start });
 export const see = <K extends keyof View>(k: K) => store.get(`/${k}`) as View[K];
 export const show = <K extends keyof View>(k: K, v: View[K]) => store.set(`/${k}`, v);
@@ -27,21 +27,24 @@ const notify = () => {
   store.update({ "/notice": notice, "/told": true });
   hide = window.setTimeout(() => show("told", false), HOLD);
 };
-/** A short notice of what a key would do here, such as the skates on the ice. */
-export const offer = (action: string, says: string): void => {
+export const note = (notice: Notice, hold = HOLD): void => {
   clearTimeout(hide);
-  store.update({ "/notice": { symbol: "", says, action }, "/told": true });
-  hide = window.setTimeout(() => show("told", false), HOLD * 2);
+  store.update({ "/notice": notice, "/told": true });
+  hide = window.setTimeout(() => show("told", false), hold);
 };
+export const hush = (): void => { clearTimeout(hide); if (see("told")) show("told", false); };
+/** A short notice of what a key would do here, such as the skates on the ice. */
+export const offer = (action: string, says: string): void => note({ symbol: "", says, action }, HOLD * 2);
 document.documentElement.dataset.device = input.device();
 const by = (hand: "keys" | "hand") => { document.documentElement.dataset.by = hand; };
 addEventListener("keydown", () => by("keys"), true);
 addEventListener("pointerdown", () => by("hand"), true);
-addEventListener("pointermove", (e) => { if (e.movementX || e.movementY) by("hand"); }, true);
+addEventListener("pointermove", (e) => { if ((e.movementX || e.movementY) && input.device() !== "pad") by("hand"); }, true);
 input.heard(() => {
   const device = input.device();
   if (device !== see("device")) { show("device", device); show("tab", device === "pad" ? "pad" : "desk"); }
   show("family", input.family());
+  show("touchpad", input.touchpad());
   notify();
   if (see("sheet") !== "help") show("keys", input.active);
   document.documentElement.dataset.device = device;

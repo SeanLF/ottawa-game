@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import motions from "../../player/rides.json" with { type: "json" };
+import street from "../../traffic.json" with { type: "json" };
+import { landing, meant, rides, upset } from "./taking.ts";
+
+const me = { x: 0, y: 0, look: 0 };
+test("he is offered the ride he looks at, not one behind him or out of reach", () => {
+  const ahead = { x: 2.5, y: 0 }, beside = { x: 0, y: 2.4 }, behind = { x: -2, y: 0 }, away = { x: 9, y: 0 };
+  assert.equal(meant(me, [beside, behind, ahead, away], 3.2, null), ahead);
+  assert.equal(meant(me, [behind, away], 3.2, null), null);
+});
+test("the offer does not jump between two bikes side by side, nor flicker at the edge of his reach", () => {
+  const a = { x: 2, y: 0.3 }, b = { x: 2, y: -0.25 }, edge = { x: 3.6, y: 0 };
+  assert.equal(meant(me, [a, b], 3.2, a), a);
+  assert.equal(meant(me, [edge], 3.2, null), null);
+  assert.equal(meant(me, [edge], 3.2, edge), edge);
+});
+test("the rider starts back, runs after him, shakes a fist and then lets it be", () => {
+  const seen = [0.1, 1.5, 6, 60].map((t) => upset(rides.robbed, 100, 100 + t));
+  assert.deepEqual(seen.map((s) => s?.act ?? null), ["startle", "jog", "fist", null]);
+  assert.equal(seen[2]?.since, 100 + rides.robbed[0].lasts + rides.robbed[1].lasts);
+});
+test("the rider lands beside the bike on his side, and never in a wall", () => {
+  const bike = { x: 0, y: 0, face: 0 };
+  assert.ok(landing(bike, { x: 0, y: 2 }, 1, () => true).y > 0.9);
+  assert.ok(landing(bike, { x: 0, y: -2 }, 1, () => true).y < -0.9);
+  assert.ok(landing(bike, { x: 0, y: 2 }, 1, (_, y) => y < 0.5).y < 0.5);
+});
+test("every bike of the street can be ridden", () => {
+  for (const model of Object.keys(street.bikes.kinds)) assert.ok(rides.takes[model] && rides.takes[model].ride in motions, model);
+});

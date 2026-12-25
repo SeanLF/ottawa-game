@@ -7,16 +7,17 @@ import { gait, type Name, pace } from "./gait.ts";
 import { rows, type Vehicle } from "./move.ts";
 import { me as body } from "../core";
 import { hold } from "./hold";
+import { type Mount, nameOf, taken } from "./taken.ts";
 import type { Player } from "./player";
 
 const NEAR = 1.0, NOD = 16;
 export const self = async (scene: THREE.Scene, player: Player) => {
-  const { id, bones, frames, acts: table } = await about(), floor = { value: 0 }, me = await figure(id, bones, frames, floor), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), made = new Map<Vehicle, Drawer | null>();
+  const { id, bones, frames, acts: table } = await about(), floor = { value: 0 }, me = await figure(id, bones, frames, floor), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), made = new Map<string, Drawer | null>();
   let nod = 0, faces = 0;
-  const fetched = (ride: Vehicle): Drawer | null => {
-    const { draw } = rows[ride];
-    if (!made.has(ride)) { made.set(ride, null); (drawers[draw]?.(scene, rows[ride]) ?? Promise.reject(new Error(`nobody draws ${draw}`))).then((d) => made.set(ride, d)).catch((e) => { console.warn(`no ${ride}`, String(e)); }); }
-    return made.get(ride) ?? null;
+  const fetched = (ride: Vehicle, other: Mount | null): Drawer | null => {
+    const { draw } = rows[ride], name = other ? nameOf(other) : ride;
+    if (!made.has(name)) { made.set(name, null); (drawers[draw]?.(scene, other ? { ...rows[ride], model: other.model } : rows[ride]) ?? Promise.reject(new Error(`nobody draws ${draw}`))).then((d) => made.set(name, d)).catch((e) => { console.warn(`no ${name}`, String(e)); }); }
+    return made.get(name) ?? null;
   };
   all.name = "me";
   all.visible = false;
@@ -24,8 +25,9 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   return (dt: number, outside: boolean): void => {
     const now = player.pose();
     nod += (now.jolt - nod) * (1 - Math.exp(-NOD * dt));
-    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, drawn = p.ride ? fetched(p.ride) : null;
-    for (const [ride, draw] of made) draw?.(dt, seen && p.ride === ride ? p : null);
+    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, other = taken.now?.ride === p.ride ? taken.now : null, drawn = p.ride ? fetched(p.ride, other) : null;
+    if (taken.near) fetched(taken.near.ride, taken.near);
+    for (const draw of made.values()) draw?.(dt, seen && draw === drawn ? { ...p, paint: other?.paint } : null);
     const held = p.ride ? null : hold.now, whole = held?.figure.whole ?? all, shown = seen && !drawn;
     all.visible = shown && !held;
     if (hold.now) { hold.now.figure.whole.visible = shown && held !== null; if (!shown || !held) hold.now.carry(0); }

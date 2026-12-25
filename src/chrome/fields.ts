@@ -15,6 +15,7 @@ export const fieldsOf = (schema: z.core.JSONSchema.BaseSchema, words: Record<str
 });
 const within = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));
 export type Waits = Record<string, string>;
+export const offered = <T extends { value: string }>(options: T[], apart: string[], waits: Waits, now: string): [usual: T[], apart: T[]] => [options.filter((o) => !apart.includes(o.value)), options.filter((o) => apart.includes(o.value) && (o.value === now || !(o.value in waits)))];
 export const change = (f: Field, value: unknown, by: -1 | 1, waits: Waits = {}): unknown => {
   if (f.kind === "toggle") return by > 0;
   if (f.kind === "choice") {

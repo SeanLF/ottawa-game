@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { type Pixels, pixels } from "./pixels";
 import { shared } from "./facade.glsl.js";
 import { nearby, uNear } from "./nearby";
 import { install, uGarden, uLit, uNight, uSeason, uShut } from "./season";
@@ -11,7 +12,7 @@ export const floats = (s: string) => new Float32Array(Uint8Array.fromBase64(s).b
 export const ask = new URLSearchParams(location.search);
 export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
 const memo: Me | null = JSON.parse(sessionStorage.getItem("me") ?? "null");
-export const fresh = !memo;
+export const fresh = !memo && !ask.has("x");
 export const me: Me = memo ?? { x: 10.4, y: 7.8, look: -2.61, tilt: 0.1, lift: 0, dream: 0, indoors: null };
 for (const k of ["x", "y", "look", "tilt", "lift", "dream", "indoors"] as const) if (ask.has(k)) me[k] = Number(ask.get(k));
 export const still = ask.has("still");
@@ -52,10 +53,12 @@ const queue: [t: THREE.Texture, layers: number[], ok: () => void][] = [];
 let chip: THREE.WebGLRenderer | null = null, moved = 0;
 export const sentAt = () => moved;
 export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; }, onChip = () => chip;
-export const drain = (most: number, room: number) => {
-  for (let k = 0, sent = 0; k < most && sent < room; k += 1) {
+/** Sends waiting pictures until so many bytes or milliseconds are spent, and says whether some are left. */
+export const drain = (most: number, room: number, ms = Infinity): boolean => {
+  const from = performance.now();
+  for (let k = 0, sent = 0; k < most && sent < room && performance.now() - from < ms; k += 1) {
     const next = queue.shift();
-    if (!next) return;
+    if (!next) return false;
     const [t, layers, ok] = next, { width, height } = t.image as { width: number; height: number };
     if (!width) { ok(); continue; }
     for (const layer of layers) (t as THREE.DataArrayTexture).addLayerUpdate(layer);
@@ -65,8 +68,16 @@ export const drain = (most: number, room: number) => {
     moved = performance.now();
     ok();
   }
+  return queue.length > 0;
 };
-export const upload = (t: THREE.Texture, layers: number[] = []) => new Promise<void>((ok) => { queue.push([t, layers, ok]); });
+export const upload = (t: THREE.Texture, layers: number[] = [], first = false) => new Promise<void>((ok) => { if (first) queue.unshift([t, layers, ok]); else queue.push([t, layers, ok]); });
+export const opaque = async (src: string, colour: boolean, { size = 0, flip = true, red = false } = {}): Promise<THREE.DataTexture & { image: Pixels }> => {
+  const { data, width, height } = await pixels(src, { size, flip, red }), t = new THREE.DataTexture(data, width, height, red ? THREE.RedFormat : THREE.RGBAFormat);
+  Object.assign(t, { colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace, anisotropy: colour ? 8 : 1, magFilter: THREE.LinearFilter, minFilter: colour ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, generateMipmaps: colour, needsUpdate: true });
+  t.onUpdate = () => { (t.image as { data: unknown }).data = null; t.onUpdate = null; };
+  if (colour && chip) await upload(t);
+  return t as THREE.DataTexture & { image: Pixels };
+};
 export const image = async (src: string, colour: boolean, size = 0, flip = true): Promise<THREE.Texture<ImageBitmap>> => {
   const r = await fetch(src);
   if (!r.ok) throw new Error(`${src} ${r.status}`);
@@ -80,7 +91,7 @@ export const image = async (src: string, colour: boolean, size = 0, flip = true)
   if (colour && chip) await upload(t);
   return t;
 };
-export const mesh = (at: number[], index: number[] | null, extra: Record<string, [list: number[], width: number]>, material: THREE.Material, depth: THREE.Material | null, shadow: boolean): THREE.Mesh => {
+export const mesh = (at: number[], index: number[] | null, extra: Record<string, [list: number[] | Float32Array, width: number]>, material: THREE.Material, depth: THREE.Material | null, shadow: boolean): THREE.Mesh => {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
   for (const [k, [list, n]] of Object.entries(extra)) g.setAttribute(k, new THREE.Float32BufferAttribute(list, n));
