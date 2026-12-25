@@ -20,4 +20,15 @@ export const hush = (picture: Uint8Array, wide: number, texel: number, x0: numbe
     for (let j = from(y, y0); j <= to(y, y0); j += 1) for (let i = from(x, x0); i <= to(x, x0); i += 1) if (Math.hypot(x0 + (i + 0.5) * texel - x, y0 + (j + 0.5) * texel - y) < far) picture.fill(0, (j * wide + i) * 4, (j * wide + i) * 4 + 4);
   }
 };
+/** Which walls look at a busy street: the street lies before them, not beside or behind them. The lines are cut down to those near x, y first, so that asking is cheap. */
+export const facing = (lines: readonly (readonly number[])[], x: number, y: number, reach: number, metres: number): ((mx: number, my: number, nx: number, ny: number) => boolean) => {
+  const near: number[] = [];
+  for (const l of lines) for (let k = 2; k < l.length; k += 2) if (Math.max(l[k - 2], l[k]) > x - reach && Math.min(l[k - 2], l[k]) < x + reach && Math.max(l[k - 1], l[k + 1]) > y - reach && Math.min(l[k - 1], l[k + 1]) < y + reach) near.push(l[k - 2], l[k - 1], l[k], l[k + 1]);
+  const off = (a: number, b: number): number => {
+    let best = Infinity;
+    for (let k = 0; k < near.length; k += 4) { const dx = near[k + 2] - near[k], dy = near[k + 3] - near[k + 1], t = Math.max(0, Math.min(1, ((a - near[k]) * dx + (b - near[k + 1]) * dy) / (dx * dx + dy * dy || 1))); best = Math.min(best, Math.hypot(a - near[k] - dx * t, b - near[k + 1] - dy * t)); }
+    return best;
+  };
+  return (mx, my, nx, ny) => { const before = off(mx + nx * 9, my + ny * 9); return before < metres && off(mx, my) - before > 4; };
+};
 export const chance = (a: number, b: number): number => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
