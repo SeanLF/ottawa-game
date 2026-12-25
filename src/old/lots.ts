@@ -1,18 +1,18 @@
 import { roll } from "../houses/learn.ts";
 import type { Spot } from "../houses/outline.ts";
-import type { Named } from "../streets.ts";
 import { builtAt, inTown, isOpen, trades } from "./limits.ts";
 import { onRailway } from "./railway.ts";
 import { on, type Plot, type Use } from "./stock.ts";
 import stock from "./stock.json" with { type: "json" };
-import { andGone, type Kerbs, roads } from "./street.ts";
+import type { Net } from "./net.ts";
+import type { Kerbs } from "./street.ts";
 
 /** A piece of ground at a street, from its front line to its back fence. The house on it is smaller, except in a row of shops. */
 export interface Lot extends Plot { rank: number; /** Metres from the front line to the walk. */ walk: number }
 /** What stands in the way of a new house: buildings that stayed, water, trunks. */
 export interface Ground { kept: (x: number, y: number) => boolean; wet: (x: number, y: number) => boolean; trunks: readonly { x: number; y: number; r: number }[] }
-const { lots } = stock, STREET = /^(Rue |Sussex Drive|Promenade du Portage|ByWard)| (Street|Avenue)( (West|East|North|South))?$/, CELL = 128, PACE = 2, WALKED = 5.2, CLEAR = 1.5, WIDEST = 40;
-const halves = new Map(roads.filter((r) => !r.gone).map(({ name, half }) => [name, half])), key = (i: number, j: number): string => `${i},${j}`;
+const { lots } = stock, CELL = 128, PACE = 2, LANE = 2.4, CLEAR = 1.5, WIDEST = 40;
+const key = (i: number, j: number): string => `${i},${j}`;
 const corners = ({ a, b, deep }: Plot): Spot[] => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (-(b[1] - a[1]) / l) * deep, ny = ((b[0] - a[0]) / l) * deep, mid = (p: Spot, q: Spot): Spot => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], c: Spot = [b[0] + nx, b[1] + ny], d: Spot = [a[0] + nx, a[1] + ny]; return [a, b, c, d, mid(a, b), mid(b, c), mid(c, d), mid(d, a), mid(a, c)]; };
 const meet = (p: Plot, q: Plot): boolean => Math.hypot(p.a[0] - q.a[0], p.a[1] - q.a[1]) < WIDEST * 1.6 && (corners(p).some(([x, y]) => on(q, x, y, 0.2)) || corners(q).some(([x, y]) => on(p, x, y, 0.2)));
 
@@ -22,7 +22,7 @@ const cut = (name: string, a: Spot, b: Spot, near: Kerbs): Lot[] => {
   if (l < lots.shop) return out;
   const ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, at = (u: number, v: number): Spot => [a[0] + ux * u - uy * v, a[1] + uy * u + ux * v], shop = trades(name, ...at(l / 2, 0)), use: Use = shop ? "shop" : "home", set = shop ? lots.walk : lots.walk + 0.6, deep = shop ? lots.deep[0] : lots.yard, wide = lots[use];
   const front = (u: number): number => {
-    const off = near(...at(u, 0))?.off ?? Infinity, from = (off < 0 ? -off : (halves.get(name) ?? WALKED)) + set;
+    const from = -Math.min(0, near(...at(u, 0))?.off ?? 0) + set;
     for (let v = from; v < from + 6; v += 1) if ((near(...at(u, v))?.off ?? Infinity) > set - 0.7) return [v + deep / 2, v + deep - 0.5].every((w) => (near(...at(u, w))?.off ?? Infinity) > CLEAR) && inTown(...at(u, v + 2)) && !isOpen(...at(u, v + 2)) && !onRailway(...at(u, v + deep / 2)) ? v : -1;
     return -1;
   };
@@ -38,9 +38,9 @@ const cut = (name: string, a: Spot, b: Spot, near: Kerbs): Lot[] => {
   }
 };
 /** All lots of the town. Each street is cut once, when somebody first comes near it. */
-export const laidOut = (names: readonly Named[], today: Kerbs) => {
-  const pieces = new Map<string, [name: string, a: Spot, b: Spot][]>(), done = new Map<string, Lot[]>(), near = andGone(today), once = new Map([...names, ...roads.filter((r) => r.gone).map((r): Named => [r.name, r.line.flat()])].map((n) => [`${n[0]} ${n[1].join()}`, n])); // the list has streets twice
-  for (const [name, line] of once.values()) if (STREET.test(name)) for (let k = 2; k < line.length; k += 2) {
+export const laidOut = ({ streets, near }: Pick<Net, "streets" | "near">) => {
+  const pieces = new Map<string, [name: string, a: Spot, b: Spot][]>(), done = new Map<string, Lot[]>();
+  for (const { name, line, half } of streets) if (name && half > LANE) for (let k = 2; k < line.length; k += 2) {
     const a: Spot = [line[k - 2], line[k - 1]], b: Spot = [line[k], line[k + 1]], long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(long / CELL));
     for (let q = 0; q < n; q += 1) {
       const p = (t: number): Spot => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], [x, y] = p((q + 0.5) / n), at = key(Math.floor(x / CELL), Math.floor(y / CELL)), had = pieces.get(at);

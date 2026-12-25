@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import look from "./look.json";
-import { roads as carted } from "./street";
 
 /** x: how much of the old city stands, 0 to 1. */
 export const uOld = { value: { x: 0, y: 0, z: 0, w: 0 } };
@@ -10,9 +9,6 @@ export const install = (): void => {
   for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical, THREE.ShaderLib.lambert]) Object.assign(s.uniforms, { uOld });
   THREE.ShaderChunk.common += "\nuniform vec4 uOld;\n/* An oil lamp or a gas flame behind a window, in place of the light of today. */ vec3 flameLit(vec3 c) { return mix(c, c * vec3(0.66, 0.44, 0.24), uOld.x * uNight); }";
 };
-const metres = (v: number): string => v.toFixed(2);
-/** Streets that carry no cars today but had a road then: how far a place lies from their kerb goes into `laneO`. */
-const roads = carted.map(({ half, line, x, y }) => `if (abs(vAt.x - ${metres(x.mid)}) < ${metres(x.wide + 6)} && abs(vAt.y - ${metres(y.mid)}) < ${metres(y.wide + 6)}) { ` + line.slice(1).map(([bx, by], k) => `strollO(vAt, vec2(${metres(line[k][0])}, ${metres(line[k][1])}), vec2(${metres(bx)}, ${metres(by)}), ${metres(half)}, laneO, outO);`).join(" ") + " }").join(" ");
 /** Earth and planks. `lane` is the metres from the kerb into the road, below 0 beside it; `out1` points from the road to the houses; `px` is one pixel in metres. `oldRise` keeps the height in metres for the relief. */
 export const EARTH = `
 float oldRise = 0.0;
@@ -83,7 +79,7 @@ if (beyondO > 0.5) { float laneF, woodedF; vec3 landO = fieldsO(vAt, max(length(
 export const GROUND = `
 float beyondO = uOld.x > 0.004 && dr < 0.99 && townly < 0.9 ? (townly < 0.1 ? 1.0 : 1.0 - townO(vAt)) : 0.0;${BEYOND}
 if (uOld.x > 0.004 && dr < 0.99 && beyondO < 0.5) {
-  float pxO = max(length(dFdx(vAt)), length(dFdy(vAt))), laneO = lane1; vec2 outO = vec2(texture2D(drive, vUv1 - vec2(0.0078125, 0.0)).r - texture2D(drive, vUv1 + vec2(0.0078125, 0.0)).r, texture2D(drive, vUv1 - vec2(0.0, 0.0078125)).r - texture2D(drive, vUv1 + vec2(0.0, 0.0078125)).r) * kerb * 0.5; ${roads}
+  float pxO = max(length(dFdx(vAt)), length(dFdy(vAt))), laneO = lane1; vec2 outO = vec2(texture2D(drive, vUv1 - vec2(0.0078125, 0.0)).r - texture2D(drive, vUv1 + vec2(0.0078125, 0.0)).r, texture2D(drive, vUv1 - vec2(0.0, 0.0078125)).r - texture2D(drive, vUv1 + vec2(0.0, 0.0078125)).r) * kerb * 0.5;
   float roadO = max(max(road, hard), smoothstep(-0.04, 0.04, laneO)), rimO = smoothstep(-0.26, -0.22, laneO) * (1.0 - roadO), boardsO = max(paved, rimO) * (1.0 - roadO);
   float lawnO = (texture2D(drive, vUv1).g - 0.502) * 15.94, rough1O = noise2(vAt * 2.7) - 0.5, rough2O = noise2(vAt * 0.33 + 7.0), closeO = 1.0 - smoothstep(60.0, 240.0, away1);
   vec3 grassO = mix(vec3(0.088, 0.128, 0.036), vec3(0.215, 0.222, 0.082), 0.55 * fbm(vAt * 0.21 + 3.0) + 0.45 * noise2(vAt * 5.0)) * (0.72 + 0.56 * mix(0.5, noise2(vAt * 31.0), closeO));
