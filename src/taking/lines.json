@@ -25,6 +25,13 @@
       "Your arrest will continue after this message."
     ]
   },
+  "broke": {
+    "any": [
+      "The city would like it back in one piece. You have several.",
+      "It stood there for thirty years. It never once hit you.",
+      "Somebody now stands where it stood, so that nobody trips. Very kind."
+    ]
+  },
   "court": {
     "any": [
       "The judge has read your file. Twice. The second time out loud.",
@@ -119,6 +126,7 @@
   },
   "solemn": {
     "arrest": "",
+    "broke": "",
     "court": "",
     "down": "",
     "sorry": "Thank you for saying so.",

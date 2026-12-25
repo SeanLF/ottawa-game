@@ -45,7 +45,7 @@ type Loose = Folk["herd"][number];
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
 type Prize = Spot & { ride?: Ride; stands?: Parked; rider?: Person; loose?: Loose; small?: Small };
 const LATELY = 0.7, CURB = 3.4, REMINDS = 7, STANDS = 0.4, TELLS = 1.2, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4, KEEPS = 12, GONE = 120, GUIDES = 7, HORNS = 45, STOREY = 2.2, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
-const ACCIDENTS = new Set(["ran", "crash", "bump", "crowd"]), ROOMS = new Set(["armed", "wheel", "thumb", ...Object.keys(register)]);
+const BROKE = 8, /** Before his middle, so that he meets a post before it stops him. */ NOSED = 0.5, ACCIDENTS = new Set(["ran", "crash", "bump", "crowd"]), CITY = new Set(["sign", "lamp", "signal", "fence", "thing"]), ROOMS = new Set(["riding", "armed", "wheel", "thumb", ...Object.keys(register)]);
 /** Whatever somebody rides or has left standing near him, he can take, and leave anywhere again. */
 export const taking = (site: Site) => {
   const robbed = new Map<Person, number>(), locked = new Map<string, Parked>(), gone = new Set<string>(), left: Parked[] = [], sound = whistle();
@@ -195,6 +195,9 @@ export const taking = (site: Site) => {
       did("ride", who !== undefined, kind);
       return;
     }
+    /** What he breaks of the city goes on the bill each time, and brings a leaf once in a while. */
+    if (what === "felled" && CITY.has(kind) && minded() && !learning.on) { const deed = kind as "sign" | "lamp" | "signal" | "fence" | "thing", t = uni.uT.value; if (t - broke > BROKE) { broke = t; law.did(deed, true); } else law.notes(deed); return; }
+    if (what === "honked" && kind === "too much") { did("noise", true); return; }
     if (what !== "hurt" || !ride) return;
     if (kind === "shot") { suffers(ram.bullet); return; }
     if (kind === "crash" && (rows[ride as Vehicle].engine || rows[ride as Vehicle].motor) && street) {
@@ -235,7 +238,7 @@ export const taking = (site: Site) => {
       suffers(ram.body);
     }
   };
-  let lit: readonly number[] = [], flashed = -99, radar = -99;
+  let lit: readonly number[] = [], flashed = -99, radar = -99, broke = -99;
   /** Red lights and speed limits hold for him too, in anything with an engine: a camera at the light, a patrol car that sees him. */
   const minds = (pose: ReturnType<typeof site.pose>): void => {
     const row = pose.ride ? rows[pose.ride as Vehicle] : null, street = site.street(), t = uni.uT.value;
@@ -309,6 +312,8 @@ export const taking = (site: Site) => {
   };
   return {
     law,
+    /** How big he is on a ride: the car he took, or the ride with him on it. */
+    body: (ride: string | null): Body & { steel: boolean } => { const kind = (ride ?? "walk") as Vehicle, own = bodyOf(kind); return { ...own, front: Math.max(NOSED, own.front), steel: Boolean(rows[kind].engine) }; },
     /** Puts a car there that is his own; the one that he left somewhere comes along. */
     his: (w: Omit<Parked, "kind" | "draw" | "z">): boolean => { const street = site.street(), z = site.ground(w.x, w.y); if (!street || z === null) return false; const k = left.findIndex((p) => p.model === w.model && p.paint === w.paint); if (k >= 0) street.unpark(left.splice(k, 1)[0]); const one = street.park({ ...w, z }); if (one) left.push(one); return one !== null; },
     step: (dt: number, out: boolean): void => {
