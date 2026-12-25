@@ -1,0 +1,11 @@
+[
+  {"word": "mainly sunny", "cover": 0.2},
+  {"word": "mainly clear", "cover": 0.2},
+  {"word": "partly", "cover": 0.45},
+  {"word": "mostly cloudy", "cover": 0.75},
+  {"word": "mainly cloudy", "cover": 0.75},
+  {"word": "sunny", "cover": 0},
+  {"word": "clear", "cover": 0},
+  {"word": "cloud", "cover": 1},
+  {"word": "overcast", "cover": 1}
+]
