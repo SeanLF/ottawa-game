@@ -7,7 +7,7 @@ import flyers from "../fly/flyers.json" with { type: "json" };
 import games from "../games/games.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
 import { STYLES } from "../state.ts";
-import { aimed, all, assigned, inUse, isOn, pages, type Press, pressed, quicks, standard } from "./slots.ts";
+import { aimed, all, assigned, inUse, isOn, known, pages, type Press, pressed, quicks, standard, standIn } from "./slots.ts";
 
 test("every ride, every flyer and every game is on the wheel, with a picture and a name", () => {
   for (const [id, row] of Object.entries(rides)) assert.equal(all.has(id), !("found" in row), id);
@@ -56,4 +56,14 @@ test("on the ground no flyer is in use, and in the air walking is not", () => {
 });
 test("a slot changes what it says and nothing else", () => {
   assert.deepEqual([all.get("camera")?.set, all.get("bike")?.set, all.get("zombies")?.set], [{ camera: "photo" }, { ride: "bike" }, { game: "zombies" }]);
+});
+test("a city shows only what it has, and every page keeps something to choose there", () => {
+  const has = (id: string, style: (typeof STYLES)[number]) => known(all.get(id)!, style);
+  assert.deepEqual([has("motorcycle", "old"), has("motorcycle", "today"), has("bike", "old"), has("fast", "old"), has("horse", "old")], [false, true, true, false, true]);
+  for (const style of STYLES) for (const { says, slots } of pages) assert.ok(slots.filter((s) => known(s, style)).length >= 2, `${says} in ${style}`);
+});
+test("what stands in for another is known where that one is not, and takes the place of nothing it stands beside", () => {
+  for (const s of all.values()) if (s.instead) { const other = all.get(s.instead); assert.ok(other, s.id); for (const style of STYLES) assert.ok(!(known(s, style) && known(other, style)), `${s.id} in ${style}`); }
+  const pistol = all.get("pistol")!;
+  assert.equal(standIn(pistol, () => true), pistol);
 });
