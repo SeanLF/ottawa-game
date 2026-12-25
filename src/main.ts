@@ -192,7 +192,7 @@ const ageing = (): void => {
   aged.now?.step();
 };
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
-const land = terrain(blocks, { ...put, gone: (x, y) => put.gone(x, y) || (!past() && emptied(x, y)), pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, sea: (x, y) => beyond.now?.wet(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
+const land = terrain(blocks, { ...put, gone: (x, y) => put.gone(x, y) || (!past() && emptied(x, y)) || (indoor?.before(x, y) ?? false), pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, sea: (x, y) => beyond.now?.wet(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, stand, day.light);
 const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) => { decks.push(...l.decks); for (const d of decks) lay(d, younger(d)); });
@@ -222,7 +222,7 @@ const stuff = late("stuff", Promise.all([marked, laid.catch(() => null)]).then((
 late("day", days());
 const beds = bushes((x, y) => { const b = blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`); return (b?.older ?? b)?.grove; }, () => Boolean(me.dream));
 const crowd = late("crowd", started().then(() => folk(life, { ...floor, at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)), posts: (x, y): { x: number; y: number; r: number; moving?: boolean }[] => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y), wheels.now?.posts(x, y), buses.now?.posts(x, y), crowd.now?.herd.flatMap(bulk)), lure: lure(shown, () => chillOf(world.get().month, day.air().snow)), nooks: nooks(shown), rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));
-const seats = late("seats", started().then(() => terrace(scene, () => stuff.now?.patios() ?? [], land.height))), onBenches = late("onBenches", started().then(() => sitters(scene)));
+const seats = late("seats", started().then(() => terrace(scene, () => stuff.now?.patios() ?? [], land.height, () => stuff.now?.turns() ?? 0))), onBenches = late("onBenches", started().then(() => sitters(scene, () => stuff.now?.turns() ?? 0)));
 const flags = late("flags", embassies(scene, land));
 const drawn = late("drawn", started().then(() => pause(1200)).then(() => chalk(scene, blocks, land)));
 const painted = late("painted", started().then(() => pause(900)).then(() => murals(scene, blocks, land.height)));

@@ -24,6 +24,8 @@ interface Frame { at: Point; ux: number; uy: number }
 const into = ({ at, ux, uy }: Frame, [x, y]: readonly [number, number]): Point => [(x - at[0]) * ux + (y - at[1]) * uy, -(x - at[0]) * uy + (y - at[1]) * ux];
 /** From the frame of a room to the city. */
 export const paged = ({ at, facing }: Pick<Premise, "at" | "facing">, x: number, y: number): Point => { const c = Math.cos(facing), s = Math.sin(facing); return [at[0] + s * x + c * y, at[1] - c * x + s * y]; };
+/** The way before a door: open ground, though the map of the roofs, a metre coarse, has the house stand on it. */
+export const before = (p: Pick<Premise, "at" | "facing">, x: number, y: number): boolean => { const c = Math.cos(p.facing), s = Math.sin(p.facing), dx = x - p.at[0], dy = y - p.at[1], out = -(c * dx + s * dy); return out > 0 && out < BEFORE && Math.abs(s * dx - c * dy) < table.door.way; };
 /** The ground a room covers, with some more round it. */
 export const boxOf = (p: Pick<Premise, "at" | "facing" | "half" | "deep">, more = 0): Point[] => [paged(p, -p.half - more, 0), paged(p, p.half + more, 0), paged(p, p.half + more, p.deep + more), paged(p, -p.half - more, p.deep + more)];
 /** Whether two rectangles share ground: no line along a side of one of them lies between them. */

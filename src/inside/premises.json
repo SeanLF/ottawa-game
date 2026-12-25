@@ -2,7 +2,7 @@
   "why": "Which shops of the street he can walk into, by the last word of their sort in the city data or by a word of their name, and what is in them. The first row that fits is taken. `trade` is a kind of src/shops/wares.json; without it nothing is sold there. `hours` is the room of src/day/day.json whose hours it keeps; 0 is a bar, which pours as src/drink says. `sides` stand along the walls left and right, `rows` in the middle, `counter` before the back wall with what is `behind` it, `window` between the glass and the room. Lengths in metres.",
   "cities": ["today", "cyberpunk"],
   "wide": [3.7, 9.5], "deep": [5, 16], "slim": 2.3, "least": 9, "high": [2.9, 3.4], "step": 0.4, "side": 0.12, "back": 0.25, "pier": 0.18, "head": 2.7, "before": 2.5,
-  "door": { "open": 0.8, "high": 2.2, "out": 0.1, "run": 0.6 },
+  "door": { "way": 1.35, "open": 0.8, "high": 2.2, "out": 0.1, "run": 0.6 },
   "layout": { "aisle": 1.15, "start": 3.1, "queue": 1.7, "keeper": 1.05, "gap": 0.08, "seats": 0.35, "sill": 0.3, "cross": 4.6, "corner": 1.05 },
   "panel": 1.05, "art": { "each": 2.7, "up": 0.2, "poster": 1.12, "over": 2.24 },
   "timber": ["#8b5c33", "#5a3820", "#2f4236", "#3a2a20"],

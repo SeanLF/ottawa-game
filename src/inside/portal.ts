@@ -3,7 +3,10 @@ import type { Point } from "./plan";
 
 export interface Opening { at: Point; out: Point; half: number; low: number; high: number }
 interface Box { x: number; y: number; w: number; h: number }
-const MARK = 2, CLOSE = 0.5, POOL = 6;
+/** One world behind some openings, and what fills them where it has nothing. */
+export interface Look { seen: readonly { o: Opening; box: Box }[]; back: THREE.Color; world: (eye: THREE.PerspectiveCamera) => void }
+/** The first mark of an opening; the shadows of all worlds use 1. */
+const MARK = 2, CLOSE = 0.5, POOL = 12;
 const full = `out vec2 vNdc; void main() { vNdc = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); gl_Position = vec4(vNdc, 0.0, 1.0); }`;
 const hole = `precision highp float; in vec2 vNdc; out vec4 paint; uniform vec3 uFrom; uniform vec3 uRight; uniform vec3 uUp; uniform vec3 uAhead; uniform vec3 uAt; uniform vec3 uOut; uniform vec3 uSide; uniform vec3 uSize; uniform vec2 uDepth;
 void main() {
@@ -24,8 +27,10 @@ export const portal = (renderer: THREE.WebGLRenderer) => {
     const own = { ...eyes, uAt: { value: new THREE.Vector3() }, uOut: { value: new THREE.Vector3() }, uSide: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector3() } };
     return { own, mesh: add(flat(hole, own, { colorWrite: false, depthWrite: false, depthFunc: THREE.LessEqualDepth, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }), 0) };
   });
-  add(flat(fill, { uTint: tint, uFar: { value: 1 } }, { depthFunc: THREE.AlwaysDepth, stencilFunc: THREE.EqualStencilFunc }), 1);
-  add(flat(fill, { uTint: tint, uFar: { value: 0 } }, { depthFunc: THREE.AlwaysDepth, stencilFunc: THREE.NotEqualStencilFunc, colorWrite: false }), 2);
+  const fills = [
+    add(flat(fill, { uTint: tint, uFar: { value: 0 } }, { depthFunc: THREE.AlwaysDepth, stencilFunc: THREE.NotEqualStencilFunc, colorWrite: false }), 1),
+    add(flat(fill, { uTint: tint, uFar: { value: 1 } }, { depthFunc: THREE.AlwaysDepth, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.ZeroStencilOp }), 2),
+  ];
   const corner = new THREE.Vector4(), whole = new THREE.Matrix4(), plane = new THREE.Vector4(), turn = new THREE.Matrix3(), q = new THREE.Vector4();
 
   const boxOf = (camera: THREE.PerspectiveCamera, o: Opening): Box | null => {
@@ -54,7 +59,7 @@ export const portal = (renderer: THREE.WebGLRenderer) => {
     e[2] = plane.x; e[6] = plane.y; e[10] = plane.z + 1; e[14] = plane.w;
     eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert();
   };
-  const mark = (camera: THREE.PerspectiveCamera, list: readonly Opening[]) => {
+  const mark = (camera: THREE.PerspectiveCamera, list: readonly { o: Opening; ref: number }[]) => {
     const e = camera.matrixWorld.elements, p = camera.projectionMatrix.elements;
     eyes.uFrom.value.copy(camera.position);
     eyes.uRight.value.set(e[0], e[1], e[2]).multiplyScalar(1 / p[0]);
@@ -62,9 +67,10 @@ export const portal = (renderer: THREE.WebGLRenderer) => {
     eyes.uAhead.value.set(-e[8], -e[9], -e[10]);
     eyes.uDepth.value.set(p[10], p[14]);
     holes.forEach(({ own, mesh }, k) => {
-      const o = list[k];
-      mesh.visible = !!o;
-      if (!o) return;
+      mesh.visible = k < list.length;
+      if (!mesh.visible) return;
+      const { o, ref } = list[k];
+      mesh.material.stencilRef = ref;
       own.uAt.value.set(o.at[0], 0, -o.at[1]);
       own.uAt.value.y = camera.position.y;
       own.uOut.value.set(o.out[0], 0, -o.out[1]);
@@ -72,21 +78,34 @@ export const portal = (renderer: THREE.WebGLRenderer) => {
       own.uSize.value.set(o.half, o.low, o.high);
     });
   };
-  const draw = (camera: THREE.PerspectiveCamera, list: readonly { o: Opening; box: Box }[], back: THREE.Color, world: (eye: THREE.PerspectiveCamera) => void, cut: boolean): void => {
-    const ratio = renderer.getPixelRatio(), x = Math.min(...list.map((l) => l.box.x)), y = Math.min(...list.map((l) => l.box.y)), w = Math.max(...list.map((l) => l.box.x + l.box.w)) - x, h = Math.max(...list.map((l) => l.box.y + l.box.h)) - y, auto = renderer.autoClear;
+  const round = (list: Look["seen"]): Box => { const x = Math.min(...list.map((l) => l.box.x)), y = Math.min(...list.map((l) => l.box.y)); return { x, y, w: Math.max(...list.map((l) => l.box.x + l.box.w)) - x, h: Math.max(...list.map((l) => l.box.y + l.box.h)) - y }; };
+  /** All openings are marked first, while the depth of the picture is whole: each world hides what is beside its own. */
+  const draw = (camera: THREE.PerspectiveCamera, looks: readonly Look[], cut: boolean): void => {
+    const ratio = renderer.getPixelRatio(), auto = renderer.autoClear, only = ({ x, y, w, h }: Box): void => { renderer.setScissor(x / ratio, y / ratio, w / ratio, h / ratio); };
+    renderer.getDrawingBufferSize(size);
     renderer.autoClear = false;
     renderer.setScissorTest(true);
-    renderer.setScissor(x / ratio, y / ratio, w / ratio, h / ratio);
-    mark(camera, list.map((l) => l.o));
-    tint.value.copy(back);
-    renderer.render(scene, lens);
+    only(round(looks.flatMap((l) => l.seen)));
     renderer.clear(false, false, true);
-    eye.copy(camera, false);
-    eye.setViewOffset(size.x, size.y, x, size.y - y - h, w, h);
-    eye.updateMatrixWorld();
-    if (cut) clip(list[0].o);
-    renderer.setViewport(x / ratio, y / ratio, w / ratio, h / ratio);
-    world(eye);
+    mark(camera, looks.flatMap(({ seen }, k) => seen.map(({ o }) => ({ o, ref: MARK + k }))));
+    for (const m of fills) m.visible = false;
+    renderer.render(scene, lens);
+    for (const { mesh } of holes) mesh.visible = false;
+    for (const m of fills) m.visible = true;
+    looks.forEach(({ seen, back, world }, k) => {
+      const { x, y, w, h } = round(seen);
+      only({ x, y, w, h });
+      for (const m of fills) m.material.stencilRef = MARK + k;
+      tint.value.copy(back);
+      renderer.setViewport(0, 0, size.x / ratio, size.y / ratio);
+      renderer.render(scene, lens);
+      eye.copy(camera, false);
+      eye.setViewOffset(size.x, size.y, x, size.y - y - h, w, h);
+      eye.updateMatrixWorld();
+      if (cut) clip(seen[0].o);
+      renderer.setViewport(x / ratio, y / ratio, w / ratio, h / ratio);
+      world(eye);
+    });
     renderer.setViewport(0, 0, size.x / ratio, size.y / ratio);
     renderer.setScissorTest(false);
     renderer.autoClear = auto;

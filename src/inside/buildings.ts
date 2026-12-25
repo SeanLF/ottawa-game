@@ -55,7 +55,9 @@ export const buildings = ({ outdoors, renderer, camera, mall, past, stand, block
     at,
     /** Whether he is in a hall of this list, and not in the Rideau Centre. */
     elsewhere: (): boolean => inn() && (row.holds() || sites.some((s) => s.now !== null && s.now.holds())),
-    draw: (city: World): void => { row.fronts(); const h = inn() ? at() : great(); if (h) h.draw(city); else city(camera); if (!inn()) row.peek(); },
+    draw: (city: World): void => { row.fronts(); const h = inn() ? at() : great(), more = inn() ? [] : row.peek(); if (h) { h.draw(city, more); return; } city(camera); if (more.length) lens().draw(camera, more, false); },
+    /** Whether a place is open ground before a door, whatever the map of the roofs says. */
+    before: row.before,
     /** Says whether the city has to be drawn and kept moving. */
     look: (z: number): boolean => { const h = inn() ? at() : great(); row.look(z); for (const one of all()) if (one && one !== h) one.rest(); return h?.look(z) ?? true; },
     /** The shops along the street that exist now. */

@@ -3,12 +3,12 @@ import { test } from "node:test";
 import { corrected } from "../city/shops.ts";
 import { table as day } from "../day/shape.ts";
 import { facet } from "../drape.ts";
-import { besides, doorsOf } from "../day/doors.ts";
 import { inTheWay } from "../furniture/down.ts";
 import { type Fences, run } from "../furniture/fences.ts";
 import { standing as standsOf } from "../furniture/pieces.ts";
 import type { Stock } from "../furniture/stock.ts";
-import { nooksOf } from "../people/nooks.ts";
+import { passes } from "../player/room.ts";
+import { clearOf } from "../room.ts";
 import { standing } from "../houses/lot.ts";
 import { outlines } from "../houses/outline.ts";
 import type { Sign } from "../signs.ts";
@@ -17,10 +17,11 @@ import { apart, planOf as hallPlan } from "./blueprint.ts";
 import type { Piece, Put } from "./furnish.ts";
 import { guests } from "./guests.ts";
 import { HALLS } from "./halls.ts";
+import { lanes } from "./lanes.ts";
 import { layout, planOf, sillAt } from "./layout.ts";
 import places from "./places.json" with { type: "json" };
 import { on, type Plan, type Point, type Segment } from "./plan.ts";
-import { boxOf, crosses, idOf, kindOf, kinds, paged, premises, type Front, type House, type Premise } from "./premises.ts";
+import { before, boxOf, crosses, idOf, kindOf, kinds, paged, premises, type Front, type House, type Premise } from "./premises.ts";
 import table from "./premises.json" with { type: "json" };
 import { ground as circles } from "./rounds.ts";
 import { tillAt } from "./till.ts";
@@ -28,8 +29,8 @@ import { tillAt } from "./till.ts";
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318", up = await fetch(`${CITY}/frame`).then((r) => r.ok, () => false), skip = up ? false : "the data server is away";
 const ask = async <T>(path: string): Promise<T> => (await fetch(CITY + path)).json() as Promise<T>, floats = (s: string): Float32Array => { const b = Buffer.from(s, "base64"); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.byteLength & ~3))); };
 const SIZE = 128, WEST = -12, EAST = 11, SOUTH = -13, NORTH = 11, FREE = 0.45, CELL = 0.1;
-interface Raw { i: number; j: number; n: number; own: number[]; signs: Sign[]; walls: string; feet: string; ground: string }
-const read = (t: Raw) => { const walls = floats(t.walls), feet = floats(t.feet), stands = standing(walls); return { ...t, signs: corrected(t.signs), walls, soil: floats(t.ground), stands, houses: t.own.map((own, k): House => ({ own, sides: outlines(walls, feet, k).filter((r) => r.from === 0).flatMap((r) => r.sides) })).filter((h) => h.sides.length) }; };
+interface Raw { i: number; j: number; n: number; own: number[]; signs: Sign[]; walls: string; feet: string; ground: string; tops: string }
+const read = (t: Raw) => { const walls = floats(t.walls), feet = floats(t.feet), stands = standing(walls); return { ...t, signs: corrected(t.signs), walls, roofs: Uint8Array.from(Buffer.from(t.tops, "base64")), soil: floats(t.ground), stands, houses: t.own.map((own, k): House => ({ own, sides: outlines(walls, feet, k).filter((r) => r.from === 0).flatMap((r) => r.sides) })).filter((h) => h.sides.length) }; };
 /** Every block of the city with a shop on it, and one more on each side. */
 const blocks = up ? await (async () => { const out: ReturnType<typeof read>[] = [], rows = Array.from({ length: NORTH - SOUTH + 1 }, (_, k) => k + SOUTH); for (let i = WEST; i <= EAST; i += 1) out.push(...(await Promise.all(rows.map((j) => ask<Raw>(`/tile/${i}/${j}`)))).map(read)); return out; })() : [];
 const at = new Map(blocks.map((b) => [`${b.i},${b.j}`, b])), tile = (x: number, y: number) => at.get(`${Math.floor(x / SIZE)},${Math.floor(y / SIZE)}`), ground = (x: number, y: number): number | null => { const t = tile(x, y); return t ? facet(t.soil, t.n, x - t.i * SIZE, y - t.j * SIZE) : null; };
@@ -74,9 +75,30 @@ test("past the furniture, the poles and the fences a way leads to every door", {
   assert.deepEqual(lost, []);
   assert.ok(moved < all.length / 50, `${moved} things leave the pavement`);
 });
-test("nobody lingers before the middle of a front", { skip }, () => {
-  for (const f of fronts) { const long = Math.hypot(f[2] - f[0], f[3] - f[1]); if (long < table.wide[0]) continue; for (const q of [...doorsOf([f as Sign]), ...nooksOf([f as Sign], "window")]) { const along = ((q.x - f[0]) * (f[2] - f[0]) + (q.y - f[1]) * (f[3] - f[1])) / long; assert.ok(Math.abs(along - long / 2) > table.door.open + 0.25, `${f[6]}: ${along.toFixed(2)} of ${long.toFixed(2)}`); } }
-  assert.equal(besides(3, 6), 4.25);
+test("he walks in at every door, though the map of the roofs is a metre coarse", { skip }, () => {
+  const EYE = 0, stuck = (free: typeof before | null): string[] => all.filter((p) => {
+    const gates = lanes(planOf(p, [])), out = { edges: gates.outer }, near = [-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((j) => tile(p.at[0] + i * SIZE, p.at[1] + j * SIZE) ?? [])).map((b) => ({ edges: b.walls }));
+    const roof = (x: number, y: number): boolean => { if (free?.(p, x, y)) return false; const t = tile(x, y); return t !== undefined && t.roofs[Math.floor(y - t.j * SIZE) * SIZE + Math.floor(x - t.i * SIZE)] > 0; };
+    return [-1.5, 0, 1.5].some((side) => {
+      let [x, y] = paged(p, side, -4.5);
+      const [gx, gy] = paged(p, 0, 0.4), may = (a: number, b: number): boolean => gates.lane(a, b, p.street + EYE) !== null || passes(roof, x, y, a, b);
+      for (let k = 0; k < 400; k += 1) {
+        if (own(p, x, y)[1] > 0) return false;
+        const far = Math.hypot(gx - x, gy - y) || 1, dx = (gx - x) / far * 0.05, dy = (gy - y) / far * 0.05;
+        if (may(x + dx, y)) x += dx;
+        if (may(x, y + dy)) y += dy;
+        const l = gates.lane(x, y, p.street + EYE);
+        [x, y] = l ? l.hold(x, y) : clearOf([...near, out], x, y, p.street + 1.7);
+      }
+      return true;
+    });
+  }).map((p) => p.id);
+  const was = stuck(null), now = stuck(before);
+  console.log(`${was.length} of ${all.length} doors could not be reached by the map of the roofs alone, ${now.length} now: ${now.slice(0, 12).join(", ")}`);
+  assert.deepEqual(now, []);
+});
+test("the way before a door is outside its house", { skip }, () => {
+  for (const p of all) { assert.ok(before(p, ...paged(p, 0, -1)) && !before(p, ...paged(p, 0, 0.1)) && !before(p, ...paged(p, 0, -4)) && !before(p, ...paged(p, 2, -1)), p.id); }
 });
 test("a shop is the same whoever asks: with fewer blocks round it, and in another order", { skip }, () => {
   for (const b of inner.filter((_, k) => k % 7 === 0)) {

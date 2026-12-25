@@ -7,7 +7,7 @@ import sizes from "./doors.json";
 import { dry } from "./dry";
 import { type Lane, lanes, outOf, sights, spotOf } from "./lanes";
 import { type Plan, type Point, rules, type Segment } from "./plan";
-import type { Opening, Portal } from "./portal";
+import type { Look, Opening, Portal } from "./portal";
 
 export type World = (eye: THREE.PerspectiveCamera) => void;
 /** What moves in the doorways: the leaves, and a bright sheet for the street while the city is not drawn. */
@@ -87,21 +87,23 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
     },
     /** Another house is nearer: nobody looks into this one. */
     rest: (): void => { seen = []; },
-    draw: (city: World): void => {
+    /** `more` are the rooms of other houses that one sees from the street: they go into the picture with its own, in one go. */
+    draw: (city: World, more: readonly Look[] = []): void => {
       const { info } = renderer;
       info.autoReset = false;
       info.reset();
       doors.street.visible = within();
       if (!within()) {
         city(camera);
-        if (seen.length) view.draw(camera, seen, WARM, room, false);
+        const looks = seen.length ? [{ seen, back: WARM, world: room }, ...more] : more;
+        if (looks.length) view.draw(camera, looks, false);
         return;
       }
       turn += 1;
       if (!seen.length && turn % TRICKLE === 0) trickle(city);
       if (outdoors.fog) doors.day.color.copy(outdoors.fog.color);
       room(camera);
-      if (seen.length) view.draw(camera, seen, doors.day.color, city, true);
+      if (seen.length) view.draw(camera, [{ seen, back: doors.day.color, world: city }], true);
     },
   };
   return { gates, doors, within, base, room, /** Its doors that are in view now. */ sights: (): readonly Seen[] => seen, /** Whether one looks through a door of it now. */ peeked: () => seen.length > 0 };

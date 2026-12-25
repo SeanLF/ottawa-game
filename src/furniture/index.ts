@@ -56,7 +56,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
     stale = true;
   };
   const back = (key: string): void => { forgets(key); stale = guests.delete(key) || stale; };
-  let last = { x: 1e9, y: 1e9, lift: 0, wave: 0, month: 0, night: false, old: false }, stale = true, shown = 0;
+  let last = { x: 1e9, y: 1e9, lift: 0, wave: 0, month: 0, night: false, old: false }, stale = true, shown = 0, turns = 0;
   const step = (): void => {
     lids.step();
     for (const b of up.keys()) if (blocks.get(name(b.i, b.j)) !== b) { up.delete(b); forgets(name(b.i, b.j)); stale = true; }
@@ -98,6 +98,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
   };
   /** Takes it out of the street, with all that stands on the same spot, such as the names on a post. */
   const fells = (t: Thing): Taken[] => {
+    turns += 1;
     const groups = [...[...up].filter(([b]) => name(b.i, b.j) === t.cell).flatMap(([, g]) => g), ...guests.get(t.cell)?.groups ?? []], on = (p: Part): boolean => (t.span ? p.x === t.x && p.y === t.y && p.shape === t.name : !p.ends && Math.hypot((p.foot?.[0] ?? p.x) - t.x, (p.foot?.[1] ?? p.y) - t.y) < 0.03), parts = [...at(t.cell).parts, ...guests.get(t.cell)?.parts ?? []].filter(on), taken = takenOut(parts, groups);
     gone.add(t);
     down.set(t, taken);
@@ -106,7 +107,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
   };
   /** It lies still from now on. */
   const lies = (t: Thing, parts: readonly Taken[], places: readonly Float32Array[]): Group[] => { const made = parts.flatMap(({ shape, tone }, k): Group[] => (set.lights(shape) ? [] : [{ shape, reach: 220, near: 40, places: places[k], tones: tone, count: 1, ...t.of }])); for (const g of made) lying.add(g); stale = true; return made; };
-  const stands = (t: Thing, groups: readonly Group[]): void => { for (const g of groups) lying.delete(g); for (const p of down.get(t) ?? []) p.back(); down.delete(t); gone.drop(t); stale = true; };
+  const stands = (t: Thing, groups: readonly Group[]): void => { turns += 1; for (const g of groups) lying.delete(g); for (const p of down.get(t) ?? []) p.back(); down.delete(t); gone.drop(t); stale = true; };
   /** A block that leaves takes along what fell in it. */
   const forgets = (key: string): void => { for (const t of [...down.keys()]) if (t.cell === key) { down.delete(t); gone.drop(t); } };
   /** Takes what is in the way to a door out of it, `out` being the way out of it, and gives back what puts them there again. */
@@ -115,5 +116,5 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
     for (const t of all) fells(t);
     return () => { for (const t of all) stands(t, []); };
   };
-  return { step, posts, near, fells, lies, stands, frees, isDown: (t: Thing) => down.has(t), loose: set.loose, lend, back, patios, list: { kinds, rows }, shown: () => shown, beds: set.beds, lids: lids.mesh };
+  return { step, posts, near, fells, lies, stands, frees, /** Another number whenever something went or came back. */ turns: () => turns, isDown: (t: Thing) => down.has(t), loose: set.loose, lend, back, patios, list: { kinds, rows }, shown: () => shown, beds: set.beds, lids: lids.mesh };
 };

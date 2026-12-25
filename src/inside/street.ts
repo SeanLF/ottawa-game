@@ -19,8 +19,8 @@ import type { Inside } from "./index";
 import { layout, LEVEL, planOf } from "./layout";
 import type { Point } from "./plan";
 import places from "./places.json";
-import type { Portal } from "./portal";
-import { type House, type Premise, premises } from "./premises";
+import type { Look, Portal } from "./portal";
+import { before, type House, type Premise, premises } from "./premises";
 import table from "./premises.json";
 import { type Public, visitors } from "./public";
 import { ready, type Work } from "./ready";
@@ -97,6 +97,7 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
       guests = came.map((g, k) => ({ ...g, seed: premise.seed % PEOPLE + k })).filter((g, k) => g.always || ((k * 61) % 100) / 100 < much);
       yield* prep.warm();
       if (gone) { clean(); return; }
+      goods?.step(me.x, me.y, story.floor);
       built = true;
       gather();
       document.body.dataset.shops = `${Number(document.body.dataset.shops ?? 0) + 1}`;
@@ -171,15 +172,17 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
     holds: (): boolean => live.some((s) => s.holds()),
     /** Finds the doors in view, from the street or from the shop he is in. */
     look: (z: number): void => { for (const s of live) if (inn()) { if (!s.holds()) s.rest(); } else s.look(z); },
-    /** Says which fronts stand in the picture of the city that is drawn next: his own when he is in a shop, else those whose rooms `peek` draws into it, and only after the room was there once. Nothing else shows a front, so none is ever without its room. */
+    /** Says which fronts stand in the picture of the city that is drawn next: his own when he is in a shop, else those whose rooms `peek` gives to it, and only after the room was there once. Nothing else shows a front, so none is ever without its room. */
     fronts: (): void => { for (const s of live) s.front.visible = s.holds() || (!inn() && s.drawn && s.sights().length > 0); },
-    /** Draws the rooms behind the glass into the picture of the city: all in one go. */
-    peek: (): void => {
+    /** The rooms behind the glass, for the picture of the city that is drawn now. */
+    peek: (): Look[] => {
       const seen = live.filter((s) => (s.all.visible = s.sights().length > 0));
-      if (!seen.length || !room) return;
-      view().draw(camera, seen.flatMap((s) => s.sights()), WARM, room, false);
+      if (!seen.length || !room) return [];
       for (const s of seen) s.drawn = true;
+      return [{ seen: seen.flatMap((s) => s.sights()), back: WARM, world: room }];
     },
+    /** Whether a place is the way before the door of a shop that is there. */
+    before: (x: number, y: number): boolean => live.some((s) => s.built() && before(s.premise, x, y)),
     step: (dt: number, z: number, pace: number): void => {
       since += dt;
       const here = live.find((s) => s.holds());

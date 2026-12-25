@@ -10,15 +10,15 @@ import { type Seat, seated, type Table } from "./seated";
 
 const FAR = 70, MOST = 24, MOVED = 6;
 /** People on the chairs of the terraces while the kitchens and bars are open and it is dry; the nearest `MOST` are drawn, together with the people of the street. */
-export const terrace = async (scene: THREE.Scene, tables: () => Table[], height: (x: number, y: number) => number | null) => {
+export const terrace = async (scene: THREE.Scene, tables: () => Table[], height: (x: number, y: number) => number | null, /** Another number whenever a table went or came back. */ turns: () => number = () => 0) => {
   const crowd = await company(scene), { all, grown } = crowd;
-  let near: Seat[] = [], looked = [1e9, 1e9, -1], dream = -1;
+  let near: Seat[] = [], looked = [1e9, 1e9, -1, 0], dream = -1;
   const served = (): boolean => near.length > 0 && world.get().game === "none" && skies().rain <= 0.05;
   banks.set("terraces", { near: () => [], sat: () => (served() ? near : []) });
   return { here: (): readonly Seat[] => near, step: (): void => {
     const { hour, month } = world.get(), slot = Math.floor(hour * 6) + month * 1000;
-    if (Math.hypot(looked[0] - me.x, looked[1] - me.y) > MOVED || looked[2] !== slot || dream !== me.dream) {
-      looked = [me.x, me.y, slot];
+    if (Math.hypot(looked[0] - me.x, looked[1] - me.y) > MOVED || looked[2] !== slot || looked[3] !== turns() || dream !== me.dream) {
+      looked = [me.x, me.y, slot, turns()];
       dream = me.dream;
       const d = day(), share = me.dream || me.lift > 60 ? 0 : Math.max(lingers("food", d, hour, 0), lingers("night", d, hour, 0)) * 0.85, away = (s: { x: number; y: number }): number => Math.hypot(s.x - me.x, s.y - me.y);
       near = share < 0.03 ? [] : seated(tables().filter((t) => away(t) < FAR), share).sort((a, b) => away(a) - away(b)).slice(0, MOST);
