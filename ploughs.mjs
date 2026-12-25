@@ -8,9 +8,9 @@ import { looksOf, plainer } from "./src/people/plainer.mjs";
 import { io, shellOf } from "./src/people/source.mjs";
 const [rides, set = "machines"] = process.argv.slice(2);
 /** The live page reads the older files, so what is built here gets a new number whenever it changes. */
-const VERSION = 2;
+const VERSION = 4;
 /** What a corner of a machine moves with; src/wheels.ts knows the same numbers. */
-const GEAR = { wheel: 1, linkLeft: 9, linkRight: 10, rollLeft: 11, rollRight: 12, brush: 13, blade: 14 };
+const GEAR = { wheel: 1, linkLeft: 9, linkRight: 10, rollLeft: 11, rollRight: 12, brush: 13, blade: 14, chute: 15, churn: 16 };
 const write = writer(io, true), LIMIT = { near: [0.04, 0.001], far: [0.12, 0.005], ink: [0.35, 0.01] };
 const KIND = { plain: 0, glass: 64, beacon: 96, paint: 128, lamp: 191, brake: 255 }, STEEL = "#8d959a", BLACK = "#17191b", BLADE = "#e2a21c", SAFETY = "#ff5a12", SNOW = "#eef3f8", SALT = "#9a8d78";
 const heap = () => {
@@ -33,6 +33,12 @@ const between = (a, b) => { const p = new Vector3(...a), q = new Vector3(...b), 
 const bar = (h, a, b, r, colour, kind = KIND.plain) => { const { long, m } = between(a, b); h.add(rod(r, long), colour, kind, m); };
 const across = (points, wide) => { const s = new Shape(); points.forEach(([z, y], k) => { if (k) s.lineTo(-z, y); else s.moveTo(-z, y); }); return new ExtrudeGeometry(s, { depth: wide, bevelEnabled: false, curveSegments: 1 }).translate(0, 0, -wide / 2).rotateY(Math.PI / 2); };
 const lump = (seed, detail = 1) => { const round = new IcosahedronGeometry(1, coarse ? 0 : detail); round.deleteAttribute("uv"); round.deleteAttribute("normal"); const g = mergeVertices(round), P = g.attributes.position; for (let k = 0; k < P.count; k += 1) { const [x, y, z] = [P.getX(k), P.getY(k), P.getZ(k)], f = 1 + 0.16 * Math.sin(x * 5.1 + seed) * Math.cos(z * 4.3 + seed * 2) + 0.1 * Math.sin(y * 7 + seed * 3); P.setXYZ(k, x * f, y * f, z * f); } g.computeVertexNormals(); return g; };
+/** A wave of loose snow as long as the blade, thick at one end; it lies along x. */
+const wave = (wide, r0, r1, seed) => {
+  const g = new CylinderGeometry(1, 1, 1, coarse ? 7 : 18, coarse ? 5 : 20).rotateZ(Math.PI / 2); g.deleteAttribute("uv"); g.deleteAttribute("normal"); const m = mergeVertices(g, 1e-3), P = m.attributes.position;
+  for (let k = 0; k < P.count; k += 1) { const u = P.getX(k) + 0.5, y = P.getY(k), z = P.getZ(k), a = Math.atan2(z, y), out = Math.hypot(y, z), end = Math.sin(Math.PI * (0.04 + 0.92 * u)) ** 0.42, r = (r0 + (r1 - r0) * u) * end * (1 + 0.13 * Math.sin(a * 2 + u * 19 + seed) + 0.1 * Math.sin(a * 3 - u * 31 + seed * 2) + 0.07 * Math.sin(a * 5 + u * 53)); P.setXYZ(k, (u - 0.5) * wide + 0.03 * Math.sin(a * 3 + u * 40), Math.cos(a) * r * out, Math.sin(a) * r * out); }
+  m.computeVertexNormals(); return m;
+};
 const load = async (file) => { const { at, up, tone, part, index } = await shellOf(`${rides}/${file}.glb`), by = (list, size) => Array.from({ length: list.length / size }, (_, k) => list.slice(k * size, k * size + size)); return { at: by(at, 3), up: by(up, 3), tone: by(tone, 4), part, index }; };
 const islands = (at, index) => {
   const key = (p) => p.map((v) => Math.round(v * 500)).join(), weld = new Map(), of = at.map((p, k) => { const t = key(p); if (!weld.has(t)) weld.set(t, k); return weld.get(t); }), up = at.map((_, k) => k), root = (k) => { while (up[k] !== k) k = up[k] = up[up[k]]; return k; };
@@ -55,9 +61,11 @@ const blade = (h, { wide, tall, turn, z, y = 0.08, flags = true }) => {
   for (let k = 0; k < 6; k += 1) add(across([[-r * 0.36, 0.12], [-r * 0.44, r * 0.9], [-r * 0.1, r * 1.5], [-r * 0.62, r * 1.1], [-r * 0.66, r * 0.4]], 0.05), BLADE, put((k / 5 - 0.5) * (wide - 0.3), 0, 0));
   add(rod(0.06, wide - 0.2), BLACK, put(0, r * 0.75, -r * 0.62, 0, 0, Math.PI / 2));
   if (flags) for (const s of [-1, 1]) { add(rod(0.018, 1.0, 5), SAFETY, put(s * (wide / 2 - 0.05), tall + 0.42, -0.08)); add(box(0.16, 0.12, 0.02), SAFETY, put(s * (wide / 2 - 0.05), tall + 0.86, -0.08)); }
-  for (let k = 0; k < 9; k += 1) { const u = k / 8, big = 0.2 + 0.2 * (1 - u) + 0.05 * Math.sin(k * 2.3); add(lump(k * 1.7), SNOW, put((0.5 - u) * wide * 0.98 - 0.05, big * 0.5, 0.24 + 0.05 * Math.sin(k * 3.1), k, k * 2, 0, [wide / 11, big * Math.min(1, tall), big * 0.95 * Math.min(1, tall)])); }
+  const deep = Math.min(1, tall) * 0.36, mid = new Vector3(0, deep * 0.72, deep * 0.62).applyMatrix4(own);
+  h.moving([GEAR.churn, turn, mid.y, mid.z - mid.x * Math.tan(turn)], () => add(wave(wide * 1.02, deep, deep * 0.55, 1.3), SNOW, put(0, deep * 0.72, deep * 0.62)));
+  for (let k = 0; k < 6; k += 1) { const r = deep * (0.16 + 0.1 * Math.sin(k * 2.3)), m = put((k / 5 - 0.5) * wide * 0.9, r * 0.8, deep * 1.75 + 0.06 * Math.sin(k * 3.1), k, k * 2, 0, [r * 1.3, r, r]), at = new Vector3().setFromMatrixPosition(own.clone().multiply(m)); h.moving([GEAR.wheel, at.x, Math.max(0.1, at.y * 1.6), at.z], () => add(lump(k * 1.7), SNOW, m)); }
   const end = new Vector3(-wide / 2, 0, 0).applyMatrix4(own);
-  for (let k = 0; k < 5; k += 1) h.add(lump(k * 2.9 + 1), SNOW, KIND.plain, put(end.x - 0.14 - k * 0.03, 0.12, end.z - 0.1 - k * 0.42, 0, k, 0, [0.3, 0.27 - k * 0.02, 0.34].map((v) => v * Math.min(1, tall * 0.95))));
+  h.add(wave(deep * 6.4, deep * 0.25, deep * 0.85, 4.1), SNOW, KIND.plain, put(end.x - 0.02, deep * 0.34, end.z - deep * 2.7, 0, -Math.PI / 2, 0));
 };
 const beacon = (h, lamps, x, y, z, r = 0.09) => { h.add(rod(r * 1.15, 0.05, 10), BLACK, KIND.plain, put(x, y, z)); h.add(rod(r, 0.17, 10), "#ff8a00", KIND.beacon, put(x, y + 0.1, z)); lamps.push([x, +(y + 0.1).toFixed(2), z]); };
 const chevrons = (h, x, y, z, wide, tall) => { h.add(box(wide, tall, 0.04), "#f2d21b", KIND.plain, put(x, y, z)); const n = Math.max(2, Math.round(wide / 0.32)); for (let k = 0; k < n; k += 1) { const s = Math.sign(k + 0.5 - n / 2), w = wide / n * 0.52, u = (k + 0.5) / n * wide - wide / 2, slant = s * tall * 0.35, shape = new Shape([[u - w / 2 - slant, -tall / 2], [u + w / 2 - slant, -tall / 2], [u + w / 2 + slant, tall / 2], [u - w / 2 + slant, tall / 2]].map(([a, b]) => ({ x: Math.max(-wide / 2, Math.min(wide / 2, a)), y: b }))); h.add(new ExtrudeGeometry(shape, { depth: 0.01, bevelEnabled: false }).rotateY(Math.PI), "#c81f14", KIND.plain, put(x, y, z - 0.02)); } };
@@ -74,12 +82,23 @@ const tracks = (h, { gauge, wide, long, tall, z }) => {
       const at = put(s * gauge / 2, y + 0.01, u + z, turn);
       h.moving([[GEAR.linkLeft, GEAR.linkRight][side] + z, own, half, r], () => { h.add(box(wide + 0.03, 0.05, 0.07), k % 5 ? "#50565b" : "#dfe6ec", KIND.plain, at); if (!coarse) h.add(box(0.05, 0.07, 0.09), "#8d959a", KIND.plain, at); });
     }
-    for (let k = 0; k < 4; k += 1) { const big = k % 3 === 0, R = big ? r * 0.74 : r * 0.5, y = big ? r : r * 0.58, w = z + (k / 3 - 0.5) * 2 * half; h.moving([[GEAR.rollLeft, GEAR.rollRight][side], y, w, big ? r : R], () => { h.add(rod(R, wide + 0.03, 14), big ? "#d9850f" : "#6a7277", KIND.plain, put(s * gauge / 2, y, w, 0, 0, Math.PI / 2)); for (let q = 0; q < (big ? 3 : 2); q += 1) h.add(box(wide + 0.05, R * 1.7, R * 0.22), big ? "#5b3a0c" : "#2f3438", KIND.plain, put(s * gauge / 2, y, w, q * Math.PI / (big ? 3 : 2))); h.add(rod(R * 0.28, wide + 0.07, 8), "#cfd6da", KIND.plain, put(s * gauge / 2, y, w, 0, 0, Math.PI / 2)); }); }
+    for (let k = 0; k < 4; k += 1) { const big = k % 3 === 0, R = big ? r * 0.74 : r * 0.5, y = big ? r : r * 0.58, w = z + (k / 3 - 0.5) * 2 * half; h.moving([[GEAR.rollLeft, GEAR.rollRight][side], y, w, big ? r : R], () => { h.add(rod(R, wide + 0.03, 24), big ? "#d9850f" : "#6a7277", KIND.plain, put(s * gauge / 2, y, w, 0, 0, Math.PI / 2)); for (let q = 0; q < (big ? 3 : 2); q += 1) h.add(box(wide + 0.05, R * 1.7, R * 0.22), big ? "#5b3a0c" : "#2f3438", KIND.plain, put(s * gauge / 2, y, w, q * Math.PI / (big ? 3 : 2))); h.add(rod(R * 0.28, wide + 0.07, 8), "#cfd6da", KIND.plain, put(s * gauge / 2, y, w, 0, 0, Math.PI / 2)); }); }
   }
 };
 const pane = (h, a, b, c, d) => { const s = [a, b, c, d].map((p) => new Vector3(...p)), mid = s.reduce((v, p) => v.add(p), new Vector3()).multiplyScalar(0.25), out = s[1].clone().sub(s[0]).cross(s[3].clone().sub(s[0])).normalize(), g = new BoxGeometry(1, 1, 0.02), P = g.attributes.position; for (let k = 0; k < P.count; k += 1) { const x = P.getX(k) > 0, y = P.getY(k) > 0, z = P.getZ(k), at = s[y ? (x ? 2 : 3) : (x ? 1 : 0)].clone().addScaledVector(out, z); P.setXYZ(k, at.x, at.y, at.z); } g.computeVertexNormals(); h.add(g, "#1c2a33", KIND.glass); return mid; };
-const SMALL = {
-  tractor: async (h, lamps) => {
+/** A snow blower's head: an auger that draws the snow to the middle, and a chute that turns to the side it throws to. */
+const blower = (h) => {
+  const red = "#ffffff", shut = (u) => [[1.40, 0.04], [1.98, 0.05], [1.93, 0.34], [1.74, 0.62], [1.62, 0.7], [1.40, 0.7]].map(([z, y]) => [z + u, y]);
+  for (const s of [-1, 1]) { bar(h, [s * 0.3, 0.46, 1.0], [s * 0.34, 0.4, 1.42], 0.045, BLACK); h.add(across(shut(0), 0.035), red, KIND.paint, put(s * 0.72, 0, 0)); h.add(box(0.1, 0.05, 0.4), BLACK, KIND.plain, put(s * 0.72, 0.035, 1.62)); }
+  h.add(box(1.44, 0.64, 0.04), "#3a3f43", KIND.plain, put(0, 0.37, 1.41)); h.add(box(1.44, 0.035, 0.27), red, KIND.paint, put(0, 0.7, 1.5)); h.add(box(1.44, 0.035, 0.16), red, KIND.paint, put(0, 0.655, 1.69, 0.72)); h.add(box(1.44, 0.05, 0.08), STEEL, KIND.plain, put(0, 0.05, 1.97));
+  const n = coarse ? 14 : 34;
+  h.moving([GEAR.brush, 0, 0.33, 1.72], () => { h.add(rod(0.04, 1.38, 8), STEEL, KIND.plain, put(0, 0.33, 1.72, 0, 0, Math.PI / 2)); for (let k = 0; k < n; k += 1) { const x = (k / (n - 1) - 0.5) * 1.3, a = Math.abs(x) * 9.5 + (x < 0 ? 0 : 0.4); h.add(box(1.5 / n, 0.15, 0.13), k % 4 ? "#c9ced2" : "#e2a21c", KIND.plain, put(x, 0.33 + Math.cos(a) * 0.19, 1.72 + Math.sin(a) * 0.19, a, 0, x < 0 ? 0.3 : -0.3)); } });
+  h.add(rod(0.19, 0.24, 16), "#3a3f43", KIND.plain, put(0, 0.8, 1.5));
+  h.moving([GEAR.chute, 0, 0, 1.5], () => { const way = [[0, 0.86], [0, 1.26], [-0.05, 1.42], [-0.17, 1.55], [-0.34, 1.62], [-0.5, 1.63]]; for (let k = 0; k + 1 < way.length; k += 1) { const { long, m } = between([way[k][0], way[k][1], 1.5], [way[k + 1][0], way[k + 1][1], 1.5]); h.add(rod(0.125 - k * 0.006, long + 0.05, 14), k ? red : BLACK, k ? KIND.paint : KIND.plain, m); } h.add(rod(0.09, 0.02, 12), BLACK, KIND.plain, put(-0.53, 1.63, 1.5, 0, 0, Math.PI / 2)); });
+  h.moving([GEAR.churn, 0, 0.1, 2.05], () => h.add(wave(1.42, 0.15, 0.15, 2.2), SNOW, KIND.plain, put(0, 0.1, 2.05)));
+};
+const pusher = (h) => h.moving([GEAR.blade, 0.24, 0.46, 1.0], () => { for (const s of [-1, 1]) bar(h, [s * 0.3, 0.46, 1.0], [s * 0.26, 0.4, 1.56], 0.045, BLADE); blade(h, { wide: 1.52, tall: 0.66, turn: -0.4, z: 1.78, y: 0.04, flags: false }); });
+const crawler = (front) => async (h, lamps) => {
     const Y = "#ffffff";
     tracks(h, { gauge: 0.92, wide: 0.3, long: 2.25, tall: 0.62, z: -0.1 });
     h.add(soft(0.72, 0.36, 2.3, 0.06), BLACK, KIND.plain, put(0, 0.5, -0.1));
@@ -97,8 +116,11 @@ const SMALL = {
     h.add(new ExtrudeGeometry(new Shape([[-0.22, 0], [0.22, 0], [0.5, 0.52], [-0.5, 0.52]].map(([x, y]) => ({ x, y }))), { depth: 0.55, bevelEnabled: false }).translate(0, 0, -0.275), "#d8dcdc", KIND.plain, put(0, 0.86, -1.42));
     h.add(lump(3, 2), "#8a7a62", KIND.plain, put(0, 1.36, -1.42, 0, 0, 0, [0.42, 0.13, 0.24])); h.add(rod(0.2, 0.03, 12), STEEL, KIND.plain, put(0, 0.36, -1.5)); h.add(rod(0.025, 0.5), BLACK, KIND.plain, put(0, 0.6, -1.5));
     chevrons(h, 0, 0.72, -1.72, 0.7, 0.2); h.add(rod(0.03, 0.62), BLACK, KIND.plain, put(0.42, 1.3, -0.95)); beacon(h, lamps, 0, top + 0.13, 0.05, 0.075);
-    h.moving([GEAR.blade, 0.24, 0.46, 1.0], () => { for (const s of [-1, 1]) bar(h, [s * 0.3, 0.46, 1.0], [s * 0.26, 0.4, 1.56], 0.045, BLADE); blade(h, { wide: 1.52, tall: 0.66, turn: -0.4, z: 1.78, y: 0.04, flags: false }); });
-  },
+    front(h);
+};
+const SMALL = {
+  tractor: crawler(pusher),
+  blower: crawler(blower),
   sweeper: async (h) => {
     const WOOD = ["#a8743f", "#b98549", "#96652f"], CREAM = "#f3ead6";
     h.add(soft(1.02, 0.24, 1.86, 0.1), "#4a4f45", KIND.plain, put(0, 0.3, -0.1));
@@ -135,15 +157,47 @@ const MACHINES = {
     h.moving([GEAR.blade, 0.2, 0.42, 3.8], () => { for (const s of [-1, 1]) { bar(h, [s * 0.55, 0.42, 3.8], [s * 0.42, 0.45, 4.75 + s * 0.2], 0.07, BLADE); bar(h, [s * 0.3, 1.05, 3.9], [s * 0.16, 0.8, 4.5], 0.05, BLACK); } blade(h, { wide: 3.35, tall: 1.12, turn: -0.44, z: 5.0 }); });
   },
 };
+/** Letters of three by five squares, row by row, enough for what stands on a school bus. */
+const FONT = { S: "111100111001111", C: "111100100100111", H: "101101111101101", O: "111101101101111", L: "100100100100111", B: "110101110101110", U: "101101101101111", T: "111010010010010", P: "111101111100100" };
+const words = (h, text, colour, unit, m) => { const wide = text.length * 4 - 1; [...text].forEach((c, k) => { for (let r = 0; r < 5; r += 1) { const row = (FONT[c] ?? "").slice(r * 3, r * 3 + 3); for (const run of row.matchAll(/1+/g)) h.add(box(run[0].length * unit, unit, 0.012), colour, KIND.plain, m.clone().multiply(put((k * 4 + run.index + run[0].length / 2 - wide / 2) * unit, (2 - r) * unit, 0))); } }); };
+const SCHOOL = {
+  schoolbus: async (h) => {
+    const Y = "#f2a100", DARK = "#1c1f21", GLASS = "#1c2a33", w = 1.16, back = -4.55, dash = 2.72, nose = 4.35, floor = 0.72, sill = 1.72, eave = 2.62, r = 0.48;
+    h.add(soft(w * 2, eave - floor + 0.12, dash - back, 0.1), Y, KIND.plain, put(0, (floor + eave) / 2 + 0.04, (dash + back) / 2));
+    const roof = []; for (let k = 0; k <= 10; k += 1) { const a = k / 10 * Math.PI; roof.push({ x: Math.cos(a) * (w - 0.02), y: eave + Math.sin(a) * 0.36 }); }
+    h.add(new ExtrudeGeometry(new Shape(roof), { depth: dash - back - 0.1, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.05, bevelSegments: 1 }).translate(0, 0, back + 0.05), "#f7f3e6", KIND.plain);
+    h.add(across([[dash - 0.1, 0.7], [nose - 0.12, 0.7], [nose, 0.95], [nose - 0.04, 1.42], [nose - 0.3, 1.6], [dash - 0.1, 1.74]], 1.78), Y, KIND.plain);
+    for (const s of [-1, 1]) { h.add(soft(0.42, 0.34, 1.24, 0.14, 4), Y, KIND.plain, put(s * 0.92, 1.12, 3.55)); h.add(box(0.44, 0.2, 0.1), DARK, KIND.plain, put(s * 0.92, 0.6, 2.9)); }
+    h.add(box(1.02, 0.52, 0.05), DARK, KIND.plain, put(0, 1.12, nose - 0.02)); for (let k = 0; k < 5; k += 1) h.add(box(0.96, 0.03, 0.03), "#a9b0b4", KIND.plain, put(0, 0.92 + k * 0.1, nose + 0.01));
+    for (const s of [-1, 1]) { h.add(rod(0.12, 0.06, 16), "#fff3d8", KIND.lamp, put(s * 0.74, 1.18, nose - 0.02, Math.PI / 2)); h.add(rod(0.07, 0.05, 12), "#ff9a1a", KIND.lamp, put(s * 0.95, 1.18, nose - 0.14, Math.PI / 2)); h.add(rod(0.09, 0.05, 14), "#c00b06", KIND.brake, put(s * 0.92, 1.42, back - 0.02, Math.PI / 2)); h.add(rod(0.07, 0.05, 12), "#ff9a1a", KIND.plain, put(s * 0.92, 1.18, back - 0.02, Math.PI / 2)); }
+    h.add(box(2.3, 0.24, 0.14), DARK, KIND.plain, put(0, 0.62, nose + 0.06)); h.add(box(2.34, 0.26, 0.14), DARK, KIND.plain, put(0, 0.62, back - 0.1));
+    h.add(box(1.0, 0.2, dash - back - 0.4), DARK, KIND.plain, put(0, 0.58, (dash + back) / 2));
+    pane(h, [-0.98, 1.76, dash + 0.03], [-0.03, 1.76, dash + 0.05], [-0.03, 2.5, dash + 0.02], [-0.94, 2.5, dash]); pane(h, [0.03, 1.76, dash + 0.05], [0.98, 1.76, dash + 0.03], [0.94, 2.5, dash], [0.03, 2.5, dash + 0.02]); h.add(box(2.1, 0.86, 0.03), DARK, KIND.plain, put(0, 2.13, dash - 0.005));
+    const n = 9, from = back + 0.3, step = (dash - 0.98 - from) / n;
+    for (const s of [-1, 1]) {
+      h.add(box(0.02, eave - sill - 0.06, step * n + 0.06), DARK, KIND.plain, put(s * (w + 0.004), (sill + eave) / 2, from + step * n / 2));
+      for (let k = 0; k < n; k += 1) { const z = from + step * (k + 0.5); h.add(box(0.02, eave - sill - 0.2, step - 0.1), GLASS, KIND.glass, put(s * (w + 0.014), (sill + eave) / 2, z)); h.add(box(0.03, 0.025, step - 0.08), "#a9b0b4", KIND.plain, put(s * (w + 0.018), (sill + eave) / 2 + 0.08, z)); }
+      for (const y of [0.86, 1.2, 1.62]) h.add(box(0.03, 0.06, dash - back - 1.0), DARK, KIND.plain, put(s * (w + 0.012), y, (dash + back) / 2 - 0.45));
+      h.add(rod(0.03, 0.5), DARK, KIND.plain, put(s * 1.0, 1.85, nose - 0.55, 0.3, 0, s * 0.5)); h.add(soft(0.22, 0.34, 0.08, 0.03), DARK, KIND.plain, put(s * 1.16, 2.05, nose - 0.62)); h.add(box(0.05, 0.42, 0.05), DARK, KIND.plain, put(s * 1.2, 2.2, dash - 0.1)); h.add(soft(0.12, 0.42, 0.24, 0.04), DARK, KIND.plain, put(s * 1.28, 2.2, dash + 0.04));
+      for (const z of [3.42, -2.55]) { h.add(rod(r + 0.12, 0.05, 22), DARK, KIND.plain, put(s * (w - 0.015), r, z, 0, 0, Math.PI / 2)); h.moving([z > 0 ? 2 : GEAR.wheel, s * (w - 0.16), r, z], () => { h.add(rod(r, 0.3, 22), "#202326", KIND.plain, put(s * (w - 0.14), r, z, 0, 0, Math.PI / 2)); h.add(rod(r * 0.56, 0.32, 14), "#c9ced2", KIND.plain, put(s * (w - 0.14), r, z, 0, 0, Math.PI / 2)); for (let k = 0; k < 6; k += 1) { const a = k * Math.PI / 3; h.add(rod(0.035, 0.34, 6), "#6a7277", KIND.plain, put(s * (w - 0.14), r + Math.cos(a) * r * 0.34, z + Math.sin(a) * r * 0.34, 0, 0, Math.PI / 2)); } }); }
+    }
+    h.add(box(0.03, 1.72, 0.72), DARK, KIND.plain, put(-w - 0.006, 1.62, dash - 0.52)); for (const z of [-0.17, 0.17]) h.add(box(0.03, 1.44, 0.27), GLASS, KIND.glass, put(-w - 0.016, 1.68, dash - 0.52 + z));
+    h.add(box(0.03, 0.8, 0.62), DARK, KIND.plain, put(w + 0.006, 2.16, dash - 0.52)); h.add(box(0.03, 0.66, 0.5), GLASS, KIND.glass, put(w + 0.016, 2.16, dash - 0.52));
+    h.add(new CylinderGeometry(0.25, 0.25, 0.03, 8), "#c4120c", KIND.plain, put(w + 0.06, 1.42, dash - 1.05, 0, Math.PI / 8, Math.PI / 2)); words(h, "STOP", "#ffffff", 0.026, put(w + 0.084, 1.42, dash - 1.05, 0, Math.PI / 2, 0));
+    h.add(box(0.95, 1.72, 0.03), "#e59800", KIND.plain, put(0, 1.66, back - 0.015)); h.add(box(0.8, 0.62, 0.03), GLASS, KIND.glass, put(0, 2.12, back - 0.03)); for (const s of [-1, 1]) h.add(box(0.42, 0.56, 0.03), GLASS, KIND.glass, put(s * 0.78, 2.14, back - 0.02)); h.add(box(0.05, 0.05, 0.05), DARK, KIND.plain, put(0.34, 1.6, back - 0.05));
+    for (const [z, turn] of [[dash - 0.02, 0], [back + 0.02, Math.PI]]) { const f = turn ? -1 : 1; h.add(soft(1.5, 0.3, 0.14, 0.05), Y, KIND.plain, put(0, eave + 0.2, z)); words(h, "SCHOOL BUS", "#101214", 0.034, put(0, eave + 0.2, z + f * 0.078, 0, turn, 0)); for (const s of [-1, 1]) { h.add(box(0.36, 0.2, 0.1), DARK, KIND.plain, put(s * 0.96, eave + 0.1, z)); h.add(rod(0.07, 0.04, 12), "#c4120c", KIND.plain, put(s * 1.05, eave + 0.1, z + f * 0.06, Math.PI / 2)); h.add(rod(0.07, 0.04, 12), "#ff9a1a", KIND.plain, put(s * 0.87, eave + 0.1, z + f * 0.06, Math.PI / 2)); } }
+  },
+};
 /** Where snow and breath leave a machine, and how fast (metres, metres per second; left, up, ahead); and how far apart its belts are. */
 const LIVES = {
   tractor: { belts: 0.92, jets: [{ at: [-0.62, 0.3, 1.62], to: [-1.7, 1.5, 1.1] }, { at: [0.42, 1.62, -0.95], to: [0, 0.3, 0], fume: true }] },
+  blower: { belts: 0.92, jets: [{ at: [-0.52, 1.63, 1.5], to: [-3.3, 2.2, 0.2], chute: 1.5 }, { at: [-0.52, 1.63, 1.5], to: [-3.0, 2.0, 0], chute: 1.5 }, { at: [0.42, 1.62, -0.95], to: [0, 0.3, 0], fume: true }] },
   sweeper: { jets: [{ at: [-0.2, 0.22, 1.4], to: [-1.2, 1.3, 1.3] }] },
   plough: { jets: [{ at: [-1.35, 0.75, 4.35], to: [-4.4, 2.8, 2.2] }, { at: [-1.0, 0.55, -2.5], to: [-0.4, 0.1, -0.6], fume: true }] },
 };
 const rows = [], { wheels } = JSON.parse(readFileSync(`${rides}/index.json`, "utf8")).find((v) => v.id === "truck");
 let sound = true;
-const small = set === "small";
+const small = set !== "machines", sets = { small: SMALL, machines: MACHINES, school: SCHOOL }, version = { small: VERSION, machines: VERSION, school: 1 }[set];
 const cast = async (build) => {
   const h = heap(), lamps = [];
   if (!small) h.parts.push(...wheels.map(([x, y, z]) => [z > 0 ? 2 : 1, x, y, z]));
@@ -157,15 +211,15 @@ const cast = async (build) => {
   };
   return { low, high, lamps, parts: h.parts.map((p) => p.map((v) => +v.toFixed(4))), raw: index.length / 3, save };
 };
-for (const [id, build] of Object.entries(small ? SMALL : MACHINES)) {
+for (const [id, build] of Object.entries(sets[set])) {
   const fine = await cast(build), { low, high, lamps, parts } = fine, told = [];
   coarse = small;
   const rough = small ? await cast(build) : fine;
   coarse = false;
-  for (const [level, goal, error] of small ? [["near", 12000, 0.004], ["far", 2600, 0.05]] : [["near", 10500, 0.004], ["far", 4200, 0.12]]) told.push(await (level === "near" ? fine : rough).save(`${rides}/${id}-${VERSION}-${level}.glb`, level, goal, error));
+  for (const [level, goal, error] of small ? [["near", 12000, 0.004], ["far", 2600, 0.05]] : [["near", 12000, 0.004], ["far", 4200, 0.12]]) told.push(await (level === "near" ? fine : rough).save(`${rides}/${id}-${version}-${level}.glb`, level, goal, error));
   if (small && rough.parts.length > 255) throw new Error(`${id}: too many moving parts`);
-  rows.push({ id, file: `${id}-${VERSION}`, paints: true, long: +(high[2] - low[2]).toFixed(2), wide: +(high[0] - low[0]).toFixed(2), tall: +(high[1] - low[1]).toFixed(2), front: +high[2].toFixed(2), rear: +low[2].toFixed(2), lamps, ...LIVES[id], parts, ...(small ? { farParts: rough.parts } : {}) });
+  rows.push({ id, file: `${id}-${version}`, paints: set !== "school", long: +(high[2] - low[2]).toFixed(2), wide: +(high[0] - low[0]).toFixed(2), tall: +(high[1] - low[1]).toFixed(2), front: +high[2].toFixed(2), rear: +low[2].toFixed(2), lamps, ...LIVES[id], parts, ...(small ? { farParts: rough.parts } : {}) });
   console.log(id, fine.raw, "tris raw;", told.join("; "));
 }
 if (!sound) process.exitCode = 1;
-writeFileSync(`${rides}/${set}-${VERSION}.json`, JSON.stringify(rows));
+writeFileSync(`${rides}/${set}-${version}.json`, JSON.stringify(rows));
