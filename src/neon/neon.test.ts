@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import look from "./look.json" with { type: "json" };
-import { dressed, mayGlow, next, zonesOf } from "./rules.ts";
+import { dressed, hush, mayGlow, next, zonesOf } from "./rules.ts";
 import { frontsOf, lampsOf, tubesOf } from "./tubes.ts";
 
 const all = () => true, much = { panel: 1, blade: 0, crown: 1, corner: 1 };
@@ -24,6 +24,15 @@ test("no neon near memorials, places of worship and Indigenous works", () => {
     assert.equal(mayGlow(zones, look.quiet.metres, 169, 0), true);
   }
   assert.equal(zonesOf([{ name: "ByWard Market Building", mx: 0, my: 0, r: 5 }], look.quiet.names).length, 0);
+});
+test("the ground of a quiet place is wiped out of the picture of the lights, and nothing beyond it", () => {
+  const picture = new Uint8Array(64 * 64 * 4).fill(200), zone = { x: 100, y: 90, r: 8 };
+  hush(picture, 64, 3, 0, 0, [zone], 60);
+  for (let j = 0; j < 64; j += 1) for (let i = 0; i < 64; i += 1) {
+    const far = Math.hypot((i + 0.5) * 3 - zone.x, (j + 0.5) * 3 - zone.y), byte = picture[(j * 64 + i) * 4 + 3];
+    if (far <= 68) assert.equal(byte, 0);
+    if (far > 74) assert.equal(byte, 200);
+  }
 });
 test("Parliament carries no advert", () => {
   for (const name of ["Centre Block", "East Block", "West Block", "Peace Tower", "Library of Parliament"]) assert.equal(zonesOf([{ name, mx: 0, my: 0, r: 5 }], look.plain).length, 1, name);

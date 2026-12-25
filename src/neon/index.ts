@@ -3,7 +3,7 @@ import type { Block } from "../city/block";
 import { CELL, HALF, me, patch } from "../core";
 import { toneOf } from "../signs";
 import look from "./look.json";
-import { advert, bright, model } from "./quiet";
+import { advert, bright, model, quiet } from "./quiet";
 import { glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, WIDE } from "./shader";
 import { frontsOf, type Lamp, lampsOf, postsOf, type Tube, tubesOf } from "./tubes";
 
@@ -105,6 +105,7 @@ if (vHere < 0.98) discard; diffuseColor.rgb *= uNeon.x;`,
       for (let c = 0; c < 3; c += 1) sent[k * 4 + c] = Math.min(255, Math.sqrt(sums[o + c] / FULL) * 255);
       sent[k * 4 + 3] = w > 0.01 ? Math.min(255, (sums[o + 3] / w - LOW) / SPAN * 255) : usual;
     }
+    quiet(sent, WIDE, TEXEL, x0, y0);
     glow.needsUpdate = true;
     Object.assign(uNeonBox.value, { x: x0, y: y0 });
     at = { x: me.x, y: me.y };
