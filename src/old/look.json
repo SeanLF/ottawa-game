@@ -1,0 +1,9 @@
+{
+  "air": {},
+  "light": {},
+  "day": 1,
+  "keeps": ["hydrant", "bench", "picnic", "flag", "pole", "statue", "bust", "fountain", "fountain_dry", "block", "chess"],
+  "lamps": { "from": ["lamp_five", "lamp_wood", "lamp_cobra", "lamp_town"], "apart": 38, "tall": 3.5, "power": 0.62, "reach": 7.5, "colour": "#ffb45e" },
+  "poles": { "apart": 34, "tall": 9.6, "wires": 4 },
+  "roads": [{ "name": "Sparks Street", "half": 5.2, "line": [[-526, -41], [-362, 58], [84, 323]] }]
+}
