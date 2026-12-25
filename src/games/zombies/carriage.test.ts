@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { DataUtils, Matrix4, Vector3 } from "three";
+import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import { type Act, carriage, type Now, type Sheet } from "./carriage.ts";
 
-const FOLK = new URL("../../../../../grow/page/models/folk/", import.meta.url), here = existsSync(new URL("me-guns-3-long.json", FOLK)), half = (name: string): Uint16Array => { const b = readFileSync(new URL(name, FOLK)); return new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const FOLK = new URL("../../../../../grow/page/models/folk/", import.meta.url), here = existsSync(new URL("me-guns-4-long.json", FOLK)), half = (name: string): Uint16Array => { const b = readFileSync(new URL(name, FOLK)); return new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const WALK: Act = [0, 26, 24, 1.402], STAND: Act = [49, 142, 8, 0], DEG = Math.PI / 180;
-const made = (holds = "short") => { const sheet = JSON.parse(readFileSync(new URL(`me-guns-3-${holds}.json`, FOLK), "utf8")) as Sheet, own = carriage(sheet, half(`me-guns-3-${holds}.bones`), half("me.bones")), gun = new Matrix4(), at = (name: string): Vector3 => own.at[sheet.bones.indexOf(name)].clone(); return { own, at, way: (): Vector3 => new Vector3(0, 0, 1).transformDirection(own.gun(gun)), grip: (): Vector3 => new Vector3().setFromMatrixPosition(own.gun(gun)) }; };
+const made = (holds = "short") => { const sheet = JSON.parse(readFileSync(new URL(`me-guns-4-${holds}.json`, FOLK), "utf8")) as Sheet, own = carriage(sheet, half(`me-guns-4-${holds}.bones`), half("me.bones")), gun = new Matrix4(), at = (name: string): Vector3 => own.at[sheet.bones.indexOf(name)].clone(); return { own, at, way: (): Vector3 => new Vector3(0, 0, 1).transformDirection(own.gun(gun)), grip: (): Vector3 => new Vector3().setFromMatrixPosition(own.gun(gun)) }; };
 const still = (more: Partial<Now> = {}): Now => ({ out: 1, aim: 0, load: 0, stand: 1, loads: 0, shots: [], t: 0, aside: 0, tilt: 0, sways: 1, pump: 0, walk: { a: STAND, x: 0, b: STAND, y: 0, k: 0 }, ...more }), going = (x: number) => ({ a: WALK, x, b: WALK, y: x, k: 0 });
 test("raised, the gun points where he looks, standing or walking, up, down and aside", { skip: !here }, () => {
   for (const { own, way } of [made(), made("long")]) for (const stand of [0, 1]) for (const tilt of [-40, 0, 35]) for (const aside of stand ? [0] : [-70, 0, 70]) for (let x = 0; x < 26; x += 5) {
@@ -55,4 +55,13 @@ test("on a ride the gun points where he looks, and the other hand stays on the b
 });
 test("with the gun in his belt a ride keeps him as he was", { skip: !here }, () => {
   for (const which of Object.keys(RIDES) as (keyof typeof RIDES)[]) { const { own } = made(), was = ridden(which), now = ridden(which); own.astride(now, new Vector3(0.6, 0, 0.8), free({ out: 0, aim: 0 })); was.forEach((v, k) => { assert.ok(Math.abs(v - now[k]) < 0.03, `${which} ${Math.floor(k / 12)} ${k % 12}`); }); }
+});
+test("no knee is turned round against its thigh, in any picture", { skip: !here }, () => {
+  for (const holds of ["short", "long"]) {
+    const sheet = JSON.parse(readFileSync(new URL(`me-guns-4-${holds}.json`, FOLK), "utf8")) as Sheet, b = readFileSync(new URL(`me-guns-4-${holds}.bones`, FOLK)), cells = new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), of = (n: string): number => sheet.bones.indexOf(n), rest = (n: string): Vector3 => new Vector3().fromArray(sheet.rest, of(n) * 3), turn = (row: number, n: string): Quaternion => new Quaternion().fromArray([0, 1, 2, 3].map((q) => DataUtils.fromHalfFloat(cells[row * sheet.wide + of(n) * 4 + q])));
+    for (let row = 0; row < cells.length / sheet.wide; row += 1) for (const s of ["l", "r"]) {
+      const shin = rest(`foot_${s}`).sub(rest(`calf_${s}`)).normalize(), { x, y, z, w } = turn(row, `thigh_${s}`).normalize().invert().multiply(turn(row, `calf_${s}`).normalize()), about = Math.abs(2 * Math.atan2(x * shin.x + y * shin.y + z * shin.z, w)), twist = Math.min(about, 2 * Math.PI - about);
+      assert.ok(twist < 0.2, `${holds} ${row} ${s}: ${(twist * 180 / Math.PI).toFixed(0)} degrees`);
+    }
+  }
 });

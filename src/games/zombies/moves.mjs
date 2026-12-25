@@ -1,15 +1,14 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { Box3, Matrix4, Quaternion, Vector3 } from "three";
-import { writer } from "../../../glb.mjs";
-import { bodyOf, half, keptOf, PEOPLE } from "../../people/body.mjs";
+import { Quaternion, Vector3 } from "three";
+import { bodyOf, half, keptOf } from "../../people/body.mjs";
 import { MINE } from "../../people/mine.ts";
 import { rig } from "../../people/pose.ts";
-import { io } from "../../people/source.mjs";
+import { bare } from "./bare.mjs";
 import { armed } from "./grip.ts";
 import { library, yaw } from "./recorded.mjs";
 
 /** Motion with a gun from Mesh2Motion (CC0), put on his body: how each bone is turned in every picture, so that the page can mix them. The bones of the recording give the ways of the limbs, his own arms their length, and the hands close on the gun as in grip.ts. Run: node src/games/zombies/moves.mjs <folder of the models> <folder of the recordings> [short | long] */
-const [out, from, holds = "short"] = process.argv.slice(2), NAME = `me-guns-3-${holds}`, ARMS = `arms-5-${holds}`, FPS = 30, HANGS = 0.5;
+const [out, from, holds = "short"] = process.argv.slice(2), NAME = `me-guns-4-${holds}`, ARMS = `arms-5-${holds}`, FPS = 30, HANGS = 0.5;
 for (const file of [`${NAME}.json`, `${NAME}.bones`, `${ARMS}.glb`]) if (existsSync(`${out}/${file}`)) throw new Error(`${file} is there already and the page may read it: choose a new name here and in the game`);
 const { level, acts } = JSON.parse(readFileSync(new URL("./takes.json", import.meta.url), "utf8"))[holds], body = bodyOf(MINE.person), { of, rest, arm, start } = rig(body), read = library(from), one = () => new Quaternion();
 const { held, moved, size } = armed(body, holds), grips = Object.fromEntries(["l", "r"].map((s) => { const m = moved[of(`hand_${s}`)]; return [s, { hold: new Quaternion().setFromRotationMatrix(m), wrist: rest(`hand_${s}`).clone().applyMatrix4(m).sub(held) }]; }));
@@ -22,6 +21,8 @@ const pictures = async ({ take, first = 0, last, over, cycle }) => {
   const both = !top ? list : list.map((p, k) => { const u = top[k % top.length], bob = one().slerp(p.chest.q.clone().multiply(calm), over.bobs); return Object.fromEntries(Object.entries(p).map(([n, o]) => [n, UPPER.test(n) ? { p: u[n].p.clone().sub(u.chest.p).applyQuaternion(bob).add(p.chest.p), q: bob.clone().multiply(u[n].q) } : o])); });
   return { ...own, list: cycle ? [0, 1, 2].flatMap(() => both.slice(0, -1)) : both };
 };
+/** Where a knee points: away from the line between hip and foot, and ahead as he stands where the leg is nearly straight. */
+const juts = (p, s) => { const hip = p[`thigh_${s}`].p, way = p[`foot_${s}`].p.clone().sub(hip).normalize(), out = p[`calf_${s}`].p.clone().sub(hip); return out.addScaledVector(way, -out.dot(way)).addScaledVector(new Vector3(0, 0, 1).applyQuaternion(p[`foot_${s}`].q), 0.05); };
 const hangs = (p, s) => p.chest.q.clone().invert().multiply(p[`clavicle_${s}`].q);
 /** How the recorded hand lay on the gun: between two takes the man took hold of it anew. */
 const reference = async (row) => { const { list } = await pictures(row), hand = mean(list.map((p) => p.hand_r.q)), gun = (p) => p.hand_r.q.clone().multiply(hand.clone().invert()), left = list.map((p) => { const g = gun(p).invert(); return { p: p.hand_l.p.clone().sub(p.hand_r.p).applyQuaternion(g), q: g.multiply(p.hand_l.q) }; }); return { gun, p: middle(left.map((l) => l.p)), q: mean(left.map((l) => l.q)) }; };
@@ -44,7 +45,7 @@ const posed = (p, { hangs: loose, tall, sole }, ref, soles, { sways = 1, both = 
   now.hand("r", -1, g.clone().multiply(grips.r.hold), right, bend("r"));
   const grip = right.clone().sub(grips.r.wrist.clone().applyQuaternion(g)), free = own.clone().invert(), gap = p.hand_l.p.clone().sub(p.hand_r.p).applyQuaternion(free).sub(ref.p).multiplyScalar(both ? 0 : size), roll = both ? one() : free.clone().multiply(p.hand_l.q).multiply(ref.q.clone().invert()), left = reach("l", grips.l.wrist.clone().add(gap).applyQuaternion(g).add(grip).lerp(shoulder("l").add(spot(BELT.left)), smooth(belt * 2 - 0.4)));
   now.hand("l", 1, g.clone().multiply(roll).multiply(grips.l.hold), left, bend("l"));
-  for (const s of ["l", "r"]) { const ankle = (soles ? soles[s] : p[`foot_${s}`].p).clone().sub(feet), knee = limb(`thigh_${s}`, `calf_${s}`), flat = soles ? yaw(soles.ways[s]) : p[`foot_${s}`].q; now.step(s, ankle.multiplyScalar(scale).setY(rest(`foot_${s}`).y + Math.max(0, ankle.y - sole) * scale), flat, knee); }
+  for (const s of ["l", "r"]) { const ankle = (soles ? soles[s] : p[`foot_${s}`].p).clone().sub(feet), knee = juts(p, s), flat = soles ? yaw(soles.ways[s]) : p[`foot_${s}`].q; now.step(s, ankle.multiplyScalar(scale).setY(rest(`foot_${s}`).y + Math.max(0, ankle.y - sole) * scale), flat, knee); }
   const hand = now.turn[of("hand_l")], upright = g.clone().invert(), wrist = now.at[of("hand_l")].clone().sub(grip).applyQuaternion(upright);
   return { turns: kept.map((b) => now.turn[b].clone()), hips: now.at[of("pelvis")].clone(), left: wrist, roll: upright.clone().multiply(hand), stretch: right.distanceTo(now.at[of("upperarm_r")]) / (up + fore), foot: p.foot_l.p.z - p.foot_r.p.z };
 };
@@ -71,24 +72,5 @@ if (cells.some((v) => !Number.isFinite(v))) throw new Error("a number is missing
 writeFileSync(`${out}/${NAME}.bones`, new Uint16Array(cells.map(half)));
 writeFileSync(`${out}/${NAME}.json`, JSON.stringify({ fps: FPS, wide, acts: table, bones: names, above, rest: kept.flatMap((b) => round(body.rest[b].toArray())), mount: [...round(grips.r.wrist.clone().negate().applyQuaternion(hold).toArray()), ...round(hold.toArray())], eye: round(eye.toArray()), hands: ["l", "r"].flatMap((s) => { const at = rest(`middle_01_${s}`), f = rest(`middle_03_${s}`).clone().sub(at).normalize(), a = rest(`index_01_${s}`).clone().sub(rest(`pinky_01_${s}`)), n = f.clone().cross(a).multiplyScalar(s === "l" ? 1 : -1).normalize(); return [at, f, n].map((p) => round(p.toArray())); }) }));
 
-/** His bare arms for his own eyes: they hang on eight bones, and the fingers are closed already. */
-const { parts } = JSON.parse(readFileSync(`${PEOPLE}/bound/${MINE.person}.json`, "utf8")), skin = parts.find((p) => p.slot.endsWith("_body")), FINGER = /^(thumb|index|middle|ring|pinky)/, LIMB = /^(upperarm|lowerarm|hand)/, limbs = names.flatMap((n, k) => (/^(clavicle|upperarm|lowerarm|hand)_/.test(n) ? [k] : [])), spots = new Map(), at = [], up = [], uv = [], joints = [], shares = [], index = [];
-const homes = body.names.map((n, b) => { const s = n.at(-1), hand = of(`hand_${s}`); if (FINGER.test(n)) return { bone: limbs.indexOf(kept.indexOf(hand)), bent: moved[hand].clone().invert().multiply(moved[b]) }; let own = b; while (own >= 0 && !limbs.includes(kept.indexOf(own))) own = body.parents[own]; return own < 0 ? null : { bone: limbs.indexOf(kept.indexOf(own)), bent: new Matrix4() }; }), share = (k) => skin.bones[k].reduce((a, b, q) => a + (FINGER.test(body.names[b]) || LIMB.test(body.names[b]) ? skin.weights[k][q] : 0), 0);
-for (const t of skin.t) {
-  if (t.some((k) => share(k) < 0.6)) continue;
-  for (const k of t) {
-    if (!spots.has(k)) {
-      const p = new Vector3(), n = new Vector3(), v = new Vector3(skin.v[k][0], skin.v[k][2], skin.v[k][1]).multiplyScalar(0.01), w = new Vector3(skin.n[k][0], skin.n[k][2], skin.n[k][1]), on = new Map(), sum = skin.bones[k].reduce((a, b, q) => a + (homes[b] ? skin.weights[k][q] : 0), 0);
-      skin.bones[k].forEach((b, q) => { const by = skin.weights[k][q] / sum, home = homes[b]; if (!by || !home) return; p.addScaledVector(v.clone().applyMatrix4(home.bent), by); n.addScaledVector(w.clone().transformDirection(home.bent), by); on.set(home.bone, (on.get(home.bone) ?? 0) + by); });
-      const best = [...on].sort((a, b) => b[1] - a[1]).slice(0, 4), all = best.reduce((a, [, s]) => a + s, 0);
-      spots.set(k, at.length / 3);
-      at.push(...p.toArray());
-      up.push(...n.normalize().toArray());
-      uv.push((Math.min(0.999, Math.max(0.001, skin.uv[k][0])) * 1024) / 1536, Math.min(0.999, Math.max(0.001, skin.uv[k][1])));
-      for (let q = 0; q < 4; q += 1) { joints.push(best[q]?.[0] ?? 0); shares.push(best[q] ? best[q][1] / all : 0); }
-    }
-    index.push(spots.get(k));
-  }
-}
-console.log(`arms ${await writer(io, false)(`${out}/${ARMS}.glb`, at, up, { TEXCOORD_0: ["VEC2", 2, Float32Array, uv, false], JOINTS_0: ["VEC4", 4, Uint8Array, joints, false], WEIGHTS_0: ["VEC4", 4, Float32Array, shares, false] }, index)} triangles`, new Box3().setFromArray(at), `on ${limbs.map((k) => names[k]).join(" ")}`);
+await bare(MINE.person, holds, out, ARMS);
 console.log(rows.length, "rows of", wide, "numbers,", cells.length * 2, "bytes");

@@ -43,6 +43,7 @@
       { "action": "fare", "is": "press", "says": "Ride along with the driver", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "lace", "is": "press", "says": "Put on the skates", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "shop", "is": "press", "says": "Buy and sell", "keyboard": [], "gamepad": [], "hidden": true },
+      { "action": "bail", "is": "press", "says": "Jump out", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "drink", "is": "press", "says": "Buy a drink", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "board", "is": "hold", "says": "Get on or off, hold to choose a ride", "keyboard": ["KeyR"], "gamepad": ["Gamepad_FaceButton_Top"], "part": "Hands and rides" },
       { "action": "view", "is": "press", "says": "Change the view", "keyboard": ["KeyV"], "gamepad": ["Gamepad_RightThumbstick"], "part": "Map and camera" }
@@ -168,6 +169,13 @@
       { "action": "sizes", "is": "stick", "says": "Smaller or larger", "keyboard": ["ArrowLeft:-x", "ArrowRight:+x"], "gamepad": ["Gamepad_Left2D", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x"] },
       { "action": "tongue", "is": "press", "says": "Other language", "keyboard": ["KeyF"], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "onward", "is": "press", "says": "Go on", "keyboard": ["Enter", "Escape", "Space", "KeyW", "KeyA", "KeyS", "KeyD"], "gamepad": ["Gamepad_FaceButton_Bottom", "Gamepad_FaceButton_Right"] }
+    ]
+  },
+  "who": {
+    "only": [],
+    "controls": [
+      { "action": "adjust", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_DPad_Up:+y", "Gamepad_DPad_Down:-y", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x", "Gamepad_Left2D"] },
+      { "action": "pick", "is": "press", "says": "Take it", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] }
     ]
   },
   "cover": { "only": [], "controls": [] },

@@ -4,5 +4,6 @@
   "axe": { "says": "Felling axe", "sound": "wood", "hands": 2, "swings": ["forehand", "backhand"], "winds": 0.26, "follows": 0.54, "next": 0.46, "reaches": 2, "wide": 60, "most": 2, "push": 3.2, "halts": 0.09, "shakes": 1 },
   "pike": { "says": "Pike pole", "sound": "wood", "hands": 2, "swings": ["backhand", "forehand"], "winds": 0.28, "follows": 0.56, "next": 0.5, "reaches": 2.9, "wide": 65, "most": 4, "push": 1.6, "halts": 0.06, "shakes": 0.7 },
   "spade": { "says": "Spade", "sound": "steel", "hands": 2, "swings": ["backhand", "forehand"], "winds": 0.22, "follows": 0.48, "next": 0.4, "reaches": 2.2, "wide": 65, "most": 3, "push": 2.3, "halts": 0.075, "shakes": 0.9 },
-  "glow": { "rides": true, "says": "Edge blade", "sound": "steel", "hands": 1, "swings": ["forehand", "backhand"], "winds": 0.16, "follows": 0.4, "next": 0.28, "reaches": 2.25, "wide": 85, "most": 4, "push": 2, "halts": 0.05, "shakes": 0.6 }
+  "glow": { "rides": true, "says": "Edge blade", "sound": "steel", "hands": 1, "swings": ["forehand", "backhand"], "winds": 0.16, "follows": 0.4, "next": 0.28, "reaches": 2.25, "wide": 85, "most": 4, "push": 2, "halts": 0.05, "shakes": 0.6 },
+  "lance": { "rides": true, "says": "Lance", "sound": "wood", "hands": 2, "swings": ["forehand", "backhand"], "winds": 0.26, "follows": 0.56, "next": 0.5, "reaches": 3, "wide": 60, "most": 3, "push": 1.8, "halts": 0.05, "shakes": 0.8, "low": { "from": 4, "reaches": 3.1, "wide": 13, "every": 0.9 } }
 }

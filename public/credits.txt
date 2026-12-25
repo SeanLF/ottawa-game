@@ -62,6 +62,10 @@ The National Gallery of Canada and its curatorial wing
 Architect: Moshe Safdie, 1988. Our own models from OpenStreetMap parts (ODbL)
 Shapes after photos: La montée vers la pointe Nepean 1 and 2, Musée des beaux-arts du Canada 001, 004, 008 and 010 by Jeangagnon (CC BY-SA 4.0), Hayden Soloviev (CC BY 4.0), joanne clifford and Brent Eades (CC BY 2.0), Pierre André (CC BY-SA 4.0) and Flibirigit (public domain), all Wikimedia Commons; one photo of the entrance on Fotoshi
 
+The First World War paintings in the old Senate chamber
+Edgar Bundy, George Clausen, Algernon Talmage, James Kerr-Lawson, William Rothenstein and Leonard Richmond, 1918 and 1919 (public domain), Beaverbrook Collection of War Art, Canadian War Museum, all Wikimedia Commons, https://commons.wikimedia.org
+Changed: edges cut off, made smaller
+
 The first Centre Block of Parliament with the Victoria Tower
 Drawn after Édifice du centre du Parlement du Canada entre 1877 et 1880, Topley Studio (public domain); Parliament Buildings, original Centre Block with the Victoria Tower, D. A. McLaughlin, about 1880 (public domain); Centre Block pre 1916, William James Topley, Library and Archives Canada (public domain); Detroit Photographic Company (0953), about 1900 (public domain); Plan of the original central parliament building, G. E. Desbarats, 1867 (public domain), all Wikimedia Commons
 

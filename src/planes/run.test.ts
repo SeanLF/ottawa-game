@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CRASH } from "../fly/flight.ts";
-import { offPlane, REACH } from "./hull.ts";
-import { air, breaks, ground, type Helm, next, parked, type Run, stands } from "./run.ts";
+import fighters from "./fighters.json" with { type: "json" };
+import { FIGHTER, KINDS, offPlane, REACH } from "./hull.ts";
+import { air, bends, breaks, ground, type Helm, next, parked, type Run, stands } from "./run.ts";
 import { atBridge, atPlane, dented, exits, OUTLINES, type Solid, taxied } from "./taxi.ts";
 
 const DT = 1 / 120, still: Helm = { ahead: 0, side: 0, hurry: false, up: 0, tilt: 0, look: 0 };
@@ -91,3 +92,14 @@ test("from the approach to the door: a soft touch, a stop on the runway, and he 
   const [door] = exits(KIND, 0, 0, ends.face), c = Math.cos(ends.face), s = Math.sin(ends.face), off = offPlane(KIND, door.x * c + door.y * s, door.y * c - door.x * s);
   assert.ok(off > 2.5 && off < REACH, `${off} m from it, so he can also take it again`);
 });
+test("the fighter needs a third of the run, climbs steeply, turns hard, and stays under the same ceiling", () => {
+  const fighter = parked(0, "fighter"), { far, run } = goes(fighter, { ahead: 1 }, (r) => !r.down), heavy = goes(parked(0), { ahead: 1 }, (r) => !r.down);
+  assert.ok(far < heavy.far / 1.6 && far > 100, `${far} of ${heavy.far}`);
+  let r = run, high = 0;
+  for (let k = 0; k < 60 / DT; k += 1) { r = next(r, { ...still, ahead: 1, hurry: true, tilt: 1.2, look: r.face }, DT).run; high = Math.max(high, r.lift); }
+  assert.ok(high > 1400 && high < 1540, String(high));
+  assert.ok(r.burns && r.craft === "fighter");
+  const turns = goes({ ...r, lift: 800, pitch: 0 }, { ahead: 0, side: 1 }, (n) => Math.abs(n.face) > 1.5, 20);
+  assert.ok(turns.seconds < 7 && (bends(turns.run) * turns.run.v) / 9.81 <= 7.01, `${turns.seconds} s`);
+});
+test("the fighters stand clear of each other", () => { for (const [k, [x, y]] of fighters.entries()) for (const [a, b] of fighters.slice(k + 1)) assert.ok(Math.hypot(a - x, b - y) > KINDS[FIGHTER].long * 2 + 6); });

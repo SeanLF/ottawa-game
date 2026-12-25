@@ -1,6 +1,7 @@
 import { embassies } from "./embassies";
 import * as THREE from "three";
 import { days, lure, nooks } from "./day";
+import { aftermath } from "./people/aftermath.ts";
 import { terrace } from "./day/terrace";
 import { benches as sitters } from "./people/benches";
 import { bulk } from "./people/bolt.ts";
@@ -309,6 +310,7 @@ input.on("later", () => later(1));
 input.on("earlier", () => later(-1));
 input.on("season", () => world.set({ month: (world.get().month % 12) + 1 }));
 input.on("jump", walker.jump);
+input.on("bail", walker.bail);
 clockwork();
 
 const touched = touches(), SELDOM = 600_000;
@@ -468,6 +470,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
 };
 emotes.begin({ pose: walker.pose, turn: walker.turn, push: (dx, dy) => { site.view?.push(dx, dy); }, crowd: () => crowd.now, rides: () => wheels.now?.rides ?? [] });
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
+aftermath.begin({ crowd: () => crowd.now ?? null, serves: takes.law.is, push: (dx, dy) => { site.view?.push(dx, dy); }, covers: () => [...(wheels.now?.parked ?? []).filter((p) => p.car), ...(wheels.now?.rides ?? []).filter((r) => r.fleet === "cars" && r.v < 0.3)], up: takes.rises, high: takes.high });
 listens();
 const talk = murmur(), band = music(), din = rumbles(), hisOwn = own(), breath = airs({ wet: (x, y) => land.wet(x, y) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
 /** What gives way to him in the streets, and the signal of his ride. */

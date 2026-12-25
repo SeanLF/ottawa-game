@@ -4,3 +4,4 @@ dist-public
 dist-code
 .scratch
 .vite
+.vite-guest

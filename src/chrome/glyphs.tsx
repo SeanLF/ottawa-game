@@ -45,11 +45,12 @@ export const Cues = ({ actions, className }: { actions: string[]; className?: st
 const deeper = [...layered("sheet"), ...layered("world")], big = "-my-0.5 size-6.5 align-middle";
 /** The key or button of an action; of a stick on a keyboard one side alone, when asked. */
 export const Slot = ({ action, side }: { action: string; side?: Side }) => {
-  const pad = useView("device") === "pad", family = useView("family"), all = [...useView("keys"), ...deeper].filter((c) => c.action === action);
+  const device = useView("device"), pad = device === "pad", family = useView("family"), all = [...useView("keys"), ...deeper].filter((c) => c.action === action);
   if (pad) {
     const keys = all.flatMap((c) => c.gamepad), k = keyOn(family, keys);
     return k ? <PadGlyph k={k} className={big} /> : keys.some((one) => one.startsWith("Gamepad_DPad")) ? <Sf name="dpad" label="D-pad" className={big} /> : null;
   }
+  if (device === "touch") return null;
   const c = all.find((one) => one.keyboard.length);
   return <span className="inline-flex gap-1 align-middle">{c?.keyboard.filter((k) => !side || k.endsWith(side)).slice(0, c.is === "stick" ? 4 : 1).map((k) => <Kbd key={k} className="h-6 min-w-6 text-[0.8125rem] text-foreground">{cap(k)}</Kbd>)}</span>;
 };

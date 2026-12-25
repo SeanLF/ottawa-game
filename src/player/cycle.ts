@@ -6,22 +6,24 @@ import { uni } from "../core";
 import { past } from "../past";
 import { actOf, start, steer, travel } from "../people/motion";
 import { type Figure, figure, MINE } from "./figure";
+import { who } from "../you/who";
 import { hold } from "./hold";
 import { type Cyclist, riders } from "../riders";
 import { nodded } from "../rides/knock.ts";
+import type { Drop } from "../fly/chute.ts";
 import type { Stage } from "../fly/stage.ts";
 import type { Footing } from "../rides/needs.ts";
 import type { Wheels } from "./move.ts";
 import { garage, packed, type Vehicle } from "../wheels";
 
-export interface Riding { x: number; y: number; z: number; face: number; lean: number; ahead: number; down: number; jolt: number; nod: number; beat: number; stop: number; on: Footing | null; bend: number; line: number; sits?: { down: number; low: number; z: number; high: number } | null; under: (x: number, y: number) => number; paint?: string; /** Up or down through the air, in m/s. */ rise?: number; /** He falls and nothing holds him. */ falls?: boolean; /** He crouches to go up, is just off, or has just landed. */ stage?: Stage | null; /** He looks out of it with his own eyes, so he himself is not drawn. */ within?: boolean; /** Where his eyes are in the scene, while he sees himself with them. */ sees?: THREE.Vector3 | null; /** Something is in his hands. */ holds?: boolean }
+export interface Riding { x: number; y: number; z: number; face: number; lean: number; ahead: number; down: number; jolt: number; nod: number; beat: number; stop: number; on: Footing | null; bend: number; line: number; sits?: { down: number; low: number; z: number; high: number } | null; under: (x: number, y: number) => number; paint?: string; /** Up or down through the air, in m/s. */ rise?: number; /** He falls and nothing holds him. */ falls?: boolean; /** A long fall, with or without the parachute. */ drop?: Drop | null; /** He crouches to go up, is just off, or has just landed. */ stage?: Stage | null; /** He looks out of it with his own eyes, so he himself is not drawn. */ within?: boolean; /** Where his eyes are in the scene, while he sees himself with them. */ sees?: THREE.Vector3 | null; /** Something is in his hands. */ holds?: boolean }
 export type Drawer = (dt: number, p: Riding | null) => void;
-const PERSON = "Male_Adult_08", SMOOTH = 8;
-export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint = "#2f6f73", then, knock }: Pick<Wheels, "model" | "paint" | "then" | "knock">, person = PERSON): Promise<Drawer> => {
-  const [people, crew, bikes] = await Promise.all([company(scene), riders(scene), fetch("/models/rides/bikes-2.json").then((r) => { if (!r.ok) throw new Error(`bikes-2.json ${r.status}`); return r.json() as Promise<Vehicle[]>; })]), make = bikes.find((b) => b.id === model), early = then && bikes.find((b) => b.id === then.model), who = people.list.findIndex((p) => p.id === person);
-  if (!make || who < 0) throw new Error(`no ${make ? person : model}`);
+const SMOOTH = 8;
+export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint = "#2f6f73", then, knock }: Pick<Wheels, "model" | "paint" | "then" | "knock">): Promise<Drawer> => {
+  const [people, crew, bikes] = await Promise.all([company(scene), riders(scene), fetch("/models/rides/bikes-2.json").then((r) => { if (!r.ok) throw new Error(`bikes-2.json ${r.status}`); return r.json() as Promise<Vehicle[]>; })]), make = bikes.find((b) => b.id === model), early = then && bikes.find((b) => b.id === then.model), seatOf = (): number => people.list.findIndex((p) => p.id === who());
+  if (!make) throw new Error(`no ${model}`);
   const yard = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), early ? [make, early] : [make], 1, false), { cars, shade, shapeAt, shadeAt } = yard, baseOf = (v: Vehicle): number => v.base ?? (v.front - v.rear) * 0.6;
-  const me: Cyclist = { x: 0, y: 0, kind: 0, v: 0, paint: new THREE.Color(paint), draw: 0, look: 0, move: start(0, 0), rider: { who, own: MINE.own, slot: -1, shape: 0, shell: 0 }, yard };
+  const me: Cyclist = { x: 0, y: 0, kind: 0, v: 0, paint: new THREE.Color(paint), draw: 0, look: 0, move: start(0, 0), rider: { who: seatOf(), own: MINE.own, slot: -1, shape: 0, shell: 0 }, yard };
   const place = new THREE.Matrix4(), tilt = new THREE.Matrix4(), dive = new THREE.Matrix4(), turn = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), tone = new THREE.Vector4();
   let shown = false, pull = 0, his: Figure | null = null, asked = false, base = baseOf(make);
   const floor = { value: 0 }, { rows, people: seated } = people.seats, bendsOf = (v: Vehicle) => rows[(v.fit ?? "upright") as keyof typeof rows], poses = Math.max(...Object.values(rows).flatMap(({ ride, stop }) => [ride[0] + ride[1], stop[0] + stop[1]]));
@@ -43,6 +45,7 @@ export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint =
     me.x = p.x;
     me.y = p.y;
     me.move = travel(me.move, p.face, Math.max(0, p.ahead), pull, dt);
+    if (me.rider) me.rider.who = seatOf();
     crew.begin();
     crew.step(me, pull, dt);
     const { tip, lift } = nodded(knock, p.nod);

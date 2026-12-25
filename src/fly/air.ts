@@ -42,7 +42,7 @@ export const air = (scene: THREE.Scene) => {
     for (let k = 0; k < count; k += 1) { const a = (k + Math.random() * 0.7) / count * Math.PI * 2, low = k % 3 > 0, v = (low ? 5.5 : 2.4) * hard * (0.75 + Math.random() * 0.5), c = Math.cos(a), s = Math.sin(a); grit.throw(x + c * 0.35, y + s * 0.35, z + 0.05, c * v, s * v, (low ? 0.7 : 2.6) * hard * (0.5 + Math.random()), 0.55 + Math.random() * 0.7); }
   };
   return (dt: number, p: Riding & { fly: string | null }): void => {
-    const flies = p.fly !== null && !p.falls, rise = p.rise ?? 0, speed = flies ? Math.hypot(p.ahead, rise) : 0, stage = p.stage ?? null;
+    const flies = p.fly !== null && !p.falls && (!p.drop || p.drop.act === "falls"), rise = p.rise ?? 0, speed = flies ? Math.hypot(p.ahead, rise) : 0, stage = p.stage ?? null;
     clock += dt;
     much += (Math.min(1, Math.max(0, (speed - SLOW) / (TOP - SLOW))) - much) * (1 - Math.exp(-5 * dt));
     if (stage?.act !== before?.act) {

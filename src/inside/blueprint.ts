@@ -36,7 +36,7 @@ const yard = z.strictObject({
   windows: z.array(z.strictObject({ side, at: metre, sill: metre, half: metre, straight: metre })), dormers: z.array(z.strictObject({ side, at: metre })), gables: z.array(z.strictObject({ side, at: metre })),
   /** Trees of steel that carry the glass, where they fork and how far their arms reach. */ trees: z.array(pair), fork: metre, reach: metre,
 });
-const thing = z.strictObject({ kind: z.string(), level: z.int(), at: pair, turn: metre.default(0), step: pair.default([0, 0]), count: z.int().default(1), /** Over the floor. */ up: metre.default(0), size: z.array(metre).default([]), in: only });
+const thing = z.strictObject({ kind: z.string(), level: z.int(), at: pair, turn: metre.default(0), step: pair.default([0, 0]), count: z.int().default(1), /** Over the floor. */ up: metre.default(0), size: z.array(metre).default([]), /** Which picture of `art.json` hangs in it. */ picture: z.string().optional(), in: only });
 const look = z.strictObject({ stone: tone, vault: tone, trim: tone, wood: tone, floor: tone, metal: tone, cloth: tone, /** When it has another colour than the cloth. */ carpet: tone.optional(), /** The green of the Commons and the red of the Senate, for rooms that wear them. */ moss: tone.default("#4c7a45"), ruby: tone.default("#a3202c"), lamp: tone, warm: metre });
 /** One house with a hall that he can visit. Metres in its own frame: x to his right as he comes in, y into the house from the front of the door, heights over the street. */
 export const blueprint = z.strictObject({

@@ -12,11 +12,11 @@ export type Kit = Record<Stuff, Mason>;
 type Thing = Blueprint["things"][number];
 interface Kind { size: number[]; keeps: string; /** Metres to its left, metres to its front, and degrees from where it looks. */ seats: number[][]; /** A long seat: one place every so many metres. */ every?: number }
 const KINDS: Record<string, Kind> = kinds;
-export interface Laid { kind: string; level: number; at: Point; /** Where it looks, in the frame of the house. */ turn: number; wide: number; deep: number; /** Its foot over the floor. */ up: number; size: readonly number[] }
+export interface Laid { kind: string; level: number; at: Point; /** Where it looks, in the frame of the house. */ turn: number; wide: number; deep: number; /** Its foot over the floor. */ up: number; size: readonly number[]; picture?: string }
 export interface Place { level: number; at: Point; turn: number }
 const rad = (d: number): number => d * Math.PI / 180;
 /** Every single thing of a hall, the rows taken apart. */
-export const laidOf = (h: Pick<Blueprint, "things">): Laid[] => h.things.flatMap((t: Thing) => { const kind = KINDS[t.kind]; if (!kind) throw new Error(`no fitting ${t.kind}`); return Array.from({ length: t.count }, (_, k): Laid => ({ kind: t.kind, level: t.level, at: [t.at[0] + t.step[0] * k, t.at[1] + t.step[1] * k], turn: rad(t.turn), wide: t.size[0] ?? kind.size[0], deep: kind.size[1], up: t.up, size: t.size })); });
+export const laidOf = (h: Pick<Blueprint, "things">): Laid[] => h.things.flatMap((t: Thing) => { const kind = KINDS[t.kind]; if (!kind) throw new Error(`no fitting ${t.kind}`); return Array.from({ length: t.count }, (_, k): Laid => ({ kind: t.kind, level: t.level, at: [t.at[0] + t.step[0] * k, t.at[1] + t.step[1] * k], turn: rad(t.turn), wide: t.size[0] ?? kind.size[0], deep: kind.size[1], up: t.up, size: t.size, ...(t.picture && { picture: t.picture }) })); });
 /** Whether a thing does not stand on the floor, so that it has no shadow at its foot. */
 export const hangs = (t: Laid): boolean => KINDS[t.kind].keeps === "none";
 const from = ({ at: [x, y], turn }: Laid, left: number, ahead: number): Point => [x + Math.cos(turn) * ahead - Math.sin(turn) * left, y + Math.sin(turn) * ahead + Math.cos(turn) * left];

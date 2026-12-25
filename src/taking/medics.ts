@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { me, uni } from "../core";
 import type { Order, Person } from "../folk";
+import { aftermath } from "../people/aftermath.ts";
 import { sounds } from "../games/sounds";
 import { past } from "../past";
 import { sirens } from "../player/calls";
@@ -23,7 +24,7 @@ export const medics = (site: Site, of: { /** Who lies there, and since when. */ 
   let looked = -99, foam: ReturnType<typeof plume> | null = null, crowd = site.crowd(), learnt: typeof crowd = null;
   const learns = (): void => { if (!crowd || learnt === crowd) return; learnt = crowd; for (const l of LESSONS) crowd.learn(l).catch((e: unknown) => { learnt = null; console.warn("the medics have not learnt", l, String(e)); }); };
   const goes = (c: Call, phase: Call["phase"], waits = 0): void => { c.phase = phase; c.since = uni.uT.value; c.waits = waits; };
-  const ends = (c: Call): void => { const street = site.street(); if (c.ride && street?.rides.includes(c.ride)) street.released(c.ride); for (const { p } of c.crew) helps.delete(p); calls.splice(calls.indexOf(c), 1); last[c.sort] = uni.uT.value; };
+  const ends = (c: Call): void => { for (const p of c.patients) if (!risen.has(p) && c.phase !== "leaves") aftermath.awaits(p, false); const street = site.street(); if (c.ride && street?.rides.includes(c.ride)) street.released(c.ride); for (const { p } of c.crew) helps.delete(p); calls.splice(calls.indexOf(c), 1); last[c.sort] = uni.uT.value; };
   const drops = (): void => { for (const c of [...calls]) ends(c); risen.clear(); helps.clear(); burns.clear(); };
   const needs = (t: number): Need[] => {
     const all: Need[] = [], fires = of.fires(), there = new Set(crowd!.people);
@@ -54,7 +55,13 @@ export const medics = (site: Site, of: { /** Who lies there, and since when. */ 
   const done = (c: Call): void => {
     const t = uni.uT.value;
     if (c.sort === "fire") out.set(c.need.of, 1);
-    for (const p of c.patients) { of.heals(p); risen.set(p, { since: t, to: c.ride && (of.officer(p) || !walksOff(p.own)) ? c : null }); }
+    for (const p of c.patients) {
+      const died = aftermath.dead(p);
+      aftermath.helped(p);
+      if (died) { refused.set(p, Infinity); continue; }
+      of.heals(p);
+      risen.set(p, { since: t, to: c.ride && (of.officer(p) || !walksOff(p.own)) ? c : null });
+    }
     goes(c, "leaves");
   };
   const steps = (c: Call, t: number): void => {
@@ -115,10 +122,11 @@ export const medics = (site: Site, of: { /** Who lies there, and since when. */ 
           learns();
           wants(sirens[truckFor(need.sort)].sound);
           calls.push({ sort: need.sort, need, phase: "called", since: t, waits: from + Math.random() * (to - from), ride: null, crew: [], patients: need.sort === "hurt" ? near.slice(0, 2).map((n) => n.of as Person) : [], tries: 0, wailed: -99 });
+          for (const p of calls[calls.length - 1].patients) aftermath.awaits(p, true);
         }
       }
       for (const c of [...calls]) steps(c, t);
-      for (const [p, r] of risen) if (!crowd.people.includes(p) || (!r.to && t - r.since > RISES + STANDS)) risen.delete(p);
+      for (const [p, r] of risen) if (!crowd.people.includes(p) || (!r.to && t - r.since > RISES + STANDS)) { risen.delete(p); if (crowd.people.includes(p) && !r.to) crowd.limps(p); }
       sprays(t);
     },
     order: (p: Person): Order | null => {
@@ -128,6 +136,7 @@ export const medics = (site: Site, of: { /** Who lies there, and since when. */ 
       const [c, h] = help;
       if (c.phase === "leaves") return boards(c, p, h.k, RUNS);
       const { at, sees } = post(c, h), dx = at.x - p.x, dy = at.y - p.y, far = Math.hypot(dx, dy), off = t - h.since;
+      if (h.at === null && c.sort === "hurt" && far < 4) for (const q of c.patients) aftermath.relieves(q);
       if (h.at === null && (far < NEAR || (off > SLOW && far < 2) || off > STUCK)) h.at = t;
       if (h.at === null) return { act: "jog", pace: far > 1.2 ? RUNS : WALKS, to: [dx, dy], keep: true, into: off > SLOW };
       return { act: c.sort === "hurt" ? "pins" : "paint-aim", pace: STEADY, to: [sees.x - p.x, sees.y - p.y], keep: true };

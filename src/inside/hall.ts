@@ -9,6 +9,7 @@ import { heightOf, type Look, placed, planOf, type Stage } from "./blueprint";
 import type { Inside } from "./index";
 import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, vacant, wallsOf } from "./fittings";
 import type { Piece } from "./furnish";
+import { hung, looked, plateOf } from "./pictures";
 import type { Guest } from "./guests";
 import { full } from "./hours";
 import { house } from "./house";
@@ -34,7 +35,7 @@ const paints = (clad: Stage["clad"]): Record<Stuff, THREE.MeshStandardMaterial |
 };
 /** One hall of the city that he can walk into, built from its data when he comes near. It answers everything that the Rideau Centre answers. */
 export const hall = (h: Stage, { outdoors, renderer, camera, view, holds }: { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; view: Portal; holds: () => boolean }): Inside & { drop: () => void } => {
-  const things = laidOf(h), { page, turn } = placed(h), bare = planOf(h), scene = new THREE.Scene(), all = new THREE.Group(), green = new THREE.Group(), m = paints(h.clad), prep = ready(renderer, scene, () => {});
+  const things = laidOf(h), { page, own, turn } = placed(h), bare = planOf(h), scene = new THREE.Scene(), all = new THREE.Group(), green = new THREE.Group(), m = paints(h.clad), prep = ready(renderer, scene, () => {});
   const plan = { ...bare, stories: bare.stories.map((s) => ({ ...s, walls: [...s.walls, ...wallsOf(things, s.level).map(([ax, ay, bx, by]): Segment => [...page([ax, ay]), ...page([bx, by])])] })) };
   let shown = false, gone = false, stirred = false, clock = 0, standers: Public | null = null, stands: Awaited<ReturnType<typeof visitors>> | null = null;
   const { doors, within, base, peeked } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => shown, leaves: swings(outdoors, scene, h) }), { walk } = base, crowds: Crowd[] = [], came: Crowd[] = [];
@@ -88,6 +89,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds }: { ou
     const shade = new THREE.Mesh(dark, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
     shade.renderOrder = 1;
     inner.add(shade);
+    inner.add(hung(things, (t) => heightOf(h, t.level) + t.up));
     dye();
     yield* put(inner);
     yield* wait(loads);
@@ -117,7 +119,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds }: { ou
     till: () => null,
     seen: () => [...(standers?.here() ?? []).map((g): [number, number, number] => [g.x, g.y, g.z]), ...crowds.flatMap((c) => c.people.map((q): [number, number, number] => [q.x, q.y, plan.stories.find((s) => s.level === c.level)?.floor ?? 0]))],
     called: (x, y, z) => named(x, y, z) || h.name,
-    label: (z) => { const room = named(me.x, me.y, z); return room ? `${room}, ${h.name}` : h.name; },
+    label: (z) => { const [x, y] = own(me.x, me.y), seen = looked(things, { x, y, look: me.look - turn(0) }), room = named(me.x, me.y, z); return seen ? plateOf(seen) : room ? `${room}, ${h.name}` : h.name; },
     step: (dt, z, pace, outer) => {
       clock += dt;
       const inn = within(), far = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y)));

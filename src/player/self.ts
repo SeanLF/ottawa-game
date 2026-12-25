@@ -4,6 +4,7 @@ import { type Mixer, mixer, type Sheet } from "../emotes/mixer.ts";
 import { much, rows as moves } from "../emotes/rows.ts";
 import { drawers as flights } from "../fly";
 import { air } from "../fly/air";
+import { canopy } from "../fly/canopy";
 import { type Fly, flyers } from "../fly/flight.ts";
 import { drawers } from "../rides";
 import { HIGH } from "../rides/boot";
@@ -42,7 +43,7 @@ const manners = async (feel: Figure["feel"]): Promise<Mixer> => {
   return mixer(about, own);
 };
 export const self = async (scene: THREE.Scene, player: Player) => {
-  const { id, bones, frames, acts: table, turns: curves } = await get(`${MOVES}.json`).then((r) => r.json() as Promise<About & { turns: Curves }>), floor = { value: 0 }, me = await figure(id, bones, frames, floor, MOVES), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), over = new THREE.Quaternion(), across = new THREE.Vector3(), lean = spring(12, 0.65), tips = new THREE.Vector3(), made = new Map<string, Drawer | null>(), cold = new Map<Drawer, number>();
+  const { id, bones, frames, acts: table, turns: curves } = await get(`${MOVES}.json`).then((r) => r.json() as Promise<About & { turns: Curves }>), floor = { value: 0 }, me = await figure(id, bones, frames, floor, MOVES, false, true), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), over = new THREE.Quaternion(), across = new THREE.Vector3(), lean = spring(12, 0.65), tips = new THREE.Vector3(), made = new Map<string, Drawer | null>(), cold = new Map<Drawer, number>();
   const [skin, shade] = all.children as [THREE.Mesh, THREE.Mesh], joint = new THREE.Matrix4(), eye = new THREE.Vector3();
   let cuts: ReturnType<typeof headless> | null = null, head = -1, behind = false, /** Where his feet were to point, and where he was. */ aimed = 0, turn: Feet["turn"] = null, stood: { x: number; y: number } | null = null;
   let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, mixes: Mixer | null = null, posed = false, high = false, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
@@ -61,7 +62,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   };
   const seated = (): Drawer | null => { if (!made.has("sits")) { made.set("sits", null); sits(scene, id, bones).then(keep("sits")).catch((e) => { console.warn("he cannot sit", String(e)); }); } return made.get("sits") ?? null; };
   const laces = (): void => { if (asked) return; asked = true; get("me-skate.json").then((r) => r.json() as Promise<{ feet: Pair }>).then(({ feet }) => { boots = shoes(me, feet, false, floor, true); }).catch((e) => { console.warn("no boots beside the ice", String(e)); }); };
-  const around = air(scene);
+  const around = air(scene), chute = canopy(scene);
   all.name = "me";
   all.visible = false;
   scene.add(all);
@@ -71,6 +72,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, /** The basket is round him when he looks with his own eyes, and in flight he sees himself. */ within = !seen && outside && p.known && (p.fly === "balloon" || p.fly === "arms"), sees = within && p.far < OWN ? p.eyes : null, other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : p.sits ? seated() : null, drawn = comes && cold.has(comes) ? null : comes;
     if (soon > 0 && outside && (soon -= dt) <= 0) flew("arms");
     around(dt, p);
+    chute(dt, p);
     if (offered.now) seated();
     if (jet.near.length) flew("jet");
     if (taken.near) fetched(taken.near.ride, taken.near);

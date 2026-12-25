@@ -9,7 +9,7 @@
     { "id": "walk", "title": "Walk", "count": "walked", "enough": 4, "ways": {
       "pad": { "action": "walk", "moves": "up", "says": "Push the left stick up with your left thumb.", "slow": "The left stick is the round knob in blue. Push it away from you and hold it there." },
       "mouse": { "action": "walk", "moves": "up", "says": "Hold {walk.up} on the keyboard.", "slow": "Find {walk.up} on the left of the keyboard. Press it and keep it down." },
-      "touch": { "moves": "tap", "says": "Tap the street in front of you.", "slow": "Touch the street once, at the place where you want to stand." } } },
+      "touch": { "moves": "up", "says": "Push the round knob up with your left thumb.", "slow": "Put your left thumb on the white knob. Push it away from you and hold it there." } } },
     { "id": "ride", "title": "Get on your bike", "when": "foot", "count": "mounted", "enough": 1, "ways": {
       "pad": { "action": "board", "moves": "press", "says": "Press {board} with your right thumb.", "slow": "The blue button on the right is {board}. Press it once and let go." },
       "mouse": { "action": "board", "moves": "press", "says": "Press {board} on the keyboard.", "slow": "Find {board} on the keyboard. Press it once and let go." } } },
@@ -57,5 +57,5 @@
       "pad": { "action": "swap", "moves": "press", "says": "Press {swap} to see it." },
       "mouse": { "action": "swap", "moves": "press", "says": "Press {swap} to see it." } } }
   ],
-  "all": { "lasts": 6, "says": { "pad": "{menu} shows all controls", "mouse": "{help} shows all controls", "touch": "Tap ? for all controls" } }
+  "all": { "lasts": 6, "says": { "pad": "{menu} shows all controls", "mouse": "{help} shows all controls", "touch": "All controls are in the menu" } }
 }

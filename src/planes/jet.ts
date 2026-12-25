@@ -1,18 +1,26 @@
 import { me } from "../core";
+import { alarm } from "../alarm.ts";
 import { note } from "../chrome/view";
+import { happen } from "../happens.ts";
 import { world } from "../world";
 import type { Box } from "../room";
 import type { Fly } from "../fly/flight.ts";
-import { KINDS, offPlane, REACH } from "./hull.ts";
+import { type Alone, alone } from "./alone.ts";
+import { type Blast, type Into, sizeOf, type Soot } from "./blast.ts";
+import { FIGHTER, KINDS, offPlane, REACH } from "./hull.ts";
 import { aloft, parked, type Run, stands } from "./run.ts";
 import { atBridge, atPlane, dented, exits, PARTS, type Part, type Solid } from "./taxi.ts";
 import { sounds } from "../games/sounds.ts";
 
 /** An airliner on the ground. `mine`: he has had it, so it is no theft any more. */
 export interface Parked { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; mine?: boolean; wreck?: boolean; /** How much of a wreck still burns, from 1 to 0. */ burns?: number; /** It is taking off or has just landed: solid, but too fast to get in. */ rolls?: boolean; /** The stand it came from. */ stand?: number; /** How broken it is, from 0 to 1. */ harm?: number; /** Which parts have dents: 1, 2, 4 and 8 in the order of `PARTS`. */ marks?: number }
+/** A plane that he jumped out of. `tops`: the highest thing at a place, from the sea up. */
+export interface Empty extends Alone { id: number; kind: number; coat: number; marks?: number; tops: (x: number, y: number) => number | null }
+/** Where one went into the water, and since when. */
+export interface Fumes { x: number; y: number; z: number; t: number }
 const KEEPS = 4, SHOW = 2600, LEARNS = 6000, NEW: Parked = { id: -1, kind: 0, coat: 0.3, x: 0, y: 0, z: 0, way: 0, mine: true };
 /** The one he has, those he could take, those he left behind and the stands that are empty since. `inside` while the camera is in the cockpit. */
-export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, works: 0 };
+export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; empty: Empty[]; fumes: Fumes[]; blasts: Blast[]; soots: Soot[]; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, empty: [], fumes: [], blasts: [], soots: [], works: 0 };
 let had: Fly = "arms", last = -1, tells = 0;
 const says = (): string => KINDS[jet.now?.kind ?? 0].says;
 const NEAR = 40, BESIDE = 45, { play, rush, tone } = sounds();
@@ -54,15 +62,15 @@ export const jets = {
   hint: (): string | null => { if (jet.now) return stands(jet.run) && performance.now() > tells ? `Leave the ${says()}` : null; const p = meant(); return p && `Take the ${KINDS[p.kind].says}`; },
   /** The key for taking and leaving. Says whether it was somebody else's, and null when there is nothing here for it. */
   use: (free: (x: number, y: number) => boolean): "took" | "own" | null => {
-    if (jet.now) { if (stands(jet.run)) jets.leaves(free); else note({ symbol: "", says: jet.run.down ? "Stop first" : "Land first" }, SHOW); return "own"; }
+    if (jet.now) { if (!jet.run.down) return null; if (stands(jet.run)) jets.leaves(free); else note({ symbol: "", says: "Stop first" }, SHOW); return "own"; }
     const p = meant();
     if (!p) return null;
     if (p.id >= 0) jet.gone.add(p.id);
     jet.left = jet.left.filter((o) => o !== p);
     Object.assign(me, { x: p.x, y: p.y, lift: 0, look: p.way });
-    gets({ ...p, ...(p.mine ? {} : { id: last -= 1, stand: p.id }), mine: true }, parked(p.way));
+    gets({ ...p, ...(p.mine ? {} : { id: last -= 1, stand: p.id }), mine: true }, parked(p.way, KINDS[p.kind].craft));
     tells = performance.now() + LEARNS;
-    note({ symbol: "", says: "Back out first, then a long run. Look up to climb" }, LEARNS);
+    note({ symbol: "", says: p.kind === FIGHTER ? "A short run is enough. Look up to climb" : "Back out first, then a long run. Look up to climb" }, LEARNS);
     return p.mine ? "own" : "took";
   },
   /** It stays where it is, and he stands beside the door. */
@@ -75,6 +83,12 @@ export const jets = {
     if (at) Object.assign(me, at);
     lets();
   },
+  /** He is out of it in the air, and it flies on without him. */
+  flees: (from: Pick<Alone, "x" | "y" | "z" | "v" | "face" | "pitch" | "bank">, { kind, coat, marks }: Pick<Parked, "kind" | "coat" | "marks"> = NEW, tops: Empty["tops"] = () => null): void => { jet.empty = [...jet.empty, { ...alone(from), id: last -= 1, kind, coat, marks, tops }].slice(-KEEPS); if (jet.now) lets(); },
+  /** It has come down where nobody is: pieces and smoke in the field, or nothing but smoke over the water. */
+  ends: (e: Empty, t: number): void => { const { kind, coat, x, y, z, face: way } = e; jet.empty = jet.empty.filter((o) => o !== e); jets.bursts({ x, y, z: z + 1, floor: z, t, face: way, v: e.v, into: e.goal[3] === "water" ? "water" : "ground" }, { kind, coat }); if (e.goal[3] === "water") jet.fumes = [...jet.fumes, { x, y, z, t }].slice(-KEEPS); },
+  /** It blows up with him in it, or without him. Nothing stays but pieces, and its stand gets another one later. */
+  bursts: (at: Pick<Blast, "x" | "y" | "z" | "floor" | "t" | "face" | "v"> & { into: Into }, { kind, coat, stand }: Pick<Parked, "kind" | "coat" | "stand"> = jet.now ?? NEW): void => { jet.blasts = [...jet.blasts, { ...at, kind, coat, stand, size: sizeOf(KINDS[kind].long) }]; alarm.raise({ kind: "blast", x: at.x, y: at.y, by: "player", t: at.t }); happen("burst", at.into, at.v); },
   /** He is gone from it all at once, somewhere else or on something else. What still flies is back on its stand. */
   drops: (free: (x: number, y: number) => boolean): void => { if (!jet.now) return; if (jet.run.down) { const { x, y } = me; jets.leaves(free); Object.assign(me, { x, y }); } else { if (jet.now.stand !== undefined) jet.gone.delete(jet.now.stand); lets(); } },
   /** Nothing is left of it, for it lies in the river. */

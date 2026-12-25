@@ -24,7 +24,7 @@ const deck = (floor: THREE.IUniform<number>): THREE.Group => {
   return whole;
 };
 export const board = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
-  const { id, bones, frames, board: { first, leans, rushes } } = await about(), floor = { value: 0 }, me = await figure(id, bones, frames, floor), all = new THREE.Group(), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(0, 0, 1), dive = new THREE.Quaternion(), within = (v: number, most: number) => Math.max(0, Math.min(most, (v + 1) / 2 * most));
+  const { id, bones, frames, board: { first, leans, rushes } } = await about(), floor = { value: 0 }, me = await figure(id, bones, frames, floor, id, false, true), all = new THREE.Group(), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(0, 0, 1), dive = new THREE.Quaternion(), within = (v: number, most: number) => Math.max(0, Math.min(most, (v + 1) / 2 * most));
   let rush = 0, was = 0;
   me.whole.position.y = THICK + 0.012;
   all.name = "board";

@@ -6,6 +6,7 @@ import { uni } from "../core";
 import { footed, rules } from "../old/drawn.ts";
 import { type Team, teams } from "../old/teams";
 import { MINE } from "../people/mine.ts";
+import { who } from "../you/who";
 import type { Drawer } from "../player/cycle";
 import { type Figure, figure } from "../player/figure";
 import { hold } from "../player/hold";
@@ -19,7 +20,7 @@ const SMOOTH = 8, STEEP = 0.3, SLOWEST = 0.8, LEADS = 0.9;
 export const carriage = async (scene: THREE.Scene, { model = "cart", paint = "#ffffff", knock }: Wheels): Promise<Drawer> => {
   const list = await fetch("/models/rides/drawn-1.json").then((r) => { if (!r.ok) throw new Error(`drawn-1.json ${r.status}`); return r.json() as Promise<Vehicle[]>; }), id = model.replace(/-snow$/, ""), both = [id, `${id}-snow`].flatMap((name) => list.find((v) => v.id === name) ?? []), first = both[0]?.drawn;
   if (both.length < 2 || !first) throw new Error(`no ${id}`);
-  const [{ cars, shade, shapeAt, shadeAt }, drives, town] = await Promise.all([garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), both, 1, false), teams(scene), company(scene)]), who = town.list.findIndex((p) => p.id === MINE.person), spare = drives.harness(first, Math.random), box = [{ who, own: MINE.own }], empty: typeof box = [], floor = { value: 0 }, sits = [0, 24, 9, 0] as const, seat = new THREE.Matrix4();
+  const [{ cars, shade, shapeAt, shadeAt }, drives, town] = await Promise.all([garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), both, 1, false), teams(scene), company(scene)]), seatOf = (): number => town.list.findIndex((p) => p.id === who()), spare = drives.harness(first, Math.random), box = [{ who: seatOf(), own: MINE.own }], empty: typeof box = [], floor = { value: 0 }, sits = [0, 24, 9, 0] as const, seat = new THREE.Matrix4();
   const place = new THREE.Matrix4(), turn = new THREE.Quaternion(), dive = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(1, 0, 0), tone = new THREE.Vector4(), colour = new THREE.Color();
   let his: Figure | null = null, asked = false;
   /** In the crowd he cannot hold anything, so with something in his hand he is drawn by himself, on the same poses. */
@@ -35,6 +36,7 @@ export const carriage = async (scene: THREE.Scene, { model = "cart", paint = "#f
     const arms = hold.astride !== null;
     if (arms && !asked) alone();
     if (his) his.whole.visible = arms;
+    box[0].who = seatOf();
     team.sits = arms && his ? empty : box;
     if (dt) {
       const k = 1 - Math.exp(-SMOOTH * dt);
