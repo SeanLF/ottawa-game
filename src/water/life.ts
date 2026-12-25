@@ -9,6 +9,7 @@ import { type Guest, guestsAt } from "./guests";
 import rules from "./life.json" with { type: "json" };
 import type { Place } from "./garden";
 import { settled } from "./settle";
+import { laid } from "./skateway";
 import { type Act, aside, strideOf, swayAt } from "./stride";
 import { type Edges, lane, onward, type Ride, roundThings, STEP, type Stop, whereOn } from "./lane";
 
@@ -19,7 +20,7 @@ const anyone = () => Math.floor(chance() * 4096);
 export const openIce = (snow: number) => snow >= rules.skating;
 export const wanted = (metres: number, every: number, most: number) => Math.min(most, Math.round(metres / every));
 export const waterside = async (scene: THREE.Scene, world: { snow: () => number; month: () => number}) => {
-  const folk = await company(scene), boots = await shod(scene, folk, false, rules.skaters.most), { list } = folk, fleet = rules.kinds.map((k) => boat(k.name, rules.room)), skaters: Skater[] = [], afloat: Afloat[] = [];
+  const course = await laid(scene), folk = await company(scene), boots = await shod(scene, folk, false, rules.skaters.most), { list } = folk, fleet = rules.kinds.map((k) => boat(k.name, rules.room)), skaters: Skater[] = [], afloat: Afloat[] = [];
   for (const m of fleet) scene.add(m);
   const pose = (kind: number, name: string, fast = 1) => { const [first, count, fps] = list[kind].acts[name] ?? list[kind].acts.stand; return [first, count, fps * fast, chance() * count]; };
   const warm = comfort(scene), poses = new WeakMap<Place | Guest, { kind: number; act: number[]; size: number; seed: number }>();
@@ -95,6 +96,7 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
     look();
     boots.begin();
     const shown = me.lift < 90 && layers().people, snow = world.snow(), month = world.month(), [from, to] = rules.boats.months;
+    course(snow);
     warm.tend(openIce(snow), snow >= 0.6);
     skate(dt, now, shown && openIce(snow));
     rest(shown && openIce(snow));

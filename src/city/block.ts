@@ -29,6 +29,7 @@ import { lips } from "../under/brink";
 import { cut, upright } from "../under/dig";
 import { facet } from "../drape";
 import { pool, type Wet } from "../player/wet.ts";
+import { pondAt } from "../water/skateway";
 import { water } from "../water";
 import { ASHLAR } from "../water/kinds";
 import { built } from "../water/stone";
@@ -133,7 +134,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   land.geometry.setIndex(own ?? whole);
   group.add(land);
   const { grove, low } = plants({ i, j, n, ground: G, group, shade, tall }, T, floats(d.bush ?? ""), born, G[0], edge, S, stone, d.shrubs, d.scatter, ground.filter((k) => !late[W[k + 7]] && [1, 5].includes(kindOf(W[k + 7]))).map((k) => ({ line: W.subarray(k, k + 4), top: W[k + 5], civic: kindOf(W[k + 7]) === 5 })), rink);
-  const posts: Block["posts"] = [];
+  const posts: Block["posts"] = [], pond = pool(floats(d.pond ?? ""), floats(d.pondIndex ?? ""));
   for (let k = 0; k < T.length; k += 6) posts.push({ x: T[k], y: T[k + 1], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5, skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]) });
   posts.push(...columns(x0, y0, CELL));
   const walls = () => {
@@ -147,7 +148,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   };
   let dreamt: Float32Array | null = null;
   const tile: Block = {
-    ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: pool(floats(d.pond ?? ""), floats(d.pondIndex ?? "")), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
+    ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: (x, y) => pond(x, y) ?? pondAt(x, y), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
     get edges() { return me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
     lots: known.filter((_, b) => told[b]), signs: signed, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures: { mask: d.mask, drive: d.drive }, fine: 512, whole: W, look, fronts: { group: null, walls },
   };
