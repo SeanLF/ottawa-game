@@ -17,6 +17,7 @@ interface Body { kind: number; size: number; act: Act; seed: number }
 interface Open { built: Built; sheet: Sheet; turners: (Turner & Body)[]; game: Game | null; team: Body[]; sitting: (Body | null)[] }
 interface Known { rink: Rink; loop: Loop; frame: Frame; open: Open | null; laid: boolean }
 const chance = lots(2917), between = ([a, b]: number[]) => a + (b - a) * chance(), STICKS = 24;
+const named = "rink";
 const box = (from: THREE.Vector3, to: THREE.Vector3, wide: number, tall: number) => { const way = to.clone().sub(from), long = way.length(); return new THREE.BoxGeometry(wide, tall, long).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), way.normalize())).translate((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2); };
 export const rinks = async (scene: THREE.Scene, height: (x: number, y: number) => number | null) => {
   const folk = await company(scene), all: Known[] = (places as Rink[]).map((rink) => { const loop = loopOf(rink.ring); return { rink, loop, frame: frameOf(loop), open: null, laid: false }; });
@@ -30,6 +31,7 @@ export const rinks = async (scene: THREE.Scene, height: (x: number, y: number) =
     const { rink, loop, frame } = known, built = build(rink, loop, height), row = rules.kinds[rink.kind];
     if (!built) return;
     const { level, group, seats, posts } = built, sheet = { ring: rink.ring, level, box: boxOf(rink.ring), frost: frostOf(rink.kind), posts }, most = widest(loop), game = row.game ? kickOff(frame.long, frame.wide, row.game) : null;
+    group.name = named;
     scene.add(group);
     sheets.add(sheet);
     if (!known.laid) {
