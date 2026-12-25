@@ -40,7 +40,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
   };
   /** Down he goes, forwards under a Mountie's hand or backwards from a blow, and stays there until he is brought away. */
   const lies = (way: 1 | -1): void => { const { face } = site.pose(); site.throws(Math.cos(face) * way * 1.6, Math.sin(face) * way * 1.6, 0.6, Infinity); };
-  let answer: Answer | null = null, words = "", led = false;
+  let answer: Answer | null = null, words = "", led = false, felled = false;
   /** While it is dark he is brought to the station, so in the morning he only opens his eyes. */
   const there = (): boolean => Math.hypot(me.x - STATION.x, me.y - STATION.y) < 4;
   for (const one of ["sorry", "jail"] as const) input.on(one, () => { answer = one; });
@@ -86,6 +86,8 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     drop: (dt: number): void => {
       life = WHOLE;
       chase?.step(dt, 0, true, 0);
+      if (felled && end?.kind !== "caught") site.rises();
+      felled = false;
       if (!board && !law.leaves && !end) return;
       law = CLEAN;
       if (end?.kind === "caught") site.rises();
@@ -95,7 +97,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       lights.ring = 0;
       board = null;
     },
-    step: (dt: number, { here, speed, riding, inside, robbed }: { here: boolean; speed: number; riding: boolean; /** In a car: most of a shot stays in the door. */ inside: boolean; robbed: readonly Person[] }): void => {
+    step: (dt: number, { here, speed, riding, carried, inside, robbed }: { here: boolean; speed: number; riding: boolean; /** On a seat or aboard of something. */ carried: boolean; /** In a car: most of a shot stays in the door. */ inside: boolean; robbed: readonly Person[] }): void => {
       const t = uni.uT.value, before = law.leaves, was = end?.kind, off = (p: Person): number => Math.hypot(p.x - me.x, p.y - me.y);
       if (before || end) {
         const close = before && speed > rules.brisk ? grown().filter((p) => off(p) < rules.passes && !robbed.includes(p)) : [];
@@ -105,7 +107,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
         if (bumps.full) law = did(law, gives.bump, true, t, rules);
         if (passes.full) law = did(law, gives.crowd, true, t, rules);
       }
-      const { seen, held, arrows, hits } = chase?.step(dt, end?.kind === "caught" && end.hurt ? 0 : law.leaves, here, speed) ?? { seen: false, held: null, arrows: [], hits: [] };
+      const { seen, held, floored, arrows, hits } = chase?.step(dt, end?.kind === "caught" && end.hurt ? 0 : law.leaves, here, speed, { may: known > 0 && t >= began + HEAD_START && end?.kind !== "caught", rolls: riding || carried }) ?? { seen: false, held: null, floored: false, arrows: [], hits: [] };
       life = healed(life, t, dt * trained("toughness", "heals"));
       shield = inside ? health.shield : 1;
       for (const part of hits) { hit(health.him[part]); if (riding) happen("hurt", "shot"); }
@@ -121,6 +123,9 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       if (law.leaves) top = Math.max(top, law.leaves);
       known = law.leaves;
       end = ended(end, { t, held: held === null || t < began + HEAD_START ? null : Math.max(held, began + HEAD_START), grips: patience(speed, rules, riding), fell: before > 0 && law.leaves === 0, answer });
+      /** Whoever held him is gone before it was an arrest: he may get up. */
+      if (felled && !floored && end?.kind !== "caught") site.rises();
+      felled = floored;
       const goes = end?.kind === "free" ? end.chose : null;
       answer = null;
       if (end?.kind !== "caught" || !end.chose) led = false;

@@ -1,4 +1,5 @@
 import { wrap } from "./gaze.ts";
+import { headingTo } from "./steer.ts";
 
 /** How somebody on foot moves: `v` metres a second the way he faces, and what he remembers of his way. */
 export interface Gait {
@@ -84,4 +85,21 @@ export const sideOf = (x: number, y: number, way: number, free: (x: number, y: n
     if (DEEP.every((d) => free(ax + c * d, ay + s * d))) return k ? 1 : -1;
   }
   return 0;
+};
+const REINS = 1.5, PULLS = 7, GATHERS = 4.5;
+/** How far ahead a rider looks for a free way. */
+export const looks = (v: number): number => Math.max(2, Math.min(7, v * 0.75));
+const BROAD = 0.45;
+/** The way a rider takes to get `want`: with half a horse's width to everything solid, or, where it stands closer than that already, just out of there. */
+export const picks = (x: number, y: number, want: number, face: number, v: number, free: (x: number, y: number) => boolean): number => headingTo(x, y, want, face, (a, b) => free(a, b) && free(a + BROAD, b) && free(a - BROAD, b) && free(a, b + BROAD) && free(a, b - BROAD), looks(v)) ?? headingTo(x, y, want, face, free, 1) ?? want;
+/** One step from (x, y) by (dx, dy). At a corner it slips along the edge, and slowly; `null` when it gets nowhere. */
+export const slips = (x: number, y: number, dx: number, dy: number, free: (x: number, y: number) => boolean): [x: number, y: number, whole: boolean] | null => free(x + dx, y + dy) ? [x + dx, y + dy, true] : Math.abs(dx) >= Math.abs(dy) ? (free(x + dx, y) ? [x + dx, y, false] : null) : free(x, y + dy) ? [x, y + dy, false] : null;
+/** How hard it can be reined in, in m/s². */
+export const REINED = 6.5;
+/** One step of a horse: it needs room to turn, the more the faster it goes, slows down for a sharp turn, and goes nowhere but forwards. */
+export const canters = (g: Gait, face: number, way: number, pace: number, dt: number): number => {
+  const most = Math.min(REINS + 0.7, PULLS / Math.max(1, g.v)), off = wrap(way - face), by = Math.max(-most * dt, Math.min(most * dt, off)), left = Math.abs(off - by), goal = pace * (left > 1.4 ? 0.12 : left > 0.5 ? 0.45 : 1);
+  g.v += Math.max(-REINED * dt, Math.min(GATHERS * dt, goal - g.v));
+  if (goal < LEAST && g.v < LEAST) g.v = 0;
+  return face + by;
 };

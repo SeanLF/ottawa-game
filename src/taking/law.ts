@@ -3,10 +3,11 @@ import raw from "./law.json" with { type: "json" };
 
 const amount = z.number().positive(), deed = z.strictObject({ leaves: amount.int(), says: z.string(), fine: z.number().int().nonnegative(), charge: z.string(), /** What the insurance pays: every time, only the first time, or never. */ covered: z.enum(["all", "once"]).optional() });
 /** What gives a leaf, how fast the leaves fall, how many Mounties come and how fast they are. */
-export const { numbers: rules, comes, gives, again, insurance } = z.strictObject({
+export const { numbers: rules, tackle, comes, gives, again, insurance } = z.strictObject({
   /** Each time after the first costs this much more of the fine. */
   again: z.number().nonnegative(),
   insurance: z.strictObject({ pays: z.string(), refuses: z.array(z.string().max(52)).min(1) }),
+  tackle: z.strictObject({ from: amount, flies: amount, lasts: amount, opens: amount, arms: amount, grasp: amount, least: amount, clears: amount, down: amount, rises: amount, again: amount, next: amount }),
   numbers: z.strictObject({ most: amount.int(), falls: amount, tells: amount, far: amount, close: amount, touch: amount, brisk: amount, bumps: amount.int(), within: amount, passes: amount, crowd: amount.int(), swift: amount, eyes: amount, walks: amount, jogs: amount, strolls: amount, runs: amount, holds: amount, grips: amount, escapes: amount, arrives: amount, trots: amount, gallops: amount, leans: amount }),
   comes: z.array(z.strictObject({ foot: z.number().int().nonnegative(), horse: z.number().int().nonnegative() })).min(1),
   gives: z.strictObject({ ride: deed, jet: deed, bump: deed, crowd: deed, horse: deed, weapon: deed, bang: deed, shot: deed, blow: deed, mountie: deed, memorial: deed, ran: deed, crash: deed }),

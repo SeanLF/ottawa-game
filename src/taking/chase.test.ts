@@ -24,7 +24,8 @@ test("at one leaf the officer walks and calls in turn, from two on he runs, and 
 test("an officer on foot is slower than a bike, a galloping horse is faster than an easy ride and slower than a hurried one", () => {
   const { cruise, hurry } = motions.bike;
   assert.ok(rules.runs < cruise && rules.trots < cruise && rules.gallops > cruise && rules.gallops < hurry);
-  assert.deepEqual([gait(40, true, rules).act, gait(40, false, rules).act, gait(6, true, rules).act], ["gallop", "trot", "trot"]);
+  assert.deepEqual([gait(60, true, 0, rules), gait(40, false, 0, rules), gait(3, true, 0, rules)], [rules.gallops, rules.trots, 0]);
+  assert.ok(gait(4, true, 5, rules) > 5 && gait(6, true, 0, rules) < rules.trots);
 });
 test("more leaves send more officers, never fewer, and horses only from two leaves on", () => {
   const sent = (leaves: number) => { const out = { foot: 0, horse: 0 }; for (let who = missing(comes, leaves, out); who; who = missing(comes, leaves, out)) out[who] += 1; return out; };

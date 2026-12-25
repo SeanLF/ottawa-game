@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Gait, gait, gives, halts, sideOf, skirts, turns, TURNS, walks } from "./gait.ts";
+import { canters, picks, slips, type Gait, gait, gives, halts, sideOf, skirts, turns, TURNS, walks } from "./gait.ts";
 import { wrap } from "./gaze.ts";
 import { orca } from "./orca.ts";
 
@@ -51,3 +51,23 @@ test("closed in on all sides he stands most of the time instead of treading on t
 });
 test("the shorter side is taken, and none where both are shut", () => { const free = (from: number, to: number) => (x: number, y: number) => !(x > 1 && x < 3 && y > from && y < to); assert.equal(sideOf(0, 0, 0, free(-5, 1.5)), 1); assert.equal(sideOf(0, 0, 0, free(-1.5, 5)), -1); assert.equal(sideOf(0, 0, 0, free(-50, 50)), 0); });
 test("told to stand he forgets where he wanted to go", () => { const g = { ...gait(), v: 1, waits: true, round: 1 as const }; halts(g); assert.deepEqual([g.v, g.waits, g.round], [0, false, 0]); });
+test("a horse needs room to turn, the more the faster it goes, and never goes sideways", () => {
+  const turn = (v: number): number => { const g = { ...gait(), v }; let face = 0, x = 0, y = 0, far = 0; for (let t = 0; t < 8 && face < Math.PI / 2 - 0.02; t += DT) { face = canters(g, face, Math.PI / 2, v, DT); x += Math.cos(face) * g.v * DT; y += Math.sin(face) * g.v * DT; far = Math.max(far, x); } assert.ok(face > 1.5); return far; };
+  assert.ok(turn(12) > turn(5) && turn(5) > turn(1.6), [12, 5, 1.6].map((v) => turn(v).toFixed(1)).join(" "));
+});
+test("it gathers speed and is reined in like a horse", () => { const g = gait(); let t = 0; while (g.v < 11.9) { canters(g, 0, 0, 12, DT); t += DT; } assert.ok(t > 2 && t < 4, t.toFixed(1)); while (g.v > 0) { canters(g, 0, 0, 0, DT); t += DT; } assert.ok(t < 6); });
+test("a horse finds its way round a wagon that stands across the street, at a trot and at a gallop", () => {
+  const free = (x: number, y: number): boolean => Math.abs(x) > 1.6 || Math.abs(y) > 3;
+  for (const pace of [3, 7, 15]) for (const from of [-2.9, 0.3, 2.8]) {
+    const g = gait(), p = { x: -25, y: from };
+    let face = 0, t = 0, still = 0;
+    for (; t < 30 && p.x < 12; t += DT) {
+      face = canters(g, face, picks(p.x, p.y, Math.atan2(-p.y, 25 - p.x), face, g.v, free), pace, DT);
+      const to = slips(p.x, p.y, Math.cos(face) * g.v * DT, Math.sin(face) * g.v * DT, free);
+      if (to) { [p.x, p.y] = to; if (!to[2]) g.v *= 1 - DT * 5; } else g.v = 0;
+      still = g.v > 0.2 ? 0 : still + DT;
+      assert.ok(still < 1.5, `${pace} m/s: stuck at ${p.x.toFixed(1)}, ${p.y.toFixed(1)}`);
+    }
+    assert.ok(p.x >= 12, `${pace} m/s`);
+  }
+});
