@@ -28,6 +28,14 @@ class Slopes(unittest.TestCase):
     at=np.c_[np.arange(0,100,2.),np.zeros(50)]
     def test_a_real_hill_stays_as_it_is(self): z=.1*self.at[:,0]; np.testing.assert_allclose(roads.eased(z,self.at),z)
     def test_a_step_in_the_laser_becomes_a_slope_a_car_can_climb(self): z=np.where(self.at[:,0]<50,66.,69.4); got=roads.eased(z,self.at); self.assertLessEqual(abs(np.diff(got)).max()/2,.1401); self.assertAlmostEqual(got[0],66.); self.assertAlmostEqual(got[-1],69.4)
+class Beds(unittest.TestCase):
+    import shapely
+    line=shapely.LineString([(4,32),(60,32)]); y,x=np.mgrid[:64,:64]+.5
+    def test_a_bike_path_on_a_bank_lies_flat_across(self): g=(self.y*.3).astype(np.float32); out=roads.bedded(g,np.zeros_like(g),0,0,[(self.line,2.6)]); self.assertLess(np.ptp(out[30:34,20:44],axis=0).max(),.05); np.testing.assert_allclose(out[:26],g[:26]); np.testing.assert_allclose(out[38:],g[38:])
+    def test_the_road_keeps_its_own_height(self): g=(self.y*.3).astype(np.float32); np.testing.assert_allclose(roads.bedded(g,np.ones_like(g),0,0,[(self.line,2.6)]),g)
+    def test_a_wall_beside_the_path_stays_a_wall(self): g=np.where(self.y<30,0.,3.).astype(np.float32); out=roads.bedded(g,np.zeros_like(g),0,0,[(self.shapely.LineString([(4,33),(60,33)]),2.6)]); np.testing.assert_allclose(out[:30],g[:30])
+    def test_a_path_meets_the_bridge_at_the_height_it_had(self): g=(self.y*.3).astype(np.float32); out=roads.bedded(g,np.zeros_like(g),0,0,[(self.line,2.6)],[self.shapely.box(60,20,80,44)]); np.testing.assert_allclose(out[:,58:],g[:,58:]); self.assertGreater(abs(out-g)[:,20:40].max(),.2)
+    def test_a_path_along_a_hill_keeps_the_hill(self): g=(self.x*.08).astype(np.float32); np.testing.assert_allclose(roads.bedded(g,np.zeros_like(g),0,0,[(self.line,2.6)])[32,16:48],g[32,16:48],atol=.03)
 class Trails(unittest.TestCase):
     import shapely
     road=shapely.box(0,0,100,8); line=[shapely.LineString([(50,8),(50,60)])]; across=shapely.LineString([(30,40),(70,40)])
