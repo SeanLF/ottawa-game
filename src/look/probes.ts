@@ -85,7 +85,7 @@ export const probes = (renderer: THREE.WebGLRenderer, hurry: boolean) => {
   return {
     broken: () => (renderer.info.programs ?? []).some((p) => p.name === "traced light" && (p as { diagnostics?: { runnable: boolean } }).diagnostics?.runnable === false),
     left: () => [...slots.values()].reduce((n, s) => n + s.rounds, 0),
-    step: (blocks: Map<string, Seen>, l: Light, now: number) => {
+    step: (blocks: ReadonlyMap<string, Seen>, l: Light, now: number) => {
       const [wx, wy, wz] = l.way, tone = heavens(l), power = l.power, near: [number, Slot][] = [];
       common.uSun.value.set(wx, -wz, wy);
       sky.uTop.value.fromArray(tone.top);

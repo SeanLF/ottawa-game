@@ -116,7 +116,7 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
   const { tall, units } = face.ground, g = at.ground, all = along(units, at.u1 - at.u0, face.each);
   if (tall <= 0) return;
   rect(s, f, at.u0, at.u1, g - 2.5, g, 0, dim(wall, DARK));
-  const empty = (u0: number, u1: number, seed: number): void => { if (at.fine) bare(s, f, { u0, u1, low: g, high: face.floors.length ? g + tall : at.top - (face.cornice?.tall ?? 0), made: face.wall.made, seed }, wall); };
+  const empty = (u0: number, u1: number, seed: number): void => { if (at.fine) bare(s, f, { u0, u1, low: g, high: face.floors.length ? g + tall : at.top - (face.cornice?.tall ?? 0), made: face.wall.made, seed, aged: face.aged }, wall); };
   if (!all.length) { rect(s, f, at.u0, at.u1, g, g + tall, 0, wall); empty(at.u0, at.u1, at.seed); return; }
   if (face.ground.sign) { const board = dyed(face.ground.sign, "boards"), top = g + Math.min(tall - 0.05, SHOP + 0.86); box(s, f, at.u0, at.u1, g + Math.min(SHOP, tall - 0.6) + 0.02, top, 0, 0.1, board); box(s, f, at.u0, at.u1, top - 0.1, top, 0, 0.24, board); }
   let u = at.u0;

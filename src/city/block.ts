@@ -19,6 +19,8 @@ import { type Fronts, type Sign, signs } from "../signs";
 import { dropFronts, type Fronted, showFronts } from "../design/fronts";
 import type { Roof } from "../design/roofplan";
 import { type Lot, lotsOf } from "../houses/lot";
+import { goes, stood } from "../old/stock";
+import { past } from "../past";
 import { forgetRoofs, roofs } from "../design/roofs";
 import type { Buildings } from "../shell/buildings";
 import { ownerAt } from "../shell/owner";
@@ -48,7 +50,7 @@ export interface Block {
   ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
   things: Float32Array; feet: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Roof | null; fronts: NonNullable<Fronted["fronts"]>;
-  /** The houses that src/houses draws in Today. */ lots: Lot[]; signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; pictures: Pick<Tile, "mask" | "drive">; gone?: boolean; dug?: THREE.BufferAttribute | null; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean;
+  /** The houses that src/houses draws in Today. */ lots: Lot[]; /** For each house: does it make room for older ones in the 1890s? */ modern: readonly boolean[]; signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; pictures: Pick<Tile, "mask" | "drive">; gone?: boolean; dug?: THREE.BufferAttribute | null; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean;
 }
 export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "shore", "lane", "deck", "line", "mark"]);
 const LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list: number[] = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
@@ -67,6 +69,8 @@ export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" 
 const FINE = 255 / 32, COARSE = 255 / 16;
 /** Added to the kind of a house that src/houses or a model from src/parts draws in Today: its plain walls stand in Solarpunk only. core.ts knows the same number. */
 const DREAMT = 4;
+/** Added to the kind of a house that is not there in the 1890s. core.ts knows this number too. */
+const LATER = 8;
 interface Ways { scene: THREE.Scene; read: (lot: Lot) => boolean; marks: { own: ReadonlySet<number>; today: ReadonlySet<number>; /** Buildings that carry no shop signs, such as churches. */ bare: ReadonlySet<number>; thin: (trees: Float32Array, sort: Float32Array) => [Float32Array, Float32Array] }; kinds: Record<string, number>; books: Buildings; /** The block that stands at a place now. */ at: (i: number, j: number) => Pick<Block, "air" | "haveAir"> | undefined }
 let mainWays: Lane[] | null = null;
 const mainRoads = async (): Promise<Lane[]> => { const all = mainWays ?? mains((await drives()).ways); mainWays = all; return all; };
@@ -82,7 +86,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const seed = (b: number) => Math.abs(mine[b] * 0.61803) % 1 * 97;
   const tops = mine.map(() => 0);
   for (let k = 0; k < W.length; k += 8) tops[W[k + 7]] = Math.max(tops[W[k + 7]], W[k + 5]);
-  const known = lotsOf(mine, W, kinds), told = known.map((lot) => !skip(lot.own) && !pierced(lot.own) && read(lot)), late = known.map((lot, b) => told[b] || marks.today.has(lot.own));
+  const known = lotsOf(mine, W, kinds), told = known.map((lot) => !skip(lot.own) && !pierced(lot.own) && read(lot)), late = known.map((lot, b) => told[b] || marks.today.has(lot.own)), modern = known.map((lot) => !books.hidden(lot.own) && (marks.own.has(lot.own) || marks.today.has(lot.own) ? !stood(lot.own) : goes(lot)));
   const today = keep(W, 8, 7), given = corrected(d.signs), signed = gone.size || mine.some((own) => marks.bare.has(own)) ? given.filter(([ax, ay, bx, by]) => { const own = ownerAt([{ own: mine, edges: today }], (ax + bx) / 2, (ay + by) / 2); return own === null ? !gone.size : !marks.bare.has(own); }) : given;
   const kindOf = (b: number) => { const set = books.style(mine[b]) ?? airy(mine[b]); if (set !== null) return set; const c = kinds[mine[b]] ?? 0, h = tops[b]; return c > 6 ? c : c === 1 && h < 16 ? 1 : c === 5 && h < 45 ? 5 : h > 27 ? (c !== 6 && Math.abs(mine[b]) % 5 < 2 ? 2 : 3) : h < 13 && c !== 6 ? 4 : 0; };
   const at: number[] = [], how: number[] = [], who: number[] = [], mid: number[] = [], foot: number[] = [], normal: number[] = [], index: number[] = [];
@@ -95,7 +99,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
       for (const [s, z] of [[from, z0 || deep], [to, z0 || deep], [to, z1], [from, z1]]) {
         at.push(ax + ((bx - ax) * s) / long, base, -(ay + ((by - ay) * s) / long));
         how.push(s, long, z1, z);
-        who.push(seed(b), kindOf(b) / 10 + (late[b] ? DREAMT : 0), born, books.paint(mine[b]));
+        who.push(seed(b), kindOf(b) / 10 + (late[b] ? DREAMT : 0) + (modern[b] ? LATER : 0), born, books.paint(mine[b]));
         mid.push(mm[0] / mm[2], mm[1] / mm[2]);
         foot.push(z0 ? -99 : F[k / 4], packed(F[k / 4 + 1], room, plan));
         normal.push((by - ay) / long, 0, (bx - ax) / long);
@@ -155,7 +159,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const tile: Block = {
     ...plot, n, own: mine, group, grove, low, land, dug: own, cap, held: [], posts, tracks, wet: (x, y) => pond(x, y) ?? pondAt(x, y), things, ground: G, levels: d.levels ? floats(d.levels) : null, solid: bytes(d.solid), tops: bytes(d.tops), feet: F,
     get edges() { return me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
-    lots: known.filter((_, b) => told[b]), signs: signed, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures: { mask: d.mask, drive: d.drive }, fine: 512, whole: W, look, fronts: { group: null, walls },
+    lots: known.filter((_, b) => told[b]), modern, signs: signed, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures: { mask: d.mask, drive: d.drive }, fine: 512, whole: W, look, fronts: { group: null, walls },
   };
   lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath });
   const lines = paint(unpack(d.marks ?? ""), x0, y0, (x, y) => facet(G, n, x - x0, y - y0));
@@ -187,6 +191,6 @@ export const tend = (tile: Block, far: number, me: { x: number; y: number; lift:
   const fine = far < 230 ? tile.dug ?? LEVELS[0] : LEVELS[far < 460 ? 1 : 2];
   if (tile.land.geometry.index !== fine) tile.land.geometry.setIndex(fine);
   showPlants(tile, far);
-  signs(tile, me.x, me.y, covers, fronts);
+  signs(tile, me.x, me.y, covers, fronts, !past());
   showFronts(tile, me.x, me.y, solid, budget);
 };

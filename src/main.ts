@@ -15,7 +15,7 @@ import { lacksFronts } from "./design/fronts";
 import { gate } from "./city/stream";
 import { terrain } from "./city/terrain";
 import { input } from "./controls";
-import { ask, CELL, drain, fresh, HALF, lifts, me, sunWay, still, uni } from "./core";
+import { ask, CELL, drain, fresh, HALF, lifts, me, name, sunWay, still, uni } from "./core";
 import { cursor, type Hit } from "./cursor";
 import { daylight } from "./daylight";
 import { type Deck, deck, deckAt, lay } from "./decks";
@@ -104,6 +104,10 @@ import { winter } from "./winter";
 import { clockFor } from "./versions";
 import type { Neon } from "./neon";
 import type { Old } from "./old";
+import { missing } from "./old/stock";
+import { signs } from "./signs";
+import type { Town } from "./old/town";
+import { past } from "./past";
 import { next } from "./neon/rules";
 import { STYLES } from "./state";
 import { heft, share, weightOf } from "./weight";
@@ -143,11 +147,19 @@ const afterwards = <T,>(name: string, make: () => Promise<T>): { now: T | null }
 /** Adds the later lists to the first one, which its maker made for this call. */
 const joined = <T,>(all: T[], ...more: (Iterable<T> | undefined)[]): T[] => { for (const l of more) if (l) for (const p of l) all.push(p); return all; };
 const decks: Deck[] = [], blocks = new Map<string, Block>();
-const put = shell(scene, blocks);
+const put = shell(scene, blocks), aged: { now: Town | null; asked: boolean } = { now: null, asked: false }, nowhere = () => false, hang = (t: Block): void => signs(t, me.x, me.y, nowhere, homes);
+/** The blocks with the houses of the version he is in. */
+const stand = (): ReadonlyMap<string, Block> => (past() && aged.now?.all.size ? aged.now.all : blocks);
+/** In the 1890s each block gets the houses of that time, one block a call. */
+const ageing = (): void => {
+  if (!past()) { aged.now?.leave(); return; }
+  if (!aged.asked) { aged.asked = true; Promise.all([import("./old/town"), drives(), named.catch(() => {})]).then(([m, { ways }]) => { aged.now = m.town(blocks, land.height, kerbs(ways), () => roads); }).catch((e) => { console.warn("no old houses", String(e)); setTimeout(() => { aged.asked = false; }, AGAIN); }); }
+  aged.now?.step();
+};
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
-const land = terrain(blocks, { ...put, pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
+const land = terrain(blocks, { ...put, pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, tops: (b) => (past() ? (aged.now?.up.get(name(b.i, b.j)) ?? b) : b).tops, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
-const seen = look(renderer, scene, blocks, day.light);
+const seen = look(renderer, scene, stand, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); decks.forEach(lay); });
 const steps = json<Stair[]>("/stairs"), dug = Promise.all([json<Dug>("/under").then(dig, () => {}).then(() => steps).then((l) => { stairs(scene, settle(l)); }, () => {}).then(() => { passages(scene, part(stairAt)); }), json<Through[]>("/through").then((l) => { rooming(scene, pierce(l)); }, () => {})]);
 laid.then(async () => {
@@ -157,9 +169,9 @@ laid.then(async () => {
   for (const g of [...all.children]) { doors.stands(gather(scene, g, SHARED)); if (g.children.length) scene.add(g); }
 });
 let roads: Named[] = [];
-json<Named[]>("/names").then((l) => { roads = l; });
-const homes = houses(scene, { block: (i, j) => blocks.get(`${i},${j}`), together: doors.together });
-const marked = landmarks(scene, () => curtain.phase === "open"), known = Promise.all([marked, json<Record<string, number>>("/kinds"), faces(scene, (own) => put.books.redone(own) || homes.has(own)), dug]), sights = late("sights", known);
+const named = json<Named[]>("/names").then((l) => { roads = l; });
+const homes = houses(scene, { block: (i, j) => stand().get(name(i, j)), together: doors.together });
+const marked = landmarks(scene, () => curtain.phase === "open"), known = Promise.all([marked, json<Record<string, number>>("/kinds"), faces(scene, (own) => put.books.redone(own) || homes.has(own) || past()), dug]), sights = late("sights", known);
 
 let mall: { now: Inside | null } = { now: null }, open = false, grown = false;
 outskirts.catch(() => null).then(() => sprout(scene)).then(() => { grown = true; });
@@ -328,7 +340,7 @@ const needed = (): Part[] => {
 const survey = (): void => {
   city.grow(rest);
   put.books.settle(city.again);
-  sights.now?.[0].show(put.books.hidden);
+  sights.now?.[0].show(put.books.hidden, past() ? missing : undefined);
   put.step((x, y) => deckAt(x, y) ?? land.height(x, y));
   props.show(me.x, me.y, me.lift);
   if (!placed && !land.coming(me.x, me.y)) {
@@ -338,7 +350,7 @@ const survey = (): void => {
   ui.tick();
   tell.look();
   sights.now?.[2].show(me.x, me.y);
-  for (let k = 0; k < (curtain.phase === "open" ? 1 : 9); k += 1) homes.show(blocks, me.x, me.y, me.lift);
+  for (let k = 0; k < (curtain.phase === "open" ? 1 : 9); k += 1) { ageing(); homes.show(stand(), me.x, me.y, me.lift); }
   stuff.now?.step();
   city.forget();
   const budget = { left: curtain.phase === "open" ? 1 : 4 };
@@ -347,6 +359,7 @@ const survey = (): void => {
     tend(t, Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y, me.lift), me, { solid: land.solid, covers: sights.now?.[2].covers ?? (() => false), fronts: homes, budget });
     nearby += t.group.children.length;
   }
+  if (past()) aged.now?.up.forEach(hang);
 };
 const fit = (): void => {
   if (camera.aspect === innerWidth / innerHeight) return;
