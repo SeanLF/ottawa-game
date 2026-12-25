@@ -14,6 +14,8 @@ import rules from "../transit/rules.json";
 import { type Cyclist, riders } from "../riders";
 import { garage, packed, type Vehicle } from "../wheels";
 import { world } from "../world";
+import { type DogAct, dogs } from "./dogs";
+import { COLOURS } from "./habits";
 import { start } from "./motion";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -224,7 +226,7 @@ const plague = async (seconds: number, every: number, busy = 90, player = true, 
   const scene = stage(), CELL = 60, at = [-3, -2, -1, 0, 1, 2, 3], node = (i: number, j: number) => (i + 3) * 7 + j + 3, rows = at.flatMap((i) => at.flatMap((j) => [...(i < 3 ? [[1, node(i, j), node(i + 1, j), busy, i * CELL, j * CELL, (i + 1) * CELL, j * CELL]] : []), ...(j < 3 ? [[1, node(i, j), node(i, j + 1), busy, i * CELL, j * CELL, i * CELL, (j + 1) * CELL]] : [])])), part = (q: number) => ((q % CELL) + CELL) % CELL, solid = (x: number, y: number) => [x, y].every((q) => part(q) > 7 && part(q) < CELL - 7);
   uni.uT.value += 1;
   const begun = uni.uT.value, town = await walkers(scene, { height: () => 0, deck: () => null, solid }, rows, 1, () => ({ hour: 13, chill: 0, rain: 0 })), { start } = await import("../games/zombies"), { register } = await import("../games/register"), row = register.zombies;
-  const round = await start({ crowd: () => town, player: () => ({ x: me.x + (player ? 0 : 1e4 * Number(uni.uT.value > begun + 1)), y: me.y, still: true }), free: (x, y) => !solid(x, y) }, { ...row, numbers: { ...row.numbers, ...more } }), told: string[] = [], ever = new Set<unknown>();
+  const round = await start({ crowd: () => town, player: () => ({ x: me.x + (player ? 0 : 1e4 * Number(uni.uT.value > begun + 1)), y: me.y, still: true, rides: false }), free: (x, y) => !solid(x, y), shops: () => [], view: null, board: () => {} }, { ...row, numbers: { ...row.numbers, ...more } }), told: string[] = [], ever = new Set<unknown>();
   let took = 0, steps = 0, inside = 0, kids = 0;
   for (let t = 0; t < seconds; t += 0.05) {
     uni.uT.value += 0.05;
@@ -240,5 +242,42 @@ const plague = async (seconds: number, every: number, busy = 90, player = true, 
   if (every > seconds) return [`${JSON.stringify(more)} ever ill ${ever.size}, in walls ${inside}, children or parents ${kids}`];
   return [...told, `ever ill ${ever.size}, steps of the ill inside walls ${inside}, ill children or parents ${kids}, ${(took / steps).toFixed(2)} ms a step`];
 };
-Object.assign(window, { looks: { raw, painted, riding, folk, bus, fleet, crowd, mine, plague } });
+const hounds = async (acts: DogAct[], ill = 0, back = 4.2) => {
+  Object.assign(me, { x: 0, y: 0, look: Math.PI / 2, lift: 0 });
+  const scene = stage(), pack = await dogs(scene), camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.05, 200), floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9aa0a3, roughness: 0.95 })), size = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
+  scene.add(floor);
+  pack.begin();
+  pack.breeds.forEach(({ id }, k) => acts.forEach((act, n) => { pack.put(k, new THREE.Matrix4().compose(new THREE.Vector3((n - (acts.length - 1) / 2) * 1.15, 0, -4.4 + k * 1.3), new THREE.Quaternion().setFromAxisAngle(up, 0.9 + n * 0.25), size), { act, pace: 1, phase: 0.3, ill, ...(act === "fall" ? { since: uni.uT.value - 5 } : {}) }, new THREE.Color(COLOURS[id as keyof typeof COLOURS][n % COLOURS[id as keyof typeof COLOURS].length])); }));
+  camera.position.set(0, 1.5, back - 4.4 + 0.6);
+  camera.lookAt(0, 0.35, -3.6);
+  camera.updateMatrixWorld();
+  renderer.render(scene, camera);
+  return [`${renderer.info.render.triangles} triangles, ${renderer.info.render.calls} calls`];
+};
+const held = async (shots: [aim: number, kick: number, load: number, view: "eyes" | "beside" | "back" | "hands", row?: number][], across: number) => {
+  const scene = stage(), { weapon } = await import("../games/zombies/weapon"), own = await weapon(scene), floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9aa0a3, roughness: 0.95 })), rows = Math.ceil(shots.length / across), w = innerWidth / across, h = innerHeight / rows;
+  scene.add(floor);
+  renderer.setScissorTest(true);
+  shots.forEach(([aim, kick, load, view, row = 60], k) => {
+    const first = view === "eyes" || view === "hands", camera = new THREE.PerspectiveCamera(view === "hands" ? 30 : first ? 68 - 20 * aim : 34, w / h, 0.05, 200), at = [(k % across) * w, innerHeight - (Math.floor(k / across) + 1) * h, w, h] as const, eye = new THREE.PerspectiveCamera(68);
+    eye.position.set(0, 1.66, 0);
+    eye.updateMatrixWorld();
+    camera.position.fromArray({ eyes: [0, 1.66, 0], hands: [-0.55, 1.75, -0.95], beside: [-3.2, 1.5, 0.6], back: [-1.1, 1.9, -2.6] }[view]);
+    if (view === "hands") camera.lookAt(0.05, 1.5, -0.42); else if (!first) camera.lookAt(0, 1.1, 0.2);
+    camera.updateMatrixWorld();
+    own.first(eye, first, { aim, kick, load, step: 0.6, go: 0 });
+    own.hold.figure.whole.visible = !first;
+    own.hold.figure.play([row, 1, 1, 0], 0);
+    own.hold.carry(row);
+    if (kick === 1) own.flash();
+    own.glow(first ? eye : camera, 0.02);
+    renderer.setViewport(...at);
+    renderer.setScissor(...at);
+    renderer.render(scene, camera);
+    own.glow(eye, 1);
+  });
+  own.stow();
+  return [`${renderer.info.render.calls} calls`];
+};
+Object.assign(window, { looks: { raw, painted, riding, folk, bus, fleet, crowd, mine, plague, held, hounds } });
 document.body.dataset.ready = "1";

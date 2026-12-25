@@ -7,7 +7,7 @@ import { drawnAt, seat, steep } from "./ground";
 import { sheets } from "./sheets";
 import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
 
-const CLOSE = [12, 13.5, 15], HALF_CARD = 0.74, SOD = 15, CLEAR = 0.85, ALONE = 60, STEP = 0.42;
+const CLOSE = [12, 13.5, 15], HALF_CARD = 0.74, SOD = 15, CLEAR = 0.85, ALONE = 60, STEP = 0.42, DAISY = LOW.indexOf("daisy"), TULIP = LOW.indexOf("tulip"), MAY = 0.6;
 export interface Sod { lawn: Uint8Array; w: number; ground: Float32Array; n: number }
 export interface Drift { sod: Sod; born: number; rows: Float32Array; count: number; x: number; y: number; z: number }
 
@@ -47,7 +47,7 @@ export const drift = (S: Float32Array, T: Float32Array, born: number, x0: number
 };
 
 const stand = `
-vKind = kind.z; vTone = hash2(tree.xy); vHue = noise2(tree.xy * 0.13 + 5.0); vFar = distance(vec3(tree.xy, tree.z + 0.3), uMe); float cs = cos(kind.y), sn = sin(kind.y);
+vKind = kind.z; if (abs(vKind - ${DAISY.toFixed(1)}) < 0.5 && uSeason.z > ${MAY.toFixed(1)}) vKind = ${TULIP.toFixed(1)}; vTone = hash2(tree.xy); vHue = noise2(tree.xy * 0.13 + 5.0); vFar = distance(vec3(tree.xy, tree.z + 0.3), uMe); float cs = cos(kind.y), sn = sin(kind.y);
 float t0 = risen(tree.xy, kind.w, 1.2, 1.2), have = dreamAt(tree.xy) * t0 * (1.0 - smoothstep(88.0, 118.0, vFar)) * (1.0 - smoothstep(0.25, 0.6, uSeason.x));
 vec3 pp = position * vec3(kind.x, tree.w, kind.x); pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs);`;
 const short = `have *= 1.0 - smoothstep(${(SOD * 0.55).toFixed(1)}, ${SOD.toFixed(1)}, vFar); have = max(have, 0.001);`;
@@ -59,8 +59,9 @@ const tail = `${vary} ${thinned}
 ${season}
 vec3 paint(vec3 c) {
   float petal = 0.0, stale = 0.0; vec3 hue = vec3(1.0);
-  if (vKind > 3.5) { petal = smoothstep(0.03, 0.10, c.b - c.g); stale = (1.0 - petal) * smoothstep(0.04, 0.14, c.r - c.g); hue = vHue < 0.36 ? vec3(0.62, 0.42, 0.95) : vHue < 0.62 ? vec3(1.0, 0.94, 0.90) : vec3(1.0, 0.36, 0.60); }
-  else if (vKind > 2.5) { petal = smoothstep(0.10, 0.28, c.r - c.g); hue = vHue < 0.42 ? vec3(1.0, 0.95, 0.86) : vHue < 0.72 ? vec3(1.0, 0.66, 0.10) : vec3(1.0, 0.44, 0.16); }
+  if (vKind > 4.5) { petal = smoothstep(0.10, 0.28, c.r - c.g); hue = vHue < 0.40 ? vec3(0.95, 0.10, 0.09) : vHue < 0.52 ? vec3(1.0, 0.72, 0.10) : vHue < 0.64 ? vec3(1.0, 0.95, 0.88) : vec3(0.95, 0.36, 0.52); }
+  else if (vKind > 3.5) { petal = smoothstep(0.03, 0.10, c.b - c.g); stale = (1.0 - petal) * smoothstep(0.04, 0.14, c.r - c.g); hue = vHue < 0.36 ? vec3(0.62, 0.42, 0.95) : vHue < 0.62 ? vec3(1.0, 0.94, 0.90) : vec3(1.0, 0.36, 0.60); }
+  else if (vKind > 2.5) { petal = smoothstep(0.10, 0.28, c.r - c.g); hue = vHue < 0.42 || uSeason.z > 0.1 ? vec3(1.0, 0.95, 0.86) : vHue < 0.72 ? vec3(1.0, 0.66, 0.10) : vec3(1.0, 0.44, 0.16); }
   else stale = 0.8 * smoothstep(0.0, 0.05, c.r - c.g);
   float l = dot(c, vec3(0.3, 0.6, 0.1)); vec3 leaf = mix(c, vec3(0.78, 1.16, 0.34) * l, 0.35 + 0.65 * stale) * mix(vec3(0.82, 0.96, 0.84), vec3(1.22, 1.10, 0.80), vTone) * 1.3;
   leaf = mix(leaf, l * vec3(1.15, 1.6, 0.42), uSeason.z * 0.6); 
@@ -167,7 +168,7 @@ export const underfoot = (view: THREE.Frustum, drifts: Iterable<Drift | null>) =
       if (Math.abs(x - eye.x) > CLOSE[2] || Math.abs(y - eye.y) > CLOSE[2] || Math.hypot(x - eye.x, y - eye.y, d.rows[s + 2] + 0.3 - eye.z) > CLOSE[2]) continue;
       ball.center.set(x, d.rows[s + 2] + 0.4, -y);
       ball.radius = 1.4;
-      if (view.intersectsSphere(ball)) beds[d.rows[s + 6]].add(d.rows, k, d.rows[s + 4]);
+      if (view.intersectsSphere(ball)) beds[d.rows[s + 6] === DAISY && year.value.z > MAY ? TULIP : d.rows[s + 6]].add(d.rows, k, d.rows[s + 4]);
     }
   }
   if (uni.uWave.value.z > 1 && year.value.x < 0.6) { mow(here); spread(beds[LOW.length], view); }

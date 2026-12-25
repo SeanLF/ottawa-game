@@ -3,13 +3,14 @@ from playwright.sync_api import sync_playwright
 
 MODELS = ["fern_02", "grass_medium_01", "grass_medium_02", "celandine_01", "dandelion_01", "periwinkle_plant", "weed_plant_02", "shrub_03", "nettle_plant", "flower_gazania"]
 mode, port, raw, out = sys.argv[1], sys.argv[2], pathlib.Path(sys.argv[3]), pathlib.Path(sys.argv[4])
+picked, needed = (v.split(",") if v else [] for v in (sys.argv[5:7] + ["", ""])[:2])
 
 
 def get(url):
-    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=90).read()
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "map-sketch/1.0"}), timeout=90).read()
 
 
-for m in MODELS:
+for m in needed or MODELS:
     home = raw / m
     if (home / f"{m}.webp").exists():
         continue
@@ -42,11 +43,11 @@ with sync_playwright() as p:
     g.goto(f"http://127.0.0.1:{port}/src/green/low.html")
     g.wait_for_selector("body[data-ready]", state="attached", timeout=60000)
     if mode == "show":
-        print(g.evaluate("(m) => show(m)", sys.argv[5].split(",") if len(sys.argv) > 5 else MODELS))
+        print(g.evaluate("(m) => show(m)", picked or MODELS))
         g.screenshot(path=str(out))
     else:
         here = pathlib.Path(__file__).resolve().parent
-        for kind in g.evaluate("() => ALL"):
+        for kind in picked or g.evaluate("() => ALL"):
             d = g.evaluate("(k) => bake(k)", kind)
             (raw / f"{kind}.glb").write_bytes(base64.b64decode(d["glb"]))
             subprocess.run(["node", here / "pack.mjs", raw / f"{kind}.glb", out / f"{kind}.glb"], check=True)
@@ -54,6 +55,6 @@ with sync_playwright() as p:
                 for part, data in zip(("colour", "bare"), d[name]):
                     (raw / f"{kind}-{name}-{part}.png").write_bytes(base64.b64decode(data))
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw / f"{kind}-{name}-colour.png", "-i", raw / f"{kind}-{name}-bare.png", "-filter_complex", "[0]format=rgb24[c];[1]format=gray[a];[c][a]alphamerge", "-frames:v", "1", raw / f"{kind}-{name}.png"], check=True)
-                subprocess.run(["cwebp", "-quiet", "-exact", "-q", "86", raw / f"{kind}-{name}.png", "-o", out / f"{kind}-{name}.webp"], check=True)
+                subprocess.run(["cwebp", "-quiet", "-exact", "-q", "86", *(("-resize", "512", "256") if (kind, name) == ("tulip", "page") else ()), raw / f"{kind}-{name}.png", "-o", out / f"{kind}-{name}.webp"], check=True)
             print(kind, d["tris"], round(d["top"], 2))
     b.close()

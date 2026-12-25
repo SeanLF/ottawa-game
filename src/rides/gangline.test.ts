@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Motion, parked, roll, rows, type Wish } from "../player/move.ts";
-import { allowed, along, around, closed, dogAt, doing, longOf, room } from "./gangline.ts";
+import { allowed, along, around, closed, dogAt, doing, longOf, pairs, room } from "./gangline.ts";
 
 const row = rows.dogsled, { team } = row, none: Wish = { ahead: 0, side: 0, go: 0, brake: 0, hurry: false, look: 0 }, flat = { slope: 0, most: Infinity }, home = { x: 0, y: 0, face: 0 };
 if (!team) throw new Error("the sled has a team");
@@ -29,6 +29,11 @@ test("a wall ahead closes the line up and brings the sled to a stand before the 
   }
   assert.ok(nose < wall && x > wall - longOf(team), `${nose} ${x}`);
   assert.ok(Math.abs(m.vx) < 0.2);
+});
+test("cars see every dog: each pair has its place on the road", () => {
+  const boxes = pairs(home, 0.1, team, 1);
+  assert.equal(boxes.length, team.pairs);
+  for (let dog = 0; dog < team.pairs * 2; dog += 1) { const p = dogAt(home, 0.1, team, 1, dog), b = boxes[Math.floor(dog / 2)]; assert.ok(Math.abs(-(p.x - b.x) * b.dy + (p.y - b.y) * b.dx) < b.wide / 2); }
 });
 test("it starts slowly and runs fast", () => {
   assert.ok(ridden(2, { go: 1 }).vx < 3.2);

@@ -74,7 +74,14 @@
   },
   "world": {
     "controls": [
-      { "action": "adjust", "is": "stick", "says": "Choose and change", "keyboard": [], "gamepad": ["Gamepad_DPad_Up:+y", "Gamepad_DPad_Down:-y", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x"] }
+      { "action": "adjust", "is": "stick", "says": "Choose and change", "keyboard": [], "gamepad": ["Gamepad_DPad_Up:+y", "Gamepad_DPad_Down:-y", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x"] },
+      { "action": "pick", "is": "press", "says": "Turn on or off", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] }
+    ]
+  },
+  "menu": {
+    "only": [],
+    "controls": [
+      { "action": "close", "is": "press", "says": "Close", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Right"] }
     ]
   },
   "sheet": {
@@ -83,6 +90,18 @@
       { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "guide", "is": "press", "says": "Show me around", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": [], "gamepad": ["Gamepad_RightShoulder"] }
+    ]
+  },
+  "zombies": {
+    "controls": [
+      { "action": "fire", "is": "hold", "says": "Fire", "keyboard": [], "gamepad": ["Gamepad_RightTriggerAxis"] },
+      { "action": "aim", "is": "hold", "says": "Aim", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
+      { "action": "reload", "is": "press", "says": "Load the gun", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_FaceButton_Left"] }
+    ]
+  },
+  "over": {
+    "controls": [
+      { "action": "again", "is": "press", "says": "Again", "keyboard": ["Enter"], "gamepad": ["Gamepad_FaceButton_Bottom"] }
     ]
   }
 }

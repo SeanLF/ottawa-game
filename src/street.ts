@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { CELL, HALF, patch, uni } from "./core";
 import { along, facet, ribbons, type Spot } from "./drape";
+import { loose } from "./loose";
 import { slush } from "./slush";
 
 interface Tile { group: THREE.Group }
@@ -45,7 +46,7 @@ diffuseColor.rgb = mix(now, later, smoothstep(0.2, 0.8, vDream)); if (uSeason.x 
 });
 interface Land { ground: ArrayLike<number>; n: number; x0: number; y0: number }
 export const pave = (paths: Float32Array, { ground, n, x0, y0 }: Land) => {
-  const at: number[] = [], way: number[] = [], index: number[] = [], rows = Array.from({ length: paths.length / 10 }, (_, k) => paths.subarray(k * 10, k * 10 + 10));
+  const at: number[] = [], way: number[] = [], index: number[] = [], rows = Array.from({ length: paths.length / 10 }, (_, k) => paths.subarray(k * 10, k * 10 + 10)).filter((row) => !loose(row));
   ribbons(rows.map(([ax, ay, bx, by, wide]) => ({ a: [ax, ay], b: [bx, by], wide }))).forEach(({ a, b, left, right }, k) => {
     const [, , , , w, kind, s0, s1, z0, z1] = rows[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ex = (b[0] - a[0]) / l, ey = (b[1] - a[1]) / l, free = Number.isNaN(z0) && Number.isNaN(z1), whole: Spot[] = [right[0], right[1], left[1], left[0]];
     for (const part of free ? along(whole) : [whole]) {

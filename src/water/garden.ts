@@ -7,7 +7,7 @@ import rules from "./garden.json" with { type: "json" };
 import { LAMP, OAK, PAD, PETAL, ROCK } from "./kinds.ts";
 import shoreRules from "./shore.json" with { type: "json" };
 import { bankAt, benches, type Run, spotOn, taperOf } from "./shore.ts";
-import { beam, DREAM, face, type Heap, type Spot } from "./sweep.ts";
+import { beam, DREAM, face, type Heap, type Spot, WARM_DREAM } from "./sweep.ts";
 
 export interface Place { does: "sit" | "swim" | "moor"; x: number; y: number; z: number; face: number }
 const pick = <T,>(mix: [T, number, number, number][], at: number) => { let left = at * mix.reduce((a, m) => a + m[3], 0); return mix.find((m) => (left -= m[3]) <= 0) ?? mix[0]; };
@@ -29,8 +29,8 @@ const pads = (h: Heap, { nodes }: Run) => {
     for (let k = 0; k < many; k += 1) {
       const a = k * 2.4 + s, r = 0.27 * Math.sqrt(k + 0.4) * (0.85 + 0.4 * hash(s, k)) * 1.25, [x, y, node] = spotOn(nodes, s + Math.cos(a) * r, -mid - Math.sin(a) * r), big = size[0] + (size[1] - size[0]) * hash(k, s + 3), turn = hash(s + k, 5) * 6.28, z = node.level + 0.012 + 0.006 * (k % 3), tone = hash(k + 1, s);
       const disc = Array.from({ length: 9 }, (_, n): Spot => { const t = turn + 0.22 + (n / 8) * 5.84; return [x + Math.cos(t) * big, y + Math.sin(t) * big, z + (n % 2) * 0.012]; });
-      face(h, [[x, y, z], ...disc], [[tone, 0], ...disc.map((): [number, number] => [tone, 1])], PAD, node.level - 9, DREAM);
-      if (hash(k * 3.1, s) < flower) for (const [petals, tall, reach] of [[7, 0.10, 0.12], [5, 0.15, 0.07]] as const) for (let n = 0; n < petals; n += 1) { const t = turn + (n / petals) * 6.28, w = 3.4 / petals; face(h, [[x, y, z + 0.03], [x + Math.cos(t - w / 2) * reach * 0.7, y + Math.sin(t - w / 2) * reach * 0.7, z + tall * 0.6], [x + Math.cos(t) * reach, y + Math.sin(t) * reach, z + tall], [x + Math.cos(t + w / 2) * reach * 0.7, y + Math.sin(t + w / 2) * reach * 0.7, z + tall * 0.6]], [[tone, 0], [tone, 0.7], [tone, 1], [tone, 0.7]], PETAL, node.level - 9, DREAM); }
+      face(h, [[x, y, z], ...disc], [[tone, 0], ...disc.map((): [number, number] => [tone, 1])], PAD, node.level - 9, WARM_DREAM);
+      if (hash(k * 3.1, s) < flower) for (const [petals, tall, reach] of [[7, 0.10, 0.12], [5, 0.15, 0.07]] as const) for (let n = 0; n < petals; n += 1) { const t = turn + (n / petals) * 6.28, w = 3.4 / petals; face(h, [[x, y, z + 0.03], [x + Math.cos(t - w / 2) * reach * 0.7, y + Math.sin(t - w / 2) * reach * 0.7, z + tall * 0.6], [x + Math.cos(t) * reach, y + Math.sin(t) * reach, z + tall], [x + Math.cos(t + w / 2) * reach * 0.7, y + Math.sin(t + w / 2) * reach * 0.7, z + tall * 0.6]], [[tone, 0], [tone, 0.7], [tone, 1], [tone, 0.7]], PETAL, node.level - 9, WARM_DREAM); }
     }
   }
 };
