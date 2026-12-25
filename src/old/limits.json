@@ -1,0 +1,21 @@
+{
+  "why": "How far Ottawa and Hull were laid out about 1893, and what stood open inside. Traced from the map 'Ottawa', 1:24,800, by Wagner & Debes in Baedeker's Canada of 1894 (Wikimedia Commons, 'Ottawa map 1894.jpg', public domain), laid over the streets of today; the two differ by 15 to 40 m. The frame of the map cuts Hull off in the north, so its edge there is a guess. Beyond the rings lie fields and woods.",
+  "rings": {
+    "Ottawa": [[-1725, -400], [-1430, -225], [-1250, -345], [-1130, -445], [-985, -155], [-940, -20], [-820, 140], [-695, 240], [-535, 195], [-345, 305], [-370, 575], [-230, 675], [120, 490], [-45, 900], [-250, 1135], [-225, 1345], [-240, 1670], [-80, 2125], [65, 2140], [400, 1765], [750, 1605], [990, 1785], [1170, 1685], [1435, 1760], [1850, 1510], [1945, 1350], [1925, 1135], [1730, 890], [1540, 785], [1960, 65], [1765, -50], [1660, 95], [1400, -5], [1220, -30], [800, 340], [720, 295], [1395, -330], [1480, -645], [1045, -1025], [405, -1405], [-525, -1945], [-880, -2090], [-1335, -1980], [-1720, -1420], [-1760, -1190], [-1410, -960]],
+    "New Edinburgh": [[60, 2450], [355, 2640], [495, 2605], [1170, 2275], [1595, 2145], [1580, 2010], [1125, 2155], [675, 2060], [235, 2345]],
+    "Hull": [[-2365, 1025], [-955, 1845], [-855, 1745], [-740, 1340], [-820, 980], [-830, 640], [-1005, 540], [-1365, 555], [-1795, 500], [-2035, 470]]
+  },
+  "open": {
+    "Parliament Hill": [[-295, 205], [-355, 310], [-375, 590], [-240, 690], [45, 580], [125, 450]],
+    "Major's Hill and Nepean Point": [[-400, 1050], [-225, 1150], [-25, 935], [205, 525], [125, 450], [-175, 765]],
+    "Cartier Square": [[295, 20], [530, 155], [765, 50], [400, -165]],
+    "Canal Basin": [[160, 440], [240, 485], [460, 440], [555, 260], [345, 125]],
+    "Anglesea Square": [[1070, 1440], [1185, 1505], [1250, 1390], [1140, 1325]],
+    "Lake Flora": [[-1645, 1305], [-1445, 1305], [-1380, 1185], [-1450, 1105], [-1600, 1155]],
+    "sawmills and lumber at the Chaudiere": [[-1835, -460], [-1930, 65], [-2060, 455], [-1795, 495], [-1360, 550], [-1250, 360], [-1465, 135], [-990, 175], [-1060, 35], [-1365, -240], [-1430, -225]],
+    "railway yards at the Flats": [[-1820, -1245], [-1585, -895], [-1835, -460], [-1725, -400], [-1405, -945], [-1750, -1205]]
+  },
+  "shops": { "why": "Closed rows of shops stood round the market and on these streets only, as the panorama of the Toronto Lithographing Company of 1895 shows (Library of Congress).", "at": [120, 380], "reach": 700, "streets": ["Sparks Street", "Rideau Street", "Wellington Street", "Bank Street", "Sussex Drive", "York Street", "George Street", "William Street", "ByWard Market Square", "Clarence Street", "Dalhousie Street"] },
+  "built": { "why": "Which share of the lots carries a house, near the shops and at the edge of the town.", "near": 0.86, "edge": 0.42, "from": 600, "to": 1900 },
+  "farms": { "why": "Of the houses beyond the rings one in so many stays, as a farm.", "one": 55 }
+}
