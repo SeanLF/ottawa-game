@@ -10,7 +10,7 @@ export const Newer = () => {
   useEffect(() => { input.on("renew", newer.ask); }, []);
   useEffect(() => { input.layer("newer", here); }, [here]);
   return (
-    <div role="status" className="absolute top-15 right-3.5 touch:top-17">
+    <div role="status" className="absolute top-20 right-3.5 touch:top-17">
       {here && <Button variant="pill" size="sm" disabled={asked} onClick={newer.ask} className="rounded-full px-3 text-xs font-semibold touch:h-10">{asked ? "Loading" : "New version"}{!asked && <Keys action="renew" />}</Button>}
     </div>
   );

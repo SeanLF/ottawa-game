@@ -170,16 +170,34 @@ def sharing(g):
     def visit(url, **more):
         c = g.context.browser.new_context(viewport={"width": 1000, "height": 640}, permissions=may, **more); others.append(c); p = c.new_page(); p.add_init_script("navigator.getGamepads = () => [];"); p.goto(url, wait_until="domcontentloaded")
         p.wait_for_function("() => Number(document.body.dataset.tiles) >= 9", timeout=90000); p.wait_for_timeout(3000); return p
-    spots = {"high above": "Object.assign(lab.me, { look: 9.1, tilt: -0.42, lift: 31.5 })", "with his nose at a wall": "Object.assign(lab.me, { x: 10, y: 8, look: -0.4, tilt: 0.1, lift: 0 })", "inside the mall": "Object.assign(lab.me, { x: 467, y: 477, look: 0.5, tilt: 0, lift: 0, indoors: 1 })"}
+    spots = {"high above": "Object.assign(lab.me, { look: 9.1, tilt: -0.42, lift: 31.5 })", "with his nose at a wall": "Object.assign(lab.me, { x: 10, y: 8, look: -0.4, tilt: 0.1, lift: 0 })", "inside the mall": "Object.assign(lab.me, { x: 470, y: 480, look: 0.5, tilt: 0, lift: 0, indoors: 1 })"}
     for name, put_there in spots.items():
         g.evaluate(f"() => {{ {put_there}; }}"); g.wait_for_timeout(1500)
         if "nose" in name: g.keyboard.down("w"); g.wait_for_timeout(5000); g.keyboard.up("w"); g.wait_for_timeout(800)
         url = link(g); check(f"L copies a link, {name}", url.startswith("http") and g.get_by_text("Link copied").is_visible(), url); there = visit(url); back = link(there); check("it opens exactly there, for somebody who was never here", back == url, [url, back]); print(picture(there, f"link-{name.split()[-1]}"))
         check("and the address is clean again", there.evaluate("location.search") == "", there.evaluate("location.href"))
-        if "above" in name: there.keyboard.down("w"); there.wait_for_timeout(1500); there.keyboard.up("w"); there.wait_for_timeout(1500); moved = link(there); there.reload(); there.wait_for_function("() => Number(document.body.dataset.tiles) >= 9", timeout=90000); there.wait_for_timeout(2500); again = link(there); check("after a reload he is where he went, not at the link", moved != url and again == moved, [url, moved, again])
+        if "above" in name: there.keyboard.down("w"); there.wait_for_timeout(1500); there.keyboard.up("w"); there.wait_for_timeout(5000); moved = link(there); there.reload(); there.wait_for_function("() => Number(document.body.dataset.tiles) >= 9", timeout=90000); there.wait_for_timeout(2500); again = link(there); check("after a reload he is where he went, not at the link", moved != url and again == moved, [url, moved, again])
         others.pop().close()
     print(picture(g, "link-copied")); hand = visit(g.url.replace("still&", ""), has_touch=True, is_mobile=True); hand.get_by_role("button", name="Controls").tap(); hand.wait_for_timeout(600); one = hand.get_by_role("button", name="Copy a link"); check("with a finger the sheet has a button for it", one.is_visible()); print(picture(hand, "link-touch"))
     one.tap(); hand.wait_for_timeout(500); check("and it copies", "x=" in hand.evaluate("navigator.clipboard.readText()")); others.pop().close()
+def hands(g):
+    BOXES = """() => Object.fromEntries([...document.querySelectorAll('button, [role=search], [role=search] kbd, [data-map]')].filter((e) => e.checkVisibility()).map((e, n) => { const b = e.getBoundingClientRect(); return [`${n} ${e.getAttribute('aria-label') ?? e.textContent}`, [b.x, b.y, b.width, b.height].map((v) => Math.round(v * 100) / 100)]; }))"""
+    PAD = """window.pad = { id: "DualSense Wireless Controller", index: 0, connected: true, mapping: "standard", axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [window.pad];"""
+    hand = lambda p: p.evaluate("document.documentElement.dataset.device")
+    def press(p, n): p.evaluate("n => { pad.buttons[n] = { pressed: true, value: 1 }; }", n); p.wait_for_timeout(150); p.evaluate("n => { pad.buttons[n] = { pressed: false, value: 0 }; }", n); p.wait_for_timeout(150)
+    def shake(p, by, times=1):
+        for n in range(times): p.mouse.move(420 + by * (n % 2), 420); p.wait_for_timeout(260)
+    for wide, high, look in ((1280, 720, "light"), (1280, 720, "dark"), (390, 844, "light"), (390, 844, "dark")):
+        c = g.context.browser.new_context(viewport={"width": wide, "height": high}, color_scheme=look); p = c.new_page(); p.add_init_script(PAD); p.goto(g.url.replace("still&", ""), wait_until="domcontentloaded"); p.wait_for_function("() => Number(document.body.dataset.tiles) >= 9", timeout=90000); p.wait_for_timeout(1500)
+        name = f"{wide} {look}"; p.keyboard.press("Escape"); p.mouse.move(200, 420); p.mouse.move(420, 420, steps=4); p.wait_for_timeout(3200); was = p.evaluate(BOXES); print(picture(p, f"hands-mouse-{wide}-{look}")); check(f"{name}: it starts with the mouse", hand(p) == "mouse")
+        press(p, 6); check(f"{name}: a button takes over at once", hand(p) == "pad"); p.wait_for_timeout(3200); now = p.evaluate(BOXES); print(picture(p, f"hands-pad-{wide}-{look}"))
+        moved = {k: [was.get(k), now.get(k)] for k in was.keys() | now.keys() if was.get(k) != now.get(k)}; check(f"{name}: {len(was)} boxes, none moves or grows", not moved and len(was) > 5, moved)
+        shake(p, 8, 6); check(f"{name}: nudges of 8 px change nothing", hand(p) == "pad"); p.mouse.move(340, 470, steps=4); p.wait_for_timeout(100); check(f"{name}: a real movement gives it to the mouse", hand(p) == "mouse")
+        if (wide, look) == (1280, "light"):
+            press(p, 6); p.mouse.click(700, 300); check("a click gives it to the mouse", hand(p) == "mouse"); p.evaluate("pad.axes[1] = -1"); p.wait_for_timeout(200); p.mouse.move(300, 300); p.mouse.move(500, 400, steps=4); check("while he walks with the stick the mouse is not heard", hand(p) == "pad"); p.evaluate("pad.axes[1] = 0"); p.wait_for_timeout(300)
+            press(p, 9); p.wait_for_timeout(900); check("the drawing has no line for the touchpad with 17 buttons", p.get_by_role("img", name="Touchpad").count() == 0 and p.get_by_role("img", name="Options").count() > 0, [p.get_by_role("img", name=n).count() for n in ("Touchpad", "Options")]); print(picture(p, "hands-sheet")); press(p, 1); p.wait_for_timeout(500)
+            press(p, 13); p.wait_for_timeout(1200); large = p.evaluate(BOXES); print(picture(p, "hands-map-pad")); p.mouse.move(200, 200); p.mouse.move(420, 260, steps=4); p.wait_for_timeout(500); after = p.evaluate(BOXES); print(picture(p, "hands-map-mouse")); moved = {k: [large.get(k), after.get(k)] for k in large.keys() | after.keys() if large.get(k) != after.get(k)}; check("large map: nothing moves or grows", not moved, moved)
+        c.close()
 def panel(g):
     kept = lambda: g.evaluate("JSON.parse(localStorage.getItem('world') ?? '{}')"); sheet, menu = g.get_by_role("dialog", name="World"), g.locator("[data-slot=select-content]"); travel = g.get_by_role("combobox", name="Travel")
     def tap(k):
@@ -200,7 +218,7 @@ def panel(g):
     tap(0); check("its button turns the pill on", kept()["layers"]["today"]["cars"] is True); print(picture(g, "panel-pad")); tap(13); tap(13); tap(14); check("left goes one ride back", here() == "Travel" and kept()["ride"] == "monowheel", [here(), kept()["ride"]])
 if __name__ == "__main__":
     QUERY = {"putting": "still&" + LAWN, "naming": "still&" + SHOPS, "guided": "guide=1&" + SHOPS, "panel": SHOPS}
-    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided", "searching", "pointing", "sharing", "panel"]
+    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided", "searching", "pointing", "sharing", "hands", "panel"]
     clear()
     for name in want:
         with page(QUERY.get(name, "still&" + PLACE), pad=name in ("guided", "panel")) as g:
