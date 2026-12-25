@@ -1,3 +1,7 @@
+Thank you
+This city was built with AI. It leans on the work of a great many people who share their maps, models, sounds, songs and code for free. Without them it would have been far harder to make. They are all listed below.
+It also leans on ideas from people we admire. The cheeky achievements owe their spirit to Dungeon Crawler Carl by Matt Dinniman: go and read it. The words and voices in here are our own, and he has nothing to do with this game.
+
 The city
 Map: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright, with OpenMapTiles, https://openmaptiles.org, OpenFreeMap, https://openfreemap.org, and Overture Maps, https://docs.overturemaps.org/attribution
 Heights: High Resolution Digital Elevation Model, Natural Resources Canada (Open Government Licence, Canada)

@@ -3,7 +3,8 @@ import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react
 import { radio } from "../sound/music.ts";
 import type { List, Station } from "../sound/songs.ts";
 import { ease } from "./ease.ts";
-import { Keys, Sf } from "./glyphs";
+import { Mark } from "./act";
+import { Sf } from "./glyphs";
 import { STAYS } from "./hud.ts";
 import { sceneOf } from "./parts";
 import { useShown } from "./status";
@@ -13,7 +14,7 @@ import { useView } from "./view";
 const NAMES: Record<Station, string> = { fits: "Fits the city", today: "Today", solarpunk: "Solarpunk", cyberpunk: "Cyberpunk", old: "1890s" };
 const cityOf = (list: List): Station => (list === "chase" ? "today" : list === "oldchase" ? "old" : list);
 const Press = ({ says, symbol, action, run, children }: { says: string; symbol: string; action?: string; run: () => void; children?: ReactNode }) => (
-  <Button variant="ghost" aria-label={says} title={says} onClick={run} className="h-10 min-w-10 gap-1.5 rounded-full px-2 font-normal"><Sf name={symbol} className="size-5" />{children}{action && <Keys action={action} className="size-5.5" />}</Button>
+  <Button variant="ghost" aria-label={says} title={says} onClick={run} className="h-10 min-w-10 gap-1 rounded-full px-2 font-normal">{action && <Mark action={action} className="size-5.5 *:*:size-5.5" />}<Sf name={symbol} className="size-5" />{children}</Button>
 );
 /** What plays, bottom left. It comes with each song and each press and then makes itself small, so the city stays in view. */
 export const Player = () => {

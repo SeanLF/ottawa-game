@@ -134,7 +134,7 @@ const Helps = () => {
 const coded = (way: readonly [number, number]): void => { if (cheat.push(way)) post(cheat.on ? { title: "Everything, everywhere", line: "Every weapon and ride in every city. The same code takes it back.", symbol: "lock.open.fill" } : { title: "Back in its own time", line: "Each city shows only what it has.", symbol: "lock.fill" }); };
 const Foot = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }) => {
   const page = useView("page"), pad = useView("device") === "pad", leads = leadsOf(tab, page), moves = promised(leads, useCan(`${tab} ${page}`, inside));
-  const own = (action: string, says: string, symbol: string, run: () => void) => <Button variant="ghost" onClick={run} className="h-9 gap-2 rounded-full px-3 text-sm font-normal"><Sf name={symbol} className="size-4.5" />{says}<Hint action={action} /></Button>;
+  const own = (action: string, says: string, symbol: string, run: () => void) => <Button variant="ghost" onClick={run} className="h-9 gap-2 rounded-full px-3 text-sm font-normal"><Hint action={action} or={symbol} />{says}</Button>;
   const tip = (says: string, keys: readonly string[], buttons: readonly PadKey[]) => <li className="flex items-center gap-2"><Cap keys={keys} buttons={buttons} />{says}</li>;
   return (
     <footer className="flex h-16 shrink-0 items-center justify-between gap-6 border-t border-border">

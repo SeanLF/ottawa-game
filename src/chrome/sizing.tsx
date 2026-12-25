@@ -1,10 +1,9 @@
 import { cn } from "cn";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { input } from "../controls";
+import { Act } from "./act";
 import { ease } from "./ease.ts";
-import { Keys } from "./glyphs";
 import { stepped } from "./steps.ts";
-import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Slider } from "./ui/slider";
 import { show, useFrame, useView } from "./view";
@@ -26,7 +25,7 @@ const Question = ({ done }: { done: () => void }) => {
         <h2 className="text-[1.0625rem] leading-6 font-semibold text-balance">Size of text and buttons</h2>
         <div className="mt-2 flex items-center gap-[0.9vw] max-sm:gap-[3vw]"><span aria-hidden className="text-[12px] font-semibold">A</span><Slider aria-label="Size of text and buttons" min={LEAST} max={MOST} step={STEP} value={[size]} onValueChange={(v) => set(Array.isArray(v) ? v[0] : v)} className="flex-1" /><span aria-hidden className="text-[22px] leading-none font-semibold">A</span></div>
         <p className="mt-2 text-sm text-pretty text-muted-foreground">Contrast and colours are in the menu.</p>
-        <Button size="lg" onClick={on} className="mt-3 h-10 w-full gap-2 text-[0.9375rem]">Go on<Keys action="onward" /></Button>
+        <Act action="onward" size="lg" onClick={on} className="mt-3 h-10 w-full text-[0.9375rem]">Go on</Act>
       </Card>
   );
 };
@@ -40,7 +39,7 @@ const Welcome = ({ done }: { done: () => void }) => {
     <Card role="dialog" aria-label={words.title} className={cn(card, "w-104 max-w-[92vw] px-6 pt-5.5 pb-5")}>
       <h2 className="text-xl leading-7 font-semibold">{words.title}</h2>
       {words.says.map((says) => <p key={says} className="mt-2.5 text-[0.9375rem] leading-5.5 text-pretty">{says}</p>)}
-      <Button size="lg" onClick={on} className="mt-5 h-10 w-full gap-2 text-[0.9375rem]">{words.button}<Keys action="onward" /></Button>
+      <Act action="onward" size="lg" onClick={on} className="mt-5 h-11 w-full text-base">{words.button}</Act>
     </Card>
   );
 };
