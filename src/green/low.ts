@@ -8,7 +8,7 @@ import { sow } from "./lawn";
 import { sheets } from "./sheets";
 import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
 
-const CLOSE = [12, 13.5, 15], HALF_CARD = 0.74, SOD = 15, CLEAR = 0.85, ALONE = 60, STEP = 0.42, DAISY = LOW.indexOf("daisy"), TULIP = LOW.indexOf("tulip"), MAY = 0.6;
+const CLOSE = [12, 13.5, 15], HALF_CARD = 0.74, SOD = 15, FINE = 5.5, CLEAR = 0.85, ALONE = 60, STEP = 0.42, DAISY = LOW.indexOf("daisy"), TULIP = LOW.indexOf("tulip"), MAY = 0.6;
 export interface Sod { lawn: Uint8Array; w: number; ground: Float32Array; n: number }
 export interface Drift { sod: Sod; born: number; rows: Float32Array; count: number; x: number; y: number; z: number }
 
@@ -51,7 +51,7 @@ const stand = `
 vKind = kind.z; if (abs(vKind - ${DAISY.toFixed(1)}) < 0.5 && uSeason.z > ${MAY.toFixed(1)}) vKind = ${TULIP.toFixed(1)}; vTone = hash2(tree.xy); vHue = noise2(tree.xy * 0.13 + 5.0); vFar = distance(vec3(tree.xy, tree.z + 0.3), uMe); float cs = cos(kind.y), sn = sin(kind.y);
 float t0 = risen(tree.xy, kind.w, 1.2, 1.2), have = dreamAt(tree.xy) * t0 * (1.0 - smoothstep(88.0, 118.0, vFar)) * (1.0 - smoothstep(0.25, 0.6, uSeason.x));
 vec3 pp = position * vec3(kind.x, tree.w, kind.x); pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs);`;
-const short = `have *= 1.0 - smoothstep(${(SOD * 0.55).toFixed(1)}, ${SOD.toFixed(1)}, vFar); have = max(have, 0.001);`;
+const short = (reach: number) => `have *= 1.0 - smoothstep(${(reach * 0.55).toFixed(1)}, ${reach.toFixed(1)}, vFar); have = max(have, 0.001);`;
 const settle = "vNormal = normalize(normalMatrix * vec3(normal.x * cs - normal.z * sn, normal.y, normal.x * sn + normal.z * cs)); transformed = pp * have + vec3(tree.x, tree.z - 0.03, -tree.y);";
 const wind = (bend: string) => `pp.xz += vec2(0.8, 0.5) * ${bend} * (0.05 * sin(uT * 1.5 + tree.x * 0.5 + tree.y * 0.3) + 0.022 * sin(uT * 3.7 + tree.x * 2.1 + position.x * 5.0));`;
 const vary = "varying float vKind; varying float vTone; varying float vHue; varying float vFar; varying float vOpen;";
@@ -116,11 +116,11 @@ export const free = ({ geometry }: THREE.Mesh) => { for (const name of Object.ke
 
 let beds: Bed[] | null = null;
 const build = async (scene: THREE.Scene) => {
-  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kinds = [...LOW, "turf"], sheet = sheets({ size: 1024, tall: 512, pages: LOW.map((k) => ({ file: `/low/${k}-cards.webp` })) }, { colorSpace: THREE.SRGBColorSpace });
+  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), kinds = [...LOW, "turf", "core"], sheet = sheets({ size: 1024, tall: 512, pages: LOW.map((k) => ({ file: `/low/${k}-cards.webp` })) }, { colorSpace: THREE.SRGBColorSpace });
   const [things, pages, all] = await Promise.all([Promise.all(kinds.map((kind) => gltf.loadAsync(`/low/${kind}.glb`))), Promise.all(LOW.map((kind) => image(`/low/${kind}-page.webp`, true, 0, false))), sheet]);
   cards.cards.value = all;
   return kinds.map((kind, k) => {
-    const thing = things[k], turf = kind === "turf", m = patch(new THREE.MeshLambertMaterial({ map: pages[turf ? LOW.indexOf("meadow") : k], side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), turf ? "low-turf" : "low-near", `${head} attribute vec3 color;`, `${stand} vOpen = color.r; ${turf ? short : ""} ${wind("color.g * tree.w")} ${settle}`, tail, {
+    const thing = things[k], turf = kind === "turf" || kind === "core", m = patch(new THREE.MeshLambertMaterial({ map: pages[turf ? LOW.indexOf("meadow") : k], side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), turf ? `low-${kind}` : "low-near", `${head} attribute vec3 color;`, `${stand} vOpen = color.r; ${turf ? short(kind === "turf" ? FINE : SOD) : ""} ${wind("color.g * tree.w")} ${settle}`, tail, {
       map_fragment: `${keep} ${clear("vMapUv", "vec2(1024.0, 512.0)")} diffuseColor.rgb = paint(diffuseColor.rgb) * vOpen;`,
       normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;",
       lights_fragment_begin: shine("1.0"),
@@ -147,11 +147,13 @@ const mow = (drifts: Drift[]) => {
     }
   }
 };
-const spread = (bed: Bed, view: THREE.Frustum) => {
-  const sides = [view.planes[0], view.planes[1]];
+const spread = (fine: Bed, core: Bed, view: THREE.Frustum) => {
+  const [{ normal: a, constant: ac }, { normal: b, constant: bc }] = view.planes, eye = uni.uMe.value;
   for (let k = 0; k < mown.count; k += 1) {
-    const x = sward[k * ROW], y = sward[k * ROW + 1], z = sward[k * ROW + 2];
-    if (sides.every(({ normal: n, constant }) => n.x * x + n.y * z - n.z * y + constant > -0.5)) bed.add(sward, k, 1.7);
+    const x = sward[k * ROW], y = sward[k * ROW + 1], z = sward[k * ROW + 2], away = (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z + 0.3 - eye.z) ** 2;
+    if (away > SOD ** 2 || a.x * x + a.y * z - a.z * y + ac < -0.5 || b.x * x + b.y * z - b.z * y + bc < -0.5) continue;
+    core.add(sward, k, 1.7);
+    if (away < FINE ** 2) fine.add(sward, k, 1.7);
   }
 };
 const ball = new THREE.Sphere();
@@ -175,6 +177,6 @@ export const underfoot = (view: THREE.Frustum, drifts: Iterable<Drift | null>) =
       if (view.intersectsSphere(ball)) beds[d.rows[s + 6] === DAISY && year.value.z > MAY ? TULIP : d.rows[s + 6]].add(d.rows, k, d.rows[s + 4]);
     }
   }
-  if (uni.uWave.value.z > 1 && year.value.x < 0.6) { mow(here); spread(beds[LOW.length], view); }
+  if (uni.uWave.value.z > 1 && year.value.x < 0.6) { mow(here); spread(beds[LOW.length], beds[LOW.length + 1], view); }
   for (const b of beds) b.close();
 };
