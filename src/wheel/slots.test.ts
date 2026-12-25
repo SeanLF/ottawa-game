@@ -7,7 +7,7 @@ import flyers from "../fly/flyers.json" with { type: "json" };
 import games from "../games/games.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
 import { STYLES } from "../state.ts";
-import { aimed, all, armOf, assigned, inUse, isOn, known, pages, type Press, pressed, quicks, standard, standIn } from "./slots.ts";
+import { aimed, all, armOf, assigned, inUse, isOn, known, pages, type Press, pressed, quicks, slow, standard, standIn } from "./slots.ts";
 
 test("every ride, every flyer and every game is on the wheel, with a picture and a name", () => {
   for (const [id, row] of Object.entries(rides)) assert.equal(all.has(id), !("found" in row), id);
@@ -74,4 +74,7 @@ test("Solarpunk has no guns, except while the zombies are loose, and then no axe
   const guns = (game: "none" | "zombies") => pages[0].slots.filter((s) => known(s, "solarpunk", game)).map((s) => s.id);
   assert.deepEqual(guns("none"), ["hands", "sling", "seeder", "spade", "sword"]);
   assert.deepEqual(guns("zombies"), ["hands", "pistol", "sling", "sawn", "shotgun", "seeder", "fast", "rifle", "spade", "sword"]);
+});
+test("a slow tap still puts the sword away, while a long look at the wheel and a choice do not", () => {
+  assert.deepEqual([slow(10, 10.2, null), slow(10, 10.4, null), slow(10, 11, null), slow(10, 10.3, 2)], [true, true, false, false]);
 });

@@ -14,7 +14,7 @@ import { waiting } from "../rides/needs.ts";
 import { offered, taps } from "../seats/places.ts";
 import { skies } from "../skies";
 import { world } from "../world";
-import { aimed, all, assigned, inUse, isOn, known, pages, type Press, pressed, quicks, type Slot, standIn } from "./slots.ts";
+import { aimed, all, assigned, inUse, isOn, known, pages, type Press, pressed, quicks, type Slot, slow, standIn } from "./slots.ts";
 
 /** While he reads, writes or searches, the city waits for him. */
 const RESTS = ["sheet", "tell", "find", "sizing"];
@@ -99,11 +99,11 @@ export const wheel = {
     for (const b of buttons) {
       const busy = open.some((l) => l !== b.over);
       if (!b.press.open && (busy || buttons.some((other) => other.press.open))) { if (b.action === "wheel" && !busy && b.press !== DONE && input.device() === "pad" && input.hold("wheel") > 0.3) turn(-1); b.press = input.hold(b.action) > 0.3 ? DONE : { since: null, open: false }; continue; }
-      const [next, did] = pressed(b.press, input.hold(b.action) > 0.3, t);
+      const { since } = b.press, [next, did] = pressed(b.press, input.hold(b.action) > 0.3, t);
       b.press = next;
       if (did === "tap") b.tap();
       if (did === "open") { push = [0, 0]; show("wheel", { by: b.action, page: b.page(), at: null }); input.layer("wheel", true); input.layer("thumb", b.thumb); }
-      if (did === "take") { page = see("wheel")?.page ?? page; take(); }
+      if (did === "take" && slow(since, t, see("wheel")?.at ?? null)) { shut(); b.tap(); } else if (did === "take") { page = see("wheel")?.page ?? page; take(); }
     }
     const now = see("wheel");
     if (!now) return;
