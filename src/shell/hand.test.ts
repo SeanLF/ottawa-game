@@ -70,11 +70,12 @@ test("the cloakroom never holds more than eight", () => {
   const room = cloakroom(() => 0, () => `id-${n++}`), ids = Array.from({ length: 9 }, (_, k) => room.give(`coat ${k}`));
   assert.deepEqual(ids.map((id) => room.take(id) !== null), [false, true, true, true, true, true, true, true, true]);
 });
-const YOUNGER = ["feats"];
-test("a window from before the achievements leaves the ones he has", () => {
-  const old = cupboard({ [HERE]: "5", world: "old" }), newer = cupboard({ [HERE]: "1", feats: "{\"won\":{\"sky\":1}}" });
+const YOUNGER = ["feats", "zombies"];
+test("a window from before the achievements and the best round leaves the ones he has", () => {
+  const old = cupboard({ [HERE]: "5", world: "old" }), newer = cupboard({ [HERE]: "1", feats: "{\"won\":{\"sky\":1}}", zombies: "{\"lasts\":90,\"hits\":4}" });
   move(old, newer, 6);
   assert.equal(newer.getItem("feats"), "{\"won\":{\"sky\":1}}");
+  assert.equal(newer.getItem("zombies"), "{\"lasts\":90,\"hits\":4}");
 });
 test("everything the page stores under its name travels, but for what is younger than the hand-over", () => {
   const root = new URL("../", import.meta.url), stored = new Set<string>();

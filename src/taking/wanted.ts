@@ -45,7 +45,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       if (!law.leaves && !end) return;
       law = CLEAN;
       end = null;
-      known = 0;
+      known = top = 0;
       lights.ring = 0;
       board = null;
     },

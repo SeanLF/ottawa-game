@@ -1,4 +1,3 @@
-import { happen } from "../happens.ts";
 import { hush, note, show } from "../chrome/view";
 import { input } from "../controls";
 import { me, uni } from "../core";
@@ -6,6 +5,7 @@ import type { Folk, Order, Person } from "../folk";
 import type { Stage } from "../games";
 import type { Board } from "../games/board";
 import { register } from "../games/register.ts";
+import { happen } from "../happens.ts";
 import { rowOf } from "../people/clothes";
 import { rows, type Vehicle } from "../player/move.ts";
 import { type Mount, taken } from "../player/taken.ts";
@@ -65,7 +65,7 @@ export const taking = (site: Site) => {
   const take = (): boolean => {
     const street = site.street(), crowd = site.crowd(), prize = near;
     if (!prize || !street || !crowd) return false;
-    const mount = mountOf(prize), from = { x: me.x, y: me.y };
+    const mount = mountOf(prize), from = { x: me.x, y: me.y }, own = me.dream > 0 || !!prize.loose || (!!prize.stands && left.includes(prize.stands));
     let at: { x: number; y: number; z: number; face: number };
     if (prize.ride) {
       const got = street.take(prize.ride);
@@ -87,12 +87,12 @@ export const taking = (site: Site) => {
       did("horse", true);
     } else if (prize.loose) { at = prize.loose; crowd.herd.splice(crowd.herd.indexOf(prize.loose), 1); }
     else return false;
+    if (!own) happen("took", mount.model);
     if (taken.now) leave();
     gun?.away();
     near = null;
     hush();
     taken.now = mount;
-    happen("took", mount.model);
     me.x = at.x;
     me.y = at.y;
     const face = headway(at, site.free);
