@@ -1377,8 +1377,8 @@
  "A short run is enough. Look up to climb": "Une courte piste suffit. Regarde en haut pour monter",
  "Lance": "Lance",
  "Red and white, like the Musical Ride. Gallop, hold it low, and mind the geese.": "Rouge et blanche, comme au Carrousel. Au galop, tiens-la basse, et attention aux bernaches.",
-  "Closed airspace": "Espace aérien fermé",
-  "Destroyed an aircraft": "Destruction d'un aéronef",
+ "Closed airspace": "Espace aérien fermé",
+ "Destroyed an aircraft": "Destruction d'un aéronef",
  "Push the round knob up with your left thumb.": "Pousse le bouton rond vers le haut avec le pouce gauche.",
  "Put your left thumb on the white knob. Push it away from you and hold it there.": "Pose le pouce gauche sur le bouton blanc. Pousse-le loin de toi et garde-le là.",
  "All controls are in the menu": "Toutes les commandes sont dans le menu",
@@ -1395,5 +1395,14 @@
  "Man, grey hair, checked jacket": "Homme, cheveux gris, veste à carreaux",
  "Woman, dark fringe, black hoodie": "Femme, frange foncée, chandail noir à capuchon",
  "Man, black hair, red track jacket": "Homme, cheveux noirs, veste de sport rouge",
- "Vehicle": "Véhicule"
+ "Vehicle": "Véhicule",
+ "Took an ambulance": "Ambulance prise",
+ "Ambulance theft": "Vol d'ambulance",
+ "Took a fire truck": "Camion de pompiers pris",
+ "Fire truck theft": "Vol de camion de pompiers",
+ "fire truck": "camion de pompiers",
+ "ambulance": "ambulance",
+ "Somebody is going to need that {0}!": "Quelqu'un va en avoir besoin! C'est pour les urgences, ça : {0}!",
+ "Please bring that {0} back!": "Rapporte-nous ça, s'il te plaît : {0}!",
+ "Bring that {0} back!": "Rapporte-nous ça : {0}!"
 }
