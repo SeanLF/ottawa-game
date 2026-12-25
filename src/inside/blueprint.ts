@@ -12,10 +12,12 @@ const ceiling = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("beams"), across: z.int(), along: z.int(), deep: metre }),
   /** A round vault along x with coffers, and a smaller one across it at every bay. */
   z.strictObject({ kind: z.literal("barrel"), radius: metre, spring: metre, bays: z.array(bay) }),
+  /** A flat border round one sunk field, with a rim of metal. */
+  z.strictObject({ kind: z.literal("tray"), border: metre, deep: metre }),
   /** A shallow vault along x between two low walls. */
   z.strictObject({ kind: z.literal("arc"), spring: metre, ribs: z.int() }),
 ]);
-const room = z.strictObject({ id: z.string(), name: z.string(), level: z.int(), box, high: metre, walls: z.enum(["stone", "wood", "plaster"]), /** How high the wood goes on a plastered wall. */ panel: metre.default(0), floor: z.enum(["marble", "carpet"]), ceiling, /** Heights of the mouldings on its walls. */ courses: z.array(metre).default([]), /** The stone foot of its walls. */ foot: metre.default(0.3) });
+const room = z.strictObject({ id: z.string(), name: z.string(), level: z.int(), box, high: metre, walls: z.enum(["stone", "wood", "plaster"]), /** How high the wood goes on a plastered wall, or on one that is all wood. */ panel: metre.default(0), floor: z.enum(["marble", "carpet", "wood"]), ceiling, /** Heights of the mouldings on its walls. */ courses: z.array(metre).default([]), /** The stone foot of its walls. */ foot: metre.default(0.3) });
 const way = z.strictObject({ box, level: z.int(), high: metre, round: z.boolean().default(false) });
 const stair = z.strictObject({ box, levels: pair, /** To which side it goes up. */ up: side, steps: z.int(), high: metre });
 const window = z.strictObject({ room: z.string(), side, at: metre, sill: metre, half: metre, straight: metre, round: z.boolean().default(true) });
@@ -25,7 +27,9 @@ const look = z.strictObject({ stone: tone, vault: tone, trim: tone, wood: tone, 
 /** One house with a hall that he can visit. Metres in its own frame: x to his right as he comes in, y into the house from the front of the door, heights over the street. */
 export const blueprint = z.strictObject({
   id: z.string(), name: z.string(), at: pair, /** Degrees counter-clockwise from east: where he looks as he walks in. */ facing: metre, street: metre,
-  door: z.strictObject({ to: z.string(), level: z.int(), open: metre, high: metre, thick: metre, porch: z.strictObject({ deep: metre, half: metre, foot: metre }).optional(), /** A stone frame that stands before the wall, where the outside of the house has no doorway of its own. */ case: z.strictObject({ wide: metre, high: metre, deep: metre, tone }).optional() }),
+  door: z.strictObject({ to: z.string(), level: z.int(), open: metre, high: metre, thick: metre, leaves: z.enum(["glass", "bronze", "wood"]).default("glass"), porch: z.strictObject({ deep: metre, half: metre, foot: metre, /** Where the way out bends: metres out from the door, and the height there over the street. */ bends: z.array(pair).optional() }).optional(), /** A stone frame that stands before the wall, where the outside of the house has no doorway of its own. */ case: z.strictObject({ wide: metre, high: metre, deep: metre, tone }).optional() }),
+  /** The steps and terraces before the door, heights over the street. `up` of a floor: at its near left corner, its near right one and its far left one; it is flat between them. */
+  approach: z.strictObject({ floors: z.array(z.strictObject({ box, up: z.tuple([metre, metre, metre]) })), walls: z.array(z.strictObject({ line: box, from: metre, high: metre })) }).optional(),
   /** In which cities one can go in. */ cities: z.array(z.enum(STYLES)).default(["today", "solarpunk", "cyberpunk"]),
   levels: z.array(z.strictObject({ level: z.int(), z: metre })),
   rooms: z.array(room), ways: z.array(way), stairs: z.array(stair), windows: z.array(window), columns: z.array(column), things: z.array(thing),

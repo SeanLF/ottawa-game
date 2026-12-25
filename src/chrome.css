@@ -217,6 +217,9 @@
   :root:not([data-open]) .behind > *, :root:not([data-open]) .behind > .contents > * { opacity: 0; visibility: hidden; }
   .chart .maplibregl-canvas { opacity: 0; transition: opacity .3s var(--ease-sheet); }
   .chart[data-drawn] .maplibregl-canvas { opacity: 1; }
+  /** A sheet of 1893: the paper is darker towards its edge, and a double rule runs round the plate. */
+  .chart[data-look^="old"]::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; background: radial-gradient(ellipse at 45% 40%, #0000 45%, #8a5a1e42 100%), radial-gradient(ellipse 34% 26% at 88% 90%, #7a4a1624, #0000), radial-gradient(ellipse 26% 34% at 6% 12%, #7a4a161c, #0000); box-shadow: inset 0 0 0 4px #efe2c4, inset 0 0 0 5px #5b3a2a, inset 0 0 0 7px #efe2c4, inset 0 0 0 7.5px #5b3a2a99; }
+  .chart[data-look="old night"]::after { box-shadow: inset 0 0 0 4px #2b2116, inset 0 0 0 5px #96794f, inset 0 0 0 7px #2b2116, inset 0 0 0 7.5px #96794f99; }
   #view:active, .chart .maplibregl-canvas-container:active { cursor: grabbing; }
   .aims { position: relative; isolation: isolate; anchor-scope: --aim; }
   .glide { position: absolute; z-index: 0; pointer-events: none; top: anchor(top); left: anchor(left); width: anchor-size(width); height: anchor-size(height); transition: top var(--spring), left var(--spring), width var(--spring), height var(--spring), scale var(--spring); }

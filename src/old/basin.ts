@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { type Held, rowsOf } from "../batch";
 import type { Block } from "../city/block";
 import { ASHLAR, BOARD, OAK } from "../water/kinds.ts";
 import { byBlock, sheet } from "../water/sheet.ts";
@@ -6,7 +7,8 @@ import { built } from "../water/stone.ts";
 import { surface } from "../water/surface.ts";
 import { beam, BOTH, type Edge, heap, type Node, sweep } from "../water/sweep.ts";
 import table from "./basin.json" with { type: "json" };
-import { basined, holds, LEVEL, ring, toRing } from "./dock.ts";
+import { basined, holds, LEVEL, ring } from "./dock.ts";
+import { unwalled } from "./unwalled.ts";
 
 const { bed, quay, boards, pace } = table, CELL = 128, OUT = 1.2, DEEP = LEVEL - bed + 0.4, HOME = [Math.floor(430 / CELL), Math.floor(330 / CELL)] as const;
 /** A wall of stone with an oak beam on its edge, and boards behind it as far as the ground slopes away under them. */
@@ -30,21 +32,21 @@ const walls = (wet: Wet): Node[][] => {
 };
 /** The basin itself: water, walls and quays. It is there while the block in its middle is one of the 1890s. */
 export const basin = (scene: THREE.Scene) => {
-  const wets = new Map<Block, Block["wet"]>(), opened = new Map<THREE.BufferGeometry, [at: number, was: number[]][]>(), cut = new Map<Block, THREE.BufferGeometry[]>();
+  const wets = new Map<Block, Block["wet"]>(), opened = new Map<Held, Float32Array>();
   let group: THREE.Group | null = null;
   const sink = (): void => { if (!group) return; scene.remove(group); for (const m of group.children) (m as THREE.Mesh).geometry.dispose(); group = null; };
-  /** Takes away the walls of today's canal that would stand across the basin. */
+  /** Takes away the walls of today's canal that would stand in the basin. They lie in the batch that all blocks share. */
   const open = (block: Block): void => {
-    const own: THREE.BufferGeometry[] = [];
-    block.group.traverse((o) => {
-      const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined, index = g?.index;
-      if (!g || !index || !g.getAttribute("tell") || !g.getAttribute("look")) return;
-      const at = g.getAttribute("position"), list = index.array as Uint32Array, gone: [number, number[]][] = [];
-      for (let k = 0; k < list.length; k += 3) if ([0, 1, 2].every((q) => { const x = at.getX(list[k + q]), y = -at.getZ(list[k + q]); return holds(x, y) || toRing(x, y) < 0.8; })) { gone.push([k, Array.from(list.subarray(k, k + 3))]); list.fill(list[k], k, k + 3); }
-      if (gone.length) { index.needsUpdate = true; opened.set(g, gone); own.push(g); }
-    });
-    cut.set(block, own);
+    for (const h of block.held) {
+      const { geometry } = h.bed;
+      if (!geometry.hasAttribute("tell") || !geometry.hasAttribute("look")) continue;
+      const at = rowsOf(h, "position") as Float32Array, was = Float32Array.from(at), { vertexStart, vertexCount, indexStart, indexCount } = h.bed.getGeometryRangeAt(h.geometry)!;
+      if (!unwalled(at, Array.from((geometry.index!.array as Uint32Array).subarray(indexStart, indexStart + indexCount), (k) => k - vertexStart))) continue;
+      opened.set(h, was);
+      sent(h, vertexStart, vertexCount);
+    }
   };
+  const sent = (h: Held, from: number, many: number): void => { const at = h.bed.geometry.getAttribute("position") as THREE.BufferAttribute; at.addUpdateRange(from * 3, many * 3); at.needsUpdate = true; };
   return {
     lay: (block: Block, around: readonly Block[]): void => {
       const { i, j } = block;
@@ -57,7 +59,7 @@ export const basin = (scene: THREE.Scene) => {
       group = new THREE.Group();
       group.name = "canal basin";
       for (const tris of byBlock([ring.map(([x, y]): [number, number] => [x, y])]).values()) {
-        const { rows, index } = sheet(tris, (x, y) => { const far = places.reduce((least, p) => Math.min(least, Math.hypot(p.x - x, p.y - y)), 40); return [LEVEL - 0.03, far, 1, 0.9, far, far, quay - LEVEL]; });
+        const { rows, index } = sheet(tris, (x, y) => { const far = places.reduce((least, p) => Math.min(least, Math.hypot(p.x - x, p.y - y)), 40); return [LEVEL + 0.01, far, 1, 0.9, far, far, quay - LEVEL]; });
         group.add(surface(rows, index, []));
       }
       if (h.index.length) group.add(built(h));
@@ -66,8 +68,7 @@ export const basin = (scene: THREE.Scene) => {
     lift: (block: Block): void => {
       if (!wets.has(block)) return;
       block.wet = wets.get(block); wets.delete(block);
-      for (const g of cut.get(block) ?? []) { const index = g.index; if (index) { for (const [at, was] of opened.get(g) ?? []) (index.array as Uint32Array).set(was, at); index.needsUpdate = true; } opened.delete(g); }
-      cut.delete(block);
+      for (const h of block.held) { const was = opened.get(h); opened.delete(h); if (was && h.instance >= 0) { rowsOf(h, "position").set(was); const { vertexStart, vertexCount } = h.bed.getGeometryRangeAt(h.geometry)!; sent(h, vertexStart, vertexCount); } }
       if (block.i === HOME[0] && block.j === HOME[1]) sink();
     },
   };

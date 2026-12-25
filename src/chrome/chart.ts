@@ -52,7 +52,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
 
   let ready = false, worn: Look | null = null, px = me.x, py = me.y, pl = NaN;
   const dark = matchMedia("(prefers-color-scheme: dark)");
-  const shade = () => lookOf(!!me.dream, dark.matches && see("night"), past()), colour = () => { const next = shade(); if (!ready || worn === next) return; if (past() && !map.getSource("then-street")) { void then(map).then(() => { worn = null; }); worn = next; return; } dress(map, worn = next); rooms.dress(next); if (map.getLayer("landmarks")) map.setFilter("landmarks", past() ? ["==", ["get", "then"], true] : null); };
+  const shade = () => lookOf(!!me.dream, dark.matches && see("night"), past()), colour = () => { const next = shade(); if (!ready || worn === next) return; if (past() && !map.getSource("then-street")) { void then(map).then(() => { worn = null; }); worn = next; return; } dress(map, worn = next); element.dataset.look = next; rooms.dress(next); if (map.getLayer("landmarks")) map.setFilter("landmarks", past() ? ["==", ["get", "then"], true] : null); };
   let marks: Landmark[] = [];
   const lay = async () => {
     for (const stage of later.splice(0)) {

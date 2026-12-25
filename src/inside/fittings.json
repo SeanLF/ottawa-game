@@ -30,5 +30,18 @@
   "light": { "size": [2, 0.3], "keeps": "none", "seats": [] },
   "inner_door": { "size": [0.95, 0.1], "keeps": "none", "seats": [] },
   "low_table": { "size": [1.3, 1.3], "keeps": "round", "seats": [] },
-  "terminal": { "size": [0.6, 0.4], "keeps": "round", "seats": [] }
+  "terminal": { "size": [0.6, 0.4], "keeps": "round", "seats": [] },
+  "place": { "size": [1.18, 2.5], "keeps": "box", "seats": [] },
+  "throne_red": { "size": [0.8, 0.8], "keeps": "none", "seats": [] },
+  "flutes": { "size": [0.8, 0.2], "keeps": "none", "seats": [] },
+  "pillar": { "size": [1.3, 1.3], "keeps": "round", "seats": [] },
+  "sconce": { "size": [0.5, 0.3], "keeps": "none", "seats": [] },
+  "crown": { "size": [2.6, 2.6], "keeps": "none", "seats": [] },
+  "loft": { "size": [13, 0.3], "keeps": "none", "seats": [] },
+  "post": { "size": [0.3, 0.3], "keeps": "round", "seats": [] },
+  "jury": { "size": [5.2, 2.4], "keeps": "box", "seats": [] },
+  "stove": { "size": [1.1, 1.1], "keeps": "round", "seats": [] },
+  "gasolier": { "size": [1.5, 1.5], "keeps": "none", "seats": [] },
+  "gaslight": { "size": [0.3, 0.4], "keeps": "none", "seats": [] },
+  "canopy": { "size": [5, 0.4], "keeps": "none", "seats": [] }
 }

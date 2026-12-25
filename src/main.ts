@@ -69,6 +69,7 @@ import "./purse";
 import { happen, onHappen } from "./happens.ts";
 import { resting } from "./seats";
 import { shopping } from "./shops";
+import { tall } from "./solids";
 import { arrived } from "./shell/link.ts";
 import { moveOn } from "./shell/move";
 import { newer, touches, unseen } from "./shell/newer.ts";
@@ -96,7 +97,7 @@ import { air as airs } from "./sound/air";
 import { murmur } from "./sound/murmur";
 import { stonework } from "./stone/stone";
 import { toLocal } from "./frame";
-import { formerly, type Named, streetAt } from "./streets";
+import { formerly, formerlyAt, type Named, streetAt } from "./streets";
 import { alarms } from "./harm/alarm";
 import { taking } from "./taking";
 import { stands } from "./taking/around";
@@ -373,6 +374,8 @@ const survey = (): void => {
   put.books.settle(city.again);
   for (const g of sunk) g.visible = !past();
   sights.now?.[0].show(put.books.hidden, past() ? missing : undefined);
+  sights.now?.[0].firm(land.height);
+  tall.settle(me.x, me.y, (land.height(me.x, me.y) ?? 0) + me.lift);
   put.step((x, y) => deckAt(x, y) ?? land.height(x, y));
   props.show(me.x, me.y, me.lift);
   if (!placed && !land.coming(me.x, me.y)) {
@@ -399,7 +402,7 @@ const fit = (): void => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 };
-const find = (now: number): void => { if (now > told) { told = now + 300; street = streetAt(ways(), me.x, me.y); } };
+const find = (now: number): void => { if (now > told) { told = now + 300; street = (past() ? formerlyAt : streetAt)(ways(), me.x, me.y); } };
 const measure = (raw: number): void => {
   count += 1;
   slow += raw;
