@@ -23,11 +23,11 @@ export interface World {
   me: Me; still: boolean;
   tiles: Map<string, { i: number; j: number }>; busy: Map<string, unknown>; decks: Deck[];
   go(x: number, y: number, land?: boolean, more?: { face?: number; tilt?: number }): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
-  tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean; near(): boolean; settled(): boolean;
+  tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean; share(): number; settled(): boolean;
   mall(): Pick<Inside, "plan" | "nearest" | "outside"> | null; enter(x: number, y: number, level: number): void;
 }
-const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", roads: () => [], shown: () => false, near: () => false, settled: () => false, mall: () => null, enter: () => {} };
-let marks: Landmark[] = [], attached = false, ready = Infinity;
+const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", roads: () => [], shown: () => false, share: () => 0, settled: () => false, mall: () => null, enter: () => {} };
+let marks: Landmark[] = [], attached = false;
 landmarks.then((l) => { marks = l; });
 const place = () => {
   const named = deckName(world.decks, me) || english(world.street());
@@ -36,16 +36,16 @@ const place = () => {
   return near && near.far < 90 ? near.m.name : "";
 };
 const tick = () => {
-  const now = performance.now(), here = place(), fast = world.speed();
-  if (!see("ready") && world.shown()) { ready = now; show("ready", true); document.documentElement.dataset.open = ""; }
-  if (now - ready > 0 && document.documentElement.dataset.ready === undefined && (world.near() || now - ready > LATE)) document.documentElement.dataset.ready = "";
-  if (!see("named") && (here || now - ready > 1000)) show("named", true);
+  const here = place(), fast = world.speed();
+  show("share", world.share());
+  if (!see("ready") && world.shown()) { show("ready", true); Object.assign(document.documentElement.dataset, { open: "", ready: "" }); }
+  if (!see("named") && (here || see("ready"))) show("named", true);
   show("place", here);
   const { month, hour } = record.get();
   show("night", light(month, hour, 0).night > 0.5);
   say("pace", fast > 8 ? `${Math.round(fast * 3.6)} km/h` : "");
 };
-const failed = new Set<string>(), MAP = 6000, LATE = 8000;
+const failed = new Set<string>(), MAP = 6000;
 const attempt = (part: string, job: () => void) => {
   try { job(); } catch (e) { if (!failed.has(part)) { failed.add(part); reportError(e); } }
 };

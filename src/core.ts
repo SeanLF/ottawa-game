@@ -45,10 +45,10 @@ const queue: [t: THREE.Texture, layers: number[], ok: () => void][] = [];
 let chip: THREE.WebGLRenderer | null = null, moved = 0;
 export const sentAt = () => moved;
 export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; }, onChip = () => chip;
-export const drain = (most: number, room: number) => {
+export const drain = (most: number, room: number): boolean => {
   for (let k = 0, sent = 0; k < most && sent < room; k += 1) {
     const next = queue.shift();
-    if (!next) return;
+    if (!next) return false;
     const [t, layers, ok] = next, { width, height } = t.image as { width: number; height: number };
     if (!width) { ok(); continue; }
     for (const layer of layers) (t as THREE.DataArrayTexture).addLayerUpdate(layer);
@@ -58,6 +58,7 @@ export const drain = (most: number, room: number) => {
     moved = performance.now();
     ok();
   }
+  return queue.length > 0;
 };
 export const upload = (t: THREE.Texture, layers: number[] = [], first = false) => new Promise<void>((ok) => { if (first) queue.unshift([t, layers, ok]); else queue.push([t, layers, ok]); });
 export const opaque = async (src: string, colour: boolean, { size = 0, flip = true, red = false } = {}): Promise<THREE.DataTexture & { image: Pixels }> => {

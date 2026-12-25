@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CROWD, eager, edge, haste, LEAST, LONGEST, MOST, opens, order, paced, PATIENCE, REST, ring, slow, stuck } from "./arrival.ts";
+import { CROWD, eager, edge, haste, LEAST, MOST, order, paced, PATIENCE, REST, ring, slow, stuck } from "./arrival.ts";
 
 test("a long frame halves the room and stops all work for the next frames", () => {
   let p = paced(eager, 33);
@@ -23,12 +23,6 @@ test("once the city is shown nothing stays hidden longer than the patience", () 
   assert.equal(stuck(0, null, 60000), false);
   assert.equal(stuck(1000, 5000, 5000 + PATIENCE), false);
   assert.equal(stuck(1000, 5000, 5001 + PATIENCE), true);
-});
-test("the city opens when the far city and the sky are ready, or after the longest wait", () => {
-  assert.equal(opens({ far: true, first: 0, age: 900 }), true);
-  assert.equal(opens({ far: true, first: 2, age: 900 }), false);
-  assert.equal(opens({ far: false, first: 0, age: 900 }), false);
-  assert.equal(opens({ far: false, first: 3, age: LONGEST + 1 }), true);
 });
 test("what is in view comes before what is as far away behind", () => {
   assert.ok(order(100, 0, 0) < order(-100, 0, 0));
