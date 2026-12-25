@@ -1,12 +1,20 @@
 import type * as THREE from "three";
-import type { Block } from "../city/block";
+import type { Block, Older } from "../city/block";
 import { CELL, HALF, me, name } from "../core";
+import { ROW } from "../green/common";
+import { SHRUBS } from "../green/shrubs";
+import { type Grove, sow } from "../green/trees";
 import { type Lot as House, standing } from "../houses/lot";
 import type { Spot } from "../houses/outline";
 import type { Row } from "../houses/shape";
 import type { Sign } from "../signs";
 import type { Named } from "../streets";
-import { type Ground, laidOut, type Lot, settled } from "./lots";
+import { farmsIn, keeps, wild } from "./country";
+import { inTown, townly } from "./limits";
+import look from "./look.json";
+import { clear, type Ground, laidOut, type Lot, settled } from "./lots";
+import { levelled, railed } from "./railway";
+import { bend, groundOf, sampled } from "./relief";
 import { smoke } from "./smoke";
 import { houseOf, on, type Plot, shopOf, type Stack, wallsOf } from "./stock";
 import type { Kerbs } from "./street";
@@ -17,20 +25,32 @@ type Height = (x: number, y: number) => number | null;
 /** A house of the 1890s: where it stands, its height over its base, its base over the sea and its chimneys. */
 export interface Home extends Plot { top: number; base: number; stacks: Stack[]; row: Row }
 /** A block as it was: the same ground, but other houses, other names and other heights. All that asks a block for its houses can ask this one. */
-export type Aged = Block & { homes: readonly Home[] };
-const REACH = 45, STEEP = 2.4, LOOK = 40;
+export type Aged = Older & { homes: readonly Home[] };
+const REACH = 45, STEEP = 2.4, LOOK = 40, SHORE = [99, 99], LAWN = 255, LEANS = 6.28, plants = [look.plants.country, look.plants.town].map((names) => new Set(names.map((n) => SHRUBS.findIndex((s) => s === n))));
 const middle = ([a, b]: readonly [Spot, Spot]): Spot => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 const lasting = new WeakMap<Known, (x: number, y: number, but: number) => boolean>();
 /** The houses of a block that stood in the 1890s already: does one of them stand at a place? */
 const standingIn = (b: Known): ((x: number, y: number, but: number) => boolean) => { const had = lasting.get(b) ?? standing(b.whole.filter((_, k) => !b.modern[b.whole[(k >> 3) * 8 + 7]])); lasting.set(b, had); return had; };
 
+/** The rows of a list that stay. */
+const those = (rows: Float32Array, stays: (at: number) => boolean): number[] => { const out: number[] = []; for (let k = 0; k < rows.length / ROW; k += 1) if (stays(k * ROW)) out.push(k); return out; };
+const only = (rows: Float32Array, list: readonly number[], more = 0): Float32Array => { const out = new Float32Array((list.length + more) * ROW); list.forEach((k, n) => { out.set(rows.subarray(k * ROW, (k + 1) * ROW), n * ROW); }); return out; };
+/** The trees and shrubs of a block: those of today that stood there, and the bush. One that leans over the water has grown there long. */
+const wooded = (g: Grove, trees: readonly { x: number; y: number; z: number; high: number; wide: number; kind: number }[], felled: (x: number, y: number) => boolean): Grove => {
+  const stay = those(g.rows, (o) => g.rows[o + 5] >= LEANS || !felled(g.rows[o], g.rows[o + 1])), more = sow(Float32Array.from(trees.flatMap((t) => [t.x, t.y, t.z, t.high, t.wide, 0])), -99, g.x - HALF, g.y - HALF, g.z, () => SHORE, Float32Array.from(trees, (t) => t.kind + 1), () => LAWN), rows = only(g.rows, stay, more.count);
+  rows.set(more.rows, stay.length * ROW);
+  const plot = g.plot && { ...g.plot, rows: only(g.plot.rows, those(g.plot.rows, (o) => { const [x, y] = g.plot!.rows.subarray(o, o + 2); return plants[Number(inTown(x, y))].has(Math.floor(g.plot!.rows[o + 6]) % 16) && !felled(x, y); })) };
+  return { ...g, rows, type: Uint8Array.from([...stay.map((k) => g.type[k]), ...more.type]), count: stay.length + more.count, plot: plot && { ...plot, count: plot.rows.length / ROW } };
+};
+
 /** `around` is this block and its neighbours, as far as they are there. */
-export const aged = (block: Known, height: Height, lots: readonly Lot[], around: readonly Known[]): Aged => {
+export const aged = (block: Known, stands: Height, lots: readonly Lot[], around: readonly Known[]): Aged => {
+  const ground0 = groundOf(around), flat = railed(block.i, block.j) ? levelled(ground0) : null, height: Height = flat ? (x, y) => { const z = flat(x, y), own = ground0(x, y); return z !== null && own !== null && Math.abs(z - own) > 0.05 ? z : stands(x, y); } : stands;
   const { whole: W, feet: F, own, modern, i, j } = block, x0 = i * CELL, y0 = j * CELL, homes: Home[] = [], signs: Sign[] = [], olds = around.map(standingIn), at = (x: number, y: number): Known | undefined => around.find((b) => b.i === Math.floor(x / CELL) && b.j === Math.floor(y / CELL));
   const owner = (x: number, y: number): number => { let best = -1, least = 1.5; for (let k = 0; k < W.length; k += 8) { const ex = W[k + 2] - W[k], ey = W[k + 3] - W[k + 1], t = Math.max(0, Math.min(1, ((x - W[k]) * ex + (y - W[k + 1]) * ey) / (ex * ex + ey * ey || 1))), d = Math.hypot(W[k] + ex * t - x, W[k + 1] + ey * t - y); if (d < least) { least = d; best = W[k + 7]; } } return best; };
   for (const s of block.signs) { const [ax, ay, bx, by, base, top] = s, x = (ax + bx) / 2, y = (ay + by) / 2; if (modern[owner(x, y)] === false) { const { name: called, sort } = shopOf(x * 1.7 + y); signs.push([ax, ay, bx, by, base, top, called, sort]); } }
   const ground: Ground = { kept: (x, y) => olds.some((there) => there(x, y, -1)), wet: (x, y) => (at(x, y)?.wet?.(x, y) ?? null) !== null, trunks: around.flatMap((b) => b.posts.filter((p) => !p.dream && !p.live && p.x > x0 - REACH && p.x < x0 + CELL + REACH && p.y > y0 - REACH && p.y < y0 + CELL + REACH)) };
-  for (const plot of lots.flatMap((l) => settled(l, ground))) {
+  for (const plot of [...lots.flatMap((l) => settled(l, ground)), ...(townly(i, j) < 1 ? farmsIn(i, j).filter((p) => clear(p, { ...ground, trunks: [] })) : [])]) {
     const spots = wallsOf(plot).map(([a]) => height(...a)), base = Math.min(...spots.map((z) => z ?? Infinity));
     if (!Number.isFinite(base) || Math.max(...spots.map((z) => z ?? base)) - base > STEEP) continue;
     const { row, top, stacks } = houseOf(plot);
@@ -66,7 +86,9 @@ export const aged = (block: Known, height: Height, lots: readonly Lot[], around:
     const spots = wallsOf(h).map(([a]) => a), [u0, u1, v0, v1] = [Math.min(...spots.map((p) => p[0])) - x0, Math.max(...spots.map((p) => p[0])) - x0, Math.min(...spots.map((p) => p[1])) - y0, Math.max(...spots.map((p) => p[1])) - y0];
     for (let v = Math.max(0, Math.floor(v0)); v <= Math.min(CELL - 1, v1); v += 1) for (let u = Math.max(0, Math.floor(u0)); u <= Math.min(CELL - 1, u1); u += 1) if (on(h, x0 + u + 0.5, y0 + v + 0.5)) tops[v * CELL + u] = Math.round(h.top);
   }
-  const mine = { own: all, whole: Float32Array.from(walls), feet: Float32Array.from(feet), lots: [...block.lots.filter((l) => !modern[own.indexOf(l.own)]), ...news], signs, sign: null, tops, homes };
+  const moved = (x: number, y: number): boolean => flat !== null && Math.abs((flat(x, y) ?? 0) - (ground0(x, y) ?? 0)) > 0.3, felled = (x: number, y: number): boolean => !keeps(x, y) || moved(x, y) || homes.some((h) => on(h, x, y, -1)), trees = (townly(i, j) < 1 ? wild(i, j) : []).flatMap((t) => { const z = height(t.x, t.y); return z === null || ground.kept(t.x, t.y) || ground.wet(t.x, t.y) || homes.some((h) => on(h, t.x, t.y, -3)) ? [] : [{ ...t, z }]; });
+  const posts = trees.map(({ x, y, high }) => ({ x, y, r: 0.12 + high * 0.013, dream: false }));
+  const mine = { ...(flat && { ground: sampled(block, flat), levels: null }), edges: Float32Array.from(walls), posts, felled, grove: wooded(block.grove, trees, felled), own: all, whole: Float32Array.from(walls), feet: Float32Array.from(feet), lots: [...block.lots.filter((l) => !modern[own.indexOf(l.own)]), ...news], signs, sign: null, tops, homes };
   return Object.create(block, Object.fromEntries(Object.entries(mine).map(([key, value]) => [key, { value, writable: true, enumerable: true }]))) as Aged;
 };
 
@@ -74,7 +96,7 @@ export const aged = (block: Known, height: Height, lots: readonly Lot[], around:
 export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, height: Height, near: Kerbs, names: () => readonly Named[]) => {
   const up = new Map<string, Aged>(), of = new Map<string, Known>(), all = new Map<string, Block>(), alone = new Set<string>(), fumes = smoke(scene, up), lots = laidOut(names(), near);
   let best: Known | null = null, least = Infinity, calls = 0;
-  const drop = (key: string): void => { const had = up.get(key); if (had?.sign) { const sign: THREE.Mesh = had.sign; sign.removeFromParent(); sign.userData.done(); had.sign = null; } up.delete(key); of.delete(key); alone.delete(key); };
+  const drop = (key: string): void => { const had = up.get(key); if (had?.sign) { const sign: THREE.Mesh = had.sign; sign.removeFromParent(); sign.userData.done(); had.sign = null; } const b = of.get(key); if (b) { b.older = null; if (railed(b.i, b.j)) bend(b, null); } up.delete(key); of.delete(key); alone.delete(key); };
   const left = (b: Known, key: string): void => { if (blocks.get(key) !== b) drop(key); }, over = (_: Block, key: string): void => { if (!blocks.has(key)) all.delete(key); };
   const round = ({ i, j }: Known): Known[] => { const out: Known[] = []; for (let v = j - 1; v <= j + 1; v += 1) for (let u = i - 1; u <= i + 1; u += 1) { const b = blocks.get(name(u, v)); if (b) out.push(b); } return out; };
   const waiting = (b: Known, key: string): void => {
@@ -89,7 +111,7 @@ export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, hei
     if (!b || olds.length < 9) return;
     alone.delete(key);
     const x0 = b.i * CELL, y0 = b.j * CELL, reaches = (o: Known): boolean => o !== b && o.whole.some((x, k) => k % 8 === 0 && !o.modern[o.whole[k + 7]] && x > x0 && x < x0 + CELL && o.whole[k + 1] > y0 && o.whole[k + 1] < y0 + CELL);
-    if (olds.some(reaches) || up.get(key)?.homes.some((h) => wallsOf(h).some(([[x, y]]) => olds.some((o) => standingIn(o)(x, y, -1))))) best = b;
+    if (railed(b.i, b.j) || olds.some(reaches) || up.get(key)?.homes.some((h) => wallsOf(h).some(([[x, y]]) => olds.some((o) => standingIn(o)(x, y, -1))))) best = b;
   };
   return {
     /** The blocks that have their older houses. */ up: up as ReadonlyMap<string, Aged>,
@@ -101,10 +123,12 @@ export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, hei
       if (!best && (calls += 1) % LOOK === 0) alone.forEach(joined);
       const next = best as Known | null;
       if (!next) return;
-      const key = name(next.i, next.j), around = round(next), old = aged(next, height, lots(next.i, next.j), around);
+      const key = name(next.i, next.j), around = round(next);
       drop(key);
+      const old = aged(next, height, lots(next.i, next.j), around);
+      if (railed(next.i, next.j)) bend(next, old.ground);
       if (around.length < 9) alone.add(key);
-      of.set(key, next); up.set(key, old); all.set(key, old);
+      next.older = old; of.set(key, next); up.set(key, old); all.set(key, old);
     },
     leave: (): void => { if (!all.size) return; for (const key of [...up.keys()]) drop(key); all.clear(); fumes.clear(); },
   };

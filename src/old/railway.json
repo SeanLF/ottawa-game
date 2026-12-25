@@ -1,0 +1,19 @@
+{
+  "why": "The Canada Atlantic Railway, open since 1882, with its station at Elgin Street. On the map of 1894 (Wagner & Debes in Baedeker's Canada) it runs between Catherine and Isabella Street exactly where the Queensway runs today, because the Queensway was built on its line. So the line here is the middle of Highway 417 in OpenStreetMap, and the bank of earth the highway stands on is taken away.",
+  "line": [[-2626, -2812], [-2552, -2723], [-2474, -2644], [-2383, -2577], [-2294, -2519], [-2202, -2461], [-2108, -2400], [-2014, -2340], [-1918, -2283], [-1823, -2232], [-1724, -2184], [-1623, -2137], [-1521, -2094], [-1416, -2052], [-1312, -2015], [-1206, -1983], [-1094, -1952], [-987, -1922], [-876, -1893], [-769, -1862], [-659, -1829], [-553, -1795], [-451, -1758], [-342, -1715], [-242, -1672], [-144, -1625], [-43, -1573], [52, -1521], [146, -1464], [239, -1406], [330, -1347], [426, -1283], [517, -1223], [609, -1165], [699, -1110], [798, -1054], [897, -1001], [998, -952], [1095, -907], [1192, -861], [1292, -806], [1383, -748], [1475, -688], [1569, -628], [1662, -567], [1756, -508], [1853, -455], [1957, -418], [2072, -400], [2206, -406], [2345, -431], [2478, -444], [2598, -436]],
+  "wide": 58,
+  "strip": 23,
+  "shore": { "why": "At the canal the ground is only lowered, and never below its bank.", "at": [1000, -945], "reach": 170, "least": 66.4 },
+  "crossings": [
+    ["Preston Street", -1129, -1962, -0.38, 0.92],
+    ["Rochester Street", -946, -1911, -0.39, 0.92],
+    ["Booth Street", -827, -1879, -0.38, 0.92],
+    ["Bronson Avenue", -431, -1750, 0.37, -0.93],
+    ["Percy Street", -161, -1633, 0.51, -0.86],
+    ["Bank Street", 379, -1315, -0.36, 0.93],
+    ["O'Connor Street", 592, -1176, 0.52, -0.86],
+    ["Metcalfe Street", 743, -1085, -0.54, 0.84],
+    ["Elgin Street", 906, -997, -0.52, 0.86],
+    ["Main Street", 1260, -824, -0.38, 0.93]
+  ]
+}

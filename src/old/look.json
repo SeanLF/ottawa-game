@@ -9,6 +9,7 @@
   "coal": 0.28,
   "windows": [0.25, 0.7],
   "smoke": { "most": 320, "reach": 300, "share": [0.4, 0.85], "long": [9, 17], "wide": [0.2, 1.9], "wind": [0.94, 0.34], "thick": 0.75 },
+  "plants": { "why": "Shrubs of today that could have grown there. Clipped hedges, beds, planters and what climbs on a wall that is gone do not.", "town": ["shrub", "lilac", "dogwood", "bloom", "reed", "sapling", "willow"], "country": ["reed", "willow"] },
   "keeps": ["pole"],
   "lamps": { "from": ["lamp_five", "lamp_wood", "lamp_cobra", "lamp_town"], "apart": 38, "tall": 3.5, "power": 1.5, "reach": 11, "colour": "#ffb45e", "halo": 1.5 },
   "poles": { "apart": 34, "tall": 9.6, "wires": 4 },
