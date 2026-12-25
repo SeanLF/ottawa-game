@@ -12,7 +12,7 @@ import type { Block } from "./block";
 import { sourced } from "./sourced";
 
 export type Terrain = ReturnType<typeof terrain>;
-export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null; /** The height of still water the blocks know nothing of. */ pond: (x: number, y: number) => number | null; house: (x: number, y: number) => number; }
+export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null; /** The height of still water the blocks know nothing of. */ pond: (x: number, y: number) => number | null; /** The height of the water in the open country. */ sea: (x: number, y: number) => number | null; house: (x: number, y: number) => number; }
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const waits = (x: number, y: number) => sourced(Math.floor(x / CELL), Math.floor(y / CELL)), at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
   /** Stairs, ramps and tunnels of today are no floor in the 1890s: the ground over them is whole then. */
@@ -26,6 +26,8 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + t.n] * (1 - p) + G[o + t.n + 1] * p) * q;
   };
   const height = (x: number, y: number): number | null => { const z = ground(x, y), pond = z === null ? null : put.pond(x, y); return pond === null ? z : Math.max(z ?? pond, pond); };
+  /** The height of the water here, or null on dry land: in the blocks, on the skateway and in the open country. */
+  const wet = (x: number, y: number): number | null => { const t = at(x, y); return t?.wet ? t.wet(x, y) : put.pond(x, y) ?? (waits(x, y) ? null : put.sea(x, y)); };
   const cell = (t: Block, x: number, y: number) => Math.floor(y - t.j * CELL) * CELL + Math.floor(x - t.i * CELL);
   const solid = (x: number, y: number): boolean => {
     const t = at(x, y);
@@ -67,7 +69,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
       near.push(t);
       const old = t.older;
       for (const p of t.posts) if (Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (p.live?.() ?? (!p.dream || me.dream)) && !(old && !p.live && (p.skirt === undefined || old.felled(p.x, p.y)))) out.push(p); // a tree has a skirt, a column under a house of today has none
-      if (old) for (const p of old.posts) if (Math.abs(p.x - x) < room && Math.abs(p.y - y) < room) out.push(p);
+      if (old) { for (const p of old.posts) if (Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (p.live?.() ?? true)) out.push(p); out.push(...old.fenced(x, y, room)); }
     }
     return out;
   };
@@ -79,5 +81,5 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     }
     return false;
   };
-  return { at, coming: (x: number, y: number) => !at(x, y) && waits(x, y), height, low, solid, track, roof, above, posts, clearSpot: (x: number, y: number) => landing(solid, x, y) };
+  return { at, coming: (x: number, y: number) => !at(x, y) && waits(x, y), height, wet, low, solid, track, roof, above, posts, clearSpot: (x: number, y: number) => landing(solid, x, y) };
 };

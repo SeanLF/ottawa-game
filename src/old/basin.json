@@ -1,0 +1,10 @@
+{
+  "why": "The basin of the canal below Rideau Street, filled in since. Its outline is the way 'Canal Basin' of src/old/ohm.json. `level` is the water of the canal of today beside it, `bed` its ground there. The height of the quay over the water, its boards and the slope of the land behind it are my guess: no measured height of 1893 is known to me.",
+  "name": "Canal Basin",
+  "level": 63.75,
+  "bed": 60.5,
+  "quay": 64.95,
+  "boards": 4.2,
+  "slope": 0.3,
+  "pace": 2.5
+}

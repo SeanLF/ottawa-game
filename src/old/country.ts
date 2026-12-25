@@ -1,9 +1,9 @@
 import { KINDS } from "../green/kinds.ts";
 import type { Spot } from "../houses/outline.ts";
+import { bygone } from "./bygone.ts";
 import { beside, type Field, fieldAt, isFarm, placeIn, roadAt } from "./fields.ts";
 import fields from "./fields.json" with { type: "json" };
 import { builtAt, inTown, isBare, isOpen } from "./limits.ts";
-import { onRailway } from "./railway.ts";
 import { on, type Plot } from "./stock.ts";
 
 /** One length of a fence, from corner to corner of its zigzag. */
@@ -11,6 +11,7 @@ export type Panel = readonly [ax: number, ay: number, bx: number, by: number];
 export interface Tree { x: number; y: number; high: number; wide: number; /** Its place in KINDS. */ kind: number }
 const { yard, fence, hay, stumps, trees, half } = fields, CELL = 128, SMALL = { area: 220, top: 13 }, OFF = 34;
 const kinds = (trees.kinds as [(typeof KINDS)[number], number][]).map(([name, share]) => ({ kind: KINDS.indexOf(name), share }));
+const onRailway = (x: number, y: number): boolean => bygone.track?.(x, y) ?? false;
 const dice = (x: number, y: number, n: number): number => { const s = Math.sin(x * 12.9898 + y * 78.233 + n * 37.719) * 43758.5453; return s - Math.floor(s); };
 const inside = (x: number, y: number, i: number, j: number): boolean => Math.floor(x / CELL) === i && Math.floor(y / CELL) === j;
 const rim = ({ u, v, long, deep }: Field): number => Math.min(u, v, long - u, deep - v);
@@ -30,6 +31,8 @@ const atFarm = (x: number, y: number): boolean => { const f = fieldAt(x, y); ret
 /** Does a simple house of the far ring stand in the 1890s? Of today's only small ones can pass for it: in the town as many as there were lots with a house, beyond it those near a farm. */
 export const farStands = (x: number, y: number, area: number, top: number): boolean => area < SMALL.area && top < SMALL.top && (inTown(x, y) ? !isOpen(x, y) && dice(x, y, 0) < builtAt(x, y) * 0.8 : atFarm(x, y));
 
+/** A tree of a kind that src/green draws. */
+export const treeOf = (name: string, x: number, y: number, high: number): Tree => ({ x, y, high, wide: high * 0.66, kind: Math.max(0, KINDS.findIndex((k) => k === name)) });
 /** Did a tree of today stand there? */
 export const keeps = (x: number, y: number): boolean => {
   if (onRailway(x, y) || isBare(x, y)) return false;

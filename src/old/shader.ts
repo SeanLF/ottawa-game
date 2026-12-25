@@ -39,13 +39,10 @@ vec3 oldPlanks(vec2 p, float lane, vec2 out1, vec2 grain, float px) {
   wood = mix(wood, vec3(0.055, 0.045, 0.035), max(max(seam, joint) * 0.85, nail * 0.7)); wood = mix(wood, vec3(0.255, 0.215, 0.165) * (0.62 + 0.7 * noise2(vec2(dot(p, along) * 0.7, v * 24.0))), beam);
   oldRise = (0.012 * (one - 0.5) - 0.014 * max(seam, joint)) * (1.0 - beam) * fine; return wood;
 }`;
-/** The strip of the railway over all of it. `railed` is 1 in the blocks it runs through. */
-const TRACK = `
-if (railed > 0.5 && uOld.x > 0.004 && dr < 0.99) { vec4 trackO = railwayO(vAt, max(length(dFdx(vAt)), length(dFdy(vAt))), mix(vec3(0.088, 0.128, 0.036), vec3(0.215, 0.215, 0.082), 0.5 * fbm(vAt * 0.21 + 3.0) + 0.5 * noise2(vAt * 4.0))); trackO.a *= uOld.x; real = mix(real, trackO.rgb, trackO.a); float less = 1.0 - trackO.a; road *= less; walk *= less; green *= less; sod *= less; paved *= less; }`;
 /** The same for the ground of the far ring, in the words of src/far/look.ts: fields outside, and in the town grass and trodden earth between the houses. */
 export const FARLAND = `
 if (uOld.x > 0.004 && known > 0.0) {
-  if (townO(vAt) < 0.5) { float laneF, woodedF; vec3 landO = fieldsO(vAt, pix1, laneF, woodedF); real = mix(real, mix(landO, floor1, wood * step(laneF, -0.5)), uOld.x); green = mix(green, 1.0 - smoothstep(-0.2, 0.3, laneF), uOld.x); road *= 1.0 - uOld.x; walk *= 1.0 - uOld.x; }
+  if (townO(vAt) < 0.5) { float laneF, woodedF; vec3 landO = fieldsO(vAt, pix1, laneF, woodedF); real = mix(real, mix(landO, floor1, wood * step(laneF, -0.5)), uOld.x); green = mix(green, 1.0 - smoothstep(-0.2, 0.3, laneF), uOld.x); road *= 1.0 - uOld.x; }
   else { vec3 grassO = mix(vec3(0.088, 0.128, 0.036), vec3(0.215, 0.222, 0.082), 0.55 * fbm(vAt * 0.21 + 3.0) + 0.45 * noise2(vAt * 1.7)); real = mix(real, mix(mix(oldEarth(vAt, pix1), grassO, 0.35 + 0.6 * smoothstep(0.40, 0.58, fbm(vAt * 0.17 + 13.0))), floor1, wood), uOld.x); }
   loose *= 1.0 - uOld.x;
 }`;
@@ -88,4 +85,4 @@ if (uOld.x > 0.004 && dr < 0.99 && beyondO < 0.5) {
   if (boardsO > 0.0) oldO = mix(oldO, oldPlanks(vAt, laneO, outO, grain, pxO), boardsO * (1.0 - creep) * (1.0 - verge));
   oldO = mix(oldO, grassO, verge); if (roadO > 0.0) oldO = mix(oldO, mix(oldRoad(vAt, laneO, outO, pxO), grassO, ragged), roadO);
   real = mix(real, oldO, uOld.x); green = mix(green, max(green * (1.0 - roadO), max(verge, creep)), uOld.x); walk = mix(walk, max(walk, boardsO) * (1.0 - roadO) * (1.0 - max(verge, creep)), uOld.x); road = mix(road, roadO * (1.0 - ragged), uOld.x); lane1 = mix(lane1, laneO, uOld.x); paving = mix(paving, vec3(0.30, 0.265, 0.21), uOld.x);
-}${TRACK}`;
+}`;

@@ -18,10 +18,8 @@ const nothing = (): string => {
   new Uint8Array(b, 44).fill(128);
   return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
 };
-/** Off until it is known why his tab stopped with it. */
-const SONGS = false;
 const make = (into: AudioContext): void => {
-  if (!SONGS || players.length) return;
+  if (players.length) return;
   const silence = nothing();
   players = Array.from({ length: BOTH }, () => {
     const own = new Audio(silence), gain = into.createGain();
@@ -31,12 +29,10 @@ const make = (into: AudioContext): void => {
     return { own, gain, free: true };
   });
 };
-/** A browser lets a page sound only from inside a key press, a click or a tap. The loop of the game is too late for it, and a button of a controller does not count. Where he allowed the page to sound, it does so at once. */
-export const listen = (): void => {
+/** A browser lets a page sound only from inside a key press, a click or a tap. The loop of the game is too late for it, and a button of a controller does not count. Called when the city is open: while it loads, the part of the browser that sounds is busy with the shaders. */
+export const wakes = (): void => {
   if (silent()) return;
-  const own = (c = new AudioContext()), wake = (): void => { if (own.state !== "running") own.resume().catch(() => {}); make(own); };
-  own.addEventListener("statechange", () => { if (own.state === "running") make(own); });
-  own.resume().catch(() => {});
+  const wake = (): void => { const own = (c ??= new AudioContext()); if (own.state !== "running") own.resume().catch(() => {}); make(own); };
   for (const kind of WAKES) addEventListener(kind, wake, { capture: true, passive: true });
 };
 /** Whether the browser still keeps the page silent. */

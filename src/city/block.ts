@@ -53,7 +53,7 @@ export interface Block {
   /** The houses that src/houses draws in Today. */ lots: Lot[]; /** For each house: does it make room for older ones in the 1890s? */ modern: readonly boolean[]; signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; pictures: Pick<Tile, "mask" | "drive" | "pave">; gone?: boolean; dug?: THREE.BufferAttribute | null; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean; /** The same block in the 1890s, while he is there. */ older: Older | null;
 }
 /** A block as it was in the 1890s. Its posts are only those that are not there today. */
-export type Older = Block & { /** Is a tree of today not there? */ felled: (x: number, y: number) => boolean };
+export type Older = Block & { /** Is a tree of today not there? */ felled: (x: number, y: number) => boolean; /** The nearest spots of its fences and piles. */ fenced: (x: number, y: number, room: number) => Post[] };
 export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "shore", "lane", "deck", "line", "mark"]);
 const LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list: number[] = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
 const TRIES = 3, PAUSE = 800, FAINT = 0.05, STEP = 0.1, SHARP = 170, UNDER = 0.3;
