@@ -9,12 +9,12 @@ export const benched = (groups: (x: number, y: number) => readonly Group[], ther
   let spots: Spots = {};
   fetch(LIST).then((r) => { if (!r.ok) throw new Error(`${LIST} ${r.status}`); return r.json(); }).then((all: Spots) => { spots = all; }).catch((e) => { console.warn("no seats", String(e)); });
   const m = new THREE.Matrix4(), at = new THREE.Vector3(), way = new THREE.Vector3();
-  banks.set("kit", { near: function* (x, y): Generator<Seat> {
+  banks.set("kit", { near: function* (x, y, far = NEAR): Generator<Seat> {
     for (const g of groups(x, y)) {
       const own = spots[g.shape];
       if (own) for (let k = 0; k < g.count; k += 1) {
         const px = g.places[k * 16 + 12], py = -g.places[k * 16 + 14];
-        if (Math.abs(px - x) > NEAR || Math.abs(py - y) > NEAR || !there(g, px, py)) continue;
+        if (Math.abs(px - x) > far || Math.abs(py - y) > far || !there(g, px, py)) continue;
         m.fromArray(g.places, k * 16);
         for (const [sx, sy, sz, face] of own) { at.set(sx, sy, sz).applyMatrix4(m); way.set(Math.cos(face), 0, -Math.sin(face)).transformDirection(m); yield { x: at.x, y: -at.z, z: at.y, face: Math.atan2(-way.z, way.x) }; }
       }

@@ -30,7 +30,14 @@ export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear 
 /** Swimwear is told by a coat below zero: its colour is that of the trunks, and the accent says whether it reaches the chest. The whole body below the head is painted, so no other model is needed. */
 export const swimsuit = (colour: number, whole: boolean): Wear => [-1 - colour, whole ? 1 : 0, 0, 0];
 const inks = (list: readonly string[]): string => list.map((c) => `vec3(${[1, 3, 5].map((k) => ((Number.parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).toFixed(4)).join()})`).join(), LEGS = inks(legs);
-export const ILL = 128;
+/** Added to the pieces somebody wears: 128 for each of the seven steps of an illness, and grey hair. */
+export const ILL = 128, GREY = 1024;
+/** Hair of any colour goes grey and keeps its locks. Loose strands have a sheet of their own; the rest is painted round the face, where it is what is dark outside the oval of eyes and mouth, and not the eyeballs in the lower corner. */
+const AGED = `if (vGarb > 0.03 && vGarb < 0.1 || vGarb > 0.3 && vGarb < 0.5) {
+  const vec3 TONES3 = vec3(0.3, 0.59, 0.11); float light = dot(diffuseColor.rgb, TONES3), lock = light / max(0.004, dot(textureLod(map, vMapUv, 4.0).rgb, TONES3)), share = 1.0; vec2 q = vec2((vMapUv.x - 0.6667) * 3.0, vMapUv.y * 2.0);
+  if (vGarb < 0.1) share = q.x < 0.0 || q.y > 1.0 || (q.y > 0.56 && q.x < 0.48) ? 0.0 : (1.0 - smoothstep(0.08, 0.16, light)) * smoothstep(0.9, 1.1, length((q - vec2(0.5, 0.34)) / 0.17));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.41, 0.40, 0.39) * clamp(0.45 + 0.5 * lock, 0.3, 1.5), share);
+}`;
 /** In the 1890s the third colour is that of the skirt or the trousers, the second that of what is worn at the neck. */
 const OLDER = `if (uCut > 8.5) { float g = floor(garb + 0.5); if (g == 4.0 || g == 10.0) vDye = dyeOf(wear.z); else if (g == 5.0) vDye = vTwo.rgb; }`;
 export const FITTED = `
@@ -42,11 +49,11 @@ vec3 dyeOf(float packed) { vec3 c = vec3(floor(packed / 65536.0), floor(mod(pack
 bool hair() { return garb < 0.5 && uv.x > 0.6667 && uv.y > 0.5 && distance(position, uSkull) < 0.5; }
 vec3 combed(vec3 n) { if (!hair()) return n; vec3 d = position - uSkull; return normalize(vec3(d.x, max(d.y, -0.3 * length(d.xz)), d.z)); }
 vec3 fitted(vec3 p) {
-  vIll = floor(wear.w / ${ILL}.0) / 7.0; float g = floor(garb + 0.5); bool hat = wears(1.0);
+  vIll = mod(floor(wear.w / ${ILL}.0), 8.0) / 7.0; float g = floor(garb + 0.5); bool hat = wears(1.0);
   gone = (g == 5.0 && !wears(2.0)) || ((g == 6.0 || g == 7.0) && !hat) || (g == 9.0 && !wears(8.0));
   if (g > 12.5) { gone = wears(g < 13.5 ? 8.0 : 1.0); g = 0.0; }
   if (g == 8.0 && !wears(4.0)) g = 0.0;
-  vGarb = g < 0.5 && hair() ? 0.25 : g; vDye = g < 3.5 ? dyeOf(wear.x) : g < 4.5 ? vec3(0.42, 0.33, 0.24) : g < 7.5 ? dyeOf(wear.y) : g < 9.5 ? dyeOf(wear.z) : LEGS[int(mod(wear.w, ${ILL}.0) / 16.0)];
+  vGarb = g > 0.5 ? g : (hair() ? 0.25 : 0.0) + (wear.w < ${GREY}.0 ? 0.0 : hair() ? 0.1 : 0.05); vDye = g < 3.5 ? dyeOf(wear.x) : g < 4.5 ? vec3(0.42, 0.33, 0.24) : g < 7.5 ? dyeOf(wear.y) : g < 9.5 ? dyeOf(wear.z) : LEGS[int(mod(wear.w, ${ILL}.0) / 16.0)];
   vTwo = vec4(dyeOf(wear.y), floor(mod(wear.w, ${ILL}.0) / 16.0)); vSwim = wear.x < -0.5 ? 1.0 + wear.y : 0.0; vRest = vec2(abs(position.x), position.y / uSkull.y); if (vSwim > 0.5) vDye = dyeOf(-1.0 - wear.x);
   ${PLACED}
   return hat ? p : uSkull + (p - uSkull) * (1.0 + (g > 3.5 && g < 4.5 ? 0.0 : puff) * 1.5);
@@ -276,7 +283,7 @@ const SWIM = `if (vSwim > 0.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
 }`;
 export const clad = (s: { vertexShader: string; fragmentShader: string }, flat: boolean): void => {
   s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${OLDER}\n${HIDDEN}`).replace("mat3(pose) * normal", "mat3(pose) * combed(normal)");
-  if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${CLOTH}`).replace("#include <uv_pars_fragment>", `#include <uv_pars_fragment>\n${DEAD}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (uCut > 7.5 && uCut < 8.5) diffuseColor.rgb = hideOf(diffuseColor.rgb);\nelse if (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\n" + `${DIES}\n${SWIM}`)
+  if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${CLOTH}`).replace("#include <uv_pars_fragment>", `#include <uv_pars_fragment>\n${DEAD}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (uCut > 7.5 && uCut < 8.5) diffuseColor.rgb = hideOf(diffuseColor.rgb);\nelse if (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\n" + `${AGED}\n${DIES}\n${SWIM}`)
     .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${SHINES}`)
     .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nif (vGarb > 0.1 && vGarb < 0.5) normal = normalize(vNormal);\nif (vGarb > 0.5) { float quilt = quiltAt(vMapUv); if (quilt >= 0.0) normal = normalize(normal + (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz * (fract(vMapUv.y * 2.0 / 0.068) - 0.5) * 0.9); }");
 };
