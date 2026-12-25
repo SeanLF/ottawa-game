@@ -115,6 +115,8 @@ export const dropFronts = (tile: Pick<Fronted, "fronts" | "group">): void => {
   tile.fronts.group = null;
 };
 const SHOW = 190, HIDE = 260;
+/** Does this block still get its shop fronts, seen from here? */
+export const lacksFronts = ({ fronts, i, j }: Fronted, x: number, y: number): boolean => Boolean(fronts && !fronts.group && uni.uWave.value.z > 1 && Math.hypot(i * CELL + HALF - x, j * CELL + HALF - y) < SHOW);
 export const showFronts = (tile: Fronted, x: number, y: number, blocked: (x: number, y: number) => boolean, budget: { left: number }) => {
   const f = tile.fronts;
   if (!f) return;

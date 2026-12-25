@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { type Pixels, pixels } from "./pixels";
 import { shared } from "./facade.glsl.js";
 import { nearby, uNear } from "./nearby";
 import { install, uGarden, uLit, uNight, uSeason, uShut } from "./season";
@@ -52,12 +53,12 @@ const queue: [t: THREE.Texture, layers: number[], ok: () => void][] = [];
 let chip: THREE.WebGLRenderer | null = null, moved = 0;
 export const sentAt = () => moved;
 export const lifts = (renderer: THREE.WebGLRenderer) => { chip = renderer; }, onChip = () => chip;
-/** Sends waiting pictures until so many bytes or milliseconds are spent. An aerial picture takes 3 to 9 ms in Safari, so after the opening one is enough for a frame. */
-export const drain = (most: number, room: number, ms = Infinity) => {
+/** Sends waiting pictures until so many bytes or milliseconds are spent, and says whether some are left. */
+export const drain = (most: number, room: number, ms = Infinity): boolean => {
   const from = performance.now();
   for (let k = 0, sent = 0; k < most && sent < room && performance.now() - from < ms; k += 1) {
     const next = queue.shift();
-    if (!next) return;
+    if (!next) return false;
     const [t, layers, ok] = next, { width, height } = t.image as { width: number; height: number };
     if (!width) { ok(); continue; }
     for (const layer of layers) (t as THREE.DataArrayTexture).addLayerUpdate(layer);
@@ -67,8 +68,16 @@ export const drain = (most: number, room: number, ms = Infinity) => {
     moved = performance.now();
     ok();
   }
+  return queue.length > 0;
 };
-export const upload = (t: THREE.Texture, layers: number[] = []) => new Promise<void>((ok) => { queue.push([t, layers, ok]); });
+export const upload = (t: THREE.Texture, layers: number[] = [], first = false) => new Promise<void>((ok) => { if (first) queue.unshift([t, layers, ok]); else queue.push([t, layers, ok]); });
+export const opaque = async (src: string, colour: boolean, { size = 0, flip = true, red = false } = {}): Promise<THREE.DataTexture & { image: Pixels }> => {
+  const { data, width, height } = await pixels(src, { size, flip, red }), t = new THREE.DataTexture(data, width, height, red ? THREE.RedFormat : THREE.RGBAFormat);
+  Object.assign(t, { colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace, anisotropy: colour ? 8 : 1, magFilter: THREE.LinearFilter, minFilter: colour ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, generateMipmaps: colour, needsUpdate: true });
+  t.onUpdate = () => { (t.image as { data: unknown }).data = null; t.onUpdate = null; };
+  if (colour && chip) await upload(t);
+  return t as THREE.DataTexture & { image: Pixels };
+};
 export const image = async (src: string, colour: boolean, size = 0, flip = true): Promise<THREE.Texture<ImageBitmap>> => {
   const r = await fetch(src);
   if (!r.ok) throw new Error(`${src} ${r.status}`);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { eager, edge, LEAST, LONGEST, MOST, opens, order, paced, PATIENCE, REST, rests, ring, stuck } from "./arrival.ts";
+import { CROWD, eager, edge, haste, LEAST, MOST, order, paced, PATIENCE, REST, rests, ring, slow, stuck } from "./arrival.ts";
 
 test("a long frame halves the room and stops all work for the next frames", () => {
   let p = paced(eager, 33);
@@ -24,12 +24,6 @@ test("once the city is shown nothing stays hidden longer than the patience", () 
   assert.equal(stuck(1000, 5000, 5000 + PATIENCE), false);
   assert.equal(stuck(1000, 5000, 5001 + PATIENCE), true);
 });
-test("the city opens when the far city and the sky are ready, or after the longest wait", () => {
-  assert.equal(opens({ far: true, first: 0, age: 900 }), true);
-  assert.equal(opens({ far: true, first: 2, age: 900 }), false);
-  assert.equal(opens({ far: false, first: 0, age: 900 }), false);
-  assert.equal(opens({ far: false, first: 3, age: LONGEST + 1 }), true);
-});
 test("what is in view comes before what is as far away behind", () => {
   assert.ok(order(100, 0, 0) < order(-100, 0, 0));
   assert.ok(order(-60, 0, 0) < order(400, 0, 0));
@@ -50,4 +44,15 @@ test("work from far away waits for the end of a quick turn, also across north, b
   const { calm } = turn(1.57, 1000), end = 1.57;
   assert.equal(calm(1100, end), false);
   assert.equal(calm(1300, end), true);
+});
+test("while his nearest blocks are missing the work grows step by step, and one slow frame takes it back to the least", () => {
+  let many = 1;
+  for (let k = 0; k < 10; k += 1) many = haste(many, slow(eager, 16.7));
+  assert.equal(many, CROWD);
+  assert.equal(haste(many, slow(eager, 60)), 1);
+});
+test("a frame counts as slow by what this machine usually needs, not by a fixed number", () => {
+  assert.equal(slow({ ...eager, usual: 33 }, 40), false);
+  assert.equal(slow({ ...eager, usual: 33 }, 50), true);
+  assert.equal(slow({ ...eager, usual: 8 }, 16.7), false);
 });
