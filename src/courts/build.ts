@@ -75,7 +75,7 @@ export const build = (yard: Yard, height: Height): Made | null => {
   for (const s of [l / 2 - long, l / 2 + long]) {
     const place: Place = (u, v, high) => { const x = a[0] + ux * (s + u) - uy * (inward - v), y = a[1] + uy * (s + u) + ux * (inward - v); return [x, y, z(x, y) + high]; };
     bench(h, place, BOTH);
-    for (const u of [-1, 0, 1]) { const [x, y] = place(u, 0, 0); posts.push({ x, y, r: 0.28 }); }
+    for (const u of [-1, 0, 1]) { const [x, y] = place(u, 0, 0); posts.push({ x, y, r: 0.28, low: true }); }
     for (const u of [-0.75, 0.05, 0.8]) { const [x, y, up] = place(u, 0, 0); seats.push({ x, y, z: up, face: Math.atan2(ux, -uy) }); }
   }
   const green: Plant[] = [], wall = yard.fenced ? frame(h, green, yard, z) : [], cloth = hung(n);
