@@ -7,21 +7,21 @@ plain.needsUpdate = true;
 export const lawn: { grain: THREE.IUniform<THREE.DataArrayTexture> } = { grain: { value: plain } };
 export const sow = async () => { lawn.grain.value = await sheets({ size: GRAIN, pages: [{ file: "/low/lawn.webp" }, { file: "/low/lawn.webp", top: GRAIN }] }, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 2 }); };
 export const mown = `uniform sampler2DArray grain1;
+float grained(vec2 at, float px, float clover) {
+  if (px > 1.2) return 1.0;
+  vec2 dx = dFdx(at), dy = dFdy(at); float fine = 0.502, tuft = textureGrad(grain1, vec3(vec2(at.x * 0.8 - at.y * 0.6, at.x * 0.6 + at.y * 0.8) / 9.0, 0.0), dx / 9.0, dy / 9.0).r;
+  if (px < 0.25) fine = textureGrad(grain1, vec3(at / 1.6, clover > hash2(floor(at * 40.0)) ? 1.0 : 0.0), dx / 1.6, dy / 1.6).r;
+  return 1.0 + (fine - 0.502) * 1.9 + (tuft - 0.502) * 1.1;
+}
 vec3 mown(vec2 at, vec3 c, float inside, vec2 way, vec3 eye) {
   float px = fwidth(at.x) + fwidth(at.y), wide = smoothstep(0.4, 1.6, px), broad = noise2(at * 0.055 + 3.0), mid = mix(noise2(at * 0.21 + 11.0), 0.5, wide), small = mix(noise2(at * 0.62 + 5.0), 0.5, wide);
   float clover = smoothstep(0.50, 0.62, mid * 0.6 + small * 0.4), dry = smoothstep(0.50, 0.74, broad * 0.6 + (1.0 - mid) * 0.4);
-  float fine = 0.502, tuft = 0.502;
-  if (px < 1.2) {
-    vec2 dx = dFdx(at), dy = dFdy(at);
-    tuft = textureGrad(grain1, vec3(vec2(at.x * 0.8 - at.y * 0.6, at.x * 0.6 + at.y * 0.8) / 9.0, 0.0), dx / 9.0, dy / 9.0).r;
-    if (px < 0.25) { bool leafy = clover > hash2(floor(at * 40.0)); fine = textureGrad(grain1, vec3(at / 1.6, leafy ? 1.0 : 0.0), dx / 1.6, dy / 1.6).r; }
-    c *= 1.0 + (fine - 0.502) * 1.9 + (tuft - 0.502) * 1.1;
-  }
+  float blades = grained(at, px, clover); c *= blades;
   c *= mix(vec3(1.0), vec3(0.62, 0.86, 0.72), clover * 0.7); c = mix(c, dot(c, vec3(0.3, 0.6, 0.1)) * vec3(1.22, 1.17, 0.44), dry * (0.24 + 0.2 * uSeason.y));
   float run = dot(at, vec2(-way.y, way.x)) + (broad - 0.5) * 3.0, band = smoothstep(-0.3, 0.3, sin(run * 1.848)) - 0.5;
   c *= 1.0 + 0.15 * band * smoothstep(1.3, 2.0, inside) * (1.0 - wide) - 0.07 * smoothstep(0.2, 0.4, inside) * (1.0 - smoothstep(1.3, 1.7, inside));
   c *= 0.90 + 0.22 * small;
-  float worn = (1.0 - smoothstep(0.05, 0.25 + 1.1 * small, inside)) * smoothstep(0.40, 0.65, mid); c = mix(c, vec3(0.17, 0.140, 0.080) * (0.4 + 1.2 * fine), worn * 0.6);
+  float worn = (1.0 - smoothstep(0.05, 0.25 + 1.1 * small, inside)) * smoothstep(0.40, 0.65, mid); c = mix(c, vec3(0.17, 0.140, 0.080) * blades, worn * 0.6);
   float may = smoothstep(0.6, 0.95, uSeason.z) * (1.0 - smoothstep(0.05, 0.35, px));
   if (may > 0.0) {
     float low1 = clamp(eye.y / length(eye), 0.16, 1.0); vec2 to = normalize(eye.xz * vec2(1.0, -1.0) + 1e-5), cell = floor(at / 0.34), off = (fract(at / 0.34) - 0.3 - 0.4 * vec2(hash2(cell + 3.1), hash2(cell + 7.7))) * 0.34; off = vec2(dot(off, to) * low1, dot(off, vec2(-to.y, to.x)));
