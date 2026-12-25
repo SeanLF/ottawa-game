@@ -24,6 +24,7 @@ import { paceAt, type Pose, round } from "./street/round.ts";
 import { signals } from "./street/signals";
 import { type Rider, riders as crowd } from "./riders";
 import { footed } from "./old/drawn.ts";
+import { heeds, rounds } from "./street/heed.ts";
 import { type Team, teams } from "./old/teams";
 import { past } from "./past";
 import rules from "./traffic.json";
@@ -48,7 +49,7 @@ export interface Parked { harm?: Harm; model: string; paint: string; x: number; 
 interface Disc { x: number; y: number; z: number; r: number; who: Ride | Box | null; walks: Walker | null; him: boolean }
 interface Walker { x: number; y: number; z: number; kind?: number; shy?: Shy }
 interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[]; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; people: () => Walker[]; buses?: () => Box[]; /** Somebody gets off and is a walker from now on. */ alight?: (id: string, at: { x: number; y: number; z: number; face: number }, from: { x: number; y: number }) => void; swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
-const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 220, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, LEANS = 0.1, STEERED = 0.35, TIGHT = 6, HEEDLESS = 0.17, TRUCK = 1.35, LANES = 8, LIES = 1.36, PASS = 3.1, SHY = 2.2, SLAMS = 7.5, PANIC = 4.2, LITTER = 60, NEWS = 90, FALLS = 1.5;
+const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 220, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, LEANS = 0.1, STEERED = 0.35, TIGHT = 6, TRUCK = 1.35, LANES = 8, LIES = 1.36, PASS = 3.1, SHY = 2.2, SLAMS = 7.5, PANIC = 4.2, LITTER = 60, NEWS = 90, FALLS = 1.5;
 /** A place on a path. Hundreds are asked for in every frame, so `spot` fills the one it is given. */
 interface Spot { k: number; x: number; y: number; dx: number; dy: number; up: boolean; pace: number }
 /** Cars on duty, with their share among the kinds and their own paint. */
@@ -188,9 +189,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     }
   };
   const green = (k: number, dx: number, dy: number, t: number) => lamp(k, side(net.lights[k][3], dx, dy), t) === "green";
-  /** A driver needs a moment, and one in six is looking at something else. */
   const notices = (r: Ride): boolean => {
-    const e = (r.eyes ??= { since: clock, last: clock, slow: chance() < HEEDLESS ? Infinity : 0.45 + chance() * 0.6, honks: false }), was = clock - e.since > e.slow;
+    const e = (r.eyes ??= { since: clock, last: clock, slow: heeds(Boolean(r.team), chance(), chance()), honks: false }), was = clock - e.since > e.slow;
     if (clock - e.last > 3) e.since = clock;
     e.last = clock;
     const is = clock - e.since > e.slow;
@@ -345,7 +345,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       r.over = 0;
       return;
     }
-    const by = r.by as Partial<Ride> | null, stands = by?.nerve ? halts(by.nerve) : quiet() < NEWS;
+    const by = r.by as Partial<Ride> | null, stands = by?.nerve ? halts(by.nerve) : rounds(quiet() < NEWS, Boolean(r.team), Boolean(r.him));
     if (!stands || r.gap > 9 || r.wait < (by ? 0.8 : 3)) return;
     const leg = r.legs[0], w = ways[leg.key >> 1], forth = (leg.key & 1) === 1, lateral = lane(w, forth, leg.lane, false), need = r.gap + (by?.front ?? 1) - (by?.rear ?? -1) + long + 5, gate = r.gates[0];
     if (lateral - PASS < -(w.lanes[0] + w.lanes[1]) * w.wide / 2 + 1 || (gate && (gate.held || gate.a - r.s < need))) return;

@@ -6,7 +6,7 @@ import { outlines, type Side } from "../houses/outline";
 import type { Row } from "../houses/shape";
 import type { Sign } from "../signs";
 import type { Named } from "../streets";
-import { houseOf, on, type Plot, plotsOf, shopOf, type Stack, wallsOf } from "./stock";
+import { houseOf, inTown, on, trades, type Plot, plotsOf, shopOf, type Stack, wallsOf } from "./stock";
 import stock from "./stock.json";
 import { smoke } from "./smoke";
 import { type Kerbs, lines } from "./street";
@@ -28,12 +28,13 @@ const middle = ({ a, b }: Pick<Side, "a" | "b">) => { const l = Math.hypot(b[0] 
 export const aged = (block: Known, height: Height, near: Kerbs, names: readonly Named[]): Aged => {
   const { whole: W, feet: F, own, modern, i, j } = block, gone = new Set(modern.flatMap((m, k) => (m ? [k] : []))), stands = standing(W), x0 = i * CELL, y0 = j * CELL, homes: Home[] = [], signs: Sign[] = [];
   const walks = names.filter(([called, line]) => HOUSED.test(called) && beside(line, x0 + HALF, y0 + HALF) < CELL + FAR).map(([, line]) => line);
-  const shops = block.signs.map(([ax, ay, bx, by]) => [(ax + bx) / 2, (ay + by) / 2] as const), trade = (x: number, y: number): boolean => shops.some(([a, b]) => Math.hypot(a - x, b - y) < lots.near) || railed(x, y);
+  const shops = block.signs.map(([ax, ay, bx, by]) => [(ax + bx) / 2, (ay + by) / 2] as const), trade = (x: number, y: number): boolean => trades(x, y) && (shops.some(([a, b]) => Math.hypot(a - x, b - y) < lots.near) || railed(x, y));
   const owner = (x: number, y: number): number => { let best = -1, least = 1.5; for (let k = 0; k < W.length; k += 8) { const ex = W[k + 2] - W[k], ey = W[k + 3] - W[k + 1], t = Math.max(0, Math.min(1, ((x - W[k]) * ex + (y - W[k + 1]) * ey) / (ex * ex + ey * ey || 1))), d = Math.hypot(W[k] + ex * t - x, W[k + 1] + ey * t - y); if (d < least) { least = d; best = W[k + 7]; } } return best; };
   for (const s of block.signs) { const [ax, ay, bx, by, base, top] = s, x = (ax + bx) / 2, y = (ay + by) / 2; if (!gone.has(owner(x, y))) { const { name: called, sort } = shopOf(x * 1.7 + y); signs.push([ax, ay, bx, by, base, top, called, sort]); } }
   for (const k of gone) {
     const taken = (x: number, y: number): boolean => stands(x, y, k), street = (side: Side): boolean => { const { x, y, nx, ny } = middle(side); for (let d = 1.5; d < FAR; d += 3) { if (taken(x + nx * d, y + ny * d)) return false; if ((near(x + nx * d, y + ny * d)?.off ?? Infinity) < 1 || walks.some((line) => beside(line, x + nx * d, y + ny * d) < lots.walk)) return true; } return false; };
     for (const plot of plotsOf(outlines(W, F, k), { street, taken, trade, seed: (Math.abs(own[k] * 0.61803) % 1) * 97 })) {
+      if (!inTown(...plot.a) && (plot.use !== "back" || (plot.seed * 7.13) % 1 > stock.town.barns)) continue;
       const { row, top, stacks } = houseOf(plot), at = wallsOf(plot).map(([a]) => height(...a)), base = Math.min(...at.map((z) => z ?? Infinity));
       if (!Number.isFinite(base)) continue;
       homes.push({ ...plot, top, base, stacks, row });
