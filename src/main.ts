@@ -50,6 +50,7 @@ import { drives, kerbs, walks } from "./roads";
 import { report } from "./report";
 import { arrived } from "./shell/link.ts";
 import { moveOn } from "./shell/move";
+import { newer, touches, unseen } from "./shell/newer.ts";
 import { sweep } from "./shell/sweep";
 import { faultOf } from "./shell/faults";
 import { live } from "./shell/live";
@@ -181,14 +182,18 @@ input.on("season", () => world.set({ month: (world.get().month % 12) + 1 }));
 input.on("jump", walker.jump);
 clockwork();
 
+const touched = touches();
+for (const kind of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(kind, touched.touch, { capture: true, passive: true });
+addEventListener("pointermove", (e) => { if (e.movementX || e.movementY) touched.touch(); }, true);
 const mine = new Set([...document.querySelectorAll("script[src], link[href]")].map((e) => e.getAttribute("src") ?? e.getAttribute("href") ?? ""));
 if (!still) {
   const address = arrived(location.search);
   if (address !== null) { world.set({}); history.replaceState(null, "", location.pathname + address); }
   let line: EventSource | null = null;
   const listen = () => { line?.close(); line = new EventSource(aside("/news", location)); for (const name of ["fresh", "build"]) line.addEventListener(name, () => check()); };
-  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, reload: () => moveOn(tell.writing, (step) => { console.warn("update:", step); void live.send(faultOf(`update: ${step}`, buildOf(mine))); }), stillHere: () => { window.stop(); listen(); live.follow(); } });
-  const check = (): void => { if (!tell.writing()) void newest(); };
+  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, may: () => unseen({ hidden: document.hidden, quiet: touched.quiet(), playing: world.get().game !== "none" || walker.pose().ride !== null }), waits: newer.wait, asked: () => newer.get().asked, reload: () => moveOn(() => !newer.get().asked && tell.writing(), (step) => { console.warn("update:", step); void live.send(faultOf(`update: ${step}`, buildOf(mine))); }), stillHere: () => { window.stop(); listen(); live.follow(); } });
+  const check = (): void => { if (newer.get().asked || !tell.writing()) void newest(); };
+  newer.on(() => { if (newer.get().asked) check(); });
   listen();
   setInterval(check, 5000);
   for (const back of ["focus", "pageshow", "visibilitychange"]) addEventListener(back, check);
@@ -273,6 +278,7 @@ beat.start(renderer, (now) => {
   if (open) frost.step(snow, calm);
   pointer.glide(dt);
   walker.step(dt);
+  touched.felt([...input.down, ...input.stick("look").map((v) => v.toFixed(1))].join(), walker.speed() > 0.2);
   person.now?.(dt, !walker.indoors());
   log.part("move");
   point(dt);

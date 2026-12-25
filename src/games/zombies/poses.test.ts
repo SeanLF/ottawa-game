@@ -22,4 +22,5 @@ test("a body on the ground lies flat on its back", () => {
   const { pose, of } = undead(person(1.75)), { at } = pose("lie", 0);
   for (const bone of ["pelvis", "spine_05", "head", "foot_l", "foot_r", "hand_l"]) assert.ok(at[of(bone)].y < 0.32, `${bone} ${at[of(bone)].y.toFixed(2)}`);
   assert.ok(at[of("head")].z < at[of("pelvis")].z - 0.4);
+  assert.ok(at[of("calf_l")].x - at[of("calf_r")].x < 0.26 && at[of("calf_l")].y < 0.3, "legs together and down, for those in a skirt");
 });

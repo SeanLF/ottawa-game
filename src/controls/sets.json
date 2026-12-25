@@ -94,6 +94,11 @@
       { "action": "link", "is": "press", "says": "Copy a link", "keyboard": ["KeyL"], "gamepad": ["Gamepad_FaceButton_Bottom"] }
     ]
   },
+  "newer": {
+    "controls": [
+      { "action": "renew", "is": "press", "says": "New version", "keyboard": ["KeyU"], "gamepad": ["Gamepad_RightShoulder"] }
+    ]
+  },
   "zombies": {
     "controls": [
       { "action": "fire", "is": "hold", "says": "Fire", "keyboard": [], "gamepad": ["Gamepad_RightTriggerAxis"] },
