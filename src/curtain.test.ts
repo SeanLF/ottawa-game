@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cellsWithin, closed, LATEST, REHEARSAL, step, STEADY, withNeighbours } from "./curtain.ts";
+import { cellsWithin, closed, LAST, LATEST, REHEARSAL, step, STEADY, withNeighbours } from "./curtain.ts";
 
 const parts = (done: number) => [{ name: "streets", done, all: 4 }, { name: "people", done: 1, all: 1 }];
 test("the city stays covered while something near him is missing, and says what", () => {
@@ -23,6 +23,11 @@ test("a machine that never gets smooth, or a part that hangs, opens it all the s
   for (let now = 0; now < 60_000 && !opened; now += 50) { c = step(c, now, 50, parts(2)); if (c.phase === "open") opened = now; }
   assert.ok(opened > 0 && opened <= LATEST + 50, String(opened));
   assert.deepEqual(c.missing, ["streets 2/4"]);
+});
+test("while houses still arrive the city stays covered longer, but not for ever", () => {
+  const opens = (every: number): number => { let c = closed(0); for (let now = 0; now < 90_000; now += 50) { c = step(c, now, 50, [{ name: "houses", done: Math.floor(now / every), all: 1000 }]); if (c.phase === "open") return now; } return Infinity; };
+  assert.ok(opens(2000) > LATEST + 5000 && opens(2000) <= LAST + 50, String(opens(2000)));
+  assert.ok(opens(30_000) <= LATEST + 50, String(opens(30_000)));
 });
 test("the bar never goes back when more parts are found", () => {
   const c = step(closed(0), 100, 50, parts(4));

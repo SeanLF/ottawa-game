@@ -38,8 +38,8 @@ export const stage = () => {
 const shut = (scene: THREE.Scene) => { scene.traverse((o) => { if (o instanceof THREE.Mesh && ([o.material].flat().some((m: THREE.Material) => m instanceof THREE.ShadowMaterial) || ["trail", "dust"].includes(o.name))) o.layers.set(5); if (o instanceof THREE.Points || o instanceof THREE.Line) o.layers.set(5); }); };
 export const taken = (scene: THREE.Scene, eye: [number, number, number], high: number, tall: number, along = 0): void => {
   shut(scene);
-  const camera = new THREE.OrthographicCamera(-tall / 2, tall / 2, tall / 2, -tall / 2, 0.1, 40), way = new THREE.Vector3(...eye).normalize();
-  camera.position.copy(way.multiplyScalar(12)).add(new THREE.Vector3(along, high, 0));
+  const camera = new THREE.OrthographicCamera(-tall / 2, tall / 2, tall / 2, -tall / 2, 0.1, Math.max(40, tall * 3)), way = new THREE.Vector3(...eye).normalize();
+  camera.position.copy(way.multiplyScalar(Math.max(12, tall))).add(new THREE.Vector3(along, high, 0));
   camera.lookAt(along, high, 0);
   uni.uMe.value.copy(camera.position);
   renderer.render(scene, camera);
@@ -72,12 +72,12 @@ const thing = async (url: string, turn: number, eye: [number, number, number], h
 };
 /** What he swings, made in code and laid across the picture. */
 const blade = async (id: BladeId, turn: number, high: number, tall: number) => { const scene = stage(), mesh = new THREE.Mesh(shapes[id](), stuff()); mesh.rotation.set(0, Math.PI / 2, turn, "ZYX"); mesh.position.set(Math.sin(turn) * 0.45, -Math.cos(turn) * 0.45, 0); scene.add(mesh); taken(scene, [0.12, 0.2, 1], high, tall); };
-/** A weapon that is made in code, across the picture and as large as it goes. */
-const made = async (id: GunId | BladeId) => {
+/** A weapon that is made in code, across the picture and as large as it goes. From its side, unless `face` turns it: 0 shows it from ahead. */
+const made = async (id: GunId | BladeId, face = Math.PI / 2) => {
   const shape = isGun(id) ? guns[id] : shapes[id];
   if (!shape) throw new Error(`${id} comes from a file`);
   const scene = stage(), mesh = new THREE.Mesh(shape(), isGun(id) ? moving(steel(), { value: 0 }, { value: new THREE.Vector4() }, true) : stuff()), box = new THREE.Box3(), mid = new THREE.Vector3(), size = new THREE.Vector3();
-  mesh.rotation.set(0, Math.PI / 2, isGun(id) ? 0.52 : -0.79, "ZYX");
+  mesh.rotation.set(0, face, isGun(id) ? 0.52 : -0.79, "ZYX");
   scene.add(mesh);
   box.setFromObject(mesh, true).getCenter(mid);
   mesh.position.sub(mid);
@@ -102,5 +102,7 @@ const rack = async (names: string[]) => {
   }
   return told.join("\n");
 };
-Object.assign(window, { shoot: { ride, flyer, body, thing, blade, made, rack } });
+/** Whose clothes and machines the next pictures show. */
+const era = (style: ReturnType<typeof world.get>["style"]): void => { world.set({ style }); };
+Object.assign(window, { shoot: { era, ride, flyer, body, thing, blade, made, rack } });
 document.body.dataset.ready = "";

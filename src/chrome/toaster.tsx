@@ -19,7 +19,7 @@ const Pile = () => ToastPrimitive.useToastManager<News>().toasts.map((toast) => 
 ));
 /** What the city tells him, bottom left, over his hearts and his gun. */
 export const Toaster = () => {
-  const game = useView("game"), busy = [useView("finding"), useView("telling"), useView("sheet") !== "none", useView("map") === "large", useView("step") !== "", !useView("ready"), useView("wheel") !== null].some(Boolean), low = !!game && (game.hearts || game.counts.length > 0 || (game.keys?.length ?? 0) > 0);
+  const game = useView("game"), busy = [useView("finding"), useView("telling"), useView("sheet") !== "none", useView("map") === "large", useView("step") !== "", !useView("ready"), useView("wheel") !== null, !!game?.title].some(Boolean), low = !!game && (game.hearts || game.counts.length > 0 || (game.keys?.length ?? 0) > 0);
   useEffect(() => { hold(busy); }, [busy]);
   return (
     <ToastProvider toastManager={toasts} limit={MOST}>

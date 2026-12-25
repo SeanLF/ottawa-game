@@ -18,7 +18,7 @@ export const wearOf = (row: Row, cold: number, seed: number): Wear => {
 };
 const older = table.olden, once = older.people as Record<string, { cut?: string; cold?: string; hat: string | false; shawled?: boolean }>;
 /** What somebody wears in the 1890s: which model, and how it is painted. Nobody goes out without a hat and boots. */
-export const olden = (id: string, row: Row, cold: number): { model: "old-1" | "old-2"; cut: string } => { const own = once[id], winter = coated(row, cold); return { model: winter ? "old-2" : "old-1", cut: (winter ? own?.cold ?? "mantle" : own?.cut) ?? "bodice" }; };
+export const olden = (id: string, row: Row, cold: number): { model: "old-3" | "old-4"; cut: string } => { const own = once[id], winter = coated(row, cold); return { model: winter ? "old-4" : "old-3", cut: (winter ? own?.cold ?? "mantle" : own?.cut) ?? "bodice" }; };
 /** Coat or blouse, what is worn at the neck, trousers or skirt, and the pieces with the number of the hat's colour. */
 export const oldWear = (id: string, row: Row, cold: number, seed: number): Wear => {
   const own = once[id], hers = !own?.cut, winter = coated(row, cold), [from, to] = hers ? older.shawl : older.muffler, lower = one(hers ? older.gowns : older.lowers, toss(seed, 2)), matched = hers && toss(seed, 6) < older.matched, wraps = hers && !own?.shawled ? 0 : (cold - from) / (to - from);

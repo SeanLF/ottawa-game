@@ -13,7 +13,8 @@ import { type Person, type Plan, queue } from "../transit/queue";
 import { type Box, sight } from "../transit/sight";
 import { type Moment, spot, type Spot, type Trip } from "../transit/timetable";
 import { garage, packed, type Vehicle } from "../wheels";
-import { type Aboard, banks, offered, type Seat, SITS } from "../seats/places.ts";
+import { type Berth, placed } from "../seats/aboard.ts";
+import { type Aboard, banks, offered, type Seat } from "../seats/places.ts";
 import { world } from "../world";
 import { type Drawn, footed } from "./drawn.ts";
 import { guide, type Guided, leading, unled } from "./led.ts";
@@ -30,7 +31,7 @@ export type Coach = Box & { team?: Team };
 interface Tram extends Car { by: "electric" | "horse"; rule: Rule; nose: number; pair: Pair | null; trip: Trip | null; now: Moment; pace: Pace; gap: number; held: number; bold: number; load: number; full: number; roll: number; slot: number; paint: number; crew: number; boxes: Coach[]; rung: number; /** How it climbs, and -1 while its front end goes last: the people stay where they are when it goes back. */ rise: number; flip: 1 | -1; /** It has moved already in this frame. */ moved: boolean }
 /** How far beside the rails somebody is still in its way, and how far one hears that it means him. */
 const BODY = 1.6, HEARS = 1.9, NOWHERE: readonly Post[] = [];
-const NEAR = 60, SHADE = 170, HALF = 1, DOORS = 1.3, AGAIN = 0.61803, { floor, pitch, benches, motorman, places } = rules.electric.car, stall = rules.horse.car, MUZZLE = 1.25, REAR = 2.66, LEADS = 2.85, STANDS = 0.3, TURNS = 2.6, PLATFORM = 3.42;
+const NEAR = 60, SHADE = 170, HALF = 1, DOORS = 1.3, AGAIN = 0.61803, { floor, pitch, benches, motorman, places } = rules.electric.car, stall = rules.horse.car, MUZZLE = 1.25, REAR = 2.66, LEADS = 2.85, STANDS = 0.3, PLATFORM = 3.42;
 const HORSES = [stall.apart, -stall.apart].map((aside): Drawn => ({ horse: 0, pin: null, floor: 0, seat: 0, at: [], pace: 1, aside }));
 const part = (v: number): number => v - Math.floor(v);
 /** The trams of 1893. The electric ones are open cars in summer and closed ones with a stove in the snow; the horse trams are small closed cars behind two horses, and stand on runners in the snow. They follow the rails and a timetable, ring for whoever is in their way, and take up the people at their stops. */
@@ -186,13 +187,8 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
   /** His seat goes with the tram: `x` to the left and `z` ahead in the car as it first stood, `side` the way he looks from it, 0 for ahead. */
   const seatOn = (t: Tram, n: number, x: number, z: number, stepX: number, stepZ: number, deck: number, side: number, stands: boolean): Seat => {
     const [b] = t.boxes, seat: Seat = { x: 0, y: 0, z: 0, face: 0 }, on: Aboard = { goes: (dt) => { const now = soon(dt); if (on.gone || !t.trip || Math.abs(now - clock) > 5) { on.gone = true; return; } his = { t, n, seat, on }; if (t.moved || goes(t, now, dt)) { t.moved = true; puts(dt); } }, gone: false, says: "Ride along", stands, step: { x: 0, y: 0 }, mid: { x: 0, y: 0 }, side: -1, floor: 0, road: 0, dx: 1, dy: 0, v: 0 };
-    const puts = (dt: number): void => {
-      const { flip } = t, { dx, dy } = b, a = z * flip, l = x * flip, sa = stepZ * flip, sl = stepX * flip, way = Math.atan2(dy, dx) + (side * flip * Math.PI) / 2, turn = Math.atan2(Math.sin(way - seat.face), Math.cos(way - seat.face));
-      seat.x = b.x + dx * a - dy * l; seat.y = b.y + dy * a + dx * l; seat.face += Math.abs(turn) < TURNS * dt ? turn : Math.sign(turn) * TURNS * dt;
-      on.mid.x = b.x + dx * sa; on.mid.y = b.y + dy * sa; on.step.x = on.mid.x - dy * sl; on.step.y = on.mid.y + dx * sl;
-      on.road = b.z + t.rise * sa; on.floor = b.z + 0.02 + t.rise * a + deck; seat.z = on.floor + (stands ? 0 : SITS);
-      on.dx = dx; on.dy = dy; on.v = b.v;
-    };
+    const berth: Berth = { x: 0, z: 0, stepX: 0, stepZ: 0, floor: deck + 0.02, road: 0, turn: 0 };
+    const puts = (dt: number): void => { const { flip } = t; berth.x = x * flip; berth.z = z * flip; berth.stepX = stepX * flip; berth.stepZ = stepZ * flip; berth.turn = side * flip; placed(seat, on, { ...b, rise: t.rise }, berth, dt); };
     puts(Infinity);
     return seat;
   };

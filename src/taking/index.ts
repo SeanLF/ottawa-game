@@ -21,6 +21,7 @@ import { struck } from "./struck.ts";
 import { skid } from "../rides/skid";
 import type { Small } from "../rounds";
 import type { Parked, Ride } from "../traffic";
+import { jet, jets } from "../planes/jet";
 import { offered } from "../seats/places.ts";
 import { world } from "../world";
 import { armed } from "./armed.ts";
@@ -50,7 +51,7 @@ export const taking = (site: Site) => {
   const engine = hum();
   let tyres: ReturnType<typeof skid> | null = null, smoke: ReturnType<typeof plume> | null = null, rode = site.pose().ride;
   const posts = guards(site, (p) => gun?.fallen(p) ?? false);
-  const law = wanted(site, sound, () => { const own = taken.now; gun?.calm(); if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; }, (p) => gun?.fallen(p) ?? false, posts);
+  const law = wanted(site, sound, () => { const own = taken.now; gun?.calm(); if (jet.now) { const thing = jets.says(); jets.drops(site.free); return thing; } if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; }, (p) => gun?.fallen(p) ?? false, posts);
   const roams = (): boolean => world.get().game === "none";
   const minded = (): boolean => { const { mounties, game } = world.get(); return mounties && game === "none"; };
   const did = (...deed: Parameters<typeof law.did>): void => { if (minded() && !(learning.on && ACCIDENTS.has(deed[0]))) law.did(...deed); };
@@ -104,7 +105,16 @@ export const taking = (site: Site) => {
     worn.now = 0;
   };
   const driver = (crowd: Folk): string => { const all = crowd.people.filter((p) => !crowd.child(p) && !crowd.spared(p) && !law.is(p)); return all.length ? crowd.nameOf(all[Math.floor(Math.random() * all.length)]).replace(/-.*$/, "") : "Male_Adult_01"; };
+  /** The airliners at the airport, on foot only. */
+  const boards = (): boolean => {
+    const got = jet.now || (!near && !last.ride) ? jets.use(site.free) : null;
+    if (!got) return false;
+    if (got === "took") { did("jet", true); happen("took", "jet"); }
+    if (jet.now) { gun?.away(); site.turn(jet.run.face); }
+    return true;
+  };
   const take = (): boolean => {
+    if (boards()) return true;
     const street = site.street(), crowd = site.crowd(), prize = near;
     if (!prize || !street || !crowd) return false;
     const mount = mountOf(prize), from = { x: me.x, y: me.y }, bare = empty(prize), own = me.dream > 0 || bare || !!prize.loose || (!!prize.stands && left.includes(prize.stands));
@@ -217,7 +227,7 @@ export const taking = (site: Site) => {
   const runsOver = (pose: ReturnType<typeof site.pose>): void => {
     const ride = pose.ride as Vehicle | null, street = site.street();
     for (const r of street?.rides ?? []) if (r.eyes?.honks) { r.eyes.honks = false; if (r.fleet !== "bikes" && Math.hypot(r.x - me.x, r.y - me.y) < HORNS) sound.horn(heard(r)); }
-    if (offered.carried || (ride && rows[ride].found)) return;
+    if (offered.carried || jet.now || (ride && rows[ride].found)) return;
     const him = { x: me.x, y: me.y, vx: Math.cos(pose.face) * pose.speed, vy: Math.sin(pose.face) * pose.speed };
     for (const b of site.rolling()) {
       if (b.v < ram.struck.least || Math.abs(b.x - me.x) + Math.abs(b.y - me.y) > 30 || Math.abs(b.z - pose.z) > STOREY) continue;
@@ -296,13 +306,15 @@ export const taking = (site: Site) => {
       if (out) { stock(); posts.step(did); if (past()) clops(site.rolling(), beat); }
       if (pose.ride === "carriage" && !past()) { wagon = null; taken.now = null; worn.now = 0; world.set({ ride: "walk" }); }
       if (wagon) { wagon.v = Math.abs(pose.ahead); hoofs[0] = wagon; clops(hoofs, beat); }
-      if (minded()) law.step(dt, { here: here !== null, speed: pose.speed, riding: pose.ride !== null, inside: own !== null && rows[own.ride].engine !== undefined, robbed: [...robbed.keys()] }); else law.drop(dt);
+      if (minded()) law.step(dt, { here: here !== null, speed: pose.speed, riding: pose.ride !== null, inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined), robbed: [...robbed.keys()] }); else law.drop(dt);
       const { game } = world.get(), ready = out && input.layers.every((l) => ROOMS.has(l));
       gun?.rest(game !== "none");
       if (game === "none") { gun?.step(dt, ready && here !== null && (pose.ride === null || rows[pose.ride as Vehicle].arms === true) && !law.held()); shows(); } else told = "";
       const was = near, eye = { x: me.x, y: me.y, look: me.look }, riders = law.riders(), known = (all: Prize[]): Prize[] => all.map((p) => (was && same(was, p) ? Object.assign(was, { x: p.x, y: p.y }) : p));
-      near = ready && here && !pose.sits && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
+      near = ready && here && !jet.now && !pose.sits && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
       taken.near = near ? mountOf(near) : riders.length || crowd?.herd.length ? { ride: "horse", model: "horse", paint: "" } : null;
+      const plane = ready && here && !near && !pose.ride && !pose.sits && !law.held() ? jets.hint() : null;
+      if (plane) { if (uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: plane, action: by() }, SHOW); } return; }
       if (!near) { if (was) hush(); said = 0; return; }
       if (near !== was || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: hint(near, pose.ride !== null), action: by() }, SHOW); }
     },

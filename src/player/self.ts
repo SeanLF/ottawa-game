@@ -10,6 +10,7 @@ import { gait, type Name, pace } from "./gait.ts";
 import { rows, type Vehicle } from "./move.ts";
 import { me as body } from "../core";
 import { hold } from "./hold";
+import { jet } from "../planes/jet";
 import { type Jumper, jumper, type Jumps } from "./jumper.ts";
 import { type Mount, nameOf, taken } from "./taken.ts";
 import type { Player } from "./player";
@@ -48,6 +49,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     if (soon > 0 && outside && (soon -= dt) <= 0) flew("arms");
     around(dt, p);
     if (offered.now) seated();
+    if (jet.near.length) flew("jet");
     if (taken.near) fetched(taken.near.ride, taken.near);
     const arms = seen && p.ride && rows[p.ride].arms && !p.down ? hold.now : null;
     if (p.ride && hold.now) { hold.now.figure.whole.visible = false; hold.now.carry(0); }

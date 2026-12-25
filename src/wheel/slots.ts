@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { register } from "../games/register.ts";
 import flyers from "../fly/flyers.json" with { type: "json" };
-import { GUNS } from "../games/zombies/guns.ts";
+import { GUNS, isGun } from "../games/zombies/guns.ts";
 import { type ArmId, BLADES, isArm } from "../melee/blades.ts";
 import rides from "../player/rides.json" with { type: "json" };
 import { shape, type State } from "../state.ts";
@@ -18,12 +18,14 @@ const { pages: raw, quick } = wheel.parse(table);
 export const pages = raw.map(({ says, slots }) => ({ says, slots: slots.map((s): Slot => ({ ...s, says: s.says ?? names[s.id] ?? s.id })) }));
 export const all = new Map(pages.flatMap(({ slots }) => slots.map((s) => [s.id, s] as const)));
 export const standard: readonly string[] = quick;
+/** Solarpunk has no guns, but while the zombies are loose somebody has found those of today. */
+const found = ({ hand, not }: Pick<Slot, "hand" | "not">, style: State["style"], game: State["game"]): boolean => style === "solarpunk" && game === "zombies" && hand !== undefined && isGun(hand) && !not?.includes("today");
 /** Does a city have this? What nobody had built in the 1890s stands in the table of the rides. */
-export const known = (s: Pick<Slot, "not" | "set">, style: State["style"]): boolean => !s.not?.includes(style) && !(style === "old" && s.set?.ride && "later" in rides[s.set.ride]);
+export const known = (s: Pick<Slot, "not" | "set" | "hand">, style: State["style"], game: State["game"] = "none"): boolean => (!s.not?.includes(style) || found(s, style, game)) && !(style === "old" && s.set?.ride && "later" in rides[s.set.ride]);
 /** The slot itself where he can have it, else the one that stands in for it there, else what it stands in for itself. */
 export const standIn = (s: Slot, has: (s: Slot) => boolean): Slot | null => { if (has(s)) return s; const other = [...all.values()].find((o) => o.instead === s.id && has(o)), own = s.instead ? all.get(s.instead) : undefined; return other ?? (own ? standIn(own, has) : null); };
-/** The weapon of this city that comes nearest to one from anywhere. */
-export const armOf = (id: ArmId, style: State["style"]): ArmId => { const s = all.get(id), hand = s && standIn(s, (o) => known(o, style))?.hand; return hand && isArm(hand) ? hand : id; };
+/** The weapon of this city that comes nearest to one from anywhere. What nothing stands in for becomes the first of its sort there. */
+export const armOf = (id: ArmId, style: State["style"], game: State["game"] = "none"): ArmId => { const has = (o: Slot): boolean => known(o, style, game), hand = [id, isGun(id) ? "pistol" : "bat"].map((one) => all.get(one)).map((s) => s && standIn(s, has)?.hand).find((h) => h !== undefined); return hand && isArm(hand) ? hand : id; };
 
 /** Eight numbers of his own; one that names nothing any more falls back to the standard. */
 export const quicks = (saved: unknown): string[] => { const own = z.array(z.string()).safeParse(saved).data ?? []; return standard.map((id, n) => (all.has(own[n]) ? own[n] : id)); };

@@ -2,16 +2,22 @@
   "pages": [
     { "says": "Weapons", "slots": [
       { "id": "hands", "about": "Nothing in them. The city likes you best this way.", "says": "Empty hands", "symbol": "hand.raised.fill", "hand": "empty", "told": { "old": "Nothing in them. A gentleman keeps them in his pockets." } },
-      { "id": "pistol", "about": "Light and quick, good for one careful shot at a time.", "says": "Pistol", "symbol": "scope", "hand": "pistol", "not": ["old"] },
+      { "id": "pistol", "about": "Light and quick, good for one careful shot at a time.", "says": "Pistol", "symbol": "scope", "hand": "pistol", "not": ["old", "solarpunk", "cyberpunk"] },
+      { "id": "edge", "about": "One line of light, in the colour of the street you stand in.", "says": "Edge pistol", "symbol": "scope", "hand": "edge", "not": ["today", "old", "solarpunk"], "instead": "pistol" },
+      { "id": "sling", "about": "A stone, a branch and a bit of rubber. They sit down and think about it.", "says": "Slingshot", "symbol": "scope", "hand": "sling", "not": ["today", "old", "cyberpunk"], "instead": "pistol" },
       { "id": "revolver", "about": "Six rounds, loaded one by one. It fires before it is full.", "says": "Revolver", "symbol": "scope", "hand": "revolver", "not": ["today", "solarpunk", "cyberpunk"], "instead": "pistol" },
-      { "id": "sawn", "about": "Two shells. Very loud, very short range.", "says": "Sawed-off", "symbol": "scope", "hand": "sawn" },
-      { "id": "shotgun", "about": "Pumped by hand. Opens up across a street.", "says": "Shotgun", "symbol": "scope", "hand": "shotgun" },
-      { "id": "fast", "about": "Thirty-two rounds in under three seconds.", "says": "Submachine gun", "symbol": "scope", "hand": "fast", "not": ["old"] },
+      { "id": "sawn", "about": "Two shells. Very loud, very short range.", "says": "Sawed-off", "symbol": "scope", "hand": "sawn", "not": ["solarpunk"] },
+      { "id": "shotgun", "about": "Pumped by hand. Opens up across a street.", "says": "Shotgun", "symbol": "scope", "hand": "shotgun", "not": ["solarpunk"] },
+      { "id": "seeder", "about": "A tin of seeds and a lot of air. Flowers stand there for a minute.", "says": "Seed thrower", "symbol": "camera.macro", "hand": "seeder", "not": ["today", "old", "cyberpunk"], "instead": "shotgun" },
+      { "id": "fast", "about": "Thirty-two rounds in under three seconds.", "says": "Submachine gun", "symbol": "scope", "hand": "fast", "not": ["old", "solarpunk", "cyberpunk"] },
+      { "id": "pulse", "about": "Thirty-two rounds. Everybody sees you coming.", "says": "Edge submachine gun", "symbol": "scope", "hand": "pulse", "not": ["today", "old", "solarpunk"], "instead": "fast" },
       { "id": "lever", "about": "Ten rounds and a lever. Quick for its day, loaded one by one.", "says": "Lever rifle", "symbol": "scope", "hand": "lever", "not": ["today", "solarpunk", "cyberpunk"], "instead": "fast" },
-      { "id": "rifle", "about": "One careful shot through a scope, then a slow bolt.", "says": "Hunting rifle", "symbol": "scope", "hand": "rifle" },
-      { "id": "bat", "about": "Wood. Swings wide and sends people flying.", "says": "Baseball bat", "symbol": "figure.baseball", "hand": "bat", "told": { "old": "Wood, like everything else in this town." } },
+      { "id": "rifle", "about": "One careful shot through a scope, then a slow bolt.", "says": "Hunting rifle", "symbol": "scope", "hand": "rifle", "not": ["solarpunk"] },
+      { "id": "bat", "about": "Wood. Swings wide and sends people flying.", "says": "Baseball bat", "symbol": "figure.baseball", "hand": "bat", "not": ["solarpunk"], "told": { "old": "Wood, like everything else in this town." } },
+      { "id": "spade", "about": "For planting trees. Flat side first, please.", "says": "Spade", "symbol": "leaf.fill", "hand": "spade", "not": ["today", "old", "cyberpunk"], "instead": "bat" },
       { "id": "axe", "about": "Made for white pine. Slow, heavy, and it settles things.", "says": "Felling axe", "symbol": "tree.fill", "hand": "axe", "not": ["today", "solarpunk", "cyberpunk"] },
-      { "id": "sword", "about": "One hand, long reach, and no reason at all to carry it downtown.", "says": "Sword", "symbol": "figure.fencing", "hand": "sword", "not": ["old"] },
+      { "id": "sword", "about": "One hand, long reach, and no reason at all to carry it downtown.", "says": "Sword", "symbol": "figure.fencing", "hand": "sword", "not": ["old", "cyberpunk"] },
+      { "id": "glow", "about": "Reads like a sign and cuts like a sword.", "says": "Edge blade", "symbol": "figure.fencing", "hand": "glow", "not": ["today", "old", "solarpunk"], "instead": "sword" },
       { "id": "pike", "about": "Moves logs on the river, and keeps four people at a distance.", "says": "Pike pole", "symbol": "water.waves", "hand": "pike", "not": ["today", "solarpunk", "cyberpunk"], "instead": "sword" }
     ] },
     { "says": "Rides", "slots": [
@@ -24,16 +30,17 @@
       { "id": "monowheel", "about": "One wheel and no excuse. Turns tighter than anything.", "symbol": "circle.inset.filled", "set": { "ride": "monowheel" } },
       { "id": "motorcycle", "about": "The fastest thing here without doors.", "symbol": "motorcycle.fill", "set": { "ride": "motorcycle" }, "not": ["solarpunk"] },
       { "id": "horse", "about": "Walks, trots, gallops. Needs no charging.", "symbol": "figure.equestrian.sports", "set": { "ride": "horse" }, "told": { "old": "One horsepower. Runs on oats.", "cyberpunk": "A real one. Everybody will ask." } },
-      { "id": "skates", "about": "For the canal and the rinks. On dry pavement they have wheels.", "symbol": "figure.ice.skating", "set": { "ride": "skates" } },
-      { "id": "dogsled", "about": "A team of dogs, and brakes in name only.", "symbol": "dog.fill", "set": { "ride": "dogsled" } },
-      { "id": "skis", "about": "Cross-country. Quiet, steady, all winter.", "symbol": "figure.skiing.crosscountry", "set": { "ride": "skis" } },
+      { "id": "skates", "about": "For the canal and the rinks. On dry pavement they have wheels.", "symbol": "figure.ice.skating", "set": { "ride": "skates" }, "told": { "old": "Blades on boots. On dry ground they have wheels, the latest craze." } },
+      { "id": "dogsled", "about": "A team of dogs, and brakes in name only.", "symbol": "dog.fill", "set": { "ride": "dogsled" }, "told": { "old": "Six dogs and a stack of blankets. The mail comes this way too." } },
+      { "id": "skis", "about": "Cross-country. Quiet, steady, all winter.", "symbol": "figure.skiing.crosscountry", "set": { "ride": "skis" }, "told": { "old": "Two planks from Norway. People will stop and point." } },
       { "id": "snowmobile", "about": "The loudest way across fresh snow.", "symbol": "snowflake", "set": { "ride": "snowmobile" }, "not": ["solarpunk"] }
     ] },
     { "says": "Sky", "slots": [
       { "id": "arms", "about": "No machine. Arms out, and up.", "symbol": "figure.arms.open", "set": { "fly": "arms" }, "told": { "old": "No machine. Nobody will believe you for another ten years." } },
       { "id": "broom", "about": "Nimble, and a little nervous.", "symbol": "wind", "set": { "fly": "broom" }, "told": { "old": "Nimble, and useful on the porch afterwards." } },
       { "id": "drone", "about": "Hovers, slides sideways and never tips over.", "symbol": "drone.fill", "set": { "fly": "drone" }, "not": ["old"] },
-      { "id": "plane", "about": "Quick in a line. Needs room to turn and cannot stop.", "symbol": "airplane", "set": { "fly": "plane" }, "not": ["old"] }
+      { "id": "plane", "about": "Quick in a line. Needs room to turn and cannot stop.", "symbol": "airplane", "set": { "fly": "plane" }, "not": ["old"] },
+      { "id": "jet", "about": "Somebody else's airliner. It wants a long run and a gentle landing.", "symbol": "airplane", "set": { "fly": "jet" }, "not": ["old", "solarpunk"] }
     ] },
     { "says": "Games", "slots": [
       { "id": "none", "about": "Just the city.", "says": "No game", "symbol": "slash.circle", "set": { "game": "none" } },

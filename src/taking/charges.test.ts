@@ -33,3 +33,8 @@ test("who only bent a car hears no remark, who shot somebody hears one under the
   assert.ok(rows("shot").at(-1)?.aside);
   assert.ok(rows("shot", "memorial").every((r) => !r.aside));
 });
+test("saying sorry takes a little off, once, and never makes money", () => {
+  const last = (sorry: boolean, ...all: Parameters<typeof did>) => bill(did(...all), gives, again, insurance, sorry).filter((r) => !r.aside).at(-1)?.value;
+  assert.notEqual(last(true, "ride"), last(false, "ride"));
+  assert.equal(last(true, "crash"), "$0");
+});

@@ -5,12 +5,15 @@ import { happen, onHappen } from "../happens.ts";
 import type { Order, Person } from "../folk";
 import type { Board } from "../games/board";
 import { patience } from "./chase.ts";
-import { dims, type End, ended, hint, outlook, release, says, titled } from "./end.ts";
+import { type Answer, asks, dims, type End, ended, hint, outlook, release, says, titled } from "./end.ts";
+import { input } from "../controls.ts";
+import { lineOf, type Moment } from "./lines.ts";
+import { see } from "../chrome/view";
 import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
 import { said } from "../chrome/said.ts";
 import { again, comes, gives, insurance, rules } from "./law.ts";
 import { bill, BLANK, charged, due, type Sheet } from "./charges.ts";
-import { keeps } from "./custody.ts";
+import { custody, keeps } from "./custody.ts";
 import type { officers } from "./officers.ts";
 import { rumble } from "../player/feel";
 import type { Part } from "../games/zombies/gun.ts";
@@ -20,7 +23,7 @@ import type { whistle } from "./whistle.ts";
 import { world } from "../world";
 
 /** On Parliament Hill, by the East Block, where the Mounties had their desk. */
-const STATION = { x: -135, y: 420, face: 2.78 }, NIGHT = { arrest: 7, doctor: 3 };
+const STATION = { x: -135, y: 420, face: 2.78 }, WAKES = 7, DOCTOR = 3;
 const FRESH = 7, FAR = 140, SETTLED = 0.6;
 /** The maple leaves he has, and the Mounties who come for them. They are loaded with the first leaf. */
 export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: () => string, fallen: (p: Person) => boolean, posts: { serves: (p: Person) => boolean; watched: () => { seen: boolean; more: number } }) => {
@@ -34,13 +37,23 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
   };
   /** Down he goes, forwards under a Mountie's hand or backwards from a blow, and stays there until he is brought away. */
   const lies = (way: 1 | -1): void => { const { face } = site.pose(); site.throws(Math.cos(face) * way * 1.6, Math.sin(face) * way * 1.6, 0.6, Infinity); };
-  const freed = (hurt: boolean): void => {
+  let answer: Answer | null = null, words = "", led = false;
+  /** While it is dark he is brought to the station, so in the morning he only opens his eyes. */
+  const there = (): boolean => Math.hypot(me.x - STATION.x, me.y - STATION.y) < 4;
+  for (const one of ["sorry", "jail"] as const) input.on(one, () => { answer = one; });
+  const tells = (what: Moment): string => lineOf(what, world.get().style, sheet.has("memorial"), Math.random());
+  /** He goes where his answer brings him: on from here, out of the station in the morning, or away from the doctor. */
+  const freed = (chose: Answer): void => {
     site.rises();
     const { now, hour } = world.get();
-    if (!now) world.set({ hour: (hour + (hurt ? NIGHT.doctor : NIGHT.arrest)) % 24 });
+    if (!now && chose !== "sorry") world.set({ hour: chose === "jail" ? WAKES : (hour + DOCTOR) % 24 });
     sheet = BLANK;
     owes = [];
-    if (!hurt) { law = CLEAN; life = WHOLE; chase?.leave(); site.brings(STATION.x, STATION.y); site.turn(STATION.face); return; }
+    if (chose !== "up") {
+      law = CLEAN; life = WHOLE; chase?.leave();
+      if (chose === "jail") { custody.until = -1; if (!there()) site.brings(STATION.x, STATION.y); site.turn(STATION.face); }
+      return;
+    }
     const to = release(grown(), me, FAR, (p) => outlook(p, site.free));
     law = CLEAN;
     life = WHOLE;
@@ -72,6 +85,8 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       chase?.step(dt, 0, true, 0);
       if (!board && !law.leaves && !end) return;
       law = CLEAN;
+      if (end?.kind === "caught") site.rises();
+      input.layer("verdict", false);
       end = null;
       known = top = 0;
       lights.ring = 0;
@@ -101,23 +116,32 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       }
       if (law.leaves) top = Math.max(top, law.leaves);
       known = law.leaves;
-      end = ended(end, { t, held, grips: patience(speed, rules, riding), fell: before > 0 && law.leaves === 0 });
-      const doctor = end?.kind === "free" && end.hurt === true;
-      if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; caught(); lies(-1); happen("down"); }
+      end = ended(end, { t, held, grips: patience(speed, rules, riding), fell: before > 0 && law.leaves === 0, answer });
+      const goes = end?.kind === "free" ? end.chose : null;
+      answer = null;
+      if (end?.kind !== "caught" || !end.chose) led = false;
+      else if (end.chose === "jail" && !led && dims(end, t - 0.35)) { led = true; site.brings(STATION.x, STATION.y); }
+      if (end?.kind === "caught" && end.chose && end.at === t) {
+        words = tells(end.chose);
+        if (!end.hurt) { owes = bill(sheet, gives, again, insurance, end.chose === "sorry"); if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", ")); }
+      }
+      if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; words = tells("down"); caught(); lies(-1); happen("down"); }
       if (end?.kind === "lost" && was !== "lost") { if (!sheet.has("memorial")) happen("lost", "", top); sheet = BLANK; }
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
         if (!sheet.has("memorial")) happen("caught", "", top);
         end = { kind: "caught", since: t, ride: caught() };
+        words = [tells("arrest"), end.ride && `The ${end.ride} goes back.`].filter(Boolean).join(" ");
         owes = bill(sheet, gives, again, insurance);
-        if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", "));
         if (!sheet.has("memorial")) happen("fined", "", Math.max(1, due(sheet, gives, again)));
         keeps(top, t);
         lies(1);
       }
       if (!law.leaves) top = 0;
-      if (end?.kind === "free" && was === "caught") freed(doctor);
+      if (goes && was === "caught") freed(goes);
+      const open = see("sheet") === "none" && see("map") !== "large", buttons = open && !(end?.kind === "caught" && end.chose === "jail" && !there()) ? asks(end, t) : [];
+      input.layer("verdict", buttons.length > 0);
       lights.ring = hidden && law.leaves && t - law.hidden > SETTLED ? ahead(law, t, rules) : 0;
-      board = { ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, limits) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught", line: says(end), title: titled(end), ...(end?.kind === "caught" && !end.hurt && { owes }), again: false, dims: dims(end, t) };
+      board = { ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, limits) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught", line: says(end), title: titled(end), ...(end?.kind === "caught" && { words, asks: buttons, ...(!end.hurt && end.chose !== "jail" && { owes }) }), again: false, dims: dims(end, t) };
     },
     held: (): boolean => end?.kind === "caught",
     order: (p: Person): Order | null => chase?.order(p) ?? null,

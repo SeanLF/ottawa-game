@@ -3,13 +3,14 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { uni } from "../../core";
 import type { Hold } from "../../player/hold";
-import { type GunId, guns, rolled, slid } from "./guns.ts";
+import { type GunId, guns, rolled, slid, sprung } from "./guns.ts";
+import { EDGED, SHINES } from "../../melee/edge.ts";
 import { made, metal as steel } from "./made.ts";
 import { recorded } from "./bearer";
 
 /** How he holds it: `kick` is 1 at the top of a kick and falls a little below 0 on its way back, `twist` the same to the side. */
 export interface Look { aim: number; /** Seconds since the last shot. */ since: number; kick: number; twist?: number; /** 1 when he runs with the weapon down. */ low?: number; /** He rides, and has one hand for it. */ one?: boolean; step: number; go: number }
-const OUT = new THREE.Vector3(-0.85, 0.75, -0.3).normalize(), FLASH = 0.055, /** While he loads it he holds it up before his eyes. */ LIFTS = { short: 0.14, long: 0.3 }, DAY = new THREE.Color(1, 1, 1), NIGHT = new THREE.Color(0.34, 0.5, 0.78);
+const OUT = new THREE.Vector3(-0.85, 0.75, -0.3).normalize(), FLASH = 0.055, /** While he loads it he holds it up before his eyes. */ LIFTS = { short: 0.14, long: 0.3 }, /** Until he aims the pouch is drawn only so much less. */ SLACK = 0.45, PUMPED: ReadonlySet<GunId> = new Set(["shotgun", "seeder"]), DAY = new THREE.Color(1, 1, 1), NIGHT = new THREE.Color(0.34, 0.5, 0.78);
 /** The parts that move at a shot are marked in the model, see made.ts, so one mesh is enough. A gun from the pack has only one that slides, and one material for all of it. */
 export const moving = (m: THREE.MeshStandardMaterial, back: THREE.IUniform<number>, swing: THREE.IUniform<THREE.Vector4>, own: boolean): THREE.MeshStandardMaterial => Object.assign(m, { customProgramCacheKey: () => (own ? "slides made" : "slides"), onBeforeCompile: (s: THREE.WebGLProgramParametersWithUniforms) => {
   Object.assign(s.uniforms, { uBack: back, uSwing: swing });
@@ -18,8 +19,8 @@ uniform float uBack; uniform vec4 uSwing; varying float vSteel;
 vec3 swung(vec3 p, float turn, float roll) { float c = cos(turn), s = sin(turn), d = cos(roll), e = sin(roll); p = vec3(p.x, p.y * c + p.z * s, p.z * c - p.y * s); return vec3(p.x * d - p.y * e, p.x * e + p.y * d, p.z); }`)
     .replace("#include <beginnormal_vertex>", "float pins = step(1.5, uv.y) * step(uv.y, 2.5), rolls = step(2.5, uv.y); vec3 objectNormal = swung(normal, uSwing.x * pins, uSwing.y * rolls);")
     .replace("#include <begin_vertex>", "vec3 hub = vec3(0.0, uSwing.w * pins, uSwing.z * pins) + vec3(0.0, uSwing.w * rolls, 0.0), transformed = swung(position - hub, uSwing.x * pins, uSwing.y * rolls) + hub; transformed.z -= step(0.5, uv.y) * step(uv.y, 1.5) * uBack; vSteel = uv.x;");
-  s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vSteel;");
-  if (own) s.fragmentShader = s.fragmentShader.replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, 0.34, vSteel);").replace("#include <metalnessmap_fragment>", "float metalnessFactor = 0.7 * vSteel;");
+  s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying float vSteel;${own ? EDGED : ""}`);
+  if (own) s.fragmentShader = s.fragmentShader.replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, 0.34, min(vSteel, 1.0));").replace("#include <metalnessmap_fragment>", "float metalnessFactor = 0.7 * min(vSteel, 1.0);").replace("#include <emissivemap_fragment>", SHINES);
 } });
 export const weapon = async (scene: THREE.Scene, id: GunId) => {
   const row = guns[id], HIP = new THREE.Vector3(...row.hip), SIGHT = new THREE.Vector3(...row.sight), MUZZLE = new THREE.Vector3(...row.muzzle), PORT = new THREE.Vector3(...row.port), back = { value: 0 }, swing = { value: new THREE.Vector4(0, 0, row.turns?.pin[0] ?? 0, row.drum ?? row.turns?.pin[1] ?? 0) }, works = row.slides ?? row.turns ?? null, shape = made[id];
@@ -35,7 +36,11 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
     back.value = slid(row.slides, since);
     swing.value.x = slid(row.turns, since) * Math.PI / 180;
     swing.value.y = rolled(row, since);
-    who.pumps(id === "shotgun" ? back.value : 0);
+    if (row.draws) {
+      const { far, high } = row.draws, half = far * SLACK * (1 - aim), gone = sprung(row.draws, since), ahead = (v: number): number => Math.max(half + (far - half) * v / far, far * who.loading());
+      back.value = -ahead(gone.pouch);
+      who.pumps(far - ahead(gone.hand), high);
+    } else who.pumps(PUMPED.has(id) ? back.value : 0);
     if (!on) return;
     skin.color.copy(DAY).lerp(NIGHT, uni.uNight.value);
     const shows = who.loading(), sway = go * (1 - aim * 0.85), jolt = kick * 0.7;

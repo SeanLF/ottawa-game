@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SphereGeometry, Vector2, Vector3 } from "three";
-import { caster, closest, cloth, evened, hull, outline, patches, PIECE, skirt, slimmed } from "./tailor.ts";
+import { band, caster, closest, cloth, evened, hull, mixed, outline, patches, PIECE, skirt, slimmed } from "./tailor.ts";
 
 test("a ray from inside finds the skin, and nothing beyond its reach", () => {
   const ball = new SphereGeometry(0.2, 24, 16), cast = caster(new Float32Array(ball.attributes.position.array), Array.from(ball.index?.array ?? []));
@@ -40,3 +40,14 @@ test("a sheet of cloth is made of whole triangles of one piece", () => {
   assert.ok(c.piece.every((p) => p === PIECE.scarf));
 });
 test("patches that share no corner are told apart", () => { assert.deepEqual(patches([0, 1, 2, 2, 1, 3, 4, 5, 6], 7).map((p) => p.length).sort(), [3, 4]); });
+test("under a long coat the legs are thin above its hem and full again where they meet", () => {
+  const top = new Vector3(0.09, 0.9, 0), knee = new Vector3(0.09, 0.5, 0), wide = (y: number, fork?: number): number => slimmed(new Vector3(0.17, y, 0), 0.46, [top, knee], fork).x - 0.09;
+  assert.ok(wide(0.54, 0.78) < 0.03 && wide(0.78, 0.78) > 0.06);
+  assert.ok(Math.abs(wide(0.4, 0.78) - 0.08) < 1e-9);
+});
+test("cloth between two pieces moves with both, and a band holds all points that it goes round", () => {
+  assert.deepEqual(mixed([[0, 1]], [[1, 1]], 0.25), [[0, 0.75], [1, 0.25]]);
+  assert.ok(mixed([[0, 0.5], [1, 0.5]], [[2, 0.6], [3, 0.4]], 0.5).length === 3);
+  const round = band([new Vector2(1, 0), new Vector2(0, 2), new Vector2(-1, 0), new Vector2(0, -2)], 4);
+  assert.ok(round && Math.abs(round[0] - 1) < 1e-9 && Math.abs(round[1] - 2) < 1e-9);
+});

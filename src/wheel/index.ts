@@ -6,6 +6,7 @@ import { uni } from "../core";
 import { waits } from "../taking/custody.ts";
 import { sky } from "../fly/sky.ts";
 import { tempo } from "../games/tempo";
+import { jet } from "../planes/jet";
 import { rows } from "../player/move.ts";
 import { waiting } from "../rides/needs.ts";
 import { offered, taps } from "../seats/places.ts";
@@ -18,7 +19,8 @@ const saved = (): unknown => { try { return JSON.parse(localStorage.getItem(KEEP
 /** The word a slot waits for, such as snow, or null when he can take it now. */
 export const barred = (s: Slot): string | null => s.hand && s.hand !== "empty" ? waits(uni.uT.value) : season(s);
 const season = (s: Slot): string | null => (s.set?.ride ? waiting(rows, skies().snow)[s.set.ride] ?? null : null);
-const here = (s: Slot): boolean => cheat.on || known(s, world.get().style);
+/** The airliner is there only while he has one. */
+const here = (s: Slot): boolean => cheat.on || (known(s, world.get().style, world.get().game) && (s.set?.fly !== "jet" || jet.now !== null));
 /** Wheel and menu show what he can have in this city at this time of the year. */
 export const shows = (s: Slot): boolean => lit(s) || (here(s) && season(s) === null);
 export const slotsOf = (page: number): Slot[] => pages[page].slots.filter(shows);
@@ -45,7 +47,7 @@ const turn = (by: number): void => { const now = see("wheel"); if (now) { push =
 const take = (): void => { const now = see("wheel"); shut(); if (now?.at != null) use(slotsOf(now.page)[now.at]); };
 /** The mouse pushes the wheel as a stick does, from wherever it is. */
 export const pushed = (dx: number, dy: number): void => { const x = push[0] + dx / REACH, y = push[1] - dy / REACH, far = Math.max(1, Math.hypot(x, y)); push = [x / far, y / far]; };
-const BUSY = ["map", "find", "tell", "world", "sheet", "menu", "over", "cover"], RIDES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.ride)), SKY = pages.findIndex(({ slots }) => slots.some((s) => s.set?.fly)), CITIES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.style)), DONE: Press = { since: Infinity, open: false };
+const BUSY = ["map", "find", "tell", "world", "sheet", "menu", "over", "verdict", "cover"], RIDES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.ride)), SKY = pages.findIndex(({ slots }) => slots.some((s) => s.set?.fly)), CITIES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.style)), DONE: Press = { since: Infinity, open: false };
 interface Button { action: string; press: Press; tap: () => void; page: () => number; /** Held with the right thumb, so the left stick chooses. */ thumb: boolean; /** The layer it works over all the same. */ over?: string }
 /** With a gun in his hand the same button loads it: Square on a pad, R on a keyboard, as everywhere. */
 const loads = (): boolean => see("hand") !== "empty" && input.run("reload") === true;
@@ -56,12 +58,13 @@ const buttons: Button[] = [
   { action: "arms", thumb: true, press: { since: null, open: false }, page: () => 0, tap: () => { if (input.device() === "pad" && loads()) return; for (const what of taps(offered)) if (input.run(what) === true) return; } },
   { action: "swap", thumb: false, over: "map", press: { since: null, open: false }, page: () => CITIES, tap: () => { input.run("swap"); } },
 ];
-let city = world.get().style;
-/** He came to a city that does not have what he holds or rides: he gets what stands in for it, or lets it go. */
+let city = world.get().style, played = world.get().game;
+/** He came to a city that does not have what he holds or rides, or the game is over that had it there: he gets what stands in for it, or lets it go. */
 const moved = (): void => {
-  const { style, ride, fly } = world.get();
-  if (style === city) return;
+  const { style, ride, fly, game } = world.get();
+  if (style === city && game === played) return;
   city = style;
+  played = game;
   const held = all.get(see("hand")), rode = all.get(ride), flew = all.get(fly);
   if (held && !here(held)) show("hand", standIn(held, here)?.hand ?? "empty");
   if (rode && !here(rode)) world.set({ ride: standIn(rode, here)?.set?.ride ?? "walk" });

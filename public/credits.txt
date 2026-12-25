@@ -74,8 +74,16 @@ How he shoots and reloads, and takes a long gun from his back: Mesh2Motion, http
 How he jumps, falls and lands: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0): jump-start, jump-running, freefall, jump-land. Changed: fitted to the player
 Smoke, sparks and chips move with three.quarks, https://github.com/Alchemist0823/three.quarks (MIT)
 
-The sound of an achievement
-Hand chimes and folk harp: Versilian Studios, Versilian Community Sample Library, https://github.com/sgossner/VCSL (CC0). Changed: played as a tune of its own
+Music
+Maple Leaf Rag, Frogs Legs Rag, City Sunshine, Study and Relax, Connecting Rainbows, Midnight in the Green House, Future Setting A, Old Time Piano Slow Car Chase: Kevin MacLeod, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+The Celebrated Minuet for Piano, Magic in the Garden: Rafael Krux, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Folk Song: Brian Boyko, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Isolation Waltz, Neptunian Princess, Patron Saint of Heists, Drop Point: Bryan Teoh, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Be Chillin, Parhelion: Alexander Nakarada, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Chill Urban, Electronic Q 80s Incarnate, ElectroFreak, Drum n Bass B Drive: Frank Nora, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Goldcrest: James Anderson, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+River Meditation: Jason Shaw, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Changed: brought to one loudness.
 
 Recorded sounds
 04776 Noisy street car moving.wav: Robinhood76, https://freesound.org/s/213560/ (CC BY-NC 3.0)

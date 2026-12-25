@@ -54,7 +54,7 @@ export const dress = <M extends THREE.Material>(material: M, flat: boolean, more
 };
 const row = rowOf(MINE.person), wardrobe = (id: string): string => (id === MINE.body ? MINE.person : id);
 const shape = (id: string): Promise<THREE.BufferGeometry> => { const file = `/models/folk/${id}-near.glb`; return once(file, () => loader.loadAsync(file).then(plain)); };
-const skullOf = async (): Promise<THREE.Vector3> => { const r = await fetch("/models/folk/coat-2.json"); if (!r.ok) throw new Error(`coat-2.json ${r.status}`); return new THREE.Vector3(...((await r.json()) as Record<string, { skull: [number, number, number] }>)[MINE.person].skull); };
+const skullOf = async (): Promise<THREE.Vector3> => { const r = await fetch("/models/folk/coat-3.json"); if (!r.ok) throw new Error(`coat-3.json ${r.status}`); return new THREE.Vector3(...((await r.json()) as Record<string, { skull: [number, number, number] }>)[MINE.person].skull); };
 /** Adds the share of a bone, twelve numbers, as it stands at a moment of an act. */
 const posed = (table: Uint16Array, bones: number, bone: number, { x: first, y: count, z: at }: THREE.Vector3, share: number, into: Float64Array): void => {
   const low = Math.floor(at), k = at - low;
@@ -77,7 +77,7 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     era = past();
     const old = era ? olden(MINE.person, row, now) : null, was = era;
     const put = (g: THREE.BufferGeometry): void => { if (now !== cold || was !== era) return; const [coat, accent, leather, on] = old ? oldWear(MINE.person, row, now, MINE.own) : wearOf(row, now, MINE.own); more.uCut.value = cutOf(old?.cut ?? row.cut); more.wear.value.set(coat, accent, leather, helmeted ? on & ~WORN.hat : on); skinned.geometry = shade.geometry = g; };
-    if (old || coated(row, now)) shape(`${MINE.person}-${old?.model ?? "coat-2"}`).then(put, (e: unknown) => { console.warn("no coat", String(e)); });
+    if (old || coated(row, now)) shape(`${MINE.person}-${old?.model ?? "coat-3"}`).then(put, (e: unknown) => { console.warn("no coat", String(e)); });
     else put(summer);
   };
   /** Where a bone stands now, after `play`: takes a point of the resting body to its place in `whole`. */
