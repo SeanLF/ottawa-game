@@ -8,7 +8,8 @@
       { "action": "rise", "is": "hold", "says": "Go up", "keyboard": ["Space"], "gamepad": ["Gamepad_RightTriggerAxis"] },
       { "action": "sink", "is": "hold", "says": "Go down", "keyboard": ["KeyC"], "gamepad": ["Gamepad_LeftTriggerAxis"] },
       { "action": "swap", "is": "press", "says": "Today, solarpunk or cyberpunk", "keyboard": ["KeyT"], "gamepad": ["Gamepad_DPad_Up"] },
-      { "action": "search", "is": "press", "says": "Search", "keyboard": ["/"], "gamepad": ["Gamepad_Special_Left"] },
+      { "action": "search", "is": "press", "says": "Search", "keyboard": ["/"], "gamepad": [] },
+      { "action": "photo", "is": "press", "says": "Camera on or off", "keyboard": ["KeyX"], "gamepad": ["Gamepad_Special_Left"] },
       { "action": "map", "is": "press", "says": "Large map", "keyboard": ["KeyM"], "gamepad": ["Gamepad_DPad_Down", "Touchpad"] },
       { "action": "closer", "is": "press", "says": "Zoom the map in", "keyboard": ["+", "="], "gamepad": [] },
       { "action": "wider", "is": "press", "says": "Zoom the map out", "keyboard": ["-"], "gamepad": [] },
@@ -61,6 +62,7 @@
       { "action": "pan", "is": "stick", "says": "Move", "keyboard": [], "gamepad": ["Gamepad_Left2D"] },
       { "action": "zoom", "is": "stick", "says": "Zoom", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis:-y", "Gamepad_RightTriggerAxis:+y"] },
       { "action": "choose", "is": "press", "says": "Go there", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] },
+      { "action": "search", "is": "press", "says": "Search", "keyboard": ["/"], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "home", "is": "press", "says": "Back to me", "keyboard": ["KeyB"], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "closer", "is": "press", "says": "Zoom in", "keyboard": ["+", "="], "gamepad": ["Gamepad_DPad_Up"] },
       { "action": "wider", "is": "press", "says": "Zoom out", "keyboard": ["-"], "gamepad": ["Gamepad_DPad_Down"] }
@@ -123,7 +125,7 @@
       { "action": "pick", "is": "press", "says": "Take it", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] },
       { "action": "nexttab", "is": "press", "says": "Next page", "keyboard": ["KeyE"], "gamepad": ["Gamepad_RightShoulder"] },
       { "action": "lasttab", "is": "press", "says": "Page before", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_LeftShoulder"] },
-      { "action": "guide", "is": "press", "says": "Show me around", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] },
+      { "action": "guide", "is": "press", "says": "Show me around", "keyboard": ["KeyG"], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": ["KeyF"], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "link", "is": "press", "says": "Copy a link to this spot", "keyboard": ["KeyL"], "gamepad": [] }
     ]

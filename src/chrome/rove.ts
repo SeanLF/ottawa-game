@@ -15,6 +15,9 @@ export const nearest = (boxes: readonly Box[], from: Box, [x, y]: Way): number |
   });
   return best;
 };
+const ARROWS: Record<string, Way> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }, LETTERS: Record<string, Way> = { KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, 1], KeyS: [0, -1] };
+/** Where a key leads in a menu: the arrows, and the keys he walks with where nobody walks. */
+export const wayOf = ({ code, altKey, ctrlKey, metaKey }: Pick<KeyboardEvent, "code" | "altKey" | "ctrlKey" | "metaKey">, letters = true): Way | null => (altKey || ctrlKey || metaKey ? null : ARROWS[code] ?? (letters ? LETTERS[code] : null) ?? null);
 const FOCUS = "button:not(:disabled):not([tabindex='-1']), a[href]";
 const stops = (all: HTMLElement): HTMLElement[] => [...all.querySelectorAll<HTMLElement>(FOCUS)].filter((e) => e.offsetParent);
 /** Moves the focus inside `all` as a stick or an arrow asks. False when there is nothing to choose there. */

@@ -1,46 +1,46 @@
 {
   "pages": [
     { "says": "Weapons", "slots": [
-      { "id": "hands", "says": "Empty hands", "symbol": "hand.raised.fill", "hand": "empty" },
-      { "id": "pistol", "says": "Pistol", "symbol": "scope", "hand": "pistol" },
-      { "id": "sawn", "says": "Sawed-off", "symbol": "scope", "hand": "sawn" },
-      { "id": "shotgun", "says": "Shotgun", "symbol": "scope", "hand": "shotgun" },
-      { "id": "fast", "says": "Submachine gun", "symbol": "scope", "hand": "fast" },
-      { "id": "rifle", "says": "Hunting rifle", "symbol": "scope", "hand": "rifle" },
-      { "id": "bat", "says": "Baseball bat", "symbol": "figure.baseball", "hand": "bat" },
-      { "id": "sword", "says": "Sword", "symbol": "figure.fencing", "hand": "sword" }
+      { "id": "hands", "about": "Nothing in them. The city likes you best this way.", "says": "Empty hands", "symbol": "hand.raised.fill", "hand": "empty" },
+      { "id": "pistol", "about": "Light and quick, good for one careful shot at a time.", "says": "Pistol", "symbol": "scope", "hand": "pistol" },
+      { "id": "sawn", "about": "Two shells. Very loud, very short range.", "says": "Sawed-off", "symbol": "scope", "hand": "sawn" },
+      { "id": "shotgun", "about": "Pumped by hand. Opens up across a street.", "says": "Shotgun", "symbol": "scope", "hand": "shotgun" },
+      { "id": "fast", "about": "Thirty-two rounds in under three seconds.", "says": "Submachine gun", "symbol": "scope", "hand": "fast" },
+      { "id": "rifle", "about": "One careful shot through a scope, then a slow bolt.", "says": "Hunting rifle", "symbol": "scope", "hand": "rifle" },
+      { "id": "bat", "about": "Wood. Swings wide and sends people flying.", "says": "Baseball bat", "symbol": "figure.baseball", "hand": "bat" },
+      { "id": "sword", "about": "One hand, long reach, and no reason at all to carry it downtown.", "says": "Sword", "symbol": "figure.fencing", "hand": "sword" }
     ] },
     { "says": "Rides", "slots": [
-      { "id": "walk", "symbol": "figure.walk", "set": { "ride": "walk" } },
-      { "id": "bike", "symbol": "bicycle", "set": { "ride": "bike" } },
-      { "id": "ebike", "symbol": "bolt.fill", "set": { "ride": "ebike" } },
-      { "id": "cargo", "symbol": "shippingbox.fill", "set": { "ride": "cargo" } },
-      { "id": "scooter", "symbol": "scooter", "set": { "ride": "scooter" } },
-      { "id": "board", "symbol": "skateboard.fill", "set": { "ride": "board" } },
-      { "id": "monowheel", "symbol": "circle.inset.filled", "set": { "ride": "monowheel" } },
-      { "id": "motorcycle", "symbol": "motorcycle.fill", "set": { "ride": "motorcycle" } },
-      { "id": "horse", "symbol": "figure.equestrian.sports", "set": { "ride": "horse" } },
-      { "id": "skates", "symbol": "figure.ice.skating", "set": { "ride": "skates" } },
-      { "id": "dogsled", "symbol": "dog.fill", "set": { "ride": "dogsled" } },
-      { "id": "skis", "symbol": "figure.skiing.crosscountry", "set": { "ride": "skis" } },
-      { "id": "snowmobile", "symbol": "snowflake", "set": { "ride": "snowmobile" } }
+      { "id": "walk", "about": "On foot. One tap runs, and almost every bench is yours.", "symbol": "figure.walk", "set": { "ride": "walk" } },
+      { "id": "bike", "about": "Goes where cars cannot.", "symbol": "bicycle", "set": { "ride": "bike" } },
+      { "id": "ebike", "about": "The bike with a push. Starts easily, weighs more.", "symbol": "bolt.fill", "set": { "ride": "ebike" } },
+      { "id": "cargo", "about": "Carries a crate. Slow to turn, hard to hurry.", "symbol": "shippingbox.fill", "set": { "ride": "cargo" } },
+      { "id": "scooter", "about": "Slow, and turns on the spot.", "symbol": "scooter", "set": { "ride": "scooter" } },
+      { "id": "board", "about": "Fast and loose. It slides long before it stops.", "symbol": "skateboard.fill", "set": { "ride": "board" } },
+      { "id": "monowheel", "about": "One wheel and no excuse. Turns tighter than anything.", "symbol": "circle.inset.filled", "set": { "ride": "monowheel" } },
+      { "id": "motorcycle", "about": "The fastest thing here without doors.", "symbol": "motorcycle.fill", "set": { "ride": "motorcycle" } },
+      { "id": "horse", "about": "Walks, trots, gallops. Needs no charging.", "symbol": "figure.equestrian.sports", "set": { "ride": "horse" } },
+      { "id": "skates", "about": "For the canal and the rinks. On dry pavement they have wheels.", "symbol": "figure.ice.skating", "set": { "ride": "skates" } },
+      { "id": "dogsled", "about": "A team of dogs, and brakes in name only.", "symbol": "dog.fill", "set": { "ride": "dogsled" } },
+      { "id": "skis", "about": "Cross-country. Quiet, steady, all winter.", "symbol": "figure.skiing.crosscountry", "set": { "ride": "skis" } },
+      { "id": "snowmobile", "about": "The loudest way across fresh snow.", "symbol": "snowflake", "set": { "ride": "snowmobile" } }
     ] },
     { "says": "Sky", "slots": [
-      { "id": "arms", "symbol": "figure.arms.open", "set": { "fly": "arms" } },
-      { "id": "broom", "symbol": "wind", "set": { "fly": "broom" } },
-      { "id": "drone", "symbol": "drone.fill", "set": { "fly": "drone" } },
-      { "id": "plane", "symbol": "airplane", "set": { "fly": "plane" } }
+      { "id": "arms", "about": "No machine. Arms out, and up.", "symbol": "figure.arms.open", "set": { "fly": "arms" } },
+      { "id": "broom", "about": "Nimble, and a little nervous.", "symbol": "wind", "set": { "fly": "broom" } },
+      { "id": "drone", "about": "Hovers, slides sideways and never tips over.", "symbol": "drone.fill", "set": { "fly": "drone" } },
+      { "id": "plane", "about": "Quick in a line. Needs room to turn and cannot stop.", "symbol": "airplane", "set": { "fly": "plane" } }
     ] },
     { "says": "Games", "slots": [
-      { "id": "none", "says": "No game", "symbol": "slash.circle", "set": { "game": "none" } },
-      { "id": "zombies", "symbol": "figure.barre", "set": { "game": "zombies" } },
-      { "id": "paintball", "symbol": "paintbrush.pointed.fill", "set": { "game": "paintball" } }
+      { "id": "none", "about": "Just the city.", "says": "No game", "symbol": "slash.circle", "set": { "game": "none" } },
+      { "id": "zombies", "about": "The crowd turns, more of them every minute.", "symbol": "figure.barre", "set": { "game": "zombies" } },
+      { "id": "paintball", "about": "Paint instead of bullets.", "symbol": "paintbrush.pointed.fill", "set": { "game": "paintball" } }
     ] },
     { "says": "Things", "slots": [
-      { "id": "camera", "says": "Camera", "symbol": "camera.fill", "set": { "camera": "photo" } },
-      { "id": "map", "says": "Map", "symbol": "map.fill", "run": "map" },
-      { "id": "search", "says": "Search", "symbol": "magnifyingglass", "run": "search" },
-      { "id": "note", "says": "Leave a note", "symbol": "square.and.pencil", "run": "tell" }
+      { "id": "camera", "about": "Look closer with every panel out of the way.", "says": "Camera", "symbol": "camera.fill", "set": { "camera": "photo" } },
+      { "id": "map", "about": "The whole city. Choose a place and go.", "says": "Map", "symbol": "map.fill", "run": "map" },
+      { "id": "search", "about": "Streets, shops and addresses.", "says": "Search", "symbol": "magnifyingglass", "run": "search" },
+      { "id": "note", "about": "Pin a wish to this spot, and it gets built.", "says": "Leave a note", "symbol": "square.and.pencil", "run": "tell" }
     ] }
   ],
   "quick": ["hands", "pistol", "shotgun", "fast", "rifle", "bike", "board", "horse"]

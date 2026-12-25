@@ -24,6 +24,7 @@ export const views = (player: Player): void => {
   /** The photo camera lies on the wheel, so this only steps in and out of his eyes. */
   input.on("view", () => { const { camera } = world.get(); if (camera === "photo") back(); else world.set({ camera: camera === "eyes" ? "shoulder" : "eyes" }); });
   input.on("board", () => { if (world.get().camera !== "photo") world.set({ ride: world.get().ride === "walk" ? last : "walk" }); });
+  input.on("photo", () => { if (world.get().camera === "photo") back(); else world.set({ camera: "photo" }); });
   input.on("panels", () => show(panels?.inert ?? false));
   input.on("unphoto", back);
   input.on("longer", () => player.zoom(0.8));
