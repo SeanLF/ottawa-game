@@ -97,7 +97,7 @@ export const officers = async (stage: Pick<Site, "free" | "view"> & { crowd: () 
     horse,
     riders: (): Person[] => [...on].filter(([, b]) => b.rides).map(([p]) => p),
     /** Pulled off his horse: he stands beside it for a moment and then runs on foot. */
-    unhorse: (p: Person, to: Spot): void => { const b = on.get(p); if (!b) return; Object.assign(p, to); Object.assign(b, { rides: false, fell: uni.uT.value, does: "walks" }); hand = null; sound.shout(heard(p), false); },
+    unhorse: (p: Person, to: Spot): void => { const b = on.get(p); if (!b) return; Object.assign(p, to); Object.assign(b, { rides: false, fell: uni.uT.value, does: "walks" }); hand = null; sound.shout(heard(p), false); sound.whinny(heard(to)); },
     /** A shot meets his horse: it throws him and runs, and he goes on by foot. */
     bolts: (p: Person, way: number): void => {
       const { x, y, z, face } = p, b = on.get(p), was = home.has(p);
@@ -108,6 +108,7 @@ export const officers = async (stage: Pick<Site, "free" | "view"> & { crowd: () 
       if (b) Object.assign(b, { rides: false, fell: uni.uT.value, does: "walks" });
       hand = null;
       sound.shout(heard(p), false);
+      sound.whinny(heard({ x, y }));
       for (let k = 0; k < 6; k += 1) sound.hooves(heard({ x: x + Math.cos(way) * k * 5, y: y + Math.sin(way) * k * 5 }), 0.4 + k * 0.4);
     },
     /** A shot meets him: whether it is one too many. */
