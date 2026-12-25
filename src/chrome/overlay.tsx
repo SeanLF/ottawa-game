@@ -1,7 +1,8 @@
 import { JSONUIProvider, Renderer } from "@json-render/react";
 import { cn } from "cn";
-import { type ReactElement, useEffect, useRef, useState } from "react";
+import { type ReactElement, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { World } from "../chrome";
+import { ease } from "./ease.ts";
 import { Cues, Keys, Sf, Sign } from "./glyphs";
 import { Levels } from "./levels";
 import { type MiniMap, sized } from "./map";
@@ -10,6 +11,8 @@ import { registry } from "./parts";
 import type { Lesson } from "./lesson";
 import { Search } from "./search";
 import { Tell } from "../shell/tell.tsx";
+import { Player } from "./radio";
+import { Cash, Corner, Health, Held } from "./status";
 import { Settings } from "./settings";
 import { Guide } from "./teach";
 import { makeSpec } from "./spec";
@@ -31,10 +34,12 @@ const Tip = ({ says, action = "", side, children }: { says: string; action?: str
   <Tooltip><TooltipTrigger render={children} /><TooltipContent side={side}>{says}<Keys action={action} /></TooltipContent></Tooltip>
 );
 
+/** The small map can be switched off in Comfort; the large one always opens. */
+const useBare = (): boolean => { const kept = useSyncExternalStore(ease.on, () => ease.get().chart), large = useView("map") === "large"; return kept === "never" && !large; };
 const Where = () => {
-  const place = useView("place"), size = useView("map"), named = useView("named");
+  const bare = useBare(), place = useView("place"), size = useView("map"), named = useView("named");
   return (
-    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 h-auto! translate-y-[calc(-1*var(--h))] px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot)", size === "large" && "hidden")}>
+    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 h-auto! px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot)", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
       <p ref={bind("work")} className="mb-0.5 text-right text-[0.8125rem] leading-tight text-balance empty:hidden" />
       <div className="flex justify-end gap-2">
       {named ? <b className="shrink-0 font-semibold whitespace-nowrap">{place}</b> : <Skeleton className="my-0.75 h-3 w-24 bg-white/70 motion-reduce:animate-none" />}
@@ -44,16 +49,17 @@ const Where = () => {
   );
 };
 /** What the Mounties hold against him stands over the map, where their dots are. */
-const Hunted = () => { const size = useView("map"); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! translate-y-[calc(-1*var(--h))] max-sm:bottom-(--foot)", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-8 w-max" /></div>; };
+const Hunted = () => { const size = useView("map"), bare = useBare(); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! max-sm:bottom-(--foot)", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-8 w-max" /></div>; };
 const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
-  const size = useView("map"), held = useView("held"), pad = useView("device") === "pad", large = size === "large", drawn = useView("drawn");
+  const bare = useBare(), size = useView("map"), held = useView("held"), pad = useView("device") === "pad", large = size === "large", drawn = useView("drawn");
   return (
-    <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "absolute right-3.5 bottom-3.5 z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 dark:bg-[#23262a] shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict has-[canvas:focus-visible]:shadow-aim motion-reduce:transition-none max-sm:bottom-(--foot) data-[map=large]:bottom-[calc(var(--foot)+var(--under))]")}>
+    <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "absolute right-3.5 bottom-3.5 z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 dark:bg-[#23262a] shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict has-[canvas:focus-visible]:shadow-aim motion-reduce:transition-none max-sm:bottom-(--foot) data-[map=large]:bottom-[calc(var(--foot)+var(--under))]", bare && "invisible")}>
       {!drawn && <Skeleton className="absolute inset-0 rounded-none motion-reduce:animate-none" />}
       <div ref={(e) => { e?.append(chart.element); }} className="contents" />
       {large && <small className="pointer-events-none absolute bottom-1 left-2 text-[0.625rem] text-foreground/60">© OpenStreetMap</small>}
       {large && pad && <span className="pointer-events-none absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full border-4 border-ring text-ring shadow-[0_0_0_2px_#fff,inset_0_0_0_2px_#fff,0_3px_10px_#0005]"><Sf name="plus" className="size-4.5" /></span>}
       {large && pad && <Cues actions={["pan", "zoom", "upper lower", "choose", "search", "close"]} className="pointer-events-none absolute bottom-2 left-1/2 flex w-max -translate-x-1/2 gap-4 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium shadow-lift" />}
+      {!large && <Health />}
       <Levels className="absolute right-1.75 bottom-1.75" />
       {held && (
         <div className="absolute bottom-1.75 left-1.75 flex">
@@ -66,6 +72,8 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
     </Card>
   );
 };
+/** With a controller nobody clicks these. They keep their places, so nothing jumps when he takes the mouse again. */
+const kept = (on: boolean): string => cn("relative flex transition-opacity duration-150 motion-reduce:transition-none", !on && "pointer-events-none! opacity-0");
 const SPEAKS = 6000;
 /** Only while the browser keeps the page silent: a click on it turns the sound on, and so does any key. */
 const Mute = () => {
@@ -95,18 +103,19 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Guide lesson={deeds.lesson} />
           <Where />
           <Hunted />
+          <Cash />
           <MapCard chart={chart} north={deeds.north} />
           <div className="pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto">
-            <Mute />
-            <div className={cn("relative", pad && !finds && "pointer-events-none! absolute top-0 right-0 opacity-0")}><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} /><Sign action="search" off={off} className="info left-4.5 *:size-6" /></div>
-            <div className={cn("relative flex", pad && "hidden")}><Tell /></div>
-            <div className={cn("relative flex", pad && sheet !== "world" && "hidden")}><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip></div>
+            <div aria-hidden={pad && !finds} className={kept(!pad || finds)}><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} /><Sign action="search" off={off} className="info left-4.5 *:size-6" /></div>
+            <div inert={pad} className={kept(!pad)}><Tell /></div>
+            <div inert={pad && sheet !== "world"} className={kept(!pad || sheet === "world")}><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip></div>
+            <div className={cn("absolute top-0", pad ? "right-12" : "right-full mr-2")}><Mute /></div>
             <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.open(leads() ?? { tab: "game" })}><Sf name="line.3.horizontal" /></Button></Tip><Sign action="menu" off={off} className="info *:size-6" /></div>
           </div>
           <Settings button={sun} close={() => deeds.sheet("none")} />
           </div>
           <Wheel />
-          <Toaster open={deeds.open} />
+          <Corner away={away}><Toaster open={deeds.open} /><div className="mb-2 empty:hidden"><Held /></div><Player /></Corner>
           <Menu deeds={deeds} />
           <Till />
         </div>

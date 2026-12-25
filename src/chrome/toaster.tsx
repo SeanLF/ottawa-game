@@ -21,11 +21,11 @@ const Pile = ({ open }: { open: (to: Link) => void }) => ToastPrimitive.useToast
 ));
 /** What the city tells him, bottom left, over his hearts and his gun. */
 export const Toaster = ({ open }: { open: (to: Link) => void }) => {
-  const game = useView("game"), busy = [useView("finding"), useView("telling"), useView("sheet") !== "none", useView("map") === "large", useView("step") !== "", !useView("ready"), useView("wheel") !== null, !!game?.title].some(Boolean), low = !!game && (game.hearts || game.counts.length > 0 || (game.keys?.length ?? 0) > 0);
+  const game = useView("game"), busy = [useView("finding"), useView("telling"), useView("sheet") !== "none", useView("map") === "large", useView("step") !== "", !useView("ready"), useView("wheel") !== null, !!game?.title].some(Boolean);
   useEffect(() => { hold(busy); }, [busy]);
   return (
     <ToastProvider toastManager={toasts} limit={MOST}>
-      <ToastViewport className={cn("pointer-events-none! absolute left-3.5 z-10 transition-[bottom,opacity] duration-200 *:pointer-events-auto", low ? "bottom-24 max-sm:bottom-40" : "bottom-8 max-sm:bottom-28", busy && "opacity-0 *:pointer-events-none")}><Pile open={open} /></ToastViewport>
+      <ToastViewport className={cn("pointer-events-none! relative mb-2 transition-opacity duration-200 *:pointer-events-auto", busy && "opacity-0 *:pointer-events-none")}><Pile open={open} /></ToastViewport>
     </ToastProvider>
   );
 };

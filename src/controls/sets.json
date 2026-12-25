@@ -16,7 +16,7 @@
       { "action": "earlier", "is": "press", "says": "Earlier in the day", "keyboard": ["["], "gamepad": [], "part": "World" },
       { "action": "later", "is": "press", "says": "Later in the day", "keyboard": ["]"], "gamepad": [], "part": "World" },
       { "action": "season", "is": "press", "says": "Next month", "keyboard": ["KeyY"], "gamepad": [], "part": "World" },
-      { "action": "song", "is": "press", "says": "Next song", "keyboard": ["KeyK"], "gamepad": ["Gamepad_DPad_Right"], "part": "World" },
+      { "action": "song", "is": "hold", "says": "Next song, hold for another station", "keyboard": ["KeyK"], "gamepad": ["Gamepad_DPad_Right"], "part": "World" },
       { "action": "quiet", "is": "press", "says": "Music on or off", "keyboard": ["KeyZ"], "gamepad": ["Gamepad_DPad_Left"], "part": "World" },
       { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": ["KeyF"], "gamepad": [], "part": "Menu" },
       { "action": "link", "is": "press", "says": "Copy a link to this spot", "keyboard": ["KeyL"], "gamepad": [], "part": "Menu" },
@@ -104,7 +104,10 @@
   "tell": {
     "only": [],
     "controls": [
-      { "action": "drop", "is": "press", "says": "Clear", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] },
+      { "action": "drop", "is": "press", "says": "Clear", "keyboard": [], "gamepad": ["Gamepad_Special_Left"] },
+      { "action": "another", "is": "press", "says": "Next word", "keyboard": [], "gamepad": ["Gamepad_RightShoulder"] },
+      { "action": "accept", "is": "press", "says": "Take the word", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] },
+      { "action": "pin", "is": "press", "says": "Move the pin", "keyboard": [], "gamepad": ["Gamepad_LeftShoulder"] },
       { "action": "lefthand", "is": "stick", "says": "Left half", "keyboard": [], "gamepad": ["Gamepad_Left2D"] },
       { "action": "righthand", "is": "stick", "says": "Right half", "keyboard": [], "gamepad": ["Gamepad_Right2D"] },
       { "action": "lefttype", "is": "press", "says": "Type on the left", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
@@ -112,8 +115,16 @@
       { "action": "space", "is": "press", "says": "Space", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] },
       { "action": "erase", "is": "press", "says": "Delete", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "enter", "is": "press", "says": "Send", "keyboard": [], "gamepad": ["Gamepad_Special_Right"] },
-      { "action": "nudge", "is": "stick", "says": "Move the pin", "keyboard": [], "gamepad": ["Gamepad_DPad_Up:+y", "Gamepad_DPad_Down:-y", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x"] },
       { "action": "untell", "is": "press", "says": "Keep for later", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
+    ]
+  },
+  "pin": {
+    "only": [],
+    "controls": [
+      { "action": "nudge", "is": "stick", "says": "Move the pin", "keyboard": [], "gamepad": ["Gamepad_Left2D", "Gamepad_DPad_Up:+y", "Gamepad_DPad_Down:-y", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x"] },
+      { "action": "turn", "is": "stick", "says": "Look around", "keyboard": [], "gamepad": ["Gamepad_Right2D"] },
+      { "action": "write", "is": "press", "says": "Write", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] },
+      { "action": "untell", "is": "press", "says": "Close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
     ]
   },
   "world": {
