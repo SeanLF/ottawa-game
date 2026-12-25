@@ -85,13 +85,13 @@ const Ending = ({ title, facts, note }: End) => (
 );
 /** Arrested, or taken out: the word, one sentence, what it costs, and the answer it waits for. */
 const Verdict = ({ title, words, owes, asks }: { title: string } & Required<Pick<Board, "words" | "owes" | "asks">>) => (
-  <section role="dialog" aria-label={title} className="pointer-events-none! fixed inset-0 grid place-content-center justify-items-center gap-6 px-6 pb-[8vh] text-center text-white">
+  <section role="dialog" aria-label={title} data-verdict className="pointer-events-none! fixed inset-0 grid place-content-center justify-items-center gap-6 px-6 pb-[4vh] text-center text-white">
     <h2 className="text-6xl font-semibold tracking-tight transition-[opacity,scale] delay-300 duration-500 ease-sheet starting:scale-105 starting:opacity-0 max-sm:text-4xl">{title}</h2>
     {words && <p key={words} role="status" className="max-w-136 text-xl leading-7 text-balance transition-opacity delay-300 duration-300 ease-out starting:opacity-0">{words}</p>}
     {owes.length > 0 && <dl className="grid w-88 max-w-full gap-1.5 text-[0.9375rem] tabular-nums transition-opacity delay-700 duration-500 ease-out starting:opacity-0">{owes.map(({ says: what, value, aside }, k) => <div key={what} className={cn("flex justify-between gap-6", aside ? "mt-1.5 justify-center text-center text-balance text-white/80" : (k === owes.length - 1 || owes[k + 1].aside) && "mt-1 border-t border-white/40 pt-2.5 font-semibold")}><dt>{what}</dt>{!aside && <dd>{value}</dd>}</div>)}</dl>}
     {asks.length > 0 && <div className="mt-1 flex flex-wrap items-start justify-center gap-4">{asks.map(({ action, says, note: more }, k) => (
       <div key={action} className="grid w-56 gap-2">
-        <Button size="lg" onClick={() => input.run(action)} className={cn("pointer-events-auto h-12 w-full gap-2.5 rounded-full text-base font-semibold", k ? "bg-white/18! text-white! hover:bg-white/28!" : "bg-white! text-[#1d1d1f]! hover:bg-white/90!")}>{says}<Keys action={action} /></Button>
+        <Button size="lg" onClick={() => input.run(action)} className={cn("pointer-events-auto h-12 w-full gap-2.5 rounded-full text-base font-semibold", k ? "bg-white/18! text-white! hover:bg-white/28!" : "bg-white! text-[#1d1d1f]! hover:bg-white/90!")}>{says}<Keys action={action} className={k ? "bg-white/20! text-white!" : "bg-black/8! text-[#56565b]!"} /></Button>
         {more && <small className="text-sm leading-5 text-balance text-white/80">{more}</small>}
       </div>
     ))}</div>}
@@ -103,7 +103,7 @@ const Round = () => {
   const { hearts, arrows = [], counts, sight, hits, hurts, line, again, dims, drained, title, words = "", asks = [], owes = [], end, hit, keys = [] } = now;
   return (
     <>
-      {dims !== undefined && <i aria-hidden className={cn("pointer-events-none! fixed inset-0 bg-black transition-opacity duration-300 ease-out", dims ? "opacity-100" : "opacity-0")} />}
+      {dims !== undefined && <i aria-hidden data-stays className={cn("pointer-events-none! fixed inset-0 bg-black transition-opacity duration-300 ease-out", dims ? "opacity-100" : "opacity-0")} />}
       {hurts > 0 && <i key={`hurt ${hurts}`} aria-hidden className="pointer-events-none! fixed inset-0 animate-hurt opacity-0 shadow-[inset_0_0_140px_36px_#d0021bdd]" />}
       {sight !== "off" && !busy && (
         <span aria-hidden className="pointer-events-none! fixed top-1/2 left-1/2 size-0">
@@ -112,7 +112,7 @@ const Round = () => {
           {hits > 0 && <svg key={hits} viewBox="0 0 24 24" className={cn("absolute top-0 left-0 -translate-1/2 animate-mark stroke-2 opacity-0 drop-shadow-[0_0_1px_#0009]", hit === "head" || hit === "down" ? "size-8.5" : "size-6", hit === "down" ? "stroke-[#ff453a]" : "stroke-white")}><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" /></svg>}
         </span>
       )}
-      {drained && <i aria-hidden className="pointer-events-none! fixed inset-0 backdrop-brightness-55 backdrop-grayscale-90 transition-opacity delay-200 duration-1000 ease-out starting:opacity-0" />}
+      {drained && <i aria-hidden data-stays className="pointer-events-none! fixed inset-0 bg-black/55 backdrop-grayscale transition-opacity duration-700 ease-out starting:opacity-0" />}
       {title && <Verdict title={title} words={words} owes={owes} asks={asks} />}
       {!busy && arrows.map((turn, k) => (
         <span key={k} aria-hidden className="pointer-events-none! fixed size-0" style={{ left: `calc(50% + ${(Math.sin(turn) * 44).toFixed(1)}%)`, top: `calc(50% - ${(Math.cos(turn) * 36).toFixed(1)}%)` }}>

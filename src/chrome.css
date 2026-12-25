@@ -211,6 +211,8 @@
   [data-open] #cover > :not(img) { opacity: 0; }
   @media (prefers-reduced-motion: reduce) { #cover img { transform: none; } [data-open] #cover { --hole: -45%; opacity: 0; transition: opacity .4s, visibility 0s .4s; } }
   .behind > *, .behind > .contents > * { transition: opacity .3s var(--ease-sheet), visibility .3s; }
+  /** While he is asked something, only the question is on the screen. */
+  .behind:has([data-verdict]) > .contents > :not([data-verdict], [data-stays]) { opacity: 0; visibility: hidden; }
   :root:not([data-open]) .behind > *, :root:not([data-open]) .behind > .contents > * { opacity: 0; visibility: hidden; }
   .chart .maplibregl-canvas { opacity: 0; transition: opacity .3s var(--ease-sheet); }
   .chart[data-drawn] .maplibregl-canvas { opacity: 1; }

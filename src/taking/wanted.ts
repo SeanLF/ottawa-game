@@ -37,7 +37,9 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
   };
   /** Down he goes, forwards under a Mountie's hand or backwards from a blow, and stays there until he is brought away. */
   const lies = (way: 1 | -1): void => { const { face } = site.pose(); site.throws(Math.cos(face) * way * 1.6, Math.sin(face) * way * 1.6, 0.6, Infinity); };
-  let answer: Answer | null = null, words = "";
+  let answer: Answer | null = null, words = "", led = false;
+  /** While it is dark he is brought to the station, so in the morning he only opens his eyes. */
+  const there = (): boolean => Math.hypot(me.x - STATION.x, me.y - STATION.y) < 4;
   for (const one of ["sorry", "jail"] as const) input.on(one, () => { answer = one; });
   const tells = (what: Moment): string => lineOf(what, world.get().style, sheet.has("memorial"), Math.random());
   /** He goes where his answer brings him: on from here, out of the station in the morning, or away from the doctor. */
@@ -49,7 +51,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     owes = [];
     if (chose !== "up") {
       law = CLEAN; life = WHOLE; chase?.leave();
-      if (chose === "jail") { custody.until = -1; site.brings(STATION.x, STATION.y); site.turn(STATION.face); }
+      if (chose === "jail") { custody.until = -1; if (!there()) site.brings(STATION.x, STATION.y); site.turn(STATION.face); }
       return;
     }
     const to = release(grown(), me, FAR, (p) => outlook(p, site.free));
@@ -117,6 +119,8 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       end = ended(end, { t, held, grips: patience(speed, rules, riding), fell: before > 0 && law.leaves === 0, answer });
       const goes = end?.kind === "free" ? end.chose : null;
       answer = null;
+      if (end?.kind !== "caught" || !end.chose) led = false;
+      else if (end.chose === "jail" && !led && dims(end, t - 0.35)) { led = true; site.brings(STATION.x, STATION.y); }
       if (end?.kind === "caught" && end.chose && end.at === t) {
         words = tells(end.chose);
         if (!end.hurt) { owes = bill(sheet, gives, again, insurance, end.chose === "sorry"); if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", ")); }
@@ -134,7 +138,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       }
       if (!law.leaves) top = 0;
       if (goes && was === "caught") freed(goes);
-      const open = see("sheet") === "none" && see("map") !== "large", buttons = open ? asks(end, t) : [];
+      const open = see("sheet") === "none" && see("map") !== "large", buttons = open && !(end?.kind === "caught" && end.chose === "jail" && !there()) ? asks(end, t) : [];
       input.layer("verdict", buttons.length > 0);
       lights.ring = hidden && law.leaves && t - law.hidden > SETTLED ? ahead(law, t, rules) : 0;
       board = { ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, limits) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught", line: says(end), title: titled(end), ...(end?.kind === "caught" && { words, asks: buttons, ...(!end.hurt && end.chose !== "jail" && { owes }) }), again: false, dims: dims(end, t) };
