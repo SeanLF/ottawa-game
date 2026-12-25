@@ -37,6 +37,7 @@ import { sky } from "../fly/sky.ts";
 import { KINDS as JETS } from "../planes/hull.ts";
 import { jet, jets } from "../planes/jet";
 import { breaks, next as rolled } from "../planes/run.ts";
+import { taxied } from "../planes/taxi.ts";
 import { CROUCH, dips, FADES, kneels, lands, later, PUSH, type Stage, TAPS } from "../fly/stage.ts";
 import { flat, rises as stands, thrown, type Tumble, tumbles } from "./tumble.ts";
 import { type Aboard, offered, type Seat } from "../seats/places.ts";
@@ -505,25 +506,29 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     m.vy *= RECOIL;
     note({ symbol: "", says: wet ? `The ${thing} is in the river` : `The ${thing} is a wreck` }, SAYS);
   };
-  /** In the big plane he rolls, lifts off, flies and lands as run.ts says. Its nose and its tail meet walls, not only he. */
+  /** In the big plane he rolls, lifts off, flies and lands as run.ts says. Nose, tail and wings stop at walls, bridges and other planes. */
   const jetted = (dt: number, wish: Wish, up: number): void => {
-    const base = rest(), { run, turned, touched } = rolled({ ...jet.run, lift: me.lift - base }, { ahead: wish.ahead, side: wish.side, hurry: wish.hurry, up, tilt: me.tilt, look: me.look }, dt), fast = Math.abs(run.v), flat = run.v * Math.cos(run.pitch), c = Math.cos(run.face), s = Math.sin(run.face), mx = c * flat * dt, my = s * flat * dt, nose = Math.sign(run.v) * flyers.jet.nose;
-    jet.run = run;
+    const base = rest(), was = { ...jet.run, lift: me.lift - base }, { run, turned, touched } = rolled(was, { ahead: wish.ahead, side: wish.side, hurry: wish.hurry, up, tilt: me.tilt, look: me.look }, dt), fast = Math.abs(run.v), ground = eye ?? 0;
+    const nose = Math.sign(run.v) * flyers.jet.nose, fore = [me.x + Math.cos(run.face) * nose, me.y + Math.sin(run.face) * nose] as const, wet = me.lift < 1 && barred() && drowned(...fore) && !drowned(me.x, me.y);
+    const { x, y, run: now, met } = taxied(jet.now?.kind ?? 0, me.x, me.y, was, run, dt, jets.blocks((a, b, high) => { const z = roof(a, b); return z > 0 && z + (height(a, b) ?? ground) > ground + base + high; })), waits = !met && coming(...fore), stops = met !== null || waits || wet;
+    jet.run = wet ? { ...run, v: 0 } : now;
     jet.works = Math.min(1, run.down ? 0.12 + Math.max(0, wish.ahead) * 0.88 : 0.45 + Math.max(0, wish.ahead) * 0.55);
-    me.look = wrap(me.look + turned);
+    if (!stops) { me.look = wrap(me.look + turned); me.x = x; me.y = y; }
     me.lift = run.lift + base;
     aloft = flying = flew = true;
     soars = false;
     stage = null;
     hop = fall = shoots = 0;
-    m.face = run.face;
+    m.face = jet.run.face;
     m.lean = run.bank;
-    m.vx = c * flat;
-    m.vy = s * flat;
-    if (free(me.x + mx + c * nose, me.y + my + s * nose, null, 0)) { me.x += mx; me.y += my; }
-    else if (coming(me.x + mx + c * nose, me.y + my + s * nose)) m.vx = m.vy = 0;
-    else if (fast >= CRASH) { settle(dt, null, null); wrecked(fast); return; }
-    else { jet.run = { ...run, v: 0 }; m.vx = m.vy = 0; }
+    const flat = stops ? 0 : run.v * Math.cos(run.pitch);
+    m.vx = Math.cos(m.face) * flat;
+    m.vy = Math.sin(m.face) * flat;
+    if (met || wet) {
+      const ends = met ? jets.touched(met, fast) : fast >= CRASH;
+      if (ends) { settle(dt, null, null); wrecked(fast); return; }
+      if (fast > KNOCKS) { rumble("wall", 0.8, 1, 220); happen("hurt", "crash", fast * 0.4); }
+    }
     settle(dt, null, null);
     if (touched === null) return;
     if (breaks(touched) || base > 0 || (barred() && drowned(me.x, me.y))) wrecked(touched * 2);

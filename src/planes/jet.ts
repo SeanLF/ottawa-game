@@ -5,15 +5,18 @@ import type { Box } from "../room";
 import type { Fly } from "../fly/flight.ts";
 import { KINDS, offPlane, REACH } from "./hull.ts";
 import { aloft, parked, type Run, stands } from "./run.ts";
+import { atBridge, atPlane, dented, exits, PARTS, type Part, type Solid } from "./taxi.ts";
+import { sounds } from "../games/sounds.ts";
 
 /** An airliner on the ground. `mine`: he has had it, so it is no theft any more. */
-export interface Parked { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; mine?: boolean; wreck?: boolean; /** The stand it came from. */ stand?: number }
+export interface Parked { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; mine?: boolean; wreck?: boolean; /** The stand it came from. */ stand?: number; /** How broken it is, from 0 to 1. */ harm?: number; /** Which parts have dents: 1, 2, 4 and 8 in the order of `PARTS`. */ marks?: number }
 const KEEPS = 4, SHOW = 2600, LEARNS = 6000, NEW: Parked = { id: -1, kind: 0, coat: 0.3, x: 0, y: 0, z: 0, way: 0, mine: true };
 /** The one he has, those he could take, those he left behind and the stands that are empty since. `inside` while the camera is in the cockpit. */
 export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, works: 0 };
 let had: Fly = "arms", last = -1, tells = 0;
 const says = (): string => KINDS[jet.now?.kind ?? 0].says;
-const NEAR = 40;
+const NEAR = 40, BESIDE = 45, { play, rush, tone } = sounds();
+const knock = (much: number): void => play((c) => { tone(c, 0.7 * much, 0.4, 88, 30, "sine"); rush(c, 0.5 * much, 0.35, 1900, 240); rush(c, 0.22 * much, 0.7, 3200, 900, undefined, 0.06, "bandpass"); });
 /** The nearest one whose body or wing he stands beside or under. */
 const meant = (): Parked | null => {
   let best: Parked | null = null, least = Infinity;
@@ -35,6 +38,17 @@ const lets = (): void => { jet.now = null; jet.works = 0; if (world.get().fly ==
 export const jets = {
   /** What of the planes near him he cannot walk through. */
   solid: (): Box[] => [...jet.near, ...jet.left].filter((p) => Math.abs(p.x - me.x) < NEAR && Math.abs(p.y - me.y) < NEAR).flatMap((p) => { const c = Math.cos(p.way), s = Math.sin(p.way); return KINDS[p.kind].low.map(([a, b, half, wide]) => ({ x: p.x + c * a - s * b, y: p.y + s * a + c * b, dx: c, dy: s, front: half, rear: -half, wide })); }),
+  /** Everything that a plane can run into: `walls`, the bridges at the terminal and the other planes. */
+  blocks: (walls: Solid): Solid => { const own = jet.now, others = [...jet.near, ...jet.left].filter((p) => p !== own && p.id !== own?.stand && Math.hypot(p.x - me.x, p.y - me.y) < BESIDE).map(atPlane); return (x, y, high, round) => walls(x, y, high, round) || atBridge(x, y, high, round) || others.some((is) => is(x, y, high, round)); },
+  /** It has touched something at a speed. Says whether that was the end of it. */
+  touched: (part: Part, v: number): boolean => {
+    const p = jet.now, had = p?.harm ?? 0, harm = dented(had, v);
+    if (!p || harm === had) return false;
+    jet.now = { ...p, harm, marks: (p.marks ?? 0) | (1 << PARTS.indexOf(part)) };
+    knock(Math.min(1, 0.3 + Math.abs(v) / 20));
+    if (harm < 1) note({ symbol: "", says: `A dent in the ${part}` }, SHOW);
+    return harm >= 1;
+  },
   /** Up in the air at once, for whoever has the code that gives everything. */
   given: (face: number, lift: number): void => gets({ ...NEW }, aloft(face, lift)),
   hint: (): string | null => { if (jet.now) return stands(jet.run) && performance.now() > tells ? `Leave the ${says()}` : null; const p = meant(); return p && `Take the ${KINDS[p.kind].says}`; },
@@ -55,9 +69,9 @@ export const jets = {
   leaves: (free: (x: number, y: number) => boolean, wreck = false): void => {
     const p = jet.now;
     if (!p) return;
-    const { x, y } = me, { face } = jet.run, c = Math.cos(face), s = Math.sin(face), [ahead, aside] = KINDS[p.kind].door;
+    const { x, y } = me, { face } = jet.run;
     jet.left = [...jet.left, { ...p, x, y, way: face, wreck }].slice(-KEEPS);
-    const at = [[ahead, aside], [ahead, -aside], [-ahead, aside], [-ahead, -aside], [0, 0]].map(([a, b]) => ({ x: x + c * a - s * b, y: y + s * a + c * b })).find((q) => free(q.x, q.y));
+    const at = exits(p.kind, x, y, face).find((q) => free(q.x, q.y));
     if (at) Object.assign(me, at);
     lets();
   },

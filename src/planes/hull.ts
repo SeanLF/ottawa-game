@@ -4,5 +4,7 @@ export const KINDS: readonly Kind[] = [{ says: "jet", long: 18, seat: [16.3, 4.1
 /** From so near its outline he can take it. */
 export const REACH = 6;
 const offLine = (x: number, y: number, [ax, ay]: readonly [number, number], [bx, by]: readonly [number, number]): number => { const dx = bx - ax, dy = by - ay, k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - k * dx, y - ay - k * dy); };
-/** How far a place is from the outline of a plane, body and wings, in its own metres ahead and aside. */
-export const offPlane = (kind: number, along: number, aside: number): number => { const { long, wing: [root, tip] } = KINDS[kind], side = Math.abs(aside); return Math.min(offLine(along, side, [-long, 0], [long, 0]), offLine(along, side, root, tip)); };
+/** How far a place is from the middle line of the body, and from the line of the nearer wing, in the plane's own metres ahead and aside. */
+export const offBody = (kind: number, along: number, aside: number): number => offLine(along, aside, [-KINDS[kind].long, 0], [KINDS[kind].long, 0]);
+export const offWing = (kind: number, along: number, aside: number): number => offLine(along, Math.abs(aside), ...KINDS[kind].wing);
+export const offPlane = (kind: number, along: number, aside: number): number => Math.min(offBody(kind, along, aside), offWing(kind, along, aside));
