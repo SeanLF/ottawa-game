@@ -12,6 +12,7 @@ import { brush } from "./brush";
 import { around, type Box, clearOf, type Edges, offBoxes, offPosts, type Post, wallsNear } from "../room";
 import { world } from "../world";
 import { atCar, atPost, atWall, bumped, type Contact, type Held } from "./contact.ts";
+import { batter, taken, wears } from "./taken.ts";
 import { happen } from "../happens.ts";
 import { rumble } from "./feel";
 import { hold } from "./hold";
@@ -553,6 +554,9 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     if (!n && !rests) settle(1, room, ride);
     const { held, felt } = bumped(against, touches, me, performance.now() / 1000);
     against = held;
+    const { ride: rides } = world.get(), under = rides === "walk" ? null : rides, model = under && own(under).engine && (taken.now?.ride === under ? taken.now.model : own(under).model);
+    wears(under);
+    if (felt && model) batter(model, m.face, felt);
     if (felt) { rumble(felt.cause, felt.into / 12, felt.into / 6, 110); if (felt.into > KNOCKS) happen("hurt", "crash", felt.into); }
     if (dt) { const k = 1 - Math.exp(-6.3 * dt); vx += ((me.x - x0) / dt - vx) * k; vy += ((me.y - y0) / dt - vy) * k; rise += (((eye ?? 0) + me.lift - z0) / dt - rise) * k; }
     wrote = me.look;

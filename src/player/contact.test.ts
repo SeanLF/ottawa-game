@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { atCar, atPost, atWall, bumped, type Contact, type Held } from "./contact.ts";
 
-const wall = [0, -50, 0, 50], hit = (more: Partial<Contact> = {}): Contact => ({ cause: "wall", into: 6, along: 0, ...more });
+const wall = [0, -50, 0, 50], hit = (more: Partial<Contact> = {}): Contact => ({ cause: "wall", into: 6, along: 0, side: 0, ...more });
 /** Goes through moments of 1/60 s and says at which of them it rumbled. */
 const ride = (seconds: number, at: (t: number) => { x: number; y: number; touch: Contact[] }): [time: number, cause: string][] => {
   let held: Held[] = [];
@@ -15,6 +15,7 @@ test("what he runs into names the rumble", () => {
   const me = { x: -0.6, y: 3, vx: 8, vy: 0 };
   assert.equal(atWall(wall, me)?.cause, "wall");
   assert.equal(atWall(wall, me)?.into, 8);
+  assert.ok(Math.abs(atWall(wall, me)?.side ?? 9) < 1e-9);
   assert.equal(atPost([{ x: 0, y: 3, r: 0.4 }], me)?.cause, "post");
   assert.equal(atPost([{ x: 0, y: 3, r: 0.4, skirt: 0 }], me)?.cause, "tree");
   assert.equal(atCar(-0.2, 0, me)?.cause, "car");

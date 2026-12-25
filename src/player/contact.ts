@@ -1,12 +1,12 @@
 import type { Post } from "../room.ts";
 
-/** What he can run into on a ride. `into` is the speed towards it, `along` the speed past it, both in m/s. */
-export interface Contact { cause: "wall" | "post" | "tree" | "car"; into: number; along: number }
+/** What he can run into on a ride. `into` is the speed towards it, `along` the speed past it, both in m/s. `side`: the direction in which it lies from him, in radians from east. */
+export interface Contact { cause: "wall" | "post" | "tree" | "car"; into: number; along: number; side: number }
 export interface Held { cause: Contact["cause"]; x: number; y: number; at: number }
 interface Going { x: number; y: number; vx: number; vy: number }
 const SOFT = 2, GLANCE = 0.45, PLACE = 3, LINGER = 3.5, ME = 0.32, SEEN = 1.5;
 
-const met = (cause: Contact["cause"], nx: number, ny: number, { vx, vy }: Going): Contact => ({ cause, into: Math.max(0, -(vx * nx + vy * ny)), along: Math.abs(vy * nx - vx * ny) });
+const met = (cause: Contact["cause"], nx: number, ny: number, { vx, vy }: Going): Contact => ({ cause, into: Math.max(0, -(vx * nx + vy * ny)), along: Math.abs(vy * nx - vx * ny), side: Math.atan2(-ny, -nx) });
 /** The wall he stands against, by the wall that is drawn: `near` holds segments of four numbers. Null when none is near, so what stopped him there cannot be seen. */
 export const atWall = (near: readonly number[], me: Going): Contact | null => {
   let best = SEEN, nx = 0, ny = 0;
