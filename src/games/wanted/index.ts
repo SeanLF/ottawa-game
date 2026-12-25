@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { Module } from "..";
 import { hush, note } from "../../chrome/view";
 import { input } from "../../controls";
@@ -7,12 +8,17 @@ import { rows, type Vehicle } from "../../player/move.ts";
 import { type Mount, taken } from "../../player/taken.ts";
 import type { Parked, Ride } from "../../traffic";
 import { world } from "../../world";
+import { quietAt } from "../quiet";
+import { CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
 import { landing, meant, rides, upset } from "./taking.ts";
 
 type Prize = { x: number; y: number; ride: Ride; stands?: undefined } | { x: number; y: number; stands: Parked; ride?: undefined };
-const TELLS = 1.2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4;
-export const start: Module["start"] = async (stage) => {
-  const crowd = stage.crowd(), robbed = new Map<Person, number>();
+const amount = z.number().positive(), numbers = z.strictObject({ most: amount.int(), falls: amount, tells: amount, far: amount, close: amount, touch: amount, brisk: amount, bumps: amount.int(), within: amount, passes: amount, crowd: amount.int(), swift: amount }), deed = z.strictObject({ leaves: amount.int(), says: z.string() }), deeds = z.strictObject({ ride: deed, bump: deed, crowd: deed, shot: deed });
+const HELLO = 9, TELLS = 1.2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4;
+export const start: Module["start"] = async (stage, row) => {
+  const rules = numbers.parse(row.numbers), gives = deeds.parse(row.gives), crowd = stage.crowd(), robbed = new Map<Person, number>(), begun = uni.uT.value;
+  let law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), told = "";
+  const seen = (): boolean => witnessed(crowd.people.filter((p) => !crowd.child(p)), me, rules);
   let near: Prize | null = null, said = 0, stopped = false, last = stage.pose();
   const mountOf = (p: Prize): Mount => { const { model } = p.ride ?? p.stands; return { ride: rides.takes[model].ride as Vehicle, model, paint: p.ride ? `#${p.ride.paint.getHexString()}` : p.stands.paint }; };
   const nameOf = (p: Prize): string => `Take the ${rides.takes[(p.ride ?? p.stands).model].says}`;
@@ -41,6 +47,7 @@ export const start: Module["start"] = async (stage) => {
       if (!got) return false;
       const spot = landing(got, from, rides.aside, stage.free), who = crowd.alight(got.rider, { ...spot, z: got.z, face: Math.atan2(got.y - spot.y, got.x - spot.x) });
       if (who) robbed.set(who, uni.uT.value);
+      law = did(law, gives.ride, who !== null || seen(), uni.uT.value, rules, rides.takes[got.model].says);
       at = got;
     } else { at = prize.stands; street.unpark(prize.stands); }
     if (taken.now) leave();
@@ -51,7 +58,7 @@ export const start: Module["start"] = async (stage) => {
     me.y = at.y;
     stage.turn(at.face);
     world.set({ ride: mount.ride });
-    last = { ...at, ride: mount.ride };
+    last = { ...at, speed: 0, ride: mount.ride };
     return true;
   };
   input.on("take", take);
@@ -62,12 +69,25 @@ export const start: Module["start"] = async (stage) => {
     return now.act === "jog" ? (Math.hypot(dx, dy) < AWAY ? { act: "fist", since: now.since } : { act: "jog", pace: now.pace ?? rows.walk.cruise / 2, to: [dx, dy] }) : { act: now.act, since: now.since };
   };
   crowd.rule({ least: 0, begin: () => {}, of });
+  const minds = (quiet: boolean, speed: number, riding: boolean): void => {
+    const t = uni.uT.value, off = (p: Person): number => Math.hypot(p.x - me.x, p.y - me.y), grown = speed > rules.brisk && !quiet ? crowd.people.filter((p) => !crowd.child(p) && !robbed.has(p) && off(p) < rules.passes) : [];
+    const bumps = tally(touched, grown.filter((p) => off(p) < rules.touch), t, { many: rules.bumps, within: rules.within }), passes = tally(passed, riding && speed > rules.swift ? grown : [], t, { many: rules.crowd, within: rules.within });
+    touched = bumps.now;
+    passed = passes.now;
+    if (bumps.full) law = did(law, gives.bump, true, t, rules);
+    if (passes.full) law = did(law, gives.crowd, true, t, rules);
+    law = pass(law, [...robbed.keys()].some((p) => off(p) < rules.far), t, rules);
+    const leaves = { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: reason(law, t, rules) }, line = t - begun < HELLO ? "Walk up to somebody on a bike and take it: {take}" : "", now = JSON.stringify([leaves, line]);
+    if (now !== told) { told = now; stage.board({ leaves, counts: [], sight: "off", hits: 0, hurts: 0, line, again: false }); }
+  };
   return {
     step: (_, ready) => {
       const pose = stage.pose(), own = taken.now;
       if (own && world.get().ride !== own.ride) leave();
       last = pose;
-      const you = ready ? stage.player() : null, found = you ? meant({ x: me.x, y: me.y, look: me.look }, offers(), rides.reach, near) : null, was = near;
+      const quiet = quietAt(me.x, me.y) !== null;
+      minds(quiet, pose.speed, pose.ride !== null);
+      const you = ready && !quiet ? stage.player() : null, found = you ? meant({ x: me.x, y: me.y, look: me.look }, offers(), rides.reach, near) : null, was = near;
       near = found && was && same(was, found) ? Object.assign(was, { x: found.x, y: found.y }) : found;
       taken.near = near ? mountOf(near) : null;
       if (!near) { if (was) hush(); said = 0; return; }
@@ -77,6 +97,7 @@ export const start: Module["start"] = async (stage) => {
       if (stopped) return;
       stopped = true;
       crowd.rule(null);
+      stage.board(null);
       input.on("take", () => false);
       hush();
       taken.near = null;

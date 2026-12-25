@@ -9,5 +9,14 @@
       "dogs": { "bitten": true, "hit": "cured", "shot": "spared", "pace": 2.4, "reach": 0.9 }
     }
   },
-  "wanted": { "says": "Wanted", "numbers": {} }
+  "wanted": {
+    "says": "Wanted",
+    "numbers": { "most": 5, "falls": 10, "tells": 2, "far": 22, "close": 5, "touch": 0.75, "brisk": 2.4, "bumps": 3, "within": 12, "passes": 1.7, "crowd": 5, "swift": 3.2 },
+    "gives": {
+      "ride": { "leaves": 1, "says": "Took a {ride}" },
+      "bump": { "leaves": 1, "says": "Bumped into people" },
+      "crowd": { "leaves": 1, "says": "Rode through a crowd" },
+      "shot": { "leaves": 2, "says": "Shot somebody" }
+    }
+  }
 }
