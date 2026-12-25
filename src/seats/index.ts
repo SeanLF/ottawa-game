@@ -8,7 +8,7 @@ import { hails } from "./hail.ts";
 import { type Aboard, banks, offered, type Seat } from "./places.ts";
 import { AGAIN as WAITS, meant, twice } from "./rest.ts";
 
-const LATELY = 0.7, RUNS = 7, STROLLS = 0.6, REMINDS = 6000, TELLS = 5, LOOKS = 0.25, SLOW = 0.25, SHOW = 1600, AGAIN = 1, SAYS = "Sit down", OUT = "Get off", JUMPS = "Get off while it drives", STAYS = 30000, ROOMS = new Set(["thumb"]);
+const LATELY = 0.7, RUNS = 7, STROLLS = 0.6, FIRST = 0.15, REMINDS = 6000, TELLS = 5, LOOKS = 0.25, SLOW = 0.25, SHOW = 1600, AGAIN = 1, SAYS = "Sit down", OUT = "Get off", JUMPS = "Get off while it drives", STAYS = 30000, ROOMS = new Set(["thumb"]);
 /** Offers him the seat that he stands at, and lets him up again. */
 export const resting = (walker: Player): { step: (dt: number) => void } => {
   let since = 0, said = 0, rested = 0, says: Aboard["says"] = SAYS;
@@ -22,7 +22,11 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
   };
   /** The bus that was offered a moment ago: its doors may just begin to close. */
   let lately: { seat: Seat; t: number } | null = null;
+  /** The seat beside a driver, with the other key. */
+  input.on("fare", () => { const to = !walker.seated() && free() && offered.fare?.(); if (!to || !walker.sit(to)) return false; offered.seated = true; offered.fare = null; if (see("notice").action) hush(); return true; });
   const him = { x: 0, y: 0, z: 0, look: 0 };
+  /** How much he looks at the nearest door of a bus or a tram: what he looks at more goes first. */
+  const facing = ({ mid }: Aboard): number => { const x = mid.x - me.x, y = mid.y - me.y; return (x * Math.cos(me.look) + y * Math.sin(me.look)) / (Math.hypot(x, y) || 1); };
   let asked = -Infinity, next = "", open = false;
   const now = (): number => performance.now() / 1000;
   /** While the doors are shut he is asked once more, or told where he can get off. */
@@ -69,7 +73,7 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
     since = 0;
     said += LOOKS;
     /** What else he could take or do here goes before a bench, and so does news. A bus is there for some seconds only, so it goes before them. */
-    const best = seat(), to = best?.on || !see("told") || mine() ? best : null, now = to?.on?.says ?? SAYS;
+    const found = seat(), best = found?.on && offered.prize > facing(found.on) + FIRST ? null : found, to = best?.on || !see("told") || mine() ? best : null, now = to?.on?.says ?? SAYS;
     offered.ride = to?.on !== undefined;
     if (to?.on) { lately = { seat: to, t: performance.now() / 1000 }; to.on.holds?.(); }
     offered.now = to !== null;

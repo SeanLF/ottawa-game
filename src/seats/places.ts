@@ -9,7 +9,7 @@ export interface Bank { near: (x: number, y: number) => Iterable<Seat>; sat?: ()
 export const SITS = 0.45;
 export const banks = new Map<string, Bank>();
 /** What the page must know of it before he sits: whether a seat is offered to him. */
-export const offered = { now: false, seated: false, /** He rides along on something, so nothing on the street minds him. */ carried: false, /** He is in it and looks out with his own eyes. */ within: false, /** He is on his way into it, so it stops for him. */ boards: false, /** Something that stands only for a moment is offered: it goes before what he could take. */ ride: false };
+export const offered = { now: false, seated: false, /** He rides along on something, so nothing on the street minds him. */ carried: false, /** He is in it and looks out with his own eyes. */ within: false, /** He is on his way into it, so it stops for him. */ boards: false, /** Something that stands only for a moment is offered: it goes before what he could take. */ ride: false, /** How much he looks at what he could take, from 1 to -1, or -2 for nothing. */ prize: -2, /** The place beside a driver that he can have with the other key. */ fare: null as (() => Seat) | null };
 
 const HANDS = ["take", "use", "lace", "sit", "reload"];
 /** What a tap of the hand button tries, in this order: it does what the notice on the screen says, and in a seat it lets him up. */

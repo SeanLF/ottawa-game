@@ -35,6 +35,7 @@ import type { Box } from "./transit/sight";
 import { drive, garage, packed, type Vehicle, type Yard } from "./wheels";
 import { buses as school, much } from "./day";
 import { dressed } from "./taking/livery.ts";
+import { hailed, hails } from "./seats/hail.ts";
 import { offered } from "./seats/places.ts";
 import { layers } from "./world";
 
@@ -43,10 +44,12 @@ type Fleet = "cars" | "bikes" | "buses" | "ploughs" | "carts";
 interface Rule { accelerate: number; brake: number; gap: number; headway: number; pace?: number; turn?: number }
 interface Crew { route: [way: number, forth: boolean][]; gang: Ride[] }
 interface Path { at: number[]; up: number[]; far: number[]; pace: number[] }
-export interface Ride { harm?: Harm; fleet: Fleet; kind: number; path: Path; s: number; v: number; way: number; forth: boolean; lane: number; paint: THREE.Color; front: number; rear: number; wide: number; tall: number; model: string; gap: number; lead: number; wait: number; x: number; y: number; z: number; dx: number; dy: number; move: Motion; rider: Rider | null; /** The horse before it and its driver. */ team?: Team; draw: number; look: number; yard: Yard | null; crew: Crew | null; gear?: Gear; leg: number; file: number; off: number; slide: number; goal: number; calm: number; peek: number; turned: number; rang: number; gates: Gate[]; seen: number; by: unknown; legs: { key: number; lane: number; end: number }[]; own: number; nerve: Nerve; /** Turning round in the street: the way, and how far along it. */ turn: Turning | null; /** Metres to the left of its lane, to get past something that stands there. */ over: number; /** The driver is gone, the door is open. */ left: boolean; open: number; /** Whether its driver has seen him: since when he is in the way, and how long the foot takes to the brake. */ eyes?: { since: number; last: number; slow: number; honks: boolean }; him?: boolean; /** Somebody drove into it: it slides aside and stands for a while. */ hit?: { until: number; x: number; y: number; vx: number; vy: number } }
+export interface Ride { harm?: Harm; /** When he last was on his way onto it, how long it has waited for him, and how it climbs. */ calls?: number; waited?: number; rise?: number; fleet: Fleet; kind: number; path: Path; s: number; v: number; way: number; forth: boolean; lane: number; paint: THREE.Color; front: number; rear: number; wide: number; tall: number; model: string; gap: number; lead: number; wait: number; x: number; y: number; z: number; dx: number; dy: number; move: Motion; rider: Rider | null; /** The horse before it and its driver. */ team?: Team; draw: number; look: number; yard: Yard | null; crew: Crew | null; gear?: Gear; leg: number; file: number; off: number; slide: number; goal: number; calm: number; peek: number; turned: number; rang: number; gates: Gate[]; seen: number; by: unknown; legs: { key: number; lane: number; end: number }[]; own: number; nerve: Nerve; /** Turning round in the street: the way, and how far along it. */ turn: Turning | null; /** Metres to the left of its lane, to get past something that stands there. */ over: number; /** The driver is gone, the door is open. */ left: boolean; open: number; /** Whether its driver has seen him: since when he is in the way, and how long the foot takes to the brake. */ eyes?: { since: number; last: number; slow: number; honks: boolean }; him?: boolean; /** Somebody drove into it: it slides aside and stands for a while. */ hit?: { until: number; x: number; y: number; vx: number; vy: number } }
 interface Turning { way: Pose[]; k: number; to: number; forth: boolean; line: number[] }
 interface Post { x: number; y: number; r: number }
 const NOWHERE: readonly Post[] = [], GIVES = 1.2;
+/** How long a carriage waits for him, how straight he looks at it, how far to the side he may stand, from where on it forgets him, how hard it brakes for him, and which point of it stops beside him, ahead of its hind axle. */
+const WAITED = 6, SEES = 0.9, KERB = 9, FORGETS = 32, EASY = 1.3, HALTS = 0.5;
 export interface Taken { harm?: Harm; model: string; paint: string; x: number; y: number; z: number; face: number; rider: string; /** Who sat on a carriage. */ people: string[]; /** The carriage itself with its horse, to be put back where he leaves it. */ wagon?: Ride }
 export interface Parked { harm?: Harm; model: string; paint: string; x: number; y: number; z: number; face: number; kind: number; draw: number; /** It lies where somebody dropped it. */ lies?: boolean; /** What a car is for bullets and blows; a bike has none. */ car?: Standing }
 /** One round piece of what stands or moves in the street. */
@@ -432,13 +435,17 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (r.s > 160 && !r.turn) { const cut = spot(p, r.s - 40).k - 1, base = p.far[cut]; p.at.splice(0, cut * 2); p.up.splice(0, cut); p.pace.splice(0, cut); p.far = p.far.slice(cut).map((v) => v - base); r.s -= base; r.seen -= base; for (const l of r.legs) l.end -= base; for (const g of r.gates) { g.edge -= base; g.a -= base; g.b -= base; g.trace = null; } }
       spot(p, r.s + r.front * 0.5, 1, mid);
       if (!r.turn && (frame + r.look) % (bike ? 6 : 3) === 0) { if (bike) weave(r, clock); else { see(r); if ((r.fleet === "cars" || team) && !r.left && (r.over || r.wait > 0.8)) passes(r); } }
+      /** A carriage stops for somebody at the kerb who looks at it, and for him while he gets on. */
+      const asks = uni.uT.value - (r.calls ?? -9) < 0.3, left3 = team && !r.left && !asks && far < 60 && (r.waited ?? 0) < WAITED ? hailed(hails.him, r, HALTS, KERB, undefined, SEES) : null, stops = asks || left3 !== null, eased = Math.sqrt(2 * EASY * Math.max(0, left3 ?? 0));
+      if (team) r.waited = far > FORGETS ? 0 : (r.waited ?? 0) + (left3 !== null && r.v < 0.3 ? dt : 0);
       const wish = Math.max(0.01, Math.min(Math.max(2, Math.min(mid.pace, spot(p, r.s + r.front + r.v * 1.1, 1, soon).pace)) * (r.crew ? pack(r) : drawn ? drawn.pace : uni.uSeason.value.x > 0.5 ? 0.8 : 1) * (wild ? (mid.pace > (rule.turn ?? 0) + 0.5 ? wild.pace : 1.2) : 1), bike ? r.calm : Infinity, wild?.top ?? Infinity, r.over ? 6 : Infinity)), dv = r.v - r.lead, brake = rule.gap + Math.max(0, r.v * rule.headway * (wild?.close ?? 1) + r.v * dv / (2 * Math.sqrt(rule.accelerate * rule.brake))), slam = nerve !== null && halts(nerve) && !(bike && nerve.does === "starts" && r.v < SHY), pull = r.turn ? 0 : slam ? (r.v > 0 ? -SLAMS : 0) : Math.max(-7, rule.accelerate * (wild?.pull ?? 1) * (1 - (r.v / wish) ** 4 - (brake / Math.max(r.gap, 0.3)) ** 2));
       const { hit } = r;
       if (!r.turn) {
-        r.v = Math.max(0, r.v + pull * dt);
+        r.v = Math.max(0, r.v + (stops ? Math.min(pull, r.v > eased ? -EASY * 1.25 : pull) : pull) * dt);
+        if (stops && eased < 1 && r.v < 0.3) r.v = 0;
         if (r.gap < rule.gap * 0.8 && r.lead < 0.3 && (!r.him || r.v < ram.struck.least)) r.v = Math.min(r.v, r.gap * 0.5);
         r.gap -= Math.max(0, r.v - r.lead) * dt;
-        r.wait = r.v < 0.25 ? r.wait + dt : 0;
+        r.wait = r.v < 0.25 && !stops ? r.wait + dt : 0;
         if (hit) { const stops = Math.exp(-3.2 * dt); hit.x += hit.vx * dt; hit.y += hit.vy * dt; hit.vx *= stops; hit.vy *= stops; if (clock < hit.until) { r.v = 0; r.wait = 0; } else { const eases = Math.exp(-0.9 * dt); hit.x *= eases; hit.y *= eases; if (Math.hypot(hit.x, hit.y) < 0.03) r.hit = undefined; } }
         r.s += r.v * dt;
       }
@@ -448,7 +455,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (r.turn) { const { x, y, face } = poseOf(r.turn), up2 = ways[r.turn.to].up, long = (r.front - r.rear) * 0.62; Object.assign(a, { x, y, up: up2 }); Object.assign(b, { x: x + Math.cos(face) * long, y: y + Math.sin(face) * long, up: up2 }); }
       const lx = b.x - a.x, ly = b.y - a.y, l = Math.hypot(lx, ly) || 1, za = height(a.x, a.y, a.up), zb = height(b.x, b.y, b.up), t = drawn ? 0 : -r.rear / (r.front - r.rear);
       if (za === null || zb === null) { gone(k); continue; }
-      r.dx = lx / l; r.dy = ly / l; r.x = a.x + lx * t; r.y = a.y + ly * t; r.z = za + (zb - za) * t;
+      r.rise = (zb - za) / l; r.dx = lx / l; r.dy = ly / l; r.x = a.x + lx * t; r.y = a.y + ly * t; r.z = za + (zb - za) * t;
       if (hit) { r.x += hit.x; r.y += hit.y; }
       if (r.crew) { const works = r.wait < 1.5; r.gear = geared(r.gear ?? { ...still(), lift: 0 }, { ahead: r.v * dt, turn: 0, gauge: 0, works, dt }); if (works) clear2(r, r.x, r.y, r.dx, r.dy, 0); }
       if (!r.yard) continue;

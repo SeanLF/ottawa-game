@@ -54,7 +54,7 @@ const loads = (): boolean => see("hand") !== "empty" && input.run("reload") === 
 /** Each button that opens the wheel, what a tap of it does, and the page it opens. */
 const buttons: Button[] = [
   { action: "wheel", thumb: false, press: { since: null, open: false }, page: () => (see("hand") !== "empty" ? 0 : world.get().ride !== "walk" ? RIDES : sky.up ? SKY : page), tap: () => { const now = inUse(world.get(), see("hand")); if (now) away(now); else if (world.get().ride !== "walk") world.set({ ride: "walk" }); else { const own = last && standIn(last, shows); if (own) use(own); } } },
-  { action: "board", thumb: true, press: { since: null, open: false }, page: () => RIDES, tap: () => { if (input.device() === "mouse" && loads()) return; if (world.get().ride !== "walk" || learning.on || input.run("take") !== true) input.run("board"); } },
+  { action: "board", thumb: true, press: { since: null, open: false }, page: () => RIDES, tap: () => { if (input.device() === "mouse" && loads()) return; if (input.run("fare") === true) return; if (world.get().ride !== "walk" || learning.on || input.run("take") !== true) input.run("board"); } },
   { action: "arms", thumb: true, press: { since: null, open: false }, page: () => 0, tap: () => { if (input.device() === "pad" && loads()) return; for (const what of taps(offered)) if (input.run(what) === true) return; } },
   { action: "swap", thumb: false, over: "map", press: { since: null, open: false }, page: () => CITIES, tap: () => { input.run("swap"); } },
 ];

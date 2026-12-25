@@ -23,6 +23,7 @@ import type { Small } from "../rounds";
 import type { Parked, Ride } from "../traffic";
 import { jet, jets } from "../planes/jet";
 import { offered } from "../seats/places.ts";
+import { fare } from "../old/fare.ts";
 import { world } from "../world";
 import { armed } from "./armed.ts";
 import { keeps } from "./custody.ts";
@@ -32,7 +33,7 @@ import { heft, share, weightOf } from "../weight.ts";
 import { type Body, type Build, leapt, ram, under, wears, WRECK } from "./ram.ts";
 import { loan } from "../placed/loan";
 import { changes, fits, KINDS, type Stand, waiting } from "./stands.ts";
-import { beside, headway, landing, meant, rides, type Spot, upset } from "./taking.ts";
+import { beside, faces, headway, landing, meant, rides, type Spot, upset } from "./taking.ts";
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
@@ -41,12 +42,12 @@ type Loose = Folk["herd"][number];
 /** The cargo bikes that stand about in Solarpunk are there to be taken. */
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
 type Prize = Spot & { ride?: Ride; stands?: Parked; rider?: Person; loose?: Loose; small?: Small };
-const TELLS = 1.2, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4, KEEPS = 12, GONE = 120, GUIDES = 7, HORNS = 45, STOREY = 2.2, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
+const LATELY = 0.7, REMINDS = 7, STANDS = 0.4, TELLS = 1.2, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4, KEEPS = 12, GONE = 120, GUIDES = 7, HORNS = 45, STOREY = 2.2, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
 const ACCIDENTS = new Set(["ran", "crash", "bump", "crowd"]), ROOMS = new Set(["armed", "wheel", "thumb", ...Object.keys(register)]);
 /** Whatever somebody rides or has left standing near him, he can take, and leave anywhere again. */
 export const taking = (site: Site) => {
   const robbed = new Map<Person, number>(), locked = new Map<string, Parked>(), gone = new Set<string>(), left: Parked[] = [], sound = whistle();
-  let stocked = -99, near: Prize | null = null, said = 0, aboard: string | null = null, last = site.pose(), ruled: Folk | null = null, gun: ReturnType<typeof armed> | null = null, told = "null", drawn = -99;
+  let stocked = -99, near: Prize | null = null, /** What he was offered a moment ago, and when he took the last ride. */ lately: { prize: Prize; t: number } | null = null, began = -99, said = 0, aboard: string | null = null, last = site.pose(), ruled: Folk | null = null, gun: ReturnType<typeof armed> | null = null, told = "null", drawn = -99;
   const suffered = new WeakMap<Parked, number>(), wrecks = new Map<Parked, number>(), place = new THREE.Matrix4(), turned = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot3 = new THREE.Vector3();
   const engine = hum();
   let tyres: ReturnType<typeof skid> | null = null, smoke: ReturnType<typeof plume> | null = null, rode = site.pose().ride;
@@ -65,7 +66,7 @@ export const taking = (site: Site) => {
   const side = (at: Spot, dx: number, dy: number, body: { front: number; rear: number; wide: number } | null): Spot => (body ? beside(at, dx, dy, body, me) : { x: at.x, y: at.y });
   const offers = (): Prize[] => {
     const street = site.street(), open = (model: string): boolean => model in rides.takes;
-    return [...(street ? [...street.rides.filter((r) => open(r.model) && (r.rider ? !r.rider.child && !rowOf(street.who(r)).spared : r.yard !== null && !r.team?.gone)).map((ride) => ({ ...side(ride, ride.dx, ride.dy, ride.rider ? null : ride), ride })), ...street.parked.filter((s) => open(s.model) && !wrecks.has(s)).map((stands) => ({ ...side(stands, Math.cos(stands.face), Math.sin(stands.face), motorOf(stands.model)), stands }))] : []), ...site.machines().filter((m) => typeof m.his !== "function" && open(m.fleet)).map((small) => ({ ...side(small, small.dx, small.dy, small), small })), ...(site.crowd()?.herd ?? []).map((loose) => ({ x: loose.x, y: loose.y, loose }))];
+    return [...(street ? [...street.rides.filter((r) => open(r.model) && (r.rider ? !r.rider.child && !rowOf(street.who(r)).spared : r.yard !== null && !r.team?.gone)).map((ride) => ({ ...side(ride, ride.dx, ride.dy, ride.rider ? null : ride), ride, ...(ride.team && { reach: rides.kerb }) })), ...street.parked.filter((s) => open(s.model) && !wrecks.has(s)).map((stands) => ({ ...side(stands, Math.cos(stands.face), Math.sin(stands.face), motorOf(stands.model)), stands }))] : []), ...site.machines().filter((m) => typeof m.his !== "function" && open(m.fleet)).map((small) => ({ ...side(small, small.dx, small.dy, small), small })), ...(site.crowd()?.herd ?? []).map((loose) => ({ x: loose.x, y: loose.y, loose }))];
   };
   const far = (p: Spot): boolean => Math.hypot(p.x - me.x, p.y - me.y) > GONE;
   /** Bikes stand at the bike stands around him; the ones he took do not come back, and what he left behind long ago is cleared away. */
@@ -115,7 +116,9 @@ export const taking = (site: Site) => {
   };
   const take = (): boolean => {
     if (boards()) return true;
-    const street = site.street(), crowd = site.crowd(), prize = near;
+    /** On a carriage the same key lets him down again. */
+    if (wagon) { world.set({ ride: "walk" }); hush(); return true; }
+    const street = site.street(), crowd = site.crowd(), prize = near ?? (lately && uni.uT.value - lately.t < LATELY ? lately.prize : null);
     if (!prize || !street || !crowd) return false;
     const mount = mountOf(prize), from = { x: me.x, y: me.y }, bare = empty(prize), own = me.dream > 0 || bare || !!prize.loose || (!!prize.stands && left.includes(prize.stands));
     let at: { x: number; y: number; z: number; face: number }, had = 0, got2: Small | null = null, got3: Ride | null = null;
@@ -156,8 +159,9 @@ export const taking = (site: Site) => {
     wagon = got3;
     if (got2) got2.his = () => { const p = site.pose(); return { x: p.x, y: p.y, z: p.z, face: p.face, v: p.speed, works: true }; };
     gun?.away();
-    near = null;
+    near = lately = null;
     hush();
+    began = uni.uT.value;
     taken.now = mount;
     worn.now = had;
     rode = mount.ride;
@@ -311,16 +315,22 @@ export const taking = (site: Site) => {
       gun?.rest(game !== "none");
       if (game === "none") { gun?.step(dt, ready && here !== null && (pose.ride === null || rows[pose.ride as Vehicle].arms === true) && !law.held()); shows(); } else told = "";
       const was = near, eye = { x: me.x, y: me.y, look: me.look }, riders = law.riders(), known = (all: Prize[]): Prize[] => all.map((p) => (was && same(was, p) ? Object.assign(was, { x: p.x, y: p.y }) : p));
-      near = ready && here && !offered.carried && !jet.now && !pose.sits && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
+      near = ready && here && !offered.carried && !wagon && !jet.now && !pose.sits && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
       taken.near = near ? mountOf(near) : riders.length || crowd?.herd.length ? { ride: "horse", model: "horse", paint: "" } : null;
       const plane = ready && here && !near && !offered.carried && !pose.ride && !pose.sits && !law.held() ? jets.hint() : null;
       if (!plane && aboard && !offered.ride) hush();
       const other = plane !== aboard;
       aboard = plane;
+      offered.prize = near ? faces(eye, near) : -2;
+      if (near) lately = { prize: near, t: uni.uT.value };
+      const cab = near?.ride, place = cab?.team && !pose.ride && !empty(near as Prize) ? rides.takes[cab.model].seat : undefined;
+      offered.fare = cab && place && (place.x === 0 || (cab.team?.sits.length ?? 0) < 2) ? () => fare(cab, place, me, () => site.street()?.rides.includes(cab) === true && cab.team?.gone === false && cab.team.sits.length > 0) : null;
       if (offered.ride) { said = 0; return; }
+      /** On a carriage he reads how he gets down when he has just taken it, and whenever it stands. */
+      if (wagon && ready) { if ((uni.uT.value - began < REMINDS || Math.abs(pose.ahead) < STANDS) && uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: "Get off", action: by() }, SHOW); } return; }
       if (plane) { if (other || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: plane, action: by() }, SHOW); } return; }
       if (!near) { if (was) hush(); said = 0; return; }
-      if (near !== was || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: hint(near, pose.ride !== null), action: by() }, SHOW); }
+      if (near !== was || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: hint(near, pose.ride !== null), action: by(), ...(offered.fare && { other: { says: "Ride along", action: "board" } }) }, SHOW); }
     },
   };
 };

@@ -3,17 +3,19 @@ import raw from "./rides.json" with { type: "json" };
 
 const at = z.record(z.string(), z.strictObject({ turn: z.number(), out: z.number(), side: z.number(), nose: z.number().optional() }));
 const phase = z.strictObject({ act: z.enum(["startle", "jog", "fist", "shield"]), lasts: z.number().positive(), pace: z.number().positive().optional() });
-export const rides = z.strictObject({ reach: z.number().positive(), leaps: z.number().positive(), aside: z.number().positive(), stands: z.strictObject({ share: z.number().min(0).max(1), room: z.number().positive(), most: z.number().int(), shared: z.strictObject({ model: z.string(), paint: z.string() }), motors: z.strictObject({ model: z.string(), share: z.number().min(0).max(1), long: z.number().positive(), paints: z.record(z.string(), z.number().positive()), at }), at }), takes: z.record(z.string(), z.strictObject({ ride: z.string(), says: z.string().min(1) })), robbed: z.array(phase).min(1) }).parse(raw);
+export const rides = z.strictObject({ reach: z.number().positive(), /** From how far he can take what a driver stops before the kerb. */ kerb: z.number().positive(), leaps: z.number().positive(), aside: z.number().positive(), stands: z.strictObject({ share: z.number().min(0).max(1), room: z.number().positive(), most: z.number().int(), shared: z.strictObject({ model: z.string(), paint: z.string() }), motors: z.strictObject({ model: z.string(), share: z.number().min(0).max(1), long: z.number().positive(), paints: z.record(z.string(), z.number().positive()), at }), at }), takes: z.record(z.string(), z.strictObject({ ride: z.string(), says: z.string().min(1), /** Where a passenger sits. */ seat: z.strictObject({ x: z.number(), z: z.number(), floor: z.number() }).optional() })), robbed: z.array(phase).min(1) }).parse(raw);
 export type Phase = z.infer<typeof phase>;
-export interface Spot { x: number; y: number }
+export interface Spot { x: number; y: number; /** From how far away he may mean it, when that is farther than usual: only before him. */ reach?: number }
 
-const HOLDS = 1.3, CLOSE = 1.3, BEHIND = -0.2, TURNED = 0.9;
+const HOLDS = 1.3, CLOSE = 1.3, BEHIND = -0.2, TURNED = 0.9, FACES = 0.6;
+/** How much he looks at it: 1 straight, -1 away from it. */
+export const faces = ({ x, y, look }: Spot & { look: number }, o: Spot): number => { const far = Math.hypot(o.x - x, o.y - y); return far < 0.01 ? 1 : ((o.x - x) * Math.cos(look) + (o.y - y) * Math.sin(look)) / far; };
 /** The ride he means: near, and rather in front of him than beside. The one he was offered keeps the offer a little longer. */
 export const meant = <T extends Spot>({ x, y, look }: Spot & { look: number }, all: Iterable<T>, reach: number, had: T | null): T | null => {
   let best: T | null = null, least = Infinity;
   for (const o of all) {
-    const far = Math.hypot(o.x - x, o.y - y), front = far < 0.01 ? 1 : ((o.x - x) * Math.cos(look) + (o.y - y) * Math.sin(look)) / far;
-    if (far > reach * (o === had ? HOLDS : 1) || (front < BEHIND && far > CLOSE)) continue;
+    const far = Math.hypot(o.x - x, o.y - y), front = faces({ x, y, look }, o), holds = o === had ? HOLDS : 1;
+    if (far > (o.reach ?? reach) * holds || (far > reach * holds && front < FACES) || (front < BEHIND && far > CLOSE)) continue;
     const worth = far - TURNED * front - (o === had ? 0.4 : 0);
     if (worth < least) { least = worth; best = o; }
   }
