@@ -1,3 +1,4 @@
+import { taken } from "./lots.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { elderly, teachersOf } from "../houses/learn.ts";
@@ -25,4 +26,10 @@ test("no proven house has a wall of concrete, metal or glass", () => {
   const old = teachersOf([...pictures.values()].filter((r) => r.sure >= SURE)).filter(elderly);
   assert.ok(old.length > 40 && new Set(old.map((t) => t.class)).size > 1);
   for (const { face, storeys } of old) assert.ok(["brick", "stone", "boards"].includes(face.wall.made) && storeys < 6);
+});
+
+test("no house of a rule stands in the yard of the college, but one may stand across the street", () => {
+  const home = (a: [number, number], b: [number, number]) => ({ a, b, deep: 7, use: "home" as const, seed: 1, like: 0 });
+  assert.equal(taken(home([790, 469.4], [784, 465.9])), true);
+  assert.equal(taken(home([772, 484], [778, 487.5])), false);
 });
