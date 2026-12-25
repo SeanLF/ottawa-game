@@ -3,13 +3,14 @@ import test from "node:test";
 import events from "./events.json" with { type: "json" };
 import { carried, under } from "./mix.ts";
 import moments from "./moments.json" with { type: "json" };
-import { weight } from "./steps.ts";
+import { used, weight } from "./steps.ts";
 
 /** clips.ts brings every clip to AT, and the songs are cut to SONG, both in LUFS. */
 const AT = -18, SONG = -20, HALF = 0.25, dB = (share: number): number => 20 * Math.log10(share);
-test("he hears his own feet over the music, on any ground, while he only walks", () => {
+test("his own feet lie under the music, on any ground, and are not lost: he found them too loud", () => {
   const music = SONG + dB(HALF * under);
-  for (const [name, { loud }] of Object.entries(events)) if (name.startsWith("step ")) assert.ok(AT + dB(loud * weight(1.4)) > music, `${name} ${(AT + dB(loud * weight(1.4))).toFixed(1)} against ${music.toFixed(1)}`);
+  for (const [name, { loud }] of Object.entries(events)) if (name.startsWith("step ")) { const step = AT + dB(loud * weight(1.4)); assert.ok(step < music && step > music - 12, `${name} ${step.toFixed(1)} against ${music.toFixed(1)}`); }
+  assert.ok(used(0) === 1 && used(40) < 0.6, "an even walk fades");
 });
 test("snow leaves his own steps alone and takes the edge off what is far", () => {
   assert.deepEqual(carried(0, 1), { loud: 1, high: 1 });

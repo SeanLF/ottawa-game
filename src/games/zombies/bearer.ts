@@ -6,6 +6,8 @@ import type { Hold, Rides } from "../../player/hold";
 import { about } from "../../rides/board";
 import { type Act, carriage, type Now, REACHES, type Sheet, type Walk } from "./carriage.ts";
 import { sleeves } from "./sleeves.ts";
+import type { Piece } from "./guns.ts";
+import { WRIST } from "./sleeves.ts";
 import { eased, fired, footing, holstered, next, pulled, ready, type Wish } from "./stance.ts";
 
 /** Whoever has the gun in his hands: his body seen from outside, and his arms for his own eyes. */
@@ -27,8 +29,8 @@ export interface Bearer {
   gun: (into: THREE.Matrix4) => boolean;
   /** On a ride: his right arm leaves it for the gun. */
   rides: Rides;
-  /** Puts his arms where the gun has its place before his eyes, and says where the gun is then. With `one` hand the left one stays away until he loads. */
-  eyes: (place: THREE.Matrix4, gun: THREE.Matrix4, aim: number, one: boolean) => void;
+  /** Puts his arms where the gun has its place before his eyes, and says where the gun is then. With `one` hand, or a gun for a single one, the left stays away until he loads. */
+  eyes: (place: THREE.Matrix4, gun: THREE.Matrix4, aim: number, one: boolean, single?: Piece["single"]) => void;
   stow: () => void;
 }
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
@@ -40,7 +42,7 @@ export const recorded = async (scene: THREE.Scene, holds: string, load: (file: s
   const cells = new Uint16Array(BONES * 12), floor = { value: 0 }, body = await figure(MINE.body, BONES, 1, floor, cells), his = carriage(own, moves, walks), stood = (acts as Record<"stand", Act>).stand, limbs = own.bones.flatMap((n, k) => (/^(clavicle|upperarm|lowerarm|hand)_/.test(n) ? [k] : [])), bones = limbs.map(() => new THREE.Bone());
     body.whole.visible = false;
   scene.add(body.whole);
-  const arms = new THREE.SkinnedMesh(shape, skin), idle: Walk = { a: stood, x: 0, b: stood, y: 0, k: 0 }, back = new THREE.Matrix4(), gun = new THREE.Matrix4(), look = new THREE.Vector3(), way = new THREE.Matrix4(), palms = own.hands.map((p) => new THREE.Vector3(...(p as [number, number, number])));
+  const arms = new THREE.SkinnedMesh(shape, skin), idle: Walk = { a: stood, x: 0, b: stood, y: 0, k: 0 }, back = new THREE.Matrix4(), gun = new THREE.Matrix4(), look = new THREE.Vector3(), way = new THREE.Matrix4(), wrist = limbs.findIndex((k) => own.bones[k] === "hand_r"), sleeve = limbs.flatMap((k, i) => (/^(clavicle|upperarm|lowerarm)_r$/.test(own.bones[k]) ? [i] : [])), bent = new THREE.Euler(), at = new THREE.Matrix4(), palms = own.hands.map((p) => new THREE.Vector3(...(p as [number, number, number])));
   arms.bindMode = THREE.DetachedBindMode;
   arms.bind(new THREE.Skeleton(bones, limbs.map(() => new THREE.Matrix4())), new THREE.Matrix4());
   arms.matrixAutoUpdate = false;
@@ -74,11 +76,21 @@ export const recorded = async (scene: THREE.Scene, holds: string, load: (file: s
       feel.uFists.value.set(Math.max(feel.uFists.value.x, FISTS[0] * eased(s.load)), eased(s.out / REACHES));
       return true;
     },
-    eyes: (place, into, aim, one) => {
+    eyes: (place, into, aim, one, single) => {
+      const busy = eased(s.load), had = single ? 1 - busy : 0;
       his.pose(now({ aim: 1, stand: 1, aside: 0, tilt: 0, sways: 1 - 0.9 * aim, shots: s.shots.map((q) => ({ at: q.at, much: q.much * 0.5 })) }));
+      if (single) place.multiply(way.makeTranslation(0, 0, single.out * aim * had));
       arms.matrix.multiplyMatrices(place, back);
-      limbs.forEach((k, i) => { his.cell(k, bones[i].matrixWorld); if (one && own.bones[k].endsWith("_l")) bones[i].matrixWorld.elements[13] -= UNDER * (1 - eased(s.load)); });
+      limbs.forEach((k, i) => { his.cell(k, bones[i].matrixWorld); if ((one || single) && own.bones[k].endsWith("_l")) bones[i].matrixWorld.elements[13] -= UNDER * (1 - busy); });
       into.multiplyMatrices(arms.matrix, his.gun(gun));
+      if (single && had > 0) {
+        const [x, y, z] = single.hand;
+        arms.matrix.copy(into).multiply(way.makeRotationFromEuler(bent.set(x * had, y * had, z * had))).multiply(at.copy(gun).invert()); // round the grip where it is now, so that a kick moves both
+        look.set(-WRIST[0], WRIST[1], WRIST[2]).applyMatrix4(bones[wrist].matrixWorld);
+        way.makeRotationFromEuler(bent.set(single.bend * had, -single.turn * had, 0, "YXZ")).setPosition(look).multiply(at.makeTranslation(-look.x, -look.y, -look.z));
+        bent.order = "XYZ";
+        for (const i of sleeve) bones[i].matrixWorld.premultiply(way);
+      }
       cloth.step(uni.uNight.value);
     },
     stow: () => { for (const o of [arms, body.whole]) scene.remove(o); cloth.stow(); arms.skeleton.dispose(); shape.dispose(); skin.dispose(); },
