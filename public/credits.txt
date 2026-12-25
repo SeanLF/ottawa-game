@@ -30,6 +30,15 @@ Outlines: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyr
 Names, surfaces and lamps of the courts: City of Ottawa open data, layers Tennis Courts and Pickleball Courts, https://maps.ottawa.ca/arcgis/rest/services/Parks_Inventory/MapServer
 Forehand and backhand: The used tennis motion capture dataset was obtained from https://tennisdb.cs.pollub.pl at the Lublin University of Technology. Changed: one of each, right-handed, 33 pictures a second, fitted to the people of this map
 
+Kìwekì Point and the works round the National Gallery of Canada
+Places and lines: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright
+Kìwekì Point, Whispering Point and Pìdàban Footbridge: Patkau Architects with Janet Rosenberg & Studio, for the National Capital Commission, 2025
+Moose, Bear, Thunder Bird, Grey Jay (Wisakedjak), Otter, Walleye and Beaver: John Tenasco (Algonquin), 2025
+Samuel de Champlain and Kichi Zìbì Innini: Hamilton MacCarthy
+One Hundred Foot Line: Roxy Paine, 2010. Black Nest and Water Planet: Bill Vazan, 1991 and 2001. Nature Will Reclaim You: Nicholas Galanin (Tlingit and Unangax̂), 2013. Majestic: Michel de Broin, 2011. All in the collection of the National Gallery of Canada
+Drawn by hand after photos by zzptichka, Fotoshi, https://fotoshi.com (CC BY 4.0), and by Harleyd613 and Jeangagnon (CC BY-SA 4.0) and Michel Rathwell (CC BY 2.0), Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:Nepean_Point
+Bodies of the two bronzes: Microsoft Rocketbox avatar library, copyright Microsoft Corporation (MIT). Changed: pose, clothes and tools
+
 Weapons in the games
 Shapes: Quaternius, 50 Low Poly Guns, https://quaternius.com/packs/ultimategun.html (CC0)
 Shots, reloads and clicks: The Free Firearm Sound Library by Still North Media, https://archive.org/details/the-free-firearm-sound-effects-library-by-still-north-media (CC0). Changed: cut, filtered and made louder

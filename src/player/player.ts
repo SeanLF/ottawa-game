@@ -21,6 +21,7 @@ import { type Footing, iced, waits } from "../rides/needs.ts";
 import type { Kerb } from "../roads";
 import { feet, ridden, trained } from "../skills";
 import { build, crowdPace, G, type Motion, parked, roll, rowOn, rows, steered, steps, walk, type Vehicle, type Wheels, type Wish, wrap } from "./move.ts";
+import { raised } from "../raised";
 import { inner, lidAt } from "../through";
 import { down, held, roofAt } from "../under";
 import { railsOf } from "./rails.ts";
@@ -498,7 +499,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     floating(dt, up);
   };
   const gathered = (dt: number, room: Inside | null): void => {
-    const walled = [...held(), ...inner()]; if (counted !== decks.length + walled.length) { counted = decks.length + walled.length; sides.edges = Float32Array.from([...railsOf(decks), ...walled]); }
+    const walled = [...held(), ...inner(), ...raised()]; if (counted !== decks.length + walled.length) { counted = decks.length + walled.length; sides.edges = Float32Array.from([...railsOf(decks), ...walled]); }
     walls = room ? [room] : [...(down(me.x, me.y, (eye ?? 0) + me.lift) ? [] : around(blocks, CELL, me.x, me.y)), sides, mall()?.outer];
     stems = room || me.lift > 3.5 ? [] : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt);
     boxes = room || me.lift > 1.6 ? [] : [...rides()];

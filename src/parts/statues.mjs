@@ -7,6 +7,8 @@ export const POSES = {
   sentry: { body: "Military_Male_01", ways: { R_UpperArm: [-0.32, -0.93, 0.1], R_Forearm: [0.42, 0.55, 0.72], R_Hand: [0.6, 0.55, 0.3], L_UpperArm: [0.3, -0.95, 0.02], L_Forearm: [0.12, -0.96, 0.25], L_Hand: [0.02, -0.98, 0.2], R_Thigh: [-0.08, -1, 0.04], L_Thigh: [0.1, -1, 0.06], R_Calf: [-0.02, -1, -0.04], L_Calf: [0.03, -1, -0.04] }, head: [14, 0], grip: { R: 38, L: 18 } },
   observer: { body: "Military_Male_06", ways: { R_UpperArm: [-0.38, -0.62, 0.68], R_Forearm: [0.68, 0.72, 0.1], R_Hand: [0.3, 0.8, 0.45], L_UpperArm: [0.38, -0.62, 0.68], L_Forearm: [-0.68, 0.72, 0.1], L_Hand: [-0.3, 0.8, 0.45], R_Thigh: [-0.09, -1, 0.02], L_Thigh: [0.09, -1, 0.02] }, head: [0, 0], grip: { R: 30, L: 30 } },
   signaller: { body: "Military_Male_05", ways: { Spine1: [0, 1, 0.2], R_Thigh: [-0.1, -0.98, 0.1], R_Calf: [0, -0.02, -1], R_Foot: [0, -0.3, -1], L_Thigh: [0.12, -0.05, 1], L_Calf: [0.02, -1, 0.02], L_UpperArm: [0.28, -0.75, 0.6], L_Forearm: [-0.1, 0.1, 1], R_UpperArm: [-0.4, -0.55, 0.7], R_Forearm: [0.05, 0.75, 0.66], R_Hand: [0.05, 0.9, 0.35] }, head: [0, -4], grip: { R: 24, L: 24 } },
+  champlain: { body: "Military_Male_01", ways: { R_UpperArm: [-0.72, 0.52, 0.42], R_Forearm: [-0.34, 0.9, 0.26], R_Hand: [-0.2, 0.96, 0.18], L_UpperArm: [0.5, -0.82, -0.2], L_Forearm: [-0.3, -0.72, 0.6], L_Hand: [-0.45, -0.6, 0.6], R_Thigh: [-0.1, -0.97, 0.24], R_Calf: [-0.02, -1, 0.02], L_Thigh: [0.12, -1, -0.06], L_Calf: [0.05, -1, -0.14] }, head: [-34, 0], grip: { R: 42, L: 40 } },
+  innini: { body: "Sports_Male_01", ways: { Spine1: [0, 1, 0.06], R_Thigh: [-0.16, -0.94, 0.12], R_Calf: [0.04, -0.12, -1], R_Foot: [0, -0.5, -1], L_Thigh: [0.16, -0.2, 1], L_Calf: [0.02, -1, 0.02], R_UpperArm: [-0.36, -0.92, -0.05], R_Forearm: [-0.2, -0.86, 0.46], R_Hand: [-0.1, -0.7, 0.6], L_UpperArm: [0.42, -0.72, 0.42], L_Forearm: [0.02, 0.1, 1], L_Hand: [-0.1, 0.2, 1] }, head: [-24, 6], grip: { R: 34, L: 44 } },
 };
 const file = new URL("./statues.json", import.meta.url), shapes = existsSync(file) ? JSON.parse(readFileSync(file)) : {};
 /** A baked shape in one metal or stone; way turns it, to puts it on the map. */
@@ -21,5 +23,5 @@ export const cast = (s, { v, n, t }, way, to, look, tone) => {
 export const statue = (s, name, place, face, scale, look, tone, detail, held = () => {}) => {
   const a = (face * Math.PI) / 180, [c, k] = [Math.cos(a), Math.sin(a)], way = ([x, y, z]) => [z * c - x * k, z * k + x * c, y], to = (p) => way(p).map((q, i) => q * scale + place[i]);
   cast(s, shapes[name][detail ? "near" : "far"], way, to, look, tone);
-  held({ rod: (p, q, wide, up = [0, 1, 0], high = wide) => s.bar(to(p), to(q), wide * scale, look, way(up), high * scale, tone) });
+  held({ to, way, rod: (p, q, wide, up = [0, 1, 0], high = wide) => s.bar(to(p), to(q), wide * scale, look, way(up), high * scale, tone) });
 };
