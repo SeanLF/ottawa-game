@@ -132,7 +132,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     weather();
     for (const l of looks) if (l) for (const m of [l.near, l.far, l.shade]) { m.count = 0; m.visible = false; }
   };
-  const wear = (kind: number, seed: number): Wear => { if (all[kind].suit) return SERGE; if (all[kind].beast) return [0, 0, 0, 0]; const key = kind * 4096 + (seed & 4095), known = worn.get(key) ?? (roofed ? indoors(wearOf(rows[kind], cold, seed & 4095), seed & 4095) : wearOf(rows[kind], cold, seed & 4095)); worn.set(key, known); return known; };
+  const suits = new Map<string, Wear>(), wear = (kind: number, seed: number): Wear => { if (all[kind].suit) return suits.get(all[kind].id) ?? SERGE; if (all[kind].beast) return [0, 0, 0, 0]; const key = kind * 4096 + (seed & 4095), known = worn.get(key) ?? (roofed ? indoors(wearOf(rows[kind], cold, seed & 4095), seed & 4095) : wearOf(rows[kind], cold, seed & 4095)); worn.set(key, known); return known; };
   const add = (m: THREE.InstancedMesh, at4: THREE.Matrix4, act: ArrayLike<number>, coat: number, accent: number, leather: number, extra: number): void => {
     if (m.count >= ROOM) return;
     const now = m.geometry.attributes.act as THREE.BufferAttribute, own = m.geometry.attributes.wear as THREE.BufferAttribute;
@@ -160,12 +160,13 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     for (const [k, share] of [[i, 1 - part], [i + 1, part]]) { const o = ((act[0] + ((k % act[1]) + act[1]) % act[1]) * bones + bone) * 12, m = (q: number) => THREE.DataUtils.fromHalfFloat(poses[o + q]); to.x += share * (m(0) * x + m(1) * y + m(2) * z + m(3)); to.y += share * (m(4) * x + m(5) * y + m(6) * z + m(7)); to.z += share * (m(8) * x + m(9) * y + m(10) * z + m(11)); }
     return to;
   };
-  /** One of our bodies in a uniform. It keeps the face, the movements and the skin of that body, and never changes with the weather. */
-  const hire = async (body: string, suit: string): Promise<string> => {
+  /** One of our bodies in a uniform or in a coat of a given colour. It keeps the face, the movements and the skin of that body, and never changes with the weather. */
+  const hire = async (body: string, suit: string, coat?: { cut: string; wear: Wear }): Promise<string> => {
     const id = `${body}-${suit}`, base = all.find((k) => k.id === body);
     if (!base) throw new Error(`nobody called ${body}`);
+    if (coat) suits.set(id, coat.wear);
     if (all.some((k) => k.id === id)) return id;
-    rows.push({ cut: "serge" });
+    rows.push({ cut: coat?.cut ?? "serge" });
     looks.push(null);
     const k = all.push({ ...base, id, body, suit, acts: { ...base.acts } }) - 1;
     await dressed(all[k], k);
