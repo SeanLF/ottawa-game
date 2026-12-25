@@ -1,5 +1,6 @@
 import { filled, lineFor } from "./line.ts";
 import lines from "./lines.json";
+import { way } from "../ways.ts";
 
 const KEY = "view", LAST = "line", SLOW = 3000, AGAIN = 500, GONE = 1300, READ = 6500, FINE = 0.7;
 const part = <E extends Element = HTMLElement>(name: string): E => {
@@ -29,7 +30,7 @@ const speak = ({ x, y }: { x: number; y: number }): void => {
 const server = async (): Promise<void> => {
   const slow = setTimeout(() => { clearTimeout(turns); line.textContent = "Waiting for the server"; }, SLOW);
   for (;;) {
-    const r = await fetch("/kinds").catch(() => null);
+    const r = await fetch(way("/kinds")).catch(() => null);
     void r?.body?.cancel();
     if (r?.ok) break;
     await new Promise((done) => { setTimeout(done, AGAIN); });

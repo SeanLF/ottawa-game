@@ -2,7 +2,7 @@ import { taken } from "./lots.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { elderly, teachersOf } from "../houses/learn.ts";
-import told from "../houses/rows.json" with { type: "json" };
+import { told } from "../houses/known.ts";
 import { rows, SURE } from "../houses/shape.ts";
 import lasting from "./lasting.json" with { type: "json" };
 import stock from "./stock.json" with { type: "json" };

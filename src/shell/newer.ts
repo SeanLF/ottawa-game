@@ -10,6 +10,9 @@ export const touches = (now = () => performance.now()) => {
   return { touch, quiet: () => (now() - last) / 1000, felt: (pad: string, moving: boolean): void => { if (moving || pad !== before) touch(); before = pad; } };
 };
 
+/** A page that was left open asks for a newer version when he comes back to it, but not at every glance. */
+export const seldom = (ask: () => void, every: number, now = () => performance.now()) => { let last = now(); return (): void => { if (now() - last < every) return; last = now(); ask(); }; };
+
 interface State { waits: boolean; asked: boolean }
 let state: State = { waits: false, asked: false };
 const ears = new Set<() => void>(), set = (more: Partial<State>): void => { if (Object.entries(more).every(([k, v]) => state[k as keyof State] === v)) return; state = { ...state, ...more }; ears.forEach((f) => { f(); }); };

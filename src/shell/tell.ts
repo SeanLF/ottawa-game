@@ -11,6 +11,13 @@ import { type Walled, ownerAt } from "./owner";
 import { type Note, outbox } from "./outbox.ts";
 import { type Asked, change, enough, type Wish } from "./records";
 import type { Things } from "./things";
+import { english } from "../chrome/places";
+import { post } from "../chrome/toasts.ts";
+import { months } from "../calendar";
+import { all as slots } from "../wheel/slots.ts";
+import { PUBLIC } from "../ways.ts";
+import { issueOf, REPO } from "./issue.ts";
+import { addressOf } from "./link.ts";
 
 type Told = Extract<Asked, { kind: "wish" }>["value"] & object;
 type Spot = Pick<Told, "x" | "y" | "z" | "on" | "building" | "thing"> & { what: string };
@@ -44,6 +51,12 @@ const onScreen = ({ x, y, z }: Pick<Spot, "x" | "y" | "z">): { x: number; y: num
   if (!ways) return null;
   const at = new THREE.Vector3(x, z, -y), far = at.distanceTo(ways.camera.position), { x: u, y: v, z: deep } = at.project(ways.camera);
   return deep > 1 || Math.abs(u) > 1.1 || Math.abs(v) > 1.1 ? null : { x: ((u + 1) / 2) * innerWidth, y: ((1 - v) / 2) * innerHeight, far };
+};
+/** On the public page a change is asked for on GitHub, in a tab of its own. */
+const report = (at: Spot | null): void => {
+  const { month, hour, style } = world.get(), { x, y } = at ?? me, street = ways?.street(x, y) ?? "", what = english(at?.what ?? ""), eye = { ...me, indoors: me.indoors ?? null };
+  const url = issueOf(REPO, { place: [...new Set([what, english(street)])].filter(Boolean).join(", "), city: slots.get(me.dream ? "solarpunk" : style)?.says ?? style, month: months[month - 1].name, hour, x, y, link: `${location.origin}/?${addressOf(eye, { dream: me.dream > 0.5, month, hour })}` });
+  if (!window.open(url, "_blank")) post({ title: "Your browser kept GitHub closed", line: "Allow this page to open a new tab, then ask again.", symbol: "exclamationmark.triangle.fill" });
 };
 const picture = (): Promise<Blob | null> => new Promise((done) => { waiting = done; });
 const copy = (canvas: HTMLCanvasElement, at: { x: number; y: number } | null, done: (jpeg: Blob | null) => void): void => {
@@ -91,6 +104,7 @@ export const tell = {
   open: (): void => {
     touched = performance.now();
     const [x, y] = (input.device() === "mouse" ? ways?.pointer() : null) ?? [innerWidth / 2, innerHeight / 2];
+    if (PUBLIC) { if (REPO) report(pick(x, y)); return; }
     set({ open: true, pin: (state.draft && state.pin) || pick(x, y), wrong: "" });
     input.layer("tell", true);
   },
@@ -119,6 +133,7 @@ export const tell = {
   seen: (id: string): void => { const w = live.get().wish[id]; if (w?.state === "done") void live.send({ kind: "wish", id, value: { ...w, state: "seen" } }); },
   start: (all: Ways): void => {
     ways = all;
+    if (PUBLIC) return;
     live.on((now, _, whole) => { due ||= whole; if (whole || unsent.get().fate === "sent") void unsent.flush((id) => Object.hasOwn(now.wish, id)); });
     input.on("untell", tell.close);
     addEventListener("pagehide", keep);

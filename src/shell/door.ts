@@ -2,10 +2,9 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, write
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { join, resolve } from "node:path";
 import { admit, type Kind, replay, type Verdict } from "./records.ts";
-import { type Shelf, shelve } from "./shelf.ts";
+import { type About, shelve } from "./shelf.ts";
 import { usual } from "./tables.ts";
 
-export interface About { shots: string; shelf: Shelf }
 const [home = "", models = "", port = "8319"] = process.argv.slice(2);
 if (!home || !models) throw new Error("usage: node --watch door.ts <folder of the log> <folder of the models> [port]");
 const LOG = join(home, "log.jsonl"), SHOTS = resolve(home, "shots"), MOST = 3e6, HERE = 15000, ALSO = process.env.ALSO, OWNER = process.env.OWNER, SHOT = /^\/city\/shot\/([\w-]{1,60})$/;

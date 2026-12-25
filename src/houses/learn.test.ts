@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { elders, frontsOf, learn, sameStreet, stacked, teachersOf } from "./learn.ts";
 import { learns, type Lot, lotsOf, type Room, type Site, standing } from "./lot.ts";
 import type { Side, Spot } from "./outline.ts";
-import told from "./rows.json" with { type: "json" };
+import { told } from "./known.ts";
 import { row, rows } from "./shape.ts";
 
 const list = rows.parse(told), teachers = teachersOf(list), corners = (x: number, y: number, w: number, d: number): Spot[] => [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];

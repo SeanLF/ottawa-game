@@ -7,7 +7,7 @@ import { stacks } from "../old/stack";
 import { stood } from "../old/stock";
 import { codeOf } from "../old/trades";
 import { buffers, type Built, type Pack, packs } from "./pack";
-import told from "./rows.json";
+import { told } from "./known.ts";
 import { type Row, rows, SURE } from "./shape";
 import type { Form } from "./state.ts";
 import { type Sink, worked } from "./sink";

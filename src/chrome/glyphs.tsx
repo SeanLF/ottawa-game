@@ -6,10 +6,14 @@ import { keyName } from "../controls/resolve.ts";
 import type { Side } from "./guide.ts";
 import { Kbd } from "./ui/kbd";
 import { useView } from "./view";
+import { PUBLIC } from "../ways.ts";
+import { pictureOf } from "./open.ts";
 
-const symbols = import.meta.glob<string>("./symbols/*.png", { query: "?inline", import: "default", eager: true });
+/** Apple's symbols may not be passed on, so the public page draws free ones. */
+const symbols: Record<string, string> = PUBLIC ? {} : import.meta.glob<string>("./symbols/*.png", { query: "?inline", import: "default", eager: true });
+const symbolOf = (name: string): string => (PUBLIC ? pictureOf(name) : symbols[`./symbols/${name}.png`]);
 export const Sf = ({ name, label, className, ref }: { name: string; label?: string; className?: string; ref?: (e: SVGSVGElement | null) => void }) => (
-  <svg viewBox="0 0 1 1" ref={ref} className={cn("sf size-5", className)} style={{ "--symbol": `url("${symbols[`./symbols/${name}.png`]}")` } as CSSProperties} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}><rect width="1" height="1" /></svg>
+  <svg viewBox="0 0 1 1" ref={ref} className={cn("sf size-5", className)} style={{ "--symbol": `url("${symbolOf(name)}")` } as CSSProperties} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}><rect width="1" height="1" /></svg>
 );
 export const PadGlyph = ({ k, className }: { k: PadKey; className?: string }) => { const glyph = glyphs[useView("family")][k]; return glyph ? <Sf name={glyph[0]} label={glyph[1]} className={className} /> : null; };
 const caps: Record<string, string> = { ArrowLeft: "←", ArrowUp: "↑", ArrowDown: "↓", ArrowRight: "→", ShiftLeft: "Shift", ShiftRight: "Shift", Escape: "Esc" };

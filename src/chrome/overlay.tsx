@@ -9,7 +9,8 @@ import { Leaves } from "./leaves";
 import { registry } from "./parts";
 import type { Lesson } from "./lesson";
 import { Search } from "./search";
-import { Tell } from "../shell/tell.tsx";
+import { Ask, Tell } from "../shell/tell.tsx";
+import { PUBLIC } from "../ways.ts";
 import { Settings } from "./settings";
 import { Guide } from "./teach";
 import { makeSpec } from "./spec";
@@ -99,7 +100,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <div className="pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto">
             <Mute />
             <div className={cn("relative", pad && !finds && "pointer-events-none! absolute top-0 right-0 opacity-0")}><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} /><Sign action="search" off={off} className="info left-4.5 *:size-6" /></div>
-            <div className={cn("relative flex", pad && "hidden")}><Tell /></div>
+            <div className={cn("relative flex", pad && "hidden")}>{PUBLIC ? <Ask /> : <Tell />}</div>
             <div className={cn("relative flex", pad && sheet !== "world" && "hidden")}><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip></div>
             <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.open(leads() ?? { tab: "game" })}><Sf name="line.3.horizontal" /></Button></Tip><Sign action="menu" off={off} className="info *:size-6" /></div>
           </div>

@@ -1,6 +1,7 @@
 import { climate, type Climate, type Live, ottawaNow } from "./calendar";
 import { versionOf } from "./versions";
 import { world } from "./world";
+import { weatherNow } from "./feeds.ts";
 
 const CLOCK = 20_000, REPORT = 600_000;
 let live: Live | null = null;
@@ -12,7 +13,7 @@ export const clockwork = (): void => {
     world.set({ ...ottawaNow(new Date()), now: true });
     if (performance.now() - asked < REPORT) return;
     asked = performance.now();
-    fetch("/weather").then((r) => r.json() as Promise<Live | null>).then((l) => { live = l; if (!l) asked = -REPORT; }, (e) => { asked = -REPORT; console.warn("no weather", String(e)); });
+    weatherNow().then((l) => { live = l; if (!l) asked = -REPORT; }, (e) => { asked = -REPORT; console.warn("no weather", String(e)); });
   };
   world.on((next, old) => { if (next.now && !old.now) tick(); });
   setInterval(tick, CLOCK);

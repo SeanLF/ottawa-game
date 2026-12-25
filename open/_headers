@@ -1,0 +1,36 @@
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/hop*
+  ! Cross-Origin-Opener-Policy
+  ! Cross-Origin-Embedder-Policy
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/models/*
+  Cache-Control: public, max-age=86400
+
+/tile/*
+  Cache-Control: public, max-age=86400
+
+/air/*
+  Cache-Control: public, max-age=604800
+
+/face/*
+  Cache-Control: public, max-age=604800
+
+/sounds/*
+  Cache-Control: public, max-age=604800
+
+/trees/*
+  Cache-Control: public, max-age=604800
+
+/low/*
+  Cache-Control: public, max-age=604800
+
+/stone/*
+  Cache-Control: public, max-age=604800

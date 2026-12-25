@@ -20,6 +20,7 @@ import type { Ends } from "./lining.ts";
 import { type Box, clash, type Lights, sight } from "./sight";
 import { at, type Moment, open, type Path, type Raw, running, type Spot, spot, type Trip, TUNNEL } from "./timetable";
 import { type Rails, trains } from "./trains";
+import { timetable } from "./day.ts";
 
 interface Kind { sections: string[]; pivots: number[][]; front: number; long: number; wide: number; seats: number }
 interface Ground { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; crowd: () => Person[] | null; cars: () => Box[]; lights: () => Lights | null }
@@ -36,7 +37,7 @@ const json = <T>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok)
 const angle = (ax: number, ay: number, bx: number, by: number) => Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
 
 export const transit = async (scene: THREE.Scene, land: Ground) => {
-  const [raw, sections] = await Promise.all([json<Raw & { trains?: Rails }>("/buses"), json<Section[]>("/models/rides/transit.json")]), book = open(raw), long = new Set(fleetKinds.routes.bendy);
+  const [raw, sections] = await Promise.all([timetable().then((url) => json<Raw & { trains?: Rails }>(url)), json<Section[]>("/models/rides/transit.json")]), book = open(raw), long = new Set(fleetKinds.routes.bendy);
   if (raw.note) console.info(raw.note);
   const texts: string[] = [], cells = new Map<string, number[]>();
   for (const t of book.trips) { const key = `${t.route} ${t.sign}`; if (!cells.has(key)) cells.set(key, lines(book.routes[t.route], book.signs[t.sign]).map((l) => texts.push(l) - 1)); }

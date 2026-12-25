@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { test } from "node:test";
+import { isDrawn } from "../chrome/open.ts";
 import rides from "../player/rides.json" with { type: "json" };
 import { restoredAs } from "../state.ts";
 import table from "./feats.json" with { type: "json" };
@@ -26,7 +26,7 @@ test("the menu says how far he is, unless it has to happen quickly", () => {
   assert.deepEqual([{ event: "caught", count: 5 }, { event: "rode", sum: 1000 }, { event: "place", different: 10 }, { event: "ran", count: 5, within: 60 }, { event: "caught" }].map((w) => far(make(w), kept)),
     [{ have: 3, of: 5, metres: false }, { have: 740, of: 1000, metres: true }, { have: 2, of: 10, metres: false }, null, null]);
 });
-test("every row has its picture", () => { for (const f of feats) assert.ok(existsSync(new URL(`../chrome/symbols/${f.symbol}.png`, import.meta.url)), f.symbol); });
+test("every row has its picture", () => { for (const f of feats) assert.ok(isDrawn(f.symbol), f.symbol); });
 test("nothing rewards aiming at a child", () => {
   for (const { id, when } of feats) if (["hit", "head", "cured"].includes(when.event)) { assert.ok(when.kinds, `${id} names what is hit`); assert.ok(!when.kinds.some((k) => /child|kid|boy|girl/.test(k)), id); }
 });
