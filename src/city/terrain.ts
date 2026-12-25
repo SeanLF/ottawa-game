@@ -11,15 +11,15 @@ import type { Block } from "./block";
 import { sourced } from "./sourced";
 
 export type Terrain = ReturnType<typeof terrain>;
-export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null; /** The height of still water the blocks know nothing of. */ pond: (x: number, y: number) => number | null; house: (x: number, y: number) => number; }
+export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null; /** The height of still water the blocks know nothing of. */ pond: (x: number, y: number) => number | null; house: (x: number, y: number) => number; /** The older block that stands in place of this one in the version he is in, or null. */ older: (block: Block) => Block | null; /** The heights of the houses of a block, as it stands in the version he is in. */ tops: (block: Block) => Uint8Array }
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const waits = (x: number, y: number) => sourced(Math.floor(x / CELL), Math.floor(y / CELL)), at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
   const ground = (x: number, y: number): number | null => {
     const t = at(x, y), step = stairAt(x, y) ?? rampAt(x, y);
     if (step !== null) return step;
     if (!t) return waits(x, y) ? null : put.far(x, y);
-    const u = (x - t.i * CELL) / 2, v = (y - t.j * CELL) / 2, a = Math.min(t.n - 2, Math.floor(u)), b = Math.min(t.n - 2, Math.floor(v)), p = u - a, q = v - b, { ground: G, levels } = t.older ?? t, o = b * t.n + a;
-    if (levels) { const z = levels[Math.round(v) * t.n + Math.round(u)]; if (!Number.isNaN(z)) return z; }
+    const u = (x - t.i * CELL) / 2, v = (y - t.j * CELL) / 2, a = Math.min(t.n - 2, Math.floor(u)), b = Math.min(t.n - 2, Math.floor(v)), p = u - a, q = v - b, G = t.ground, o = b * t.n + a;
+    if (t.levels) { const z = t.levels[Math.round(v) * t.n + Math.round(u)]; if (!Number.isNaN(z)) return z; }
     return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + t.n] * (1 - p) + G[o + t.n + 1] * p) * q;
   };
   const height = (x: number, y: number): number | null => { const z = ground(x, y), pond = z === null ? null : put.pond(x, y); return pond === null ? z : Math.max(z ?? pond, pond); };
@@ -28,7 +28,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     const t = at(x, y);
     if (!t) return waits(x, y) || put.house(x, y) > 0;
     if (put.gone(x, y) || lowAt(x, y) !== null) return false;
-    const k = cell(t, x, y), old = t.older;
+    const k = cell(t, x, y), old = put.older(t);
     if (old && (old.tops[k] > 0 || t.tops[k] > 0)) return old.tops[k] > 0; // other houses, other walls
     return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1 && !passes(x, y);
   };
@@ -39,7 +39,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     if (lid !== null && below(lid, height(x, y), up)) return 0;
     const z = roofHeight(x, y), ground = z === null ? null : height(x, y);
     if (z !== null && ground !== null) { const high = Math.max(0, z - ground); return lid !== null || solid(x, y) || high < me.lift + 1 ? high : 0; }
-    const t = at(x, y), h = t ? (t.older ?? t).tops[cell(t, x, y)] : waits(x, y) ? 0 : put.house(x, y);
+    const t = at(x, y), h = t ? put.tops(t)[cell(t, x, y)] : waits(x, y) ? 0 : put.house(x, y);
     return me.dream && h > 13.2 ? 13.2 + (h - 13.2) * 0.2 + 1 : h;
   };
   /** The same with the towers of the neon city, which begin over the houses: whoever is under their foot has none over him. */
@@ -60,9 +60,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
       const t = at(x + (k % 2 ? room : -room), y + (k > 1 ? room : -room));
       if (!t || near.includes(t)) continue;
       near.push(t);
-      const old = t.older;
-      for (const p of t.posts) if (Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (p.live?.() ?? (!p.dream || me.dream)) && !(old && !p.live && (p.skirt === undefined || old.felled(p.x, p.y)))) out.push(p); // a tree has a skirt, a column under a house of today has none
-      if (old) for (const p of old.posts) if (Math.abs(p.x - x) < room && Math.abs(p.y - y) < room) out.push(p);
+      for (const p of t.posts) if (Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (p.live?.() ?? (!p.dream || me.dream))) out.push(p);
     }
     return out;
   };

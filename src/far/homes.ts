@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { farStands } from "../old/country";
+import { farStands } from "../old/limits";
 import { CELL, larger, type Piece, sizeOf, TABLE, UNIT, WORDS } from "./pieces";
 
 const MOST = 60000, EDGE = CELL * 0.71 + 40, SLACK = 0.14;
