@@ -5,6 +5,7 @@ import { company } from "../bodies";
 import { me, uni } from "../core";
 import type { Shy } from "../people/beside.ts";
 import { sounds } from "../games/sounds";
+import { recorded } from "../sound/recorded";
 import { past } from "../past";
 import { drives as ways, kerbs } from "../roads";
 import { keep, type Pace } from "../transit/pace";
@@ -31,13 +32,13 @@ interface Tram extends Car { by: "electric" | "horse"; rule: Rule; nose: number;
 const BODY = 1.6, HEARS = 1.9, NOWHERE: readonly Post[] = [];
 const NEAR = 60, SHADE = 170, HALF = 1, DOORS = 1.3, AGAIN = 0.61803, { floor, pitch, benches, motorman, places } = rules.electric.car, stall = rules.horse.car, MUZZLE = 1.25, REAR = 2.66, LEADS = 2.85, STANDS = 0.3, TURNS = 2.6, PLATFORM = 3.42;
 const HORSES = [stall.apart, -stall.apart].map((aside): Drawn => ({ horse: 0, pin: null, floor: 0, seat: 0, at: [], pace: 1, aside }));
-const BELLS = { electric: [[905, 0.2, 0.7], [2240, 0.09, 0.4], [3980, 0.04, 0.2]], horse: [[1980, 0.07, 0.5], [3170, 0.04, 0.35], [4460, 0.02, 0.2]] };
 const part = (v: number): number => v - Math.floor(v);
 /** The trams of 1893. The electric ones are open cars in summer and closed ones with a stove in the snow; the horse trams are small closed cars behind two horses, and stand on runners in the snow. They follow the rails and a timetable, ring for whoever is in their way, and take up the people at their stops. */
 export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) => number) => {
   const lists = await Promise.all(["tram-1", "horsecar-1"].map((name) => fetch(`/models/rides/${name}.json`).then((r) => { if (!r.ok) throw new Error(`${name}.json ${r.status}`); return r.json() as Promise<Vehicle[]>; }))), list = lists.flat(), kindOf = (id: string): number => list.findIndex((v) => v.id === id);
   const [yard, town, net, drives] = await Promise.all([garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), list, rules.most, false), company(scene), ways(), teams(scene)]);
-  const near = kerbs(net.ways), over = raised(net.ways), rides: Coach[] = [], close: Box[] = [], { play, tone } = sounds(), first = { electric: kindOf("tram"), horse: kindOf("horsecar") }, bars = kindOf("yoke");
+  const near = kerbs(net.ways), over = raised(net.ways), rides: Coach[] = [], close: Box[] = [], { say, wants } = recorded(sounds()), first = { electric: kindOf("tram"), horse: kindOf("horsecar") }, bars = kindOf("yoke");
+  wants("tram gong", "horsecar bell", "rail squeal");
   const men = town.list.flatMap(({ id }, k) => (id.startsWith("Male") ? [k] : []));
   const harness = (): Pair => { const one = drives.harness(HORSES[0], Math.random), two = drives.harness(HORSES[1], Math.random); two.hide = one.hide; two.points = one.points; return { ...unled(), teams: [one, two], slot: -1 }; };
   const sorts = (["electric", "horse"] as const).map((by) => { const rule: Rule = rules[by], body = list[first[by]], front = by === "horse" ? stall.team + MUZZLE : body.front, { book, cars } = linesOf(lines.filter((l) => l.by === by), over, rule), paints = rule.paints.map((c) => packed(new THREE.Color(c))), fleet = new Map<Trip, Tram>(); return { by, book, fleet, cars: cars.map((c, k): Tram => { const pair = by === "horse" ? harness() : null; return { ...c, by, rule, nose: front, pair, trip: null, now: { s: 0, v: 0, stop: 0, door: 0 }, pace: { late: 0, rate: 1 }, gap: Infinity, held: 0, bold: 0, load: 0.2 + c.seed * 0.5, full: 0.4, roll: 0, slot: -1, paint: paints[(by === "horse" ? k : c.line) % paints.length], crew: k + (by === "horse" ? 40 : 0), boxes: [{ id: by === "horse" ? "horsecar" : "tram", x: 1e9, y: 0, z: 0, dx: 1, dy: 0, front, rear: body.rear, wide: body.wide, v: 0, team: pair?.teams[0] }], rung: -99, rise: 0, flip: 1, moved: false }; }) }; }), all = sorts.flatMap(({ cars }) => cars), fleetOf = (t: Tram): Map<Trip, Tram> => sorts[t.by === "horse" ? 1 : 0].fleet;
@@ -54,8 +55,8 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
   const gong = (t: Tram, far: number, every = 2.2): void => {
     if (uni.uT.value - t.rung < every || far > rules.bell) return;
     t.rung = uni.uT.value;
-    const [b] = t.boxes, way = { left: Math.sin(Math.atan2(b.y - me.y, b.x - me.x) - me.look), far, reach: 16 };
-    play((c) => { for (const after of [0, 0.26]) for (const [hz, loud, lasts] of BELLS[t.by]) tone(c, loud, lasts, hz, hz * 0.996, "sine", way, after); });
+    const [b] = t.boxes, way = { left: Math.sin(Math.atan2(b.y - me.y, b.x - me.x) - me.look), far };
+    if (t.by === "horse") say("horsecar bell", way); else for (const after of [0, 0.26]) say("tram gong", way, { after });
   };
   const gives = (slot: number): -1 => { if (slot >= 0) { yard.cars.setVisibleAt(slot, false); yard.shade.setVisibleAt(slot, false); yard.slots.push(slot); } return -1; };
   /** He is put down where he is. */

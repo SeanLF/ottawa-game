@@ -1,7 +1,7 @@
 import { apart } from "../junction.ts";
 import { type Path, spot } from "./timetable.ts";
 
-export interface Box { id?: string; x: number; y: number; z: number; dx: number; dy: number; front: number; rear: number; wide: number; v: number }
+export interface Box { id?: string; x: number; y: number; z: number; dx: number; dy: number; front: number; rear: number; wide: number; v: number; /** How far its doors stand open, 0 to 1, for whoever hears them; -1 for the rear parts of a bus. */ door?: number }
 export interface Lights { at: (x: number, y: number) => number[]; green: (light: number, dx: number, dy: number) => boolean }
 export interface Seen { gap: number; what: "road" | "light" | "vehicle" }
 const STEP = 1.5;

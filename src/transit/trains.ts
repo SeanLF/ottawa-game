@@ -47,7 +47,7 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
           const m = models.get(f.id);
           if (!m || f.hidden) continue;
           const far = Math.hypot(f.x - me.x, f.y - me.y);
-          t.boxes.push({ id: f.id, x: f.x, y: f.y, z: f.z, dx: f.dx, dy: f.dy, front: m.section.front, rear: m.section.rear, wide, v: t.now.v });
+          t.boxes.push({ id: f.id, x: f.x, y: f.y, z: f.z, dx: f.dx, dy: f.dy, front: m.section.front, rear: m.section.rear, wide, v: t.now.v, door: Math.abs(look.door) });
           ahead.set(f.dx, f.rise, -f.dy).normalize();
           left.set(-f.dy, 0, -f.dx);
           up.crossVectors(ahead, left).normalize();

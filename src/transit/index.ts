@@ -100,7 +100,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     parts.forEach((f, k) => {
       const c = coaches.get(b.kind.sections[k]);
       if (!c || f.z === null) return;
-      b.boxes.push({ x: f.x, y: f.y, z: f.z, dx: f.dx, dy: f.dy, front: c.section.front, rear: c.section.rear, wide: b.kind.wide, v: b.now.v * b.pace.rate });
+      b.boxes.push({ x: f.x, y: f.y, z: f.z, dx: f.dx, dy: f.dy, front: c.section.front, rear: c.section.rear, wide: b.kind.wide, v: b.now.v * b.pace.rate, door: k ? -1 : Math.max(Math.abs(b.now.door), b.open) });
       ahead.set(f.dx, f.rise, -f.dy).normalize();
       left.set(-f.dy, 0, -f.dx);
       up.crossVectors(ahead, left).normalize();
