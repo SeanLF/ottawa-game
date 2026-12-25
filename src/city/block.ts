@@ -115,7 +115,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
     for (const { side, tris } of pieces([[R[k], R[k + 1]], [R[k + 2], R[k + 3]], [R[k + 4], R[k + 5]]], i, j, CELL)) for (const [x, y] of tris.flat()) {
       ra.push(x, R[k + 7], -y);
       rh.push(side, 1, R[k + 6], R[k + 6]);
-      rw.push(seed(b), late[b] ? DREAMT : 0, born, b);
+      rw.push(seed(b), (late[b] ? DREAMT : 0) + (modern[b] ? LATER : 0), born, b);
       rm.push(mids[b][0] / mids[b][2], mids[b][1] / mids[b][2]);
       rn.push(0, 1, 0);
     }
