@@ -48,7 +48,19 @@ const pike = (): THREE.BufferGeometry => mergeGeometries([
   turned([[0.0148, 1.36], [0.0185, 1.362], [0.018, 1.42], [0.0125, 1.5], [0.0065, 1.54], [0.0045, 1.6], [0, 1.66]], IRON, 14, 0.8),
   toned(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.004, 1.47], [0.04, 1.515], [0.072, 1.5], [0.082, 1.45], [0.076, 1.415]].map(([z, y]) => new THREE.Vector3(0, y, z))), 14, 0.0055, 7), IRON, 0.8),
 ]);
-export const shapes: Record<BladeId, () => THREE.BufferGeometry> = { bat, sword, axe, pike };
+/** A garden spade: a steel blade, a socket that is riveted on, an ash handle and a grip across its end. He hits with the flat of it. */
+const spade = (): THREE.BufferGeometry => {
+  const blade = plate([[-0.088, 0.985], [0, 1.012], [0.088, 0.985], [0.094, 0.79], [0.09, 0.735], [0.03, 0.725], [0, 0.72], [-0.03, 0.725], [-0.09, 0.735], [-0.094, 0.79]], 0.004, STEEL, { shine: 1, edge: 0.001 }), p = blade.getAttribute("position");
+  for (let k = 0; k < p.count; k += 1) p.setX(k, p.getX(k) + (p.getZ(k) / 0.094) ** 2 * 0.012);
+  blade.computeVertexNormals();
+  return mergeGeometries([
+    ...[blade, plate([[-0.092, 0.722], [-0.022, 0.722], [-0.022, 0.732], [-0.092, 0.732]], 0.016, IRON, { shine: 0.8 }), plate([[0.022, 0.722], [0.092, 0.722], [0.092, 0.732], [0.022, 0.732]], 0.016, IRON, { shine: 0.8 })].map((g) => g.rotateY(Math.PI / 2)),
+    turned([[0.004, 0.83], [0.011, 0.79], [0.0205, 0.72], [0.0205, 0.52], [0.0185, 0.518]], IRON, 16, 0.8), turned([[0.0165, 0.03], [0.0165, 0.1], [0.018, 0.3], [0.0175, 0.52]], ASH, 16),
+    toned(new THREE.CapsuleGeometry(0.0155, 0.09, 4, 12).rotateZ(Math.PI / 2).translate(0, 0.016, 0), BURNT),
+    ...[0.57, 0.67].map((y) => toned(new THREE.SphereGeometry(0.0055, 8, 5).translate(0.0195, y, 0), STEEL, 1)),
+  ]);
+};
+export const shapes: Record<BladeId, () => THREE.BufferGeometry> = { bat, sword, axe, pike, spade };
 /** Wood and steel in one material: `uv.y` says how much of it is metal. */
 export const stuff = (): THREE.MeshStandardMaterial => Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide }), {
   customProgramCacheKey: () => "blade",

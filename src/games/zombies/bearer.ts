@@ -17,8 +17,8 @@ export interface Bearer {
   out: () => number;
   /** Raised far enough to shoot; for his own eyes it always is once it is out. */
   ready: (eyes: boolean) => boolean;
-  /** How far back the left hand has drawn the wood of a pump, in metres. */
-  pumps: (far: number) => void;
+  /** How far back, and up, the left hand has drawn the wood of a pump or the pouch of a slingshot, in metres. */
+  pumps: (far: number, up?: number) => void;
   pulls: () => void; fires: (much: number) => void;
   /** How far his hands are at the loading of it. */
   loading: () => number;
@@ -44,8 +44,8 @@ export const recorded = async (scene: THREE.Scene, holds: string, load: (file: s
   arms.bind(new THREE.Skeleton(bones, limbs.map(() => new THREE.Matrix4())), new THREE.Matrix4());
   arms.matrixAutoUpdate = false;
   body.feel.uHands.value = palms;
-  let s = holstered(), aside = 0, tilt = 0, loads = 0, pump = 0, behind = false;
-  const now = (more: Partial<Now>): Now => ({ out: s.out, aim: s.aim, load: s.load, stand: s.stand, loads, shots: s.shots, t: uni.uT.value, aside, tilt, pump, sways: 1, walk: idle, ...more });
+  let s = holstered(), aside = 0, tilt = 0, loads = 0, pump = 0, lift = 0, behind = false;
+  const now = (more: Partial<Now>): Now => ({ out: s.out, aim: s.aim, load: s.load, stand: s.stand, loads, shots: s.shots, t: uni.uT.value, aside, tilt, pump, lift, sways: 1, walk: idle, ...more });
   his.pose(now({ out: 1, aim: 1, load: 0, stand: 1, shots: [], aside: 0, tilt: 0, sways: 0 }));
   back.copy(his.gun(gun)).invert();
   return {
@@ -60,7 +60,7 @@ export const recorded = async (scene: THREE.Scene, holds: string, load: (file: s
     feet: (p) => { const to = footing(p, s.raised, behind); behind = to.back; return to; },
     turns: (a, up) => { aside = a; tilt = up; },
     step: (dt, wish) => { if (wish.loads > 0) loads = wish.loads; s = next(s, wish, uni.uT.value, dt); },
-    pulls: () => { s = pulled(s, uni.uT.value); }, pumps: (far) => { pump = far; }, fires: (much) => { s = fired(s, much * (HARD[holds] ?? 1), uni.uT.value); },
+    pulls: () => { s = pulled(s, uni.uT.value); }, pumps: (far, up = 0) => { pump = far; lift = up; }, fires: (much) => { s = fired(s, much * (HARD[holds] ?? 1), uni.uT.value); },
     gun: (into) => { his.gun(into); return s.out > REACHES; },
     rides: (whole, bent, feel) => {
       if (s.out <= 0) return false;

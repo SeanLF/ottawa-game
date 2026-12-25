@@ -83,7 +83,7 @@ export const start: Module["start"] = async (stage, row) => {
     for (const b of [...crowd.people, ...crowd.dogs()]) if (isWell(b) && grazed(from, way, b, reach + 2)) mindOf(b).duck = uni.uT.value;
   }, town: { ground: stage.ground, street: stage.street } });
   /** What he chose on the wheel; with empty hands he would be lost here. */
-  const weapon = (): ArmId => { const id = see("hand"); return isArm(id) ? id : armOf("pistol", world.get().style); };
+  const weapon = (): ArmId => { const id = see("hand"); return isArm(id) ? id : armOf("pistol", world.get().style, "zombies"); };
   gun?.fetch(weapon());
   const hunt = (b: Being, m: Mind, prey: Being[], t: number, dt: number): void => {
     if (t - m.hurt < long("jolt")) return;
