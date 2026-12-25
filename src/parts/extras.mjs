@@ -79,6 +79,40 @@ export const recess = (s, w, bands, { wall, tone, detail, deep = 2.6, every = 3.
   }
   piece(from, [w.a[2], w.b[2]], 0, long);
 };
+/** Openings at even steps in a wall, each row from one height to another: the wall is cut there, the glass stands deep in it and can bow outward. first, every and last count in metres along the frame of the building, so that a neighbour that covers half a wall does not move them. */
+export const bays = (s, w, rows, { look, tone, frame = 0, detail }) => {
+  const long = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), way = [(w.b[0] - w.a[0]) / long, (w.b[1] - w.a[1]) / long], t = (frame * Math.PI) / 180, axis = Math.abs(way[0] * Math.cos(t) + way[1] * Math.sin(t)) > 0.7 ? [Math.cos(t), Math.sin(t)] : [-Math.sin(t), Math.cos(t)], start = w.a[0] * axis[0] + w.a[1] * axis[1], turn = Math.sign(way[0] * axis[0] + way[1] * axis[1]), top = Math.min(w.a[2], w.b[2]), low = Math.max(...w.down), high = Math.max(w.a[2], w.b[2]);
+  const holes = rows.flatMap((r) => Array.from({ length: r.every ? Math.floor((r.last - r.first) / r.every + 1.01) : 1 }, (_, k) => { const u = (r.first + k * (r.every ?? 0) - start) * turn; return { r, u0: u - r.wide / 2, u1: u + r.wide / 2, z0: r.from, z1: r.to }; })).filter((h) => h.u0 > 0.1 && h.u1 < long - 0.1 && h.z0 > low && h.z1 < top);
+  const at = (u, d, z) => [w.a[0] + way[0] * u - w.n[0] * d, w.a[1] + way[1] * u - w.n[1] * d, z], stone = (u0, u1, z0, z1) => s.put("solid", [at(u0, 0, z0[0]), at(u1, 0, z0[1]), at(u1, 0, z1[1]), at(u0, 0, z1[0])], [...w.n, 0], [[u0, z0[0], long, high], [u1, z0[1], long, high], [u1, z1[1], long, high], [u0, z1[0], long, high]], look, tone);
+  const lines = [...new Set(holes.flatMap((h) => [h.z0, h.z1]))].sort((p, q) => p - q), rise = [w.down, ...lines.map((z) => [z, z]), [w.a[2], w.b[2]]];
+  for (let k = 1; k < rise.length; k += 1) {
+    const [z0, z1] = [rise[k - 1], rise[k]], mid = (Math.max(...z0) + Math.min(...z1)) / 2;
+    let u = 0;
+    for (const h of holes.filter((q) => q.z0 < mid && q.z1 > mid).sort((p, q) => p.u0 - q.u0)) { stone(u, h.u0, z0, z1); u = h.u1; }
+    stone(u, long, u ? z0 : [z0[0], z0[1]], z1);
+  }
+  for (const { r, u0, u1, z0, z1 } of holes) {
+    const wide = u1 - u0, deep = detail || r.deep > 1 ? r.deep ?? 0.35 : 0, steps = r.bow && detail ? 10 : r.bow ? 3 : 1, arc = (k) => { const x = (k / steps) * 2 - 1; return deep - (r.bow ?? 0) * (1 - x * x); }, edge = r.edge ?? tone?.map((v) => v * 0.86);
+    if (deep) for (const [q, n] of [[[at(u0, 0, z0), at(u1, 0, z0), at(u1, deep, z0), at(u0, deep, z0)], [0, 0, 1]], [[at(u0, 0, z1), at(u0, deep, z1), at(u1, deep, z1), at(u1, 0, z1)], [0, 0, -1]], [[at(u0, 0, z0), at(u0, deep, z0), at(u0, deep, z1), at(u0, 0, z1)], [...way, 0]], [[at(u1, 0, z0), at(u1, 0, z1), at(u1, deep, z1), at(u1, deep, z0)], [-way[0], -way[1], 0]]]) s.put("solid", q, n, q.map(() => [0, 0, 1e6, 0]), "flat", edge);
+    for (let k = 0; k < steps; k += 1) { const [p, q] = [(k * wide) / steps, ((k + 1) * wide) / steps], [d, e] = [arc(k), arc(k + 1)], slant = (e - d) / (q - p), size = Math.hypot(1, slant); s.put("solid", [at(u0 + p, d, z0), at(u0 + q, e, z0), at(u0 + q, e, z1), at(u0 + p, d, z1)], [(w.n[0] + way[0] * slant) / size, (w.n[1] + way[1] * slant) / size, 0], [[p, 0, wide, z1 - z0], [q, 0, wide, z1 - z0], [q, z1 - z0, wide, z1 - z0], [p, z1 - z0, wide, z1 - z0]], r.look ?? "curtain", r.tone); }
+  }
+};
+/** A thin curved canopy, like a slice of a barrel: its middle, the way it looks in degrees, how wide and deep it is, from which height at its ends and how much it rises. */
+export const vault = (s, { at: [x, y], face: way, wide, deep, from, rise, thick = 0.35, look = "copper", tone, under }, detail) => {
+  const t = (way * Math.PI) / 180, n = [Math.cos(t), Math.sin(t), 0], steps = detail ? 16 : 6, at = (u, d, z) => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, z], row = Array.from({ length: steps + 1 }, (_, k) => { const q = (k / steps) * 2 - 1; return [(q * wide) / 2, from + rise * (1 - q * q)]; });
+  for (let k = 0; k < steps; k += 1) {
+    const [[u, z], [v, w]] = [row[k], row[k + 1]], l = Math.hypot(v - u, w - z), up = [((z - w) / l) * -n[1], ((z - w) / l) * n[0], (v - u) / l], flat = [[u, 0, 0, 0], [v, 0, 0, 0], [v, deep, 0, 0], [u, deep, 0, 0]];
+    s.put("solid", [at(u, deep / 2, z), at(v, deep / 2, w), at(v, -deep / 2, w), at(u, -deep / 2, z)], up, flat, look, tone);
+    s.put("solid", [at(u, deep / 2, z - thick), at(u, -deep / 2, z - thick), at(v, -deep / 2, w - thick), at(v, deep / 2, w - thick)], up.map((q) => -q), flat, "flat", under ?? tone);
+    for (const e of [1, -1]) s.put("solid", [at(u, (e * deep) / 2, z - thick), at(v, (e * deep) / 2, w - thick), at(v, (e * deep) / 2, w), at(u, (e * deep) / 2, z)], n.map((q) => q * e), flat, "steel", tone);
+  }
+};
+/** Raised letters on a wall: the middle of the word, the way it looks in degrees, and the outlines a font gives. */
+export const letters = (s, { at: [x, y], face: way, from, tone, out = 0.12, look = "steel" }, { points, faces, sides }, detail) => {
+  const t = (way * Math.PI) / 180, n = [Math.cos(t), Math.sin(t), 0], at = ([u, v], d) => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, from + v], none = [0, 0, 1e6, 0];
+  for (const f of faces) s.put("solid", f.map((k) => at(points[k], out)), n, f.map(() => none), look, tone);
+  if (detail) for (const [a, b] of sides) { const [p, q] = [points[a], points[b]], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, e = [(q[1] - p[1]) / l, (p[0] - q[0]) / l]; s.put("solid", [at(p, 0.02), at(q, 0.02), at(q, out), at(p, out)], [-n[1] * e[0], n[0] * e[0], e[1]], [none, none, none, none], look, tone); }
+};
 export const mast = (s, { at: [x, y], wide, high, turn = 0, each = 3, tone }) => {
   const t = (turn * Math.PI) / 180, h = wide / 2, c = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([u, v]) => [x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)]), rows = Math.round(high / each), side = [Math.cos(t), Math.sin(t), 0];
   c.forEach((p, k) => {

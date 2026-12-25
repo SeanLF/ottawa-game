@@ -6,7 +6,8 @@ import { meshopt, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
 import buildings from "./buildings.json" with { type: "json" };
 import table from "./looks.json" with { type: "json" };
-import { battlements, doors, dormers, eaves, framed, lined, mast, panel, recess, traced } from "./extras.mjs";
+import { battlements, bays, doors, dormers, eaves, framed, letters, lined, mast, panel, recess, traced, vault } from "./extras.mjs";
+import { word } from "./word.mjs";
 import { maman } from "./maman.mjs";
 import { roofsOf } from "./roofs.mjs";
 import { covers, edges, inside, normal, topAt, wallsOf } from "./shape.mjs";
@@ -80,8 +81,10 @@ const build = async (row, detail) => {
     }
     for (const w of wallsOf(bodies, bodies.indexOf(p), DEEP)) {
       if (detail && p.edge) for (const e of p.edge) lined(s, w, e, tone(e.look));
+      const open = (p.bays ?? []).find((q) => { const t = ((q.side + (row.frame ?? 0)) * Math.PI) / 180; return w.n[0] * Math.cos(t) + w.n[1] * Math.sin(t) > 0.9; });
+      if (open) { bays(s, w, open.rows, { look: stone, tone: p.tone ?? tone(stone) ?? table.tones[stone.split(":")[0]], frame: row.frame, detail }); continue; }
       if (p.band && !p.glass) { recess(s, w, p.band, { wall: stone, tone: tone(stone), detail }); continue; }
-      if (!p.glass) { const wing = (row.windows ?? []).some((q) => near(p, q) && (!q.north || w.n[1] > 0.3)); s.wall("solid", w, wing ? "windowed" : stone, tone(wing ? "windowed" : stone)); if (detail && (p.crown ?? row.crown) && flat(p)) battlements(s, w, { ...CROWN, ...row.crown }, row.trim ?? stone, tone(row.trim ?? stone)); continue; }
+      if (!p.glass) { const wing = (row.windows ?? []).some((q) => near(p, q) && (!q.north || w.n[1] > 0.3)); s.wall("solid", w, wing ? "windowed" : stone, p.tone ?? tone(wing ? "windowed" : stone)); if (detail && (p.crown ?? row.crown) && flat(p)) battlements(s, w, { ...CROWN, ...row.crown }, row.trim ?? stone, tone(row.trim ?? stone)); continue; }
       const line = floor ?? p.decks?.[0] ?? (p.min ? -99 : 0.35);
       if (Math.min(...w.down) < line) s.wall("solid", { ...w, a: [w.a[0], w.a[1], line], b: [w.b[0], w.b[1], line], down: w.down.map((v) => Math.min(v, line)) }, row.plain, tone(row.plain));
       const up = { ...w, down: w.down.map((v) => Math.max(v, line)) };
@@ -112,6 +115,9 @@ const build = async (row, detail) => {
   for (const p of row.panels ?? []) panel(s, framed(row.frame ?? 0, p));
   for (const p of row.doors ?? []) doors(s, framed(row.frame ?? 0, p), detail);
   for (const p of row.pillars ?? []) { const { at: [x, y], from, to, wide, tone: c } = framed(row.frame ?? 0, p); s.bar([x, y, from], [x, y, to], wide, "steel", [1, 0, 0], wide, c); }
+  for (const p of row.vaults ?? []) vault(s, framed(row.frame ?? 0, p), detail);
+  for (const p of row.words ?? []) letters(s, framed(row.frame ?? 0, p), word(p.text, p.high), detail);
+  for (const { a, b, wide, tall, look = "steel", tone: c } of row.bars ?? []) { const [p, q] = [a, b].map(([u, v, z]) => [...framed(row.frame ?? 0, { uv: [u, v] }).at, z]); s.bar(p, q, wide, look, [0, 0, 1], tall ?? wide, c); }
   if (row.mast) mast(s, framed(row.frame ?? 0, row.mast));
   if (row.ramp) colonnade(s, parts.find((p) => near(p, row.ramp)), row.ramp, DEEP);
   return { heap: s.heap, mark: { name: row.name, file: `kit/parts${table.version}-${row.file}`, x: +ox.toFixed(2), y: +oy.toFixed(2), z: +(from.base + (row.lift ?? 0)).toFixed(2), turn: 0, own: [row.own], r: +(Math.max(box[2] - box[0], box[3] - box[1]) / 2).toFixed(1), mx: +ox.toFixed(1), my: +oy.toFixed(1), levels: ["near", "far"], cities: row.cities } };
