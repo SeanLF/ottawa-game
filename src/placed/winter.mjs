@@ -31,8 +31,8 @@ class Craft extends Form {
   /** Boughs, twigs or stalks standing in a bucket, wide at the top. */
   sheaf(roll, at, many, tall, spread, make) { for (let k = 0; k < many; k += 1) { const a = (k + roll()) * 2.4, r = Math.sqrt((k + 0.5) / many), lean = [Math.cos(a) * r * spread, 1, Math.sin(a) * r * spread]; make(add(at, [Math.cos(a) * r * 0.07, 0, Math.sin(a) * r * 0.07]), lean, tall * (0.75 + 0.35 * roll()), k); } }
   wreath(roll, at, r, tilt, greens, bow = RED) {
-    const c = Math.cos(tilt), s = Math.sin(tilt), turn = (p) => add(at, [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c]), way = (p) => [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c], many = pick(this.level, 64, 30, 14);
-    for (let k = 0; k < many; k += 1) { const a = (k / many) * TAU, side = (k % 4) / 1.5 - 1, o = [Math.cos(a) * (r + side * 0.035), Math.sin(a) * (r + side * 0.035), -0.02 - 0.025 * (1 - side * side)], d = [-Math.sin(a) + Math.cos(a) * side * 0.75, Math.cos(a) + Math.sin(a) * side * 0.75, -0.35 - 0.3 * roll()]; this.sprig(roll, turn(o), way(d), 0.15, 0.036, greens[Math.floor(roll() * greens.length)]); }
+    const c = Math.cos(tilt), s = Math.sin(tilt), turn = (p) => add(at, [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c]), way = (p) => [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c], many = pick(this.level, 64, 40, 18), leaf = pick(this.level, 0.036, 0.062, 0.09);
+    for (let k = 0; k < many; k += 1) { const a = (k / many) * TAU, side = (k % 4) / 1.5 - 1, o = [Math.cos(a) * (r + side * 0.035), Math.sin(a) * (r + side * 0.035), -0.02 - 0.025 * (1 - side * side)], d = [-Math.sin(a) + Math.cos(a) * side * 0.75, Math.cos(a) + Math.sin(a) * side * 0.75, -0.35 - 0.3 * roll()]; this.sprig(roll, turn(o), way(d), 0.15, leaf, greens[Math.floor(roll() * greens.length)]); }
     for (let k = 0; k < pick(this.level, 14, 7, 0); k += 1) { const a = roll() * TAU, q = r + (roll() - 0.5) * 0.06; this.ball(turn([Math.cos(a) * q, Math.sin(a) * q, -0.075]), 0.013, bow === RED ? RED : BARK, MATTE + DRY, 5); }
     if (this.level === "far") return;
     const knot = [0, -r, -0.085], flap = (x, y, w) => this.face([turn(knot), turn([knot[0] + x - w, knot[1] + y, -0.1]), turn([knot[0] + x + w, knot[1] + y - w, -0.075])], bow, MATTE + DRY, way([0, 0.3, -1]));
@@ -41,7 +41,7 @@ class Craft extends Form {
   /** A tin lantern with a candle: panes glow in the evening. */
   lantern([x, y, z], k = 1) {
     const w = 0.055 * k, h = 0.15 * k; this.box([x - w * 1.15, y, z - w * 1.15], [x + w * 1.15, y + 0.012 * k, z + w * 1.15], IRON, METAL + DRY);
-    this.box([x - w * 0.86, y + 0.012 * k, z - w * 0.86], [x + w * 0.86, y + h, z + w * 0.86], [0.85, 0.50, 0.16], GLOW + DRY, "tb");
+    this.box([x - w * 0.86, y + 0.012 * k, z - w * 0.86], [x + w * 0.86, y + h, z + w * 0.86], [0.40, 0.19, 0.05], GLOW + DRY, "tb");
     if (this.level !== "far") for (const a of [-1, 1]) for (const b of [-1, 1]) this.box([x + a * w - 0.005 * k, y, z + b * w - 0.005 * k], [x + a * w + 0.005 * k, y + h, z + b * w + 0.005 * k], IRON, METAL + DRY, "tb");
     this.lathe([x, y + h, z], [[w * 1.6, 0], [w * 0.4, 0.05 * k], [w * 0.4, 0.07 * k], [0, 0.075 * k]], 4, IRON, METAL + DRY);
   }
@@ -80,7 +80,7 @@ const greens = (level) => {
 const hot = (level) => {
   const f = new Craft(level), roll = dice(377), n = (a, b, c) => pick(level, a, b, c), top = 0.94, nut = [0.20, 0.075, 0.03];
   // chestnuts over embers
-  const pan = [-1.08, top, -0.36]; f.lathe(pan, [[0.27, 0], [0.30, 0.24], [0.27, 0.245], [0, 0.19]], n(18, 10, 6), IRON, METAL + DRY); f.lathe(add(pan, [0, 0.07, 0]), [[0.285, 0], [0.292, 0.06]], n(18, 10, 6), (_, k) => (k % 3 ? IRON : [1.0, 0.26, 0.04]), GLOW + DRY);
+  const pan = [-1.08, top, -0.36]; f.lathe(pan, [[0.27, 0], [0.30, 0.24], [0.27, 0.245], [0, 0.19]], n(18, 10, 6), IRON, METAL + DRY); f.lathe(add(pan, [0, 0.07, 0]), [[0.285, 0], [0.292, 0.06]], n(18, 10, 6), (_, k) => (k % 3 ? [0.02, 0.008, 0.004] : [0.55, 0.12, 0.015]), GLOW + DRY);
   f.lathe(add(pan, [0, 0.25, 0]), [[0.30, 0], [0.37, 0.05], [0.355, 0.05], [0.29, 0.012], [0, 0.012]], n(20, 12, 7), IRON, METAL + DRY); f.beam(add(pan, [0.34, 0.29, 0.02]), add(pan, [0.78, 0.36, 0.1]), 0.03, 0.02, BARK, WOOD + DRY);
   for (let k = 0; k < n(95, 42, 10); k += 1) { const a = k * 2.4, r = 0.27 * Math.sqrt((k + 0.5) / n(95, 42, 10)); f.lathe(add(pan, [Math.cos(a) * r, 0.283 + 0.012 * roll(), Math.sin(a) * r]), [[0, -0.014], [0.02, 0], [0.012, 0.014], [0, 0.017]], 5, tint(nut, 0.8 + 0.7 * roll()), MATTE + DRY, { dir: [roll() - 0.5, 1, roll() - 0.5] }); }
   // paper cones of them, in a rack
@@ -125,7 +125,7 @@ const fire = (level) => {
   const f = new Craft(level), roll = dice(97), sides = pick(level, 20, 12, 7), logs = pick(level, 7, 5, 3);
   f.lathe([0, 0, 0], [[0.10, 0.14], [0.27, 0.20], [0.36, 0.31], [0.39, 0.42], [0.36, 0.42], [0.30, 0.32], [0, 0.29]], sides, (n) => (n > 3 ? [0.06, 0.045, 0.04] : IRON), METAL + DRY);
   if (level !== "far") for (let k = 0; k < 3; k += 1) { const a = k * TAU / 3 + 0.5; f.beam([Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32], [Math.cos(a) * 0.17, 0.24, Math.sin(a) * 0.17], 0.03, 0.03, IRON, METAL + DRY); }
-  f.lathe([0, 0.30, 0], [[0.24, 0], [0.12, 0.035], [0, 0.05]], sides, (_, k) => [1.0, 0.18 + 0.2 * ((k * 7) % 3) / 2, 0.03], GLOW + DRY);
+  f.lathe([0, 0.30, 0], [[0.24, 0], [0.12, 0.035], [0, 0.05]], sides, (_, k) => [0.62, 0.10 + 0.11 * ((k * 7) % 3) / 2, 0.015], GLOW + DRY);
   for (let k = 0; k < logs; k += 1) { const a = k * 2.4, r = 0.2; f.beam([Math.cos(a) * r, 0.34 + 0.02 * (k % 2), Math.sin(a) * r], [Math.cos(a + 2.7) * r * 0.55, 0.45 + 0.03 * roll(), Math.sin(a + 2.7) * r * 0.55], 0.055, 0.055, tint(BARK, 0.7 + 0.8 * roll()), WOOD + DRY); }
   blanket(f, SEATS[0], WOOL[0], WOOL[3]); blanket(f, SEATS[1], WOOL[2], WOOL[1], 0.5); blanket(f, SEATS[2], WOOL[4], WOOL[3], 0.44);
   return f;
@@ -137,13 +137,13 @@ const rest = (level) => {
   [[0.24, 0.12], [-0.2, 0.18], [-0.1, -0.24]].forEach(([x, z], k) => { f.lathe([x, 0.47, z], [[0.034, 0], [0.042, 0.085], [0.036, 0.085], [0.032, 0.03], [0, 0.03]], n, WOOL[(k * 3) % 5], MATTE + DRY); });
   return f;
 };
-const seatSnow = (level) => { const f = new Craft(level); cushion(f, [-0.88, 0.84], [-0.27, 0.27], 0.445, 0.10, level); if (level !== "far") cushion(f, [-0.86, 0.82], [0.365, 0.45], 1.145, 0.055, level); return f; };
+const seatSnow = (level) => { const f = new Craft(level); cushion(f, [-0.88, 0.84], [-0.27, 0.27], 0.445, 0.10, level); return f; };
 /** A small fir in a clay pot, where the asters stood. */
 const potFir = (level) => {
-  const f = new Craft(level), roll = dice(41), many = pick(level, 150, 46, 14), tall = 0.72;
+  const f = new Craft(level), roll = dice(41), many = pick(level, 210, 60, 16), tall = 0.72;
   f.lathe([0, 0, 0], [[0.13, 0], [0.19, 0.24], [0.2, 0.27], [0.18, 0.27], [0, 0.24]], pick(level, 14, 9, 6), [0.46, 0.20, 0.10], MATTE + DRY);
-  f.beam([0, 0.2, 0], [0, 0.3 + tall, 0], 0.03, 0.03, BARK, WOOD + DRY);
-  for (let k = 0; k < many; k += 1) { const t = k / many, a = k * 2.4, w = 0.29 * (1 - t) ** 0.85 + 0.03; f.sprig(roll, [0, 0.3 + tall * t * 0.95, 0], [Math.cos(a), 0.12 + 0.75 * t, Math.sin(a)], w, w * pick(level, 0.26, 0.4, 0.6), FIR[k % 4]); }
+  f.beam([0, 0.2, 0], [0, 0.3 + tall * 0.7, 0], 0.024, 0.024, BARK, WOOD + DRY);
+  for (let k = 0; k < many; k += 1) { const t = k / many, a = k * 2.4, w = 0.29 * (1 - t) ** 0.85 + 0.03; f.sprig(roll, [0, 0.3 + tall * t * 0.95, 0], [Math.cos(a), 0.12 + 1.6 * t * t, Math.sin(a)], w * (0.8 + 0.3 * roll()), w * pick(level, 0.3, 0.42, 0.6) + 0.012, FIR[k % 4]); }
   for (let k = 0; k < pick(level, 9, 5, 0); k += 1) { const t = 0.12 + k / 11, a = k * 2.4 + 0.7, w = 0.27 * (1 - t); f.ball([Math.cos(a) * w, 0.31 + tall * t, Math.sin(a) * w], 0.02, k % 2 ? RED : [0.66, 0.42, 0.10]); }
   return f;
 };

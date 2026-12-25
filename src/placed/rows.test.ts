@@ -42,15 +42,15 @@ test("a thing is finest near you and gone far away", () => {
 const wears = (month: number, snow: number) => rows.map((r) => ({ row: r, as: dressed(r, models[r.model], month, snow) }));
 test("no open flowers, corn or parasols stand in deep snow, and every winter piece exists", () => {
   for (const month of [12, 1, 2]) for (const { row, as } of wears(month, 1)) {
-    assert.ok(!["stall_blooms", "stall_corn", "bay_blooms", "bay_corn", "table_parasol", "asters", "sunflowers", "honour_flowers"].includes(as ?? ""), `${row.id} shows ${as} in month ${month}`);
+    assert.ok(!["stall_blooms", "stall_corn", "bay_blooms", "bay_corn", "table_shade", "asters", "sunflowers", "honour_flowers"].includes(as ?? ""), `${row.id} shows ${as} in month ${month}`);
     assert.ok(as === null || models[as], `${row.id}: no model ${as}`);
   }
 });
 test("half the tables are put away in deep winter, always the same ones, and all are back in spring", () => {
-  const tables = (month: number) => wears(month, 1).filter(({ row }) => row.model === "table_parasol").map(({ as }) => as), away = tables(1).filter((as) => as === null).length / tables(1).length;
+  const tables = (month: number) => wears(month, 1).filter(({ row }) => row.model === "table_shade").map(({ as }) => as), away = tables(1).filter((as) => as === null).length / tables(1).length;
   assert.ok(Math.abs(away - 0.5) < 0.06, `${away}`);
   assert.deepEqual(tables(1), tables(2));
-  assert.ok(tables(3).every((as) => as === "table_parasol"));
+  assert.ok(tables(3).every((as) => as === "table_shade"));
 });
 test("in summer everything is as its row says, and a bench has a cushion of snow only when much lies", () => {
   for (const { row, as } of wears(7, 0)) assert.equal(as, row.model);
