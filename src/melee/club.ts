@@ -29,6 +29,7 @@ export const club = async <T extends Body>(view: View, make: Blade & { id: Blade
   const raise = (on: boolean): void => {
     if (on === up) return;
     up = on;
+    if (on) sounds.draws(make.id);
     pressed = -9;
     stroke = STILL;
     if (on) input.on("reload", () => false);
@@ -45,7 +46,7 @@ export const club = async <T extends Body>(view: View, make: Blade & { id: Blade
       fly.over(b.x, b.y);
       fly.chips(at, [push.x / long, push.y / long, 0.4], tone, make.sound === "steel" ? chips : Math.ceil(chips / 3));
       fly.dust(at, [push.x / long, push.y / long, 0.2], tone, dust);
-      sounds.strikes(sound, "body", bearing(b.x, b.y));
+      sounds.strikes(make.id, "body", bearing(b.x, b.y));
       hits += 1;
       hit(b, part, { way: { x: push.x / long, y: push.y / long, z: 0.1 }, high, side: Math.abs(off) < 0.2 ? "middle" : off > 0 ? "left" : "right", push: make.push, by: make.id });
     }
@@ -57,8 +58,8 @@ export const club = async <T extends Body>(view: View, make: Blade & { id: Blade
     fly.chips(at, back, tone, chips);
     fly.dust(at, back, tone, dust);
     if (car || sound === "steel") fly.glints(at, back, Math.max(6, glints));
-    sounds.strikes(sound, "wall", bearing(at[0], at[1]));
-    if (car) { const own = car.box.car; sounds.lands("metal", bearing(at[0], at[1])); if (!breaks(own, at, BREAKS)) dents(own, { x: at[0], y: at[1] }, DINTS, true); jolted(own, uni.uT.value); }
+    sounds.strikes(make.id, "wall", bearing(at[0], at[1]));
+    if (car) { const own = car.box.car; sounds.clanks(bearing(at[0], at[1])); if (!breaks(own, at, BREAKS)) dents(own, { x: at[0], y: at[1] }, DINTS, true); jolted(own, uni.uT.value); }
     rumble("wall", make.shakes * 0.8, 0.4, 80);
   };
   return {
@@ -74,7 +75,7 @@ export const club = async <T extends Body>(view: View, make: Blade & { id: Blade
       if (up) {
         if (pad && !held) pressed = t;
         let jumps = false;
-        if (t - pressed < EARLY) { const next = swung(stroke, make, t); if (next !== stroke) { stroke = next; pressed = -9; jumps = true; sounds.swish(make.sound); } }
+        if (t - pressed < EARLY) { const next = swung(stroke, make, t); if (next !== stroke) { stroke = next; pressed = -9; jumps = true; sounds.swish(make.id, make.winds); } }
         if (lands(stroke, make, time, t)) strikesNow(targets);
         const tail = make.hands === 1 ? "-one" : "", ready = own.table.acts[`ready${tail}`], act = own.table.acts[`${stroke.how}${tail}`], frame = frameAt(stroke, make, own.table.meets[stroke.how], act[1], t), eyes = Math.hypot(camera.position.x - me.x, camera.position.z + me.y) < EYES;
         own.pose(frame === null ? ready[0] + (t * ready[2]) % (ready[1] - 1) : act[0] + frame, dt, jumps);
