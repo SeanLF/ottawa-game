@@ -56,6 +56,7 @@ import { chalk } from "./drawn/chalk";
 import { murals } from "./drawn/murals";
 import { drives, kerbs, walks } from "./roads";
 import { report } from "./report";
+import { arrived } from "./shell/link.ts";
 import { moveOn } from "./shell/move";
 import { newer, touches, unseen } from "./shell/newer.ts";
 import { sweep } from "./shell/sweep";
@@ -202,6 +203,8 @@ for (const kind of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventLi
 addEventListener("pointermove", (e) => { if (e.movementX || e.movementY) touched.touch(); }, true);
 const mine = new Set([...document.querySelectorAll("script[src], link[href]")].map((e) => e.getAttribute("src") ?? e.getAttribute("href") ?? ""));
 if (!still) {
+  const address = arrived(location.search);
+  if (address !== null) history.replaceState(null, "", location.pathname + address);
   let line: EventSource | null = null;
   const listen = () => { line?.close(); line = new EventSource(aside("/news", location)); for (const name of ["fresh", "build"]) line.addEventListener(name, () => check()); };
   const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, may: () => unseen({ hidden: document.hidden, quiet: touched.quiet(), playing: world.get().game !== "none" || walker.pose().ride !== null }), waits: newer.wait, asked: () => newer.get().asked, reload: () => moveOn(() => !newer.get().asked && tell.writing(), (step) => { console.warn("update:", step); void live.send(faultOf(`update: ${step}`, buildOf(mine))); }), stillHere: () => { window.stop(); listen(); live.follow(); } });
@@ -224,12 +227,12 @@ renderer.domElement.addEventListener("webglcontextrestored", () => location.relo
 
 const calmly = rests();
 let rest = true, street = "", ahead = 0, lifted = Infinity, nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
-const stands = (x: number, y: number) => cellsWithin(x, y, NEAR, CELL).every(([i, j]) => !sourced(i, j) || city.failed(i, j) || doors.ready(i, j) > 0);
+const townAt = (x: number, y: number) => cellsWithin(x, y, NEAR, CELL).every(([i, j]) => !sourced(i, j) || city.failed(i, j) || doors.ready(i, j) > 0);
 /** Metres from which a jump to a place that does not stand yet goes behind the loading screen. */
 const LONG = 500;
 const leave: typeof walker.leave = (x, y, down = true, more = {}) => {
   const open = curtain.phase === "open";
-  if (open && (Math.hypot(x - me.x, y - me.y) < LONG || stands(x, y))) { walker.leave(x, y, down, more); return; }
+  if (open && (Math.hypot(x - me.x, y - me.y) < LONG || townAt(x, y))) { walker.leave(x, y, down, more); return; }
   if (open) { curtain = closed(performance.now()); lifted = Infinity; }
   me.indoors = null;
   walker.put(x, y, { ...more, lift: more.lift ?? (down ? 0 : me.lift) });

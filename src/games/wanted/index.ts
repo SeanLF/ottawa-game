@@ -10,7 +10,6 @@ import { rows, type Vehicle } from "../../player/move.ts";
 import { type Mount, taken } from "../../player/taken.ts";
 import type { Parked, Ride } from "../../traffic";
 import { world } from "../../world";
-import { quietAt } from "../quiet";
 import { register } from "../register.ts";
 import { armed } from "./armed.ts";
 import { patience } from "./chase.ts";
@@ -116,7 +115,7 @@ export const start: Module["start"] = async (stage, row) => {
     gun.calm();
   };
   const freed = (): void => {
-    const to = release(crowd.people.filter((p) => !crowd.child(p) && quietAt(p.x, p.y) === null), me, FAR, stage.free);
+    const to = release(crowd.people.filter((p) => !crowd.child(p)), me, FAR, stage.free);
     law = CLEAN;
     chase.leave();
     if (!to) return;
@@ -126,14 +125,14 @@ export const start: Module["start"] = async (stage, row) => {
     stage.turn(to.face);
     last = stage.pose();
   };
-  const minds = (dt: number, here: boolean, quiet: boolean, speed: number, riding: boolean): void => {
-    const before = law.leaves, was = end?.kind, t = uni.uT.value, off = (p: Person): number => Math.hypot(p.x - me.x, p.y - me.y), grown = speed > rules.brisk && !quiet ? crowd.people.filter((p) => !crowd.child(p) && !robbed.has(p) && off(p) < rules.passes) : [];
+  const minds = (dt: number, here: boolean, speed: number, riding: boolean): void => {
+    const before = law.leaves, was = end?.kind, t = uni.uT.value, off = (p: Person): number => Math.hypot(p.x - me.x, p.y - me.y), grown = speed > rules.brisk ? crowd.people.filter((p) => !crowd.child(p) && !robbed.has(p) && off(p) < rules.passes) : [];
     const bumps = tally(touched, grown.filter((p) => off(p) < rules.touch), t, { many: rules.bumps, within: rules.within }), passes = tally(passed, riding && speed > rules.swift ? grown : [], t, { many: rules.crowd, within: rules.within });
     touched = bumps.now;
     passed = passes.now;
     if (bumps.full) law = did(law, gives.bump, true, t, rules);
     if (passes.full) law = did(law, gives.crowd, true, t, rules);
-    const { seen: spotted, held, arrows } = chase.step(dt, law.leaves, here && !quiet), hidden = !spotted && ![...robbed.keys()].some((p) => off(p) < rules.far);
+    const { seen: spotted, held, arrows } = chase.step(dt, law.leaves, here), hidden = !spotted && ![...robbed.keys()].some((p) => off(p) < rules.far);
     law = pass(law, !hidden, t, rules);
     if (law.leaves > known) rose = t;
     known = law.leaves;
@@ -150,10 +149,9 @@ export const start: Module["start"] = async (stage, row) => {
       if (own && world.get().ride !== own.ride) leave();
       last = pose;
       stock();
-      gun.step(dt, ready && stage.player() !== null && pose.ride === null && quietAt(me.x, me.y) === null && end?.kind !== "caught");
-      const quiet = quietAt(me.x, me.y) !== null;
-      minds(dt, stage.player() !== null, quiet, pose.speed, pose.ride !== null);
-      const you = ready && !quiet && end?.kind !== "caught" ? stage.player() : null, was = near, eye = { x: me.x, y: me.y, look: me.look }, mounted = chase.riders(), known = (all: Prize[]): Prize[] => all.map((p) => (was && same(was, p) ? Object.assign(was, { x: p.x, y: p.y }) : p)), found = you ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(mounted.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
+      gun.step(dt, ready && stage.player() !== null && pose.ride === null && end?.kind !== "caught");
+      minds(dt, stage.player() !== null, pose.speed, pose.ride !== null);
+      const you = ready && end?.kind !== "caught" ? stage.player() : null, was = near, eye = { x: me.x, y: me.y, look: me.look }, mounted = chase.riders(), known = (all: Prize[]): Prize[] => all.map((p) => (was && same(was, p) ? Object.assign(was, { x: p.x, y: p.y }) : p)), found = you ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(mounted.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
       near = found;
       taken.near = near ? mountOf(near) : mounted.length || crowd.herd.length ? { ride: "horse", model: "horse", paint: "" } : null;
       if (!near) { if (was) hush(); said = 0; return; }
