@@ -129,6 +129,8 @@ const Helps = () => {
     </>
   );
 };
+/** Each push in the menu may belong to the code. */
+const coded = (way: readonly [number, number]): void => { if (cheat.push(way)) post(cheat.on ? { title: "Everything, everywhere", line: "Every weapon and ride in every city. The same code takes it back.", symbol: "lock.open.fill" } : { title: "Back in its own time", line: "Each city shows only what it has.", symbol: "lock.fill" }); };
 /** D-pad and left stick choose, the right stick scrolls, L1 and R1 turn the page. */
 const useThumbs = (tab: Tab, inside: Inside, turn: (by: number) => void): void => {
   const held = useRef(rest);
@@ -150,7 +152,7 @@ const useThumbs = (tab: Tab, inside: Inside, turn: (by: number) => void): void =
     if (STEERED.includes(tab)) return;
     const [next, way] = push(held.current, input.stick("adjust"), dt);
     held.current = next;
-    if (way && cheat.push(way)) post(cheat.on ? { title: "Everything, everywhere", line: "Every weapon and ride in every city. The same code takes it back.", symbol: "lock.open.fill" } : { title: "Back in its own time", line: "Each city shows only what it has.", symbol: "lock.fill" });
+    if (way) coded(way);
     if (way && !(TILES.includes(tab) && rove(all, way))) all.scrollBy({ top: -way[1] * 160, behavior: "smooth" });
   });
 };
@@ -205,6 +207,7 @@ export const Menu = ({ deeds }: { deeds: Deeds }) => {
   /** Rows and scrolling answer for themselves; this leads the arrows in from anywhere else, and between the tiles. */
   const keys = (e: KeyboardEvent): void => {
     const way = wayOf(e.nativeEvent), all = inside.current, from = e.target as HTMLElement;
+    if (way && !e.repeat) coded(way);
     if (!way || !tab || !all || e.defaultPrevented || !e.currentTarget.contains(from) || (from.closest("[role=tablist]") && way[0])) return;
     if (TILES.includes(tab)) { e.preventDefault(); rove(all, way); return; }
     if (all.contains(from)) return;
