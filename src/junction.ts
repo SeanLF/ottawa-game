@@ -8,14 +8,16 @@ export interface Box { x: number; y: number; r: number; knot: number; light: num
 export interface Boxes { at: (x: number, y: number) => Box | null; top: Map<number, number>; tight: Set<number>; merges: Set<number> }
 export interface May { green: (m: Mover, g: Gate) => boolean; room: (m: Mover, g: Gate) => boolean; clear: (m: Mover, g: Gate) => boolean }
 export const STORE = 14, ASIDE = 0.5, BESIDE = 0.9, PAIR = 1.12, STRAIGHT = 0.95, ACROSS = 0.7, SWING = 0.95, TAPER = 14;
-const STRIDE = 1.4, BACK = 12, GRID = 32, JOIN = 4, SPOT = 2.5, BODY = 2.3, SLIM = 1, LEFT = 3, YIELD = 8, TAIL = 4, PATIENT = 40, AFTER = 4, LINE = 3, MINOR = 2;
+const STRIDE = 1.4, BACK = 12, GRID = 32, JOIN = 4, SPOT = 2.5, BODY = 2.3, SLIM = 1, LEFT = 3, YIELD = 8, TAIL = 4, PATIENT = 40, AFTER = 4, LINE = 3, MINOR = 2, ALIKE = 0.85;
 
 const usable = (w: Road, trim: number[]): number => w.long - trim[w.ends[0]] - trim[w.ends[1]];
-export const spotOn = ({ at, far }: Line, s: number): [x: number, y: number] => {
+export const spotOn = ({ at, far }: Line, s: number, to: [x: number, y: number] = [0, 0]): [x: number, y: number] => {
   let k = 1;
   while (k < far.length - 1 && far[k] < s) k += 1;
   const t = (s - far[k - 1]) / (far[k] - far[k - 1] || 1);
-  return [at[k * 2 - 2] + (at[k * 2] - at[k * 2 - 2]) * t, at[k * 2 - 1] + (at[k * 2 + 1] - at[k * 2 - 1]) * t];
+  to[0] = at[k * 2 - 2] + (at[k * 2] - at[k * 2 - 2]) * t;
+  to[1] = at[k * 2 - 1] + (at[k * 2 + 1] - at[k * 2 - 1]) * t;
+  return to;
 };
 const lanesOf = ({ ends, lanes: [f, b], wide, at }: Road, trim: number[]): number[][] => Array.from({ length: f + b }, (_, k) => trimmed(beside(at, (k + 0.5 - (f + b) / 2) * wide), trim[ends[0]], trim[ends[1]]));
 export function* seek(roads: Road[], trim: number[]): Generator<void, [x: number, y: number][]> {
@@ -71,9 +73,11 @@ export const traced = (m: Mover, g: Gate): number[] => {
   return (g.trace = out);
 };
 const along = (t: number[], k: number): [number, number] => { const j = Math.min(k, t.length - 6), x = t[j + 4] - t[j + 1], y = t[j + 5] - t[j + 2], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
-const alike = ([a, b]: [number, number], [c, d]: [number, number]): boolean => a * c + b * d > 0.85;
+const alike = ([a, b]: [number, number], [c, d]: [number, number]): boolean => a * c + b * d > ALIKE;
 const close = (m: Mover, o: Mover): number => ((m.wide + o.wide) / 2) * (Math.min(m.wide, o.wide) < SLIM ? BESIDE : PAIR);
-const straight = (t: number[], k: number): boolean => { const [ax, ay] = along(t, Math.max(0, k - 6)), [bx, by] = along(t, k + 6); return ax * bx + ay * by > STRAIGHT; };
+/** How much two traces run the same way, 1 for the same direction; asked for hundreds of pairs a frame, so without lists. */
+const agree = (a: number[], k: number, b: number[], j: number): number => { const p = Math.min(k, a.length - 6), q = Math.min(j, b.length - 6), x = a[p + 4] - a[p + 1], y = a[p + 5] - a[p + 2], u = b[q + 4] - b[q + 1], v = b[q + 5] - b[q + 2]; return (x * u + y * v) / ((Math.hypot(x, y) || 1) * (Math.hypot(u, v) || 1)); };
+const straight = (t: number[], k: number): boolean => agree(t, Math.max(0, k - 6), t, k + 6) > STRAIGHT;
 const inWay = (m: Mover, g: Gate, o: Mover): boolean => {
   const room = (m.wide + o.wide) / 2 + 0.2;
   for (let s = m.s + m.front - 1; s <= g.b; s += 1) { const [x, y] = spotOn(m.path, s); for (let e = o.rear; e <= o.front; e += 1) { const [u, v] = spotOn(o.path, o.s + e); if (Math.abs(u - x) < room && Math.hypot(u - x, v - y) < room) return true; } }
@@ -87,7 +91,7 @@ export const crosses = (m: Mover, g: Gate, o: Mover, h: Gate): boolean => {
     const gap = Math.hypot(a[k + 1] - b[j + 1], a[k + 2] - b[j + 2]);
     if (gap >= room) continue;
     const calm = straight(a, k) && straight(b, j);
-    if (gap < (!calm ? room : alike(along(a, k), along(b, j)) ? slim : room - SWING + ASIDE)) return true;
+    if (gap < (!calm ? room : agree(a, k, b, j) > ALIKE ? slim : room - SWING + ASIDE)) return true;
   }
   return false;
 };

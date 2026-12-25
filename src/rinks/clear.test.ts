@@ -10,7 +10,7 @@ test("a tree that goes takes its kind with it, and the others keep theirs", () =
   const trees = new Float32Array([508, 87, 1, 2, 3, 0, 400, 20, 1, 2, 3, 0]), kinds = new Float32Array([7, 9]);
   assert.deepEqual([...without(trees, 6, hall)], [400, 20, 1, 2, 3, 0]); assert.deepEqual([...without(kinds, 1, hall, trees, 6)], [9]);
 });
-test("tables stand on the plaza in summer, and in the months of ice they are put away", () => {
-  const mask = iced(508, 87), on = (month: number) => (mask >> (month - 1) & 1) === 1;
+test("tables may stand where Rideau Hall has its rink in summer, and in the months of ice they are put away", () => {
+  const mask = iced(912, 2702), on = (month: number) => (mask >> (month - 1) & 1) === 1;
   assert.deepEqual([12, 1, 2, 3].map(on), [true, true, true, true]); assert.deepEqual([5, 7, 9, 11].map(on), [false, false, false, false]); assert.equal(iced(400, 20), 0);
 });
