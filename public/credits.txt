@@ -72,6 +72,7 @@ Shots, reloads and clicks: The Free Firearm Sound Library by Still North Media, 
 How he carries, raises and aims a gun: Ubisoft La Forge Animation Dataset (LAFAN1), copyright Ubisoft Entertainment, https://github.com/ubisoft/ubisoft-laforge-animation-dataset, CC BY-NC-ND 4.0, https://creativecommons.org/licenses/by-nc-nd/4.0/. For this private map only: fitted to the player, so it must not be passed on
 How he shoots and reloads, and takes a long gun from his back: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0). Changed: fitted to the player
 How he jumps, falls and lands: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0): jump-start, jump-running, freefall, jump-land. Changed: fitted to the player
+How the undead walk, run, crawl, scream, grab and fall: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0): zombie-walk, zombie-walk-2, zombie-walk-3, walk-injured, walk-large, zombie-run, crawl, zombie-yell, zombie-scratch, death-a, death-b, death-d, death-spin-rm, hit-knockback-rm. Changed: fitted to every body; the runner's arms trail behind him, the crawler's legs drag
 Smoke, sparks and chips move with three.quarks, https://github.com/Alchemist0823/three.quarks (MIT)
 
 Voices that call out achievements

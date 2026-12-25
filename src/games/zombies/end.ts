@@ -25,6 +25,12 @@ export const ending = ({ now, was, held, by, saved, downs }: Told): End => ({
   ],
   ...((!was || better(was, now) === now) && { note: was ? `Your best so far, before it was wave ${was.wave}` : "Your first round" }),
 });
+export interface Tally { downs: number; heads: number; saved: number }
+/** One line when a wave is over: what he did in it. */
+export const waveOver = (wave: number, { downs, heads, saved }: Tally): string => {
+  const did = [`${downs} down`, ...(heads ? [`${heads} by the head`] : []), ...(saved ? [`${saved} ${saved === 1 ? "person" : "people"} saved`] : [])];
+  return `Wave ${wave} is over${downs ? `: ${did.join(", ")}` : ""}.`;
+};
 const KEY = "zombies";
 export const best = {
   read: (): Best | null => { try { return record.parse(JSON.parse(localStorage.getItem(KEY) ?? "null")); } catch { return null; } },

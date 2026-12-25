@@ -8,7 +8,7 @@ import type { Spot } from "./hunt.ts";
 import { type Eye, lair, sees } from "./lair.ts";
 import { begins, countOf, due, flows, owes, sent, type Tide, waveAt, whichOf } from "./tide.ts";
 
-const STALE = 2.5, MOVED = 1, SOON = 0.25, LATELY = 3, FIRST = 4, AGAIN = 0.4, BLOCK = 30, CALLED = 5, STUCK = 2.5, OUT = 6;
+const STALE = 2.5, MOVED = 1, SOON = 0.25, LATELY = 3, FIRST = 3, AGAIN = 0.4, BLOCK = 30, CALLED = 5, STUCK = 2.5, OUT = 6;
 /** A plain grown body; nobody in a uniform. */
 const PLAIN = /^(Fem|M)ale_Adult_\d+$/i;
 interface Rules { rest: number; near: number; far: number; lost: number }
