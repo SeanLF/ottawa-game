@@ -29,7 +29,8 @@ export class Mason extends Shell {
   /** The inside of an opening through a thick wall: its two sides and its head, and its foot where one does not walk. */
   reveal([ax, ay, bx, by]: Segment, foot: number, hole: Hole, thick: number, tint: Tint, sill = false) {
     const l = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / l, uy = (by - ay) / l, rim = outlineOf(hole), ring = sill ? [...rim, rim[0]] : [...rim.slice(1), rim[0]], at = ([s, h]: Point, d: number): Spot => [ax + ux * s + uy * d, ay + uy * s - ux * d, foot + h];
-    for (let k = 1; k < ring.length; k += 1) this.quad([at(ring[k - 1], 0), at(ring[k], 0), at(ring[k], thick), at(ring[k - 1], thick)], [[0, 0], [1, 0], [1, 1], [0, 1]], tint);
+    let from = 0;
+    for (let k = 1; k < ring.length; k += 1) { const to = from + Math.hypot(ring[k][0] - ring[k - 1][0], ring[k][1] - ring[k - 1][1]); this.quad([at(ring[k - 1], 0), at(ring[k], 0), at(ring[k], thick), at(ring[k - 1], thick)], [[0, from], [0, to], [thick, to], [thick, from]], tint); from = to; }
   }
   /** A moulding: a section, out from the wall and up, drawn along a line with clean corners. The wall is on the left of the line. */
   course(path: readonly Point[], section: readonly Side[], tint: Tint, closed = false) {
