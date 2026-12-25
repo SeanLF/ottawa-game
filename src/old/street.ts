@@ -1,4 +1,5 @@
 import look from "./look.json" with { type: "json" };
+import { onRailway } from "./railway.ts";
 import tram from "./tram.json" with { type: "json" };
 
 export type Spot = [x: number, y: number];
@@ -40,10 +41,10 @@ export const pairsOf = (line: readonly Spot[], near: Kerbs): (Pair | null)[] => 
   return right === null || left === null ? null : { x, y, dx, dy, left, right };
 });
 const share = (x: number, y: number): number => { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); };
-/** One of today's lamp posts in each square of so many metres becomes a gas lamp. */
+/** One of today's lamp posts in each square of so many metres becomes a gas lamp, but none that stands on a railway of the time. */
 export const lampsAmong = (posts: readonly Spot[], apart: number): Spot[] => {
   const best = new Map<string, Spot>();
-  for (const p of posts) { const k = `${Math.floor(p[0] / apart)},${Math.floor(p[1] / apart)}`, had = best.get(k); if (!had || share(...p) < share(...had)) best.set(k, p); }
+  for (const p of posts) { if (onRailway(...p)) continue; const k = `${Math.floor(p[0] / apart)},${Math.floor(p[1] / apart)}`, had = best.get(k); if (!had || share(...p) < share(...had)) best.set(k, p); }
   return [...best.values()].filter((p, k, all) => all.every((q, n) => n >= k || Math.hypot(p[0] - q[0], p[1] - q[1]) > apart * 0.55));
 };
 /** How far a wire hangs through at the share `t` of its length. */

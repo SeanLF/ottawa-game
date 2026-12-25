@@ -1,19 +1,20 @@
 import * as THREE from "three";
+import { bygone } from "../old/bygone";
 import { farStands } from "../old/country";
 import { CELL, larger, type Piece, sizeOf, TABLE, UNIT, WORDS } from "./pieces";
 
 const MOST = 60000, EDGE = CELL * 0.71 + 40, SLACK = 0.14;
-interface Fewer { /** Where the houses of each cell begin in the list. */ from: Uint32Array; ids: Uint16Array }
+interface Fewer { /** Where the houses of each cell begin in the list. */ from: Uint32Array; ids: Uint16Array; /** The railways of 1893 come later than the first houses. */ track: typeof bygone.track }
 const early = new WeakMap<Piece, Fewer>();
 /** Does house `k` of a piece stand in the 1890s? */
-export const stayed = ({ x, y, table: t }: Piece, k: number): boolean => { const o = k * WORDS; return t[o + 4] < 100 && farStands(x + t[o] / UNIT, y + t[o + 1] / UNIT, (t[o + 2] * t[o + 3]) / 10000, t[o + 5] / 50); };
+export const stayed = ({ x, y, table: t }: Piece, k: number): boolean => { const o = k * WORDS; return t[o + 4] < 100 && farStands(x + t[o] / UNIT, y + t[o + 1] / UNIT, (t[o + 2] * t[o + 3]) / 10000, t[o + 5] / 50, Math.hypot(t[o + 2], t[o + 3]) / 200); };
 /** The houses of a piece that stand in the 1890s, cell by cell and largest first, as in the table. */
 const fewer = (p: Piece): Fewer => {
   const had = early.get(p);
-  if (had) return had;
+  if (had?.track === bygone.track) return had;
   const from = new Uint32Array(p.cells.length + 1), ids: number[] = [];
   for (let c = 0, k = 0; c < p.cells.length; c += 1) { for (const end = k + p.cells[c]; k < end; k += 1) if (stayed(p, k)) ids.push(k); from[c + 1] = ids.length; }
-  const made = { from, ids: Uint16Array.from(ids) };
+  const made = { from, ids: Uint16Array.from(ids), track: bygone.track };
   early.set(p, made);
   return made;
 };

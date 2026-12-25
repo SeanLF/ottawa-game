@@ -11,7 +11,7 @@ export type Panel = readonly [ax: number, ay: number, bx: number, by: number];
 export interface Tree { x: number; y: number; high: number; wide: number; /** Its place in KINDS. */ kind: number }
 const { yard, fence, hay, stumps, trees, half } = fields, CELL = 128, SMALL = { area: 220, top: 13 }, OFF = 34;
 const kinds = (trees.kinds as [(typeof KINDS)[number], number][]).map(([name, share]) => ({ kind: KINDS.indexOf(name), share }));
-const onRailway = (x: number, y: number): boolean => bygone.track?.(x, y) ?? false;
+const onRailway = (x: number, y: number, room = 0): boolean => bygone.track?.(x, y, room) ?? false;
 const dice = (x: number, y: number, n: number): number => { const s = Math.sin(x * 12.9898 + y * 78.233 + n * 37.719) * 43758.5453; return s - Math.floor(s); };
 const inside = (x: number, y: number, i: number, j: number): boolean => Math.floor(x / CELL) === i && Math.floor(y / CELL) === j;
 const rim = ({ u, v, long, deep }: Field): number => Math.min(u, v, long - u, deep - v);
@@ -28,8 +28,8 @@ const fieldsIn = (i: number, j: number): Field[] => { const out = new Map<string
 /** The buildings of the farms whose front lies in this block. */
 export const farmsIn = (i: number, j: number): Plot[] => fieldsIn(i, j).filter((f) => isFarm(f.i, f.j)).flatMap((f) => farmOf(f.i, f.j, f)).filter(({ a, b }) => inside((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, i, j) && ![a, b].some(([x, y]) => inTown(x, y) || roadAt(x, y) > -3 || onRailway(x, y)));
 const atFarm = (x: number, y: number): boolean => { const f = fieldAt(x, y); return isFarm(f.i, f.j) && farmOf(f.i, f.j, f).some(({ a, b }) => Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y) < OFF); };
-/** Does a simple house of the far ring stand in the 1890s? Of today's only small ones can pass for it: in the town as many as there were lots with a house, beyond it those near a farm. */
-export const farStands = (x: number, y: number, area: number, top: number): boolean => area < SMALL.area && top < SMALL.top && (inTown(x, y) ? !isOpen(x, y) && dice(x, y, 0) < builtAt(x, y) * 0.8 : atFarm(x, y));
+/** Does a simple house of the far ring stand in the 1890s? Of today's only small ones can pass for it: in the town as many as there were lots with a house, beyond it those near a farm. None is on a railway; `half` is how far it reaches from its middle. */
+export const farStands = (x: number, y: number, area: number, top: number, half: number): boolean => area < SMALL.area && top < SMALL.top && !onRailway(x, y, half) && (inTown(x, y) ? !isOpen(x, y) && dice(x, y, 0) < builtAt(x, y) * 0.8 : atFarm(x, y));
 
 /** A tree of a kind that src/green draws. */
 export const treeOf = (name: string, x: number, y: number, high: number): Tree => ({ x, y, high, wide: high * 0.66, kind: Math.max(0, KINDS.findIndex((k) => k === name)) });
