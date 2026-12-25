@@ -19,12 +19,12 @@ import { type Blade, type BladeId, couched, frameAt, lands, STILL, swept, swung 
 import { body } from "./body";
 import { shapes, stuff } from "./shapes";
 
-const EYES = 0.6, EARLY = 0.3, SIDEWAYS = 0.9, CHEST = 1.15, HIPS = -0.42, KICK = 0.02, /** How near a window has to be to break, and what a blow is to the metal, as metres a second of a crash. */ BREAKS = 0.35, DINTS = 3.4;
+const /** Seconds after the last thrust before a lance goes up again, and how long it takes to lower it. */ RESTS = 1.2, LOWERS = 0.35, EYES = 0.6, EARLY = 0.3, SIDEWAYS = 0.9, CHEST = 1.15, HIPS = -0.42, KICK = 0.02, /** How near a window has to be to break, and what a blow is to the metal, as metres a second of a crash. */ BREAKS = 0.35, DINTS = 3.4;
 const bearing = (x: number, y: number) => ({ left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look), far: Math.hypot(x - me.x, y - me.y) });
 /** Something he swings. It has the same outside as a gun, so the rack does not mind which one it holds. */
 export const club = async <T extends Body>(view: View, make: Blade & { id: BladeId }, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part, blow: Blow) => void, others: () => readonly T[] = () => [], town: Town = { ground: () => 0, street: () => null }, bleeds: (body: T) => boolean = () => false) => {
-  let thrust = 0;
-  const own = await body(view.scene, shapes[make.id](), stuff(), make.hands === 2 ? [1, 1] : [0.45, 1], () => (make.low && hold.mount ? thrust : null)), fly = sparks(view.scene, town.ground), { camera } = view, way = new THREE.Vector3(), spot = new THREE.Vector3();
+  let thrust = 0, /** Like the Musical Ride: upright at a walk, and low from the pace at which its point meets somebody. */ stands = 1;
+  const own = await body(view.scene, shapes[make.id](), stuff(), make.hands === 2 ? [1, 1] : [0.45, 1], () => (make.low && hold.mount ? { thrust, stands: stands * stands * (3 - 2 * stands) } : null)), fly = sparks(view.scene, town.ground), { camera } = view, way = new THREE.Vector3(), spot = new THREE.Vector3();
   await view.warm([...own.all, fly.all]);
   const met = new Map<T, number>();
   let up = false, held = false, pressed = -9, stroke = STILL, hits = 0, step = 0, speed = 0, time = 0, was = { x: me.x, y: me.y };
@@ -83,6 +83,7 @@ export const club = async <T extends Body>(view: View, make: Blade & { id: Blade
         /** On a ride the other hand stays on the bar or the reins. */
         const tail = make.hands === 1 || hold.mount ? "-one" : "", ready = own.table.acts[`ready${tail}`], act = own.table.acts[`${stroke.how}${tail}`], age = t - stroke.since, rests = make.low !== undefined && hold.mount !== null, frame = rests ? null : frameAt(stroke, make, own.table.meets[stroke.how], act[1], t), eyes = Math.hypot(camera.position.x - me.x, camera.position.z + me.y) < EYES;
         thrust = rests && age < make.winds + make.follows ? (age < make.winds ? (age / make.winds) ** 2 : Math.max(0, 1 - (age - make.winds) / make.follows)) : 0;
+        if (rests) stands = Math.max(0, Math.min(1, stands + ((hold.mount?.speed ?? 0) < (make.low?.from ?? 0) && thrust === 0 && t - pressed > RESTS ? dt : -dt) / LOWERS));
         if (rests) { const pierced = couched(me, hold.mount?.speed ?? 0, [...targets, ...others()], make, met, t); if (pierced.length) strikesNow(targets, pierced); }
         own.pose(frame === null ? ready[0] + (t * ready[2]) % (ready[1] - 1) : act[0] + frame, dt, jumps, frame !== null);
         own.first(camera, eyes, step, Math.min(1, speed / 1.6));
