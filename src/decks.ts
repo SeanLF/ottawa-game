@@ -10,6 +10,7 @@ import { EARTH, RELIEF } from "./old/shader";
 import { appear, type Held } from "./batch";
 import bridges from "./old/bridges.json" with { type: "json" };
 import { past } from "./past";
+import { onBridge } from "./old/quay";
 import { slush } from "./slush";
 
 interface Road { line: [number, number, number][]; wide: number; lanes: number; way: string }
@@ -56,8 +57,10 @@ const highest = (some: typeof all, x: number, y: number, old = false): number | 
   return best;
 };
 export const deckAt = (x: number, y: number): number | null => highest(all, x, y, past());
-/** Does the way over this place lead over a bridge that was not there in the 1890s? */
-export const unbuilt = (x: number, y: number): boolean => all.some((d) => d.later && x >= d.box[0] && y >= d.box[1] && x <= d.box[2] && y <= d.box[3] && holds(d.rings, x, y));
+/** The earth and planks of a floor that lies on a model of its own. */
+export const surface = (v: number[], t: number[]): THREE.Mesh => sheet(v, t, 4, "rim", top);
+/** Does the way over this place lead over a bridge that was not there in the 1890s, and over none that stood in its place? */
+export const unbuilt = (x: number, y: number): boolean => !onBridge(x, y) && all.some((d) => d.later && x >= d.box[0] && y >= d.box[1] && x <= d.box[2] && y <= d.box[3] && holds(d.rings, x, y));
 const standing = (x0: number, y0: number, size: number) => all.filter(({ box: [ax, ay, bx, by], when }) => !when && ax < x0 + size && bx > x0 && ay < y0 + size && by > y0);
 /** Whether a bridge stands over a place of this block. Nothing grows up through its road. */
 export const spanned = (x0: number, y0: number, size: number): ((x: number, y: number) => boolean) => {

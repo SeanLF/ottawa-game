@@ -1,9 +1,12 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
 import { CELL, HALF, me, patch, uni } from "../core";
+import { unbuilt } from "../decks";
 import { pool } from "../furniture/look";
 import { beside } from "../roads";
+import bridges from "./bridges.json";
 import look from "./look.json";
+import { isBare } from "./limits";
 import { lumber } from "./lumber";
 import { past } from "./shader";
 import { gasLamp, pins, pole } from "./shapes";
@@ -82,7 +85,7 @@ export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, heig
   const raise = (key: string, block: Block): Built | null => {
     const laid = strung(key);
     if (!laid) return null;
-    const posts = (rows[key] ?? []).flatMap(([kind, x, y]): Spot[] => (lampKinds.has(kind) ? [[x, y]] : [])), spots = lampsAmong(posts, look.lamps.apart).filter(([x, y]) => laid.tall.concat(laid.short).every(({ elements: e }) => Math.hypot(e[12] - x, e[14] + y) > 5)), below: THREE.Object3D[] = [], rails = railed(key);
+    const posts = (rows[key] ?? []).flatMap(([kind, x, y]): Spot[] => (lampKinds.has(kind) && !isBare(x, y) && !unbuilt(x, y) ? [[x, y]] : [])), spots = [...lampsAmong(posts, look.lamps.apart), ...(bridges.lamps.at as Spot[]).filter(([x, y]) => keyAt(x, y) === key)].filter(([x, y]) => laid.tall.concat(laid.short).every(({ elements: e }) => Math.hypot(e[12] - x, e[14] + y) > 5)), below: THREE.Object3D[] = [], rails = railed(key);
     if (rails) below.push(rails);
     if (laid.wires.length) below.push(Object.assign(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(laid.wires, 3)), wire), { name: "wires", renderOrder: 11 }));
     if (!stood.has(block)) {

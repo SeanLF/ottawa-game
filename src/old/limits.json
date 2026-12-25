@@ -19,6 +19,10 @@
     "lumber on the Hull shore": [[-750, 977], [-700, 881], [-747, 754], [-809, 642], [-885, 565], [-1019, 588], [-1024, 801], [-998, 969], [-902, 1025]],
     "railway yards at the Flats": [[-1820, -1245], [-1585, -895], [-1835, -460], [-1725, -400], [-1405, -945], [-1750, -1205]]
   },
+  "bare": {
+    "why": "Paved or built ground where neither a house nor a tree of today stood: the Post Office with its terrace, and the two bridges beside it.",
+    "Post Office and the bridges": [[88, 392], [77, 426], [86, 440], [104, 450], [142, 474], [150, 463], [156, 456], [172, 454], [172, 393], [156, 393], [150, 377], [139, 372], [128, 385], [115, 370]]
+  },
   "shops": { "why": "Closed rows of shops stood round the market and on these streets only, as the panorama of the Toronto Lithographing Company of 1895 shows (Library of Congress).", "at": [120, 380], "reach": 700, "streets": ["Sparks Street", "Rideau Street", "Wellington Street", "Bank Street", "Sussex Street", "York Street", "George Street", "William Street", "Market Square", "Clarence Street", "Dalhousie Street"] },
   "built": { "why": "Which share of the lots carries a house, near the shops and at the edge of the town.", "near": 0.86, "edge": 0.42, "from": 600, "to": 1900 }
 }
