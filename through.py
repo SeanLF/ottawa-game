@@ -1,7 +1,7 @@
 import json,re,base64,functools,sys,numpy as np,shapely
 from land import HERE,CELL,local,world
 import under
-RULES=json.loads((HERE/"through.json").read_text()); FILE=HERE/"cache/through1.json"; ROADS={"service","residential","tertiary","unclassified","secondary","living_street"}
+RULES=json.loads((HERE/"through.json").read_text()); FILE=HERE/"cache/through2.json"; ROADS={"service","residential","tertiary","unclassified","secondary","living_street"}
 def feet(v):
     """A mapped height in metres; feet and inches are written 9'6"."""
     if m:=re.fullmatch(r"\s*(\d+)'\s*(?:(\d+)\"?)?\s*",str(v)): return int(m[1])*.3048+int(m[2] or 0)*.0254
@@ -10,9 +10,9 @@ def passing(t): return "highway" in t and (t.get("tunnel")=="building_passage" o
 def plain(t):
     """An outdoor way on the ground, that the map does not call a passage: a house over it is a gap in the map, not in the city."""
     return "highway" in t and not passing(t) and t["highway"] not in("construction","proposed","corridor","platform","elevator","steps") and all(t.get(k) in(None,"no") for k in("indoor","tunnel","bridge","area")) and t.get("level") is None and t.get("layer","0")=="0"
-def across(l,p,t):
-    """Whether a way goes in at one front of a house and out at the opposite one, not along a wall or over a corner."""
-    q=RULES["across"]; rim=p.exterior; most=q["road" if t["highway"] in ROADS else "path"]
+def across(l,p,t,thin=False):
+    """Whether a way goes in at one front of a house and out at the opposite one, not along a wall or over a corner. What the map calls a roof may be thin, like a footbridge between two houses."""
+    q={**RULES["across"],**(RULES["thin"] if thin else {})}; rim=p.exterior; most=q["road" if t["highway"] in ROADS else "path"]
     for c in shapely.get_parts(l.intersection(p)):
         if c.geom_type!="LineString" or not q["least"]<=c.length<=most or rim.distance(c.interpolate(.5,normalized=True))<q["deep"]: continue
         n=[]
@@ -24,7 +24,7 @@ def across(l,p,t):
 def bridging(p,lines,high,near):
     """A house that is nothing but a bridge between its neighbours: long and thin, low, joined at its ends only, and the way crosses its short side."""
     q=RULES["link"]; c=np.array(shapely.minimum_rotated_rectangle(p).exterior.coords); a,b=sorted(np.hypot(*(c[k+1]-c[k])) for k in(0,1)); short=p.area/b
-    joined=p.exterior.intersection(near.buffer(.6)).length/p.exterior.length; return 0<joined<=short/(short+b)+q["spare"] and p.area<=q["area"] and high<=q["high"] and b>=q["long"]*short and any(abs(g.length-short)<=q["near"]*short for g in lines)
+    joined=p.exterior.intersection(near.buffer(.6)).length/p.exterior.length; return 0<joined<=(short+1.2)/(short+b)+q["spare"] and p.area<=q["area"] and high<=q["high"] and b>=q["long"]*short and any(abs(g.length-short)<=q["near"]*short for g in lines)
 def clear(t,link=False): return feet(t.get("maxheight")) or feet(t.get("maxheight:physical")) or RULES["clear"]["road" if t["highway"] in ROADS else "link" if link else "path"]
 def ceiling(t,floor,top,link=False):
     """How high the way through may be: as mapped, but one storey stays on top, or only the roof of a house with one storey."""
@@ -79,7 +79,7 @@ def crossed():
     """Every way that must get through houses, with those houses; the ones that stay shut with their reason; the ones that touch no house."""
     P,T,*_=world(); W={i:(t,l) for i,t,l in ways()}; hits={}; why={}; none=[]
     for i,(t,l) in W.items():
-        k=[int(k) for k in T.query(l,predicate="intersects") if (l.intersection(P[k][1]).length>.5 if passing(t) else P[k][2].get("class")!="train_station" and across(l,P[k][1],t))]
+        k=[int(k) for k in T.query(l,predicate="intersects") if (l.intersection(P[k][1]).length>.5 if passing(t) else P[k][2].get("class")!="train_station" and across(l,P[k][1],t,P[k][2].get("class")=="roof"))]
         if not k: none+=[i]*passing(t)
         elif str(i) in RULES["shut"]: why[i]=RULES["shut"][str(i)]
         else: hits[i]=k
@@ -109,7 +109,7 @@ def built():
             for w in mine:
                 t,l=W[w]; lines.append(l.intersection(p)); ran.append((l,half(t)+RULES["beside"]["room"]))
                 if t["highway"] in ROADS: ran+=[(c,r+RULES["beside"]["room"]) for c,r in beside(l,body,walks,tree)]
-            room=shapely.unary_union([strip(l,h,body) for l,h in ran]); others=[P[q][1] for q in T.query(p.buffer(6)) if int(q) not in hs]; touching=sum(q.distance(p)<.6 for q in others); roof=P[h][2].get("class") in("roof","shelter") or o in RULES["canopies"]; link=not roof and bridging(p,lines,peak-float(soil.drawn(np.array(p.centroid.coords)).max()),shapely.unary_union([P[q][1] for q in T.query(p.buffer(2)) if int(q)!=h])); whole=link or roof or room.area>=RULES["whole"]*p.area
+            room=shapely.unary_union([strip(l,h,body) for l,h in ran]); others=[P[q][1] for q in T.query(p.buffer(6)) if int(q) not in hs]; touching=sum(q.distance(p)<.6 for q in others); roof=P[h][2].get("class") in("roof","shelter") or o in RULES["canopies"]; link=(not roof or touching>1) and bridging(p,lines,peak-float(soil.drawn(np.array(p.centroid.coords)).max()),shapely.unary_union([P[q][1] for q in T.query(p.buffer(2)) if int(q)!=h])); whole=link or roof or room.area>=RULES["whole"]*p.area
             room=body if whole else shapely.unary_union(under.whole(room.buffer(.6,join_style="mitre").buffer(-.6,join_style="mitre").intersection(body)))
             at=np.concatenate([shapely.get_coordinates(shapely.line_interpolate_point(c,np.linspace(0,c.length,max(2,int(c.length)+1)))) for g in lines for c in shapely.get_parts(g) if c.length>.3]); floor=float(soil.drawn(at).max()); z=ceiling(tag,floor,high,link)
             if z-floor<RULES["head"]-.01: why.update({w:f"house {o} is only {high-floor:.1f} m high" for w in mine}); continue
