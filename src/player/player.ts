@@ -163,9 +163,12 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, kerb,
     if (c) touches.push(c);
     return c !== null;
   };
+  /** The rough map of the roofs can stop him more than a metre before the wall that is drawn, so we look a little ahead of the front wheel too. */
   const meetsWall = (): void => {
     const ride = riding(), tall = (eye ?? 0) + EYES + me.lift - low, wall = (at: { x: number; y: number; vx: number; vy: number }) => atWall(wallsNear(walls, at.x, at.y, tall), at);
-    if (ride && !meets(wall, Math.max(0, own(ride).long - NOSE))) meets(wall);
+    if (!ride) return;
+    const nose = Math.max(0, own(ride).long - NOSE);
+    for (const ahead of [nose, 0, nose + 1]) if (meets(wall, ahead)) return;
   };
   const struck = (nx: number, ny: number): boolean => { const ride = riding(); if (!ride) return false; knocked(own(ride).knock, m, nx, ny, own(ride).limit?.down); return true; };
   const yielding = (x: number, y: number): void => {
