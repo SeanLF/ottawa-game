@@ -14,5 +14,5 @@ test("the newest stands first, the same words stand there once, and the list doe
   assert.equal(new Set(all.map((w) => w.title)).size, 40);
 });
 test("how long ago it was", () => {
-  assert.deepEqual([5000, 61_000, 7_300_000].map((ms) => since(0, ms)), ["now", "1 min. ago", "2 hr. ago"]);
+  assert.deepEqual([5000, 61_000, 7_300_000].map((ms) => since(0, ms)), ["now", "1 min ago", "2 hrs ago"]);
 });

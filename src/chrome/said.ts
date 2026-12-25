@@ -1,3 +1,4 @@
+import { local } from "../shell/words.ts";
 import { z } from "zod";
 import { type Link, TABS } from "./tabs.ts";
 
@@ -8,8 +9,8 @@ export type Word = z.infer<typeof word>;
 export const reads = (text: string, least = 3500): number => Math.max(least, 2200 + text.length * 70);
 /** The newest first. The same words again only move up. */
 export const added = (all: readonly Word[], next: Word): Word[] => [next, ...all.filter((w) => w.title !== next.title || w.line !== next.line)].slice(0, MOST);
-const steps: [Intl.RelativeTimeFormatUnit, number][] = [["day", 86_400_000], ["hour", 3_600_000], ["minute", 60_000]], ago = new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "short" });
-export const since = (at: number, now: number): string => { const step = steps.find(([, ms]) => now - at >= ms); return step ? ago.format(-Math.floor((now - at) / step[1]), step[0]) : "now"; };
+const steps: [Intl.RelativeTimeFormatUnit, number][] = [["day", 86_400_000], ["hour", 3_600_000], ["minute", 60_000]], ago = local((locale) => new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" }));
+export const since = (at: number, now: number): string => { const step = steps.find(([, ms]) => now - at >= ms); return step ? ago().format(-Math.floor((now - at) / step[1]), step[0]) : "now"; };
 
 const shelf = typeof sessionStorage === "undefined" ? null : sessionStorage, ears = new Set<() => void>();
 const kept = (): Word[] => { try { return z.array(word).parse(JSON.parse(shelf?.getItem(KEY) ?? "[]")); } catch { return []; } };

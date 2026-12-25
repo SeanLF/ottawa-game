@@ -1,3 +1,4 @@
+import { words } from "../shell/words.ts";
 import { cn } from "cn";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { feats, honours } from "../feats";
@@ -10,7 +11,7 @@ import { Progress } from "./ui/progress";
 import { useView } from "./view";
 
 const HUE: Record<Feat["rare"], string> = { common: "bg-[#8e8e93]", rare: "bg-[#0a84ff]", "very rare": "bg-[#ff9f0a]" };
-const groups = [...Map.groupBy(feats, (f) => f.group)], cap = (s: string) => s[0].toUpperCase() + s.slice(1), much = (n: number) => n.toLocaleString("en-CA");
+const groups = [...Map.groupBy(feats, (f) => f.group)], cap = (s: string) => s[0].toUpperCase() + s.slice(1), much = (n: number) => n.toLocaleString(`${words.get()}-CA`);
 const useWon = () => useSyncExternalStore(honours.on, honours.get).won;
 const Medal = ({ f, got, className, symbol }: { f: Feat; got: boolean; className: string; symbol: string }) => (
   <span className={cn("grid shrink-0 place-items-center rounded-full", got ? cn(HUE[f.rare], "text-white shadow-lift") : "bg-foreground/8 text-foreground/45", className)}><Sf name={f.symbol} className={symbol} /></span>

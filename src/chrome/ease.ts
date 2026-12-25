@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { restoredAs } from "../state.ts";
+import { TONGUES, words } from "../shell/words.ts";
 import { WAYS } from "./hud.ts";
 
 export const COLOURS = ["usual", "protan", "deutan", "tritan"] as const;
 /** What makes the page easier to see and to press. It belongs to the person, not to the city, so it is kept apart from the world. */
 export const shape = z.object({
+  tongue: z.enum(TONGUES).default("en"),
   size: z.number().min(0.9).max(1.6).multipleOf(0.1).default(1.1),
   loud: z.number().min(0).max(1).multipleOf(0.1).default(1),
   music: z.number().min(0).max(1).multipleOf(0.1).default(0.5),
@@ -32,14 +34,21 @@ export const shift = (colours: Ease["colours"]): number[] => colours === "usual"
 
 const KEY = "ease", page = typeof document === "undefined" ? null : document.documentElement, silent = !page || new URLSearchParams(location.search).has("still"), ears = new Set<(now: Ease) => void>();
 const saved = (): object => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {}; } catch { return {}; } };
-const first = (): Ease => !silent ? restoredAs(shape, { contrast: matchMedia("(prefers-contrast: more)").matches ? "more" : "usual", ...saved() }) : shape.parse({});
+const first = (): Ease => !silent ? restoredAs(shape, { tongue: page?.lang === "fr" ? "fr" : "en", contrast: matchMedia("(prefers-contrast: more)").matches ? "more" : "usual", ...saved() }) : shape.parse({});
 let now = first();
-const wear = (): void => { if (page) { page.style.fontSize = `${now.size * 100}%`; page.dataset.contrast = now.contrast; page.dataset.colours = now.colours; } };
+const wear = (): void => { if (page) { page.style.fontSize = `${now.size * 100}%`; page.dataset.contrast = now.contrast; page.dataset.colours = now.colours; void words.speak(now.tongue); } };
 wear();
 export const ease = {
   get: (): Ease => now,
   /** Whether somebody has chosen before; the first start asks only then. */
-  chosen: (): boolean => silent || localStorage.getItem(KEY) !== null,
+  chosen: (): boolean => silent || "size" in saved(),
+  /** The language alone, before anything else was asked. */
+  wear: (more: Pick<Ease, "tongue">): void => {
+    now = { ...now, ...more };
+    if (!silent) localStorage.setItem(KEY, JSON.stringify({ ...saved(), ...more }));
+    wear();
+    ears.forEach((f) => { f(now); });
+  },
   set: (more: Partial<Ease>): void => {
     const next = shape.safeParse({ ...now, ...more });
     if (!next.success) return;
