@@ -7,6 +7,7 @@ const share = z.number().min(0).max(1), hours = z.array(z.number().min(0).max(13
 const open = z.tuple([z.number().min(0).max(24), z.number().min(0).max(30)]).refine(([a, b]) => b > a, "closes before it opens").optional();
 const fixed = z.strictObject({ name: z.string(), month: z.int().min(1).max(12), day: z.int().min(1).max(31) }), nth = z.strictObject({ name: z.string(), month: z.int().min(1).max(12), weekday: z.int().min(0).max(6), nth: z.int().min(1).max(5) });
 const before = z.strictObject({ name: z.string(), month: z.int().min(1).max(12), weekday: z.int().min(0).max(6), before: z.int().min(8).max(31) }), easter = z.strictObject({ name: z.string(), easter: z.int().min(-50).max(60) });
+const dated = z.tuple([z.int().min(1).max(12), z.int().min(1).max(31)]);
 export const shape = z.strictObject({
   people: z.record(z.enum(USES), curve),
   /** Which use lives by the night, and how lively each evening of the week is, Sunday first. The hours before `until` belong to the evening before; `pull` counts how much longer people stay than in a shop. */
@@ -16,6 +17,11 @@ export const shape = z.strictObject({
   through: z.object({ cars: share, bikes: share }), rest: z.object({ cars: hours, bikes: hours }), floor: share,
   /** When school buses drive on a school day, and their share among the kinds of cars in traffic.json. */
   bus: z.strictObject({ hours: z.array(z.tuple([z.number().min(0).max(24), z.number().min(0).max(24)])), share: z.number().min(0).max(5) }),
+  /** The universities: how full they are by the hour on a day of lectures, as many times the best ordinary hour of their paths (`usual`, and `rush` in the `before` hours ahead of every start of a lecture), which share of the people are students, the terms, the reading weeks by their Monday, and the outline of each ground as x, y, x, y. */
+  campus: z.strictObject({
+    hours, usual: z.number().min(0).max(5), rush: z.number().min(0).max(5), change: z.strictObject({ from: z.number().min(0).max(24), to: z.number().min(0).max(24), every: z.number().min(0.25).max(3), before: z.number().min(0).max(0.5) }),
+    students: z.strictObject({ term: share, rest: share }), terms: z.array(z.strictObject({ name: z.string(), from: dated, to: dated })), breaks: z.array(nth), grounds: z.array(z.strictObject({ name: z.string(), ring: z.array(z.number()).min(6).refine((r) => r.length % 2 === 0, "an outline is x, y, x, y") })),
+  }),
   holidays: z.array(z.union([fixed, nth, before, easter])), eves: z.array(z.strictObject({ month: z.int().min(1).max(12), day: z.int().min(1).max(31), shut: z.number().min(12).max(24) })),
   rooms: z.array(z.strictObject({ room: z.int().min(1).max(11), name: z.string(), work: open, saturday: open, sunday: open, feast: open, late: z.number().min(20).max(30).optional() })),
   lit: z.object({ offices: curve, homes: curve }),
