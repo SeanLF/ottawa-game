@@ -42,5 +42,5 @@ test("somebody frightened walks on once nothing has scared them for a while", ()
 test("a new zombie gets up before it walks, and a shot one falls before it lies", () => {
   assert.equal(posed({ state: "zombie", since: 0, until: Infinity }, 0.1)?.act, "rise");
   assert.equal(posed({ state: "zombie", since: 0, until: Infinity }, long("rise") + 0.01), null);
-  assert.deepEqual([0.1, 2].map((t) => posed({ state: "down", since: 0, until: Infinity }, t)?.act), ["drop", "lie"]);
+  assert.deepEqual([0.1, 2].map((t) => posed({ state: "down", since: 0, until: Infinity }, t)?.act), ["backs", "backs-lies"]);
 });
