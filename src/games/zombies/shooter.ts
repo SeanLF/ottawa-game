@@ -162,7 +162,8 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
         }
         const gone = load;
         load = handsAt(gun, make, t);
-        if (make.one) { if (gun.rounds > before.rounds) sounds.load(make.sound, "in"); }
+        if (make.one && make.drum) { if ((gun.filled === null) !== (before.filled === null)) sounds.drum(); else if (gun.rounds > before.rounds) sounds.round(); }
+        else if (make.one) { if (gun.rounds > before.rounds) sounds.load(make.sound, "in"); }
         else if (load > gone) for (const is of stepped(gone, load)) sounds.load(make.sound, is);
         if (works?.from && gun.filled === null && t - gun.shot >= works.from && t - dt - gun.shot < works.from) { if (make.shells) sounds.load(make.sound, "slide"); else sounds.empty(make.sound); }
       }

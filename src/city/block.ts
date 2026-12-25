@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { gather, release } from "../batch";
 import { type Beside, roofOf, wallDepth, wallMaterial } from "../buildings";
 import { blank, CELL, floats, me, mesh, opaque, stands, uni } from "../core";
-import { overhead, spanned } from "../decks";
+import { overhead, spanned, unbuilt } from "../decks";
 import { type Taken, taken, without } from "../rinks/clear";
 import { trodden } from "./trodden";
 import type { Held } from "../batch";
@@ -164,7 +164,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
     get edges() { return tile.older ? tile.older.edges : me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today; },
     lots: known.filter((_, b) => told[b]), modern, signs: signed, sign: null, maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap], pictures: { mask: d.mask, drive: d.drive, pave: d.pave }, fine: 512, whole: W, look, fronts: { group: null, walls },
   };
-  lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath });
+  lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath, later: unbuilt });
   const lines = paint(unpack(d.marks ?? ""), x0, y0, (x, y) => facet(G, n, x - x0, y - y0));
   if (lines) group.add(lines);
   water(group, d);

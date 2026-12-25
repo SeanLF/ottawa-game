@@ -103,5 +103,14 @@
   "gull": { "clips": ["gull-2", "gull-3"], "loud": 0.17, "reach": 34, "vary": 0.05 },
   "wind chime": { "clips": ["wind-chime-1", "wind-chime-3", "wind-chime-4"], "loud": 0.12, "reach": 12, "vary": 0.05 },
   "church bell": { "clips": ["church-bell-1"], "loud": 0.55, "reach": 170, "vary": 0 },
-  "far siren": { "clips": ["siren-leaves-1"], "loud": 0.4, "reach": 90, "vary": 0.03 }
+  "far siren": { "clips": ["siren-leaves-1"], "loud": 0.4, "reach": 90, "vary": 0.03 },
+  "till": {"clips": ["till-1", "till-2"], "loud": 0.4, "reach": 8, "vary": 0.02},
+  "skate glide": {"clips": ["skate-glide-1"], "loud": 0.42, "reach": 9, "vary": 0},
+  "skate stop": {"clips": ["skate-stop-1", "skate-stop-2"], "loud": 0.55, "reach": 9, "vary": 0.05},
+  "round in": {"clips": ["round-in-1", "round-in-2", "round-in-3"], "loud": 0.32, "reach": 6, "vary": 0.04},
+  "cylinder": {"clips": ["cylinder-1"], "loud": 0.4, "reach": 6, "vary": 0.03},
+  "sling": {"clips": ["sling-1", "sling-2"], "loud": 0.5, "reach": 10, "vary": 0.05},
+  "paint": {"clips": ["paint-1", "paint-2"], "loud": 0.6, "reach": 12, "vary": 0.08},
+  "door slide": {"clips": ["door-slide-1", "door-slide-2"], "loud": 0.3, "reach": 7, "vary": 0.03},
+  "escalator": {"clips": ["escalator-1"], "loud": 0.3, "reach": 5, "vary": 0}
 }

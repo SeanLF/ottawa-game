@@ -30,9 +30,9 @@ const make = (into: AudioContext): void => {
   });
 };
 /** A browser lets a page sound only from inside a key press, a click or a tap. The loop of the game is too late for it, and a button of a controller does not count. Called when the city is open: while it loads, the part of the browser that sounds is busy with the shaders. */
-export const wakes = (): void => {
+export const wakes = (heard: (yes: boolean) => void): void => {
   if (silent()) return;
-  const wake = (): void => { const own = (c ??= new AudioContext()); if (own.state !== "running") own.resume().catch(() => {}); make(own); };
+  const wake = (): void => { const own = (c ??= new AudioContext()); own.onstatechange = () => { heard(own.state === "running"); }; if (own.state !== "running") own.resume().catch(() => {}); make(own); };
   for (const kind of WAKES) addEventListener(kind, wake, { capture: true, passive: true });
 };
 /** Whether the browser still keeps the page silent. */

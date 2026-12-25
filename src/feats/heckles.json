@@ -13,5 +13,6 @@
   { "id": "caught", "when": { "event": "caught" }, "says": ["You ran in a circle. I have a map. It is a very good circle.", "They said please. You were arrested by manners.", "I have kept your usual page open."] },
   { "id": "wet", "when": { "event": "fell", "kinds": ["canal", "river"], "count": 2 }, "says": ["Again? It is the same water.", "The ducks have asked me to say something.", "One of the eight locks was built for less."] },
   { "id": "big", "when": { "event": "wanted", "least": 4 }, "says": ["Four leaves. In autumn that is a hobby. This is not autumn.", "They have woken up the horses for you. The horses are not pleased."] },
-  { "id": "bite", "when": { "event": "felt", "kinds": ["post"], "count": 3, "within": 40 }, "says": ["The lamp post was here first.", "Three posts. There is a town in Quebec with fewer."] }
+  { "id": "bite", "when": { "event": "felt", "kinds": ["post"], "count": 3, "within": 40 }, "says": ["The lamp post was here first.", "Three posts. There is a town in Quebec with fewer."] },
+  {"id": "jam", "when": {"event": "jammed"}, "says": ["Move. They have jobs, and one of them has a casserole in the car.", "That horn means you. So does the other one.", "You could stand anywhere in this city. There are benches.", "The man at the back does not know why he is stopped. I told him. He has your description."]}
 ]

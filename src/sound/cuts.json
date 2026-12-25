@@ -229,5 +229,21 @@
   { "id": "wind-chime-4", "take": "231409", "at": 20.15, "long": 3.2, "low": 400, "ends": 1.2 },
   { "id": "church-bell-1", "take": "160689", "at": 1.1, "long": 4.9, "ends": 2.4 },
   { "id": "mill-whistle-1", "take": "71778", "at": 0.3, "long": 2.8, "starts": 0.15, "ends": 0.4 },
-  { "id": "train-whistle-1", "take": "67048", "at": 0.08, "long": 4.6, "low": 200, "ends": 0.6 }
+  { "id": "train-whistle-1", "take": "67048", "at": 0.08, "long": 4.6, "low": 200, "ends": 0.6 },
+  { "id": "till-1", "take": "made/till-1", "at": 0, "long": 0.58 },
+  { "id": "till-2", "take": "made/till-2", "at": 0, "long": 0.6 },
+  { "id": "skate-glide-1", "take": "made/skate-glide-1", "at": 0, "long": 6.6, "loop": 0.6 },
+  { "id": "skate-stop-1", "take": "made/skate-stop-1", "at": 0, "long": 1.15 },
+  { "id": "skate-stop-2", "take": "made/skate-stop-2", "at": 0, "long": 1.18 },
+  { "id": "round-in-1", "take": "made/reload-revolver-1", "at": 0.0, "long": 0.12 },
+  { "id": "round-in-2", "take": "made/reload-revolver-1", "at": 0.45, "long": 0.12 },
+  { "id": "round-in-3", "take": "made/reload-revolver-2", "at": 0.24, "long": 0.12 },
+  { "id": "cylinder-1", "take": "made/reload-revolver-1", "at": 1.3, "long": 0.45 },
+  { "id": "sling-1", "take": "made/sling-snap-1", "at": 0, "long": 0.45 },
+  { "id": "sling-2", "take": "made/sling-snap-2", "at": 0, "long": 0.45 },
+  { "id": "paint-1", "take": "made/paint-splat-1", "at": 0, "long": 0.68 },
+  { "id": "paint-2", "take": "made/paint-splat-2", "at": 0, "long": 0.6 },
+  { "id": "door-slide-1", "take": "made/door-slide-1", "at": 0.1, "long": 1.5 },
+  { "id": "door-slide-2", "take": "made/door-slide-2", "at": 0.05, "long": 1.4 },
+  { "id": "escalator-1", "take": "made/escalator-1", "at": 0, "long": 6.6, "loop": 0.6 }
 ]

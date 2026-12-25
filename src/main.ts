@@ -1,3 +1,4 @@
+import { embassies } from "./embassies";
 import * as THREE from "three";
 import { days, lure } from "./day";
 import { terrace } from "./day/terrace";
@@ -5,6 +6,7 @@ import { chillOf } from "./people/clothes";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gather } from "./batch";
 import { chrome } from "./chrome";
+import { show } from "./chrome/view";
 import { type Block, raise, raze, SHARED, tend } from "./city/block";
 import { rests } from "./city/arrival";
 import { growth } from "./city/growth";
@@ -81,10 +83,10 @@ import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
 import { deaf, wakes } from "./sound/ear";
 import { listens } from "./sound/listens";
-import { post } from "./chrome/toasts";
 import { music } from "./sound/music";
 import { lies } from "./sound/mix";
 import { feet, steps as treads } from "./sound/steps";
+import { own } from "./sound/own";
 import { street as rumbles } from "./sound/street";
 import { air as airs } from "./sound/air";
 import { murmur } from "./sound/murmur";
@@ -199,6 +201,7 @@ late("day", days());
 const beds = bushes((x, y) => { const b = blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`); return (b?.older ?? b)?.grove; }, () => Boolean(me.dream));
 const crowd = late("crowd", started().then(() => folk(life, { ...floor, at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)), posts: (x, y): { x: number; y: number; r: number; moving?: boolean }[] => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y), wheels.now?.posts(x, y), buses.now?.posts(x, y)), lure: lure(shown, () => chillOf(world.get().month, day.air().snow)), rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));
 const seats = late("seats", started().then(() => terrace(scene, () => stuff.now?.patios() ?? [], land.height)));
+const flags = late("flags", embassies(scene, land));
 const drawn = late("drawn", started().then(() => pause(1200)).then(() => chalk(scene, blocks, land)));
 const painted = late("painted", started().then(() => pause(900)).then(() => murals(scene, blocks, land.height)));
 const canal = late("canal", started().then(() => waterside(life, { snow: () => day.air().snow, month: () => world.get().month })));
@@ -416,8 +419,8 @@ const reveal = (raw: number, now: number): void => {
   if (curtain.phase !== "open") return;
   lifted = clock;
   performance.mark("open");
-  wakes();
-  window.setTimeout(() => { if (deaf()) post({ title: "Press any key once to turn the sound on", line: "The browser keeps a page silent until then. A controller does not count.", symbol: "speaker.slash.fill", least: 20_000 }); }, 4000);
+  wakes((yes) => { if (yes) show("mute", false); });
+  window.setTimeout(() => { show("mute", deaf()); }, 2500);
   shoot = now + KEPT / 2;
   if (!curtain.missing.length) return;
   const lacking = `opened without ${[...curtain.missing, ...doors.lacking(NEAR)].join(", ")}`;
@@ -440,11 +443,12 @@ const prepare = (raw: number, dt: number, now: number): void => {
 };
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
 listens();
-const talk = murmur(), band = music(), din = rumbles(), breath = airs({ wet: (x, y) => land.wet(x, y) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
+const talk = murmur(), band = music(), din = rumbles(), hisOwn = own(), breath = airs({ wet: (x, y) => land.wet(x, y) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
 /** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [
   { name: "mall", out: false, part: (dt) => { mall.now?.stands(!past()); if (past() && mall.now && inDoors()) { [me.x, me.y] = mall.now.outside(mall.now.nearest(me.x, me.y), 4); me.indoors = null; } halls()?.step(dt, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []); } },
   { name: "seats", out: true, part: () => { seats.now?.step(); } },
+  { name: "flags", out: true, part: () => { flags.now?.step(); } },
   { name: "drawn", out: true, part: (dt) => { drawn.now?.step(dt); } },
   { name: "painted", out: true, part: (dt) => { painted.now?.step(dt); } },
   { name: "groomed", out: true, part: (dt) => { groomed.now?.step(dt); } },
@@ -463,6 +467,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "wheels", out: true, part: (dt) => { wheels.now?.step(dt); } },
   { name: "alarms", out: true, part: () => { rung(uni.uT.value); } },
   { name: "buses", out: true, part: (dt) => { buses.now?.step(dt); } },
+  { name: "own", out: false, part: () => { const { ride } = world.get(); hisOwn({ ride, speed: walker.speed(), ice: walker.onIce(), stop: walker.pose().stop, x: me.x, y: me.y, look: me.look, ramps: inDoors() ? halls()?.plan.ramps ?? null : null, level: me.indoors ?? 0 }); } },
   { name: "din", out: true, part: (dt) => {
     const { ride } = world.get(), speed = walker.speed();
     din(dt, [wheels.now?.rides ?? [], buses.now?.rides ?? []], { x: me.x, y: me.y, look: me.look, past: past(), dream: me.dream > 0.5, snow: uni.uSeason.value.x, bike: CYCLES.has(ride) ? { speed, pedals: input.stick("walk")[1] > 0.1 } : null, cart: ride === "carriage" ? { x: me.x, y: me.y, v: speed, dx: Math.cos(me.look), dy: Math.sin(me.look) } : null, paved: (x, y) => deckAt(x, y) !== null });
@@ -509,7 +514,7 @@ beat.start(renderer, (now) => {
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
   if (doors.open() && out) safe("forest", () => { forest(camera, joined(shown().map((t) => (t.older ?? t).grove), gardens.now?.groves()), cast); }, undefined);
-  const eye = walker.indoors() ? null : camera;
+  const eye = walker.indoors() || lab.whole ? null : camera; // a check asks for the whole city, also what lies behind him
   doors.look(eye, cast);
   props.look(eye, cast);
   if (out) safe("beyond", () => { beyond.now?.step(curtain.phase === "open" ? dt : AT_ONCE, shown(), walker.trip(), doors.ready, doors.open()); }, undefined);

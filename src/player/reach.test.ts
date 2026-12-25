@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { reach, swings } from "./reach.ts";
+import { flanks, reach, swings } from "./reach.ts";
 import { pool } from "./wet.ts";
-import { railsOf } from "./rails.ts";
+import { endsOf, railsOf } from "./rails.ts";
 
 const flat = () => 0;
 test("the camera goes all the way back in the open and stops before a wall behind you", () => {
@@ -32,6 +32,12 @@ test("a bridge has solid sides over the water, none at its ends and none where a
   assert.equal(rails([]), 6);
   assert.equal(rails([{ line: [[-10, 4, 10], [60, 4, 10]] }]), 6);
   assert.equal(rails([{ line: [[25, -9, 10], [25, 20, 10]] }]), 4);
+});
+test("the wall under the end of a bridge stops whoever walks below, and ends under the road", () => {
+  const ring: [number, number, number, number][] = [[0, 0, 10, 10], [10, 0, 10, 4], [40, 0, 10, 4], [50, 0, 10, 10], [50, 8, 10, 10], [40, 8, 10, 4], [10, 8, 10, 4], [0, 8, 10, 10], [0, 0, 10, 10]], walls = endsOf([{ rings: [ring] }]);
+  assert.ok(walls.length >= 16);
+  for (let k = 0; k < walls.length; k += 8) assert.ok(walls[k + 6] >= 4 && walls[k + 6] + walls[k + 5] < 9);
+  assert.equal(endsOf([{ rings: [ring.map(([x, y, z]): [number, number, number, number] => [x, y, z, z - 1])] }]).length, 0);
 });
 test("a trunk behind the rider shortens the arm, one beside or in front of it does not", () => {
   const flat = () => -100, back = (posts: { x: number; y: number; r: number }[]) => reach(0, 0, 1.7, -4, 0, 1, [], flat, posts) * 4;
@@ -65,6 +71,14 @@ test("he looks round and the camera does not jump from side to side", () => {
 test("in a corner with little room the camera takes the widest way", () => {
   const free = (look: number): number => (Math.abs(Math.atan2(Math.sin(look - 2), Math.cos(look - 2))) < 0.2 ? 1.1 : 0.2);
   assert.ok(Math.abs(swings(0, 0, free) - 2) < 0.25);
+});
+test("the camera comes closer before a tram that follows, and stays out of it", () => {
+  const tram = { x: -9, y: 0, dx: 1, dy: 0, front: 5, rear: -5, wide: 2.4, z: 0, tall: 3.4 }, arm = (sides: number[], up = 0.5) => reach(0, 0, 2.6, -7.6, 0, up, [], () => -100, [], () => null, sides) * 7.6;
+  assert.equal(arm([]), 7.6);
+  assert.ok(arm(flanks([tram], 0, 0, 0)) < 4 && arm(flanks([tram], 0, 0, 0)) > 3.5);
+  assert.equal(arm(flanks([{ ...tram, tall: 1.4 }], 0, 0, 0)), 7.6, "it looks over a car");
+  assert.equal(arm(flanks([{ ...tram, y: 3.2 }], 0, 0, 0)), 7.6, "beside him");
+  assert.equal(arm(flanks([{ ...tram, x: 0 }], 0, 0, 0)), 7.6, "the one he sits in");
 });
 test("a bench does not stop the camera, a trunk of the same width does", () => {
   const back = (low: boolean) => reach(0, 0, 1.3, -4, 0, 0.3, [], () => -100, [{ x: -0.7, y: 0, r: 0.34, low }]);

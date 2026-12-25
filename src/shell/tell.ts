@@ -102,8 +102,8 @@ export const tell = {
     if (!pin || busy) return;
     if (!enough(text)) { set({ wrong: "Write at least three letters." }); return; }
     set({ busy: true, wrong: "" });
-    const id = `w-${Date.now().toString(36)}`, { month, hour } = world.get(), { x, y, look: facing, tilt, lift, indoors } = me;
-    const value: Told = { ...pin, text, street: ways?.street(pin.x, pin.y) ?? "", eye: { x: round(x), y: round(y), look: round(facing, 1000), tilt: round(tilt, 1000), lift: round(lift), indoors }, world: me.dream ? "solarpunk" : "today", month, hour: round(hour) };
+    const id = `w-${Date.now().toString(36)}`, { month, hour, style } = world.get(), { x, y, look: facing, tilt, lift, indoors } = me;
+    const value: Told = { ...pin, text, street: ways?.street(pin.x, pin.y) ?? "", eye: { x: round(x), y: round(y), look: round(facing, 1000), tilt: round(tilt, 1000), lift: round(lift), indoors }, world: me.dream ? "solarpunk" : "today", style: me.dream ? "solarpunk" : style, month, hour: round(hour) };
     const fits = change.safeParse({ kind: "wish", id, value });
     if (!fits.success) { set({ busy: false, wrong: `This cannot be stored: ${fits.error.issues[0].message}` }); return; }
     const jpeg = await picture(), fate = await unsent.post({ id, value, jpeg: jpeg && await written(jpeg).catch(() => null) });
