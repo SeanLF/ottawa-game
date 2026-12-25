@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { CELL, me, name } from "../core";
+import { CELL, me, name, stands } from "../core";
 import { oneCopy } from "../onecopy";
 import { drives, type Kerb, kerbs } from "../roads";
 import type { Board } from "../signboard";
@@ -51,7 +51,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     s.form = form;
     s.boards = boards;
     s.asked = false;
-    scene.add(s.next);
+    scene.add(stands(s.next));
     for (const { solid: walls, glass } of packs) { if (walls) s.next.add(meshed(walls, skins.walls, true)); if (glass) s.next.add(meshed(glass, skins.glass, false)); }
   });
   worker.addEventListener("error", (e) => { broken = true; console.warn("no photo houses", e.message); });

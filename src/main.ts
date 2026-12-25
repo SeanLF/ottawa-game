@@ -128,6 +128,7 @@ const canvas = document.querySelector<HTMLCanvasElement>("#view");
 if (!canvas) throw new Error("no #view");
 const beat = pace(canvas, Number(ask.get("hz") ?? 60)), renderer = new THREE.WebGLRenderer({ canvas: beat.surface, antialias: true, stencil: true, powerPreference: "high-performance" }), most = Math.min(devicePixelRatio, 2);
 renderer.shadowMap.enabled = true;
+renderer.debug.checkShaderErrors = still; // asking for the errors of a shader makes Safari wait for it, up to 0.6 s at a time
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 const flats = renderer.getContext().getExtension("WEBGL_provoking_vertex");

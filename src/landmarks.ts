@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { keepOut, type Outline } from "./around";
-import { me, uni } from "./core";
+import { me, stands, uni } from "./core";
 import { holds as inRing } from "./rinks/ice";
 import { clear, glass, glow, panes } from "./design/glass";
 import { named } from "./design/panes";
@@ -111,8 +111,7 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
     thing.position.set(mark.x, mark.z, -mark.y);
     thing.rotation.y = mark.turn;
     thing.visible = false;
-    scene.add(thing);
-    thing.updateMatrixWorld(true);
+    scene.add(stands(thing));
     thing.add(...ready);
     mark.made[tag] = thing;
   };
@@ -145,7 +144,7 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
         if (!mark.asked.has(tag)) { mark.asked.add(tag); load(mark, tag).catch((e) => { console.warn("no model", mark.file, tag, String(e)); }); }
       }
       const has = ([tag]: [Level, number]) => { const thing = mark.made[tag]; return thing !== undefined && through(thing); }, best = now < 0 ? undefined : levels.slice(now).find(has) ?? levels.slice(0, now).findLast(has);
-      for (const [tag] of LEVELS) { const thing = mark.made[tag]; if (!thing) continue; thing.visible = tag === best?.[0]; if (thing.visible && thing.scale.y !== 1 - dream) { thing.scale.y = 1 - dream; thing.updateMatrixWorld(true); } }
+      for (const [tag] of LEVELS) { const thing = mark.made[tag]; if (!thing) continue; thing.visible = tag === best?.[0]; if (thing.visible && thing.scale.y !== 1 - dream) { thing.scale.y = 1 - dream; thing.updateMatrix(); thing.updateMatrixWorld(true); } }
     }
     for (const { mark, all, tend } of fires) { all.visible = Math.hypot(mark.mx - me.x, mark.my - me.y) < 1500 && LEVELS.some(([tag]) => mark.made[tag]?.visible); if (all.visible) tend(); }
     for (const { mark, all } of [...clouds, ...floors]) all.visible = LEVELS.some(([tag]) => mark.made[tag]?.visible);

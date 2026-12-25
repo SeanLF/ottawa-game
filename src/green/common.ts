@@ -38,6 +38,7 @@ export class Bed {
     for (const [shape, material, depth] of parts) {
       const g = new THREE.InstancedBufferGeometry(), m = new THREE.Mesh(g, material);
       m.name = "plant";
+      m.matrixAutoUpdate = false;
       g.index = shape.index;
       Object.assign(g.attributes, shape.attributes);
       g.setAttribute("tree", new THREE.InterleavedBufferAttribute(this.buffer, 4, 0));
