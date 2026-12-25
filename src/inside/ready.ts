@@ -9,18 +9,18 @@ export const ready = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, dress: 
   const meshes = (o: THREE.Object3D): THREE.Mesh[] => { const list: THREE.Mesh[] = []; o.traverse((m) => { if (m instanceof THREE.Mesh && !known.has(m)) { known.add(m); for (const one of [m.material].flat()) dress(one); list.push(m); } }); return list; };
   const into = (home: THREE.Object3D): Put => function* (o) {
     const list = meshes(o);
-    for (const m of list) yield* prove(m);
+    yield* prove(list);
     home.add(o);
     for (const m of list) { const was = home.visible; home.visible = true; show(m); home.visible = was; m.layers.set(layer); yield "frame"; }
     for (const m of list) m.layers.set(0);
   };
-  const warm = function* (): Work { for (const m of meshes(scene)) { yield* prove(m); show(m); yield "frame"; } };
-  const run = (ms: number): void => {
+  const warm = function* (): Work { const list = meshes(scene); yield* prove(list); for (const m of list) { show(m); yield "frame"; } };
+  const run = (ms: number, hurry = false): void => {
     const end = performance.now() + ms;
     while (jobs.length && performance.now() < end) {
       const { done, value } = jobs[0].next();
       if (done) jobs.shift();
-      else if (value === "frame") break;
+      else if (value === "wait" || (value === "frame" && !hurry)) break;
     }
   };
   return { add: (...w: Work[]) => { jobs.push(...w); }, light: (l: THREE.Light) => { light(l); scene.add(l); }, into, warm, run, busy: () => jobs.length > 0 };

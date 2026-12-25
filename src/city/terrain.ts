@@ -6,7 +6,7 @@ import type { Block } from "./block";
 import { sourced } from "./sourced";
 
 export type Terrain = ReturnType<typeof terrain>;
-export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null }
+export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null; house: (x: number, y: number) => number }
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const waits = (x: number, y: number) => sourced(Math.floor(x / CELL), Math.floor(y / CELL)), at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
   const height = (x: number, y: number): number | null => {
@@ -19,7 +19,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const cell = (t: Block, x: number, y: number) => Math.floor(y - t.j * CELL) * CELL + Math.floor(x - t.i * CELL);
   const solid = (x: number, y: number): boolean => {
     const t = at(x, y);
-    if (!t) return waits(x, y);
+    if (!t) return waits(x, y) || put.house(x, y) > 0;
     if (put.gone(x, y)) return false;
     const k = cell(t, x, y);
     return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1;
@@ -28,7 +28,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     if (put.gone(x, y)) return 0;
     const z = roofHeight(x, y), ground = z === null ? null : height(x, y);
     if (z !== null && ground !== null) { const up = Math.max(0, z - ground); return solid(x, y) || up < me.lift + 1 ? up : 0; }
-    const t = at(x, y), h = t ? t.tops[cell(t, x, y)] : 0;
+    const t = at(x, y), h = t ? t.tops[cell(t, x, y)] : waits(x, y) ? 0 : put.house(x, y);
     return me.dream && h > 13.2 ? 13.2 + (h - 13.2) * 0.2 + 1 : h;
   };
   const above = (x0: number, y0: number, x1: number, y1: number): number => {

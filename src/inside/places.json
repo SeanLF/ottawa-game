@@ -3,8 +3,7 @@
     { "id": "stage", "file": "/models/kit/placed-stage-near.glb", "size": [4.07, 2.75, 2.52], "against": "middle", "for": [] },
     { "id": "stall_orchard", "file": "/models/kit/placed-stall_orchard-near.glb", "size": [3.44, 2.88, 3.1], "against": "middle", "for": [] },
     { "id": "stall_flowers", "file": "/models/kit/placed-stall_flowers-near.glb", "size": [3.44, 2.88, 3.1], "against": "middle", "for": [] },
-    { "id": "stall_bakery", "file": "/models/kit/placed-stall_bakery-near.glb", "size": [3.44, 2.88, 3.1], "against": "middle", "for": [] },
-    { "id": "stall_corn", "file": "/models/kit/placed-stall_corn-near.glb", "size": [3.44, 2.88, 3.1], "against": "middle", "for": [] }
+    { "id": "stall_bakery", "file": "/models/kit/placed-stall_bakery-near.glb", "size": [3.44, 2.88, 3.1], "against": "middle", "for": [] }
   ],
   "kits": {
     "clothes": { "group": "clothes", "goods": ["shelf_clothes", "shelf_shoes", "rail", "rail_coats", "folded", "mannequin_knit", "mannequin_coat", "till"] },
@@ -14,10 +13,10 @@
     "making": { "group": "home", "goods": ["shelf_home", "shelf_tools", "long_table", "workbench"] },
     "kitchen": { "group": "food", "goods": ["kitchen", "long_table", "fern", "food_counter"] },
     "cafe": { "group": "food", "goods": ["shelf_goods", "kitchen", "food_table", "food_counter", "till", "fern"] },
-    "market": { "group": "market", "goods": ["shelf_goods", "stall_orchard", "stall_flowers", "stall_bakery", "stall_corn", "till"] },
+    "market": { "group": "market", "goods": ["shelf_goods", "stall_orchard", "stall_flowers", "stall_bakery", "till"] },
     "garden": { "group": "sport", "goods": ["shelf_tools", "bed", "tree", "fern", "bench"] },
     "play": { "group": "sport", "goods": ["steps", "playhouse", "shelf_home", "fern"] },
-    "stage": { "group": "sport", "goods": ["steps", "stage", "tree"] },
+    "stage": { "group": "sport", "once": ["stage"], "goods": ["steps", "tree", "fern"] },
     "care": { "group": "beauty", "goods": ["shelf_beauty", "armchair", "glass_counter", "fern", "till"] },
     "lending": { "group": "service", "goods": ["shelf_tools", "shelf_shoes", "shelf_home", "folded", "till"] },
     "help": { "group": "service", "goods": ["shelf_books", "sofa", "till", "fern"] }

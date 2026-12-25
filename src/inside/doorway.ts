@@ -39,6 +39,8 @@ export const doorway = ({ door, high, walled }: Lane, s: Story, { tile, wall, fr
     frame.box(cross(side * open, side * half, 0), top, top + 0.45, 0.3, STONE);
     wall.wall([...spotOf(door, side * half, 0), ...spotOf(door, side * half, front)], street, street + high, SOFT, false);
   }
+  wall.plate(area(half, 0.05, -0.4), s.ceiling - 0.004, false, SOFT);
+  for (const [a, b] of [[-half, -open], [open, half]]) tile.plate({ outer: [spotOf(door, a, 0.05), spotOf(door, b, 0.05), spotOf(door, b, -0.4), spotOf(door, a, -0.4)], holes: [] }, s.floor - 0.004, true, FLOOR);
   if (s.ceiling > street + high) wall.wall(cross(-half, half, 0), street + high, s.ceiling, SOFT, false);
   const sign = cross(-1.7, 1.7, -0.7);
   frame.box(sign, s.ceiling - 0.62, s.ceiling - 0.12, 0.08, [0.05, 0.22, 0.13]);

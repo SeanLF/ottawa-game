@@ -32,7 +32,7 @@ test("a startled person has both hands up before the chest, a scolding one shake
   const zs = Array.from({ length: 26 }, (_, k) => pose("fist", k + 8)).map(({ at }) => { assert.ok(at[of("hand_r")].y > at[of("upperarm_r")].y); return at[of("hand_r")].z; });
   assert.ok(zs.filter((z, k) => k > 0 && k < zs.length - 1 && z > zs[k - 1] && z >= zs[k + 1]).length >= 3, zs.map((z) => z.toFixed(2)).join());
 });
-test("a parent's arm goes out before the child at the left hand", () => { const { pose, of } = doer(person(1.75)), hand = pose("shield", 14).at[of("hand_l")]; assert.ok(hand.x > 0.35 && hand.y > 0.8 && hand.y < 1.25 && hand.z > 0.1, hand.toArray().map((q) => q.toFixed(2)).join()); });
+test("a parent's arm crosses the chest of the child at the left hand, ahead of it and below its chin", () => { const { pose, of } = doer(person(1.75)), hand = pose("shield", 14).at[of("hand_l")]; assert.ok(hand.x > 0.4 && hand.y > 0.8 && hand.y < 1.02 && hand.z > 0.2, hand.toArray().map((q) => q.toFixed(2)).join()); });
 test("a kneeling child's thighs face forward, so the trousers do not wring", () => {
   const { pose, of } = doer(person(1.35)), { turn } = pose("draw", 0);
   for (const s of ["l", "r"]) { const front = new Vector3(0, 0, 1).applyQuaternion(turn[of(`thigh_${s}`)]); assert.ok(front.z > 0.7, `${s} ${front.toArray().map((q) => q.toFixed(2)).join()}`); }
