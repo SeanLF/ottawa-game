@@ -284,7 +284,7 @@ beat.start(renderer, (now) => {
   if (out) { drawn.now?.step(calm); painted.now?.step(calm); groomed.now?.step(calm); canal.now?.(calm, uni.uT.value); rink.now?.(calm, uni.uT.value); } play.step(calm, out); if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); flights.now?.step(calm); }
   log.part("people");
   const rush = walker.rush(), longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;
-  const clear = doors.step(raw, city.busy.keys(), grown);
+  const clear = doors.step(raw, city.busy.keys(), grown, homes.state);
   log.part("gate");
   if (clear) log.draw(() => { doors.watch(() => { const town = (eye: THREE.PerspectiveCamera) => { seen.render(scene, eye, now, longer); }; if (mall.now) mall.now.draw(town); else town(camera); }); });
   streaks(rush?.much ?? 0, 0.5 + Math.max(-0.35, Math.min(0.35, -Math.tan(rush?.aside ?? 0) * 0.5 / (camera.aspect * Math.tan(camera.fov * Math.PI / 360)))));

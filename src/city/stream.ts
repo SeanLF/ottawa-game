@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { appear, type Held } from "../batch";
 import { CELL, me, name, sentAt, upload } from "../core";
 import { eager, edge, haste, LEAST, MOST, NEAR, opens, order, paced, ring, slow, stuck } from "./arrival";
+import type { State } from "../houses/state";
 import { builder, depthOf, type Job, jobs, type Program, type Shown } from "./shaders";
 
 const HIDDEN = 30, WARM = 31, SLICE = 4, BRISK = 8, FULL = 12, LINKS = 3, MANY = 6, FEW = 8;
@@ -19,7 +20,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   const facts = (what: object) => renderer.properties.get(what) as Known;
   let opened: number | null = null, far = false, pace = eager, tide = 0, tiny: THREE.LightShadow["map"] = null, sun: THREE.DirectionalLight | null = null;
   const whole = new Set<THREE.Object3D>(), shaders = builder(renderer, scene, camera);
-  let links = MANY, moved = 0, kinds = 1, hasty = false, planted = false;
+  let links = MANY, moved = 0, kinds = 1, hasty = false, planted = false, homes: (i: number, j: number) => State = () => "none";
   const admit = (root: THREE.Object3D) => {
     const list: Shown[] = [];
     root.traverse((o) => {
@@ -58,9 +59,12 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   };
   const hide = (b: Block) => { for (const h of b.held) if (!unseen.has(h)) { unseen.add(h); appear(h, false); } };
   const circle = (i: number, j: number) => ring(i, j, Math.floor(me.x / CELL), Math.floor(me.y / CELL));
+  const ringOf = (key?: string) => { const [i, j] = key?.split(",").map(Number) ?? [Infinity, Infinity]; return circle(i, j); };
   const partners = (root: THREE.Object3D) => root.parent && whole.has(root.parent) ? waiting.filter((a) => a.root.parent === root.parent) : [];
   const quiet = (a: Arrival) => Math.max(...[a, ...partners(a.root)].map(({ stage, since }) => (stage === "sending" ? Math.max(since, sentAt()) : stage === "ready" ? since : Math.max(since, shaders.last(), moved))));
-  const complete = ({ stage, block, root }: Arrival) => stage === "ready" && partners(root).every((a) => a.stage === "ready" || a.list.some(empty)) && (!block || (planted && block.roof !== undefined && block.haveAir.value === 1 && block.held.every((h) => h.bed.layers.isEnabled(0))));
+  const homeOf = ({ root }: Arrival): string | undefined => root.parent?.userData.block, housesOf = ({ i, j }: Block) => waiting.filter((a) => homeOf(a) === name(i, j));
+  const early = (a: Arrival) => { const home = homeOf(a); return home !== undefined && waiting.some(({ block }) => block && name(block.i, block.j) === home); };
+  const complete = ({ stage, block, root }: Arrival) => stage === "ready" && partners(root).every((a) => a.stage === "ready" || a.list.some(empty)) && (!block || (planted && homes(block.i, block.j) !== "making" && housesOf(block).every((a) => a.stage === "ready" && a.warm) && block.roof !== undefined && block.haveAir.value === 1 && block.held.every((h) => h.bed.layers.isEnabled(0))));
   const kind = (o: Shown) => [...[o.material].flat().map((m) => facts(m).currentProgram?.id), o.castShadow && [o.material].flat().map((m) => [...facts(depthOf(o, m)).programs?.values() ?? []].map((p) => p.id)), "isInstancedMesh" in o, "isBatchedMesh" in o, "isSkinnedMesh" in o].join("|");
   const one = (o: Shown, undo: (() => void)[]) => {
     const { frustumCulled, count } = o;
@@ -115,10 +119,10 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     const now: Arrival[] = [];
     let sum = 0;
     for (const a of waiting) {
-      if (!a.warm || !complete(a) || (a.block && circle(a.block.i, a.block.j) > most && !stuck(quiet(a), opened, performance.now()))) continue;
-      const heavy = a.list.reduce((all, o) => all + weight(o), 0);
+      if (!a.warm || !complete(a) || early(a) || (a.block && circle(a.block.i, a.block.j) > most && !stuck(quiet(a), opened, performance.now()))) continue;
+      const both = a.block ? [a, ...housesOf(a.block)] : [a], heavy = both.flatMap(({ list }) => list).reduce((all, o) => all + weight(o), 0);
       if (now.length && sum + heavy > room) break;
-      now.push(a);
+      now.push(...both);
       sum += heavy;
     }
     if (!now.length) return;
@@ -137,7 +141,8 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     console.warn(`compiled in a ${where}`, ms, "ms", late.slice(-fresh.size).map((l) => `${l.what} (${l.on})`).join("; "));
   };
   const room = () => (opened === null ? (far ? LEAST : MOST) : hasty ? MOST : pace.rest ? 0 : pace.room) * 1e6;
-  const step = (frame: number, coming: Iterable<string> = [], grown = true): boolean => {
+  const step = (frame: number, coming: Iterable<string> = [], grown = true, housed = homes): boolean => {
+    homes = housed;
     const from = performance.now(), spent = () => performance.now() - from;
     const heavy = opened !== null && !hurry && slow(pace, frame);
     if (opened !== null && !hurry) pace = paced(pace, frame);
@@ -148,10 +153,10 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     }
     for (const [key, b] of up) if (b.gone) up.delete(key);
     const beside = waiting.filter(({ block }) => block && circle(block.i, block.j) <= NEAR), needed = new Set<THREE.Object3D>(beside.flatMap(({ block }) => block?.held.map((h) => h.bed) ?? []));
-    for (const a of waiting) a.rank = a.first ? 0 : a.root.name === "plant" || needed.has(a.root) ? 1 : beside.includes(a) ? 2 : 3;
+    for (const a of waiting) a.rank = a.first ? 0 : a.root.name === "plant" || needed.has(a.root) || ringOf(homeOf(a)) <= NEAR ? 1 : beside.includes(a) ? 2 : 3;
     waiting.sort((a, b) => a.rank - b.rank || a.far - b.far);
     planted = grown && !waiting.some((a) => a.root.name === "plant");
-    const missing = [...waiting.flatMap(({ block }) => (block ? [circle(block.i, block.j)] : [])), ...[...coming].filter((k) => !up.has(k)).map((k) => { const [i, j] = k.split(","); return circle(Number(i), Number(j)); })], most = edge(missing);
+    const missing = [...waiting.flatMap(({ block }) => (block ? [circle(block.i, block.j)] : [])), ...[...coming].filter((k) => !up.has(k)).map(ringOf)], most = edge(missing);
     hasty = opened !== null && most <= NEAR;
     kinds = haste(kinds, heavy);
     links = opened === null ? MANY : LINKS;
