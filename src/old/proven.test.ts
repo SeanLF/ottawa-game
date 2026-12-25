@@ -24,7 +24,7 @@ test("a proven house above four storeys is a model, was photographed or stood on
 test("no proven house has a wall of concrete, metal or glass", () => {
   for (const { own, drawn } of proven) { if (drawn === "photo") assert.ok(!pictures.get(own)?.faces.some((f) => ["concrete", "metal", "block"].includes(f.wall.made)), `${own}`); else assert.ok(drawn === "model" || drawn === "learned", `${own}`); }
   const old = teachersOf([...pictures.values()].filter((r) => r.sure >= SURE)).filter(elderly);
-  assert.ok(old.length > 40 && new Set(old.map((t) => t.class)).size > 1);
+  assert.ok(old.length > told.length / 5 && new Set(old.map((t) => t.class)).size > 1);
   for (const { face, storeys } of old) assert.ok(["brick", "stone", "boards"].includes(face.wall.made) && storeys < 6);
 });
 

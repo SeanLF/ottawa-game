@@ -1,0 +1,45 @@
+/** Writes the public code into dist-code, without models, sounds, pictures or anything private: node open/copy.ts [dist-code]. REPO is the address of the repository and SITE that of the page; both may be filled in later in package.json. */
+import { execFileSync } from "node:child_process";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative } from "node:path";
+import { creditsOf, open, type Photo } from "./credits.ts";
+import { closure } from "./graph.ts";
+import { leaks, secrets } from "./private.ts";
+
+const root = join(import.meta.dirname, ".."), out = process.argv[2] ?? join(root, "dist-code");
+if (basename(out) !== "dist-code") throw new Error("the folder has to be called dist-code");
+const read = (file: string): string => readFileSync(join(root, file), "utf8"), PICTURE = /\.(?:webp|png|jpg|glb|m4a)$/, OWN = /^src\/server\/(?:serve|buses|planes|afar|place)\.ts$|^src\/shell\/(?:door|put|mcp)\.ts$/;
+/** Tests of what is not in the public code, or that need files which only the maker has. */
+const LEFT = /\.mjs$|^\.\.|\(missing\)$/;
+mkdirSync(out, { recursive: true });
+for (const f of readdirSync(out)) if (f !== ".git" && f !== "node_modules") rmSync(join(out, f), { recursive: true });
+const write = (to: string, text: string): void => { mkdirSync(dirname(join(out, to)), { recursive: true }); writeFileSync(join(out, to), text); };
+
+const page = closure(root, ["src/arrive.ts", "src/chrome.css"]), gone = [...page].filter((f) => f.endsWith("(missing)") || OWN.test(f));
+if (gone.length) throw new Error(`the page needs what may not go out: ${gone.join(", ")}`);
+const tests = execFileSync("git", ["-C", root, "ls-files", "--cached", "--others", "--exclude-standard", "src/*.test.ts"], { encoding: "utf8" }).trim().split("\n"), skipped: string[] = [], keep = new Set(page);
+for (const t of tests) { const more = [...closure(root, [t], page)]; if (more.some((f) => LEFT.test(f) || OWN.test(f)) || /grow\/(?:page|cache)|from "vite"/.test(read(t))) skipped.push(t); else for (const f of more) keep.add(f); }
+for (const f of keep) if (f.startsWith("src/") && !PICTURE.test(f)) { mkdirSync(dirname(join(out, f)), { recursive: true }); copyFileSync(join(root, f), join(out, f)); }
+write("src/houses/street.json", "[]\n");
+for (const f of ["index.html", "components.json", "wrangler.jsonc"]) write(f, read(f));
+write("public/hop.html", read("public/hop.html"));
+write("public/_headers", read("open/_headers"));
+const rows = JSON.parse(read("src/houses/rows.json")) as { pictures: Photo[] }[], shown = existsSync(join(root, "dist-public/data/faces.json")) ? (JSON.parse(read("dist-public/data/faces.json")) as Photo[]) : [];
+if (!shown.length) throw new Error("run open/pack.ts first: the credits name the photos that it kept");
+write("public/credits.txt", creditsOf(read("public/credits.txt"), shown, open(rows.flatMap((r) => r.pictures))));
+write("vite.config.ts", read("vite.open.ts").replace("as in open/_headers", "as in public/_headers").replace(/^.*It comes from REPO.*$/m, '/** The one setting: where the public code lives. It is "repository" in package.json, and REPO goes before it. */'));
+write("tsconfig.json", `${JSON.stringify({ ...(JSON.parse(read("tsconfig.json")) as object), include: ["src", "tools", "vite.config.ts"] }, null, 2)}\n`);
+cpSync(join(root, "open/repo"), out, { recursive: true });
+write(".gitignore", `node_modules\n.vite\ndist-public\n.wrangler\n/public/*\n!/public/credits.txt\n!/public/hop.html\n!/public/_headers\n/src/chrome/scenes/\n/src/wheel/pictures/\n/src/wheel/scenes/\n`);
+
+const files = (dir: string): string[] => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => relative(out, join(f.parentPath, f.name))).filter((f) => !/^(?:\.git|node_modules)\//.test(f));
+const all = files(out), pack = JSON.parse(read("package.json")) as Record<"dependencies" | "devDependencies", Record<string, string>>, said = all.filter((f) => /\.(?:tsx?|js|css|html)$/.test(f)).map((f) => readFileSync(join(out, f), "utf8")).join("\n");
+const exact = (names: string[]): Record<string, string> => Object.fromEntries(names.map((n) => [n, (JSON.parse(read(`node_modules/${n}/package.json`)) as { version: string }).version]));
+const used = (name: string): boolean => new RegExp(`["']${name}(?:/[^"']*)?["']`).test(said), TOOLS = ["typescript", "vite", "@types/node", "@types/react", "@types/react-dom", "@types/three"], typed = (n: string): boolean => TOOLS.includes(n) || (n.startsWith("@types/") && used(n.slice(7)));
+const runs = Object.keys(pack.dependencies).filter((n) => !typed(n) && used(n)), builds = [...Object.keys(pack.dependencies), ...Object.keys(pack.devDependencies)].filter((n) => typed(n) || (n in pack.devDependencies && used(n))).sort();
+write("package.json", `${JSON.stringify({ name: "ottawa", version: "1.0.0", private: true, type: "module", license: "MIT", homepage: process.env.SITE ?? "", repository: process.env.REPO ?? "", engines: { node: ">=26" }, scripts: { dev: "vite", build: "vite build", preview: "vite preview", check: "tsc --noEmit", test: "node --test 'src/**/*.test.ts'", assets: "node tools/assets.ts" }, dependencies: exact(runs), devDependencies: exact(builds) }, null, 2)}\n`);
+
+const who = secrets(), told = files(out).flatMap((f) => leaks(readFileSync(join(out, f), "utf8"), who, true).map((w) => `${f}: ${w}`)), size = files(out).reduce((n, f) => n + statSync(join(out, f)).size, 0);
+console.log(`${files(out).length} files, ${(size / 1048576).toFixed(1)} MiB, ${tests.length - skipped.length} of ${tests.length} test files\nnot in it: ${skipped.join(" ")}\npackages left out: ${Object.keys({ ...pack.dependencies, ...pack.devDependencies }).filter((n) => !runs.includes(n) && !builds.includes(n)).join(" ")}`);
+for (const w of told) console.error("STOP", w);
+process.exitCode = told.length ? 1 : 0;

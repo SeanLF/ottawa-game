@@ -26,7 +26,7 @@ const again = (): boolean => performance.getEntriesByType("navigation").some((n)
 /** Safari keeps the whole old city, 1 to 2 GB, when a tab is loaded again in the same process. It gives a tab a new process between a page that is cross-origin isolated (the two headers in vite.config.ts) and one that is not, and ends the old one. So a page that was loaded again goes over hop.html, which has no such headers, and straight back before it loads anything. One name all the way: with two, Safari asks him about each. It paints once before that, because a page that goes unpainted leaves the window white meanwhile. */
 const renew = async (): Promise<void> => {
   await new Promise<unknown>((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); setTimeout(done, PAINT); });
-  location.replace(`${PUBLIC ? "/hop" : "/hop.html"}#${encodeURIComponent(here())}`);
+  location.replace(`${PUBLIC && !import.meta.env.DEV ? "/hop" : "/hop.html"}#${encodeURIComponent(here())}`);
   await new Promise((done) => { setTimeout(done, GONE); });
   console.warn("the hop to a new process did not happen");
 };

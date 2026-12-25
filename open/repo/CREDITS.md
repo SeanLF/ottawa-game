@@ -1,0 +1,39 @@
+# Credits
+
+The code of this repository is under the MIT licence, see [LICENSE](LICENSE). What it holds from others is listed here. Models, sounds, music and pictures are not in the repository; they are credited in [public/credits.txt](public/credits.txt).
+
+## Data tables
+
+The tables that say where something stands in Ottawa come from OpenStreetMap. They are under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/): name the source, and share changed tables under the same licence. © OpenStreetMap contributors, https://www.openstreetmap.org/copyright
+
+These are above all:
+
+| Table | Also from |
+| --- | --- |
+| `src/embassies/embassies.json` | |
+| `src/courts/places.json` | City of Ottawa open data: tennis and pickleball courts |
+| `src/rinks/places.json`, `src/rinks/pools.json` | City of Ottawa open data: outdoor rinks |
+| `src/water/skateway-1.json`, `src/stone/zones.json`, `src/steps/steps.json` | |
+| `src/placed`, `src/events`, `src/drawn` | places chosen by hand on the map |
+| `src/neon/towers.json`, `src/neon/busy.json`, `src/planes/bridges.json` | |
+| `src/old/map.json`, `src/old/bank.json`, `src/old/fields.json` | |
+| `src/old/lumber.json`, `src/old/drift.json`, `src/old/limits.json`, `src/old/harbour.json` | Ottawa, Wagner & Debes, in Baedeker's Canada, 1894 (public domain) |
+| `src/houses/rows.json` | read off photos on Wikimedia Commons; each row names its photo, author and licence |
+| `src/inside/halls` | drawn after photos; each file names them |
+
+Heights in these tables come from the High Resolution Digital Elevation Model, Natural Resources Canada, under the [Open Government Licence, Canada](https://open.canada.ca/en/open-government-licence-canada).
+
+| Table | Source | Licence |
+| --- | --- | --- |
+| `src/old/ohm.json`, `src/old/lasting.json` | OpenHistoricalMap contributors, Wikidata | CC0 |
+| `src/years.json` | Wikidata | CC0 |
+| `src/sound/music.json`, `src/sound/bank.json` | names of works by others, see `public/credits.txt` | each its own |
+
+The other tables hold our own numbers and texts and are under the MIT licence.
+
+## Code and drawings of others
+
+The same MIT text as in [LICENSE](LICENSE) goes with these, with their own copyright lines:
+
+- Icons in `src/chrome/icons.json`: Tabler Icons, https://github.com/tabler/tabler-icons. Copyright (c) 2020-2026 Paweł Kuna
+- Parts in `src/chrome/ui`: shadcn/ui, https://github.com/shadcn-ui/ui. Copyright (c) 2023 shadcn

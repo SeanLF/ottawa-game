@@ -4,8 +4,10 @@ import { test } from "node:test";
 import { clips } from "./clips.ts";
 import { GUNS, guns, rolled, slid, sprung } from "./guns.ts";
 
+/** The pictures come with the assets, which the public code does not hold. */
+const PICTURES = new URL("../../wheel/pictures/", import.meta.url), here = existsSync(PICTURES);
 test("every weapon has its recordings and its picture on the wheel", () => {
-  for (const id of GUNS) { assert.ok(guns[id].soft || clips[guns[id].sound], `${id} is silent`); assert.ok(existsSync(new URL(`../../wheel/pictures/${id}.webp`, import.meta.url)), `${id} has no picture`); }
+  for (const id of GUNS) { assert.ok(guns[id].soft || clips[guns[id].sound], `${id} is silent`); assert.ok(!here || existsSync(new URL(`${id}.webp`, PICTURES)), `${id} has no picture`); }
 });
 test("lever and hammer are home before the next shot, and the drum has gone one round on", () => {
   for (const id of GUNS) { const own = guns[id], { turns, every, drum } = own; if (!turns) continue; assert.ok(turns.to <= every && slid(turns, every) === 0, id); if (drum) assert.deepEqual([rolled(own, 0), rolled(own, every)], [0, Math.PI / 3]); }

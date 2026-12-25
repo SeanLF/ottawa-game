@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { creditsOf, open } from "./credits.ts";
+import { closure } from "./graph.ts";
+import { headersFor, rulesOf } from "./headers.ts";
 import { leaks } from "./private.ts";
 import { callsOf, namesIn, piecesOf, shapesIn } from "./wanted.ts";
 
@@ -32,4 +36,17 @@ test("names, addresses and keys are found, and words that only contain a name ar
   for (const text of ["for Ada", "/Users/x/y", "door.tail1234.ts.net", "100.101.2.3", "ADA@example.com"]) assert.notDeepEqual(leaks(text, who), [], text);
   for (const text of ["Canada", "adapt", "/home/web_user", "100.5.2.3"]) assert.deepEqual(leaks(text, who), [], text);
   assert.deepEqual(leaks("mail me@example.org", who, true), ["me@example.org"]);
+});
+test("every page stands alone in its process but the hop, and only hashed files are kept for a year", () => {
+  const rules = rulesOf(readFileSync(new URL("_headers", import.meta.url), "utf8")), of = (path: string) => headersFor(rules, path);
+  assert.equal(of("/").get("Cross-Origin-Embedder-Policy"), "require-corp");
+  for (const path of ["/hop", "/hop.html"]) assert.equal(of(path).has("Cross-Origin-Opener-Policy") || of(path).has("Cross-Origin-Embedder-Policy"), false, path);
+  assert.match(of("/assets/main-abc.js").get("Cache-Control") ?? "", /immutable/);
+  for (const path of ["/", "/data/kinds.json", "/data/buses/days.json", "/credits.txt", "/models/index.json", "/models/kit/parts-20.json"]) assert.equal(of(path).has("Cache-Control"), false, path);
+  for (const path of ["/tile/1/2.json", "/models/far/near_1_2.bin", "/models/a-close.glb", "/sounds/a.m4a"]) assert.match(of(path).get("Cache-Control") ?? "", /^public, max-age=\d+$/, path);
+});
+test("the public code follows every way in which a file names another, and holds nothing of the door", () => {
+  const root = fileURLToPath(new URL("..", import.meta.url)), all = closure(root, ["src/arrive.ts"]);
+  for (const f of ["src/main.ts", "src/garden.glsl.js", "src/old/shops.glsl.ts", "src/games/paintball/index.ts", "src/chrome/finder.worker.ts", "src/shell/newer.ts"]) assert.ok(all.has(f), f);
+  assert.deepEqual([...all].filter((f) => f.includes("(missing)") || /shell\/(?:door|put|mcp)\.ts$|server\/(?:serve|buses|planes)\.ts$/.test(f)), []);
 });
