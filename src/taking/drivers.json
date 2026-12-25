@@ -5,6 +5,9 @@
     "city": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12", "Male_Adult_08", "Female_Adult_12"], "suit": "coat-3", "as": "city", "cut": "bright", "coat": "#e4570f", "second": "#e4570f", "leather": "#1b1d24", "hat": true, "gloves": true },
     "works": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "duty-3", "as": "works", "cut": "vest", "coat": "#3a4a63", "second": "#b7d615", "leather": "#1b1d24", "winter": "worksCold" },
     "worksCold": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "coat-3", "as": "works-cold", "cut": "bright", "coat": "#24344f", "second": "#1d2836", "leather": "#1b1d24", "hat": true },
+    "medic": { "bodies": ["Female_Adult_09", "Male_Adult_12", "Male_Adult_05"], "suit": "duty-3", "as": "medic", "cut": "vest", "coat": "#16233f", "second": "#d3e02a", "leather": "#15161a", "winter": "medicCold" },
+    "medicCold": { "bodies": ["Female_Adult_09", "Male_Adult_12", "Male_Adult_05"], "suit": "coat-3", "as": "medic-cold", "cut": "bright", "coat": "#16233f", "second": "#16233f", "leather": "#15161a", "hat": true },
+    "firefighter": { "bodies": ["Male_Adult_12", "Female_Adult_09", "Male_Adult_05"], "suit": "coat-3", "as": "firefighter", "cut": "bright", "coat": "#a8854c", "second": "#a8854c", "leather": "#15161a", "hat": true, "gloves": true },
     "busdriver": { "bodies": ["Male_Adult_02", "Male_Adult_03", "Female_Adult_05", "Female_Adult_09", "Male_Adult_08"], "suit": "suit-1", "as": "busdriver", "cut": "suit", "coat": "#16233f", "second": "#2f4f86", "leather": "#16181f" }
   },
   "tempers": {
@@ -28,6 +31,8 @@
     "trucker": { "clothes": "works", "takes": { "shouts": 3, "pulls": 2, "waits": 3 }, "along": 0, "lines": ["Do you even know how to drive that?", "That has to be in Montreal tonight!"] },
     "cabbie": { "takes": { "meter": 1 }, "along": 0, "lines": ["The meter is still running!"] },
     "busdriver": { "clothes": "busdriver", "takes": { "waits": 2, "shouts": 1 }, "along": 0, "lines": ["You need a special licence for that!"] },
+    "medic": { "clothes": "medic", "takes": { "waits": 1 }, "along": 1, "lines": ["Somebody is going to need that {ride}!", "Please bring that {ride} back!"] },
+    "firefighter": { "clothes": "firefighter", "takes": { "waits": 1 }, "along": 1, "lines": ["Somebody is going to need that {ride}!", "Bring that {ride} back!"] },
     "teamster": { "takes": { "shouts": 3, "chases": 3, "pulls": 2, "stunned": 1 }, "along": 0, "lines": ["That's a week's wages you're driving off with!", "Whoa! Whoa, girl!"] },
     "coachman": { "takes": { "meter": 2, "shouts": 2 }, "along": 0, "lines": ["A quarter a ride, and you pay first!"] },
     "gentry": { "takes": { "stunned": 3, "shouts": 2, "runs": 1 }, "along": 0, "lines": ["The Citizen shall hear of this!"] }
@@ -35,7 +40,7 @@
   "drives": {
     "motorcycle": "rider", "bike-city": "rider", "bike-hybrid": "rider", "bike-road": "rider", "bike-safety": "rider", "bike-loop": "rider", "bike-carrier": "rider", "bike-electric": "rider", "bike-cargo": "rider",
     "sedan": "anyone", "suv": "anyone", "hatch": "anyone", "van": "courier", "truck": "trucker", "taxi": "cabbie", "schoolbus": "busdriver",
-    "police-suv": "police", "guard-suv": "hill",
+    "police-suv": "police", "guard-suv": "hill", "ambulance": "medic", "firetruck": "firefighter",
     "plough": "city", "tractor": "city", "blower": "city", "sweeper": "city",
     "cart": "teamster", "cart-snow": "teamster", "dray": "teamster", "dray-snow": "teamster", "delivery": "teamster", "delivery-snow": "teamster",
     "cab": "coachman", "cab-snow": "coachman", "buggy": "gentry", "buggy-snow": "gentry"

@@ -9,7 +9,7 @@ import { atBridge, atPlane, dented, exits, PARTS, type Part, type Solid } from "
 import { sounds } from "../games/sounds.ts";
 
 /** An airliner on the ground. `mine`: he has had it, so it is no theft any more. */
-export interface Parked { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; mine?: boolean; wreck?: boolean; /** It is taking off or has just landed: solid, but too fast to get in. */ rolls?: boolean; /** The stand it came from. */ stand?: number; /** How broken it is, from 0 to 1. */ harm?: number; /** Which parts have dents: 1, 2, 4 and 8 in the order of `PARTS`. */ marks?: number }
+export interface Parked { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; mine?: boolean; wreck?: boolean; /** How much of a wreck still burns, from 1 to 0. */ burns?: number; /** It is taking off or has just landed: solid, but too fast to get in. */ rolls?: boolean; /** The stand it came from. */ stand?: number; /** How broken it is, from 0 to 1. */ harm?: number; /** Which parts have dents: 1, 2, 4 and 8 in the order of `PARTS`. */ marks?: number }
 const KEEPS = 4, SHOW = 2600, LEARNS = 6000, NEW: Parked = { id: -1, kind: 0, coat: 0.3, x: 0, y: 0, z: 0, way: 0, mine: true };
 /** The one he has, those he could take, those he left behind and the stands that are empty since. `inside` while the camera is in the cockpit. */
 export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, works: 0 };

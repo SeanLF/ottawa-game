@@ -8,25 +8,26 @@ import { happen } from "../happens";
 import { ahead, calls, complains, guided, numbers, type Press, pressed, sirens } from "../player/calls";
 import { taken } from "../player/taken";
 import { recorded } from "../sound/recorded";
-import { manners } from "../street/manners";
+import { lampsOf } from "../street/rescue";
 import { type Signals, signals } from "../street/signals";
 import type { Traffic } from "../traffic";
 import { world } from "../world";
 
+const YIELDS = 0.3;
 interface Site { scene: THREE.Scene; pose: () => { x: number; y: number; z: number; face: number; speed: number; ride: string | null }; /** What he drives from its seat and what has a gong of its own. */ gong: () => (() => void) | null; crowd: () => Folk | null; street: () => Traffic | null }
 /** What his signal is called now, nothing without one, and since when, so that the screen can say which button it is. */
 export const signal = { says: "", siren: false, since: 0 };
 /** The signal of whatever he rides: people on the way step aside, a driver ahead goes on, horses shy, and too much of it is a noise complaint. */
 export const calling = (site: Site) => {
   const { say, wants } = recorded(sounds()), place = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot = new THREE.Vector3();
-  let press: Press = null, had: number[] = [], wails = false, wailed = -99, lights: Signals | null = null, said = 0, lit = false;
+  let press: Press = null, had: number[] = [], wails = false, wailed = -99, yielded = -99, lights: Signals | null = null, said = 0, lit = false;
   const model = (): string | null => taken.now?.model ?? null;
-  const reaches = (carries: number): void => {
+  const reaches = (carries: number, urges = true): void => {
     const from = site.pose(), t = uni.uT.value, far = carries + from.speed * numbers.steps, street = site.street(), dx = Math.cos(from.face), dy = Math.sin(from.face);
     for (const p of site.crowd()?.people ?? []) if (ahead(from, p, far)) p.shy = { x: from.x, y: from.y, dx, dy, left: 2.2 };
     for (const r of street?.rides ?? []) {
       if (r.team && Math.hypot(r.x - from.x, r.y - from.y) < numbers.shies && r.nerve.does === "rides") { r.nerve = { ...r.nerve, does: "starts", since: t, heard: t, x: from.x, y: from.y, mild: true }; say("whinny", { left: 0, far: Math.hypot(r.x - from.x, r.y - from.y) }, { after: 0.35 }); }
-      if (r.fleet === "cars" && !r.team && r.dx * dx + r.dy * dy > 0.5 && ahead(from, r, far, numbers.aside)) r.urged = t + numbers.urges;
+      if (urges && r.fleet === "cars" && !r.team && r.dx * dx + r.dy * dy > 0.5 && ahead(from, r, far, numbers.aside)) r.urged = t + numbers.urges;
     }
   };
   const calls2 = (ride: string, long: boolean): void => {
@@ -46,7 +47,7 @@ export const calling = (site: Site) => {
     lights ??= signals(site.scene);
     lights.begin();
     const { x, y, z, face } = site.pose();
-    if (on) lights.siren(place.compose(spot.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), whole), manners.patrol.lamps as [number, number, number][]);
+    if (on) lights.siren(place.compose(spot.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), whole), lampsOf(model() ?? ""));
     lights.end();
     lit = on;
   };
@@ -58,14 +59,15 @@ export const calling = (site: Site) => {
       const { now, does } = pressed(press, on && input.hold("signal") > 0.3, t);
       press = now;
       if (on && ride !== "walk" && calls[ride]?.sound) wants(calls[ride].sound);
-      const police = on && sirens.includes(model() ?? ""), says = !on ? "" : guided(ride === "walk" ? "Bell" : calls[ride]?.act ?? "", police, wails);
+      const own = sirens[model() ?? ""], police = on && own !== undefined, says = !on ? "" : guided(ride === "walk" ? "Bell" : calls[ride]?.act ?? "", police, wails);
       if (!says !== !signal.says) signal.since = t;
       Object.assign(signal, { says, siren: police });
       if (does && gong && ride === "walk") gong();
       else if (does === "long" && police) wails = !wails;
       else if (does && on) calls2(ride, does === "long");
       if (!police) wails = false;
-      if (wails && t - wailed > numbers.siren) { wailed = t; say("siren wail"); reaches(calls.car.carries); }
+      if (wails && t - wailed > own.each) { wailed = t; say(own.sound); reaches(calls.car.carries, false); }
+      if (wails && t - yielded > YIELDS) { yielded = t; const { x, y, face } = site.pose(); site.street()?.yields({ x, y, dx: Math.cos(face), dy: Math.sin(face) }); }
       if (!wails) wailed = -99;
       flashes(wails);
     },

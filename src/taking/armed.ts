@@ -103,6 +103,9 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
       happen("fired", grave() ? "memorial" : "street");
     },
     fallen: (p: Person): boolean => hit.has(p),
+    /** Everybody who lies there, and since when; and one of them who can get up again. */
+    lying: (): ReadonlyMap<Person, number> => hit,
+    heals: (p: Person): void => { hit.delete(p); flung.delete(p); },
     /** Something heavy ran into them, and throws them that way. */
     knock: (p: Person, vx = 0, vy = 0): void => { if (!taught || hit.has(p)) return; const fast = Math.hypot(vx, vy); if (fast > 1) flung.set(p, { vx, vy, up: Math.min(5.5, 0.8 + fast * 0.28), since: uni.uT.value }); falls(p, STARTLES / 2); },
     /** They must know how to fall before that. */

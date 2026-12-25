@@ -4,7 +4,7 @@ import { past } from "../past";
 import { chillOf, coated, WORN } from "../people/clothes";
 import { skies } from "../skies";
 import { world } from "../world";
-import { alongOf, driverOf, lineOf, type Phase, table, temperOf, type Who, whoOf } from "./drivers.ts";
+import { alongOf, driverOf, lineOf, mateOf, type Phase, table, temperOf, type Who, whoOf } from "./drivers.ts";
 import { upset } from "./taking.ts";
 
 interface Robbed { since: number; who: Who; phases: readonly Phase[]; /** For how long he has hold of the door, and that he has had his try. */ grips: number; tried: boolean }
@@ -36,7 +36,7 @@ export const owners = () => {
     },
     driver,
     /** Everybody in a car, bus or snow machine: the driver first. */
-    crew: (model: string, own: number): string[] => { const along = alongOf(model, own); return [driver(model, own) ?? driverOf("sedan", own, false).body, ...(along ? [along] : [])]; },
+    crew: (model: string, own: number): string[] => { const mate = mateOf(model, own, cold()), along = mate ? ids.get(mate.clothes)?.get(mate.body) : alongOf(model, own); return [driver(model, own) ?? driverOf("sedan", own, false).body, ...(along ? [along] : [])]; },
     /** He took it from them. It says what the driver shouts. */
     lost: (p: Person, model: string, own: number, ride: string, drives = true): string | null => {
       const row = whoOf(model), /** While the clothes are still on their way, somebody in plain clothes gets out and is nobody special. */ dressed = !row.clothes || (crowd?.nameOf(p).includes("-") ?? false), who = drives && dressed ? row : table.who.anyone;
