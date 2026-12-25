@@ -151,6 +151,8 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
       else if (unit.door === "none") { box(s, f, h.u0, h.u1, g, g + 0.6, -DEEP, -0.05, own); for (const t of [1 / 3, 2 / 3]) rect(s, f, h.u0 + wide * t - 0.03, h.u0 + wide * t + 0.03, g + 0.6, spring, z, own); }
       else { const m = (h.u0 + h.u1) / 2; for (const [p, q] of [[m - 0.95, m], [m, m + 0.95]]) for (const [x0, x1, y0, y1] of [[p, p + 0.1, g, g + 2.3], [q - 0.1, q, g, g + 2.3], [p, q, g + 2.16, g + 2.3], [p, q, g, g + 0.7]]) rect(s, f, x0, x1, y0, y1, z + 0.02, own); }
       hood(s, f, h, 0.02, 0.26, 0.07, 0, trim);
+      /** A shop under an arch has its name on the wall above it. */
+      if (g + tall - h.v1 > 0.55) named(s, f, h.u0 + 0.3, h.u1 - 0.3, h.v1 + 0.08, g + tall - 0.03, 0.1, null);
     }
     if (unit.awning) slope(s, f, h.u0 - 0.1, h.u1 + 0.1, h.v1 + 0.1, h.v1 - 0.75, 1.1, dyed(unit.awning, "cloth"));
   });
