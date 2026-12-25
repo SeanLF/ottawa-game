@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Blast, bursts, leaves, over, piece, quakes, row } from "./blast.ts";
+import feats from "../feats/feats.json" with { type: "json" };
+import heckles from "../feats/heckles.json" with { type: "json" };
+import skills from "../skills/skills.json" with { type: "json" };
+import { type Blast, bursts, leaves, over, piece, quakes, row, sooted } from "./blast.ts";
 
 const at = (into: Blast["into"], z = 10): Blast => ({ x: 0, y: 0, z, floor: 0, t: 0, face: 0, v: 90, into, size: 1, kind: 0, coat: 0 }), all = Array.from({ length: row.pieces }, (_, k) => k);
 test("fast it blows up, slowly it only breaks, and a landing that holds does neither", () => { assert.ok(bursts(85, true)); assert.ok(bursts(-30, true)); assert.ok(!bursts(8, true)); assert.ok(!bursts(85, false)); });
@@ -16,3 +19,15 @@ test("the pieces fly, come down on the ground and stay there", () => {
 });
 test("near it the picture shakes at once and hard, far away later and hardly", () => { assert.ok(quakes(20, 0.1) > 0.9); assert.equal(quakes(700, 1), 0); assert.ok(quakes(700, 2.1) > 0 && quakes(700, 2.1) < 0.1); assert.equal(quakes(20, 5), 0); });
 test("after a while nothing is left of it", () => { assert.ok(!over(row.smokes)); assert.ok(over(row.lies + 1)); });
+test("the soot is on the wall he met, faces him, goes on over its pieces and stays inside the house", () => {
+  const walls = [20, -30, 20, 2, 20, 6, 20, 2.1, 26, -30, 26, 30, -5, -9, -5, 9], from = [{ x: 0, y: 4, z: 30, face: 0 }], on = sooted(walls, from, 1, 0, () => 24, 5)!;
+  assert.equal(on.x, 20);
+  assert.ok(on.wide > 12 && on.y + on.wide / 2 <= 6 + 1e-9 && on.z + on.high / 2 <= 24, `${on.wide} m at ${on.y}, ${on.z}`);
+  assert.ok(on.out![0] < -0.99);
+  assert.equal(sooted(walls, [{ ...from[0], face: Math.PI / 2 }], 1, 0, () => 24, 5), null, "he flew along it");
+  assert.equal(sooted(walls, from, 1, 0, () => 0, 5), null, "no roof behind it");
+});
+test("nobody is rewarded or teased for it: no feat, no joke and no skill hears of a plane that blew up", () => {
+  const all = JSON.stringify([feats, heckles, skills]);
+  for (const event of ["blown", "burst"]) assert.ok(!all.includes(`"event":"${event}"`), event);
+});

@@ -47,7 +47,7 @@ import { sky } from "../fly/sky.ts";
 import { KINDS as JETS } from "../planes/hull.ts";
 import { jet, jets } from "../planes/jet";
 import { breaks, type Helm, next as rolled } from "../planes/run.ts";
-import { bursts, type Into, quakes, row as blast } from "../planes/blast.ts";
+import { bursts, type Into, quakes, row as blast, sizeOf, sooted } from "../planes/blast.ts";
 import { hallowed } from "../planes/alone.ts";
 import { turned as kept } from "../planes/closed.ts";
 import { taxied } from "../planes/taxi.ts";
@@ -72,7 +72,7 @@ interface Ways { blocks: Map<string, Block>; land: Terrain; camera: THREE.Perspe
 interface Left { x: number; y: number; eye: number; lift: number; face: number; look: number; tilt: number }
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), steady = (): boolean => calm.matches, LEVEL = { up: 0, left: 0 }, SURE: readonly [number, number] = [0, 0];
 /** A trigger pulled this far is full throttle, without the run button. */
-const GIVEN = 90, SAYS = 4200, /** So near the Hill or the War Memorial nothing blows up. */ HUSH = 250, /** Closer than this the camera is in the cockpit. */ CABIN = 1.5, NOSE = 0.35, STEP_DOGS = 0.4, STEP_UP = 0.35, FOLD = 14, HARD = 2, BRANCHES = 7, BESIDE = 45, SIGHT = 260, SAME = 80, STAYS = 2, LOFTY = 14, JUST = 12, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, EDGE = 1.2, SINK = 45, HARSH = 8, HOVERS = 4.2, LIFTS = 1.8, AGAIN = 1.5, RECOIL = 0.25, CLEARS = 9, KNOCKS = 3, SWUNG = 0.75, FALLING = 4, DOWN = 0.75, BOARDS = 1.5, JOGS = 2.6, WAITS = 0.66, STEPS_UP = 0.75, TURNS = 9, SEATED = 0.78, GETS = 0.35, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, SKY = { back: 5.5, up: 0.8, feels: 0.9 }, HANGS = { back: 13, up: 3, feels: 0.2 }, /** The red of the small plane from the wheel, see coats.ts. */ RED = 0.2, /** How fast he pushes off, and how far under the wing he starts. */ PUSHED = 6, BELOW = 2, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
+const GIVEN = 90, SAYS = 4200, /** So near the Hill or the War Memorial nothing blows up. */ HUSH = 250, /** So far before the wall it burns. */ OFF = 2, /** Closer than this the camera is in the cockpit. */ CABIN = 1.5, NOSE = 0.35, STEP_DOGS = 0.4, STEP_UP = 0.35, FOLD = 14, HARD = 2, BRANCHES = 7, BESIDE = 45, SIGHT = 260, SAME = 80, STAYS = 2, LOFTY = 14, JUST = 12, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, EDGE = 1.2, SINK = 45, HARSH = 8, HOVERS = 4.2, LIFTS = 1.8, AGAIN = 1.5, RECOIL = 0.25, CLEARS = 9, KNOCKS = 3, SWUNG = 0.75, FALLING = 4, DOWN = 0.75, BOARDS = 1.5, JOGS = 2.6, WAITS = 0.66, STEPS_UP = 0.75, TURNS = 9, SEATED = 0.78, GETS = 0.35, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, SKY = { back: 5.5, up: 0.8, feels: 0.9 }, HANGS = { back: 13, up: 3, feels: 0.2 }, /** The red of the small plane from the wheel, see coats.ts. */ RED = 0.2, /** How fast he pushes off, and how far under the wing he starts. */ PUSHED = 6, BELOW = 2, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
 export type Player = ReturnType<typeof player>;
 export const player = ({ blocks, land, camera, mall, rides, named, yields, decks, people, walks, far, ready, fade, ice, paved }: Ways) => {
   const { at, coming, height, wet, low: beneath, solid, roof, above, posts, clearSpot } = land;
@@ -595,12 +595,15 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     me.lift = 0;
     laid();
     fling = thrown(0, 0);
-    happen("hurt", "blast", CRASH);
+    happen("blown");
   };
   /** Fast into something: it blows up, and he sees it from behind before he is taken out. */
   const blows = (into: Into, v: number): void => {
     const { long } = JETS[jet.now?.kind ?? 0], ahead = into === "wall" ? long * 0.8 : 0, floor = (eye ?? 0) + (into === "ground" ? rest() : 0);
-    jets.bursts({ x: me.x + Math.cos(m.face) * ahead, y: me.y + Math.sin(m.face) * ahead, z: (eye ?? 0) + me.lift + (into === "wall" ? 2 : 1), floor, t: uni.uT.value, face: m.face, v, into });
+    const z = (eye ?? 0) + me.lift, size = sizeOf(long), t = uni.uT.value, c = Math.cos(m.face), s = Math.sin(m.face), span = JETS[jet.now?.kind ?? 0].wing[1][1], hit = into === "wall" ? sooted([0, 8, 16, 24, 32].flatMap((d) => [-2, -1, 0, 1, 2].flatMap((w) => [1, -4, -9].flatMap((up) => wallsNear(walls, me.x + c * d - s * w * 8, me.y + s * d + c * w * 8, z + up)))), [0, 0.5, -0.5, 1, -1].map((w) => ({ x: me.x - s * w * span, y: me.y + c * w * span, z, face: m.face })), size, eye ?? 0, (x, y) => (height(x, y) ?? floor) + roof(x, y), t) : into === "ground" ? { x: me.x, y: me.y, z: floor, out: null, wide: blast.soot.wide * 1.6 * size, high: blast.soot.wide * 1.2 * size, t } : null;
+    const at = hit?.out ? { x: hit.x + hit.out[0] * OFF, y: hit.y + hit.out[1] * OFF } : { x: me.x + c * ahead, y: me.y + s * ahead };
+    jets.bursts({ ...at, z: (eye ?? 0) + me.lift + (into === "wall" ? 2 : 1), floor, t: uni.uT.value, face: m.face, v, into });
+    if (hit) jet.soots = [...jet.soots, hit].slice(-8);
     rumble("wall", 1, 1, 1400);
     jets.sinks();
     world.set({ fly: "arms" });
@@ -813,7 +816,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     seat.back += (back + surge + quick * 0.045 * (1 - feels) - seat.back) * slow;
     seat.up += (over + THREE.MathUtils.smoothstep(quick, 6, 40) * 0.85 * feels - THREE.MathUtils.clamp(rise * 0.06, -0.7, 1.3) * feels - seat.up) * slow;
     seat.wide += (shots.fly.wide + surge * 2.5 + fast * 9 - seat.wide) * slow;
-    sky.other = drop !== null || jet.now !== null;
+    sky.other = drop !== null || jet.now !== null || blown !== null;
     sky.up = flying || up3 || soars || stage?.act === "lands" || (stage !== null && rises !== null);
     const round = rests || fallen || view.swung() ? [0, 1, 2, 3].map((k) => me.look + (k * Math.PI) / 2) : [me.look], reaches = shot === "eyes" || shot === "photo" ? near : [wallsNear(walls, me.x, me.y, top), ...round.map((a) => wallsNear(walls, me.x - Math.cos(a) * 4, me.y - Math.sin(a) * 4, top))].flat();
     const lies = flat(fling);
