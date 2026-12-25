@@ -1,5 +1,28 @@
 {
-  "why": "Somebody who takes it personally reads out an achievement: its title, then its line. One at a time, and at most `most` wait. It is over the city, which is quiet meanwhile, and comes `after` the notes. The numbers of the clips are their loudness in LUFS.",
-  "loud": 0.62, "after": 0.7, "most": 2, "gap": 0.6,
-  "clips": {}
+ "why": "Somebody who takes it personally reads out an achievement: its title, then its line. One at a time, and at most `most` wait. It is over the city, which is quiet meanwhile, and comes `after` the notes. The numbers of the clips are their loudness in LUFS.",
+ "loud": 0.62,
+ "after": 0.7,
+ "most": 2,
+ "gap": 0.6,
+ "clips": {
+  "caught": -26.4,
+  "bike": -27.9,
+  "lost": -27.4,
+  "lost-five": -27.3,
+  "regular": -27.3,
+  "five-leaves": -27.5,
+  "thief": -27.7,
+  "mountie-horse": -27.1,
+  "shot": -27.5,
+  "shot-officer": -29.1,
+  "things": -27.4,
+  "bat": -28.3,
+  "sword": -28.0,
+  "fined-large": -27.7,
+  "garage": -27.5,
+  "every-ride": -26.6,
+  "walker": -27.8,
+  "night-walk": -27.7,
+  "monowheel": -28.3
+ }
 }
