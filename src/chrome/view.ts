@@ -8,8 +8,8 @@ export type MapSize = "small" | "near" | "large";
 export type StatsSize = "off" | "small" | "large";
 export type SheetName = "none" | "help" | "world";
 export interface Notice { symbol: string; says: string }
-export interface View { dream: number; device: Device; family: Family; keys: readonly Control[]; map: MapSize; held: boolean; floor: number | null; floors: number[]; sheet: SheetName; row: string; tab: "desk" | "pad"; stats: StatsSize; place: string; step: string; dots: string; notice: Notice; told: boolean; finding: boolean; telling: boolean; ready: boolean; named: boolean; broken: boolean; drawn: boolean }
-const start: View = { dream: 0, device: input.device(), family: input.family(), keys: input.active, map: "small", held: false, floor: null, floors: [], sheet: "none", row: "", tab: "desk", stats: "off", place: "", step: "", dots: "", notice: { symbol: "", says: "" }, told: false, finding: false, telling: false, ready: false, named: false, broken: false, drawn: false };
+export interface View { dream: number; device: Device; family: Family; keys: readonly Control[]; map: MapSize; held: boolean; floor: number | null; floors: number[]; sheet: SheetName; row: string; tab: "desk" | "pad"; stats: StatsSize; place: string; step: string; dots: string; notice: Notice; told: boolean; finding: boolean; telling: boolean; ready: boolean; named: boolean; night: boolean; broken: boolean; drawn: boolean }
+const start: View = { dream: 0, device: input.device(), family: input.family(), keys: input.active, map: "small", held: false, floor: null, floors: [], sheet: "none", row: "", tab: "desk", stats: "off", place: "", step: "", dots: "", notice: { symbol: "", says: "" }, told: false, finding: false, telling: false, ready: false, named: false, night: false, broken: false, drawn: false };
 export const store = createStateStore({ ...start });
 export const see = <K extends keyof View>(k: K) => store.get(`/${k}`) as View[K];
 export const show = <K extends keyof View>(k: K, v: View[K]) => store.set(`/${k}`, v);
@@ -41,8 +41,8 @@ input.heard(() => {
   if (device === "pad") by("keys");
 });
 
-export const live = new Map<string, HTMLElement>();
-export const bind = (name: string) => (e: HTMLElement | null) => { if (e) live.set(name, e); else live.delete(name); };
+export const live = new Map<string, HTMLElement | SVGSVGElement>();
+export const bind = (name: string) => (e: HTMLElement | SVGSVGElement | null) => { if (e) live.set(name, e); else live.delete(name); };
 export const say = (name: string, text: string) => { const e = live.get(name); if (e && e.textContent !== text) e.textContent = text; };
 export const useFrame = (job: (dt: number) => void) => {
   const now = useRef(job);

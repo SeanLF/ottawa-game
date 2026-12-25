@@ -22,12 +22,12 @@ def slot(alone):
             f = open(BANK + names[os.getpid() % 2], "w"); fcntl.flock(f, fcntl.LOCK_EX); return [f]
         time.sleep(.3)
 @contextlib.contextmanager
-def page(query, wide=1440, high=810, alone=False, tiles=30, pad=False):
+def page(query, wide=1440, high=810, alone=False, tiles=30, pad=False, look="light"):
     held = slot(alone)
     if not alone and held: kept.extend(held); held = []
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True, executable_path=SHELL, args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
-        g = b.new_page(viewport={"width": wide, "height": high})
+        g = b.new_page(viewport={"width": wide, "height": high}, color_scheme=look)
         g.said = []
         g.add_init_script(PAD if pad else "navigator.getGamepads = () => [];")
         g.on("console", lambda m: g.said.append(m.text[:300]) if m.type in ("error", "warning") and "GPU stall" not in m.text and "favicon" not in m.text else None)

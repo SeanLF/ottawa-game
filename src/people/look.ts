@@ -96,14 +96,15 @@ const riding = async (cast: [bike: string, paint: string, who: number, crank: nu
   });
   return [`${renderer.info.render.calls} calls`];
 };
-const folk = async (who: number[], turns: [turn: number, tilt: number, high?: number, fov?: number][], across: number, act = "stand", at = 0, month = 7, by = 0, look = 0, beside?: [kind: number, act: string, left: number, size: number]) => {
+const folk = async (who: number[], turns: [turn: number, tilt: number, high?: number, fov?: number][], across: number, act = "stand", at = 0, month = 7, by = 0, look = 0, beside?: [kind: number, act: string, left: number, size: number] | null, lesson = "", ill = 0) => {
   world.set({ month, now: false });
-  const scene = stage(), { all: list, begin, put } = await company(scene);
+  const scene = stage(), { all: list, begin, put, learn } = await company(scene);
   while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < list.length * 3) await new Promise((r) => { setTimeout(r, 100); });
+  if (lesson) await learn(lesson);
   Object.assign(me, { lift: 0, y: 0 });
   uni.uT.value += 1;
   begin();
-  who.forEach((k, q) => { me.x = q * 6; const [first, count] = list[k].acts[act]; put(k, q * 6, 0, 0, -Math.PI / 2, 1, [first, count, 0, at + q * by], q, look); if (beside) { const [kid, does, left, size] = beside, [from, long] = list[kid].acts[does]; put(kid, q * 6 + left, 0, 0, -Math.PI / 2, size, [from, long, 0, 0], q, look); } });
+  who.forEach((k, q) => { me.x = q * 6; const [first, count] = list[k].acts[act]; put(k, q * 6, 0, 0, -Math.PI / 2, 1, [first, count, 0, at + q * by], q, look, ill); if (beside) { const [kid, does, left, size] = beside, [from, long] = list[kid].acts[does]; put(kid, q * 6 + left, 0, 0, -Math.PI / 2, size, [from, long, 0, 0], q, look); } });
   const shots = who.flatMap((_, q) => turns.map((t) => [q, ...t] as const)), rows = Math.ceil(shots.length / across), w = innerWidth / across, h = innerHeight / rows;
   renderer.setScissorTest(true);
   shots.forEach(([q, turn, tilt, high = 0.93, fov = 24], k) => {
@@ -217,5 +218,27 @@ const mine = async (cast: [month: number, act: string, at: number][], turns: [tu
   }
   return told;
 };
-Object.assign(window, { looks: { raw, painted, riding, folk, bus, fleet, crowd, mine } });
+const plague = async (seconds: number, every: number, busy = 90, player = true, more: Record<string, number> = {}) => {
+  world.set({ month: 7, hour: 13, now: false });
+  Object.assign(me, { x: 0, y: 0, look: Math.PI / 2, lift: 0, dream: false });
+  const scene = stage(), CELL = 60, at = [-3, -2, -1, 0, 1, 2, 3], node = (i: number, j: number) => (i + 3) * 7 + j + 3, rows = at.flatMap((i) => at.flatMap((j) => [...(i < 3 ? [[1, node(i, j), node(i + 1, j), busy, i * CELL, j * CELL, (i + 1) * CELL, j * CELL]] : []), ...(j < 3 ? [[1, node(i, j), node(i, j + 1), busy, i * CELL, j * CELL, i * CELL, (j + 1) * CELL]] : [])])), part = (q: number) => ((q % CELL) + CELL) % CELL, solid = (x: number, y: number) => [x, y].every((q) => part(q) > 7 && part(q) < CELL - 7);
+  uni.uT.value += 1;
+  const begun = uni.uT.value, town = await walkers(scene, { height: () => 0, deck: () => null, solid }, rows, 1, () => ({ hour: 13, chill: 0, rain: 0 })), { start } = await import("../games/zombies"), { register } = await import("../games/register"), row = register.zombies;
+  const round = await start({ crowd: () => town, player: () => ({ x: me.x + (player ? 0 : 1e4 * Number(uni.uT.value > begun + 1)), y: me.y, still: true }), free: (x, y) => !solid(x, y) }, { ...row, numbers: { ...row.numbers, ...more } }), told: string[] = [], ever = new Set<unknown>();
+  let took = 0, steps = 0, inside = 0, kids = 0;
+  for (let t = 0; t < seconds; t += 0.05) {
+    uni.uT.value += 0.05;
+    const t0 = performance.now();
+    town.step(0.05);
+    took += performance.now() - t0;
+    steps += 1;
+    const count: Record<string, number> = {};
+    for (const p of town.people) { const order = town.parts.get(p)?.told, act = order?.act ?? "calm"; count[act] = (count[act] ?? 0) + 1; if (order?.ill) { ever.add(p); if (solid(p.x, p.y)) inside += 1; if (town.spared(p)) kids += 1; } }
+    if (Math.floor(t / every) !== Math.floor((t - 0.05) / every)) told.push(`${t.toFixed(0)} s ${JSON.stringify(count)}`);
+  }
+  round.stop();
+  if (every > seconds) return [`${JSON.stringify(more)} ever ill ${ever.size}, in walls ${inside}, children or parents ${kids}`];
+  return [...told, `ever ill ${ever.size}, steps of the ill inside walls ${inside}, ill children or parents ${kids}, ${(took / steps).toFixed(2)} ms a step`];
+};
+Object.assign(window, { looks: { raw, painted, riding, folk, bus, fleet, crowd, mine, plague } });
 document.body.dataset.ready = "1";
