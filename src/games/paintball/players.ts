@@ -16,7 +16,7 @@ type Row = [marker: Mount | null, head: Mount, trunk: Mount];
 export interface Rules extends Ways { each: number; starts: number; band: number[]; pace: number; every: number[]; miss: number; settles: number; speed: number; tones: readonly number[]; lost: number }
 export interface Player { p: Person; team: Team; mind: Mind; foe: (Spot & { z: number; me: boolean }) | null; sees: boolean; heading: number; looks: number; shoots: number; stuck: number; at: Spot; sort: string; skull: { at: Triple; size: Triple }; tip: THREE.Vector3; worn: { cell: number; since: number; back: boolean } | null }
 export interface Mark extends Body { who: Player }
-const LESSON = "paintball-1", BODIES = [["Male_Adult_10", "Female_Adult_12", "Male_Adult_02"], ["Male_Adult_05", "Female_Adult_09", "Male_Adult_08"]], SUIT = "coat-2", DARK = 0x1c1f22, SHOES = 0x1c1a19, PIECES = 5, THINK = 0.2, THERE = 0.8, REACH = 48, CHEST = 1.15, TIP = new THREE.Vector3(0, 0.052, 0.5), LOW = 0.7, TRUNK = 0.02;
+const LESSON = "paintball-1", BODIES = [["Male_Adult_10", "Female_Adult_12", "Male_Adult_02"], ["Male_Adult_05", "Female_Adult_09", "Male_Adult_08"]], SUIT = "coat-3", DARK = 0x1c1f22, SHOES = 0x1c1a19, PIECES = 5, THINK = 0.2, THERE = 0.8, REACH = 48, CHEST = 1.15, TIP = new THREE.Vector3(0, 0.052, 0.5), LOW = 0.7, TRUNK = 0.02;
 const get = async <T,>(file: string): Promise<T> => { const r = await fetch(`/models/folk/${file}.json`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r.json() as Promise<T>; };
 export const players = async (stage: Stage, scene: THREE.Scene, rules: Rules) => {
   const crowd = stage.crowd(), wall = (x: number, y: number): boolean => stage.view?.wall(x, y) ?? false, free = (x: number, y: number): boolean => stage.free(x, y);

@@ -13,17 +13,18 @@ export const hull = (points: Vector2[]): Vector2[] => {
   const line = [...points].sort((a, b) => a.x - b.x || a.y - b.y), half = (list: Vector2[]) => { const out: Vector2[] = []; for (const p of list) { while (out.length > 1 && out[out.length - 1].clone().sub(out[out.length - 2]).cross(p.clone().sub(out[out.length - 1])) <= 0) out.pop(); out.push(p); } return out.slice(0, -1); };
   return [...half(line), ...half(line.reverse())];
 };
-export const outline = (reach: (number | null)[]): number[] | null => {
-  const n = reach.length, dots = reach.flatMap((r, k) => (r === null ? [] : [new Vector2(Math.cos(k / n * TURN) * r, Math.sin(k / n * TURN) * r)]));
+/** How far a tight band round these points is from the middle, in `n` directions. */
+export const band = (dots: Vector2[], n: number): number[] | null => {
   if (dots.length < 3) return null;
   const ring = hull(dots);
-  return reach.map((_, k) => {
+  return Array.from({ length: n }, (_, k) => {
     const way = new Vector2(Math.cos(k / n * TURN), Math.sin(k / n * TURN));
     let best = 0;
     ring.forEach((a, q) => { const side = ring[(q + 1) % ring.length].clone().sub(a), d = way.cross(side); if (Math.abs(d) < 1e-9) return; const t = a.cross(side) / d, s = a.cross(way) / d; if (t > best && s >= -1e-6 && s <= 1 + 1e-6) best = t; });
     return best;
   });
 };
+export const outline = (reach: (number | null)[]): number[] | null => { const n = reach.length; return band(reach.flatMap((r, k) => (r === null ? [] : [new Vector2(Math.cos(k / n * TURN) * r, Math.sin(k / n * TURN) * r)])), n); };
 export const evened = (rows: number[][], times = 2): number[][] => {
   let now = rows;
   for (let k = 0; k < times; k += 1) now = now.map((row, y) => row.map((r, x) => { const up = now[Math.min(now.length - 1, y + 1)][x], down = now[Math.max(0, y - 1)][x], n = row.length; return Math.max(rows[y][x] - 0.004, 0.4 * r + 0.18 * (up + down) + 0.12 * (row[(x + 1) % n] + row[(x + n - 1) % n])); }));
@@ -45,8 +46,17 @@ export const skirt = (p: Vector3, hip: number, hem: number, own: Shares, [pelvis
   const s = low * low * (3 - 2 * low) * 0.78, side = 1 / (1 + Math.exp(-p.x / 0.04));
   return [[pelvis, 1 - s], [left, s * side], [right, s * (1 - side)]];
 };
-export const slimmed = (p: Vector3, hem: number, [top, end]: [Vector3, Vector3]): Vector3 => {
-  const t = Math.min(1, Math.max(0, (p.y - hem + 0.015) / 0.08)), share = 0.8 * t * t * (3 - 2 * t), bone = top.clone().lerp(end, Math.min(1, Math.max(0, (top.y - p.y) / (top.y - end.y)))).setY(p.y);
+/** Part of one and part of the other, no more than three bones. */
+export const mixed = (a: Shares, b: Shares, t: number): Shares => {
+  if (t <= 0 || t >= 1) return t <= 0 ? a : b;
+  const sum = new Map<number, number>();
+  for (const [list, part] of [[a, 1 - t], [b, t]] as const) for (const [bone, s] of list) sum.set(bone, (sum.get(bone) ?? 0) + s * part);
+  const top = [...sum].sort((p, q) => q[1] - p[1]).slice(0, 3), all = top.reduce((n, [, s]) => n + s, 0);
+  return top.map(([bone, s]) => [bone, s / all]);
+};
+/** Inside a long coat the legs are thin just above its hem, so that no knee comes through it, and full again where they meet, at `fork`. */
+export const slimmed = (p: Vector3, hem: number, [top, end]: [Vector3, Vector3], fork = hem): Vector3 => {
+  const t = Math.min(1, Math.max(0, (p.y - hem + 0.015) / 0.08)), up = fork - hem > 0.1 ? Math.min(1, Math.max(0, (p.y - hem - 0.065) / (fork - hem - 0.065))) : 0, share = 0.8 * t * t * (3 - 2 * t) * (1 - 0.8 * up), bone = top.clone().lerp(end, Math.min(1, Math.max(0, (top.y - p.y) / (top.y - end.y)))).setY(p.y);
   return p.clone().lerp(bone, share);
 };
 export const closest = (at: Float32Array, among: number[], sharesOf: (k: number) => Shares) => (p: Vector3, count = 6): Shares => {

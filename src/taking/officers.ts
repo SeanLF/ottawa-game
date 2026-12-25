@@ -12,7 +12,7 @@ import type { Site } from ".";
 import type { whistle } from "./whistle.ts";
 
 interface Beat { does: Duty; since: number; heading: number; sees: boolean; looks: number; rides: boolean; far: number; fell: number; struck: number; shoots: number; fired: number }
-const SUIT = "serge-2", LOOKS = 0.2, NEXT = 1.4, HALF = 0.7, THERE = 2.5, CALLS = 9, ROOM = 3.4, HOOVES = 1.5, BESIDE = 1.1, DAZED = 1.8, JOLTS = 0.55, FARTHER = 1.7, RESTS = 4, SWAYS = 0.6;
+const SUIT = "serge-3", LOOKS = 0.2, NEXT = 1.4, HALF = 0.7, THERE = 2.5, CALLS = 9, ROOM = 3.4, HOOVES = 1.5, BESIDE = 1.1, DAZED = 1.8, JOLTS = 0.55, FARTHER = 1.7, RESTS = 4, SWAYS = 0.6;
 export const officers = async (stage: Pick<Site, "free" | "view"> & { crowd: () => Folk; fallen: (p: Person) => boolean; serves: (p: Person) => boolean }, rules: Chase, comes: readonly Force[], sound: ReturnType<typeof whistle>) => {
   const crowd = stage.crowd(), who = await Promise.all(table.officers.map((body) => crowd.hire(body, SUIT))), horse = await crowd.beast("horse");
   await crowd.learn("officer-1");
