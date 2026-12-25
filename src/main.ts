@@ -77,7 +77,9 @@ import { sky } from "./sky";
 import { clockwork } from "./skies";
 import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
+import { deaf, listen } from "./sound/ear";
 import { listens } from "./sound/listens";
+import { post } from "./chrome/toasts";
 import { music } from "./sound/music";
 import { lies } from "./sound/mix";
 import { feet, steps as treads } from "./sound/steps";
@@ -411,6 +413,7 @@ const reveal = (raw: number, now: number): void => {
   if (curtain.phase !== "open") return;
   lifted = clock;
   performance.mark("open");
+  window.setTimeout(() => { if (deaf()) post({ title: "Press any key once to turn the sound on", line: "The browser keeps a page silent until then. A controller does not count.", symbol: "speaker.slash.fill", least: 20_000 }); }, 4000);
   shoot = now + KEPT / 2;
   if (!curtain.missing.length) return;
   const lacking = `opened without ${[...curtain.missing, ...doors.lacking(NEAR)].join(", ")}`;
@@ -432,6 +435,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
   clock += dt;
 };
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
+listen();
 listens();
 const talk = murmur(), band = music(), din = rumbles(), breath = airs({ wet: (x, y) => (land.at(x, y)?.wet?.(x, y) ?? pondAt(x, y)) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
 /** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
