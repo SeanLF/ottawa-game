@@ -2,7 +2,7 @@
 import json,math,sys,collections,numpy as np,shapely
 from land import CHUNK,PAD,MX,MY,HERE,to,heights,number
 REACH=3000
-ALONE={68588664,68588510,68588512,264390493} # City Hall and its old school, the Mint, Christ Church Cathedral: no mapped parts, so their outline is one part and the rest is traced by hand
+ALONE={68588664,68588510,68588512,264390493,68588529,68588589} # City Hall and its old school, the Mint, Christ Church Cathedral, the Court House, the Drill Hall: no mapped parts, so their outline is one part and the rest is traced by hand
 def ov(n): return json.loads((HERE/f"cache/ov_{n}.geojson").read_text())["features"]
 def flat(f): return shapely.transform(shapely.from_geojson(json.dumps(f["geometry"])),lambda p:np.stack(to.transform(p[:,0],p[:,1]),1)-[MX,MY])
 def scan(g,which):
