@@ -84,6 +84,10 @@ for _, tags, points in json.load(open(OSM)):
     kind = tags.get("highway")
     if kind and len(points) > 1 and tags.get("tunnel") in (None, "no") and tags.get("bridge") in (None, "no"):
         (streets if kind in STREET else paths).append(LineString(points).buffer(STREET.get(kind, 2) + 1.2))
+for road in json.load(open(HERE + "look.json"))["roads"]:
+    streets.append(LineString(road["line"]).buffer(road["half"] + 1.5))
+for tram in json.load(open(HERE + "tram.json"))["lines"]:
+    streets.append(LineString(tram["line"]).buffer(5))
 mills = json.load(open(MILLS))
 works = [Polygon(r).buffer(4.5) for m in mills for r in m["walls"]]
 for m in mills:
