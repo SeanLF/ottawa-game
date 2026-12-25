@@ -1,7 +1,7 @@
 {
-  "reach": 3.2, "stands": { "share": 0.6, "room": 85, "most": 16, "shared": { "model": "bike-city", "paint": "#2f6f5e" }, "at": { "ring": { "turn": 1.571, "out": -0.3, "side": 0 }, "hoop": { "turn": 0, "out": 0, "side": 0.3 }, "comb": { "turn": 0, "out": 0, "side": 0.5 }, "rack_way": { "turn": 1.571, "out": -0.3, "side": 0.8 } } },
+  "reach": 3.2, "leaps": 5, "stands": { "share": 0.6, "room": 85, "most": 16, "shared": { "model": "bike-city", "paint": "#2f6f5e" }, "at": { "ring": { "turn": 1.571, "out": -0.3, "side": 0 }, "hoop": { "turn": 0, "out": 0, "side": 0.3 }, "comb": { "turn": 0, "out": 0, "side": 0.5 }, "rack_way": { "turn": 1.571, "out": -0.3, "side": 0.8 } } },
   "aside": 1.05,
-  "takes": {
+  "takes": { "horse": { "ride": "horse", "says": "horse" }, 
     "bike-city": { "ride": "bike", "says": "bike" },
     "bike-hybrid": { "ride": "bike", "says": "bike" },
     "bike-road": { "ride": "bike", "says": "bike" },

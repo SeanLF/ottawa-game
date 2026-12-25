@@ -238,6 +238,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     const { rain } = air();
     frame += 1;
     draw.begin();
+    for (const b of herd) draw.put(b.kind, b.x, b.y, b.z, b.face, 1, [...all[b.kind].acts.stand.slice(0, 3), 0] as [number, number, number, number]);
     goods?.begin();
     pack?.begin();
     const rush = world.rush?.() ?? null;
@@ -293,7 +294,9 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     for (const d of strays) roam(d, dt);
   };
   /** Nobody is drawn until the next step; where they are is kept. */
+  /** Animals nobody sits on: they stand where they were left. */
+  const herd: { kind: number; x: number; y: number; z: number; face: number }[] = [];
   const rest = (): void => { draw.begin(); goods?.begin(); pack?.begin(); };
-  return { step, rest, people, parts, dogs: pets, child, spared, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, hire: draw.hire, beast: draw.beast, rule: (to: Rule | null): void => { rule = to; } };
+  return { step, rest, people, parts, dogs: pets, child, spared, herd, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, hire: draw.hire, beast: draw.beast, rule: (to: Rule | null): void => { rule = to; } };
 };
 export type Folk = Awaited<ReturnType<typeof folk>>;

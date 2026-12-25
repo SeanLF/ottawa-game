@@ -4,7 +4,7 @@ import { lights } from "../../chrome/lights";
 import { hush, note } from "../../chrome/view";
 import { input } from "../../controls";
 import { me, uni } from "../../core";
-import type { Order, Person } from "../../folk";
+import type { Folk, Order, Person } from "../../folk";
 import { rowOf } from "../../people/clothes";
 import { rows, type Vehicle } from "../../player/move.ts";
 import { type Mount, taken } from "../../player/taken.ts";
@@ -18,10 +18,11 @@ import { dims, type End, ended, release, says } from "./end.ts";
 import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
 import { officers } from "./officers.ts";
 import { changes, KINDS, waiting } from "./stands.ts";
-import { landing, meant, rides, upset } from "./taking.ts";
+import { landing, meant, rides, type Spot, upset } from "./taking.ts";
 
-type Prize = { x: number; y: number; ride: Ride; stands?: undefined } | { x: number; y: number; stands: Parked; ride?: undefined };
-const amount = z.number().positive(), numbers = z.strictObject({ most: amount.int(), falls: amount, tells: amount, far: amount, close: amount, touch: amount, brisk: amount, bumps: amount.int(), within: amount, passes: amount, crowd: amount.int(), swift: amount, eyes: amount, walks: amount, runs: amount, holds: amount, grips: amount, escapes: amount, arrives: amount, trots: amount, gallops: amount, leans: amount }), deed = z.strictObject({ leaves: amount.int(), says: z.string() }), deeds = z.strictObject({ ride: deed, bump: deed, crowd: deed, bang: deed, shot: deed });
+type Loose = Folk["herd"][number];
+type Prize = Spot & { ride?: Ride; stands?: Parked; rider?: Person; loose?: Loose };
+const amount = z.number().positive(), numbers = z.strictObject({ most: amount.int(), falls: amount, tells: amount, far: amount, close: amount, touch: amount, brisk: amount, bumps: amount.int(), within: amount, passes: amount, crowd: amount.int(), swift: amount, eyes: amount, walks: amount, runs: amount, holds: amount, grips: amount, escapes: amount, arrives: amount, trots: amount, gallops: amount, leans: amount }), deed = z.strictObject({ leaves: amount.int(), says: z.string() }), deeds = z.strictObject({ ride: deed, bump: deed, crowd: deed, horse: deed, bang: deed, shot: deed });
 const HELLO = 9, FRESH = 7, FAR = 140, CLEAR = 1.6, TELLS = 1.2, SETTLED = 0.6, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4;
 const { rounds, every, reloads, holds, helps, reaches } = z.record(z.string(), z.number()).parse(register.zombies.numbers), PISTOL = { rounds, every, reloads, holds, helps, reaches };
 export const start: Module["start"] = async (stage, row) => {
@@ -32,13 +33,14 @@ export const start: Module["start"] = async (stage, row) => {
   let stocked = -99, near: Prize | null = null, said = 0, stopped = false, last = stage.pose();
   /** Everybody hears a shot; the first one is a leaf, and whoever hits somebody gets more at once. */
   const gun = armed(stage, PISTOL, chase.is, (what) => { if (what === "shot" || !law.leaves) law = did(law, gives[what], true, uni.uT.value, rules); });
-  const mountOf = (p: Prize): Mount => { const { model } = p.ride ?? p.stands; return { ride: rides.takes[model].ride as Vehicle, model, paint: p.ride ? `#${p.ride.paint.getHexString()}` : p.stands.paint }; };
-  const nameOf = (p: Prize): string => `Take the ${rides.takes[(p.ride ?? p.stands).model].says}`;
+  const modelOf = ({ ride, stands }: Prize): string => (ride ?? stands)?.model ?? "horse";
+  const mountOf = (p: Prize): Mount => { const model = modelOf(p); return { ride: rides.takes[model].ride as Vehicle, model, paint: p.ride ? `#${p.ride.paint.getHexString()}` : p.stands?.paint ?? "" }; };
+  const nameOf = (p: Prize): string => `Take the ${rides.takes[modelOf(p)].says}`;
   const offers = (): Prize[] => {
     const street = stage.street();
     if (!street) return [];
     const open = (model: string): boolean => model in rides.takes;
-    return [...street.rides.filter((r) => r.rider && !r.rider.child && open(r.model) && !rowOf(street.who(r)).spared).map((ride) => ({ x: ride.x, y: ride.y, ride })), ...street.parked.filter((s) => open(s.model)).map((stands) => ({ x: stands.x, y: stands.y, stands }))];
+    return [...street.rides.filter((r) => r.rider && !r.rider.child && open(r.model) && !rowOf(street.who(r)).spared).map((ride) => ({ x: ride.x, y: ride.y, ride })), ...street.parked.filter((s) => open(s.model)).map((stands) => ({ x: stands.x, y: stands.y, stands })), ...crowd.herd.map((loose) => ({ x: loose.x, y: loose.y, loose }))];
   };
   /** Bikes stand at the bike stands around him; the ones he took do not come back. */
   const stock = (): void => {
@@ -49,14 +51,15 @@ export const start: Module["start"] = async (stage, row) => {
     for (const key of away) { const one = locked.get(key); locked.delete(key); if (one) street.unpark(one); }
     for (const { key, ...w } of put) { const one = stage.free(w.x, w.y) && street.park({ ...w, z: stage.ground(w.x, w.y) }); if (one) locked.set(key, one); }
   };
-  const same = (a: Prize | null, b: Prize): boolean => a !== null && (a.ride ?? a.stands) === (b.ride ?? b.stands);
+  const thing = ({ ride, stands, rider, loose }: Prize): object | undefined => ride ?? stands ?? rider ?? loose;
+  const same = (a: Prize | null, b: Prize): boolean => a !== null && thing(a) === thing(b);
   /** What he took stays where he gets off it. */
   const leave = (): void => {
     const own = taken.now, street = stage.street();
     taken.now = null;
     if (!own || !street) return;
     const { x, y, z, face } = last, side = [1, -1].map((s) => ({ x: x + Math.sin(face) * BESIDE * s, y: y - Math.cos(face) * BESIDE * s })).find((p) => stage.free(p.x, p.y)) ?? { x, y };
-    street.park({ model: own.model, paint: own.paint, ...side, z, face });
+    if (own.ride === "horse") crowd.herd.push({ kind: chase.horse, ...side, z, face }); else street.park({ model: own.model, paint: own.paint, ...side, z, face });
   };
   const take = (): boolean => {
     const street = stage.street(), prize = near;
@@ -70,12 +73,18 @@ export const start: Module["start"] = async (stage, row) => {
       if (who) { robbed.set(who, uni.uT.value); chase.shout(who); }
       law = did(law, gives.ride, who !== null || seen(), uni.uT.value, rules, rides.takes[got.model].says);
       at = got;
-    } else {
+    } else if (prize.stands) {
       at = prize.stands;
       const key = [...locked].find(([, one]) => one === prize.stands)?.[0];
       if (key) { locked.delete(key); gone.add(key); if (me.dream <= 0) law = did(law, gives.ride, seen(), uni.uT.value, rules, rides.takes[prize.stands.model].says); }
       street.unpark(prize.stands);
-    }
+    } else if (prize.rider) {
+      const { x, y, z, face } = prize.rider;
+      at = { x, y, z, face };
+      chase.unhorse(prize.rider, landing(at, from, rides.aside * 1.3, stage.free));
+      law = did(law, gives.horse, true, uni.uT.value, rules);
+    } else if (prize.loose) { at = prize.loose; crowd.herd.splice(crowd.herd.indexOf(prize.loose), 1); }
+    else return false;
     if (taken.now) leave();
     near = null;
     hush();
@@ -144,9 +153,9 @@ export const start: Module["start"] = async (stage, row) => {
       gun.step(dt, ready && stage.player() !== null && pose.ride === null && quietAt(me.x, me.y) === null && end?.kind !== "caught");
       const quiet = quietAt(me.x, me.y) !== null;
       minds(dt, stage.player() !== null, quiet, pose.speed, pose.ride !== null);
-      const you = ready && !quiet && end?.kind !== "caught" ? stage.player() : null, found = you ? meant({ x: me.x, y: me.y, look: me.look }, offers(), rides.reach, near) : null, was = near;
-      near = found && was && same(was, found) ? Object.assign(was, { x: found.x, y: found.y }) : found;
-      taken.near = near ? mountOf(near) : null;
+      const you = ready && !quiet && end?.kind !== "caught" ? stage.player() : null, was = near, eye = { x: me.x, y: me.y, look: me.look }, mounted = chase.riders(), known = (all: Prize[]): Prize[] => all.map((p) => (was && same(was, p) ? Object.assign(was, { x: p.x, y: p.y }) : p)), found = you ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(mounted.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
+      near = found;
+      taken.near = near ? mountOf(near) : mounted.length || crowd.herd.length ? { ride: "horse", model: "horse", paint: "" } : null;
       if (!near) { if (was) hush(); said = 0; return; }
       if (near !== was || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: nameOf(near), action: "take" }, SHOW); }
     },
@@ -161,6 +170,7 @@ export const start: Module["start"] = async (stage, row) => {
       input.on("take", () => false);
       hush();
       taken.near = null;
+      crowd.herd.length = 0;
       if (taken.now) { taken.now = null; world.set({ ride: "walk" }); }
       const street = stage.street();
       for (const p of [...(street?.parked ?? [])]) street?.unpark(p);
