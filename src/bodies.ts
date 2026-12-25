@@ -188,8 +188,8 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   };
   const joint = new THREE.Matrix4(), palm = (kind: number, right: boolean, act: ArrayLike<number>, to: THREE.Vector3): THREE.Vector3 | null => { const [which, x, y, z] = moves.palms[own(all[kind])][right ? 1 : 0], now = bone(kind, which, act, joint); return now && to.set(x, y, z).applyMatrix4(now); };
   /** One of our bodies in a uniform or in a coat of a given colour. It keeps the face, the movements and the skin of that body, and never changes with the weather. */
-  const hire = async (body: string, suit: string, coat?: { cut: string; wear: Wear }): Promise<string> => {
-    const id = `${body}-${suit}`, base = all.find((k) => k.id === body);
+  const hire = async (body: string, suit: string, coat?: { cut: string; wear: Wear }, /** Another trade in the same model has a name of its own. */ as = suit): Promise<string> => {
+    const id = `${body}-${as}`, base = all.find((k) => k.id === body);
     if (!base) throw new Error(`nobody called ${body}`);
     if (coat) suits.set(id, coat.wear);
     if (all.some((k) => k.id === id)) return id;

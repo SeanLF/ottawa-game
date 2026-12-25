@@ -31,7 +31,7 @@ import { world } from "../world";
 const BROKEN = ["sign", "lamp", "signal", "fence", "thing"] as const, STATION = { x: 620.4, y: 475.6, face: 3.78 }, WAKES = 7, DOCTOR = 3;
 const /** How long the receipt lies there when he got away. */ MAILS = 10, FRESH = 7, FAR = 140, SETTLED = 0.6, /** Seconds after the first leaf in which nobody can take hold of him. */ HEAD_START = 6;
 /** The maple leaves he has, and the Mounties who come for them. They are loaded with the first leaf. */
-export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: () => string, fallen: (p: Person) => boolean, posts: { serves: (p: Person) => boolean; watched: () => { seen: boolean; more: number } }) => {
+export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: () => string, fallen: (p: Person) => boolean, posts: { serves: (p: Person) => boolean; /** In uniform, on duty or not. */ wears: (p: Person) => boolean; watched: () => { seen: boolean; more: number } }) => {
   let sheet: Sheet = BLANK, owes: ReturnType<typeof bill> = [], law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), board: Board | null = null, end: End = null, life = WHOLE, hurts = 0, began = -Infinity, rose = -99, known = 0, top = 0, chase: Awaited<ReturnType<typeof officers>> | null = null, asked = false;
   const grown = (): Person[] => { const crowd = site.crowd(); return crowd ? crowd.people.filter((p) => !crowd.child(p)) : []; };
   const call = (): void => {
@@ -180,7 +180,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     bolts: (p: Person, way: number): void => chase?.bolts(p, way),
     hurt: (p: Person, part: Part, much?: number): boolean => chase?.hurt(p, part, much) ?? true,
     placed: (): void => chase?.placed(),
-    is: (p: Person): boolean => chase?.is(p) ?? posts.serves(p),
+    is: (p: Person): boolean => posts.wears(p) || (chase?.is(p) ?? posts.serves(p)),
     horse: (): number | null => chase?.horse ?? null,
   };
 };

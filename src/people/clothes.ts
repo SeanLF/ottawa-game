@@ -4,7 +4,7 @@ import table from "./wardrobe.json" with { type: "json" };
 export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean; spared?: boolean }
 export type Wear = readonly [coat: number, accent: number, leather: number, pieces: number];
 export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
-export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle", "suit"] as const;
+export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle", "suit", "bright", "vest"] as const;
 /** Red serge, felt hat, brown leather, dark blue breeches. */
 export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table, people: Record<string, Row> = table.people;
@@ -256,7 +256,23 @@ vec3 gownAt(vec2 at) {
   }
   return trimsAt(at);
 }
+/** High-visibility clothes: "bright" is a winter coat all over, "vest" a vest over a shirt. Silver bands with a yellow edge go round the chest and over the shoulders. */
+vec3 bandedAt(vec3 c, float off, float soft) { const vec3 SILVER = vec3(0.60, 0.62, 0.63), EDGE = vec3(0.62, 0.80, 0.03); c = mix(EDGE, c, smoothstep(0.034 - soft, 0.034 + soft, off)); return mix(SILVER, c, smoothstep(0.022 - soft, 0.022 + soft, off)); }
+vec3 brightAt(vec2 at) {
+  vec3 c = vDye; float x = (at.x - 0.5) * 1.05, y = at.y * 2.0, mid = min(abs(x), 0.525 - abs(x)), weave = 0.96 + 0.04 * sin(at.x * 900.0) * sin(at.y * 1700.0), soft = max(fwidth(y), 0.0015);
+  if (uCut > 17.5) {
+    if (vGarb < 1.5) { if (y < 1.06) return vec3(0.013, 0.016, 0.028) * weave * (1.0 - 0.4 * seamAt(x, 0.0016)); return c * weave * (1.0 - 0.35 * seamAt(x, 0.0016)); }
+    if (vGarb > 2.5 && vGarb < 3.5) return vec3(0.008);
+    if (vGarb > 3.5 && vGarb < 4.5) { bool back = at.y < 0.45; float h = back ? at.y : at.y - 0.5, edge = max(fwidth(h), fwidth(x)); c = bandedAt(vTwo.rgb, min(abs(h - 0.075), h > 0.075 ? abs(abs(x) - 0.105) : 9.0), edge); return back ? c : c * (1.0 - 0.55 * seamAt(x, 0.002)); }
+    return c * weave;
+  }
+  if (vGarb < 1.5) { c = bandedAt(c, min(abs(y - 1.05), y > 1.05 ? abs(mid - 0.125) : 9.0), soft); return c * weave * (1.0 - 0.5 * seamAt(x, 0.004)); }
+  if (vGarb < 2.5) return bandedAt(c, abs(y - 1.12), soft) * weave;
+  if (vGarb > 5.5 && vGarb < 6.5) c *= 0.78 + 0.22 * smoothstep(0.1, 0.45, abs(fract(at.x * 44.0) - 0.5)) - 0.25 * seamAt(at.y - 0.18, 0.012);
+  return c * weave;
+}
 vec3 clothAt(vec2 at) {
+  if (uCut > 16.5) return brightAt(at);
   if (uCut > 15.5) return suitAt(at);
   if (uCut > 13.5) return gownAt(at);
   if (uCut > 8.5) return suitAt(at);

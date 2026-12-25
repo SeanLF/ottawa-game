@@ -60,7 +60,7 @@ export interface Parked { harm?: Harm; model: string; paint: string; x: number; 
 /** One round piece of what stands or moves in the street. */
 interface Disc { x: number; y: number; z: number; r: number; who: Ride | Box | null; walks: Walker | null; stuck: boolean; him: boolean }
 interface Walker { x: number; y: number; z: number; kind?: number; shy?: Shy }
-interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[]; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; people: () => Walker[]; buses?: () => Box[]; /** Who drives this one, by name. */ drives?: (r: Ride) => string | null; /** Somebody gets off and is a walker from now on. */ alight?: (id: string, at: { x: number; y: number; z: number; face: number }, from: { x: number; y: number }) => void; swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
+interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[]; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; people: () => Walker[]; buses?: () => Box[]; /** Who drives this one, by name. */ drives?: (r: Ride) => string | null; /** Somebody gets off and is a walker from now on. */ alight?: (id: string, at: { x: number; y: number; z: number; face: number }, from: { x: number; y: number }, model: string) => void; swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
 const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 220, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, LEANS = 0.1, STEERED = 0.35, TIGHT = 6, TRUCK = 1.35, LANES = 8, LIES = 1.36, PASS = 3.1, /** The lamps of a machine that nobody sits in are out. */ DARK = 2, SHY = 2.2, SLAMS = 7.5, PANIC = 4.2, LITTER = 60, NEWS = 90, FALLS = 1.5, BACK = 10, FORE = 80, BLINKS = 0.9, JAM = 5;
 /** A place on a path. Hundreds are asked for in every frame, so `spot` fills the one it is given. */
 interface Spot { k: number; x: number; y: number; dx: number; dy: number; up: boolean; pace: number }
@@ -421,7 +421,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     r.left = true;
     r.gates = [];
     if (bike) { const at2 = { model, paint: `#${paint.getHexString()}`, x, y, z, face: Math.atan2(dy, dx), lies: true }; gone(k); const one = park(at2); if (one) litter.push({ one, t: uni.uT.value }); }
-    world.alight?.(id, { ...spot2, z, face: Math.atan2(spot2.y - nerve.y, spot2.x - nerve.x) }, { x: nerve.x, y: nerve.y });
+    world.alight?.(id, { ...spot2, z, face: Math.atan2(spot2.y - nerve.y, spot2.x - nerve.x) }, { x: nerve.x, y: nerve.y }, model);
   };
   const place = new THREE.Matrix4(), ahead = new THREE.Vector3(), up = new THREE.Vector3(), left = new THREE.Vector3(), tone = new THREE.Vector4(), ray = new THREE.Matrix4(), lean = new THREE.Euler();
   let frame = 0, dream = me.dream, era = past(), eager = 160, clock = 0;
@@ -613,7 +613,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const unhitch = (r: Ride, way: number): Loose | null => {
     if (!r.team || r.team.gone || !stable) return null;
     const { horse, people } = stable.drives.loosen(r.team, way);
-    people.forEach((id, k) => { const at2 = beside2(r, (r.wide / 2 + 0.7) * (k ? -1 : 1)); world.alight?.(id, { ...at2, z: r.z, face: Math.atan2(at2.y - r.y, at2.x - r.x) }, { x: r.x - Math.cos(way) * 9, y: r.y - Math.sin(way) * 9 }); });
+    people.forEach((id, k) => { const at2 = beside2(r, (r.wide / 2 + 0.7) * (k ? -1 : 1)); world.alight?.(id, { ...at2, z: r.z, face: Math.atan2(at2.y - r.y, at2.x - r.x) }, { x: r.x - Math.cos(way) * 9, y: r.y - Math.sin(way) * 9 }, r.model); });
     Object.assign(r, { left: true, gates: [], nerve: { ...r.nerve, does: "left", since: uni.uT.value } });
     return horse;
   };
