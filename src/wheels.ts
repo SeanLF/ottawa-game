@@ -4,6 +4,7 @@ import { TURN } from "./beacons";
 import { sunWay, uni } from "./core";
 import type { Machine } from "./plough";
 import frame from "./people/bikes.json";
+import { coated } from "./taking/livery.ts";
 
 export type Part = [code: number, x: number, y: number, z: number];
 export interface Vehicle extends Machine { file?: string; parts?: (Part | null)[]; farParts?: (Part | null)[]; wheels?: [x: number, y: number, z: number, r: number][]; fit?: string; gear?: number; base?: number }
@@ -42,16 +43,17 @@ void geared(inout vec3 p, inout vec3 n, vec4 own) {
 vec3 paintOf(float packed) { vec3 c = vec3(floor(packed / 65536.0), floor(mod(packed, 65536.0) / 256.0), mod(packed, 256.0)) / 255.0; return c * c; }`;
 export const packed = (c: THREE.Color): number => [c.r, c.g, c.b].reduce((all, v) => all * 256 + Math.round(Math.sqrt(Math.max(0, Math.min(1, v))) * 255), 0);
 export const drive = (crank: number, raise: number): number => ((crank % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) + Math.max(0, Math.round(raise * 100)) * 10;
+const coats = coated(packed);
 const paintwork = (own: boolean, lit: boolean) => {
   const m = own ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.05 }) : new THREE.ShadowMaterial({ color: 0x0b1420, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
   m.customProgramCacheKey = () => `ride${own}${lit}`;
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uSun: { value: sunWay } });
+    Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uSun: { value: sunWay }, ...coats.uniforms });
     if (own) {
-      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying float vBrake;").replace("void main() {", `${GEAR}\nvoid main() {`)
-        .replace("#include <color_vertex>", `vColor = color; vec4 mine = getBatchingColor(getIndirectIndex(gl_DrawID)); if (abs(color.a - 0.5) < 0.1) vColor.rgb *= paintOf(mine.x); vBrake = min(${lit ? "mod(mine.w, 10.0)" : "mine.w"}, 1.0); vec3 placed = position, upward = normal; geared(placed, upward, mine);`)
+      s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nvarying float vBrake; ${coats.vertexHead}`).replace("void main() {", `${GEAR}\nvoid main() {`)
+        .replace("#include <color_vertex>", `vColor = color; vec4 mine = getBatchingColor(getIndirectIndex(gl_DrawID)); if (abs(color.a - 0.5) < 0.1) vColor.rgb *= paintOf(mine.x); vBrake = min(${lit ? "mod(mine.w, 10.0)" : "mine.w"}, 1.0); vec3 placed = position, upward = normal; geared(placed, upward, mine); ${coats.vertex}`)
         .replace("#include <beginnormal_vertex>", "vec3 objectNormal = upward;").replace("#include <begin_vertex>", "vec3 transformed = placed;");
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vBrake;").replace("#include <color_fragment>", "diffuseColor.rgb *= vColor.rgb; float kind = vColor.a; ploughed = 0.72;")
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying float vBrake; ${coats.fragmentHead}`).replace("#include <color_fragment>", `diffuseColor.rgb *= vColor.rgb; float kind = vColor.a; ploughed = 0.72; ${coats.fragment}`)
         .replace("#include <roughnessmap_fragment>", "float roughnessFactor = abs(kind - 0.25) < 0.1 ? 0.06 : abs(kind - 0.5) < 0.1 ? 0.3 : 0.7;")
         .replace("#include <emissivemap_fragment>", "if (kind > 0.95) totalEmissiveRadiance += vec3(1.0, 0.03, 0.02) * (0.25 * uNight + 1.3 * vBrake); else if (kind > 0.68) totalEmissiveRadiance += vec3(1.0, 0.92, 0.78) * (0.15 + 2.6 * uNight);");
       if (lit) s.fragmentShader = s.fragmentShader.replace("varying float vBrake;", `varying float vBrake; uniform float uT; ${TURN}`).replace("if (kind > 0.95)", "if (abs(kind - 0.376) < 0.02) totalEmissiveRadiance += vec3(1.0, 0.36, 0.01) * (0.5 + 1.6 * pow(0.5 + 0.5 * sin(turnAt(1.0)), 4.0)); else if (kind > 0.95)");

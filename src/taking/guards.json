@@ -6,7 +6,11 @@
     "scarlet": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "guard-1", "cut": "guard", "coat": "#b8141c", "boots": "#0f0f12", "sentry": true },
     "serge": { "bodies": ["Male_Adult_12", "Female_Adult_09"], "suit": "serge-2" }
   },
-  "car": { "model": "sedan", "paint": "#f3f5f7", "says": "police car" },
+  "cars": {
+    "pps": { "model": "guard-suv", "paint": "#12172f", "says": "patrol car" },
+    "rcmp": { "model": "police-suv", "paint": "#f3f5f7", "says": "police car" },
+    "ops": { "model": "police-suv", "paint": "#101214", "says": "police car" }
+  },
   "places": {
     "Parliament Hill": { "more": 1, "posts": [
       { "kind": "stands", "dress": "patrol", "at": [[-136, 304.7, -1.05], [-126.5, 308.5, -1.05]] },
@@ -19,13 +23,14 @@
       { "kind": "stands", "dress": "patrol", "at": [[-91, 424, -2.62]] },
       { "kind": "stands", "dress": "patrol", "at": [[-251.5, 311, 0.52]] },
       { "kind": "stands", "dress": "serge", "months": [5, 9], "hours": [9, 19], "at": [[-150, 331, -1.05], [-142.5, 335, -1.05]] },
-      { "kind": "car", "at": [[-172, 310, 0.5], [-210, 425, 0.5]] },
+      { "kind": "car", "car": "pps", "at": [[-172, 310, 0.5], [-210, 425, 0.5]] },
+      { "kind": "car", "car": "rcmp", "at": [[-181.5, 304.8, 0.5]] },
       { "kind": "stands", "dress": "serge", "dream": true, "at": [[-136, 304.7, -1.05], [-126.5, 308.5, -1.05]] }
     ] },
     "Office of the Prime Minister": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[-57, 337, 2.09], [-47, 342.5, 2.09]] }] },
     "Supreme Court of Canada": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[-672, 104.4, -1.05], [-653.8, 114.9, -1.05]] }] },
     "Embassy of the United States": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[97.5, 809, 0.52], [93.5, 816, 0.52]] }] },
-    "Rideau Hall": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[407.2, 2643.5, 2.95], [408.3, 2632.3, 2.95]] }] },
+    "Rideau Hall": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[407.2, 2643.5, 2.95], [408.3, 2632.3, 2.95]] }, { "kind": "car", "car": "rcmp", "at": [[408.8, 2624.5, 1.38]] }] },
     "National War Memorial": { "more": 0, "posts": [
       { "kind": "stands", "dress": "green", "months": [4, 5], "hours": [9, 17], "at": [[106.4, 364.7, -1.05], [98.8, 360.3, -1.05]] },
       { "kind": "stands", "dress": "scarlet", "months": [6, 8], "hours": [9, 17], "at": [[106.4, 364.7, -1.05], [98.8, 360.3, -1.05]] },
