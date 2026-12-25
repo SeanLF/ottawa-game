@@ -55,7 +55,7 @@ interface Trip { x0: number; y0: number; l0: number; x: number; y: number; l1: n
 /** He sits, or is on his way down or up between where he stood and the seat; `t` runs from 0 to 1 and back. */
 interface Rest { seat: Seat; x: number; y: number; /** The ground where he stood or will stand, and the floor under his feet now. */ ground: number; low: number; t: number; long: number; up: boolean; turned: number; way: Way; /** He has let go of the stick since he got on a car. */ free: boolean }
 interface More { lift?: number; face?: number; tilt?: number; seen?: boolean; then?: () => void }
-interface Ways { blocks: Map<string, Block>; land: Terrain; camera: THREE.PerspectiveCamera; mall: () => Inside | null; rides: () => Iterable<Box>; /** He pushes against one of them, this far. It goes its part of the way, and the answer is his, 0 to 1. */ yields: (box: Box, dx: number, dy: number) => number; decks: readonly Deck[]; people: () => Iterable<{ x: number; y: number }>; walks: Promise<number[][]>; far: (x: number, y: number) => number | null; ready: (x: number, y: number) => boolean; fade: Fade; ice: (x: number, y: number) => number | null; paved: (x: number, y: number) => Footing | null | undefined }
+interface Ways { blocks: Map<string, Block>; land: Terrain; camera: THREE.PerspectiveCamera; /** The house at a place, or the nearest one to it. */ mall: (x?: number, y?: number) => Inside | null; rides: () => Iterable<Box>; /** He pushes against one of them, this far. It goes its part of the way, and the answer is his, 0 to 1. */ yields: (box: Box, dx: number, dy: number) => number; decks: readonly Deck[]; people: () => Iterable<{ x: number; y: number }>; walks: Promise<number[][]>; far: (x: number, y: number) => number | null; ready: (x: number, y: number) => boolean; fade: Fade; ice: (x: number, y: number) => number | null; paved: (x: number, y: number) => Footing | null | undefined }
 interface Left { x: number; y: number; eye: number; lift: number; face: number; look: number; tilt: number }
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 /** A trigger pulled this far is full throttle, without the run button. */
@@ -162,7 +162,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     else amble(...first, face, on);
   };
   const visit = (h: Hit): void => {
-    const room = indoors(), wall = h.kind === "wall", inn = mall(), gate = wall && me.lift < 40 ? inn?.porch(h.x, h.y) : null;
+    const room = indoors(), wall = h.kind === "wall", inn = mall(h.x, h.y), gate = wall && me.lift < 40 ? inn?.porch(h.x, h.y) : null;
     if (inn && gate) { pass(inn, gate); return; }
     if (room) {
       const [x, y] = clearOf([room], h.x + (wall ? h.normal[0] * 1.5 : 0), h.y - (wall ? h.normal[2] * 1.5 : 0), h.z + (wall ? 0 : EYES), 0.5);
@@ -178,7 +178,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     go(x, y, true, { face: Math.atan2(h.y - y, h.x - x) });
   };
   const enter = (x: number, y: number, level: number): void => {
-    const inn = mall();
+    const inn = mall(x, y);
     if (!inn) return;
     if (!indoors()) { pass(inn, inn.nearest(x, y)); return; }
     visit({ x, y, z: inn.walk.story(level).floor, kind: "ground", normal: [0, 1, 0], far: 0 });

@@ -70,6 +70,7 @@ export const guests = (...of: Parameters<typeof placing>): Guest[] => { const wo
 export const riders = (plan: Plan): Rider[] => {
   const chance = lots(4711), out: Rider[] = [];
   plan.ramps.forEach((r, ramp) => {
+    if (r.still) return;
     const long = Math.hypot(r.high[0] - r.low[0], r.high[1] - r.low[1]);
     for (const side of [-1, 1] as const) for (let at = chance() * 0.2; at < 1; at += (0.9 + chance() * 3.4) / long) {
       const how = chance(), off = (chance() < 0.8 ? 1 : -1) * (0.08 + chance() * 0.09);
