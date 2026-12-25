@@ -4,7 +4,7 @@ export interface Limits { most: number; falls: number; tells: number }
 export interface Law { leaves: number; why: string; since: number; hidden: number }
 export const CLEAN: Law = { leaves: 0, why: "", since: -Infinity, hidden: 0 };
 /** A deed counts only if somebody saw it. */
-export const did = (law: Law, deed: Deed, seen: boolean, t: number, { most }: Limits, what = ""): Law => (seen ? { leaves: Math.min(most, law.leaves + deed.leaves), why: deed.says.replace("{ride}", what), since: t, hidden: t } : law);
+export const did = (law: Law, deed: Deed, seen: boolean, t: number, { most }: Limits, what = ""): Law => (seen ? { leaves: Math.min(most, law.leaves + deed.leaves), why: deed.says.replace("{ride}", what).replace(/\ba (?=[aeiou])/, "an "), since: t, hidden: t } : law);
 /** Out of sight the leaves fall one by one; whoever sees him starts the wait again. */
 export const pass = (law: Law, seen: boolean, t: number, { falls }: Limits): Law => {
   if (!law.leaves) return law;

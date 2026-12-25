@@ -18,6 +18,7 @@ test("a shot at somebody is worth more than a ride", () => assert.ok(gives.shot.
 test("the reason stands there for two seconds and names what he took", () => {
   const law = did(CLEAN, gives.ride, true, 5, limits, "bike");
   assert.equal(reason(law, 6.9, limits), "Took a bike");
+  assert.equal(reason(did(CLEAN, gives.ride, true, 5, limits, "e-bike"), 6, limits), "Took an e-bike");
   assert.equal(reason(law, 7.1, limits), "");
 });
 test("out of sight the leaves fall one by one and all of them in the end; while somebody sees him none falls", () => {
