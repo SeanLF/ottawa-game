@@ -1,0 +1,65 @@
+import { ask } from "../core";
+import { climate, ottawaNow } from "../calendar";
+import flows from "../flow.json";
+import { uLit, uShut } from "../season";
+import { world } from "../world";
+import { crowd, HOMES, type Mix, wheels } from "./busy";
+import { about, type Date3, type Day, ordinary } from "./date";
+import type { Grid } from "./shape";
+import { lit, margins } from "./shut";
+
+export type Who = "people" | "cars" | "bikes";
+const NEAR = [0.25, 0.5, 0.25], parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "numeric", day: "numeric" });
+let grid: { cell: number; at: Map<string, readonly number[]> } | null = null, schools: Grid["schools"] = [], stamp = "", today: Day = about({ year: 2026, month: 1, day: 13 }), seen: { month: number; now: boolean } | null = null;
+const mixes = new Map<string, Mix>(), known = new Map<string, number>();
+const real = (at: Date): Date3 => { const get = Object.fromEntries(parts.formatToParts(at).map((p) => [p.type, Number(p.value)])); return { year: get.year, month: get.month, day: get.day }; };
+/** Which date the city lives in: today when it follows the clock or shows this month, `?day=2026-12-25` when asked, else an ordinary Wednesday of the chosen month. */
+const chosen = (month: number, now: boolean): Date3 => {
+  const asked = /^(\d{4})-(\d\d?)-(\d\d?)$/.exec(ask.get("day") ?? ""), at = new Date(), here = real(at);
+  if (asked) return { year: Number(asked[1]), month: Number(asked[2]), day: Number(asked[3]) };
+  return now || ottawaNow(at).month === month ? here : ordinary(here.year, month);
+};
+/** The day the city is in: weekday, public holiday, school or not. */
+export const day = (): Day => { const { month, now } = world.get(); if (seen?.month !== month || seen.now !== now) { seen = { month, now }; today = about(chosen(month, now)); } return today; };
+const mixAt = (i: number, j: number): Mix => {
+  const key = `${i},${j}`, had = mixes.get(key);
+  if (had) return had;
+  const sum = HOMES.map(() => 0);
+  let any = false;
+  if (grid) for (let a = -1; a <= 1; a += 1) for (let b = -1; b <= 1; b += 1) { const row = grid.at.get(`${i + a},${j + b}`); if (row) { any = true; row.forEach((n, k) => { sum[k] += n * NEAR[a + 1] * NEAR[b + 1] * 4; }); } }
+  const mix = any ? sum : HOMES;
+  mixes.set(key, mix);
+  return mix;
+};
+const refresh = (): void => {
+  const { hour } = world.get(), d = day(), now = `${d.year} ${d.month} ${d.day} ${Math.round(hour * 6)}`;
+  if (now === stamp) return;
+  stamp = now;
+  known.clear();
+  uShut.value.set(margins(d, hour));
+  uLit.value.set(lit(d, hour));
+};
+/** How much is going on here just now, 0 to 1: 1 is the best hour of an ordinary working day at this very place, with the season in it. It takes the place of flow() for people, cars and bikes and never asks for more than their limits. */
+export const much = (who: Who, x: number, y: number): number => {
+  refresh();
+  const cell = grid?.cell ?? 64, i = Math.floor(x / cell), j = Math.floor(y / cell), key = `${who}${i},${j}`, had = known.get(key);
+  if (had !== undefined) return had;
+  const { month, hour } = world.get(), mix = mixAt(i, j), level = who === "people" ? crowd(mix, day(), hour) : wheels(who, mix, day(), hour, flows.hours[who]), out = Math.min(1, level * flows.seasons[who][climate(month).season]);
+  known.set(key, out);
+  return out;
+};
+/** Changes whenever `much` may answer differently: every ten minutes of the city's clock and with the date. */
+export const tick = (): string => { refresh(); return stamp; };
+export const schoolsNear = (x: number, y: number, reach: number): Grid["schools"] => schools.filter((s) => Math.hypot(s[1] - x, s[2] - y) < reach);
+export const days = async (): Promise<{ much: typeof much; day: typeof day; schoolsNear: typeof schoolsNear }> => {
+  world.on(refresh);
+  refresh();
+  const got = await fetch("/models/day-uses-1.json");
+  if (!got.ok) throw new Error(`the uses of the houses did not come: ${got.status}`);
+  const told = (await got.json()) as Grid;
+  grid = { cell: told.cell, at: new Map(told.cells.map(([i, j, ...uses]) => [`${i},${j}`, uses])) };
+  schools = told.schools;
+  mixes.clear();
+  known.clear();
+  return { much, day, schoolsNear };
+};

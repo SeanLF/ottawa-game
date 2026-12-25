@@ -11,6 +11,7 @@ import type { Stock } from "../furniture/stock";
 import type { Piece } from "../inside/furnish";
 import type { Plan } from "../inside/plan";
 import { KINDS } from "../chrome/finder.ts";
+import { grid } from "../day/shape.ts";
 import type { Mark } from "../landmarks";
 import { unpack } from "../marks.ts";
 import type { Machine } from "../plough";
@@ -130,6 +131,7 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/models\/shop\/index\.json$/, z.array(z.looseObject({ id: text, file: text, size: z.tuple([number, number, number]), against: z.enum(["wall", "middle", "front"]), for: z.array(text) })) satisfies z.ZodType<Piece[]>],
   [/^\/models\/finds-names-\d+\.json$/, z.array(z.union([z.tuple([text, z.string(), z.enum(KINDS), number, number, number]), z.tuple([text, z.string(), z.literal("street"), number, number, number, z.array(z.array(number).min(4).refine((l) => l.length % 2 === 0, "half a point"))])]))],
   [/^\/models\/kit\/furniture(-\d+)?\.json$/, furniture],
+  [/^\/models\/day-uses-\d+\.json$/, grid],
   [/^\/models\/addresses\.json$/, z.array(z.tuple([text, z.array(z.union([text, number])).refine((l) => l.length % 3 === 0, "not number, x and y")]))],
 ];
 export const faults = (path: string, answer: unknown): string[] | null => {

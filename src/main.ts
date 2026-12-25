@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { days } from "./day";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gather } from "./batch";
 import { chrome } from "./chrome";
@@ -104,6 +105,7 @@ let mall: { now: Inside | null } = { now: null }, open = false;
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, shown = () => [...blocks.values()].filter(doors.shown), started = async () => { while (shown().length < 9 && performance.now() < 6000) await wait(60); open = true; };
 const stuff = late("stuff", laid.catch(() => null).then(() => furniture(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y))));
 const floor = { ...land, deck: deckAt, height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
+late("day", days());
 const crowd = late("crowd", started().then(() => folk(life, { ...floor, posts: (x, y) => [...land.posts(x, y, 1.6), ...frost.posts(x, y)], rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: rows[ride].dread, down: down > 0 } : null; } })));
 const drawn = late("drawn", started().then(() => wait(1200)).then(() => chalk(scene, blocks, land)));
 const painted = late("painted", started().then(() => wait(900)).then(() => murals(scene, blocks, land.height)));

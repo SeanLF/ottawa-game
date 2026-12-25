@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { CELL, patch } from "./core";
 import { type Board, hung, inkOn, lettered, type Tint, usual } from "./signboard";
+import { roomOf } from "./design/shops";
 import told from "./signs.json";
 
 export type Sign = [ax: number, ay: number, bx: number, by: number, base: number, top: number, name: string, sort: string];
@@ -17,7 +18,7 @@ export const styleOf = (sort: string, name: string) => {
 };
 const material = patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.55 }), "sign", "attribute vec3 board; attribute vec3 ink; attribute vec3 cell; varying vec3 vBoard; varying vec3 vInk; varying vec3 vCell; varying float vDream;", "vBoard = board; vInk = ink; vCell = cell; vDream = dreamAt(vec2(position.x, -position.z));", "varying vec3 vBoard; varying vec3 vInk; varying vec3 vCell; varying float vDream; uniform sampler2D names;", {
   color_fragment: "if (vDream > 0.45) discard; float ink1 = vCell.z > 0.5 ? texture2D(names, vCell.xy).r : 0.0; vec3 c1 = vCell.z > 0.5 ? mix(vBoard, vInk, ink1) : vCell.z > -0.5 ? vBoard : mix(vBoard, vBoard * 0.55 + vInk * 0.42, step(0.5, fract(vCell.x / 0.62))); diffuseColor.rgb = c1;",
-  emissivemap_fragment: "totalEmissiveRadiance += diffuseColor.rgb * (vCell.z > 0.5 ? (0.12 + 0.95 * uNight) * ink1 : vCell.z > -0.5 ? 0.10 * uNight : vCell.z < -0.5 ? 0.07 : 0.0);",
+  emissivemap_fragment: "totalEmissiveRadiance += diffuseColor.rgb * (vCell.z > 0.5 ? (0.12 + mix(0.2, 0.95, openNow((vCell.z - 1.0) * 64.0, 0.5)) * uNight) * ink1 : vCell.z > -0.5 ? 0.10 * uNight : vCell.z < -0.5 ? 0.07 : 0.0);",
 });
 export const draw = (list: Sign[]) => {
   const canvas = document.createElement("canvas"), tall = Math.ceil(list.length / ACROSS) * HIGH, ink: { from: number; low: number; wide: number; tall: number }[] = [];
@@ -50,7 +51,7 @@ const build = (list: Sign[], fronts: Fronts, boards: readonly Board[]) => {
   };
   list.forEach(([ax, ay, bx, by, base, top, name, sort], k) => {
     const s = styleOf(sort, name), read = fronts.at((ax + bx) / 2, (ay + by) / 2), b = places[k] ?? (read ? null : usual([ax, ay, bx, by], base, top)), t0 = letters[k], own = s.board as unknown as Tint, trade = s.ink as unknown as Tint, l = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / l, uy = (by - ay) / l, nx = uy, ny = -ux;
-    const none: [number, number, number][] = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], PAD = 3, cut = (x: number, y: number): [number, number, number] => [x / (LONG * ACROSS), y / tall, 1], x0 = t0.from - PAD, x1 = t0.from + t0.wide + PAD, y0 = t0.low - PAD, y1 = t0.low + t0.tall + PAD, look = [cut(x0, y1), cut(x1, y1), cut(x1, y0), cut(x0, y0)];
+    const none: [number, number, number][] = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], PAD = 3, cut = (x: number, y: number): [number, number, number] => [x / (LONG * ACROSS), y / tall, 1 + roomOf(sort, name) / 16], x0 = t0.from - PAD, x1 = t0.from + t0.wide + PAD, y0 = t0.low - PAD, y1 = t0.low + t0.tall + PAD, look = [cut(x0, y1), cut(x1, y1), cut(x1, y0), cut(x0, y0)];
     if (b) {
       const long = Math.hypot(b.bx - b.ax, b.by - b.ay), p = (u: number, out: number, z: number): Spot => [b.ax + ux * u + nx * out, b.ay + uy * u + ny * out, z], n: Spot = [nx, ny, 0], tint = b.tint ?? own, ink = [...inkOn(tint, trade)], size = lettered(long, b.high - b.low, t0), more = 1 + (2 * PAD) / t0.wide, w = (size.wide * more) / 2, h = (size.tall * (1 + (2 * PAD) / t0.tall)) / 2, c = (b.low + b.high) / 2, mid = long / 2;
       if (!b.tint) {
