@@ -49,6 +49,7 @@ class Paved(unittest.TestCase):
         at=np.c_[np.arange(0,80,2.),np.zeros(40)]; hill=70-.12*at[:,0]; self.assertTrue(soil.driven(hill,at).all()); car=hill.copy(); car[20:22]+=1.6; self.assertTrue(soil.driven(car,at).all())
         pit=np.full(40,70.); pit[15:25]-=4; bad=~soil.driven(pit,at); self.assertTrue(bad[15:25].all()); self.assertFalse(bad[:14].any() or bad[26:].any())
         G=np.full((60,60),70.,np.float32); G[:,18:26]=66; road={"at":np.c_[np.arange(4,56,2.),np.full(26,20.)],"normal":np.tile([0.,1.],(26,1)),"left":np.full(26,4.),"right":np.full(26,3.),"place":np.zeros(26,int),"small":False}; m=soil.opened([road],G,G+3,0,0); self.assertFalse(m[18:23,20:24].any()); self.assertTrue(m[18:23,6:14].all())
+        G=np.full((60,60),70.,np.float32); G[22:]=62; m=soil.opened([road],G,G+3,0,0); self.assertTrue(m[18:22,8:50].all()); self.assertFalse(m[22:].any())
     def test_a_street_between_high_banks_is_no_building_pit(self):
         G=np.full((90,90),10.,np.float32); G[:,30:44]=6; S=G.copy(); S[:,30:35]+=6; built=np.zeros((90,90),bool); built[:,18:28]=True; S[built]+=9; street=np.zeros((90,90),bool); street[:,36:43]=True
         self.assertFalse(soil.trusted(G,S,built)[20:70,37:42].any()); self.assertTrue(soil.trusted(G,S,built,np.False_,street)[20:70,37:42].all())

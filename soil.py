@@ -1,7 +1,7 @@
 import functools,os,sys,time,numpy as np,cv2,shapely
 from scipy.ndimage import distance_transform_edt,median_filter
 from land import CELL,CHUNK,HERE,PAD,heights,world
-VERSION,REACH=36,168
+VERSION,REACH=37,168
 WALL,ROOFED,CALM,SHORE,PIT,NEAR,RIM,BESIDE=2.2,1.5,.08,1.3,25,15,17,4.5
 def raster(polys,x0,y0,n):
     m=np.zeros((n,n),np.uint8); q=lambda c: np.round((np.asarray(c)[:,:2]-[x0,y0])*16).astype(np.int32)
@@ -55,24 +55,26 @@ def through(g,lost,ways,x0,y0):
         X,Y=np.meshgrid(np.arange(c0,c1)+x0+.5,np.arange(r0,r1)+y0+.5); p=shapely.points(X,Y); on=lost[r0:r1,c0:c1]&(shapely.distance(s,p)<half)
         if on.any(): g[r0:r1,c0:c1][on]=np.interp(shapely.line_locate_point(l,p[on]),[a,b],[za,zb])
     return g
-def paved(spines,x0,y0,n):
-    m=np.zeros((n,n),np.uint8)
-    for p in spines:
+def paved(spines,x0,y0,n,z=None):
+    """The width of the streets; with z, a list of heights per street, a map of those heights instead, NaN beside them."""
+    m=np.zeros((n,n),np.uint8) if z is None else np.full((n,n),np.nan,np.float32)
+    for o,p in enumerate(spines):
         a,b=p["at"]+p["normal"]*p["left"][:,None],p["at"]-p["normal"]*p["right"][:,None]
-        for u in np.flatnonzero((p["place"][:-1]==0)&(p["place"][1:]==0)): cv2.fillConvexPoly(m,np.round((np.array([a[u],a[u+1],b[u+1],b[u]])-[x0,y0])*16-8).astype(np.int32),1,shift=4)
-    return m>0
+        for u in np.flatnonzero((p["place"][:-1]==0)&(p["place"][1:]==0)): cv2.fillConvexPoly(m,np.round((np.array([a[u],a[u+1],b[u+1],b[u]])-[x0,y0])*16-8).astype(np.int32),1 if z is None else float(z[o][u]),shift=4)
+    return m>0 if z is None else m
 def driven(z,at,most=.18,least=.5):
     """Which points of a street the laser may set. Where it falls away faster than a car can drive, it saw a cellar, a stream or the street below."""
     z=median_filter(z,5,mode="nearest"); d=np.r_[0,np.cumsum(np.hypot(*np.diff(at,axis=0).T))]; return (z-abs(d[:,None]-d)*most).max(1)-z<=least
 def opened(spines,G,S,x0,y0):
-    """Where a street proves that a hollow is real: a street with traffic wherever a car could drive the slope, a drive or a path only under open sky, because those also run over covered pits."""
-    n=G.shape[0]; sky=cv2.morphologyEx((S-G<.8).astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)))>0; streets=[]
+    """Where a street proves that a hollow is real: a street with traffic wherever a car could drive the slope, a drive or a path only under open sky, because those also run over covered pits. A pit at the edge of a street, more than 1 m below its middle, is none of its width."""
+    n=G.shape[0]; sky=cv2.morphologyEx((S-G<.8).astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)))>0; streets,middle,drives=[],[],[]
     for p in spines:
-        if p["small"]: continue
         c,r=np.floor(p["at"]-[x0,y0]).astype(int).T; k=np.flatnonzero((c>=0)&(r>=0)&(c<n)&(r<n)); place=np.array(p["place"])
-        if len(k): place[k[~driven(G[r[k],c[k]],p["at"][k])]]=9
-        streets.append({**p,"place":place})
-    return paved(streets,x0,y0,n)|paved([p for p in spines if p["small"]],x0,y0,n)&sky
+        z=np.full(len(place),np.inf)
+        if len(k): place[k[~driven(G[r[k],c[k]],p["at"][k],.3 if p["small"] else .18)]]=9; z=np.interp(np.arange(len(place)),k,median_filter(G[r[k],c[k]],5,mode="nearest"))
+        if p["small"]: drives.append({**p,"place":place})
+        else: streets.append({**p,"place":place}); middle.append(z)
+    return (G>paved(streets,x0,y0,n,middle)-1)|paved(drives,x0,y0,n)&sky
 def shape(x0,y0,n):
     import trains,bridges,roads,water,under
     P,T,*_=world(); box=shapely.box(x0,y0,x0+n,y0+n); G,S=patch(x0,y0,n); built=raster([P[k][1] for k in T.query(box,predicate="intersects")],x0,y0,n); pond=water.inside(x0,y0,n); _,Q,QT=bridges.feet(); decks=raster([Q[k] for k in QT.query(box,predicate="intersects")],x0,y0,n); ways=below(box); W,WT=roads.spines(); street=opened([W[k] for k in WT.query(box,predicate="intersects")],G,S,x0,y0)&~decks&~built
