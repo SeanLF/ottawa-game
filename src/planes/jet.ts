@@ -4,6 +4,7 @@ import { world } from "../world";
 import type { Box } from "../room";
 import type { Fly } from "../fly/flight.ts";
 import { type Alone, alone } from "./alone.ts";
+import { type Blast, type Into, sizeOf } from "./blast.ts";
 import { FIGHTER, KINDS, offPlane, REACH } from "./hull.ts";
 import { aloft, parked, type Run, stands } from "./run.ts";
 import { atBridge, atPlane, dented, exits, PARTS, type Part, type Solid } from "./taxi.ts";
@@ -17,7 +18,7 @@ export interface Empty extends Alone { id: number; kind: number; coat: number; m
 export interface Fumes { x: number; y: number; z: number; t: number }
 const KEEPS = 4, SHOW = 2600, LEARNS = 6000, NEW: Parked = { id: -1, kind: 0, coat: 0.3, x: 0, y: 0, z: 0, way: 0, mine: true };
 /** The one he has, those he could take, those he left behind and the stands that are empty since. `inside` while the camera is in the cockpit. */
-export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; empty: Empty[]; fumes: Fumes[]; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, empty: [], fumes: [], works: 0 };
+export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; empty: Empty[]; fumes: Fumes[]; blasts: Blast[]; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, empty: [], fumes: [], blasts: [], works: 0 };
 let had: Fly = "arms", last = -1, tells = 0;
 const says = (): string => KINDS[jet.now?.kind ?? 0].says;
 const NEAR = 40, BESIDE = 45, { play, rush, tone } = sounds();
@@ -82,8 +83,10 @@ export const jets = {
   },
   /** He is out of it in the air, and it flies on without him. */
   flees: (from: Pick<Alone, "x" | "y" | "z" | "v" | "face" | "pitch" | "bank">, { kind, coat, marks }: Pick<Parked, "kind" | "coat" | "marks"> = NEW, tops: Empty["tops"] = () => null): void => { jet.empty = [...jet.empty, { ...alone(from), id: last -= 1, kind, coat, marks, tops }].slice(-KEEPS); if (jet.now) lets(); },
-  /** It has come down where nobody is: a wreck in the field, or nothing but smoke over the water. */
-  ends: (e: Empty, t: number): void => { const { id, kind, coat, x, y, z, face: way, marks } = e; jet.empty = jet.empty.filter((o) => o !== e); if (e.goal[3] === "water") jet.fumes = [...jet.fumes, { x, y, z, t }].slice(-KEEPS); else jet.left = [...jet.left, { id, kind, coat, x, y, z, way, marks, mine: true, wreck: true, harm: 1 }].slice(-KEEPS); },
+  /** It has come down where nobody is: pieces and smoke in the field, or nothing but smoke over the water. */
+  ends: (e: Empty, t: number): void => { const { kind, coat, x, y, z, face: way } = e; jet.empty = jet.empty.filter((o) => o !== e); jets.bursts({ x, y, z: z + 1, floor: z, t, face: way, v: e.v, into: e.goal[3] === "water" ? "water" : "ground" }, { kind, coat }); if (e.goal[3] === "water") jet.fumes = [...jet.fumes, { x, y, z, t }].slice(-KEEPS); },
+  /** It blows up with him in it, or without him. Nothing stays but pieces, and its stand gets another one later. */
+  bursts: (at: Pick<Blast, "x" | "y" | "z" | "floor" | "t" | "face" | "v"> & { into: Into }, { kind, coat, stand }: Pick<Parked, "kind" | "coat" | "stand"> = jet.now ?? NEW): void => { jet.blasts = [...jet.blasts, { ...at, kind, coat, stand, size: sizeOf(KINDS[kind].long) }]; },
   /** He is gone from it all at once, somewhere else or on something else. What still flies is back on its stand. */
   drops: (free: (x: number, y: number) => boolean): void => { if (!jet.now) return; if (jet.run.down) { const { x, y } = me; jets.leaves(free); Object.assign(me, { x, y }); } else { if (jet.now.stand !== undefined) jet.gone.delete(jet.now.stand); lets(); } },
   /** Nothing is left of it, for it lies in the river. */

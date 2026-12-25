@@ -8,6 +8,7 @@
   "dent": { "clips": ["dent-1", "dent-2"], "loud": 0.7, "reach": 22, "vary": 0.1 },
   "crash": { "clips": ["crash-1", "crash-2"], "loud": 0.9, "reach": 40, "vary": 0.08 },
   "wreck": { "clips": ["wreck-1", "wreck-2"], "loud": 1, "reach": 60, "vary": 0.06 },
+  "blast": { "clips": ["wreck-2"], "loud": 1, "reach": 420, "vary": 0.05 },
   "glass": { "clips": ["glass-1", "glass-2", "glass-3", "glass-4"], "loud": 0.55, "reach": 18, "vary": 0.08 },
   "siren wail": { "clips": ["siren-wail-1"], "loud": 0.5, "reach": 70, "vary": 0 },
   "siren yelp": { "clips": ["siren-yelp-1"], "loud": 0.5, "reach": 70, "vary": 0 },
