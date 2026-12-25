@@ -39,6 +39,7 @@ import { pace } from "./player/pace";
 import { rows } from "./player/move";
 import { player } from "./player/player";
 import { self } from "./player/self";
+import { planes } from "./planes";
 import { offers } from "./rides/needs";
 import { paving } from "./rides/paving";
 import { views } from "./player/views";
@@ -47,6 +48,7 @@ import { murals } from "./drawn/murals";
 import { drives, kerbs, walks } from "./roads";
 import { report } from "./report";
 import { moveOn } from "./shell/move";
+import { sweep } from "./shell/sweep";
 import { faultOf } from "./shell/faults";
 import { live } from "./shell/live";
 import { shell } from "./shell/shell";
@@ -121,6 +123,7 @@ frozen.canal = (x, y) => land.at(x, y)?.wet?.(x, y) ?? null;
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
 const wheels = late("wheels", started().then(() => wait(500)).then(() => traffic(life, { ...floor, people: () => crowd.now?.people ?? [], swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small()] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...floor, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
+const flights = late("planes", started().then(() => wait(1500)).then(() => planes(scene, camera, land.height, (x, y) => beyond.now?.there(x, y) ?? false)));
 const carriage = late("carriage", started().then(drives).then(({ ways }) => kerbs(ways)));
 const cutting = fade(canvas, beat.surface), streaks = smear(renderer);
 const walker = player({ blocks, land, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], decks, people: () => crowd.now?.people ?? [], kerb: (x, y) => (me.dream ? null : carriage.now?.(x, y) ?? null), walks: started().then(() => wait(1500)).then(walks), far: (x, y) => beyond.now?.height(x, y) ?? null, ready: (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); return sourced(i, j) ? doors.ready(i, j) === 1 : beyond.now?.there(x, y) ?? false; }, fade: cutting, ice: (x, y) => (offers("ice", uni.uSeason.value.x) ? land.at(x, y)?.wet?.(x, y) ?? null : null), paved: paving(land) });
@@ -240,6 +243,8 @@ const measure = (raw: number, now: number): void => {
   Object.assign(document.body.dataset, { tiles: shown().length, calls: renderer.info.render.calls, tris: renderer.info.render.triangles });
 };
 MeshoptDecoder.useWorkers(2);
+const rounds = new URLSearchParams(location.search).get("sweep"), broom = rounds === "off" ? null : sweep(Number(rounds) * 1000 || undefined);
+if (broom) Object.assign(window, { broom });
 city.grow();
 lifts(renderer);
 beat.start(renderer, (now) => {
@@ -270,7 +275,7 @@ beat.start(renderer, (now) => {
   if (out) beyond.now?.step(dt, shown(), walker.trip(), doors.ready, doors.open());
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
-  if (out) { drawn.now?.step(calm); painted.now?.step(calm); canal.now?.(calm, uni.uT.value); rink.now?.(calm, uni.uT.value); } play.step(calm, out); if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); }
+  if (out) { drawn.now?.step(calm); painted.now?.step(calm); canal.now?.(calm, uni.uT.value); rink.now?.(calm, uni.uT.value); } play.step(calm, out); if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); flights.now?.step(calm); }
   log.part("people");
   const rush = walker.rush(), longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;
   const clear = doors.step(raw, city.busy.keys());
@@ -281,6 +286,7 @@ beat.start(renderer, (now) => {
   tell.drawn();
   log.part("draw");
   nerd.end();
+  if (doors.open()) broom?.step(now);
   clock += dt;
   measure(raw, now);
 });

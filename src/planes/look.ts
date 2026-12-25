@@ -1,0 +1,72 @@
+import * as THREE from "three";
+import { patch, uni } from "../core";
+import type { Kind } from "./shapes";
+
+/** Farther than this a thing is drawn nearer and smaller by the same share: it covers the same dots, and stays inside the camera's reach. */
+const REACH = 24000;
+const pulled = `vec3 pulled(vec3 seen) { return seen * min(1.0, ${REACH.toFixed(1)} / length(seen)); }
+float hazed(vec3 at) { vec3 to = at - cameraPosition; float far = length(to); return far * (1.0 - 0.82 * smoothstep(0.015, 0.22, to.y / far)); }`;
+const vec = (...v: number[]): string => `vec${v.length}(${v.map((x) => x.toFixed(3)).join(", ")})`;
+/** White hulls with a painted tail; no real airline looks like this. `coat` is the paint, its fourth number says whether the wheels are out (1) and the engines run (2). */
+export const paint = ({ row, pitch, nose, tail }: Kind, name: string): THREE.MeshStandardMaterial => {
+  const m = patch(new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0.05, side: THREE.DoubleSide }), `plane-${name}`, `
+attribute float part; attribute vec2 hub; attribute vec4 coat; varying vec3 vIn; varying float vPart; varying vec3 vCoat; ${pulled}`, `
+float state = coat.w, wheels = mod(state, 2.0), runs = step(1.5, state); vIn = position; vPart = part; vCoat = coat.rgb;
+if (part > 2.5 && part < 3.5) { float a = uT * 31.0 * runs, c = cos(a), s = sin(a); vec2 q = position.yz - hub; transformed.yz = hub + vec2(q.x * c - q.y * s, q.x * s + q.y * c); }
+if (part > 3.5 && part < 4.5 && wheels < 0.5) transformed = vec3(0.0, ${row[0].toFixed(2)}, 0.0);`, "varying vec3 vIn; varying float vPart; varying vec3 vCoat; float lit1 = 0.0;", {
+    color_fragment: `float w = max(fwidth(vIn.x), 0.0001), hull = 1.0 - step(0.5, vPart); vec3 white = vec3(0.86, 0.87, 0.86), dark = vec3(0.035, 0.045, 0.06);
+vec3 c = vPart < 0.5 ? white : vPart < 1.5 ? vCoat : vPart < 2.5 ? vec3(0.16, 0.17, 0.18) : vPart < 3.5 ? vec3(0.10) : vPart < 4.5 ? vec3(0.07) : vec3(0.68, 0.70, 0.72);
+if (hull > 0.5) {
+  float sweep = vIn.x - ${tail.toFixed(2)} + (vIn.y - ${row[0].toFixed(2)}) * 0.9, line = smoothstep(${(row[1] * 0.7).toFixed(3)}, 0.0, abs(vIn.y - ${(row[0] - row[1] * 3.1).toFixed(3)}));
+  c = mix(c, vCoat, max(1.0 - smoothstep(-w, w, sweep), line * 0.9)); c = mix(c, vec3(0.55, 0.57, 0.60), smoothstep(0.0, 0.3, ${(row[0] - row[1] * 7).toFixed(3)} - vIn.y));
+  float along = abs(fract(vIn.x / ${pitch.toFixed(3)}) - 0.5) * 2.0, share = mix(1.0 - smoothstep(0.42 - w, 0.58 + w, along), 0.5, smoothstep(0.25, 0.7, w)), pane = share * (1.0 - smoothstep(${(row[1] * 0.8).toFixed(3)}, ${(row[1] * 1.2).toFixed(3)}, abs(vIn.y - ${row[0].toFixed(2)}))) * step(${row[2].toFixed(2)}, vIn.x) * step(vIn.x, ${row[3].toFixed(2)});
+  float glass = smoothstep(${nose[0].toFixed(2)} - w, ${nose[0].toFixed(2)} + w, vIn.x) * smoothstep(${(nose[1] - row[1] * 1.2).toFixed(2)}, ${(nose[1] - row[1]).toFixed(2)}, vIn.y) * (1.0 - smoothstep(${(nose[1] + row[1] * 1.6).toFixed(2)}, ${(nose[1] + row[1] * 1.9).toFixed(2)}, vIn.y));
+  c = mix(c, dark, max(pane, glass)); lit1 = pane;
+}
+diffuseColor.rgb = c;`,
+    emissivemap_fragment: "totalEmissiveRadiance += vec3(1.0, 0.78, 0.48) * lit1 * uNight * 0.9;",
+  }), first = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    first.call(m, s, r);
+    s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nmvPosition.xyz = pulled(mvPosition.xyz); gl_Position = projectionMatrix * mvPosition;").replace("#include <fog_vertex>", "#ifdef USE_FOG\nvFogDepth = hazed((modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz);\n#endif");
+  };
+  return m;
+};
+/** Red on the left, green on the right, white behind, a red beat on top, and the two landing lights that shine ahead. `who`: kind, wheels out, lights on, its own beat. */
+export const LAMPS = 6;
+export const lamps = (all: readonly Kind[]): THREE.ShaderMaterial => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: uni.uNight, uT: uni.uT },
+  vertexShader: `uniform float uT; uniform float uNight; attribute float lamp; attribute vec4 who; varying vec2 p; varying vec3 glow; ${pulled}
+const vec3 AT[${all.length * LAMPS}] = vec3[](${all.flatMap((k) => k.lamps.map((l) => vec(...l))).join(", ")});
+void main() {
+  p = position.xy * 2.0; int k = int(lamp + 0.5); vec4 at = modelMatrix * instanceMatrix * vec4(AT[int(who.x + 0.5) * ${LAMPS} + k], 1.0); vec3 eye = cameraPosition - at.xyz; float far = length(eye), beat = fract(uT * 0.85 + who.w), wide = 0.5, much = 0.0;
+  vec3 ahead = normalize((instanceMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz); float face = dot(ahead, eye / max(far, 0.1));
+  if (k < 2) { float flash = step(beat, 0.045); glow = mix(k == 0 ? vec3(1.0, 0.06, 0.03) : vec3(0.05, 1.0, 0.28), vec3(1.0), flash); much = (0.5 + 1.6 * flash) * step(-0.35, face) * mix(0.12, 1.0, uNight) + flash * 0.35; wide = 0.7 + flash; }
+  else if (k == 2) { glow = vec3(1.0, 0.96, 0.9); much = 0.6 * step(face, 0.3) * mix(0.05, 1.0, uNight); }
+  else if (k == 3) { glow = vec3(1.0, 0.05, 0.02); much = 1.7 * smoothstep(0.86, 0.90, beat) * (1.0 - smoothstep(0.94, 0.99, beat)) * mix(0.3, 1.0, uNight); wide = 1.1; }
+  else { glow = vec3(1.0, 0.97, 0.88); much = who.y * (pow(max(face, 0.0), 14.0) + 0.45 * smoothstep(0.1, 0.8, face)) * mix(1.3, 2.4, uNight); wide = 1.3 + 1.5 * uNight; }
+  much *= who.z * exp(-far / 45000.0); vec4 v = viewMatrix * at; float size = wide + far * mix(0.003, 0.0075, uNight) * min(1.0, 0.45 + 0.4 * much); v.xyz = pulled(v.xyz) * (0.98 - 0.4 / far); v.xy += position.xy * size * min(1.0, ${REACH.toFixed(1)} / far); glow *= much;
+  gl_Position = much < 0.004 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * v;
+}`,
+  fragmentShader: "varying vec2 p; varying vec3 glow; void main() { float r = max(0.0, 1.0 - length(p)); gl_FragColor = vec4(glow * (r * r * 0.5 + pow(r, 5.0) * 1.6), 1.0); }",
+});
+/** The white line behind a plane that flies high enough for its breath to freeze: `tip` is its place and the length of the line, `back` the way it came. */
+export const trail = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uNight: uni.uNight },
+  vertexShader: `attribute vec4 tip; attribute vec3 back; varying vec2 q; varying float seed; varying float thin; ${pulled}
+void main() {
+  float s = position.x, wide = mix(26.0, 210.0, sqrt(s)); q = vec2(s, position.y * 2.0); seed = tip.w; vec3 at = tip.xyz + back * (30.0 + s * tip.w), to = cameraPosition - at, side = normalize(cross(back, to));
+  thin = smoothstep(0.02, 0.16, -to.y / length(to)); gl_Position = projectionMatrix * vec4(pulled((viewMatrix * vec4(at + side * position.y * wide, 1.0)).xyz), 1.0);
+}`,
+  fragmentShader: `uniform float uNight; varying vec2 q; varying float seed; varying float thin;
+float h(float n) { return fract(sin(n * 12.9898) * 43758.5453); } float n1(float x) { float i = floor(x), f = x - i; f = f * f * (3.0 - 2.0 * f); return mix(h(i), h(i + 1.0), f); }
+void main() { float s = q.x * seed / 90.0, puff = 0.6 + 0.4 * n1(s) * n1(s * 2.7 + 9.0) * 2.0, twin = mix(smoothstep(0.55, 0.15, abs(abs(q.y) - 0.42)), 1.0 - smoothstep(0.1, 1.0, abs(q.y)), smoothstep(0.0, 0.12, q.x)), a = twin * puff * pow(1.0 - q.x, 0.8) * thin; gl_FragColor = vec4(vec3(mix(0.97, 0.16, uNight)), a * mix(0.75, 0.22, uNight));
+#include <colorspace_fragment>
+}`,
+});
+/** The soft dark under a plane that stands or rolls. */
+export const under = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, uniforms: { uNight: uni.uNight },
+  vertexShader: "varying vec2 p; void main() { p = position.xz * 2.0; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }",
+  fragmentShader: "uniform float uNight; varying vec2 p; void main() { float hull = (1.0 - smoothstep(0.03, 0.17, abs(p.y))) * (1.0 - smoothstep(0.82, 1.0, abs(p.x))), wing = (1.0 - smoothstep(0.04, 0.26, abs(p.x - 0.05 + abs(p.y) * 0.42))) * (1.0 - smoothstep(0.8, 1.0, abs(p.y))), rear = (1.0 - smoothstep(0.02, 0.14, abs(p.x + 0.88))) * (1.0 - smoothstep(0.2, 0.4, abs(p.y))); gl_FragColor = vec4(0.02, 0.03, 0.04, max(hull, max(wing, rear)) * mix(0.42, 0.2, uNight)); }",
+});

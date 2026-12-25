@@ -1,11 +1,11 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { type Body, rig } from "../../people/pose.ts";
 
-export const AIMED = { eye: [0, 0.075, 0.085], grip: [0, -0.115, 0.5] } as const;
+export const AIMED = { eye: [0, 0.075, 0.085], grip: [0, -0.115, 0.46] } as const;
 type Triple = readonly [number, number, number];
 interface Held { spot: Triple; fingers: Triple; palm: Triple; elbow: Triple; curl: Record<string, Triple>; thumb: Triple }
-const RIGHT: Held = { spot: [-0.003, -0.012, -0.012], fingers: [0.12, -0.3, 1], palm: [1, 0.05, 0.12], elbow: [-0.75, -0.65, -0.2], curl: { index: [12, 34, 26], middle: [58, 82, 46], ring: [62, 84, 46], pinky: [66, 84, 46] }, thumb: [16, 18, 10] };
-const LEFT: Held = { spot: [0.013, -0.022, 0.012], fingers: [-0.32, -0.42, 0.9], palm: [-0.9, 0.1, -0.35], elbow: [0.8, -0.6, -0.1], curl: { index: [52, 70, 38], middle: [54, 72, 40], ring: [56, 72, 40], pinky: [58, 72, 40] }, thumb: [8, 12, 6] };
+const RIGHT: Held = { spot: [-0.002, 0.002, -0.002], fingers: [0.0, 0.04, 1], palm: [1, 0, 0.05], elbow: [-0.3, -1, -0.1], curl: { index: [12, 42, 18], middle: [58, 70, 50], ring: [60, 72, 50], pinky: [62, 72, 50] }, thumb: [16, 18, 10] };
+const LEFT: Held = { spot: [0.03, -0.018, 0.014], fingers: [-0.14, -0.2, 0.95], palm: [-1, 0.04, -0.05], elbow: [0.3, -1, -0.1], curl: { index: [46, 58, 34], middle: [46, 58, 36], ring: [48, 60, 36], pinky: [50, 60, 36] }, thumb: [6, 8, 4] };
 const RAD = Math.PI / 180, v = (t: Triple) => new Vector3(...t), still = new Quaternion();
 export const armed = (body: Body) => {
   const { of, rest, arm, start, grip } = rig(body), size = (arm("l")[0] + arm("l")[1]) / 0.56, eye = rest("head").clone().add(v(AIMED.eye).multiplyScalar(size)), held = eye.clone().add(v(AIMED.grip).multiplyScalar(size)), now = start();
