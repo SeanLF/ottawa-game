@@ -20,7 +20,7 @@ const BEHIND = [[-57, -19.5, -9.5, 8.5, 21.4, 5], [-57, -41.5, 8.5, 43.8, 11.1, 
 const box = (u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
 /** A portico on n: rows of columns on a stone foot, a beam that carries on the cornice of the house, and on top a balustrade or a gable. mid is its middle on the wall. */
 const portico = (d, { mid, n, wide, deep, columns, gable }, detail) => {
-  const way = [-n[1], n[0]], at = (u, e, z) => [mid[0] + way[0] * u + n[0] * e, mid[1] + way[1] * u + n[1] * e, ...(z === undefined ? [] : [z])], h = wide / 2, r = 0.5, ring = [at(-h, -0.2), at(-h, deep), at(h, deep), at(h, -0.2)].reverse(), seen = (k) => sidesOf(ring)[k].n[0] * n[0] + sidesOf(ring)[k].n[1] * n[1] > -0.5;
+  const way = [-n[1], n[0]], at = (u, e, z) => [mid[0] + way[0] * u + n[0] * e, mid[1] + way[1] * u + n[1] * e, ...(z === undefined ? [] : [z])], h = wide / 2, r = 0.5, ring = [at(-h, -0.2), at(-h, deep), at(h, deep), at(h, -0.2)], seen = (k) => sidesOf(ring)[k].n[0] * n[0] + sidesOf(ring)[k].n[1] * n[1] > -0.5;
   sidesOf(ring).forEach((w, k) => { if (!seen(k)) return; d.plate(w, 0, w.long, -4, STYLE.plinth, 0, "masonry:0", BASE); d.plate(w, 0, w.long, STYLE.order, STYLE.attic, 0, "masonry:3", STONE); });
   d.lid(ring, STYLE.plinth, "masonry:0", BASE); d.face(ring.map((p) => [...p, STYLE.order]), [0, 0, -1], "masonry:3", STONE); d.lid(ring, STYLE.attic, "metal", COPPER);
   cornices(d, ring, { ...STYLE, plinth: STYLE.plinth, top: -50 }, detail, seen);

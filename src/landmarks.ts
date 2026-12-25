@@ -20,7 +20,7 @@ import { world } from "./world";
 
 type Level = "close" | "near" | "mid" | "far";
 type City = "today" | "solarpunk";
-export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; /** Has a lighter form between near and far. */ mid?: boolean; clear?: number; cities?: City[]; /** Shops have their boards and awnings on its walls. */ shops?: boolean; flock?: string; fire?: [number, number]; clears?: [number, number, number][]; /** Where it keeps people out, when the map has no house there. */ walls?: Outline[]; /** Who made it, for the credit line. */ by?: string }
+export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; /** Has a lighter form between near and far. */ mid?: boolean; clear?: number; cities?: City[]; /** Shops have their boards and awnings on its walls. */ shops?: boolean; flock?: string; fire?: [number, number]; clears?: [number, number, number][]; /** Where it keeps people out, when the map has no house there. */ walls?: Outline[]; /** Trees of the map that neither the laser scan nor a photo shows any more. */ felled?: [number, number][]; /** Who made it, for the credit line. */ by?: string }
 interface Placed extends Mark { made: Partial<Record<Level, THREE.Object3D>>; asked: Set<Level>; /** Half of the far model's corners lie below this height over its foot. */ body: number }
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 const MOST = 90_000;
@@ -133,8 +133,8 @@ export const landmarks = async (scene: THREE.Scene) => {
     mark.asked.add("far"); load(mark, "far").catch((e) => { console.warn("no model", mark.file, String(e)); }); }
   keepOut(list.flatMap((m) => m.walls ?? []));
   works.push(...list.flatMap((m) => (m.by ? [{ name: m.name, by: m.by, x: m.mx, y: m.my, r: m.r }] : [])));
-  const rings = list.flatMap((m) => m.walls ?? []), within = (x: number, y: number) => rings.some((r) => inRing(r, x, y)), bare = list.filter((m) => m.clear), thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
-    const free = sort.map((_, k) => Number(!within(trees[k * 6], trees[k * 6 + 1]) && bare.every((m) => Math.hypot(m.x - trees[k * 6], m.y - trees[k * 6 + 1]) > (m.clear ?? 0))));
+  const rings = list.flatMap((m) => m.walls ?? []), felled = list.flatMap((m) => m.felled ?? []), within = (x: number, y: number) => rings.some((r) => inRing(r, x, y)), bare = list.filter((m) => m.clear), thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
+    const free = sort.map((_, k) => Number(!within(trees[k * 6], trees[k * 6 + 1]) && !felled.some(([x, y]) => Math.hypot(x - trees[k * 6], y - trees[k * 6 + 1]) < 1) && bare.every((m) => Math.hypot(m.x - trees[k * 6], m.y - trees[k * 6 + 1]) > (m.clear ?? 0))));
     return free.every(Boolean) ? [trees, sort] : [trees.filter((_, k) => free[Math.floor(k / 6)]), sort.filter((_, k) => free[k])];
   };
   const holds = (x: number, y: number) => within(x, y) || list.some((m) => (m.clear && Math.hypot(m.x - x, m.y - y) < m.clear) || m.clears?.some(([a, b, r]) => Math.hypot(a - x, b - y) < r));

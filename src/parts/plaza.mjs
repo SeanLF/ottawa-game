@@ -21,14 +21,14 @@ export const plaza = (s, x, y, detail) => {
   const plant = (p, seed, most) => {
     let q = seed; const r = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }, box = [0, 1].map((k) => [Math.min(...p.map((c) => c[k])), Math.max(...p.map((c) => c[k]))]), n = unit(cross(minus(p[1], p[0]), minus(p[2], p[0]))), z = (u, v) => p[0][2] - ((u - p[0][0]) * n[0] + (v - p[0][1]) * n[1]) / n[2];
     const inside = (u, v) => { let on = false; p.forEach(([ax, ay], k) => { const [bx, by] = p[(k + 1) % p.length]; if (ay > v !== by > v && u < ((bx - ax) * (v - ay)) / (by - ay) + ax) on = !on; }); return on; };
-    for (let k = 0, left = most; k < most * 12 && left > 0; k += 1) { const u = box[0][0] + r() * (box[0][1] - box[0][0]), v = box[1][0] + r() * (box[1][1] - box[1][0]), size = 0.45 + r() * 0.65, t = r(); if (![[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => inside(u + a * size, v + b * size))) continue; left -= 1; const f = z(u, v); d.turned([u, v], [[size * 0.8, f - 0.3], [size, f + size * 0.35], [size * 0.62, f + size * 0.8], [0.01, f + size * 0.95]], 7, "grass", t < 0.6 ? GREEN.map((c) => c * (0.7 + t)) : t < 0.85 ? [0.16, 0.20, 0.05] : [0.26, 0.17, 0.05]); }
+    for (let k = 0, left = most; k < most * 14 && left > 0; k += 1) { const u = box[0][0] + r() * (box[0][1] - box[0][0]), v = box[1][0] + r() * (box[1][1] - box[1][0]), size = 0.4 + r() * 0.5, t = r(); if (![[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => inside(u + a * size, v + b * size))) continue; left -= 1; const f = z(u, v); d.turned([u, v], [[size * 0.8, f - 0.3], [size, f + size * 0.35], [size * 0.62, f + size * 0.8], [0.01, f + size * 0.95]], 7, "grass", t < 0.7 ? [0.035 + t * 0.03, 0.075 + t * 0.05, 0.022] : t < 0.88 ? [0.075, 0.12, 0.035] : [0.10, 0.035, 0.04]); }
   };
   const slope = (p, steps, seed) => {
     sheet1(p, up, "grass", GREEN);
     if (!detail) return;
     const [a, b] = p, rest = p.slice(2), far = Math.max(...rest.map((q) => Math.abs((b[0] - a[0]) * (a[1] - q[1]) - (a[0] - q[0]) * (b[1] - a[1])) / Math.hypot(b[0] - a[0], b[1] - a[1])));
     for (let k = 0; k < steps; k += 1) { const t = (0.05 + k * 0.85) / far, [q, r] = [mix(a, p.at(-1), t), mix(b, p[2], t)]; s.bar([q[0], q[1], q[2] + 0.12], [r[0], r[1], r[2] + 0.12], 0.62, "masonry:3", up, 0.34, GRANITE.map((v) => v * 1.5)); }
-    plant(p, seed, 34);
+    plant(p, seed, 60);
   };
   /** The stone or glass sides of a slope, from its edge down into the ground. */
   const side = (a, b, look, tone) => { const n = unit([b[1] - a[1], a[0] - b[0], 0]); d.face([[a[0], a[1], -2], [b[0], b[1], -2], b, a], n, look, tone, [[0, -2, long(a, b), 1], [long(a, b), -2, long(a, b), 1], [long(a, b), b[2], long(a, b), 1], [0, a[2], long(a, b), 1]]); };
