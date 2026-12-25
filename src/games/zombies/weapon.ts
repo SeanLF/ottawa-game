@@ -7,7 +7,7 @@ import type { Hold } from "../../player/hold";
 import { about } from "../../rides/board";
 
 export interface Look { aim: number; kick: number; load: number; step: number; go: number }
-const HIP = new THREE.Vector3(0.095, -0.185, -0.4), SIGHT = new THREE.Vector3(0, -0.0935, -0.44), MUZZLE = new THREE.Vector3(0, 0.05, 0.185), FLASH = 0.045;
+const HIP = new THREE.Vector3(0.095, -0.185, -0.4), SIGHT = new THREE.Vector3(0, -0.0935, -0.64), MUZZLE = new THREE.Vector3(0, 0.05, 0.185), FLASH = 0.045;
 export const weapon = async (scene: THREE.Scene) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), load = async (file: string) => { const { scene: root } = await loader.loadAsync(`/models/folk/${file}.glb`); root.updateMatrixWorld(true); let found: THREE.Mesh | null = null; root.traverse((o) => { if (o instanceof THREE.Mesh) found = o; }); const mesh = found as THREE.Mesh | null; if (!mesh) throw new Error(`nothing in ${file}`); return (mesh.geometry as THREE.BufferGeometry).clone().applyMatrix4(mesh.matrixWorld); };
   const floor = { value: 0 }, { bones, id } = await about(), known = await fetch("/models/folk/armed-1.json").then((r) => { if (!r.ok) throw new Error(`armed-1.json ${r.status}`); return r.json() as Promise<{ frames: number; mounts: number[] }>; });
