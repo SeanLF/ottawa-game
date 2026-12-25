@@ -71,11 +71,13 @@ const known = lasting.gone.flatMap(({ use, plot: [ax, ay, bx, by, deep] }): Plot
 export const knownIn = (i: number, j: number, kept: Ground["kept"]): Plot[] => known.filter((p) => { const spots = corners(p), [x, y] = spots[8]; return Math.floor(x / CELL) === i && Math.floor(y / CELL) === j && !spots.some(([u, v]) => kept(u, v)); });
 /** Does one of them stand on this ground? */
 export const taken = (p: Plot): boolean => known.some((q) => corners(p).some(([x, y]) => on(q, x, y, ROOM)) || corners(q).some(([x, y]) => on(p, x, y, ROOM)));
+/** Is this a lot that somebody built on? */
+export const housed = ({ a, seed, use }: Lot): boolean => use === "shop" || roll(seed, 9) <= builtAt(...a);
 /** What stands on a lot: a shop from side to side, or a house in its yard with a shed behind it, or nothing. */
 export const settled = (lot: Lot, ground: Ground): Plot[] => {
   const { a, b, seed, use, like } = lot, l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, at = (u: number, v: number): Spot => [a[0] + ux * u - uy * v, a[1] + uy * u + ux * v];
   if (use === "shop") { const deep = lots.deep.find((d) => clear({ ...lot, deep: d }, ground)); return deep ? [{ a, b, deep, use, seed, like }] : []; }
-  if (roll(seed, 9) > builtAt(...a)) return [];
+  if (!housed(lot)) return [];
   const wide = Math.min(l - 3, 6 + 2.6 * roll(seed, 10)), deep = 6.6 + 3 * roll(seed, 11), set = 1.8 + 3.6 * roll(seed, 12), mid = (l - wide) / 2 + (roll(seed, 13) - 0.5) * (l - wide - 2.4);
   const house = SLIDES.map((s) => Math.max(0.8, Math.min(l - wide - 0.8, mid + s))).map((u): Plot => ({ a: at(u, set), b: at(u + wide, set), deep, use, seed, like })).find((p) => clear(p, ground));
   if (!house) return [];

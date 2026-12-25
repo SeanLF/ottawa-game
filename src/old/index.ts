@@ -7,11 +7,13 @@ import { beside } from "../roads";
 import bridges from "./bridges.json";
 import look from "./look.json";
 import { isBare } from "./limits";
+import { lit } from "./lamps";
+import { laidOut } from "./lots";
 import { lumber } from "./lumber";
 import { past } from "./shader";
 import { gasLamp, pins, pole } from "./shapes";
 import { netOf } from "./net";
-import { keyAt, lampsAmong, lines, paced, type Pair, pairsOf, sag, type Spot } from "./street";
+import { keyAt, lines, paced, type Pair, pairsOf, sag, type Spot } from "./street";
 import tram from "./tram.json";
 
 interface Kind { name: string }
@@ -42,7 +44,7 @@ const poolOn = (height: (x: number, y: number) => number | null, x: number, y: n
 /** What stands on the streets of the old city: gas lamps, the rails of the trams, and the poles and wires of the electric ones. It is made block by block when he is there, and taken away when he leaves. */
 export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, height: (x: number, y: number) => number | null, { kinds, rows }: { kinds: readonly Kind[]; rows: Record<string, readonly Row[]> }, ways: readonly (readonly number[])[]) => {
   const group = new THREE.Group(), lampKinds = new Set(kinds.flatMap(({ name }, k) => (look.lamps.from.includes(name) ? [k] : []))), built = new Map<string, Built>(), stood = new WeakSet<Block>();
-  const { near } = netOf(ways), pairs = lines.flatMap(({ by, line }) => (by === "electric" ? [pairsOf(line, near)] : [])), tracks = lines.flatMap(({ line }) => [-1, 1].flatMap((side) => [-GAUGE, GAUGE].map((off) => { const flat = beside(line.flat(), side * tram.apart + off); return Array.from({ length: flat.length / 2 }, (_, k): Spot => [flat[k * 2], flat[k * 2 + 1]]); })));
+  const net = netOf(ways), { near } = net, lots = laidOut(net), pairs = lines.flatMap(({ by, line }) => (by === "electric" ? [pairsOf(line, near)] : [])), tracks = lines.flatMap(({ line }) => [-1, 1].flatMap((side) => [-GAUGE, GAUGE].map((off) => { const flat = beside(line.flat(), side * tram.apart + off); return Array.from({ length: flat.length / 2 }, (_, k): Spot => [flat[k * 2], flat[k * 2 + 1]]); })));
   const many = (g: THREE.BufferGeometry, most: number, name: string) => { const m = new THREE.InstancedMesh(g, iron, most); Object.assign(m, { name, count: 0, frustumCulled: false, castShadow: true, receiveShadow: true }); group.add(m); return m; };
   const lamps = many(gasLamp(), MOST.lamps, "gas lamps"), tall = many(pole(true), MOST.poles, "wire poles"), short = many(pole(false), MOST.poles, "span poles"), glow = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), pool, MOST.lamps), hue = new THREE.Color(look.lamps.colour);
   glow.geometry.setAttribute("tone", new THREE.InstancedBufferAttribute(Float32Array.from({ length: MOST.lamps * 4 }, (_, k) => [hue.r, hue.g, hue.b, look.lamps.power][k % 4]), 4));
@@ -93,7 +95,7 @@ export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, heig
   const raise = (key: string, block: Block): Built | null => {
     const laid = strung(key);
     if (!laid) return null;
-    const posts = (rows[key] ?? []).flatMap(([kind, x, y]): Spot[] => (lampKinds.has(kind) && !isBare(x, y) && !unbuilt(x, y) ? [[x, y]] : [])), spots = [...lampsAmong(posts, look.lamps.apart), ...(bridges.lamps.at as Spot[]).filter(([x, y]) => keyAt(x, y) === key)].filter(([x, y]) => laid.tall.concat(laid.short).every(({ elements: e }) => Math.hypot(e[12] - x, e[14] + y) > 5)), below: THREE.Object3D[] = [], rails = railed(key);
+    const posts = (rows[key] ?? []).flatMap(([kind, x, y]): Spot[] => (lampKinds.has(kind) && !isBare(x, y) && !unbuilt(x, y) ? [[x, y]] : [])), spots = [...lit(posts, near, lots(block.i, block.j)), ...(bridges.lamps.at as Spot[]).filter(([x, y]) => keyAt(x, y) === key)].filter(([x, y]) => laid.tall.concat(laid.short).every(({ elements: e }) => Math.hypot(e[12] - x, e[14] + y) > 5)), below: THREE.Object3D[] = [], rails = railed(key);
     if (rails) below.push(rails);
     if (laid.wires.length) below.push(Object.assign(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(laid.wires, 3)), wire), { name: "wires", renderOrder: 11 }));
     if (!stood.has(block)) {
