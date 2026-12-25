@@ -4,6 +4,7 @@ import { me as self, uni } from "../core";
 import { tremble } from "../crawler.ts";
 import type { Drawer } from "../player/cycle";
 import { type Act as Clip, dark, dress, figure } from "../player/figure";
+import { helmet } from "../player/helmet";
 import type { Wheels } from "../player/move.ts";
 import { loop } from "./belt.ts";
 import { dust } from "./dust";
@@ -12,10 +13,10 @@ import { soft, tinted } from "./parts";
 import { trail } from "./trail";
 
 type Act = "stand" | "curve" | "up";
-interface About { id: string; poses: string; bones: number; frames: number; acts: Record<Act, Clip> }
-interface Paint { body: number; line: number; side: number; seat: number }
+interface About { id: string; poses: string; bones: number; frames: number; acts: Record<Act, Clip>; head: number }
+interface Paint { body: number; line: number; side: number; seat: number; helmet: number }
 type Ring = readonly [x: number, low: number, high: number, half: number, square?: number];
-const TODAY: Paint = { body: 0x7d2a24, line: 0xe6dcc4, side: 0x2b2f31, seat: 0x1d1f20 }, DREAM: Paint = { body: 0x6f8d6b, line: 0xc89a5e, side: 0xb98a56, seat: 0x7a5236 };
+const TODAY: Paint = { body: 0x7d2a24, line: 0xe6dcc4, side: 0x2b2f31, seat: 0x1d1f20, helmet: 0xe6dcc4 }, DREAM: Paint = { body: 0x6f8d6b, line: 0xc89a5e, side: 0xb98a56, seat: 0x7a5236, helmet: 0xd9c9a3 };
 const RUBBER = 0x17191a, STEEL = 0x6d757a, BLACK = 0x202325, STANCE = 0.47, PIVOT = 1.12, LUGS = 46, BELT = loop([[-1.16, 0.2, 0.17], [0.32, 0.33, 0.1], [0.12, 0.1, 0.075], [-0.92, 0.1, 0.075]]), WIDE = 0.38, FADE = 0.25, STEER = 0.5;
 /** A smooth body through rings along x: each has its lowest and highest point, its half width and how square it is. */
 const hull = (rings: readonly Ring[], tone: number): THREE.BufferGeometry => {
@@ -63,8 +64,9 @@ const band = (): THREE.BufferGeometry => {
   return tinted(g, RUBBER);
 };
 export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
-  const { id, poses, bones, frames, acts }: About = await fetch("/models/folk/me-snowmobile.json").then((r) => { if (!r.ok) throw new Error(`me-snowmobile.json ${r.status}`); return r.json(); });
-  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses), all = new THREE.Group(), body = new THREE.Group(), more = { uFloor: floor }, lit = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide }), false, more, false), cast = dress(dark(), true, more, false);
+  const { id, poses, bones, frames, acts, head }: About = await fetch("/models/folk/me-snowmobile.json").then((r) => { if (!r.ok) throw new Error(`me-snowmobile.json ${r.status}`); return r.json(); });
+  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses, true), all = new THREE.Group(), body = new THREE.Group(), more = { uFloor: floor }, lit = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide }), false, more, false), cast = dress(dark(), true, more, false);
+  const cap = await helmet(me, head, "bowl", [TODAY.helmet, DREAM.helmet], [lit, cast]);
   const pair = (g: THREE.BufferGeometry): THREE.Group => { const both = new THREE.Group(); for (const m of [lit, cast]) { const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.frustumCulled = false; both.add(mesh); } return both; };
   const kinds = [[TODAY, false], [DREAM, true]].map(([paint, electric]) => { const hold = new THREE.Group(), p = paint as Paint, runners = [-1, 1].map((s) => { const one = pair(runner(p)); one.position.set(PIVOT, 0.012, s * STANCE); return one; }); hold.add(pair(chassis(p, Boolean(electric))), ...runners); return { hold, runners }; });
   const steer = pair(bar()), lugs = new THREE.InstancedMesh(new THREE.BoxGeometry(0.02, 0.034, WIDE * 0.98), new THREE.MeshStandardMaterial({ color: RUBBER, roughness: 0.9 }), LUGS), lamp = new THREE.MeshBasicMaterial({ color: 0xfff1cf }), rear = new THREE.MeshBasicMaterial({ color: 0xb02318 }), glass = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.34, 20, 1, true, Math.PI * 0.18, Math.PI * 0.64), new THREE.MeshStandardMaterial({ color: 0x1b2226, roughness: 0.12, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
@@ -100,6 +102,7 @@ export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
     mix = Math.max(0, mix - dt / FADE);
     const spot = (a: Act) => (a === "stand" ? t * acts.stand[2] % acts.stand[1] : 1 - bent), k = mix * mix * (3 - 2 * mix), { tip, lift } = nodded(row.knock, p.nod), [rx, ry, rz] = dream ? [0, 0, 0] : tremble(t, load);
     me.play(acts[now], spot(now), acts[old], spot(old), k);
+    cap.sit(dream ? 1 : 0);
     rear.color.setHex(p.stop > 0.4 ? 0xff3a22 : 0x7a1c14);
     floor.value = p.z;
     all.position.set(p.x, p.z + lift + (speed > 1 ? Math.sin(t * 17) * 0.006 * Math.min(1, speed / 12) : 0), -p.y);

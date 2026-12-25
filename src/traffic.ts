@@ -78,8 +78,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const long = (line: number[]) => { let l = 0; for (let k = 2; k < line.length; k += 2) l += Math.hypot(line[k] - line[k - 2], line[k + 1] - line[k - 1]); return l; };
   const shorten = (p: Path, least: number) => { const goal = Math.max(least, p.far[p.far.length - 1] - TAPER); if (goal >= p.far[p.far.length - 1] - 0.1) return; const at = spot(p, goal); p.at.length = at.k * 2; p.up.length = p.pace.length = p.far.length = at.k; push(p, at.x, at.y, at.up ? 1 : 0, at.pace); };
   const stops = (who: Ride): boolean => { const g = nextGate(who); return g !== undefined && g.a - who.s - who.front < 5; };
-  const back = new Map<string, number>(), load = new Map<number, number>(), queued = new Map<string, number>(), crammed = (way: number, forth: boolean): number => (load.get(way * 2 + Number(forth)) ?? 0) / Math.max(20, ways[way].long * ways[way].lanes[forth ? 0 : 1]);
-  const count = (key: number, n: number, long: number): void => { load.set(key, (load.get(key) ?? 0) + long); queued.set(`${key} ${n}`, (queued.get(`${key} ${n}`) ?? 0) + long); };
+  const back = new Map<string, number>(), load = new Map<number, number>(), queued = new Map<number, number>(), crammed = (way: number, forth: boolean): number => (load.get(way * 2 + Number(forth)) ?? 0) / Math.max(20, ways[way].long * ways[way].lanes[forth ? 0 : 1]);
+  const count = (key: number, n: number, long: number): void => { load.set(key, (load.get(key) ?? 0) + long); queued.set(key * 16 + n, (queued.get(key * 16 + n) ?? 0) + long); };
   const painted = new Map((net.turns ?? []).map(([way, end, arrows]) => [way * 2 + end, arrows])), plans = new Map<number, Turn[][]>();
   const planOf = (way: number, forth: boolean): Turn[][] => {
     const key = way * 2 + Number(forth), had = plans.get(key), { at, ends, lanes } = ways[way], n = at.length, node = ends[forth ? 1 : 0], hx = forth ? at[n - 2] - at[n - 4] : at[0] - at[2], hy = forth ? at[n - 1] - at[n - 3] : at[1] - at[3], lh = Math.hypot(hx, hy) || 1;
@@ -112,7 +112,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     const name = () => `${r.way} ${r.forth} ${bike ? "b" : r.lane}`, was = name();
     r.way = to;
     r.forth = forth;
-    r.lane = r.crew ? berth(ways[to].lanes[forth ? 0 : 1], r.file) : bike ? 0 : exit(r.lane, plan, on, Math.max(1, ways[to].lanes[forth ? 0 : 1]), (n) => (queued.get(`${to * 2 + Number(forth)} ${n}`) ?? 0) + chance());
+    r.lane = r.crew ? berth(ways[to].lanes[forth ? 0 : 1], r.file) : bike ? 0 : exit(r.lane, plan, on, Math.max(1, ways[to].lanes[forth ? 0 : 1]), (n) => (queued.get((to * 2 + Number(forth)) * 16 + n) ?? 0) + chance());
     let line = track(ways[to], forth, r.lane, bike);
     if (!net.trim[node] && Math.hypot(line[0] - r.path.at[n * 2 - 2], line[1] - r.path.at[n * 2 - 1]) > 0.6) { shorten(r.path, r.s + r.front + 2); line = trimmed(line, TAPER, 0); }
     join(r.path, line, ways[to], rules[r.fleet]);

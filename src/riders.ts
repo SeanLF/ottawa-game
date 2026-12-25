@@ -12,7 +12,8 @@ export interface Rider { child?: Child; glance?: number; who: number; own: numbe
 export interface Cyclist { x: number; y: number; kind: number; v: number; paint: THREE.Color; draw: number; look: number; move: Motion; rider: Rider | null; yard: Yard | null }
 type Style = keyof typeof table.bare;
 const RAISED = 0.6, NEAR = 32;
-const chosen = (of: Record<string, number>, toss: number): string => { const all = Object.entries(of); let left = toss * all.reduce((a, [, n]) => a + n, 0); for (const [k, n] of all) { left -= n; if (left <= 0) return k; } return all[0][0]; };
+/** One of these by its weight, for a toss between 0 and 1. */
+export const chosen = (of: Record<string, number>, toss: number): string => { const all = Object.entries(of); let left = toss * all.reduce((a, [, n]) => a + n, 0); for (const [k, n] of all) { left -= n; if (left <= 0) return k; } return all[0][0]; };
 export const riders = async (scene: THREE.Scene) => {
   const { all, list, grown, seats, perched, begin, set } = await company(scene), small = table.child.people.map((id) => all.findIndex((k) => k.id === id)), rows = list.map(({ frames }) => Object.fromEntries(Object.entries(seats.rows).map(([fit, { ride, stop }]) => [fit, { ride: [ride[0] + frames, ride[1]], stop: [stop[0] + frames, stop[1]] } satisfies Rows])));
   const tilt = new THREE.Matrix4(), cap = new THREE.Matrix4(), at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), across = new THREE.Vector3(1, 0, 0), up = new THREE.Vector3(0, 1, 0), bent = new THREE.Quaternion(), tone = new THREE.Vector4(), seated = new THREE.Matrix4(), bowl = (yard: Yard) => yard.list.findIndex((v) => v.id === "helmet-bowl");
