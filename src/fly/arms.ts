@@ -7,11 +7,11 @@ import type { Flyer } from "./flight.ts";
 import { type Held, type Limbs, limbs, spring } from "./limbs.ts";
 import { CROUCH, leans, OFF, shares, type Stance, STANCES } from "./stage.ts";
 
-const ONLY: Act = [0, 1, 0, 0], MIDDLE = 0.95, SWAY = 0.06, DRAGS = 0.17, PUSHES = 0.0045, MOST = 0.6, BENDS = 0.03, SIDES = [["l", 1], ["r", -1]] as const, SPINE = ["spine_01", "spine_02", "spine_03", "spine_04", "spine_05"];
+const ONLY: Act = [0, 1, 0, 0], MIDDLE = 0.95, SWAY = 0.06, DRAGS = 0.17, PUSHES = 0.0045, MOST = 0.6, BENDS = 0.03, /** How far his knees bend while he falls flat. */ BOWS = 1.05, SIDES = [["l", 1], ["r", -1]] as const, SPINE = ["spine_01", "spine_02", "spine_03", "spine_04", "spine_05"];
 /** Nothing but himself. The stances are mixed by speed, climb, brake and stage; the legs and the loose arm hang behind on springs. */
 export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
   const about: Limbs & { hands: [number, number, number][]; stances: Record<Stance, Held> } = await fetch("/models/folk/me-stances-1.json").then((r) => { if (!r.ok) throw new Error(`me-stances-1.json ${r.status}`); return r.json(); });
-  const held = limbs(about), floor = { value: 0 }, me = await figure(MINE.body, about.bones.length, 1, floor, held.cells), all = new THREE.Group(), body = new THREE.Group(), share = shares({ ahead: 0, rise: 0, slows: 0, over: 9, falls: false, stage: null, clock: 0 });
+  const held = limbs(about), floor = { value: 0 }, me = await figure(MINE.body, about.bones.length, 1, floor, held.cells, false, true), all = new THREE.Group(), body = new THREE.Group(), share = shares({ ahead: 0, rise: 0, slows: 0, over: 9, falls: false, stage: null, clock: 0 });
   me.feel.uHands.value = about.hands.map((p) => new THREE.Vector3(...p));
   me.whole.rotation.y = Math.PI / 2;
   me.whole.position.y = -MIDDLE;
@@ -23,17 +23,18 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
   const lean = spring(8, 0.78), leg = spring(8.5, 0.42), shin = spring(6.5, 0.4), arm = spring(7, 0.45), turned = new THREE.Vector3(), pushed = new THREE.Vector3(), goal = new THREE.Vector3(), v = new THREE.Vector3(), was = new THREE.Vector3(), before = new THREE.Quaternion(), now = new THREE.Quaternion(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), ahead = new THREE.Vector3(1, 0, 0), across = new THREE.Vector3(0, 0, 1), own = new THREE.Quaternion().setFromAxisAngle(up, -Math.PI / 2);
   const add = (bone: string, x: number, y: number, z: number): void => { held.nudge(bone).set(x, y, z); };
   const [skin, shade] = me.whole.children as [THREE.Mesh, THREE.Mesh], cuts = headless(about.bones), head = about.bones.indexOf("head"), joint = new THREE.Matrix4(), eye = new THREE.Vector3();
-  let clock = 0, slows = 0, fresh = true, beat = 0, hangs = 1;
+  let clock = 0, bows = 0, slows = 0, fresh = true, beat = 0, hangs = 1;
   return (dt, p) => {
     all.visible = p !== null && (!p.within || Boolean(p.sees));
     if (!p) { fresh = true; return; }
-    const { rise = 0, falls = false, stage = null } = p, ease = (rate: number) => (fresh ? 1 : 1 - Math.exp(-rate * dt)), c = Math.cos(p.face), s = Math.sin(p.face);
+    const { rise = 0, falls = false, stage = null, drop = null } = p, sky = drop?.act === "falls" ? 1 - 0.7 * Math.max(0, drop.pitch) : 0, ease = (rate: number) => (fresh ? 1 : 1 - Math.exp(-rate * dt)), c = Math.cos(p.face), s = Math.sin(p.face);
     clock += dt;
+    bows += (sky - bows) * ease(5);
     v.set(c * p.ahead, rise, -s * p.ahead);
     if (fresh) { for (const n of STANCES) share[n] = Number(n === (stage?.act === "crouch" ? "stands" : "hovers")); was.copy(v); slows = 0; pushed.set(0, 0, 0); turned.set(0, 0, 0); for (const one of [lean, leg, shin, arm]) one.still(); }
     if (dt) slows += ((Math.hypot(was.x, was.z) - Math.abs(p.ahead)) / dt - slows) * ease(9);
     floor.value = p.under(p.x, p.y);
-    const over = p.z - floor.value, going = { ahead: p.ahead, rise, slows, over, falls, stage, clock }, want = shares(going), sudden = stage && stage.act !== "off" ? 24 : falls ? 9 : stage ? 13 : 6;
+    const over = p.z - floor.value, going = { ahead: p.ahead, rise, slows, over, falls, stage, clock, drop }, want = shares(going), sudden = drop ? 8 : stage && stage.act !== "off" ? 24 : falls ? 9 : stage ? 13 : 6;
     for (const n of STANCES) share[n] += (want[n] - share[n]) * (fresh && stage ? 0 : ease(sudden));
     const planted = stage?.act === "crouch" || stage?.act === "lands", idle = share.hovers + share.brakes * 0.5, fast = share.reaches + share.spears, t = clock;
     if (planted) lean.still(); else lean.step(goal.set(leans(going), 0, 0), dt);
@@ -57,7 +58,7 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
     for (const [side, sign] of SIDES) {
       const own = side === "r" ? 1 - fast : loose * (1 - 0.35 * share.reaches);
       add(`thigh_${side}`, leg.at.x + Math.sin(t * 1.21 + sign) * SWAY * idle + Math.sin(t * 27 + sign * 2) * shakes, leg.at.y * 0.4, leg.at.z + sign * Math.sin(t * 0.9 + 1) * SWAY * 0.5 * idle);
-      add(`calf_${side}`, flex + (0.5 + 0.5 * Math.sin(t * 1.21 + sign - 0.9)) * SWAY * 1.6 * idle + Math.sin(t * 27 + sign * 2 - 1.2) * shakes * 1.6, 0, (shin.at.z - leg.at.z) * 0.5);
+      add(`calf_${side}`, flex + BOWS * bows + (0.5 + 0.5 * Math.sin(t * 1.21 + sign - 0.9)) * SWAY * 1.6 * idle + Math.sin(t * 27 + sign * 2 - 1.2) * shakes * 1.6, 0, (shin.at.z - leg.at.z) * 0.5);
       add(`foot_${side}`, Math.sin(t * 1.21 + sign - 1.6) * SWAY * idle, 0, 0);
       add(`upperarm_${side}`, (arm.at.x * 0.7 + Math.sin(t * 1.05 + sign * 0.7) * SWAY * idle + Math.sin(t * 31 + sign) * shakes * 0.6) * own, 0, (arm.at.z * 0.7 + sign * (0.03 + Math.sin(t * 0.77) * 0.05) * idle) * own);
       add(`lowerarm_${side}`, -(0.5 + 0.5 * Math.sin(t * 1.05 + sign * 0.7 - 0.8)) * SWAY * 1.5 * idle * own, 0, 0);

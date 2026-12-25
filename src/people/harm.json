@@ -1,0 +1,11 @@
+{
+  "sources": [
+    "Two bodies that meet share the energy of their reduced mass, M m / (M + m), so a lorry does not hit a person thirty times as hard as a car.",
+    "Rosen and Sander, Pedestrian fatality risk as a function of car impact speed, Accident Analysis and Prevention 41 (2009): few die at 30 km/h, many above 60 km/h."
+  ],
+  "chosen": "Every number of `from` is chosen, in kilojoules. A bicycle of 95 kg with its rider at 40 km/h is 0.65: hurt. A car at 60 km/h is 10: half of them die. `luck` is how much more or less it is for one person than for another.",
+  "weighs": 75, "luck": [0.85, 1.15], "old": 1.35,
+  "from": { "falls": 0.15, "hurt": 0.5, "dead": 10 },
+  "deeds": { "stumbles": "bump", "falls": "knocked", "hurt": "ran", "dead": "killed" },
+  "times": { "startles": 1.1, "shakes": 2.6, "lies": [1.2, 3.4], "waits": 40, "helped": 9 }
+}

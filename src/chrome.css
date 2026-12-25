@@ -44,7 +44,9 @@
   --animate-hurt: hurt .9s ease-out;
   --animate-mark: mark .16s ease-out;
   --animate-leaf: leaf 2s linear forwards;
-  @keyframes hurt { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
+  --animate-low: low .9s ease-in-out infinite alternate;
+  @keyframes low { to { opacity: .45; } }
+@keyframes hurt { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
   @keyframes leaf { 25% { fill: var(--lost); translate: 0 0; rotate: 0deg; } 45% { translate: -34px 40px; rotate: 50deg; } 70% { translate: 8px 140px; rotate: 120deg; } 100% { fill: var(--lost); translate: -30px 340px; rotate: 200deg; } }
   @keyframes mark { 0% { opacity: 1; scale: .8; } 60% { opacity: 1; } 100% { opacity: 0; scale: 1.1; } }
   --shadow-lift: 0 0 0 .5px var(--edge), 0 2px 10px #0000002e;

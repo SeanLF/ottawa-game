@@ -8,8 +8,13 @@ import { colourOf } from "./coats";
 import { cockpit } from "./cockpit";
 import { hear, lost, type Report, report, type Row, type Track, where } from "./flight";
 import { hum } from "./hum";
-import { jet, type Parked } from "./jet";
-import { LAMPS, lamps, paint, trail, under } from "./look";
+import { down, onward } from "./alone.ts";
+import { jet, jets, type Parked } from "./jet";
+import { over as done, row } from "./blast.ts";
+import { bangs, burst } from "./burst";
+import fighters from "./fighters.json" with { type: "json" };
+import { FIGHTER } from "./hull.ts";
+import { clear, LAMPS, lamps, paint, trail, under } from "./look";
 import { type Airport, between, pattern, SOLARPUNK, type Stand, TODAY } from "./pattern";
 import { plume } from "../plume";
 import { kinds } from "./shapes";
@@ -18,22 +23,24 @@ import { PUBLIC } from "../ways.ts";
 /** What the data server says: the clock of the answer, whether it is live, and how long to wait before asking again. */
 export interface Heard { now: number; at: number; live: boolean; next: number; planes: Row[] }
 interface Seen { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; pitch: number; bank: number; speed: number; flies: boolean; wreck?: boolean; marks?: number }
-const MOST = 64, FIELD = [2060, -10924] as const, HIGH = 7800, LINE = 13000, NEAR = 4000, DOWN = 2200, STAND = 45, SHOWN = 2500, G = 9.81;
+const MOST = 64, FIELD = [2060, -10924] as const, HIGH = 7800, LINE = 13000, NEAR = 4000, DOWN = 2200, GUEST = 2e10, STAND = 45, SHOWN = 2500, G = 9.81;
 /** A broken one lies on its belly, a little on one wing: how far down, and how far over. Smoke comes from the engine on that side. */
-const BELLY = 1.15, TIPPED = 0.07, /** Up to this speed on the ground, in metres per second, he can still get into it: it taxies at 9. */ CATCH = 12, SMOKES = { at: [-5.7, 1.8, 3], to: [0, 1, 0], fume: true }, /** How near his own engines sound, idle and at full power, in metres. */ IDLE = 900, FULL = 60;
+const BELLY = 1.15, TIPPED = 0.07, /** Up to this speed on the ground, in metres per second, he can still get into it: it taxies at 9. */ CATCH = 12, SMOKES = { at: [-5.7, 1.8, 3], to: [0, 1, 0], fume: true }, /** How long it smokes over the water, how far over the roofs an empty one stays, and how fast it can climb for that. */ FUMES = 90, OVER = 18, LEAPS = 45, /** How near his own engines sound, idle and at full power, in metres. */ IDLE = 900, FULL = 60;
 const soft = (a: number, b: number, v: number): number => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 /** The planes around the airport: the real ones while the city shows this very minute, a few invented ones otherwise. */
 export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, ground: (x: number, y: number) => number | null, ready: (x: number, y: number) => boolean) => {
   const port = await fetch("/models/far/airport-2.json").then((r) => { if (!r.ok) throw new Error(`the airport ${r.status}`); return r.json() as Promise<Airport>; }), shapes = kinds(), sound = hum(), tracks = new Map<number, Track>(), turned = new Map<number, { way: number; bank: number }>();
   const many = (g: THREE.BufferGeometry, m: THREE.Material, order: number, name: string): THREE.InstancedMesh => { const mesh = new THREE.InstancedMesh(g, m, MOST); Object.assign(mesh, { frustumCulled: false, count: 0, visible: false, renderOrder: order, name }); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(mesh); return mesh; };
   const extra = (g: THREE.BufferGeometry, name: string, size: number): THREE.InstancedBufferAttribute => { const a = new THREE.InstancedBufferAttribute(new Float32Array(MOST * size), size).setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, a); return a; };
-  const bodies = shapes.map((k, n) => many(k.body, paint(k, ["airliner", "turboprop", "small"][n]), 6.5, `planes ${n}`)), coats = bodies.map((b) => extra(b.geometry, "coat", 4));
+  const bodies = shapes.map((k, n) => many(k.body, paint(k, ["airliner", "turboprop", "small", "fighter"][n]), 6.5, `planes ${n}`)), coats = bodies.map((b) => extra(b.geometry, "coat", 4));
+  const canopies = many(shapes[FIGHTER].glass!, clear(), 9, "canopies");
   const flat = new THREE.PlaneGeometry(1, 1), beads = new THREE.BufferGeometry(), index = flat.index!.array;
   beads.setAttribute("position", new THREE.Float32BufferAttribute(Array.from({ length: LAMPS }, () => [...flat.attributes.position.array]).flat(), 3)).setAttribute("lamp", new THREE.Float32BufferAttribute(Array.from({ length: LAMPS * 4 }, (_, k) => Math.floor(k / 4)), 1)).setIndex(Array.from({ length: LAMPS }, (_, k) => [...index].map((v) => v + k * 4)).flat());
   const lights = many(beads, lamps(shapes), 13, "plane lamps"), who = extra(beads, "who", 4), ribbon = new THREE.PlaneGeometry(1, 1, 24, 1).translate(0.5, 0, 0), lines = many(ribbon, trail(), 9.5, "contrails"), tips = extra(ribbon, "tip", 4), backs = extra(ribbon, "back", 3), dark = many(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), under(), 7.6, "plane shadows");
-  const all = [...bodies, lights, lines, dark], place = new THREE.Matrix4(), spin = new THREE.Quaternion(), lean = new THREE.Euler(0, 0, 0, "YZX"), at = new THREE.Vector3(), size = new THREE.Vector3(), home = ground(...FIELD) ?? 114;
+  const all = [...bodies, canopies, lights, lines, dark], place = new THREE.Matrix4(), spin = new THREE.Quaternion(), lean = new THREE.Euler(0, 0, 0, "YZX"), at = new THREE.Vector3(), size = new THREE.Vector3(), home = ground(...FIELD) ?? 114;
   let asked = -Infinity, every = 15, busy = false, live = false, shift = 0, marks: ReturnType<typeof field> | null = null;
   let smoke: ReturnType<typeof plume> | null = null;
+  const blows = burst(scene, ground), { bang, wants } = bangs(), banged = new Set<object>();
   const frame = cockpit(scene, camera), over = new THREE.Vector3(0, 1, 0);
   const clock = (): number => Date.now() / 1000 + shift;
   const ask = (now: number): void => {
@@ -47,6 +54,8 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
     }).catch((e) => { live = false; every = 60; console.warn("no live planes", String(e)); }).finally(() => { busy = false; });
   };
   const standing = (dream: boolean): Seen[] => (dream ? port.parked : [...port.parked, ...(live && world.get().now ? port.seats : [])]).flatMap(([x, y, turn]: Stand, k) => (hash(k, 31) < (dream ? 0.55 : 0.8) && !jet.gone.has(1e10 + k) ? [{ id: 1e10 + k, kind: dream || hash(k, 32) < 0.35 ? 1 : 0, coat: hash(k, 33), x, y, z: ground(x, y) ?? home, way: turn, pitch: 0, bank: 0, speed: 0, flies: false }] : []));
+  /** One stands beside the aviation museum, two before the halls in the south of the airport. */
+  const guests = (dream: boolean): Seen[] => (dream ? [] : fighters.flatMap(([x, y, way], k) => { const z = Math.hypot(me.x - x, me.y - y) < NEAR && !jet.gone.has(GUEST + k) ? ground(x, y) : null; return z === null ? [] : [{ id: GUEST + k, kind: FIGHTER, coat: 0, x, y, z, way, pitch: 0, bank: 0, speed: 0, flies: false }]; }));
   const heard = (now: number, dt: number): Seen[] => [...tracks].flatMap(([id, t]) => {
     if (lost(t, now)) { tracks.delete(id); turned.delete(id); return []; }
     const p = where(t, now), q = where(t, now + 0.5), speed = Math.hypot(p.vx, p.vy), flies = p.z !== null, had = turned.get(id) ?? { way: speed > 1 ? Math.atan2(p.vy, p.vx) : hash(id % 1e5, 3) * 6.28, bank: 0 }, turning = flies && now - t.last.at < 20 ? t.last.turn : 0;
@@ -59,19 +68,33 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
   const invented = (now: number, dream: boolean): Seen[] => pattern(port, now, dream ? SOLARPUNK : TODAY).map((p) => { const z = ground(p.x, p.y) ?? home, up = p.up ?? 0, k = soft(0, 60, up); return { ...p, z: p.kind === 2 ? Math.max(z, home - 45) + up : z * (1 - k) + home * k + up, flies: p.up !== null }; });
   const step = (dt: number): void => {
     frame();
-    if (past()) { jet.near = []; smoke?.begin(); smoke?.end(); for (const mesh of all) mesh.visible = false; marks?.show(Infinity, 0); sound(Infinity, false); return; }
+    if (past()) { jet.near = jet.empty = jet.blasts = jet.soots = []; blows([], [], 0, false); smoke?.begin(); smoke?.end(); for (const mesh of all) mesh.visible = false; marks?.show(Infinity, 0); sound(Infinity, false); return; }
     const now = clock(), dream = me.dream > 0.5, { now: minute, month } = world.get(), real = minute && live && !dream, eye = camera.position, near = Math.hypot(me.x - FIELD[0], me.y - FIELD[1]);
     ask(now);
     const moving = (real ? heard(now, dt) : invented(now, dream)).filter((m) => !jet.gone.has(m.id)), still = standing(dream).filter((s) => !moving.some((m) => !m.flies && Math.hypot(m.x - s.x, m.y - s.y) < STAND)), cold = month < 4 || month > 10 ? HIGH : HIGH + 700;
-    jet.near = near > SHOWN ? [] : [...still, ...moving].filter((p) => !p.flies).map(({ id, kind, coat, x, y, z, way, speed }): Parked => ({ id, kind, coat, x, y, z, way, rolls: speed > CATCH }));
-    const own = jet.left.map((p): Seen => ({ ...p, z: (ground(p.x, p.y) ?? home) - (p.wreck ? BELLY : 0), pitch: 0, bank: p.wreck ? TIPPED : 0, speed: 0, flies: false }));
-    if (!smoke && own.some((p) => p.wreck)) smoke = plume(scene, 4);
+    const parks = guests(dream);
+    jet.near = [...(near > SHOWN ? [] : [...still, ...moving]), ...parks].filter((p) => !p.flies).map(({ id, kind, coat, x, y, z, way, speed }): Parked => ({ id, kind, coat, x, y, z, way, rolls: speed > CATCH }));
+    const own = jet.left.map((p): Seen => ({ ...p, z: (ground(p.x, p.y) ?? p.z) - (p.wreck ? BELLY : 0), pitch: 0, bank: p.wreck ? TIPPED : 0, speed: 0, flies: false }));
+    const t = uni.uT.value, empty = jet.empty.map((was): Seen => {
+      const is = { ...was, ...onward(was, dt) }, ahead = is.dives ? null : [1, 2.5].map((s) => is.tops(is.x + Math.cos(is.face) * is.v * s, is.y + Math.sin(is.face) * is.v * s) ?? 0), least = ahead ? Math.max(...ahead) + OVER : 0;
+      Object.assign(was, is, { z: Math.max(is.z, Math.min(least, was.z + LEAPS * dt)) });
+      if (down(was)) jets.ends(was, t);
+      return { ...was, way: was.face, speed: was.v, flies: true };
+    });
+    if (jet.now) wants();
+    for (const b of jet.blasts) if (!banged.has(b)) { banged.add(b); const [dx, dy, dz] = [b.x - eye.x, b.y + eye.z, b.z - eye.y]; bang(Math.sin(Math.atan2(dy, dx) - me.look), Math.hypot(dx, dy, dz), b.into === "water"); }
+    jet.blasts = jet.blasts.filter((b) => { if (!done(t - b.t)) return true; banged.delete(b); if (b.stand !== undefined && jet.now?.stand !== b.stand) jet.gone.delete(b.stand); return false; });
+    if (jet.soots.length && t - jet.soots[0].t > row.soot.fades) jet.soots = jet.soots.slice(1);
+    blows(jet.blasts, jet.soots, t, jet.now !== null);
+    jet.fumes = jet.fumes.filter((f) => t - f.t < FUMES);
+    if (!smoke && (jet.fumes.length || own.some((p) => p.wreck))) smoke = plume(scene, 8);
     smoke?.begin();
     for (const p of own) if (p.wreck) smoke?.put(place.compose(at.set(p.x, p.z, -p.y), spin.setFromAxisAngle(over, p.way + Math.PI / 2), size.setScalar(1)), SMOKES, 1, p.z, 0, 0);
+    for (const f of jet.fumes) smoke?.put(place.compose(at.set(f.x, f.z, -f.y), spin.identity(), size.setScalar(1)), SMOKES, 1, f.z, 0, 0);
     smoke?.end();
     for (const mesh of all) mesh.count = 0;
     let nearest = jet.now ? IDLE + (FULL - IDLE) * jet.works : Infinity;
-    for (const s of [...moving, ...(near < SHOWN * 4 ? still : []), ...own]) {
+    for (const s of [...moving, ...empty, ...(near < SHOWN * 4 ? still : []), ...parks, ...own]) {
       const body = bodies[s.kind], n = body.count, far = Math.hypot(s.x - eye.x, s.z - eye.y, -s.y - eye.z), up = s.z - (ground(s.x, s.y) ?? home), runs = s.speed > 0 || s.flies, wheels = !s.wreck && (!s.flies || up < DOWN && s.pitch < 0.1 || s.kind === 2);
       if (n >= MOST || lights.count >= MOST) continue;
       /** A dot in the sky catches the eye better than it does on a screen: beyond 2.5 km a flying plane is drawn larger, three times at 10 km. */
@@ -81,6 +104,7 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
       const tone = colourOf(s.coat, dream);
       coats[s.kind].setXYZW(n, tone.r, tone.g, tone.b, (wheels ? 1 : 0) + (runs ? 2 : 0) + (s.marks ?? 0) * 4);
       body.count += 1;
+      if (s.kind === FIGHTER) { canopies.setMatrixAt(canopies.count, place); canopies.count += 1; }
       if (runs) {
         nearest = Math.min(nearest, far);
         lights.setMatrixAt(lights.count, place);

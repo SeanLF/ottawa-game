@@ -4,13 +4,17 @@ import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeom
 type Spot = readonly [x: number, y: number, z: number];
 type Ring = readonly [x: number, y: number, tall: number, wide: number, z?: number];
 /** What a corner belongs to; the paint in `look.ts` goes by it. */
-export const PART = { hull: 0, coat: 1, metal: 2, blade: 3, gear: 4, wing: 5 } as const;
+export const PART = { hull: 0, coat: 1, metal: 2, blade: 3, gear: 4, wing: 5, leaf: 6 } as const;
 export interface Kind {
   body: THREE.BufferGeometry; long: number; span: number;
   /** Left wing, right wing, tail, top, and the two landing lights. */
   lamps: readonly Spot[];
   /** The row of windows: height, half its height, first and last metre, metres from one to the next. The cockpit begins at `nose`, the painted tail ends at `tail`. */
   row: readonly [number, number, number, number]; pitch: number; nose: readonly [number, number]; tail: number;
+  /** All of it is grey, without windows or a painted tail. */
+  grey?: true;
+  /** A clear canopy, and where the fire comes out of the engines and how wide. */
+  glass?: THREE.BufferGeometry; fires?: readonly (readonly [x: number, y: number, z: number, r: number])[];
 }
 const parted = (g: THREE.BufferGeometry, part: number, hub: readonly [number, number] = [0, 0]): THREE.BufferGeometry => {
   const flat = g.index ? g.toNonIndexed() : g, n = flat.attributes.position.count;
@@ -76,4 +80,27 @@ export const small = (): Kind => ({
     ...wheel(2.9, 0, 0.2, 0.16, 0.9), ...both((s) => joined(wheel(0.2, s * 1.15, 0.24, 0.18, 0.9))),
   ]),
 });
-export const kinds = (): readonly [Kind, Kind, Kind] => [airliner(), turboprop(), small()];
+/** A plain maple leaf, half of its outline from the stem to the top, one unit high. */
+const LEAF: readonly (readonly [number, number])[] = [[0.02, -0.5], [0.015, -0.21], [0.29, -0.25], [0.25, -0.14], [0.46, 0.04], [0.4, 0.07], [0.45, 0.24], [0.29, 0.2], [0.26, 0.27], [0.13, 0.12], [0.19, 0.4], [0.1, 0.35], [0, 0.5]];
+const leaf = (x: number, y: number, z: number, size: number, flat: boolean, turn = 0): THREE.BufferGeometry => {
+  const line = [...LEAF, ...LEAF.slice(0, -1).reverse().map(([a, b]) => [-a, b] as const)].map(([a, b]) => new THREE.Vector2(a * size, b * size)), g = new THREE.ShapeGeometry(new THREE.Shape(line));
+  return parted((flat ? g.rotateX(-Math.PI / 2).rotateY(turn) : g).translate(x, y, z), PART.leaf);
+};
+/** Two engines, two fins that lean out, and a clear canopy. Nobody's crest is on it, only a maple leaf on each side and on a wing. */
+const fighter = (): Kind => ({
+  long: 17.2, span: 12.4, row: [2, 0.01, 100, -100], pitch: 1, nose: [100, 2], tail: -100, grey: true,
+  lamps: [[-2.2, 2.25, -6.1], [-2.2, 2.25, 6.1], [-7.2, 4.9, 0], [-1, 2.85, 0], [5.3, 1.3, -0.2], [5.3, 1.3, 0.2]],
+  fires: [[-8.2, 1.98, -0.62, 0.36], [-8.2, 1.98, 0.62, 0.36]],
+  glass: tube([[6.2, 2.44, 0.02, 0.02], [5.9, 2.52, 0.16, 0.18], [5.2, 2.66, 0.36, 0.33], [4.4, 2.74, 0.46, 0.39], [3.5, 2.7, 0.4, 0.37], [2.6, 2.6, 0.24, 0.28], [2.2, 2.52, 0.04, 0.05]], PART.hull),
+  body: joined([
+    tube([[8.6, 1.94, 0.02, 0.02], [8.2, 1.95, 0.13, 0.14], [7.2, 1.99, 0.3, 0.32], [6, 2.04, 0.45, 0.47], [4.6, 2.1, 0.55, 0.56], [3, 2.1, 0.6, 0.62], [1.5, 2.05, 0.6, 0.7], [0, 2.02, 0.58, 0.8], [-2, 2, 0.56, 0.9], [-5, 2, 0.48, 0.92], [-6.8, 2, 0.34, 0.75], [-7.3, 2, 0.05, 0.4]], PART.hull),
+    tube([[3.3, 2.5, 0.02, 0.05], [2.7, 2.5, 0.26, 0.3], [1.4, 2.46, 0.3, 0.42], [-2.6, 2.32, 0.3, 0.5], [-5, 2.2, 0.06, 0.1]], PART.hull), box(4.2, 2.62, 0, [0.16, 0.5, 0.44], PART.gear), box(5.35, 2.52, 0, [0.5, 0.2, 0.5], PART.gear),
+    ...both((s) => tube([[2.5, 1.8, 0.44, 0.36, s * 0.98], [0.8, 1.84, 0.52, 0.44, s * 0.98], [-3, 1.92, 0.55, 0.52, s * 0.84], [-6.6, 1.98, 0.5, 0.5, s * 0.62], [-7.5, 1.98, 0.44, 0.44, s * 0.62]], PART.coat)), ...both((s) => tube([[2.48, 1.8, 0.4, 0.32, s * 0.98], [1.4, 1.82, 0.36, 0.3, s * 0.98], [1.3, 1.82, 0.02, 0.02, s * 0.98]], PART.gear)),
+    ...both((s) => tube([[-7.45, 1.98, 0.43, 0.43, s * 0.62], [-8.25, 1.98, 0.35, 0.35, s * 0.62], [-8.15, 1.98, 0.3, 0.3, s * 0.62], [-7.6, 1.98, 0.02, 0.02, s * 0.62]], PART.metal)),
+    ...both((s) => wing([4.5, 2.32, s * 0.42], 6, [1, 2.3, s * 1.75], 2.4, 0.1, PART.wing)), ...both((s) => wing([1.3, 2.28, s * 0.9], 4.6, [-1.9, 2.2, s * 6.1], 1.7, 0.2, PART.wing)), ...both((s) => wing([-5.5, 2, s * 0.9], 2.9, [-7.4, 1.95, s * 3.4], 1.2, 0.12, PART.wing)),
+    ...both((s) => wing([-3.5, 2.4, s * 0.92], 3, [-5.9, 5, s * 1.9], 1.3, 0.14, PART.coat, true)),
+    leaf(5.7, 2.06, 0.5, 0.42, false), leaf(5.7, 2.06, -0.5, 0.42, false), leaf(-1.6, 2.4, -4, 1.1, true, -Math.PI / 2),
+    ...wheel(5.3, 0, 0.28, 0.22, 1.7), ...both((s) => joined(wheel(-1.5, s * 1.55, 0.37, 0.28, 1.8))),
+  ]),
+});
+export const kinds = (): readonly [Kind, Kind, Kind, Kind] => [airliner(), turboprop(), small(), fighter()];

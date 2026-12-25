@@ -6,6 +6,9 @@ import { ease } from "./ease.ts";
 import { stepped } from "./steps.ts";
 import { Card } from "./ui/card";
 import { Slider } from "./ui/slider";
+import { Faces } from "../you/faces";
+import { rove, wayOf } from "./rove.ts";
+import { useThumbs } from "./thumbs";
 import { show, useFrame, useView } from "./view";
 import { PUBLIC } from "../ways.ts";
 import words from "./welcome.json" with { type: "json" };
@@ -49,10 +52,23 @@ const Welcome = ({ done }: { done: () => void }) => {
     </Card>
   );
 };
+const stays = (): void => {};
+/** On his first visit he also says who he is. */
+const Who = ({ done }: { done: () => void }) => {
+  const inside = useRef<HTMLDivElement>(null), since = useRef(performance.now());
+  useThumbs({ page: "who", inside, leads: "tiles", turn: stays });
+  useEffect(() => { inside.current?.querySelector<HTMLElement>("[aria-current]")?.focus({ preventScroll: true }); }, []);
+  return (
+    <Card ref={inside} role="dialog" aria-label={words.who} onKeyDown={(e) => { const way = wayOf(e.nativeEvent); if (e.key === "Escape") done(); if (way && inside.current) { e.preventDefault(); rove(inside.current, way); } }} className={cn(card, "w-136 max-w-[92vw] px-6 pt-5.5 pb-6")}>
+      <h2 className="mb-4 text-xl leading-7 font-semibold">{words.who}</h2>
+      <Faces className="grid-cols-4" chosen={() => { if (performance.now() - since.current > GUARD) done(); }} />
+    </Card>
+  );
+};
 const Pages = () => {
-  const [greeted, greet] = useState(welcomed);
-  useEffect(() => { input.layer("sizing", true); return () => input.layer("sizing", false); }, []);
+  const [at, go] = useState<"welcome" | "who" | "size">(() => (welcomed() ? "size" : "welcome")), layer = at === "who" ? "who" : "sizing";
+  useEffect(() => { input.layer(layer, true); return () => input.layer(layer, false); }, [layer]);
   const done = () => show("sizing", false);
-  return greeted ? <Question done={done} /> : <Welcome done={() => { if (ease.chosen()) done(); else greet(true); }} />;
+  return at === "size" ? <Question done={done} /> : at === "who" ? <Who done={() => { if (ease.chosen()) done(); else go("size"); }} /> : <Welcome done={() => go("who")} />;
 };
 export const Sizing = () => (useView("sizing") ? <Pages /> : null);

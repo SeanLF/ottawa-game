@@ -31,7 +31,7 @@ export const monowheel = async (scene: THREE.Scene, row: Wheels): Promise<Drawer
   const { limit } = row;
   if (!limit) throw new Error(`${row.label} has no limit`);
   const get = (): Promise<About & { poses: string; fall: readonly [number, number, number, number] }> => fetch("/models/folk/me-monowheel.json").then((r) => { if (!r.ok) throw new Error(`me-monowheel.json ${r.status}`); return r.json(); });
-  const { id, poses, bones, frames, board: { first, leans, rushes }, fall } = await get(), floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses), more = { uFloor: floor }, all = new THREE.Group(), body = new THREE.Group(), spun = new THREE.Group(), under = new THREE.Group();
+  const { id, poses, bones, frames, board: { first, leans, rushes }, fall } = await get(), floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses, false, true), more = { uFloor: floor }, all = new THREE.Group(), body = new THREE.Group(), spun = new THREE.Group(), under = new THREE.Group();
   const lit = () => dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide }), false, more, false), round = wheel(), base = frame();
   for (const [g, into] of [[round, spun], [base, body]] as const) { const solid = new THREE.Mesh(g, lit()), shade = new THREE.Mesh(g, dress(dark(), true, more, false)); solid.receiveShadow = shade.receiveShadow = true; into.add(solid, shade); }
   const front = new THREE.MeshBasicMaterial({ color: 0xffedc4 }), back = new THREE.MeshBasicMaterial({ color: 0xff3a22 });

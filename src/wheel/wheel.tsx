@@ -40,20 +40,21 @@ const Hub = ({ s, says }: { s: Slot | null; says: string }) => {
 const TURNS = "h-7! w-auto! min-w-7! text-sm!";
 /** Held open by one button: what he has, what he rides and what he plays. */
 export const Wheel = () => {
-  const now = useView("wheel"), quick = useView("quick"), pad = useView("device") === "pad", swung = useRef<{ page: number; angle: number } | null>(null);
+  const now = useView("wheel"), quick = useView("quick"), pad = useView("device") === "pad", finger = useView("device") === "touch", round = useRef<HTMLDivElement>(null), swung = useRef<{ page: number; angle: number } | null>(null);
   useView("hand");
   if (!now) { swung.current = null; return null; }
   const { says } = pages[now.page], slots = slotsOf(now.page), s = now.at === null ? null : slots[now.at], big = slots.length <= FULL;
   if (now.at !== null) { const goal = now.at / slots.length * 360, last = swung.current; swung.current = { page: now.page, angle: last?.page === now.page ? last.angle + shortest(last.angle, goal) : goal }; }
   return (
-    <div role="menu" aria-label="Quick wheel" className="menu fixed inset-0 z-30 grid cursor-none place-items-center bg-[#0c0f12]/45 backdrop-blur-md transition-opacity duration-120 starting:opacity-0" onPointerMove={(e) => pushed(e.movementX, e.movementY)} onClick={wheel.take}
+    <div role="menu" aria-label="Quick wheel" className="menu fixed inset-0 z-30 grid cursor-none place-items-center bg-[#0c0f12]/45 backdrop-blur-md transition-opacity duration-120 starting:opacity-0" onPointerMove={(e) => { if (e.pointerType === "mouse") pushed(e.movementX, e.movementY); }}
+      onClick={(e) => { const r = finger ? round.current?.getBoundingClientRect() : null; if (!r) { wheel.take(); return; } const x = (e.clientX - r.left) / r.width * 2 - 1, y = 1 - (e.clientY - r.top) / r.height * 2, far = Math.hypot(x, y) * ACROSS / 2; if (far < HOLE || far > ACROSS / 2 + OUTWARD) wheel.shut(); else wheel.tapped(x, y); }}
       onWheel={(e) => { if (e.timeStamp - turned > REST && Math.abs(e.deltaY) > 2) { turned = e.timeStamp; wheel.turn(Math.sign(e.deltaY)); } }}>
       <div className="absolute top-[max(1rem,calc(50%-19rem))] flex items-center gap-3 text-foreground">
       {!(pad && now.by === "wheel") && <Keys action={pad ? "wheel" : "lastpage"} className={TURNS} />}
-      <ol className="flex gap-1 rounded-full bg-[#0c0f12]/60 p-1 text-sm font-semibold">{pages.map((p, n) => <li key={p.says} aria-current={n === now.page || undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground", n === now.page && "bg-white text-[#1d1d1f]")}>{p.says}</li>)}</ol>
+      <ol className="flex gap-1 rounded-full bg-[#0c0f12]/60 p-1 text-sm font-semibold">{pages.map((p, n) => <li key={p.says} aria-current={n === now.page || undefined} onClick={finger ? (e) => { e.stopPropagation(); wheel.to(n); } : undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground touch:py-2.5", n === now.page && "bg-white text-[#1d1d1f]")}>{p.says}</li>)}</ol>
       {(pad || now.by !== "arms") && <Keys action="nextpage" className={TURNS} />}
       </div>
-      <div key={now.page} className="relative transition-[opacity,scale] duration-180 ease-sheet starting:scale-94 starting:opacity-0 motion-reduce:starting:scale-100" style={{ width: rem(ACROSS), height: rem(ACROSS) }}>
+      <div key={now.page} ref={round} className="relative transition-[opacity,scale] duration-180 ease-sheet starting:scale-94 starting:opacity-0 motion-reduce:starting:scale-100" style={{ width: rem(ACROSS), height: rem(ACROSS) }}>
         <svg viewBox={`${-ACROSS / 2} ${-ACROSS / 2} ${ACROSS} ${ACROSS}`} className="absolute inset-0 size-full overflow-visible" aria-hidden>
           <circle r={HOLE - 6} className="fill-[#0c0f12]/72" />
           {slots.map((one, n) => <path key={one.id} d={wedge(n, slots.length)} strokeWidth="6" strokeLinejoin="round" className={barred(one) ? "fill-[#0c0f12]/35 stroke-[#0c0f12]/35" : "fill-[#0c0f12]/72 stroke-[#0c0f12]/72"} />)}
@@ -68,15 +69,15 @@ export const Wheel = () => {
               className={cn("absolute grid -translate-1/2 place-items-center transition-[scale,left,top] duration-180 ease-sheet", slots.length <= 6 ? "size-30" : big ? "size-24" : slots.length <= FULL * 1.5 ? "size-20" : "size-16", at && "scale-114 text-[#1d1d1f]")}>
               {scene ? null : picture ? <img src={picture} alt="" draggable={false} className={cn("size-full object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={one.symbol} className="size-9" />}
               {lit(one) && <i className={cn("absolute grid size-4.5 place-items-center rounded-full bg-[#34c759] text-white", scene ? "top-6 left-1/2 -translate-x-1/2" : "top-0 left-0")}><Sf name="checkmark" className="size-3" /></i>}
-              {number > 0 && !pad && <small className={cn("absolute right-0 bottom-0 text-xs font-medium tabular-nums", at ? "text-[#56565b]" : "text-muted-foreground")}>{number}</small>}
+              {number > 0 && !pad && !finger && <small className={cn("absolute right-0 bottom-0 text-xs font-medium tabular-nums", at ? "text-[#56565b]" : "text-muted-foreground")}>{number}</small>}
             </span>
           );
         })}
         <div className="absolute inset-0 m-auto flex size-54 flex-col items-center justify-center rounded-full px-4 text-center"><Hub s={s} says={says} /></div>
       </div>
-      <ul className="absolute bottom-[max(1rem,calc(50%-19rem))] flex gap-5 rounded-full bg-[#0c0f12]/60 px-4 py-2 text-sm text-muted-foreground *:flex *:items-center *:gap-2">
+      <ul className="touch:hidden absolute bottom-[max(1rem,calc(50%-19rem))] flex gap-5 rounded-full bg-[#0c0f12]/60 px-4 py-2 text-sm text-muted-foreground *:flex *:items-center *:gap-2">
         {pad && <li><Keys action="point" />Choose</li>}
-        {!pad && <li><Kbd>1–8</Kbd>Give it a number</li>}
+        {!pad && !finger && <li><Kbd>1–8</Kbd>Give it a number</li>}
         <li><Keys action="unwheel" />Leave it</li>
       </ul>
     </div>

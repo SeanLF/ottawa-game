@@ -18,11 +18,11 @@ test("his shoulder stays inside until he aims, and an arm along the car clears i
   assert.ok(shoulderAt(glass, 1, 0)[1] > glass.low[1] && shoulderAt(glass, 1, 0)[1] < glass.high[1]);
 });
 test("a window that is down keeps the dents and is made once", () => { const open = lowered(), first = open(undefined, 3); assert.equal(first.open, 8); assert.equal(open(undefined, 3), first); const hurt = { ...first, open: undefined, panes: 2 }; assert.equal(open(hurt, 3).panes, 2); assert.notEqual(open(hurt, 3), first); });
-const FOLK = new URL("../../../../grow/page/models/folk/", import.meta.url), here = existsSync(new URL("me-guns-3-short.json", FOLK)), half = (name: string): Uint16Array => { const b = readFileSync(new URL(name, FOLK)); return new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const FOLK = new URL("../../../../grow/page/models/folk/", import.meta.url), here = existsSync(new URL("me-guns-4-short.json", FOLK)), half = (name: string): Uint16Array => { const b = readFileSync(new URL(name, FOLK)); return new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 test("out of the window the gun points where he looks, and his hand is outside, over the sill", { skip: !here }, () => {
   const glass = SEDAN[3], sit = Float32Array.from(half("driver-1-Male_Adult.pose").subarray(300, 600), DataUtils.fromHalfFloat), DEG = Math.PI / 180, car = new Matrix4().makeRotationY(1.1).setPosition(40, 2, -7);
   for (const holds of ["short", "long"]) {
-    const sheet = JSON.parse(readFileSync(new URL(`me-guns-3-${holds}.json`, FOLK), "utf8")) as Sheet, own = carriage(sheet, half(`me-guns-3-${holds}.bones`), half("me.bones")), bone = (n: string): Vector3 => own.at[sheet.bones.indexOf(n)].clone();
+    const sheet = JSON.parse(readFileSync(new URL(`me-guns-4-${holds}.json`, FOLK), "utf8")) as Sheet, own = carriage(sheet, half(`me-guns-4-${holds}.bones`), half("me.bones")), bone = (n: string): Vector3 => own.at[sheet.bones.indexOf(n)].clone();
     for (const side of [-8, 20, 60, 90, 120, 142]) for (const up of [-15, 0, 15]) {
       const a = side * DEG, look = new Vector3(Math.sin(a) * Math.cos(up * DEG), Math.sin(up * DEG), Math.cos(a) * Math.cos(up * DEG)).transformDirection(car), whole = new Matrix4().copy(car).multiply(new Matrix4().makeScale(-1, 1, 1)), aims = (): void => { own.astride(Float32Array.from(sit), look.clone().transformDirection(whole.clone().invert()), { out: 1, aim: 1, load: 0, loads: 0, shots: [], t: 0 }); };
       aims();

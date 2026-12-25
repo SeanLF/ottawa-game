@@ -3,6 +3,9 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { chillOf, coated, oldWear, rowOf, wearOf, WORN } from "../../people/clothes";
 import { MINE } from "../../people/mine";
 import { past } from "../../past";
+import { frame, isHers } from "../../you/fit.ts";
+import { shiftOf } from "../../you/fitted.ts";
+import { who } from "../../you/who";
 import { skies } from "../../skies";
 import { world } from "../../world";
 import { along, ring } from "./cloth.ts";
@@ -10,11 +13,11 @@ import { along, ring } from "./cloth.ts";
 /** Where the limbs lie in the model of his arms, in metres; the left ones, the right are their mirror. The joints are those of the bones clavicle, upperarm, lowerarm and hand of each side, see moves.mjs. */
 export const WRIST = [0.575, 1.055, 0.076] as const;
 const SHOULDER = [0.215, 1.378, 0.012] as const, ELBOW = [0.418, 1.22, -0.04] as const, UPPER = 1, LOWER = 2, SIDE = 4, ROUND = 20, ROWS = 34;
-const SHIRT = new THREE.Color("#e9e4d8"), row = rowOf(MINE.person), white = new THREE.Color(1, 1, 1);
+const SHIRT = new THREE.Color("#e9e4d8"), white = new THREE.Color(1, 1, 1);
 export const handy = "float handed = 0.0; for (int q = 0; q < 4; q += 1) handed += skinWeight[q] * step(2.5, mod(skinIndex[q], 4.0));";
 /** One arm of a coat: wide at the elbow, with folds where it bends, a cuff that is turned back, and in the 1890s a finger of shirt that looks out. `side` is 0 for the left. */
-const arm = (side: 0 | 1, shirt: boolean): THREE.BufferGeometry => {
-  const flip = side ? -1 : 1, at = (p: readonly number[]): THREE.Vector3 => new THREE.Vector3(p[0] * flip, p[1], p[2]), path = new THREE.CatmullRomCurve3([at(SHOULDER), at(ELBOW), at(WRIST)], false, "centripetal"), frames = path.computeFrenetFrames(ROWS, false), spots: number[] = [], tints: number[] = [], joints: number[] = [], shares: number[] = [], index: number[] = [], rows = along(shirt);
+const arm = (side: 0 | 1, shirt: boolean, hers: boolean): THREE.BufferGeometry => {
+  const flip = side ? -1 : 1, at = (p: readonly number[], bone: string): THREE.Vector3 => { const v = new THREE.Vector3(p[0], p[1], p[2]); if (hers) v.applyMatrix4(shiftOf(frame.bones.indexOf(bone))); v.x *= flip; return v; }, path = new THREE.CatmullRomCurve3([at(SHOULDER, "upperarm_l"), at(ELBOW, "lowerarm_l"), at(WRIST, "hand_l")], false, "centripetal"), frames = path.computeFrenetFrames(ROWS, false), spots: number[] = [], tints: number[] = [], joints: number[] = [], shares: number[] = [], index: number[] = [], rows = along(shirt);
   for (const { u, r, tint, plain, shirt: white } of rows) {
     const k = Math.min(ROWS, Math.max(0, Math.round(Math.min(1, u) * ROWS))), mid = path.getPointAt(Math.min(1, u)).addScaledVector(frames.tangents[ROWS], Math.max(0, u - 1) * path.getLength()), fore = THREE.MathUtils.smoothstep(u, 0.4, 0.62);
     for (let q = 0; q < ROUND; q += 1) {
@@ -55,19 +58,20 @@ export const sleeves = (arms: THREE.SkinnedMesh<THREE.BufferGeometry, THREE.Mesh
   mesh.matrixAutoUpdate = mesh.frustumCulled = false;
   mesh.bind(arms.skeleton, arms.bindMatrix);
   arms.add(mesh);
-  let asked = "", shirts: boolean | null = null, on = false;
+  let asked = "", shirts = "", on = false;
   return {
     mesh,
     step: (night) => {
-      const { month } = world.get(), cold = chillOf(month, skies().snow), era = past(), now = `${era} ${cold}`;
+      const { month } = world.get(), cold = chillOf(month, skies().snow), era = past(), person = who(), row = rowOf(person), now = `${era} ${cold} ${person}`;
       if (now !== asked) {
         asked = now;
         on = era || coated(row, cold);
-        const [coat, , leather, pieces] = era ? oldWear(MINE.person, row, cold, MINE.own) : wearOf(row, cold, MINE.own);
+        const [coat, , leather, pieces] = era ? oldWear(person, row, cold, MINE.own) : wearOf(row, cold, MINE.own);
         tone.value.set(coat);
         glove.value.set(era ? 0x2e2721 : leather);
         wears.value.set(on ? 1 : 0, on && (pieces & WORN.gloves || coated(row, cold)) ? 1 : 0);
-        if (shirts !== era) { shirts = era; mesh.geometry.dispose(); mesh.geometry = mergeGeometries([arm(0, era), arm(1, era)]); }
+        const hers = isHers(person), cut = `${era} ${hers}`;
+        if (shirts !== cut) { shirts = cut; mesh.geometry.dispose(); mesh.geometry = mergeGeometries([arm(0, era, hers), arm(1, era, hers)]); }
       }
       look.color.copy(white).multiplyScalar(1 - 0.35 * night);
       mesh.visible = on;

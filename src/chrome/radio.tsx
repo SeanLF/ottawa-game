@@ -23,7 +23,7 @@ export const Player = () => {
   const busy = [useView("finding"), useView("telling"), useView("sizing"), useView("map") === "large", useView("wheel") !== null].some(Boolean), shown = !busy && way !== "never" && (fresh || open || (over && !pad)), small = !shown && !busy && (mute || (!pad && way !== "never"));
   useEffect(() => { if (!open) return; const t = setTimeout(() => setOpen(false), STAYS.song * 1000); return () => clearTimeout(t); }, [open]);
   const city = station === "fits" ? song && cityOf(song.list) : station, scene = city && !mute ? sceneOf(city) : undefined;
-  const title = mute ? "No sound yet" : !on ? "Music off" : song?.title ?? "Tuning in", line = mute ? (pad ? "Press any key on the keyboard" : "Press any key") : [on ? song?.author : null, NAMES[station]].filter(Boolean).map((one) => say(one as string)).join(" · ");
+  const glass = useView("device") === "touch", title = mute ? "No sound yet" : !on ? "Music off" : song?.title ?? "Tuning in", line = mute ? (pad ? "Press any key on the keyboard" : glass ? "Tap the screen" : "Press any key") : [on ? song?.author : null, NAMES[station]].filter(Boolean).map((one) => say(one as string)).join(" · ");
   return (
     <section aria-label="Music" onPointerEnter={() => setOver(true)} onPointerLeave={() => setOver(false)} className={cn("relative w-10 transition-[height] duration-200 ease-sheet motion-reduce:transition-none", shown ? "h-11" : small ? "h-10" : "h-0")}>
       <Button variant="pill" size="round" aria-label="Show the music" aria-expanded={shown} onClick={() => setOpen(!open)} className={cn("absolute bottom-0 left-0 transition-opacity duration-150", !small && "pointer-events-none opacity-0")}><Sf name={mute ? "speaker.slash.fill" : on ? "music.note" : "pause.fill"} /></Button>

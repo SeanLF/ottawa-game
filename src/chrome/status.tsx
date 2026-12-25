@@ -4,8 +4,9 @@ import { past } from "../past";
 import { purse } from "../purse";
 import { money } from "../purse/rules.ts";
 import { ease } from "./ease.ts";
-import { Keys } from "./glyphs";
+import { Keys, Sf } from "./glyphs";
 import { seenNow, STAYS, toneOf, type Way } from "./hud.ts";
+import { sized } from "./map";
 import { Card } from "./ui/card";
 import { useView } from "./view";
 
@@ -16,14 +17,26 @@ export const useShown = (part: "status" | "radio", mark: unknown, stays: number,
   useEffect(() => { if (last.current === mark) return; last.current = mark; setFresh(true); const t = setTimeout(() => setFresh(false), stays * 1000); return () => clearTimeout(t); }, [mark, stays]);
   return seenNow(way, { since: fresh ? 0 : Infinity, stays, rests, peek });
 };
-const WHOLE = [5, 5] as const;
+const WHOLE = [100, 100] as const, FEW = 10;
+/** What is left of something. A blow empties it at once, and what it took stays pale for a moment. */
+const Left = ({ says, symbol, share, tone }: { says: string; symbol: string; share: number; tone: string }) => (
+  <span role="img" aria-label={`${says}: ${Math.round(share * 100)} %`} className="flex min-w-0 flex-1 items-center gap-1">
+    <Sf name={symbol} className="size-3 shrink-0 text-white" />
+    <span className={cn("relative h-1.75 flex-1 overflow-hidden rounded-[2px] bg-black/60 shadow-[0_0_0_1px_#0006]", share <= 0.25 && "animate-low motion-reduce:animate-none")}>
+      <i className="absolute inset-0 origin-left bg-white transition-transform delay-350 duration-600 ease-out" style={{ transform: `scaleX(${share})` }} />
+      <i className="absolute inset-0 origin-left transition-[transform,background-color] duration-120" style={{ transform: `scaleX(${share})`, backgroundColor: tone }} />
+    </span>
+  </span>
+);
 const Bar = ({ className }: { className: string }) => {
-  const [left, of] = useView("game")?.hearts ?? WHOLE;
-  return (
-    <div role="img" aria-label={`Health: ${left} of ${of}`} className={cn("pointer-events-none flex gap-0.5 bg-black/55 p-0.75", className)}>
-      {Array.from({ length: of }, (_, n) => <i key={n} className="h-1.25 flex-1 rounded-full bg-white/25 transition-colors duration-200" style={n < left ? { backgroundColor: toneOf(left, of) } : undefined} />)}
-    </div>
-  );
+  const now = useView("game"), [left, of] = now?.hearts ?? WHOLE, steel = now?.steel;
+  if (of <= FEW) return <div role="img" aria-label={`Health: ${left} of ${of}`} className={cn("flex gap-0.5", className)}>{Array.from({ length: of }, (_, n) => <Sf key={n} name={n < left ? "heart.fill" : "heart"} className={cn("size-4", n < left && "text-[#ff453a]")} />)}</div>;
+  return <div className={cn("flex items-center gap-2", className)}><Left says="Health" symbol="heart.fill" share={left / of} tone={toneOf(left, of)} />{steel !== undefined && <Left says="Vehicle" symbol="car.fill" share={steel / 100} tone={steel > 25 ? "#d5dbe3" : "#ff453a"} />}</div>;
+};
+/** Along the lower edge of the map: how he is, and how much what he drives still takes. */
+export const Life = ({ bare }: { bare: boolean }) => {
+  const now = useView("game"), size = useView("map"), [left, of] = now?.hearts ?? WHOLE, way = useWay("status"), rests = left >= of && now?.steel === undefined && !now?.counts.length && !now?.leaves, shown = useShown("status", `${left} ${now?.steel ?? ""}`, STAYS.health, rests), away = size === "large" || !!now?.end || !!now?.drained || way === "never";
+  return <div data-map={size} aria-hidden={!shown || away} className={cn(sized, "info absolute right-3.5 bottom-0.75 h-2.5! transition-opacity duration-300 max-sm:bottom-[calc(var(--foot)-.8rem)] touch:right-auto! touch:bottom-auto! touch:left-3.5", bare ? "touch:top-3.5" : "touch:top-[calc(var(--h)+1.05rem)]", (!shown || away) && "opacity-0")}><Bar className="h-full" /></div>;
 };
 /** His money, under the menu: what he has, and what just came or went. While the wheel is open his health stands with it, for the wheel covers the map. */
 const Purse = () => {
@@ -34,7 +47,7 @@ const Purse = () => {
     <div aria-hidden={!shown} className={cn("info pointer-events-none! absolute top-20 right-4 z-60 text-right text-xl leading-6 font-semibold tabular-nums transition-opacity duration-300", !shown && "opacity-0")}>
       {has < 0 ? `You owe ${money(-has, old)}` : money(has, old)}
       {step !== 0 && <span className={cn("block text-base leading-5", step > 0 ? "text-[#6ee787]" : "text-[#ff8a80]")}>{step > 0 ? "+" : "−"}{money(Math.abs(step), old)}</span>}
-      {shown && peek && <Bar className="mt-2 ml-auto w-40 rounded-full" />}
+      {shown && peek && <Bar className="mt-2 ml-auto w-44" />}
     </div>
   );
 };
@@ -49,20 +62,16 @@ const Tally = () => {
     </div>
   ) : null;
 };
-const Count = ({ says, value, tone }: { says: string; value: string | number; tone?: string }) => (
-  <span role="img" aria-label={`${says}: ${value}`} className="flex items-center gap-1 text-[0.8125rem]">{tone && <i aria-hidden className="size-2.5 rounded-full transition-colors duration-200" style={{ backgroundColor: tone }} />}<span className="font-normal text-muted-foreground">{says}</span>{value}</span>
-);
-/** How he is, beside what he drives and what he holds, and what a round counts. */
+/** What he holds and what a round counts, large enough to read in a fight, and for a moment what the buttons do. */
 export const Held = () => {
-  const now = useView("game"), [left, of] = now?.hearts ?? WHOLE, way = useWay("status"), hurt = useShown("status", left, STAYS.health, left >= of), busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean), counts = now?.counts ?? [];
-  if (busy || way === "never" || now?.end || now?.drained || !(hurt || counts.length || now?.keys?.length)) return null;
+  const now = useView("game"), way = useWay("status"), glass = useView("device") === "touch", busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean), counts = now?.counts ?? [], keys = glass ? [] : now?.keys ?? [];
+  if (busy || way === "never" || now?.end || now?.drained || !(counts.length || keys.length)) return null;
   return (
-    <Card role="region" aria-label="Game" className="pointer-events-none flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0">
-      <Count says="Health" value={Math.round(left / of * 100)} tone={toneOf(left, of)} />
-      {counts.map((c) => <Count key={c.says} {...c} />)}
-      {now?.keys?.map((k) => <span key={k.action} className="flex items-center gap-1 text-[0.8125rem] font-normal text-muted-foreground"><Keys action={k.action} />{k.says}</span>)}
-    </Card>
+    <div role="region" aria-label="Game" className="flex flex-col items-start gap-1.5">
+      {counts.length > 0 && <p className="info flex items-baseline gap-4 pl-1 font-semibold tabular-nums">{counts.map((c) => <span key={c.says} className="flex items-baseline gap-1.5">{c.tone && <i aria-hidden className="size-2.5 self-center rounded-full" style={{ backgroundColor: c.tone }} />}<b className="text-2xl leading-7 font-bold">{c.value}</b><span className="text-sm">{c.says}</span></span>)}</p>}
+      {keys.length > 0 && <Card className="pointer-events-none flex-row items-center gap-3 rounded-[10px] px-3 py-2 shadow-lift ring-0">{keys.map((k) => <span key={k.action} className="flex items-center gap-1 text-[0.8125rem] text-muted-foreground"><Keys action={k.action} />{k.says}</span>)}</Card>}
+    </div>
   );
 };
 /** Bottom left: the news on top, then what he holds, then the music. One stack, so nothing leaves a hole. */
-export const Corner = ({ away, children }: { away: boolean; children: ReactNode }) => <div className={cn("pointer-events-none! absolute bottom-3.5 left-3.5 z-10 flex flex-col items-start *:pointer-events-auto max-sm:bottom-24", away && "invisible")}>{children}</div>;
+export const Corner = ({ away, children }: { away: boolean; children: ReactNode }) => <div className={cn("pointer-events-none! absolute bottom-3.5 left-3.5 z-10 flex flex-col items-start *:pointer-events-auto max-sm:bottom-24 touch:top-50 touch:bottom-auto!", away && "invisible")}>{children}</div>;
