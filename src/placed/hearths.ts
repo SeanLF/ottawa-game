@@ -1,0 +1,32 @@
+import * as THREE from "three";
+import { flames, pool, quads, steam } from "./fire";
+import type { Heat } from "./rows";
+
+const MOST: Record<Heat, number> = { fire: 10, steam: 14 }, EACH: Record<Heat, number> = { fire: 8, steam: 5 };
+export interface Hearth { heat: Heat; x: number; y: number; z: number; size: number }
+/** Small fires and steaming pots: one draw call for all flames, one for all steam, one for the light on the ground at night. The nearest ones win. */
+export const hearths = (scene: THREE.Scene) => {
+  const make = (heat: Heat | "light", most: number, each: number, material: THREE.Material, shape: THREE.InstancedBufferGeometry, order: number) => {
+    const spot = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4, false, each).setUsage(THREE.DynamicDrawUsage), mesh = new THREE.Mesh(shape.setAttribute("spot", spot), material);
+    Object.assign(mesh, { frustumCulled: false, visible: false, renderOrder: order, name: `hearth ${heat}` });
+    scene.add(mesh);
+    return { mesh, spot, shape, most, each };
+  };
+  const flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), disc = new THREE.InstancedBufferGeometry();
+  disc.index = flat.index;
+  disc.setAttribute("position", flat.attributes.position).setAttribute("uv", flat.attributes.uv);
+  const kinds = { fire: make("fire", MOST.fire, EACH.fire, flames(1, 0, true), quads(EACH.fire, MOST.fire), 14), steam: make("steam", MOST.steam, EACH.steam, steam(true), quads(EACH.steam, MOST.steam), 15) }, light = make("light", MOST.fire, 1, pool(true), disc, 13);
+  return {
+    show: (all: Hearth[], night: number, snow: number): void => {
+      for (const heat of ["fire", "steam"] as const) {
+        const list = all.filter((h) => h.heat === heat).slice(0, MOST[heat]);
+        for (const { mesh, spot, shape, each } of heat === "fire" ? [kinds.fire, light] : [kinds.steam]) {
+          list.forEach((h, k) => { spot.setXYZW(k, h.x, h.y, h.z, h.size); });
+          spot.needsUpdate = true;
+          shape.instanceCount = list.length * each;
+          mesh.visible = list.length > 0 && (mesh !== light.mesh || night > 0.03) && (heat === "fire" || snow > 0.02);
+        }
+      }
+    },
+  };
+};

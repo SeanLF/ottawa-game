@@ -8,7 +8,7 @@ export const skin = (world: World) => patch(new THREE.MeshStandardMaterial({ ver
 vec2 rootP = vec2(batchingMatrix[3].x, -batchingMatrix[3].z); transformed *= max(0.0001, ${come[world]}); vAtP = position; vSeedP = hash2(floor(rootP * 4.0)); vLookP = color.a * 10.0; if (vLookP > 9.12 && vLookP < 9.4) transformed = mix(transformed, vec3(0.0, 0.5, 0.0), wintered(uGarden.w, vSeedP));`, `
 varying vec3 vAtP; varying float vSeedP; varying float vLookP;
 ${sky} vec3 clothP(float k) { return k < 0.17 ? vec3(0.62, 0.36, 0.07) : k < 0.34 ? vec3(0.50, 0.15, 0.08) : k < 0.5 ? vec3(0.07, 0.24, 0.16) : k < 0.67 ? vec3(0.70, 0.62, 0.46) : k < 0.84 ? vec3(0.06, 0.24, 0.27) : vec3(0.30, 0.11, 0.19); }`, {
-  color_fragment: `float lookP = floor(vLookP + 0.5), roughP = 0.85, metalP = 0.0; vec3 glowP = vec3(0.0); vec3 cP = diffuseColor.rgb;
+  color_fragment: `float lookP = floor(vLookP + 0.5), roughP = 0.85, metalP = 0.0; vec3 glowP = vec3(0.0); vec3 cP = diffuseColor.rgb; if (lookP < 8.5 && vLookP - lookP > 0.12) ploughed = 1.0;
 if (lookP < 0.5) roughP = 0.6;
 else if (lookP < 1.5) cP *= 0.86 + 0.28 * noise2(vAtP.xy * 9.0 + vAtP.z * 7.0) * (0.6 + 0.4 * noise2(vAtP.zy * 31.0));
 else if (lookP < 2.5) { roughP = 0.46; metalP = 0.55; }
