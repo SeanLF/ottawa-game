@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncEx
 import { type Climate, type Live, months } from "../calendar";
 import { input } from "../controls";
 import { catalog, type How } from "./catalog";
+import type { End } from "../games/board.ts";
 import { isPadKey } from "../controls/family.ts";
 import { Keys, PadGlyph, Sf, Slot } from "./glyphs";
 import pads from "./pads.json";
@@ -85,10 +86,18 @@ const Leaves = ({ now, of, fades, why }: { now: number; of: number; fades: numbe
     </Card>
   );
 };
+/** The quiet card at the end of a round: one title, a few numbers, one button. */
+const Ending = ({ title, facts, note }: End) => (
+  <Card role="dialog" aria-label={title} className="absolute top-1/2 left-1/2 w-76 max-w-[calc(100vw-28px)] -translate-1/2 gap-4 p-6 shadow-raise ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:translate-y-[calc(-50%+6px)] starting:opacity-0">
+    <div className="grid gap-0.5 text-center"><h2 className="text-[22px] font-semibold tabular-nums">{title}</h2>{note && <p className="text-[13px] text-muted-foreground">{note}</p>}</div>
+    <dl className="grid gap-1.5 text-[15px]">{facts.map((f) => <div key={f.says} className="flex justify-between"><dt className="text-muted-foreground">{f.says}</dt><dd className="font-semibold tabular-nums">{f.value}</dd></div>)}</dl>
+    <Button size="lg" onClick={() => input.run("again")} className="w-full gap-2 touch:h-11">Again<Keys action="again" /></Button>
+  </Card>
+);
 const Round = () => {
   const now = useView("game"), busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
   if (!now) return null;
-  const { hearts, leaves, arrows = [], counts, sight, hits, hurts, line, again, dims } = now;
+  const { hearts, leaves, arrows = [], counts, sight, hits, hurts, line, again, dims, drained, end } = now;
   return (
     <>
       {dims !== undefined && <i aria-hidden className={cn("pointer-events-none! fixed inset-0 bg-black transition-opacity duration-300 ease-out", dims ? "opacity-100" : "opacity-0")} />}
@@ -99,16 +108,18 @@ const Round = () => {
           {hits > 0 && <svg key={hits} viewBox="0 0 24 24" className="absolute -top-3 -left-3 size-6 animate-mark stroke-white stroke-2 opacity-0 drop-shadow-[0_0_1px_#0009]"><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" /></svg>}
         </span>
       )}
+      {drained && <i aria-hidden className="pointer-events-none! fixed inset-0 backdrop-brightness-55 backdrop-grayscale-90 transition-opacity delay-200 duration-1000 ease-out starting:opacity-0" />}
       {leaves && <Leaves {...leaves} />}
       {!busy && arrows.map((turn, k) => (
         <span key={k} aria-hidden className="pointer-events-none! fixed size-0" style={{ left: `calc(50% + ${(Math.sin(turn) * 44).toFixed(1)}%)`, top: `calc(50% - ${(Math.cos(turn) * 36).toFixed(1)}%)` }}>
           <svg viewBox="0 0 24 24" className="absolute -top-4 -left-4 size-8 fill-[#d52b1e] stroke-white stroke-[1.5] drop-shadow-[0_1px_3px_#0008]" style={{ rotate: `${turn.toFixed(2)}rad` }}><path strokeLinejoin="round" d="M12 3L20 19L12 15L4 19Z" /></svg>
         </span>
       ))}
-      {hearts && <Card role="region" aria-label="Game" className="pointer-events-none absolute bottom-10 left-3.5 flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0 max-sm:bottom-24">
+      {hearts && !end && !drained && <Card role="region" aria-label="Game" className="pointer-events-none absolute bottom-10 left-3.5 flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0 max-sm:bottom-24">
         <span role="img" aria-label={`${hearts[0]} of ${hearts[1]} hearts`} className="flex gap-0.5">{Array.from({ length: hearts[1] }, (_, k) => <Sf key={k} name={k < hearts[0] ? "heart.fill" : "heart"} className={cn("size-4.5 transition-colors duration-200", k < hearts[0] ? "text-[#e5484d]" : "text-muted-foreground")} />)}</span>
         {counts.map((c) => <span key={c.says} role="img" aria-label={`${c.says}: ${c.value}`} className="flex items-center gap-1 text-[13px]"><span className="font-normal text-muted-foreground">{c.says}</span>{c.value}</span>)}
       </Card>}
+      {end && <Ending {...end} />}
       {line && (
         <Card role="status" className="absolute top-[22%] left-1/2 w-max max-w-[calc(100vw-28px)] -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[15px] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
           <span className="pr-2">{partsOf(line).map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</span>{again && <Button variant="secondary" size="sm" onClick={() => input.run("again")} className="gap-1.5 text-[13px] touch:h-9">Again<Keys action="again" /></Button>}

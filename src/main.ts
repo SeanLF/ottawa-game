@@ -25,6 +25,7 @@ import { far } from "./far";
 import { folk } from "./folk";
 import { stands } from "./games/stands";
 import { games } from "./games";
+import { tempo } from "./games/tempo";
 import { dry } from "./people/afoot";
 import { bushes } from "./people/bushes";
 import { furniture } from "./furniture";
@@ -317,8 +318,9 @@ const prepare = (raw: number, dt: number, now: number): void => {
 beat.start(renderer, (now) => {
   nerd.begin();
   log.begin();
-  const raw = now - before, dt = Math.min(0.05, raw / 1000), calm = Math.min(dt, 0.1);
+  const raw = now - before, runs = tempo.at(now / 1000), dt = Math.min(0.05, raw / 1000) * runs, calm = Math.min(dt, 0.1);
   before = now;
+  ahead -= (raw / 1000) * (1 - runs);
   uni.uT.value = (now - start) / 1000 + ahead;
   if (curtain.phase === "work") { prepare(raw, dt, now); return; }
   rest = calmly(now, me.look);
@@ -332,6 +334,7 @@ beat.start(renderer, (now) => {
   if (open) frost.step(snow, calm);
   pointer.glide(dt);
   walker.step(dt);
+  play.eyes(camera);
   touched.felt([...input.down, ...input.stick("look").map((v) => v.toFixed(1))].join(), walker.speed() > 0.2);
   person.now?.(dt, !walker.indoors());
   log.part("move");
