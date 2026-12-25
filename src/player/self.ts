@@ -1,4 +1,7 @@
 import * as THREE from "three";
+import { emotes } from "../emotes";
+import { type Mixer, mixer, type Sheet } from "../emotes/mixer.ts";
+import { much, rows as moves } from "../emotes/rows.ts";
 import { drawers as flights } from "../fly";
 import { air } from "../fly/air";
 import { type Fly, flyers } from "../fly/flight.ts";
@@ -7,7 +10,7 @@ import { HIGH } from "../rides/boot";
 import { type Feet as Pair, type Shoes, shoes } from "../rides/shoes";
 import type { About } from "../rides/board";
 import type { Drawer } from "./cycle";
-import { type Act, figure } from "./figure";
+import { type Act, type Figure, figure } from "./figure";
 import { gait, MOVES, type Name, pace, shown as steps, STEPS } from "./gait.ts";
 import { rows, type Vehicle } from "./move.ts";
 import { me as body } from "../core";
@@ -26,16 +29,25 @@ import { type Curves, type Feet, FIRM, LOOSE, planted } from "./turns.ts";
 import { offered } from "../seats/places.ts";
 import { feet as soles } from "../sound/steps.ts";
 
-const WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, OWN = 0.15, NOD = 16, FLAT = 1.5, THICK = 0.16, /** Further than this in one picture he was put somewhere. */ PUT = 3;
+const EMOTES = "me-emotes-1", WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, OWN = 0.15, NOD = 16, FLAT = 1.5, THICK = 0.16, /** Further than this in one picture he was put somewhere. */ PUT = 3;
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
 const half = (file: string): Promise<Uint16Array> => get(file).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b));
 const jumps = async (): Promise<{ made: Jumper; bones: string[] }> => { const [about, own, walks] = await Promise.all([get("me-jumps-1.json").then((r) => r.json() as Promise<Jumps>), half("me-jumps-1.bones"), half(`${MOVES}.bones`)]); return { made: jumper(about, own, walks), bones: about.bones }; };
+/** His waves, bows and cartwheels. */
+const manners = async (feel: Figure["feel"]): Promise<Mixer> => {
+  const [about, own] = await Promise.all([get(`${EMOTES}.json`).then((r) => r.json() as Promise<Sheet>), half(`${EMOTES}.bones`)]), points = (all: number[][]): THREE.Vector3[] => all.map((p) => new THREE.Vector3(...p));
+  feel.uHands.value = points(about.hands);
+  feel.uThumbs.value = points(about.thumbs);
+  emotes.travels(about.way);
+  return mixer(about, own);
+};
 export const self = async (scene: THREE.Scene, player: Player) => {
   const { id, bones, frames, acts: table, turns: curves } = await get(`${MOVES}.json`).then((r) => r.json() as Promise<About & { turns: Curves }>), floor = { value: 0 }, me = await figure(id, bones, frames, floor, MOVES), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), over = new THREE.Quaternion(), across = new THREE.Vector3(), lean = spring(12, 0.65), tips = new THREE.Vector3(), made = new Map<string, Drawer | null>(), cold = new Map<Drawer, number>();
   const [skin, shade] = all.children as [THREE.Mesh, THREE.Mesh], joint = new THREE.Matrix4(), eye = new THREE.Vector3();
   let cuts: ReturnType<typeof headless> | null = null, head = -1, behind = false, /** Where his feet were to point, and where he was. */ aimed = 0, turn: Feet["turn"] = null, stood: { x: number; y: number } | null = null;
-  let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, high = false, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
+  let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, mixes: Mixer | null = null, posed = false, high = false, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
   jumps().then(({ made, bones }) => { leaps = made; cuts = headless(bones); head = bones.indexOf("head"); }).catch((e) => { console.warn("he cannot jump", String(e)); });
+  manners(me.feel).then((m) => { mixes = m; }).catch((e) => { console.warn("he cannot wave", String(e)); });
   const keep = (name: string) => (d: Drawer): void => { made.set(name, d); cold.set(d, WARMS); };
   const fetched = (ride: Vehicle, other: Mount | null): Drawer | null => {
     const { draw } = rows[ride], name = other ? nameOf(other) : ride;
@@ -82,7 +94,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const put = !stood || Math.hypot(p.x - stood.x, p.y - stood.y) > PUT, afoot = !p.ride && !p.fly && !p.sits && !p.flat, soft = Math.exp(-14 * dt);
     stood = { x: p.x, y: p.y };
     /** On a tram his feet turn with its floor. */
-    if (afoot && !put && !p.air && !p.high && !offered.within && g.now !== "go") ({ faces, turn } = planted({ faces, turn }, feet.to, bears && !bears.turns ? FIRM : LOOSE, !g.mix, curves, dt));
+    if (afoot && !put && !p.air && !p.high && !offered.within && !emotes.outside() && g.now !== "go") ({ faces, turn } = planted({ faces, turn }, feet.to, bears && !bears.turns ? FIRM : LOOSE, !g.mix, curves, dt));
     else {
       turn = null;
       /** With something in his hands and for his own eyes he comes round softly; else he points where he goes, and only what was left over from standing fades. */
@@ -103,7 +115,15 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     went = p.goes;
     if (!shown && !own) { leaps?.still(); lean.still(); return; }
     lean.step(tips.set(tip.x, tip.y, 0), dt);
-    const jump = p.flat ? null : leaps?.step(dt, p.air, p.speed, { a, x: goes.x, b, y: goes.y, k: goes.k }) ?? null;
+    const walk = { a, x: goes.x, b, y: goes.y, k: goes.k }, leapt = p.flat ? null : leaps?.step(dt, p.air, p.speed, walk) ?? null, does = afoot && !bears ? emotes.now() : null, share = does ? much(does) : 0;
+    const jump = does && share && mixes && leaps ? mixes(leapt ?? leaps.walks(walk), does, { aside: Math.atan2(Math.sin(aside), Math.cos(aside)), tilt: body.tilt, own: own !== null }) : leapt;
+    if (does || posed) {
+      const { shut, up: out, thumb } = moves[does?.id ?? "wave"];
+      posed = does !== null;
+      me.feel.uFists.value.set(...shut).multiplyScalar(share);
+      me.feel.uUp.value.set(...out).multiplyScalar(Math.min(1, share * 2));
+      me.feel.uThumb.value.set(...thumb).multiplyScalar(share);
+    }
     (bears?.floor ?? floor).value = p.z - (p.air?.over ?? 0);
     if (p.laced) laces();
     const booted = p.laced && !bears && boots !== null;

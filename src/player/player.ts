@@ -46,6 +46,7 @@ import { taxied } from "../planes/taxi.ts";
 import { CROUCH, dips, FADES, kneels, lands, later, PUSH, type Stage, TAPS } from "../fly/stage.ts";
 import { flat, rises as stands, thrown, type Tumble, tumbles } from "./tumble.ts";
 import { type Aboard, offered, type Seat } from "../seats/places.ts";
+import { emotes } from "../emotes";
 import { idle, whipped } from "../rides/whip.ts";
 import { landing as landingBy, alights, leaves, onWay, WALKS, type Way } from "../seats/rest.ts";
 import type { Fade } from "./fade";
@@ -670,7 +671,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     stood(dt);
     const room = indoors(), ride = riding(), driven = input.read(still || hold.down);
     whip = ride && own(ride).whip ? whipped(whip, driven.walk[1], dt) : idle;
-    const { walk: [side, ahead], look: [lookX, lookY], up, hurry: runs } = driven, helpless = fling !== null || bound, hurry = runs || whip.on || ride !== null && up > FULL && input.device() === "pad", going = Math.min(1, Math.hypot(ahead, side)), calm = left ? 0.35 + 0.5 * zoom / 68 : hold.now?.calm?.() ?? 1, x0 = me.x, y0 = me.y, z0 = (eye ?? 0) + me.lift;
+    const { walk: [side, ahead], look: [lookX, lookY], up, hurry: runs } = driven, helpless = fling !== null || bound || emotes.stands(), hurry = runs || whip.on || ride !== null && up > FULL && input.device() === "pad", going = Math.min(1, Math.hypot(ahead, side)), calm = left ? 0.35 + 0.5 * zoom / 68 : hold.now?.calm?.() ?? 1, x0 = me.x, y0 = me.y, z0 = (eye ?? 0) + me.lift;
     me.look -= lookX * 1.9 * dt * calm;
     me.tilt = THREE.MathUtils.clamp(me.tilt + lookY * 1.3 * dt * calm, -1.45, 1.45);
     quiet = lookX || (ride && hold.now?.aims()) || Math.abs(wrap(me.look - wrote)) > 1e-4 ? 0 : quiet + dt;

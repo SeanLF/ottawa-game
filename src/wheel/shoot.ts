@@ -8,6 +8,10 @@ import { drain, lifts, me, uni } from "../core";
 import { drawers as flights } from "../fly";
 import { type Fly, flyers } from "../fly/flight.ts";
 import type { Drawer, Riding } from "../player/cycle";
+import { mixer, type Sheet } from "../emotes/mixer.ts";
+import { type Move, rows as moves } from "../emotes/rows.ts";
+import { MINE } from "../people/mine.ts";
+import { figure } from "../player/figure";
 import { rows, type Vehicle } from "../player/move.ts";
 import { drawers } from "../rides";
 import { marker, mask } from "../games/paintball/kit.ts";
@@ -99,6 +103,24 @@ const made = async (id: GunId | BladeId, face = Math.PI / 2) => {
   box.getSize(size);
   taken(scene, [0.12, 0.2, 1], 0, Math.max(size.x, size.y) * 1.08);
 };
+/** He himself in the middle of a move. */
+const him = async (id: Move, at: number, face: number, eye: [number, number, number], high: number, tall: number, along = 0) => {
+  world.set({ month: 7, now: false });
+  const get = (file: string): Promise<Response> => fetch(`/models/folk/me-emotes-1.${file}`), about = (await (await get("json")).json()) as Sheet, own = new Uint16Array(await (await get("bones")).arrayBuffer()), n = about.bones.length, cells = new Uint16Array(n * 12), one = await figure(MINE.body, n, 1, { value: 0 }, cells), scene = stage(), { shut, up, thumb } = moves[id], points = (all: number[][]) => all.map((p) => new THREE.Vector3(...p));
+  const none = { cells: new Float32Array(n * 12), turns: about.bones.map(() => new THREE.Quaternion()), hips: new THREE.Vector3(...about.rest.slice(0, 3)), share: 0, sinks: 0 }, rest = mixer(about, own)(none, { id: "salute", t: 0, ends: 9 }, { aside: 0, tilt: 0, own: false }), stood = { ...rest, turns: rest.turns.map((_, k) => new THREE.Quaternion().fromArray(Array.from(own.subarray((about.acts.finger[0]) * about.wide + k * 4, about.acts.finger[0] * about.wide + k * 4 + 4), THREE.DataUtils.fromHalfFloat))) };
+  mixer(about, own)(stood, { id, t: at, ends: 99 }, { aside: 0, tilt: 0, own: false }).cells.forEach((v, k) => { cells[k] = THREE.DataUtils.toHalfFloat(v); });
+  one.feel.uHands.value = points(about.hands);
+  one.feel.uThumbs.value = points(about.thumbs);
+  one.feel.uFists.value.set(...shut);
+  one.feel.uUp.value.set(...up);
+  one.feel.uThumb.value.set(...thumb);
+  one.fresh();
+  one.play([0, 1, 1, 0], 0);
+  one.whole.rotation.y = face;
+  scene.add(one.whole);
+  await wait(400);
+  taken(scene, eye, high, tall, along);
+};
 /** Everything on one sheet, to choose from. */
 const rack = async (names: string[]) => {
   const across = 8, rows = Math.ceil(names.length / across), w = 1600 / across, h = 1200 / rows, told: string[] = [];
@@ -119,5 +141,5 @@ const rack = async (names: string[]) => {
 };
 /** Whose clothes and machines the next pictures show. */
 const era = (style: ReturnType<typeof world.get>["style"]): void => { world.set({ style }); };
-Object.assign(window, { shoot: { era, ride, flyer, body, thing, blade, made, rack } });
+Object.assign(window, { shoot: { era, ride, flyer, body, thing, blade, made, rack, him } });
 document.body.dataset.ready = "";

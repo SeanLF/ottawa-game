@@ -1,4 +1,4 @@
-import { type Control, controlSets, type PadButton, padButtons, type PadKey, type PadStick, padSticks, type Remapping, remapping, resolve } from "./controls/resolve.ts";
+import { type Control, controlSets, type PadButton, padButtons, type PadKey, type PadStick, padSticks, pressOf, type Remapping, remapping, resolve } from "./controls/resolve.ts";
 import { padOf } from "./controls/family.ts";
 import { type Spot, stirred, taken } from "./controls/hand.ts";
 import { holderOf } from "./controls/holder.ts";
@@ -38,7 +38,7 @@ let held: Gamepad | null = null, pad = padOf("DualSense"), device: Device = matc
 const tell = () => heard.forEach((f) => f());
 const use = (d: Device) => { trail = []; if (d !== device) { device = d; tell(); } };
 const press = (key: string, fits: (c: Control) => boolean) => {
-  const c = active.find((one) => one.is === "press" && fits(one)), job = c && jobs.get(c.action);
+  const found = pressOf(active, fits), c = found?.does, job = found && !found.waits ? jobs.get(found.does.action) : undefined;
   counts.set(key, performance.now() + (job && job() !== false ? LONG : 0));
   return c;
 };

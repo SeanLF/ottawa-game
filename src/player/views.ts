@@ -1,6 +1,7 @@
 import { input } from "../controls";
 import { offer, see, show as tell } from "../chrome/view";
 import { uni } from "../core";
+import { emotes } from "../emotes";
 import { sky } from "../fly/sky.ts";
 import { fits } from "../rides/needs.ts";
 import { type State, world } from "../world";
@@ -13,15 +14,16 @@ export const views = (player: Player): void => {
   let before: State["camera"] = "eyes", lent = false, wasOut = false, last: State["ride"] = "bike";
   const show = (on: boolean) => { if (panels) { panels.style.transition = FADE; panels.style.opacity = on ? "" : "0"; panels.inert = !on; } };
   const back = () => world.set({ camera: before === "photo" ? "eyes" : before });
-  /** On a ride and in the air the shoulder view is lent to him; what he chose himself comes back after it. */
+  /** On a ride, in the air and for a dance or a cartwheel the shoulder view is lent to him; what he chose himself comes back after it. */
   const lends = (): void => {
-    const { ride, camera } = world.get(), out = ride !== "walk" || sky.up || sky.asks === "up";
+    const { ride, camera } = world.get(), out = ride !== "walk" || sky.up || sky.asks === "up" || emotes.outside();
     if (out === wasOut) return;
     wasOut = out;
     if (out && camera === "eyes") { lent = true; world.set({ camera: "shoulder" }); }
     if (!out && lent) { lent = false; if (camera === "shoulder") world.set({ camera: "eyes" }); }
   };
   if (world.get().camera === "photo") world.set({ camera: "eyes" });
+  emotes.heard(lends);
   if (world.get().ride !== "walk" && owned(world.get().ride)) last = world.get().ride;
   /** The photo camera lies on the wheel, so this only steps in and out of his eyes. */
   input.on("view", () => { const { camera } = world.get(); if (camera === "photo") back(); else world.set({ camera: camera === "eyes" ? "shoulder" : "eyes" }); });
@@ -34,7 +36,7 @@ export const views = (player: Player): void => {
   input.on("lace", () => { if (!iced || world.get().ride !== "walk") return false; world.set({ ride: "skates" }); return true; });
   let said = 0, iced = false, opened = false, usual: State["ride"] | null = null;
   setInterval(() => {
-    if (sky.up !== wasOut) lends();
+    lends();
     if (!opened && see("ready")) { opened = true; const { ride: was } = world.get(), ride = fits(was, uni.uSeason.value.x); if (ride !== was) world.set({ ride }); }
     const now = player.onIce(), { ride, camera } = world.get();
     /** Said again while he stands on the ice in his boots, for the first time may lie behind the loading screen. */

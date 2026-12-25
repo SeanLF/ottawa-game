@@ -108,6 +108,7 @@ import { taking } from "./taking";
 import { stands } from "./taking/around";
 import { alarm } from "./alarm.ts";
 import { runaway } from "./street/runaway";
+import { emotes } from "./emotes";
 import { witness } from "./street/witness";
 import { traffic } from "./traffic";
 import { type Transit, transit } from "./transit";
@@ -459,6 +460,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
   reveal(raw, now);
   clock += dt;
 };
+emotes.begin({ pose: walker.pose, turn: walker.turn, push: (dx, dy) => { site.view?.push(dx, dy); }, crowd: () => crowd.now, rides: () => wheels.now?.rides ?? [] });
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
 listens();
 const talk = murmur(), band = music(), din = rumbles(), hisOwn = own(), breath = airs({ wet: (x, y) => land.wet(x, y) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
@@ -478,6 +480,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "takes", out: false, part: (dt, out) => { takes.step(dt, out); } },
   { name: "sitting", out: false, part: (dt) => { sitting.step(dt); } },
   { name: "shops", out: false, part: (dt) => { shops.step(dt); } },
+  { name: "emotes", out: false, part: (dt) => { emotes.step(dt); } },
   { name: "witness", out: true, part: () => { witness.step(); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
   { name: "music", out: false, part: (dt) => { band(dt, { style: world.get().style, leaves: takes.law.leaves() }); } },
