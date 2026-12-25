@@ -1,5 +1,7 @@
 import { me } from "../core";
+import { alarm } from "../alarm.ts";
 import { note } from "../chrome/view";
+import { happen } from "../happens.ts";
 import { world } from "../world";
 import type { Box } from "../room";
 import type { Fly } from "../fly/flight.ts";
@@ -86,7 +88,7 @@ export const jets = {
   /** It has come down where nobody is: pieces and smoke in the field, or nothing but smoke over the water. */
   ends: (e: Empty, t: number): void => { const { kind, coat, x, y, z, face: way } = e; jet.empty = jet.empty.filter((o) => o !== e); jets.bursts({ x, y, z: z + 1, floor: z, t, face: way, v: e.v, into: e.goal[3] === "water" ? "water" : "ground" }, { kind, coat }); if (e.goal[3] === "water") jet.fumes = [...jet.fumes, { x, y, z, t }].slice(-KEEPS); },
   /** It blows up with him in it, or without him. Nothing stays but pieces, and its stand gets another one later. */
-  bursts: (at: Pick<Blast, "x" | "y" | "z" | "floor" | "t" | "face" | "v"> & { into: Into }, { kind, coat, stand }: Pick<Parked, "kind" | "coat" | "stand"> = jet.now ?? NEW): void => { jet.blasts = [...jet.blasts, { ...at, kind, coat, stand, size: sizeOf(KINDS[kind].long) }]; },
+  bursts: (at: Pick<Blast, "x" | "y" | "z" | "floor" | "t" | "face" | "v"> & { into: Into }, { kind, coat, stand }: Pick<Parked, "kind" | "coat" | "stand"> = jet.now ?? NEW): void => { jet.blasts = [...jet.blasts, { ...at, kind, coat, stand, size: sizeOf(KINDS[kind].long) }]; alarm.raise({ kind: "blast", x: at.x, y: at.y, by: "player", t: at.t }); happen("burst", at.into, at.v); },
   /** He is gone from it all at once, somewhere else or on something else. What still flies is back on its stand. */
   drops: (free: (x: number, y: number) => boolean): void => { if (!jet.now) return; if (jet.run.down) { const { x, y } = me; jets.leaves(free); Object.assign(me, { x, y }); } else { if (jet.now.stand !== undefined) jet.gone.delete(jet.now.stand); lets(); } },
   /** Nothing is left of it, for it lies in the river. */

@@ -46,9 +46,10 @@ import { CRASH, type Fly, flown, flyers, glides, hurts, paceAt } from "../fly/fl
 import { sky } from "../fly/sky.ts";
 import { KINDS as JETS } from "../planes/hull.ts";
 import { jet, jets } from "../planes/jet";
-import { breaks, next as rolled } from "../planes/run.ts";
+import { breaks, type Helm, next as rolled } from "../planes/run.ts";
 import { bursts, type Into, quakes, row as blast } from "../planes/blast.ts";
 import { hallowed } from "../planes/alone.ts";
+import { turned as kept } from "../planes/closed.ts";
 import { taxied } from "../planes/taxi.ts";
 import { CROUCH, dips, FADES, kneels, lands, later, PUSH, type Stage, TAPS } from "../fly/stage.ts";
 import { flat, rises as stands, thrown, type Tumble, tumbles } from "./tumble.ts";
@@ -88,7 +89,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
   /** High enough for what he flies on, and on it until he lands. */
   /** How far his hand has wandered off where he aims, after some drinks. */
   const wavers = { side: 0, up: 0 };
-  let flying = false, rises: number | null = null, rise = 0, /** Up or down under the balloon, in m/s. */ heat = 0, crashed = -Infinity, fling: Tumble | null = null, bound = false, /** Since when he watches his plane burn. */ blown: number | null = null;
+  let flying = false, rises: number | null = null, rise = 0, /** Up or down under the balloon, in m/s. */ heat = 0, crashed = -Infinity, fling: Tumble | null = null, bound = false, /** Since when he watches his plane burn. */ blown: number | null = null, /** When he was last told that he may not fly there. */ warned = -Infinity;
   /** On his own arms he crouches before he goes up, and comes down on one knee. */
   let stage: Stage | null = null, shoots = 0, soars = false, sank = 0, surge = 0, paced = 0;
   /** He left the ground with his own legs, and not to fly. */
@@ -623,12 +624,17 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
   };
   /** In the big plane he rolls, lifts off, flies and lands as run.ts says. Nose, tail and wings stop at walls, bridges and other planes. */
   const jetted = (dt: number, wish: Wish, up: number): void => {
-    const base = rest(), was = { ...jet.run, lift: me.lift - base }, { run, turned, touched } = rolled(was, { ahead: wish.ahead, side: wish.side, hurry: wish.hurry, up, tilt: me.tilt, look: me.look }, dt), fast = Math.abs(run.v), ground = eye ?? 0;
+    const base = rest(), was = { ...jet.run, lift: me.lift - base }, asks: Helm = { ahead: wish.ahead, side: wish.side, hurry: wish.hurry, up, tilt: me.tilt, look: me.look }, takes = kept(me, { ...was, lift: me.lift }, asks), { run, turned, touched } = rolled(was, takes ?? asks, dt), fast = Math.abs(run.v), ground = eye ?? 0;
     const nose = Math.sign(run.v) * flyers.jet.nose, fore = [me.x + Math.cos(run.face) * nose, me.y + Math.sin(run.face) * nose] as const, wet = me.lift < 1 && barred() && drowned(...fore) && !drowned(me.x, me.y);
     const { x, y, run: now, met } = taxied(jet.now?.kind ?? 0, me.x, me.y, was, run, dt, jets.blocks((a, b, high) => { const z = roof(a, b); return z > 0 && z + (height(a, b) ?? ground) > ground + base + high; })), waits = !met && coming(...fore), stops = met !== null || waits || wet;
     jet.run = wet ? { ...run, v: 0 } : now;
     jet.works = Math.min(1, run.down ? 0.12 + Math.max(0, wish.ahead) * 0.88 : 0.45 + Math.max(0, wish.ahead) * 0.55);
     if (!stops) { me.look = wrap(me.look + turned); me.x = x; me.y = y; }
+    if (takes) {
+      me.look = wrap(me.look + wrap(run.face - me.look) * (1 - Math.exp(-3 * dt)));
+      if (uni.uT.value - warned > AGAIN * 3) note({ symbol: "airplane", says: "Closed airspace" }, SAYS);
+      warned = uni.uT.value;
+    }
     me.lift = run.lift + base;
     aloft = flying = flew = true;
     soars = false;

@@ -241,6 +241,7 @@ export const taking = (site: Site) => {
     }
     /** What he breaks of the city goes on the bill each time, and brings a leaf once in a while. */
     if (what === "felled" && CITY.has(kind) && minded() && !learning.on) { const deed = kind as "sign" | "lamp" | "signal" | "fence" | "thing", t = uni.uT.value; if (t - broke > BROKE) { broke = t; law.did(deed, true); } else law.notes(deed); return; }
+    if (what === "burst") { did("wrecked", true); return; }
     if (what === "honked" && kind === "too much") { did("noise", true); return; }
     if (what !== "hurt" || !ride) return;
     if (kind === "shot") { suffers(ram.bullet); return; }
