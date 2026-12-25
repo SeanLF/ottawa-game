@@ -22,6 +22,7 @@ import { type Footing, iced, waits } from "../rides/needs.ts";
 import type { Kerb } from "../roads";
 import { feet, ridden, trained } from "../skills";
 import { build, crowdPace, G, type Motion, parked, roll, rowOn, rows, steered, steps, walk, type Vehicle, type Wheels, type Wish, wrap } from "./move.ts";
+import { tall } from "../neon/solid";
 import { inner, lidAt } from "../through";
 import { down, held, roofAt } from "../under";
 import { railsOf } from "./rails.ts";
@@ -480,6 +481,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
       const high = !room && !perch && me.lift > 0.5, top = high ? paceAt(me.lift, wish.hurry, boost) * trained("flying", "pace") : pace;
       walk(high ? GLIDE : rows.walk, m, kneels(stage) ? { ...wish, ahead: 0, side: 0 } : wish, top, view.away() > 0.5, dt);
     }
+    if (tall.now && !trip && eye !== null && me.lift > lift0) me.lift = Math.min(me.lift, tall.now.under(me.x, me.y, eye + lift0) - eye);
     const fast: [number, number] = [m.vx, m.vy];
     let mx = m.vx * dt, my = m.vy * dt;
     if (slide) { const k = Math.sign(slide) * Math.min(Math.abs(slide), Math.max(6, Math.abs(slide) * 9) * dt); slide = Math.abs(slide) > 0.01 ? slide - k : 0; mx += Math.cos(me.look) * k; my += Math.sin(me.look) * k; }
@@ -500,7 +502,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
   };
   const gathered = (dt: number, room: Inside | null): void => {
     const walled = [...held(), ...inner()]; if (counted !== decks.length + walled.length) { counted = decks.length + walled.length; sides.edges = Float32Array.from([...railsOf(decks), ...walled]); }
-    walls = room ? [room] : [...(down(me.x, me.y, (eye ?? 0) + me.lift) ? [] : around(blocks, CELL, me.x, me.y)), sides, mall()?.outer];
+    walls = room ? [room] : [...(down(me.x, me.y, (eye ?? 0) + me.lift) ? [] : around(blocks, CELL, me.x, me.y)), sides, tall.now?.near(me.x, me.y), mall()?.outer];
     stems = room || me.lift > 3.5 ? [] : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt);
     boxes = room || me.lift > 1.6 ? [] : [...rides()];
     folk = riding() ? [...people()] : [];
