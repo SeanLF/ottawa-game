@@ -22,6 +22,7 @@ import { past } from "./past";
 import { drives, roadway, walks } from "./roads";
 import { skies } from "./skies";
 import { runaway } from "./street/runaway";
+import { inHand, trail } from "./street/clasp.ts";
 import { witness } from "./street/witness";
 import { crew, throng, tick } from "./day";
 import { flow, layers, world as town } from "./world";
@@ -275,6 +276,15 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     part.plays = plays;
     part.told = order;
   };
+  /** A parent who hurries off pulls the child along by the hand, and both walk fast instead of jogging apart. */
+  const clasps = (p: Person, part: Part, order: Order | null): void => {
+    const lead = part.lead, pulls = order !== null && inHand(order);
+    if (lead && part.does.act === "led") {
+      const back = trail(parts.get(lead)?.gait.v ?? 0, lead.pace);
+      if (Math.abs(back - part.does.back) > 0.01) part.does = { ...part.does, back };
+      if (pulls) part.plays = "led";
+    } else if (pulls && part.shown === "lead" && people.some((o) => { const q = parts.get(o); return q?.lead === p && q.does.act === "led"; })) part.plays = "lead";
+  };
   const loose = (part: Part, from: { x: number; y: number }): void => { if (!part.dog) return; strays.add(Object.assign(part.dog, { from: { x: from.x, y: from.y } })); part.dog = undefined; part.does = { ...part.does, dog: false }; };
   const roam = (d: Dog, dt: number): void => {
     if (!pack) return;
@@ -389,6 +399,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
       const wasX = p.x, wasY = p.y, part = parts.get(p), order = part ? rule?.of(p) ?? street?.of(p) ?? runaway.of(p) ?? witness.of(p, { child: child(p), spared: spared(p), minds: part.kid || part.shown === "pram", lead: part.lead && child(p) ? parts.get(part.lead)?.told ?? null : null }) : null;
       if (part && order) obey(p, part, order, rain);
       else if (part?.told) { part.told = undefined; part.plays = ""; }
+      if (part) clasps(p, part, order);
       const lead = part?.lead, flee = !order && rush && !lead && dodge(p.x, p.y, rush);
       if (!order && !p.pace && !lead && (flee || p.shy || (!world.track?.(p.x, p.y, 0) && pushed(p)))) stroll(p, rain);
       if (part && !order && chance() < dt * LONG && part.shown !== doing(part.does, part.does.carry, rain).act) { part.shown = doing(part.does, part.does.carry, rain).act; part.plays = ""; }
