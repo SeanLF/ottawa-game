@@ -21,7 +21,7 @@ import { type Footing, iced, waits } from "../rides/needs.ts";
 import type { Kerb } from "../roads";
 import { build, crowdPace, G, type Motion, parked, roll, rowOn, rows, steered, steps, walk, type Vehicle, type Wheels, type Wish, wrap } from "./move.ts";
 import { inner, lidAt } from "../through";
-import { held, roofAt } from "../under";
+import { down, held, roofAt } from "../under";
 import { railsOf } from "./rails.ts";
 import { dash, type Rush, wake } from "./dash";
 import { CRASH, type Fly, flown, flyers, glides, hurts, paceAt } from "../fly/flight.ts";
@@ -296,7 +296,8 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
     if (coming(a, b)) return false;
     const ride = riding();
     if (me.lift < (ride ? own(ride).leap : 1) && barred() && drowned(a, b) && !drowned(me.x, me.y)) return false;
-    return passes((x, y) => roof(x, y) > me.lift + climb, me.x, me.y, a, b);
+    const top = (eye ?? 0) + me.lift;
+    return passes((x, y) => roof(x, y) > me.lift + climb && !down(x, y, top), me.x, me.y, a, b);
   };
   /** A team of dogs never runs into a wall: how fast it may go with the room that its line has ahead. */
   const pulled = (ride: Vehicle, wish: Wish, dt: number): number => {
@@ -425,7 +426,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
   };
   const gathered = (dt: number, room: Inside | null): void => {
     const walled = [...held(), ...inner()]; if (counted !== decks.length + walled.length) { counted = decks.length + walled.length; sides.edges = Float32Array.from([...railsOf(decks), ...walled]); }
-    walls = room ? [room] : [...around(blocks, CELL, me.x, me.y), sides, mall()?.outer];
+    walls = room ? [room] : [...(down(me.x, me.y, (eye ?? 0) + me.lift) ? [] : around(blocks, CELL, me.x, me.y)), sides, mall()?.outer];
     stems = room || me.lift > 3.5 ? [] : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt);
     boxes = room || me.lift > 1.6 ? [] : [...rides()];
     folk = riding() ? [...people()] : [];

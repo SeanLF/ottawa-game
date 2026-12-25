@@ -81,11 +81,11 @@ import { taking } from "./taking";
 import { stands } from "./taking/around";
 import { traffic } from "./traffic";
 import { type Transit, transit } from "./transit";
-import { settle, stairs } from "./stairs";
+import { settle, stairAt, stairs } from "./stairs";
 import type { Stair } from "./stairs/flight";
 import { pierce, rooming } from "./through";
 import type { Through } from "./through/open";
-import { dig, passages } from "./under";
+import { dig, part, passages } from "./under";
 import type { Dug } from "./under/dig";
 import { waterside } from "./water/life";
 import { events } from "./events";
@@ -139,7 +139,7 @@ const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, blocks, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); decks.forEach(lay); });
-const dug = Promise.all([json<Dug>("/under").then((l) => { passages(scene, dig(l)); }, () => {}), json<Through[]>("/through").then((l) => { rooming(scene, pierce(l)); }, () => {}), json<Stair[]>("/stairs").then((l) => { stairs(scene, settle(l)); }, () => {})]);
+const steps = json<Stair[]>("/stairs"), dug = Promise.all([json<Dug>("/under").then(dig, () => {}).then(() => steps).then((l) => { stairs(scene, settle(l)); }, () => {}).then(() => { passages(scene, part(stairAt)); }), json<Through[]>("/through").then((l) => { rooming(scene, pierce(l)); }, () => {})]);
 laid.then(async () => {
   const all = new THREE.Group();
   await outskirts.catch(() => null);
