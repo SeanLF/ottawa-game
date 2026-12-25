@@ -25,12 +25,13 @@ test("B brings the map back only with the map layer on", () => {
   assert.deepEqual(on(resolve(sets, "base"), "KeyB"), []);
   assert.deepEqual(on(resolve(sets, "base", ["map"]), "KeyB"), ["home"]);
 });
-test("the sheet leaves only its own actions, also over the map", () => {
-  assert.deepEqual(resolve(sets, "base", ["map", "sheet"]).map((c) => c.action), ["help", "close", "world", "guide", "tell", "link", "feats"]);
+test("nothing in the street answers while the menu is open, also over the map", () => {
+  const menu = resolve(sets, "base", ["map", "sheet"]).filter((c) => !c.hidden && c.action !== "first").map((c) => c.action);
+  assert.deepEqual(menu, ["world", "feats", "menu", "help", "close", "adjust", "leaf", "pick", "nexttab", "lasttab", "guide", "tell", "link"]);
 });
 test("riding never opens a note, and what is typed goes out only with the menu button", () => {
   const keys = (layers: string[], action: string) => resolve(sets, "base", layers).find((c) => c.action === action)?.gamepad;
-  assert.deepEqual([keys([], "tell"), keys(["sheet"], "tell")], [[], ["Gamepad_RightShoulder"]]);
+  assert.deepEqual([keys([], "tell"), keys(["sheet"], "tell")], [[], ["Gamepad_FaceButton_Left"]]);
   assert.deepEqual([keys(["tell"], "enter"), keys(["find"], "enter")], [["Gamepad_Special_Right"], ["Gamepad_Special_Right"]]);
 });
 test("the player's own key wins over a layer and over the base", () => {
