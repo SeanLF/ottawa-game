@@ -474,6 +474,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     }
     const { buoy } = flyers[world.get().fly];
     if (buoy && !trip && !indoors() && (aloft || up > 0.1)) { hangs(buoy, dt, up, base); return; }
+    heat = 0;
     const to = me.lift + (up * (10 + me.lift * 0.5) + shoots) * dt, pushed = shoots * dt;
     shoots = shoots < 0.5 ? 0 : shoots * Math.exp(-FADES * dt);
     if (rises !== null && Math.abs(up) < 0.1 && me.lift < rises - 0.15) { me.lift = Math.min(rises, me.lift + pushed + (rises - me.lift) * (1 - Math.exp(-LIFTS * dt))); return; }

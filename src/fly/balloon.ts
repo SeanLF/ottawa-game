@@ -18,7 +18,7 @@ const lights = (): THREE.DataTexture => {
   Object.assign(map, { magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, needsUpdate: true });
   return map;
 };
-/** A balloon of canvas over a basket of willow. He stands in it, turns to where he looks, and reaches for the cord while it burns. */
+/** A balloon of canvas over a basket of willow. He stands in it, turns to where he looks, and reaches for the handle of the burner while it burns. */
 export const balloon = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
   const about: Limbs & { hands: [number, number, number][]; stances: Record<Stance, Held> } = await fetch("/models/folk/me-stances-1.json").then((r) => { if (!r.ok) throw new Error(`me-stances-1.json ${r.status}`); return r.json(); });
   const held = limbs(about), stands = Object.fromEntries(STANCES.map((n) => [n, Number(n === "stands")])) as Record<Stance, number>, floor = { value: 0 }, me = await figure(MINE.body, about.bones.length, 1, floor, held.cells), all = new THREE.Group(), high = new THREE.Group(), roars = burner();

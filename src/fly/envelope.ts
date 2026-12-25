@@ -17,7 +17,7 @@ export const cloth = (): THREE.BufferGeometry => {
   smooth.computeVertexNormals();
   const g = smooth.toNonIndexed(), p = g.getAttribute("position"), uv = g.getAttribute("uv"), rgb = new Float32Array(p.count * 3), tone = new THREE.Color();
   for (let n = 0; n < p.count; n += 3) {
-    const u = (uv.getX(n) + uv.getX(n + 1) + uv.getX(n + 2)) / 3, y = (p.getY(n) + p.getY(n + 1) + p.getY(n + 2)) / 3 + MOUTH;
+    const u = (uv.getX(n) + uv.getX(n + 1) + uv.getX(n + 2)) / 3, rows = [0, 1, 2].map((q) => uv.getY(n + q) * RISE), y = side[Math.round(Math.min(...rows))].y;
     tone.set(y > BANDS[0] && y < BANDS[1] ? BAND : CLOTH[Math.floor(u * GORES) % 2]);
     for (let q = 0; q < 3; q += 1) tone.toArray(rgb, (n + q) * 3);
   }
@@ -37,7 +37,7 @@ export const basket = (): THREE.BufferGeometry => {
   return mergeGeometries([
     ...Array.from({ length: ROWS }, (_, k) => loop(line, 0.1 + k / (ROWS - 1) * (HIGH - 0.14), 0.0245, WILLOW[k * 7 % 3], 0.012, k)), ...posts.map(({ x, y }) => rod([x, 0.03, y], [x, HIGH, y], 0.011, WILLOW[1])),
     loop(line, HIGH, 0.042, DARK), loop(line, 0.07, 0.034, DARK), ...[-0.48, -0.24, 0, 0.24, 0.48].map((z, k) => tinted(new THREE.BoxGeometry(1.16, 0.035, 0.232).translate(0, 0.05, z), [ASH, 0x8c6238, 0xa57848][k % 3])), ...[-0.36, 0.36].map((z) => tinted(new THREE.BoxGeometry(1.3, 0.06, 0.07).translate(0, 0.02, z), DARK)),
-    ...[[-1, -0.3], [-1, 0.3], [1, -0.3], [1, 0.3]].flatMap(([s, z]) => [tinted(new THREE.SphereGeometry(0.12, 12, 9).scale(0.7, 1.35, 1).translate(s * (HALF + 0.11), 0.66, z), SACK), rod([s * (HALF + 0.1), 0.8, z], [s * (HALF + 0.03), HIGH + 0.03, z], 0.008, CORD), tinted(new THREE.TorusGeometry(0.035, 0.012, 5, 12).rotateX(Math.PI / 2).translate(s * (HALF + 0.1), 0.81, z), CORD)]),
+    ...[[-1, -0.3], [-1, 0.3], [1, -0.3], [1, 0.3]].flatMap(([s, z]) => [tinted(new THREE.LatheGeometry([[0, 0], [0.075, 0.004], [0.108, 0.035], [0.112, 0.13], [0.096, 0.21], [0.05, 0.265], [0.022, 0.285], [0.045, 0.325]].map(([r, y]) => new THREE.Vector2(r, y)), 12).scale(0.72, 1, 1).translate(s * (HALF + 0.115), 0.5, z), SACK), rod([s * (HALF + 0.1), 0.78, z], [s * (HALF + 0.03), HIGH + 0.03, z], 0.008, CORD), tinted(new THREE.TorusGeometry(0.024, 0.011, 5, 12).rotateX(Math.PI / 2).translate(s * (HALF + 0.115), 0.785, z), CORD)]),
     ...[[-0.4, 0.4]].flatMap(([x, z]) => [tinted(new THREE.LatheGeometry([[0, 0], [0.125, 0], [0.15, 0.14], [0.155, 0.27], [0.15, 0.4], [0.125, 0.54], [0, 0.54]].map(([r, y]) => new THREE.Vector2(r, y)), 18).translate(x, 0.07, z), ASH), ...[0.17, 0.44].map((y) => tinted(new THREE.TorusGeometry(0.152, 0.008, 5, 22).rotateX(Math.PI / 2).translate(x, y, z), STEEL))]),
   ]);
 };
@@ -48,7 +48,7 @@ export const rig = (): THREE.BufferGeometry => {
   for (let n = 0; n < GORES; n += 1) { const a = n / GORES * Math.PI * 2; ropes.push([[Math.sin(a) * 0.8, LOAD, Math.cos(a) * 0.8], [Math.sin(a) * OPEN, MOUTH, Math.cos(a) * OPEN]]); }
   return mergeGeometries([
     ...corners.map(([a, b]) => rod([a * c, 0.1, b * c], [a * i, y, b * i], 0.017, ASH)), ...corners.map(([a, b], k) => { const [e, f] = corners[(k + 1) % 4]; return rod([a * i, y, b * i], [e * i, y, f * i], 0.013, STEEL); }), ...[-1, 1].map((s) => rod([-i * s, y, -i], [i * s, y, i], 0.01, STEEL)),
-    tinted(new THREE.CylinderGeometry(0.085, 0.06, 0.12, 18).translate(0, y + 0.06, 0), BRASS), ...Array.from({ length: 6 }, (_, k) => tinted(new THREE.TorusGeometry(0.115 + k * 0.004, 0.011, 7, 26).rotateX(Math.PI / 2).translate(0, y + 0.1 + k * 0.03, 0), BRASS)), rod([-0.4, 0.6, 0.4], [-0.27, y, 0.27], 0.009, BRASS), rod([-0.27, y, 0.27], [-0.05, y + 0.03, 0.05], 0.009, BRASS), rod([0.05, y + 0.02, -0.05], [0.12, 1.92, -0.16], 0.004, CORD), tinted(new THREE.TorusGeometry(0.03, 0.006, 6, 16).translate(0.12, 1.89, -0.16), DARK),
+    tinted(new THREE.CylinderGeometry(0.085, 0.06, 0.12, 18).translate(0, y + 0.06, 0), BRASS), ...Array.from({ length: 6 }, (_, k) => tinted(new THREE.TorusGeometry(0.115 + k * 0.004, 0.011, 7, 26).rotateX(Math.PI / 2).translate(0, y + 0.1 + k * 0.03, 0), BRASS)), rod([-0.4, 0.6, 0.4], [-0.27, y, 0.27], 0.009, BRASS), rod([-0.27, y, 0.27], [-0.05, y + 0.03, 0.05], 0.009, BRASS), rod([0.03, y + 0.03, 0.04], [0.06, y - 0.02, 0.24], 0.007, STEEL), rod([0.06, y - 0.02, 0.22], [0.06, y - 0.02, 0.34], 0.014, DARK),
     tinted(new THREE.TorusGeometry(0.8, 0.032, 9, 60).rotateX(Math.PI / 2).translate(0, LOAD, 0), ASH), ...ropes.map(([a, b]) => rod(a, b, 0.009, CORD)),
   ]);
 };
