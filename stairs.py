@@ -33,7 +33,7 @@ def rows(ground,deck):
     G=np.split(ground(np.concatenate([w[-1].reshape(-1,2) for w in W])),np.cumsum([w[-1].shape[0]*w[-1].shape[1] for w in W])[:-1])
     for (name,t,wide,s,p,_),g in zip(W,G):
         g=g.reshape(3,-1); high,low=g.max(0),g.min(0); count=number(t.get("step_count"),1,400); up={"up":1,"down":-1}.get(t.get("incline"),0); over=[deck(p[k],NEAR) for k in(0,-1)]; z0,z1=ends([high[0],*over[0]],[high[-1],*over[1]],count,up); rise=abs(z1-z0)
-        if rise<.12: continue
+        if rise<.12 or rise>.8*s[-1]: continue
         z=profile(s,high,z0,z1,z0!=high[0] or z1!=high[-1]); out.append({"id":name,"wide":round(wide,1),"sort":SORT.get(t.get("surface"),0),"n":treads(rise,count),"at":np.round(plain(s,p,z,np.minimum(low,z)),2).ravel().tolist()})
     return out
 @functools.lru_cache(1)
