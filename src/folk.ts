@@ -91,8 +91,8 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     return 0;
   };
   const planted = (x: number, y: number): boolean => { for (const q of world.posts?.(x, y) ?? NONE) if (Math.hypot(q.x - x, q.y - y) < q.r + 0.35) return true; return false; };
-  const pushed = (x: number, y: number): boolean => { for (const q of world.posts?.(x, y) ?? NONE) if (q.moving && Math.hypot(q.x - x, q.y - y) < q.r + 1.1) return true; return false; };
   const open = (x: number, y: number): boolean => !world.solid(x, y) && dry(world, x, y);
+  const pushed = (x: number, y: number): boolean => { for (const q of world.posts?.(x, y) ?? NONE) if (q.moving && Math.hypot(q.x - x, q.y - y) < q.r + 1.1) return true; return false; };
   const arrive = (close: boolean) => {
     const w = find(close);
     if (!w) return;
@@ -166,13 +166,23 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   let rule: Rule | null = null;
   const strays = new Set<Dog>();
   const child = (p: Person): boolean => p.kind >= draw.grown, spared = (p: Person): boolean => !!rowOf(all[p.kind].id).spared;
-  const join = (p: Person): void => {
+  const join = (p: Person): boolean => {
     let best = 1e9;
     for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const k of near.get(`${Math.floor(p.x / GRID) + i},${Math.floor(p.y / GRID) + j}`) ?? []) {
       const w = ways[k];
       if (w.kind === 2 || !clear(w)) continue;
       for (let s = 0; s <= w.long; s += 4) { const [x, y] = spot(w, s), far = Math.hypot(x - p.x, y - p.y); if (far < best) { best = far; p.way = k; p.s = p.forth ? s : w.long - s; } }
     }
+    return best < 1e9;
+  };
+  /** Somebody who sat on a ride a moment ago and stands in the street now. */
+  const alight = (id: string, at: Pick<Person, "x" | "y" | "z" | "face">): Person | null => {
+    const kind = all.findIndex((k) => k.id === id);
+    if (kind < 0) return null;
+    const p = enter({ as: "adult", side: 0, back: 0, act: "walk", carry: "", size: 1, brolly: false, dog: false }, "rider", 1.3, air().rain, kind, { ...at, way: 0, forth: true, s: 0, side: 0 });
+    if (join(p)) return p;
+    people.pop();
+    return null;
   };
   const back = (p: Person): void => { p.forth = !p.forth; p.s = ways[p.way].long - p.s; p.side = -p.side; };
   const obey = (p: Person, part: Part, order: Order, rain: number): void => {
@@ -274,6 +284,6 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   };
   /** Nobody is drawn until the next step; where they are is kept. */
   const rest = (): void => { draw.begin(); goods?.begin(); pack?.begin(); };
-  return { step, rest, people, parts, dogs: pets, child, spared, learn: draw.learn, rule: (to: Rule | null): void => { rule = to; } };
+  return { step, rest, people, parts, dogs: pets, child, spared, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, rule: (to: Rule | null): void => { rule = to; } };
 };
 export type Folk = Awaited<ReturnType<typeof folk>>;

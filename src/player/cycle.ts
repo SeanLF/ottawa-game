@@ -11,7 +11,7 @@ import type { Footing } from "../rides/needs.ts";
 import type { Wheels } from "./move.ts";
 import { garage, packed, type Vehicle } from "../wheels";
 
-export interface Riding { x: number; y: number; z: number; face: number; lean: number; ahead: number; down: number; jolt: number; nod: number; beat: number; stop: number; on: Footing | null; bend: number; line: number; under: (x: number, y: number) => number }
+export interface Riding { x: number; y: number; z: number; face: number; lean: number; ahead: number; down: number; jolt: number; nod: number; beat: number; stop: number; on: Footing | null; bend: number; line: number; under: (x: number, y: number) => number; paint?: string }
 export type Drawer = (dt: number, p: Riding | null) => void;
 const PERSON = "Male_Adult_08", SMOOTH = 8;
 export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint = "#2f6f73", knock }: Pick<Wheels, "model" | "paint" | "knock">, person = PERSON): Promise<Drawer> => {
@@ -29,6 +29,7 @@ export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint =
     if (!p || !dt) return;
     pull += ((p.ahead - me.v) / dt - pull) * (1 - Math.exp(-SMOOTH * dt));
     me.v = p.ahead;
+    me.paint.set(p.paint ?? paint);
     me.x = p.x;
     me.y = p.y;
     me.move = travel(me.move, p.face, Math.max(0, p.ahead), pull, dt);
