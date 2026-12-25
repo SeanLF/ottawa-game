@@ -48,6 +48,15 @@ test("a bike leans into the turn and turns that way, wider when it is faster", (
   assert.ok(right.lean > 0.2 && right.face < -0.3, `lean ${right.lean.toFixed(2)} face ${right.face.toFixed(2)}`);
   assert.ok(Math.abs(fast.face) < Math.abs(right.face));
 });
+test("a motorcycle is at 100 km/h in about four seconds, leans to 45 degrees, and the hand brake lets its back come round", () => {
+  let hundred = 0;
+  for (let t = 0.5; !hundred && t < 9; t += 0.1) if (drive("motorcycle", () => ({ go: 1, hurry: true }), t, 60).v > 100 / 3.6) hundred = t;
+  assert.ok(hundred > 3 && hundred < 5, `${hundred.toFixed(1)} s`);
+  const top = drive("motorcycle", () => ({ go: 1, hurry: true }), 30, 60).v, bend = (hand: boolean) => { const m: Motion = { ...parked(), vx: 14 }; let most = 0; for (let k = 0; k < 1 / STEP; k += 1) { roll(rows.motorcycle, m, { ...none, go: 1, hurry: true, side: 1, hand }, flat, STEP); most = Math.max(most, m.drift); } return { ...m, most }; };
+  assert.ok(top > 42 && top <= 45.1, `${top.toFixed(1)} m/s`);
+  assert.ok(bend(false).lean > 0.7 && bend(false).lean < 0.8 && bend(false).most < 0.01);
+  assert.ok(bend(true).most > 0.9 && Math.abs(bend(true).face) > Math.abs(bend(false).face) + 0.3);
+});
 test("a board glides through a turn: it still slides sideways where a bike follows its wheels", () => {
   const slide = (ride: "bike" | "board") => { const m: Motion = { ...parked(), vx: 9 }; let most = 0; for (let k = 0; k < 120; k += 1) { roll(rows[ride], m, { ...none, go: 1, side: 1 }, flat, STEP); most = Math.max(most, Math.abs(-m.vx * Math.sin(m.face) + m.vy * Math.cos(m.face))); } return { most, v: Math.hypot(m.vx, m.vy) }; };
   assert.ok(slide("board").most > 1.2, `board slides ${slide("board").most.toFixed(2)}`);
