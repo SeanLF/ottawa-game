@@ -1,35 +1,18 @@
 import { existsSync, writeFileSync } from "node:fs";
-import { Quaternion, Vector3 } from "three";
+import { onto } from "../games/zombies/onto.mjs";
 import { facing, library, yaw } from "../games/zombies/recorded.mjs";
 import { bodyOf, half, keptOf } from "../people/body.mjs";
 import { MINE } from "../people/mine.ts";
-import { rig } from "../people/pose.ts";
 import takes from "./jumps.json" with { type: "json" };
 
 /** Recorded jumps, falls and landings put on his body: how each bone is turned in every picture and where his hips are, so that jumper.ts can mix them. Run: node src/player/jumps.mjs <folder of the models> <folder of the recordings> */
-const [out, from] = process.argv.slice(2), NAME = "me-jumps-1", HANGS = 0.5;
+const [out, from] = process.argv.slice(2), NAME = "me-jumps-1";
 for (const file of [`${NAME}.json`, `${NAME}.bones`]) if (existsSync(`${out}/${file}`)) throw new Error(`${file} is there already and the page may read it: choose a new name here and in jumper.ts`);
-const body = bodyOf(MINE.person), { of, rest, arm, start, grip } = rig(body), read = library(from), kept = keptOf(body.names).map((n) => body.names.indexOf(n)), names = kept.map((b) => body.names[b]), above = kept.map((b) => { let up = body.parents[b]; while (up >= 0 && !kept.includes(up)) up = body.parents[up]; return kept.indexOf(up); });
-const round = (list) => list.map((q) => +q.toFixed(4)), ZERO = new Vector3();
-const hangs = (p, s) => p.chest.q.clone().invert().multiply(p[`clavicle_${s}`].q);
-/** One picture on his body. The recording gives the ways of the limbs, his own bones their length. */
-const posed = (p, { hangs: loose, tall, sole }, middle, lift) => {
-  const now = start(), scale = rest("pelvis").y / tall, chain = [p.pelvis.q, p.low.q, p.mid.q, p.chest.q], hips = p.pelvis.p.clone().sub(middle).multiplyScalar(scale).setY(rest("pelvis").y + (p.pelvis.p.y + lift - tall) * scale);
-  now.trunk(hips, p.pelvis.q, (share) => { const t = share * 3, k = Math.min(2, Math.floor(t)); return chain[k].clone().slerp(chain[k + 1], t - k); });
-  now.head(p.head.q);
-  for (const [s, sign] of [["l", 1], ["r", -1]]) {
-    const clavicle = of(`clavicle_${s}`), upper = of(`upperarm_${s}`), limb = (a, b) => p[`${b}_${s}`].p.clone().sub(p[`${a}_${s}`].p).normalize(), [high, fore] = arm(s);
-    now.turn[clavicle].copy(now.turn[of("spine_05")]).multiply(hangs(p, s)).multiply(new Quaternion().slerp(hangs(loose, s), HANGS).invert());
-    now.at[upper].copy(body.rest[upper]).sub(body.rest[clavicle]).applyQuaternion(now.turn[clavicle]).add(now.at[clavicle]);
-    const wrist = now.at[upper].clone().addScaledVector(limb("upperarm", "lowerarm"), high).addScaledVector(limb("lowerarm", "hand"), fore), way = wrist.clone().sub(now.at[upper]).normalize(), pole = limb("upperarm", "lowerarm");
-    pole.addScaledVector(way, -pole.dot(way)).normalize().addScaledVector(new Vector3(sign * 0.3, -0.4, -1), 0.12);
-    const turn = p[`hand_${s}`].q;
-    now.hand(s, sign, grip(s, sign, ZERO, new Vector3(sign, 0, 0).applyQuaternion(turn), new Vector3(0, 0, 1).applyQuaternion(turn)).hold, wrist, pole);
-    const [hip, knee, ankle] = ["thigh", "calf", "foot"].map((n) => p[`${n}_${s}`].p), down = ankle.clone().sub(hip).normalize(), front = knee.clone().sub(hip);
-    now.step(s, ankle.clone().sub(middle).multiplyScalar(scale).setY(rest(`foot_${s}`).y + Math.max(0, ankle.y + lift - sole) * scale), p[`foot_${s}`].q, front.addScaledVector(down, -front.dot(down)).normalize().addScaledVector(new Vector3(sign * 0.1, 0, 1), 0.12));
-  }
-  return { turns: kept.map((b) => now.turn[b].clone().normalize()), hips, at: kept.map((b) => now.at[b].clone()) };
-};
+const body = bodyOf(MINE.person), of = (name) => body.names.indexOf(name), read = library(from), kept = keptOf(body.names).map((n) => body.names.indexOf(n)), names = kept.map((b) => body.names[b]), above = kept.map((b) => { let up = body.parents[b]; while (up >= 0 && !kept.includes(up)) up = body.parents[up]; return kept.indexOf(up); });
+const round = (list) => list.map((q) => +q.toFixed(4));
+const put = onto(body);
+/** One picture on his body. */
+const posed = (p, own, middle, lift) => { const now = put(p, own, middle, lift); return { turns: kept.map((b) => now.turn[b].clone().normalize()), hips: now.at[of("pelvis")].clone(), at: kept.map((b) => now.at[b].clone()) }; };
 const turnedBy = (p, q) => Object.fromEntries(Object.entries(p).map(([n, o]) => [n, { p: o.p.clone().applyQuaternion(q), q: q.clone().multiply(o.q) }]));
 const stood = (await read("mesh2motion", "idle-a")).at(0), rows = [], acts = {};
 for (const [name, { take, first, last, faces, hips }] of Object.entries(takes)) {

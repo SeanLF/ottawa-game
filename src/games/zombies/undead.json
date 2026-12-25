@@ -1,0 +1,16 @@
+{
+  "shuffles": { "take": "zombie-walk", "last": 40, "every": 2, "speed": 0.93 },
+  "stalks": { "take": "zombie-walk-2", "last": 86, "every": 2, "speed": 0.63 },
+  "reaches": { "take": "zombie-walk-3", "last": 61, "every": 2, "speed": 0.68 },
+  "limps": { "take": "walk-injured", "last": 49, "every": 2, "speed": 0.56 },
+  "stomps": { "take": "walk-large", "last": 42, "every": 2, "speed": 0.73 },
+  "runs": { "take": "zombie-run", "last": 23, "every": 1, "speed": 2.85, "edit": "trails" },
+  "crawls": { "take": "crawl", "last": 50, "every": 2, "speed": 0.5, "edit": "drags" },
+  "yells": { "take": "zombie-yell", "first": 24, "last": 84, "every": 2, "fps": 18, "once": true },
+  "grabs": { "take": "zombie-scratch", "first": 5, "last": 37, "every": 2, "once": true },
+  "kneels": { "take": "death-a", "first": 47, "last": 132, "every": 3, "fps": 18, "once": true, "lies": true },
+  "spins": { "take": "death-spin-rm", "first": 30, "last": 100, "every": 2, "fps": 22, "once": true, "lies": true, "lift": 0.04 },
+  "backs": { "take": "death-d", "first": 20, "last": 62, "every": 2, "fps": 18, "once": true, "lies": true, "lift": 0.05 },
+  "whirls": { "take": "death-b", "first": 4, "last": 46, "every": 2, "once": true, "lies": true },
+  "flung": { "take": "hit-knockback-rm", "first": 0, "last": 19, "every": 1, "once": true, "lies": true, "lift": 0.05, "slides": 0.55 }
+}
