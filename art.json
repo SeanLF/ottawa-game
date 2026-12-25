@@ -390,21 +390,6 @@
 "source": "openstreetmap.org/node/7292205410"
 },
 {
-"id": "n4177235738",
-"name": "The Three Watchmen",
-"artist": "James Hart",
-"kind": "sculpture",
-"form": "figure",
-"x": -36.9,
-"y": 911.7,
-"high": 14.0,
-"how": "map",
-"made": "2010",
-"material": "bronze",
-"stands": null,
-"source": "openstreetmap.org/node/4177235738"
-},
-{
 "id": "n11807051833",
 "name": "",
 "artist": null,
@@ -506,7 +491,7 @@
 "how": "scan",
 "made": null,
 "material": null,
-"stands": null,
+"stands": "Reconciliation, the Peacekeeping Monument",
 "source": "openstreetmap.org/way/198325534"
 },
 {
@@ -701,7 +686,7 @@
 "how": "map",
 "made": "2026-08-21",
 "material": null,
-"stands": null,
+"stands": "Thunderhead",
 "source": "openstreetmap.org/node/14044530875"
 },
 {
@@ -776,7 +761,7 @@
 "how": "scan",
 "made": null,
 "material": null,
-"stands": null,
+"stands": "Memorial to the Victims of Communism",
 "source": "openstreetmap.org/way/1311033472"
 },
 {
@@ -2010,6 +1995,21 @@
 "source": "openstreetmap.org/way/309495058"
 },
 {
+"id": "n4177235738",
+"name": "The Three Watchmen",
+"artist": "James Hart",
+"kind": "sculpture",
+"form": "figure",
+"x": -36.9,
+"y": 911.7,
+"high": 4.3,
+"how": "map",
+"made": "2010",
+"material": "bronze",
+"stands": "The Three Watchmen",
+"source": "openstreetmap.org/node/4177235738"
+},
+{
 "id": "n9253835273",
 "name": "",
 "artist": null,
@@ -2081,7 +2081,7 @@
 "how": "map",
 "made": null,
 "material": "bronze",
-"stands": null,
+"stands": "Memorial to the Victims of Communism",
 "source": "openstreetmap.org/way/1394407062"
 },
 {
@@ -2096,7 +2096,7 @@
 "how": "map",
 "made": null,
 "material": "bronze",
-"stands": null,
+"stands": "Memorial to the Victims of Communism",
 "source": "openstreetmap.org/way/1394407063"
 },
 {
@@ -3476,7 +3476,7 @@
 "how": "map",
 "made": null,
 "material": "stone",
-"stands": null,
+"stands": "Memorial to the Victims of Communism",
 "source": "openstreetmap.org/way/1394407064"
 },
 {
@@ -3911,7 +3911,7 @@
 "how": "doubt",
 "made": null,
 "material": null,
-"stands": null,
+"stands": "Reconciliation, the Peacekeeping Monument",
 "source": "openstreetmap.org/node/5991684085"
 },
 {
@@ -4920,21 +4920,6 @@
 "source": "openstreetmap.org/node/12145390842"
 },
 {
-"id": "n4177235737",
-"name": "Water Planet",
-"artist": "Bill Vazan",
-"kind": "stone",
-"form": "plaque",
-"x": -289.3,
-"y": 1043.5,
-"high": 10.0,
-"how": "map",
-"made": "2001",
-"material": "granite",
-"stands": null,
-"source": "openstreetmap.org/node/4177235737"
-},
-{
 "id": "n5825984235",
 "name": "Voluntary Aid Detachments",
 "artist": null,
@@ -5293,6 +5278,21 @@
 "material": null,
 "stands": null,
 "source": "openstreetmap.org/node/10301048763"
+},
+{
+"id": "n4177235737",
+"name": "Water Planet",
+"artist": "Bill Vazan",
+"kind": "stone",
+"form": "plaque",
+"x": -289.3,
+"y": 1043.5,
+"high": 3.0,
+"how": "map",
+"made": "2001",
+"material": "granite",
+"stands": null,
+"source": "openstreetmap.org/node/4177235737"
 },
 {
 "id": "n6900521959",
