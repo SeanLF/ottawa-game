@@ -9,7 +9,7 @@ const bay = z.strictObject({ at: metre, radius: metre });
 const ceiling = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("flat") }),
   /** Beams that cross, with a sunk field between them. */
-  z.strictObject({ kind: z.literal("beams"), across: z.int(), along: z.int(), deep: metre }),
+  z.strictObject({ kind: z.literal("beams"), across: z.int(), along: z.int(), deep: metre, /** Whether they are covered with gold leaf. */ gilt: z.boolean().default(false) }),
   /** A round vault along x with coffers, and a smaller one across it at every bay. */
   z.strictObject({ kind: z.literal("barrel"), radius: metre, spring: metre, bays: z.array(bay) }),
   /** A flat border round one sunk field, with a rim of metal. */
@@ -25,7 +25,7 @@ const ceiling = z.discriminatedUnion("kind", [
   /** A shallow vault along x between two low walls. */
   z.strictObject({ kind: z.literal("arc"), spring: metre, ribs: z.int() }),
 ]);
-const room = z.strictObject({ id: z.string(), name: z.string(), level: z.int(), box, /** How many sides it has: a round one has many, all equally far from its middle. */ sides: z.int().default(4), high: metre, walls: z.enum(["stone", "wood", "plaster"]), /** How high the wood goes on a plastered wall, or on one that is all wood. */ panel: metre.default(0), floor: z.enum(["marble", "carpet", "wood"]), ceiling, /** Heights of the mouldings on its walls. */ courses: z.array(metre).default([]), /** The stone foot of its walls. */ foot: metre.default(0.3) });
+const room = z.strictObject({ id: z.string(), name: z.string(), level: z.int(), box, /** How many sides it has: a round one has many, all equally far from its middle. */ sides: z.int().default(4), high: metre, walls: z.enum(["stone", "wood", "plaster"]), /** How high the wood goes on a plastered wall, or on one that is all wood. */ panel: metre.default(0), floor: z.enum(["marble", "carpet", "wood"]), ceiling, /** Heights of the mouldings on its walls. */ courses: z.array(metre).default([]), /** The stone foot of its walls. */ foot: metre.default(0.3), /** The colour of its carpet and its seats, when it has its own. */ dress: z.enum(["moss", "ruby"]).optional() });
 const way = z.strictObject({ box, level: z.int(), high: metre, round: z.boolean().default(false), pointed: z.boolean().default(false) });
 const stair = z.strictObject({ box, levels: pair, /** To which side it goes up. */ up: side, steps: z.int(), high: metre });
 const window = z.strictObject({ room: z.string(), side, at: metre, sill: metre, half: metre, straight: metre, round: z.boolean().default(true) });
@@ -37,7 +37,7 @@ const yard = z.strictObject({
   /** Trees of steel that carry the glass, where they fork and how far their arms reach. */ trees: z.array(pair), fork: metre, reach: metre,
 });
 const thing = z.strictObject({ kind: z.string(), level: z.int(), at: pair, turn: metre.default(0), step: pair.default([0, 0]), count: z.int().default(1), /** Over the floor. */ up: metre.default(0), size: z.array(metre).default([]), in: only });
-const look = z.strictObject({ stone: tone, vault: tone, trim: tone, wood: tone, floor: tone, metal: tone, cloth: tone, /** When it has another colour than the cloth. */ carpet: tone.optional(), lamp: tone, warm: metre });
+const look = z.strictObject({ stone: tone, vault: tone, trim: tone, wood: tone, floor: tone, metal: tone, cloth: tone, /** When it has another colour than the cloth. */ carpet: tone.optional(), /** The green of the Commons and the red of the Senate, for rooms that wear them. */ moss: tone.default("#4c7a45"), ruby: tone.default("#a3202c"), lamp: tone, warm: metre });
 /** One house with a hall that he can visit. Metres in its own frame: x to his right as he comes in, y into the house from the front of the door, heights over the street. */
 export const blueprint = z.strictObject({
   id: z.string(), name: z.string(), at: pair, /** Degrees counter-clockwise from east: where he looks as he walks in. */ facing: metre, street: metre,

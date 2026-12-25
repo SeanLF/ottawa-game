@@ -7,7 +7,7 @@ import type { Mason, Side } from "./mason.ts";
 import type { Point, Segment } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
 
-export type Stuff = "stone" | "vault" | "trim" | "marble" | "carpet" | "wood" | "metal" | "cloth" | "paint" | "glow" | "glass";
+export type Stuff = "stone" | "vault" | "trim" | "marble" | "carpet" | "wood" | "metal" | "cloth" | "moss" | "ruby" | "paint" | "glow" | "glass";
 export type Kit = Record<Stuff, Mason>;
 type Thing = Blueprint["things"][number];
 interface Kind { size: number[]; keeps: string; /** Metres to its left, metres to its front, and degrees from where it looks. */ seats: number[][]; /** A long seat: one place every so many metres. */ every?: number }
