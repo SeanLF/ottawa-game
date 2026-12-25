@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flight, standing, type Stair, treadAt } from "./flight.ts";
+import { flatAt, flight, standing, type Stair, treadAt } from "./flight.ts";
 
 const plain: Stair = { id: 1, wide: 2, sort: 0, n: 10, at: [0, 0, 10, 9.8, 5, 0, 11.6, 9.8] }, landing: Stair = { id: 2, wide: 2, sort: 0, n: 10, at: [0, 0, 10, 10, 3, 0, 10.8, 10, 8, 0, 10.8, 10, 11, 0, 11.6, 10] };
 
@@ -61,4 +61,9 @@ test("a stair ends at its top, also when its length is a hair over a whole milli
     assert.ok(Math.abs(last.x - long) < 2e-3 && Math.abs(last.line - 11.6) < 1e-3, `the last cut lies at ${last.x}, height ${last.line}`);
     assert.ok(f.cuts.every((c, k) => !k || c.x >= f.cuts[k - 1].x));
   }
+});
+test("a tread is drawn at one height from riser to riser, also where the map has a point just before the next one", () => {
+  const f = flight(plain), before = f.risers[4] - 0.05;
+  assert.ok(treadAt(f, before) > flatAt(f, before) + 0.01);
+  assert.equal(flatAt(f, before), flatAt(f, f.risers[3] + 1e-3));
 });

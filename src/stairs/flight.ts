@@ -34,6 +34,8 @@ export const flight = (stair: Stair): Flight => {
   const cuts = [...new Set([...risers, ...far, ...line.map((p) => p[0])].map((s) => Math.round(s * 1000) / 1000))].sort((a, b) => a - b).map(cut), r = stair.wide / 2 + rules.cheek.wide;
   return { stair, cuts, risers, foot, rise, long, box: [Math.min(...nodes.map((n) => n[0])) - r, Math.min(...nodes.map((n) => n[1])) - r, Math.max(...nodes.map((n) => n[0])) + r, Math.max(...nodes.map((n) => n[1])) + r] };
 };
+/** Height of the flat tread that is drawn from here on. */
+export const flatAt = ({ risers, foot, rise }: Flight, s: number): number => foot + risers.filter((r) => r <= s).length * rise;
 /** Height of the tread at a way along the stair; just before a riser the foot is already going up. */
 export const treadAt = ({ risers, foot, rise }: Flight, s: number): number => {
   let k = 0;
