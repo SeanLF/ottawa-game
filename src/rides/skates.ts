@@ -16,7 +16,7 @@ export const skates = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> =
   const { stroke } = row;
   if (!stroke) throw new Error(`${row.label} has no stroke`);
   const { id, poses, bones, frames, acts, feet }: About = await fetch("/models/folk/me-skate.json").then((r) => { if (!r.ok) throw new Error(`me-skate.json ${r.status}`); return r.json(); });
-  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses);
+  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses, false, true);
   const all = new THREE.Group(), ice = row.ground === "ice", boots = shoes(me, feet, !ice, floor), snow = dust(scene), cuts = trail(scene, 2, 0.02, 0.35, "blade");
   all.name = "skates";
   all.visible = false;

@@ -11,7 +11,8 @@ import type { Drawer, Riding } from "../player/cycle";
 import { mixer, type Sheet } from "../emotes/mixer.ts";
 import { type Move, rows as moves } from "../emotes/rows.ts";
 import { MINE } from "../people/mine.ts";
-import { figure } from "../player/figure";
+import { type Act, figure } from "../player/figure";
+import { MOVES } from "../player/gait.ts";
 import { rows, type Vehicle } from "../player/move.ts";
 import { drawers } from "../rides";
 import { marker, mask } from "../games/paintball/kit.ts";
@@ -121,6 +122,16 @@ const him = async (id: Move, at: number, face: number, eye: [number, number, num
   await wait(400);
   taken(scene, eye, high, tall, along);
 };
+/** One of those he can be, from the waist up, all in the same light and frame. */
+const you = async (id: string) => {
+  world.set({ month: 7, now: false, who: id });
+  const { bones, frames, acts } = (await (await fetch(`/models/folk/${MOVES}.json`)).json()) as { bones: number; frames: number; acts: { stand: Act } }, one = await figure(MINE.body, bones, frames, { value: 0 }, MOVES, false, true), scene = stage();
+  one.play(acts.stand, 0);
+  one.whole.rotation.y = 0.32;
+  scene.add(one.whole);
+  await wait(500);
+  taken(scene, [0, 0.03, 1], 1.45, 0.86);
+};
 /** Everything on one sheet, to choose from. */
 const rack = async (names: string[]) => {
   const across = 8, rows = Math.ceil(names.length / across), w = 1600 / across, h = 1200 / rows, told: string[] = [];
@@ -141,5 +152,5 @@ const rack = async (names: string[]) => {
 };
 /** Whose clothes and machines the next pictures show. */
 const era = (style: ReturnType<typeof world.get>["style"]): void => { world.set({ style }); };
-Object.assign(window, { shoot: { era, ride, flyer, body, thing, blade, made, rack, him } });
+Object.assign(window, { shoot: { era, ride, flyer, body, thing, blade, made, rack, him, you } });
 document.body.dataset.ready = "";
