@@ -6,5 +6,4 @@
 <script>
 const back = new URL(decodeURIComponent(location.hash.slice(1)) || "/", location.origin), home = () => location.replace(back.origin === location.origin ? back.href : "/");
 home();
-setInterval(home, 2000);
 </script>

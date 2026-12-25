@@ -34,7 +34,7 @@ export const arrive = async (): Promise<boolean> => {
   const id = HAND.exec(location.hash)?.[1];
   if (id) history.replaceState(null, "", here());
   if (new URLSearchParams(location.search).has("still")) return true;
-  if (!id && again()) await renew();
+  if (!id && location.protocol === "https:" && again()) await renew(); // over http Safari asks before every step, and his answer counts as a reload
   if (id && !(await taken(id))) { location.replace(aside(here(), location)); return false; }
   localStorage.setItem(HERE, String(Date.now()));
   return true;
