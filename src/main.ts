@@ -162,7 +162,8 @@ const land = terrain(blocks, { ...put, pond: pondAt, far: (x, y) => beyond.now?.
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, stand, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); for (const d of decks) lay(d, younger(d)); });
-const steps = json<Stair[]>("/stairs"), dug = Promise.all([json<Dug>("/under").then(dig, () => {}).then(() => steps).then((l) => { stairs(scene, settle(l)); }, () => {}).then(() => { passages(scene, part(stairAt)); }), json<Through[]>("/through").then((l) => { rooming(scene, pierce(l)); }, () => {})]);
+let flights: THREE.Group | null = null;
+const steps = json<Stair[]>("/stairs"), dug = Promise.all([json<Dug>("/under").then(dig, () => {}).then(() => steps).then((l) => { flights = stairs(scene, settle(l)); }, () => {}).then(() => { passages(scene, part(stairAt)); }), json<Through[]>("/through").then((l) => { rooming(scene, pierce(l)); }, () => {})]);
 laid.then(async () => {
   const all = new THREE.Group();
   await outskirts.catch(() => null);
@@ -343,6 +344,7 @@ const needed = (): Part[] => {
 const survey = (): void => {
   city.grow(rest);
   put.books.settle(city.again);
+  if (flights) flights.visible = !past();
   sights.now?.[0].show(put.books.hidden, past() ? missing : undefined);
   put.step((x, y) => deckAt(x, y) ?? land.height(x, y));
   props.show(me.x, me.y, me.lift);

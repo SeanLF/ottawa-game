@@ -6,6 +6,7 @@ import { ASHLAR, BOARD, MOSSY, OAK, SLAB } from "../water/kinds";
 import { built } from "../water/stone";
 import { BOTH, DREAM, face, type Heap, heap, type Spot, TODAY } from "../water/sweep";
 import { beds } from "./beds";
+import { past } from "../past";
 import { rampAt } from "../under";
 import { type Cut, type Flight, flight, footed, type Stair, flatAt, standing } from "./flight";
 import rules from "./stairs.json";
@@ -17,7 +18,7 @@ export const settle = (stairs: Stair[]): Flight[] => stairs.map((stair) => {
   return f;
 });
 export const stairAt = (x: number, y: number): number | null => {
-  const near = all.get(cellOf(Math.floor(x / CELL), Math.floor(y / CELL)));
+  const near = past() ? undefined : all.get(cellOf(Math.floor(x / CELL), Math.floor(y / CELL)));
   if (near) for (const f of near) { const z = standing(f, x, y); if (z !== null) return z; }
   return null;
 };
@@ -47,9 +48,13 @@ const build = (h: Heap, f: Flight) => {
     for (const c of [rail[0], rail[rail.length - 1]]) face(h, [beside(c, inner, floor(c)), beside(c, outer, floor(c)), beside(c, outer, top(c)), beside(c, inner, top(c))], [[0, floor(c)], [wide, floor(c)], [wide, top(c)], [0, top(c)]], wall, floor(c), BOTH);
   }
 };
-export const stairs = (scene: THREE.Object3D, flights: Flight[]): void => {
+/** None of them stands in the 1890s: they were built for buildings and streets of later. */
+export const stairs = (scene: THREE.Object3D, flights: Flight[]): THREE.Group => {
+  const group = new THREE.Group();
+  scene.add(group);
   const heaps = new Map<string, Heap>(), green = new Map<string, Plant[]>();
   for (const f of flights) { const key = [f.box[0], f.box[1]].map((v) => Math.floor(v / rules.tile)).join(), h = heaps.get(key) ?? heap(); heaps.set(key, h); build(h, f); for (const p of beds(f, hash)) { const spot = `${Math.floor(p.x / PLOT)},${Math.floor(p.y / PLOT)}`; green.set(spot, [...(green.get(spot) ?? []), p]); } }
-  for (const h of heaps.values()) scene.add(built(h));
+  for (const h of heaps.values()) group.add(built(h));
   for (const [spot, list] of green) { const [a, b] = spot.split(",").map(Number); guests.add(plotOf((a + 0.5) * PLOT, (b + 0.5) * PLOT, list)); }
+  return group;
 };
