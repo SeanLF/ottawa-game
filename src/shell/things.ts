@@ -95,7 +95,7 @@ export const things = (scene: THREE.Scene) => {
   return {
     step,
     mark: () => version,
-    posts: (x: number, y: number, room: number): Post[] => [...solid.values()].flatMap(({ thing, posts }) => (shown(thing) ? posts.filter((p) => Math.abs(p.x - x) < room + p.r && Math.abs(p.y - y) < room + p.r) : [])),
+    posts: (x: number, y: number, room: number): Post[] => { const out: Post[] = []; for (const { thing, posts } of solid.values()) for (const p of posts) if (Math.abs(p.x - x) < room + p.r && Math.abs(p.y - y) < room + p.r && shown(thing)) out.push(p); return out; },
     under: (ray: THREE.Raycaster): { id: string; far: number; at: THREE.Vector3 } | null => {
       const [first] = ray.intersectObject(group, true);
       return first ? { id: first.object.userData.ids[first.instanceId ?? 0], far: first.distance, at: first.point } : null;
