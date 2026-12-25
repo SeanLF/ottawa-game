@@ -22,12 +22,10 @@ const taken = async (id: string): Promise<boolean> => {
   } catch (e) { console.warn("the hand-over is lost", String(e)); return false; }
 };
 const again = (): boolean => performance.getEntriesByType("navigation").some((n) => n instanceof PerformanceNavigationTiming && n.type === "reload");
-/** Safari keeps the whole old city, 1 to 2 GB, when a tab is loaded again in the same process. It gives a tab a new process when it goes to another site, and ends the old one if the page was cross-origin isolated (the two headers in vite.config.ts), because only such a process is never kept for later. So a page that was loaded again goes over hop.html on the server's other name and straight back before it loads anything. It paints once before that, because a page that goes unpainted leaves the window white meanwhile. */
+/** Safari keeps the whole old city, 1 to 2 GB, when a tab is loaded again in the same process. It gives a tab a new process between a page that is cross-origin isolated (the two headers in vite.config.ts) and one that is not, and ends the old one. So a page that was loaded again goes over hop.html, which has no such headers, and straight back before it loads anything. One name all the way: with two, Safari asks him about each. It paints once before that, because a page that goes unpainted leaves the window white meanwhile. */
 const renew = async (): Promise<void> => {
-  const hop = aside("/hop.html", location);
-  if (hop.startsWith(location.origin)) return;
   await new Promise<unknown>((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); setTimeout(done, PAINT); });
-  location.replace(`${hop}#${encodeURIComponent(here())}`);
+  location.replace(`/hop.html#${encodeURIComponent(here())}`);
   await new Promise((done) => { setTimeout(done, GONE); });
   console.warn("the hop to a new process did not happen");
 };
