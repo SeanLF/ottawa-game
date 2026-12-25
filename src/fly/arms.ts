@@ -75,7 +75,7 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
     all.quaternion.copy(now);
     me.play(ONLY, 0);
     shade.visible = !p.sees;
-    cuts(skin, Boolean(p.sees));
+    cuts(skin, p.sees ? (p.holds ? "armless" : "headless") : "whole");
     hangs += (Number(!planted) - hangs) * ease(12);
     if (p.sees) {
       /** His eyes are where the camera is. On the ground his feet stay down, whatever the height of the camera. */
