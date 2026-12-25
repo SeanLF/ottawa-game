@@ -12,6 +12,7 @@ import { type Person, type Plan, queue } from "../transit/queue";
 import { type Box, sight } from "../transit/sight";
 import { type Moment, spot, type Spot, type Trip } from "../transit/timetable";
 import { garage, packed, type Vehicle } from "../wheels";
+import { type Aboard, banks, offered, type Seat, SITS } from "../seats/places.ts";
 import { world } from "../world";
 import { type Drawn, footed } from "./drawn.ts";
 import { guide, type Guided, leading, unled } from "./led.ts";
@@ -25,21 +26,21 @@ type Walker = Person & { shy?: Shy };
 interface Post { x: number; y: number; r: number; moving: boolean }
 interface Pair extends Guided { teams: [Team, Team]; slot: number }
 export type Coach = Box & { team?: Team };
-interface Tram extends Car { by: "electric" | "horse"; rule: Rule; nose: number; pair: Pair | null; trip: Trip | null; now: Moment; pace: Pace; gap: number; held: number; bold: number; load: number; full: number; roll: number; slot: number; paint: number; crew: number; boxes: Coach[]; rung: number }
+interface Tram extends Car { by: "electric" | "horse"; rule: Rule; nose: number; pair: Pair | null; trip: Trip | null; now: Moment; pace: Pace; gap: number; held: number; bold: number; load: number; full: number; roll: number; slot: number; paint: number; crew: number; boxes: Coach[]; rung: number; /** How it climbs, and -1 while its front end goes last: the people stay where they are when it goes back. */ rise: number; flip: 1 | -1; /** It has moved already in this frame. */ moved: boolean }
 /** How far beside the rails somebody is still in its way, and how far one hears that it means him. */
 const BODY = 1.6, HEARS = 1.9, NOWHERE: readonly Post[] = [];
-const NEAR = 60, SHADE = 170, HALF = 1, DOORS = 1.3, AGAIN = 0.61803, { floor, pitch, benches, motorman, places } = rules.electric.car, stall = rules.horse.car, MUZZLE = 1.25, REAR = 2.66, LEADS = 2.85;
+const NEAR = 60, SHADE = 170, HALF = 1, DOORS = 1.3, AGAIN = 0.61803, { floor, pitch, benches, motorman, places } = rules.electric.car, stall = rules.horse.car, MUZZLE = 1.25, REAR = 2.66, LEADS = 2.85, STANDS = 0.3, TURNS = 2.6, PLATFORM = 3.42;
 const HORSES = [stall.apart, -stall.apart].map((aside): Drawn => ({ horse: 0, pin: null, floor: 0, seat: 0, at: [], pace: 1, aside }));
 const BELLS = { electric: [[905, 0.2, 0.7], [2240, 0.09, 0.4], [3980, 0.04, 0.2]], horse: [[1980, 0.07, 0.5], [3170, 0.04, 0.35], [4460, 0.02, 0.2]] };
 const part = (v: number): number => v - Math.floor(v);
 /** The trams of 1893. The electric ones are open cars in summer and closed ones with a stove in the snow; the horse trams are small closed cars behind two horses, and stand on runners in the snow. They follow the rails and a timetable, ring for whoever is in their way, and take up the people at their stops. */
-export const trams = async (scene: THREE.Scene, land: Land) => {
+export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) => number) => {
   const lists = await Promise.all(["tram-1", "horsecar-1"].map((name) => fetch(`/models/rides/${name}.json`).then((r) => { if (!r.ok) throw new Error(`${name}.json ${r.status}`); return r.json() as Promise<Vehicle[]>; }))), list = lists.flat(), kindOf = (id: string): number => list.findIndex((v) => v.id === id);
   const [yard, town, net, drives] = await Promise.all([garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), list, rules.most, false), company(scene), ways(), teams(scene)]);
   const near = kerbs(net.ways), over = raised(net.ways), rides: Coach[] = [], close: Box[] = [], { play, tone } = sounds(), first = { electric: kindOf("tram"), horse: kindOf("horsecar") }, bars = kindOf("yoke");
   const men = town.list.flatMap(({ id }, k) => (id.startsWith("Male") ? [k] : []));
   const harness = (): Pair => { const one = drives.harness(HORSES[0], Math.random), two = drives.harness(HORSES[1], Math.random); two.hide = one.hide; two.points = one.points; return { ...unled(), teams: [one, two], slot: -1 }; };
-  const sorts = (["electric", "horse"] as const).map((by) => { const rule: Rule = rules[by], body = list[first[by]], front = by === "horse" ? stall.team + MUZZLE : body.front, { book, cars } = linesOf(lines.filter((l) => l.by === by), over, rule), paints = rule.paints.map((c) => packed(new THREE.Color(c))), fleet = new Map<Trip, Tram>(); return { by, book, fleet, cars: cars.map((c, k): Tram => { const pair = by === "horse" ? harness() : null; return { ...c, by, rule, nose: front, pair, trip: null, now: { s: 0, v: 0, stop: 0, door: 0 }, pace: { late: 0, rate: 1 }, gap: Infinity, held: 0, bold: 0, load: 0.2 + c.seed * 0.5, full: 0.4, roll: 0, slot: -1, paint: paints[(by === "horse" ? k : c.line) % paints.length], crew: k + (by === "horse" ? 40 : 0), boxes: [{ id: by === "horse" ? "horsecar" : "tram", x: 1e9, y: 0, z: 0, dx: 1, dy: 0, front, rear: body.rear, wide: body.wide, v: 0, team: pair?.teams[0] }], rung: -99 }; }) }; }), all = sorts.flatMap(({ cars }) => cars), fleetOf = (t: Tram): Map<Trip, Tram> => sorts[t.by === "horse" ? 1 : 0].fleet;
+  const sorts = (["electric", "horse"] as const).map((by) => { const rule: Rule = rules[by], body = list[first[by]], front = by === "horse" ? stall.team + MUZZLE : body.front, { book, cars } = linesOf(lines.filter((l) => l.by === by), over, rule), paints = rule.paints.map((c) => packed(new THREE.Color(c))), fleet = new Map<Trip, Tram>(); return { by, book, fleet, cars: cars.map((c, k): Tram => { const pair = by === "horse" ? harness() : null; return { ...c, by, rule, nose: front, pair, trip: null, now: { s: 0, v: 0, stop: 0, door: 0 }, pace: { late: 0, rate: 1 }, gap: Infinity, held: 0, bold: 0, load: 0.2 + c.seed * 0.5, full: 0.4, roll: 0, slot: -1, paint: paints[(by === "horse" ? k : c.line) % paints.length], crew: k + (by === "horse" ? 40 : 0), boxes: [{ id: by === "horse" ? "horsecar" : "tram", x: 1e9, y: 0, z: 0, dx: 1, dy: 0, front, rear: body.rear, wide: body.wide, v: 0, team: pair?.teams[0] }], rung: -99, rise: 0, flip: 1, moved: false }; }) }; }), all = sorts.flatMap(({ cars }) => cars), fleetOf = (t: Tram): Map<Trip, Tram> => sorts[t.by === "horse" ? 1 : 0].fleet;
   const beside = (x: number, y: number, dx: number, dy: number): number => { for (let d = 2.7; d < 13; d += 0.4) if ((near(x + dy * d, y - dx * d)?.off ?? 9) > 0.6) return d; return 3; };
   const planOf = (by: Tram["by"]): Plan => ({
     ...rules.wait, inside: false, dream: false, old: true,
@@ -49,7 +50,7 @@ export const trams = async (scene: THREE.Scene, land: Land) => {
   const queues = await Promise.all(sorts.map(({ by, book, fleet }) => queue(book, fleet, land, planOf(by))));
   const place = new THREE.Matrix4(), bar = new THREE.Matrix4(), seat = new THREE.Matrix4(), move = new THREE.Matrix4(), ahead = new THREE.Vector3(), up = new THREE.Vector3(), left = new THREE.Vector3(), tint = new THREE.Vector4(), act = [0, 1, 0, 0], mid: Spot = { x: 0, y: 0, dx: 1, dy: 0, kind: 0 }, fore = { ...mid }, aft = { ...mid }, him: Box = { x: 0, y: 0, z: 0, dx: 1, dy: 0, front: 0.4, rear: -0.4, wide: 0.8, v: 0 };
   const floorAt = (x: number, y: number, kind: number): number | null => (kind === 1 ? land.deck(x, y) : null) ?? land.height(x, y);
-  let frame = 0, clock = -1e9;
+  let frame = 0, clock = -1e9, his: { t: Tram; n: number; seat: Seat; on: Aboard } | null = null;
   const gong = (t: Tram, far: number, every = 2.2): void => {
     if (uni.uT.value - t.rung < every || far > rules.bell) return;
     t.rung = uni.uT.value;
@@ -57,8 +58,10 @@ export const trams = async (scene: THREE.Scene, land: Land) => {
     play((c) => { for (const after of [0, 0.26]) for (const [hz, loud, lasts] of BELLS[t.by]) tone(c, loud, lasts, hz, hz * 0.996, "sine", way, after); });
   };
   const gives = (slot: number): -1 => { if (slot >= 0) { yard.cars.setVisibleAt(slot, false); yard.shade.setVisibleAt(slot, false); yard.slots.push(slot); } return -1; };
+  /** He is put down where he is. */
+  const drops = (): void => { if (his) his.on.gone = true; his = null; };
   const leaves = (t: Tram): void => { t.slot = gives(t.slot); if (t.pair) t.pair.slot = gives(t.pair.slot); };
-  const rests = (t: Tram): void => { if (t.trip) fleetOf(t).delete(t.trip); t.trip = null; t.boxes[0].x = 1e9; leaves(t); };
+  const rests = (t: Tram): void => { if (his?.t === t) drops(); if (t.trip) fleetOf(t).delete(t.trip); t.trip = null; t.boxes[0].x = 1e9; leaves(t); };
   /** Whoever walks on the rails steps aside when it rings; it brakes for those who are still there. */
   const rings = (t: Tram, nose: number, v: number): void => {
     const [b] = t.boxes, reach = Math.min(24, 5 + v * 2.6);
@@ -85,25 +88,26 @@ export const trams = async (scene: THREE.Scene, land: Land) => {
       t.held = seen.what === "vehicle" && t.pace.rate < 0.05 ? t.held + dt * 3 : 0;
       if (t.held > 9) { t.bold = 5; t.held = 0; }
       if (t.now.stop < 0) rings(t, nose, v);
-      if (me.lift < 2 && !me.indoors && Math.hypot(me.x - b.x, me.y - b.y) < 30) { him.x = me.x; him.y = me.y; him.z = b.z; close.length = 0; close.push(him); const he = sight(t.path, nose, v, b.wide / 2, close, null, false).gap; if (he < t.gap) { t.gap = he; gong(t, Math.hypot(me.x - b.x, me.y - b.y)); } }
+      if (me.lift < 2 && !me.indoors && !offered.carried && Math.hypot(me.x - b.x, me.y - b.y) < 30) { him.x = me.x; him.y = me.y; him.z = b.z; close.length = 0; close.push(him); const he = sight(t.path, nose, v, b.wide / 2, close, null, false).gap; if (he < t.gap) { t.gap = he; gong(t, Math.hypot(me.x - b.x, me.y - b.y)); } }
     }
     t.bold -= dt;
   };
   /** Somebody on a car or beside it: `turn` to the left of its way, `pace` when he walks. */
   const sit = (b: Box, who: number, x: number, y: number, z: number, name: string, own: number, turn = 0, base = place, pace = 0): void => { const [first, count, fps, speed] = town.all[who].acts[name] ?? town.all[who].acts.stand; act[0] = first; act[1] = count; act[2] = pace && speed ? (fps * pace) / speed : fps; act[3] = own % count; town.set(who, b.x, b.y, seat.copy(base).multiply(move.makeRotationY(turn).setPosition(x, y, z)), act, own, false, 0, 0, null, false); };
   const sitter = (t: Tram, n: number): [who: number, own: number] | null => { const own = part((n + 1) * AGAIN + t.seed); return own < t.load ? [Math.floor(part((n + 3) * 0.7549 + t.seed) * town.list.length), Math.floor(own * 4096)] : null; };
+  const benchAt = (n: number): number => (Math.floor(n / places.length) - (benches - 1) / 2) * pitch;
   const aboard = (t: Tram, open: boolean): void => {
     const b = t.boxes[0], driver = men[(t.crew * 3) % men.length];
     if (t.pair) {
       const { pair } = t, ahead = (pair.x - b.x) * b.dx + (pair.y - b.y) * b.dy >= 0 ? 1 : -1;
       if (leading(pair)) sit(b, driver, 0, 0, -LEADS, "walk", t.crew * 97, 0, bar, stall.led); else sit(b, driver, 0.05, stall.floor, stall.driver * ahead, "stand", t.crew * 97, ahead > 0 ? 0 : Math.PI);
-      for (let n = 0; n < stall.rows * 2; n += 1) { const one = sitter(t, n), left = n % 2 ? -1 : 1; if (one) sit(b, one[0], left * stall.side, stall.floor, (Math.floor(n / 2) - (stall.rows - 1) / 2) * stall.pitch, "sit", one[1], (-left * Math.PI) / 2); }
+      for (let n = 0; n < stall.rows * 2; n += 1) { const one = sitter(t, n), left = n % 2 ? -1 : 1; if (one && n > 1 && n < stall.rows * 2 - 2) sit(b, one[0], left * stall.side * t.flip, stall.floor, (Math.floor(n / 2) - (stall.rows - 1) / 2) * stall.pitch * t.flip, "sit", one[1], (-left * t.flip * Math.PI) / 2); }
       return;
     }
     sit(b, driver, 0.02, floor, motorman, "stand", t.crew * 97);
     if (!open) return;
     sit(b, men[(t.crew * 5 + 1) % men.length], -0.55, floor, -motorman - 0.1, "stand", t.crew * 61);
-    for (let n = 0; n < benches * places.length; n += 1) { const one = sitter(t, n); if (one) sit(b, one[0], places[n % places.length], floor, (Math.floor(n / places.length) - (benches - 1) / 2) * pitch, "sit", one[1]); }
+    for (let n = 0; n < benches * places.length; n += 1) { const one = sitter(t, n); if (one && !(his?.t === t && his.n === n)) sit(b, one[0], places[n % places.length] * t.flip, floor, benchAt(n) * t.flip, "sit", one[1]); }
   };
   const draws = (t: Tram, p: Pair, far: number, dt: number): void => {
     guide(p, t, t.boxes[0], dt);
@@ -118,16 +122,22 @@ export const trams = async (scene: THREE.Scene, land: Land) => {
     yard.cars.setColorAt(p.slot, tint.set(t.paint, 0, 0, 0) as unknown as THREE.Color);
     p.teams.forEach((team, k) => { drives.show(team, HORSES[k], bar, Math.abs(p.v), p.face, c, s, z, dt); });
   };
-  const show = (t: Tram, dt: number, closed: number): void => {
+  /** Puts its box where it is now. It says no where there is no ground yet, or too far away. */
+  const stands = (t: Tram): boolean => {
     spot(t.path, t.now.s, mid);
     spot(t.path, Math.min(t.path.long, t.now.s + HALF), fore);
     spot(t.path, Math.max(0, t.now.s - HALF), aft);
-    const [b] = t.boxes, far = Math.hypot(mid.x - me.x, mid.y - me.y), ex = fore.x - aft.x, ey = fore.y - aft.y, l = Math.hypot(ex, ey), straight = l > HALF * 1.3, dx = straight ? ex / l : mid.dx, dy = straight ? ey / l : mid.dy, za = floorAt(mid.x - dx * 2, mid.y - dy * 2, mid.kind), zb = floorAt(mid.x + dx * 2, mid.y + dy * 2, mid.kind);
-    if (za === null || zb === null || far > rules.see) { b.x = 1e9; leaves(t); return; }
+    const [b] = t.boxes, ex = fore.x - aft.x, ey = fore.y - aft.y, l = Math.hypot(ex, ey), straight = l > HALF * 1.3, dx = straight ? ex / l : mid.dx, dy = straight ? ey / l : mid.dy, za = floorAt(mid.x - dx * 2, mid.y - dy * 2, mid.kind), zb = floorAt(mid.x + dx * 2, mid.y + dy * 2, mid.kind);
+    if (za === null || zb === null || Math.hypot(mid.x - me.x, mid.y - me.y) > rules.see) { b.x = 1e9; return false; }
+    if (dx * b.dx + dy * b.dy < -0.5) t.flip = t.flip > 0 ? -1 : 1;
+    b.x = mid.x; b.y = mid.y; b.z = (za + zb) / 2; b.dx = dx; b.dy = dy; b.v = t.now.v * t.pace.rate; t.rise = (zb - za) / 4;
+    return true;
+  };
+  const show = (t: Tram, dt: number, closed: number): void => {
+    const [b] = t.boxes, { dx, dy } = b, far = Math.hypot(b.x - me.x, b.y - me.y);
     if (t.slot < 0) { t.slot = yard.slots.pop() ?? -1; if (t.slot < 0) { b.x = 1e9; return; } }
     const kind = footed(first[t.by], closed), shape = kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1);
-    b.x = mid.x; b.y = mid.y; b.z = (za + zb) / 2; b.dx = dx; b.dy = dy; b.v = t.now.v * t.pace.rate;
-    ahead.set(dx, (zb - za) / 4, -dy).normalize();
+    ahead.set(dx, t.rise, -dy).normalize();
     left.set(-dy, 0, -dx);
     up.crossVectors(ahead, left).normalize();
     place.makeBasis(left, up, ahead).setPosition(b.x, b.z + 0.02, -b.y);
@@ -139,30 +149,65 @@ export const trams = async (scene: THREE.Scene, land: Land) => {
     if (far + me.lift < rules.people) aboard(t, kind === first.electric);
     if (far < rules.watch) rides.push(b);
   };
+  /** One tram goes on to where it is at `now`. */
+  const goes = (t: Tram, now: number, dt: number): boolean => {
+    const trip = roundOf(t, now - t.pace.late);
+    if (trip !== t.trip) { const fleet = fleetOf(t); if (t.trip) fleet.delete(t.trip); t.trip = trip; if (trip) fleet.set(trip, t); }
+    if (!trip) { rests(t); return false; }
+    const was = t.now, here = Math.hypot(t.boxes[0].x - me.x, t.boxes[0].y - me.y) < rules.watch;
+    if (here) mind(t, dt); else t.gap = Infinity;
+    t.pace = keep(t.pace, was.v, dt, { gap: t.gap, goal: 0 });
+    t.now = whereAt(t, trip, now - t.pace.late);
+    if (t.now.stop >= 0) { if (was.stop < 0 && t.pair) t.pair.since = 0; if (was.stop < 0) t.full = t.now.stop === 0 || t.now.stop === trip.stops.length - 1 ? 0.15 : 0.15 + 0.7 * part((trip.id + t.now.stop * 31) * AGAIN); if (t.now.door > 0.5) t.load += Math.max(-0.12 * dt, Math.min(0.12 * dt, t.full - t.load)); }
+    else if (was.stop >= 0 && here) gong(t, Math.hypot(t.boxes[0].x - me.x, t.boxes[0].y - me.y));
+    if (stands(t)) return true;
+    if (his?.t === t) drops();
+    leaves(t);
+    return false;
+  };
   const step = (now: number, dt: number): void => {
     const on = past() && world.get().layers.today.transit && me.lift < 400, jumped = Math.abs(now - clock) > 5;
     clock = now;
     frame += 1;
     rides.length = 0;
     yard.cars.visible = yard.shade.visible = on;
+    if (!on || jumped || (his && !his.t.moved)) drops();
     if (!on) { for (const t of all) if (t.trip) rests(t); for (const q of queues) q.step(now, dt); return; }
     town.begin();
     const closed = uni.uSeason.value.x;
     for (const t of all) {
       if (jumped) { t.pace.late = 0; t.pace.rate = 1; if (t.pair) Object.assign(t.pair, unled()); }
-      const trip = roundOf(t, now - t.pace.late);
-      if (trip !== t.trip) { const fleet = fleetOf(t); if (t.trip) fleet.delete(t.trip); t.trip = trip; if (trip) fleet.set(trip, t); }
-      if (!trip) { rests(t); continue; }
-      const was = t.now, here = Math.hypot(t.boxes[0].x - me.x, t.boxes[0].y - me.y) < rules.watch;
-      if (here) mind(t, dt); else t.gap = Infinity;
-      t.pace = keep(t.pace, was.v, dt, { gap: t.gap, goal: 0 });
-      t.now = whereAt(t, trip, now - t.pace.late);
-      if (t.now.stop >= 0) { if (was.stop < 0 && t.pair) t.pair.since = 0; if (was.stop < 0) t.full = t.now.stop === 0 || t.now.stop === trip.stops.length - 1 ? 0.15 : 0.15 + 0.7 * part((trip.id + t.now.stop * 31) * AGAIN); if (t.now.door > 0.5) t.load += Math.max(-0.12 * dt, Math.min(0.12 * dt, t.full - t.load)); }
-      else if (was.stop >= 0 && here) gong(t, Math.hypot(t.boxes[0].x - me.x, t.boxes[0].y - me.y));
-      show(t, dt, closed);
+      if ((t.moved && !jumped) || goes(t, now, dt)) show(t, dt, closed);
+      t.moved = false;
     }
     for (const q of queues) q.step(now, dt);
   };
+  /** His seat goes with the tram: `x` to the left and `z` ahead in the car as it first stood, `side` the way he looks from it, 0 for ahead. */
+  const seatOn = (t: Tram, n: number, x: number, z: number, stepX: number, stepZ: number, deck: number, side: number, stands: boolean): Seat => {
+    const [b] = t.boxes, seat: Seat = { x: 0, y: 0, z: 0, face: 0 }, on: Aboard = { goes: (dt) => { const now = soon(dt); if (on.gone || !t.trip || Math.abs(now - clock) > 5) { on.gone = true; return; } his = { t, n, seat, on }; if (t.moved || goes(t, now, dt)) { t.moved = true; puts(dt); } }, gone: false, says: "Ride along", stands, step: { x: 0, y: 0 }, mid: { x: 0, y: 0 }, side: -1, floor: 0, road: 0, dx: 1, dy: 0, v: 0 };
+    const puts = (dt: number): void => {
+      const { flip } = t, { dx, dy } = b, a = z * flip, l = x * flip, sa = stepZ * flip, sl = stepX * flip, way = Math.atan2(dy, dx) + (side * flip * Math.PI) / 2, turn = Math.atan2(Math.sin(way - seat.face), Math.cos(way - seat.face));
+      seat.x = b.x + dx * a - dy * l; seat.y = b.y + dy * a + dx * l; seat.face += Math.abs(turn) < TURNS * dt ? turn : Math.sign(turn) * TURNS * dt;
+      on.mid.x = b.x + dx * sa; on.mid.y = b.y + dy * sa; on.step.x = on.mid.x - dy * sl; on.step.y = on.mid.y + dx * sl;
+      on.road = b.z + t.rise * sa; on.floor = b.z + 0.02 + t.rise * a + deck; seat.z = on.floor + (stands ? 0 : SITS);
+      on.dx = dx; on.dy = dy; on.v = b.v;
+    };
+    puts(Infinity);
+    return seat;
+  };
+  /** Any tram that stands takes him: on an open one a free place at the side, in a horse tram the last place by the door, on a closed one the platform at the back. */
+  const free = function* (x: number, y: number): Generator<Seat> {
+    if (!past()) return;
+    for (const t of all) {
+      const [b] = t.boxes, { flip } = t, ex = x - b.x, ey = y - b.y;
+      if (t.slot < 0 || b.v > STANDS || Math.abs(ex) + Math.abs(ey) > 12) continue;
+      const s = (ey * b.dx - ex * b.dy) * flip < 0 ? -1 : 1;
+      if (t.pair) { const back = ((t.pair.x - b.x) * b.dx + (t.pair.y - b.y) * b.dy >= 0 ? -1 : 1) * flip; yield seatOn(t, -1, s * stall.side, (back * (stall.rows - 1) * stall.pitch) / 2, s * 0.2, back * LEADS, stall.floor, -s, false); }
+      else if (footed(first.electric, uni.uSeason.value.x) !== first.electric) yield seatOn(t, -1, s * 0.5, -flip * PLATFORM, s, -flip * PLATFORM, floor, s, true);
+      else for (let n = s > 0 ? places.length - 1 : 0; n < benches * places.length; n += places.length) if (!sitter(t, n)) yield seatOn(t, n, places[n % places.length], benchAt(n), s * 1.02, benchAt(n), floor, 0, false);
+    }
+  };
+  banks.set("trams", { near: free });
   /** Where the trams near a place are, as circles, and a little ahead of them: nobody walks through one, and nobody stays standing before it. */
   const posts = (x: number, y: number): readonly Post[] => {
     let out: Post[] | null = null;

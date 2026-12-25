@@ -111,9 +111,11 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     });
     return away;
   };
+  /** What the clock will show in the next step, for a tram that carries him. */
+  const clockIn = (dt: number): number => (live() ? clockOf(Date.now() / 1000) : clock + dt);
   let bygone: Awaited<ReturnType<typeof import("../old/trams")["trams"]>> | null = null, laying = false;
   /** The trams of the 1890s are fetched when that city is first there. */
-  const lay = (): void => { laying = true; import("../old/trams").then(({ trams }) => trams(scene, land)).then((t) => { bygone = t; }).catch((e) => { console.warn("no trams", String(e)); setTimeout(() => { laying = false; }, 10000); }); };
+  const lay = (): void => { laying = true; import("../old/trams").then(({ trams }) => trams(scene, land, clockIn)).then((t) => { bygone = t; }).catch((e) => { console.warn("no trams", String(e)); setTimeout(() => { laying = false; }, 10000); }); };
   const step = (dt: number): void => {
     const on = layers().transit && !me.dream, state = `${me.dream} ${live()} ${live() ? "" : world.get().hour}`;
     frame += 1;
