@@ -15,3 +15,7 @@ Dogs: Quaternius, Ultimate Animated Animals, https://quaternius.com/packs/ultima
 
 Animals
 Horse: Horse Run Cycle On Place by Amitesh Nandan, https://sketchfab.com/3d-models/horse-run-cycle-on-place-8451f03cb1564436bfaa3964dd619a86, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: black coat, skeleton, walk and trot, mane, tail, saddle and bridle added, fewer triangles
+Outdoor rinks
+Outlines: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright
+Kinds, huts and lights of the rinks: City of Ottawa open data, layer Outdoor Rinks, https://maps.ottawa.ca/arcgis/rest/services/Parks_Inventory/MapServer/13
+
