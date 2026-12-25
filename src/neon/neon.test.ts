@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import look from "./look.json" with { type: "json" };
+import { dressed, mayGlow, next, zonesOf } from "./rules.ts";
+import { frontsOf, lampsOf, tubesOf } from "./tubes.ts";
+
+const all = () => true, much = { panel: 1, blade: 0, crown: 1, corner: 1 };
+const night = { way: [0, 1, 0], sun: [1, 1, 1], power: 1, top: [0, 0, 0], haze: [0, 0, 0], sky: [0, 0, 0], ground: [0, 0, 0], fill: 1, mirror: 0, night: 1, exposure: 1 } as unknown as Parameters<typeof dressed>[0];
+test("the button goes round all versions and comes back", () => {
+  const styles = ["today", "solarpunk", "cyberpunk"];
+  assert.deepEqual([next(styles, "today"), next(styles, "solarpunk"), next(styles, "cyberpunk")], ["solarpunk", "cyberpunk", "today"]);
+});
+test("a version changes the light wholly at night and only a little by day, and never the hour of the sun", () => {
+  assert.equal(dressed(night, { fill: 3 }, 0.25).fill, 3);
+  assert.equal(dressed({ ...night, night: 0 }, { fill: 3, night: 1 }, 0.25).fill, 1.5);
+  assert.equal(dressed({ ...night, night: 0 }, { night: 1 }, 0.25).night, 0);
+});
+test("no neon near memorials, places of worship and Indigenous works", () => {
+  const names = ["National War Memorial", "Notre-Dame Cathedral Basilica", "St Patrick’s Basilica", "Knox Church", "First Baptist Church", "Dominion-Chalmers", "Saint Brigid’s", "All Saints", "Blessed Sacrament Church", "The Three Watchmen", "Thunderhead", "Reconciliation, the Peacekeeping Monument", "National Holocaust Monument", "Ādisōke"];
+  for (const name of names) {
+    const zones = zonesOf([{ name, mx: 100, my: 0, r: 8 }], look.quiet.names);
+    assert.equal(zones.length, 1, name);
+    assert.equal(mayGlow(zones, look.quiet.metres, 167, 0), false);
+    assert.equal(mayGlow(zones, look.quiet.metres, 169, 0), true);
+  }
+  assert.equal(zonesOf([{ name: "ByWard Market Building", mx: 0, my: 0, r: 5 }], look.quiet.names).length, 0);
+});
+test("Parliament carries no advert", () => {
+  for (const name of ["Centre Block", "East Block", "West Block", "Peace Tower", "Library of Parliament"]) assert.equal(zonesOf([{ name, mx: 0, my: 0, r: 5 }], look.plain).length, 1, name);
+});
+const wall = (to: number, house = 0) => [0, 0, 30, 0, 0, to, 70, house];
+test("a panel hangs outside its wall, above the shops and below the roof", () => {
+  const panels = tubesOf(wall(40), all, much, 5).filter((t) => t.kind === "panel");
+  assert.equal(panels.length, 1);
+  const [{ at, wide, tall }] = panels;
+  assert.ok(at[1] < 0 && at[0] >= 0 && at[0] + wide[0] <= 30);
+  assert.ok(at[2] >= 78 && at[2] + tall[2] <= 110);
+});
+test("only a tower has a lit crown, and a house that must stay dark has nothing", () => {
+  assert.equal(tubesOf(wall(12), all, much, 5).filter((t) => t.kind === "line").length, 0);
+  assert.ok(tubesOf(wall(40), all, much, 5).some((t) => t.kind === "line"));
+  assert.equal(tubesOf(wall(40), () => false, much, 5).length, 0);
+  assert.equal(tubesOf(wall(40, 3), all, much, 5, (house) => house !== 3).length, 0);
+});
+test("the light of a name and of a shop front falls on the street, not in the house", () => {
+  const [lamp] = lampsOf([], [[0, 0, 10, 0, 70, 4, "Café", "cafe"]] as unknown as Parameters<typeof lampsOf>[1], all, () => 2);
+  assert.ok(lamp.y < 0);
+  assert.ok(frontsOf([0, 0, 240, 0, 0, 10, 70, 0], all).every(({ y }) => y < 0));
+  assert.equal(frontsOf([0, 0, 240, 0, 0, 10, 70, 0], () => false).length, 0);
+});

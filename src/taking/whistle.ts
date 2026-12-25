@@ -24,6 +24,8 @@ export const whistle = () => {
     crash: (much: number): void => play((c) => { rush(c, 0.5 + much * 0.7, 0.22, 3200, 300); tone(c, 0.7 + much * 0.4, 0.25, 95, 38, "sine"); if (much > 0.35) for (const [k, hz] of [2350, 3170, 4120].entries()) { rush(c, 0.35 * much, 0.3, hz, hz * 0.7, undefined, 0.05 + k * 0.045); } }),
     /** Something heavy meets somebody. */
     thud: (): void => play((c) => { tone(c, 0.9, 0.16, 105, 42, "sine"); rush(c, 0.5, 0.09, 700, 160); }),
+    /** A driver who has just seen him. */
+    horn: (way: Way): void => play((c) => { for (const hz of [415, 523]) for (const at of [0, 0.24]) tone(c, 0.16, at ? 0.55 : 0.16, hz, hz, "square", { ...way, reach: 22 }, at); }),
     /** It hits him. */
     hurt: (): void => play((c) => { tone(c, 0.9, 0.2, 120, 40, "sine"); rush(c, 0.6, 0.12, 900, 180); }),
     hooves: (way: Way, step: number): void => play((c) => { for (const [k, hz] of [[0, 620], [0.5, 540]]) { const from = hz * (0.94 + Math.random() * 0.12); tone(c, 0.64, 0.075, from, from * 0.35, "triangle", { ...way, reach: 14 }, k * step); } }),

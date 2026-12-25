@@ -7,7 +7,7 @@
       { "action": "jump", "is": "press", "says": "Hop", "keyboard": ["Space"], "gamepad": ["Gamepad_FaceButton_Bottom"] },
       { "action": "rise", "is": "hold", "says": "Go up", "keyboard": ["Space"], "gamepad": ["Gamepad_RightTriggerAxis"] },
       { "action": "sink", "is": "hold", "says": "Go down", "keyboard": ["KeyC"], "gamepad": ["Gamepad_LeftTriggerAxis"] },
-      { "action": "swap", "is": "press", "says": "Today or solarpunk", "keyboard": ["KeyT"], "gamepad": ["Gamepad_DPad_Up"] },
+      { "action": "swap", "is": "press", "says": "Today, solarpunk or cyberpunk", "keyboard": ["KeyT"], "gamepad": ["Gamepad_DPad_Up"] },
       { "action": "search", "is": "press", "says": "Search", "keyboard": ["/"], "gamepad": ["Gamepad_Special_Left"] },
       { "action": "map", "is": "press", "says": "Large map", "keyboard": ["KeyM"], "gamepad": ["Gamepad_DPad_Down", "Touchpad"] },
       { "action": "closer", "is": "press", "says": "Zoom the map in", "keyboard": ["+", "="], "gamepad": [] },

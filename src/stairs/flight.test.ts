@@ -55,3 +55,10 @@ test("two corners close together share the room between them", () => {
   assert.ok(f.risers.every((s, k) => !k || s >= f.risers[k - 1]));
   assert.ok(f.risers.every((s) => s < 5 - 0.7 || s > 6.5 + 0.7));
 });
+test("a stair ends at its top, also when its length is a hair over a whole millimetre", () => {
+  for (const long of [5.0004, 5.0006, 11.0827]) for (const mid of [2, 3.0007]) {
+    const f = flight({ ...plain, at: [0, 0, 10, 9.8, mid, 0, 10.6, 9.8, long, 0, 11.6, 9.8] }), last = f.cuts[f.cuts.length - 1];
+    assert.ok(Math.abs(last.x - long) < 2e-3 && Math.abs(last.line - 11.6) < 1e-3, `the last cut lies at ${last.x}, height ${last.line}`);
+    assert.ok(f.cuts.every((c, k) => !k || c.x >= f.cuts[k - 1].x));
+  }
+});

@@ -12,9 +12,9 @@ import { hold } from "./hold";
 import { type Mount, nameOf, taken } from "./taken.ts";
 import type { Player } from "./player";
 
-const NEAR = 1.0, NOD = 16;
+const NEAR = 1.0, NOD = 16, FLAT = 1.5, THICK = 0.16;
 export const self = async (scene: THREE.Scene, player: Player) => {
-  const { id, bones, frames, acts: table } = await about(), floor = { value: 0 }, me = await figure(id, bones, frames, floor), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), made = new Map<string, Drawer | null>();
+  const { id, bones, frames, acts: table } = await about(), floor = { value: 0 }, me = await figure(id, bones, frames, floor), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), over = new THREE.Quaternion(), across = new THREE.Vector3(), made = new Map<string, Drawer | null>();
   let nod = 0, faces = 0;
   const fetched = (ride: Vehicle, other: Mount | null): Drawer | null => {
     const { draw } = rows[ride], name = other ? nameOf(other) : ride;
@@ -45,7 +45,12 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     (held?.floor ?? floor).value = p.z;
     whole.position.set(p.x, p.z, -p.y);
     whole.quaternion.setFromAxisAngle(up, faces + Math.PI / 2);
-    (held?.figure ?? me).play(acts[g.now], g.at[g.now], acts[g.old], g.at[g.old], g.mix * g.mix * (3 - 2 * g.mix));
+    if (p.flat) {
+      /** His head goes where he flies, so he turns over about the line across that way. */
+      whole.quaternion.premultiply(over.setFromAxisAngle(across.set(Math.sin(p.way), 0, Math.cos(p.way)), -p.flat * FLAT));
+      whole.position.y += p.flat * THICK;
+      (held?.figure ?? me).play(acts.run, acts.run[1] * 0.3, acts.stand, g.at.stand, 1 - 0.75 * p.flat);
+    } else (held?.figure ?? me).play(acts[g.now], g.at[g.now], acts[g.old], g.at[g.old], g.mix * g.mix * (3 - 2 * g.mix));
     held?.carry(acts[g.now][0] + (Math.floor(g.at[g.now]) % acts[g.now][1]));
   };
 };

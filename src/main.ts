@@ -93,6 +93,10 @@ import { barred, frozen, iceAt } from "./rinks/ice";
 import { inPool } from "./rinks/pools";
 import { rinks } from "./rinks";
 import { winter } from "./winter";
+import { clockFor } from "./versions";
+import type { Neon } from "./neon";
+import { next } from "./neon/rules";
+import { STYLES } from "./state";
 import { world } from "./world";
 import { yards } from "./yards";
 import { beaches } from "./beach";
@@ -135,8 +139,7 @@ const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, blocks, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); decks.forEach(lay); });
-const dug = Promise.all([json<Dug>("/under").then((l) => { passages(scene, dig(l)); }, () => {}), json<Through[]>("/through").then((l) => { rooming(scene, pierce(l)); }, () => {})]);
-json<Stair[]>("/stairs").then((l) => { stairs(scene, settle(l)); }, () => {});
+const dug = Promise.all([json<Dug>("/under").then((l) => { passages(scene, dig(l)); }, () => {}), json<Through[]>("/through").then((l) => { rooming(scene, pierce(l)); }, () => {}), json<Stair[]>("/stairs").then((l) => { stairs(scene, settle(l)); }, () => {})]);
 laid.then(async () => {
   const all = new THREE.Group();
   await outskirts.catch(() => null);
@@ -179,7 +182,7 @@ const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
 const site: Stage = { crowd: () => crowd.now, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
-  view: { scene, camera, hit: (px, py) => hit(px, py), ray: (from, way, far) => ray(from, way, far), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } }, warm: async (things) => { for (const o of things) await renderer.compileAsync(o, camera, scene); } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn, stands: stands(() => stuff.now?.list), ground: (x, y) => land.height(x, y) ?? me.lift, posts: land.posts }, play = games(site), takes = taking(site);
+  view: { scene, camera, hit: (px, py) => hit(px, py), ray: (from, way, far) => ray(from, way, far), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } }, warm: async (things) => { for (const o of things) await renderer.compileAsync(o, camera, scene); } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn, throws: walker.throws, rolling: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], stands: stands(() => stuff.now?.list), ground: (x, y) => land.height(x, y) ?? me.lift, posts: land.posts }, play = games(site), takes = taking(site);
 const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; await laid.catch(() => null); return doors.block(await raise(i, j, { scene, marks, kinds, books: put.books, at: (x, y) => blocks.get(`${x},${y}`), read: (lot) => homes.draws(lot) && !put.books.redone(lot.own) }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift, covered: () => curtain.phase !== "open" });
 
 const { hit, ray, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land));
@@ -200,13 +203,22 @@ const point = (dt: number): void => {
   mark.show(dt, h && h.far > 1.6 ? h : null);
 };
 
-world.set({ style: me.dream ? "solarpunk" : "today" });
+world.set({ style: me.dream ? "solarpunk" : world.get().style === "solarpunk" ? "today" : world.get().style });
 world.on((now, old) => {
   if (now.style === old.style) return;
-  me.dream = now.style === "solarpunk" ? 1 : 0;
+  const dream = now.style === "solarpunk" ? 1 : 0, clocked = clockFor(now, old);
+  if (clocked) queueMicrotask(() => world.set(clocked));
+  if (dream === me.dream) return;
+  me.dream = dream;
   uni.uWave.value.set(me.x, me.y, 0, me.dream);
 });
-const turn = () => { world.set({ style: me.dream ? "today" : "solarpunk" }); };
+let neon: { now: Neon | null } | null = null;
+/** The lights of the neon city are fetched when he first goes there. */
+const lights = (now: number): void => {
+  if (world.get().style === "cyberpunk") neon ??= late("neon", import("./neon").then((m) => m.neon(scene, blocks)));
+  neon?.now?.step(now);
+};
+const turn = () => { world.set({ style: next(STYLES, world.get().style) }); };
 if (!me.dream) uni.uWave.value.set(me.x, me.y, 0, 1);
 const wave = (dt: number, clock: number): void => {
   const w = uni.uWave.value;
@@ -396,6 +408,7 @@ beat.start(renderer, (now) => {
   log.part("move");
   point(dt);
   wave(dt, clock);
+  lights(now);
   const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`), out = mall.now?.look(walker.eye() ?? 0) ?? true;
   fit();
   log.part("pointer");

@@ -1,0 +1,21 @@
+{
+  "hour": 22.5,
+  "open": true,
+  "lit": [1.42, 1.25],
+  "air": { "snow": 0, "snowing": 0, "rain": 0.4, "cloud": 0.7, "mist": 0.25 },
+  "light": { "sun": [0.42, 0.40, 1.0], "power": 0.3, "top": [0.012, 0.010, 0.055], "haze": [0.050, 0.017, 0.082], "sky": [0.34, 0.32, 0.95], "ground": [0.62, 0.16, 0.50], "fill": 0.42, "mirror": 0.10, "night": 1, "exposure": 1.38 },
+  "day": 0.3,
+  "wet": 1,
+  "haze": 0.9,
+  "colours": ["#ff2fb8", "#1fdcff", "#ffae2b", "#8a5cff", "#2dffb2", "#ff4a3d"],
+  "density": { "panel": 0.3, "blade": 0.34, "crown": 0.72, "corner": 0.3 },
+  "quiet": { "metres": 60, "names": "memorial|monument|church|cathedral|basilica|chalmers|brigid|all saints|sacrament|watchmen|thunderhead|holocaust|ādisōke", "sorts": "relig|church|worship|mosque|temple|synagogue|funeral|cemetery" },
+  "plain": "centre block|east block|west block|peace tower|library of parliament|supreme court|rideau hall",
+  "says": [
+    ["NOODLES"], ["OPEN ALL NIGHT"], ["NIGHT MARKET"], ["CLOUD NINE HOTEL"], ["SPARE PARTS"], ["DREAMS FOR RENT"], ["ORBIT LOUNGE"], ["CANAL CASINO"], ["TWO MOONS"], ["RAIN CHECK"],
+    ["NOUILLES"], ["OUVERT LA NUIT"], ["MARCHÉ DE NUIT"], ["HÔTEL DU CANAL"], ["RÉPARATIONS"], ["PIÈCES ET CÂBLES"], ["RÊVES À LOUER"], ["CAFÉ MINUIT"], ["LA PLUIE"],
+    ["ラーメン", "stack"], ["夜市", "stack"], ["電気", "stack"], ["ホテル", "stack"], ["喫茶", "stack"], ["未来", "stack"],
+    ["국수", "stack"], ["노래방", "stack"], ["약국", "stack"], ["호텔", "stack"], ["시장", "stack"],
+    ["مقهى"], ["صيدلية"], ["مطعم"], ["سوق"]
+  ]
+}
