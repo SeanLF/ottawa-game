@@ -18,7 +18,7 @@
     "thing": { "leaves": 1, "says": "Broke what belongs to the city", "fine": 600, "charge": "City property", "accuse": "Biens de la Ville" },
     "noise": { "leaves": 1, "says": "Honked without end", "fine": 110, "charge": "Noise complaint", "accuse": "Plainte pour bruit" },
     "speed": { "leaves": 1, "says": "Drove too fast", "fine": 490, "charge": "Speeding", "accuse": "Excès de vitesse" },
-    "crash": { "leaves": 1, "says": "Drove into a car", "fine": 1500, "charge": "Fender bender", "accuse": "Tôle froissée", "covered": "all" },
+    "crash": { "leaves": 1, "says": "Drove into a car", "fine": 1500, "charge": "Fender bender", "accuse": "Accrochage", "covered": "all" },
     "weapon": { "leaves": 1, "says": "Held a weapon", "fine": 800, "charge": "Waving a weapon", "accuse": "Arme brandie" },
     "bang": { "leaves": 2, "says": "Fired a gun", "fine": 250, "charge": "Noise complaint", "accuse": "Plainte pour bruit" },
     "shot": { "leaves": 2, "says": "Shot somebody", "fine": 12000, "charge": "Shot somebody", "accuse": "Coup de feu sur quelqu'un" },
