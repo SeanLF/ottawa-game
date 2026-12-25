@@ -12,7 +12,7 @@ import type { Parked, Ride } from "../../traffic";
 import { world } from "../../world";
 import { quietAt } from "../quiet";
 import { patience } from "./chase.ts";
-import { type End, ended, release, says } from "./end.ts";
+import { dims, type End, ended, release, says } from "./end.ts";
 import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
 import { officers } from "./officers.ts";
 import { landing, meant, rides, upset } from "./taking.ts";
@@ -108,8 +108,8 @@ export const start: Module["start"] = async (stage, row) => {
     if (end?.kind === "caught" && was !== "caught") caught();
     if (end?.kind === "free" && was === "caught") freed();
     lights.ring = hidden && law.leaves && t - law.hidden > SETTLED ? ahead(law, t, rules) : 0;
-    const leaves = { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: reason(law, t, rules) }, line = says(end, { leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) || (t - begun < HELLO ? "Walk up to somebody on a bike and take it: {take}" : ""), turns = arrows.map((a) => Math.round(a * 20) / 20), now = JSON.stringify([leaves, line, turns]);
-    if (now !== told) { told = now; stage.board({ leaves, arrows: turns, counts: [], sight: "off", hits: 0, hurts: 0, line, again: false }); }
+    const leaves = { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: reason(law, t, rules) }, line = says(end, { leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) || (t - begun < HELLO ? "Walk up to somebody on a bike and take it: {take}" : ""), turns = arrows.map((a) => Math.round(a * 20) / 20), dark = dims(end, t), now = JSON.stringify([leaves, line, dark, turns]);
+    if (now !== told) { told = now; stage.board({ leaves, arrows: turns, counts: [], sight: "off", hits: 0, hurts: 0, line, again: false, dims: dark }); }
   };
   return {
     step: (dt, ready) => {

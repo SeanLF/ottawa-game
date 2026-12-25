@@ -88,9 +88,10 @@ const Leaves = ({ now, of, fades, why }: { now: number; of: number; fades: numbe
 const Round = () => {
   const now = useView("game"), busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
   if (!now) return null;
-  const { hearts, leaves, arrows = [], counts, sight, hits, hurts, line, again } = now;
+  const { hearts, leaves, arrows = [], counts, sight, hits, hurts, line, again, dims } = now;
   return (
     <>
+      {dims !== undefined && <i aria-hidden className={cn("pointer-events-none! fixed inset-0 bg-black transition-opacity duration-300 ease-out", dims ? "opacity-100" : "opacity-0")} />}
       {hurts > 0 && <i key={`hurt ${hurts}`} aria-hidden className="pointer-events-none! fixed inset-0 animate-hurt opacity-0 shadow-[inset_0_0_140px_36px_#d0021bdd]" />}
       {sight !== "off" && !busy && (
         <span aria-hidden className="pointer-events-none! fixed top-1/2 left-1/2 size-0">

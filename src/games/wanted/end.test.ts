@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type End, ended, release, says } from "./end.ts";
+import { dims, type End, ended, release, says } from "./end.ts";
 
 const run = (from: End, steps: { t: number; held?: number | null; fell?: boolean }[]) => steps.reduce<End>((was, { t, held = null, fell = false }) => ended(was, { t, held, grips: 0.35, fell }), from);
 test("a short touch does not catch him, a hand that stays does, and then he is set free by itself", () => {
@@ -9,6 +9,14 @@ test("a short touch does not catch him, a hand that stays does, and then he is s
   assert.equal(run(null, [{ t: 1.2, held: 0.8 }, { t: 2, held: 0.8 }])?.kind, "caught");
   assert.equal(run(null, [{ t: 1.2, held: 0.8 }, { t: 4 }])?.kind, "free");
   assert.equal(run(null, [{ t: 1.2, held: 0.8 }, { t: 4 }, { t: 9 }]), null);
+});
+test("the picture is dark at the moment he is moved, and only then", () => {
+  const kinds: string[] = [];
+  let end = run(null, [{ t: 1, held: 0 }]), dark = 0;
+  for (let t = 1; t < 12; t += 0.02) { end = run(end, [{ t }]); kinds.push(`${end?.kind} ${dims(end, t)}`); if (dims(end, t)) dark += 0.02; }
+  assert.deepEqual([...new Set(kinds)], ["caught false", "caught true", "free true", "free false", "undefined false"]);
+  assert.ok(dark > 0.6 && dark < 0.8, String(dark));
+  assert.equal(dims({ kind: "lost", since: 1 }, 1.1), false);
 });
 test("when the last leaf falls the chase is lost, and the line goes away again", () => {
   assert.equal(run(null, [{ t: 5, fell: true }])?.kind, "lost");
