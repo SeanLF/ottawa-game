@@ -10,7 +10,9 @@ export type Picture = readonly [take: Take, at: number, share: number];
 export interface Drawn<Q, V> { cells: Float32Array; turns: Q[]; hips: V; share: number; sinks: number }
 
 export const PUSH = 0.08;
-const HOP = 5.8, PULL = 12, BENT = 0.8, PUSHED = 4, TUCKED = 14, OPENS = 26, OPEN = 50, WIDEST = 18, SPREAD = 0.19, LONG = 1, FLAILS = 3.5, REACH = 0.17, FPS = 30, JOIN = { stand: 0.04, run: 0.1, edge: 0.18, land: 0.12 }, SINK = { soft: 5, hard: 13 }, DEEP = { soft: 0.55, hard: 1, ran: 0.65 }, STAYS = { soft: 0.08, hard: 0.34, ran: 0.5 }, ENDS = { soft: 0.42, hard: 1 }, HASTE = 0.8;
+/** How fast he falls, in m/s². */
+export const PULL = 14;
+const HOP = 5.8, BENT = 0.8, PUSHED = 4, TUCKED = 14, OPENS = 26, OPEN = 50, WIDEST = 18, SPREAD = 0.19, LONG = 1, FLAILS = 3.5, REACH = 0.17, FPS = 30, JOIN = { stand: 0.04, run: 0.1, edge: 0.18, land: 0.12 }, SINK = { soft: 5, hard: 13 }, DEEP = { soft: 0.55, hard: 1, ran: 0.65 }, STAYS = { soft: 0.08, hard: 0.34, ran: 0.5 }, ENDS = { soft: 0.42, hard: 1 }, HASTE = 0.8;
 const part = (v: number): number => Math.min(1, Math.max(0, v)), smooth = (v: number): number => { const t = part(v); return t * t * (3 - 2 * t); }, lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const runs = (speed: number): number => smooth((speed - 1.8) / 2);
 const joins = (l: Leap): number => smooth(l.t / (l.jumped ? lerp(JOIN.stand, JOIN.run, l.ran) : JOIN.edge));
