@@ -1,0 +1,10 @@
+{
+  "scooter": { "wheel": 0.1, "act": "scoots", "both": true, "near": 5000, "far": 500 },
+  "board": { "act": "boards", "near": 2000, "far": 200 },
+  "monowheel": { "wheel": 0.148, "act": "wheels", "both": false, "near": 5000, "far": 500 },
+  "skates": { "near": 4000, "far": 300 },
+  "skis": { "near": 3000, "far": 300 },
+  "dogsled": { "near": 7000, "far": 700 },
+  "snowmobile": { "near": 9000, "far": 900 },
+  "snowmobile-quiet": { "from": "snowmobile-dream", "near": 9000, "far": 900 }
+}

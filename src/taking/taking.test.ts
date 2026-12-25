@@ -33,6 +33,7 @@ test("every bike of the street can be ridden", () => {
 test("a bike that stands with its nose to a shop window is turned to the open street", () => {
   const shop = (x: number) => x < 2.5;
   assert.equal(headway({ x: 0, y: 0, face: 0 }, () => true), 0);
-  assert.equal(headway({ x: 0, y: 0, face: 0 }, shop), Math.PI);
+  assert.equal(headway({ x: 0, y: 0, face: 0 }, shop), Math.PI / 2);
+  assert.equal(headway({ x: 0, y: 0, face: Math.PI }, shop), Math.PI * 1.5);
   assert.equal(headway({ x: 0, y: 0, face: 0 }, (x) => shop(x) && x > -3), Math.PI / 2);
 });

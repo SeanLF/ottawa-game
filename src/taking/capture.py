@@ -11,7 +11,7 @@ with sync_playwright() as p:
     g = b.new_page()
     g.on("pageerror", lambda e: print("ERROR", str(e)[:300]))
     g.goto(f"{page}/src/taking/capture.html")
-    g.wait_for_function("window.capture", timeout=30000)
+    g.wait_for_function("() => !!window.capture", timeout=30000)
     for name in sys.argv[3:]:
         ride, *dream = name.split(" ")
         try: parts = g.evaluate("([ride, dream]) => capture(ride, dream)", [ride, bool(dream)])

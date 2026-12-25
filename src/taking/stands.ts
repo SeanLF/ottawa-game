@@ -2,16 +2,18 @@ import { chosen } from "../people/chosen.ts";
 import street from "../traffic.json" with { type: "json" };
 import { rides, type Spot } from "./taking.ts";
 
-/** A bike stand of the city: a ring, a hoop, a comb. */
-export interface Stand extends Spot { kind: string; face: number; seed: number }
+/** A piece of street furniture; `city` 0 stands in both worlds, 1 only today, 2 only in Solarpunk. */
+export interface Stand extends Spot { kind: string; face: number; seed: number; city: number }
 export interface Waiting extends Spot { key: string; face: number; model: string; paint: string }
 
 const { at, share, room, most, shared } = rides.stands, KEEPS = 1.3;
-const part = (seed: number, salt: number): number => (((seed + 1) * salt) % 1 + 1) % 1;
+export const part = (seed: number, salt: number): number => (((seed + 1) * salt) % 1 + 1) % 1;
+/** Whether it is there in this world. */
+export const there = ({ city }: Stand, dream: boolean): boolean => city === 0 || (city === 2) === dream;
 /** The kinds of stand a bike can lean on. */
 export const KINDS: readonly string[] = Object.keys(at);
 /** The bikes that stand there: always the same ones at the same stand, the nearest first. In Solarpunk they are everybody's and look alike. */
-export const waiting = (stands: readonly Stand[], me: Spot, dream: boolean): Waiting[] => stands.filter((s) => (s.kind === "rack_way") === dream)
+export const waiting = (stands: readonly Stand[], me: Spot, dream: boolean): Waiting[] => stands.filter((s) => there(s, dream))
   .map((s) => ({ s, far: Math.hypot(s.x - me.x, s.y - me.y) }))
   .filter(({ s, far }) => far < room * KEEPS && s.kind in at && part(s.seed, 0.61803) < share)
   .sort((a, b) => a.far - b.far).slice(0, most)
