@@ -11,7 +11,7 @@ const newest = new Map();
 for (const f of readdirSync(cache)) { const m = /^t(\d+)_(-?\d+)_(-?\d+)\.json$/.exec(f), key = m && `${m[2]}_${m[3]}`; if (m && +m[1] > (newest.get(key) ?? 0)) newest.set(key, +m[1]); }
 const dice = (seed) => { let s = (Math.abs(seed) % 2147483646) + 1; return () => (s = (s * 16807 + 11) % 2147483647) / 2147483647; }, round = (v, n = 100) => Math.round(v * n) / n;
 const inside = (t, x, y) => { let neg = false, pos = false; for (let k = 0; k < 3; k += 1) { const n = (k + 1) % 3, c = (t[n * 2] - t[k * 2]) * (y - t[k * 2 + 1]) - (t[n * 2 + 1] - t[k * 2 + 1]) * (x - t[k * 2]); neg ||= c < 0; pos ||= c > 0; } return !(neg && pos); };
-const MODELS = ["roof_path", "stair_house", "glasshouse", "roof_pergola", "table_parasol", "bench_rib", "roof_border", "roof_shrub", "asters"], roofsOf = {}, told = {}, seen = new Set(), used = new Set(), square = ([x, y]) => `${Math.floor(x)},${Math.floor(y)}`;
+const MODELS = ["roof_path", "stair_house", "glasshouse", "roof_pergola", "table_shade", "bench_rib", "roof_border", "roof_shrub", "asters"], roofsOf = {}, told = {}, seen = new Set(), used = new Set(), square = ([x, y]) => `${Math.floor(x)},${Math.floor(y)}`;
 
 const garden = (own, triangles, walls, field) => {
   const roll = dice(own), longest = walls.reduce((a, b) => (Math.hypot(b[2] - b[0], b[3] - b[1]) > Math.hypot(a[2] - a[0], a[3] - a[1]) ? b : a)), turn = Math.atan2(longest[3] - longest[1], longest[2] - longest[0]), c = Math.cos(turn), s = Math.sin(turn);
@@ -38,7 +38,7 @@ const garden = (own, triangles, walls, field) => {
   for (let u = main.a + 3; u < main.b - 3; u += 2) if (beside(main, u, 4, 2.6, 2.2, "stair_house")) break;
   if (open > 1400) for (let k = 0; k < Math.min(3, Math.ceil(open / 2600)); k += 1) somewhere(lines[k % lines.length], 4.4, 4.6, 2.6, "glasshouse");
   for (let k = 0; k < Math.min(4, Math.ceil(open / 1800)); k += 1) somewhere(lines[(k + 1) % lines.length], 3.8, 3.2, 2.3, "roof_pergola");
-  for (let k = 0; k < Math.min(7, Math.ceil(open / 800)); k += 1) somewhere(lines[k % lines.length], 3.3, 1.9, 1.9, "table_parasol");
+  for (let k = 0; k < Math.min(7, Math.ceil(open / 800)); k += 1) somewhere(lines[k % lines.length], 3.3, 1.9, 1.9, "table_shade");
   for (const [k, l] of lines.entries()) for (let u = l.a + 3, step = 0; u < l.b - 3; u += 5, step += 1) { const what = (step + k) % 3; if (what === 0) { beside(l, u, 2.8, 1.2, 0.7, "bench_rib"); beside(l, u + 1, 3, 2.1, 0.8, "roof_border"); } else { beside(l, u, 3, 2.1, 0.8, "roof_border"); if (what === 1) beside(l, u, 3, 2.1, 0.8, "roof_border"); } }
   for (let v = 3; v < D - 3; v += 1) for (let u = 3; u < W - 3; u += 1) if (at(u, v) > 2.2 && roll() < 0.035 && fits(u, v, 2.6, 2.6, 1.2)) { put("roof_shrub", u, v, roll() * 6.28, 0.85 + 0.5 * roll()); take(u, v, 2.6, 2.6); if (roll() < 0.4 && fits(u + 3.4, v, 0.6, 0.6)) put("asters", u + 3.4, v, roll() * 6.28); }
   if (open > 2600) for (let v = 4; v < D - 4; v += 3) for (let u = 4; u < W - 4; u += 6) if (at(u, v) > 5 && Math.sin(u * 0.05 + own) > 0.2 && fits(u, v, 2.2, 0.9, 3)) { put("roof_border", u, v, UP); take(u, v, 2.2, 0.9); }

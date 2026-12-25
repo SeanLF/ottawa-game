@@ -1,5 +1,6 @@
 import { input } from "../controls";
 import { me } from "../core";
+import { happen } from "../happens.ts";
 import { world } from "../world";
 import type { Contact } from "./contact.ts";
 
@@ -10,6 +11,7 @@ let last = 0;
 export const felt: { cause: Cause; at: number; x: number; y: number; lift: number; strong: number }[] = [];
 /** Shakes the controller in his hands, no other one, and remembers why. */
 export const rumble = (cause: Cause, strong: number, weak: number, duration: number): void => {
+  happen("felt", cause, Math.min(1, strong));
   const now = performance.now(), motor = input.holder()?.vibrationActuator;
   if (!motor || !world.get().vibration || now - last < GAP) return;
   last = now;
