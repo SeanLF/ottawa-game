@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { drawers as flights } from "../fly";
+import { air } from "../fly/air";
 import { type Fly, flyers } from "../fly/flight.ts";
 import { drawers } from "../rides";
 import { about } from "../rides/board";
@@ -12,29 +13,38 @@ import { hold } from "./hold";
 import { type Mount, nameOf, taken } from "./taken.ts";
 import type { Player } from "./player";
 
-const NEAR = 1.0, NOD = 16, FLAT = 1.5, THICK = 0.16;
+const WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, NOD = 16, FLAT = 1.5, THICK = 0.16;
 export const self = async (scene: THREE.Scene, player: Player) => {
-  const { id, bones, frames, acts: table } = await about(), floor = { value: 0 }, me = await figure(id, bones, frames, floor), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), over = new THREE.Quaternion(), across = new THREE.Vector3(), made = new Map<string, Drawer | null>();
-  let nod = 0, faces = 0;
+  const { id, bones, frames, acts: table } = await about(), floor = { value: 0 }, me = await figure(id, bones, frames, floor), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), over = new THREE.Quaternion(), across = new THREE.Vector3(), made = new Map<string, Drawer | null>(), cold = new Map<Drawer, number>();
+  let nod = 0, faces = 0, soon = SOON;
+  const keep = (name: string) => (d: Drawer): void => { made.set(name, d); cold.set(d, WARMS); };
   const fetched = (ride: Vehicle, other: Mount | null): Drawer | null => {
     const { draw } = rows[ride], name = other ? nameOf(other) : ride;
-    if (!made.has(name)) { made.set(name, null); (drawers[draw]?.(scene, other ? { ...rows[ride], model: other.model } : rows[ride]) ?? Promise.reject(new Error(`nobody draws ${draw}`))).then((d) => made.set(name, d)).catch((e) => { console.warn(`no ${name}`, String(e)); }); }
+    if (!made.has(name)) { made.set(name, null); (drawers[draw]?.(scene, other ? { ...rows[ride], model: other.model } : rows[ride]) ?? Promise.reject(new Error(`nobody draws ${draw}`))).then(keep(name)).catch((e) => { console.warn(`no ${name}`, String(e)); }); }
     return made.get(name) ?? null;
   };
   const flew = (fly: Fly): Drawer | null => {
     const name = `fly ${fly}`;
-    if (!made.has(name)) { made.set(name, null); flights[fly](scene, flyers[fly]).then((d) => made.set(name, d)).catch((e) => { console.warn(`no ${name}`, String(e)); }); }
+    if (!made.has(name)) { made.set(name, null); flights[fly](scene, flyers[fly]).then(keep(name)).catch((e) => { console.warn(`no ${name}`, String(e)); }); }
     return made.get(name) ?? null;
   };
+  const around = air(scene);
   all.name = "me";
   all.visible = false;
   scene.add(all);
   return (dt: number, outside: boolean): void => {
     const now = player.pose();
     nod += (now.jolt - nod) * (1 - Math.exp(-NOD * dt));
-    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, other = taken.now?.ride === p.ride ? taken.now : null, drawn = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : null;
+    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : null, drawn = comes && cold.has(comes) ? null : comes;
+    if (soon > 0 && outside && (soon -= dt) <= 0) flew("arms");
+    around(dt, p);
     if (taken.near) fetched(taken.near.ride, taken.near);
-    for (const draw of made.values()) draw?.(dt, seen && draw === drawn ? { ...p, paint: other?.paint } : null);
+    for (const draw of made.values()) {
+      const left = draw && cold.get(draw);
+      /** The first pictures of something new do not reach the screen, so it is drawn deep under the street before it takes over. */
+      if (draw && left && p.known) { draw(dt, { ...p, z: p.z - DEEP }); if (left > 1) cold.set(draw, left - 1); else { cold.delete(draw); if (draw !== comes) draw(dt, null); } }
+      else draw?.(dt, seen && draw === drawn ? { ...p, paint: other?.paint } : null);
+    }
     const held = p.ride ? null : hold.now, whole = held?.figure.whole ?? all, shown = seen && !drawn;
     all.visible = shown && !held;
     if (hold.now) { hold.now.figure.whole.visible = shown && held !== null; if (!shown || !held) hold.now.carry(0); }

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Riding } from "../player/cycle";
 import { type Act, dark, dress, figure } from "../player/figure";
 
-interface About { id: string; poses: string; bones: number; frames: number; acts: Record<"arms" | "broom" | "falls", Act> }
+interface About { id: string; poses: string; bones: number; frames: number; acts: Record<"broom", Act> }
 /** His own body in the poses that `poses.mjs` baked, turned to x ahead. */
 export const flying = async (floor: THREE.IUniform<number>) => {
   const { id, poses, bones, frames, acts }: About = await fetch("/models/folk/me-fly-1.json").then((r) => { if (!r.ok) throw new Error(`me-fly-1.json ${r.status}`); return r.json(); }), me = await figure(id, bones, frames, floor, poses);
