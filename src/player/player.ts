@@ -62,7 +62,7 @@ const FULL = 0.85;
 const GIVEN = 90, SAYS = 4200, /** Closer than this the camera is in the cockpit. */ CABIN = 1.5, NOSE = 0.35, STEP_DOGS = 0.4, STEP_UP = 0.35, FOLD = 14, HARD = 2, BRANCHES = 7, BESIDE = 45, SIGHT = 260, SAME = 80, STAYS = 2, LOFTY = 14, JUST = 12, PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, EDGE = 1.2, SINK = 45, HARSH = 8, HOVERS = 4.2, LIFTS = 1.8, AGAIN = 1.5, RECOIL = 0.25, CLEARS = 9, KNOCKS = 3, SWUNG = 0.75, FALLING = 4, DOWN = 0.75, BOARDS = 1.5, JOGS = 2.6, STEPS_UP = 0.75, TURNS = 9, SEATED = 0.78, GETS = 0.35, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
 export type Player = ReturnType<typeof player>;
 export const player = ({ blocks, land, camera, mall, rides, yields, decks, people, walks, far, ready, fade, ice, paved }: Ways) => {
-  const { at, coming, height, low: beneath, solid, roof, above, posts, clearSpot } = land;
+  const { at, coming, height, wet, low: beneath, solid, roof, above, posts, clearSpot } = land;
   const m: Motion = parked(me.look), view = rig(camera), near: number[] = [], sides: Edges = {};
   let trip: Trip | null = null, eye: number | null = null, boost = 0, pace = rows.walk.cruise, vx = 0, vy = 0, slide = 0, hop = 0, leap = 0, within = 0, afloat = 0, fall = 0, wrote = me.look, quiet = 0, counted = 0, low = 0, zoom = 50, wanted = 50, left: Left | null = null, planted: [number, number] | null = [me.x, me.y];
   let walls: (Edges | undefined)[] = [], stems: Post[] = [], boxes: Box[] = [], folk: { x: number; y: number }[] = [];
@@ -353,7 +353,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
   const surface = (x: number, y: number, z: number): number => {
     const under = beneath(x, y);
     if (under !== null && z < under + 2.2) return under;
-    const ground = height(x, y) ?? eye ?? 70, deck = deckAt(x, y), top = deck !== null && z > deck - 2.5 ? Math.max(ground, deck) : ground, pond = floats() ? at(x, y)?.wet?.(x, y) ?? null : ice(x, y);
+    const ground = height(x, y) ?? eye ?? 70, deck = deckAt(x, y), top = deck !== null && z > deck - 2.5 ? Math.max(ground, deck) : ground, pond = floats() ? wet(x, y) : ice(x, y);
     return pond === null ? top : Math.max(top, pond);
   };
   const floor = (room: Inside | null): number => {
@@ -363,7 +363,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     return surface(me.x, me.y, eye === null ? Infinity : eye + me.lift);
   };
   const barred = (): boolean => !floats() && !left && !indoors() && uni.uSeason.value.x < 0.5;
-  const dry = (x: number, y: number): boolean => at(x, y) !== undefined && !solid(x, y) && roof(x, y) === 0;
+  const dry = (x: number, y: number): boolean => (at(x, y) !== undefined || (!coming(x, y) && far(x, y) !== null)) && !solid(x, y) && roof(x, y) === 0;
   const floating = (dt: number, up: number): void => {
     if (trip || !barred() || me.lift > ABOVE + 0.4 || up > 0.1 || !drowned(me.x, me.y)) { afloat = 0; return; }
     afloat += dt;
@@ -383,7 +383,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     if (turned > (now === null ? row.stroke.gone : 0.1)) { footing = now; turned = 0; }
   };
   const drowned = (x: number, y: number): boolean => {
-    const pond = at(x, y)?.wet?.(x, y) ?? null;
+    const pond = wet(x, y);
     if (pond === null) return false;
     const deck = deckAt(x, y);
     return deck === null || eye === null || eye + me.lift <= deck - 2.5;
