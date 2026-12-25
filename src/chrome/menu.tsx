@@ -7,7 +7,7 @@ import type { Ware } from "../shops/rules.ts";
 import { Bag, Balance, Mine } from "../shops/tile";
 import { skills } from "../skills";
 import { given } from "../skills/rules.ts";
-import { aboutOf, barred, lit, nameOf, numberOf, resting, shows, slotsOf, wheel } from "../wheel";
+import { aboutOf, barred, isHeld, lit, nameOf, numberOf, resting, shows, slotsOf, wheel } from "../wheel";
 import { pictureOf } from "../wheel/pictures.ts";
 import { pages, type Slot } from "../wheel/slots.ts";
 import { world } from "../world";
@@ -66,7 +66,7 @@ const Detail = ({ s, take }: { s: Slot; take: (s: Slot) => void }) => {
   return (
     <Panel title={nameOf(s)} line={aboutOf(s)} art={<div className="relative min-h-24 w-full shrink basis-68 bg-[radial-gradient(closest-side,#ffffff26,#fff0)]">{picture ? <img src={picture} alt="" draggable={false} className={cn("absolute inset-0 size-full object-contain", wants && "[filter:grayscale(1)_opacity(.5)]")} /> : <Sf name={s.symbol} className="absolute inset-0 m-auto size-24" />}</div>}>
       {facts.length > 0 && <dl className="mt-5 grid gap-3">{facts.map((f) => <div key={f.says}><div className="mb-1.5 flex justify-between text-sm"><dt className="font-medium">{f.says}</dt><dd className="text-muted-foreground tabular-nums">{f.text}</dd></div><Progress value={Math.round(f.share * 100)} aria-label={f.says} /></div>)}</dl>}
-      {wants ? <p className="mt-6 flex items-center gap-2.5 text-[.9375rem] leading-5"><Sf name={s.hand ? "lock.fill" : "snowflake"} className="size-5 shrink-0" />{s.hand ? "Not while you are held." : `Needs ${wants.toLowerCase()}. Choose a winter month in World.`}</p>
+      {wants ? <p className="mt-6 flex items-center gap-2.5 text-[.9375rem] leading-5"><Sf name={s.hand ? "lock.fill" : "snowflake"} className="size-5 shrink-0" />{s.hand ? isHeld() ? "Not while you are held." : `Needs ${wants.toLowerCase()} on this ride.` : `Needs ${wants.toLowerCase()}. Choose a winter month in World.`}</p>
         : <Button size="lg" disabled={still} onClick={() => take(s)} className="lit mt-6 h-11 w-full shrink-0 gap-2.5 rounded-full bg-background! text-[.9375rem] font-semibold text-foreground! hover:bg-white/90! disabled:bg-white/20! disabled:text-[#f5f5f7]! disabled:opacity-100">{verb(s)}{!still && <Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} />}</Button>}
       {mouse && <p className="mt-3 text-center text-xs text-muted-foreground">{key ? `Key ${key}. Press another number to change it` : "Press 1 to 8 to give it a key"}</p>}
     </Panel>

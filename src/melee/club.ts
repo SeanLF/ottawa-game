@@ -11,6 +11,7 @@ import { strikes } from "../games/zombies/strikes";
 import { tempo } from "../games/tempo";
 import { input } from "../controls";
 import { me, uni } from "../core";
+import { pushes } from "../player/arms.ts";
 import { rumble } from "../player/feel";
 import { hold } from "../player/hold";
 import type { Ride } from "../traffic";
@@ -48,7 +49,7 @@ export const club = async <T extends Body>(view: View, make: Blade & { id: Blade
       fly.dust(at, [push.x / long, push.y / long, 0.2], tone, dust);
       sounds.strikes(make.id, "body", bearing(b.x, b.y));
       hits += 1;
-      hit(b, part, { way: { x: push.x / long, y: push.y / long, z: 0.1 }, high, side: Math.abs(off) < 0.2 ? "middle" : off > 0 ? "left" : "right", push: make.push, by: make.id });
+      hit(b, part, { way: { x: push.x / long, y: push.y / long, z: 0.1 }, high, side: Math.abs(off) < 0.2 ? "middle" : off > 0 ? "left" : "right", push: make.push * pushes(hold.mount?.speed ?? 0), by: make.id });
     }
     if (met.length) { tempo.halt(make.halts); rumble("shot", make.shakes, 0.5, 110); return; }
     const low: Triple = [me.x, me.y, camera.position.y - 0.45], flat: Triple = [Math.cos(me.look), Math.sin(me.look), 0], car = boxed(low, flat, [...(town.street()?.rides ?? []).filter((r: Ride) => r.fleet !== "bikes"), ...standing()].filter((r) => Math.hypot(r.x - me.x, r.y - me.y) < 8).map(boxOf<Ride | Standing>), make.reaches), wall = view.hit(innerWidth / 2, innerHeight / 2), far = wall ? Math.hypot(wall.x - me.x, wall.y - me.y) : Infinity;
@@ -64,7 +65,7 @@ export const club = async <T extends Body>(view: View, make: Blade & { id: Blade
   };
   return {
     own, calm,
-    state: () => ({ up, aim: 0, rounds: null, loads: false, hits }),
+    state: () => ({ up, free: true, aim: 0, rounds: null, loads: false, hits }),
     step: (dt: number, on: boolean, targets: readonly T[]): { bang: boolean } => {
       const t = uni.uT.value, pad = input.hold("fire") > 0.45, far = Math.min(1, Math.hypot(me.x - was.x, me.y - was.y));
       raise(on);
@@ -77,8 +78,9 @@ export const club = async <T extends Body>(view: View, make: Blade & { id: Blade
         let jumps = false;
         if (t - pressed < EARLY) { const next = swung(stroke, make, t); if (next !== stroke) { stroke = next; pressed = -9; jumps = true; sounds.swish(make.id, make.winds); } }
         if (lands(stroke, make, time, t)) strikesNow(targets);
-        const tail = make.hands === 1 ? "-one" : "", ready = own.table.acts[`ready${tail}`], act = own.table.acts[`${stroke.how}${tail}`], frame = frameAt(stroke, make, own.table.meets[stroke.how], act[1], t), eyes = Math.hypot(camera.position.x - me.x, camera.position.z + me.y) < EYES;
-        own.pose(frame === null ? ready[0] + (t * ready[2]) % (ready[1] - 1) : act[0] + frame, dt, jumps);
+        /** On a ride the other hand stays on the bar or the reins. */
+        const tail = make.hands === 1 || hold.mount ? "-one" : "", ready = own.table.acts[`ready${tail}`], act = own.table.acts[`${stroke.how}${tail}`], frame = frameAt(stroke, make, own.table.meets[stroke.how], act[1], t), eyes = Math.hypot(camera.position.x - me.x, camera.position.z + me.y) < EYES;
+        own.pose(frame === null ? ready[0] + (t * ready[2]) % (ready[1] - 1) : act[0] + frame, dt, jumps, frame !== null);
         own.first(camera, eyes, step, Math.min(1, speed / 1.6));
         if (frame !== null) camera.rotateZ((stroke.how === "forehand" ? 1 : -1) * KICK * Math.sin(Math.PI * frame / act[1]));
       }

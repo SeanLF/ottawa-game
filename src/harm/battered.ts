@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { uni } from "../core";
 import { type Harm, rows } from "./harm.ts";
 
-/** Row by row for each car: broken windows and count, where the loose bumpers begin, then two places for each dent. */
+/** Row by row for each car: broken windows, open ones and count, where the loose bumpers begin, then two places for each dent. */
 const HEAD = 2, WIDE = HEAD + rows.most * 2, DEPTH = 0.32, HIGH = 0.36, NONE = 99, OUT = 0.12, SHAKES = 0.035;
 /** Read only for a car whose paint is negative, so a whole one costs one comparison. */
 export const HARMED = {
@@ -22,6 +22,7 @@ void harmed(int row, inout vec3 p) {
   }
   if ((p.z > loose.x && p.y < loose.y) || (p.z < loose.z && p.y < loose.w)) { vHarm.y = 1.0; push.z -= sign(p.z) * 0.06; }
   if (gear.y > 0.5 && mod(floor(all.x / exp2(gear.y - 1.0)), 2.0) > 0.5) vHarm.z = gear.z > 0.5 ? -1.0 : 1.0 + max(0.0, p.y - gear.w);
+  if (gear.y > 0.5 && mod(floor(all.y / exp2(gear.y - 1.0)), 2.0) > 0.5) vHarm.z = 9.0;
   p += push;
 }`,
   fragment: `
@@ -79,11 +80,11 @@ export const battered = (scene: THREE.Scene, cars: THREE.BatchedMesh, table: Ret
     return { mesh, at: pivot, side, end, tilt: Math.asin(Math.min(0.5, Math.max(0.05, (low - 0.03) / (half * 1.84)))) };
   };
   const drop = (entry: Entry): void => { for (const { mesh } of entry.loose) { scene.remove(mesh); mesh.geometry.dispose(); } };
-  const write = (slot: number, id: number, { dents, panes, loose }: Harm): void => {
+  const write = (slot: number, id: number, { dents, panes, open = 0, loose }: Harm): void => {
     if (!cells) { cells = new Float32Array(WIDE * most * 4); table.value.dispose(); table.value = new THREE.DataTexture(cells, WIDE, most, THREE.RGBAFormat, THREE.FloatType); }
     const o = slot * WIDE * 4, front = loose.front ? ends(id, 1) : null, rear = loose.rear ? ends(id, -1) : null;
     cells.fill(0, o, o + WIDE * 4);
-    cells.set([panes, 0, 0, dents.length, front?.limit ?? NONE, front?.high ?? 0, rear ? -rear.limit : -NONE, rear?.high ?? 0], o);
+    cells.set([panes, open, 0, dents.length, front?.limit ?? NONE, front?.high ?? 0, rear ? -rear.limit : -NONE, rear?.high ?? 0], o);
     dents.forEach(({ at, push, wide, bare }, k) => cells?.set([...at, wide, ...push, bare], o + (HEAD + k * 2) * 4));
     table.value.needsUpdate = true;
   };

@@ -1,8 +1,8 @@
 import type { Body, Triple } from "./gun.ts";
 
 const DEG = Math.PI / 180, HIP = 0.9 * DEG, SIGHT = 0.08 * DEG, WALKS = 1.5 * DEG, OPENS = 1.1 * DEG, FAST = 5, HIGH = 1.1, WIDE = 0.34;
-/** How far a shot may go astray, in radians: less through the sights, more at a walk, and more after each shot. `bloom` is 0 to 1. */
-export const spread = ({ aim, speed, bloom }: { aim: number; speed: number; bloom: number }): number => (HIP + WALKS * Math.min(1, speed / FAST)) * (1 - aim) + SIGHT * aim + OPENS * bloom * (1 - 0.6 * aim);
+/** How far a shot may go astray, in radians: less through the sights, more at a walk, and more after each shot. `bloom` is 0 to 1, `shakes` what the pace of a ride adds, half of it through the sights. */
+export const spread = ({ aim, speed, bloom, shakes = 0 }: { aim: number; speed: number; bloom: number; shakes?: number }): number => shakes * (1 - 0.5 * aim) + (HIP + WALKS * Math.min(1, speed / FAST)) * (1 - aim) + SIGHT * aim + OPENS * bloom * (1 - 0.6 * aim);
 export const bloomed = (bloom: number, dt: number, shots: number): number => Math.min(1, bloom * Math.exp(-5 * dt) + 0.34 * shots);
 /** A way that strays from the one he points, evenly over the round spot of the spread. */
 export const strayed = ([x, y, z]: Triple, wide: number, chance: () => number): Triple => {

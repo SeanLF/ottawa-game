@@ -9,8 +9,8 @@ export type Spot = readonly [left: number, up: number, ahead: number];
 /** Where it is pushed in, which way and how far, how wide that is, and how much of the paint is gone there. */
 export interface Dent { at: Spot; push: Spot; wide: number; bare: number }
 export interface Pane { low: Spot; high: Spot }
-/** What a car has suffered. It is never changed, only replaced, so whoever draws it sees at once that it is another. `panes`: one bit for each broken window. `loose`: the bumper hangs, and still holds on its left (1) or right (-1). */
-export interface Harm { dents: readonly Dent[]; panes: number; loose: { front: number; rear: number }; blows: { front: number; rear: number } }
+/** What a car has suffered. It is never changed, only replaced, so whoever draws it sees at once that it is another. `panes`: one bit for each broken window. `loose`: the bumper hangs, and still holds on its left (1) or right (-1). `open`: one bit for each window that is down. */
+export interface Harm { dents: readonly Dent[]; panes: number; open?: number; loose: { front: number; rear: number }; blows: { front: number; rear: number } }
 export interface Shell { front: number; rear: number; wide: number; tall: number }
 /** `from`: the side it comes from, in radians to the left of where the car points. */
 export interface Blow { from: number; into: number; thin?: boolean }

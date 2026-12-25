@@ -89,13 +89,13 @@ export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
     if (next !== now) { old = now; now = next; mix = 1 - mix * 0.5; }
     mix = Math.max(0, mix - dt / FADE);
     const spot = (a: Act) => (a === "stand" ? t * acts.stand[2] % acts.stand[1] : 1 - bent), k = mix * mix * (3 - 2 * mix), { tip, lift } = nodded(row.knock, p.nod), [rx, ry, rz] = dream ? [0, 0, 0] : tremble(t, load);
-    me.play(acts[now], spot(now), acts[old], spot(old), k);
-    cap.sit(dream ? 1 : 0);
     rear.color.setHex(p.stop > 0.4 ? 0xff3a22 : 0x7a1c14);
     floor.value = p.z;
     all.position.set(p.x, p.z + lift + (speed > 1 ? Math.sin(t * 17) * 0.006 * Math.min(1, speed / 12) : 0), -p.y);
     all.quaternion.setFromAxisAngle(up, p.face).multiply(dive.setFromAxisAngle(across, Math.atan(slope) - tip + load * 0.03)).multiply(lean.setFromAxisAngle(ahead, p.lean * 0.3));
     body.rotation.set(rx, ry, rz);
+    me.play(acts[now], spot(now), acts[old], spot(old), k);
+    cap.sit(dream ? 1 : 0);
     const bx = p.x - c * 1.05, by = p.y - s * 1.05, r = Math.random;
     tread.draw(0, bx, by, p.under(bx, by), speed > 0.2);
     [-1, 1].forEach((e, n) => { const x = p.x + c * 0.7 - s * e * STANCE, y = p.y + s * 0.7 + c * e * STANCE; tracks.draw(n, x, y, p.under(x, y), speed > 0.2); });
