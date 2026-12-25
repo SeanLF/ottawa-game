@@ -14,14 +14,14 @@ export const handy = "float handed = 0.0; for (int q = 0; q < 4; q += 1) handed 
 /** One arm of a coat: wide at the elbow, with folds where it bends, a cuff that is turned back, and in the 1890s a finger of shirt that looks out. `side` is 0 for the left. */
 const arm = (side: 0 | 1, shirt: boolean): THREE.BufferGeometry => {
   const flip = side ? -1 : 1, at = (p: readonly number[]): THREE.Vector3 => new THREE.Vector3(p[0] * flip, p[1], p[2]), path = new THREE.CatmullRomCurve3([at(SHOULDER), at(ELBOW), at(WRIST)], false, "centripetal"), frames = path.computeFrenetFrames(ROWS, false), spots: number[] = [], tints: number[] = [], joints: number[] = [], shares: number[] = [], index: number[] = [], rows = along(shirt);
-  for (const { u, r, tint, plain } of rows) {
+  for (const { u, r, tint, plain, shirt: white } of rows) {
     const k = Math.min(ROWS, Math.max(0, Math.round(Math.min(1, u) * ROWS))), mid = path.getPointAt(Math.min(1, u)).addScaledVector(frames.tangents[ROWS], Math.max(0, u - 1) * path.getLength()), fore = THREE.MathUtils.smoothstep(u, 0.4, 0.62);
     for (let q = 0; q < ROUND; q += 1) {
       const a = (q / ROUND) * Math.PI * 2, wide = plain ? r : r * ring(u, a);
       mid.toArray(spots, spots.length);
       const n = spots.length - 3, c = Math.cos(a) * wide, s = Math.sin(a) * wide * flip;
       for (let d = 0; d < 3; d += 1) spots[n + d] += frames.normals[k].getComponent(d) * c + frames.binormals[k].getComponent(d) * s;
-      tints.push(tint, plain ? 1 : 0);
+      tints.push(tint, white ? 1 : 0);
       joints.push(LOWER + SIDE * side, UPPER + SIDE * side, 0, 0);
       shares.push(fore, 1 - fore, 0, 0);
     }
@@ -47,7 +47,7 @@ export const sleeves = (arms: THREE.SkinnedMesh<THREE.BufferGeometry, THREE.Mesh
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform vec2 uWears; varying float vHanded; varying vec3 vCloth;")
       .replace("#include <begin_vertex>", `#include <begin_vertex>\n${handy}\nvHanded = handed; vCloth = position; transformed += normal * mix(-0.006 * uWears.x, 0.0026 * uWears.y, smoothstep(0.35, 0.7, handed));`);
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uGlove; uniform vec2 uWears; varying float vHanded; varying vec3 vCloth;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\nploughed = 1.0; float gloved = uWears.y * step(0.3, vHanded); diffuseColor.rgb = mix(diffuseColor.rgb, uGlove * (0.86 + 0.22 * snowN(vCloth.xy * 240.0)) * (1.0 - 0.35 * smoothstep(0.86, 0.9, sin(vCloth.x * 420.0 + vCloth.z * 260.0)) * step(vHanded, 0.8)), gloved);")
+      .replace("#include <color_fragment>", "#include <color_fragment>\nif (uWears.x > 0.5 && vHanded < 0.12) discard; ploughed = 1.0; float gloved = uWears.y * step(0.3, vHanded); diffuseColor.rgb = mix(diffuseColor.rgb, uGlove * (0.86 + 0.22 * snowN(vCloth.xy * 240.0)) * (1.0 - 0.35 * smoothstep(0.86, 0.9, sin(vCloth.x * 420.0 + vCloth.z * 260.0)) * step(vHanded, 0.8)), gloved);")
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.62, gloved);");
   };
   mesh.bindMode = THREE.DetachedBindMode;
@@ -64,9 +64,9 @@ export const sleeves = (arms: THREE.SkinnedMesh<THREE.BufferGeometry, THREE.Mesh
         on = era || coated(row, cold);
         const [coat, , leather, pieces] = era ? oldWear(MINE.person, row, cold, MINE.own) : wearOf(row, cold, MINE.own);
         tone.value.set(coat);
-        glove.value.set(era ? 0x4a3524 : leather);
+        glove.value.set(era ? 0x2e2721 : leather);
         wears.value.set(on ? 1 : 0, on && (pieces & WORN.gloves || coated(row, cold)) ? 1 : 0);
-        if (on && shirts !== era) { shirts = era; mesh.geometry.dispose(); mesh.geometry = mergeGeometries([arm(0, era), arm(1, era)]); }
+        if (shirts !== era) { shirts = era; mesh.geometry.dispose(); mesh.geometry = mergeGeometries([arm(0, era), arm(1, era)]); }
       }
       look.color.copy(white).multiplyScalar(1 - 0.35 * night);
       mesh.visible = on;

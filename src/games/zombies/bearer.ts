@@ -45,6 +45,7 @@ export const recorded = async (scene: THREE.Scene, holds: string, load: (file: s
   arms.bind(new THREE.Skeleton(bones, limbs.map(() => new THREE.Matrix4())), new THREE.Matrix4());
   arms.matrixAutoUpdate = false;
   const cloth = sleeves(arms);
+  cloth.step(uni.uNight.value);
   body.feel.uHands.value = palms;
   let s = holstered(), aside = 0, tilt = 0, loads = 0, pump = 0, lift = 0, behind = false;
   const now = (more: Partial<Now>): Now => ({ out: s.out, aim: s.aim, load: s.load, stand: s.stand, loads, shots: s.shots, t: uni.uT.value, aside, tilt, pump, lift, sways: 1, walk: idle, ...more });

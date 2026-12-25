@@ -10,7 +10,7 @@ import { recorded } from "./bearer";
 
 /** How he holds it: `kick` is 1 at the top of a kick and falls a little below 0 on its way back, `twist` the same to the side. */
 export interface Look { aim: number; /** Seconds since the last shot. */ since: number; kick: number; twist?: number; /** 1 when he runs with the weapon down. */ low?: number; /** He rides, and has one hand for it. */ one?: boolean; step: number; go: number }
-const OUT = new THREE.Vector3(-0.85, 0.75, -0.3).normalize(), FLASH = 0.055, /** While he loads it he holds it up before his eyes. */ LIFTS = { short: 0.14, long: 0.3 }, /** Until he aims the pouch is drawn only so much less. */ SLACK = 0.45, PUMPED: ReadonlySet<GunId> = new Set(["shotgun", "seeder"]), DAY = new THREE.Color(1, 1, 1), NIGHT = new THREE.Color(0.34, 0.5, 0.78);
+const OUT = new THREE.Vector3(-0.85, 0.75, -0.3).normalize(), FLASH = 0.055, /** While he loads it he turns up his arms from the shoulders, so that he sees his hands at work, in radians. */ RAISES = { short: 0.3, long: 0.62 }, SHOULDERS = new THREE.Vector3(0, -0.2, 0.06), ACROSS = new THREE.Vector3(1, 0, 0), /** Until he aims the pouch is drawn only so much less. */ SLACK = 0.45, PUMPED: ReadonlySet<GunId> = new Set(["shotgun", "seeder"]), DAY = new THREE.Color(1, 1, 1), NIGHT = new THREE.Color(0.34, 0.5, 0.78);
 /** The parts that move at a shot are marked in the model, see made.ts, so one mesh is enough. A gun from the pack has only one that slides, and one material for all of it. */
 export const moving = (m: THREE.MeshStandardMaterial, back: THREE.IUniform<number>, swing: THREE.IUniform<THREE.Vector4>, own: boolean): THREE.MeshStandardMaterial => Object.assign(m, { customProgramCacheKey: () => (own ? "slides made" : "slides"), onBeforeCompile: (s: THREE.WebGLProgramParametersWithUniforms) => {
   Object.assign(s.uniforms, { uBack: back, uSwing: swing });
@@ -31,6 +31,7 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
   for (const o of [who.arms, gun, far, spark]) { o.visible = false; scene.add(o); }
   for (const o of [who.arms, gun]) o.frustumCulled = false;
   gun.matrixAutoUpdate = far.matrixAutoUpdate = false;
+  const raised = new THREE.Quaternion();
   let lit = 0, spin = 0, wide = 1;
   const first = (camera: THREE.Camera, on: boolean, { aim, kick, since, twist = 0, low = 0, one = false, step, go }: Look): void => {
     who.arms.visible = gun.visible = on && who.out() > 0 && !(row.scope && aim > 0.85);
@@ -47,12 +48,14 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
     const shows = who.loading(), sway = go * (1 - aim * 0.85), jolt = kick * 0.7;
     place.copy(HIP).lerp(SIGHT, aim * (1 - shows));
     place.x += Math.sin(step) * 0.011 * sway * (1 + low) - low * 0.03;
-    place.y += -Math.abs(Math.cos(step)) * 0.012 * sway * (1 + low) + jolt * 0.022 - low * 0.07 + shows * LIFTS[row.holds];
+    place.y += -Math.abs(Math.cos(step)) * 0.012 * sway * (1 + low) + jolt * 0.022 - low * 0.07;
     const pumps = works && works.from > 0 ? slid(works, since) / works.far * (row.holds === "long" ? 1 : 0.35) : 0;
     place.z += jolt * 0.085 + pumps * 0.012;
     place.y -= pumps * 0.012;
     tip.set(jolt * (row.holds === "long" ? 0.17 : 0.34) * (1 - aim * 0.5) - low * 0.62 + pumps * 0.05, (1 - aim) * 0.045 + twist * 0.06 + low * 0.5, (1 - aim) * -0.05 + twist * 0.14 - pumps * 0.1);
-    stands.compose(place.applyMatrix4(camera.matrixWorld), facing.copy(camera.quaternion).multiply(turn.setFromEuler(tip)).multiply(about180), full);
+    raised.setFromAxisAngle(ACROSS, shows * RAISES[row.holds]);
+    place.sub(SHOULDERS).applyQuaternion(raised).add(SHOULDERS);
+    stands.compose(place.applyMatrix4(camera.matrixWorld), facing.copy(camera.quaternion).multiply(raised).multiply(turn.setFromEuler(tip)).multiply(about180), full);
     who.eyes(stands, gun.matrix, aim, one);
     shines(gun.matrix);
   };
