@@ -5,9 +5,12 @@ import { toneOf } from "../signs";
 import look from "./look.json";
 import { lightsOf, mirror, wallsOf } from "./mirror";
 import { advert, bright, model, quiet } from "./quiet";
+import { projections } from "./projections";
 import { skyline } from "./skyline";
+import { bannersOf, type Tower } from "./stack";
+import rows from "./towers.json";
 import { AIR, glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, WIDE } from "./shader";
-import { frontsOf, type Lamp, lampsOf, postsOf, type Tube, tubesOf } from "./tubes";
+import { frontsOf, HUES, type Lamp, lampsOf, postsOf, type Tube, tubesOf } from "./tubes";
 
 type Lit = Block & { pools?: Float32Array };
 const ACROSS = 4, LONG = 512, HIGH = 64, REACH = 620, STEP = 24, PAUSE = 250, KINDS = { line: 0, panel: 1, blade: 2 } as const;
@@ -118,6 +121,13 @@ if (vHere < 0.98) discard; diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir) * 
   const drop = (key: string): void => { const had = built.get(key); if (!had) return; if (had.mesh) { group.remove(had.mesh); had.mesh.geometry.dispose(); } for (const o of had.below) { under.near.remove(o); (o as THREE.Mesh).geometry.dispose(); } built.delete(key); changed = true; };
   group.add(towers);
   under.all.add(sunk);
+  const shapeOf = (n: number): number => (cuts[n][2] * LONG * ACROSS) / (cuts[n][3] * HIGH * ROWS), high = meshOf(bannersOf(rows as Tower[], cuts.map((_, n) => shapeOf(n))).filter(({ x, y }) => bright(x, y)).map(({ x, y, z, ux, uy, wide, tall, says, own }): Tube => ({ at: [x - ux * wide / 2, y - uy * wide / 2, z], wide: [ux * wide, uy * wide, 0], tall: [0, 0, tall], hue: Math.floor(own * HUES), kind: "blade", says, own })));
+  if (high) { high.frustumCulled = false; const low = new THREE.Mesh(high.geometry, twin); low.frustumCulled = false; group.add(high); under.all.add(low); }
+  const shown = projections(t, cuts, shapeOf), drowned = new THREE.Mesh(shown.geometry, shown.material);
+  drowned.frustumCulled = false;
+  drowned.renderOrder = 11;
+  group.add(shown);
+  under.all.add(drowned);
   scene.add(group);
   return {
     /** Draws the reflection for the wet streets, just before the picture itself. */

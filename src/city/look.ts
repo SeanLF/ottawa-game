@@ -34,7 +34,7 @@ if (slant > 0.0) {
   Bank bank = bankOn(vec3(vAt.x, vRise.x, -vAt.y), upG, grass, dr, vRise.y, vRise.z, distance(vAt, uMe.xy)); land = mix(land, bank.rgb, slant); glaze = mix(glaze, bank.rough, slant); ploughed = mix(ploughed, 1.0, slant); upB = normalize(mix(upG, bank.up, slant));
 }
  vec2 wv = vAt * 0.55 + uT * vec2(0.12, 0.09); float ripple = noise2(wv) + 0.5 * noise2(wv * 2.7 - uT * 0.1);
-diffuseColor.rgb = mix(land, mix(vec3(0.035, 0.075, 0.075), vec3(0.05, 0.11, 0.10), ripple), wet);`,
+drains = green * (1.0 - road) * (1.0 - walk) * (1.0 - wet); diffuseColor.rgb = mix(land, mix(vec3(0.035, 0.075, 0.075), vec3(0.05, 0.11, 0.10), ripple), wet);`,
   roughnessmap_fragment: "roughnessFactor = mix(mix(glaze, laid.rough, laying * (1.0 - melt)), 0.07, wet);",
   emissivemap_fragment: "if (uNeon.x > 0.004) { float pxN = fwidth(lane1) + 0.004, lineN = smoothstep(-0.10 - pxN, -0.09, lane1) * (1.0 - smoothstep(-0.05, -0.04 + pxN, lane1)) * (1.0 - smoothstep(0.10, 0.45, pxN)) * step(0.5, noise2(vAt * 0.011 + 3.0) + 0.12) * step(0.12, textureLod(uNeonMap, (vAt - uNeonBox.xy) * uNeonBox.z, 0.0).a); totalEmissiveRadiance += vec3(0.20, 0.85, 0.82) * lineN * 0.32 * uNeon.x * (1.0 - wet); }",
   normal_fragment_maps: paved.relief + "if (slant > 0.0) normal = normalize((viewMatrix * vec4(upB, 0.0)).xyz); if (wet > 0.5) { float e = 0.35; normal = normalize(normal + (viewMatrix * vec4((noise2(wv * 1.6 + vec2(e, 0)) - noise2(wv * 1.6)) * 0.35, 0.0, (noise2(wv * 1.6 + vec2(0, e)) - noise2(wv * 1.6)) * 0.35, 0.0)).xyz); }",

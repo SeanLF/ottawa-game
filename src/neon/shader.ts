@@ -28,7 +28,7 @@ export const install = (): void => {
   THREE.ShaderChunk.common += `
 uniform vec4 uNeon; uniform vec4 uNeonBox; uniform sampler2D uNeonMap;
 #ifdef WETGROUND
-uniform sampler2D uPond; uniform vec4 uPondAt;
+uniform sampler2D uPond; uniform vec4 uPondAt; float drains = 0.0;
 #endif
 ${hues}
 /** Colour of the lights over a place, and how high they hang. */
@@ -55,7 +55,7 @@ if (uNeon.x > 0.004) {
 #ifdef STANDARD
   vec3 toN = atN - cameraPosition; float farN = length(toN); toN /= max(farN, 1e-3);
 #ifdef WETGROUND
-  float flatN = smoothstep(0.88, 0.97, abs(normalize(cross(dFdx(atN), dFdy(atN))).y)), wetN = uNeon.y * uPondAt.z * flatN;
+  float flatN = smoothstep(0.88, 0.97, abs(normalize(cross(dFdx(atN), dFdy(atN))).y)), wetN = uNeon.y * uPondAt.z * flatN * (1.0 - drains);
   if (wetN > 0.01) {
     float nearN = 1.0 - smoothstep(25.0, 90.0, farN), poolN = smoothstep(0.52, 0.64, snowN(atN.xz * 0.21) * 0.66 + snowN(atN.xz * 0.83) * 0.26 + snowN(atN.xz * 5.0) * 0.08), faceN = 1.0 - clamp(-toN.y, 0.0, 1.0), fresN = 0.07 + 0.93 * faceN * faceN * faceN;
     vec2 dropN = vec2(0.0); for (int k = 0; k < 2; k++) { vec2 cellN = atN.xz * (1.3 + 0.9 * float(k)) + 17.0 * float(k), idN = floor(cellN), inN = fract(cellN) - 0.5; float ageN = fract(uT * 0.9 + snowH(idN)), ringN = length(inN) - 0.46 * ageN; dropN += inN * exp(-ringN * ringN * 900.0) * (1.0 - ageN) * step(0.45, snowH(idN + floor(uT * 0.9 + snowH(idN)))); }

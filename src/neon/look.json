@@ -9,9 +9,15 @@
   "haze": 0.9,
   "colours": ["#23d9d2", "#ffa338", "#ffc27a", "#ff7a1f", "#ff3322", "#ffa338", "#8fe6ff", "#ffb65c", "#23d9d2", "#ff2f8f"],
   "lamp": "#ffb473",
-  "density": { "panel": 0.4, "blade": 0.45, "crown": 0.72, "corner": 0.3 },
+  "density": { "panel": 0.2, "blade": 0.3, "crown": 0.72, "corner": 0.3 },
   "quiet": { "metres": 60, "names": "memorial|monument|church|cathedral|basilica|chalmers|brigid|all saints|sacrament|watchmen|thunderhead|holocaust|ādisōke", "sorts": "relig|church|worship|mosque|temple|synagogue|funeral|cemetery" },
   "plain": "centre block|east block|west block|peace tower|library of parliament|supreme court|rideau hall",
+  "projections": [
+    { "x": 40, "y": 60, "z": 185, "wide": 105, "turn": 2.1, "kind": 0, "word": "TWO MOONS" },
+    { "x": 455, "y": 690, "z": 150, "wide": 80, "turn": 2.2, "kind": 1, "word": "MARCHÉ DE NUIT" },
+    { "x": -160, "y": -325, "z": 150, "wide": 80, "turn": 0.47, "kind": 2, "word": "LA PLUIE" },
+    { "x": -1010, "y": 640, "z": 190, "wide": 130, "turn": 1.4, "kind": 1, "word": "NOUILLES" }
+  ],
   "says": [
     ["NOODLES"], ["OPEN ALL NIGHT"], ["NIGHT MARKET"], ["CLOUD NINE HOTEL"], ["SPARE PARTS"], ["DREAMS FOR RENT"], ["ORBIT LOUNGE"], ["CANAL CASINO"], ["TWO MOONS"], ["RAIN CHECK"],
     ["NOUILLES"], ["OUVERT LA NUIT"], ["MARCHÉ DE NUIT"], ["HÔTEL DU CANAL"], ["RÉPARATIONS"], ["PIÈCES ET CÂBLES"], ["RÊVES À LOUER"], ["CAFÉ MINUIT"], ["LA PLUIE"],
