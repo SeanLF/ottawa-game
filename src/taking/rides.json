@@ -1,8 +1,9 @@
 {
-  "reach": 3.2, "leaps": 5, "stands": { "share": 0.6, "room": 85, "most": 16, "shared": { "model": "bike-city", "paint": "#2f6f5e" }, "at": { "cargo": { "turn": 0, "out": 0, "side": 0 }, "ring": { "turn": 1.571, "out": -0.3, "side": 0 }, "hoop": { "turn": 0, "out": 0, "side": 0.3 }, "comb": { "turn": 0, "out": 0, "side": 0.5 }, "rack_way": { "turn": 1.571, "out": -0.3, "side": 0.8 } } },
+  "reach": 3.2, "leaps": 5, "stands": { "share": 0.6, "room": 85, "most": 16, "shared": { "model": "bike-city", "paint": "#2f6f5e" }, "at": { "cargo": { "turn": 0, "out": 0, "side": 0 }, "ring": { "turn": 1.571, "out": -0.3, "side": 0 }, "hoop": { "turn": 0, "out": 0, "side": 0.3 }, "comb": { "turn": 0, "out": 0, "side": 0.4, "nose": 0.62 }, "rack_way": { "turn": 1.571, "out": -0.3, "side": 0.8 } } },
   "aside": 1.05,
   "takes": { "horse": { "ride": "horse", "says": "horse" }, 
     "bike-city": { "ride": "bike", "says": "bike" },
+      "tractor": { "ride": "tractor", "says": "snow tractor" }, "blower": { "ride": "tractor", "says": "snow blower" }, "sweeper": { "ride": "tractor", "says": "sweeper" },
     "bike-hybrid": { "ride": "bike", "says": "bike" },
     "bike-road": { "ride": "bike", "says": "bike" },
     "bike-carrier": { "ride": "bike", "says": "bike" },

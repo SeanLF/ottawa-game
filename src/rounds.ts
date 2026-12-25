@@ -16,7 +16,7 @@ interface Way { kind: number; ends: [number, number]; at: number[]; far: number[
 interface Seen { kind: number; slot: number; x: number; y: number; z: number; dx: number; dy: number; v: number; paint: number; gear: Gear }
 /** Where a machine of another area is just now: the canal's blower on the ice, for example. `aim` is the side its chute throws to, 0 right or 1 left; `clear` is false while somebody stands there. */
 export interface Visit { x: number; y: number; z: number; face: number; v: number; works: boolean; aim?: number; clear?: boolean }
-interface Small extends Box, Seen { fleet: string; row: Round; way: number; forth: boolean; s: number; face: number; wait: number; aim: number; clear: boolean; looked: number }
+export interface Small extends Box, Seen { fleet: string; row: Round; way: number; forth: boolean; s: number; face: number; wait: number; aim: number; clear: boolean; looked: number; /** Where he drives it, or that he has left it standing. */ his?: (() => Visit) | "stands" }
 export interface Around { land: Terrain; deck: (x: number, y: number) => number | null; people: () => { x: number; y: number }[]; sweep: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
 const GRID = 64, LOOK = 1.5, TURN = 1.3, NEAR = 32, TRAIL = 36, VISITORS = 4, { reach, first, apart, crossing } = rules.beat;
 export const rounds = async (scene: THREE.Scene, raw: number[][], streets: number[][], { land, deck, people, sweep }: Around) => {
@@ -103,6 +103,14 @@ export const rounds = async (scene: THREE.Scene, raw: number[][], streets: numbe
     m.x += m.dx * m.v * dt; m.y += m.dy * m.v * dt;
     if (works) sweep(m, m.x + m.dx * m.row.reachOut, m.y + m.dy * m.row.reachOut, m.dx, m.dy, m.row.blade, uni.uT.value);
   };
+  /** He sits in it: it goes where he goes, and clears the way as it does for the city. */
+  const driven = (m: Small, now: Visit, dt: number): void => {
+    const turn = Math.atan2(Math.sin(now.face - m.face), Math.cos(now.face - m.face)), works = now.v > 0.2;
+    if (yard.list[m.kind].jets?.some((j) => j.chute !== undefined) && uni.uT.value - m.looked > 0.4) Object.assign(m, throwTo([landing(m, 0), landing(m, 1)], m.aim), { looked: uni.uT.value });
+    m.gear = geared(m.gear, { ahead: now.v * dt, turn, gauge: yard.list[m.kind].belts ?? 0, works, dt, aim: m.aim, clear: m.clear });
+    Object.assign(m, { x: now.x, y: now.y, face: now.face, v: now.v, dx: Math.cos(now.face), dy: Math.sin(now.face) });
+    if (works) sweep(m, m.x + m.dx * m.row.reachOut, m.y + m.dy * m.row.reachOut, m.dx, m.dy, m.row.blade, uni.uT.value);
+  };
   const show = (m: Seen, far: number, climb: number, pace: number): void => {
     ahead.set(m.dx * 2, climb, -m.dy * 2).normalize();
     left.set(-m.dy, 0, -m.dx);
@@ -131,23 +139,24 @@ export const rounds = async (scene: THREE.Scene, raw: number[][], streets: numbe
   };
   let dream = me.dream, early = 240;
   return {
-    boxes: (): readonly Small[] => out2,
+    boxes: (): readonly Small[] => out2.filter((m) => typeof m.his !== "function"),
     /** Another area drives a machine of this fleet: it says every frame where, and gets belts, brush, chute, lamp and flying snow for it. */
     invite: (id: string, paint: string, pose: () => Visit | null): void => {
       const kind = yard.list.findIndex((m) => m.id === id), slot = callers.length < VISITORS ? yard.slots.pop() : undefined;
       if (kind < 0 || slot === undefined) { console.warn("no snow machine to lend", id); return; }
       callers.push({ kind, slot, x: 0, y: 0, z: 0, dx: 1, dy: 0, v: 0, paint: packed(new THREE.Color(paint)), gear: still(), pose, here: false });
     },
-    posts: (x: number, y: number) => out2.filter((m) => Math.abs(m.x - x) < 8 && Math.abs(m.y - y) < 8).flatMap((m) => room(m).map(([d, r]) => ({ x: m.x + m.dx * d, y: m.y + m.dy * d, r, moving: true }))),
+    posts: (x: number, y: number) => out2.filter((m) => typeof m.his !== "function" && Math.abs(m.x - x) < 8 && Math.abs(m.y - y) < 8).flatMap((m) => room(m).map(([d, r]) => ({ x: m.x + m.dx * d, y: m.y + m.dy * d, r, moving: true }))),
     step: (dt: number, snow: number) => {
       if (dream !== me.dream) { dream = me.dream; early = 240; for (const w of ways) w.fits = null; }
       early = Math.max(0, early - 1);
       flashes.begin();
       throws.begin();
-      for (const row of rows) { const want = me.lift > 90 ? 0 : out(row, snow, !!me.dream), have = out2.filter((m) => m.row === row).length; if (have < want) for (let k = 0; k < (early ? 4 : 1); k += 1) arrive(row, early > 0); if (!want && have) for (let k = out2.length - 1; k >= 0; k -= 1) if (out2[k].row === row) gone(k); }
+      for (const row of rows) { const want = me.lift > 90 ? 0 : out(row, snow, !!me.dream), have = out2.filter((m) => m.row === row && !m.his).length; if (have < want) for (let k = 0; k < (early ? 4 : 1); k += 1) arrive(row, early > 0); if (!want && have) for (let k = out2.length - 1; k >= 0; k -= 1) if (out2[k].row === row && !out2[k].his) gone(k); }
       for (let k = out2.length - 1; k >= 0; k -= 1) {
         const m = out2[k];
-        drive(m, dt);
+        if (m.his === "stands") { m.v = 0; m.gear = geared(m.gear, { ahead: 0, turn: 0, gauge: 0, works: false, dt, aim: m.aim, clear: false }); }
+        else if (m.his) driven(m, m.his(), dt); else drive(m, dt);
         const far = Math.hypot(m.x - me.x, m.y - me.y), za = height(m.x + m.dx, m.y + m.dy), zb = height(m.x - m.dx, m.y - m.dy);
         if (far > reach * 1.15 || za === null || zb === null) { gone(k); continue; }
         m.z += ((za + zb) / 2 - m.z) * Math.min(1, dt * 9);

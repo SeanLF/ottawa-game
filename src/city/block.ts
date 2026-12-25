@@ -23,11 +23,16 @@ import type { Buildings } from "../shell/buildings";
 import { ownerAt } from "../shell/owner";
 import { street as lanes } from "../street";
 import { airy, columns, hollow, pierced } from "../through";
-import { beneath, opening } from "../under";
+import { stairAt } from "../stairs";
+import { beneath, opening, rampAt } from "../under";
+import { lips } from "../under/brink";
 import { cut, upright } from "../under/dig";
 import { facet } from "../drape";
 import { pool, type Wet } from "../player/wet.ts";
 import { water } from "../water";
+import { ASHLAR } from "../water/kinds";
+import { built } from "../water/stone";
+import { BOTH, face, heap } from "../water/sweep";
 import { pieces, SIDES } from "./cut";
 import { groundMaterial } from "./look";
 import { shelter } from "./shelter";
@@ -43,7 +48,7 @@ export interface Block {
 }
 export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "shore", "lane", "deck", "line", "mark"]);
 const LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list: number[] = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
-const TRIES = 3, PAUSE = 800, FAINT = 0.05, STEP = 0.1, SHARP = 170;
+const TRIES = 3, PAUSE = 800, FAINT = 0.05, STEP = 0.1, SHARP = 170, UNDER = 0.3;
 const tried = async <T>(job: () => Promise<T>, left = TRIES): Promise<T> => {
   try { return await job(); } catch (e) {
     if (left <= 1) throw e;
@@ -118,6 +123,12 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   for (let k = 0; hole && k < hole.left.length; k += 2) { const x = hole.left[k], y = hole.left[k + 1]; ga.push(x0 + x, facet(G, n, x, y), -(y0 + y)); fall.push(facet(tall, n, x, y)); dark.push(facet(shade, n, x, y)); sides.push(...zone.map((z) => facet(z, n, x, y))); }
   const land = mesh(ga, gi, { drop: [fall, 1], shade: [dark, 1], side: [sides, lanes4] }, groundMaterial(plot, maskMap, driveMap, paveMap, laid.uniforms), null, false);
   if (hole) upright(land.geometry.getAttribute("normal"), n, hole.left);
+  const sidesOf = hole ? lips(hole.left, x0, y0, (x, y) => facet(G, n, x - x0, y - y0), (x, y) => stairAt(x, y) ?? rampAt(x, y)) : [];
+  if (sidesOf.length) {
+    const h = heap();
+    for (const { a, b, top, foot } of sidesOf) { const long = Math.hypot(b[0] - a[0], b[1] - a[1]), deep = [foot[0] - UNDER, foot[1] - UNDER]; face(h, [[...a, deep[0]], [...b, deep[1]], [...b, top[1]], [...a, top[0]]], [[0, deep[0]], [long, deep[1]], [long, top[1]], [0, top[0]]], ASHLAR, deep[0], BOTH); }
+    group.add(built(h));
+  }
   land.renderOrder = 2;
   land.geometry.setIndex(own ?? whole);
   group.add(land);

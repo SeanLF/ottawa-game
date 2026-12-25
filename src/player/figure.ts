@@ -18,7 +18,22 @@ attribute vec4 joints; attribute vec4 shares; uniform sampler2D uBones; uniform 
 mat4 boneAt(float b, float row) { ivec2 o = ivec2(int(b + 0.5) * 3, int(row + 0.5)); return transpose(mat4(texelFetch(uBones, o, 0), texelFetch(uBones, o + ivec2(1, 0), 0), texelFetch(uBones, o + ivec2(2, 0), 0), vec4(0.0, 0.0, 0.0, 1.0))); }
 mat4 poseAt(float row) { return boneAt(joints.x, row) * shares.x + boneAt(joints.y, row) * shares.y + boneAt(joints.z, row) * shares.z; }
 mat4 actAt(vec3 a) { float i = floor(a.z); return poseAt(a.x + mod(i, a.y)) * (1.0 - a.z + i) + poseAt(a.x + mod(i + 1.0, a.y)) * (a.z - i); }
-mat4 posed() { return actAt(uOne) * (1.0 - uMix) + actAt(uTwo) * uMix; }`;
+mat4 posed() { return actAt(uOne) * (1.0 - uMix) + actAt(uTwo) * uMix; }
+uniform vec2 uFists; uniform vec2 uGust; uniform vec3 uHands[6];
+vec3 closed(vec3 p, inout vec3 n) {
+  int k = p.x > 0.0 ? 0 : 3; float much = p.x > 0.0 ? uFists.x : uFists.y;
+  if (much < 0.02) return p;
+  vec3 at = uHands[k], f = uHands[k + 1], h = uHands[k + 2], d = p - at; float far = dot(d, f), up = dot(d, h);
+  if (far <= 0.0 || up > 0.03 || length(d) > 0.14) return p;
+  float big = 0.021 / much, t = far / big, nf = dot(n, f), nh = dot(n, h);
+  n += f * (nf * cos(t) - nh * sin(t) - nf) + h * (nf * sin(t) + nh * cos(t) - nh);
+  return at + d - f * far - h * up + h * big + (f * sin(t) - h * cos(t)) * (big - up);
+}
+vec3 beaten(vec3 p, vec3 rest, vec3 n, bool curls) {
+  float y = rest.y / uSkull.y, shirt = smoothstep(0.5, 0.56, y) * (1.0 - smoothstep(0.76, 0.86, y)) * (1.0 - smoothstep(0.2, 0.28, abs(rest.x))), legs = smoothstep(0.04, 0.1, y) * (1.0 - smoothstep(0.4, 0.5, y));
+  float wave = 0.6 * sin(rest.y * 34.0 - uGust.y + rest.x * 19.0) + 0.4 * sin(rest.y * 67.0 + rest.z * 41.0 - uGust.y * 1.7);
+  return p + n * wave * uGust.x * (0.013 * shirt * (1.6 - smoothstep(0.52, 0.7, y)) + 0.007 * legs + (curls ? 0.008 : 0.0));
+}`;
 export const dark = () => new THREE.ShadowMaterial({ color: 0x0b1420, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
 const clean = "#include <color_fragment>\nploughed = 1.0;";
 export const laid = "vec4 there = modelMatrix * vec4(transformed, 1.0); float up = max(0.0, there.y - uFloor); there.xz -= uSun.xz / uSun.y * up; there.y = uFloor + 0.035; transformed = (inverse(modelMatrix) * there).xyz;";
@@ -27,9 +42,9 @@ export const dress = <M extends THREE.Material>(material: M, flat: boolean, more
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uSun: { value: sunWay } }, more);
     s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", clean);
-    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nuniform vec3 uSun; uniform float uFloor;${posed ? `${skin}\n${FITTED.replace("attribute vec4 wear", "uniform vec4 wear")}` : ""}`).replace("#include <begin_vertex>", `vec3 transformed = ${posed ? "(pose * vec4(fitted(position), 1.0)).xyz" : "position"};${flat ? laid : ""}`);
-    if (posed) s.vertexShader = s.vertexShader.replace("#include <beginnormal_vertex>", "mat4 pose = posed(); vec3 objectNormal = mat3(pose) * normal;");
-    if (posed) clad(s, flat);
+    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nuniform vec3 uSun; uniform float uFloor;${posed ? `${FITTED.replace("attribute vec4 wear", "uniform vec4 wear")}\n${skin}` : ""}`).replace("#include <begin_vertex>", `vec3 transformed = ${posed ? "beaten((pose * vec4(fitted(shut), 1.0)).xyz, position, objectNormal, hair())" : "position"};${flat ? laid : ""}`);
+    if (posed) s.vertexShader = s.vertexShader.replace("#include <beginnormal_vertex>", "vec3 plain = normal; vec3 shut = closed(position, plain); mat4 pose = posed(); vec3 objectNormal = mat3(pose) * normal;");
+    if (posed) { clad(s, flat); s.vertexShader = s.vertexShader.replace("combed(normal)", "combed(plain)"); }
     if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
   };
   return material;
@@ -42,10 +57,10 @@ const posed = (table: Uint16Array, bones: number, bone: number, { x: first, y: c
   const low = Math.floor(at), k = at - low;
   for (const [frame, part] of [[first + low % count, 1 - k], [first + (low + 1) % count, k]] as const) if (part) for (let q = 0, o = (frame * bones + bone) * 12; q < 12; q += 1) into[q] += THREE.DataUtils.fromHalfFloat(table[o + q]) * part * share;
 };
-/** The player's own body. With `helmeted` he leaves his hat at home. */
-export const figure = async (id: string, bones: number, frames: number, floor: THREE.IUniform<number>, poses = id, helmeted = false) => {
-  const [map, summer, skull, table] = await Promise.all([sheet(wardrobe(id)), shape(wardrobe(id)), once("my skull", skullOf), fetch(`/models/folk/${poses}.bones`).then((r) => { if (!r.ok) throw new Error(`${poses}.bones ${r.status}`); return r.arrayBuffer(); })]);
-  const cells = new Uint16Array(table), twelve = new Float64Array(12), rows = new THREE.DataTexture(cells, bones * 3, frames, THREE.RGBAFormat, THREE.HalfFloatType), one = { value: new THREE.Vector3(0, 1, 0) }, two = { value: new THREE.Vector3(0, 1, 0) }, mix = { value: 0 }, more = { uBones: { value: rows }, uOne: one, uTwo: two, uMix: mix, uFloor: floor, wear: { value: new THREE.Vector4() }, uSkull: { value: skull }, uCut: { value: CUTS.indexOf(row.cut as (typeof CUTS)[number]) } };
+/** The player's own body. `poses` is a file, or rows that somebody writes himself. With `helmeted` he leaves his hat at home. */
+export const figure = async (id: string, bones: number, frames: number, floor: THREE.IUniform<number>, poses: string | Uint16Array = id, helmeted = false) => {
+  const [map, summer, skull, table] = await Promise.all([sheet(wardrobe(id)), shape(wardrobe(id)), once("my skull", skullOf), typeof poses === "string" ? fetch(`/models/folk/${poses}.bones`).then((r) => { if (!r.ok) throw new Error(`${poses}.bones ${r.status}`); return r.arrayBuffer(); }) : poses]);
+  const cells = table instanceof Uint16Array ? table : new Uint16Array(table), feel = { uFists: { value: new THREE.Vector2() }, uGust: { value: new THREE.Vector2() }, uHands: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) } }, twelve = new Float64Array(12), rows = new THREE.DataTexture(cells, bones * 3, frames, THREE.RGBAFormat, THREE.HalfFloatType), one = { value: new THREE.Vector3(0, 1, 0) }, two = { value: new THREE.Vector3(0, 1, 0) }, mix = { value: 0 }, more = { ...feel, uBones: { value: rows }, uOne: one, uTwo: two, uMix: mix, uFloor: floor, wear: { value: new THREE.Vector4() }, uSkull: { value: skull }, uCut: { value: CUTS.indexOf(row.cut as (typeof CUTS)[number]) } };
   rows.needsUpdate = true;
   const skinned = new THREE.Mesh(summer, dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), false, more, true)), shade = new THREE.Mesh(summer, dress(dark(), true, more, true)), whole = new THREE.Group();
   skinned.receiveShadow = shade.receiveShadow = true;
@@ -67,6 +82,6 @@ export const figure = async (id: string, bones: number, frames: number, floor: T
     if (mix.value) posed(cells, bones, bone, two.value, mix.value, e);
     return m.set(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8], e[9], e[10], e[11], 0, 0, 0, 1);
   };
-  return { whole, skull, joint, play: (a: Act, at: number, b: Act = a, bt = at, k = 0) => { if (id === MINE.body) weather(); one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; } };
+  return { whole, skull, joint, /** How far each hand is closed, and how the wind pulls at his clothes. */ feel, /** After the rows that he was given have changed. */ fresh: () => { rows.needsUpdate = true; }, play: (a: Act, at: number, b: Act = a, bt = at, k = 0) => { if (id === MINE.body) weather(); one.value.set(a[0], a[1], at); two.value.set(b[0], b[1], bt); mix.value = k; } };
 };
 export type Figure = Awaited<ReturnType<typeof figure>>;

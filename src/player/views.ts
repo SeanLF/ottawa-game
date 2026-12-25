@@ -1,11 +1,11 @@
 import { input } from "../controls";
-import { offer, show as tell } from "../chrome/view";
+import { offer, see, show as tell } from "../chrome/view";
 import { sky } from "../fly/sky.ts";
 import { type State, world } from "../world";
 import { owned, rows } from "./move.ts";
 import type { Player } from "./player";
 
-const FADE = "opacity 0.25s", LOOK = 300;
+const FADE = "opacity 0.25s", LOOK = 300, TIMES = 5;
 export const views = (player: Player): void => {
   const panels = document.querySelector<HTMLElement>("#ui");
   let before: State["camera"] = "eyes", lent = false, wasOut = false, last: State["ride"] = "bike";
@@ -28,13 +28,17 @@ export const views = (player: Player): void => {
   input.on("unphoto", back);
   input.on("longer", () => player.zoom(0.8));
   input.on("wide", () => player.zoom(1.25));
-  let iced = false, usual: State["ride"] | null = null;
+  input.on("lace", () => { if (!iced || world.get().ride !== "walk") return false; world.set({ ride: "skates" }); return true; });
+  let said = 0, iced = false, usual: State["ride"] | null = null;
   setInterval(() => {
     if (sky.up !== wasOut) lends();
     const now = player.onIce(), { ride, camera } = world.get();
+    /** Said again while he stands on the ice in his boots, for the first time may lie behind the loading screen. */
+    if (now && ride === "walk" && camera !== "photo" && see("ready") && see("hand") === "empty" && !see("told") && said < TIMES) { said += 1; offer("arms", "Put on the skates"); }
     if (now === iced) return;
     iced = now;
-    if (now && ride === "walk") { usual = last; last = "skates"; if (camera !== "photo") offer("board", rows.skates.label); }
+    said = 0;
+    if (now && ride === "walk") { usual = last; last = "skates"; }
     else if (!now && usual && ride === "walk") { last = usual; usual = null; }
   }, LOOK);
   world.on((now, old) => {

@@ -5,14 +5,14 @@ import shots from "./shots.json" with { type: "json" };
 
 export type Shot = "eyes" | "walk" | "bike" | "board" | "fly" | "photo" | "down";
 export const lens = shots.lens;
-interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; speed: number; shot: Shot; zoom: number | null; wide: number; /** In place of the row of the shot. */ own?: { back: number; up: number } | null }
+interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; speed: number; shot: Shot; zoom: number | null; wide: number; /** In place of the row of the shot. */ own?: { back: number; up: number; wide: number } | null }
 interface Around { walls: readonly number[]; ground: (x: number, y: number) => number; posts: readonly Post[]; lid: (x: number, y: number) => number | null }
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 export const rig = (camera: THREE.PerspectiveCamera) => {
   const off = new THREE.Vector3(), from = new THREE.Vector3(), goal = new THREE.Vector3(), head = new THREE.Vector3(), way = new THREE.Vector3(), aim = new THREE.Vector3();
   let shot: Shot | null = null, t = 1, wide = shots.eyes.wide, wideFrom = wide, roll = 0, rollFrom = 0, thin = 0, pull = 1, jumped = false;
   const step = (dt: number, p: Pose, { walls, ground, posts, lid }: Around): void => {
-    const row = { ...shots[p.shot], ...p.own }, c = Math.cos(p.look), s = Math.sin(p.look), flat = Math.cos(p.tilt), back = row.back + (row.back ? p.speed * 0.045 : 0);
+    const row = { ...shots[p.shot], ...p.own }, c = Math.cos(p.look), s = Math.sin(p.look), flat = Math.cos(p.tilt), back = row.back + (row.back && !p.own ? p.speed * 0.045 : 0);
     head.set(p.x, p.z, -p.y);
     way.set(c * flat, Math.sin(p.tilt), -s * flat);
     if (shot !== p.shot || jumped) {

@@ -48,3 +48,21 @@ export const upright = (normal: { getComponent(k: number, c: number): number; se
   const [x, y, z] = [0, 1, 2].map((c) => Float32Array.from({ length: n * n }, (_, k) => normal.getComponent(k, c)));
   for (let k = 0; k < left.length; k += 2) { const a = left[k], b = left[k + 1]; normal.setXYZ(n * n + k / 2, facet(x, n, a, b), facet(y, n, a, b), facet(z, n, a, b)); }
 };
+const PIECE = 0.2, OVER = 0.3, HOLD = 1;
+/** The walls of an open ramp leave a gap where a stair comes down through them: the city only knew the ramp. A stair that passes above the wall does not open it. */
+export const parted = (runs: [kind: number, nodes: number[]][], step: (x: number, y: number) => number | null): [kind: number, nodes: number[]][] => runs.flatMap(([kind, n]): [number, number[]][] => {
+  if (kind !== HOLD) return [[kind, n]];
+  const out: number[][] = [[]];
+  let cut = false;
+  for (let k = 0; k + 6 < n.length; k += 6) {
+    const parts = Math.max(1, Math.ceil(Math.hypot(n[k + 6] - n[k], n[k + 7] - n[k + 1]) / PIECE)), at = (t: number) => [0, 1, 2, 3, 4, 5].map((c) => n[k + c] + (n[k + 6 + c] - n[k + c]) * t);
+    const open = Array.from({ length: parts }, (_, p) => { const [x, y, , , level, top] = at((p + 0.5) / parts), z = step(x, y); return z !== null && z > level - OVER && z < top + OVER; });
+    open.forEach((gone, p) => {
+      const run = out[out.length - 1];
+      if (gone) { cut = true; if (run.length) out.push([]); return; }
+      if (!run.length) run.push(...at(p / parts));
+      if (p === parts - 1 || open[p + 1]) run.push(...at((p + 1) / parts));
+    });
+  }
+  return cut ? out.filter((run) => run.length).map((run) => [kind, run]) : [[kind, n]];
+});

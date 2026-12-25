@@ -18,6 +18,22 @@ export const landings = (line: Spot[], bends: [s: number, reach: number][], stee
   }
   return out;
 };
+/** A stair that ends on a ramp or at the mouth of a tunnel ends at that floor: the city only knew the street beside or above it. It keeps its landings, unless it now leads the other way. Its side walls stay low where that floor goes on beside it. */
+export const footed = (stair: Stair, floor: (x: number, y: number) => number | null): Stair => {
+  const ends = [stair.at.slice(0, 3), stair.at.slice(-4, -1)], was = ends.map((e) => e[2]), now = ends.map(([x, y, z]) => { const f = floor(x, y); return f !== null && Math.abs(f - z) > rules.miss ? f : z; });
+  if (now[0] === was[0] && now[1] === was[1]) return stair;
+  const old = was[1] - was[0], rise = now[1] - now[0], keeps = old * rise > 0 && Math.abs(old) > rules.miss * 2, wide = stair.wide / 2 + rules.beside, points = stair.at.length / 4, at: number[] = [], bank: number[] = [], far = [0];
+  for (let k = 1; k < points; k += 1) far.push(far[k - 1] + Math.hypot(stair.at[k * 4] - stair.at[k * 4 - 4], stair.at[k * 4 + 1] - stair.at[k * 4 - 3]));
+  for (let k = 1; k < points; k += 1) {
+    const a = stair.at.slice(k * 4 - 4, k * 4), b = stair.at.slice(k * 4, k * 4 + 4), l = far[k] - far[k - 1] || 1, n = Math.max(1, Math.ceil(l / rules.miss)), nx = -(b[1] - a[1]) / l * wide, ny = (b[0] - a[0]) / l * wide;
+    for (let q = k === 1 ? 0 : 1; q <= n; q += 1) {
+      const mix = (from: number, to: number) => from + (to - from) * q / n, x = mix(a[0], b[0]), y = mix(a[1], b[1]), z = mix(a[2], b[2]), side = (c: number) => { const had = stair.bank; return had ? mix(had[k * 2 - 2 + c], had[k * 2 + c]) : z; };
+      at.push(x, y, now[0] + rise * (keeps ? (z - was[0]) / old : mix(far[k - 1], far[k]) / far[points - 1]), mix(a[3], b[3]));
+      bank.push(floor(x + nx, y + ny) ?? side(0), floor(x - nx, y - ny) ?? side(1));
+    }
+  }
+  return { ...stair, at, bank: stair.bank && bank, n: Math.max(1, Math.round(Math.abs(rise) / rules.step)) };
+};
 /** Lays a stair out from its low end to its high end: where each riser stands, and a cut across it there and at each bend. */
 export const flight = (stair: Stair): Flight => {
   let nodes = Array.from({ length: stair.at.length / 4 }, (_, k) => stair.at.slice(k * 4, k * 4 + 4));
@@ -34,6 +50,8 @@ export const flight = (stair: Stair): Flight => {
   const cuts = [...new Set([...risers, ...far, ...line.map((p) => p[0])].map((s) => Math.round(s * 1000) / 1000))].sort((a, b) => a - b).map(cut), r = stair.wide / 2 + rules.cheek.wide;
   return { stair, cuts, risers, foot, rise, long, box: [Math.min(...nodes.map((n) => n[0])) - r, Math.min(...nodes.map((n) => n[1])) - r, Math.max(...nodes.map((n) => n[0])) + r, Math.max(...nodes.map((n) => n[1])) + r] };
 };
+/** Height of the flat tread that is drawn from here on. */
+export const flatAt = ({ risers, foot, rise }: Flight, s: number): number => foot + risers.filter((r) => r <= s).length * rise;
 /** Height of the tread at a way along the stair; just before a riser the foot is already going up. */
 export const treadAt = ({ risers, foot, rise }: Flight, s: number): number => {
   let k = 0;
