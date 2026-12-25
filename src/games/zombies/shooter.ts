@@ -36,7 +36,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
   const works = make.slides ?? make.turns, calm = (): number => 1 - CALM * aim;
   const grab = { press: (button: number): void => { if (button === 0) { pulls = uni.uT.value; down = true; } if (button === 2) aims = true; }, release: (button: number): void => { if (button === 0) down = false; if (button === 2) aims = false; }, calm };
   own.hold.calm = () => calm() * dragged(near?.near ?? 0);
-  const loads = (): boolean => { if (!up || gun.filled !== null || gun.rounds === make.rounds) return false; gun = reload(gun, make, uni.uT.value); load = 0; return true; };
+  const loads = (): boolean => { if (!up || gun.filled !== null || gun.rounds >= make.rounds) return false; gun = reload(gun, make, uni.uT.value); load = 0; return true; };
   const raise = (on: boolean): void => {
     if (on === up) return;
     up = on;
@@ -120,6 +120,8 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
   };
   return {
     own, calm,
+    /** A box of rounds: twice as many as it holds, at once. */
+    gives: (): void => { gun = { ...gun, rounds: make.rounds * 2, filled: null }; },
     state: () => ({ up, aim, rounds: gun.rounds, loads: gun.filled !== null, hits: shots }),
     step: (dt: number, on: boolean, targets: readonly T[]): { bang: boolean } => {
       const t = uni.uT.value, before = gun, pad = input.hold("fire") > 0.45, far = Math.min(1, Math.hypot(me.x - was.x, me.y - was.y));
