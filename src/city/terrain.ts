@@ -10,11 +10,12 @@ import { below } from "../through/open";
 import { lowAt, rampAt } from "../under";
 import type { Block } from "./block";
 import { sourced } from "./sourced";
+import { flight } from "../reach";
 
 export type Terrain = ReturnType<typeof terrain>;
 export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null; /** The height of still water the blocks know nothing of. */ pond: (x: number, y: number) => number | null; /** The height of the water in the open country. */ sea: (x: number, y: number) => number | null; house: (x: number, y: number) => number; }
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
-  const waits = (x: number, y: number) => sourced(Math.floor(x / CELL), Math.floor(y / CELL)), at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
+  const waits = (x: number, y: number) => !flight.far && sourced(Math.floor(x / CELL), Math.floor(y / CELL)), at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
   /** Stairs, ramps and tunnels of today are no floor in the 1890s: the ground over them is whole then. */
   const sunk = (x: number, y: number): number | null => (past() ? null : stairAt(x, y) ?? rampAt(x, y)), low = (x: number, y: number): number | null => (past() ? null : lowAt(x, y));
   const ground = (x: number, y: number): number | null => {

@@ -1,5 +1,5 @@
 import { CELL, FORGET, HALF, me, name, REACH } from "../core";
-import { type Eye, farFrom, MOST, rim, type Spot, surplus, worth } from "../reach";
+import { type Eye, farFrom, flight, MOST, rim, type Spot, surplus, worth } from "../reach";
 import type { Block } from "./block";
 import { nearest, sourced } from "./sourced";
 import { cellsWithin, NEAR, withNeighbours } from "../curtain";
@@ -14,6 +14,7 @@ export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed, c
   const grow = (rests = true): void => {
     if (busy.size >= (covered() ? FULL : 5)) return;
     const to = goal() ?? me, here = [Math.floor(to.x / CELL), Math.floor(to.y / CELL)], edge = new Map<string, [number, number]>(), [vx, vy] = speed(), eye: Eye = { x: me.x, y: me.y, vx, vy, look: me.look }, idle = rests && busy.size === 0 && Math.hypot(vx, vy) < STROLL;
+    if (!covered() && flight.swift) return;
     const first = nearest(here[0], here[1]);
     edge.set(name(...first), first);
     if (covered()) for (const [i, j] of withNeighbours(cellsWithin(to.x, to.y, NEAR, CELL))) edge.set(name(i, j), [i, j]);

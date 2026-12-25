@@ -6,7 +6,7 @@
   },
   "fighter": {
   "ground": { "gain": 13, "brake": 12, "rolls": 0.7, "back": 3, "turn": 0.55, "slow": 0.08, "grip": 4, "lifts": 66, "leaves": 80, "steps": 2 },
-  "air": { "least": 75, "cruise": 140, "fast": 190, "most": 240, "gain": 16, "ease": 9, "turn": 0.62, "pulls": 7, "steep": 1.15, "noses": 3.2, "chases": 2.2, "bank": 1.35, "banks": 4.5, "ceiling": 1500, "climbs": 30, "thin": { "from": 250, "to": 900, "faster": 1.4 } },
+  "air": { "least": 75, "cruise": 140, "fast": 210, "most": 305, "gain": 24, "ease": 9, "turn": 0.62, "pulls": 7, "steep": 1.15, "noses": 3.2, "chases": 2.2, "bank": 1.35, "banks": 4.5, "ceiling": 1500, "climbs": 30, "thin": { "from": 250, "to": 900, "faster": 1.541 } },
   "landing": { "flare": 14, "soft": 1.8, "each": 0.6, "dives": 0.2, "hard": 6 }
   }
 }
