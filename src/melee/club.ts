@@ -19,7 +19,7 @@ const EYES = 0.6, EARLY = 0.3, SIDEWAYS = 0.9, CHEST = 1.15, HIPS = -0.42, KICK 
 const bearing = (x: number, y: number) => ({ left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look), far: Math.hypot(x - me.x, y - me.y) });
 /** Something he swings. It has the same outside as a gun, so the rack does not mind which one it holds. */
 export const club = async <T extends Body>(view: View, make: Blade & { id: BladeId }, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part, blow: Blow) => void, others: () => readonly T[] = () => [], town: Town = { ground: () => 0, street: () => null }, bleeds: (body: T) => boolean = () => false) => {
-  const own = await body(view.scene, shapes[make.id](), stuff()), fly = sparks(view.scene, town.ground), { camera } = view, way = new THREE.Vector3(), spot = new THREE.Vector3();
+  const own = await body(view.scene, shapes[make.id](), stuff(), make.hands === 2 ? [1, 1] : [0.45, 1]), fly = sparks(view.scene, town.ground), { camera } = view, way = new THREE.Vector3(), spot = new THREE.Vector3();
   await view.warm([...own.all, fly.all]);
   let up = false, held = false, pressed = -9, stroke = STILL, hits = 0, step = 0, speed = 0, time = 0, was = { x: me.x, y: me.y };
   const calm = (): number => 1, grab = { press: (button: number): void => { if (button === 0) pressed = uni.uT.value; }, release: (): void => {}, calm };
@@ -73,7 +73,7 @@ export const club = async <T extends Body>(view: View, make: Blade & { id: Blade
         let jumps = false;
         if (t - pressed < EARLY) { const next = swung(stroke, make, t); if (next !== stroke) { stroke = next; pressed = -9; jumps = true; sounds.swish(make.sound); } }
         if (lands(stroke, make, time, t)) strikesNow(targets);
-        const { ready } = own.table.acts, act = own.table.acts[stroke.how], frame = frameAt(stroke, make, own.table.meets[stroke.how], act[1], t), eyes = Math.hypot(camera.position.x - me.x, camera.position.z + me.y) < EYES;
+        const tail = make.hands === 1 ? "-one" : "", ready = own.table.acts[`ready${tail}`], act = own.table.acts[`${stroke.how}${tail}`], frame = frameAt(stroke, make, own.table.meets[stroke.how], act[1], t), eyes = Math.hypot(camera.position.x - me.x, camera.position.z + me.y) < EYES;
         own.pose(frame === null ? ready[0] + (t * ready[2]) % (ready[1] - 1) : act[0] + frame, dt, jumps);
         own.first(camera, eyes, step, Math.min(1, speed / 1.6));
         if (frame !== null) camera.rotateZ((stroke.how === "forehand" ? 1 : -1) * KICK * Math.sin(Math.PI * frame / act[1]));

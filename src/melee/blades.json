@@ -1,4 +1,4 @@
 {
-  "bat": { "says": "Baseball bat", "sound": "wood", "swings": ["backhand", "forehand"], "winds": 0.2, "follows": 0.46, "next": 0.36, "reaches": 2.1, "wide": 70, "most": 3, "push": 2.6, "halts": 0.075, "shakes": 0.9 },
-  "sword": { "says": "Sword", "sound": "steel", "swings": ["forehand", "backhand"], "winds": 0.16, "follows": 0.4, "next": 0.28, "reaches": 2.25, "wide": 85, "most": 4, "push": 2, "halts": 0.05, "shakes": 0.6 }
+  "bat": { "says": "Baseball bat", "sound": "wood", "hands": 2, "swings": ["backhand", "forehand"], "winds": 0.2, "follows": 0.46, "next": 0.36, "reaches": 2.1, "wide": 70, "most": 3, "push": 2.6, "halts": 0.075, "shakes": 0.9 },
+  "sword": { "says": "Sword", "sound": "steel", "hands": 1, "swings": ["forehand", "backhand"], "winds": 0.16, "follows": 0.4, "next": 0.28, "reaches": 2.25, "wide": 85, "most": 4, "push": 2, "halts": 0.05, "shakes": 0.6 }
 }

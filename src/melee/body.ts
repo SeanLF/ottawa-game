@@ -5,16 +5,16 @@ import { type Act, figure } from "../player/figure";
 import type { Hold } from "../player/hold";
 import type { Swing } from "./blades.ts";
 
-interface Table { bones: string[]; /** The rows of the bones that the swing moves; the rest walks. */ upper: number[]; hips: [number, number, number]; eye: [number, number, number]; acts: Record<"ready" | Swing, [first: number, count: number, fps: number]>; meets: Record<Swing, number>; mounts: [number, number, number, number, number, number, number][] }
-const NAME = "me-swings-1", ONLY: Act = [0, 1, 0, 0], ARMS = /^(upperarm|lowerarm|hand)/, SOFT = 0.1, /** For his own eyes the hands come up into the picture, and a little forward. */ LIFTS = new THREE.Vector3(0, 0.2, 0.06), DAY = new THREE.Color(1, 1, 1), NIGHT = new THREE.Color(0.34, 0.5, 0.78);
+interface Table { bones: string[]; /** The rows of the bones that the swing moves; the rest walks. */ upper: number[]; hips: [number, number, number]; eye: [number, number, number]; hands: [number, number, number][]; acts: Record<`${"ready" | Swing}${"" | "-one"}`, [first: number, count: number, fps: number]>; meets: Record<Swing, number>; mounts: [number, number, number, number, number, number, number][] }
+const NAME = "me-swings-2", ONLY: Act = [0, 1, 0, 0], ARMS = /^(lowerarm|hand)/, SOFT = 0.1, /** For his own eyes the hands come up into the picture, and a little forward. */ LIFTS = new THREE.Vector3(0, 0.2, 0.06), DAY = new THREE.Color(1, 1, 1), NIGHT = new THREE.Color(0.34, 0.5, 0.78);
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
 const floats = (half: ArrayBuffer): Float32Array => Float32Array.from(new Uint16Array(half), (v) => THREE.DataUtils.fromHalfFloat(v));
 /** His body with something in his hands: his legs walk, and above the hips he holds it ready or swings it. `row` is the picture of the recorded swing, and may lie between two. */
-export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look: THREE.Material) => {
+export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look: THREE.Material, fists: readonly [left: number, right: number]) => {
   const [table, own, walks] = await Promise.all([get(`${NAME}.json`).then((r) => r.json() as Promise<Table>), get(`${NAME}.bones`).then((r) => r.arrayBuffer()).then(floats), get("me.bones").then((r) => r.arrayBuffer()).then(floats)]);
   const wide = table.bones.length * 12, many = table.upper.length * 12, hips = new THREE.Vector3(...table.hips), at = new THREE.Vector3(), other = new THREE.Vector3(), turn = new THREE.Quaternion(), next = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), mount = new THREE.Matrix4(), about = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
   let row = 0, was = 0, mixed = 1;
-  const make = async () => { const cells = new Uint16Array(wide), floor = { value: 0 }, one = await figure(MINE.body, table.bones.length, 1, floor, cells); one.whole.visible = false; scene.add(one.whole); return { cells, floor, figure: one, hips: hips.clone() }; };
+  const make = async () => { const cells = new Uint16Array(wide), floor = { value: 0 }, one = await figure(MINE.body, table.bones.length, 1, floor, cells); one.feel.uHands.value = table.hands.map((p) => new THREE.Vector3(...p)); one.feel.uFists.value.set(fists[0], fists[1]); one.whole.visible = false; scene.add(one.whole); return { cells, floor, figure: one, hips: hips.clone() }; };
   const [far, near] = await Promise.all([make(), make()]), mesh = (name: string) => { const m = new THREE.Mesh(shape, look); Object.assign(m, { name, visible: false, frustumCulled: false, matrixAutoUpdate: false }); scene.add(m); return m; }, held = { far: mesh("held far"), near: mesh("held near") };
   const [skin, shade] = near.figure.whole.children as [THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>, THREE.Mesh];
   shade.visible = false;

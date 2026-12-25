@@ -20,9 +20,9 @@ export const Cue = ({ action, className }: { action: string; className?: string 
 };
 export const Shown = ({ on, className, children }: { on: boolean; className?: string; children: ReactNode }) => <span aria-hidden={!on} className={cn("flex transition-opacity duration-150", !on && "opacity-0", className)}>{children}</span>;
 export const Keys = ({ action, className }: { action: string; className?: string }) => {
-  const device = useView("device"), c = useView("keys").find((one) => one.action === action), key = c?.keyboard[0], k = keyOn(useView("family"), c?.gamepad);
+  const device = useView("device"), c = useView("keys").find((one) => one.action === action), key = c?.keyboard[0], click = !key && action === "fire", k = keyOn(useView("family"), c?.gamepad);
   if (device === "touch" || !(key || k)) return null;
-  return <span className="inline-grid place-items-center *:col-start-1 *:row-start-1">{key && <Shown on={device === "mouse"}><Kbd className={className}>{cap(key)}</Kbd></Shown>}{k && <Shown on={device === "pad"}><PadGlyph k={k} className={className} /></Shown>}</span>;
+  return <span className="inline-grid place-items-center *:col-start-1 *:row-start-1">{(key || click) && <Shown on={device === "mouse"}><Kbd className={className}>{key ? cap(key) : "Click"}</Kbd></Shown>}{k && <Shown on={device === "pad"}><PadGlyph k={k} className={className} /></Shown>}</span>;
 };
 export const Sign = ({ action, off = false, className }: { action: string; off?: boolean; className?: string }) => {
   const on = useView("device") === "pad" && !off, k = keyOn(useView("family"), useView("keys").find((c) => c.action === action)?.gamepad);
