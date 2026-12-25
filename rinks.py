@@ -87,6 +87,12 @@ def main(osm,city,out):
         b=place(x,y,"board",taken)
         if b: add(k["name"].replace(" Ice Rink",""),b[1],"board","none",True,b[5])
         else: lost.append((k["name"],"point"))
+    for k in json.loads((HERE/"rinks.json").read_text()):
+        x,y=local([k["at"]])[0]
+        if block(math.floor(x/CELL),math.floor(y/CELL)) is None: lost.append((k["name"],"no block")); continue
+        b=place(x,y,k["kind"],taken,paved=k.get("paved",False))
+        if b: add(k["name"],b[1],k["kind"],k["change"],True,b[5],"solarpunk")
+        else: lost.append((k["name"],"no room"))
     pathlib.Path(out).write_text("[\n"+",\n".join(json.dumps(r,ensure_ascii=False,separators=(",",":")) for r in rows)+"\n]\n"); print(len(rows),"rinks; no room for",lost)
     for r in rows:
         if r["kind"] in("court","oval") or r["spread"]>1: P=np.array(r["ring"]); print(r["name"],r["kind"],P.mean(0).round(1),np.ptp(P,axis=0).round(1),"points",len(P),"spread",r["spread"])

@@ -1,0 +1,10 @@
+[
+  { "name": "Parliament Hill", "at": [-75.6997, 45.4240], "kind": "oval", "change": "hut" },
+  { "name": "Confederation Park", "at": [-75.6926, 45.4218], "kind": "puddle", "change": "hut" },
+  { "name": "Major's Hill Park", "at": [-75.6973, 45.4272], "kind": "puddle", "change": "hut" },
+  { "name": "York Street", "at": [-75.6917, 45.4284], "kind": "puddle", "change": "none", "paved": true },
+  { "name": "Dundonald Park", "at": [-75.7009, 45.4137], "kind": "puddle", "change": "none" },
+  { "name": "Minto Park", "at": [-75.6886, 45.4141], "kind": "puddle", "change": "none" },
+  { "name": "Strathcona Park", "at": [-75.6718, 45.4262], "kind": "oval", "change": "hut" },
+  { "name": "Garden of the Provinces", "at": [-75.7078, 45.4198], "kind": "puddle", "change": "none", "paved": true }
+]
