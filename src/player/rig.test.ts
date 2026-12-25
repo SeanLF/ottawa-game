@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import * as THREE from "three";
+import { type Shot, rig } from "./rig.ts";
+
+const DT = 1 / 60, EYES = 1.68, LAID = 0.58, held = (far: number, seconds: number) => {
+  const camera = new THREE.PerspectiveCamera(), view = rig(camera), walls = [-far, -30, -far, 30], step = (shot: Shot, z: number) => view.step(DT, { x: 0, y: 0, z, look: 0, tilt: shot === "down" ? -0.95 : 0, lean: 0, speed: 0, shot, zoom: null, wide: 0, sits: shot === "down" }, { walls, ground: () => 0, posts: [], lid: () => null });
+  for (let k = 0; k < 30; k += 1) step("eyes", EYES);
+  for (let t = 0; t < seconds; t += DT) step("down", LAID);
+  const { x, y, z } = camera.position;
+  return { far: Math.hypot(x, y - LAID, z), beyond: x < -far };
+};
+test("whoever is held down is seen from outside at once and stays so, also with a wall right behind him, because the officer's head is where his eyes were", () => {
+  for (const wall of [0.4, 0.8, 1.5, 20]) for (const seconds of [DT / 2, 0.2, 0.6, 3]) {
+    const { far, beyond } = held(wall, seconds);
+    assert.ok(far > 1.5 && !beyond, `wall ${wall} m behind, after ${seconds.toFixed(2)} s: ${far.toFixed(2)} m off${beyond ? ", behind the wall" : ""}`);
+  }
+});

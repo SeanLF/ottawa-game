@@ -1,7 +1,8 @@
 import { abutments } from "../abutment.ts";
 import type { Deck } from "../decks";
+import { parapets } from "../parapet.ts";
 
-type Part = Pick<Deck, "rings" | "truss" | "roads">;
+type Part = Pick<Deck, "rings" | "truss" | "roads" | "open">;
 type Spot = readonly [x: number, y: number, z: number, ...rest: number[]];
 const UNDER = 1.15, SEEN = 1.6, TALL = 2.4, THIN = 0.24, LEVEL = 1.8;
 const crosses = (a: Spot, b: Spot, c: Spot, d: Spot): boolean => {
@@ -21,9 +22,8 @@ export const railsOf = (decks: readonly Part[]): Float32Array => {
   for (const r of roads) for (const cell of new Set([key(r[0][0], r[0][1]), key(r[1][0], r[1][1]), key((r[0][0] + r[1][0]) / 2, (r[0][1] + r[1][1]) / 2)])) near.set(cell, [...(near.get(cell) ?? []), r]);
   const open = (a: Spot, b: Spot) => [...new Set([key(a[0], a[1]), key(b[0], b[1])])].some((cell) => near.get(cell)?.some(([c, d]) => crosses(a, b, c, d)));
   for (const d of decks) {
-    for (const ring of d.rings) for (let k = 1; k < ring.length; k += 1) {
-      const a = ring[k - 1], b = ring[k];
-      if (Math.max(a[2] - a[3], b[2] - b[3]) > SEEN && Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.05 && !open(a, b)) list.push(a[0], a[1], b[0], b[1], 0.01, TALL, Math.min(a[2], b[2]), -1);
+    for (const [n, ring] of d.rings.entries()) for (const [a, b] of parapets(ring, n ? [] : d.open)) {
+      if (!open(a, b)) list.push(a[0], a[1], b[0], b[1], 0.01, TALL, Math.min(a[2], b[2]), -1);
     }
     for (const [ax, ay, bx, by, low, high] of d.truss) if (high - low > 3.5) for (const [x, y] of [[ax, ay], [bx, by]]) list.push(x - THIN, y, x + THIN, y, 0.01, high - low, low, -1, x, y - THIN, x, y + THIN, 0.01, high - low, low, -1);
   }

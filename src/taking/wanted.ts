@@ -67,14 +67,14 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     if (chose !== "up") {
       law = CLEAN; life = WHOLE; chase?.leave();
       if (chose === "jail") { custody.until = -1; if (!there()) site.brings(STATION.x, STATION.y); site.turn(STATION.face); }
+      if (chose === "sorry" && steps) { site.brings(steps.x, steps.y); site.turn(steps.face); }
       return;
     }
-    const to = steps ?? release(grown(), me, FAR, (p) => outlook(p, site.free));
+    const to = release(grown(), me, FAR, (p) => outlook(p, site.free));
     law = CLEAN;
     life = WHOLE;
     chase?.leave();
     if (!to) return;
-    if (steps) { site.brings(steps.x, steps.y); site.turn(steps.face); return; }
     me.x = to.x;
     me.y = to.y;
     me.lift = 0;

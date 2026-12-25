@@ -18,6 +18,7 @@ import { dents } from "../harm/harm.ts";
 import { jolted, standing } from "../harm/standing";
 import { hum, VOICES } from "../rides/hum.ts";
 import { struck } from "./struck.ts";
+import { mayFall, unseat } from "../street/unseated.ts";
 import { skid } from "../rides/skid";
 import type { Small } from "../rounds";
 import type { Parked, Ride } from "../traffic";
@@ -37,7 +38,7 @@ import { beside, headway, landing, meant, rides, type Spot, upset } from "./taki
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
-export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view" | "rolling" | "throws" | "rises" | "brings" | "machines">;
+export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view" | "rolling" | "throws" | "rises" | "brings" | "docks" | "machines">;
 type Loose = Folk["herd"][number];
 /** The cargo bikes that stand about in Solarpunk are there to be taken. */
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
@@ -297,7 +298,7 @@ export const taking = (site: Site) => {
     his: (w: Omit<Parked, "kind" | "draw" | "z">): boolean => { const street = site.street(), z = site.ground(w.x, w.y); if (!street || z === null) return false; const k = left.findIndex((p) => p.model === w.model && p.paint === w.paint); if (k >= 0) street.unpark(left.splice(k, 1)[0]); const one = street.park({ ...w, z }); if (one) left.push(one); return one !== null; },
     step: (dt: number, out: boolean): void => {
       const crowd = site.crowd(), pose = site.pose(), own = taken.now, here = site.player();
-      if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of, placed: () => law.placed() }); gun = armed(crowd, site.view, { ...law, drawn: pulled, frees }, (what) => {
+      if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of, placed: () => law.placed() }); gun = armed(crowd, site.view, { ...law, drawn: pulled, frees, cyclists: () => (site.street()?.rides ?? []).filter((r) => r.fleet === "bikes" && mayFall(r, r.rider !== null && !!rowOf(site.street()?.who(r) ?? "").spared)), unseats: (r, way) => { const street = site.street(), off = street && unseat(street, crowd, r, way); if (off?.bike) left.push(off.bike); return off?.who ?? null; } }, (what) => {
         if (what === "bang" && law.leaves()) law.notes(what); else did(what, true);
         if (what !== "memorial" || !minded()) return;
         gun?.calm();

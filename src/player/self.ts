@@ -20,7 +20,7 @@ import { type Jumper, jumper, type Jumps } from "./jumper.ts";
 import { type Mount, nameOf, taken } from "./taken.ts";
 import type { Player } from "./player";
 import { sits } from "./sits";
-import { type Curves, type Feet, LOOSE, planted } from "./turns.ts";
+import { type Curves, type Feet, FIRM, LOOSE, planted } from "./turns.ts";
 import { offered } from "../seats/places.ts";
 import { feet as soles } from "../sound/steps.ts";
 
@@ -79,7 +79,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const put = !stood || Math.hypot(p.x - stood.x, p.y - stood.y) > PUT, afoot = !p.ride && !p.fly && !p.sits && !p.flat, soft = Math.exp(-14 * dt);
     stood = { x: p.x, y: p.y };
     /** On a tram his feet turn with its floor. */
-    if (afoot && !put && !p.air && !p.high && !offered.within && g.now !== "go" && !bears) ({ faces, turn } = planted({ faces, turn }, feet.to, LOOSE, !g.mix, curves, dt));
+    if (afoot && !put && !p.air && !p.high && !offered.within && g.now !== "go") ({ faces, turn } = planted({ faces, turn }, feet.to, bears && !bears.turns ? FIRM : LOOSE, !g.mix, curves, dt));
     else {
       turn = null;
       /** With something in his hands and for his own eyes he comes round softly; else he points where he goes, and only what was left over from standing fades. */

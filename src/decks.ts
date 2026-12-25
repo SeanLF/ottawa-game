@@ -9,12 +9,13 @@ import { WET, WETTED } from "./neon/shader";
 import { EARTH, RELIEF } from "./old/shader";
 import { appear, type Held } from "./batch";
 import bridges from "./old/bridges.json" with { type: "json" };
+import { type Open, parapets, within } from "./parapet";
 import { past } from "./past";
 import { onBridge } from "./old/quay";
 import { slush } from "./slush";
 
 interface Road { line: [number, number, number][]; wide: number; lanes: number; way: string }
-export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][]; aprons?: Apron[]; when?: () => boolean }
+export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; /** Where its first ring has no wall, because a road goes on there. */ open?: Open; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][]; aprons?: Apron[]; when?: () => boolean }
 const THICK = 1.15, CAP = 0.9, top = patch(Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), { defines: { ...WET } }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying float vRim; varying vec2 vAt; varying float vDream; float glaze = 0.95;${EARTH}${slush}`, {
   color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.235, 0.23, 0.225) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
 vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.43, 0.42, 0.39) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.17), joint * 0.6);
@@ -122,12 +123,12 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
   belly.geometry.dispose();
   const low = raise(dark);
   group.add(low);
+  d.rings.forEach((r, n) => { for (const [a, b] of parapets(r, n ? [] : d.open)) block(walls, [a[0], a[1], a[2] - 0.05], [b[0], b[1], b[2] - 0.05], 0.36, road ? 0.95 : 0.6, kind, -99); });
   for (const r of d.rings) {
     let far = 0;
     for (let k = 1; k < r.length; k += 1) {
       const [ax, ay, az, al] = r[k - 1], [bx, by, bz, bl] = r[k], l = Math.hypot(bx - ax, by - ay), room = Math.min(az - al, bz - bl), foot = room < 2.8 ? [Math.min(al, az) - 1.4, Math.min(bl, bz) - 1.4] : [az - THICK, bz - THICK];
       face(walls, [[ax, ay, foot[0]], [bx, by, foot[1]], [bx, by, bz], [ax, ay, az]], [[far, foot[0]], [far + l, foot[1]], [far + l, bz], [far, az]], kind, -99);
-      if (Math.max(az - al, bz - bl) > 1.6 && l > 0.05) block(walls, [ax, ay, az - 0.05], [bx, by, bz - 0.05], 0.36, road ? 0.95 : 0.6, kind, -99);
       far += l;
     }
   }
@@ -138,7 +139,7 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
     }
     for (const [a, b] of piers) {
       const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / long, uy = (b[1] - a[1]) / long, side = holds(d.rings, (a[0] + b[0]) / 2 - uy * 0.5, (a[1] + b[1]) / 2 + ux * 0.5) ? -1 : 1, off = side * (ends.out / 2 - 0.2), low = Math.min(a[3], b[3]) - ends.deep, spot = (p: typeof a, on: number): [number, number, number] => [p[0] - uy * off + ux * on, p[1] + ux * off + uy * on, low + p[2] - a[2]];
-      block(walls, spot(a, -0.3), spot(b, 0.3), ends.out, a[2] - low + (road ? 1.02 : 0.67), kind, -99);
+      block(walls, spot(a, -0.3), spot(b, 0.3), ends.out, a[2] - low + (r === d.rings[0] && [a, b].some((p) => within(r, d.open ?? [], p)) ? -ends.below : road ? 1.02 : 0.67), kind, -99);
     }
   }
   for (const r of d.roads) {
