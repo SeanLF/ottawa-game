@@ -141,8 +141,23 @@
 @utility inset-safe {
   inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
+@keyframes teach-up { 0%, 15%, 100% { transform: none; } 40%, 80% { transform: translateY(calc(-1 * var(--far))); } }
+@keyframes teach-down { 0%, 15%, 100% { transform: none; } 40%, 80% { transform: translateY(var(--far)); } }
+@keyframes teach-side { 0%, 8%, 50%, 100% { transform: none; } 20%, 38% { transform: translateX(var(--far)); } 64%, 84% { transform: translateX(calc(-1 * var(--far))); } }
+@keyframes teach-steer { 0%, 5%, 100% { transform: none; } 15%, 36% { transform: translateY(calc(-1 * var(--far))); } 46%, 60% { transform: translate(calc(.7 * var(--far)), calc(-.7 * var(--far))); } 72%, 88% { transform: translate(calc(-.7 * var(--far)), calc(-.7 * var(--far))); } }
+@keyframes teach-press { 0%, 30%, 60%, 100% { transform: none; opacity: .55; } 42% { transform: scale(.88); opacity: 1; } }
+@keyframes teach-hold { 0%, 12%, 100% { transform: none; opacity: .55; } 24%, 86% { transform: scale(.92); opacity: 1; } }
+@keyframes teach-left { 0%, 28%, 54%, 100% { opacity: .35; } 34%, 48% { opacity: 1; } }
+@keyframes teach-right { 0%, 62%, 92%, 100% { opacity: .35; } 68%, 86% { opacity: 1; } }
+@keyframes teach-ring { 0%, 36% { transform: scale(.8); opacity: 0; } 46% { opacity: .9; } 90%, 100% { transform: scale(1.5); opacity: 0; } }
 @property --hole { syntax: "<percentage>"; inherits: false; initial-value: -45%; }
 @layer components {
+  [data-drawing] { --beat: 2.4s; &[data-slow] { --beat: 4.2s; } }
+  [data-drawing] :is([data-moves], [data-ring]) { animation: var(--teach) var(--beat) ease-in-out infinite; }
+  [data-moves="up"] { --teach: teach-up; } [data-moves="down"] { --teach: teach-down; } [data-moves="side"] { --teach: teach-side; } [data-moves="steer"] { --teach: teach-steer; }
+  [data-moves="press"], [data-moves="tap"] { --teach: teach-press; } [data-moves="hold"] { --teach: teach-hold; } [data-moves="left"] { --teach: teach-left; } [data-moves="right"] { --teach: teach-right; } [data-ring] { --teach: teach-ring; }
+  [data-drawing][data-yes] :is([data-moves], [data-ring]) { animation: none; opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { [data-drawing] :is([data-moves], [data-ring]) { animation: none; } }
   #view { width: 100vw; height: 100dvh; cursor: grab; touch-action: none; }
   #cover { position: fixed; inset: 0; overflow: hidden; background: #171b20; mask-image: radial-gradient(circle farthest-corner, transparent var(--hole), #000 calc(var(--hole) + 45%)); }
   #cover img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.05) translate(-1.5%, -.8%); transition: transform 20s linear; @starting-style { transform: none; } }
