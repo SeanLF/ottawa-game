@@ -10,7 +10,7 @@ export const HANDS = ["empty", ...GUNS] as const;
 export type Hand = (typeof HANDS)[number];
 const slot = z.strictObject({ id: z.string().min(1), says: z.string().min(1).optional(), symbol: z.string().min(1), hand: z.enum(HANDS).optional(), run: z.string().optional(), set: z.strictObject({ ride: shape.shape.ride.unwrap().optional(), game: shape.shape.game.unwrap().optional(), camera: shape.shape.camera.unwrap().optional(), fly: shape.shape.fly.unwrap().optional() }).optional() })
   .refine((s) => [s.hand, s.run, s.set].filter((v) => v !== undefined).length === 1, "a slot does one thing");
-const wheel = z.strictObject({ pages: z.array(z.strictObject({ says: z.string().min(1), slots: z.array(slot).min(2).max(12) })).min(1), quick: z.array(z.string()).length(8) });
+const wheel = z.strictObject({ pages: z.array(z.strictObject({ says: z.string().min(1), slots: z.array(slot).min(2).max(14) })).min(1), quick: z.array(z.string()).length(8) });
 export type Slot = z.infer<typeof slot> & { says: string };
 const names: Record<string, string> = { ...Object.fromEntries(Object.entries(rides).map(([id, { label }]) => [id, label])), ...Object.fromEntries(Object.entries(flyers).map(([id, { label }]) => [id, label])), ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [id, says])) };
 const { pages: raw, quick } = wheel.parse(table);

@@ -31,7 +31,7 @@ export const Wheel = () => {
           const way = n / slots.length * 2 * Math.PI, number = quick.indexOf(one.id), at = n === now.at, picture = pictures[`./pictures/${one.id}.webp`], big = slots.length <= FULL;
           return (
             <span key={one.id} role="menuitem" aria-label={one.says} aria-current={lit(one) || undefined} style={{ left: ACROSS / 2 + OUT * Math.sin(way), top: ACROSS / 2 - OUT * Math.cos(way) }}
-              className={cn("absolute grid -translate-1/2 place-items-center transition-[scale] duration-120 ease-sheet", big ? "size-21" : "size-18", at && "scale-118", barred(one) && "opacity-35 grayscale")}>
+              className={cn("absolute grid -translate-1/2 place-items-center transition-[scale] duration-120 ease-sheet", big ? "size-21" : slots.length <= FULL * 1.5 ? "size-18" : "size-16", at && "scale-118", barred(one) && "opacity-35 grayscale")}>
               {picture ? <img src={picture} alt="" draggable={false} className="size-full drop-shadow-[0_2px_3px_rgb(0_0_0/0.28)]" /> : <Sf name={one.symbol} className="size-10 text-foreground/85" />}
               {number >= 0 && <small className="absolute right-0 bottom-0 text-[11px] tabular-nums text-muted-foreground">{number + 1}</small>}
             </span>

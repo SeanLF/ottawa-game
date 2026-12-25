@@ -126,7 +126,7 @@ export const taking = (site: Site) => {
     return true;
   };
   input.on("take", take);
-  const build = (ride: Vehicle): Build => (ride === "truck" || ride === "bus" ? "heavy" : rows[ride].engine ? "motor" : "light");
+  const build = (ride: Vehicle): Build => (ride === "truck" || ride === "bus" ? "heavy" : rows[ride].engine || rows[ride].motor ? "motor" : "light");
   const bodyOf = (ride: Vehicle): Body => { const own = taken.now && motorOf(taken.now.model), { long, wide } = rows[ride]; return own || { front: long + 0.2, rear: -0.6, wide: Math.min(wide * 2, 0.9) }; };
   /** It has had enough: he stands beside it, and it stays where it is. */
   const breaks = (ride: Vehicle): void => {

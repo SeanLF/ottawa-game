@@ -16,6 +16,7 @@
       { "id": "scooter", "symbol": "scooter", "set": { "ride": "scooter" } },
       { "id": "board", "symbol": "skateboard.fill", "set": { "ride": "board" } },
       { "id": "monowheel", "symbol": "circle.inset.filled", "set": { "ride": "monowheel" } },
+      { "id": "motorcycle", "symbol": "motorcycle.fill", "set": { "ride": "motorcycle" } },
       { "id": "horse", "symbol": "figure.equestrian.sports", "set": { "ride": "horse" } },
       { "id": "skates", "symbol": "figure.ice.skating", "set": { "ride": "skates" } },
       { "id": "dogsled", "symbol": "dog.fill", "set": { "ride": "dogsled" } },

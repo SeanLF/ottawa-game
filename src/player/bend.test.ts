@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { bendPace, type Lie, type Motion, parked, roll, rowOn, rows, STEP, steered, type Vehicle, type Wish, wrap } from "./move.ts";
 
 const flat: Lie = { slope: 0, most: Infinity }, go: Wish = { ahead: 1, side: 0, go: 1, brake: 0, hurry: false, look: 0 };
-const most: Partial<Record<Vehicle, [cruise: number, hurry: number]>> = { bike: [7, 16], ebike: [7, 16], board: [7, 16], monowheel: [7, 16], skates: [7, 16], scooter: [5, 10], cargo: [9, 20], snowmobile: [11, 28], dogsled: [11, 28] }, all = Object.entries(most) as [Vehicle, [number, number]][];
+const most: Partial<Record<Vehicle, [cruise: number, hurry: number]>> = { bike: [7, 16], ebike: [7, 16], board: [7, 16], monowheel: [7, 16], skates: [7, 16], scooter: [5, 10], cargo: [9, 20], snowmobile: [11, 28], motorcycle: [9, 32], dogsled: [11, 28] }, all = Object.entries(most) as [Vehicle, [number, number]][];
 const speed = (m: Motion): number => Math.hypot(m.vx, m.vy);
 const ridden = (ride: Vehicle, wish: Partial<Wish>, seconds: number, m = parked()): Motion => { const row = rowOn(ride, "smooth"); for (let t = 0; t < seconds; t += STEP) roll(row, m, { ...go, ...wish }, flat, STEP); return m; };
 const radius = (ride: Vehicle, wish: Partial<Wish>, m: Motion): number => { ridden(ride, wish, 4, m); const from = Math.atan2(m.vy, m.vx); ridden(ride, wish, 0.25, m); return speed(m) * 0.25 / Math.abs(wrap(Math.atan2(m.vy, m.vx) - from)); };
@@ -46,7 +46,7 @@ test("from a stand he turns round on the spot within three seconds, a cargo bike
   for (const ride of ["bike", "ebike", "cargo", "scooter", "board", "monowheel", "skates"] as const) { const m = parked(); let t = 0, x = 0, y = 0; for (; t < 6 && Math.abs(m.face) < 3.1; t += STEP) { roll(rowOn(ride, "smooth"), m, { ...go, go: 0, side: 1 }, flat, STEP); x += m.vx * STEP; y += m.vy * STEP; } assert.ok(t < 3 && Math.hypot(x, y) < 0.1, `${ride} ${t.toFixed(1)} s`); }
 });
 test("an S round three lamp posts 8 m apart, from cruise, on the right side of each", () => {
-  const POST = 0.16, ME = 0.32, posts = [14, 22, 30], lines: Partial<Record<Vehicle, [wide: number, sight: number]>> = { cargo: [1, 2], board: [1.3, 0.3], snowmobile: [0.6, 4], dogsled: [1.3, 4] };
+  const POST = 0.16, ME = 0.32, posts = [14, 22, 30], lines: Partial<Record<Vehicle, [wide: number, sight: number]>> = { cargo: [1, 2], board: [1.3, 0.3], snowmobile: [0.6, 4], motorcycle: [1.2, 5], dogsled: [1.3, 4] };
   for (const [ride] of all) {
     const row = rowOn(ride, "smooth"), m = ridden(ride, {}, 12), [wide, sight] = lines[ride] ?? [1.6, 3], gates = [...posts.map((x, k) => [x, k % 2 ? -wide : wide]), [90, 0]];
     let x = 0, y = 0, near = Infinity;

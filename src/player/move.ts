@@ -13,7 +13,7 @@ export interface Assist { push: number; until: number; fade: number }
 export interface Tight { cruise: number; hurry: number }
 /** What brake and stick together do: the grip that is left, and how fast the back comes round, in rad/s. */
 export interface Drift { grip: number; spin: number }
-export interface Wheels { label: string; /** Nobody owns one: he takes it from the street. */ found?: boolean; /** It drives as a car does and not as a bike. */ engine?: Engine; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number; limit?: Limit; assist?: Assist; knock: Knock; dread: number; berth?: Berth; needs?: Need[]; stroke?: Stroke; team?: Team; quiet?: number; bend?: Tight; drift?: Drift; paved?: Partial<Wheels>; rough?: Partial<Wheels> }
+export interface Wheels { label: string; /** Nobody owns one: he takes it from the street. */ found?: boolean; /** It drives as a car does and not as a bike. */ engine?: Engine; /** An engine turns it, but it rides as a bike does. */ motor?: true; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number; limit?: Limit; assist?: Assist; knock: Knock; dread: number; berth?: Berth; needs?: Need[]; stroke?: Stroke; team?: Team; quiet?: number; bend?: Tight; drift?: Drift; paved?: Partial<Wheels>; rough?: Partial<Wheels> }
 export type Ride = keyof typeof table;
 export type Vehicle = Exclude<Ride, "walk">;
 export const rows: { walk: Feet } & Record<Vehicle, Wheels> = table as { walk: Feet } & Record<Vehicle, Wheels>;
@@ -32,7 +32,7 @@ export const strain = (limit: Limit | undefined, speed: number): number => limit
 export const helped = (assist: Assist | undefined, go: number, speed: number): number => assist ? assist.push * go * Math.max(0, Math.min(1, (assist.until - speed) / assist.fade)) : 0;
 export const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const share = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
-const FULL = 0.7, SOFTLY = 1.6, BENDS = 0.6, OWED = 8, GIVES = 6, FADES = 0.35, SLIDES = 3, SLIP_BRAKE = 0.55;
+const FULL = 0.7, SOFTLY = 1.6, BENDS = 0.6, OWED = 8, GIVES = 6, FADES = 0.35, SLIDES = 3, SLIP_BRAKE = 0.55, HAND = 0.6;
 /** A stick that is pushed forward and over at once reaches 0.7 to the side, so that is a full turn already. Half a stick stays gentle. */
 export const steered = (side: number): number => Math.sign(side) * Math.min(1, Math.abs(side) / FULL) ** SOFTLY;
 /** The pace at which this much stick bends as tightly as the row says. A rider brakes for a bend by himself; up to about half a stick there is no limit. */
@@ -71,7 +71,7 @@ export const roll = (row: Wheels, m: Motion, w: Wish, lie: Lie, dt: number): voi
   if (w.go > 0 && v < Math.min(top * w.go, lie.most)) a += (stroke ? shove(m.beat) : 1) * row.push * (w.go - (Math.max(0, v) / top) ** 3) + (Math.max(0, v) / top) * row.roll + helped(row.assist, w.go, v);
   else if (Math.abs(v) > 0.01) a -= Math.sign(v) * (row.roll + row.drag * v * v);
   v += a * dt;
-  const drifts = row.drift !== undefined && w.brake > 0.3 && Math.abs(w.side) > 0.5 && Math.hypot(v, side) > SLIDES, eased = v > pace ? Math.min(1, (v - pace) / 2) : 0, halted = Math.max(w.brake * (drifts ? SLIP_BRAKE : 1), v > lie.most ? Math.min(1, (v - lie.most) / 2) : 0), slow = Math.max(eased, halted) * row.brake * dt;
+  const hand = row.motor && w.hand ? HAND : 0, brake = Math.max(w.brake, hand), drifts = row.drift !== undefined && brake > 0.3 && Math.abs(w.side) > 0.5 && Math.hypot(v, side) > SLIDES, eased = v > pace ? Math.min(1, (v - pace) / 2) : 0, halted = Math.max(brake * (drifts ? SLIP_BRAKE : 1), v > lie.most ? Math.min(1, (v - lie.most) / 2) : 0), slow = Math.max(eased, halted) * row.brake * dt;
   m.drift += (Number(drifts) - m.drift) * share(drifts ? 7 : 5, dt);
   m.due = drifts || eased > halted ? Math.min(OWED, m.due + slow * 0.8) : w.brake > 0 ? 0 : m.due * Math.exp(-FADES * dt);
   if (m.due > 0 && w.go > 0 && w.brake <= 0 && pace === Infinity && v < Math.min(top * w.go, lie.most)) { const back = Math.min(m.due * 4, GIVES) * dt; v += back; m.due = Math.max(0, m.due - back); }
