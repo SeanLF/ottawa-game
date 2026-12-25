@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { signal } from "../rides/call";
 import { learning } from "../chrome/learning.ts";
 import { post } from "../chrome/toasts.ts";
 import { hush, note, show } from "../chrome/view";
@@ -52,7 +53,7 @@ type Loose = Folk["herd"][number];
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
 interface Left extends Stay { /** What it is called, when it can stand in the way. */ says: string; /** Is it still there, and how it is cleared away. */ there: () => boolean; clear: () => void; /** Seconds that others waited behind it, and whether somebody told him. */ held: number; told: boolean }
 type Prize = Spot & { ride?: Ride; stands?: Parked; rider?: Person; loose?: Loose; small?: Small };
-const LATELY = 0.7, CURB = 3.4, REMINDS = 7, STANDS = 0.4, TELLS = 1.2, STOCKS = 2, /** Seconds that he reads what the driver shouts, before anything else is said. */ SHOUTS = 2.5, BESIDE = 0.6, /** Nobody stands so near to where he gets off. */ NEXT = 0.6, SHOW = 1600, GONE = 120, GUIDES = 7, HORNS = 45, STOREY = 2.2, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
+const LATELY = 0.7, CURB = 3.4, REMINDS = 7, /** Seconds that the screen names the button of the horn, after he got on. */ SIGNALS = 8, STANDS = 0.4, TELLS = 1.2, STOCKS = 2, /** Seconds that he reads what the driver shouts, before anything else is said. */ SHOUTS = 2.5, BESIDE = 0.6, /** Nobody stands so near to where he gets off. */ NEXT = 0.6, SHOW = 1600, GONE = 120, GUIDES = 7, HORNS = 45, STOREY = 2.2, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
 const BROKE = 8, /** Before his middle, so that he meets a post before it stops him. */ NOSED = 0.5, ACCIDENTS = new Set(["ran", "crash", "bump", "crowd"]), CITY = new Set(["sign", "lamp", "signal", "fence", "thing"]), ROOMS = new Set(["riding", "armed", "wheel", "thumb", ...Object.keys(register)]);
 /** Whatever somebody rides or has left standing near him, he can take, and leave anywhere again. */
 export const taking = (site: Site) => {
@@ -348,7 +349,7 @@ export const taking = (site: Site) => {
   const shows = (): void => {
     const now = gun?.state(), up = now?.up ?? false, t = uni.uT.value;
     if (!up) drawn = t;
-    const leaves = law.board(), hurt = Math.round(worn.now), board = leaves || up || hurt ? { ...(leaves ?? EMPTY), ...(now && up && { counts: now.rounds === null ? [] : [{ says: now.loads ? "Loading" : now.says, value: now.rounds }], ...(t - drawn < GUIDES && { keys: [now.rounds === null ? { action: "fire", says: "Swing" } : { action: input.device() === "pad" ? "arms" : "board", says: "Load" }, { action: "wheel", says: "Put away" }] }) }), ...(hurt && { counts: [{ says: last.ride ? rows[last.ride as Vehicle].label : "", value: WRECK - hurt, tone: hurt > ram.smokes ? "#e5484d" : hurt > 25 ? "#e2a336" : "#46a758" }] }), sight: !now || !up || !now.free ? "off" as const : now.scope && now.aim > 0.85 ? "scope" as const : now.aim > 0.5 ? "aim" as const : "hip" as const, hits: now?.hits ?? 0 } : null, next = JSON.stringify(board);
+    const leaves = law.board(), hurt = Math.round(worn.now), rings = signal.says && (signal.siren || t - signal.since < SIGNALS) ? [{ action: "signal", says: signal.says }] : [], board = leaves || up || hurt || rings.length ? { ...(leaves ?? EMPTY), ...(now && up && { counts: now.rounds === null ? [] : [{ says: now.loads ? "Loading" : now.says, value: now.rounds }], ...(t - drawn < GUIDES && { keys: [now.rounds === null ? { action: "fire", says: "Swing" } : { action: input.device() === "pad" ? "arms" : "board", says: "Load" }, { action: "wheel", says: "Put away" }] }) }), ...(hurt && { counts: [{ says: last.ride ? rows[last.ride as Vehicle].label : "", value: WRECK - hurt, tone: hurt > ram.smokes ? "#e5484d" : hurt > 25 ? "#e2a336" : "#46a758" }] }), ...(rings.length && !(up && t - drawn < GUIDES) && { keys: rings }), sight: !now || !up || !now.free ? "off" as const : now.scope && now.aim > 0.85 ? "scope" as const : now.aim > 0.5 ? "aim" as const : "hip" as const, hits: now?.hits ?? 0 } : null, next = JSON.stringify(board);
     if (next !== told) { told = next; show("game", board); }
   };
   const beat = (at: Spot, lasts: number): void => sound.hooves(heard(at), lasts);

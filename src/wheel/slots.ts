@@ -53,3 +53,6 @@ export const pressed = ({ since, open }: Press, down: boolean, t: number): [Pres
   if (since === null) return [{ since: t, open: false }, null];
   return !open && t - since >= TAP ? [{ since, open: true }, "open"] : [{ since, open }, null];
 };
+/** Let go again so soon, with nothing pointed at, it was only a slow tap. */
+const BRIEF = 0.45;
+export const slow = (since: number | null, t: number, at: number | null): boolean => at === null && since !== null && t - since < BRIEF;
