@@ -13,11 +13,11 @@ export const frets = (wait: number, rang: number, own: number, behind: boolean):
 };
 /** When he has had enough and goes round him, if there is room. */
 export const tired = (wait: number, own: number): boolean => wait > TIRED * patience(own);
-interface Link { him?: boolean; by: unknown }
+interface Link { him?: boolean; /** Something stands there and nobody sits in it. */ stuck?: boolean; by: unknown }
 const LONGEST = 14;
-/** Whether the queue he stands in begins at him: 0 when not, 1 for the first car, 2 for the one behind it. */
+/** Whether the queue he stands in begins at him, or at what he left there: 0 when not, 1 for the first car, 2 for the one behind it. */
 export const queued = (r: Link): number => {
   let one: Partial<Link> | null = r;
-  for (let k = 1; k <= LONGEST && one; k += 1) { if (one.him) return k; one = (one.by ?? null) as Partial<Link> | null; }
+  for (let k = 1; k <= LONGEST && one; k += 1) { if (one.him || one.stuck) return k; one = (one.by ?? null) as Partial<Link> | null; }
   return 0;
 };

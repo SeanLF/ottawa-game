@@ -19,7 +19,7 @@ test("a shot at his head or his chest meets him on the saddle, and one over his 
 });
 test("the bicycle falls to the side the blow came from", () => { assert.ok(beside(ride, { x: 1, y: 0 }).x < ride.x); assert.ok(beside(ride, { x: -1, y: 0 }).x > ride.x); });
 test("he is on foot where he sat, and his bicycle lies in the street", () => {
-  const did: string[] = [], got = { model: "bike-city", paint: "#123456", x: 10, y: 0, z: 2, face: Math.PI / 2, rider: "Male_Adult_01", people: [] };
+  const did: string[] = [], got = { own: 7, model: "bike-city", paint: "#123456", x: 10, y: 0, z: 2, face: Math.PI / 2, rider: "Male_Adult_01", people: [] };
   const all = unseat({ take: () => got, park: (one) => { did.push(`${one.model} ${one.lies}`); return null; } }, { alight: (id, at) => { did.push(`${id} ${at.x},${at.y}`); return null; } }, ride as unknown as Ride, { x: 1, y: 0 });
   assert.deepEqual(did, ["Male_Adult_01 10,0", "bike-city true"]);
   assert.notEqual(all, null);
