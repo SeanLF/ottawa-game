@@ -14,7 +14,7 @@ import type { Footing } from "../rides/needs.ts";
 import type { Wheels } from "./move.ts";
 import { garage, packed, type Vehicle } from "../wheels";
 
-export interface Riding { x: number; y: number; z: number; face: number; lean: number; ahead: number; down: number; jolt: number; nod: number; beat: number; stop: number; on: Footing | null; bend: number; line: number; sits?: { down: number; low: number; z: number; high: number } | null; under: (x: number, y: number) => number; paint?: string; /** Up or down through the air, in m/s. */ rise?: number; /** He falls and nothing holds him. */ falls?: boolean; /** He crouches to go up, is just off, or has just landed. */ stage?: Stage | null }
+export interface Riding { x: number; y: number; z: number; face: number; lean: number; ahead: number; down: number; jolt: number; nod: number; beat: number; stop: number; on: Footing | null; bend: number; line: number; sits?: { down: number; low: number; z: number; high: number } | null; under: (x: number, y: number) => number; paint?: string; /** Up or down through the air, in m/s. */ rise?: number; /** He falls and nothing holds him. */ falls?: boolean; /** He crouches to go up, is just off, or has just landed. */ stage?: Stage | null; /** He looks out of it with his own eyes, so he himself is not drawn. */ within?: boolean }
 export type Drawer = (dt: number, p: Riding | null) => void;
 const PERSON = "Male_Adult_08", SMOOTH = 8;
 export const cycle = async (scene: THREE.Scene, { model = "bike-hybrid", paint = "#2f6f73", then, knock }: Pick<Wheels, "model" | "paint" | "then" | "knock">, person = PERSON): Promise<Drawer> => {
