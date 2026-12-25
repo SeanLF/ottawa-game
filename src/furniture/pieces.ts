@@ -1,7 +1,7 @@
 import { Color } from "three";
 import { iced } from "../rinks/clear.ts";
 import { ALWAYS, type Part, POOL, type Stand } from "./parts.ts";
-import type { Kind, Row } from "./stock.ts";
+import type { Kind, Level, Row } from "./stock.ts";
 
 const LOTS = 9973, HALF = Math.PI / 2;
 const lot = (seed: number, turn: number): number => ((seed * 0.6180339887 + turn * 0.7548776662) % 1 + 1) % 1;
@@ -23,3 +23,6 @@ export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts:
   }
   return { parts, stands };
 };
+export const FLAT = 0.35, TALL = 2, CLOSE = 25, SPECK = 110;
+export const castTo = (high: number): number => (high < FLAT ? 0 : high < TALL ? CLOSE : Infinity);
+export const levelAt = (far: number, near: number, simple: boolean): Level => (far < near ? "near" : simple && far > SPECK ? "speck" : "far");

@@ -5,13 +5,14 @@ import type { Landmark } from "../chrome/places";
 import type { Deck } from "../decks";
 import type { Face } from "../faces";
 import type { Index } from "../far/files";
-import type { Entry } from "../far/squares";
+import type { Entry, Index as Pieces } from "../far/pieces";
 import type { Frame } from "../frame";
 import type { Stock } from "../furniture/stock";
 import type { Piece } from "../inside/furnish";
 import type { Plan } from "../inside/plan";
 import { KINDS } from "../chrome/finder.ts";
 import type { Mark } from "../landmarks";
+import { unpack } from "../marks.ts";
 import type { Machine } from "../plough";
 import type { Net } from "../roads";
 import type { Sign } from "../signs";
@@ -33,6 +34,7 @@ const packed = (width: number, ...holes: number[]) => text.superRefine((code, sa
 const raw = (width: number) => text.refine((code) => bytes(code).length % width === 0, `not rows of ${width} bytes`);
 const exactly = (size: number) => text.refine((code) => bytes(code).length === size, `not ${size} bytes`);
 const picture = z.templateLiteral(["data:image/", z.enum(["webp", "png"]), ";base64,", z.string()]);
+const painted = text.refine((code) => bytes(code).length % 2 === 0 && unpack(code).every((m) => m.kind >= 1 && m.kind <= 7 && m.wide > 0 && m.at.length > 1 && m.at.flat().every(Number.isFinite)), "road paint that does not read back");
 const sign: z.ZodType<Sign> = z.tuple([number, number, number, number, number, number, text, text]);
 
 export const tile = z.looseObject({
@@ -40,7 +42,8 @@ export const tile = z.looseObject({
   walls: packed(8), feet: packed(2), low: packed(1).optional(), roofs: packed(9), links: packed(9).optional(), trees: packed(6), sort: packed(1).optional(), things: packed(7).optional(), paths: packed(10, ...DECK).optional(),
   ground: packed(1), levels: packed(1, 0), scatter: raw(3).optional(), shrubs: raw(9).optional(), bush: packed(4).optional(),
   pond: packed(9).optional(), pondIndex: packed(1).optional(), shore: packed(11).optional(), locks: z.array(z.array(number).length(11)).optional(), lane: packed(9).optional(),
-  signs: z.array(sign), mask: picture, drive: picture, solid: exactly(2048), tops: exactly(16384),
+  grain: number.optional(), marks: painted.optional(),
+  signs: z.array(sign), mask: picture, drive: picture, pave: picture.optional(), solid: exactly(2048), tops: exactly(16384),
 }).superRefine((d, say) => {
   const bad = (message: string) => { say.addIssue({ code: "custom", message }); }, walls = read(d.walls), roofs = read(d.roofs), count = (code: string | undefined) => (code ? read(code).length : 0);
   const owned = (rows: Float32Array, width: number, whose: number) => { for (let k = whose; k < rows.length; k += width) if (!Number.isInteger(rows[k]) || rows[k] < 0 || rows[k] >= d.own.length) return false; return true; };
@@ -54,7 +57,9 @@ export const tile = z.looseObject({
 });
 export type Tile = z.infer<typeof tile>;
 
-const drives: z.ZodType<Net> = z.object({ ways: z.array(line(HEAD.way)).min(1), trim: z.array(number), lights: z.array(segment) }).superRefine((net, say) => {
+const drives: z.ZodType<Net> = z.object({ ways: z.array(line(HEAD.way)).min(1), trim: z.array(number), lights: z.array(segment), stops: z.array(segment).optional(), turns: z.array(z.tuple([number, number, z.array(number).min(1)])).optional() }).superRefine((net, say) => {
+  if (net.turns?.some(([way, end, lanes]) => net.ways[way]?.[end ? 2 : 3] !== lanes.length || lanes.some((t) => t < 0 || t > 7))) say.addIssue({ code: "custom", message: "turn lanes do not match the lanes that arrive there" });
+  if (net.stops?.some(([way, , light]) => !(way in net.ways) || (light !== -1 && !(light in net.lights)))) say.addIssue({ code: "custom", message: "a stop line belongs to no way or no light" });
   if (net.ways.some(([a, b]) => !(a in net.trim) || !(b in net.trim))) say.addIssue({ code: "custom", message: "a way ends at a crossing that does not exist" });
 });
 const deck: z.ZodType<Deck> = z.object({
@@ -87,7 +92,7 @@ const live: z.ZodType<Answer> = z.looseObject({ now: number, cars: z.array(segme
 const section: z.ZodType<Section> = z.looseObject({ id: text, front: number, rear: number, axles: z.array(number).min(1), doors: z.array(number), room: point });
 const seats: z.ZodType<Seats> = z.looseObject({ rows: z.record(text, z.looseObject({ ride: point, stop: point })), stop: number, people: z.record(text, z.looseObject({ table: z.int().min(0), raise: z.record(text, number), heads: z.record(text, z.array(segment)), skull: z.object({ at: z.tuple([number, number, number]), size: z.tuple([number, number, number]) }) })) });
 const beyond: z.ZodType<Index> = z.looseObject({ ground: z.array(z.tuple([number, z.int().positive()])).min(1), photo: z.array(z.tuple([number, text])), canopy: z.tuple([number, text]) });
-const rows = z.int().min(0), farSquares: z.ZodType<Entry[]> = z.array(z.tuple([z.int(), z.int(), rows, rows, rows, rows, rows, rows, rows, rows, rows, rows, rows, rows, rows]).refine(([, , lines, major, streets, , , houses, , , over3, over6, over12, over24]) => major <= streets && streets <= lines && over24 <= over12 && over12 <= over6 && over6 <= over3 && over3 <= houses, "a square counts more large things than things")).min(1);
+const rows = z.int().min(0), farPiece: z.ZodType<Entry> = z.tuple([z.int(), z.int(), rows, rows, rows, rows, rows, rows, rows, rows, rows]).refine(([, , lines, streets]) => streets <= lines, "a piece counts more streets than lines"), farPieces: z.ZodType<Pieces> = z.object({ wide: z.array(farPiece).min(1), near: z.array(farPiece).min(1), rows }).refine(({ wide, near, rows: all }) => [...wide, ...near].every((e) => e[9] + Math.ceil(e[6] / 512) <= all), "houses lie outside their table");
 const city = z.union([z.literal(0), z.literal(1), z.literal(2)]), maybe = number.optional(), thing = z.tuple([z.int().min(0), number, number, number, z.int().min(0), number.nullish(), maybe], text);
 const furniture: z.ZodType<Stock> = z.looseObject({
   pack: z.string().regex(/^furniture-[0-9a-f]{8}\.glb$/),
@@ -116,10 +121,10 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/kinds$/, z.record(z.string().regex(/^-?\d+$/), z.int().min(0).max(9))],
   [/^\/frame$/, z.object({ lng: number, lat: number, toLngLat: segment, toLocal: segment }) satisfies z.ZodType<Frame>],
   [/^\/models\/index\.json$/, z.array(mark).min(1)],
-  [/^\/models\/rides\/(index|machines)\.json$/, z.array(machine).min(1)],
+  [/^\/models\/rides\/(index|machines-2|small-2)\.json$/, z.array(machine).min(1)],
   [/^\/models\/rides\/transit\.json$/, z.array(section).min(1)],
   [/^\/models\/far\/index(-\d+)?\.json$/, beyond],
-  [/^\/models\/far\/squares\.json$/, farSquares],
+  [/^\/models\/far\/pieces\.json$/, farPieces],
   [/^\/models\/folk\/seats\.json$/, seats],
   [/^\/models\/folk\/(index|riders)\.json$/, z.array(kind).min(1)],
   [/^\/models\/shop\/index\.json$/, z.array(z.looseObject({ id: text, file: text, size: z.tuple([number, number, number]), against: z.enum(["wall", "middle", "front"]), for: z.array(text) })) satisfies z.ZodType<Piece[]>],

@@ -3,11 +3,12 @@ import { abutments, hidden } from "./abutment";
 import ends from "./abutment.json";
 import { patch } from "./core";
 import { fromEdge, type Overhead } from "./city/shelter";
+import { type Apron, ramps } from "./apron";
 import { block, face, heap, raise, sheet } from "./masonry";
 import { slush } from "./slush";
 
 interface Road { line: [number, number, number][]; wide: number; lanes: number; way: string }
-export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][]; when?: () => boolean }
+export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][]; aprons?: Apron[]; when?: () => boolean }
 const THICK = 1.15, CAP = 0.9, top = patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying float vRim; varying vec2 vAt; varying float vDream; float glaze = 0.95;${slush}`, {
   color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.235, 0.23, 0.225) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
 vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.43, 0.42, 0.39) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.17), joint * 0.6);
@@ -87,6 +88,7 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
   if (d.closed) { hall(scene, d); return; }
   const group = new THREE.Group(), walls = heap(), marks: number[] = [], order: number[] = [], kind = d.dry ? 1 : 0, road = d.roads.some((r) => r.lanes > 0);
   group.add(sheet(d.v, d.t, 4, "rim", top));
+  if (d.aprons?.length) { const ramp = ramps(d.aprons); group.add(sheet(ramp.at, ramp.index, 4, "rim", top)); }
   const under = [...d.v];
   for (let k = 2; k < under.length; k += 4) under[k] -= THICK;
   const belly = sheet(under, [...d.t].reverse(), 4, "rim", top), dark = heap();

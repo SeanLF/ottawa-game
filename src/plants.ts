@@ -2,19 +2,20 @@ import type * as THREE from "three";
 import { CELL, uni } from "./core";
 import { thicket } from "./green/bank";
 import { ROW, year } from "./green/common";
-import { type Front, seat } from "./green/ground";
+import { seat } from "./green/ground";
 import { cardsOf, drift, free, roomAt, unpack } from "./green/low";
 import { guests, parse, plotOf } from "./green/shrubs";
+import type { Wall } from "./green/wall";
 import { edgesOf, type Grove, sow } from "./green/trees";
 export { forest } from "./green/trees";
 
 import { type Taken, without } from "./rinks/clear";
 
 interface Plot { i: number; j: number; n: number; ground: Float32Array; group: THREE.Group; shade: Float32Array; tall: Float32Array }
-export const plants = ({ i, j, n, ground, group, shade, tall }: Plot, T: Float32Array, bush: Float32Array, born: number, h0: number, mask: ImageBitmap, sort: Float32Array, shrubs = "", scatter = "", fronts: readonly Front[] = [], rink: Taken | null = null): { grove: Grove; low: THREE.Mesh | null } => {
+export const plants = ({ i, j, n, ground, group, shade, tall }: Plot, T: Float32Array, bush: Float32Array, born: number, h0: number, mask: ImageBitmap, sort: Float32Array, shrubs = "", scatter = "", walls: readonly Wall[] = [], rink: Taken | null = null): { grove: Grove; low: THREE.Mesh | null } => {
   const x0 = i * CELL, y0 = j * CELL, { edges, lawn, w } = edgesOf(mask), sod = { lawn, w, ground, n }, S = without(scatter ? unpack(scatter, x0, y0, sod) : bush, 4, rink);
   T = T.map((v, k) => (k % 6 === 2 ? seat(sod, T[k - 2] - x0, T[k - 1] - y0, 0.3).z : v));
-  const { plot, trees: young, sort: sorts } = parse(shrubs, born, x0, y0, sod, fronts), saplings = new Float32Array(young), trees = without(saplings, 6, rink), kinds = without(new Float32Array(sorts), 1, rink, saplings, 6), more = kinds.length > 0;
+  const { plot, trees: young, sort: sorts } = parse(shrubs, born, x0, y0, sod, walls), saplings = new Float32Array(young), trees = without(saplings, 6, rink), kinds = without(new Float32Array(sorts), 1, rink, saplings, 6), more = kinds.length > 0;
   plot.rows = without(plot.rows, ROW, rink);
   plot.count = plot.rows.length / ROW;
   const grove = sow(more ? new Float32Array([...T, ...trees]) : T, born, x0, y0, h0, edges, more ? new Float32Array([...Array.from({ length: T.length / 6 }, (_, k) => sort[k] ?? 0), ...kinds]) : sort, (x, y) => roomAt(sod, x, y));
