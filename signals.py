@@ -69,10 +69,17 @@ def plan(net,k):
             d=np.array(poles[o][:2])-poles[m][:2]; face=math.atan2(d[1],d[0]); heads.append([m,.27,face+math.pi/2*(1 if len(heads)%2 else -1),2.75,face,ph,1])
     return poles,beams,heads
 def deck(x,y): up=bridges.top(x,y); return [] if up is None else [round(float(up[0])+.06,2)]
+def shared(P,more):
+    num=[]; had=len(P)
+    for p in more:
+        near=min(range(had),key=lambda q: math.dist(P[q][:2],p[:2]),default=None)
+        if near is not None and math.dist(P[near][:2],p[:2])<JOIN and len(P[near])==len(p): P[near][2]=min(P[near][2],p[2]); num.append(near)
+        else: num.append(len(P)); P.append(p)
+    return num
 def signals():
     net=json.loads(drives()); P=[]; B=[]; H=[]
     for k in range(len(net["lights"])):
-        p,b,h=plan(net,k); n=len(P); P+=[[round(float(x),2),round(float(y),2),s]+deck(x,y) for x,y,s in p]; B+=[[n+j,round(t%math.tau,3),round(l,2)] for j,t,l in b]; H+=[[n+j,round(float(o),2),round(t%math.tau,3),z,round(f%math.tau,3),k,ph,kind] for j,o,t,z,f,ph,kind in h]
+        p,b,h=plan(net,k); num=shared(P,[[round(float(x),2),round(float(y),2),s]+deck(x,y) for x,y,s in p]); B+=[[num[j],round(t%math.tau,3),round(l,2)] for j,t,l in b]; H+=[[num[j],round(float(o),2),round(t%math.tau,3),z,round(f%math.tau,3),k,ph,kind] for j,o,t,z,f,ph,kind in h]
     return {"poles":P,"beams":B,"heads":H}
 if __name__=="__main__":
     s=signals(); print({k:len(v) for k,v in s.items()},"pole sizes",collections.Counter(p[2] for p in s["poles"]),"heads for walkers",sum(h[7] for h in s["heads"]))
