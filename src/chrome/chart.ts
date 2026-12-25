@@ -11,7 +11,7 @@ import { see, show } from "./view";
 
 setWorkerUrl(workerUrl);
 
-export interface Hands { drag: (on: boolean) => void; visit: (plan: Plan) => void; went: () => void; grow: () => void }
+export interface Hands { drag: (on: boolean) => void; visit: (plan: Plan) => void; grow: () => void }
 export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hands: Hands) => {
   const { me } = world;
   const map = new Chart({ container: element, style: styleUrl, transformStyle: quiet, center: toLngLat(me.x, me.y), zoom: 14.8, minZoom: 11, maxZoom: 20, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
@@ -35,8 +35,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   const choose = (at: LngLat): void => {
     const [x, y] = toLocal(at.lng, at.lat), named = !rooms.open() && map.getLayer("landmarks") && map.queryRenderedFeatures(map.project(at), { layers: ["landmarks"] })[0], one = named && marks.find((m) => m.name === named.properties.name);
     if (one) hands.visit(viewOf(world, one));
-    else if (rooms.pick(x, y)) { follow({ x, y }); hands.went(); }
-    else hands.visit(spotOn(world, { x, y }));
+    else hands.visit(spotOn(world, { x, y }, rooms.level()));
   };
   map.on("dragstart", () => { hands.drag(true); watch("hold"); });
   map.on("movestart", (e: MapLibreEvent) => { if (e.originalEvent instanceof KeyboardEvent && e.originalEvent.key.startsWith("Arrow")) watch("hold"); });

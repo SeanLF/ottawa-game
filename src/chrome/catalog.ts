@@ -27,6 +27,7 @@ export const catalog = defineCatalog(schema, {
     Game: { props: z.object({}), description: "what a running game shows: the point you aim at, hearts, counts, one line and a button to start again" },
     Stats: { props: z.object({}), description: "dark panel with readings" },
     Frames: { props: z.object({}), description: "graph of the last frames" },
+    Copies: { props: z.object({ all: z.array(z.object({ says: z.string(), name: z.string().describe("which live value it shows") })) }), description: "live values on one line; a click on one copies it" },
     Reading: { props: z.object({ says: z.string(), name: z.string().describe("which live value it shows") }), description: "one live value" },
   },
 });
