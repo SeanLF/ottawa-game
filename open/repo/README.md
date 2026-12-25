@@ -1,6 +1,6 @@
 # Ottawa
 
-A city to walk through in the browser. It is built from open data: every street, house and tree stands where it stands in Ottawa.
+A city to walk through in the browser. It is built from open data: the streets, the houses and the city's street trees stand where they stand in Ottawa. What the data leaves open, such as the inside of most buildings, is made up.
 
 You can walk, cycle, skate, drive, fly and take the bus. The month and the hour change the light, the snow and the people. There are four cities on the same ground: today, a green one, a neon one, and the town of the 1890s.
 
@@ -10,7 +10,7 @@ It is made for fun. There is cartoon violence, blood and alcohol in it, so it is
 
 This city was built with AI. It leans heavily on other people's maps, models, sounds, songs and code, and would have been far harder to make without them. They are named in [CREDITS.md](CREDITS.md) and [public/credits.txt](public/credits.txt).
 
-The achievements owe their spirit to Dungeon Crawler Carl by Matt Dinniman: go and read it. He has nothing to do with this game.
+The achievements owe their spirit to Dungeon Crawler Carl by Matt Dinniman: go and read it. Dinniman has nothing to do with this game.
 
 ## Help out
 

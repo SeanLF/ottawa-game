@@ -20,7 +20,7 @@ import { type Gait as Hooves, gait as treads } from "./rides/gaits.ts";
 import { orca } from "./people/orca.ts";
 import { chillOf, rowOf } from "./people/clothes";
 import { type DogAct, type Dogs, dogs } from "./people/dogs";
-import { bolt, type Loose } from "./people/bolt.ts";
+import { AMBLES, bolt, grazes, type Loose } from "./people/bolt.ts";
 import { type Fear, frighten, type Nerves, posture } from "./people/fright";
 import { gaze, sight, wrap } from "./people/gaze";
 import { type Air, COLOURS, dated, doing, freeOf, HELD, kindFor, DOORED, LEARNT, ONCE, over, QUIET, SLOWED, type Member, type Party, party, WET } from "./people/habits";
@@ -491,7 +491,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     if (filled < want * 1.5) filled += 6;
     frame += 1;
     draw.begin();
-    for (const b of herd) { const runs = bolt(b, uni.uT.value, dt, (x, y) => !world.solid(x, y) && may(world, x, y, b.z, b)), z = runs ? world.height(b.x, b.y) : null; if (z !== null) b.z = z; draw.put(b.kind, b.x, b.y, b.z, b.face - ALONG, 1, [...all[b.kind].acts[runs ? "gallop" : "stand"].slice(0, 3), 0] as [number, number, number, number]); }
+    for (const b of herd) { const open = (x: number, y: number): boolean => !world.solid(x, y) && may(world, x, y, b.z, b), runs = bolt(b, uni.uT.value, dt, open), walks = !runs && grazes(b, uni.uT.value, dt, open, chance), { acts } = all[b.kind], [first, count, beats, pace] = acts[runs ? "gallop" : walks ? "walk" : "stand"], z = runs || walks ? world.height(b.x, b.y) : null; if (z !== null) b.z = z; draw.put(b.kind, b.x, b.y, b.z, b.face - ALONG, 1, [first, count, walks ? beats * AMBLES / pace : beats, 0]); }
     goods?.begin();
     pack?.begin();
     const rush = world.rush?.() ?? null;

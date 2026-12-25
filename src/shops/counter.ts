@@ -3,6 +3,7 @@ import { post } from "../chrome/toasts.ts";
 import { input } from "../controls";
 import { past } from "../past";
 import { sounds } from "../games/sounds.ts";
+import { clears } from "../drink/clears.ts";
 import { purse } from "../purse";
 import { recorded } from "../sound/recorded.ts";
 import { type Line } from "../purse/rules.ts";
@@ -23,6 +24,7 @@ export const counter = {
     const { money, goods } = purse.get();
     if (bars(w, money, goods) || !deal(buys(w))) return;
     if (w.gives.wears) kit.dress(w);
+    if (w.gives.sobers || w.gives.hearts) clears();
     if (w.gives.rents) { counter.shut(); shop?.rents?.(w.gives.rents); }
   },
   sell: (w: Ware): void => { deal(sells(w)); },

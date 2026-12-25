@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import motions from "../player/rides.json" with { type: "json" };
 import street from "../traffic.json" with { type: "json" };
+import { table } from "./drivers.ts";
 import { beside, headway, landing, meant, rides, upset } from "./taking.ts";
 
 const me = { x: 0, y: 0, look: 0 };
@@ -17,9 +18,9 @@ test("the offer does not jump between two bikes side by side, nor flicker at the
   assert.equal(meant(me, [edge], 3.2, edge), edge);
 });
 test("the rider starts back, runs after him, shakes a fist and then lets it be", () => {
-  const seen = [0.1, 1.5, 6, 60].map((t) => upset(rides.robbed, 100, 100 + t));
+  const seen = [0.1, 1.5, 6, 60].map((t) => upset(table.tempers.chases, 100, 100 + t));
   assert.deepEqual(seen.map((s) => s?.act ?? null), ["startle", "jog", "fist", null]);
-  assert.equal(seen[2]?.since, 100 + rides.robbed[0].lasts + rides.robbed[1].lasts);
+  assert.equal(seen[2]?.since, 100 + table.tempers.chases[0].lasts + table.tempers.chases[1].lasts);
 });
 test("the rider lands beside the bike on his side, and never in a wall", () => {
   const bike = { x: 0, y: 0, face: 0 };

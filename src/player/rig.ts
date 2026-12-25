@@ -5,7 +5,7 @@ import shots from "./shots.json" with { type: "json" };
 
 export type Shot = "eyes" | "walk" | "bike" | "board" | "fly" | "photo" | "down";
 export const lens = shots.lens;
-interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; speed: number; shot: Shot; zoom: number | null; wide: number; /** He sits or is held down, so the camera may go round him. */ sits?: boolean; /** In place of the row of the shot. */ own?: { back: number; up: number; wide: number } | null }
+interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; /** The whole picture leans this far, whatever the shot. */ rolls?: number; speed: number; shot: Shot; zoom: number | null; wide: number; /** He sits or is held down, so the camera may go round him. */ sits?: boolean; /** In place of the row of the shot. */ own?: { back: number; up: number; wide: number } | null }
 interface Around { walls: readonly number[]; /** The sides of what drives around him, see `flanks`. */ sides?: readonly number[]; ground: (x: number, y: number) => number; posts: readonly Post[]; lid: (x: number, y: number) => number | null }
 /** For so long after he got up the camera may stay beside him, until the wall is no longer right behind him. */
 const STAYS = 1.5, SWINGS = 7, SLIDES = 5, turned = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
@@ -41,7 +41,8 @@ export const rig = (camera: THREE.PerspectiveCamera) => {
     camera.position.copy(head).addScaledVector(off, pull);
     camera.lookAt(aim.copy(camera.position).add(way));
     roll = rollFrom + (-p.lean * row.roll - rollFrom) * k;
-    if (Math.abs(roll) > 1e-4) camera.rotateZ(roll);
+    const all = roll + (p.rolls ?? 0);
+    if (Math.abs(all) > 1e-4) camera.rotateZ(all);
     wide = wideFrom + ((p.zoom ?? row.wide + Math.min(20, p.speed * row.rush)) - wideFrom) * k + Math.max(0, shots.lens.rush - row.wide) * p.wide;
     thin += THREE.MathUtils.clamp((row.back || p.wide ? 1 : 0) - thin, -dt / shots.clear.seconds, dt / shots.clear.seconds);
     if (Math.abs(camera.fov - wide) > 0.02) { camera.fov = wide; camera.updateProjectionMatrix(); }

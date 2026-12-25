@@ -18,6 +18,7 @@ import type { Site } from ".";
 import { onSaddle } from "../street/unseated.ts";
 import type { Ride } from "../traffic";
 import { waits } from "./custody.ts";
+import { byGrave } from "./grave.ts";
 import { type Fright, PEACE, plight } from "./shots.ts";
 import { aftermath } from "../people/aftermath.ts";
 import { again, rests as sitting } from "../people/showered.ts";
@@ -29,8 +30,7 @@ import { world } from "../world";
 type Horse = Person | Loose;
 interface Target extends Body { p: Person; horse?: Horse; /** He sits on this bicycle, and is nobody on foot yet. */ ride?: Ride }
 const SMALL = 0.82, SCREAMS = 3, PANICS = 45, STARTLES = 30, FLEES = 3.1, LOWERS = 1.5, LOW = 0.5, /** How much higher a rider sits than he stands. */ SADDLE = 0.95, THROWS = 1.9, SLOWS = 5, /** Where on the ground the chest of somebody fallen is, from their feet, and when they lie still. */ LIES = 0.9, STILL = 1.6, SPREADS = 7, RED: [number, number, number] = [0.1, 0.002, 0.002], ALONG = [-0.6, 0.1, 0.8], { kinds } = register.zombies;
-/** The War Memorial, where a soldier lies buried. Nobody makes a joke here. */
-const GRAVE = { x: 95, y: 374, far: 42 }, grave = (): boolean => Math.hypot(me.x - GRAVE.x, me.y - GRAVE.y) < GRAVE.far;
+const grave = (): boolean => byGrave(me);
 /** The pistol in the city: put away at first, and nothing of it is loaded before he takes it out. `did` hears of every shot and of everybody hit. */
 export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) => boolean; riders: () => Person[]; down: (p: Person) => void; bolts: (p: Person, way: number) => void; hurt: (p: Person, part: Part, much?: number) => boolean; /** The horses before carts. */ drawn: () => Loose[]; frees: (horse: object, way: number) => boolean; /** Cyclists who may be hit, and one of them comes off. */ cyclists: () => Ride[]; unseats: (ride: Ride, way: { x: number; y: number }) => Person | null }, did: (what: "bang" | "shot" | "blow" | "mountie" | "memorial") => void, free: Site["free"]) => {
   const sounds = noise(), hit = new Map<Person, number>(), ducked = new Map<Person, number>(), /** Who got a stone or a load of seeds, and sits. */ wet = new Map<Person, number>();
