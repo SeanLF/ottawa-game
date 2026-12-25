@@ -1118,7 +1118,11 @@
     "paint": [
      "#ab8c5c"
     ],
-    "trim": "#c4a97c"
+    "trim": "#c4a97c",
+    "roof": "slate",
+    "tiles": [
+     "#50595b"
+    ]
    },
    "seen": "photo: tan sandstone, dark mansard"
   },
@@ -1422,7 +1426,7 @@
    "style": "brick-house",
    "year": 1878,
    "source": "https://en.wikipedia.org/wiki/Laurier_House",
-   "floors": 3,
+   "floors": 2,
    "eaves": 9,
    "roof": "mansard",
    "front": 330,
@@ -2085,7 +2089,7 @@
    "fr": "Église St. Joseph",
    "osm": "way/68665520",
    "kind": "church",
-   "style": "romanesque-church",
+   "style": "stone-church",
    "floors": 2,
    "eaves": 14,
    "roof": "nave",
@@ -2097,12 +2101,26 @@
       -0.6,
       0.88
      ],
-     "size": 7,
-     "eaves": 26,
-     "top": "crenel",
-     "rise": 2
+     "size": 7.6,
+     "eaves": 27,
+     "top": "piers",
+     "rise": 5,
+     "roof": "copper"
     }
-   ]
+   ],
+   "dress": {
+    "made": 0,
+    "round": true,
+    "paint": [
+     "#8e897b"
+    ],
+    "trim": "#a9a491",
+    "roof": "slate",
+    "tiles": [
+     "#4c6656"
+    ]
+   },
+   "seen": "photo (Wikimedia, St Joseph's (Ottawa).JPG): grey limestone, green roof, a square tower with four copper points"
   },
   {
    "name": "Saint-François-d’Assise Church",
@@ -2257,7 +2275,7 @@
    "dress": {
     "made": 0,
     "paint": [
-     "#b59a76"
+     "#978469"
     ],
     "trim": "#c9b493",
     "roof": "copper",
@@ -2792,14 +2810,13 @@
    "towers": [
     {
      "at": [
-      -0.55,
-      0.75
+      0.62,
+      0.6
      ],
-     "size": 5,
-     "eaves": 13,
-     "top": "cone",
-     "rise": 6,
-     "sides": 12
+     "size": 5.4,
+     "eaves": 15,
+     "top": "crenel",
+     "rise": 1
     }
    ],
    "dress": {
@@ -2808,7 +2825,7 @@
     ],
     "roof": "slate"
    },
-   "seen": "photo: deep red brick, pale stone, copper"
+   "seen": "photo: red brick, pale stone below, a square tower with a copper crest"
   },
   {
    "name": "Billings Estate",

@@ -293,7 +293,8 @@ def measured(place,shape,kind,towers):
     if free.is_empty: return None
     u,w=grid(free); h=place.high(u,w) if len(u) else np.zeros(0)
     if len(h)<12 or np.median(h)<2.2: return None
-    if kind in("flat","crenel","none","mansard"): return float(np.median(h[h>np.percentile(h,30)-.01])),float(np.percentile(h,97))
+    if kind in("flat","crenel","none","mansard"):
+        deck=float(np.median(h[h>np.percentile(h,30)-.01])); return deck-(float(np.clip(.27*deck,2.4,6.5)) if kind=="mansard" else 0),float(np.percentile(h,97))
     d=shapely.distance(shape.boundary,shapely.points(u,w)); near=h[d<2.2] if (d<2.2).sum()>8 else h
     return float(np.percentile(near,45)),float(np.percentile(h,96))
 
