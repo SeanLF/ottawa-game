@@ -27,7 +27,8 @@ import { kit } from "../shops/kit.ts";
 import { world } from "../world";
 
 /** On Parliament Hill, by the East Block, where the Mounties had their desk. */
-const STATION = { x: -135, y: 420, face: 2.78 }, WAKES = 7, DOCTOR = 3;
+/** Before the door of the old Carleton County Gaol on Nicholas Street, with his back to it. It stood there in 1893, and today one can sleep in it for money. */
+const STATION = { x: 620.4, y: 475.6, face: 3.78 }, WAKES = 7, DOCTOR = 3;
 const /** How long the receipt lies there when he got away. */ MAILS = 10, FRESH = 7, FAR = 140, SETTLED = 0.6, /** Seconds after the first leaf in which nobody can take hold of him. */ HEAD_START = 6;
 /** The maple leaves he has, and the Mounties who come for them. They are loaded with the first leaf. */
 export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: () => string, fallen: (p: Person) => boolean, posts: { serves: (p: Person) => boolean; watched: () => { seen: boolean; more: number } }) => {
@@ -149,17 +150,17 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       else if (end.chose === "jail" && !led && dims(end, t - 0.35)) { led = true; site.brings(STATION.x, STATION.y); }
       if (end?.kind === "caught" && end.chose && end.at === t) {
         words = tells(end.chose);
-        if (!end.hurt) { owes = bill(sheet, gives, again, insurance, end.chose === "sorry", past()); if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", ")); }
+        if (!end.hurt) { owes = bill(sheet, gives, again, insurance, { regrets: end.chose === "sorry", old: past() }); if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", ")); }
       }
       if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; words = tells("down"); caught(); lies(-1); happen("down"); }
-      if (end?.kind === "lost" && was !== "lost") { if (!sheet.has("memorial")) { happen("lost", "", top); mail = { rows: bill(sheet, gives, again, insurance, false, past()).filter((r) => !r.aside), until: t + MAILS }; } sheet = BLANK; }
+      if (end?.kind === "lost" && was !== "lost") { if (!sheet.has("memorial")) { happen("lost", "", top); mail = { rows: bill(sheet, gives, again, insurance, { old: past(), sent: past() ? 1 : 5 }).filter((r) => !r.aside), until: t + MAILS }; } sheet = BLANK; }
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
         if (!sheet.has("memorial")) happen("caught", "", top);
         if (!sheet.has("memorial")) summons();
         end = { kind: "caught", since: t, ride: caught(), ...(trial && { court: "comes" as const }) };
         words = [tells("arrest"), end.ride && `The ${end.ride} goes back.`].filter(Boolean).join(" ");
-        owes = bill(sheet, gives, again, insurance, false, past());
-        const sum = Math.max(1, due(sheet, gives, again));
+        owes = bill(sheet, gives, again, insurance, { old: past() });
+        const sum = Math.max(1, due(sheet, gives, again, past()));
         if (sheet.has("memorial")) purse.fined(sum); else happen("fined", "", sum);
         keeps(top, t);
         lies(1);

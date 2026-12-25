@@ -14,7 +14,8 @@ const when = z.strictObject({
   unless: z.array(what).min(1).optional(),
   months: z.array(z.number().int().min(1).max(12)).min(1).optional(),
   hours: z.tuple([z.number().min(0).max(24), z.number().min(0).max(24)]).optional(),
-  city: z.enum(["today", "solarpunk", "cyberpunk", "old"]).optional(),
+  /** Where it can be won. What names a phone or a pickup truck has no place in the 1890s. */
+  cities: z.array(z.enum(["today", "solarpunk", "cyberpunk", "old"])).min(1).optional(),
 });
 export const row = z.strictObject({ id: z.string().regex(/^[a-z-]+$/), group: z.enum(["Trouble", "Getting around", "Places and weather", "Accidents", "Games", "Small things"]), symbol: z.string().min(1), title: z.string().min(1).max(44), line: z.string().min(1).max(215), reward: z.string().min(1).max(95), rare: z.enum(["common", "rare", "very rare"]), when });
 export type Feat = z.infer<typeof row>;
@@ -33,7 +34,9 @@ export const both = (mine: Kept, theirs: Kept): Kept => {
 };
 const during = ([from, to]: [number, number], hour: number): boolean => (from <= to ? hour >= from && hour < to : hour >= from || hour < to);
 export const counts = (w: When, e: Event, now: Now): boolean =>
-  w.event === e.what && (!w.kinds || w.kinds.includes(e.kind)) && e.much >= (w.least ?? 0) && (!w.months || w.months.includes(now.month)) && (!w.hours || during(w.hours, now.hour)) && (!w.city || w.city === now.city);
+  w.event === e.what && (!w.kinds || w.kinds.includes(e.kind)) && e.much >= (w.least ?? 0) && (!w.months || w.months.includes(now.month)) && (!w.hours || during(w.hours, now.hour)) && (!w.cities || w.cities.includes(now.city));
+/** Made for one city alone. */
+const own = ({ cities }: When): boolean => cities?.length === 1;
 const without = <T>(all: Readonly<Record<string, T>>, id: string): Record<string, T> => Object.fromEntries(Object.entries(all).filter(([k]) => k !== id));
 const NONE = { n: 0, sum: 0, kinds: [] as string[] };
 /** How far he is with one that asks for more than one thing, in what is counted and how many of it. What must happen within a short time says nothing. */
@@ -47,7 +50,7 @@ export const raise = (feats: readonly Feat[], going: Going, e: Event, now: Now, 
   const fresh: Feat[] = [];
   for (const f of feats) {
     const { id, when: w } = f;
-    if ((id in won && told.includes(id)) || (!w.city && fresh.some((f) => f.when.city && f.when.event === w.event))) continue;
+    if ((id in won && told.includes(id)) || (!own(w) && fresh.some((f) => own(f.when) && f.when.event === w.event))) continue;
     if (w.unless?.includes(e.what)) { if (id in had) had = without(had, id); if (id in times) times = without(times, id); continue; }
     if (!counts(w, e, now)) continue;
     const was = had[id] ?? NONE, lately = w.within === undefined ? [] : [...(times[id] ?? []).filter((t) => now.t - t < (w.within ?? 0)), now.t];

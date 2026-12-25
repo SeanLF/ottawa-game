@@ -85,21 +85,25 @@ const Ending = ({ title, facts, note }: End) => (
     <Button size="lg" onClick={() => input.run("again")} className="w-full gap-2 touch:h-11">Again<Keys action="again" /></Button>
   </Card>
 );
-/** Arrested, or taken out: the word, one sentence, what it costs, and the answer it waits for. */
+/** Arrested, or taken out: the word, one sentence, the bill beside it, and at the bottom one panel with what he can answer. */
 const Verdict = ({ title, words, owes, asks, court }: { title: string; court: boolean } & Required<Pick<Board, "words" | "owes" | "asks">>) => (
-  <section key={title} role="dialog" aria-label={title} data-verdict className={cn("pointer-events-none! fixed inset-0 grid justify-items-center gap-6 px-6 text-center text-white", court ? "grid-rows-[auto_1fr] content-between bg-linear-to-b from-black/75 via-transparent via-40% to-black/60 pt-[5vh] pb-[7vh]" : "place-content-center pb-[4vh]")}>
+  <section key={title} role="dialog" aria-label={title} data-verdict className={cn("pointer-events-none! fixed inset-0 grid grid-rows-[auto_1fr] justify-items-center px-6 pb-[7vh] text-center text-white", court ? "bg-linear-to-b from-black/75 via-transparent via-40% to-black/50 pt-[5vh]" : "pt-[27vh]")}>
     <div className="grid justify-items-center gap-3">
-    <h2 className="text-6xl font-semibold tracking-tight transition-[opacity,scale] delay-300 duration-500 ease-sheet starting:scale-105 starting:opacity-0 max-sm:text-4xl">{title}</h2>
-    {words && <p key={words} role="status" className="max-w-136 text-xl leading-7 text-balance transition-opacity delay-300 duration-300 ease-out starting:opacity-0">{words}</p>}
+      <h2 className="text-6xl font-semibold tracking-tight transition-[opacity,scale] delay-300 duration-500 ease-sheet starting:scale-105 starting:opacity-0 max-sm:text-4xl">{title}</h2>
+      {words && <p key={words} role="status" className="max-w-136 text-xl leading-7 text-balance transition-opacity delay-300 duration-300 ease-out starting:opacity-0">{words}</p>}
+      {owes.length > 0 && <p className="text-xl font-semibold tabular-nums lg:hidden">Total {owes.filter((r) => !r.aside).at(-1)?.value}</p>}
     </div>
-    {owes.length > 0 && <Receipt rows={owes} className={cn("delay-500", court && "absolute top-1/2 left-[4vw] -translate-y-1/2 -rotate-2 shadow-raise max-lg:hidden")} />}
-    {!court && owes.filter((r) => r.aside).map(({ says: remark }) => <p key={remark} className="-mt-2 max-w-88 text-[0.9375rem] text-balance text-white/80">{remark}</p>)}
-    {asks.length > 0 && <div className="mt-1 flex flex-wrap items-start justify-center gap-4 self-end">{asks.map(({ action, says, note: more }, k) => (
-      <div key={action} className="grid w-56 gap-2">
-        <Button size="lg" onClick={() => input.run(action)} className={cn("pointer-events-auto h-12 w-full gap-2.5 rounded-full text-base font-semibold", k ? "bg-white/18! text-white! hover:bg-white/28!" : "bg-white! text-[#1d1d1f]! hover:bg-white/90!")}>{says}<Keys action={action} className={k ? "bg-white/20! text-white!" : "bg-black/8! text-[#56565b]!"} /></Button>
-        {more && <small className="text-sm leading-5 text-balance text-white/80">{more}</small>}
+    {owes.length > 0 && <Receipt rows={owes} className="absolute top-1/2 left-[4vw] origin-left -translate-y-1/2 -rotate-2 delay-500 max-lg:hidden [@media(max-height:58rem)]:scale-80" />}
+    {asks.length > 0 && (
+      <div className="flex gap-1.5 self-end rounded-[1.375rem] bg-[#1c1c1e]/85 p-1.5 shadow-raise backdrop-blur-xl transition-[opacity,translate] duration-300 ease-sheet starting:translate-y-3 starting:opacity-0 max-sm:w-full max-sm:flex-col">
+        {asks.map(({ action, says, note: more }) => (
+          <Button key={action} variant="ghost" onClick={() => input.run(action)} className={cn("pointer-events-auto h-auto justify-start gap-4 rounded-2xl bg-white/8 px-5 py-3.5 text-left text-white! hover:bg-white/18!", more ? "w-84 max-sm:w-full" : "min-w-44 justify-center")}>
+            <Keys action={action} className="h-8! w-auto! min-w-8! bg-white/14! px-2! text-sm! text-white!" />
+            <span className="grid gap-0.5"><b className="text-[1.0625rem] leading-6 font-semibold">{says}</b>{more && <small className="text-[0.9375rem] leading-5 font-normal text-white/70">{more}</small>}</span>
+          </Button>
+        ))}
       </div>
-    ))}</div>}
+    )}
   </section>
 );
 const Round = () => {
@@ -121,7 +125,7 @@ const Round = () => {
         </span>
       )}
       {drained && <i aria-hidden data-stays className="pointer-events-none! fixed inset-0 bg-black/55 backdrop-grayscale transition-opacity duration-700 ease-out starting:opacity-0" />}
-      {mail && !busy && <Receipt mailed rows={mail} className="pointer-events-none! fixed top-20 left-3.5 origin-top-left" />}
+      {mail && !busy && <Receipt mailed rows={mail} className="pointer-events-none! fixed top-20 left-5 origin-top-left -rotate-1 [@media(max-height:58rem)]:scale-85" />}
       {title && <Verdict title={title} words={words} owes={owes} asks={asks} court={court} />}
       {!busy && arrows.map((turn, k) => (
         <span key={k} aria-hidden className="pointer-events-none! fixed size-0" style={{ left: `calc(50% + ${(Math.sin(turn) * 44).toFixed(1)}%)`, top: `calc(50% - ${(Math.cos(turn) * 36).toFixed(1)}%)` }}>
