@@ -56,7 +56,7 @@ import { paving } from "./rides/paving";
 import { views } from "./player/views";
 import { chalk } from "./drawn/chalk";
 import { murals } from "./drawn/murals";
-import { drives, kerbs, walks } from "./roads";
+import { drives, walks } from "./roads";
 import { report } from "./report";
 import { honours } from "./feats";
 import { happen, onHappen } from "./happens.ts";
@@ -77,9 +77,11 @@ import { sky } from "./sky";
 import { clockwork } from "./skies";
 import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
+import { listens } from "./sound/listens";
 import { murmur } from "./sound/murmur";
 import { stonework } from "./stone/stone";
-import { type Named, streetAt } from "./streets";
+import { toLocal } from "./frame";
+import { formerly, type Named, streetAt } from "./streets";
 import { alarms } from "./harm/alarm";
 import { taking } from "./taking";
 import { stands } from "./taking/around";
@@ -154,7 +156,7 @@ const stand = (): ReadonlyMap<string, Block> => (past() && aged.now?.all.size ? 
 const ageing = (): void => {
   bridging();
   if (!past()) { aged.now?.leave(); return; }
-  if (!aged.asked) { aged.asked = true; Promise.all([import("./old/town"), drives(), named.catch(() => {})]).then(([m, { ways }]) => { aged.now = m.town(scene, blocks, land.height, kerbs(ways), () => roads); }).catch((e) => { console.warn("no old houses", String(e)); setTimeout(() => { aged.asked = false; }, AGAIN); }); }
+  if (!aged.asked) { aged.asked = true; Promise.all([import("./old/town"), drives()]).then(([m, { ways }]) => { aged.now = m.town(scene, blocks, land.height, ways); }).catch((e) => { console.warn("no old houses", String(e)); setTimeout(() => { aged.asked = false; }, AGAIN); }); }
   aged.now?.step();
 };
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
@@ -162,13 +164,16 @@ const land = terrain(blocks, { ...put, pond: pondAt, far: (x, y) => beyond.now?.
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, stand, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); for (const d of decks) lay(d, younger(d)); });
-const steps = json<Stair[]>("/stairs"), dug = Promise.all([json<Dug>("/under").then(dig, () => {}).then(() => steps).then((l) => { stairs(scene, settle(l)); }, () => {}).then(() => { passages(scene, part(stairAt)); }), json<Through[]>("/through").then((l) => { rooming(scene, pierce(l)); }, () => {})]);
+const sunk: THREE.Group[] = [];
+const steps = json<Stair[]>("/stairs"), dug = Promise.all([json<Dug>("/under").then(dig, () => {}).then(() => steps).then((l) => { sunk.push(stairs(scene, settle(l))); }, () => {}).then(() => { sunk.push(passages(scene, part(stairAt))); }), json<Through[]>("/through").then((l) => { sunk.push(rooming(scene, pierce(l))); }, () => {})]);
 laid.then(async () => {
   const all = new THREE.Group();
   await outskirts.catch(() => null);
   for (const d of decks) { deck(all, d); const g = all.children[all.children.length - 1], held = gather(scene, g, SHARED); doors.stands(held); if (g.children.length) scene.add(g); if (!d.closed && younger(d)) goes(held, g); }
 });
 let roads: Named[] = [];
+/** The streets by their names, of the time he is in. */
+const ways = (): Named[] => (past() ? formerly(toLocal) : roads);
 const named = json<Named[]>("/names").then((l) => { roads = l; });
 const homes = houses(scene, { block: (i, j) => stand().get(name(i, j)), together: doors.together });
 const marked = landmarks(scene, () => curtain.phase === "open"), known = Promise.all([marked, json<Record<string, number>>("/kinds"), faces(scene, (own) => put.books.redone(own) || homes.has(own) || past()), dug]), sights = late("sights", known);
@@ -218,7 +223,7 @@ const pointer = hands(canvas, { glide: beat.twice, stride: walker.stride, tap: (
   const room = walker.indoors(), h = room ? room.hit(x, y) : hit(x, y);
   if (h) { walker.visit(h); aim = h; (room?.pin ?? pin).press(); }
 } });
-tell.start({ canvas, camera, things: put, pointer: pointer.at, hit: (x, y) => { const room = walker.indoors(); return room ? room.hit(x, y) : hit(x, y); }, around: () => blocks.values(), street: (x, y) => streetAt(roads, x, y),
+tell.start({ canvas, camera, things: put, pointer: pointer.at, hit: (x, y) => { const room = walker.indoors(); return room ? room.hit(x, y) : hit(x, y); }, around: () => blocks.values(), street: (x, y) => streetAt(ways(), x, y),
   called: (own) => put.books.called(own) || (sights.now?.[0].list.find((m) => m.own.includes(own))?.name ?? ""), room: (x, y, z) => { const room = walker.indoors(); return room ? room.called(x, y, z) : null; },
   bodies: () => bodiesOf([...(wheels.now?.rides ?? []), ...frost.small()], buses.now?.rides ?? [], crowd.now?.people ?? [], (x, y) => deckAt(x, y) ?? land.height(x, y) ?? 0) });
 const point = (dt: number): void => {
@@ -249,7 +254,7 @@ let bygone: { now: Old | null } | null = null;
 /** So are the lamps, poles and rails of the old one. */
 const olden = (now: number): void => {
   const { list } = stuff.now ?? {};
-  if (world.get().style === "old" && list) bygone ??= late("old", Promise.all([import("./old"), drives()]).then(([m, { ways }]) => m.old(scene, blocks, land.height, list, kerbs(ways))).catch((e) => { setTimeout(() => { bygone = null; }, AGAIN); throw e; }));
+  if (world.get().style === "old" && list) bygone ??= late("old", Promise.all([import("./old"), drives()]).then(([m, { ways }]) => m.old(scene, blocks, land.height, list, ways)).catch((e) => { setTimeout(() => { bygone = null; }, AGAIN); throw e; }));
   bygone?.now?.step(now, uni.uNight.value);
 };
 const turn = () => { world.set({ style: next(STYLES, world.get().style) }); };
@@ -323,7 +328,7 @@ const leave: typeof walker.leave = (x, y, down = true, more = {}) => {
   me.indoors = null;
   walker.put(x, y, { ...more, lift: more.lift ?? (down ? 0 : me.lift) });
 };
-const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave, enter: walker.enter, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: halls, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads, shown: () => curtain.phase === "open", share: () => curtain.share });
+const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave, enter: walker.enter, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: halls, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: ways, shown: () => curtain.phase === "open", share: () => curtain.share });
 known.catch(() => ui.broken());
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine)), start = performance.now();
 input.on("stats", nerd.cycle);
@@ -343,6 +348,7 @@ const needed = (): Part[] => {
 const survey = (): void => {
   city.grow(rest);
   put.books.settle(city.again);
+  for (const g of sunk) g.visible = !past();
   sights.now?.[0].show(put.books.hidden, past() ? missing : undefined);
   put.step((x, y) => deckAt(x, y) ?? land.height(x, y));
   props.show(me.x, me.y, me.lift);
@@ -370,7 +376,7 @@ const fit = (): void => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 };
-const find = (now: number): void => { if (now > told) { told = now + 300; street = streetAt(roads, me.x, me.y); } };
+const find = (now: number): void => { if (now > told) { told = now + 300; street = streetAt(ways(), me.x, me.y); } };
 const measure = (raw: number): void => {
   count += 1;
   slow += raw;
@@ -419,6 +425,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
   clock += dt;
 };
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
+listens();
 const talk = murmur();
 /** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [

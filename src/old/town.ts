@@ -8,16 +8,16 @@ import { type Lot as House, standing } from "../houses/lot";
 import type { Spot } from "../houses/outline";
 import type { Row } from "../houses/shape";
 import type { Sign } from "../signs";
-import type { Named } from "../streets";
 import { farmsIn, keeps, wild } from "./country";
 import { inTown, townly } from "./limits";
 import look from "./look.json";
 import { clear, type Ground, laidOut, type Lot, settled } from "./lots";
 import { levelled, railed } from "./railway";
 import { bend, groundOf, sampled } from "./relief";
+import { beds } from "./ground";
+import { netOf } from "./net";
 import { smoke } from "./smoke";
 import { houseOf, on, type Plot, shopOf, type Stack, wallsOf } from "./stock";
-import type { Kerbs } from "./street";
 
 /** `modern` says for each house of the block whether it makes room in the 1890s. */
 type Known = Block & { readonly modern: readonly boolean[] };
@@ -93,10 +93,10 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
 };
 
 /** The blocks of the old city, made one a call while he is there, the nearest first. A block still shows its houses of today until its older ones are ready. */
-export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, height: Height, near: Kerbs, names: () => readonly Named[]) => {
-  const up = new Map<string, Aged>(), of = new Map<string, Known>(), all = new Map<string, Block>(), alone = new Set<string>(), fumes = smoke(scene, up), lots = laidOut(names(), near);
+export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, height: Height, ways: readonly (readonly number[])[]) => {
+  const up = new Map<string, Aged>(), of = new Map<string, Known>(), all = new Map<string, Block>(), alone = new Set<string>(), fumes = smoke(scene, up), net = netOf(ways), lots = laidOut(net), streets = beds(net);
   let best: Known | null = null, least = Infinity, calls = 0;
-  const drop = (key: string): void => { const had = up.get(key); if (had?.sign) { const sign: THREE.Mesh = had.sign; sign.removeFromParent(); sign.userData.done(); had.sign = null; } const b = of.get(key); if (b) { b.older = null; if (railed(b.i, b.j)) bend(b, null); } up.delete(key); of.delete(key); alone.delete(key); };
+  const drop = (key: string): void => { const had = up.get(key); if (had?.sign) { const sign: THREE.Mesh = had.sign; sign.removeFromParent(); sign.userData.done(); had.sign = null; } const b = of.get(key); if (b) { b.older = null; streets.lift(b); if (railed(b.i, b.j)) bend(b, null); } up.delete(key); of.delete(key); alone.delete(key); };
   const left = (b: Known, key: string): void => { if (blocks.get(key) !== b) drop(key); }, over = (_: Block, key: string): void => { if (!blocks.has(key)) all.delete(key); };
   const round = ({ i, j }: Known): Known[] => { const out: Known[] = []; for (let v = j - 1; v <= j + 1; v += 1) for (let u = i - 1; u <= i + 1; u += 1) { const b = blocks.get(name(u, v)); if (b) out.push(b); } return out; };
   const waiting = (b: Known, key: string): void => {
@@ -128,7 +128,7 @@ export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, hei
       const old = aged(next, height, lots(next.i, next.j), around);
       if (railed(next.i, next.j)) bend(next, old.ground);
       if (around.length < 9) alone.add(key);
-      next.older = old; of.set(key, next); up.set(key, old); all.set(key, old);
+      next.older = old; streets.lay(next); of.set(key, next); up.set(key, old); all.set(key, old);
     },
     leave: (): void => { if (!all.size) return; for (const key of [...up.keys()]) drop(key); all.clear(); fumes.clear(); },
   };

@@ -8,5 +8,9 @@
   "fast": { "says": "Submachine gun", "holds": "long", "sound": "fast-1", "rounds": 32, "every": 0.078, "reloads": 1.6, "auto": true, "pellets": 1, "wide": 0.5, "blow": 0.6, "helps": 0.7, "reaches": 80, "kick": 0.42, "zoom": 0.72, "scope": false, "flash": 0.9,
     "hip": [0.1, -0.2, -0.27], "sight": [0, -0.152, -0.3], "muzzle": [0, 0.091, 0.35], "port": [-0.03, 0.1, 0.1], "slides": null },
   "rifle": { "says": "Hunting rifle", "holds": "long", "sound": "rifle-1", "rounds": 5, "every": 1.15, "reloads": 2.1, "auto": false, "pellets": 1, "wide": 0, "blow": 3, "helps": 0.3, "reaches": 400, "kick": 1.9, "zoom": 0.2, "scope": true, "flash": 1.4,
-    "hip": [0.1, -0.185, -0.25], "sight": [0, -0.112, -0.22], "muzzle": [0, 0.065, 0.82], "port": [-0.03, 0.06, 0.08], "slides": { "from": 0.35, "to": 0.85, "far": 0.06 } }
+    "hip": [0.1, -0.185, -0.25], "sight": [0, -0.112, -0.22], "muzzle": [0, 0.065, 0.82], "port": [-0.03, 0.06, 0.08], "slides": { "from": 0.35, "to": 0.85, "far": 0.06 } },
+  "revolver": { "says": "Revolver", "holds": "short", "sound": "pistol-1", "rounds": 6, "every": 0.42, "reloads": 0.7, "one": true, "shells": false, "auto": false, "pellets": 1, "wide": 0, "blow": 1.7, "helps": 0.65, "reaches": 80, "kick": 1.5, "zoom": 0.7, "scope": false, "flash": 1.4,
+    "hip": [0.095, -0.188, -0.4], "sight": [0, -0.1005, -0.5], "muzzle": [0, 0.0775, 0.24], "port": [-0.02, 0.07, 0.03], "slides": null, "turns": { "from": 0.1, "to": 0.36, "far": 36, "pin": [0.002, 0.066] }, "drum": 0.064 },
+  "lever": { "says": "Lever rifle", "holds": "long", "sound": "rifle-1", "rounds": 10, "every": 0.68, "reloads": 0.46, "one": true, "auto": false, "pellets": 1, "wide": 0, "blow": 1.9, "helps": 0.5, "reaches": 180, "kick": 1.3, "zoom": 0.6, "scope": false, "flash": 1.3,
+    "hip": [0.1, -0.18, -0.25], "sight": [0, -0.0885, -0.28], "muzzle": [0, 0.062, 0.705], "port": [-0.004, 0.084, 0.1], "slides": null, "turns": { "from": 0.12, "to": 0.58, "far": 52, "pin": [0.098, 0.02] } }
 }

@@ -14,6 +14,8 @@ import type { Blow, Body, Part } from "./gun";
 import { noise } from "./noise";
 import { type ArmId, isArm } from "../../melee/blades.ts";
 import { rack } from "./rack";
+import { armOf } from "../../wheel/slots.ts";
+import { world } from "../../world";
 import { CALM, long, next, pallor, petted, posed, type Soul } from "./soul";
 import { headingTo } from "../../people/steer";
 import { shoved } from "./shove";
@@ -81,8 +83,8 @@ export const start: Module["start"] = async (stage, row) => {
     for (const b of [...crowd.people, ...crowd.dogs()]) if (isWell(b) && grazed(from, way, b, reach + 2)) mindOf(b).duck = uni.uT.value;
   }, town: { ground: stage.ground, street: stage.street } });
   /** What he chose on the wheel; with empty hands he would be lost here. */
-  const weapon = (): ArmId => { const id = see("hand"); return isArm(id) ? id : "pistol"; };
-  gun?.fetch("pistol");
+  const weapon = (): ArmId => { const id = see("hand"); return isArm(id) ? id : armOf("pistol", world.get().style); };
+  gun?.fetch(weapon());
   const hunt = (b: Being, m: Mind, prey: Being[], t: number, dt: number): void => {
     if (t - m.hurt < long("jolt")) return;
     if (t - m.lunge < long("lunge")) {

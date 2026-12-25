@@ -3,6 +3,7 @@ import { uni } from "../core";
 import { MINE } from "../people/mine.ts";
 import { type Act, figure } from "../player/figure";
 import type { Hold } from "../player/hold";
+import type { Jumped } from "../player/jumper.ts";
 import type { Swing } from "./blades.ts";
 
 interface Table { bones: string[]; /** The rows of the bones that the swing moves; the rest walks. */ upper: number[]; hips: [number, number, number]; eye: [number, number, number]; hands: [number, number, number][]; acts: Record<`${"ready" | Swing}${"" | "-one"}`, [first: number, count: number, fps: number]>; meets: Record<Swing, number>; mounts: [number, number, number, number, number, number, number][] }
@@ -54,8 +55,10 @@ export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look
     for (const bone of lower) for (let q = 0; q < 12; q += 1) far.cells[bone * 12 + q] = THREE.DataUtils.toHalfFloat(cell(bone, q));
     far.hips.set(...([0, 1, 2].map((r) => cell(0, r * 4) * hips.x + cell(0, r * 4 + 1) * hips.y + cell(0, r * 4 + 2) * hips.z + cell(0, r * 4 + 3)) as [number, number, number]));
   };
+  /** In a jump his legs and hips are those of the jump, and his arms stay on what he holds. */
+  const leaps = ({ cells, hips: at }: Jumped): void => { for (const bone of lower) for (let q = 0; q < 12; q += 1) far.cells[bone * 12 + q] = THREE.DataUtils.toHalfFloat(cells[bone * 12 + q]); far.hips.copy(at); };
   const hold: Hold = {
-    figure: { ...far.figure, play: (a, x, b = a, y = x, k = 0) => { legs(a, x, b, y, k); upper(far.cells, far.hips); far.figure.fresh(); far.figure.play(ONLY, 0); } }, floor: far.floor, aims: () => true,
+    figure: { ...far.figure, play: (a, x, b = a, y = x, k = 0, jump = null) => { if (jump) leaps(jump); else legs(a, x, b, y, k); upper(far.cells, far.hips); far.figure.fresh(); far.figure.play(ONLY, 0); } }, floor: far.floor, aims: () => true,
     carry: () => { held.far.visible = far.figure.whole.visible; if (held.far.visible) holds(far.figure.whole, far.hips, held.far); },
   };
   return {

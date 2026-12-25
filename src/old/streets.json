@@ -1,0 +1,9 @@
+{
+  "why": "Streets that the map of 1894 (named in src/old/limits.json) shows and OpenHistoricalMap does not have yet. They lie on today's line.",
+  "streets": [
+    { "name": "O'Connor Street", "line": [-249, 222, -188, 120, -125, 16, -45, -118, 51, -280, 181, -496, 395, -854, 525, -1070, 557, -1123] },
+    { "name": "Cartier Street", "line": [559, -79, 648, -228, 863, -587, 918, -681, 982, -787] },
+    { "name": "William Street", "line": [403, 708, 396, 720, 330, 838] },
+    { "name": "Market Square", "line": [365, 698, 296, 816] }
+  ]
+}

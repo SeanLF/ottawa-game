@@ -47,9 +47,12 @@ const build = (h: Heap, f: Flight) => {
     for (const c of [rail[0], rail[rail.length - 1]]) face(h, [beside(c, inner, floor(c)), beside(c, outer, floor(c)), beside(c, outer, top(c)), beside(c, inner, top(c))], [[0, floor(c)], [wide, floor(c)], [wide, top(c)], [0, top(c)]], wall, floor(c), BOTH);
   }
 };
-export const stairs = (scene: THREE.Object3D, flights: Flight[]): void => {
+export const stairs = (scene: THREE.Object3D, flights: Flight[]): THREE.Group => {
+  const group = new THREE.Group();
+  scene.add(group);
   const heaps = new Map<string, Heap>(), green = new Map<string, Plant[]>();
   for (const f of flights) { const key = [f.box[0], f.box[1]].map((v) => Math.floor(v / rules.tile)).join(), h = heaps.get(key) ?? heap(); heaps.set(key, h); build(h, f); for (const p of beds(f, hash)) { const spot = `${Math.floor(p.x / PLOT)},${Math.floor(p.y / PLOT)}`; green.set(spot, [...(green.get(spot) ?? []), p]); } }
-  for (const h of heaps.values()) scene.add(built(h));
+  for (const h of heaps.values()) group.add(built(h));
   for (const [spot, list] of green) { const [a, b] = spot.split(",").map(Number); guests.add(plotOf((a + 0.5) * PLOT, (b + 0.5) * PLOT, list)); }
+  return group;
 };

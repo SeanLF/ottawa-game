@@ -15,6 +15,8 @@ import { flock } from "./parts/flock";
 import { glassy, solid } from "./parts/skin";
 import { vapour } from "./parts/vapour";
 import { fire } from "./placed/fire";
+import { missing } from "./old/stock";
+import { past } from "./past";
 import { raise, type Raised } from "./raised";
 import { pierceMore } from "./through";
 import type { Through } from "./through/open";
@@ -154,8 +156,11 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
   for (const mark of list) {
     if (mark.flock) continue;
     mark.asked.add("far"); load(mark, "far").catch((e) => { console.warn("no model", mark.file, String(e)); }); }
-  for (const m of list) keepOut(m.walls ?? [], m.only && (() => goneAt(m) < 0.5));
-  for (const m of list) raise(m.decks ?? [], m.edges ?? []);
+  for (const m of list) { // what is not to be seen holds nobody off
+    const later = !m.only && missing(m), stands = m.only ? () => goneAt(m) < 0.5 : later ? () => !past() : () => true;
+    keepOut(m.walls ?? [], stands);
+    raise(m.decks ?? [], m.edges ?? [], { later, stands });
+  }
   pierceMore(list.flatMap((m) => m.through ?? []));
   quieten(list);
   works.push(...list.flatMap((m) => (m.by && !m.only ? [{ name: m.name, by: m.by, x: m.mx, y: m.my, r: m.r }] : [])));

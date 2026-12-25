@@ -67,5 +67,16 @@
   {"id":"scream-man-1","file":"scream-man-1.m4a","loudness":-18.1,"loop":false,"from":"https://freesound.org/s/179319/","licence":"CC BY 3.0","author":"jorickhoofd","title":"Male Scream 11"},
   {"id":"scream-man-2","file":"scream-man-2.m4a","loudness":-18.1,"loop":false,"from":"https://freesound.org/s/179315/","licence":"CC BY 3.0","author":"jorickhoofd","title":"Male Scream 9"},
   {"id":"scream-man-3","file":"scream-man-3.m4a","loudness":-18,"loop":false,"from":"https://freesound.org/s/85554/","licence":"CC BY 3.0","author":"MAJ061785","title":"male scream.aif"},
-  {"id":"cry-man-1","file":"cry-man-1.m4a","loudness":-18.2,"loop":false,"from":"https://freesound.org/s/68136/","licence":"CC0 1.0","author":"jrssandoval","title":"ahh 2.wav"}
+  {"id":"cry-man-1","file":"cry-man-1.m4a","loudness":-18.2,"loop":false,"from":"https://freesound.org/s/68136/","licence":"CC0 1.0","author":"jrssandoval","title":"ahh 2.wav"},
+  {"id":"marimba-c3","file":"marimba-c3.m4a","loudness":-18.3,"loop":false,"from":"https://github.com/sgossner/VSCO-2-CE","licence":"CC0 1.0","author":"Versilian Studios","title":"VSCO 2 Community Edition"},
+  {"id":"marimba-g3","file":"marimba-g3.m4a","loudness":-18,"loop":false,"from":"https://github.com/sgossner/VSCO-2-CE","licence":"CC0 1.0","author":"Versilian Studios","title":"VSCO 2 Community Edition"},
+  {"id":"marimba-f4","file":"marimba-f4.m4a","loudness":-18.4,"loop":false,"from":"https://github.com/sgossner/VSCO-2-CE","licence":"CC0 1.0","author":"Versilian Studios","title":"VSCO 2 Community Edition"},
+  {"id":"marimba-c5","file":"marimba-c5.m4a","loudness":-18.1,"loop":false,"from":"https://github.com/sgossner/VSCO-2-CE","licence":"CC0 1.0","author":"Versilian Studios","title":"VSCO 2 Community Edition"},
+  {"id":"marimba-g5","file":"marimba-g5.m4a","loudness":-18,"loop":false,"from":"https://github.com/sgossner/VSCO-2-CE","licence":"CC0 1.0","author":"Versilian Studios","title":"VSCO 2 Community Edition"},
+  {"id":"harp-f4","file":"harp-f4.m4a","loudness":-18,"loop":false,"from":"https://github.com/sgossner/VSCO-2-CE","licence":"CC0 1.0","author":"Versilian Studios","title":"VSCO 2 Community Edition"},
+  {"id":"harp-c5","file":"harp-c5.m4a","loudness":-19,"loop":false,"from":"https://github.com/sgossner/VSCO-2-CE","licence":"CC0 1.0","author":"Versilian Studios","title":"VSCO 2 Community Edition"},
+  {"id":"bass-d2","file":"bass-d2.m4a","loudness":-18.1,"loop":false,"from":"https://github.com/sgossner/VSCO-2-CE","licence":"CC0 1.0","author":"Versilian Studios","title":"VSCO 2 Community Edition"},
+  {"id":"drum-low","file":"drum-low.m4a","loudness":-19,"loop":false,"from":"https://github.com/sgossner/VSCO-2-CE","licence":"CC0 1.0","author":"Versilian Studios","title":"VSCO 2 Community Edition"},
+  {"id":"wood-tick","file":"wood-tick.m4a","loudness":-18.5,"loop":false,"from":"https://github.com/sgossner/VSCO-2-CE","licence":"CC0 1.0","author":"Versilian Studios","title":"VSCO 2 Community Edition"},
+  {"id":"wood-tap","file":"wood-tap.m4a","loudness":-20.7,"loop":false,"from":"https://github.com/sgossner/VSCO-2-CE","licence":"CC0 1.0","author":"Versilian Studios","title":"VSCO 2 Community Edition"}
 ]

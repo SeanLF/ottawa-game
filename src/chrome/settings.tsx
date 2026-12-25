@@ -20,7 +20,6 @@ import { aim, apart, change, type Field, fieldsOf, groupsOf, rowsOf, type Waits 
 import { registry } from "./parts";
 import { wayOf } from "./rove.ts";
 import { push, rest, type Way } from "./split.ts";
-import { Glide } from "./ui/glide";
 import { Popover, PopoverContent } from "./ui/popover";
 import { see, show, useFrame, useView } from "./view";
 
@@ -94,7 +93,7 @@ const Rows = ({ page: { rows, spec }, store, wide = false }: { page: Page; store
   useFrame((dt) => { const [next, way] = push(held.current, input.stick("adjust"), dt); held.current = next; if (way) go(way); });
   return (
     <div ref={box} data-wide={wide || undefined} className="group/rows aims" onKeyDownCapture={(e) => { const way = wayOf(e.nativeEvent, wide); if (!way || !e.currentTarget.contains(e.target as Node)) return; e.preventDefault(); e.stopPropagation(); go(way); }}>
-      <Glide on="[data-here]" className="halo" /><JSONUIProvider registry={registry} store={store} functions={functions}><Renderer spec={spec} registry={registry} /></JSONUIProvider>
+      <i aria-hidden className="glide halo ringed" /><JSONUIProvider registry={registry} store={store} functions={functions}><Renderer spec={spec} registry={registry} /></JSONUIProvider>
     </div>
   );
 };

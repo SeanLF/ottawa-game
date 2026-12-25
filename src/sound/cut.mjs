@@ -1,21 +1,20 @@
 // Cuts the clips of cuts.json out of the recordings with ffmpeg, brings them to one loudness and writes bank.json with the licence and the author of each, and the section of public/credits.txt. A file that is there already is never written again: a changed cut needs a new number.
-// node src/sound/cut.mjs <folder with raw/, firearm/ and fsd/> <out folder>
-import { execFileSync, spawnSync } from "node:child_process";
+// node src/sound/cut.mjs <folder with raw/, firearm/, vsco/ and fsd/> <out folder>
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { bytes, floats, RATE, RAW, told } from "./ff.mjs";
 import cuts from "./cuts.json" with { type: "json" };
 import events from "./events.json" with { type: "json" };
+import moments from "./moments.json" with { type: "json" };
 
-const [, , raw, out] = process.argv, here = new URL(".", import.meta.url), RATE = 44100, LEVEL = -18, PEAK = -1.5, SQUEEZE = 8, PAD = 0.12, OPENS = 0.05, SEEK = 0.15, WEB = "https://freesound.org/s/";
+const [, , raw, out] = process.argv, here = new URL(".", import.meta.url), LEVEL = -18, PEAK = -1.5, SQUEEZE = 8, PAD = 0.12, OPENS = 0.05, SEEK = 0.15, WEB = "https://freesound.org/s/";
 const info = Object.assign({}, ...["dev", "eval"].map((s) => JSON.parse(readFileSync(`${raw}/fsd/FSD50K.metadata/${s}_clips_info_FSD50K.json`))));
 /** Who asked to be named in another way. */
 const CALLED = { saeho90: "SAE HO OH" }, HEAD = "Recorded sounds";
 const kind = (url) => { const [, by, v] = /licenses\/(by(?:-nc)?)\/([\d.]+)/.exec(url) ?? []; if (by) return `CC ${by.toUpperCase()} ${v}`; if (url.includes("publicdomain/zero")) return "CC0 1.0"; throw new Error(`a licence nobody has looked at: ${url}`); };
 const FIREARM = { file: (t) => `${raw}/firearm/${t}.wav`, from: "https://archive.org/details/the-free-firearm-sound-effects-library-by-still-north-media", licence: "CC0 1.0", author: "Still North Media", title: "The Free Firearm Sound Library" };
-const source = (take) => { if (/^\d+$/.test(take)) { const { license, uploader, title } = info[take]; return { file: `${raw}/raw/${take}.wav`, from: `${WEB}${take}/`, licence: kind(license), author: CALLED[uploader] ?? uploader, title }; } return { ...FIREARM, file: FIREARM.file(take) }; };
-const floats = (args, input) => { const b = execFileSync("ffmpeg", ["-v", "error", ...args, "-ar", `${RATE}`, "-ac", "1", "-f", "f32le", "-"], { input, maxBuffer: 1 << 28 }); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
-const RAW = ["-f", "f32le", "-ar", `${RATE}`, "-ac", "1", "-i", "-"], bytes = (w) => Buffer.from(w.buffer, w.byteOffset, w.byteLength);
-/** The loudness of a clip after EBU R128. A short one is measured several times over, because the measure needs three seconds. */
-const told = (wave) => { const n = Math.max(1, Math.ceil((3.2 * RATE) / wave.length)), many = new Float32Array(n * wave.length); for (let k = 0; k < n; k += 1) many.set(wave, k * wave.length); const { stderr } = spawnSync("ffmpeg", ["-hide_banner", "-nostats", ...RAW, "-af", "loudnorm=print_format=json", "-f", "null", "-"], { input: bytes(many), maxBuffer: 1 << 26 }), d = JSON.parse(/\{\s*"input_i"[^{}]+\}/.exec(`${stderr}`)[0]); return { loud: +d.input_i, peak: +d.input_tp }; };
+const VSCO = { from: "https://github.com/sgossner/VSCO-2-CE", licence: "CC0 1.0", author: "Versilian Studios", title: "VSCO 2 Community Edition" };
+const source = (take) => { if (/^\d+$/.test(take)) { const { license, uploader, title } = info[take]; return { file: `${raw}/raw/${take}.wav`, from: `${WEB}${take}/`, licence: kind(license), author: CALLED[uploader] ?? uploader, title }; } return take.includes("/") ? { ...VSCO, file: `${raw}/${take}.wav` } : { ...FIREARM, file: FIREARM.file(take) }; };
 /** How far after `long` seconds the clip is most like its beginning. */
 const fits = (w, a, long) => { const n = Math.round(0.08 * RATE), mid = Math.round(long * RATE), reach = Math.round(SEEK * RATE); let best = mid, top = -2; for (let lag = mid - reach; lag <= mid + reach; lag += 1) { if (a + lag + n > w.length) break; let ab = 0, aa = 0, bb = 0; for (let k = 0; k < n; k += 2) { const p = w[a + k], q = w[a + lag + k]; ab += p * q; aa += p * p; bb += q * q; } const like = ab / Math.sqrt(aa * bb || 1); if (like > top) { top = like; best = lag; } } return { lag: best, like: top }; };
 const ring = (w, { at, long, loop }) => {
@@ -33,13 +32,15 @@ const shot = (w, { at, long, ends }) => {
 const names = new Set(cuts.map((c) => c.id));
 if (names.size !== cuts.length) throw new Error("two cuts share a name");
 for (const [name, { clips }] of Object.entries(events)) for (const id of clips) if (!names.has(id)) throw new Error(`${name} asks for ${id}`);
+for (const [name, all] of Object.entries(moments.notes)) for (const id of Object.keys(all)) if (!names.has(id)) throw new Error(`${name} asks for ${id}`);
 const waves = new Map(), was = existsSync(new URL("bank.json", here)) ? JSON.parse(readFileSync(new URL("bank.json", here))) : [], bank = [];
 let size = 0;
 for (const cut of cuts) {
   const { file: from, ...credit } = source(cut.take), file = `${cut.id}.m4a`, path = `${out}/${file}`, old = was.find((r) => r.id === cut.id);
   if (existsSync(path)) { if (!old) throw new Error(`${path} is there, but not in bank.json`); bank.push({ ...old, from: credit.from, licence: credit.licence, author: credit.author, title: credit.title }); size += statSync(path).size; continue; }
-  if (!waves.has(from)) waves.set(from, floats(["-i", from, "-af", "highpass=f=40"]));
-  const { wave, loop, like } = cut.loop ? ring(waves.get(from), cut) : shot(waves.get(from), cut), { loud, peak } = told(wave), gain = Math.min(LEVEL - loud, PEAK - peak + SQUEEZE), limit = 10 ** (PEAK / 20);
+  const key = `${from} ${cut.low ?? 40}`;
+  if (!waves.has(key)) waves.set(key, floats(["-i", from, "-af", cut.low ? `highpass=f=${cut.low},highpass=f=${cut.low}` : "highpass=f=40"]));
+  const { wave, loop, like } = cut.loop ? ring(waves.get(key), cut) : shot(waves.get(key), cut), { loud, peak } = told(wave), gain = Math.min(LEVEL - loud, PEAK - peak + SQUEEZE), limit = 10 ** (PEAK / 20);
   execFileSync("ffmpeg", ["-v", "error", ...RAW, "-af", `volume=${gain}dB,aresample=176400,alimiter=limit=${limit}:attack=1:release=40:level=0:latency=1,aresample=${RATE}`, "-c:a", "aac_at", "-b:a", cut.loop > 0.1 ? "56k" : "72k", "-map_metadata", "-1", "-movflags", "+faststart", path], { input: bytes(wave) });
   const done = floats(["-i", path]), now = told(done);
   bank.push({ id: cut.id, file, loudness: +now.loud.toFixed(1), loop, from: credit.from, licence: credit.licence, author: credit.author, title: credit.title });

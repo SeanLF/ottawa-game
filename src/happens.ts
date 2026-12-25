@@ -5,7 +5,7 @@ export const WHAT = {
   fell: "he falls into or down something; kind: canal, river, stairs, roof; much: metres",
   hurt: "he hits something too hard, or it hits him; kind: landing, crash, shot, struck; much: metres a second",
   hit: "his shot hits; kind: zombie, officer, person, horse, thing",
-  swung: "he hits somebody with what he swings; kind: bat, sword, officer, horse",
+  swung: "he hits somebody with what he swings; kind: what he swings, officer, horse",
   ran: "he runs somebody over; kind: person, officer; much: metres a second",
   fired: "he shoots in the city; kind: street, memorial",
   down: "he has no hearts left",

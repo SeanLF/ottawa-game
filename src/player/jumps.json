@@ -1,0 +1,6 @@
+{
+  "hop": { "take": "jump-start", "first": 0, "last": 50, "faces": 50 },
+  "stride": { "take": "jump-running", "first": 0, "last": 18, "faces": "ahead", "hips": 0.87 },
+  "fall": { "take": "freefall", "first": 0, "last": 43, "faces": "ahead" },
+  "land": { "take": "jump-land", "first": 0, "last": 48, "faces": 48 }
+}

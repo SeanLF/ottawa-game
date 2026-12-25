@@ -1,5 +1,6 @@
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import { joint } from "../../people/pose.ts";
+import type { Jumped } from "../../player/jumper.ts";
 import { eased, type Shot } from "./stance.ts";
 
 export type Name = "aim" | "steps" | "low" | "draw" | "shoot" | "reload" | "rest";
@@ -7,7 +8,7 @@ export type Name = "aim" | "steps" | "low" | "draw" | "shoot" | "reload" | "rest
 export interface Sheet { fps: number; wide: number; acts: Record<Name, [first: number, count: number]>; bones: string[]; above: number[]; rest: number[]; mount: number[]; eye: number[]; hands: number[][] }
 export type Act = readonly [first: number, count: number, fps: number, speed: number];
 /** Two acts of his walk and how far the second one has come in. */
-export interface Walk { a: Act; x: number; b: Act; y: number; k: number }
+export interface Walk { a: Act; x: number; b: Act; y: number; k: number; /** He jumps, falls or lands: then his legs are these. */ jump?: Jumped | null }
 /** All shares go from 0 to 1. `aside` and `tilt` lead from where his feet point to where he looks; `sways` is how much he breathes with the gun. */
 export interface Now { out: number; aim: number; load: number; stand: number; loads: number; shots: readonly Shot[]; t: number; aside: number; tilt: number; sways: number; /** How far his left hand has drawn back the pump, in metres. */ pump: number; walk: Walk }
 interface Pose { turns: Quaternion[]; hips: Vector3; left: Vector3; roll: Quaternion }
@@ -75,8 +76,8 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     for (const k of [mid, end]) at[k].copy(gaps[k]).applyQuaternion(all.turns[above[k]]).add(at[above[k]]);
   };
   const pose = ({ out, aim, load, stand, loads, shots, t, aside, tilt, sways, pump, walk }: Now): void => {
-    const raised = eased(aim), loading = eased(load), still = eased(stand), had = eased(out / REACHES), drawn = (out - REACHES) / (1 - REACHES), moving = walk.a[3] > 0 ? walk.a : walk.b, x = moving === walk.a ? walk.x : walk.y, beat = moving[3] > 0 ? x / moving[1] - lead(moving) : 0, breath = t * fps, stands = still * raised;
-    walked(all, walk);
+    const raised = eased(aim), loading = eased(load), still = eased(stand), had = eased(out / REACHES), drawn = (out - REACHES) / (1 - REACHES), moving = walk.a[3] > 0 ? walk.a : walk.b, x = moving === walk.a ? walk.x : walk.y, beat = moving[3] > 0 ? x / moving[1] - lead(moving) : 0, breath = t * fps, stands = still * raised * (1 - (walk.jump?.share ?? 0));
+    if (walk.jump) { const { turns, hips } = walk.jump; all.turns.forEach((to, k) => to.copy(turns[k])); all.hips.copy(hips); } else walked(all, walk);
     for (let k = 0; k < n; k += 1) if (isLeg[k] || k === pelvis) legs.turns[k].copy(all.turns[k]);
     legs.hips.copy(all.hips);
     if (had > 0) {

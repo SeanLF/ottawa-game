@@ -26,13 +26,10 @@ export const paced = (line: readonly Spot[], step: number, from = 0): { x: numbe
 };
 /** The lines and what pulls their cars. Only the electric ones have wires. */
 export const lines: readonly { name: string; by: "electric" | "horse"; line: Spot[] }[] = tram.lines.map(({ name, by, line }) => ({ name, by: by === "horse" ? by : "electric", line: bent(line as Spot[]) }));
-const roads = look.roads as { name: string; half: number; line: Spot[] }[];
-/** Metres from the edge of a street that carries no cars today but did carry carts, below 0 on it. */
-const strolled = (x: number, y: number): number => Math.min(Infinity, ...roads.flatMap(({ half, line }) => line.slice(1).map((b, k) => { const a = line[k], ex = b[0] - a[0], ey = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey))); return Math.hypot(a[0] + ex * t - x, a[1] + ey * t - y) - half; })));
 const LEAST = 3.5, MOST = 17, ASIDE = 0.55;
 /** Metres from the middle of the tracks to the first place beside the road, or null in a crossing. */
 const besides = (x: number, y: number, nx: number, ny: number, near: Kerbs): number | null => {
-  for (let d = LEAST; d < MOST; d += 0.5) if (Math.min(near(x + nx * d, y + ny * d)?.off ?? Infinity, strolled(x + nx * d, y + ny * d)) > ASIDE) return d;
+  for (let d = LEAST; d < MOST; d += 0.5) if ((near(x + nx * d, y + ny * d)?.off ?? Infinity) > ASIDE) return d;
   return null;
 };
 /** Two poles that face each other across the tracks, with the wire between them. */

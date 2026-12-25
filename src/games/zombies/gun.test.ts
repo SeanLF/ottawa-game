@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { boxed, broken, fire, HANDS, helped, loaded, pushed, reload, REST, settle, type Spring, sprung, stepped, struck } from "./gun.ts";
+import { boxed, broken, fire, HANDS, handsAt, helped, loaded, pushed, reload, REST, settle, type Spring, sprung, stepped, struck } from "./gun.ts";
 
 const make = { rounds: 3, every: 0.2, reloads: 1.5 }, way = (x: number, y: number, z: number): [number, number, number] => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
 test("a held trigger fires no faster than the gun can, and an empty gun loads itself", () => {
@@ -16,6 +16,16 @@ test("loading a full gun does nothing, and loading twice does not start again", 
   const once = reload(fire(loaded(make), make, 0).gun, make, 1);
   assert.equal(reload(once, make, 2).filled, once.filled);
   assert.equal(settle(once, make, 2.6).rounds, 3);
+});
+test("a gun that takes its rounds one by one fires before it is full, with what is in it", () => {
+  const six = { rounds: 6, every: 0.4, reloads: 0.7, one: true }, empty = { ...loaded(six), rounds: 0 }, now = reload(empty, six, 10);
+  assert.deepEqual([10, 10.69, 10.71, 12.2, 14.19, 14.21].map((t) => settle(now, six, t).rounds), [0, 0, 1, 3, 5, 6]);
+  const shut = fire(now, six, 12.2);
+  assert.deepEqual([shut.bang, shut.gun.rounds, shut.gun.filled], [false, 3, null]);
+  const shot = fire(shut.gun, six, 12.3);
+  assert.deepEqual([shot.bang, shot.gun.rounds], [true, 2]);
+  assert.equal(fire(now, six, 10.3).gun.filled, now.filled, "with nothing in it he has to go on");
+  for (let t = 10; t < 14.2; t += 0.01) { const at = handsAt(now, six, t); assert.ok(at > 0 && at < 0.93, `${at} at ${t}`); }
 });
 test("a shot meets the nearest body, tells head from trunk, and stops at a wall before it", () => {
   const near = { x: 10, y: 0, z: 0, face: Math.PI, size: 1 }, far = { ...near, x: 14 }, eye: [number, number, number] = [0, 0, 1.6];
