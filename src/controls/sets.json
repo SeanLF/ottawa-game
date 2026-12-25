@@ -122,6 +122,13 @@
       { "action": "seize", "is": "hold", "says": "Take a ride", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Left"] }
     ]
   },
+  "paintball": {
+    "controls": [
+      { "action": "fire", "is": "hold", "says": "Fire", "keyboard": [], "gamepad": ["Gamepad_RightTriggerAxis"] },
+      { "action": "aim", "is": "hold", "says": "Aim", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
+      { "action": "reload", "is": "press", "says": "Fill the hopper", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_FaceButton_Left"] }
+    ]
+  },
   "tennis": {
     "controls": [
       { "action": "strike", "is": "press", "says": "Hit the ball", "keyboard": ["Space"], "gamepad": ["Gamepad_FaceButton_Bottom"] },

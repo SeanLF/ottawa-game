@@ -33,8 +33,9 @@ export const aimer = (blocks: Map<string, Block>, land: Terrain, camera: THREE.P
     const n = new THREE.Vector3(around[0] - around[1], 1, around[3] - around[2]).normalize();
     return [n.x, n.y, n.z];
   };
-  const hit = (px: number, py: number): Hit | null => {
-    const v = new THREE.Vector3((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2, 0.5).unproject(camera).sub(camera.position).normalize(), at = (t: number): [number, number, number] => [camera.position.x + v.x * t, -(camera.position.z + v.z * t), camera.position.y + v.y * t];
+  /** What a straight line meets first, from any point; a flying thing starts its next piece right where the last one ended. */
+  const ray = (from: THREE.Vector3, v: THREE.Vector3, far: number, start = 0): Hit | null => {
+    const at = (t: number): [number, number, number] => [from.x + v.x * t, -(from.z + v.z * t), from.y + v.y * t];
     const meets = (t: number) => {
       const [x, y, z] = at(t), h = height(x, y);
       if (h === null) return "edge";
@@ -42,18 +43,19 @@ export const aimer = (blocks: Map<string, Block>, land: Terrain, camera: THREE.P
       if (z <= (d !== null && z > d - 1.5 ? d : h)) return "ground";
       return d === null && z - h < roof(x, y) ? "house" : null;
     };
-    let was = 0.4, t = 0.6, what = meets(t);
-    while (!what && t < FAR) { was = t; t += 0.25 + t * 0.012; what = meets(t); }
+    let was = start, t = Math.min(far, start + 0.2), what = meets(t);
+    while (!what && t < far) { was = t; t = Math.min(far, t + 0.25 + t * 0.012); what = meets(t); }
     if (!what || what === "edge") return null;
     for (let k = 0; k < 8; k += 1) { const m = (was + t) / 2; if (meets(m)) t = m; else was = m; }
     const [x, y, z] = at(was);
     if (what === "house") {
       const [ix, iy] = at(t + 0.3), h = height(ix, iy) ?? 0;
       if (roof(x, y) > 0 && z - h >= roof(x, y) - 0.4) return { x, y, z, kind: "roof", normal: lean(x, y), far: was };
-      const w = wall(camera.position, v, Math.max(0.2, was - 5), t + 6), n = w?.n ?? [-v.x, v.z], l = Math.hypot(...n) || 1, [wx, wy, wz] = at(w?.t ?? was);
+      const w = wall(from, v, start ? Math.max(0.2, was - 5) : was - 2.5, t + (start ? 6 : 2.5)), n = w?.n ?? [-v.x, v.z], l = Math.hypot(...n) || 1, [wx, wy, wz] = at(w?.t ?? was);
       return { x: wx, y: wy, z: wz, kind: "wall", normal: [n[0] / l, 0, -n[1] / l], far: w?.t ?? was };
     }
     return { x, y, z, kind: "ground", normal: upright(floor, x, y, z), far: was };
   };
-  return { hit, wall };
+  const hit = (px: number, py: number): Hit | null => ray(camera.position, new THREE.Vector3((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2, 0.5).unproject(camera).sub(camera.position).normalize(), FAR, 0.4);
+  return { hit, ray, wall };
 };
