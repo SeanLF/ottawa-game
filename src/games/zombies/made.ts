@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { plate, toned, turned } from "../../melee/shapes.ts";
+import { EDGE } from "../../melee/edge.ts";
 import type { GunId } from "./guns.ts";
 
 /** Guns that no pack had, made in code: metres, the grip at the middle, the muzzle along +z. `uv.x` says how much of a corner is metal, `uv.y` which moving part it belongs to: 1 slides back, 2 turns on its pin, 3 is the drum. */
@@ -56,6 +57,20 @@ const seeder = (): THREE.BufferGeometry => {
     ...[turned([[0, 0.078], [0.014, 0.08], [0.031, 0.098], [0.033, 0.104], [0.033, 0.14], [0.0345, 0.142], [0.0345, 0.146], [0.031, 0.146], [0.031, 0.139]], TIN, 22, 0.6), turned([[0.031, 0.139], [0.02, 0.143], [0, 0.1445]], SEED, 22)].map((g) => part(g.translate(0, -0.013, 0.085))),
   ]);
 };
-export const made: Partial<Record<GunId, () => THREE.BufferGeometry>> = { revolver, lever, sling, seeder };
+const POLY = 0x23272b, SLATE = 0x3a4046, UNLIT = 0x040506, line = (at: [number, number][], thick: number): THREE.BufferGeometry => plate(at, thick, UNLIT, { shine: EDGE, edge: 0.0004 });
+/** A plain pistol with a line of light along its slide and its rail. */
+const edge = (): THREE.BufferGeometry => all([
+  ...[plate([[0.024, 0.037], [0.017, 0], [0.005, -0.062], [-0.034, -0.058], [-0.029, -0.045], [-0.028, 0.018], [-0.038, 0.037]], 0.027, POLY, { edge: 0.005 }), plate([[-0.036, 0.034], [0.158, 0.034], [0.166, 0.042], [0.166, 0.051], [-0.032, 0.051]], 0.024, POLY, { edge: 0.002 }), bow([[0.076, 0.035], [0.073, 0.012], [0.05, 0.003], [0.024, 0.012]], 0.003, POLY), trigger(0.045, 0.034), tube(0.0064, 0.14, 0.175, 0.066, DULL, 0.0045), line([[0.092, 0.0395], [0.156, 0.0395], [0.158, 0.0413], [0.092, 0.0413]], 0.0252), line([[0.0195, 0.024], [0.0212, 0.024], [0.0075, -0.055], [0.0055, -0.055]], 0.0206)].map((g) => part(g)),
+  ...[plate([[-0.043, 0.0515], [0.166, 0.0515], [0.171, 0.058], [0.166, 0.0845], [-0.034, 0.0845], [-0.046, 0.07]], 0.0258, SLATE, { shine: 0.8, edge: 0.0025 }), ...[-0.034, -0.027, -0.02].map((z) => plate([[z, 0.056], [z + 0.003, 0.056], [z + 0.006, 0.08], [z + 0.003, 0.08]], 0.0262, DARK, { shine: 0.8, edge: 0.0004 })), line([[-0.008, 0.0645], [0.15, 0.0645], [0.152, 0.0665], [-0.008, 0.0665]], 0.027), plate([[0.152, 0.083], [0.161, 0.083], [0.159, 0.0918], [0.155, 0.0918]], 0.003, DARK, { shine: 1, edge: 0.0006 }), ...[-1, 1].map((s) => plate([[-0.032, 0.083], [-0.022, 0.083], [-0.024, 0.0918], [-0.03, 0.0918]], 0.0042, DARK, { shine: 1, edge: 0.0008 }).translate(s * 0.0052, 0, 0))].map((g) => part(g, 1)),
+]);
+/** The same for the submachine gun: stock, grip and magazine in one flat body, and an open frame to look through. */
+const pulse = (): THREE.BufferGeometry => all([
+  plate([[-0.3, 0.092], [-0.06, 0.1], [0.2, 0.1], [0.27, 0.088], [0.296, 0.064], [0.296, 0.044], [0.17, 0.031], [-0.12, 0.031], [-0.2, -0.012], [-0.3, -0.034]], 0.036, SLATE, { shine: 0.5, edge: 0.004 }), plate([[-0.307, 0.09], [-0.296, 0.092], [-0.296, -0.034], [-0.307, -0.032]], 0.037, POLY, { edge: 0.002 }),
+  plate([[0.022, 0.034], [0.014, 0], [0.002, -0.058], [-0.036, -0.054], [-0.029, 0], [-0.03, 0.034]], 0.028, POLY, { edge: 0.005 }), plate([[0.2, 0.036], [0.298, 0.05], [0.296, 0.014], [0.214, 0.006]], 0.034, POLY, { edge: 0.006 }), plate([[0.086, 0.034], [0.122, 0.034], [0.128, -0.03], [0.142, -0.098], [0.106, -0.104], [0.092, -0.034]], 0.022, DARK, { shine: 0.6, edge: 0.002 }),
+  bow([[0.082, 0.032], [0.078, 0.004], [0.05, -0.006], [0.018, 0.006]], 0.003, POLY), trigger(0.045, 0.032), tube(0.0105, 0.28, 0.365, 0.07, DULL, 0.006), ...[0.312, 0.326, 0.34].map((z) => tube(0.0124, z, z + 0.006, 0.07, DARK)),
+  plate([[-0.08, 0.098], [0.21, 0.098], [0.21, 0.106], [-0.08, 0.106]], 0.016, DARK, { shine: 0.8, edge: 0.001 }), ...[-1, 1].map((s) => plate([[0.02, 0.104], [0.056, 0.104], [0.05, 0.15], [0.026, 0.15]], 0.003, DARK, { shine: 0.8, edge: 0.0006 }).translate(s * 0.0185, 0, 0)), plate([[0.026, 0.148], [0.05, 0.148], [0.05, 0.152], [0.026, 0.152]], 0.04, DARK, { shine: 0.8, edge: 0.0006 }), toned(new THREE.SphereGeometry(0.0011, 8, 6).translate(0, 0.13, 0.038), UNLIT, EDGE),
+  line([[-0.284, 0.071], [0.196, 0.071], [0.198, 0.0734], [-0.284, 0.0734]], 0.0374), line([[0.204, 0.0705], [0.272, 0.0525], [0.273, 0.055], [0.205, 0.073]], 0.0374), line([[0.1035, 0.024], [0.1062, 0.024], [0.1125, -0.032], [0.124, -0.09], [0.1213, -0.0905], [0.1098, -0.0325]], 0.0232),
+].map((g) => part(g)));
+export const made: Partial<Record<GunId, () => THREE.BufferGeometry>> = { revolver, lever, sling, seeder, edge, pulse };
 /** Wood and steel of a made gun, told apart by `uv.x`. */
 export const metal = (): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0, side: THREE.DoubleSide });

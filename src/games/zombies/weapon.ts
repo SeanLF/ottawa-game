@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { uni } from "../../core";
 import type { Hold } from "../../player/hold";
 import { type GunId, guns, rolled, slid, sprung } from "./guns.ts";
+import { EDGED, SHINES } from "../../melee/edge.ts";
 import { made, metal as steel } from "./made.ts";
 import { recorded } from "./bearer";
 
@@ -18,8 +19,8 @@ uniform float uBack; uniform vec4 uSwing; varying float vSteel;
 vec3 swung(vec3 p, float turn, float roll) { float c = cos(turn), s = sin(turn), d = cos(roll), e = sin(roll); p = vec3(p.x, p.y * c + p.z * s, p.z * c - p.y * s); return vec3(p.x * d - p.y * e, p.x * e + p.y * d, p.z); }`)
     .replace("#include <beginnormal_vertex>", "float pins = step(1.5, uv.y) * step(uv.y, 2.5), rolls = step(2.5, uv.y); vec3 objectNormal = swung(normal, uSwing.x * pins, uSwing.y * rolls);")
     .replace("#include <begin_vertex>", "vec3 hub = vec3(0.0, uSwing.w * pins, uSwing.z * pins) + vec3(0.0, uSwing.w * rolls, 0.0), transformed = swung(position - hub, uSwing.x * pins, uSwing.y * rolls) + hub; transformed.z -= step(0.5, uv.y) * step(uv.y, 1.5) * uBack; vSteel = uv.x;");
-  s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vSteel;");
-  if (own) s.fragmentShader = s.fragmentShader.replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, 0.34, vSteel);").replace("#include <metalnessmap_fragment>", "float metalnessFactor = 0.7 * vSteel;");
+  s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying float vSteel;${own ? EDGED : ""}`);
+  if (own) s.fragmentShader = s.fragmentShader.replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, 0.34, min(vSteel, 1.0));").replace("#include <metalnessmap_fragment>", "float metalnessFactor = 0.7 * min(vSteel, 1.0);").replace("#include <emissivemap_fragment>", SHINES);
 } });
 export const weapon = async (scene: THREE.Scene, id: GunId) => {
   const row = guns[id], HIP = new THREE.Vector3(...row.hip), SIGHT = new THREE.Vector3(...row.sight), MUZZLE = new THREE.Vector3(...row.muzzle), PORT = new THREE.Vector3(...row.port), back = { value: 0 }, swing = { value: new THREE.Vector4(0, 0, row.turns?.pin[0] ?? 0, row.drum ?? row.turns?.pin[1] ?? 0) }, works = row.slides ?? row.turns ?? null, shape = made[id];

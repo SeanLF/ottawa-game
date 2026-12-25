@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BladeId } from "./blades.ts";
+import { EDGE, EDGED, SHINES } from "./edge.ts";
 
 export const toned = (g: THREE.BufferGeometry, tone: number, shine = 0): THREE.BufferGeometry => {
   const c = new THREE.Color(tone), n = g.getAttribute("position").count, bare = g.index ? g.toNonIndexed() : g, many = bare.getAttribute("position").count;
@@ -60,12 +61,20 @@ const spade = (): THREE.BufferGeometry => {
     ...[0.57, 0.67].map((y) => toned(new THREE.SphereGeometry(0.0055, 8, 5).translate(0.0195, y, 0), STEEL, 1)),
   ]);
 };
-export const shapes: Record<BladeId, () => THREE.BufferGeometry> = { bat, sword, axe, pike, spade };
-/** Wood and steel in one material: `uv.y` says how much of it is metal. */
+/** A straight dark blade whose edge is a line of light, with a second one along its side. */
+const glow = (): THREE.BufferGeometry => {
+  const DARK = 0x2a2f34, GRIP = 0x1d2023, UNLIT = 0x040506, line = (at: [number, number][], thick: number): THREE.BufferGeometry => plate(at, thick, UNLIT, { shine: EDGE, edge: 0.0005 }), wrap = Array.from({ length: 11 }, (_, k): [number, number] => [k % 2 ? 0.0146 : 0.0132, 0.034 + k * 0.0145]);
+  return mergeGeometries([
+    plate([[-0.018, 0.205], [0.012, 0.205], [0.012, 0.93], [-0.004, 0.984], [-0.018, 0.95]], 0.0056, DARK, { shine: 0.9, edge: 0.0016 }), line([[0.011, 0.212], [0.0175, 0.22], [0.0175, 0.93], [-0.002, 0.996], [-0.006, 0.985], [0.011, 0.93]], 0.0034), line([[-0.0065, 0.235], [-0.0035, 0.235], [-0.0035, 0.84], [-0.0065, 0.85]], 0.0062),
+    plate([[-0.034, 0.19], [0.034, 0.19], [0.042, 0.199], [0.034, 0.207], [-0.034, 0.207], [-0.04, 0.199]], 0.024, DARK, { shine: 0.9, edge: 0.003 }), turned([[0, 0.028], ...wrap, [0.0125, 0.192]], GRIP, 14), turned([[0.0128, 0.183], [0.0152, 0.184], [0.0152, 0.187], [0.0128, 0.188]], UNLIT, 18, EDGE), turned([[0, 0.004], [0.013, 0.006], [0.0165, 0.012], [0.0165, 0.024], [0.0125, 0.031]], DARK, 18, 0.9),
+  ]);
+};
+export const shapes: Record<BladeId, () => THREE.BufferGeometry> = { bat, sword, axe, pike, spade, glow };
+/** Wood and steel in one material: `uv.y` says how much of it is metal, and 2 that it shines. */
 export const stuff = (): THREE.MeshStandardMaterial => Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide }), {
   customProgramCacheKey: () => "blade",
   onBeforeCompile: (s: THREE.WebGLProgramParametersWithUniforms) => {
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying float vSteel;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvSteel = uv.y;");
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vSteel;").replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, 0.24, vSteel);").replace("#include <metalnessmap_fragment>", "float metalnessFactor = 0.75 * vSteel;");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying float vSteel;${EDGED}`).replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, 0.24, min(vSteel, 1.0));").replace("#include <metalnessmap_fragment>", "float metalnessFactor = 0.75 * min(vSteel, 1.0);").replace("#include <emissivemap_fragment>", SHINES);
   },
 });
