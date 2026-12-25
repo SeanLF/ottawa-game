@@ -44,9 +44,9 @@ test("the bubble has no holes: only the nearest ring with something missing may 
 });
 test("work from far away waits for the end of a quick turn, also across north, but not for ever and not for a slow curve", () => {
   const turn = (speed: number, ms: number, from = 0) => { const calm = rests(), out: boolean[] = []; calm(0, from); for (let t = 16; t <= ms; t += 16) out.push(calm(t, (from + speed * t / 1000) % (Math.PI * 2))); return { calm, out }; };
-  for (const from of [0, 6]) for (const speed of [1.57, -1.57, 6]) assert.ok(turn(speed, 2500, from).out.every((v) => !v));
+  for (const from of [0, 6]) for (const speed of [1.57, -1.57, 6]) assert.ok(turn(speed, 5000, from).out.every((v) => !v));
   assert.ok(turn(0.2, 4000).out.every(Boolean));
-  assert.equal(turn(1.57, 4000).out.at(-1), true);
+  assert.equal(turn(1.57, 7000).out.at(-1), true);
   const { calm } = turn(1.57, 1000), end = 1.57;
   assert.equal(calm(1100, end), false);
   assert.equal(calm(1300, end), true);
