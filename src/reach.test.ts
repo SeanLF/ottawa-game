@@ -16,6 +16,16 @@ test("a block is never fetched only to be dropped again, standing, running or on
   }
   assert.ok(kept > 500);
 });
+test("whoever has rested somewhere can turn round without a single block being fetched", () => {
+  const me = { x: 371, y: 696, vx: 0, vy: 0, look: 0 }, up = new Map<string, number>(), cells: [string, number, number][] = [];
+  for (let i = -9; i <= 9; i++) for (let j = -9; j <= 9; j++) { const x = (Math.floor(me.x / CELL) + i) * CELL + 64, y = (Math.floor(me.y / CELL) + j) * CELL + 64; cells.push([`${x},${y}`, x, y]); }
+  const next = (look: number, idle: boolean) => { const last = rim([...up.values()], 0, MOST, CELL); let best: [string, number] | null = null, least = Infinity; for (const [k, x, y] of cells) { const far = farFrom(x, y, me, null), v = up.has(k) || far > last ? Infinity : worth(x, y, { ...me, look }, null, REACH, FORGET, idle); if (v < least) [best, least] = [[k, far], v]; } return best; };
+  for (let b = next(0, false); b; b = next(0, false)) up.set(...b);
+  assert.ok(next(Math.PI, false));
+  for (let b = next(0, true); b; b = next(0, true)) up.set(...b);
+  assert.ok(up.size <= MOST);
+  for (let look = 0; look < 6.3; look += 0.2) assert.equal(next(look, false), null);
+});
 test("a walk round corners keeps to the lid, builds little again and leaves no hole nearby", () => {
   const up = new Map<string, [number, number]>(), far = ([i, j]: [number, number]) => Math.hypot(i * CELL + 64 - x, j * CELL + 64 - y);
   let x = 10, y = 8, built = 0, walked = 0, ahead = 0, steps = 0;

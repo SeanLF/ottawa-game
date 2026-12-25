@@ -146,11 +146,13 @@ const mow = (drifts: Drift[]) => {
     }
   }
 };
+/** Grass farther off than SOD has no size in the shader, so it is not sent: from the air that is all of it. */
 const spread = (bed: Bed, view: THREE.Frustum) => {
-  const sides = [view.planes[0], view.planes[1]];
+  const [{ normal: a, constant: ac }, { normal: b, constant: bc }] = view.planes, eye = uni.uMe.value;
   for (let k = 0; k < mown.count; k += 1) {
     const x = sward[k * ROW], y = sward[k * ROW + 1], z = sward[k * ROW + 2];
-    if (sides.every(({ normal: n, constant }) => n.x * x + n.y * z - n.z * y + constant > -0.5)) bed.add(sward, k, 1.7);
+    if ((x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2 > (SOD + 1) ** 2) continue;
+    if (a.x * x + a.y * z - a.z * y + ac > -0.5 && b.x * x + b.y * z - b.z * y + bc > -0.5) bed.add(sward, k, 1.7);
   }
 };
 const ball = new THREE.Sphere();
