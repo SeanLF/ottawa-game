@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { crowd, draws, HOMES, wheels } from "./busy.ts";
 import { about, type Date3, easter, falls, ordinary, schoolbus } from "./date.ts";
+import { seated } from "./seated.ts";
 import { table, type Use, USES } from "./shape.ts";
 import { doorsOf, lingers, useOf } from "./doors.ts";
 import { lit, margins } from "./shut.ts";
@@ -74,4 +75,10 @@ test("a few houses are well liked and most are not, always the same ones", () =>
 test("people linger before bars at night and before restaurants at noon, fewer in the cold", () => {
   const friday = about(on("2026-06-12"));
   assert.ok(lingers("night", friday, 22, 0) > 0.8 && lingers("night", friday, 10, 0) < 0.05 && lingers("food", friday, 12.4, 0) > 0.6 && lingers("night", friday, 22, 1) < 0.5);
+});
+test("people on a terrace face their table, and nobody changes the chair when more come", () => {
+  const tables = Array.from({ length: 200 }, (_, k) => ({ x: k * 7.3, y: k * 3.1, face: k * 0.7, seed: k * 31 })), few = seated(tables, 0.3), many = seated(tables, 0.8), at = (s: { x: number; y: number }): string => `${s.x.toFixed(2)} ${s.y.toFixed(2)}`, places = new Set(many.map(at));
+  assert.ok(few.length > 60 && many.length > few.length * 2 && few.every((s) => places.has(at(s))), `${few.length} then ${many.length}`);
+  for (const s of many) assert.ok(tables.some((t) => Math.hypot(s.x + Math.cos(s.face) * 0.6 - t.x, s.y + Math.sin(s.face) * 0.6 - t.y) < 1e-6));
+  assert.equal(seated(tables, 0).length, 0);
 });
