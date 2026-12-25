@@ -4,7 +4,7 @@ import type { Light } from "../light";
 import { install, uLook } from "./install";
 import { probes } from "./probes";
 
-const asked = new URLSearchParams(location.search), traced = !asked.has("flat"), hurry = asked.has("still") && !asked.has("paced"), FADE = 1000;
+const asked = new URLSearchParams(location.search), traced = asked.has("traced"), hurry = asked.has("still") && !asked.has("paced"), FADE = 1000;
 if (traced) install();
 
 export const look = (renderer: THREE.WebGLRenderer, city: THREE.Scene, blocks: Map<string, Block>, light: () => Light) => {
