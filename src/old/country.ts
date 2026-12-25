@@ -31,6 +31,8 @@ const atFarm = (x: number, y: number): boolean => { const f = fieldAt(x, y); ret
 /** Does a simple house of the far ring stand in the 1890s? Of today's only small ones can pass for it: in the town as many as there were lots with a house, beyond it those near a farm. */
 export const farStands = (x: number, y: number, area: number, top: number): boolean => area < SMALL.area && top < SMALL.top && (inTown(x, y) ? !isOpen(x, y) && dice(x, y, 0) < builtAt(x, y) * 0.8 : atFarm(x, y));
 
+/** A tree of a kind that src/green draws. */
+export const treeOf = (name: string, x: number, y: number, high: number): Tree => ({ x, y, high, wide: high * 0.66, kind: Math.max(0, KINDS.findIndex((k) => k === name)) });
 /** Did a tree of today stand there? */
 export const keeps = (x: number, y: number): boolean => {
   if (onRailway(x, y) || isBare(x, y)) return false;
