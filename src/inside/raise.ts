@@ -82,10 +82,10 @@ const wallsUp = (kit: Kit, h: Shape, r: Room): void => {
     const outline = cutFoot(topOf(r, side, wall), doors), holes = glass.map(outlineOf);
     const panel = r.walls === "plaster" ? r.panel : r.walls === "wood" && !r.panel && r.high > PANEL + 1 ? PANEL : 0;
     if (panel) {
-      const long = longOf(wall), over: "trim" | "stone" = r.walls === "plaster" ? "trim" : "stone", cut = doors.map((d) => ({ ...d, top: Math.min(d.top, panel - 0.1) })), higher = doors.filter((d) => d.top > panel).map((d): Point[] => [[d.at - d.half, panel + 0.01], [d.at + d.half, panel + 0.01], [d.at + d.half, d.top], [d.at - d.half, d.top]]);
-      kit.wood.face(wall, z, cutFoot([[0, 0], [long, 0], [long, panel], [0, panel]], cut), [], GREY(1));
-      kit[over].face(wall, z, [[0, panel], [long, panel], ...topOf(r, side, wall).slice(2)], [...holes, ...higher], GREY(1.02));
-      if (r.walls === "plaster") for (const w of beside(wall, doors.filter((d) => d.top > panel - 0.14).map((d): Point => [d.at - d.half, d.at + d.half]).sort((a, b) => a[0] - b[0]))) kit.wood.course([[w[2], w[3]], [w[0], w[1]]], [[0, z + panel - 0.14], [0.05, z + panel - 0.12], [0.07, z + panel - 0.02], [0.07, z + panel], [0, z + panel + 0.01]], GREY(0.85));
+      const long = longOf(wall), over: "trim" | "stone" = r.walls === "plaster" ? "trim" : "stone", tall = doors.filter((d) => d.top > panel), lower = doors.filter((d) => d.top <= panel).map((d) => ({ ...d, top: Math.min(d.top, panel - 0.02) })), pieces = beside([0, 0, long, 0], tall.map((d): Point => [d.at - d.half, d.at + d.half]).sort((a, b) => a[0] - b[0]));
+      for (const [a, , b] of pieces) kit.wood.face(wall, z, cutFoot([[a, 0], [b, 0], [b, panel], [a, panel]], lower.filter((d) => d.at > a && d.at < b)), [], GREY(1));
+      kit[over].face(wall, z, cutFoot([[0, panel], [long, panel], ...topOf(r, side, wall).slice(2)], tall.map((d) => ({ ...d, low: panel }))), holes, GREY(1.02));
+      if (r.walls === "plaster") for (const [a, , b] of pieces) kit.wood.course([b, a].map((s): Point => [wall[0] + (wall[2] - wall[0]) * s / long, wall[1] + (wall[3] - wall[1]) * s / long]), [[0, z + panel - 0.14], [0.05, z + panel - 0.12], [0.07, z + panel - 0.02], [0.07, z + panel], [0, z + panel + 0.01]], GREY(0.85));
     } else kit[r.walls === "plaster" ? "trim" : r.walls].face(wall, z, outline, holes, GREY(1));
     for (const w of glass) glaze(kit, wall, z, w);
     const back = (w: Segment): Point[] => [[w[2], w[3]], [w[0], w[1]]];

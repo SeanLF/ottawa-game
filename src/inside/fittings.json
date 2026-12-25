@@ -39,7 +39,7 @@
   "crown": { "size": [2.6, 2.6], "keeps": "none", "seats": [] },
   "loft": { "size": [13, 0.3], "keeps": "none", "seats": [] },
   "post": { "size": [0.3, 0.3], "keeps": "round", "seats": [] },
-  "jury": { "size": [5.2, 2.1], "keeps": "box", "seats": [] },
+  "jury": { "size": [5.2, 2.4], "keeps": "box", "seats": [] },
   "stove": { "size": [1.1, 1.1], "keeps": "round", "seats": [] },
   "gasolier": { "size": [1.5, 1.5], "keeps": "none", "seats": [] },
   "gaslight": { "size": [0.3, 0.4], "keeps": "none", "seats": [] },

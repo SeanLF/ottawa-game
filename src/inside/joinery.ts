@@ -8,17 +8,17 @@ const GREY = (v: number): Tint => [v, v, v], DARK: Tint = [0.022, 0.021, 0.022],
 const HIGH = 0.85, OVER = 0.65;
 
 /** How far the cloth of a gown stands out from its smooth form, as a share of it: nothing at the yoke, folds that deepen to the lap, never inwards, so that no clothes show through. */
-const FOLDS = 9, YOKE = 1.06, FULL = 0.62, PLEAT = 0.13;
-const fold = (turn: number, up: number): number => PLEAT * Math.max(0, Math.min(1, (YOKE - up) / (YOKE - FULL))) * (0.5 - 0.5 * Math.cos(FOLDS * turn + 0.7 * Math.sin(2 * turn)));
+const FOLDS = 9, YOKE = 1.08, FULL = 0.76, PLEAT = 0.12, /** How much of the light is lost at the bottom of a fold. */ DIM = 0.72, /** Where the arm lies against the chest, and half the width of that crease, in radians from the front. */ ARM = 0.87, CREASE = 0.3;
+const deepens = (up: number): number => Math.max(0, Math.min(1, (YOKE - up) / (YOKE - FULL))), crest = (turn: number): number => { const a = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))); return Math.min(1, Math.abs(a - ARM) / CREASE) * (0.72 - 0.28 * Math.cos(FOLDS * turn)); }, fold = (turn: number, up: number): number => PLEAT * deepens(up) * crest(turn);
 /** A gown over somebody who sits: rings from the lap up to the neck, wider from side to side than from front to back. */
-const gown = ({ kit, spot, z, put }: Tools, cloth: Tint, sash: boolean, fur: boolean): void => {
-  const rings = [[0.4, 0.38, 0.3, 0.06], [0.58, 0.38, 0.26, 0.04], [0.76, 0.37, 0.215, 0.01], [0.92, 0.36, 0.195, 0], [1.02, 0.335, 0.185, -0.01], [1.09, 0.265, 0.155, -0.01], [1.13, 0.15, 0.115, 0], [1.155, 0.095, 0.09, 0.01]], n = FOLDS * 4, side = (up: number, grow = 1) => { let k = 1; while (k < rings.length - 1 && rings[k][0] < up) k += 1; const [a, b] = [rings[k - 1], rings[k]], s = Math.max(0, Math.min(1, (up - a[0]) / (b[0] - a[0]))), mix = (q: number): number => a[q] + (b[q] - a[q]) * s; return (turn: number): Spot => { const wide = grow * (1 + fold(turn, up)), [x, y] = spot(Math.sin(turn) * mix(1) * wide, mix(3) + Math.cos(turn) * mix(2) * wide); return [x, y, z + up]; }; };
-  kit.paint.sheet(rings.map(([up]) => Array.from({ length: n }, (_, k) => side(up)(2 * Math.PI * k / n))), cloth, undefined, true);
+const gown = ({ kit, spot, t, z: foot, put }: Tools, cloth: Tint, sash: boolean, fur: boolean): void => {
+  const z = foot + (t.size[1] ?? 0), rings = [[0.4, 0.38, 0.3, 0.06], [0.58, 0.38, 0.26, 0.04], [0.76, 0.37, 0.215, 0.01], [0.92, 0.36, 0.195, 0], [1.02, 0.335, 0.185, -0.01], [1.09, 0.265, 0.155, -0.01], [1.13, 0.15, 0.115, 0], [1.155, 0.095, 0.09, 0.01]], n = FOLDS * 4, side = (up: number, over = 0) => { let k = 1; while (k < rings.length - 1 && rings[k][0] < up) k += 1; const [a, b] = [rings[k - 1], rings[k]], s = Math.max(0, Math.min(1, (up - a[0]) / (b[0] - a[0]))), mix = (q: number): number => a[q] + (b[q] - a[q]) * s; return (turn: number): Spot => { const wide = over ? 1 + over + PLEAT * deepens(up) : 1 + fold(turn, up), [x, y] = spot(Math.sin(turn) * mix(1) * wide, mix(3) + Math.cos(turn) * mix(2) * wide); return [x, y, z + up]; }; };
+  kit.paint.sheet(rings.map(([up]) => Array.from({ length: n }, (_, k) => side(up)(2 * Math.PI * k / n))), (j, k) => { const lit = 1 - DIM * deepens(rings[j][0]) * (1 - crest(2 * Math.PI * k / n)); return cloth.map((v) => v * lit) as Tint; }, undefined, true);
   const lap = [[0.16, 0.6], [0.36, 0.61], [0.52, 0.57], [0.6, 0.44], [0.6, 0.16]];
   kit.paint.sheet(lap.map(([ahead, up]) => [[-0.33, 0.14], [-0.26, 0], [-0.13, 0], [-0.05, 0.05], [0.05, 0.05], [0.13, 0], [0.26, 0], [0.33, 0.14]].map(([left, sag]): Spot => { const [x, y] = spot(left, ahead); return [x, y, z + up - (up > 0.2 ? sag : 0)]; })), cloth);
-  const band = (from: [number, number], to: [number, number], wide: number, tint: Tint): void => { kit.paint.sheet(Array.from({ length: 9 }, (_, k) => { const s = k / 8, turn = from[0] + (to[0] - from[0]) * s, up = from[1] + (to[1] - from[1]) * s; return [-1, 1].map((e) => side(Math.max(0.41, Math.min(1.15, up)), 1.06)(turn + e * wide)); }), tint); };
+  const band = (from: [number, number], to: [number, number], wide: number, tint: Tint): void => { kit.paint.sheet(Array.from({ length: 9 }, (_, k) => { const s = k / 8, turn = from[0] + (to[0] - from[0]) * s, up = from[1] + (to[1] - from[1]) * s; return [-1, 1].map((e) => side(Math.max(0.41, Math.min(1.15, up)), 0.05)(turn + e * wide)); }), tint); };
   if (sash) band([0.75, 1.01], [-0.75, 0.5], 0.17, SASH);
-  if (fur) for (const e of [-1, 1]) band([e * 0.2, 1.13], [e * 0.24, 0.42], 0.15, FUR);
+  if (fur) for (const e of [-1, 1]) band([e * 0.2, 1.13], [e * 0.2, 0.42], 0.13, FUR);
   for (const e of [-1, 1]) put("paint", [0.175, 0.195], [e * 0.024 - 0.02, e * 0.024 + 0.02], [0.93, 1.1], [0.9, 0.9, 0.88]);
 };
 const stall = ({ put, half }: Tools): void => {
@@ -29,6 +29,8 @@ const stall = ({ put, half }: Tools): void => {
 };
 /** How high the two rows of a gallery lie over its floor. */
 export const LOFT = [0.25, 0.7] as const;
+/** Where the two benches of a jury stand, before the middle of its box and behind it. */
+const JURY = [0.12, -0.83] as const;
 const RED: Tint = [1, 1, 1], UP = 0.45, TOP = 1.16;
 /** An outline with its two upper corners cut off. */
 const cut = (half: number, low: number, high: number, off: number, mid: number): Point[] => [[mid - half, low], [mid + half, low], [mid + half, high - off], [mid + half - off, high], [mid - half + off, high], [mid - half, high - off]];
@@ -171,20 +173,20 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
     put("wood", [-0.16, 0.08], [-half, half], [up + 0.8, up + 0.87], GREY(0.75));
     for (const a of [up - 0.1, up + 0.71]) put("wood", [0, 0.05], [-half, half], [a, a + 0.09], GREY(0.75));
     for (let k = 0; k < n; k += 1) put("wood", [0, 0.03], [-half + each * (k + 0.1), -half + each * (k + 0.9)], [up + 0.1, up + 0.62], GREY(1.15));
-    put("wood", [-deep, -0.6], [-half, half], [up, up + near], GREY(0.75));
-    put("wood", [-deep, -1.55], [-half, half], [up + near, up + far], GREY(0.75));
-    for (const [a, rise] of [[-1, near], [-2.05, far]]) { put("wood", [a - 0.2, a + 0.22], [-half + 0.5, half - 0.5], [up + rise + 0.41, up + rise + 0.46], GREY(1.05)); put("wood", [a - 0.28, a - 0.22], [-half + 0.5, half - 0.5], [up + rise, up + rise + 0.92], GREY(0.9)); }
+    put("wood", [-deep, -0.4], [-half, half], [up, up + near], GREY(0.75));
+    put("wood", [-deep, -1.8], [-half, half], [up + near, up + far], GREY(0.75));
+    for (const [a, rise] of [[-1.2, near], [-2.3, far]]) { put("wood", [a - 0.2, a + 0.22], [-half + 0.5, half - 0.5], [up + rise + 0.41, up + rise + 0.46], GREY(1.05)); put("wood", [a - 0.28, a - 0.22], [-half + 0.5, half - 0.5], [up + rise, up + rise + 0.92], GREY(0.9)); }
   },
   /** A thin turned post. */
   post: ({ kit, t, z }) => { const high = t.size[1] ?? 3, r = t.wide / 2; kit.wood.turned(t.at, z, [[r * 1.3, 0], [r * 1.3, 0.35], [r * 0.8, 0.42], [r, 0.55], [r * 0.75, high - 0.5], [r * 1.1, high - 0.4], [r * 0.8, high - 0.32], [r * 1.35, high]], GREY(0.85), 14); },
   /** The box of the jury: two rows of benches behind a panelled front, the second one higher. */
   jury: ({ put, half, t }) => {
-    const a = t.deep / 2, n = Math.round(t.wide / 0.9), each = t.wide / n;
+    const a = t.deep / 2, [near, far] = JURY, n = Math.round(t.wide / 0.9), each = t.wide / n;
     put("wood", [a - 0.06, a], [-half, half], [0, 1.02]);
     put("wood", [a - 0.12, a + 0.06], [-half - 0.05, half + 0.05], [1.02, 1.08], GREY(0.78));
     for (let k = 0; k < n; k += 1) put("wood", [a, a + 0.03], [-half + each * (k + 0.1), -half + each * (k + 0.9)], [0.16, 0.9], GREY(1.12));
     for (const s of [-1, 1]) put("wood", [-a, a], [s * half - 0.035, s * half + 0.035], [0, 1.08], GREY(0.9));
-    for (const [mid, up] of [[0.35, 0.2], [-0.6, 0.5]]) { put("wood", [mid - 0.42, mid + 0.55], [-half, half], [0, up], GREY(0.7)); put("wood", [mid - 0.22, mid + 0.22], [-half + 0.05, half - 0.05], [up + 0.41, up + 0.46], GREY(1.05)); put("wood", [mid - 0.3, mid - 0.24], [-half + 0.05, half - 0.05], [up, up + 0.92], GREY(0.92)); }
+    for (const [mid, up] of [[near, 0.2], [far, 0.5]]) { put("wood", [mid - 0.42, mid + 0.55], [-half, half], [0, up], GREY(0.7)); put("wood", [mid - 0.22, mid + 0.22], [-half + 0.05, half - 0.05], [up + 0.41, up + 0.46], GREY(1.05)); put("wood", [mid - 0.3, mid - 0.24], [-half + 0.05, half - 0.05], [up, up + 0.92], GREY(0.92)); }
   },
   /** An iron stove with its pipe up to the ceiling, on a plate of zinc. */
   stove: ({ kit, t, z, put }) => {
