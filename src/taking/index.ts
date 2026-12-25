@@ -318,7 +318,7 @@ export const taking = (site: Site) => {
       if (out) { stock(); posts.step(did); if (past()) clops(site.rolling(), beat); }
       if (pose.ride === "carriage" && !past()) { wagon = null; taken.now = null; worn.now = 0; world.set({ ride: "walk" }); }
       if (wagon) { wagon.v = Math.abs(pose.ahead); hoofs[0] = wagon; clops(hoofs, beat); }
-      if (minded()) law.step(dt, { here: here !== null, speed: pose.speed, riding: pose.ride !== null, inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined), robbed: [...robbed.keys()] }); else law.drop(dt);
+      if (minded()) law.step(dt, { here: here !== null, speed: pose.speed, riding: pose.ride !== null, carried: offered.carried || !!pose.sits, inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined), robbed: [...robbed.keys()] }); else law.drop(dt);
       const { game } = world.get(), ready = out && input.layers.every((l) => ROOMS.has(l));
       gun?.rest(game !== "none");
       if (game === "none") { gun?.step(dt, ready && here !== null && (pose.ride === null || rows[pose.ride as Vehicle].arms === true) && !law.held()); shows(); } else told = "";

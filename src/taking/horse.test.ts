@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GAITS } from "./chase.ts";
+import { GAITS } from "../rides/gaits.ts";
 
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318", up = await fetch(`${CITY}/frame`).then((r) => r.ok, () => false), skip = up ? false : "the data server is away";
 const ask = async (file: string) => (await fetch(`${CITY}/models/folk/${file}`)).json();
