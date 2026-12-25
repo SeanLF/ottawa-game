@@ -1,5 +1,5 @@
 export type Grows = readonly (readonly [at: number, total: number])[];
-const SLOW = 0.5, FAST = 1.2, EAGER = 1.2, LAGS = 0.75;
+const SLOW = 0.4, FAST = 1.2, EAGER = 2, LAGS = 0.75;
 /** How many should have turned in all, `t` seconds after the start. */
 export const wanted = (grows: Grows, t: number): number => {
   const k = grows.findIndex(([at]) => at > t);
