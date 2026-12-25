@@ -65,7 +65,7 @@ export const start: Module["start"] = async (stage, row) => {
     if (m.soul.state !== "zombie") {
       wrong = uni.uT.value;
       m.shot = true;
-      sounds.cry(heard(b), !isDog(b) && crowd.nameOf(b).startsWith("Female"));
+      if (isDog(b)) sounds.bark(heard(b)); else sounds.cry(heard(b), crowd.nameOf(b).startsWith("Female"));
       crowd.people.filter((p) => p !== b && isWell(p) && !crowd.child(p)).map(heard).filter(({ far }) => far < rules.panics).sort((a, c) => a.far - c.far).slice(0, SCREAMS).forEach((way, k) => sounds.scream(way, 0.35 + k * 0.4));
       return;
     }
