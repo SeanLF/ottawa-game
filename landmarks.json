@@ -1113,7 +1113,14 @@
      "top": "mansard",
      "rise": 7
     }
-   ]
+   ],
+   "dress": {
+    "paint": [
+     "#ab8c5c"
+    ],
+    "trim": "#c4a97c"
+   },
+   "seen": "photo: tan sandstone, dark mansard"
   },
   {
    "name": "St Patrick’s Basilica",
@@ -1137,10 +1144,11 @@
      ],
      "size": 9,
      "eaves": 31,
-     "top": "spire",
+     "top": "tin-spire",
      "rise": 28
     }
-   ]
+   ],
+   "seen": "photo: a dark lantern under the spire"
   },
   {
    "name": "Commissariat, Bytown Museum",
@@ -1413,7 +1421,14 @@
    "eaves": 9,
    "roof": "mansard",
    "front": 330,
-   "line": "Wilfrid Laurier lived here, then Mackenzie King, both prime ministers."
+   "line": "Wilfrid Laurier lived here, then Mackenzie King, both prime ministers.",
+   "dress": {
+    "paint": [
+     "#b8975c"
+    ],
+    "trim": "#d8cdb0"
+   },
+   "seen": "photo: yellow brick, dark mansard"
   },
   {
    "name": "Earnscliffe",
@@ -1427,7 +1442,14 @@
    "roof": "hip",
    "front": 150,
    "line": "Once the home of John A. Macdonald, on the cliff over the river.",
-   "gables": true
+   "gables": true,
+   "dress": {
+    "paint": [
+     "#b3b2aa"
+    ],
+    "trim": "#e4e2da"
+   },
+   "seen": "photo: pale grey stone, white trim, dark roof"
   },
   {
    "name": "National Library",
@@ -1441,7 +1463,14 @@
    "eaves": 33,
    "roof": "flat",
    "front": 330,
-   "line": "Opened on 20 June 1967. It holds the nation’s books and archives."
+   "line": "Opened on 20 June 1967. It holds the nation’s books and archives.",
+   "dress": {
+    "paint": [
+     "#d2d0c8"
+    ],
+    "trim": "#dddbd4"
+   },
+   "seen": "photo: very pale stone"
   },
   {
    "name": "Ādisōke",
@@ -1720,7 +1749,17 @@
      "rise": 4,
      "sides": 8
     }
-   ]
+   ],
+   "dress": {
+    "paint": [
+     "#9d6550"
+    ],
+    "trim": "#b58a72",
+    "tiles": [
+     "#6f9c86"
+    ]
+   },
+   "seen": "photo: red sandstone, a green copper dome"
   },
   {
    "name": "Cartier Square Drill Hall",
@@ -1756,7 +1795,11 @@
      "top": "mansard",
      "rise": 5
     }
-   ]
+   ],
+   "dress": {
+    "trim": "#c9ad83"
+   },
+   "seen": "photo: red brick, tan stone round the windows"
   },
   {
    "name": "Central Chambers",
@@ -1810,7 +1853,13 @@
      "top": "chateau",
      "rise": 9
     }
-   ]
+   ],
+   "dress": {
+    "paint": [
+     "#b9a983"
+    ]
+   },
+   "seen": "photo: tan stone, a steep copper roof"
   },
   {
    "name": "Wellington Building",
@@ -1850,7 +1899,14 @@
    "eaves": 22,
    "roof": "low",
    "front": 330,
-   "line": "The granite block came first. Glass grew around it in the seventies."
+   "line": "The granite block came first. Glass grew around it in the seventies.",
+   "dress": {
+    "paint": [
+     "#a3a5a3"
+    ],
+    "trim": "#b6b8b5"
+   },
+   "seen": "photo: grey granite between glass towers"
   },
   {
    "name": "Bank of Canada, glass towers",
@@ -1931,8 +1987,22 @@
    "floors": 2,
    "eaves": 13,
    "roof": "nave",
-   "front": 240,
-   "line": "Anglican cathedral on the bluff at the end of Sparks Street."
+   "front": 330,
+   "line": "Anglican cathedral on the bluff at the end of Sparks Street.",
+   "towers": [
+    {
+     "place": [
+      -893.9,
+      -290.8
+     ],
+     "size": 6.5,
+     "eaves": 21,
+     "rise": 18,
+     "top": "spire",
+     "roof": "copper"
+    }
+   ],
+   "seen": "photo: tower with a green spire at the north end, chancel towards Queen Street"
   },
   {
    "name": "St Andrew’s Church",
@@ -1958,7 +2028,13 @@
      "top": "spire",
      "rise": 22
     }
-   ]
+   ],
+   "dress": {
+    "paint": [
+     "#a69a85"
+    ]
+   },
+   "seen": "photo: tan grey stone, a dark spire"
   },
   {
    "name": "St Alban’s Church",
@@ -1983,20 +2059,10 @@
    "floors": 2,
    "eaves": 12,
    "roof": "low",
-   "front": 150,
+   "front": 330,
    "line": "French parish on the edge of the University of Ottawa.",
-   "towers": [
-    {
-     "at": [
-      0.35,
-      0.68
-     ],
-     "size": 4,
-     "eaves": 20,
-     "top": "pyramid",
-     "rise": 9
-    }
-   ]
+   "towers": [],
+   "seen": "scan: nothing higher than 13 m on the outline, so the tower of the table is left out; the front turned to Laurier Avenue"
   },
   {
    "name": "St Joseph’s Church",
@@ -2106,9 +2172,16 @@
      "size": 6.5,
      "eaves": 19,
      "top": "spire",
-     "rise": 18
+     "rise": 18,
+     "roof": "copper"
     }
-   ]
+   ],
+   "dress": {
+    "paint": [
+     "#a9a89f"
+    ]
+   },
+   "seen": "photo: grey stone, a green copper spire"
   },
   {
    "name": "Dominion-Chalmers",
@@ -2136,26 +2209,41 @@
    ],
    "towers": [
     {
-     "at": [
-      -0.8,
-      0.82
+     "place": [
+      119.5,
+      -416.8
      ],
-     "size": 8,
-     "eaves": 23,
-     "top": "pyramid",
-     "rise": 6
+     "size": 7.5,
+     "eaves": 20.5,
+     "rise": 3.3,
+     "top": "dome",
+     "roof": "copper"
     },
     {
      "at": [
       0.72,
       0.82
      ],
-     "size": 8,
-     "eaves": 20,
-     "top": "pyramid",
-     "rise": 5
+     "size": 5.5,
+     "eaves": 9.6,
+     "rise": 1.8,
+     "top": "hip",
+     "sides": 8,
+     "roof": "copper"
     }
-   ]
+   ],
+   "dress": {
+    "made": 0,
+    "paint": [
+     "#b59a76"
+    ],
+    "trim": "#c9b493",
+    "roof": "copper",
+    "tiles": [
+     "#6f9482"
+    ]
+   },
+   "seen": "photo: tan sandstone, a tall square tower and a low eight-sided one"
   },
   {
    "name": "Saint Brigid’s",
@@ -2178,8 +2266,9 @@
      ],
      "size": 7.5,
      "eaves": 27,
-     "top": "pyramid",
-     "rise": 14
+     "top": "tin-spire",
+     "rise": 14,
+     "roof": "tin"
     },
     {
      "at": [
@@ -2188,10 +2277,19 @@
      ],
      "size": 6.5,
      "eaves": 21,
-     "top": "pyramid",
-     "rise": 10
+     "top": "tin-spire",
+     "rise": 10,
+     "roof": "tin"
     }
-   ]
+   ],
+   "dress": {
+    "made": 0,
+    "paint": [
+     "#9b9b98"
+    ],
+    "trim": "#aeaeaa"
+   },
+   "seen": "photo: grey limestone, silver lanterns and spires on both towers"
   },
   {
    "name": "MacKay Church",
@@ -2208,16 +2306,23 @@
    "line": "Named for Thomas McKay, who founded New Edinburgh.",
    "towers": [
     {
-     "at": [
-      0.72,
-      0.5
+     "place": [
+      1101.7,
+      2207.8
      ],
-     "size": 7,
-     "eaves": 19,
-     "top": "crenel",
-     "rise": 1.6
+     "size": 6.5,
+     "eaves": 10.8,
+     "rise": 7.3,
+     "top": "pyramid"
     }
-   ]
+   ],
+   "dress": {
+    "made": 0,
+    "paint": [
+     "#8f908c"
+    ]
+   },
+   "seen": "photo: grey stone, a pointed roof on the tower"
   },
   {
    "name": "St Bartholomew’s Church",
@@ -2257,7 +2362,17 @@
      "top": "pyramid",
      "rise": 6
     }
-   ]
+   ],
+   "dress": {
+    "paint": [
+     "#7c3b31"
+    ],
+    "roof": "copper",
+    "tiles": [
+     "#8bb39c"
+    ]
+   },
+   "seen": "photo: dark red brick, a copper roof"
   },
   {
    "name": "Blessed Sacrament Church",
@@ -2622,7 +2737,15 @@
      "top": "crenel",
      "rise": 1.6
     }
-   ]
+   ],
+   "dress": {
+    "made": 0,
+    "paint": [
+     "#8f8775"
+    ],
+    "trim": "#b0a68f"
+   },
+   "seen": "photo: grey brown rough stone"
   },
   {
    "name": "Booth House",
@@ -2650,7 +2773,14 @@
      "rise": 6,
      "sides": 12
     }
-   ]
+   ],
+   "dress": {
+    "paint": [
+     "#8b332c"
+    ],
+    "roof": "slate"
+   },
+   "seen": "photo: deep red brick, pale stone, copper"
   },
   {
    "name": "Billings Estate",
@@ -2717,7 +2847,14 @@
      "eaves": 27,
      "roof": "flat"
     }
-   ]
+   ],
+   "dress": {
+    "look": "rows",
+    "paint": [
+     "#c3b8a2"
+    ]
+   },
+   "seen": "photo: pale concrete, many small square windows"
   },
   {
    "name": "Maplelawn",
@@ -2796,7 +2933,16 @@
    "roof": "flat",
    "front": 330,
    "line": "Opened as the Nelson in 1947 and still shows films.",
-   "shape": "marquee"
+   "shape": "marquee",
+   "dress": {
+    "look": "rows",
+    "made": 1,
+    "paint": [
+     "#9a7647"
+    ],
+    "trim": "#cbb68c"
+   },
+   "seen": "photo: tan brick"
   },
   {
    "name": "Embassy of France",
@@ -2886,7 +3032,17 @@
      "rise": 6,
      "sides": 16
     }
-   ]
+   ],
+   "dress": {
+    "paint": [
+     "#ab9068"
+    ],
+    "trim": "#c2ab84",
+    "tiles": [
+     "#8f4532"
+    ]
+   },
+   "seen": "photo: tan sandstone, red tiles"
   },
   {
    "name": "Embassy of the United States",
@@ -2900,7 +3056,17 @@
    "eaves": 18,
    "roof": "flat",
    "front": 60,
-   "line": "Opened in 1999 between Sussex Drive and Major’s Hill Park."
+   "line": "Opened in 1999 between Sussex Drive and Major’s Hill Park.",
+   "dress": {
+    "look": "rows",
+    "made": 3,
+    "paint": [
+     "#cdc2b0"
+    ],
+    "trim": "#b9ad9b",
+    "roof": "metal"
+   },
+   "seen": "photo: pale stone with small square windows, a glass lantern"
   },
   {
    "name": "Horticulture Building",
@@ -2948,7 +3114,13 @@
    "eaves": 8,
    "roof": "flat",
    "front": 60,
-   "line": "A public bath of 1924, and still a swimming pool."
+   "line": "A public bath of 1924, and still a swimming pool.",
+   "dress": {
+    "tiles": [
+     "#8f3b34"
+    ]
+   },
+   "seen": "photo: red brick, red roof"
   },
   {
    "name": "Plant Bath",
@@ -3123,7 +3295,14 @@
      "height": 9,
      "pediment": true
     }
-   ]
+   ],
+   "dress": {
+    "paint": [
+     "#94724c"
+    ],
+    "trim": "#d9d5c8"
+   },
+   "seen": "photo: tan brown brick, a wide green dome, a white portico"
   },
   {
    "name": "École Guigues",
