@@ -14,6 +14,7 @@ import { terminal } from "./terminal.mjs";
 import { mill, sulphite, SULPHITE_SMOKE, SULPHITE_WALLS, VAPOUR } from "./mill.mjs";
 import { THROUGH, wing } from "./wing.mjs";
 import { word } from "./word.mjs";
+import { FOOT as HILL, TOWER_WALLS, victoria } from "./centre.mjs";
 import { cauldron } from "./cauldron.mjs";
 import { COUNTY, court, gaol, LEVEL, PORCH, RAMPART, STEPS } from "./county.mjs";
 import { holocaust, WALLS as STAR } from "./holocaust.mjs";
@@ -210,6 +211,7 @@ const THINGS = [
   { name: "National Gallery of Canada, curatorial wing", file: "gallery-wing", x: -232, y: 1056, z: 0, r: 50, own: [68588666, 264164470], through: THROUGH, draw: wing },
   { name: "Kruger Products, once the paper mill of E. B. Eddy", file: "hull-mill", x: -975, y: 749, z: 0, r: 100, own: [68588683], vapour: VAPOUR, draw: mill },
   { name: "E. B. Eddy works, sulphite department", file: "hull-sulphite", x: -873, y: 841, z: 0, r: 26, own: [], walls: SULPHITE_WALLS, only: ["solarpunk"], vapour: SULPHITE_SMOKE, draw: sulphite },
+  { name: "Victoria Tower", by: "Thomas Fuller and Chilion Jones", file: "victoria-tower", x: -228.2, y: 464.6, z: HILL, r: 8, walls: TOWER_WALLS, only: ["old"], draw: victoria },
   ...SHELTERS,
   ...STATIONS,
 ];
