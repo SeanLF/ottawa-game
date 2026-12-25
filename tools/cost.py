@@ -2,6 +2,7 @@ import fcntl,json,os,sys
 ONLY=[n for n in os.environ.get("ONLY","").split(",") if n]
 bank="/Users/sean/Developer/ottawa-3000/.work/splat/bank/"; L=[open(bank+n,"w") for n in("browser.lock","browser-2.lock","browser-3.lock")]
 for f in L: fcntl.flock(f,fcntl.LOCK_EX)
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import served; served.start()
 from playwright.sync_api import sync_playwright
 JS="""async (ONLY) => {
   const { renderer: r, scene, camera, stuff } = lab, gl = r.getContext(), px = new Uint8Array(4), all = [...stuff.beds.values()], lids = [scene.getObjectByName("covers")].filter((m) => m?.visible), mid = (a) => a.sort((x, y) => x - y)[Math.floor(a.length / 2)];
