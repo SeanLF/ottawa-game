@@ -7,7 +7,7 @@ from skate import posed
 NAME, IDLE = "me-snowmobile", 24
 def sat(body, hips, pitch, turn, hang, bob=0.0):
     """Astride the seat, boots on the boards, hands on the bar; `turn` is how far the bar is over, `hang` how far he leans out to the inside."""
-    feet = {s: (27, 27, 22, 8, -6) for s in "lr"}; hands = {"l": (35 , 47 - 9 * turn, 100 + bob), "r": (35, 47 + 9 * turn, 100 + bob)}
+    feet = {s: (27, 27, 22, 8, -6) for s in "lr"}; hands = {"l": (34, 35 - 9 * turn, 105 + bob), "r": (34, 35 + 9 * turn, 105 + bob)}
     return posed(body, hips, pitch, 13 * hang, -7 * hang, feet, hands, (-13 * hang, -14))
 def main():
     names, parents, kept, rest, start = skeleton(); order = [names.index(k) for k in kept]; body = lambda: Body(names, parents, rest, start)
