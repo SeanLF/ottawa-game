@@ -13,6 +13,8 @@
     "Anglesea Square": [[1070, 1440], [1185, 1505], [1250, 1390], [1140, 1325]],
     "Lake Flora": [[-1645, 1305], [-1445, 1305], [-1380, 1185], [-1450, 1105], [-1600, 1155]],
     "sawmills and lumber at the Chaudiere": [[-1835, -460], [-1930, 65], [-2060, 455], [-1795, 495], [-1360, 550], [-1250, 360], [-1465, 135], [-990, 175], [-1060, 35], [-1365, -240], [-1430, -225]],
+    "lumber on the LeBreton shore": [[-1845, -600], [-1810, -430], [-1650, -310], [-1570, -235], [-1420, -235], [-1330, -300], [-1400, -430], [-1560, -500], [-1720, -580]],
+    "lumber on the Hull shore": [[-1015, 590], [-885, 565], [-800, 645], [-745, 760], [-705, 880], [-750, 980], [-900, 1025], [-1000, 975], [-1025, 800]],
     "railway yards at the Flats": [[-1820, -1245], [-1585, -895], [-1835, -460], [-1725, -400], [-1405, -945], [-1750, -1205]]
   },
   "shops": { "why": "Closed rows of shops stood round the market and on these streets only, as the panorama of the Toronto Lithographing Company of 1895 shows (Library of Congress).", "at": [120, 380], "reach": 700, "streets": ["Sparks Street", "Rideau Street", "Wellington Street", "Bank Street", "Sussex Drive", "York Street", "George Street", "William Street", "ByWard Market Square", "Clarence Street", "Dalhousie Street"] },

@@ -10,6 +10,7 @@ import { champlain, innini } from "./maccarthy.mjs";
 import { line, majestic, nest, planet, reclaim } from "./outside.mjs";
 import { pidaban } from "./pidaban.mjs";
 import { SHELTERS } from "./shelters.mjs";
+import { SAWMILLS } from "./sawmill.mjs";
 import { victoria } from "./centre.mjs";
 import { mill, sulphite } from "./mill.mjs";
 import { wings } from "./wings.mjs";
@@ -35,7 +36,7 @@ const THINGS = { court: (f: boolean) => drawn(628, 522, (s, fine) => court(s, 62
   wings: (f: boolean) => drawn(-242, 491, (s, fine) => wings(s, 0, 0, fine), f),
   sulphite: (f: boolean) => drawn(-873, 841, (s, fine) => sulphite(s, 0, 0, fine), f),
   wing: (f: boolean) => drawn(-232, 1056, (s, fine) => wing(s, 0, 0, fine), f),
-  ...Object.fromEntries([...SHELTERS, ...STATIONS].map(({ file, x, y, draw }) => [file, (f: boolean) => drawn(x, y, (s, fine) => draw(s, 0, 0, fine), f)])),
+  ...Object.fromEntries([...SAWMILLS, ...SHELTERS, ...STATIONS].map(({ file, x, y, draw }) => [file, (f: boolean) => drawn(x, y, (s, fine) => draw(s, 0, 0, fine), f)])),
   ...Object.fromEntries(Object.entries({ champlain, innini, line, majestic, nest, planet, reclaim, ...Object.fromEntries(["moose", "bear", "thunderbird", "jay", "otter", "walleye", "beaver"].map((n) => [n, beast(n)])) }).map(([n, draw]) => [n, (f: boolean) => drawn(PLACES[n][0], PLACES[n][1], (s, fine) => draw(s, 0, 0, fine), f)])) };
 const heights = ({ at }: { at: number[] }) => at.filter((_, k) => k % 3 === 1);
 
