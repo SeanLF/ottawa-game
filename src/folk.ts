@@ -56,7 +56,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const parts = new WeakMap<Person, Part>();
   const enter = (does: Member, habit: string, pace: number, rain: number, kind: number, rest: Omit<Person, "kind" | "act" | "own" | "size" | "pace">, lead?: Person): Person => { const shown = doing(does, does.carry, rain).act, one: Person = { ...rest, kind, size: does.size, pace, act: act(kind, shown, pace / does.size), own: Math.floor(chance() * 4096) }; people.push(one); parts.set(one, { habit, does, shown, lead, rolled: 0, look: 0, kid: false, nerves: { scare: null, calm: {} }, plays: shown }); return one; };
   const stroll = (p: Person, rain: number): void => { const part = parts.get(p); p.pace = 1.15 * p.size; if (part) { part.does = { ...part.does, act: part.does.act === "leash-stand" ? "leash" : "walk" }; part.shown = part.plays = doing(part.does, part.does.carry, rain).act; } p.act = act(p.kind, part?.shown ?? "walk", 1.15); };
-  const cast = (members: Member[], x: number, y: number): number[] => { const taken = new Set<number>(), ids = all.map((k) => k.id); for (const p of people) if (Math.hypot(p.x - x, p.y - y) < 22) taken.add(p.kind); return members.map((m) => { const kind = kindFor(m.as, ids, draw.grown, taken, chance()); taken.add(kind); return kind; }); };
+  const cast = (members: Member[], x: number, y: number): number[] => { const taken = new Set<number>(), ids = all.slice(0, draw.born).map((k) => k.id); for (const p of people) if (Math.hypot(p.x - x, p.y - y) < 22) taken.add(p.kind); return members.map((m) => { const kind = kindFor(m.as, ids, draw.grown, taken, chance()); taken.add(kind); return kind; }); };
   let most = 1, total = 0, looked = [1e9, 1e9];
   const busy = (w: Way): number => { if (roofed) return flow("people"); const k = Math.floor(w.at.length / 4) * 2; return much("people", w.at[k], w.at[k + 1]); };
   let share = 0, when = "";
@@ -165,7 +165,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   };
   let rule: Rule | null = null;
   const strays = new Set<Dog>();
-  const child = (p: Person): boolean => p.kind >= draw.grown, spared = (p: Person): boolean => !!rowOf(all[p.kind].id).spared;
+  const child = (p: Person): boolean => p.kind >= draw.grown && p.kind < draw.born, spared = (p: Person): boolean => !!rowOf(all[p.kind].id).spared;
   const join = (p: Person): boolean => {
     let best = 1e9;
     for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const k of near.get(`${Math.floor(p.x / GRID) + i},${Math.floor(p.y / GRID) + j}`) ?? []) {
@@ -176,10 +176,10 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     return best < 1e9;
   };
   /** Somebody who sat on a ride a moment ago and stands in the street now. */
-  const alight = (id: string, at: Pick<Person, "x" | "y" | "z" | "face">): Person | null => {
+  const alight = (id: string, at: Pick<Person, "x" | "y" | "z" | "face">, habit = "rider"): Person | null => {
     const kind = all.findIndex((k) => k.id === id);
     if (kind < 0) return null;
-    const p = enter({ as: "adult", side: 0, back: 0, act: "walk", carry: "", size: 1, brolly: false, dog: false }, "rider", 1.3, air().rain, kind, { ...at, way: 0, forth: true, s: 0, side: 0 });
+    const p = enter({ as: "adult", side: 0, back: 0, act: "walk", carry: "", size: 1, brolly: false, dog: false }, habit, 1.3, air().rain, kind, { ...at, way: 0, forth: true, s: 0, side: 0 });
     if (join(p)) return p;
     people.pop();
     return null;
@@ -284,6 +284,6 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   };
   /** Nobody is drawn until the next step; where they are is kept. */
   const rest = (): void => { draw.begin(); goods?.begin(); pack?.begin(); };
-  return { step, rest, people, parts, dogs: pets, child, spared, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, rule: (to: Rule | null): void => { rule = to; } };
+  return { step, rest, people, parts, dogs: pets, child, spared, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, hire: draw.hire, rule: (to: Rule | null): void => { rule = to; } };
 };
 export type Folk = Awaited<ReturnType<typeof folk>>;
