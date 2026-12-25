@@ -26,7 +26,6 @@ const pieces = (all: THREE.Object3D): Piece[] => {
 };
 const capture = async (ride: Vehicle, dream: boolean): Promise<Piece[]> => {
   const row = rows[ride], stage = new THREE.Scene();
-  if (row.kind !== "wheels") throw new Error(`${ride} is nothing to ride on`);
   me.dream = dream ? 1 : 0;
   const draw = await drawers[row.draw](stage, row);
   for (let k = 0; k < 60; k += 1) draw(0.05, pose);
