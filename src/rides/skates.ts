@@ -12,21 +12,16 @@ import { trail } from "./trail";
 type Side = "l" | "r";
 interface About { id: string; poses: string; bones: number; frames: number; acts: Record<Act, Clip>; feet: Record<Side, { bone: number; at: [number, number, number] }> }
 const FADE = 0.22, SWING = 0.13;
-/** How the foot stands in one frame, and between two. */
-const posed = (table: Uint16Array, bones: number, bone: number, [first, count]: Clip, at: number, into: Float64Array, share: number): void => {
-  const low = Math.floor(at), k = at - low;
-  for (const [frame, part] of [[first + low % count, 1 - k], [first + (low + 1) % count, k]] as const) if (part) for (let q = 0, o = (frame * bones + bone) * 12; q < 12; q += 1) into[q] += THREE.DataUtils.fromHalfFloat(table[o + q]) * part * share;
-};
 export const skates = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { stroke } = row;
   if (!stroke) throw new Error(`${row.label} has no stroke`);
   const { id, poses, bones, frames, acts, feet }: About = await fetch("/models/folk/me-skate.json").then((r) => { if (!r.ok) throw new Error(`me-skate.json ${r.status}`); return r.json(); });
-  const floor = { value: 0 }, [me, table] = await Promise.all([figure(id, bones, frames, floor, poses), fetch(`/models/folk/${poses}.bones`).then(async (r) => { if (!r.ok) throw new Error(`${poses}.bones ${r.status}`); return new Uint16Array(await r.arrayBuffer()); })]);
+  const floor = { value: 0 }, me = await figure(id, bones, frames, floor, poses);
   const all = new THREE.Group(), more = { uFloor: floor }, lit = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }), false, more, false), cast = dress(dark(), true, more, false), snow = dust(scene), cuts = trail(scene, 2, 0.02, 0.35, "blade");
   const shapes = { ice: boot(false), paved: boot(true) }, shoes = (["l", "r"] as const).map((side) => {
     const { bone, at } = feet[side], stand = new THREE.Matrix4().makeTranslation(at[0], 0, at[2]), meshes = [new THREE.Mesh(shapes.ice, lit), new THREE.Mesh(shapes.ice, cast)];
     for (const m of meshes) { m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = false; me.whole.add(m); }
-    return { bone, stand, meshes, cells: new Float64Array(12), m: new THREE.Matrix4(), spot: new THREE.Vector3() };
+    return { bone, stand, meshes, m: new THREE.Matrix4(), spot: new THREE.Vector3() };
   });
   all.name = "skates";
   all.visible = false;
@@ -57,11 +52,7 @@ export const skates = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> =
     me.play(acts[now], a, acts[old], b, k);
     all.updateMatrixWorld(true);
     for (const shoe of shoes) {
-      shoe.cells.fill(0);
-      posed(table, bones, shoe.bone, acts[now], a, shoe.cells, 1 - k);
-      if (k) posed(table, bones, shoe.bone, acts[old], b, shoe.cells, k);
-      const e = shoe.cells;
-      shoe.m.set(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8], e[9], e[10], e[11], 0, 0, 0, 1).multiply(shoe.stand);
+      me.joint(shoe.bone, shoe.m).multiply(shoe.stand);
       for (const mesh of shoe.meshes) { mesh.geometry = ice ? shapes.ice : shapes.paved; mesh.matrix.copy(shoe.m); mesh.matrixWorldNeedsUpdate = true; }
       shoe.spot.set(0, -HIGH, 0.06).applyMatrix4(shoe.m).applyMatrix4(me.whole.matrixWorld);
     }

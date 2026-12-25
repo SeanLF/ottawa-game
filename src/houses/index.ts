@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { CELL } from "../core";
+import { CELL, me, name } from "../core";
+import { oneCopy } from "../onecopy";
 import { drives, type Kerb, kerbs } from "../roads";
 import type { Board } from "../signboard";
 import { shutBy } from "./house";
@@ -11,17 +12,16 @@ import type { Packed } from "./pack";
 import told from "./rows.json";
 import { rows, SURE } from "./shape";
 import { skins } from "./skin";
+import { fits, type Form, type State, stateOf } from "./state.ts";
 
-/** Metres from the edge of a block within which its houses have depth in their windows, and how much farther they keep it. */
-const FINE = 75, SLACK = 20;
 const list = rows.parse(told).filter((r) => r.sure >= SURE), byOwn = new Map(list.map((r) => [r.own, r])), taught = list.map(placeOf);
-interface Stood { block: Block; turn: number; sites: Site[]; fine: boolean | null; asked: boolean; boards: Board[] | null; /** What its houses cover: large ones reach into the next block. */ over: Box; now: THREE.Group | null; next: THREE.Group | null }
+interface Stood { block: Block; turn: number; sites: Site[]; form: Form | null; asked: boolean; boards: Board[] | null; /** What its houses cover: large ones reach into the next block. */ over: Box; now: THREE.Group | null; next: THREE.Group | null; /** Neighbour blocks that were not there yet when its houses were read: a side towards them counted as free. */ lacks: Map<string, [i: number, j: number]> }
 const meshed = ({ index, parts }: Packed, material: THREE.Material, shadow: boolean) => {
   const g = new THREE.BufferGeometry();
   for (const { name, list: own, width, share } of parts) g.setAttribute(name, new THREE.BufferAttribute(own, width, share));
   g.setIndex(new THREE.BufferAttribute(index, 1));
   g.computeBoundingSphere();
-  const m = new THREE.Mesh(g, material);
+  const m = new THREE.Mesh(oneCopy(g), material);
   m.customDepthMaterial = skins.cast;
   m.castShadow = shadow;
   m.receiveShadow = true;
@@ -34,51 +34,63 @@ const streetAt = ({ a, b }: Side, near: (x: number, y: number) => Kerb | null, s
   return null;
 };
 
+const alike = (a: Site[], b: Site[]): boolean => a.length === b.length && a.every((s, k) => String(s.shut) === String(b[k].shut) && String(s.street) === String(b[k].street));
+
 /** Houses in the manner of photographs: in Today they stand in place of the plain walls of their block. `together` lets the parts of one group appear in the same moment. */
 export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block: (i: number, j: number) => Block | undefined; together: <T extends THREE.Object3D>(group: T) => T }) => {
   const up = new Map<string, Stood>(), worker = new Worker(new URL("./houses.worker.ts", import.meta.url), { type: "module" }), tell = (say: Told) => worker.postMessage(say);
-  let near: ((x: number, y: number) => Kerb | null) | null = null, turn = 0;
+  let near: ((x: number, y: number) => Kerb | null) | null = null, turn = 0, broken = false;
   drives().then(({ ways }) => { near = kerbs(ways); }, () => { near = () => null; });
   const drop = (g: THREE.Group | null) => { if (!g) return; scene.remove(g); for (const m of g.children) (m as THREE.Mesh).geometry.dispose(); };
-  worker.addEventListener("message", ({ data: { key, turn: of, fine, packs, boards } }: MessageEvent<Made>) => {
+  worker.addEventListener("message", ({ data: { key, turn: of, form, packs, boards } }: MessageEvent<Made>) => {
     const s = up.get(key);
     if (s?.turn !== of) return;
     s.next = together(new THREE.Group());
     s.next.name = "houses";
-    s.fine = fine;
+    s.next.userData.block = key;
+    s.form = form;
     s.boards = boards;
     s.asked = false;
     scene.add(s.next);
     for (const { solid: walls, glass } of packs) { if (walls) s.next.add(meshed(walls, skins.walls, true)); if (glass) s.next.add(meshed(glass, skins.glass, false)); }
   });
-  worker.addEventListener("error", (e) => { console.warn("no photo houses", e.message); });
+  worker.addEventListener("error", (e) => { broken = true; console.warn("no photo houses", e.message); });
   const crowds = new WeakMap<Block, ReturnType<typeof standing>>(), crowd = (b: Block) => { const had = crowds.get(b) ?? standing(b.whole); crowds.set(b, had); return had; };
-  const siteOf = (block: Block, lot: Lot): Site[] => {
-    const k = block.own.indexOf(lot.own), solid = (x: number, y: number) => { const other = blockAt(Math.floor(x / CELL), Math.floor(y / CELL)); return crowd(block)(x, y, k) || (other !== undefined && other !== block && crowd(other)(x, y, -1)); };
+  const siteOf = (block: Block, lot: Lot, lacks: Stood["lacks"]): Site[] => {
+    const k = block.own.indexOf(lot.own), solid = (x: number, y: number) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL), other = blockAt(i, j); if (!other) lacks.set(name(i, j), [i, j]); return crowd(block)(x, y, k) || (other !== undefined && other !== block && crowd(other)(x, y, -1)); };
     const rings = outlines(block.whole, block.feet, k), sides = rings[0]?.sides ?? [];
     return rings.length ? [{ ...lot, rings, shut: rings.map((r) => r.sides.map((s) => shutBy(s, solid))), street: sides.map((s) => near && streetAt(s, near, solid)), seed: (Math.abs(lot.own * 0.61803) % 1) * 97 }] : [];
   };
-  const learn = (key: string, block: Block, was?: Stood) => {
-    const sites = block.lots.flatMap((l) => siteOf(block, l)), s: Stood = { block, turn: (turn += 1), sites, over: covered(sites.flatMap((q) => q.rings)), fine: null, asked: false, boards: null, now: was?.now ?? null, next: null };
+  const learn = (key: string, block: Block, was?: Stood, lacks: Stood["lacks"] = new Map(), sites = block.lots.flatMap((l) => siteOf(block, l, lacks))) => {
+    const s: Stood = { block, turn: (turn += 1), sites, over: covered(sites.flatMap((q) => q.rings)), form: null, asked: false, boards: null, now: was?.now ?? null, next: null, lacks };
     drop(was?.next ?? null);
     up.set(key, s);
     tell({ key, turn: s.turn, sites: s.sites, shops: block.signs });
   };
+  /** A neighbour has come: the houses beside it are read once more, and built again only when a side of them is no longer free. */
+  const late = ({ lacks }: Stood): boolean => { for (const [i, j] of lacks.values()) if (blockAt(i, j)) return true; return false; };
+  const reread = () => {
+    for (const [key, s] of up) if (late(s)) {
+      const lacks: Stood["lacks"] = new Map(), sites = s.block.lots.flatMap((l) => siteOf(s.block, l, lacks));
+      if (alike(sites, s.sites)) s.lacks = lacks; else learn(key, s.block, s, lacks, sites);
+      return;
+    }
+  };
   /** Every frame: at most one new block is read and at most one is ordered from the worker, the nearest first. */
-  const show = (blocks: ReadonlyMap<string, Block>, x: number, y: number) => {
+  const show = (blocks: ReadonlyMap<string, Block>, x: number, y: number, lift = 0) => {
     for (const [key, s] of up) if (!blocks.has(key)) { drop(s.now); drop(s.next); up.delete(key); tell({ key, turn: s.turn, gone: true }); }
     if (!near) return;
     const gap = (b: Block) => Math.hypot(Math.max(b.i * CELL - x, 0, x - (b.i + 1) * CELL), Math.max(b.j * CELL - y, 0, y - (b.j + 1) * CELL));
     let fresh: [string, Block] | null = null, far = Infinity;
     for (const [key, b] of blocks) if (b.lots.length && up.get(key)?.block !== b && gap(b) < far) { far = gap(b); fresh = [key, b]; }
-    if (fresh) learn(fresh[0], fresh[1], up.get(fresh[0]));
-    let next: [string, Stood, boolean] | null = null, best = Infinity;
+    if (fresh) learn(fresh[0], fresh[1], up.get(fresh[0])); else reread();
+    let next: [string, Stood, Form] | null = null, best = Infinity;
     for (const [key, s] of up) {
       if (s.next?.children.every((m) => m.layers.mask & 1)) { drop(s.now); s.now = s.next; s.next = null; }
-      const d = away(s.over, x, y), fine = d < FINE + (s.fine ? SLACK : 0);
-      if (!s.asked && !s.next && s.fine !== fine && d < best) { best = d; next = [key, s, fine]; }
+      const d = Math.hypot(Math.max(0, away(s.over, x, y)), lift), form = fits(d, s.form);
+      if (!s.asked && !s.next && s.form !== form && d < best) { best = d; next = [key, s, form]; }
     }
-    if (next) { const [key, s, fine] = next; s.asked = true; tell({ key, turn: s.turn, fine }); }
+    if (next) { const [key, s, form] = next; s.asked = true; tell({ key, turn: s.turn, form }); }
   };
   /** Is this a place at the front of such a house? Its awnings are the ones in its row, so the signs hang none. */
   const at = (x: number, y: number) => {
@@ -86,5 +98,9 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
   };
   /** Where the names of a block can stand on its houses, or null while that is not known yet. */
   const boards = (i: number, j: number) => (blockAt(i, j)?.lots.length ? (up.get(`${i},${j}`)?.boards ?? null) : []);
-  return { show, at, boards, /** Was this house read off a photograph? */ has: (own: number) => byOwn.has(own), /** Is this house drawn here, from its own photograph or from those of its neighbours? */ draws: (lot: Lot) => byOwn.has(lot.own) || learns(lot, taught), up, list };
+  const state = (i: number, j: number): State => {
+    const key = `${i},${j}`, block = blockAt(i, j), s = up.get(key);
+    return stateOf(block?.lots.length ?? 0, s && s.block === block && !late(s) ? { far: Math.hypot(Math.max(0, away(s.over, me.x, me.y)), me.lift), form: s.form } : null, broken);
+  };
+  return { show, at, boards, /** Are the houses of this block in the scene in the version for the player's distance, shown or not? Not while they still have to be read again beside a neighbour that has come. */ state, /** Was this house read off a photograph? */ has: (own: number) => byOwn.has(own), /** Is this house drawn here, from its own photograph or from those of its neighbours? */ draws: (lot: Lot) => byOwn.has(lot.own) || learns(lot, taught), up, list };
 };

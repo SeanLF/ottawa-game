@@ -40,6 +40,31 @@ const finish = (m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
   };
   return m;
 };
+/** Walls that no house in the city has: a hall of light ribbed metal with one large door, and the open decks of a parking garage. */
+const works = `
+Skin hall(vec2 q, float len, float top, float seed) {
+  float h1 = hash1(seed + 3.0), h2 = hash1(seed + 5.0), px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004, fine = 1.0 - smoothstep(0.05, 0.22, px);
+  vec3 sheet = h1 < 0.5 ? vec3(0.50, 0.51, 0.51) : h1 < 0.75 ? vec3(0.42, 0.46, 0.49) : vec3(0.52, 0.49, 0.43), col = sheet * (0.92 + 0.12 * noise2(vec2(q.x * 0.6, q.y * 0.12) + seed)) * (1.0 - 0.22 * fine * smoothstep(0.55, 1.0, abs(fract(q.x / 0.3) - 0.5) * 2.0)); float rough = 0.62; vec3 glow = vec3(0.0);
+  col = mix(col, vec3(0.33, 0.32, 0.30), 1.0 - smoothstep(1.0 - py, 1.0 + py, q.y)); col = mix(col, h2 < 0.5 ? vec3(0.16, 0.20, 0.25) : vec3(0.24, 0.25, 0.26), smoothstep(top - 0.6 - py, top - 0.6 + py, q.y));
+  float high = min(top - 1.4, 9.0), wide = clamp(len * 0.62, 5.0, 46.0), a = q.x - 0.5 * (len - wide), door = step(18.0, len) * step(2.5, high) * box1(0.0, wide, a, px) * box1(-1.0, high, q.y, py), leaf = wide / max(1.0, floor(wide / 6.0 + 0.5)), b = fract(a / leaf) * leaf;
+  float pane = door * box1(0.5, leaf - 0.5, b, px) * box1(high * 0.56, high * 0.74, q.y, py); vec3 panel = sheet * vec3(0.80, 0.84, 0.88) * (1.0 - 0.5 * (1.0 - box1(0.07, leaf - 0.07, b, px)));
+  col = mix(col, panel, door); col = mix(col, mix(vec3(0.13, 0.17, 0.20), vec3(0.04, 0.05, 0.06), uNight), pane); rough = mix(rough, 0.2, pane); glow = pane * uNight * step(0.35, h2) * vec3(1.0, 0.86, 0.62) * 0.5; return Skin(col, rough, glow);
+}
+Skin decks(vec2 q, float len, float top, float seed) {
+  float px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004, levels = max(1.0, floor(top / 3.1 + 0.4)), tall = top / levels, level = floor(q.y / tall), b = q.y - level * tall, bay = len / max(1.0, floor(len / 8.0 + 0.5)), a = fract(q.x / bay) * bay;
+  vec3 slab = vec3(0.47, 0.455, 0.425) * (0.88 + 0.18 * noise2(vec2(q.x * 1.6, q.y * 0.25) + seed)); float open = box1(1.15, tall - 0.42, b, py) * step(level, levels - 1.5) * box1(0.28, bay - 0.28, a, px), deep = clamp((tall - 0.42 - b) / (tall - 1.57), 0.0, 1.0);
+  vec3 inner = mix(vec3(0.055, 0.056, 0.058), vec3(0.17, 0.165, 0.155), deep * deep) * (0.8 + 0.4 * noise2(vec2(q.x * 0.35, level * 7.0) + seed)); return Skin(mix(slab, inner, open), 0.92, open * uNight * vec3(1.0, 0.93, 0.78) * 0.16 * (0.5 + 0.5 * (1.0 - deep)));
+}
+Skin glazed(vec2 q, float len, float top, float seed) {
+  float px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004, head = top - min(1.9, top * 0.2), floors = max(1.0, floor((head - 0.5) / 4.4 + 0.3)), tall = (head - 0.5) / floors, b = mod(q.y - 0.5, tall), bay = len / max(1.0, floor(len / 9.0 + 0.5)), a = fract(q.x / bay) * bay, leaf = bay / 6.0, c = fract(a / leaf) * leaf, far = smoothstep(0.03, 0.16, px);
+  vec3 metal = vec3(0.60, 0.62, 0.63) * (0.95 + 0.08 * noise2(vec2(q.x * 0.5, q.y * 0.2) + seed)) * (1.0 - 0.18 * smoothstep(head - py, head + py, q.y) * (1.0 - far) * step(0.5, fract(q.y / 0.32)));
+  float inside = box1(0.5, head, q.y, py) * box1(0.24, bay - 0.24, a, px), bars = mix(box1(0.05, leaf - 0.05, c, px), 0.92, far) * box1(0.0, tall - 0.34, b, py), pane = inside * bars, up = clamp((q.y - 0.5) / (head - 0.5), 0.0, 1.0);
+  vec3 sky = mix(vec3(0.12, 0.17, 0.19), vec3(0.34, 0.45, 0.52), up * 0.75 + 0.25 * noise2(vec2(q.x * 0.045, q.y * 0.12) + seed)) * (0.92 + 0.14 * hash1(floor(q.x / leaf) + seed + 17.0 * floor((q.y - 0.5) / tall)));
+  float hall1 = 0.55 + 0.45 * noise2(vec2(q.x * 0.11, floor((q.y - 0.5) / tall) * 5.0) + seed), lamp = smoothstep(tall * 0.25, tall * 0.9, b);
+  return Skin(mix(metal, mix(sky, vec3(0.05, 0.06, 0.07), uNight), pane), mix(0.5, 0.16, pane), pane * uNight * vec3(1.0, 0.88, 0.68) * hall1 * (0.28 + 0.3 * lamp));
+}`;
+/** Kinds of walls from 10 on are these; a building of kind 13 has a model of its own, so its walls only stop him. */
+const HALL = 10, DECKS = 11, GLAZED = 12, MODEL = 13;
 export const looks = ({ heights, photos, canopy }: Files, drawn: ReturnType<typeof plan>["uniforms"] & { homes: THREE.IUniform }) => {
   const uniforms = { uThin, uSprout, cells: uCells, canopy: { value: canopy.map }, ...drawn, wide: { value: heights[0].map }, ...Object.fromEntries(photos.map((c, k) => [`photo${k}`, { value: c.map }])) };
   const ground = finish(patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "farGround", `${maps}${owned}
@@ -81,8 +106,8 @@ float facing = roof1 > 0.5 ? 1.0 : side1 > 0.5 ? (c1 * eye1.x + t1 * eye1.y < 0.
 vec2 at1 = spot.xy + vec2(c1 * local.x - t1 * local.y, t1 * local.x + c1 * local.y); vDream = dreamAt(world1); vec3 flats = flight.xyz * 0.02; flats = mix(flats, vec3(low(flats.x), low(flats.y), low(flats.z)), vDream);
 float shown1 = clamp((max(max(spot.z, spot.w) * 0.35, flats.y - flats.x) / (length(eye1) * uThin + 0.01) - 1.0) * 5.0, 0.0, 1.0), rise1 = sprout(world1), cut1 = owner.r > 0.5 && near1 < 0.999 ? flats.z * near1 : 0.0, foot1 = max(flats.x, cut1), up1 = (position.y > 0.5 ? max(foot1, mix(flats.x, flats.y, shown1)) + (position.y > 2.5 ? pitch1 * shown1 * step(cut1, flats.y) : -roof1 * over1 * pitch1 / max(spot.w * 0.5, 0.5)) : foot1 < 0.1 ? -4.0 : foot1) * rise1, long1 = roof1 > 0.5 ? spot.w : mix(spot.z, spot.w, side1), part1 = roof1 < 0.5 || (side1 > 0.5 && hip1 < 0.5) ? 0.0 : pitch1 > 0.05 ? 2.0 : 1.0;
 vWho = vec4(long1, pitch1 > 0.05 ? flats.y + 0.35 : flats.z, seed, skin.y); vWall = vec2((roof1 > 0.5 ? 0.5 - position.z : mix(position.x * normal.z, -position.z * normal.x, side1) + 0.5) * long1, up1); vAt = home1 + at1;
-transformed = vShare > 0.995 || shown1 <= 0.0 || rise1 <= 0.0 || cut1 >= flats.y ? vec3(0.0, -900.0, 0.0) : vec3(at1.x, highAt(world1) + up1, -at1.y); vec3 out1 = vec3(facing * (c1 * normal.x + t1 * normal.z), normal.y, facing * (c1 * normal.z - t1 * normal.x)); if (roof1 > 0.5) out1 = normalize(out1 * pitch1 + vec3(0.0, side1 > 0.5 ? inset1 : half1.y, 0.0)); vNormal = normalize(normalMatrix * out1); vFace = vec4(vNormal, part1);`, `${maps}${photo}
-flat varying float vShare; flat varying vec4 vWho; flat varying float vDream; flat varying vec4 vFace; varying vec2 vWall; varying vec2 vAt; const vec2 vFoot = vec2(0.0); const vec4 vPaint = vec4(0.0); ${facade}`, {
+transformed = skin.y > ${MODEL - 0.5} || vShare > 0.995 || shown1 <= 0.0 || rise1 <= 0.0 || cut1 >= flats.y ? vec3(0.0, -900.0, 0.0) : vec3(at1.x, highAt(world1) + up1, -at1.y); vec3 out1 = vec3(facing * (c1 * normal.x + t1 * normal.z), normal.y, facing * (c1 * normal.z - t1 * normal.x)); if (roof1 > 0.5) out1 = normalize(out1 * pitch1 + vec3(0.0, side1 > 0.5 ? inset1 : half1.y, 0.0)); vNormal = normalize(normalMatrix * out1); vFace = vec4(vNormal, part1);`, `${maps}${photo}
+flat varying float vShare; flat varying vec4 vWho; flat varying float vDream; flat varying vec4 vFace; varying vec2 vWall; varying vec2 vAt; const vec2 vFoot = vec2(0.0); const vec4 vPaint = vec4(0.0); ${facade}${works}`, {
     color_fragment: `${yields("vShare")}
 Skin skin;
 if (vFace.w > 0.5) {
@@ -94,7 +119,7 @@ if (vFace.w > 0.5) {
   skin = Skin(top1, 0.95, vec3(0.0));
 } else {
   vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, outV = normalize(vFace.xyz), alongV = cross(upV, outV), eyeV = -normalize(vViewPosition), ray1 = vec3(dot(eyeV, alongV), dot(eyeV, upV), dot(eyeV, outV));
-  if (vDream < 0.5) skin = today(vWall, vWho.x, vWho.y, vWho.z, vWho.w, ray1); else skin = timber(vWall, vWho.x, vWho.y, vWho.z, 0.0);
+  if (vDream < 0.5 && vWho.w > ${GLAZED - 0.5}) skin = glazed(vWall, vWho.x, vWho.y, vWho.z); else if (vDream < 0.5 && vWho.w > ${DECKS - 0.5}) skin = decks(vWall, vWho.x, vWho.y, vWho.z); else if (vDream < 0.5 && vWho.w > ${HALL - 0.5}) skin = hall(vWall, vWho.x, vWho.y, vWho.z); else if (vDream < 0.5) skin = today(vWall, vWho.x, vWho.y, vWho.z, vWho.w, ray1); else skin = timber(vWall, vWho.x, vWho.y, vWho.z, 0.0);
 }
 diffuseColor.rgb = skin.col;`,
     roughnessmap_fragment: "roughnessFactor = skin.rough;",
@@ -110,7 +135,7 @@ vec2 at1 = (cell1 + 0.15 + 0.7 * vec2(hash2(cell1 + 3.1), hash2(cell1.yx + 7.7))
 vec4 owner = ownerAt(at1); vShare = owner.r * nearBy(at1); vHold = owner.g;
 float code1 = reachOf(at1) < 12280.0 ? textureLod(canopy, uvOf(at1, 12288.0), 0.0).r * 255.0 : growing(at1), dream1 = dreamAt(at1), wide1 = unit1 * ${BASE.toFixed(1)}, thick1 = reachOf(at1) < 12280.0 ? smoothstep(40.0, 150.0, textureLod(canopy, uvOf(at1, 12288.0), clamp(log2(wide1 / 12.0) + 1.0, 0.0, 6.0)).r * 255.0) : step(200.0, code1);
 float tall1 = code1 > 85.0 ? 4.5 + (code1 - 110.0) / 135.0 * 14.0 : code1 > 40.0 && vTone.y < 0.45 * dream1 ? 7.0 : 0.0; vec3 foot = vec3(at1.x, highAt(at1), -at1.y), eye1 = cameraPosition - foot; float grow1 = smoothstep(4.4, 6.0, length(eye1) / node.z);
-tall1 *= (0.75 + 0.6 * vTone.x) * mix(1.0, 1.3, dream1) * sprout(at1); wide1 *= mix(0.75, 1.4, thick1) * (stays ? 1.0 + grow1 : 1.0 - grow1); wide1 = min(max(wide1, step(0.01, wide1) * tall1 * 0.8 * min(1.0, stays ? 1.0 : 2.0 - 2.0 * grow1)), tall1 * 1.3 * unit1);
+tall1 *= (0.75 + 0.6 * vTone.x) * mix(1.0, 1.3, dream1) * sprout(at1) * spared(at1, length(eye1)); wide1 *= mix(0.75, 1.4, thick1) * (stays ? 1.0 + grow1 : 1.0 - grow1); wide1 = min(max(wide1, step(0.01, wide1) * tall1 * 0.8 * min(1.0, stays ? 1.0 : 2.0 - 2.0 * grow1)), tall1 * 1.3 * unit1);
 vec3 back1 = normalize(eye1), side1 = normalize(cross(vec3(0.0, 1.0, 0.0), back1)), over1 = cross(back1, side1); float bump1 = 0.86 + 0.28 * hash2(vTone.xy * 91.0 + position.xy * 7.0); vTone.z = wide1; vDeep = mix(1.0, 0.74, thick1);
 vLeaf = vec3(position.xy, tall1); transformed = tall1 < 1.0 || wide1 < 1.0 || vShare > 0.995 ? vec3(0.0, -900.0, 0.0) : foot - vec3(home1.x, 0.0, -home1.y) + side1 * position.x * wide1 * bump1 + over1 * (position.y * tall1 * mix(1.0, bump1, step(0.2, position.y)));
 vNormal = normalize(normalMatrix * (side1 * position.x * 1.5 + vec3(0.0, 0.25 + position.y * 0.9, 0.0) + back1 * 0.45));`, `

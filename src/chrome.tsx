@@ -5,9 +5,11 @@ import { input } from "./controls";
 import { me, still } from "./core";
 import type { Deck } from "./decks";
 import type { Inside } from "./inside";
+import type { Sign } from "./signs";
 import { northOffset } from "./frame";
 import { light } from "./light";
 import { skies } from "./skies";
+import { creditAt, works } from "./works";
 import { world as record } from "./world";
 import { lesson } from "./chrome/lesson";
 import { miniMap } from "./chrome/map";
@@ -21,13 +23,13 @@ import { live, say, see, show, store } from "./chrome/view";
 export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
 export interface World {
   me: Me; still: boolean;
-  tiles: Map<string, { i: number; j: number }>; busy: Map<string, unknown>; decks: Deck[];
+  tiles: Map<string, { i: number; j: number; signs: readonly Sign[] }>; busy: Map<string, unknown>; decks: Deck[];
   go(x: number, y: number, land?: boolean, more?: { face?: number; tilt?: number }): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
-  tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean;
-  mall(): Pick<Inside, "plan" | "nearest" | "outside"> | null; enter(x: number, y: number, level: number): void;
+  tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean; share(): number;
+  there(x: number, y: number): boolean; mall(): Pick<Inside, "plan" | "nearest" | "outside" | "ready"> | null; enter(x: number, y: number, level: number): void;
 }
-const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", roads: () => [], shown: () => false, mall: () => null, enter: () => {} };
-let marks: Landmark[] = [], attached = false, ready = Infinity;
+const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", there: () => false, roads: () => [], shown: () => false, share: () => 0, mall: () => null, enter: () => {} };
+let marks: Landmark[] = [], attached = false;
 landmarks.then((l) => { marks = l; });
 const place = () => {
   const named = deckName(world.decks, me) || english(world.street());
@@ -36,15 +38,22 @@ const place = () => {
   return near && near.far < 90 ? near.m.name : "";
 };
 const tick = () => {
-  const now = performance.now(), here = place(), fast = world.speed();
-  if (!see("ready") && world.shown()) { ready = now; show("ready", true); document.documentElement.dataset.ready = ""; }
-  if (!see("named") && (here || now - ready > 1000)) show("named", true);
+  const here = place(), fast = world.speed();
+  show("share", world.share());
+  const open = world.shown(), { dataset } = document.documentElement;
+  if (see("ready") !== open) {
+    show("ready", open);
+    input.layer("cover", !open);
+    if (open) Object.assign(dataset, { open: "", ready: "" }); else delete dataset.open;
+  }
+  if (!see("named") && (here || see("ready"))) show("named", true);
   show("place", here);
   const { month, hour } = record.get();
   show("night", light(month, hour, 0).night > 0.5);
+  say("work", creditAt(works, me.x, me.y));
   say("pace", fast > 8 ? `${Math.round(fast * 3.6)} km/h` : "");
 };
-const failed = new Set<string>();
+const failed = new Set<string>(), MAP = 6000;
 const attempt = (part: string, job: () => void) => {
   try { job(); } catch (e) { if (!failed.has(part)) { failed.add(part); reportError(e); } }
 };
@@ -71,9 +80,12 @@ export const mount = () => {
     style.setProperty("--veil-ink", dark ? "#fff" : "#1d1d1f");
   };
   cover();
+  input.layer("cover", true);
   if (!still) addEventListener("pagehide", () => { cover(); localStorage.setItem("veil", ["--veil", "--horizon", "--veil-ink"].map((n) => `${n}: ${style.getPropertyValue(n)}`).join("; ")); });
-  let before = performance.now();
+  let before = performance.now(), gone = false;
+  addEventListener("pagehide", () => { gone = true; attempt("leaving", chart.end); });
   const loop = (now: number) => {
+    if (gone) return;
     const dt = Math.min(0.05, (now - before) / 1000), needle = live.get("needle"), turned = `rotate(${(me.look + northOffset) * 180 / Math.PI - 90}deg)`;
     before = now;
     requestAnimationFrame(loop);
@@ -87,11 +99,8 @@ export const mount = () => {
   };
   flushSync(() => createRoot(root).render(<Overlay world={world} chart={chart} deeds={deeds} />));
   requestAnimationFrame(loop);
-  const stop = store.subscribe(() => {
-    if (!see("ready") && !see("broken")) return;
-    stop();
-    chart.load().catch((e: unknown) => console.warn("no map", e));
-  });
+  const from = performance.now(), wait = () => { if (see("broken") || attached || performance.now() - from > MAP) chart.begin(); else setTimeout(wait, 100); };
+  wait();
 };
 export const chrome = (real: World) => {
   Object.assign(world, real);

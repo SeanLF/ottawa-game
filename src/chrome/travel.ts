@@ -1,11 +1,11 @@
 import type { World } from "../chrome";
-import type { Spot } from "./places";
-import { away, loaded, type Plan } from "./places";
+import { away, type Room } from "./beside.ts";
+import type { Plan, Spot } from "./places";
 
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const PATIENCE = 6, AGAIN = 0.5, FRONT = 6, WALK = 30, NEAR = 20, calm = matchMedia("(prefers-reduced-motion: reduce)");
 export const travel = (world: World) => {
   const { me } = world;
-  let goal: Spot = me, waits: Plan | null = null, low = true, face: number | null = null, tilt: number | null = null, wrote = 0;
+  let goal: Spot = me, waits: Plan | null = null, low = true, leg: { room: Room; left: number; next: number; gone: boolean } | null = null, face: number | null = null, tilt: number | null = null, wrote = 0;
   const turnTo = (look: number) => { face = look; tilt = null; wrote = me.look; };
   const aim = (plan: Plan) => {
     face = null;
@@ -20,18 +20,52 @@ export const travel = (world: World) => {
     world.go(goal.x, goal.y, low, to ? { face: Math.atan2(to.y - goal.y, to.x - goal.x), tilt: plan.tilt } : {});
     if (world.tour()?.rush) face = null; else aim(plan);
   };
-  const to = (plan: Plan, land = me.lift < 14) => {
-    low = land;
-    hop(plan);
-    waits = [...plan.needs, goal].every((p) => loaded(world, p)) ? null : plan;
+  const known = (plan: Plan) => [...plan.needs, goal].every((p) => world.there(p.x, p.y)) && (!plan.inside || !!world.mall());
+  const near = (plan: Plan) => away(me, goal) < (plan.inside ? NEAR : 1);
+  const doorTo = ({ x, y }: Room) => {
+    const mall = world.mall(), lane = mall?.nearest(x, y);
+    if (!mall || !lane) return null;
+    const [u, v] = mall.outside(lane, FRONT), [ox, oy] = lane.door.out;
+    return { x: u, y: v, face: Math.atan2(-oy, -ox) };
+  };
+  const approach = (room: Room) => {
+    const door = doorTo(room);
+    if (door && me.indoors === null && away(me, door) > WALK) world.go(door.x, door.y, true, { face: door.face });
+    else if (me.indoors !== null || world.mall()?.ready() || (leg && leg.left < 0)) world.enter(room.x, room.y, room.level);
+  };
+  const into = (room: Room) => {
+    face = waits = null;
+    goal = room;
+    leg = me.indoors === null ? { room, left: PATIENCE, next: AGAIN, gone: false } : null;
+    approach(room);
     return goal;
   };
+  const to = (plan: Plan, land = me.lift < 14) => {
+    const room = plan.room?.();
+    if (room) return into(room);
+    leg = null;
+    low = land;
+    hop(plan);
+    waits = known(plan) ? null : plan;
+    return goal;
+  };
+  const walkOn = (dt: number) => {
+    if (!leg) return;
+    const { room } = leg, trip = world.tour(), door = doorTo(room), astray = (p: Spot) => !!door && away(p, door) > WALK && away(p, room) > WALK;
+    if (trip) { leg.gone = true; if (astray(trip)) leg = null; return; }
+    if (me.indoors === null && leg.gone && astray(me)) { leg = null; return; }
+    if (me.indoors !== null) { leg = null; world.enter(room.x, room.y, room.level); }
+    else if (world.speed() > 0.5 || (leg.left -= dt) < -PATIENCE) leg = null;
+    else if ((leg.next -= dt) < 0) { leg.next = AGAIN; approach(room); }
+  };
   const step = (dt: number) => {
-    if (waits && [...waits.needs, goal].every((p) => loaded(world, p))) {
-      const plan = waits;
+    walkOn(dt);
+    if (waits && known(waits)) {
+      const plan = waits, room = plan.room?.();
       waits = null;
-      if (world.tour() || away(me, goal) < 1) {
-        if (world.tour()?.rush || away(plan.spot(), goal) > 0.5) hop(plan);
+      if (world.tour() || near(plan)) {
+        if (room) into(room);
+        else if (world.tour()?.rush || away(plan.spot(), goal) > 0.5) { hop(plan); if (!known(plan)) waits = plan; }
         else if (Math.abs(me.look - wrote) < 1e-4) aim(plan);
       }
     }

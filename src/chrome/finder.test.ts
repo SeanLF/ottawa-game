@@ -22,7 +22,7 @@ test("a name is found with or without accents, apostrophes, capitals, abbreviati
 test("an exact name comes first, and of equal names the nearest", () => {
   assert.deepEqual(names("hill").slice(0, 2), ["Hill South", "Hill North"]);
   assert.equal(names("main street")[0], "Main Street");
-  assert.deepEqual(flat(small, "tim's").map((f) => Math.round(f.far)), [500, 2000, 5000, 10]);
+  assert.deepEqual(flat(small, "tim's").map((f) => Math.round(f.far)), [500, 10, 2000, 5000]);
   assert.equal(flat(small, "main street", { x: 1200, y: 800 })[0].far, 100);
   assert.deepEqual(flat(small, "main street", { x: 1200, y: 800 }).slice(0, 1).map((f) => [f.x, f.y]), [[1300, 800]]);
 });

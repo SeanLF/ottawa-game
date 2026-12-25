@@ -1,20 +1,21 @@
 import * as THREE from "three";
 import { wallMaterial } from "../buildings";
-import { rowsOf } from "../batch";
+import { isOf, rowsOf } from "../batch";
 import type { Block } from "../city/block";
 import { blank, me, uni } from "../core";
 import type { Light } from "../light";
 import { uNight, uSeason } from "../season";
+import { rowsFor, shareOf } from "./pace";
 import { EDGE, gaze, LAYERS, paint, STEP, store, sunset, trace, vertex, WIDE } from "./shaders";
 import { BLOCK, landOf, paintOf, slotOf, tallOf } from "./soak";
 import { heavens, luma, widen } from "./tone";
 
-const RAYS = 64, REACH = 900, SETTLE = 900, LOOK = 250, STALE = 0.04, SLICE = 2, own = <T extends THREE.Texture>(t: T): T => Object.assign(t, { isRenderTargetTexture: false, clone: () => t });
+const RAYS = 64, REACH = 900, SETTLE = 900, LOOK = 250, STALE = 0.04, NEAR = 9, BLEND = { close: 12, far: 3, reach: 260, layers: 2 }, own = <T extends THREE.Texture>(t: T): T => Object.assign(t, { isRenderTargetTexture: false, clone: () => t });
 const target = (size: number, count: number, options: THREE.RenderTargetOptions) => { const t = new THREE.WebGLRenderTarget(size, size, { depthBuffer: false, generateMipmaps: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, ...options, count }); t.textures.forEach(own); t.scissorTest = true; return t; };
 const NEAREST = { magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter } as const, HALF = { type: THREE.HalfFloatType } as const;
 const land = target(WIDE / 2, 1, { ...HALF, format: THREE.RedFormat }), tall = target(WIDE, 1, NEAREST), painted = target(WIDE / 2, 2, {}), hidden = target(WIDE, 1, { ...HALF, format: THREE.RGFormat });
 const seen = new THREE.WebGLRenderTarget(8, 4, { depthBuffer: false, ...NEAREST }), read = new Uint8Array(8 * 4 * 4);
-const scratch = new THREE.WebGLRenderTarget(EDGE * LAYERS, EDGE, { count: 3, depthBuffer: false, ...HALF, ...NEAREST });
+const scratch = [0, 1].map(() => new THREE.WebGLRenderTarget(EDGE * LAYERS, EDGE, { count: 3, depthBuffer: false, ...HALF, ...NEAREST })), made = [0, 1, 2].map((k) => ({ value: scratch[0].textures[k] }));
 const volume = new THREE.WebGL3DRenderTarget(WIDE / STEP, WIDE / STEP, LAYERS, { count: 3, depthBuffer: false, ...HALF, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter });
 volume.textures = volume.textures.map(() => own(Object.assign(new THREE.Data3DTexture(null, WIDE / STEP, WIDE / STEP, LAYERS), { type: THREE.HalfFloatType, format: THREE.RGBAFormat, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, wrapR: THREE.ClampToEdgeWrapping, generateMipmaps: false })));
 volume.scissorTest = true;
@@ -33,16 +34,18 @@ const work = {
   sunset: pass(sunset, {}),
   trace: pass(trace(RAYS), { uGround: { value: painted.textures[0] }, uWall: { value: painted.textures[1] }, ...trio }),
   gaze: pass(gaze, { ...trio, uEye: view }),
-  store: pass(store, { uA: { value: scratch.textures[0] }, uB: { value: scratch.textures[1] }, uC: { value: scratch.textures[2] }, uLayer: layer, uPlain: plain }),
+  store: pass(store, { uA: made[0], uB: made[1], uC: made[2], uLayer: layer, uPlain: plain }),
 };
+Object.assign(work.store, { blending: THREE.CustomBlending, blendSrc: THREE.ConstantAlphaFactor, blendDst: THREE.OneMinusConstantAlphaFactor, blendAlpha: 1 });
 const sheet = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))), stage = new THREE.Scene(), eye = new THREE.Camera(), box = new THREE.Box2(), spot = new THREE.Vector2(), NONE = new Uint8Array(BLOCK * BLOCK * 4);
 sheet.frustumCulled = false;
 stage.add(sheet);
 
-export const probes = (renderer: THREE.WebGLRenderer) => {
+export const probes = (renderer: THREE.WebGLRenderer, hurry: boolean) => {
   box.min.set(0, 0);
   const slots = new Map<string, Slot>(), key = (i: number, j: number) => slotOf(i, j).join(), pieces = { tall: new THREE.DataTexture(null, BLOCK, BLOCK), land: new THREE.DataTexture(null, BLOCK / 2, BLOCK / 2, THREE.RedFormat, THREE.HalfFloatType) };
-  let begun = false, sign = "", asked = -1e9, aim = 1, wide = 1, before = 0, job: { s: Slot; is: string; k: number } | null = null;
+  const cold = [{ material: work.paint, into: painted }, { material: work.sunset, into: hidden }, { material: work.trace, into: scratch[0] }, { material: work.gaze, into: seen }, { material: work.store, into: volume }], warming: Promise<unknown>[] = [];
+  let begun = false, warm = false, plains = false, sign = "", asked = -1e9, aim = 1, wide = 1, before = 0, ready = false, was = { look: me.look, x: me.x, y: me.y }, job: { s: Slot; is: string; layer: number; row: number; to: number } | null = null, blend: { s: Slot; from: number; k: number; n: number } | null = null;
   const draw = (to: THREE.WebGLRenderTarget, material: THREE.Material, x: number, y: number, size: number, wide = size, level = 0) => {
     to.viewport.set(x, y, wide, size);
     to.scissor.set(x, y, wide, size);
@@ -63,7 +66,7 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
     renderer.copyTextureToTexture(t, to, box, spot.set(a * size, b * size));
   };
   const soak = (s: Slot) => {
-    const { block } = s, [a, b] = slotOf(block.i, block.j), x = block.i * BLOCK, y = block.j * BLOCK, wall = block.held.find((h) => h.bed.material === wallMaterial);
+    const { block } = s, [a, b] = slotOf(block.i, block.j), x = block.i * BLOCK, y = block.j * BLOCK, wall = block.held.find((h) => isOf(h, wallMaterial));
     send(pieces.tall, tallOf(block.tops, x, y, block.grove), BLOCK, tall.texture, a, b);
     send(pieces.land, Uint16Array.from(landOf(block.ground, block.n), THREE.DataUtils.toHalfFloat), BLOCK / 2, land.texture, a, b);
     who.image.data!.set(paintOf(x, y, wall ? { at: rowsOf(wall, "position"), who: rowsOf(wall, "who") } : null, block.pools ?? null));
@@ -91,7 +94,16 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
       sky.uLamp.value.set(1, 0.63, 0.3).multiplyScalar(l.night);
       const auto = renderer.autoClear;
       renderer.autoClear = false;
-      if (!begun) { begun = true; for (const t of [land, tall, painted, hidden, scratch, volume]) renderer.initRenderTarget(t); fill(0, 0, WIDE / STEP); }
+      if (!begun) { begun = true; for (const t of [land, tall, painted, hidden, ...scratch, volume]) renderer.initRenderTarget(t); }
+      const next = cold.shift();
+      if (next) {
+        renderer.setRenderTarget(next.into);
+        sheet.material = next.material;
+        warming.push(renderer.compileAsync(stage, eye));
+        if (!cold.length) Promise.all(warming).then(() => { warm = true; });
+      }
+      if (!warm) { renderer.setRenderTarget(null); renderer.autoClear = auto; return { mean: tone.mean, wide, ready }; }
+      if (!plains) { plains = true; fill(0, 0, WIDE / STEP); }
       sign = `${[...common.uSun.value.toArray(), tone.mean, power / 4, l.night / 2].map((v) => Math.round(v / STALE)).join()} ${uSeason.value.x.toFixed(1)} ${uSeason.value.y.toFixed(1)} ${uSeason.value.w.toFixed(1)}`;
       let free = true;
       for (const [id, s] of slots) if (s.block.gone) { slots.delete(id); send(pieces.tall, NONE, BLOCK, tall.texture, ...slotOf(s.block.i, s.block.j)); }
@@ -118,19 +130,37 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
         if (free && s.sunset) { const [a, b] = slotOf(s.block.i, s.block.j); point(s.block); draw(hidden, work.sunset, a * BLOCK, b * BLOCK, BLOCK); s.sunset = false; free = false; }
       }
       if (job && (job.s.block.gone || job.s.lit !== job.is)) job = null;
-      if (!job) { const next = near.find(([, s]) => s.rounds && !s.sunset && (s.bare || now - s.at >= SETTLE))?.[1]; if (next) job = { s: next, is: next.lit, k: 0 }; }
-      if (job) {
-        const { s } = job, [a, b] = slotOf(s.block.i, s.block.j);
-        point(s.block);
-        draw(scratch, work.trace, job.k * EDGE, 0, EDGE, EDGE * SLICE);
-        job.k += SLICE;
-        if (job.k >= LAYERS) {
-          for (let k = 0; k < LAYERS; k += 1) { layer.value = k; draw(volume, work.store, a * EDGE, b * EDGE, EDGE, EDGE, k); }
-          s.rounds -= 1;
-          s.bare = false;
-          job = null;
+      if (blend?.s.block.gone) blend = null;
+      const dt = Math.max(1, now - before), turn = Math.abs(me.look - was.look) / dt * 1000, speed = Math.hypot(me.x - was.x, me.y - was.y) / dt * 1000;
+      was = { look: me.look, x: me.x, y: me.y };
+      if (!job) { const next = near.find(([, s]) => s.rounds && !s.sunset && (s.bare || now - s.at >= SETTLE))?.[1]; if (next) job = { s: next, is: next.lit, layer: 0, row: 0, to: blend ? 1 - blend.from : 0 }; }
+      if (job && job.layer < LAYERS) {
+        const { s, to } = job, far = Math.hypot(s.block.i * BLOCK + 64 - me.x, s.block.j * BLOCK + 64 - me.y);
+        let rows = hurry ? EDGE * 2 : rowsFor({ dt, turn, speed, bare: s.bare, far });
+        if (rows) point(s.block);
+        while (rows > 0 && job.layer < LAYERS) {
+          const n = Math.min(rows, EDGE - job.row);
+          draw(scratch[to], work.trace, job.layer * EDGE, job.row, n, EDGE);
+          rows -= n;
+          job.row += n;
+          if (job.row >= EDGE) { job.row = 0; job.layer += 1; }
         }
       }
+      if (job && job.layer >= LAYERS && !blend) {
+        const { s, to } = job, close = Math.hypot(s.block.i * BLOCK + 64 - me.x, s.block.j * BLOCK + 64 - me.y) < BLEND.reach;
+        blend = { s, from: to, k: 0, n: hurry || !ready ? 1 : close ? BLEND.close : BLEND.far };
+        s.rounds -= 1;
+        s.bare = false;
+        job = null;
+      }
+      if (blend) {
+        const { s, from, n } = blend, [a, b] = slotOf(s.block.i, s.block.j);
+        made.forEach((u, k) => { u.value = scratch[from].textures[k]; });
+        for (let q = n > 1 ? BLEND.layers : LAYERS; q > 0; q -= 1) { layer.value = blend.k % LAYERS; work.store.blendAlpha = shareOf(Math.floor(blend.k / LAYERS), n); draw(volume, work.store, a * EDGE, b * EDGE, EDGE, EDGE, layer.value); blend.k += 1; }
+        work.store.blendAlpha = 1;
+        if (blend.k >= LAYERS * n) blend = null;
+      }
+      ready ||= near.length >= NEAR && near.slice(0, NEAR).every(([, s]) => !s.bare);
       if (now - asked > LOOK && near.length > 4) {
         asked = now;
         view.value.set(me.x, me.y, tone.mean, me.look);
@@ -143,7 +173,7 @@ export const probes = (renderer: THREE.WebGLRenderer) => {
       before = now;
       renderer.setRenderTarget(null);
       renderer.autoClear = auto;
-      return { mean: tone.mean, wide };
+      return { mean: tone.mean, wide, ready };
     },
   };
 };

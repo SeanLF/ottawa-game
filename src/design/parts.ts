@@ -3,36 +3,41 @@ import type { Placed } from "./compose";
 
 export const W = 3.6, H = 3.3;
 export const FRAME = 0, BOARD = 1, GLASS = 2, LEAF = 3, CLOTH = 4, PLASTER = 5, LAMP = 6, GOODS = 7, DECK = 8, STONE = 9;
+/** From about 80 m a front is drawn plain: flat boards, panes and awnings, only the boxes and faces that show. Both forms lie in one buffer, the plain one first. */
+const BOTH = 3, CLOSE = 1, PLAIN = 2;
+/** The faces of a box that still show from far: its front, and the others where it stands out by half a metre. */
+const shown = (wide: number, tall: number, deep: number) => Math.min(wide, tall) < 0.075 && Math.max(wide, tall) < 3 && deep < 0.5 ? CLOSE : BOTH;
 class Shape {
-  at: number[] = []; up: number[] = []; uv: number[] = []; slot: number[] = []; index: number[] = [];
-  quad(p: number[][], n: number[], uv: number[][], slot: number) {
+  at: number[] = []; up: number[] = []; uv: number[] = []; slot: number[] = []; index: number[] = []; plain: number[] = [];
+  quad(p: number[][], n: number[], uv: number[][], slot: number, when = BOTH) {
     const o = this.slot.length;
     p.forEach((q, k) => { this.at.push(...q); this.up.push(...n); this.uv.push(...uv[k]); this.slot.push(slot); });
-    this.index.push(o, o + 1, o + 2, o, o + 2, o + 3);
+    for (const [list, form] of [[this.index, CLOSE], [this.plain, PLAIN]] as const) if (when & form) list.push(o, o + 1, o + 2, o, o + 2, o + 3);
     return this;
   }
-  box(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, slot: number, back = false) {
-    const X = x1 - x0, Y = y1 - y0, Z = z1 - z0, m = (a: number, b: number) => [[0, 0], [a, 0], [a, b], [0, b]], r = (a: number, b: number) => a >= b ? m(a, b) : [[0, 0], [0, a], [b, a], [b, 0]];
-    this.quad([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1], r(X, Y), slot);
-    this.quad([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], [1, 0, 0], r(Z, Y), slot);
-    this.quad([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0], r(Z, Y), slot);
-    this.quad([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], [0, 1, 0], r(X, Z), slot);
-    this.quad([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], r(X, Z), slot);
+  box(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, slot: number, back = false, when = shown(x1 - x0, y1 - y0, z1 - z0)) {
+    const X = x1 - x0, Y = y1 - y0, Z = z1 - z0, side = Z < 0.5 || Y < 0.12 ? CLOSE : when, lid = Z < 0.3 || X < 0.5 ? CLOSE : when, m = (a: number, b: number) => [[0, 0], [a, 0], [a, b], [0, b]], r = (a: number, b: number) => a >= b ? m(a, b) : [[0, 0], [0, a], [b, a], [b, 0]];
+    this.quad([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1], r(X, Y), slot, when);
+    this.quad([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], [1, 0, 0], r(Z, Y), slot, side);
+    this.quad([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0], r(Z, Y), slot, side);
+    this.quad([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], [0, 1, 0], r(X, Z), slot, lid);
+    this.quad([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], r(X, Z), slot, Z < 0.5 ? CLOSE : lid);
     if (back) this.quad([[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], [0, 0, -1], r(X, Y), slot);
     return this;
   }
   boards(x0: number, x1: number, y0: number, y1: number, z: number, wide = 0.15) {
     const n = Math.max(1, Math.round((x1 - x0) / wide)), w = (x1 - x0) / n;
     this.quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], [0, 0, 1], [[0, 0], [0, x1 - x0], [y1 - y0, x1 - x0], [y1 - y0, 0]], BOARD);
-    for (let k = 0; k <= n; k += 1) { const x = x0 + k * w; if (k % 2 === 0) this.box(Math.max(x0, x - 0.022), Math.min(x1, x + 0.022), y0, y1, z, z + 0.035, BOARD); }
+    for (let k = 0; k <= n; k += 1) { const x = x0 + k * w; if (k % 2 === 0) this.box(Math.max(x0, x - 0.022), Math.min(x1, x + 0.022), y0, y1, z, z + 0.035, BOARD, false, CLOSE); }
     return this;
   }
   glass(x0: number, x1: number, y0: number, y1: number, z: number, panes = 2, bars: number[] = [], t = 0.055) {
     this.quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], GLASS);
-    const f = z + 0.07;
-    this.box(x0 - t, x0 + t, y0 - t, y1 + t, z, f, FRAME).box(x1 - t, x1 + t, y0 - t, y1 + t, z, f, FRAME).box(x0, x1, y0 - t, y0 + t, z, f, FRAME).box(x0, x1, y1 - t, y1 + t, z, f, FRAME);
-    for (let k = 1; k < panes; k += 1) { const x = x0 + (x1 - x0) * k / panes; this.box(x - 0.025, x + 0.025, y0, y1, z, f - 0.015, FRAME); }
-    for (const y of bars) this.box(x0, x1, y - 0.025, y + 0.025, z, f - 0.015, FRAME);
+    this.quad([[x0 - t, y0 - t, z - 0.02], [x1 + t, y0 - t, z - 0.02], [x1 + t, y1 + t, z - 0.02], [x0 - t, y1 + t, z - 0.02]], [0, 0, 1], [[0, 0], [x1 - x0, 0], [x1 - x0, y1 - y0], [0, y1 - y0]], FRAME, PLAIN);
+    const f = z + 0.07, bar = (a: number, b: number, c: number, d: number, e: number) => this.box(a, b, c, d, z, e, FRAME, false, CLOSE);
+    bar(x0 - t, x0 + t, y0 - t, y1 + t, f); bar(x1 - t, x1 + t, y0 - t, y1 + t, f); bar(x0, x1, y0 - t, y0 + t, f); bar(x0, x1, y1 - t, y1 + t, f);
+    for (let k = 1; k < panes; k += 1) { const x = x0 + (x1 - x0) * k / panes; bar(x - 0.025, x + 0.025, y0, y1, f - 0.015); }
+    for (const y of bars) bar(x0, x1, y - 0.025, y + 0.025, f - 0.015);
     return this;
   }
   frame(y1 = H, z1 = 0.2) { return this.box(-W / 2 - 0.09, -W / 2 + 0.09, 0, y1, 0, z1, FRAME).box(-W / 2, W / 2, y1 - 0.24, y1, 0, z1 - 0.02, FRAME); }
@@ -41,7 +46,7 @@ class Shape {
     const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (let k = 0; k < count; k += 1) {
       const x = x0 + (x1 - x0) * (k + r()) / count, q = size * (0.7 + 0.7 * r()), a = (r() - 0.5) * 2.4, down = hang && r() < 0.5, cy = down ? y - r() * hang : y + q * 0.3 * r(), cz = z + (r() - 0.4) * 0.22, c = Math.cos(a) * q / 2, d = Math.sin(a) * q / 2, lean = (r() - 0.3) * 0.5 * q;
-      this.quad([[x - c, cy - q / 2, cz - d], [x + c, cy - q / 2, cz + d], [x + c, cy + q / 2, cz + d + lean], [x - c, cy + q / 2, cz - d + lean]], [Math.sin(a) * 0.3, 0.75, 0.6], climbs || down ? [[2, 0], [3, 0], [3, 1], [2, 1]] : [[0, 0], [1, 0], [1, 1], [0, 1]], LEAF);
+      for (const [e, when] of k % 4 ? [[1, CLOSE]] : [[1, CLOSE], [1.75, PLAIN]]) this.quad([[x - c * e, cy - q * e / 2, cz - d * e], [x + c * e, cy - q * e / 2, cz + d * e], [x + c * e, cy + q * e / 2, cz + (d + lean) * e], [x - c * e, cy + q * e / 2, cz + (lean - d) * e]], [Math.sin(a) * 0.3, 0.75, 0.6], climbs || down ? [[2, 0], [3, 0], [3, 1], [2, 1]] : [[0, 0], [1, 0], [1, 1], [0, 1]], LEAF, when);
     }
     return this;
   }
@@ -52,7 +57,8 @@ class Shape {
     g.setAttribute("normal", new THREE.Float32BufferAttribute(this.up, 3));
     g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uv, 2));
     g.setAttribute("slot", new THREE.Float32BufferAttribute(this.slot, 1));
-    g.setIndex(this.index);
+    g.setIndex([...this.plain, ...this.index]);
+    g.userData.plain = this.plain.length;
     return g;
   }
 }

@@ -1,5 +1,6 @@
 import { type Control, controlSets, type PadButton, padButtons, type PadKey, type PadStick, padSticks, type Remapping, remapping, resolve } from "./controls/resolve.ts";
 import { padOf } from "./controls/family.ts";
+import { holderOf } from "./controls/holder.ts";
 import raw from "./controls/sets.json" with { type: "json" };
 import games from "./games/games.json" with { type: "json" };
 
@@ -16,7 +17,7 @@ export const touch: typeof mouse = [
   { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom the map", how: "Pinch on the map" },
 ];
 
-const LONG = 250, WAKE = 6, ROOM = "base", LAYERS = ["photo", "map", "find", "tell", "world", "sheet", "menu", ...Object.keys(games), "over"], FIELDS = ["search", "tell"];
+const LONG = 250, WAKE = 6, ROOM = "base", LAYERS = ["photo", "map", "find", "tell", "world", "sheet", "menu", "newer", "tennis", ...Object.keys(games), "over", "cover"], FIELDS = ["search", "tell"];
 const sets = controlSets.parse(raw), known = new Set(Object.values(sets).flatMap((s) => s.controls.map((c) => c.action)));
 const own = (): Remapping => {
   try {
@@ -73,6 +74,8 @@ export const input = {
   device: () => device,
   family: () => pad.family,
   pad: () => pad.says,
+  /** The controller that gave the last input, or null when that came from keys, mouse or touch. */
+  holder: () => (device === "pad" ? held : null),
   get active(): readonly Control[] { return active; },
   get layers(): readonly string[] { return layers; },
   get down(): ReadonlySet<PadKey> { return down; },
@@ -90,7 +93,7 @@ export const input = {
   },
   read: (still: boolean) => {
     const all = still ? [] : navigator.getGamepads().filter((p) => p !== null), was = new Set(down);
-    held = all.find((p) => p.buttons.some((b) => b.pressed)) ?? all.find((p) => p.index === held?.index) ?? all[0] ?? null;
+    held = holderOf(all, held);
     down.clear();
     for (const [k, at] of Object.entries(padSticks) as [PadStick, number][]) {
       sticks[k] = [soft(held?.axes[at] ?? 0), -soft(held?.axes[at + 1] ?? 0)];

@@ -3,6 +3,7 @@ import { company, type Seat } from "./bodies";
 import { me } from "./core";
 import { actOf, lean, type Motion, pedal, pickOther, type Rows } from "./people/motion";
 import table from "./people/riders.json";
+import { chosen } from "./people/chosen";
 import { drive, packed, type Vehicle, type Yard } from "./wheels";
 import { toss } from "./people/clothes";
 import { world as town } from "./world";
@@ -10,9 +11,9 @@ import { world as town } from "./world";
 interface Child { who: number; own: number; size: number; slot: number; shell: number }
 export interface Rider { child?: Child; glance?: number; who: number; own: number; slot: number; shape: number; shell: number }
 export interface Cyclist { x: number; y: number; kind: number; v: number; paint: THREE.Color; draw: number; look: number; move: Motion; rider: Rider | null; yard: Yard | null }
+export { chosen };
 type Style = keyof typeof table.bare;
 const RAISED = 0.6, NEAR = 32;
-const chosen = (of: Record<string, number>, toss: number): string => { const all = Object.entries(of); let left = toss * all.reduce((a, [, n]) => a + n, 0); for (const [k, n] of all) { left -= n; if (left <= 0) return k; } return all[0][0]; };
 export const riders = async (scene: THREE.Scene) => {
   const { all, list, grown, seats, perched, begin, set } = await company(scene), small = table.child.people.map((id) => all.findIndex((k) => k.id === id)), rows = list.map(({ frames }) => Object.fromEntries(Object.entries(seats.rows).map(([fit, { ride, stop }]) => [fit, { ride: [ride[0] + frames, ride[1]], stop: [stop[0] + frames, stop[1]] } satisfies Rows])));
   const tilt = new THREE.Matrix4(), cap = new THREE.Matrix4(), at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), across = new THREE.Vector3(1, 0, 0), up = new THREE.Vector3(0, 1, 0), bent = new THREE.Quaternion(), tone = new THREE.Vector4(), seated = new THREE.Matrix4(), bowl = (yard: Yard) => yard.list.findIndex((v) => v.id === "helmet-bowl");
@@ -60,5 +61,5 @@ export const riders = async (scene: THREE.Scene) => {
     const poses = seat.heads[fit], f = r.move.down * (poses.length - 1), k = Math.min(poses.length - 2, Math.floor(f)), [a, b] = [poses[k], poses[k + 1]];
     wear(r, slot, shape, shell, a.map((from, q) => from + (b[q] - from) * (f - k)), seat.skull, place, glance);
   };
-  return { grown, begin, mount, part, step, tip, wind, show };
+  return { grown, begin, mount, part, step, tip, wind, show, nameOf: ({ who }: Rider): string => list[who].id };
 };

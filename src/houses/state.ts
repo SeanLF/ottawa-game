@@ -1,0 +1,13 @@
+/** How a block of houses is built: with depth in its windows and all ornament, without them, or as bare walls, panes and roofs. */
+export type Form = "deep" | "plain" | "bare";
+/** Metres from the edge of a block to which a form reaches, and how much farther houses keep the one they have. */
+const DEEP = 75, PLAIN = 250, SLACK = 20;
+export type State = "none" | "making" | "made";
+/** The form for houses this far away, given the one they have now (null: none yet). */
+export const fits = (far: number, form: Form | null): Form => (far < DEEP + (form === "deep" ? SLACK : 0) ? "deep" : far < PLAIN + (form === "bare" || form === null ? 0 : SLACK) ? "plain" : "bare");
+/** What is still to come for a block: `lots` houses are drawn there, `read` is the version that stands in the scene (null while the block has not been read), `broken` means that no answer will come any more. */
+export const stateOf = (lots: number, read: { far: number; form: Form | null } | null, broken: boolean): State => {
+  if (!lots) return "none";
+  if (read && read.form !== null && (broken || read.form === fits(read.far, read.form))) return "made";
+  return broken ? "none" : "making";
+};

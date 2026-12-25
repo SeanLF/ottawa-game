@@ -1,12 +1,16 @@
 import type { WebGLRenderer } from "three";
 import { StatsProfiler } from "stats-gl";
+import { toLngLat, toLocal } from "./frame";
+import { codeOf, degreesOf } from "./chrome/point.ts";
+import { felt } from "./player/feel";
 import { live, say, see, show, type StatsSize } from "./chrome/view";
 
 export interface Facts { blocks: number; growing: number; built: number; fronts: number; x: number; y: number; height: number; speed: number; scale: number; finished: number | null }
 interface Now extends Facts { fps: number; cpu: number; worst: number; wide: number; high: number; triangles: number; calls: number; shapes: number; textures: number }
 const SIZES: StatsSize[] = ["off", "small", "large"], SPAN = 180, SLOW = 1000 / 30;
 const whole = new Intl.NumberFormat("en"), short = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
-export const readings: { name: string; says: string; small?: true; of: (n: Now) => string }[] = [
+const grid = { toLngLat, toLocal };
+export const readings: { name: string; says: string; small?: true; copies?: true; of: (n: Now) => string }[] = [
   { name: "fps", says: "FPS", small: true, of: (n) => String(Math.round(n.fps)) },
   { name: "frame", says: "Frame", small: true, of: (n) => `${(1000 / Math.max(1, n.fps)).toFixed(1)} ms` },
   { name: "low", says: "1% low", of: (n) => n.worst ? String(Math.round(1000 / n.worst)) : "0" },
@@ -19,7 +23,10 @@ export const readings: { name: string; says: string; small?: true; of: (n: Now) 
   { name: "built", says: "Last block took", of: (n) => `${Math.round(n.built)} ms` },
   { name: "fronts", says: "Detailed blocks", of: (n) => String(n.fronts) },
   { name: "at", says: "Place", of: (n) => `${Math.round(n.x)}, ${Math.round(n.y)} at ${Math.round(n.height)} m` },
+  { name: "degrees", says: "Copy latitude and longitude", copies: true, of: (n) => degreesOf(n.x, n.y, grid) },
+  { name: "code", says: "Copy the Plus Code", copies: true, of: (n) => codeOf(n.x, n.y, grid) },
   { name: "speed", says: "Speed", of: (n) => `${Math.round(n.speed * 3.6)} km/h` },
+  { name: "felt", says: "Vibration", of: () => felt.map((f) => `${f.cause} ${Math.round((performance.now() - f.at) / 1000)} s ago`).join("\n") || "none" },
 ];
 export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
   const core = new StatsProfiler({ logsPerSecond: 4 }), frames = new Float32Array(SPAN);

@@ -18,6 +18,7 @@ gl_PointSize = age < 0.0 || age > 1.0 ? 0.0 : born.y * (0.35 + slow) * high * pr
   cloud.visible = false;
   scene.add(cloud);
   return {
+    all: [cloud],
     burst: (x: number, y: number, z: number, [r, green, b]: readonly [number, number, number], many: number, wide: number): void => {
       last = uni.uT.value;
       for (let k = 0; k < many; k += 1) {

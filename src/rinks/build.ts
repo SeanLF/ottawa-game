@@ -6,7 +6,7 @@ import { built } from "../water/stone";
 import { hash } from "../green/chance";
 import type { Post } from "../room";
 import rules from "./rinks.json" with { type: "json" };
-import { frameOf, gateOf, type Loop, outward, type Point, pointOn, world } from "./turn";
+import { frameOf, gateOf, type Loop, outward, type Point, pointOn, topOf, world } from "./turn";
 import { sheet } from "./sheet";
 
 export interface Rink { name: string; kind: keyof typeof rules.kinds; change: string; light: boolean; world: string; spread: number; ring: [number, number][] }
@@ -14,7 +14,7 @@ export interface Seat { x: number; y: number; z: number; face: number }
 export interface Built { group: THREE.Group; level: number; seats: Seat[]; posts: Post[] }
 type Height = (x: number, y: number) => number | null;
 const facing = (loop: Loop, s: number, level: number): Place => { const [x, y] = pointOn(loop, s), [nx, ny] = outward(loop, s); return (along, over, high) => [x - ny * along + nx * over, y + nx * along + ny * over, level + high]; };
-const post = (h: Heap, [x, y, z]: Spot, thick: number, tall: number, kind: number, show: number) => {
+export const post = (h: Heap, [x, y, z]: Spot, thick: number, tall: number, kind: number, show: number) => {
   const t = thick / 2, c = [[-t, -t], [t, -t], [t, t], [-t, t]], up = z + tall;
   c.forEach(([ax, ay], k) => { const [bx, by] = c[(k + 1) % 4]; face(h, [[x + ax, y + ay, z], [x + bx, y + by, z], [x + bx, y + by, up], [x + ax, y + ay, up]], [[0, k * thick], [0, (k + 1) * thick], [tall, (k + 1) * thick], [tall, k * thick]], kind, -9, show); });
   for (const [at, turn] of [[up, 1], [z, -1]]) face(h, (turn > 0 ? c : [...c].reverse()).map(([a, b]): Spot => [x + a, y + b, at]), c.map(([a, b]): [number, number] => [a, b]), kind, -9, show);
@@ -59,9 +59,10 @@ const heaped = (h: Heap, loop: Loop, ground: (x: number, y: number) => number, l
   for (let k = 0; k < n; k += 1) for (let q = 0; q < many - 1; q += 1) { const A = o + k * many + q, B = o + ((k + 1) % n) * many + q; h.index.push(A, B + 1, B, A, A + 1, B + 1); }
 };
 export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
-  const row = rules.kinds[rink.kind], show = row.frost === "early" ? FROST : ICE, frame = frameOf(loop), found: number[] = [];
-  for (const out of [0.15, 0.5, 0.8, 1, 1.04]) for (let s = 0; s < loop.long; s += 3) { const [x, y] = pointOn(loop, s), z = height(loop.mid[0] + (x - loop.mid[0]) * out, loop.mid[1] + (y - loop.mid[1]) * out); if (z === null) return null; found.push(z); }
-  const level = Math.max(...found) + 0.04, ground = (x: number, y: number) => height(x, y) ?? level, h = heap(), group = new THREE.Group(), seats: Seat[] = [], posts: Post[] = [], n = Math.round(loop.long), at = (u: number, v: number, high: number): Spot => [...world(frame, u, v), level + high];
+  const row = rules.kinds[rink.kind], show = row.frost === "early" ? FROST : ICE, frame = frameOf(loop);
+  const top = topOf(loop, height);
+  if (top === null) return null;
+  const level = top + 0.04, ground = (x: number, y: number) => height(x, y) ?? level, h = heap(), group = new THREE.Group(), seats: Seat[] = [], posts: Post[] = [], n = Math.round(loop.long), at = (u: number, v: number, high: number): Spot => [...world(frame, u, v), level + high];
   const gate = gateOf(loop, frame, level, height, rules.gates[rink.name as keyof typeof rules.gates] as Point | undefined);
   const apart = (s: number) => { const d = Math.abs(s - gate) % loop.long; return Math.min(d, loop.long - d); }, hut = rink.change === "hut", size = rink.kind === "court" ? rules.hut.court : rules.hut.other, ways = rules.ways[row.edge as keyof typeof rules.ways], way = (s: number) => { const part = loop.long / ways, d = (((s - gate) % part) + part) % part; return Math.min(d, part - d); }, open = (s: number) => apart(s) < (hut ? size[0] : rules.gap) / 2 + rules.trodden || way(s) < rules.gap / 2 + 0.7, thick = row.edge === "seat" ? rules.seat[1] : 0.12, tall = row.edge === "seat" ? rules.seat[0] : rules.board;
   if (row.edge !== "none") for (let k = 0; k < n; k += 1) {

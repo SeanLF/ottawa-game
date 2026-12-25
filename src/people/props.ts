@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me, sunWay, uni } from "../core";
+import { sendRows } from "../rows";
 import { LAID } from "./bones.glsl";
 import { shadow } from "./shadow";
 
@@ -39,7 +40,7 @@ const made = async (scene: THREE.Scene) => {
   };
   const kinds = Object.fromEntries(await Promise.all(PROPS.map(async (id) => { const [near, far] = await Promise.all([load(id, "near"), load(id, "far")]); return [id, { near: many(near, cloth), far: many(far, cloth), shade: many(far, dark) }]; }))) as Record<Prop, Record<"near" | "far" | "shade", THREE.InstancedMesh>>;
   let drawn = -1;
-  const all = Object.values(kinds).flatMap((k) => Object.values(k)), add = (mesh: THREE.InstancedMesh, at: THREE.Matrix4, a: number, b: number, c: number, d: number) => { if (mesh.count >= ROOM) return; const { own } = mesh.geometry.attributes; mesh.setMatrixAt(mesh.count, at); own.setXYZW(mesh.count, a, b, c, d); mesh.count += 1; mesh.visible = true; own.needsUpdate = true; mesh.instanceMatrix.needsUpdate = true; };
+  const all = Object.values(kinds).flatMap((k) => Object.values(k)), add = (mesh: THREE.InstancedMesh, at: THREE.Matrix4, a: number, b: number, c: number, d: number) => { if (mesh.count >= ROOM) return; const { own } = mesh.geometry.attributes; mesh.setMatrixAt(mesh.count, at); own.setXYZW(mesh.count, a, b, c, d); mesh.count += 1; mesh.visible = true; sendRows(own as THREE.BufferAttribute, mesh.count); sendRows(mesh.instanceMatrix, mesh.count); };
   return {
     begin: () => { if (drawn === uni.uT.value) return; drawn = uni.uT.value; for (const m of all) { m.count = 0; m.visible = false; } },
     put: (kind: Prop, at: THREE.Matrix4, floor: number, { r, g, b }: THREE.Color, rolled = 0) => {
