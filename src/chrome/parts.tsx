@@ -85,7 +85,7 @@ const Ending = ({ title, facts, note }: End) => (
 const Round = () => {
   const now = useView("game"), busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
   if (!now) return null;
-  const { hearts, arrows = [], counts, sight, hits, hurts, line, again, dims, drained, title, end, hit, keys = [] } = now;
+  const { hearts, arrows = [], counts, sight, hits, hurts, line, again, dims, drained, title, owes = [], end, hit, keys = [] } = now;
   return (
     <>
       {dims !== undefined && <i aria-hidden className={cn("pointer-events-none! fixed inset-0 bg-black transition-opacity duration-300 ease-out", dims ? "opacity-100" : "opacity-0")} />}
@@ -99,6 +99,7 @@ const Round = () => {
       )}
       {drained && <i aria-hidden className="pointer-events-none! fixed inset-0 backdrop-brightness-55 backdrop-grayscale-90 transition-opacity delay-200 duration-1000 ease-out starting:opacity-0" />}
       {title && <h2 role="status" className="pointer-events-none! fixed inset-x-0 top-[38%] text-center text-6xl font-semibold tracking-tight text-white transition-[opacity,scale] delay-500 duration-700 ease-out starting:scale-105 starting:opacity-0 max-sm:text-4xl">{title}</h2>}
+      {owes.length > 0 && <dl className="pointer-events-none! fixed top-[calc(38%+84px)] left-1/2 grid w-80 -translate-x-1/2 gap-1.5 text-[15px] text-white tabular-nums transition-opacity delay-1200 duration-700 ease-out starting:opacity-0">{owes.map(({ says: what, value }, k) => <div key={what} className={cn("flex justify-between gap-6", k === owes.length - 1 && "mt-1 border-t border-white/40 pt-2.5 font-semibold")}><dt>{what}</dt><dd>{value}</dd></div>)}</dl>}
       {!busy && arrows.map((turn, k) => (
         <span key={k} aria-hidden className="pointer-events-none! fixed size-0" style={{ left: `calc(50% + ${(Math.sin(turn) * 44).toFixed(1)}%)`, top: `calc(50% - ${(Math.cos(turn) * 36).toFixed(1)}%)` }}>
           <svg viewBox="0 0 24 24" className="absolute -top-4 -left-4 size-8 fill-[#d52b1e] stroke-white stroke-[1.5] drop-shadow-[0_1px_3px_#0008]" style={{ rotate: `${turn.toFixed(2)}rad` }}><path strokeLinejoin="round" d="M12 3L20 19L12 15L4 19Z" /></svg>

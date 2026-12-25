@@ -5,7 +5,7 @@ import { uni } from "../core";
 import type { Folk, Person } from "../folk";
 
 type Row = [x: number, y: number, z: number, a: number, b: number, c: number, d: number];
-const MOST = 10, FLASH = 0.06, MUZZLE = new THREE.Vector3(0, 0.05, 0.2);
+const MOST = 10, FLASH = 0.06, MUZZLE = new THREE.Vector3(0, 0.05, 0.2), SADDLE = 0.95, REACHES = new THREE.Vector3(-0.2, 1.4, 0.75);
 /** The lesson that teaches a body to aim, and where its hands hold what it aims with. */
 export const LESSON = "paintball-1", AIMS = "paint-aim";
 /** The pistols in the hands of those who aim, and the flash of a shot. */
@@ -21,6 +21,7 @@ export const sidearms = async (scene: THREE.Scene, crowd: Folk) => {
   return (all: readonly { p: Person; fired: number }[]): void => {
     let n = 0, lit = 0;
     for (const { p, fired } of all) {
+      if (crowd.parts.get(p)?.told?.mount && uni.uT.value - fired < FLASH && lit < MOST) { sparks.setMatrixAt(lit, one.compose(at.set(p.x, p.z + SADDLE, -p.y), turn.setFromAxisAngle(up, p.face + Math.PI / 2), whole).multiply(body.makeTranslation(REACHES))); lit += 1; }
       const rows = n < MOST && crowd.parts.get(p)?.told?.act === AIMS ? held[crowd.nameOf(p).replace(/_\d+.*$/, "")]?.[AIMS] : undefined;
       if (!rows) continue;
       const f = uni.uT.value * p.act[2] + p.act[3], low = Math.floor(f), part = f - low, a = rows[low % rows.length][0], b = rows[(low + 1) % rows.length][0];

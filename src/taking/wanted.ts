@@ -7,17 +7,22 @@ import { patience } from "./chase.ts";
 import { dims, type End, ended, hint, outlook, release, says, titled } from "./end.ts";
 import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
 import { comes, gives, rules } from "./law.ts";
+import { bill, BLANK, charged, type Sheet } from "./charges.ts";
+import { keeps } from "./custody.ts";
 import type { officers } from "./officers.ts";
 import { rumble } from "../player/feel";
 import type { Part } from "../games/zombies/gun.ts";
 import { harm, health, healed, hearts, struck, WHOLE } from "./health.ts";
 import type { Site } from ".";
 import type { whistle } from "./whistle.ts";
+import { world } from "../world";
 
+/** On Parliament Hill, by the East Block, where the Mounties had their desk. */
+const STATION = { x: -135, y: 420, face: 2.78 }, NIGHT = { arrest: 7, doctor: 3 };
 const FRESH = 7, FAR = 140, SETTLED = 0.6;
 /** The maple leaves he has, and the Mounties who come for them. They are loaded with the first leaf. */
 export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: () => string, fallen: (p: Person) => boolean, posts: { serves: (p: Person) => boolean; watched: () => { seen: boolean; more: number } }) => {
-  let law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), board: Board | null = null, end: End = null, life = WHOLE, hurts = 0, rose = -99, known = 0, top = 0, chase: Awaited<ReturnType<typeof officers>> | null = null, asked = false;
+  let sheet: Sheet = BLANK, owes: ReturnType<typeof bill> = [], law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), board: Board | null = null, end: End = null, life = WHOLE, hurts = 0, rose = -99, known = 0, top = 0, chase: Awaited<ReturnType<typeof officers>> | null = null, asked = false;
   const grown = (): Person[] => { const crowd = site.crowd(); return crowd ? crowd.people.filter((p) => !crowd.child(p)) : []; };
   const call = (): void => {
     const crowd = site.crowd();
@@ -27,8 +32,13 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
   };
   /** Down he goes, forwards under a Mountie's hand or backwards from a blow, and stays there until he is brought away. */
   const lies = (way: 1 | -1): void => { const { face } = site.pose(); site.throws(Math.cos(face) * way * 1.6, Math.sin(face) * way * 1.6, 0.6, Infinity); };
-  const freed = (): void => {
+  const freed = (hurt: boolean): void => {
     site.rises();
+    const { now, hour } = world.get();
+    if (!now) world.set({ hour: (hour + (hurt ? NIGHT.doctor : NIGHT.arrest)) % 24 });
+    sheet = BLANK;
+    owes = [];
+    if (!hurt) { law = CLEAN; life = WHOLE; chase?.leave(); site.brings(STATION.x, STATION.y); site.turn(STATION.face); return; }
     const to = release(grown(), me, FAR, (p) => outlook(p, site.free));
     law = CLEAN;
     life = WHOLE;
@@ -44,10 +54,13 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
   onHappen(({ what, kind, much }) => { if (what === "hurt" && (kind === "landing" || kind === "crash" || kind === "struck")) hit(harm(kind, much)); });
   return {
     leaves: (): number => law.leaves,
+    /** It goes on the bill and brings no new leaf. */
+    notes: (what: keyof typeof gives): void => { sheet = charged(sheet, what); },
     /** What stands on the screen about it. */
     board: (): Board | null => board,
     did: (what: keyof typeof gives, sure: boolean, ride = ""): void => {
       const { seen, more } = posts.watched();
+      sheet = charged(sheet, what);
       law = did(law, { ...gives[what], leaves: gives[what].leaves + more }, sure || seen || witnessed(grown(), me, rules), uni.uT.value, rules, ride);
       if (law.leaves) call();
     },
@@ -86,17 +99,21 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       if (law.leaves) top = Math.max(top, law.leaves);
       known = law.leaves;
       end = ended(end, { t, held, grips: patience(speed, rules, riding), fell: before > 0 && law.leaves === 0 });
-      if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; caught(); lies(-1); }
-      if (end?.kind === "lost" && was !== "lost") happen("lost", "", top);
+      const doctor = end?.kind === "free" && end.hurt === true;
+      if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; caught(); lies(-1); happen("down"); }
+      if (end?.kind === "lost" && was !== "lost") { happen("lost", "", top); sheet = BLANK; }
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
         happen("caught", "", top);
         end = { kind: "caught", since: t, ride: caught() };
+        owes = bill(sheet, gives);
+        happen("fined", "", [...sheet].reduce((n, [what, many]) => n + gives[what].fine * many, 1));
+        keeps(top, t);
         lies(1);
       }
       if (!law.leaves) top = 0;
-      if (end?.kind === "free" && was === "caught") freed();
+      if (end?.kind === "free" && was === "caught") freed(doctor);
       lights.ring = hidden && law.leaves && t - law.hidden > SETTLED ? ahead(law, t, rules) : 0;
-      board = { ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught", line: says(end), title: titled(end), again: false, dims: dims(end, t) };
+      board = { ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught", line: says(end), title: titled(end), ...(end?.kind === "caught" && !end.hurt && { owes }), again: false, dims: dims(end, t) };
     },
     held: (): boolean => end?.kind === "caught",
     order: (p: Person): Order | null => chase?.order(p) ?? null,

@@ -11,7 +11,7 @@ import type { Site } from ".";
 import type { whistle } from "./whistle.ts";
 
 interface Beat { does: Duty; since: number; heading: number; sees: boolean; looks: number; rides: boolean; far: number; fell: number; struck: number; shoots: number; fired: number }
-const SUIT = "serge-2", LOOKS = 0.2, NEXT = 1.4, HALF = 0.7, THERE = 2.5, CALLS = 9, ROOM = 3.4, HOOVES = 1.5, BESIDE = 1.1, DAZED = 1.8, JOLTS = 0.55;
+const SUIT = "serge-2", LOOKS = 0.2, NEXT = 1.4, HALF = 0.7, THERE = 2.5, CALLS = 9, ROOM = 3.4, HOOVES = 1.5, BESIDE = 1.1, DAZED = 1.8, JOLTS = 0.55, FARTHER = 1.7, RESTS = 4, SWAYS = 0.6;
 export const officers = async (stage: Pick<Site, "free" | "view"> & { crowd: () => Folk; fallen: (p: Person) => boolean; serves: (p: Person) => boolean }, rules: Chase, comes: readonly Force[], sound: ReturnType<typeof whistle>) => {
   const crowd = stage.crowd(), who = await Promise.all(table.officers.map((body) => crowd.hire(body, SUIT))), horse = await crowd.beast("horse");
   await crowd.learn("officer-1");
@@ -55,7 +55,11 @@ export const officers = async (stage: Pick<Site, "free" | "view"> & { crowd: () 
         seen ||= b.sees;
         if (t - b.fell < DAZED) { b.does = "walks"; continue; }
         const now = duty({ leaves, far, since: b.since, t, sees: b.sees, rides: b.rides }, rules, armed ? health.aim : null);
-        if (now.does === "aims") { if (b.does !== "aims") b.shoots = t + health.aim.settles * (0.7 + Math.random() * 0.6); else if (t > b.shoots && t - b.struck > JOLTS) { b.shoots = t + health.aim.each * (0.6 + Math.random() * 0.8); b.fired = t; sound.shot(heard(p)); if (Math.random() < odds(far, speed)) hits.push(where(Math.random())); } }
+        if (now.does === "aims" && b.does !== "aims") b.shoots = t + health.aim.settles * (0.7 + Math.random() * 0.6);
+        /** A rider shoots at a gallop too, from farther away and not as well. */
+        const rides = b.rides && armed !== null && b.sees && leaves >= health.aim.leaves && far < health.aim.range * FARTHER;
+        if (rides && b.shoots < t - RESTS) b.shoots = t + health.aim.settles * (0.7 + Math.random() * 0.6);
+        else if ((rides || (now.does === "aims" && b.does === "aims")) && t > b.shoots && t - b.struck > JOLTS) { b.shoots = t + health.aim.each * (0.6 + Math.random() * 0.8); b.fired = t; sound.shot(heard(p)); if (Math.random() < odds(far, speed) * (rides ? SWAYS : 1)) hits.push(where(Math.random())); }
         if (now.does !== b.does && now.does === "hails") call(p);
         if (now.does !== b.does || (now.does !== "catches" && now.does !== "aims")) b.since = now.since;
         b.does = now.does;
