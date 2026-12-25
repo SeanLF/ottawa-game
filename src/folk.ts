@@ -25,7 +25,7 @@ export interface Order { act: string; since?: number; pace?: number; to?: [dx: n
 export interface Rule { least: number; begin: (people: Person[], dt: number) => void; of: (p: Person) => Order | null; pet?: (d: Dog) => PetOrder | null }
 export interface PetOrder { act: DogAct; since?: number; back?: boolean; pace?: number; to?: [dx: number, dy: number]; ill?: number; gone?: boolean }
 export interface Dog { x: number; y: number; z: number; face: number; breed: number; own: number; size: number; act: "walk" | "run" | "stand" | "sniff"; from?: { x: number; y: number } }
-interface World extends Shore { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; lure?: (chance: () => number, x: number, y: number, stand: (far: number) => number) => { x: number; y: number } | null }
+interface World extends Shore { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; lure?: (chance: () => number, x: number, y: number, stand: (far: number) => number, fit: (x: number, y: number) => boolean) => { x: number; y: number } | null }
 const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2, BOLT = 5, NONE: readonly { x: number; y: number; r: number; moving?: boolean }[] = [];
 const outside = (): Air => { const { hour, month } = town.get(), { snow, rain } = skies(); return { hour, chill: chillOf(month, snow), rain }; }, inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true });
 export const folk = async (scene: THREE.Scene, world: World, own?: number[][], dense = 1, air: () => Air = own ? inside : outside) => {
@@ -78,7 +78,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
       const a = chance() * Math.PI * 2, r = close ? 6 + chance() * REACH * 0.9 : REACH * (0.6 + chance() * 0.38), here = near.get(`${Math.floor((me.x + Math.cos(a) * r) / GRID)},${Math.floor((me.y + Math.sin(a) * r) / GRID)}`);
       if (!here?.size) continue;
       const w = ways[[...here][Math.floor(chance() * here.size)]];
-      if (w.long > 1 && w.kind !== 2 && chance() < w.crowd * (w.now ?? 0) / most && clear(w)) return w;
+      if (w.long > 1 && w.kind !== 2 && chance() < (w.crowd * (w.now ?? 0) / most) ** 2 && clear(w)) return w;
     }
     return null;
   };
@@ -95,12 +95,14 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const pushed = (x: number, y: number): boolean => { for (const q of world.posts?.(x, y) ?? NONE) if (q.moving && Math.hypot(q.x - x, q.y - y) < q.r + 1.1) return true; return false; };
   const open = (x: number, y: number): boolean => !world.solid(x, y) && dry(world, x, y);
   /** A few people who stand and talk around one spot; `way` and `s` say where they walk on when somebody needs the room. */
-  const linger = (cx: number, cy: number, z: number, way: number, s: number, side: number, kerb = KERB): void => {
+  const linger = (cx: number, cy: number, z: number, way: number, s: number, side: number, door = false): void => {
     const now = air(), { id, members } = party(true, now, chance), many = members.length, kinds = cast(members, cx, cy), turn = chance() * 6.28;
-    if (world.track?.(cx, cy, 1.1) || (!me.dream && road?.(cx, cy, kerb))) return;
+    if (world.track?.(cx, cy, 1.1) || (!me.dream && road?.(cx, cy, door ? 1 : KERB))) return;
     for (let k = 0; k < many; k += 1) {
       const a = turn + k * 6.28 / many, r = many === 1 ? 0 : 0.42 + many * 0.09, px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
-      if (!world.solid(px, py) && !planted(px, py) && dry(world, px, py)) enter(members[k], id, 0, now.rain, kinds[k], { x: px, y: py, z: world.deck(px, py) ?? world.height(px, py) ?? z, face: a + Math.PI + (chance() - 0.5) * 0.3, way, forth: true, s, side });
+      if (world.solid(px, py) || planted(px, py) || !dry(world, px, py)) continue;
+      const one = enter(members[k], id, 0, now.rain, kinds[k], { x: px, y: py, z: world.deck(px, py) ?? world.height(px, py) ?? z, face: a + Math.PI + (chance() - 0.5) * 0.3, way, forth: true, s, side });
+      if (door) guests.add(one);
     }
   };
   /** The way that passes nearest to a spot, and how far along it. */
@@ -109,13 +111,14 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     for (const k of near.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? []) { const w = ways[k]; if (w.kind === 2) continue; for (let n = 1; n < w.far.length; n += 1) { const ax = w.at[n * 2 - 2], ay = w.at[n * 2 - 1], l = w.far[n] - w.far[n - 1] || 1, ux = (w.at[n * 2] - ax) / l, uy = (w.at[n * 2 + 1] - ay) / l, t = Math.max(0, Math.min(l, (x - ax) * ux + (y - ay) * uy)), d = Math.hypot(ax + ux * t - x, ay + uy * t - y); if (d < most) { most = d; best = [k, w.far[n - 1] + t]; } } }
     return best;
   };
-  /** The share of all people here who stand within `far` metres. */
-  const standing = (far: number): number => people.reduce((n, p) => n + (!p.pace && Math.hypot(p.x - me.x, p.y - me.y) < far ? 1 : 0), 0) / Math.max(20, people.length);
+  /** Those who came to stand before a door, and the share they are of all people, counted within `far` metres. */
+  const guests = new WeakSet<Person>();
+  const standing = (far: number): number => people.reduce((n, p) => n + (guests.has(p) && Math.hypot(p.x - me.x, p.y - me.y) < far ? 1 : 0), 0) / Math.max(20, people.length);
   const arrive = (close: boolean) => {
-    const door = rule ? null : world.lure?.(chance, me.x, me.y, standing);
+    const door = rule ? null : world.lure?.(chance, me.x, me.y, standing, (x, y) => { const dx = x - me.x, dy = y - me.y, far = Math.hypot(dx, dy); return far > (close ? 5 : dx * Math.cos(me.look) + dy * Math.sin(me.look) < 0 ? 25 : 60); });
     if (door) {
       const by = wayBy(door.x, door.y), z = world.height(door.x, door.y);
-      if (by && z !== null && !world.solid(door.x, door.y) && !planted(door.x, door.y) && !people.some((p) => Math.hypot(p.x - door.x, p.y - door.y) < 1.7)) linger(door.x, door.y, z, by[0], by[1], 0, 1);
+      if (by && z !== null && !world.solid(door.x, door.y) && !planted(door.x, door.y) && !people.some((p) => Math.hypot(p.x - door.x, p.y - door.y) < 1.7)) linger(door.x, door.y, z, by[0], by[1], 0, true);
       return;
     }
     const w = find(close);
@@ -232,7 +235,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     const usual = Math.round(Math.min(me.dream ? 210 : 130, total * (me.dream ? 1.8 : 1)) * share), want = me.lift > 90 || !layers().people ? 0 : Math.max(usual, rule?.least ?? 0);
     let left = people.length;
     const gone = new Set<Person>();
-    for (let k = people.length - 1; k >= 0; k -= 1) { const p = people[k], far = Math.hypot(p.x - me.x, p.y - me.y), told = parts.get(p)?.told; if (told?.gone && (told.into || far > 6)) { gone.add(p); left -= 1; continue; } if (told?.keep && far < REACH * 1.12) continue; if (!parts.get(p)?.lead && (far > REACH * 1.12 || (left > want * 1.15 && (far > 45 || !want)) || (!me.dream && ways[p.way].kind === 3))) { gone.add(p); left -= 1; } }
+    for (let k = people.length - 1; k >= 0; k -= 1) { const p = people[k], far = Math.hypot(p.x - me.x, p.y - me.y), told = parts.get(p)?.told; if (told?.gone && (told.into || far > 6)) { gone.add(p); left -= 1; continue; } if (told?.keep && far < REACH * 1.12) continue; if (!parts.get(p)?.lead && (far > REACH * 1.12 || (far > 115 && guests.has(p) && !rule) || (left > want * 1.15 && (far > 45 || !want)) || (!me.dream && ways[p.way].kind === 3))) { gone.add(p); left -= 1; } }
     if (gone.size) for (let k = people.length - 1; k >= 0; k -= 1) { const p = people[k], lead = parts.get(p)?.lead; if (gone.has(p) || (lead && gone.has(lead))) people.splice(k, 1); }
     for (let k = 0; k < 6 && people.length < want; k += 1) arrive(filled < want * 1.5);
     if (filled < want * 1.5) filled += 6;
