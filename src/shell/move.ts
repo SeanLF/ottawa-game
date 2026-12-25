@@ -18,7 +18,6 @@ const taken = async (id: string): Promise<boolean> => {
     if (!got) return false;
     unpack(localStorage, got);
     sessionStorage.setItem("me", JSON.stringify(got.me));
-    document.documentElement.style.cssText = got.kept.veil ?? "";
     return true;
   } catch (e) { console.warn("the hand-over is lost", String(e)); return false; }
 };

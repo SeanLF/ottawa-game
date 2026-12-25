@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <title>Ottawa</title>
-<style>html, body { margin: 0; height: 100%; background: var(--veil, linear-gradient(#7fb0d8, #d9e4ea 57%, #6b7173 72%)); }</style>
+<style>html, body { margin: 0; height: 100%; background: var(--veil, #5d6b76); }</style>
 <script>
 const [back = "/", veil = ""] = location.hash.slice(1).split("|").map(decodeURIComponent), home = () => location.replace(`${location.protocol}//${location.hostname === "localhost" ? "127.0.0.1" : "localhost"}:${location.port}/${back.replace(/^\/+/, "")}`);
 document.documentElement.style.cssText = veil;
