@@ -7,5 +7,9 @@
   { "for": ["food_and_beverage", "grocery", "market", "butcher", "farmers", "specialty", "convenience", "liquor"], "font": "700 40px 'Gill Sans', 'Avenir Next', sans-serif", "case": "upper", "board": [0.06, 0.18, 0.09], "ink": [0.93, 0.88, 0.72], "awning": [0.1, 0.27, 0.13] },
   { "for": ["bank", "credit_union", "post_office", "pharmacy", "drug", "library", "gym", "fitness", "sport"], "font": "600 40px 'Helvetica Neue', Helvetica, sans-serif", "case": "asis", "board": [0.045, 0.1, 0.24], "ink": [0.95, 0.95, 0.95], "awning": null },
   { "for": ["gift", "book", "art", "antique", "toy", "hobby", "music", "flower", "second_hand", "craft", "theatre", "theater", "cinema"], "font": "600 40px Futura, 'Avenir Next', sans-serif", "case": "asis", "board": [0.55, 0.34, 0.07], "ink": [0.07, 0.05, 0.03], "awning": [0.5, 0.27, 0.05] },
+  { "for": ["1890"], "font": "700 38px Superclarendon, Rockwell, serif", "case": "asis", "board": [0.02, 0.028, 0.022], "ink": [0.86, 0.66, 0.26], "awning": null },
+  { "for": ["1890"], "font": "600 42px 'Bodoni 72', Didot, serif", "case": "upper", "board": [0.72, 0.64, 0.46], "ink": [0.09, 0.03, 0.02], "awning": null },
+  { "for": ["1890"], "font": "700 38px Copperplate, Baskerville, serif", "case": "asis", "board": [0.09, 0.018, 0.014], "ink": [0.9, 0.84, 0.68], "awning": null },
+  { "for": ["1890"], "font": "italic 700 42px Baskerville, Georgia, serif", "case": "asis", "board": [0.014, 0.022, 0.05], "ink": [0.88, 0.8, 0.6], "awning": null },
   { "for": ["shopping", "service", "store", ""], "font": "600 40px 'Avenir Next', Avenir, sans-serif", "case": "asis", "board": [0.13, 0.14, 0.15], "ink": [0.92, 0.9, 0.85], "awning": [0.12, 0.17, 0.22] }
 ]

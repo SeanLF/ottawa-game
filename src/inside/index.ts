@@ -24,6 +24,7 @@ import { type City, styleOf } from "./style";
 import type { Piece } from "./furnish";
 import { dreamed } from "./dreamed";
 import places from "./places.json";
+import { past } from "../past";
 import { garden, type Goods, things } from "./things";
 import { walkersNear } from "./walkers";
 
@@ -171,7 +172,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
       const { info } = renderer;
       info.autoReset = false;
       info.reset();
-      doors.street.visible = within();
+      doors.street.visible = within() && !past();
       if (!within()) {
         city(camera);
         if (seen.length) view.draw(camera, seen, WARM, hall, false);

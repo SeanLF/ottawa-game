@@ -1,9 +1,10 @@
 import { fitted, PLANS, stretches } from "../design/shops.ts";
 import type { Ring, Spot } from "./outline.ts";
+import type { Stack } from "../old/stock.ts";
 import type { Row } from "./shape.ts";
 
 /** What the city data says about a house: its kind as /kinds numbers it, its height, the ground it covers and its middle. */
-export interface Lot { own: number; kind: number; top: number; area: number; at: Spot }
+export interface Lot { own: number; kind: number; top: number; area: number; at: Spot; /** How it looks, where that is known already: the houses of the 1890s come with their row and their chimneys. */ row?: Row; stacks?: readonly Stack[] }
 /** A lot with all that is needed to build it. For each side: whether a neighbour stands against it, and how many metres in front of it the street begins. */
 export interface Site extends Lot { rings: Ring[]; shut: boolean[][]; street: (number | null)[]; seed: number }
 

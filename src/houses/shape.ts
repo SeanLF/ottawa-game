@@ -32,7 +32,7 @@ export const face = z.strictObject({
   piers: z.strictObject({ each: z.int().min(1), wide: z.number().positive().default(0.5), tone: tone.optional() }).optional(), quoins: tone.optional(),
   cornice: z.strictObject({ tall: z.number().positive().default(0.7), deep: z.number().positive().default(0.5), tone: tone.optional(), on: z.enum(["none", "brackets", "dentils", "both"]).default("none"), rise: z.number().min(0).default(0) }).optional(),
   swags: z.strictObject({ tall: z.number().positive(), each: z.number().positive().default(2), tone }).optional(),
-  bays: z.array(bay).max(4).optional(), escape: escape.optional(),
+  bays: z.array(bay).max(4).optional(), escape: escape.optional(), /** From before there were electric meters and vents. */ aged: z.boolean().optional(),
   porch: z.strictObject({ tone, span: z.tuple([share, share]).default([0, 1]), deep: z.number().min(0.8).max(3.5).default(1.8), /** Without posts it is a small roof over the door. */ posts: z.boolean().default(true), up: z.int().min(1).max(3).default(1), roof: tone.default("#4a4744") }).optional(),
 });
 const roof = z.strictObject({

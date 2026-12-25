@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { room } from "../batch";
 import { type Circle, sight } from "../city/sight";
 import { me, uni } from "../core";
+import { past } from "../past";
 import { roofHeight } from "../design/roofs";
 import { live } from "../shell/live";
 import { fire } from "./fire";
@@ -106,7 +107,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     for (const s of rows.values()) {
       const { row, bed, wears, keys } = s, away = Math.hypot(row.x - x, row.y - y, lift);
       if (away >= FARTHEST && !s.shown && !s.extra) continue;
-      const radius = (sizes.get(wears ?? row.model) ?? 2) * s.wide, level = wears && !Object.hasOwn(moved, row.id) && (moving || here(row, !!me.dream)) ? levelAt(away, radius) : null;
+      const radius = (sizes.get(wears ?? row.model) ?? 2) * s.wide, level = wears && !Object.hasOwn(moved, row.id) && (moving || here(row, !!me.dream, past())) ? levelAt(away, radius) : null;
       if (level && s.z === null) s.z = foot(s);
       let now: Level | null = null;
       if (level && s.z !== null) {
@@ -150,7 +151,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
   Promise.all([import("./rows.json"), import("./roofs.json")]).then(([street, roofs]) => { for (const row of [...(street.default as Row[]), ...unfold(roofs.default)]) if (row.model === LOANED) loan.push(row); else put(row); }, (e) => { console.warn("no placed things", String(e)); });
   const posts = (x: number, y: number, wide: number): Post[] => {
     const out: Post[] = [], { thing } = live.get();
-    for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1) for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) { const cell = grid.get(cellOf(a, b)); if (cell) for (const p of cell) { const s = owners.get(p); if (s?.wears && here(s.row, !!me.dream) && !Object.hasOwn(thing, s.row.id) && !out.includes(p)) out.push(p); } }
+    for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1) for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) { const cell = grid.get(cellOf(a, b)); if (cell) for (const p of cell) { const s = owners.get(p); if (s?.wears && here(s.row, !!me.dream, past()) && !Object.hasOwn(thing, s.row.id) && !out.includes(p)) out.push(p); } }
     return out;
   };
   return { put, drop, show, posts, changed: () => shown, look: (eye: THREE.PerspectiveCamera | null, cast: Circle): void => { seen.step(fields.values(), eye, cast, stood); } };
