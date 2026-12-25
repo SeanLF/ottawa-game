@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { me, uni } from "../../core";
 import { sheet as skinOf } from "../../people/closet";
 import { figure, MINE } from "../../player/figure";
+import { MOVES } from "../../player/gait.ts";
 import type { Hold, Rides } from "../../player/hold";
 import { about } from "../../rides/board";
 import { type Act, carriage, type Now, REACHES, type Sheet, type Walk } from "./carriage.ts";
@@ -38,7 +39,7 @@ const bare = async (): Promise<THREE.MeshStandardMaterial> => new THREE.MeshStan
 const ONLY: Act = [0, 1, 0, 0], BONES = 25, FISTS = [0.8, 1] as const, /** The man with the rifle was recorded with a light one. */ HARD: Record<string, number> = { long: 1.8 }, /** How far under the picture the left hand waits, in metres. */ UNDER = 0.6;
 /** His body moves as recorded men did, see moves.mjs. */
 export const recorded = async (scene: THREE.Scene, holds: string, load: (file: string) => Promise<THREE.BufferGeometry>): Promise<Bearer> => {
-  const file = `me-guns-2-${holds}`, half = (name: string): Promise<Uint16Array> => get(name).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b)), [own, moves, walks, shape, skin, { acts }] = await Promise.all([get(`${file}.json`).then((r) => r.json() as Promise<Sheet>), half(`${file}.bones`), half("me-3.bones"), load(`arms-5-${holds}`), bare(), about()]);
+  const file = `me-guns-2-${holds}`, half = (name: string): Promise<Uint16Array> => get(name).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b)), [own, moves, walks, shape, skin, { acts }] = await Promise.all([get(`${file}.json`).then((r) => r.json() as Promise<Sheet>), half(`${file}.bones`), half(`${MOVES}.bones`), load(`arms-5-${holds}`), bare(), about()]);
   const cells = new Uint16Array(BONES * 12), floor = { value: 0 }, body = await figure(MINE.body, BONES, 1, floor, cells), his = carriage(own, moves, walks), stood = (acts as Record<"stand", Act>).stand, limbs = own.bones.flatMap((n, k) => (/^(clavicle|upperarm|lowerarm|hand)_/.test(n) ? [k] : [])), bones = limbs.map(() => new THREE.Bone());
     body.whole.visible = false;
   scene.add(body.whole);
