@@ -6,7 +6,7 @@ import { bodyOf, half, keptOf } from "../people/body.mjs";
 import { MINE } from "../people/mine.ts";
 
 /** Gives him two faster runs after the rows he has: a recorded sprint, and one half way between that and his jog, both in step with the jog. Run: node src/player/runs.mjs <folder of the models> <folder of the recordings> */
-const [out, from] = process.argv.slice(2), NAME = "me-2", TAKE = "sprint", ROWS = 24;
+const [out, from] = process.argv.slice(2), NAME = "me-3", TAKE = "sprint", ROWS = 24;
 for (const file of [`${NAME}.json`, `${NAME}.bones`]) if (existsSync(`${out}/${file}`)) throw new Error(`${file} is there already and the page may read it: choose a new name here and in self.ts`);
 const body = bodyOf(MINE.person), of = (name) => body.names.indexOf(name), kept = keptOf(body.names).map(of), names = kept.map((b) => body.names[b]), above = kept.map((b) => { let up = body.parents[b]; while (up >= 0 && !kept.includes(up)) up = body.parents[up]; return kept.indexOf(up); }), rest = kept.map((b) => body.rest[b]), feet = ["foot_l", "foot_r"].map((f) => names.indexOf(f)), n = kept.length;
 const about = JSON.parse(readFileSync(`${out}/me.json`, "utf8")), raw = readFileSync(`${out}/me.bones`), cells = new Uint16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2);
@@ -30,8 +30,17 @@ const balls = ["l", "r"].map((side, f) => { const at = body.rest[of(`ball_${side
 const lowered = (at) => { const down = Math.min(...SHARES.flatMap((s) => balls.map((b) => b(at(s)).y))); return (s) => { const p = at(s); return chained(p.turns, p.hips.clone().setY(p.hips.y - down)); }; };
 /** Half of it is its own mirror image half a round later: the runner came down lower on his left foot. */
 const twin = names.map((b) => names.indexOf(b.replace(/_([lr])$/, (_, s) => (s === "l" ? "_r" : "_l")))), mirrored = ({ turns, hips }) => ({ turns: twin.map((k) => { const { x, y, z, w } = turns[k]; return new Quaternion(x, -y, -z, w); }), hips: hips.clone().setX(-hips.x) }), even = (at) => (s) => { const p = mixed(at(s), mirrored(at(s + 0.5)), 0.5); return chained(p.turns, p.hips); };
+/** His chest turns while he leans far ahead, which swung his head a hand to either side. His back bends against it until little is left, and he looks where he runs. */
+const HEAD = names.indexOf("head"), SPINE = [1, 2, 3, 4, 5].map((k) => names.indexOf(`spine_0${k}`)), SWINGS = 0.2, over = (k) => { let share = SPINE.includes(k) ? (SPINE.indexOf(k) + 1) / SPINE.length : 0; for (let up = above[k]; !share && up >= 0; up = above[up]) if (up === SPINE.at(-1)) share = 1; return share; }, bends = names.map((_, k) => over(k));
+const calmed = (at) => { const mean = [HEAD, above[HEAD]].map((k) => [k, SHARES.reduce((sum, s) => { const q = at(s).turns[k], side = sum.dot(q) < 0 ? -1 : 1; return sum.set(sum.x + q.x * side, sum.y + q.y * side, sum.z + q.z * side, sum.w + q.w * side); }, new Quaternion(0, 0, 0, 0)).normalize()]); return (s) => { const p = at(s); for (const [k, q] of mean) p.turns[k] = p.turns[k].clone().slerp(q, k === HEAD ? 0.8 : 0.5); return chained(p.turns, p.hips); }; };
+const steady = (at) => (s) => {
+  let p = at(s);
+  const goal = p.at[0].x + (p.at[HEAD].x - p.at[0].x) * SWINGS;
+  for (let turn = 0; turn < 6; turn += 1) { const roll = (p.at[HEAD].x - goal) / (p.at[HEAD].y - p.at[0].y), { turns, hips } = p; p = chained(turns.map((q, k) => (bends[k] && k !== HEAD ? new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), roll * bends[k]).multiply(q) : q)), hips); }
+  return p;
+};
 const passes = (at) => { const D = 1 / 96, floor = Math.min(...SHARES.flatMap((s) => balls.map((b) => b(at(s)).y))), all = SHARES.flatMap((s) => { const p = at(s), b = balls[balls[0](p).y < balls[1](p).y ? 0 : 1]; return b(p).y < floor + 0.02 ? [(b(at(s - D)).z - b(at(s + D)).z) / (2 * D)] : []; }).sort((a, b) => a - b); return all[Math.floor(all.length * 0.6)]; };
-const fast = lowered(even((s) => sprint(s + shift))), middling = lowered((s) => { const p = mixed(jog(s), fast(s), 0.5); return chained(p.turns, p.hips); });
+const fast = lowered(steady(calmed(even((s) => sprint(s + shift))))), middling = lowered((s) => { const p = mixed(jog(s), fast(s), 0.5); return chained(p.turns, p.hips); });
 const scale = (own * count) / fps / passes(jog), rows = [], acts = { ...about.acts };
 for (const [name, at, seconds] of [["swift", middling, 0.72], ["sprint", fast, frames / 30]]) {
   const metres = passes(at) * scale;

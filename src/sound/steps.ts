@@ -19,7 +19,7 @@ export const groundOf = ({ room, ice, deck, roof, on, snow, dream, past }: Under
   if (past) return road === "road" ? "earth" : road === "slab" ? "wood" : "grass";
   return { road: "asphalt", slab: "stone", way: "gravel", bare: "grass", none: "stone" }[road ?? "none"] as Ground;
 };
-/** Where in its row of pictures a foot comes down, as a share of the row; measured in the bones of me-2.bones. */
+/** Where in its row of pictures a foot comes down, as a share of the row; measured in the bones of me-3.bones. */
 const DOWN: Record<string, readonly number[]> = { walk: [0.04, 0.54], run: [0.17, 0.67], swift: [0.21, 0.71], sprint: [0.21, 0.71] };
 /** Which foot has come down between two pictures: 0, 1, or null. He may also walk backwards. */
 export const trod = (act: string, was: number, now: number): number | null => {

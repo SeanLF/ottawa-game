@@ -20,7 +20,7 @@ import { sits } from "./sits";
 import { offered } from "../seats/places.ts";
 import { feet as soles } from "../sound/steps.ts";
 
-const WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, NOD = 16, FLAT = 1.5, THICK = 0.16, /** His walk and his three runs, see runs.mjs. */ MOVES = "me-2", /** Whoever holds something was made for a walk and a jog. */ HELD = 1;
+const WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, NOD = 16, FLAT = 1.5, THICK = 0.16, /** His walk and his three runs, see runs.mjs. */ MOVES = "me-3", /** Whoever holds something was made for a walk and a jog. */ HELD = 1;
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
 const half = (file: string): Promise<Uint16Array> => get(file).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b));
 const jumps = async (): Promise<Jumper> => { const [about, own, walks] = await Promise.all([get("me-jumps-1.json").then((r) => r.json() as Promise<Jumps>), half("me-jumps-1.bones"), half(`${MOVES}.bones`)]); return jumper(about, own, walks); };
