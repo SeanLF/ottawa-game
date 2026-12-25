@@ -1,13 +1,13 @@
 import { existsSync, statSync, writeFileSync } from "node:fs";
-import { BufferGeometry, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute, LatheGeometry, Matrix4, Shape, SphereGeometry, TorusGeometry, Vector2 } from "three";
+import { CylinderGeometry, LatheGeometry, SphereGeometry, TorusGeometry, Vector2 } from "three";
 import { writer } from "../../glb.mjs";
 import { REINS } from "./driving.ts";
-import { builder, DARK, KIND, LEATHER, p3 } from "./shapes.mjs";
+import { builder, DARK, IRON, KIND, LEATHER, p3, prism, runners, shell } from "./shapes.mjs";
 import { SEAT } from "./sitting.ts";
 import { io } from "./source.mjs";
 
 /** What horses pull in the 1890s, on wheels and, under the same body, on runners for the snow: `node src/people/carriages.mjs <models>`. The middle of the hind axle is the origin; the horse stands `horse` metres before it. */
-const [to] = process.argv.slice(2), write = writer(io, true), NAME = "drawn-1", IRON = "#2b2c2e", ASH = "#94713f", PINE = "#b08a55", PLANK = "#8b6a42", BLACK = "#14120f", BRASS = "#a9823a", CREAM = "#d8cdb0", HIDE = "#23180f", MAROON = "#54201a", PAINT = { kind: KIND.paint }, NOSE = 1.9, RING = [0.1, 1.71, 0.13], TIP = [0.44, 1.12, 0.72];
+const [to] = process.argv.slice(2), write = writer(io, true), NAME = "drawn-1", ASH = "#94713f", PINE = "#b08a55", PLANK = "#8b6a42", BLACK = "#14120f", BRASS = "#a9823a", CREAM = "#d8cdb0", HIDE = "#23180f", MAROON = "#54201a", PAINT = { kind: KIND.paint }, NOSE = 1.9, RING = [0.1, 1.71, 0.13], TIP = [0.44, 1.12, 0.72];
 /** The parts that move: hind wheels, front wheels with their axle, what turns with the horse, the shafts, the reins. */
 const PART = { hind: 1, fore: 2, turns: 3, shafts: 4, reins: 5 };
 if (existsSync(`${to}/rides/${NAME}.json`)) throw new Error(`${NAME} is there already and the page may read it: choose a new name here and in the traffic`);
@@ -21,13 +21,6 @@ const wheel = (b, x, r, z, part, colour, { spokes = 12, thick = 0.028 } = {}) =>
   b.tube([p3(x + Math.sign(x) * 0.10, r, z), p3(x + Math.sign(x) * 0.15, r, z)], 0.042, IRON, { ...o, sides: 8 });
   for (let k = 0; k < count; k += 1) { const a = k / count * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); b.tube([p3(x, r + c * 0.05, z + s * 0.05), p3(x, r + c * (r - 0.06), z + s * (r - 0.06))], b.fine ? 0.021 : 0.026, colour, { ...o, thin: 0.015, sides: 6 }); }
 };
-/** A flat shape seen from the side, as thick as from x0 to x1. */
-const prism = (b, line, x0, x1, colour, o = {}) => b.add(new ExtrudeGeometry(new Shape(line.map(([z, y]) => new Vector2(z, y))), { depth: x1 - x0, bevelEnabled: false }), colour, { ...o, m: new Matrix4().makeBasis(p3(0, 0, 1), p3(0, 1, 0), p3(1, 0, 0)).setPosition(x0, 0, 0) });
-/** A bent sheet with two sides. */
-const shell = (b, rows, colour, o = {}, thick = 0.014) => {
-  const wide = rows[0].length, make = (flip) => { const g = new BufferGeometry(), index = []; g.setAttribute("position", new Float32BufferAttribute(rows.flat().flatMap((p) => p.toArray()), 3)); for (let r = 0; r + 1 < rows.length; r += 1) for (let k = 0; k + 1 < wide; k += 1) { const a = r * wide + k, c = a + wide; index.push(...(flip ? [a, a + 1, c + 1, a, c + 1, c] : [a, c + 1, a + 1, a, c, c + 1])); } g.setIndex(index).computeVertexNormals(); const P = g.attributes.position, N = g.attributes.normal; for (let k = 0; k < P.count; k += 1) P.setXYZ(k, P.getX(k) + N.getX(k) * thick / 2, P.getY(k) + N.getY(k) * thick / 2, P.getZ(k) + N.getZ(k) * thick / 2); return g; };
-  for (const flip of [true, false]) b.add(make(flip), colour, o);
-};
 const roof = (b, wide, y, rise, z0, z1, colour, o = {}) => { const n = b.fine ? 9 : 5; shell(b, [z0, z1].map((z) => Array.from({ length: n }, (_, k) => { const s = k / (n - 1) * 2 - 1; return p3(s * wide, y + rise * (1 - s * s), z); })), colour, o, 0.03); };
 const lamp = (b, x, y, z) => { b.box(0.10, 0.15, 0.10, BRASS, x, y, z); b.box(0.105, 0.09, 0.07, "#ffe9b8", x + Math.sign(x) * 0.004, y + 0.01, z, { kind: KIND.lamp }); b.box(0.07, 0.09, 0.104, "#ffe9b8", x, y + 0.01, z + 0.002, { kind: KIND.lamp }); b.tube([p3(x, y + 0.07, z), p3(x, y + 0.13, z)], 0.035, BRASS, { sides: 6, thin: 0.018 }); };
 const spring = (b, x, y, z, part) => b.add(new TorusGeometry(0.3, 0.022, b.fine ? 5 : 3, b.fine ? 20 : 8), IRON, { part, m: b.at(x, y, z, 0, Math.PI / 2, 0, [1, 0.3, 1]) });
@@ -38,15 +31,6 @@ const shafts = (b, { hinge: [y, z], horse, part, thick = 0.028, colour = ASH, ap
   b.tube([p3(-0.4, y + (0.98 - y) * 0.5, horse - 1.62), p3(0.4, y + (0.98 - y) * 0.5, horse - 1.62)], 0.026, colour, o);
 };
 const reins = (b, [y, z], x, horse) => { if (!b.fine) return; for (const s of [1, -1]) { const from = p3(x + s * REINS[0], y + REINS[1], z + REINS[2]), end = p3(s * RING[0], RING[1], horse + RING[2]); b.tube(Array.from({ length: 5 }, (_, k) => from.clone().lerp(end, k / 4).add(p3(0, -0.09 * Math.sin(Math.PI * k / 4), 0))), 0.0065, HIDE, { part: PART.reins }); } };
-/** A pair of runners from z0 to z1, curled up in front, that carry a beam at `top`. */
-const runners = (b, x, z0, z1, top, part, colour, curl = 0.42) => {
-  for (const s of [1, -1]) {
-    b.tube([p3(s * x, 0.05, z0), p3(s * x, 0.03, (z0 + z1) / 2), p3(s * x, 0.035, z1 - 0.2), p3(s * x, 0.13, z1 + 0.06), p3(s * x, curl, z1 + 0.14)], 0.026, IRON, { part });
-    b.box(0.05, 0.07, z1 - z0 - 0.15, colour, s * x, 0.085, (z0 + z1) / 2 - 0.08, { part });
-    for (const t of [0.2, 0.8]) b.tube([p3(s * x, 0.09, z0 + (z1 - z0) * t), p3(s * (x - 0.05), top, z0 + (z1 - z0) * t)], 0.026, colour, { part, sides: 6 });
-  }
-  for (const t of [0.2, 0.8]) b.box(x * 2 + 0.06, 0.07, 0.08, colour, 0, top - 0.02, z0 + (z1 - z0) * t, { part });
-};
 const can = (b, x, y, z) => { b.add(new CylinderGeometry(0.15, 0.17, 0.46, b.fine ? 14 : 7), "#9aa1a4", { m: b.at(x, y + 0.23, z) }); b.add(new CylinderGeometry(0.09, 0.15, 0.10, b.fine ? 14 : 7), "#9aa1a4", { m: b.at(x, y + 0.51, z) }); b.add(new CylinderGeometry(0.11, 0.10, 0.06, b.fine ? 14 : 7), "#868d90", { m: b.at(x, y + 0.59, z) }); };
 const sack = (b, x, y, z, turn) => b.add(new SphereGeometry(0.24, b.fine ? 10 : 6, b.fine ? 7 : 4), "#b39c71", { m: b.at(x, y + 0.15, z, 0, turn, 0, [1.35, 0.66, 0.9]) });
 
