@@ -99,12 +99,12 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   const ga: number[] = [], gi: number[] = [], tall = drops(G, n), shade = shelter(G, n, x0, y0, overhead(x0, y0, CELL));
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) ga.push(x0 + x * 2, G[y * n + x], -(y0 + y * 2));
   for (let y = 0; y < n - 1; y += 1) for (let x = 0; x < n - 1; x += 1) { const o = y * n + x; gi.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
-  const [maskMap, driveMap, paveMap] = await Promise.all([opaque(d.mask, false, { flip: false }), opaque(d.drive, false, { flip: false }), d.pave ? opaque(d.pave, false, { flip: false, red: true }) : null]), edge = { ...maskMap.image };
+  const [maskMap, driveMap, paveMap] = await Promise.all([opaque(d.mask, false, { flip: false }), opaque(d.drive, false, { flip: false }), d.pave ? opaque(d.pave, false, { flip: false, red: true }) : null]), edge = { ...maskMap.image }, paving = paveMap && { pave: { ...paveMap.image }, drive: { ...driveMap.image }, kerb: plot.kerb };
   const land = mesh(ga, gi, { drop: [Array.from(tall), 1], shade: [Array.from(shade), 1] }, groundMaterial(plot, maskMap, driveMap, paveMap), null, false);
   land.renderOrder = 2;
   land.geometry.setIndex(LEVELS[0]);
   group.add(land);
-  const { grove, low } = plants({ i, j, n, ground: G, group, shade, tall }, T, floats(d.bush ?? ""), born, G[0], edge, S, d.shrubs, d.scatter, ground.filter((k) => !late[W[k + 7]] && [1, 5].includes(kindOf(W[k + 7]))).map((k) => ({ line: W.subarray(k, k + 4), top: W[k + 5], civic: kindOf(W[k + 7]) === 5 })), rink);
+  const { grove, low } = plants({ i, j, n, ground: G, group, shade, tall }, T, floats(d.bush ?? ""), born, G[0], edge, S, d.shrubs, d.scatter, ground.filter((k) => !late[W[k + 7]] && [1, 5].includes(kindOf(W[k + 7]))).map((k) => ({ line: W.subarray(k, k + 4), top: W[k + 5], civic: kindOf(W[k + 7]) === 5 })), rink, paving);
   const posts: Block["posts"] = [];
   for (let k = 0; k < T.length; k += 6) posts.push({ x: T[k], y: T[k + 1], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), dream: T[k + 5] > 0.5, skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]) });
   const walls = () => {
