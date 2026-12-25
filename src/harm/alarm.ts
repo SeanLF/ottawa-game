@@ -1,16 +1,21 @@
 import * as THREE from "three";
 import { me } from "../core";
+import { sounds } from "../games/sounds";
+import { recorded } from "../sound/recorded.ts";
 import { horns } from "../street/horns";
 import { type Signals, signals } from "../street/signals";
+import { shards } from "./harm.ts";
 import { rings, tells } from "./ringing.ts";
 import { standing } from "./standing";
 
 const SEEN = 200;
-/** The alarms of parked cars: all lamps flash, and the horn sounds until it gives up. Nothing is made before the first one goes off. */
+/** Breaking windows, and the alarms of parked cars: all lamps flash, and the horn sounds until it gives up. Nothing is made before the first one goes off. */
 export const alarms = (scene: THREE.Scene) => {
-  const noise = horns(), place = new THREE.Matrix4();
+  const noise = horns(), kept = recorded(sounds()), place = new THREE.Matrix4();
   let lamps: Signals | null = null, lit = false, was = 0;
+  kept.wants("glass");
   return (t: number): void => {
+    for (const at of shards.splice(0)) kept.say("glass", at ? { left: Math.sin(Math.atan2(at.y - me.y, at.x - me.x) - me.look), far: Math.hypot(at.x - me.x, at.y - me.y) } : undefined);
     const all = standing().filter((c) => rings(c.rings, t));
     if (!all.length && !lit) { was = t; return; }
     lamps ??= signals(scene);

@@ -1,4 +1,4 @@
-import { type Harm, models, struck } from "../harm/harm.ts";
+import { type Harm, models, splinters, struck } from "../harm/harm.ts";
 import type { Contact } from "./contact.ts";
 import type { Vehicle } from "./move.ts";
 
@@ -12,4 +12,4 @@ let wore: Mount | string | null = null;
 /** Another ride under him has its own dents; one from the wheel is new. */
 export const wears = (ride: Vehicle | null): void => { const now = taken.now ?? ride; if (now === wore) return; wore = now; worn.harm = taken.now?.harm; };
 /** He drove his car into something. */
-export const batter = (model: string, face: number, { cause, into, side }: Contact): void => { const own = models.get(model); if (own) worn.harm = struck(worn.harm, own.shell, own.panes, { from: side - face, into, thin: cause === "post" || cause === "tree" }); };
+export const batter = (model: string, face: number, { cause, into, side }: Contact): void => { const own = models.get(model), had = worn.harm; if (!own) return; worn.harm = struck(had, own.shell, own.panes, { from: side - face, into, thin: cause === "post" || cause === "tree" }); splinters(had, worn.harm, null); };

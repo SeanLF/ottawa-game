@@ -61,12 +61,16 @@ export const cracks = (pane: Pane): boolean => pane.high[0] - pane.low[0] > 0.6 
 export interface Car { x: number; y: number; z: number; model: string; dx?: number; dy?: number; face?: number; harm?: Harm }
 /** The outline and the windows of each model, filled in when it is loaded. */
 export const models = new Map<string, { shell: Shell; panes: readonly Pane[] }>();
+/** Where a window has just broken, null for his own car: whoever makes the sounds takes them out. */
+export const shards: ({ x: number; y: number } | null)[] = [];
+export const splinters = (had: Harm | undefined, now: Harm | undefined, at: { x: number; y: number } | null): void => { if ((had?.panes ?? 0) !== (now?.panes ?? 0)) shards.push(at); };
 const wayOf = ({ dx, dy, face = 0 }: Car): number => (dx === undefined || dy === undefined ? face : Math.atan2(dy, dx));
 /** Something drove into this car from where `by` is. */
-export const dents = (car: Car, by: { x: number; y: number }, into: number, thin = false): void => { const model = models.get(car.model); if (model) car.harm = struck(car.harm, model.shell, model.panes, { from: Math.atan2(by.y - car.y, by.x - car.x) - wayOf(car), into, thin }); };
+export const dents = (car: Car, by: { x: number; y: number }, into: number, thin = false): void => { const model = models.get(car.model), had = car.harm; if (!model) return; car.harm = struck(had, model.shell, model.panes, { from: Math.atan2(by.y - car.y, by.x - car.x) - wayOf(car), into, thin }); splinters(had, car.harm, { x: car.x, y: car.y }); };
 /** Something hit it at this place: east, north, up. True when a window broke. */
 export const breaks = (car: Car, [x, y, z]: readonly [number, number, number], reach?: number): boolean => {
   const model = models.get(car.model), had = car.harm, way = wayOf(car), c = Math.cos(way), s = Math.sin(way), dx = x - car.x, dy = y - car.y;
   if (model) car.harm = pierced(had, model.panes, [dy * c - dx * s, z - car.z, dx * c + dy * s], reach);
+  splinters(had, car.harm, { x, y });
   return car.harm !== had;
 };

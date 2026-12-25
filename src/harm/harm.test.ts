@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { breaks, type Car, cracks, dents, glazed, models, type Pane, pierced, rim, rows, struck } from "./harm.ts";
+import { breaks, type Car, cracks, dents, glazed, models, type Pane, pierced, rim, rows, shards, struck } from "./harm.ts";
 
 const SEDAN = { front: 2.71, rear: -2.47, wide: 2.17, tall: 1.54 }, FRONT: Pane = { low: [-0.73, 1.03, 0.44], high: [0.73, 1.42, 1.11] }, BACK: Pane = { low: [-0.72, 1.08, -1.56], high: [0.72, 1.41, -1.15] }, LEFT: Pane = { low: [0.71, 1.01, -0.12], high: [0.82, 1.43, 0.78] }, RIGHT: Pane = { low: [-0.82, 1.01, -0.12], high: [-0.71, 1.43, 0.78] }, PANES = [FRONT, BACK, LEFT, RIGHT], deep = (h: ReturnType<typeof struck>): number => Math.max(0, ...(h?.dents ?? []).map((d) => Math.hypot(...d.push)));
 test("a blow lands on the side it comes from", () => {
@@ -48,6 +48,9 @@ test("a car that looks north is hit on its left from the west", () => {
   assert.ok((car.harm?.dents[0].push[0] ?? 0) < 0);
   assert.equal(breaks(ride, [99.23, 50.3, 71.2]), true);
   assert.equal(ride.harm?.panes, 4);
+  assert.equal(shards.splice(0).length, 1);
+  assert.equal(breaks(ride, [99.23, 50.3, 71.2]), false);
+  assert.equal(shards.length, 0);
 });
 test("two pieces of glass are two windows, whatever number their corners have", () => {
   const places = [0, 1, 0, 1, 1, 0, 1, 2, 0, 1, 1, 0, 1, 2, 0, 0, 2, 0, 5, 1, 0, 6, 1, 0, 6, 2, 0, 0, 0, 0], { panes, of } = glazed(places, (k) => k < 9, [0, 1, 2, 0, 4, 5, 6, 7, 8]);
