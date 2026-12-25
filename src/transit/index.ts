@@ -16,7 +16,8 @@ import { type Rails, trains } from "./trains";
 interface Kind { sections: string[]; pivots: number[][]; front: number; long: number; wide: number; seats: number }
 interface Ground { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; crowd: () => Person[] | null; cars: () => Box[]; lights: () => Lights | null }
 interface Frame { x: number; y: number; z: number | null; dx: number; dy: number; rise: number; bend: number; steer: number }
-export interface Bus { trip: Trip; path: Path; kind: Kind; pace: Pace; goal: number; now: Moment; gap: number; held: number; bold: number; seed: number; load: number; roll: number; brake: number; turn: number; seen: number; swap: boolean; boxes: Box[]; look: number }
+export interface Bus { trip: Trip; path: Path; kind: Kind; pace: Pace; goal: number; now: Moment; gap: number; held: number; bold: number; /** For how long its driver has him in view. */ sees?: number; seed: number; load: number; roll: number; brake: number; turn: number; seen: number; swap: boolean; boxes: Box[]; look: number }
+const NOTICES = 0.9, BRAKES = 45;
 const NOSE = 1, ALTER = 4, TYRE = 0.485, { ride } = rules, fleetKinds = kinds as unknown as { bus: Kind; bendy: Kind; routes: { bendy: string[] } };
 const json = <T>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
 const angle = (ax: number, ay: number, bx: number, by: number) => Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
@@ -80,7 +81,9 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     const nose = b.now.s + NOSE, p = b.boxes[0];
     if ((frame + b.look) % 3 === 0) {
       const near = cars.filter((c) => !b.boxes.includes(c) && Math.abs(c.x - p.x) < 60 && Math.abs(c.y - p.y) < 60 && !apart(c.z - p.z, Math.hypot(c.x - p.x, c.y - p.y))), seen = b.now.v > 0.02 || b.pace.rate < 0.5 ? sight(b.path, nose, b.now.v * b.pace.rate, b.kind.wide / 2, near, lights, b.bold > 0) : { gap: Infinity, what: "road" };
-      b.gap = seen.gap;
+      const him = Math.hypot(me.x - p.x, me.y - p.y) < BRAKES && me.lift < 2 && !me.indoors && !apart(p.z - (land.height(me.x, me.y) ?? p.z), 1) ? sight(b.path, nose, b.now.v * b.pace.rate, b.kind.wide / 2, [{ x: me.x, y: me.y, z: p.z, dx: p.dx, dy: p.dy, front: 0.4, rear: -0.4, wide: 0.8, v: 0 }], null, false).gap : Infinity;
+      b.sees = him < seen.gap ? (b.sees ?? 0) + dt * 3 : 0;
+      b.gap = b.sees > NOTICES ? him : seen.gap;
       b.held = seen.what === "vehicle" && b.pace.rate < 0.05 ? b.held + dt * 3 : 0;
       if (b.held > ride.patience) { b.bold = 4; b.held = 0; }
     } else b.gap -= b.now.v * b.pace.rate * dt;
