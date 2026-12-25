@@ -16,7 +16,9 @@ export const shutBy = (pieces: readonly Piece[]): Shut => {
     return Math.hypot(x - ax - dx * t, y - ay - dy * t) < half;
   }) ?? false;
 };
-let test: Shut = () => false;
+let test: Shut = () => false, now = (): boolean => true;
 /** The roads of today come with the streets. */
 export const closes = (pieces: readonly Piece[]): void => { test = shutBy(pieces); };
-export const shutAt: Shut = (x, y, z) => test(x, y, z);
+/** Says whether the city is one that has these roads. */
+export const during = (f: () => boolean): void => { now = f; };
+export const shutAt: Shut = (x, y, z) => now() && test(x, y, z);

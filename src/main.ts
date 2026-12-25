@@ -33,7 +33,7 @@ import { tempo } from "./games/tempo";
 import { wheel } from "./wheel";
 import { dry } from "./people/afoot";
 import { stands as levelAt } from "./people/level";
-import { shutAt } from "./shut";
+import { during, shutAt } from "./shut";
 import { bushes } from "./people/bushes";
 import { furniture } from "./furniture";
 import { houses } from "./houses";
@@ -206,7 +206,8 @@ outskirts.catch(() => null).then(() => sprout(scene)).then(() => { grown = true;
 /** The Rideau Centre with its doors, which nobody had built in the 1890s. */
 const halls = (): Inside | null => (past() ? null : mall.now);
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, shown = () => [...blocks.values()].filter(doors.shown), started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
-const floor = { ...land, deck: deckAt, on: spiralAt, shut: (x: number, y: number, z: number): boolean => !past() && shutAt(x, y, z), height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
+during(() => !past());
+const floor = { ...land, deck: deckAt, on: spiralAt, shut: shutAt, height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
 const stuff = late("stuff", Promise.all([marked, laid.catch(() => null)]).then(([marks]) => furniture(scene, blocks, (x, y) => levelAt(floor, x, y), marks.holds)));
 late("day", days());
 const beds = bushes((x, y) => { const b = blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`); return (b?.older ?? b)?.grove; }, () => Boolean(me.dream));

@@ -38,7 +38,7 @@ export const queue = async (book: Timetable, fleet: Map<Trip, Ride>, land: Land,
         const name = `${call.trip.id} ${call.k} ${k}`, taken = [...here.values()].filter((w) => w.stop === stop).length;
         if (here.has(name) || here.size >= plan.people || taken >= plan.line) continue;
         const at = plan.place(book.path(call.trip.path), call.trip.dist[call.k], taken, stop);
-        if (!at || !plan.inside && land.solid(at.x, at.y) || land.height(at.x, at.y) === null) continue;
+        if (!at || !plan.inside && land.solid(at.x, at.y) || land.height(at.x, at.y) === null || land.shut?.(at.x, at.y, stands(land, at.x, at.y) ?? 0)) continue;
         const kind = Math.floor(chance() * kinds.length), near = far < 45 && next > 0, a = Math.atan2(at.y - y, at.x - x) + chance(), from = near ? [at.x + Math.cos(a) * 14, at.y + Math.sin(a) * 14] : [at.x, at.y], ok = !plan.inside && !land.solid(from[0], from[1]);
         const w: Waiter = { body: { ...model, kind, x: ok ? from[0] : at.x, y: ok ? from[1] : at.y, z: 0, face: at.face + (chance() - 0.5) * 1.1, size: 0.94 + chance() * 0.1, pace: 0, act: [0, 1, 0, 0], own: Math.floor(chance() * 4096) }, call, stop, home: [at.x, at.y], phase: chance(), mode: "" };
         w.body.z = stands(land, w.body.x, w.body.y) ?? 0;
