@@ -11,6 +11,7 @@ import { marquee } from "./marquee.mjs";
 import { battlements, bays, doors, dormers, eaves, framed, letters, lined, mast, panel, porch, recess, slope, traced, vault } from "./extras.mjs";
 import { buttresses, coping, dressed, finish, greatWindow, stands } from "./old.mjs";
 import { terminal } from "./terminal.mjs";
+import { THROUGH, wing } from "./wing.mjs";
 import { word } from "./word.mjs";
 import { cauldron } from "./cauldron.mjs";
 import { COUNTY, court, gaol, LEVEL, PORCH, RAMPART, STEPS } from "./county.mjs";
@@ -47,8 +48,14 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const all = JSON.parse(readFileSync(`${grow}/cache/parts/parts.json`));
 const sizeOf = (ring) => Math.abs(ring.reduce((s, p, k) => { const q = ring[(k + 1) % ring.length]; return s + p[0] * q[1] - p[1] * q[0]; }, 0)) / 2;
 const middle = (ring) => ring.reduce((s, p) => [s[0] + p[0] / ring.length, s[1] + p[1] / ring.length], [0, 0]);
-const colonnade = (s, part, row, DEEP) => {
-  const { side: want, every, gap, out, wide, high, beams, floor, banners } = row, sides = part.ring.map((a, k) => { const b = part.ring[(k + 1) % part.ring.length], long = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, long, n: [(b[1] - a[1]) / long, (a[0] - b[0]) / long] }; }).filter(({ n }) => n[0] * want[0] + n[1] * want[1] > 0.95).sort((p, q) => q.long - p.long), { a, b, long, n } = sides[0], way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long], count = Math.round(long / every), step = long / count, at = (u, d, z) => [a[0] + way[0] * u + n[0] * d, a[1] + way[1] * u + n[1] * d, z];
+/** Dark perforated sun shades of the glass fronts. */
+const SHADE = [0.16, 0.165, 0.17];
+const shaded = (s, part, { levels, out = 1.1, least = 3.6 }) => part.ring.forEach((a, k) => {
+  const b = part.ring[(k + 1) % part.ring.length], long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / long, (a[0] - b[0]) / long];
+  if (long > least) for (const z of levels) s.bar([a[0] + (n[0] * out) / 2, a[1] + (n[1] * out) / 2, z], [b[0] + (n[0] * out) / 2, b[1] + (n[1] * out) / 2, z], out, "post", [0, 0, 1], 0.16, SHADE);
+});
+const colonnade = (s, part, row, DEEP, detail) => {
+  const { side: want, every, gap, out, wide, high, beams, floor, banners, shades = [] } = row, sides = part.ring.map((a, k) => { const b = part.ring[(k + 1) % part.ring.length], long = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, long, n: [(b[1] - a[1]) / long, (a[0] - b[0]) / long] }; }).filter(({ n }) => n[0] * want[0] + n[1] * want[1] > 0.95).sort((p, q) => q.long - p.long), { a, b, long, n } = sides[0], way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long], count = Math.round(long / every), step = long / count, at = (u, d, z) => [a[0] + way[0] * u + n[0] * d, a[1] + way[1] * u + n[1] * d, z];
   for (let k = 0; k <= count; k += 1) for (const e of [-gap / 2, gap / 2]) {
     const u = Math.min(long, Math.max(0, k * step + e));
     s.bar(at(u, out, DEEP), at(u, out, high), wide, "post", [...n, 0]);
@@ -56,7 +63,13 @@ const colonnade = (s, part, row, DEEP) => {
     for (const z of [...beams, high - wide / 2]) s.bar(at(u, 0, z), at(u, out, z), wide * 0.7, "post", [0, 0, 1], wide);
   }
   for (let k = 0; k <= count; k += 1) s.bar(at(Math.max(0, k * step - gap / 2), out, high - wide / 2), at(Math.min(long, k * step + gap / 2), out, high - wide / 2), wide * 0.8, "post", [0, 0, 1], wide);
-  banners.forEach((c, k) => { const u = (Math.floor(((k + 1) * count) / (banners.length + 1)) + 0.5) * step, w = 0.8, p = [at(u - w, out * 0.55, 7), at(u + w, out * 0.55, 7), at(u + w, out * 0.55, 13.2), at(u - w, out * 0.55, 13.2)]; s.put("solid", p, [...n, 0], [[0, 0, 2, 0], [2, 0, 2, 0], [2, 6, 2, 0], [0, 6, 2, 0]], "cloth", c); });
+  const face = (Math.atan2(n[1], n[0]) * 180) / Math.PI, entrance = a[0] < b[0] ? count - 2 : 1, on = a[0] < b[0] ? -1 : 1, half = (step - gap - wide) / 2;
+  for (let k = 0; k < count; k += 1) for (const z of shades) s.bar(at(k * step + gap / 2 + 0.3, 0.55, z), at((k + 1) * step - gap / 2 - 0.3, 0.55, z), 1.0, "post", [0, 0, 1], 0.12, SHADE);
+  banners.forEach(({ tone: c, foot, lines = [] }, k) => {
+    const u = (entrance + on * k + 0.5) * step, d = out + 0.12, [z0, z1] = [6.6, 15.4], hang = (from, to, t) => s.put("solid", [at(u - half, d, from), at(u + half, d, from), at(u + half, d, to), at(u - half, d, to)], [...n, 0], [[0, 0, 2, 0], [2, 0, 2, 0], [2, 6, 2, 0], [0, 6, 2, 0]], "cloth", t);
+    hang(z0, z0 + 2.2, foot); hang(z0 + 2.2, z1, c);
+    if (detail) for (const [text, z] of lines) letters(s, { at: at(u, d, 0).slice(0, 2), face, from: z, tone: [0.10, 0.12, 0.12], look: "cloth", out: 0.03 }, word(text, 0.34), false);
+  });
   const [f0, f1] = floor, deep = Math.min(...part.ring.map(([x, y]) => (x - a[0]) * n[0] + (y - a[1]) * n[1])), west = a[0] < b[0], z = (u) => (west ? f0 + (f1 - f0) * (u / long) : f1 + (f0 - f1) * (u / long)), p = [at(0, 0, z(0)), at(long, 0, z(long)), at(long, deep, z(long)), at(0, deep, z(0))];
   s.put("solid", p, [0, 0, 1], [[0, 0, 0, 0], [long, 0, 0, 0], [long, -deep, 0, 0], [0, -deep, 0, 0]], "floor");
 };
@@ -120,7 +133,8 @@ const build = async (row, detail) => {
   for (const { a, b, wide, tall, look = "steel", tone: c } of row.bars ?? []) { const [p, q] = [a, b].map(([u, v, z]) => [...framed(row.frame ?? 0, { uv: [u, v] }).at, z]); s.bar(p, q, wide, look, [0, 0, 1], tall ?? wide, c); }
   for (const p of row.slopes ?? []) slope(s, p.points.map(([u, v, z]) => [...framed(row.frame ?? 0, { uv: [u, v] }).at, z]), p);
   if (row.mast) mast(s, framed(row.frame ?? 0, row.mast));
-  if (row.ramp) colonnade(s, parts.find((p) => near(p, row.ramp)), row.ramp, DEEP);
+  if (row.ramp) colonnade(s, parts.find((p) => near(p, row.ramp)), row.ramp, DEEP, detail);
+  for (const p of row.shades ?? []) shaded(s, parts.find((q) => near(q, p) && q.glass), p);
   return { heap: s.heap, mark: { name: row.name, file: `kit/parts${table.version}-${row.file}`, x: +ox.toFixed(2), y: +oy.toFixed(2), z: +(from.base + (row.lift ?? 0)).toFixed(2), turn: 0, own: [row.own], r: +(Math.max(box[2] - box[0], box[3] - box[1]) / 2).toFixed(1), mx: +ox.toFixed(1), my: +oy.toFixed(1), levels: ["near", "far"], cities: row.cities, clears: row.clears, shops: row.shops ?? (row.old && row.old.style === "victorian-commercial" ? true : undefined) } };
 };
 /** How many rows of windows the table gives this body; none where the storeys would come out too low or too high. */
@@ -192,6 +206,7 @@ const THINGS = [
   work("Water Planet", "Bill Vazan", "planet", 1.4, planet),
   { ...work("Nature Will Reclaim You", "Nicholas Galanin (Tlingit and Unangax̂)", "reclaim", 2.6, reclaim), walls: undefined },
   { ...work("Majestic", "Michel de Broin", "majestic", 4, majestic), walls: [[-1.65, -0.6], [-0.4, 1.8], [2.15, -1.5]].map(([a, b]) => round(PLACES.majestic[0] + a, PLACES.majestic[1] + b, 0.4)) },
+  { name: "National Gallery of Canada, curatorial wing", file: "gallery-wing", x: -232, y: 1056, z: 0, r: 50, own: [68588666, 264164470], through: THROUGH, draw: wing },
   ...SHELTERS,
   ...STATIONS,
 ];

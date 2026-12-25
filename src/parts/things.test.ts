@@ -10,6 +10,7 @@ import { champlain, innini } from "./maccarthy.mjs";
 import { line, majestic, nest, planet, reclaim } from "./outside.mjs";
 import { pidaban } from "./pidaban.mjs";
 import { SHELTERS } from "./shelters.mjs";
+import { wing } from "./wing.mjs";
 import { STATIONS } from "./stations.mjs";
 import { beast } from "./tenasco.mjs";
 import { garage } from "./garage.mjs";
@@ -26,6 +27,7 @@ const PORCH = { path: [[3, 6], [-3, 6], [-3, -2]], deep: 2.7, high: 3.7, tones: 
 const GABLE = { at: [0, 5] as [number, number], face: 90, wide: 6, from: 6, eaves: 8, rise: 3, back: 4 }, COAT = { plain: "masonry:1", trim: [0.6, 0.6, 0.6], tone: [0.3, 0.1, 0.1], roof: ["slate", [0.1, 0.1, 0.1]] };
 const THINGS = { court: (f: boolean) => drawn(628, 522, (s, fine) => court(s, 628, 522, fine), f), gaol: (f: boolean) => drawn(653, 478, (s, fine) => gaol(s, 653, 478, fine), f), registry: (f: boolean) => drawn(575, 488, (s, fine) => registry(s, 575, 488, fine), f), rideau: (f: boolean) => drawn(583, 474, (s, fine) => rideau(s, 583, 474, fine), f), stewart: (f: boolean) => drawn(736, 565, (s, fine) => stewart(s, 736, 565, fine), f), plaza: (f: boolean) => drawn(-418, 78, (s, fine) => plaza(s, -418, 78, fine), f), gable: (f: boolean) => drawn(0, 0, (s, fine) => gable(s, GABLE, COAT, fine), f), "round gable": (f: boolean) => drawn(0, 0, (s, fine) => gable(s, { ...GABLE, shape: "round" }, COAT, fine), f), porch: (f: boolean) => drawn(0, 0, (s, fine) => porch(s, PORCH, fine), f), cauldron: (f: boolean) => drawn(0, 0, (s, fine) => cauldron(s, 0, 0, fine), f), garage: (f: boolean) => drawn(402, 64, (s, fine) => garage(s, fine), f), tabaret: (f: boolean) => drawn(808.95, 421.93, (s, fine) => tabaret(s, 0, 0, fine), f), terminal: (f: boolean) => drawn(2198, -10951, (s, fine) => terminal(s, fine), f),
   kiweki: (f: boolean) => drawn(-375.9, 993.3, (s, fine) => kiweki(s, 0, 0, fine), f), pidaban: (f: boolean) => drawn(-225, 888, (s, fine) => pidaban(s, 0, 0, fine), f),
+  wing: (f: boolean) => drawn(-232, 1056, (s, fine) => wing(s, 0, 0, fine), f),
   ...Object.fromEntries([...SHELTERS, ...STATIONS].map(({ file, x, y, draw }) => [file, (f: boolean) => drawn(x, y, (s, fine) => draw(s, 0, 0, fine), f)])),
   ...Object.fromEntries(Object.entries({ champlain, innini, line, majestic, nest, planet, reclaim, ...Object.fromEntries(["moose", "bear", "thunderbird", "jay", "otter", "walleye", "beaver"].map((n) => [n, beast(n)])) }).map(([n, draw]) => [n, (f: boolean) => drawn(PLACES[n][0], PLACES[n][1], (s, fine) => draw(s, 0, 0, fine), f)])) };
 const heights = ({ at }: { at: number[] }) => at.filter((_, k) => k % 3 === 1);

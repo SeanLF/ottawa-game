@@ -7,9 +7,12 @@ import { finder, opened, type Through, type Walls } from "./open";
 import rules from "./through.json";
 
 const GLASS = 2, none = () => null;
-let all: Through[] = [], sides: number[] = [], free: (x: number, y: number) => Through | null = none, rooms: (x: number, y: number) => Through | null = none;
+let given: Through[] = [], more: Through[] = [], all: Through[] = [], sides: number[] = [], free: (x: number, y: number) => Through | null = none, rooms: (x: number, y: number) => Through | null = none;
 /** Takes the list of houses that streets and paths pass through. */
-export const pierce = (list: Through[]): Through[] => { all = list; sides = list.flatMap((t) => barriers(t.walls)); free = finder(list, (t) => t.open); rooms = finder(list, (t) => t.room); return list; };
+export const pierce = (list: Through[]): Through[] => { given = list; gather(); return list; };
+/** Takes ways through houses whose own model draws the ceiling and the walls of the way. */
+export const pierceMore = (list: Through[]): void => { more = [...more, ...list]; gather(); };
+const gather = (): void => { all = [...given, ...more]; sides = all.flatMap((t) => barriers(t.walls)); free = finder(all, (t) => t.open); rooms = finder(all, (t) => t.room); };
 /** Whether a street or path passes here through or under a house, so that its wall is no wall. */
 export const passes = (x: number, y: number): boolean => free(x, y) !== null;
 /** The ceiling over somebody who stands or drives under a house, or null under the open sky and on the roof. */

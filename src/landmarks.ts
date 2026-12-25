@@ -15,6 +15,8 @@ import { flock } from "./parts/flock";
 import { glassy, solid } from "./parts/skin";
 import { fire } from "./placed/fire";
 import { raise, type Raised } from "./raised";
+import { pierceMore } from "./through";
+import type { Through } from "./through/open";
 import halls from "./transit/halls.json" with { type: "json" };
 import { works } from "./works";
 import { quieten } from "./neon/quiet";
@@ -22,7 +24,7 @@ import { world } from "./world";
 
 type Level = "close" | "near" | "mid" | "far";
 type City = "today" | "solarpunk";
-export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; /** Has a lighter form between near and far. */ mid?: boolean; clear?: number; cities?: City[]; /** Shops have their boards and awnings on its walls. */ shops?: boolean; flock?: string; fire?: [number, number]; clears?: [number, number, number][]; /** Where it keeps people out, when the map has no house there. */ walls?: Outline[]; /** Trees of the map that neither the laser scan nor a photo shows any more. */ felled?: [number, number][]; /** Who made it, for the credit line. */ by?: string; /** Floors to walk on, and the walls and rails that go with them. */ decks?: Raised[]; edges?: number[]; /** Spots of [x, y, metres] where no street furniture stands, such as in front of a door. */ free?: [number, number, number][]; /** It stands in the place of this kind of street furniture: none within so many metres of it. */ instead?: [string, number] }
+export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; /** Has a lighter form between near and far. */ mid?: boolean; clear?: number; cities?: City[]; /** Shops have their boards and awnings on its walls. */ shops?: boolean; flock?: string; fire?: [number, number]; clears?: [number, number, number][]; /** Where it keeps people out, when the map has no house there. */ walls?: Outline[]; /** Trees of the map that neither the laser scan nor a photo shows any more. */ felled?: [number, number][]; /** Who made it, for the credit line. */ by?: string; /** Floors to walk on, and the walls and rails that go with them. */ decks?: Raised[]; edges?: number[]; /** Spots of [x, y, metres] where no street furniture stands, such as in front of a door. */ free?: [number, number, number][]; /** It stands in the place of this kind of street furniture: none within so many metres of it. */ instead?: [string, number]; /** Ways through it that people walk, under a part of it that hangs in the air. */ through?: Through[] }
 interface Placed extends Mark { made: Partial<Record<Level, THREE.Object3D>>; asked: Set<Level>; /** Half of the far model's corners lie below this height over its foot. */ body: number }
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 const MOST = 90_000;
@@ -145,6 +147,7 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
     mark.asked.add("far"); load(mark, "far").catch((e) => { console.warn("no model", mark.file, String(e)); }); }
   keepOut(list.flatMap((m) => m.walls ?? []));
   for (const m of list) raise(m.decks ?? [], m.edges ?? []);
+  pierceMore(list.flatMap((m) => m.through ?? []));
   quieten(list);
   works.push(...list.flatMap((m) => (m.by ? [{ name: m.name, by: m.by, x: m.mx, y: m.my, r: m.r }] : [])));
   const rings = list.flatMap((m) => m.walls ?? []), felled = list.flatMap((m) => m.felled ?? []), within = (x: number, y: number) => rings.some((r) => inRing(r, x, y)), bare = [...list.flatMap((m): [number, number, number][] => (m.clear ? [[m.x, m.y, m.clear]] : [])), ...list.flatMap((m) => m.clears ?? [])], thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
