@@ -22,4 +22,4 @@ test("gas lamps are fewer than today's posts and keep their distance", () => {
   for (const a of some) for (const b of some) assert.ok(a === b || Math.hypot(a[0] - b[0], a[1] - b[1]) > 20);
 });
 test("a wire hangs lowest in its middle and not at all at its ends", () => { assert.deepEqual([sag(0, 0.5), sag(0.5, 0.5), sag(1, 0.5)], [0, 0.5, 0]); });
-test("the tram follows four streets without a gap", () => { assert.deepEqual(lines.map((l) => l.name), ["Sparks and Rideau", "Bank Street", "Elgin Street", "Sussex Street"]); });
+test("in 1893 the horse trams have Sussex and Sparks to themselves, the electric ones four other lines", () => { assert.deepEqual(lines.map((l) => [l.name, l.by]), [["Rideau and Albert", "electric"], ["Bank Street", "electric"], ["Elgin Street", "electric"], ["Dalhousie and St. Patrick", "electric"], ["Sussex, Sparks and Wellington", "horse"]]); });

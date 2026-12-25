@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { patch } from "../core";
 import { facade } from "../facade.glsl.js";
-import { FARWALL } from "../old/shader";
+import { FIELDS, PLOTS } from "../old/fields";
+import { TOWN } from "../old/limits";
+import { EARTH, FARLAND, FARWALL } from "../old/shader";
 import type { Files } from "./files";
 import { MARGIN, TABLE } from "./pieces";
 import { HALVES, LEVEL, type plan, REGION } from "./plan";
@@ -85,7 +87,7 @@ export const looks = ({ heights, photos, canopy }: Files, drawn: ReturnType<type
   const ground = finish(patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "farGround", `${maps}${owned}
 attribute vec3 node; flat varying float vShare; varying vec2 vAt; varying vec2 vNear; float vHold;`, `
 ${here} vec2 rel1 = node.xy + position.xy * node.z, at1 = home1 + rel1; vec4 owner = node.z < 129.0 ? ownerAt(home1 + node.xy + 64.0) : vec4(0.0);
-vShare = owner.r; vHold = owner.g; vAt = at1; vNear = rel1 + mod(home1, 2048.0); transformed = vec3(rel1.x, highAt(at1) - position.z * (node.z * 0.05 + 3.0), -rel1.y);`, `${maps}${photo}${planned}${strand}
+vShare = owner.r; vHold = owner.g; vAt = at1; vNear = rel1 + mod(home1, 2048.0); transformed = vec3(rel1.x, highAt(at1) - position.z * (node.z * 0.05 + 3.0), -rel1.y);`, `${maps}${photo}${planned}${strand}${EARTH}${TOWN}${FIELDS}
 flat varying float vShare; varying vec2 vAt; varying vec2 vNear; float wet1 = 0.0;
 vec4 edges1(int k, float s) { s = min(s, uWin[k].z / 260.0); return smoothstep(vec4(-s), vec4(s), (texture(plans, onWin(vAt, k)) - 0.5) * uWin[k].z / 128.0); }`, {
     color_fragment: `${yields("vShare * nearBy(vAt)")}
@@ -104,6 +106,7 @@ bare = mix(bare, lawn, dr * 0.85); vec3 others = soil1.g * field + soil1.b * rou
 real = mix(real, mix(vec3(0.078, 0.135, 0.030), vec3(0.235, 0.300, 0.082), sway * 0.5 + tuft * 0.5) * (0.8 + 0.4 * slow1), dr * open1 * (1.0 - soil1.g) * 0.85);
 float known = m2 * (1.0 - smoothstep(24300.0, 25300.0, abs(vAt.x + 650.0))) * (1.0 - smoothstep(19300.0, 20000.0, abs(vAt.y + 2450.0)));
 if (known < 1.0) { vec4 shot = photoAt(vAt); vec3 far3 = shot.rgb; float leaf3 = smoothstep(0.10, 0.40, (far3.g - max(far3.r, far3.b)) / (far3.g + 0.004)), wood3 = leaf3 * (1.0 - smoothstep(0.10, 0.19, dot(far3, vec3(0.3, 0.6, 0.1)))); real = mix(mix(pow(far3, vec3(0.86)) * 0.84 * vec3(1.07, 1.0, 0.87), far3, leaf3), real, known); green = mix(leaf3, green, known); wood = mix(wood3, wood, known); wet1 = mix(smoothstep(0.35, 0.65, 1.0 - shot.a), wet1, known); road *= known; walk *= known; loose *= known; }
+${FARLAND}
 float grey = dot(real, vec3(0.3, 0.6, 0.1)); real = mix(real, vec3(grey) * vec3(0.98, 1.0, 1.02), 0.34 * smoothstep(400.0, 6000.0, off1)); vec3 land = mix(real, grey * mix(vec3(2.2, 1.15, 0.32), vec3(1.7, 0.75, 0.28), noise2(vAt * 0.013)), wood * uSeason.y * 0.8); land = mix(land, grey * vec3(1.35, 1.65, 0.5), green * uSeason.z * 0.5); land = mix(land, vec3(0.105, 0.086, 0.072) * (0.6 + 5.0 * grey), wood * uSeason.w * 0.85); land = mix(land, grey * vec3(1.15, 1.0, 0.62), green * (1.0 - wood) * max(uSeason.w, uSeason.y * 0.5) * 0.55);
 vec2 pav = fract(near2 / 1.5); float ps = pix1 / 1.5 + 0.006, joint = (1.0 - box1(0.012, 0.988, pav.x, ps) * box1(0.012, 0.988, pav.y, ps)) * fine1; vec3 tarmac = mix(vec3(0.118, 0.117, 0.116), vec3(0.178, 0.174, 0.168), slow1 * 0.6 + sway * 0.4) * (0.80 + 0.40 * grit), slab1 = vec3(0.36, 0.345, 0.32) * (0.86 + 0.2 * sway) * (0.9 + 0.2 * grit) * (1.0 - 0.45 * joint), dust = vec3(0.30, 0.262, 0.205) * (0.82 + 0.36 * grit) * (0.9 + 0.2 * sway), clay = vec3(0.43, 0.355, 0.285) * (0.80 + 0.25 * sway + 0.2 * (grit - 0.5)); tarmac = mix(tarmac, dust * 0.86, uOld.x); slab1 = mix(slab1, vec3(0.29, 0.25, 0.195) * (0.86 + 0.3 * grit), uOld.x);
 float path1 = smoothstep(-s1, s1, lane - 2.0); land = mix(land, dust, loose); land = mix(land, mix(slab1, clay, dr), walk); land = mix(land, mix(tarmac, mix(land, clay, path1), smoothstep(0.1, 0.8, dr)), road);
@@ -151,15 +154,16 @@ diffuseColor.rgb = skin.col;`,
     normal_fragment_begin: "normal = normalize(vFace.xyz);",
     emissivemap_fragment: "totalEmissiveRadiance = skin.glow;",
   }, uniforms) as THREE.MeshStandardMaterial);
-  const tree = finish(patch(new THREE.MeshLambertMaterial(), "farTree", `${maps}${rise}
+  const tree = finish(patch(new THREE.MeshLambertMaterial(), "farTree", `${maps}${rise}${TOWN}${PLOTS}
 ${owned}${planned} uniform sampler2D canopy; attribute vec3 node; attribute vec2 spot; varying vec3 vLeaf; flat varying vec3 vTone; flat varying float vShare; flat varying float vDeep; float vHold;
+bool wetAt(vec2 p) { int k = inWin(p, 1) > 0.5 ? 1 : 2; return inWin(p, k) > 0.0 && textureLod(plans, onWin(p, k), 0.0).a > 0.47; }
 float growing(vec2 p) { float r = inWin(p, 1) > 0.5 ? textureLod(lands, onWin(p, 1), 0.0).r : inWin(p, 2) > 0.0 ? textureLod(lands, onWin(p, 2), 0.0).r : 0.0; return r > 0.86 ? 215.0 : r > 0.5 ? 110.0 + (clamp((r - 0.5) / 0.012, 4.5, 25.0) - 4.5) / 14.0 * 135.0 : 0.0; }`, `
 ${here} float unit1 = node.z / ${(ROW * BASE).toFixed(1)}, size1 = unit1; vec2 id1 = floor((home1 + node.xy) / ${BASE.toFixed(1)} + 0.5) + spot * unit1, up1 = floor(id1 / (2.0 * unit1)) * 2.0 * unit1, cell1 = id1; float r1 = hash2(up1 + unit1 * 0.37); bool stays = distance(id1, up1 + unit1 * vec2(step(0.5, fract(r1 * 2.0)), step(0.5, r1))) < 0.5;
 for (int k = 0; k < 9; k++) { if (size1 < 1.5) break; size1 *= 0.5; float q = hash2(cell1 + size1 * 0.37); cell1 += size1 * vec2(step(0.5, fract(q * 2.0)), step(0.5, q)); }
 vec2 at1 = (cell1 + 0.15 + 0.7 * vec2(hash2(cell1 + 3.1), hash2(cell1.yx + 7.7))) * ${BASE.toFixed(1)}; vTone = vec3(hash2(cell1 + 0.5), hash2(cell1.yx + 17.0), 0.0);
 vec4 owner = ownerAt(at1); vShare = max(owner.r * nearBy(at1), owner.b); vHold = owner.g;
 float code1 = reachOf(at1) < 12280.0 ? textureLod(canopy, uvOf(at1, 12288.0), 0.0).r * 255.0 : growing(at1), dream1 = dreamAt(at1), wide1 = unit1 * ${BASE.toFixed(1)}, thick1 = reachOf(at1) < 12280.0 ? smoothstep(40.0, 150.0, textureLod(canopy, uvOf(at1, 12288.0), clamp(log2(wide1 / 12.0) + 1.0, 0.0, 6.0)).r * 255.0) : step(200.0, code1);
-float tall1 = code1 > 85.0 ? 4.5 + (code1 - 110.0) / 135.0 * 14.0 : code1 > 40.0 && vTone.y < 0.45 * dream1 ? 7.0 : 0.0; vec3 foot = vec3(at1.x, highAt(at1), -at1.y), eye1 = cameraPosition - foot; float grow1 = smoothstep(4.4, 6.0, length(eye1) / node.z);
+float tall1 = code1 > 85.0 ? 4.5 + (code1 - 110.0) / 135.0 * 14.0 : code1 > 40.0 && vTone.y < 0.45 * dream1 ? 7.0 : 0.0; if (uOld.x > 0.5 && townO(at1) < 0.5) { if (woodF(at1)) { tall1 = wetAt(at1) ? 0.0 : max(tall1, 9.0 + 8.0 * vTone.x); thick1 = 1.0; } else if (thick1 < 0.55 && vTone.y > 0.2) tall1 = 0.0; } vec3 foot = vec3(at1.x, highAt(at1), -at1.y), eye1 = cameraPosition - foot; float grow1 = smoothstep(4.4, 6.0, length(eye1) / node.z);
 tall1 *= (0.75 + 0.6 * vTone.x) * mix(1.0, 1.3, dream1) * sprout(at1) * spared(at1, length(eye1)); wide1 *= mix(0.75, 1.4, thick1) * (stays ? 1.0 + grow1 : 1.0 - grow1); wide1 = min(max(wide1, step(0.01, wide1) * tall1 * 0.8 * min(1.0, stays ? 1.0 : 2.0 - 2.0 * grow1)), tall1 * 1.3 * unit1);
 vec3 back1 = normalize(eye1), side1 = normalize(cross(vec3(0.0, 1.0, 0.0), back1)), over1 = cross(back1, side1); float bump1 = 0.86 + 0.28 * hash2(vTone.xy * 91.0 + position.xy * 7.0); vTone.z = wide1; vDeep = mix(1.0, 0.74, thick1);
 vLeaf = vec3(position.xy, tall1); transformed = tall1 < 1.0 || wide1 < 1.0 || vShare > 0.995 ? vec3(0.0, -900.0, 0.0) : foot - vec3(home1.x, 0.0, -home1.y) + side1 * position.x * wide1 * bump1 + over1 * (position.y * tall1 * mix(1.0, bump1, step(0.2, position.y)));

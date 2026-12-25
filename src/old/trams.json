@@ -1,23 +1,36 @@
 {
-  "every": 260,
-  "hours": [5.5, 24],
-  "ends": 9,
-  "cross": 15,
-  "stops": 230,
-  "rest": 32,
-  "halt": 12,
-  "most": 16,
   "see": 620,
   "watch": 320,
   "people": 85,
-  "gong": 45,
-  "wait": { "each": 2, "line": 4, "people": 14 },
-  "car": { "floor": 0.86, "pitch": 0.78, "benches": 7, "motorman": 3.3, "places": [-0.72, -0.25, 0.25, 0.72] },
-  "paints": ["#6b1d1a", "#6b1d1a", "#20402e", "#8a5a1c"],
-  "how": {
-    "bend": 5, "grain": 1000,
-    "stand": { "most": 40, "least": 10, "share": 0.5, "cruise": 5.4, "early": 0, "after": 0 },
-    "door": { "open": 0.6, "slow": 0.6, "shut": 1.4, "need": 5 },
-    "ride": { "ramp": 0.7, "side": 0.8, "slowest": 0.35, "top": 7 }
+  "most": 44,
+  "bell": 45,
+  "wait": {
+    "each": 2,
+    "line": 4,
+    "people": 14
+  },
+  "electric": {
+    "every": 260,
+    "hours": [5.5, 24],
+    "ends": 9,
+    "cross": 15,
+    "stops": 230,
+    "rest": 32,
+    "halt": 12,
+    "paints": ["#6b1d1a", "#6b1d1a", "#20402e", "#8a5a1c"],
+    "car": {"floor": 0.86, "pitch": 0.78, "benches": 7, "motorman": 3.3, "places": [-0.72, -0.25, 0.25, 0.72]},
+    "how": {"bend": 5, "grain": 1000, "stand": {"most": 40, "least": 10, "share": 0.5, "cruise": 5.4, "early": 0, "after": 0}, "door": {"open": 0.6, "slow": 0.6, "shut": 1.4, "need": 5}, "ride": {"ramp": 0.7, "side": 0.8, "slowest": 0.35, "top": 7}}
+  },
+  "horse": {
+    "every": 300,
+    "hours": [6, 23],
+    "ends": 10,
+    "cross": 18,
+    "stops": 215,
+    "rest": 40,
+    "halt": 10,
+    "paints": ["#3f1a16", "#22312a"],
+    "car": {"floor": 0.8, "pitch": 0.45, "rows": 10, "side": 0.74, "driver": 2.8, "team": 5.4, "apart": 0.46, "led": 1.25},
+    "how": {"bend": 5, "grain": 1000, "stand": {"most": 40, "least": 8, "share": 0.5, "cruise": 3.2, "early": 0, "after": 0}, "door": {"open": 0.6, "slow": 0.6, "shut": 1.2, "need": 5}, "ride": {"ramp": 0.5, "side": 0.6, "slowest": 0.4, "top": 4}}
   }
 }

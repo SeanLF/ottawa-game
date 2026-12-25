@@ -45,11 +45,22 @@ export const aged = (block: Known, height: Height, lots: readonly Lot[], around:
     news.push({ own: id, kind: 1, top: h.top, area: h.deep * Math.hypot(h.b[0] - h.a[0], h.b[1] - h.a[1]), at: middle([h.a, h.b]), row: { ...h.row, own: id }, stacks: h.stacks });
     all.push(id);
   });
-  const tops = Uint8Array.from(block.tops);
-  if (modern.includes(true)) for (let v = 0; v < CELL; v += 1) {
-    const y = y0 + v + 0.5, cuts: number[][] = [];
-    for (let k = 0; k < W.length; k += 8) if (!W[k + 4] && modern[W[k + 7]] && W[k + 1] > y !== W[k + 3] > y) (cuts[W[k + 7]] ??= []).push(W[k] + ((y - W[k + 1]) / (W[k + 3] - W[k + 1])) * (W[k + 2] - W[k]));
-    for (const line of cuts) if (line) { line.sort((a, b) => a - b); for (let k = 1; k < line.length; k += 2) for (let u = Math.max(0, Math.floor(line[k - 1] - x0)); u <= Math.min(CELL - 1, Math.ceil(line[k] - x0)); u += 1) tops[v * CELL + u] = 0; }
+  const tops = new Uint8Array(CELL * CELL);
+  for (const { whole, modern: gone } of around) { // a house belongs to one block, but it may reach into the next
+    const cuts = new Map<number, number[]>();
+    for (let k = 0; k < whole.length; k += 8) {
+      const [ax, ay, bx, by] = [whole[k], whole[k + 1] - y0, whole[k + 2], whole[k + 3] - y0], whose = whole[k + 7];
+      if (whole[k + 4] || gone[whose]) continue;
+      for (let v = Math.max(0, Math.floor(Math.min(ay, by) - 0.5)); v < Math.min(CELL, Math.max(ay, by) + 0.5); v += 1) {
+        if (ay > v + 0.5 === by > v + 0.5) continue;
+        const line = cuts.get(whose * CELL + v) ?? [];
+        line.push(ax + ((v + 0.5 - ay) / (by - ay)) * (bx - ax) - x0); cuts.set(whose * CELL + v, line);
+      }
+    }
+    for (const [at, line] of cuts) {
+      const v = at % CELL; line.sort((a, b) => a - b);
+      for (let k = 1; k < line.length; k += 2) for (let u = Math.max(0, Math.floor(line[k - 1])); u <= Math.min(CELL - 1, Math.ceil(line[k])); u += 1) tops[v * CELL + u] = block.tops[v * CELL + u];
+    }
   }
   for (const h of homes) {
     const spots = wallsOf(h).map(([a]) => a), [u0, u1, v0, v1] = [Math.min(...spots.map((p) => p[0])) - x0, Math.max(...spots.map((p) => p[0])) - x0, Math.min(...spots.map((p) => p[1])) - y0, Math.max(...spots.map((p) => p[1])) - y0];
@@ -77,7 +88,8 @@ export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, hei
     const b = of.get(key), olds = b ? round(b) : [];
     if (!b || olds.length < 9) return;
     alone.delete(key);
-    if (up.get(key)?.homes.some((h) => wallsOf(h).some(([[x, y]]) => olds.some((o) => standingIn(o)(x, y, -1))))) best = b;
+    const x0 = b.i * CELL, y0 = b.j * CELL, reaches = (o: Known): boolean => o !== b && o.whole.some((x, k) => k % 8 === 0 && !o.modern[o.whole[k + 7]] && x > x0 && x < x0 + CELL && o.whole[k + 1] > y0 && o.whole[k + 1] < y0 + CELL);
+    if (olds.some(reaches) || up.get(key)?.homes.some((h) => wallsOf(h).some(([[x, y]]) => olds.some((o) => standingIn(o)(x, y, -1))))) best = b;
   };
   return {
     /** The blocks that have their older houses. */ up: up as ReadonlyMap<string, Aged>,
