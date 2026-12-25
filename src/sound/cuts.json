@@ -67,5 +67,16 @@
   { "id": "scream-man-1", "take": "179319", "at": 0, "long": 3.5 },
   { "id": "scream-man-2", "take": "179315", "at": 0, "long": 2.6 },
   { "id": "scream-man-3", "take": "85554", "at": 0.12, "long": 2.1 },
-  { "id": "cry-man-1", "take": "68136", "at": 0, "long": 0.64 }
+  { "id": "cry-man-1", "take": "68136", "at": 0, "long": 0.64 },
+  { "id": "marimba-c3", "take": "vsco/Marimba_hit_Outrigger_C2_loud_01", "at": 0, "long": 2.0, "ends": 1.3, "low": 90 },
+  { "id": "marimba-g3", "take": "vsco/Marimba_hit_Outrigger_G2_loud_01", "at": 0, "long": 1.7, "ends": 1.1, "low": 120 },
+  { "id": "marimba-f4", "take": "vsco/Marimba_hit_Outrigger_F3_loud_01", "at": 0, "long": 1.4, "ends": 0.9, "low": 200 },
+  { "id": "marimba-c5", "take": "vsco/Marimba_hit_Outrigger_C4_loud_01", "at": 0, "long": 1.0, "ends": 0.7, "low": 300 },
+  { "id": "marimba-g5", "take": "vsco/Marimba_hit_Outrigger_G4_loud_01", "at": 0, "long": 0.8, "ends": 0.55, "low": 400 },
+  { "id": "harp-f4", "take": "vsco/KSHarp_F4_mf", "at": 0, "long": 2.2, "ends": 1.4, "low": 150 },
+  { "id": "harp-c5", "take": "vsco/KSHarp_C5_mf", "at": 0, "long": 1.8, "ends": 1.2, "low": 250 },
+  { "id": "bass-d2", "take": "vsco/BKCtbss_SusNV_D1_v3_rr1", "at": 0, "long": 3.0, "ends": 2.6 },
+  { "id": "drum-low", "take": "vsco/bdrum_mp_1", "at": 0, "long": 2.4, "ends": 1.8 },
+  { "id": "wood-tick", "take": "vsco/slitdrum3_p_1", "at": 0, "long": 0.12, "ends": 0.08, "low": 150 },
+  { "id": "wood-tap", "take": "vsco/slitdrum0_mp_1", "at": 0, "long": 0.24, "ends": 0.15, "low": 100 }
 ]

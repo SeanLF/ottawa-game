@@ -106,7 +106,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   };
   let cold = 0, asked = "", then = past();
   const lives = (k: number): boolean => then && !all[k].suit && !all[k].beast;
-  const clothes = (k: number): string => (all[k].suit || all[k].beast ? "" : then ? `-${olden(all[k].id, rows[k], cold).model}` : coated(rows[k], cold) && !(roofed && k % 2) ? "-coat-2" : "");
+  const clothes = (k: number): string => (all[k].suit || all[k].beast ? "" : then ? `-${olden(all[k].id, rows[k], cold).model}` : coated(rows[k], cold) && !(roofed && k % 2) ? "-coat-3" : "");
   const cutOf = (k: number): number => CUTS.indexOf((lives(k) ? olden(all[k].id, rows[k], cold).cut : rows[k].cut) as (typeof CUTS)[number]);
   const change = async (k: number): Promise<void> => {
     const look = looks[k], worn = clothes(k);
@@ -215,7 +215,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
 export type Company = ReturnType<typeof bodies>;
 const known = new WeakMap<THREE.Scene, Promise<Company>>(), json = <T,>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
 export const company = (scene: THREE.Scene, roofed = false): Promise<Company> => {
-  const made = known.get(scene) ?? Promise.all([json<Kind[]>("/models/folk/index.json"), json<Kind[]>("/models/folk/young.json"), json<Seats>("/models/folk/seats.json"), json<Coats>("/models/folk/coat-2.json"), json<Moves>(`/models/folk/${MOVES}.json`)]).then((all) => bodies(scene, ...all, roofed));
+  const made = known.get(scene) ?? Promise.all([json<Kind[]>("/models/folk/index.json"), json<Kind[]>("/models/folk/young.json"), json<Seats>("/models/folk/seats.json"), json<Coats>("/models/folk/coat-3.json"), json<Moves>(`/models/folk/${MOVES}.json`)]).then((all) => bodies(scene, ...all, roofed));
   known.set(scene, made);
   return made;
 };

@@ -22,7 +22,7 @@ for (const { id } of [...read("index"), ...read("young")]) {
   const body = bodyOf(id), rest = (n) => body.rest[body.names.indexOf(n)], neck = rest("neck_01"), mid = rest("spine_04"), wide = rest("upperarm_l").x, size = Math.max(0.8, Math.sqrt((neck.y - mid.y) / 0.275)), beside = 0.43 * wide;
   bone = keptOf(body.names).indexOf("spine_05");
   people[id] = [];
-  for (const coat of ["", "-coat-2"]) {
+  for (const coat of ["", "-coat-3"]) {
     const cast = await trunkOf(`${to}/folk/${id}${coat}-near.glb`, neck, wide), way = (a) => new Vector3(0, Math.sin(a * RAD), Math.cos(a * RAD)), from = new Vector3(beside, mid.y, mid.z), reach = (a) => cast(from, way(a), 0.33);
     const raw = Array.from({ length: STEPS }, (_, k) => reach(FROM + (TO - FROM) * k / (STEPS - 1))), found = (k, d) => { let q = k; while (q >= 0 && q < STEPS && raw[q] === null) q += d; return raw[q] ?? null; };
     const round = raw.map((r, k) => { if (r !== null) return r; const [a, b] = [found(k, -1), found(k, 1)]; return a === null ? b : b === null ? a : (a + b) / 2; });

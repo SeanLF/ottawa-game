@@ -20,13 +20,12 @@ import { aim, apart, change, type Field, fieldsOf, groupsOf, rowsOf, type Waits 
 import { registry } from "./parts";
 import { wayOf } from "./rove.ts";
 import { push, rest, type Way } from "./split.ts";
-import { Glide } from "./ui/glide";
 import { Popover, PopoverContent } from "./ui/popover";
 import { see, show, useFrame, useView } from "./view";
 
 const words = { "/style": "Ottawa", "/style/old": "1890s", "/hour": "Time", "/camera": "View", "/ride": "Travel", "/mounties": "Mounties", "/vibration": "Controller vibration", ...Object.fromEntries(Object.entries(rows).map(([id, { label }]) => [`/ride/${id}`, label])), "/game/none": "Off", ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [`/game/${id}`, says])) }, schema = z.toJSONSchema(shape, { io: "input" });
-const eased = { "/loud": "Volume", "/colours": "Colour vision", "/colours/protan": "Weak red", "/colours/deutan": "Weak green", "/colours/tritan": "Weak blue" };
-const menus = ["/ride", "/game"], shares = ["/size", "/loud"], starts = ["/now", "/layers", "/camera", "/vibration"], bare = ["/style"], symbols: Record<string, string> = { transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk" };
+const eased = { "/loud": "Volume", "/music": "Music", "/colours": "Colour vision", "/colours/protan": "Weak red", "/colours/deutan": "Weak green", "/colours/tritan": "Weak blue" };
+const menus = ["/ride", "/game"], shares = ["/size", "/loud", "/music"], starts = ["/now", "/layers", "/camera", "/vibration"], bare = ["/style"], symbols: Record<string, string> = { transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk" };
 const winter = Object.entries<{ label: string; needs?: readonly string[] }>(rows).filter(([, { needs }]) => needs?.join() === "snow").map(([id]) => id);
 const waits = (): Waits => ({ ...unmet(rows, skies().snow), ...Object.fromEntries([...all.values()].flatMap((s) => (s.set?.ride && !cheat.on && !known(s, record.get().style) ? [[s.set.ride, "Another city"]] : []))) }), waiting = (f: Field): Waits => f.path === "/ride" ? waits() : {};
 const control = (f: Field, wide: boolean) => {
@@ -94,7 +93,7 @@ const Rows = ({ page: { rows, spec }, store, wide = false }: { page: Page; store
   useFrame((dt) => { const [next, way] = push(held.current, input.stick("adjust"), dt); held.current = next; if (way) go(way); });
   return (
     <div ref={box} data-wide={wide || undefined} className="group/rows aims" onKeyDownCapture={(e) => { const way = wayOf(e.nativeEvent, wide); if (!way || !e.currentTarget.contains(e.target as Node)) return; e.preventDefault(); e.stopPropagation(); go(way); }}>
-      <Glide on="[data-here]" className="halo" /><JSONUIProvider registry={registry} store={store} functions={functions}><Renderer spec={spec} registry={registry} /></JSONUIProvider>
+      <i aria-hidden className="glide halo ringed" /><JSONUIProvider registry={registry} store={store} functions={functions}><Renderer spec={spec} registry={registry} /></JSONUIProvider>
     </div>
   );
 };

@@ -56,7 +56,7 @@ import { paving } from "./rides/paving";
 import { views } from "./player/views";
 import { chalk } from "./drawn/chalk";
 import { murals } from "./drawn/murals";
-import { drives, kerbs, walks } from "./roads";
+import { drives, walks } from "./roads";
 import { report } from "./report";
 import { honours } from "./feats";
 import { happen, onHappen } from "./happens.ts";
@@ -77,6 +77,8 @@ import { sky } from "./sky";
 import { clockwork } from "./skies";
 import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
+import { listens } from "./sound/listens";
+import { music } from "./sound/music";
 import { murmur } from "./sound/murmur";
 import { stonework } from "./stone/stone";
 import { toLocal } from "./frame";
@@ -155,7 +157,7 @@ const stand = (): ReadonlyMap<string, Block> => (past() && aged.now?.all.size ? 
 const ageing = (): void => {
   bridging();
   if (!past()) { aged.now?.leave(); return; }
-  if (!aged.asked) { aged.asked = true; Promise.all([import("./old/town"), drives(), named.catch(() => {})]).then(([m, { ways }]) => { aged.now = m.town(scene, blocks, land.height, kerbs(ways), () => roads); }).catch((e) => { console.warn("no old houses", String(e)); setTimeout(() => { aged.asked = false; }, AGAIN); }); }
+  if (!aged.asked) { aged.asked = true; Promise.all([import("./old/town"), drives()]).then(([m, { ways }]) => { aged.now = m.town(scene, blocks, land.height, ways); }).catch((e) => { console.warn("no old houses", String(e)); setTimeout(() => { aged.asked = false; }, AGAIN); }); }
   aged.now?.step();
 };
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
@@ -253,7 +255,7 @@ let bygone: { now: Old | null } | null = null;
 /** So are the lamps, poles and rails of the old one. */
 const olden = (now: number): void => {
   const { list } = stuff.now ?? {};
-  if (world.get().style === "old" && list) bygone ??= late("old", Promise.all([import("./old"), drives()]).then(([m, { ways }]) => m.old(scene, blocks, land.height, list, kerbs(ways))).catch((e) => { setTimeout(() => { bygone = null; }, AGAIN); throw e; }));
+  if (world.get().style === "old" && list) bygone ??= late("old", Promise.all([import("./old"), drives()]).then(([m, { ways }]) => m.old(scene, blocks, land.height, list, ways)).catch((e) => { setTimeout(() => { bygone = null; }, AGAIN); throw e; }));
   bygone?.now?.step(now, uni.uNight.value);
 };
 const turn = () => { world.set({ style: next(STYLES, world.get().style) }); };
@@ -424,7 +426,8 @@ const prepare = (raw: number, dt: number, now: number): void => {
   clock += dt;
 };
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
-const talk = murmur();
+listens();
+const talk = murmur(), band = music();
 /** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [
   { name: "mall", out: false, part: (dt) => { mall.now?.stands(!past()); if (past() && mall.now && inDoors()) { [me.x, me.y] = mall.now.outside(mall.now.nearest(me.x, me.y), 4); me.indoors = null; } halls()?.step(dt, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []); } },
@@ -441,6 +444,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "sitting", out: false, part: (dt) => { sitting.step(dt); } },
   { name: "witness", out: true, part: () => { witness.step(); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
+  { name: "music", out: false, part: (dt) => { band(dt, { style: world.get().style, leaves: takes.law.leaves() }); } },
   { name: "talk", out: true, part: (dt) => { talk(dt, crowd.now?.people ?? []); } },
   { name: "wheels", out: true, part: (dt) => { wheels.now?.step(dt); } },
   { name: "alarms", out: true, part: () => { rung(uni.uT.value); } },

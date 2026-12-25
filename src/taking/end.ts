@@ -1,20 +1,33 @@
-export type End = { kind: "caught"; since: number; ride: string; /** Not by a hand but by a shot. */ hurt?: boolean } | { kind: "free"; since: number; hurt?: boolean } | { kind: "lost"; since: number } | null;
-const HOLDS = 4, BILL = 6.5, TELLS = 3.5, BLINK = 0.35;
-/** How a chase ends. Caught: a hand on the shoulder, the ride goes back, and then he stands free some streets further. Lost: the last leaf fell. */
-export const ended = (was: End, { t, held, grips, fell }: { t: number; held: number | null; grips: number; fell: boolean }): End => {
-  if (was?.kind === "caught") return t - was.since > (was.hurt ? HOLDS : BILL) ? { kind: "free", since: t, ...(was.hurt && { hurt: true }) } : was;
+/** What he says to it: sorry, not sorry, or, when he was shot, that he gets up. */
+export type Answer = "sorry" | "jail" | "up";
+export type End = { kind: "caught"; since: number; ride: string; /** Not by a hand but by a shot. */ hurt?: boolean; chose?: Answer; at?: number } | { kind: "free"; since: number; chose: Answer } | { kind: "lost"; since: number } | null;
+/** Seconds: before the first answer counts, before the next press goes on, how long the words after it stay, and when it is answered for him. */
+const LEAST = 1.2, NEXT = 0.8, READS = 8, WAITS = 60, FALLS = 0.4, TELLS = 3.5, BLINK = 0.35;
+/** How a chase ends. Caught: he lies there until he has answered, reads what comes of it, and then stands free. Lost: the last leaf fell. */
+export const ended = (was: End, { t, held, grips, fell, answer = null }: { t: number; held: number | null; grips: number; fell: boolean; answer?: Answer | null }): End => {
+  if (was?.kind === "caught") {
+    if (was.chose) { const read = t - (was.at ?? t); return read > READS || (answer && read > NEXT) ? { kind: "free", since: t, chose: was.chose } : was; }
+    const said = t - was.since > WAITS ? "jail" : t - was.since > LEAST ? answer : null;
+    return said ? { ...was, chose: was.hurt ? "up" : said, at: t } : was;
+  }
   if (held !== null && t - held >= grips) return { kind: "caught", since: t, ride: "" };
   if (fell) return { kind: "lost", since: t };
   return was && t - was.since > TELLS ? null : was;
 };
-/** The eyes close for a moment while he is brought to the other street. */
-export const dims = (end: End, t: number): boolean => (end?.kind === "caught" && t - end.since > (end.hurt ? HOLDS : BILL) - BLINK) || (end?.kind === "free" && t - end.since < BLINK);
+/** It is dark while he sleeps or lies at the doctor, and for a moment while he gets up. */
+export const dims = (end: End, t: number): boolean => (end?.kind === "caught" && end.chose !== undefined && end.chose !== "sorry" && t - (end.at ?? t) > FALLS) || (end?.kind === "free" && t - end.since < BLINK);
 /** The large words while he lies there. */
 export const titled = (end: End): string => (end?.kind !== "caught" ? "" : end.hurt ? "Taken out" : "Arrested");
 export const says = (end: End): string => {
-  if (end?.kind === "caught" && end.hurt) return "That was one too many.";
-  if (end?.kind === "caught") return end.ride ? `Sorry about this. The ${end.ride} goes back.` : "Sorry about this. Your guns stay with us for a while.";
-  return end?.kind === "free" ? (end.hurt ? "The doctor says you will be fine." : "Mind how you go.") : end?.kind === "lost" ? "Lost them." : "";
+  if (end?.kind === "free") return { sorry: "Your guns stay with us for a while.", jail: "Here are your guns. Mind how you go.", up: "Mind how you go." }[end.chose];
+  return end?.kind === "lost" ? "Lost them." : "";
+};
+export interface Asks { action: Answer | "sorry"; says: string; note?: string }
+/** The buttons under it. After the answer one of them goes on. */
+export const asks = (end: End, t: number): Asks[] => {
+  if (end?.kind !== "caught") return [];
+  if (end.chose) return t - (end.at ?? t) > NEXT ? [{ action: "sorry", says: "Go on" }] : [];
+  return end.hurt ? [{ action: "sorry", says: "Get up" }] : [{ action: "sorry", says: "Say sorry", note: "You go now. Your guns stay for a while." }, { action: "jail", says: "Not sorry", note: "A night in jail. Your guns come with you." }];
 };
 /** The word beside the leaves: how to get away, and that it works. */
 export const hint = ({ leaves, hidden, fresh }: { leaves: number; hidden: boolean; fresh: boolean }): string => (!leaves ? "" : hidden ? "Stay hidden" : fresh ? "Get out of their sight" : "");

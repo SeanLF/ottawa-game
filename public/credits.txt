@@ -77,6 +77,17 @@ Smoke, sparks and chips move with three.quarks, https://github.com/Alchemist0823
 The sound of an achievement
 Hand chimes and folk harp: Versilian Studios, Versilian Community Sample Library, https://github.com/sgossner/VCSL (CC0). Changed: played as a tune of its own
 
+Music
+Maple Leaf Rag, Frogs Legs Rag, City Sunshine, Study and Relax, Connecting Rainbows, Midnight in the Green House, Future Setting A, Old Time Piano Slow Car Chase: Kevin MacLeod, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+The Celebrated Minuet for Piano, Magic in the Garden: Rafael Krux, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Folk Song: Brian Boyko, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Isolation Waltz, Neptunian Princess, Patron Saint of Heists, Drop Point: Bryan Teoh, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Be Chillin, Parhelion: Alexander Nakarada, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Chill Urban, Electronic Q 80s Incarnate, ElectroFreak, Drum n Bass B Drive: Frank Nora, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Goldcrest: James Anderson, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+River Meditation: Jason Shaw, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Changed: brought to one loudness.
+
 Recorded sounds
 20170507_horse.snort.wav: dobroide, https://freesound.org/s/392307/ (CC BY 3.0)
 ahh 2.wav: jrssandoval, https://freesound.org/s/68136/ (CC0 1.0)
@@ -116,6 +127,7 @@ Shotgun Firing with Casings: ShawnyBoy, https://freesound.org/s/164937/ (CC0 1.0
 snorting horse.wav: soundslikewillem, https://freesound.org/s/418427/ (CC BY-NC 3.0)
 Surprised Woman ogg: silversatyr, https://freesound.org/s/333267/ (CC BY 3.0)
 The Free Firearm Sound Library: Still North Media, https://archive.org/details/the-free-firearm-sound-effects-library-by-still-north-media (CC0 1.0)
+VSCO 2 Community Edition: Versilian Studios, https://github.com/sgossner/VSCO-2-CE (CC0 1.0)
 Woman Scream 1: J.Zazvurek, https://freesound.org/s/353296/ (CC BY 3.0)
 Woman Scream 3: J.Zazvurek, https://freesound.org/s/353295/ (CC BY 3.0)
 Woman Scream 4: J.Zazvurek, https://freesound.org/s/353291/ (CC BY 3.0)

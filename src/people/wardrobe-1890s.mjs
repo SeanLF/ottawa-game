@@ -12,7 +12,7 @@ export const outfit = (id, cold) => {
   return /^Female/.test(id) ? { gown: 0.095, shaft: 0.3, belt: !cold, scarf: false, puffed: child ? 0.022 : cold ? 0.03 : 0.045, ...own, cut: cold ? "mantle" : "bodice" }
     : { trousers: true, ...own, ...(own.knee && { shaft: own.knee + 0.02 }), cut: cold ? own.cold : own.cut };
 };
-if (import.meta.main) for (const [name, cold] of [["old-1", false], ["old-2", true]]) {
+if (import.meta.main) for (const [name, cold] of [["old-3", false], ["old-4", true]]) {
   if (existsSync(`${to}/${name}.json`)) throw new Error(`${name} is there already and the page may read it: choose a new name here and in clothes.ts`);
   const skulls = {};
   for (const id of only.length ? only : Object.keys(people)) {
