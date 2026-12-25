@@ -81,4 +81,12 @@ class Missing(unittest.TestCase):
         r=lambda *x: {"line":[[v,0,5.] for v in x],"lanes":2,"wide":9,"way":"motorway"}; got=bridges.through([r(0,30,60),r(75,90)],lambda p: np.full(len(p),5.)); whole=shapely.union_all([shapely.LineString([p[:2] for p in l["line"]]) for l in got]); self.assertAlmostEqual(whole.length,90)
     def test_only_a_deck_with_nothing_but_motorway_has_no_pavement(self): self.assertEqual([bridges.walkless({"roads":[{"way":w} for w in k]}) for k in(["motorway","motorway_link"],["motorway","secondary"],[])],[True,False,False])
 
+class Afoot(unittest.TestCase):
+    HOUSES=shapely.union_all([shapely.box(-20,-10,0,10),shapely.box(30,-10,50,10)])
+    def afoot(self,c,**t): return bridges.afoot({"highway":"footway","bridge":"yes",**t},shapely.LineString(c),self.HOUSES)
+    def test_a_bridge_over_a_stream_counts(self): self.assertTrue(self.afoot([(0,40),(30,40)])); self.assertTrue(self.afoot([(0,40),(30,40)],width="3 m"))
+    def test_a_link_between_houses_does_not(self): self.assertFalse(self.afoot([(0,0),(30,0)])); self.assertFalse(self.afoot([(0,0),(20,0)])); self.assertFalse(self.afoot([(0,40),(30,40)],indoor="yes"))
+    def test_lock_gates_boardwalks_closed_bridges_and_models_do_not(self): self.assertEqual([self.afoot([(0,40),(30,40)],**t) for t in({"width":"0.5"},{"bridge":"boardwalk"},{"access":"no"},{"name":"Pìdàban Footbridge"})],[False]*4)
+    def test_a_path_that_ends_at_the_bridge_goes_straight_on(self): l=bridges.straight(shapely.LineString([(0,0),(10,0)]),36); self.assertEqual((l.length,l.coords[-1]),(36,(36,0))); self.assertEqual(bridges.straight(l,20).length,36)
+
 if __name__=="__main__": unittest.main()

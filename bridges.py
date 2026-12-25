@@ -11,7 +11,7 @@ BRANCH=20.
 @functools.lru_cache(1)
 def world():
     """The map with every road for cars. The list of the city was fetched without ramps and is older than the map file, and a bridge that is on no list gets no deck."""
-    P,T,L,Lt,W,Wt=land.world(); more=missed(L,Lt,[(x["tags"],shapely.LineString(np.array(local([[g["lon"],g["lat"]] for g in x["geometry"]])))) for x in json.loads((HERE/"cache/osm_inner.json").read_bytes())["elements"] if x["type"]=="way" and len(x.get("geometry",[]))>1 and "highway" in x.get("tags",{})]); L=[*L,*more]; return P,T,L,shapely.STRtree([l for l,_ in L]),W,Wt
+    P,T,L,Lt,W,Wt=land.world(); given=[(x["tags"],shapely.LineString(np.array(local([[g["lon"],g["lat"]] for g in x["geometry"]])))) for x in json.loads((HERE/"cache/osm_inner.json").read_bytes())["elements"] if x["type"]=="way" and len(x.get("geometry",[]))>1 and "highway" in x.get("tags",{})]; L=[*L,*missed(L,Lt,given),*walked(L,Lt,given,P,T)]; return P,T,L,shapely.STRtree([l for l,_ in L]),W,Wt
 def missed(L,Lt,given):
     """Roads for cars of the map file that the list lacks. A long bridge of a service road counts as a small street."""
     out=[]
@@ -21,6 +21,23 @@ def missed(L,Lt,given):
         near=[L[k][0].buffer(1.) for k in Lt.query(l,predicate="dwithin",distance=1.) if L[k][1]["highway"] in KINDS[:CARS]]
         if l.intersection(shapely.union_all(near)).length<.5*l.length: out.append((l,t))
     return out
+FOOT=("footway","path","pedestrian","cycleway"); MODELS=("Pìdàban Footbridge",)
+def number(v,other):
+    try: return float(str(v).split()[0])
+    except (ValueError,IndexError): return other
+def afoot(t,l,houses):
+    """Whether a way is a bridge for people that stands on its own. A link between houses belongs to the houses, a boardwalk lies on the ground, a plank of a metre or less is the top of a lock gate, and a bridge with a model of its own has its deck from there."""
+    if t["highway"] not in FOOT or t.get("bridge") in(None,"no","boardwalk") or t.get("tunnel") not in(None,"no") or t.get("indoor")=="yes" or t.get("access")=="no" or t.get("name") in MODELS: return False
+    return l.length>5 and number(t.get("width"),3.)>1 and l.intersection(houses).length<.2*l.length and not any(houses.distance(shapely.Point(l.coords[e]))<1.5 for e in(0,-1))
+def walked(L,Lt,given,P,T):
+    """The bridges for people of the map file that the list lacks, each with its width, and the paths that lead on from them."""
+    feet=[(l,t) for t,l in given if t["highway"] in FOOT]; ends=cKDTree([l.coords[e][:2] for l,_ in feet for e in(0,-1)]); out={}
+    for k,(l,t) in enumerate(feet):
+        if t.get("bridge") in(None,"no") or not afoot(t,l,shapely.union_all([P[h][1] for h in T.query(l.buffer(3.),predicate="intersects")])): continue
+        if l.intersection(shapely.union_all([L[o][0].buffer(1.) for o in Lt.query(l,predicate="dwithin",distance=1.)])).length>.5*l.length: continue
+        out[k]=(l,{**t,"feet":min(8.,max(2.4,number(t.get("width"),3.)))})
+        for o in {o//2 for e in(0,-1) for o in ends.query_ball_point(l.coords[e][:2],.4)}-{k}: out.setdefault(o,feet[o])
+    return list(out.values())
 def sample(pts):
     pts=np.asarray(pts,float); g,s=np.zeros(len(pts)),np.zeros(len(pts)); a=np.floor(pts/CHUNK).astype(int)
     for q in np.unique(a,axis=0):
@@ -28,7 +45,7 @@ def sample(pts):
     return g,s
 def wide(t):
     h=t["highway"]
-    if KINDS.index(h)>=CARS: return 4.5,0
+    if KINDS.index(h)>=CARS: return t.get("feet",4.5),0
     n=float(t["lanes"]) if str(t.get("lanes","")).replace(".","",1).isdigit() else 1 if "link" in h else LANES[h]
     return round(n*3.6+(4.4 if h in("motorway","trunk") else 3.4 if "link" not in h else 2.6),1),n
 def longer(l):
@@ -44,11 +61,11 @@ def aboard(s,g,least=.3):
 def leafy(near,most=2.):
     """Whether the laser met trees and no deck: the heights of a deck lie close together, those of a crown do not. Such a bridge was gone or not built yet on the day of the flight."""
     k=[np.subtract(*np.percentile(a,(75,25))) for a in near if len(a)]; return bool(len(k)) and float(np.median(k))>most
-def spine(q,p,s,step=5.,reach=6.,g=None,off=20.):
-    o,u,long=axis(q)
-    if long<25 or long*long/q.area<3: return None
+def spine(q,p,s,step=5.,reach=6.,g=None):
+    o,u,long=axis(q); thin=q.area/long<6
+    if long<(25 if g is None or not thin else 8) or long*long/q.area<3: return None
     d=(p-o)@u; mid=np.arange(step/2,long,step); near=[k if g is None else k[np.isin(s[k],aboard(s[k],g[k]))] for m in mid for k in[np.flatnonzero(abs(d-m)<reach)]]; lo,hi=(np.array([np.percentile(s[k],c) if len(k)>12 else np.nan for k in near]) for c in(8 if g is None else 50,97)); ok=~np.isnan(lo)
-    if g is not None and leafy([s[k] for k in near]): a,b=sample([o-u*off,o+u*(long+off)])[0]; lo=a+(b-a)*(mid+off)/(long+2*off); return o,u,mid,lo,lo
+    if g is not None and (leafy([s[k] for k in near],.8 if thin else 2.) or thin and ok.mean()<.5): off=6. if thin else 20.; a,b=sample([o-u*off,o+u*(long+off)])[0]; lo=a+(b-a)*(mid+off)/(long+2*off); return o,u,mid,lo,lo
     if ok.sum()<4: return None
     grade=.09 if q.area/long>8 else .05; ends=[o+u*t for t in(-3.,long+3.)]; eg,es=sample(ends)
     lo,hi=np.interp(mid,mid[ok],lo[ok]),np.interp(mid,mid[ok],hi[ok]); lo=percentile_filter(lo,50,size=3); lo=(lo[None]+grade*abs(mid[:,None]-mid[None])).min(1)
@@ -151,6 +168,9 @@ def approaches():
     return out
 @functools.lru_cache(1)
 def carried(): return shapely.union_all([l.buffer(1.) for _,l,_ in approaches()])
+def straight(line,least):
+    """A line that goes straight on until it is long enough, where the map ends the path at the bridge."""
+    c=np.array(line.coords)[:,:2]; u=(c[-1]-c[-2])/np.hypot(*(c[-1]-c[-2])); more=least-line.length; return line if more<=0 else shapely.LineString([*c,c[-1]+u*more])
 def level_with(g,z,most=.6):
     """How far on the ground is as high as the deck again, behind the trench of a building site; nothing if it never is."""
     hit=np.flatnonzero(np.asarray(g)>z-most); return int(hit[0]) if len(hit) else None
@@ -161,7 +181,7 @@ def mouths(q,reach=60,top=None,trench=26):
         if not bridge(t): continue
         for e in(0,-1):
             if any(o!=k and bridge(L[o][1]) and L[o][0].intersects(q) and ahead(l,e,L[o][0],f) for o,f in meeting(l.coords[e])): continue
-            line=onward(k,e,reach+10+LONG); d=np.arange(0,line.length,1.); p=shapely.get_coordinates(shapely.line_interpolate_point(line,d)); on=shapely.contains_xy(q,*p.T)
+            line=onward(k,e,reach+10+LONG); line=straight(line,l.length+trench) if top is not None and "feet" in t else line; d=np.arange(0,line.length,1.); p=shapely.get_coordinates(shapely.line_interpolate_point(line,d)); on=shapely.contains_xy(q,*p.T)
             if len(p)<8 or not on.any(): continue
             last=int(np.flatnonzero(on&(d<=max(l.length,d[on][0]+1)))[-1])
             while last+1<len(on) and on[last+1]: last+=1
@@ -239,7 +259,7 @@ def decks(only=None,turn=0,of=1,loose=False):
             y,x=c[2].shape; frames=truss(q) if any(w in next((items[k][1] for k in ks if items[k][1]),"") for w in STEEL) else []; out.append({"truss":frames,"name":next((items[k][1] for k in ks if items[k][1]),""),"dry":int(not len(wet.query(q,predicate="intersects"))),"ends":[[*np.round([*m["at"],*m["way"],m["half"]],2).tolist(),m["kind"]] for m in ends],"piers":piers(q,c,mine,L,Lt,frames),"rings":g,"v":np.round(np.c_[v,z,rim],2).ravel().tolist(),"t":t.ravel().tolist(),"grid":{"x":float(c[0]),"y":float(c[1]),"n":len(range(0,x,2)),"z":np.round(c[2][::2,::2],2).ravel().tolist()},"roads":roads})
     return out
 def spans(each=map,of=1):
-    f=HERE/os.environ.get("BRIDGES","cache/bridges38.json")
+    f=HERE/os.environ.get("BRIDGES","cache/bridges39.json")
     if f.exists(): return f.read_bytes()
     d=json.dumps({"decks":mended([d for part in each(functools.partial(decks,None,of=of),range(of)) for d in part])[0],"spans":json.loads((HERE/"cache/bridges3.json").read_text())},separators=(",",":")).encode(); k=HERE/f"cache/tmp_bridges_{os.getpid()}"; k.write_bytes(d); os.replace(k,f); return d
 def through(roads,high,least=3.,most=40.):
@@ -266,9 +286,9 @@ def mended(old):
     """The decks with those added that were missing: a bridge of the map that stands clear of the ground and has no deck. A deck that is there keeps its shape, and only its lane lines are completed."""
     poly=lambda b: shapely.Polygon([p[:2] for p in b["rings"][0]],[[p[:2] for p in r] for r in b["rings"][1:]]); G=[poly(b) for b in old]; have=shapely.unary_union(G).buffer(1.5); bare=[]
     for l,t in world()[2]:
-        if not bridge(t) or KINDS.index(t["highway"])>=CARS or l.length<=5 or max(abs(l.centroid.x),abs(l.centroid.y))>FAR or l.intersection(have).length>.5*l.length: continue
+        if not bridge(t) or KINDS.index(t["highway"])>=CARS and "feet" not in t or l.length<=5 or max(abs(l.centroid.x),abs(l.centroid.y))>FAR or l.intersection(have).length>.5*l.length: continue
         bare.append(l)
-    new=[b for b in (decks(shapely.unary_union([l.buffer(2.) for l in bare]),loose=True) if bare else []) if any(poly(b).intersection(l).length>.5*l.length for l in bare)]; N=shapely.unary_union([poly(b) for b in new]); return [whole(b) for b in [b for b,g in zip(old,G) if g.intersection(N).area<.5*g.area]+new],new
+    new=[b for b in (decks(shapely.unary_union([l.buffer(2.) for l in bare]),loose=True) if bare else []) if any(poly(b).intersection(l).length>.5*l.length for l in bare) and poly(b).intersection(have).area<.3*poly(b).area]; return [whole(b) for b in old+new],new
 def joined(mine):
     by={}; [by.setdefault(t["highway"],[]).append((l,t)) for l,t in mine]
     for v in by.values():
