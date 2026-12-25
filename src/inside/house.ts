@@ -4,6 +4,7 @@ import { cursor, type Hit } from "../cursor";
 import { uLook } from "../look/install";
 import { uSeason } from "../season";
 import sizes from "./doors.json";
+import { dry } from "./dry";
 import { type Lane, lanes, outOf, sights, spotOf } from "./lanes";
 import { type Plan, type Point, rules, type Segment } from "./plan";
 import type { Opening, Portal } from "./portal";
@@ -29,7 +30,7 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
     uLook.value.x = 0;
     sunWay.set(0.1, 1, 0.06);
     renderer.toneMappingExposure = 1;
-    renderer.render(scene, eye);
+    dry(() => { renderer.render(scene, eye); });
     Object.assign(uSeason.value, snow);
     uLook.value.x = traced;
     sunWay.copy(sun);

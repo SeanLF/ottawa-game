@@ -5,7 +5,7 @@ import table from "./told.json" with { type: "json" };
 import { EMPTY, joins, type Line, next, speaks } from "./turn.ts";
 
 const { play } = sounds(), { loud, after, most, gap } = table, LOOKS = 100, GIVES_UP = 6, known: Record<string, number> = table.clips;
-const clip = (id: string): string => `told-${id}`, seconds = (): number => performance.now() / 1000;
+const clip = (id: string): string => `said-${id}`, seconds = (): number => performance.now() / 1000;
 let line: Line = EMPTY, timer = 0, since = 0, source: { s: AudioBufferSourceNode; g: GainNode; c: AudioContext } | null = null;
 const stop = (): void => { if (source) { source.g.gain.setTargetAtTime(0, source.c.currentTime, 0.03); source.s.stop(source.c.currentTime + 0.2); source = null; } };
 const say = (id: string, later: number): void => {
@@ -31,6 +31,8 @@ const looks = (): void => {
 };
 /** Whether there is a recording of it. */
 export const recorded = (id: string): boolean => id in known;
+/** How long it takes to read it out, in seconds; 0 without a recording. */
+export const lasts = (id: string): number => (table.lasts as Record<string, number>)[id] ?? 0;
 /** Reads an achievement out as soon as it is its turn. */
 export const tells = (id: string): void => {
   if (!recorded(id)) return;

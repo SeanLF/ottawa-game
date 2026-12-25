@@ -1,11 +1,14 @@
+import type { State } from "../world.ts";
+
 /** What he says to it: sorry, not sorry, or, when he was shot, that he gets up. */
 export type Answer = "sorry" | "jail" | "up";
-export type End = { kind: "caught"; since: number; ride: string; /** Not by a hand but by a shot. */ hurt?: boolean; chose?: Answer; at?: number } | { kind: "free"; since: number; chose: Answer } | { kind: "lost"; since: number } | null;
+export type End = { kind: "caught"; since: number; ride: string; /** Not by a hand but by a shot. */ hurt?: boolean; chose?: Answer; at?: number; /** He is on his way to a judge, or stands before one. */ court?: "comes" | "hears" } | { kind: "free"; since: number; chose: Answer } | { kind: "lost"; since: number } | null;
 /** Seconds: before the first answer counts, before the next press goes on, how long the words after it stay, and when it is answered for him. */
-const LEAST = 1.2, NEXT = 0.8, READS = 8, WAITS = 60, FALLS = 0.4, TELLS = 3.5, BLINK = 0.35;
+const LEAST = 1.2, NEXT = 0.8, READS = 8, WAITS = 60, FALLS = 0.4, TELLS = 3.5, BLINK = 0.35, /** How long he lies there before it gets dark, and how long a court may take to open. */ SHOWN = 2.4, PATIENCE = 9;
 /** How a chase ends. Caught: he lies there until he has answered, reads what comes of it, and then stands free. Lost: the last leaf fell. */
-export const ended = (was: End, { t, held, grips, fell, answer = null }: { t: number; held: number | null; grips: number; fell: boolean; answer?: Answer | null }): End => {
+export const ended = (was: End, { t, held, grips, fell, answer = null, court = "none" }: { t: number; held: number | null; grips: number; fell: boolean; answer?: Answer | null; /** Whether he is before the judge, or no court hears him. */ court?: "due" | "there" | "none" }): End => {
   if (was?.kind === "caught") {
+    if (was.court === "comes") return court === "there" ? { ...was, court: "hears", since: t } : court === "none" || t - was.since > PATIENCE ? { ...was, court: undefined } : was;
     if (was.chose) { const read = t - (was.at ?? t); return read > READS || (answer && read > NEXT) ? { kind: "free", since: t, chose: was.chose } : was; }
     const said = t - was.since > WAITS ? "jail" : t - was.since > LEAST ? answer : null;
     return said ? { ...was, chose: was.hurt ? "up" : said, at: t } : was;
@@ -15,9 +18,12 @@ export const ended = (was: End, { t, held, grips, fell, answer = null }: { t: nu
   return was && t - was.since > TELLS ? null : was;
 };
 /** It is dark while he sleeps or lies at the doctor, and for a moment while he gets up. */
-export const dims = (end: End, t: number): boolean => (end?.kind === "caught" && end.chose !== undefined && end.chose !== "sorry" && t - (end.at ?? t) > FALLS) || (end?.kind === "free" && t - end.since < BLINK);
-/** The large words while he lies there. */
-export const titled = (end: End): string => (end?.kind !== "caught" ? "" : end.hurt ? "Taken out" : "Arrested");
+export const dims = (end: End, t: number): boolean => (end?.kind === "caught" && end.chose !== undefined && end.chose !== "sorry" && t - (end.at ?? t) > FALLS) || (end?.kind === "free" && t - end.since < BLINK) || (end?.kind === "caught" && (end.court === "comes" ? t - end.since > SHOWN : end.court === "hears" && !end.chose && t - end.since < BLINK));
+/** It is dark by now, so nobody sees how he gets there. */
+export const leaves = (end: End, t: number): boolean => end?.kind === "caught" && end.court === "comes" && t - end.since > SHOWN + BLINK;
+const VERSUS: Record<State["style"], string> = { today: "The King v. You", old: "The Queen v. You", solarpunk: "The Neighbours v. You", cyberpunk: "Terms of Service v. You" };
+/** The large words while he lies there, and the name of his case in court. */
+export const titled = (end: End, style: State["style"] = "today"): string => (end?.kind !== "caught" ? "" : end.hurt ? "Taken out" : end.court === "hears" ? VERSUS[style] : "Arrested");
 export const says = (end: End): string => {
   if (end?.kind === "free") return { sorry: "Your guns stay with us for a while.", jail: "Here are your guns. Mind how you go.", up: "Mind how you go." }[end.chose];
   return end?.kind === "lost" ? "Lost them." : "";
@@ -25,7 +31,7 @@ export const says = (end: End): string => {
 export interface Asks { action: Answer | "sorry"; says: string; note?: string }
 /** The buttons under it. After the answer one of them goes on. */
 export const asks = (end: End, t: number): Asks[] => {
-  if (end?.kind !== "caught") return [];
+  if (end?.kind !== "caught" || end.court === "comes") return [];
   if (end.chose) return t - (end.at ?? t) > NEXT ? [{ action: "sorry", says: "Go on" }] : [];
   return end.hurt ? [{ action: "sorry", says: "Get up" }] : [{ action: "sorry", says: "Say sorry", note: "You go now. Your guns stay for a while." }, { action: "jail", says: "Not sorry", note: "A night in jail. Your guns come with you." }];
 };

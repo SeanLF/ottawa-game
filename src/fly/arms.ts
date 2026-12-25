@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { Drawer } from "../player/cycle";
 import { type Act, figure } from "../player/figure";
 import { MINE } from "../people/mine";
+import { EYE, headless } from "../player/headless.ts";
 import type { Flyer } from "./flight.ts";
 import { type Held, type Limbs, limbs, spring } from "./limbs.ts";
 import { CROUCH, leans, OFF, shares, type Stance, STANCES } from "./stage.ts";
@@ -21,9 +22,10 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
   scene.add(all);
   const lean = spring(8, 0.78), leg = spring(8.5, 0.42), shin = spring(6.5, 0.4), arm = spring(7, 0.45), turned = new THREE.Vector3(), pushed = new THREE.Vector3(), goal = new THREE.Vector3(), v = new THREE.Vector3(), was = new THREE.Vector3(), before = new THREE.Quaternion(), now = new THREE.Quaternion(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), ahead = new THREE.Vector3(1, 0, 0), across = new THREE.Vector3(0, 0, 1), own = new THREE.Quaternion().setFromAxisAngle(up, -Math.PI / 2);
   const add = (bone: string, x: number, y: number, z: number): void => { held.nudge(bone).set(x, y, z); };
-  let clock = 0, slows = 0, fresh = true, beat = 0;
+  const [skin, shade] = me.whole.children as [THREE.Mesh, THREE.Mesh], cuts = headless(about.bones), head = about.bones.indexOf("head"), joint = new THREE.Matrix4(), eye = new THREE.Vector3();
+  let clock = 0, slows = 0, fresh = true, beat = 0, hangs = 1;
   return (dt, p) => {
-    all.visible = p !== null;
+    all.visible = p !== null && (!p.within || Boolean(p.sees));
     if (!p) { fresh = true; return; }
     const { rise = 0, falls = false, stage = null } = p, ease = (rate: number) => (fresh ? 1 : 1 - Math.exp(-rate * dt)), c = Math.cos(p.face), s = Math.sin(p.face);
     clock += dt;
@@ -72,6 +74,17 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
     all.position.set(p.x, p.z + MIDDLE + (planted ? 0 : Math.sin(t * 1.35) * row.hover * idle), -p.y);
     all.quaternion.copy(now);
     me.play(ONLY, 0);
+    shade.visible = !p.sees;
+    cuts(skin, p.sees ? (p.holds ? "armless" : "headless") : "whole");
+    hangs += (Number(!planted) - hangs) * ease(12);
+    if (p.sees) {
+      /** His eyes are where the camera is. On the ground his feet stay down, whatever the height of the camera. */
+      all.updateWorldMatrix(false, true);
+      eye.copy(EYE).applyMatrix4(me.joint(head, joint)).applyMatrix4(me.whole.matrixWorld).sub(p.sees);
+      all.position.x -= eye.x;
+      all.position.y -= eye.y * hangs;
+      all.position.z -= eye.z;
+    }
     fresh = false;
   };
 };

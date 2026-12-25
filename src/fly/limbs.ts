@@ -35,10 +35,10 @@ export const limbs = ({ bones, parents, rest, stances }: Limbs) => {
     },
   };
 };
-/** Follows a goal like a weight on a spring: late, and a little past it. `beat` in rad/s, `calm` 1 is without swinging. */
+/** Follows a goal like a weight on a spring: late, and a little past it. `beat` in rad/s, `calm` 1 is without swinging. `knock` gives it speed at once. */
 export const spring = (beat: number, calm: number) => {
   const at = new Vector3(), speed = new Vector3();
-  return { at, still: (): void => { at.set(0, 0, 0); speed.set(0, 0, 0); }, step: (to: Vector3, dt: number): Vector3 => {
+  return { at, knock: (x: number, y: number, z: number): void => { speed.x += x; speed.y += y; speed.z += z; }, still: (): void => { at.set(0, 0, 0); speed.set(0, 0, 0); }, step: (to: Vector3, dt: number): Vector3 => {
     const n = Math.max(1, Math.ceil(dt * 60)), h = Math.min(dt, 0.1) / n;
     for (let k = 0; k < n; k += 1) { speed.x += ((to.x - at.x) * beat * beat - 2 * calm * beat * speed.x) * h; speed.y += ((to.y - at.y) * beat * beat - 2 * calm * beat * speed.y) * h; speed.z += ((to.z - at.z) * beat * beat - 2 * calm * beat * speed.z) * h; at.addScaledVector(speed, h); }
     return at;

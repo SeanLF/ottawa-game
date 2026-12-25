@@ -9,6 +9,7 @@ import { both, far, type Feat, type Going, raise, row, shape } from "./rules.ts"
 import { type Heckle, heckled, QUIET } from "./heckle.ts";
 import remarks from "./heckles.json";
 import { post } from "../chrome/toasts.ts";
+import { lasts } from "../sound/told.ts";
 import { begun, type Memory, watch } from "./watch.ts";
 
 const KEY = "feats", EVERY = 0.1, RINGS = 8, REMARK = 5000, HONOUR = 7000;
@@ -29,7 +30,7 @@ const heard = (e: Event): void => {
     return;
   }
   rang = now.t;
-  for (const f of next.won) post({ title: f.title, line: f.line, symbol: "trophy.fill", least: HONOUR, rings: true });
+  for (const f of next.won) post({ title: f.title, line: `${f.line} Your reward? ${f.reward}`, symbol: "trophy.fill", least: Math.max(HONOUR, (lasts(f.id) + 1) * 1000), rings: true });
   keep();
   told();
 };

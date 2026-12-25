@@ -4,10 +4,11 @@ import { onto } from "../games/zombies/onto.mjs";
 import { facing, library, yaw } from "../games/zombies/recorded.mjs";
 import { bodyOf, half, keptOf } from "../people/body.mjs";
 import { MINE } from "../people/mine.ts";
+import { MOVES as NAME } from "./gait.ts";
 
-/** Gives him two faster runs after the rows he has: a recorded sprint, and one half way between that and his jog, both in step with the jog. Run: node src/player/runs.mjs <folder of the models> <folder of the recordings> */
-const [out, from] = process.argv.slice(2), NAME = "me-3", TAKE = "sprint", ROWS = 24;
-for (const file of [`${NAME}.json`, `${NAME}.bones`]) if (existsSync(`${out}/${file}`)) throw new Error(`${file} is there already and the page may read it: choose a new name here and in self.ts`);
+/** Gives him two faster runs after the rows he has: a recorded sprint, and one half way between that and his jog, both in step with the jog. After them come two recorded turns on the spot, and how far his hips are round in each picture. Run: node src/player/runs.mjs <folder of the models> <folder of the sprint> <folder of the turns> */
+const [out, from, spots] = process.argv.slice(2), TAKE = "sprint", ROWS = 24;
+for (const file of [`${NAME}.json`, `${NAME}.bones`]) if (existsSync(`${out}/${file}`)) throw new Error(`${file} is there already and the page may read it: choose a new name in gait.ts`);
 const body = bodyOf(MINE.person), of = (name) => body.names.indexOf(name), kept = keptOf(body.names).map(of), names = kept.map((b) => body.names[b]), above = kept.map((b) => { let up = body.parents[b]; while (up >= 0 && !kept.includes(up)) up = body.parents[up]; return kept.indexOf(up); }), rest = kept.map((b) => body.rest[b]), feet = ["foot_l", "foot_r"].map((f) => names.indexOf(f)), n = kept.length;
 const about = JSON.parse(readFileSync(`${out}/me.json`, "utf8")), raw = readFileSync(`${out}/me.bones`), cells = new Uint16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2);
 if (about.bones !== n) throw new Error(`${about.bones} bones in me.json, ${n} here`);
@@ -48,6 +49,19 @@ for (const [name, at, seconds] of [["swift", middling, 0.72], ["sprint", fast, f
   for (let k = 0; k < ROWS; k += 1) rows.push(at(k / ROWS));
   console.log(name, acts[name], "metres a round", metres.toFixed(2), "hips", Math.min(...rows.slice(-ROWS).map((p) => p.hips.y)).toFixed(2), Math.max(...rows.slice(-ROWS).map((p) => p.hips.y)).toFixed(2));
 }
+/** A turn: the ground under him turns with his hips, so that a foot that stands stays where it is. `first` and `last` leave out what is only waiting. */
+const TURNS = { left: { take: "turn-left-90", first: 3, last: 57 }, right: { take: "turn-right-90", first: 9, last: 60 } }, PICTURES = 25, turns = {}, spot = library(spots), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), heading = (q) => { const v = new Vector3(0, 0, 1).applyQuaternion(q); return Math.atan2(v.x, v.z); };
+for (const [name, { take, first: from, last: to }] of Object.entries(TURNS)) {
+  const own = await spot("mesh2motion", take), a = own.at(from), z = own.at(to), hips = (p) => wrap(facing(p) - facing(a)), by = ["l", "r"].reduce((sum, s) => sum + wrap(heading(z[`foot_${s}`].q) - heading(a[`foot_${s}`].q)) / 2, 0), mid = (p) => p.foot_l.p.clone().add(p.foot_r.p).multiplyScalar(0.5).setY(0), shares = [];
+  acts[name] = [about.frames + rows.length, PICTURES, 30, 0];
+  for (let k = 0; k < PICTURES; k += 1) {
+    const p = own.at(from + ((to - from) * k) / (PICTURES - 1)), share = hips(p) / hips(z), back = yaw(-facing(a) - by * share), on = Object.fromEntries(Object.entries(p).map(([b, o]) => [b, { p: o.p.clone().applyQuaternion(back), q: back.clone().multiply(o.q) }])), now = put(on, own, mid(a).lerp(mid(z), share).applyQuaternion(back), 0), pose = chained(kept.map((b) => now.turn[b].clone().normalize()), now.at[of("pelvis")].clone());
+    shares.push(+share.toFixed(4));
+    rows.push(chained(pose.turns, pose.hips.clone().setY(pose.hips.y - Math.min(...balls.map((b) => b(pose).y)))));
+  }
+  turns[name] = shares;
+  console.log(name, acts[name], "round by", (by * 180 / Math.PI).toFixed(0), "shares", shares.join(" "));
+}
 console.log("jog passes", passes(jog).toFixed(2), "of", ((own * count) / fps).toFixed(2), "shift", shift.toFixed(3), "alike", alike(shift).toFixed(3), "other foot", alike(shift + 0.5).toFixed(3));
 const written = rows.flatMap(({ turns, at }) => turns.flatMap((q, k) => { const e = new Matrix4().makeRotationFromQuaternion(q).elements, t = at[k].clone().sub(rest[k].clone().applyQuaternion(q)); return [e[0], e[4], e[8], t.x, e[1], e[5], e[9], t.y, e[2], e[6], e[10], t.z]; }));
 if (written.some((v) => !Number.isFinite(v))) throw new Error("a number is missing");
@@ -55,5 +69,5 @@ const all = new Uint16Array(about.frames * n * 12 + written.length);
 all.set(cells.subarray(0, about.frames * n * 12));
 all.set(written.map(half), about.frames * n * 12);
 writeFileSync(`${out}/${NAME}.bones`, all);
-writeFileSync(`${out}/${NAME}.json`, JSON.stringify({ ...about, frames: about.frames + rows.length, acts }));
+writeFileSync(`${out}/${NAME}.json`, JSON.stringify({ ...about, frames: about.frames + rows.length, acts, turns }));
 console.log(about.frames + rows.length, "rows,", all.byteLength, "bytes");

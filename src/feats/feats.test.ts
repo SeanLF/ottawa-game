@@ -7,7 +7,7 @@ import table from "./feats.json" with { type: "json" };
 import places from "./places.json" with { type: "json" };
 import { both, far, type Feat, type Going, type Now, raise, row, shape } from "./rules.ts";
 
-const feats = table.map((r) => row.parse(r)), none: Going = { kept: { won: {}, had: {} }, times: {} }, noon: Now = { t: 0, month: 7, hour: 12, city: "today" };
+const feats = table.map((r) => row.parse(r)), none: Going = { kept: { won: {}, had: {}, told: [] }, times: {} }, noon: Now = { t: 0, month: 7, hour: 12, city: "today" };
 const make = (when: object): Feat => row.parse({ id: "one", group: "Games", symbol: "scope", title: "t", line: "l", reward: "r", rare: "common", when });
 const run = (f: Feat, all: [what: Parameters<typeof raise>[2]["what"], kind?: string, much?: number, t?: number][], now = noon): number[] => {
   let going = none;
@@ -22,7 +22,7 @@ test("every row can be won, at the last thing it asks for and not before", () =>
   for (const f of feats) { const all = least(f), now = { ...noon, hour: f.when.hours?.[0] ?? 12, month: f.when.months?.[0] ?? 7, city: f.when.city ?? "today" as const }; assert.deepEqual(run(f, [...all, ...all], now), [all.length - 1], f.id); }
 });
 test("the menu says how far he is, unless it has to happen quickly", () => {
-  const kept = { won: {}, had: { one: { n: 3, sum: 740.6, kinds: ["a", "b"] } } };
+  const kept = { won: {}, told: [], had: { one: { n: 3, sum: 740.6, kinds: ["a", "b"] } } };
   assert.deepEqual([{ event: "caught", count: 5 }, { event: "rode", sum: 1000 }, { event: "place", different: 10 }, { event: "ran", count: 5, within: 60 }, { event: "caught" }].map((w) => far(make(w), kept)),
     [{ have: 3, of: 5, metres: false }, { have: 740, of: 1000, metres: true }, { have: 2, of: 10, metres: false }, null, null]);
 });
@@ -54,9 +54,19 @@ test("a night goes over midnight", () => {
 });
 test("two tabs do not take each other's achievements away", () => {
   const had = { n: 1, sum: 1, kinds: [] };
-  assert.deepEqual(both({ won: { sky: 9, dog: 2 }, had: { note: had, link: had } }, { won: { sky: 5, note: 7 }, had: { roof: had } }), { won: { sky: 5, dog: 2, note: 7 }, had: { link: had } });
+  assert.deepEqual(both({ won: { sky: 9, dog: 2 }, had: { note: had, link: had }, told: ["sky"] }, { won: { sky: 5, note: 7 }, had: { roof: had }, told: ["note", "sky"] }), { won: { sky: 5, dog: 2, note: 7 }, had: { link: had }, told: ["sky", "note"] });
 });
 test("a saved list with a broken part keeps the rest", () => {
-  assert.deepEqual(restoredAs(shape, { won: { sky: 5 }, had: "gone" }), { won: { sky: 5 }, had: {} });
-  assert.deepEqual(restoredAs(shape, {}), { won: {}, had: {} });
+  assert.deepEqual(restoredAs(shape, { won: { sky: 5 }, had: "gone" }), { won: { sky: 5 }, had: {}, told: [] });
+  assert.deepEqual(restoredAs(shape, {}), { won: {}, had: {}, told: [] });
+});
+test("one he already has is told once more in the new voice, and keeps its date", () => {
+  const f = make({ event: "caught" }), e = { what: "caught" as const, kind: "", much: 1 };
+  const first = raise([f], { kept: { won: { one: 5 }, had: {}, told: [] }, times: {} }, e, noon, 9), second = raise([f], first.going, e, noon, 12);
+  assert.deepEqual([first.won.length, first.going.kept.won.one, second.won.length], [1, 5, 0]);
+});
+test("the one made for this city comes alone, the one for everywhere the next time", () => {
+  const here = row.parse({ ...make({ event: "caught", city: "old" }), id: "here" }), all = make({ event: "caught" }), e = { what: "caught" as const, kind: "", much: 1 }, now = { ...noon, city: "old" as const };
+  const first = raise([here, all], none, e, now, 1), second = raise([here, all], first.going, e, now, 2);
+  assert.deepEqual([first.won.map((f) => f.id), second.won.map((f) => f.id)], [["here"], ["one"]]);
 });
