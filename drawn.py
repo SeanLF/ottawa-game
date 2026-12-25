@@ -1,6 +1,6 @@
 import base64,functools,json,re,numpy as np,cv2,shapely
 from land import HERE,CELL,ROOT
-VERSION=re.search(r"cache/(s?t\d+)_",(HERE/"tile.py").read_text())[1]; SIDE=CELL*2; FORMAT={"t27":16,"t28":16,"t29":16,"t30":16,"t31":32,"t32":32}
+VERSION=re.search(r"cache/(s?t\d+)_",(HERE/"tile.py").read_text())[1]; SIDE=CELL*2; FORMAT={"t27":16,"t28":16,"t29":16,"t30":16,"t31":32,"t32":32,"t33":32}
 if VERSION not in FORMAT: raise SystemExit(f"drawn.py does not know the pictures of {VERSION}: add its steps per metre of road to FORMAT")
 STEPS={"road":FORMAT[VERSION],"pave":64,"turf":16,"way":16,"apron":16,"wet":16}; SEES=120/STEPS["road"]; BAND=3.3
 def f4(s,w): return np.frombuffer(base64.b64decode(s or ""),"<f4").reshape(-1,w)

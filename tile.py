@@ -11,7 +11,7 @@ def raster(polys,x0,y0,n,s,lines=()):
     for l in lines: cv2.polylines(m,[q(l)],False,1,1,shift=4)
     return m>0
 def build(i,j):
-    f=HERE/f"cache/t32_{i}_{j}.json"
+    f=HERE/f"cache/t33_{i}_{j}.json"
     if f.exists(): return f.read_bytes()
     t0=time.time(); a,b=i//4,j//4; g,s,lev=soil.chunk(a,b); ox,oy=(i-a*4)*CELL+PAD,(j-b*4)*CELL+PAD; M=PAD-2; g2=g[oy-M:oy+CELL+M,ox-M:ox+CELL+M]; H=median_filter(s[oy-M:oy+CELL+M,ox-M:ox+CELL+M]-g2,3); n=CELL+2*M; x0,y0=i*CELL-M,j*CELL-M
     at=lambda x,y: float(g3[int(np.clip(y-y0,0,n-1)),int(np.clip(x-x0,0,n-1))])
@@ -104,10 +104,10 @@ def build(i,j):
         if soft[v,u] and (clump[v,u]>-.7): bush.append([x0+u+rng.random(),y0+v+rng.random(),g3[v,u],rng.uniform(.5,1.25)*(1.35 if clump[v,u]>.8 else 1)])
     big=lambda m: cv2.resize(m.astype(np.float32),None,fx=2,fy=2,interpolation=cv2.INTER_LINEAR)>.5
     def sdf(m): m=big(m); a=cv2.distanceTransform(m.astype(np.uint8),cv2.DIST_L2,5)-cv2.distanceTransform((~m).astype(np.uint8),cv2.DIST_L2,5); return cv2.GaussianBlur(np.clip(128+a*.5*16,0,255).astype(np.float32),(0,0),1.1)
-    road=np.minimum((dc-2.7),(df-1.35)); fineway=cv2.resize(road.astype(np.float32),None,fx=2,fy=2,interpolation=cv2.INTER_LINEAR); way=np.clip(128-fineway*16,0,255); c2=slice(2*M,2*(M+CELL)); c=slice(M,M+CELL); apron=np.clip(128+cv2.resize((np.where(tight,8,3.4-db)).astype(np.float32),None,fx=2,fy=2)*16,0,255)
+    fineway=roads.far(roads.trails(roads.wide(i,j,2,roads.mapped),roads.wide(i,j,1,roads.mapped),foot,[l for l in car if l not in over]),x0,y0,n); way=np.clip(128-fineway*16,0,255); c2=slice(2*M,2*(M+CELL)); c=slice(M,M+CELL); apron=np.clip(128+cv2.resize((np.where(tight,8,3.4-db)).astype(np.float32),None,fx=2,fy=2)*16,0,255)
     mask=np.dstack([way[c2,c2],apron[c2,c2],np.minimum(water.mask(cell),255-sdf(tight)[c2,c2])]).astype(np.uint8); ok,png=cv2.imencode(".png",mask[...,::-1]); gz=g3[M:M+CELL+1:2,M:M+CELL+1:2]
     edge=np.minimum(roads.edge(i,j,x0,y0,n),db-.6); drive=roads.coded(roads.sheet(i,j,1)); G1,GT=lawns(); photo=air(i,j); steps=[l for l,t in ways if t["highway"]=="steps"]; bank=soil.bank(g3)&~tight&(df>1.5)&(edge<-.6)&(dist(steps)>2); turf=(raster([G1[k] for k in GT.query(box,predicate="intersects")],x0,y0,n,1)|bushes.turf(H,tight,photo))&~tight&(df>1.5)&(edge<-.6)|bank
-    tracks=[l for l,w,k,_ in things.lanes(box) if k==1]; busy=(edge>-.9)|(dist(tracks)<1.9 if tracks else False)|tight|wet; gone,(gv,gu)=distance_transform_edt(busy,return_indices=True)
+    tracks=[l for l,w,k,_ in things.lanes(box)]; busy=(edge>-.9)|(dist(tracks)<1.9 if tracks else False)|tight|wet; gone,(gv,gu)=distance_transform_edt(busy,return_indices=True)
     def aside(x,y,far):
         v,u=int(np.clip(y-y0,0,n-1)),int(np.clip(x-x0,0,n-1)); return (x,y) if not busy[v,u] else (x0+gu[v,u]+.5,y0+gv[v,u]+.5) if gone[v,u]<=far else None
     for t in trees:

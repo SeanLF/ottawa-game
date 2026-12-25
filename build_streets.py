@@ -1,7 +1,7 @@
 import collections,json,pickle,sys,time
 import streets as S,marks,drives,network,walks,strips
 from land import HERE
-STEPS=("net","lanes","ground","marks","drives","export","walks","strips"); at=lambda n: HERE/f"cache/{n}"; load=lambda n: pickle.loads(at(n).read_bytes()); save=lambda v,n: at(n).write_bytes(pickle.dumps(v))
+STEPS=("net","lanes","ground","marks","rides","drives","export","walks","strips"); at=lambda n: HERE/f"cache/{n}"; load=lambda n: pickle.loads(at(n).read_bytes()); save=lambda v,n: at(n).write_bytes(pickle.dumps(v))
 def lanes(N):
     E=N["edges"]; S.tracked(N["spines"])
     for p in N["spines"]:
@@ -19,6 +19,9 @@ def main(steps):
     if {"net","lanes","ground"}&set(steps): B=S.strands(N["spines"],N["edges"]); save((cells,B),"st1_ground.pkl"); say(len(cells),"blocks of ground",len(B),"cycle lanes")
     if {"ground","marks"}&set(steps): cells,gone=marks.opened(cells); B=load("st1_ground.pkl")[1]; save((cells,B),"st1_ground.pkl"); say(len(gone),"medians opened at a crossing",round(sum(g.area for g in gone)),"m2")
     if "marks" in steps: C,control,cut,M=marks.built(N,cells,gone); save(M,"st1_marks.pkl"); save((C,control,cut),"st1_cross.pkl"); say(len(M),"marks",len(C),"crossings",sum(all(c["lands"]) for c in C),"with a sidewalk at both ends",dict(collections.Counter(control.values())))
+    if "rides" in steps:
+        import functools,ends,roads,yards; say("driveways, blocks, m2:",*yards.built(roads.mapped)); around=functools.lru_cache(None)(lambda i,j: ends.whole(roads.wide(i,j,1,roads.mapped))); v,B,n,far=ends.settled(ends.rides(S.survey()),S.strands(N["spines"],N["edges"]),lambda p: around(int(p.x//S.CELL),int(p.y//S.CELL)),[S.shapely.LineString(m[2]) for m in load("st1_marks.pkl") if m[0]==4])
+        save((v,B),"st1_rides.pkl"); say(len(v),"bike paths",len(B),"cycle lanes",n,"of them cut back,",round(far),"m that ended in the open road",dict(collections.Counter(w for _,w,_,_ in v).most_common(5)))
     if "drives" in steps: _,control,cut=load("st1_cross.pkl"); d=drives.built(N,control,cut); drives.FILE.write_text(json.dumps(d,separators=(",",":"))); drives.say(d)
     if "export" in steps: network.write()
     if "walks" in steps: v,seen,n=walks.built(); walks.FILE.write_text(json.dumps(v,separators=(",",":"))); say(len(v),"walking paths",n,"places",dict(seen))

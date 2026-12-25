@@ -24,4 +24,14 @@ class Footed(unittest.TestCase):
     def test_a_hedge_that_reaches_onto_the_sidewalk_goes(self):
         import bushes
         walk,path=roads.paving(0,0); at=np.array([[30.,-1.],[30.,-1.]]); turn=np.array([np.pi/2,0.]); self.assertEqual(bushes.trodden(at,np.full(2,bushes.BOX),np.full(2,4.),turn,np.zeros(2,bool),walk,path).tolist(),[True,False])
+class Trails(unittest.TestCase):
+    import shapely
+    road=shapely.box(0,0,100,8); line=[shapely.LineString([(50,8),(50,60)])]; across=shapely.LineString([(30,40),(70,40)])
+    def test_a_wide_sidewalk_is_no_path(self): self.assertLess(roads.trails(self.shapely.box(0,8,30,20),self.road,[]).area,.1)
+    def test_a_park_path_that_starts_at_the_sidewalk_keeps_its_paved_width(self):
+        walk=self.shapely.union(self.shapely.box(0,8,100,10),self.shapely.box(48,8,52,60)); got=roads.trails(walk,self.road,self.line); self.assertAlmostEqual(got.intersection(self.across).length,4.,1); self.assertFalse(got.intersects(self.shapely.Point(20,9)))
+    def test_a_paved_path_without_a_line_stays_whole(self): self.assertGreater(roads.trails(self.shapely.box(10,30,60,33),self.road,[]).area,145)
+    def test_a_line_without_paving_is_a_path_of_its_own_width(self): self.assertAlmostEqual(roads.trails(self.shapely.Polygon(),self.road,self.line).intersection(self.across).length,2.7,1)
+    def test_the_edge_of_a_slanted_path_is_straight(self):
+        l=self.shapely.LineString([(0,0),(32,21)]); d=roads.far(roads.trails(self.shapely.Polygon(),self.shapely.Polygon(),[l]),0,0,32); y,x=np.mgrid[:64,:64]/2+.25; true=self.shapely.distance(l,self.shapely.points(x,y))-1.35; near=(abs(true)<.6)&(x>4)&(x<28)&(y>3); self.assertLess(abs(d-true)[near].max(),.1)
 if __name__=="__main__": unittest.main()

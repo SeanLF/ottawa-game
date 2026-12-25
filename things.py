@@ -1,4 +1,4 @@
-import json,math,sys,time,numpy as np,shapely
+import json,math,pickle,sys,time,numpy as np,shapely
 from land import *
 KIND={"street_lamp":0,"bench":1,"bicycle_parking":2,"waste_basket":3,"fire_hydrant":4,"post_box":5,"drinking_water":6,"bus_stop":7,"artwork":8,"traffic_signals":9,"bollard":10,"picnic_table":11}
 @cache
@@ -18,12 +18,10 @@ def spots():
             n=int(tags["capacity"]) if tags.get("capacity","").isdigit() else 0; out.append([round(x,2),round(y,2),k,round(turn,3),n,sum(map(ord,p["sources"][0]["record_id"]))%997])
         k=HERE/f"cache/tmp_things_{os.getpid()}"; k.write_text(json.dumps(out)); os.replace(k,f)
     a=np.array(json.loads(f.read_text())); return a,shapely.STRtree(shapely.points(a[:,0],a[:,1]))
-def lanes(box):
-    L,Lt=world()[2:4]; out=[]
-    for i in Lt.query(box,predicate="intersects"):
-        l,t=L[i]; h=t["highway"]
-        if h=="cycleway" or t.get("bicycle")=="designated" and h in("path","footway"): out.append((l,2.6 if h=="cycleway" else 2.4,1,t.get("bridge") not in(None,"no")))
-    return out
+ONE=8
+@cache
+def rides(): v=pickle.loads((HERE/"cache/st1_rides.pkl").read_bytes())[0]; return v,shapely.STRtree([l for l,*_ in v])
+def lanes(box): v,T=rides(); return [(v[k][0],v[k][1],1+ONE*v[k][3],v[k][2]) for k in T.query(box,predicate="intersects")]
 if __name__=="__main__":
     t=time.time(); a,T=spots(); print(len(a),"things",round(time.time()-t,1),"s",np.bincount(a[:,2].astype(int)))
     for c in((0,0),(-1,3),(1,1)): b=shapely.box(c[0]*128,c[1]*128,c[0]*128+128,c[1]*128+128); print(c,len(T.query(b)),"things",[(round(l.length),w,k) for l,w,k,_ in lanes(b)][:8])
