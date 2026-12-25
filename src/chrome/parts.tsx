@@ -109,7 +109,7 @@ const Verdict = ({ title, words, owes, asks, court }: { title: string; court: bo
 const Round = () => {
   const now = useView("game"), busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
   if (!now) return null;
-  const { hearts, arrows = [], counts, sight, hits, hurts, line, again, dims, drained, court = false, title, words = "", asks = [], owes = [], mail, end, hit, keys = [] } = now;
+  const { arrows = [], sight, hits, hurts, line, again, dims, drained, court = false, title, words = "", asks = [], owes = [], mail, end, hit } = now;
   return (
     <>
       {dims !== undefined && <i aria-hidden data-stays className={cn("pointer-events-none! fixed inset-0 bg-black transition-opacity duration-300 ease-out", dims ? "opacity-100" : "opacity-0")} />}
@@ -132,11 +132,6 @@ const Round = () => {
           <svg viewBox="0 0 24 24" className="absolute -top-4 -left-4 size-8 fill-[#d52b1e] stroke-white stroke-[1.5] drop-shadow-[0_1px_3px_#0008]" style={{ rotate: `${turn.toFixed(2)}rad` }}><path strokeLinejoin="round" d="M12 3L20 19L12 15L4 19Z" /></svg>
         </span>
       ))}
-      {(hearts || counts.length > 0 || keys.length > 0) && !end && !drained && <Card role="region" aria-label="Game" className="pointer-events-none absolute bottom-20 left-3.5 flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0 max-sm:bottom-40">
-        {hearts && <span role="img" aria-label={`${hearts[0]} of ${hearts[1]} hearts`} className="flex gap-0.5">{Array.from({ length: hearts[1] }, (_, k) => <Sf key={k} name={k < hearts[0] ? "heart.fill" : "heart"} className={cn("size-4.5 transition-colors duration-200", k < hearts[0] ? "text-[#e5484d]" : "text-muted-foreground")} />)}</span>}
-        {counts.map((c) => <span key={c.says} role="img" aria-label={`${c.says}: ${c.value}`} className="flex items-center gap-1 text-[0.8125rem]">{c.tone && <i aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: c.tone }} />}<span className="font-normal text-muted-foreground">{c.says}</span>{c.value}</span>)}
-        {keys.map((k) => <span key={k.action} className="flex items-center gap-1 text-[0.8125rem] font-normal text-muted-foreground"><Keys action={k.action} />{k.says}</span>)}
-      </Card>}
       {end && <Ending {...end} />}
       {line && (
         <Card role="status" className="absolute bottom-24 left-1/2 w-max max-w-[calc(100vw-1.75rem)] max-[85rem]:bottom-36 max-[85rem]:[@media(min-height:44rem)]:bottom-56 -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[0.9375rem] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
