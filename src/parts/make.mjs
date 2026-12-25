@@ -16,6 +16,7 @@ import { THROUGH, wing } from "./wing.mjs";
 import { word } from "./word.mjs";
 import { DIAL, FOOT as HILL, TOWER, TOWER_WALLS, victoria } from "./centre.mjs";
 import { wings, WINGS_WALLS } from "./wings.mjs";
+import { SAWMILLS } from "./sawmill.mjs";
 import { cauldron } from "./cauldron.mjs";
 import { COUNTY, court, gaol, LEVEL, PORCH, RAMPART, STEPS } from "./county.mjs";
 import { holocaust, WALLS as STAR } from "./holocaust.mjs";
@@ -214,6 +215,7 @@ const THINGS = [
   { name: "E. B. Eddy works, sulphite department", file: "hull-sulphite", x: -873, y: 841, z: 0, r: 26, own: [], walls: SULPHITE_WALLS, only: ["solarpunk"], vapour: SULPHITE_SMOKE, draw: sulphite },
   { name: "Victoria Tower", by: "Thomas Fuller and Chilion Jones", file: "victoria-tower", x: TOWER[0], y: TOWER[1], z: HILL, r: 8, walls: TOWER_WALLS, only: ["old"], dial: DIAL, draw: victoria },
   { name: "Centre Block of 1866", by: "Thomas Fuller and Chilion Jones", file: "centre-1866", x: -242.5, y: 491, z: HILL, r: 76, walls: WINGS_WALLS, only: ["old"], draw: wings },
+  ...SAWMILLS,
   ...SHELTERS,
   ...STATIONS,
 ];
