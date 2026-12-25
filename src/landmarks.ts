@@ -6,6 +6,7 @@ import { clear, glass, glow, panes } from "./design/glass";
 import { named } from "./design/panes";
 import names from "./design/parts.json";
 import { runs } from "./design/pieces";
+import { oneCopy } from "./onecopy";
 import looks from "./parts/looks.json" with { type: "json" };
 import { glassy, solid } from "./parts/skin";
 import halls from "./transit/halls.json" with { type: "json" };
@@ -36,7 +37,7 @@ const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): T
   list.forEach((at, k) => { mine[k] = at - low; });
   own.setIndex(new THREE.BufferAttribute(mine, 1));
   own.computeBoundingSphere();
-  const m = new THREE.Mesh(own, material);
+  const m = new THREE.Mesh(oneCopy(own), material);
   m.applyMatrix4(matrixWorld);
   m.castShadow = m.receiveShadow = !material.transparent;
   return m;
