@@ -215,7 +215,7 @@ world.on((now, old) => {
 let neon: { now: Neon | null } | null = null;
 /** The lights of the neon city are fetched when he first goes there. */
 const lights = (now: number): void => {
-  if (world.get().style === "cyberpunk") neon ??= late("neon", import("./neon").then((m) => m.neon(scene, blocks)));
+  if (world.get().style === "cyberpunk") neon ??= late("neon", import("./neon").then((m) => m.neon(scene, blocks, land.height)));
   neon?.now?.step(now);
 };
 const turn = () => { world.set({ style: next(STYLES, world.get().style) }); };
@@ -263,6 +263,7 @@ addEventListener("pageshow", ({ persisted }) => { if (persisted) location.reload
 renderer.domElement.addEventListener("webglcontextrestored", () => location.reload());
 
 const paint = (now: number, longer = 1): void => {
+  if (!me.indoors) neon?.now?.reflect(camera);
   const town = (eye: THREE.PerspectiveCamera) => { seen.render(scene, eye, now, longer); };
   if (mall.now) mall.now.draw(town); else town(camera);
 };

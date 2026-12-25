@@ -17,7 +17,7 @@ thin = smoothstep(0.0, 0.15, t) * (1.0 - t) * (1.0 - t) * (1.0 - smoothstep(${(N
   mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 14; mesh.name = "steam";
   scene.add(mesh);
   return (near: Cover[]): void => {
-    const list = uni.uSeason.value.x > 0.5 ? steams(near, me.x, me.y) : [];
+    const list = uni.uSeason.value.x > 0.5 || uni.uNeon.value.x > 0.5 ? steams(near, me.x, me.y) : [];
     let k = 0;
     for (const [x, y, , , seed] of list) { const z = height(x, y); if (z !== null) for (let n = 0; n < PUFFS; n += 1, k += 1) at.setXYZW(k, x, z, -y, (seed % 100) / 100 + n / PUFFS); }
     puff.instanceCount = k; at.needsUpdate = true; mesh.visible = k > 0;
