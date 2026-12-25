@@ -154,6 +154,21 @@ def pinned(c,q,ends):
     if not pins: return c
     pins=np.array([[x,y,h] for x,y,h,_ in pins]); miss=np.clip(pins[:,2]-at(c,pins[:,:2]),-3,3); far=np.maximum(EASE,abs(miss)/GRADE); yy,xx=np.nonzero(np.ones_like(z,bool)); p=np.c_[xx+x0+.5,yy+y0+.5]; d,k=cKDTree(pins[:,:2]).query(p,k=min(12,len(pins)),distance_upper_bound=50.); d,k=d.reshape(len(p),-1),k.reshape(len(p),-1); gone=k>=len(pins); k=np.where(gone,0,k)
     w=np.where(gone,0,1/(d+.4)**2); ease=np.where(gone,0,np.clip(1-d/far[k],0,1)); ease=ease*ease*(3-2*ease); move=(w*miss[k]).sum(1)/np.maximum(w.sum(1),1e-9)*ease.max(1); return x0,y0,z+move.reshape(z.shape),g,ok
+def mouth(a,b,ends,kinds,more,deep=6.):
+    m=(a+b)/2; u=(b-a)/np.maximum(np.hypot(*(b-a).T),1e-9)[:,None]; out=np.zeros(len(a),bool)
+    for x,y,ex,ey,half,kind in ends:
+        if KINDS.index(kind) in kinds: o=m-[x,y]; far=abs(o@[ex,ey]); out|=(abs(o@[-ey,ex])<half+more)&((far<1.6)|(far<deep)&(abs(u@[ex,ey])<.75))
+    return out
+def rims(q,v,ends):
+    r=[shapely.get_coordinates(shapely.segmentize(l,1.)) for l in(q.exterior,*q.interiors)]; a,b=(np.concatenate([c[k:len(c)-1+k] for c in r]) for k in(0,1)); keep=~mouth(a,b,ends,range(CARS),6.5)
+    return np.minimum(99.,shapely.distance(shapely.multilinestrings(np.stack([a,b],1)[keep]),shapely.points(v))) if keep.any() else np.full(len(v),99.)
+def aprons(d,ground,long=1.6,sunk=.04,most=.6):
+    out=[]; q=shapely.Polygon([p[:2] for p in d["rings"][0]],[[p[:2] for p in r] for r in d["rings"][1:]])
+    for k,ring in enumerate(d["rings"]):
+        r=np.array(ring)[:,:3]; n=np.maximum(1,np.ceil(np.hypot(*np.diff(r[:,:2],axis=0).T))).astype(int); r=np.vstack([*(p+(e-p)*(np.arange(m)/m)[:,None] for p,e,m in zip(r[:-1],r[1:],n)),r[-1:]]); a,b=r[:-1],r[1:]; on=mouth(a[:,:2],b[:,:2],d["ends"],range(CARS),6.5)|mouth(a[:,:2],b[:,:2],d["ends"],range(CARS,len(KINDS)),1.)
+        if not on.any(): continue
+        foot=outside(r[:,:2],k,long); z=ground(foot); step=abs(r[:,2]-z); on&=(step[:-1]<most)&(step[1:]<most); rim=rims(q,r[:,:2],d["ends"]); row=np.c_[r,rim,foot,z-sunk]; out+=[np.round([*row[u],*row[u+1]],2).tolist() for u in np.flatnonzero(on)]
+    return out
 def carriage(q,ways,ends):
     room=q.buffer(.5); every=[*((l,t,6.) for l,t in ways),*((*m["on"],1.) for m in ends)]
     return [(s,t) for l,t,least in every for part in [l.intersection(room)] for s in getattr(part,"geoms",[part]) if s.geom_type=="LineString" and s.length>least]
@@ -186,7 +201,7 @@ def decks(only=None,turn=0,of=1):
             ends=mouths(q); more=shapely.unary_union([q,*(strip(m) for m in ends if len(m["line"])>1)]); q=max(getattr(more,"geoms",[more]),key=lambda g:g.area).buffer(1.5,join_style="mitre").buffer(-1.5,quad_segs=3).simplify(.1); q=shapely.Polygon(q.exterior,[h for h in q.interiors if shapely.Polygon(h).area>6]); c=pinned(crown(q),q,ends)
             v,t=fill(q,3.,5.,4.4,3.)
             if not len(t): continue
-            rim=shapely.distance(q.boundary,shapely.points(v)); z=at(c,v); g=[]
+            rim=rims(q,v,[(*m["at"],*m["way"],m["half"],m["kind"]) for m in ends]); z=at(c,v); g=[]
             for r in (q.exterior,*q.interiors):
                 b=np.array(shapely.segmentize(r,3.).coords); g.append(np.round(np.c_[b,at(c,b)],2).tolist())
             roads=[]; mine=[ways[i] for i in WT.query(q,predicate="intersects")]+[m["on"] for m in ends if m["on"][0].length>6]
@@ -194,7 +209,7 @@ def decks(only=None,turn=0,of=1):
             y,x=c[2].shape; frames=truss(q) if any(w in next((items[k][1] for k in ks if items[k][1]),"") for w in STEEL) else []; out.append({"truss":frames,"name":next((items[k][1] for k in ks if items[k][1]),""),"dry":int(not len(wet.query(q,predicate="intersects"))),"ends":[[*np.round([*m["at"],*m["way"],m["half"]],2).tolist(),m["kind"]] for m in ends],"piers":piers(q,c,mine,L,Lt,frames),"rings":g,"v":np.round(np.c_[v,z,rim],2).ravel().tolist(),"t":t.ravel().tolist(),"grid":{"x":float(c[0]),"y":float(c[1]),"n":len(range(0,x,2)),"z":np.round(c[2][::2,::2],2).ravel().tolist()},"roads":roads})
     return out
 def spans(each=map,of=1):
-    f=HERE/os.environ.get("BRIDGES","cache/bridges29.json")
+    f=HERE/os.environ.get("BRIDGES","cache/bridges32.json")
     if f.exists(): return f.read_bytes()
     d=json.dumps({"decks":[d for part in each(functools.partial(decks,None,of=of),range(of)) for d in part],"spans":json.loads((HERE/"cache/bridges3.json").read_text())},separators=(",",":")).encode(); k=HERE/f"cache/tmp_bridges_{os.getpid()}"; k.write_bytes(d); os.replace(k,f); return d
 def joined(mine):
@@ -258,6 +273,7 @@ def served():
         b["closed"]=int(b["dry"] and high>6 and q.area<1200 and not any(x["lanes"] for x in b["roads"]) and len(near)>1)
         for k,ring in enumerate(b["rings"]):
             a=np.array(ring)[:,:3]; b["rings"][k]=np.round(np.c_[a,soil.drawn(outside(a[:,:2],k))],2).tolist()
+        b["aprons"]=aprons(b,soil.drawn)
     return d
 if __name__=="__main__":
     import time; t=time.time(); b=spans(); d=json.loads(b)["decks"]; print(len(d),"decks",round(len(b)/1e6,2),"MB",round(time.time()-t,1),"s",sum(x["dry"] for x in d),"over streets"); [print(x["name"],len(x["v"])//4,"points",len(x["roads"]),"roads") for x in sorted(d,key=lambda x:-len(x["v"]))[:12]]

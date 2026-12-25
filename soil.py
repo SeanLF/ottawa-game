@@ -87,7 +87,7 @@ def chunk(a,b):
 def grid2(p,read):
     p=np.asarray(p,float).reshape(-1,2); out=np.empty(len(p)); at=np.floor(p/CHUNK).astype(int)
     for q in np.unique(at,axis=0):
-        k=(at==q).all(1); g=read(*map(int,q))[0][PAD:PAD+CHUNK+2:2,PAD:PAD+CHUNK+2:2]; u=(p[k]-q*CHUNK)/2; a=u.astype(int); f=u-a; r,c=a[:,1],a[:,0]; out[k]=(g[r,c]*(1-f[:,0])+g[r,c+1]*f[:,0])*(1-f[:,1])+(g[r+1,c]*(1-f[:,0])+g[r+1,c+1]*f[:,0])*f[:,1]
+        k=(at==q).all(1); g=read(*map(int,q))[0][PAD:PAD+CHUNK+2:2,PAD:PAD+CHUNK+2:2]; u=(p[k]-q*CHUNK)/2; a=np.clip(u.astype(int),0,CHUNK//2-1); f=u-a; r,c=a[:,1],a[:,0]; out[k]=(g[r,c]*(1-f[:,0])+g[r,c+1]*f[:,0])*(1-f[:,1])+(g[r+1,c]*(1-f[:,0])+g[r+1,c+1]*f[:,0])*f[:,1]
     return out
 def drawn(p): return grid2(p,chunk)
 def standing(p): return grid2(p,bare)
