@@ -44,6 +44,7 @@ export const views = (player: Player): void => {
     said = 0;
     if (now && ride === "walk") { usual = last; last = "skates"; }
     else if (!now && usual && ride === "walk") { last = usual; usual = null; }
+    else if (!now && ride === "skates" && camera !== "photo") offer("board", "Take off the ice skates");
   }, LOOK);
   world.on((now, old) => {
     if (now.camera !== old.camera) { before = old.camera; const on = now.camera === "photo"; input.layer("photo", on); show(!on); }
