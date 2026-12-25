@@ -11,6 +11,7 @@ import { brush } from "./brush";
 import { around, type Box, clearOf, type Edges, offBoxes, offPosts, type Post, wallsNear } from "../room";
 import { world } from "../world";
 import { rumble } from "./feel";
+import { hold } from "./hold";
 import { knocked } from "../rides/knock.ts";
 import { allowed, along, around as fold, closed, longOf, room as roomAhead } from "../rides/gangline.ts";
 import { type Footing, waits } from "../rides/needs.ts";
@@ -361,7 +362,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, kerb,
     lensed();
     narrow = !left && !trip?.rush && eye !== null && Boolean(mall()?.lane(me.x, me.y, eye + me.lift));
     stood(dt);
-    const room = indoors(), ride = riding(), { walk: [side, ahead], look: [lookX, lookY], up, hurry } = input.read(still), going = Math.min(1, Math.hypot(ahead, side)), calm = left ? 0.35 + 0.5 * zoom / 68 : 1, x0 = me.x, y0 = me.y;
+    const room = indoors(), ride = riding(), { walk: [side, ahead], look: [lookX, lookY], up, hurry } = input.read(still), going = Math.min(1, Math.hypot(ahead, side)), calm = left ? 0.35 + 0.5 * zoom / 68 : hold.now?.calm?.() ?? 1, x0 = me.x, y0 = me.y;
     me.look -= lookX * 1.9 * dt * calm;
     me.tilt = THREE.MathUtils.clamp(me.tilt + lookY * 1.3 * dt * calm, -1.45, 1.45);
     quiet = lookX || Math.abs(wrap(me.look - wrote)) > 1e-4 ? 0 : quiet + dt;
