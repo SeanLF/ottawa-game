@@ -40,6 +40,7 @@
       { "id": "broom", "about": "Nimble, and a little nervous.", "symbol": "wind", "set": { "fly": "broom" }, "told": { "old": "Nimble, and useful on the porch afterwards." } },
       { "id": "drone", "about": "Hovers, slides sideways and never tips over.", "symbol": "drone.fill", "set": { "fly": "drone" }, "not": ["old"] },
       { "id": "plane", "about": "Quick in a line. Needs room to turn and cannot stop.", "symbol": "airplane", "set": { "fly": "plane" }, "not": ["old"] },
+      { "id": "balloon", "about": "You choose the height, and the wind chooses the way.", "symbol": "balloon.fill", "set": { "fly": "balloon" }, "not": ["today", "solarpunk", "cyberpunk"], "instead": "plane" },
       { "id": "jet", "about": "Somebody else's airliner. It wants a long run and a gentle landing.", "symbol": "airplane", "set": { "fly": "jet" }, "not": ["old", "solarpunk"] }
     ] },
     { "says": "Games", "slots": [
