@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { iced, taken } from "./clear.ts";
-import { mesh, pools } from "./pools.ts";
+import { inPool, mesh, pools } from "./pools.ts";
 
 const lens = pools.find((p) => p.name === "City Hall"), plaza = pools.find((p) => p.name === "Marion Dewar Plaza"), holds = (at: [number, number][], x: number, y: number) => { let on = false; at.forEach(([ax, ay], k) => { const [bx, by] = at[(k + 1) % at.length]; if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) on = !on; }); return on; };
 test("both pools at City Hall have an outline, and the plaza's is the rink's", () => { assert.ok(lens && plaza); assert.equal(plaza.rink, true); assert.ok(plaza.loop.at.length > 20); });
@@ -15,3 +15,4 @@ test("the water covers the whole outline and faces up", () => {
 });
 test("the bowl and the picnic tables that stood in the pools are gone all year, the benches beside them stay", () => { assert.equal(iced(418.29, 66.47), 0xfff); assert.equal(iced(509.3, 76.4), 0xfff); assert.equal(iced(415.3, 60.68), 0); assert.equal(iced(411.39, 63.75), 0); });
 test("no tree stands in the lens pool", () => { assert.equal(taken(384, 0, 128)?.(418, 66), true); });
+test("people keep out of the water: the pool is wet, the way round it is not", () => { assert.equal(inPool(508, 87), true); assert.equal(inPool(418, 66), true); for (const [x, y] of [[515, 71], [493, 108], [415.3, 60.68], [411.6, 80.5]]) assert.equal(inPool(x, y), false, `${x} ${y}`); });

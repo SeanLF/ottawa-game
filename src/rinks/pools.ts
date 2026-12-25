@@ -29,3 +29,11 @@ export const mesh = (loop: Loop, level: number, wall: number): [rows: Float32Arr
   }
   return [new Float32Array(out), new Float32Array(faces)];
 };
+const boxes = pools.map(({ loop: { at } }) => { const xs = at.map((p) => p[0]), ys = at.map((p) => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; });
+export const inPool = (x: number, y: number): boolean => pools.some(({ loop: { at } }, k) => {
+  const [ax, ay, bx, by] = boxes[k];
+  if (x < ax || x > bx || y < ay || y > by) return false;
+  let on = false;
+  at.forEach(([px, py], n) => { const [qx, qy] = at[(n + 1) % at.length]; if (py > y !== qy > y && x < (qx - px) * (y - py) / (qy - py) + px) on = !on; });
+  return on;
+});
