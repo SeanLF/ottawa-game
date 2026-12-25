@@ -21,6 +21,10 @@ test("each kind keeps its distance from the next of its kind", () => {
   const all = spots(look)(here, 1, false);
   for (const [kind, { every }] of Object.entries(rides.spots)) assert.ok(all.filter((s) => s.kind === kind).length <= Math.ceil((rides.stands.room * 2.6) / every + 1) ** 2, kind);
 });
+test("no two of them stand in each other", () => {
+  const all = spots(look)(here, 1, false);
+  for (const [k, a] of all.entries()) for (const b of all.slice(k + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= (a.long + b.long) / 2, `${a.key} ${b.key}`);
+});
 test("a long one needs room at both ends", () => {
   const one = { key: "", kind: "dogsled", model: "dogsled", x: 0, y: 0, face: 0, long: 3 };
   assert.ok(roomy(one, () => true));

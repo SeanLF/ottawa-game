@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { lifts, me } from "../core";
+import { drain, lifts, me } from "../core";
 import type { Riding } from "../player/cycle";
 import { rows, type Vehicle } from "../player/move.ts";
 import { drawers } from "../rides";
@@ -32,4 +32,5 @@ const capture = async (ride: Vehicle, dream: boolean): Promise<Piece[]> => {
   return pieces(stage);
 };
 lifts(new THREE.WebGLRenderer());
+setInterval(() => { drain(24, 1e9); }, 16);
 Object.assign(window, { capture });
