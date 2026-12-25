@@ -5,11 +5,12 @@ import { vapour } from "../parts/vapour";
 import { past } from "../past";
 import { openIce } from "../water/life";
 import drift from "./drift.json";
+import { boards as wharves } from "./harbour";
 import falls from "./lumber.json";
 import { car, chain, HEARTH, log, pile, raft } from "./timber";
 
 /** The wood at the falls and the wood that floats on from there. */
-const data = { ...falls, booms: [...falls.booms, ...drift.booms], logs: [...falls.logs, ...drift.logs], rafts: [...falls.rafts, ...drift.rafts] };
+const data = { ...falls, piles: [...falls.piles, ...wharves], booms: [...falls.booms, ...drift.booms], logs: [...falls.logs, ...drift.logs], rafts: [...falls.rafts, ...drift.rafts] };
 const WIDE = 3.7, DEEP = 4.9, SEEN = 2600, NEAR = 700, CAST = 330, RAILS = 0.31, PLANK = 0.4, WAY = 1.15, UP = new THREE.Vector3(0, 1, 0);
 /** Boards lie in thin layers with air between them; on the short sides one sees their ends. From afar the lines run together. Fresh boards are yellow, old ones grey. */
 const boards = patch(new THREE.MeshStandardMaterial({ roughness: 0.92 }), "old-boards", "attribute vec2 own; attribute float lid; varying vec4 vPile; varying vec2 vOwn;", "vPile = vec4(abs(normal.x) > 0.5 ? position.z : position.x, position.y * length(instanceMatrix[1].xyz), abs(normal.z) > 0.5 ? 1.0 : 0.0, lid); vOwn = own;", `varying vec4 vPile; varying vec2 vOwn;

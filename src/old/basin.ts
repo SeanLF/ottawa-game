@@ -9,6 +9,7 @@ import { built } from "../water/stone.ts";
 import { surface } from "../water/surface.ts";
 import { heap } from "../water/sweep.ts";
 import { basined, holds, LEVEL, QUAY, ring } from "./dock.ts";
+import { rigging } from "./harbour";
 import { EARTH } from "./shader";
 import { unwalled } from "./unwalled.ts";
 import { edges, floors, type Run, timber, yard } from "./wharf.ts";
@@ -58,6 +59,7 @@ export const basin = (scene: THREE.Scene) => {
       sink();
       const canal = (x: number, y: number): boolean => { const b = around.find((q) => q.i === Math.floor(x / CELL) && q.j === Math.floor(y / CELL)), was = b && (wets.has(b) ? wets.get(b) : b.wet); return (was?.(x, y) ?? null) !== null; }, runs = edges(canal), h = heap(), places = runs.flatMap((r) => r.nodes);
       timber(h, runs);
+      rigging(h);
       floored(runs);
       group = new THREE.Group();
       group.name = "canal basin";

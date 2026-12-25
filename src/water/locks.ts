@@ -1,3 +1,4 @@
+import { footway, LANDS, WINCH } from "./crossing.ts";
 import rules from "./shore.json" with { type: "json" };
 import { ASHLAR, FALL, IRON, MOSSY, OAK, SLAB, WHITE } from "./kinds.ts";
 import { beam, BOTH, face, type Heap, type Spot } from "./sweep.ts";
@@ -19,13 +20,14 @@ export const lock = (h: Heap, [ax, ay, bx, by, ux, uy, high, low, above, below, 
   const mx = (ax + bx) / 2, my = (ay + by) / 2, half = Math.hypot(bx - ax, by - ay) / 2, { thick, beam: bar, out, below: under, pier, along, climb, ends, stones } = rules.gate;
   if (!gate && high - low > rules.fall.least) { fall(h, [ax, ay, bx, by, ux, uy, high, low]); return; }
   if (!gate) { beam(h, [ax, ay, low - 1.5], [bx, by, low - 1.5], 1.1, high - low + 1.62, ASHLAR, low); return; }
-  const top = Math.max(above, below, high + 0.45), tip: [number, number] = [mx + ux * half * 0.34, my + uy * half * 0.34], foot = low - under - 0.6;
+  const top = Math.max(above, below, high + 0.45), tip: [number, number] = [mx + ux * half * rules.gate.tip, my + uy * half * rules.gate.tip], foot = low - under - 0.6;
   for (const [x, y] of [[ax, ay], [bx, by]]) {
     const nx = (x - mx) / half, ny = (y - my) / half, at = (d: number, o: number, z: number): Spot => [x + ux * d + nx * o, y + uy * d + ny * o, z];
     beam(h, at(-along[0], pier / 2 - 0.1, low - 1.8), at(along[1], pier / 2 - 0.1, low - 1.8), pier, top - 0.3 - low + 1.8, ASHLAR, low);
     beam(h, at(-along[0] - 0.08, pier / 2 - 0.1, top - 0.3), at(along[1] + 0.08, pier / 2 - 0.1, top - 0.3), pier + 0.16, 0.32, SLAB, low);
     const rungs = Math.round((top - below) / 0.19);
     for (let k = 0; k < rungs; k += 1) { const d = -climb - ends + climb * k / rungs; beam(h, at(d, 2.35, below - 0.9), at(d + climb / rungs, 2.35, below - 0.9), 1.7, 0.9 + (top - below) * (k + 1) / rungs, SLAB, below - 9); }
+    if (rungs > 0) beam(h, at(-ends - 0.02, 2.35, below - 0.9), at(-LANDS, 2.35, below - 0.9), 1.7, 0.92 + top - below, SLAB, below - 9);
     if (rungs > 0) for (const [back, on, tall] of stones) beam(h, at(-climb - ends - back, 0.62, below - 0.9), at(-climb - ends + on, 0.62, below - 0.9), 1.56, 0.9 + tall, SLAB, below - 9);
     const ex = x - tip[0], ey = y - tip[1], l = Math.hypot(ex, ey), vx = ex / l, vy = ey / l;
     beam(h, [x, y, foot], [tip[0], tip[1], foot], thick, top - 0.35 - foot, OAK, low);
@@ -33,7 +35,8 @@ export const lock = (h: Heap, [ax, ay, bx, by, ux, uy, high, low, above, below, 
     beam(h, [tip[0], tip[1], top - 0.35], [x, y, top - 0.35], thick + 0.62, 0.1, WHITE, low);
     beam(h, [tip[0] + vx * 0.1, tip[1] + vy * 0.1, top + 0.42], [x + vx * out, y + vy * out, top + 0.42], bar, bar, WHITE, low);
     beam(h, [x, y, top - 0.35], [x + vx * 0.3, y + vy * 0.3, top - 0.35], 0.3, 0.8, OAK, low);
-    const [cx, cy] = at(2.6, 2.7, 0);
+    const [cx, cy] = at(...WINCH, 0);
     crab(h, cx, cy, top + 0.02, nx, ny);
   }
+  footway(h, [ax, ay, bx, by, ux, uy, high, low, above, below, gate]);
 };

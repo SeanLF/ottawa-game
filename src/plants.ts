@@ -5,7 +5,7 @@ import { thicket } from "./green/bank";
 import { ROW, year } from "./green/common";
 import { seat } from "./green/ground";
 import { cardsOf, drift, free, roomAt, unpack } from "./green/low";
-import { guests, parse, plotOf } from "./green/shrubs";
+import { parse, plotOf } from "./green/shrubs";
 import type { Wall } from "./green/wall";
 import { turfOf } from "./green/turf";
 import { edgesOf, type Grove, sow } from "./green/trees";
@@ -22,8 +22,7 @@ export const plants = ({ i, j, n, ground, group, shade, tall }: Plot, T: Float32
   plot.count = plot.rows.length / ROW;
   const grove = sow(more ? new Float32Array([...T, ...trees]) : T, born, x0, y0, h0, edges, more ? new Float32Array([...Array.from({ length: T.length / 6 }, (_, k) => sort[k] ?? 0), ...kinds]) : sort, (x, y) => roomAt(sod, x, y));
   grove.plot = plot;
-  const bank = plotOf(x0 + CELL / 2, y0 + CELL / 2, thicket({ ...sod, tall }, x0, y0, (u, v) => (shade[Math.round(v / 2) * n + Math.round(u / 2)] > 0.2 || rink?.(x0 + u, y0 + v) ? 0 : roomAt(sod, u, v) / 16)), born);
-  if (bank.count) { guests.add(bank); group.addEventListener("removed", () => { guests.delete(bank); }); }
+  grove.bank = plotOf(x0 + CELL / 2, y0 + CELL / 2, thicket({ ...sod, tall }, x0, y0, (u, v) => (shade[Math.round(v / 2) * n + Math.round(u / 2)] > 0.2 || rink?.(x0 + u, y0 + v) ? 0 : roomAt(sod, u, v) / 16)), born);
   grove.low = drift(S, T, born, x0, y0, h0, edges, stone ? { ...sod, lawn: turfOf(lawn, stone.pave, stone.drive, stone.kerb) } : sod);
   if (!S.length) return { grove, low: null };
   const low = cardsOf(grove.low);

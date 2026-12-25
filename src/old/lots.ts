@@ -1,5 +1,7 @@
 import { roll } from "../houses/learn.ts";
 import type { Spot } from "../houses/outline.ts";
+import { onYard } from "./dock.ts";
+import { sheds } from "./harbour.ts";
 import { builtAt, inTown, isOpen, trades } from "./limits.ts";
 import { BED, onRailway, railwayIn } from "./railway.ts";
 import { on, type Plot, type Use } from "./stock.ts";
@@ -57,7 +59,7 @@ export const laidOut = ({ streets, near }: Pick<Net, "streets" | "near">) => {
   };
 };
 const SLIDES = [0, -1.4, 1.4, -2.8, 2.8];
-export const clear = (p: Plot, { kept, wet, trunks }: Ground): boolean => corners(p).every(([x, y]) => !kept(x, y) && !wet(x, y)) && !railwayIn(corners(p).slice(0, 4)) && !trunks.some(({ x, y, r }) => on(p, x, y, -r - 0.7));
+export const clear = (p: Plot, { kept, wet, trunks }: Ground): boolean => corners(p).every(([x, y]) => !kept(x, y) && !wet(x, y) && !onYard(x, y)) && !railwayIn(corners(p).slice(0, 4)) && !trunks.some(({ x, y, r }) => on(p, x, y, -r - 0.7));
 /** A house at the tracks stands as near as a train allows: the drawing of it, a rectangle, is made smaller until it is off the cinders. */
 const beside = (p: Plot): Plot => { const l = Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]), ux = (p.b[0] - p.a[0]) / l, uy = (p.b[1] - p.a[1]) / l, less = (d: number): Plot => ({ ...p, a: [p.a[0] + (ux - uy) * d, p.a[1] + (uy + ux) * d], b: [p.b[0] - (ux + uy) * d, p.b[1] - (uy - ux) * d], deep: p.deep - 2 * d }); return GIVES.map(less).find((q) => !railwayIn(corners(q).slice(0, 4), BED)) ?? p; };
 /** The houses of 1893 that are known to have stood here and stand no more. The outline of a church is often that of its whole ground, so the nave is no wider than NAVE, and a tower stands before it. */
@@ -66,7 +68,7 @@ const known = lasting.gone.flatMap(({ use, plot: [ax, ay, bx, by, deep] }): Plot
   if (use !== "church") return [whole];
   const l = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / l, uy = (by - ay) / l, part = (wide: number, from: number, far: number, as: Use): Plot => { const at = (u: number): Spot => [ax + ux * u - uy * from, ay + uy * u + ux * from]; return { ...whole, a: at((l - wide) / 2), b: at((l + wide) / 2), deep: far, use: as }; };
   return [part(Math.min(l, NAVE[0]), TOWER / 2, Math.min(deep, NAVE[1]) - TOWER / 2, "church"), part(TOWER, 0, TOWER, "tower")];
-}).map(beside);
+}).map(beside).concat(sheds);
 /** Those whose middle lies in this block. A building that is still there comes first. */
 export const knownIn = (i: number, j: number, kept: Ground["kept"]): Plot[] => known.filter((p) => { const spots = corners(p), [x, y] = spots[8]; return Math.floor(x / CELL) === i && Math.floor(y / CELL) === j && !spots.some(([u, v]) => kept(u, v)); });
 /** The yards of landmarks that stood here: nothing is made up on them. */

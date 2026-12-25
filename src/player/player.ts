@@ -7,6 +7,7 @@ import { input } from "../controls";
 import type { Hit } from "../cursor";
 import { type Deck, deckAt, younger } from "../decks";
 import { spiralAt, tight } from "../stairs/spirals";
+import { narrows } from "../water/gates";
 import type { Inside } from "../inside";
 import { beside } from "../landing";
 import { brush } from "./brush";
@@ -329,7 +330,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     if (lane) { [me.x, me.y] = lane.hold(x, y); within = 0; return; }
     if (room) room.carry(dt, eye);
     const tall = eye + EYES + me.lift - low;
-    [me.x, me.y] = clearOf(walls, me.x, me.y, tall, room || tight(me.x, me.y) || climbing(me.x, me.y) ? 0.42 : 0.7);
+    [me.x, me.y] = clearOf(walls, me.x, me.y, tall, room || tight(me.x, me.y) || narrows(me.x, me.y) || climbing(me.x, me.y) ? 0.42 : 0.7);
     if (ride) { const nose = Math.max(0, own(ride).long - NOSE), nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = clearOf(walls, nx, ny, tall, NOSE); me.x += cx - nx; me.y += cy - ny; }
     if (me.x !== x || me.y !== y) meetsWall();
     const wx = me.x, wy = me.y;
