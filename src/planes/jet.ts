@@ -13,7 +13,7 @@ import { atBridge, atPlane, dented, exits, PARTS, type Part, type Solid } from "
 import { sounds } from "../games/sounds.ts";
 
 /** An airliner on the ground. `mine`: he has had it, so it is no theft any more. */
-export interface Parked { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; mine?: boolean; wreck?: boolean; /** It is taking off or has just landed: solid, but too fast to get in. */ rolls?: boolean; /** The stand it came from. */ stand?: number; /** How broken it is, from 0 to 1. */ harm?: number; /** Which parts have dents: 1, 2, 4 and 8 in the order of `PARTS`. */ marks?: number }
+export interface Parked { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; mine?: boolean; wreck?: boolean; /** How much of a wreck still burns, from 1 to 0. */ burns?: number; /** It is taking off or has just landed: solid, but too fast to get in. */ rolls?: boolean; /** The stand it came from. */ stand?: number; /** How broken it is, from 0 to 1. */ harm?: number; /** Which parts have dents: 1, 2, 4 and 8 in the order of `PARTS`. */ marks?: number }
 /** A plane that he jumped out of. `tops`: the highest thing at a place, from the sea up. */
 export interface Empty extends Alone { id: number; kind: number; coat: number; marks?: number; tops: (x: number, y: number) => number | null }
 /** Where one went into the water, and since when. */

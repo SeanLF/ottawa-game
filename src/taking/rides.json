@@ -31,6 +31,8 @@
     "hatch": { "ride": "car", "says": "car" },
     "van": { "ride": "car", "says": "van" },
     "taxi": { "ride": "car", "says": "taxi" },
+    "ambulance": { "ride": "car", "says": "ambulance", "deed": "ambulance" },
+    "firetruck": { "ride": "truck", "says": "fire truck", "deed": "firetruck" },
     "truck": { "ride": "truck", "says": "truck" },
     "schoolbus": { "ride": "bus", "says": "school bus" },
     "plough": { "ride": "truck", "says": "snow plough" }
