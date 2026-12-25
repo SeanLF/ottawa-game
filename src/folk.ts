@@ -9,6 +9,8 @@ import { type Fear, frighten, type Nerves, posture } from "./people/fright";
 import { gaze, sight } from "./people/gaze";
 import { type Air, COLOURS, doing, kindFor, type Member, party, WET } from "./people/habits";
 import { type Prop, type Props, props } from "./people/props";
+import { headingTo } from "./people/steer";
+import { closed, passing, type Track, track, veer } from "./people/veer";
 import { alarm, type Shy as Alarm } from "./rides/alarm";
 import { aside as dodge, type Rush } from "./rides/aside";
 import { drives, roadway, walks } from "./roads";
@@ -18,7 +20,7 @@ import { flow, layers, world as town } from "./world";
 
 interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; now?: number; open?: boolean }
 export interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[]; own: number; shy?: Shy }
-interface Part { habit: string; does: Member; shown: string; lead?: Person; mate?: Person; rolled: number; look: number; dog?: Dog; kid: boolean; nerves: Nerves; seen?: Alarm; plays: string; told?: Order; stood?: Person }
+interface Part { habit: string; does: Member; shown: string; lead?: Person; mate?: Person; rolled: number; look: number; dog?: Dog; kid: boolean; nerves: Nerves; seen?: Alarm; plays: string; told?: Order; stood?: Person; track?: Track }
 export interface Order { act: string; since?: number; pace?: number; to?: [dx: number, dy: number]; from?: { x: number; y: number }; ill?: number; keep?: boolean; gone?: boolean; into?: boolean }
 export interface Rule { least: number; begin: (people: Person[], dt: number) => void; of: (p: Person) => Order | null; pet?: (d: Dog) => PetOrder | null }
 export interface PetOrder { act: DogAct; since?: number; back?: boolean; pace?: number; to?: [dx: number, dy: number]; ill?: number; gone?: boolean }
@@ -91,6 +93,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   };
   const planted = (x: number, y: number): boolean => { for (const q of world.posts?.(x, y) ?? NONE) if (Math.hypot(q.x - x, q.y - y) < q.r + 0.35) return true; return false; };
   const pushed = (x: number, y: number): boolean => { for (const q of world.posts?.(x, y) ?? NONE) if (q.moving && Math.hypot(q.x - x, q.y - y) < q.r + 1.1) return true; return false; };
+  const open = (x: number, y: number): boolean => !world.solid(x, y) && dry(world, x, y);
   /** A few people who stand and talk around one spot; `way` and `s` say where they walk on when somebody needs the room. */
   const linger = (cx: number, cy: number, z: number, way: number, s: number, side: number, kerb = KERB): void => {
     const now = air(), { id, members } = party(true, now, chance), many = members.length, kinds = cast(members, cx, cy), turn = chance() * 6.28;
@@ -101,7 +104,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     }
   };
   /** The way that passes nearest to a spot, and how far along it. */
-  const passing = (x: number, y: number): [way: number, s: number] | null => {
+  const wayBy = (x: number, y: number): [way: number, s: number] | null => {
     let best: [number, number] | null = null, most = 12;
     for (const k of near.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? []) { const w = ways[k]; if (w.kind === 2) continue; for (let n = 1; n < w.far.length; n += 1) { const ax = w.at[n * 2 - 2], ay = w.at[n * 2 - 1], l = w.far[n] - w.far[n - 1] || 1, ux = (w.at[n * 2] - ax) / l, uy = (w.at[n * 2 + 1] - ay) / l, t = Math.max(0, Math.min(l, (x - ax) * ux + (y - ay) * uy)), d = Math.hypot(ax + ux * t - x, ay + uy * t - y); if (d < most) { most = d; best = [k, w.far[n - 1] + t]; } } }
     return best;
@@ -111,7 +114,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const arrive = (close: boolean) => {
     const door = rule ? null : world.lure?.(chance, me.x, me.y, standing);
     if (door) {
-      const by = passing(door.x, door.y), z = world.height(door.x, door.y);
+      const by = wayBy(door.x, door.y), z = world.height(door.x, door.y);
       if (by && z !== null && !world.solid(door.x, door.y) && !planted(door.x, door.y) && !people.some((p) => Math.hypot(p.x - door.x, p.y - door.y) < 1.7)) linger(door.x, door.y, z, by[0], by[1], 0, 1);
       return;
     }
@@ -198,7 +201,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     if (ill && part.shown === "pram") { part.stood = { ...p, act: [...p.act] }; part.shown = ""; }
     if (pace && !p.pace) stroll(p, rain);
     if ((old?.to || (old?.ill !== undefined && order.ill === undefined)) && !order.to && pace) join(p);
-    if (from && !order.to) { const w = ways[p.way], [, , dx, dy] = spot(w, p.forth ? p.s : w.long - p.s); if (((from.x - p.x) * dx + (from.y - p.y) * dy) * (p.forth ? 1 : -1) > 0.3 * Math.hypot(from.x - p.x, from.y - p.y)) back(p); }
+    if (from && !order.to && !passing(part.track, t)) { const w = ways[p.way], [, , dx, dy] = spot(w, p.forth ? p.s : w.long - p.s); if (((from.x - p.x) * dx + (from.y - p.y) * dy) * (p.forth ? 1 : -1) > 0.3 * Math.hypot(from.x - p.x, from.y - p.y)) back(p); }
     const [first, count, fps, speed] = acts[plays], beats = speed ? (fps * pace) / p.size / speed : fps;
     if (part.plays !== plays || old?.since !== since) p.act = [first, count, beats, since === undefined ? chance() * count : ((-since * beats) % count + count) % count];
     else if (Math.abs(p.act[2] - beats) > 1e-6) { const f = t * p.act[2] + p.act[3] - t * beats; p.act = [first, count, beats, ((f % count) + count) % count]; }
@@ -249,7 +252,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
       if (part && !order && part.shown !== doing(part.does, part.does.carry, rain).act && chance() < dt * LONG) { part.shown = doing(part.does, part.does.carry, rain).act; part.plays = ""; }
       const holds = order ? !order.pace : part ? scared(p, part, rush, !!flee, dt) : false;
       if (part && lead) {
-        const { x, y, face } = keepUp(p, lead, part.does.side, part.does.back, dt, (a, b) => !world.solid(a, b) && !world.track?.(a, b, 0.25) && dry(world, a, b));
+        const { x, y, face } = keepUp(p, lead, part.does.side, part.does.back, dt, (a, b) => !world.solid(a, b) && !planted(a, b) && !world.track?.(a, b, 0.25) && dry(world, a, b));
         Object.assign(p, { x, y, face, way: lead.way, forth: lead.forth, s: lead.s });
         settle(p, dt);
       } else if (p.pace && !holds) {
@@ -269,11 +272,13 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
         const push = (x: number, y: number, room: number, force: number) => { const a = p.x - x, b = p.y - y, d = Math.hypot(a, b); if (d > 0.01 && d < room) { const f = (room - d) / room * force; gx += (a / d) * f - (b / d) * f * 0.5; gy += (b / d) * f + (a / d) * f * 0.5; } };
         if (me.lift < 3 && !order?.ill) push(me.x, me.y, 1.7, 2.4);
         if (flee) { gx += flee[0]; gy += flee[1]; }
-        if (order?.from) push(order.from.x, order.from.y, 7, 1.6);
+        if (order?.from) push(order.from.x, order.from.y, passing(part?.track, uni.uT.value) ? 2.5 : 7, 1.6);
         for (const q of world.posts?.(p.x, p.y) ?? NONE) push(q.x, q.y, q.r + 0.75, 2.6);
         for (const o of people) if (o !== p && Math.abs(o.x - p.x) < 0.9 && Math.abs(o.y - p.y) < 0.9) if (parts.get(o)?.lead !== p) push(o.x, o.y, o.pace ? 0.65 : 0.9, 1.3);
         if (p.shy) { const [ax, ay] = yields(p, p.shy); gx += ax * 1.4; gy += ay * 1.4; }
-        const goal = Math.atan2(gy, gx), left = Math.atan2(Math.sin(goal - p.face), Math.cos(goal - p.face));
+        const runs = part && order?.act === "jog" && !order.into ? (part.track = track(part.track, p.x, p.y, uni.uT.value, p.own)) : null;
+        if (runs && closed(runs, uni.uT.value) && !order?.to) back(p);
+        const want = Math.atan2(gy, gx) + (runs ? veer(runs, uni.uT.value) : 0), goal = runs ? headingTo(p.x, p.y, want, p.face, open) ?? want : want, left = Math.atan2(Math.sin(goal - p.face), Math.cos(goal - p.face));
         const nimble = (order?.from ? 7 : 2.8) * dt;
         p.face += Math.max(-nimble, Math.min(nimble, left));
         const go = (order?.pace ?? p.pace * (flee ? 1.7 : 1)) * dt * (Math.abs(left) > 1.2 ? 0.35 : 1);

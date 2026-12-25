@@ -1,3 +1,4 @@
+import { passes } from "./room.ts";
 import * as THREE from "three";
 import type { Block } from "../city/block";
 import type { Terrain } from "../city/terrain";
@@ -231,7 +232,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, kerb,
     if (coming(a, b)) return false;
     const ride = riding();
     if (me.lift < (ride ? own(ride).leap : 1) && barred() && drowned(a, b) && !drowned(me.x, me.y)) return false;
-    return !(roof(a + 0.5, b) > me.lift + climb || roof(a - 0.5, b) > me.lift + climb || roof(a, b + 0.5) > me.lift + climb || roof(a, b - 0.5) > me.lift + climb) || roof(me.x, me.y) > me.lift;
+    return passes((x, y) => roof(x, y) > me.lift + climb, me.x, me.y, a, b);
   };
   /** A team of dogs never runs into a wall: how fast it may go with the room that its line has ahead. */
   const pulled = (ride: Vehicle, wish: Wish, dt: number): number => {
