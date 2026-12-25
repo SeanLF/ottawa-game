@@ -135,15 +135,19 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const nose = blank(), at = blank(), mid = blank(), soon = blank(), tail = blank(), head = blank();
   const height = (x: number, y: number, up: boolean) => (up ? world.deck(x, y) : null) ?? world.height(x, y);
   const free = (x: number, y: number, r: number) => { for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i += 1) for (let j = Math.floor((y - r) / CELL); j <= Math.floor((y + r) / CELL); j += 1) for (let q = discs.first(i, j); q >= 0; q = discs.next(q)) { const o = discs.all[q]; if (Math.hypot(o.x - x, o.y - y) < r + o.r) return false; } return true; };
+  /** 0 in an ordinary hour, 1 in the fullest: then the cars crowd on the big streets. */
+  const peak = (level: number): number => Math.max(0, Math.min(1, (level - 0.7) / 0.25));
+  /** An ordinary hour fills the lanes as `room` says; from there to the fullest hour the cars grow to `rush` times as many, never above `most`. */
+  const rushed = (level: number): number => level * (1 + (rules.cars.rush - 1) * peak(level));
   /** Says no more often the quieter a street is than the place where I stand: after eleven the cars are at the bars, not between the offices. */
   const quieter = (w: (typeof ways)[number], fleet: "cars" | "bikes"): boolean => { const k = Math.floor(w.at.length / 4) * 2; return chance() * 1.3 * much(fleet, me.x, me.y) > much(fleet, w.at[k], w.at[k + 1]); };
   const arrive = (fleet: "cars" | "bikes" | "ploughs", early: boolean) => {
-    const bike = fleet === "bikes", rule = rules[fleet], yard = fleet === "ploughs" ? depot : street, reach = bike ? 190 : REACH, crews = fleet === "ploughs" ? rules.ploughs : null;
+    const bike = fleet === "bikes", rule = rules[fleet], yard = fleet === "ploughs" ? depot : street, reach = bike ? 190 : REACH, crews = fleet === "ploughs" ? rules.ploughs : null, full = fleet === "cars" ? peak(much("cars", me.x, me.y)) : 0;
     for (let tries = 0; tries < 10; tries += 1) {
       const a = chance() * Math.PI * 2, r = early ? 10 + chance() * (crews?.first ?? reach) : reach * (0.72 + chance() * 0.26), here = near.get(`${Math.floor((me.x + Math.cos(a) * r) / GRID)},${Math.floor((me.y + Math.sin(a) * r) / GRID)}`);
       if (!here?.size) continue;
       const way = [...here][Math.floor(chance() * here.size)], w = ways[way], forth = w.lanes[1] ? chance() < 0.5 : true;
-      if ((bike ? !w.bike || (w.bike === 1 && chance() < 0.5) : crews ? w.rank < crews.rank : w.rank < 0 || chance() > 0.25 + w.rank * 0.2) || w.long < 14 || crossings.tight.has(way) || (!bike && crammed(way, forth) > THICK) || (fleet !== "ploughs" && quieter(w, fleet))) continue;
+      if ((bike ? !w.bike || (w.bike === 1 && chance() < 0.5) : crews ? w.rank < crews.rank : w.rank < 0 || chance() > 0.25 - 0.17 * full + w.rank * (0.2 + 0.06 * full)) || w.long < 14 || crossings.tight.has(way) || (!bike && crammed(way, forth) > THICK) || (fleet !== "ploughs" && quieter(w, fleet))) continue;
       const count = w.lanes[forth ? 0 : 1], size = crews ? Math.min(count, Number(chosen(crews.teams, chance()))) : 1, crew: Crew | null = crews && { route: [[way, forth]], gang: [] }, along = chance() * 0.9, made: Ride[] = [];
       const id = chosen((fleet === "cars" ? { ...rule.kinds, schoolbus: school() } : rule.kinds) as Record<string, number>, chance()), kind = yard?.list.findIndex((q) => q.id === id) ?? -1, car = yard?.list[kind], paint = new THREE.Color("paints" in rule ? chosen(rule.paints as Record<string, number>, chance()) : "#ffffff");
       if (kind < 0 || (yard && yard.slots.length < size)) return;
@@ -265,7 +269,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     beat.value = clock;
     frame += 1;
     if (dream !== me.dream) { dream = me.dream; eager = fresh = 160; }
-    const on = layers(), high = me.lift > 150, want = { cars: on.cars && !high ? Math.round(Math.min(rules.cars.most, lanesHere() / rules.cars.room) * much("cars", me.x, me.y)) : 0, bikes: on.bikes && me.lift < 90 ? Math.round(rules.bikes.most * much("bikes", me.x, me.y) * (me.dream ? 1.6 : 1)) : 0, buses: 0, ploughs: due(rules.ploughs, uni.uSeason.value.x, on.cars && !high && !me.dream) }, have = { cars: 0, bikes: 0, buses: 0, ploughs: 0 };
+    const on = layers(), high = me.lift > 150, want = { cars: on.cars && !high ? Math.round(Math.min(rules.cars.most, lanesHere() / rules.cars.room * rushed(much("cars", me.x, me.y)))) : 0, bikes: on.bikes && me.lift < 90 ? Math.round(rules.bikes.most * much("bikes", me.x, me.y) * (me.dream ? 1.6 : 1)) : 0, buses: 0, ploughs: due(rules.ploughs, uni.uSeason.value.x, on.cars && !high && !me.dream) }, have = { cars: 0, bikes: 0, buses: 0, ploughs: 0 };
     if (want.ploughs && !asked) { asked = true; json<Vehicle[]>("/models/rides/machines-4.json").then((l) => garage(scene, loader, l, rules.ploughs.gangs * 6, true)).then((y) => { depot = y; }).catch((e) => { console.warn("no ploughs", String(e)); }); }
     discs.clear();
     load.fill(0);
