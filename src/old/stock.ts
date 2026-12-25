@@ -23,6 +23,7 @@ export const trades = (x: number, y: number): boolean => Math.hypot(x - town.cor
 /** Does a building of today make room for houses of the 1890s? */
 export const goes = ({ own, kind, top, area, at }: Pick<Lot, "own" | "kind" | "top" | "area" | "at">): boolean => {
   if (stood(own)) return false;
+  if (!area) return true; // no wall of it reaches the ground: a covered way over a street
   if (!inTown(...at)) return true;
   const year = built.get(own), { block } = stock;
   if (year !== undefined && year > stock.fits) return true;
