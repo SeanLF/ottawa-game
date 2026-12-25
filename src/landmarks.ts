@@ -14,6 +14,7 @@ import { clock } from "./parts/clock";
 import { flock } from "./parts/flock";
 import { glassy, solid } from "./parts/skin";
 import { fire } from "./placed/fire";
+import { raise, type Raised } from "./raised";
 import halls from "./transit/halls.json" with { type: "json" };
 import { works } from "./works";
 import { quieten } from "./neon/quiet";
@@ -21,7 +22,7 @@ import { world } from "./world";
 
 type Level = "close" | "near" | "mid" | "far";
 type City = "today" | "solarpunk";
-export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; /** Has a lighter form between near and far. */ mid?: boolean; clear?: number; cities?: City[]; /** Shops have their boards and awnings on its walls. */ shops?: boolean; flock?: string; fire?: [number, number]; clears?: [number, number, number][]; /** Where it keeps people out, when the map has no house there. */ walls?: Outline[]; /** Trees of the map that neither the laser scan nor a photo shows any more. */ felled?: [number, number][]; /** Who made it, for the credit line. */ by?: string }
+export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; /** Has a lighter form between near and far. */ mid?: boolean; clear?: number; cities?: City[]; /** Shops have their boards and awnings on its walls. */ shops?: boolean; flock?: string; fire?: [number, number]; clears?: [number, number, number][]; /** Where it keeps people out, when the map has no house there. */ walls?: Outline[]; /** Trees of the map that neither the laser scan nor a photo shows any more. */ felled?: [number, number][]; /** Who made it, for the credit line. */ by?: string; /** Floors to walk on, and the walls and rails that go with them. */ decks?: Raised[]; edges?: number[] }
 interface Placed extends Mark { made: Partial<Record<Level, THREE.Object3D>>; asked: Set<Level>; /** Half of the far model's corners lie below this height over its foot. */ body: number }
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 const MOST = 90_000;
@@ -32,7 +33,7 @@ const surface: Record<string, Partial<THREE.MeshStandardMaterialParameters>> = {
 };
 const special: Record<string, () => THREE.MeshStandardMaterial> = { glass_window: glass, glass_clear: clear, glow, parts_solid: solid, parts_glass: glassy };
 /** One part as pieces of at most MOST triangles, so that no single frame has to send a whole building to the graphics card. */
-const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): THREE.Mesh[] => runs(g.index?.array ?? Uint32Array.from({ length: g.attributes.position.count }, (_, k) => k), MOST).map(({ from, to, low, high }) => {
+const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): (() => THREE.Mesh)[] => runs(g.index?.array ?? Uint32Array.from({ length: g.attributes.position.count }, (_, k) => k), MOST).map(({ from, to, low, high }) => () => {
   const own = new THREE.BufferGeometry(), shared = new Map<THREE.InterleavedBuffer, THREE.InterleavedBuffer>(), list = (g.index?.array ?? Uint32Array.from({ length: to }, (_, k) => k)).slice(from, to);
   for (const [name, a] of Object.entries(g.attributes)) {
     if (a instanceof THREE.InterleavedBufferAttribute) {
@@ -57,6 +58,8 @@ const both = ({ cities }: Pick<Mark, "cities">) => !cities || cities.length === 
 /** An old landmark is one of many: its fine model shows only close by, its far one is part of the flock. */
 const reach = (mark: Mark, to: number) => (mark.flock ? Math.min(to, 190) : to);
 const middle = (parts: THREE.Mesh[]): number => { const at = new THREE.Vector3(), all = parts.flatMap((m) => { const p = m.geometry.attributes.position; return Array.from({ length: p.count }, (_, k) => at.fromBufferAttribute(p, k).applyMatrix4(m.matrix).y); }).sort((a, b) => a - b); return all[all.length >> 1] ?? 0; };
+/** A large model is cut up over several frames: after so many milliseconds of work the page draws first. */
+const BITE = 5, rest = () => new Promise<void>((go) => { setTimeout(go); });
 const through = (thing: THREE.Object3D) => thing.children.every((o) => o.layers.isEnabled(0));
 export const landmarks = async (scene: THREE.Scene) => {
   const list: Placed[] = (await Promise.all(["index.json", `kit/parts-${looks.version}.json`].map((f) => fetch(`/models/${f}`).then((r) => (r.ok ? r.json() : []))))).flat().map((m: Mark) => ({ ...m, made: {}, asked: new Set(), body: 0 })), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), made = new Map<string, THREE.Material>();
@@ -76,13 +79,18 @@ export const landmarks = async (scene: THREE.Scene) => {
     whole.updateMatrixWorld(true);
     whole.traverse((o) => { if (o instanceof THREE.Mesh) parts.push(o); });
     const right = named(parts.map(({ material: { name, color } }) => ({ name, white: color.r + color.g + color.b === 3 })), (names as Record<string, string[]>)[mark.file] ?? []);
-    const ready = parts.flatMap((o, k) => {
+    const ready: THREE.Mesh[] = [];
+    let since = performance.now();
+    for (const [k, o] of parts.entries()) {
       if (tag === "far") o.geometry.deleteAttribute("normal");
       const flat = !(o.geometry as THREE.BufferGeometry).attributes.normal;
       if (o.material.name !== right[k]) { o.material = o.material.clone(); o.material.name = right[k]; }
       if (/^glass/.test(right[k])) panes(o);
-      return pieces(o, dress(o.material, flat));
-    });
+      for (const cut of pieces(o, dress(o.material, flat))) {
+        ready.push(cut());
+        if (performance.now() - since > BITE) { await rest(); since = performance.now(); }
+      }
+    }
     if (tag === "far") mark.body = middle(ready);
     thing.position.set(mark.x, mark.z, -mark.y);
     thing.rotation.y = mark.turn;
@@ -133,10 +141,11 @@ export const landmarks = async (scene: THREE.Scene) => {
     if (mark.flock) continue;
     mark.asked.add("far"); load(mark, "far").catch((e) => { console.warn("no model", mark.file, String(e)); }); }
   keepOut(list.flatMap((m) => m.walls ?? []));
+  for (const m of list) raise(m.decks ?? [], m.edges ?? []);
   quieten(list);
   works.push(...list.flatMap((m) => (m.by ? [{ name: m.name, by: m.by, x: m.mx, y: m.my, r: m.r }] : [])));
-  const rings = list.flatMap((m) => m.walls ?? []), felled = list.flatMap((m) => m.felled ?? []), within = (x: number, y: number) => rings.some((r) => inRing(r, x, y)), bare = list.filter((m) => m.clear), thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
-    const free = sort.map((_, k) => Number(!within(trees[k * 6], trees[k * 6 + 1]) && !felled.some(([x, y]) => Math.hypot(x - trees[k * 6], y - trees[k * 6 + 1]) < 1) && bare.every((m) => Math.hypot(m.x - trees[k * 6], m.y - trees[k * 6 + 1]) > (m.clear ?? 0))));
+  const rings = list.flatMap((m) => m.walls ?? []), felled = list.flatMap((m) => m.felled ?? []), within = (x: number, y: number) => rings.some((r) => inRing(r, x, y)), bare = [...list.flatMap((m): [number, number, number][] => (m.clear ? [[m.x, m.y, m.clear]] : [])), ...list.flatMap((m) => m.clears ?? [])], thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
+    const free = sort.map((_, k) => Number(!within(trees[k * 6], trees[k * 6 + 1]) && !felled.some(([x, y]) => Math.hypot(x - trees[k * 6], y - trees[k * 6 + 1]) < 1) && bare.every(([x, y, r]) => Math.hypot(x - trees[k * 6], y - trees[k * 6 + 1]) > r)));
     return free.every(Boolean) ? [trees, sort] : [trees.filter((_, k) => free[Math.floor(k / 6)]), sort.filter((_, k) => free[k])];
   };
   const holds = (x: number, y: number) => within(x, y) || list.some((m) => (m.clear && Math.hypot(m.x - x, m.y - y) < m.clear) || m.clears?.some(([a, b, r]) => Math.hypot(a - x, b - y) < r));

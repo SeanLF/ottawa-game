@@ -20,7 +20,7 @@ import { push, rest, type Way } from "./split.ts";
 import { Popover, PopoverContent } from "./ui/popover";
 import { see, show, useFrame, useView } from "./view";
 
-const words = { "/style": "Ottawa", "/hour": "Time", "/camera": "View", "/ride": "Travel", "/mounties": "Mounties", "/vibration": "Controller vibration", ...Object.fromEntries(Object.entries(rows).map(([id, { label }]) => [`/ride/${id}`, label])), "/game/none": "Off", ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [`/game/${id}`, says])) }, schema = z.toJSONSchema(shape, { io: "input" });
+const words = { "/style": "Ottawa", "/style/old": "1890s", "/hour": "Time", "/camera": "View", "/ride": "Travel", "/mounties": "Mounties", "/vibration": "Controller vibration", ...Object.fromEntries(Object.entries(rows).map(([id, { label }]) => [`/ride/${id}`, label])), "/game/none": "Off", ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [`/game/${id}`, says])) }, schema = z.toJSONSchema(shape, { io: "input" });
 const eased = { "/loud": "Volume", "/colours": "Colour vision", "/colours/protan": "Weak red", "/colours/deutan": "Weak green", "/colours/tritan": "Weak blue" };
 const menus = ["/ride", "/game"], shares = ["/size", "/loud"], starts = ["/now", "/layers", "/camera", "/vibration"], bare = ["/style"], symbols: Record<string, string> = { transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk" };
 const winter = Object.entries<{ label: string; needs?: readonly string[] }>(rows).filter(([, { needs }]) => needs?.join() === "snow").map(([id]) => id);
