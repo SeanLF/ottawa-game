@@ -210,7 +210,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     await dressed(all[k], k);
     return k;
   };
-  return { all, swimsuit, born, hire, beast, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, learn, begin, set, palm, bone, coated: (kind: number): boolean => Boolean(looks[kind]?.worn), put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0, grey = false) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill, null, true, grey); } };
+  return { all, swimsuit, born, hire, beast, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, /** The joint of the head, and how the skull lies on it. */ neck: (kind: number): readonly [number, number, number] | undefined => moves.necks[own(all[kind])], skull: (kind: number): Seat["skull"] | undefined => seats.people[own(all[kind])]?.skull, learn, begin, set, palm, bone, coated: (kind: number): boolean => Boolean(looks[kind]?.worn), put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0, grey = false) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill, null, true, grey); } };
 };
 export type Company = ReturnType<typeof bodies>;
 const known = new WeakMap<THREE.Scene, Promise<Company>>(), json = <T,>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });

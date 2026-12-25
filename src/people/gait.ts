@@ -19,7 +19,7 @@ export const gait = (): Gait => ({ v: 0, vx: 0, vy: 0, spun: 0, at: -99, back: 0
 
 /** Radians a second: walking, and standing on one spot. */
 export const TURNS = 2.6, PIVOTS = 1.9;
-const REAL = 0.6, SLACK = 0.25, SETTLES = 1.5, GAINS = 2.2, STOPS = 3.5, LEAST = 0.15, SHUT = 0.3, OPEN = 0.55, NOTICES = 0.35, QUICK = 1.8, SURE = 0.3, ANEW = 6, /** Whoever comes to a stand stands for so long, unless he is in a hurry. */ STANDS = 0.8, HURRIES = 2, /** Among many the free way trembles: he follows it with this delay, and with less when it gets narrow. */ CALMS = 0.2, NARROWS = 0.06, /** Whoever stands does not turn for less than this, and turns slowly. */ BOTHERS = 0.5, LOOKS = 1.1;
+const REAL = 0.6, SLACK = 0.25, SETTLES = 1.5, GAINS = 2.2, STOPS = 3.5, LEAST = 0.15, SHUT = 0.3, OPEN = 0.55, NOTICES = 0.35, QUICK = 1.8, SURE = 0.3, ANEW = 6, /** Whoever comes to a stand stands for so long, unless he is in a hurry. */ STANDS = 0.8, HURRIES = 2, AGILE = 1.4, /** Among many the free way trembles: he follows it with this delay, and with less when it gets narrow. */ CALMS = 0.2, NARROWS = 0.06, /** Whoever stands does not turn for less than this, and turns slowly. */ BOTHERS = 0.5, LOOKS = 1.1;
 /** Turns his body towards `to`, at most `most` radians a second. After a real turn he does not turn back for a second and a half, whatever pulls at him. */
 export const turns = (g: Gait, face: number, to: number, most: number, t: number, dt: number): number => {
   let by = Math.max(-most * dt, Math.min(most * dt, wrap(to - face)));
@@ -35,7 +35,7 @@ export const turns = (g: Gait, face: number, to: number, most: number, t: number
 /** One step of somebody who wants to go `way` at `pace`, and among the others is free to go (gx, gy). He goes only where he faces and slows down to turn; when he gets no farther he stands and looks where he wants to go. Gives the way he faces then; `g.v` is how fast he goes. `nimble` is above 1 for whoever runs, and whoever is `led` by an order may turn back at once. */
 export const walks = (g: Gait, face: number, way: number, pace: number, gx: number, gy: number, t: number, dt: number, nimble = 1, led = false): number => {
   if (pace < LEAST) { g.waits = false; g.slow = t; g.opens = 0; gx = gy = 0; }
-  const calm = !led && pace < HURRIES, share = calm ? Math.min(1, dt / (Math.hypot(gx, gy) < Math.hypot(g.fx, g.fy) ? NARROWS : CALMS)) : 1;
+  const calm = !led && nimble < AGILE && pace < HURRIES, share = calm ? Math.min(1, dt / (Math.hypot(gx, gy) < Math.hypot(g.fx, g.fy) ? NARROWS : CALMS)) : 1;
   gx = g.fx += (gx - g.fx) * share; gy = g.fy += (gy - g.fy) * share;
   const free = Math.hypot(gx, gy), gets = gx * Math.cos(way) + gy * Math.sin(way);
   if (g.slow < 0) g.slow = t;

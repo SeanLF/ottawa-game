@@ -98,6 +98,14 @@ const BUILD = {
     b.box(0.49, 0.028, 0.22, DARK, 0, 0.555, 0.2);
     b.box(0.4, 0.19, 0.16, "#2f3338", 0, 0.42, 0.21);
   },
+  headphones: (b) => {
+    const W = 0.092, band = Array.from({ length: b.fine ? 17 : 9 }, (_, k, a = (k / (b.fine ? 16 : 8)) * Math.PI) => p3(Math.cos(a) * W, -0.02 + Math.sin(a) * 0.118, 0));
+    b.tube([p3(W, -0.05, 0), ...band, p3(-W, -0.05, 0)], 0.0065, "#ffffff", { ...PAINT, sides: b.fine ? 8 : 5 });
+    for (const s of [1, -1]) {
+      b.add(new CylinderGeometry(0.034, 0.037, 0.02, b.fine ? 22 : 9), "#ffffff", { ...PAINT, m: b.at(s * (W + 0.008), -0.055, 0, 0, 0, s * -Math.PI / 2) });
+      b.add(new CylinderGeometry(0.036, 0.033, 0.016, b.fine ? 22 : 9), DARK, { m: b.at(s * (W - 0.01), -0.055, 0, 0, 0, s * -Math.PI / 2) });
+    }
+  },
   leash: (b) => { const many = b.fine ? 10 : 4; b.tube(Array.from({ length: many + 1 }, (_, k) => p3(0, -4 * (k / many) * (1 - k / many), k / many)), 0.006, "#ffffff", PAINT); },
   pram: (b) => {
     const [hy, hz] = PRAM.handle, [rr, rz] = PRAM.rear, [fr, fz] = PRAM.front;
