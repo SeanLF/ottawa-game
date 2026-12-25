@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { useState, useSyncExternalStore } from "react";
 import { feats, honours } from "../feats";
 import type { Feat } from "../feats/rules.ts";
+import { again, recorded } from "../sound/told.ts";
 import { Sf } from "./glyphs";
 import { type Inside, Page, Panel } from "./page";
 import { since } from "./said.ts";
@@ -22,6 +23,7 @@ const About = ({ f, at }: { f: Feat; at?: number }) => {
         <div><dt>How rare</dt><dd>{cap(f.rare)}</dd></div>
         {at !== undefined && <><div><dt>Reward</dt><dd className="text-balance">{f.reward}</dd></div><div><dt>Yours since</dt><dd>{since(at, Date.now())}</dd></div></>}
       </dl>
+      {at !== undefined && recorded(f.id) && <p className="mt-5 text-sm text-muted-foreground">Choose it to hear it again.</p>}
     </Panel>
   );
 };
@@ -34,7 +36,7 @@ export const Honours = ({ inside }: { inside: Inside }) => {
         <section key={says} aria-label={says} className="mb-7">
           <h3 className="mb-2.5 flex justify-between text-sm font-semibold text-muted-foreground">{says}<span className="font-normal tabular-nums">{all.filter((f) => f.id in won).length} of {all.length}</span></h3>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2.5">{all.map((f) => { const got = f.id in won; return (
-            <button key={f.id} type="button" aria-label={`${f.title}, ${got ? "yours" : "not yours yet"}`} aria-current={f === at || undefined} onClick={() => look(f)} onPointerEnter={() => look(f)} onFocus={() => look(f)}
+            <button key={f.id} type="button" aria-label={`${f.title}, ${got ? "yours" : "not yours yet"}`} aria-current={f === at || undefined} onClick={() => { look(f); if (got) again(f.id); }} onPointerEnter={() => look(f)} onFocus={() => look(f)}
               className={cn("flex flex-col items-center gap-2.5 rounded-2xl px-2.5 pt-4 pb-3 text-center outline-none transition-[scale] duration-120 ease-sheet motion-reduce:transition-none", got ? "bg-muted" : "ring-1 ring-border ring-inset", f === at && "bg-pressed", "in-data-[by=keys]:focus:z-1 in-data-[by=keys]:focus:bg-pressed in-data-[by=keys]:focus:ringing")}>
               <Medal f={f} got={got} className="size-13" symbol="size-6.5" />
               <span className={cn("grid min-h-9 place-items-center text-sm leading-4.5 font-semibold text-balance", !got && "text-muted-foreground")}>{f.title}</span>

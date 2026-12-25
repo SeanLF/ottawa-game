@@ -1,24 +1,30 @@
 import { post } from "../chrome/toasts.ts";
 import { onHappen } from "../happens.ts";
-import { balance, type Book, closed, type Entry, fined, folded, joined, opened, paid, saysFined, saysPaid } from "./rules.ts";
+import { past } from "../past";
+import { balance, type Book, closed, fined, folded, goodsOf, joined, type Line, may, opened, paid, saysFined, saysPaid } from "./rules.ts";
 
-const KEY = "purse", SYMBOL = "dollarsign.circle.fill", ears = new Set<() => void>(), saved = (): Book => opened(localStorage.getItem(KEY));
-let book = saved();
-/** Writes one entry, together with what another window wrote meanwhile. */
-const write = ({ sum, says }: Pick<Entry, "sum" | "says">): void => {
-  book = folded(joined([...book, { id: crypto.randomUUID(), at: Date.now(), sum, says }], saved()));
+const KEY = "purse", NEWS = { symbol: "dollarsign", rings: true }, ears = new Set<() => void>(), saved = (): Book => opened(localStorage.getItem(KEY));
+let book = saved(), view = { money: balance(book), goods: goodsOf(book) };
+const tell = (next: Book): void => { book = next; view = { money: balance(book), goods: goodsOf(book) }; ears.forEach((f) => { f(); }); };
+const write = (line: Line): void => {
+  tell(folded(joined([...book, { id: crypto.randomUUID(), at: Date.now(), ...line }], book)));
   localStorage.setItem(KEY, closed(book));
-  ears.forEach((f) => { f(); });
 };
-/** His money. */
+/** What another window wrote meanwhile counts as well. */
+const fresh = (): Book => (book = joined(book, saved()));
+/** His money and what he bought. */
 export const purse = {
-  get: (): number => balance(book),
+  /** The tile of every note about money. */
+  news: NEWS,
+  get: () => view,
   on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },
+  /** Buys, sells or uses up; says whether that was possible. */
+  trade: (line: Line): boolean => { if (may(fresh(), line)) { write(line); return true; } tell(book); return false; },
   /** A fine that nobody says a word about. */
-  fined: (sum: number): void => { const line = fined(balance(book), sum); if (line.sum) write(line); },
+  fined: (sum: number): void => { const line = fined(balance(fresh()), sum); if (line.sum) write(line); },
 };
 onHappen((e) => {
-  const has = purse.get(), got = paid(e);
-  if (e.what === "fined") { purse.fined(e.much); post({ ...saysFined(has, e.much), symbol: SYMBOL }); }
-  if (got) { write(got); post({ ...saysPaid(has, got), symbol: SYMBOL }); }
+  const has = balance(fresh()), got = paid(e);
+  if (e.what === "fined") { purse.fined(e.much); post({ ...saysFined(has, e.much, past()), ...NEWS }); }
+  if (got) { write(got); post({ ...saysPaid(has, got, past()), ...NEWS }); }
 });

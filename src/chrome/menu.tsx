@@ -2,8 +2,9 @@ import { Renderer } from "@json-render/react";
 import { cn } from "cn";
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cheat } from "../cheat.ts";
-import { input, layered, type PadKey } from "../controls";
-import { keyOn } from "../controls/family.ts";
+import type { PadKey } from "../controls";
+import type { Ware } from "../shops/rules.ts";
+import { Bag, Balance, Mine } from "../shops/tile";
 import { skills } from "../skills";
 import { given } from "../skills/rules.ts";
 import { aboutOf, barred, lit, numberOf, resting, shows, slotsOf, wheel } from "../wheel";
@@ -11,7 +12,7 @@ import { pictureOf } from "../wheel/pictures.ts";
 import { pages, type Slot } from "../wheel/slots.ts";
 import { world } from "../world";
 import { factsOf } from "./facts.ts";
-import { cap, PadGlyph, Sf } from "./glyphs";
+import { Sf } from "./glyphs";
 import { Honours } from "./honours";
 import type { Deeds } from "./overlay";
 import { type Inside, Page, Panel } from "./page";
@@ -21,31 +22,21 @@ import { post } from "./toasts.ts";
 import { said, since } from "./said.ts";
 import { aboutRow, EaseRows, WorldRows } from "./settings";
 import { makeSpec } from "./spec";
-import { push, rest } from "./split.ts";
+import { Cap, Hint, useThumbs } from "./thumbs";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { Kbd } from "./ui/kbd";
 import { Progress } from "./ui/progress";
 import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { show, type Tab, TABS, useFrame, useView } from "./view";
+import { show, type Tab, TABS, useView } from "./view";
 
 const NAMES: Record<Tab, { says: string; symbol: string }> = {
   things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" },
   city: { says: "World", symbol: "sun.max.fill" }, ease: { says: "Comfort", symbol: "textformat.size" }, help: { says: "Controls", symbol: "gamecontroller.fill" },
 };
 /** These two choose by rows and change a value to the side, so they steer themselves. */
-const STEERED: readonly Tab[] = ["city", "ease"], TILES: readonly Tab[] = ["things", "feats"], SPEED = 1100, inMenu = layered("sheet");
-const byKeys = () => document.documentElement.dataset.by === "keys";
-/** Keys on a keyboard, buttons on a controller, nothing on a touch screen. */
-const Cap = ({ keys, buttons }: { keys: readonly string[]; buttons: readonly PadKey[] }) => {
-  const device = useView("device");
-  if (device === "touch" || !(device === "pad" ? buttons : keys).length) return null;
-  return <span className="flex gap-1">{device === "pad" ? buttons.map((k) => <PadGlyph key={k} k={k} className="size-6" />) : keys.map((k) => <Kbd key={k} className="h-6 min-w-6 rounded-md">{cap(k)}</Kbd>)}</span>;
-};
-/** The key or the button of the menu itself; what stands under it keeps its own. */
-const Hint = ({ action }: { action: string }) => { const c = inMenu.find((one) => one.action === action), k = keyOn(useView("family"), c?.gamepad); return <Cap keys={c?.keyboard.slice(0, 1) ?? []} buttons={k ? [k] : []} />; };
-
+const STEERED: readonly Tab[] = ["city", "ease"], TILES: readonly Tab[] = ["things", "feats"];
 const isAway = (s: Slot) => lit(s) && Boolean((s.hand && s.hand !== "empty") || (s.set?.ride && s.set.ride !== "walk"));
 const verb = (s: Slot): string => isAway(s) ? (s.hand ? "Put away" : "Get off") : lit(s) ? "In use" : s.hand ? (s.hand === "empty" ? "Put everything away" : "Take out") : s.set?.ride ? (s.set.ride === "walk" ? "Walk" : "Ride") : s.set?.fly ? "Fly" : s.set?.game ? (s.set.game === "none" ? "Stop the game" : "Play") : "Open";
 const Tile = ({ s, number, at, look, take }: { s: Slot; number: number; at: boolean; look: (s: Slot) => void; take: (s: Slot) => void }) => {
@@ -76,18 +67,19 @@ const usual = pages.flatMap(({ slots }) => slots);
 /** "Skates", "Skates and Skis", "Skates, Skis and Dogsled". */
 const listed = (all: string[]): string => (all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} and ${all.at(-1)?.toLowerCase()}`);
 const Things = ({ inside, take }: { inside: Inside; take: (s: Slot) => void }) => {
-  const quick = useView("quick"), mouse = useView("device") === "mouse", [at, look] = useState<Slot>(() => usual.find((s) => lit(s) && s.id !== "hands") ?? usual[0]), shown = pages.flatMap(({ says, slots }, n) => (slots.some((s) => s.set?.style) ? [] : [{ says, slots: slotsOf(n), rests: resting(n) }]));
+  const quick = useView("quick"), mouse = useView("device") === "mouse", [at, turnTo] = useState<Slot>(() => usual.find((s) => lit(s) && s.id !== "hands") ?? usual[0]), [ware, seeWare] = useState<Ware | null>(null), look = (s: Slot): void => { seeWare(null); turnTo(s); }, shown = pages.flatMap(({ says, slots }, n) => (slots.some((s) => s.set?.style) ? [] : [{ says, slots: slotsOf(n), rests: resting(n) }]));
   useSyncExternalStore(cheat.heard, () => cheat.on);
-  useEffect(() => { if (!shows(at)) look(usual[0]); });
+  useEffect(() => { if (!shows(at)) turnTo(usual[0]); });
   useView("hand");
   useSyncExternalStore(world.on, world.get);
   useEffect(() => { wheel.over(at.id); return () => wheel.over(null); }, [at]);
   return (
-    <Page inside={inside} aside={<Detail s={at} take={take} />}>
+    <Page inside={inside} aside={ware ? <Mine w={ware} /> : <Detail s={at} take={take} />}>
+      <Bag at={ware} look={seeWare} />
       {shown.map(({ says, slots, rests }) => (
         <section key={says} aria-label={says} className="mb-7">
           <h3 className="mb-2.5 text-sm font-semibold text-muted-foreground">{says}</h3>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2.5">{slots.map((s) => <Tile key={s.id} s={s} at={s === at} number={mouse ? numberOf(quick, s) : 0} look={look} take={take} />)}</div>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2.5">{slots.map((s) => <Tile key={s.id} s={s} at={s === at && !ware} number={mouse ? numberOf(quick, s) : 0} look={look} take={take} />)}</div>
           {rests.length > 0 && <p className="mt-2.5 text-sm text-muted-foreground">{listed(rests.map((s) => s.says))} {rests.length > 1 ? "come" : "comes"} with the {barred(rests[0])?.toLowerCase()}.</p>}
         </section>
       ))}
@@ -131,31 +123,6 @@ const Helps = () => {
 };
 /** Each push in the menu may belong to the code. */
 const coded = (way: readonly [number, number]): void => { if (cheat.push(way)) post(cheat.on ? { title: "Everything, everywhere", line: "Every weapon and ride in every city. The same code takes it back.", symbol: "lock.open.fill" } : { title: "Back in its own time", line: "Each city shows only what it has.", symbol: "lock.fill" }); };
-/** D-pad and left stick choose, the right stick scrolls, L1 and R1 turn the page. */
-const useThumbs = (tab: Tab, inside: Inside, turn: (by: number) => void): void => {
-  const held = useRef(rest);
-  useEffect(() => {
-    input.on("nexttab", () => turn(1));
-    input.on("lasttab", () => turn(-1));
-    if (!STEERED.includes(tab)) input.on("pick", () => { if (TILES.includes(tab) && inside.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).click(); });
-    const all = inside.current;
-    if (!all) return;
-    all.scrollTop = 0;
-    if (!byKeys() || STEERED.includes(tab)) return;
-    if (TILES.includes(tab)) rove(all, [0, 0]); else all.focus({ preventScroll: true });
-  }, [tab, turn, inside]);
-  useFrame((dt) => {
-    const all = inside.current;
-    if (!all) return;
-    const leaf = input.stick("leaf")[1];
-    if (leaf) all.scrollTop -= leaf * SPEED * dt;
-    if (STEERED.includes(tab)) return;
-    const [next, way] = push(held.current, input.stick("adjust"), dt);
-    held.current = next;
-    if (way) coded(way);
-    if (way && !(TILES.includes(tab) && rove(all, way))) all.scrollBy({ top: -way[1] * 160, behavior: "smooth" });
-  });
-};
 const Foot = ({ tab, deeds }: { tab: Tab; deeds: Deeds }) => {
   const own = (action: string, says: string, symbol: string, run: () => void) => <Button variant="ghost" onClick={run} className="h-9 gap-2 rounded-full px-3 text-sm font-normal"><Sf name={symbol} className="size-4.5" />{says}<Hint action={action} /></Button>;
   const tip = (says: string, keys: readonly string[], buttons: readonly PadKey[]) => <li className="flex items-center gap-2"><Cap keys={keys} buttons={buttons} />{says}</li>;
@@ -172,7 +139,7 @@ const Foot = ({ tab, deeds }: { tab: Tab; deeds: Deeds }) => {
 };
 const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }) => {
   const go = useCallback((by: number) => deeds.sheet(TABS[(TABS.indexOf(tab) + by + TABS.length) % TABS.length]), [tab, deeds]);
-  useThumbs(tab, inside, go);
+  useThumbs({ page: tab, inside, leads: TILES.includes(tab) ? "tiles" : STEERED.includes(tab) ? "rows" : "scroll", turn: go, felt: coded });
   const take = (s: Slot): void => { if (barred(s)) return; deeds.sheet("none"); wheel.choose(s); };
   return (
     <Tabs value={tab} onValueChange={(v) => deeds.sheet(v as Tab)} className="mx-auto h-full w-full max-w-[84rem] gap-0 px-9 max-sm:px-4">
@@ -185,6 +152,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
         </TabsList>
         <Hint action="nexttab" />
         <span className="flex-1" />
+        <Balance />
         <Button variant="ghost" aria-label="Close" onClick={() => deeds.sheet("none")} className="size-10 rounded-full bg-muted"><Sf name="xmark" className="size-5" /></Button>
       </header>
       <TabsContent value={tab} className="flex min-h-0 min-w-0 flex-1 flex-col">

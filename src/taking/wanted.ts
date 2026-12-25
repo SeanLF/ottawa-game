@@ -8,7 +8,7 @@ import { patience } from "./chase.ts";
 import { type Answer, asks, dims, type End, ended, hint, outlook, release, says, titled } from "./end.ts";
 import { input } from "../controls.ts";
 import { lineOf, type Moment } from "./lines.ts";
-import { see } from "../chrome/view";
+import { note, see } from "../chrome/view";
 import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
 import { said } from "../chrome/said.ts";
 import { again, comes, gives, insurance, rules } from "./law.ts";
@@ -20,7 +20,9 @@ import type { Part } from "../games/zombies/gun.ts";
 import { harm, health, healed, hearts, struck, WHOLE } from "./health.ts";
 import type { Site } from ".";
 import type { whistle } from "./whistle.ts";
+import { past } from "../past";
 import { purse } from "../purse";
+import { kit } from "../shops/kit.ts";
 import { world } from "../world";
 
 /** On Parliament Hill, by the East Block, where the Mounties had their desk. */
@@ -66,7 +68,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     site.turn(to.face);
   };
   let shield = 1;
-  const hit = (blow: number): void => { const less = shield / trained("toughness", "tough"); if (end?.kind === "caught" || blow * less < 3) return; life = struck(life, blow * less, uni.uT.value); hurts += 1; sound.hurt(); rumble("bite", 0.7, 0.5, 170); };
+  const hit = (blow: number): void => { const less = shield * kit.armour() / trained("toughness", "tough"); if (end?.kind === "caught" || blow * less < 3) return; life = struck(life, blow * less, uni.uT.value); hurts += 1; if (life.left <= health.full / health.parts) { const one = kit.mends(); if (one) { life = { ...life, left: Math.min(health.full, life.left + (one.gives.mends ?? 0) * health.full / health.parts) }; note({ symbol: one.symbol, says: `You opened your ${one.says.toLowerCase()}` }); } } sound.hurt(); rumble("bite", 0.7, 0.5, 170); };
   onHappen(({ what, kind, much }) => { if (what === "hurt" && (kind === "landing" || kind === "crash" || kind === "struck")) hit(harm(kind, much)); });
   return {
     leaves: (): number => law.leaves,
@@ -125,7 +127,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       else if (end.chose === "jail" && !led && dims(end, t - 0.35)) { led = true; site.brings(STATION.x, STATION.y); }
       if (end?.kind === "caught" && end.chose && end.at === t) {
         words = tells(end.chose);
-        if (!end.hurt) { owes = bill(sheet, gives, again, insurance, end.chose === "sorry"); if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", ")); }
+        if (!end.hurt) { owes = bill(sheet, gives, again, insurance, end.chose === "sorry", past()); if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", ")); }
       }
       if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; words = tells("down"); caught(); lies(-1); happen("down"); }
       if (end?.kind === "lost" && was !== "lost") { if (!sheet.has("memorial")) happen("lost", "", top); sheet = BLANK; }
@@ -133,7 +135,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
         if (!sheet.has("memorial")) happen("caught", "", top);
         end = { kind: "caught", since: t, ride: caught() };
         words = [tells("arrest"), end.ride && `The ${end.ride} goes back.`].filter(Boolean).join(" ");
-        owes = bill(sheet, gives, again, insurance);
+        owes = bill(sheet, gives, again, insurance, false, past());
         const sum = Math.max(1, due(sheet, gives, again));
         if (sheet.has("memorial")) purse.fined(sum); else happen("fined", "", sum);
         keeps(top, t);

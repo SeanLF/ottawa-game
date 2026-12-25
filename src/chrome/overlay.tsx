@@ -19,6 +19,7 @@ import { Toaster } from "./toaster";
 import { Card } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
+import { Till } from "../shops/till";
 import { Wheel } from "../wheel/wheel";
 import { bind, see, type SheetName, store, TABS, useView } from "./view";
 
@@ -31,9 +32,12 @@ const Tip = ({ says, action = "", side, children }: { says: string; action?: str
 const Where = () => {
   const place = useView("place"), size = useView("map"), named = useView("named");
   return (
-    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 flex h-auto! translate-y-[calc(-1*var(--h))] justify-end gap-2 px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot)", size === "large" && "hidden")}>
+    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 h-auto! translate-y-[calc(-1*var(--h))] px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot)", size === "large" && "hidden")}>
+      <p ref={bind("work")} className="mb-0.5 text-right text-[0.8125rem] leading-tight text-balance empty:hidden" />
+      <div className="flex justify-end gap-2">
       {named ? <b className="shrink-0 font-semibold whitespace-nowrap">{place}</b> : <Skeleton className="my-0.75 h-3 w-24 bg-white/70 motion-reduce:animate-none" />}
       <span ref={bind("pace")} className="shrink-0 tabular-nums" />
+      </div>
     </div>
   );
 };
@@ -61,7 +65,7 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
   );
 };
 export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap; deeds: Deeds }) => {
-  const sun = useRef<HTMLButtonElement>(null), sheet = useView("sheet"), away = TABS.some((one) => one === sheet), off = [useView("finding"), useView("map") === "large"].some(Boolean);
+  const sun = useRef<HTMLButtonElement>(null), sheet = useView("sheet"), away = sheet === "shop" || TABS.some((one) => one === sheet), off = [useView("finding"), useView("map") === "large"].some(Boolean);
   return (
     <JSONUIProvider registry={registry} store={store}>
       <TooltipProvider delay={500}>
@@ -73,7 +77,6 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <div className={cn("contents", away && "*:invisible")}>
           <Renderer spec={statsSpec} registry={registry} />
           <Renderer spec={gameSpec} registry={registry} />
-          <small className="info absolute bottom-2.25 left-3.5 text-[0.6562rem] leading-tight max-sm:text-[0.625rem]"><span ref={bind("work")} /></small>
           <Guide lesson={deeds.lesson} />
           <Where />
           <Hunted />
@@ -89,6 +92,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Wheel />
           <Toaster />
           <Menu deeds={deeds} />
+          <Till />
         </div>
       </TooltipProvider>
     </JSONUIProvider>

@@ -1,11 +1,12 @@
 import { silent } from "../games/sounds.ts";
 import bank from "./bank.json" with { type: "json" };
 import shouts from "./shouts.json" with { type: "json" };
+import told from "./told.json" with { type: "json" };
 
 export interface Clip { id: string; file: string; loudness: number; loop: boolean | number[] }
 export interface Wave { wave: AudioBuffer; /** Where it opens: a decoder may put a little silence in front. */ from: number }
 const LEVEL = -18, RATE = 44100, OPENS = 0.02, PRIMED = 0.1;
-const clips = new Map<string, Clip>([...bank, ...Object.entries(shouts.clips).map(([id, loudness]) => ({ id, file: `${id}.m4a`, loudness, loop: false }))].map((c) => [c.id, c])), waves = new Map<string, Wave | null>();
+const clips = new Map<string, Clip>([...bank, ...Object.entries<number>({ ...shouts.clips, ...Object.fromEntries(Object.entries<number>(told.clips).map(([id, l]) => [`told-${id}`, l])) }).map(([id, loudness]) => ({ id, file: `${id}.m4a`, loudness, loop: false }))].map((c) => [c.id, c])), waves = new Map<string, Wave | null>();
 let first: Promise<void> | null = null;
 /** He has pressed something: before that a page may not sound, so nothing is loaded for it either. */
 const begun = (): Promise<void> => (first ??= new Promise((done) => { for (const e of ["keydown", "pointerdown"]) addEventListener(e, () => { done(); }, { once: true, passive: true }); }));

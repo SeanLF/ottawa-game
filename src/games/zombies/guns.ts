@@ -7,6 +7,8 @@ const row = z.strictObject({
   says: z.string().min(1), holds: z.enum(["short", "long"]), sound: z.string().min(1), rounds: amount.int(), every: amount, reloads: amount, auto: z.boolean(), pellets: amount.int(), wide: z.number().min(0), blow: amount, helps: amount, reaches: amount,
   kick: amount, zoom: amount.max(1), scope: z.boolean(), flash: amount, hip: spot, sight: spot, muzzle: spot, port: spot, slides: z.strictObject({ from: z.number().min(0), to: amount, far: amount }).nullable(),
   turns: z.strictObject({ from: z.number().min(0), to: amount, far: amount, pin: z.tuple([z.number(), z.number()]) }).optional(), drum: amount.optional(), one: z.boolean().default(false), shells: z.boolean().default(true),
+  /** Before his own eyes one hand has it, turned round the grip by `hand`; his forearm is let down at the wrist by `bend` and in by `turn`, all in radians; and he holds it so many metres further out when he aims. */
+  single: z.strictObject({ hand: spot, bend: z.number(), turn: z.number(), out: z.number().min(0) }).optional(),
   soft: z.enum(["stone", "seeds"]).optional(), draws: z.strictObject({ far: amount, high: amount, snap: amount, takes: amount, until: amount }).optional(),
 });
 export type Piece = z.infer<typeof row>;

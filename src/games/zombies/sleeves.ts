@@ -8,7 +8,8 @@ import { world } from "../../world";
 import { along, ring } from "./cloth.ts";
 
 /** Where the limbs lie in the model of his arms, in metres; the left ones, the right are their mirror. The joints are those of the bones clavicle, upperarm, lowerarm and hand of each side, see moves.mjs. */
-const SHOULDER = [0.215, 1.378, 0.012] as const, ELBOW = [0.418, 1.22, -0.04] as const, WRIST = [0.575, 1.055, 0.076] as const, UPPER = 1, LOWER = 2, SIDE = 4, ROUND = 20, ROWS = 34;
+export const WRIST = [0.575, 1.055, 0.076] as const;
+const SHOULDER = [0.215, 1.378, 0.012] as const, ELBOW = [0.418, 1.22, -0.04] as const, UPPER = 1, LOWER = 2, SIDE = 4, ROUND = 20, ROWS = 34;
 const SHIRT = new THREE.Color("#e9e4d8"), row = rowOf(MINE.person), white = new THREE.Color(1, 1, 1);
 export const handy = "float handed = 0.0; for (int q = 0; q < 4; q += 1) handed += skinWeight[q] * step(2.5, mod(skinIndex[q], 4.0));";
 /** One arm of a coat: wide at the elbow, with folds where it bends, a cuff that is turned back, and in the 1890s a finger of shirt that looks out. `side` is 0 for the left. */

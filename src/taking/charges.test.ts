@@ -38,3 +38,8 @@ test("saying sorry takes a little off, once, and never makes money", () => {
   assert.notEqual(last(true, "ride"), last(false, "ride"));
   assert.equal(last(true, "crash"), "$0");
 });
+test("in the 1890s the same bill is in the dollars of that time", () => {
+  const values = (old: boolean) => bill(charged(BLANK, "ran"), gives, again, insurance, false, old).filter((r) => !r.aside).map((r) => r.value);
+  assert.equal(values(true).length, values(false).length);
+  assert.notDeepEqual(values(true), values(false));
+});

@@ -1,6 +1,7 @@
 import { alarm } from "../alarm.ts";
 import { see, show } from "../chrome/view";
 import { input } from "../controls";
+import { carried } from "../controls/latch.ts";
 import { me, uni } from "../core";
 import type { Folk, Order, Person } from "../folk";
 import type { Loose } from "../people/bolt.ts";
@@ -33,7 +34,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
   /** Whom a hard blow threw, and how fast he still slides. */
   const flung = new Map<Person, { vx: number; vy: number; up: number; since: number }>(), highOf = (p: Person): number => { const f = flung.get(p), t = f ? uni.uT.value - f.since : 0; return f ? Math.max(0, f.up * t - 4.9 * t * t) : 0; };
   const out = (): boolean => { const id = see("hand"); if (isArm(id)) last = id; return isArm(id); }, /** What he had last, or what this city has instead of it. */ mine = (): ArmId => (out() ? last : armOf(last, world.get().style)), hand = (on: boolean): void => { if (on !== out()) show("hand", on ? mine() : "empty"); };
-  let taught: boolean | null = null, lowers = -9, asked = false, rests = false, bang: Fright["bang"] = null, gun: Rack<Target> | null = null;
+  let taught: boolean | null = null, came = false, lowers = -9, asked = false, rests = false, bang: Fright["bang"] = null, gun: Rack<Target> | null = null;
   const heard = (p: Person): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });
   /** Three bodies along its back stand for a horse. */
   const horses = (): Target[] => [...law.riders(), ...crowd.herd, ...law.drawn()].flatMap((b) => ALONG.map((d) => ({ x: b.x + Math.cos(b.face) * d, y: b.y + Math.sin(b.face) * d, z: b.z + 0.3, face: b.face, size: 1, wide: 1.35, lean: 0, p: b as Person, horse: b })));
@@ -82,7 +83,9 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
     step: (dt: number, ready: boolean): void => {
       const t = uni.uT.value;
       bleed(t);
-      const aims = input.hold("aim") > 0.3 || (input.device() === "pad" && me.lift < LOW && world.get().ride === "walk" && input.hold("sink") > 0.3);
+      const sinks = input.hold("sink") > 0.3;
+      came = carried(came, sinks, me.lift >= LOW);
+      const aims = input.hold("aim") > 0.3 || (input.device() === "pad" && world.get().ride === "walk" && sinks && !came && me.lift < LOW);
       if (ready && aims && !waits(t)) { lowers = t + LOWERS; fetch(); }
       if (ready && out()) fetch();
       const drawn = ready && (out() || t < lowers);
