@@ -77,7 +77,7 @@ const Round = () => {
   const { hearts: [left, of], counts, sight, hits, hurts, line, again } = now;
   return (
     <>
-      {hurts > 0 && <i key={`hurt ${hurts}`} aria-hidden className="pointer-events-none! fixed inset-0 animate-hurt opacity-0 shadow-[inset_0_0_90px_24px_#d0021bcc]" />}
+      {hurts > 0 && <i key={`hurt ${hurts}`} aria-hidden className="pointer-events-none! fixed inset-0 animate-hurt opacity-0 shadow-[inset_0_0_140px_36px_#d0021bdd]" />}
       {sight !== "off" && !busy && (
         <span aria-hidden className="pointer-events-none! fixed top-1/2 left-1/2 size-0">
           <i className={cn("absolute -top-0.75 -left-0.75 size-1.5 rounded-full bg-white shadow-[0_0_0_1px_#0006] transition-[scale] duration-100", sight === "aim" && "scale-50")} />

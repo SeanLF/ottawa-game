@@ -19,7 +19,7 @@ const kinds = z.strictObject({ adults: z.custom<Kind>(Boolean), children: z.cust
 type Being = Person | Dog;
 interface Mind { soul: Soul; think: number; prey: Being | "player" | null; heading: number; pace: number; lunge: number; threat: Spot | null; fear: boolean; bite: boolean; shot: boolean; hits: number; hurt: number; stuck: number; at: Spot; kind: Kind; safe: boolean; healed: boolean; quiet: boolean; door: Door | null; inside: number }
 interface Target extends Body { b: Being }
-const SMALL = 0.82, LOW = 0.45, DOORSTEP = 1.5, THINK = 0.25, BITES = 0.42, RESTS = 1.6, DASH = 4, FREES = 5, CLOSE = 0.8, FROZEN = 1.05, SAFE = 1.6, SHOVE = 3.4, HELLO = 9, STEP_BACK = 6;
+const SMALL = 0.82, LOW = 0.45, FLEET = 3, DOORSTEP = 1.5, THINK = 0.25, BITES = 0.42, RESTS = 1.6, DASH = 4, FREES = 5, CLOSE = 0.8, FROZEN = 1.05, SAFE = 1.6, SHOVE = 3.4, HELLO = 9, STEP_BACK = 6;
 const HINT = { mouse: "The right mouse button aims, the left one fires.", touch: "Tap to fire.", pad: "{aim} aims, {fire} fires." } as const;
 const isDog = (b: Being): b is Dog => "breed" in b;
 export const start: Module["start"] = async (stage, row) => {
@@ -69,7 +69,7 @@ export const start: Module["start"] = async (stage, row) => {
       m.prey = null;
       const you = stage.player();
       if (you && hunted("player")) { best = Math.min(best, Math.hypot(you.x - b.x, you.y - b.y) * 0.9); if (best < rules.smells) m.prey = "player"; }
-      for (const o of prey) { const far = Math.hypot(o.x - b.x, o.y - b.y); if (far < best) { best = far; m.prey = o; } }
+      for (const o of prey) { const far = Math.hypot(o.x - b.x, o.y - b.y) * (isDog(o) ? FLEET : 1); if (far < best) { best = far; m.prey = o; } }
       m.stuck = Math.hypot(b.x - m.at.x, b.y - m.at.y) < 0.12 ? m.stuck + THINK * 2 : m.stuck > 3 ? m.stuck - THINK : 0;
       m.at = { x: b.x, y: b.y };
     }
@@ -150,7 +150,7 @@ export const start: Module["start"] = async (stage, row) => {
       if (gun?.step(dt, up, undead.map(target)).bang) loud = { x: me.x, y: me.y, t };
       if (Math.abs(shove.x) + Math.abs(shove.y) > 0.05) { stage.view?.push(shove.x * dt, shove.y * dt); const k = Math.exp(-STEP_BACK * dt); shove = { x: shove.x * k, y: shove.y * k }; }
       if (undead.length && ready && (groans -= dt) < 0) { groans = 1.4 + Math.random() * 2.6; const [near, way] = undead.map((b) => [b, heard(b)] as const).sort((a, b) => a[1].far - b[1].far)[0]; if (way.far < 30) (isDog(near) ? sounds.bark : sounds.groan)(way); }
-      if (!over && bitten >= rules.hearts) over = `You were bitten ${rules.hearts} times. ${undead.length} zombies are left.`;
+      if (!over && bitten >= rules.hearts) over = `You were bitten ${rules.hearts} times. ${undead.length + sick} zombies are left.`;
       if (!over && begun >= 0 && owed === 0 && !undead.length && !sick && t - begun > 1) over = `All zombies are down. ${well} people are safe.`;
       const { up: held, aim, rounds, hits } = gun?.state() ?? { up: false, aim: 0, rounds: 0, hits: 0 }, now: Board = { hearts: [Math.max(0, rules.hearts - bitten), rules.hearts], counts: [{ says: "Rounds", value: rounds }, { says: "People", value: well }, { says: "Zombies", value: undead.length + sick }], sight: held ? (aim > 0.5 ? "aim" : "hip") : "off", hits, hurts: bitten, line: lineOf(t, quiet), again: over !== "" }, key = JSON.stringify(now);
       if (key !== told) { told = key; stage.board(now); }
