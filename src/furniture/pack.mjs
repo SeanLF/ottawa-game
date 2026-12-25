@@ -5,7 +5,7 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { meshopt } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier as S } from "meshoptimizer";
 
-const [src, out] = process.argv.slice(2), index = JSON.parse(readFileSync(`${src}/index.json`)), LEVELS = [["near", 1700, 0.003], ["far", 170, 0.04], ["speck", 44, 0.1]], SNOW = 13, TALL = 2, HAND = "__far";
+const [src, out] = process.argv.slice(2), index = JSON.parse(readFileSync(`${src}/index.json`)), LEVELS = [["near", 1700, 0.003], ["far", 170, 0.04], ["speck", 44, 0.1]], SNOW = 13, TALL = 2, HAND = "__", FLAT = 1e-9;
 await Promise.all([MeshoptEncoder.ready, S.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder }), doc = new Document().setLogger(new Logger(Logger.Verbosity.WARN)), buffer = doc.createBuffer(), scene = doc.createScene(), say = [];
 const slim = (tri, at, look, goal, error) => {
@@ -13,19 +13,26 @@ const slim = (tri, at, look, goal, error) => {
   if (goal < 400 && list.length > goal * 4.5) for (const more of [1, 1.5, 2, 3, 4]) { [list] = S.simplifySloppy(tri, at, 3, null, goal * 3 * more, 0.2); if (list.length >= goal * 1.5) break; }
   return list.length ? list : tri;
 };
+const real = (all, at) => {
+  const kept = [];
+  for (let k = 0; k < all.length; k += 3) {
+    const [a, b, c] = [all[k] * 3, all[k + 1] * 3, all[k + 2] * 3], u = [0, 1, 2].map((q) => at[b + q] - at[a + q]), v = [0, 1, 2].map((q) => at[c + q] - at[a + q]);
+    if (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) > FLAT) kept.push(all[k], all[k + 1], all[k + 2]);
+  }
+  return Uint32Array.from(kept);
+};
 const open = (name) => {
-  const { points: n, triangles } = index[name], raw = readFileSync(`${src}/${name}.bin`), bytes = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length), at = new Float32Array(bytes, 0, n * 3), up = new Float32Array(bytes, n * 12, n * 3), uv = new Float32Array(bytes, n * 24, n * 2), dye = new Uint8Array(bytes, n * 32, n * 4), tri = new Uint32Array(bytes, n * 36, triangles * 3), look = new Float32Array(n * 7);
+  const { points: n, triangles } = index[name], raw = readFileSync(`${src}/${name}.bin`), bytes = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length), at = new Float32Array(bytes, 0, n * 3), up = new Float32Array(bytes, n * 12, n * 3), uv = new Float32Array(bytes, n * 24, n * 2), dye = new Uint8Array(bytes, n * 32, n * 4), all = new Uint32Array(bytes, n * 36, triangles * 3), look = new Float32Array(n * 7), tri = real(all, at);
   let high = 0;
   for (let k = 0; k < n; k += 1) { look.set([up[k * 3], up[k * 3 + 1], up[k * 3 + 2], dye[k * 4] / 255, dye[k * 4 + 1] / 255, dye[k * 4 + 2] / 255, (dye[k * 4 + 3] >> 4) / 15], k * 7); high = Math.max(high, at[k * 3 + 1]); }
   return { at, up, uv, dye, tri, look, high, triangles };
 };
 for (const name of Object.keys(index)) {
-  if (name.endsWith(HAND)) continue;
-  const whole = open(name), hand = index[name + HAND] ? open(name + HAND) : null, { high, triangles } = whole, counts = [];
+  if (name.includes(HAND)) continue;
+  const whole = open(name), { high, triangles } = whole, counts = [];
   for (const [tag, goal, error] of LEVELS) {
-    if (hand && tag === "speck") continue;
-    const made = hand && tag === "far", { at, up, uv, dye, tri, look } = made ? hand : whole;
-    if (tag === "speck" && high < TALL && !name.startsWith("signal_")) continue;
+    const made = index[name + HAND + tag] ? open(name + HAND + tag) : null, { at, up, uv, dye, tri, look } = made ?? whole;
+    if (!made && tag === "speck" && high < TALL && !name.startsWith("signal_")) continue;
     const snow = (v) => dye[v * 4 + 3] >> 4 === SNOW, bare = [], capped = [];
     for (let k = 0; k < tri.length; k += 3) (snow(tri[k]) ? capped : bare).push(tri[k], tri[k + 1], tri[k + 2]);
     const cap = tag === "near" && capped.length ? slim(Uint32Array.from(capped), at, look, 260, 0.008) : [], list = Uint32Array.from([...(made ? bare : slim(Uint32Array.from(bare), at, look, goal, error)), ...cap]), used = new Map(), keep = [], own = Uint32Array.from(list, (v) => { let to = used.get(v); if (to === undefined) { to = keep.length; used.set(v, to); keep.push(v); } return to; });
