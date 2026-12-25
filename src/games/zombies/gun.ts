@@ -7,7 +7,7 @@ export const settle = (gun: Gun, make: Make, t: number): Gun => {
   const rounds = make.one ? Math.max(gun.rounds, make.rounds - Math.ceil((gun.filled - t) / make.reloads - 1e-9)) : gun.rounds;
   return rounds === gun.rounds ? gun : { ...gun, rounds };
 };
-export const reload = (gun: Gun, make: Make, t: number): Gun => (gun.filled !== null || gun.rounds === make.rounds ? gun : { ...gun, filled: t + make.reloads * (make.one ? make.rounds - gun.rounds : 1) });
+export const reload = (gun: Gun, make: Make, t: number): Gun => (gun.filled !== null || gun.rounds >= make.rounds ? gun : { ...gun, filled: t + make.reloads * (make.one ? make.rounds - gun.rounds : 1) });
 /** He runs off while loading: the magazine stays as it was, and he has to begin again. */
 export const broken = (gun: Gun): Gun => (gun.filled === null ? gun : { ...gun, filled: null });
 export const fire = (gun: Gun, make: Make, t: number): { gun: Gun; bang: boolean } => {

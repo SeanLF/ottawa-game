@@ -48,6 +48,8 @@ export const noise = () => {
     /** One step of loading: the magazine out, the next one in, the slide. */
     load: (name: string, is: Spoken) => play((c) => { if (!kept.say(c, name, is, 0.75)) rush(c, 0.3, 0.06, 2600, 1300, undefined, 0, "bandpass"); }),
     /** A shell that hops on the ground. */
+    /** He picked something up: two soft notes, the second one higher. */
+    gains: () => play((c) => { for (const [after, hz] of [[0, 660], [0.09, 990]]) tone(c, 0.07, 0.22, hz, hz, "sine", undefined, after); }),
     tink: () => real.say("shell stone", undefined, { after: 0.4, made: (c) => { for (const [after, loud, hz] of [[0.42, 0.05, 5200], [0.56, 0.035, 5700], [0.66, 0.02, 6100]]) { tone(c, loud, 0.07, hz + Math.random() * 500, hz * 0.96, "sine", undefined, after); tone(c, loud * 0.5, 0.04, hz * 1.52, hz * 1.5, "sine", undefined, after); } } }),
     /** What he hears when a shot lands, by what it hit. */
     lands: (stuff: Stuff, way: Way) => play((c) => {

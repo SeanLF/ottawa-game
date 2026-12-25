@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { better, type Best, ending, falls, minutes } from "./end.ts";
+import { better, type Best, ending, falls, minutes, waveOver } from "./end.ts";
 import { rate } from "../tempo.ts";
 
 const ages = Array.from({ length: 400 }, (_, k) => k / 100);
@@ -34,4 +34,9 @@ test("the clock never stands still or runs backwards, and always comes back to i
   for (const t of ages) { assert.ok(rate(t, own) > 0 && rate(t, own) <= 1); }
   assert.equal(rate(3, own), 1);
   assert.equal(rate(1.5, own), 0.3);
+});
+test("the line at the end of a wave says what he did, and nothing he did not", () => {
+  assert.equal(waveOver(1, { downs: 6, heads: 2, saved: 1 }), "Wave 1 is over: 6 down, 2 by the head, 1 person saved.");
+  assert.equal(waveOver(3, { downs: 9, heads: 0, saved: 0 }), "Wave 3 is over: 9 down.");
+  assert.equal(waveOver(2, { downs: 0, heads: 0, saved: 0 }), "Wave 2 is over.");
 });

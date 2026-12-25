@@ -30,6 +30,9 @@ export const rack = <T extends Body>({ view, sounds, hit, others, past, town, bl
       for (const [k, s] of all) if (k !== id && s) { s.step(dt, false, []); busy ||= "out" in s && s.out() > 0; }
       return all.get(id)?.step(dt, may && !busy, targets) ?? { bang: false };
     },
+    /** Whether what he holds can be filled, and filling it: twice its rounds, without a pause. */
+    takes: (): boolean => { const s = all.get(id); return !!s && "gives" in s; },
+    gives: (): void => { const s = all.get(id); if (s && "gives" in s && typeof s.gives === "function") s.gives(); },
     stow: (): void => { stowed = true; for (const s of all.values()) s?.stow(); all.clear(); },
   };
 };
