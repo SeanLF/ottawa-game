@@ -36,7 +36,7 @@ export interface Order { act: string; since?: number; pace?: number; to?: [dx: n
 export interface Rule { least: number; begin: (people: Person[], dt: number) => void; of: (p: Person) => Order | null; pet?: (d: Dog) => PetOrder | null; placed?: () => void }
 export interface PetOrder { act: DogAct; since?: number; back?: boolean; pace?: number; to?: [dx: number, dy: number]; ill?: number; gone?: boolean }
 export interface Dog { x: number; y: number; z: number; face: number; breed: number; own: number; size: number; act: "walk" | "run" | "stand" | "sniff"; from?: { x: number; y: number } }
-interface World extends Shore { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; lure?: (chance: () => number, x: number, y: number, stand: (far: number) => number, fit: (x: number, y: number) => boolean) => { x: number; y: number } | null }
+interface World extends Shore { height: (x: number, y: number) => number | null; on?: (x: number, y: number, z: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; lure?: (chance: () => number, x: number, y: number, stand: (far: number) => number, fit: (x: number, y: number) => boolean) => { x: number; y: number } | null }
 const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2, BOLT = 5, EACH = 4, FIRST = 8, /** Two who walk, somebody and one who stands, somebody and him, and a circle that is in the way: metres between the middles. */ PASS = 0.55, ROUND = 0.75, HIM = 0.85, /** And a horse and him. */ HORSE = 2.1, SKIN = 0.27, SIGHT = 5, CLOSEST = 10, SOON = 1.3, ELBOW = 0.5, RUNS = 1.7, FADES = 4, NOWAY = { x: 0, y: 0 }, STARTS = 0.2, ENDS = 0.12, LAGS = 2.2, /** How fast whoever hears a gong gets out of the way. */ HEEDS = 1.7, /** The same movement standing still. */ STILL: Record<string, string> = { walk: "stand", umbrella: "umbrella-stand", leash: "leash-stand", cane: "cane-stand", rolls: "rolls-stand" }, NONE: readonly Near[] = [], /** What a horse has in common with its rider: all but where the movements begin. */ SHARED = [1, 2, 3, 5, 6, 7] as const, /** Strides a second: a horse that goes faster than that takes longer ones. */ CADENCE = 2.7;
 const outside = (): Air => { const { hour, month } = town.get(), { snow, rain } = skies(); return { hour, chill: chillOf(month, snow), rain, past: past() }; }, inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true, past: past() });
 /** How high the palms are on the bars of the walker. */
@@ -122,6 +122,8 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     }
     return null;
   };
+  /** How far from the middle of a way somebody walks: close to it on a stair that winds, for its railings are near. */
+  const margin = (w: Way): number => { const [x, y] = spot(w, w.long / 2); return w.kind === 3 ? 3.2 : w.kind === 1 ? 2 : (world.on?.(x, y, Infinity) ?? null) !== null ? 0.2 : 0.55; };
   const aside = (w: Way, s: number, forth: boolean, wide: number): number => {
     let side = 0;
     for (let tries = 0; tries < 6; tries += 1) {
@@ -178,7 +180,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     if (!w) return;
     const s = chance() * w.long, [x, y, dx, dy] = spot(w, s), z = world.deck(x, y) ?? world.height(x, y), far = Math.hypot(x - me.x, y - me.y);
     if (z === null || far > REACH || far < 5 || world.solid(x, y) || planted(x, y)) return;
-    const now: Air = { ...air(), of: roofed ? undefined : crew(x, y, chance) }, way = ways.indexOf(w), wide = w.kind === 3 ? 3.2 : w.kind === 1 ? 2 : 0.55;
+    const now: Air = { ...air(), of: roofed ? undefined : crew(x, y, chance) }, way = ways.indexOf(w), wide = margin(w);
     if (chance() < (me.dream ? 0.34 : 0.16) && w.long > 5) {
       const group = party(true, now, chance);
       const off = (chance() < 0.5 ? -1 : 1) * (wide + group.off);
@@ -202,7 +204,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     p.s = Math.max(0, p.s - w.long);
     p.way = to;
     p.forth = forth;
-    p.side = aside(ways[to], p.s, forth, ways[to].kind === 3 ? 3.2 : ways[to].kind === 1 ? 2 : 0.55);
+    p.side = aside(ways[to], p.s, forth, margin(ways[to]));
   };
   let goods: Props | null = null, pack: Dogs | null = null;
   if (!roofed) dogs(scene).then((d) => { pack = d; }, (e) => { console.warn("no dogs", String(e)); });

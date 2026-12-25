@@ -109,6 +109,7 @@ import { settle, stairAt, stairs } from "./stairs";
 import { doorAt, halls as stations, stairsOf, withHalls } from "./transit/concourse";
 import { portals } from "./transit/portals";
 import type { Stair } from "./stairs/flight";
+import { spiralAt, spirals } from "./stairs/spirals";
 import { pierce, rooming } from "./through";
 import type { Through } from "./through/open";
 import { dig, part, passages } from "./under";
@@ -185,6 +186,7 @@ const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.d
 const sunk: THREE.Group[] = [];
 const steps = json<Stair[]>("/stairs"), dug = Promise.all([json<Dug>("/under").then((d) => { dig(withHalls(d)); }, () => {}).then(() => steps).then((l) => { sunk.push(stairs(scene, settle([...l, ...stations.flatMap(stairsOf)])), portals(scene)); }, () => {}).then(() => { sunk.push(passages(scene, part(stairAt, doorAt))); }), json<Through[]>("/through").then((l) => { sunk.push(rooming(scene, pierce(l))); }, () => {})]);
 laid.then(async () => {
+  spirals(scene, decks.flatMap((d) => d.spirals ?? []));
   const all = new THREE.Group();
   await outskirts.catch(() => null);
   for (const d of decks) { deck(all, d); const g = all.children[all.children.length - 1], held = gather(scene, g, SHARED); doors.stands(held); if (g.children.length) scene.add(g); if (!d.closed && younger(d)) goes(held, g); }
@@ -202,7 +204,7 @@ outskirts.catch(() => null).then(() => sprout(scene)).then(() => { grown = true;
 const halls = (): Inside | null => (past() ? null : mall.now);
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, shown = () => [...blocks.values()].filter(doors.shown), started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
 const stuff = late("stuff", Promise.all([marked, laid.catch(() => null)]).then(([marks]) => furniture(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y), marks.holds)));
-const floor = { ...land, deck: deckAt, height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
+const floor = { ...land, deck: deckAt, on: spiralAt, height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
 late("day", days());
 const beds = bushes((x, y) => { const b = blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`); return (b?.older ?? b)?.grove; }, () => Boolean(me.dream));
 const crowd = late("crowd", started().then(() => folk(life, { ...floor, at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)), posts: (x, y): { x: number; y: number; r: number; moving?: boolean }[] => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y), wheels.now?.posts(x, y), buses.now?.posts(x, y)), lure: lure(shown, () => chillOf(world.get().month, day.air().snow)), rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));

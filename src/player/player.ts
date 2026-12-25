@@ -6,6 +6,7 @@ import { CELL, me, still, uni } from "../core";
 import { input } from "../controls";
 import type { Hit } from "../cursor";
 import { type Deck, deckAt, younger } from "../decks";
+import { spiralAt, tight } from "../stairs/spirals";
 import type { Inside } from "../inside";
 import { beside } from "../landing";
 import { brush } from "./brush";
@@ -327,7 +328,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     if (lane) { [me.x, me.y] = lane.hold(x, y); within = 0; return; }
     if (room) room.carry(dt, eye);
     const tall = eye + EYES + me.lift - low;
-    [me.x, me.y] = clearOf(walls, me.x, me.y, tall, room ? 0.42 : 0.7);
+    [me.x, me.y] = clearOf(walls, me.x, me.y, tall, room || tight(me.x, me.y) ? 0.42 : 0.7);
     if (ride) { const nose = Math.max(0, own(ride).long - NOSE), nx = me.x + Math.cos(m.face) * nose, ny = me.y + Math.sin(m.face) * nose, [cx, cy] = clearOf(walls, nx, ny, tall, NOSE); me.x += cx - nx; me.y += cy - ny; }
     if (me.x !== x || me.y !== y) meetsWall();
     const wx = me.x, wy = me.y;
@@ -358,7 +359,8 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
   };
   const floats = (): boolean => { const ride = riding(); return ride !== null && own(ride).floats; };
   const surface = (x: number, y: number, z: number): number => {
-    const under = beneath(x, y);
+    const under = beneath(x, y), step = spiralAt(x, y, z);
+    if (step !== null) return step;
     if (under !== null && z < under + 2.2) return under;
     const ground = height(x, y) ?? eye ?? 70, deck = deckAt(x, y), top = deck !== null && z > deck - 2.5 ? Math.max(ground, deck) : ground, pond = floats() ? wet(x, y) : ice(x, y);
     return pond === null ? top : Math.max(top, pond);
