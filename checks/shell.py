@@ -198,6 +198,14 @@ def hands(g):
             press(p, 9); p.wait_for_timeout(900); check("the drawing has no line for the touchpad with 17 buttons", p.get_by_role("img", name="Touchpad").count() == 0 and p.get_by_role("img", name="Options").count() > 0, [p.get_by_role("img", name=n).count() for n in ("Touchpad", "Options")]); print(picture(p, "hands-sheet")); press(p, 1); p.wait_for_timeout(500)
             press(p, 13); p.wait_for_timeout(1200); large = p.evaluate(BOXES); print(picture(p, "hands-map-pad")); p.mouse.move(200, 200); p.mouse.move(420, 260, steps=4); p.wait_for_timeout(500); after = p.evaluate(BOXES); print(picture(p, "hands-map-mouse")); moved = {k: [large.get(k), after.get(k)] for k in large.keys() | after.keys() if large.get(k) != after.get(k)}; check("large map: nothing moves or grows", not moved, moved)
         c.close()
+def feats(g):
+    card = g.get_by_role("status", name="Achievement"); happen = lambda *a: g.evaluate("(a) => lab.happen(...a)", list(a)); boxes = lambda: g.evaluate("() => [...document.querySelectorAll('[role=search], [data-map]')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; })")
+    g.keyboard.press("Escape"); g.wait_for_timeout(400); was = boxes(); happen("caught"); happen("asked"); g.wait_for_timeout(700); print(picture(g, "feats-card")); check("one card at a time, the first one first", card.count() == 1 and "Apprehended, Politely" in card.inner_text(), card.all_inner_texts()); b = card.bounding_box(); size = g.viewport_size
+    check("it stays above the middle and leaves the search alone", b["y"] + b["height"] < size["height"] / 2 - 40 and b["x"] + b["width"] <= was[0][0] and boxes() == was, [b, was]); g.wait_for_timeout(5000); check("then the next", "Strongly Worded" in card.inner_text(), card.all_inner_texts()); g.wait_for_timeout(5400); check("then none", card.count() == 0)
+    happen("caught"); g.wait_for_timeout(500); check("nothing is won twice", card.count() == 0); g.keyboard.press("h"); g.wait_for_timeout(500); print(picture(g, "feats-sheet")); g.get_by_role("button", name="Achievements").click(); g.wait_for_timeout(600); roll = g.get_by_role("dialog"); words = roll.inner_text(); print(picture(g, "feats-list"))
+    check("the list shows what he has, and hides the rest", "Apprehended, Politely" in words and "They Do Not Always" not in words and words.count("???") >= 8, words[:300]); g.keyboard.press("Escape"); g.wait_for_timeout(400); check("Escape closes it", g.get_by_role("dialog").count() == 0)
+    c = g.context.browser.new_context(viewport={"width": 390, "height": 844}, color_scheme="dark"); p = c.new_page(); p.add_init_script("navigator.getGamepads = () => [];"); p.goto(g.url, wait_until="domcontentloaded"); p.wait_for_function("() => Number(document.body.dataset.tiles) >= 9", timeout=90000); p.wait_for_timeout(2500); p.keyboard.press("Escape"); p.evaluate("lab.happen('high', '', 400)"); p.wait_for_timeout(700); print(picture(p, "feats-card-390")); b = p.get_by_role("status", name="Achievement").bounding_box(); check("on 390 px it fits below the bar", b["x"] >= 0 and b["x"] + b["width"] <= 390 and b["y"] >= 46, b)
+    p.wait_for_timeout(5500); p.reload(); p.wait_for_function("() => Number(document.body.dataset.tiles) >= 9", timeout=90000); p.wait_for_timeout(2000); p.keyboard.press("h"); p.wait_for_timeout(500); p.get_by_role("button", name="Achievements").click(); p.wait_for_timeout(500); check("a reload keeps it", "Refusal of the Ground" in p.get_by_role("dialog").inner_text()); print(picture(p, "feats-list-390")); c.close()
 def panel(g):
     kept = lambda: g.evaluate("JSON.parse(localStorage.getItem('world') ?? '{}')"); sheet, menu = g.get_by_role("dialog", name="World"), g.locator("[data-slot=select-content]"); travel = g.get_by_role("combobox", name="Travel")
     def tap(k):
@@ -218,7 +226,7 @@ def panel(g):
     tap(0); check("its button turns the pill on", kept()["layers"]["today"]["cars"] is True); print(picture(g, "panel-pad")); tap(13); tap(13); tap(14); check("left goes one ride back", here() == "Travel" and kept()["ride"] == "monowheel", [here(), kept()["ride"]])
 if __name__ == "__main__":
     QUERY = {"putting": "still&" + LAWN, "naming": "still&" + SHOPS, "guided": "guide=1&" + SHOPS, "panel": SHOPS}
-    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided", "searching", "pointing", "sharing", "hands", "panel"]
+    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided", "searching", "pointing", "sharing", "hands", "feats", "panel"]
     clear()
     for name in want:
         with page(QUERY.get(name, "still&" + PLACE), pad=name in ("guided", "panel")) as g:

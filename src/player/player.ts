@@ -12,6 +12,7 @@ import { brush } from "./brush";
 import { around, type Box, clearOf, type Edges, offBoxes, offPosts, type Post, wallsNear } from "../room";
 import { world } from "../world";
 import { atCar, atPost, atWall, bumped, type Contact, type Held } from "./contact.ts";
+import { happen } from "../happens.ts";
 import { rumble } from "./feel";
 import { hold } from "./hold";
 import { knocked } from "../rides/knock.ts";
@@ -154,7 +155,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, kerb,
     if (left) return false;
     if (ride) { if (me.lift <= rest() + 0.02 && !m.down) { fall = Math.sqrt(2 * G * own(ride).hop); me.lift += 0.01; rumble("jump", 0.1, 0.25, 60); } return true; }
     if (me.lift > 0.5 && Math.abs(me.lift - roof(me.x, me.y) - STAND) > 0.3) return false;
-    if (!hop && !trip) { hop = 0.001; leap = LEAP; }
+    if (!hop && !trip) { hop = 0.001; leap = LEAP; happen("jumped"); }
     return true;
   };
   const rest = (): number => { const r = roof(me.x, me.y); return r > 0 && me.lift >= r + STAND - 0.6 ? r + STAND : 0; };

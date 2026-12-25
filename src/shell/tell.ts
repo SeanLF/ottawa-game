@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { me } from "../core";
+import { happen } from "../happens.ts";
 import { input } from "../controls";
 import type { Hit } from "../cursor";
 import { world } from "../world";
@@ -108,6 +109,7 @@ export const tell = {
     const jpeg = await picture(), fate = await unsent.post({ id, value, jpeg: jpeg && await written(jpeg).catch(() => null) });
     set({ busy: false, again: fate === "refused", ...(fate !== "refused" && { draft: "" }) });
     keep();
+    if (fate !== "refused") happen("asked");
     if (fate !== "sent") return;
     set({ sent: pin });
     setTimeout(() => { if (state.sent === pin) set({ sent: null }); }, THANKS);
