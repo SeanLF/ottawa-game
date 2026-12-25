@@ -7,6 +7,7 @@
   "gives": {
     "ride": { "leaves": 1, "says": "Took a {ride}", "fine": 600, "charge": "Borrowed without asking", "accuse": "Emprunt sans permission" },
     "jet": { "leaves": 4, "says": "Took an airliner", "fine": 250000, "charge": "Borrowed an airliner", "accuse": "Emprunt d'un avion de ligne" },
+    "fighter": { "leaves": 3, "says": "Took a fighter jet", "fine": 900000, "charge": "Borrowed a fighter jet", "accuse": "Emprunt d'un avion de chasse" },
     "horse": { "leaves": 2, "says": "Took a Mountie's horse", "fine": 4000, "charge": "Horse theft, the old-fashioned way", "accuse": "Vol de cheval, à l'ancienne" },
     "bump": { "leaves": 1, "says": "Bumped into people", "fine": 50, "charge": "Elbows", "accuse": "Coups de coude", "covered": "all" },
     "crowd": { "leaves": 1, "says": "Rode through a crowd", "fine": 400, "charge": "Riding through a crowd", "accuse": "Course à travers la foule" },

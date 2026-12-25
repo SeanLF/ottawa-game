@@ -773,7 +773,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     wrote = me.look;
     zoom += (wanted - zoom) * (1 - Math.exp(-3.5 * dt));
     const top = rests ? THREE.MathUtils.lerp(rests.low + EYES, rests.seat.z + SEATED, sunk(rests)) : (eye ?? 0) + EYES + me.lift + hop - low + (ride ? own(ride).hover : laced() ? rows.skates.hover : 0), up3 = !ride && me.lift > LOW && Math.abs(me.lift - rest()) > 0.5, { camera: chosen } = world.get(), rush = trip?.rush, wide = rush ? run.full(rush) : 0, fallen = fling?.lies === Infinity, shot: Shot = left ? "photo" : fallen ? "down" : rush || hold.down || (rests?.seat.on && rests.way.foot === 1) ? "eyes" : chosen !== "shoulder" || room || mall()?.close(me.x, me.y) ? "eyes" : flying || up3 ? "fly" : ride ? own(ride).shot as Shot : "walk";
-    const { back, up: over, feels } = drop ? (drop.act === "falls" ? SKY : HANGS) : flyers[world.get().fly], slow = 1 - Math.exp(-4 * dt), quick = Math.hypot(m.vx, m.vy), fast = THREE.MathUtils.smoothstep(quick, 8, 110) * feels;
+    const { back, up: over, feels } = drop ? (drop.act === "falls" ? SKY : HANGS) : jet.now ? { ...flyers.jet, back: JETS[jet.now.kind].view[0], up: JETS[jet.now.kind].view[1] } : flyers[world.get().fly], slow = 1 - Math.exp(-4 * dt), quick = Math.hypot(m.vx, m.vy), fast = THREE.MathUtils.smoothstep(quick, 8, 110) * feels;
     /** The view stays behind when he shoots off, and comes close again when he brakes. */
     if (dt) surge += (THREE.MathUtils.clamp((quick - paced) / dt * 0.05, -0.9, 2.2) * feels - surge) * (1 - Math.exp(-3 * dt));
     paced = quick;

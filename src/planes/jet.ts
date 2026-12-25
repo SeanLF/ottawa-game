@@ -4,7 +4,7 @@ import { world } from "../world";
 import type { Box } from "../room";
 import type { Fly } from "../fly/flight.ts";
 import { type Alone, alone } from "./alone.ts";
-import { KINDS, offPlane, REACH } from "./hull.ts";
+import { FIGHTER, KINDS, offPlane, REACH } from "./hull.ts";
 import { aloft, parked, type Run, stands } from "./run.ts";
 import { atBridge, atPlane, dented, exits, PARTS, type Part, type Solid } from "./taxi.ts";
 import { sounds } from "../games/sounds.ts";
@@ -65,9 +65,9 @@ export const jets = {
     if (p.id >= 0) jet.gone.add(p.id);
     jet.left = jet.left.filter((o) => o !== p);
     Object.assign(me, { x: p.x, y: p.y, lift: 0, look: p.way });
-    gets({ ...p, ...(p.mine ? {} : { id: last -= 1, stand: p.id }), mine: true }, parked(p.way));
+    gets({ ...p, ...(p.mine ? {} : { id: last -= 1, stand: p.id }), mine: true }, parked(p.way, KINDS[p.kind].craft));
     tells = performance.now() + LEARNS;
-    note({ symbol: "", says: "Back out first, then a long run. Look up to climb" }, LEARNS);
+    note({ symbol: "", says: p.kind === FIGHTER ? "A short run is enough. Look up to climb" : "Back out first, then a long run. Look up to climb" }, LEARNS);
     return p.mine ? "own" : "took";
   },
   /** It stays where it is, and he stands beside the door. */

@@ -29,6 +29,7 @@ import { mayFall, unseat } from "../street/unseated.ts";
 import { skid } from "../rides/skid";
 import type { Small } from "../rounds";
 import type { Parked, Ride } from "../traffic";
+import { FIGHTER } from "../planes/hull.ts";
 import { jet, jets } from "../planes/jet";
 import { money } from "../purse/rules.ts";
 import { offered } from "../seats/places.ts";
@@ -153,7 +154,7 @@ export const taking = (site: Site) => {
     if (no && !jet.now && jets.hint()) { note({ symbol: "airplane", says: no }); return true; }
     const got = jet.now || (!near && !last.ride) ? jets.use(site.free) : null;
     if (!got) return false;
-    if (got === "took") { did("jet", true); happen("took", "jet"); }
+    if (got === "took") { const what = jet.now?.kind === FIGHTER ? "fighter" : "jet"; did(what, true); happen("took", what); }
     if (jet.now) { gun?.away(); site.turn(jet.run.face); }
     return true;
   };
