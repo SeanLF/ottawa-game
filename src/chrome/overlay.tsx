@@ -10,6 +10,7 @@ import { registry } from "./parts";
 import type { Lesson } from "./lesson";
 import { Search } from "./search";
 import { Tell } from "../shell/tell.tsx";
+import { Player } from "./radio";
 import { Settings } from "./settings";
 import { Guide } from "./teach";
 import { makeSpec } from "./spec";
@@ -66,6 +67,8 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
     </Card>
   );
 };
+/** With a controller nobody clicks these. They keep their places, so nothing jumps when he takes the mouse again. */
+const kept = (on: boolean): string => cn("relative flex transition-opacity duration-150 motion-reduce:transition-none", !on && "pointer-events-none! opacity-0");
 const SPEAKS = 6000;
 /** Only while the browser keeps the page silent: a click on it turns the sound on, and so does any key. */
 const Mute = () => {
@@ -95,12 +98,13 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Guide lesson={deeds.lesson} />
           <Where />
           <Hunted />
+          <Player />
           <MapCard chart={chart} north={deeds.north} />
           <div className="pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto">
-            <Mute />
-            <div className={cn("relative", pad && !finds && "pointer-events-none! absolute top-0 right-0 opacity-0")}><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} /><Sign action="search" off={off} className="info left-4.5 *:size-6" /></div>
-            <div className={cn("relative flex", pad && "hidden")}><Tell /></div>
-            <div className={cn("relative flex", pad && sheet !== "world" && "hidden")}><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip></div>
+            <div aria-hidden={pad && !finds} className={kept(!pad || finds)}><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} /><Sign action="search" off={off} className="info left-4.5 *:size-6" /></div>
+            <div inert={pad} className={kept(!pad)}><Tell /></div>
+            <div inert={pad && sheet !== "world"} className={kept(!pad || sheet === "world")}><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip></div>
+            <div className={cn("absolute top-0", pad ? "right-12" : "right-full mr-2")}><Mute /></div>
             <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.open(leads() ?? { tab: "game" })}><Sf name="line.3.horizontal" /></Button></Tip><Sign action="menu" off={off} className="info *:size-6" /></div>
           </div>
           <Settings button={sun} close={() => deeds.sheet("none")} />

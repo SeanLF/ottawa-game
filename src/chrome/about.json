@@ -16,7 +16,7 @@
   "/vibration": "The controller shakes with engines, shots and hits.",
   "/size": "Text, buttons and the map grow together.",
   "/loud": "Every sound of the city, down to silence.",
-  "/music": "Songs that fit the city you are in, and a faster one when they chase you. K plays the next.",
+  "/music": "Songs that fit the city you are in, and a faster one when they chase you. K plays the next, held it changes the station.",
   "/contrast": "Stronger text and clear edges.",
   "/colours": "Moves colours apart that look alike to you, in the whole city.",
   "/old/transit": "Electric cars on rails, and in time the horse cars beside them.",

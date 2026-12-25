@@ -132,7 +132,7 @@ const Round = () => {
           <svg viewBox="0 0 24 24" className="absolute -top-4 -left-4 size-8 fill-[#d52b1e] stroke-white stroke-[1.5] drop-shadow-[0_1px_3px_#0008]" style={{ rotate: `${turn.toFixed(2)}rad` }}><path strokeLinejoin="round" d="M12 3L20 19L12 15L4 19Z" /></svg>
         </span>
       ))}
-      {(hearts || counts.length > 0 || keys.length > 0) && !end && !drained && <Card role="region" aria-label="Game" className="pointer-events-none absolute bottom-10 left-3.5 flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0 max-sm:bottom-24">
+      {(hearts || counts.length > 0 || keys.length > 0) && !end && !drained && <Card role="region" aria-label="Game" className="pointer-events-none absolute bottom-20 left-3.5 flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0 max-sm:bottom-40">
         {hearts && <span role="img" aria-label={`${hearts[0]} of ${hearts[1]} hearts`} className="flex gap-0.5">{Array.from({ length: hearts[1] }, (_, k) => <Sf key={k} name={k < hearts[0] ? "heart.fill" : "heart"} className={cn("size-4.5 transition-colors duration-200", k < hearts[0] ? "text-[#e5484d]" : "text-muted-foreground")} />)}</span>}
         {counts.map((c) => <span key={c.says} role="img" aria-label={`${c.says}: ${c.value}`} className="flex items-center gap-1 text-[0.8125rem]">{c.tone && <i aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: c.tone }} />}<span className="font-normal text-muted-foreground">{c.says}</span>{c.value}</span>)}
         {keys.map((k) => <span key={k.action} className="flex items-center gap-1 text-[0.8125rem] font-normal text-muted-foreground"><Keys action={k.action} />{k.says}</span>)}

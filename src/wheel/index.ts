@@ -14,6 +14,8 @@ import { skies } from "../skies";
 import { world } from "../world";
 import { aimed, all, assigned, inUse, isOn, known, pages, type Press, pressed, quicks, type Slot, standIn } from "./slots.ts";
 
+/** While he reads, writes or searches, the city waits for him. */
+const RESTS = ["sheet", "tell", "find", "sizing"];
 const KEEP = "quick", SLOW = 0.18, STILL = 0.02, REACH = 70, KEYS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
 const saved = (): unknown => { try { return JSON.parse(localStorage.getItem(KEEP) ?? "[]"); } catch { return []; } };
 /** The word a slot waits for, such as snow, or null when he can take it now. */
@@ -82,7 +84,7 @@ export const wheel = {
   take: (): void => { take(); for (const b of buttons) if (b.press.open) b.press = DONE; },
   step: (): void => {
     moved();
-    if (input.layers.includes("sheet")) tempo.slow(0, STILL);
+    if (RESTS.some((l) => input.layers.includes(l))) tempo.slow(0, STILL);
     const t = performance.now() / 1000, open = BUSY.filter((l) => input.layers.includes(l));
     for (const b of buttons) {
       const busy = open.some((l) => l !== b.over);

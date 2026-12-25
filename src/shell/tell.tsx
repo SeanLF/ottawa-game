@@ -1,9 +1,10 @@
 import { cn } from "cn";
-import { type KeyboardEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Cue, Keys, Sf } from "../chrome/glyphs";
+import { Cue, Hint, Keys, Sf } from "../chrome/glyphs";
 import { Board } from "../chrome/board";
 import { english } from "../chrome/places";
+import { learned, suggest, taken } from "../chrome/suggest.ts";
 import { Button } from "../chrome/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../chrome/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../chrome/ui/tooltip";
@@ -34,17 +35,38 @@ const Dot = ({ id, wish }: { id: string; wish: Told }) => {
     </div>
   );
 };
+let words: readonly string[] = [];
+/** The words for the one he types: the place at the pin, his own from earlier notes, and the common ones. */
+const useOffers = (draft: string, names: readonly string[], on: boolean) => {
+  const [known, setKnown] = useState(words), [at, move] = useState(0), { wish } = useSyncExternalStore(live.on, live.get), own = useMemo(() => learned(Object.values(wish).map((w) => w.text)), [wish]);
+  const list = useMemo(() => (on ? suggest(draft, { names, own, known }) : []), [on, draft, names, own, known]);
+  useEffect(() => { if (on && !words.length) import("../chrome/words.txt?raw").then(({ default: text }) => { words = text.trim().split("\n"); setKnown(words); }).catch((e: unknown) => { console.warn("no words to suggest", String(e)); }); }, [on]);
+  useEffect(() => move(0), [draft]);
+  return { list, at: Math.min(at, Math.max(0, list.length - 1)), next: () => move((n) => (list.length ? (n + 1) % list.length : 0)) };
+};
+const Offers = ({ list, at }: { list: readonly string[]; at: number }) => (
+  <div aria-live="off" className="mx-auto mt-2 flex h-9 items-center justify-center gap-2">
+    {list.map((word, n) => <span key={word} className={cn("flex h-9 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-medium", n === at ? "bg-ring text-white" : "bg-muted")}>{word}{n === at && <Cue action="accept" className="size-5.5" />}</span>)}
+    {list.length > 1 && <Cue action="another" className="size-6" />}
+  </div>
+);
 const Field = () => {
-  const { pin, busy, wrong, draft, again } = useSyncExternalStore(tell.on, tell.get), { notes } = useSyncExternalStore(unsent.on, unsent.get), trouble = wrong || (again ? OTHER : notes.length ? AWAY : ""), [sure, setSure] = useState(false), field = useRef<HTMLTextAreaElement>(null), device = useView("device"), pad = device === "pad";
+  const { pin, busy, wrong, draft, again, aims } = useSyncExternalStore(tell.on, tell.get), { notes } = useSyncExternalStore(unsent.on, unsent.get), trouble = wrong || (again ? OTHER : notes.length ? AWAY : ""), [sure, setSure] = useState(false), field = useRef<HTMLTextAreaElement>(null), device = useView("device"), pad = device === "pad", places = pad && aims, street = pin?.what ? english(pin.what) : "", names = useMemo(() => (street ? [street, ...street.split(" ").filter((w) => /^\p{Lu}/u.test(w))] : []), [street]), offers = useOffers(draft, names, pad && !aims);
   useEffect(() => { field.current?.focus(); }, [pin]);
   useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), SURE); return () => clearTimeout(t); }, [sure]);
   const send = () => { void tell.send(); }, drop = () => { if (sure) tell.write(() => ""); else if (draft) setSure(true); };
   useEffect(() => setSure(false), [draft]);
   const type = (name: string) => { if (name === "enter") send(); else tell.write((t) => (name === "erase" ? t.slice(0, -1) : t + (name === "space" ? " " : name))); };
-  useEffect(() => { for (const name of ["space", "erase", "enter"]) input.on(name, () => type(name)); input.on("drop", drop); });
-  useFrame((dt) => tell.nudge(input.stick("nudge"), dt));
+  useEffect(() => { for (const name of ["space", "erase", "enter"]) input.on(name, () => type(name)); input.on("drop", drop); input.on("another", offers.next); input.on("accept", () => { const word = offers.list[offers.at]; if (word) tell.write((t) => taken(t, word)); }); input.on("pin", () => tell.aim(true)); input.on("write", () => tell.aim(false)); });
+  useFrame((dt) => { if (!places) return; tell.nudge(input.stick("nudge"), dt); tell.turn(input.stick("turn"), dt); });
   useEffect(() => { show("telling", true); return () => show("telling", false); }, []);
   const press = (e: KeyboardEvent) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } };
+  if (places) return (
+    <div role="dialog" aria-label="Move the pin" className="pointer-events-auto absolute bottom-(--foot) left-1/2 z-20 grid w-max max-w-[calc(100%-1.75rem)] -translate-x-1/2 justify-items-center gap-2.5 rounded-2xl bg-popover px-3.5 pt-3 pb-3.5 shadow-sheet">
+      <p role="status" className="flex h-5 items-center text-base font-semibold">{street || "Point at something"}</p>
+      <div className="flex gap-2">{["nudge", "turn", "write", "untell"].map((action) => <Hint key={action} actions={[action]} />)}</div>
+    </div>
+  );
   return (
     <div className={cn("pointer-events-auto absolute bottom-(--foot) left-1/2 z-20 max-w-[calc(100%-1.75rem)] -translate-x-1/2 rounded-2xl bg-popover shadow-sheet max-sm:bottom-44", pad ? "w-max px-3.5 pt-1.5 pb-3.5" : "w-105")} role="dialog" aria-label="Ask for a change">
       <div className={cn("flex items-end gap-1 p-1.5 pl-3.5", pad && "rounded-[0.625rem] bg-muted text-base")}>
@@ -55,12 +77,13 @@ const Field = () => {
         <p role="status" className={cn("min-w-0 flex-1 text-muted-foreground", trouble && "text-foreground", pad && "w-0")}>{trouble || <>{pin?.what && <><b className="font-medium text-foreground">{english(pin.what)}</b>{MOVE[device] && <span aria-hidden> · </span>}</>}{MOVE[device]}</>}</p>
         {draft && <button type="button" onClick={drop} className={cn("-my-1 flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:shadow-aim", sure && "text-destructive hover:text-destructive")}><Cue action="drop" className="size-4.5" />{sure ? "Press again to clear" : "Clear"}</button>}
       </div>
-      {pad && <Board press={type} more={[{ action: "nudge" }, { action: "enter" }, { action: "untell", says: draft.trim() ? "Keep for later" : "Close" }]} />}
+      {pad && <Offers {...offers} />}
+      {pad && <Board press={type} more={[{ action: "pin" }, { action: "enter" }, { action: "untell", says: draft.trim() ? "Keep for later" : "Close" }]} />}
     </div>
   );
 };
 export const Tell = () => {
-  const map = useView("map"), wheel = useView("wheel"), sheet = useView("sheet"), /** Only the open city shows the pins of his notes. */ covered = map === "large" || wheel !== null || sheet !== "none";
+  const map = useView("map"), wheel = useView("wheel"), sheet = useView("sheet"), sizing = useView("sizing"), /** Only the open city shows the pins of his notes. */ covered = map === "large" || wheel !== null || sheet !== "none" || sizing;
   const { open, draft, sent } = useSyncExternalStore(tell.on, tell.get), rests = !open && draft.trim() !== "", city = useSyncExternalStore(live.on, live.get), { notes } = useSyncExternalStore(unsent.on, unsent.get);
   const wishes: [string, Told][] = [...Object.entries(city.wish).filter(([, w]) => w.state !== "seen"), ...notes.filter((n) => !Object.hasOwn(city.wish, n.id)).map((n): [string, Told] => [n.id, { text: n.value.text, answer: "", state: "kept" }])];
   return (

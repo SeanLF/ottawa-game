@@ -25,7 +25,7 @@ export const Toaster = ({ open }: { open: (to: Link) => void }) => {
   useEffect(() => { hold(busy); }, [busy]);
   return (
     <ToastProvider toastManager={toasts} limit={MOST}>
-      <ToastViewport className={cn("pointer-events-none! absolute left-3.5 z-10 transition-[bottom,opacity] duration-200 *:pointer-events-auto", low ? "bottom-24 max-sm:bottom-40" : "bottom-8 max-sm:bottom-28", busy && "opacity-0 *:pointer-events-none")}><Pile open={open} /></ToastViewport>
+      <ToastViewport className={cn("pointer-events-none! absolute left-3.5 z-10 transition-[bottom,opacity] duration-200 *:pointer-events-auto", low ? "bottom-34 max-sm:bottom-54" : "bottom-20 max-sm:bottom-40", busy && "opacity-0 *:pointer-events-none")}><Pile open={open} /></ToastViewport>
     </ToastProvider>
   );
 };
