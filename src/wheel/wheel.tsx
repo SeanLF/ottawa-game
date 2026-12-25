@@ -1,0 +1,71 @@
+import { cn } from "cn";
+import { useRef } from "react";
+import { factsOf } from "../chrome/facts.ts";
+import { Keys, Sf } from "../chrome/glyphs";
+import { Kbd } from "../chrome/ui/kbd";
+import { useView } from "../chrome/view";
+import { aboutOf, barred, lit, numberOf, pushed, slotsOf, wheel } from ".";
+import { sceneOf } from "../chrome/parts.tsx";
+import { pictureOf } from "./pictures.ts";
+import { pages, type Slot } from "./slots.ts";
+import { shortest } from "./swing.ts";
+
+/** The ring of Steer in the dress of the menu. The white wedge swings on a spring to what he points at, the short way round, as in the marking menu of Kokonut UI (MIT). */
+const HOLE = 116, BAND = 112, EDGE = 3, OUTWARD = 9, ACROSS = 2 * (HOLE + BAND + OUTWARD), OUT = HOLE + BAND / 2, FULL = 8, REST = 250, rem = (px: number): string => `${px / 16}rem`;
+const wedge = (n: number, of: number, further = 0): string => {
+  const inner = HOLE + EDGE, outer = HOLE + BAND - EDGE + further, at = (r: number, side: number): string => { const a = (n + side / 2) / of * 2 * Math.PI, gap = side * (EDGE + 3); return `${(r * Math.sin(a) - gap * Math.cos(a)).toFixed(1)} ${(-r * Math.cos(a) - gap * Math.sin(a)).toFixed(1)}`; };
+  return `M${at(outer, -1)}A${outer} ${outer} 0 0 1 ${at(outer, 1)}L${at(inner, 1)}A${inner} ${inner} 0 0 0 ${at(inner, -1)}Z`;
+};
+let turned = 0;
+const Hub = ({ s, says }: { s: Slot | null; says: string }) => {
+  if (!s) return <b className="text-xl font-bold tracking-tight">{says}</b>;
+  const wants = barred(s), facts = factsOf(s).slice(0, 3);
+  return (
+    <>
+      <b className="text-lg leading-5.5 font-bold tracking-tight text-balance">{s.says}</b>
+      {wants ? <span className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground"><Sf name={s.hand ? "lock.fill" : "snowflake"} className="size-4" />{s.hand ? `Held, ${wants}` : `Needs ${wants.toLowerCase()}`}</span>
+        : facts.length ? <dl className="mt-2 grid w-34 grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1.5 text-left text-xs text-muted-foreground">{facts.map((f) => <div key={f.says} className="contents"><dt>{f.says}</dt><dd className="h-1 overflow-hidden rounded-full bg-foreground/18"><i className="block h-full rounded-full bg-foreground transition-[width] duration-200 ease-sheet" style={{ width: `${Math.round(f.share * 100)}%` }} /></dd></div>)}</dl>
+          : <span className="mt-1.5 w-38 text-xs leading-4 text-balance text-muted-foreground">{aboutOf(s)}</span>}
+      {lit(s) && <span className="mt-2 flex items-center gap-1 text-xs font-medium"><i className="grid size-4 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-2.5" /></i>In use</span>}
+    </>
+  );
+};
+/** Held open by one button: what he has, what he rides and what he plays. */
+export const Wheel = () => {
+  const now = useView("wheel"), quick = useView("quick"), pad = useView("device") === "pad", swung = useRef<{ page: number; angle: number } | null>(null);
+  useView("hand");
+  if (!now) { swung.current = null; return null; }
+  const { says } = pages[now.page], slots = slotsOf(now.page), s = now.at === null ? null : slots[now.at], big = slots.length <= FULL;
+  if (now.at !== null) { const goal = now.at / slots.length * 360, last = swung.current; swung.current = { page: now.page, angle: last?.page === now.page ? last.angle + shortest(last.angle, goal) : goal }; }
+  return (
+    <div role="menu" aria-label="Quick wheel" className="menu fixed inset-0 z-30 grid cursor-none place-items-center bg-[#0c0f12]/45 backdrop-blur-md transition-opacity duration-120 starting:opacity-0" onPointerMove={(e) => pushed(e.movementX, e.movementY)} onClick={wheel.take}
+      onWheel={(e) => { if (e.timeStamp - turned > REST && Math.abs(e.deltaY) > 2) { turned = e.timeStamp; wheel.turn(Math.sign(e.deltaY)); } }}>
+      <ol className="absolute top-[max(1rem,calc(50%-19rem))] flex gap-1 rounded-full bg-[#0c0f12]/60 p-1 text-sm font-semibold">{pages.map((p, n) => <li key={p.says} aria-current={n === now.page || undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground", n === now.page && "bg-white text-[#1d1d1f]")}>{p.says}</li>)}</ol>
+      <div key={now.page} className="relative transition-[opacity,scale] duration-180 ease-sheet starting:scale-94 starting:opacity-0 motion-reduce:starting:scale-100" style={{ width: rem(ACROSS), height: rem(ACROSS) }}>
+        <svg viewBox={`${-ACROSS / 2} ${-ACROSS / 2} ${ACROSS} ${ACROSS}`} className="absolute inset-0 size-full overflow-visible" aria-hidden>
+          <circle r={HOLE - 6} className="fill-[#0c0f12]/72" />
+          {slots.map((one, n) => <path key={one.id} d={wedge(n, slots.length)} strokeWidth="6" strokeLinejoin="round" className={barred(one) ? "fill-[#0c0f12]/35 stroke-[#0c0f12]/35" : "fill-[#0c0f12]/72 stroke-[#0c0f12]/72"} />)}
+          {swung.current?.page === now.page && s && <path d={wedge(0, slots.length, OUTWARD)} strokeWidth="6" strokeLinejoin="round" style={{ rotate: `${swung.current.angle}deg` }} className="swings fill-white stroke-white" />}
+        </svg>
+        {slots.map((one, n) => {
+          const way = n / slots.length * 2 * Math.PI, number = numberOf(quick, one), at = n === now.at, scene = one.set?.style && sceneOf(one.id), picture = pictureOf(one.id), far = OUT + (at ? OUTWARD / 2 : 0), wants = barred(one) !== null;
+          return (
+            <span key={one.id} role="menuitem" aria-label={one.says} aria-current={lit(one) || undefined} style={{ left: rem(ACROSS / 2 + far * Math.sin(way)), top: rem(ACROSS / 2 - far * Math.cos(way)) }}
+              className={cn("absolute grid -translate-1/2 place-items-center transition-[scale,left,top] duration-180 ease-sheet", big ? "size-22" : slots.length <= FULL * 1.5 ? "size-19" : "size-16", at && "scale-114 text-[#1d1d1f]")}>
+              {scene ? <img src={scene} alt="" draggable={false} className={cn("size-full rounded-2xl object-cover ring-2", at ? "ring-white" : "ring-white/25")} /> : picture ? <img src={picture} alt="" draggable={false} className={cn("size-full object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={one.symbol} className="size-9" />}
+              {lit(one) && <i className="absolute top-0 left-0 grid size-4.5 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-3" /></i>}
+              {number > 0 && !pad && <small className={cn("absolute right-0 bottom-0 text-xs font-medium tabular-nums", at ? "text-[#56565b]" : "text-muted-foreground")}>{number}</small>}
+            </span>
+          );
+        })}
+        <div className="absolute inset-0 m-auto flex size-54 flex-col items-center justify-center rounded-full px-4 text-center"><Hub s={s} says={says} /></div>
+      </div>
+      <ul className="absolute bottom-[max(1rem,calc(50%-19rem))] flex gap-5 rounded-full bg-[#0c0f12]/60 px-4 py-2 text-sm text-muted-foreground *:flex *:items-center *:gap-2">
+        {pad && <li><Keys action="point" />Choose</li>}
+        <li><Keys action="nextpage" />{pages[(now.page + 1) % pages.length].says}</li>
+        {!pad && <li><Kbd>1–8</Kbd>Give it a number</li>}
+        <li><Keys action="unwheel" />Leave it</li>
+      </ul>
+    </div>
+  );
+};

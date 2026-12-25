@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import type { Ceiling } from "./lamps";
-import { on, type Plan, type Plate, type Point, type Segment } from "./plan";
-import type { Work } from "./ready";
-import { lookOf, type Style } from "./style";
-import type { Tint } from "./shell";
+import type { Ceiling } from "./lamps.ts";
+import { on, type Plan, type Plate, type Point, type Segment } from "./plan.ts";
+import type { Work } from "./ready.ts";
+import { lookOf, type Style } from "./style.ts";
+import type { Tint } from "./shell.ts";
 
 const SIDE = 768, FULL = 2.4, GRID = 3, SHOP = 0.46, UNDER = 0.24;
 const css = (t: Tint, a: number) => `rgba(${t.map((v) => Math.round(v * 255)).join(",")},${a})`;
@@ -79,7 +79,7 @@ export const glow = (plan: Plan) => {
     yield "frame";
   };
   const dress = (m: THREE.Material): void => {
-    if (!(m instanceof THREE.MeshStandardMaterial) || done.has(m)) return;
+    if (!(m instanceof THREE.MeshStandardMaterial) || done.has(m) || done.has(Object.getPrototypeOf(m))) return;
     done.add(m);
     const was = m.onBeforeCompile, key = `${m.customProgramCacheKey()}glow`;
     m.customProgramCacheKey = () => key;

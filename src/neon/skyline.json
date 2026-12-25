@@ -1,0 +1,9 @@
+{
+  "districts": [
+    { "x": -330, "y": -170, "along": 0.52, "long": 520, "r": 470, "high": 430 },
+    { "x": 560, "y": 760, "along": 0.62, "long": 760, "r": 300, "high": 340 },
+    { "x": -1230, "y": 640, "along": 1.2, "long": 420, "r": 380, "high": 330 }
+  ],
+  "low": { "names": "centre block|east block|west block|peace tower|library of parliament|supreme court|château laurier|notre-dame|byward market building|rideau hall|museum|national gallery|union station", "metres": 45 },
+  "least": 17, "roof": 8, "apart": 24, "many": 260, "most": 400, "least_high": 110, "slim": 11
+}

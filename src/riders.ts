@@ -3,28 +3,29 @@ import { company, type Seat } from "./bodies";
 import { me } from "./core";
 import { actOf, lean, type Motion, pedal, pickOther, type Rows } from "./people/motion";
 import table from "./people/riders.json";
+import { chosen } from "./people/chosen";
 import { drive, packed, type Vehicle, type Yard } from "./wheels";
 import { toss } from "./people/clothes";
+import { past } from "./past";
 import { world as town } from "./world";
 
 interface Child { who: number; own: number; size: number; slot: number; shell: number }
 export interface Rider { child?: Child; glance?: number; who: number; own: number; slot: number; shape: number; shell: number }
 export interface Cyclist { x: number; y: number; kind: number; v: number; paint: THREE.Color; draw: number; look: number; move: Motion; rider: Rider | null; yard: Yard | null }
+export { chosen };
 type Style = keyof typeof table.bare;
 const RAISED = 0.6, NEAR = 32;
-/** One of these by its weight, for a toss between 0 and 1. */
-export const chosen = (of: Record<string, number>, toss: number): string => { const all = Object.entries(of); let left = toss * all.reduce((a, [, n]) => a + n, 0); for (const [k, n] of all) { left -= n; if (left <= 0) return k; } return all[0][0]; };
 export const riders = async (scene: THREE.Scene) => {
   const { all, list, grown, seats, perched, begin, set } = await company(scene), small = table.child.people.map((id) => all.findIndex((k) => k.id === id)), rows = list.map(({ frames }) => Object.fromEntries(Object.entries(seats.rows).map(([fit, { ride, stop }]) => [fit, { ride: [ride[0] + frames, ride[1]], stop: [stop[0] + frames, stop[1]] } satisfies Rows])));
   const tilt = new THREE.Matrix4(), cap = new THREE.Matrix4(), at = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), across = new THREE.Vector3(1, 0, 0), up = new THREE.Vector3(0, 1, 0), bent = new THREE.Quaternion(), tone = new THREE.Vector4(), seated = new THREE.Matrix4(), bowl = (yard: Yard) => yard.list.findIndex((v) => v.id === "helmet-bowl");
   const seatOf = (who: number, bike: Vehicle) => { const seat = seats.people[list[who].id], fit = bike.fit ?? "upright"; return { seat, fit, raise: seat.raise[fit] - RAISED }; };
   const mount = (r: Cyclist, others: Iterable<Cyclist>, chance: () => number): void => {
     if (!r.yard) return;
-    const taken = new Set<number>(), style = r.yard.list[r.kind].id.slice(5) as Style, who = (() => { for (const o of others) if (o.rider && Math.hypot(o.x - r.x, o.y - r.y) < table.apart) taken.add(o.rider.who); return pickOther(list.length, taken, chance()); })();
-    const shape = r.yard.list.findIndex((v) => v.id === `helmet-${chosen(table.helmets[style], chance())}`), slot = chance() < table.bare[style] || shape < 0 || table.covered.includes(list[who].id) ? -1 : r.yard.slots.pop() ?? -1;
+    const taken = new Set<number>(), style = r.yard.list[r.kind].id.slice(5) as Style, who = (() => { for (const o of others) if (o.rider && Math.hypot(o.x - r.x, o.y - r.y) < table.apart) taken.add(o.rider.who); const sort = (table.seats as Record<string, string>)[style]; if (sort) list.forEach(({ id }, k) => { if (!id.startsWith(sort)) taken.add(k); }); return pickOther(list.length, taken, chance()); })();
+    const shape = r.yard.list.findIndex((v) => v.id === `helmet-${chosen(table.helmets[style], chance())}`), slot = past() || chance() < table.bare[style] || shape < 0 || table.covered.includes(list[who].id) ? -1 : r.yard.slots.pop() ?? -1;
     r.rider = { who, own: Math.floor(chance() * 4096), slot, shape, shell: packed(new THREE.Color(chosen(table.shells, chance()))) };
     const { share, hours, size: [least, big] } = table.child, { own } = r.rider, luck = (k: number) => toss(own, 20 + k);
-    if (luck(0) < ((share as Record<string, number>)[style] ?? 0) && town.get().hour > hours[0] && town.get().hour < hours[1]) r.rider.child = { who: small[Math.floor(luck(1) * small.length)], own: Math.floor(luck(2) * 4096), size: least + (big - least) * luck(3), slot: r.yard.slots.pop() ?? -1, shell: packed(new THREE.Color(chosen(table.shells, luck(4)))) };
+    if (!past() && luck(0) < ((share as Record<string, number>)[style] ?? 0) && town.get().hour > hours[0] && town.get().hour < hours[1]) r.rider.child = { who: small[Math.floor(luck(1) * small.length)], own: Math.floor(luck(2) * 4096), size: least + (big - least) * luck(3), slot: r.yard.slots.pop() ?? -1, shell: packed(new THREE.Color(chosen(table.shells, luck(4)))) };
   };
   const part = (r: Cyclist): void => {
     for (const w of [r.rider, r.rider?.child]) {
@@ -61,5 +62,5 @@ export const riders = async (scene: THREE.Scene) => {
     const poses = seat.heads[fit], f = r.move.down * (poses.length - 1), k = Math.min(poses.length - 2, Math.floor(f)), [a, b] = [poses[k], poses[k + 1]];
     wear(r, slot, shape, shell, a.map((from, q) => from + (b[q] - from) * (f - k)), seat.skull, place, glance);
   };
-  return { grown, begin, mount, part, step, tip, wind, show };
+  return { grown, begin, mount, part, step, tip, wind, show, nameOf: ({ who }: Rider): string => list[who].id };
 };

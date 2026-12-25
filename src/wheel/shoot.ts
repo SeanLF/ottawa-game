@@ -1,0 +1,108 @@
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import "../season";
+import { company } from "../bodies";
+import { drain, lifts, me, uni } from "../core";
+import { drawers as flights } from "../fly";
+import { type Fly, flyers } from "../fly/flight.ts";
+import type { Drawer, Riding } from "../player/cycle";
+import { rows, type Vehicle } from "../player/move.ts";
+import { drawers } from "../rides";
+import type { BladeId } from "../melee/blades.ts";
+import { type GunId, isGun } from "../games/zombies/guns.ts";
+import { made as guns, metal as steel } from "../games/zombies/made.ts";
+import { moving } from "../games/zombies/weapon";
+import { shapes, stuff } from "../melee/shapes";
+import { world } from "../world";
+
+/** Makes the wheel's pictures out of the city's own models: run src/wheel/shoot.py. */
+const SIZE = 512, renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(SIZE, SIZE);
+renderer.setClearColor(0, 0);
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.25;
+document.body.append(renderer.domElement);
+lifts(renderer);
+setInterval(() => { drain(24, 1e9); }, 16);
+const air = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture, wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
+export const stage = () => {
+  const scene = new THREE.Scene(), lamp = new THREE.DirectionalLight(0xfff0dc, 2.4);
+  scene.environment = air;
+  scene.environmentIntensity = 0.95;
+  lamp.position.set(3, 8, 6);
+  scene.add(lamp);
+  return scene;
+};
+const shut = (scene: THREE.Scene) => { scene.traverse((o) => { if (o instanceof THREE.Mesh && ([o.material].flat().some((m: THREE.Material) => m instanceof THREE.ShadowMaterial) || ["trail", "dust"].includes(o.name))) o.layers.set(5); if (o instanceof THREE.Points || o instanceof THREE.Line) o.layers.set(5); }); };
+export const taken = (scene: THREE.Scene, eye: [number, number, number], high: number, tall: number, along = 0): void => {
+  shut(scene);
+  const camera = new THREE.OrthographicCamera(-tall / 2, tall / 2, tall / 2, -tall / 2, 0.1, Math.max(40, tall * 3)), way = new THREE.Vector3(...eye).normalize();
+  camera.position.copy(way.multiplyScalar(Math.max(12, tall))).add(new THREE.Vector3(along, high, 0));
+  camera.lookAt(along, high, 0);
+  uni.uMe.value.copy(camera.position);
+  renderer.render(scene, camera);
+};
+const shown = async (making: (scene: THREE.Scene) => Promise<Drawer>, fast: number, eye: [number, number, number], high: number, tall: number, month = 7, along = 0, line = 0) => {
+  world.set({ month, now: false });
+  Object.assign(me, { x: 0, y: 0, look: 0, lift: 0, dream: 0 });
+  const scene = stage(), draw = await making(scene), p: Riding = { x: 0, y: 0, z: 0, face: 0, lean: 0, ahead: 0, down: 0, jolt: 0, nod: 0, beat: 0, stop: 0, on: null, bend: 0, line, under: () => 0 };
+  for (let k = 0; k < 60; k += 1) { uni.uT.value += 1 / 60; Object.assign(p, { ahead: fast }); draw(1 / 60, p); await wait(16); }
+  taken(scene, eye, high, tall, along);
+};
+const ride = (id: Vehicle, ...how: Parameters<typeof shown> extends [unknown, unknown, ...infer R] ? R : never) => shown((scene) => drawers[rows[id].draw](scene, rows[id]), rows[id].cruise * 0.6, ...how);
+const flyer = (id: Fly, fast: number, ...how: Parameters<typeof shown> extends [unknown, unknown, ...infer R] ? R : never) => shown((scene) => flights[id](scene, flyers[id]), fast, ...how);
+/** Somebody of the city in the middle of something. */
+const body = async (who: string, act: string, lesson: string, row: number, face: number, ill: number, eye: [number, number, number], high: number, tall: number, along = 0) => {
+  world.set({ month: 7, now: false });
+  Object.assign(me, { x: 0, y: 0, look: 0, lift: 0, dream: 0 });
+  const scene = stage(), town = await company(scene), one = town.list.findIndex((k) => k.id === who);
+  while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < town.list.length * 3) await wait(100);
+  if (lesson) await town.learn(lesson);
+  for (let k = 0; k < 40; k += 1) { uni.uT.value += 1 / 60; town.begin(); town.put(one, 0, 0, 0, face, 1, [town.list[one].acts[act][0], town.list[one].acts[act][1], 0, row], 0, 0, ill); await wait(16); }
+  taken(scene, eye, high, tall, along);
+};
+const thing = async (url: string, turn: number, eye: [number, number, number], high: number, tall: number, along = 0) => {
+  const scene = stage(), { scene: model } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
+  model.traverse((o) => { if (o instanceof THREE.Mesh) o.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35, side: THREE.DoubleSide }); });
+  model.rotation.y = turn;
+  scene.add(model);
+  taken(scene, eye, high, tall, along);
+};
+/** What he swings, made in code and laid across the picture. */
+const blade = async (id: BladeId, turn: number, high: number, tall: number) => { const scene = stage(), mesh = new THREE.Mesh(shapes[id](), stuff()); mesh.rotation.set(0, Math.PI / 2, turn, "ZYX"); mesh.position.set(Math.sin(turn) * 0.45, -Math.cos(turn) * 0.45, 0); scene.add(mesh); taken(scene, [0.12, 0.2, 1], high, tall); };
+/** A weapon that is made in code, across the picture and as large as it goes. From its side, unless `face` turns it: 0 shows it from ahead. */
+const made = async (id: GunId | BladeId, face = Math.PI / 2) => {
+  const shape = isGun(id) ? guns[id] : shapes[id];
+  if (!shape) throw new Error(`${id} comes from a file`);
+  const scene = stage(), mesh = new THREE.Mesh(shape(), isGun(id) ? moving(steel(), { value: 0 }, { value: new THREE.Vector4() }, true) : stuff()), box = new THREE.Box3(), mid = new THREE.Vector3(), size = new THREE.Vector3();
+  mesh.rotation.set(0, face, isGun(id) ? 0.52 : -0.79, "ZYX");
+  scene.add(mesh);
+  box.setFromObject(mesh, true).getCenter(mid);
+  mesh.position.sub(mid);
+  box.getSize(size);
+  taken(scene, [0.12, 0.2, 1], 0, Math.max(size.x, size.y) * 1.08);
+};
+/** Everything on one sheet, to choose from. */
+const rack = async (names: string[]) => {
+  const across = 8, rows = Math.ceil(names.length / across), w = 1600 / across, h = 1200 / rows, told: string[] = [];
+  renderer.setSize(1600, 1200);
+  renderer.setClearColor(0xe8eaec, 1);
+  for (const [k, name] of names.entries()) {
+    const scene = stage(), { scene: model } = await new GLTFLoader().loadAsync(`/rawguns/${name}.glb`), box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3()), long = Math.max(size.x, size.z), camera = new THREE.OrthographicCamera(-long * 0.55, long * 0.55, long * 0.55 * h / w, -long * 0.55 * h / w, 0.01, long * 20);
+    scene.add(model);
+    camera.position.copy(mid).add(size.x > size.z ? new THREE.Vector3(0, 0, long * 5) : new THREE.Vector3(long * 5, 0, 0));
+    camera.lookAt(mid);
+    renderer.setViewport((k % across) * w, 1200 - (Math.floor(k / across) + 1) * h, w, h);
+    renderer.setScissor((k % across) * w, 1200 - (Math.floor(k / across) + 1) * h, w, h);
+    renderer.setScissorTest(true);
+    renderer.render(scene, camera);
+    told.push(`${k} ${name} ${size.toArray().map((v) => v.toFixed(2)).join("x")}`);
+  }
+  return told.join("\n");
+};
+/** Whose clothes and machines the next pictures show. */
+const era = (style: ReturnType<typeof world.get>["style"]): void => { world.set({ style }); };
+Object.assign(window, { shoot: { era, ride, flyer, body, thing, blade, made, rack } });
+document.body.dataset.ready = "";

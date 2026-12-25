@@ -1,0 +1,17 @@
+{
+  "why": "What stood round the wooden houses of a lumber town, by rule and not surveyed: board fences between the yards, pickets or nothing at the street, stove wood under the back wall, a kitchen garden, a rain barrel. Shares are of the houses, lengths in metres.",
+  "panel": 2.4,
+  "front": { "pickets": 0.36, "boards": 0.52, "gate": 1.5 },
+  "side": { "why": "Up to which share of the lines between two lots. The rest is open.", "boards": 0.6, "rails": 0.76 },
+  "back": { "boards": 0.62, "gate": 1.7 },
+  "tall": { "boards": 1.6, "pickets": 1.05, "rails": 1.15 },
+  "wood": { "share": 0.66, "long": [2, 4.6], "tall": [0.9, 1.6], "deep": 0.5 },
+  "beds": { "share": 0.42, "apart": 1.05, "long": [3, 5], "most": 5, "months": [5, 10] },
+  "path": { "share": 0.8, "wide": 0.95 },
+  "barrel": { "share": 0.4, "r": 0.31, "tall": 0.88 },
+  "tree": { "share": 0.46, "high": [6, 12], "kinds": ["maple", "elm", "linden", "birch", "bloom"] },
+  "cock": { "r": 1.35, "tall": 1.95 },
+  "stump": { "r": [0.24, 0.46], "tall": [0.35, 0.75] },
+  "most": { "boards": 3600, "pickets": 1600, "rails": 2400, "wood": 260, "bed": 500, "path": 260, "barrel": 160, "cock": 700, "stump": 1400 },
+  "reach": 210
+}

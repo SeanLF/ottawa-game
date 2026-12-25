@@ -1,0 +1,21 @@
+{
+  "shuffles": { "take": "zombie-walk", "last": 40, "every": 2, "speed": 0.93, "head": [0.37, 1.32] },
+  "stalks": { "take": "zombie-walk-2", "last": 86, "every": 2, "speed": 0.63, "head": [0.41, 1.22] },
+  "reaches": { "take": "zombie-walk-3", "last": 61, "every": 2, "speed": 0.68, "head": [0.21, 1.41] },
+  "limps": { "take": "walk-injured", "last": 49, "every": 2, "speed": 0.56, "head": [0.07, 1.63] },
+  "stomps": { "take": "walk-large", "last": 42, "every": 2, "speed": 0.73, "head": [0.01, 1.54] },
+  "runs": { "take": "zombie-run", "last": 23, "every": 1, "speed": 2.85, "edit": "trails", "head": [0.25, 1.54] },
+  "crawls": { "take": "crawl", "last": 50, "every": 2, "speed": 0.5, "edit": "drags", "head": [0.69, 0.39] },
+  "yells": { "take": "zombie-yell", "first": 24, "last": 84, "every": 2, "fps": 18, "once": true },
+  "jerks-left": { "take": "zombie-walk", "first": 10, "last": 19, "every": 1, "fps": 22, "once": true, "edit": "left" },
+  "jerks-right": { "take": "zombie-walk", "first": 10, "last": 19, "every": 1, "fps": 22, "once": true, "edit": "right" },
+  "jerks-back": { "take": "zombie-walk", "first": 10, "last": 19, "every": 1, "fps": 22, "once": true, "edit": "back" },
+  "trips": { "take": "zombie-walk", "first": 10, "last": 22, "every": 1, "fps": 18, "once": true, "edit": "trips" },
+  "grabs": { "take": "zombie-scratch", "first": 5, "last": 37, "every": 2, "once": true },
+  "kneels": { "take": "death-a", "first": 47, "last": 132, "every": 3, "fps": 18, "once": true, "lies": true },
+  "slumps": { "take": "death-a", "first": 122, "last": 136, "every": 2, "once": true, "lies": true, "slides": 0 },
+  "spins": { "take": "death-spin-rm", "first": 30, "last": 100, "every": 2, "fps": 22, "once": true, "lies": true, "lift": 0.04 },
+  "backs": { "take": "death-d", "first": 20, "last": 62, "every": 2, "fps": 18, "once": true, "lies": true, "lift": 0.05 },
+  "whirls": { "take": "death-b", "first": 4, "last": 46, "every": 2, "once": true, "lies": true },
+  "flung": { "take": "hit-knockback-rm", "first": 0, "last": 19, "every": 1, "once": true, "lies": true, "lift": 0.05, "slides": 0.55 }
+}

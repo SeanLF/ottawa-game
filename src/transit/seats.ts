@@ -18,3 +18,9 @@ export const polesOf = ({ doors }: Pick<Section, "doors">): [x: number, z: numbe
 export const standsOf = (section: Pick<Section, "doors">, [hx, hz]: [number, number]): Spot[] => polesOf(section).flatMap(([x, z], k) => (x < 0 ? [0, Math.PI] : [-Math.PI / 2]).map((yaw, q) => ({ x: x - hx * Math.cos(yaw) - hz * Math.sin(yaw), y: FLOOR, z: z + hx * Math.sin(yaw) - hz * Math.cos(yaw), yaw, key: [90 + k, q] as [number, number] })));
 export const taken = ({ key: [a, b] }: Spot, seed: number): number => toss(a + 31 + seed * 13, b + 7 + seed * 13);
 export const poseOf = ({ x, key: [a, b] }: Spot, seed: number): Pose => { const what = toss(a + 57 + seed * 29, b + 3 + seed * 17); return a >= 90 ? "stand" : what < 0.27 ? "phone" : what < 0.62 && Math.abs(x) > 0.7 ? (x > 0 ? "left" : "right") : "sit"; };
+/** The place for somebody who rides along: a free one at a window, nearest to the door he comes in by. In a full bus none is free. */
+export const windowSeat = (seats: readonly Spot[], seed: number, load: number, door: number): number => {
+  let best = -1, least = Infinity;
+  seats.forEach((s, k) => { const far = Math.abs(s.z - door); if (Math.abs(s.x) > 0.7 && far < least && taken(s, seed) >= load) { best = k; least = far; } });
+  return best;
+};

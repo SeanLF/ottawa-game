@@ -20,3 +20,8 @@ test("umbrellas open in the rain, only in a free hand, and close again", () => {
 });
 test("every habit names a motion that exists", () => { const known = new Set(["walk", "stand", "talk", "hear", "phone", ...Object.keys(MOVES), ...Object.keys(HOLDS)]); for (const p of [...many(false, 8), ...many(true, 12)]) for (const m of p.members) for (const rain of [0, 1]) assert.ok(known.has(doing(m, m.carry, rain).act), m.act); });
 test("roles choose from their own people, and nobody meets a twin while others are free", () => { const ids = ["Female_Adult_01", "Male_Adult_05", "Female_Adult_02", "Female_Child_01"]; assert.equal(kindFor("child", ids, 3, new Set(), 0.99), 3); assert.equal(kindFor("old", ids, 3, new Set(), 0.5), 1); for (let k = 0; k < 10; k += 1) assert.notEqual(kindFor("adult", ids, 3, new Set([0]), k / 10), 0); });
+test("in the 1890s nobody jogs or carries a phone, a cup or a backpack", () => {
+  let t = 0.137;
+  const chance = () => (t = (t * 7.31 + 0.1713) % 1);
+  for (let k = 0; k < 600; k += 1) for (const stand of [true, false]) for (const only of [undefined, "students"]) for (const m of party(stand, { hour: 17, chill: 0.2, rain: 0, past: true, of: only }, chance).members) assert.ok(!["jog", "phone"].includes(m.act) && !["phone", "cup"].includes(m.carry) && !m.pack);
+});

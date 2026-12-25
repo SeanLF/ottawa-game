@@ -30,7 +30,9 @@ export const about = (d: Date3): Day => {
   const w = weekday(d), feast = table.holidays.find((row) => at(falls(row, d.year)) === at(d)), kind: Kind = feast ? "feast" : w === 0 ? "sunday" : w === 6 ? "saturday" : "work";
   return { ...d, weekday: w, kind, name: feast?.name ?? null, school: kind === "work" && term(d), shut: table.eves.find((e) => e.month === d.month && e.day === d.day)?.shut ?? null };
 };
+/** In a reading week of the universities, from its Monday to its Friday. */
+export const away = (d: Date3): boolean => table.campus.breaks.some((row) => { const past = at(d) - at(falls(row, d.year)); return past >= 0 && past < 5 * DAY; });
 /** How many school buses belong among the cars just now, as one more weight beside the kinds in traffic.json. */
 export const schoolbus = (d: Day, hour: number): number => (d.school && table.bus.hours.some(([a, b]) => hour >= a && hour < b) ? table.bus.share : 0);
-/** An ordinary Wednesday in the middle of a month: the day when somebody only chose a month. */
-export const ordinary = (year: number, month: number): Date3 => { const mid = { year, month, day: 12 }; return move(mid, (10 - weekday(mid)) % 7); };
+/** An ordinary Wednesday in the middle of a month, or the one before when that is in a reading week: the day when somebody only chose a month. */
+export const ordinary = (year: number, month: number): Date3 => { const mid = { year, month, day: 12 }; const day = move(mid, (10 - weekday(mid)) % 7); return away(day) ? move(day, -7) : day; };

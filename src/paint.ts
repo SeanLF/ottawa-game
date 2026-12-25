@@ -26,7 +26,7 @@ if (kind > 11.5) {
   if (kind == 10.0) { float rail1 = IN(0.67, 0.77, abs(lat), px); ink *= max(rail1, 0.0); tint = vec3(0.50, 0.49, 0.47); }
   if (kind == 11.0) { float rim1 = 1.0 - IN(0.14 - w, w - 0.14, lat, px), flow1 = noise2(vec2(lat * 5.0, s * 1.6 - uT * 1.1)) + 0.5 * noise2(vec2(lat * 11.0, s * 4.0 - uT * 2.0)); tint = mix(mix(vec3(0.05, 0.16, 0.17), vec3(0.22, 0.42, 0.42), smoothstep(0.55, 1.2, flow1)), vec3(0.52, 0.47, 0.39) * grain1, rim1); }
   ink *= smoothstep(0.4, 0.8, vDream);
-} else ink *= worn * (1.0 - smoothstep(0.2, 0.6, vDream)) * (1.0 - 0.85 * smoothstep(0.1, 0.7, uSeason.x));
+} else ink *= worn * (1.0 - uOld.x) * (1.0 - smoothstep(0.2, 0.6, vDream)) * (1.0 - 0.85 * smoothstep(0.1, 0.7, uSeason.x));
 if (ink < 0.02) discard;
 diffuseColor = vec4(tint, ink);`,
 });

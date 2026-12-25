@@ -11,13 +11,13 @@ export const roomOf = (kind: string, name = ""): number => { const last = kind.s
 export const bayOf = (long: number, seed: number): number => long / Math.max(1, Math.floor(long / (4.2 + (seed % 1)) + 0.5));
 
 /** A wall cut where one shop ends and the next begins, always at a pier. Room 0 is a stretch without a shop of its own, at most MOST windows long. */
-export const stretches = ([ax, ay, bx, by]: readonly number[] | Float32Array, shops: readonly Shop[], seed = 0): Stretch[] => {
+export const stretches = ([ax, ay, bx, by]: readonly number[] | Float32Array, shops: readonly Shop[], seed = 0, roomFor: (kind: string, name: string) => number = roomOf): Stretch[] => {
   const long = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / long, uy = (by - ay) / long, bay = bayOf(long, seed), count = Math.round(long / bay), rooms: number[] = Array.from({ length: count }, () => 0), owner: number[] = Array.from({ length: count }, () => -1), out: Stretch[] = [];
   shops.forEach(([px, py, qx, qy, , , name, kind], k) => {
     const s = [[px, py], [qx, qy]].map(([x, y]) => ({ u: (x - ax) * ux + (y - ay) * uy, off: Math.abs((x - ax) * uy - (y - ay) * ux) })), from = Math.max(0, Math.min(s[0].u, s[1].u)), to = Math.min(long, Math.max(s[0].u, s[1].u));
     if (Math.max(s[0].off, s[1].off) > OFF || to - from < LEAST) return;
     const first = Math.min(count - 1, Math.floor((from + to) / 2 / bay));
-    for (let n = 0; n < count; n += 1) if (n === first || ((n + 0.5) * bay > from && (n + 0.5) * bay < to)) { rooms[n] = roomOf(kind, name); owner[n] = k; }
+    for (let n = 0; n < count; n += 1) if (n === first || ((n + 0.5) * bay > from && (n + 0.5) * bay < to)) { rooms[n] = roomFor(kind, name); owner[n] = k; }
   });
   for (let n = 0; n < count; n += 1) {
     const last = out.at(-1), to = n === count - 1 ? long : (n + 1) * bay;

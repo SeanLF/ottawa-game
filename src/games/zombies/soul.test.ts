@@ -6,8 +6,10 @@ const quiet: Happens = { t: 0, fear: false, bite: false, shot: false, cures: fal
 const dice = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const live = (spared: boolean, seed: number, cures = false): State[] => { const roll = dice(seed), seen: State[] = []; let soul: Soul = CALM; for (let t = 0; t < 120; t += 0.1) { soul = next(soul, { ...quiet, t, spared, cures, fear: roll() < 0.1, bite: roll() < 0.05, shot: roll() < 0.05 }); if (seen.at(-1) !== soul.state) seen.push(soul.state); } return seen; };
 test("whoever the game spares is never bitten, never turns and never falls", () => { for (let seed = 1; seed < 60; seed += 1) for (const state of live(true, seed)) assert.ok(state === "calm" || state === "flees", state); });
-test("everybody else goes from the bite through the change to a zombie, in that order, and only a zombie falls", () => {
-  for (let seed = 1; seed < 60; seed += 1) { const seen = live(false, seed), at = seen.indexOf("bitten"); assert.ok(at >= 0); assert.deepEqual(seen.slice(at), ["bitten", "turning", "zombie", "down"].slice(0, seen.length - at)); }
+test("everybody else goes from the bite, or from lying there hit, through the change to a zombie, in that order, and only a zombie is gone for good", () => {
+  const starts = new Set<State>();
+  for (let seed = 1; seed < 60; seed += 1) { const seen = live(false, seed), at = seen.findIndex((s) => s === "bitten" || s === "hurt"); assert.ok(at >= 0); starts.add(seen[at]); assert.deepEqual(seen.slice(at), [seen[at], "turning", "zombie", "down"].slice(0, seen.length - at)); }
+  assert.equal(starts.size, 2);
 });
 test("a hit that cures brings a zombie back: it runs off with its own colour and never lies there as one of the fallen", () => {
   for (let seed = 1; seed < 60; seed += 1) { const seen = live(false, seed, true); assert.ok(!seen.includes("down")); seen.forEach((s, k) => { if (s === "cured" && k + 1 < seen.length) assert.deepEqual([seen[k - 1], seen[k + 1]], ["zombie", "flees"]); }); }
@@ -40,5 +42,5 @@ test("somebody frightened walks on once nothing has scared them for a while", ()
 test("a new zombie gets up before it walks, and a shot one falls before it lies", () => {
   assert.equal(posed({ state: "zombie", since: 0, until: Infinity }, 0.1)?.act, "rise");
   assert.equal(posed({ state: "zombie", since: 0, until: Infinity }, long("rise") + 0.01), null);
-  assert.deepEqual([0.1, 2].map((t) => posed({ state: "down", since: 0, until: Infinity }, t)?.act), ["drop", "lie"]);
+  assert.deepEqual([0.1, 2].map((t) => posed({ state: "down", since: 0, until: Infinity }, t)?.act), ["backs", "backs-lies"]);
 });

@@ -1,27 +1,31 @@
 import { defineRegistry, useBoundProp } from "@json-render/react";
 import { cn } from "cn";
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { type Climate, type Live, months } from "../calendar";
 import { input } from "../controls";
 import { catalog, type How } from "./catalog";
+import { Receipt } from "./receipt";
+import type { Board, End } from "../games/board.ts";
 import { isPadKey } from "../controls/family.ts";
 import { Keys, PadGlyph, Sf, Slot } from "./glyphs";
 import pads from "./pads.json";
 import { partsOf } from "./guide.ts";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
-import { clock } from "./fields.ts";
+import { clock, offered } from "./fields.ts";
+import { marks } from "./sight.ts";
 import { weatherLine } from "./weather.ts";
 import { world as record } from "../world";
 import { Kbd } from "./ui/kbd";
 import { Skeleton } from "./ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "./ui/select";
 import { Slider } from "./ui/slider";
 import { Switch } from "./ui/switch";
+import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Toggle } from "./ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
-import { bind, useFrame, useView } from "./view";
+import { bind, note, show, useFrame, useView } from "./view";
 
 const One = ({ kind, name }: How) => {
   if (kind === "key") return <Kbd>{name}</Kbd>;
@@ -29,7 +33,7 @@ const One = ({ kind, name }: How) => {
   return kind === "symbol" ? <Sf name={name} className="text-muted-foreground" /> : <span className="text-muted-foreground">{name}</span>;
 };
 const Row = ({ says, also, how }: { says: string; also: string | null; how: How[] }) => (
-  <li data-key={how[0]?.kind === "button" ? how[0].name : undefined} className="group/row -mx-2 flex min-h-7.5 rounded-lg px-2 transition-[background-color,color,scale,box-shadow] duration-150 ease-sheet data-lit:scale-104 data-lit:bg-ring data-lit:shadow-aim items-center justify-between gap-3 leading-tight data-lit:text-white in-data-[side]:min-h-7 in-data-[side]:justify-end in-data-[side]:gap-2 in-data-[side=right]:flex-row-reverse in-data-[side=top]:flex-row-reverse max-sm:in-data-[side]:flex-row-reverse">
+  <li data-key={how[0]?.kind === "button" ? how[0].name : undefined} className="group/row -mx-2 flex min-h-7.5 rounded-lg px-2 in-[section]:mx-0 in-[section]:min-h-10 in-[section]:px-3.5 in-[section]:text-[.9375rem] transition-[background-color,color,scale,box-shadow] duration-150 ease-sheet data-lit:scale-104 data-lit:bg-ring data-lit:shadow-aim items-center justify-between gap-3 leading-tight data-lit:text-white in-data-[side]:min-h-7 in-data-[side]:justify-end in-data-[side]:gap-2 in-data-[side=right]:flex-row-reverse in-data-[side=top]:flex-row-reverse max-sm:in-data-[side]:flex-row-reverse">
     <span>{says}{also && <small className="block text-xs text-muted-foreground group-data-lit/row:text-white">{also}</small>}</span>
     <span className="flex shrink-0 items-center gap-1">{how.map((h) => <One key={h.kind + h.name} {...h} />)}</span>
   </li>
@@ -57,7 +61,7 @@ const Pad = ({ children }: { children: ReactNode }) => {
   }, [pad]);
   useFrame(() => { for (const e of stage.current?.querySelectorAll<HTMLElement | SVGElement>("[data-key]") ?? []) { const k = e.dataset.key ?? ""; e.toggleAttribute("data-lit", isPadKey(k) && input.down.has(k)); } });
   return (
-    <div ref={stage} className="relative grid grid-cols-[1fr_300px_1fr] items-center gap-x-5.5 max-sm:grid-cols-2 max-sm:items-start max-sm:gap-x-3.5">
+    <div ref={stage} className="relative grid grid-cols-[1fr_18.75rem_1fr] items-center gap-x-5.5 max-sm:grid-cols-2 max-sm:items-start max-sm:gap-x-3.5">
       {children}
       <div ref={photo} className="relative col-start-2 row-start-2 max-sm:col-span-2 max-sm:col-start-1 max-sm:row-start-1 max-sm:mx-auto max-sm:mb-3.5 max-sm:w-55">
         <img src={`/pad/${family}.webp`} alt="" width={640} height={Math.round(640 * pad.high / pad.wide)} className="block h-auto w-full" />
@@ -73,26 +77,64 @@ const Pad = ({ children }: { children: ReactNode }) => {
 };
 const place = { top: "col-span-3 row-start-1 mb-5.5 justify-self-center max-sm:col-span-2 max-sm:row-start-2 max-sm:mb-2.5", left: "col-start-1 row-start-2 justify-items-end text-right max-sm:row-start-3 max-sm:justify-items-start max-sm:text-left", right: "col-start-3 row-start-2 max-sm:col-start-2 max-sm:row-start-3" };
 
+/** The quiet card at the end of a round: one title, a few numbers, one button. */
+const Ending = ({ title, facts, note }: End) => (
+  <Card role="dialog" aria-label={title} className="absolute top-1/2 left-1/2 w-76 max-w-[calc(100vw-1.75rem)] -translate-1/2 gap-4 p-6 shadow-raise ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:translate-y-[calc(-50%+6px)] starting:opacity-0">
+    <div className="grid gap-0.5 text-center"><h2 className="text-[1.375rem] font-semibold tabular-nums">{title}</h2>{note && <p className="text-[0.8125rem] text-muted-foreground">{note}</p>}</div>
+    <dl className="grid gap-1.5 text-[0.9375rem]">{facts.map((f) => <div key={f.says} className="flex justify-between"><dt className="text-muted-foreground">{f.says}</dt><dd className="font-semibold tabular-nums">{f.value}</dd></div>)}</dl>
+    <Button size="lg" onClick={() => input.run("again")} className="w-full gap-2 touch:h-11">Again<Keys action="again" /></Button>
+  </Card>
+);
+/** Arrested, or taken out: the word, one sentence, what it costs, and the answer it waits for. */
+const Verdict = ({ title, words, owes, asks }: { title: string } & Required<Pick<Board, "words" | "owes" | "asks">>) => (
+  <section role="dialog" aria-label={title} data-verdict className="pointer-events-none! fixed inset-0 grid place-content-center justify-items-center gap-6 px-6 pb-[4vh] text-center text-white">
+    <h2 className="text-6xl font-semibold tracking-tight transition-[opacity,scale] delay-300 duration-500 ease-sheet starting:scale-105 starting:opacity-0 max-sm:text-4xl">{title}</h2>
+    {words && <p key={words} role="status" className="max-w-136 text-xl leading-7 text-balance transition-opacity delay-300 duration-300 ease-out starting:opacity-0">{words}</p>}
+    {owes.length > 0 && <Receipt rows={owes} className="delay-500" />}
+    {owes.filter((r) => r.aside).map(({ says: remark }) => <p key={remark} className="-mt-2 max-w-88 text-[0.9375rem] text-balance text-white/80">{remark}</p>)}
+    {asks.length > 0 && <div className="mt-1 flex flex-wrap items-start justify-center gap-4">{asks.map(({ action, says, note: more }, k) => (
+      <div key={action} className="grid w-56 gap-2">
+        <Button size="lg" onClick={() => input.run(action)} className={cn("pointer-events-auto h-12 w-full gap-2.5 rounded-full text-base font-semibold", k ? "bg-white/18! text-white! hover:bg-white/28!" : "bg-white! text-[#1d1d1f]! hover:bg-white/90!")}>{says}<Keys action={action} className={k ? "bg-white/20! text-white!" : "bg-black/8! text-[#56565b]!"} /></Button>
+        {more && <small className="text-sm leading-5 text-balance text-white/80">{more}</small>}
+      </div>
+    ))}</div>}
+  </section>
+);
 const Round = () => {
   const now = useView("game"), busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
   if (!now) return null;
-  const { hearts: [left, of], counts, sight, hits, hurts, line, again } = now;
+  const { hearts, arrows = [], counts, sight, hits, hurts, line, again, dims, drained, title, words = "", asks = [], owes = [], mail, end, hit, keys = [] } = now;
   return (
     <>
+      {dims !== undefined && <i aria-hidden data-stays className={cn("pointer-events-none! fixed inset-0 bg-black transition-opacity duration-300 ease-out", dims ? "opacity-100" : "opacity-0")} />}
       {hurts > 0 && <i key={`hurt ${hurts}`} aria-hidden className="pointer-events-none! fixed inset-0 animate-hurt opacity-0 shadow-[inset_0_0_140px_36px_#d0021bdd]" />}
       {sight !== "off" && !busy && (
         <span aria-hidden className="pointer-events-none! fixed top-1/2 left-1/2 size-0">
-          <i className={cn("absolute -top-0.75 -left-0.75 size-1.5 rounded-full bg-white shadow-[0_0_0_1px_#0006] transition-[scale] duration-100", sight === "aim" && "scale-50")} />
-          {hits > 0 && <svg key={hits} viewBox="0 0 24 24" className="absolute -top-3 -left-3 size-6 animate-mark stroke-white stroke-2 opacity-0 drop-shadow-[0_0_1px_#0009]"><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" /></svg>}
+          {sight === "scope" && <svg viewBox="-100 -100 200 200" className="absolute -top-[42vh] -left-[42vh] size-[84vh] rounded-full stroke-black shadow-[0_0_0_200vmax_#000,inset_0_0_60px_#000]"><path d="M-100 0H-6M6 0H100M0 -100V-6M0 6V100" strokeWidth="0.5" /><path d="M-100 0H-45M45 0H100M0 45V100" strokeWidth="2" /></svg>}
+          <svg ref={marks} viewBox="-100 -100 200 200" className={cn("absolute -top-[100px] -left-[100px] size-[200px] fill-none stroke-white [stroke-linecap:round] drop-shadow-[0_0_1.5px_#000c] transition-[opacity,stroke] duration-150 data-[over=true]:stroke-[#ff5a4d]", sight === "scope" && "opacity-0")} style={{ "--gape": "7px" } as CSSProperties}>
+            {[0, 90, 180, 270].map((a) => <g key={a} transform={`rotate(${a})`} className={cn("transition-opacity duration-150", sight === "aim" && "opacity-0")}><path d="M0 0V-7" className="in-data-[cone=true]:hidden" strokeWidth="2" style={{ translate: "0 calc(-1 * var(--gape))" }} /><circle r="1" pathLength="360" strokeDasharray="44 316" transform="rotate(-22)" className="not-in-data-[cone=true]:hidden" strokeWidth="2" style={{ r: "var(--gape)" } as CSSProperties} /></g>)}
+            <path d="M0 0h.01" strokeWidth={sight === "aim" ? 2.5 : 3} />
+          </svg>
+          {hits > 0 && <svg key={hits} viewBox="0 0 24 24" className={cn("absolute top-0 left-0 -translate-1/2 animate-mark stroke-2 opacity-0 drop-shadow-[0_0_1px_#0009]", hit === "head" || hit === "down" ? "size-8.5" : "size-6", hit === "down" ? "stroke-[#ff453a]" : "stroke-white")}><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" /></svg>}
         </span>
       )}
-      <Card role="region" aria-label="Game" className="pointer-events-none absolute bottom-10 left-3.5 flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0 max-sm:bottom-24">
-        <span role="img" aria-label={`${left} of ${of} hearts`} className="flex gap-0.5">{Array.from({ length: of }, (_, k) => <Sf key={k} name={k < left ? "heart.fill" : "heart"} className={cn("size-4.5 transition-colors duration-200", k < left ? "text-[#e5484d]" : "text-muted-foreground")} />)}</span>
-        {counts.map((c) => <span key={c.says} role="img" aria-label={`${c.says}: ${c.value}`} className="flex items-center gap-1 text-[13px]"><span className="font-normal text-muted-foreground">{c.says}</span>{c.value}</span>)}
-      </Card>
+      {drained && <i aria-hidden data-stays className="pointer-events-none! fixed inset-0 bg-black/55 backdrop-grayscale transition-opacity duration-700 ease-out starting:opacity-0" />}
+      {mail && !busy && <Receipt mailed rows={mail} className="pointer-events-none! fixed top-20 left-3.5 origin-top-left" />}
+      {title && <Verdict title={title} words={words} owes={owes} asks={asks} />}
+      {!busy && arrows.map((turn, k) => (
+        <span key={k} aria-hidden className="pointer-events-none! fixed size-0" style={{ left: `calc(50% + ${(Math.sin(turn) * 44).toFixed(1)}%)`, top: `calc(50% - ${(Math.cos(turn) * 36).toFixed(1)}%)` }}>
+          <svg viewBox="0 0 24 24" className="absolute -top-4 -left-4 size-8 fill-[#d52b1e] stroke-white stroke-[1.5] drop-shadow-[0_1px_3px_#0008]" style={{ rotate: `${turn.toFixed(2)}rad` }}><path strokeLinejoin="round" d="M12 3L20 19L12 15L4 19Z" /></svg>
+        </span>
+      ))}
+      {(hearts || counts.length > 0 || keys.length > 0) && !end && !drained && <Card role="region" aria-label="Game" className="pointer-events-none absolute bottom-10 left-3.5 flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0 max-sm:bottom-24">
+        {hearts && <span role="img" aria-label={`${hearts[0]} of ${hearts[1]} hearts`} className="flex gap-0.5">{Array.from({ length: hearts[1] }, (_, k) => <Sf key={k} name={k < hearts[0] ? "heart.fill" : "heart"} className={cn("size-4.5 transition-colors duration-200", k < hearts[0] ? "text-[#e5484d]" : "text-muted-foreground")} />)}</span>}
+        {counts.map((c) => <span key={c.says} role="img" aria-label={`${c.says}: ${c.value}`} className="flex items-center gap-1 text-[0.8125rem]">{c.tone && <i aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: c.tone }} />}<span className="font-normal text-muted-foreground">{c.says}</span>{c.value}</span>)}
+        {keys.map((k) => <span key={k.action} className="flex items-center gap-1 text-[0.8125rem] font-normal text-muted-foreground"><Keys action={k.action} />{k.says}</span>)}
+      </Card>}
+      {end && <Ending {...end} />}
       {line && (
-        <Card role="status" className="absolute top-[22%] left-1/2 w-max max-w-[calc(100vw-28px)] -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[15px] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
-          <span className="pr-2">{partsOf(line).map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</span>{again && <Button variant="secondary" size="sm" onClick={() => input.run("again")} className="gap-1.5 text-[13px] touch:h-9">Again<Keys action="again" /></Button>}
+        <Card role="status" className="absolute bottom-24 left-1/2 w-max max-w-[calc(100vw-1.75rem)] max-[85rem]:bottom-36 max-[85rem]:[@media(min-height:44rem)]:bottom-56 -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[0.9375rem] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
+          <span className="pr-2">{partsOf(line).map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</span>{again && <Button variant="secondary" size="sm" onClick={() => input.run("again")} className="gap-1.5 text-[0.8125rem] touch:h-9">Again<Keys action="again" /></Button>}
         </Card>
       )}
     </>
@@ -101,7 +143,7 @@ const Round = () => {
 const Stats = ({ children }: { children: ReactNode }) => {
   const large = useView("stats") === "large", busy = [useView("finding"), useView("map") === "large"].some(Boolean);
   return (
-    <Card aria-label="Statistics" role="region" className={cn("pointer-events-none absolute top-3.5 left-3.5 z-10 flex-row gap-3 rounded-[10px] bg-[#14181acc] px-2.5 py-2 font-mono text-xs font-medium text-[#f3f5f4] tabular-nums ring-0 max-sm:top-16", large && "grid gap-0", busy && "max-sm:hidden")}>
+    <Card aria-label="Statistics" role="region" className={cn("pointer-events-none absolute top-3.5 left-3.5 z-10 flex-row gap-3 rounded-[10px] bg-[#14181acc] px-2.5 py-2 font-mono text-xs font-medium text-[#f3f5f4] tabular-nums ring-0 max-sm:top-19.5", large && "grid gap-0", busy && "max-sm:hidden")}>
       {children}
     </Card>
   );
@@ -111,27 +153,45 @@ const year = `linear-gradient(90deg, ${months.map((m, k) => `${tint(m)} ${k / (m
 const Weather = () => {
   const now = useSyncExternalStore(record.on, () => record.get().now), [line, say] = useState<string | null>(null);
   useEffect(() => { if (now) fetch("/weather").then((r) => r.json() as Promise<Live | null>).then((l) => say(weatherLine(l)), () => say("")); }, [now]);
-  return <div className="flex flex-1 items-center justify-end text-right text-xs text-muted-foreground group-aimed/field:text-white">{now && (line ?? <Skeleton className="h-3 w-24 motion-reduce:animate-none" />)}</div>;
+  return <div className="flex flex-1 items-center justify-end text-right text-xs text-muted-foreground">{now && (line ?? <Skeleton className="h-3 w-24 motion-reduce:animate-none" />)}</div>;
 };
-const Field = ({ says, path, disabled, bare, children }: { says: string; path: string; disabled: boolean | null; bare: boolean; children: ReactNode }) => {
-  const row = useView("row"), pad = useView("device") === "pad", here = pad && row === path;
-  return <div role="group" aria-label={says} data-row data-here={here || undefined} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5">{!bare && <span className={cn("w-13 shrink-0 transition-opacity", disabled && "opacity-50")}>{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
+/** The row he is on, by controller, arrows or Tab. Its light shows only while he does not use the mouse. */
+const useHere = (path: string) => ({ "data-row": true, "data-here": useView("row") === path || undefined, onFocus: () => show("row", path) });
+const Field = ({ says, path, bare, children }: { says: string; path: string; bare: boolean; children: ReactNode }) => (
+  <div role="group" aria-label={says} {...useHere(path)} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5 group-data-wide/rows:mx-0 group-data-wide/rows:min-h-12 group-data-wide/rows:px-3">{!bare && <span className="min-w-13 shrink-0 whitespace-nowrap">{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>
+);
+export const copy = (text: string, says = `Copied ${text}`) => { navigator.clipboard.writeText(text).then(() => note({ symbol: "checkmark", says }), (e) => { console.warn("not copied", String(e)); note({ symbol: "xmark", says: "The browser did not let the page copy" }); }); };
+const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; symbol: string; on: boolean; set: (on: boolean) => void }) => (
+  <div {...useHere(path)} data-plain className="group/field aim -m-1 flex min-w-0 flex-1 rounded-xl p-1">
+    <Toggle pressed={on} onPressedChange={set} className="h-7.5 min-w-0 flex-1 gap-1 rounded-lg border border-input bg-transparent! px-1! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:border-transparent aria-pressed:bg-primary! aria-pressed:text-primary-foreground touch:h-10 group-data-wide/rows:h-9 group-data-wide/rows:gap-1.5 group-data-wide/rows:text-sm"><Sf name={symbol} className="size-3.5" />{says}</Toggle>
+  </div>
+);
+const scenes = import.meta.glob<string>("./scenes/*.webp", { query: "?url", import: "default", eager: true });
+/** The picture of a world, or nothing when the row is no world. */
+export const sceneOf = (name: string): string | undefined => scenes[`./scenes/${name}.webp`];
+const Scene = ({ says, path, picture, on, set }: { says: string; path: string; picture: string; on: boolean; set: () => void }) => (
+  <div {...useHere(path)} className="group/field aim flex min-w-0 flex-1 rounded-lg">
+    <button type="button" aria-pressed={on} onClick={set} className="group/scene relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg bg-muted text-left outline-none transition-[scale] duration-120 ease-sheet active:scale-98 motion-reduce:transition-none">
+      <img src={sceneOf(picture)} alt="" width={480} height={270} draggable={false} className="aspect-video w-full object-cover" />
+      <span className="flex h-10 items-center justify-between px-3 text-[.9375rem] font-semibold text-muted-foreground group-aria-pressed/scene:text-foreground">{says}{on && <Sf name="checkmark" className="size-4 text-tint" />}</span>
+    </button>
+  </div>
+);
+const percent = new Intl.NumberFormat("en", { style: "percent" });
+/** It takes hold when it is let go: the slider itself grows with the page, and would run away under the pointer. */
+const Share = ({ says, low, high, step, value, path }: { says: string; low: number; high: number; step: number; value: number | undefined; path: string | undefined }) => {
+  const [set, change] = useBoundProp<number>(value, path), [drawn, draw] = useState(set ?? low), one = (v: number | readonly number[]) => (typeof v === "number" ? v : v[0]);
+  useEffect(() => { draw(set ?? low); }, [set, low]);
+  return <><Slider aria-label={says} min={low} max={high} step={step} value={[drawn]} onValueChange={(v) => draw(one(v))} onValueCommitted={(v) => change(one(v))} className="flex-1 group-data-wide/rows:max-w-80" /><output className="w-17 shrink-0 text-right tabular-nums">{percent.format(drawn)}</output></>;
 };
-const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; symbol: string; on: boolean; set: (on: boolean) => void }) => {
-  const row = useView("row"), here = useView("device") === "pad" && row === path;
-  return (
-    <div data-row data-here={here || undefined} className="group/field aim flex min-w-0 flex-1 rounded-lg">
-      <Toggle pressed={on} onPressedChange={set} className="h-7.5 min-w-0 flex-1 gap-1 rounded-lg border border-input bg-transparent! px-1! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:border-transparent aria-pressed:bg-pressed! aria-pressed:text-foreground group-aimed/field:border-white/70 group-aimed/field:text-white group-aimed/field:aria-pressed:bg-white! group-aimed/field:aria-pressed:text-[#1d1d1f] group-aimed/field:focus-visible:shadow-none! touch:h-10"><Sf name={symbol} className="size-3.5" />{says}</Toggle>
-    </div>
-  );
-};
-const Menu = ({ label, items, value, waits, set }: { label: string; items: { label: string; value: string }[]; value: string; waits: Record<string, string>; set: (v: string) => void }) => {
+const Menu = ({ label, items, value, waits, apart, set }: { label: string; items: { label: string; value: string }[]; value: string; waits: Record<string, string>; apart: string[]; set: (v: string) => void }) => {
+  const [usual, rest] = offered(items, apart, waits, value), item = (o: { label: string; value: string }) => <SelectItem key={o.value} value={o.value} disabled={o.value in waits} note={waits[o.value]}>{o.label}</SelectItem>;
   const layer = (on: boolean) => input.layer("menu", on);
   useEffect(() => () => layer(false), []);
   return (
     <Select items={items} value={value} onValueChange={(v) => { if (v) set(v); }} onOpenChange={(open) => { if (open) layer(true); }} onOpenChangeComplete={(open) => { if (!open) layer(false); }}>
-      <SelectTrigger aria-label={label} className="group-aimed/field:bg-white group-aimed/field:text-[#1d1d1f] group-aimed/field:focus-visible:shadow-aim-inside"><SelectValue /></SelectTrigger>
-      <SelectContent>{items.map((o) => <SelectItem key={o.value} value={o.value} disabled={o.value in waits} note={waits[o.value]}>{o.label}</SelectItem>)}</SelectContent>
+      <SelectTrigger aria-label={label}><SelectValue /></SelectTrigger>
+      <SelectContent>{usual.map(item)}{rest.length > 0 && <SelectSeparator />}{rest.map(item)}</SelectContent>
     </Select>
   );
 };
@@ -141,51 +201,57 @@ export const { registry } = defineRegistry(catalog, {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
       return (
         <Tabs value={value} onValueChange={(v) => set(String(v))} className="gap-3.5">
-          <TabsList className="mx-auto touch:h-10!">{props.tabs.map((t) => <TabsTrigger key={t.value} value={t.value} className="px-3.5 text-xs font-semibold">{t.label}</TabsTrigger>)}</TabsList>
+          <TabsList className="mx-auto h-8! flex-row! touch:h-10!">{props.tabs.map((t) => <TabsTrigger key={t.value} value={t.value} className="justify-center! px-3.5 text-xs font-semibold">{t.label}</TabsTrigger>)}</TabsList>
           <TabsContent value={value}>{children}</TabsContent>
         </Tabs>
       );
     },
-    Grid: ({ props, children }) => <div className={cn("grid gap-x-9", props.columns === 2 && "sm:grid-cols-2")}>{children}</div>,
+    Grid: ({ props, children }) => <div className={cn("grid gap-x-9", props.columns === 2 && "sm:grid-cols-2", props.columns === 3 && "gap-x-6! md:grid-cols-2 lg:grid-cols-3")}>{children}</div>,
     Stack: ({ children }) => <ul>{children}</ul>,
     Row: ({ props }) => <Row {...props} />,
     Pad: ({ children }) => <Pad>{children}</Pad>,
     PadSide: ({ props, children }) => <div data-side={props.side} className={cn("grid content-center gap-3.5 max-sm:content-start max-sm:gap-1", place[props.side])}>{children}</div>,
     PadCard: ({ props, children }) => <ul data-dot={props.dot.join()}>{children}</ul>,
     Weather: () => <Weather />,
-    Group: ({ children }) => <div className="border-border py-1.5 not-first:border-t">{children}</div>,
-    Pills: ({ props, children }) => <div role="group" aria-label={props.says} className="flex min-h-9 items-center gap-1.5 touch:min-h-12">{children}</div>,
+    Group: ({ props, children }) => props.says === null ? <div className="border-border py-1.5 not-first:border-t group-data-wide/rows:border-0 group-data-wide/rows:py-0">{children}</div> : <section aria-label={props.says} className="mt-6 first:mt-0"><h3 className="mb-2 px-3 text-sm font-semibold text-muted-foreground">{props.says}</h3><div className="divide-y divide-border rounded-xl bg-muted">{children}</div></section>,
+    Scenes: ({ props, children }) => <div role="group" aria-label={props.says} className="chooses flex gap-3 group-data-wide/rows:gap-5"><Glide on="[aria-pressed=true]" className="frame" />{children}</div>,
+    Scene: ({ props, bindings }) => {
+      const [value, set] = useBoundProp<string>(props.of ?? undefined, bindings?.of);
+      return <Scene says={props.says} path={props.path} picture={props.picture} on={value === props.is} set={() => set(props.is)} />;
+    },
+    Pills: ({ props, children }) => <div role="group" aria-label={props.says} className="flex min-h-9 items-center gap-1.5 touch:min-h-12 group-data-wide/rows:gap-2.5 group-data-wide/rows:p-2.5">{children}</div>,
     Pill: ({ props, bindings }) => {
       const [value, set] = useBoundProp<boolean>(props.checked ?? undefined, bindings?.checked);
       return <Pill says={props.says} path={props.path} symbol={props.symbol} on={value ?? false} set={set} />;
     },
     Menu: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
-      return <Menu label={props.label} items={props.items} value={value ?? ""} waits={props.waits ?? {}} set={set} />;
+      return <Menu label={props.label} items={props.items} value={value ?? ""} waits={props.waits ?? {}} apart={props.apart} set={set} />;
     },
     Field: ({ props, children }) => <Field {...props}>{children}</Field>,
     ToggleGroup: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
       return (
-        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className={"flex w-full rounded-lg bg-muted p-0.5 group-aimed/field:bg-black/20"}>
-          {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:bg-raised! aria-pressed:text-foreground aria-pressed:shadow-lift group-aimed/field:aria-pressed:bg-white! group-aimed/field:aria-pressed:text-[#1d1d1f] not-aria-pressed:group-aimed/field:text-white group-aimed/field:focus-visible:shadow-aim-inside! touch:h-9">{o.label}</ToggleGroupItem>)}
+        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className="chooses flex w-full rounded-lg bg-muted p-0.5 group-data-wide/rows:w-84">
+          <Glide on="[aria-pressed=true]" className="thumb" />
+          {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground relative z-1 hover:text-foreground active:scale-96 aria-pressed:text-foreground touch:h-9">{o.label}</ToggleGroupItem>)}
         </ToggleGroup>
       );
     },
     Slider: ({ props, bindings }) => {
+      if (props.percent) return <Share says={props.label ?? ""} low={props.min ?? 0} high={props.max ?? 1} step={props.step ?? 0.1} value={props.value ?? undefined} path={bindings?.value} />;
       const [value, set] = useBoundProp<number>(props.value ?? undefined, bindings?.value), now = value ?? props.min ?? 0;
       const [rise, fall] = props.day ?? [0, 0], span = (h: number) => `${h / (props.max ?? 100) * 100}%`, up = now >= rise && now <= fall;
-      return <><Slider aria-label={props.label ?? undefined} min={props.min ?? 0} max={props.max ?? 100} step={props.step ?? 1} value={[now]} onValueChange={(v) => set(Array.isArray(v) ? v[0] : v)} className="flex-1" disabled={props.disabled ?? false} {...(props.months ? { track: year, thumb: <Sf name={SIGN[months[now - 1].season][0]} className={cn("size-4", SIGN[months[now - 1].season][1])} /> } : {})} {...(props.day ? { track: `linear-gradient(90deg, #59627a ${span(rise)}, #ffc94d ${span(rise)} ${span(fall)}, #59627a ${span(fall)})`, thumb: <Sf name={up ? "sun.max.fill" : "moon.fill"} className={cn("size-4", up ? "text-(--sunny)" : "text-(--moon)")} /> } : {})} /><output className={cn("w-17 shrink-0 text-right tabular-nums transition-opacity", props.disabled && "opacity-50")}>{props.months ? months[now - 1].name : props.day ? clock(now) : now}</output></>;
+      return <><Slider aria-label={props.label ?? undefined} min={props.min ?? 0} max={props.max ?? 100} step={props.step ?? 1} value={[now]} onValueChange={(v) => set(Array.isArray(v) ? v[0] : v)} className="flex-1 group-data-wide/rows:max-w-80" disabled={props.disabled ?? false} {...(props.months ? { track: year, thumb: <Sf name={SIGN[months[now - 1].season][0]} className={cn("size-4", SIGN[months[now - 1].season][1])} /> } : {})} {...(props.day ? { track: `linear-gradient(90deg, #59627a ${span(rise)}, #ffc94d ${span(rise)} ${span(fall)}, #59627a ${span(fall)})`, thumb: <Sf name={up ? "sun.max.fill" : "moon.fill"} className={cn("size-4", up ? "text-(--sunny)" : "text-(--moon)")} /> } : {})} /><output className={cn("w-17 shrink-0 text-right tabular-nums transition-opacity", props.disabled && "opacity-50")}>{props.months ? months[now - 1].name : props.day ? clock(now) : now}</output></>;
     },
     Switch: ({ props, bindings }) => {
       const [value, set] = useBoundProp<boolean>(props.checked ?? undefined, bindings?.checked);
-      return <Switch aria-label={props.label} checked={value ?? false} onCheckedChange={set} className="data-checked:bg-[#34c759] group-aimed/field:border-white/80 group-aimed/field:data-unchecked:bg-black/20 group-aimed/field:focus-visible:shadow-aim-inside" />;
+      return <Switch aria-label={props.label} checked={value ?? false} onCheckedChange={set} className="data-checked:bg-[#34c759]" />;
     },
-    Lines: ({ children }) => <>{children}</>,
-    Line: ({ props }) => <p className="text-[15px] leading-7 font-semibold transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0">{props.parts.map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</p>,
     Game: () => <Round />,
     Stats: ({ children }) => <Stats>{children}</Stats>,
     Frames: () => <canvas ref={bind("frames")} width={360} height={72} className="mb-1.5 h-9 w-59" />,
-    Reading: ({ props }) => <div className="flex justify-between gap-1.5"><span className="text-[#aab4b0]">{props.says}</span><b className="font-medium" ref={bind(props.name)} /></div>,
+    Copies: ({ props }) => <div className="pointer-events-auto flex justify-between gap-1.5">{props.all.map(({ says, name }) => <button key={name} type="button" aria-label={says} title={says} ref={bind(name)} onClick={(e) => copy(e.currentTarget.textContent)} className="cursor-pointer rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-white" />)}</div>,
+    Reading: ({ props }) => <div className="flex justify-between gap-1.5"><span className="text-[#aab4b0]">{props.says}</span><b className="text-right font-medium whitespace-pre-line" ref={bind(props.name)} /></div>,
   },
 });

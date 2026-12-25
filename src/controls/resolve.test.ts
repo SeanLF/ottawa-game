@@ -25,19 +25,20 @@ test("B brings the map back only with the map layer on", () => {
   assert.deepEqual(on(resolve(sets, "base"), "KeyB"), []);
   assert.deepEqual(on(resolve(sets, "base", ["map"]), "KeyB"), ["home"]);
 });
-test("the sheet leaves only its own actions, also over the map", () => {
-  assert.deepEqual(resolve(sets, "base", ["map", "sheet"]).map((c) => c.action), ["help", "close", "world", "guide", "tell"]);
+test("nothing in the street answers while the menu is open, also over the map", () => {
+  const menu = resolve(sets, "base", ["map", "sheet"]).filter((c) => !c.hidden && c.action !== "first").map((c) => c.action);
+  assert.deepEqual(menu, ["world", "feats", "menu", "help", "close", "adjust", "leaf", "pick", "nexttab", "lasttab", "guide", "tell", "link"]);
 });
 test("riding never opens a note, and what is typed goes out only with the menu button", () => {
   const keys = (layers: string[], action: string) => resolve(sets, "base", layers).find((c) => c.action === action)?.gamepad;
-  assert.deepEqual([keys([], "tell"), keys(["sheet"], "tell")], [[], ["Gamepad_RightShoulder"]]);
+  assert.deepEqual([keys([], "tell"), keys(["sheet"], "tell")], [[], ["Gamepad_FaceButton_Left"]]);
   assert.deepEqual([keys(["tell"], "enter"), keys(["find"], "enter")], [["Gamepad_Special_Right"], ["Gamepad_Special_Right"]]);
 });
 test("the player's own key wins over a layer and over the base", () => {
-  const own = { swap: { keyboard: ["KeyB"] } }, map = resolve(sets, "base", ["map"], own);
-  assert.deepEqual(on(map, "KeyB"), ["swap"]);
-  assert.deepEqual(on(map, "KeyT"), []);
-  assert.deepEqual(on(resolve(sets, "base", [], { swap: { keyboard: ["KeyM"] } }), "KeyM"), ["swap"]);
+  const own = { view: { keyboard: ["KeyB"] } }, map = resolve(sets, "base", ["map"], own);
+  assert.deepEqual(on(map, "KeyB"), ["view"]);
+  assert.deepEqual(on(map, "KeyV"), []);
+  assert.deepEqual(on(resolve(sets, "base", [], { view: { keyboard: ["KeyM"] } }), "KeyM"), ["view"]);
 });
 test("a pad button that steers in a layer is taken from the base", () => {
   const world = resolve(sets, "base", ["world"]), up = world.filter((c) => c.gamepad.some((k) => k.startsWith("Gamepad_DPad_Up")));
@@ -45,16 +46,21 @@ test("a pad button that steers in a layer is taken from the base", () => {
   assert.deepEqual(on(world, "Gamepad_Left2D"), ["walk"]);
 });
 test("two own keys that collide are an error", () => {
-  assert.throws(() => resolve(sets, "base", [], { swap: { keyboard: ["KeyP"] }, map: { keyboard: ["KeyP"] } }), /swap and map on KeyP/);
+  assert.throws(() => resolve(sets, "base", [], { view: { keyboard: ["KeyP"] }, map: { keyboard: ["KeyP"] } }), /map and view on KeyP/);
 });
 test("in the zombie game the triggers aim and fire and no longer lift you", () => {
   const game = resolve(sets, "base", ["zombies"]);
   assert.deepEqual([on(game, "Gamepad_LeftTriggerAxis"), on(game, "Gamepad_RightTriggerAxis"), on(game, "KeyQ"), on(game, "KeyR")], [["aim"], ["fire"], ["reload"], ["board"]]);
   assert.deepEqual(on(resolve(sets, "base", ["zombies", "map"]), "Gamepad_RightTriggerAxis:+y"), ["zoom"]);
 });
+test("Square is one held button in the city, so a tap and a long press can differ, and a game loads at the press", () => {
+  const square = (layers: string[]) => resolve(sets, "base", layers).filter((c) => c.gamepad.includes("Gamepad_FaceButton_Left")).map((c) => `${c.action} ${c.is}`);
+  assert.deepEqual([square([]), square(["armed"]), square(["zombies"]).sort()], [["arms hold"], ["arms hold"], ["arms hold", "reload press"]]);
+  assert.deepEqual([on(resolve(sets, "base", ["armed"]), "Gamepad_RightTriggerAxis"), on(resolve(sets, "base"), "KeyQ"), on(resolve(sets, "base", ["armed"]), "KeyQ")], [["fire"], ["draw"], ["draw"]]);
+});
 test("a room extends the base and keeps the map layer on top", () => {
-  const more = controlSets.parse({ ...raw, arena: { extends: "base", controls: [press("fire", "KeyT")] } });
-  assert.deepEqual(on(resolve(more, "arena"), "KeyT"), ["fire"]);
+  const more = controlSets.parse({ ...raw, arena: { extends: "base", controls: [press("fire", "KeyV")] } });
+  assert.deepEqual(on(resolve(more, "arena"), "KeyV"), ["fire"]);
   assert.deepEqual(on(resolve(more, "arena"), "KeyM"), ["map"]);
   assert.deepEqual(on(resolve(more, "arena", ["map"]), "KeyB"), ["home"]);
 });
@@ -64,4 +70,10 @@ test("a set that extends itself or nothing known is an error", () => {
 });
 test("a set with an unknown pad button does not load", () => {
   assert.equal(controlSets.safeParse({ base: { controls: [{ ...press("fire", "KeyF"), gamepad: ["Gamepad_Nope"] }] } }).success, false);
+});
+test("every control the list shows stands under a heading", () => { for (const c of sets.base.controls) assert.equal(Boolean(c.part), !c.hidden, c.action); });
+test("in a building with floors the direction buttons change the floor on the map, elsewhere they zoom", () => {
+  const inside = resolve(sets, "base", ["map", "levels"]);
+  assert.deepEqual([on(inside, "Gamepad_DPad_Up"), on(inside, "Gamepad_DPad_Down"), on(inside, "Gamepad_RightTriggerAxis:+y")], [["upper"], ["lower"], ["zoom"]]);
+  assert.deepEqual(on(resolve(sets, "base", ["map"]), "Gamepad_DPad_Down"), ["wider"]);
 });

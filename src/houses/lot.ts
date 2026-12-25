@@ -1,9 +1,11 @@
 import { fitted, PLANS, stretches } from "../design/shops.ts";
 import type { Ring, Spot } from "./outline.ts";
+import type { Stack } from "../old/stock.ts";
+import { codeOf, tradeOf } from "../old/trades.ts";
 import type { Row } from "./shape.ts";
 
 /** What the city data says about a house: its kind as /kinds numbers it, its height, the ground it covers and its middle. */
-export interface Lot { own: number; kind: number; top: number; area: number; at: Spot }
+export interface Lot { own: number; kind: number; top: number; area: number; at: Spot; /** How it looks, where that is known already: the houses of the 1890s come with their row and their chimneys. */ row?: Row; stacks?: readonly Stack[] }
 /** A lot with all that is needed to build it. For each side: whether a neighbour stands against it, and how many metres in front of it the street begins. */
 export interface Site extends Lot { rings: Ring[]; shut: boolean[][]; street: (number | null)[]; seed: number }
 
@@ -23,8 +25,9 @@ export const lotsOf = (own: readonly number[], walls: Float32Array, kinds: Recor
 export type Shop = Parameters<typeof stretches>[1][number];
 /** A stretch of a wall with one shop, or one office, behind it. `code` is the room as rooms.glsl.js numbers it. */
 export interface Room { from: number; to: number; code: number; signed: boolean }
-/** The rooms behind each side of each house of a block. */
-export const roomsOf = (sites: readonly Pick<Site, "rings" | "seed">[], shops: readonly Shop[]): Room[][][] => {
+/** The rooms behind each side of each house of a block. `aged`: as they were in the 1890s, by the boards of that time. */
+export const roomsOf = (sites: readonly Pick<Site, "rings" | "seed">[], shops: readonly Shop[], aged = false): Room[][][] => {
+  if (aged) return sites.map(({ rings: [ring], seed }) => (ring?.sides ?? []).map(({ a, b }) => stretches([...a, ...b], shops, seed, tradeOf).map((r): Room => ({ from: r.from, to: r.to, code: codeOf(r.room, Math.abs(seed * 13 + a[0] * 7.3 + a[1] * 3.1 + r.from)), signed: r.room > 0 }))));
   const walls = sites.flatMap(({ rings: [ring], seed }) => (ring?.sides ?? []).map(({ a, b }) => ({ line: [...a, ...b], seed }))), all = fitted(walls, shops), out = walls.map((w, k) => { const told = stretches(w.line, shops, w.seed); return all[k].map((r, n) => ({ from: r.from, to: r.to, code: r.room * PLANS + r.plan, signed: told[n].room > 0 })); });
   let k = 0;
   return sites.map(({ rings: [ring] }) => (ring?.sides ?? []).map(() => out[k++]));

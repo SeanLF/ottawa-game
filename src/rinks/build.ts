@@ -14,7 +14,7 @@ export interface Seat { x: number; y: number; z: number; face: number }
 export interface Built { group: THREE.Group; level: number; seats: Seat[]; posts: Post[] }
 type Height = (x: number, y: number) => number | null;
 const facing = (loop: Loop, s: number, level: number): Place => { const [x, y] = pointOn(loop, s), [nx, ny] = outward(loop, s); return (along, over, high) => [x - ny * along + nx * over, y + nx * along + ny * over, level + high]; };
-const post = (h: Heap, [x, y, z]: Spot, thick: number, tall: number, kind: number, show: number) => {
+export const post = (h: Heap, [x, y, z]: Spot, thick: number, tall: number, kind: number, show: number) => {
   const t = thick / 2, c = [[-t, -t], [t, -t], [t, t], [-t, t]], up = z + tall;
   c.forEach(([ax, ay], k) => { const [bx, by] = c[(k + 1) % 4]; face(h, [[x + ax, y + ay, z], [x + bx, y + by, z], [x + bx, y + by, up], [x + ax, y + ay, up]], [[0, k * thick], [0, (k + 1) * thick], [tall, (k + 1) * thick], [tall, k * thick]], kind, -9, show); });
   for (const [at, turn] of [[up, 1], [z, -1]]) face(h, (turn > 0 ? c : [...c].reverse()).map(([a, b]): Spot => [x + a, y + b, at]), c.map(([a, b]): [number, number] => [a, b]), kind, -9, show);
@@ -80,7 +80,7 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
     const s = gate + off * (hut ? size[0] / 2 + 2.4 : rules.gap / 2 + 2.4), put = facing(loop, s, 0), [x, y] = put(0, 1.1, 0), z = ground(x, y), seated: Place = (a, o, high) => { const p = put(a, o + 1.1, 0); return [p[0], p[1], z + high]; };
     if (k && rink.kind === "puddle" || level - z > rules.bank) continue;
     bench(h, seated, show);
-    for (const a of [-0.9, 0, 0.9]) { const [bx, by] = seated(a, 0, 0); posts.push({ x: bx, y: by, r: 0.3 }); }
+    for (const a of [-0.9, 0, 0.9]) { const [bx, by] = seated(a, 0, 0); posts.push({ x: bx, y: by, r: 0.3, low: true }); }
     for (const a of [-0.6, 0.55]) { const p = seated(a, 0, 0); seats.push({ x: p[0], y: p[1], z: p[2], face: Math.atan2(...((q: number[]) => [-q[1], -q[0]] as const)(outward(loop, s))) }); }
   }
   if (row.edge === "seat") for (let k = 0; k < 9; k += 1) { const s = gate + rules.gap + 2 + hash(k, 3) * (loop.long - rules.gap * 2 - 4), put = facing(loop, s, level), [nx, ny] = outward(loop, s), inward = hash(k, 8) < 0.7 ? -1 : 1, p = put(0, thick / 2 + inward * 0.12, 0); seats.push({ x: p[0], y: p[1], z: p[2], face: Math.atan2(ny * inward, nx * inward) }); }

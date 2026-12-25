@@ -1,13 +1,14 @@
 import { bare } from "./bare.ts";
 import { bay } from "./bay.ts";
 import { escape, HANG } from "./escape.ts";
-import { crown, type Hole, hood, outline, pierced, reveal, window } from "./opening.ts";
+import { crown, type Hole, hood, outline, pierced, reveal, topAt, window } from "./opening.ts";
 import type { Room } from "./lot.ts";
 import type { Face, Storey, Unit } from "./shape.ts";
+import { pillar, shopfront } from "../old/shopfront.ts";
 import { box, dim, dyed, flat, type Frame, named, pane, rect, type Sink, type Tone } from "./sink.ts";
 
 /** Where a face stands in its front: along the wall, the ground at its foot, the top of the wall, and whether it ends at a corner of the house. */
-export interface Stand { u0: number; u1: number; ground: number; top: number; seed: number; room: number; corners: readonly [boolean, boolean]; fine: boolean; /** What is behind the shop windows, by metres along the wall. */ rooms: readonly Room[] }
+export interface Stand { u0: number; u1: number; ground: number; top: number; seed: number; room: number; corners: readonly [boolean, boolean]; fine: boolean; /** What is behind the shop windows, by metres along the wall. */ rooms: readonly Room[]; /** Does it stand in the 1890s? */ aged?: boolean }
 /** From the street nobody sees how deep a window sits above this height. */
 const HIGH = 32;
 const DEEP = 0.22, SHOP = 3.05, DARK = 0.7;
@@ -89,6 +90,8 @@ const leaf = (s: Sink, f: Frame, u0: number, u1: number, g: number, high: number
 const LOW = 13;
 const shop = (s: Sink, f: Frame, unit: Unit, u0: number, u1: number, at: Stand, tall: number, wall: Tone, own: Tone, across: Tone | null) => {
   const g = at.ground, high = g + Math.min(SHOP, tall - 0.6), z = -DEEP + 0.05, wide = u1 - u0;
+  if (at.aged) shopfront(s, f, own, { u0, u1, foot: g, high, room: at.room, seed: at.seed, fine: at.fine, door: unit.door === "wood" ? "middle" : unit.door });
+  else {
   const from = { none: null, left: u0 + 0.06, middle: (u0 + u1 - DOOR) / 2, wood: (u0 + u1 - DOOR) / 2, right: u1 - DOOR - 0.06 }[unit.door], hole: Hole = { u0, u1, v0: g - 0.02, v1: high, shape: "flat" };
   if (at.fine) reveal(s, f, hole, DEEP, own);
   const run = (a: number, b: number) => {
@@ -101,6 +104,7 @@ const shop = (s: Sink, f: Frame, unit: Unit, u0: number, u1: number, at: Stand, 
   if (from === null) run(u0, u1); else { run(u0, from); door(s, f, from, from + DOOR, g, high, at, own); run(from + DOOR, u1); }
   rect(s, f, u0, u1, high - 0.62, high - 0.55, z + 0.01, own);
   rect(s, f, u0, u1, high - 0.08, high, z + 0.01, own);
+  }
   rect(s, f, u0, u1, high, g + tall, 0, wall);
   const sign = unit.sign ? dyed(unit.sign, "boards") : null, over = Math.min(tall - 0.05, SHOP + 0.86);
   if (sign) { box(s, f, u0 - 0.1, u1 + 0.1, high + 0.02, g + over, 0, 0.08, sign); box(s, f, u0 - 0.16, u1 + 0.16, g + over - 0.1, g + over, 0, 0.2, sign); }
@@ -116,14 +120,14 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
   const { tall, units } = face.ground, g = at.ground, all = along(units, at.u1 - at.u0, face.each);
   if (tall <= 0) return;
   rect(s, f, at.u0, at.u1, g - 2.5, g, 0, dim(wall, DARK));
-  const empty = (u0: number, u1: number, seed: number): void => { if (at.fine) bare(s, f, { u0, u1, low: g, high: face.floors.length ? g + tall : at.top - (face.cornice?.tall ?? 0), made: face.wall.made, seed }, wall); };
+  const empty = (u0: number, u1: number, seed: number): void => { if (at.fine) bare(s, f, { u0, u1, low: g, high: face.floors.length ? g + tall : at.top - (face.cornice?.tall ?? 0), made: face.wall.made, seed, aged: face.aged }, wall); };
   if (!all.length) { rect(s, f, at.u0, at.u1, g, g + tall, 0, wall); empty(at.u0, at.u1, at.seed); return; }
   if (face.ground.sign) { const board = dyed(face.ground.sign, "boards"), top = g + Math.min(tall - 0.05, SHOP + 0.86); box(s, f, at.u0, at.u1, g + Math.min(SHOP, tall - 0.6) + 0.02, top, 0, 0.1, board); box(s, f, at.u0, at.u1, top - 0.1, top, 0, 0.24, board); }
   let u = at.u0;
   all.forEach(({ unit, wide: room }, k) => {
-    const a = u, b = (u += room), own = unit.tone ? dyed(unit.tone, "boards") : frame, side = Math.min(0.32, (b - a) * 0.12), stand = { ...at, room: at.rooms.find((r) => (a + b) / 2 >= r.from && (a + b) / 2 <= r.to)?.code ?? at.room + ((k * 5) % 4), seed: at.seed + k * 3.7 };
+    const a = u, b = (u += room), own = unit.tone ? dyed(unit.tone, "boards") : frame, side = Math.min(0.32, (b - a) * 0.12), stand = { ...at, room: at.rooms.find((r) => (a + b) / 2 >= r.from && (a + b) / 2 <= r.to)?.code ?? at.room + ((k * 5) % 4), seed: at.seed + k * 3.7, aged: face.aged };
     if (unit.kind === "wall") { rect(s, f, a, b, g, g + tall, 0, wall); empty(a, b, stand.seed); return; }
-    if (unit.kind === "shop") { rect(s, f, a, a + side, g, g + tall, 0, wall); rect(s, f, b - side, b, g, g + tall, 0, wall); shop(s, f, unit, a + side, b - side, stand, tall, wall, own, face.ground.sign ? dyed(face.ground.sign, "boards") : null); return; }
+    if (unit.kind === "shop") { rect(s, f, a, a + side, g, g + tall, 0, wall); rect(s, f, b - side, b, g, g + tall, 0, wall); if (face.aged && at.fine) for (const [p, q] of [[a + 0.02, a + side], [b - side, b - 0.02]]) pillar(s, f, p, q, g, g + Math.min(SHOP, tall - 0.6), own); shop(s, f, unit, a + side, b - side, stand, tall, wall, own, face.ground.sign ? dyed(face.ground.sign, "boards") : null); return; }
     if (unit.kind === "window") {
       const w = Math.min(1.3, (b - a) * 0.6), h: Hole = { u0: (a + b - w) / 2, u1: (a + b + w) / 2, v0: g + tall * 0.24, v1: g + tall * 0.78, shape: "flat" };
       pierced(s, f, [a, b, g, g + tall], [h], wall);
@@ -137,11 +141,12 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
     pierced(s, f, [a, b, g, g + tall], [h], wall);
     reveal(s, f, h, DEEP, wall);
     if (unit.kind === "gate") { rect(s, f, h.u0, h.u1, h.v0, h.v1, -DEEP, own); return; }
-    if (unit.kind === "door") { (stand.top < LOW && !at.rooms.some((r) => r.signed && (a + b) / 2 >= r.from && (a + b) / 2 <= r.to) ? leaf : door)(s, f, h.u0, h.u1, g, h.v1, stand, own); rect(s, f, h.u0, h.u1, h.v1 - 0.08, h.v1, -DEEP + 0.06, own); box(s, f, h.u0 - 0.16, h.u1 + 0.16, h.v1, h.v1 + 0.22, 0, 0.12, trim); }
+    if (unit.kind === "door") { (face.aged || stand.top < LOW && !at.rooms.some((r) => r.signed && (a + b) / 2 >= r.from && (a + b) / 2 <= r.to) ? leaf : door)(s, f, h.u0, h.u1, g, h.v1, stand, own); rect(s, f, h.u0, h.u1, h.v1 - 0.08, h.v1, -DEEP + 0.06, own); box(s, f, h.u0 - 0.16, h.u1 + 0.16, h.v1, h.v1 + 0.22, 0, 0.12, trim); }
     else {
       const line = outline(h), inner = outline(h, 0.09), z = -DEEP + 0.05, spring = h.v1 - (h.u1 - h.u0) / 2;
       line.forEach((p, i) => { const q = (i + 1) % line.length; flat(s, f, [[p[0], p[1], z], [line[q][0], line[q][1], z], [inner[q][0], inner[q][1], z], [inner[i][0], inner[i][1], z]], own); });
       pane(s, f, line, -DEEP, stand.room, stand.seed, g);
+      if (face.aged && at.fine && unit.door !== "wood") { const n = Math.max(2, Math.round(wide / 0.8)); for (let k = 1; k < n; k += 1) { const u = h.u0 + (wide * k) / n; rect(s, f, u - 0.022, u + 0.022, g + 0.6, topAt(h, u), z, own); } }
       rect(s, f, h.u0, h.u1, spring - 0.05, spring + 0.05, z + 0.01, own);
       if (unit.door === "wood") {
         const n = Math.max(2, Math.round(wide / 1.05)), one = wide / n, deep = dim(own, 0.62);
@@ -151,6 +156,8 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
       else if (unit.door === "none") { box(s, f, h.u0, h.u1, g, g + 0.6, -DEEP, -0.05, own); for (const t of [1 / 3, 2 / 3]) rect(s, f, h.u0 + wide * t - 0.03, h.u0 + wide * t + 0.03, g + 0.6, spring, z, own); }
       else { const m = (h.u0 + h.u1) / 2; for (const [p, q] of [[m - 0.95, m], [m, m + 0.95]]) for (const [x0, x1, y0, y1] of [[p, p + 0.1, g, g + 2.3], [q - 0.1, q, g, g + 2.3], [p, q, g + 2.16, g + 2.3], [p, q, g, g + 0.7]]) rect(s, f, x0, x1, y0, y1, z + 0.02, own); }
       hood(s, f, h, 0.02, 0.26, 0.07, 0, trim);
+      /** A shop under an arch has its name on the wall above it. */
+      if (g + tall - h.v1 > 0.55 && wide > 2) named(s, f, h.u0 + 0.3, h.u1 - 0.3, h.v1 + 0.08, g + tall - 0.03, 0.1, null);
     }
     if (unit.awning) slope(s, f, h.u0 - 0.1, h.u1 + 0.1, h.v1 + 0.1, h.v1 - 0.75, 1.1, dyed(unit.awning, "cloth"));
   });

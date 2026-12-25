@@ -1,0 +1,8 @@
+{
+  "stone": { "tone": [0.72, 0.68, 0.62], "chips": 12, "dust": 6, "sparks": 3, "mark": 0.085, "shade": [0.2, 0.19, 0.18] },
+  "road": { "tone": [0.46, 0.46, 0.47], "chips": 9, "dust": 5, "sparks": 5, "mark": 0.075, "shade": [0.12, 0.12, 0.13] },
+  "snow": { "tone": [0.95, 0.97, 1], "chips": 16, "dust": 8, "sparks": 0, "mark": 0.09, "shade": [0.6, 0.67, 0.78] },
+  "metal": { "tone": [0.55, 0.56, 0.58], "chips": 3, "dust": 2, "sparks": 20, "mark": 0.05, "shade": [0.07, 0.07, 0.08] },
+  "flesh": { "tone": [0.3, 0.012, 0.012], "chips": 14, "dust": 5, "sparks": 0, "mark": 0, "shade": [0, 0, 0] },
+  "cloth": { "tone": [0.66, 0.72, 0.56], "chips": 9, "dust": 6, "sparks": 0, "mark": 0, "shade": [0, 0, 0] }
+}

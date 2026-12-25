@@ -9,9 +9,10 @@ const LIES = 0.35, DRY = 0.05, WORDS: Record<Need, string> = { snow: "Snow", ice
 export const offers = (need: Need, snow: number): boolean => ({ snow: snow >= LIES, ice: snow >= rinks.frost.early, dry: snow < DRY })[need];
 /** Null when a ride can be taken now, else the one word that says what it waits for. */
 export const waits = (all: readonly Need[] | undefined, snow: number): string | null => (!all || all.some((n) => offers(n, snow)) ? null : WORDS[all[0]]);
+interface Row { label: string; needs?: readonly Need[] }
 
 /** The rides that wait now, each with its word. */
-export const waiting = (rows: Record<string, { label: string; needs?: readonly Need[] }>, snow: number): Record<string, string> => Object.fromEntries(Object.entries(rows).flatMap(([id, row]) => { const word = waits(row.needs, snow); return word ? [[id, word]] : []; }));
+export const waiting = (rows: Record<string, Row>, snow: number): Record<string, string> => Object.fromEntries(Object.entries(rows).flatMap(([id, row]) => { const word = waits(row.needs, snow); return word ? [[id, word]] : []; }));
 
 export type Footing = "ice" | "smooth" | "rough";
 const FLUSH = 0.3, UNDER = 2.5;

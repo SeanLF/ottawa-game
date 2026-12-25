@@ -1,0 +1,15 @@
+{
+  "hides": [
+    { "coat": "#7a4022", "mane": "#120e0c", "points": 1, "share": 5 },
+    { "coat": "#46291a", "mane": "#0e0b0a", "points": 1, "share": 4 },
+    { "coat": "#96522a", "mane": "#8a5230", "points": 0, "share": 3 },
+    { "coat": "#241d1a", "mane": "#0f0d0c", "points": 0, "share": 2 },
+    { "coat": "#b3aea3", "mane": "#8c877d", "points": 0.4, "share": 2 },
+    { "coat": "#a47d4c", "mane": "#17110d", "points": 1, "share": 1 }
+  ],
+  "tack": "#2c1c12",
+  "turns": 0.75,
+  "eases": 5,
+  "blend": 0.5,
+  "snow": 0.35
+}

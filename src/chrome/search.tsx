@@ -1,13 +1,17 @@
 import { cn } from "cn";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { World } from "../chrome";
 import { input } from "../controls";
+import { toLngLat, toLocal } from "../frame";
+import { happen } from "../happens.ts";
 import { Board } from "./board";
-import { Cue, Keys, Sf } from "./glyphs";
+import { Cue, Sf, Shown } from "./glyphs";
 import type { Found, Kind } from "./finder.ts";
 import { finding } from "./finding.ts";
-import { english, landmarks, type Plan, planOf, rough } from "./places";
+import { away, english, landmarks, type Plan, planOf, rough, spotOn } from "./places";
+import { pointOf } from "./point.ts";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "./ui/command";
+import { Kbd } from "./ui/kbd";
 import { Skeleton } from "./ui/skeleton";
 import { see, show, useView } from "./view";
 
@@ -20,13 +24,15 @@ const id = ({ kind, name, x, y }: Found) => `${kind} ${name} ${x} ${y}`;
 export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Plan, land?: boolean) => void; clear: () => void }) => {
   const field = useRef<HTMLInputElement>(null), due = useRef(false), open = useView("finding"), pad = useView("device") === "pad", typing = open && pad;
   const [text, setText] = useState(""), [marked, setMarked] = useState(""), answer = useSyncExternalStore(finding.on, finding.get);
-  const ready = answer?.text === text, groups = open ? answer?.groups ?? [] : [], found = groups.flat();
-  useEffect(() => { if (open) finding.ask({ text, x: world.me.x, y: world.me.y }); }, [open, text, world]);
+  const point = useMemo(() => pointOf(text, { toLngLat, toLocal }), [text]), ready = !!point || answer?.text === text;
+  const groups = !open || point?.outside ? [] : point ? [[{ ...point, area: "", kind: "place" as const, far: away(point, world.me) }]] : answer?.groups ?? [], found: Found[] = groups.flat();
+  useEffect(finding.warm, []);
+  useEffect(() => { if (open && !point) finding.ask({ text, x: world.me.x, y: world.me.y, indoors: world.me.indoors !== null }); }, [open, text, world, point]);
   const far = found.some(rough);
   const at = found.some((f) => id(f) === marked) ? marked : found[0] ? id(found[0]) : "";
   const leave = () => { due.current = false; show("finding", false); if (see("device") === "pad") setText(""); };
   const load = () => { if (see("sheet") === "world") clear(); show("finding", true); };
-  const go = (f: Found) => { setText(""); field.current?.blur(); void landmarks.catch(() => []).then((marks) => visit(planOf(world, marks, f), true)); };
+  const go = (f: Found) => { happen("searched"); setText(""); field.current?.blur(); void landmarks.catch(() => []).then((marks) => visit(point ? spotOn(world, f) : planOf(world, marks, f), true)); };
   const write = (change: (t: string) => string) => { due.current = false; setText(change); setMarked(""); };
   const enter = () => { const f = found.find((one) => id(one) === at); due.current = !ready; if (ready && f) go(f); };
   useEffect(() => { if (ready && due.current) enter(); });
@@ -40,20 +46,20 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
   });
   useEffect(() => input.layer("find", open), [open]);
   return (
-    <Command role="search" label="Search streets and places" shouldFilter={false} vimBindings={false} loop onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") { if (text) setText(""); else field.current?.blur(); } else if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); enter(); } }} value={at} onValueChange={setMarked} className={cn("w-42 shadow-lift transition-[width,background-color,box-shadow] hover:bg-hover hover:shadow-raise duration-200 ease-sheet focus-within:w-72 focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none max-sm:focus-within:w-[min(18rem,calc(100vw-148px))]", typing && "fixed bottom-[calc(var(--foot)+env(safe-area-inset-bottom))] left-1/2 w-auto! -translate-x-1/2 rounded-2xl bg-popover p-3.5 pt-2 shadow-sheet ring-0! transition-none hover:bg-popover")}>
+    <Command role="search" label="Search streets and places" shouldFilter={false} vimBindings={false} loop onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") { if (text) setText(""); else field.current?.blur(); } else if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); enter(); } }} value={at} onValueChange={setMarked} className={cn("w-42 shadow-lift transition-[width,background-color,box-shadow] hover:bg-hover hover:shadow-raise duration-200 ease-sheet focus-within:w-72 focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none max-sm:focus-within:w-[min(18rem,calc(100vw-9.25rem))]", typing && "fixed bottom-[calc(var(--foot)+env(safe-area-inset-bottom))] left-1/2 w-auto! -translate-x-1/2 rounded-2xl bg-popover p-3.5 pt-2 shadow-sheet ring-0! transition-none hover:bg-popover")}>
       <CommandInput ref={field} value={text} onValueChange={(v) => write(() => v)} inputMode={pad ? "none" : undefined} placeholder="Search" enterKeyHint="go" onFocus={load} onBlur={leave}>
-        {!open && <Keys action="search" />}
+        {!open && <Shown on={!pad} className="touch:hidden"><Kbd>/</Kbd></Shown>}
       </CommandInput>
       {open && (
-        <CommandList className={typing ? cn("-mx-3.5 max-h-[calc(100dvh-340px)] shrink-0 px-3.5", far ? "h-[137px]" : "h-[170px]") : "max-h-[min(320px,calc(100dvh-120px))]"} onPointerDown={(e) => e.preventDefault()}>
+        <CommandList className={typing ? cn("-mx-3.5 max-h-[calc(100dvh-5*var(--key)-14rem)] shrink-0 px-3.5", far ? "h-[8.5625rem]" : "h-[10.625rem]") : "max-h-[min(20rem,calc(100dvh-7.5rem))]"} onPointerDown={(e) => e.preventDefault()}>
           {!ready && !found.length && WIDE.map((w) => <div key={w} aria-hidden="true" className="flex h-8 items-center gap-2.25 px-2 touch:h-10.5"><Skeleton className="size-4.5 motion-reduce:animate-none" /><Skeleton className="h-3 motion-reduce:animate-none" style={{ width: w }} /><Skeleton className="ml-auto h-3 w-9 motion-reduce:animate-none" /></div>)}
-          {ready && <CommandEmpty>{answer?.failed ? "The search does not answer right now." : "Nothing found"}</CommandEmpty>}
+          {ready && <CommandEmpty>{point ? "That place is outside the map" : answer?.failed ? "The search does not answer right now." : "Nothing found"}</CommandEmpty>}
           {groups.map((list) => (
             <CommandGroup key={HEAD[list[0].kind] ?? "Places"} heading={text.trim() ? HEAD[list[0].kind] ?? "Places" : undefined}>
               {list.map((f) => (
                 <CommandItem key={id(f)} value={id(f)} onSelect={() => go(f)}>
-                  <Sf name={ICON[f.kind]} className="size-4.5 shrink-0 text-muted-foreground group-data-selected/command-item:text-white" />
-                  <span className="truncate">{english(f.name)}{f.area && <span className="text-xs text-muted-foreground group-data-selected/command-item:text-white"> {f.area}</span>}</span>
+                  <Sf name={ICON[f.kind]} className="size-4.5 shrink-0 text-muted-foreground" />
+                  <span className="truncate">{english(f.name)}{f.area && <span className="text-xs text-muted-foreground"> {f.area}</span>}</span>
                   <CommandShortcut className="flex shrink-0 items-center gap-1.5">{distance(f.far)}{typing && id(f) === at && <Cue action="enter" className="size-4.5" />}</CommandShortcut>
                 </CommandItem>
               ))}
@@ -62,7 +68,7 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
         </CommandList>
       )}
       {open && far && <p className={cn("border-t border-border py-2 text-xs text-muted-foreground", typing ? "px-2" : "px-3")}>Still rough beyond 3 km from the centre.</p>}
-      {typing && <Board press={press} />}
+      {typing && <Board press={press} more={[{ action: "enter" }, { action: "close" }]} />}
     </Command>
   );
 };

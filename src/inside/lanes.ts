@@ -5,35 +5,37 @@ export interface Lane { door: Door; high: number; walled: boolean; hold: (x: num
 export const outOf = (d: Door, x: number, y: number): number => (x - d.at[0]) * d.out[0] + (y - d.at[1]) * d.out[1];
 export const sideOf = (d: Door, x: number, y: number): number => (x - d.at[0]) * d.out[1] - (y - d.at[1]) * d.out[0];
 export const spotOf = (d: Door, side: number, out: number): Point => [d.at[0] + d.out[1] * side + d.out[0] * out, d.at[1] - d.out[0] * side + d.out[1] * out];
-const LEVEL = 0.2, STAIRS = 1, SHOULDER = 0.2, STEPPED = 1.5;
+/** Half the width between the posts of a door. */
+export const openOf = (d: Door): number => d.open ?? sizes.open;
+const LEVEL = 0.2, STAIRS = 1, SHOULDER = 0.2, STEPPED = 1.5, FUNNEL = 1.5;
 
 export const lanes = (plan: Plan) => {
   const floorOf = (level: number): number => plan.stories.find((s) => s.level === level)?.floor ?? 0, spot: Point = [0, 0];
   const all: Lane[] = plan.doors.map((door) => {
-    const inner = floorOf(door.level), rise = inner - door.street, walled = Math.abs(rise) >= LEVEL, most = sizes.open - sizes.body;
+    const inner = floorOf(door.level), rise = inner - door.street, walled = Math.abs(rise) >= LEVEL, most = openOf(door) - sizes.body, { porch } = door, room = (out: number): number => (porch && out > sizes.front ? Math.min(porch.half, most + (out - sizes.front) * FUNNEL) : most);
     return {
-      door, walled, high: sizes.high + (rise > STAIRS ? rise : 0),
+      door, walled, high: door.high ?? sizes.high + (rise > STAIRS ? rise : 0),
       hold: (x, y) => {
-        const out = outOf(door, x, y), side = sideOf(door, x, y), held = walled || out > -SHOULDER ? Math.max(-most, Math.min(most, side)) : side;
+        const out = outOf(door, x, y), side = sideOf(door, x, y), held = walled || out > -SHOULDER ? Math.max(-room(out), Math.min(room(out), side)) : side;
         spot[0] = x + door.out[1] * (held - side);
         spot[1] = y - door.out[0] * (held - side);
         return spot;
       },
-      floor: (x, y) => door.street + rise * Math.max(0, Math.min(1, -outOf(door, x, y) / door.run)),
+      floor: (x, y) => { const out = outOf(door, x, y); return porch && out > sizes.front ? door.street + (porch.foot - door.street) * Math.min(1, (out - sizes.front) / porch.deep) : door.street + rise * Math.max(0, Math.min(1, -out / door.run)); },
     };
   });
   const lane = (x: number, y: number, z: number): Lane | null => {
     for (const l of all) {
-      const { door } = l;
-      if (Math.abs(x - door.at[0]) > 9 || Math.abs(y - door.at[1]) > 9) continue;
+      const { door } = l, { porch } = door, far = 9 + (porch?.deep ?? 0);
+      if (Math.abs(x - door.at[0]) > far || Math.abs(y - door.at[1]) > far) continue;
       const out = outOf(door, x, y);
-      if (out > sizes.front + sizes.reach || out < -door.run || Math.abs(sideOf(door, x, y)) > sizes.open || Math.abs(l.floor(x, y) - z) > STEPPED) continue;
+      if (out > sizes.front + (porch?.deep ?? sizes.reach) || out < -door.run || Math.abs(sideOf(door, x, y)) > (porch && out > sizes.front ? porch.half : openOf(door)) || Math.abs(l.floor(x, y) - z) > STEPPED) continue;
       return l;
     }
     return null;
   };
   const within = (x: number, y: number, z: number): number | null | undefined => { const l = lane(x, y, z); return l ? (outOf(l.door, x, y) < sizes.front ? l.door.level : null) : undefined; };
-  const porch = (x: number, y: number): Lane | null => all.find(({ door }) => Math.abs(sideOf(door, x, y)) < door.half && Math.abs(outOf(door, x, y)) < sizes.front + 0.35) ?? null;
+  const porch = (x: number, y: number): Lane | null => all.find(({ door }) => Math.abs(sideOf(door, x, y)) < (door.porch?.half ?? door.half) && outOf(door, x, y) > -sizes.front - 0.35 && outOf(door, x, y) < sizes.front + 0.35 + (door.porch?.deep ?? 0)) ?? null;
   const through = (from: readonly [number, number, number], way: readonly [number, number, number]): { lane: Lane; t: number } | null => {
     for (const l of all) {
       const { door } = l, pace = way[0] * door.out[0] + way[1] * door.out[1], t = (sizes.front - outOf(door, from[0], from[1])) / pace;
@@ -44,10 +46,10 @@ export const lanes = (plan: Plan) => {
     return null;
   };
   const inner: Segment[] = all.flatMap(({ door, walled }) => [-1, 1].flatMap((s): Segment[] => {
-    const wall: Segment = [...spotOf(door, s * sizes.open, 0), ...spotOf(door, s * door.half, 0)];
-    return walled ? [wall, [...spotOf(door, s * sizes.open, 0), ...spotOf(door, s * sizes.open, -door.run)]] : [wall];
+    const open = openOf(door), wall: Segment[] = door.half > open ? [[...spotOf(door, s * open, 0), ...spotOf(door, s * door.half, 0)]] : [];
+    return walled ? [...wall, [...spotOf(door, s * open, 0), ...spotOf(door, s * open, -door.run)]] : wall;
   }));
-  const outer = new Float32Array(all.flatMap(({ door, high }) => [-1, 1].flatMap((s) => [[...spotOf(door, s * sizes.open, sizes.front), ...spotOf(door, s * door.half, sizes.front)], [...spotOf(door, s * door.half, sizes.front), ...spotOf(door, s * door.half, 0)]].flatMap((seg) => [...seg, 0.3, high, door.street, 0]))));
+  const outer = new Float32Array(all.filter(({ door }) => !door.porch).flatMap(({ door, high }) => [-1, 1].flatMap((s) => [[...spotOf(door, s * sizes.open, sizes.front), ...spotOf(door, s * door.half, sizes.front)], [...spotOf(door, s * door.half, sizes.front), ...spotOf(door, s * door.half, 0)]].flatMap((seg) => [...seg, 0.3, high, door.street, 0]))));
   return { all, lane, within, porch, through, inner, outer };
 };
 export type Lanes = ReturnType<typeof lanes>;

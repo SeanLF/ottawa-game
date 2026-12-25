@@ -1,0 +1,43 @@
+import { z } from "zod";
+import raw from "./run.json" with { type: "json" };
+
+const much = z.number().positive();
+/** Metres, seconds and radians. `lifts`: from this speed on it leaves the ground when he pulls up, and at `leaves` by itself while he gives it speed. `flare`: from this height down it catches itself, unless he dives at it steeper than `dives`. */
+export const { ground, air, landing } = z.strictObject({
+  ground: z.strictObject({ gain: much, brake: much, rolls: much, back: much, turn: much, /** How much of a turn each m/s gives while it crawls. */ slow: much, grip: much, lifts: much, leaves: much, steps: much }),
+  air: z.strictObject({ least: much, cruise: much, fast: much, most: much, gain: much, ease: much, turn: much, steep: much.max(0.6), noses: much, chases: much, bank: much.max(1.2), banks: much, ceiling: much, climbs: much }),
+  landing: z.strictObject({ flare: much, soft: much, each: much, dives: much, hard: much }),
+}).refine(({ ground: g, air: a }) => g.lifts < g.leaves && a.least < a.cruise && a.cruise < a.fast && a.fast <= a.most, "the speeds are out of order").parse(raw);
+
+/** How the big plane goes. `v` in m/s along its nose, below 0 backwards; `lift` metres over what is below; `up` in m/s; `new` until it has climbed away from the runway. */
+export interface Run { v: number; face: number; pitch: number; bank: number; lift: number; up: number; down: boolean; fresh: boolean; /** He braked to a stop: it goes backwards only after he has let go. */ holds: boolean }
+/** `ahead` and `side` from the stick, `up` from the keys for up and down, all from -1 to 1. */
+export interface Helm { ahead: number; side: number; hurry: boolean; up: number; tilt: number; look: number }
+export const parked = (face: number): Run => ({ v: 0, face, pitch: 0, bank: 0, lift: 0, up: 0, down: true, fresh: false, holds: false });
+/** Already up there. */
+export const aloft = (face: number, lift: number): Run => ({ v: air.cruise, face, pitch: 0, bank: 0, lift, up: 0, down: false, fresh: false, holds: false });
+const G = 9.81, /** How much of a climb is left for each metre under the ceiling. */ LEVELS = 0.004, LEVEL = 0.12, PULLS = 0.26, clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)), wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const toward = (v: number, to: number, step: number): number => (v < to ? Math.min(to, v + step) : Math.max(to, v - step));
+/** How far the nose shall go up: along his look, but a little looking about is level; the keys add to it. */
+const wanted = (h: Helm): number => Math.sign(h.tilt) * Math.max(0, Math.abs(h.tilt) - LEVEL) * 0.9 + h.up * PULLS;
+/** Along the ground: the stick gives speed and turns the front wheel, and it is slow to turn once it is fast. */
+const rolls = (r: Run, h: Helm, dt: number): Run => {
+  const holds = h.ahead < 0 && (r.holds || r.v > 0), to = h.ahead > 0 ? Infinity : h.ahead < 0 && !holds ? -ground.back : 0, rate = h.ahead > 0 ? (r.v < 0 ? ground.brake : ground.gain * h.ahead * (h.hurry ? 1.2 : 1)) : h.ahead < 0 ? (r.v > 0 ? ground.brake * -h.ahead : 1) : ground.rolls;
+  const v = Math.min(air.most, toward(r.v, to, rate * dt)), fast = Math.abs(v), turn = Math.min(ground.turn, fast * ground.slow, ground.grip / Math.max(1, fast)), leaves = (h.ahead > 0 && v >= ground.leaves) || (h.ahead >= 0 && v >= ground.lifts && wanted(h) > 0);
+  return { v, face: wrap(r.face - h.side * turn * Math.sign(v) * dt), pitch: toward(r.pitch, 0, 0.12 * dt), bank: toward(r.bank, 0, 0.5 * dt), lift: 0, up: 0, down: !leaves, fresh: leaves, holds };
+};
+const flies = (r: Run, h: Helm, dt: number): Run => {
+  const share = (rate: number): number => 1 - Math.exp(-rate * dt), to = h.ahead > 0 ? (h.hurry ? air.most : air.cruise + (air.fast - air.cruise) * h.ahead) : h.ahead < 0 ? air.least : air.cruise, v = toward(r.v, to, (to > r.v ? air.gain : air.ease) * dt);
+  const turn = clamp(-h.side * air.turn + wrap(h.look - r.face) * air.chases, -air.turn, air.turn), want = wanted(h), fresh = r.fresh && r.lift < air.climbs && want > -LEVEL;
+  const pitch = r.pitch + (Math.min(clamp(fresh ? Math.max(want, 0.14) : want, -air.steep, air.steep), Math.max(0, air.ceiling - r.lift) * LEVELS) - r.pitch) * share(air.noses), sinks = v * Math.sin(pitch), catches = pitch > -landing.dives && r.lift < landing.flare;
+  const up = catches ? Math.max(sinks, -(landing.soft + r.lift * landing.each)) : sinks;
+  return { v, face: wrap(r.face + turn * dt), pitch, bank: r.bank + (clamp(Math.atan(-turn * v / G), -air.bank, air.bank) - r.bank) * share(air.banks), lift: Math.max(0, r.lift + up * dt), up, down: false, fresh, holds: false };
+};
+/** The next moment, how far his look turned with it, and in the moment it touches the ground how fast it came down. */
+export const next = (r: Run, h: Helm, dt: number): { run: Run; turned: number; touched: number | null } => {
+  const run = r.down ? rolls(r, h, dt) : flies(r, h, dt), lands = !run.down && !r.down && run.lift <= 0;
+  return { run: lands ? { ...run, down: true, fresh: false } : run, turned: r.down ? wrap(run.face - r.face) : -h.side * air.turn * dt, touched: lands ? -run.up : null };
+};
+export const breaks = (touched: number): boolean => touched > landing.hard;
+/** He gets on or off only while it stands. */
+export const stands = ({ down, v }: Run): boolean => down && Math.abs(v) < ground.steps;

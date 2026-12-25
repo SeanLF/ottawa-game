@@ -4,20 +4,25 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { World } from "../chrome";
 import { input } from "../controls";
 import { northOffset, toLngLat, toLocal } from "../frame";
+import { missing } from "../old/stock";
+import { past } from "../past";
+import { beacons } from "./beacons";
 import { floors } from "./floors";
-import { dress, type Look, lookOf, quiet, styleUrl } from "./look";
+import { dress, type Laid, type Look, lookOf, quiet, stages, styleUrl } from "./look";
+import { reach } from "./reach";
 import { type Landmark, landmarks, type Plan, type Spot, spotOn, viewOf } from "./places";
+import { then } from "./then";
 import { see, show } from "./view";
 
 setWorkerUrl(workerUrl);
 
-export interface Hands { drag: (on: boolean) => void; visit: (plan: Plan) => void; went: () => void; grow: () => void }
+export interface Hands { drag: (on: boolean) => void; visit: (plan: Plan) => void; grow: () => void }
 export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hands: Hands) => {
-  const { me } = world;
-  const map = new Chart({ container: element, style: styleUrl, transformStyle: quiet, center: toLngLat(me.x, me.y), zoom: 14.8, minZoom: 11, maxZoom: 20, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
+  const { me } = world, later: Laid[][] = [];
+  const map = new Chart({ container: element, style: styleUrl, transformStyle: (_, next) => { const whole = quiet(next); later.push(...stages(whole.layers)); return { ...whole, layers: (later.shift() ?? []).map(({ layer }) => layer) }; }, center: toLngLat(me.x, me.y), zoom: 16.2, minZoom: 11, maxZoom: 20, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
-  const mark = new Marker({ element: pin, rotationAlignment: "map", subpixelPositioning: true }).setLngLat(toLngLat(me.x, me.y)).addTo(map);
+  const mark = new Marker({ element: pin, rotationAlignment: "map", subpixelPositioning: true }).setLngLat(toLngLat(me.x, me.y)).addTo(map), shine = beacons(map), far = reach();
   map.once("load", () => { element.dataset.drawn = ""; });
   for (const end of ["load", "error"] as const) map.once(end, () => show("drawn", true));
 
@@ -35,8 +40,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   const choose = (at: LngLat): void => {
     const [x, y] = toLocal(at.lng, at.lat), named = !rooms.open() && map.getLayer("landmarks") && map.queryRenderedFeatures(map.project(at), { layers: ["landmarks"] })[0], one = named && marks.find((m) => m.name === named.properties.name);
     if (one) hands.visit(viewOf(world, one));
-    else if (rooms.pick(x, y)) { follow({ x, y }); hands.went(); }
-    else hands.visit(spotOn(world, { x, y }));
+    else hands.visit(spotOn(world, { x, y }, rooms.level()));
   };
   map.on("dragstart", () => { hands.drag(true); watch("hold"); });
   map.on("movestart", (e: MapLibreEvent) => { if (e.originalEvent instanceof KeyboardEvent && e.originalEvent.key.startsWith("Arrow")) watch("hold"); });
@@ -48,11 +52,19 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
 
   let ready = false, worn: Look | null = null, px = me.x, py = me.y, pl = NaN;
   const dark = matchMedia("(prefers-color-scheme: dark)");
-  const colour = () => { const next = lookOf(!!me.dream, dark.matches && see("night")); if (ready && worn !== next) { dress(map, worn = next); rooms.dress(next); } };
+  const shade = () => lookOf(!!me.dream, dark.matches && see("night"), past()), colour = () => { const next = shade(); if (!ready || worn === next) return; if (past() && !map.getSource("then-street")) { void then(map).then(() => { worn = null; }); worn = next; return; } dress(map, worn = next); rooms.dress(next); if (map.getLayer("landmarks")) map.setFilter("landmarks", past() ? ["==", ["get", "then"], true] : null); };
   let marks: Landmark[] = [];
+  const lay = async () => {
+    for (const stage of later.splice(0)) {
+      await map.once("idle");
+      for (const { layer, before } of stage) map.addLayer(layer, before);
+      if (shade() !== "today") dress(map, shade());
+    }
+  };
   map.on("style.load", async () => {
-    marks = await landmarks;
-    map.addSource("landmarks", { type: "geojson", data: { type: "FeatureCollection", features: marks.map((m) => ({ type: "Feature", properties: { name: m.name }, geometry: { type: "Point", coordinates: toLngLat(m.mx, m.my) } })) } });
+    [marks] = await Promise.all([landmarks, lay()]);
+    if (map.getSource("landmarks")) return;
+    map.addSource("landmarks", { type: "geojson", data: { type: "FeatureCollection", features: marks.map((m) => ({ type: "Feature", properties: { name: m.name, then: !missing(m) }, geometry: { type: "Point", coordinates: toLngLat(m.mx, m.my) } })) } });
     map.addLayer({ id: "landmarks", type: "symbol", source: "landmarks", minzoom: 14.2, layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-max-width": 8, "text-padding": 6 }, paint: { "text-halo-width": 1.4 } });
     ready = true;
     colour();
@@ -65,6 +77,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   });
   const step = (dt: number) => {
     colour();
+    shine();
     if (ready) rooms.step(dt, mode === "follow");
     const [ax, ay] = input.stick("pan");
     const [, near] = input.stick("zoom");
@@ -75,8 +88,9 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     if (px !== me.x || py !== me.y) { px = me.x; py = me.y; mark.setLngLat(at); }
     if (mode === "arrive" && !map.isMoving() && !world.tour()) watch("follow");
     if (mode !== "follow" || map.isZooming()) return;
+    if (see("map") === "small" && !rooms.open() && !map.isMoving()) { const zoom = far.step(dt, me.x, me.y, map.getZoom()); if (zoom !== null) { map.jumpTo({ center: at, zoom }); return; } } else far.rest();
     const c = map.getCenter(), p = map.project(at), q = map.project(c);
     if (Math.hypot(p.x - q.x, p.y - q.y) > 0.4) map.jumpTo({ center: at });
   };
-  return { step, home, back, follow };
+  return { step, home, back, follow, end: () => map.remove() };
 };

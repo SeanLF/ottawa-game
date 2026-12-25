@@ -1,0 +1,10 @@
+interface Kind { says: string; /** Half its length, and how close he has to come. */ long: number; /** Where he sits: ahead and up from the ground, in metres. */ seat: readonly [number, number]; /** The door on the left. */ door: readonly [number, number]; /** From the root of a wing to its tip, ahead and aside. */ wing: readonly [readonly [number, number], readonly [number, number]]; /** What stands so low that he runs into it: its middle ahead and aside, half its length and its width. */ low: readonly (readonly [ahead: number, aside: number, half: number, wide: number])[] }
+/** By the kinds of shapes.ts: the airliner and the one with propellers. */
+export const KINDS: readonly Kind[] = [{ says: "jet", long: 18, seat: [16.3, 4.15], door: [13, 5], wing: [[4.6, 1.6], [-5.4, 17.5]], low: [[9, 0, 9.5, 3.4], [-6, 0, 8, 3.4], [3.8, 5.7, 2.5, 2.3], [3.8, -5.7, 2.5, 2.3]] }, { says: "turboprop", long: 14.5, seat: [13, 3.3], door: [10, 4.5], wing: [[2.2, 1.3], [1.1, 14.2]], low: [[7, 0, 7.8, 2.6], [-5, 0, 6, 2.6], [-0.6, 4.4, 0.6, 0.8], [-0.6, -4.4, 0.6, 0.8]] }];
+/** From so near its outline he can take it. */
+export const REACH = 6;
+const offLine = (x: number, y: number, [ax, ay]: readonly [number, number], [bx, by]: readonly [number, number]): number => { const dx = bx - ax, dy = by - ay, k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - k * dx, y - ay - k * dy); };
+/** How far a place is from the middle line of the body, and from the line of the nearer wing, in the plane's own metres ahead and aside. */
+export const offBody = (kind: number, along: number, aside: number): number => offLine(along, aside, [-KINDS[kind].long, 0], [KINDS[kind].long, 0]);
+export const offWing = (kind: number, along: number, aside: number): number => offLine(along, Math.abs(aside), ...KINDS[kind].wing);
+export const offPlane = (kind: number, along: number, aside: number): number => Math.min(offBody(kind, along, aside), offWing(kind, along, aside));

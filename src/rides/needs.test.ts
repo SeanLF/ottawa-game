@@ -4,7 +4,7 @@ import { z } from "zod";
 import rides from "../player/rides.json" with { type: "json" };
 import { iced, needs, pavedAt, waiting, waits } from "./needs.ts";
 
-const rows = z.record(z.string(), z.object({ label: z.string(), needs: needs.optional() })).parse(rides), IN = 140, OUT = 10;
+const rows = z.record(z.string(), z.object({ label: z.string(), needs: needs.optional(), later: z.literal(true).optional() })).parse(rides), IN = 140, OUT = 10;
 const SNOW = { dogsled: "Snow", skis: "Snow", snowmobile: "Snow" };
 test("sled, skis and snowmobile wait for snow, skates for ice or dry ground, everything else is always there", () => {
   assert.deepEqual(waiting(rows, 0), SNOW);

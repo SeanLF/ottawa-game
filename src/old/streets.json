@@ -1,0 +1,12 @@
+{
+  "why": "Streets that the map of 1894 (named in src/old/limits.json) shows and OpenHistoricalMap does not have yet. They lie on today's line. Those at the two bridges lead from the old streets to their ends.",
+  "streets": [
+    { "name": "O'Connor Street", "line": [-249, 222, -188, 120, -125, 16, -45, -118, 51, -280, 181, -496, 395, -854, 525, -1070, 557, -1123] },
+    { "name": "Cartier Street", "line": [559, -79, 648, -228, 863, -587, 918, -681, 982, -787] },
+    { "name": "William Street", "line": [403, 708, 396, 720, 330, 838] },
+    { "name": "Sparks Street", "line": [138.7, 375.6, 145, 393.2] },
+    { "name": "Rideau Street", "line": [162.3, 453.8, 168, 463.5, 182, 471.5] },
+    { "name": "Rideau Street", "line": [146.7, 463.9, 176.8, 478] },
+    { "name": "Market Square", "line": [365, 698, 296, 816] }
+  ]
+}

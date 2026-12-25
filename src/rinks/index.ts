@@ -6,6 +6,7 @@ import { lay } from "../decks";
 import { uSeason } from "../season";
 import { type Act, strideOf } from "../water/stride";
 import { shod } from "../pistes/shod";
+import { banks, SITS } from "../seats/places.ts";
 import { layers, world as settings } from "../world";
 import { build, type Built, type Rink } from "./build";
 import { type Game, kickOff, play } from "./game";
@@ -65,7 +66,9 @@ export const rinks = async (scene: THREE.Scene, height: (x: number, y: number) =
       if (b.made) { b.made.wet.visible = snow < full; b.made.group.visible = !rink || snow < full; }
     }
   };
-  let asked = -9;
+  let asked = -9, peopled = false;
+  const benched = () => all.flatMap(({ open }) => (open ? [open] : []));
+  banks.set("rinks", { near: () => benched().flatMap(({ built: { seats } }) => seats.map((s) => ({ ...s, z: s.z + SITS }))), sat: () => (peopled ? benched().flatMap(({ built: { seats }, sitting }) => seats.filter((_, k) => sitting[k])) : []) });
   return (dt: number, now: number) => {
     const snow = uSeason.value.x;
     if (now - asked > 0.5 || now < asked) {
@@ -75,6 +78,7 @@ export const rinks = async (scene: THREE.Scene, height: (x: number, y: number) =
     }
     const { hour } = settings.get(), [from, to] = rules.hours, busy = layers().people && me.lift < 90 && hour >= from && hour < to;
     stick.count = puck.count = 0;
+    peopled = busy;
     boots.begin();
     if (busy) for (const { open, loop, frame } of all) {
       if (!open || Math.hypot(loop.mid[0] - me.x, loop.mid[1] - me.y) > rules.people) continue;

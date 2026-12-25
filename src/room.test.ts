@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearOf, offBoxes, offPosts } from "./room.ts";
+import { beside, clearOf, offBoxes, offPosts } from "./room.ts";
 
 const wall = (ax: number, ay: number, bx: number, by: number) => [ax, ay, bx, by, 0, 12, 70, 0];
 test("nobody ends up with their eye in a wall, corner or narrow gap", () => {
@@ -23,4 +23,8 @@ test("a parked car is solid from every side", () => {
   const car = { x: 0, y: 0, dx: 0, dy: 1, front: 2.2, rear: -2.2, wide: 1.8 };
   for (const [x, y] of [[0.5, 0], [-0.5, 0], [0, 2], [0, -2], [0.9, 2.3]]) { const [a, b] = offBoxes([car], x, y); assert.ok(Math.abs(a) > 1.24 || Math.abs(b) > 2.54, `${x},${y} stayed in at ${a},${b}`); }
   assert.deepEqual(offBoxes([car], 3, 0), [3, 0]);
+});
+test("the wall of a house that hangs over a street stands at its floors and not at the street", () => {
+  const hangs = new Float32Array([0, 0, 10, 0, 4.5, 12, 70, 0]);
+  assert.deepEqual([71.7, 73.9, 76, 81, 90].map((z) => beside(hangs, 0, z)), [false, false, true, true, false]);
 });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { STYLES } from "../state.ts";
 import { apart, find, idle, isTable, shapes, type Tables, tuned } from "./tables.ts";
 
 const metre = z.number().min(-32768).max(32768), id = z.string().regex(/^[\w-]{1,60}$/), model = z.string().regex(/^[\w./-]{1,80}$/), worlds = ["today", "solarpunk"] as const;
@@ -9,7 +10,7 @@ export const wish = z.strictObject({
   text: z.string().overwrite(wordsOnly).trim().min(1).max(2000), x: metre, y: metre, z: z.number().min(-50).max(900),
   on: z.enum(["ground", "wall", "roof", "nothing"]), building: z.number().int().nullable().default(null), thing: id.nullable().default(null), street: z.string().overwrite(oneLine).max(120).default(""), what: z.string().overwrite(oneLine).max(200).default(""),
   eye: z.strictObject({ x: metre, y: metre, look: z.number(), tilt: z.number(), lift: z.number(), indoors: z.number().nullable().default(null) }),
-  world: z.enum(worlds), month: z.number().int().min(1).max(12), hour: z.number().min(0).max(24), shot: id.nullable().default(null),
+  world: z.enum(worlds), /** Which of the four cities it was; older notes do not know. */ style: z.enum(STYLES).optional(), month: z.number().int().min(1).max(12), hour: z.number().min(0).max(24), shot: id.nullable().default(null),
   state: z.enum(["new", "doing", "done", "seen"]).default("new"), answer: z.string().overwrite(wordsOnly).max(400).default(""),
 });
 export const tune = z.strictObject({ to: z.number() });

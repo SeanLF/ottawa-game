@@ -9,6 +9,10 @@ Leaves of maple, linden, elm, birch and willow: ambientCG LeafSet010, LeafSet004
 Low plants
 Fern, grasses, gazania and periwinkle: Poly Haven models fern_02, grass_medium_01, grass_medium_02, flower_gazania, periwinkle_plant, https://polyhaven.com (CC0)
 Tulips: made for this map with three.js
+Lawn and clover grain: ambientCG, Grass005 and Grass006, https://ambientcg.com (CC0)
+
+Paving
+Setts, cobbles, fans, herringbone, basket weave, flagstones and planks: Poly Haven materials cobblestone_color, cobblestone_floor_08, floor_pattern_02, herringbone_brick_03, double_brick_floor, rock_tile_floor, brown_planks_09, https://polyhaven.com (CC0). Changed: colours evened out, tops rounded
 
 People and dogs
 Adults, children and their motion: Microsoft Rocketbox avatar library, copyright Microsoft Corporation (MIT), https://github.com/microsoft/Microsoft-Rocketbox
@@ -20,3 +24,208 @@ Horse: Horse Run Cycle On Place by Amitesh Nandan, https://sketchfab.com/3d-mode
 Outdoor rinks
 Outlines: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright
 Kinds, huts and lights of the rinks: City of Ottawa open data, layer Outdoor Rinks, https://maps.ottawa.ca/arcgis/rest/services/Parks_Inventory/MapServer/13
+
+Tennis and pickleball courts
+Outlines: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright
+Names, surfaces and lamps of the courts: City of Ottawa open data, layers Tennis Courts and Pickleball Courts, https://maps.ottawa.ca/arcgis/rest/services/Parks_Inventory/MapServer
+Forehand and backhand: The used tennis motion capture dataset was obtained from https://tennisdb.cs.pollub.pl at the Lublin University of Technology. Changed: one of each, right-handed, 33 pictures a second, fitted to the people of this map
+
+Kìwekì Point and the works round the National Gallery of Canada
+Places and lines: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright
+Kìwekì Point, Whispering Point and Pìdàban Footbridge: Patkau Architects with Janet Rosenberg & Studio, for the National Capital Commission, 2025
+Moose, Bear, Thunder Bird, Grey Jay (Wisakedjak), Otter, Walleye and Beaver: John Tenasco (Algonquin), 2025
+Samuel de Champlain and Kichi Zìbì Innini: Hamilton MacCarthy
+One Hundred Foot Line: Roxy Paine, 2010. Black Nest and Water Planet: Bill Vazan, 1991 and 2001. Nature Will Reclaim You: Nicholas Galanin (Tlingit and Unangax̂), 2013. Majestic: Michel de Broin, 2011. All in the collection of the National Gallery of Canada
+Drawn by hand after photos by zzptichka, Fotoshi, https://fotoshi.com (CC BY 4.0), and by Harleyd613 and Jeangagnon (CC BY-SA 4.0) and Michel Rathwell (CC BY 2.0), Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:Nepean_Point
+Bodies of the two bronzes: Microsoft Rocketbox avatar library, copyright Microsoft Corporation (MIT). Changed: pose, clothes and tools
+
+The National Gallery of Canada and its curatorial wing
+Architect: Moshe Safdie, 1988. Our own models from OpenStreetMap parts (ODbL)
+Shapes after photos: La montée vers la pointe Nepean 1 and 2, Musée des beaux-arts du Canada 001, 004, 008 and 010 by Jeangagnon (CC BY-SA 4.0), Hayden Soloviev (CC BY 4.0), joanne clifford and Brent Eades (CC BY 2.0), Pierre André (CC BY-SA 4.0) and Flibirigit (public domain), all Wikimedia Commons; one photo of the entrance on Fotoshi
+
+The first Centre Block of Parliament with the Victoria Tower
+Drawn after Édifice du centre du Parlement du Canada entre 1877 et 1880, Topley Studio (public domain); Parliament Buildings, original Centre Block with the Victoria Tower, D. A. McLaughlin, about 1880 (public domain); Centre Block pre 1916, William James Topley, Library and Archives Canada (public domain); Detroit Photographic Company (0953), about 1900 (public domain); Plan of the original central parliament building, G. E. Desbarats, 1867 (public domain), all Wikimedia Commons
+
+The town of 1893: its streets, railways, waters and houses
+OpenHistoricalMap contributors, CC0. https://www.openhistoricalmap.org
+O'Connor and Cartier Street, William Street, Market Square and the edge of the town: Ottawa, Wagner & Debes, in Baedeker's Canada, 1894 (public domain), Wikimedia Commons
+Today's lines and years of building: OpenStreetMap contributors (ODbL) and Wikidata (CC0). The wooden houses between them are our guess
+
+The sawmills, lumber yards, log booms and rafts of the 1890s
+Drawn after Tail race and saw mills, William Notman, 1872; Lumber piling grounds, Ottawa, The Notman Studio, about 1875; Timber raft, William James Topley, 1880; Perley and Pattee sawmill, Notman, about 1890; Timber slide, Chaudière Falls, Bronson Family, 1890; Hull, Quebec from Ottawa, Henry Joseph Woodside, 1896; E. B. Eddy, 1901 (all public domain), all Wikimedia Commons
+Streets kept free: OpenStreetMap contributors (ODbL). Which ground held lumber: Ottawa, Wagner & Debes, in Baedeker's Canada, 1894 (public domain); the rows themselves are our guess
+
+The paper mill in Hull and the works of E. B. Eddy
+Outlines: OpenStreetMap contributors (ODbL). Heights: High Resolution Digital Elevation Model, Natural Resources Canada (Open Government Licence, Canada)
+The mill of today after Kruger mill Gatineau by Oaktree b (CC BY-SA 4.0) and Gatineau, view from the Peace Tower by Andrijko Z. (CC BY-SA 3.0), Wikimedia Commons
+The sulphite department after The E.B.Eddy Co. - 1910, Archives Le Droit (public domain), and Hull, Quebec, from Nepean Point, c. 1923 to 1924, by W. J. Bolton (public domain), Wikimedia Commons
+Lettering: Carlito, https://github.com/google/fonts (SIL Open Font License)
+
+Shelters and station doors
+Outlines and places: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright
+Drawn by hand after photos by zzptichka and rps333, Fotoshi, https://fotoshi.com (CC BY 4.0)
+Lettering: Carlito, https://github.com/google/fonts (SIL Open Font License)
+
+Weapons in the games
+Shapes: Quaternius, 50 Low Poly Guns, https://quaternius.com/packs/ultimategun.html (CC0)
+Shots, reloads and clicks: The Free Firearm Sound Library by Still North Media, https://archive.org/details/the-free-firearm-sound-effects-library-by-still-north-media (CC0). Changed: cut, filtered and made louder
+How he carries, raises and aims a gun: Ubisoft La Forge Animation Dataset (LAFAN1), copyright Ubisoft Entertainment, https://github.com/ubisoft/ubisoft-laforge-animation-dataset, CC BY-NC-ND 4.0, https://creativecommons.org/licenses/by-nc-nd/4.0/. For this private map only: fitted to the player, so it must not be passed on
+How he shoots and reloads, and takes a long gun from his back: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0). Changed: fitted to the player
+How he jumps, falls and lands: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0): jump-start, jump-running, freefall, jump-land. Changed: fitted to the player
+How he runs and sprints: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0): sprint. Changed: fitted to the player, made even on both feet, and mixed with his jog
+How the undead walk, run, crawl, scream, grab and fall: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0): zombie-walk, zombie-walk-2, zombie-walk-3, walk-injured, walk-large, zombie-run, crawl, zombie-yell, zombie-scratch, death-a, death-b, death-d, death-spin-rm, hit-knockback-rm. Changed: fitted to every body; the runner's arms trail behind him, the crawler's legs drag
+Smoke, sparks and chips move with three.quarks, https://github.com/Alchemist0823/three.quarks (MIT)
+
+Voices that call out achievements
+Four invented voices, made with OpenAI Codex for this city. Nobody real speaks there
+
+Music
+Maple Leaf Rag, Frogs Legs Rag, City Sunshine, Study and Relax, Connecting Rainbows, Midnight in the Green House, Future Setting A, Old Time Piano Slow Car Chase: Kevin MacLeod, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+The Celebrated Minuet for Piano, Magic in the Garden: Rafael Krux, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Folk Song: Brian Boyko, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Isolation Waltz, Neptunian Princess, Patron Saint of Heists, Drop Point: Bryan Teoh, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Be Chillin, Parhelion: Alexander Nakarada, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Chill Urban, Electronic Q 80s Incarnate, ElectroFreak, Drum n Bass B Drive: Frank Nora, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Goldcrest: James Anderson, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+River Meditation: Jason Shaw, FreePD.com, https://archive.org/details/freepd (public domain, CC0 1.0)
+Changed: brought to one loudness.
+
+Recorded sounds
+04776 Noisy street car moving.wav: Robinhood76, https://freesound.org/s/213560/ (CC BY-NC 3.0)
+13FMikovaA_jawa volnoběh.wav: 13FPanska_Mikova_Adela, https://freesound.org/s/378339/ (CC0 1.0)
+13FMikovaA_simson volnoběh.wav: 13FPanska_Mikova_Adela, https://freesound.org/s/378347/ (CC0 1.0)
+20071103.circular.saw.wav: dobroide, https://freesound.org/s/43554/ (CC BY 3.0)
+20080320.fuente.1.wav: dobroide, https://freesound.org/s/50932/ (CC BY 3.0)
+2010 Corolla High Idle.wav: DomainHunter, https://freesound.org/s/364836/ (CC BY-NC 3.0)
+2012 Camry 2200rpm.wav: DomainHunter, https://freesound.org/s/370320/ (CC BY 3.0)
+20170507_horse.snort.wav: dobroide, https://freesound.org/s/392307/ (CC BY 3.0)
+ahh 2.wav: jrssandoval, https://freesound.org/s/68136/ (CC0 1.0)
+AMB_Siren_Police_Misc_Stationary_001.wav: conleec, https://freesound.org/s/159743/ (CC0 1.0)
+American robins: National Park Service and MSU Acoustic Atlas, Jennifer Jerrett, https://www.nps.gov/yell/learn/photosmultimedia/sounds-americanrobins.htm (public domain)
+audi a4 allroad 20TFSI exterior passby 70kmph following mono NTG3.wav: Soundholder, https://freesound.org/s/425381/ (CC BY 3.0)
+Bang/Explosion Metallic: Werra, https://freesound.org/s/244394/ (CC0 1.0)
+Bell Ring: qubodup, https://freesound.org/s/168709/ (CC0 1.0)
+BiciBrake.wav: thegreenguerilla, https://freesound.org/s/164307/ (CC BY 3.0)
+Bicycle passing.aif: beskhu, https://freesound.org/s/276001/ (CC0 1.0)
+bicycle-bell_02.wav: newagesoup, https://freesound.org/s/383595/ (CC0 1.0)
+bicycle-bell_16.wav: newagesoup, https://freesound.org/s/383629/ (CC0 1.0)
+Bike bell: dersuperanton, https://freesound.org/s/434818/ (CC BY 3.0)
+Bike tire on dirt road.wav: SpliceSound, https://freesound.org/s/218301/ (CC0 1.0)
+Birds_Cardinal_2010_06_RingTone.wav: cicada1960, https://freesound.org/s/161084/ (CC BY-NC 3.0)
+Blanche Steam  Whistle.wav: Benboncan, https://freesound.org/s/67048/ (CC BY 3.0)
+blue jay.wav: cognito perceptu, https://freesound.org/s/57906/ (CC0 1.0)
+Body fall_01.wav: Adam_N, https://freesound.org/s/346695/ (CC0 1.0)
+Body fall_02.wav: Adam_N, https://freesound.org/s/346694/ (CC0 1.0)
+Body fall_04.wav: Adam_N, https://freesound.org/s/346692/ (CC0 1.0)
+Boreal chorus frogs: National Park Service and MSU Acoustic Atlas, Jennifer Jerrett, https://www.nps.gov/yell/learn/photosmultimedia/sounds-chorusfrogs.htm (public domain)
+BS_Hit_15.wav: eardeer, https://freesound.org/s/337354/ (CC BY 3.0)
+BS_Hit_21.wav: eardeer, https://freesound.org/s/337367/ (CC BY 3.0)
+Bus Engine 01 LOOP3.wav: Koops, https://freesound.org/s/12500/ (CC BY 3.0)
+Bus Motor/Engine Sound Loop: qubodup, https://freesound.org/s/54909/ (CC0 1.0)
+Cabalgando.wav: nmarciniegasm, https://freesound.org/s/237309/ (CC0 1.0)
+canda geese.wav: keweldog, https://freesound.org/s/201726/ (CC0 1.0)
+Car Horn: Audy_Leonard, https://freesound.org/s/431841/ (CC0 1.0)
+car_horn-2x.mp3: zerolagtime, https://freesound.org/s/66586/ (CC0 1.0)
+car-horn.wav: krissyeliot, https://freesound.org/s/125520/ (CC0 1.0)
+Church Bell: CosmicEmbers, https://freesound.org/s/160689/ (CC BY 3.0)
+Cicada Insects 8_25_13 10_06 PM 2.wav: harryScary, https://freesound.org/s/268955/ (CC0 1.0)
+Concrete and Glass breaking in dumpster: rodincoil, https://freesound.org/s/321143/ (CC0 1.0)
+Crash.wav: Eponn, https://freesound.org/s/420356/ (CC0 1.0)
+Crash.wav: FxKid2, https://freesound.org/s/367624/ (CC0 1.0)
+craw.WAV: inchadney, https://freesound.org/s/69008/ (CC BY 3.0)
+Crowd gasp.wav: Adam_N, https://freesound.org/s/324895/ (CC0 1.0)
+Debrecen_Tram_pass by_CsG.wav: csaszi, https://freesound.org/s/332154/ (CC BY 3.0)
+Distent gunshot: CosmicEmbers, https://freesound.org/s/387477/ (CC BY 3.0)
+door slide: OpenAI Sound, https://openai.com (made for this game)
+escalator: OpenAI Sound, https://openai.com (made for this game)
+F8_wind leaves.mp3: Iamgiorgio, https://freesound.org/s/371719/ (CC0 1.0)
+Female Scream.wav: irenearandapares, https://freesound.org/s/219653/ (CC BY 3.0)
+Fist Hitting Hand: Timmeh515, https://freesound.org/s/413292/ (CC0 1.0)
+flapping cloth.wav: memuse, https://freesound.org/s/280205/ (CC0 1.0)
+Footstep_Dirt.wav: FallujahQc, https://freesound.org/s/403164/ (CC BY 3.0)
+Footsteps - Wooden Floor.wav: myrararara, https://freesound.org/s/412785/ (CC BY 3.0)
+Footsteps on concrete: callumgrgbrrgbrvb, https://freesound.org/s/431902/ (CC0 1.0)
+Footsteps_6_Dirt_shoe.wav: monte32, https://freesound.org/s/353799/ (CC0 1.0)
+Footsteps, Tile, Male Sneakers, Fast Pace.wav: SpliceSound, https://freesound.org/s/170505/ (CC0 1.0)
+Gasp 1 with surprise.wav: jayfrosting, https://freesound.org/s/333412/ (CC0 1.0)
+gasp01.wav: FreqMan, https://freesound.org/s/31356/ (CC BY 3.0)
+gasp05.wav: FreqMan, https://freesound.org/s/31360/ (CC BY 3.0)
+glass and scrap metal trash hit: ChrisReierson, https://freesound.org/s/383988/ (CC BY 3.0)
+Glass Falling and Breaking: shortshorts, https://freesound.org/s/372919/ (CC BY 3.0)
+Henkilöauto, tulo asfaltilla, jarrutus / A car approaching on asphalt, braking, tyres screeching, Dodge Charger 471 V8: YleArkisto, https://freesound.org/s/244782/ (CC BY 3.0)
+Hit on wood - 2: Aiwha, https://freesound.org/s/190020/ (CC BY 3.0)
+Hit on wood - 6: Aiwha, https://freesound.org/s/190024/ (CC BY 3.0)
+Hit on wood - 7: Aiwha, https://freesound.org/s/190023/ (CC BY 3.0)
+HittingBoxingBag.wav: 140084, https://freesound.org/s/324677/ (CC BY-NC 3.0)
+horse snort 2.wav: ERH, https://freesound.org/s/32043/ (CC BY 3.0)
+Horse walk with shoes: SAE HO OH, https://freesound.org/s/345656/ (CC0 1.0)
+Horse Whinny 1.wav: GoodListener, https://freesound.org/s/322445/ (CC BY 3.0)
+horse.mp3: 3bagbrew, https://freesound.org/s/59569/ (CC BY 3.0)
+HorseNeigh02(03).wav: n_audioman, https://freesound.org/s/321947/ (CC BY 3.0)
+Human Walks in Sneaks: scriotxstudios, https://freesound.org/s/348752/ (CC BY 3.0)
+Impact - Shatter - 2: LiamG_SFX, https://freesound.org/s/323077/ (CC BY-NC 3.0)
+Indoor adult murmur, large group.wav: SpliceSound, https://freesound.org/s/260123/ (CC0 1.0)
+Indoor adult murmur, medium group.wav: SpliceSound, https://freesound.org/s/260122/ (CC0 1.0)
+Indoor adult murmur, small group.wav: SpliceSound, https://freesound.org/s/260121/ (CC0 1.0)
+JSB_Electrical hum SWITCH OFF buzz subway.aif: lugarshz, https://freesound.org/s/175081/ (CC BY-NC 3.0)
+Kulkuset, rytmikäs kilinä / Jingle bells, rhytmical, like sleigh bells, interior: YleArkisto, https://freesound.org/s/370787/ (CC BY 3.0)
+Lapping Waves and Sea Gulls 1.wav: digifishmusic, https://freesound.org/s/43778/ (CC BY 3.0)
+Large_crowd_far_away_stereo.wav: eguobyte, https://freesound.org/s/360702/ (CC0 1.0)
+Male Gasp 1.wav: jawbutch, https://freesound.org/s/344407/ (CC0 1.0)
+Male Scream 11: jorickhoofd, https://freesound.org/s/179319/ (CC BY 3.0)
+Male Scream 9: jorickhoofd, https://freesound.org/s/179315/ (CC BY 3.0)
+male scream.aif: MAJ061785, https://freesound.org/s/85554/ (CC BY 3.0)
+metal-hammer-hit-01.wav: Vehicle, https://freesound.org/s/319529/ (CC0 1.0)
+MISC_Police_Siren_Start_Away_001.wav: conleec, https://freesound.org/s/159750/ (CC0 1.0)
+MISC_Police_Siren_Wailer_Static_001.wav: conleec, https://freesound.org/s/159753/ (CC0 1.0)
+mp footsteps.wav: cmusounddesign, https://freesound.org/s/85132/ (CC BY 3.0)
+NIAGARA WATERS ROARING.mp3: KevinT1001, https://freesound.org/s/379905/ (CC0 1.0)
+OLD Trolleybus doors.wav: temawas, https://freesound.org/s/133050/ (CC0 1.0)
+paint splat: OpenAI Sound, https://openai.com (made for this game)
+Police Siren Yelp.mp3: MultiMax2121, https://freesound.org/s/156868/ (CC0 1.0)
+Powerful Crush: CosmicEmbers, https://freesound.org/s/387349/ (CC BY 3.0)
+PUNCH-BOXING-01.wav: newagesoup, https://freesound.org/s/348244/ (CC0 1.0)
+PUNCH-BOXING-02.wav: newagesoup, https://freesound.org/s/348243/ (CC0 1.0)
+Rainfall by Krucifix Productions.wav: Krucifix1974, https://freesound.org/s/323638/ (CC0 1.0)
+Red-winged blackbird: National Park Service and MSU Acoustic Atlas, Jennifer Jerrett, https://www.nps.gov/yell/learn/photosmultimedia/sounds-redwingedblackbird.htm (public domain)
+reload revolver: OpenAI Sound, https://openai.com (made for this game)
+Renault Master F3500 dCi135 Foley Horn Outside Mono.wav: Soundholder, https://freesound.org/s/425848/ (CC BY 3.0)
+Ricochet metal2.wav: CGEffex, https://freesound.org/s/96630/ (CC BY 3.0)
+Ringing a Hand Bell.wav: Tewkesound, https://freesound.org/s/140150/ (CC BY 3.0)
+Seagull_03.wav: RSilveira_88, https://freesound.org/s/216204/ (CC BY 3.0)
+Ship Bell Single Ring: Sojan, https://freesound.org/s/353233/ (CC0 1.0)
+Shotgun Firing with Casings: ShawnyBoy, https://freesound.org/s/164937/ (CC0 1.0)
+skate glide: OpenAI Sound, https://openai.com (made for this game)
+skate stop: OpenAI Sound, https://openai.com (made for this game)
+sling snap: OpenAI Sound, https://openai.com (made for this game)
+Small Waterfall at the Mill: willstepp, https://freesound.org/s/188295/ (CC0 1.0)
+Smith hammer.flac: cylon8472, https://freesound.org/s/365194/ (CC BY 3.0)
+snorting horse.wav: soundslikewillem, https://freesound.org/s/418427/ (CC BY-NC 3.0)
+Snow Footsteps Foley 1222014.flac: THEWULFMAN, https://freesound.org/s/215137/ (CC BY 3.0)
+sparrows.in.the.open.mp3: dobroide, https://freesound.org/s/4221/ (CC BY 3.0)
+Squeaking tram arriving.wav: dersinnsspace, https://freesound.org/s/417658/ (CC0 1.0)
+Steam Whistle.mp3: Bidone, https://freesound.org/s/71778/ (CC0 1.0)
+stepping on crunchy grass.wav: sjturia, https://freesound.org/s/370931/ (CC BY 3.0)
+Surprised Woman ogg: silversatyr, https://freesound.org/s/333267/ (CC BY 3.0)
+Sword Movement Single 1: deleted_user_6479820, https://freesound.org/s/395266/ (CC0 1.0)
+Sword Movement Single 2: deleted_user_6479820, https://freesound.org/s/395265/ (CC0 1.0)
+Sword Movement Single 3: deleted_user_6479820, https://freesound.org/s/395264/ (CC0 1.0)
+The Free Firearm Sound Library: Still North Media, https://archive.org/details/the-free-firearm-sound-effects-library-by-still-north-media (CC0 1.0)
+till: OpenAI Sound, https://openai.com (made for this game)
+truck or cart pass heavy rattle metal wood stuff Gaza 2016.wav: kyles, https://freesound.org/s/406883/ (CC0 1.0)
+Volkswagen Golf II 1.6 Diesel Exterior Brake Tyres Friction Medium Mono.wav: Soundholder, https://freesound.org/s/425861/ (CC BY 3.0)
+VSCO 2 Community Edition: Versilian Studios, https://github.com/sgossner/VSCO-2-CE (CC0 1.0)
+whip crack B.wav: cetsoundcrew, https://freesound.org/s/397662/ (CC BY 3.0)
+Whip Crack Swish: deleted_user_6479820, https://freesound.org/s/394099/ (CC0 1.0)
+whislingwind.WAV: stomachache, https://freesound.org/s/45642/ (CC0 1.0)
+wind chimes.wav: DC2014, https://freesound.org/s/231409/ (CC BY 3.0)
+Winter, Windy (Looped): TheDweebMan, https://freesound.org/s/333900/ (CC BY 3.0)
+Woman Scream 1: J.Zazvurek, https://freesound.org/s/353296/ (CC BY 3.0)
+Woman Scream 3: J.Zazvurek, https://freesound.org/s/353295/ (CC BY 3.0)
+Woman Scream 4: J.Zazvurek, https://freesound.org/s/353291/ (CC BY 3.0)
+women_scream_AAA.aiff: thanvannispen, https://freesound.org/s/9429/ (CC BY 3.0)
+Wood - Chopping 4: ldezem, https://freesound.org/s/386222/ (CC0 1.0)
+Wood_Chop_01.wav: dheming, https://freesound.org/s/240980/ (CC BY 3.0)
+Woosh 10: ihitokage, https://freesound.org/s/395336/ (CC0 1.0)
+The clips with a number come from the dataset FSD50K by E. Fonseca, X. Favory, J. Pons, F. Font and X. Serra, https://zenodo.org/records/4060432 (CC BY 4.0), which took them from Freesound
+Changed: cut, one channel, filtered, brought to one loudness, some closed to a ring. Licences: https://creativecommons.org/licenses/by/3.0/, https://creativecommons.org/licenses/by-nc/3.0/, https://creativecommons.org/publicdomain/zero/1.0/

@@ -66,4 +66,8 @@ function SelectItem({ className, children, note, ...props }: SelectPrimitive.Ite
   )
 }
 
-export { Select, SelectContent, SelectItem, SelectTrigger, SelectValue }
+function SelectSeparator({ className, ...props }: SelectPrimitive.Separator.Props) {
+  return <SelectPrimitive.Separator data-slot="select-separator" className={cn("mx-2.5 my-1.25 h-px bg-border", className)} {...props} />
+}
+
+export { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue }

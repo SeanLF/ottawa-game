@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const padButtons = {
   Gamepad_FaceButton_Bottom: 0, Gamepad_FaceButton_Right: 1, Gamepad_FaceButton_Left: 2, Gamepad_FaceButton_Top: 3,
-  Gamepad_RightShoulder: 5, Gamepad_LeftTriggerAxis: 6, Gamepad_RightTriggerAxis: 7, Gamepad_Special_Left: 8, Gamepad_Special_Right: 9,
+  Gamepad_LeftShoulder: 4, Gamepad_RightShoulder: 5, Gamepad_LeftTriggerAxis: 6, Gamepad_RightTriggerAxis: 7, Gamepad_Special_Left: 8, Gamepad_Special_Right: 9,
   Gamepad_LeftThumbstick: 10, Gamepad_RightThumbstick: 11, Gamepad_DPad_Up: 12, Gamepad_DPad_Down: 13, Gamepad_DPad_Left: 14, Gamepad_DPad_Right: 15, Touchpad: 17,
 } as const;
 export const padSticks = { Gamepad_Left2D: 0, Gamepad_Right2D: 2 } as const;
@@ -12,9 +12,11 @@ export type PadKey = PadButton | PadStick;
 const ways = z.templateLiteral([z.enum(Object.keys(padButtons) as [PadButton, ...PadButton[]]), ":", z.enum(["+", "-"]), z.enum(["x", "y"])]);
 const padKeys = [...Object.keys(padButtons), ...Object.keys(padSticks)] as [PadKey, ...PadKey[]];
 
+/** Under which heading the list of controls shows it. */
+export const PARTS = ["Moving", "Hands and rides", "Map and camera", "World", "Menu"] as const;
 const control = z.strictObject({
   action: z.string().regex(/^[a-z]+$/), is: z.enum(["stick", "hold", "press"]), says: z.string().min(1),
-  keyboard: z.array(z.string().min(1)), gamepad: z.array(z.union([z.enum(padKeys), ways])), hidden: z.literal(true).optional(),
+  keyboard: z.array(z.string().min(1)), gamepad: z.array(z.union([z.enum(padKeys), ways])), hidden: z.literal(true).optional(), /** Its keys do nothing else in this layer, not even when held. */ alone: z.literal(true).optional(), part: z.enum(PARTS).optional(),
 });
 const controlSet = z.strictObject({ extends: z.string().optional(), only: z.array(z.string()).optional(), controls: z.array(control) });
 export const controlSets = z.record(z.string(), controlSet);
@@ -24,7 +26,7 @@ export type Sets = z.infer<typeof controlSets>;
 export type Remapping = z.infer<typeof remapping>;
 
 export const keyName = (k: string) => k.length > 1 ? k.split(":")[0] : k;
-const claims = (c: Control, k: string) => (c.is === "stick" ? ["press", "hold"] : [c.is]).map((kind) => `${kind} ${keyName(k)}`);
+const claims = (c: Control, k: string) => (c.is === "stick" || c.alone ? ["press", "hold"] : [c.is]).map((kind) => `${kind} ${keyName(k)}`);
 const claimed = (c: Control) => [...c.keyboard, ...c.gamepad].flatMap((k) => claims(c, k));
 export const conflicts = (controls: Control[]) => {
   const owner = new Map<string, string>(), found = new Set<string>();

@@ -6,9 +6,9 @@ import { builder, DARK, KIND, LEATHER, p3, PART, RUBBER, STEEL, WICKER, WOOD } f
 import { io } from "./source.mjs";
 
 const [to] = process.argv.slice(2), write = writer(io, true), RAD = Math.PI / 180;
-const wheel = (b, r, z, part, { spokes = 24, tyre = 0.019, rim = STEEL, hub = 0.022 } = {}) => {
+const wheel = (b, r, z, part, { spokes = 24, tyre = 0.019, rim = STEEL, hub = 0.022, tread = RUBBER } = {}) => {
   const o = { part }, side = b.at(0, r, z, 0, Math.PI / 2);
-  b.add(new TorusGeometry(r - tyre, tyre, b.fine ? 8 : 4, b.fine ? 40 : 16), RUBBER, { ...o, m: side });
+  b.add(new TorusGeometry(r - tyre, tyre, b.fine ? 8 : 4, b.fine ? 40 : 16), tread, { ...o, m: side });
   b.add(new TorusGeometry(r - tyre * 2.3, tyre * 0.62, b.fine ? 5 : 3, b.fine ? 40 : 14), rim, { ...o, m: side });
   b.tube([p3(-0.05, r, z), p3(0.05, r, z)], hub, STEEL, { ...o, sides: 8 });
   for (let k = 0; k < (b.fine ? spokes : 8); k += 1) { const a = k / (b.fine ? spokes : 8) * Math.PI * 2, lean = a + (k % 4 < 2 ? 0.12 : -0.12), s = k % 2 ? 0.032 : -0.032; b.tube([p3(s, r + Math.cos(lean) * hub, z + Math.sin(lean) * hub), p3(0, r + Math.cos(a) * (r - tyre * 2.6), z + Math.sin(a) * (r - tyre * 2.6))], b.fine ? 0.0016 : 0.003, "#c4c9cc", { ...o, sides: 3 }); }
@@ -60,7 +60,30 @@ const lowFrame = (b, spec, { thick = 0.019, battery = false, colour = "#ffffff" 
   if (battery) { b.box(0.11, 0.07, 0.36, DARK, 0, rr * 2 + 0.114, rz); b.box(0.074, 0.022, 0.32, STEEL, 0, rr * 2 + 0.076, rz); b.box(0.06, 0.05, 0.02, "#0c1a20", 0, top.y + 0.02, top.z - 0.03, { part: PART.bars, kind: KIND.glass }); }
   return { up, rr, rz, fr, fz, top, high };
 };
+/** What both bicycles of the 1890s share: tyres of pale rubber, a sprung leather saddle, a brake that presses on the front tyre, and an oil lamp. */
+const early = (b, spec) => {
+  const [[fr, fz], [rr, rz]] = spec.wheels, fit = frame.fits.upright, kind = KIND.paint, W = "#ffffff", up = saddle(b, fit, { leather: LEATHER, wide: 1.2 }), o = { part: PART.bars }, tread = "#8d877a", seat = { part: PART.seat };
+  wheel(b, fr, fz, PART.front, { tyre: 0.018, spokes: 32, tread }); wheel(b, rr, rz, PART.roll, { tyre: 0.018, spokes: 36, tread });
+  const { crown } = fork(b, fr, fz, PART.bars, W, kind), head = headOf(fr, fz), low = steering(head, fr + 0.085), high = steering(head, fr + 0.25), top = steering(head, fr + 0.42), rod = p3(0, 0.012, 0.034);
+  b.tube([low, high], 0.02, W, { kind }); b.tube([crown, top], 0.012, STEEL, { ...o, sides: 8 }); uprightBars(b, top); stays(b, up, rr, rz, ...fit.bottom, 0.46);
+  for (const s of [1, -1]) b.tube([up(0.6).add(p3(s * 0.055, -0.075, -0.05)), up(0.6).add(p3(s * 0.055, -0.03, -0.06))], 0.017, STEEL, { ...seat, sides: 8 });
+  b.tube([top.clone().add(rod), crown.clone().add(rod), p3(0, fr * 2 + 0.012, fz - 0.02)], 0.0045, STEEL, { ...o, sides: 5 }); b.box(0.036, 0.008, 0.07, STEEL, 0, fr * 2 + 0.008, fz - 0.02, o);
+  const lamp = high.clone().add(p3(0, 0, 0.085)); b.box(0.062, 0.085, 0.06, "#2b2b2d", lamp.x, lamp.y, lamp.z, o); b.tube([lamp.clone().add(p3(0, 0.04, 0)), lamp.clone().add(p3(0, 0.068, 0))], 0.018, "#a9823a", { ...o, sides: 8 }); b.tube([lamp.clone().add(p3(0, 0, 0.03)), lamp.clone().add(p3(0, 0, 0.042))], 0.028, "#ffe2a8", { ...o, kind: KIND.lamp, sides: 12 }); b.tube([lamp, high], 0.008, STEEL, { ...o, sides: 5 });
+  return { up, low, high, fr, fz, rr, rz, y: fit.bottom[0], z: fit.bottom[1], kind, W };
+};
 const BUILD = {
+  safety: (b, spec) => {
+    const { up, low, high, rr, rz, y, z, kind, W } = early(b, spec);
+    b.tube([p3(0, y, z), up(0.5)], 0.015, W, { kind }); b.tube([high.clone().add(p3(0, -0.02, 0)), up(0.47)], 0.015, W, { kind }); b.tube([low.clone().add(p3(0, 0.02, 0)), p3(0, y, z)], 0.016, W, { kind });
+    drive(b, [y, z], rz, rr);
+  },
+  loop: (b, spec) => {
+    const { up, low, high, fr, fz, rr, rz, y, z, kind, W } = early(b, spec);
+    b.tube([p3(0, y, z), up(0.48)], 0.016, W, { kind });
+    b.tube([low.clone().add(p3(0, 0.02, 0)), p3(0, y + 0.13, z + 0.21), p3(0, y + 0.01, z + 0.04)], 0.016, W, { kind }); b.tube([high.clone().add(p3(0, -0.02, 0)), p3(0, y + 0.27, z + 0.2), up(0.2)], 0.015, W, { kind });
+    drive(b, [y, z], rz, rr, { guard: "#2a211b" }); fender(b, fr, fz, PART.bars, 30, 165, W); fender(b, rr, rz, 0, 8, 185, W);
+    if (b.fine) for (let k = 0; k < 11; k += 1) { const a = (20 + k * 9) * RAD, R = rr + 0.02; for (const s of [1, -1]) b.tube([p3(s * 0.03, rr + Math.sin(a) * R, rz + Math.cos(a) * R), p3(s * 0.045, rr + 0.03, rz + 0.03)], 0.0014, "#3a3128", { sides: 3 }); }
+  },
   city: (b, spec) => {
     const { high } = lowFrame(b, spec), y = high.y + 0.02, z = high.z + 0.21, o = { part: PART.bars }, bars = b.fine ? 9 : 0;
     const wall = (w, l, m) => { const g = new BoxGeometry(w, 0.22, 0.012), P = g.attributes.position; for (let k = 0; k < P.count; k += 1) if (P.getY(k) < 0) P.setX(k, P.getX(k) * 0.84); g.computeVertexNormals(); b.add(g, WICKER, { ...o, m: m.multiply(new Matrix4().makeTranslation(0, 0, l / 2)).multiply(new Matrix4().makeRotationX(0.11)) }); };
@@ -123,4 +146,4 @@ for (const [id, spec] of Object.entries(frame.bikes)) {
   list.push({ id: `bike-${id}`, paints: true, long: +(fz + fr - rz + rr).toFixed(2), wide: 0.62, tall: 1.8, front: +(fz + fr).toFixed(2), rear: +(rz - rr).toFixed(2), fit: spec.fit, gear: spec.gear, base: +(fz - rz).toFixed(2), parts: [[roll, 0, rr, rz], null, [crank, 0, y, z], [pedalLeft, 0, y, z], [pedalRight, 0, y, z], [bars, 0, fr, fz], [front, 0, fr, fz], [seat, 0, 0, 0], [bars, 0, ...stem]] });
   console.log(id, told.join("; "));
 }
-writeFileSync(`${to}/rides/bikes.json`, JSON.stringify(list));
+writeFileSync(`${to}/rides/bikes-2.json`, JSON.stringify(list));

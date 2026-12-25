@@ -1,0 +1,9 @@
+{
+  "starts": 200, "floor": -200, "holds": 400, "old": 30,
+  "pays": [
+    { "event": "over", "kinds": ["zombies won"], "sum": 500, "job": 1, "says": "Zombies cleared" },
+    { "event": "over", "kinds": ["paintball won"], "sum": 300, "job": 1, "says": "Paintball won" },
+    { "event": "point", "kinds": ["tennis won", "pickleball won"], "sum": 70, "job": 3, "says": "Point won" },
+    { "event": "cured", "kinds": ["dog"], "sum": 200, "job": 1, "says": "Dog cured" }
+  ]
+}

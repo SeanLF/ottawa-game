@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { type Block, maskOf } from "../city/block";
 import { CELL, image, me, patch, uni } from "../core";
+import { banks } from "../seats/places.ts";
 import { skies } from "../skies";
 import { world } from "../world";
 import { children } from "./children";
@@ -16,7 +17,7 @@ import { begin, weathered } from "./weather.ts";
 
 interface Land { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; track: (x: number, y: number, room: number) => boolean; posts: (x: number, y: number, room: number) => Iterable<{ x: number; y: number; r: number }> }
 type Drawn = Group & { hands: Hand[]; lanterns: (Lantern & { z: number })[] };
-const DAY = [8.5, 18.5], MOST = 220, COLD = 0.2, ICE = 60, FAR = 85, AGAIN = 0.4, SHEET = "/models/drawn-chalk-6", LIFT = 0.015;
+const DAY = [8.5, 18.5], MOST = 220, COLD = 0.2, ICE = 60, FAR = 85, AGAIN = 0.4, SHEET = "/models/drawn-chalk-6", LIFT = 0.015, SLATS = 0.465;
 const paving = async (tile: Block): Promise<(x: number, y: number) => number> => {
   const b = await createImageBitmap(await maskOf(tile, "mask"), { premultiplyAlpha: "none", colorSpaceConversion: "none" }), n = b.width, board = new OffscreenCanvas(n, n).getContext("2d", { willReadFrequently: true });
   if (!board) throw new Error("no canvas");
@@ -94,10 +95,11 @@ export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Bloc
     all.count = shown.length;
     all.instanceMatrix.needsUpdate = cells.needsUpdate = lifts.needsUpdate = fresh.needsUpdate = true;
   };
-  const out = (): boolean => me.dream > 0 && world.get().hour > DAY[0] && world.get().hour < DAY[1] && state.washed < 0.2 && skies().rain < 0.05 && uni.uSeason.value.x < 0.12;
+  const out = (): boolean => me.dream > 0 && world.get().game === "none" && world.get().hour > DAY[0] && world.get().hour < DAY[1] && state.washed < 0.2 && skies().rain < 0.05 && uni.uSeason.value.x < 0.12;
+  banks.set("painted", { near: () => (me.dream ? resting.flatMap(({ x, y, face }) => [-0.55, 0, 0.55].map((d) => ({ x: x - Math.sin(face) * d + Math.cos(face) * 0.03, y: y + Math.cos(face) * d + Math.sin(face) * 0.03, z: (land.height(x, y) ?? 0) + SLATS, face }))) : []) });
   return {
     marks: () => shown, drawings, crews: () => crews,
-    posts: (x: number, y: number, room: number): { x: number; y: number; r: number }[] => (learning || !me.dream ? [] : [...(out() ? crews.flat().map((h) => ({ x: h.x, y: h.y, r: 0.3 })) : []), ...resting.flatMap(({ x: a, y: b, face }) => [-0.55, 0, 0.55].map((d) => ({ x: a - Math.sin(face) * d, y: b + Math.cos(face) * d, r: 0.32 })))].filter((p) => Math.hypot(p.x - x, p.y - y) < room + 0.4)),
+    posts: (x: number, y: number, room: number): { x: number; y: number; r: number }[] => (learning || !me.dream ? [] : [...(out() ? crews.flat().map((h) => ({ x: h.x, y: h.y, r: 0.3 })) : []), ...resting.flatMap(({ x: a, y: b, face }) => [-0.55, 0, 0.55].map((d) => ({ x: a - Math.sin(face) * d, y: b + Math.cos(face) * d, r: 0.32, low: true })))].filter((p) => Math.hypot(p.x - x, p.y - y) < room + 0.4)),
     step: (dt: number): void => {
       state = weathered(state, wintry() ? 0 : skies().rain, dt);
       wash.value = wintry() ? 0.22 * skies().snowing : state.washed;

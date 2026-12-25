@@ -1,36 +1,52 @@
 import { input } from "../controls";
-import { offer, show as tell } from "../chrome/view";
+import { offer, see, show as tell } from "../chrome/view";
+import { sky } from "../fly/sky.ts";
 import { type State, world } from "../world";
-import { rows } from "./move.ts";
+import { owned, rows } from "./move.ts";
 import type { Player } from "./player";
 
-const ORDER: State["camera"][] = ["eyes", "shoulder", "photo"], FADE = "opacity 0.25s", LOOK = 300;
+const FADE = "opacity 0.25s", LOOK = 300, TIMES = 5;
 export const views = (player: Player): void => {
   const panels = document.querySelector<HTMLElement>("#ui");
-  let before: State["camera"] = "eyes", lent = false, last: State["ride"] = "bike";
+  let before: State["camera"] = "eyes", lent = false, wasOut = false, last: State["ride"] = "bike";
   const show = (on: boolean) => { if (panels) { panels.style.transition = FADE; panels.style.opacity = on ? "" : "0"; panels.inert = !on; } };
   const back = () => world.set({ camera: before === "photo" ? "eyes" : before });
+  /** On a ride and in the air the shoulder view is lent to him; what he chose himself comes back after it. */
+  const lends = (): void => {
+    const { ride, camera } = world.get(), out = ride !== "walk" || sky.up || sky.asks === "up";
+    if (out === wasOut) return;
+    wasOut = out;
+    if (out && camera === "eyes") { lent = true; world.set({ camera: "shoulder" }); }
+    if (!out && lent) { lent = false; if (camera === "shoulder") world.set({ camera: "eyes" }); }
+  };
   if (world.get().camera === "photo") world.set({ camera: "eyes" });
-  if (world.get().ride !== "walk") last = world.get().ride;
-  input.on("view", () => world.set({ camera: ORDER[(ORDER.indexOf(world.get().camera) + 1) % ORDER.length] }));
+  if (world.get().ride !== "walk" && owned(world.get().ride)) last = world.get().ride;
+  /** The photo camera lies on the wheel, so this only steps in and out of his eyes. */
+  input.on("view", () => { const { camera } = world.get(); if (camera === "photo") back(); else world.set({ camera: camera === "eyes" ? "shoulder" : "eyes" }); });
   input.on("board", () => { if (world.get().camera !== "photo") world.set({ ride: world.get().ride === "walk" ? last : "walk" }); });
+  input.on("photo", () => { if (world.get().camera === "photo") back(); else world.set({ camera: "photo" }); });
   input.on("panels", () => show(panels?.inert ?? false));
   input.on("unphoto", back);
   input.on("longer", () => player.zoom(0.8));
   input.on("wide", () => player.zoom(1.25));
-  let iced = false, usual: State["ride"] | null = null;
+  input.on("lace", () => { if (!iced || world.get().ride !== "walk") return false; world.set({ ride: "skates" }); return true; });
+  let said = 0, iced = false, usual: State["ride"] | null = null;
   setInterval(() => {
+    if (sky.up !== wasOut) lends();
     const now = player.onIce(), { ride, camera } = world.get();
+    /** Said again while he stands on the ice in his boots, for the first time may lie behind the loading screen. */
+    if (now && ride === "walk" && camera !== "photo" && see("ready") && see("hand") === "empty" && !player.seated() && !see("told") && said < TIMES) { said += 1; offer("arms", "Put on the skates"); }
     if (now === iced) return;
     iced = now;
-    if (now && ride === "walk") { usual = last; last = "skates"; if (camera !== "photo") offer("board", rows.skates.label); }
+    said = 0;
+    if (now && ride === "walk") { usual = last; last = "skates"; }
     else if (!now && usual && ride === "walk") { last = usual; usual = null; }
   }, LOOK);
   world.on((now, old) => {
     if (now.camera !== old.camera) { before = old.camera; const on = now.camera === "photo"; input.layer("photo", on); show(!on); }
     if (now.ride === old.ride) return;
     tell("told", false);
-    if (now.ride !== "walk") { last = now.ride; if (now.camera === "eyes") { lent = true; world.set({ camera: "shoulder" }); } }
-    else if (lent) { lent = false; if (now.camera === "shoulder") world.set({ camera: "eyes" }); }
+    if (now.ride !== "walk" && owned(now.ride)) last = now.ride;
+    lends();
   });
 };

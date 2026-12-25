@@ -1,5 +1,7 @@
 import * as THREE from "three";
-import { uni } from "../core";
+import { me, uni } from "../core";
+import { sounds } from "../games/sounds.ts";
+import { recorded } from "../sound/recorded.ts";
 import { twin } from "../twin";
 import { letters, type Sign } from "./build";
 import sizes from "./doors.json";
@@ -12,7 +14,7 @@ const { front, open, tall } = sizes, STYLES: Style[] = [
   { frame: [0.045, 0.046, 0.05], post: 0.16, bar: 0.07, canopy: [0.075, 0.077, 0.08], roof: null, deep: 1.5 },
   { frame: [0.36, 0.215, 0.105], post: 0.26, bar: 0.11, canopy: [0.42, 0.26, 0.13], roof: [0.1, 0.17, 0.045], deep: 1.9 },
 ];
-const BOARD = 0.44, SKIN = 0.05, LIP = 1.2;
+const BOARD = 0.44, SKIN = 0.05, LIP = 1.2, HEARD = 20;
 const dreamt = (x: number, y: number): boolean => { const w = uni.uWave.value, near = w.z - Math.hypot(x - w.x, y - w.y) > 22; return w.w > 0.5 ? near : !near; };
 const leaf = (style: Style): Shell => {
   const s = new Shell(), side: Segment = [0, 0, open, 0], b = style.bar;
@@ -46,7 +48,9 @@ const panes = (l: Lane, at: number): Shell => {
 };
 
 /** The street half of every door in both styles, and the sliding leaves. The leaves and panes hang in both worlds, because each world is drawn on its own. */
-export const entrances = (city: THREE.Scene, hall: THREE.Scene, plan: Plan, lanes: Lanes) => {
+export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, lanes: Lanes) => {
+  const city = new THREE.Group();
+  outdoors.add(city);
   const metal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.15 }), clear = () => new THREE.MeshStandardMaterial({ color: 0xdfeaea, transparent: true, opacity: 0.14, roughness: 0.05, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false }), glassOut = clear(), glassIn = clear();
   const glow = new THREE.MeshStandardMaterial({ color: 0xbfb09a, emissive: 0xffe2b8, emissiveIntensity: 0.4, side: THREE.DoubleSide }), day = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), lit = new Shell(), bright = new Shell(), signs: Sign[] = [], fronts: { lane: Lane; looks: THREE.Mesh[] }[] = [];
   for (const l of lanes.all) {
@@ -75,8 +79,10 @@ export const entrances = (city: THREE.Scene, hall: THREE.Scene, plan: Plan, lane
       mesh.instanceMatrix.needsUpdate = true;
     }
   };
+  const glides = recorded(sounds());
+  glides.wants("door slide");
   return {
-    day, street,
+    day, street, /** All of it that stands on the street. */ own: city,
     step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number) => {
       lanes.all.forEach((l, k) => {
         const { door } = l, near = (px: number, py: number, room: number) => Math.abs(px - door.at[0]) < room + 2 && Math.abs(outOf(door, px, py) - front) < room && Math.hypot(px - door.at[0], py - door.at[1]) < room + 1;
@@ -84,6 +90,7 @@ export const entrances = (city: THREE.Scene, hall: THREE.Scene, plan: Plan, lane
         if (!goal && Math.hypot(x - door.at[0], y - door.at[1]) < 60) for (const list of who) for (const p of list) if (near(p.x, p.y, 1.8)) goal = 1;
         const next = Math.max(0, Math.min(1, wide[k] + Math.sign(goal - wide[k]) * Math.min(Math.abs(goal - wide[k]), dt / sizes.slide))), dream = dreamt(door.at[0], door.at[1]) ? 1 : 0;
         if (next === wide[k] && dream === worn[k]) return;
+        if (!wide[k] && next && goal) { const dx = door.at[0] - x, dy = door.at[1] - y, far = Math.hypot(dx, dy); if (far < HEARD) glides.say("door slide", { left: far < 1 ? 0 : Math.sin(Math.atan2(dy, dx) - me.look), far }); }
         wide[k] = next;
         if (dream !== worn[k]) { worn[k] = dream; fronts[k].looks.forEach((m, n) => { m.visible = n === dream; }); }
         place(k, dream);
