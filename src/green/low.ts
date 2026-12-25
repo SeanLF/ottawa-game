@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CELL, HALF, image, patch, uni } from "../core";
 import { LOW, type Low } from "./kinds";
 import { drawnAt, seat, steep } from "./ground";
+import { sow } from "./lawn";
 import { sheets } from "./sheets";
 import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
 
@@ -156,7 +157,7 @@ const spread = (bed: Bed, view: THREE.Frustum) => {
 };
 const ball = new THREE.Sphere();
 export const underfoot = (scene: THREE.Scene, view: THREE.Frustum, drifts: Iterable<Drift | null>) => {
-  if (!asked) { asked = true; build(scene).then((b) => { beds = b; }, (e) => { console.error("no low plants", e); }); }
+  if (!asked) { asked = true; sow().catch((e) => console.error("no lawn grain", e)); build(scene).then((b) => { beds = b; }, (e) => { console.error("no low plants", e); }); }
   if (!beds) return;
   const eye = uni.uMe.value;
   for (const b of beds) b.count = 0;
