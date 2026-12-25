@@ -16,7 +16,11 @@ if (kind == 7.0) {
   ink = max(stem, max(head, out1));
 }
 float worn = 0.62 + 0.30 * noise2(vec2(lat * 6.0, s * 2.2) + vMark.w) + 0.08 * noise2(vec2(lat, s) * 26.0); vec3 tint = kind == 3.0 ? vec3(0.78, 0.55, 0.12) : vec3(0.80, 0.80, 0.77);
-if (kind > 7.5) {
+if (kind > 11.5) {
+  float worn2 = 0.86 + 0.20 * noise2(vec2(lat, s) * 1.7 + vMark.y * 7.0) + 0.10 * noise2(vec2(lat, s) * 21.0), cell2 = fract(s / 3.0) * 3.0;
+  tint = vec3(0.34, 0.33, 0.305) * worn2; float joint2 = max(1.0 - IN(0.015 - w, w - 0.015, lat, px), 1.0 - IN(0.015, 2.985, cell2, py)); tint *= 1.0 - 0.45 * joint2 * (1.0 - smoothstep(0.05, 0.25, max(px, py)));
+  ink = IN(-w, w, lat, px) * (1.0 - smoothstep(0.2, 0.6, vDream)) * (1.0 - 0.85 * smoothstep(0.1, 0.7, uSeason.x));
+} else if (kind > 7.5) {
   ink = IN(-w, w, lat, px); float grain1 = 0.88 + 0.24 * noise2(vec2(lat * 9.0, s * 9.0));
   if (kind == 9.0) { float dash1 = IN(-0.05, 0.05, lat, px) * IN(0.0, 1.5, fract(s / 4.5) * 4.5, py), side1 = 1.0 - IN(0.12 - w, w - 0.12, lat, px); tint = mix(vec3(0.42, 0.20, 0.13) * grain1, vec3(0.74, 0.70, 0.60), max(dash1, side1 * 0.8)); }
   if (kind == 10.0) { float rail1 = IN(0.67, 0.77, abs(lat), px); ink *= max(rail1, 0.0); tint = vec3(0.50, 0.49, 0.47); }
