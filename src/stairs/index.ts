@@ -6,12 +6,13 @@ import { ASHLAR, BOARD, MOSSY, OAK, SLAB } from "../water/kinds";
 import { built } from "../water/stone";
 import { BOTH, DREAM, face, type Heap, heap, type Spot, TODAY } from "../water/sweep";
 import { beds } from "./beds";
-import { type Cut, type Flight, flight, type Stair, flatAt, standing } from "./flight";
+import { rampAt } from "../under";
+import { type Cut, type Flight, flight, footed, type Stair, flatAt, standing } from "./flight";
 import rules from "./stairs.json";
 
 const all = new Map<number, Flight[]>(), CELL = 64, PLOT = 128;
 export const settle = (stairs: Stair[]): Flight[] => stairs.map((stair) => {
-  const f = flight(stair);
+  const f = flight(footed(stair, rampAt));
   for (let a = Math.floor(f.box[0] / CELL); a <= Math.floor(f.box[2] / CELL); a += 1) for (let b = Math.floor(f.box[1] / CELL); b <= Math.floor(f.box[3] / CELL); b += 1) all.set(cellOf(a, b), [...(all.get(cellOf(a, b)) ?? []), f]);
   return f;
 });

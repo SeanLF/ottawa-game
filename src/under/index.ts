@@ -3,13 +3,15 @@ import type { Spot } from "../drape";
 import { ASHLAR, BOARD, SLAB, WHITE } from "../water/kinds";
 import { built } from "../water/stone";
 import { BOTH, DREAM, type Edge, heap, type Node, sweep, TODAY } from "../water/sweep";
-import { type Dug, follows, lookup, type Opening, type Passage } from "./dig";
+import { type Dug, follows, lookup, type Opening, parted, type Passage } from "./dig";
 import { barriers, lay, nodesOf } from "./lay";
 import rules from "./under.json";
 
-const none = () => null, all: Passage[] = [];
+const none = () => null, all: Passage[] = [], ROOM = 2.2;
 let holes: Dug["ground"] = {}, floors: ReturnType<typeof lookup> = none, roofs: ReturnType<typeof lookup> = none;
 export const dig = ({ passages: list, ground }: Dug): Passage[] => { all.push(...list); holes = ground; floors = lookup(all.map((p) => p.floor)); roofs = lookup(all.map((p) => p.roof)); return list; };
+/** Opens the walls of the ramps where a stair comes down to them. */
+export const part = (step: (x: number, y: number) => number | null): Passage[] => { for (const p of all) p.walls = parted(p.walls, step); return all; };
 /** The floor of a way down under the open sky, or null. */
 export const rampAt = (x: number, y: number): number | null => (roofs(x, y) === null ? floors(x, y) : null);
 /** The floor of a passage under the ground, or null. */
@@ -22,6 +24,8 @@ export const beneath = (a: Spot, b: Spot): ((x: number, y: number) => number | n
 };
 /** Walls that hold a walker inside, in the form the player's collisions use. */
 export const held = (): number[] => all.flatMap((p) => barriers(p.walls.map(([, n]) => n)));
+/** Whether somebody at this height is down on the floor of a ramp or a passage. Only its own walls count there, and not the houses above. */
+export const down = (x: number, y: number, z: number): boolean => { const floor = floors(x, y); return floor !== null && z < floor + ROOM; };
 /** The ceiling over somebody inside a passage, or null for one who stands on the ground above it. */
 export const roofAt = (x: number, y: number, z: number): number | null => { const top = roofs(x, y); return top !== null && z < top ? top : null; };
 
