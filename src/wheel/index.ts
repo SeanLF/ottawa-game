@@ -85,6 +85,12 @@ const moved = (): void => {
 };
 export const wheel = {
   turn,
+  /** On a screen without keys it opens with one tap and stays until the next. */
+  open: (): void => { push = [0, 0]; show("wheel", { by: "wheel", page: see("hand") !== "empty" ? 0 : page, at: null }); input.layer("wheel", true); },
+  shut,
+  to: (n: number): void => { const now = see("wheel"); push = [0, 0]; if (now) show("wheel", { ...now, page: n, at: null }); },
+  /** A tap beside the middle, in shares of the way to the slots, takes what is there. */
+  tapped: (dx: number, dy: number): void => { const now = see("wheel"), at = now && aimed([dx, dy], slotsOf(now.page).length); if (!now || at === null) { shut(); return; } page = now.page; show("wheel", { ...now, at }); take(); },
   /** The menu takes a thing as the wheel does, and puts away what is in use. */
   choose: (s: Slot): void => { if (lit(s) && ((s.hand && s.hand !== "empty") || (s.set?.ride && s.set.ride !== "walk"))) away(s); else use(s); },
   /** What the menu points at, so that a number key gives it that number. */

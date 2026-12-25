@@ -13,8 +13,9 @@ export const mouse = [
   { symbol: "arrow.up.and.down", says: "Go forward or back", how: "Scroll" },
 ];
 export const touch: typeof mouse = [
+  { symbol: "figure.walk", says: "Walk, over the edge to run", how: "Left thumb" },
+  { symbol: "hand.draw", says: "Look around", how: "Drag" },
   { symbol: "hand.tap", says: "Go there", how: "Tap" },
-  { symbol: "hand.draw", says: "Look around", how: "Drag, one or two fingers" },
   { symbol: "arrow.up.and.down", says: "Go forward or back", how: "Pinch" },
   { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom the map", how: "Pinch on the map" },
 ];
@@ -57,7 +58,7 @@ addEventListener("keydown", (e) => {
 const ended = new Map<string, number>();
 let frames = 0;
 addEventListener("keyup", (e) => { if (counts.has(e.code)) ended.set(e.code, frames + 1); });
-addEventListener("blur", () => { counts.clear(); ended.clear(); });
+addEventListener("blur", () => { counts.clear(); ended.clear(); thumb.on.clear(); thumb.at = [0, 0]; thumb.far = false; });
 addEventListener("pointerdown", (e) => use(e.pointerType === "mouse" ? "mouse" : "touch"), true);
 addEventListener("pointermove", (e) => {
   if (e.pointerType !== "mouse" || device === "mouse") return;
@@ -69,8 +70,10 @@ addEventListener("pointermove", (e) => {
 const level = (k: string) => k in padButtons ? held?.buttons[padButtons[k as PadButton]]?.value ?? 0 : 1;
 const LET_GO = 0.05;
 const soft = (v: number) => Math.abs(v) > 0.15 ? v : 0, clip = (v: number) => Math.max(-1, Math.min(1, v));
+/** On a screen without keys: the stick under his left thumb, whether he pushes it over its edge, and the buttons he holds, each with the key it stands for. */
+const thumb = { at: [0, 0] as Pair, far: false, on: new Map<string, string | null>() };
 const stick = (action: string): Pair => {
-  const c = active.find((one) => one.action === action), sum = { x: 0, y: 0 };
+  const c = active.find((one) => one.action === action), sum = action === "walk" && c ? { x: thumb.at[0], y: thumb.at[1] } : { x: 0, y: 0 };
   for (const k of [...c?.keyboard ?? [], ...c?.gamepad ?? []]) {
     const [code, way] = k.split(":");
     if (code in padSticks) { const [x, y] = sticks[code as PadStick]; sum.x += x; sum.y += y; }
@@ -78,7 +81,7 @@ const stick = (action: string): Pair => {
   }
   return [clip(sum.x), clip(sum.y)];
 };
-const hold = (action: string) => { const c = active.find((one) => one.action === action); return Math.max(0, ...(c?.keyboard ?? []).map((k) => Number(counting(k))), ...(c?.gamepad ?? []).map((k) => counting(k) ? level(k as PadKey) : 0)); };
+const hold = (action: string) => { const c = active.find((one) => one.action === action); return Math.max(Number(!!c && (thumb.on.get(action) === null || (action === "hurry" && thumb.far))), ...(c?.keyboard ?? []).map((k) => Number(counting(k))), ...(c?.gamepad ?? []).map((k) => counting(k) ? level(k as PadKey) : 0)); };
 let running = loose;
 export const input = {
   device: () => device,
@@ -94,6 +97,15 @@ export const input = {
   get down(): ReadonlySet<PadKey> { return down; },
   stick,
   hold,
+  /** The stick on the glass. */
+  thumb: (at: Pair, far: boolean): void => { thumb.at = at; thumb.far = far; },
+  /** A button on the glass is the key of its action, so everything behind it is the same. An action without a key is held as it is. */
+  finger: (action: string, on: boolean): void => {
+    const was = thumb.on.get(action), key = active.find((one) => one.action === action)?.keyboard[0] ?? null;
+    if (!on) { thumb.on.delete(action); if (was && counts.has(was)) ended.set(was, frames + 1); return; }
+    thumb.on.set(action, key);
+    if (key) { ended.delete(key); press(key, (one) => one.keyboard.includes(key)); }
+  },
   on: (action: string, job: () => unknown) => { if (!known.has(action)) throw new Error(`no control ${action}`); jobs.set(action, job); },
   run: (action: string): unknown => jobs.get(action)?.(),
   heard: (f: () => void) => { heard.add(f); },
