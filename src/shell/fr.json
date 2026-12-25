@@ -1342,5 +1342,13 @@
  "That's a week's wages you're driving off with!": "C'est une semaine de paye que tu emportes !",
  "Whoa! Whoa, girl!": "Wô ! Wô, ma belle !",
  "A quarter a ride, and you pay first!": "Vingt-cinq cents la course, et on paye d'avance !",
- "The Citizen shall hear of this!": "Le Citizen va en entendre parler !"
+ "The Citizen shall hear of this!": "Le Citizen va en entendre parler !",
+ "Bell": "Sonnette",
+ "Horn": "Klaxon",
+ "Beep": "Bip",
+ "Whinny": "Hennir",
+ "Shout": "Crier",
+ "{0}, hold for the siren": "{0}, tenir pour la sirène",
+ "Horn, hold for the siren": "Klaxon, tenir pour la sirène",
+ "Hold to stop the siren": "Tenir pour arrêter la sirène"
 }
