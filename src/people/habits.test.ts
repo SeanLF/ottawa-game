@@ -23,5 +23,5 @@ test("roles choose from their own people, and nobody meets a twin while others a
 test("in the 1890s nobody jogs or carries a phone, a cup or a backpack", () => {
   let t = 0.137;
   const chance = () => (t = (t * 7.31 + 0.1713) % 1);
-  for (let k = 0; k < 600; k += 1) for (const stand of [true, false]) for (const of of [undefined, "students"]) for (const m of party(stand, { hour: 17, chill: 0.2, rain: 0, past: true, of }, chance).members) assert.ok(!["jog", "phone"].includes(m.act) && !["phone", "cup"].includes(m.carry) && !m.pack);
+  for (let k = 0; k < 600; k += 1) for (const stand of [true, false]) for (const only of [undefined, "students"]) for (const m of party(stand, { hour: 17, chill: 0.2, rain: 0, past: true, of: only }, chance).members) assert.ok(!["jog", "phone"].includes(m.act) && !["phone", "cup"].includes(m.carry) && !m.pack);
 });
