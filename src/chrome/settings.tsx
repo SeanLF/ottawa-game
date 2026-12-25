@@ -6,6 +6,7 @@ import { z } from "zod";
 import { input } from "../controls";
 import { sunAt } from "../light";
 import { owned, rows } from "../player/move.ts";
+import { past } from "../past";
 import { waiting as unmet } from "../rides/needs.ts";
 import { skies } from "../skies";
 import { shape, type State, world as record } from "../world";
@@ -24,10 +25,10 @@ const words = { "/style": "Ottawa", "/style/old": "1890s", "/hour": "Time", "/ca
 const eased = { "/loud": "Volume", "/colours": "Colour vision", "/colours/protan": "Weak red", "/colours/deutan": "Weak green", "/colours/tritan": "Weak blue" };
 const menus = ["/ride", "/game"], shares = ["/size", "/loud"], starts = ["/now", "/layers", "/camera", "/vibration"], bare = ["/style"], symbols: Record<string, string> = { transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk" };
 const winter = Object.entries<{ label: string; needs?: readonly string[] }>(rows).filter(([, { needs }]) => needs?.join() === "snow").map(([id]) => id);
-const waits = (): Waits => unmet(rows, skies().snow), waiting = (f: Field): Waits => f.path === "/ride" ? waits() : {};
+const waits = (): Waits => unmet(rows, skies().snow, past()), waiting = (f: Field): Waits => f.path === "/ride" ? waits() : {};
 const control = (f: Field, wide: boolean) => {
   const bound = { $bindState: f.path };
-  if (!wide && menus.includes(f.path) && f.kind === "choice") return { type: "Menu", props: { label: f.says, items: f.options.filter((o) => f.path !== "/ride" || owned(o.value)), value: bound, waits: f.path === "/ride" ? { $computed: "waits", args: { month: { $state: "/month" }, now: { $state: "/now" } } } : null, apart: f.path === "/ride" ? winter : [] } };
+  if (!wide && menus.includes(f.path) && f.kind === "choice") return { type: "Menu", props: { label: f.says, items: f.options.filter((o) => f.path !== "/ride" || owned(o.value)), value: bound, waits: f.path === "/ride" ? { $computed: "waits", args: { month: { $state: "/month" }, now: { $state: "/now" }, style: { $state: "/style" } } } : null, apart: f.path === "/ride" ? winter : [] } };
   if (f.kind === "choice") return { type: "ToggleGroup", props: { items: f.options, type: "single", value: bound } };
   if (f.kind === "toggle") return { type: "Switch", props: { label: f.says, name: f.path, checked: bound, checks: null, validateOn: null } };
   if (f.kind === "one") throw new Error(`${f.path} is a picture, not a control`);

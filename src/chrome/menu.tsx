@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { input, layered, type PadKey } from "../controls";
 import { keyOn } from "../controls/family.ts";
+import { LATER } from "../rides/needs.ts";
 import { skills } from "../skills";
 import { given } from "../skills/rules.ts";
 import { barred, lit, wheel } from "../wheel";
@@ -53,7 +54,7 @@ const Tile = ({ s, number, at, look, take }: { s: Slot; number: number; at: bool
       <span className="grid aspect-square w-full max-w-26 place-items-center">{picture ? <img src={picture} alt="" draggable={false} className={cn("size-full object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={s.symbol} className="size-10" />}</span>
       <span className={cn("mt-1.5 grid h-9 place-items-center text-sm leading-4 font-semibold text-balance", wants && "text-muted-foreground")}>{s.says}</span>
       {on && <span className="absolute top-2 left-2 grid size-5.5 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-3.5" /></span>}
-      {wants && <Sf name="snowflake" className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />}
+      {wants && <Sf name={wants === LATER ? "clock.fill" : "snowflake"} className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />}
       {number >= 0 && <Kbd className="absolute top-2 right-2 h-5.5 min-w-5.5 rounded-md">{number + 1}</Kbd>}
     </button>
   );
@@ -63,7 +64,7 @@ const Detail = ({ s, take }: { s: Slot; take: (s: Slot) => void }) => {
   return (
     <Panel title={s.says} line={s.about} art={<div className="relative min-h-24 w-full shrink basis-68 bg-[radial-gradient(closest-side,#ffffff26,#fff0)]">{picture ? <img src={picture} alt="" draggable={false} className={cn("absolute inset-0 size-full object-contain", wants && "[filter:grayscale(1)_opacity(.5)]")} /> : <Sf name={s.symbol} className="absolute inset-0 m-auto size-24" />}</div>}>
       {facts.length > 0 && <dl className="mt-5 grid gap-3">{facts.map((f) => <div key={f.says}><div className="mb-1.5 flex justify-between text-sm"><dt className="font-medium">{f.says}</dt><dd className="text-muted-foreground tabular-nums">{f.text}</dd></div><Progress value={Math.round(f.share * 100)} aria-label={f.says} /></div>)}</dl>}
-      {wants ? <p className="mt-6 flex items-center gap-2.5 text-[.9375rem] leading-5"><Sf name="snowflake" className="size-5 shrink-0" />Needs {wants.toLowerCase()}. Choose a winter month in World.</p>
+      {wants ? <p className="mt-6 flex items-center gap-2.5 text-[.9375rem] leading-5"><Sf name={wants === LATER ? "clock.fill" : "snowflake"} className="size-5 shrink-0" />Needs {wants.toLowerCase()}. Choose {wants === LATER ? "another Ottawa" : "a winter month"} in World.</p>
         : <Button size="lg" disabled={still} onClick={() => take(s)} className="lit mt-6 h-11 w-full shrink-0 gap-2.5 rounded-full bg-background! text-[.9375rem] font-semibold text-foreground! hover:bg-white/90! disabled:bg-white/20! disabled:text-[#f5f5f7]! disabled:opacity-100">{verb(s)}{!still && <Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} />}</Button>}
       {mouse && <p className="mt-3 text-center text-xs text-muted-foreground">{key < 0 ? "Press 1 to 8 to give it a key" : `Key ${key + 1}. Press another number to change it`}</p>}
     </Panel>

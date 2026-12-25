@@ -8,6 +8,7 @@ import { tempo } from "../games/tempo";
 import { rows } from "../player/move.ts";
 import { waiting } from "../rides/needs.ts";
 import { offered, taps } from "../seats/places.ts";
+import { past } from "../past";
 import { skies } from "../skies";
 import { world } from "../world";
 import { aimed, all, assigned, inUse, isOn, pages, type Press, pressed, quicks, type Slot } from "./slots.ts";
@@ -15,7 +16,7 @@ import { aimed, all, assigned, inUse, isOn, pages, type Press, pressed, quicks, 
 const KEEP = "quick", SLOW = 0.18, STILL = 0.02, REACH = 70, KEYS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
 const saved = (): unknown => { try { return JSON.parse(localStorage.getItem(KEEP) ?? "[]"); } catch { return []; } };
 /** The word a slot waits for, such as snow, or null when he can take it now. */
-export const barred = (s: Slot): string | null => s.hand && s.hand !== "empty" ? waits(uni.uT.value) : (s.set?.ride ? waiting(rows, skies().snow)[s.set.ride] ?? null : null);
+export const barred = (s: Slot): string | null => s.hand && s.hand !== "empty" ? waits(uni.uT.value) : (s.set?.ride ? waiting(rows, skies().snow, past())[s.set.ride] ?? null : null);
 export const lit = (s: Slot): boolean => isOn(s, { ...world.get(), fly: sky.up ? world.get().fly : null, ride: sky.up ? null : world.get().ride }, see("hand"));
 
 let last = all.get("pistol"), push: [number, number] = [0, 0], page = 0, over: string | null = null;
