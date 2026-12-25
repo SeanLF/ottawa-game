@@ -6,7 +6,7 @@ import { world } from "../world";
 import type { Box } from "../room";
 import type { Fly } from "../fly/flight.ts";
 import { type Alone, alone } from "./alone.ts";
-import { type Blast, type Into, sizeOf } from "./blast.ts";
+import { type Blast, type Into, sizeOf, type Soot } from "./blast.ts";
 import { FIGHTER, KINDS, offPlane, REACH } from "./hull.ts";
 import { aloft, parked, type Run, stands } from "./run.ts";
 import { atBridge, atPlane, dented, exits, PARTS, type Part, type Solid } from "./taxi.ts";
@@ -20,7 +20,7 @@ export interface Empty extends Alone { id: number; kind: number; coat: number; m
 export interface Fumes { x: number; y: number; z: number; t: number }
 const KEEPS = 4, SHOW = 2600, LEARNS = 6000, NEW: Parked = { id: -1, kind: 0, coat: 0.3, x: 0, y: 0, z: 0, way: 0, mine: true };
 /** The one he has, those he could take, those he left behind and the stands that are empty since. `inside` while the camera is in the cockpit. */
-export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; empty: Empty[]; fumes: Fumes[]; blasts: Blast[]; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, empty: [], fumes: [], blasts: [], works: 0 };
+export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; empty: Empty[]; fumes: Fumes[]; blasts: Blast[]; soots: Soot[]; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, empty: [], fumes: [], blasts: [], soots: [], works: 0 };
 let had: Fly = "arms", last = -1, tells = 0;
 const says = (): string => KINDS[jet.now?.kind ?? 0].says;
 const NEAR = 40, BESIDE = 45, { play, rush, tone } = sounds();

@@ -10,7 +10,7 @@ import { hear, lost, type Report, report, type Row, type Track, where } from "./
 import { hum } from "./hum";
 import { down, onward } from "./alone.ts";
 import { jet, jets, type Parked } from "./jet";
-import { over as done } from "./blast.ts";
+import { over as done, row } from "./blast.ts";
 import { bangs, burst } from "./burst";
 import fighters from "./fighters.json" with { type: "json" };
 import { FIGHTER } from "./hull.ts";
@@ -68,7 +68,7 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
   const invented = (now: number, dream: boolean): Seen[] => pattern(port, now, dream ? SOLARPUNK : TODAY).map((p) => { const z = ground(p.x, p.y) ?? home, up = p.up ?? 0, k = soft(0, 60, up); return { ...p, z: p.kind === 2 ? Math.max(z, home - 45) + up : z * (1 - k) + home * k + up, flies: p.up !== null }; });
   const step = (dt: number): void => {
     frame();
-    if (past()) { jet.near = jet.empty = jet.blasts = []; blows([], 0, false); smoke?.begin(); smoke?.end(); for (const mesh of all) mesh.visible = false; marks?.show(Infinity, 0); sound(Infinity, false); return; }
+    if (past()) { jet.near = jet.empty = jet.blasts = jet.soots = []; blows([], [], 0, false); smoke?.begin(); smoke?.end(); for (const mesh of all) mesh.visible = false; marks?.show(Infinity, 0); sound(Infinity, false); return; }
     const now = clock(), dream = me.dream > 0.5, { now: minute, month } = world.get(), real = minute && live && !dream, eye = camera.position, near = Math.hypot(me.x - FIELD[0], me.y - FIELD[1]);
     ask(now);
     const moving = (real ? heard(now, dt) : invented(now, dream)).filter((m) => !jet.gone.has(m.id)), still = standing(dream).filter((s) => !moving.some((m) => !m.flies && Math.hypot(m.x - s.x, m.y - s.y) < STAND)), cold = month < 4 || month > 10 ? HIGH : HIGH + 700;
@@ -84,7 +84,8 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
     if (jet.now) wants();
     for (const b of jet.blasts) if (!banged.has(b)) { banged.add(b); const [dx, dy, dz] = [b.x - eye.x, b.y + eye.z, b.z - eye.y]; bang(Math.sin(Math.atan2(dy, dx) - me.look), Math.hypot(dx, dy, dz), b.into === "water"); }
     jet.blasts = jet.blasts.filter((b) => { if (!done(t - b.t)) return true; banged.delete(b); if (b.stand !== undefined && jet.now?.stand !== b.stand) jet.gone.delete(b.stand); return false; });
-    blows(jet.blasts, t, jet.now !== null);
+    if (jet.soots.length && t - jet.soots[0].t > row.soot.fades) jet.soots = jet.soots.slice(1);
+    blows(jet.blasts, jet.soots, t, jet.now !== null);
     jet.fumes = jet.fumes.filter((f) => t - f.t < FUMES);
     if (!smoke && (jet.fumes.length || own.some((p) => p.wreck))) smoke = plume(scene, 8);
     smoke?.begin();
