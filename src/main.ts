@@ -64,6 +64,7 @@ import { arrived } from "./shell/link.ts";
 import { moveOn } from "./shell/move";
 import { newer, touches, unseen } from "./shell/newer.ts";
 import { sweep } from "./shell/sweep";
+import { fuses } from "./fuse";
 import { faultOf } from "./shell/faults";
 import { live } from "./shell/live";
 import { shell } from "./shell/shell";
@@ -97,6 +98,7 @@ import { clockFor } from "./versions";
 import type { Neon } from "./neon";
 import { next } from "./neon/rules";
 import { STYLES } from "./state";
+import { heft, share, weightOf } from "./weight";
 import { world } from "./world";
 import { yards } from "./yards";
 import { beaches } from "./beach";
@@ -176,7 +178,7 @@ const sands: { now: Awaited<ReturnType<typeof beaches>> | null } = afterwards("b
 /** Trees, lamps and gardens along the streets outside the detailed blocks. Nothing of it is asked for before the page is open. */
 const gardens: { now: Awaited<ReturnType<typeof yards>> | null } = afterwards("yards", () => outskirts.then((out) => yards(scene, { height: out.height, near: out.near, hide: out.hide, stuff: () => stuff.now, clock: () => uni.uT.value })));
 const cutting = fade(canvas, beat.surface), streaks = smear(renderer);
-const walker = player({ blocks, land: { ...land, height: (x, y) => { const z = land.height(x, y); return z === null ? null : z + (groomed.now?.over(x, y) ?? 0); } }, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], decks, people: () => crowd.now?.people ?? [], walks: started().then(() => pause(1500)).then(walks), far: (x, y) => beyond.now?.height(x, y) ?? null, ready: (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); return sourced(i, j) ? doors.ready(i, j) === 1 : beyond.now?.there(x, y) ?? false; }, fade: cutting, ice: iceAt, paved: paving(land) });
+const walker = player({ blocks, land: { ...land, height: (x, y) => { const z = land.height(x, y); return z === null ? null : z + (groomed.now?.over(x, y) ?? 0); } }, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], yields: (box, dx, dy) => { const street = wheels.now, one = street?.rides.find((r) => r === box); if (!street || !one) return 1; const mine = share(weightOf(walker.pose().ride), heft(one)); if (mine < 1) street.nudge(one, dx * (1 - mine), dy * (1 - mine)); return mine; }, decks, people: () => crowd.now?.people ?? [], walks: started().then(() => pause(1500)).then(walks), far: (x, y) => beyond.now?.height(x, y) ?? null, ready: (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); return sourced(i, j) ? doors.ready(i, j) === 1 : beyond.now?.there(x, y) ?? false; }, fade: cutting, ice: iceAt, paved: paving(land) });
 mall = late("mall", (inDoors() ? Promise.resolve() : opened().then(() => wait(2500))).then(() => inside(scene, renderer, camera)).then((m) => { if (me.indoors !== null) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
 const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
@@ -212,10 +214,11 @@ world.on((now, old) => {
   me.dream = dream;
   uni.uWave.value.set(me.x, me.y, 0, me.dream);
 });
+const AGAIN = 4000;
 let neon: { now: Neon | null } | null = null;
 /** The lights of the neon city are fetched when he first goes there. */
 const lights = (now: number): void => {
-  if (world.get().style === "cyberpunk") neon ??= late("neon", import("./neon").then((m) => m.neon(scene, blocks, land.height)));
+  if (world.get().style === "cyberpunk") neon ??= late("neon", import("./neon").then((m) => m.neon(scene, blocks, land.height)).catch((e) => { setTimeout(() => { neon = null; }, AGAIN); throw e; }));
   neon?.now?.step(now);
 };
 const turn = () => { world.set({ style: next(STYLES, world.get().style) }); };
@@ -382,6 +385,25 @@ const prepare = (raw: number, dt: number, now: number): void => {
   reveal(raw, now);
   clock += dt;
 };
+/** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
+const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [
+  { name: "mall", out: false, part: (dt) => { mall.now?.step(dt, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []); } },
+  { name: "seats", out: true, part: () => { seats.now?.step(); } },
+  { name: "drawn", out: true, part: (dt) => { drawn.now?.step(dt); } },
+  { name: "painted", out: true, part: (dt) => { painted.now?.step(dt); } },
+  { name: "groomed", out: true, part: (dt) => { groomed.now?.step(dt); } },
+  { name: "canal", out: true, part: (dt) => { canal.now?.(dt, uni.uT.value); } },
+  { name: "events", out: true, part: () => { if (curtain.phase === "open") feasts.now?.(uni.uT.value); } },
+  { name: "rinks", out: true, part: (dt) => { rink.now?.(dt, uni.uT.value); } },
+  { name: "courts", out: true, part: (dt) => { sport.now?.(dt, uni.uT.value); } },
+  { name: "play", out: false, part: (dt, out) => { play.step(dt, out); } },
+  { name: "takes", out: false, part: (dt, out) => { takes.step(dt, out); } },
+  { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
+  { name: "wheels", out: true, part: (dt) => { wheels.now?.step(dt); } },
+  { name: "buses", out: true, part: (dt) => { buses.now?.step(dt); } },
+  { name: "flights", out: true, part: (dt) => { flights.now?.step(dt); } },
+];
+const safe = fuses(reportError);
 beat.start(renderer, (now) => {
   nerd.begin();
   log.begin();
@@ -398,7 +420,7 @@ beat.start(renderer, (now) => {
   const { snow, snowing, rain, bare } = day.air();
   flakes(snowing, innerHeight * sharp);
   drops(rain);
-  if (open) frost.step(snow, calm);
+  if (open) safe("frost", () => { frost.step(snow, calm); }, undefined);
   pointer.glide(dt);
   wheel.step();
   walker.step(dt);
@@ -409,37 +431,19 @@ beat.start(renderer, (now) => {
   log.part("move");
   point(dt);
   wave(dt, clock);
-  lights(now);
+  safe("neon", () => { lights(now); }, undefined);
   const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`), out = mall.now?.look(walker.eye() ?? 0) ?? true;
   fit();
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
-  if (doors.open() && out) forest(camera, joined(shown().map((t) => t.grove), gardens.now?.groves()), cast);
+  if (doors.open() && out) safe("forest", () => { forest(camera, joined(shown().map((t) => t.grove), gardens.now?.groves()), cast); }, undefined);
   const eye = walker.indoors() ? null : camera;
   doors.look(eye, cast);
   props.look(eye, cast);
-  if (out) beyond.now?.step(curtain.phase === "open" ? dt : AT_ONCE, shown(), walker.trip(), doors.ready, doors.open());
-  if (out) { gardens.now?.step(calm); sands.now?.step(uni.uT.value); }
+  if (out) safe("beyond", () => { beyond.now?.step(curtain.phase === "open" ? dt : AT_ONCE, shown(), walker.trip(), doors.ready, doors.open()); }, undefined);
+  if (out) { safe("gardens", () => { gardens.now?.step(calm); }, undefined); safe("beaches", () => { sands.now?.step(uni.uT.value); }, undefined); }
   log.part("city");
-  mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
-  if (out) {
-    seats.now?.step();
-    drawn.now?.step(calm);
-    painted.now?.step(calm);
-    groomed.now?.step(calm);
-    canal.now?.(calm, uni.uT.value);
-    if (curtain.phase === "open") feasts.now?.(uni.uT.value);
-    rink.now?.(calm, uni.uT.value);
-    sport.now?.(calm, uni.uT.value);
-  }
-  play.step(calm, out);
-  takes.step(calm, out);
-  if (out) {
-    crowd.now?.step(calm);
-    wheels.now?.step(calm);
-    buses.now?.step(calm);
-    flights.now?.step(calm);
-  }
+  for (const one of LIFE) if (out || !one.out) safe(one.name, () => { one.part(calm, out); }, undefined);
   log.part("people");
   const rush = walker.rush(), longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;
   const clear = doors.step(raw, city.busy.keys(), grown, homes.state, rest);

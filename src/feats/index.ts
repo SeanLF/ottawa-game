@@ -8,6 +8,7 @@ import places from "./places.json";
 import { both, type Feat, type Going, raise, row, shape } from "./rules.ts";
 import { type Heckle, heckled, QUIET } from "./heckle.ts";
 import remarks from "./heckles.json";
+import { said as log } from "../chrome/said.ts";
 import { begun, type Memory, watch } from "./watch.ts";
 
 const KEY = "feats", EVERY = 0.1;
@@ -24,10 +25,11 @@ const heard = (e: Event): void => {
     if (line.length) return;
     const said = heckled(heckles, tongue, e, now);
     tongue = said.tongue;
-    if (said.says) { view = { ...view, remark: said.says }; ears.forEach((f) => { f(); }); }
+    if (said.says) { log.add(said.says); view = { ...view, remark: said.says }; ears.forEach((f) => { f(); }); }
     return;
   }
   line = [...line, ...next.won];
+  for (const f of next.won) log.add(f.title, f.line);
   keep();
   told();
 };
@@ -36,6 +38,7 @@ addEventListener("pagehide", keep);
 export const honours = {
   get: () => view,
   on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },
+  more: (): boolean => line.length > 1,
   next: (): void => { line = line.slice(1); told(); },
   hushed: (): void => { view = { ...view, remark: "" }; ears.forEach((f) => { f(); }); },
   step: (t: number, { out, snowing }: { out: boolean; snowing: number }): void => {

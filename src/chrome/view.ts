@@ -5,6 +5,7 @@ import { type Control, type Device, input } from "../controls";
 import { type Family, logos } from "../controls/family.ts";
 import type { Board } from "../games/board";
 import { tell } from "./guide.ts";
+import { reads, said } from "./said.ts";
 
 export type MapSize = "small" | "near" | "large";
 export type StatsSize = "off" | "small" | "large";
@@ -28,10 +29,12 @@ const notify = () => {
   store.update({ "/notice": notice, "/told": true });
   hide = window.setTimeout(() => show("told", false), HOLD);
 };
+/** What a key would do goes when he goes. News stays until it can be read, and can be read again. */
 export const note = (notice: Notice, hold = HOLD): void => {
   clearTimeout(hide);
   store.update({ "/notice": notice, "/told": true });
-  hide = window.setTimeout(() => show("told", false), hold);
+  if (!notice.action) said.add(notice.says);
+  hide = window.setTimeout(() => show("told", false), notice.action ? hold : Math.max(hold, reads(notice.says)));
 };
 export const hush = (): void => { clearTimeout(hide); if (see("told")) show("told", false); };
 /** A short notice of what a key would do here, such as the skates on the ice. */

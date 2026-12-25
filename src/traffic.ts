@@ -28,7 +28,7 @@ interface Crew { route: [way: number, forth: boolean][]; gang: Ride[] }
 interface Path { at: number[]; up: number[]; far: number[]; pace: number[] }
 export interface Ride { fleet: Fleet; kind: number; path: Path; s: number; v: number; way: number; forth: boolean; lane: number; paint: THREE.Color; front: number; rear: number; wide: number; tall: number; model: string; gap: number; lead: number; wait: number; x: number; y: number; z: number; dx: number; dy: number; move: Motion; rider: Rider | null; draw: number; look: number; yard: Yard | null; crew: Crew | null; gear?: Gear; leg: number; file: number; off: number; slide: number; goal: number; calm: number; peek: number; turned: number; rang: number; gates: Gate[]; seen: number; by: unknown; legs: { key: number; lane: number; end: number }[]; /** Whether its driver has seen him: since when he is in the way, and how long the foot takes to the brake. */ eyes?: { since: number; last: number; slow: number; honks: boolean }; him?: boolean; /** Somebody drove into it: it slides aside and stands for a while. */ hit?: { until: number; x: number; y: number; vx: number; vy: number } }
 interface Post { x: number; y: number; r: number }
-const NOWHERE: readonly Post[] = [];
+const NOWHERE: readonly Post[] = [], GIVES = 1.2;
 export interface Taken { model: string; paint: string; x: number; y: number; z: number; face: number; rider: string }
 export interface Parked { model: string; paint: string; x: number; y: number; z: number; face: number; kind: number; draw: number }
 /** One round piece of what stands or moves in the street. */
@@ -363,6 +363,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const take = (r: Ride): Taken | null => { const k = rides.indexOf(r); if (k < 0 || !r.yard) return null; const { model, x, y, z, dx, dy } = r, out = { model, paint: `#${r.paint.getHexString()}`, x, y, z, face: Math.atan2(dy, dx), rider: r.rider ? riders.nameOf(r.rider) : "" }; gone(k); return out; };
   /** Somebody drove into it, at this velocity. */
   const shove = (r: Ride, vx: number, vy: number, stands: number): void => { r.hit = { x: r.hit?.x ?? 0, y: r.hit?.y ?? 0, vx, vy, until: clock + stands }; };
+  /** Somebody heavier leans on it: it stops and goes aside by this much, and finds back to its line later. */
+  const nudge = (r: Ride, dx: number, dy: number): void => { r.hit = { x: (r.hit?.x ?? 0) + dx, y: (r.hit?.y ?? 0) + dy, vx: 0, vy: 0, until: Math.max(r.hit?.until ?? 0, clock + GIVES) }; r.x += dx; r.y += dy; };
   /** Leaves a ride standing on its stand, drawn with the street. */
   const park = (at: Omit<Parked, "kind" | "draw">): Parked | null => {
     const kind = street.list.findIndex((v) => v.id === at.model), draw = kind < 0 ? undefined : street.slots.pop();
@@ -382,6 +384,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const posts = (x: number, y: number): readonly Post[] => (parked.length ? parked.filter((p) => Math.hypot(p.x - x, p.y - y) < 9).flatMap((p) => roundsOf(p.x, p.y, p.face, street.list[p.kind])) : NOWHERE);
   const who = (r: Ride): string => (r.rider ? riders.nameOf(r.rider) : "");
   const make = (model: string): Vehicle | undefined => list.find((v) => v.id === model);
-  return { step, rides, make, net, lights, may, who, take, shove, parked, posts, park, unpark, drawn: street.cars };
+  return { step, rides, make, net, lights, may, who, take, shove, nudge, parked, posts, park, unpark, drawn: street.cars };
 };
 export type Traffic = Awaited<ReturnType<typeof traffic>>;

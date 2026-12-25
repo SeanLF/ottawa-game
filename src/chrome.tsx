@@ -66,11 +66,10 @@ export const mount = () => {
   const guide = lesson(world);
   const deeds: Deeds = { sheet: (name) => { show("sheet", name); input.layer("sheet", name === "help"); input.layer("world", name === "world"); input.layer("feats", name === "feats"); }, tell: () => { deeds.sheet("none"); tell.open(); }, link: () => { deeds.sheet("none"); const { month, hour, camera } = record.get(); copy(`${location.origin}/?${addressOf({ ...me, indoors: me.indoors ?? null }, { dream: me.dream > 0.5, month, hour, camera: camera === "photo" ? "eyes" : camera })}`, "Link copied"); happen("linked"); }, north: () => trips.turnTo(Math.PI / 2 - northOffset), lesson: { ...guide, start: () => { deeds.sheet("none"); guide.start(); } } };
   input.on("swap", () => world.turn());
-  for (const name of ["help", "world"] as const) input.on(name, () => deeds.sheet(see("sheet") === name ? "none" : name));
+  for (const name of ["help", "world", "feats"] as const) input.on(name, () => deeds.sheet(see("sheet") === name ? "none" : name));
   input.on("close", () => { if (see("sheet") !== "none") deeds.sheet("none"); else if (see("finding")) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); } else if (see("map") === "large" || !guide.skip()) chart.close(); });
   input.on("tell", deeds.tell);
   input.on("link", deeds.link);
-  input.on("feats", () => deeds.sheet("feats"));
   input.on("guide", deeds.lesson.start);
   show("dream", me.dream);
 
