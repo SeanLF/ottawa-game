@@ -66,3 +66,8 @@ test("in a corner with little room the camera takes the widest way", () => {
   const free = (look: number): number => (Math.abs(Math.atan2(Math.sin(look - 2), Math.cos(look - 2))) < 0.2 ? 1.1 : 0.2);
   assert.ok(Math.abs(swings(0, 0, free) - 2) < 0.25);
 });
+test("a bench does not stop the camera, a trunk of the same width does", () => {
+  const back = (low: boolean) => reach(0, 0, 1.3, -4, 0, 0.3, [], () => -100, [{ x: -0.7, y: 0, r: 0.34, low }]);
+  assert.equal(back(true), 1);
+  assert.ok(back(false) < 0.1);
+});

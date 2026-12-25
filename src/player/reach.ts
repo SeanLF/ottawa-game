@@ -1,5 +1,5 @@
 const GAP = 0.28;
-export const reach = (hx: number, hy: number, hz: number, ox: number, oy: number, oz: number, walls: readonly number[], ground: (x: number, y: number) => number, posts: Iterable<{ x: number; y: number; r: number }> = [], lid: (x: number, y: number) => number | null = () => null): number => {
+export const reach = (hx: number, hy: number, hz: number, ox: number, oy: number, oz: number, walls: readonly number[], ground: (x: number, y: number) => number, posts: Iterable<{ x: number; y: number; r: number; low?: boolean }> = [], lid: (x: number, y: number) => number | null = () => null): number => {
   const long = Math.hypot(ox, oy, oz);
   if (long < 1e-3) return 1;
   let best = 1;
@@ -11,6 +11,7 @@ export const reach = (hx: number, hy: number, hz: number, ox: number, oy: number
   }
   const flat = ox * ox + oy * oy;
   for (const p of posts) {
+    if (p.low) continue;
     const px = p.x - hx, py = p.y - hy, room = p.r + GAP, near = px * px + py * py, along = (px * ox + py * oy) / (flat || 1), off = near - along * along * flat;
     if (near < room * room || along <= 0 || off >= room * room || flat < 1e-6) continue;
     best = Math.min(best, Math.max(0, along - Math.sqrt((room * room - off) / flat)));
@@ -24,18 +25,16 @@ export const reach = (hx: number, hy: number, hz: number, ox: number, oy: number
   return best;
 };
 
-const TIGHT = 1.2, LOOSE = 1.6, ROOMY = 2.2, TURNS = 32;
-const wrapped = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const TIGHT = 1.2, LOOSE = 1.6, ROOMY = 2.2, FINE = 0.05, /** So far from the wall, as an angle, that it does not fill half of the picture. */ BESIDE = 0.3, wrapped = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 /**
  * How far round him the camera goes when something stands right behind his seat. `free` gives the metres that it has in a direction of the look.
- * It stays behind him while there is room, else it takes the free direction next to where it is now, so that it slides along a wall and never jumps from side to side.
+ * It stays behind him while there is room. Else it stays where it is now, or takes the next free place on either side, so that it slides along a wall and never jumps.
  */
 export const swings = (look: number, now: number, free: (look: number) => number): number => {
-  if (free(look) >= (Math.abs(now) > 0.05 ? LOOSE : TIGHT)) return 0;
-  let best = 0, worth = -Infinity;
-  for (let k = 0; k < TURNS; k += 1) {
-    const by = (k / TURNS) * Math.PI * 2, room = Math.min(ROOMY, free(look + by)), value = room * 10 - Math.abs(wrapped(by - now));
-    if (value > worth) { worth = value; best = wrapped(by); }
-  }
+  if (free(look) >= (now ? LOOSE : TIGHT)) return 0;
+  const wide = (a: number): number => Math.min(free(look + a), free(look + a - BESIDE), free(look + a + BESIDE));
+  if (now && wide(now) >= LOOSE) return now;
+  let best = now, most = free(look + now);
+  for (const room of [wide, (a: number) => free(look + a)]) for (let by = FINE; by < Math.PI; by += FINE) for (const a of [now + by, now - by]) { const has = room(a); if (has >= ROOMY) return wrapped(a); if (has > most + 0.05) { most = has; best = wrapped(a); } }
   return best;
 };
