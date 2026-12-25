@@ -7,5 +7,8 @@
   { "name": "Confederation Square", "also": "", "at": [130, 330], "see": [95, 374] },
   { "name": "Major's Hill Park", "also": "", "at": [-60, 760], "see": [-160, 860] },
   { "name": "Bank of Canada Museum", "also": "Musée de la Banque du Canada; Currency Museum; Bank of Canada Plaza", "at": [-404, 91], "see": [-420, 80] },
-  { "name": "Thunderhead", "also": "2SLGBTQI+ National Monument; LGBT monument; Public City Architecture; Albert McLeod; Shawna Dempsey; Lorri Millan", "at": [-1041, -99], "see": [-1032.1, -85.2] }
+  { "name": "Thunderhead", "also": "2SLGBTQI+ National Monument; LGBT monument; Public City Architecture; Albert McLeod; Shawna Dempsey; Lorri Millan", "at": [-1041, -99], "see": [-1032.1, -85.2] },
+  { "name": "The Three Watchmen", "also": "James Hart; 7idansuu; Haida sculpture; Three Watchmen sculpture", "at": [-46, 896], "see": [-36.9, 911.3] },
+  { "name": "Peacekeeping Monument", "also": "Reconciliation; Monument au maintien de la paix; Jack Harman; Richard Henriquez; Cornelia Hahn Oberlander", "at": [14, 914], "see": [2, 900] },
+  { "name": "Memorial to the Victims of Communism", "also": "Canada, a Land of Refuge; Monument aux victimes du communisme; Arc of Memory; Paul Raff", "at": [-974, -238], "see": [-968, -253] }
 ]

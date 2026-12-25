@@ -13,15 +13,21 @@ import { buttresses, coping, dressed, finish, greatWindow, stands } from "./old.
 import { terminal } from "./terminal.mjs";
 import { word } from "./word.mjs";
 import { cauldron } from "./cauldron.mjs";
+import { peace, WALLS as PEACE } from "./peace.mjs";
 import { FORMS, plaza } from "./plaza.mjs";
+import { refuge, WALLS as REFUGE } from "./refuge.mjs";
 import { BASE, garage } from "./garage.mjs";
 import { maman } from "./maman.mjs";
 import { roofsOf } from "./roofs.mjs";
 import { tabaret } from "./tabaret.mjs";
 import { thunderhead } from "./thunderhead.mjs";
+import { watchmen } from "./watchmen.mjs";
 import { covers, edges, wallsOf } from "./shape.mjs";
 import { sheet, unit } from "./sheet.mjs";
 
+/** The page of the lead reads the files of its own version, so those are never written again: a new model needs a new number in looks.json. */
+const live = `${process.argv[2]}/../web/src/parts/looks.json`;
+if (existsSync(live) && JSON.parse(readFileSync(live)).version === table.version) throw new Error(`version ${table.version} is on the live page; raise it in looks.json first`);
 const [grow, pattern] = process.argv.slice(2), only = pattern && new RegExp(pattern), SKIP = new Set([68588664, 68665449]), DORMER = { every: 4.4, wide: 1.5, high: 1.7, above: 8 }, CROWN = { every: 1.9, wide: 1.0, high: 0.75 }
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
@@ -149,6 +155,9 @@ const THINGS = [
   { name: "Tabaret Hall", file: "tabaret", x: 808.95, y: 421.93, z: 69.78, r: 58, own: [68665449], felled: [[864.88, 387.76], [846.43, 416.32], [841.61, 418.31]], draw: tabaret },
   { name: "Thunderhead", by: "Public City Architecture with Albert McLeod, Shawna Dempsey and Lorri Millan", file: "thunderhead", x: -1032.1, y: -85.2, z: 47.3, r: 7.4, clear: 4.2, walls: [round(-1032.1, -85.2, 3.6)], draw: thunderhead },
   { name: "Bank of Canada Museum", by: "Perkins+Will", file: "museum", x: -418, y: 78, z: 72, r: 34, walls: [[[-450.6, 88.6], [-448.4, 86], [-424, 81], [-404.5, 77.9], [-418.4, 103.6], [-417.1, 106.9]], FORMS.south, FORMS.east].map((r) => r.map(([a, b]) => [a, b])), draw: plaza },
+  { name: "The Three Watchmen", by: "James Hart (7idansuu)", file: "watchmen", x: -36.9, y: 911.3, z: 66.4, r: 1.2, clear: 1.2, walls: [round(-36.9, 911.3, 0.85)], draw: watchmen },
+  { name: "Reconciliation, the Peacekeeping Monument", by: "Jack Harman, Richard Henriquez and Cornelia Hahn Oberlander", file: "peacekeeping", x: 12, y: 897, z: 66, r: 26, walls: Object.values(PEACE).map((r) => r.map((p) => p.map((v) => +v.toFixed(2)))), draw: peace },
+  { name: "Memorial to the Victims of Communism", by: "Paul Raff Studio", file: "refuge", x: -968, y: -251, z: 60, r: 14, walls: REFUGE.map((r) => r.map((p) => p.map((v) => +v.toFixed(2)))), draw: refuge },
 ];
 for (const { draw, ...thing } of THINGS) {
   const { name, file, x, y } = thing;
