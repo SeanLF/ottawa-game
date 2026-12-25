@@ -22,7 +22,7 @@ import type { Buildings } from "../shell/buildings";
 import { ownerAt } from "../shell/owner";
 import { street as lanes } from "../street";
 import { beneath, opening } from "../under";
-import { cut } from "../under/dig";
+import { cut, upright } from "../under/dig";
 import { facet } from "../drape";
 import { pool, type Wet } from "../player/wet.ts";
 import { water } from "../water";
@@ -100,8 +100,9 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   for (let y = 0; y < n - 1; y += 1) for (let x = 0; x < n - 1; x += 1) { const o = y * n + x; gi.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
   const [maskMap, driveMap, paveMap] = await Promise.all([image(d.mask, false, 0, false), image(d.drive, false, 0, false), d.pave ? image(d.pave, false, 0, false).then((t) => Object.assign(t, { format: THREE.RedFormat })) : null]);
   const hole = opening(i, j), fall = Array.from(tall), dark = Array.from(shade), whole = LEVELS[0], own = hole ? new THREE.BufferAttribute(new Uint16Array(cut(whole.array, n * n, hole)), 1) : null;
-  for (let k = 0; hole && k < hole.left.length; k += 2) { const x = hole.left[k], y = hole.left[k + 1]; ga.push(x0 + x, facet(G, n, x, y), -(y0 + y)); const near = Math.round(y / 2) * n + Math.round(x / 2); fall.push(tall[near]); dark.push(shade[near]); }
+  for (let k = 0; hole && k < hole.left.length; k += 2) { const x = hole.left[k], y = hole.left[k + 1]; ga.push(x0 + x, facet(G, n, x, y), -(y0 + y)); fall.push(facet(tall, n, x, y)); dark.push(facet(shade, n, x, y)); }
   const land = mesh(ga, gi, { drop: [fall, 1], shade: [dark, 1] }, groundMaterial(plot, maskMap, driveMap, paveMap), null, false);
+  if (hole) upright(land.geometry.getAttribute("normal"), n, hole.left);
   land.renderOrder = 2;
   land.geometry.setIndex(own ?? whole);
   group.add(land);

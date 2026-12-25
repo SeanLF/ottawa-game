@@ -1,4 +1,4 @@
-import type { Spot } from "../drape";
+import { facet, type Spot } from "../drape.ts";
 
 /** One underpass of the map, as the city server gives it: floor, roof and walls, the portals, and its tunnels. */
 export interface Sheet { v: number[]; t: number[] }
@@ -40,4 +40,9 @@ export const cut = (index: ArrayLike<number>, vertices: number, { gone, left }: 
   for (let k = 0; k < index.length; k += 3) if (!lost.has(k / 3)) out.push(index[k], index[k + 1], index[k + 2]);
   for (let k = 0; k < left.length / 2; k += 1) out.push(vertices + k);
   return out;
+};
+/** Gives the pieces of cut triangles the light direction of the ground they were cut from; without it they are black. */
+export const upright = (normal: { getComponent(k: number, c: number): number; setXYZ(k: number, x: number, y: number, z: number): unknown }, n: number, left: number[]): void => {
+  const [x, y, z] = [0, 1, 2].map((c) => Float32Array.from({ length: n * n }, (_, k) => normal.getComponent(k, c)));
+  for (let k = 0; k < left.length; k += 2) { const a = left[k], b = left[k + 1]; normal.setXYZ(n * n + k / 2, facet(x, n, a, b), facet(y, n, a, b), facet(z, n, a, b)); }
 };

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cut, follows, lookup, type Sheet } from "./dig.ts";
+import { cut, follows, lookup, type Sheet, upright } from "./dig.ts";
 
 const ramp: Sheet = { v: [0, 0, 66, 10, 0, 67, 10, 4, 67, 0, 4, 66], t: [0, 1, 2, 0, 2, 3] };
 test("the floor has the height of its mesh everywhere, and none beside it", () => {
@@ -17,4 +17,10 @@ test("the path of the tunnel goes down with it, a path that crosses above stays 
 });
 test("the opening takes its triangles out of the ground and puts back what is left of them", () => {
   assert.deepEqual(cut([0, 1, 2, 1, 3, 2, 4, 5, 6], 7, { gone: [1], left: [0, 0, 1, 0, 0, 1] }), [0, 1, 2, 4, 5, 6, 7, 8, 9]);
+});
+test("pieces of the ground beside an opening are lit like the ground around them", () => {
+  const n = 3, at = new Float32Array((n * n + 2) * 3), normal = { getComponent: (k: number, c: number) => at[k * 3 + c], setXYZ: (k: number, x: number, y: number, z: number) => at.set([x, y, z], k * 3) };
+  for (let k = 0; k < n * n; k += 1) at.set([0.6, 0.8, 0], k * 3);
+  upright(normal, n, [1, 1, 3.5, 0.2]);
+  for (const k of [9, 10]) assert.deepEqual([...at.slice(k * 3, k * 3 + 3)].map((v) => Math.round(v * 100) / 100), [0.6, 0.8, 0]);
 });

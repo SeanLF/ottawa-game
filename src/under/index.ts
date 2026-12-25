@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import type { Spot } from "../drape";
-import { ASHLAR, SLAB } from "../water/kinds";
+import { ASHLAR, BOARD, SLAB, WHITE } from "../water/kinds";
 import { built } from "../water/stone";
-import { BOTH, type Edge, face, heap, type Heap, type Node, type Spot as Point, sweep } from "../water/sweep";
+import { BOTH, DREAM, type Edge, face, heap, type Heap, type Node, type Spot as Point, sweep, TODAY } from "../water/sweep";
 import { type Dug, follows, lookup, type Opening, type Passage, type Sheet } from "./dig";
 import rules from "./under.json";
 
@@ -22,11 +22,11 @@ export const beneath = (a: Spot, b: Spot): ((x: number, y: number) => number | n
 /** Walls that hold a walker inside, in the form the player's collisions use. */
 export const held = (): number[] => all.flatMap((p) => p.walls.flatMap(([, n]) => Array.from({ length: n.length / 6 - 1 }, (_, k) => k * 6).flatMap((k) => { const low = Math.min(n[k + 4], n[k + 10]); return [n[k], n[k + 1], n[k + 6], n[k + 7], 0.01, Math.max(n[k + 5], n[k + 11]) - low, low, -1]; })));
 
-const lay = (h: Heap, { v, t }: Sheet, kind: number) => {
-  for (let k = 0; k < t.length; k += 3) { const p = [0, 1, 2].map((c): Point => [v[t[k + c] * 3], v[t[k + c] * 3 + 1], v[t[k + c] * 3 + 2]]); face(h, p, p.map(([x, y]) => [x, y]), kind, p[0][2] - 9, BOTH); }
+const lay = (h: Heap, { v, t }: Sheet, kind: number, show = BOTH) => {
+  for (let k = 0; k < t.length; k += 3) { const p = [0, 1, 2].map((c): Point => [v[t[k + c] * 3], v[t[k + c] * 3 + 1], v[t[k + c] * 3 + 2]]); face(h, p, p.map(([x, y]) => [x, y]), kind, p[0][2] - 9, show); }
 };
-const { wall, deep, head, lamp } = rules;
-const HOLDS: Edge[] = [{ a: [0, "level", 0], b: [0, "top", 0], kind: ASHLAR }, { a: [0, "top", 0], b: [wall, "top", 0], kind: SLAB }, { a: [wall, "top", 0], b: [wall, "top", -deep], kind: ASHLAR }], INNER: Edge[] = [{ a: [0, "level", 0], b: [0, "top", 0.05], kind: ASHLAR }];
+const { wall, deep, head, shade, lamp } = rules;
+const HOLDS: Edge[] = [{ a: [0, "level", 0], b: [0, "top", 0], kind: ASHLAR }, { a: [0, "top", 0], b: [wall, "top", 0], kind: SLAB }, { a: [wall, "top", 0], b: [wall, "top", -deep], kind: ASHLAR }], INNER: Edge[] = [{ a: [0, "level", 0], b: [0, "top", 0.05], kind: ASHLAR }, { a: [0, "top", 0.05], b: [shade, "top", 0.05], kind: SLAB }];
 const nodesOf = (n: number[]): Node[] => {
   let s = 0;
   return Array.from({ length: n.length / 6 }, (_, k) => { const [x, y, ox, oy, level, top] = n.slice(k * 6, k * 6 + 6); if (k) s += Math.hypot(x - n[k * 6 - 6], y - n[k * 6 - 5]); return { x, y, ox, oy, level, top, s }; });
@@ -44,7 +44,8 @@ export const passages = (scene: THREE.Object3D, list: Passage[]): void => {
   for (const p of list) {
     const h = heap(), inner: Node[][] = [];
     lay(h, p.floor, SLAB);
-    lay(h, p.roof, SLAB);
+    lay(h, p.roof, WHITE, TODAY);
+    lay(h, p.roof, BOARD, DREAM);
     for (const [kind, n] of p.walls) { const nodes = nodesOf(n); sweep(h, nodes, kind === 2 ? INNER : HOLDS, BOTH, kind === 2 ? 0 : 3); if (kind === 2) inner.push(nodes); }
     for (const [ax, ay, bx, by, nx, ny, la, lb, ha, hb] of p.gates) {
       const l = Math.hypot(bx - ax, by - ay), ex = (bx - ax) / l * wall, ey = (by - ay) / l * wall;
