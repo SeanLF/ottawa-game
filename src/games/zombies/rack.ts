@@ -23,8 +23,9 @@ export const rack = <T extends Body>({ view, sounds, hit, others, past, town, bl
     step: (dt: number, on: boolean, targets: readonly T[], which: ArmId): { bang: boolean } => {
       if (on) fetch(which);
       id = which;
-      for (const [k, s] of all) if (k !== id) s?.step(dt, false, []);
-      return all.get(id)?.step(dt, on, targets) ?? { bang: false };
+      let busy = false;
+      for (const [k, s] of all) if (k !== id && s) { s.step(dt, false, []); busy ||= "out" in s && s.out() > 0; }
+      return all.get(id)?.step(dt, on && !busy, targets) ?? { bang: false };
     },
     stow: (): void => { stowed = true; for (const s of all.values()) s?.stow(); all.clear(); },
   };

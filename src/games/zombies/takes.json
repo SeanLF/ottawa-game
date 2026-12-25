@@ -1,0 +1,24 @@
+{
+  "short": {
+    "level": { "from": "lafan1", "take": "aiming1_subject1", "first": 5722, "last": 5768, "faces": "gun" },
+    "acts": {
+      "aim": { "from": "lafan1", "take": "aiming1_subject1", "first": 4486, "last": 4556, "faces": "gun", "both": true, "stands": true, "sways": 0.15, "loops": 12 },
+      "steps": { "from": "lafan1", "take": "aiming1_subject1", "first": 5722, "last": 5768, "faces": "gun", "both": true, "sways": 0.25, "cycle": true, "loops": 6 },
+      "low": { "from": "lafan1", "take": "aiming1_subject1", "first": 5990, "last": 6060, "faces": "way", "both": true, "cycle": true, "loops": 6 },
+      "draw": { "from": "lafan1", "take": "aiming1_subject1", "first": 6122, "last": 6146, "faces": "way", "back": true },
+      "shoot": { "from": "mesh2motion", "take": "pistol-shoot", "adds": true },
+      "reload": { "from": "mesh2motion", "take": "pistol-reload" }
+    }
+  },
+  "long": {
+    "level": { "from": "lafan1", "take": "aiming1_subject1", "first": 952, "last": 1006, "faces": "gun" },
+    "acts": {
+      "aim": { "from": "lafan1", "take": "aiming1_subject1", "first": 952, "last": 1006, "faces": "gun", "both": true, "stands": true, "sways": 0.15, "loops": 10 },
+      "steps": { "from": "lafan1", "take": "aiming1_subject1", "first": 3932, "last": 4029, "faces": "gun", "both": true, "sways": 0.25, "cycle": true, "loops": 6 },
+      "low": { "from": "lafan1", "take": "aiming1_subject1", "first": 2694, "last": 2786, "faces": "way", "both": true, "cycle": true, "loops": 6, "level": { "from": "lafan1", "take": "aiming1_subject1", "first": 2636, "last": 2679, "faces": "gun" } },
+      "draw": { "from": "mesh2motion", "take": "weapon-draw", "first": 5, "last": 26 },
+      "shoot": { "from": "mesh2motion", "take": "rifle-fire", "first": 0, "last": 10, "adds": true },
+      "reload": { "from": "mesh2motion", "take": "rifle-reload", "level": { "from": "mesh2motion", "take": "rifle-reload", "first": 0, "last": 1 } }
+    }
+  }
+}
