@@ -12,7 +12,7 @@ export const catalog = defineCatalog(schema, {
     ToggleGroup: standard.ToggleGroup,
     Switch: standard.Switch,
     Slider: { ...standard.Slider, props: standard.Slider.props.extend({ day: z.tuple([z.number(), z.number()]).nullable().describe("for a time of day: when the sun rises and sets"), months: z.boolean().nullable().describe("true for a month of the year: names and season colours"), disabled: z.boolean().nullable() }) },
-    Menu: { props: z.object({ label: z.string(), items: z.array(z.object({ label: z.string(), value: z.string() })), value: z.string().nullable(), waits: z.record(z.string(), z.string()).nullable().describe("choices that cannot be taken now, each with the one word it waits for") }), description: "one choice out of many, behind a button that shows it" },
+    Menu: { props: z.object({ label: z.string(), items: z.array(z.object({ label: z.string(), value: z.string() })), value: z.string().nullable(), waits: z.record(z.string(), z.string()).nullable().describe("choices that cannot be taken now, each with the one word it waits for"), apart: z.array(z.string()).describe("choices that stand below a line and are left out while they wait") }), description: "one choice out of many, behind a button that shows it" },
     Group: { props: z.object({}), description: "rows that belong together, with a line above" },
     Pills: { props: z.object({ says: z.string() }), description: "a row of pills, each on or off by itself" },
     Pill: { props: z.object({ says: z.string(), path: z.string(), symbol: z.string(), checked: z.boolean().nullable() }), description: "one thing that is shown or not" },

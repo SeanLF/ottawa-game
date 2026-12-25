@@ -1,5 +1,5 @@
 {
-  "cars": { "most": 66, "room": 149, "accelerate": 1.7, "brake": 2.4, "gap": 2.2, "headway": 1.35, "turn": 5.4,
+  "cars": { "most": 66, "room": 149, "rush": 1.75, "accelerate": 1.7, "brake": 2.4, "gap": 2.2, "headway": 1.35, "turn": 5.4,
     "kinds": { "sedan": 5, "suv": 7, "hatch": 3, "van": 1.2, "truck": 0.7, "taxi": 0.5 },
     "paints": { "#e8e9ea": 24, "#17181a": 22, "#6d7174": 18, "#b4b8bb": 13, "#1f3c66": 8, "#8e1f22": 7, "#24463a": 2, "#6a5a45": 2, "#c8742c": 1 } },
   "bikes": { "most": 26, "accelerate": 1, "brake": 2, "gap": 1.1, "headway": 0.9, "pace": 5.2, "turn": 3.2, 

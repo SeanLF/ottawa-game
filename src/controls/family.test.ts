@@ -28,9 +28,9 @@ test("Nintendo swaps the letters, not the places", () => {
   assert.equal(face("xbox"), "ABXY");
   assert.equal(face("nintendo"), "BAYX");
 });
-test("a pad without a touchpad is never told to press one", () => {
-  const keys = ["Touchpad", "Gamepad_DPad_Down"];
-  assert.equal(keyOn("playstation", keys), "Touchpad");
-  for (const f of ["xbox", "nintendo", "plain"] as const) assert.equal(keyOn(f, keys), "Gamepad_DPad_Down");
-  assert.equal(keyOn("xbox", ["Touchpad"]), undefined);
+test("no hint ever names the touchpad, because Safari never passes it on", () => {
+  for (const f of ["playstation", "xbox", "nintendo", "plain"] as const) {
+    assert.equal(keyOn(f, ["Touchpad", "Gamepad_DPad_Down"]), "Gamepad_DPad_Down");
+    assert.equal(keyOn(f, ["Touchpad"]), undefined);
+  }
 });

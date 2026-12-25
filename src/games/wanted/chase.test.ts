@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import motions from "../../player/rides.json" with { type: "json" };
 import { register } from "../register.ts";
-import { aside, type Chase, departs, duty, gait, gripped, missing, patience, post, sees } from "./chase.ts";
+import { apart, aside, type Chase, departs, duty, gait, gripped, missing, patience, post, sees, waitsRound } from "./chase.ts";
 
 const rules = register.wanted.numbers as unknown as Chase, me = { x: 0, y: 0 }, open = () => false;
 test("an officer sees him down the street, but not through a house nor from too far off", () => {
@@ -36,6 +36,17 @@ test("more leaves send more officers, never fewer, and horses only from two leav
 test("a rider who has turned back vanishes only out of sight", () => {
   const open = () => false, house = (x: number) => x > 10 && x < 14, at = (x: number) => ({ x, y: 0 });
   assert.deepEqual([departs(at(0), at(30), open), departs(at(0), at(61), open), departs(at(0), at(30), house), departs(at(0), at(8), () => true)], [false, true, true, false]);
+});
+test("six horses that ride at him from one side do not end up inside one another", () => {
+  const herd = Array.from({ length: 6 }, (_, k) => ({ x: -30 - k * 0.4, y: k * 0.3 })), him = { x: 0, y: 0 }, off = (p: { x: number; y: number }) => Math.hypot(p.x, p.y);
+  for (let t = 0; t < 20; t += 0.05) for (const p of herd) {
+    const others = herd.filter((o) => o !== p);
+    if (off(p) < rules.leans || waitsRound(off(p), others.map(off), 4)) continue;
+    const way = apart(p, him, others, 3); p.x += Math.cos(way) * 5.8 * 0.05; p.y += Math.sin(way) * 5.8 * 0.05;
+  }
+  const gaps = herd.flatMap((p, k) => herd.slice(k + 1).map((o) => Math.hypot(p.x - o.x, p.y - o.y)));
+  assert.ok(Math.min(...gaps) > 1.3, String(Math.min(...gaps)));
+  assert.equal(herd.filter((p) => off(p) < rules.leans + 0.3).length, 1);
 });
 test("they must stay near him for a moment, and longer while he rides fast", () => {
   assert.deepEqual([gripped(null, true, 7), gripped(7, true, 7.2), gripped(7, false, 7.3)], [7, 7, null]);

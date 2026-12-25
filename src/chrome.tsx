@@ -17,6 +17,8 @@ import { type Deeds, Overlay } from "./chrome/overlay";
 import { away, deckName, english, type Landmark, landmarks, type Road } from "./chrome/places";
 import { travel } from "./chrome/travel";
 import { veil } from "./chrome/veil";
+import { copy } from "./chrome/parts";
+import { addressOf } from "./shell/link.ts";
 import { tell } from "./shell/tell";
 import { live, say, see, show, store } from "./chrome/view";
 
@@ -25,10 +27,10 @@ export interface World {
   me: Me; still: boolean;
   tiles: Map<string, { i: number; j: number; signs: readonly Sign[] }>; busy: Map<string, unknown>; decks: Deck[];
   go(x: number, y: number, land?: boolean, more?: { face?: number; tilt?: number }): void; clearSpot(x: number, y: number): [number, number]; solid(x: number, y: number): unknown; turn(): void;
-  tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean; share(): number; settled(): boolean;
+  tour(): { x: number; y: number; rush?: unknown } | null; speed(): number; street(): string; roads(): Road[]; shown(): boolean; share(): number;
   there(x: number, y: number): boolean; mall(): Pick<Inside, "plan" | "nearest" | "outside" | "ready"> | null; enter(x: number, y: number, level: number): void;
 }
-const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", there: () => false, roads: () => [], shown: () => false, share: () => 0, settled: () => false, mall: () => null, enter: () => {} };
+const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", there: () => false, roads: () => [], shown: () => false, share: () => 0, mall: () => null, enter: () => {} };
 let marks: Landmark[] = [], attached = false;
 landmarks.then((l) => { marks = l; });
 const place = () => {
@@ -40,7 +42,12 @@ const place = () => {
 const tick = () => {
   const here = place(), fast = world.speed();
   show("share", world.share());
-  if (!see("ready") && world.shown()) { show("ready", true); Object.assign(document.documentElement.dataset, { open: "", ready: "" }); }
+  const open = world.shown(), { dataset } = document.documentElement;
+  if (see("ready") !== open) {
+    show("ready", open);
+    input.layer("cover", !open);
+    if (open) Object.assign(dataset, { open: "", ready: "" }); else delete dataset.open;
+  }
   if (!see("named") && (here || see("ready"))) show("named", true);
   show("place", here);
   const { month, hour } = record.get();
@@ -56,11 +63,12 @@ export const mount = () => {
   const trips = travel(world), chart = miniMap(world, trips), root = document.querySelector("#ui"), style = document.documentElement.style;
   if (!root) throw new Error("no #ui");
   const guide = lesson(world);
-  const deeds: Deeds = { sheet: (name) => { show("sheet", name); input.layer("sheet", name === "help"); input.layer("world", name === "world"); }, tell: () => { deeds.sheet("none"); tell.open(); }, north: () => trips.turnTo(Math.PI / 2 - northOffset), lesson: { ...guide, start: () => { deeds.sheet("none"); guide.start(); } } };
+  const deeds: Deeds = { sheet: (name) => { show("sheet", name); input.layer("sheet", name === "help"); input.layer("world", name === "world"); }, tell: () => { deeds.sheet("none"); tell.open(); }, link: () => { deeds.sheet("none"); const { month, hour, camera } = record.get(); copy(`${location.origin}/?${addressOf({ ...me, indoors: me.indoors ?? null }, { dream: me.dream > 0.5, month, hour, camera: camera === "photo" ? "eyes" : camera })}`, "Link copied"); }, north: () => trips.turnTo(Math.PI / 2 - northOffset), lesson: { ...guide, start: () => { deeds.sheet("none"); guide.start(); } } };
   input.on("swap", () => world.turn());
   for (const name of ["help", "world"] as const) input.on(name, () => deeds.sheet(see("sheet") === name ? "none" : name));
   input.on("close", () => { if (see("sheet") !== "none") deeds.sheet("none"); else if (see("finding")) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); } else if (see("map") === "large" || !guide.skip()) chart.close(); });
   input.on("tell", deeds.tell);
+  input.on("link", deeds.link);
   input.on("guide", deeds.lesson.start);
   show("dream", me.dream);
 
@@ -75,9 +83,12 @@ export const mount = () => {
     style.setProperty("--veil-ink", dark ? "#fff" : "#1d1d1f");
   };
   cover();
+  input.layer("cover", true);
   if (!still) addEventListener("pagehide", () => { cover(); localStorage.setItem("veil", ["--veil", "--horizon", "--veil-ink"].map((n) => `${n}: ${style.getPropertyValue(n)}`).join("; ")); });
-  let before = performance.now();
+  let before = performance.now(), gone = false;
+  addEventListener("pagehide", () => { gone = true; attempt("leaving", chart.end); });
   const loop = (now: number) => {
+    if (gone) return;
     const dt = Math.min(0.05, (now - before) / 1000), needle = live.get("needle"), turned = `rotate(${(me.look + northOffset) * 180 / Math.PI - 90}deg)`;
     before = now;
     requestAnimationFrame(loop);
@@ -91,12 +102,8 @@ export const mount = () => {
   };
   flushSync(() => createRoot(root).render(<Overlay world={world} chart={chart} deeds={deeds} />));
   requestAnimationFrame(loop);
-  const stop = store.subscribe(() => {
-    if (!see("ready") && !see("broken")) return;
-    stop();
-    const from = performance.now(), wait = () => { if (see("broken") || world.settled() || performance.now() - from > MAP) chart.begin(); else setTimeout(wait, 250); };
-    wait();
-  });
+  const from = performance.now(), wait = () => { if (see("broken") || attached || performance.now() - from > MAP) chart.begin(); else setTimeout(wait, 100); };
+  wait();
 };
 export const chrome = (real: World) => {
   Object.assign(world, real);

@@ -7,7 +7,7 @@ import { covers } from "./covers";
 import { fenced } from "../courts/yards";
 import { barrier, panels, run } from "./fences";
 import { ALWAYS, grouped, type Part, POOL, type Stand } from "./parts";
-import { inMonth, standing } from "./pieces";
+import { inMonth, monthsOf, standing } from "./pieces";
 import { signalParts, signalStands } from "./signals";
 import { type Group, stage } from "./stage";
 import { lines, stock } from "./stock";
@@ -49,5 +49,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
     shown = set.show([...up.values()].flat(), me.x, me.y, me.lift, night, there);
   };
   const posts = (x: number, y: number, room: number) => (there({ city: 1, months: ALWAYS }, x, y) ? wall.posts(x, y, room) : []);
-  return { step, posts, list: { kinds, rows }, shown: () => shown, beds: set.beds, lids: lids.mesh };
+  /** The terrace tables that stand on the shown blocks this month. */
+  const patios = (): { x: number; y: number; face: number; seed: number }[] => [...up.keys()].flatMap((b) => (rows[name(b.i, b.j)] ?? []).filter(([kind, x, y]) => kinds[kind].name.startsWith("patio") && there({ city: kinds[kind].city, months: kinds[kind].months ? monthsOf(kinds[kind].months) : ALWAYS }, x, y)).map(([, x, y, face, seed]) => ({ x, y, face, seed })));
+  return { step, posts, patios, list: { kinds, rows }, shown: () => shown, beds: set.beds, lids: lids.mesh };
 };
