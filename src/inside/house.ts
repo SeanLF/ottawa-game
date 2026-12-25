@@ -5,22 +5,22 @@ import { uLook } from "../look/install";
 import { uSeason } from "../season";
 import sizes from "./doors.json";
 import { dry } from "./dry";
-import { type Lane, lanes, outOf, sights, spotOf } from "./lanes";
+import { type Lane, lanes, outOf, sideOf, sights, spotOf } from "./lanes";
 import { type Plan, type Point, rules, type Segment } from "./plan";
 import type { Opening, Portal } from "./portal";
 
 export type World = (eye: THREE.PerspectiveCamera) => void;
 /** What moves in the doorways: the leaves, and a bright sheet for the street while the city is not drawn. */
-export interface Leaves { day: THREE.MeshBasicMaterial; street: THREE.Object3D; own: THREE.Object3D; /** Whether one cannot look through this door now: the city behind it is not drawn. */ closed?: (l: Lane) => boolean; step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number) => void }
+export interface Leaves { day: THREE.MeshBasicMaterial; street: THREE.Object3D; own: THREE.Object3D; /** Whether one cannot look through this door now: the city behind it is not drawn. */ closed?: (l: Lane) => boolean; /** Metres that the opening stands before the wall for whoever looks in: an old model can have a painted door right in the wall. */ proud?: number; step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number, /** Whether there is a room behind them already. */ open: boolean) => void }
 interface Walls { outdoors: THREE.Scene; scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; plan: Plan; view: Portal; leaves: (gates: ReturnType<typeof lanes>) => Leaves; /** Whether his eye may look in already. */ shown: () => boolean; /** Whether he is in this house, not in another one. */ holds: () => boolean }
-const TRICKLE = 45, HOLD = 4, SETTLE = 900, WARM = new THREE.Color(0.72, 0.64, 0.52);
+const BEFORE = 0.35, TRICKLE = 45, HOLD = 4, SETTLE = 900, WARM = new THREE.Color(0.72, 0.64, 0.52);
 
 /** One house with doors on the street: the one rule for whether he is in it, which walls hold him, what the floor is, and how one world shows through the doors of the other. */
 export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, shown, holds }: Walls) => {
   const gates = lanes(plan), sides: Record<number, Segment[]> = {}, sight = sights(plan), size = new THREE.Vector2(), scout = new THREE.PerspectiveCamera(100, 1.8, camera.near, camera.far);
   for (const s of plan.stories) sides[s.level] = lanes({ ...plan, doors: plan.doors.filter((d) => d.level === s.level) }).inner;
   const walk = rules(plan, sides), doors = leaves(gates), pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near), way = new THREE.Vector3();
-  const openings = new Map<Lane, Opening>(gates.all.map((l) => [l, { at: spotOf(l.door, 0, sizes.front), out: l.door.out, half: l.door.half, low: l.door.street, high: l.door.street + l.high }]));
+  const opening = ({ door, high }: Lane, more: number): Opening => ({ at: spotOf(door, 0, sizes.front + more), out: door.out, half: door.half, low: door.street, high: door.street + high }), openings = new Map(gates.all.map((l) => [l, { from: opening(l, 0), into: opening(l, doors.proud ?? 0) }]));
   let turn = 0, settling = SETTLE, seen: { o: Opening; box: NonNullable<ReturnType<Portal["boxOf"]>> }[] = [];
   const within = (): boolean => me.indoors !== null && me.indoors !== undefined && holds();
   const nearest = (x: number, y: number): Lane => gates.all.reduce((a, b) => (Math.hypot(b.door.at[0] - x, b.door.at[1] - y) < Math.hypot(a.door.at[0] - x, a.door.at[1] - y) ? b : a));
@@ -47,9 +47,16 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
     renderer.getSize(size);
     renderer.setViewport(0, 0, size.x, size.y);
   };
+  /** While the room behind a door is not built yet its leaves stay shut, and he stops before them. */
+  const open = (): boolean => within() || shown();
+  const lane: typeof gates.lane = (x, y, z) => {
+    const l = gates.lane(x, y, z);
+    if (!l || open()) return l;
+    return { ...l, hold: (a, b) => { const [p, q] = l.hold(a, b); return outOf(l.door, p, q) - sizes.front >= BEFORE ? [p, q] : spotOf(l.door, sideOf(l.door, p, q), sizes.front + BEFORE); } };
+  };
   const base = {
     scene, walk, pin, outer: { edges: gates.outer }, edges: walk.edges, nearest, outline: plan.outline,
-    lane: gates.lane,
+    lane,
     porch: gates.porch,
     /** Whether he is in this house. */
     holds: within,
@@ -72,10 +79,10 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
     look: (z: number): boolean => {
       const inn = within();
       seen = [];
-      for (const [l, o] of openings) {
+      for (const [l, { from, into }] of openings) {
         const far = Math.hypot(me.x - l.door.at[0], me.y - l.door.at[1]), out = outOf(l.door, me.x, me.y) - sizes.front;
-        if (far > (inn ? sizes.seen : sizes.live) || (inn ? out >= 0 || Math.abs(z - l.door.street) > HOLD || doors.closed?.(l) || !sight(l, me.x, me.y) : out < 0 || !shown())) continue;
-        const box = view.boxOf(camera, o);
+        if (far > (inn ? sizes.seen : sizes.live) || doors.closed?.(l) || (inn ? out >= 0 || Math.abs(z - l.door.street) > HOLD || !sight(l, me.x, me.y) : out < 0 || !shown())) continue;
+        const o = inn ? from : into, box = view.boxOf(camera, o);
         if (box) seen.push({ o, box });
       }
       if (inn && seen.length > 1) seen = [seen.reduce((a, b) => (b.box.w * b.box.h > a.box.w * a.box.h ? b : a))];
@@ -101,6 +108,6 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
       if (seen.length) view.draw(camera, seen, doors.day.color, city, true);
     },
   };
-  return { gates, doors, within, base, /** Whether one looks through a door of it now. */ peeked: () => seen.length > 0 };
+  return { gates, doors, within, base, open, /** Whether one looks through a door of it now. */ peeked: () => seen.length > 0 };
 };
 export type House = ReturnType<typeof house>;

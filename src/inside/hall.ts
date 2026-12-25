@@ -19,13 +19,14 @@ import { planted } from "./plants";
 import type { Portal } from "./portal";
 import { type Public, visitors } from "./public";
 import { raise, seams } from "./raise";
+import sizes from "./doors.json";
 import { ready, type Work } from "./ready";
 import { drawn } from "./relief";
 import { surroundings } from "./surroundings";
 import { swings } from "./swing";
 import { walkersNear } from "./walkers";
 
-const BITE = 3, FIRST = 22, PATIENCE = 600, DENSE = 5, BODY = 0.27, STIR = 40, NIGHT = 0.94, BRIGHT = 1.7, SKY = 1.7, SUN = 1.15, ORDER: Stuff[] = ["stone", "vault", "trim", "marble", "carpet", "wood", "metal", "cloth", "moss", "ruby", "paint", "glow", "glass"];
+const BITE = 3, FIRST = 22, SOON = 7, PATIENCE = 600, DENSE = 5, BODY = 0.27, STIR = 40, NIGHT = 0.94, BRIGHT = 1.7, SKY = 1.7, SUN = 1.15, ORDER: Stuff[] = ["stone", "vault", "trim", "marble", "carpet", "wood", "metal", "cloth", "moss", "ruby", "paint", "glow", "glass"];
 interface Crowd { level: number; step: (dt: number) => void; rest: () => void; people: { x: number; y: number }[] }
 /** Which colour of a look each stuff takes. The carpet has its own drawing for every colour. */
 const TONE: Partial<Record<Stuff, keyof Omit<Look, "warm" | "carpet">>> = { stone: "stone", vault: "vault", trim: "trim", marble: "floor", wood: "wood", metal: "metal", cloth: "cloth", moss: "moss", ruby: "ruby", glow: "lamp" };
@@ -38,7 +39,7 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds }: { ou
   const things = laidOf(h), { page, own, turn } = placed(h), bare = planOf(h), scene = new THREE.Scene(), all = new THREE.Group(), green = new THREE.Group(), m = paints(h.clad), prep = ready(renderer, scene, () => {});
   const plan = { ...bare, stories: bare.stories.map((s) => ({ ...s, walls: [...s.walls, ...wallsOf(things, s.level).map(([ax, ay, bx, by]): Segment => [...page([ax, ay]), ...page([bx, by])])] })) };
   let shown = false, gone = false, stirred = false, clock = 0, standers: Public | null = null, stands: Awaited<ReturnType<typeof visitors>> | null = null;
-  const { doors, within, base, peeked } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => shown, leaves: swings(outdoors, scene, h) }), { walk } = base, crowds: Crowd[] = [], came: Crowd[] = [];
+  const { doors, within, base, peeked, open: opens } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => shown, leaves: swings(outdoors, scene, h) }), { walk } = base, crowds: Crowd[] = [], came: Crowd[] = [];
   const rounds = [...roundsOf(things), ...h.columns.flatMap((c) => c.at.map((at) => ({ level: c.level, at, turn: 0, r: c.thick * 0.68 })))].map((p) => { const [x, y] = page(p.at as [number, number]); return { x, y, z: h.street + heightOf(h, p.level), r: p.r }; }), pots = h.plants.map((p) => { const [x, y] = page(p.at); return { x, y, z: h.street + heightOf(h, p.level), r: p.r }; });
   const kept = (x: number, y: number, z: number): { x: number; y: number; z: number; r: number }[] => [...rounds, ...pots].filter((p) => Math.abs(p.z - z) < 1.5 && Math.abs(p.x - x) < 4 && Math.abs(p.y - y) < 4);
   const places = seatsIn(things), seat = (s: (typeof places)[number]): Seat => { const [x, y] = page(s.at); return { x, y, z: h.street + heightOf(h, s.level) + SITS, face: turn(s.turn * 180 / Math.PI) }; }, seats = places.map(seat);
@@ -123,8 +124,9 @@ export const hall = (h: Stage, { outdoors, renderer, camera, view, holds }: { ou
     step: (dt, z, pace, outer) => {
       clock += dt;
       const inn = within(), far = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y)));
-      if (prep.busy()) prep.run(inn && !shown ? FIRST : BITE, inn && !shown);
-      doors.step(dt, [outer, ...crowds.map((c) => c.people)], me.x, me.y, pace);
+      const wanted = !shown && (inn || far < sizes.haste);
+      if (prep.busy()) prep.run(wanted ? (inn || far < sizes.rush ? FIRST : SOON) : BITE, wanted);
+      doors.step(dt, [outer, ...crowds.map((c) => c.people)], me.x, me.y, pace, opens());
       if (inn) me.indoors = story(z).level;
       if (!inn && !peeked()) return;
       const night = uni.uNight.value, { look } = h;
