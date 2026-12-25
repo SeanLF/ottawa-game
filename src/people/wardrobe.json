@@ -8,8 +8,8 @@
     "serge-2": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "serge", "hat": "felt", "scarf": false, "trousers": true, "shaft": 0.27 } },
     "guard-1": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "row": { "cut": "guard", "hat": "bearskin", "scarf": false, "trousers": true } },
     "dress-1": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "row": { "cut": "dress", "hat": "beret", "scarf": false, "trousers": true } },
-    "duty-1": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "duty", "hat": "forage", "scarf": false, "trousers": true } },
-    "hill-1": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "hill", "hat": "cap", "scarf": false, "trousers": true } }
+    "duty-2": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "duty", "hat": "forage", "scarf": false, "trousers": true } },
+    "hill-2": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "row": { "cut": "hill", "hat": "cap", "scarf": false, "trousers": true } }
   },
   "officers": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"],
   "coats": { "#1b1d22": 9, "#2a3550": 6, "#4b5157": 4, "#6d6558": 3, "#7a2a2c": 3, "#2f4a3d": 3, "#8a6a45": 3, "#b9b2a3": 2, "#3f5f78": 2, "#b5652f": 1, "#5a3550": 1, "#c9a640": 1 },

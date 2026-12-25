@@ -3,7 +3,7 @@ import { PIECE } from "./tailor.ts";
 
 const UP = new Vector3(0, 1, 0), TURN = Math.PI * 2, PROUD = 0.015, COLUMNS = 16, AROUND = 14;
 const line = (n) => Array.from({ length: n + 1 }, (_, k) => k / n);
-/** The vest over the shirt and what hangs on the belt. `rich` is the fuller belt of the Mounted Police. */
+/** The vest over the shirt and the small pouches on the belt; nobody wears a holster. `rich` is the fuller belt of the Mounted Police. */
 export const gearOf = ({ c, face, radius, waist, shoulder, tall, weigh, rich }) => {
   const low = waist + 0.058 * tall, arm = shoulder.y - 0.13 * tall, narrow = shoulder.y - 0.045 * tall, top = shoulder.y + 0.022 * tall, half = shoulder.x * 0.67;
   /** The angle at which the body is `x` metres beside its middle. */
@@ -30,8 +30,6 @@ export const gearOf = ({ c, face, radius, waist, shoulder, tall, weigh, rich }) 
     c.sheet([[0, 1], [0.82, 1], [1, 0.86], [1, 0]].map(([d, s]) => line(12).map((q) => ({ p: o.clone().addScaledVector(n, d * deep).addScaledVector(r, soft(Math.cos(q * TURN)) * wide / 2 * s).addScaledVector(UP, soft(Math.sin(q * TURN)) * high / 2 * s), u: 0.98, v: 0.9 }))), PIECE.hood, () => own);
   };
   const side = Math.PI / 2, belt = (a) => face(waist, a, 0.01);
-  box(-side - 0.05, waist - 0.075, 0.06, 0.2, 0.042, 0.012, belt(-side));
-  box(-side - 0.12, waist + 0.04, 0.034, 0.07, 0.036, 0.016, belt(-side));
   for (const a of rich ? [0.62, 0.98, side + 0.15, 2.5, -2.5, -0.7] : [0.8, side + 0.1, 2.5, -0.75]) box(a, waist - 0.006, 0.052, 0.078, 0.028, 0.008, belt(a));
   box(0.5, top - 0.085, 0.036, 0.06, 0.022, PROUD);
   if (rich) for (const a of [0.32, 0.66]) box(a, low + 0.075, 0.05, 0.1, 0.022, PROUD);
