@@ -25,6 +25,8 @@ export const oldWear = (id: string, row: Row, cold: number, seed: number): Wear 
   const own = once[id], hers = !own?.cut, winter = coated(row, cold), [from, to] = hers ? older.shawl : older.muffler, lower = one(hers ? older.gowns : older.lowers, toss(seed, 2)), matched = hers && toss(seed, 6) < older.matched, wraps = hers && !own?.shawled ? 0 : (cold - from) / (to - from);
   return [matched ? lower : one(hers && !winter ? older.blouses : older.coats, toss(seed, 1)), one(older.wraps, toss(seed, 3)), lower, (own?.hat === false ? 0 : WORN.hat) + (toss(seed, 5) < wraps ? WORN.scarf : 0) + (winter && toss(seed, 7) < older.gloves + cold * 0.4 ? WORN.gloves : 0) + WORN.boots + 16 * Math.floor(toss(seed, 8) * older.hats.length)];
 };
+/** In the 1890s a man takes his hat off in a house, a woman keeps hers on. */
+export const received = (id: string, [coat, wrap, lower, on]: Wear): Wear => [coat, wrap, lower, once[id]?.cut ? on & ~WORN.hat : on];
 /** What is left of it under a roof: no gloves, and half of the hats and scarves in a pocket. */
 export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear => [coat, accent, trousers, on & ~(WORN.gloves | (toss(seed, 9) < 0.55 ? WORN.hat : 0) | (toss(seed, 10) < 0.5 ? WORN.scarf : 0))];
 /** Swimwear is told by a coat below zero: its colour is that of the trunks, and the accent says whether it reaches the chest. The whole body below the head is painted, so no other model is needed. */

@@ -45,7 +45,7 @@ for (const h of HALLS.flatMap((one) => one.cities.map((style) => { const h = sta
     const d = plan.doors[0], [x, y] = page([0, -(d.porch?.deep ?? 0) + 0.2]), lane = door.lane(x, y, d.porch?.foot ?? d.street);
     assert.ok(lane, "no way under the porch");
     assert.ok(Math.abs(lane.floor(x, y) - (d.porch?.foot ?? d.street)) < 0.1);
-    assert.equal(door.within(x, y, d.street), null);
+    assert.equal(door.within(x, y, d.porch?.foot ?? d.street), null);
     assert.equal(door.within(...page([0, 0.4]), d.street), d.level);
     assert.equal(walk.ground(...page([0, h.door.thick + 0.5]), d.street), d.street + heightOf(h, d.level));
   });
