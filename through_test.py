@@ -20,6 +20,10 @@ class Unmapped(unittest.TestCase):
     way={"highway":"residential"}
     def test_a_street_through_a_house_opens_it_a_path_along_or_over_a_corner_does_not(self): self.assertEqual([through.across(shapely.LineString(l),HOUSE,self.way) for l in([(8,-5),(8,15)],[(-5,.8),(25,.8)],[(14,-3),(23,6)],[(8,-5),(8,5)])],[True,False,False,False])
     def test_halls_stairs_bridges_and_upper_floors_are_not_streets(self): self.assertEqual([through.plain({**self.way,**t}) for t in({},{"level":"1"},{"indoor":"yes"},{"bridge":"yes"},{"layer":"-1"},{"highway":"steps"})],[True]+[False]*5)
+    def test_a_footbridge_between_two_houses_may_be_thin_where_the_map_calls_it_a_roof(self):
+        l=shapely.LineString([(3,-5),(3,8)]); p=shapely.box(0,0,6.9,2.9); near=shapely.box(-9,-9,0,12).union(shapely.box(6.9,-9,16,12))
+        self.assertEqual([through.across(l,p,{"highway":"footway"}),through.across(l,p,{"highway":"footway"},True)],[False,True])
+        self.assertTrue(through.bridging(p,[l.intersection(p)],8.,near))
     def test_a_thin_low_house_across_the_street_is_a_bridge_a_tower_or_a_square_house_is_not(self):
         l=[shapely.LineString([(8,0),(8,10)])]; thin=shapely.box(0,0,30,10); ends=shapely.box(-9,-9,-.1,19).union(shapely.box(30,0,40,10)); row=shapely.box(0,10,30,20).union(shapely.box(0,-10,30,0))
         self.assertEqual([through.bridging(*a) for a in((thin,l,9,ends),(thin,l,35,ends),(thin,l,9,shapely.box(50,0,60,9)),(thin,l,9,row),(shapely.box(0,0,14,10),l,9,ends),(thin,[shapely.LineString([(0,5),(30,5)])],9,ends))],[True]+[False]*5)
