@@ -7,7 +7,8 @@ import look from "./look.json";
 import { lumber } from "./lumber";
 import { past } from "./shader";
 import { gasLamp, pins, pole } from "./shapes";
-import { type Kerbs, keyAt, lampsAmong, lines, paced, type Pair, pairsOf, sag, type Spot } from "./street";
+import { netOf } from "./net";
+import { keyAt, lampsAmong, lines, paced, type Pair, pairsOf, sag, type Spot } from "./street";
 import tram from "./tram.json";
 
 interface Kind { name: string }
@@ -28,9 +29,9 @@ const halo = new THREE.ShaderMaterial({
   fragmentShader: "uniform float uNight; uniform vec3 hue; varying vec2 p; varying float weak; void main() { float r = max(0.0, 1.0 - length(p)); gl_FragColor = vec4((hue * r * r * 0.34 + vec3(1.0, 0.80, 0.52) * pow(r, 9.0) * 1.5) * uNight * weak, 1.0); }",
 });
 /** What stands on the streets of the old city: gas lamps, the rails of the trams, and the poles and wires of the electric ones. It is made block by block when he is there, and taken away when he leaves. */
-export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, height: (x: number, y: number) => number | null, { kinds, rows }: { kinds: readonly Kind[]; rows: Record<string, readonly Row[]> }, near: Kerbs) => {
+export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, height: (x: number, y: number) => number | null, { kinds, rows }: { kinds: readonly Kind[]; rows: Record<string, readonly Row[]> }, ways: readonly (readonly number[])[]) => {
   const group = new THREE.Group(), lampKinds = new Set(kinds.flatMap(({ name }, k) => (look.lamps.from.includes(name) ? [k] : []))), built = new Map<string, Built>(), stood = new WeakSet<Block>();
-  const pairs = lines.flatMap(({ by, line }) => (by === "electric" ? [pairsOf(line, near)] : [])), tracks = lines.flatMap(({ line }) => [-1, 1].flatMap((side) => [-GAUGE, GAUGE].map((off) => { const flat = beside(line.flat(), side * tram.apart + off); return Array.from({ length: flat.length / 2 }, (_, k): Spot => [flat[k * 2], flat[k * 2 + 1]]); })));
+  const { near } = netOf(ways), pairs = lines.flatMap(({ by, line }) => (by === "electric" ? [pairsOf(line, near)] : [])), tracks = lines.flatMap(({ line }) => [-1, 1].flatMap((side) => [-GAUGE, GAUGE].map((off) => { const flat = beside(line.flat(), side * tram.apart + off); return Array.from({ length: flat.length / 2 }, (_, k): Spot => [flat[k * 2], flat[k * 2 + 1]]); })));
   const many = (g: THREE.BufferGeometry, most: number, name: string) => { const m = new THREE.InstancedMesh(g, iron, most); Object.assign(m, { name, count: 0, frustumCulled: false, castShadow: true, receiveShadow: true }); group.add(m); return m; };
   const lamps = many(gasLamp(), MOST.lamps, "gas lamps"), tall = many(pole(true), MOST.poles, "wire poles"), short = many(pole(false), MOST.poles, "span poles"), glow = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), pool, MOST.lamps), hue = new THREE.Color(look.lamps.colour);
   glow.geometry.setAttribute("tone", new THREE.InstancedBufferAttribute(Float32Array.from({ length: MOST.lamps * 4 }, (_, k) => [hue.r, hue.g, hue.b, look.lamps.power][k % 4]), 4));

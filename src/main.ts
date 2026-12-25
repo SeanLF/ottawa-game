@@ -56,7 +56,7 @@ import { paving } from "./rides/paving";
 import { views } from "./player/views";
 import { chalk } from "./drawn/chalk";
 import { murals } from "./drawn/murals";
-import { drives, kerbs, walks } from "./roads";
+import { drives, walks } from "./roads";
 import { report } from "./report";
 import { honours } from "./feats";
 import { happen, onHappen } from "./happens.ts";
@@ -154,7 +154,7 @@ const stand = (): ReadonlyMap<string, Block> => (past() && aged.now?.all.size ? 
 const ageing = (): void => {
   bridging();
   if (!past()) { aged.now?.leave(); return; }
-  if (!aged.asked) { aged.asked = true; Promise.all([import("./old/town"), drives(), named.catch(() => {})]).then(([m, { ways }]) => { aged.now = m.town(scene, blocks, land.height, kerbs(ways), () => roads); }).catch((e) => { console.warn("no old houses", String(e)); setTimeout(() => { aged.asked = false; }, AGAIN); }); }
+  if (!aged.asked) { aged.asked = true; Promise.all([import("./old/town"), drives()]).then(([m, { ways }]) => { aged.now = m.town(scene, blocks, land.height, ways); }).catch((e) => { console.warn("no old houses", String(e)); setTimeout(() => { aged.asked = false; }, AGAIN); }); }
   aged.now?.step();
 };
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
@@ -162,8 +162,8 @@ const land = terrain(blocks, { ...put, pond: pondAt, far: (x, y) => beyond.now?.
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, stand, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); for (const d of decks) lay(d, younger(d)); });
-let stairway: THREE.Group | null = null;
-const steps = json<Stair[]>("/stairs"), dug = Promise.all([json<Dug>("/under").then(dig, () => {}).then(() => steps).then((l) => { stairway = stairs(scene, settle(l)); }, () => {}).then(() => { passages(scene, part(stairAt)); }), json<Through[]>("/through").then((l) => { rooming(scene, pierce(l)); }, () => {})]);
+const sunk: THREE.Group[] = [];
+const steps = json<Stair[]>("/stairs"), dug = Promise.all([json<Dug>("/under").then(dig, () => {}).then(() => steps).then((l) => { sunk.push(stairs(scene, settle(l))); }, () => {}).then(() => { sunk.push(passages(scene, part(stairAt))); }), json<Through[]>("/through").then((l) => { sunk.push(rooming(scene, pierce(l))); }, () => {})]);
 laid.then(async () => {
   const all = new THREE.Group();
   await outskirts.catch(() => null);
@@ -250,7 +250,7 @@ let bygone: { now: Old | null } | null = null;
 /** So are the lamps, poles and rails of the old one. */
 const olden = (now: number): void => {
   const { list } = stuff.now ?? {};
-  if (world.get().style === "old" && list) bygone ??= late("old", Promise.all([import("./old"), drives()]).then(([m, { ways }]) => m.old(scene, blocks, land.height, list, kerbs(ways))).catch((e) => { setTimeout(() => { bygone = null; }, AGAIN); throw e; }));
+  if (world.get().style === "old" && list) bygone ??= late("old", Promise.all([import("./old"), drives()]).then(([m, { ways }]) => m.old(scene, blocks, land.height, list, ways)).catch((e) => { setTimeout(() => { bygone = null; }, AGAIN); throw e; }));
   bygone?.now?.step(now, uni.uNight.value);
 };
 const turn = () => { world.set({ style: next(STYLES, world.get().style) }); };
@@ -344,7 +344,7 @@ const needed = (): Part[] => {
 const survey = (): void => {
   city.grow(rest);
   put.books.settle(city.again);
-  if (stairway) stairway.visible = !past();
+  for (const g of sunk) g.visible = !past();
   sights.now?.[0].show(put.books.hidden, past() ? missing : undefined);
   put.step((x, y) => deckAt(x, y) ?? land.height(x, y));
   props.show(me.x, me.y, me.lift);
