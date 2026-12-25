@@ -142,7 +142,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
         if (s.extra) { s.extra.all.visible = !!now; s.extra.tend(); }
       }
     }
-    heat.show(warm.sort((a, b) => a.away - b.away), uni.uNight.value, uni.uSeason.value.x);
+    heat.show(warm.sort((a, b) => a.away - b.away), uni.uNight.value, uni.uSeason.value.x, uni.uT.value);
     if (changed) shown += 1;
     for (const bed of beds.values()) bed.mesh.visible = bed.ids.size > 0 && (bed.world === "both" || moving || (bed.world === "solarpunk") === !!me.dream);
   };

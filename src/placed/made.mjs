@@ -1,4 +1,4 @@
-export const MATTE = 0, METAL = 2, WOOD = 3, GLOW = 5, LEAF = 9, FALLING = 9.25, GLASS = 10;
+export const MATTE = 0, METAL = 2, WOOD = 3, GLOW = 5, LEAF = 9, FALLING = 9.25, ICE = 9.7, GLASS = 10;
 export const LARCH = [0.44, 0.27, 0.13], DARK = [0.24, 0.14, 0.08], PALE = [0.52, 0.38, 0.22], SOIL = [0.05, 0.034, 0.024];
 const GREENS = [[0.10, 0.21, 0.05], [0.16, 0.28, 0.07], [0.07, 0.16, 0.06], [0.24, 0.32, 0.10]], BLOOMS = [[0.72, 0.42, 0.05], [0.58, 0.10, 0.09], [0.66, 0.60, 0.50], [0.36, 0.12, 0.34], [0.70, 0.24, 0.12]];
 export const dice = (seed) => { let s = seed; return () => (s = (s * 16807 + 11) % 2147483647) / 2147483647; };

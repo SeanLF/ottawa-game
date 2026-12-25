@@ -1,11 +1,13 @@
-"""Writes laid.json: where the pieces and people of every event stand on the real street. python lay.py <folder of the models' kit> <address of the city's data>. Pieces move along the street until they are clear of walls, trees, lamps, benches and works of art; one that finds no room is named and left out."""
-import base64, json, math, pathlib, sys, urllib.request
+"""Writes laid.json: where the pieces and people of every event stand on the real street. python lay.py <folder of the models' kit> <address of the city's data>. Pieces move along the street until they are clear of walls, fences, trees, lamps, benches and works of art, and flower beds also of the paths; one that finds no room is named and left out."""
+import base64, io, json, math, pathlib, sys, urllib.request
 import numpy as np
+from PIL import Image
 
 HOME, CELL = pathlib.Path(__file__).parent, 128
 kit, city = pathlib.Path(sys.argv[1]), sys.argv[2]
 models = json.loads((HOME.parent / "placed/models.json").read_text())
 stock = json.loads((kit / "furniture-5.json").read_text())
+fences = json.loads((kit / "fences-1.json").read_text())["rows"]
 floats = lambda s: np.frombuffer(base64.b64decode(s), np.float32)
 ROOM = {"stall": 2.3, "ribs": 3.0, "table_feast": 1.35, "stage": 7.4, "tulips": 2.9, "ice_gate": 2.7, "ice_leaf": 1.5, "ice_bear": 1.9, "ice_tower": 2.0, "stall_blooms": 2.3, "chair_cedar": 0.6, "table_fire": 1.9, "lit_gate": 0, "lit_star": 1.6, "lit_balls": 2.3, "lit_tree": 2.2}
 WIDE = {"bench": 0.9, "bench_low": 0.9, "seat_back": 0.9, "picnic": 1.2, "patio": 1.5, "patio_shade": 1.8, "planter": 0.8, "planter_fir": 0.8, "fountain": 2.5, "table_long": 1.6, "table_shade": 1.6, "muskoka": 0.9, "hammock": 1.8, "shelter": 2.2}
@@ -51,10 +53,15 @@ def laid(event):
     out = lambda s, t: (ax + ux * s + vx * t, ay + uy * s + vy * t)
     back = lambda x, y: ((x - ax) * ux + (y - ay) * uy, (x - ax) * vx + (y - ay) * vy)
     cells = {(math.floor(x / CELL), math.floor(y / CELL)) for s in np.arange(-40, long + 40, 20) for t in (-30, 0, 30) for x, y in [out(s, t)]}
-    walls, posts = [], [(*back(x, y), r) for x, y, r in event["free"]]
+    walls, paved, posts = [], {}, [(*back(x, y), r) for x, y, r in event["free"]]
     for i, j in cells:
         d = json.load(urllib.request.urlopen(f"{city}/tile/{i}/{j}"))
         walls += [(*back(w[0], w[1]), *back(w[2], w[3])) for w in floats(d["walls"]).reshape(-1, 8) if w[4] < 4 and w[5] > 3]
+        paved[i, j] = np.array(Image.open(io.BytesIO(base64.b64decode(d["mask"].split(",")[1]))).convert("RGB")).max(2) > 128
+        for _, _, _, *cm in fences.get(f"{i},{j}", []):
+            at = np.cumsum(np.array(cm).reshape(-1, 2), 0) / 100 + (i * CELL, j * CELL)
+            for a, b in zip(at, at[1:]):
+                posts += [(*back(*(a + (b - a) * u)), 0.3) for u in np.linspace(0, 1, max(2, math.ceil(math.dist(a, b))))]
         posts += [(*back(t[0], t[1]), 0.7) for t in floats(d["trees"]).reshape(-1, 6)]
         posts += [(*back(r[1], r[2]), WIDE.get(stock["kinds"][r[0]]["name"], 0.45)) for r in stock["rows"].get(f"{i},{j}", [])]
     way, rng = math.atan2(uy, ux), np.random.default_rng(162)
@@ -72,6 +79,15 @@ def laid(event):
     def clear(s, t, r):
         near = min((math.hypot(s - max(min(s0, s1), min(max(s0, s1), s)), t - (t0 + t1) / 2) for s0, t0, s1, t1 in walls if min(s0, s1) - 9 < s < max(s0, s1) + 9 and abs(t1 - t0) < 3), default=9)
         return near > r + 0.9 and all(math.hypot(s - a, t - b) > r + q for a, b, q in posts)
+
+    def green(s, t):
+        for a in (-3.2, -1.6, 0, 1.6, 3.2):
+            for b in (-1.4, 0, 1.4):
+                x, y = out(s + a, t + b)
+                here = paved[math.floor(x / CELL), math.floor(y / CELL)]
+                if here[int(y / CELL % 1 * len(here)), int(x / CELL % 1 * len(here))]:
+                    return False
+        return True
 
     pieces, people, lights = [], [], []
     for a, b, power in event["carpets"]:
@@ -116,7 +132,7 @@ def laid(event):
         if model == "lit_gate":
             found = next(((s0 + ds, t0 + dt) for ds, dt in moves if all(clear(s0 + ds + a, t0 + dt + b, 0.2) for a in (-3, -1.5, 0, 1.5, 3) for b in (-2, 2)) and all(clear(s0 + ds + a, t0 + dt, 0.6) for a in (-3, 0, 3))), None)
         else:
-            found = next(((s0 + ds, t0 + dt) for ds, dt in moves if clear(s0 + ds, t0 + dt, room)), None)
+            found = next(((s0 + ds, t0 + dt) for ds, dt in moves if clear(s0 + ds, t0 + dt, room) and (sort(model) != "tulips" or green(s0 + ds, t0 + dt))), None)
         if not found:
             print(event["id"], "no room for", model, piece["at"])
             continue
