@@ -54,7 +54,7 @@ export const mill = (s, _x, _y, detail) => {
   for (let k = 0; k < 5; k += 1) { const u = 5 + k * 7; d.plate(front, u - 1.7, u + 1.7, 51.6, 55.6, 0.06, "metal", PALE); if (detail) d.block(front, u + 3.3, u + 3.7, 50.6, 57.4, 0, 0.32, "brick", RED); }
   d.block(front, 1.2, DOCK + 0.4, 57.4, 57.8, 0, 0.35, "plaster", SAND, { top: true, under: true });
   const face = (Math.atan2(front.n[1], front.n[0]) * 180) / Math.PI, at = (u) => [front.a[0] + front.way[0] * u, front.a[1] + front.way[1] * u];
-  for (const [text, high, u, z] of [["Kruger", 2.3, 9.5, 59.9], ["Produits", 0.95, 7.6, 58.3]]) letters(s, { at: at(u), face, from: z, out: 0.12, look: "plaster", tone: [0.80, 0.80, 0.78] }, word(text, high), detail);
+  for (const [text, high, u, z] of [["Kruger", 2.3, 9.5, 59.9], ...(detail ? [["Produits", 0.95, 7.6, 58.3]] : [])]) letters(s, { at: at(u), face, from: z, out: 0.12, look: "plaster", tone: [0.80, 0.80, 0.78] }, word(text, high), detail);
   d.plate(back, back.long - 11, back.long - 2.5, TOP - 5, TOP - 2.4, 0.06, "slats", [0.24, 0.25, 0.26]);
   d.plate(back, back.long - 15, back.long - 6.4, 47.5, 52.4, 0.05, "metal", [0.25, 0.26, 0.27]); d.block(back, back.long - 16.5, back.long - 4.8, 52.6, 53, 0, 2.6, "plaster", PALE, { top: true, under: true });
   d.block(back, back.long - 25, back.long - 16.5, 56.2, 56.6, 0, 2, "plaster", PALE, { top: true, under: true }); d.plate(back, back.long - 21, back.long - 17.6, 56.6, 61, 0.05, "plaster", [0.40, 0.47, 0.55]);
@@ -64,7 +64,7 @@ export const mill = (s, _x, _y, detail) => {
   old.forEach((w, k) => { d.plate(w, 0, w.long, FOOT, 65.1, 0, "brick", BUFF); parapet(w, 65.1, SAND); if (k !== 3 && k !== 6) for (const z of [49.6, 53.4, 57.2, 61]) row(w, z, 3.9, 1.2, 1.7); });
   d.lid(OLD, 65.1, "flat", ROOF);
   for (const [x, y, a, b] of PLANTS) box([x, y, TOP], [a, b, 3.6], "metal", SAND);
-  for (const [x, y, z, r] of VENTS) lathe(s, [x, y], [[r, z], [r, z + 2.4], [r * 0.8, z + 2.4], [r * 0.8, z + 1.9], [0, z + 1.9]], detail ? 14 : 8, 0, "metal", PALE);
+  for (const [x, y, z, r] of VENTS) lathe(s, [x, y], [[r, z], [r, z + 2.4], [r * 0.8, z + 2.4], [r * 0.8, z + 1.9], [0, z + 1.9]], detail ? 14 : 5, 0, "metal", PALE);
   if (detail) { for (const [x, y, a, b, h] of [[-1000, 785, 2.4, 1.6, 1.8], [-990, 757, 1.6, 3, 1.5], [-958, 765, 2, 2, 2.2], [-944, 756, 1.4, 4, 1.3], [-930, 738, 3, 2, 2]]) box([x, y, y < 745 ? 69.6 : 65.1], [a, b, h], "metal", PALE); s.bar([-1004, 764, 66], [-960, 758.5, 66], 0.55, "steel", [0, 0, 1], 0.55, SHEET); s.bar([-955, 782, 66.2], [-955, 750, 66.2], 0.45, "steel", [0, 0, 1], 0.45, SHEET); }
   lathe(s, [-900.2, 757.6], [[6.2, FOOT], [6.2, 50], [6.45, 50], [6.45, 67.6], [6.6, 67.6], [6.6, 68.2], [0, 68.8]], sides, 0, "concrete", [0.40, 0.40, 0.38]);
   lathe(s, [-908.4, 793.2], [[3.35, FOOT], [2.55, 90.6]], sides, 0, "concrete", CHALK); lathe(s, [-908.4, 793.2], [[2.56, 90.6], [2.42, 99.3], [2.62, 99.4], [2.62, 100], [2, 100], [2, 97]], sides, 0, "concrete", [0.62, 0.61, 0.58]);
@@ -86,7 +86,7 @@ export const sulphite = (s, _x, _y, detail) => {
   d.plate(north, 2.6, 3.9, GROUND - 0.2, GROUND + 3, 0.04, "boards", [0.10, 0.065, 0.04]);
   /** The painted name, as it was read from the road. */
   const face = (Math.atan2(north.n[1], north.n[0]) * 180) / Math.PI, at = (u) => [north.a[0] + north.way[0] * u, north.a[1] + north.way[1] * u];
-  for (const [text, high, u, up] of [["THE", 0.42, 7.1, 6.35], ["E.B.EDDY Co.", 0.92, 7.1, 5.1], ["LIMITED", 0.26, 4.5, 4.66], ["SULPHITE DEPT.", 0.62, 7.1, 3.8], ["1909", 0.36, 7.1, 3.25]]) letters(s, { at: at(u), face, from: GROUND + up, out: 0.02, look: "plaster", tone: [0.035, 0.03, 0.03] }, word(text, high), false);
+  for (const [text, high, u, up] of [["THE", 0.42, 7.1, 6.35], ["E.B.EDDY Co.", 0.92, 7.1, 5.1], ["LIMITED", 0.26, 4.5, 4.66], ["SULPHITE DEPT.", 0.62, 7.1, 3.8], ["1909", 0.36, 7.1, 3.25]].slice(0, detail ? 5 : 2)) letters(s, { at: at(u), face, from: GROUND + up, out: 0.02, look: "plaster", tone: [0.035, 0.03, 0.03] }, word(text, high), false);
   /** On the roof the blow tank, its vents and a stove pipe. */
   const roof = (u, v) => spot(u, v), pot = (u, v, r, high, tone = RUST) => lathe(s, roof(u, v), [[r, top], [r, top + high], [r * 1.12, top + high], [r * 1.12, top + high + 0.15], [0, top + high + 0.3]], sides, 0, "metal", tone);
   pot(12, 3.4, 1.55, 3.9); pot(16.6, 5, 0.42, 1.8); pot(18, 4.2, 0.5, 1.5); pot(9, 2, 0.3, 5.6, [0.06, 0.06, 0.065]); if (detail) { pot(15, 2.2, 0.36, 1.3); pot(9.8, 6.2, 0.45, 1.1); }

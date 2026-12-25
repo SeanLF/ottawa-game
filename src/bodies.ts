@@ -32,6 +32,9 @@ float twist(float b) { return b < 5.5 ? 0.0 : b < 6.5 ? 0.3 : b < 7.5 ? 0.6 : b 
 mat4 turned(float b, float row, vec3 at) { mat4 m = boneAt(b, row); float a = look * twist(b); if (a == 0.0) return m; float c = cos(a), s = sin(a); return mat4(c, 0.0, -s, 0.0, 0.0, 1.0, 0.0, 0.0, s, 0.0, c, 0.0, at.x - c * at.x - s * at.z, 0.0, at.z + s * at.x - c * at.z, 1.0) * m; }
 mat4 poseAt(float row) { vec3 at = look == 0.0 ? vec3(0.0) : (boneAt(8.0, row) * vec4(uNeck, 1.0)).xyz; return turned(joints.x, row, at) * shares.x + turned(joints.y, row, at) * shares.y + turned(joints.z, row, at) * shares.z; }
 mat4 posed() { look = (fract(wear.w) - 0.5) * ${(MOST / 0.45).toFixed(4)}; if (abs(look) < 0.01) look = 0.0; float f = uT * act.z + act.w, i = floor(f); return poseAt(act.x + mod(i, act.y)) * (1.0 - f + i) + poseAt(act.x + mod(i + 1.0, act.y)) * (f - i); }`;
+/** An animal goes over from one gait to the next: `prior` is the act it comes from, the frame it is at, and how much of it is left. */
+const GAITED = `attribute vec4 prior;
+mat4 gaited(mat4 now) { if (prior.w < 0.004) return now; float i = floor(prior.z), t = prior.z - i; return now * (1.0 - prior.w) + (poseAt(prior.x + mod(i, prior.y)) * (1.0 - t) + poseAt(prior.x + mod(i + 1.0, prior.y)) * t) * prior.w; }`;
 /** A long skirt: its back follows the shins, and when somebody sits it lies over the knees and falls before the shins. */
 const SKIRT = `float laps = 0.0;
 mat4 limb(float b, float a, float c, float t) { return boneAt(b, a) * (1.0 - t) + boneAt(b, c) * t; }
@@ -43,12 +46,12 @@ mat4 draped(mat4 had) {
   float back = 0.6 * smoothstep(0.2, 0.75, puff) * smoothstep(-0.02, 0.2, -position.z) * (1.0 - laps);
   return had * (1.0 - laps - back) + (puff > 0.5 ? low : left * side + right * (1.0 - side)) * laps + low * back;
 }`;
-const dress = <M extends THREE.Material>(material: M, bones: { value: THREE.DataTexture }, flat: boolean, skull: THREE.Vector3, neck: THREE.Vector3, cut: { value: number }): M => {
-  material.customProgramCacheKey = () => `folk${flat}`;
+const dress = <M extends THREE.Material>(material: M, bones: { value: THREE.DataTexture }, flat: boolean, skull: THREE.Vector3, neck: THREE.Vector3, cut: { value: number }, beast = false): M => {
+  material.customProgramCacheKey = () => `folk${flat}${beast}`;
   material.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\nploughed = 1.0;");
     Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uBones: bones, uSun: { value: sunWay }, uSkull: { value: skull }, uNeck: { value: neck }, uCut: cut, uLamps: lamps });
-    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${skin}\n${FITTED.replace("attribute vec4 wear; ", "")}\n${SKIRT}\nuniform vec3 uSun;`).replace("#include <beginnormal_vertex>", "mat4 pose = draped(posed()); vec3 objectNormal = mat3(pose) * normal;")
+    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${skin}\n${FITTED.replace("attribute vec4 wear; ", "")}\n${SKIRT}\n${beast ? GAITED : ""}\nuniform vec3 uSun;`).replace("#include <beginnormal_vertex>", `mat4 pose = ${beast ? "gaited(posed())" : "draped(posed())"}; vec3 objectNormal = mat3(pose) * normal;`)
       .replace("#include <begin_vertex>", `vec3 transformed = (pose * vec4(fitted(position) * vec3(1.0, 1.0, 1.0 - 0.5 * laps), 1.0)).xyz; if (uCut > 7.5 && uCut < 8.5) vRest = vec2(position.x, puff);${flat ? `float floorAt = instanceMatrix[3].y; ${LAID}` : ""}`);
     clad(s, flat);
     if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${LAMPS}`).replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${LIT}`);
@@ -126,10 +129,10 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   const dressed = async (kind: Kind, k: number) => {
     const worn = clothes(k), [map, table, close, away] = await Promise.all([sheet(own(kind)), motions(kind), shape(kind, worn, "near"), shape(kind, worn, "far")]);
     const skull = new THREE.Vector3(...(coats[own(kind)]?.skull ?? [0, 1.65, 0])), neck = new THREE.Vector3(...(moves.necks[own(kind)] ?? [0, 0, 0])), cut = { value: cutOf(k) };
-    const body = dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), table, false, skull, neck, cut), dark = dress(shadow(), table, true, skull, neck, cut);
+    const body = dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), table, false, skull, neck, cut, kind.beast), dark = dress(shadow(), table, true, skull, neck, cut, kind.beast);
     const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
       const own = share(new THREE.BufferGeometry(), g), mesh = new THREE.InstancedMesh(own, m, ROOM);
-      for (const name of ["act", "wear"]) own.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage));
+      for (const name of kind.beast ? ["act", "wear", "prior"] : ["act", "wear"]) own.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage));
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.frustumCulled = false;
       mesh.receiveShadow = true;
@@ -151,17 +154,20 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     for (const l of looks) if (l) for (const m of [l.near, l.far, l.shade]) { m.count = 0; m.visible = false; }
   };
   const suits = new Map<string, Wear>(), wear = (kind: number, seed: number): Wear => { if (all[kind].suit) return suits.get(all[kind].id) ?? SERGE; if (all[kind].beast) return [0, 0, 0, 0]; const key = kind * 4096 + (seed & 4095), known = worn.get(key) ?? (then ? oldWear(all[kind].id, rows[kind], cold, seed & 4095) : roofed ? indoors(wearOf(rows[kind], cold, seed & 4095), seed & 4095) : wearOf(rows[kind], cold, seed & 4095)); worn.set(key, known); return known; };
+  /** An act is its first frame, its length, its frames a second and where it begins. An animal may add the act it comes from: first frame, length, the frame it is at, and the share that is left of it. */
   const add = (m: THREE.InstancedMesh, at4: THREE.Matrix4, act: ArrayLike<number>, coat: number, accent: number, leather: number, extra: number): void => {
     if (m.count >= ROOM) return;
-    const now = m.geometry.attributes.act as THREE.BufferAttribute, own = m.geometry.attributes.wear as THREE.BufferAttribute;
+    const now = m.geometry.attributes.act as THREE.BufferAttribute, own = m.geometry.attributes.wear as THREE.BufferAttribute, prior = m.geometry.attributes.prior as THREE.BufferAttribute | undefined;
     m.setMatrixAt(m.count, at4);
     now.setXYZW(m.count, act[0], act[1], act[2], act[3]);
     own.setXYZW(m.count, coat, accent, leather, extra);
+    prior?.setXYZW(m.count, act[4] ?? 0, act[5] ?? 1, act[6] ?? 0, act[7] ?? 0);
     m.count += 1;
     m.visible = true;
     sendRows(m.instanceMatrix, m.count);
     sendRows(now, m.count);
     sendRows(own, m.count);
+    if (prior) sendRows(prior, m.count);
   };
   const set = (kind: number, x: number, y: number, at4: THREE.Matrix4, act: ArrayLike<number>, seed = 0, helmet = false, gazing = 0, ill = 0, swims: Wear | null = null, shaded = true) => {
     const look = looks[kind], ex = x - me.x, ey = y - me.y, far = Math.hypot(ex, ey);

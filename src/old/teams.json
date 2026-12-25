@@ -10,5 +10,6 @@
   "tack": "#2c1c12",
   "turns": 0.75,
   "eases": 5,
+  "blend": 0.5,
   "snow": 0.35
 }

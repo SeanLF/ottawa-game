@@ -1,5 +1,6 @@
 import type { Kind } from "../bodies";
 import { lots, me } from "../core";
+import { past } from "../past";
 import { flow, layers } from "../world";
 import type { Box } from "./sight";
 import rules from "./rules.json" with { type: "json" };
@@ -10,7 +11,7 @@ export interface Person { kind: number; x: number; y: number; z: number; face: n
 interface Waiter { body: Person; call: Call; stop: number; home: [number, number]; phase: number; mode: string }
 interface Land { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; crowd: () => Person[] | null }
 interface Ride { boxes: Box[]; now: Moment; load: number; pace?: { late: number }; kind?: { seats: number } }
-export interface Plan { each: number; line: number; people: number; inside: boolean; dream: boolean; place: (path: Path, s: number, k: number, stop: number) => { x: number; y: number; face: number } | null; door: (ride: Ride, x: number, y: number, stop: number) => [x: number, y: number] }
+export interface Plan { each: number; line: number; people: number; inside: boolean; dream: boolean; /** The trams of the 1890s. */ old?: boolean; place: (path: Path, s: number, k: number, stop: number) => { x: number; y: number; face: number } | null; door: (ride: Ride, x: number, y: number, stop: number) => [x: number, y: number] }
 const { wait } = rules, DOOR = 1.42, KERB = 2.9;
 export const kerbside = (book: Timetable): Plan => ({
   each: wait.most, line: 7, people: wait.people, inside: false, dream: false,
@@ -48,14 +49,14 @@ export const queue = async (book: Timetable, fleet: Map<Trip, Ride>, land: Land,
   const step = (clock: number, dt: number): void => {
     const people = land.crowd();
     if (!people) return;
-    if (!layers().people || !layers().transit || (me.dream && !plan.dream) || me.lift > 60) { for (const w of here.values()) { const k = people.indexOf(w.body); if (k >= 0) people.splice(k, 1); } here.clear(); return; }
+    if (!layers().people || (plan.old ? !past() : !layers().transit) || (me.dream && !plan.dream) || me.lift > 60) { for (const w of here.values()) { const k = people.indexOf(w.body); if (k >= 0) people.splice(k, 1); } here.clear(); return; }
     if (Math.abs(clock - next) > 1.5) { fill(clock, people); next = clock; }
     for (const [name, w] of here) {
       const bus = fleet.get(w.call.trip), front = bus?.boxes[0], open = bus && front && bus.now.stop === w.call.k && Math.abs(bus.now.door) > 0.85, gone = clock - (bus?.pace?.late ?? 0) > w.call.time + 60, at = people.indexOf(w.body);
       if (at < 0) { here.delete(name); continue; }
       if (gone || Math.hypot(w.body.x - me.x, w.body.y - me.y) > wait.reach * 1.3) { people.splice(at, 1); here.delete(name); continue; }
       const [gx, gy] = open ? plan.door(bus, w.body.x, w.body.y, w.stop) : w.home, dx = gx - w.body.x, dy = gy - w.body.y, far = Math.hypot(dx, dy);
-      if (far < 0.35) { if (open) { people.splice(at, 1); here.delete(name); bus.load = Math.min(0.95, bus.load + 1 / (bus.kind?.seats ?? 300)); } else act(w, w.phase < 0.35 ? "phone" : "stand"); continue; }
+      if (far < 0.35) { if (open) { people.splice(at, 1); here.delete(name); bus.load = Math.min(0.95, bus.load + 1 / (bus.kind?.seats ?? 300)); } else act(w, w.phase < 0.35 && !plan.old ? "phone" : "stand"); continue; }
       const go = Math.min(far, wait.pace * dt), turn = Math.atan2(dy, dx), left = Math.atan2(Math.sin(turn - w.body.face), Math.cos(turn - w.body.face));
       act(w, "walk", wait.pace);
       w.body.face += Math.max(-6 * dt, Math.min(6 * dt, left));
