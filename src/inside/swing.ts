@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import sizes from "./doors.json";
+import type { Blueprint } from "./blueprint";
 import type { Leaves } from "./house";
 import { type Lanes, openOf, outOf, spotOf } from "./lanes";
 import type { Segment } from "./plan";
@@ -7,7 +8,7 @@ import { Shell, type Tint } from "./shell";
 
 const WOOD: Tint = [0.2, 0.09, 0.033], BRASS: Tint = [0.75, 0.52, 0.2], OUT = 0.05, WIDE = 1.9, PEOPLE = 1.8, MORE = 3;
 /** The old doors of a house: two wooden leaves with glass that open to the street before whoever comes. */
-export const swings = (outdoors: THREE.Scene, hall: THREE.Scene) => (gates: Lanes): Leaves => {
+export const swings = (outdoors: THREE.Scene, hall: THREE.Scene, frame?: Blueprint["door"]["case"]) => (gates: Lanes): Leaves => {
   const own = new THREE.Group(), day = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), bright = new Shell(), wood = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 }), glass = new THREE.MeshStandardMaterial({ color: 0xdfeaea, transparent: true, opacity: 0.16, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false });
   const all = gates.all.map((l) => {
     const { door, high } = l, open = openOf(door);
@@ -24,6 +25,15 @@ export const swings = (outdoors: THREE.Scene, hall: THREE.Scene) => (gates: Lane
       own.add(hinge);
       return { hinge, side };
     });
+    if (frame) {
+      const c = new THREE.Color(frame.tone), tint: Tint = [c.r, c.g, c.b], s = new Shell(), mid = sizes.front + 0.08 - frame.deep / 2, line = (a: number, b: number): Segment => [...spotOf(door, a, mid), ...spotOf(door, b, mid)], z = door.street - 0.3, top = door.street + high;
+      for (const e of [-1, 1]) s.box(line(e * open, e * (open + frame.wide)), z, top + frame.high, frame.deep, tint);
+      s.box(line(-open, open), top, top + frame.high, frame.deep, tint);
+      s.box(line(-open - frame.wide - 0.1, open + frame.wide + 0.1), top + frame.high, top + frame.high + 0.14, frame.deep + 0.2, tint);
+      const m = s.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+      m.castShadow = true;
+      own.add(m);
+    }
     return { lane: l, leaves, shut: Math.atan2(-door.out[0], door.out[1]), wide: -1 };
   });
   outdoors.add(own);
