@@ -18,3 +18,7 @@ export const onward = (net: Net, run: Run, by: number, pick: number): Run => {
   const next = net.flatMap(({ at }, trail): Run[] => (trail === run.trail ? [] : [...(close(at[0]) ? [{ trail, s: over, forth: true }] : []), ...(close(at[at.length - 1]) ? [{ trail, s: longOf(net[trail]) - over, forth: false }] : [])]));
   return next.length ? next[Math.min(next.length - 1, Math.floor(pick * next.length))] : { ...run, forth: !run.forth, s: run.forth ? long - over : over };
 };
+
+const HOURS = [8.5, 20.5];
+/** People roll on dry paths by day from May to October. */
+export const rolls = ({ month, hour, snow, rain }: { month: number; hour: number; snow: number; rain: number }): boolean => month >= 5 && month <= 10 && hour >= HOURS[0] && hour <= HOURS[1] && snow === 0 && rain < 0.1;

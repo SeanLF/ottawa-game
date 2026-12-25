@@ -16,5 +16,16 @@ export const pieces = ({ at }: Piste, x: number, y: number, reach: number): [num
   if (now.length > 1) out.push(now);
   return out;
 };
+/** The same run with a point at least every `most` metres, so that a ribbon follows the ground between two points of the map. */
+export const finer = (run: readonly (readonly [number, number])[], most: number): [number, number][] => run.flatMap(([x, y], k): [number, number][] => {
+  if (!k) return [[x, y]];
+  const [ox, oy] = run[k - 1], n = Math.max(1, Math.ceil(Math.hypot(x - ox, y - oy) / most));
+  return Array.from({ length: n }, (_, q) => [ox + (x - ox) * (q + 1) / n, oy + (y - oy) * (q + 1) / n]);
+});
+/** The square metres that a ribbon covers, so that asking whether a place lies on it costs nothing. */
+export const covered = () => {
+  const cells = new Set<number>(), key = (x: number, y: number) => (Math.floor(x) + 65536) * 131072 + Math.floor(y) + 65536;
+  return { clear: () => { cells.clear(); }, add: (x: number, y: number) => { cells.add(key(x, y)); }, has: (x: number, y: number) => cells.has(key(x, y)) };
+};
 /** The direction to the left of the trail at each point, so that a ribbon keeps its width in bends. */
 export const sideways = (run: readonly (readonly [number, number])[]): [number, number][] => run.map((_, k) => { const [ax, ay] = run[Math.max(0, k - 1)], [bx, by] = run[Math.min(run.length - 1, k + 1)], long = Math.hypot(bx - ax, by - ay) || 1; return [-(by - ay) / long, (bx - ax) / long]; });
