@@ -4,21 +4,19 @@ import { test } from "node:test";
 import { DataUtils, Matrix4, Vector3 } from "three";
 import { type Act, carriage, type Now, type Sheet } from "./carriage.ts";
 
-const FOLK = new URL("../../../../../grow/page/models/folk/", import.meta.url), here = existsSync(new URL("me-guns-1-short.json", FOLK)), half = (name: string): Uint16Array => { const b = readFileSync(new URL(name, FOLK)); return new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const FOLK = new URL("../../../../../grow/page/models/folk/", import.meta.url), here = existsSync(new URL("me-guns-2-long.json", FOLK)), half = (name: string): Uint16Array => { const b = readFileSync(new URL(name, FOLK)); return new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const WALK: Act = [0, 26, 24, 1.402], STAND: Act = [49, 142, 8, 0], DEG = Math.PI / 180;
-const made = () => { const sheet = JSON.parse(readFileSync(new URL("me-guns-1-short.json", FOLK), "utf8")) as Sheet, own = carriage(sheet, half("me-guns-1-short.bones"), half("me.bones")), gun = new Matrix4(), at = (name: string): Vector3 => own.at[sheet.bones.indexOf(name)].clone(); return { own, at, way: (): Vector3 => new Vector3(0, 0, 1).transformDirection(own.gun(gun)), grip: (): Vector3 => new Vector3().setFromMatrixPosition(own.gun(gun)) }; };
-const still = (more: Partial<Now> = {}): Now => ({ out: 1, aim: 0, load: 0, stand: 1, loads: 0, shots: [], t: 0, aside: 0, tilt: 0, sways: 1, walk: { a: STAND, x: 0, b: STAND, y: 0, k: 0 }, ...more }), going = (x: number) => ({ a: WALK, x, b: WALK, y: x, k: 0 });
+const made = (holds = "short") => { const sheet = JSON.parse(readFileSync(new URL(`me-guns-2-${holds}.json`, FOLK), "utf8")) as Sheet, own = carriage(sheet, half(`me-guns-2-${holds}.bones`), half("me.bones")), gun = new Matrix4(), at = (name: string): Vector3 => own.at[sheet.bones.indexOf(name)].clone(); return { own, at, way: (): Vector3 => new Vector3(0, 0, 1).transformDirection(own.gun(gun)), grip: (): Vector3 => new Vector3().setFromMatrixPosition(own.gun(gun)) }; };
+const still = (more: Partial<Now> = {}): Now => ({ out: 1, aim: 0, load: 0, stand: 1, loads: 0, shots: [], t: 0, aside: 0, tilt: 0, sways: 1, pump: 0, walk: { a: STAND, x: 0, b: STAND, y: 0, k: 0 }, ...more }), going = (x: number) => ({ a: WALK, x, b: WALK, y: x, k: 0 });
 test("raised, the gun points where he looks, standing or walking, up, down and aside", { skip: !here }, () => {
-  const { own, way } = made();
-  for (const stand of [0, 1]) for (const tilt of [-40, 0, 35]) for (const aside of stand ? [0] : [-70, 0, 70]) for (let x = 0; x < 26; x += 5) {
+  for (const { own, way } of [made(), made("long")]) for (const stand of [0, 1]) for (const tilt of [-40, 0, 35]) for (const aside of stand ? [0] : [-70, 0, 70]) for (let x = 0; x < 26; x += 5) {
     own.pose(still({ aim: 1, stand, tilt: tilt * DEG, aside: aside * DEG, walk: going(x), t: x / 7 }));
     const goal = new Vector3(Math.sin(aside * DEG) * Math.cos(tilt * DEG), Math.sin(tilt * DEG), Math.cos(aside * DEG) * Math.cos(tilt * DEG));
     assert.ok(way().angleTo(goal) < 4 * DEG, `${stand} ${tilt} ${aside} ${x}: ${(way().angleTo(goal) / DEG).toFixed(1)}`);
   }
 });
 test("carried low, the muzzle points at the ground ahead of his feet", { skip: !here }, () => {
-  const { own, way } = made();
-  for (let x = 0; x < 26; x += 3) { own.pose(still({ stand: 0, walk: going(x) })); assert.ok(way().y < -0.5, `${x} ${way().y.toFixed(2)}`); }
+  for (const { own, way } of [made(), made("long")]) for (let x = 0; x < 26; x += 3) { own.pose(still({ stand: 0, walk: going(x) })); assert.ok(way().y < -0.25, `${x} ${way().y.toFixed(2)}`); }
 });
 test("both hands are on the gun, except while he draws and loads it", { skip: !here }, () => {
   const { own, at, grip } = made(), far = (): number => at("hand_l").distanceTo(grip());

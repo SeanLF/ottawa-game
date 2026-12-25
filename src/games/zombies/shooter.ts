@@ -47,7 +47,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
     own.glow(camera, 1);
     own.hold.figure.whole.visible = false;
     own.hold.carry(0);
-    own.first(camera, false, { aim, kick: 0, since: 9, load: 0, step, go: 0 });
+    own.first(camera, false, { aim, kick: 0, since: 9, step, go: 0 });
     aim = 0;
   };
   const plain = (v: THREE.Vector3): Triple => [v.x, -v.z, v.y];
@@ -171,7 +171,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
       was = { x: me.x, y: me.y };
       if (own.out() > 0) {
         eyes = Math.hypot(camera.position.x - me.x, camera.position.z + me.y) < EYES;
-        own.first(camera, eyes, { aim, kick: kick.at, since: t - gun.shot, twist: twist.at, low, load: Math.max(0, load), step, go: dt ? Math.min(1, far / dt / 1.6) : 0 });
+        own.first(camera, eyes, { aim, kick: kick.at, since: t - gun.shot, twist: twist.at, low, step, go: dt ? Math.min(1, far / dt / 1.6) : 0 });
         const zoom = 1 - (1 - make.zoom) * aim * aim * (3 - 2 * aim), punch = 1 - PUNCH * make.kick * Math.max(0, kick.at);
         if (Math.abs(twist.at) > 0.01) camera.rotateZ(twist.at * ROLL * make.kick);
         if (zoom * punch < 0.9999) { camera.fov *= zoom * punch; camera.updateProjectionMatrix(); }

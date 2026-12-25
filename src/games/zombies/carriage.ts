@@ -9,7 +9,7 @@ export type Act = readonly [first: number, count: number, fps: number, speed: nu
 /** Two acts of his walk and how far the second one has come in. */
 export interface Walk { a: Act; x: number; b: Act; y: number; k: number }
 /** All shares go from 0 to 1. `aside` and `tilt` lead from where his feet point to where he looks; `sways` is how much he breathes with the gun. */
-export interface Now { out: number; aim: number; load: number; stand: number; loads: number; shots: readonly Shot[]; t: number; aside: number; tilt: number; sways: number; walk: Walk }
+export interface Now { out: number; aim: number; load: number; stand: number; loads: number; shots: readonly Shot[]; t: number; aside: number; tilt: number; sways: number; /** How far his left hand has drawn back the pump, in metres. */ pump: number; walk: Walk }
 interface Pose { turns: Quaternion[]; hips: Vector3; left: Vector3; roll: Quaternion }
 /** The part of the drawing in which his hand goes to the belt, before the gun is seen. */
 export const REACHES = 0.3;
@@ -59,7 +59,7 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     to.premultiply(pitch.setFromAxisAngle(LEFT, -tilt * up)).premultiply(yaw.setFromAxisAngle(UP, aside));
   });
   const chained = (): void => { at[pelvis].copy(all.hips); for (let k = 1; k < n; k += 1) at[k].copy(gaps[k]).applyQuaternion(all.turns[above[k]]).add(at[above[k]]); };
-  const pose = ({ out, aim, load, stand, loads, shots, t, aside, tilt, sways, walk }: Now): void => {
+  const pose = ({ out, aim, load, stand, loads, shots, t, aside, tilt, sways, pump, walk }: Now): void => {
     const raised = eased(aim), loading = eased(load), still = eased(stand), had = eased(out / REACHES), drawn = (out - REACHES) / (1 - REACHES), moving = walk.a[3] > 0 ? walk.a : walk.b, x = moving === walk.a ? walk.x : walk.y, beat = moving[3] > 0 ? x / moving[1] - lead(moving) : 0, breath = t * fps, stands = still * raised;
     walked(all, walk);
     for (let k = 0; k < n; k += 1) if (isLeg[k] || k === pelvis) legs.turns[k].copy(all.turns[k]);
@@ -106,6 +106,7 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     hand.copy(grip).applyQuaternion(all.turns[right]).add(at[right]);
     if (had <= 0) return;
     /** The left hand finds its place on the gun, whatever has been mixed above it. */
+    all.left.z -= pump * (1 - loading);
     goal.copy(all.left).applyQuaternion(gun).add(hand);
     goal.lerpVectors(at[wrist], goal, had);
     way.copy(goal).sub(at[shoulder]).normalize();

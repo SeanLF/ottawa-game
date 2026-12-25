@@ -8,15 +8,18 @@ import { io } from "../../people/source.mjs";
 import { armed } from "./grip.ts";
 import { library, yaw } from "./recorded.mjs";
 
-/** Recorded motion with a gun, put on his body: how each bone is turned in every picture, so that the page can mix them. The bones of the recording give the ways of the limbs, his own arms their length, and the hands close on the gun as in grip.ts. Run: node src/games/zombies/moves.mjs <folder of the models> <folder of the recordings> [short] */
-const [out, from, holds = "short"] = process.argv.slice(2), NAME = `me-guns-1-${holds}`, ARMS = `arms-4-${holds}`, FPS = 30, HANGS = 0.5;
+/** Recorded motion with a gun, put on his body: how each bone is turned in every picture, so that the page can mix them. The bones of the recording give the ways of the limbs, his own arms their length, and the hands close on the gun as in grip.ts. Run: node src/games/zombies/moves.mjs <folder of the models> <folder of the recordings> [short | long] */
+const [out, from, holds = "short"] = process.argv.slice(2), NAME = `me-guns-2-${holds}`, ARMS = `arms-5-${holds}`, FPS = 30, HANGS = 0.5;
 for (const file of [`${NAME}.json`, `${NAME}.bones`, `${ARMS}.glb`]) if (existsSync(`${out}/${file}`)) throw new Error(`${file} is there already and the page may read it: choose a new name here and in the game`);
 const { level, acts } = JSON.parse(readFileSync(new URL("./takes.json", import.meta.url), "utf8"))[holds], body = bodyOf(MINE.person), { of, rest, arm, start } = rig(body), read = library(from), one = () => new Quaternion();
 const { held, moved, size } = armed(body, holds), grips = Object.fromEntries(["l", "r"].map((s) => { const m = moved[of(`hand_${s}`)]; return [s, { hold: new Quaternion().setFromRotationMatrix(m), wrist: rest(`hand_${s}`).clone().applyMatrix4(m).sub(held) }]; }));
 const smooth = (t) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); }, mean = (list) => list.reduce((a, q, k) => a.slerp(q, 1 / (k + 1)), list[0].clone()), middle = (list) => list.reduce((a, p) => a.add(p), new Vector3()).divideScalar(list.length);
 const round = (list) => list.map((q) => +q.toFixed(4)), turnedBy = (p, q) => Object.fromEntries(Object.entries(p).map(([n, o]) => [n, { p: o.p.clone().applyQuaternion(q), q: q.clone().multiply(o.q) }]));
-/** From his right eye over both hands: there the gun points. */
-const aimed = (p) => { const eye = new Vector3(-0.03, 0.08, 0.09).applyQuaternion(p.head.q).add(p.head.p), way = p.hand_r.p.clone().lerp(p.hand_l.p, 0.3).sub(eye); return Math.atan2(way.x, way.z); };
+/** There the gun points: from his right eye over both hands, or along a long gun from hand to hand. */
+const aimed = (p) => {
+  if (holds === "long") { const way = p.hand_l.p.clone().sub(p.hand_r.p); return Math.atan2(way.x, way.z); }
+  const eye = new Vector3(-0.03, 0.08, 0.09).applyQuaternion(p.head.q).add(p.head.p), way = p.hand_r.p.clone().lerp(p.hand_l.p, 0.3).sub(eye); return Math.atan2(way.x, way.z);
+};
 const steady = (list, k, room = 20) => { const near = list.slice(Math.max(0, k - room), k + room + 1); return Math.atan2(near.reduce((a, v) => a + Math.sin(v), 0), near.reduce((a, v) => a + Math.cos(v), 0)); };
 /** The pictures of a take with what he faces straight ahead. */
 const pictures = async ({ from: where, take, first = 0, last, faces, back }) => {
@@ -29,8 +32,8 @@ const hangs = (p, s) => p.chest.q.clone().invert().multiply(p[`clavicle_${s}`].q
 const reference = async (row) => { const { list } = await pictures(row), hand = mean(list.map((p) => p.hand_r.q)), gun = (p) => p.hand_r.q.clone().multiply(hand.clone().invert()), left = list.map((p) => { const g = gun(p).invert(); return { p: p.hand_l.p.clone().sub(p.hand_r.p).applyQuaternion(g), q: g.multiply(p.hand_l.q) }; }); return { gun, p: middle(left.map((l) => l.p)), q: mean(left.map((l) => l.q)) }; };
 const levels = { lafan1: await reference(level), mesh2motion: await reference({ from: "mesh2motion", take: holds === "short" ? "pistol-aim-neutral" : "rifle-fire" }) };
 const kept = keptOf(body.names).map((n) => body.names.indexOf(n)), names = kept.map((b) => body.names[b]), above = kept.map((b) => { let up = body.parents[b]; while (up >= 0 && !kept.includes(up)) up = body.parents[up]; return kept.indexOf(up); });
-/** One picture on his body. `soles`: his feet stay where they are. `sways`: how much of the wavering of the gun is kept, for the man who was recorded aimed at nothing. */
-const posed = (p, { hangs: loose, tall, sole }, ref, soles, sways = 1) => {
+/** One picture on his body. `soles`: his feet stay where they are. `sways`: how much of the wavering of the gun is kept, for the man who was recorded aimed at nothing. `both`: the left hand stays on the gun, wherever it lay on the one he had. */
+const posed = (p, { hangs: loose, tall, sole }, ref, soles, { sways = 1, both = false } = {}) => {
   const now = start(), scale = rest("pelvis").y / tall, chain = [p.pelvis.q, p.low.q, p.mid.q, p.chest.q], own = ref.gun(p), g = one().slerp(own, sways), feet = soles ? middle([soles.l, soles.r]).setY(0) : middle([p.foot_l.p, p.foot_r.p]).setY(0);
   now.trunk(p.pelvis.p.clone().sub(feet).multiplyScalar(scale).setY(rest("pelvis").y + (p.pelvis.p.y - tall) * scale), p.pelvis.q, (share) => { const t = share * 3, k = Math.min(2, Math.floor(t)); return chain[k].clone().slerp(chain[k + 1], t - k); });
   now.head(p.head.q);
@@ -43,7 +46,7 @@ const posed = (p, { hangs: loose, tall, sole }, ref, soles, sways = 1) => {
   const reach = (s, wrist) => { const shoulder = now.at[of(`upperarm_${s}`)], way = wrist.clone().sub(shoulder), most = (arm(s)[0] + arm(s)[1]) * 0.99; return way.length() > most ? shoulder.clone().add(way.setLength(most)) : wrist; };
   const [up, fore] = arm("r"), limb = (a, b) => p[b].p.clone().sub(p[a].p).normalize(), right = reach("r", now.at[of("upperarm_r")].clone().addScaledVector(limb("upperarm_r", "lowerarm_r"), up).addScaledVector(limb("lowerarm_r", "hand_r"), fore));
   now.hand("r", -1, g.clone().multiply(grips.r.hold), right, bend("r"));
-  const grip = right.clone().sub(grips.r.wrist.clone().applyQuaternion(g)), free = own.clone().invert(), gap = p.hand_l.p.clone().sub(p.hand_r.p).applyQuaternion(free).sub(ref.p).multiplyScalar(size), roll = free.clone().multiply(p.hand_l.q).multiply(ref.q.clone().invert()), left = reach("l", grips.l.wrist.clone().add(gap).applyQuaternion(g).add(grip));
+  const grip = right.clone().sub(grips.r.wrist.clone().applyQuaternion(g)), free = own.clone().invert(), gap = p.hand_l.p.clone().sub(p.hand_r.p).applyQuaternion(free).sub(ref.p).multiplyScalar(both ? 0 : size), roll = both ? one() : free.clone().multiply(p.hand_l.q).multiply(ref.q.clone().invert()), left = reach("l", grips.l.wrist.clone().add(gap).applyQuaternion(g).add(grip));
   now.hand("l", 1, g.clone().multiply(roll).multiply(grips.l.hold), left, bend("l"));
   for (const s of ["l", "r"]) { const ankle = (soles ? soles[s] : p[`foot_${s}`].p).clone().sub(feet), knee = limb(`thigh_${s}`, `calf_${s}`), flat = soles ? yaw(soles.ways[s]) : p[`foot_${s}`].q; now.step(s, ankle.multiplyScalar(scale).setY(rest(`foot_${s}`).y + Math.max(0, ankle.y - sole) * scale), flat, knee); }
   const hand = now.turn[of("hand_l")], upright = g.clone().invert(), wrist = now.at[of("hand_l")].clone().sub(grip).applyQuaternion(upright);
@@ -57,8 +60,8 @@ const strides = (list, room) => { const tops = list.flatMap((p, k) => (k >= 3 &&
 const rows = [], table = {};
 const add = (name, list) => { table[name] = [rows.length, list.length]; rows.push(...list); };
 for (const [name, act] of Object.entries(acts)) {
-  const got = await pictures(act), ref = act.faces === "gun" ? await reference(act) : levels[act.from], soles = act.stands ? { ...Object.fromEntries(["l", "r"].map((s) => [s, middle(got.list.map((p) => p[`foot_${s}`].p.clone().setY(got.sole)))])), ways: Object.fromEntries(["l", "r"].map((s) => { const v = middle(got.list.map((p) => p[`ball_${s}`].p.clone().sub(p[`foot_${s}`].p))); return [s, Math.atan2(v.x, v.z)]; })) } : null;
-  const list = got.list.map((p) => posed(p, got, ref, soles, act.sways));
+  const got = await pictures(act), ref = act.level || act.faces === "gun" ? await reference(act.level ?? act) : levels[act.from], soles = act.stands ? { ...Object.fromEntries(["l", "r"].map((s) => [s, middle(got.list.map((p) => p[`foot_${s}`].p.clone().setY(got.sole)))])), ways: Object.fromEntries(["l", "r"].map((s) => { const v = middle(got.list.map((p) => p[`ball_${s}`].p.clone().sub(p[`foot_${s}`].p))); return [s, Math.atan2(v.x, v.z)]; })) } : null;
+  const list = got.list.map((p) => posed(p, got, ref, soles, act));
   if (act.cycle) { const [first, count] = strides(list, act.loops); add(name, looped(list, first, count, act.loops)); }
   else if (act.adds) { const still = list[0]; add(name, list.map((p) => ({ ...p, turns: p.turns.map((q, k) => q.clone().multiply(still.turns[k].clone().invert())), hips: p.hips.clone().sub(still.hips) }))); }
   else add(name, act.loops ? looped(list, act.loops, list.length - act.loops, act.loops) : list);
