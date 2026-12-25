@@ -105,7 +105,7 @@ const Round = () => {
       {sight !== "off" && !busy && (
         <span aria-hidden className="pointer-events-none! fixed top-1/2 left-1/2 size-0">
           <i className={cn("absolute -top-0.75 -left-0.75 size-1.5 rounded-full bg-white shadow-[0_0_0_1px_#0006] transition-[scale] duration-100", sight === "aim" && "scale-50")} />
-          {hits > 0 && <svg key={hits} viewBox="0 0 24 24" className={cn("absolute -translate-1/2 animate-mark stroke-2 opacity-0 drop-shadow-[0_0_1px_#0009]", hit === "head" || hit === "down" ? "size-8.5" : "size-6", hit === "down" ? "stroke-[#ff453a]" : "stroke-white")}><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" /></svg>}
+          {hits > 0 && <svg key={hits} viewBox="0 0 24 24" className={cn("absolute top-0 left-0 -translate-1/2 animate-mark stroke-2 opacity-0 drop-shadow-[0_0_1px_#0009]", hit === "head" || hit === "down" ? "size-8.5" : "size-6", hit === "down" ? "stroke-[#ff453a]" : "stroke-white")}><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" /></svg>}
         </span>
       )}
       {drained && <i aria-hidden className="pointer-events-none! fixed inset-0 backdrop-brightness-55 backdrop-grayscale-90 transition-opacity delay-200 duration-1000 ease-out starting:opacity-0" />}
