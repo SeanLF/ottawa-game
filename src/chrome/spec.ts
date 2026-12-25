@@ -9,7 +9,7 @@ import { end, open, partsOf, shut, steps } from "./guide.ts";
 import pads from "./pads.json";
 
 const low = (s: string) => s[0].toLowerCase() + s.slice(1);
-export const makeSpec = (finger: boolean, family: Family) => {
+export const makeSpec = (finger: boolean, family: Family, touchpad: boolean) => {
   const pad = pads[family];
   const elements: Spec["elements"] = {};
   const put = (id: string, type: string, props: Record<string, unknown>, children: string[] = [], visible?: Spec["elements"][string]["visible"]) => { elements[id] = { type, props, children, ...(visible ? { visible } : {}) }; return id; };
@@ -27,7 +27,7 @@ export const makeSpec = (finger: boolean, family: Family) => {
   const columns = [rows.slice(0, half), rows.slice(half)].filter((c) => c.length).map((c, n) => put(`column ${n}`, "Stack", stack, c));
 
   const groups = pad.groups.flatMap(({ side, keys: all, dot }) => {
-    const cards = all.filter(isPadKey).flatMap((k) => {
+    const cards = all.filter(isPadKey).filter((k) => touchpad || k !== "Touchpad").flatMap((k) => {
       const says = base.filter((c) => c.gamepad.includes(k)).map((c) => c.says), map = gained.filter((c) => c.gamepad.includes(k)).map((c) => `Map: ${low(c.says)}`), [first, ...rest] = [...says, ...map];
       return first ? [put(`button ${k}`, "Row", { says: first, also: rest.join(". ") || null, how: [{ kind: "button", name: k }] })] : [];
     });

@@ -1,5 +1,6 @@
 import { type Control, controlSets, type PadButton, padButtons, type PadKey, type PadStick, padSticks, type Remapping, remapping, resolve } from "./controls/resolve.ts";
 import { padOf } from "./controls/family.ts";
+import { type Spot, stirred, taken } from "./controls/hand.ts";
 import { holderOf } from "./controls/holder.ts";
 import raw from "./controls/sets.json" with { type: "json" };
 import games from "./games/games.json" with { type: "json" };
@@ -17,7 +18,7 @@ export const touch: typeof mouse = [
   { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom the map", how: "Pinch on the map" },
 ];
 
-const LONG = 250, WAKE = 6, ROOM = "base", LAYERS = ["photo", "map", "find", "tell", "world", "sheet", "menu", "newer", "tennis", ...Object.keys(games), "over", "cover"], FIELDS = ["search", "tell"];
+const LONG = 250, ROOM = "base", LAYERS = ["photo", "map", "find", "tell", "world", "sheet", "menu", "newer", "tennis", ...Object.keys(games), "over", "cover"], FIELDS = ["search", "tell"];
 const sets = controlSets.parse(raw), known = new Set(Object.values(sets).flatMap((s) => s.controls.map((c) => c.action)));
 const own = (): Remapping => {
   try {
@@ -32,9 +33,9 @@ export const layered = (...layers: string[]) => resolve(sets, ROOM, layers, mine
 export type Device = "mouse" | "touch" | "pad";
 type Pair = [number, number];
 const down = new Set<PadKey>(), stale = new Set<PadButton>(), counts = new Map<string, number>(), jobs = new Map<string, () => unknown>(), heard = new Set<() => void>();
-let held: Gamepad | null = null, pad = padOf("DualSense"), device: Device = matchMedia("(hover: none)").matches ? "touch" : "mouse", from: Pair | null = null, layers: string[] = [], active = layered(), sticks: Record<PadStick, Pair> = { Gamepad_Left2D: [0, 0], Gamepad_Right2D: [0, 0] };
+let held: Gamepad | null = null, pad = padOf("DualSense"), device: Device = matchMedia("(hover: none)").matches ? "touch" : "mouse", trail: Spot[] = [], layers: string[] = [], active = layered(), sticks: Record<PadStick, Pair> = { Gamepad_Left2D: [0, 0], Gamepad_Right2D: [0, 0] };
 const tell = () => heard.forEach((f) => f());
-const use = (d: Device) => { from = null; if (d !== device) { device = d; tell(); } };
+const use = (d: Device) => { trail = []; if (d !== device) { device = d; tell(); } };
 const press = (key: string, fits: (c: Control) => boolean) => {
   const c = active.find((one) => one.is === "press" && fits(one)), job = c && jobs.get(c.action);
   counts.set(key, performance.now() + (job && job() !== false ? LONG : 0));
@@ -53,8 +54,9 @@ addEventListener("blur", () => counts.clear());
 addEventListener("pointerdown", (e) => use(e.pointerType === "mouse" ? "mouse" : "touch"), true);
 addEventListener("pointermove", (e) => {
   if (e.pointerType !== "mouse" || device === "mouse") return;
-  from ??= [e.clientX, e.clientY];
-  if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > WAKE) use("mouse");
+  const next = stirred(trail, { x: e.clientX, y: e.clientY, at: e.timeStamp }, Object.keys(padSticks).some((k) => down.has(k as PadStick)));
+  trail = next.trail;
+  if (next.real) use("mouse");
 }, true);
 
 const level = (k: string) => k in padButtons ? held?.buttons[padButtons[k as PadButton]]?.value ?? 0 : 1;
@@ -74,6 +76,7 @@ export const input = {
   device: () => device,
   family: () => pad.family,
   pad: () => pad.says,
+  touchpad: () => (held?.buttons.length ?? 0) > padButtons.Touchpad,
   /** The controller that gave the last input, or null when that came from keys, mouse or touch. */
   holder: () => (device === "pad" ? held : null),
   get active(): readonly Control[] { return active; },
@@ -104,7 +107,7 @@ export const input = {
       const now = padOf(held.id), other = now.says !== pad.says;
       pad = now;
       if (other && device === "pad") tell();
-      use("pad");
+      if (taken(was, down)) use("pad");
     }
     for (const k of was) if (!down.has(k)) counts.delete(k);
     for (const k of stale) if (level(k) <= LET_GO) stale.delete(k);

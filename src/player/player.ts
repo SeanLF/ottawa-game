@@ -19,7 +19,7 @@ import { allowed, along, around as fold, closed, longOf, room as roomAhead, pair
 import { type Footing, iced, waits } from "../rides/needs.ts";
 import { rein } from "../rides/rein.ts";
 import type { Kerb } from "../roads";
-import { build, crowdPace, G, type Motion, parked, roll, rowOn, rows, steps, walk, type Vehicle, type Wheels, type Wish, wrap } from "./move.ts";
+import { build, crowdPace, G, type Motion, parked, roll, rowOn, rows, steered, steps, walk, type Vehicle, type Wheels, type Wish, wrap } from "./move.ts";
 import { railsOf } from "./rails.ts";
 import { dash, type Rush, wake } from "./dash";
 import type { Fade } from "./fade";
@@ -391,7 +391,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, kerb,
       left = null;
       low = 0;
     }
-    m.vx = m.vy = m.lean = m.down = m.jolt = 0;
+    m.vx = m.vy = m.lean = m.down = m.jolt = m.drift = m.due = 0;
     wrote = me.look;
     view.jump();
   };
@@ -406,7 +406,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, kerb,
     quiet = lookX || Math.abs(wrap(me.look - wrote)) > 1e-4 ? 0 : quiet + dt;
     boost = hurry && going > 0.8 && me.lift > 6 ? boost + dt : 0;
     gathered(dt, room);
-    const wish: Wish = { ahead, side, go: Math.min(1, Math.max(0, ahead, up)), brake: Math.min(1, Math.max(0, -ahead, -up)), hurry, look: me.look }, speed = Math.hypot(m.vx, m.vy) + Math.abs(slide) * 9, edge = ride && own(ride).streets ? kerb(me.x, me.y) : null, verge = ride ? own(ride).verge : undefined, led = verge ? rein(verge, m.face, edge) : null, most = ride ? Math.min(crowdPace(own(ride), m, me.x, me.y, folk), edge && edge.off < 0 ? own(ride).streets ?? Infinity : Infinity, led?.most ?? Infinity, pulled(ride, wish, dt)) : Infinity, n = dt ? steps(dt, speed, me.lift > LOW ? 1 : 0.3) : 0;
+    const wish: Wish = { ahead, side: ride ? steered(side) : side, go: Math.min(1, Math.max(0, ahead, up)), brake: Math.min(1, Math.max(0, -ahead, -up)), hurry, look: me.look }, speed = Math.hypot(m.vx, m.vy) + Math.abs(slide) * 9, edge = ride && own(ride).streets ? kerb(me.x, me.y) : null, verge = ride ? own(ride).verge : undefined, led = verge ? rein(verge, m.face, edge) : null, most = ride ? Math.min(crowdPace(own(ride), m, me.x, me.y, folk), edge && edge.off < 0 ? own(ride).streets ?? Infinity : Infinity, led?.most ?? Infinity, pulled(ride, wish, dt)) : Infinity, n = dt ? steps(dt, speed, me.lift > LOW ? 1 : 0.3) : 0;
     if (led && wish.go > 0.2 && Math.abs(side) < 0.1) wish.side = led.side;
     touches = [];
     for (let k = 0; k < n; k += 1) { wish.look = me.look; once(dt / n, wish, up, most); }
