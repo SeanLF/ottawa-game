@@ -2,7 +2,6 @@ import type { Berth } from "../rides/aside.ts";
 import type { Team } from "../rides/gangline.ts";
 import type { Knock } from "../rides/knock.ts";
 import type { Footing, Need } from "../rides/needs.ts";
-import type { Verge } from "../rides/rein.ts";
 import { rate, shaky, shove, type Stroke } from "../rides/stroke.ts";
 import table from "./rides.json" with { type: "json" };
 
@@ -13,7 +12,7 @@ export interface Assist { push: number; until: number; fade: number }
 export interface Tight { cruise: number; hurry: number }
 /** What brake and stick together do: the grip that is left, and how fast the back comes round, in rad/s. */
 export interface Drift { grip: number; spin: number }
-export interface Wheels { label: string; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number; limit?: Limit; assist?: Assist; streets?: number; knock: Knock; dread: number; berth?: Berth; verge?: Verge; needs?: Need[]; stroke?: Stroke; team?: Team; quiet?: number; bend?: Tight; drift?: Drift; paved?: Partial<Wheels>; rough?: Partial<Wheels> }
+export interface Wheels { label: string; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number; limit?: Limit; assist?: Assist; knock: Knock; dread: number; berth?: Berth; needs?: Need[]; stroke?: Stroke; team?: Team; quiet?: number; bend?: Tight; drift?: Drift; paved?: Partial<Wheels>; rough?: Partial<Wheels> }
 export type Ride = keyof typeof table;
 export type Vehicle = Exclude<Ride, "walk">;
 export const rows: { walk: Feet } & Record<Vehicle, Wheels> = table as { walk: Feet } & Record<Vehicle, Wheels>;
@@ -65,7 +64,7 @@ export const roll = (row: Wheels, m: Motion, w: Wish, lie: Lie, dt: number): voi
   if (m.jolt > 0) { m.jolt = Math.max(0, m.jolt - dt / DAZED); m.due = 0; w = { ...w, go: 0, brake: 0, side: 0 }; }
   const c = Math.cos(m.face), s = Math.sin(m.face), pace = bendPace(row, w.side, w.hurry), top = Math.min(pace, w.hurry ? row.hurry : row.cruise), was = m.vx * c + m.vy * s, side = -m.vx * s + m.vy * c;
   let v = was, a = -lie.slope * G * row.slope;
-  if (w.go > 0 && v < top * w.go) a += (stroke ? shove(m.beat) : 1) * row.push * (w.go - Math.max(0, v) / top) + (Math.max(0, v) / top) * row.roll + helped(row.assist, w.go, v);
+  if (w.go > 0 && v < Math.min(top * w.go, lie.most)) a += (stroke ? shove(m.beat) : 1) * row.push * (w.go - (Math.max(0, v) / top) ** 3) + (Math.max(0, v) / top) * row.roll + helped(row.assist, w.go, v);
   else if (Math.abs(v) > 0.01) a -= Math.sign(v) * (row.roll + row.drag * v * v);
   v += a * dt;
   const drifts = row.drift !== undefined && w.brake > 0.3 && Math.abs(w.side) > 0.5 && Math.hypot(v, side) > SLIDES, eased = v > pace ? Math.min(1, (v - pace) / 2) : 0, halted = Math.max(w.brake * (drifts ? SLIP_BRAKE : 1), v > lie.most ? Math.min(1, (v - lie.most) / 2) : 0), slow = Math.max(eased, halted) * row.brake * dt;
