@@ -56,7 +56,7 @@ import { paving } from "./rides/paving";
 import { views } from "./player/views";
 import { chalk } from "./drawn/chalk";
 import { murals } from "./drawn/murals";
-import { walks } from "./roads";
+import { drives, kerbs, walks } from "./roads";
 import { report } from "./report";
 import { honours } from "./feats";
 import { happen, onHappen } from "./happens.ts";
@@ -103,6 +103,7 @@ import { rinks } from "./rinks";
 import { winter } from "./winter";
 import { clockFor } from "./versions";
 import type { Neon } from "./neon";
+import type { Old } from "./old";
 import { next } from "./neon/rules";
 import { STYLES } from "./state";
 import { heft, share, weightOf } from "./weight";
@@ -229,6 +230,13 @@ let neon: { now: Neon | null } | null = null;
 const lights = (now: number): void => {
   if (world.get().style === "cyberpunk") neon ??= late("neon", import("./neon").then((m) => m.neon(scene, blocks, land.height)).catch((e) => { setTimeout(() => { neon = null; }, AGAIN); throw e; }));
   neon?.now?.step(now);
+};
+let bygone: { now: Old | null } | null = null;
+/** So are the lamps, poles and rails of the old one. */
+const olden = (now: number): void => {
+  const { list } = stuff.now ?? {};
+  if (world.get().style === "old" && list) bygone ??= late("old", Promise.all([import("./old"), drives()]).then(([m, { ways }]) => m.old(scene, blocks, land.height, list, kerbs(ways))).catch((e) => { setTimeout(() => { bygone = null; }, AGAIN); throw e; }));
+  bygone?.now?.step(now, uni.uNight.value);
 };
 const turn = () => { world.set({ style: next(STYLES, world.get().style) }); };
 if (!me.dream) uni.uWave.value.set(me.x, me.y, 0, 1);
@@ -447,6 +455,7 @@ beat.start(renderer, (now) => {
   point(dt);
   wave(dt, clock);
   safe("neon", () => { lights(now); }, undefined);
+  safe("old", () => { olden(now); }, undefined);
   const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`), out = mall.now?.look(walker.eye() ?? 0) ?? true;
   fit();
   log.part("pointer");
