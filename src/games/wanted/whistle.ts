@@ -1,40 +1,26 @@
-interface Way { left: number; far: number }
-/** A whistle with a pea in it, made here: two tones that tremble together. */
+import { sounds, type Way } from "../sounds.ts";
+
+/** What is heard in a chase: the whistle with a pea in it, hooves on stone, and the shout of whoever lost his ride. */
 export const whistle = () => {
-  let ctx: AudioContext | null = null;
-  const blow = ({ left, far }: Way, lasts: number, after = 0): void => {
-    if (new URLSearchParams(location.search).has("still")) return;
-    ctx ??= new AudioContext();
-    if (ctx.state === "suspended") void ctx.resume();
-    const t = ctx.currentTime + after, g = ctx.createGain(), pan = ctx.createStereoPanner(), pea = ctx.createOscillator(), loud = 0.11 / (1 + (far / 30) ** 2);
+  const { play, out, tone, voice, stop } = sounds();
+  const blow = (way: Way, lasts: number, after = 0): void => play((c) => {
+    const t = c.currentTime + after, g = out(c, 0.22, lasts, { ...way, reach: 30 }, after), pea = c.createOscillator();
+    g.gain.cancelScheduledValues(t);
+    const loud = 0.11 / (1 + (way.far / 30) ** 2);
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(loud, t + 0.03);
     g.gain.setValueAtTime(loud, t + lasts - 0.06);
     g.gain.linearRampToValueAtTime(0, t + lasts);
-    pan.pan.value = Math.max(-0.9, Math.min(0.9, -left));
     pea.frequency.value = 27;
-    for (const [hz, share, deep] of [[2380, 1, 110], [2870, 0.55, 90]]) { const o = ctx.createOscillator(), own = ctx.createGain(), depth = ctx.createGain(); o.frequency.value = hz; own.gain.value = share; depth.gain.value = deep; pea.connect(depth).connect(o.frequency); o.connect(own).connect(g); o.start(t); o.stop(t + lasts); }
-    g.connect(pan).connect(ctx.destination);
+    for (const [hz, share, deep] of [[2380, 1, 110], [2870, 0.55, 90]]) { const o = c.createOscillator(), own = c.createGain(), depth = c.createGain(); o.frequency.value = hz; own.gain.value = share; depth.gain.value = deep; pea.connect(depth).connect(o.frequency); o.connect(own).connect(g); o.start(t); o.stop(t + lasts); }
     pea.start(t);
     pea.stop(t + lasts);
+  });
+  return {
+    call: (way: Way): void => { blow(way, 0.22); blow(way, 0.6, 0.3); },
+    hooves: (way: Way, step: number): void => play((c) => { for (const [k, hz] of [[0, 620], [0.5, 540]]) { const from = hz * (0.94 + Math.random() * 0.12); tone(c, 0.64, 0.075, from, from * 0.35, "triangle", { ...way, reach: 14 }, k * step); } }),
+    /** "Hey!", and once more, longer. */
+    shout: (way: Way, high: boolean): void => play((c) => { const base = high ? 250 : 145; voice(c, 0.9, 0.3, way, base, base * 1.6, base * 1.25); voice(c, 0.9, 0.55, way, base * 1.05, base * 1.75, base * 0.95, 0.5); }),
+    stop,
   };
-  /** Four short knocks on stone: a horse, nearer or further. */
-  const hooves = ({ left, far }: Way, step: number): void => {
-    if (new URLSearchParams(location.search).has("still")) return;
-    ctx ??= new AudioContext();
-    if (ctx.state === "suspended") void ctx.resume();
-    for (const [k, hz] of [[0, 620], [0.5, 540]]) {
-      const t = ctx.currentTime + k * step, o = ctx.createOscillator(), g = ctx.createGain(), pan = ctx.createStereoPanner(), loud = 0.32 / (1 + (far / 14) ** 2);
-      o.type = "triangle";
-      o.frequency.setValueAtTime(hz * (0.94 + Math.random() * 0.12), t);
-      o.frequency.exponentialRampToValueAtTime(hz * 0.35, t + 0.05);
-      g.gain.setValueAtTime(loud, t);
-      g.gain.exponentialRampToValueAtTime(0.0005, t + 0.075);
-      pan.pan.value = Math.max(-0.9, Math.min(0.9, -left));
-      o.connect(g).connect(pan).connect(ctx.destination);
-      o.start(t);
-      o.stop(t + 0.09);
-    }
-  };
-  return { hooves, call: (way: Way) => { blow(way, 0.22); blow(way, 0.6, 0.3); }, stop: () => { void ctx?.close(); ctx = null; } };
 };

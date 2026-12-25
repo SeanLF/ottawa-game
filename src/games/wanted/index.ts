@@ -51,7 +51,7 @@ export const start: Module["start"] = async (stage, row) => {
       const got = street.take(prize.ride);
       if (!got) return false;
       const spot = landing(got, from, rides.aside, stage.free), who = crowd.alight(got.rider, { ...spot, z: got.z, face: Math.atan2(got.y - spot.y, got.x - spot.x) });
-      if (who) robbed.set(who, uni.uT.value);
+      if (who) { robbed.set(who, uni.uT.value); chase.shout(who); }
       law = did(law, gives.ride, who !== null || seen(), uni.uT.value, rules, rides.takes[got.model].says);
       at = got;
     } else { at = prize.stands; street.unpark(prize.stands); }

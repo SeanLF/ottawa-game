@@ -76,6 +76,8 @@ export const officers = async (stage: Stage, rules: Chase, comes: readonly Force
       return b.does === "runs" ? { act: "jog", pace: rules.runs, to: ahead(), keep: true } : { act: "walk", pace: rules.walks, to: ahead(), keep: true };
     },
     all: () => [...on.keys()],
+    /** Whoever just lost his ride. */
+    shout: (p: Person): void => sound.shout(heard(p), crowd.nameOf(p).startsWith("Female")),
     /** They let him go. */
     leave: part,
     stop: (): void => { for (const p of [...on].filter(([, b]) => b.rides).map(([p]) => p).concat([...home.keys()])) { const k = crowd.people.indexOf(p); if (k >= 0) crowd.people.splice(k, 1); } on.clear(); home.clear(); lights.now = []; sound.stop(); },
