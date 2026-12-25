@@ -1,12 +1,25 @@
-const GAP = 0.28;
-export const reach = (hx: number, hy: number, hz: number, ox: number, oy: number, oz: number, walls: readonly number[], ground: (x: number, y: number) => number, posts: Iterable<{ x: number; y: number; r: number; low?: boolean }> = [], lid: (x: number, y: number) => number | null = () => null): number => {
+const GAP = 0.28, TALL = 3.4, NEAR = 18;
+export interface Body { x: number; y: number; dx: number; dy: number; front: number; rear: number; wide: number; z?: number; tall?: number }
+/** The four sides of every car, wagon and tram around him, each with the height of its top. The one he is in himself has none. */
+export const flanks = (bodies: Iterable<Body>, hx: number, hy: number, ground: number): number[] => {
+  const out: number[] = [];
+  for (const { x, y, dx, dy, front, rear, wide, z = ground, tall = TALL } of bodies) {
+    const ox = hx - x, oy = hy - y, along = ox * dx + oy * dy, side = oy * dx - ox * dy, half = wide / 2;
+    if (Math.abs(ox) > NEAR + front - rear || Math.abs(oy) > NEAR + front - rear || (along < front && along > rear && Math.abs(side) < half)) continue;
+    const at = [[front, half], [rear, half], [rear, -half], [front, -half]].map(([a, s]) => [x + dx * a - dy * s, y + dy * a + dx * s]);
+    at.forEach(([ax, ay], k) => { const [bx, by] = at[(k + 1) % 4]; out.push(ax, ay, bx, by, z + tall); });
+  }
+  return out;
+};
+export const reach = (hx: number, hy: number, hz: number, ox: number, oy: number, oz: number, walls: readonly number[], ground: (x: number, y: number) => number, posts: Iterable<{ x: number; y: number; r: number; low?: boolean }> = [], lid: (x: number, y: number) => number | null = () => null, /** As `flanks` gives them: over their top the camera is free. */ sides: readonly number[] = []): number => {
   const long = Math.hypot(ox, oy, oz);
   if (long < 1e-3) return 1;
   let best = 1;
-  for (let k = 0; k + 3 < walls.length; k += 4) {
-    const ax = walls[k], ay = walls[k + 1], ex = walls[k + 2] - ax, ey = walls[k + 3] - ay, across = ox * ey - oy * ex, wide = Math.hypot(ex, ey) || 1;
+  for (const [list, width] of [[walls, 4], [sides, 5]] as const) for (let k = 0; k + width <= list.length; k += width) {
+    const ax = list[k], ay = list[k + 1], ex = list[k + 2] - ax, ey = list[k + 3] - ay, across = ox * ey - oy * ex, wide = Math.hypot(ex, ey) || 1;
     if (Math.abs(across) < 1e-9) continue;
     const t = ((ax - hx) * ey - (ay - hy) * ex) / across, u = ((ax - hx) * oy - (ay - hy) * ox) / across, slack = GAP / wide, gap = GAP * wide / Math.abs(across);
+    if (width === 5 && hz + oz * Math.min(1, t) > list[k + 4] + GAP) continue;
     if (t >= 0 && t - gap < best && u >= -slack && u <= 1 + slack) best = Math.max(0, t - gap);
   }
   const flat = ox * ox + oy * oy;
