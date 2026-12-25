@@ -77,6 +77,7 @@ import { sky } from "./sky";
 import { clockwork } from "./skies";
 import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
+import { listens } from "./sound/listens";
 import { murmur } from "./sound/murmur";
 import { stonework } from "./stone/stone";
 import { toLocal } from "./frame";
@@ -424,6 +425,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
   clock += dt;
 };
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
+listens();
 const talk = murmur();
 /** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [

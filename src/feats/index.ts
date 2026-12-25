@@ -29,7 +29,7 @@ const heard = (e: Event): void => {
     return;
   }
   rang = now.t;
-  for (const f of next.won) post({ title: f.title, line: f.line, symbol: "trophy.fill", least: HONOUR, rings: true });
+  for (const f of next.won) post({ title: f.title, line: f.line, symbol: "trophy.fill", least: HONOUR });
   keep();
   told();
 };
