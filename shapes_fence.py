@@ -83,7 +83,7 @@ def plate(m,shape,thick,colour,at):
 def octagon(r): a=np.arange(8)*np.pi/4+np.pi/8; return shapely.Polygon(np.c_[np.cos(a),np.sin(a)]*r)
 def road_post(m,h): tube(m,PAINT,[(0,-.2,0),(0,h,0)],.029,GALV,10); foot(m)
 def stop_sign():
-    m=Mesh(); road_post(m,2.72); y=2.42; r=.305/np.cos(np.pi/8); plate(m,octagon(r),.004,"#e9e6df",(0,y,.034)); plate(m,octagon(r*.94),.003,RED,(0,y,.0375)); sawn(m,PAINT,octagon(r),.003,"#a7adae",(0,y,.0305),None,0.); print_on(m,.52,.37,(0,y-.01,.0396),RED,span=.42); return m
+    m=Mesh(); road_post(m,2.72); y=2.42; r=.305/np.cos(np.pi/8); plate(m,octagon(r),.004,"#e9e6df",(0,y,.034)); plate(m,octagon(r*.94),.003,RED,(0,y,.0375)); sawn(m,PAINT,octagon(r),.003,"#a7adae",(0,y,.0305),None,0.); print_on(m,.48,.30,(0,y-.01,.0396),RED,span=.39); return m
 def yield_sign():
     m=Mesh(); road_post(m,2.62); y=2.38; t=lambda s: shapely.Polygon([(-.38*s,.22*s),(.38*s,.22*s),(0,-.44*s)]).buffer(-.03*s).buffer(.03*s,3); plate(m,t(1.),.004,RED,(0,y,.034)); plate(m,t(.62),.003,"#ece9e2",(0,y,.0375)); sawn(m,PAINT,t(1.),.003,"#a7adae",(0,y,.0305),None,0.); return m
 def grit_box():
