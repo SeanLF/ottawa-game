@@ -18,7 +18,8 @@
       { "id": "axe", "about": "Made for white pine. Slow, heavy, and it settles things.", "says": "Felling axe", "symbol": "tree.fill", "hand": "axe", "not": ["today", "solarpunk", "cyberpunk"] },
       { "id": "sword", "about": "One hand, long reach, and no reason at all to carry it downtown.", "says": "Sword", "symbol": "figure.fencing", "hand": "sword", "not": ["cyberpunk"], "told": { "old": "An officer's dress sword. It has only ever cut wedding cake." } },
       { "id": "glow", "about": "Reads like a sign and cuts like a sword.", "says": "Edge blade", "symbol": "figure.fencing", "hand": "glow", "not": ["today", "old", "solarpunk"], "instead": "sword" },
-      { "id": "pike", "about": "Moves logs on the river, and keeps four people at a distance.", "says": "Pike pole", "symbol": "water.waves", "hand": "pike", "not": ["today", "solarpunk", "cyberpunk"] }
+      { "id": "pike", "about": "Moves logs on the river, and keeps four people at a distance.", "says": "Pike pole", "symbol": "water.waves", "hand": "pike", "not": ["today", "solarpunk", "cyberpunk"] },
+      { "id": "lance", "about": "Red and white, like the Musical Ride. Gallop, hold it low, and mind the geese.", "says": "Lance", "symbol": "flag.fill", "hand": "lance", "not": ["cyberpunk"] }
     ] },
     { "says": "Rides", "slots": [
       { "id": "walk", "about": "On foot. One tap runs, and almost every bench is yours.", "symbol": "figure.walk", "set": { "ride": "walk" }, "told": { "old": "On foot. Mind the horses, and what they leave behind.", "cyberpunk": "On foot. The only way to move here without a subscription." } },

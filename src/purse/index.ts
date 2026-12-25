@@ -1,5 +1,6 @@
 import { post } from "../chrome/toasts.ts";
 import { onHappen } from "../happens.ts";
+import { newId } from "../id.ts";
 import { past } from "../past";
 import { balance, type Book, closed, fined, folded, goodsOf, joined, type Line, may, money, opened, paid, saysFined, saysPaid } from "./rules.ts";
 
@@ -7,7 +8,7 @@ const KEY = "purse", NEWS = { symbol: "dollarsign", rings: true }, ears = new Se
 let book = saved(), view = { money: balance(book), goods: goodsOf(book) };
 const tell = (next: Book): void => { book = next; view = { money: balance(book), goods: goodsOf(book) }; ears.forEach((f) => { f(); }); };
 const write = (line: Line): void => {
-  tell(folded(joined([...book, { id: crypto.randomUUID(), at: Date.now(), ...line }], book)));
+  tell(folded(joined([...book, { id: newId(), at: Date.now(), ...line }], book)));
   localStorage.setItem(KEY, closed(book));
 };
 /** What another window wrote meanwhile counts as well. */

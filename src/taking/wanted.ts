@@ -81,9 +81,9 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     me.lift = 0;
     site.turn(to.face);
   };
-  let shield = 1, mail: { rows: Row[]; until: number } = { rows: [], until: 0 };
+  let /** His plane blew up: nobody jokes about that. */ blown = false, shield = 1, mail: { rows: Row[]; until: number } = { rows: [], until: 0 };
   const hit = (blow: number): void => { const less = shield * kit.armour() / trained("toughness", "tough"); if (end?.kind === "caught" || blow * less < 3) return; life = struck(life, blow * less, uni.uT.value); hurts += 1; if (life.left <= health.full / health.parts) { const one = kit.mends(); if (one) { life = { ...life, left: Math.min(health.full, life.left + (one.gives.mends ?? 0) * health.full / health.parts) }; note({ symbol: one.symbol, says: `You opened your ${one.says.toLowerCase()}` }); } } sound.hurt(); rumble("bite", 0.7, 0.5, 170); };
-  onHappen(({ what, kind, much }) => { if (what === "hurt" && (kind === "landing" || kind === "crash" || kind === "struck")) hit(harm(kind, much)); });
+  onHappen(({ what, kind, much }) => { if (what === "hurt" && kind === "blast" && end?.kind !== "caught") { life = struck(life, health.full, uni.uT.value); blown = true; hurts += 1; } if (what === "hurt" && (kind === "landing" || kind === "crash" || kind === "struck")) hit(harm(kind, much)); });
   return {
     leaves: (): number => law.leaves,
     /** It goes on the bill and brings no new leaf. */
@@ -160,7 +160,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
         words = tells(end.chose);
         if (!end.hurt) { owes = bill(sheet, gives, again, insurance, { regrets: end.chose === "sorry", old: past() }); if (!sheet.has("memorial")) said.add("Arrested", owes.map((r) => `${r.says} ${r.value}`.trim()).join(", ")); }
       }
-      if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; words = tells("down"); caught(); lies(-1); happen("down"); }
+      if (!life.left && end?.kind !== "caught" && was !== "caught") { end = { kind: "caught", since: t, ride: "", hurt: true }; words = blown ? "" : tells("down"); caught(); lies(-1); owes = []; if (!blown) happen("down"); else if (sheet.has("wrecked")) { owes = bill(sheet, gives, again, insurance, { old: past() }).filter((r) => !r.aside); purse.fined(due(sheet, gives, again, past())); } blown = false; }
       if (end?.kind === "lost" && was !== "lost") { if (!sheet.has("memorial")) { happen("lost", "", top); mail = { rows: bill(sheet, gives, again, insurance, { old: past(), sent: past() ? 1 : 5 }).filter((r) => !r.aside), until: t + MAILS }; } sheet = BLANK; }
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
         if (!sheet.has("memorial")) happen("caught", "", top);
@@ -179,7 +179,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       input.layer("verdict", buttons.length > 0);
       lights.ring = hidden && law.leaves && t - law.hidden > SETTLED ? ahead(law, t, rules) : 0;
       const last = [...sheet.keys()].at(-1);
-      board = { ...(last && !end && !sheet.has("memorial") && { bill: { sum: due(sheet, gives, again, past()), last: gives[last].charge } }), ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, limits) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught" && end.court !== "hears", court: end?.kind === "caught" && end.court === "hears", line: says(end), title: titled(end, world.get().style), ...(end?.kind === "caught" && { words, asks: buttons, ...(!end.hurt && end.chose !== "jail" && { owes }) }), again: false, dims: dims(end, t), ...(t < mail.until && !law.leaves && end?.kind !== "caught" && { mail: mail.rows }) };
+      board = { ...(last && !end && !sheet.has("memorial") && { bill: { sum: due(sheet, gives, again, past()), last: gives[last].charge } }), ...((law.leaves || end) && { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, limits) * 20) / 20, why: end ? "" : reason(law, t, rules) || hint({ leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) } }), arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts, ...(hearts(life) && { hearts: hearts(life) ?? undefined }), drained: end?.kind === "caught" && end.court !== "hears", court: end?.kind === "caught" && end.court === "hears", line: says(end), title: titled(end, world.get().style), ...(end?.kind === "caught" && { words, asks: buttons, ...((!end.hurt || owes.length > 0) && end.chose !== "jail" && { owes }) }), again: false, dims: dims(end, t), ...(t < mail.until && !law.leaves && end?.kind !== "caught" && { mail: mail.rows }) };
     },
     held: (): boolean => end?.kind === "caught",
     order: (p: Person): Order | null => chase?.order(p) ?? null,
