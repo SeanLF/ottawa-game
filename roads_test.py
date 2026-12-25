@@ -24,6 +24,10 @@ class Footed(unittest.TestCase):
     def test_a_hedge_that_reaches_onto_the_sidewalk_goes(self):
         import bushes
         walk,path=roads.paving(0,0); at=np.array([[30.,-1.],[30.,-1.]]); turn=np.array([np.pi/2,0.]); self.assertEqual(bushes.trodden(at,np.full(2,bushes.BOX),np.full(2,4.),turn,np.zeros(2,bool),walk,path).tolist(),[True,False])
+class Slopes(unittest.TestCase):
+    at=np.c_[np.arange(0,100,2.),np.zeros(50)]
+    def test_a_real_hill_stays_as_it_is(self): z=.1*self.at[:,0]; np.testing.assert_allclose(roads.eased(z,self.at),z)
+    def test_a_step_in_the_laser_becomes_a_slope_a_car_can_climb(self): z=np.where(self.at[:,0]<50,66.,69.4); got=roads.eased(z,self.at); self.assertLessEqual(abs(np.diff(got)).max()/2,.1401); self.assertAlmostEqual(got[0],66.); self.assertAlmostEqual(got[-1],69.4)
 class Trails(unittest.TestCase):
     import shapely
     road=shapely.box(0,0,100,8); line=[shapely.LineString([(50,8),(50,60)])]; across=shapely.LineString([(30,40),(70,40)])
