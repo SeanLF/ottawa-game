@@ -3,7 +3,8 @@ import { test } from "node:test";
 import feats from "../feats/feats.json" with { type: "json" };
 import heckles from "../feats/heckles.json" with { type: "json" };
 import skills from "../skills/skills.json" with { type: "json" };
-import { type Blast, bursts, leaves, over, piece, quakes, row, sooted } from "./blast.ts";
+import { ram, WRECK, wears } from "../taking/ram.ts";
+import { type Blast, bursts, burnt, ignites, leaves, over, piece, quakes, row, sooted } from "./blast.ts";
 
 const at = (into: Blast["into"], z = 10): Blast => ({ x: 0, y: 0, z, floor: 0, t: 0, face: 0, v: 90, into, size: 1, kind: 0, coat: 0 }), all = Array.from({ length: row.pieces }, (_, k) => k);
 test("fast it blows up, slowly it only breaks, and a landing that holds does neither", () => { assert.ok(bursts(85, true)); assert.ok(bursts(-30, true)); assert.ok(!bursts(8, true)); assert.ok(!bursts(85, false)); });
@@ -30,4 +31,9 @@ test("the soot is on the wall he met, faces him, goes on over its pieces and sta
 test("nobody is rewarded or teased for it: no feat, no joke and no skill hears of a plane that blew up", () => {
   const all = JSON.stringify([feats, heckles, skills]);
   for (const event of ["blown", "burst"]) assert.ok(!all.includes(`"event":"${event}"`), event);
+});
+test("a car or a motorcycle burns only after a blow that wrecks it at once, never at 50 or 100 km/h", () => {
+  for (const kmh of [0, 30, 50, 80, 100, 115]) assert.ok(!ignites(kmh / 3.6), `${kmh}`);
+  for (const kmh of [126, 160, 172]) { assert.ok(ignites(kmh / 3.6), `${kmh}`); assert.ok(wears("motor", kmh / 3.6) >= WRECK, `${kmh} ${ram.worn.motor.each}`); }
+  assert.ok(!burnt(5) && burnt(40));
 });
