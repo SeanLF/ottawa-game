@@ -46,7 +46,7 @@ const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 220, AHEAD = 42, WHOLE
 /** A place on a path. Hundreds are asked for in every frame, so `spot` fills the one it is given. */
 interface Spot { k: number; x: number; y: number; dx: number; dy: number; up: boolean; pace: number }
 /** Cars on duty, with their share among the kinds and their own paint. */
-const duty: Record<string, { share: number; paint: string } | undefined> = rules.cars.duty, DUTY = Object.fromEntries(Object.entries(rules.cars.duty).map(([id, { share }]) => [id, share]));
+const duty: Record<string, { share: number; paint: string } | undefined> = rules.cars.duty, onDuty = () => Object.fromEntries(Object.entries(rules.cars.duty).map(([id, { share }]) => [id, share]));
 /** Bikes lean on their stand, everything with an engine stands by itself. */
 const isMotor = (v: Vehicle): boolean => !v.id.startsWith("bike-"), HANDLE = 0.45;
 /** The ground a standing ride takes up, as circles along it. */
@@ -163,7 +163,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const way = [...here][Math.floor(chance() * here.size)], w = ways[way], forth = w.lanes[1] ? chance() < 0.5 : true;
       if ((bike ? !w.bike || (w.bike === 1 && chance() < 0.5) : crews ? w.rank < crews.rank : w.rank < 0 || chance() > 0.25 - 0.17 * full + w.rank * (0.2 + 0.06 * full)) || w.long < 14 || crossings.tight.has(way) || (!bike && crammed(way, forth) > THICK) || (fleet !== "ploughs" && quieter(w, fleet))) continue;
       const count = w.lanes[forth ? 0 : 1], size = crews ? Math.min(count, Number(chosen(crews.teams, chance()))) : 1, crew: Crew | null = crews && { route: [[way, forth]], gang: [] }, along = chance() * 0.9, made: Ride[] = [];
-      const id = chosen((fleet === "cars" ? { ...rule.kinds, ...DUTY, schoolbus: school() } : rule.kinds) as Record<string, number>, chance()), kind = yard?.list.findIndex((q) => q.id === id) ?? -1, car = yard?.list[kind], paint = new THREE.Color(duty[id]?.paint ?? ("paints" in rule ? chosen(rule.paints as Record<string, number>, chance()) : "#ffffff"));
+      const id = chosen((fleet === "cars" ? { ...rule.kinds, ...onDuty(), schoolbus: school() } : rule.kinds) as Record<string, number>, chance()), kind = yard?.list.findIndex((q) => q.id === id) ?? -1, car = yard?.list[kind], paint = new THREE.Color(duty[id]?.paint ?? ("paints" in rule ? chosen(rule.paints as Record<string, number>, chance()) : "#ffffff"));
       if (duty[id]) dressed(duty[id].paint);
       if (kind < 0 || (yard && yard.slots.length < size)) return;
       for (let q = 0; q < size; q += 1) {
