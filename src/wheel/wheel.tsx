@@ -23,7 +23,7 @@ const Hub = ({ s, says }: { s: Slot | null; says: string }) => {
   return (
     <>
       <b className="text-lg leading-5.5 font-bold tracking-tight text-balance">{s.says}</b>
-      {wants ? <span className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground"><Sf name="snowflake" className="size-4" />Needs {wants.toLowerCase()}</span>
+      {wants ? <span className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground"><Sf name={s.hand ? "lock.fill" : "snowflake"} className="size-4" />{s.hand ? `Held, ${wants}` : `Needs ${wants.toLowerCase()}`}</span>
         : facts.length ? <dl className="mt-2 grid w-34 grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1.5 text-left text-xs text-muted-foreground">{facts.map((f) => <div key={f.says} className="contents"><dt>{f.says}</dt><dd className="h-1 overflow-hidden rounded-full bg-foreground/18"><i className="block h-full rounded-full bg-foreground transition-[width] duration-200 ease-sheet" style={{ width: `${Math.round(f.share * 100)}%` }} /></dd></div>)}</dl>
           : <span className="mt-1.5 w-38 text-xs leading-4 text-balance text-muted-foreground">{aboutOf(s)}</span>}
       {lit(s) && <span className="mt-2 flex items-center gap-1 text-xs font-medium"><i className="grid size-4 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-2.5" /></i>In use</span>}

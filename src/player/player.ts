@@ -5,7 +5,7 @@ import type { Terrain } from "../city/terrain";
 import { CELL, me, still, uni } from "../core";
 import { input } from "../controls";
 import type { Hit } from "../cursor";
-import { type Deck, deckAt } from "../decks";
+import { type Deck, deckAt, younger } from "../decks";
 import type { Inside } from "../inside";
 import { beside } from "../landing";
 import { brush } from "./brush";
@@ -504,7 +504,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     floating(dt, up);
   };
   const gathered = (dt: number, room: Inside | null): void => {
-    const walled = [...held(), ...inner(), ...raised()]; if (counted !== decks.length + walled.length) { counted = decks.length + walled.length; sides.edges = Float32Array.from([...railsOf(decks), ...walled]); }
+    const walled = [...held(), ...inner(), ...raised()]; const now = (decks.length + walled.length) * (past() ? -1 : 1); if (counted !== now) { counted = now; sides.edges = Float32Array.from([...railsOf(past() ? decks.filter((d) => !younger(d)) : decks), ...walled]); }
     walls = room ? [room] : [...(down(me.x, me.y, (eye ?? 0) + me.lift) ? [] : around(blocks, CELL, me.x, me.y)), sides, tall.now?.near(me.x, me.y), mall()?.outer];
     stems = room || me.lift > 3.5 ? [] : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt);
     boxes = room || me.lift > 1.6 ? [] : [...rides()];
