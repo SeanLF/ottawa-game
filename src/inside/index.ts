@@ -78,7 +78,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     }
   };
   const open = function* (which: City, first: boolean): Work {
-    const own = sets[which], here = me.indoors ?? plan.doors.reduce((a, b) => (Math.hypot(b.at[0] - me.x, b.at[1] - me.y) < Math.hypot(a.at[0] - me.x, a.at[1] - me.y) ? b : a)).level, mark = (what: string) => { performance.mark(`hall ${which} ${what}`); }, near: Plan = { ...own.plan, stories: [...own.plan.stories].sort((a, b) => Math.abs(a.level - here) - Math.abs(b.level - here)) }, style = styleOf(which), ceilings = new Map<number, Ceiling>(), put = prep.into(own.all), green = style.hall.garden ? garden(own.plan) : null, found: { pieces: Piece[]; goods: Goods | null } = { pieces: [], goods: null }, wait = list().then((l) => { found.pieces = l; }, (e) => { console.warn("empty shops", String(e)); });
+    const own = sets[which], here = me.indoors ?? plan.doors.reduce((a, b) => (Math.hypot(b.at[0] - me.x, b.at[1] - me.y) < Math.hypot(a.at[0] - me.x, a.at[1] - me.y) ? b : a)).level, mark = (what: string) => { performance.mark(`hall ${which} ${what}`); }, near: Plan = { ...own.plan, stories: [...own.plan.stories].sort((a, b) => Math.abs(a.level - here) - Math.abs(b.level - here)) }, style = styleOf(which), ceilings = new Map<number, Ceiling>(), put = prep.into(own.all), green = style.hall.garden ? yield* garden(own.plan) : null, found: { pieces: Piece[]; goods: Goods | null } = { pieces: [], goods: null }, wait = list().then((l) => { found.pieces = l; }, (e) => { console.warn("empty shops", String(e)); });
     own.all.visible = false;
     mark("start");
     if (first) yield* people();

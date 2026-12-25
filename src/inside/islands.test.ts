@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { brook, grove } from "./grove.ts";
 import { riders } from "./guests.ts";
-import { due, islands, playing, where } from "./islands.ts";
+import { due, type Island, playing, search, where } from "./islands.ts";
 import type { Plan, Segment } from "./plan.ts";
 
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318", plan = await fetch(`${CITY}/indoor`).then((r) => r.json() as Promise<Plan>, () => null), skip = plan ? false : "the data server is away";
+const islands = (...all: Parameters<typeof search>): Island[] => { const work = search(...all); for (;;) { const { done, value } = work.next(); if (done) return value; } };
 const far = ([ax, ay, bx, by]: Segment, x: number, y: number) => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * u, y - ay - dy * u); };
 
 test("the wide halls hold a play place, a piano, tables and beds, and none of them blocks a passage", { skip }, () => {
