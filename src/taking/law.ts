@@ -9,5 +9,5 @@ export const { numbers: rules, comes, gives, again, insurance } = z.strictObject
   insurance: z.strictObject({ pays: z.string(), refuses: z.array(z.string().max(52)).min(1) }),
   numbers: z.strictObject({ most: amount.int(), falls: amount, tells: amount, far: amount, close: amount, touch: amount, brisk: amount, bumps: amount.int(), within: amount, passes: amount, crowd: amount.int(), swift: amount, eyes: amount, walks: amount, jogs: amount, strolls: amount, runs: amount, holds: amount, grips: amount, escapes: amount, arrives: amount, trots: amount, gallops: amount, leans: amount }),
   comes: z.array(z.strictObject({ foot: z.number().int().nonnegative(), horse: z.number().int().nonnegative() })).min(1),
-  gives: z.strictObject({ ride: deed, bump: deed, crowd: deed, horse: deed, weapon: deed, bang: deed, shot: deed, blow: deed, mountie: deed, memorial: deed, ran: deed, crash: deed }),
+  gives: z.strictObject({ ride: deed, jet: deed, bump: deed, crowd: deed, horse: deed, weapon: deed, bang: deed, shot: deed, blow: deed, mountie: deed, memorial: deed, ran: deed, crash: deed }),
 }).parse(raw);

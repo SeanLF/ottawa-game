@@ -38,8 +38,8 @@ export const stage = () => {
 const shut = (scene: THREE.Scene) => { scene.traverse((o) => { if (o instanceof THREE.Mesh && ([o.material].flat().some((m: THREE.Material) => m instanceof THREE.ShadowMaterial) || ["trail", "dust"].includes(o.name))) o.layers.set(5); if (o instanceof THREE.Points || o instanceof THREE.Line) o.layers.set(5); }); };
 export const taken = (scene: THREE.Scene, eye: [number, number, number], high: number, tall: number, along = 0): void => {
   shut(scene);
-  const camera = new THREE.OrthographicCamera(-tall / 2, tall / 2, tall / 2, -tall / 2, 0.1, 40), way = new THREE.Vector3(...eye).normalize();
-  camera.position.copy(way.multiplyScalar(12)).add(new THREE.Vector3(along, high, 0));
+  const camera = new THREE.OrthographicCamera(-tall / 2, tall / 2, tall / 2, -tall / 2, 0.1, Math.max(40, tall * 3)), way = new THREE.Vector3(...eye).normalize();
+  camera.position.copy(way.multiplyScalar(Math.max(12, tall))).add(new THREE.Vector3(along, high, 0));
   camera.lookAt(along, high, 0);
   uni.uMe.value.copy(camera.position);
   renderer.render(scene, camera);

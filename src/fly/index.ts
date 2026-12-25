@@ -4,6 +4,7 @@ import { arms } from "./arms";
 import { broom } from "./broom";
 import { drone } from "./drone";
 import type { Fly, Flyer } from "./flight.ts";
+import { jet } from "./jet";
 import { plane } from "./plane";
 
-export const drawers: Record<Fly, (scene: THREE.Scene, row: Flyer) => Promise<Drawer>> = { arms, broom, drone, plane };
+export const drawers: Record<Fly, (scene: THREE.Scene, row: Flyer) => Promise<Drawer>> = { arms, broom, drone, plane, jet };

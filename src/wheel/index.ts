@@ -6,6 +6,7 @@ import { uni } from "../core";
 import { waits } from "../taking/custody.ts";
 import { sky } from "../fly/sky.ts";
 import { tempo } from "../games/tempo";
+import { jet } from "../planes/jet";
 import { rows } from "../player/move.ts";
 import { waiting } from "../rides/needs.ts";
 import { offered, taps } from "../seats/places.ts";
@@ -18,7 +19,8 @@ const saved = (): unknown => { try { return JSON.parse(localStorage.getItem(KEEP
 /** The word a slot waits for, such as snow, or null when he can take it now. */
 export const barred = (s: Slot): string | null => s.hand && s.hand !== "empty" ? waits(uni.uT.value) : season(s);
 const season = (s: Slot): string | null => (s.set?.ride ? waiting(rows, skies().snow)[s.set.ride] ?? null : null);
-const here = (s: Slot): boolean => cheat.on || known(s, world.get().style);
+/** The airliner is there only while he has one. */
+const here = (s: Slot): boolean => cheat.on || (known(s, world.get().style) && (s.set?.fly !== "jet" || jet.now !== null));
 /** Wheel and menu show what he can have in this city at this time of the year. */
 export const shows = (s: Slot): boolean => lit(s) || (here(s) && season(s) === null);
 export const slotsOf = (page: number): Slot[] => pages[page].slots.filter(shows);
