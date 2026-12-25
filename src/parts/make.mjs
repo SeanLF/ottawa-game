@@ -142,13 +142,13 @@ const frontOf = ({ name, turn, parts: [{ ring, eaves }] }) => {
 };
 const round = (x, y, r) => Array.from({ length: 12 }, (_, k) => [x + Math.cos((k / 6) * Math.PI) * r, y + Math.sin((k / 6) * Math.PI) * r].map((v) => +v.toFixed(2)));
 const THINGS = [
-  { name: "Maman", file: "maman", x: -34.93, y: 965.15, z: 65.1, r: 5, clear: 6, draw: (s, x, y, fine) => { for (const part of maman(fine)) s.mesh(part, x, y); } },
+  { name: "Maman", by: "Louise Bourgeois", file: "maman", x: -34.93, y: 965.15, z: 65.1, r: 5, clear: 6, draw: (s, x, y, fine) => { for (const part of maman(fine)) s.mesh(part, x, y); } },
   { name: "Maple leaf cauldron", file: "cauldron", x: 411.6, y: 80.5, z: 68.55, r: 2.5, clear: 3, walls: [round(411.6, 80.5, 2.1)], fire: [3.45, 2.1], draw: cauldron },
   { name: "City Hall car park", file: "garage", x: 402, y: 64, z: BASE, r: 16, clear: 0, draw: (s, x, y, fine) => garage(s, fine) },
   { name: "Ottawa airport terminal", file: "airport", x: 2198, y: -10951, z: 114.1, r: 270, own: [9545084], draw: (s, x, y, fine) => terminal(s, fine) },
   { name: "Tabaret Hall", file: "tabaret", x: 808.95, y: 421.93, z: 69.78, r: 58, own: [68665449], draw: tabaret },
-  { name: "Thunderhead", file: "thunderhead", x: -1032.1, y: -85.2, z: 47.3, r: 7.4, clear: 4.2, walls: [round(-1032.1, -85.2, 3.6)], draw: thunderhead },
-  { name: "Bank of Canada Museum", file: "museum", x: -418, y: 78, z: 72, r: 34, walls: [[[-450.6, 88.6], [-448.4, 86], [-424, 81], [-404.5, 77.9], [-418.4, 103.6], [-417.1, 106.9]], FORMS.south, FORMS.east].map((r) => r.map(([a, b]) => [a, b])), draw: plaza },
+  { name: "Thunderhead", by: "Public City Architecture with Albert McLeod, Shawna Dempsey and Lorri Millan", file: "thunderhead", x: -1032.1, y: -85.2, z: 47.3, r: 7.4, clear: 4.2, walls: [round(-1032.1, -85.2, 3.6)], draw: thunderhead },
+  { name: "Bank of Canada Museum", by: "Perkins+Will", file: "museum", x: -418, y: 78, z: 72, r: 34, walls: [[[-450.6, 88.6], [-448.4, 86], [-424, 81], [-404.5, 77.9], [-418.4, 103.6], [-417.1, 106.9]], FORMS.south, FORMS.east].map((r) => r.map(([a, b]) => [a, b])), draw: plaza },
 ];
 for (const { draw, ...thing } of THINGS) {
   const { name, file, x, y } = thing;
