@@ -10,6 +10,9 @@ import { gait, type Name, pace, shown as steps } from "./gait.ts";
 import { rows, type Vehicle } from "./move.ts";
 import { me as body } from "../core";
 import { spring } from "../fly/limbs.ts";
+import { eyes, sways } from "./eyes.ts";
+import { footing } from "../games/zombies/stance.ts";
+import { EYE, headless } from "./headless.ts";
 import { hold } from "./hold";
 import { leant } from "./lean.ts";
 import { jet } from "../planes/jet";
@@ -20,14 +23,16 @@ import { sits } from "./sits";
 import { offered } from "../seats/places.ts";
 import { feet as soles } from "../sound/steps.ts";
 
-const WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, NOD = 16, FLAT = 1.5, THICK = 0.16, /** His walk and his three runs, see runs.mjs. */ MOVES = "me-3";
+const WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, OWN = 0.15, NOD = 16, FLAT = 1.5, THICK = 0.16, /** His walk and his three runs, see runs.mjs. */ MOVES = "me-3";
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
 const half = (file: string): Promise<Uint16Array> => get(file).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b));
-const jumps = async (): Promise<Jumper> => { const [about, own, walks] = await Promise.all([get("me-jumps-1.json").then((r) => r.json() as Promise<Jumps>), half("me-jumps-1.bones"), half(`${MOVES}.bones`)]); return jumper(about, own, walks); };
+const jumps = async (): Promise<{ made: Jumper; bones: string[] }> => { const [about, own, walks] = await Promise.all([get("me-jumps-1.json").then((r) => r.json() as Promise<Jumps>), half("me-jumps-1.bones"), half(`${MOVES}.bones`)]); return { made: jumper(about, own, walks), bones: about.bones }; };
 export const self = async (scene: THREE.Scene, player: Player) => {
   const { id, bones, frames, acts: table } = await get(`${MOVES}.json`).then((r) => r.json() as Promise<About>), floor = { value: 0 }, me = await figure(id, bones, frames, floor, MOVES), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), over = new THREE.Quaternion(), across = new THREE.Vector3(), lean = spring(12, 0.65), tips = new THREE.Vector3(), made = new Map<string, Drawer | null>(), cold = new Map<Drawer, number>();
+  const [skin, shade] = all.children as [THREE.Mesh, THREE.Mesh], joint = new THREE.Matrix4(), eye = new THREE.Vector3();
+  let cuts: ReturnType<typeof headless> | null = null, head = -1, behind = false;
   let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, high = false;
-  jumps().then((made) => { leaps = made; }).catch((e) => { console.warn("he cannot jump", String(e)); });
+  jumps().then(({ made, bones }) => { leaps = made; cuts = headless(bones); head = bones.indexOf("head"); }).catch((e) => { console.warn("he cannot jump", String(e)); });
   const keep = (name: string) => (d: Drawer): void => { made.set(name, d); cold.set(d, WARMS); };
   const fetched = (ride: Vehicle, other: Mount | null): Drawer | null => {
     const { draw } = rows[ride], name = other ? nameOf(other) : ride;
@@ -47,7 +52,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   return (dt: number, outside: boolean): void => {
     const now = player.pose();
     nod += (now.jolt - nod) * (1 - Math.exp(-NOD * dt));
-    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, /** The basket is round him when he looks with his own eyes. */ within = !seen && outside && p.known && p.fly === "balloon", other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : p.sits ? seated() : null, drawn = comes && cold.has(comes) ? null : comes;
+    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, /** The basket is round him when he looks with his own eyes, and in flight he sees himself. */ within = !seen && outside && p.known && (p.fly === "balloon" || p.fly === "arms"), /** What he holds brings arms of its own. */ sees = within && !hold.now && p.far < OWN ? p.eyes : null, other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : p.sits ? seated() : null, drawn = comes && cold.has(comes) ? null : comes;
     if (soon > 0 && outside && (soon -= dt) <= 0) flew("arms");
     around(dt, p);
     if (offered.now) seated();
@@ -59,25 +64,31 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       const left = draw && cold.get(draw);
       /** The first pictures of something new do not reach the screen, so it is drawn deep under the street before it takes over. */
       if (draw && left && p.known) { draw(dt, { ...p, z: p.z - DEEP }); if (left > 1) cold.set(draw, left - 1); else { cold.delete(draw); if (draw !== comes) draw(dt, null); } }
-      else { hold.astride = draw === drawn ? arms : null; draw?.(dt, (seen || within) && draw === drawn ? { ...p, paint: other?.paint, within } : null); hold.astride = null; }
+      else { hold.astride = draw === drawn ? arms : null; draw?.(dt, (seen || within) && draw === drawn ? { ...p, paint: other?.paint, within, sees } : null); hold.astride = null; }
     }
     const held = p.ride ? null : hold.now, whole = held?.figure.whole ?? all, shown = seen && !drawn;
-    all.visible = shown && !held;
+    /** On foot he sees himself when he looks down: the same body without its head, unless what he holds has arms of its own. */
+    const own = !seen && outside && p.known && p.far < OWN && !hold.now && !hold.down && !p.ride && !p.fly && !p.sits && !p.flat && cuts ? p.eyes : null;
+    all.visible = (shown && !held) || own !== null;
+    shade.visible = !own;
+    cuts?.(skin, own !== null);
     if (hold.now) { hold.now.figure.whole.visible = shown && held !== null; if ((!shown || !held) && !p.ride) hold.now.carry(0); }
-    const feet = held?.feet?.({ look: body.look, way: p.face, speed: p.speed }) ?? { to: held?.aims() ? body.look : p.face, back: false };
+    const feet = held?.feet?.({ look: body.look, way: p.face, speed: p.speed }) ?? (own ? footing({ look: body.look, way: Math.atan2(p.goes.y, p.goes.x), speed: p.speed }, true, behind) : { to: held?.aims() ? body.look : p.face, back: false });
+    behind = feet.back;
     /** His steps wait while he is in the air, and go on with the foot he lands on. */
     if (!p.air) pace(g, acts, p.speed, p.high || p.ride !== null, dt, feet.back);
     const goes = steps(g, acts), a = acts[goes.a], b = acts[goes.b];
     if (high && !p.air && leaps && a[3]) { g.phase = leaps.lands(a) / a[1]; goes.x = g.phase * a[1]; if (b[3]) goes.y = g.phase * b[1]; }
     high = p.air !== null;
+    eyes.sway = sways(g);
     soles.now?.(dt, p.ride || p.fly || p.sits || p.flat ? "stand" : goes.a, goes.x / a[1], p);
     const turned = feet.to - faces;
-    faces += Math.atan2(Math.sin(turned), Math.cos(turned)) * (held ? 1 - Math.exp(-14 * dt) : 1);
+    faces += Math.atan2(Math.sin(turned), Math.cos(turned)) * (held || own ? 1 - Math.exp(-14 * dt) : 1);
     const aside = body.look - faces;
     held?.turns?.(Math.atan2(Math.sin(aside), Math.cos(aside)), body.tilt);
     const tip = held?.aims() ? { x: 0, y: 0 } : leant(went, p.goes, dt);
     went = p.goes;
-    if (!shown) { leaps?.still(); lean.still(); return; }
+    if (!shown && !own) { leaps?.still(); lean.still(); return; }
     lean.step(tips.set(tip.x, tip.y, 0), dt);
     const jump = p.flat ? null : leaps?.step(dt, p.air, p.speed, { a, x: goes.x, b, y: goes.y, k: goes.k }) ?? null;
     (held?.floor ?? floor).value = p.z - (p.air?.over ?? 0);
@@ -92,5 +103,11 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       (held?.figure ?? me).play(acts.run, acts.run[1] * 0.3, acts.stand, g.at.stand, 1 - 0.75 * p.flat);
     } else (held?.figure ?? me).play(a, goes.x, b, goes.y, goes.k, jump);
     held?.carry(a[0] + (Math.floor(goes.x) % a[1]));
+    if (!own) return;
+    /** He stands on the ground, and his eyes are over where the camera is. */
+    whole.updateWorldMatrix(false, false);
+    eye.copy(EYE).applyMatrix4(me.joint(head, joint)).applyMatrix4(whole.matrixWorld).sub(own);
+    whole.position.x -= eye.x;
+    whole.position.z -= eye.z;
   };
 };
