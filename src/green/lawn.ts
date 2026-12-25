@@ -32,3 +32,12 @@ vec3 mown(vec2 at, vec3 c, float inside, vec2 way, vec3 eye) {
   return c;
 }
 `;
+export const fallen = `vec4 fallen(vec2 at, float bare) {
+  vec2 cell = floor(at * 5.3); float some = noise2(at * 0.11);
+  if (some < 0.42 || hash2(cell) < mix(0.80 - 0.16 * noise2(at * 0.16), 0.96, bare)) return vec4(0.0);
+  vec2 p = fract(at * 5.3) - 0.35 - 0.3 * vec2(hash2(cell + 3.0), hash2(cell + 7.0)); float turn = 6.283 * hash2(cell + 11.0), one = hash2(cell + 1.7), px = fwidth(at.x) + fwidth(at.y);
+  p = vec2(p.x * cos(turn) - p.y * sin(turn), p.x * sin(turn) + p.y * cos(turn)); float a = atan(p.y, p.x), lobe = 0.62 + 0.38 * abs(cos(a * 2.5)), far1 = length(p * vec2(1.0, 1.0 + 0.5 * one)) / (0.33 * lobe * (0.75 + 0.35 * one)), soft = clamp(px * 14.0, 0.06, 0.7);
+  float vein = 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.10, abs(sin(a * 2.5)) * length(p) * 5.0));
+  return vec4(mix(vec3(0.40, 0.11, 0.025), vec3(0.50, 0.30, 0.045), one) * (0.7 + 0.5 * hash2(cell + 5.0)) * vein, (1.0 - smoothstep(1.0 - soft, 1.0 + soft, far1)) * smoothstep(0.42, 0.50, some));
+}
+`;
