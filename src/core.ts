@@ -4,9 +4,11 @@ import { shared } from "./facade.glsl.js";
 import { nearby, uNear } from "./nearby";
 import { install, uGarden, uLit, uNight, uSeason, uShut, uWet } from "./season";
 import { install as neon, neons } from "./neon/shader";
+import { install as colours } from "./look/colours";
 import { uRoads, uRoadsAt } from "./slush";
 
 install();
+colours();
 neon();
 
 export const CELL = 128, HALF = 64, REACH = 760, FORGET = 1150;

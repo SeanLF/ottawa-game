@@ -12,7 +12,7 @@ export const Sf = ({ name, label, className, ref }: { name: string; label?: stri
 );
 export const PadGlyph = ({ k, className }: { k: PadKey; className?: string }) => { const glyph = glyphs[useView("family")][k]; return glyph ? <Sf name={glyph[0]} label={glyph[1]} className={className} /> : null; };
 const caps: Record<string, string> = { ArrowLeft: "←", ArrowUp: "↑", ArrowDown: "↓", ArrowRight: "→", ShiftLeft: "Shift", ShiftRight: "Shift", Escape: "Esc" };
-export const cap = (k: string) => caps[keyName(k)] ?? keyName(k).replace(/^Key/, "");
+export const cap = (k: string) => caps[keyName(k)] ?? keyName(k).replace(/^(Key|Digit)/, "");
 export const Cue = ({ action, className }: { action: string; className?: string }) => {
   const device = useView("device"), k = keyOn(useView("family"), useView("keys").find((c) => c.action === action)?.gamepad);
   return device === "pad" && k ? <PadGlyph k={k} className={className} /> : null;
@@ -39,5 +39,5 @@ export const Slot = ({ action }: { action: string }) => {
     return k ? <PadGlyph k={k} className={big} /> : keys.some((one) => one.startsWith("Gamepad_DPad")) ? <Sf name="dpad" label="D-pad" className={big} /> : null;
   }
   const c = all.find((one) => one.keyboard.length);
-  return <span className="inline-flex gap-1 align-middle">{c?.keyboard.slice(0, c.is === "stick" ? 4 : 1).map((k) => <Kbd key={k} className="h-6 min-w-6 text-[13px] text-foreground">{cap(k)}</Kbd>)}</span>;
+  return <span className="inline-flex gap-1 align-middle">{c?.keyboard.slice(0, c.is === "stick" ? 4 : 1).map((k) => <Kbd key={k} className="h-6 min-w-6 text-[0.8125rem] text-foreground">{cap(k)}</Kbd>)}</span>;
 };

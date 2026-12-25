@@ -58,7 +58,7 @@ const Pad = ({ children }: { children: ReactNode }) => {
   }, [pad]);
   useFrame(() => { for (const e of stage.current?.querySelectorAll<HTMLElement | SVGElement>("[data-key]") ?? []) { const k = e.dataset.key ?? ""; e.toggleAttribute("data-lit", isPadKey(k) && input.down.has(k)); } });
   return (
-    <div ref={stage} className="relative grid grid-cols-[1fr_300px_1fr] items-center gap-x-5.5 max-sm:grid-cols-2 max-sm:items-start max-sm:gap-x-3.5">
+    <div ref={stage} className="relative grid grid-cols-[1fr_18.75rem_1fr] items-center gap-x-5.5 max-sm:grid-cols-2 max-sm:items-start max-sm:gap-x-3.5">
       {children}
       <div ref={photo} className="relative col-start-2 row-start-2 max-sm:col-span-2 max-sm:col-start-1 max-sm:row-start-1 max-sm:mx-auto max-sm:mb-3.5 max-sm:w-55">
         <img src={`/pad/${family}.webp`} alt="" width={640} height={Math.round(640 * pad.high / pad.wide)} className="block h-auto w-full" />
@@ -76,9 +76,9 @@ const place = { top: "col-span-3 row-start-1 mb-5.5 justify-self-center max-sm:c
 
 /** The quiet card at the end of a round: one title, a few numbers, one button. */
 const Ending = ({ title, facts, note }: End) => (
-  <Card role="dialog" aria-label={title} className="absolute top-1/2 left-1/2 w-76 max-w-[calc(100vw-28px)] -translate-1/2 gap-4 p-6 shadow-raise ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:translate-y-[calc(-50%+6px)] starting:opacity-0">
-    <div className="grid gap-0.5 text-center"><h2 className="text-[22px] font-semibold tabular-nums">{title}</h2>{note && <p className="text-[13px] text-muted-foreground">{note}</p>}</div>
-    <dl className="grid gap-1.5 text-[15px]">{facts.map((f) => <div key={f.says} className="flex justify-between"><dt className="text-muted-foreground">{f.says}</dt><dd className="font-semibold tabular-nums">{f.value}</dd></div>)}</dl>
+  <Card role="dialog" aria-label={title} className="absolute top-1/2 left-1/2 w-76 max-w-[calc(100vw-1.75rem)] -translate-1/2 gap-4 p-6 shadow-raise ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:translate-y-[calc(-50%+6px)] starting:opacity-0">
+    <div className="grid gap-0.5 text-center"><h2 className="text-[1.375rem] font-semibold tabular-nums">{title}</h2>{note && <p className="text-[0.8125rem] text-muted-foreground">{note}</p>}</div>
+    <dl className="grid gap-1.5 text-[0.9375rem]">{facts.map((f) => <div key={f.says} className="flex justify-between"><dt className="text-muted-foreground">{f.says}</dt><dd className="font-semibold tabular-nums">{f.value}</dd></div>)}</dl>
     <Button size="lg" onClick={() => input.run("again")} className="w-full gap-2 touch:h-11">Again<Keys action="again" /></Button>
   </Card>
 );
@@ -99,7 +99,7 @@ const Round = () => {
       )}
       {drained && <i aria-hidden className="pointer-events-none! fixed inset-0 backdrop-brightness-55 backdrop-grayscale-90 transition-opacity delay-200 duration-1000 ease-out starting:opacity-0" />}
       {title && <h2 role="status" className="pointer-events-none! fixed inset-x-0 top-[38%] text-center text-6xl font-semibold tracking-tight text-white transition-[opacity,scale] delay-500 duration-700 ease-out starting:scale-105 starting:opacity-0 max-sm:text-4xl">{title}</h2>}
-      {owes.length > 0 && <dl className="pointer-events-none! fixed top-[calc(38%+84px)] left-1/2 grid w-80 -translate-x-1/2 gap-1.5 text-[15px] text-white tabular-nums transition-opacity delay-1200 duration-700 ease-out starting:opacity-0">{owes.map(({ says: what, value }, k) => <div key={what} className={cn("flex justify-between gap-6", k === owes.length - 1 && "mt-1 border-t border-white/40 pt-2.5 font-semibold")}><dt>{what}</dt><dd>{value}</dd></div>)}</dl>}
+      {owes.length > 0 && <dl className="pointer-events-none! fixed top-[calc(38%+5.25rem)] left-1/2 grid w-80 -translate-x-1/2 gap-1.5 text-[0.9375rem] text-white tabular-nums transition-opacity delay-1200 duration-700 ease-out starting:opacity-0">{owes.map(({ says: what, value }, k) => <div key={what} className={cn("flex justify-between gap-6", k === owes.length - 1 && "mt-1 border-t border-white/40 pt-2.5 font-semibold")}><dt>{what}</dt><dd>{value}</dd></div>)}</dl>}
       {!busy && arrows.map((turn, k) => (
         <span key={k} aria-hidden className="pointer-events-none! fixed size-0" style={{ left: `calc(50% + ${(Math.sin(turn) * 44).toFixed(1)}%)`, top: `calc(50% - ${(Math.cos(turn) * 36).toFixed(1)}%)` }}>
           <svg viewBox="0 0 24 24" className="absolute -top-4 -left-4 size-8 fill-[#d52b1e] stroke-white stroke-[1.5] drop-shadow-[0_1px_3px_#0008]" style={{ rotate: `${turn.toFixed(2)}rad` }}><path strokeLinejoin="round" d="M12 3L20 19L12 15L4 19Z" /></svg>
@@ -107,13 +107,13 @@ const Round = () => {
       ))}
       {(hearts || counts.length > 0) && !end && !drained && <Card role="region" aria-label="Game" className="pointer-events-none absolute bottom-10 left-3.5 flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0 max-sm:bottom-24">
         {hearts && <span role="img" aria-label={`${hearts[0]} of ${hearts[1]} hearts`} className="flex gap-0.5">{Array.from({ length: hearts[1] }, (_, k) => <Sf key={k} name={k < hearts[0] ? "heart.fill" : "heart"} className={cn("size-4.5 transition-colors duration-200", k < hearts[0] ? "text-[#e5484d]" : "text-muted-foreground")} />)}</span>}
-        {counts.map((c) => <span key={c.says} role="img" aria-label={`${c.says}: ${c.value}`} className="flex items-center gap-1 text-[13px]">{c.tone && <i aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: c.tone }} />}<span className="font-normal text-muted-foreground">{c.says}</span>{c.value}</span>)}
-        {keys.map((k) => <span key={k.action} className="flex items-center gap-1 text-[13px] font-normal text-muted-foreground"><Keys action={k.action} />{k.says}</span>)}
+        {counts.map((c) => <span key={c.says} role="img" aria-label={`${c.says}: ${c.value}`} className="flex items-center gap-1 text-[0.8125rem]">{c.tone && <i aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: c.tone }} />}<span className="font-normal text-muted-foreground">{c.says}</span>{c.value}</span>)}
+        {keys.map((k) => <span key={k.action} className="flex items-center gap-1 text-[0.8125rem] font-normal text-muted-foreground"><Keys action={k.action} />{k.says}</span>)}
       </Card>}
       {end && <Ending {...end} />}
       {line && (
-        <Card role="status" className="absolute bottom-24 left-1/2 w-max max-w-[calc(100vw-28px)] -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[15px] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
-          <span className="pr-2">{partsOf(line).map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</span>{again && <Button variant="secondary" size="sm" onClick={() => input.run("again")} className="gap-1.5 text-[13px] touch:h-9">Again<Keys action="again" /></Button>}
+        <Card role="status" className="absolute bottom-24 left-1/2 w-max max-w-[calc(100vw-1.75rem)] -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[0.9375rem] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
+          <span className="pr-2">{partsOf(line).map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</span>{again && <Button variant="secondary" size="sm" onClick={() => input.run("again")} className="gap-1.5 text-[0.8125rem] touch:h-9">Again<Keys action="again" /></Button>}
         </Card>
       )}
     </>
@@ -147,6 +147,13 @@ const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; sym
     </div>
   );
 };
+const percent = new Intl.NumberFormat("en", { style: "percent" });
+/** It takes hold when it is let go: the slider itself grows with the page, and would run away under the pointer. */
+const Share = ({ says, low, high, step, value, path }: { says: string; low: number; high: number; step: number; value: number | undefined; path: string | undefined }) => {
+  const [set, change] = useBoundProp<number>(value, path), [drawn, draw] = useState(set ?? low), one = (v: number | readonly number[]) => (typeof v === "number" ? v : v[0]);
+  useEffect(() => { draw(set ?? low); }, [set, low]);
+  return <><Slider aria-label={says} min={low} max={high} step={step} value={[drawn]} onValueChange={(v) => draw(one(v))} onValueCommitted={(v) => change(one(v))} className="flex-1" /><output className="w-17 shrink-0 text-right tabular-nums">{percent.format(drawn)}</output></>;
+};
 const Menu = ({ label, items, value, waits, apart, set }: { label: string; items: { label: string; value: string }[]; value: string; waits: Record<string, string>; apart: string[]; set: (v: string) => void }) => {
   const [usual, rest] = offered(items, apart, waits, value), item = (o: { label: string; value: string }) => <SelectItem key={o.value} value={o.value} disabled={o.value in waits} note={waits[o.value]}>{o.label}</SelectItem>;
   const layer = (on: boolean) => input.layer("menu", on);
@@ -164,7 +171,7 @@ export const { registry } = defineRegistry(catalog, {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
       return (
         <Tabs value={value} onValueChange={(v) => set(String(v))} className="gap-3.5">
-          <TabsList className="mx-auto touch:h-10!">{props.tabs.map((t) => <TabsTrigger key={t.value} value={t.value} className="px-3.5 text-xs font-semibold">{t.label}</TabsTrigger>)}</TabsList>
+          <TabsList className="mx-auto h-8! flex-row! touch:h-10!">{props.tabs.map((t) => <TabsTrigger key={t.value} value={t.value} className="justify-center! px-3.5 text-xs font-semibold">{t.label}</TabsTrigger>)}</TabsList>
           <TabsContent value={value}>{children}</TabsContent>
         </Tabs>
       );
@@ -196,6 +203,7 @@ export const { registry } = defineRegistry(catalog, {
       );
     },
     Slider: ({ props, bindings }) => {
+      if (props.percent) return <Share says={props.label ?? ""} low={props.min ?? 0} high={props.max ?? 1} step={props.step ?? 0.1} value={props.value ?? undefined} path={bindings?.value} />;
       const [value, set] = useBoundProp<number>(props.value ?? undefined, bindings?.value), now = value ?? props.min ?? 0;
       const [rise, fall] = props.day ?? [0, 0], span = (h: number) => `${h / (props.max ?? 100) * 100}%`, up = now >= rise && now <= fall;
       return <><Slider aria-label={props.label ?? undefined} min={props.min ?? 0} max={props.max ?? 100} step={props.step ?? 1} value={[now]} onValueChange={(v) => set(Array.isArray(v) ? v[0] : v)} className="flex-1" disabled={props.disabled ?? false} {...(props.months ? { track: year, thumb: <Sf name={SIGN[months[now - 1].season][0]} className={cn("size-4", SIGN[months[now - 1].season][1])} /> } : {})} {...(props.day ? { track: `linear-gradient(90deg, #59627a ${span(rise)}, #ffc94d ${span(rise)} ${span(fall)}, #59627a ${span(fall)})`, thumb: <Sf name={up ? "sun.max.fill" : "moon.fill"} className={cn("size-4", up ? "text-(--sunny)" : "text-(--moon)")} /> } : {})} /><output className={cn("w-17 shrink-0 text-right tabular-nums transition-opacity", props.disabled && "opacity-50")}>{props.months ? months[now - 1].name : props.day ? clock(now) : now}</output></>;
@@ -205,7 +213,7 @@ export const { registry } = defineRegistry(catalog, {
       return <Switch aria-label={props.label} checked={value ?? false} onCheckedChange={set} className="data-checked:bg-[#34c759] group-aimed/field:border-white/80 group-aimed/field:data-unchecked:bg-black/20 group-aimed/field:focus-visible:shadow-aim-inside" />;
     },
     Lines: ({ children }) => <>{children}</>,
-    Line: ({ props }) => <p className="text-[15px] leading-7 font-semibold transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0">{props.parts.map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</p>,
+    Line: ({ props }) => <p className="text-[0.9375rem] leading-7 font-semibold transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0">{props.parts.map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</p>,
     Game: () => <Round />,
     Stats: ({ children }) => <Stats>{children}</Stats>,
     Frames: () => <canvas ref={bind("frames")} width={360} height={72} className="mb-1.5 h-9 w-59" />,
