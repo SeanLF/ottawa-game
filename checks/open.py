@@ -23,7 +23,7 @@ try:
             g.goto(f"{base}/", wait_until="domcontentloaded")
             g.wait_for_function("() => performance.getEntriesByName('open').length > 0", timeout=45000)
             print("open after", round(time.time() - since, 1), "s; alone in its process:", g.evaluate("crossOriginIsolated"), flush=True)
-            time.sleep(1); g.keyboard.press("Enter"); time.sleep(2); g.screenshot(path=sys.argv[1])
+            time.sleep(1); g.screenshot(path=sys.argv[1].replace(".png", "-start.png")); g.keyboard.press("Enter"); time.sleep(1); g.keyboard.press("Enter"); time.sleep(2); g.screenshot(path=sys.argv[1])
             g.mouse.move(700, 420); g.keyboard.press("KeyF"); time.sleep(1.5)
             g.keyboard.press("KeyI"); time.sleep(2); g.screenshot(path=sys.argv[1].replace(".png", "-menu.png")); g.keyboard.press("Escape"); time.sleep(.5)
             for url in tabs:

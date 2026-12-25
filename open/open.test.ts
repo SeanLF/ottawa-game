@@ -5,7 +5,9 @@ import { fileURLToPath } from "node:url";
 import { creditsOf, open } from "./credits.ts";
 import { closure } from "./graph.ts";
 import { headersFor, rulesOf } from "./headers.ts";
+import { OWN, PICTURES } from "./own.ts";
 import { leaks } from "./private.ts";
+import { placeOf } from "./repo/tools/assets.ts";
 import { callsOf, namesIn, piecesOf, shapesIn } from "./wanted.ts";
 
 const asks = (code: string, file: string): boolean => { const known = new Set(namesIn(code)); return callsOf(file).some((n) => known.has(n)) || shapesIn(code).some((s) => s.test(`/${file}`)); };
@@ -30,6 +32,10 @@ test("the public credits drop what the page drops and name every photo", () => {
   const text = creditsOf("The city\nMap: OpenStreetMap\nStreet photos: Mapillary contributors\nPlanes: adsb.lol (ODbL)\n", [commons], [commons]);
   assert.ok(text.includes("Map: OpenStreetMap") && text.includes(commons.credit) && text.includes("Tabler Icons"));
   assert.ok(!text.includes("Mapillary") && !text.includes("adsb"));
+});
+test("a file that the page gets from the site has a place in the copy, and what the copy makes itself is not asked for", () => {
+  for (const dir of PICTURES) assert.equal(placeOf(`source/${dir}/a.webp`), `${dir}/a.webp`);
+  for (const f of ["index.html", "hop.html", "credits.txt", "_headers", "assets/main-a.js"]) assert.ok(OWN.test(f), f);
 });
 test("names, addresses and keys are found, and words that only contain a name are not", () => {
   const who = { words: ["ada"], loose: ["ada@example.com"] };

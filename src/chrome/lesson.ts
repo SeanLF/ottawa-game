@@ -63,7 +63,7 @@ export const lesson = (world: World) => {
     trouble = false;
     return seen;
   };
-  let asks = (begins || !still) && !ease.chosen();
+  let asks = (begins || !still) && (!ease.chosen() || localStorage.getItem("welcomed") === null);
   const step = (dt: number) => {
     if (!on) return;
     if (asks && world.shown()) { asks = false; show("sizing", true); }

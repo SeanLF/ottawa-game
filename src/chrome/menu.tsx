@@ -1,6 +1,6 @@
 import { Renderer } from "@json-render/react";
 import { cn } from "cn";
-import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cheat } from "../cheat.ts";
 import type { PadKey } from "../controls";
 import type { Ware } from "../shops/rules.ts";
@@ -14,6 +14,7 @@ import { world } from "../world";
 import { factsOf } from "./facts.ts";
 import { Sf } from "./glyphs";
 import { Game } from "./game";
+import { type Leads, type Move, promised, useCan } from "./leads.ts";
 import { Honours } from "./honours";
 import type { Deeds } from "./overlay";
 import { type Inside, Page, Panel } from "./page";
@@ -37,8 +38,15 @@ const NAMES: Record<Tab, { says: string; symbol: string }> = {
   game: { says: "Game", symbol: "play.fill" }, things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" },
   city: { says: "World", symbol: "sun.max.fill" }, ease: { says: "Comfort", symbol: "textformat.size" }, help: { says: "Controls", symbol: "gamecontroller.fill" },
 };
-/** These two choose by rows and change a value to the side, so they steer themselves. */
-const STEERED: readonly Tab[] = ["city", "ease"], TILES: readonly Tab[] = ["game", "things", "words", "feats"], tiled = (tab: Tab, page: string): boolean => TILES.includes(tab) && page !== "credits";
+/** The two with settings choose by rows and change a value to the side, so they steer themselves. */
+const LEADS: Record<Tab, Leads> = { game: "tiles", things: "tiles", skills: "scroll", words: "tiles", feats: "tiles", city: "rows", ease: "rows", help: "scroll" }, leadsOf = (tab: Tab, page: string): Leads => (page === "credits" ? "scroll" : LEADS[tab]);
+const MOVES: Record<Move, { says: string; keys: readonly string[]; buttons: readonly PadKey[] }> = {
+  choose: { says: "Choose", keys: ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"], buttons: ["Gamepad_Left2D"] },
+  steer: { says: "Choose", keys: ["ArrowUp", "ArrowDown"], buttons: ["Gamepad_DPad_Up", "Gamepad_DPad_Down"] },
+  change: { says: "Change", keys: ["ArrowLeft", "ArrowRight"], buttons: ["Gamepad_DPad_Left", "Gamepad_DPad_Right"] },
+  open: { says: "Select", keys: ["Enter"], buttons: ["Gamepad_FaceButton_Bottom"] },
+  scroll: { says: "Scroll", keys: [], buttons: ["Gamepad_Right2D"] },
+};
 const isAway = (s: Slot) => lit(s) && Boolean((s.hand && s.hand !== "empty") || (s.set?.ride && s.set.ride !== "walk"));
 const verb = (s: Slot): string => isAway(s) ? (s.hand ? "Put away" : "Get off") : lit(s) ? "In use" : s.hand ? (s.hand === "empty" ? "Put everything away" : "Take out") : s.set?.ride ? (s.set.ride === "walk" ? "Walk" : "Ride") : s.set?.fly ? "Fly" : s.set?.game ? (s.set.game === "none" ? "Stop the game" : "Play") : "Open";
 const Tile = ({ s, number, at, look, take }: { s: Slot; number: number; at: boolean; look: (s: Slot) => void; take: (s: Slot) => void }) => {
@@ -88,7 +96,7 @@ const Things = ({ inside, take }: { inside: Inside; take: (s: Slot) => void }) =
     </Page>
   );
 };
-const SIGNS: Record<string, string> = { now: "clock.fill", month: "calendar", hour: "moon.fill", transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk", camera: "eye.fill", game: "gamecontroller.fill", mounties: "shield.fill", vibration: "iphone.radiowaves.left.and.right", size: "textformat.size", loud: "speaker.wave.2.fill", music: "music.note.list", contrast: "circle.lefthalf.filled", colours: "eyedropper.halffull" };
+const SIGNS: Record<string, string> = { now: "clock.fill", month: "calendar", hour: "moon.fill", transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk", camera: "eye.fill", game: "gamecontroller.fill", mounties: "shield.fill", vibration: "iphone.radiowaves.left.and.right", size: "textformat.size", loud: "speaker.wave.2.fill", music: "music.note.list", contrast: "circle.lefthalf.filled", colours: "eyedropper.halffull", status: "heart.fill", chart: "location.fill", radio: "music.note" };
 /** Beside the settings: what the row he is on does. */
 const AboutRow = () => {
   const { says, line, last } = aboutRow(useView("row")), scene = sceneOf(last);
@@ -99,7 +107,7 @@ const Words = ({ open }: { open: Deeds["open"] }) => {
   if (!words.length) return <div className="grid min-h-[55dvh] place-content-center justify-items-center gap-1 text-center"><Sf name="bubble.left.fill" className="mb-4 size-14 opacity-35" /><p className="text-lg font-semibold">No messages yet</p><p className="text-[.9375rem] text-muted-foreground">What the city tells you is kept here.</p></div>;
   return <>{words.map((w) => {
     const { to } = w, all = <><p className="min-w-0 flex-1 text-[.9375rem] leading-5.5 text-pretty">{w.line ? <><b className="block font-semibold">{w.title}</b><span className="text-sm leading-4.5">{w.line}</span></> : w.title}</p><time className="shrink-0 text-xs text-muted-foreground tabular-nums">{since(w.at, now)}</time><Sf name="chevron.right" className={cn("size-3.5 opacity-50", !to && "invisible")} /></>, row = "-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-4 rounded-xl px-3 py-3 text-left";
-    return <div key={`${w.title}${w.line}`} className="border-b border-border last:border-0">{to ? <button type="button" onClick={() => open(to)} className={cn(row, "outline-none hover:bg-pressed in-data-[by=keys]:focus:bg-pressed in-data-[by=keys]:focus:ringing")}>{all}</button> : <div className={row}>{all}</div>}</div>;
+    return <div key={`${w.title}${w.line}`} className="border-b border-border last:border-0">{to ? <button type="button" onClick={() => open(to)} className={cn(row, "outline-none hover:bg-pressed in-data-[by=keys]:focus:bg-pressed in-data-[by=keys]:focus:ringing")}>{all}</button> : <div data-stop tabIndex={-1} className={cn(row, "outline-none in-data-[by=keys]:focus:bg-pressed in-data-[by=keys]:focus:ringing")}>{all}</div>}</div>;
   })}</>;
 };
 const Skills = () => {
@@ -125,15 +133,15 @@ const Helps = () => {
 };
 /** Each push in the menu may belong to the code. */
 const coded = (way: readonly [number, number]): void => { if (cheat.push(way)) post(cheat.on ? { title: "Everything, everywhere", line: "Every weapon and ride in every city. The same code takes it back.", symbol: "lock.open.fill" } : { title: "Back in its own time", line: "Each city shows only what it has.", symbol: "lock.fill" }); };
-const Foot = ({ tab, deeds }: { tab: Tab; deeds: Deeds }) => {
-  const own = (action: string, says: string, symbol: string, run: () => void) => <Button variant="ghost" onClick={run} className="h-9 gap-2 rounded-full px-3 text-sm font-normal"><Sf name={symbol} className="size-4.5" />{says}<Hint action={action} /></Button>;
+const Foot = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }) => {
+  const page = useView("page"), pad = useView("device") === "pad", leads = leadsOf(tab, page), moves = promised(leads, useCan(`${tab} ${page}`, inside));
+  const own = (action: string, says: string, symbol: string, run: () => void) => <Button variant="ghost" onClick={run} className="h-9 gap-2 rounded-full px-3 text-sm font-normal"><Hint action={action} or={symbol} />{says}</Button>;
   const tip = (says: string, keys: readonly string[], buttons: readonly PadKey[]) => <li className="flex items-center gap-2"><Cap keys={keys} buttons={buttons} />{says}</li>;
   return (
     <footer className="flex h-16 shrink-0 items-center justify-between gap-6 border-t border-border">
       <div className="-ml-3 flex">{own("guide", "Show me around", "figure.walk", deeds.lesson.start)}{asks && own("tell", "Ask for a change", "square.and.pencil", deeds.tell)}{own("link", "Copy a link", "location.fill", deeds.link)}</div>
       <ul className="flex gap-5 text-sm text-muted-foreground touch:hidden max-lg:hidden">
-        {STEERED.includes(tab) ? <>{tip("Choose", ["ArrowUp", "ArrowDown"], ["Gamepad_DPad_Up", "Gamepad_DPad_Down"])}{tip("Change", ["ArrowLeft", "ArrowRight"], ["Gamepad_DPad_Left", "Gamepad_DPad_Right"])}{tip("On or off", ["Enter"], ["Gamepad_FaceButton_Bottom"])}</>
-          : tiled(tab, useView("page")) ? tip("Choose", ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"], ["Gamepad_Left2D"]) : tip("Scroll", ["ArrowUp", "ArrowDown"], ["Gamepad_Right2D"])}
+        {moves.map((m) => { const { says, keys, buttons } = MOVES[m], arrows = m === "scroll" && leads === "scroll" ? ["ArrowUp", "ArrowDown"] : keys; return (pad ? buttons : arrows).length > 0 && <Fragment key={m}>{tip(says, arrows, buttons)}</Fragment>; })}
         {tip("Close", ["Escape"], ["Gamepad_FaceButton_Right"])}
       </ul>
     </footer>
@@ -142,7 +150,7 @@ const Foot = ({ tab, deeds }: { tab: Tab; deeds: Deeds }) => {
 const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }) => {
   const go = useCallback((by: number) => deeds.sheet(TABS[(TABS.indexOf(tab) + by + TABS.length) % TABS.length]), [tab, deeds]);
   const page = useView("page");
-  useThumbs({ page: `${tab} ${page}`, inside, leads: tiled(tab, page) ? "tiles" : STEERED.includes(tab) ? "rows" : "scroll", turn: go, felt: coded });
+  useThumbs({ page: `${tab} ${page}`, inside, leads: leadsOf(tab, page), turn: go, felt: coded });
   const take = (s: Slot): void => { if (barred(s)) return; deeds.sheet("none"); wheel.choose(s); };
   return (
     <Tabs value={tab} onValueChange={(v) => deeds.sheet(v as Tab)} className="mx-auto h-full w-full max-w-[84rem] gap-0 px-9 max-sm:px-4">
@@ -168,7 +176,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
         {tab === "ease" && <Page inside={inside} aside={<AboutRow />}><EaseRows /></Page>}
         {tab === "help" && <Page inside={inside}><Helps /></Page>}
       </TabsContent>
-      <Foot tab={tab} deeds={deeds} />
+      <Foot tab={tab} inside={inside} deeds={deeds} />
     </Tabs>
   );
 };
@@ -181,7 +189,7 @@ export const Menu = ({ deeds }: { deeds: Deeds }) => {
     const way = wayOf(e.nativeEvent), all = inside.current, from = e.target as HTMLElement;
     if (way && !e.repeat) coded(way);
     if (!way || !tab || !all || e.defaultPrevented || !e.currentTarget.contains(from) || (from.closest("[role=tablist]") && way[0])) return;
-    if (tiled(tab, page)) { e.preventDefault(); rove(all, way); return; }
+    if (leadsOf(tab, page) === "tiles") { e.preventDefault(); rove(all, way); return; }
     if (all.contains(from)) return;
     e.preventDefault();
     (all.querySelector<HTMLElement>("[data-here] :is(button, input, [role=switch])") ?? all).focus({ preventScroll: true });

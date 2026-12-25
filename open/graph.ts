@@ -9,7 +9,7 @@ export const nextOf = (root: string, file: string): string[] => {
   for (const [, all] of text.matchAll(GLOBS)) for (const f of globSync(normalize(join(dirname(file), all)), { cwd: root })) out.add(f);
   for (const [, to] of text.matchAll(SAYS)) {
     if (to.endsWith("/")) continue;
-    const at = normalize(join(dirname(file), to)), found = ENDS.map((e) => at + e).find((f) => existsSync(join(root, f)) && statSync(join(root, f)).isFile());
+    const at = normalize(join(dirname(file), to.replace(/\?.*$/, ""))), found = ENDS.map((e) => at + e).find((f) => existsSync(join(root, f)) && statSync(join(root, f)).isFile());
     out.add(found ?? `${at} (missing)`);
   }
   return [...out];

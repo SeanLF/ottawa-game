@@ -15,7 +15,8 @@ const symbolOf = (name: string): string => (PUBLIC ? pictureOf(name) : symbols[`
 export const Sf = ({ name, label, className, ref }: { name: string; label?: string; className?: string; ref?: (e: SVGSVGElement | null) => void }) => (
   <svg viewBox="0 0 1 1" ref={ref} className={cn("sf size-5", className)} style={{ "--symbol": `url("${symbolOf(name)}")` } as CSSProperties} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}><rect width="1" height="1" /></svg>
 );
-export const PadGlyph = ({ k, className }: { k: PadKey; className?: string }) => { const glyph = glyphs[useView("family")][k]; return glyph ? <Sf name={glyph[0]} label={glyph[1]} className={className} /> : null; };
+/** `solid`: the filled one, for buttons, where a thin ring gets lost. */
+export const PadGlyph = ({ k, solid = false, className }: { k: PadKey; solid?: boolean; className?: string }) => { const glyph = glyphs[useView("family")][k], full = glyph && `${glyph[0]}.fill`; return glyph ? <Sf name={solid && full && `./symbols/${full}.png` in symbols ? full : glyph[0]} label={glyph[1]} className={className} /> : null; };
 const caps: Record<string, string> = { ArrowLeft: "←", ArrowUp: "↑", ArrowDown: "↓", ArrowRight: "→", ShiftLeft: "Shift", ShiftRight: "Shift", Escape: "Esc" };
 export const cap = (k: string) => caps[keyName(k)] ?? keyName(k).replace(/^(Key|Digit)/, "");
 export const Cue = ({ action, className }: { action: string; className?: string }) => {

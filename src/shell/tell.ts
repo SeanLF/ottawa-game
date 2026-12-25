@@ -21,12 +21,12 @@ import { addressOf } from "./link.ts";
 
 type Told = Extract<Asked, { kind: "wish" }>["value"] & object;
 type Spot = Pick<Told, "x" | "y" | "z" | "on" | "building" | "thing"> & { what: string };
-interface State { open: boolean; pin: Spot | null; busy: boolean; wrong: string; draft: string; again: boolean; sent: Spot | null }
+interface State { open: boolean; /** With a controller he first puts the pin where it belongs, and writes then: both sticks belong to the keyboard. */ aims: boolean; pin: Spot | null; busy: boolean; wrong: string; draft: string; again: boolean; sent: Spot | null }
 type Draft = Pick<State, "draft" | "pin" | "again">;
 interface Ways { canvas: HTMLCanvasElement; camera: THREE.PerspectiveCamera; things: Things; hit: (x: number, y: number) => Hit | null; pointer: () => [number, number] | null; around: () => Iterable<Walled & { signs: Sign[] }>; street: (x: number, y: number) => string; called: (own: number) => string; bodies: () => Body[]; room: (x: number, y: number, z: number) => string | null }
-const SKY = 40, WIDE = 1600, GOOD = 0.85, SLACK = 1.5, FAR = 700, CROWD = 300, BEHIND = 0.4, PACE = 420, THANKS = 3000, LATER = "note for later", STILL = 20000, ears = new Set<() => void>(), marks = new Map<string, HTMLElement>(), hidden = new Set<string>();
+const SKY = 40, WIDE = 1600, GOOD = 0.85, SLACK = 1.5, FAR = 700, CROWD = 300, BEHIND = 0.4, PACE = 560, TURN = 1.9, THANKS = 3000, LATER = "note for later", STILL = 20000, ears = new Set<() => void>(), marks = new Map<string, HTMLElement>(), hidden = new Set<string>();
 const later = (): Partial<Draft> => { try { return JSON.parse(localStorage.getItem(LATER) ?? "{}") as Partial<Draft>; } catch { return {}; } };
-let state: State = { open: false, pin: null, busy: false, wrong: "", draft: "", again: false, sent: null, ...later() }, due = false, touched = -Infinity, ways: Ways | null = null, waiting: ((jpeg: Blob | null) => void) | null = null, turn = 0;
+let state: State = { open: false, aims: false, pin: null, busy: false, wrong: "", draft: "", again: false, sent: null, ...later() }, due = false, touched = -Infinity, ways: Ways | null = null, waiting: ((jpeg: Blob | null) => void) | null = null, turn = 0;
 const set = (more: Partial<State>): void => { state = { ...state, ...more }; ears.forEach((f) => { f(); }); };
 const keep = (): void => { const { draft, pin, again } = state; try { if (draft.trim()) localStorage.setItem(LATER, JSON.stringify({ draft, pin, again })); else localStorage.removeItem(LATER); } catch (e) { console.warn("no room for the unfinished note", String(e)); } };
 const round = (v: number, by = 100): number => Math.round(v * by) / by;
@@ -107,11 +107,21 @@ export const tell = {
     if (PUBLIC) { if (REPO) report(pick(x, y)); return; }
     set({ open: true, pin: (state.draft && state.pin) || pick(x, y), wrong: "" });
     input.layer("tell", true);
+    tell.aim(input.device() === "pad" && !state.draft.trim());
   },
-  close: (): void => { set({ open: false, busy: false, wrong: "", ...(!state.draft.trim() && { draft: "", pin: null }) }); keep(); input.layer("tell", false); },
+  aim: (aims: boolean): void => { set({ aims }); input.layer("pin", aims && state.open); },
+  close: (): void => { set({ open: false, busy: false, wrong: "", ...(!state.draft.trim() && { draft: "", pin: null }) }); keep(); input.layer("pin", false); input.layer("tell", false); },
   write: (change: (text: string) => string): void => { touched = performance.now(); set({ draft: change(state.draft), again: false, wrong: "" }); keep(); },
   tap: (x: number, y: number): boolean => { if (state.open) set({ pin: pick(x, y) ?? state.pin }); return state.open; },
-  nudge: ([x, y]: readonly [number, number], dt: number): void => { const at = state.pin && (x || y) ? onScreen(state.pin) : null, pin = at && pick(at.x + x * PACE * dt, at.y - y * PACE * dt); if (pin) set({ pin }); },
+  /** A light push moves it finely. A pin that left the picture comes back to the middle. */
+  nudge: ([x, y]: readonly [number, number], dt: number): void => {
+    if (!x && !y) return;
+    const at = (state.pin && onScreen(state.pin)) ?? { x: innerWidth / 2, y: innerHeight / 2 }, much = PACE * Math.hypot(x, y) * dt, inside = (v: number, most: number): number => Math.max(8, Math.min(most - 8, v));
+    const pin = pick(inside(at.x + x * much, innerWidth), inside(at.y - y * much, innerHeight));
+    if (pin) set({ pin });
+  },
+  /** He looks round while the city stands still. The pin stays where it is in the city. */
+  turn: ([x, y]: readonly [number, number], dt: number): void => { me.look -= x * Math.abs(x) * TURN * dt; me.tilt = Math.max(-1.2, Math.min(1.2, me.tilt + y * Math.abs(y) * TURN * 0.6 * dt)); },
   send: async (): Promise<void> => {
     const { pin, busy, draft: text } = state;
     if (!pin || busy) return;
@@ -142,7 +152,7 @@ export const tell = {
   drawn: (): void => {
     if (state.open && state.pin) lay(PIN, state.pin);
     if (state.sent) lay(SENT, state.sent);
-    for (const [id, w] of Object.entries(live.get().wish)) if (alive(w)) lay(id, w);
+    for (const [id, w] of Object.entries(live.get().wish)) if (alive(w)) lay(id, w); else marks.get(id)?.style.setProperty("visibility", "hidden");
     for (const { id, value } of unsent.get().notes) if (alive({ state: "new", eye: { ...value.eye, indoors: value.eye.indoors ?? null } })) lay(id, value);
     if (waiting && ways) { const done = waiting; waiting = null; copy(ways.canvas, state.pin && onScreen(state.pin), done); }
   },

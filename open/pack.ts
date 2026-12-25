@@ -4,6 +4,7 @@ import { basename, dirname, extname, join, relative } from "node:path";
 import looks from "../src/parts/looks.json" with { type: "json" };
 import rows from "../src/houses/rows.json" with { type: "json" };
 import { creditsOf, open, type Photo } from "./credits.ts";
+import { PICTURES } from "./own.ts";
 import { leaks, secrets } from "./private.ts";
 import { callsOf, namesIn, piecesOf, shapesIn } from "./wanted.ts";
 
@@ -13,10 +14,6 @@ const cache = join(grow, "cache"), city = join(cache, "city"), models = join(gro
 const LISTS = ["bridges", "drives", "frame", "indoor", "kinds", "names", "stairs", "through", "under", "walks"];
 /** Never public, whoever names it: backups, the walk through photos, and house numbers under a licence that does not let them be passed on. */
 const NEVER = /\.before-|^photo-walk|^addresses\.json$|^finds-homes-/;
-/** Pictures that the build takes in under other names. The public code has none of them, so they lie on the site once more for tools/assets.ts. */
-const PICTURES = ["src/chrome/scenes", "src/wheel/pictures", "src/wheel/scenes"];
-/** What the public code has itself, or makes. files.json names all the rest. */
-const OWN = /^(?:assets\/|(?:index|hop)\.html$|credits\.txt$|_headers$|files\.json$)/;
 /** Shops of the map are called after people, and one of them may share a name with whoever builds the page. */
 const SHOPS = /^(?:models\/finds-names-|tile\/|data\/names\.)/;
 const read = (file: string): string => readFileSync(file, "utf8"), json = <T>(file: string): T => JSON.parse(read(file)) as T;
@@ -53,7 +50,6 @@ for (const f of files(join(here, "public"))) if (f.startsWith("sounds/") && !spo
 write("credits.txt", creditsOf(read(join(here, "public/credits.txt")), faces, open((rows as { pictures: Photo[] }[]).flatMap((r) => r.pictures))));
 link(join(here, "open/_headers"), "_headers");
 for (const dir of PICTURES) for (const f of files(join(here, dir))) link(join(here, dir, f), `source/${dir}/${f}`);
-write("files.json", JSON.stringify(Object.fromEntries(files(out).filter((f) => !OWN.test(f)).sort().map((f) => [f, statSync(join(out, f)).size]))));
 
 const all = files(out).map((f) => ({ f, size: statSync(join(out, f)).size })).sort((a, b) => b.size - a.size), sum = all.reduce((n, a) => n + a.size, 0), mib = (n: number): string => `${(n / MIB).toFixed(1)} MiB`, by = new Map<string, [number, number]>();
 for (const { f, size } of all) { const top = f.includes("/") ? f.split("/").slice(0, f.startsWith("models/") ? 2 : 1).join("/") : "(top)", key = extname(top) ? "models" : top, had = by.get(key) ?? [0, 0]; by.set(key, [had[0] + 1, had[1] + size]); }

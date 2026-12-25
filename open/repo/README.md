@@ -4,6 +4,20 @@ A city to walk through in the browser. It is built from open data: every street,
 
 You can walk, cycle, skate, drive, fly and take the bus. The month and the hour change the light, the snow and the people. There are four cities on the same ground: today, a green one, a neon one, and the town of the 1890s.
 
+It is made for fun. There is cartoon violence, blood and alcohol in it, so it is meant for people of 16 and up.
+
+## Thank you
+
+This city was built with AI. It leans heavily on other people's maps, models, sounds, songs and code, and would have been far harder to make without them. They are named in [CREDITS.md](CREDITS.md) and [public/credits.txt](public/credits.txt).
+
+The achievements owe their spirit to Dungeon Crawler Carl by Matt Dinniman: go and read it. He has nothing to do with this game.
+
+## Help out
+
+If you find something wrong, please fix it if you can, and send it in as a pull request. If you cannot, open an issue and say where it is.
+
+If something reads as unfair or biased towards anybody, please say so, and say what would be better. Nobody is meant to be made small here. It is for fun, and to share Canadian things.
+
 ## Run it
 
 You need Node 26 and a browser with WebGL 2.
@@ -15,6 +29,8 @@ npm run dev
 ```
 
 `npm run assets` fetches the models, sounds and pictures from the published page. They are about 1.4 GB in 8,500 files and do not belong to this repository. If it stops, run it again: it only asks for what is missing. You can also write the address into `package.json` as `homepage`.
+
+`assets.sha256` lists every file with its checksum. A file that does not match is not kept. If many do not match, the page is newer than your copy of the code: pull first.
 
 The page is then at the address that Vite prints. The keys W, A, S and D walk, the arrows look around, Shift runs, and I opens the menu, where all other keys are listed. A game controller works too.
 
@@ -38,6 +54,8 @@ The page is then at the address that Vite prints. The keys W, A, S and D walk, t
 | `src/games` | the modes |
 | `src/old`, `src/neon` | what only the 1890s and the neon city have |
 | `src/**/*.json` | the numbers and texts. Change these first |
+
+English is the source of all text. French is in `src/shell/fr.json`, and a line that is missing there shows in English.
 
 One metre in the world is one unit. `x` points east and `y` points north.
 
