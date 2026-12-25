@@ -3,18 +3,28 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { uni } from "../../core";
 import type { Hold } from "../../player/hold";
-import { type GunId, guns, slid } from "./guns.ts";
+import { type GunId, guns, rolled, slid } from "./guns.ts";
+import { made, metal as steel } from "./made.ts";
 import { recorded } from "./bearer";
 
 /** How he holds it: `kick` is 1 at the top of a kick and falls a little below 0 on its way back, `twist` the same to the side. */
 export interface Look { aim: number; /** Seconds since the last shot. */ since: number; kick: number; twist?: number; /** 1 when he runs with the weapon down. */ low?: number; /** He rides, and has one hand for it. */ one?: boolean; step: number; go: number }
 const OUT = new THREE.Vector3(-0.85, 0.75, -0.3).normalize(), FLASH = 0.055, /** While he loads it he holds it up before his eyes. */ LIFTS = { short: 0.14, long: 0.3 }, DAY = new THREE.Color(1, 1, 1), NIGHT = new THREE.Color(0.34, 0.5, 0.78);
-/** The part that goes back at a shot is marked in the model, so one mesh is enough. */
-const sliding = (m: THREE.MeshStandardMaterial, back: THREE.IUniform<number>): THREE.MeshStandardMaterial => Object.assign(m, { customProgramCacheKey: () => "slides", onBeforeCompile: (s: THREE.WebGLProgramParametersWithUniforms) => { s.uniforms.uBack = back; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uBack;").replace("#include <begin_vertex>", "vec3 transformed = position; transformed.z -= uv.y * uBack;"); } });
+/** The parts that move at a shot are marked in the model, see made.ts, so one mesh is enough. A gun from the pack has only one that slides, and one material for all of it. */
+export const moving = (m: THREE.MeshStandardMaterial, back: THREE.IUniform<number>, swing: THREE.IUniform<THREE.Vector4>, own: boolean): THREE.MeshStandardMaterial => Object.assign(m, { customProgramCacheKey: () => (own ? "slides made" : "slides"), onBeforeCompile: (s: THREE.WebGLProgramParametersWithUniforms) => {
+  Object.assign(s.uniforms, { uBack: back, uSwing: swing });
+  s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>
+uniform float uBack; uniform vec4 uSwing; varying float vSteel;
+vec3 swung(vec3 p, float turn, float roll) { float c = cos(turn), s = sin(turn), d = cos(roll), e = sin(roll); p = vec3(p.x, p.y * c + p.z * s, p.z * c - p.y * s); return vec3(p.x * d - p.y * e, p.x * e + p.y * d, p.z); }`)
+    .replace("#include <beginnormal_vertex>", "float pins = step(1.5, uv.y) * step(uv.y, 2.5), rolls = step(2.5, uv.y); vec3 objectNormal = swung(normal, uSwing.x * pins, uSwing.y * rolls);")
+    .replace("#include <begin_vertex>", "vec3 hub = vec3(0.0, uSwing.w * pins, uSwing.z * pins) + vec3(0.0, uSwing.w * rolls, 0.0), transformed = swung(position - hub, uSwing.x * pins, uSwing.y * rolls) + hub; transformed.z -= step(0.5, uv.y) * step(uv.y, 1.5) * uBack; vSteel = uv.x;");
+  s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vSteel;");
+  if (own) s.fragmentShader = s.fragmentShader.replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, 0.34, vSteel);").replace("#include <metalnessmap_fragment>", "float metalnessFactor = 0.7 * vSteel;");
+} });
 export const weapon = async (scene: THREE.Scene, id: GunId) => {
-  const row = guns[id], HIP = new THREE.Vector3(...row.hip), SIGHT = new THREE.Vector3(...row.sight), MUZZLE = new THREE.Vector3(...row.muzzle), PORT = new THREE.Vector3(...row.port), back = { value: 0 };
+  const row = guns[id], HIP = new THREE.Vector3(...row.hip), SIGHT = new THREE.Vector3(...row.sight), MUZZLE = new THREE.Vector3(...row.muzzle), PORT = new THREE.Vector3(...row.port), back = { value: 0 }, swing = { value: new THREE.Vector4(0, 0, row.turns?.pin[0] ?? 0, row.drum ?? row.turns?.pin[1] ?? 0) }, works = row.slides ?? row.turns ?? null, shape = made[id];
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), load = async (file: string): Promise<THREE.BufferGeometry> => { const { scene: root } = await loader.loadAsync(`/models/folk/${file}.glb`); root.updateMatrixWorld(true); let found: THREE.Mesh | null = null; root.traverse((o) => { if (o instanceof THREE.Mesh) found = o; }); const mesh = found as THREE.Mesh | null; if (!mesh) throw new Error(`nothing in ${file}`); return (mesh.geometry as THREE.BufferGeometry).clone().applyMatrix4(mesh.matrixWorld); };
-  const [who, pistol] = await Promise.all([recorded(scene, row.holds, load), load(`gun-1-${id}`)]), metal = sliding(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35, color: 0xffffff }), back), gun = new THREE.Mesh(pistol, metal), far = new THREE.Mesh(pistol, metal), skin = who.arms.material as THREE.MeshStandardMaterial;
+  const [who, pistol] = await Promise.all([recorded(scene, row.holds, load), shape?.() ?? load(`gun-1-${id}`)]), metal = moving(shape ? steel() : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35, color: 0xffffff }), back, swing, !!shape), gun = new THREE.Mesh(pistol, metal), far = new THREE.Mesh(pistol, metal), skin = who.arms.material as THREE.MeshStandardMaterial;
   const spark = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: burst(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })), place = new THREE.Vector3(), tip = new THREE.Euler(), turn = new THREE.Quaternion(), full = new THREE.Vector3(1, 1, 1), facing = new THREE.Quaternion(), stands = new THREE.Matrix4(), mount = new THREE.Matrix4(), about180 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
   for (const o of [who.arms, gun, far, spark]) { o.visible = false; scene.add(o); }
   for (const o of [who.arms, gun]) o.frustumCulled = false;
@@ -23,6 +33,8 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
   const first = (camera: THREE.Camera, on: boolean, { aim, kick, since, twist = 0, low = 0, one = false, step, go }: Look): void => {
     who.arms.visible = gun.visible = on && who.out() > 0 && !(row.scope && aim > 0.85);
     back.value = slid(row.slides, since);
+    swing.value.x = slid(row.turns, since) * Math.PI / 180;
+    swing.value.y = rolled(row, since);
     who.pumps(id === "shotgun" ? back.value : 0);
     if (!on) return;
     skin.color.copy(DAY).lerp(NIGHT, uni.uNight.value);
@@ -30,7 +42,7 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
     place.copy(HIP).lerp(SIGHT, aim * (1 - shows));
     place.x += Math.sin(step) * 0.011 * sway * (1 + low) - low * 0.03;
     place.y += -Math.abs(Math.cos(step)) * 0.012 * sway * (1 + low) + jolt * 0.022 - low * 0.07 + shows * LIFTS[row.holds];
-    const pumps = row.slides && row.slides.from > 0 ? back.value / row.slides.far : 0;
+    const pumps = works && works.from > 0 ? slid(works, since) / works.far * (row.holds === "long" ? 1 : 0.35) : 0;
     place.z += jolt * 0.085 + pumps * 0.012;
     place.y -= pumps * 0.012;
     tip.set(jolt * (row.holds === "long" ? 0.17 : 0.34) * (1 - aim * 0.5) - low * 0.62 + pumps * 0.05, (1 - aim) * 0.045 + twist * 0.06 + low * 0.5, (1 - aim) * -0.05 + twist * 0.14 - pumps * 0.1);
