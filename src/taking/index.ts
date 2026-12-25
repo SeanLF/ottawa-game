@@ -11,6 +11,8 @@ import { rowOf } from "../people/clothes";
 import { rows, type Vehicle } from "../player/move.ts";
 import { type Mount, taken, worn } from "../player/taken.ts";
 import { plume } from "../plume";
+import { hum, VOICES } from "../rides/hum.ts";
+import { skid } from "../rides/skid";
 import type { Parked, Ride } from "../traffic";
 import { world } from "../world";
 import { armed } from "./armed.ts";
@@ -32,7 +34,8 @@ export const taking = (site: Site) => {
   const robbed = new Map<Person, number>(), locked = new Map<string, Parked>(), gone = new Set<string>(), left: Parked[] = [], sound = whistle();
   let stocked = -99, near: Prize | null = null, said = 0, last = site.pose(), ruled: Folk | null = null, gun: ReturnType<typeof armed> | null = null, told = "null", drawn = -99;
   const suffered = new WeakMap<Parked, number>(), wrecks = new Map<Parked, number>(), place = new THREE.Matrix4(), turned = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot3 = new THREE.Vector3();
-  let smoke: ReturnType<typeof plume> | null = null, rode = site.pose().ride;
+  const engine = hum();
+  let tyres: ReturnType<typeof skid> | null = null, smoke: ReturnType<typeof plume> | null = null, rode = site.pose().ride;
   const posts = guards(site, (p) => gun?.fallen(p) ?? false);
   const law = wanted(site, sound, () => { const own = taken.now; gun?.calm(); if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; }, (p) => gun?.fallen(p) ?? false, posts);
   const roams = (): boolean => world.get().game === "none";
@@ -115,7 +118,7 @@ export const taking = (site: Site) => {
     const face = headway(at, site.free);
     site.turn(face);
     world.set({ ride: mount.ride });
-    last = { ...at, face, speed: 0, ride: mount.ride };
+    last = { ...at, face, speed: 0, drift: 0, ride: mount.ride };
     return true;
   };
   input.on("take", take);
@@ -202,6 +205,10 @@ export const taking = (site: Site) => {
       if (pose.ride && roams() && crowd) { gun?.teach(); rams(crowd, pose.ride as Vehicle, pose.speed, dt); }
       for (const [one] of wrecks) if (!site.street()?.parked.includes(one)) wrecks.delete(one);
       smokes();
+      const kind = pose.ride && rows[pose.ride as Vehicle].engine ? build(pose.ride as Vehicle) : null;
+      engine.step(dt, kind && kind !== "light" ? VOICES[kind] : null, pose.speed, Math.max(input.hold("rise"), input.stick("walk")[1]), kind ? pose.drift : 0);
+      if (kind && site.view) tyres ??= skid(site.view.scene);
+      if (tyres) { const body = kind ? bodyOf(pose.ride as Vehicle) : null; tyres(body && pose, body?.rear ?? 0, body?.wide ?? 0); }
       if (out) { stock(); posts.step(did); }
       if (minded()) law.step(dt, { here: here !== null, speed: pose.speed, riding: pose.ride !== null, inside: own !== null && rows[own.ride].found === true, robbed: [...robbed.keys()] }); else law.drop(dt);
       const { game } = world.get(), ready = out && input.layers.every((l) => ROOMS.has(l));
