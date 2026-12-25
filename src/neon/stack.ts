@@ -48,3 +48,14 @@ export const bridgesOf = (towers: readonly Tower[], most = 95): Piece[] => {
   });
   return out;
 };
+/** Upright signs as tall as many floors, on the lowest block of some towers: middle of the wall, how wide and tall, and which word. ratio says how long a word is for its height. */
+export const bannersOf = (towers: readonly Tower[], ratios: readonly number[], share = 0.42): { x: number; y: number; z: number; ux: number; uy: number; wide: number; tall: number; says: number; own: number }[] => towers.flatMap((t) => {
+  const luck = (k: number) => chance(t[0] + k * 5.7, t[1] - k * 2.3), [low] = stackOf(t);
+  return [0, 1, 2, 3].flatMap((face) => {
+    if (luck(face) > share) return [];
+    const along = face % 2 === 0, [half, off] = along ? [t[3] / 2, t[4] / 2] : [t[4] / 2, t[3] / 2], says = Math.floor(luck(face + 10) * ratios.length), tall = Math.min(low.h * 0.86, 40 + 55 * luck(face + 20)), wide = tall / ratios[says] / 0.74;
+    if (wide > half * 1.5 || wide > 24 || tall < 22) return [];
+    const s = (luck(face + 30) - 0.5) * (half * 1.6 - wide), side = face < 2 ? 1 : -1, [x, y] = along ? local(t, s, side * (off + 1)) : local(t, side * (off + 1), s), a = t[2] + (along ? 0 : Math.PI / 2);
+    return [{ x, y, z: t[5] + 4 + (low.h - tall - 6) * luck(face + 40), ux: Math.cos(a), uy: Math.sin(a), wide, tall, says, own: luck(face + 50) }];
+  });
+});

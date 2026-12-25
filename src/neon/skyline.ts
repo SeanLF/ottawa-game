@@ -20,10 +20,10 @@ const block = () => {
 const head = "attribute vec2 inward; attribute vec4 spot; attribute vec4 size; attribute vec4 kind; varying vec4 vKind; varying vec2 vWall; varying vec3 vOut; varying vec3 vAir; varying float vHigh;";
 const body = `vec2 flatT = position.xz * size.xy + inward * size.w, wayT = vec2(cos(spot.w), sin(spot.w));
 vec3 outT = vec3(normal.x * wayT.x - normal.z * wayT.y, normal.y, -(normal.x * wayT.y + normal.z * wayT.x));
-float growT = uNeon.x * uNeon.x * (3.0 - 2.0 * uNeon.x), upT = spot.z + position.y * size.z; upT = uStreet + (upT - uStreet) * growT;
+float growT = uNeon.w * uNeon.w * (3.0 - 2.0 * uNeon.w), upT = spot.z + position.y * size.z; upT = uStreet + (upT - uStreet) * growT;
 transformed = vec3(spot.x + flatT.x * wayT.x - flatT.y * wayT.y, upT, -(spot.y + flatT.x * wayT.y + flatT.y * wayT.x));
 vKind = kind; vWall = vec2(dot(flatT, vec2(-normal.z, normal.x)) + 400.0, position.y * size.z); vOut = outT; vAir = transformed; vHigh = size.z;
-if (uNeon.x < 0.004) transformed = vec3(0.0, -900.0, 0.0);`;
+if (uNeon.w < 0.004) transformed = vec3(0.0, -900.0, 0.0);`;
 /** Lit windows on a wall, in metres along and up it: near ones one by one, far ones as a mean, so nothing glitters. */
 export const PANES = `
 vec3 neonPanes(vec2 wall, float own, float kind, float lit) {
@@ -44,9 +44,11 @@ else {
   if (vKind.y < 2.5) diffuseColor.rgb += (neonPanes(vWall, vKind.x, vKind.y, vKind.z) * mix(1.0, 0.25, dayT) + vec3(0.18, 0.76, 0.72) * smoothstep(0.9, 0.5, vHigh - vWall.y) * step(0.78, vKind.x)) * sideT;
 }
 diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir);`;
+/** Every block of the towers and their bridges: what is drawn, and what stops him in the air. */
+export const piecesOf = (): Piece[] => [...(towers as Tower[]).flatMap(stackOf), ...bridgesOf(towers as Tower[])];
 /** The towers of the city, and the same once more for the wet ground: one draw call each. */
-export const skyline = (): [seen: THREE.Mesh, mirrored: THREE.Mesh] => {
-  const all = (towers as Tower[]).flatMap(stackOf), pieces: Piece[] = [...all, ...bridgesOf(towers as Tower[])], g = block(), many = (of: (p: Piece) => number[]) => new THREE.InstancedBufferAttribute(Float32Array.from(pieces.flatMap(of)), 4);
+export const skyline = (pieces: readonly Piece[]): [seen: THREE.Mesh, mirrored: THREE.Mesh] => {
+  const g = block(), many = (of: (p: Piece) => number[]) => new THREE.InstancedBufferAttribute(Float32Array.from(pieces.flatMap(of)), 4);
   g.setAttribute("spot", many((p) => [p.x, p.y, p.z, p.turn]));
   g.setAttribute("size", many((p) => [p.w, p.d, p.h, p.cut]));
   g.setAttribute("kind", many((p) => [p.seed, p.front, p.lit, p.tone]));

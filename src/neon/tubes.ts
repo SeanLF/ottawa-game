@@ -25,7 +25,7 @@ export const tubesOf = (walls: ArrayLike<number>, may: (x: number, y: number) =>
     for (let n = 0; n < slots; n += 1) {
       const lot = chance(own, n + 11), left = n * room;
       if (to > HIGH && lot < much.panel) {
-        const wide = Math.min(room * 0.62, 7 + 8 * chance(lot, 1)), tall = Math.min(to - 9, wide * (0.55 + 0.9 * chance(lot, 2))), z = 7 + (to - 8 - tall) * chance(lot, 3) * 0.7;
+        const wide = Math.min(room * 0.8, 11 + 12 * chance(lot, 1)), tall = Math.min(to - 9, wide * (0.55 + 0.9 * chance(lot, 2))), z = 7 + (to - 8 - tall) * chance(lot, 3) * 0.7;
         if (tall > 3) out.push({ at: on(left + (room - wide) * (0.2 + 0.6 * chance(lot, 4)), z, 0.4), wide: [ux * wide, uy * wide, 0], tall: [0, 0, tall], hue: Math.floor(chance(lot, 5) * HUES), kind: "panel", says: Math.floor(chance(lot, 6) * words), own: lot });
       } else if (to > 9 && lot < much.panel + much.blade) {
         const tall = Math.min(to - 5.4, 4 + 7 * chance(lot, 7)), s = left + room * (0.15 + 0.7 * chance(lot, 8));
