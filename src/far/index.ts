@@ -5,6 +5,8 @@ import { farFrom, type Spot } from "../reach";
 import { uSeason } from "../season";
 import { covering, type Node, WORLD } from "./cover";
 import { files } from "./files";
+import type { Afar } from "../old/afar";
+import { bygone } from "../old/bygone";
 import { past } from "../past";
 import { homes, stayed } from "./homes";
 import { looks, ROW, uCells, uSprout, uThin } from "./look";
@@ -61,8 +63,20 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   const index = fetch("/models/far/pieces-3.json").then((r) => r.json() as Promise<Index>), near = pieces("near", index.then((i) => i.near), CLOSE, (p) => take(p), (p) => leave(p)), wide = pieces("wide", index.then((i) => i.wide), REACH, (p) => take(p), (p) => leave(p)), there = (x: number, y: number): boolean => near.there(x, y) && wide.there(x, y);
   const his = Promise.all([near.known, wide.known]).then(async () => { for (let k = 0; k < 600 && !there(me.x, me.y); k += 1) { if (!near.there(me.x, me.y)) near.step(me.x, me.y); if (!wide.there(me.x, me.y)) wide.step(me.x, me.y); await new Promise((go) => { setTimeout(go, 8); }); } });
   const [got, { rows }] = await Promise.all([files(), index]), drawn = plan(renderer, got.heights[0]), town = homes(renderer, rows, homeOf()), group = new THREE.Group(), { ground, tree, house } = looks(got, { ...drawn.uniforms, homes: { value: town.table } }), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
-  take = (p) => { drawn.add(p); town.take(p); thinned = false; };
-  leave = (p) => { drawn.drop(p); thinned = false; };
+  /** The far ring as it was: other ground for the pieces it has, and other streets. The pieces change one a frame. */
+  let then: Afar | null = null;
+  const aged = new Map<Piece, Float32Array>(), waits: Piece[] = [], raw = (x: number, y: number): number | null => heightIn(x, y, (p) => p.high);
+  const soilOf = (p: Piece): Float32Array => { const old1 = then && p.kind === "near" ? then.soil(p.a * p.side, p.b * p.side, p.high, raw) : null; if (old1) aged.set(p, old1); else aged.delete(p); return old1 ?? p.high; };
+  const turn = (): void => {
+    const to = past() ? bygone.afar : null;
+    if (to !== then) { then = to; drawn.turn(to); waits.splice(0, waits.length, ...near.all.values()); }
+    const p = waits.pop();
+    if (!p) return;
+    const had = aged.has(p), high = soilOf(p);
+    if (had || aged.has(p)) drawn.lay(p, high);
+  };
+  take = (p) => { drawn.add(p, soilOf(p)); town.take(p); thinned = false; };
+  leave = (p) => { aged.delete(p); if (waits.includes(p)) waits.splice(waits.indexOf(p), 1); drawn.drop(p); thinned = false; };
   for (const c of [...got.heights, got.canopy, ...got.photos]) renderer.initTexture(c.map);
   cells.needsUpdate = true;
   uCells.value = cells;
@@ -139,6 +153,7 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     const eye = { x: me.x, y: me.y, up: me.lift }, changed = cover.step(dt, clock, eye, (x, y) => farFrom(x, y, me, goal), [...blocks].map((b) => ({ i: b.i, j: b.j, ready: Number(ready(b.i, b.j)) === 1 })), uNear.value.z < EVERYWHERE);
     if (changed) mask();
     if ((visible || !there(me.x, me.y)) && !near.step(me.x, me.y)) wide.step(me.x, me.y);
+    turn();
     drawn.step(me.x, me.y, clock);
     const moved = changed || Math.hypot(eye.x - seen.x, eye.y - seen.y, eye.up - seen.up) > STRIDE;
     if (moved) { nodes = cover.nodes(eye); seen = eye; }
@@ -148,16 +163,17 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     if (scene.fog instanceof THREE.Fog) { scene.fog.near = (260 - 120 * snow) * (1 - open); scene.fog.far = (1050 - 264 * snow) ** (1 - open) * (CLEAR - SNOWY * snow) ** open; }
     show();
   };
-  const height = (x: number, y: number): number | null => {
+  function heightIn(x: number, y: number, of: (p: Piece) => Float32Array): number | null {
     const here = near.at(x, y), c = got.heights[0];
     if (here) {
-      const u = Math.max(0, Math.min(GROUND - 1.001, (x - here.a * here.side) / 16 - 0.5)), v = Math.max(0, Math.min(GROUND - 1.001, (y - here.b * here.side) / 16 - 0.5)), a = Math.floor(u), b = Math.floor(v), s = u - a, t = v - b, o = b * GROUND + a, H = here.high;
+      const u = Math.max(0, Math.min(GROUND - 1.001, (x - here.a * here.side) / 16 - 0.5)), v = Math.max(0, Math.min(GROUND - 1.001, (y - here.b * here.side) / 16 - 0.5)), a = Math.floor(u), b = Math.floor(v), s = u - a, t = v - b, o = b * GROUND + a, H = of(here);
       return (H[o] * (1 - s) + H[o + 1] * s) * (1 - t) + (H[o + GROUND] * (1 - s) + H[o + GROUND + 1] * s) * t;
     }
     if (Math.max(Math.abs(x), Math.abs(y)) > c.half) return null;
     const { data, width: n } = c.map.image as { data: Uint16Array; width: number }, u = Math.max(0, Math.min(n - 1.001, (x / (2 * c.half) + 0.5) * n - 0.5)), v = Math.max(0, Math.min(n - 1.001, (y / (2 * c.half) + 0.5) * n - 0.5)), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, z = (i: number, j: number) => THREE.DataUtils.fromHalfFloat(data[j * n + i]);
     return (z(a, b) * (1 - p) + z(a + 1, b) * p) * (1 - q) + (z(a, b + 1) * (1 - p) + z(a + 1, b + 1) * p) * q;
-  };
+  }
+  const height = (x: number, y: number): number | null => heightIn(x, y, (p) => aged.get(p) ?? p.high);
   const gone = (p: Piece, k: number): boolean => past() && !stayed(p, k), small = standing(near.at, gone), large = standing(wide.at, gone);
   return { step, group, cover, height, hide, near: near.at, roof: (x: number, y: number) => Math.max(small(x, y), large(x, y)), there: (x: number, y: number) => there(x, y) && drawn.settled() };
 };

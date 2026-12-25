@@ -28,7 +28,6 @@ import { heeds, rounds } from "./street/heed.ts";
 import { type Team, teams } from "./old/teams";
 import { unbuilt } from "./decks";
 import { bygone } from "./old/bygone";
-import { onRailway } from "./old/railway";
 import { past } from "./past";
 import rules from "./traffic.json";
 import type { Box } from "./transit/sight";
@@ -64,8 +63,8 @@ const isMotor = (v: Vehicle): boolean => !v.id.startsWith("bike-"), HANDLE = 0.4
 const roundsOf = (x: number, y: number, face: number, v: Vehicle): Post[] => { if (!isMotor(v)) return [{ x, y, r: HANDLE }]; const r = v.wide / 2, out: Post[] = []; for (let d = v.rear + r; d <= v.front - r + 0.01; d += (v.front - v.rear - 2 * r) / Math.max(1, Math.ceil((v.front - v.rear - 2 * r) / r))) out.push({ x: x + Math.cos(face) * d, y: y + Math.sin(face) * d, r }); return out; };
 const blank = (): Spot => ({ k: 1, x: 0, y: 0, dx: 0, dy: 0, up: false, pace: 0 });
 const lane = (w: Way, forth: boolean, n: number, bike: boolean) => { const [f, b] = w.lanes, total = (f + b) * w.wide, [mine, other] = forth ? [f, b] : [b, f]; return bike ? (w.bike === 2 ? w.wide / 2 : total / 2 - BERTH) : (Math.min(n, mine - 1) + 0.5 + other) * w.wide - total / 2 - (w.bike === 1 && n >= mine - 1 ? Math.max(0, Math.min(BERTH, w.wide / 2 - TRUCK)) : 0); };
-/** A way of today that the 1890s do not have: over a later bridge, or along the highway where the railway lay. */
-const lost = (w: Way): boolean => (w.later ??= bygone.net && !bygone.net.stood(w.at)) || (w.unbuilt ??= (w.up && [0.25, 0.5, 0.75].some((t) => { const k = Math.min(w.far.length - 2, Math.max(0, w.far.findIndex((s) => s > w.long * t) - 1)), q = (w.long * t - w.far[k]) / (w.far[k + 1] - w.far[k] || 1); return unbuilt(w.at[k * 2] + (w.at[k * 2 + 2] - w.at[k * 2]) * q, w.at[k * 2 + 1] + (w.at[k * 2 + 3] - w.at[k * 2 + 1]) * q); })) || (w.long > 40 && onRailway(w.at[0], w.at[1]) && onRailway(w.at[w.at.length - 2], w.at[w.at.length - 1])));
+/** A way of today that the 1890s do not have: over a later bridge, or where no road was. */
+const lost = (w: Way): boolean => (w.later ??= bygone.net && !bygone.net.stood(w.at)) || (w.unbuilt ??= (w.up && [0.25, 0.5, 0.75].some((t) => { const k = Math.min(w.far.length - 2, Math.max(0, w.far.findIndex((s) => s > w.long * t) - 1)), q = (w.long * t - w.far[k]) / (w.far[k + 1] - w.far[k] || 1); return unbuilt(w.at[k * 2] + (w.at[k * 2 + 2] - w.at[k * 2]) * q, w.at[k * 2 + 1] + (w.at[k * 2 + 3] - w.at[k * 2 + 1]) * q); })));
 const chosen = <T extends string>(table: Record<T, number>, toss: number): T => { const all = Object.entries(table) as [T, number][]; let left = toss * all.reduce((a, [, n]) => a + n, 0); for (const [k, n] of all) { left -= n; if (left <= 0) return k; } return all[0][0]; };
 
 const spread = async <T>(work: Generator<void, T>): Promise<T> => { for (let t = performance.now(); ;) { const step = work.next(); if (step.done) return step.value; if (performance.now() - t > 5) { await new Promise((go) => { setTimeout(go); }); t = performance.now(); } } };

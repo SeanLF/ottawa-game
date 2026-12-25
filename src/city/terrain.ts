@@ -67,7 +67,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
       near.push(t);
       const old = t.older;
       for (const p of t.posts) if (Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (p.live?.() ?? (!p.dream || me.dream)) && !(old && !p.live && (p.skirt === undefined || old.felled(p.x, p.y)))) out.push(p); // a tree has a skirt, a column under a house of today has none
-      if (old) for (const p of old.posts) if (Math.abs(p.x - x) < room && Math.abs(p.y - y) < room) out.push(p);
+      if (old) { for (const p of old.posts) if (Math.abs(p.x - x) < room && Math.abs(p.y - y) < room && (p.live?.() ?? true)) out.push(p); out.push(...old.fenced(x, y, room)); }
     }
     return out;
   };
