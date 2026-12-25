@@ -8,7 +8,7 @@ const APART = 0.28, HEARS = 60;
 export const horns = () => {
   const { say, wants } = recorded(sounds()), from = ({ x, y }: Place) => ({ left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look), far: Math.hypot(x - me.x, y - me.y) });
   let last = -9;
-  wants("horn", "horn long", "brakes", "bike bell");
+  wants("horn", "horn long", "brakes", "bike bell", "crash");
   return {
     /** `luck` is of the car: each has a voice of its own, a little higher or lower. */
     horn: (at: Place, t: number, luck: number, long: boolean): boolean => {
@@ -18,6 +18,8 @@ export const horns = () => {
       return true;
     },
     brakes: (at: Place, bike: boolean): void => say(bike ? "bike brakes" : "brakes", from(at)),
+    /** One car rolls into another, not fast. */
+    bump: (at: Place): void => { say("brakes", from(at)); say("crash", from(at), { rate: 1.25, much: 0.45 }); },
     /** A cyclist who wants to pass. */
     bell: (at: Place): void => { const way = from(at); if (way.far < HEARS) say("bike bell", way); },
   };

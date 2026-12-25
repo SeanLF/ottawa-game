@@ -1,7 +1,7 @@
 import { post } from "../chrome/toasts.ts";
 import { onHappen } from "../happens.ts";
 import { past } from "../past";
-import { balance, type Book, closed, fined, folded, goodsOf, joined, type Line, may, opened, paid, saysFined, saysPaid } from "./rules.ts";
+import { balance, type Book, closed, fined, folded, goodsOf, joined, type Line, may, money, opened, paid, saysFined, saysPaid } from "./rules.ts";
 
 const KEY = "purse", NEWS = { symbol: "dollarsign", rings: true }, ears = new Set<() => void>(), saved = (): Book => opened(localStorage.getItem(KEY));
 let book = saved(), view = { money: balance(book), goods: goodsOf(book) };
@@ -25,6 +25,7 @@ export const purse = {
 };
 onHappen((e) => {
   const has = balance(fresh()), got = paid(e);
+  if (e.what === "flashed") { purse.fined(e.much); post({ title: "Red light camera", line: `${money(e.much, false)}. They have a nice picture of you.`, ...NEWS, symbol: "camera.fill" }); }
   if (e.what === "fined") { purse.fined(e.much); post({ ...saysFined(has, e.much, past()), ...NEWS }); }
   if (got) { write(got); post({ ...saysPaid(has, got, past()), ...NEWS }); }
 });

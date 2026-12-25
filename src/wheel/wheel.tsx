@@ -30,6 +30,8 @@ const Hub = ({ s, says }: { s: Slot | null; says: string }) => {
     </>
   );
 };
+/** The two buttons that turn the page stand at the ends of the row they turn. */
+const TURNS = "h-7! w-auto! min-w-7! text-sm!";
 /** Held open by one button: what he has, what he rides and what he plays. */
 export const Wheel = () => {
   const now = useView("wheel"), quick = useView("quick"), pad = useView("device") === "pad", swung = useRef<{ page: number; angle: number } | null>(null);
@@ -40,7 +42,11 @@ export const Wheel = () => {
   return (
     <div role="menu" aria-label="Quick wheel" className="menu fixed inset-0 z-30 grid cursor-none place-items-center bg-[#0c0f12]/45 backdrop-blur-md transition-opacity duration-120 starting:opacity-0" onPointerMove={(e) => pushed(e.movementX, e.movementY)} onClick={wheel.take}
       onWheel={(e) => { if (e.timeStamp - turned > REST && Math.abs(e.deltaY) > 2) { turned = e.timeStamp; wheel.turn(Math.sign(e.deltaY)); } }}>
-      <ol className="absolute top-[max(1rem,calc(50%-19rem))] flex gap-1 rounded-full bg-[#0c0f12]/60 p-1 text-sm font-semibold">{pages.map((p, n) => <li key={p.says} aria-current={n === now.page || undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground", n === now.page && "bg-white text-[#1d1d1f]")}>{p.says}</li>)}</ol>
+      <div className="absolute top-[max(1rem,calc(50%-19rem))] flex items-center gap-3 text-foreground">
+      <Keys action="lastpage" className={TURNS} />
+      <ol className="flex gap-1 rounded-full bg-[#0c0f12]/60 p-1 text-sm font-semibold">{pages.map((p, n) => <li key={p.says} aria-current={n === now.page || undefined} className={cn("rounded-full px-3.5 py-1.5 text-muted-foreground", n === now.page && "bg-white text-[#1d1d1f]")}>{p.says}</li>)}</ol>
+      <Keys action="nextpage" className={TURNS} />
+      </div>
       <div key={now.page} className="relative transition-[opacity,scale] duration-180 ease-sheet starting:scale-94 starting:opacity-0 motion-reduce:starting:scale-100" style={{ width: rem(ACROSS), height: rem(ACROSS) }}>
         <svg viewBox={`${-ACROSS / 2} ${-ACROSS / 2} ${ACROSS} ${ACROSS}`} className="absolute inset-0 size-full overflow-visible" aria-hidden>
           <circle r={HOLE - 6} className="fill-[#0c0f12]/72" />
@@ -62,7 +68,6 @@ export const Wheel = () => {
       </div>
       <ul className="absolute bottom-[max(1rem,calc(50%-19rem))] flex gap-5 rounded-full bg-[#0c0f12]/60 px-4 py-2 text-sm text-muted-foreground *:flex *:items-center *:gap-2">
         {pad && <li><Keys action="point" />Choose</li>}
-        <li><Keys action="nextpage" />{pages[(now.page + 1) % pages.length].says}</li>
         {!pad && <li><Kbd>1–8</Kbd>Give it a number</li>}
         <li><Keys action="unwheel" />Leave it</li>
       </ul>

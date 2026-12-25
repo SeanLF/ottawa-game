@@ -18,6 +18,7 @@ import { dents } from "../harm/harm.ts";
 import { jolted, standing } from "../harm/standing";
 import { hum, VOICES } from "../rides/hum.ts";
 import { struck } from "./struck.ts";
+import { crossed, manners, speeding } from "../street/manners.ts";
 import { mayFall, unseat } from "../street/unseated.ts";
 import { skid } from "../rides/skid";
 import type { Small } from "../rounds";
@@ -234,6 +235,20 @@ export const taking = (site: Site) => {
       suffers(ram.body);
     }
   };
+  let lit: readonly number[] = [], flashed = -99, radar = -99;
+  /** Red lights and speed limits hold for him too, in anything with an engine: a camera at the light, a patrol car that sees him. */
+  const minds = (pose: ReturnType<typeof site.pose>): void => {
+    const row = pose.ride ? rows[pose.ride as Vehicle] : null, street = site.street(), t = uni.uT.value;
+    if (!street || !row || !(row.engine || row.motor) || me.lift > 1 || me.dream > 0) { lit = []; return; }
+    const dx = Math.cos(pose.face), dy = Math.sin(pose.face), now = street.lights.at(me.x, me.y), k = crossed(now, lit, pose.speed, (one) => street.lights.red(one, dx, dy));
+    lit = now;
+    if (k !== null && t - flashed > manners.camera.again) { flashed = t; happen("flashed", "", manners.camera.fine); }
+    if (t - radar < manners.radar.again || pose.speed < 14) return;
+    const allowed = street.limit(me.x, me.y), sees = allowed !== null && speeding(pose.speed, allowed) ? street.patrol(me, manners.radar.sees) : null;
+    if (!sees) return;
+    radar = t;
+    did("speed", true);
+  };
   /** What drives into him: off his bike or horse, through the air, onto the street. In a car or a lorry he sits behind steel, on a carriage high up. */
   const runsOver = (pose: ReturnType<typeof site.pose>): void => {
     const ride = pose.ride as Vehicle | null, street = site.street();
@@ -312,6 +327,7 @@ export const taking = (site: Site) => {
       for (const [one] of wrecks) if (!site.street()?.parked.includes(one)) wrecks.delete(one);
       smokes();
       if (out && here && roams() && !learning.on) runsOver(pose);
+      if (out && here && minded() && !learning.on) minds(pose);
       const row = pose.ride ? rows[pose.ride as Vehicle] : null, kind = row?.motor ? "bike" : row?.engine ? build(pose.ride as Vehicle) : null;
       engine.step(dt, kind && kind !== "light" ? VOICES[kind] : null, pose.speed, Math.max(input.hold("rise"), input.stick("walk")[1]), kind ? pose.drift : 0);
       if (kind && site.view) tyres ??= skid(site.view.scene);
