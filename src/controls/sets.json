@@ -112,6 +112,12 @@
       { "action": "reload", "is": "press", "says": "Load the gun", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_FaceButton_Left"] }
     ]
   },
+  "tennis": {
+    "controls": [
+      { "action": "strike", "is": "press", "says": "Hit the ball", "keyboard": ["Space"], "gamepad": ["Gamepad_FaceButton_Bottom"] },
+      { "action": "use", "is": "press", "says": "Stop playing", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"] }
+    ]
+  },
   "over": {
     "controls": [
       { "action": "again", "is": "press", "says": "Again", "keyboard": ["Enter"], "gamepad": ["Gamepad_FaceButton_Bottom"] }

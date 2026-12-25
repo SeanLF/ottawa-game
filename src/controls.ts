@@ -17,7 +17,7 @@ export const touch: typeof mouse = [
   { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom the map", how: "Pinch on the map" },
 ];
 
-const LONG = 250, WAKE = 6, ROOM = "base", LAYERS = ["photo", "map", "find", "tell", "world", "sheet", "menu", "newer", ...Object.keys(games), "over"], FIELDS = ["search", "tell"];
+const LONG = 250, WAKE = 6, ROOM = "base", LAYERS = ["photo", "map", "find", "tell", "world", "sheet", "menu", "newer", "tennis", ...Object.keys(games), "over"], FIELDS = ["search", "tell"];
 const sets = controlSets.parse(raw), known = new Set(Object.values(sets).flatMap((s) => s.controls.map((c) => c.action)));
 const own = (): Remapping => {
   try {

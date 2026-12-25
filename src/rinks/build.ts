@@ -14,7 +14,7 @@ export interface Seat { x: number; y: number; z: number; face: number }
 export interface Built { group: THREE.Group; level: number; seats: Seat[]; posts: Post[] }
 type Height = (x: number, y: number) => number | null;
 const facing = (loop: Loop, s: number, level: number): Place => { const [x, y] = pointOn(loop, s), [nx, ny] = outward(loop, s); return (along, over, high) => [x - ny * along + nx * over, y + nx * along + ny * over, level + high]; };
-const post = (h: Heap, [x, y, z]: Spot, thick: number, tall: number, kind: number, show: number) => {
+export const post = (h: Heap, [x, y, z]: Spot, thick: number, tall: number, kind: number, show: number) => {
   const t = thick / 2, c = [[-t, -t], [t, -t], [t, t], [-t, t]], up = z + tall;
   c.forEach(([ax, ay], k) => { const [bx, by] = c[(k + 1) % 4]; face(h, [[x + ax, y + ay, z], [x + bx, y + by, z], [x + bx, y + by, up], [x + ax, y + ay, up]], [[0, k * thick], [0, (k + 1) * thick], [tall, (k + 1) * thick], [tall, k * thick]], kind, -9, show); });
   for (const [at, turn] of [[up, 1], [z, -1]]) face(h, (turn > 0 ? c : [...c].reverse()).map(([a, b]): Spot => [x + a, y + b, at]), c.map(([a, b]): [number, number] => [a, b]), kind, -9, show);
