@@ -30,6 +30,8 @@ import { skid } from "../rides/skid";
 import type { Small } from "../rounds";
 import type { Parked, Ride } from "../traffic";
 import { FIGHTER } from "../planes/hull.ts";
+import { hallowed } from "../planes/alone.ts";
+import { ignites, row as blast } from "../planes/blast.ts";
 import { jet, jets } from "../planes/jet";
 import { money } from "../purse/rules.ts";
 import { offered } from "../seats/places.ts";
@@ -58,7 +60,7 @@ const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo"
 interface Left extends Stay { /** What it is called, when it can stand in the way. */ says: string; /** Is it still there, and how it is cleared away. */ there: () => boolean; clear: () => void; /** Seconds that others waited behind it, and whether somebody told him. */ held: number; told: boolean }
 type Prize = Spot & { ride?: Ride; stands?: Parked; rider?: Person; loose?: Loose; small?: Small };
 const LATELY = 0.7, CURB = 3.4, REMINDS = 7, /** Seconds that the screen names the button of the horn, after he got on. */ SIGNALS = 8, STANDS = 0.4, TELLS = 1.2, STOCKS = 2, /** Seconds that he reads what the driver shouts, before anything else is said. */ SHOUTS = 2.5, BESIDE = 0.6, /** How near a fire the firefighters go. */ ROOM = 5, /** Nobody stands so near to where he gets off. */ NEXT = 0.6, SHOW = 1600, GONE = 120, GUIDES = 7, HORNS = 45, STOREY = 2.2, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
-const BROKE = 8, /** Before his middle, so that he meets a post before it stops him. */ NOSED = 0.5, ACCIDENTS = new Set(["ran", "knocked", "killed", "crash", "bump", "crowd"]), CITY = new Set(["sign", "lamp", "signal", "fence", "thing"]), ROOMS = new Set(["riding", "armed", "wheel", "thumb", ...Object.keys(register)]);
+const BLACK = "#17181a", /** So little of a fire is left when the flames are gone. */ PUT_OUT = 0.4, BROKE = 8, /** So near the Hill or the War Memorial nothing burns. */ HUSH = 250, /** Before his middle, so that he meets a post before it stops him. */ NOSED = 0.5, ACCIDENTS = new Set(["ran", "knocked", "killed", "crash", "bump", "crowd"]), CITY = new Set(["sign", "lamp", "signal", "fence", "thing"]), ROOMS = new Set(["riding", "armed", "wheel", "thumb", ...Object.keys(register)]);
 /** Whatever somebody rides or has left standing near him, he can take, and leave anywhere again. */
 export const taking = (site: Site) => {
   const robbed = owners(), locked = new Map<string, Parked>(), gone = new Set<string>(), left: Left[] = [], sound = whistle();
@@ -226,15 +228,24 @@ export const taking = (site: Site) => {
   input.on("take", take);
   const build = (ride: Vehicle): Build => (ride === "truck" || ride === "bus" || ride === "carriage" ? "heavy" : rows[ride].engine || rows[ride].motor ? "motor" : "light");
   const bodyOf = (ride: Vehicle): Body => { const own = taken.now && motorOf(taken.now.model), { long, wide } = rows[ride]; return own || { front: long + 0.2, rear: -0.6, wide: Math.min(wide * 2, 0.9) }; };
+  /** After a very hard blow it burns until the firefighters come. One from the wheel stays there for it. */
+  const burns = (one: Parked | null | undefined): void => {
+    if (!one) return;
+    const ahead = (motorOf(one.model)?.front ?? 0) * 0.62;
+    wrecks.set(one, uni.uT.value);
+    jet.flames = [...jet.flames, { of: one, x: one.x + Math.cos(one.face) * ahead, y: one.y + Math.sin(one.face) * ahead, z: one.z + (ahead ? 0.7 : 0.35), t: uni.uT.value, size: blast.rides.size * (ahead ? 1 : 0.7) }];
+  };
   /** It has had enough: he stands beside it, and it stays where it is. The horse before a carriage breaks free. */
-  const breaks = (ride: Vehicle): void => {
+  const breaks = (ride: Vehicle, into: number): void => {
     const own = taken.now, team = wagon?.team, says = own ? rides.takes[own.model].says : rows[ride].label.toLowerCase();
+    const hot = ignites(into) && engined(ride) && !past() && !hallowed(me, HUSH), { x, y, z, face } = last, had = new Set(wrecks.keys());
     if (own) leave(); else worn.now = 0;
+    if (hot) burns(own ? [...wrecks.keys()].find((w) => !had.has(w)) : ride in rides.takes ? parks({ model: ride, paint: rows[ride].paint ?? BLACK, harm: worn.harm, x, y, z, face }, "took") : null);
     if (team) frees(team, last.face);
     world.set({ ride: "walk" });
     note({ symbol: "", says: own ? `The ${says} is a wreck` : `The ${says} is broken. There is a new one on the wheel` }, SHOW * 2);
   };
-  const suffers = (much: number): void => { const { ride } = site.pose(); if (ride && much > 0) { worn.now = Math.min(WRECK, worn.now + much); if (worn.now >= WRECK) breaks(ride as Vehicle); } };
+  const suffers = (much: number, into = 0): void => { const { ride } = site.pose(); if (ride && much > 0) { worn.now = Math.min(WRECK, worn.now + much); if (worn.now >= WRECK) breaks(ride as Vehicle, into); } };
   onHappen(({ what, kind, much }) => {
     const { ride } = last, street = site.street();
     if (what === "took" && offered.carried) {
@@ -257,7 +268,7 @@ export const taking = (site: Site) => {
       if (still) { dents(still, me, much); jolted(still, uni.uT.value); }
     }
     sound.crash(Math.min(1, much / 16));
-    suffers(wears(build(ride as Vehicle), much));
+    suffers(wears(build(ride as Vehicle), much), much);
   });
   /** Off the front of it and a little to the side they stand on. */
   const pushed = (at: Spot & { face: number }, p: Spot, speed: number): [number, number] => { const c = Math.cos(at.face), s = Math.sin(at.face), l = Math.sign((p.y - at.y) * c - (p.x - at.x) * s) || 1, out = Math.min(speed, 9) * 0.22 * l, on = speed * 0.78; return [c * on - s * out, s * on + c * out]; };
@@ -343,7 +354,7 @@ export const taking = (site: Site) => {
   };
   /** Smoke over what has suffered much, and over the wrecks. */
   const smokes = (): void => {
-    const all: (Omit<Parked, "yard" | "kind" | "draw"> & { much: number })[] = [...wrecks].map(([one]) => ({ ...one, much: help.burns(one) })).filter(({ much }) => much > 0), own = taken.now;
+    const all: (Omit<Parked, "yard" | "kind" | "draw"> & { much: number })[] = [...wrecks].filter(([one]) => !jet.flames.some((f) => f.of === one)).map(([one]) => ({ ...one, much: help.burns(one) })).filter(({ much }) => much > 0), own = taken.now;
     if (own && rows[own.ride].engine && worn.now > ram.smokes) all.push({ ...last, model: own.model, paint: "", much: (worn.now - ram.smokes) / (WRECK - ram.smokes) });
     if (!smoke) { if (!all.length || !site.view) return; smoke = plume(site.view.scene, 6); }
     smoke.begin();
@@ -406,6 +417,7 @@ export const taking = (site: Site) => {
       if (pose.ride && roams() && crowd) { gun?.teach(); rams(crowd, pose.ride as Vehicle, pose.speed, dt); }
       for (const [one] of wrecks) if (!site.street()?.parked.includes(one)) wrecks.delete(one);
       help.step(roams() && !learning.on);
+      if (jet.flames.length) jet.flames = jet.flames.filter((f) => wrecks.has(f.of as Parked) && help.burns(f.of) > PUT_OUT);
       for (const p of jet.left) if (p.wreck) p.burns = help.burns(p);
       smokes();
       if (out && here && roams() && !learning.on) runsOver(pose);

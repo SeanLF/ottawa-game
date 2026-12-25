@@ -3,7 +3,7 @@ import { uni } from "../core";
 import { recorded } from "../sound/recorded.ts";
 import { sounds } from "../games/sounds.ts";
 import { clouds } from "../plume";
-import { type Blast, piece, row, type Soot } from "./blast.ts";
+import { type Blast, type Flames, piece, row, type Soot } from "./blast.ts";
 
 const MOST = 4, STAINS = 8, EACH = 110, SIDES = 3, SOOT = new THREE.Color(0x17181a), UP = new THREE.Vector3(0, 1, 0), EAST = new THREE.Vector3(1, 0, 0);
 /** Torn skin, a piece of a wing and a piece of an engine, about two metres each. */
@@ -33,7 +33,15 @@ float h1(float n) { return fract(sin(n * 91.345) * 47453.5453); }
 void main() {
   float k = float(gl_InstanceID % ${EACH}), a = h1(k + 0.5), b = h1(k + 17.2), c = h1(k + 43.7), d = h1(k + 71.0), since = uT - root.w, big = abs(way.w), wet = step(way.w, 0.0), size = 0.0, turn = a * 6.28318, thin = 0.0;
   vec3 at = root.xyz, side = vec3(b - 0.5, 0.0, d - 0.5) * 2.0; heat = 0.0; glow = 0.0; tint = vec4(0.016, 0.015, 0.015, 1.0);
-  if (k < 2.0) { float t = since / 0.22; size = big * (16.0 + 34.0 * t); thin = step(0.0, since) * max(0.0, 1.0 - t) * (1.0 - 0.6 * wet); glow = 1.0; tint = vec4(1.0, 0.86, 0.62, 1.0); }
+  if (way.y > 0.5) {
+    float hot = step(k, 59.5), lasts = mix(4.4 + 2.0 * d, 0.55 + 0.6 * d, hot), n = floor(since / lasts - a), born = (n + a) * lasts, t = (since - born) / lasts, s = t * lasts, less = 1.0 - 0.6 * smoothstep(0.5, 1.0, born / ${row.smokes.toFixed(1)});
+    if (n >= 0.0 && born < ${row.smokes.toFixed(1)}) {
+      if (hot > 0.5) { at += (side * 0.62 * (1.0 - 0.6 * t) + vec3(0.3 * t * t, (1.3 + 1.1 * c) * t, -0.15 * t * t)) * big * less; size = big * (1.05 - 0.6 * t) * (0.65 + 0.6 * b) * less; heat = 1.0 - 0.8 * t; thin = smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.55, 1.0, t)) * 0.9; }
+      else { at += side * 0.45 * big * (1.0 + 2.0 * t) + vec3(1.1 * s * (0.5 + 0.5 * t), (1.5 + 0.6 * c) * s + 1.1 * big * less, -0.6 * s); size = big * (0.8 + 3.4 * t) * (0.7 + 0.5 * b) * less; thin = smoothstep(0.0, 0.1, t) * (1.0 - t * t) * 0.8 * less; }
+      turn += (d - 0.5) * 2.0 * t;
+    }
+  }
+  else if (k < 2.0) { float t = since / 0.22; size = big * (16.0 + 34.0 * t); thin = step(0.0, since) * max(0.0, 1.0 - t) * (1.0 - 0.6 * wet); glow = 1.0; tint = vec4(1.0, 0.86, 0.62, 1.0); }
   else if (k < 44.0) {
     float lasts = ${row.fire.toFixed(1)} * (0.45 + 0.55 * c), t = (since - 0.05 * b) / lasts; if (t > 0.0 && t < 1.0) {
       float o = 1.0 - exp(-4.5 * t);
@@ -65,24 +73,27 @@ void main() {
   const place = new THREE.Matrix4(), at = new THREE.Vector3(), spin = new THREE.Quaternion(), axis = new THREE.Vector3(), size = new THREE.Vector3(), tone = new THREE.Color(), floors = new WeakMap<Blast, number[]>();
   const lands = (b: Blast): number[] => { let f = floors.get(b); if (!f) { f = Array.from({ length: row.pieces }, (_, k) => { const p = piece(k, b, 60); return Math.min(b.floor, ground(p.x, p.y) ?? b.floor); }); floors.set(b, f); } return f; };
   /** `warm`: he sits in a plane, so all of it is drawn once out of sight and the first bang does not stop the picture. */
-  return (blasts: readonly Blast[], soots: readonly Soot[], t: number, warm: boolean): void => {
+  return (blasts: readonly Blast[], soots: readonly Soot[], t: number, warm: boolean, flames: readonly Flames[] = []): void => {
     soots.slice(-STAINS).forEach(({ x, y, z, out, wide, high, t: born }, k) => { stains.setMatrixAt(k, place.compose(at.set(x + (out?.[0] ?? 0) * 0.05, z + (out ? 0 : 0.05), -y - (out?.[1] ?? 0) * 0.05), out ? spin.setFromAxisAngle(UP, Math.atan2(out[0], -out[1])) : spin.setFromAxisAngle(EAST, -Math.PI / 2), size.set(wide, high, 1))); births.setX(k, born); });
     if (!soots.length && warm) stains.setMatrixAt(0, place.makeScale(0.001, 0.001, 0.001).setPosition(0, -900, 0));
     stains.count = Math.min(STAINS, soots.length) || Number(warm);
     stains.visible = stains.count > 0;
     if (stains.visible) stains.instanceMatrix.needsUpdate = births.needsUpdate = true;
-    const seen = blasts.slice(-MOST);
+    const seen = blasts.slice(-MOST), low = flames.slice(0, MOST - seen.length);
     seen.forEach((b, k) => { root.setXYZW(k, b.x, b.z, -b.y, b.t); const on = b.into === "wall" ? -0.05 : 0.12; way.setXYZW(k, Math.cos(b.face) * b.v * on, 0, -Math.sin(b.face) * b.v * on, b.into === "water" ? -b.size : b.size); });
-    if (!seen.length && warm) root.setXYZW(0, 0, -900, 0, t + 9);
-    puff.instanceCount = Math.max(seen.length, warm ? 1 : 0) * EACH;
+    /** The second number of `way` says that it only burns. */
+    low.forEach((f, k) => { root.setXYZW(seen.length + k, f.x, f.z, -f.y, f.t); way.setXYZW(seen.length + k, 0, 1, 0, f.size); });
+    const shown = seen.length + low.length;
+    if (!shown && warm) root.setXYZW(0, 0, -900, 0, t + 9);
+    puff.instanceCount = Math.max(shown, warm ? 1 : 0) * EACH;
     cloud.visible = puff.instanceCount > 0;
     if (cloud.visible) root.needsUpdate = way.needsUpdate = true;
     for (const mesh of bits) mesh.count = 0;
     for (const b of seen) {
       const since = t - b.t, f = lands(b), sinks = Math.max(0, since - row.lies + row.fades) / row.fades;
       for (let k = 0; k < row.pieces; k += 1) {
-        const mesh = bits[k % SIDES], p = piece(k, b, since, f[k]), n = mesh.count, much = b.size * (0.45 + 0.55 * ((k * 0.618) % 1)), low = b.into === "water" && p.z <= f[k] + 0.05;
-        if (low) continue;
+        const mesh = bits[k % SIDES], p = piece(k, b, since, f[k]), n = mesh.count, much = b.size * (0.45 + 0.55 * ((k * 0.618) % 1)), under = b.into === "water" && p.z <= f[k] + 0.05;
+        if (under) continue;
         axis.set(Math.sin(k * 2.4), 0.35, Math.cos(k * 3.1)).normalize();
         place.compose(at.set(p.x, p.z + 0.18 - sinks * 1.6, -p.y), spin.setFromAxisAngle(axis, p.turn), size.setScalar(much));
         mesh.setMatrixAt(n, place);

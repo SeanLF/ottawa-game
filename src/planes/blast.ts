@@ -3,12 +3,18 @@ import raw from "./blast.json" with { type: "json" };
 
 const much = z.number().positive();
 /** From which speed a wreck blows up, in m/s, and how long each thing after it lasts, in seconds. */
-export const row = z.strictObject({ from: much, watches: much, fire: much, smokes: much, fades: much, lies: much, rests: much, pieces: much.int(), soot: z.strictObject({ wide: much, high: much, fades: much, reach: much }), quake: z.strictObject({ lasts: much, near: much, much, tilts: much }), sound: much }).parse(raw);
+export const row = z.strictObject({ from: much, watches: much, fire: much, smokes: much, fades: much, lies: much, rests: much, pieces: much.int(), soot: z.strictObject({ wide: much, high: much, fades: much, reach: much }), quake: z.strictObject({ lasts: much, near: much, much, tilts: much }), rides: z.strictObject({ kilo: much, size: much }), sound: much }).parse(raw);
 export type Into = "wall" | "ground" | "water";
 /** Where a plane blew up: east, north, height over the sea, the ground under it, when, how it flew, and how large it was: a fighter is 1. */
 export interface Blast { x: number; y: number; z: number; floor: number; t: number; face: number; v: number; into: Into; size: number; kind: number; coat: number; /** The stand that is empty because of it. */ stand?: number }
 /** A plane that is done for blows up when it was fast; a slow one only stands there broken. */
 export const bursts = (v: number, breaks: boolean): boolean => breaks && Math.abs(v) >= row.from;
+/** A car or a motorcycle has no tanks full of kerosene: it only burns, and only when one blow took this many joules from each kilogram of it, which is 125 km/h into a wall. */
+export const ignites = (into: number): boolean => (into * into) / 2 >= row.rides.kilo;
+/** What burns without a bang: which ride, where, since when, and how large against a car. */
+export interface Flames { of: object; x: number; y: number; z: number; t: number; size: number }
+/** Its flames and its smoke are gone. */
+export const burnt = (since: number): boolean => since < 0 || since > row.smokes + 8;
 export const sizeOf = (long: number): number => 0.5 + long / 17;
 const G = 9.81, BOUNCE = 0.28, TAU = Math.PI * 2;
 const dice = (k: number, n: number): number => { const s = Math.sin(k * 91.345 + n * 47.853) * 47453.5453; return s - Math.floor(s); };
