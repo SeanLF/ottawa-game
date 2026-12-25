@@ -1,7 +1,7 @@
 import collections,functools,json,math,sys,time,zlib,numpy as np,shapely
 from land import HERE,ROOT,local,rings,world
 import bridges,drawn,walks
-FREE=1.8; NEAR_WATER=26; STEEP=.16; DRY=.6
+MORE={"highway":("stop","give_way","speed_display"),"amenity":("grit_bin",),"power":("pole",),"man_made":("mast",),"barrier":("lift_gate","gate","block")}; FREE=1.8; NEAR_WATER=26; STEEP=.16; DRY=.6
 def seed(*what): return zlib.crc32(repr(what).encode())%9973
 def fits(tags,find): return all((k[1:] not in tags or tags[k[1:]] not in v) if k[0]=="!" else (tags.get(k,"") in v if isinstance(v,list) else k in tags if v=="*" else tags.get(k)==v) for k,v in find.items())
 RACKS=(("Ring and Post","bollard"),("Hanger","rack"),("Bike Corral","rack"),("Single","stands"),("U-Rack","stands"),("Artistic","stands"))
@@ -31,6 +31,7 @@ def known():
         elif e.get("geometry"): at=[(p["lon"],p["lat"]) for p in e["geometry"] if p]
         else: continue
         q=np.array(local(at)); shape=shapely.Point(q[0]) if len(q)==1 else shapely.Polygon(q) if len(q)>3 and (q[0]==q[-1]).all() else shapely.LineString(q); out.append((e["type"][0]+str(e["id"]),t,shape))
+    have={i for i,_,_ in out}; out+=[(i,t,shapely.Point(p[0]) if len(p)==1 else shapely.LineString(p)) for i,t,p in json.loads((HERE/"cache/osm_all.json").read_text()) if i not in have and any(t.get(k) in v for k,v in MORE.items())]
     return out+added(out)
 def walked():
     f=HERE/f"cache/walked_{drawn.VERSION}.json"
@@ -210,9 +211,12 @@ def loud(rows):
     far={k["name"]:k["hush"] for k in kinds() if "hush" in k}; k=[n for n,r in enumerate(rows) if r[0] in far]
     return {k[n] for n in solemn().query(shapely.points([rows[n][1:3] for n in k]),predicate="dwithin",distance=[far[rows[n][0]] for n in k])[0]}
 def hushed(rows): gone=loud(rows); return [r for n,r in enumerate(rows) if n not in gone]
+def lone(rows):
+    lamps=[r[1:3] for r in rows if r[0].startswith("lamp")]; T=shapely.STRtree(shapely.points(lamps)) if lamps else None; near=lambda r: T is not None and len(T.query(shapely.Point(r[1:3]),predicate="dwithin",distance=4.))>0
+    return [r for r in rows if r[0]!="wood_pole" or not near(r)]
 def rows(box=None):
     import gaps
     t=time.time(); out=[]; K=kinds(); taken=start(); seen,lost,high=mapped(K,taken,out,box); n=collections.Counter(r[0] for r in out); first=len(out); keep("mapped",out,box); print(first,"mapped things in",round(time.time()-t),"s",flush=True); gaps.fill(K,taken,out,box); m=collections.Counter(r[0] for r in out[first:]); print(len(out),"things in",round(time.time()-t),"s")
     for k in K: q=k["name"]; print(f"{q:13} mapped {seen[q]:5} placed {n[q]:5} no room {lost[q]:4} on bridges {high[q]:3} by rule {m[q]:5}")
-    return hushed(out)
+    return lone(hushed(out))
 if __name__=="__main__": rows(shapely.box(*map(float,sys.argv[1:5])) if len(sys.argv)>4 else None)

@@ -1,15 +1,14 @@
 import sys,time,json,fcntl,os
-def slot(since=time.time()):
+def slot():
     while True:
         for n in ("browser-3.lock","browser-2.lock","browser.lock"):
             f=open("/Users/sean/Developer/ottawa-3000/.work/splat/bank/"+n,"w")
             try: fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB); return f
             except OSError: f.close()
-        if time.time()-since>5: f=open("/Users/sean/Developer/ottawa-3000/.work/splat/bank/"+("browser-3.lock","browser-2.lock")[os.getpid()%2],"w"); fcntl.flock(f,fcntl.LOCK_EX); return f
         time.sleep(.2)
 LOCK=slot(); sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import served; served.start()
 from playwright.sync_api import sync_playwright
-base,*jobs=sys.argv[1:]
+base,*jobs=sys.argv[1:]; jobs=[l.strip() for j in jobs for l in (open(j[1:]) if j[0]=="@" else [j]) if l.strip()]
 with sync_playwright() as p:
     b=p.chromium.launch(headless=True,executable_path='/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell',args=["--use-angle=metal","--enable-gpu","--ignore-gpu-blocklist"]); errs=set()
     for j in jobs:

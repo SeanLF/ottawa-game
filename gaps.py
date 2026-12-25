@@ -26,14 +26,21 @@ def corners(box):
         if len(names)<2 or any(math.hypot(q[0]-a[0],q[1]-a[1])<30 and set(names)&set(b) for a,b in out[-400:]): continue
         out.append((q,names))
     return out
-def wedge(q,names,rng):
-    ways=sorted({round(a%(2*math.pi),2) for v in names.values() for a in v}); gap=[(ways[(k+1)%len(ways)]-a)%(2*math.pi) or 2*math.pi for k,a in enumerate(ways)]; good=[k for k,g in enumerate(gap) if .7<g<2.6] or [int(np.argmax(gap))]; k=good[int(rng.integers(len(good)))]; a=ways[k]+gap[k]/2; d=np.array([math.cos(a),math.sin(a)]); o=np.arange(3,24,.5); f,ok=drawn.sample(np.array(q)+d*o[:,None],("road",)); hit=np.flatnonzero(ok&(f["road"]<-1.)); return (np.array(q)+d*o[hit[0]],a) if len(hit) else None
+def corner(x,y,reach=6.,deep=3.):
+    g=np.arange(-reach,reach+.5,.5); p=np.stack(np.meshgrid(g,g),-1).reshape(-1,2); p=p[np.hypot(*p.T)<=reach]; f,ok=drawn.sample(p+[x,y],("road",)); return bool((ok&(f["road"]<=-deep)).any())
+def wedges(q,names,rng):
+    ways=sorted({round(a%(2*math.pi),2) for v in names.values() for a in v}); gap=[(ways[(k+1)%len(ways)]-a)%(2*math.pi) or 2*math.pi for k,a in enumerate(ways)]; good=[k for k,g in enumerate(gap) if .7<g<2.6] or [int(np.argmax(gap))]; first=int(rng.integers(len(good)))
+    for k in good[first:]+good[:first]:
+        a=ways[k]+gap[k]/2; d=np.array([math.cos(a),math.sin(a)]); o=np.arange(3,34,.5); f,ok=drawn.sample(np.array(q)+d*o[:,None],("road",))
+        for h in np.flatnonzero(ok&(f["road"]<-1.)):
+            if corner(*(p:=np.array(q)+d*o[h])): yield p,a; break
+def wedge(q,names,rng): return next(wedges(q,names,rng),None)
 def signs(kinds,taken,rows,box,rng):
     for q,names in corners(box):
-        w=wedge(q,names,rng)
-        if w is None: continue
-        at=place.settle(*w[0],kinds["street_post"],taken)
-        if at is None: continue
+        for w in wedges(q,names,rng):
+            at=place.settle(*w[0],kinds["street_post"],taken) if corner(*w[0]) else None
+            if at is not None and corner(*at): break
+        else: continue
         sd=place.seed(q); place.put(kinds["street_post"],*at,w[1],sd,taken,rows)
         for (name,ways),blade in zip(sorted(names.items()),("blade_high","blade_low")): a=min(ways,key=lambda v:abs(math.remainder(v-w[1]-math.pi,2*math.pi))); place.put(kinds[blade],*at,a-math.pi/2,sd,taken,rows,words=[name])
 def patios(kinds,taken,rows,box,rng):
@@ -97,7 +104,7 @@ def lit(kinds,taken,rows,E,box):
     return count
 def fill(K,taken,rows,box=None):
     kinds={k["name"]:k for k in K}; rng=np.random.default_rng(3000); S,T=fronts(); near=lambda q: len(T.query(shapely.Point(q),predicate="dwithin",distance=11))>0
-    today=edges(None,"road",EASY,.9,box); print("our own lamps",dict(lit(kinds,taken,rows,today,box)),flush=True); signs(kinds,taken,rows,box,rng); print("street names",len(rows),flush=True); patios(kinds,taken,rows,box,rng); print("patios",len(rows),flush=True)
+    import roadside; roadside.put(kinds,taken,rows,box); today=edges(None,"road",EASY,.9,box); print("our own lamps",dict(lit(kinds,taken,rows,today,box)),flush=True); signs(kinds,taken,rows,box,rng); print("street names",len(rows),flush=True); patios(kinds,taken,rows,box,rng); print("patios",len(rows),flush=True)
     C=corners(box); 
     for name in("bin","news","pointer"):
         c=kinds[name]; f=c["fill"]
