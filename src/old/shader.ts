@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import look from "./look.json";
+import { roads as carted } from "./street";
 
 /** x: how much of the old city stands, 0 to 1. */
 export const uOld = { value: { x: 0, y: 0, z: 0, w: 0 } };
@@ -11,7 +12,7 @@ export const install = (): void => {
 };
 const metres = (v: number): string => v.toFixed(2);
 /** Streets that carry no cars today but had a road then: how far a place lies from their kerb goes into `laneO`. */
-const roads = look.roads.map(({ half, line }) => line.slice(1).map(([bx, by], k) => `strollO(vAt, vec2(${metres(line[k][0])}, ${metres(line[k][1])}), vec2(${metres(bx)}, ${metres(by)}), ${metres(half)}, laneO, outO);`).join(" ")).join(" ");
+const roads = carted.map(({ half, line, x, y }) => `if (abs(vAt.x - ${metres(x.mid)}) < ${metres(x.wide + 6)} && abs(vAt.y - ${metres(y.mid)}) < ${metres(y.wide + 6)}) { ` + line.slice(1).map(([bx, by], k) => `strollO(vAt, vec2(${metres(line[k][0])}, ${metres(line[k][1])}), vec2(${metres(bx)}, ${metres(by)}), ${metres(half)}, laneO, outO);`).join(" ") + " }").join(" ");
 /** Earth and planks. `lane` is the metres from the kerb into the road, below 0 beside it; `out1` points from the road to the houses; `px` is one pixel in metres. `oldRise` keeps the height in metres for the relief. */
 export const EARTH = `
 float oldRise = 0.0;

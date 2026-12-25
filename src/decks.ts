@@ -7,6 +7,8 @@ import { type Apron, ramps } from "./apron";
 import { BELLY, block, face, heap, raise, sheet } from "./masonry";
 import { WET, WETTED } from "./neon/shader";
 import { EARTH, RELIEF } from "./old/shader";
+import { appear, type Held } from "./batch";
+import bridges from "./old/bridges.json" with { type: "json" };
 import { past } from "./past";
 import { slush } from "./slush";
 
@@ -22,11 +24,17 @@ if (uSeason.x > 0.1) { Ice ice = iceOn(vAt, tar, vRim - 2.5); float icy = (1.0 -
   roughnessmap_fragment: "roughnessFactor = glaze;",
   normal_fragment_maps: RELIEF,
 }, { ...WETTED }), line = patch(new THREE.MeshStandardMaterial({ roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), "line", "varying float vDream;", "vDream = dreamAt(vec2(position.x, -position.z));", "varying float vDream;", { color_fragment: "if (vDream > 0.4 || uOld.x > 0.5) discard; diffuseColor.rgb = vec3(0.76);" });
-const all: { box: [number, number, number, number]; rings: Deck["rings"]; grid: Deck["grid"]; when?: () => boolean }[] = [];
-export const lay = (d: Deck) => {
+const all: { box: [number, number, number, number]; rings: Deck["rings"]; grid: Deck["grid"]; when?: () => boolean; later?: boolean }[] = [], named = new Set(bridges.later), lost: { held: readonly Held[]; group: THREE.Object3D }[] = [];
+/** Was this bridge not there in the 1890s? */
+export const younger = (d: Pick<Deck, "dry" | "name">): boolean => d.dry === 1 || named.has(d.name);
+/** Remembers what is drawn of a bridge that was not there then. */
+export const goes = (held: readonly Held[], group: THREE.Object3D): void => { lost.push({ held, group }); };
+/** Every frame: the later bridges are there in every version but the 1890s. */
+export const bridging = (): void => { const on = !past(); for (const { held, group } of lost) { group.visible = on; for (const h of held) appear(h, on); } };
+export const lay = (d: Deck, gone = false) => {
   if (d.closed) return;
   const xs = d.rings[0].map((p) => p[0]), ys = d.rings[0].map((p) => p[1]);
-  all.push({ box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], rings: d.rings, grid: d.grid, when: d.when });
+  all.push({ box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], rings: d.rings, grid: d.grid, when: d.when, later: gone });
 };
 export const holds = (rings: Deck["rings"], x: number, y: number) => {
   let inside = false;
@@ -37,17 +45,19 @@ const level = ({ x: x0, y: y0, n, z }: Deck["grid"], x: number, y: number) => {
   const u = Math.max(0, (x - x0 - 0.5) / 2), v = Math.max(0, (y - y0 - 0.5) / 2), a = Math.min(n - 2, Math.floor(u)), b = Math.min(z.length / n - 2, Math.floor(v)), p = Math.min(1, u - a), q = Math.min(1, v - b), o = b * n + a;
   return (z[o] * (1 - p) + z[o + 1] * p) * (1 - q) + (z[o + n] * (1 - p) + z[o + n + 1] * p) * q;
 };
-const highest = (some: typeof all, x: number, y: number): number | null => {
+const highest = (some: typeof all, x: number, y: number, old = false): number | null => {
   let best: number | null = null;
   for (const d of some) {
-    if (d.when && !d.when()) continue;
+    if ((d.when && !d.when()) || (old && d.later)) continue;
     if (x < d.box[0] || y < d.box[1] || x > d.box[2] || y > d.box[3] || !holds(d.rings, x, y)) continue;
     const h = level(d.grid, x, y);
     best = best === null ? h : Math.max(best, h);
   }
   return best;
 };
-export const deckAt = (x: number, y: number): number | null => highest(all, x, y);
+export const deckAt = (x: number, y: number): number | null => highest(all, x, y, past());
+/** Does the way over this place lead over a bridge that was not there in the 1890s? */
+export const unbuilt = (x: number, y: number): boolean => all.some((d) => d.later && x >= d.box[0] && y >= d.box[1] && x <= d.box[2] && y <= d.box[3] && holds(d.rings, x, y));
 const standing = (x0: number, y0: number, size: number) => all.filter(({ box: [ax, ay, bx, by], when }) => !when && ax < x0 + size && bx > x0 && ay < y0 + size && by > y0);
 /** Whether a bridge stands over a place of this block. Nothing grows up through its road. */
 export const spanned = (x0: number, y0: number, size: number): ((x: number, y: number) => boolean) => {

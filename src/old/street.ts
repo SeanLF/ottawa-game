@@ -1,4 +1,5 @@
 import look from "./look.json" with { type: "json" };
+import streets from "./streets.json" with { type: "json" };
 import tram from "./tram.json" with { type: "json" };
 
 export type Spot = [x: number, y: number];
@@ -26,9 +27,12 @@ export const paced = (line: readonly Spot[], step: number, from = 0): { x: numbe
 };
 /** The lines and what pulls their cars. Only the electric ones have wires. */
 export const lines: readonly { name: string; by: "electric" | "horse"; line: Spot[] }[] = tram.lines.map(({ name, by, line }) => ({ name, by: by === "horse" ? by : "electric", line: bent(line as Spot[]) }));
-const roads = look.roads as { name: string; half: number; line: Spot[] }[];
+const REACH = 12;
+export const roads = (streets.roads as { name: string; gone?: boolean; half: number; line: Spot[] }[]).map((r) => { const [x, y] = [0, 1].map((q) => { const all = r.line.map((p) => p[q]), low = Math.min(...all), high = Math.max(...all); return { mid: (low + high) / 2, wide: (high - low) / 2 + r.half }; }); return { ...r, x, y }; });
 /** Metres from the edge of a street that carries no cars today but did carry carts, below 0 on it. */
-const strolled = (x: number, y: number): number => Math.min(Infinity, ...roads.flatMap(({ half, line }) => line.slice(1).map((b, k) => { const a = line[k], ex = b[0] - a[0], ey = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey))); return Math.hypot(a[0] + ex * t - x, a[1] + ey * t - y) - half; })));
+const strolled = (x: number, y: number): number => Math.min(Infinity, ...roads.filter((r) => Math.abs(x - r.x.mid) < r.x.wide + REACH && Math.abs(y - r.y.mid) < r.y.wide + REACH).flatMap(({ half, line }) => line.slice(1).map((b, k) => { const a = line[k], ex = b[0] - a[0], ey = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey))); return Math.hypot(a[0] + ex * t - x, a[1] + ey * t - y) - half; })));
+/** The kerbs of the roads of today together with those of the streets that are gone. */
+export const andGone = (near: Kerbs): Kerbs => (x, y) => { const now = near(x, y), then = strolled(x, y); return then < (now?.off ?? REACH) ? { off: then } : now; };
 const LEAST = 3.5, MOST = 17, ASIDE = 0.55;
 /** Metres from the middle of the tracks to the first place beside the road, or null in a crossing. */
 const besides = (x: number, y: number, nx: number, ny: number, near: Kerbs): number | null => {
