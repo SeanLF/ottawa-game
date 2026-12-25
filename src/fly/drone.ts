@@ -25,7 +25,7 @@ const rotor = (floor: THREE.IUniform<number>) => {
 };
 /** A round wooden deck that four rotors in canvas rings carry. He stands on it as on the board. */
 export const drone = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
-  const floor = { value: 0 }, { id, bones, frames, board: { first, leans, rushes } } = await about(), me = await figure(id, bones, frames, floor), all = new THREE.Group(), rotors = CORNERS.map(() => rotor(floor));
+  const floor = { value: 0 }, { id, bones, frames, board: { first, leans, rushes } } = await about(), me = await figure(id, bones, frames, floor, id, false, true), all = new THREE.Group(), rotors = CORNERS.map(() => rotor(floor));
   all.add(me.whole, solid(mergeGeometries([...planks(), ...ducts()]), floor, { roughness: 0.75 }), solid(mergeGeometries(metal()), floor, { roughness: 0.35, metalness: 0.6 }));
   rotors.forEach(({ whole }, k) => { whole.position.set(Math.cos(CORNERS[k]) * OUT, 0, Math.sin(CORNERS[k]) * OUT); all.add(whole); });
   all.name = "drone";

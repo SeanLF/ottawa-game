@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { flat } from "../wheels";
-import { type Figure, MINE } from "./figure";
+import { who } from "../you/who";
+import type { Figure } from "./figure";
 
 type Style = "town" | "bowl" | "vent";
 type Three = [number, number, number];
@@ -12,8 +13,8 @@ export const shellOf = async (style: Style): Promise<THREE.BufferGeometry> => { 
 export const skulls = async (): Promise<Record<string, { skull: { at: Three; size: Three } }>> => { const r = await fetch("/models/folk/seats.json"); if (!r.ok) throw new Error(`seats.json ${r.status}`); return ((await r.json()) as { people: Record<string, { skull: { at: Three; size: Three } }> }).people; };
 /** The helmets of the cyclists, on the player's own head: one shell for each colour. Call `sit` after `play`, with the number of the colour. */
 export const helmet = async (me: Figure, head: number, style: Style, shells: readonly number[], coats: readonly THREE.Material[]) => {
-  const [bare, people] = await Promise.all([shellOf(style), skulls()]), { size } = people[MINE.person].skull;
-  const on = new THREE.Matrix4().compose(me.skull, new THREE.Quaternion(), new THREE.Vector3(...size)), place = new THREE.Matrix4(), tone = new THREE.Color();
+  const [bare, people] = await Promise.all([shellOf(style), skulls()]);
+  const on = new THREE.Matrix4(), straight = new THREE.Quaternion(), big = new THREE.Vector3(), place = new THREE.Matrix4(), tone = new THREE.Color();
   const all = shells.map((shell) => {
     const g = bare.clone(), old = g.getAttribute("color"), color = new Float32Array(old.count * 3);
     tone.setHex(shell);
@@ -21,5 +22,5 @@ export const helmet = async (me: Figure, head: number, style: Style, shells: rea
     g.setAttribute("color", new THREE.BufferAttribute(color, 3));
     return coats.map((m) => { const mesh = new THREE.Mesh(g, m); mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.receiveShadow = true; me.whole.add(mesh); return mesh; });
   });
-  return { sit: (which: number): void => { me.joint(head, place).multiply(on); all.forEach((pair, k) => { for (const m of pair) { m.visible = k === which; m.matrix.copy(place); m.matrixWorldNeedsUpdate = true; } }); } };
+  return { sit: (which: number): void => { me.joint(head, place).multiply(on.compose(me.skull, straight, big.set(...people[who()].skull.size))); all.forEach((pair, k) => { for (const m of pair) { m.visible = k === which; m.matrix.copy(place); m.matrixWorldNeedsUpdate = true; } }); } };
 };

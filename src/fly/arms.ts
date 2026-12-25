@@ -11,7 +11,7 @@ const ONLY: Act = [0, 1, 0, 0], MIDDLE = 0.95, SWAY = 0.06, DRAGS = 0.17, PUSHES
 /** Nothing but himself. The stances are mixed by speed, climb, brake and stage; the legs and the loose arm hang behind on springs. */
 export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
   const about: Limbs & { hands: [number, number, number][]; stances: Record<Stance, Held> } = await fetch("/models/folk/me-stances-1.json").then((r) => { if (!r.ok) throw new Error(`me-stances-1.json ${r.status}`); return r.json(); });
-  const held = limbs(about), floor = { value: 0 }, me = await figure(MINE.body, about.bones.length, 1, floor, held.cells), all = new THREE.Group(), body = new THREE.Group(), share = shares({ ahead: 0, rise: 0, slows: 0, over: 9, falls: false, stage: null, clock: 0 });
+  const held = limbs(about), floor = { value: 0 }, me = await figure(MINE.body, about.bones.length, 1, floor, held.cells, false, true), all = new THREE.Group(), body = new THREE.Group(), share = shares({ ahead: 0, rise: 0, slows: 0, over: 9, falls: false, stage: null, clock: 0 });
   me.feel.uHands.value = about.hands.map((p) => new THREE.Vector3(...p));
   me.whole.rotation.y = Math.PI / 2;
   me.whole.position.y = -MIDDLE;
