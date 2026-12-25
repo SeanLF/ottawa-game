@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { company } from "../bodies";
 import { uni } from "../core";
 import type { Loose } from "../people/bolt.ts";
-import { type Wear, WORN } from "../people/clothes";
+import { rowOf, type Wear, WORN } from "../people/clothes";
 import { type Pace, pace, still } from "../rides/gaits.ts";
 import { type Drawn, hideAt, hitch, rules } from "./drawn.ts";
 
@@ -12,11 +12,11 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16), SHOWN = WORN
 export const teams = async (scene: THREE.Scene) => {
   const town = await company(scene), kind = await town.beast("cart-horse"), { all, list } = town, { acts } = all[kind];
   await town.learn("driver-1");
-  const long = { stand: acts.stand[3], walk: acts.walk[3], trot: acts.trot[3], gallop: acts.gallop[3] }, men = list.flatMap(({ id }, k) => (id.startsWith("Male") ? [k] : []));
+  const long = { stand: acts.stand[3], walk: acts.walk[3], trot: acts.trot[3], gallop: acts.gallop[3] }, /** Nobody in religious dress sits where he can take the reins. */ folks = list.flatMap(({ id }, k) => (rowOf(id).spared ? [] : [k])), men = folks.filter((k) => list[k].id.startsWith("Male"));
   const seat = new THREE.Matrix4(), stands = new THREE.Matrix4(), move = new THREE.Matrix4(), act = [0, 1, 0, 0, 0, 1, 0, 0], sitting = [0, 1, 0, 0];
   const harness = (drawn: Drawn, chance: () => number): Team => {
     const { coat, mane, points } = hideAt(chance()), full = drawn.at.length > 1 && chance() > (drawn.alone ?? 0);
-    return { kind, x: 0, y: 0, z: 0, face: 0, hide: [hex(coat), hex(mane), hex(rules.tack), SHOWN], points, gait: { ...still(), stride: chance() }, sits: drawn.at.slice(0, full ? undefined : 1).map((_, k) => ({ who: k ? Math.floor(chance() * list.length) : men[Math.floor(chance() * men.length)], own: Math.floor(chance() * 4096) })), turn: 0, fell: 0, gone: false, beat: 0 };
+    return { kind, x: 0, y: 0, z: 0, face: 0, hide: [hex(coat), hex(mane), hex(rules.tack), SHOWN], points, gait: { ...still(), stride: chance() }, sits: drawn.at.slice(0, full ? undefined : 1).map((_, k) => ({ who: k ? folks[Math.floor(chance() * folks.length)] : men[Math.floor(chance() * men.length)], own: Math.floor(chance() * 4096) })), turn: 0, fell: 0, gone: false, beat: 0 };
   };
   /** `place` is the carriage as it stands on the road, `x` and `y` lead from the front axle to where the horse wants to be, `z` is the road under it. */
   const show = (t: Team, { horse, pin, floor, seat: far, at, aside = 0 }: Drawn, place: THREE.Matrix4, v: number, face: number, x: number, y: number, z: number, dt: number): void => {
