@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { actOf, lean, type Motion, pedal, pickOther, start, steer, travel } from "./motion.ts";
+import { actOf, lean, type Motion, pedal, pickOther, standing, start, steer, travel } from "./motion.ts";
 
 const run = (m: Motion, seconds: number, step: (m: Motion) => Motion): Motion => { let now = m; for (let k = 0; k < seconds * 60; k += 1) now = step(now); return now; };
 const near = (a: number, b: number, slack: number) => assert.ok(Math.abs(a - b) < slack, `${a} is not near ${b}`);
@@ -38,4 +38,11 @@ test("nobody nearby is chosen again while somebody else is free", () => {
   const taken = new Set([0, 1, 3]);
   for (let k = 0; k < 10; k += 1) assert.ok(!taken.has(pickOther(5, taken, k / 10)));
   assert.equal(pickOther(2, new Set([0, 1]), 0.6), 1);
+});
+test("who stands on his ride waits when it waits, and two of them never move together", () => {
+  const acts: Record<string, [number, number, number, number]> = { stand: [0, 10, 5, 0], scoots: [10, 48, 20, 0], "scoots-stop": [58, 30, 10, 0] };
+  assert.deepEqual(standing(acts, "scoots", 3, 0), [10, 48, 20, 0]);
+  assert.deepEqual(standing(acts, "scoots", 0.1, 0), [58, 30, 10, 0]);
+  assert.notEqual(standing(acts, "scoots", 3, 1)[3], standing(acts, "scoots", 3, 2)[3]);
+  assert.deepEqual(standing(acts, "boards", 3, 0), [0, 10, 5, 0]);
 });

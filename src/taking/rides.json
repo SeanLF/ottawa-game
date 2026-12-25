@@ -6,7 +6,7 @@
     "monowheel": { "every": 130, "by": ["bench", "seat_back", "ring", "hoop"], "out": 0.7, "side": 1.1, "turn": 1.571, "long": 0.5 },
     "horse": { "every": 230, "by": ["picnic", "picnic_way", "flag", "table_long"], "out": 2.4, "side": 0.6, "turn": 1.571, "long": 2.4 },
     "skis": { "every": 110, "needs": "snow", "by": ["bench", "seat_back", "picnic", "picnic_way"], "out": 0.1, "side": 1.3, "turn": 0, "long": 1.8 },
-    "snowmobile": { "every": 190, "needs": "snow", "by": ["picnic", "picnic_way", "flag", "bench"], "out": 2.2, "side": 0.4, "turn": 1.571, "long": 3 },
+    "snowmobile": { "every": 190, "needs": "snow", "dream": "snowmobile-quiet", "by": ["picnic", "picnic_way", "flag", "bench"], "out": 2.2, "side": 0.4, "turn": 1.571, "long": 3 },
     "dogsled": { "every": 230, "needs": "snow", "by": ["picnic", "picnic_way", "flag", "bench"], "out": 2.6, "side": 0.8, "turn": 1.571, "long": 3 }
   },
   "aside": 1.05,

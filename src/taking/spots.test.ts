@@ -22,8 +22,8 @@ test("each kind keeps its distance from the next of its kind", () => {
   for (const [kind, { every }] of Object.entries(rides.spots)) assert.ok(all.filter((s) => s.kind === kind).length <= Math.ceil((rides.stands.room * 2.6) / every + 1) ** 2, kind);
 });
 test("a long one needs room at both ends", () => {
-  const one = { key: "", kind: "dogsled", x: 0, y: 0, face: 0, long: 3 };
+  const one = { key: "", kind: "dogsled", model: "dogsled", x: 0, y: 0, face: 0, long: 3 };
   assert.ok(roomy(one, () => true));
   assert.ok(!roomy(one, (x) => x < 1));
 });
-test("every ride that stands somewhere can be taken", () => { for (const kind of Object.keys(rides.spots)) assert.ok(kind in rides.takes, kind); });
+test("every ride that stands somewhere can be taken", () => { for (const [kind, { dream }] of Object.entries(rides.spots)) for (const model of [kind, dream ?? kind]) assert.ok(model in rides.takes, model); });

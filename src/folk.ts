@@ -263,6 +263,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     for (const b of herd) draw.put(b.kind, b.x, b.y, b.z, b.face, 1, [...all[b.kind].acts.stand.slice(0, 3), 0] as [number, number, number, number]);
     goods?.begin();
     pack?.begin();
+    if (pack) for (const d of kennel) { const breed = pack.breeds.findIndex((b) => b.id === "husky"), { id } = pack.breeds[breed]; pack.put(breed, root.compose(at.set(d.x, d.z, -d.y), turn.setFromAxisAngle(up, d.face + Math.PI / 2), size.setScalar(1)), { act: d.own % 3 === 1 ? "sniff" : "stand", pace: 0, phase: d.own * 0.37 % 1 }, tint[id][d.own % tint[id].length]); }
     const rush = world.rush?.() ?? null;
     rule?.begin(people, dt);
     for (const p of people) {
@@ -318,7 +319,9 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   /** Nobody is drawn until the next step; where they are is kept. */
   /** Animals nobody sits on: they stand where they were left. */
   const herd: { kind: number; x: number; y: number; z: number; face: number }[] = [];
+  /** The dogs before a sled that waits. */
+  const kennel: { x: number; y: number; z: number; face: number; own: number }[] = [];
   const rest = (): void => { draw.begin(); goods?.begin(); pack?.begin(); };
-  return { step, rest, people, parts, dogs: pets, child, spared, herd, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, hire: draw.hire, beast: draw.beast, rule: (to: Rule | null): void => { rule = to; }, minds: (to: Rule): void => { street = to; } };
+  return { step, rest, people, parts, dogs: pets, child, spared, herd, kennel, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, hire: draw.hire, beast: draw.beast, rule: (to: Rule | null): void => { rule = to; }, minds: (to: Rule): void => { street = to; } };
 };
 export type Folk = Awaited<ReturnType<typeof folk>>;

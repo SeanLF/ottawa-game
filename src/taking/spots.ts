@@ -3,17 +3,17 @@ import { part, type Stand, there } from "./stands.ts";
 import { rides, type Spot } from "./taking.ts";
 
 /** A ride somebody has left near a bench, a table or a stand. */
-export interface Left extends Spot { key: string; kind: string; face: number; long: number }
+export interface Left extends Spot { key: string; kind: string; model: string; face: number; long: number }
 const KINDS = Object.entries(rides.spots), KEEPS = 1.3, SALTS = [0.61803, 0.7549, 0.5698, 0.3247, 0.4142, 0.2361, 0.7321];
 /** Every kind has one place in each square of its own size, always the same one, so it is never far and never in a row. Squares he has been near are remembered in `known`. */
 export const spots = (look: (kinds: readonly string[], x: number, y: number, far: number) => readonly Stand[]) => {
   const known = new Map<string, Left | null>();
   const place = (kind: string, salt: number, i: number, j: number, dream: boolean): Left | null => {
-    const { every, by, out, side, turn, long } = rides.spots[kind], x = (i + 0.5) * every, y = (j + 0.5) * every;
+    const { every, by, out, side, turn, long, dream: quiet } = rides.spots[kind], x = (i + 0.5) * every, y = (j + 0.5) * every;
     const all = look(by, x, y, every * Math.SQRT1_2).filter((s) => there(s, dream) && Math.floor(s.x / every) === i && Math.floor(s.y / every) === j);
     if (!all.length) return null;
     const s = all.reduce((a, b) => (part(b.seed, salt) < part(a.seed, salt) ? b : a)), to = part(s.seed, 0.7549) < 0.5 ? 1 : -1, c = Math.cos(s.face), n = Math.sin(s.face);
-    return { key: `${kind} ${s.x} ${s.y}`, kind, long, x: s.x + c * out - n * side * to, y: s.y + n * out + c * side * to, face: s.face + turn };
+    return { key: `${kind} ${s.x} ${s.y}`, kind, model: (dream && quiet) || kind, long, x: s.x + c * out - n * side * to, y: s.y + n * out + c * side * to, face: s.face + turn };
   };
   return (me: Spot, snow: number, dream: boolean): Left[] => KINDS.flatMap(([kind, { every, needs }], k) => {
     if (needs && !offers(needs, snow)) return [];

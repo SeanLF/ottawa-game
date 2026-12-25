@@ -18,6 +18,11 @@ export const pedal = (m: Motion, v: number, pull: number, gear: number, stop: nu
   if (left > 1e-6) return { ...m, crank: left <= IDLE * dt ? stop : m.crank + IDLE * dt };
   return { ...m, down: v < MOVING ? Math.min(1, m.down + dt * STEP) : Math.max(0, m.down - dt * STEP) };
 };
+/** Somebody who stands on his ride: one movement while it rolls, one while it waits, each in his own time. */
+export const standing = (acts: Record<string, readonly [first: number, count: number, fps: number, speed: number]>, act: string, v: number, own: number): [first: number, count: number, rate: number, phase: number] => {
+  const [first, count, fps] = acts[v < MOVING ? `${act}-stop` : act] ?? acts.stand;
+  return [first, count, fps, (own * 0.618 % 1) * count];
+};
 export interface Rows { ride: [first: number, count: number]; stop: [first: number, count: number] }
 export const actOf = (m: Motion, { ride, stop }: Rows): [first: number, count: number, rate: number, phase: number] => (m.down > 0 ? [stop[0], stop[1], 0, m.down * (stop[1] - 1)] : [ride[0], ride[1], 0, m.crank / FULL * ride[1]]);
 export const pickOther = (count: number, taken: ReadonlySet<number>, toss: number): number => { const open = Array.from({ length: count }, (_, k) => k).filter((k) => !taken.has(k)); return open.length ? open[Math.floor(toss * open.length)] : Math.floor(toss * count); };
