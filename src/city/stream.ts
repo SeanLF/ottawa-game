@@ -123,6 +123,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     for (const [id, what] of fresh) late.push({ what, on: [...seen.get(id) ?? []].slice(0, 4).join(", "), at: Math.round(from), ms });
     console.warn("compiled in a visible frame", ms, "ms", late.slice(-fresh.size).map((l) => `${l.what} (${l.on})`).join("; "));
   };
+  const fallen = (b: Block, key: string): void => { if (b.gone) up.delete(key); };
   const step = (frame: number, coming: Iterable<string> = []): boolean => {
     const from = performance.now(), spent = () => performance.now() - from;
     if (opened !== null && !hurry) pace = paced(pace, frame);
@@ -132,7 +133,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
       else if (!complete(a) && stuck(quiet(a), opened, from)) { console.warn("shown before it was ready", a.stage, a.root.name || a.root.type, a.block ? `${a.block.i},${a.block.j}` : ""); show(a); }
       else a.far = distance(a);
     }
-    for (const [key, b] of up) if (b.gone) up.delete(key);
+    up.forEach(fallen);
     waiting.sort((a, b) => Number(b.first) - Number(a.first) || a.far - b.far);
     const missing = [...waiting.flatMap(({ block }) => (block ? [circle(block.i, block.j)] : [])), ...[...coming].filter((k) => !up.has(k)).map((k) => { const [i, j] = k.split(","); return circle(Number(i), Number(j)); })], most = edge(missing);
     if (pace.rest === 0) {
