@@ -1,5 +1,5 @@
 const SIZE = 256, TAU = Math.PI * 2;
-export const ACROSS = 4, DOWN = 3, IRONS = 4, GRATE = 4, MOTIFS = 6, FIRST = 5;
+export const ACROSS = 4, DOWN = 3, IRONS = 4, GRATE = 4, MOTIFS = 6, FIRST = 5, STUDS = 11;
 type Pen = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 const IRON = "#3b3a39", LINE = "#2e3436", CREAM = "#efe6d3";
 const disc = (p: Pen, r: number, fill: string) => { p.fillStyle = fill; p.beginPath(); p.arc(0, 0, r, 0, TAU); p.fill(); };
@@ -20,6 +20,10 @@ const irons: ((p: Pen) => void)[] = [
   (p) => cast(p, () => { disc(p, 106, LOW); times(p, 24, () => { p.fillStyle = HIGH; p.beginPath(); p.moveTo(-4, 46); p.lineTo(4, 46); p.lineTo(9, 102); p.lineTo(-9, 102); p.fill(); }); times(p, 12, () => { p.fillStyle = HIGH; p.fillRect(-4, 18, 8, 18); }); ring(p, 41, 5, HIGH); disc(p, 10, HIGH); }),
 ];
 const grate = (p: Pen) => { p.fillStyle = IRON; p.fillRect(-126, -94, 252, 188); p.strokeStyle = "#5a5856"; p.lineWidth = 6; p.strokeRect(-120, -88, 240, 176); p.fillStyle = "#070707"; for (let x = -4; x <= 4; x += 1) for (const y of [-74, 8]) p.fillRect(x * 25 - 7, y, 14, 66); };
+const studs = (p: Pen) => {
+  p.fillStyle = "#8a4a31"; p.fillRect(-128, -128, 256, 256); p.strokeStyle = "#5d3021"; p.lineWidth = 3; p.strokeRect(-126.5, -126.5, 253, 253);
+  for (let x = 0; x < 9; x += 1) for (let y = 0; y < 9; y += 1) { const a = (x - 4) * 27.5, b = (y - 4) * 27.5; p.fillStyle = "#4d2719"; p.beginPath(); p.arc(a + 2, b + 2.5, 9, 0, TAU); p.fill(); p.fillStyle = "#a9654a"; p.beginPath(); p.arc(a, b, 8, 0, TAU); p.fill(); }
+};
 const painted = (p: Pen, back: string, edge: string, inside: () => void) => {
   disc(p, 126, IRON); ring(p, 120, 5, "#77736d"); disc(p, 114, edge); times(p, 36, () => { p.fillStyle = CREAM; p.beginPath(); p.arc(0, 106, 3.2, 0, TAU); p.fill(); }); disc(p, 98, back); ring(p, 98, 4, LINE);
   p.save(); p.beginPath(); p.arc(0, 0, 96, 0, TAU); p.clip(); inside(); p.restore();
@@ -64,6 +68,6 @@ const motifs: ((p: Pen) => void)[] = [
 export const art = <C extends HTMLCanvasElement | OffscreenCanvas>(board: C): C => {
   board.width = SIZE * ACROSS; board.height = SIZE * DOWN;
   const p = board.getContext("2d") as Pen;
-  [...irons, grate, ...motifs].forEach((draw, k) => { p.save(); p.translate(((k % ACROSS) + 0.5) * SIZE, (Math.floor(k / ACROSS) + 0.5) * SIZE); draw(p); p.restore(); });
+  [...irons, grate, ...motifs, studs].forEach((draw, k) => { p.save(); p.translate(((k % ACROSS) + 0.5) * SIZE, (Math.floor(k / ACROSS) + 0.5) * SIZE); draw(p); p.restore(); });
   return board;
 };

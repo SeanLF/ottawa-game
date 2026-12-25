@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { SEAM } from "./ink.ts";
 import type { Group } from "./stage";
 
 export interface Part { shape: string; x: number; y: number; up: number; turn: number; long: number; size: number; tone: [number, number, number, number]; reach: number; near: number; city: Group["city"]; months: number; foot?: [number, number]; high?: number; tall?: number; ends?: [ax: number, ay: number, bx: number, by: number]; words?: string[] }
@@ -14,5 +15,5 @@ export const grouped = (parts: Part[], ground: (x: number, y: number) => number)
     if (p.ends) places[k * 16 + 1] = (high - low) / PANEL;
     tones.set(p.tone, k * 4);
   });
-  return [{ shape, reach, near, places, tones, count: list.length, city, months, ...(list.some((p) => p.words?.length) && { words: list.map((p) => p.words?.[0] ?? "") }) }];
+  return [{ shape, reach, near, places, tones, count: list.length, city, months, ...(list.some((p) => p.words?.length) && { words: list.map((p) => p.words?.join(SEAM) ?? "") }) }];
 });

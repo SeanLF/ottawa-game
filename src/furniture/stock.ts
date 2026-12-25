@@ -6,14 +6,15 @@ import type { Fences } from "./fences";
 
 export type Level = "near" | "far" | "speck";
 export type Shape = Record<"near" | "far", THREE.BufferGeometry> & { speck?: THREE.BufferGeometry };
-export interface Signals { poles: [x: number, y: number, size: number, high?: number][]; beams: [pole: number, turn: number, long: number][]; heads: [pole: number, out: number, turn: number, up: number, face: number, crossing: number, way: 0 | 1, walk: 0 | 1][] }
+export interface Signals { poles: [x: number, y: number, size: number, high?: number][]; beams: [pole: number, turn: number, long: number][]; heads: [pole: number, out: number, turn: number, up: number, face: number, crossing: number, way: 0 | 1, walk: 0 | 1][]; names?: [pole: number, out: number, turn: number, up: number, face: number, wide: number, name: string][]; dark?: number[] }
 export type Piece = [shape: string, out?: number, side?: number, up?: number, turn?: number, paint?: number];
 export interface Kind { name: string; city: 0 | 1 | 2; see: number; near: number; looks: { share?: number; parts: Piece[] }[]; tints?: (string | string[])[]; wear?: [number, number]; size?: [number, number]; solid: [out: number, side: number, r: number][]; months?: [from: number, to: number]; rest?: number; glow?: [out: number, reach: number, power: number, colour: string] }
 export type Row = [kind: number, x: number, y: number, face: number, seed: number, high?: number | null, size?: number, ...words: string[]];
 export interface Stock { pack: string; signals: Signals; kinds?: Kind[]; rows?: Record<string, Row[]>; covers?: Record<string, Cover[]> }
-const HOME = "/models/kit/", NOW = "furniture-5.json", BEFORE = "furniture-4.json";
-const listed = async (): Promise<Stock> => { for (const name of [NOW, BEFORE]) { const r = await fetch(HOME + name); if (r.ok) return r.json() as Promise<Stock>; } throw new Error("the list of furniture is missing"); };
-export const lines = async (): Promise<Fences | null> => { const r = await fetch(`${HOME}fences-1.json`); return r.ok ? r.json() as Promise<Fences> : null; };
+const HOME = "/models/kit/", NOW = "furniture-6.json", BEFORE = "furniture-5.json", LINES = ["fences-2.json", "fences-1.json"];
+const first = async <T>(files: readonly string[]): Promise<T | null> => { for (const name of files) { const r = await fetch(HOME + name); if (r.ok) return r.json() as Promise<T>; } return null; };
+const listed = async (): Promise<Stock> => { const got = await first<Stock>([NOW, BEFORE]); if (!got) throw new Error("the list of furniture is missing"); return got; };
+export const lines = (): Promise<Fences | null> => first(LINES);
 const SIZES = { position: 3, normal: 3, uv: 2, color: 4 } as const;
 const plain = (from: THREE.BufferGeometry, at: THREE.Matrix4): THREE.BufferGeometry => {
   const g = new THREE.BufferGeometry();

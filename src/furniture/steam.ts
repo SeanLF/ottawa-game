@@ -3,7 +3,7 @@ import { me, uni } from "../core";
 import type { Cover } from "./covers";
 
 export const FEW = 7, NEAR = 30, SHARE = 9, PUFFS = 5;
-export const steams = (rows: Cover[], x: number, y: number): Cover[] => rows.filter(([a, b, , sort, seed]) => !(sort & 1) && seed % SHARE === 0 && Math.hypot(a - x, b - y) < NEAR).sort((p, q) => Math.hypot(p[0] - x, p[1] - y) - Math.hypot(q[0] - x, q[1] - y)).slice(0, FEW);
+export const steams = (rows: Cover[], x: number, y: number): Cover[] => rows.filter(([a, b, , sort, seed]) => !(sort & 5) && seed % SHARE === 0 && Math.hypot(a - x, b - y) < NEAR).sort((p, q) => Math.hypot(p[0] - x, p[1] - y) - Math.hypot(q[0] - x, q[1] - y)).slice(0, FEW);
 export const steam = (scene: THREE.Scene, height: (x: number, y: number) => number | null) => {
   const at = new THREE.InstancedBufferAttribute(new Float32Array(FEW * PUFFS * 4), 4).setUsage(THREE.DynamicDrawUsage), puff = new THREE.InstancedBufferGeometry(), sheet = new THREE.PlaneGeometry(1, 1);
   puff.index = sheet.index; puff.setAttribute("position", sheet.attributes.position); puff.setAttribute("spot", at);

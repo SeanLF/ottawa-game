@@ -46,5 +46,6 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
     shown = set.show([...up.values()].flat(), me.x, me.y, me.lift, night, there);
   };
   const posts = (x: number, y: number, room: number) => (there({ city: 1, months: ALWAYS }, x, y) ? wall.posts(x, y, room) : []);
-  return { step, posts, shown: () => shown, beds: set.beds, lids: lids.mesh };
+  const ready = (i: number, j: number): boolean => { const b = blocks.get(name(i, j)); return b !== undefined && up.has(b); };
+  return { step, posts, ready, shown: () => shown, beds: set.beds, lids: lids.mesh };
 };
