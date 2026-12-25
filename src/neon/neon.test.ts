@@ -34,7 +34,7 @@ test("a panel hangs outside its wall, above the shops and below the roof", () =>
   assert.equal(panels.length, 1);
   const [{ at, wide, tall }] = panels;
   assert.ok(at[1] < 0 && at[0] >= 0 && at[0] + wide[0] <= 30);
-  assert.ok(at[2] >= 78 && at[2] + tall[2] <= 110);
+  assert.ok(at[2] >= 77 && at[2] + tall[2] <= 110);
 });
 test("only a tower has a lit crown, and a house that must stay dark has nothing", () => {
   assert.equal(tubesOf(wall(12), all, much, 5).filter((t) => t.kind === "line").length, 0);

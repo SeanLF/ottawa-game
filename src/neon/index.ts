@@ -5,11 +5,12 @@ import { toneOf } from "../signs";
 import look from "./look.json";
 import { advert, bright, model } from "./quiet";
 import { glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, WIDE } from "./shader";
-import { frontsOf, type Lamp, lampsOf, type Tube, tubesOf } from "./tubes";
+import { frontsOf, type Lamp, lampsOf, postsOf, type Tube, tubesOf } from "./tubes";
 
+type Lit = Block & { pools?: Float32Array };
 const ACROSS = 4, LONG = 512, HIGH = 64, REACH = 620, STEP = 24, PAUSE = 250, KINDS = { line: 0, panel: 1, blade: 2 } as const;
 const ROWS = Math.ceil(look.says.length / ACROSS);
-const colours = look.colours.map((c) => new THREE.Color(c));
+const colours = [...look.colours, look.lamp].map((c) => new THREE.Color(c));
 /** All words in one picture, four across. A script that is set upright on a blade lies on its side here, letter by letter. */
 const words = () => {
   const canvas = document.createElement("canvas"), g = canvas.getContext("2d");
@@ -33,8 +34,8 @@ const words = () => {
   Object.assign(t, { format: THREE.RedFormat, anisotropy: 8, flipY: false });
   return { t, cuts: cuts.map(({ x, y, wide }) => [(x - 4) / canvas.width, (y - HIGH / 2 + 2) / canvas.height, (wide + 8) / canvas.width, (HIGH - 4) / canvas.height]) };
 };
-export const neon = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>) => {
-  const { t, cuts } = words(), group = new THREE.Group(), built = new Map<string, { block: Block; mesh: THREE.Mesh | null; lamps: Lamp[] }>();
+export const neon = (scene: THREE.Scene, blocks: ReadonlyMap<string, Lit>) => {
+  const { t, cuts } = words(), group = new THREE.Group(), built = new Map<string, { block: Lit; mesh: THREE.Mesh | null; lamps: Lamp[] }>();
   const material = patch(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), "neon-tube", "attribute vec4 cell; attribute vec4 lit; varying vec4 vCell; varying vec4 vLit; varying float vHere;", "vCell = cell; vLit = lit; vHere = 1.0 - dreamAt(vec2(position.x, -position.z));", "varying vec4 vCell; varying vec4 vLit; varying float vHere; uniform sampler2D says;", {
     color_fragment: `
 vec3 hueT = hueOf(vLit.x); float kindT = vLit.y, ownT = vLit.z, blinkT = 1.0 - 0.8 * step(0.94, fract(ownT * 7.0 + floor(uT * 9.0) * 0.618)) * step(0.82, fract(ownT * 31.0)); vec2 uvT = vCell.xy;
@@ -118,12 +119,12 @@ if (vHere < 0.98) discard; diffuseColor.rgb *= uNeon.x;`,
       group.visible = on;
       if (!on) { if (built.size) for (const key of [...built.keys()]) drop(key); return; }
       for (const [key, had] of built) if (blocks.get(key) !== had.block) drop(key);
-      let near: { key: string; block: Block; far: number } | null = null;
-      for (const [key, block] of blocks) { const far = Math.hypot(block.i * CELL + HALF - me.x, block.j * CELL + HALF - me.y); if (!built.has(key) && far < REACH && (!near || far < near.far)) near = { key, block, far }; }
+      let near: { key: string; block: Lit; far: number } | null = null;
+      for (const [key, block] of blocks) { const far = Math.hypot(block.i * CELL + HALF - me.x, block.j * CELL + HALF - me.y); if (!built.has(key) && block.pools && far < REACH && (!near || far < near.far)) near = { key, block, far }; }
       if (near) {
         const { key, block } = near, tubes = tubesOf(block.whole, advert, look.density, look.says.length, (b) => !model(block.own[b])), mesh = meshOf(tubes);
         if (mesh) group.add(mesh);
-        built.set(key, { block, mesh, lamps: [...lampsOf(tubes, block.signs, bright, toneOf), ...frontsOf(block.whole, bright)] });
+        built.set(key, { block, mesh, lamps: [...lampsOf(tubes, block.signs, bright, toneOf), ...frontsOf(block.whole, bright, (b) => model(block.own[b])), ...postsOf(block.pools ?? [], () => true)] });
         changed = true;
       }
       if (now > due && (changed || Math.hypot(at.x - me.x, at.y - me.y) > STEP)) { due = now + PAUSE; spread(); }
