@@ -8,10 +8,12 @@ import { type Act, strideOf } from "../water/stride";
 import { layers, world as settings } from "../world";
 import { build, type Built, type Rink } from "./build";
 import { type Game, kickOff, play } from "./game";
-import { boxOf, frostOf, type Sheet, sheets } from "./ice";
+import { boxOf, frostOf, kept, type Sheet, sheets } from "./ice";
 import places from "./places.json";
+import { raised } from "./pool";
+import { pools } from "./pools";
 import rules from "./rinks.json";
-import { circle, type Frame, frameOf, type Loop, loopOf, spotOf, type Turner, widest, world } from "./turn";
+import { circle, type Frame, frameOf, type Loop, loopOf, outward, pointOn, spotOf, topOf, type Turner, widest, world } from "./turn";
 
 interface Body { kind: number; size: number; act: Act; seed: number }
 interface Open { built: Built; sheet: Sheet; turners: (Turner & Body)[]; game: Game | null; team: Body[]; sitting: (Body | null)[] }
@@ -47,11 +49,27 @@ export const rinks = async (scene: THREE.Scene, height: (x: number, y: number) =
   const stop = (known: Known) => { if (!known.open) return; const { built, sheet } = known.open; scene.remove(built.group); built.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); sheets.delete(sheet); known.open = null; };
   const at = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), spot = new THREE.Vector3(), size = new THREE.Vector3();
   const set = (m: THREE.InstancedMesh, x: number, y: number, z: number, face: number, big: number) => { if (m.count >= m.instanceMatrix.count) return; m.setMatrixAt(m.count, at.compose(spot.set(x, z, -y), turn.setFromAxisAngle(up, face), size.setScalar(big))); m.count += 1; m.instanceMatrix.needsUpdate = true; };
+  const basins = pools.map((pool) => ({ pool, made: null as ReturnType<typeof raised> | null }));
+  const fill = (snow: number) => {
+    for (const b of basins) {
+      const { pool: { loop, name, full, rink, rim: [wide, high] } } = b, far = Math.hypot(loop.mid[0] - me.x, loop.mid[1] - me.y);
+      if (b.made && far > rules.reach + 60) { scene.remove(b.made.group); b.made.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); b.made = null; kept.delete(name); }
+      if (!b.made && far < rules.reach) {
+        const top = topOf(loop, height);
+        if (top === null) continue;
+        b.made = raised(b.pool, top + 0.03, (x, y) => height(x, y) ?? top);
+        scene.add(b.made.group);
+        if (high > 0.2) kept.set(name, { box: boxOf(loop.at), posts: Array.from({ length: Math.ceil(loop.long / 0.5) }, (_, k) => { const [x, y] = pointOn(loop, k * 0.5), [nx, ny] = outward(loop, k * 0.5); return { x: x + nx * wide / 2, y: y + ny * wide / 2, r: wide / 2 }; }) });
+      }
+      if (b.made) { b.made.wet.visible = snow < full; b.made.group.visible = !rink || snow < full; }
+    }
+  };
   let asked = -9;
   return (dt: number, now: number) => {
     const snow = uSeason.value.x;
     if (now - asked > 0.5 || now < asked) {
       asked = now;
+      fill(snow);
       for (const k of all) { const far = Math.hypot(k.loop.mid[0] - me.x, k.loop.mid[1] - me.y), wanted = snow >= frostOf(k.rink.kind) && (k.rink.world === "both" || Boolean(me.dream)); if (k.open && (!wanted || far > rules.reach + 60)) stop(k); else if (!k.open && wanted && far < rules.reach) { start(k); break; } }
     }
     const { hour } = settings.get(), [from, to] = rules.hours, busy = layers().people && me.lift < 90 && hour >= from && hour < to;
