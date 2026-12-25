@@ -6,6 +6,8 @@ const PATIENCE = 6, AGAIN = 0.5, FRONT = 6, WALK = 30, NEAR = 20, calm = matchMe
 export const travel = (world: World) => {
   const { me } = world;
   let goal: Spot = me, waits: Plan | null = null, low = true, leg: { room: Room; left: number; next: number; gone: boolean } | null = null, face: number | null = null, tilt: number | null = null, wrote = 0;
+  /** Whether he is in the shopping centre: from another house he goes out to the street first. */
+  const inMall = (): boolean => me.indoors !== null && world.house()?.plan === world.mall()?.plan;
   const turnTo = (look: number) => { face = look; tilt = null; wrote = me.look; };
   const aim = (plan: Plan) => {
     face = null;
@@ -30,13 +32,13 @@ export const travel = (world: World) => {
   };
   const approach = (room: Room) => {
     const door = doorTo(room);
-    if (door && me.indoors === null && away(me, door) > WALK) world.go(door.x, door.y, true, { face: door.face });
-    else if (me.indoors !== null || world.mall()?.ready() || (leg && leg.left < 0)) world.enter(room.x, room.y, room.level);
+    if (door && !inMall() && (me.indoors !== null || away(me, door) > WALK)) world.go(door.x, door.y, true, { face: door.face });
+    else if (inMall() || world.mall()?.ready() || (leg && leg.left < 0)) world.enter(room.x, room.y, room.level);
   };
   const into = (room: Room) => {
     face = waits = null;
     goal = room;
-    leg = me.indoors === null ? { room, left: PATIENCE, next: AGAIN, gone: false } : null;
+    leg = !inMall() ? { room, left: PATIENCE, next: AGAIN, gone: false } : null;
     approach(room);
     return goal;
   };
@@ -54,7 +56,7 @@ export const travel = (world: World) => {
     const { room } = leg, trip = world.tour(), door = doorTo(room), astray = (p: Spot) => !!door && away(p, door) > WALK && away(p, room) > WALK;
     if (trip) { leg.gone = true; if (astray(trip)) leg = null; return; }
     if (me.indoors === null && leg.gone && astray(me)) { leg = null; return; }
-    if (me.indoors !== null) { leg = null; world.enter(room.x, room.y, room.level); }
+    if (inMall()) { leg = null; world.enter(room.x, room.y, room.level); }
     else if (world.speed() > 0.5 || (leg.left -= dt) < -PATIENCE) leg = null;
     else if ((leg.next -= dt) < 0) { leg.next = AGAIN; approach(room); }
   };

@@ -33,7 +33,7 @@ export const shopping = ({ mall, eye, free, brings }: City): { step: (dt: number
     return spots.every((p, k) => brings({ ...p, ...own[k] }));
   };
   return { step: (dt) => {
-    const within = mall() !== null && me.indoors !== null && me.indoors !== undefined;
+    const within = mall()?.holds() ?? false;
     if (was && !within) left = 0;
     if (within) left = Infinity;
     was = within;

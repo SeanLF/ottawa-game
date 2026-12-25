@@ -72,3 +72,8 @@ test("a set with an unknown pad button does not load", () => {
   assert.equal(controlSets.safeParse({ base: { controls: [{ ...press("fire", "KeyF"), gamepad: ["Gamepad_Nope"] }] } }).success, false);
 });
 test("every control the list shows stands under a heading", () => { for (const c of sets.base.controls) assert.equal(Boolean(c.part), !c.hidden, c.action); });
+test("in a building with floors the direction buttons change the floor on the map, elsewhere they zoom", () => {
+  const inside = resolve(sets, "base", ["map", "levels"]);
+  assert.deepEqual([on(inside, "Gamepad_DPad_Up"), on(inside, "Gamepad_DPad_Down"), on(inside, "Gamepad_RightTriggerAxis:+y")], [["upper"], ["lower"], ["zoom"]]);
+  assert.deepEqual(on(resolve(sets, "base", ["map"]), "Gamepad_DPad_Down"), ["wider"]);
+});

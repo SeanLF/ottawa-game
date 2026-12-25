@@ -1,0 +1,47 @@
+import * as THREE from "three";
+import sizes from "./doors.json";
+import type { Leaves } from "./house";
+import { type Lanes, openOf, outOf, spotOf } from "./lanes";
+import type { Segment } from "./plan";
+import { Shell, type Tint } from "./shell";
+
+const WOOD: Tint = [0.2, 0.09, 0.033], BRASS: Tint = [0.75, 0.52, 0.2], OUT = 0.05, WIDE = 1.9, PEOPLE = 1.8, MORE = 3;
+/** The old doors of a house: two wooden leaves with glass that open to the street before whoever comes. */
+export const swings = (outdoors: THREE.Scene, hall: THREE.Scene) => (gates: Lanes): Leaves => {
+  const own = new THREE.Group(), day = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), bright = new Shell(), wood = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 }), glass = new THREE.MeshStandardMaterial({ color: 0xdfeaea, transparent: true, opacity: 0.16, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false });
+  const all = gates.all.map((l) => {
+    const { door, high } = l, open = openOf(door);
+    bright.wall([...spotOf(door, -open, sizes.front + 0.02), ...spotOf(door, open, sizes.front + 0.02)] as Segment, door.street, door.street + high, [1, 1, 1], false);
+    const leaves = [-1, 1].map((side) => {
+      const hinge = new THREE.Group(), s = new Shell(), pane = new Shell(), long = open - 0.01, line = (a: number, b: number): Segment => [-side * a, 0, -side * b, 0], [x, y] = spotOf(door, side * open, sizes.front + OUT);
+      for (const [a, b, low, top] of [[0, 0.14, 0, high], [long - 0.14, long, 0, high], [0.14, long - 0.14, 0, 0.5], [0.14, long - 0.14, high - 0.2, high]]) s.box(line(a, b), low, top, 0.05, WOOD);
+      s.box(line(long - 0.09, long - 0.05), 0.85, 1.3, 0.12, BRASS);
+      pane.wall(line(0.14, long - 0.14), 0.5, high - 0.2, [1, 1, 1], false);
+      const m = s.mesh(wood);
+      m.castShadow = true;
+      hinge.add(m, pane.mesh(glass, 3));
+      hinge.position.set(x, door.street, -y);
+      own.add(hinge);
+      return { hinge, side };
+    });
+    return { lane: l, leaves, shut: Math.atan2(-door.out[0], door.out[1]), wide: -1 };
+  });
+  outdoors.add(own);
+  const street = bright.mesh(day);
+  hall.add(street);
+  return {
+    day, street, own,
+    step: (dt, who, x, y, pace) => {
+      for (const one of all) {
+        const { door } = one.lane, near = (px: number, py: number, room: number): boolean => Math.abs(outOf(door, px, py) - sizes.front) < room && Math.hypot(px - door.at[0], py - door.at[1]) < room + 1;
+        let goal = near(x, y, Math.max(sizes.wake, pace * 1.1)) ? 1 : 0;
+        if (!goal && Math.hypot(x - door.at[0], y - door.at[1]) < 60) for (const list of who) for (const p of list) if (near(p.x, p.y, PEOPLE)) goal = 1;
+        const was = Math.max(0, one.wide), next = Math.max(0, Math.min(1, was + Math.sign(goal - was) * Math.min(Math.abs(goal - was), dt / sizes.slide)));
+        if (next === one.wide) continue;
+        one.wide = next;
+        const ease = 1 - (1 - next) ** MORE;
+        for (const { hinge, side } of one.leaves) hinge.rotation.y = one.shut - side * ease * WIDE;
+      }
+    },
+  };
+};

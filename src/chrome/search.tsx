@@ -51,7 +51,7 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
         {!open && <Shown on={!pad} className="touch:hidden"><Kbd>/</Kbd></Shown>}
       </CommandInput>
       {open && (
-        <CommandList className={typing ? cn("-mx-3.5 max-h-[calc(100dvh-21.25rem)] shrink-0 px-3.5", far ? "h-[8.5625rem]" : "h-[10.625rem]") : "max-h-[min(20rem,calc(100dvh-7.5rem))]"} onPointerDown={(e) => e.preventDefault()}>
+        <CommandList className={typing ? cn("-mx-3.5 max-h-[calc(100dvh-5*var(--key)-14rem)] shrink-0 px-3.5", far ? "h-[8.5625rem]" : "h-[10.625rem]") : "max-h-[min(20rem,calc(100dvh-7.5rem))]"} onPointerDown={(e) => e.preventDefault()}>
           {!ready && !found.length && WIDE.map((w) => <div key={w} aria-hidden="true" className="flex h-8 items-center gap-2.25 px-2 touch:h-10.5"><Skeleton className="size-4.5 motion-reduce:animate-none" /><Skeleton className="h-3 motion-reduce:animate-none" style={{ width: w }} /><Skeleton className="ml-auto h-3 w-9 motion-reduce:animate-none" /></div>)}
           {ready && <CommandEmpty>{point ? "That place is outside the map" : answer?.failed ? "The search does not answer right now." : "Nothing found"}</CommandEmpty>}
           {groups.map((list) => (
@@ -68,7 +68,7 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
         </CommandList>
       )}
       {open && far && <p className={cn("border-t border-border py-2 text-xs text-muted-foreground", typing ? "px-2" : "px-3")}>Still rough beyond 3 km from the centre.</p>}
-      {typing && <Board press={press} />}
+      {typing && <Board press={press} more={[{ action: "enter" }, { action: "close" }]} />}
     </Command>
   );
 };

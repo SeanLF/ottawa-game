@@ -4,6 +4,7 @@ import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef,
 import { type Climate, type Live, months } from "../calendar";
 import { input } from "../controls";
 import { catalog, type How } from "./catalog";
+import { Receipt } from "./receipt";
 import type { Board, End } from "../games/board.ts";
 import { isPadKey } from "../controls/family.ts";
 import { Keys, PadGlyph, Sf, Slot } from "./glyphs";
@@ -89,7 +90,8 @@ const Verdict = ({ title, words, owes, asks }: { title: string } & Required<Pick
   <section role="dialog" aria-label={title} data-verdict className="pointer-events-none! fixed inset-0 grid place-content-center justify-items-center gap-6 px-6 pb-[4vh] text-center text-white">
     <h2 className="text-6xl font-semibold tracking-tight transition-[opacity,scale] delay-300 duration-500 ease-sheet starting:scale-105 starting:opacity-0 max-sm:text-4xl">{title}</h2>
     {words && <p key={words} role="status" className="max-w-136 text-xl leading-7 text-balance transition-opacity delay-300 duration-300 ease-out starting:opacity-0">{words}</p>}
-    {owes.length > 0 && <dl className="grid w-88 max-w-full gap-1.5 text-[0.9375rem] tabular-nums transition-opacity delay-700 duration-500 ease-out starting:opacity-0">{owes.map(({ says: what, value, aside }, k) => <div key={what} className={cn("flex justify-between gap-6", aside ? "mt-1.5 justify-center text-center text-balance text-white/80" : (k === owes.length - 1 || owes[k + 1].aside) && "mt-1 border-t border-white/40 pt-2.5 font-semibold")}><dt>{what}</dt>{!aside && <dd>{value}</dd>}</div>)}</dl>}
+    {owes.length > 0 && <Receipt rows={owes} className="delay-500" />}
+    {owes.filter((r) => r.aside).map(({ says: remark }) => <p key={remark} className="-mt-2 max-w-88 text-[0.9375rem] text-balance text-white/80">{remark}</p>)}
     {asks.length > 0 && <div className="mt-1 flex flex-wrap items-start justify-center gap-4">{asks.map(({ action, says, note: more }, k) => (
       <div key={action} className="grid w-56 gap-2">
         <Button size="lg" onClick={() => input.run(action)} className={cn("pointer-events-auto h-12 w-full gap-2.5 rounded-full text-base font-semibold", k ? "bg-white/18! text-white! hover:bg-white/28!" : "bg-white! text-[#1d1d1f]! hover:bg-white/90!")}>{says}<Keys action={action} className={k ? "bg-white/20! text-white!" : "bg-black/8! text-[#56565b]!"} /></Button>
@@ -101,7 +103,7 @@ const Verdict = ({ title, words, owes, asks }: { title: string } & Required<Pick
 const Round = () => {
   const now = useView("game"), busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
   if (!now) return null;
-  const { hearts, arrows = [], counts, sight, hits, hurts, line, again, dims, drained, title, words = "", asks = [], owes = [], end, hit, keys = [] } = now;
+  const { hearts, arrows = [], counts, sight, hits, hurts, line, again, dims, drained, title, words = "", asks = [], owes = [], mail, end, hit, keys = [] } = now;
   return (
     <>
       {dims !== undefined && <i aria-hidden data-stays className={cn("pointer-events-none! fixed inset-0 bg-black transition-opacity duration-300 ease-out", dims ? "opacity-100" : "opacity-0")} />}
@@ -117,6 +119,7 @@ const Round = () => {
         </span>
       )}
       {drained && <i aria-hidden data-stays className="pointer-events-none! fixed inset-0 bg-black/55 backdrop-grayscale transition-opacity duration-700 ease-out starting:opacity-0" />}
+      {mail && !busy && <Receipt mailed rows={mail} className="pointer-events-none! fixed top-20 left-3.5 origin-top-left" />}
       {title && <Verdict title={title} words={words} owes={owes} asks={asks} />}
       {!busy && arrows.map((turn, k) => (
         <span key={k} aria-hidden className="pointer-events-none! fixed size-0" style={{ left: `calc(50% + ${(Math.sin(turn) * 44).toFixed(1)}%)`, top: `calc(50% - ${(Math.cos(turn) * 36).toFixed(1)}%)` }}>

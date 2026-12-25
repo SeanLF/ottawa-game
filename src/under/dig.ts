@@ -49,9 +49,9 @@ export const upright = (normal: { getComponent(k: number, c: number): number; se
   for (let k = 0; k < left.length; k += 2) { const a = left[k], b = left[k + 1]; normal.setXYZ(n * n + k / 2, facet(x, n, a, b), facet(y, n, a, b), facet(z, n, a, b)); }
 };
 const PIECE = 0.2, OVER = 0.3, HOLD = 1;
-/** The walls of an open ramp leave a gap where a stair comes down through them: the city only knew the ramp. A stair that passes above the wall does not open it. */
-export const parted = (runs: [kind: number, nodes: number[]][], step: (x: number, y: number) => number | null): [kind: number, nodes: number[]][] => runs.flatMap(([kind, n]): [number, number[]][] => {
-  if (kind !== HOLD) return [[kind, n]];
+/** The walls of an open ramp leave a gap where a stair comes down through them: the city only knew the ramp. A stair that passes above the wall does not open it. The door of a hall opens the wall of a passage in the same way. */
+export const parted = (runs: [kind: number, nodes: number[]][], step: (x: number, y: number) => number | null, of = HOLD): [kind: number, nodes: number[]][] => runs.flatMap(([kind, n]): [number, number[]][] => {
+  if (kind !== of) return [[kind, n]];
   const out: number[][] = [[]];
   let cut = false;
   for (let k = 0; k + 6 < n.length; k += 6) {

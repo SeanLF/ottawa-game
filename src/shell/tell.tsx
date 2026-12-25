@@ -14,7 +14,7 @@ import { Newer } from "./newer.tsx";
 import { enough } from "./records";
 import { PIN, SENT, tell, unsent } from "./tell.ts";
 
-const MOVE = { mouse: "Click in the city to move the pin.", touch: "Tap in the city to move the pin.", pad: "Move the pin with the direction buttons." }, READ = 700, SURE = 4000, looks = { new: { says: "Not started yet", colour: "bg-[#ff9500]" }, doing: { says: "Being worked on", colour: "bg-ring" }, done: { says: "Done", colour: "bg-[#34c759]" }, seen: { says: "Done", colour: "" }, kept: { says: "Not sent yet. It is sent by itself.", colour: "bg-[#8e8e93]" } };
+const MOVE = { mouse: "Click in the city to move the pin.", touch: "Tap in the city to move the pin.", pad: "" }, READ = 700, SURE = 4000, looks = { new: { says: "Not started yet", colour: "bg-[#ff9500]" }, doing: { says: "Being worked on", colour: "bg-ring" }, done: { says: "Done", colour: "bg-[#34c759]" }, seen: { says: "Done", colour: "" }, kept: { says: "Not sent yet. It is sent by itself.", colour: "bg-[#8e8e93]" } };
 const AWAY = "Nothing answers at the other end right now. Your note is kept and is sent by itself.", OTHER = "This page and the part that stores notes are different versions. Your text stays here and is sent by itself when they match.";
 interface Told { text: string; answer: string; state: keyof typeof looks }
 const Dot = ({ id, wish }: { id: string; wish: Told }) => {
@@ -46,16 +46,16 @@ const Field = () => {
   useEffect(() => { show("telling", true); return () => show("telling", false); }, []);
   const press = (e: KeyboardEvent) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } };
   return (
-    <div className={cn("pointer-events-auto absolute bottom-(--foot) left-1/2 z-20 max-w-[calc(100%-1.75rem)] -translate-x-1/2 rounded-2xl bg-popover shadow-sheet max-sm:bottom-44", pad ? "w-max px-2 pb-2" : "w-105")} role="dialog" aria-label="Ask for a change">
-      <div className="flex items-end gap-1 p-1.5 pl-3.5">
+    <div className={cn("pointer-events-auto absolute bottom-(--foot) left-1/2 z-20 max-w-[calc(100%-1.75rem)] -translate-x-1/2 rounded-2xl bg-popover shadow-sheet max-sm:bottom-44", pad ? "w-max px-3.5 pt-1.5 pb-3.5" : "w-105")} role="dialog" aria-label="Ask for a change">
+      <div className={cn("flex items-end gap-1 p-1.5 pl-3.5", pad && "rounded-[0.625rem] bg-muted text-base")}>
         <textarea ref={field} value={draft} onChange={(e) => tell.write(() => e.target.value)} onKeyDown={press} rows={1} maxLength={2000} placeholder="What should change here?" aria-label="What should change here?" enterKeyHint="send" inputMode={pad ? "none" : undefined} className="field-sizing-content max-h-40 min-h-8 flex-1 resize-none bg-transparent py-1.75 text-sm outline-none select-text placeholder:text-muted-foreground touch:text-[1rem]" />
-        {pad ? <p className="flex h-8 items-center gap-1 pr-2 text-xs font-medium whitespace-nowrap"><Cue action="enter" /><span>Send</span><Cue action="untell" className="ml-2" /><span>{draft.trim() ? "Keep for later" : "Close"}</span></p> : <Button variant="ghost" size="icon" aria-label="Send" disabled={!enough(draft) || busy} onClick={send} className="rounded-full text-tint"><Sf name="arrow.up.circle.fill" className="size-6.5" /></Button>}
+        {!pad && <Button variant="ghost" size="icon" aria-label="Send" disabled={!enough(draft) || busy} onClick={send} className="rounded-full text-tint"><Sf name="arrow.up.circle.fill" className="size-6.5" /></Button>}
       </div>
       <div className="flex items-start gap-3 px-3.5 pb-2 text-xs">
-        <p role="status" className={cn("min-w-0 flex-1 text-muted-foreground", trouble && "text-foreground", pad && "w-0")}>{trouble || <>{pin?.what && <><b className="font-medium text-foreground">{english(pin.what)}</b><span aria-hidden> · </span></>}{MOVE[device]}</>}</p>
-        {draft && <button type="button" onClick={drop} className={cn("-my-1 flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:shadow-aim", sure && "text-destructive hover:text-destructive")}><Cue action="drop" className="size-4.5" />{sure ? "Press again to delete" : "Delete"}</button>}
+        <p role="status" className={cn("min-w-0 flex-1 text-muted-foreground", trouble && "text-foreground", pad && "w-0")}>{trouble || <>{pin?.what && <><b className="font-medium text-foreground">{english(pin.what)}</b>{MOVE[device] && <span aria-hidden> · </span>}</>}{MOVE[device]}</>}</p>
+        {draft && <button type="button" onClick={drop} className={cn("-my-1 flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:shadow-aim", sure && "text-destructive hover:text-destructive")}><Cue action="drop" className="size-4.5" />{sure ? "Press again to clear" : "Clear"}</button>}
       </div>
-      {pad && <Board press={type} />}
+      {pad && <Board press={type} more={[{ action: "nudge" }, { action: "enter" }, { action: "untell", says: draft.trim() ? "Keep for later" : "Close" }]} />}
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import type { FilterSpecification, GeoJSONSource, LayerSpecification, Map as Chart, Marker } from "maplibre-gl";
+import type { FeatureCollection } from "geojson";
 import type { World } from "../chrome";
 import { toLngLat, toLocal } from "../frame";
 import { covers, drawing } from "../inside/drawing";
@@ -28,15 +29,16 @@ const layers = (t: typeof today): LayerSpecification[] => [
 const PARTS: Record<string, string> = { "floor-hall": "hall", "floor-room": "room", "floor-stairs": "stairs", "floor-tread": "stairs", "floor-door": "door", "floor-name": "name" };
 const EDGE = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
 
-/** The floor of the shopping centre on the map: yours while you are inside, or the one you ask for. */
+/** The floor of the shopping centre on the map, or of another house while you are in it: yours, or the one you ask for. */
 export const floors = (map: Chart, world: World, mark: Marker) => {
   const { me } = world;
   let plan: Plan | null = null, mine: number | null = null, asked: number | null = null, shown: number | null = null, since = 0, close = false, before = map.getZoom(), look: Look = "today";
+  const ground = (p: Plan): FeatureCollection => { const outline = p.outline.map((r) => [...r, r[0]].map(([x, y]) => toLngLat(x, y))); return { type: "FeatureCollection", features: [{ type: "Feature", properties: { part: "veil" }, geometry: { type: "Polygon", coordinates: [EDGE, ...outline] } }, { type: "Feature", properties: { part: "base" }, geometry: { type: "MultiPolygon", coordinates: outline.map((r) => [r]) } }] }; };
   const begin = (p: Plan): void => {
     plan = p;
-    const outline = p.outline.map((r) => [...r, r[0]].map(([x, y]) => toLngLat(x, y))), first = map.getStyle().layers.find((l) => l.type === "symbol")?.id;
+    const first = map.getStyle().layers.find((l) => l.type === "symbol")?.id;
     map.addSource("mall", { type: "geojson", data: drawing(p, toLngLat), maxzoom: 20, tolerance: 0.05 });
-    map.addSource("mall-ground", { type: "geojson", data: { type: "FeatureCollection", features: [{ type: "Feature", properties: { part: "veil" }, geometry: { type: "Polygon", coordinates: [EDGE, ...outline] } }, { type: "Feature", properties: { part: "base" }, geometry: { type: "MultiPolygon", coordinates: outline.map((r) => [r]) } }] } });
+    map.addSource("mall-ground", { type: "geojson", data: ground(p) });
     for (const l of layers(looks[look])) { map.addLayer(l, l.type === "symbol" ? undefined : first); map.setLayoutProperty(l.id, "visibility", "none"); }
     show("floors", p.stories.map((s) => s.level));
   };
@@ -55,9 +57,9 @@ export const floors = (map: Chart, world: World, mark: Marker) => {
   };
   return {
     step: (dt: number, following: boolean): void => {
-      const now = me.indoors ?? null, inn = world.mall();
+      const now = me.indoors ?? null, inn = world.house() ?? world.mall();
       if (!plan) { if (inn) begin(inn.plan); return; }
-      if (inn && inn.plan !== plan) { plan = inn.plan; map.getSource<GeoJSONSource>("mall")?.setData(drawing(plan, toLngLat)); }
+      if (inn && inn.plan !== plan) { plan = inn.plan; map.getSource<GeoJSONSource>("mall")?.setData(drawing(plan, toLngLat)); map.getSource<GeoJSONSource>("mall-ground")?.setData(ground(plan)); show("floors", plan.stories.map((s) => s.level)); }
       since += dt;
       if (now !== mine) { if ((now === null) !== (mine === null)) since = 0; mine = now; asked = null; }
       else if (see("floor") !== shown) asked = see("floor");
