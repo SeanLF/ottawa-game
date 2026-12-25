@@ -14,6 +14,8 @@ export const pierce = (list: Through[]): Through[] => { all = list; sides = list
 export const passes = (x: number, y: number): boolean => free(x, y) !== null;
 /** The ceiling over somebody who stands or drives under a house, or null under the open sky and on the roof. */
 export const lidAt = (x: number, y: number, z: number): number | null => { const t = rooms(x, y); return t && z < t.z ? t.z : null; };
+/** The underside of the house over a way through it, also on the strip beside the way where nobody meets a wall. */
+export const overAt = (x: number, y: number): number | null => free(x, y)?.z ?? null;
 export const inner = (): number[] => sides;
 export const hollow = (given: Walls, own: readonly number[]): Walls => opened(given, own, all);
 /** A house that is only a bridge between two others is glass; houses that a street passes are drawn with plain walls. */

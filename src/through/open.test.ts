@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { finder, opened, stretches, type Through, within } from "./open.ts";
+import { below, finder, opened, stretches, type Through, within } from "./open.ts";
 
 const room = [6, 0, 10, 0, 10, 10, 6, 10, 6, 0];
 const way = (more: Partial<Through> = {}): Through => ({ ways: [1], house: 77, kind: "house", whole: false, z: 64.5, floor: 60, room: [room], open: [room], roof: { v: [], t: [] }, walls: [], posts: [], lamps: [], ...more });
@@ -23,4 +23,9 @@ test("a spot is found in its own shape only, and not in a hole", () => {
   assert.equal(at(8, 5), a);
   assert.equal(at(20, 5), null);
   assert.equal(within([[0, 0, 10, 0, 10, 10, 0, 10, 0, 0], [4, 4, 4, 6, 6, 6, 6, 4, 4, 4]], 5, 5), false);
+});
+test("whoever is under an open house has no roof before him, and whoever is on it or flies beside its floors has", () => {
+  const free = (up: number) => below(74.1, 69.9, up);
+  assert.deepEqual([0, 1.7, 4, 5, 9.6].map(free), [true, true, true, false, false]);
+  assert.equal(below(null, 69.9, 0), false);
 });

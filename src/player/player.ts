@@ -136,7 +136,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
       trip = { x0: me.x, y0: me.y, l0: 0, x, y, l1: 0, t: 0, long: Math.min(2.4, 0.35 + Math.hypot(x - me.x, y - me.y) * 0.09), arc: 0, look0: me.look, tilt0: me.tilt, face: wall ? Math.atan2(h.y - y, h.x - x) : null, then: null, z0: eye ?? 0, z1: h.kind === "ground" ? h.z : (eye ?? 0) };
       return;
     }
-    if (h.kind === "roof") { go(h.x, h.y, false, { lift: roof(h.x, h.y) + 0.3 }); return; }
+    if (h.kind === "roof") { go(h.x, h.y, false, { lift: roof(h.x, h.y, h.z - (height(h.x, h.y) ?? h.z)) + 0.3 }); return; }
     if (h.kind === "ground") { const spot = beside(solid, h.x, h.y); go(...(barred() && drowned(...spot) ? shore(...spot, drowned, dry) ?? spot : spot)); return; }
     const nx = h.normal[0], ny = -h.normal[2];
     let back = 2;
