@@ -160,3 +160,15 @@ test("offices upstairs are told from homes, and shop windows keep their room", (
   assert.ok(before.includes(-1) && !after.includes(-1));
   assert.deepEqual(after.filter((c) => c >= 0), before.filter((c) => c >= 0));
 });
+test("from far away every house keeps its size and its roof for less than a third of the triangles", () => {
+  const reach = ({ at }: { at: number[] }) => [0, 1, 2].flatMap((a) => { let low = Infinity, high = -Infinity; for (let k = a; k < at.length; k += 3) { low = Math.min(low, at[k]); high = Math.max(high, at[k]); } return [low, high]; }), count = (s: ReturnType<typeof ask>) => (s.solid.index.length + s.glass.index.length) / 3;
+  let plain = 0, bare = 0;
+  for (const r of list) {
+    const make = (far: boolean) => house({ row: r, ring: box(14, 11, 13), shut: [false, true], rooms: [], seed: 3, room: 12, fine: false, far }), [a, b] = [make(false), make(true)];
+    plain += count(a);
+    bare += count(b);
+    reach(a.solid).forEach((v, k) => assert.ok(Math.abs(v - reach(b.solid)[k]) < 2.2, `${r.name ?? r.own}: ${v} and ${reach(b.solid)[k]}`));
+    assert.ok(b.solid.at.every(Number.isFinite) && b.glass.at.every(Number.isFinite));
+  }
+  assert.ok(bare * 3 < plain, `${bare} of ${plain}`);
+});
