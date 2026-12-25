@@ -77,7 +77,7 @@ const Tile = ({ s, number, at, look, take }: { s: Slot; number: number; at: bool
 const Detail = ({ s, take }: { s: Slot; take: (s: Slot) => void }) => {
   const wants = barred(s), picture = pictureOf(s.id), facts = factsOf(s), still = lit(s) && !isAway(s), mouse = useView("device") === "mouse", key = useView("quick").indexOf(s.id);
   return (
-    <Panel title={s.says} line={s.about} art={<div className="relative h-[min(34dvh,17rem)] w-full shrink-0 bg-[radial-gradient(closest-side,#ffffff26,#fff0)]">{picture ? <img src={picture} alt="" draggable={false} className={cn("absolute inset-0 size-full object-contain", wants && "[filter:grayscale(1)_opacity(.5)]")} /> : <Sf name={s.symbol} className="absolute inset-0 m-auto size-24" />}</div>}>
+    <Panel title={s.says} line={s.about} art={<div className="relative min-h-24 w-full shrink basis-68 bg-[radial-gradient(closest-side,#ffffff26,#fff0)]">{picture ? <img src={picture} alt="" draggable={false} className={cn("absolute inset-0 size-full object-contain", wants && "[filter:grayscale(1)_opacity(.5)]")} /> : <Sf name={s.symbol} className="absolute inset-0 m-auto size-24" />}</div>}>
       {facts.length > 0 && <dl className="mt-5 grid gap-3">{facts.map((f) => <div key={f.says}><div className="mb-1.5 flex justify-between text-sm"><dt className="font-medium">{f.says}</dt><dd className="text-muted-foreground tabular-nums">{f.text}</dd></div><Progress value={Math.round(f.share * 100)} aria-label={f.says} /></div>)}</dl>}
       {wants ? <p className="mt-6 flex items-center gap-2.5 text-[.9375rem] leading-5"><Sf name="snowflake" className="size-5 shrink-0" />Needs {wants.toLowerCase()}. Choose a winter month in World.</p>
         : <Button size="lg" disabled={still} onClick={() => take(s)} className="lit mt-6 h-11 w-full shrink-0 gap-2.5 rounded-full bg-background! text-[.9375rem] font-semibold text-foreground! hover:bg-white/90! disabled:bg-white/20! disabled:text-[#f5f5f7]! disabled:opacity-100">{verb(s)}{!still && <Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} />}</Button>}
@@ -163,7 +163,8 @@ const useThumbs = (tab: Tab, inside: Inside, turn: (by: number) => void): void =
   useFrame((dt) => {
     const all = inside.current;
     if (!all) return;
-    all.scrollTop -= input.stick("leaf")[1] * SPEED * dt;
+    const leaf = input.stick("leaf")[1];
+    if (leaf) all.scrollTop -= leaf * SPEED * dt;
     if (STEERED.includes(tab)) return;
     const [next, way] = push(held.current, input.stick("adjust"), dt);
     held.current = next;
