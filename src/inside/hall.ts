@@ -28,22 +28,22 @@ const BITE = 3, FIRST = 22, PATIENCE = 600, DENSE = 5, BODY = 0.27, STIR = 40, N
 interface Crowd { level: number; step: (dt: number) => void; rest: () => void; people: { x: number; y: number }[] }
 /** Which colour of a look each stuff takes. The carpet has its own drawing for every colour. */
 const TONE: Partial<Record<Stuff, keyof Omit<Look, "warm" | "carpet">>> = { stone: "stone", vault: "vault", trim: "trim", marble: "floor", wood: "wood", metal: "metal", cloth: "cloth", glow: "lamp" };
-const paints = (): Record<Stuff, THREE.MeshStandardMaterial | THREE.MeshBasicMaterial> => {
+const paints = (clad: Stage["clad"]): Record<Stuff, THREE.MeshStandardMaterial | THREE.MeshBasicMaterial> => {
   const plain = (more: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85, ...more });
-  return { stone: plain({ map: drawn("stone") }), vault: plain({ map: drawn("vault"), roughness: 1 }), trim: plain({}), marble: plain({ map: drawn("marble"), roughness: 0.32 }), carpet: plain({ roughness: 1 }), wood: plain({ map: drawn("wood"), roughness: 0.42 }), metal: plain({ metalness: 0.4, roughness: 0.38 }), cloth: plain({ roughness: 0.55 }), paint: plain({ roughness: 0.6 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) };
+  return { stone: plain({ map: drawn(clad?.stone ?? "stone") }), vault: plain({ map: drawn(clad?.vault ?? "vault"), roughness: 1 }), trim: plain({}), marble: plain({ map: drawn("marble"), roughness: 0.32 }), carpet: plain({ roughness: 1 }), wood: plain({ map: drawn("wood"), roughness: 0.42 }), metal: plain({ metalness: 0.4, roughness: 0.38 }), cloth: plain({ roughness: 0.55 }), paint: plain({ roughness: 0.6 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) };
 };
 /** One hall of the city that he can walk into, built from its data when he comes near. It answers everything that the Rideau Centre answers. */
 export const hall = (h: Stage, { outdoors, renderer, camera, view, holds }: { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; view: Portal; holds: () => boolean }): Inside & { drop: () => void } => {
-  const things = laidOf(h), { page, turn } = placed(h), bare = planOf(h), scene = new THREE.Scene(), all = new THREE.Group(), green = new THREE.Group(), m = paints(), prep = ready(renderer, scene, () => {});
+  const things = laidOf(h), { page, turn } = placed(h), bare = planOf(h), scene = new THREE.Scene(), all = new THREE.Group(), green = new THREE.Group(), m = paints(h.clad), prep = ready(renderer, scene, () => {});
   const plan = { ...bare, stories: bare.stories.map((s) => ({ ...s, walls: [...s.walls, ...wallsOf(things, s.level).map(([ax, ay, bx, by]): Segment => [...page([ax, ay]), ...page([bx, by])])] })) };
   let shown = false, gone = false, stirred = false, clock = 0, standers: Public | null = null, stands: Awaited<ReturnType<typeof visitors>> | null = null;
-  const { doors, within, base, peeked } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => shown, leaves: swings(outdoors, scene, h.door) }), { walk } = base, crowds: Crowd[] = [], came: Crowd[] = [];
+  const { doors, within, base, peeked } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => shown, leaves: swings(outdoors, scene, h) }), { walk } = base, crowds: Crowd[] = [], came: Crowd[] = [];
   const rounds = [...roundsOf(things), ...h.columns.flatMap((c) => c.at.map((at) => ({ level: c.level, at, turn: 0, r: c.thick * 0.68 })))].map((p) => { const [x, y] = page(p.at as [number, number]); return { x, y, z: h.street + heightOf(h, p.level), r: p.r }; }), pots = h.plants.map((p) => { const [x, y] = page(p.at); return { x, y, z: h.street + heightOf(h, p.level), r: p.r }; });
   const kept = (x: number, y: number, z: number): { x: number; y: number; z: number; r: number }[] => [...rounds, ...pots].filter((p) => Math.abs(p.z - z) < 1.5 && Math.abs(p.x - x) < 4 && Math.abs(p.y - y) < 4);
   const places = seatsIn(things), seat = (s: (typeof places)[number]): Seat => { const [x, y] = page(s.at); return { x, y, z: h.street + heightOf(h, s.level) + SITS, face: turn(s.turn * 180 / Math.PI) }; }, seats = places.map(seat);
-  const guests: Guest[] = [
-    ...vacant(places, h.people).filter((_, k) => ((k * 37) % 100) / 100 < h.sitting).map(seat).map((s): Guest => ({ x: s.x, y: s.y, z: s.z - SITS, face: s.face, act: "sit", r: BODY })),
-    ...h.people.map((p): Guest => { const [x, y] = page(p.at); return { x, y, z: h.street + heightOf(h, p.level) + p.up, face: turn(p.turn), act: p.act, r: BODY, always: true, body: p.body }; }),
+  const player = (k: number): string | undefined => h.cast[(k * 5 + (k >> 2)) % h.cast.length], guests: Guest[] = [
+    ...vacant(places, h.people).filter((_, k) => ((k * 37) % 100) / 100 < h.sitting).map(seat).map((s, k): Guest => ({ x: s.x, y: s.y, z: s.z - SITS, face: s.face, act: "sit", r: BODY, body: player(k) })),
+    ...h.people.map((p, k): Guest => { const [x, y] = page(p.at); return { x, y, z: h.street + heightOf(h, p.level) + p.up, face: turn(p.turn), act: p.act, r: BODY, always: true, body: p.body ?? player(k + 3) }; }),
   ];
   const wait = function* (all: Promise<unknown>[]): Work { let left = all.length; for (const p of all) p.finally(() => { left -= 1; }); for (let k = 0; k < PATIENCE && left; k += 1) yield "wait"; };
   const sun = new THREE.DirectionalLight(0xfff1dc, SUN), sky = new THREE.HemisphereLight(0xfffaf0, 0xefe5d5, SKY);

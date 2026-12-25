@@ -4,6 +4,7 @@ import { type Hole, type Mason, outlineOf, type Side } from "./mason.ts";
 import type { Point, Segment } from "./plan.ts";
 import type { Tint } from "./shell.ts";
 import { arcAt, barrel, underArch, underBays, type Vault } from "./vault.ts";
+import { yardUp } from "./yard.ts";
 
 /** What the builder needs of a hall. */
 type Shape = Omit<Blueprint, "looks">;
@@ -70,6 +71,7 @@ const ceil = (kit: Kit, r: Room, z: number): void => {
   if (c.kind === "barrel") { barrel(kit.vault, r.box, z, c, GREY(1)); return; }
   if (c.kind === "beams") { beams(kit, r, z, c.across, c.along, c.deep); return; }
   if (c.kind === "tray") { tray(kit, r, z, c.border, c.deep); return; }
+  if (c.kind === "open") return;
   if (c.kind === "flat") { kit.trim.quad([[x0, y0, z + r.high], [x1, y0, z + r.high], [x1, y1, z + r.high], [x0, y1, z + r.high]], [[0, 0], [1, 0], [1, 1], [0, 1]], GREY(0.95)); return; }
   const wide = y1 - y0, up = (k: number): number => arcAt(c.spring, r.high, wide, wide * (k / CURVE - 0.5));
   kit.trim.sheet([x0, x1].map((x) => Array.from({ length: CURVE + 1 }, (_, k) => [x, y0 + wide * k / CURVE, z + up(k)] as const).map(([a, b, h]): [number, number, number] => [a, b, h])), GREY(0.95));
@@ -153,6 +155,7 @@ export const raise = function* (kit: Kit, h: Shape, things: readonly Laid[]): Ge
     ceil(kit, r, z);
     yield "frame";
   }
+  if (h.yard) yield* yardUp(kit, h.yard);
   columns(kit, h);
   yield "frame";
   stairsUp(kit, h);

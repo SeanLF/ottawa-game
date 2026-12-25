@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { floorsOf, riseOf } from "./approach.ts";
-import { type Blueprint, placed } from "./blueprint.ts";
+import { floorsOf } from "./approach.ts";
+import { type Blueprint, placed, planOf } from "./blueprint.ts";
 import { HALLS } from "./halls.ts";
+import { lanes } from "./lanes.ts";
+import { riseOf } from "./plan.ts";
 
 const STEP = 0.1, HOP = 0.1;
-for (const h of HALLS.filter((one) => one.approach)) {
+for (const h of HALLS.filter((one) => one.approach && !one.approach.within)) {
   const { floors } = h.approach as NonNullable<Blueprint["approach"]>, highest = (x: number, y: number): number | null => floors.filter(({ box: [x0, y0, x1, y1] }) => x >= x0 && x <= x1 && y >= y0 && y <= y1).reduce<number | null>((top, f) => Math.max(top ?? -Infinity, riseOf(f, x, y)), null);
   test(`${h.name}: he walks up to the door without a hop`, () => {
     let last = highest(0, 0);
@@ -25,3 +27,16 @@ for (const h of HALLS.filter((one) => one.approach)) {
     }
   });
 }
+/** From the foot of a flight beside the door, round the corner of the landing, up to the door and in. */
+const WAYS: Record<string, [number, number][]> = { west: [[-4.2, -2.9], [-1.4, -3.4], [0, -3.4], [0, 0.6]] };
+for (const h of HALLS.filter((one) => one.approach?.within)) test(`${h.name}: he comes up the steps beside the door and in, and the balustrade holds him`, () => {
+  const { page, own } = placed(h), door = lanes(planOf(h)), [first, ...rest] = WAYS[h.id];
+  let [x, y] = page(first), z = h.street + (h.door.porch?.foot ?? 0) - h.street;
+  const go = (tx: number, ty: number, most = 200): number => { let n = 0; for (; n < most && Math.hypot(tx - x, ty - y) > STEP; n += 1) { const far = Math.hypot(tx - x, ty - y), lane = door.lane(x, y, z); assert.ok(lane, `no way at ${own(x, y).map((v) => v.toFixed(1))}`); [x, y] = lane.hold(x + (tx - x) / far * STEP, y + (ty - y) / far * STEP); const next = lane.floor(x, y); assert.ok(Math.abs(next - z) < HOP * 2, `a hop of ${(next - z).toFixed(2)} at ${own(x, y).map((v) => v.toFixed(1))}`); z = next; } return n; };
+  for (const p of rest) assert.ok(go(...page(p)) < 200, `he never comes to ${p}`);
+  assert.equal(door.within(x, y, z), h.door.level);
+  [x, y] = page([-3, -2.9]);
+  z = door.lane(x, y, h.street - 1.9)?.floor(x, y) ?? 0;
+  go(...page([-3, -6]), 60);
+  assert.ok(own(x, y)[1] > -3.8, "he walks through the balustrade");
+});

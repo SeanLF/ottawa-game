@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 type Pen = CanvasRenderingContext2D;
-export type Drawn = "stone" | "marble" | "carpet" | "pile" | "wood" | "vault";
+export type Drawn = "stone" | "marble" | "carpet" | "pile" | "wood" | "vault" | "rubble" | "copper";
 const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const smooth = (a: number, b: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -70,7 +70,27 @@ const wood = (g: Pen): void => {
   fill(g, "#fff");
   for (let k = 0; k < 4; k += 1) { const v = 212 + chance() * 43; fill(g, `rgb(${v},${v},${v})`, k * 256, 0, 256, 1024); for (let n = 0; n < 60; n += 1) fill(g, `rgba(60,34,14,${0.03 + chance() * 0.08})`, k * 256 + chance() * 256, 0, 1 + chance() * 4, 1024); fill(g, "rgba(30,16,8,0.55)", k * 256, 0, 3, 1024); }
 };
-const KINDS: Record<Drawn, { size: number; metres: number; how: (g: Pen, ground: string) => void }> = { vault: { size: SIZE, metres: 1, how: plaster }, stone: { size: 1024, metres: 2.6, how: stone }, marble: { size: 1024, metres: 4.2, how: marble }, carpet: { size: 1024, metres: 5, how: carpet }, pile: { size: 1024, metres: 5, how: pile }, wood: { size: 1024, metres: 2.4, how: wood } };
+/** Rough stones of many lengths in uneven rows, grey and buff, with pale mortar between them. */
+const rubble = (g: Pen): void => {
+  const chance = lots(43), rows = [58, 74, 46, 82, 62, 50, 90, 54, 70, 48, 84, 60, 76, 52, 66, 52];
+  fill(g, "#d8cfbf");
+  let y = 0;
+  for (const high of rows) {
+    const start = chance() * 120;
+    let x = 0;
+    while (x < 1024) { const wide = Math.min(1024 - x, 60 + chance() * 170), left = 1024 - x - wide, long = left < 60 ? 1024 - x : wide, v = 164 + chance() * 84, buff = chance() * 24, two = chance() < 0.16 ? high * 0.5 : high; for (const [a, h] of two < high ? [[0, two], [two, high - two]] : [[0, high]]) { const s = v + (a ? 14 : 0); for (const q of [0, -1024]) { fill(g, `rgb(${s},${s - 6 - buff * 0.35},${s - 16 - buff})`, start + x + q + 3, y + a + 3, long - 5, h - 5); fill(g, "rgba(255,250,238,0.22)", start + x + q + 3, y + a + 3, long - 5, 4); fill(g, "rgba(50,40,30,0.3)", start + x + q + 3, y + a + h - 7, long - 5, 5); } } x += long; }
+    y += high;
+  }
+  for (let k = 0; k < 2600; k += 1) fill(g, `rgba(${chance() < 0.5 ? "60,50,40" : "255,250,240"},${0.05 + chance() * 0.12})`, chance() * 1024, chance() * 1024, 4 + chance() * 26, 2 + chance() * 5);
+};
+/** Sheets of old copper between standing seams. */
+const copper = (g: Pen): void => {
+  const chance = lots(29);
+  for (let k = 0; k < 8; k += 1) { let y = -chance() * 300; while (y < 1024) { const high = 200 + chance() * 260, v = 196 + chance() * 56, warm = chance() * 26; fill(g, `rgb(${v - 10 + warm},${v},${v - 8 - warm})`, k * 128, y, 128, high); fill(g, "rgba(20,50,42,0.4)", k * 128, y, 128, 3); y += high; } }
+  for (let k = 0; k < 420; k += 1) fill(g, `rgba(${chance() < 0.4 ? "60,70,50" : "230,255,240"},${0.05 + chance() * 0.1})`, chance() * 1024, chance() * 1024, 3 + chance() * 12, 40 + chance() * 200);
+  for (let k = 0; k < 8; k += 1) { fill(g, "rgba(235,255,245,0.5)", k * 128, 0, 4, 1024); fill(g, "rgba(16,42,36,0.55)", k * 128 + 4, 0, 5, 1024); }
+};
+const KINDS: Record<Drawn, { size: number; metres: number; how: (g: Pen, ground: string) => void }> = { vault: { size: SIZE, metres: 1, how: plaster }, stone: { size: 1024, metres: 2.6, how: stone }, marble: { size: 1024, metres: 4.2, how: marble }, carpet: { size: 1024, metres: 5, how: carpet }, pile: { size: 1024, metres: 5, how: pile }, wood: { size: 1024, metres: 2.4, how: wood }, rubble: { size: 1024, metres: 3.4, how: rubble }, copper: { size: 1024, metres: 4.4, how: copper } };
 const made = new Map<string, THREE.Texture>();
 /** A surface drawn by the page itself. Every hall shares it; its colour is in the shape or the material, only a carpet is drawn on its own `ground`. */
 export const drawn = (kind: Drawn, ground = "#ffffff"): THREE.Texture => {

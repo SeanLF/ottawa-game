@@ -1,5 +1,5 @@
 import sizes from "./doors.json" with { type: "json" };
-import type { Door, Plan, Point, Segment } from "./plan.ts";
+import { type Door, type Plan, type Point, riseOf, type Segment } from "./plan.ts";
 
 export interface Lane { door: Door; high: number; walled: boolean; hold: (x: number, y: number) => Point; floor: (x: number, y: number) => number }
 export const outOf = (d: Door, x: number, y: number): number => (x - d.at[0]) * d.out[0] + (y - d.at[1]) * d.out[1];
@@ -9,7 +9,14 @@ export const spotOf = (d: Door, side: number, out: number): Point => [d.at[0] + 
 export const openOf = (d: Door): number => d.open ?? sizes.open;
 /** The height of a way that starts level with the door and goes from bend to bend. */
 const under = (bends: readonly (readonly [number, number])[], far: number): number => { let [x, z] = [0, 0]; for (const [a, b] of bends) { if (far < a) return z + (b - z) * (far - x) / (a - x); [x, z] = [a, b]; } return z; };
-const LEVEL = 0.2, STAIRS = 1, SHOULDER = 0.2, STEPPED = 1.5, FUNNEL = 1.5;
+const LEVEL = 0.2, STAIRS = 1, SHOULDER = 0.2, STEPPED = 1.5, FUNNEL = 1.5, /** Metres between him and a wall beside the way. */ KEEP = 0.34;
+/** Moves a place away from the walls it is too near to. */
+const apart = (walls: readonly Segment[], x: number, y: number): Point => {
+  for (const [ax, ay, bx, by] of walls) { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))), px = x - ax - dx * u, py = y - ay - dy * u, far = Math.hypot(px, py); if (far < KEEP && far > 1e-6) { x += px / far * (KEEP - far); y += py / far * (KEEP - far); } }
+  return [x, y];
+};
+/** The height of the steps at a place; beside them that of their foot. */
+const over = (floors: NonNullable<NonNullable<Door["porch"]>["floors"]>, x: number, y: number): number | null => { const f = floors.find(({ box: [x0, y0, x1, y1] }) => x >= x0 && x <= x1 && y >= y0 && y <= y1); return f ? riseOf(f, x, y) : null; };
 
 export const lanes = (plan: Plan) => {
   const floorOf = (level: number): number => plan.stories.find((s) => s.level === level)?.floor ?? 0, spot: Point = [0, 0];
@@ -18,12 +25,14 @@ export const lanes = (plan: Plan) => {
     return {
       door, walled, high: door.high ?? sizes.high + (rise > STAIRS ? rise : 0),
       hold: (x, y) => {
-        const out = outOf(door, x, y), side = sideOf(door, x, y), held = walled || out > -SHOULDER ? Math.max(-room(out), Math.min(room(out), side)) : side;
+        const out = outOf(door, x, y), side = sideOf(door, x, y);
+        if (porch?.walls && out > sizes.front) { const [a, b] = apart(porch.walls, -side, sizes.front - out), [p, q] = spotOf(door, -a, sizes.front - b); spot[0] = p; spot[1] = q; return spot; }
+        const held = walled || out > -SHOULDER ? Math.max(-room(out), Math.min(room(out), side)) : side;
         spot[0] = x + door.out[1] * (held - side);
         spot[1] = y - door.out[0] * (held - side);
         return spot;
       },
-      floor: (x, y) => { const out = outOf(door, x, y); return porch && out > sizes.front ? door.street + under([...(porch.bends ?? []), [porch.deep, porch.foot - door.street]], out - sizes.front) : door.street + rise * Math.max(0, Math.min(1, -out / door.run)); },
+      floor: (x, y) => { const out = outOf(door, x, y); if (porch?.floors && out > sizes.front) return door.street + (over(porch.floors, -sideOf(door, x, y), sizes.front - out) ?? porch.foot - door.street); return porch && out > sizes.front ? door.street + under([...(porch.bends ?? []), [porch.deep, porch.foot - door.street]], out - sizes.front) : door.street + rise * Math.max(0, Math.min(1, -out / door.run)); },
     };
   });
   const lane = (x: number, y: number, z: number): Lane | null => {

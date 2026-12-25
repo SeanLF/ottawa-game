@@ -43,5 +43,11 @@
   "stove": { "size": [1.1, 1.1], "keeps": "round", "seats": [] },
   "gasolier": { "size": [1.5, 1.5], "keeps": "none", "seats": [] },
   "gaslight": { "size": [0.3, 0.4], "keeps": "none", "seats": [] },
-  "canopy": { "size": [5, 0.4], "keeps": "none", "seats": [] }
+  "canopy": { "size": [5, 0.4], "keeps": "none", "seats": [] },
+  "member": { "size": [1.8, 0.7], "keeps": "long", "seats": [[-0.45, -0.66, 0], [0.45, -0.66, 0]] },
+  "speaker": { "size": [3.4, 3], "keeps": "box", "seats": [] },
+  "clerks": { "size": [1.6, 5.8], "keeps": "long", "seats": [[0, -3.16, 0]] },
+  "drape": { "size": [2.4, 0.2], "keeps": "none", "seats": [] },
+  "slats": { "size": [3, 0.1], "keeps": "none", "seats": [] },
+  "tribune": { "size": [20, 0.2], "keeps": "none", "seats": [] }
 }
