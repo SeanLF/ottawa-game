@@ -38,7 +38,7 @@ const packed = (width: number, ...holes: number[]) => text.superRefine((code, sa
 const raw = (width: number) => text.refine((code) => bytes(code).length % width === 0, `not rows of ${width} bytes`);
 const exactly = (size: number) => text.refine((code) => bytes(code).length === size, `not ${size} bytes`);
 const picture = z.templateLiteral(["data:image/", z.enum(["webp", "png"]), ";base64,", z.string()]);
-const painted = text.refine((code) => bytes(code).length % 2 === 0 && unpack(code).every((m) => m.kind >= 1 && m.kind <= 7 && m.wide > 0 && m.at.length > 1 && m.at.flat().every(Number.isFinite)), "road paint that does not read back");
+const painted = text.refine((code) => bytes(code).length % 2 === 0 && unpack(code).every((m) => (m.kind >= 1 && m.kind <= 7 || m.kind === 12) && m.wide > 0 && m.at.length > 1 && m.at.flat().every(Number.isFinite)), "road paint that does not read back");
 const sign: z.ZodType<Sign> = z.tuple([number, number, number, number, number, number, text, text]);
 
 export const tile = z.looseObject({
