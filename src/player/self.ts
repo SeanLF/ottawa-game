@@ -52,9 +52,12 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const held = p.ride ? null : hold.now, whole = held?.figure.whole ?? all, shown = seen && !drawn;
     all.visible = shown && !held;
     if (hold.now) { hold.now.figure.whole.visible = shown && held !== null; if (!shown || !held) hold.now.carry(0); }
-    pace(g, acts, p.speed, p.high || p.ride !== null, dt);
-    const turned = (held?.aims() ? body.look : p.face) - faces;
+    const feet = held?.feet?.({ look: body.look, way: p.face, speed: p.speed }) ?? { to: held?.aims() ? body.look : p.face, back: false };
+    pace(g, acts, p.speed, p.high || p.ride !== null, dt, feet.back);
+    const turned = feet.to - faces;
     faces += Math.atan2(Math.sin(turned), Math.cos(turned)) * (held ? 1 - Math.exp(-14 * dt) : 1);
+    const aside = body.look - faces;
+    held?.turns?.(Math.atan2(Math.sin(aside), Math.cos(aside)), body.tilt);
     if (!shown) return;
     (held?.floor ?? floor).value = p.z;
     whole.position.set(p.x, p.z, -p.y);

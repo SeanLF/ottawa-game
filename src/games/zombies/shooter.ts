@@ -27,7 +27,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
   ray.layers.enableAll();
   sounds.fetch(make.sound);
   await view.warm([...own.all, fly.all, light.all, scars.all]);
-  let gun = loaded(make), down = false, up = false, aims = false, aim = 0, pulls = -9, held = false, given = 0, gave = 0, step = 0, rise = REST, side = REST, kick = REST, twist = REST, shots = 0, load = 0, wisp = 0, bloom = 0, speed = 0, low = 0, near: ReturnType<typeof nearest> = null, was = { x: me.x, y: me.y };
+  let gun = loaded(make), eyes = false, down = false, up = false, aims = false, aim = 0, pulls = -9, held = false, given = 0, gave = 0, step = 0, rise = REST, side = REST, kick = REST, twist = REST, shots = 0, load = 0, wisp = 0, bloom = 0, speed = 0, low = 0, near: ReturnType<typeof nearest> = null, was = { x: me.x, y: me.y };
   const calm = (): number => 1 - CALM * aim;
   const grab = { press: (button: number): void => { if (button === 0) { pulls = uni.uT.value; down = true; } if (button === 2) aims = true; }, release: (button: number): void => { if (button === 0) down = false; if (button === 2) aims = false; }, calm };
   own.hold.calm = () => calm() * dragged(near?.near ?? 0);
@@ -38,9 +38,17 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
     aims = down = false;
     pulls = -9;
     if (on) input.on("reload", loads);
-    hold.now = on ? own.hold : null;
-    if (!on) { own.glow(camera, 1); own.hold.figure.whole.visible = false; own.hold.carry(0); own.first(camera, false, { aim, kick: 0, since: 9, load: 0, step, go: 0 }); aim = 0; }
+    if (on) hold.now = own.hold;
     view.seize(on ? grab : null);
+  };
+  /** It is back in his belt: nothing of it is drawn any more. */
+  const gone = (): void => {
+    if (hold.now === own.hold) hold.now = null;
+    own.glow(camera, 1);
+    own.hold.figure.whole.visible = false;
+    own.hold.carry(0);
+    own.first(camera, false, { aim, kick: 0, since: 9, load: 0, step, go: 0 });
+    aim = 0;
   };
   const plain = (v: THREE.Vector3): Triple => [v.x, -v.z, v.y];
   /** The place on the car itself, where its box was hit: the box is coarse, a mark has to lie on the paint. */
@@ -107,10 +115,12 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
     step: (dt: number, on: boolean, targets: readonly T[]): { bang: boolean } => {
       const t = uni.uT.value, before = gun, pad = input.hold("fire") > 0.45, far = Math.min(1, Math.hypot(me.x - was.x, me.y - was.y));
       raise(on);
-      let went = false;
+      let went = false, wants = false;
       if (up) {
         if (pad && !held || make.auto && (pad || down)) pulls = t;
-        const wants = aims || input.hold("aim") > 0.3, runs = speed > RUNS && input.hurries() && !wants && t - pulls > LATE && t - gun.shot > 0.35;
+        if (t - pulls < LATE && gun.filled === null) own.pulls();
+        wants = aims || input.hold("aim") > 0.3;
+        const runs = speed > RUNS && input.hurries() && !wants && t - pulls > LATE && t - gun.shot > 0.35;
         aim += ((wants ? 1 : 0) - aim) * (1 - Math.exp(-EASE * dt));
         low += ((runs ? 1 : 0) - low) * (1 - Math.exp(-LOWERS * dt));
         if (runs) gun = broken(gun);
@@ -118,7 +128,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
         const [aside, along] = input.stick("look"), [across, ahead] = input.stick("walk"), eye: Triple = [camera.position.x, -camera.position.z, camera.position.y];
         near = input.device() === "pad" ? nearest(eye, me.look, me.tilt, targets, CONE, make.reaches / 2) : null;
         if (near) me.look += pulled(near, Math.max(Math.hypot(aside, along), 0.6 * Math.hypot(across, ahead)), dt);
-        if (t - pulls < LATE) {
+        if (t - pulls < LATE && own.ready(eyes)) {
           const next = fire(gun, make, t);
           gun = next.gun;
           went = next.bang;
@@ -131,6 +141,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
             twist = pushed(twist, HARD * sway * 2 * Math.min(1.3, make.kick));
             wisp = WISPS;
             own.flash();
+            own.fires(make.kick);
             sounds.shot(make.sound, echoes(view.wall, me.x, me.y, me.look));
             rumble("shot", Math.min(1, 0.6 + 0.25 * make.kick), 0.5, 50 + 40 * make.kick);
             bang(targets);
@@ -141,7 +152,11 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
         if (load > gone) for (const is of stepped(gone, load)) sounds.load(make.sound, is);
         if (make.slides?.from && gun.filled === null && t - gun.shot >= make.slides.from && t - dt - gun.shot < make.slides.from) sounds.load(make.sound, "slide");
       }
+      else aim *= Math.exp(-EASE * dt);
       held = pad;
+      const had = own.out();
+      own.step(dt, { on, aims: wants || targets.length > 0, loads: Math.max(0, load), speed });
+      if (had > 0 && own.out() === 0) gone();
       bloom = bloomed(bloom, dt, went ? 1 : 0);
       if (dt) speed += (far / dt - speed) * (1 - Math.exp(-12 * dt));
       rise = sprung(rise, dt);
@@ -154,8 +169,8 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
       gave = side.at;
       step += far * 3.1;
       was = { x: me.x, y: me.y };
-      if (up) {
-        const eyes = Math.hypot(camera.position.x - me.x, camera.position.z + me.y) < EYES;
+      if (own.out() > 0) {
+        eyes = Math.hypot(camera.position.x - me.x, camera.position.z + me.y) < EYES;
         own.first(camera, eyes, { aim, kick: kick.at, since: t - gun.shot, twist: twist.at, low, load: Math.max(0, load), step, go: dt ? Math.min(1, far / dt / 1.6) : 0 });
         const zoom = 1 - (1 - make.zoom) * aim * aim * (3 - 2 * aim), punch = 1 - PUNCH * make.kick * Math.max(0, kick.at);
         if (Math.abs(twist.at) > 0.01) camera.rotateZ(twist.at * ROLL * make.kick);
@@ -168,6 +183,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
       scars.step((car) => !town.street()?.rides.includes(car as Ride));
       return { bang: went };
     },
-    stow: (): void => { raise(false); input.on("reload", () => {}); own.stow(); fly.stow(); light.stow(); scars.stow(); },
+    out: own.out,
+    stow: (): void => { raise(false); gone(); input.on("reload", () => {}); own.stow(); fly.stow(); light.stow(); scars.stow(); },
   };
 };

@@ -267,6 +267,7 @@ const held = async (id: GunId, shots: [aim: number, kick: number, load: number, 
     camera.position.fromArray({ eyes: [0, 1.66, 0], hands: [-0.55, 1.75, -0.95], beside: [-3.2, 1.5, 0.6], back: [-1.1, 1.9, -2.6] }[view]);
     if (view === "hands") camera.lookAt(0.05, 1.5, -0.42); else if (!first) camera.lookAt(0, 1.1, 0.2);
     camera.updateMatrixWorld();
+    for (let n = 0; n < 3; n += 1) own.step(1, { on: true, aims: true, loads: load, speed: 0 });
     own.first(eye, first, { aim, kick, since: kick ? 0.04 : 9, load, step: 0.6, go: 0 });
     own.hold.figure.whole.visible = !first;
     own.hold.figure.play([row, 1, 1, 0], 0);

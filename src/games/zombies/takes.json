@@ -1,0 +1,13 @@
+{
+  "short": {
+    "level": { "from": "lafan1", "take": "aiming1_subject1", "first": 5722, "last": 5768, "faces": "gun" },
+    "acts": {
+      "aim": { "from": "lafan1", "take": "aiming1_subject1", "first": 4486, "last": 4556, "faces": "gun", "stands": true, "sways": 0.15, "loops": 12 },
+      "steps": { "from": "lafan1", "take": "aiming1_subject1", "first": 5722, "last": 5768, "faces": "gun", "sways": 0.25, "cycle": true, "loops": 6 },
+      "low": { "from": "lafan1", "take": "aiming1_subject1", "first": 5990, "last": 6060, "faces": "way", "cycle": true, "loops": 6 },
+      "draw": { "from": "lafan1", "take": "aiming1_subject1", "first": 6122, "last": 6146, "faces": "way", "back": true },
+      "shoot": { "from": "mesh2motion", "take": "pistol-shoot", "adds": true },
+      "reload": { "from": "mesh2motion", "take": "pistol-reload" }
+    }
+  }
+}
