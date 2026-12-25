@@ -23,3 +23,8 @@ Horse: Horse Run Cycle On Place by Amitesh Nandan, https://sketchfab.com/3d-mode
 Outdoor rinks
 Outlines: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright
 Kinds, huts and lights of the rinks: City of Ottawa open data, layer Outdoor Rinks, https://maps.ottawa.ca/arcgis/rest/services/Parks_Inventory/MapServer/13
+
+Tennis and pickleball courts
+Outlines: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright
+Names, surfaces and lamps of the courts: City of Ottawa open data, layers Tennis Courts and Pickleball Courts, https://maps.ottawa.ca/arcgis/rest/services/Parks_Inventory/MapServer
+Forehand and backhand: The used tennis motion capture dataset was obtained from https://tennisdb.cs.pollub.pl at the Lublin University of Technology. Changed: one of each, right-handed, 33 pictures a second, fitted to the people of this map

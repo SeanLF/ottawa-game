@@ -2,17 +2,15 @@ import { lights } from "../chrome/lights";
 import { me, uni } from "../core";
 import type { Order, Person } from "../folk";
 import type { Board } from "../games/board";
-import { quietAt } from "../games/quiet";
 import { patience } from "./chase.ts";
-import { dims, type End, ended, release, says } from "./end.ts";
+import { dims, type End, ended, outlook, release, says } from "./end.ts";
 import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
 import { comes, gives, rules } from "./law.ts";
 import type { officers } from "./officers.ts";
 import type { Site } from ".";
-import { landing } from "./taking.ts";
 import type { whistle } from "./whistle.ts";
 
-const FRESH = 7, FAR = 140, CLEAR = 1.6, SETTLED = 0.6;
+const FRESH = 7, FAR = 140, SETTLED = 0.6;
 /** The maple leaves he has, and the Mounties who come for them. They are loaded with the first leaf. */
 export const wanted = (site: Site, sound: ReturnType<typeof whistle>, { board, caught }: { board: (now: Board | null) => void; caught: () => string }) => {
   let law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), told = "", end: End = null, rose = -99, known = 0, chase: Awaited<ReturnType<typeof officers>> | null = null, asked = false;
@@ -24,13 +22,12 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, { board, c
     import("./officers.ts").then((m) => m.officers({ ...site, crowd: () => crowd }, rules, comes, sound)).then((now) => { chase = now; }).catch((e) => { asked = false; console.warn("no officers", String(e)); });
   };
   const freed = (): void => {
-    const to = release(grown().filter((p) => quietAt(p.x, p.y) === null), me, FAR, site.free);
+    const to = release(grown(), me, FAR, (p) => outlook(p, site.free));
     law = CLEAN;
     chase?.leave();
     if (!to) return;
-    const { x, y } = landing({ x: to.x, y: to.y, face: to.face }, me, CLEAR, site.free);
-    me.x = x;
-    me.y = y;
+    me.x = to.x;
+    me.y = to.y;
     site.turn(to.face);
   };
   const tells = (now: Board | null): void => { const next = JSON.stringify(now); if (next !== told) { told = next; board(now); } };
@@ -51,16 +48,16 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, { board, c
       if (shows) board(null);
     },
     step: (dt: number, { here, speed, riding, robbed }: { here: boolean; speed: number; riding: boolean; robbed: readonly Person[] }): void => {
-      const t = uni.uT.value, before = law.leaves, was = end?.kind, quiet = quietAt(me.x, me.y) !== null, off = (p: Person): number => Math.hypot(p.x - me.x, p.y - me.y);
+      const t = uni.uT.value, before = law.leaves, was = end?.kind, off = (p: Person): number => Math.hypot(p.x - me.x, p.y - me.y);
       if (before || end) {
-        const close = before && speed > rules.brisk && !quiet ? grown().filter((p) => off(p) < rules.passes && !robbed.includes(p)) : [];
+        const close = before && speed > rules.brisk ? grown().filter((p) => off(p) < rules.passes && !robbed.includes(p)) : [];
         const bumps = tally(touched, close.filter((p) => off(p) < rules.touch), t, { many: rules.bumps, within: rules.within }), passes = tally(passed, riding && speed > rules.swift ? close : [], t, { many: rules.crowd, within: rules.within });
         touched = bumps.now;
         passed = passes.now;
         if (bumps.full) law = did(law, gives.bump, true, t, rules);
         if (passes.full) law = did(law, gives.crowd, true, t, rules);
       }
-      const { seen, held, arrows } = chase?.step(dt, law.leaves, here && !quiet) ?? { seen: false, held: null, arrows: [] };
+      const { seen, held, arrows } = chase?.step(dt, law.leaves, here) ?? { seen: false, held: null, arrows: [] };
       if (!law.leaves && !end) { known = 0; return; }
       const hidden = !seen && !robbed.some((p) => off(p) < rules.far);
       law = pass(law, !hidden, t, rules);

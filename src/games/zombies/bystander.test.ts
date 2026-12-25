@@ -5,12 +5,12 @@ import { grazed, mayHit, seems } from "./bystander.ts";
 import { helped, struck } from "./gun.ts";
 import { CALM, next, posed } from "./soul.ts";
 
-const plain = { safe: false, quiet: false, pram: false }, kinds = register.zombies.kinds ?? {}, still = { t: 5, fear: false, bite: false, shot: false, cures: false, spared: false, calms: 6, turns: 3 };
-test("a shot can hit a living grown-up, but never a child, a dog, somebody with a pram, a spared one or one in a quiet place", () => {
+const plain = { safe: false, pram: false }, kinds = register.zombies.kinds ?? {}, still = { t: 5, fear: false, bite: false, shot: false, cures: false, spared: false, calms: 6, turns: 3 };
+test("a shot can hit a living grown-up, but never a child, a dog, somebody with a pram or a spared one", () => {
   for (const state of ["calm", "flees"] as const) {
     assert.ok(mayHit(kinds.adults, state, plain));
     for (const kind of [kinds.children, kinds.dogs]) assert.ok(!mayHit(kind, state, plain));
-    for (const but of [{ safe: true }, { quiet: true }, { pram: true }]) assert.ok(!mayHit(kinds.adults, state, { ...plain, ...but }));
+    for (const but of [{ safe: true }, { pram: true }]) assert.ok(!mayHit(kinds.adults, state, { ...plain, ...but }));
   }
   for (const state of ["hurt", "bitten", "turning", "down", "cured"] as const) assert.ok(!mayHit(kinds.adults, state, plain));
 });

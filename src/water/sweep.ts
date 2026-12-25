@@ -5,7 +5,7 @@ export type Point = [off: number, from: "top" | "level", more: number];
 export interface Edge { a: Point; b: Point; kind: number }
 export interface Heap { at: number[]; up: number[]; look: number[]; tell: number[]; index: number[] }
 export const heap = (): Heap => ({ at: [], up: [], look: [], tell: [], index: [] });
-export const BOTH = 0, DREAM = 1, TODAY = 2, ICE = 3, ICE_TODAY = 4, FROST = 5, WARM_DREAM = 6;
+export const BOTH = 0, DREAM = 1, TODAY = 2, ICE = 3, ICE_TODAY = 4, FROST = 5, WARM_DREAM = 6, WARM = 7;
 export type Spot = [x: number, y: number, z: number];
 
 export const height = (n: Node, [, from, more]: Point) => n[from] + more;

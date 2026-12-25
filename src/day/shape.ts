@@ -9,8 +9,8 @@ const fixed = z.strictObject({ name: z.string(), month: z.int().min(1).max(12), 
 const before = z.strictObject({ name: z.string(), month: z.int().min(1).max(12), weekday: z.int().min(0).max(6), before: z.int().min(8).max(31) }), easter = z.strictObject({ name: z.string(), easter: z.int().min(-50).max(60) });
 export const shape = z.strictObject({
   people: z.record(z.enum(USES), curve),
-  /** Which use lives by the night, and how lively each evening of the week is, Sunday first. The hours before `until` belong to the evening before. */
-  nights: z.strictObject({ of: z.enum(USES), until: z.number().min(0).max(12), from: z.number().min(12).max(24), week: z.array(share).length(7) }),
+  /** Which use lives by the night, and how lively each evening of the week is, Sunday first. The hours before `until` belong to the evening before; `pull` counts how much longer people stay than in a shop. */
+  nights: z.strictObject({ of: z.enum(USES), until: z.number().min(0).max(12), from: z.number().min(12).max(24), week: z.array(share).length(7), pull: z.number().min(0.5).max(5) }),
   feast: z.record(z.enum(USES), share), idle: z.partialRecord(z.enum(USES), share),
   /** How much of the traffic only passes through and does not care what stands beside the street. */
   through: z.object({ cars: share, bikes: share }), rest: z.object({ cars: hours, bikes: hours }), floor: share,

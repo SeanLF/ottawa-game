@@ -17,9 +17,21 @@ export const says = (end: End, { leaves, hidden, fresh }: { leaves: number; hidd
   if (fresh) return "Mounties are after you. Get out of their sight, and the leaves fall one by one.";
   return hidden ? "They do not see you. Stay out of sight." : "";
 };
-/** Where he stands free again: some streets away, out of their sight, and as near as that allows. */
-export const release = <T extends { x: number; y: number }>(places: readonly T[], from: { x: number; y: number }, least: number, open: (x: number, y: number) => boolean): T | null => {
-  let best: T | null = null, far = Infinity;
-  for (const p of places) { const d = Math.hypot(p.x - from.x, p.y - from.y); if (d > least && d < far && open(p.x, p.y)) { far = d; best = p; } }
-  return best;
+interface Spot { x: number; y: number }
+const BEHIND = 2.5, AHEAD = 12, BROAD = 0.9, STEP = 0.5, ASIDE = 1.2;
+/** Where somebody walks he can stand too: with the street before him, never a wall. Null where neither way along it is open. */
+export const outlook = ({ x, y, face }: Spot & { face: number }, open: (x: number, y: number) => boolean): (Spot & { face: number }) | null => {
+  for (const turn of [face, face + Math.PI]) for (const side of [ASIDE, -ASIDE]) {
+    const c = Math.cos(turn), s = Math.sin(turn), at = { x: x - s * side, y: y + c * side };
+    let clear = true;
+    for (let d = -BEHIND; clear && d <= AHEAD; d += STEP) for (const w of [-BROAD, 0, BROAD]) clear &&= open(at.x + c * d - s * w, at.y + s * d + c * w);
+    if (clear) return { ...at, face: turn };
+  }
+  return null;
+};
+/** Where he stands free again: some streets away, and as near as that and an open place allow. */
+export const release = <T extends Spot, P>(places: readonly T[], from: Spot, least: number, place: (p: T) => P | null): P | null => {
+  const all = places.map((p) => ({ p, far: Math.hypot(p.x - from.x, p.y - from.y) })).filter(({ far }) => far > least).sort((a, b) => a.far - b.far);
+  for (const { p } of all) { const found = place(p); if (found) return found; }
+  return null;
 };

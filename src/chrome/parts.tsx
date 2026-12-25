@@ -10,12 +10,12 @@ import pads from "./pads.json";
 import { partsOf } from "./guide.ts";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
-import { clock } from "./fields.ts";
+import { clock, offered } from "./fields.ts";
 import { weatherLine } from "./weather.ts";
 import { world as record } from "../world";
 import { Kbd } from "./ui/kbd";
 import { Skeleton } from "./ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "./ui/select";
 import { Slider } from "./ui/slider";
 import { Switch } from "./ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
@@ -120,7 +120,7 @@ const Round = () => {
 const Stats = ({ children }: { children: ReactNode }) => {
   const large = useView("stats") === "large", busy = [useView("finding"), useView("map") === "large"].some(Boolean);
   return (
-    <Card aria-label="Statistics" role="region" className={cn("pointer-events-none absolute top-3.5 left-3.5 z-10 flex-row gap-3 rounded-[10px] bg-[#14181acc] px-2.5 py-2 font-mono text-xs font-medium text-[#f3f5f4] tabular-nums ring-0 max-sm:top-16", large && "grid gap-0", busy && "max-sm:hidden")}>
+    <Card aria-label="Statistics" role="region" className={cn("pointer-events-none absolute top-3.5 left-3.5 z-10 flex-row gap-3 rounded-[10px] bg-[#14181acc] px-2.5 py-2 font-mono text-xs font-medium text-[#f3f5f4] tabular-nums ring-0 max-sm:top-19.5", large && "grid gap-0", busy && "max-sm:hidden")}>
       {children}
     </Card>
   );
@@ -136,7 +136,7 @@ const Field = ({ says, path, disabled, bare, children }: { says: string; path: s
   const row = useView("row"), pad = useView("device") === "pad", here = pad && row === path;
   return <div role="group" aria-label={says} data-row data-here={here || undefined} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5">{!bare && <span className={cn("min-w-13 shrink-0 whitespace-nowrap transition-opacity", disabled && "opacity-50")}>{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
 };
-const copy = (text: string) => { navigator.clipboard.writeText(text).then(() => note({ symbol: "checkmark", says: `Copied ${text}` }), (e) => { console.warn("not copied", String(e)); note({ symbol: "xmark", says: "The browser did not let the page copy" }); }); };
+export const copy = (text: string, says = `Copied ${text}`) => { navigator.clipboard.writeText(text).then(() => note({ symbol: "checkmark", says }), (e) => { console.warn("not copied", String(e)); note({ symbol: "xmark", says: "The browser did not let the page copy" }); }); };
 const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; symbol: string; on: boolean; set: (on: boolean) => void }) => {
   const row = useView("row"), here = useView("device") === "pad" && row === path;
   return (
@@ -145,13 +145,14 @@ const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; sym
     </div>
   );
 };
-const Menu = ({ label, items, value, waits, set }: { label: string; items: { label: string; value: string }[]; value: string; waits: Record<string, string>; set: (v: string) => void }) => {
+const Menu = ({ label, items, value, waits, apart, set }: { label: string; items: { label: string; value: string }[]; value: string; waits: Record<string, string>; apart: string[]; set: (v: string) => void }) => {
+  const [usual, rest] = offered(items, apart, waits, value), item = (o: { label: string; value: string }) => <SelectItem key={o.value} value={o.value} disabled={o.value in waits} note={waits[o.value]}>{o.label}</SelectItem>;
   const layer = (on: boolean) => input.layer("menu", on);
   useEffect(() => () => layer(false), []);
   return (
     <Select items={items} value={value} onValueChange={(v) => { if (v) set(v); }} onOpenChange={(open) => { if (open) layer(true); }} onOpenChangeComplete={(open) => { if (!open) layer(false); }}>
       <SelectTrigger aria-label={label} className="group-aimed/field:bg-white group-aimed/field:text-[#1d1d1f] group-aimed/field:focus-visible:shadow-aim-inside"><SelectValue /></SelectTrigger>
-      <SelectContent>{items.map((o) => <SelectItem key={o.value} value={o.value} disabled={o.value in waits} note={waits[o.value]}>{o.label}</SelectItem>)}</SelectContent>
+      <SelectContent>{usual.map(item)}{rest.length > 0 && <SelectSeparator />}{rest.map(item)}</SelectContent>
     </Select>
   );
 };
@@ -181,7 +182,7 @@ export const { registry } = defineRegistry(catalog, {
     },
     Menu: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
-      return <Menu label={props.label} items={props.items} value={value ?? ""} waits={props.waits ?? {}} set={set} />;
+      return <Menu label={props.label} items={props.items} value={value ?? ""} waits={props.waits ?? {}} apart={props.apart} set={set} />;
     },
     Field: ({ props, children }) => <Field {...props}>{children}</Field>,
     ToggleGroup: ({ props, bindings }) => {

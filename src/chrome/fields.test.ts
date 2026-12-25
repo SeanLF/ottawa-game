@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
-import { aim, change, clock, type Field, fieldsOf, groupsOf, rowsOf } from "./fields.ts";
+import { aim, change, clock, type Field, fieldsOf, groupsOf, offered, rowsOf } from "./fields.ts";
 
 const shape = z.object({ season: z.enum(["spring", "summer"]).default("summer"), hour: z.number().min(0).max(24).default(9.6), layers: z.object({ cars: z.boolean() }).default({ cars: true }) });
 const fields = fieldsOf(z.toJSONSchema(shape, { io: "input" }), { "/hour": "Time" }), of = (path: string) => fields.find((f) => f.path === path) as Field;
@@ -32,6 +32,12 @@ test("a choice passes over what waits, and stays when nothing free is left on th
   assert.equal(change(f, "walk", 1, { sled: "Snow" }), "skates");
   assert.equal(change(f, "walk", 1, { sled: "Snow", skates: "Ice" }), "walk");
   assert.equal(change(f, "sled", -1, { sled: "Snow" }), "walk");
+});
+test("what waits for snow is left out of the menu, except the one he is on", () => {
+  const all = ["walk", "skates", "skis", "sled"].map((value) => ({ value })), winter = ["skis", "sled"], ids = (now: string, waits: Record<string, string>) => offered(all, winter, waits, now).map((list) => list.map((o) => o.value));
+  assert.deepEqual(ids("walk", { skates: "Ice", skis: "Snow", sled: "Snow" }), [["walk", "skates"], []]);
+  assert.deepEqual(ids("skis", { skates: "Ice", skis: "Snow", sled: "Snow" }), [["walk", "skates"], ["skis"]]);
+  assert.deepEqual(ids("walk", {}), [["walk", "skates"], ["skis", "sled"]]);
 });
 test("a choice with one answer is no setting, so the row Game waits for its first game", () => {
   const paths = (games: string[]) => fieldsOf(z.toJSONSchema(z.object({ game: z.enum(["none", ...games]) }))).map((f) => f.path);

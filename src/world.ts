@@ -8,7 +8,8 @@ const KEY = "world", ears = new Set<(now: State, old: State) => void>(), url = n
 const saved = (): unknown => { try { const was = JSON.parse(localStorage.getItem(KEY) ?? "{}"); return "season" in was && !("month" in was) ? { ...was, month: monthOf[was.season as Season] } : was; } catch { return {}; } };
 const first = () => restored(url.has("still") ? {} : { ...saved() as object, game: sessionStorage.getItem("game") }, {
   ...(url.has("hour") && { hour: Number(url.get("hour")) }), ...(url.has("season") && { month: monthOf[url.get("season") as Season] }), ...(url.has("month") && { month: Number(url.get("month")) }),
-  ...(url.has("now") && { now: true }), ...(url.has("dream") && { style: url.get("dream") === "1" ? "solarpunk" : "today" }), ...(url.has("game") && { game: url.get("game") }), ...(url.has("ride") && { ride: url.get("ride") }), ...(url.has("camera") && { camera: url.get("camera") }),
+  ...((url.has("hour") || url.has("month")) && { now: false }), ...(url.has("now") && { now: true }), ...(url.has("dream") && { style: url.get("dream") === "1" ? "solarpunk" : "today" }),
+  ...(url.has("game") && { game: url.get("game") }), ...(url.has("ride") && { ride: url.get("ride") }), ...(url.has("camera") && { camera: url.get("camera") }),
 });
 let state: State = first();
 export const world = {

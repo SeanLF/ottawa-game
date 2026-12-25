@@ -3,13 +3,13 @@ import { input } from "../controls";
 import { me, uni } from "../core";
 import type { Folk, Order, Person } from "../folk";
 import type { Stage } from "../games";
-import { quietAt } from "../games/quiet";
 import { register } from "../games/register.ts";
 import { rowOf } from "../people/clothes";
 import { rows, type Vehicle } from "../player/move.ts";
 import { type Mount, taken } from "../player/taken.ts";
 import type { Parked, Ride } from "../traffic";
 import { world } from "../world";
+import { rules } from "./law.ts";
 import { changes, KINDS, waiting } from "./stands.ts";
 import { landing, meant, rides, type Spot, upset } from "./taking.ts";
 import { wanted } from "./wanted.ts";
@@ -113,10 +113,10 @@ export const taking = (site: Site) => {
       if (out) stock();
       if (minded()) law.step(dt, { here: here !== null, speed: pose.speed, riding: pose.ride !== null, robbed: [...robbed.keys()] }); else law.drop(dt, world.get().game === "none");
       const was = near, eye = { x: me.x, y: me.y, look: me.look }, riders = law.riders(), known = (all: Prize[]): Prize[] => all.map((p) => (was && same(was, p) ? Object.assign(was, { x: p.x, y: p.y }) : p));
-      near = out && here && !law.held() && reachable() && quietAt(me.x, me.y) === null ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
+      near = out && here && !law.held() && reachable() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
       taken.near = near ? mountOf(near) : riders.length || crowd?.herd.length ? { ride: "horse", model: "horse", paint: "" } : null;
       if (!near) { if (was) hush(); said = 0; return; }
-      if (near !== was || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: `Take the ${rides.takes[modelOf(near)].says}`, action: "take" }, SHOW); }
+      if (near !== was || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: `${pose.ride ? "Swap for the" : "Take the"} ${rides.takes[modelOf(near)].says}`, action: "take" }, SHOW); }
     },
   };
 };
