@@ -54,9 +54,10 @@ export const open = (raw: Omit<Raw, "day" | "like" | "note"> & { note?: string }
   });
   return { note: raw.note ?? "", routes: raw.routes, signs: raw.signs, stops: raw.stops, trips, path };
 };
-export const spot = ({ at, far, kind }: Path, s: number): Spot => {
+export const spot = ({ at, far, kind }: Path, s: number, to: Spot = { x: 0, y: 0, dx: 0, dy: 0, kind: GROUND }): Spot => {
   const k = seek(far, s), l = far[k] - far[k - 1] || 1, t = (s - far[k - 1]) / l, ax = at[k * 2 - 2], ay = at[k * 2 - 1], ux = at[k * 2] - ax, uy = at[k * 2 + 1] - ay;
-  return { x: ax + ux * t, y: ay + uy * t, dx: ux / l, dy: uy / l, kind: kind[t < 0.5 ? k - 1 : k] };
+  to.x = ax + ux * t; to.y = ay + uy * t; to.dx = ux / l; to.dy = uy / l; to.kind = kind[t < 0.5 ? k - 1 : k];
+  return to;
 };
 export const rail = ({ z, far }: Path, s: number): number => (z ? read(z, far, s) : 0);
 const pull = (tau: number, r: number): number => (tau < r ? (tau * tau) / (2 * r * (1 - r)) : tau > 1 - r ? 1 - (1 - tau) ** 2 / (2 * r * (1 - r)) : (tau - r / 2) / (1 - r));

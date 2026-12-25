@@ -100,9 +100,10 @@ export const landmarks = async (scene: THREE.Scene) => {
     scene.add(f.all);
     return [{ mark, ...f }];
   });
+  const levelsOf = new Map(list.map((mark) => [mark, LEVELS.filter(([tag]) => mark.levels?.includes(tag) ?? true)]));
   const show = (hidden: (own: number) => boolean) => {
     for (const mark of list) {
-      const far = Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r, levels = LEVELS.filter(([tag]) => mark.levels?.includes(tag) ?? true);
+      const far = Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r, levels = levelsOf.get(mark) ?? LEVELS;
       const dream = both(mark) ? 0 : dreamAt(mark.mx, mark.my), now = mark.own.some(hidden) || dream > 0.98 ? -1 : levels.findIndex(([, to]) => far < reach(mark, to));
       if (now >= 0) {
         const [tag] = levels[now];
