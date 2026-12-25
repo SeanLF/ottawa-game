@@ -1,6 +1,7 @@
 import type * as THREE from "three";
 import { company } from "../bodies";
 import { me } from "../core";
+import { banks } from "../seats/places.ts";
 import { skies } from "../skies";
 import { world } from "../world";
 import { lingers } from "./doors";
@@ -12,15 +13,17 @@ const FAR = 70, MOST = 24, MOVED = 6;
 export const terrace = async (scene: THREE.Scene, tables: () => Table[], height: (x: number, y: number) => number | null) => {
   const crowd = await company(scene), { all, grown } = crowd;
   let near: Seat[] = [], looked = [1e9, 1e9, -1], dream = -1;
+  const served = (): boolean => near.length > 0 && world.get().game === "none" && skies().rain <= 0.05;
+  banks.set("terraces", { near: () => [], sat: () => (served() ? near : []) });
   return { here: (): readonly Seat[] => near, step: (): void => {
-    const { hour, month, game } = world.get(), slot = Math.floor(hour * 6) + month * 1000;
+    const { hour, month } = world.get(), slot = Math.floor(hour * 6) + month * 1000;
     if (Math.hypot(looked[0] - me.x, looked[1] - me.y) > MOVED || looked[2] !== slot || dream !== me.dream) {
       looked = [me.x, me.y, slot];
       dream = me.dream;
       const d = day(), share = me.dream || me.lift > 60 ? 0 : Math.max(lingers("food", d, hour, 0), lingers("night", d, hour, 0)) * 0.85, away = (s: { x: number; y: number }): number => Math.hypot(s.x - me.x, s.y - me.y);
       near = share < 0.03 ? [] : seated(tables().filter((t) => away(t) < FAR), share).sort((a, b) => away(a) - away(b)).slice(0, MOST);
     }
-    if (!near.length || game !== "none" || skies().rain > 0.05) return;
+    if (!served()) return;
     crowd.begin();
     for (const { x, y, face, own } of near) {
       const kind = own % grown, [first, count, fps] = all[kind].acts.sit ?? all[kind].acts.stand, z = height(x, y);

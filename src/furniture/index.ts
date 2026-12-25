@@ -10,6 +10,7 @@ import { atWater, skateway } from "../water/skateway";
 import { ALWAYS, grouped, type Part, POOL, type Stand } from "./parts";
 import { inMonth, monthsOf, standing } from "./pieces";
 import { signalParts, signalStands } from "./signals";
+import { benched } from "./seats";
 import { type Group, stage } from "./stage";
 import { lines, type Row, stock } from "./stock";
 
@@ -67,6 +68,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
     if (there({ city: 1, months: ALWAYS }, x, y)) out.push(...lent.wall.posts(x, y, room));
     return out;
   };
+  benched((x, y) => [...up].flatMap(([b, groups]) => (Math.abs((b.i + 0.5) * CELL - x) < CELL && Math.abs((b.j + 0.5) * CELL - y) < CELL ? groups : [])).concat([...guests.values()].flatMap((g) => g.groups)), there);
   /** The terrace tables that stand on the shown blocks this month. */
   const patios = (): { x: number; y: number; face: number; seed: number }[] => [...up.keys()].flatMap((b) => (rows[name(b.i, b.j)] ?? []).filter(([kind, x, y]) => kinds[kind].name.startsWith("patio") && there({ city: kinds[kind].city, months: kinds[kind].months ? monthsOf(kinds[kind].months) : ALWAYS }, x, y)).map(([, x, y, face, seed]) => ({ x, y, face, seed })));
   return { step, posts, lend, back, patios, list: { kinds, rows }, shown: () => shown, beds: set.beds, lids: lids.mesh };
