@@ -6,7 +6,7 @@ import { drawers } from "../rides";
 import type { About } from "../rides/board";
 import type { Drawer } from "./cycle";
 import { type Act, figure } from "./figure";
-import { gait, type Name, pace, shown as steps, STEPS } from "./gait.ts";
+import { gait, type Name, pace, shown as steps } from "./gait.ts";
 import { rows, type Vehicle } from "./move.ts";
 import { me as body } from "../core";
 import { spring } from "../fly/limbs.ts";
@@ -23,7 +23,7 @@ import { sits } from "./sits";
 import { offered } from "../seats/places.ts";
 import { feet as soles } from "../sound/steps.ts";
 
-const WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, OWN = 0.15, NOD = 16, FLAT = 1.5, THICK = 0.16, /** His walk and his three runs, see runs.mjs. */ MOVES = "me-3", /** Whoever holds something was made for a walk and a jog. */ HELD = 1;
+const WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, OWN = 0.15, NOD = 16, FLAT = 1.5, THICK = 0.16, /** His walk and his three runs, see runs.mjs. */ MOVES = "me-3";
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
 const half = (file: string): Promise<Uint16Array> => get(file).then((r) => r.arrayBuffer()).then((b) => new Uint16Array(b));
 const jumps = async (): Promise<{ made: Jumper; bones: string[] }> => { const [about, own, walks] = await Promise.all([get("me-jumps-1.json").then((r) => r.json() as Promise<Jumps>), half("me-jumps-1.bones"), half(`${MOVES}.bones`)]); return { made: jumper(about, own, walks), bones: about.bones }; };
@@ -76,7 +76,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const feet = held?.feet?.({ look: body.look, way: p.face, speed: p.speed }) ?? (own ? footing({ look: body.look, way: Math.atan2(p.goes.y, p.goes.x), speed: p.speed }, true, behind) : { to: held?.aims() ? body.look : p.face, back: false });
     behind = feet.back;
     /** His steps wait while he is in the air, and go on with the foot he lands on. */
-    if (!p.air) pace(g, acts, p.speed, p.high || p.ride !== null, dt, feet.back, held ? HELD : STEPS.length - 1);
+    if (!p.air) pace(g, acts, p.speed, p.high || p.ride !== null, dt, feet.back);
     const goes = steps(g, acts), a = acts[goes.a], b = acts[goes.b];
     if (high && !p.air && leaps && a[3]) { g.phase = leaps.lands(a) / a[1]; goes.x = g.phase * a[1]; if (b[3]) goes.y = g.phase * b[1]; }
     high = p.air !== null;
