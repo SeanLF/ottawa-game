@@ -1,6 +1,8 @@
 import type * as THREE from "three";
 import { me } from "../core";
 import { world } from "../world";
+import { raise } from "../raised";
+import { cheeksOf, floorsOf } from "./approach";
 import { apart, type Blueprint, planOf, type Style, staged } from "./blueprint";
 import { hall } from "./hall";
 import { HALLS } from "./halls";
@@ -18,6 +20,7 @@ interface City { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: T
 /** All houses that he can walk into. Where he stands says which one is meant: there is nothing else to remember, so it can never be wrong. */
 export const buildings = ({ outdoors, renderer, camera, mall, past, stand }: City) => {
   const sites: Site[] = HALLS.map((h) => ({ h, outline: planOf(h).outline, now: null, next: null })), style = (): Style => world.get().style, stood = ({ h }: Site): boolean => h.cities.includes(style()), centre = (): Inside | null => (past() ? null : mall());
+  for (const { h } of sites) if (h.approach) raise(floorsOf(h), cheeksOf(h), { alone: true, stands: () => h.cities.includes(style()) });
   let view: ReturnType<typeof portal> | null = null;
   const nearest = (x: number, y: number): Site | null => {
     const shops = centre();
