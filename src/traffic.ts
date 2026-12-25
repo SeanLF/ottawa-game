@@ -30,7 +30,7 @@ export interface Ride { fleet: Fleet; kind: number; path: Path; s: number; v: nu
 interface Disc { x: number; y: number; z: number; r: number; who: Ride | Box | null; walks: Walker | null }
 interface Walker { x: number; y: number; z: number; kind?: number; shy?: Shy }
 interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[]; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; people: () => Walker[]; buses?: () => Box[]; swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
-const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 180, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, TIGHT = 6, TRUCK = 1.35;
+const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 180, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, TIGHT = 6, TRUCK = 1.35, LANES = 8;
 /** A place on a path. Hundreds are asked for in every frame, so `spot` fills the one it is given. */
 interface Spot { k: number; x: number; y: number; dx: number; dy: number; up: boolean; pace: number }
 const blank = (): Spot => ({ k: 1, x: 0, y: 0, dx: 0, dy: 0, up: false, pace: 0 });
@@ -78,8 +78,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const long = (line: number[]) => { let l = 0; for (let k = 2; k < line.length; k += 2) l += Math.hypot(line[k] - line[k - 2], line[k + 1] - line[k - 1]); return l; };
   const shorten = (p: Path, least: number) => { const goal = Math.max(least, p.far[p.far.length - 1] - TAPER); if (goal >= p.far[p.far.length - 1] - 0.1) return; const at = spot(p, goal); p.at.length = at.k * 2; p.up.length = p.pace.length = p.far.length = at.k; push(p, at.x, at.y, at.up ? 1 : 0, at.pace); };
   const stops = (who: Ride): boolean => { const g = nextGate(who); return g !== undefined && g.a - who.s - who.front < 5; };
-  const back = new Map<string, number>(), load = new Map<number, number>(), queued = new Map<number, number>(), crammed = (way: number, forth: boolean): number => (load.get(way * 2 + Number(forth)) ?? 0) / Math.max(20, ways[way].long * ways[way].lanes[forth ? 0 : 1]);
-  const count = (key: number, n: number, long: number): void => { load.set(key, (load.get(key) ?? 0) + long); queued.set(key * 16 + n, (queued.get(key * 16 + n) ?? 0) + long); };
+  const back = new Map<string, number>(), load = new Float32Array(ways.length * 2), queued = new Float32Array(ways.length * 2 * LANES), crammed = (way: number, forth: boolean): number => load[way * 2 + Number(forth)] / Math.max(20, ways[way].long * ways[way].lanes[forth ? 0 : 1]);
+  const count = (key: number, n: number, long: number): void => { load[key] += long; queued[key * LANES + Math.min(n, LANES - 1)] += long; };
   const painted = new Map((net.turns ?? []).map(([way, end, arrows]) => [way * 2 + end, arrows])), plans = new Map<number, Turn[][]>();
   const planOf = (way: number, forth: boolean): Turn[][] => {
     const key = way * 2 + Number(forth), had = plans.get(key), { at, ends, lanes } = ways[way], n = at.length, node = ends[forth ? 1 : 0], hx = forth ? at[n - 2] - at[n - 4] : at[0] - at[2], hy = forth ? at[n - 1] - at[n - 3] : at[1] - at[3], lh = Math.hypot(hx, hy) || 1;
@@ -112,7 +112,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     const name = () => `${r.way} ${r.forth} ${bike ? "b" : r.lane}`, was = name();
     r.way = to;
     r.forth = forth;
-    r.lane = r.crew ? berth(ways[to].lanes[forth ? 0 : 1], r.file) : bike ? 0 : exit(r.lane, plan, on, Math.max(1, ways[to].lanes[forth ? 0 : 1]), (n) => (queued.get((to * 2 + Number(forth)) * 16 + n) ?? 0) + chance());
+    r.lane = r.crew ? berth(ways[to].lanes[forth ? 0 : 1], r.file) : bike ? 0 : exit(r.lane, plan, on, Math.max(1, ways[to].lanes[forth ? 0 : 1]), (n) => queued[(to * 2 + Number(forth)) * LANES + n] + chance());
     let line = track(ways[to], forth, r.lane, bike);
     if (!net.trim[node] && Math.hypot(line[0] - r.path.at[n * 2 - 2], line[1] - r.path.at[n * 2 - 1]) > 0.6) { shorten(r.path, r.s + r.front + 2); line = trimmed(line, TAPER, 0); }
     join(r.path, line, ways[to], rules[r.fleet]);
@@ -264,8 +264,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     const on = layers(), high = me.lift > 150, want = { cars: on.cars && !high ? Math.round(Math.min(rules.cars.most, lanesHere() / rules.cars.room) * much("cars", me.x, me.y)) : 0, bikes: on.bikes && me.lift < 90 ? Math.round(rules.bikes.most * much("bikes", me.x, me.y) * (me.dream ? 1.6 : 1)) : 0, buses: 0, ploughs: due(rules.ploughs, uni.uSeason.value.x, on.cars && !high && !me.dream) }, have = { cars: 0, bikes: 0, buses: 0, ploughs: 0 };
     if (want.ploughs && !asked) { asked = true; json<Vehicle[]>("/models/rides/machines-4.json").then((l) => garage(scene, loader, l, rules.ploughs.gangs * 6, true)).then((y) => { depot = y; }).catch((e) => { console.warn("no ploughs", String(e)); }); }
     discs.clear();
-    load.clear();
-    queued.clear();
+    load.fill(0);
+    queued.fill(0);
     for (const r of rides) { while (r.legs.length > 1 && r.legs[0].end < r.s + r.rear) r.legs.shift(); if (r.fleet !== "bikes") for (const { key: k, lane: n } of r.legs) count(k, n, r.front - r.rear + 2); }
     for (const r of rides) { have[r.fleet] += one(r); for (let d = r.rear + 1; d <= r.front - 0.6; d += 1.9) lay(r.x + r.dx * d, r.y + r.dy * d, r.z, r.wide / 2, r); if (r.fleet === "bikes") lay(r.x, r.y, r.z, 0.45, r); }
     for (const b of world.buses?.() ?? []) for (let d = b.rear + 1.1; d < b.front - 0.6; d += 1.9) lay(b.x + b.dx * d, b.y + b.dy * d, b.z, b.wide / 2, b);
