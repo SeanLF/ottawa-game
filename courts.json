@@ -1,0 +1,10 @@
+{
+  "tennis": { "size": [23.77, 10.97] },
+  "pickleball": { "size": [13.41, 6.1] },
+  "room": { "ends": [5.5, 9], "sides": [3, 7.5] },
+  "hunt": { "least": 9, "seen": 6 },
+  "gate": 1.2,
+  "roof": [[1283, -583]],
+  "tone": { "gain": [0.963, 1.002, 1.045], "share": 0.55, "paint": { "Green": [84, 116, 86], "Blue": [70, 100, 142] } },
+  "fence": { "tennis": 3 }
+}
