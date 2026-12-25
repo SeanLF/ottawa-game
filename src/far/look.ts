@@ -63,14 +63,26 @@ Skin glazed(vec2 q, float len, float top, float seed) {
   float hall1 = 0.55 + 0.45 * noise2(vec2(q.x * 0.11, floor((q.y - 0.5) / tall) * 5.0) + seed), lamp = smoothstep(tall * 0.25, tall * 0.9, b);
   return Skin(mix(metal, mix(sky, vec3(0.05, 0.06, 0.07), uNight), pane), mix(0.5, 0.16, pane), pane * uNight * vec3(1.0, 0.88, 0.68) * hall1 * (0.28 + 0.3 * lamp));
 }`;
+/** The edge of the water at the nearest beach: metres to the water and to the sand in a square window (src/beach). */
+export const uBeach = { value: new THREE.Vector4(0, 0, 512, 0) }, uEdges = { value: new THREE.DataTexture(new Uint8Array(8), 2, 2, THREE.RGFormat) };
+uEdges.value.needsUpdate = true;
+const strand = `
+uniform vec4 uBeach; uniform sampler2D uEdges;
+vec4 strand(vec2 p, float pix) {
+  vec2 at = (p - uBeach.xy) / uBeach.z; if (uBeach.w < 0.5 || at.x <= 0.0 || at.y <= 0.0 || at.x >= 1.0 || at.y >= 1.0) return vec4(0.0);
+  vec2 e = (texture(uEdges, at).rg - 0.5) * 32.0; float ice = smoothstep(0.35, 0.75, uSeason.x), here = smoothstep(-14.0, -5.0, e.y) * (1.0 - smoothstep(13.0, 15.0, abs(e.x)));
+  float sea = e.x + (noise2(p * 0.23) - 0.5) * 1.5 + (0.40 * sin(uT * 0.8 + noise2(p * 0.06) * 11.0) + 0.16 * sin(uT * 1.7 + noise2(p * 0.17 + 5.0) * 9.0)) * (1.0 - ice);
+  float sand = max(smoothstep(-0.9, 0.9, e.y + (noise2(p * 0.4) - 0.5) * 3.4), smoothstep(-6.5, -4.5, e.x) * smoothstep(-9.0, -6.0, e.y));
+  return vec4(sea, here, sand, max(here, step(-1.0, e.y)));
+}`;
 /** Kinds of walls from 10 on are these; a building of kind 13 has a model of its own, so its walls only stop him. */
 const HALL = 10, DECKS = 11, GLAZED = 12, MODEL = 13;
 export const looks = ({ heights, photos, canopy }: Files, drawn: ReturnType<typeof plan>["uniforms"] & { homes: THREE.IUniform }) => {
-  const uniforms = { uThin, uSprout, cells: uCells, canopy: { value: canopy.map }, ...drawn, wide: { value: heights[0].map }, ...Object.fromEntries(photos.map((c, k) => [`photo${k}`, { value: c.map }])) };
+  const uniforms = { uBeach, uEdges, uThin, uSprout, cells: uCells, canopy: { value: canopy.map }, ...drawn, wide: { value: heights[0].map }, ...Object.fromEntries(photos.map((c, k) => [`photo${k}`, { value: c.map }])) };
   const ground = finish(patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "farGround", `${maps}${owned}
 attribute vec3 node; flat varying float vShare; varying vec2 vAt; varying vec2 vNear; float vHold;`, `
 ${here} vec2 rel1 = node.xy + position.xy * node.z, at1 = home1 + rel1; vec4 owner = node.z < 129.0 ? ownerAt(home1 + node.xy + 64.0) : vec4(0.0);
-vShare = owner.r; vHold = owner.g; vAt = at1; vNear = rel1 + mod(home1, 2048.0); transformed = vec3(rel1.x, highAt(at1) - position.z * (node.z * 0.05 + 3.0), -rel1.y);`, `${maps}${photo}${planned}
+vShare = owner.r; vHold = owner.g; vAt = at1; vNear = rel1 + mod(home1, 2048.0); transformed = vec3(rel1.x, highAt(at1) - position.z * (node.z * 0.05 + 3.0), -rel1.y);`, `${maps}${photo}${planned}${strand}
 flat varying float vShare; varying vec2 vAt; varying vec2 vNear; float wet1 = 0.0;
 vec4 edges1(int k, float s) { s = min(s, uWin[k].z / 260.0); return smoothstep(vec4(-s), vec4(s), (texture(plans, onWin(vAt, k)) - 0.5) * uWin[k].z / 128.0); }`, {
     color_fragment: `${yields("vShare * nearBy(vAt)")}
@@ -93,8 +105,17 @@ float grey = dot(real, vec3(0.3, 0.6, 0.1)); real = mix(real, vec3(grey) * vec3(
 vec2 pav = fract(near2 / 1.5); float ps = pix1 / 1.5 + 0.006, joint = (1.0 - box1(0.012, 0.988, pav.x, ps) * box1(0.012, 0.988, pav.y, ps)) * fine1; vec3 tarmac = mix(vec3(0.118, 0.117, 0.116), vec3(0.178, 0.174, 0.168), slow1 * 0.6 + sway * 0.4) * (0.80 + 0.40 * grit), slab1 = vec3(0.36, 0.345, 0.32) * (0.86 + 0.2 * sway) * (0.9 + 0.2 * grit) * (1.0 - 0.45 * joint), dust = vec3(0.30, 0.262, 0.205) * (0.82 + 0.36 * grit) * (0.9 + 0.2 * sway), clay = vec3(0.43, 0.355, 0.285) * (0.80 + 0.25 * sway + 0.2 * (grit - 0.5));
 float path1 = smoothstep(-s1, s1, lane - 2.0); land = mix(land, dust, loose); land = mix(land, mix(slab1, clay, dr), walk); land = mix(land, mix(tarmac, mix(land, clay, path1), smoothstep(0.1, 0.8, dr)), road);
 vec2 wv = vAt * 0.012 + uT * vec2(0.012, 0.009); float ripple = noise2(wv) + 0.5 * noise2(wv * 2.7), ice = smoothstep(0.35, 0.75, uSeason.x); vec3 deep = mix(mix(vec3(0.045, 0.075, 0.062), vec3(0.075, 0.115, 0.092), ripple), mix(vec3(0.03, 0.085, 0.085), vec3(0.05, 0.13, 0.12), ripple), dr); deep = mix(deep, mix(vec3(0.36, 0.45, 0.50), vec3(0.56, 0.63, 0.68), fbm(vAt * 0.03)), ice);
+float damp1 = 0.0; vec4 sea1 = strand(vAt, pix1);
+if (sea1.w > 0.0) {
+  float s2 = 0.10 + pix1 * 0.5, in1 = smoothstep(-s2, s2, sea1.x), out1 = max(sea1.x, 0.0), print1 = mix(0.5, noise2(near2 * 2.3) * 0.6 + noise2(near2 * 5.1) * 0.4, 1.0 - smoothstep(0.05, 0.4, pix1)); damp1 = smoothstep(-3.4, -0.5, sea1.x) * sea1.y * (1.0 - ice);
+  vec3 sand1 = mix(vec3(0.47, 0.395, 0.275), vec3(0.56, 0.48, 0.345), fbm(vAt * 0.09)) * (0.84 + 0.18 * grit + 0.16 * print1); sand1 = mix(sand1, sand1 * vec3(0.52, 0.50, 0.50), damp1);
+  land = mix(land, sand1, sea1.z * (1.0 - road) * (1.0 - walk) * mix(1.0, 1.0 - in1, step(0.5, sea1.y))); wet1 = mix(wet1, in1, sea1.y);
+  float web1 = abs(noise2(vAt * 1.9 + uT * 0.21) - noise2(vAt * 2.1 - uT * 0.17 + 7.0)), light1 = (1.0 - smoothstep(0.0, 0.22, web1)) * (1.0 - smoothstep(0.1, 0.6, pix1)) * (1.0 - uNight); vec3 floor2 = vec3(0.36, 0.33, 0.225) * (0.80 + 0.32 * fbm(vAt * vec2(0.5, 0.9)) + 0.22 * light1);
+  deep = mix(deep, floor2 * mix(vec3(1.0), vec3(0.55, 0.92, 0.85), min(out1 * 0.12, 1.0)), exp(-out1 * 0.24) * sea1.y * (1.0 - ice));
+  float foam1 = (1.0 - smoothstep(0.0, 0.16 + pix1, abs(sea1.x - 0.10))) * smoothstep(0.35, 0.65, noise2(vAt * 1.3 + uT * 0.3)) * sea1.y * (1.0 - ice); deep = mix(deep, vec3(0.62, 0.66, 0.64), foam1 * 0.55);
+}
 ploughed = wet1 * (1.0 - ice * smoothstep(0.42, 0.6, fbm(vAt * 0.012)) * 0.9); ploughed = max(ploughed, max(wood * 0.62, max(road * 0.85, walk * 0.5) * (1.0 - dr)) * (1.0 - wet1)); diffuseColor.rgb = mix(land, deep, wet1);`,
-    roughnessmap_fragment: "roughnessFactor = mix(0.95, mix(0.12, 0.35, ice), wet1);",
+    roughnessmap_fragment: "roughnessFactor = mix(mix(0.95, 0.42, damp1), mix(0.12, 0.35, ice), wet1);",
     normal_fragment_begin: `float e1 = clamp(off1 * 0.02, 16.0, 128.0); vec3 slope = vec3(highAt(vAt - vec2(e1, 0.0)) - highAt(vAt + vec2(e1, 0.0)), 2.0 * e1, highAt(vAt + vec2(0.0, e1)) - highAt(vAt - vec2(0.0, e1))); normal = normalize((viewMatrix * vec4(normalize(mix(slope, vec3(0.0, 1.0, 0.0), wet1)), 0.0)).xyz);`,
   }, uniforms) as THREE.MeshStandardMaterial);
   const house = finish(patch(new THREE.MeshStandardMaterial({ roughness: 0.9 }), "farHouse", `${maps}${owned}
