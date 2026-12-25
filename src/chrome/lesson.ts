@@ -1,5 +1,6 @@
 import type { World } from "../chrome";
 import { input } from "../controls";
+import { sky } from "../fly/sky.ts";
 import { onHappen } from "../happens.ts";
 import { world as record } from "../world";
 import { calm, type Counts, type Facts, fresh, hintOf, next, type Offer, restored, saved, type Situation, skipped } from "./guide.ts";
@@ -55,7 +56,7 @@ export const lesson = (world: World) => {
     if (down > STARES) when.push("ground");
     if (against > STUCK) when.push(foot ? "wall" : "stuck");
     if (foot && low && (see("game")?.leaves?.now ?? 0) > 0) when.push("hunted");
-    if (foot && me.lift > AIR && !trip) when.push("air");
+    if (foot && me.lift > AIR && !trip && !sky.other) when.push("air");
     if (offer && foot) when.push("offer");
     if (far > FAR) when.push("far");
     if (rests > RESTS && game === "none") when.push("rests");

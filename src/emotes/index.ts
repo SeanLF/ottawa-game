@@ -18,7 +18,7 @@ const STICKS = ["walk", "look"] as const;
 const free = { walk: false, look: false };
 let site: Site | null = null, now: Playing | null = null, last: Move = "wave", waits = 0, way: readonly number[] = [], heard: () => void = () => {};
 const danced: Partial<Record<Move, Move>> = {};
-const onHill = (): boolean => HILL !== undefined && Math.hypot(me.x - HILL.x, me.y - HILL.y) < HILL.far;
+export const onHill = (): boolean => HILL !== undefined && Math.hypot(me.x - HILL.x, me.y - HILL.y) < HILL.far;
 const pushed = (stick: "walk" | "look"): boolean => Math.hypot(...input.stick(stick)) > STICK;
 const over = (): void => { now = null; heard(); };
 export const emotes = {

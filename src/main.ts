@@ -308,6 +308,7 @@ input.on("later", () => later(1));
 input.on("earlier", () => later(-1));
 input.on("season", () => world.set({ month: (world.get().month % 12) + 1 }));
 input.on("jump", walker.jump);
+input.on("bail", walker.bail);
 clockwork();
 
 const touched = touches(), SELDOM = 600_000;
