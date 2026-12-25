@@ -1,3 +1,4 @@
+import { embassies } from "./embassies";
 import * as THREE from "three";
 import { days, lure } from "./day";
 import { terrace } from "./day/terrace";
@@ -199,6 +200,7 @@ late("day", days());
 const beds = bushes((x, y) => { const b = blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`); return (b?.older ?? b)?.grove; }, () => Boolean(me.dream));
 const crowd = late("crowd", started().then(() => folk(life, { ...floor, at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)), posts: (x, y): { x: number; y: number; r: number; moving?: boolean }[] => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y), wheels.now?.posts(x, y), buses.now?.posts(x, y)), lure: lure(shown, () => chillOf(world.get().month, day.air().snow)), rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));
 const seats = late("seats", started().then(() => terrace(scene, () => stuff.now?.patios() ?? [], land.height)));
+const flags = late("flags", embassies(scene, land));
 const drawn = late("drawn", started().then(() => pause(1200)).then(() => chalk(scene, blocks, land)));
 const painted = late("painted", started().then(() => pause(900)).then(() => murals(scene, blocks, land.height)));
 const canal = late("canal", started().then(() => waterside(life, { snow: () => day.air().snow, month: () => world.get().month })));
@@ -445,6 +447,7 @@ const talk = murmur(), band = music(), din = rumbles(), hisOwn = own(), breath =
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [
   { name: "mall", out: false, part: (dt) => { mall.now?.stands(!past()); if (past() && mall.now && inDoors()) { [me.x, me.y] = mall.now.outside(mall.now.nearest(me.x, me.y), 4); me.indoors = null; } halls()?.step(dt, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []); } },
   { name: "seats", out: true, part: () => { seats.now?.step(); } },
+  { name: "flags", out: true, part: () => { flags.now?.step(); } },
   { name: "drawn", out: true, part: (dt) => { drawn.now?.step(dt); } },
   { name: "painted", out: true, part: (dt) => { painted.now?.step(dt); } },
   { name: "groomed", out: true, part: (dt) => { groomed.now?.step(dt); } },
