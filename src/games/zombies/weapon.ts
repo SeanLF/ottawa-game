@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { uni } from "../../core";
 import type { Hold } from "../../player/hold";
 import { type GunId, guns, rolled, slid, sprung } from "./guns.ts";
-import { EDGED, SHINES } from "../../melee/edge.ts";
+import { EDGED, endsOf, gleams, SHINES } from "../../melee/edge.ts";
 import { made, metal as steel } from "./made.ts";
 import { recorded } from "./bearer";
 
@@ -25,7 +25,7 @@ vec3 swung(vec3 p, float turn, float roll) { float c = cos(turn), s = sin(turn),
 export const weapon = async (scene: THREE.Scene, id: GunId) => {
   const row = guns[id], HIP = new THREE.Vector3(...row.hip), SIGHT = new THREE.Vector3(...row.sight), MUZZLE = new THREE.Vector3(...row.muzzle), PORT = new THREE.Vector3(...row.port), back = { value: 0 }, swing = { value: new THREE.Vector4(0, 0, row.turns?.pin[0] ?? 0, row.drum ?? row.turns?.pin[1] ?? 0) }, works = row.slides ?? row.turns ?? null, shape = made[id];
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), load = async (file: string): Promise<THREE.BufferGeometry> => { const { scene: root } = await loader.loadAsync(`/models/folk/${file}.glb`); root.updateMatrixWorld(true); let found: THREE.Mesh | null = null; root.traverse((o) => { if (o instanceof THREE.Mesh) found = o; }); const mesh = found as THREE.Mesh | null; if (!mesh) throw new Error(`nothing in ${file}`); return (mesh.geometry as THREE.BufferGeometry).clone().applyMatrix4(mesh.matrixWorld); };
-  const [who, pistol] = await Promise.all([recorded(scene, row.holds, load), shape?.() ?? load(`gun-1-${id}`)]), metal = moving(shape ? steel() : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35, color: 0xffffff }), back, swing, !!shape), gun = new THREE.Mesh(pistol, metal), far = new THREE.Mesh(pistol, metal), skin = who.arms.material as THREE.MeshStandardMaterial;
+  const [who, pistol] = await Promise.all([recorded(scene, row.holds, load), shape?.() ?? load(`gun-1-${id}`)]), metal = moving(shape ? steel() : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35, color: 0xffffff }), back, swing, !!shape), gun = new THREE.Mesh(pistol, metal), far = new THREE.Mesh(pistol, metal), skin = who.arms.material as THREE.MeshStandardMaterial, shines = gleams(skin, shape ? endsOf(pistol, 0) : null);
   const spark = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: burst(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })), place = new THREE.Vector3(), tip = new THREE.Euler(), turn = new THREE.Quaternion(), full = new THREE.Vector3(1, 1, 1), facing = new THREE.Quaternion(), stands = new THREE.Matrix4(), mount = new THREE.Matrix4(), about180 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
   for (const o of [who.arms, gun, far, spark]) { o.visible = false; scene.add(o); }
   for (const o of [who.arms, gun]) o.frustumCulled = false;
@@ -53,6 +53,7 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
     tip.set(jolt * (row.holds === "long" ? 0.17 : 0.34) * (1 - aim * 0.5) - low * 0.62 + pumps * 0.05, (1 - aim) * 0.045 + twist * 0.06 + low * 0.5, (1 - aim) * -0.05 + twist * 0.14 - pumps * 0.1);
     stands.compose(place.applyMatrix4(camera.matrixWorld), facing.copy(camera.quaternion).multiply(turn.setFromEuler(tip)).multiply(about180), full);
     who.eyes(stands, gun.matrix, aim, one);
+    shines(gun.matrix);
   };
   const on = (spot: THREE.Vector3, into: THREE.Vector3): THREE.Vector3 => { const from = gun.visible ? gun : far; from.updateMatrixWorld(true); return into.copy(spot).applyMatrix4(from.matrixWorld); }, muzzle = (into: THREE.Vector3): THREE.Vector3 => on(MUZZLE, into);
   /** Where an empty shell comes out, and which way it goes. */
