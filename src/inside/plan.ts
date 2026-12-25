@@ -5,8 +5,8 @@ export type Segment = [ax: number, ay: number, bx: number, by: number];
 export interface Plate { outer: Point[]; holes: Point[][] }
 export interface Room { name: string; kind: string; group: string; area: number; at: Point; floor: Plate[]; solid: Segment[]; glass: Segment[]; front: Segment[]; door: Segment | null; shut: boolean; goods?: string[]; once?: string[] }
 export interface Story { court?: Court; level: number; floor: number; ceiling: number; plates: Plate[]; over: Plate[]; holes: Plate[]; walls: Segment[]; rails: Segment[]; rooms: Room[]; ways: number[][] }
-export interface Ramp { levels: [number, number]; low: Point; high: Point }
-export interface Door { at: Point; out: Point; level: number; street: number; to: string; half: number; run: number }
+export interface Ramp { levels: [number, number]; low: Point; high: Point; /** Half its width, where it is not an escalator of the usual size. */ half?: number; /** A stair that does not move and has no belt in the middle. */ still?: boolean }
+export interface Door { at: Point; out: Point; level: number; street: number; to: string; half: number; run: number; /** Half the width between the posts and the height of the doorway, where it is not a glass door of the usual size. */ open?: number; high?: number; /** The roofed way before it, on which the walls of the city do not hold him: metres deep, half its width, and the ground at its edge. */ porch?: { deep: number; half: number; foot: number } }
 export interface Plan { name: string; half: number; doors: Door[]; ramps: Ramp[]; stories: Story[]; outline: Point[][]; look: { floor: string; floorTile: number; ceiling: string; bulkhead: string } }
 export interface Met { t: number; kind: "ground" | "wall"; normal: Point; z: number }
 
@@ -66,16 +66,16 @@ export const rules = (plan: Plan, sides: Record<number, Segment[]> = {}) => {
     for (const r of s.rooms) for (const w of r.shut ? r.front : [...r.solid, ...r.glass]) wall(w, s.floor, tall);
   }
   for (const r of plan.ramps) {
-    const { long, ux, uy } = along(r, 0, 0), half = plan.half, spot = (u: number, side: number): Point => [r.low[0] + ux * u * long + uy * side, r.low[1] + uy * u * long - ux * side];
+    const { long, ux, uy } = along(r, 0, 0), half = r.half ?? plan.half, spot = (u: number, side: number): Point => [r.low[0] + ux * u * long + uy * side, r.low[1] + uy * u * long - ux * side];
     for (const side of [-half, half]) for (let k = 0; k < STEPS; k += 1) wall([...spot(k / STEPS, side), ...spot((k + 1) / STEPS, side)], rise(r, (k + 0.5) / STEPS), 2.4);
-    wall([...spot(0.5, -half), ...spot(0.5, half)], rise(r, 0), 1.9);
+    if (!r.still) wall([...spot(0.5, -half), ...spot(0.5, half)], rise(r, 0), 1.9);
   }
   const edges = new Float32Array(list);
   const ramp = (x: number, y: number, z: number) => {
     for (const r of plan.ramps) {
       const { u, side, long, ux, uy } = along(r, x, y);
-      if (Math.abs(side) > plan.half || u < 0 || u > 1 || Math.abs(rise(r, u) - z) > 0.9) continue;
-      return { z: rise(r, u), side, ux, uy, long };
+      if (Math.abs(side) > (r.half ?? plan.half) || u < 0 || u > 1 || Math.abs(rise(r, u) - z) > 0.9) continue;
+      return { z: rise(r, u), side, ux, uy, long, still: r.still === true };
     }
     return null;
   };

@@ -1,0 +1,165 @@
+import { type Blueprint, beside, type Box, edgesOf, gaps, heightOf, through } from "./blueprint.ts";
+import { fit, type Kit, type Laid } from "./fittings.ts";
+import { type Hole, type Mason, outlineOf, type Side } from "./mason.ts";
+import type { Point, Segment } from "./plan.ts";
+import type { Tint } from "./shell.ts";
+import { arcAt, barrel, underArch, underBays, type Vault } from "./vault.ts";
+
+type Room = Blueprint["rooms"][number];
+type Edge = Blueprint["windows"][number]["side"];
+const SIDES: Edge[] = ["front", "right", "back", "left"], GREY = (v: number): Tint => [v, v, v], DEEP = 0.38, PANEL = 4.3, CURVE = 18;
+const longOf = ([ax, ay, bx, by]: Segment): number => Math.hypot(bx - ax, by - ay);
+/** The mouldings, out from the wall and up, their top at nothing. */
+const CORNICE: Side[] = [[0, -1.7], [0.07, -1.7], [0.07, -1.42], [0.11, -1.4], [0.11, -1.12], [0.17, -1.06], [0.1, -1], [0.1, -0.62], [0.2, -0.52], [0.2, -0.36], [0.5, -0.32], [0.5, -0.18], [0.6, -0.04], [0.6, 0], [0, 0.03]], FOOT: Side[] = [[0.09, 0], [0.09, 0.2], [0.05, 0.27], [0, 0.3]], FRAME: Side[] = [[0, 0], [0.09, 0], [0.12, 0.05], [0.12, 0.16], [0.06, 0.2], [0, 0.2]];
+const lifted = (s: readonly Side[], up: number, high = 1): Side[] => s.map(([a, b]) => [a, up + b * high]);
+/** A row of small blocks under a cornice. */
+const teeth = (m: Mason, [ax, ay, bx, by]: Segment, up: number, tint: Tint, step = 0.34): void => { const l = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / l, uy = (by - ay) / l, turn = Math.atan2(uy, ux); for (let s = step / 2; s < l; s += step) m.block([ax + ux * s, ay + uy * s], turn, [-step * 0.3, step * 0.3], [-0.36, -0.08], [up - 0.52, up - 0.35], tint); };
+
+/** Where along a wall something begins and ends, as a hole in it. */
+const holesOf = (h: Blueprint, r: Room, wall: Segment): Hole[] => {
+  const own = (boxes: readonly { box: Box; high: number; round?: boolean }[]): Hole[] => boxes.flatMap(({ box, high, round }) => gaps(wall, [box]).map(([a, b]) => ({ at: (a + b) / 2, half: (b - a) / 2, low: 0, top: Math.min(high, r.high), round: round === true })));
+  return own([...h.ways.filter((w) => w.level === r.level), ...h.stairs.filter((s) => s.levels.includes(r.level)).map((s) => ({ box: s.box, high: r.high })), ...(h.door.level === r.level ? [{ box: [-h.door.open, 0, h.door.open, h.door.thick] as Box, high: h.door.high }] : [])]);
+};
+/** An outline that stands on the floor, with the doorways cut out of its foot. */
+export const cutFoot = (outline: readonly Point[], doors: readonly Hole[]): Point[] => {
+  const [a, b, ...head] = outline, cuts = [...doors].sort((p, q) => p.at - q.at).flatMap((d): Point[] => { const [first, last, ...rest] = outlineOf(d); return [first, ...rest.reverse(), last]; });
+  return [a, ...cuts, b, ...head];
+};
+const vaultOf = (r: Room): Vault | null => (r.ceiling.kind === "barrel" ? r.ceiling : null);
+const topOf = (r: Room, side: Edge, wall: Segment): Point[] => {
+  const long = longOf(wall), { ceiling: c } = r, ends = side === "left" || side === "right";
+  if (c.kind === "barrel") return ends ? underArch(long, c.spring, c.radius) : underBays(long, c, wall[0], side === "front" ? 1 : -1);
+  if (c.kind === "arc") return ends ? [[0, 0], [long, 0], ...Array.from({ length: CURVE + 1 }, (_, k): Point => { const s = long * (1 - k / CURVE); return [s, arcAt(c.spring, r.high, long, s - long / 2)]; })] : [[0, 0], [long, 0], [long, c.spring], [0, c.spring]];
+  return [[0, 0], [long, 0], [long, r.high], [0, r.high]];
+};
+/** A window with its deep frame, its bars, and the daylight behind them. */
+const glaze = (kit: Kit, wall: Segment, z: number, w: Hole): void => {
+  const l = longOf(wall), ux = (wall[2] - wall[0]) / l, uy = (wall[3] - wall[1]) / l, turn = Math.atan2(uy, ux), rim = outlineOf(w), spring = w.round ? w.top - w.half : w.top, wide = (up: number): number => (up <= spring ? w.half : Math.sqrt(Math.max(0, w.half ** 2 - (up - spring) ** 2)));
+  kit.stone.reveal(wall, z, w, DEEP, GREY(0.86), true);
+  kit.glass.face(wall, z, rim, [], GREY(1), DEEP);
+  const bar = (s0: number, s1: number, low: number, top: number, thick: number): void => { const mid = (s0 + s1) / 2; kit.metal.block([wall[0] + ux * mid + uy * (DEEP - 0.05), wall[1] + uy * mid - ux * (DEEP - 0.05)], turn, [-(s1 - s0) / 2, (s1 - s0) / 2], [-thick / 2, thick / 2], [z + low, z + top], GREY(0.42)); };
+  const cell = w.half > 2 ? 0.73 : 0.4, posts = w.half > 2 ? [-w.half * 0.37, w.half * 0.37] : [0];
+  for (let s = cell / 2; s < w.half - 0.1; s += cell) for (const k of [-1, 1]) { const top = w.round ? spring + Math.sqrt(Math.max(0, w.half ** 2 - s ** 2)) : w.top; bar(w.at + k * s - 0.02, w.at + k * s + 0.02, w.low, top, 0.05); }
+  for (let up = w.low + cell; up < w.top - 0.15; up += cell) bar(w.at - wide(up), w.at + wide(up), up - 0.02, up + 0.02, 0.05);
+  for (const s of posts) bar(w.at + s - 0.13, w.at + s + 0.13, w.low, w.round ? spring + Math.sqrt(w.half ** 2 - s ** 2) : w.top, 0.12);
+  bar(w.at - w.half, w.at + w.half, w.low, w.low + 0.42, 0.14);
+};
+const beams = (kit: Kit, r: Room, z: number, across: number, along: number, deep: number): void => {
+  const [x0, y0, x1, y1] = r.box, low = z + r.high - deep, top = z + r.high, m = kit.trim, wide = 0.55;
+  kit.trim.quad([[x0, y0, top], [x1, y0, top], [x1, y1, top], [x0, y1, top]], [[0, 0], [1, 0], [1, 1], [0, 1]], GREY(0.94));
+  for (let k = 0; k <= across; k += 1) { const x = x0 + (x1 - x0) * k / across; m.box([x, y0, x, y1], low, top, wide, GREY(1.02)); }
+  for (let k = 0; k <= along; k += 1) { const y = y0 + (y1 - y0) * k / along; m.box([x0, y, x1, y], low + 0.01, top, wide, GREY(1.02)); }
+  for (let i = 0; i < across; i += 1) for (let j = 0; j < along; j += 1) {
+    const a = x0 + (x1 - x0) * i / across + wide / 2, b = x0 + (x1 - x0) * (i + 1) / across - wide / 2, c = y0 + (y1 - y0) * j / along + wide / 2, d = y0 + (y1 - y0) * (j + 1) / along - wide / 2;
+    m.course([[a, c], [a, d], [b, d], [b, c]], [[0, low + 0.08], [0.05, low + 0.1], [0.07, low + 0.2], [0.16, low + 0.3], [0.2, top - 0.06], [0.34, top - 0.02]], [0.62, 0.42, 0.3], true);
+  }
+};
+const ceil = (kit: Kit, r: Room, z: number): void => {
+  const { ceiling: c, box: [x0, y0, x1, y1] } = r;
+  if (c.kind === "barrel") { barrel(kit.vault, r.box, z, c, GREY(1)); return; }
+  if (c.kind === "beams") { beams(kit, r, z, c.across, c.along, c.deep); return; }
+  if (c.kind === "flat") { kit.trim.quad([[x0, y0, z + r.high], [x1, y0, z + r.high], [x1, y1, z + r.high], [x0, y1, z + r.high]], [[0, 0], [1, 0], [1, 1], [0, 1]], GREY(0.95)); return; }
+  const wide = y1 - y0, up = (k: number): number => arcAt(c.spring, r.high, wide, wide * (k / CURVE - 0.5));
+  kit.trim.sheet([x0, x1].map((x) => Array.from({ length: CURVE + 1 }, (_, k) => [x, y0 + wide * k / CURVE, z + up(k)] as const).map(([a, b, h]): [number, number, number] => [a, b, h])), GREY(0.95));
+  for (let n = 0; n < c.ribs; n += 1) { const x = x0 + (x1 - x0) * (n + 0.5) / c.ribs; for (let k = 1; k <= CURVE; k += 1) { const a = y0 + wide * (k - 1) / CURVE, b = y0 + wide * k / CURVE; kit.wood.box([x, a, x, b], z + up(k - 1) - 0.32, z + up(k - 1), 0.34, GREY(0.8), 0, 1, up(k) - up(k - 1)); } }
+};
+const wallsUp = (kit: Kit, h: Blueprint, r: Room): void => {
+  const z = heightOf(h, r.level), open = through(h, r.level), vault = vaultOf(r);
+  edgesOf(r.box).forEach((wall, n) => {
+    const side = SIDES[n], doors = holesOf(h, r, wall), flip = side === "back" || side === "left", glass = h.windows.filter((w) => w.room === r.id && w.side === side).map((w): Hole => { const own = side === "front" || side === "back" ? w.at - r.box[0] : w.at - r.box[1], long = longOf(wall); return { at: flip ? long - own : own, half: w.half, low: w.sill, top: w.sill + w.straight + (w.round ? w.half : 0), round: w.round }; });
+    const outline = cutFoot(topOf(r, side, wall), doors), holes = glass.map(outlineOf);
+    if (r.walls === "wood" && r.high > PANEL + 1) {
+      const long = longOf(wall);
+      kit.wood.face(wall, z, cutFoot([[0, 0], [long, 0], [long, PANEL], [0, PANEL]], doors.map((d) => ({ ...d, top: Math.min(d.top, PANEL - 0.1) }))), [], GREY(1));
+      kit.stone.face(wall, z, [[0, PANEL], [long, PANEL], ...topOf(r, side, wall).slice(2)], holes, GREY(1.02));
+    } else kit[r.walls].face(wall, z, outline, holes, GREY(1));
+    for (const w of glass) glaze(kit, wall, z, w);
+    const back = (w: Segment): Point[] => [[w[2], w[3]], [w[0], w[1]]];
+    for (const w of beside(wall, gaps(wall, open))) kit[r.walls === "wood" ? "wood" : "trim"].course(back(w), lifted(FOOT, z, r.foot / 0.3), GREY(0.72));
+    for (const up of r.courses) teeth(kit.trim, [wall[2], wall[3], wall[0], wall[1]], z + up, GREY(1.03));
+    if (vault && (side === "left" || side === "right")) { const [x] = wall, out = side === "left" ? 1 : -1, deep = Math.min(...vault.bays.map((b) => Math.abs(x - b.at) - b.radius)) + 0.02; for (const y of [r.box[1], r.box[3]]) { const inward = y === r.box[1] ? 1 : -1, half = (r.box[3] - r.box[1]) / 2; kit.trim.box([x, y + inward * (half - vault.radius) / 2, x + out * deep, y + inward * (half - vault.radius) / 2], z + vault.spring - 0.9, z + vault.spring, half - vault.radius, GREY(1)); } }
+  });
+  const [a, b, c, d] = edgesOf(r.box).map(([x, y]): Point => [x, y]);
+  for (const up of r.courses) kit.trim.course([a, d, c, b], lifted(CORNICE, z + up), GREY(1), true);
+};
+/** One leaf of a capital: a strip that climbs the bell and bends out at its tip. */
+const leafUp = (m: Mason, [x, y]: Point, z: number, turn: number, r: number, high: number, wide: number, tint: Tint): void => {
+  const c = Math.cos(turn), s = Math.sin(turn), steps = [[0, 0, 0.8], [0.02, 0.4, 1], [0.05, 0.75, 0.9], [0.14, 0.97, 0.7], [0.23, 0.95, 0.45], [0.25, 0.82, 0.1]];
+  m.sheet(steps.map(([out, up, w]) => [-1, -0.4, 0, 0.4, 1].map((k): [number, number, number] => { const a = r + out * wide * 1.6 + (k ? -0.02 : 0.035), b = k * w * wide / 2; return [x + c * a - s * b, y + s * a + c * b, z + up * high]; })), tint);
+};
+const columns = (kit: Kit, h: Blueprint): void => {
+  for (const col of h.columns) for (const at of col.at) {
+    const z = heightOf(h, col.level), m = kit.trim, r = col.thick / 2, room = h.rooms.find((q) => q.level === col.level && at[0] > q.box[0] && at[0] < q.box[2] && at[1] > q.box[1] && at[1] < q.box[3]);
+    if (!room) throw new Error(`a column stands in no room: ${at}`);
+    const mid = (room.box[1] + room.box[3]) / 2, inward = at[1] < mid ? 1 : -1, wall = inward > 0 ? room.box[1] : room.box[3], cap = r * 2.35, shaft = col.high - cap, square = (half: number): Point[] => [[at[0] - half, at[1] - half], [at[0] + half, at[1] - half], [at[0] + half, at[1] + half], [at[0] - half, at[1] + half]];
+    m.block(at, 0, [-r * 1.32, r * 1.32], [-r * 1.32, r * 1.32], [z, z + col.base], GREY(0.92));
+    m.course(square(r * 1.32), [[0.1, z], [0.1, z + 0.24], [0.03, z + 0.34], [0, z + 0.36]], GREY(0.85), true);
+    m.course(square(r * 1.32), [[0, z + col.base - 0.2], [0.07, z + col.base - 0.12], [0.1, z + col.base - 0.04], [0.1, z + col.base], [-r, z + col.base]], GREY(1), true);
+    m.turned(at, z + col.base, [[r * 1.3, 0], [r * 1.34, 0.08], [r * 1.3, 0.17], [r * 1.12, 0.2], [r * 1.1, 0.27], [r * 1.2, 0.32], [r * 1.18, 0.4], [r * 1.02, 0.44]], GREY(1), 32);
+    m.turned(at, z + col.base, [[r * 0.99, 0.44], ...[0.1, 0.34, 0.6, 0.85, 1].map((u): Side => [r * (1 - 0.14 * u ** 1.7), 0.44 + (shaft - col.base - 0.44) * u])], GREY(1), 24, 20);
+    m.turned(at, z + shaft, [[r * 0.9, -0.02], [r * 0.96, 0.04], [r * 0.9, 0.1], [r * 0.84, 0.12], [r * 0.86, cap * 0.55], [r * 1.02, cap * 0.8], [r * 1.12, cap * 0.88]], GREY(0.8), 24);
+    for (const [n, up, tall, wide, off] of [[8, 0.1, 0.42, r * 0.62, 0], [8, 0.14, 0.68, r * 0.62, 0.5]] as const) for (let k = 0; k < n; k += 1) leafUp(m, at, z + shaft + up, (k + off) * 2 * Math.PI / n, r * 0.87, cap * tall, wide, GREY(1.04));
+    for (let k = 0; k < 4; k += 1) { const a = Math.PI / 4 + k * Math.PI / 2, x = at[0] + Math.cos(a) * r * 1.36, y = at[1] + Math.sin(a) * r * 1.36; m.block([x, y], a, [-0.13, 0.13], [-0.09, 0.09], [z + shaft + cap * 0.68, z + shaft + cap * 0.9], GREY(1.04)); m.block([x, y], a, [-0.3, 0.02], [-0.05, 0.05], [z + shaft + cap * 0.5, z + shaft + cap * 0.74], GREY(0.95)); }
+    m.block(at, 0, [-r * 1.36, r * 1.36], [-r * 1.36, r * 1.36], [z + col.high - cap * 0.1, z + col.high], GREY(1.04));
+    const { wide, deep, high } = col.block, half = wide / 2, front = wall + inward * deep, low = z + col.high, ring: Point[] = inward > 0 ? [[at[0] + half, wall], [at[0] + half, front], [at[0] - half, front], [at[0] - half, wall]] : [[at[0] - half, wall], [at[0] - half, front], [at[0] + half, front], [at[0] + half, wall]];
+    m.box([at[0], wall, at[0], front], low, low + high, wide, GREY(0.98));
+    m.course(ring, lifted(CORNICE, low + high, high / 1.72), GREY(1));
+    for (let k = 1; k < ring.length; k += 1) teeth(m, [...ring[k - 1], ...ring[k]], low + high, GREY(1.05));
+    m.box([at[0], wall, at[0], wall + inward * 0.16], z, low, wide * 0.62, GREY(0.97));
+  }
+};
+const stairsUp = (kit: Kit, h: Blueprint): void => {
+  for (const s of h.stairs) {
+    const [low, top] = s.levels.map((l) => heightOf(h, l)), rise = (top - low) / s.steps, across = s.up === "front" || s.up === "back", [x0, y0, x1, y1] = s.box, sign = s.up === "back" || s.up === "right" ? 1 : -1, start = across ? (sign > 0 ? y0 : y1) : sign > 0 ? x0 : x1, run = ((across ? y1 - y0 : x1 - x0) / s.steps) * sign, roof = top + s.high;
+    for (let k = 0; k < s.steps; k += 1) { const a = start + run * k, b = a + run, z = low + rise * (k + 1), spot = (w: number, d: number, up: number): [number, number, number] => (across ? [x0 + (x1 - x0) * w, d, up] : [d, y0 + (y1 - y0) * w, up]), wide = across ? x1 - x0 : y1 - y0; kit.stone.quad([spot(0, a, z), spot(1, a, z), spot(1, b, z), spot(0, b, z)], [[0, a], [wide, a], [wide, b], [0, b]], GREY(1.02)); kit.stone.quad([spot(0, a, z - rise), spot(1, a, z - rise), spot(1, a, z), spot(0, a, z)], [[0, 0], [wide, 0], [wide, rise], [0, rise]], GREY(0.72)); }
+    edgesOf(s.box).forEach((wall, n) => {
+      const side = SIDES[n], long = longOf(wall), foot = s.up === side;
+      if (foot) return;
+      const doors = ({ front: "back", back: "front", left: "right", right: "left" } as const)[s.up] === side ? h.ways.filter((w) => w.level === s.levels[0]).flatMap((w) => gaps(wall, [w.box]).map(([a, b]): Hole => ({ at: (a + b) / 2, half: (b - a) / 2, low: 0, top: w.high, round: w.round }))) : [];
+      kit.stone.face(wall, low, cutFoot([[0, 0], [long, 0], [long, roof - low], [0, roof - low]], doors), [], GREY(0.97));
+    });
+    kit.trim.quad([[x0, y0, roof], [x1, y0, roof], [x1, y1, roof], [x0, y1, roof]], [[0, 0], [1, 0], [1, 1], [0, 1]], GREY(0.9));
+  }
+};
+const waysUp = (kit: Kit, h: Blueprint): void => {
+  const all = [...h.ways, { box: [-h.door.open, 0, h.door.open, h.door.thick] as Box, level: h.door.level, high: h.door.high, round: false }];
+  for (const w of all) {
+    const [x0, y0, x1, y1] = w.box, z = heightOf(h, w.level), deep = h.rooms.some((r) => r.level === w.level && (Math.abs(r.box[3] - y0) < 0.1 || Math.abs(r.box[1] - y1) < 0.1) && r.box[0] < (x0 + x1) / 2 && r.box[2] > (x0 + x1) / 2), wall: Segment = deep ? [x0, y1, x1, y1] : [x0, y1, x0, y0], long = longOf(wall), thick = deep ? y1 - y0 : x1 - x0;
+    kit.stone.reveal(deep ? wall : [x1, y0, x1, y1], z, { at: long / 2, half: long / 2, low: 0, top: w.high, round: w.round }, deep ? thick : -thick, GREY(0.88));
+    kit.marble.quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], GREY(0.8));
+  }
+};
+/** Builds a hall in its own frame, a part at a time. */
+export const raise = function* (kit: Kit, h: Blueprint, things: readonly Laid[]): Generator<"frame", void> {
+  for (const r of h.rooms) {
+    const z = heightOf(h, r.level), [x0, y0, x1, y1] = r.box;
+    kit[r.floor].quad([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], GREY(1));
+    wallsUp(kit, h, r);
+    yield "frame";
+    ceil(kit, r, z);
+    yield "frame";
+  }
+  columns(kit, h);
+  yield "frame";
+  stairsUp(kit, h);
+  waysUp(kit, h);
+  yield "frame";
+  for (const [k, t] of things.entries()) { fit(kit, t, heightOf(h, t.level) + (t.kind === "lantern" ? t.size[2] ?? 4 : 0)); if (k % 12 === 11) yield "frame"; }
+};
+/** Dark seams where the walls meet the floor and under the furniture: a strip with its two ends, and how dark it is at each. */
+export const seams = (h: Blueprint, things: readonly Laid[]): { at: number[]; ink: number[]; index: number[] } => {
+  const at: number[] = [], ink: number[] = [], index: number[] = [], strip = (p: readonly (readonly [number, number, number, number])[]): void => { const o = at.length / 3; for (const [x, y, z, dark] of p) { at.push(x, z + 0.012, -y); ink.push(0.05, 0.035, 0.025, dark); } index.push(o, o + 1, o + 2, o, o + 2, o + 3); };
+  for (const r of h.rooms) { const z = heightOf(h, r.level); for (const w of edgesOf(r.box)) for (const [ax, ay, bx, by] of beside(w, gaps(w, through(h, r.level)))) { const l = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / l, ny = (bx - ax) / l, out = 1.1; strip([[ax, ay, z, 0.42], [bx, by, z, 0.42], [bx + nx * out, by + ny * out, z, 0], [ax + nx * out, ay + ny * out, z, 0]]); } }
+  const round = ([x, y]: Point, z: number, r: number, more: number): void => { const n = 14; for (let k = 0; k < n; k += 1) { const a = 2 * Math.PI * k / n, b = 2 * Math.PI * (k + 1) / n; strip([[x, y, z, 0.5], [x + r * Math.cos(a), y + r * Math.sin(a), z, 0.42], [x + r * Math.cos(b), y + r * Math.sin(b), z, 0.42], [x, y, z, 0.5]]); strip([[x + r * Math.cos(a), y + r * Math.sin(a), z, 0.42], [x + (r + more) * Math.cos(a), y + (r + more) * Math.sin(a), z, 0], [x + (r + more) * Math.cos(b), y + (r + more) * Math.sin(b), z, 0], [x + r * Math.cos(b), y + r * Math.sin(b), z, 0.42]]); } };
+  for (const c of h.columns) for (const p of c.at) round(p, heightOf(h, c.level), c.thick * 0.75, 0.7);
+  for (const t of things) {
+    if (["lantern", "clock", "gallery"].includes(t.kind)) continue;
+    const c = Math.cos(t.turn), s = Math.sin(t.turn), z = heightOf(h, t.level), p = (a: number, b: number, dark: number): readonly [number, number, number, number] => [t.at[0] + c * a - s * b, t.at[1] + s * a + c * b, z, dark], a = t.deep / 2 - 0.1, b = t.wide / 2 - 0.1, m = 0.35;
+    strip([p(-a, -b, 0.45), p(a, -b, 0.45), p(a, b, 0.45), p(-a, b, 0.45)]);
+    strip([p(-a, -b, 0.45), p(a, -b, 0.45), p(a + m, -b - m, 0), p(-a - m, -b - m, 0)]);
+    strip([p(-a, b, 0.45), p(a, b, 0.45), p(a + m, b + m, 0), p(-a - m, b + m, 0)]);
+    strip([p(-a, -b, 0.45), p(-a, b, 0.45), p(-a - m, b + m, 0), p(-a - m, -b - m, 0)]);
+    strip([p(a, -b, 0.45), p(a, b, 0.45), p(a + m, b + m, 0), p(a + m, -b - m, 0)]);
+  }
+  return { at, ink, index };
+};

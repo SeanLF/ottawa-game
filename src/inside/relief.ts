@@ -1,0 +1,85 @@
+import * as THREE from "three";
+
+type Pen = CanvasRenderingContext2D;
+export type Drawn = "stone" | "marble" | "carpet" | "wood" | "vault";
+const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const smooth = (a: number, b: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/** How deep the plaster of a coffered vault lies at a place of its pattern, both from 0 to 1: eight-sided coffers with a flower in each, and a small square panel between four of them. */
+export const coffer = (u: number, v: number): number => {
+  const wrap = (a: number): number => a - Math.round(a), near = [[0.5, 0.5], [0, 0]].map(([a, b]) => [wrap(u - a), wrap(v - b)]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b))[0], [x, y] = near, sides = Math.max(Math.abs(x), Math.abs(y), (Math.abs(x) + Math.abs(y)) * Math.SQRT1_2), far = Math.hypot(x, y), turn = Math.atan2(y, x);
+  const [p, q] = [[0.5, 0], [0, 0.5]].map(([a, b]) => [Math.abs(wrap(u - a)), Math.abs(wrap(v - b))]).sort((a, b) => a[0] + a[1] - b[0] - b[1])[0], panel = p + q;
+  if (sides < 0.27) {
+    const leaf = 0.5 + 0.5 * Math.cos(turn * 8), reach = 0.13 + 0.06 * leaf, petal = far < reach ? (1 - (far / reach) ** 3) * (0.55 + 0.45 * leaf) * (0.8 + 0.2 * Math.cos(far * 90)) : 0, heart = far < 0.045 ? 0.35 * (1 - (far / 0.045) ** 2) : 0;
+    return -1 + 0.35 * smooth(0.225, 0.23, sides) + 0.4 * smooth(0.25, 0.262, sides) + 0.85 * petal + heart;
+  }
+  return panel < 0.085 ? -0.3 + 0.12 * smooth(0.05, 0.055, panel) : 0;
+};
+const SIZE = 384, LIGHT = [0.42, 0.55, 0.72];
+/** The coffers with their own light and shade painted in: it falls from the cornice up into them, and no lamp has to do it. */
+const plaster = (g: Pen): void => {
+  const image = g.createImageData(SIZE, SIZE), deep = new Float32Array(SIZE * SIZE), at = (x: number, y: number): number => deep[((y + SIZE) % SIZE) * SIZE + ((x + SIZE) % SIZE)];
+  for (let y = 0; y < SIZE; y += 1) for (let x = 0; x < SIZE; x += 1) deep[y * SIZE + x] = coffer(x / SIZE, y / SIZE);
+  for (let y = 0; y < SIZE; y += 1) for (let x = 0; x < SIZE; x += 1) {
+    const dx = (at(x + 1, y) - at(x - 1, y)) * 3.2, dy = (at(x, y + 1) - at(x, y - 1)) * 3.2, l = Math.hypot(dx, dy, 1), lit = Math.max(0, (-dx * LIGHT[0] - dy * LIGHT[1] + LIGHT[2]) / l), round = (at(x + 7, y) + at(x - 7, y) + at(x, y + 7) + at(x, y - 7)) / 4 - at(x, y), shade = Math.max(0.3, Math.min(1.05, (0.42 + 0.78 * lit) * (1 - 0.42 * Math.max(0, round)) * (1 + 0.13 * at(x, y)))), k = (y * SIZE + x) * 4;
+    image.data.set([255 * Math.min(1, shade), 253 * Math.min(1, shade), 248 * Math.min(1, shade), 255], k);
+  }
+  g.putImageData(image, 0, 0);
+};
+const fill = (g: Pen, c: string, x = 0, y = 0, w = 9999, h = 9999): void => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+/** Blocks of travertine with its small dark pits in rows. */
+const stone = (g: Pen): void => {
+  const chance = lots(31), rows = 4, high = 1024 / rows;
+  fill(g, "#fff");
+  for (let j = 0; j < rows; j += 1) for (let k = -1; k < 2; k += 1) { const x = k * 512 + (j % 2) * 256, v = 247 + chance() * 8; fill(g, `rgb(${v},${v - 2},${v - 5})`, x, j * high, 512, high); }
+  for (let k = 0; k < 900; k += 1) { const v = 150 + chance() * 60; fill(g, `rgba(${v},${v - 14},${v - 34},${0.1 + chance() * 0.16})`, chance() * 1024, chance() * 1024, 20 + chance() * 130, 1 + chance() * 2.5); }
+  for (let k = 0; k < 1500; k += 1) fill(g, `rgba(96,78,56,${0.2 + chance() * 0.35})`, chance() * 1024, chance() * 1024, 2 + chance() * 11, 1 + chance() * 1.6);
+  for (let j = 0; j < rows; j += 1) { fill(g, "rgba(110,94,72,0.5)", 0, j * high, 1024, 2); for (let k = 0; k < 2; k += 1) fill(g, "rgba(110,94,72,0.42)", k * 512 + (j % 2) * 256, j * high, 2, high); }
+};
+/** Large squares of pale marble in rows of a darker one, with a small square at each crossing. */
+const marble = (g: Pen): void => {
+  const chance = lots(57), band = 120;
+  fill(g, "#a98f7c");
+  for (let i = 0; i < 2; i += 1) for (let j = 0; j < 2; j += 1) for (let a = 0; a < 2; a += 1) for (let b = 0; b < 2; b += 1) { const w = (512 - band) / 2, v = 226 + chance() * 26; fill(g, `rgb(${v},${v - 7},${v - 16})`, i * 512 + band / 2 + a * w + 1, j * 512 + band / 2 + b * w + 1, w - 2, w - 2); }
+  for (let i = 0; i <= 2; i += 1) for (let j = 0; j <= 2; j += 1) fill(g, "#5f5148", i * 512 - 34, j * 512 - 34, 68, 68);
+  g.lineCap = "round";
+  for (let k = 0; k < 190; k += 1) { const x = chance() * 1024, y = chance() * 1024, light = chance() < 0.5; g.strokeStyle = light ? `rgba(255,250,240,${0.08 + chance() * 0.14})` : `rgba(120,96,84,${0.05 + chance() * 0.1})`; g.lineWidth = 1 + chance() * 5; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + chance() * 160 - 60, y + chance() * 160 - 60, x + chance() * 260 - 90, y + chance() * 260 - 90, x + chance() * 330 - 120, y + chance() * 330 - 120); g.stroke(); }
+};
+/** A plain maple leaf, from its stalk round and back, about one unit high. */
+const LEAF = [[0.03, 0.5], [0.03, 0.2], [0.3, 0.25], [0.27, 0.14], [0.5, -0.06], [0.42, -0.1], [0.46, -0.28], [0.31, -0.24], [0.27, -0.31], [0.13, -0.16], [0.18, -0.42], [0.1, -0.37], [0, -0.55]];
+export const leaf = (g: Pen, x: number, y: number, size: number, turn: number): void => {
+  const c = Math.cos(turn) * size, s = Math.sin(turn) * size;
+  g.beginPath();
+  for (const [a, b] of [...LEAF, ...[...LEAF].reverse().map(([p, q]) => [-p, q])]) g.lineTo(x + a * c - b * s, y + a * s + b * c);
+  g.closePath();
+  g.fill();
+};
+/** A carpet strewn with small leaves. */
+const carpet = (g: Pen, ground: string): void => {
+  const chance = lots(91), inks = ["#e0a63a", "#4c7a4a", "#3d5f9e", "#d9793a", "#8a2f55"];
+  fill(g, ground);
+  for (let k = 0; k < 9000; k += 1) fill(g, `rgba(${chance() < 0.5 ? "0,0,0" : "255,255,255"},${0.03 + chance() * 0.05})`, chance() * 1024, chance() * 1024, 3, 3);
+  for (let i = 0; i < 8; i += 1) for (let j = 0; j < 8; j += 1) { g.fillStyle = inks[Math.floor(chance() * inks.length)]; leaf(g, (i + 0.25 + chance() * 0.5) * 128, (j + 0.25 + chance() * 0.5) * 128, 17, chance() * 6.3); }
+};
+const wood = (g: Pen): void => {
+  const chance = lots(17);
+  fill(g, "#fff");
+  for (let k = 0; k < 4; k += 1) { const v = 212 + chance() * 43; fill(g, `rgb(${v},${v},${v})`, k * 256, 0, 256, 1024); for (let n = 0; n < 60; n += 1) fill(g, `rgba(60,34,14,${0.03 + chance() * 0.08})`, k * 256 + chance() * 256, 0, 1 + chance() * 4, 1024); fill(g, "rgba(30,16,8,0.55)", k * 256, 0, 3, 1024); }
+};
+const KINDS: Record<Drawn, { size: number; metres: number; how: (g: Pen, ground: string) => void }> = { vault: { size: SIZE, metres: 1, how: plaster }, stone: { size: 1024, metres: 2.6, how: stone }, marble: { size: 1024, metres: 4.2, how: marble }, carpet: { size: 1024, metres: 5, how: carpet }, wood: { size: 1024, metres: 2.4, how: wood } };
+const made = new Map<string, THREE.Texture>();
+/** A surface drawn by the page itself. Every hall shares it; its colour is in the shape or the material, only a carpet is drawn on its own `ground`. */
+export const drawn = (kind: Drawn, ground = "#ffffff"): THREE.Texture => {
+  const key = `${kind} ${ground}`, had = made.get(key);
+  if (had) return had;
+  const { size, metres, how } = KINDS[kind], canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  how(canvas.getContext("2d") as Pen, ground);
+  const t = new THREE.CanvasTexture(canvas);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.setScalar(1 / metres);
+  t.anisotropy = 8;
+  t.colorSpace = THREE.SRGBColorSpace;
+  made.set(key, t);
+  return t;
+};

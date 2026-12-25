@@ -1,6 +1,6 @@
 import type { Feature, FeatureCollection, Geometry, Position } from "geojson";
 import sizes from "./doors.json" with { type: "json" };
-import { spotOf } from "./lanes.ts";
+import { openOf, spotOf } from "./lanes.ts";
 import type { Plan, Plate, Point } from "./plan.ts";
 
 export type Part = "hall" | "room" | "stairs" | "door" | "name";
@@ -21,8 +21,9 @@ export const drawing = (plan: Plan, place: Place): FeatureCollection<Geometry, A
     for (const r of plan.ramps) if (r.levels.includes(s.level)) add({ type: "LineString", coordinates: [place(...r.low), place(...r.high)] }, s.level, "stairs");
   }
   for (const d of plan.doors) {
-    add({ type: "Polygon", coordinates: [ring([spotOf(d, -sizes.open, sizes.front), spotOf(d, sizes.open, sizes.front), spotOf(d, sizes.open, -d.run), spotOf(d, -sizes.open, -d.run)])] }, d.level, "hall");
-    add({ type: "LineString", coordinates: [place(...spotOf(d, -sizes.open, sizes.front)), place(...spotOf(d, sizes.open, sizes.front))] }, d.level, "door", "", d.to);
+    const open = openOf(d);
+    add({ type: "Polygon", coordinates: [ring([spotOf(d, -open, sizes.front), spotOf(d, open, sizes.front), spotOf(d, open, -d.run), spotOf(d, -open, -d.run)])] }, d.level, "hall");
+    add({ type: "LineString", coordinates: [place(...spotOf(d, -open, sizes.front)), place(...spotOf(d, open, sizes.front))] }, d.level, "door", "", d.to);
   }
   return { type: "FeatureCollection", features };
 };

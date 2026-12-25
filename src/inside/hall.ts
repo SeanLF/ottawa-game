@@ -1,0 +1,153 @@
+import * as THREE from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { me, uni } from "../core";
+import { folk } from "../folk";
+import { banks, type Seat, SITS } from "../seats/places.ts";
+import { layers, world } from "../world";
+import { type Blueprint, heightOf, type Look, placed, planOf } from "./blueprint";
+import type { Inside } from "./index";
+import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, wallsOf } from "./fittings";
+import type { Piece } from "./furnish";
+import type { Guest } from "./guests";
+import { full } from "./hours";
+import { house } from "./house";
+import { Mason } from "./mason";
+import type { Segment } from "./plan";
+import { planted } from "./plants";
+import type { Portal } from "./portal";
+import { type Public, visitors } from "./public";
+import { raise, seams } from "./raise";
+import { ready, type Work } from "./ready";
+import { drawn } from "./relief";
+import { surroundings } from "./surroundings";
+import { swings } from "./swing";
+import { walkersNear } from "./walkers";
+
+const BITE = 3, FIRST = 22, PATIENCE = 600, DENSE = 5, BODY = 0.27, STIR = 40, NIGHT = 0.94, BRIGHT = 1.7, SKY = 1.7, SUN = 1.15, ORDER: Stuff[] = ["stone", "vault", "trim", "marble", "carpet", "wood", "metal", "cloth", "paint", "glow", "glass"];
+interface Crowd { level: number; step: (dt: number) => void; rest: () => void; people: { x: number; y: number }[] }
+/** Which colour of a look each stuff takes. The carpet has its own drawing for every colour. */
+const TONE: Partial<Record<Stuff, keyof Omit<Look, "warm">>> = { stone: "stone", vault: "vault", trim: "trim", marble: "floor", wood: "wood", metal: "metal", cloth: "cloth", glow: "lamp" };
+const paints = (): Record<Stuff, THREE.MeshStandardMaterial | THREE.MeshBasicMaterial> => {
+  const plain = (more: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85, ...more });
+  return { stone: plain({ map: drawn("stone") }), vault: plain({ map: drawn("vault"), roughness: 1 }), trim: plain({}), marble: plain({ map: drawn("marble"), roughness: 0.32 }), carpet: plain({ roughness: 1 }), wood: plain({ map: drawn("wood"), roughness: 0.42 }), metal: plain({ metalness: 0.4, roughness: 0.38 }), cloth: plain({ roughness: 0.55 }), paint: plain({ roughness: 0.6 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) };
+};
+/** One hall of the city that he can walk into, built from its data when he comes near. It answers everything that the Rideau Centre answers. */
+export const hall = (h: Blueprint, { outdoors, renderer, camera, view, holds }: { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; view: Portal; holds: () => boolean }): Inside & { drop: () => void } => {
+  const things = laidOf(h), { page, turn } = placed(h), bare = planOf(h), scene = new THREE.Scene(), all = new THREE.Group(), green = new THREE.Group(), m = paints(), prep = ready(renderer, scene, () => {});
+  const plan = { ...bare, stories: bare.stories.map((s) => ({ ...s, walls: [...s.walls, ...wallsOf(things, s.level).map(([ax, ay, bx, by]): Segment => [...page([ax, ay]), ...page([bx, by])])] })) };
+  let shown = false, gone = false, stirred = false, clock = 0, standers: Public | null = null, dream: boolean | null = null, stands: Awaited<ReturnType<typeof visitors>> | null = null;
+  const { doors, within, base, peeked } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => shown, leaves: swings(outdoors, scene) }), { walk } = base, crowds: Crowd[] = [], came: Crowd[] = [];
+  const rounds = [...roundsOf(things), ...h.columns.flatMap((c) => c.at.map((at) => ({ level: c.level, at, turn: 0, r: c.thick * 0.68 })))].map((p) => { const [x, y] = page(p.at as [number, number]); return { x, y, z: h.street + heightOf(h, p.level), r: p.r }; }), pots = h.plants.map((p) => { const [x, y] = page(p.at); return { x, y, z: h.street + heightOf(h, p.level), r: p.r }; });
+  const kept = (x: number, y: number, z: number): { x: number; y: number; z: number; r: number }[] => (me.dream ? [...rounds, ...pots] : rounds).filter((p) => Math.abs(p.z - z) < 1.5 && Math.abs(p.x - x) < 4 && Math.abs(p.y - y) < 4);
+  const seats = seatsIn(things).map((s): Seat => { const [x, y] = page(s.at); return { x, y, z: h.street + heightOf(h, s.level) + SITS, face: turn(s.turn * 180 / Math.PI) }; });
+  const guests: Guest[] = [
+    ...seats.filter((_, k) => ((k * 37) % 100) / 100 < h.sitting).map((s): Guest => ({ x: s.x, y: s.y, z: s.z - SITS, face: s.face, act: "sit", r: BODY })),
+    ...h.people.map((p): Guest => { const [x, y] = page(p.at); return { x, y, z: h.street + heightOf(h, p.level), face: turn(p.turn), act: p.act, r: BODY, always: true }; }),
+  ];
+  const wait = function* (all: Promise<unknown>[]): Work { let left = all.length; for (const p of all) p.finally(() => { left -= 1; }); for (let k = 0; k < PATIENCE && left; k += 1) yield "wait"; };
+  const sun = new THREE.DirectionalLight(0xfff1dc, SUN), sky = new THREE.HemisphereLight(0xfffaf0, 0xd9c8ae, SKY);
+  sun.position.set(0.5, 0.9, 0.35);
+  scene.add(all);
+  all.add(green);
+  const plants = function* (): Work {
+    if (!h.plants.length) return;
+    const list: Piece[] = [];
+    yield* wait([Promise.all(["index", "winter"].map((f) => fetch(`/models/shop/${f}.json`).then((r) => r.json() as Promise<Piece[]>))).then((l) => { list.push(...l.flat()); }, (e) => { console.warn("no plants", String(e)); })]);
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), at = new THREE.Matrix4(), way = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), spot = new THREE.Vector3(), one = new THREE.Vector3();
+    for (const id of new Set(h.plants.map((p) => p.piece))) {
+      const piece = list.find((p) => p.id === id), puts = h.plants.filter((p) => p.piece === id);
+      if (!piece) { console.warn("no plant", id); continue; }
+      const got: { root: THREE.Group | null } = { root: null };
+      yield* wait([loader.loadAsync(piece.file.startsWith("/") ? piece.file : `/models/shop/${piece.file}`).then((g) => planted(id, g.scene)).then((root) => { got.root = root; }, (e) => { console.warn("no plant", id, String(e)); })]);
+      if (!got.root) continue;
+      const meshes: THREE.Object3D[] = [];
+      got.root.updateMatrixWorld(true);
+      got.root.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; const many = new THREE.InstancedMesh(o.geometry, o.material, puts.length); many.frustumCulled = false; puts.forEach((p, k) => { const [x, y] = page(p.at); many.setMatrixAt(k, at.compose(spot.set(x, h.street + heightOf(h, p.level), -y), way.setFromAxisAngle(up, k * 1.9), one.setScalar(p.size)).multiply(o.matrixWorld)); }); meshes.push(many); });
+      const group = new THREE.Group();
+      group.add(...meshes);
+      yield* prep.into(green)(group);
+    }
+  };
+  const open = function* (): Work {
+    yield* surroundings(renderer, scene);
+    prep.light(sky);
+    prep.light(sun);
+    const loads: Promise<unknown>[] = [visitors(scene).then((v) => { stands = v; }, (e) => { console.warn("nobody in", h.id, String(e)); }), ...plan.stories.filter((s) => s.ways.length).map((s) => folk(scene, { height: () => s.floor, deck: () => null, posts: (x, y) => kept(x, y, s.floor), solid: (x, y) => walk.ground(x, y, s.floor) !== s.floor }, s.ways, DENSE).then((f) => { came.push({ level: s.level, step: f.step, rest: f.rest, people: f.people }); }, (e) => { console.warn("nobody walks in", h.id, String(e)); }))];
+    yield "frame";
+    const kit = Object.fromEntries(ORDER.map((k) => [k, new Mason()])) as Kit, put = prep.into(all);
+    yield* raise(kit, h, things);
+    const inner = new THREE.Group(), [x, y] = page([0, 0]);
+    inner.position.set(x, h.street, -y);
+    inner.rotation.y = turn(0);
+    for (const k of ORDER) { if (kit[k].empty) continue; inner.add(kit[k].mesh(m[k])); yield "frame"; }
+    const dark = new THREE.BufferGeometry(), low = seams(h, things);
+    dark.setAttribute("position", new THREE.Float32BufferAttribute(low.at, 3));
+    dark.setAttribute("color", new THREE.Float32BufferAttribute(low.ink, 4));
+    dark.setIndex(low.index);
+    const shade = new THREE.Mesh(dark, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    shade.renderOrder = 1;
+    inner.add(shade);
+    dye();
+    yield* put(inner);
+    yield* wait(loads);
+    crowds.push(...came);
+    if (stands) yield* stands({ ...plan, stories: [] }, [], [], (p) => { standers = p; }, guests);
+    yield* prep.warm();
+    if (gone) return;
+    shown = true;
+    document.body.dataset[`hall_${h.id}`] = `${Math.round(performance.now())}`;
+    yield* plants();
+  };
+  /** The colours of the city he is in. */
+  const dye = (): void => {
+    if (dream === Boolean(me.dream)) return;
+    dream = Boolean(me.dream);
+    const look = dream ? h.dream : h.today;
+    for (const k of ORDER) { const tone = TONE[k]; if (tone) m[k].color.set(look[tone]); }
+    m.carpet.map = drawn("carpet", look.cloth);
+    m.carpet.needsUpdate = true;
+    sky.color.set(0xfffaf0).lerp(new THREE.Color(0xffdfae), look.warm);
+    sun.color.set(0xfff1dc).lerp(new THREE.Color(0xffc985), look.warm);
+    green.visible = dream;
+  };
+  banks.set(h.id, { near: () => (within() ? seats : []), sat: () => (within() && layers().people ? (standers?.here() ?? []).filter((g) => g.act === "sit") : []) });
+  prep.add(open());
+  const day = new THREE.Color(), story = (z: number) => walk.near(z), named = (x: number, y: number, z: number): string => walk.room(x, y, z)?.name ?? "";
+  return {
+    ...base, plan,
+    posts: (x, y, z) => { const near = kept(x, y, z), people = layers().people ? walkersNear(crowds, story(z).level, x, y, [...(standers?.posts(x, y, z) ?? [])]) : []; return [...near, ...people] as ReturnType<Inside["posts"]>; },
+    till: () => null,
+    seen: () => [...(standers?.here() ?? []).map((g): [number, number, number] => [g.x, g.y, g.z]), ...crowds.flatMap((c) => c.people.map((q): [number, number, number] => [q.x, q.y, plan.stories.find((s) => s.level === c.level)?.floor ?? 0]))],
+    called: (x, y, z) => named(x, y, z) || h.name,
+    label: (z) => { const room = named(me.x, me.y, z); return room ? `${room}, ${h.name}` : h.name; },
+    step: (dt, z, pace, outer) => {
+      clock += dt;
+      const inn = within(), far = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y)));
+      if (prep.busy()) prep.run(inn && !shown ? FIRST : BITE, inn && !shown);
+      doors.step(dt, [outer, ...crowds.map((c) => c.people)], me.x, me.y, pace);
+      if (inn) me.indoors = story(z).level;
+      if (!inn && !peeked()) return;
+      dye();
+      const night = uni.uNight.value, look = dream ? h.dream : h.today;
+      if (outdoors.fog) day.copy(outdoors.fog.color).multiplyScalar(BRIGHT * (1 - NIGHT * night));
+      m.glass.color.copy(day);
+      sky.intensity = SKY * (1 - 0.4 * night);
+      sun.intensity = SUN * (1 - 0.8 * night);
+      m.glow.color.set(look.lamp).multiplyScalar(1.05 + 0.5 * night);
+      const lively = inn || far < STIR;
+      if (!lively) { if (stirred) for (const c of crowds) c.rest(); stirred = false; return; }
+      stirred = true;
+      if (layers().people) standers?.step(dt, me.x, me.y, z, full(world.get().hour, world.get().month));
+      for (const c of crowds) if (Math.abs(c.level - story(z).level) < 2) c.step(dt);
+    },
+    /** Takes it out of the city again, when he is far from it. */
+    drop: () => {
+      gone = true;
+      banks.delete(h.id);
+      outdoors.remove(doors.own);
+      for (const one of [scene, doors.own]) one.traverse((o) => { if (o instanceof THREE.InstancedMesh) o.dispose(); else if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } });
+      scene.clear();
+    },
+  };
+};
