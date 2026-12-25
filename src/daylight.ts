@@ -1,11 +1,11 @@
 import { type Light, light, veil } from "./light";
 import { uGarden, uNight, uSeason, uWet } from "./season";
-import { dressed } from "./neon/rules";
+import { dressed, tinted } from "./neon/rules";
 import { uNeon } from "./neon/shader";
 import { uOld } from "./old/shader";
 import { edition } from "./shell/tables";
 import { skies } from "./skies";
-import { versionOf } from "./versions";
+import { type Version, versionOf } from "./versions";
 import { world } from "./world";
 
 const QUICK = 2.6, MIRROR = 300, THIN = 0.55;
@@ -13,8 +13,9 @@ export interface Weather { snow: number; autumn: number; spring: number; bare: n
 const NAMES = ["snow", "autumn", "spring", "bare", "lawn", "beds", "boxes", "vines", "snowing", "rain", "cloud", "mist"] as const;
 interface Sky { apply: (l: Light, milky: number, cloud: number) => void; reflect: () => void }
 type Loose = Record<string, number | number[]>;
+const worn = (l: Light, { times }: Version): Light => (times ? tinted(l, times.day, times.night) : l), COAL = versionOf("old")?.coal ?? 0;
 export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
-  const aimed = () => { const { month, hour, style } = world.get(), air = skies(), own = versionOf(style), plain = light(month, hour, air.snow); return { air, own, style, sun: own ? dressed(plain, own.light, own.day) : plain, key: `${style} ${edition.now} ${month} ${hour} ${NAMES.map((n) => air[n]).join(" ")}` }; };
+  const aimed = () => { const { month, hour, style } = world.get(), air = skies(), own = versionOf(style), plain = light(month, hour, air.snow); return { air, own, style, sun: own ? worn(dressed(plain, own.light, own.day), own) : plain, key: `${style} ${edition.now} ${month} ${hour} ${NAMES.map((n) => air[n]).join(" ")}` }; };
   let { air: goal, sun: glow, own: first, style: was } = aimed(), neon = was === "cyberpunk" ? 1 : 0, old = was === "old" ? 1 : 0, air: Weather = { ...goal }, mirrored = -1e9, settled = false, lit = "", drawn = glow;
   return {
     air: (): Weather => air,
@@ -39,7 +40,7 @@ export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
       if (style === "cyberpunk") first = own;
       const much = neon * (first ? first.day + (1 - first.day) * glow.night : 0);
       Object.assign(uNeon.value, { x: much, y: much * (first?.wet ?? 0), z: much * (first?.haze ?? 0), w: neon });
-      const milky = Math.max(air.snowing, air.mist, air.rain * 0.7);
+      const milky = Math.max(air.snowing, air.mist, air.rain * 0.7, old * COAL);
       drawn = veil(glow, milky * (1 - 0.6 * neon), air.cloud * (1 - neon));
       apply(drawn, milky, air.cloud);
       settled = gap < 0.004;

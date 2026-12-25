@@ -153,7 +153,7 @@ const stand = (): ReadonlyMap<string, Block> => (past() && aged.now?.all.size ? 
 /** In the 1890s each block gets the houses of that time, one block a call. */
 const ageing = (): void => {
   if (!past()) { aged.now?.leave(); return; }
-  if (!aged.asked) { aged.asked = true; Promise.all([import("./old/town"), drives(), named.catch(() => {})]).then(([m, { ways }]) => { aged.now = m.town(blocks, land.height, kerbs(ways), () => roads); }).catch((e) => { console.warn("no old houses", String(e)); setTimeout(() => { aged.asked = false; }, AGAIN); }); }
+  if (!aged.asked) { aged.asked = true; Promise.all([import("./old/town"), drives(), named.catch(() => {})]).then(([m, { ways }]) => { aged.now = m.town(scene, blocks, land.height, kerbs(ways), () => roads); }).catch((e) => { console.warn("no old houses", String(e)); setTimeout(() => { aged.asked = false; }, AGAIN); }); }
   aged.now?.step();
 };
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);

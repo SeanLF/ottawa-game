@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import look from "./look.json";
 
-/** x: how much of the old city stands, 0 to 1. y: how thick the smoke of its chimneys lies in the air. */
+/** x: how much of the old city stands, 0 to 1. */
 export const uOld = { value: { x: 0, y: 0, z: 0, w: 0 } };
 /** Whether he is in the old city, for everything that is either there or not. */
 export { past } from "../past";
 export const install = (): void => {
   for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical, THREE.ShaderLib.lambert]) Object.assign(s.uniforms, { uOld });
-  THREE.ShaderChunk.common += "\nuniform vec4 uOld;";
+  THREE.ShaderChunk.common += "\nuniform vec4 uOld;\n/* An oil lamp or a gas flame behind a window, in place of the light of today. */ vec3 flameLit(vec3 c) { return mix(c, c * vec3(0.66, 0.44, 0.24), uOld.x * uNight); }";
 };
 const metres = (v: number): string => v.toFixed(2);
 /** Streets that carry no cars today but had a road then: how far a place lies from their kerb goes into `laneO`. */

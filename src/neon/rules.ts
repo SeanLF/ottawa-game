@@ -9,6 +9,13 @@ export const dressed = (l: Light, worn: Partial<Omit<Light, "way">>, least: numb
   for (const [n, v] of Object.entries(worn)) { const was = out[n]; out[n] = Array.isArray(v) ? (v as Rgb).map((q, k) => mix((was as number[])[k], q, t)) : mix(was as number, v, t); }
   return { ...(out as unknown as Light), night: l.night };
 };
+export type Factors = Partial<Record<Exclude<keyof Light, "way" | "night" | "exposure">, number | readonly number[]>>;
+/** The light with the factors of a version on it: those of the day and those of the night, mixed by how dark it is. */
+export const tinted = (l: Light, day: Factors, night: Factors): Light => {
+  const out = { ...l } as unknown as Record<string, number | number[]>, by = (f: Factors, n: string, k: number): number => { const v = (f as Record<string, number | readonly number[] | undefined>)[n]; return typeof v === "object" ? v[k] : v ?? 1; };
+  for (const n of new Set([...Object.keys(day), ...Object.keys(night)])) { const was = out[n], f = (k: number): number => mix(by(day, n, k), by(night, n, k), l.night); out[n] = Array.isArray(was) ? was.map((v, k) => v * f(k)) : was * f(0); }
+  return out as unknown as Light;
+};
 export const next = <T>(all: readonly T[], now: T): T => all[(all.indexOf(now) + 1) % all.length];
 /** Memorials, places of worship and Indigenous works, and the ground round them: no neon and no advert there. */
 export const zonesOf = (marks: readonly Named[], names: string): Zone[] => marks.filter((m) => new RegExp(names, "i").test(m.name)).map(({ mx: x, my: y, r }) => ({ x, y, r }));

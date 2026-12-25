@@ -44,7 +44,7 @@ const refresh = (): void => {
   known.clear();
   drawn = pull(d, hour);
   uShut.value.set(own?.open ? margins(d, hour).map(() => 12) : margins(d, hour));
-  uLit.value.set(own?.lit ?? lit(d, hour));
+  uLit.value.set(own?.lit ?? lit(d, hour).map((share, k) => share * (own?.windows?.[k] ?? 1)));
 };
 const usual = (who: Who, x: number, y: number): number => {
   refresh();
