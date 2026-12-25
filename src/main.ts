@@ -85,6 +85,8 @@ import { inPool } from "./rinks/pools";
 import { rinks } from "./rinks";
 import { winter } from "./winter";
 import { world } from "./world";
+import { yards } from "./yards";
+import { beaches } from "./beach";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
 if (!canvas) throw new Error("no #view");
@@ -108,13 +110,19 @@ const lab: Record<string, unknown> = {}, systems = new Map<string, boolean>(), l
   return it;
 };
 const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); }), pause = (ms: number) => (curtain.phase === "work" ? Promise.resolve() : wait(ms)), opened = async () => { while (curtain.phase !== "open") await wait(200); };
+/** Comes only when the page is open. The curtain waits for everything that is `late`, so these must not be: each would wait for the other. */
+const afterwards = <T,>(name: string, make: () => Promise<T>): { now: T | null } => {
+  const it: { now: T | null } = { now: null };
+  opened().then(make).then((made) => { it.now = made; lab[name] = made; }).catch((e) => { console.warn("no", name, String(e)); });
+  return it;
+};
 
 /** Adds the later lists to the first one, which its maker made for this call. */
 const joined = <T,>(all: T[], ...more: (Iterable<T> | undefined)[]): T[] => { for (const l of more) if (l) for (const p of l) all.push(p); return all; };
 const decks: Deck[] = [], blocks = new Map<string, Block>();
 const put = shell(scene, blocks);
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
-const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room)) }), props = standing(scene, land);
+const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, blocks, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); decks.forEach(lay); });
@@ -150,6 +158,10 @@ const wheels = late("wheels", started().then(() => pause(500)).then(() => traffi
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...floor, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
 const groomed = late("pistes", started().then(() => pause(3000)).then(() => pistes(scene, land.height)));
 const flights = late("planes", started().then(() => pause(1500)).then(() => planes(scene, camera, land.height, (x, y) => beyond.now?.there(x, y) ?? false)));
+/** Beaches and volleyball nets, also only after the page is open. */
+const sands: { now: Awaited<ReturnType<typeof beaches>> | null } = afterwards("beaches", () => outskirts.then((out) => beaches(life, out.height)));
+/** Trees, lamps and gardens along the streets outside the detailed blocks. Nothing of it is asked for before the page is open. */
+const gardens: { now: Awaited<ReturnType<typeof yards>> | null } = afterwards("yards", () => outskirts.then((out) => yards(scene, { height: out.height, near: out.near, hide: out.hide, stuff: () => stuff.now, clock: () => uni.uT.value })));
 const carriage = late("carriage", started().then(drives).then(({ ways }) => kerbs(ways)));
 const cutting = fade(canvas, beat.surface), streaks = smear(renderer);
 const walker = player({ blocks, land: { ...land, height: (x, y) => { const z = land.height(x, y); return z === null ? null : z + (groomed.now?.over(x, y) ?? 0); } }, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], decks, people: () => crowd.now?.people ?? [], kerb: (x, y) => (me.dream ? null : carriage.now?.(x, y) ?? null), walks: started().then(() => pause(1500)).then(walks), far: (x, y) => beyond.now?.height(x, y) ?? null, ready: (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); return sourced(i, j) ? doors.ready(i, j) === 1 : beyond.now?.there(x, y) ?? false; }, fade: cutting, ice: iceAt, paved: paving(land) });
@@ -313,6 +325,7 @@ const reveal = (raw: number, now: number): void => {
   if (phase === "work" && curtain.phase !== "work") ahead += SETTLED;
   if (curtain.phase !== "open") return;
   lifted = clock;
+  performance.mark("open");
   if (!curtain.missing.length) return;
   const lacking = `opened without ${[...curtain.missing, ...doors.lacking(NEAR)].join(", ")}`;
   console.warn(lacking);
@@ -355,15 +368,16 @@ beat.start(renderer, (now) => {
   log.part("move");
   point(dt);
   wave(dt, clock);
-  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()}`), out = mall.now?.look(walker.eye() ?? 0) ?? true;
+  const cast = shadows.step(now, walker.eye() ?? 0, `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`), out = mall.now?.look(walker.eye() ?? 0) ?? true;
   fit();
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
-  if (doors.open() && out) forest(camera, shown().map((t) => t.grove), cast);
+  if (doors.open() && out) forest(camera, joined(shown().map((t) => t.grove), gardens.now?.groves()), cast);
   const eye = walker.indoors() ? null : camera;
   doors.look(eye, cast);
   props.look(eye, cast);
   if (out) beyond.now?.step(curtain.phase === "open" ? dt : AT_ONCE, shown(), walker.trip(), doors.ready, doors.open());
+  if (out) { gardens.now?.step(calm); sands.now?.step(uni.uT.value); }
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
   if (out) { seats.now?.step(); drawn.now?.step(calm); painted.now?.step(calm); groomed.now?.step(calm); canal.now?.(calm, uni.uT.value); rink.now?.(calm, uni.uT.value); sport.now?.(calm, uni.uT.value); } play.step(calm, out); if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); flights.now?.step(calm); }
