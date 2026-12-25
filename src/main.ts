@@ -60,6 +60,7 @@ import { walks } from "./roads";
 import { report } from "./report";
 import { honours } from "./feats";
 import { happen, onHappen } from "./happens.ts";
+import { resting } from "./seats";
 import { arrived } from "./shell/link.ts";
 import { moveOn } from "./shell/move";
 import { newer, touches, unseen } from "./shell/newer.ts";
@@ -182,6 +183,7 @@ const walker = player({ blocks, land: { ...land, height: (x, y) => { const z = l
 mall = late("mall", (inDoors() ? Promise.resolve() : opened().then(() => wait(2500))).then(() => inside(scene, renderer, camera)).then((m) => { if (me.indoors !== null) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
 const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
+const sitting = resting(walker);
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
 const site: Stage = { crowd: () => crowd.now, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
   view: { scene, camera, hit: (px, py) => hit(px, py), ray: (from, way, far) => ray(from, way, far), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } }, warm: async (things) => { for (const o of things) await renderer.compileAsync(o, camera, scene); } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn, throws: walker.throws, rises: walker.rises, machines: frost.small, brings: (x, y) => leave(x, y), rolling: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], stands: stands(() => stuff.now?.list), ground: (x, y) => land.height(x, y) ?? me.lift, posts: land.posts }, play = games(site), takes = taking(site);
@@ -398,6 +400,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "courts", out: true, part: (dt) => { sport.now?.(dt, uni.uT.value); } },
   { name: "play", out: false, part: (dt, out) => { play.step(dt, out); } },
   { name: "takes", out: false, part: (dt, out) => { takes.step(dt, out); } },
+  { name: "sitting", out: false, part: (dt) => { sitting.step(dt); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
   { name: "wheels", out: true, part: (dt) => { wheels.now?.step(dt); } },
   { name: "buses", out: true, part: (dt) => { buses.now?.step(dt); } },

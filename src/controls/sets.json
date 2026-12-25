@@ -34,6 +34,7 @@
       { "action": "seventh", "is": "press", "says": "Quick slot 7", "keyboard": ["Digit7"], "gamepad": [], "hidden": true },
       { "action": "eighth", "is": "press", "says": "Quick slot 8", "keyboard": ["Digit8"], "gamepad": [], "hidden": true },
       { "action": "draw", "is": "press", "says": "Take out the pistol", "keyboard": ["KeyQ"], "gamepad": [] },
+      { "action": "sit", "is": "press", "says": "Sit down or get up", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "lace", "is": "press", "says": "Put on the skates", "keyboard": [], "gamepad": [], "hidden": true },
       { "action": "board", "is": "hold", "says": "Get on or off, hold to choose a ride", "keyboard": ["KeyR"], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "view", "is": "press", "says": "Change the view", "keyboard": ["KeyV"], "gamepad": ["Gamepad_RightThumbstick"] }

@@ -1,3 +1,4 @@
+import { type Seat, SITS } from "../seats/places.ts";
 import type { Put } from "./furnish.ts";
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
 
@@ -7,6 +8,11 @@ const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; retur
 const ROUND = [0.4, 0.4 + Math.PI / 2 + 0.12, 0.4 + Math.PI - 0.1, 0.4 + Math.PI * 1.5 + 0.06], CHAIR = 0.6, BODY = 0.27, LINE = 0.72, LOOK = 0.85, WORK = new Set(["workbench", "sewing", "bed"]);
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * u, y - ay - dy * u); };
 const SEATS: Record<string, { spots: [a: number, b: number, turn?: number][]; often: number }> = { dine: { spots: [[-0.3, 0.66, Math.PI], [0.3, 0.66, Math.PI], [-0.3, -0.66], [0.3, -0.66]], often: 0.88 }, dine_two: { spots: [[-0.3, 0.66, Math.PI], [0.3, -0.66]], often: 0.85 }, dine_free: { spots: [[0.3, 0.66, Math.PI]], often: 0.35 }, long_table: { spots: [-1.15, -0.4, 0.35, 1.1].flatMap((a): [number, number, number][] => [[a, 0.76, Math.PI], [a, -0.76, 0]]), often: 0.55 }, sewing: { spots: [[-0.42, 0.62, Math.PI]], often: 0.7 }, steps: { spots: [[-0.9, 0.38], [-0.2, 0.38], [0.7, 0.38]], often: 0.4 }, tree_big: { spots: [0.3, 1.4, 2.7, 4.1, 5.3].map((a): [number, number, number] => [Math.sin(a) * 1.6, Math.cos(a) * 1.6, a * -1]), often: 0.4 }, bench: { spots: [[-0.6, 0], [0, 0], [0.6, 0]], often: 0.5 }, sofa: { spots: [[-0.4, 0.05], [0.4, 0.05]], often: 0.55 }, armchair: { spots: [[0, 0.05]], often: 0.55 } };
+/** Everywhere in the halls where a piece of furniture has a seat, whoever sits there. */
+export const seatsOf = (puts: readonly Put[]): Seat[] => puts.flatMap((p) => {
+  const at = (a: number, b: number, face: number | null): Seat => { const x = p.x - Math.sin(p.turn) * a + Math.cos(p.turn) * b, y = p.y + Math.cos(p.turn) * a + Math.sin(p.turn) * b; return { x, y, z: p.z + SITS, face: face ?? Math.atan2(p.y - y, p.x - x) }; }, size = p.size ?? 1;
+  return p.id === "food_table" ? ROUND.map((a) => at(Math.sin(a) * CHAIR, Math.cos(a) * CHAIR, null)) : (SEATS[p.id]?.spots ?? []).map(([a, b, turn = 0]) => at(a * size, b * size, p.turn + turn));
+});
 const busy = (r: Room) => (r.group === "food" ? 0.8 : r.group === "market" ? 0.6 : 0.35);
 
 /** Everybody in the halls who is not walking: on seats, at the till, in line, at the shelves, before the windows. Pauses after each room. */

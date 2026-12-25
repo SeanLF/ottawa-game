@@ -5,7 +5,8 @@ import { layers } from "../world";
 import { shod } from "../pistes/shod";
 import { boat } from "./boats";
 import { comfort } from "./comfort";
-import { type Guest, guestsAt } from "./guests";
+import { type Guest, guestsAt, seatsAt } from "./guests";
+import { banks, SITS } from "../seats/places.ts";
 import rules from "./life.json" with { type: "json" };
 import type { Place } from "./garden";
 import { settled } from "./settle";
@@ -91,11 +92,15 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
       folk.put(who.kind, g.x, g.y, g.z, g.face, who.size, who.act, who.seed);
     }
   };
+  let frozen = false, busy = false;
+  banks.set("ice", { near: () => (frozen ? near.flatMap(seatsAt).map((s) => ({ ...s, z: s.z + SITS })) : []), sat: () => (busy ? guests.filter((g) => g.does === "sit") : []) });
   return (dt: number, now: number) => {
     look();
     boots.begin();
     const shown = me.lift < 90 && layers().people, snow = world.snow(), month = world.month(), [from, to] = rules.boats.months;
-    warm.tend(openIce(snow), snow >= 0.6);
+    frozen = openIce(snow);
+    busy = frozen && shown;
+    warm.tend(frozen, snow >= 0.6);
     skate(dt, now, shown && openIce(snow));
     rest(shown && openIce(snow));
     float(dt, now, shown && snow < 0.05 && month >= from && month <= to);
