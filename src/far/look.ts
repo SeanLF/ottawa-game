@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { patch } from "../core";
 import { facade } from "../facade.glsl.js";
 import type { Files } from "./files";
+import { MARGIN, TABLE } from "./pieces";
 import { HALVES, LEVEL, type plan, REGION } from "./plan";
 
 export const ROW = 16, BASE = 8;
@@ -39,7 +40,7 @@ const finish = (m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
   };
   return m;
 };
-export const looks = ({ heights, photos, canopy }: Files, drawn: ReturnType<typeof plan>["uniforms"]) => {
+export const looks = ({ heights, photos, canopy }: Files, drawn: ReturnType<typeof plan>["uniforms"] & { homes: THREE.IUniform }) => {
   const uniforms = { uThin, uSprout, cells: uCells, canopy: { value: canopy.map }, ...drawn, wide: { value: heights[0].map }, ...Object.fromEntries(photos.map((c, k) => [`photo${k}`, { value: c.map }])) };
   const ground = finish(patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "farGround", `${maps}${owned}
 attribute vec3 node; flat varying float vShare; varying vec2 vAt; varying vec2 vNear; float vHold;`, `
@@ -72,8 +73,9 @@ ploughed = wet1 * (1.0 - ice * smoothstep(0.42, 0.6, fbm(vAt * 0.012)) * 0.9); p
     normal_fragment_begin: `float e1 = clamp(off1 * 0.02, 16.0, 128.0); vec3 slope = vec3(highAt(vAt - vec2(e1, 0.0)) - highAt(vAt + vec2(e1, 0.0)), 2.0 * e1, highAt(vAt + vec2(0.0, e1)) - highAt(vAt - vec2(0.0, e1))); normal = normalize((viewMatrix * vec4(normalize(mix(slope, vec3(0.0, 1.0, 0.0), wet1)), 0.0)).xyz);`,
   }, uniforms) as THREE.MeshStandardMaterial);
   const house = finish(patch(new THREE.MeshStandardMaterial({ roughness: 0.9 }), "farHouse", `${maps}${owned}
-uniform float uThin; attribute vec4 body; attribute vec4 flight; attribute vec2 skin; attribute float seed; flat varying float vShare; flat varying vec4 vWho; flat varying float vDream; flat varying vec4 vFace; varying vec2 vWall; varying vec2 vAt; float vHold; ${rise}`, `
-${here} vec4 spot = vec4(body.xy * 0.125, body.zw * 0.01); vec2 world1 = home1 + spot.xy; vec4 owner = ownerAt(world1); float near1 = nearBy(world1); vShare = near1 < 0.999 ? 0.0 : owner.r; vHold = owner.g;
+uniform float uThin; uniform highp usampler2D homes; attribute uint id; flat varying float vShare; flat varying vec4 vWho; flat varying float vDream; flat varying vec4 vFace; varying vec2 vWall; varying vec2 vAt; float vHold; ${rise}`, `
+${here} ivec2 cell1 = ivec2(int(id % ${TABLE}u) * 3, int(id / ${TABLE}u)); vec4 body = vec4(texelFetch(homes, cell1, 0)), flight = vec4(texelFetch(homes, cell1 + ivec2(1, 0), 0)); uvec4 rest1 = texelFetch(homes, cell1 + ivec2(2, 0), 0); vec2 skin = vec2(rest1.x & 255u, rest1.x >> 8u), corner1 = (vec2(rest1.y & 255u, rest1.y >> 8u) - 64.0) * ${MARGIN.toFixed(1)} - home1; float seed = uintBitsToFloat(rest1.z | (rest1.w << 16u));
+vec4 spot = vec4(body.xy * 0.125 + corner1, body.zw * 0.01); vec2 world1 = home1 + spot.xy; vec4 owner = ownerAt(world1); float near1 = nearBy(world1); vShare = near1 < 0.999 ? 0.0 : owner.r; vHold = owner.g;
 float turn1 = skin.x * ${Math.PI / 256}, c1 = cos(turn1), t1 = sin(turn1), side1 = abs(normal.x), roof1 = step(1.5, position.y), hip1 = step(32767.5, flight.w), pitch1 = (flight.w - 32768.0 * hip1) * 0.02, over1 = pitch1 > 0.05 ? 0.35 : 0.0; vec2 eye1 = uMe.xy - world1;
 float facing = roof1 > 0.5 ? 1.0 : side1 > 0.5 ? (c1 * eye1.x + t1 * eye1.y < 0.0 ? -1.0 : 1.0) : (t1 * eye1.x - c1 * eye1.y < 0.0 ? -1.0 : 1.0); vec2 half1 = spot.zw * 0.5 + over1 * roof1 * vec2(hip1, 1.0), local = position.xz * facing * vec2(2.0, -2.0) * half1; float inset1 = hip1 * min(half1.y, half1.x); local.x -= position.y > 2.5 ? sign(local.x) * inset1 : 0.0;
 vec2 at1 = spot.xy + vec2(c1 * local.x - t1 * local.y, t1 * local.x + c1 * local.y); vDream = dreamAt(world1); vec3 flats = flight.xyz * 0.02; flats = mix(flats, vec3(low(flats.x), low(flats.y), low(flats.z)), vDream);
