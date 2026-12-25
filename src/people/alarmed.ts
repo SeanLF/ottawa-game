@@ -4,14 +4,14 @@ import { type Arm, ease, facing, flat, type Foot, mix, type Solved, type Stance,
 /** What people do who see somebody hold a weapon: hands up, slowly away from him, or the phone out. */
 export const ACTS = {
   yields: { frames: 30, fps: 10, speed: 0 },
-  "yields-back": { frames: 26, fps: 18, speed: 0.75 },
+  "yields-back": { frames: 20, fps: 20, speed: 0.7 },
   films: { frames: 36, fps: 8, speed: 0 },
 } as const;
 export type Act = keyof typeof ACTS;
 export const STANCE = 0.6;
 const up = (s: number): Arm => ({ way: [s * 0.2, 0.2, 0.17], fingers: [s * 0.08, 0.98, -0.02], palm: [s * -0.1, 0.02, 1], pole: [s * 0.9, -0.7, -0.1] });
 const UP: Stance = { hips: [0, -0.03, -0.03], low: [0, 0, 0], chest: [0, -2, 0], head: [0, 6, 0], l: up(1), r: up(-1), feet: { l: flat(0.11, 0.05, 0, 10), r: flat(-0.11, -0.09, 0, 10) } };
-const FILM: Stance = { ...STILL, hips: [0, -0.02, 0.01], chest: [4, 4, 0], head: [2, 2, 0], l: { way: [-0.1, 0.13, 0.33], fingers: [-0.25, 0.8, 0.3], palm: [-0.8, -0.1, -0.5], pole: [0.8, -0.8, 0] }, r: { way: [0.1, 0.13, 0.33], fingers: [0.25, 0.8, 0.3], palm: [0.8, -0.1, -0.5], pole: [-0.8, -0.8, 0] }, feet: { l: flat(0.1, 0.08, 0, 8), r: flat(-0.11, -0.08, 0, 10) } };
+const FILM: Stance = { ...STILL, hips: [0, -0.02, 0.01], chest: [4, 4, 0], head: [2, 2, 0], l: { way: [-0.1, 0.19, 0.33], fingers: [-0.25, 0.8, 0.3], palm: [-0.8, -0.1, -0.5], pole: [0.8, -0.8, 0] }, r: { way: [0.1, 0.19, 0.33], fingers: [0.25, 0.8, 0.3], palm: [0.8, -0.1, -0.5], pole: [-0.8, -0.8, 0] }, feet: { l: flat(0.1, 0.08, 0, 8), r: flat(-0.11, -0.08, 0, 10) } };
 
 export const alarmed = (body: Body) => {
   const { of, size, solve, show } = stances(body);
