@@ -25,7 +25,7 @@ const SMALL = 0.82, SCREAMS = 3, PANICS = 45, STARTLES = 30, FLEES = 3.1, LOWERS
 /** The War Memorial, where a soldier lies buried. Nobody makes a joke here. */
 const GRAVE = { x: 95, y: 374, far: 42 }, grave = (): boolean => Math.hypot(me.x - GRAVE.x, me.y - GRAVE.y) < GRAVE.far;
 /** The pistol in the city: put away at first, and nothing of it is loaded before he takes it out. `did` hears of every shot and of everybody hit. */
-export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) => boolean; riders: () => Person[]; down: (p: Person) => void; bolts: (p: Person, way: number) => void; hurt: (p: Person, part: Part, much?: number) => boolean }, did: (what: "bang" | "shot" | "blow" | "mountie" | "memorial") => void, free: Site["free"]) => {
+export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) => boolean; riders: () => Person[]; down: (p: Person) => void; bolts: (p: Person, way: number) => void; hurt: (p: Person, part: Part, much?: number) => boolean; /** The horses before carts. */ drawn: () => Loose[]; frees: (horse: object, way: number) => boolean }, did: (what: "bang" | "shot" | "blow" | "mountie" | "memorial") => void, free: Site["free"]) => {
   const sounds = noise(), hit = new Map<Person, number>(), ducked = new Map<Person, number>();
   let last: ArmId = "pistol";
   /** Whom a hard blow threw, and how fast he still slides. */
@@ -34,7 +34,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
   let taught: boolean | null = null, lowers = -9, asked = false, rests = false, bang: Fright["bang"] = null, gun: Rack<Target> | null = null;
   const heard = (p: Person): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });
   /** Three bodies along its back stand for a horse. */
-  const horses = (): Target[] => [...law.riders(), ...crowd.herd].flatMap((b) => ALONG.map((d) => ({ x: b.x + Math.cos(b.face) * d, y: b.y + Math.sin(b.face) * d, z: b.z + 0.3, face: b.face, size: 1, wide: 1.35, lean: 0, p: b as Person, horse: b })));
+  const horses = (): Target[] => [...law.riders(), ...crowd.herd, ...law.drawn()].flatMap((b) => ALONG.map((d) => ({ x: b.x + Math.cos(b.face) * d, y: b.y + Math.sin(b.face) * d, z: b.z + 0.3, face: b.face, size: 1, wide: 1.35, lean: 0, p: b as Person, horse: b })));
   const others = (): Target[] => { const high = new Set(law.riders()); return [...horses(), ...crowd.people.filter((p) => !hit.has(p) && mayHit((crowd.child(p) ? kinds?.children : kinds?.adults) ?? { shot: "spared" }, "calm", { safe: crowd.spared(p), pram: crowd.parts.get(p)?.shown === "pram" })).map((p) => ({ x: p.x, y: p.y, z: p.z + (high.has(p) ? SADDLE : 0), face: p.face, size: p.size * (crowd.child(p) ? SMALL : 1), p }))]; };
   let pools: ReturnType<typeof marks> | null = null;
   const wounds: { p: Person; at: number }[] = [];
@@ -55,7 +55,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
   const strike = ({ p, horse }: Target, part: Part, { way, push, by }: Blow): void => {
     if (horse) {
       const away = Math.atan2(way.y, way.x), loose = crowd.herd.find((b) => b === horse);
-      if (loose) loose.bolts = { since: uni.uT.value, way: away }; else if (law.riders().includes(p)) { law.bolts(p, away); did("mountie"); }
+      if (loose) loose.bolts = { since: uni.uT.value, way: away }; else if (!law.frees(horse, away) && law.riders().includes(p)) { law.bolts(p, away); did("mountie"); }
       if (!grave()) happen(by ? "swung" : "hit", "horse");
       return;
     }

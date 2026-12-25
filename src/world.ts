@@ -24,7 +24,10 @@ export const world = {
   },
   on: (f: (now: State, old: State) => void) => { ears.add(f); return () => ears.delete(f); },
 };
-export const layers = () => state.layers[me.dream ? "solarpunk" : "today"];
+let whole: State["layers"]["today"] | null = null, bare = state.layers.today;
+/** In the 1890s neither buses nor trains run in the streets. */
+const railless = (today: State["layers"]["today"]): State["layers"]["today"] => { if (today !== whole) { whole = today; bare = { ...today, transit: false }; } return bare; };
+export const layers = () => (me.dream ? state.layers.solarpunk : (state.style as string) === "old" ? railless(state.layers.today) : state.layers.today);
 export const flow = (who: keyof typeof flows.hours): number => {
   const row = flows.hours[who], h = state.hour % 24, k = Math.floor(h);
   return (row[k] + (row[(k + 1) % 24] - row[k]) * (h - k)) / 100 * flows.seasons[who][climate(state.month).season];

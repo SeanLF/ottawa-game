@@ -1,0 +1,43 @@
+import * as THREE from "three";
+import { company } from "../bodies";
+import { uni } from "../core";
+import type { Loose } from "../people/bolt.ts";
+import { type Wear, WORN } from "../people/clothes";
+import { type Pace, pace, still } from "../rides/gaits.ts";
+import { type Drawn, hideAt, hitch, rules } from "./drawn.ts";
+
+/** The horse before a carriage and whoever sits on it. `fell`: 0 while the horse is in its shafts, 1 when they lie on the ground. */
+export interface Team extends Loose { hide: Wear; points: number; gait: Pace; sits: { who: number; own: number }[]; turn: number; fell: number; gone: boolean; beat: number }
+const hex = (c: string): number => Number.parseInt(c.slice(1), 16), SHOWN = WORN.hat + WORN.boots, ALONG = -Math.PI / 2;
+export const teams = async (scene: THREE.Scene) => {
+  const town = await company(scene), kind = await town.beast("cart-horse"), { all, list } = town, { acts } = all[kind];
+  await town.learn("driver-1");
+  const long = { stand: acts.stand[3], walk: acts.walk[3], trot: acts.trot[3], gallop: acts.gallop[3] }, men = list.flatMap(({ id }, k) => (id.startsWith("Male") ? [k] : []));
+  const seat = new THREE.Matrix4(), stands = new THREE.Matrix4(), move = new THREE.Matrix4(), act = [0, 1, 0, 0], sitting = [0, 1, 0, 0];
+  const harness = (drawn: Drawn, chance: () => number): Team => {
+    const { coat, mane, points } = hideAt(chance()), full = drawn.at.length > 1 && chance() > (drawn.alone ?? 0);
+    return { kind, x: 0, y: 0, z: 0, face: 0, hide: [hex(coat), hex(mane), hex(rules.tack), SHOWN], points, gait: { ...still(), stride: chance() }, sits: drawn.at.slice(0, full ? undefined : 1).map((_, k) => ({ who: k ? Math.floor(chance() * list.length) : men[Math.floor(chance() * men.length)], own: Math.floor(chance() * 4096) })), turn: 0, fell: 0, gone: false, beat: 0 };
+  };
+  /** `place` is the carriage as it stands on the road, `x` and `y` lead from the front axle to where the horse wants to be, `z` is the road under it. */
+  const show = (t: Team, { horse, pin, floor, seat: far, at }: Drawn, place: THREE.Matrix4, v: number, face: number, x: number, y: number, z: number, dt: number): void => {
+    if (!t.gone) {
+      const from = pin ?? 0;
+      t.turn = pin === null ? 0 : hitch(t.turn, face, x, y, dt);
+      pace(t.gait, v, dt, long);
+      stands.copy(place).multiply(move.makeRotationY(t.turn).setPosition(0, 0, from)).multiply(move.makeRotationY(ALONG).setPosition(0, 0, horse - from));
+      t.x = stands.elements[12]; t.y = -stands.elements[14]; t.z = z; t.face = face + t.turn;
+      stands.elements[13] = z;
+      const [first, count, fps] = acts[t.gait.now];
+      act[0] = first; act[1] = count; act[2] = t.gait.now === "stand" ? fps : 0; act[3] = (t.gait.now === "stand" ? t.points * 7 : 0) + t.gait.stride * count;
+      town.set(kind, t.x, t.y, stands, act, 0, false, 0, t.points, t.hide);
+    }
+    for (let k = 0; k < t.sits.length; k += 1) {
+      const { who, own } = t.sits[k], [first, count, fps] = (k ? all[who].acts.sit : all[who].acts.drives) ?? all[who].acts.sit;
+      sitting[0] = first; sitting[1] = count; sitting[2] = fps; sitting[3] = own % count;
+      town.set(who, place.elements[12], -place.elements[14], seat.copy(place).multiply(move.makeTranslation(at[k], floor, far)), sitting, own, false, 0, 0, null, false);
+    }
+  };
+  /** The horse breaks out of the shafts: what runs off, and who sat there. */
+  const loosen = (t: Team, way: number): { horse: Loose; people: string[] } => { t.gone = true; const people = t.sits.map(({ who }) => list[who].id); t.sits = []; return { horse: { kind, x: t.x, y: t.y, z: t.z, face: t.face, bolts: { since: uni.uT.value, way } }, people }; };
+  return { harness, show, loosen };
+};

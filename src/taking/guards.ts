@@ -1,6 +1,7 @@
 import { input } from "../controls";
 import { me, uni } from "../core";
 import type { Folk, Order, Person } from "../folk";
+import { past } from "../past";
 import { WORN } from "../people/clothes";
 import type { Parked } from "../traffic";
 import { world } from "../world";
@@ -27,7 +28,7 @@ export const guards = (site: Site, fallen: (p: Person) => boolean) => {
   const look = (now: Folk, did: (what: "ride", sure: boolean, ride: string) => void): void => {
     const { month, hour } = world.get(), at = { month, hour, dream: me.dream > 0 }, street = site.street(), there = new Set(now.people);
     for (const post of POSTS) {
-      const { key, kind, x, y, face, n } = post, far = off(post), up = manned(post, at), one = cars.get(key), g = on.get(key);
+      const { key, kind, x, y, face, n } = post, far = off(post), up = !past() && manned(post, at), one = cars.get(key), g = on.get(key);
       if (far > numbers.room * LEFT) gone.delete(key);
       if (one && street && !street.parked.includes(one)) { cars.delete(key); gone.add(key); if (off(one) < NEAR) did("ride", true, fleet[post.dress].says); }
       else if (one && street && (!up || far > numbers.room * LEFT)) { street.unpark(one); cars.delete(key); }

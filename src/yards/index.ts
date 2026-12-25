@@ -14,6 +14,7 @@ import rules from "../traffic.json" with { type: "json" };
 import { garage, packed, type Vehicle, type Yard } from "../wheels";
 import { standsIn } from "../harm/standing";
 import { beside, type Car, type Garden, gardenOf, lotsOf, outside } from "./garden";
+import { past } from "../past";
 import { pondAt } from "../water/skateway";
 import { CELL, crownsIn, type Names, type Square, square, squareOf, thingsIn } from "./things";
 
@@ -72,9 +73,10 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
   };
   const raze = (c: Cell): void => { guests.delete(c.plot); stuff()?.back(c.key); };
   const up = new THREE.Vector3(0, 1, 0), place = new THREE.Matrix4(), tone = new THREE.Vector4();
-  /** The parked cars nearest to him, in Today only: in Solarpunk nobody keeps one. */
+  const carless = (): boolean => Boolean(me.dream) || past();
+  /** The parked cars nearest to him, in Today only: in Solarpunk nobody keeps one, and in the 1890s there is none. */
   const show = (yard: Yard): void => {
-    const dream = Boolean(me.dream), near1 = dream || me.lift > BIG * 40 ? [] : [...cells.values()].flatMap((c) => c.cars).map((c) => ({ c, far: Math.hypot(c.x - me.x, c.y - me.y, me.lift) })).sort((a, b) => a.far - b.far).slice(0, CARS);
+    const near1 = carless() || me.lift > BIG * 40 ? [] : [...cells.values()].flatMap((c) => c.cars).map((c) => ({ c, far: Math.hypot(c.x - me.x, c.y - me.y, me.lift) })).sort((a, b) => a.far - b.far).slice(0, CARS);
     yard.cars.visible = yard.shade.visible = near1.length > 0;
     standsIn("yards", near1.map(({ c }, draw) => { const { id, front, rear, wide, tall } = yard.list[c.kind]; return Object.assign(c, { model: id, front, rear, wide, tall, dx: Math.cos(c.face), dy: Math.sin(c.face), draw, yard }); }));
     for (let k = 0; k < CARS; k += 1) {
@@ -92,7 +94,7 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
   const step = (dt: number): void => {
     for (const c of cells.values()) if (c.share < 1) { c.share = Math.min(1, c.share + dt / FADE); hide(c.i, c.j, c.share); }
     for (const [key, c] of going) { c.share -= dt / FADE; hide(c.i, c.j, Math.max(0, c.share)); if (c.share <= 0) going.delete(key); }
-    if (lot && (Math.hypot(me.x - parked.x, me.y - parked.y) > 6 || Boolean(me.dream) !== parked.dream || uni.uNight.value < 0.8 !== parked.light)) { parked = { x: me.x, y: me.y, dream: Boolean(me.dream), light: uni.uNight.value < 0.8 }; show(lot); }
+    if (lot && (Math.hypot(me.x - parked.x, me.y - parked.y) > 6 || carless() !== parked.dream || uni.uNight.value < 0.8 !== parked.light)) { parked = { x: me.x, y: me.y, dream: carless(), light: uni.uNight.value < 0.8 }; show(lot); }
     if (busy || !stuff() || (!stale && Math.hypot(me.x - seen.x, me.y - seen.y) < 8)) return;
     for (const c of cells.values()) if (away(c.i, c.j) > DROP) { raze(c); cells.delete(c.key); going.set(c.key, c); }
     const reach = me.lift > NEAR ? 0 : NEAR, i0 = Math.floor(me.x / CELL), j0 = Math.floor(me.y / CELL), n = Math.ceil(NEAR / CELL);
@@ -122,7 +124,7 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
       const c = cells.get(name(i, j));
       if (!c) continue;
       for (const p of c.posts) if (Math.abs(p.x - x) < room + p.r && Math.abs(p.y - y) < room + p.r) out.push(p);
-      if (!me.dream) for (const p of c.cars) if (Math.abs(p.x - x) + Math.abs(p.y - y) < 6) for (const u of [-1.6, 0, 1.6]) out.push({ x: p.x + Math.cos(p.face) * u, y: p.y + Math.sin(p.face) * u, r: 0.95 });
+      if (!carless()) for (const p of c.cars) if (Math.abs(p.x - x) + Math.abs(p.y - y) < 6) for (const u of [-1.6, 0, 1.6]) out.push({ x: p.x + Math.cos(p.face) * u, y: p.y + Math.sin(p.face) * u, r: 0.95 });
     }
     return out;
   };

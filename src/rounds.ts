@@ -5,6 +5,7 @@ import { beacons } from "./beacons";
 import type { Terrain } from "./city/terrain";
 import { lots, me, uni } from "./core";
 import { type Gear, geared, type Landing, lever, still, throwTo, tremble } from "./crawler.ts";
+import { past } from "./past";
 import { plume } from "./plume";
 import { along, roadway } from "./roads";
 import { longest, out, room, type Round, speed, worth } from "./sweeping";
@@ -152,7 +153,7 @@ export const rounds = async (scene: THREE.Scene, raw: number[][], streets: numbe
       early = Math.max(0, early - 1);
       flashes.begin();
       throws.begin();
-      for (const row of rows) { const want = me.lift > 90 ? 0 : out(row, snow, !!me.dream), have = out2.filter((m) => m.row === row && !m.his).length; if (have < want) for (let k = 0; k < (early ? 4 : 1); k += 1) arrive(row, early > 0); if (!want && have) for (let k = out2.length - 1; k >= 0; k -= 1) if (out2[k].row === row && !out2[k].his) gone(k); }
+      for (const row of rows) { const want = me.lift > 90 || past() ? 0 : out(row, snow, !!me.dream), have = out2.filter((m) => m.row === row && !m.his).length; if (have < want) for (let k = 0; k < (early ? 4 : 1); k += 1) arrive(row, early > 0); if (!want && have) for (let k = out2.length - 1; k >= 0; k -= 1) if (out2[k].row === row && !out2[k].his) gone(k); }
       for (let k = out2.length - 1; k >= 0; k -= 1) {
         const m = out2[k];
         if (m.his === "stands") { m.v = 0; m.gear = geared(m.gear, { ahead: 0, turn: 0, gauge: 0, works: false, dt, aim: m.aim, clear: false }); }

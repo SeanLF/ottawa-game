@@ -4,7 +4,7 @@ import look from "./look.json";
 /** x: how much of the old city stands, 0 to 1. y: how thick the smoke of its chimneys lies in the air. */
 export const uOld = { value: { x: 0, y: 0, z: 0, w: 0 } };
 /** Whether he is in the old city, for everything that is either there or not. */
-export const past = (): boolean => uOld.value.x > 0.5;
+export { past } from "../past";
 export const install = (): void => {
   for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical, THREE.ShaderLib.lambert]) Object.assign(s.uniforms, { uOld });
   THREE.ShaderChunk.common += "\nuniform vec4 uOld;";
