@@ -7,7 +7,7 @@ import { rolls } from "./ride.ts";
 import { rollers } from "./rollers";
 import { skiers } from "./skiers";
 
-const REACH = 320, MOVED = 60, HALF = 1.9, LIFT = 0.055, ACROSS = 4, LIES = 0.35;
+const REACH = 320, MOVED = 60, HALF = 1.9, LIFT = 0.055, STANDS = LIFT + 0.015, ACROSS = 4, LIES = 0.35;
 /** Groomed snow: fine ridges for skating, and at the right edge the two grooves of the classic track. */
 const GROOMED = `
 float wide = abs(vLane.x), edge = 1.0 - smoothstep(1.62, 1.86, wide + (noise2(vLane * 1.7) - 0.5) * 0.18), fine = 1.0 - smoothstep(0.02, 0.09, fwidth(vLane.x));
@@ -29,7 +29,7 @@ const awaited = (all: readonly Piste[], load: () => Promise<(dt: number, out: bo
 };
 /** Groomed ski trails with skiers while snow lies, and roller bladers on the paved paths from May to October. */
 export const pistes = async (scene: THREE.Scene, height: Height) => {
-  const [all, paved] = await Promise.all([lines("pistes"), lines("rolls")]), onSkis = awaited(all, () => skiers(scene, all, height, LIFT)), onWheels = awaited(paved, () => rollers(scene, paved, height));
+  const [all, paved] = await Promise.all([lines("pistes"), lines("rolls")]), onSkis = awaited(all, () => skiers(scene, all, height, STANDS)), onWheels = awaited(paved, () => rollers(scene, paved, height));
   const look = patch(new THREE.MeshStandardMaterial({ roughness: 0.75, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -4 }), "piste", "attribute vec2 lane; attribute vec2 kind; varying vec2 vLane; varying vec2 vKind;", "vLane = lane; vKind = kind;", "varying vec2 vLane; varying vec2 vKind;", { color_fragment: GROOMED }), mesh = new THREE.Mesh(new THREE.BufferGeometry(), look);
   const on = covered();
   let x = Infinity, y = Infinity, holes = 0;
@@ -56,7 +56,7 @@ export const pistes = async (scene: THREE.Scene, height: Height) => {
   let waited = 0;
   return {
     /** How much higher one stands on a groomed trail than on the ground. */
-    over: (px: number, py: number): number => (mesh.visible && on.has(px, py) ? LIFT : 0),
+    over: (px: number, py: number): number => (mesh.visible && on.has(px, py) ? STANDS : 0),
     step: (dt: number): void => {
       const lies = uni.uSeason.value.x >= LIES, { month, hour } = world.get(), { rain } = skies();
       onSkis(dt, lies);
