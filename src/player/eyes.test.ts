@@ -4,7 +4,7 @@ import { knees, sways } from "./eyes.ts";
 import { type Acts, gait, pace } from "./gait.ts";
 import { PULL } from "./leaps.ts";
 
-const acts: Acts = { walk: [0, 26, 24, 1.402], run: [26, 23, 30, 3.075], stand: [49, 142, 8, 0], look: [191, 72, 8, 0], swift: [284, 24, 33.333, 5.283], sprint: [308, 24, 30, 6.232] };
+const acts: Acts = { walk: [0, 26, 24, 1.402], run: [26, 23, 30, 3.075], stand: [49, 142, 8, 0], look: [191, 72, 8, 0], swift: [284, 24, 33.333, 5.283], sprint: [308, 24, 30, 6.232], left: [332, 25, 30, 0], right: [357, 25, 30, 0] };
 test("his eyes hold still while he stands, and move by centimetres while he goes", () => {
   const g = gait();
   assert.deepEqual(sways(g), { up: 0, left: 0 });
