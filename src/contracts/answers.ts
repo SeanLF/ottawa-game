@@ -72,7 +72,7 @@ const drives: z.ZodType<Net> = z.object({ ways: z.array(line(HEAD.way)).min(1), 
   if (net.ways.some(([a, b]) => !(a in net.trim) || !(b in net.trim))) say.addIssue({ code: "custom", message: "a way ends at a crossing that does not exist" });
 });
 const deck: z.ZodType<Deck> = z.object({
-  name: text, dry: number, closed: flag.optional(), rings: z.array(z.array(segment)), v: z.array(number), t: z.array(z.int().min(0)),
+  name: text, dry: number, closed: flag.optional(), rings: z.array(z.array(segment)), open: z.array(z.tuple([number, number])).optional(), v: z.array(number), t: z.array(z.int().min(0)),
   grid: z.object({ x: number, y: number, n: z.int(), z: z.array(number) }), roads: z.array(z.looseObject({ line: z.array(z.tuple([number, number, number])), wide: number, lanes: number, way: text })),
   truss: z.array(z.tuple([number, number, number, number, number, number])),
   piers: z.array(z.tuple([number, number, number, number, number, number, number, number.optional()])).optional(),

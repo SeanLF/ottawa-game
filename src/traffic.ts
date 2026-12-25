@@ -30,6 +30,7 @@ import { footed } from "./old/drawn.ts";
 import { heeds, rounds } from "./street/heed.ts";
 import { type Team, teams } from "./old/teams";
 import { unbuilt } from "./decks";
+import { footing } from "./footing";
 import { bygone } from "./old/bygone";
 import { past } from "./past";
 import rules from "./traffic.json";
@@ -165,7 +166,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const unknown = ({ path: { far }, s, gates }: Ride): boolean => { const end = far[far.length - 1], last = gates.at(-1); return end - s < AHEAD + 20 || (last !== undefined && end - last.b < 2 && end - s < WHOLE); };
   const spot = (p: Path, s: number, from = 1, at = blank()): Spot => { let k = from; while (k < p.far.length - 1 && p.far[k] < s) k += 1; const l = p.far[k] - p.far[k - 1] || 1, t = (s - p.far[k - 1]) / l; at.k = k; at.dx = (p.at[k * 2] - p.at[k * 2 - 2]) / l; at.dy = (p.at[k * 2 + 1] - p.at[k * 2 - 1]) / l; at.x = p.at[k * 2 - 2] + at.dx * l * t; at.y = p.at[k * 2 - 1] + at.dy * l * t; at.up = p.up[k] === 1; at.pace = p.pace[k]; return at; };
   const nose = blank(), at = blank(), mid = blank(), soon = blank(), tail = blank(), head = blank();
-  const height = (x: number, y: number, up: boolean) => (up ? world.deck(x, y) : null) ?? world.height(x, y);
+  const height = (x: number, y: number, up: boolean) => (up ? world.deck(x, y) ?? world.height(x, y) : footing(world.height(x, y), world.deck(x, y)));
   const free = (x: number, y: number, r: number) => { for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i += 1) for (let j = Math.floor((y - r) / CELL); j <= Math.floor((y + r) / CELL); j += 1) for (let q = discs.first(i, j); q >= 0; q = discs.next(q)) { const o = discs.all[q]; if (Math.hypot(o.x - x, o.y - y) < r + o.r) return false; } return true; };
   /** 0 in an ordinary hour, 1 in the fullest: then the cars crowd on the big streets. */
   const peak = (level: number): number => Math.max(0, Math.min(1, (level - 0.7) / 0.25));
