@@ -58,3 +58,12 @@ export const gateOf = (loop: Loop, frame: Frame, level: number, height: (x: numb
   }
   return gate;
 };
+export const topOf = (loop: Loop, height: (x: number, y: number) => number | null): number | null => {
+  let top = -Infinity;
+  for (const out of [0.15, 0.5, 0.8, 1, 1.04]) for (let s = 0; s < loop.long; s += 3) {
+    const [x, y] = pointOn(loop, s), z = height(loop.mid[0] + (x - loop.mid[0]) * out, loop.mid[1] + (y - loop.mid[1]) * out);
+    if (z === null) return null;
+    top = Math.max(top, z);
+  }
+  return top;
+};
