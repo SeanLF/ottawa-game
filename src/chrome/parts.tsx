@@ -13,9 +13,11 @@ import { weatherLine } from "./weather.ts";
 import { world as record } from "../world";
 import { Kbd } from "./ui/kbd";
 import { Skeleton } from "./ui/skeleton";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Slider } from "./ui/slider";
 import { Switch } from "./ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import { Toggle } from "./ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { bind, useFrame, useView } from "./view";
 
@@ -82,11 +84,29 @@ const year = `linear-gradient(90deg, ${months.map((m, k) => `${tint(m)} ${k / (m
 const Weather = () => {
   const now = useSyncExternalStore(record.on, () => record.get().now), [line, say] = useState<string | null>(null);
   useEffect(() => { if (now) fetch("/weather").then((r) => r.json() as Promise<Live | null>).then((l) => say(weatherLine(l)), () => say("")); }, [now]);
-  return <div className="flex items-center justify-end text-right text-xs text-muted-foreground">{now && (line ?? <Skeleton className="h-3 w-24 motion-reduce:animate-none" />)}</div>;
+  return <div className="flex flex-1 items-center justify-end text-right text-xs text-muted-foreground group-aimed/field:text-white">{now && (line ?? <Skeleton className="h-3 w-24 motion-reduce:animate-none" />)}</div>;
 };
-const Field = ({ says, path, disabled, children }: { says: string; path: string; disabled: boolean | null; children: ReactNode }) => {
+const Field = ({ says, path, disabled, bare, children }: { says: string; path: string; disabled: boolean | null; bare: boolean; children: ReactNode }) => {
   const row = useView("row"), pad = useView("device") === "pad", here = pad && row === path;
-  return <div role="group" aria-label={says} data-row data-here={here || undefined} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5"><span className={cn("w-13 shrink-0 transition-opacity", disabled && "opacity-50")}>{says}</span><div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
+  return <div role="group" aria-label={says} data-row data-here={here || undefined} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5">{!bare && <span className={cn("w-13 shrink-0 transition-opacity", disabled && "opacity-50")}>{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
+};
+const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; symbol: string; on: boolean; set: (on: boolean) => void }) => {
+  const row = useView("row"), here = useView("device") === "pad" && row === path;
+  return (
+    <div data-row data-here={here || undefined} className="group/field aim flex min-w-0 flex-1 rounded-lg">
+      <Toggle pressed={on} onPressedChange={set} className="h-7.5 min-w-0 flex-1 gap-1 rounded-lg border border-input bg-transparent! px-1! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:border-transparent aria-pressed:bg-pressed! aria-pressed:text-foreground group-aimed/field:border-white/70 group-aimed/field:text-white group-aimed/field:aria-pressed:bg-white! group-aimed/field:aria-pressed:text-[#1d1d1f] group-aimed/field:focus-visible:shadow-none! touch:h-10"><Sf name={symbol} className="size-3.5" />{says}</Toggle>
+    </div>
+  );
+};
+const Menu = ({ label, items, value, waits, set }: { label: string; items: { label: string; value: string }[]; value: string; waits: Record<string, string>; set: (v: string) => void }) => {
+  const layer = (on: boolean) => input.layer("menu", on);
+  useEffect(() => () => layer(false), []);
+  return (
+    <Select items={items} value={value} onValueChange={(v) => { if (v) set(v); }} onOpenChange={(open) => { if (open) layer(true); }} onOpenChangeComplete={(open) => { if (!open) layer(false); }}>
+      <SelectTrigger aria-label={label} className="group-aimed/field:bg-white group-aimed/field:text-[#1d1d1f] group-aimed/field:focus-visible:shadow-aim-inside"><SelectValue /></SelectTrigger>
+      <SelectContent>{items.map((o) => <SelectItem key={o.value} value={o.value} disabled={o.value in waits} note={waits[o.value]}>{o.label}</SelectItem>)}</SelectContent>
+    </Select>
+  );
 };
 export const { registry } = defineRegistry(catalog, {
   components: {
@@ -99,18 +119,28 @@ export const { registry } = defineRegistry(catalog, {
         </Tabs>
       );
     },
-    Grid: ({ props, children }) => <div className={cn("grid", props.gap === "sm" ? "grid-cols-2 gap-x-6" : cn("gap-x-9", props.columns === 2 && "sm:grid-cols-2"))}>{children}</div>,
+    Grid: ({ props, children }) => <div className={cn("grid gap-x-9", props.columns === 2 && "sm:grid-cols-2")}>{children}</div>,
     Stack: ({ children }) => <ul>{children}</ul>,
     Row: ({ props }) => <Row {...props} />,
     Pad: ({ children }) => <Pad>{children}</Pad>,
     PadSide: ({ props, children }) => <div data-side={props.side} className={cn("grid content-center gap-3.5 max-sm:content-start max-sm:gap-1", place[props.side])}>{children}</div>,
     PadCard: ({ props, children }) => <ul data-dot={props.dot.join()}>{children}</ul>,
     Weather: () => <Weather />,
+    Group: ({ children }) => <div className="border-border py-1.5 not-first:border-t">{children}</div>,
+    Pills: ({ props, children }) => <div role="group" aria-label={props.says} className="flex min-h-9 items-center gap-1.5 touch:min-h-12">{children}</div>,
+    Pill: ({ props, bindings }) => {
+      const [value, set] = useBoundProp<boolean>(props.checked ?? undefined, bindings?.checked);
+      return <Pill says={props.says} path={props.path} symbol={props.symbol} on={value ?? false} set={set} />;
+    },
+    Menu: ({ props, bindings }) => {
+      const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
+      return <Menu label={props.label} items={props.items} value={value ?? ""} waits={props.waits ?? {}} set={set} />;
+    },
     Field: ({ props, children }) => <Field {...props}>{children}</Field>,
     ToggleGroup: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
       return (
-        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className={cn("w-full rounded-lg bg-muted p-0.5 group-aimed/field:bg-black/20", props.items.length > 4 ? "grid grid-cols-[repeat(4,auto)] *:px-1!" : "flex")}>
+        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className={"flex w-full rounded-lg bg-muted p-0.5 group-aimed/field:bg-black/20"}>
           {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:bg-raised! aria-pressed:text-foreground aria-pressed:shadow-lift group-aimed/field:aria-pressed:bg-white! group-aimed/field:aria-pressed:text-[#1d1d1f] not-aria-pressed:group-aimed/field:text-white group-aimed/field:focus-visible:shadow-aim-inside! touch:h-9">{o.label}</ToggleGroupItem>)}
         </ToggleGroup>
       );
