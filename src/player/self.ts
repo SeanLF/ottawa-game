@@ -53,7 +53,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   return (dt: number, outside: boolean): void => {
     const now = player.pose();
     nod += (now.jolt - nod) * (1 - Math.exp(-NOD * dt));
-    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, /** The basket is round him when he looks with his own eyes, and in flight he sees himself. */ within = !seen && outside && p.known && (p.fly === "balloon" || p.fly === "arms"), /** What he holds brings arms of its own. */ sees = within && !hold.now && p.far < OWN ? p.eyes : null, other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : p.sits ? seated() : null, drawn = comes && cold.has(comes) ? null : comes;
+    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, /** The basket is round him when he looks with his own eyes, and in flight he sees himself. */ within = !seen && outside && p.known && (p.fly === "balloon" || p.fly === "arms"), sees = within && p.far < OWN ? p.eyes : null, other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : p.sits ? seated() : null, drawn = comes && cold.has(comes) ? null : comes;
     if (soon > 0 && outside && (soon -= dt) <= 0) flew("arms");
     around(dt, p);
     if (offered.now) seated();
@@ -65,25 +65,25 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       const left = draw && cold.get(draw);
       /** The first pictures of something new do not reach the screen, so it is drawn deep under the street before it takes over. */
       if (draw && left && p.known) { draw(dt, { ...p, z: p.z - DEEP }); if (left > 1) cold.set(draw, left - 1); else { cold.delete(draw); if (draw !== comes) draw(dt, null); } }
-      else { hold.astride = draw === drawn ? arms : null; draw?.(dt, (seen || within) && draw === drawn ? { ...p, paint: other?.paint, within, sees } : null); hold.astride = null; }
+      else { hold.astride = draw === drawn ? arms : null; draw?.(dt, (seen || within) && draw === drawn ? { ...p, paint: other?.paint, within, sees, holds: hold.now !== null } : null); hold.astride = null; }
     }
-    const held = p.ride ? null : hold.now, whole = held?.figure.whole ?? all, shown = seen && !drawn;
-    /** On foot he sees himself when he looks down: the same body without its head, unless what he holds has arms of its own. */
-    const own = !seen && outside && p.known && p.far < OWN && !hold.now && !hold.down && !p.ride && !p.fly && !p.sits && !p.flat && cuts ? p.eyes : null;
+    const held = p.ride ? null : hold.now, shown = seen && !drawn;
+    /** On foot he sees himself when he looks down: the same body without its head, and without its arms when what he holds has some of its own. */
+    const own = !seen && outside && p.known && p.far < OWN && !hold.down && !p.ride && !p.fly && !p.sits && !p.flat && cuts ? p.eyes : null, /** Whoever is drawn in his place because he holds something; for his own eyes it is always himself. */ bears = own ? null : held, whole = bears?.figure.whole ?? all;
     all.visible = (shown && !held) || own !== null;
     shade.visible = !own;
-    cuts?.(skin, own !== null);
+    cuts?.(skin, own ? (held ? "armless" : "headless") : "whole");
     if (hold.now) { hold.now.figure.whole.visible = shown && held !== null; if ((!shown || !held) && !p.ride) hold.now.carry(0); }
-    const feet = held?.feet?.({ look: body.look, way: p.face, speed: p.speed }) ?? (own ? footing({ look: body.look, way: Math.atan2(p.goes.y, p.goes.x), speed: p.speed }, true, behind) : { to: held?.aims() ? body.look : p.face, back: false });
+    const feet = bears?.feet?.({ look: body.look, way: p.face, speed: p.speed }) ?? (own ? footing({ look: body.look, way: Math.atan2(p.goes.y, p.goes.x), speed: p.speed }, true, behind) : { to: bears?.aims() ? body.look : p.face, back: false });
     behind = feet.back;
     const put = !stood || Math.hypot(p.x - stood.x, p.y - stood.y) > PUT, afoot = !p.ride && !p.fly && !p.sits && !p.flat, soft = Math.exp(-14 * dt);
     stood = { x: p.x, y: p.y };
     /** On a tram his feet turn with its floor. */
-    if (afoot && !put && !p.air && !p.high && !offered.within && g.now !== "go" && (!held || own)) ({ faces, turn } = planted({ faces, turn }, feet.to, LOOSE, !g.mix, curves, dt));
+    if (afoot && !put && !p.air && !p.high && !offered.within && g.now !== "go" && !bears) ({ faces, turn } = planted({ faces, turn }, feet.to, LOOSE, !g.mix, curves, dt));
     else {
       turn = null;
       /** With something in his hands and for his own eyes he comes round softly; else he points where he goes, and only what was left over from standing fades. */
-      const lag = put || !afoot ? 0 : wrap((held || own ? feet.to : aimed) - faces) * soft;
+      const lag = put || !afoot ? 0 : wrap((bears || own ? feet.to : aimed) - faces) * soft;
       faces = wrap(feet.to - lag);
     }
     aimed = feet.to;
@@ -95,13 +95,13 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     eyes.sway = sways(g);
     soles.now?.(dt, p.ride || p.fly || p.sits || p.flat ? "stand" : goes.a, goes.x / a[1], p);
     const aside = body.look - faces;
-    held?.turns?.(Math.atan2(Math.sin(aside), Math.cos(aside)), body.tilt);
-    const tip = held?.aims() ? { x: 0, y: 0 } : leant(went, p.goes, dt);
+    bears?.turns?.(Math.atan2(Math.sin(aside), Math.cos(aside)), body.tilt);
+    const tip = bears?.aims() ? { x: 0, y: 0 } : leant(went, p.goes, dt);
     went = p.goes;
     if (!shown && !own) { leaps?.still(); lean.still(); return; }
     lean.step(tips.set(tip.x, tip.y, 0), dt);
     const jump = p.flat ? null : leaps?.step(dt, p.air, p.speed, { a, x: goes.x, b, y: goes.y, k: goes.k }) ?? null;
-    (held?.floor ?? floor).value = p.z - (p.air?.over ?? 0);
+    (bears?.floor ?? floor).value = p.z - (p.air?.over ?? 0);
     whole.position.set(p.x, p.z - (jump?.sinks ?? 0), -p.y);
     whole.quaternion.setFromAxisAngle(up, faces + Math.PI / 2);
     const leans = Math.hypot(lean.at.x, lean.at.y);
@@ -110,9 +110,9 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       /** His head goes where he flies, so he turns over about the line across that way. */
       whole.quaternion.premultiply(over.setFromAxisAngle(across.set(Math.sin(p.way), 0, Math.cos(p.way)), -p.flat * FLAT));
       whole.position.y += p.flat * THICK;
-      (held?.figure ?? me).play(acts.run, acts.run[1] * 0.3, acts.stand, g.at.stand, 1 - 0.75 * p.flat);
-    } else (held?.figure ?? me).play(a, goes.x, b, goes.y, goes.k, jump);
-    held?.carry(a[0] + (Math.floor(goes.x) % a[1]));
+      (bears?.figure ?? me).play(acts.run, acts.run[1] * 0.3, acts.stand, g.at.stand, 1 - 0.75 * p.flat);
+    } else (bears?.figure ?? me).play(a, goes.x, b, goes.y, goes.k, jump);
+    bears?.carry(a[0] + (Math.floor(goes.x) % a[1]));
     if (!own) return;
     /** He stands on the ground, and his eyes are over where the camera is. */
     whole.updateWorldMatrix(false, false);
