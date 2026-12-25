@@ -117,7 +117,7 @@ const Field = ({ says, path, disabled, bare, children }: { says: string; path: s
   const row = useView("row"), pad = useView("device") === "pad", here = pad && row === path;
   return <div role="group" aria-label={says} data-row data-here={here || undefined} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5">{!bare && <span className={cn("w-13 shrink-0 transition-opacity", disabled && "opacity-50")}>{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
 };
-const copy = (text: string) => { navigator.clipboard.writeText(text).then(() => note({ symbol: "checkmark", says: `Copied ${text}` }), (e) => { console.warn("not copied", String(e)); note({ symbol: "xmark", says: "The browser did not let the page copy" }); }); };
+export const copy = (text: string, says = `Copied ${text}`) => { navigator.clipboard.writeText(text).then(() => note({ symbol: "checkmark", says }), (e) => { console.warn("not copied", String(e)); note({ symbol: "xmark", says: "The browser did not let the page copy" }); }); };
 const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; symbol: string; on: boolean; set: (on: boolean) => void }) => {
   const row = useView("row"), here = useView("device") === "pad" && row === path;
   return (

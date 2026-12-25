@@ -48,6 +48,7 @@ import { chalk } from "./drawn/chalk";
 import { murals } from "./drawn/murals";
 import { drives, kerbs, walks } from "./roads";
 import { report } from "./report";
+import { arrived } from "./shell/link.ts";
 import { moveOn } from "./shell/move";
 import { sweep } from "./shell/sweep";
 import { faultOf } from "./shell/faults";
@@ -182,6 +183,8 @@ clockwork();
 
 const mine = new Set([...document.querySelectorAll("script[src], link[href]")].map((e) => e.getAttribute("src") ?? e.getAttribute("href") ?? ""));
 if (!still) {
+  const address = arrived(location.search);
+  if (address !== null) { world.set({}); history.replaceState(null, "", location.pathname + address); }
   let line: EventSource | null = null;
   const listen = () => { line?.close(); line = new EventSource(aside("/news", location)); for (const name of ["fresh", "build"]) line.addEventListener(name, () => check()); };
   const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, reload: () => moveOn(tell.writing, (step) => { console.warn("update:", step); void live.send(faultOf(`update: ${step}`, buildOf(mine))); }), stillHere: () => { window.stop(); listen(); live.follow(); } });

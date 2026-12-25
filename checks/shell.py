@@ -164,6 +164,22 @@ def pointing(g):
     go("0, 0"); check("our own metres lead there", math.dist(at(), (0, 0)) < 60, at()); go(took[0]); check("what was copied leads back", math.dist(at(), here) < 60, [at(), here])
     g.keyboard.press("/"); find.fill("43.6532, -79.3832"); g.wait_for_timeout(500); check("a place in Toronto is said to be outside", g.get_by_text("That place is outside the map").is_visible() and g.locator("[cmdk-item]").count() == 0); print(picture(g, "point-outside")); before = at(); g.keyboard.press("Enter"); g.wait_for_timeout(800); check("and Enter goes nowhere", at() == before, at())
     find.fill("45.421928, -75.690428"); g.wait_for_timeout(500); print(picture(g, "point-found")); check("numbers of a place never load the house numbers", not heavy, heavy)
+def sharing(g):
+    may = ["clipboard-read", "clipboard-write"]; g.context.grant_permissions(may); others = []
+    def link(p): p.evaluate("navigator.clipboard.writeText('nothing')"); p.keyboard.press("l"); p.wait_for_timeout(500); return p.evaluate("navigator.clipboard.readText()")
+    def visit(url, **more):
+        c = g.context.browser.new_context(viewport={"width": 1000, "height": 640}, permissions=may, **more); others.append(c); p = c.new_page(); p.add_init_script("navigator.getGamepads = () => [];"); p.goto(url, wait_until="domcontentloaded")
+        p.wait_for_function("() => Number(document.body.dataset.tiles) >= 9", timeout=90000); p.wait_for_timeout(3000); return p
+    spots = {"high above": "Object.assign(lab.me, { look: 9.1, tilt: -0.42, lift: 31.5 })", "with his nose at a wall": "Object.assign(lab.me, { x: 10, y: 8, look: -0.4, tilt: 0.1, lift: 0 })", "inside the mall": "Object.assign(lab.me, { x: 467, y: 477, look: 0.5, tilt: 0, lift: 0, indoors: 1 })"}
+    for name, put_there in spots.items():
+        g.evaluate(f"() => {{ {put_there}; }}"); g.wait_for_timeout(1500)
+        if "nose" in name: g.keyboard.down("w"); g.wait_for_timeout(5000); g.keyboard.up("w"); g.wait_for_timeout(800)
+        url = link(g); check(f"L copies a link, {name}", url.startswith("http") and g.get_by_text("Link copied").is_visible(), url); there = visit(url); back = link(there); check("it opens exactly there, for somebody who was never here", back == url, [url, back]); print(picture(there, f"link-{name.split()[-1]}"))
+        check("and the address is clean again", there.evaluate("location.search") == "", there.evaluate("location.href"))
+        if "above" in name: there.keyboard.down("w"); there.wait_for_timeout(1500); there.keyboard.up("w"); there.wait_for_timeout(1500); moved = link(there); there.reload(); there.wait_for_function("() => Number(document.body.dataset.tiles) >= 9", timeout=90000); there.wait_for_timeout(2500); again = link(there); check("after a reload he is where he went, not at the link", moved != url and again == moved, [url, moved, again])
+        others.pop().close()
+    print(picture(g, "link-copied")); hand = visit(g.url.replace("still&", ""), has_touch=True, is_mobile=True); hand.get_by_role("button", name="Controls").tap(); hand.wait_for_timeout(600); one = hand.get_by_role("button", name="Copy a link"); check("with a finger the sheet has a button for it", one.is_visible()); print(picture(hand, "link-touch"))
+    one.tap(); hand.wait_for_timeout(500); check("and it copies", "x=" in hand.evaluate("navigator.clipboard.readText()")); others.pop().close()
 def panel(g):
     kept = lambda: g.evaluate("JSON.parse(localStorage.getItem('world') ?? '{}')"); sheet, menu = g.get_by_role("dialog", name="World"), g.locator("[data-slot=select-content]"); travel = g.get_by_role("combobox", name="Travel")
     def tap(k):
@@ -184,7 +200,7 @@ def panel(g):
     tap(0); check("its button turns the pill on", kept()["layers"]["today"]["cars"] is True); print(picture(g, "panel-pad")); tap(13); tap(13); tap(14); check("left goes one ride back", here() == "Travel" and kept()["ride"] == "monowheel", [here(), kept()["ride"]])
 if __name__ == "__main__":
     QUERY = {"putting": "still&" + LAWN, "naming": "still&" + SHOPS, "guided": "guide=1&" + SHOPS, "panel": SHOPS}
-    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided", "searching", "pointing", "panel"]
+    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided", "searching", "pointing", "sharing", "panel"]
     clear()
     for name in want:
         with page(QUERY.get(name, "still&" + PLACE), pad=name in ("guided", "panel")) as g:

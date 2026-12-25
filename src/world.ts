@@ -16,7 +16,7 @@ export type State = z.infer<typeof shape>;
 const KEY = "world", ears = new Set<(now: State, old: State) => void>(), url = new URLSearchParams(location.search);
 const saved = (): unknown => { try { const was = JSON.parse(localStorage.getItem(KEY) ?? "{}"); return "season" in was && !("month" in was) ? { ...was, month: monthOf[was.season as Season] } : was; } catch { return {}; } };
 const first = () => {
-  const base = shape.safeParse(url.has("still") ? {} : saved()), from = base.success ? base.data : shape.parse({}), asked = shape.partial().safeParse({ ...(url.has("hour") && { hour: Number(url.get("hour")) }), ...(url.has("season") && { month: monthOf[url.get("season") as Season] }), ...(url.has("month") && { month: Number(url.get("month")) }), ...(url.has("now") && { now: true }), ...(url.has("dream") && { style: url.get("dream") === "1" ? "solarpunk" : "today" }), ...(url.has("game") && { game: url.get("game") }) });
+  const base = shape.safeParse(url.has("still") ? {} : saved()), from = base.success ? base.data : shape.parse({}), asked = shape.partial().safeParse({ ...(url.has("hour") && { hour: Number(url.get("hour")) }), ...(url.has("season") && { month: monthOf[url.get("season") as Season] }), ...(url.has("month") && { month: Number(url.get("month")) }), ...((url.has("hour") || url.has("month")) && { now: false }), ...(url.has("now") && { now: true }), ...(url.has("camera") && { camera: url.get("camera") }), ...(url.has("dream") && { style: url.get("dream") === "1" ? "solarpunk" : "today" }), ...(url.has("game") && { game: url.get("game") }) });
   return asked.success ? { ...from, ...asked.data } : from;
 };
 let state: State = first();
