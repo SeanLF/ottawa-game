@@ -13,7 +13,7 @@ test("the Hill is heavily guarded today, and by two on foot in Solarpunk", () =>
 test("the sentries stand at the Tomb from April to October by day, in scarlet from June to August, the officer always", () => {
   const sentries = (month: number, hour: number) => at("National War Memorial", { month, hour, dream: false }).map((p) => p.dress).sort();
   for (const month of [6, 7, 8]) assert.deepEqual(sentries(month, 13), ["patrol", "scarlet", "scarlet"]);
-  for (const month of [4, 5, 9, 10]) assert.deepEqual(sentries(month, 13), ["patrol", "sentry", "sentry"]);
+  for (const month of [4, 5, 9, 10]) assert.deepEqual(sentries(month, 13), ["green", "green", "patrol"]);
   for (const [month, hour] of [[1, 13], [3, 13], [12, 13], [7, 20], [7, 7]]) assert.deepEqual(sentries(month, hour), ["patrol"]);
 });
 test("every dress exists for its bodies, and the sentries have bodies of their own", () => {
