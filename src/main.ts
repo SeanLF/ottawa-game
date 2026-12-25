@@ -49,6 +49,7 @@ import { murals } from "./drawn/murals";
 import { drives, kerbs, walks } from "./roads";
 import { report } from "./report";
 import { moveOn } from "./shell/move";
+import { newer, touches, unseen } from "./shell/newer.ts";
 import { sweep } from "./shell/sweep";
 import { faultOf } from "./shell/faults";
 import { live } from "./shell/live";
@@ -68,6 +69,7 @@ import { settle, stairs } from "./stairs";
 import type { Stair } from "./stairs/flight";
 import { waterside } from "./water/life";
 import { barred, frozen, iceAt } from "./rinks/ice";
+import { inPool } from "./rinks/pools";
 import { rinks } from "./rinks";
 import { winter } from "./winter";
 import { world } from "./world";
@@ -92,10 +94,12 @@ const lab: Record<string, unknown> = {}, late = <T,>(name: string, making: Promi
 };
 const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
 
+/** Adds the later lists to the first one, which its maker made for this call. */
+const joined = <T,>(all: T[], ...more: (Iterable<T> | undefined)[]): T[] => { for (const l of more) if (l) for (const p of l) all.push(p); return all; };
 const decks: Deck[] = [], blocks = new Map<string, Block>();
 const put = shell(scene, blocks);
 const outskirts = doors.beyond(far(scene, camera, renderer)), beyond = late("beyond", outskirts);
-const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => [...put.posts(x, y, room), ...props.posts(x, y, room), ...barred(x, y, room), ...(drawn.now?.posts(x, y, room) ?? [])] }), props = standing(scene, land);
+const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room)) }), props = standing(scene, land);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, blocks, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); decks.forEach(lay); });
@@ -117,7 +121,7 @@ const stuff = late("stuff", Promise.all([marked, laid.catch(() => null)]).then((
 const floor = { ...land, deck: deckAt, height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
 late("day", days());
 const beds = bushes((x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.grove, () => Boolean(me.dream));
-const crowd = late("crowd", started().then(() => folk(life, { ...floor, posts: (x, y) => [...land.posts(x, y, 1.6), ...frost.posts(x, y), ...beds(x, y)], rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));
+const crowd = late("crowd", started().then(() => folk(life, { ...floor, at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)), posts: (x, y) => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y)), rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));
 const drawn = late("drawn", started().then(() => wait(1200)).then(() => chalk(scene, blocks, land)));
 const painted = late("painted", started().then(() => wait(900)).then(() => murals(scene, blocks, land.height)));
 const canal = late("canal", started().then(() => waterside(life, { snow: () => day.air().snow, month: () => world.get().month })));
@@ -177,12 +181,16 @@ input.on("season", () => world.set({ month: (world.get().month % 12) + 1 }));
 input.on("jump", walker.jump);
 clockwork();
 
+const touched = touches();
+for (const kind of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(kind, touched.touch, { capture: true, passive: true });
+addEventListener("pointermove", (e) => { if (e.movementX || e.movementY) touched.touch(); }, true);
 const mine = new Set([...document.querySelectorAll("script[src], link[href]")].map((e) => e.getAttribute("src") ?? e.getAttribute("href") ?? ""));
 if (!still) {
   let line: EventSource | null = null;
   const listen = () => { line?.close(); line = new EventSource(aside("/news", location)); for (const name of ["fresh", "build"]) line.addEventListener(name, () => check()); };
-  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, reload: () => moveOn(tell.writing, (step) => { console.warn("update:", step); void live.send(faultOf(`update: ${step}`, buildOf(mine))); }), stillHere: () => { window.stop(); listen(); live.follow(); } });
-  const check = (): void => { if (!tell.writing()) void newest(); };
+  const newest = upToDate({ mine, ask: async () => { const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) }); return r.ok ? r.text() : ""; }, may: () => unseen({ hidden: document.hidden, quiet: touched.quiet(), playing: world.get().game !== "none" || walker.pose().ride !== null }), waits: newer.wait, asked: () => newer.get().asked, reload: () => moveOn(() => !newer.get().asked && tell.writing(), (step) => { console.warn("update:", step); void live.send(faultOf(`update: ${step}`, buildOf(mine))); }), stillHere: () => { window.stop(); listen(); live.follow(); } });
+  const check = (): void => { if (newer.get().asked || !tell.writing()) void newest(); };
+  newer.on(() => { if (newer.get().asked) check(); });
   listen();
   setInterval(check, 5000);
   for (const back of ["focus", "pageshow", "visibilitychange"]) addEventListener(back, check);
@@ -196,9 +204,10 @@ addEventListener("pagehide", () => {
   beat.surface.width = beat.surface.height = 1;
 }, { once: true });
 addEventListener("pageshow", ({ persisted }) => { if (persisted) location.reload(); });
+renderer.domElement.addEventListener("webglcontextrestored", () => location.reload());
 
 let street = "", nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
-const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.leave, enter: walker.enter, mall: () => mall.now, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads, shown: doors.open });
+const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.leave, enter: walker.enter, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: () => mall.now, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads, shown: doors.open });
 known.catch(() => ui.broken());
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine)), start = performance.now();
 input.on("stats", nerd.cycle);
@@ -266,6 +275,7 @@ beat.start(renderer, (now) => {
   if (open) frost.step(snow, calm);
   pointer.glide(dt);
   walker.step(dt);
+  touched.felt([...input.down, ...input.stick("look").map((v) => v.toFixed(1))].join(), walker.speed() > 0.2);
   person.now?.(dt, !walker.indoors());
   log.part("move");
   point(dt);

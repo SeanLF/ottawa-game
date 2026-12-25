@@ -41,7 +41,10 @@ export const makeSpec = (finger: boolean, family: Family) => {
   ]);
   put("stats", "Stats", {}, [
     put("frames", "Frames", {}, [], { $state: "/stats", eq: "large" }),
-    ...readings.map((r) => put(`reading ${r.name}`, "Reading", { says: r.says, name: r.name }, [], r.small ? undefined : { $state: "/stats", eq: "large" })),
+    ...readings.filter((r) => !r.copies).flatMap((r) => [
+      put(`reading ${r.name}`, "Reading", { says: r.says, name: r.name }, [], r.small ? undefined : { $state: "/stats", eq: "large" }),
+      ...(r.name === "at" ? [put("copies", "Copies", { all: readings.filter((c) => c.copies).map(({ says, name }) => ({ says, name })) }, [], { $state: "/stats", eq: "large" })] : []),
+    ]),
   ], { $state: "/stats", neq: "off" });
 
   put("game", "Game", {});

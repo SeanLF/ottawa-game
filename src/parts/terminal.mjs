@@ -19,8 +19,8 @@ export const terminal = (s, fine) => {
   const quad = (p, up, walls, look, tone, round) => { const [a, b, c] = p, u = b.map((v, k) => v - a[k]), w = c.map((v, k) => v - a[k]), n = unit([u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]), fits = n[0] * up[0] + n[1] * up[1] + n[2] * up[2] >= 0; s.put("solid", fits ? p : [...p].reverse(), fits ? n : n.map((v) => -v), fits ? walls : [...walls].reverse(), look, tone, fits ? round : round && [...round].reverse()); };
   const side = (u0, u1, v, low, high, base, out) => {
     const long = u1 - u0, up = at(0, out, 0).map((q, k) => q - at(0, 0, 0)[k]), foot = Math.max(low, base);
-    if (base > low) quad([at(u0, v, low), at(u1, v, low), at(u1, v, base), at(u0, v, base)], up, [[0, 0, long, base - low], [long, 0, long, base - low], [long, base - low, long, base - low], [0, base - low, long, base - low]], "masonry:3", PALE);
-    quad([at(u0, v, foot), at(u1, v, foot), at(u1, v, high), at(u0, v, high)], up, [[0, 0, long, high - foot], [long, 0, long, high - foot], [long, high - foot, long, high - foot], [0, high - foot, long, high - foot]], "curtain:0");
+    if (base > low) quad([at(u0, v, low), at(u1, v, low), at(u1, v, base), at(u0, v, base)], up, [[0, 0, long, base - low], [long, 0, long, base - low], [long, base - low, long, base - low], [0, base - low, long, base - low]], "plaster", PALE);
+    quad([at(u0, v, foot), at(u1, v, foot), at(u1, v, high), at(u0, v, high)], up, [[0, 0, long, high - foot], [long, 0, long, high - foot], [long, high - foot, long, high - foot], [0, high - foot, long, high - foot]], "curtain:7");
     if (!fine) return;
     s.bar(at(u0, v + out * 0.05, foot), at(u1, v + out * 0.05, foot), 0.3, "steel", [0, 0, 1], 0.4, EDGE);
     for (let k = 1, m = Math.floor(long / 7.9); k < m; k += 1) s.bar(at(u0 + (long * k) / m, v + out * 0.22, foot), at(u0 + (long * k) / m, v + out * 0.22, high - 0.15), 0.18, "steel", [ax, ay, 0], 0.44, EDGE);
@@ -37,7 +37,7 @@ export const terminal = (s, fine) => {
     for (const [u, out] of [[u0, -1], [u1, 1]]) for (let k = 1; k < section.length; k += 1) {
       const [a, b] = [section[k - 1], section[k]], wide = f[0] - l[0], x = f[0] - a[0], y = f[0] - b[0], foot = Math.max(...base, 0), top = Math.max(...section.map((p) => p[1])) - foot;
       if (foot) quad([at(u, a[0], -1), at(u, b[0], -1), at(u, b[0], foot), at(u, a[0], foot)], [ax * out, ay * out, 0], [none, none, none, none], "plaster", PALE);
-      quad([at(u, a[0], foot), at(u, b[0], foot), at(u, b[0], b[1]), at(u, a[0], a[1])], [ax * out, ay * out, 0], [[x, 0, wide, top], [y, 0, wide, top], [y, b[1] - foot, wide, top], [x, a[1] - foot, wide, top]], "curtain:0");
+      quad([at(u, a[0], foot), at(u, b[0], foot), at(u, b[0], b[1]), at(u, a[0], a[1])], [ax * out, ay * out, 0], [[x, 0, wide, top], [y, 0, wide, top], [y, b[1] - foot, wide, top], [x, a[1] - foot, wide, top]], "curtain:7");
       s.bar(at(u, a[0], a[1] + 0.1), at(u, b[0], b[1] + 0.1), 0.24, "steel", [0, 0, 1], 0.5, EDGE);
     }
     if (open) for (const [p, q] of [[u0, open[0]], [open[1], u1]]) { if (q - p > 1) side(p, q, f[0], -1, f[1], 4.6, 1); } else side(u0, u1, f[0], -1, f[1], Math.max(0, base[0]), 1);
@@ -50,7 +50,7 @@ export const terminal = (s, fine) => {
     const d = unit([x1 - x0, y1 - y0, 0]), a = [x0, y0, top - 1.4], long = Math.hypot(x1 - x0, y1 - y0), b = [x1, y1, top - 2.3], p = (t, z) => [x0 + d[0] * t, y0 + d[1] * t, z];
     s.bar(a, b, 3.1, "plaster", [0, 0, 1], 2.8, PALE);
     if (!fine) continue;
-    for (const e of [-1.56, 1.56]) s.bar([a[0] - d[1] * e, a[1] + d[0] * e, a[2] + 0.35], [b[0] - d[1] * e, b[1] + d[0] * e, b[2] + 0.35], 0.05, "curtain:4", [0, 0, 1], 0.9);
+    for (const e of [-1.56, 1.56]) s.bar([a[0] - d[1] * e, a[1] + d[0] * e, a[2] + 0.35], [b[0] - d[1] * e, b[1] + d[0] * e, b[2] + 0.35], 0.05, "curtain:7", [0, 0, 1], 0.9);
     s.bar(p(long - 0.2, top - 3.9), p(long + 2.8, top - 3.9), 4.2, "plaster", [0, 0, 1], 3.6, EDGE);
     for (const t of [long * 0.12, long * 0.72]) { s.bar(p(t, -0.5), p(t, top - 2.8 - (0.9 * t) / long), 0.5, "steel", d, 0.5, METAL); s.bar(p(t, top - 3.1 - (0.9 * t) / long).map((v, k) => v - (k < 2 ? [-d[1], d[0]][k] * 1.9 : 0)), p(t, top - 3.1 - (0.9 * t) / long).map((v, k) => v + (k < 2 ? [-d[1], d[0]][k] * 1.9 : 0)), 0.4, "steel", [0, 0, 1], 0.5, METAL); }
   }

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { uni } from "../core";
+import { twin } from "../twin";
 import { letters, type Sign } from "./build";
 import sizes from "./doors.json";
 import { type Lane, type Lanes, outOf, spotOf } from "./lanes";
@@ -61,7 +62,7 @@ export const entrances = (city: THREE.Scene, hall: THREE.Scene, plan: Plan, lane
   city.add(lit.mesh(glow), letters(signs));
   const street = bright.mesh(day);
   hall.add(street);
-  const count = lanes.all.length * 2, many = (g: THREE.BufferGeometry, m: THREE.Material, order = 0) => { const i = new THREE.InstancedMesh(g, m, count); i.frustumCulled = false; i.renderOrder = order; return i; }, sheet = new THREE.PlaneGeometry(open - 0.1, tall - 0.2).translate(open / 2, tall / 2 + 0.05, 0);
+  const count = lanes.all.length * 2, many = (g: THREE.BufferGeometry, m: THREE.Material, order = 0) => { const i = new THREE.InstancedMesh(g, twin(m), count); i.frustumCulled = false; i.renderOrder = order; return i; }, sheet = new THREE.PlaneGeometry(open - 0.1, tall - 0.2).translate(open / 2, tall / 2 + 0.05, 0);
   const leaves = STYLES.map((style) => many(leaf(style).geometry(), metal)), outer = many(sheet, glassOut, 3), inner = many(sheet, glassIn, 3), wide = lanes.all.map(() => 0), worn = lanes.all.map(() => -1), basis = new THREE.Matrix4(), hidden = new THREE.Matrix4().makeScale(0, 0, 0), spot = new THREE.Vector3(), turn = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
   city.add(...leaves, outer);
   hall.add(inner);
