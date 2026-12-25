@@ -6,7 +6,9 @@
       { "id": "sawn", "says": "Sawed-off", "symbol": "scope", "hand": "sawn" },
       { "id": "shotgun", "says": "Shotgun", "symbol": "scope", "hand": "shotgun" },
       { "id": "fast", "says": "Submachine gun", "symbol": "scope", "hand": "fast" },
-      { "id": "rifle", "says": "Hunting rifle", "symbol": "scope", "hand": "rifle" }
+      { "id": "rifle", "says": "Hunting rifle", "symbol": "scope", "hand": "rifle" },
+      { "id": "bat", "says": "Baseball bat", "symbol": "figure.baseball", "hand": "bat" },
+      { "id": "sword", "says": "Sword", "symbol": "figure.fencing", "hand": "sword" }
     ] },
     { "says": "Rides", "slots": [
       { "id": "walk", "symbol": "figure.walk", "set": { "ride": "walk" } },

@@ -2,11 +2,12 @@ import { z } from "zod";
 import { register } from "../games/register.ts";
 import flyers from "../fly/flyers.json" with { type: "json" };
 import { GUNS } from "../games/zombies/guns.ts";
+import { BLADES } from "../melee/blades.ts";
 import rides from "../player/rides.json" with { type: "json" };
 import { shape, type State } from "../state.ts";
 import table from "./wheel.json" with { type: "json" };
 
-export const HANDS = ["empty", ...GUNS] as const;
+export const HANDS = ["empty", ...GUNS, ...BLADES] as const;
 export type Hand = (typeof HANDS)[number];
 const slot = z.strictObject({ id: z.string().min(1), says: z.string().min(1).optional(), symbol: z.string().min(1), hand: z.enum(HANDS).optional(), run: z.string().optional(), set: z.strictObject({ ride: shape.shape.ride.unwrap().optional(), game: shape.shape.game.unwrap().optional(), camera: shape.shape.camera.unwrap().optional(), fly: shape.shape.fly.unwrap().optional() }).optional() })
   .refine((s) => [s.hand, s.run, s.set].filter((v) => v !== undefined).length === 1, "a slot does one thing");
