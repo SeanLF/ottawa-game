@@ -34,10 +34,5 @@
     "truck": { "ride": "truck", "says": "truck" },
     "schoolbus": { "ride": "bus", "says": "school bus" },
     "plough": { "ride": "truck", "says": "snow plough" }
-  },
-  "robbed": [
-    { "act": "startle", "lasts": 1 },
-    { "act": "jog", "lasts": 4.5, "pace": 3.4 },
-    { "act": "fist", "lasts": 3.2 }
-  ]
+  }
 }

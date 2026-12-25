@@ -5,7 +5,7 @@ import { me, uni } from "../core";
 import type { Folk } from "../folk";
 import { sounds } from "../games/sounds";
 import { happen } from "../happens";
-import { ahead, calls, complains, numbers, type Press, pressed, sirens } from "../player/calls";
+import { ahead, calls, complains, guided, numbers, type Press, pressed, sirens } from "../player/calls";
 import { taken } from "../player/taken";
 import { recorded } from "../sound/recorded";
 import { manners } from "../street/manners";
@@ -14,6 +14,8 @@ import type { Traffic } from "../traffic";
 import { world } from "../world";
 
 interface Site { scene: THREE.Scene; pose: () => { x: number; y: number; z: number; face: number; speed: number; ride: string | null }; /** What he drives from its seat and what has a gong of its own. */ gong: () => (() => void) | null; crowd: () => Folk | null; street: () => Traffic | null }
+/** What his signal is called now, nothing without one, and since when, so that the screen can say which button it is. */
+export const signal = { says: "", siren: false, since: 0 };
 /** The signal of whatever he rides: people on the way step aside, a driver ahead goes on, horses shy, and too much of it is a noise complaint. */
 export const calling = (site: Site) => {
   const { say, wants } = recorded(sounds()), place = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot = new THREE.Vector3();
@@ -56,7 +58,9 @@ export const calling = (site: Site) => {
       const { now, does } = pressed(press, on && input.hold("signal") > 0.3, t);
       press = now;
       if (on && ride !== "walk" && calls[ride]?.sound) wants(calls[ride].sound);
-      const police = on && sirens.includes(model() ?? "");
+      const police = on && sirens.includes(model() ?? ""), says = !on ? "" : guided(ride === "walk" ? "Bell" : calls[ride]?.act ?? "", police, wails);
+      if (!says !== !signal.says) signal.since = t;
+      Object.assign(signal, { says, siren: police });
       if (does && gong && ride === "walk") gong();
       else if (does === "long" && police) wails = !wails;
       else if (does && on) calls2(ride, does === "long");

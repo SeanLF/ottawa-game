@@ -14,7 +14,7 @@ import { Search } from "./search";
 import { Ask, Tell } from "../shell/tell.tsx";
 import { PUBLIC } from "../ways.ts";
 import { Player } from "./radio";
-import { Cash, Corner, Health, Held } from "./status";
+import { Cash, Corner, Held } from "./status";
 import { Settings } from "./settings";
 import { Guide } from "./teach";
 import { makeSpec } from "./spec";
@@ -60,7 +60,6 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
       {large && <small className="pointer-events-none absolute bottom-1 left-2 text-[0.625rem] text-foreground/60">© OpenStreetMap</small>}
       {large && pad && <span className="pointer-events-none absolute top-1/2 left-1/2 grid size-9 -translate-1/2 place-items-center rounded-full border-4 border-ring text-ring shadow-[0_0_0_2px_#fff,inset_0_0_0_2px_#fff,0_3px_10px_#0005]"><Sf name="plus" className="size-4.5" /></span>}
       {large && pad && <Cues actions={["pan", "zoom", "upper lower", "choose", "search", "close"]} className="pointer-events-none absolute bottom-2 left-1/2 flex w-max -translate-x-1/2 gap-4 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium shadow-lift" />}
-      {!large && <Health />}
       <Levels className="absolute right-1.75 bottom-1.75" />
       {held && (
         <div className="absolute bottom-1.75 left-1.75 flex">

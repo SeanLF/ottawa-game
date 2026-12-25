@@ -30,9 +30,9 @@ test("the seat is on the ground, the head is up when he sits and low when he sle
   for (const tall of [1.6, 1.85]) { const { pose, of } = resting(person(tall)); for (const act of ["huddles", "sleeps"] as const) for (let k = 0; k < LOW[act].frames; k += 6) { const { at } = pose(act, k), head = at[of("head")]; assert.ok(at[of("pelvis")].y < 0.16); assert.ok(act === "huddles" ? head.y > 0.6 && Math.abs(head.z) < 0.15 : head.y < 0.25 && head.z < -0.5); for (const name of ["calf_l", "calf_r", "foot_l", "foot_r", "hand_l", "hand_r", "lowerarm_l", "lowerarm_r", "neck_01"]) assert.ok(at[of(name)].y > 0.04, name); } }
 });
 test("a place at a wall has the wall behind it, is always the same, and lies before the door once the shop is shut", () => {
-  const signs = Array.from({ length: 60 }, (_, k): Sign => [k * 10, 0, k * 10 + 8, 0, 3, 4, `shop ${k}`, "shop"]), day = nooksOf(signs, false), night = nooksOf(signs, true);
+  const signs = Array.from({ length: 60 }, (_, k): Sign => [k * 10, 0, k * 10 + 8, 0, 3, 4, `shop ${k}`, "shop"]), day = nooksOf(signs, "wall"), night = nooksOf(signs, "shut");
   assert.ok(day.length > 5 && day.length < 22);
-  assert.deepEqual(day, nooksOf(signs, false));
+  assert.deepEqual(day, nooksOf(signs, "wall"));
   assert.equal(day.length, night.length);
   day.forEach((n, k) => { assert.ok(Math.abs(Math.abs(n.y) - 0.34) < 1e-9 && Math.sin(n.face) * n.y > 0); assert.ok(Math.abs((night[k].x % 10) - 4) < 1e-9 && Math.abs((n.x % 10) - 4) > 2); });
 });

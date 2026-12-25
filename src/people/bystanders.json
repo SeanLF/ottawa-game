@@ -1,0 +1,101 @@
+{
+  "sources": ["Latane and Darley 1968: people help when it is clear that somebody is needed and what is to do. Philpot and others 2020 (American Psychologist): in nine of ten public conflicts on camera at least one bystander steps in. Run, hide: what the police tell people to do when somebody shoots."],
+  "tempers": { "careful": 34, "curious": 26, "helpful": 28, "brave": 12 },
+  "rides": {
+   "motorcycle": "car",
+   "carriage": "car",
+   "snowmobile": "car",
+   "tractor": "car",
+   "car": "car",
+   "truck": "car",
+   "bus": "car"
+  },
+  "far": { "bicycle": 22, "fist": 20, "blade": 28, "gun": 45, "car": 30, "plane": 90 },
+  "panics": { "fist": 0, "blade": 30, "gun": 45 },
+  "most": { "walks": 999, "looks": 7, "films": 3, "calls": 2, "kneels": 2, "scolds": 1, "blocks": 1, "holds": 1, "freezes": 999, "flees": 999, "hides": 6 },
+  "lasts": {
+   "walks": [1, 1],
+   "looks": [9, 20],
+   "films": [10, 18],
+   "calls": [14, 24],
+   "kneels": [45, 50],
+   "scolds": [9, 11],
+   "blocks": [6, 8],
+   "holds": [4, 5],
+   "freezes": [4, 9],
+   "flees": [8, 14],
+   "hides": [10, 16]
+  },
+  "accident": {
+   "bicycle": {
+    "sure": { "kneels": 2, "scolds": 1 },
+    "careful": { "walks": 5, "looks": 4, "calls": 1 },
+    "curious": { "looks": 6, "films": 3, "walks": 2 },
+    "helpful": { "kneels": 6, "calls": 3, "looks": 1 },
+    "brave": { "kneels": 4, "scolds": 5, "looks": 1 }
+   },
+   "car": {
+    "sure": { "kneels": 2, "calls": 1 },
+    "careful": { "looks": 4, "calls": 3, "freezes": 3, "walks": 1 },
+    "curious": { "looks": 5, "films": 4, "freezes": 1 },
+    "helpful": { "kneels": 6, "calls": 4, "looks": 1 },
+    "brave": { "kneels": 5, "scolds": 3, "calls": 1 }
+   },
+   "plane": {
+    "sure": {},
+    "careful": { "flees": 8, "freezes": 2 },
+    "curious": { "flees": 6, "freezes": 2, "films": 2 },
+    "helpful": { "flees": 7, "calls": 2, "freezes": 1 },
+    "brave": { "flees": 6, "kneels": 3, "calls": 1 }
+   }
+  },
+  "attack": {
+   "bicycle": {
+    "sure": { "calls": 1, "kneels": 1 },
+    "careful": { "flees": 4, "walks": 2, "freezes": 2, "calls": 1 },
+    "curious": { "films": 4, "looks": 4, "flees": 2 },
+    "helpful": { "calls": 4, "kneels": 4, "looks": 1 },
+    "brave": { "blocks": 4, "scolds": 4, "holds": 2 }
+   },
+   "fist": {
+    "sure": { "calls": 1, "scolds": 1 },
+    "careful": { "walks": 4, "flees": 3, "freezes": 2, "calls": 1 },
+    "curious": { "films": 4, "looks": 5, "walks": 1 },
+    "helpful": { "calls": 4, "kneels": 4, "looks": 2 },
+    "brave": { "blocks": 3, "holds": 4, "scolds": 3 }
+   },
+   "blade": {
+    "sure": { "calls": 1 },
+    "careful": { "flees": 8, "freezes": 2 },
+    "curious": { "flees": 6, "films": 2, "hides": 1, "freezes": 1 },
+    "helpful": { "flees": 4, "calls": 4, "kneels": 2 },
+    "brave": { "flees": 3, "blocks": 3, "scolds": 2, "holds": 2 }
+   },
+   "gun": {
+    "sure": {},
+    "careful": { "flees": 8, "hides": 2, "freezes": 1.5 },
+    "curious": { "flees": 7, "hides": 2, "freezes": 1.5 },
+    "helpful": { "flees": 7, "hides": 2, "freezes": 1.2, "calls": 0.5 },
+    "brave": { "flees": 6, "hides": 2, "freezes": 1, "blocks": 0.4 }
+   },
+   "car": {
+    "sure": {},
+    "careful": { "flees": 8, "freezes": 2 },
+    "curious": { "flees": 7, "films": 1, "hides": 1 },
+    "helpful": { "flees": 5, "kneels": 2, "calls": 2 },
+    "brave": { "flees": 5, "kneels": 3, "calls": 1 }
+   },
+   "plane": {
+    "sure": {},
+    "careful": { "flees": 9, "freezes": 1 },
+    "curious": { "flees": 8, "freezes": 2 },
+    "helpful": { "flees": 8, "calls": 1 },
+    "brave": { "flees": 7, "kneels": 2 }
+   }
+  },
+  "says": {
+   "bicycle": ["Watch where you are riding!", "That was a person, not a bump!", "Get off that thing and say sorry!"],
+   "car": ["Turn that engine off!", "You hit somebody. Stay here!", "Look what you did!"],
+   "attack": ["Leave them alone!", "Stop that. Right now!", "I saw that!"]
+  }
+}

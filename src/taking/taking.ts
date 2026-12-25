@@ -2,9 +2,7 @@ import { z } from "zod";
 import raw from "./rides.json" with { type: "json" };
 
 const at = z.record(z.string(), z.strictObject({ turn: z.number(), out: z.number(), side: z.number(), nose: z.number().optional() }));
-const phase = z.strictObject({ act: z.enum(["startle", "jog", "fist", "shield"]), lasts: z.number().positive(), pace: z.number().positive().optional() });
-export const rides = z.strictObject({ reach: z.number().positive(), /** From how far he can take what a driver stops before the kerb. */ kerb: z.number().positive(), leaps: z.number().positive(), aside: z.number().positive(), stands: z.strictObject({ share: z.number().min(0).max(1), room: z.number().positive(), most: z.number().int(), shared: z.strictObject({ model: z.string(), paint: z.string() }), motors: z.strictObject({ model: z.string(), share: z.number().min(0).max(1), long: z.number().positive(), paints: z.record(z.string(), z.number().positive()), at }), at }), takes: z.record(z.string(), z.strictObject({ ride: z.string(), says: z.string().min(1), /** Where a passenger sits. */ seat: z.strictObject({ x: z.number(), z: z.number(), floor: z.number() }).optional() })), robbed: z.array(phase).min(1) }).parse(raw);
-export type Phase = z.infer<typeof phase>;
+export const rides = z.strictObject({ reach: z.number().positive(), /** From how far he can take what a driver stops before the kerb. */ kerb: z.number().positive(), leaps: z.number().positive(), aside: z.number().positive(), stands: z.strictObject({ share: z.number().min(0).max(1), room: z.number().positive(), most: z.number().int(), shared: z.strictObject({ model: z.string(), paint: z.string() }), motors: z.strictObject({ model: z.string(), share: z.number().min(0).max(1), long: z.number().positive(), paints: z.record(z.string(), z.number().positive()), at }), at }), takes: z.record(z.string(), z.strictObject({ ride: z.string(), says: z.string().min(1), /** Where a passenger sits. */ seat: z.strictObject({ x: z.number(), z: z.number(), floor: z.number() }).optional() })) }).parse(raw);
 export interface Spot { x: number; y: number; /** From how far away he may mean it, when that is farther than usual: only before him. */ reach?: number }
 
 const HOLDS = 1.3, CLOSE = 1.3, BEHIND = -0.2, TURNED = 0.9, FACES = 0.6;
@@ -22,7 +20,7 @@ export const meant = <T extends Spot>({ x, y, look }: Spot & { look: number }, a
   return best;
 };
 /** What somebody does who lost the ride: `null` once they are over it. */
-export const upset = (phases: readonly Phase[], since: number, t: number): (Phase & { since: number }) | null => {
+export const upset = <P extends { lasts: number }>(phases: readonly P[], since: number, t: number): (P & { since: number }) | null => {
   let from = since;
   for (const p of phases) { if (t < from + p.lasts) return { ...p, since: from }; from += p.lasts; }
   return null;
