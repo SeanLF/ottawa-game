@@ -1,3 +1,7 @@
+Thank you
+This city was built with AI. It leans on the work of a great many people who share their maps, models, sounds, songs and code for free. Without them it would have been far harder to make. They are all listed below.
+It also leans on ideas from people we admire. The cheeky achievements owe their spirit to Dungeon Crawler Carl by Matt Dinniman: go and read it. The words and voices in here are our own, and he has nothing to do with this game.
+
 The city
 Map: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright, with OpenMapTiles, https://openmaptiles.org, OpenFreeMap, https://openfreemap.org, and Overture Maps, https://docs.overturemaps.org/attribution
 Heights: High Resolution Digital Elevation Model, Natural Resources Canada (Open Government Licence, Canada)
@@ -20,6 +24,9 @@ Lawn and clover grain: ambientCG, Grass005 and Grass006, https://ambientcg.com (
 
 Paving
 Setts, cobbles, fans, herringbone, basket weave, flagstones and planks: Poly Haven materials cobblestone_color, cobblestone_floor_08, floor_pattern_02, herringbone_brick_03, double_brick_floor, rock_tile_floor, brown_planks_09, https://polyhaven.com (CC0). Changed: colours evened out, tops rounded
+
+Words on the keyboard
+What it suggests: SUBTLEXus word counts, Brysbaert and New, Ghent University, through subtlex-word-frequencies (ISC), https://github.com/words/subtlex-word-frequencies, without the words cuss (MIT) lists, in Canadian spelling
 
 People and dogs
 Adults, children and their motion: Microsoft Rocketbox avatar library, copyright Microsoft Corporation (MIT), https://github.com/microsoft/Microsoft-Rocketbox

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { restoredAs } from "../state.ts";
+import { WAYS } from "./hud.ts";
 
 export const COLOURS = ["usual", "protan", "deutan", "tritan"] as const;
 /** What makes the page easier to see and to press. It belongs to the person, not to the city, so it is kept apart from the world. */
@@ -9,6 +10,10 @@ export const shape = z.object({
   music: z.number().min(0).max(1).multipleOf(0.1).default(0.5),
   contrast: z.enum(["usual", "more"]).default("usual"),
   colours: z.enum(COLOURS).default("usual"),
+  /** Health, money and what he holds. */
+  status: z.enum(WAYS).default("needed"),
+  chart: z.enum(["always", "never"]).default("always"),
+  radio: z.enum(WAYS).default("needed"),
 });
 export type Ease = z.infer<typeof shape>;
 /** What an eye with one weak kind of cone makes of linear light: Machado, Oliveira and Fernandes, 2009, at full strength. */
