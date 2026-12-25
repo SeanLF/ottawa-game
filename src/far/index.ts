@@ -12,6 +12,7 @@ import { homes, stayed } from "./homes";
 import { looks, ROW, uCells, uSprout, uThin } from "./look";
 import { GROUND, type Index, type Piece, pieces, standing } from "./pieces";
 import { plan } from "./plan";
+import { watered } from "./wet";
 
 interface Drawn { i: number; j: number }
 type Ready = (i: number, j: number) => boolean | number;
@@ -174,6 +175,6 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     return (z(a, b) * (1 - p) + z(a + 1, b) * p) * (1 - q) + (z(a, b + 1) * (1 - p) + z(a + 1, b + 1) * p) * q;
   }
   const height = (x: number, y: number): number | null => heightIn(x, y, (p) => aged.get(p) ?? p.high);
-  const gone = (p: Piece, k: number): boolean => past() && !stayed(p, k), small = standing(near.at, gone), large = standing(wide.at, gone);
-  return { step, group, cover, height, hide, near: near.at, roof: (x: number, y: number) => Math.max(small(x, y), large(x, y)), there: (x: number, y: number) => there(x, y) && drawn.settled() };
+  const gone = (p: Piece, k: number): boolean => past() && !stayed(p, k), small = standing(near.at, gone), large = standing(wide.at, gone), wet = watered(near.at);
+  return { step, group, cover, height, /** The height of the water, or null on dry land. */ wet: (x: number, y: number): number | null => (wet(x, y) ? height(x, y) : null), hide, near: near.at, roof: (x: number, y: number) => Math.max(small(x, y), large(x, y)), there: (x: number, y: number) => there(x, y) && drawn.settled() };
 };

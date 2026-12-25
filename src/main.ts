@@ -167,7 +167,7 @@ const ageing = (): void => {
   aged.now?.step();
 };
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
-const land = terrain(blocks, { ...put, pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
+const land = terrain(blocks, { ...put, pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, sea: (x, y) => beyond.now?.wet(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, stand, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); for (const d of decks) lay(d, younger(d)); });
@@ -200,7 +200,7 @@ const drawn = late("drawn", started().then(() => pause(1200)).then(() => chalk(s
 const painted = late("painted", started().then(() => pause(900)).then(() => murals(scene, blocks, land.height)));
 const canal = late("canal", started().then(() => waterside(life, { snow: () => day.air().snow, month: () => world.get().month })));
 const feasts = late("events", started().then(() => events(life, props, land.height)));
-frozen.canal = (x, y) => land.at(x, y)?.wet?.(x, y) ?? pondAt(x, y);
+frozen.canal = land.wet;
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
 const sport = late("courts", started().then(() => import("./courts")).then(({ courts }) => courts(life, land.height, () => day.air().rain, { camera, seize: (to) => pointer.seize(to), speed: () => walker.speed() })));
 const wheels = late("wheels", started().then(() => pause(500)).then(() => traffic(life, { ...floor, people: () => crowd.now?.people ?? [], alight: (id, at, from) => { const p = crowd.now?.alight(id, at); if (p) runaway.from(p, from); }, swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()] })));
@@ -437,7 +437,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
 };
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
 listens();
-const talk = murmur(), band = music(), din = rumbles(), breath = airs({ wet: (x, y) => (land.at(x, y)?.wet?.(x, y) ?? pondAt(x, y)) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
+const talk = murmur(), band = music(), din = rumbles(), breath = airs({ wet: (x, y) => land.wet(x, y) !== null, green: (x, y) => soil.under(x, y) === "bare", lamp: () => neon?.now?.close(me.x, me.y) ?? Infinity }), CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
 /** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [
   { name: "mall", out: false, part: (dt) => { mall.now?.stands(!past()); if (past() && mall.now && inDoors()) { [me.x, me.y] = mall.now.outside(mall.now.nearest(me.x, me.y), 4); me.indoors = null; } halls()?.step(dt, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []); } },
