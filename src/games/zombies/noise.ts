@@ -63,6 +63,7 @@ export const noise = () => {
     load: () => play((c) => { rush(c, 0.25, 0.05, 3000, 1600, undefined, 0.15, "bandpass"); rush(c, 0.3, 0.06, 2200, 1200, undefined, 0.75, "bandpass"); rush(c, 0.35, 0.05, 4200, 2200, undefined, 1.1, "bandpass"); }),
     thud: (way: Way) => play((c) => { tone(c, 0.5, 0.14, 130, 60, "sine", way); rush(c, 0.22, 0.09, 900, 300, way); }),
     groan: (way: Way) => play((c) => groan(c, 0.32, way, 82)),
+    bark: (way: Way) => play((c) => { for (const after of [0, 0.24 + Math.random() * 0.1]) { tone(c, 0.3, 0.13, 210 + Math.random() * 40, 92, "sawtooth", way, after); rush(c, 0.3, 0.14, 1500, 420, way, after, "bandpass"); } }),
     bitten: () => play((c) => { tone(c, 0.7, 0.3, 95, 42, "sine"); rush(c, 0.35, 0.18, 700, 200); }),
     stop: () => { void ctx?.close(); ctx = null; },
   };

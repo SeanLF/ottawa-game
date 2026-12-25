@@ -4,7 +4,7 @@ import { lots, me, uni } from "./core";
 import { dry, footfall, type Shore } from "./people/afoot";
 import { beside, keepUp, type Shy, yields } from "./people/beside";
 import { chillOf, rowOf } from "./people/clothes";
-import { type Dogs, dogs } from "./people/dogs";
+import { type DogAct, type Dogs, dogs } from "./people/dogs";
 import { type Fear, frighten, type Nerves, posture } from "./people/fright";
 import { gaze, sight } from "./people/gaze";
 import { type Air, COLOURS, doing, kindFor, type Member, party, WET } from "./people/habits";
@@ -17,12 +17,13 @@ import { flow, layers, world as town } from "./world";
 
 interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; open?: boolean }
 export interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[]; own: number; shy?: Shy }
-interface Part { habit: string; does: Member; shown: string; lead?: Person; mate?: Person; rolled: number; look: number; dog?: Dog; kid: boolean; nerves: Nerves; seen?: Alarm; plays: string; told?: Order }
+interface Part { habit: string; does: Member; shown: string; lead?: Person; mate?: Person; rolled: number; look: number; dog?: Dog; kid: boolean; nerves: Nerves; seen?: Alarm; plays: string; told?: Order; stood?: Person }
 export interface Order { act: string; since?: number; pace?: number; to?: [dx: number, dy: number]; from?: { x: number; y: number }; ill?: number; keep?: boolean; gone?: boolean }
-export interface Rule { least: number; begin: (people: Person[], dt: number) => void; of: (p: Person) => Order | null }
-interface Dog { x: number; y: number; z: number; face: number; breed: number; own: number; size: number; act: "walk" | "trot" | "stand" | "sniff" }
+export interface Rule { least: number; begin: (people: Person[], dt: number) => void; of: (p: Person) => Order | null; pet?: (d: Dog) => PetOrder | null }
+export interface PetOrder { act: DogAct; since?: number; back?: boolean; pace?: number; to?: [dx: number, dy: number]; ill?: number; gone?: boolean }
+export interface Dog { x: number; y: number; z: number; face: number; breed: number; own: number; size: number; act: "walk" | "run" | "stand" | "sniff"; from?: { x: number; y: number } }
 interface World extends Shore { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null }
-const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2;
+const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2, BOLT = 5;
 const outside = (): Air => { const { hour, month } = town.get(), { snow, rain } = skies(); return { hour, chill: chillOf(month, snow), rain }; }, inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true });
 export const folk = async (scene: THREE.Scene, world: World, own?: number[][], dense = 1, air: () => Air = own ? inside : outside) => {
   const roofed = air === inside, [draw, raw] = await Promise.all([company(scene, roofed), own ?? walks()]), road = own ? null : roadway((await drives()).ways);
@@ -121,10 +122,10 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const palm = new THREE.Vector3(), root = new THREE.Matrix4(), held = new THREE.Matrix4(), turn = new THREE.Quaternion(), tilt = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), size = new THREE.Vector3(), at = new THREE.Vector3(), hand = new THREE.Vector3(), collar = new THREE.Vector3(), ahead = new THREE.Vector3(0, 0, 1), tint = Object.fromEntries(Object.entries(COLOURS).map(([k, l]) => [k, l.map((c) => new THREE.Color(c))]));
   const heel = (p: Person, part: Part, dt: number) => {
     if (!pack || !part.does.dog) return;
-    const still = !p.pace, [side, back] = still ? [-0.7, -0.55] : [-0.5, -0.95], [x, y] = beside(p, side, back), d = part.dog ??= { x, y, z: p.z, face: p.face + (still ? chance() * 5 : 0), breed: Math.floor(chance() * pack.breeds.length), own: Math.floor(chance() * 4096), size: 0.85 + chance() * 0.3, act: still ? (chance() < 0.7 ? "sniff" : "stand") : p.pace > 1.8 ? "trot" : "walk" }, { id, neck } = pack.breeds[d.breed], coats = tint[id];
-    if (!still) { Object.assign(d, keepUp(d, p, side, back, dt, (a, b) => !world.solid(a, b) && dry(world, a, b))); settle(d, dt); }
+    const still = !p.pace, [side, back] = still ? [-0.7, -0.55] : [-0.5, -0.95], [x, y] = beside(p, side, back), d = part.dog ??= { x, y, z: p.z, face: p.face + (still ? chance() * 5 : 0), breed: Math.floor(chance() * pack.breeds.length), own: Math.floor(chance() * 4096), size: 0.85 + chance() * 0.3, act: still ? (chance() < 0.7 ? "sniff" : "stand") : p.pace > 1.8 ? "run" : "walk" }, { id, neck } = pack.breeds[d.breed], coats = tint[id];
+    if (!still) { d.act = (part.told?.pace ?? p.pace) > 1.8 ? "run" : "walk"; Object.assign(d, keepUp(d, p, side, back, dt, (a, b) => !world.solid(a, b) && dry(world, a, b))); settle(d, dt); }
     root.compose(at.set(d.x, d.z, -d.y), turn.setFromAxisAngle(up, d.face + Math.PI / 2), size.setScalar(d.size));
-    pack.put(d.breed, root, d.act, p.pace, d.own / 4096, coats[d.own % coats.length]);
+    pack.put(d.breed, root, { act: d.act, pace: p.pace, phase: d.own / 4096 }, coats[d.own % coats.length]);
     if (!goods || Math.hypot(p.x - me.x, p.y - me.y) > 45 || !draw.palm(p.kind, false, p.act, palm)) return;
     hand.copy(palm).applyMatrix4(held.compose(at.set(p.x, p.z, -p.y), turn.setFromAxisAngle(up, p.face + Math.PI / 2), size.setScalar(p.size)));
     collar.fromArray(neck[d.act]).applyMatrix4(root).sub(hand);
@@ -152,7 +153,8 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     return scare !== null && plays === scare.act;
   };
   let rule: Rule | null = null;
-  const child = (p: Person): boolean => p.kind >= draw.grown, spared = (p: Person): boolean => { const part = parts.get(p), lead = part?.lead && parts.get(part.lead); return child(p) || !!rowOf(all[p.kind].id).spared || !!part?.kid || part?.shown === "pram" || !!lead?.kid || lead?.shown === "pram"; };
+  const strays = new Set<Dog>();
+  const child = (p: Person): boolean => p.kind >= draw.grown, spared = (p: Person): boolean => !!rowOf(all[p.kind].id).spared;
   const join = (p: Person): void => {
     let best = 1e9;
     for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const k of near.get(`${Math.floor(p.x / GRID) + i},${Math.floor(p.y / GRID) + j}`) ?? []) {
@@ -164,9 +166,11 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const back = (p: Person): void => { p.forth = !p.forth; p.s = ways[p.way].long - p.s; p.side = -p.side; };
   const obey = (p: Person, part: Part, order: Order, rain: number): void => {
     const old = part.told, { act: name, since, pace = 0, from } = order, t = uni.uT.value, acts = all[p.kind].acts, plays = name === "jog" && part.shown === "pram" ? "pram" : name;
-    if (!old && !child(p) && !spared(p)) { part.lead = undefined; for (const o of people) { const q = parts.get(o); if (q?.lead === p && !child(o)) q.lead = undefined; } }
+    const ill = order.ill !== undefined && old?.ill === undefined;
+    if (ill || (!old && !child(p))) { part.lead = undefined; for (const o of people) { const q = parts.get(o); if (q?.lead === p && (ill || !child(o))) q.lead = undefined; } }
+    if (ill && part.shown === "pram") { part.stood = { ...p, act: [...p.act] }; part.shown = ""; }
     if (pace && !p.pace) stroll(p, rain);
-    if (old?.to && !order.to && pace) join(p);
+    if ((old?.to || (old?.ill !== undefined && order.ill === undefined)) && !order.to && pace) join(p);
     if (from && !order.to) { const w = ways[p.way], [, , dx, dy] = spot(w, p.forth ? p.s : w.long - p.s); if (((from.x - p.x) * dx + (from.y - p.y) * dy) * (p.forth ? 1 : -1) > 0.3 * Math.hypot(from.x - p.x, from.y - p.y)) back(p); }
     const [first, count, fps, speed] = acts[plays], beats = speed ? (fps * pace) / p.size / speed : fps;
     if (part.plays !== plays || old?.since !== since) p.act = [first, count, beats, since === undefined ? chance() * count : ((-since * beats) % count + count) % count];
@@ -174,16 +178,23 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     part.plays = plays;
     part.told = order;
   };
-  const bolt = (p: Person, part: Part, dt: number): void => {
-    const d = part.dog;
-    if (!d || !pack) return;
-    const away = Math.atan2(d.y - p.y, d.x - p.x), far = Math.hypot(d.x - p.x, d.y - p.y), turned = [0, 0.6, -0.6, 1.3, -1.3].map((q) => away + q).find((q) => !world.solid(d.x + Math.cos(q), d.y + Math.sin(q)) && dry(world, d.x + Math.cos(q), d.y + Math.sin(q)));
-    if (far > 70) { part.does = { ...part.does, dog: false }; part.dog = undefined; return; }
-    if (turned !== undefined) { d.face = turned; d.x += Math.cos(turned) * 5 * dt; d.y += Math.sin(turned) * 5 * dt; }
+  const loose = (part: Part, from: { x: number; y: number }): void => { if (!part.dog) return; strays.add(Object.assign(part.dog, { from: { x: from.x, y: from.y } })); part.dog = undefined; part.does = { ...part.does, dog: false }; };
+  const roam = (d: Dog, dt: number): void => {
+    if (!pack) return;
+    const order = rule?.pet?.(d), pace = order ? order.pace ?? 0 : BOLT, from = d.from ?? me, goal = order?.to ? Math.atan2(order.to[1], order.to[0]) : order ? d.face : Math.atan2(d.y - from.y, d.x - from.x);
+    if (order?.gone || Math.hypot(d.x - me.x, d.y - me.y) > (order ? REACH : 70)) { strays.delete(d); return; }
+    const open = (q: number) => !world.solid(d.x + Math.cos(q), d.y + Math.sin(q)) && dry(world, d.x + Math.cos(q), d.y + Math.sin(q)), turned = order ? goal : [0, 0.6, -0.6, 1.3, -1.3].map((q) => goal + q).find(open);
+    if (pace && turned !== undefined) {
+      const off = Math.atan2(Math.sin(turned - d.face), Math.cos(turned - d.face)), most = 6 * dt;
+      d.face += Math.max(-most, Math.min(most, off));
+      const go = pace * dt * (Math.abs(off) > 1.2 ? 0.35 : 1), x = d.x + Math.cos(d.face) * go, y = d.y + Math.sin(d.face) * go;
+      if (dry(world, x, y) && (!world.solid(x, y) || world.solid(d.x, d.y))) { d.x = x; d.y = y; }
+    }
     settle(d, dt);
     root.compose(at.set(d.x, d.z, -d.y), turn.setFromAxisAngle(up, d.face + Math.PI / 2), size.setScalar(d.size));
-    pack.put(d.breed, root, "trot", 5, d.own / 4096, tint[pack.breeds[d.breed].id][d.own % tint[pack.breeds[d.breed].id].length]);
+    pack.put(d.breed, root, { act: order?.act ?? "run", pace, phase: d.own / 4096, since: order?.since, back: order?.back, ill: order?.ill }, tint[pack.breeds[d.breed].id][d.own % tint[pack.breeds[d.breed].id].length]);
   };
+  const pets = (): Dog[] => [...people.flatMap((p) => parts.get(p)?.dog ?? []), ...strays];
   let filled = 0, dream = me.dream;
   const step = (dt: number) => {
     count();
@@ -243,10 +254,11 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
         if (dry(world, nx, ny) && !(order && world.solid(nx, ny) && !world.solid(p.x, p.y))) { p.x = nx; p.y = ny; } else p.side *= 0.5;
         settle(p, dt);
       }
-      if (part) { part.rolled += Math.hypot(p.x - was[0], p.y - was[1]); part.look += ((part.shown === "phone" ? 0 : gaze(uni.uT.value, p.own, me.lift < 3 ? sight(p, me) : null, part.mate ? sight(p, part.mate) : null, part.seen ? sight(p, part.seen) : p.shy ? sight(p, p.shy) : null)) - part.look) * Math.min(1, dt * 5); if (!order || part.shown === "pram") carry(p, part); if (order && (order.ill !== undefined || !order.pace)) bolt(p, part, dt); else heel(p, part, dt); }
+      if (part) { part.rolled += Math.hypot(p.x - was[0], p.y - was[1]); part.look += ((part.shown === "phone" ? 0 : gaze(uni.uT.value, p.own, me.lift < 3 ? sight(p, me) : null, part.mate ? sight(p, part.mate) : null, part.seen ? sight(p, part.seen) : p.shy ? sight(p, p.shy) : null)) - part.look) * Math.min(1, dt * 5); if (part.stood) carry(part.stood, { ...part, shown: "pram" }); if (!order || part.shown === "pram") carry(p, part); if ((order && (order.ill !== undefined || !order.pace)) || (part.dog && rule?.pet?.(part.dog))) loose(part, p); else heel(p, part, dt); }
       draw.put(p.kind, p.x, p.y, p.z, p.face, p.size, p.act, p.own, order && !order.from ? 0 : part?.look, order?.ill);
     }
+    for (const d of strays) roam(d, dt);
   };
-  return { step, people, parts, child, spared, learn: draw.learn, rule: (to: Rule | null): void => { rule = to; } };
+  return { step, people, parts, dogs: pets, child, spared, learn: draw.learn, rule: (to: Rule | null): void => { rule = to; } };
 };
 export type Folk = Awaited<ReturnType<typeof folk>>;
