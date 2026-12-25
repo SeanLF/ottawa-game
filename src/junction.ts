@@ -8,14 +8,16 @@ export interface Box { x: number; y: number; r: number; knot: number; light: num
 export interface Boxes { at: (x: number, y: number) => Box | null; top: Map<number, number>; tight: Set<number>; merges: Set<number> }
 export interface May { green: (m: Mover, g: Gate) => boolean; room: (m: Mover, g: Gate) => boolean; clear: (m: Mover, g: Gate) => boolean }
 export const STORE = 14, ASIDE = 0.5, BESIDE = 0.9, PAIR = 1.12, STRAIGHT = 0.95, ACROSS = 0.7, SWING = 0.95, TAPER = 14;
-const STRIDE = 1.4, BACK = 12, GRID = 32, JOIN = 4, SPOT = 2.5, BODY = 2.3, SLIM = 1, LEFT = 3, YIELD = 8, TAIL = 4, PATIENT = 40, AFTER = 4, LINE = 3, MINOR = 2;
+const STRIDE = 1.4, BACK = 12, GRID = 32, JOIN = 4, SPOT = 2.5, BODY = 2.3, SLIM = 1, LEFT = 3, YIELD = 8, TAIL = 4, PATIENT = 40, AFTER = 4, LINE = 3, MINOR = 2, ALIKE = 0.85;
 
 const usable = (w: Road, trim: number[]): number => w.long - trim[w.ends[0]] - trim[w.ends[1]];
-export const spotOn = ({ at, far }: Line, s: number): [x: number, y: number] => {
+export const spotOn = ({ at, far }: Line, s: number, to: [x: number, y: number] = [0, 0]): [x: number, y: number] => {
   let k = 1;
   while (k < far.length - 1 && far[k] < s) k += 1;
   const t = (s - far[k - 1]) / (far[k] - far[k - 1] || 1);
-  return [at[k * 2 - 2] + (at[k * 2] - at[k * 2 - 2]) * t, at[k * 2 - 1] + (at[k * 2 + 1] - at[k * 2 - 1]) * t];
+  to[0] = at[k * 2 - 2] + (at[k * 2] - at[k * 2 - 2]) * t;
+  to[1] = at[k * 2 - 1] + (at[k * 2 + 1] - at[k * 2 - 1]) * t;
+  return to;
 };
 const lanesOf = ({ ends, lanes: [f, b], wide, at }: Road, trim: number[]): number[][] => Array.from({ length: f + b }, (_, k) => trimmed(beside(at, (k + 0.5 - (f + b) / 2) * wide), trim[ends[0]], trim[ends[1]]));
 export function* seek(roads: Road[], trim: number[]): Generator<void, [x: number, y: number][]> {
@@ -71,9 +73,11 @@ export const traced = (m: Mover, g: Gate): number[] => {
   return (g.trace = out);
 };
 const along = (t: number[], k: number): [number, number] => { const j = Math.min(k, t.length - 6), x = t[j + 4] - t[j + 1], y = t[j + 5] - t[j + 2], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
-const alike = ([a, b]: [number, number], [c, d]: [number, number]): boolean => a * c + b * d > 0.85;
+const alike = ([a, b]: [number, number], [c, d]: [number, number]): boolean => a * c + b * d > ALIKE;
 const close = (m: Mover, o: Mover): number => ((m.wide + o.wide) / 2) * (Math.min(m.wide, o.wide) < SLIM ? BESIDE : PAIR);
-const straight = (t: number[], k: number): boolean => { const [ax, ay] = along(t, Math.max(0, k - 6)), [bx, by] = along(t, k + 6); return ax * bx + ay * by > STRAIGHT; };
+/** How much two traces run the same way, 1 for the same direction; asked for hundreds of pairs a frame, so without lists. */
+const agree = (a: number[], k: number, b: number[], j: number): number => { const p = Math.min(k, a.length - 6), q = Math.min(j, b.length - 6), x = a[p + 4] - a[p + 1], y = a[p + 5] - a[p + 2], u = b[q + 4] - b[q + 1], v = b[q + 5] - b[q + 2]; return (x * u + y * v) / ((Math.hypot(x, y) || 1) * (Math.hypot(u, v) || 1)); };
+const straight = (t: number[], k: number): boolean => agree(t, Math.max(0, k - 6), t, k + 6) > STRAIGHT;
 const inWay = (m: Mover, g: Gate, o: Mover): boolean => {
   const room = (m.wide + o.wide) / 2 + 0.2;
   for (let s = m.s + m.front - 1; s <= g.b; s += 1) { const [x, y] = spotOn(m.path, s); for (let e = o.rear; e <= o.front; e += 1) { const [u, v] = spotOn(o.path, o.s + e); if (Math.abs(u - x) < room && Math.hypot(u - x, v - y) < room) return true; } }
@@ -87,7 +91,7 @@ export const crosses = (m: Mover, g: Gate, o: Mover, h: Gate): boolean => {
     const gap = Math.hypot(a[k + 1] - b[j + 1], a[k + 2] - b[j + 2]);
     if (gap >= room) continue;
     const calm = straight(a, k) && straight(b, j);
-    if (gap < (!calm ? room : alike(along(a, k), along(b, j)) ? slim : room - SWING + ASIDE)) return true;
+    if (gap < (!calm ? room : agree(a, k, b, j) > ALIKE ? slim : room - SWING + ASIDE)) return true;
   }
   return false;
 };
@@ -138,23 +142,49 @@ export const exit = (lane: number, sets: Turn[][], turn: Turn, many: number, ful
 export const nextGate = (m: Mover): Gate | undefined => m.gates.find((g) => !g.held);
 
 const nearer = (o: { m: Mover; g: Gate }, c: { m: Mover; g: Gate }): boolean => o.g.edge - o.m.s - o.m.front < c.g.edge - c.m.s - c.m.front;
-interface Call { m: Mover; g: Gate; off: number }
-export const settle = (all: Mover[], now: number, may: May, back: Map<string, number>): void => {
-  const learn = (w: Call, o: Call) => {
-    const deep = intrudes(w.m, w.g, o.m, o.g);
-    if (!deep) return;
-    back.set(w.g.from, Math.min(BACK, (back.get(w.g.from) ?? 0) + deep));
-    if (w.off - deep > w.m.v * w.m.v / 5 + 0.5) { w.g.a -= deep; w.off -= deep; w.g.trace = null; }
+interface Call { m: Mover; g: Gate; off: number; open: boolean }
+/** Calls and lists of the last frame, filled again in the next: this runs for every car in every frame. */
+const pool: Call[] = [], fresh: Call[] = [], claims: Call[] = [], NOBODY: readonly Call[] = [];
+let used = 0;
+const call = (m: Mover, g: Gate, off: number): Call => { const c = pool[used] ??= { m, g, off, open: false }; used += 1; c.m = m; c.g = g; c.off = off; c.open = false; return c; };
+const lists = () => {
+  const by = new Map<number, Call[]>(), knots: number[] = [];
+  return {
+    knots,
+    clear: (): void => { for (const k of knots) (by.get(k) as Call[]).length = 0; knots.length = 0; },
+    of: (knot: number): readonly Call[] => by.get(knot) ?? NOBODY,
+    put: (c: Call): void => { let l = by.get(c.g.knot); if (!l) { l = []; by.set(c.g.knot, l); } if (!l.length) knots.push(c.g.knot); l.push(c); },
+    sort: (knot: number, order: (p: Call, q: Call) => number): readonly Call[] => (by.get(knot) as Call[]).sort(order),
   };
-  const fresh: Call[] = [], inside = new Map<number, Call[]>(), asking = new Map<number, Call[]>(), put = (list: Map<number, Call[]>, c: Call) => { const had = list.get(c.g.knot); if (had) had.push(c); else list.set(c.g.knot, [c]); };
+};
+const inside = lists(), asking = lists();
+const since = ({ g }: Call, now: number): number => Math.max(g.asked, g.open) + (now - g.first > PATIENT ? 0 : g.bonus);
+const opens = ({ m, g }: Call, now: number, may: May): boolean => {
+  if (may.green(m, g)) { g.open ||= now; g.shut = 0; return true; }
+  if (g.open) g.shut ||= now;
+  if (now - g.shut > TAIL) g.open = 0;
+  return g.open > 0 && g.bonus >= YIELD && m.wait > TAIL;
+};
+const behind = (c: Call, calls: readonly Call[]): boolean => { for (const o of calls) if (o !== c && !o.g.held && o.g.from === c.g.from && nearer(o, c)) return true; return false; };
+const stopped = (c: Call, by: readonly Call[]): boolean => { for (const o of by) if (!(o.m.by === c.m && inWay(o.m, o.g, c.m) && !inWay(c.m, c.g, o.m)) && crosses(c.m, c.g, o.m, o.g)) return true; return false; };
+const learn = (w: Call, o: Call, back: Map<string, number>): void => {
+  const deep = intrudes(w.m, w.g, o.m, o.g);
+  if (!deep) return;
+  back.set(w.g.from, Math.min(BACK, (back.get(w.g.from) ?? 0) + deep));
+  if (w.off - deep > w.m.v * w.m.v / 5 + 0.5) { w.g.a -= deep; w.off -= deep; w.g.trace = null; }
+};
+export const settle = (all: Mover[], now: number, may: May, back: Map<string, number>): void => {
+  used = fresh.length = 0;
+  inside.clear();
+  asking.clear();
   for (const m of all) {
     while (m.gates.length && m.s + m.rear > m.gates[0].b) m.gates.shift();
     for (const g of m.gates) {
       const off = g.a - m.s - m.front;
       if (m.s + m.front > g.edge) g.held = true;
       else if (g.held && ((m.wait > 2 && now - g.given > 3) || (!g.late && off > m.v * m.v / 4 + 1 && m.v > 1 && !may.green(m, g)))) { g.held = false; g.asked = now; }
-      if (g.held) { put(inside, { m, g, off }); continue; }
-      if (off < 10 + m.v * 2.6) { const c = { m, g, off }; put(asking, c); if (!g.asked) {
+      if (g.held) { inside.put(call(m, g, off)); continue; }
+      if (off < 10 + m.v * 2.6) { const c = call(m, g, off); asking.put(c); if (!g.asked) {
         g.asked = g.first = now;
         g.bonus = (g.light < 0 ? g.bonus : 0) + (bend(m, g) > 0.5 ? (g.light < 0 ? LEFT : YIELD) : 0);
         g.right = bend(m, g) < -0.5; fresh.push(c);
@@ -162,27 +192,21 @@ export const settle = (all: Mover[], now: number, may: May, back: Map<string, nu
       break;
     }
   }
-  for (const c of fresh) for (const o of inside.get(c.g.knot) ?? []) learn(c, o);
-  for (const [knot, calls] of asking) {
-    const held = inside.get(knot) ?? [], claims: Call[] = [];
-    const open = new Set(calls.filter(({ m, g }) => {
-      if (may.green(m, g)) { g.open ||= now; g.shut = 0; return true; }
-      if (g.open) g.shut ||= now;
-      if (now - g.shut > TAIL) g.open = 0;
-      return g.open > 0 && g.bonus >= YIELD && m.wait > TAIL;
-    }));
-    const since = ({ g }: Call): number => Math.max(g.asked, g.open) + (now - g.first > PATIENT ? 0 : g.bonus);
-    calls.sort((p, q) => Number(open.has(q)) - Number(open.has(p)) || since(p) - since(q) || p.g.asked - q.g.asked);
+  for (const c of fresh) for (const o of inside.of(c.g.knot)) learn(c, o, back);
+  const order = (p: Call, q: Call): number => Number(q.open) - Number(p.open) || since(p, now) - since(q, now) || p.g.asked - q.g.asked;
+  for (const knot of asking.knots) {
+    claims.length = 0;
+    for (const c of asking.of(knot)) c.open = opens(c, now, may);
+    const calls = asking.sort(knot, order);
     for (const c of calls) {
-      if (calls.some((o) => o !== c && !o.g.held && o.g.from === c.g.from && nearer(o, c))) continue;
-      if (!(open.has(c) || (c.g.right && c.m.wait > 1 && c.off < LINE)) || !may.clear(c.m, c.g) || !(c.g.merge || may.room(c.m, c.g))) continue;
-      const blocked = (o: Call) => !(o.m.by === c.m && inWay(o.m, o.g, c.m) && !inWay(c.m, c.g, o.m)) && crosses(c.m, c.g, o.m, o.g);
-      if (held.some(blocked) || claims.some(blocked)) { if (open.has(c)) claims.push(c); continue; }
+      if (behind(c, calls)) continue;
+      if (!(c.open || (c.g.right && c.m.wait > 1 && c.off < LINE)) || !may.clear(c.m, c.g) || !(c.g.merge || may.room(c.m, c.g))) continue;
+      if (stopped(c, inside.of(knot)) || stopped(c, claims)) { if (c.open) claims.push(c); continue; }
       c.g.held = true;
       c.g.given = now;
       c.g.late = !may.green(c.m, c.g);
-      held.push(c);
-      for (const o of calls) if (!o.g.held) learn(o, c);
+      inside.put(c);
+      for (const o of calls) if (!o.g.held) learn(o, c, back);
     }
   }
 };

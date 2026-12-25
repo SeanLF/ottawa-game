@@ -3,7 +3,7 @@ import { me } from "../core";
 import { flow } from "../world";
 import { type Coach, coach, leaf, type Look, type Section } from "./coach";
 import type { blinds } from "./blinds";
-import { long, parts, places, wide } from "./cars";
+import { long, parts, type Place, places, wide } from "./cars";
 import kinds from "./kinds.json" with { type: "json" };
 import rules from "./rules.json" with { type: "json" };
 import { type Plan, queue } from "./queue";
@@ -14,7 +14,7 @@ import { type Station, track } from "./track";
 export interface Rails extends Pick<Raw, "routes" | "signs" | "stops" | "paths" | "runs" | "trips"> { edges: number[]; stations: Station[] }
 interface Train { trip: Trip; path: Path; now: Moment; roll: number; brake: number; seen: number; seed: number; load: number; boxes: Box[] }
 const { train: how } = rules, { tyre } = kinds.train;
-const SPREAD = 0.61803, platform = (raw: Rails, doors: Map<string, number[]>): Plan => ({
+const PLACES: Place[] = [], SPREAD = 0.61803, platform = (raw: Rails, doors: Map<string, number[]>): Plan => ({
   each: how.each, line: 40, people: how.people, inside: true, dream: true,
   place: (path, s, k, stop) => { if (spot(path, s).kind === TUNNEL) return null; const p = spot(path, s + (((k * SPREAD + stop * 0.37) % 1) - 0.5) * 56), edge = raw.edges[stop], off = edge + Math.sign(edge) * (0.95 + ((k * 0.7548) % 1) * 1.1), face = Math.atan2(p.dx * Math.sign(edge), -p.dy * Math.sign(edge)); return { x: p.x + p.dy * off, y: p.y - p.dx * off, face }; },
   door: ({ boxes }, x, y, stop) => { const side = Math.sign(raw.edges[stop]) * 0.95; let best: [number, number] = [x, y], far = Infinity; for (const b of boxes) for (const d of doors.get(b.id ?? "") ?? []) { const at: [number, number] = [b.x + b.dx * d + b.dy * side, b.y + b.dy * d - b.dx * side], l = Math.hypot(at[0] - x, at[1] - y); if (l < far) { far = l; best = at; } } return best; },
@@ -43,7 +43,7 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
         const p = spot(t.path, t.now.s), away = Math.hypot(p.x - me.x, p.y - me.y);
         if (away > how.see + long) continue;
         const side = Math.sign(raw.edges[t.now.stop] ?? 1) || 1, cell = cells.get(`${raw.routes[trip.route]} ${raw.signs[trip.sign]}`)?.[0] ?? 0, look: Look = { roll: t.roll, steer: 0, door: t.now.stop < 0 ? 0 : t.now.door * (Math.sign(raw.edges[trip.stops[t.now.stop]]) || side), bend: 0, brake: t.brake, sign: cell, turn: 0, seen: t.seen, seed: t.seed, load: t.load };
-        for (const f of places(t.path, t.now.s)) {
+        for (const f of places(t.path, t.now.s, PLACES)) {
           const m = models.get(f.id);
           if (!m || f.hidden) continue;
           const far = Math.hypot(f.x - me.x, f.y - me.y);

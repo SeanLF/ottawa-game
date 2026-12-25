@@ -7,18 +7,22 @@ import { MeshoptEncoder } from "meshoptimizer";
 import seen from "../houses/rows.json" with { type: "json" };
 import buildings from "./buildings.json" with { type: "json" };
 import table from "./looks.json" with { type: "json" };
-import { battlements, bays, doors, dormers, eaves, framed, letters, lined, mast, panel, recess, slope, traced, vault } from "./extras.mjs";
+import { marquee } from "./marquee.mjs";
+import { battlements, bays, doors, dormers, eaves, framed, letters, lined, mast, panel, porch, recess, slope, traced, vault } from "./extras.mjs";
 import { buttresses, coping, dressed, finish, greatWindow, stands } from "./old.mjs";
 import { terminal } from "./terminal.mjs";
 import { word } from "./word.mjs";
 import { cauldron } from "./cauldron.mjs";
+import { FORMS, plaza } from "./plaza.mjs";
 import { BASE, garage } from "./garage.mjs";
 import { maman } from "./maman.mjs";
 import { roofsOf } from "./roofs.mjs";
+import { tabaret } from "./tabaret.mjs";
+import { thunderhead } from "./thunderhead.mjs";
 import { covers, edges, wallsOf } from "./shape.mjs";
 import { sheet, unit } from "./sheet.mjs";
 
-const [grow, pattern] = process.argv.slice(2), only = pattern && new RegExp(pattern), SKIP = new Set([68588664]), DORMER = { every: 4.4, wide: 1.5, high: 1.7, above: 8 }, CROWN = { every: 1.9, wide: 1.0, high: 0.75 }
+const [grow, pattern] = process.argv.slice(2), only = pattern && new RegExp(pattern), SKIP = new Set([68588664, 68665449]), DORMER = { every: 4.4, wide: 1.5, high: 1.7, above: 8 }, CROWN = { every: 1.9, wide: 1.0, high: 0.75 }
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
 const all = JSON.parse(readFileSync(`${grow}/cache/parts/parts.json`));
@@ -88,7 +92,7 @@ const build = async (row, detail) => {
       left -= long;
     });
   }
-  if (row.old) { finish(s, row, detail); for (const p of row.old.doors) doors(s, { ...p, tone: [0.16, 0.075, 0.035], look: "bronze", stone: row.kit.plain, rock: row.kit.trim, frame: 0.35, deep: 0.4 }, detail); }
+  if (row.old) { finish(s, row, detail); if (row.old.porch) porch(s, row.old.porch, detail); if (row.old.shape === "marquee") marquee(s, frontOf(row.old), detail); for (const p of row.old.doors) doors(s, { ...p, tone: [0.16, 0.075, 0.035], look: "bronze", stone: row.kit.plain, rock: row.kit.trim, frame: 0.35, deep: 0.4 }, detail); }
   for (const p of row.panels ?? []) panel(s, framed(row.frame ?? 0, p));
   for (const p of row.doors ?? []) doors(s, framed(row.frame ?? 0, p), detail);
   for (const p of row.pillars ?? []) { const { at: [x, y], from, to, wide, tone: c } = framed(row.frame ?? 0, p); s.bar([x, y, from], [x, y, to], wide, "steel", [1, 0, 0], wide, c); }
@@ -98,12 +102,15 @@ const build = async (row, detail) => {
   for (const p of row.slopes ?? []) slope(s, p.points.map(([u, v, z]) => [...framed(row.frame ?? 0, { uv: [u, v] }).at, z]), p);
   if (row.mast) mast(s, framed(row.frame ?? 0, row.mast));
   if (row.ramp) colonnade(s, parts.find((p) => near(p, row.ramp)), row.ramp, DEEP);
-  return { heap: s.heap, mark: { name: row.name, file: `kit/parts${table.version}-${row.file}`, x: +ox.toFixed(2), y: +oy.toFixed(2), z: +(from.base + (row.lift ?? 0)).toFixed(2), turn: 0, own: [row.own], r: +(Math.max(box[2] - box[0], box[3] - box[1]) / 2).toFixed(1), mx: +ox.toFixed(1), my: +oy.toFixed(1), levels: ["near", "far"], cities: row.cities, clears: row.clears } };
+  return { heap: s.heap, mark: { name: row.name, file: `kit/parts${table.version}-${row.file}`, x: +ox.toFixed(2), y: +oy.toFixed(2), z: +(from.base + (row.lift ?? 0)).toFixed(2), turn: 0, own: [row.own], r: +(Math.max(box[2] - box[0], box[3] - box[1]) / 2).toFixed(1), mx: +ox.toFixed(1), my: +oy.toFixed(1), levels: ["near", "far"], cities: row.cities, clears: row.clears, shops: row.shops ?? (row.old && row.old.style === "victorian-commercial" ? true : undefined) } };
 };
+/** How many rows of windows the table gives this body; none where the storeys would come out too low or too high. */
+const storeys = ({ floors, parts: [main] }, { eaves }) => { const n = Math.max(1, Math.round((floors * eaves) / main.eaves)), each = eaves / n; return each > 2.7 && each < 6.6 ? n : 0; };
 /** A wall of an old landmark: windows up to its eaves, a gable of plain stone with one great window, piers and a moulding. */
 const older = (s, w, p, row, detail) => {
   const long = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), gable = Math.abs(w.a[2] - w.b[2]) > 0.05, top = p.eaves, look = gable && row.kit.church ? row.kit.plain : p.look;
-  s.put("solid", [[w.a[0], w.a[1], w.down[0]], [w.b[0], w.b[1], w.down[1]], w.b, w.a], [...w.n, 0], [[0, w.down[0], long, top], [long, w.down[1], long, top], [long, w.b[2], long, top], [0, w.a[2], long, top]], look, p.tone);
+  const known = top + 1000 * storeys(row.old, p);
+  s.put("solid", [[w.a[0], w.a[1], w.down[0]], [w.b[0], w.b[1], w.down[1]], w.b, w.a], [...w.n, 0], [[0, w.down[0], long, known], [long, w.down[1], long, known], [long, w.b[2], long, known], [0, w.a[2], long, known]], look, p.tone);
   if (gable && row.kit.church && p.body === "nave" && w.b[2] - w.a[2] > 2 && w.b[2] > p.peak - 0.5) { const at = w.b.slice(0, 2), door = row.old.doors.filter((d) => Math.hypot(d.at[0] - at[0], d.at[1] - at[1]) < 5).map((d) => d.to + 1.3); greatWindow(s, { at, n: w.n, half: long, high: w.a[2], peak: w.b[2], low: Math.max(w.down[1] + 0.8, 2.5, ...door) }, row.kit, detail); }
   if (detail && row.buttress && !gable) buttresses(s, w, { every: 4.4, plain: row.kit.plain, tone: p.tone, trim: row.kit.trim });
   if (detail && row.pilasters && !gable) buttresses(s, w, { every: 3.2, plain: row.kit.plain, tone: row.kit.trim, trim: row.kit.trim, flat: true });
@@ -127,11 +134,21 @@ const save = async (path, heaps) => {
   return `${count} triangles, ${Math.round(statSync(path).size / 1000)} kB`;
 };
 const rows = [];
+/** The wall of an old landmark that looks at its street: middle, direction, length, height and the name of the house. */
+const frontOf = ({ name, turn, parts: [{ ring, eaves }] }) => {
+  const face = turn - 90, t = (face * Math.PI) / 180, sides = ring.map((a, k) => { const b = ring[(k + 1) % ring.length], long = Math.hypot(b[0] - a[0], b[1] - a[1]); return { at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], wide: long, look: Math.abs(((b[1] - a[1]) * Math.cos(t) - (b[0] - a[0]) * Math.sin(t)) / long) }; }).filter((q) => q.look > 0.9);
+  const { at, wide } = sides.reduce((a, b) => (b.at[0] * Math.cos(t) + b.at[1] * Math.sin(t) > a.at[0] * Math.cos(t) + a.at[1] * Math.sin(t) ? b : a));
+  return { at, wide, face, high: eaves, name: name.split(" ")[0] };
+};
+const round = (x, y, r) => Array.from({ length: 12 }, (_, k) => [x + Math.cos((k / 6) * Math.PI) * r, y + Math.sin((k / 6) * Math.PI) * r].map((v) => +v.toFixed(2)));
 const THINGS = [
-  { name: "Maman", file: "maman", x: -34.93, y: 965.15, z: 65.1, r: 5, clear: 6, draw: (s, x, y, fine) => { for (const part of maman(fine)) s.mesh(part, x, y); } },
-  { name: "Maple leaf cauldron", file: "cauldron", x: 411.6, y: 80.5, z: 68.55, r: 2.5, clear: 3, fire: [3.45, 2.1], draw: cauldron },
+  { name: "Maman", by: "Louise Bourgeois", file: "maman", x: -34.93, y: 965.15, z: 65.1, r: 5, clear: 6, draw: (s, x, y, fine) => { for (const part of maman(fine)) s.mesh(part, x, y); } },
+  { name: "Maple leaf cauldron", file: "cauldron", x: 411.6, y: 80.5, z: 68.55, r: 2.5, clear: 3, walls: [round(411.6, 80.5, 2.1)], fire: [3.45, 2.1], draw: cauldron },
   { name: "City Hall car park", file: "garage", x: 402, y: 64, z: BASE, r: 16, clear: 0, draw: (s, x, y, fine) => garage(s, fine) },
   { name: "Ottawa airport terminal", file: "airport", x: 2198, y: -10951, z: 114.1, r: 270, own: [9545084], draw: (s, x, y, fine) => terminal(s, fine) },
+  { name: "Tabaret Hall", file: "tabaret", x: 808.95, y: 421.93, z: 69.78, r: 58, own: [68665449], felled: [[864.88, 387.76], [846.43, 416.32], [841.61, 418.31]], draw: tabaret },
+  { name: "Thunderhead", by: "Public City Architecture with Albert McLeod, Shawna Dempsey and Lorri Millan", file: "thunderhead", x: -1032.1, y: -85.2, z: 47.3, r: 7.4, clear: 4.2, walls: [round(-1032.1, -85.2, 3.6)], draw: thunderhead },
+  { name: "Bank of Canada Museum", by: "Perkins+Will", file: "museum", x: -418, y: 78, z: 72, r: 34, walls: [[[-450.6, 88.6], [-448.4, 86], [-424, 81], [-404.5, 77.9], [-418.4, 103.6], [-417.1, 106.9]], FORMS.south, FORMS.east].map((r) => r.map(([a, b]) => [a, b])), draw: plaza },
 ];
 for (const { draw, ...thing } of THINGS) {
   const { name, file, x, y } = thing;

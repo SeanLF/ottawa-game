@@ -128,7 +128,7 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/buses$/, buses],
   [/^\/live$/, live],
   [/^\/planes$/, flights],
-  [/^\/models\/far\/airport-1\.json$/, airport],
+  [/^\/models\/far\/airport-\d+\.json$/, airport],
   [/^\/indoor$/, indoor],
   [/^\/faces$/, z.array(z.looseObject({ ax: number, ay: number, bx: number, by: number, z0: number, z1: number, file: text, credit: text, own: z.string().regex(/^-?\d+$/) })) satisfies z.ZodType<Face[]>],
   [/^\/kinds$/, z.record(z.string().regex(/^-?\d+$/), z.int().min(0).max(9))],

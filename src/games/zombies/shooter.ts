@@ -4,15 +4,16 @@ import { input } from "../../controls";
 import { me, uni } from "../../core";
 import { rumble } from "../../player/feel";
 import { hold } from "../../player/hold";
-import { type Body, fire, helped, loaded, type Make, type Part, reload, settle, type Spring, sprung, struck } from "./gun";
+import { type Body, fire, helped, loaded, type Make, type Part, reload, settle, type Spring, sprung, struck, type Triple } from "./gun";
 import type { noise } from "./noise";
 import { puffs } from "./puffs";
 import { weapon } from "./weapon";
 
 export interface Piece extends Make { helps: number; reaches: number }
 const EASE = 16, NARROW = 0.7, CALM = 0.5, KICK = 1.05, LATE = 0.14, STONE = [0.72, 0.7, 0.66] as const, DUST = [0.5, 0.54, 0.46] as const, EYES = 0.6;
-export const shooter = async <T extends Body>(view: View, make: Piece, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part) => void) => {
+export const shooter = async <T extends Body>(view: View, make: Piece, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part) => void, others: () => readonly T[] = () => [], past: (from: Triple, way: Triple, reach: number) => void = () => {}) => {
   const own = await weapon(view.scene), dust = puffs(view.scene), way = new THREE.Vector3(), { camera } = view;
+  await view.warm([...own.all, ...dust.all]);
   let gun = loaded(make), up = false, aims = false, aim = 0, pulls = -9, held = false, given = 0, kick = 0, step = 0, spring: Spring = { at: 0, speed: 0 }, shots = 0, was = { x: me.x, y: me.y };
   const calm = (): number => 1 - CALM * aim;
   const grab = { press: (button: number): void => { if (button === 0) pulls = uni.uT.value; if (button === 2) aims = true; }, release: (button: number): void => { if (button === 2) aims = false; }, calm };
@@ -30,9 +31,10 @@ export const shooter = async <T extends Body>(view: View, make: Piece, sounds: R
   const bang = (targets: readonly T[]): void => {
     camera.getWorldDirection(way);
     const back = Math.hypot(camera.position.x - me.x, camera.position.z + me.y), from = [camera.position.x + way.x * back, -(camera.position.z + way.z * back), camera.position.y + way.y * back] as const, wall = view.hit(innerWidth / 2, innerHeight / 2), cover = wall ? wall.far - back : Infinity, reach = Math.min(make.reaches, cover + 0.3);
-    const to = helped(from, [way.x, -way.z, way.y], targets, (make.helps * (input.device() === "mouse" ? 1 : 2.6) * Math.PI) / 180, reach), met = struck(from, to, targets, reach);
+    const to = helped(from, [way.x, -way.z, way.y], targets, (make.helps * (input.device() === "mouse" ? 1 : 2.6) * Math.PI) / 180, reach), met = struck(from, to, [...targets, ...others()], reach);
     if (met) { dust.burst(from[0] + to[0] * met.far, from[1] + to[1] * met.far, from[2] + to[2] * met.far, DUST, 7, 0.16); shots += 1; hit(met.body, met.part); }
     else if (wall && wall.far < make.reaches * 2) dust.burst(wall.x, wall.y, wall.z + 0.02, STONE, 5, 0.12);
+    past(from, to, met?.far ?? reach);
   };
   return {
     own, calm,
@@ -49,7 +51,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece, sounds: R
           const next = fire(gun, make, t);
           gun = next.gun;
           went = next.bang;
-          if (went) { pulls = -9; kick = 1; spring = { at: spring.at, speed: spring.speed + KICK * (1 - 0.45 * aim) }; own.flash(); sounds.shot(); rumble(0.85, 0.5, 70); bang(targets); }
+          if (went) { pulls = -9; kick = 1; spring = { at: spring.at, speed: spring.speed + KICK * (1 - 0.45 * aim) }; own.flash(); sounds.shot(); rumble("shot", 0.85, 0.5, 70); bang(targets); }
           else if (gun.filled !== null && before.rounds < 1) sounds.empty();
         }
         if (gun.filled !== null && before.filled === null) sounds.load();

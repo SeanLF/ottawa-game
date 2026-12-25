@@ -214,11 +214,16 @@ const build = async (scene: THREE.Scene): Promise<Beds> => {
   return { near: seen(900, twigs, near), far: seen(4000, clumps, middle), speck: seen(9000, bush(ROUND, 10, 0.27, 5, 2, 2), speck), wall: seen(400, hedge(64, 0.11, 5), near), wallFar: seen(2500, block, far), blades: seen(6000, tuft(), all), vines: seen(900, panel(), all), shade: cast(2600, simple), wallShade: cast(700, block) };
 };
 
-let beds: Beds | null = null, asked = false, last: { x: number; y: number; z: number; sx: number; sy: number; plots: Plot[] } = { x: 1e9, y: 1e9, z: 0, sx: 1e9, sy: 1e9, plots: [] };
-export const tend = (scene: THREE.Scene, plots: Iterable<Plot | null>, shadow: { x: number; y: number; r: number }) => {
-  if (!asked) { asked = true; build(scene).then((b) => { beds = b; }, (e) => { console.error("no shrubs", e); }); }
+let beds: Beds | null = null, last: { x: number; y: number; z: number; sx: number; sy: number; plots: Plot[] } = { x: 1e9, y: 1e9, z: 0, sx: 1e9, sy: 1e9, plots: [] };
+export const bushes = (scene: THREE.Scene) => build(scene).then((b) => { beds = b; }).catch((e) => { console.error("no shrubs", e); });
+export const tend = (plots: Iterable<Plot | null>, shadow: { x: number; y: number; r: number }) => {
   if (!beds) return;
-  const eye = uni.uMe.value, close = [...plots, ...guests].filter((p): p is Plot => !!p && Math.hypot(p.x - eye.x, p.y - eye.y) < EDGE + 92), same = close.length === last.plots.length && close.every((p, k) => p === last.plots[k]);
+  const eye = uni.uMe.value, close = last.plots;
+  let n = 0, same = true;
+  const take = (p: Plot | null): void => { if (!p || Math.hypot(p.x - eye.x, p.y - eye.y) >= EDGE + 92) return; if (close[n] !== p) { close[n] = p; same = false; } n += 1; };
+  for (const p of plots) take(p);
+  guests.forEach(take);
+  if (close.length !== n) { close.length = n; same = false; }
   if (Math.hypot(eye.x - last.x, eye.y - last.y, eye.z - last.z) < STEP && Math.hypot(shadow.x - last.sx, shadow.y - last.sy) < 4 && same) return;
   last = { x: eye.x, y: eye.y, z: eye.z, sx: shadow.x, sy: shadow.y, plots: close };
   const all = Object.values(beds) as Bed[], { near, far, wall, wallFar, speck, blades, vines, shade, wallShade } = beds, CEDAR = at("cedar"), BOX = at("box"), PLUME = at("plume"), REED = at("reed"), CLIMBER = at("climber"), PLANTER = at("planter");

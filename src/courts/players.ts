@@ -98,7 +98,7 @@ export const players = async (scene: THREE.Scene, rain: () => number, stage: Sta
     if (!g || !you || !here || here.yard !== on.yard || here.k !== on.k || (here.u < 0) !== (on.side < 0)) { leave(); return; }
     you.home = [here.u, here.v];
     const { you: mineWon, they } = g.m.won, line = g.t - on.since < TOLD ? "{strike} or a click hits the ball. Look where it should go." : "", now = `${mineWon} ${they} ${line}`;
-    if (now !== told) { told = now; show("game", { hearts: [0, 0], counts: [{ says: "You", value: mineWon }, { says: "Partner", value: they }], sight: "off", hits: 0, hurts: 0, line, again: false }); }
+    if (now !== told) { told = now; show("game", { counts: [{ says: "You", value: mineWon }, { says: "Partner", value: they }], sight: "off", hits: 0, hurts: 0, line, again: false }); }
   };
   const watched = (x: number, y: number): boolean => { const far = Math.hypot(x - me.x, y - me.y); return far < 75 && (far < 12 || ((x - me.x) * Math.cos(me.look) + (y - me.y) * Math.sin(me.look)) / far > 0.3); };
   return (yards: { yard: Yard; x: number; y: number; made: Made }[], dt: number): void => {
