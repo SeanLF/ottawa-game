@@ -4,9 +4,9 @@ import { MARGIN, type Piece, UNIT } from "./pieces.ts";
 import { watered } from "./wet.ts";
 
 const at = (v: number): number => (v + MARGIN) * UNIT, none = new Uint16Array(), ROAD = 0, WALK = 1, WATER = 3;
-/** A painted square of one kind, and a line of a width in metres, as the builder writes them. */
+/** A painted square of one kind, and a line of a width in metres; the builder writes half of it, in fortieths of a metre. */
 const square = (kind: number, x0: number, y0: number, x1: number, y1: number): number[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y0], [x1, y1], [x0, y1]].flatMap(([x, y]) => [at(x), at(y), kind, 0]);
-const line = (kind: number, wide: number, x0: number, y0: number, x1: number, y1: number): number[] => [at(x0), at(y0), at(x1), at(y1), wide * 40, kind];
+const line = (kind: number, wide: number, x0: number, y0: number, x1: number, y1: number): number[] => [at(x0), at(y0), at(x1), at(y1), wide * 20, kind];
 const piece = (hard: number[], lines: number[] = []): Piece => ({ kind: "near", a: 0, b: 0, side: 2048, x: -MARGIN, y: -MARGIN, streets: 0, houses: 0, start: 0, top: 0, cells: none, lines: new Uint16Array(lines), land: none, tones: new Uint8Array(), hard: new Uint16Array(hard), table: none, trees: none, crowns: new Uint8Array(), high: new Float32Array() });
 
 test("a river of the open country is water from bank to bank, and nowhere else", () => {
