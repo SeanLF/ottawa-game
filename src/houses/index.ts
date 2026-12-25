@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
 import { CELL, me, name, stands } from "../core";
+import { stood } from "../old/stock";
 import { oneCopy } from "../onecopy";
 import { drives, type Kerb, kerbs } from "../roads";
 import type { Board } from "../signboard";
@@ -102,5 +103,5 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     const key = `${i},${j}`, block = blockAt(i, j), s = up.get(key);
     return stateOf(block?.lots.length ?? 0, s && s.block === block && !late(s) ? { far: Math.hypot(Math.max(0, away(s.over, me.x, me.y)), me.lift), form: s.form } : null, broken);
   };
-  return { show, at, boards, /** Are the houses of this block in the scene in the version for the player's distance, shown or not? Not while they still have to be read again beside a neighbour that has come. */ state, /** Was this house read off a photograph? */ has: (own: number) => byOwn.has(own), /** Is this house drawn here, from its own photograph or from those of its neighbours? */ draws: (lot: Lot) => byOwn.has(lot.own) || learns(lot, taught), up, list };
+  return { show, at, boards, /** Are the houses of this block in the scene in the version for the player's distance, shown or not? Not while they still have to be read again beside a neighbour that has come. */ state, /** Was this house read off a photograph? */ has: (own: number) => byOwn.has(own), /** Is this house drawn here, from its own photograph or from those of its neighbours? */ draws: (lot: Lot) => byOwn.has(lot.own) || learns(lot, taught, stood(lot.own)), up, list };
 };
