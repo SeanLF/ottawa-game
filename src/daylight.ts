@@ -35,7 +35,7 @@ export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
       neon = ease(neon, own ? 1 : 0);
       if (own) first = own;
       const much = neon * (first ? first.day + (1 - first.day) * glow.night : 0);
-      Object.assign(uNeon.value, { x: much, y: much * (first?.wet ?? 0), z: much * (first?.haze ?? 0) });
+      Object.assign(uNeon.value, { x: much, y: much * (first?.wet ?? 0), z: much * (first?.haze ?? 0), w: neon });
       const milky = Math.max(air.snowing, air.mist, air.rain * 0.7);
       drawn = veil(glow, milky * (1 - 0.6 * neon), air.cloud * (1 - neon));
       apply(drawn, milky, air.cloud);

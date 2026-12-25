@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import look from "./look.json";
 
-/** x: how much of the neon city is there, y: how wet, z: how much its haze glows. */
+/** x: how much the neon city shines, which is less by day, y: how wet, z: how much its haze glows, w: how much of it stands, at any hour. */
 export const uNeon = { value: { x: 0, y: 0, z: 0, w: 0 } };
 export const WIDE = 256, TEXEL = 3, LOW = 20, SPAN = 120, FULL = 3;
 /** The lights of the streets seen from above, one texel for 3 m: the root of their colour, and how high they hang. */

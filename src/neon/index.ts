@@ -6,14 +6,15 @@ import look from "./look.json";
 import { lightsOf, mirror, wallsOf } from "./mirror";
 import { advert, bright, model, quiet } from "./quiet";
 import { projections } from "./projections";
-import { skyline } from "./skyline";
+import { piecesOf, skyline } from "./skyline";
+import { solidOf, tall as standing } from "./solid";
 import { bannersOf, type Tower } from "./stack";
 import rows from "./towers.json";
 import { AIR, glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, WIDE } from "./shader";
 import { frontsOf, HUES, type Lamp, lampsOf, postsOf, type Tube, tubesOf } from "./tubes";
 
 type Lit = Block & { pools?: Float32Array };
-const ACROSS = 4, LONG = 512, HIGH = 64, REACH = 620, STEP = 24, PAUSE = 250, KINDS = { line: 0, panel: 1, blade: 2 } as const;
+const ACROSS = 4, LONG = 512, HIGH = 64, REACH = 620, STEP = 24, PAUSE = 250, GROWN = 0.9, KINDS = { line: 0, panel: 1, blade: 2 } as const;
 const ROWS = Math.ceil(look.says.length / ACROSS);
 const colours = [...look.colours, look.lamp].map((c) => new THREE.Color(c));
 /** All words in one picture, four across. A script that is set upright on a blade lies on its side here, letter by letter. */
@@ -42,7 +43,7 @@ const words = () => {
 export const neon = (scene: THREE.Scene, blocks: ReadonlyMap<string, Lit>, height: (x: number, y: number) => number | null) => {
   const { t, cuts } = words(), chip = onChip(), group = new THREE.Group(), built = new Map<string, { block: Lit; mesh: THREE.Mesh | null; lamps: Lamp[]; below: THREE.Object3D[] }>();
   if (!chip) throw new Error("no chip");
-  const under = mirror(chip), [towers, sunk] = skyline();
+  const under = mirror(chip), pieces = piecesOf(), [towers, sunk] = skyline(pieces), solid = solidOf(pieces);
   const [material, twin] = [0, 1].map(() => patch(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), "neon-tube", "attribute vec4 cell; attribute vec4 lit; varying vec4 vCell; varying vec4 vLit; varying float vHere; varying vec3 vAir;", "vAir = position; vCell = cell; vLit = lit; vHere = 1.0 - dreamAt(vec2(position.x, -position.z));", `varying vec4 vCell; varying vec4 vLit; varying float vHere; varying vec3 vAir; uniform sampler2D says;\n${AIR}`, {
     color_fragment: `
 vec3 hueT = hueOf(vLit.x); float kindT = vLit.y, ownT = vLit.z, blinkT = 1.0 - 0.8 * step(0.94, fract(ownT * 7.0 + floor(uT * 9.0) * 0.618)) * step(0.82, fract(ownT * 31.0)); vec2 uvT = vCell.xy;
@@ -136,6 +137,8 @@ if (vHere < 0.98) discard; diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir) * 
     step: (now: number): void => {
       const on = uNeon.value.x > 0.004;
       group.visible = on;
+      /** Whoever is inside a tower when it grows, or is put there, comes out of it first. */
+      standing.now = uNeon.value.w > GROWN && !solid.holds(me.x, me.y, (height(me.x, me.y) ?? 0) + me.lift) ? solid : null;
       if (!on) { if (built.size) for (const key of [...built.keys()]) drop(key); return; }
       for (const [key, had] of built) if (blocks.get(key) !== had.block) drop(key);
       let near: { key: string; block: Lit; far: number } | null = null;
