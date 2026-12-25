@@ -191,7 +191,7 @@ type At = (x: number, y: number) => boolean;
 export const tend = (tile: Block, far: number, me: { x: number; y: number; lift: number }, { solid, covers, fronts, budget }: { solid: At; covers: At; fronts: Fronts; budget: { left: number } }) => {
   if (Math.hypot(far, me.lift) < SHARP && tile.fine < 1024) aerial(tile, 1024);
   if (tile.haveAir.value) tile.haveAir.value = Math.min(1, tile.haveAir.value + STEP);
-  const fine = far < 230 ? (!past() && tile.dug) || LEVELS[0] : LEVELS[far < 460 ? 1 : 2]; // the ground of the 1890s has no holes for tunnels and stairs
+  const fine = far < 230 ? tile.dug ?? LEVELS[0] : LEVELS[far < 460 ? 1 : 2];
   if (tile.land.geometry.index !== fine) tile.land.geometry.setIndex(fine);
   showPlants(tile, far);
   signs(tile, me.x, me.y, covers, fronts, !past());

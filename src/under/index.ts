@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import type { Spot } from "../drape";
-import { past } from "../past";
 import { ASHLAR, BOARD, SLAB, WHITE } from "../water/kinds";
 import { built } from "../water/stone";
 import { BOTH, DREAM, type Edge, heap, type Node, sweep, TODAY } from "../water/sweep";
@@ -23,12 +22,12 @@ export const beneath = (a: Spot, b: Spot): ((x: number, y: number) => number | n
   const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
   return floors(x, y) !== null && (roofs(x, y) === null || all.some((p) => follows(p.ways, a, b))) ? floors : null;
 };
-/** Walls that hold a walker inside, in the form the player's collisions use. Nobody had dug here in the 1890s, so there are none then, and no floor below the ground. */
-export const held = (): number[] => (past() ? [] : all).flatMap((p) => barriers(p.walls.map(([, n]) => n)));
+/** Walls that hold a walker inside, in the form the player's collisions use. */
+export const held = (): number[] => all.flatMap((p) => barriers(p.walls.map(([, n]) => n)));
 /** Whether somebody at this height is down on the floor of a ramp or a passage. Only its own walls count there, and not the houses above. */
-export const down = (x: number, y: number, z: number): boolean => { const floor = past() ? null : floors(x, y); return floor !== null && z < floor + ROOM; };
+export const down = (x: number, y: number, z: number): boolean => { const floor = floors(x, y); return floor !== null && z < floor + ROOM; };
 /** The ceiling over somebody inside a passage, or null for one who stands on the ground above it. */
-export const roofAt = (x: number, y: number, z: number): number | null => { const top = past() ? null : roofs(x, y); return top !== null && z < top ? top : null; };
+export const roofAt = (x: number, y: number, z: number): number | null => { const top = roofs(x, y); return top !== null && z < top ? top : null; };
 
 const { wall, deep, head, shade, lamp } = rules;
 const HOLDS: Edge[] = [{ a: [0, "level", 0], b: [0, "top", 0], kind: ASHLAR }, { a: [0, "top", 0], b: [wall, "top", 0], kind: SLAB }, { a: [wall, "top", 0], b: [wall, "top", -deep], kind: ASHLAR }], INNER: Edge[] = [{ a: [0, "level", 0], b: [0, "top", 0.05], kind: ASHLAR }, { a: [0, "top", 0.05], b: [shade, "top", 0.05], kind: SLAB }];
@@ -40,9 +39,7 @@ const lights = (runs: Node[][]): THREE.Matrix4[] => runs.flatMap((nodes) => {
   }
   return out;
 });
-export const passages = (scene: THREE.Object3D, list: Passage[]): THREE.Group => {
-  const group = new THREE.Group();
-  scene.add(group);
+export const passages = (scene: THREE.Object3D, list: Passage[]): void => {
   const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.22, 0.86) }), box = new THREE.BoxGeometry(1, 1, 1);
   for (const p of list) {
     const h = heap(), inner: Node[][] = [];
@@ -54,11 +51,10 @@ export const passages = (scene: THREE.Object3D, list: Passage[]): THREE.Group =>
       const l = Math.hypot(bx - ax, by - ay), ex = (bx - ax) / l * wall, ey = (by - ay) / l * wall;
       sweep(h, [{ x: ax - ex, y: ay - ey, ox: -nx, oy: -ny, level: la, top: ha, s: 0 }, { x: bx + ex, y: by + ey, ox: -nx, oy: -ny, level: lb, top: hb, s: l + wall * 2 }], [{ a: [head, "level", 0], b: [0, "level", 0], kind: SLAB }, { a: [0, "level", 0], b: [0, "top", 0], kind: ASHLAR }, { a: [0, "top", 0], b: [head, "top", 0], kind: SLAB }, { a: [head, "top", 0], b: [head, "level", 0], kind: ASHLAR }], BOTH, 3);
     }
-    group.add(built(h));
+    scene.add(built(h));
     const at = lights(inner), m = new THREE.InstancedMesh(box, glow, at.length);
     at.forEach((o, k) => { m.setMatrixAt(k, o); });
     m.computeBoundingSphere();
-    group.add(m);
+    scene.add(m);
   }
-  return group;
 };

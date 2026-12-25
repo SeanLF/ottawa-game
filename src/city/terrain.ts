@@ -3,7 +3,6 @@ import { roofHeight } from "../design/roofs";
 import { landing } from "../landing";
 import { tall } from "../neon/solid";
 import type { Post } from "../room";
-import { past } from "../past";
 import { stairAt } from "../stairs";
 import { overAt, passes } from "../through";
 import { below } from "../through/open";
@@ -15,10 +14,8 @@ export type Terrain = ReturnType<typeof terrain>;
 export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null; /** The height of still water the blocks know nothing of. */ pond: (x: number, y: number) => number | null; house: (x: number, y: number) => number; }
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const waits = (x: number, y: number) => sourced(Math.floor(x / CELL), Math.floor(y / CELL)), at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
-  /** Stairs, ramps and tunnels of today are no floor in the 1890s: the ground over them is whole then. */
-  const sunk = (x: number, y: number): number | null => (past() ? null : stairAt(x, y) ?? rampAt(x, y)), low = (x: number, y: number): number | null => (past() ? null : lowAt(x, y));
   const ground = (x: number, y: number): number | null => {
-    const t = at(x, y), step = sunk(x, y);
+    const t = at(x, y), step = stairAt(x, y) ?? rampAt(x, y);
     if (step !== null) return step;
     if (!t) return waits(x, y) ? null : put.far(x, y);
     const u = (x - t.i * CELL) / 2, v = (y - t.j * CELL) / 2, a = Math.min(t.n - 2, Math.floor(u)), b = Math.min(t.n - 2, Math.floor(v)), p = u - a, q = v - b, { ground: G, levels } = t.older ?? t, o = b * t.n + a;
@@ -30,7 +27,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const solid = (x: number, y: number): boolean => {
     const t = at(x, y);
     if (!t) return waits(x, y) || put.house(x, y) > 0;
-    if (put.gone(x, y) || low(x, y) !== null) return false;
+    if (put.gone(x, y) || lowAt(x, y) !== null) return false;
     const k = cell(t, x, y), old = t.older;
     if (old && (old.tops[k] > 0 || t.tops[k] > 0)) return old.tops[k] > 0; // other houses, other walls
     return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1 && !passes(x, y);
@@ -38,7 +35,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
   /** How high the house here stands over the ground, asked by somebody who is `up` over it: under an open house there is none. */
   const house = (x: number, y: number, up: number): number => {
     if (put.gone(x, y)) return 0;
-    const lid = past() ? null : overAt(x, y);
+    const lid = overAt(x, y);
     if (lid !== null && below(lid, height(x, y), up)) return 0;
     const z = roofHeight(x, y), ground = z === null ? null : height(x, y);
     if (z !== null && ground !== null) { const high = Math.max(0, z - ground); return lid !== null || solid(x, y) || high < me.lift + 1 ? high : 0; }
@@ -77,5 +74,5 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     }
     return false;
   };
-  return { at, coming: (x: number, y: number) => !at(x, y) && waits(x, y), height, low, solid, track, roof, above, posts, clearSpot: (x: number, y: number) => landing(solid, x, y) };
+  return { at, coming: (x: number, y: number) => !at(x, y) && waits(x, y), height, low: lowAt, solid, track, roof, above, posts, clearSpot: (x: number, y: number) => landing(solid, x, y) };
 };

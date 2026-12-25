@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { past } from "../past";
 import { barriers, lay, nodesOf } from "../under/lay";
 import { ASHLAR, BOARD, OAK, WHITE } from "../water/kinds";
 import { built } from "../water/stone";
@@ -20,16 +19,14 @@ export const passes = (x: number, y: number): boolean => free(x, y) !== null;
 export const lidAt = (x: number, y: number, z: number): number | null => { const t = rooms(x, y); return t && z < t.z ? t.z : null; };
 /** The underside of the house over a way through it, also on the strip beside the way where nobody meets a wall. */
 export const overAt = (x: number, y: number): number | null => free(x, y)?.z ?? null;
-export const inner = (): number[] => (past() ? [] : sides);
+export const inner = (): number[] => sides;
 export const hollow = (given: Walls, own: readonly number[]): Walls => opened(given, own, all);
 /** A house that is only a bridge between two others is glass; houses that a street passes are drawn with plain walls. */
 export const airy = (own: number): number | null => (all.some((t) => t.house === own && t.kind === "link") ? GLASS : null);
 export const pierced = (own: number): boolean => all.some((t) => t.house === own);
 export const columns = (x0: number, y0: number, wide: number) => all.flatMap((t) => t.posts).filter(([x, y]) => x >= x0 && x < x0 + wide && y >= y0 && y < y0 + wide).map(([x, y]) => ({ x, y, r: rules.post / 2, dream: false }));
 
-export const rooming = (scene: THREE.Object3D, list: Through[]): THREE.Group => {
-  const group = new THREE.Group();
-  scene.add(group);
+export const rooming = (scene: THREE.Object3D, list: Through[]): void => {
   const h = heap(), { wide, tall, glow } = rules.lamp;
   for (const t of list) {
     lay(h, t.roof, WHITE, TODAY);
@@ -37,10 +34,9 @@ export const rooming = (scene: THREE.Object3D, list: Through[]): THREE.Group => 
     for (const n of t.walls) sweep(h, nodesOf(n), [{ a: [0, "level", 0], b: [0, "top", 0], kind: ASHLAR }], BOTH, 0);
     for (const [x, y, foot, top] of t.posts) for (const [kind, show] of [[WHITE, TODAY], [OAK, DREAM]] as const) beam(h, [x - rules.post / 2, y, foot], [x + rules.post / 2, y, foot], rules.post, top - foot, kind, foot, show);
   }
-  if (h.index.length) group.add(built(h));
+  if (h.index.length) scene.add(built(h));
   const spots = list.flatMap((t) => t.lamps.map(([x, y]) => new THREE.Matrix4().makeTranslation(x, t.z - tall / 2, -y))), m = new THREE.InstancedMesh(new THREE.CylinderGeometry(wide / 2, wide / 2, tall, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(...(glow as [number, number, number])) }), spots.length);
   spots.forEach((o, k) => { m.setMatrixAt(k, o); });
   m.computeBoundingSphere();
-  group.add(m);
-  return group;
+  scene.add(m);
 };

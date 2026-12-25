@@ -6,6 +6,7 @@ import { ASHLAR, BOARD, MOSSY, OAK, SLAB } from "../water/kinds";
 import { built } from "../water/stone";
 import { BOTH, DREAM, face, type Heap, heap, type Spot, TODAY } from "../water/sweep";
 import { beds } from "./beds";
+import { past } from "../past";
 import { rampAt } from "../under";
 import { type Cut, type Flight, flight, footed, type Stair, flatAt, standing } from "./flight";
 import rules from "./stairs.json";
@@ -17,7 +18,7 @@ export const settle = (stairs: Stair[]): Flight[] => stairs.map((stair) => {
   return f;
 });
 export const stairAt = (x: number, y: number): number | null => {
-  const near = all.get(cellOf(Math.floor(x / CELL), Math.floor(y / CELL)));
+  const near = past() ? undefined : all.get(cellOf(Math.floor(x / CELL), Math.floor(y / CELL)));
   if (near) for (const f of near) { const z = standing(f, x, y); if (z !== null) return z; }
   return null;
 };
@@ -47,6 +48,7 @@ const build = (h: Heap, f: Flight) => {
     for (const c of [rail[0], rail[rail.length - 1]]) face(h, [beside(c, inner, floor(c)), beside(c, outer, floor(c)), beside(c, outer, top(c)), beside(c, inner, top(c))], [[0, floor(c)], [wide, floor(c)], [wide, top(c)], [0, top(c)]], wall, floor(c), BOTH);
   }
 };
+/** None of them stands in the 1890s: they were built for buildings and streets of later. */
 export const stairs = (scene: THREE.Object3D, flights: Flight[]): THREE.Group => {
   const group = new THREE.Group();
   scene.add(group);
