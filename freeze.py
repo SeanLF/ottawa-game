@@ -1,5 +1,5 @@
 """Writes every answer of the city as a file, so that the server needs no Python. Run it after the data has changed."""
-import datetime,json,os,sys,time,zoneinfo
+import datetime,hashlib,json,os,sys,time,zoneinfo
 from concurrent.futures import ProcessPoolExecutor
 import land
 OUT=land.HERE/"cache/city"; DAYS=int(os.environ.get("DAYS","14"))
@@ -15,7 +15,10 @@ def one(name):
     return *done,round(time.time()-t,1)
 if __name__=="__main__":
     import re,serve
+    mark=OUT/"buses/made.txt"; made=hashlib.sha1(b"".join((land.HERE/f).read_bytes() for f in("buses.py","cache/st1_drives.json","gtfs/gtfs.zip"))).hexdigest()
+    if not mark.exists() or mark.read_text()!=made: os.environ["AGAIN"]="1"  # other streets or another timetable: every day anew
     today=datetime.datetime.now(zoneinfo.ZoneInfo("America/Toronto")).date(); want=sys.argv[1:] or ["frame","faces",*(p[1:] for p in serve.SLOW),*(f"buses/{today+datetime.timedelta(d)}" for d in range(DAYS))]
     with ProcessPoolExecutor(3) as p:
         for r in p.map(one,want): print(*r,flush=True)
     put("tiles.json",json.dumps({"prefix":re.search(r"cache/(t\d+)_",(land.HERE/"tile.py").read_text())[1]}).encode())
+    if len(sys.argv)<2: put("buses/made.txt",made.encode())
