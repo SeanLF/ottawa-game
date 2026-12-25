@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import buildings from "./buildings.json" with { type: "json" };
-import { dormers, eaves, lined, recess, traced } from "./extras.mjs";
+import { doors, dormers, eaves, lined, recess, traced } from "./extras.mjs";
 
 const slope = (high: number) => ({ ring: [[0, 0], [12, 0], [12, 4], [0, 4]], holes: [], box: [0, 0, 12, 4], roof: [[[0, 0, high], [12, 0, high], [12, 4, high + 6]], [[0, 0, high], [12, 4, high + 6], [0, 4, high + 6]]] });
 
@@ -56,4 +56,14 @@ test("a hedge stands behind its wall, never over the street", () => {
 
 test("every row says in which city its building stands", () => {
   for (const b of buildings) assert.ok(b.cities.every((c) => c === "today" || c === "solarpunk") && new Set(b.cities).size === b.cities.length, b.name);
+});
+
+test("a door has two equal leaves that stand in front of the wall and behind their surround", () => {
+  const leaves: number[][][] = [], stones: number[][] = [], put = (_: string, points: number[][], __: number[], ___: number[][], look: string) => { if (look === "bronze") leaves.push(points); }, bar = (a: number[], b: number[], _: number, look: string, __: number[], deep: number) => { if (look === "granite") stones.push([Math.min(a[1], b[1]), deep]); };
+  doors({ put, bar }, { at: [0, 0], face: -90, wide: 4, from: 2, to: 8, deep: 0.6, tone: [0.2, 0.1, 0.05], rock: [0.5, 0.5, 0.4] }, false);
+  assert.equal(leaves.length, 2);
+  const [left, right] = leaves.map((q) => q.map((p) => p[0])), wide = (u: number[]) => Math.max(...u) - Math.min(...u);
+  assert.ok(Math.abs(wide(left) - wide(right)) < 1e-9 && Math.max(...left) < Math.min(...right));
+  for (const p of leaves.flat()) assert.ok(p[1] < -0.05 && p[1] > -0.6 && p[2] >= 2 && p[2] <= 8);
+  assert.equal(stones.length, 4);
 });

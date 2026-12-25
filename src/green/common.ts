@@ -2,11 +2,10 @@ import * as THREE from "three";
 import { sunWay } from "../core";
 import { uSeason } from "../season";
 
+export { hash, smooth } from "./chance";
 export const ROW = 8;
 export const year = uSeason;
 export const world = { uRay: { value: sunWay } };
-export const hash = (x: number, y: number) => { let a = (x * 0.1031) % 1, b = (y * 0.1031) % 1, c = a; if (a < 0) a += 1, c += 1; if (b < 0) b += 1; const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a += d; b += d; c += d; const v = ((a + b) * c) % 1; return v < 0 ? v + 1 : v; };
-export const smooth = (x: number, y: number) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
 export const thinned = `float kept() { return min(1.0 - smoothstep(FADE_OUT.x, FADE_OUT.y, vFar), smoothstep(FADE_IN.x, FADE_IN.y, vFar)); }`;
 export const parted = `uniform vec4 uClear;
 float cleared(vec3 p) { if (uClear.w < 0.01) return 1.0; vec3 h = (viewMatrix * vec4(uClear.xyz, 1.0)).xyz; return smoothstep(0.5, 1.0, distance(p, h * clamp(dot(p, h) / max(dot(h, h), 0.0001), 0.0, 1.0)) / uClear.w); }`;

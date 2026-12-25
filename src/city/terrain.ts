@@ -2,6 +2,7 @@ import { CELL, me, name } from "../core";
 import { roofHeight } from "../design/roofs";
 import { landing } from "../landing";
 import type { Post } from "../room";
+import { stairAt } from "../stairs";
 import type { Block } from "./block";
 import { sourced } from "./sourced";
 
@@ -10,7 +11,8 @@ export interface Put { posts: (x: number, y: number, room: number) => Post[]; go
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const waits = (x: number, y: number) => sourced(Math.floor(x / CELL), Math.floor(y / CELL)), at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
   const height = (x: number, y: number): number | null => {
-    const t = at(x, y);
+    const t = at(x, y), step = stairAt(x, y);
+    if (step !== null) return step;
     if (!t) return waits(x, y) ? null : put.far(x, y);
     const u = (x - t.i * CELL) / 2, v = (y - t.j * CELL) / 2, a = Math.min(t.n - 2, Math.floor(u)), b = Math.min(t.n - 2, Math.floor(v)), p = u - a, q = v - b, G = t.ground, o = b * t.n + a;
     if (t.levels) { const z = t.levels[Math.round(v) * t.n + Math.round(u)]; if (!Number.isNaN(z)) return z; }

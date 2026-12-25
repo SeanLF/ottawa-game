@@ -44,6 +44,8 @@ export const makeSpec = (finger: boolean, family: Family) => {
     ...readings.map((r) => put(`reading ${r.name}`, "Reading", { says: r.says, name: r.name }, [], r.small ? undefined : { $state: "/stats", eq: "large" })),
   ], { $state: "/stats", neq: "off" });
 
+  put("game", "Game", {});
+
   const step = (rule: { eq: string } | { neq: string }) => ({ $state: "/step", ...rule }), panel = (rule: { eq: string } | { neq: string }) => ({ $state: "/sheet", ...rule });
   const lines = [
     ...steps.map((s) => ({ id: s.id, says: s.says, when: [step({ eq: s.id })], beside: true })),
@@ -56,5 +58,5 @@ export const makeSpec = (finger: boolean, family: Family) => {
 
   const told = catalog.validate({ root: "sheet", elements });
   if (!told.success) throw new Error(`the page does not fit the catalog: ${told.error?.message ?? "unknown"}`);
-  return (root: "sheet" | "stats" | "guide"): Spec => ({ root, elements });
+  return (root: "sheet" | "stats" | "guide" | "game"): Spec => ({ root, elements });
 };
