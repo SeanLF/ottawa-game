@@ -13,18 +13,20 @@ import looks from "./parts/looks.json" with { type: "json" };
 import { clock } from "./parts/clock";
 import { flock } from "./parts/flock";
 import { glassy, solid } from "./parts/skin";
+import { vapour } from "./parts/vapour";
 import { fire } from "./placed/fire";
 import { raise, type Raised } from "./raised";
 import { pierceMore } from "./through";
 import type { Through } from "./through/open";
 import halls from "./transit/halls.json" with { type: "json" };
+import type { State } from "./state";
 import { works } from "./works";
 import { quieten } from "./neon/quiet";
 import { world } from "./world";
 
 type Level = "close" | "near" | "mid" | "far";
 type City = "today" | "solarpunk";
-export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; /** Has a lighter form between near and far. */ mid?: boolean; clear?: number; cities?: City[]; /** Shops have their boards and awnings on its walls. */ shops?: boolean; flock?: string; fire?: [number, number]; clears?: [number, number, number][]; /** Where it keeps people out, when the map has no house there. */ walls?: Outline[]; /** Trees of the map that neither the laser scan nor a photo shows any more. */ felled?: [number, number][]; /** Who made it, for the credit line. */ by?: string; /** Floors to walk on, and the walls and rails that go with them. */ decks?: Raised[]; edges?: number[]; /** Spots of [x, y, metres] where no street furniture stands, such as in front of a door. */ free?: [number, number, number][]; /** It stands in the place of this kind of street furniture: none within so many metres of it. */ instead?: [string, number]; /** Ways through it that people walk, under a part of it that hangs in the air. */ through?: Through[] }
+export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; /** Has a lighter form between near and far. */ mid?: boolean; clear?: number; cities?: City[]; /** Shops have their boards and awnings on its walls. */ shops?: boolean; flock?: string; fire?: [number, number]; clears?: [number, number, number][]; /** Where it keeps people out, when the map has no house there. */ walls?: Outline[]; /** Trees of the map that neither the laser scan nor a photo shows any more. */ felled?: [number, number][]; /** Who made it, for the credit line. */ by?: string; /** Floors to walk on, and the walls and rails that go with them. */ decks?: Raised[]; edges?: number[]; /** Spots of [x, y, metres] where no street furniture stands, such as in front of a door. */ free?: [number, number, number][]; /** It stands in the place of this kind of street furniture: none within so many metres of it. */ instead?: [string, number]; /** Ways through it that people walk, under a part of it that hangs in the air. */ through?: Through[]; /** The only versions of the city it stands in. */ only?: State["style"][]; /** Vents with white vapour: place on the map, height over the sea, size. */ vapour?: number[][] }
 interface Placed extends Mark { made: Partial<Record<Level, THREE.Object3D>>; asked: Set<Level>; /** Half of the far model's corners lie below this height over its foot. */ body: number }
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 const MOST = 90_000;
@@ -59,6 +61,12 @@ const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): (
 const dreamAt = (x: number, y: number) => { const { x: a, y: b, z: r, w: on } = uni.uWave.value, w = THREE.MathUtils.smoothstep(r - Math.hypot(x - a, y - b), 0, 45); return on > 0.5 ? w : 1 - w; };
 /** The block keeps the walls of a building whose model stands in only one city: it shows them in the other one. */
 const both = ({ cities }: Pick<Mark, "cities">) => !cities || cities.length === 2;
+/** How much of a model is gone here, 0 to 1. */
+const goneAt = (mark: Mark): number => {
+  const { only } = mark, { style } = world.get();
+  if (!only) return both(mark) ? 0 : dreamAt(mark.mx, mark.my);
+  return only.includes(style) && style !== "solarpunk" ? 0 : only.includes("solarpunk") ? 1 - dreamAt(mark.mx, mark.my) : 1;
+};
 /** An old landmark is one of many: its fine model shows only close by, its far one is part of the flock. */
 const reach = (mark: Mark, to: number) => (mark.flock ? Math.min(to, 190) : to);
 const middle = (parts: THREE.Mesh[]): number => { const at = new THREE.Vector3(), all = parts.flatMap((m) => { const p = m.geometry.attributes.position; return Array.from({ length: p.count }, (_, k) => at.fromBufferAttribute(p, k).applyMatrix4(m.matrix).y); }).sort((a, b) => a - b); return all[all.length >> 1] ?? 0; };
@@ -121,13 +129,14 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
     scene.add(f.all);
     return [{ mark, ...f }];
   });
+  const clouds = list.flatMap((mark) => { if (!mark.vapour) return []; const all = vapour(mark.vapour); scene.add(all); return [{ mark, all }]; });
   const levelsOf = new Map(list.map((mark) => [mark, (mark.mid ? LEVELS : WITHOUT).filter(([tag]) => tag === "mid" || (mark.levels?.includes(tag) ?? true))]));
   const tower = list.find((m) => m.file === "peace-tower"), dials = tower && clock(tower);
   if (dials) scene.add(dials.all);
   const show = (hidden: (own: number) => boolean, missing: (mark: Mark) => boolean = () => false) => {
     for (const mark of list) {
       const far = Math.hypot(Math.max(0, Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r), Math.max(0, uni.uMe.value.z - mark.z - mark.body)), levels = levelsOf.get(mark) ?? WITHOUT;
-      const dream = both(mark) ? 0 : dreamAt(mark.mx, mark.my), now = mark.own.some(hidden) || dream > 0.98 || missing(mark) ? -1 : levels.findIndex(([, to]) => far < reach(mark, to));
+      const dream = goneAt(mark), now = mark.own.some(hidden) || dream > 0.98 || (!mark.only && missing(mark)) ? -1 : levels.findIndex(([, to]) => far < reach(mark, to));
       if (now >= 0) {
         const [tag] = levels[levels[now][0] === "close" && levels.length > 1 && !fine() ? now + 1 : now];
         if (!mark.asked.has(tag)) { mark.asked.add(tag); load(mark, tag).catch((e) => { console.warn("no model", mark.file, tag, String(e)); }); }
@@ -136,6 +145,7 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
       for (const [tag] of LEVELS) { const thing = mark.made[tag]; if (!thing) continue; thing.visible = tag === best?.[0]; if (thing.visible && thing.scale.y !== 1 - dream) { thing.scale.y = 1 - dream; thing.updateMatrixWorld(true); } }
     }
     for (const { mark, all, tend } of fires) { all.visible = Math.hypot(mark.mx - me.x, mark.my - me.y) < 1500 && LEVELS.some(([tag]) => mark.made[tag]?.visible); if (all.visible) tend(); }
+    for (const { mark, all } of clouds) all.visible = LEVELS.some(([tag]) => mark.made[tag]?.visible);
     if (tower && dials) { dials.all.visible = Math.hypot(tower.mx - me.x, tower.my - me.y) < 3000 && LEVELS.some(([tag]) => tower.made[tag]?.visible); if (dials.all.visible) dials.tend(world.get().hour); }
     herd?.show(list.flatMap((m) => (m.flock && m.made.far?.visible ? [m.flock] : [])));
   };
@@ -145,7 +155,7 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
   for (const mark of list) {
     if (mark.flock) continue;
     mark.asked.add("far"); load(mark, "far").catch((e) => { console.warn("no model", mark.file, String(e)); }); }
-  keepOut(list.flatMap((m) => m.walls ?? []));
+  for (const m of list) keepOut(m.walls ?? [], m.only && (() => goneAt(m) < 0.5));
   for (const m of list) raise(m.decks ?? [], m.edges ?? []);
   pierceMore(list.flatMap((m) => m.through ?? []));
   quieten(list);
