@@ -4,6 +4,7 @@ import { hush, note } from "../../chrome/view";
 import { input } from "../../controls";
 import { me, uni } from "../../core";
 import type { Order, Person } from "../../folk";
+import { rowOf } from "../../people/clothes";
 import { rows, type Vehicle } from "../../player/move.ts";
 import { type Mount, taken } from "../../player/taken.ts";
 import type { Parked, Ride } from "../../traffic";
@@ -17,10 +18,10 @@ import { landing, meant, rides, upset } from "./taking.ts";
 
 type Prize = { x: number; y: number; ride: Ride; stands?: undefined } | { x: number; y: number; stands: Parked; ride?: undefined };
 const amount = z.number().positive(), numbers = z.strictObject({ most: amount.int(), falls: amount, tells: amount, far: amount, close: amount, touch: amount, brisk: amount, bumps: amount.int(), within: amount, passes: amount, crowd: amount.int(), swift: amount, eyes: amount, walks: amount, runs: amount, holds: amount, grips: amount, escapes: amount, arrives: amount, trots: amount, gallops: amount, leans: amount }), deed = z.strictObject({ leaves: amount.int(), says: z.string() }), deeds = z.strictObject({ ride: deed, bump: deed, crowd: deed, shot: deed });
-const HELLO = 9, FRESH = 7, FAR = 140, TELLS = 1.2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4;
+const HELLO = 9, FRESH = 7, FAR = 140, CLEAR = 1.6, TELLS = 1.2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4;
 export const start: Module["start"] = async (stage, row) => {
   const rules = numbers.parse(row.numbers), gives = deeds.parse(row.gives), crowd = stage.crowd(), robbed = new Map<Person, number>(), begun = uni.uT.value, chase = await officers(stage, rules, row.comes ?? [{ foot: 1, horse: 0 }]);
-  let law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), told = "", end: End = null, rose = -99;
+  let law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), told = "", end: End = null, rose = -99, known = 0;
   const seen = (): boolean => witnessed(crowd.people.filter((p) => !crowd.child(p)), me, rules);
   let near: Prize | null = null, said = 0, stopped = false, last = stage.pose();
   const mountOf = (p: Prize): Mount => { const { model } = p.ride ?? p.stands; return { ride: rides.takes[model].ride as Vehicle, model, paint: p.ride ? `#${p.ride.paint.getHexString()}` : p.stands.paint }; };
@@ -29,7 +30,7 @@ export const start: Module["start"] = async (stage, row) => {
     const street = stage.street();
     if (!street) return [];
     const open = (model: string): boolean => model in rides.takes;
-    return [...street.rides.filter((r) => r.rider && !r.rider.child && open(r.model)).map((ride) => ({ x: ride.x, y: ride.y, ride })), ...street.parked.filter((s) => open(s.model)).map((stands) => ({ x: stands.x, y: stands.y, stands }))];
+    return [...street.rides.filter((r) => r.rider && !r.rider.child && open(r.model) && !rowOf(street.who(r)).spared).map((ride) => ({ x: ride.x, y: ride.y, ride })), ...street.parked.filter((s) => open(s.model)).map((stands) => ({ x: stands.x, y: stands.y, stands }))];
   };
   const same = (a: Prize | null, b: Prize): boolean => a !== null && (a.ride ?? a.stands) === (b.ride ?? b.stands);
   /** What he took stays where he gets off it. */
@@ -85,8 +86,9 @@ export const start: Module["start"] = async (stage, row) => {
     law = CLEAN;
     chase.leave();
     if (!to) return;
-    me.x = to.x;
-    me.y = to.y;
+    const { x, y } = landing({ x: to.x, y: to.y, face: to.face }, me, CLEAR, stage.free);
+    me.x = x;
+    me.y = y;
     stage.turn(to.face);
     last = stage.pose();
   };
@@ -99,7 +101,8 @@ export const start: Module["start"] = async (stage, row) => {
     if (passes.full) law = did(law, gives.crowd, true, t, rules);
     const { seen: spotted, held, arrows } = chase.step(dt, law.leaves, here && !quiet), hidden = !spotted && ![...robbed.keys()].some((p) => off(p) < rules.far);
     law = pass(law, !hidden, t, rules);
-    if (law.leaves > before) rose = t;
+    if (law.leaves > known) rose = t;
+    known = law.leaves;
     end = ended(end, { t, held, grips: patience(speed, rules), fell: before > 0 && law.leaves === 0 });
     if (end?.kind === "caught" && was !== "caught") caught();
     if (end?.kind === "free" && was === "caught") freed();

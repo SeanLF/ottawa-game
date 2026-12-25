@@ -1,4 +1,5 @@
 import type { Module } from "..";
+import { lights } from "../../chrome/lights";
 import { me, uni } from "../../core";
 import type { Order, Person } from "../../folk";
 import { headingTo } from "../../people/steer";
@@ -33,7 +34,7 @@ export const officers = async (stage: Stage, rules: Chase, comes: readonly Force
     step: (dt: number, leaves: number, here: boolean): { seen: boolean; held: number | null; arrows: number[] } => {
       const t = uni.uT.value, there = new Set(crowd.people);
       for (const p of on.keys()) if (!there.has(p)) on.delete(p);
-      if (!leaves || !here) { on.clear(); hand = null; return { seen: false, held: null, arrows: [] }; }
+      if (!leaves || !here) { on.clear(); lights.now = []; hand = null; return { seen: false, held: null, arrows: [] }; }
       if (!on.size) last = { x: me.x, y: me.y };
       const horses = [...on.values()].filter((b) => b.rides).length, next = (waits -= dt) < 0 ? missing(comes, leaves, { foot: on.size - horses, horse: horses }) : null;
       if (next) { waits = NEXT; send(next === "horse"); }
@@ -51,6 +52,7 @@ export const officers = async (stage: Stage, rules: Chase, comes: readonly Force
       const loud = [...on].filter(([, b]) => b.rides && b.does === "runs").sort((a, b) => a[1].far - b[1].far)[0];
       if (loud && (beat -= dt * gait(loud[1].far, loud[1].sees, rules).pace) < 0) { beat = HOOVES; sound.hooves(heard(loud[0]), HOOVES / rules.gallops); }
       if (seen) last = { x: me.x, y: me.y };
+      lights.now = [...on.keys()];
       hand = gripped(hand, near, t);
       return { seen, held: hand, arrows: [...on.keys()].map((p) => aside(me, me.look, p, HALF)).filter((a) => a !== null) };
     },
@@ -70,7 +72,7 @@ export const officers = async (stage: Stage, rules: Chase, comes: readonly Force
     },
     all: () => [...on.keys()],
     /** They let him go and walk on like everybody else. */
-    leave: (): void => { on.clear(); hand = null; },
-    stop: (): void => { on.clear(); sound.stop(); },
+    leave: (): void => { on.clear(); lights.now = []; hand = null; },
+    stop: (): void => { on.clear(); lights.now = []; sound.stop(); },
   };
 };
