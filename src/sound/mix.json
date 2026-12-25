@@ -1,5 +1,5 @@
 {
   "why": "Who may be louder than whom. The place itself comes first: his own steps, water, wind, people. Only what he must react to is louder. Music lies under a walking step, plays one song and then leaves him alone with the city. Fresh snow swallows what is far and leaves what is near.",
-  "music": { "share": 0.5, "rests": [120, 240], "first": 20 },
+  "music": { "share": 0.5, "rests": [120, 240], "first": 3 },
   "snow": { "from": 6, "to": 45, "keeps": 0.55, "dulls": 0.45 }
 }

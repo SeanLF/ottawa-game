@@ -18,8 +18,10 @@ const nothing = (): string => {
   new Uint8Array(b, 44).fill(128);
   return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
 };
+/** Off until it is known why his tab stopped with it. */
+const SONGS = false;
 const make = (into: AudioContext): void => {
-  if (players.length) return;
+  if (!SONGS || players.length) return;
   const silence = nothing();
   players = Array.from({ length: BOTH }, () => {
     const own = new Audio(silence), gain = into.createGain();
