@@ -74,6 +74,8 @@ export const noise = () => {
     draws: (blade: BladeId) => real.wants(`swing ${voiceOf(blade)}`, `${voiceOf(blade)} body`, `${voiceOf(blade, "wall")} wall`, "blow metal"),
     /** Whatever he swings meets the side of a car. */
     clanks: (way: Way) => real.say("blow metal", way),
+    /** The one that calls the others: high, hoarse, and longer than any scream of a person. */
+    screech: (way: Way) => play((c) => { const near = { ...way, reach: 60 }; voice(c, 0.8, 1.25, near, 520, 1240, 330); voice(c, 0.5, 1.15, near, 555, 1330, 300, 0.05); rush(c, 0.3, 1.1, 3800, 1500, near, 0.05, "bandpass"); }),
     groan: (way: Way) => play((c) => groan(c, 0.32, way, 82)),
     bark: (way: Way) => play((c) => { for (const after of [0, 0.24 + Math.random() * 0.1]) { tone(c, 0.3, 0.13, 210 + Math.random() * 40, 92, "sawtooth", way, after); rush(c, 0.3, 0.14, 1500, 420, way, after, "bandpass"); } }),
     bitten: () => play((c) => { tone(c, 0.7, 0.3, 95, 42, "sine"); rush(c, 0.35, 0.18, 700, 200); }),
