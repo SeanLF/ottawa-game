@@ -1,5 +1,6 @@
 import type { Order } from "../folk.ts";
 import type { Hold } from "./holds.ts";
+import { KERB } from "./nightly.ts";
 import type { Body, Pose } from "./pose.ts";
 import { type Arm, facing, flat, type Stance, stances } from "./stance.ts";
 
@@ -18,7 +19,9 @@ export const WALKS: Record<string, Hold & { bow?: Bow }> = {
 export const HELD_AT = 0.42;
 export const LOW = { huddles: { frames: 40, fps: 6, speed: 0 }, sleeps: { frames: 36, fps: 5, speed: 0 } } as const;
 /** Who sits or lies on the ground: he stays there, whatever goes by. */
-export const isLow = (act: string): boolean => act in LOW;
+export const isLow = (act: string): boolean => act in LOW || act in KERB;
+/** With a sleeping bag over the legs. */
+export const isBedded = (act: string): boolean => act in LOW;
 /** Who is held by the one he goes with, and never goes alone. */
 export const isHeld = (act: string): boolean => act === "leans";
 /** What each of these does when he has to stand on his own feet, because a game begins or nobody is with him any more. */
@@ -29,6 +32,7 @@ export const heeds = (act: string, withFriend: boolean, told: Order | null): Ord
   const { pace, to, from, keep, gone, into } = told, on = { pace, to, from, keep, gone, into };
   if (act === "shoulders") return { ...on, act };
   const hurt = told.ill !== undefined || told.lies === true;
+  if (act in KERB) return hurt ? { ...told, act: told.act === "struck" ? "holds" : told.act } : null;
   if (isLow(act)) return hurt ? { act: "sleeps", ill: told.ill, lies: true, keep, gone } : null;
   if (hurt) return told;
   return isHeld(act) && withFriend ? null : act === "helps" ? { ...on, act } : told;

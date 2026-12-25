@@ -6,7 +6,7 @@ import { sendRows } from "../rows";
 import { LAID } from "./bones.glsl";
 import { shadow } from "./shadow";
 
-export const PROPS = ["umbrella", "bag", "pram", "leash", "pack", "cup", "phone", "cane", "walker", "headphones", "mic", "bedroll", "cart"] as const;
+export const PROPS = ["umbrella", "bag", "pram", "leash", "pack", "cup", "phone", "cane", "walker", "headphones", "mic", "bedroll", "cart", "cigarette"] as const;
 export type Prop = (typeof PROPS)[number];
 interface Packs { bone: number; people: Record<string, [bare: number[], coat: number[]]> }
 const NEAR = 20, ROOM = 40, PACKED = 130, AXLES = ["vec2(0.15, 0.3)", "vec2(0.11, 0.98)"];
