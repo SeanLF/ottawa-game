@@ -1,5 +1,6 @@
 import type * as THREE from "three";
 import { CELL, me, name, uni } from "../core";
+import { drives } from "../roads";
 import type { Post } from "../room";
 import { world } from "../world";
 import { covers } from "./covers";
@@ -19,7 +20,7 @@ const there = ({ city, months }: Pick<Group, "city" | "months">, x: number, y: n
 };
 const cell = (x: number, y: number) => name(Math.floor(x / CELL), Math.floor(y / CELL));
 export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, height: (x: number, y: number) => number | null) => {
-  const { data, shapes } = await stock(), { kinds = [], rows = {} } = data, set = stage(scene, shapes), lids = covers(scene, data.covers ?? {}, height), here = new Map<string, { parts: Part[]; stands: Stand[] }>(), up = new Map<Block, Group[]>();
+  const [{ data, shapes }] = await Promise.all([stock(), drives()]), { kinds = [], rows = {} } = data, set = stage(scene, shapes), lids = covers(scene, data.covers ?? {}, height), here = new Map<string, { parts: Part[]; stands: Stand[] }>(), up = new Map<Block, Group[]>();
   const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, rows[key] ?? []); here.set(key, made); return made; };
   for (const p of signalParts(data.signals)) at(cell(...(p.foot ?? [p.x, p.y]))).parts.push(p);
   for (const s of signalStands(data.signals)) at(cell(s.x, s.y)).stands.push(s);

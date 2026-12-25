@@ -11,6 +11,14 @@ const dream: typeof today = {
   edge: "#cfd8b4", lane: "#fbf5e4", main: "#fbf5e4", fast: "#f3dfae", path: "#f0e6c9", rail: "#c9cfae",
   text: "#4b5a3a", halo: "#f7faee", wet: "#2f7f85", place: "#2f3b22", photo: "#1a7bf2",
 };
+const night: typeof today = {
+  land: "#23262a", park: "#26352b", wood: "#22302a", water: "#17324a", building: "#2e3238", rim: "#3a3f46",
+  edge: "#1a1c1f", lane: "#3d4249", main: "#4a5058", fast: "#6a5933", path: "#34383d", rail: "#3f444a",
+  text: "#c3c7cc", halo: "#23262a", wet: "#8fc0e2", place: "#eceef0", photo: "#5aa9ff",
+};
+export type Look = "today" | "dream" | "night";
+const looks: Record<Look, typeof today> = { today, dream, night };
+export const lookOf = (dreaming: boolean, dark: boolean): Look => (dark ? "night" : dreaming ? "dream" : "today");
 type Tone = keyof typeof today;
 const wear: [RegExp, Tone, Tone?][] = [
   [/^background$/, "land"],
@@ -54,7 +62,7 @@ const plain = (layer: LayerSpecification): LayerSpecification => {
 export const quiet = (_: StyleSpecification | undefined, next: StyleSpecification): StyleSpecification => ({
   ...next, transition: { duration: 500, delay: 0 }, layers: next.layers.filter((l) => wear.some(([name]) => name.test(l.id))).map(plain),
 });
-export const dress = (map: Chart, dreaming: boolean) => {
-  for (const layer of map.getStyle().layers) for (const [key, value] of Object.entries(colours(layer, dreaming ? dream : today))) map.setPaintProperty(layer.id, key as never, value as never);
+export const dress = (map: Chart, look: Look) => {
+  for (const layer of map.getStyle().layers) for (const [key, value] of Object.entries(colours(layer, looks[look]))) map.setPaintProperty(layer.id, key as never, value as never);
 };
 export const photoColour = today.photo;
