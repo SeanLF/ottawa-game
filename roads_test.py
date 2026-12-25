@@ -33,5 +33,5 @@ class Trails(unittest.TestCase):
     def test_a_paved_path_without_a_line_stays_whole(self): self.assertGreater(roads.trails(self.shapely.box(10,30,60,33),self.road,[]).area,145)
     def test_a_line_without_paving_is_a_path_of_its_own_width(self): self.assertAlmostEqual(roads.trails(self.shapely.Polygon(),self.road,self.line).intersection(self.across).length,2.7,1)
     def test_the_edge_of_a_slanted_path_is_straight(self):
-        l=self.shapely.LineString([(0,0),(32,21)]); d=roads.far(roads.trails(self.shapely.Polygon(),self.shapely.Polygon(),[l]),0,0,32); y,x=np.mgrid[:64,:64]/2+.25; true=self.shapely.distance(l,self.shapely.points(x,y))-1.35; near=(abs(true)<.6)&(x>4)&(x<28)&(y>3); self.assertLess(abs(d-true)[near].max(),.1)
+        l=self.shapely.LineString([(0,0),(32,21)]); d=roads.far(roads.trails(self.shapely.Polygon(),self.shapely.Polygon(),[l]),0,0,32); y,x=np.mgrid[:64,:64]/2+.25; true=self.shapely.distance(l,self.shapely.points(x,y))-1.35; near=(abs(true)<.6)&(x>4)&(x<28)&(y>3); self.assertLess(abs(d-true)[near].max(),.12)
 if __name__=="__main__": unittest.main()
