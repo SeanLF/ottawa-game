@@ -17,6 +17,7 @@ import { vapour } from "./parts/vapour";
 import { fire } from "./placed/fire";
 import { missing } from "./old/stock";
 import { past } from "./past";
+import { surface as planks } from "./decks";
 import { raise, type Raised } from "./raised";
 import { pierceMore } from "./through";
 import type { Through } from "./through/open";
@@ -132,6 +133,7 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
     return [{ mark, ...f }];
   });
   const clouds = list.flatMap((mark) => { if (!mark.vapour) return []; const all = vapour(mark.vapour); scene.add(all); return [{ mark, all }]; });
+  const floors = list.flatMap((mark) => (mark.decks ?? []).flatMap(({ v, t }) => { if (!v || !t) return []; const all = planks(v, t); scene.add(all); return [{ mark, all }]; }));
   const levelsOf = new Map(list.map((mark) => [mark, (mark.mid ? LEVELS : WITHOUT).filter(([tag]) => tag === "mid" || (mark.levels?.includes(tag) ?? true))]));
   const clocks = list.flatMap((mark) => { if (!mark.dial && mark.file !== "peace-tower") return []; const made = clock(mark, mark.dial); scene.add(made.all); return [{ mark, ...made }]; });
   const show = (hidden: (own: number) => boolean, missing: (mark: Mark) => boolean = () => false) => {
@@ -146,7 +148,7 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
       for (const [tag] of LEVELS) { const thing = mark.made[tag]; if (!thing) continue; thing.visible = tag === best?.[0]; if (thing.visible && thing.scale.y !== 1 - dream) { thing.scale.y = 1 - dream; thing.updateMatrixWorld(true); } }
     }
     for (const { mark, all, tend } of fires) { all.visible = Math.hypot(mark.mx - me.x, mark.my - me.y) < 1500 && LEVELS.some(([tag]) => mark.made[tag]?.visible); if (all.visible) tend(); }
-    for (const { mark, all } of clouds) all.visible = LEVELS.some(([tag]) => mark.made[tag]?.visible);
+    for (const { mark, all } of [...clouds, ...floors]) all.visible = LEVELS.some(([tag]) => mark.made[tag]?.visible);
     for (const { mark, all, tend } of clocks) { all.visible = Math.hypot(mark.mx - me.x, mark.my - me.y) < 3000 && LEVELS.some(([tag]) => mark.made[tag]?.visible); if (all.visible) tend(world.get().hour); }
     herd?.show(list.flatMap((m) => (m.flock && m.made.far?.visible ? [m.flock] : [])));
   };
@@ -159,7 +161,7 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
   for (const m of list) { // what is not to be seen holds nobody off
     const later = !m.only && missing(m), stands = m.only ? () => goneAt(m) < 0.5 : later ? () => !past() : () => true;
     keepOut(m.walls ?? [], stands);
-    raise(m.decks ?? [], m.edges ?? [], { later, stands });
+    raise(m.decks ?? [], m.edges ?? [], { later, stands, alone: m.only !== undefined });
   }
   pierceMore(list.flatMap((m) => m.through ?? []));
   quieten(list);

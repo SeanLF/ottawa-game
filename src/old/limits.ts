@@ -8,7 +8,9 @@ const { shops, built } = limits, rings = boxed(limits.rings as Record<string, Li
 /** Is a place inside the town of about 1893? */
 export const inTown = among(rings);
 /** Ground inside the town on which no house stood. */
-export const isOpen = among(boxed(limits.open as Record<string, Line>));
+export const isOpen = among(boxed({ ...limits.open, bare: limits.bare["Post Office and the bridges"] } as Record<string, Line>));
+/** Ground inside the town that was paved or built over: no tree of today stood there. */
+export const isBare = among(boxed({ bare: limits.bare["Post Office and the bridges"] } as Record<string, Line>));
 /** Do shops stand wall to wall on this street here? */
 export const trades = (street: string, x: number, y: number): boolean => streets.has(street) && off(x, y) < shops.reach;
 /** The share of the lots with a house on them. */
