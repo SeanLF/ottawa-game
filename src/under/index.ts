@@ -11,8 +11,9 @@ import rules from "./under.json";
 const none = () => null, all: Passage[] = [], ROOM = 2.2;
 let holes: Dug["ground"] = {}, floors: ReturnType<typeof lookup> = none, roofs: ReturnType<typeof lookup> = none;
 export const dig = ({ passages: list, ground }: Dug): Passage[] => { all.push(...list); holes = ground; floors = lookup(all.map((p) => p.floor)); roofs = lookup(all.map((p) => p.roof)); return list; };
-/** Opens the walls of the ramps where a stair comes down to them. */
-export const part = (step: (x: number, y: number) => number | null): Passage[] => { for (const p of all) p.walls = parted(p.walls, step); return all; };
+const ROOMS = 2;
+/** Opens the walls of the ramps where a stair comes down to them, and those of the passages where a door is. */
+export const part = (step: (x: number, y: number) => number | null, door: (x: number, y: number) => number | null): Passage[] => { for (const p of all) p.walls = parted(parted(p.walls, step), door, ROOMS); return all; };
 /** The floor of a way down under the open sky, or null. */
 export const rampAt = (x: number, y: number): number | null => (roofs(x, y) === null ? floors(x, y) : null);
 /** The floor of a passage under the ground, or null. */
@@ -31,7 +32,7 @@ export const down = (x: number, y: number, z: number): boolean => { const floor 
 export const roofAt = (x: number, y: number, z: number): number | null => { const top = past() ? null : roofs(x, y); return top !== null && z < top ? top : null; };
 
 const { wall, deep, head, shade, lamp } = rules;
-const HOLDS: Edge[] = [{ a: [0, "level", 0], b: [0, "top", 0], kind: ASHLAR }, { a: [0, "top", 0], b: [wall, "top", 0], kind: SLAB }, { a: [wall, "top", 0], b: [wall, "top", -deep], kind: ASHLAR }], INNER: Edge[] = [{ a: [0, "level", 0], b: [0, "top", 0.05], kind: ASHLAR }, { a: [0, "top", 0.05], b: [shade, "top", 0.05], kind: SLAB }];
+const HOLDS: Edge[] = [{ a: [0, "level", 0], b: [0, "top", 0], kind: ASHLAR }, { a: [0, "top", 0], b: [wall, "top", 0], kind: SLAB }, { a: [wall, "top", 0], b: [wall, "top", -deep], kind: ASHLAR }], INNER: Edge[] = [{ a: [0, "level", 0], b: [0, "top", 0.05], kind: ASHLAR }, { a: [0, "top", 0.05], b: [shade, "top", 0.05], kind: SLAB }], /** The wall of a room with a stair right behind it: without the slab that keeps the light out, because that would hang over the stair. */ PLAIN = INNER.slice(0, 1), LOOKS: Record<number, Edge[]> = { 2: INNER, 3: PLAIN };
 const lights = (runs: Node[][]): THREE.Matrix4[] => runs.flatMap((nodes) => {
   const long = nodes[nodes.length - 1].s, count = Math.max(1, Math.round(long / lamp.every)), out: THREE.Matrix4[] = [], up = new THREE.Vector3(0, 1, 0);
   for (let c = 0; c < count; c += 1) {
@@ -49,7 +50,7 @@ export const passages = (scene: THREE.Object3D, list: Passage[]): THREE.Group =>
     lay(h, p.floor, SLAB);
     lay(h, p.roof, WHITE, TODAY);
     lay(h, p.roof, BOARD, DREAM);
-    for (const [kind, n] of p.walls) { const nodes = nodesOf(n); sweep(h, nodes, kind === 2 ? INNER : HOLDS, BOTH, kind === 2 ? 0 : 3); if (kind === 2) inner.push(nodes); }
+    for (const [kind, n] of p.walls) { const nodes = nodesOf(n); sweep(h, nodes, LOOKS[kind] ?? HOLDS, BOTH, LOOKS[kind] ? 0 : 3); if (LOOKS[kind]) inner.push(nodes); }
     for (const [ax, ay, bx, by, nx, ny, la, lb, ha, hb] of p.gates) {
       const l = Math.hypot(bx - ax, by - ay), ex = (bx - ax) / l * wall, ey = (by - ay) / l * wall;
       sweep(h, [{ x: ax - ex, y: ay - ey, ox: -nx, oy: -ny, level: la, top: ha, s: 0 }, { x: bx + ex, y: by + ey, ox: -nx, oy: -ny, level: lb, top: hb, s: l + wall * 2 }], [{ a: [head, "level", 0], b: [0, "level", 0], kind: SLAB }, { a: [0, "level", 0], b: [0, "top", 0], kind: ASHLAR }, { a: [0, "top", 0], b: [head, "top", 0], kind: SLAB }, { a: [head, "top", 0], b: [head, "level", 0], kind: ASHLAR }], BOTH, 3);
