@@ -79,6 +79,7 @@ import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
 import { listens } from "./sound/listens";
 import { music } from "./sound/music";
+import { lies } from "./sound/mix";
 import { feet, steps as treads } from "./sound/steps";
 import { street as rumbles } from "./sound/street";
 import { air as airs } from "./sound/air";
@@ -459,6 +460,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
     din(dt, [wheels.now?.rides ?? [], buses.now?.rides ?? []], { x: me.x, y: me.y, look: me.look, past: past(), dream: me.dream > 0.5, snow: uni.uSeason.value.x, bike: CYCLES.has(ride) ? { speed, pedals: input.stick("walk")[1] > 0.1 } : null, cart: ride === "carriage" ? { x: me.x, y: me.y, v: speed, dx: Math.cos(me.look), dy: Math.sin(me.look) } : null, paved: (x, y) => deckAt(x, y) !== null });
   } },
   { name: "air", out: true, part: (dt) => {
+    lies.snow = uni.uSeason.value.x;
     const { hour, month, style } = world.get(), { snow, snowing, rain, bare } = day.air();
     breath(dt, { x: me.x, y: me.y, look: me.look, lift: me.lift, hour, month: Math.round(month), snow, snowing, rain, bare, people: flow("people"), city: me.dream > 0.5 ? "solarpunk" : past() ? "old" : style === "cyberpunk" ? "cyberpunk" : "today" });
   } },
