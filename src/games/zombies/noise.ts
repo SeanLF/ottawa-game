@@ -56,6 +56,17 @@ export const noise = () => {
     o.stop(t + lasts);
     wobble.stop(t + lasts);
   };
+  /** A voice that calls out: a hard start, then it falls. */
+  const voice = (c: AudioContext, loud: number, lasts: number, way: Way, from: number, top: number, to: number, after = 0): void => {
+    const o = c.createOscillator(), g = out(c, loud, lasts, way, after), t = c.currentTime + after;
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(top, t + lasts * 0.2);
+    o.frequency.exponentialRampToValueAtTime(to, t + lasts);
+    for (const [hz, q, share] of [[850, 6, 1], [1250, 8, 0.6], [2700, 9, 0.25]]) { const f = c.createBiquadFilter(), part = c.createGain(); f.type = "bandpass"; f.frequency.value = hz; f.Q.value = q; part.gain.value = share; o.connect(f).connect(part).connect(g); }
+    o.start(t);
+    o.stop(t + lasts + 0.05);
+  };
   const play = (job: (c: AudioContext) => void): void => { const c = ready(); if (c) job(c); };
   return {
     shot: () => play((c) => { rush(c, 1, 0.09, 9000, 1800); rush(c, 0.7, 0.32, 2600, 260); tone(c, 0.9, 0.16, 170, 48, "sine"); rush(c, 0.14, 0.9, 900, 180, undefined, 0.05); }),
@@ -65,6 +76,8 @@ export const noise = () => {
     groan: (way: Way) => play((c) => groan(c, 0.32, way, 82)),
     bark: (way: Way) => play((c) => { for (const after of [0, 0.24 + Math.random() * 0.1]) { tone(c, 0.3, 0.13, 210 + Math.random() * 40, 92, "sawtooth", way, after); rush(c, 0.3, 0.14, 1500, 420, way, after, "bandpass"); } }),
     bitten: () => play((c) => { tone(c, 0.7, 0.3, 95, 42, "sine"); rush(c, 0.35, 0.18, 700, 200); }),
+    cry: (way: Way, high: boolean) => play((c) => voice(c, 0.9, 0.55, way, high ? 300 : 170, high ? 420 : 250, high ? 210 : 120)),
+    scream: (way: Way, after: number) => play((c) => voice(c, 0.6, 0.7 + Math.random() * 0.3, way, 480, 760 + Math.random() * 160, 420, after)),
     stop: () => { void ctx?.close(); ctx = null; },
   };
 };
