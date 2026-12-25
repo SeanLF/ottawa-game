@@ -21,13 +21,13 @@ import { type Footing, iced, waits } from "../rides/needs.ts";
 import type { Kerb } from "../roads";
 import { build, crowdPace, G, type Motion, parked, roll, rowOn, rows, steered, steps, walk, type Vehicle, type Wheels, type Wish, wrap } from "./move.ts";
 import { inner, lidAt } from "../through";
-import { held, roofAt } from "../under";
+import { down, held, roofAt } from "../under";
 import { railsOf } from "./rails.ts";
 import { dash, type Rush, wake } from "./dash";
 import { CRASH, type Fly, flown, flyers, glides, hurts, paceAt } from "../fly/flight.ts";
 import { sky } from "../fly/sky.ts";
 import { CROUCH, dips, FADES, kneels, lands, later, PUSH, type Stage, TAPS } from "../fly/stage.ts";
-import { flat, thrown, type Tumble, tumbles } from "./tumble.ts";
+import { flat, rises as stands, thrown, type Tumble, tumbles } from "./tumble.ts";
 import type { Fade } from "./fade";
 import { lens, rig, type Shot } from "./rig";
 import shots from "./shots.json" with { type: "json" };
@@ -41,7 +41,7 @@ interface Left { x: number; y: number; eye: number; lift: number; face: number; 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 /** A trigger pulled this far is full throttle, without the run button. */
 const FULL = 0.85;
-const NOSE = 0.35, STEP_DOGS = 0.4, FOLD = 14, HARD = 2, BRANCHES = 7, BESIDE = 45, SIGHT = 260, SAME = 80, STAYS = 2, LOFTY = 14, JUST = 12, PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, EDGE = 1.2, SINK = 45, HARSH = 8, HOVERS = 4.2, LIFTS = 1.8, AGAIN = 1.5, RECOIL = 0.25, CLEARS = 9, KNOCKS = 3, SWUNG = 0.75, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
+const NOSE = 0.35, STEP_DOGS = 0.4, FOLD = 14, HARD = 2, BRANCHES = 7, BESIDE = 45, SIGHT = 260, SAME = 80, STAYS = 2, LOFTY = 14, JUST = 12, PULL = 14, LEAP = Math.sqrt(2 * PULL * 1.2), EYES = 1.7, HIGH = 260, STUCK = 0.6, STAND = 0.3, STROLL = 3.4, LOW = 2.5, ABOVE = 1.2, PATIENCE = 0.7, DROP = 0.35, EDGE = 1.2, SINK = 45, HARSH = 8, HOVERS = 4.2, LIFTS = 1.8, AGAIN = 1.5, RECOIL = 0.25, CLEARS = 9, KNOCKS = 3, SWUNG = 0.75, FALLING = 4, GLIDE = { ...rows.walk, gain: 3, ease: 4 }, LENS = { ...rows.walk, gain: 2.2, ease: 3 };
 export type Player = ReturnType<typeof player>;
 export const player = ({ blocks, land, camera, mall, rides, decks, people, walks, far, ready, fade, ice, paved }: Ways) => {
   const { at, coming, height, low: beneath, solid, roof, above, posts, clearSpot } = land;
@@ -303,7 +303,8 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
     if (coming(a, b)) return false;
     const ride = riding();
     if (me.lift < (ride ? own(ride).leap : 1) && barred() && drowned(a, b) && !drowned(me.x, me.y)) return false;
-    return passes((x, y) => roof(x, y) > me.lift + climb, me.x, me.y, a, b);
+    const top = (eye ?? 0) + me.lift;
+    return passes((x, y) => roof(x, y) > me.lift + climb && !down(x, y, top), me.x, me.y, a, b);
   };
   /** A team of dogs never runs into a wall: how fast it may go with the room that its line has ahead. */
   const pulled = (ride: Vehicle, wish: Wish, dt: number): number => {
@@ -412,12 +413,12 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
     if (room) me.lift = 0; else if (!ride) climbs(dt, up);
     flying = aloft && !ride && !room && (flying || rises !== null || stage?.act === "off" || me.lift - rest() > LOW);
     if (ride || room || left || trip || fling) { soars = false; stage = null; }
-    else if (me.lift > rest() + 0.02) { soars = flying ? world.get().fly === "arms" : soars || me.lift - rest() > LOW; sank = (lift0 - me.lift) / dt; }
+    else if (me.lift > rest() + 0.02) { soars = flying ? world.get().fly === "arms" : soars || (me.lift - rest() > LOW && fall < -FALLING); sank = (lift0 - me.lift) / dt; }
     else if (soars && !aloft) { soars = false; shoots = 0; stage = lands(sank); }
     pace = build(rows.walk, pace, wish.hurry && going > 0.5, dt);
     if (trip) { if (!trip.rush && (going > 0.2 || (ride && (wish.go > 0.2 || wish.brake > 0.2)))) trip = null; }
     else if (ride) wheels(dt, ride, wish, most);
-    else if (fling && !room) { if (!tumbles(fling, hop > 0, dt)) fling = null; m.vx = fling?.vx ?? 0; m.vy = fling?.vy ?? 0; }
+    else if (fling) { if (!tumbles(fling, hop > 0 || (!room && me.lift > rest() + 0.1), dt)) fling = null; m.vx = fling?.vx ?? 0; m.vy = fling?.vy ?? 0; }
     else if (left) walk(LENS, m, wish, (wish.hurry ? lens.hurry : lens.pace) * Math.min(1, zoom / 40), false, dt);
     else if (flying) {
       const base = rest(), { turned, climbed } = flown(flyers[world.get().fly], m, wish, { lift: me.lift - base, tilt: me.tilt, pace: paceAt(me.lift, wish.hurry, boost) }, dt);
@@ -447,7 +448,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
   };
   const gathered = (dt: number, room: Inside | null): void => {
     const walled = [...held(), ...inner()]; if (counted !== decks.length + walled.length) { counted = decks.length + walled.length; sides.edges = Float32Array.from([...railsOf(decks), ...walled]); }
-    walls = room ? [room] : [...around(blocks, CELL, me.x, me.y), sides, mall()?.outer];
+    walls = room ? [room] : [...(down(me.x, me.y, (eye ?? 0) + me.lift) ? [] : around(blocks, CELL, me.x, me.y)), sides, mall()?.outer];
     stems = room || me.lift > 3.5 ? [] : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt);
     boxes = room || me.lift > 1.6 ? [] : [...rides()];
     folk = riding() ? [...people()] : [];
@@ -501,7 +502,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
     if (dt) { const k = 1 - Math.exp(-6.3 * dt); vx += ((me.x - x0) / dt - vx) * k; vy += ((me.y - y0) / dt - vy) * k; rise += (((eye ?? 0) + me.lift - z0) / dt - rise) * k; }
     wrote = me.look;
     zoom += (wanted - zoom) * (1 - Math.exp(-3.5 * dt));
-    const top = (eye ?? 0) + EYES + me.lift + hop - low + (ride ? own(ride).hover : 0), up3 = !ride && me.lift > LOW && Math.abs(me.lift - rest()) > 0.5, { camera: chosen } = world.get(), rush = trip?.rush, wide = rush ? run.full(rush) : 0, shot: Shot = left ? "photo" : rush || hold.down ? "eyes" : chosen !== "shoulder" || room || mall()?.close(me.x, me.y) ? "eyes" : flying || up3 ? "fly" : ride ? own(ride).shot as Shot : "walk";
+    const top = (eye ?? 0) + EYES + me.lift + hop - low + (ride ? own(ride).hover : 0), up3 = !ride && me.lift > LOW && Math.abs(me.lift - rest()) > 0.5, { camera: chosen } = world.get(), rush = trip?.rush, wide = rush ? run.full(rush) : 0, fallen = fling?.lies === Infinity, shot: Shot = left ? "photo" : fallen ? "down" : rush || hold.down ? "eyes" : chosen !== "shoulder" || room || mall()?.close(me.x, me.y) ? "eyes" : flying || up3 ? "fly" : ride ? own(ride).shot as Shot : "walk";
     const { back, up: over, feels } = flyers[world.get().fly], slow = 1 - Math.exp(-4 * dt), quick = Math.hypot(m.vx, m.vy), fast = THREE.MathUtils.smoothstep(quick, 8, 110) * feels;
     /** The view stays behind when he shoots off, and comes close again when he brakes. */
     if (dt) surge += (THREE.MathUtils.clamp((quick - paced) / dt * 0.05, -0.9, 2.2) * feels - surge) * (1 - Math.exp(-3 * dt));
@@ -512,16 +513,18 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
     sky.up = flying || up3 || soars || stage?.act === "lands" || (stage !== null && rises !== null);
     const reaches = shot === "eyes" || shot === "photo" ? near : [me.x, me.x - Math.cos(me.look) * 4].flatMap((x, k) => wallsNear(walls, x, me.y - (k ? Math.sin(me.look) * 4 : 0), top));
     const lies = flat(fling);
-    view.step(dt, { x: me.x, y: me.y, z: top - lies * (shot === "eyes" ? 1.35 : 0.5) - dips(stage) * (shot === "eyes" ? 1 : 0.3), look: me.look, tilt: me.tilt, lean: shot === "eyes" ? m.lean + lies * 0.9 : m.lean, speed: Math.hypot(m.vx, m.vy), shot, zoom: left ? zoom : null, wide, own: shot === "fly" ? seat : null }, { walls: reaches, ground: (x, y) => surface(x, y, top), posts: stems, lid: (x, y) => lidAt(x, y, top) ?? roofAt(x, y, top) });
+    view.step(dt, { x: me.x, y: me.y, z: top - lies * (shot === "eyes" ? 1.35 : fallen ? 1.1 : 0.5) - dips(stage) * (shot === "eyes" ? 1 : 0.3), look: me.look + (fallen && fling ? fling.t * 0.12 : 0), tilt: fallen ? -0.95 : me.tilt, lean: shot === "eyes" ? m.lean + lies * 0.9 : m.lean, speed: Math.hypot(m.vx, m.vy), shot, zoom: left ? zoom : null, wide, own: shot === "fly" ? seat : null }, { walls: reaches, ground: (x, y) => surface(x, y, top), posts: stems, lid: (x, y) => lidAt(x, y, top) ?? roofAt(x, y, top) });
     uni.uClear.value.set(me.x, top, -me.y, view.clear());
     uni.uMe.value.set(me.x, me.y, top);
     camera.updateMatrixWorld();
   };
   /** Something heavier has met him: up he goes, that way. */
-  const throws = (sx: number, sy: number, up: number): boolean => {
-    if (left || fling || riding() || me.lift > LOW) return false;
+  const throws = (sx: number, sy: number, up: number, lies?: number): boolean => {
+    if (lies !== undefined && fling) { fling.lies = lies; return true; }
+    if (left || fling || riding() || (lies === undefined && me.lift > LOW)) return false;
     trip = null;
-    fling = thrown(sx, sy);
+    fling = thrown(sx, sy, lies);
+    aloft = flying = false;
     m.vx = sx;
     m.vy = sy;
     hop = Math.max(hop, 0.01);
@@ -530,5 +533,5 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, walks
     return true;
   };
   const pose = () => ({ flat: flat(fling), way: fling?.way ?? 0, x: left?.x ?? me.x, y: left?.y ?? me.y, z: left ? left.eye + left.lift : (eye ?? 0) + me.lift + hop, face: left?.face ?? m.face, lean: m.lean, down: m.down, jolt: m.jolt, drift: m.drift, beat: m.beat, stop: m.stop, on: footing, bend: m.bend, line, under: (x: number, y: number) => surface(x, y, (eye ?? 0) + me.lift + 1), ride: left ? null : riding(), speed: left ? 0 : Math.hypot(vx, vy), ahead: m.vx * Math.cos(m.face) + m.vy * Math.sin(m.face), high: !left && me.lift > LOW, rise: left ? 0 : rise, fly: (flying ? world.get().fly : (sky.up || stage) && !left ? "arms" : null) as Fly | null, stage: left ? null : stage, falls: sky.up && !flying && !stage && !trip && !left, far: left ? Math.hypot(me.x - left.x, me.y - left.y) : view.away(), known: eye !== null });
-  return { onIce: () => me.lift < 1 && !left && onIce(me.x, me.y), enter, leave, put, drowned, turn: (face: number) => { m.face = me.look = wrote = face; m.vx = m.vy = 0; }, throws, go, visit, stride, jump, step, indoors, pose, zoom: (k: number) => { wanted = THREE.MathUtils.clamp(wanted * k, lens.longest, lens.widest); }, trip: () => trip, rush: () => { const r = trip?.rush; return r ? { much: run.full(r), aside: wrap(r.way - me.look), speed: r.speed, ready: r.ready, way: r.ride } : null; }, /** How much the air blurs past the edge of the picture, from 0 to 1. */ gusts: () => (flying ? 0.32 * flyers[world.get().fly].feels * THREE.MathUtils.smoothstep(Math.hypot(m.vx, m.vy), 55, 110) : 0), streets: run.known, eye: () => eye, train: () => { const on = left ? null : riding(), { team } = on ? own(on) : {}; return team ? pairs({ x: me.x, y: me.y, face: m.face }, m.bend, team, line).map((b) => ({ ...b, z: (eye ?? 0) + me.lift, v: Math.hypot(m.vx, m.vy) })) : []; }, stand: (z: number | null) => { eye = z; planted = z === null ? [me.x, me.y] : null; }, speed: () => Math.hypot(m.vx, m.vy), drift: (): [number, number] => [vx, vy] };
+  return { onIce: () => me.lift < 1 && !left && onIce(me.x, me.y), enter, leave, put, drowned, turn: (face: number) => { m.face = me.look = wrote = face; m.vx = m.vy = 0; }, throws, rises: () => { if (fling) stands(fling); }, go, visit, stride, jump, step, indoors, pose, zoom: (k: number) => { wanted = THREE.MathUtils.clamp(wanted * k, lens.longest, lens.widest); }, trip: () => trip, rush: () => { const r = trip?.rush; return r ? { much: run.full(r), aside: wrap(r.way - me.look), speed: r.speed, ready: r.ready, way: r.ride } : null; }, /** How much the air blurs past the edge of the picture, from 0 to 1. */ gusts: () => (flying ? 0.32 * flyers[world.get().fly].feels * THREE.MathUtils.smoothstep(Math.hypot(m.vx, m.vy), 55, 110) : 0), streets: run.known, eye: () => eye, train: () => { const on = left ? null : riding(), { team } = on ? own(on) : {}; return team ? pairs({ x: me.x, y: me.y, face: m.face }, m.bend, team, line).map((b) => ({ ...b, z: (eye ?? 0) + me.lift, v: Math.hypot(m.vx, m.vy) })) : []; }, stand: (z: number | null) => { eye = z; planted = z === null ? [me.x, me.y] : null; }, speed: () => Math.hypot(m.vx, m.vy), drift: (): [number, number] => [vx, vy] };
 };

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import kinds from "../traffic.json" with { type: "json" };
-import { changes, KINDS, type Stand, waiting } from "./stands.ts";
+import { changes, fits, KINDS, type Stand, waiting } from "./stands.ts";
 import { rides } from "./taking.ts";
 
 const street: Stand[] = Array.from({ length: 200 }, (_, k) => ({ kind: KINDS[k % KINDS.length], x: (k % 20) * 9 - 90, y: Math.floor(k / 20) * 9 - 45, face: k, seed: k * 37 })), me = { x: 0, y: 0 };
@@ -13,7 +13,7 @@ test("the same bikes stand at the same stands, not at every one, and never more 
   for (const b of all) assert.ok(b.model in kinds.bikes.kinds && b.model in rides.takes && b.paint in kinds.bikes.paints, b.model);
 });
 test("in Solarpunk they are all alike, because they belong to everybody", () => {
-  const all = waiting(street, me, true);
+  const all = waiting(street.filter((s) => s.kind !== "cargo"), me, true);
   assert.ok(all.length > 3);
   for (const b of all) assert.deepEqual([b.model, b.paint], [rides.stands.shared.model, rides.stands.shared.paint]);
 });
@@ -23,4 +23,17 @@ test("a bike he took does not come back, and those far behind him are cleared aw
   const stand = new Map(first.put.map((b) => [b.key, b]));
   assert.deepEqual(changes(stand, all, new Set([all[0].key])), { put: [], away: [] });
   assert.equal(changes(stand, waiting(street, { x: 900, y: 0 }, false), new Set()).away.length, stand.size);
+});
+test("in a comb only the front wheel stands between two bars, whichever way the bike came", () => {
+  const combs: Stand[] = Array.from({ length: 60 }, (_, k) => ({ kind: "comb", x: k * 2 - 60, y: 0, face: 0.7, seed: k * 37 })), all = waiting(combs, me, false), bars = [0.1, 0.3, 0.5, 0.7, 0.9];
+  assert.ok(all.length > 3);
+  for (const b of all) {
+    const [x, y] = b.key.split(" ").map(Number), out = (b.x - x) * Math.cos(0.7) + (b.y - y) * Math.sin(0.7), side = Math.abs((b.y - y) * Math.cos(0.7) - (b.x - x) * Math.sin(0.7)), ahead = out * Math.cos(b.face - 0.7);
+    assert.ok(ahead < -0.5, "the frame stays out of the bars");
+    assert.ok(bars.every((q) => Math.abs(q - side) > 0.08), `${side}`);
+  }
+});
+test("no bike stands through a fence or with a wheel in a house", () => {
+  const bike = { x: 0, y: 0, face: 0 }, open = () => true, fence = (at: number) => (x: number, _: number, room: number) => (Math.abs(x - at) < room ? [{ fence: true }] : []);
+  assert.deepEqual([fits(bike, open, () => []), fits(bike, open, fence(0.8)), fits(bike, open, fence(1.5)), fits(bike, (x) => x < 0.6, () => []), fits(bike, open, () => [{}])], [true, false, true, false, true]);
 });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cut, follows, lookup, type Sheet, upright } from "./dig.ts";
+import { cut, follows, lookup, type Sheet, upright, parted } from "./dig.ts";
 
 const ramp: Sheet = { v: [0, 0, 66, 10, 0, 67, 10, 4, 67, 0, 4, 66], t: [0, 1, 2, 0, 2, 3] };
 test("the floor has the height of its mesh everywhere, and none beside it", () => {
@@ -23,4 +23,10 @@ test("pieces of the ground beside an opening are lit like the ground around them
   for (let k = 0; k < n * n; k += 1) at.set([0.6, 0.8, 0], k * 3);
   upright(normal, n, [1, 1, 3.5, 0.2]);
   for (const k of [9, 10]) assert.deepEqual([...at.slice(k * 3, k * 3 + 3)].map((v) => Math.round(v * 100) / 100), [0.6, 0.8, 0]);
+});
+test("a stair that comes down to a ramp finds a gap in its wall as wide as itself, and one that passes above it does not", () => {
+  const wall = [0, 0, 0, 1, 64.2, 66, 4, 0, 0, 1, 64.2, 66, 8, 0, 0, 1, 64.2, 66], stair = (z: number) => (x: number, _: number) => (x > 3 && x < 5 ? z : null), ends = (runs: [number, number[]][]) => runs.map(([, n]) => [n[0], n[n.length - 6]].map((v) => Math.round(v * 10) / 10));
+  assert.deepEqual(ends(parted([[1, wall]], stair(64.5))), [[0, 3], [5, 8]]);
+  assert.deepEqual(parted([[1, wall]], stair(68)), [[1, wall]]);
+  assert.deepEqual(parted([[2, wall]], stair(64.5)), [[2, wall]]);
 });

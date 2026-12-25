@@ -21,7 +21,7 @@ import { weapon } from "./weapon";
 export interface Town { ground: (x: number, y: number) => number; street: () => Traffic | null }
 const EASE = 20, CONE = 0.11, RUNS = 5.8, LOWERS = 11, CALM = 0.5, UP = 1.7, ASIDE = 1.1, HARD = 50, PUNCH = 0.03, ROLL = 0.012, LATE = 0.14, EYES = 0.6, STOP = 0.05, RAD = Math.PI / 180, NEAR = 4, AIR = 70, WISPS = 0.5, WISP = 0.07, WHITE = 0.35;
 const bearing = (x: number, y: number) => ({ left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look), far: Math.hypot(x - me.x, y - me.y) });
-export const shooter = async <T extends Body>(view: View, make: Piece & { id: GunId }, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part, blow: Blow) => void, others: () => readonly T[] = () => [], past: (from: Triple, way: Triple, reach: number) => void = () => {}, town: Town = { ground: () => 0, street: () => null }) => {
+export const shooter = async <T extends Body>(view: View, make: Piece & { id: GunId }, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part, blow: Blow) => void, others: () => readonly T[] = () => [], past: (from: Triple, way: Triple, reach: number) => void = () => {}, town: Town = { ground: () => 0, street: () => null }, bleeds: (body: T) => boolean = () => false) => {
   const own = await weapon(view.scene, make.id), fly = sparks(view.scene, town.ground), light = glare(view.scene), scars = marks(view.scene), way = new THREE.Vector3(), spot = new THREE.Vector3(), out = new THREE.Vector3(), ray = new THREE.Raycaster(), place = new THREE.Matrix4(), { camera } = view;
   ray.layers.enableAll();
   sounds.fetch(make.sound);
@@ -71,7 +71,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
     const box = boxed(from, to, boxes, Math.min(make.reaches, solid)), car = box && onCar(from, to, box.box.car, make.reaches), reach = Math.min(make.reaches, solid + 0.3, car?.far ?? Infinity), met = struck(from, to, bodies, reach), at = (far: number): Triple => [from[0] + to[0] * far, from[1] + to[1] * far, from[2] + to[2] * far];
     past(from, to, met?.far ?? reach);
     if (met) {
-      const { tone, chips, dust } = strikes.cloth, ends = at(met.far), had = blows.get(met.body), push = (had?.blow.push ?? 0) + make.blow;
+      const { tone, chips, dust } = bleeds(met.body) ? strikes.flesh : strikes.cloth, ends = at(met.far), had = blows.get(met.body), push = (had?.blow.push ?? 0) + make.blow;
       fly.over(ends[0], ends[1]);
       fly.dust(ends, [-to[0], -to[1], 0.25 - to[2]], tone, had ? 1 : dust);
       if (!had) fly.chips(ends, [-to[0], -to[1], 0.4 - to[2]], tone, chips);

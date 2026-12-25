@@ -13,4 +13,11 @@ export const next = <T>(all: readonly T[], now: T): T => all[(all.indexOf(now) +
 /** Memorials, places of worship and Indigenous works, and the ground round them: no neon and no advert there. */
 export const zonesOf = (marks: readonly Named[], names: string): Zone[] => marks.filter((m) => new RegExp(names, "i").test(m.name)).map(({ mx: x, my: y, r }) => ({ x, y, r }));
 export const mayGlow = (zones: readonly Zone[], metres: number, x: number, y: number): boolean => zones.every((z) => Math.hypot(z.x - x, z.y - y) - z.r > metres);
+/** Wipes the quiet places, with their ground, out of the picture of the lights: four bytes for each texel, which starts at x0, y0. A texel that is all nought is quiet, so the ground draws no lit kerb there. */
+export const hush = (picture: Uint8Array, wide: number, texel: number, x0: number, y0: number, zones: readonly Zone[], metres: number): void => {
+  for (const { x, y, r } of zones) {
+    const far = r + metres + texel, from = (v: number, o: number) => Math.max(0, Math.floor((v - far - o) / texel)), to = (v: number, o: number) => Math.min(wide - 1, Math.ceil((v + far - o) / texel));
+    for (let j = from(y, y0); j <= to(y, y0); j += 1) for (let i = from(x, x0); i <= to(x, x0); i += 1) if (Math.hypot(x0 + (i + 0.5) * texel - x, y0 + (j + 0.5) * texel - y) < far) picture.fill(0, (j * wide + i) * 4, (j * wide + i) * 4 + 4);
+  }
+};
 export const chance = (a: number, b: number): number => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };

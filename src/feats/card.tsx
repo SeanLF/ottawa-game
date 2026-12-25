@@ -19,8 +19,13 @@ const Words = ({ feat: { title, line, reward }, large = false }: { feat: Feat; l
     <p className="mt-1.5 text-xs text-muted-foreground">Reward: {reward}</p>
   </>
 );
+/** What the Registrar cannot keep to themself: one line, no bell. */
+const Remark = ({ says }: { says: string }) => {
+  useEffect(() => { const t = setTimeout(honours.hushed, 1400 + says.length * 55); return () => clearTimeout(t); }, [says]);
+  return <Card role="status" className="pointer-events-none! absolute bottom-24 left-3.5 z-10 w-max max-w-[min(340px,calc(100vw-28px))] gap-0 rounded-[10px] px-3 py-2 text-[13px] leading-4.5 text-pretty shadow-lift ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:-translate-x-6 starting:opacity-0 motion-reduce:transition-opacity max-sm:bottom-40">{says}</Card>;
+};
 export const Announced = () => {
-  const { now } = useHonours(), game = useView("game"), ready = useView("ready"), busy = [useView("finding"), useView("telling"), useView("sheet") !== "none", useView("map") === "large", useView("step") !== "", !ready].some(Boolean);
+  const { now, remark } = useHonours(), game = useView("game"), ready = useView("ready"), busy = [useView("finding"), useView("telling"), useView("sheet") !== "none", useView("map") === "large", useView("step") !== "", !ready].some(Boolean);
   const small = !!game && (!!game.hearts || (game.leaves?.now ?? 0) > 0 || game.line !== ""), shown = now && !busy ? now : null, rung = useRef(""), [leaves, setLeaves] = useState(false);
   useEffect(() => {
     if (!shown) return;
@@ -28,10 +33,10 @@ export const Announced = () => {
     const away = setTimeout(() => setLeaves(true), SHOWS), next = setTimeout(() => { setLeaves(false); honours.next(); }, SHOWS + LEAVES);
     return () => { clearTimeout(away); clearTimeout(next); setLeaves(false); };
   }, [shown]);
-  if (!shown) return null;
+  if (!shown) return remark && !busy ? <Remark key={remark} says={remark} /> : null;
   return (
-    <Card key={shown.id} role="status" aria-label="Achievement" className={cn("pointer-events-none! absolute bottom-3.5 left-3.5 z-10 gap-0 rounded-2xl shadow-lift ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:-translate-x-6 starting:opacity-0 motion-reduce:transition-opacity max-sm:bottom-28", (game?.hearts || game?.counts.length) && "bottom-24", small ? "w-max max-w-[calc(100%-28px)] px-3.5 py-2" : "w-80 max-w-[calc(100%-28px)] px-4 py-3", leaves && "-translate-x-6 opacity-0")}>
-      {small ? <p className="text-[15px] font-semibold">{shown.title}</p> : <><p className="mb-0.5 text-xs text-muted-foreground">The Registrar announces</p><Words feat={shown} /></>}
+    <Card key={shown.id} role="status" aria-label="Achievement" className={cn("pointer-events-none! absolute bottom-3.5 left-3.5 z-10 gap-0 rounded-2xl shadow-lift ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:-translate-x-6 starting:opacity-0 motion-reduce:transition-opacity max-sm:bottom-28", (game?.hearts || game?.counts.length) && "bottom-24", small ? "w-80 max-w-[calc(100vw-28px)] px-3.5 py-2.5" : "w-80 max-w-[calc(100%-28px)] px-4 py-3", leaves && "-translate-x-6 opacity-0")}>
+      {small ? <><p className="text-[15px] font-semibold">{shown.title}</p><p className="mt-1 text-[13px] leading-4.5 text-pretty">{shown.line}</p></> : <><p className="mb-0.5 text-xs text-muted-foreground">The Registrar announces</p><Words feat={shown} /></>}
     </Card>
   );
 };

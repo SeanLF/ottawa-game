@@ -6,12 +6,13 @@ import { ASHLAR, BOARD, MOSSY, OAK, SLAB } from "../water/kinds";
 import { built } from "../water/stone";
 import { BOTH, DREAM, face, type Heap, heap, type Spot, TODAY } from "../water/sweep";
 import { beds } from "./beds";
-import { type Cut, type Flight, flight, type Stair, standing, treadAt } from "./flight";
+import { rampAt } from "../under";
+import { type Cut, type Flight, flight, footed, type Stair, flatAt, standing } from "./flight";
 import rules from "./stairs.json";
 
 const all = new Map<number, Flight[]>(), CELL = 64, PLOT = 128;
 export const settle = (stairs: Stair[]): Flight[] => stairs.map((stair) => {
-  const f = flight(stair);
+  const f = flight(footed(stair, rampAt));
   for (let a = Math.floor(f.box[0] / CELL); a <= Math.floor(f.box[2] / CELL); a += 1) for (let b = Math.floor(f.box[1] / CELL); b <= Math.floor(f.box[3] / CELL); b += 1) all.set(cellOf(a, b), [...(all.get(cellOf(a, b)) ?? []), f]);
   return f;
 });
@@ -25,12 +26,16 @@ const build = (h: Heap, f: Flight) => {
   const { stair, cuts, risers, rise } = f, half = stair.wide / 2, { wide, over, least, deep, hold } = rules.cheek, curb = stair.n >= least ? over : 0, board = stair.sort === 1, wall = board ? OAK : ASHLAR, cap = board ? BOARD : SLAB, risen = new Set(risers.map((s) => Math.round(s * 1000) / 1000));
   const looks: [tread: number, riser: number, show: number][] = board ? [[BOARD, BOARD, BOTH]] : [[stair.sort === 2 ? ASHLAR : SLAB, SLAB, TODAY], [BOARD, MOSSY, DREAM]];
   cuts.forEach((a, k) => {
-    const b = cuts[k + 1], z = treadAt(f, a.s + 1e-3 - (b ? 0 : 2e-3)), low = Math.min(a.low, a.line) - deep;
+    const b = cuts[k + 1], z = flatAt(f, a.s + 1e-3), low = Math.min(a.low, a.line) - deep;
     for (const [tread, riser, show] of looks) {
       if (risen.has(a.s)) face(h, [beside(a, half, z - rise), beside(a, -half, z - rise), beside(a, -half, z), beside(a, half, z)], [[0, z - rise], [stair.wide, z - rise], [stair.wide, z], [0, z]], riser, low, show);
       if (b && b.s - a.s > 0.005) face(h, [beside(a, half, z), beside(a, -half, z), beside(b, -half, z), beside(b, half, z)], [[a.s, 0], [a.s, stair.wide], [b.s, stair.wide], [b.s, 0]], tread, low, show);
     }
   });
+  for (const [c, z, way] of [[cuts[0], flatAt(f, cuts[0].s + 1e-3), 1], [cuts[cuts.length - 1], f.foot + stair.n * rise, -1]] as const) {
+    const down = Math.min(c.low, c.line, ...c.bank) - deep;
+    for (const [, riser, show] of looks) face(h, [beside(c, half * way, down), beside(c, -half * way, down), beside(c, -half * way, z), beside(c, half * way, z)], [[0, down], [stair.wide, down], [stair.wide, z], [0, z]], riser, down, show);
+  }
   const rail = cuts.filter((c, k) => !k || k === cuts.length - 1 || !risen.has(c.s) || k % 6 === 0), floor = (c: Cut) => Math.min(c.low, c.line) - deep;
   for (const side of [1, -1]) {
     const inner = side * half, outer = side * (half + wide), top = (c: Cut) => Math.max(c.line + rise + curb, c.bank[side > 0 ? 0 : 1] + hold);
