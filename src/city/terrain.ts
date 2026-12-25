@@ -43,7 +43,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     const lid = past() ? null : overAt(x, y);
     if (lid !== null && below(lid, height(x, y), up)) return 0;
     const z = roofHeight(x, y), ground = z === null ? null : height(x, y);
-    if (z !== null && ground !== null) { const high = Math.max(0, z - ground); return lid !== null || solid(x, y) || high < me.lift + 1 ? high : 0; }
+    if (z !== null && ground !== null) { const high = Math.max(0, z - ground); if (older && high > older.tops[k] + 3) return older.tops[k]; return lid !== null || solid(x, y) || high < me.lift + 1 ? high : 0; }
     const h = now ? (older ?? now).tops[cell(now, x, y)] : waits(x, y) ? 0 : put.house(x, y);
     return me.dream && h > 13.2 ? 13.2 + (h - 13.2) * 0.2 + 1 : h;
   };
