@@ -4,6 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gather } from "./batch";
 import { chrome } from "./chrome";
 import { type Block, raise, raze, SHARED, tend } from "./city/block";
+import { rests } from "./city/arrival";
 import { growth } from "./city/growth";
 import { sourced } from "./city/sourced";
 import { cellsWithin, closed, NEAR, type Part, step as unveil, withNeighbours } from "./curtain";
@@ -114,7 +115,7 @@ laid.then(async () => {
   const all = new THREE.Group();
   await outskirts.catch(() => null);
   for (const d of decks) deck(all, d);
-  for (const g of [...all.children]) { gather(scene, g, SHARED); if (g.children.length) scene.add(g); }
+  for (const g of [...all.children]) { doors.stands(gather(scene, g, SHARED)); if (g.children.length) scene.add(g); }
 });
 let roads: Named[] = [];
 json<Named[]>("/names").then((l) => { roads = l; });
@@ -214,7 +215,8 @@ addEventListener("pagehide", () => {
 addEventListener("pageshow", ({ persisted }) => { if (persisted) location.reload(); });
 renderer.domElement.addEventListener("webglcontextrestored", () => location.reload());
 
-let street = "", ahead = 0, lifted = Infinity, nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
+const calmly = rests();
+let rest = true, street = "", ahead = 0, lifted = Infinity, nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
 const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: walker.leave, enter: walker.enter, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: () => mall.now, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads, shown: () => curtain.phase === "open", share: () => curtain.share, settled: () => shown().length >= 25 });
 known.catch(() => ui.broken());
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine)), start = performance.now();
@@ -232,11 +234,11 @@ const needed = (): Part[] => {
   ];
 };
 const survey = (): void => {
-  city.grow();
+  city.grow(rest);
   put.books.settle(city.again);
   sights.now?.[0].show(put.books.hidden);
   put.step((x, y) => deckAt(x, y) ?? land.height(x, y));
-  props.show(me.x, me.y);
+  props.show(me.x, me.y, me.lift);
   if (!placed && !land.coming(me.x, me.y)) {
     placed = true;
     if (!inDoors() && me.lift < 3 && (fresh ? !roomy(land.solid, me.x, me.y) : land.solid(me.x, me.y))) [me.x, me.y] = land.clearSpot(me.x, me.y);
@@ -244,13 +246,13 @@ const survey = (): void => {
   ui.tick();
   tell.look();
   sights.now?.[2].show(me.x, me.y);
-  for (let k = 0; k < (curtain.phase === "open" ? 1 : 9); k += 1) homes.show(blocks, me.x, me.y);
+  for (let k = 0; k < (curtain.phase === "open" ? 1 : 9); k += 1) homes.show(blocks, me.x, me.y, me.lift);
   stuff.now?.step();
   city.forget();
   const budget = { left: curtain.phase === "open" ? 1 : 4 };
   nearby = 0;
   for (const t of blocks.values()) {
-    tend(t, Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y), me, { solid: land.solid, covers: sights.now?.[2].covers ?? (() => false), fronts: homes, budget });
+    tend(t, Math.hypot(t.i * CELL + HALF - me.x, t.j * CELL + HALF - me.y, me.lift), me, { solid: land.solid, covers: sights.now?.[2].covers ?? (() => false), fronts: homes, budget });
     nearby += t.group.children.length;
   }
 };
@@ -311,7 +313,8 @@ beat.start(renderer, (now) => {
   before = now;
   uni.uT.value = (now - start) / 1000 + ahead;
   if (curtain.phase === "work") { prepare(raw, dt, now); return; }
-  drain(24, doors.room());
+  rest = calmly(now, me.look);
+  drain(24, doors.room(), doors.time(rest));
   log.part("load");
   heaven.tick(uni.uT.value);
   day.shift(dt, now);
@@ -331,13 +334,16 @@ beat.start(renderer, (now) => {
   log.part("pointer");
   if (now > awake) { awake = now + 60; survey(); }
   if (doors.open() && out) forest(camera, shown().map((t) => t.grove), cast);
+  const eye = walker.indoors() ? null : camera;
+  doors.look(eye, cast);
+  props.look(eye, cast);
   if (out) beyond.now?.step(curtain.phase === "open" ? dt : AT_ONCE, shown(), walker.trip(), doors.ready, doors.open());
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
   if (out) { drawn.now?.step(calm); painted.now?.step(calm); groomed.now?.step(calm); canal.now?.(calm, uni.uT.value); rink.now?.(calm, uni.uT.value); } play.step(calm, out); if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); flights.now?.step(calm); }
   log.part("people");
   const rush = walker.rush(), longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;
-  const clear = doors.step(raw, city.busy.keys(), grown, homes.state);
+  const clear = doors.step(raw, city.busy.keys(), grown, homes.state, rest);
   log.part("gate");
   if (clear) log.draw(() => { doors.watch(() => { const town = (eye: THREE.PerspectiveCamera) => { seen.render(scene, eye, now, longer); }; if (mall.now) mall.now.draw(town); else town(camera); }); });
   streaks(rush?.much ?? 0, 0.5 + Math.max(-0.35, Math.min(0.35, -Math.tan(rush?.aside ?? 0) * 0.5 / (camera.aspect * Math.tan(camera.fov * Math.PI / 360)))));

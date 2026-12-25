@@ -3,6 +3,7 @@ import { appear, type Held } from "../batch";
 import { CELL, me, name, sentAt, upload } from "../core";
 import type { Phase } from "../curtain";
 import { CROWD, eager, edge, haste, MOST, NEAR, order, paced, ring, slow, stuck } from "./arrival";
+import { type Circle, sightOf } from "./sight";
 import type { State } from "../houses/state";
 import { builder, depthOf, type Job, jobs, type Program, type Shown } from "./shaders";
 
@@ -21,7 +22,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   const facts = (what: object) => renderer.properties.get(what) as Known;
   let opened: number | null = null, pace = eager, tide = 0, tiny: THREE.LightShadow["map"] = null, sun: THREE.DirectionalLight | null = null;
   const whole = new Set<THREE.Object3D>(), shaders = builder(renderer, scene, camera);
-  let links = LINKS, moved = 0, kinds = 1, hasty = false, planted = false, homes: (i: number, j: number) => State = () => "none";
+  let links = LINKS, moved = 0, resumed = 0, kinds = 1, hasty = false, planted = false, homes: (i: number, j: number) => State = () => "none";
   const admit = (root: THREE.Object3D) => {
     const list: Shown[] = [];
     root.traverse((o) => {
@@ -69,7 +70,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   const circle = (i: number, j: number) => ring(i, j, Math.floor(me.x / CELL), Math.floor(me.y / CELL));
   const ringOf = (key?: string) => { const [i, j] = key?.split(",").map(Number) ?? [Infinity, Infinity]; return circle(i, j); };
   const partners = (root: THREE.Object3D) => root.parent && whole.has(root.parent) ? waiting.filter((a) => a.root.parent === root.parent) : [];
-  const quiet = (a: Arrival) => Math.max(...[a, ...partners(a.root)].map(({ stage, since }) => (stage === "sending" ? Math.max(since, sentAt()) : stage === "ready" ? since : Math.max(since, shaders.last(), moved))));
+  const quiet = (a: Arrival) => Math.max(resumed, ...[a, ...partners(a.root)].map(({ stage, since }) => (stage === "sending" ? Math.max(since, sentAt()) : stage === "ready" ? since : Math.max(since, shaders.last(), moved))));
   const homeOf = ({ root }: Pick<Arrival, "root">): string | undefined => root.parent?.userData.block, housesOf = ({ i, j }: Block) => waiting.filter((a) => homeOf(a) === name(i, j));
   const early = (a: Arrival) => { const home = homeOf(a); return home !== undefined && waiting.some(({ block }) => block && name(block.i, block.j) === home); };
   const complete = ({ stage, block, root }: Arrival) => stage === "ready" && partners(root).every((a) => a.stage === "ready" || a.list.some(empty)) && (!block || (planted && homes(block.i, block.j) !== "making" && housesOf(block).every((a) => a.stage === "ready" && a.warm) && block.roof !== undefined && block.haveAir.value === 1 && block.held.every((h) => h.bed.layers.isEnabled(0))));
@@ -102,9 +103,10 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     shadowMap.needsUpdate = due;
     for (const back of undo.reverse()) back();
   };
+  const seen = sightOf<Block>(), fixed = sightOf(), always: { held: Held[] }[] = [];
   const show = (a: Arrival): void => {
     for (const o of a.list) o.layers.set(0);
-    if (a.block) { hide(a.block); for (const h of a.block.held) appear(h, true); up.set(name(a.block.i, a.block.j), a.block); }
+    if (a.block) { hide(a.block); seen.forget(a.block); for (const h of a.block.held) appear(h, true); up.set(name(a.block.i, a.block.j), a.block); }
     tide += 1;
     moved = performance.now();
     waiting.splice(waiting.indexOf(a), 1);
@@ -149,8 +151,8 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     console.warn(`compiled in a ${where}`, ms, "ms", late.slice(-fresh.size).map((l) => `${l.what} (${l.on})`).join("; "));
   };
   const room = () => (phase() !== "open" ? ALL : hasty ? MOST : pace.rest ? 0 : pace.room) * 1e6;
-  const fallen = (b: Block, key: string): void => { if (b.gone) up.delete(key); };
-  const step = (frame: number, coming: Iterable<string> = [], grown = true, housed = homes): boolean => {
+  const fallen = (b: Block, key: string): void => { if (b.gone) { up.delete(key); seen.forget(b); } };
+  const step = (frame: number, coming: Iterable<string> = [], grown = true, housed = homes, rests = true): boolean => {
     homes = housed;
     const from = performance.now(), spent = () => performance.now() - from;
     const shut = phase() === "work", rushed = phase() !== "open", heavy = !rushed && !hurry && slow(pace, frame);
@@ -170,19 +172,27 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     const missing = [...waiting.flatMap(({ block }) => (block ? [circle(block.i, block.j)] : [])), ...[...coming].filter((k) => !up.has(k)).map(ringOf)], most = edge(missing);
     hasty = !rushed && most <= NEAR;
     kinds = haste(kinds, heavy);
+    const hold = !rushed && !hasty && !rests;
+    if (hold) resumed = from;
     links = rushed ? Infinity : LINKS;
     shaders.poll();
     if (rushed) { while (spent() < FULL && heat(CROWD)); present(room(), Infinity); }
-    else if (hasty || !heavy) { const heated = heat(hasty ? kinds : 1); if (!heated || (hasty && !heavy)) present(room(), most); }
+    else if (!hold && (hasty || !heavy)) { const heated = heat(hasty ? kinds : 1); if (!heated || (hasty && !heavy)) present(room(), most); }
     const time = rushed ? FULL : hasty ? BRISK : SLICE;
-    for (const a of waiting) { if (spent() > time) break; if (a.stage !== "ready") advance(a, spent, time); }
+    if (!hold) for (const a of waiting) { if (spent() > time) break; if (a.stage !== "ready") advance(a, spent, time); }
     return opened !== null;
   };
   return {
     step, watch, late,
     open: () => opened !== null,
     room,
+    /** Milliseconds for sending pictures in one frame. An aerial picture takes 3 to 9 in Safari, so once the city is open one or two are enough, and none while the view turns. */
+    time: (rests: boolean) => (phase() !== "open" ? Infinity : hasty ? BRISK : rests ? 2 : 0),
     tide: () => tide,
+    /** Hides the blocks behind the player; without an eye all stand. */
+    look: (eye: THREE.PerspectiveCamera | null, cast: Circle): void => { seen.step(up.values(), eye, cast, tide); fixed.step(always, eye, cast, always.length); },
+    /** Pieces that belong to no block, such as bridges, hide behind the player too. */
+    stands: (held: Held[]): void => { for (const h of held) always.push({ held: [h] }); },
     together: <T extends THREE.Object3D>(group: T): T => { whole.add(group); return group; },
     ready: (i: number, j: number): number => { const b = up.get(name(i, j)); return b && !b.gone ? 1 : 0; },
     waits: () => waiting.length,
