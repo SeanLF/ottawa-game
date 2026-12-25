@@ -182,5 +182,5 @@ def sown(i,j,x0,y0,H,tight,wet,edge,df,soft,trees,near,photo,paths,ground,pad,ra
     return base64.b64encode(np.array([tuple(r) for r in raw[keep]],ROW).tobytes()).decode(),(bed>0)&~tight&~wet&(df>1.5)&(edge<-.6),(soil>0)&~wet&(df>1.5)
 def trodden(at,kind,wide,turn,dream,walk,path):
     way=np.c_[np.cos(turn),np.sin(turn)]*np.where(np.isin(kind,(CEDAR,BOX)),wide*.4,0)[:,None]; on=lambda shape: np.any([shapely.contains_xy(shape,*(at+way*e).T) for e in(-1,0,1)],0)
-    return (kind<CLIMBER)&np.where(dream,on(path),on(walk))
+    return ~np.isin(kind,(CLIMBER,PLANTER))&np.where(dream,on(path),on(walk))
 def read(s): return np.frombuffer(base64.b64decode(s),ROW)

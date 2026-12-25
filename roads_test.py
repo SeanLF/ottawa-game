@@ -15,6 +15,8 @@ class Footed(unittest.TestCase):
     def test_a_street_tree_stays_where_people_can_pass_or_at_the_kerb(self):
         tree=lambda x,y: [x,y,70.,8.,2.,0]; kept,pits=roads.footed([tree(10,1.),tree(20,1.5),tree(30,21.),tree(40,10.)],0,0); self.assertEqual([t[0] for t in kept],[10,20,30,40]); self.assertEqual(len(pits),3)
         kept,pits=roads.footed([tree(10,.75)],0,0); self.assertEqual(kept,[]); self.assertEqual(pits,[])
+    def test_a_tree_that_only_grows_in_solarpunk_leaves_no_hole_in_todays_sidewalk(self):
+        kept,pits=roads.footed([[10,.75,70.,8.,2.,1],[30,23.8,70.,8.,2.,1]],0,0); self.assertEqual([t[0] for t in kept],[10]); self.assertEqual(pits,[])
     def test_plants_go_from_the_sidewalk_and_solarpunk_plants_only_from_paths_away_from_streets(self):
         import bushes,shapely
         walk,path=roads.paving(0,0); at=np.array([[10,1.],[10,1.],[10,2.1],[30,23.9],[10,1.]]); kind=np.array([bushes.SHRUB,bushes.SHRUB,bushes.SHRUB,bushes.BLOOM,bushes.CLIMBER]); dream=np.array([False,True,False,False,False])

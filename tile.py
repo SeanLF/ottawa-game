@@ -11,7 +11,7 @@ def raster(polys,x0,y0,n,s,lines=()):
     for l in lines: cv2.polylines(m,[q(l)],False,1,1,shift=4)
     return m>0
 def build(i,j):
-    f=HERE/f"cache/t31_{i}_{j}.json"
+    f=HERE/f"cache/t32_{i}_{j}.json"
     if f.exists(): return f.read_bytes()
     t0=time.time(); a,b=i//4,j//4; g,s,lev=soil.chunk(a,b); ox,oy=(i-a*4)*CELL+PAD,(j-b*4)*CELL+PAD; M=PAD-2; g2=g[oy-M:oy+CELL+M,ox-M:ox+CELL+M]; H=median_filter(s[oy-M:oy+CELL+M,ox-M:ox+CELL+M]-g2,3); n=CELL+2*M; x0,y0=i*CELL-M,j*CELL-M
     at=lambda x,y: float(g3[int(np.clip(y-y0,0,n-1)),int(np.clip(x-x0,0,n-1))])
@@ -118,7 +118,7 @@ def build(i,j):
     MARKS=[(m["mx"],m["my"],m["r"]+5) for m in json.loads((HERE/"page/models/index.json").read_text())]; trees=[t for t in trees if t[5]==0 or not any((t[0]-x)**2+(t[1]-y)**2<r*r for x,y,r in MARKS)]; bush=[b for b in bush if not any((b[0]-x)**2+(b[1]-y)**2<r*r for x,y,r in MARKS)]
     trees=[t for t in water.standing(trees,i,j) if not rail[int(np.clip(t[1]-y0,0,n-1)),int(np.clip(t[0]-x0,0,n-1))]]
     if trees: BT=bridges.cover()[2]; far=BT.query(shapely.points(np.array([t[:2] for t in trees])),predicate="dwithin",distance=1.5)[0]; bad=set(far.tolist()); trees=[t for k,t in enumerate(trees) if k not in bad]
-    walks=clear.paved(i,j,way,x0,y0); trees=roads.free(clear.trees(trees,walks,i,j,tight|wet,edge>-.9,x0,y0,g3),i,j); trees,pits=roads.footed(trees,i,j); ok,png3=cv2.imencode(".png",roads.coded(roads.sheet(i,j,2,holes=shapely.unary_union(pits) if pits else None),64)); bush=clear.scatter(bush,walks,i*CELL,j*CELL)
+    walks=clear.paved(i,j,way,x0,y0); trees=roads.free(clear.trees(trees,walks,i,j,tight|wet,edge>-.9,x0,y0,g3),i,j); trees,pits=roads.footed(trees,i,j,roads.grain(i,j)); ok,png3=cv2.imencode(".png",roads.coded(roads.sheet(i,j,2,holes=shapely.unary_union(pits) if pits else None),64)); bush=clear.scatter(bush,shapely.union(walks,roads.paving(i,j,0)[1]),i*CELL,j*CELL)
     if trees:
         for t,z in zip(trees,soil.drawn([t[:2] for t in trees])): t[2]=float(z)
     sort=np.zeros(len(trees))
