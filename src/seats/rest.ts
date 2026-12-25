@@ -3,14 +3,14 @@ import type { Aboard, Seat, Spot } from "./places.ts";
 /** The heights that his poses are made for, and the four ways he sits at each: hands in his lap looking ahead, left or right, and on the phone. The first row stands. */
 export const HEIGHTS = [0.32, 0.38, 0.45, 0.52, 0.6], WAYS = [0, 1, 0, 2, 3, 2];
 export const ROWS = 1 + HEIGHTS.length * 4;
-const REACH = 1.6, LOW = 0.1, HIGH = 0.85, TAKEN = 0.42, BEHIND = 0.35, FRONT = [0.62, 0.78, 0.95], ROUND = [0, 0.6, -0.6, 1.2, -1.2, 1.6, -1.6], EVERY = 17, OVER = 1.6, CURB = 0.8, OFF = [1.8, 2.3, 2.9], ALONG = [0, -0.9, 0.9, -1.8, 1.8], LEAPS = 0.45;
-/** The seat he means: near, free, at the height of a seat above his feet, and rather before him than behind. */
+const REACH = 1.6, LOW = 0.1, HIGH = 0.85, TAKEN = 0.42, BEHIND = 0.35, FRONT = [0.62, 0.78, 0.95], ROUND = [0, 0.6, -0.6, 1.2, -1.2, 1.6, -1.6], EVERY = 17, OVER = 1.6, CURB = 1.2, FIRST = 30, OFF = [1.8, 2.3, 2.9], ALONG = [0, -0.9, 0.9, -1.8, 1.8], LEAPS = 0.45;
+/** The seat he means: near, free, at the height of a seat above his feet, and rather before him than behind. A bus or a tram that stands there now goes before every bench, and he may be some steps away from its door: it knows itself how far. */
 export const meant = ({ x, y, z, look }: { x: number; y: number; z: number; look: number }, seats: Iterable<Seat>, sat: readonly Spot[]): Seat | null => {
   let best: Seat | null = null, least = REACH;
   for (const s of seats) {
     const { x: ax, y: ay } = s.on?.step ?? s, dx = ax - x, dy = ay - y, far = Math.hypot(dx, dy), up = s.z - z;
-    if (far > REACH || (s.on ? Math.abs(s.on.road - z) > CURB : up < LOW || up > HIGH) || sat.some((p) => Math.hypot(p.x - s.x, p.y - s.y) < TAKEN)) continue;
-    const ahead = far < 0.05 ? 1 : (dx * Math.cos(look) + dy * Math.sin(look)) / far, cost = far + (1 - ahead) * BEHIND;
+    if ((!s.on && far > REACH) || (s.on ? Math.abs(s.on.road - z) > CURB : up < LOW || up > HIGH) || sat.some((p) => Math.hypot(p.x - s.x, p.y - s.y) < TAKEN)) continue;
+    const ahead = far < 0.05 ? 1 : (dx * Math.cos(look) + dy * Math.sin(look)) / far, cost = far + (1 - ahead) * BEHIND - (s.on ? FIRST : 0);
     if (cost < least + (1 - ahead) * 0.001) { best = s; least = cost; }
   }
   return best;

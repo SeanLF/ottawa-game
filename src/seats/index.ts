@@ -7,7 +7,7 @@ import { world } from "../world";
 import { type Aboard, banks, offered, type Seat } from "./places.ts";
 import { AGAIN as WAITS, meant, twice } from "./rest.ts";
 
-const TELLS = 5, LOOKS = 0.25, SLOW = 0.25, SHOW = 1600, AGAIN = 1, SAYS = "Sit down", OUT = "Get off", JUMPS = "Get off while it drives", STAYS = 30000, ROOMS = new Set(["thumb"]);
+const LATELY = 0.7, RUNS = 7, TELLS = 5, LOOKS = 0.25, SLOW = 0.25, SHOW = 1600, AGAIN = 1, SAYS = "Sit down", OUT = "Get off", JUMPS = "Get off while it drives", STAYS = 30000, ROOMS = new Set(["thumb"]);
 /** Offers him the seat that he stands at, and lets him up again. */
 export const resting = (walker: Player): { step: (dt: number) => void } => {
   let since = 0, said = 0, rested = 0, says: Aboard["says"] = SAYS;
@@ -15,10 +15,12 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
   const free = (): boolean => { const { game, camera, ride } = world.get(); return see("ready") && game === "none" && camera !== "photo" && ride === "walk" && see("hand") === "empty" && me.lift < 0.5 && input.layers.every((l) => ROOMS.has(l)); };
   const seat = (): Seat | null => {
     const z = walker.eye();
-    if (z === null || !free() || walker.trip() || walker.speed() > SLOW) return null;
-    const all = [...banks.values()];
-    return meant({ x: me.x, y: me.y, z: z + me.lift, look: me.look }, all.flatMap((b) => [...b.near(me.x, me.y)]), all.flatMap((b) => [...(b.sat?.() ?? [])]));
+    if (z === null || !free() || walker.trip() || walker.speed() > RUNS) return null;
+    const all = [...banks.values()], best = meant({ x: me.x, y: me.y, z: z + me.lift, look: me.look }, all.flatMap((b) => [...b.near(me.x, me.y)]), all.flatMap((b) => [...(b.sat?.() ?? [])]));
+    return best?.on || walker.speed() <= SLOW ? best : null;
   };
+  /** The bus that was offered a moment ago: its doors may just begin to close. */
+  let lately: { seat: Seat; t: number } | null = null;
   let asked = -Infinity, next = "", open = false;
   const now = (): number => performance.now() / 1000;
   /** While the doors are shut he is asked once more, or told where he can get off. */
@@ -45,8 +47,10 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
   };
   input.on("sit", () => {
     if (walker.seated()) return off();
-    const to = seat();
+    const to = seat() ?? (lately && free() && now() - lately.t < LATELY ? lately.seat : null);
     if (!to || !walker.sit(to)) return false;
+    lately = null;
+    offered.ride = false;
     offered.seated = true;
     if (see("notice").action) hush();
     return true;
@@ -55,12 +59,14 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
     offered.seated = walker.seated();
     const on = walker.aboard();
     if (on) along(on); else { next = ""; open = false; }
-    if (walker.seated()) { if (on?.open !== false && (see("hand") !== "empty" || world.get().game !== "none")) walker.sit(null); offered.now = false; if ((rested += dt) >= TELLS) { if (!walker.stands()) happen("sat", "", rested); rested = 0; } return; }
+    if (walker.seated()) { offered.ride = false; if (on?.open !== false && (see("hand") !== "empty" || world.get().game !== "none")) walker.sit(null); offered.now = false; if ((rested += dt) >= TELLS) { if (!walker.stands()) happen("sat", "", rested); rested = 0; } return; }
     if ((since += dt) < LOOKS) return;
     since = 0;
     said += LOOKS;
-    /** What else he could take or do here goes first, and so does news. */
-    const to = !see("told") || mine() ? seat() : null, now = to?.on?.says ?? SAYS;
+    /** What else he could take or do here goes before a bench, and so does news. A bus is there for some seconds only, so it goes before them. */
+    const best = seat(), to = best?.on || !see("told") || mine() ? best : null, now = to?.on?.says ?? SAYS;
+    offered.ride = to?.on !== undefined;
+    if (to?.on) { lately = { seat: to, t: performance.now() / 1000 }; to.on.holds?.(); }
     offered.now = to !== null;
     if (!offered.now) { if (mine()) hush(); return; }
     if (mine() && now === says && said < AGAIN) return;

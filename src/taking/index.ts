@@ -314,6 +314,7 @@ export const taking = (site: Site) => {
       near = ready && here && !jet.now && !pose.sits && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
       taken.near = near ? mountOf(near) : riders.length || crowd?.herd.length ? { ride: "horse", model: "horse", paint: "" } : null;
       const plane = ready && here && !near && !pose.ride && !pose.sits && !law.held() ? jets.hint() : null;
+      if (offered.ride) { said = 0; return; }
       if (plane) { if (uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: plane, action: by() }, SHOW); } return; }
       if (!near) { if (was) hush(); said = 0; return; }
       if (near !== was || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: hint(near, pose.ride !== null), action: by() }, SHOW); }
