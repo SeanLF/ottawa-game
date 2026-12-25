@@ -15,13 +15,19 @@ export const isBlade = (id: string): id is BladeId => id in blades;
 export type ArmId = GunId | BladeId;
 export const isArm = (id: string): id is ArmId => isGun(id) || isBlade(id);
 
-export interface Stroke { how: Swing; since: number; turn: number }
-export const STILL: Stroke = { how: "backhand", since: -9, turn: -1 };
+/** `chain`: which blow of three without a pause it is. The third is the heavy one, and after it they begin again. */
+export interface Stroke { how: Swing; since: number; turn: number; chain: number }
+export const STILL: Stroke = { how: "backhand", since: -9, turn: -1, chain: 0 };
+const LAST = 3, /** So many seconds after the next blow may begin it still belongs to the last one. */ BEAT = 0.4, THIRD = { winds: 1.35, follows: 1.2, next: 1.5, reaches: 1.15, wide: 1.25, push: 1.9, breaks: 2.2, halts: 1.9 };
+/** The blade as it is in this blow. */
+export const dealt = (b: Blade, { chain }: Stroke): Blade => chain < LAST ? b : { ...b, winds: b.winds * THIRD.winds, follows: b.follows * THIRD.follows, next: b.next * THIRD.next, reaches: b.reaches * THIRD.reaches, wide: Math.min(180, b.wide * THIRD.wide), most: b.most + 2, push: b.push * THIRD.push, breaks: b.breaks * THIRD.breaks, halts: b.halts * THIRD.halts, shakes: 1 };
+export const heavy = ({ chain }: Stroke): boolean => chain >= LAST;
 /** Another blow, from the other side than the last one. A press that comes early waits for `next`. */
-export const swung = (was: Stroke, { swings, next, winds }: Blade, t: number): Stroke => {
+export const swung = (was: Stroke, blade: Blade, t: number): Stroke => {
+  const { swings, next, winds } = dealt(blade, was);
   if (t - was.since < winds + next) return was;
   const turn = t - was.since > winds + next * 3 ? 0 : (was.turn + 1) % swings.length;
-  return { how: swings[turn], since: t, turn };
+  return { how: swings[turn], since: t, turn, chain: t - was.since > winds + next + BEAT ? 1 : was.chain % LAST + 1 };
 };
 /** Whom the point of a lance meets at this pace. `met` says when it met somebody last, and is brought up to date. */
 export const couched = <T extends Spot & { wide?: number }>(him: Spot & { look: number }, pace: number, all: Iterable<T>, blade: Blade, met: Map<T, number>, t: number): T[] => {

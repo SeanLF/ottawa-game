@@ -3,49 +3,55 @@ import { StatsProfiler } from "stats-gl";
 import { toLngLat, toLocal } from "./frame";
 import { codeOf, degreesOf } from "./chrome/point.ts";
 import { felt } from "./player/feel";
+import { ease } from "./chrome/ease.ts";
 import { live, say, see, show, type StatsSize } from "./chrome/view";
 
 export interface Facts { blocks: number; growing: number; built: number; fronts: number; x: number; y: number; height: number; speed: number; scale: number; finished: number | null }
 interface Now extends Facts { fps: number; cpu: number; worst: number; wide: number; high: number; triangles: number; calls: number; shapes: number; textures: number }
-const SIZES: StatsSize[] = ["off", "small", "large"], SPAN = 180, SLOW = 1000 / 30;
+const SIZES: StatsSize[] = ["off", "small", "large"], SPAN = 120, LATE = 25, SLOW = 1000 / 28;
 const whole = new Intl.NumberFormat("en"), short = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const grid = { toLngLat, toLocal };
-export const readings: { name: string; says: string; small?: true; copies?: true; of: (n: Now) => string }[] = [
-  { name: "fps", says: "FPS", small: true, of: (n) => String(Math.round(n.fps)) },
-  { name: "frame", says: "Frame", small: true, of: (n) => `${(1000 / Math.max(1, n.fps)).toFixed(1)} ms` },
-  { name: "low", says: "1% low", of: (n) => n.worst ? String(Math.round(1000 / n.worst)) : "0" },
+/** `starts`: a line stands above it. A reading that says nothing takes no room. */
+export const readings: { name: string; says: string; head?: true; starts?: true; copies?: true; of: (n: Now) => string }[] = [
+  { name: "fps", says: "fps", head: true, of: (n) => String(Math.round(n.fps)) },
+  { name: "frame", says: "Frame", of: (n) => `${(1000 / Math.max(1, n.fps)).toFixed(1)} ms` },
+  { name: "low", says: "1% low", head: true, of: (n) => n.worst ? String(Math.round(1000 / n.worst)) : "0" },
   { name: "script", says: "Script", of: (n) => `${n.cpu.toFixed(1)} ms` },
-  { name: "picture", says: "Picture", of: (n) => `${n.wide} × ${n.high} (${n.scale}×)` },
+  { name: "picture", says: "Resolution", starts: true, of: (n) => `${n.wide} × ${n.high}` },
   { name: "triangles", says: "Triangles", of: (n) => short.format(n.triangles) },
   { name: "calls", says: "Draw calls", of: (n) => whole.format(n.calls) },
   { name: "shapes", says: "Shapes, textures", of: (n) => `${whole.format(n.shapes)}, ${whole.format(n.textures)}` },
-  { name: "blocks", says: "Blocks", small: true, of: (n) => `${n.blocks}${n.growing ? ` (+${n.growing} growing)` : ""}` },
+  { name: "blocks", says: "Blocks", starts: true, of: (n) => `${n.blocks}${n.growing ? ` + ${n.growing}` : ""}` },
   { name: "built", says: "Last block took", of: (n) => `${Math.round(n.built)} ms` },
   { name: "fronts", says: "Detailed blocks", of: (n) => String(n.fronts) },
-  { name: "at", says: "Place", of: (n) => `${Math.round(n.x)}, ${Math.round(n.y)} at ${Math.round(n.height)} m` },
+  { name: "speed", says: "Speed", starts: true, of: (n) => `${Math.round(n.speed * 3.6)} km/h` },
+  { name: "height", says: "Height", of: (n) => `${Math.round(n.height)} m` },
+  { name: "at", says: "Place", of: (n) => `${Math.round(n.x)}, ${Math.round(n.y)}` },
   { name: "degrees", says: "Copy latitude and longitude", copies: true, of: (n) => degreesOf(n.x, n.y, grid) },
   { name: "code", says: "Copy the Plus Code", copies: true, of: (n) => codeOf(n.x, n.y, grid) },
-  { name: "speed", says: "Speed", of: (n) => `${Math.round(n.speed * 3.6)} km/h` },
-  { name: "felt", says: "Vibration", of: () => felt.map((f) => `${f.cause} ${Math.round((performance.now() - f.at) / 1000)} s ago`).join("\n") || "none" },
+  { name: "felt", says: "Vibration", of: () => felt.map((f) => `${f.cause} ${Math.round((performance.now() - f.at) / 1000)} s ago`).join("\n") },
 ];
 export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
   const core = new StatsProfiler({ logsPerSecond: 4 }), frames = new Float32Array(SPAN);
   let head = 0, last = performance.now(), told = 0;
   core.init(renderer.domElement);
-  show("stats", SIZES.find((s) => s === localStorage.getItem("stats")) ?? "off");
-  const cycle = () => { const next = SIZES[(SIZES.indexOf(see("stats")) + 1) % SIZES.length]; show("stats", next); localStorage.setItem("stats", next); told = 0; };
+  const wears = (): void => { if (see("stats") === ease.get().stats) return; show("stats", ease.get().stats); told = 0; };
+  wears();
+  ease.on(wears);
+  const cycle = () => { ease.set({ stats: SIZES[(SIZES.indexOf(see("stats")) + 1) % SIZES.length] }); };
   const plot = () => {
     const graph = live.get("frames"), pen = graph instanceof HTMLCanvasElement ? graph.getContext("2d") : null;
     if (!pen) return;
-    const { width, height } = pen.canvas;
+    const { width, height } = pen.canvas, ink = getComputedStyle(pen.canvas).color;
     pen.clearRect(0, 0, width, height);
     for (let k = 0; k < SPAN; k += 1) {
       const ms = frames[(head + k) % SPAN], tall = Math.min(1, ms / 50) * height;
-      pen.fillStyle = ms > SLOW ? "#ff8a5c" : ms > 18 ? "#ffd479" : "#8fe3a8";
-      pen.fillRect(k * width / SPAN, height - tall, width / SPAN, tall);
+      /** Only what he could see as a stutter has a colour. */
+      pen.globalAlpha = ms > LATE ? 1 : 0.28;
+      pen.fillStyle = ms > SLOW ? "#ff453a" : ms > LATE ? "#ff9f0a" : ink;
+      pen.fillRect(k * width / SPAN, height - tall, width / SPAN - 0.5, tall);
     }
-    pen.fillStyle = "#fff5";
-    pen.fillRect(0, height * (1 - 16.7 / 50), width, 1);
+    pen.globalAlpha = 1;
   };
   const tell = () => {
     const { fps, cpu } = core.getData(), { render, memory } = renderer.info, sorted = Float32Array.from(frames).filter((v) => v > 0).sort();
@@ -63,7 +69,7 @@ export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
       head = (head + 1) % SPAN;
       last = now;
       if (size === "off") return;
-      if (size === "large") plot();
+      plot();
       if (now - told > 250) { told = now; tell(); }
     },
   };

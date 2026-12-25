@@ -16,6 +16,7 @@ export const shape = z.object({
   status: z.enum(WAYS).default("needed"),
   chart: z.enum(["always", "never"]).default("always"),
   radio: z.enum(WAYS).default("needed"),
+  stats: z.enum(["off", "small", "large"]).default("off"),
 });
 export type Ease = z.infer<typeof shape>;
 /** What an eye with one weak kind of cone makes of linear light: Machado, Oliveira and Fernandes, 2009, at full strength. */
@@ -34,7 +35,7 @@ export const shift = (colours: Ease["colours"]): number[] => colours === "usual"
 
 const KEY = "ease", page = typeof document === "undefined" ? null : document.documentElement, silent = !page || new URLSearchParams(location.search).has("still"), ears = new Set<(now: Ease) => void>();
 const saved = (): object => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {}; } catch { return {}; } };
-const first = (): Ease => !silent ? restoredAs(shape, { tongue: page?.lang === "fr" ? "fr" : "en", contrast: matchMedia("(prefers-contrast: more)").matches ? "more" : "usual", ...saved() }) : shape.parse({});
+const first = (): Ease => !silent ? restoredAs(shape, { tongue: page?.lang === "fr" ? "fr" : "en", contrast: matchMedia("(prefers-contrast: more)").matches ? "more" : "usual", /** They had a place of their own before they were a setting. */ stats: localStorage.getItem("stats") ?? "off", ...saved() }) : shape.parse({});
 let now = first();
 const wear = (): void => { if (page) { page.style.fontSize = `${now.size * 100}%`; page.dataset.contrast = now.contrast; page.dataset.colours = now.colours; void words.speak(now.tongue); } };
 wear();

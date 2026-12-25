@@ -69,7 +69,7 @@ export const noise = () => {
       else { tone(c, 1, 0.12, 190, 62, "sine", near); rush(c, 0.8, 0.07, 1500, 380, near); }
     }),
     /** The air round something that is swung, loudest `after` seconds from now, when it meets. */
-    swish: (blade: BladeId, after: number) => real.say(`swing ${voiceOf(blade)}`, undefined, { after: Math.max(0, after - PEAKS), rate: AIR[blade], made: (c) => { if (!steel(blade)) { rush(c, 0.42, 0.24, 260, 900, undefined, 0, "bandpass"); rush(c, 0.18, 0.12, 900, 380, undefined, 0.16, "bandpass"); } else { rush(c, 0.4, 0.17, 1300, 4200, undefined, 0, "bandpass"); tone(c, 0.05, 0.3, 3100, 2900, "sine", undefined, 0.05); } } }),
+    swish: (blade: BladeId, after: number, deep = false) => real.say(`swing ${voiceOf(blade)}`, undefined, { after: Math.max(0, after - PEAKS), rate: AIR[blade] * (deep ? 0.8 : 1), made: (c) => { if (!steel(blade)) { rush(c, 0.42, 0.24, 260, 900, undefined, 0, "bandpass"); rush(c, 0.18, 0.12, 900, 380, undefined, 0.16, "bandpass"); } else { rush(c, 0.4, 0.17, 1300, 4200, undefined, 0, "bandpass"); tone(c, 0.05, 0.3, 3100, 2900, "sine", undefined, 0.05); } } }),
     /** A bat on a body is a hollow knock, a blade a short wet one; on a wall the wood cracks and the steel rings. */
     strikes: (blade: BladeId, on: "body" | "wall", way: Way) => real.say(`${voiceOf(blade, on)} ${on}`, way, { made: (c) => {
       const near = { ...way, reach: 40 };

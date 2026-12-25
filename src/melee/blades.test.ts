@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Blade, blades, frameAt, lands, STILL, swept, swung } from "./blades.ts";
+import { type Blade, blades, dealt, frameAt, heavy, lands, STILL, swept, swung } from "./blades.ts";
 
 const each = Object.values(blades) as Blade[];
 test("one press is one blow that lands once, and the next comes from the other side", () => {
@@ -12,6 +12,20 @@ test("one press is one blow that lands once, and the next comes from the other s
     assert.equal(swung(first, b, 10 + b.winds), first, "a press before the blow is over changes nothing");
     assert.notEqual(swung(first, b, 10 + b.winds + b.next + 0.01).how, first.how);
     assert.equal(swung(first, b, 20).how, b.swings[0], "after a rest he begins with the first again");
+  }
+});
+test("three blows without a pause end in a heavy one, and a pause begins again", () => {
+  for (const b of each) {
+    let s = STILL, t = 10;
+    const beat = (): void => { const { winds, next } = dealt(b, s); t = s.since < 0 ? 10 : s.since + winds + next + 0.05; s = swung(s, b, t); };
+    const chain = [1, 2, 3, 4].map(() => { beat(); return heavy(s); });
+    assert.deepEqual(chain, [false, false, true, false]);
+    beat();
+    const late = swung(s, b, s.since + b.winds + b.next + 1);
+    assert.equal(late.chain, 1, "he waited too long");
+    const last = { ...s, chain: 3 };
+    assert.ok(dealt(b, last).push > b.push && dealt(b, last).wide <= 180);
+    assert.equal(swung(last, b, last.since + b.winds + b.next + 0.01), last, "after the heavy one he needs longer");
   }
 });
 test("the arm moves on without a jump and comes back to where it began", () => {

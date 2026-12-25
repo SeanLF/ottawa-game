@@ -40,9 +40,10 @@ export const makeSpec = (finger: boolean, family: Family, touchpad: boolean) => 
     put("stage", "Pad", {}, sides, { $state: "/tab", eq: "pad" }),
   ]);
   put("stats", "Stats", {}, [
-    put("frames", "Frames", {}, [], { $state: "/stats", eq: "large" }),
-    ...readings.filter((r) => !r.copies).flatMap((r) => [
-      put(`reading ${r.name}`, "Reading", { says: r.says, name: r.name }, [], r.small ? undefined : { $state: "/stats", eq: "large" }),
+    ...readings.filter((r) => r.head).map((r) => put(`reading ${r.name}`, "Head", { says: r.says, name: r.name, first: r.name === "fps" }, [], r.name === "fps" ? undefined : { $state: "/stats", eq: "large" })),
+    put("frames", "Frames", {}, []),
+    ...readings.filter((r) => !r.copies && !r.head).flatMap((r) => [
+      put(`reading ${r.name}`, "Reading", { says: r.says, name: r.name, starts: r.starts ?? false }, [], { $state: "/stats", eq: "large" }),
       ...(r.name === "at" ? [put("copies", "Copies", { all: readings.filter((c) => c.copies).map(({ says, name }) => ({ says, name })) }, [], { $state: "/stats", eq: "large" })] : []),
     ]),
   ], { $state: "/stats", neq: "off" });
