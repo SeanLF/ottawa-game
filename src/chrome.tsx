@@ -39,7 +39,12 @@ const place = () => {
 const tick = () => {
   const here = place(), fast = world.speed();
   show("share", world.share());
-  if (!see("ready") && world.shown()) { show("ready", true); Object.assign(document.documentElement.dataset, { open: "", ready: "" }); }
+  const open = world.shown(), { dataset } = document.documentElement;
+  if (see("ready") !== open) {
+    show("ready", open);
+    input.layer("cover", !open);
+    if (open) Object.assign(dataset, { open: "", ready: "" }); else delete dataset.open;
+  }
   if (!see("named") && (here || see("ready"))) show("named", true);
   show("place", here);
   const { month, hour } = record.get();
@@ -73,9 +78,12 @@ export const mount = () => {
     style.setProperty("--veil-ink", dark ? "#fff" : "#1d1d1f");
   };
   cover();
+  input.layer("cover", true);
   if (!still) addEventListener("pagehide", () => { cover(); localStorage.setItem("veil", ["--veil", "--horizon", "--veil-ink"].map((n) => `${n}: ${style.getPropertyValue(n)}`).join("; ")); });
-  let before = performance.now();
+  let before = performance.now(), gone = false;
+  addEventListener("pagehide", () => { gone = true; attempt("leaving", chart.end); });
   const loop = (now: number) => {
+    if (gone) return;
     const dt = Math.min(0.05, (now - before) / 1000), needle = live.get("needle"), turned = `rotate(${(me.look + northOffset) * 180 / Math.PI - 90}deg)`;
     before = now;
     requestAnimationFrame(loop);

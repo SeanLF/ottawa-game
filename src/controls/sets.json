@@ -92,6 +92,7 @@
       { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": [], "gamepad": ["Gamepad_RightShoulder"] }
     ]
   },
+  "cover": { "only": [], "controls": [] },
   "newer": {
     "controls": [
       { "action": "renew", "is": "press", "says": "New version", "keyboard": ["KeyU"], "gamepad": ["Gamepad_RightShoulder"] }
