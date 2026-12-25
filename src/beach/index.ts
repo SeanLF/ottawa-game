@@ -87,22 +87,25 @@ export const beaches = async (scene: THREE.Scene, height: (x: number, y: number)
     w.onerror = (e) => { console.warn("no beach", e.message); };
     return w;
   };
-  const act = (kind: number, name: string, seed: number, fast = 1): number[] => { const [first, count, fps] = folk.list[kind].acts[name] ?? folk.list[kind].acts.stand; return [first, count, fps * fast, (seed % 97) * 1.7]; };
-  const who = (seed: number): number => seed % folk.grown, tall = (seed: number): number => 0.94 + 0.1 * ((seed % 13) / 12), seen = (x: number, y: number): boolean => Math.hypot(x - me.x, y - me.y) < SEEN;
+  const act = (kind: number, name: string, seed: number, fast = 1): number[] => { const [first, count, fps] = folk.all[kind].acts[name] ?? folk.all[kind].acts.stand; return [first, count, fps * fast, (seed % 97) * 1.7]; };
+  const kindOf = (id: string): number => folk.all.findIndex((k) => k.id === id), bathers = Object.entries(rules.bathers).map(([id, whole]) => ({ kind: kindOf(id), whole: whole > 0 })).filter((b) => b.kind >= 0), dressed = rules.dressed.map(kindOf).filter((k) => k >= 0), suits = rules.suits.map((c) => Number.parseInt(c.slice(1), 16));
+  /** Somebody in swimwear. Children stay near the edge of the water and never lie about. */
+  const bather = (seed: number, grown: boolean): { kind: number; suit: ReturnType<typeof folk.swimsuit> } => { const list = grown ? bathers.filter((b) => b.kind < folk.grown) : bathers, { kind, whole } = list[seed % list.length]; return { kind, suit: folk.swimsuit(suits[(seed >> 4) % suits.length], whole) }; };
+  const who = (seed: number): number => dressed[seed % dressed.length], upright = (kind: number, x: number, y: number, up1: number, face: number, size1: number, how: number[], seed: number, suit: ReturnType<typeof folk.swimsuit>): void => { place.makeRotationAxis(up, face + Math.PI / 2).setPosition(x, up1, -y).multiply(lean.makeScale(size1, size1, size1)); folk.set(kind, x, y, place, how, seed, false, 0, 0, suit); }, tall = (seed: number): number => 0.94 + 0.1 * ((seed % 13) / 12), seen = (x: number, y: number): boolean => Math.hypot(x - me.x, y - me.y) < SEEN;
   /** Flat on the towel: the standing pose laid back, or on the front with the head towards the water. */
   const lie = (x: number, y: number, face: number, seed: number): void => {
-    const kind = who(seed), high = folk.list[kind].tall * tall(seed), front = seed % 3 === 0, s = (front ? -0.5 : 0.5) * high;
+    const { kind, suit } = bather(seed, true), high = folk.all[kind].tall * tall(seed), front = seed % 3 === 0, s = (front ? -0.5 : 0.5) * high;
     place.makeRotationAxis(up, face + Math.PI / 2).setPosition(x + Math.cos(face) * s, z(x, y) + 0.15, -(y + Math.sin(face) * s)).multiply(lean.makeRotationX(front ? Math.PI / 2 : -Math.PI / 2)).multiply(lean.makeScale(tall(seed), tall(seed), tall(seed)));
-    folk.set(kind, x, y, place, act(kind, "stand", seed, 0.4), seed);
+    folk.set(kind, x, y, place, act(kind, "stand", seed, 0.4), seed, false, 0, 0, suit);
   };
   const people = (b: number, now: number): void => {
     folk.begin();
     const { month, hour } = world.get(), swim = month >= rules.swimming[0] && month <= rules.swimming[1];
     if (near && plan && b > 0) {
-      for (const g of plan.groups) { if (g.luck >= b) break; if (seen(g.x, g.y)) for (const t of g.towels) if (t.who === "lies") lie(t.x, t.y, t.turn, t.seed); else if (t.who === "sits") { const kind = who(t.seed); folk.put(kind, t.x, t.y, z(t.x, t.y) - 0.03, t.turn, tall(t.seed), act(kind, "sit", t.seed), t.seed); } }
-      if (swim) for (const s of plan.swimmers) { if (s.luck >= b) break; if (seen(s.x, s.y)) { const kind = who(s.seed); folk.put(kind, s.x, s.y, z(s.x, s.y) - s.deep - 0.025 * Math.sin(now * 1.2 + s.seed), s.face + 0.25 * Math.sin(now * 0.23 + s.seed), tall(s.seed), act(kind, s.seed % 2 ? "talk" : "hear", s.seed), s.seed); } }
-      for (const s of plan.strolls) { if (s.luck >= b) break; const at = strolling(s, now); if (seen(at.x, at.y)) { const kind = who(s.seed), walk = folk.list[kind].acts.walk; folk.put(kind, at.x, at.y, z(at.x, at.y), at.face, tall(s.seed), [walk[0], walk[1], walk[2] * s.pace / walk[3], s.seed % 25], s.seed); } }
-      if (hour >= rules.guard[0] && hour < rules.guard[1]) for (const [x, y, turn] of near.chairs) if (seen(x, y)) { const seed = Math.abs(Math.round(x * 7 + y)) % 4096, kind = who(seed); folk.put(kind, x, y, z(x, y) + HIGH - SEAT, turn, 1, act(kind, "sit", seed), seed); }
+      for (const g of plan.groups) { if (g.luck >= b) break; if (seen(g.x, g.y)) for (const t of g.towels) if (t.who === "lies") lie(t.x, t.y, t.turn, t.seed); else if (t.who === "sits") if (t.seed % 3 === 0) { const kind = who(t.seed); folk.put(kind, t.x, t.y, z(t.x, t.y) - 0.03, t.turn, tall(t.seed), act(kind, "sit", t.seed), t.seed); } else { const { kind, suit } = bather(t.seed, true); upright(kind, t.x, t.y, z(t.x, t.y) - 0.03, t.turn, tall(t.seed), act(kind, "sit", t.seed), t.seed, suit); } }
+      if (swim) for (const s of plan.swimmers) { if (s.luck >= b) break; if (seen(s.x, s.y)) { const { kind, suit } = bather(s.seed, s.deep > 0.7); upright(kind, s.x, s.y, z(s.x, s.y) - s.deep - 0.025 * Math.sin(now * 1.2 + s.seed), s.face + 0.25 * Math.sin(now * 0.23 + s.seed), tall(s.seed), act(kind, s.seed % 2 ? "talk" : "hear", s.seed), s.seed, suit); } }
+      for (const s of plan.strolls) { if (s.luck >= b) break; const at = strolling(s, now); if (seen(at.x, at.y)) { const { kind, suit } = bather(s.seed, true), walk = folk.all[kind].acts.walk; upright(kind, at.x, at.y, z(at.x, at.y), at.face, tall(s.seed), [walk[0], walk[1], walk[2] * s.pace / walk[3], s.seed % 25], s.seed, suit); } }
+      if (hour >= rules.guard[0] && hour < rules.guard[1]) for (const [x, y, turn] of near.chairs) if (seen(x, y)) { const seed = Math.abs(Math.round(x * 7 + y)) % 4096, kind = kindOf("Male_Adult_06"); folk.put(kind, x, y, z(x, y) + HIGH - SEAT, turn, 1, act(kind, "sit", seed), seed); }
     }
     courts.slice(0, 24).forEach(([x, y, turn], n) => {
       const at = balls[n], on = b > 0.12 + 0.13 * (n % 5) && seen(x, y);
@@ -111,7 +114,7 @@ export const beaches = async (scene: THREE.Scene, height: (x: number, y: number)
       if (!on) return;
       const { ball: [across, along, high], players } = rally(Math.abs(x + y), now + n * 0.6), c = Math.cos(turn), s = Math.sin(turn), to = (a: number, l: number): [number, number] => [x - s * a + c * l, y + c * a + s * l], [bx, by] = to(across, along);
       bed.setMatrixAt(at, place.makeTranslation(bx, z(x, y) + high, -by));
-      players.forEach((p, k) => { const [px, py] = to(p.across, p.along), seed = (Math.abs(Math.round(x * 3 + y)) + k * 131) % 4096, kind = who(seed); folk.put(kind, px, py, z(px, py), Math.atan2(by - py, bx - px), tall(seed), act(kind, "hear", seed, 1.6), seed); });
+      players.forEach((p, k) => { const [px, py] = to(p.across, p.along), seed = (Math.abs(Math.round(x * 3 + y)) + k * 131) % 4096, { kind, suit } = bather(seed, true); upright(kind, px, py, z(px, py), Math.atan2(by - py, bx - px), tall(seed), act(kind, "hear", seed, 1.6), seed, suit); });
     });
   };
   const step = (now: number): void => {
@@ -120,5 +123,5 @@ export const beaches = async (scene: THREE.Scene, height: (x: number, y: number)
     if (key !== share) { share = key; lay(b, Boolean(me.dream)); }
     if ((near || courts.length) && me.lift < 90 && layers().people) people(b, now);
   };
-  return { step, posts: (x: number, y: number, room: number): Post[] => posts.filter((p) => Math.abs(p.x - x) < room + p.r && Math.abs(p.y - y) < room + p.r), near: () => near?.name ?? null, all };
+  return { step, changed: () => `${share} ${near?.name ?? ""}`, posts: (x: number, y: number, room: number): Post[] => posts.filter((p) => Math.abs(p.x - x) < room + p.r && Math.abs(p.y - y) < room + p.r), near: () => near?.name ?? null, all };
 };

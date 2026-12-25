@@ -108,10 +108,10 @@ vec2 wv = vAt * 0.012 + uT * vec2(0.012, 0.009); float ripple = noise2(wv) + 0.5
 float damp1 = 0.0; vec4 sea1 = strand(vAt, pix1);
 if (sea1.w > 0.0) {
   float s2 = 0.10 + pix1 * 0.5, in1 = smoothstep(-s2, s2, sea1.x), out1 = max(sea1.x, 0.0), print1 = mix(0.5, noise2(near2 * 2.3) * 0.6 + noise2(near2 * 5.1) * 0.4, 1.0 - smoothstep(0.05, 0.4, pix1)); damp1 = smoothstep(-3.4, -0.5, sea1.x) * sea1.y * (1.0 - ice);
-  vec3 sand1 = mix(vec3(0.47, 0.395, 0.275), vec3(0.56, 0.48, 0.345), fbm(vAt * 0.09)) * (0.84 + 0.18 * grit + 0.16 * print1); sand1 = mix(sand1, sand1 * vec3(0.52, 0.50, 0.50), damp1);
+  vec3 sand1 = mix(vec3(0.43, 0.372, 0.278), vec3(0.52, 0.455, 0.345), fbm(vAt * 0.09)) * (0.84 + 0.18 * grit + 0.16 * print1); sand1 = mix(sand1, sand1 * vec3(0.52, 0.50, 0.50), damp1);
   land = mix(land, sand1, sea1.z * (1.0 - road) * (1.0 - walk) * mix(1.0, 1.0 - in1, step(0.5, sea1.y))); wet1 = mix(wet1, in1, sea1.y);
   float web1 = abs(noise2(vAt * 1.9 + uT * 0.21) - noise2(vAt * 2.1 - uT * 0.17 + 7.0)), light1 = (1.0 - smoothstep(0.0, 0.22, web1)) * (1.0 - smoothstep(0.1, 0.6, pix1)) * (1.0 - uNight); vec3 floor2 = vec3(0.36, 0.33, 0.225) * (0.80 + 0.32 * fbm(vAt * vec2(0.5, 0.9)) + 0.22 * light1);
-  deep = mix(deep, floor2 * mix(vec3(1.0), vec3(0.55, 0.92, 0.85), min(out1 * 0.12, 1.0)), exp(-out1 * 0.24) * sea1.y * (1.0 - ice));
+  deep = mix(deep, floor2 * mix(vec3(1.0), vec3(0.55, 0.92, 0.85), min(out1 * 0.12, 1.0)), exp(-out1 * 0.15) * sea1.y * (1.0 - ice));
   float foam1 = (1.0 - smoothstep(0.0, 0.16 + pix1, abs(sea1.x - 0.10))) * smoothstep(0.35, 0.65, noise2(vAt * 1.3 + uT * 0.3)) * sea1.y * (1.0 - ice); deep = mix(deep, vec3(0.62, 0.66, 0.64), foam1 * 0.55);
 }
 ploughed = wet1 * (1.0 - ice * smoothstep(0.42, 0.6, fbm(vAt * 0.012)) * 0.9); ploughed = max(ploughed, max(wood * 0.62, max(road * 0.85, walk * 0.5) * (1.0 - dr)) * (1.0 - wet1)); diffuseColor.rgb = mix(land, deep, wet1);`,

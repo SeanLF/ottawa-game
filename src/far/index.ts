@@ -69,6 +69,7 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   sheet.setAttribute("node", node);
   crowns.setAttribute("node", node);
   land.frustumCulled = woods.frustumCulled = houses.frustumCulled = false;
+  land.receiveShadow = true;
   group.add(land, woods, houses);
   /** The ground comes last: what houses and trees hide need not be painted. */
   [houses, woods, land].forEach((m, k) => { m.renderOrder = 7 + k / 10; });
