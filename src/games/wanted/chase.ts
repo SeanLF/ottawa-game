@@ -26,6 +26,15 @@ export type Gait = (typeof GAITS)[number];
 export const gait = (far: number, seen: boolean, { trots, gallops }: Chase): { act: Gait; pace: number } => (seen && far > 14 ? { act: "gallop", pace: gallops } : { act: "trot", pace: trots });
 /** Whom to send next: horses before anybody else on foot, as many as this many leaves ask for. */
 export const missing = (comes: readonly Force[], leaves: number, out: Force): keyof Force | null => { const want = comes[Math.min(comes.length, leaves) - 1]; return !want ? null : out.foot + out.horse === 0 && want.foot ? "foot" : out.horse < want.horse ? "horse" : out.foot < want.foot ? "foot" : null; };
+/** Which way a rider goes: towards the place, but with room to every other horse. */
+export const apart = (p: Spot, goal: Spot, others: readonly Spot[], room: number): number => {
+  const far = Math.hypot(goal.x - p.x, goal.y - p.y) || 1;
+  let dx = (goal.x - p.x) / far, dy = (goal.y - p.y) / far;
+  for (const o of others) { const ax = p.x - o.x, ay = p.y - o.y, d = Math.hypot(ax, ay); if (d < 0.01 || d >= room) continue; const force = (1.8 * (room - d)) / room / d; dx += ax * force; dy += ay * force; }
+  return Math.atan2(dy, dx);
+};
+/** One of them lays a hand on his shoulder; whoever comes after waits round him. */
+export const waitsRound = (far: number, others: readonly number[], ring: number): boolean => far < ring && others.some((o) => o < far);
 /** Since when somebody is near enough to lay a hand on his shoulder. */
 export const gripped = (since: number | null, near: boolean, t: number): number | null => (near ? since ?? t : null);
 /** How long they must be that near. In full ride it takes longer, so a sharp turn still gets him out of it. */

@@ -4,12 +4,12 @@ import { me, uni } from "../../core";
 import type { Order, Person } from "../../folk";
 import { headingTo } from "../../people/steer";
 import table from "../../people/wardrobe.json" with { type: "json" };
-import { aside, type Chase, departs, duty, type Duty, type Force, type Gait, gait, gripped, missing, post, sees, type Spot } from "./chase.ts";
+import { apart, aside, type Chase, departs, duty, type Duty, type Force, type Gait, gait, gripped, missing, post, sees, type Spot, waitsRound } from "./chase.ts";
 import { whistle } from "./whistle.ts";
 
 interface Beat { does: Duty; since: number; heading: number; sees: boolean; looks: number; rides: boolean; far: number; fell: number }
 type Stage = Parameters<Module["start"]>[0];
-const SUIT = "serge-2", LOOKS = 0.2, NEXT = 1.4, HALF = 0.7, THERE = 2.5, CALLS = 9, ROOM = 3.4, HOOVES = 1.5, BESIDE = 1.1, DAZED = 1.8;
+const SUIT = "serge-2", LOOKS = 0.2, NEXT = 1.4, HALF = 0.7, THERE = 2.5, CALLS = 9, ROOM = 3.4, HOOVES = 1.5, BESIDE = 1.1, DAZED = 1.8, HERD = 3, RING = 4;
 export const officers = async (stage: Stage, rules: Chase, comes: readonly Force[]) => {
   const crowd = stage.crowd(), sound = whistle(), who = await Promise.all(table.officers.map((body) => crowd.hire(body, SUIT))), horse = await crowd.beast("horse");
   await crowd.learn("officer-1");
@@ -74,7 +74,9 @@ export const officers = async (stage: Stage, rules: Chase, comes: readonly Force
       if (b.does === "catches" && b.rides) { b.heading = straight; return { ...mounted("stand"), pace: 0.02, to: ahead(), keep: true }; }
       if (b.does === "catches" || b.does === "hails") { b.heading = straight; return { act: b.does === "hails" ? "hail" : "catches", since: b.since, pace: 0.02, to: ahead(), keep: true }; }
       if (Math.hypot(dx, dy) < THERE && !b.sees) { last = { x: p.x + Math.cos(b.heading) * 9, y: p.y + Math.sin(b.heading) * 9 }; }
-      b.heading = headingTo(p.x, p.y, straight, b.heading, stage.free) ?? b.heading;
+      const others = b.rides ? [...on].filter(([o, { rides }]) => rides && o !== p) : [];
+      if (b.sees && waitsRound(b.far, others.map(([, o]) => o.far), RING)) { b.heading = straight; return { ...mounted("stand"), pace: 0.02, to: ahead(), keep: true }; }
+      b.heading = headingTo(p.x, p.y, others.length ? apart(p, goal, others.map(([o]) => o), HERD) : straight, b.heading, stage.free) ?? b.heading;
       if (b.rides) { const { act, pace } = gait(b.far, b.sees, rules); return { ...mounted(act), pace, to: ahead(), keep: true }; }
       return b.does === "runs" ? { act: "jog", pace: rules.runs, to: ahead(), keep: true } : { act: "walk", pace: rules.walks, to: ahead(), keep: true };
     },
