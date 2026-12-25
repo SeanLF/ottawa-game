@@ -23,18 +23,25 @@ def plain(s,p,z,low,off=.03):
     turn=np.r_[True,abs(np.diff(np.unwrap(np.arctan2(*np.diff(p,axis=0).T[::-1]))))>.02,True]; bend=set(np.round(shapely.get_coordinates(shapely.simplify(shapely.LineString(np.c_[s,z]),off))[:,0],6).tolist()); on=np.flatnonzero(turn|np.array([round(float(v),6) in bend for v in s])); return np.c_[p[on],z[on],[low[max(0,a):b+1].min() for a,b in zip(np.r_[on[0],on[:-1]],np.r_[on[1:],on[-1]])]]
 def treads(rise,count): n=max(1,round(rise/RISE)); return int(count) if count and .1<=rise/count<=.21 else n
 def tagged(): return {e["id"]:e["tags"] for e in json.loads((HERE/"cache/osm_inner.json").read_bytes())["elements"] if e["type"]=="way" and e.get("tags",{}).get("highway")=="steps"}
-def rows(ground,deck):
-    T=tagged(); P,PT,*_=world(); W=[]; out=[]
+def mapped():
+    """The outdoor stairs of the map: number, tags, width and line."""
+    T=tagged(); P,PT,*_=world(); out=[]
     for q in json.loads((HERE/"cache/streets.json").read_bytes())["walks"]:
         if q["kind"]!="steps" or q["indoor"] or q["level"]<0: continue
         t=next((T[k] for k in q["osm"] if k in T),{}); l=shapely.LineString(q["line"])
         if "conveying" in t or t.get("tunnel") not in(None,"no") or t.get("indoor")=="yes" or t.get("covered")=="yes" or l.length<.6 or shapely.unary_union([P[k][1] for k in PT.query(l,predicate="intersects")]).intersection(l).length>.4*l.length: continue
-        wide=number(t.get("width"),.8,14) or WIDE; s=np.unique(np.r_[np.arange(0,l.length,.5),l.length,shapely.line_locate_point(l,shapely.points(np.array(l.coords)))]); p=shapely.get_coordinates(shapely.line_interpolate_point(l,s)); e=np.gradient(p,axis=0); e/=np.maximum(np.hypot(*e.T),1e-9)[:,None]; n=np.c_[-e[:,1],e[:,0]]; W.append((q["osm"][0],t,wide,s,p,np.stack([p+n*v for v in(-wide/2,0,wide/2,-wide/2-EDGE,wide/2+EDGE)])))
+        out.append((q["osm"][0],t,number(t.get("width"),.8,14) or WIDE,l))
+    return out
+def footprints(): return [l.buffer(wide/2+.4,cap_style="flat") for _,_,wide,l in mapped()]
+def rows(ground,deck):
+    W=[]; out=[]
+    for name,t,wide,l in mapped():
+        s=np.unique(np.r_[np.arange(0,l.length,.5),l.length,shapely.line_locate_point(l,shapely.points(np.array(l.coords)))]); p=shapely.get_coordinates(shapely.line_interpolate_point(l,s)); e=np.gradient(p,axis=0); e/=np.maximum(np.hypot(*e.T),1e-9)[:,None]; n=np.c_[-e[:,1],e[:,0]]; W.append((name,t,wide,s,p,np.stack([p+n*v for v in(-wide/2,0,wide/2,-wide/2-EDGE,wide/2+EDGE)])))
     G=np.split(ground(np.concatenate([w[-1].reshape(-1,2) for w in W])),np.cumsum([w[-1].shape[0]*w[-1].shape[1] for w in W])[:-1])
     for (name,t,wide,s,p,_),g in zip(W,G):
         g=g.reshape(5,-1); high,low,mid=g[:3].max(0),g[:3].min(0),np.median(g[:3],0); count=number(t.get("step_count"),1,400); up={"up":1,"down":-1}.get(t.get("incline"),0); over=[deck(p[k],NEAR) for k in(0,-1)]; z0,z1=ends([mid[0],*over[0]],[mid[-1],*over[1]],count,up); rise=abs(z1-z0)
         if rise<.12 or rise>.8*s[-1]: continue
-        z=profile(s,mid,z0,z1,z0!=mid[0] or z1!=mid[-1]); at=plain(s,p,z,np.minimum(low,z)); k=[int(np.hypot(*(p-q).T).argmin()) for q in at[:,:2]]; out.append({"id":name,"wide":round(wide,1),"sort":SORT.get(t.get("surface"),0),"n":treads(rise,count),"at":np.round(at,2).ravel().tolist(),"bank":np.round(g[4:2:-1,k].T,2).ravel().tolist(),"cut":bool((high>z+.03).any())})
+        z=profile(s,mid,z0,z1,z0!=mid[0] or z1!=mid[-1]); at=plain(s,p,z,np.minimum(low,z)); k=[int(np.hypot(*(p-q).T).argmin()) for q in at[:,:2]]; out.append({"id":name,"wide":round(wide,1),"sort":SORT.get(t.get("surface"),0),"n":treads(rise,count),"at":np.round(at,2).ravel().tolist(),"bank":np.round(g[4:2:-1,k].T,2).ravel().tolist(),"cut":bool((high>z+.08).any())})
     return out
 @functools.lru_cache(1)
 def built():

@@ -104,7 +104,7 @@ def remains(shapes):
             t=shapely.Polygon([(a*2+x,b*2+y) for x,y in c])
             if hole.intersection(t).area<1e-4: continue
             i,j=a//64,b//64; e=out.setdefault((i,j),{"gone":[],"left":[]}); e["gone"].append(((b-j*64)*64+a-i*64)*2+up)
-            for part in whole_small(t.difference(hole)): v,k=spread(part,99.); e["left"]+=np.round(v[k].reshape(-1,2)-[i*128,j*128],3).ravel().tolist()
+            for part in whole_small(t.difference(hole)): v,k=spread(part,99.); e["left"]+=np.round(v[k].reshape(-1,2)-[i*128,j*128],2).ravel().tolist()
     return out
 def whole_small(g): return [q for q in shapely.get_parts(g) if q.geom_type=="Polygon" and q.area>1e-4]
 def edge(q,step=2.):
@@ -170,6 +170,11 @@ def built():
 def served():
     import stairs
     B=built(); holes=[q for b in B for q in whole(b.pop("open"))]+stairs.openings(); return json.dumps({"passages":B,"ground":{f"{i},{j}":c for (i,j),c in remains(holes).items()}},separators=(",",":")).encode()
+@functools.lru_cache(1)
+def taken():
+    """Decks, stairs and the open ramps of underpasses, where no tree and no shrub may stand."""
+    import bridges,stairs
+    W,_=ways(); return shapely.STRtree([*bridges.cover()[1],*stairs.footprints(),*[q.buffer(half(W[k][1])+.6,cap_style="flat") for k in ramps() for q in reached(k)]])
 @functools.lru_cache(1)
 def shut(least=3.):
     """The ground on top of the tunnels, where no path may be painted."""
