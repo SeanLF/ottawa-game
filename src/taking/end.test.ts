@@ -1,22 +1,39 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dims, type End, ended, hint, outlook, release, says } from "./end.ts";
+import { type Answer, asks, dims, type End, ended, hint, outlook, release, says } from "./end.ts";
+import { lineOf } from "./lines.ts";
 
-const run = (from: End, steps: { t: number; held?: number | null; fell?: boolean }[]) => steps.reduce<End>((was, { t, held = null, fell = false }) => ended(was, { t, held, grips: 0.35, fell }), from);
-test("a short touch does not catch him, a hand that stays does, and then he is set free by itself", () => {
+const run = (from: End, steps: { t: number; held?: number | null; fell?: boolean; answer?: Answer }[]) => steps.reduce<End>((was, { t, held = null, fell = false, answer }) => ended(was, { t, held, grips: 0.35, fell, answer }), from);
+test("a short touch does not catch him, a hand that stays does, and then it waits for his answer", () => {
   assert.equal(run(null, [{ t: 1, held: 0.8 }]), null);
-  assert.equal(run(null, [{ t: 1.2, held: 0.8 }])?.kind, "caught");
-  assert.equal(run(null, [{ t: 1.2, held: 0.8 }, { t: 2, held: 0.8 }])?.kind, "caught");
-  assert.equal(run(null, [{ t: 1.2, held: 0.8 }, { t: 9 }])?.kind, "free");
-  assert.equal(run(null, [{ t: 1.2, held: 0.8 }, { t: 9 }, { t: 14 }]), null);
+  const caught = run(null, [{ t: 1.2, held: 0.8 }]);
+  assert.equal(caught?.kind, "caught");
+  assert.equal(run(caught, [{ t: 20 }, { t: 50 }]), caught);
+  assert.deepEqual(asks(caught, 5).map((a) => a.action), ["sorry", "jail"]);
 });
-test("the picture is dark at the moment he is moved, and only then", () => {
-  const kinds: string[] = [];
-  let end = run(null, [{ t: 1, held: 0 }]), dark = 0;
-  for (let t = 1; t < 14; t += 0.02) { end = run(end, [{ t }]); kinds.push(`${end?.kind} ${dims(end, t)}`); if (dims(end, t)) dark += 0.02; }
-  assert.deepEqual([...new Set(kinds)], ["caught false", "caught true", "free true", "free false", "undefined false"]);
-  assert.ok(dark > 0.6 && dark < 0.8, String(dark));
-  assert.equal(dims({ kind: "lost", since: 1 }, 1.1), false);
+test("a button he still held from the chase answers nothing, a press after that does, and the next one goes on", () => {
+  const caught = run(null, [{ t: 1.2, held: 0.8 }]);
+  assert.equal(run(caught, [{ t: 1.5, answer: "jail" }]), caught);
+  const chose = run(caught, [{ t: 4, answer: "jail" }]);
+  assert.ok(chose?.kind === "caught" && chose.chose === "jail");
+  assert.equal(run(chose, [{ t: 4.2, answer: "sorry" }]), chose);
+  assert.deepEqual(run(chose, [{ t: 6, answer: "sorry" }]), { kind: "free", since: 6, chose: "jail" });
+  assert.equal(run(chose, [{ t: 20 }])?.kind, "free");
+});
+test("nobody lies in the street for ever, and who was shot gets up whatever he presses", () => {
+  const long = run(null, [{ t: 1.2, held: 0.8 }, { t: 70 }]), shot = run({ kind: "caught", since: 0, ride: "", hurt: true }, [{ t: 3, answer: "jail" }]);
+  assert.ok(long?.kind === "caught" && long.chose === "jail");
+  assert.ok(shot?.kind === "caught" && shot.chose === "up");
+});
+test("after the War Memorial nobody jokes, and elsewhere every roll finds a line of this city or of all", () => {
+  for (const what of ["arrest", "down", "sorry", "jail", "up"] as const) for (const style of ["today", "old", "solarpunk", "cyberpunk"] as const) for (const roll of [0, 0.5, 0.999, 1]) assert.ok(lineOf(what, style, false, roll));
+  assert.equal(lineOf("arrest", "old", true, 0.3), "");
+  assert.equal(lineOf("jail", "today", true, 0.3), "One night.");
+});
+test("the night in jail is dark, saying sorry is not, and it is light again when he stands up", () => {
+  const at = (chose: Answer, t: number) => dims({ kind: "caught", since: 0, ride: "", chose, at: 5 }, t);
+  assert.deepEqual([at("jail", 5.1), at("jail", 6), at("up", 6), at("sorry", 6)], [false, true, true, false]);
+  assert.deepEqual([dims({ kind: "free", since: 9, chose: "jail" }, 9.1), dims({ kind: "free", since: 9, chose: "jail" }, 10)], [true, false]);
 });
 test("when the last leaf falls the chase is lost, and the line goes away again", () => {
   assert.equal(run(null, [{ t: 5, fell: true }])?.kind, "lost");
@@ -27,7 +44,6 @@ test("beside the leaves stands how to get away, or that it works, and with no le
   assert.equal(hint({ leaves: 2, hidden: true, fresh: true }), "Stay hidden");
   assert.equal(hint({ leaves: 0, hidden: true, fresh: true }), "");
   assert.equal(says(null), "");
-  assert.equal(says({ kind: "caught", since: 0, ride: "bike" }), "Sorry about this. The bike goes back.");
 });
 test("he is set free some streets away, at the nearest open spot", () => {
   const at = [{ x: 30, y: 0 }, { x: 170, y: 0 }, { x: 0, y: 150 }, { x: 0, y: 145 }];

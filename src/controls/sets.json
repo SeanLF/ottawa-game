@@ -16,6 +16,7 @@
       { "action": "earlier", "is": "press", "says": "Earlier in the day", "keyboard": ["["], "gamepad": [], "part": "World" },
       { "action": "later", "is": "press", "says": "Later in the day", "keyboard": ["]"], "gamepad": ["Gamepad_DPad_Right"], "part": "World" },
       { "action": "season", "is": "press", "says": "Next month", "keyboard": ["KeyY"], "gamepad": [], "part": "World" },
+      { "action": "song", "is": "press", "says": "Next song", "keyboard": ["KeyK"], "gamepad": [], "part": "World" },
       { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": ["KeyF"], "gamepad": [], "part": "Menu" },
       { "action": "link", "is": "press", "says": "Copy a link to this spot", "keyboard": ["KeyL"], "gamepad": [], "part": "Menu" },
       { "action": "stats", "is": "press", "says": "Statistics", "keyboard": ["F3", "KeyN"], "gamepad": ["Gamepad_DPad_Left"], "part": "Menu" },
@@ -172,6 +173,13 @@
     "controls": [
       { "action": "strike", "is": "press", "says": "Hit the ball", "keyboard": ["Space"], "gamepad": ["Gamepad_FaceButton_Bottom"] },
       { "action": "use", "is": "press", "says": "Stop playing", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"] }
+    ]
+  },
+  "verdict": {
+    "only": ["look", "menu", "map"],
+    "controls": [
+      { "action": "sorry", "is": "press", "says": "Say sorry", "keyboard": ["Enter"], "gamepad": ["Gamepad_FaceButton_Bottom"] },
+      { "action": "jail", "is": "press", "says": "Not sorry", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
     ]
   },
   "over": {

@@ -45,7 +45,7 @@ const turn = (by: number): void => { const now = see("wheel"); if (now) { push =
 const take = (): void => { const now = see("wheel"); shut(); if (now?.at != null) use(slotsOf(now.page)[now.at]); };
 /** The mouse pushes the wheel as a stick does, from wherever it is. */
 export const pushed = (dx: number, dy: number): void => { const x = push[0] + dx / REACH, y = push[1] - dy / REACH, far = Math.max(1, Math.hypot(x, y)); push = [x / far, y / far]; };
-const BUSY = ["map", "find", "tell", "world", "sheet", "menu", "over", "cover"], RIDES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.ride)), SKY = pages.findIndex(({ slots }) => slots.some((s) => s.set?.fly)), CITIES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.style)), DONE: Press = { since: Infinity, open: false };
+const BUSY = ["map", "find", "tell", "world", "sheet", "menu", "over", "verdict", "cover"], RIDES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.ride)), SKY = pages.findIndex(({ slots }) => slots.some((s) => s.set?.fly)), CITIES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.style)), DONE: Press = { since: Infinity, open: false };
 interface Button { action: string; press: Press; tap: () => void; page: () => number; /** Held with the right thumb, so the left stick chooses. */ thumb: boolean; /** The layer it works over all the same. */ over?: string }
 /** With a gun in his hand the same button loads it: Square on a pad, R on a keyboard, as everywhere. */
 const loads = (): boolean => see("hand") !== "empty" && input.run("reload") === true;
