@@ -303,6 +303,7 @@ const reveal = (raw: number, now: number): void => {
   if (phase === "work" && curtain.phase !== "work") ahead += SETTLED;
   if (curtain.phase !== "open") return;
   lifted = clock;
+  performance.mark("open");
   if (!curtain.missing.length) return;
   console.warn("opened without", curtain.missing.join(", "));
   if (!still) void live.send(faultOf(`opened without ${curtain.missing.join(", ")}`, buildOf(mine)));
