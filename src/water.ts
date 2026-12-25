@@ -2,6 +2,7 @@ import type * as THREE from "three";
 import { floats } from "./core";
 import { benched, places, plant } from "./water/garden";
 import { settle } from "./water/settle";
+import { meet } from "./water/gates";
 import { lock, type Row } from "./water/locks";
 import { parse, raise } from "./water/shore";
 import { built } from "./water/stone";
@@ -15,6 +16,6 @@ export const water = (group: THREE.Group, d: Data) => {
   for (const run of runs) raise(h, run);
   plant(group, h, runs);
   settle(group, places(runs), benched(runs));
-  for (const row of d.locks ?? []) lock(h, row as Row);
+  for (const row of d.locks ?? []) { lock(h, row as Row); meet(row as Row); }
   if (h.index.length) group.add(built(h));
 };
