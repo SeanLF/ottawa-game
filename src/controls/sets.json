@@ -19,6 +19,7 @@
       { "action": "link", "is": "press", "says": "Copy a link to this spot", "keyboard": ["KeyL"], "gamepad": [] },
       { "action": "stats", "is": "press", "says": "Statistics", "keyboard": ["F3", "KeyN"], "gamepad": ["Gamepad_DPad_Left"] },
       { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": [] },
+      { "action": "feats", "is": "press", "says": "Messages and achievements", "keyboard": ["KeyJ"], "gamepad": [] },
       { "action": "help", "is": "press", "says": "Controls", "keyboard": ["KeyH", "F1", "?"], "gamepad": ["Gamepad_Special_Right"] },
       { "action": "close", "is": "press", "says": "Close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] },
       { "action": "arms", "is": "hold", "says": "Take what is next to you, load the gun, hold for weapons", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"] },
@@ -119,11 +120,11 @@
       { "action": "guide", "is": "press", "says": "Show me around", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": [], "gamepad": ["Gamepad_RightShoulder"] },
       { "action": "link", "is": "press", "says": "Copy a link", "keyboard": ["KeyL"], "gamepad": ["Gamepad_FaceButton_Bottom"] },
-      { "action": "feats", "is": "press", "says": "Achievements", "keyboard": [], "gamepad": ["Gamepad_DPad_Up"] }
+      { "action": "feats", "is": "press", "says": "Messages", "keyboard": ["KeyJ"], "gamepad": ["Gamepad_DPad_Up"] }
     ]
   },
   "feats": {
-    "only": ["help", "close"],
+    "only": ["help", "close", "feats"],
     "controls": [{ "action": "leaf", "is": "stick", "says": "Scroll", "keyboard": [], "gamepad": ["Gamepad_Left2D"] }]
   },
   "cover": { "only": [], "controls": [] },

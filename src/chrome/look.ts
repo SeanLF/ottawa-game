@@ -12,12 +12,12 @@ const dream: typeof today = {
   text: "#4b5a3a", halo: "#f7faee", wet: "#2f7f85", place: "#2f3b22", photo: "#1a7bf2",
 };
 const night: typeof today = {
-  land: "#23262a", park: "#26352b", wood: "#22302a", water: "#17324a", building: "#2e3238", rim: "#3a3f46",
-  edge: "#1a1c1f", lane: "#3d4249", main: "#4a5058", fast: "#6a5933", path: "#34383d", rail: "#3f444a",
-  text: "#c3c7cc", halo: "#23262a", wet: "#8fc0e2", place: "#eceef0", photo: "#5aa9ff",
+  land: "#1c1f23", park: "#1d3a29", wood: "#193223", water: "#1c4d78", building: "#4b525c", rim: "#727b87",
+  edge: "#121416", lane: "#79828d", main: "#98a2ae", fast: "#c09a45", path: "#87919c", rail: "#6d757e",
+  text: "#eceff2", halo: "#14171a", wet: "#b4dcf8", place: "#ffffff", photo: "#5aa9ff",
 };
 export type Look = "today" | "dream" | "night";
-const looks: Record<Look, typeof today> = { today, dream, night };
+export const looks: Record<Look, typeof today> = { today, dream, night };
 export const lookOf = (dreaming: boolean, dark: boolean): Look => (dark ? "night" : dreaming ? "dream" : "today");
 type Tone = keyof typeof today;
 const wear: [RegExp, Tone, Tone?][] = [

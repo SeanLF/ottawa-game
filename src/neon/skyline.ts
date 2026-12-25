@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { patch } from "../core";
+import { patch, sunWay } from "../core";
 import { AIR } from "./shader";
 import { bridgesOf, type Piece, stackOf, type Tower } from "./stack";
 import towers from "./towers.json";
@@ -22,32 +22,40 @@ const body = `vec2 flatT = position.xz * size.xy + inward * size.w, wayT = vec2(
 vec3 outT = vec3(normal.x * wayT.x - normal.z * wayT.y, normal.y, -(normal.x * wayT.y + normal.z * wayT.x));
 float growT = uNeon.x * uNeon.x * (3.0 - 2.0 * uNeon.x), upT = spot.z + position.y * size.z; upT = uStreet + (upT - uStreet) * growT;
 transformed = vec3(spot.x + flatT.x * wayT.x - flatT.y * wayT.y, upT, -(spot.y + flatT.x * wayT.y + flatT.y * wayT.x));
-vKind = kind; vWall = vec2(dot(flatT, vec2(-normal.z, normal.x)) + 400.0, position.y * size.z); vOut = outT; vAir = transformed; vHigh = size.z; vNormal = normalize(normalMatrix * outT);
+vKind = kind; vWall = vec2(dot(flatT, vec2(-normal.z, normal.x)) + 400.0, position.y * size.z); vOut = outT; vAir = transformed; vHigh = size.z;
 if (uNeon.x < 0.004) transformed = vec3(0.0, -900.0, 0.0);`;
-const front = `
-if (vKind.y > 4.5) { diffuseColor.rgb = vec3(0.0); totalEmissiveRadiance = vec3(1.6, 0.05, 0.03) * smoothstep(0.1, 0.6, sin(uT * 1.7 + vKind.x * 40.0)); }
-else if (vKind.y > 3.5) { diffuseColor.rgb = vec3(0.02); totalEmissiveRadiance = mix(vec3(1.0, 0.50, 0.16), vec3(0.25, 0.95, 0.90), step(0.72, vKind.x)) * 0.85 * step(abs(vOut.y), 0.5); }
-else {
-  float ribT = 0.5 + 0.5 * step(0.5, fract(vWall.x / 7.2)); diffuseColor.rgb = mix(vec3(0.020, 0.027, 0.030), vec3(0.042, 0.046, 0.046), vKind.w) * mix(1.0, ribT, 0.35);
-  if (vKind.y < 2.5 && abs(vOut.y) < 0.5) {
-    vec2 cellT = vWall / (vKind.y < 0.5 ? vec2(2.3, 3.2) : vKind.y < 1.5 ? vec2(7.0, 3.2) : vec2(1.9, 6.4)), pxT = max(fwidth(cellT), vec2(1e-4)), midT = fract(cellT) - 0.5, gapT = vKind.y < 0.5 ? vec2(0.31, 0.27) : vKind.y < 1.5 ? vec2(0.47, 0.20) : vec2(0.27, 0.44);
-    vec2 inT = clamp((gapT - abs(midT)) / pxT + 0.5, 0.0, 1.0) ; float farT = smoothstep(0.35, 0.95, max(pxT.x, pxT.y)), meanT = 4.0 * gapT.x * gapT.y;
-    vec2 idT = floor(cellT), bigT = floor(cellT / vec2(5.0, 4.0)); float zoneT = snowH(bigT + vKind.x * 91.0), shareT = vKind.z * mix(0.35, 1.9, zoneT * zoneT) + 0.9 * step(0.965, snowH(vec2(idT.y, vKind.x * 57.0)));
-    float oneT = snowH(idT + vKind.x * 173.0), onT = step(oneT, shareT) * (0.45 + 0.9 * snowH(idT.yx + 7.7)), dimT = clamp(shareT, 0.0, 1.0) * 0.8 * (0.6 + 0.8 * snowH(bigT.yx + vKind.x));
-    float coldT = step(0.90, snowH(idT * 1.7 + vKind.x * 31.0)) * step(0.6, zoneT); vec3 warmT = mix(vec3(1.0, 0.42, 0.10), vec3(1.0, 0.66, 0.32), snowH(idT + 3.1));
-    vec3 litT = mix(mix(warmT, vec3(0.42, 0.92, 0.95), coldT) * onT * inT.x * inT.y, vec3(1.0, 0.52, 0.19) * dimT * meanT, farT);
-    totalEmissiveRadiance = litT * 1.15 * mix(0.25, 1.0, uNeon.x);
-  }
-  float edgeT = vHigh - vWall.y; if (vKind.y < 2.5 && vKind.x > 0.78) totalEmissiveRadiance += vec3(0.20, 0.85, 0.80) * smoothstep(0.9, 0.5, edgeT) * step(abs(vOut.y), 0.5) * 0.9;
+/** Lit windows on a wall, in metres along and up it: near ones one by one, far ones as a mean, so nothing glitters. */
+export const PANES = `
+vec3 neonPanes(vec2 wall, float own, float kind, float lit) {
+  vec2 cell = wall / (kind < 0.5 ? vec2(2.3, 3.2) : kind < 1.5 ? vec2(7.0, 3.2) : vec2(1.9, 6.4)), px = max(fwidth(cell), vec2(1e-4)), mid = fract(cell) - 0.5, gap = kind < 0.5 ? vec2(0.31, 0.27) : kind < 1.5 ? vec2(0.47, 0.20) : vec2(0.27, 0.44);
+  vec2 cover = clamp((gap - abs(mid)) / px + 0.5, 0.0, 1.0), id = floor(cell), big = floor(cell / vec2(5.0, 4.0)); float far = smoothstep(0.35, 0.95, max(px.x, px.y)), mean = 4.0 * gap.x * gap.y;
+  float zone = snowH(big + own * 91.0), share = lit * mix(0.35, 1.9, zone * zone) + 0.9 * step(0.965, snowH(vec2(id.y, own * 57.0)));
+  float on = step(snowH(id + own * 173.0), share) * (0.45 + 0.9 * snowH(id.yx + 7.7)), dim = clamp(share, 0.0, 1.0) * 0.8 * (0.6 + 0.8 * snowH(big.yx + own)), cold = step(0.90, snowH(id * 1.7 + own * 31.0)) * step(0.6, zone);
+  vec3 warm = mix(vec3(1.0, 0.42, 0.10), vec3(1.0, 0.66, 0.32), snowH(id + 3.1));
+  return mix(mix(warm, vec3(0.42, 0.92, 0.95), cold) * on * cover.x * cover.y, vec3(1.0, 0.52, 0.19) * dim * mean, far) * 1.15;
 }`;
-export const skyline = (): THREE.Mesh => {
+const front = `
+float sideT = step(abs(vOut.y), 0.5);
+if (vKind.y > 4.5) diffuseColor.rgb = vec3(1.6, 0.05, 0.03) * smoothstep(0.1, 0.6, sin(uT * 1.7 + vKind.x * 40.0));
+else if (vKind.y > 3.5) diffuseColor.rgb = mix(vec3(1.0, 0.50, 0.16), vec3(0.25, 0.95, 0.90), step(0.72, vKind.x)) * 0.85 * sideT;
+else {
+  float ribT = 0.5 + 0.5 * step(0.5, fract(vWall.x / 7.2)), dayT = 1.0 - uNight; vec3 wallT = mix(vec3(0.050, 0.068, 0.075), vec3(0.105, 0.115, 0.115), vKind.w) * mix(1.0, ribT, 0.35);
+  diffuseColor.rgb = wallT * (mix(vec3(0.030, 0.085, 0.100), vec3(0.75, 0.85, 0.95), dayT) * (0.75 + 0.35 * vOut.y) + vec3(1.0, 0.95, 0.85) * 2.2 * dayT * max(dot(vOut, uSun), 0.0));
+  if (vKind.y < 2.5) diffuseColor.rgb += (neonPanes(vWall, vKind.x, vKind.y, vKind.z) * mix(1.0, 0.25, dayT) + vec3(0.18, 0.76, 0.72) * smoothstep(0.9, 0.5, vHigh - vWall.y) * step(0.78, vKind.x)) * sideT;
+}
+diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir);`;
+/** The towers of the city, and the same once more for the wet ground: one draw call each. */
+export const skyline = (): [seen: THREE.Mesh, mirrored: THREE.Mesh] => {
   const all = (towers as Tower[]).flatMap(stackOf), pieces: Piece[] = [...all, ...bridgesOf(towers as Tower[])], g = block(), many = (of: (p: Piece) => number[]) => new THREE.InstancedBufferAttribute(Float32Array.from(pieces.flatMap(of)), 4);
   g.setAttribute("spot", many((p) => [p.x, p.y, p.z, p.turn]));
   g.setAttribute("size", many((p) => [p.w, p.d, p.h, p.cut]));
   g.setAttribute("kind", many((p) => [p.seed, p.front, p.lit, p.tone]));
   g.instanceCount = pieces.length;
-  const material = patch(new THREE.MeshLambertMaterial({ fog: false }), "neon-tower", `${head} uniform float uStreet;`, body, `${head.replaceAll(/attribute [^;]+;/g, "")}\n${AIR}`, { emissivemap_fragment: front, opaque_fragment: "gl_FragColor.rgb = neonAir(gl_FragColor.rgb, vAir);" }, { uStreet: { value: 62 } }), mesh = new THREE.Mesh(g, material);
-  mesh.frustumCulled = false;
-  mesh.name = "skyline";
-  return mesh;
+  const make = (): THREE.Mesh => {
+    const m = new THREE.Mesh(g, patch(new THREE.MeshBasicMaterial({ fog: false }), "neon-tower", `${head} uniform float uStreet;`, body, `${head.replaceAll(/attribute [^;]+;/g, "")} uniform vec3 uSun;\n${AIR}\n${PANES}`, { color_fragment: front }, { uStreet: { value: 62 }, uSun: { value: sunWay } }));
+    m.frustumCulled = false;
+    m.name = "skyline";
+    return m;
+  };
+  return [make(), make()];
 };

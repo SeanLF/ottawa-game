@@ -23,6 +23,7 @@ import type { Piece } from "./furnish";
 import { dreamed } from "./dreamed";
 import places from "./places.json";
 import { garden, type Goods, things } from "./things";
+import { walkersNear } from "./walkers";
 
 const BITE = 3, FIRST = 22, SOON = 7, TRICKLE = 45, HOLD = 4, PATIENCE = 600, SETTLE = 900, DENSE = 9, WARM = new THREE.Color(0.72, 0.64, 0.52);
 /** Metres to the nearest door beyond which nobody moves or is drawn in the halls: behind its glass they are 30 pixels tall there. */
@@ -134,7 +135,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     before: (l: Lane): Point => [...spotOf(l.door, 0, -l.door.run - 0.9)],
     outside: (l: Lane, far: number): Point => [...spotOf(l.door, 0, sizes.front + far)],
     ground: walk.ground,
-    posts: (x: number, y: number, z: number) => { const { goods, standers, feast } = now(), stuff = goods?.posts(x, y, z) ?? [], folk = layers().people ? standers?.posts(x, y, z) ?? [] : [], tree = feast?.all.visible && z < plan.stories[0].floor + 1 ? feast.posts : []; return folk.length || tree.length ? [...stuff, ...folk, ...tree] : stuff; },
+    posts: (x: number, y: number, z: number) => { const { goods, standers, feast } = now(), stuff = goods?.posts(x, y, z) ?? [], folk = layers().people ? walkersNear(crowds, walk.near(z).level, x, y, [...(standers?.posts(x, y, z) ?? [])]) : [], tree = feast?.all.visible && z < plan.stories[0].floor + 1 ? feast.posts : []; return folk.length || tree.length ? [...stuff, ...folk, ...tree] : stuff; },
     /** Everybody who is in the halls now, for the checks. */
     seen: (): [x: number, y: number, z: number][] => [...(now().standers?.here() ?? []).map((g): [number, number, number] => [g.x, g.y, g.z]), ...crowds.flatMap((c) => c.people.map((q): [number, number, number] => [q.x, q.y, plan.stories.find((s) => s.level === c.level)?.floor ?? 0]))],
     hit: (px: number, py: number): Hit | null => {

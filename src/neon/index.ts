@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { CELL, HALF, me, patch } from "../core";
+import { CELL, HALF, me, onChip, patch } from "../core";
 import { toneOf } from "../signs";
 import look from "./look.json";
+import { lightsOf, mirror, wallsOf } from "./mirror";
 import { advert, bright, model, quiet } from "./quiet";
 import { skyline } from "./skyline";
-import { glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, WIDE } from "./shader";
+import { AIR, glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, WIDE } from "./shader";
 import { frontsOf, type Lamp, lampsOf, postsOf, type Tube, tubesOf } from "./tubes";
 
 type Lit = Block & { pools?: Float32Array };
@@ -35,9 +36,11 @@ const words = () => {
   Object.assign(t, { format: THREE.RedFormat, anisotropy: 8, flipY: false });
   return { t, cuts: cuts.map(({ x, y, wide }) => [(x - 4) / canvas.width, (y - HIGH / 2 + 2) / canvas.height, (wide + 8) / canvas.width, (HIGH - 4) / canvas.height]) };
 };
-export const neon = (scene: THREE.Scene, blocks: ReadonlyMap<string, Lit>) => {
-  const { t, cuts } = words(), group = new THREE.Group(), built = new Map<string, { block: Lit; mesh: THREE.Mesh | null; lamps: Lamp[] }>();
-  const material = patch(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), "neon-tube", "attribute vec4 cell; attribute vec4 lit; varying vec4 vCell; varying vec4 vLit; varying float vHere;", "vCell = cell; vLit = lit; vHere = 1.0 - dreamAt(vec2(position.x, -position.z));", "varying vec4 vCell; varying vec4 vLit; varying float vHere; uniform sampler2D says;", {
+export const neon = (scene: THREE.Scene, blocks: ReadonlyMap<string, Lit>, height: (x: number, y: number) => number | null) => {
+  const { t, cuts } = words(), chip = onChip(), group = new THREE.Group(), built = new Map<string, { block: Lit; mesh: THREE.Mesh | null; lamps: Lamp[]; below: THREE.Object3D[] }>();
+  if (!chip) throw new Error("no chip");
+  const under = mirror(chip), [towers, sunk] = skyline();
+  const [material, twin] = [0, 1].map(() => patch(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), "neon-tube", "attribute vec4 cell; attribute vec4 lit; varying vec4 vCell; varying vec4 vLit; varying float vHere; varying vec3 vAir;", "vAir = position; vCell = cell; vLit = lit; vHere = 1.0 - dreamAt(vec2(position.x, -position.z));", `varying vec4 vCell; varying vec4 vLit; varying float vHere; varying vec3 vAir; uniform sampler2D says;\n${AIR}`, {
     color_fragment: `
 vec3 hueT = hueOf(vLit.x); float kindT = vLit.y, ownT = vLit.z, blinkT = 1.0 - 0.8 * step(0.94, fract(ownT * 7.0 + floor(uT * 9.0) * 0.618)) * step(0.82, fract(ownT * 31.0)); vec2 uvT = vCell.xy;
 if (kindT < 0.5) diffuseColor.rgb = mix(hueT, vec3(1.0), 0.15) * 1.7;
@@ -45,8 +48,8 @@ else if (kindT > 1.5) { float inkT = texture2D(says, uvT).r, haloT = textureLod(
 else { float lineT = 0.75 + 0.25 * sin(vCell.w * 90.0), slideT = fract(ownT * 5.0 + uT * 0.05); vec3 otherT = hueOf(vLit.x + 2.0); vec2 q = vec2(vCell.z, vCell.w);
   float waveT = 0.5 + 0.5 * sin(q.x * 9.0 + sin(q.y * 6.0 + uT * 0.6 + ownT * 40.0) * 2.0 + uT * 0.5), sunT = smoothstep(0.30, 0.28, distance(q, vec2(0.5 + 0.2 * sin(ownT * 60.0), 0.62)) + 0.03 * step(0.5, fract(q.y * 14.0)) * step(q.y, 0.62));
   vec3 backT = mix(hueT * 0.22, otherT * 0.30, waveT * q.y) + otherT * sunT * 0.55; diffuseColor.rgb = (backT * 1.25 + vec3(0.10) * step(0.985, fract(q.y - slideT))) * lineT; }
-if (vHere < 0.98) discard; diffuseColor.rgb *= uNeon.x;`,
-  }, { says: { value: t } });
+if (vHere < 0.98) discard; diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir) * uNeon.x;`,
+  }, { says: { value: t } }));
   const meshOf = (tubes: Tube[]): THREE.Mesh | null => {
     if (!tubes.length) return null;
     const at: number[] = [], cell: number[] = [], lit: number[] = [], index: number[] = [];
@@ -112,10 +115,13 @@ if (vHere < 0.98) discard; diffuseColor.rgb *= uNeon.x;`,
     at = { x: me.x, y: me.y };
     changed = false;
   };
-  const drop = (key: string): void => { const had = built.get(key); if (!had) return; if (had.mesh) { group.remove(had.mesh); had.mesh.geometry.dispose(); } built.delete(key); changed = true; };
-  group.add(skyline());
+  const drop = (key: string): void => { const had = built.get(key); if (!had) return; if (had.mesh) { group.remove(had.mesh); had.mesh.geometry.dispose(); } for (const o of had.below) { under.near.remove(o); (o as THREE.Mesh).geometry.dispose(); } built.delete(key); changed = true; };
+  group.add(towers);
+  under.all.add(sunk);
   scene.add(group);
   return {
+    /** Draws the reflection for the wet streets, just before the picture itself. */
+    reflect: (eye: THREE.PerspectiveCamera): void => { if (uNeon.value.y > 0.01) under.draw(eye, height(me.x, me.y) ?? 60); else under.off(); },
     lamps: () => [...built.values()].reduce((n, b) => n + b.lamps.length, 0),
     step: (now: number): void => {
       const on = uNeon.value.x > 0.004;
@@ -127,7 +133,9 @@ if (vHere < 0.98) discard; diffuseColor.rgb *= uNeon.x;`,
       if (near) {
         const { key, block } = near, tubes = tubesOf(block.whole, advert, look.density, look.says.length, (b) => !model(block.own[b])), mesh = meshOf(tubes);
         if (mesh) group.add(mesh);
-        built.set(key, { block, mesh, lamps: [...lampsOf(tubes, block.signs, bright, toneOf), ...frontsOf(block.whole, bright, (b) => model(block.own[b])), ...postsOf(block.pools ?? [], () => true)] });
+        const lamps = [...lampsOf(tubes, block.signs, bright, toneOf), ...frontsOf(block.whole, bright, (b) => model(block.own[b])), ...postsOf(block.pools ?? [], () => true)], below: THREE.Object3D[] = [wallsOf(block.whole), lightsOf(lamps, colours), ...(mesh ? [new THREE.Mesh(mesh.geometry, twin)] : [])], x = block.i * CELL + HALF, y = block.j * CELL + HALF;
+        for (const o of below) { o.userData.far = (a: number, b: number) => Math.hypot(a - x, b + y); under.near.add(o); }
+        built.set(key, { block, mesh, lamps, below });
         changed = true;
       }
       if (now > due && (changed || Math.hypot(at.x - me.x, at.y - me.y) > STEP)) { due = now + PAUSE; spread(); }
