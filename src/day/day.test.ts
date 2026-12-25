@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { crowd, draws, HOMES, wheels } from "./busy.ts";
-import { about, type Date3, easter, falls, ordinary } from "./date.ts";
+import { about, type Date3, easter, falls, ordinary, schoolbus } from "./date.ts";
 import { table, type Use, USES } from "./shape.ts";
 import { lit, margins } from "./shut.ts";
 
@@ -53,4 +53,9 @@ test("shops shut by the clock: a bank before a cafe, a cafe before a restaurant,
 test("offices go dark after seven with a few left on, homes light up instead", () => {
   const [day, home] = lit(wednesday, 10), [late, supper] = lit(wednesday, 20), [deep] = lit(wednesday, 3);
   assert.ok(day === 1 && late < 0.25 && late > 0.1 && deep > 0.02 && deep < 0.08 && supper > 0.8 && home < 0.3);
+});
+test("a school bus drives on a school morning and afternoon, never today", () => {
+  const term = about(on("2026-12-17")), eve = about(on("2026-12-24"));
+  assert.deepEqual([3, 8, 12, 15, 20].map((h) => schoolbus(term, h) > 0), [false, true, false, true, false]);
+  for (let h = 0; h < 24; h += 1) assert.equal(schoolbus(eve, h), 0);
 });

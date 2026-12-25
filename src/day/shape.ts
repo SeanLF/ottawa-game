@@ -14,6 +14,8 @@ export const shape = z.strictObject({
   feast: z.record(z.enum(USES), share), idle: z.partialRecord(z.enum(USES), share),
   /** How much of the traffic only passes through and does not care what stands beside the street. */
   through: z.object({ cars: share, bikes: share }), rest: z.object({ cars: hours, bikes: hours }), floor: share,
+  /** When school buses drive on a school day, and their share among the kinds of cars in traffic.json. */
+  bus: z.strictObject({ hours: z.array(z.tuple([z.number().min(0).max(24), z.number().min(0).max(24)])), share: z.number().min(0).max(5) }),
   holidays: z.array(z.union([fixed, nth, before, easter])), eves: z.array(z.strictObject({ month: z.int().min(1).max(12), day: z.int().min(1).max(31), shut: z.number().min(12).max(24) })),
   rooms: z.array(z.strictObject({ room: z.int().min(1).max(11), name: z.string(), work: open, saturday: open, sunday: open, feast: open, late: z.number().min(20).max(30).optional() })),
   lit: z.object({ offices: curve, homes: curve }),

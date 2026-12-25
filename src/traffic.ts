@@ -16,7 +16,7 @@ import { type Rider, riders as crowd } from "./riders";
 import rules from "./traffic.json";
 import type { Box } from "./transit/sight";
 import { garage, packed, type Vehicle, type Yard } from "./wheels";
-import { much } from "./day";
+import { buses as school, much } from "./day";
 import { layers } from "./world";
 
 interface Way { ends: [number, number]; lanes: [forth: number, back: number]; wide: number; pace: number; rank: number; up: boolean; bike: number; at: number[]; far: number[]; long: number }
@@ -34,7 +34,7 @@ const chosen = <T extends string>(table: Record<T, number>, toss: number): T => 
 const spread = async <T>(work: Generator<void, T>): Promise<T> => { for (let t = performance.now(); ;) { const step = work.next(); if (step.done) return step.value; if (performance.now() - t > 5) { await new Promise((go) => { setTimeout(go); }); t = performance.now(); } } };
 export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const json = <T>(url: string) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
-  const [net, riders, ...lists] = await Promise.all([drives(), crowd(scene), ...["index", "bikes", "helmets"].map((name) => json<Vehicle[]>(`/models/rides/${name}.json?3`))]), list = lists.flat();
+  const [net, riders, ...lists] = await Promise.all([drives(), crowd(scene), ...["index", "school-1", "bikes", "helmets"].map((name) => json<Vehicle[]>(`/models/rides/${name}.json?3`))]), list = lists.flat();
   const chance = lots(Math.floor(Math.random() * 1e9) + 3), arms = new Map<number, number[]>(), near = new Map<string, Set<number>>(), signs = new Map<string, number[]>();
   const ways: Way[] = net.ways.map(([a, b, f, back, wide, kmh, rank, up, bike, ...at], me2) => {
     const far = [0];
@@ -135,7 +135,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const way = [...here][Math.floor(chance() * here.size)], w = ways[way], forth = w.lanes[1] ? chance() < 0.5 : true;
       if ((bike ? !w.bike || (w.bike === 1 && chance() < 0.5) : crews ? w.rank < crews.rank : w.rank < 0 || chance() > 0.25 + w.rank * 0.2) || w.long < 14 || crossings.tight.has(way) || (!bike && crammed(way, forth) > THICK) || (fleet !== "ploughs" && quieter(w, fleet))) continue;
       const count = w.lanes[forth ? 0 : 1], size = crews ? Math.min(count, Number(chosen(crews.teams, chance()))) : 1, crew: Crew | null = crews && { route: [[way, forth]], gang: [] }, along = chance() * 0.9, made: Ride[] = [];
-      const id = chosen(rule.kinds as Record<string, number>, chance()), kind = yard?.list.findIndex((q) => q.id === id) ?? -1, car = yard?.list[kind], paint = new THREE.Color("paints" in rule ? chosen(rule.paints as Record<string, number>, chance()) : "#ffffff");
+      const id = chosen((fleet === "cars" ? { ...rule.kinds, schoolbus: school() } : rule.kinds) as Record<string, number>, chance()), kind = yard?.list.findIndex((q) => q.id === id) ?? -1, car = yard?.list[kind], paint = new THREE.Color("paints" in rule ? chosen(rule.paints as Record<string, number>, chance()) : "#ffffff");
       if (kind < 0 || (yard && yard.slots.length < size)) return;
       for (let q = 0; q < size; q += 1) {
         const file = size - 1 - q, n = crew ? berth(count, file) : Math.floor(chance() * count), path: Path = { at: [], up: [], far: [], pace: [] };

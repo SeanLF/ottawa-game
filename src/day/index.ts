@@ -4,7 +4,7 @@ import flows from "../flow.json";
 import { uLit, uShut } from "../season";
 import { world } from "../world";
 import { crowd, HOMES, type Mix, wheels } from "./busy";
-import { about, type Date3, type Day, ordinary } from "./date";
+import { about, type Date3, type Day, ordinary, schoolbus } from "./date";
 import type { Grid } from "./shape";
 import { lit, margins } from "./shut";
 
@@ -48,6 +48,8 @@ export const much = (who: Who, x: number, y: number): number => {
   known.set(key, out);
   return out;
 };
+/** The weight of school buses among the cars at this moment. */
+export const buses = (): number => schoolbus(day(), world.get().hour);
 /** Changes whenever `much` may answer differently: every ten minutes of the city's clock and with the date. */
 export const tick = (): string => { refresh(); return stamp; };
 export const schoolsNear = (x: number, y: number, reach: number): Grid["schools"] => schools.filter((s) => Math.hypot(s[1] - x, s[2] - y) < reach);

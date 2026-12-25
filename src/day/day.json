@@ -18,6 +18,7 @@
     "bikes": [10, 6, 4, 2, 2, 4, 10, 22, 42, 66, 84, 92, 94, 94, 94, 90, 82, 70, 56, 42, 30, 22, 17, 13]
   },
   "floor": 0.02,
+  "bus": { "hours": [[7.25, 9], [14.5, 16.25]], "share": 1.1 },
   "holidays": [
     { "name": "New Year", "month": 1, "day": 1 },
     { "name": "Family Day", "month": 2, "weekday": 1, "nth": 3 },
