@@ -1,4 +1,5 @@
 import { see } from "../../chrome/view";
+import { alarm } from "../../alarm.ts";
 import { z } from "zod";
 import type { Board, End } from "../board";
 import type { Module, Spot } from "..";
@@ -203,7 +204,7 @@ export const start: Module["start"] = async (stage, row) => {
   return {
     step: (dt, ready) => {
       const t = uni.uT.value, you = stage.player(), up = ready && !over && !!you && !you.rides;
-      if (gun?.step(dt, up, undead.map(target), weapon()).bang) loud = { x: me.x, y: me.y, t, far: wrong === t ? rules.panics : rules.loud, sure: wrong === t };
+      if (gun?.step(dt, up, undead.map(target), weapon()).bang) { loud = { x: me.x, y: me.y, t, far: wrong === t ? rules.panics : rules.loud, sure: wrong === t }; alarm.raise({ kind: "shot", x: me.x, y: me.y, by: "player", t }); }
       if (Math.abs(shove.x) + Math.abs(shove.y) > 0.05) { stage.view?.push(shove.x * dt, shove.y * dt); const k = Math.exp(-STEP_BACK * dt); shove = { x: shove.x * k, y: shove.y * k }; }
       lights.now = undead;
       if (undead.length && ready && (groans -= dt) < 0) { groans = 1.4 + Math.random() * 2.6; const [near, way] = undead.map((b) => [b, heard(b)] as const).sort((a, b) => a[1].far - b[1].far)[0]; if (way.far < 30) (isDog(near) ? sounds.bark : sounds.groan)(way); }

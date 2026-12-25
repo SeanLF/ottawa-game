@@ -1,3 +1,4 @@
+import { alarm } from "../alarm.ts";
 import { see, show } from "../chrome/view";
 import { input } from "../controls";
 import { me, uni } from "../core";
@@ -86,6 +87,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
       if (!gun?.step(dt, drawn, [], last).bang) return;
       if (bang?.t !== t) bang = { x: me.x, y: me.y, t, far: STARTLES };
       did(grave() ? "memorial" : "bang");
+      alarm.raise({ kind: "shot", x: me.x, y: me.y, by: "player", t });
       happen("fired", grave() ? "memorial" : "street");
     },
     fallen: (p: Person): boolean => hit.has(p),
