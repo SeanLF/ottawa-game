@@ -4,7 +4,10 @@ import rules from "./life.json" with { type: "json" };
 
 export interface Guest { x: number; y: number; z: number; face: number; does: "stand" | "talk" | "hear" | "sit" }
 const lot = (k: number, n: number): number => { const v = Math.sin(k * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); };
-export const guestsAt = (stop: Stop): Guest[] => {
+/** The benches on the ice: by the fire and along the lane, whoever sits there. */
+export const seatsAt = (stop: Stop): Guest[] => guestsOf(stop, () => 0).filter((g) => g.does === "sit");
+export const guestsAt = (stop: Stop): Guest[] => guestsOf(stop, lot);
+const guestsOf = (stop: Stop, lot: (k: number, n: number) => number): Guest[] => {
   if (!wide(stop)) return [];
   const p = placed(stop), out: Guest[] = [], { huts, benches, fire, hut: [, deep] } = rules.winter;
   const add = (back: number, along: number, over: number, high: number, to: [along: number, over: number], does: Guest["does"]) => { const { put } = facing(stop, p.side, back), [x, y, z] = put(along, over, high), [tx, ty] = put(...to, high); out.push({ x, y, z, face: Math.atan2(ty - y, tx - x), does }); };

@@ -12,7 +12,8 @@
     "weapon": { "leaves": 1, "says": "Held a weapon", "fine": 2500, "charge": "Waving a weapon" },
     "bang": { "leaves": 2, "says": "Fired a gun", "fine": 750, "charge": "Noise complaint" },
     "shot": { "leaves": 2, "says": "Shot somebody", "fine": 60000, "charge": "Shot somebody" },
+    "blow": { "leaves": 2, "says": "Hit somebody", "fine": 45000, "charge": "Hit somebody" },
     "memorial": { "leaves": 5, "says": "Fired at the War Memorial", "fine": 0, "charge": "The War Memorial" },
-    "mountie": { "leaves": 2, "says": "Shot a Mountie", "fine": 150000, "charge": "Shot a Mountie" }
+    "mountie": { "leaves": 2, "says": "Hurt a Mountie", "fine": 150000, "charge": "Hurt a Mountie" }
   }
 }

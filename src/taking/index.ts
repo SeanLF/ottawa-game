@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { learning } from "../chrome/learning.ts";
 import { hush, note, show } from "../chrome/view";
 import { input } from "../controls";
 import { me, uni } from "../core";
@@ -35,7 +36,7 @@ type Loose = Folk["herd"][number];
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
 type Prize = Spot & { ride?: Ride; stands?: Parked; rider?: Person; loose?: Loose; small?: Small };
 const TELLS = 1.2, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4, KEEPS = 12, GONE = 120, GUIDES = 7, HORNS = 45, STOREY = 2.2, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
-const ROOMS = new Set(["armed", "wheel", "thumb", ...Object.keys(register)]);
+const ACCIDENTS = new Set(["ran", "crash", "bump", "crowd"]), ROOMS = new Set(["armed", "wheel", "thumb", ...Object.keys(register)]);
 /** Whatever somebody rides or has left standing near him, he can take, and leave anywhere again. */
 export const taking = (site: Site) => {
   const robbed = new Map<Person, number>(), locked = new Map<string, Parked>(), gone = new Set<string>(), left: Parked[] = [], sound = whistle();
@@ -47,7 +48,7 @@ export const taking = (site: Site) => {
   const law = wanted(site, sound, () => { const own = taken.now; gun?.calm(); if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; }, (p) => gun?.fallen(p) ?? false, posts);
   const roams = (): boolean => world.get().game === "none";
   const minded = (): boolean => { const { mounties, game } = world.get(); return mounties && game === "none"; };
-  const did = (...deed: Parameters<typeof law.did>): void => { if (minded()) law.did(...deed); };
+  const did = (...deed: Parameters<typeof law.did>): void => { if (minded() && !(learning.on && ACCIDENTS.has(deed[0]))) law.did(...deed); };
   const heard = (p: Spot) => { const dx = p.x - me.x, dy = p.y - me.y; return { left: Math.sin(Math.atan2(dy, dx) - me.look), far: Math.hypot(dx, dy) }; };
   const modelOf = ({ ride, stands, small }: Prize): string => (ride ?? stands)?.model ?? small?.fleet ?? "horse";
   const mountOf = (p: Prize): Mount => { const model = modelOf(p); return { ride: rides.takes[model].ride as Vehicle, model, paint: p.ride ? `#${p.ride.paint.getHexString()}` : p.stands?.paint ?? "" }; };
@@ -235,7 +236,7 @@ export const taking = (site: Site) => {
   const shows = (): void => {
     const now = gun?.state(), up = now?.up ?? false, t = uni.uT.value;
     if (!up) drawn = t;
-    const leaves = law.board(), hurt = Math.round(worn.now), board = leaves || up || hurt ? { ...(leaves ?? EMPTY), ...(now && up && { counts: [{ says: now.loads ? "Loading" : now.says, value: now.rounds }], ...(t - drawn < GUIDES && { keys: [{ action: input.device() === "pad" ? "arms" : "board", says: "Load" }, { action: "wheel", says: "Put away" }] }) }), ...(hurt && { counts: [{ says: last.ride ? rows[last.ride as Vehicle].label : "", value: WRECK - hurt, tone: hurt > ram.smokes ? "#e5484d" : hurt > 25 ? "#e2a336" : "#46a758" }] }), sight: !now || !up ? "off" as const : now.scope && now.aim > 0.85 ? "scope" as const : now.aim > 0.5 ? "aim" as const : "hip" as const, hits: now?.hits ?? 0 } : null, next = JSON.stringify(board);
+    const leaves = law.board(), hurt = Math.round(worn.now), board = leaves || up || hurt ? { ...(leaves ?? EMPTY), ...(now && up && { counts: now.rounds === null ? [] : [{ says: now.loads ? "Loading" : now.says, value: now.rounds }], ...(t - drawn < GUIDES && { keys: [now.rounds === null ? { action: "fire", says: "Swing" } : { action: input.device() === "pad" ? "arms" : "board", says: "Load" }, { action: "wheel", says: "Put away" }] }) }), ...(hurt && { counts: [{ says: last.ride ? rows[last.ride as Vehicle].label : "", value: WRECK - hurt, tone: hurt > ram.smokes ? "#e5484d" : hurt > 25 ? "#e2a336" : "#46a758" }] }), sight: !now || !up ? "off" as const : now.scope && now.aim > 0.85 ? "scope" as const : now.aim > 0.5 ? "aim" as const : "hip" as const, hits: now?.hits ?? 0 } : null, next = JSON.stringify(board);
     if (next !== told) { told = next; show("game", board); }
   };
   return {
@@ -255,7 +256,7 @@ export const taking = (site: Site) => {
       if (pose.ride && roams() && crowd) { gun?.teach(); rams(crowd, pose.ride as Vehicle, pose.speed, dt); }
       for (const [one] of wrecks) if (!site.street()?.parked.includes(one)) wrecks.delete(one);
       smokes();
-      if (out && here && roams()) runsOver(pose);
+      if (out && here && roams() && !learning.on) runsOver(pose);
       const row = pose.ride ? rows[pose.ride as Vehicle] : null, kind = row?.motor ? "bike" : row?.engine ? build(pose.ride as Vehicle) : null;
       engine.step(dt, kind && kind !== "light" ? VOICES[kind] : null, pose.speed, Math.max(input.hold("rise"), input.stick("walk")[1]), kind ? pose.drift : 0);
       if (kind && site.view) tyres ??= skid(site.view.scene);
@@ -266,7 +267,7 @@ export const taking = (site: Site) => {
       gun?.rest(game !== "none");
       if (game === "none") { gun?.step(dt, ready && here !== null && pose.ride === null && !law.held()); shows(); } else told = "";
       const was = near, eye = { x: me.x, y: me.y, look: me.look }, riders = law.riders(), known = (all: Prize[]): Prize[] => all.map((p) => (was && same(was, p) ? Object.assign(was, { x: p.x, y: p.y }) : p));
-      near = ready && here && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
+      near = ready && here && !pose.sits && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
       taken.near = near ? mountOf(near) : riders.length || crowd?.herd.length ? { ride: "horse", model: "horse", paint: "" } : null;
       if (!near) { if (was) hush(); said = 0; return; }
       if (near !== was || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: hint(near, pose.ride !== null), action: by() }, SHOW); }

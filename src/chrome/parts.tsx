@@ -105,7 +105,7 @@ const Round = () => {
           <svg viewBox="0 0 24 24" className="absolute -top-4 -left-4 size-8 fill-[#d52b1e] stroke-white stroke-[1.5] drop-shadow-[0_1px_3px_#0008]" style={{ rotate: `${turn.toFixed(2)}rad` }}><path strokeLinejoin="round" d="M12 3L20 19L12 15L4 19Z" /></svg>
         </span>
       ))}
-      {(hearts || counts.length > 0) && !end && !drained && <Card role="region" aria-label="Game" className="pointer-events-none absolute bottom-10 left-3.5 flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0 max-sm:bottom-24">
+      {(hearts || counts.length > 0 || keys.length > 0) && !end && !drained && <Card role="region" aria-label="Game" className="pointer-events-none absolute bottom-10 left-3.5 flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0 max-sm:bottom-24">
         {hearts && <span role="img" aria-label={`${hearts[0]} of ${hearts[1]} hearts`} className="flex gap-0.5">{Array.from({ length: hearts[1] }, (_, k) => <Sf key={k} name={k < hearts[0] ? "heart.fill" : "heart"} className={cn("size-4.5 transition-colors duration-200", k < hearts[0] ? "text-[#e5484d]" : "text-muted-foreground")} />)}</span>}
         {counts.map((c) => <span key={c.says} role="img" aria-label={`${c.says}: ${c.value}`} className="flex items-center gap-1 text-[0.8125rem]">{c.tone && <i aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: c.tone }} />}<span className="font-normal text-muted-foreground">{c.says}</span>{c.value}</span>)}
         {keys.map((k) => <span key={k.action} className="flex items-center gap-1 text-[0.8125rem] font-normal text-muted-foreground"><Keys action={k.action} />{k.says}</span>)}
@@ -212,8 +212,6 @@ export const { registry } = defineRegistry(catalog, {
       const [value, set] = useBoundProp<boolean>(props.checked ?? undefined, bindings?.checked);
       return <Switch aria-label={props.label} checked={value ?? false} onCheckedChange={set} className="data-checked:bg-[#34c759] group-aimed/field:border-white/80 group-aimed/field:data-unchecked:bg-black/20 group-aimed/field:focus-visible:shadow-aim-inside" />;
     },
-    Lines: ({ children }) => <>{children}</>,
-    Line: ({ props }) => <p className="text-[0.9375rem] leading-7 font-semibold transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0">{props.parts.map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</p>,
     Game: () => <Round />,
     Stats: ({ children }) => <Stats>{children}</Stats>,
     Frames: () => <canvas ref={bind("frames")} width={360} height={72} className="mb-1.5 h-9 w-59" />,

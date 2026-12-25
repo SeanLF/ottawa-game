@@ -34,7 +34,7 @@ export const views = (player: Player): void => {
     if (sky.up !== wasOut) lends();
     const now = player.onIce(), { ride, camera } = world.get();
     /** Said again while he stands on the ice in his boots, for the first time may lie behind the loading screen. */
-    if (now && ride === "walk" && camera !== "photo" && see("ready") && see("hand") === "empty" && !see("told") && said < TIMES) { said += 1; offer("arms", "Put on the skates"); }
+    if (now && ride === "walk" && camera !== "photo" && see("ready") && see("hand") === "empty" && !player.seated() && !see("told") && said < TIMES) { said += 1; offer("arms", "Put on the skates"); }
     if (now === iced) return;
     iced = now;
     said = 0;

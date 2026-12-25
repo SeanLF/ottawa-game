@@ -12,6 +12,8 @@ import { me as body } from "../core";
 import { hold } from "./hold";
 import { type Mount, nameOf, taken } from "./taken.ts";
 import type { Player } from "./player";
+import { sits } from "./sits";
+import { offered } from "../seats/places.ts";
 
 const WARMS = 3, DEEP = 400, SOON = 4, NEAR = 1.0, NOD = 16, FLAT = 1.5, THICK = 0.16;
 export const self = async (scene: THREE.Scene, player: Player) => {
@@ -28,6 +30,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     if (!made.has(name)) { made.set(name, null); flights[fly](scene, flyers[fly]).then(keep(name)).catch((e) => { console.warn(`no ${name}`, String(e)); }); }
     return made.get(name) ?? null;
   };
+  const seated = (): Drawer | null => { if (!made.has("sits")) { made.set("sits", null); sits(scene, id, bones).then(keep("sits")).catch((e) => { console.warn("he cannot sit", String(e)); }); } return made.get("sits") ?? null; };
   const around = air(scene);
   all.name = "me";
   all.visible = false;
@@ -35,9 +38,10 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   return (dt: number, outside: boolean): void => {
     const now = player.pose();
     nod += (now.jolt - nod) * (1 - Math.exp(-NOD * dt));
-    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : null, drawn = comes && cold.has(comes) ? null : comes;
+    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, other = taken.now?.ride === p.ride ? taken.now : null, comes = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : p.sits ? seated() : null, drawn = comes && cold.has(comes) ? null : comes;
     if (soon > 0 && outside && (soon -= dt) <= 0) flew("arms");
     around(dt, p);
+    if (offered.now) seated();
     if (taken.near) fetched(taken.near.ride, taken.near);
     for (const draw of made.values()) {
       const left = draw && cold.get(draw);

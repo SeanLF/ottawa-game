@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { layered, type PadKey } from "../controls";
 import { glyphs, keyOn } from "../controls/family.ts";
 import { keyName } from "../controls/resolve.ts";
+import type { Side } from "./guide.ts";
 import { Kbd } from "./ui/kbd";
 import { useView } from "./view";
 
@@ -19,9 +20,9 @@ export const Cue = ({ action, className }: { action: string; className?: string 
 };
 export const Shown = ({ on, className, children }: { on: boolean; className?: string; children: ReactNode }) => <span aria-hidden={!on} className={cn("flex transition-opacity duration-150", !on && "opacity-0", className)}>{children}</span>;
 export const Keys = ({ action, className }: { action: string; className?: string }) => {
-  const device = useView("device"), c = useView("keys").find((one) => one.action === action), key = c?.keyboard[0], k = keyOn(useView("family"), c?.gamepad);
+  const device = useView("device"), c = useView("keys").find((one) => one.action === action), key = c?.keyboard[0], click = !key && action === "fire", k = keyOn(useView("family"), c?.gamepad);
   if (device === "touch" || !(key || k)) return null;
-  return <span className="inline-grid place-items-center *:col-start-1 *:row-start-1">{key && <Shown on={device === "mouse"}><Kbd className={className}>{cap(key)}</Kbd></Shown>}{k && <Shown on={device === "pad"}><PadGlyph k={k} className={className} /></Shown>}</span>;
+  return <span className="inline-grid place-items-center *:col-start-1 *:row-start-1">{(key || click) && <Shown on={device === "mouse"}><Kbd className={className}>{key ? cap(key) : "Click"}</Kbd></Shown>}{k && <Shown on={device === "pad"}><PadGlyph k={k} className={className} /></Shown>}</span>;
 };
 export const Sign = ({ action, off = false, className }: { action: string; off?: boolean; className?: string }) => {
   const on = useView("device") === "pad" && !off, k = keyOn(useView("family"), useView("keys").find((c) => c.action === action)?.gamepad);
@@ -32,12 +33,13 @@ export const Cues = ({ actions, className }: { actions: string[]; className?: st
   return <ul className={className}>{actions.map((action) => { const c = all.find((one) => one.action === action), keys = [...new Set(c?.gamepad.map((k) => k.split(":")[0] as PadKey))]; return c && <li key={action} className="flex items-center gap-1">{(c.is === "stick" ? keys : keys.slice(0, 1)).map((k) => <PadGlyph key={k} k={k} />)}{c.says}</li>; })}</ul>;
 };
 const deeper = [...layered("sheet"), ...layered("world")], big = "-my-0.5 size-6.5 align-middle";
-export const Slot = ({ action }: { action: string }) => {
+/** The key or button of an action; of a stick on a keyboard one side alone, when asked. */
+export const Slot = ({ action, side }: { action: string; side?: Side }) => {
   const pad = useView("device") === "pad", family = useView("family"), all = [...useView("keys"), ...deeper].filter((c) => c.action === action);
   if (pad) {
     const keys = all.flatMap((c) => c.gamepad), k = keyOn(family, keys);
     return k ? <PadGlyph k={k} className={big} /> : keys.some((one) => one.startsWith("Gamepad_DPad")) ? <Sf name="dpad" label="D-pad" className={big} /> : null;
   }
   const c = all.find((one) => one.keyboard.length);
-  return <span className="inline-flex gap-1 align-middle">{c?.keyboard.slice(0, c.is === "stick" ? 4 : 1).map((k) => <Kbd key={k} className="h-6 min-w-6 text-[0.8125rem] text-foreground">{cap(k)}</Kbd>)}</span>;
+  return <span className="inline-flex gap-1 align-middle">{c?.keyboard.filter((k) => !side || k.endsWith(side)).slice(0, c.is === "stick" ? 4 : 1).map((k) => <Kbd key={k} className="h-6 min-w-6 text-[0.8125rem] text-foreground">{cap(k)}</Kbd>)}</span>;
 };

@@ -1,0 +1,42 @@
+import { hush, note, see } from "../chrome/view";
+import { input } from "../controls";
+import { me } from "../core";
+import type { Player } from "../player/player";
+import { world } from "../world";
+import { banks, offered, type Seat } from "./places.ts";
+import { meant } from "./rest.ts";
+
+const LOOKS = 0.25, SLOW = 0.25, SHOW = 1600, AGAIN = 1, SAYS = "Sit down", ROOMS = new Set(["thumb"]);
+/** Offers him the seat that he stands at, and lets him up again. */
+export const resting = (walker: Player): { step: (dt: number) => void } => {
+  let since = 0, said = 0;
+  const mine = (): boolean => see("told") && see("notice").says === SAYS;
+  const free = (): boolean => { const { game, camera, ride } = world.get(); return see("ready") && game === "none" && camera !== "photo" && ride === "walk" && see("hand") === "empty" && me.lift < 0.5 && input.layers.every((l) => ROOMS.has(l)); };
+  const seat = (): Seat | null => {
+    const z = walker.eye();
+    if (z === null || !free() || walker.trip() || walker.speed() > SLOW) return null;
+    const all = [...banks.values()];
+    return meant({ x: me.x, y: me.y, z: z + me.lift, look: me.look }, all.flatMap((b) => [...b.near(me.x, me.y)]), all.flatMap((b) => [...(b.sat?.() ?? [])]));
+  };
+  input.on("sit", () => {
+    if (walker.seated()) return walker.sit(null);
+    const to = seat();
+    if (!to || !walker.sit(to)) return false;
+    offered.seated = true;
+    if (see("notice").action) hush();
+    return true;
+  });
+  return { step: (dt) => {
+    offered.seated = walker.seated();
+    if (walker.seated()) { if (see("hand") !== "empty" || world.get().game !== "none") walker.sit(null); offered.now = false; return; }
+    if ((since += dt) < LOOKS) return;
+    since = 0;
+    said += LOOKS;
+    /** What else he could take or do here goes first, and so does news. */
+    offered.now = (!see("told") || mine()) && seat() !== null;
+    if (!offered.now) { if (mine()) hush(); return; }
+    if (mine() && said < AGAIN) return;
+    said = 0;
+    note({ symbol: "", says: SAYS, action: "arms" }, SHOW);
+  } };
+};
