@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import motions from "../player/rides.json" with { type: "json" };
 import street from "../traffic.json" with { type: "json" };
-import { headway, landing, meant, rides, upset } from "./taking.ts";
+import { beside, headway, landing, meant, rides, upset } from "./taking.ts";
 
 const me = { x: 0, y: 0, look: 0 };
 test("he is offered the ride he looks at, not one behind him or out of reach", () => {
@@ -35,4 +35,9 @@ test("a bike that stands with its nose to a shop window is turned to the open st
   assert.equal(headway({ x: 0, y: 0, face: 0 }, () => true), 0);
   assert.equal(headway({ x: 0, y: 0, face: 0 }, shop), Math.PI);
   assert.equal(headway({ x: 0, y: 0, face: 0 }, (x) => shop(x) && x > -3), Math.PI / 2);
+});
+test("he gets into a bus at the door next to him, not at its middle", () => {
+  const bus = { front: 4.5, rear: -4.7, wide: 2.6 };
+  assert.deepEqual(beside({ x: 10, y: 0 }, 1, 0, bus, { x: 13, y: 5 }), { x: 13, y: 1.3 });
+  assert.deepEqual(beside({ x: 10, y: 0 }, 1, 0, bus, { x: 30, y: 0 }), { x: 14.5, y: 0 });
 });

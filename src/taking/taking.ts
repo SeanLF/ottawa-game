@@ -37,3 +37,8 @@ export const headway = ({ x, y, face }: Spot & { face: number }, free: (x: numbe
   for (const turn of [Math.PI, Math.PI / 2, -Math.PI / 2]) { const open = run(face + turn); if (far < ROAD && open > far) { far = open; best = face + turn; } }
   return best;
 };
+/** The point of a car, bus or plough that is nearest to him, a step inside its skin. */
+export const beside = ({ x, y }: Spot, dx: number, dy: number, { front, rear, wide }: { front: number; rear: number; wide: number }, by: Spot): Spot => {
+  const along = Math.max(rear, Math.min(front, (by.x - x) * dx + (by.y - y) * dy)), off = Math.max(-wide / 2, Math.min(wide / 2, (by.y - y) * dx - (by.x - x) * dy));
+  return { x: x + dx * along - dy * off, y: y + dy * along + dx * off };
+};

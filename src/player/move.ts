@@ -12,7 +12,7 @@ export interface Assist { push: number; until: number; fade: number }
 export interface Tight { cruise: number; hurry: number }
 /** What brake and stick together do: the grip that is left, and how fast the back comes round, in rad/s. */
 export interface Drift { grip: number; spin: number }
-export interface Wheels { label: string; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number; limit?: Limit; assist?: Assist; knock: Knock; dread: number; berth?: Berth; needs?: Need[]; stroke?: Stroke; team?: Team; quiet?: number; bend?: Tight; drift?: Drift; paved?: Partial<Wheels>; rough?: Partial<Wheels> }
+export interface Wheels { label: string; /** Nobody owns one: he takes it from the street. */ found?: boolean; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number; limit?: Limit; assist?: Assist; knock: Knock; dread: number; berth?: Berth; needs?: Need[]; stroke?: Stroke; team?: Team; quiet?: number; bend?: Tight; drift?: Drift; paved?: Partial<Wheels>; rough?: Partial<Wheels> }
 export type Ride = keyof typeof table;
 export type Vehicle = Exclude<Ride, "walk">;
 export const rows: { walk: Feet } & Record<Vehicle, Wheels> = table as { walk: Feet } & Record<Vehicle, Wheels>;
@@ -20,6 +20,8 @@ export const rows: { walk: Feet } & Record<Vehicle, Wheels> = table as { walk: F
 const grounds = new Map<Vehicle, Record<Footing, Wheels>>((Object.entries(rows) as [Vehicle, Wheels][]).flatMap(([id, row]) => (row.paved ? [[id, { ice: row, smooth: { ...row, ...row.paved }, rough: { ...row, ...row.rough } }]] : [])));
 export const rowOn = (ride: Vehicle, on: Footing | null): Wheels => (on && grounds.get(ride)?.[on]) || rows[ride];
 export const vehicles = (Object.keys(table) as Ride[]).filter((r): r is Vehicle => r !== "walk");
+/** What stands in the menus and on the wheel: everything he need not take from somebody. */
+export const owned = (id: string): boolean => !(id in rows) || !("found" in rows[id as Ride]);
 export const STEP = 1 / 120, G = 9.81, DAZED = 0.9;
 export interface Motion { vx: number; vy: number; face: number; lean: number; down: number; sway: number; jolt: number; /** Where in a stride a skater is, 0 to 1. */ beat: number; /** How hard skates or a sled brake, 0 to 1. */ stop: number; /** How the line of a team bends, in 1/m to the left. */ bend: number; /** How far the back has come round, 0 to 1. */ drift: number; /** The speed a bend took, in m/s, which comes back when it opens. */ due: number }
 export interface Wish { ahead: number; side: number; go: number; brake: number; hurry: boolean; look: number }

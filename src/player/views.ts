@@ -1,7 +1,7 @@
 import { input } from "../controls";
 import { offer, show as tell } from "../chrome/view";
 import { type State, world } from "../world";
-import { rows } from "./move.ts";
+import { owned, rows } from "./move.ts";
 import type { Player } from "./player";
 
 const ORDER: State["camera"][] = ["eyes", "shoulder", "photo"], FADE = "opacity 0.25s", LOOK = 300;
@@ -11,7 +11,7 @@ export const views = (player: Player): void => {
   const show = (on: boolean) => { if (panels) { panels.style.transition = FADE; panels.style.opacity = on ? "" : "0"; panels.inert = !on; } };
   const back = () => world.set({ camera: before === "photo" ? "eyes" : before });
   if (world.get().camera === "photo") world.set({ camera: "eyes" });
-  if (world.get().ride !== "walk") last = world.get().ride;
+  if (world.get().ride !== "walk" && owned(world.get().ride)) last = world.get().ride;
   input.on("view", () => world.set({ camera: ORDER[(ORDER.indexOf(world.get().camera) + 1) % ORDER.length] }));
   input.on("board", () => { if (world.get().camera !== "photo") world.set({ ride: world.get().ride === "walk" ? last : "walk" }); });
   input.on("panels", () => show(panels?.inert ?? false));
@@ -30,7 +30,7 @@ export const views = (player: Player): void => {
     if (now.camera !== old.camera) { before = old.camera; const on = now.camera === "photo"; input.layer("photo", on); show(!on); }
     if (now.ride === old.ride) return;
     tell("told", false);
-    if (now.ride !== "walk") { last = now.ride; if (now.camera === "eyes") { lent = true; world.set({ camera: "shoulder" }); } }
+    if (now.ride !== "walk") { if (owned(now.ride)) last = now.ride; if (now.camera === "eyes") { lent = true; world.set({ camera: "shoulder" }); } }
     else if (lent) { lent = false; if (now.camera === "shoulder") world.set({ camera: "eyes" }); }
   });
 };

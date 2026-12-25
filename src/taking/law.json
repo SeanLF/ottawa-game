@@ -1,13 +1,13 @@
 {
-  "numbers": { "most": 5, "falls": 10, "tells": 2, "far": 22, "close": 5, "touch": 0.75, "brisk": 2.4, "bumps": 3, "within": 12, "passes": 1.7, "crowd": 5, "swift": 3.2, "eyes": 48, "walks": 1.7, "jogs": 3.8, "runs": 6.6, "strolls": 7, "holds": 1.2, "grips": 0.35, "escapes": 3.4, "arrives": 45, "trots": 5.8, "gallops": 10.4, "leans": 2 },
-  "comes": [{ "foot": 1, "horse": 0 }, { "foot": 1, "horse": 1 }, { "foot": 1, "horse": 2 }, { "foot": 1, "horse": 4 }, { "foot": 1, "horse": 6 }],
+  "numbers": { "most": 5, "falls": 10, "tells": 2, "far": 22, "close": 5, "touch": 0.75, "brisk": 2.4, "bumps": 3, "within": 12, "passes": 1.7, "crowd": 5, "swift": 3.2, "eyes": 48, "walks": 1.7, "jogs": 3.8, "runs": 6.6, "strolls": 7, "holds": 1.2, "grips": 0.35, "escapes": 3.4, "arrives": 45, "trots": 7, "gallops": 12.6, "leans": 2 },
+  "comes": [{ "foot": 1, "horse": 0 }, { "foot": 2, "horse": 1 }, { "foot": 3, "horse": 2 }, { "foot": 3, "horse": 4 }, { "foot": 4, "horse": 6 }],
   "gives": {
     "ride": { "leaves": 1, "says": "Took a {ride}" },
     "horse": { "leaves": 2, "says": "Took a Mountie's horse" },
     "bump": { "leaves": 1, "says": "Bumped into people" },
     "crowd": { "leaves": 1, "says": "Rode through a crowd" },
     "weapon": { "leaves": 1, "says": "Held a weapon" },
-    "bang": { "leaves": 1, "says": "Fired a gun" },
+    "bang": { "leaves": 2, "says": "Fired a gun" },
     "shot": { "leaves": 2, "says": "Shot somebody" },
     "mountie": { "leaves": 2, "says": "Shot a Mountie" }
   }

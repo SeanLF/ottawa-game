@@ -14,7 +14,7 @@ import { world } from "../world";
 import { armed } from "./armed.ts";
 import { rules } from "./law.ts";
 import { changes, KINDS, waiting } from "./stands.ts";
-import { headway, landing, meant, rides, type Spot, upset } from "./taking.ts";
+import { beside, headway, landing, meant, rides, type Spot, upset } from "./taking.ts";
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
@@ -27,7 +27,7 @@ const ROOMS = new Set(["armed", "wheel", ...Object.keys(register)]);
 export const taking = (site: Site) => {
   const robbed = new Map<Person, number>(), locked = new Map<string, Parked>(), gone = new Set<string>(), left: Parked[] = [], sound = whistle();
   let stocked = -99, near: Prize | null = null, said = 0, last = site.pose(), ruled: Folk | null = null, gun: ReturnType<typeof armed> | null = null, told = "null", pressed = 0;
-  const law = wanted(site, sound, () => { const own = taken.now; gun?.calm(); if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; });
+  const law = wanted(site, sound, () => { const own = taken.now; gun?.calm(); if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; }, (p) => gun?.fallen(p) ?? false);
   const minded = (): boolean => { const { mounties, game } = world.get(); return mounties && game === "none"; };
   const did = (...deed: Parameters<typeof law.did>): void => { if (minded()) law.did(...deed); };
   const heard = (p: Spot) => { const dx = p.x - me.x, dy = p.y - me.y; return { left: Math.sin(Math.atan2(dy, dx) - me.look), far: Math.hypot(dx, dy) }; };
@@ -35,9 +35,12 @@ export const taking = (site: Site) => {
   const mountOf = (p: Prize): Mount => { const model = modelOf(p); return { ride: rides.takes[model].ride as Vehicle, model, paint: p.ride ? `#${p.ride.paint.getHexString()}` : p.stands?.paint ?? "" }; };
   const thing = ({ ride, stands, rider, loose }: Prize): object | undefined => ride ?? stands ?? rider ?? loose;
   const same = (a: Prize | null, b: Prize): boolean => a !== null && thing(a) === thing(b);
+  const motorOf = (model: string) => (rows[rides.takes[model]?.ride as Vehicle]?.found ? site.street()?.make(model) ?? null : null);
+  /** Where he would get in: the nearest point of the body, for a car is long. */
+  const side = (at: Spot, dx: number, dy: number, body: { front: number; rear: number; wide: number } | null): Spot => (body ? beside(at, dx, dy, body, me) : { x: at.x, y: at.y });
   const offers = (): Prize[] => {
     const street = site.street(), open = (model: string): boolean => model in rides.takes;
-    return [...(street ? [...street.rides.filter((r) => r.rider && !r.rider.child && open(r.model) && !rowOf(street.who(r)).spared).map((ride) => ({ x: ride.x, y: ride.y, ride })), ...street.parked.filter((s) => open(s.model)).map((stands) => ({ x: stands.x, y: stands.y, stands }))] : []), ...(site.crowd()?.herd ?? []).map((loose) => ({ x: loose.x, y: loose.y, loose }))];
+    return [...(street ? [...street.rides.filter((r) => open(r.model) && (r.rider ? !r.rider.child && !rowOf(street.who(r)).spared : r.yard !== null)).map((ride) => ({ ...side(ride, ride.dx, ride.dy, ride.rider ? null : ride), ride })), ...street.parked.filter((s) => open(s.model)).map((stands) => ({ ...side(stands, Math.cos(stands.face), Math.sin(stands.face), motorOf(stands.model)), stands }))] : []), ...(site.crowd()?.herd ?? []).map((loose) => ({ x: loose.x, y: loose.y, loose }))];
   };
   const far = (p: Spot): boolean => Math.hypot(p.x - me.x, p.y - me.y) > GONE;
   /** Bikes stand at the bike stands around him; the ones he took do not come back, and what he left behind long ago is cleared away. */
@@ -59,9 +62,11 @@ export const taking = (site: Site) => {
     if (!own) return;
     const { x, y, z, face } = last, side = [1, -1].map((s) => ({ x: x + Math.sin(face) * BESIDE * s, y: y - Math.cos(face) * BESIDE * s })).find((p) => site.free(p.x, p.y)) ?? { x, y };
     if (own.ride === "horse") { if (horse !== null) crowd?.herd.push({ kind: horse, ...side, z, face }); return; }
-    const one = street?.park({ model: own.model, paint: own.paint, ...side, z, face });
+    const motor = motorOf(own.model), one = street?.park({ model: own.model, paint: own.paint, ...(motor ? { x, y } : side), z, face });
+    if (motor) { const out = landing({ x, y, face }, { x: x - Math.sin(face), y: y + Math.cos(face) }, motor.wide / 2 + BESIDE, site.free); me.x = out.x; me.y = out.y; }
     if (one) left.push(one);
   };
+  const driver = (crowd: Folk): string => { const all = crowd.people.filter((p) => !crowd.child(p) && !crowd.spared(p) && !law.is(p)); return all.length ? crowd.nameOf(all[Math.floor(Math.random() * all.length)]).replace(/-.*$/, "") : "Male_Adult_01"; };
   const take = (): boolean => {
     const street = site.street(), crowd = site.crowd(), prize = near;
     if (!prize || !street || !crowd) return false;
@@ -70,7 +75,7 @@ export const taking = (site: Site) => {
     if (prize.ride) {
       const got = street.take(prize.ride);
       if (!got) return false;
-      const spot = landing(got, from, rides.aside, site.free), who = crowd.alight(got.rider, { ...spot, z: got.z, face: Math.atan2(got.y - spot.y, got.x - spot.x) });
+      const motor = motorOf(got.model), spot = landing(got, from, motor ? motor.wide / 2 + BESIDE : rides.aside, site.free), who = crowd.alight(got.rider || driver(crowd), { ...spot, z: got.z, face: Math.atan2(got.y - spot.y, got.x - spot.x) });
       if (who) { robbed.set(who, uni.uT.value); sound.shout(heard(who), crowd.nameOf(who).startsWith("Female")); }
       did("ride", who !== null, rides.takes[got.model].says);
       at = got;

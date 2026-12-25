@@ -7,7 +7,15 @@
     "bike-road": { "ride": "bike", "says": "bike" },
     "bike-carrier": { "ride": "bike", "says": "bike" },
     "bike-electric": { "ride": "ebike", "says": "e-bike" },
-    "bike-cargo": { "ride": "cargo", "says": "cargo bike" }
+    "bike-cargo": { "ride": "cargo", "says": "cargo bike" },
+    "sedan": { "ride": "car", "says": "car" },
+    "suv": { "ride": "car", "says": "car" },
+    "hatch": { "ride": "car", "says": "car" },
+    "van": { "ride": "car", "says": "van" },
+    "taxi": { "ride": "car", "says": "taxi" },
+    "truck": { "ride": "truck", "says": "truck" },
+    "schoolbus": { "ride": "bus", "says": "school bus" },
+    "plough": { "ride": "truck", "says": "snow plough" }
   },
   "robbed": [
     { "act": "startle", "lasts": 1 },

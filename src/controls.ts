@@ -48,11 +48,15 @@ addEventListener("keydown", (e) => {
   if (e.code === "Space") e.preventDefault();
   if (e.code === "Tab") { if (document.activeElement !== document.body) return; e.preventDefault(); }
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  ended.delete(e.code);
   const c = press(e.code, (one) => one.keyboard.some((k) => k.length === 1 ? e.key === k : e.code === k));
   if (c && (FIELDS.includes(c.action) || /^F\d/.test(e.code))) e.preventDefault();
 });
-addEventListener("keyup", (e) => counts.delete(e.code));
-addEventListener("blur", () => counts.clear());
+/** A key let go stays down for one whole frame, so the shortest tap is seen even when a frame takes long. */
+const ended = new Map<string, number>();
+let frames = 0;
+addEventListener("keyup", (e) => { if (counts.has(e.code)) ended.set(e.code, frames + 1); });
+addEventListener("blur", () => { counts.clear(); ended.clear(); });
 addEventListener("pointerdown", (e) => use(e.pointerType === "mouse" ? "mouse" : "touch"), true);
 addEventListener("pointermove", (e) => {
   if (e.pointerType !== "mouse" || device === "mouse") return;
@@ -90,7 +94,7 @@ export const input = {
   stick,
   hold,
   on: (action: string, job: () => unknown) => { if (!known.has(action)) throw new Error(`no control ${action}`); jobs.set(action, job); },
-  run: (action: string) => { jobs.get(action)?.(); },
+  run: (action: string): unknown => jobs.get(action)?.(),
   heard: (f: () => void) => { heard.add(f); },
   layer: (name: string, on: boolean) => {
     if (layers.includes(name) === on) return;
@@ -102,6 +106,8 @@ export const input = {
   read: (still: boolean) => {
     const all = still ? [] : navigator.getGamepads().filter((p) => p !== null), was = new Set(down);
     held = holderOf(all, held);
+    frames += 1;
+    for (const [code, last] of ended) if (frames > last) { ended.delete(code); counts.delete(code); }
     down.clear();
     for (const [k, at] of Object.entries(padSticks) as [PadStick, number][]) {
       sticks[k] = [soft(held?.axes[at] ?? 0), -soft(held?.axes[at + 1] ?? 0)];

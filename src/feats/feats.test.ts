@@ -24,7 +24,7 @@ test("nothing rewards aiming at a child", () => {
   for (const { id, when } of feats) if (["hit", "head", "cured"].includes(when.event)) { assert.ok(when.kinds, `${id} names what is hit`); assert.ok(!when.kinds.some((k) => /child|kid|boy|girl/.test(k)), id); }
 });
 test("the table names only places and rides that exist, and no two rows share a name", () => {
-  const all = Object.keys(rides).length - 1;
+  const all = Object.entries(rides).filter(([id, row]) => id !== "walk" && !("found" in row)).length;
   for (const { id, when } of feats) {
     if (when.event === "place") for (const k of when.kinds ?? []) assert.ok(places.some((p) => p.name === k), `${id}: ${k}`);
     if (when.event === "rode") for (const k of when.kinds ?? []) assert.ok(k in rides || k === "air", `${id}: ${k}`);

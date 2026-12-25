@@ -31,8 +31,8 @@ const BUSY = ["map", "find", "tell", "world", "feats", "sheet", "menu", "over", 
 interface Button { action: string; press: Press; tap: () => void; page: () => number }
 /** Each button that opens the wheel, what a tap of it does, and the page it opens. */
 const buttons: Button[] = [
-  { action: "wheel", press: { since: null, open: false }, page: () => (see("hand") !== "empty" ? 0 : world.get().ride !== "walk" ? RIDES : page), tap: () => { const now = inUse(world.get(), see("hand")); if (now) away(now); else if (last) use(last); } },
-  { action: "board", press: { since: null, open: false }, page: () => RIDES, tap: () => input.run("board") },
+  { action: "wheel", press: { since: null, open: false }, page: () => (see("hand") !== "empty" ? 0 : world.get().ride !== "walk" ? RIDES : page), tap: () => { const now = inUse(world.get(), see("hand")); if (now) away(now); else if (world.get().ride !== "walk") world.set({ ride: "walk" }); else if (last) use(last); } },
+  { action: "board", press: { since: null, open: false }, page: () => RIDES, tap: () => { if (world.get().ride !== "walk" || input.run("take") !== true) input.run("board"); } },
 ];
 export const wheel = {
   turn,

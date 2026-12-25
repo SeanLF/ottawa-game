@@ -13,14 +13,14 @@ import type { whistle } from "./whistle.ts";
 
 const FRESH = 7, FAR = 140, SETTLED = 0.6;
 /** The maple leaves he has, and the Mounties who come for them. They are loaded with the first leaf. */
-export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: () => string) => {
+export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: () => string, fallen: (p: Person) => boolean) => {
   let law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), board: Board | null = null, end: End = null, rose = -99, known = 0, top = 0, chase: Awaited<ReturnType<typeof officers>> | null = null, asked = false;
   const grown = (): Person[] => { const crowd = site.crowd(); return crowd ? crowd.people.filter((p) => !crowd.child(p)) : []; };
   const call = (): void => {
     const crowd = site.crowd();
     if (asked || !crowd) return;
     asked = true;
-    import("./officers.ts").then((m) => m.officers({ ...site, crowd: () => crowd }, rules, comes, sound)).then((now) => { chase = now; }).catch((e) => { asked = false; console.warn("no officers", String(e)); });
+    import("./officers.ts").then((m) => m.officers({ ...site, fallen, crowd: () => crowd }, rules, comes, sound)).then((now) => { chase = now; }).catch((e) => { asked = false; console.warn("no officers", String(e)); });
   };
   const freed = (): void => {
     const to = release(grown(), me, FAR, (p) => outlook(p, site.free));

@@ -8,7 +8,8 @@ import rides from "../player/rides.json" with { type: "json" };
 import { aimed, all, assigned, inUse, pages, type Press, pressed, quicks, standard } from "./slots.ts";
 
 test("every ride and every game is on the wheel, with a picture and a name", () => {
-  for (const id of [...Object.keys(rides), ...Object.keys(games)]) assert.ok(all.has(id), id);
+  for (const [id, row] of Object.entries(rides)) assert.equal(all.has(id), !("found" in row), id);
+  for (const id of Object.keys(games)) assert.ok(all.has(id), id);
   for (const s of all.values()) { assert.ok(existsSync(new URL(`../chrome/symbols/${s.symbol}.png`, import.meta.url)), s.symbol); assert.notEqual(s.says, ""); }
   const known = Object.values(sets).flatMap((s) => s.controls.map((c) => c.action));
   for (const { run } of all.values()) assert.ok(run === undefined || known.includes(run), run);
