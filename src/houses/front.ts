@@ -89,7 +89,7 @@ const leaf = (s: Sink, f: Frame, u0: number, u1: number, g: number, high: number
 const LOW = 13;
 const shop = (s: Sink, f: Frame, unit: Unit, u0: number, u1: number, at: Stand, tall: number, wall: Tone, own: Tone, across: Tone | null) => {
   const g = at.ground, high = g + Math.min(SHOP, tall - 0.6), z = -DEEP + 0.05, wide = u1 - u0;
-  const from = { none: null, left: u0 + 0.06, middle: (u0 + u1 - DOOR) / 2, right: u1 - DOOR - 0.06 }[unit.door], hole: Hole = { u0, u1, v0: g - 0.02, v1: high, shape: "flat" };
+  const from = { none: null, left: u0 + 0.06, middle: (u0 + u1 - DOOR) / 2, wood: (u0 + u1 - DOOR) / 2, right: u1 - DOOR - 0.06 }[unit.door], hole: Hole = { u0, u1, v0: g - 0.02, v1: high, shape: "flat" };
   if (at.fine) reveal(s, f, hole, DEEP, own);
   const run = (a: number, b: number) => {
     if (b - a < 0.25) return;
@@ -143,7 +143,12 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
       line.forEach((p, i) => { const q = (i + 1) % line.length; flat(s, f, [[p[0], p[1], z], [line[q][0], line[q][1], z], [inner[q][0], inner[q][1], z], [inner[i][0], inner[i][1], z]], own); });
       pane(s, f, line, -DEEP, stand.room, stand.seed, g);
       rect(s, f, h.u0, h.u1, spring - 0.05, spring + 0.05, z + 0.01, own);
-      if (unit.door === "none") { box(s, f, h.u0, h.u1, g, g + 0.6, -DEEP, -0.05, own); for (const t of [1 / 3, 2 / 3]) rect(s, f, h.u0 + wide * t - 0.03, h.u0 + wide * t + 0.03, g + 0.6, spring, z, own); }
+      if (unit.door === "wood") {
+        const n = Math.max(2, Math.round(wide / 1.05)), one = wide / n, deep = dim(own, 0.62);
+        rect(s, f, h.u0, h.u1, g, spring, z + 0.02, own);
+        for (let k = 0; k < n; k += 1) { const u = h.u0 + one * k; if (k) rect(s, f, u - 0.02, u + 0.02, g, spring, z + 0.03, deep); for (const [v0, v1] of [[0.25, 1], [1.15, spring - g - 0.25]]) rect(s, f, u + 0.16, u + one - 0.16, g + v0, g + v1, z + 0.03, deep); }
+      }
+      else if (unit.door === "none") { box(s, f, h.u0, h.u1, g, g + 0.6, -DEEP, -0.05, own); for (const t of [1 / 3, 2 / 3]) rect(s, f, h.u0 + wide * t - 0.03, h.u0 + wide * t + 0.03, g + 0.6, spring, z, own); }
       else { const m = (h.u0 + h.u1) / 2; for (const [p, q] of [[m - 0.95, m], [m, m + 0.95]]) for (const [x0, x1, y0, y1] of [[p, p + 0.1, g, g + 2.3], [q - 0.1, q, g, g + 2.3], [p, q, g + 2.16, g + 2.3], [p, q, g, g + 0.7]]) rect(s, f, x0, x1, y0, y1, z + 0.02, own); }
       hood(s, f, h, 0.02, 0.26, 0.07, 0, trim);
     }
@@ -178,8 +183,8 @@ const swags = (s: Sink, f: Frame, { tall, each, tone: hex }: NonNullable<Face["s
 };
 /** Posts, decks and a low roof before the house, as most old houses here have them. */
 const porch = (s: Sink, f: Frame, p: NonNullable<Face["porch"]>, at: Stand, first: number, each: number) => {
-  const tone = dyed(p.tone, "boards"), roof = dyed(p.roof, "metal"), long = at.u1 - at.u0, a = at.u0 + long * p.span[0] + 0.05, b = at.u0 + long * p.span[1] - 0.05, d = p.deep, n = Math.max(1, Math.round((b - a) / 2.6)), low = at.ground + 0.32;
-  if (p.posts) box(s, f, a, b, at.ground - 0.4, low, 0, d, dim(tone, 0.8));
+  const tone = dyed(p.tone, "plaster"), floor = dim(dyed(p.tone, "boards"), 0.8), roof = dyed(p.roof, "metal"), long = at.u1 - at.u0, a = at.u0 + long * p.span[0] + 0.05, b = at.u0 + long * p.span[1] - 0.05, d = p.deep, n = Math.max(1, Math.round((b - a) / 2.6)), low = at.ground + 0.32;
+  if (p.posts) box(s, f, a, b, at.ground - 0.4, low, 0, d, floor);
   for (let k = 0; k < p.up; k += 1) {
     const v0 = k ? first + (k - 1) * each + 0.1 : low, v1 = p.posts ? first + k * each - 0.12 : at.ground + 2.85;
     if (p.posts) for (let j = 0; j <= n; j += 1) { const u = a + ((b - a - 0.2) * j) / n; box(s, f, u, u + 0.2, v0, v1, d - 0.24, d - 0.04, tone); }
