@@ -5,18 +5,21 @@ import type { Spot, Tube } from "./tubes.ts";
 export interface Shop { says: number; ratio: number; mark: number }
 /** What hangs large, and where: on so many of the places at a busy street, and of those elsewhere. */
 export interface Large { shops: readonly Shop[]; busy: (mx: number, my: number, nx: number, ny: number) => boolean; dense: number; thin: number }
-const HEADS = 5.2, OVER = 6, TALLEST = 26, WIDEST = 3.4, LEAST = 1.1, CLEAR = 9;
+const HEADS = 5.2, OVER = 6, TALLEST = 26, WIDEST = 3.4, LEAST = 1.1;
+/** So much of the street before a large sign is free of houses. */
+export const CLEAR = 9;
 /** A tall sign, from top to bottom: the symbol, then the name as wide as the symbol. All as shares of its width, but the three gaps. */
 export const LAID = { gap: 0.3, mark: 0.95, word: 0.95 } as const;
-/** Whether nothing of the same block stands within the next metres before a wall, so that no sign ends in the house beside it. */
-export const open = (walls: ArrayLike<number>, x: number, y: number, nx: number, ny: number): boolean => {
+/** The first wall of the same block that a level line from x, y meets within so many metres: which one, how far, and whether it faces the line squarely with its front. */
+export const across = (walls: ArrayLike<number>, x: number, y: number, nx: number, ny: number, most: number): { wall: number; far: number; faces: boolean } | null => {
+  let wall = -1, far = most, faces = false;
   for (let k = 0; k + 7 < walls.length; k += 8) {
     const ex = walls[k + 2] - walls[k], ey = walls[k + 3] - walls[k + 1], cross = nx * ey - ny * ex;
-    if (walls[k + 5] < HEADS || Math.abs(cross) < 1e-6) continue;
+    if (walls[k + 4] > HEADS || walls[k + 5] < HEADS || Math.abs(cross) < 1e-6) continue;
     const qx = walls[k] - x, qy = walls[k + 1] - y, t = (qx * ey - qy * ex) / cross, u = (qx * ny - qy * nx) / cross;
-    if (t > 0 && t < CLEAR && u >= 0 && u <= 1) return false;
+    if (t > 0 && t < far && u >= 0 && u <= 1) { wall = k; far = t; faces = cross < -0.9 * Math.hypot(ex, ey); }
   }
-  return true;
+  return wall < 0 ? null : { wall, far, faces };
 };
 /** One large sign on a stretch of wall: a screen that leans out over the street, or a tall sign across the pavement that may stand higher than the roof. */
 export const largeOn = (on: (s: number, z: number, off: number) => Spot, [ux, uy]: readonly number[], [nx, ny]: readonly number[], to: number, left: number, room: number, lot: number, shops: readonly Shop[], hues: number): Tube | null => {

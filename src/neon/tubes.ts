@@ -1,5 +1,5 @@
 import type { Sign } from "../signs.ts";
-import { type Large, largeOn, open } from "./large.ts";
+import { across, CLEAR, type Large, largeOn } from "./large.ts";
 import { chance } from "./rules.ts";
 
 export interface Density { panel: number; blade: number; crown: number; corner: number }
@@ -27,7 +27,7 @@ export const tubesOf = (walls: ArrayLike<number>, may: (x: number, y: number) =>
     for (let n = 0; n < slots; n += 1) {
       const lot = chance(own, n + 11), left = n * room;
       if (large && to > 8 && chance(lot, 21) < (busy ? large.dense : large.thin)) {
-        const [x, y] = on(left + room / 2, 0, 0.3), big = may(x, y) && open(walls, x, y, nx, ny) ? largeOn(on, [ux, uy], [nx, ny], to, left, room, lot, large.shops, HUES) : null;
+        const [x, y] = on(left + room / 2, 0, 0.3), big = may(x, y) && !across(walls, x, y, nx, ny, CLEAR) ? largeOn(on, [ux, uy], [nx, ny], to, left, room, lot, large.shops, HUES) : null;
         if (big) { out.push(big); continue; }
       }
       /** On the busy streets the large ones stand alone: small ones between them would only be noise. */

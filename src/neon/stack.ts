@@ -4,7 +4,7 @@ import { chance } from "./rules.ts";
 export type Tower = number[];
 /** A block of a tower: middle, foot, turn; width, depth, height, cut corners; seed, kind of front, share of lit windows, warmth. */
 export interface Piece { x: number; y: number; z: number; turn: number; w: number; d: number; h: number; cut: number; seed: number; front: number; lit: number; tone: number }
-export const FRONT = { panes: 0, bands: 1, ribs: 2, blind: 3, light: 4, beacon: 5 } as const;
+export const FRONT = { panes: 0, bands: 1, ribs: 2, blind: 3, light: 4, beacon: 5, bridge: 6 } as const;
 const JOINT = 5, STEP = 0.84;
 const local = (t: Tower, u: number, v: number): [number, number] => [t[0] + u * Math.cos(t[2]) - v * Math.sin(t[2]), t[1] + u * Math.sin(t[2]) + v * Math.cos(t[2])];
 /** A tower as blocks stacked on a real roof: each higher block is smaller or pushed aside, with a dark joint and at times a band of light between. No block reaches beyond the footprint by more than an eighth. */
@@ -43,7 +43,7 @@ export const bridgesOf = (towers: readonly Tower[], most = 95): Piece[] => {
       if (luck > 0.62) continue;
       used.set(a, (used.get(a) ?? 0) + 1);
       used.set(b, (used.get(b) ?? 0) + 1);
-      out.push({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: foot + (low - foot) * (0.22 + 0.4 * luck), turn: Math.atan2(b[1] - a[1], b[0] - a[0]), w: far, d: 8 + 6 * luck, h: 7 + 7 * chance(luck, 3), cut: 0, seed: luck, front: FRONT.bands, lit: 0.75, tone: 0.2 });
+      out.push({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: foot + (low - foot) * (0.22 + 0.4 * luck), turn: Math.atan2(b[1] - a[1], b[0] - a[0]), w: far, d: 8 + 6 * luck, h: 7 + 7 * chance(luck, 3), cut: 0, seed: luck, front: FRONT.bridge, lit: 0.75, tone: 0.2 });
     }
   });
   return out;

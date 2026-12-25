@@ -15,8 +15,13 @@
   "plain": "centre block|east block|west block|peace tower|library of parliament|supreme court|rideau hall",
   "projections": [
     { "x": 40, "y": 60, "z": 185, "wide": 105, "turn": 2.1, "kind": 0, "word": "TWO MOONS" },
-    { "x": 455, "y": 690, "z": 150, "wide": 80, "turn": 2.2, "kind": 1, "word": "MARCHÉ DE NUIT" },
-    { "x": -160, "y": -325, "z": 150, "wide": 80, "turn": 0.47, "kind": 2, "word": "LA PLUIE" },
+    { "x": 557, "y": 711, "z": 87, "wide": 20, "turn": 1.31, "kind": 0, "word": "NIGHT MARKET" },
+    { "x": 296, "y": 816, "z": 85, "wide": 18, "turn": 1.32, "kind": 1, "word": "MARCHÉ DE NUIT" },
+    { "x": 396, "y": 990, "z": 81, "wide": 17, "turn": 1.31, "kind": 2, "word": "LA PLUIE" },
+    { "x": -240, "y": -144, "z": 102, "wide": 22, "turn": 2.9, "kind": 0, "word": "DREAMS FOR RENT" },
+    { "x": 21, "y": -589, "z": 97, "wide": 20, "turn": 2.9, "kind": 2, "word": "RAIN CHECK" },
+    { "x": 580, "y": -462, "z": 92, "wide": 18, "turn": 2.9, "kind": 0, "word": "CAFÉ MINUIT" },
+    { "x": -206, "y": 151, "z": 99, "wide": 18, "turn": 1.32, "kind": 1, "word": "OUVERT LA NUIT" },
     { "x": -1010, "y": 640, "z": 190, "wide": 130, "turn": 1.4, "kind": 1, "word": "NOUILLES" }
   ],
   "says": [

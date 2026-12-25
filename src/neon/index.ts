@@ -14,6 +14,7 @@ import { bannersOf, type Tower } from "./stack";
 import symbols from "./symbols.json";
 import rows from "./towers.json";
 import { facing } from "./rules";
+import { lampsUnder, type Span, spansOf, strung } from "./overhead";
 import { AIR, glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, WIDE } from "./shader";
 import { frontsOf, HUES, type Lamp, lampsOf, postsOf, type Tube, tubesOf } from "./tubes";
 
@@ -51,10 +52,11 @@ export const neon = (scene: THREE.Scene, blocks: ReadonlyMap<string, Lit>, heigh
   const { t, cuts } = words(), chip = onChip(), group = new THREE.Group(), built = new Map<string, { block: Lit; mesh: THREE.Mesh | null; lamps: Lamp[]; below: THREE.Object3D[] }>();
   if (!chip) throw new Error("no chip");
   const under = mirror(chip), pieces = piecesOf(), [towers, sunk] = skyline(pieces), solid = solidOf(pieces);
-  const [material, twin] = [0, 1].map(() => patch(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), "neon-tube", "attribute vec4 cell; attribute vec4 lit; varying vec4 vCell; varying vec4 vLit; varying float vHere; varying vec3 vAir;", "vAir = position; vCell = cell; vLit = lit; vHere = 1.0 - dreamAt(vec2(position.x, -position.z));", `varying vec4 vCell; varying vec4 vLit; varying float vHere; varying vec3 vAir; uniform sampler2D says;\n${AIR}`, {
+  const [material, twin] = [0, 1].map(() => patch(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), "neon-tube", "attribute vec4 cell; attribute vec4 lit; varying vec4 vCell; varying vec4 vLit; varying float vHere; varying vec3 vAir;", "vAir = position; vCell = cell; vLit = lit; vHere = 1.0 - dreamAt(vec2(position.x, -position.z)); if (lit.y > 2.5) transformed.xz += 0.7 * cell.w * sin(uT * 1.1 + cell.z);", `varying vec4 vCell; varying vec4 vLit; varying float vHere; varying vec3 vAir; uniform sampler2D says;\n${AIR}`, {
     color_fragment: `
 vec3 hueT = hueOf(vLit.x); float kindT = vLit.y, ownT = vLit.z, blinkT = 1.0 - 0.8 * step(0.94, fract(ownT * 7.0 + floor(uT * 9.0) * 0.618)) * step(0.82, fract(ownT * 31.0)); vec2 uvT = vCell.xy, stepT = fwidth(uvT); float crispT = clamp(length(stepT * vec2(${LONG * ACROSS}.0, ${TALL}.0)) * 0.5, 0.10, 0.5), wideT = max(stepT.x, stepT.y);
 if (kindT < 0.5) diffuseColor.rgb = mix(hueT, vec3(1.0), 0.15) * 1.7;
+else if (kindT > 2.5) { float ribT = 0.82 + 0.18 * smoothstep(0.5, 0.25, abs(fract(vCell.x * 2.0) - 0.5)), midT = 1.0 - abs(vCell.y - 0.5) * 1.5; diffuseColor.rgb = vLit.w > 0.5 ? hueT * 0.05 : mix(hueT, vec3(1.0, 0.82, 0.55), 0.30 + 0.35 * midT * midT) * (0.45 + 1.15 * midT) * ribT * (0.88 + 0.12 * sin(uT * 1.7 + ownT * 40.0)); }
 else if (kindT > 1.5) { float inkT = smoothstep(0.5 - crispT, 0.5 + crispT, texture2D(says, uvT).r), haloT = textureLod(says, uvT, 3.0).r, rimT = vCell.w; diffuseColor.rgb = (mix(mix(hueT, vec3(1.0), 0.45 * inkT) * 2.0 * inkT + hueT * (0.45 * haloT + 0.03), mix(mix(hueT, vec3(1.0), 0.12) * 0.75, vec3(0.006, 0.010, 0.012), inkT), step(0.5, vLit.w)) + hueT * 1.5 * rimT) * blinkT; }
 else if (vLit.w > 0.5) {
   vec2 p = vCell.xy, q = vCell.zw; float markT = floor(vLit.w - 0.5), beatT = uT * 0.09 + ownT * 7.0, nowT = floor(beatT), manyT = mod(nowT, 2.0), sizeT = mix(1.22, 2.8, manyT), pxT = max(wideT, 1e-4); vec3 otherT = hueOf(vLit.x + 3.0);
@@ -71,14 +73,16 @@ if (vHere < 0.98) discard; diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir) * 
   }, { says: { value: t } }));
   const shapeOf = (n: number): number => (cuts[n][2] * LONG * ACROSS) / (cuts[n][3] * TALL), markAt = (k: number): Cut => [k * MARK / (LONG * ACROSS), ROWS * HIGH / TALL, MARK / (LONG * ACROSS), MARK / TALL];
   const shops = look.says.flatMap(([, , mark], says) => (mark ? [{ says, ratio: shapeOf(says), mark: names.indexOf(mark) }] : []));
-  const meshOf = (tubes: Tube[]): THREE.Mesh | null => {
-    if (!tubes.length) return null;
+  const meshOf = (tubes: Tube[], spans: Span[] = []): THREE.Mesh | null => {
+    if (!tubes.length && !spans.length) return null;
     const at: number[] = [], cell: number[] = [], lit: number[] = [], index: number[] = [];
-    const quad = (p: readonly number[], w: readonly number[], h: readonly number[], look4: number[][], l: number[]) => {
+    const four = (corners: readonly (readonly number[])[], look4: readonly (readonly number[])[], l: readonly number[]) => {
       const o = at.length / 3;
-      for (const [k, [a, b]] of [[0, 0], [1, 0], [1, 1], [0, 1]].entries()) { at.push(p[0] + w[0] * a + h[0] * b, p[2] + w[2] * a + h[2] * b, -(p[1] + w[1] * a + h[1] * b)); cell.push(...look4[k]); lit.push(...l); }
+      corners.forEach(([x, y, z], k) => { at.push(x, z, -y); cell.push(...look4[k]); lit.push(...l); });
       index.push(o, o + 1, o + 2, o, o + 2, o + 3);
     };
+    const quad = (p: readonly number[], w: readonly number[], h: readonly number[], look4: number[][], l: number[]) => { four([[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => [0, 1, 2].map((c) => p[c] + w[c] * a + h[c] * b)), look4, l); };
+    for (const span of spans) strung(four, span);
     for (const tube of tubes) {
       const { at: p, wide, tall, hue, kind, says, own } = tube, word = cuts[says % cuts.length], [x, y, w, h] = word;
       if (kind === "tall") { tallSign(quad, tube, word, shapeOf(says), markAt(tube.mark ?? 0)); continue; }
@@ -164,9 +168,9 @@ if (vHere < 0.98) discard; diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir) * 
       let near: { key: string; block: Lit; far: number } | null = null;
       for (const [key, block] of blocks) { const far = Math.hypot(block.i * CELL + HALF - me.x, block.j * CELL + HALF - me.y); if (!built.has(key) && block.pools && far < REACH && (!near || far < near.far)) near = { key, block, far }; }
       if (near) {
-        const { key, block } = near, tubes = tubesOf(block.whole, advert, look.density, look.says.length, (b) => !model(block.own[b]), { shops, busy: facing(lines, block.i * CELL + HALF, block.j * CELL + HALF, CELL, look.busy.metres), dense: look.busy.dense, thin: look.busy.thin }), mesh = meshOf(tubes);
+        const { key, block } = near, own = (b: number): boolean => !model(block.own[b]), busy = facing(lines, block.i * CELL + HALF, block.j * CELL + HALF, CELL, look.busy.metres), tubes = tubesOf(block.whole, advert, look.density, look.says.length, own, { shops, busy, dense: look.busy.dense, thin: look.busy.thin }), spans = spansOf(block.whole, advert, busy, own), mesh = meshOf(tubes, spans);
         if (mesh) group.add(mesh);
-        const lamps = [...lampsOf(tubes, block.signs, bright, toneOf), ...frontsOf(block.whole, bright, (b) => model(block.own[b])), ...postsOf(block.pools ?? [], () => true)], below: THREE.Object3D[] = [wallsOf(block.whole), lightsOf(lamps, colours), ...(mesh ? [new THREE.Mesh(mesh.geometry, twin)] : [])], x = block.i * CELL + HALF, y = block.j * CELL + HALF;
+        const lamps = [...lampsOf(tubes, block.signs, bright, toneOf), ...lampsUnder(spans), ...frontsOf(block.whole, bright, (b) => model(block.own[b])), ...postsOf(block.pools ?? [], () => true)], below: THREE.Object3D[] = [wallsOf(block.whole), lightsOf(lamps, colours), ...(mesh ? [new THREE.Mesh(mesh.geometry, twin)] : [])], x = block.i * CELL + HALF, y = block.j * CELL + HALF;
         for (const o of below) { o.userData.far = (a: number, b: number) => Math.hypot(a - x, b + y); under.near.add(o); }
         built.set(key, { block, mesh, lamps, below });
         changed = true;
