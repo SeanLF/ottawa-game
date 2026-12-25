@@ -1,3 +1,4 @@
+import { guns } from "../zombies/guns.ts";
 import * as THREE from "three";
 import { z } from "zod";
 import type { Module } from "..";
@@ -46,7 +47,7 @@ export const start: Module["start"] = async (stage, row) => {
   };
   const point = (team: Team): void => { if (won !== null) return; score[team] += 1; const end = ends(score, n.goal); if (!end) return; won = team; over = `${TEAMS[team]} wins ${score[team]} to ${score[1 - team]}.`; sounds.cheers({ left: 0, far: 4 }); };
   const mine = (): boolean => uni.uT.value - out < n.out;
-  const gun = await shooter<Mark>(view, { rounds: n.rounds, every: n.every, reloads: n.reloads, helps: n.helps, reaches: n.reaches }, { ...gunNoise(), shot: () => sounds.pop(), empty: sounds.empty, load: sounds.load }, () => {}, () => [], (from, way, reach) => {
+  const gun = await shooter<Mark>(view, { ...guns.pistol, id: "pistol", rounds: n.rounds, every: n.every, reloads: n.reloads, helps: n.helps, reaches: n.reaches }, { ...gunNoise(), shot: () => sounds.pop(), empty: sounds.empty, load: sounds.load }, () => {}, () => [], (from, way, reach) => {
     gun.own.muzzle(muzzle);
     const own: Triple = [muzzle.x, -muzzle.z, muzzle.y], far = Math.min(reach, n.reaches), to = aimed(own, [from[0] + way[0] * far, from[1] + way[1] * far, from[2] + way[2] * far], rules.speed);
     if (to) air.send(own, to, 0, -1);

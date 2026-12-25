@@ -65,5 +65,23 @@ const thing = async (url: string, turn: number, eye: [number, number, number], h
   scene.add(model);
   taken(scene, eye, high, tall, along);
 };
-Object.assign(window, { shoot: { ride, flyer, body, thing } });
+/** Everything on one sheet, to choose from. */
+const rack = async (names: string[]) => {
+  const across = 8, rows = Math.ceil(names.length / across), w = 1600 / across, h = 1200 / rows, told: string[] = [];
+  renderer.setSize(1600, 1200);
+  renderer.setClearColor(0xe8eaec, 1);
+  for (const [k, name] of names.entries()) {
+    const scene = stage(), { scene: model } = await new GLTFLoader().loadAsync(`/rawguns/${name}.glb`), box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3()), long = Math.max(size.x, size.z), camera = new THREE.OrthographicCamera(-long * 0.55, long * 0.55, long * 0.55 * h / w, -long * 0.55 * h / w, 0.01, long * 20);
+    scene.add(model);
+    camera.position.copy(mid).add(size.x > size.z ? new THREE.Vector3(0, 0, long * 5) : new THREE.Vector3(long * 5, 0, 0));
+    camera.lookAt(mid);
+    renderer.setViewport((k % across) * w, 1200 - (Math.floor(k / across) + 1) * h, w, h);
+    renderer.setScissor((k % across) * w, 1200 - (Math.floor(k / across) + 1) * h, w, h);
+    renderer.setScissorTest(true);
+    renderer.render(scene, camera);
+    told.push(`${k} ${name} ${size.toArray().map((v) => v.toFixed(2)).join("x")}`);
+  }
+  return told.join("\n");
+};
+Object.assign(window, { shoot: { ride, flyer, body, thing, rack } });
 document.body.dataset.ready = "";

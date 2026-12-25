@@ -5,7 +5,7 @@ import { type State, world } from "../world";
 import { owned, rows } from "./move.ts";
 import type { Player } from "./player";
 
-const ORDER: State["camera"][] = ["eyes", "shoulder", "photo"], FADE = "opacity 0.25s", LOOK = 300;
+const FADE = "opacity 0.25s", LOOK = 300;
 export const views = (player: Player): void => {
   const panels = document.querySelector<HTMLElement>("#ui");
   let before: State["camera"] = "eyes", lent = false, wasOut = false, last: State["ride"] = "bike";
@@ -21,7 +21,8 @@ export const views = (player: Player): void => {
   };
   if (world.get().camera === "photo") world.set({ camera: "eyes" });
   if (world.get().ride !== "walk" && owned(world.get().ride)) last = world.get().ride;
-  input.on("view", () => world.set({ camera: ORDER[(ORDER.indexOf(world.get().camera) + 1) % ORDER.length] }));
+  /** The photo camera lies on the wheel, so this only steps in and out of his eyes. */
+  input.on("view", () => { const { camera } = world.get(); if (camera === "photo") back(); else world.set({ camera: camera === "eyes" ? "shoulder" : "eyes" }); });
   input.on("board", () => { if (world.get().camera !== "photo") world.set({ ride: world.get().ride === "walk" ? last : "walk" }); });
   input.on("panels", () => show(panels?.inert ?? false));
   input.on("unphoto", back);
