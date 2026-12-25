@@ -6,6 +6,8 @@ import { z } from "zod";
 import { input } from "../controls";
 import { sunAt } from "../light";
 import { rows } from "../player/move.ts";
+import { waiting as unmet } from "../rides/needs.ts";
+import { skies } from "../skies";
 import { shape, type State, world as record } from "../world";
 import { register } from "../games/register";
 import { catalog } from "./catalog";
@@ -17,7 +19,7 @@ import { see, show, useFrame, useView } from "./view";
 
 const clockwork = ["/month", "/hour"], words = { "/style": "Ottawa", "/hour": "Time", "/camera": "View", "/ride": "Travel", ...Object.fromEntries(Object.entries(rows).map(([id, { label }]) => [`/ride/${id}`, label])), "/game/none": "Off", ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [`/game/${id}`, says])) }, schema = z.toJSONSchema(shape, { io: "input" });
 const menus = ["/ride", "/game"], starts = ["/now", "/layers", "/camera"], bare = ["/style"], symbols: Record<string, string> = { transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk" };
-const waits = (): Waits => ({}), waiting = (f: Field): Waits => f.path === "/ride" ? waits() : {};
+const waits = (): Waits => unmet(rows, skies().snow), waiting = (f: Field): Waits => f.path === "/ride" ? waits() : {};
 const held = (f: Field) => clockwork.includes(f.path) ? { $state: "/now" } : null;
 const control = (f: Field) => {
   const bound = { $bindState: f.path };
