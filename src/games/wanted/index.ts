@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Module } from "..";
+import { lights } from "../../chrome/lights";
 import { hush, note } from "../../chrome/view";
 import { input } from "../../controls";
 import { me, uni } from "../../core";
@@ -12,13 +13,13 @@ import { world } from "../../world";
 import { quietAt } from "../quiet";
 import { patience } from "./chase.ts";
 import { type End, ended, release, says } from "./end.ts";
-import { CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
+import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
 import { officers } from "./officers.ts";
 import { landing, meant, rides, upset } from "./taking.ts";
 
 type Prize = { x: number; y: number; ride: Ride; stands?: undefined } | { x: number; y: number; stands: Parked; ride?: undefined };
 const amount = z.number().positive(), numbers = z.strictObject({ most: amount.int(), falls: amount, tells: amount, far: amount, close: amount, touch: amount, brisk: amount, bumps: amount.int(), within: amount, passes: amount, crowd: amount.int(), swift: amount, eyes: amount, walks: amount, runs: amount, holds: amount, grips: amount, escapes: amount, arrives: amount, trots: amount, gallops: amount, leans: amount }), deed = z.strictObject({ leaves: amount.int(), says: z.string() }), deeds = z.strictObject({ ride: deed, bump: deed, crowd: deed, shot: deed });
-const HELLO = 9, FRESH = 7, FAR = 140, CLEAR = 1.6, TELLS = 1.2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4;
+const HELLO = 9, FRESH = 7, FAR = 140, CLEAR = 1.6, TELLS = 1.2, SETTLED = 0.6, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4;
 export const start: Module["start"] = async (stage, row) => {
   const rules = numbers.parse(row.numbers), gives = deeds.parse(row.gives), crowd = stage.crowd(), robbed = new Map<Person, number>(), begun = uni.uT.value, chase = await officers(stage, rules, row.comes ?? [{ foot: 1, horse: 0 }]);
   let law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), told = "", end: End = null, rose = -99, known = 0;
@@ -106,6 +107,7 @@ export const start: Module["start"] = async (stage, row) => {
     end = ended(end, { t, held, grips: patience(speed, rules), fell: before > 0 && law.leaves === 0 });
     if (end?.kind === "caught" && was !== "caught") caught();
     if (end?.kind === "free" && was === "caught") freed();
+    lights.ring = hidden && law.leaves && t - law.hidden > SETTLED ? ahead(law, t, rules) : 0;
     const leaves = { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: reason(law, t, rules) }, line = says(end, { leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) || (t - begun < HELLO ? "Walk up to somebody on a bike and take it: {take}" : ""), turns = arrows.map((a) => Math.round(a * 20) / 20), now = JSON.stringify([leaves, line, turns]);
     if (now !== told) { told = now; stage.board({ leaves, arrows: turns, counts: [], sight: "off", hits: 0, hurts: 0, line, again: false }); }
   };
@@ -128,6 +130,7 @@ export const start: Module["start"] = async (stage, row) => {
       crowd.rule(null);
       stage.board(null);
       chase.stop();
+      lights.ring = 0;
       input.on("take", () => false);
       hush();
       taken.near = null;

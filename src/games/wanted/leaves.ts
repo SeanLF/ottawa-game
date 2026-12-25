@@ -13,6 +13,8 @@ export const pass = (law: Law, seen: boolean, t: number, { falls }: Limits): Law
 };
 /** How far the outermost leaf is on its way down, 0 to 1. */
 export const fades = ({ leaves, hidden }: Law, t: number, { falls }: Limits): number => (leaves ? Math.max(0, Math.min(1, (t - hidden) / falls)) : 0);
+/** How much hiding is still ahead of him, 1 for all five leaves, 0 when the last one falls. */
+export const ahead = (law: Law, t: number, limits: Limits): number => (law.leaves - fades(law, t, limits)) / limits.most;
 export const reason = ({ why, since }: Law, t: number, { tells }: Limits): string => (t - since < tells ? why : "");
 
 interface Looker { x: number; y: number; face: number }
