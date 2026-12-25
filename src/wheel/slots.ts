@@ -1,0 +1,41 @@
+import { z } from "zod";
+import { register } from "../games/register.ts";
+import rides from "../player/rides.json" with { type: "json" };
+import { shape, type State } from "../state.ts";
+import table from "./wheel.json" with { type: "json" };
+
+export const HANDS = ["empty", "pistol"] as const;
+export type Hand = (typeof HANDS)[number];
+const slot = z.strictObject({ id: z.string().min(1), says: z.string().min(1).optional(), symbol: z.string().min(1), hand: z.enum(HANDS).optional(), run: z.string().optional(), set: z.strictObject({ ride: shape.shape.ride.unwrap().optional(), game: shape.shape.game.unwrap().optional(), camera: shape.shape.camera.unwrap().optional() }).optional() })
+  .refine((s) => [s.hand, s.run, s.set].filter((v) => v !== undefined).length === 1, "a slot does one thing");
+const wheel = z.strictObject({ pages: z.array(z.strictObject({ says: z.string().min(1), slots: z.array(slot).min(2).max(12) })).min(1), quick: z.array(z.string()).length(8) });
+export type Slot = z.infer<typeof slot> & { says: string };
+const names: Record<string, string> = { ...Object.fromEntries(Object.entries(rides).map(([id, { label }]) => [id, label])), ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [id, says])) };
+const { pages: raw, quick } = wheel.parse(table);
+export const pages = raw.map(({ says, slots }) => ({ says, slots: slots.map((s): Slot => ({ ...s, says: s.says ?? names[s.id] ?? s.id })) }));
+export const all = new Map(pages.flatMap(({ slots }) => slots.map((s) => [s.id, s] as const)));
+export const standard: readonly string[] = quick;
+
+/** Eight numbers of his own; one that names nothing any more falls back to the standard. */
+export const quicks = (saved: unknown): string[] => { const own = z.array(z.string()).safeParse(saved).data ?? []; return standard.map((id, n) => (all.has(own[n]) ? own[n] : id)); };
+/** The number he pressed now means this slot; the number that had it takes the old one over, so nothing is lost and nothing is there twice. */
+export const assigned = (now: readonly string[], n: number, id: string): string[] => { const had = now.indexOf(id); return now.map((old, k) => (k === n ? id : k === had ? now[n] : old)); };
+
+type Now = Pick<State, "ride" | "game" | "camera">;
+export const isOn = (s: Slot, now: Now, hand: Hand): boolean => s.hand !== undefined ? s.hand === hand : s.set !== undefined && Object.entries(s.set).every(([k, v]) => now[k as keyof Now] === v);
+/** What a tap puts away: the thing in his hand, else his ride. */
+export const inUse = (now: Now, hand: Hand): Slot | null => (hand !== "empty" ? all.get(hand) : now.ride !== "walk" ? all.get(now.ride) : null) ?? null;
+
+/** As in Steer: half a push is too much to ask of a thumb, less than this is noise. */
+const FAR = 0.3;
+/** The slot a push points at, the first one at the top and on clockwise, or null while the push is small. */
+export const aimed = ([x, y]: readonly [number, number], slots: number): number | null => Math.hypot(x, y) < FAR ? null : (Math.round(Math.atan2(x, y) / (2 * Math.PI) * slots) + slots) % slots;
+
+export interface Press { since: number | null; open: boolean }
+export const TAP = 0.18;
+/** One button, two meanings: let go at once is a tap, held on opens the wheel, and letting go then takes what it points at. Pressed since Infinity is a press that has done its work. */
+export const pressed = ({ since, open }: Press, down: boolean, t: number): [Press, "tap" | "open" | "take" | null] => {
+  if (!down) return [{ since: null, open: false }, open ? "take" : since === null || since === Infinity ? null : "tap"];
+  if (since === null) return [{ since: t, open: false }, null];
+  return !open && t - since >= TAP ? [{ since, open: true }, "open"] : [{ since, open }, null];
+};

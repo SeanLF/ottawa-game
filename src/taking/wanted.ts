@@ -84,6 +84,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
     order: (p: Person): Order | null => chase?.order(p) ?? null,
     riders: (): Person[] => chase?.riders() ?? [],
     unhorse: (p: Person, to: { x: number; y: number }): void => chase?.unhorse(p, to),
+    down: (p: Person): void => chase?.down(p),
     is: (p: Person): boolean => chase?.is(p) ?? false,
     horse: (): number | null => chase?.horse ?? null,
   };

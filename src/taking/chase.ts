@@ -1,9 +1,9 @@
 export interface Spot { x: number; y: number }
-export interface Chase { eyes: number; walks: number; runs: number; holds: number; grips: number; escapes: number; arrives: number; trots: number; gallops: number; leans: number }
+export interface Chase { eyes: number; walks: number; /** At one leaf, until he is this near: */ jogs: number; strolls: number; runs: number; holds: number; grips: number; escapes: number; arrives: number; trots: number; gallops: number; leans: number }
 export interface Force { foot: number; horse: number }
 export type Duty = "walks" | "hails" | "runs" | "catches";
 
-const WALKS = 3.6, HAILS = 1.7, PACE = 1.2;
+const WALKS = 6, HAILS = 1.3, PACE = 1.2;
 /** Whether an officer sees him: near enough, and no wall between them. */
 export const sees = (from: Spot, to: Spot, eyes: number, wall: (x: number, y: number) => boolean): boolean => {
   const far = Math.hypot(to.x - from.x, to.y - from.y), n = Math.ceil(far / PACE);

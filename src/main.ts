@@ -26,6 +26,7 @@ import { far } from "./far";
 import { folk } from "./folk";
 import { games, type Stage } from "./games";
 import { tempo } from "./games/tempo";
+import { wheel } from "./wheel";
 import { dry } from "./people/afoot";
 import { bushes } from "./people/bushes";
 import { furniture } from "./furniture";
@@ -386,6 +387,7 @@ beat.start(renderer, (now) => {
   drops(rain);
   if (open) frost.step(snow, calm);
   pointer.glide(dt);
+  wheel.step();
   walker.step(dt);
   play.eyes(camera);
   honours.step(now / 1000, { out: !walker.indoors(), snowing });

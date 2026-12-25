@@ -76,13 +76,12 @@ const place = { top: "col-span-3 row-start-1 mb-5.5 justify-self-center max-sm:c
 
 const LEAF = "M21.79,13L16,16L17,18L13,17.25V21H11V17.25L7,18L8,16L2.21,13L3.21,11.27L1.61,8L5.21,7.77L6.21,6L9.63,9.9L8,5H10L12,2L14,5H16L14.37,9.9L17.79,6L18.79,7.73L22.39,7.96L20.79,11.19L21.79,13Z";
 const Leaves = ({ now, of, fades, why }: { now: number; of: number; fades: number; why: string }) => {
-  const lower = useView("stats") !== "off";
   return (
-    <Card role="region" aria-label="Wanted" className={cn("pointer-events-none absolute left-3.5 z-10 flex-row items-center gap-2 rounded-[10px] px-2.5 py-1.5 text-[13px] font-semibold shadow-lift ring-0 max-sm:top-16", lower ? "top-14" : "top-3.5")}>
+    <Card role="region" aria-label="Wanted" className="pointer-events-none absolute top-24 right-3.5 z-10 items-end gap-1 rounded-xl px-3 py-2 text-[13px] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:-translate-y-1 starting:opacity-0">
       <span role="img" aria-label={`${now} of ${of} maple leaves`} className="flex gap-0.5">
-        {Array.from({ length: of }, (_, k) => <svg key={k} viewBox="0 0 24 24" aria-hidden className={cn("size-5 transition-[fill,scale] duration-200", k < now ? "fill-[#d52b1e]" : "scale-90 fill-muted-foreground/30")} style={{ opacity: k === now - 1 ? 1 - 0.65 * fades : 1 }}><path d={LEAF} /></svg>)}
+        {Array.from({ length: of }, (_, k) => <svg key={k} viewBox="0 0 24 24" aria-hidden className={cn("size-7.5 transition-[fill,scale] duration-200", k < now ? "fill-[#d52b1e]" : "scale-90 fill-muted-foreground/30")} style={{ opacity: k === now - 1 ? 1 - 0.65 * fades : 1 }}><path d={LEAF} /></svg>)}
       </span>
-      {why && <span role="status" className="pr-1 starting:opacity-0 transition-opacity duration-200">{why}</span>}
+      {why && <span role="status" className="starting:opacity-0 transition-opacity duration-200">{why}</span>}
     </Card>
   );
 };

@@ -101,7 +101,7 @@ export const shooter = async <T extends Body>(view: View, { sound = "pistol-1", 
       let went = false;
       if (up) {
         if (pad && !held) pulls = t;
-        const wants = aims || input.hold("aim") > 0.3, runs = speed > RUNS && input.hold("hurry") > 0.45 && !wants && t - pulls > LATE && t - gun.shot > 0.35;
+        const wants = aims || input.hold("aim") > 0.3, runs = speed > RUNS && input.hurries() && !wants && t - pulls > LATE && t - gun.shot > 0.35;
         aim += ((wants ? 1 : 0) - aim) * (1 - Math.exp(-EASE * dt));
         low += ((runs ? 1 : 0) - low) * (1 - Math.exp(-LOWERS * dt));
         if (runs) gun = broken(gun);

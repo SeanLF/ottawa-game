@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { test } from "node:test";
+import { latch, loose } from "../controls/latch.ts";
+import sets from "../controls/sets.json" with { type: "json" };
+import games from "../games/games.json" with { type: "json" };
+import rides from "../player/rides.json" with { type: "json" };
+import { aimed, all, assigned, inUse, pages, type Press, pressed, quicks, standard } from "./slots.ts";
+
+test("every ride and every game is on the wheel, with a picture and a name", () => {
+  for (const id of [...Object.keys(rides), ...Object.keys(games)]) assert.ok(all.has(id), id);
+  for (const s of all.values()) { assert.ok(existsSync(new URL(`../chrome/symbols/${s.symbol}.png`, import.meta.url)), s.symbol); assert.notEqual(s.says, ""); }
+  const known = Object.values(sets).flatMap((s) => s.controls.map((c) => c.action));
+  for (const { run } of all.values()) assert.ok(run === undefined || known.includes(run), run);
+  for (const id of standard) assert.ok(all.has(id), id);
+});
+test("a push up is the first slot, right the one a quarter on, and a small push is none", () => {
+  assert.deepEqual([[0, 1], [1, 0], [0, -1], [-1, 0], [0.2, 0.2]].map((p) => aimed(p as [number, number], 12)), [0, 3, 6, 9, null]);
+  for (const { slots } of pages) for (let n = 0; n < slots.length; n += 1) { const a = n / slots.length * 2 * Math.PI; assert.equal(aimed([Math.sin(a), Math.cos(a)], slots.length), n); }
+});
+const play = (steps: [down: boolean, t: number][]) => { let now: Press = { since: null, open: false }; return steps.map(([down, t]) => { const [next, did] = pressed(now, down, t); now = next; return did; }); };
+test("let go at once is a tap, held on opens the wheel and letting go takes", () => {
+  assert.deepEqual(play([[true, 0], [true, 0.1], [false, 0.15], [false, 0.2]]), [null, null, "tap", null]);
+  assert.deepEqual(play([[true, 0], [true, 0.2], [true, 1], [false, 1.1]]), [null, "open", null, "take"]);
+  assert.deepEqual(pressed({ since: Infinity, open: false }, false, 3)[1], null);
+});
+test("a number given to something else leaves nothing lost and nothing twice", () => {
+  const now = assigned(standard, 0, "horse");
+  assert.equal(now[0], "horse");
+  assert.deepEqual([...now].sort(), [...standard].sort());
+  assert.equal(new Set(assigned(standard, 2, "cargo")).size, 8);
+  assert.deepEqual(quicks(["cargo", "gone", 3]), [...standard]);
+  assert.deepEqual(quicks(["cargo", "gone"]).slice(0, 2), ["cargo", standard[1]]);
+});
+test("a tap puts away what is in the hand first, then the ride", () => {
+  const now = { ride: "bike", game: "none", camera: "eyes" } as const;
+  assert.deepEqual([inUse(now, "pistol")?.id, inUse(now, "empty")?.id, inUse({ ...now, ride: "walk" }, "empty")], ["pistol", "bike", null]);
+});
+const run = (steps: [down: boolean, moving: boolean, t: number][]) => { let now = loose; return steps.map(([down, moving, t]) => (now = latch(now, down, moving, t)).on); };
+test("one tap keeps him running until he stops, a second tap ends it, and holding still works", () => {
+  assert.deepEqual(run([[true, true, 0], [false, true, 0.1], [false, true, 5], [false, false, 5.1], [false, false, 5.6]]), [true, true, true, true, false]);
+  assert.deepEqual(run([[true, true, 0], [false, true, 0.1], [true, true, 2], [false, true, 2.1]]), [true, true, true, false]);
+  assert.deepEqual(run([[true, true, 0], [true, true, 2], [false, true, 2.1]]), [true, true, false]);
+});
+test("a slot changes what it says and nothing else", () => {
+  assert.deepEqual([all.get("camera")?.set, all.get("bike")?.set, all.get("zombies")?.set], [{ camera: "photo" }, { ride: "bike" }, { game: "zombies" }]);
+});

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { see, show } from "../chrome/view";
 import { input } from "../controls";
 import { me, uni } from "../core";
 import type { Folk, Order, Person } from "../folk";
@@ -11,22 +12,24 @@ import type { Site } from ".";
 import { type Fright, PEACE, plight } from "./shots.ts";
 
 interface Target extends Body { p: Person }
-const SMALL = 0.82, SCREAMS = 3, PANICS = 45, STARTLES = 30, FLEES = 3.1, LOWERS = 1.5, LOW = 0.5, { kinds, numbers } = register.zombies;
+const SMALL = 0.82, SCREAMS = 3, PANICS = 45, STARTLES = 30, FLEES = 3.1, LOWERS = 1.5, LOW = 0.5, /** How much higher a rider sits than he stands. */ SADDLE = 0.95, { kinds, numbers } = register.zombies;
 const { rounds, every, reloads, holds, helps, reaches } = z.record(z.string(), z.number()).parse(numbers), MAKE = { rounds, every, reloads, holds, helps, reaches };
 /** The pistol in the city: put away at first, and nothing of it is loaded before he takes it out. `did` hears of every shot and of everybody hit. */
-export const armed = (crowd: Folk, view: Site["view"], officer: (p: Person) => boolean, did: (what: "bang" | "shot") => void) => {
+export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) => boolean; riders: () => Person[]; down: (p: Person) => void }, did: (what: "bang" | "shot" | "mountie") => void) => {
   const sounds = noise(), hit = new Map<Person, number>(), ducked = new Map<Person, number>();
-  let out = false, lowers = -9, asked = false, rests = false, bang: Fright["bang"] = null, gun: Awaited<ReturnType<typeof import("../games/zombies/shooter").shooter<Target>>> | null = null;
+  const out = (): boolean => see("hand") === "pistol", hand = (on: boolean): void => { if (on !== out()) show("hand", on ? "pistol" : "empty"); };
+  let lowers = -9, asked = false, rests = false, bang: Fright["bang"] = null, gun: Awaited<ReturnType<typeof import("../games/zombies/shooter").shooter<Target>>> | null = null;
   const heard = (p: Person): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });
-  const spared = (p: Person): boolean => officer(p) || crowd.spared(p);
-  const others = (): Target[] => crowd.people.filter((p) => !hit.has(p) && mayHit((crowd.child(p) ? kinds?.children : kinds?.adults) ?? { shot: "spared" }, "calm", { safe: spared(p), pram: crowd.parts.get(p)?.shown === "pram" })).map((p) => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size * (crowd.child(p) ? SMALL : 1), p }));
+  const others = (): Target[] => { const high = new Set(law.riders()); return crowd.people.filter((p) => !hit.has(p) && mayHit((crowd.child(p) ? kinds?.children : kinds?.adults) ?? { shot: "spared" }, "calm", { safe: crowd.spared(p), pram: crowd.parts.get(p)?.shown === "pram" })).map((p) => ({ x: p.x, y: p.y, z: p.z + (high.has(p) ? SADDLE : 0), face: p.face, size: p.size * (crowd.child(p) ? SMALL : 1), p })); };
   const strike = ({ p }: Target): void => {
     const t = uni.uT.value;
     hit.set(p, t);
     bang = { x: me.x, y: me.y, t, far: PANICS };
     sounds.cry(heard(p), crowd.nameOf(p).startsWith("Female"));
-    crowd.people.filter((q) => !hit.has(q) && !crowd.child(q) && !officer(q)).map(heard).filter(({ far }) => far < PANICS).sort((a, b) => a.far - b.far).slice(0, SCREAMS).forEach((way, k) => sounds.scream(way, 0.35 + k * 0.4));
-    did("shot");
+    crowd.people.filter((q) => !hit.has(q) && !crowd.child(q) && !law.is(q)).map(heard).filter(({ far }) => far < PANICS).sort((a, b) => a.far - b.far).slice(0, SCREAMS).forEach((way, k) => sounds.scream(way, 0.35 + k * 0.4));
+    const mountie = law.is(p);
+    if (mountie) law.down(p);
+    did(mountie ? "mountie" : "shot");
   };
   const load = async (): Promise<void> => {
     if (asked || !view) return;
@@ -35,28 +38,30 @@ export const armed = (crowd: Folk, view: Site["view"], officer: (p: Person) => b
     if (rests) { made.stow(); asked = false; } else gun = made;
   };
   const fetch = (): void => { load().catch((e: unknown) => { asked = false; console.warn("no pistol", String(e)); }); };
-  input.on("draw", () => { if (rests) return false; out = !out; lowers = -9; if (out) fetch(); return true; });
+  input.on("draw", () => { if (rests) return false; hand(!out()); lowers = -9; return true; });
   return {
     state: () => gun?.state() ?? null,
     step: (dt: number, ready: boolean): void => {
       const t = uni.uT.value;
       const aims = input.hold("aim") > 0.3 || (input.device() === "pad" && me.lift < LOW && input.hold("sink") > 0.3);
       if (ready && aims) { lowers = t + LOWERS; fetch(); }
-      const drawn = ready && (out || t < lowers);
+      if (ready && out()) fetch();
+      const drawn = ready && (out() || t < lowers);
       input.layer("armed", drawn);
       if (!gun?.step(dt, drawn, []).bang) return;
       if (bang?.t !== t) bang = { x: me.x, y: me.y, t, far: STARTLES };
       did("bang");
     },
+    fallen: (p: Person): boolean => hit.has(p),
     order: (p: Person): Order | null => {
       const now = plight(p, p, p.own * 0.3247, { hit, ducked, bang }, uni.uT.value, { struck: long("struck"), duck: long("duck") });
       return now?.act === "jog" ? { ...now, pace: FLEES } : now;
     },
     /** He gets on a ride: it goes away. */
-    away: (): void => { out = false; lowers = -9; },
+    away: (): void => { hand(false); lowers = -9; },
     /** He was caught: it goes away and nobody runs any more. */
-    calm: (): void => { out = false; lowers = -9; bang = PEACE.bang; ducked.clear(); },
+    calm: (): void => { hand(false); lowers = -9; bang = PEACE.bang; ducked.clear(); },
 /** A game brings its own weapon, and the keys of this one with it. */
-    rest: (on: boolean): void => { if (on === rests) return; rests = on; out = false; lowers = -9; if (on) { input.layer("armed", false); gun?.stow(); gun = null; asked = false; } },
+    rest: (on: boolean): void => { if (on === rests) return; rests = on; hand(false); lowers = -9; if (on) { input.layer("armed", false); gun?.stow(); gun = null; asked = false; } },
   };
 };

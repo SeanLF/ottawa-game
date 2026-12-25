@@ -77,12 +77,14 @@ export const officers = async (stage: Pick<Site, "free"> & { crowd: () => Folk }
       if (b.sees && waitsRound(b.far, others.map(([, o]) => o.far), RING)) { b.heading = straight; return { ...mounted("stand"), pace: 0.02, to: ahead(), keep: true }; }
       b.heading = headingTo(p.x, p.y, others.length ? apart(p, goal, others.map(([o]) => o), HERD) : straight, b.heading, stage.free) ?? b.heading;
       if (b.rides) { const { act, pace } = gait(b.far, b.sees, rules); return { ...mounted(act), pace, to: ahead(), keep: true }; }
-      return b.does === "runs" ? { act: "jog", pace: rules.runs, to: ahead(), keep: true } : { act: "walk", pace: rules.walks, to: ahead(), keep: true };
+      return b.does === "runs" ? { act: "jog", pace: rules.runs, to: ahead(), keep: true } : b.far > rules.strolls ? { act: "jog", pace: rules.jogs, to: ahead(), keep: true } : { act: "walk", pace: rules.walks, to: ahead(), keep: true };
     },
     horse,
     riders: (): Person[] => [...on].filter(([, b]) => b.rides).map(([p]) => p),
     /** Pulled off his horse: he stands beside it for a moment and then runs on foot. */
     unhorse: (p: Person, to: Spot): void => { const b = on.get(p); if (!b) return; Object.assign(p, to); Object.assign(b, { rides: false, fell: uni.uT.value, does: "walks" }); hand = null; sound.shout(heard(p), false); },
+    /** Shot: he stays where he falls, his horse is left standing, and somebody else is sent. */
+    down: (p: Person): void => { if (on.get(p)?.rides || home.has(p)) crowd.herd.push({ kind: horse, x: p.x - Math.sin(p.face) * BESIDE, y: p.y + Math.cos(p.face) * BESIDE, z: p.z, face: p.face }); on.delete(p); home.delete(p); hand = null; },
     is: (p: Person): boolean => on.has(p) || home.has(p) || crowd.nameOf(p).endsWith(SUIT),
     /** They let him go. */
     leave: part,

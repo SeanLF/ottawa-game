@@ -2,6 +2,7 @@ import { type Control, controlSets, type PadButton, padButtons, type PadKey, typ
 import { padOf } from "./controls/family.ts";
 import { type Spot, stirred, taken } from "./controls/hand.ts";
 import { holderOf } from "./controls/holder.ts";
+import { latch, loose } from "./controls/latch.ts";
 import raw from "./controls/sets.json" with { type: "json" };
 import games from "./games/games.json" with { type: "json" };
 
@@ -18,7 +19,7 @@ export const touch: typeof mouse = [
   { symbol: "arrow.up.left.and.down.right.magnifyingglass", says: "Zoom the map", how: "Pinch on the map" },
 ];
 
-const LONG = 250, ROOM = "base", LAYERS = ["photo", "map", "find", "tell", "world", "feats", "sheet", "menu", "newer", "tennis", "armed", ...Object.keys(games), "over", "cover"], FIELDS = ["search", "tell"];
+const LONG = 250, ROOM = "base", LAYERS = ["photo", "map", "find", "tell", "world", "feats", "sheet", "menu", "newer", "tennis", "armed", ...Object.keys(games), "wheel", "over", "cover"], FIELDS = ["search", "tell"];
 const sets = controlSets.parse(raw), known = new Set(Object.values(sets).flatMap((s) => s.controls.map((c) => c.action)));
 const own = (): Remapping => {
   try {
@@ -45,6 +46,7 @@ const counting = (key: string) => (counts.get(key) ?? Infinity) <= performance.n
 addEventListener("keydown", () => use("mouse"), true);
 addEventListener("keydown", (e) => {
   if (e.code === "Space") e.preventDefault();
+  if (e.code === "Tab") { if (document.activeElement !== document.body) return; e.preventDefault(); }
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   const c = press(e.code, (one) => one.keyboard.some((k) => k.length === 1 ? e.key === k : e.code === k));
   if (c && (FIELDS.includes(c.action) || /^F\d/.test(e.code))) e.preventDefault();
@@ -72,8 +74,11 @@ const stick = (action: string): Pair => {
   return [clip(sum.x), clip(sum.y)];
 };
 const hold = (action: string) => { const c = active.find((one) => one.action === action); return Math.max(0, ...(c?.keyboard ?? []).map((k) => Number(counting(k))), ...(c?.gamepad ?? []).map((k) => counting(k) ? level(k as PadKey) : 0)); };
+let running = loose;
 export const input = {
   device: () => device,
+  /** Whether he runs: a tap of the key keeps him running until he stops. */
+  hurries: () => running.on,
   family: () => pad.family,
   pad: () => pad.says,
   touchpad: () => (held?.buttons.length ?? 0) > padButtons.Touchpad,
@@ -112,6 +117,8 @@ export const input = {
     for (const k of was) if (!down.has(k)) counts.delete(k);
     for (const k of stale) if (level(k) <= LET_GO) stale.delete(k);
     for (const k of down) if (!was.has(k) && !stale.has(k as PadButton)) press(k, (c) => c.gamepad.includes(k));
-    return { walk: stick("walk"), look: stick("look"), up: hold("rise") - hold("sink"), hurry: hold("hurry") > 0.3 };
+    const walk = stick("walk"), up = hold("rise") - hold("sink");
+    running = latch(running, hold("hurry") > 0.3, Math.max(Math.hypot(...walk), Math.abs(up)) > 0.3, performance.now() / 1000);
+    return { walk, look: stick("look"), up, hurry: running.on };
   },
 };

@@ -19,6 +19,7 @@ import { Card } from "./ui/card";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
+import { Wheel } from "../wheel/wheel";
 import { bind, see, type SheetName, store, useView } from "./view";
 
 const first = makeSpec(false, "playstation", false), statsSpec = first("stats"), guideSpec = first("guide"), gameSpec = first("game"), inSheet = layered("sheet");
@@ -114,6 +115,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           </div>
           <Settings button={sun} close={() => deeds.sheet("none")} />
           <Sheet deeds={deeds} />
+          <Wheel />
           <Announced />
           <Roll close={() => deeds.sheet("none")} />
         </div>
