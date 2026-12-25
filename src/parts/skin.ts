@@ -147,7 +147,7 @@ diffuseColor.rgb = cP * shadeP; glowP *= shadeP;`,
   emissivemap_fragment: "totalEmissiveRadiance += neonPane(glowP, snowH(floor(vec2(vGroundP.x + vGroundP.z, vGroundP.y) / 3.4)));",
 });
 
-/** Glass you look through: steel bars, a lighter frame that stands behind the panes, and what the sky puts on them. At night the hall behind it glows. */
+/** Glass you look through: steel bars, a lighter frame that stands behind the panes, and what the sky puts on them. At night the hall behind it glows. Look 3 is a single clear pane without any of it. */
 export const glassy = (): THREE.MeshStandardMaterial => patch(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.4, transparent: true, depthWrite: false, vertexColors: true }), "partglass", head, body, `${told} ${line} ${mirror}`, {
   normal_fragment_begin: "if (dot(normal, vViewPosition) < 0.0) normal = -normal;",
   emissivemap_fragment: `{ ploughed = 1.0; vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, eyeV = -normalize(vViewPosition), alongV = cross(upV, normal); alongV = length(alongV) < 0.01 ? vec3(1.0, 0.0, 0.0) : normalize(alongV); vec3 riseV = cross(normal, alongV), backV = reflect(eyeV, normal);
@@ -157,5 +157,6 @@ export const glassy = (): THREE.MeshStandardMaterial => patch(new THREE.MeshStan
   float tone = hash2(floor(vec2(q.x / eachX, q.y / eachY)) + floor(vWallP.z * 7.0)); vec3 dayP = vec3(1.0 - 0.965 * uNight), skyP = mirrorP(normalize((vec4(backV, 0.0) * viewMatrix).xyz + 0.05 * vec3(tone - 0.5, 0.4 * (tone - 0.5), 0.0))) * (0.90 + 0.2 * tone);
   float paneA = clamp((slopeP ? 0.44 : 0.62) + fresP * 0.7, 0.0, 0.97); paneA = mix(paneA, 0.55, uNight); vec3 paneC = mix(vec3(0.030, 0.072, 0.088) * dayP, skyP, clamp(fresP * 1.1 + (slopeP ? 0.26 : 0.16), 0.0, 1.0)); float lampP = slopeP ? 0.34 : 0.36 + 0.46 * exp(-abs(q.y - 3.0) * 0.13); vec3 warmP = mix(vec3(1.0, 0.46, 0.15), vec3(1.0, 0.68, 0.36), clamp(lampP * 1.3, 0.0, 1.0)) * uNight * lampP * (0.72 + 0.5 * tone); paneC += warmP;
   float a = paneA + truss * (1.0 - paneA); vec3 c = paneC * paneA + (vec3(0.40, 0.43, 0.43) * dayP * 0.6 + warmP * 0.12) * truss * (1.0 - paneA);
+  if (vLookP > 2.5) { barP = 0.0; a = clamp(0.10 + fresP * 0.55, 0.0, 0.8) * mix(1.0, 0.45, uNight); c = skyP * a; }
   c = c * (1.0 - barP); a = mix(a, 1.0, barP); diffuseColor = vec4(vec3(0.11, 0.13, 0.14) * barP / max(a, 0.02), a); totalEmissiveRadiance = c / max(a, 0.02); }`,
 });

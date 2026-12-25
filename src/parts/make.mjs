@@ -19,6 +19,8 @@ import { CLEARS, DECKS, EDGES, kiweki, PLACES } from "./kiweki.mjs";
 import { champlain, innini } from "./maccarthy.mjs";
 import { line, majestic, nest, planet, reclaim } from "./outside.mjs";
 import { CLEARS as BESIDE, DECKS as SPAN, pidaban, WALLS as LEGS } from "./pidaban.mjs";
+import { SHELTERS } from "./shelters.mjs";
+import { STATIONS } from "./stations.mjs";
 import { beast } from "./tenasco.mjs";
 import { navy, WALLS as SAIL } from "./navy.mjs";
 import { peace, WALLS as PEACE } from "./peace.mjs";
@@ -190,14 +192,17 @@ const THINGS = [
   work("Water Planet", "Bill Vazan", "planet", 1.4, planet),
   { ...work("Nature Will Reclaim You", "Nicholas Galanin (Tlingit and Unangax̂)", "reclaim", 2.6, reclaim), walls: undefined },
   { ...work("Majestic", "Michel de Broin", "majestic", 4, majestic), walls: [[-1.65, -0.6], [-0.4, 1.8], [2.15, -1.5]].map(([a, b]) => round(PLACES.majestic[0] + a, PLACES.majestic[1] + b, 0.4)) },
+  ...SHELTERS,
+  ...STATIONS,
 ];
-for (const { draw, ...thing } of THINGS) {
+const flock = [];
+for (const { draw, many, ...thing } of THINGS) {
   const { name, file, x, y } = thing;
-  for (const tag of ["near", "far"]) { const s = sheet(x, y); draw(s, x, y, tag === "near"); console.error(name, tag, await save(`${grow}/page/models/kit/parts${table.version}-${file}-${tag}.glb`, [[null, s.heap]])); }
-  rows.push({ own: [], ...thing, file: `kit/parts${table.version}-${file}`, turn: 0, mx: x, my: y, levels: ["near", "far"] });
+  for (const tag of ["near", "far"]) { const s = sheet(x, y); draw(s, x, y, tag === "near"); if (many && tag === "far") { flock.push([file, { solid: s.heap.solid }, [x, thing.z, -y]]); continue; } console.error(name, tag, await save(`${grow}/page/models/kit/parts${table.version}-${file}-${tag}.glb`, [[null, s.heap]])); }
+  rows.push({ own: [], ...thing, file: `kit/parts${table.version}-${file}`, turn: 0, mx: x, my: y, levels: ["near", "far"], ...(many && { flock: file }) });
 }
 const mine = buildings.filter((b) => b.cities.length), held = new Set(mine.map((b) => b.own)), old = JSON.parse(readFileSync(`${grow}/cache/parts/landmarks.json`)).rows.filter((r) => !held.has(r.own) && !SKIP.has(r.own)).map((r) => dressed(r, seen.find((q) => q.own === r.own)?.faces[0]?.wall.tone));
-const count = {}, flock = [], left = JSON.parse(only && existsSync(`${grow}/page/models/kit/parts-${table.version}.json`) ? readFileSync(`${grow}/page/models/kit/parts-${table.version}.json`) : "[]");
+const count = {}, left = JSON.parse(only && existsSync(`${grow}/page/models/kit/parts-${table.version}.json`) ? readFileSync(`${grow}/page/models/kit/parts-${table.version}.json`) : "[]");
 for (const row of [...mine, ...old]) {
   const skip = only && !only.test(row.file), was = left.find((m) => m.own[0] === row.own);
   if (skip && !row.old) { if (was) rows.push(was); continue; }

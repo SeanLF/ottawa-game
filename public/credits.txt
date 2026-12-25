@@ -39,6 +39,11 @@ One Hundred Foot Line: Roxy Paine, 2010. Black Nest and Water Planet: Bill Vazan
 Drawn by hand after photos by zzptichka, Fotoshi, https://fotoshi.com (CC BY 4.0), and by Harleyd613 and Jeangagnon (CC BY-SA 4.0) and Michel Rathwell (CC BY 2.0), Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:Nepean_Point
 Bodies of the two bronzes: Microsoft Rocketbox avatar library, copyright Microsoft Corporation (MIT). Changed: pose, clothes and tools
 
+Shelters and station doors
+Outlines and places: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright
+Drawn by hand after photos by zzptichka and rps333, Fotoshi, https://fotoshi.com (CC BY 4.0)
+Lettering: Carlito, https://github.com/google/fonts (SIL Open Font License)
+
 Weapons in the games
 Shapes: Quaternius, 50 Low Poly Guns, https://quaternius.com/packs/ultimategun.html (CC0)
 Shots, reloads and clicks: The Free Firearm Sound Library by Still North Media, https://archive.org/details/the-free-firearm-sound-effects-library-by-still-north-media (CC0). Changed: cut, filtered and made louder

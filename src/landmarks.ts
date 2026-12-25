@@ -22,10 +22,12 @@ import { world } from "./world";
 
 type Level = "close" | "near" | "mid" | "far";
 type City = "today" | "solarpunk";
-export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; /** Has a lighter form between near and far. */ mid?: boolean; clear?: number; cities?: City[]; /** Shops have their boards and awnings on its walls. */ shops?: boolean; flock?: string; fire?: [number, number]; clears?: [number, number, number][]; /** Where it keeps people out, when the map has no house there. */ walls?: Outline[]; /** Trees of the map that neither the laser scan nor a photo shows any more. */ felled?: [number, number][]; /** Who made it, for the credit line. */ by?: string; /** Floors to walk on, and the walls and rails that go with them. */ decks?: Raised[]; edges?: number[] }
+export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; /** Has a lighter form between near and far. */ mid?: boolean; clear?: number; cities?: City[]; /** Shops have their boards and awnings on its walls. */ shops?: boolean; flock?: string; fire?: [number, number]; clears?: [number, number, number][]; /** Where it keeps people out, when the map has no house there. */ walls?: Outline[]; /** Trees of the map that neither the laser scan nor a photo shows any more. */ felled?: [number, number][]; /** Who made it, for the credit line. */ by?: string; /** Floors to walk on, and the walls and rails that go with them. */ decks?: Raised[]; edges?: number[]; /** Spots of [x, y, metres] where no street furniture stands, such as in front of a door. */ free?: [number, number, number][]; /** It stands in the place of this kind of street furniture: none within so many metres of it. */ instead?: [string, number] }
 interface Placed extends Mark { made: Partial<Record<Level, THREE.Object3D>>; asked: Set<Level>; /** Half of the far model's corners lie below this height over its foot. */ body: number }
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 const MOST = 90_000;
+/** Works that our own model of the real thing replaces. */
+const SHAPED = /^(art|statue|bust|fountain)/;
 const LEVELS: [Level, number][] = [["close", 45], ["near", 130], ["mid", 260], ["far", 12000]], WITHOUT: typeof LEVELS = [LEVELS[0], ["near", 260], LEVELS[3]];
 const surface: Record<string, Partial<THREE.MeshStandardMaterialParameters>> = {
   gold: { roughness: 0.3, metalness: 0.9 },
@@ -141,6 +143,9 @@ export const landmarks = async (scene: THREE.Scene) => {
     const free = sort.map((_, k) => Number(!within(trees[k * 6], trees[k * 6 + 1]) && !felled.some(([x, y]) => Math.hypot(x - trees[k * 6], y - trees[k * 6 + 1]) < 1) && bare.every(([x, y, r]) => Math.hypot(x - trees[k * 6], y - trees[k * 6 + 1]) > r)));
     return free.every(Boolean) ? [trees, sort] : [trees.filter((_, k) => free[Math.floor(k / 6)]), sort.filter((_, k) => free[k])];
   };
-  const holds = (x: number, y: number) => within(x, y) || list.some((m) => (m.clear && Math.hypot(m.x - x, m.y - y) < m.clear) || m.clears?.some(([a, b, r]) => Math.hypot(a - x, b - y) < r));
+  const swept = list.flatMap((m) => m.free ?? []), instead = list.flatMap((m) => (m.instead ? [{ what: m.instead[0], x: m.mx, y: m.my, r: m.instead[1] + m.r }] : []));
+  /** Whether a piece of street furniture has to go here, because one of these models stands there or stands for it. */
+  const holds = (x: number, y: number, what: string) => swept.some(([a, b, r]) => Math.hypot(a - x, b - y) < r) || instead.some((m) => what === m.what && Math.hypot(m.x - x, m.y - y) < m.r) || (SHAPED.test(what) && shaped(x, y));
+  const shaped = (x: number, y: number) => within(x, y) || list.some((m) => (m.clear && Math.hypot(m.x - x, m.y - y) < m.clear) || m.clears?.some(([a, b, r]) => Math.hypot(a - x, b - y) < r));
   return { thin, holds, bare: new Set(list.filter((m) => !m.shops).flatMap((m) => m.own)), own: new Set([...list.filter(both).flatMap((m) => m.own), ...halls]), today: new Set(list.filter((m) => !both(m)).flatMap((m) => m.own)), list, show };
 };
