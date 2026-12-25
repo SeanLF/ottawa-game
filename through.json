@@ -1,5 +1,5 @@
 {
-  "clear": { "road": 4.5, "path": 3.0 }, "storey": 3.2, "slab": 0.5, "head": 2.4,
+  "clear": { "road": 4.5, "path": 3.0, "link": 4.2 }, "storey": 3.2, "slab": 0.5, "head": 2.4,
   "wide": { "tertiary": 9.0, "residential": 7.0, "service": 4.2, "footway": 3.0, "path": 3.0, "cycleway": 4.0, "pedestrian": 5.0 },
   "beside": { "far": 9.0, "turn": 0.94, "room": 0.4 }, "out": 2.6, "whole": 0.55, "post": 9.0, "lamp": 5.0,
   "across": { "least": 3.0, "deep": 1.5, "road": 80.0, "path": 40.0, "facing": -0.5 }, "link": { "long": 1.7, "near": 0.3, "high": 16.0, "area": 700.0, "spare": 0.1 },

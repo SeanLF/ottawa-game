@@ -3,7 +3,7 @@ import through
 HOUSE=shapely.box(0,0,20,10)
 class Heights(unittest.TestCase):
     def test_a_mapped_height_in_metres_or_feet(self): self.assertEqual([round(through.feet(v),2) if through.feet(v) else None for v in("4","3.15","9'6\"","7'0\"","default",None)],[4.,3.15,2.9,2.13,None,None])
-    def test_a_street_needs_more_room_than_a_path(self): self.assertEqual([through.clear({"highway":h}) for h in("residential","service","footway")],[4.5,4.5,3.])
+    def test_a_street_needs_more_room_than_a_path(self): self.assertEqual([through.clear({"highway":h}) for h in("residential","service","footway")]+[through.clear({"highway":"footway"},True)],[4.5,4.5,3.,4.2])
     def test_one_storey_stays_on_top(self): self.assertAlmostEqual(through.ceiling({"highway":"residential","maxheight":"9"},60,70),66.8); self.assertAlmostEqual(through.ceiling({"highway":"residential"},60,90),64.5)
     def test_a_roof_on_posts_keeps_only_its_roof(self): self.assertAlmostEqual(through.ceiling({"highway":"service"},60,64.9),64.4)
     def test_nobody_has_to_stoop(self): self.assertAlmostEqual(through.ceiling({"highway":"service","maxheight":"1.9"},60,90),62.4)

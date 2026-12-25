@@ -25,10 +25,10 @@ def bridging(p,lines,high,near):
     """A house that is nothing but a bridge between its neighbours: long and thin, low, joined at its ends only, and the way crosses its short side."""
     q=RULES["link"]; c=np.array(shapely.minimum_rotated_rectangle(p).exterior.coords); a,b=sorted(np.hypot(*(c[k+1]-c[k])) for k in(0,1)); short=p.area/b
     joined=p.exterior.intersection(near.buffer(.6)).length/p.exterior.length; return 0<joined<=short/(short+b)+q["spare"] and p.area<=q["area"] and high<=q["high"] and b>=q["long"]*short and any(abs(g.length-short)<=q["near"]*short for g in lines)
-def clear(t): return feet(t.get("maxheight")) or feet(t.get("maxheight:physical")) or RULES["clear"]["road" if t["highway"] in ROADS else "path"]
-def ceiling(t,floor,top):
+def clear(t,link=False): return feet(t.get("maxheight")) or feet(t.get("maxheight:physical")) or RULES["clear"]["road" if t["highway"] in ROADS else "link" if link else "path"]
+def ceiling(t,floor,top,link=False):
     """How high the way through may be: as mapped, but one storey stays on top, or only the roof of a house with one storey."""
-    room=top-floor; return floor+min(max(clear(t),RULES["head"]),room-(RULES["storey"] if room>=2*RULES["storey"] else RULES["slab"]))
+    room=top-floor; return floor+min(max(clear(t,link),RULES["head"]),room-(RULES["storey"] if room>=2*RULES["storey"] else RULES["slab"]))
 def half(t): return (under.number(t.get("width"),1.2,14.) or 0 if t["highway"] in ROADS else max(2.4,under.number(t.get("width"),1.2,14.) or 0))/2 or RULES["wide"].get(t["highway"],4.)/2
 def longer(l,by):
     """The line drawn out straight at both ends."""
@@ -111,7 +111,7 @@ def built():
                 if t["highway"] in ROADS: ran+=[(c,r+RULES["beside"]["room"]) for c,r in beside(l,body,walks,tree)]
             room=shapely.unary_union([strip(l,h,body) for l,h in ran]); others=[P[q][1] for q in T.query(p.buffer(6)) if int(q) not in hs]; touching=sum(q.distance(p)<.6 for q in others); roof=P[h][2].get("class") in("roof","shelter") or o in RULES["canopies"]; link=not roof and bridging(p,lines,peak-float(soil.drawn(np.array(p.centroid.coords)).max()),shapely.unary_union([P[q][1] for q in T.query(p.buffer(2)) if int(q)!=h])); whole=link or roof or room.area>=RULES["whole"]*p.area
             room=body if whole else shapely.unary_union(under.whole(room.buffer(.6,join_style="mitre").buffer(-.6,join_style="mitre").intersection(body)))
-            at=np.concatenate([shapely.get_coordinates(shapely.line_interpolate_point(c,np.linspace(0,c.length,max(2,int(c.length)+1)))) for g in lines for c in shapely.get_parts(g) if c.length>.3]); floor=float(soil.drawn(at).max()); z=ceiling(tag,floor,high)
+            at=np.concatenate([shapely.get_coordinates(shapely.line_interpolate_point(c,np.linspace(0,c.length,max(2,int(c.length)+1)))) for g in lines for c in shapely.get_parts(g) if c.length>.3]); floor=float(soil.drawn(at).max()); z=ceiling(tag,floor,high,link)
             if z-floor<RULES["head"]-.01: why.update({w:f"house {o} is only {high-floor:.1f} m high" for w in mine}); continue
             way=shapely.unary_union([room,*[strip(l,h,None) for l,h in ran],*([room.buffer(RULES["out"],join_style="mitre")] if whole else [])]).difference(shapely.unary_union(others).buffer(.05))
             v,k=under.spread(room,99.); walls=[]
