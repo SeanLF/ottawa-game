@@ -1,12 +1,13 @@
 import * as THREE from "three";
-import { abutments } from "./abutment";
+import { abutments, hidden } from "./abutment";
 import ends from "./abutment.json";
 import { patch } from "./core";
+import { type Apron, ramps } from "./apron";
 import { block, face, heap, raise, sheet } from "./masonry";
 import { slush } from "./slush";
 
 interface Road { line: [number, number, number][]; wide: number; lanes: number; way: string }
-export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][] }
+export interface Deck { name: string; dry: number; closed?: number; rings: [number, number, number, number][][]; v: number[]; t: number[]; grid: { x: number; y: number; n: number; z: number[] }; roads: Road[]; truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][]; piers?: [x: number, y: number, ex: number, ey: number, wide: number, high: number, low: number, stone?: number][]; aprons?: Apron[] }
 const THICK = 1.15, CAP = 0.9, top = patch(new THREE.MeshStandardMaterial({ roughness: 0.95 }), "deck", "attribute float rim; varying float vRim; varying vec2 vAt; varying float vDream;", "vRim = rim; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);", `varying float vRim; varying vec2 vAt; varying float vDream; float glaze = 0.95;${slush}`, {
   color_fragment: `float grit = noise2(vAt * 34.0) * 0.5 + noise2(vAt * 90.0) * 0.5; vec3 tar = vec3(0.235, 0.23, 0.225) * (0.86 + 0.26 * grit) * (0.9 + 0.2 * noise2(vAt * 0.4));
 vec2 p = vAt / 1.5, f = fract(p); float w = fwidth(p.x) + 0.006, joint = 1.0 - box1(0.012, 0.988, f.x, w) * box1(0.012, 0.988, f.y, w); vec3 pave = vec3(0.43, 0.42, 0.39) * (0.9 + 0.14 * hash2(floor(p)) + 0.1 * (grit - 0.5)); pave = mix(pave, vec3(0.17), joint * 0.6);
@@ -27,11 +28,15 @@ export const holds = (rings: Deck["rings"], x: number, y: number) => {
   for (const r of rings) for (let k = 1; k < r.length; k += 1) { const [ax, ay] = r[k - 1], [bx, by] = r[k]; if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside; }
   return inside;
 };
+const level = ({ x: x0, y: y0, n, z }: Deck["grid"], x: number, y: number) => {
+  const u = Math.max(0, (x - x0 - 0.5) / 2), v = Math.max(0, (y - y0 - 0.5) / 2), a = Math.min(n - 2, Math.floor(u)), b = Math.min(z.length / n - 2, Math.floor(v)), p = Math.min(1, u - a), q = Math.min(1, v - b), o = b * n + a;
+  return (z[o] * (1 - p) + z[o + 1] * p) * (1 - q) + (z[o + n] * (1 - p) + z[o + n + 1] * p) * q;
+};
 export const deckAt = (x: number, y: number): number | null => {
   let best: number | null = null;
   for (const d of all) {
     if (x < d.box[0] || y < d.box[1] || x > d.box[2] || y > d.box[3] || !holds(d.rings, x, y)) continue;
-    const { x: x0, y: y0, n, z } = d.grid, u = Math.max(0, (x - x0 - 0.5) / 2), v = Math.max(0, (y - y0 - 0.5) / 2), a = Math.min(n - 2, Math.floor(u)), b = Math.min(z.length / n - 2, Math.floor(v)), p = Math.min(1, u - a), q = Math.min(1, v - b), o = b * n + a, h = (z[o] * (1 - p) + z[o + 1] * p) * (1 - q) + (z[o + n] * (1 - p) + z[o + n + 1] * p) * q;
+    const h = level(d.grid, x, y);
     best = best === null ? h : Math.max(best, h);
   }
   return best;
@@ -76,6 +81,7 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
   if (d.closed) { hall(scene, d); return; }
   const group = new THREE.Group(), walls = heap(), marks: number[] = [], order: number[] = [], kind = d.dry ? 1 : 0, road = d.roads.some((r) => r.lanes > 0);
   group.add(sheet(d.v, d.t, 4, "rim", top));
+  if (d.aprons?.length) { const ramp = ramps(d.aprons); group.add(sheet(ramp.at, ramp.index, 4, "rim", top)); }
   const under = [...d.v];
   for (let k = 2; k < under.length; k += 4) under[k] -= THICK;
   const belly = sheet(under, [...d.t].reverse(), 4, "rim", top), dark = heap();
@@ -94,8 +100,8 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
   }
   for (const r of d.rings) for (const { front, piers } of abutments(r)) {
     if (front) {
-      const [a, b] = front, low = Math.min(a[3], b[3]) - ends.deep * 2, long = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      face(walls, [[a[0], a[1], low], [b[0], b[1], low], [b[0], b[1], b[2] - 0.1], [a[0], a[1], a[2] - 0.1]], [[0, low], [long, low], [long, b[2]], [0, a[2]]], kind, -99);
+      const low = Math.min(front[0][3], front[1][3]) - ends.deep * 2, wall = hidden(front, (x, y) => level(d.grid, x, y));
+      wall.slice(1).forEach(([bx, by, bz, to], k) => { const [ax, ay, az, from] = wall[k]; face(walls, [[ax, ay, low], [bx, by, low], [bx, by, bz], [ax, ay, az]], [[from, low], [to, low], [to, bz], [from, az]], kind, -99); });
     }
     for (const [a, b] of piers) {
       const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / long, uy = (b[1] - a[1]) / long, side = holds(d.rings, (a[0] + b[0]) / 2 - uy * 0.5, (a[1] + b[1]) / 2 + ux * 0.5) ? -1 : 1, off = side * (ends.out / 2 - 0.2), low = Math.min(a[3], b[3]) - ends.deep, spot = (p: typeof a, on: number): [number, number, number] => [p[0] - uy * off + ux * on, p[1] + ux * off + uy * on, low + p[2] - a[2]];
