@@ -25,7 +25,7 @@ type Height = (x: number, y: number) => number | null;
 /** A house of the 1890s: where it stands, its height over its base, its base over the sea and its chimneys. */
 export interface Home extends Plot { top: number; base: number; stacks: Stack[]; row: Row }
 /** A block as it was: the same ground, but other houses, other names and other heights. All that asks a block for its houses can ask this one. */
-export type Aged = Older & { homes: readonly Home[] };
+export type Aged = Older & { homes: readonly Home[]; /** What stands in its yards and fields, made after the houses, and how to make it. */ yard: Yard | null; lay: () => Yard };
 const REACH = 45, STEEP = 2.4, LOOK = 40, SHORE = [99, 99], LAWN = 255, LEANS = 6.28, plants = [look.plants.country, look.plants.town].map((names) => new Set(names.map((n) => SHRUBS.findIndex((s) => s === n))));
 const middle = ([a, b]: readonly [Spot, Spot]): Spot => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 const lasting = new WeakMap<Known, (x: number, y: number, but: number) => boolean>();
@@ -50,7 +50,8 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
   const owner = (x: number, y: number): number => { let best = -1, least = 1.5; for (let k = 0; k < W.length; k += 8) { const ex = W[k + 2] - W[k], ey = W[k + 3] - W[k + 1], t = Math.max(0, Math.min(1, ((x - W[k]) * ex + (y - W[k + 1]) * ey) / (ex * ex + ey * ey || 1))), d = Math.hypot(W[k] + ex * t - x, W[k + 1] + ey * t - y); if (d < least) { least = d; best = W[k + 7]; } } return best; };
   for (const s of block.signs) { const [ax, ay, bx, by, base, top] = s, x = (ax + bx) / 2, y = (ay + by) / 2; if (modern[owner(x, y)] === false) { const { name: called, sort } = shopOf(x * 1.7 + y); signs.push([ax, ay, bx, by, base, top, called, sort]); } }
   const ground: Ground = { kept: (x, y) => olds.some((there) => there(x, y, -1)), wet: (x, y) => (at(x, y)?.wet?.(x, y) ?? null) !== null, trunks: around.flatMap((b) => b.posts.filter((p) => !p.dream && !p.live && p.x > x0 - REACH && p.x < x0 + CELL + REACH && p.y > y0 - REACH && p.y < y0 + CELL + REACH)) };
-  for (const plot of [...lots.flatMap((l) => settled(l, ground)), ...(townly(i, j) < 1 ? farmsIn(i, j).filter((p) => clear(p, { ...ground, trunks: [] })) : [])]) {
+  const country = townly(i, j) < 1, farms = country ? farmsIn(i, j).filter((p) => clear(p, { ...ground, trunks: [] })) : [], held: Held[] = lots.map((lot) => ({ lot, stands: settled(lot, ground) }));
+  for (const plot of [...held.flatMap((h) => h.stands), ...farms]) {
     const spots = wallsOf(plot).map(([a]) => height(...a)), base = Math.min(...spots.map((z) => z ?? Infinity));
     if (!Number.isFinite(base) || Math.max(...spots.map((z) => z ?? base)) - base > STEEP) continue;
     const { row, top, stacks } = houseOf(plot);
@@ -86,9 +87,10 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
     const spots = wallsOf(h).map(([a]) => a), [u0, u1, v0, v1] = [Math.min(...spots.map((p) => p[0])) - x0, Math.max(...spots.map((p) => p[0])) - x0, Math.min(...spots.map((p) => p[1])) - y0, Math.max(...spots.map((p) => p[1])) - y0];
     for (let v = Math.max(0, Math.floor(v0)); v <= Math.min(CELL - 1, v1); v += 1) for (let u = Math.max(0, Math.floor(u0)); u <= Math.min(CELL - 1, u1); u += 1) if (on(h, x0 + u + 0.5, y0 + v + 0.5)) tops[v * CELL + u] = Math.round(h.top);
   }
-  const moved = (x: number, y: number): boolean => flat !== null && Math.abs((flat(x, y) ?? 0) - (ground0(x, y) ?? 0)) > 0.3, felled = (x: number, y: number): boolean => !keeps(x, y) || moved(x, y) || homes.some((h) => on(h, x, y, -1)), trees = (townly(i, j) < 1 ? wild(i, j) : []).flatMap((t) => { const z = height(t.x, t.y); return z === null || ground.kept(t.x, t.y) || ground.wet(t.x, t.y) || homes.some((h) => on(h, t.x, t.y, -3)) ? [] : [{ ...t, z }]; });
+  const moved = (x: number, y: number): boolean => flat !== null && Math.abs((flat(x, y) ?? 0) - (ground0(x, y) ?? 0)) > 0.3, felled = (x: number, y: number): boolean => !keeps(x, y) || moved(x, y) || homes.some((h) => on(h, x, y, -1)), trees = [...(country ? wild(i, j) : []), ...held.flatMap(shade)].flatMap((t) => { const z = height(t.x, t.y); return z === null || ground.kept(t.x, t.y) || ground.wet(t.x, t.y) || homes.some((h) => on(h, t.x, t.y, -3)) ? [] : [{ ...t, z }]; });
   const posts = trees.map(({ x, y, high }) => ({ x, y, r: 0.12 + high * 0.013, dream: false }));
-  const mine = { ...(flat && { ground: sampled(block, flat), levels: null }), edges: Float32Array.from(walls), posts, felled, grove: wooded(block.grove, trees, felled), own: all, whole: Float32Array.from(walls), feet: Float32Array.from(feet), lots: [...block.lots.filter((l) => !modern[own.indexOf(l.own)]), ...news], signs, sign: null, tops, homes };
+  const lay = (): Yard => raised(yardsOf(held, farms, country, i, j, (x, y) => !ground.kept(x, y) && !ground.wet(x, y) && !homes.some((h) => on(h, x, y, 0.1))), height), fenced = (x: number, y: number, room: number): Post[] => mine.yard?.fenced(x, y, room) ?? [];
+  const mine = { ...(flat && { ground: sampled(block, flat), levels: null }), edges: Float32Array.from(walls), posts, felled, grove: wooded(block.grove, trees, felled), own: all, whole: Float32Array.from(walls), feet: Float32Array.from(feet), lots: [...block.lots.filter((l) => !modern[own.indexOf(l.own)]), ...news], signs, sign: null, tops, homes, yard: null as Yard | null, lay, fenced };
   return Object.create(block, Object.fromEntries(Object.entries(mine).map(([key, value]) => [key, { value, writable: true, enumerable: true }]))) as Aged;
 };
 
