@@ -75,6 +75,6 @@ export const stuff = (): THREE.MeshStandardMaterial => Object.assign(new THREE.M
   customProgramCacheKey: () => "blade",
   onBeforeCompile: (s: THREE.WebGLProgramParametersWithUniforms) => {
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying float vSteel;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvSteel = uv.y;");
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying float vSteel;${EDGED}`).replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, 0.24, min(vSteel, 1.0));").replace("#include <metalnessmap_fragment>", "float metalnessFactor = 0.75 * min(vSteel, 1.0);").replace("#include <emissivemap_fragment>", SHINES);
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying float vSteel;${EDGED}`).replace("#include <color_fragment>", "#include <color_fragment>\nploughed = 1.0;").replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, 0.24, min(vSteel, 1.0));").replace("#include <metalnessmap_fragment>", "float metalnessFactor = 0.75 * min(vSteel, 1.0);").replace("#include <emissivemap_fragment>", SHINES);
   },
 });

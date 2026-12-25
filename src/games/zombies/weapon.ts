@@ -20,6 +20,7 @@ vec3 swung(vec3 p, float turn, float roll) { float c = cos(turn), s = sin(turn),
     .replace("#include <beginnormal_vertex>", "float pins = step(1.5, uv.y) * step(uv.y, 2.5), rolls = step(2.5, uv.y); vec3 objectNormal = swung(normal, uSwing.x * pins, uSwing.y * rolls);")
     .replace("#include <begin_vertex>", "vec3 hub = vec3(0.0, uSwing.w * pins, uSwing.z * pins) + vec3(0.0, uSwing.w * rolls, 0.0), transformed = swung(position - hub, uSwing.x * pins, uSwing.y * rolls) + hub; transformed.z -= step(0.5, uv.y) * step(uv.y, 1.5) * uBack; vSteel = uv.x;");
   s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying float vSteel;${own ? EDGED : ""}`);
+  s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\nploughed = 1.0;");
   if (own) s.fragmentShader = s.fragmentShader.replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, 0.34, min(vSteel, 1.0));").replace("#include <metalnessmap_fragment>", "float metalnessFactor = 0.7 * min(vSteel, 1.0);").replace("#include <emissivemap_fragment>", SHINES);
 } });
 export const weapon = async (scene: THREE.Scene, id: GunId) => {

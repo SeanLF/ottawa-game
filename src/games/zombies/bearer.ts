@@ -5,6 +5,7 @@ import { figure, MINE } from "../../player/figure";
 import type { Hold, Rides } from "../../player/hold";
 import { about } from "../../rides/board";
 import { type Act, carriage, type Now, REACHES, type Sheet, type Walk } from "./carriage.ts";
+import { sleeves } from "./sleeves.ts";
 import { eased, fired, footing, holstered, next, pulled, ready, type Wish } from "./stance.ts";
 
 /** Whoever has the gun in his hands: his body seen from outside, and his arms for his own eyes. */
@@ -43,6 +44,7 @@ export const recorded = async (scene: THREE.Scene, holds: string, load: (file: s
   arms.bindMode = THREE.DetachedBindMode;
   arms.bind(new THREE.Skeleton(bones, limbs.map(() => new THREE.Matrix4())), new THREE.Matrix4());
   arms.matrixAutoUpdate = false;
+  const cloth = sleeves(arms);
   body.feel.uHands.value = palms;
   let s = holstered(), aside = 0, tilt = 0, loads = 0, pump = 0, lift = 0, behind = false;
   const now = (more: Partial<Now>): Now => ({ out: s.out, aim: s.aim, load: s.load, stand: s.stand, loads, shots: s.shots, t: uni.uT.value, aside, tilt, pump, lift, sways: 1, walk: idle, ...more });
@@ -76,7 +78,8 @@ export const recorded = async (scene: THREE.Scene, holds: string, load: (file: s
       arms.matrix.multiplyMatrices(place, back);
       limbs.forEach((k, i) => { his.cell(k, bones[i].matrixWorld); if (one && own.bones[k].endsWith("_l")) bones[i].matrixWorld.elements[13] -= UNDER * (1 - eased(s.load)); });
       into.multiplyMatrices(arms.matrix, his.gun(gun));
+      cloth.step(uni.uNight.value);
     },
-    stow: () => { for (const o of [arms, body.whole]) scene.remove(o); arms.skeleton.dispose(); shape.dispose(); skin.dispose(); },
+    stow: () => { for (const o of [arms, body.whole]) scene.remove(o); cloth.stow(); arms.skeleton.dispose(); shape.dispose(); skin.dispose(); },
   };
 };
