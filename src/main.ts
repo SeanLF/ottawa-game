@@ -129,7 +129,7 @@ const stuff = late("stuff", Promise.all([marked, laid.catch(() => null)]).then((
 const floor = { ...land, deck: deckAt, height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
 late("day", days());
 const beds = bushes((x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.grove, () => Boolean(me.dream));
-const crowd = late("crowd", started().then(() => folk(life, { ...floor, at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)), posts: (x, y) => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y)), rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));
+const crowd = late("crowd", started().then(() => folk(life, { ...floor, at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)), posts: (x, y): { x: number; y: number; r: number; moving?: boolean }[] => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y), wheels.now?.posts(x, y)), rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));
 const drawn = late("drawn", started().then(() => pause(1200)).then(() => chalk(scene, blocks, land)));
 const painted = late("painted", started().then(() => pause(900)).then(() => murals(scene, blocks, land.height)));
 const canal = late("canal", started().then(() => waterside(life, { snow: () => day.air().snow, month: () => world.get().month })));
@@ -147,7 +147,7 @@ const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
 const play = games({ crowd: () => crowd.now, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
-  view: { scene, camera, hit: (px, py) => hit(px, py), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } } } });
+  view: { scene, camera, hit: (px, py) => hit(px, py), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } } }, street: () => wheels.now, pose: walker.pose, turn: walker.turn });
 const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; await laid.catch(() => null); return doors.block(await raise(i, j, { scene, marks, kinds, books: put.books, at: (x, y) => blocks.get(`${x},${y}`), read: (lot) => homes.draws(lot) && !put.books.redone(lot.own) }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift, covered: () => curtain.phase !== "open" });
 
 const { hit, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land));

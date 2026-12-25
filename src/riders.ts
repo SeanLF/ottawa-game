@@ -61,5 +61,5 @@ export const riders = async (scene: THREE.Scene) => {
     const poses = seat.heads[fit], f = r.move.down * (poses.length - 1), k = Math.min(poses.length - 2, Math.floor(f)), [a, b] = [poses[k], poses[k + 1]];
     wear(r, slot, shape, shell, a.map((from, q) => from + (b[q] - from) * (f - k)), seat.skull, place, glance);
   };
-  return { grown, begin, mount, part, step, tip, wind, show };
+  return { grown, begin, mount, part, step, tip, wind, show, nameOf: ({ who }: Rider): string => list[who].id };
 };
