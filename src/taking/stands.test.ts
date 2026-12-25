@@ -10,7 +10,14 @@ test("the same bikes stand at the same stands, not at every one, and never more 
   assert.deepEqual(waiting(street, me, false), all);
   assert.ok(all.length > 3 && all.length <= rides.stands.most);
   assert.ok(waiting(street.slice(0, 12), me, false).length < 12);
-  for (const b of all) assert.ok(b.model in kinds.bikes.kinds && b.model in rides.takes && b.paint in kinds.bikes.paints, b.model);
+  for (const b of all.filter((q) => q.model !== rides.stands.motors.model)) assert.ok(b.model in kinds.bikes.kinds && b.model in rides.takes && b.paint in kinds.bikes.paints, b.model);
+});
+test("a motorcycle stands beside a few stands that have no bike, clear of the stand, and none in Solarpunk", () => {
+  const many: Stand[] = Array.from({ length: 900 }, (_, k) => ({ kind: KINDS[k % KINDS.length], x: 0.01 * (k % 30), y: 0.01 * Math.floor(k / 30), face: k, seed: k * 37 })), { model, paints, at } = rides.stands.motors, one = (s: Stand, dream: boolean) => waiting([s], me, dream)[0], motors = many.flatMap((s) => { const w = one(s, false); return w?.model === model ? [{ s, w }] : []; });
+  assert.ok(motors.length > 20 && motors.length < 150, `${motors.length}`);
+  assert.ok(model in rides.takes);
+  for (const { s, w } of motors) { assert.ok(s.kind in at && w.paint in paints); assert.ok(Math.hypot(w.x - s.x, w.y - s.y) > 0.6); }
+  assert.ok(many.every((s) => one(s, true)?.model !== model));
 });
 test("in Solarpunk they are all alike, because they belong to everybody", () => {
   const all = waiting(street.filter((s) => s.kind !== "cargo"), me, true);
