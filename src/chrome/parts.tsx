@@ -115,7 +115,7 @@ const Weather = () => {
 };
 const Field = ({ says, path, disabled, bare, children }: { says: string; path: string; disabled: boolean | null; bare: boolean; children: ReactNode }) => {
   const row = useView("row"), pad = useView("device") === "pad", here = pad && row === path;
-  return <div role="group" aria-label={says} data-row data-here={here || undefined} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5">{!bare && <span className={cn("w-13 shrink-0 transition-opacity", disabled && "opacity-50")}>{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
+  return <div role="group" aria-label={says} data-row data-here={here || undefined} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5">{!bare && <span className={cn("min-w-13 shrink-0 whitespace-nowrap transition-opacity", disabled && "opacity-50")}>{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
 };
 export const copy = (text: string, says = `Copied ${text}`) => { navigator.clipboard.writeText(text).then(() => note({ symbol: "checkmark", says }), (e) => { console.warn("not copied", String(e)); note({ symbol: "xmark", says: "The browser did not let the page copy" }); }); };
 const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; symbol: string; on: boolean; set: (on: boolean) => void }) => {
@@ -189,6 +189,6 @@ export const { registry } = defineRegistry(catalog, {
     Stats: ({ children }) => <Stats>{children}</Stats>,
     Frames: () => <canvas ref={bind("frames")} width={360} height={72} className="mb-1.5 h-9 w-59" />,
     Copies: ({ props }) => <div className="pointer-events-auto flex justify-between gap-1.5">{props.all.map(({ says, name }) => <button key={name} type="button" aria-label={says} title={says} ref={bind(name)} onClick={(e) => copy(e.currentTarget.textContent)} className="cursor-pointer rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-white" />)}</div>,
-    Reading: ({ props }) => <div className="flex justify-between gap-1.5"><span className="text-[#aab4b0]">{props.says}</span><b className="font-medium" ref={bind(props.name)} /></div>,
+    Reading: ({ props }) => <div className="flex justify-between gap-1.5"><span className="text-[#aab4b0]">{props.says}</span><b className="text-right font-medium whitespace-pre-line" ref={bind(props.name)} /></div>,
   },
 });

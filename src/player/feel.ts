@@ -1,8 +1,19 @@
-const GAP = 140;
+import { input } from "../controls";
+import { me } from "../core";
+import { world } from "../world";
+import type { Contact } from "./contact.ts";
+
+export type Cause = Contact["cause"] | "landing" | "jump" | "tip" | "shot" | "bite";
+const GAP = 140, KEPT = 10;
 let last = 0;
-export const rumble = (strong: number, weak: number, duration: number): void => {
-  const now = performance.now();
-  if (now - last < GAP) return;
+/** The last rumbles that went out, the newest first, for the statistics and the report. */
+export const felt: { cause: Cause; at: number; x: number; y: number; lift: number; strong: number }[] = [];
+/** Shakes the controller in his hands, no other one, and remembers why. */
+export const rumble = (cause: Cause, strong: number, weak: number, duration: number): void => {
+  const now = performance.now(), motor = input.holder()?.vibrationActuator;
+  if (!motor || !world.get().vibration || now - last < GAP) return;
   last = now;
-  for (const p of navigator.getGamepads()) p?.vibrationActuator?.playEffect("dual-rumble", { startDelay: 0, duration, strongMagnitude: Math.min(1, strong), weakMagnitude: Math.min(1, weak) }).catch(() => {});
+  felt.unshift({ cause, at: now, x: Math.round(me.x), y: Math.round(me.y), lift: +me.lift.toFixed(1), strong: +Math.min(1, strong).toFixed(2) });
+  felt.length = Math.min(felt.length, KEPT);
+  motor.playEffect("dual-rumble", { startDelay: 0, duration, strongMagnitude: Math.min(1, strong), weakMagnitude: Math.min(1, weak) }).catch(() => {});
 };

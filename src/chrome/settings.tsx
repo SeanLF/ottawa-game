@@ -17,8 +17,8 @@ import { push, rest } from "./split.ts";
 import { Popover, PopoverContent } from "./ui/popover";
 import { see, show, useFrame, useView } from "./view";
 
-const clockwork = ["/month", "/hour"], words = { "/style": "Ottawa", "/hour": "Time", "/camera": "View", "/ride": "Travel", ...Object.fromEntries(Object.entries(rows).map(([id, { label }]) => [`/ride/${id}`, label])), "/game/none": "Off", ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [`/game/${id}`, says])) }, schema = z.toJSONSchema(shape, { io: "input" });
-const menus = ["/ride", "/game"], starts = ["/now", "/layers", "/camera"], bare = ["/style"], symbols: Record<string, string> = { transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk" };
+const clockwork = ["/month", "/hour"], words = { "/style": "Ottawa", "/hour": "Time", "/camera": "View", "/ride": "Travel", "/vibration": "Controller vibration", ...Object.fromEntries(Object.entries(rows).map(([id, { label }]) => [`/ride/${id}`, label])), "/game/none": "Off", ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [`/game/${id}`, says])) }, schema = z.toJSONSchema(shape, { io: "input" });
+const menus = ["/ride", "/game"], starts = ["/now", "/layers", "/camera", "/vibration"], bare = ["/style"], symbols: Record<string, string> = { transit: "tram.fill", cars: "car.fill", bikes: "bicycle", people: "figure.walk" };
 const winter = Object.entries<{ label: string; needs?: readonly string[] }>(rows).filter(([, { needs }]) => needs?.join() === "snow").map(([id]) => id);
 const waits = (): Waits => unmet(rows, skies().snow), waiting = (f: Field): Waits => f.path === "/ride" ? waits() : {};
 const held = (f: Field) => clockwork.includes(f.path) ? { $state: "/now" } : null;

@@ -16,6 +16,7 @@ import { makeSpec } from "./spec";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
+import { Progress } from "./ui/progress";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import { bind, see, type SheetName, store, useView } from "./view";
@@ -27,10 +28,11 @@ const Tip = ({ says, action = "", side, children }: { says: string; action?: str
 );
 
 const Loading = () => {
-  const ready = useView("ready"), broken = useView("broken");
+  const ready = useView("ready"), broken = useView("broken"), place = useView("place"), share = useView("share");
   return (
-    <div role="status" className={cn("pointer-events-none! absolute inset-x-0 top-(--horizon) flex -translate-y-[calc(100%+20px)] flex-col items-center gap-2 font-medium text-(--veil-ink) transition-[opacity,visibility] duration-200 ease-sheet", broken ? "" : ready ? "invisible opacity-0" : "delay-6000 starting:opacity-0")}>
-      {broken ? <>The city did not load<Button variant="pill" size="sm" onClick={() => location.reload()} className="pointer-events-auto text-foreground touch:h-10">Try again</Button></> : "Loading the city"}
+    <div data-loading className={cn("pointer-events-none! absolute inset-x-0 top-[clamp(30%,var(--horizon),70%)] flex -translate-y-[calc(100%+20px)] flex-col items-center gap-3 font-medium text-(--veil-ink) transition-[opacity,visibility] duration-300 ease-sheet", ready && !broken && "invisible opacity-0")}>
+      {broken ? <p role="status" className="flex flex-col items-center gap-2">The city did not load<Button variant="pill" size="sm" onClick={() => location.reload()} className="pointer-events-auto text-foreground touch:h-10">Try again</Button></p>
+        : <><p className="min-h-7 text-xl font-semibold">{place}</p><Progress value={Math.round(share * 100)} aria-label="Loading the city" /></>}
     </div>
   );
 };
@@ -103,7 +105,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
     <JSONUIProvider registry={registry} store={store}>
       <TooltipProvider delay={500}>
         <div
-          className="pointer-events-none fixed touch-pan-x touch-pan-y inset-safe text-sm text-foreground select-none *:pointer-events-auto [-webkit-tap-highlight-color:transparent]"
+          className="behind pointer-events-none fixed touch-pan-x touch-pan-y inset-safe text-sm text-foreground select-none *:pointer-events-auto [-webkit-tap-highlight-color:transparent]"
           onClick={(e) => { if (e.detail && document.activeElement instanceof HTMLButtonElement && e.currentTarget.contains(document.activeElement)) document.activeElement.blur(); }}
           onKeyDown={(e) => { if (/^(Space|Enter|Arrow\w+|Equal|Minus)$/.test(e.code)) e.stopPropagation(); }}
         >

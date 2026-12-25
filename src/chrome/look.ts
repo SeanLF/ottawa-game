@@ -59,9 +59,18 @@ const plain = (layer: LayerSpecification): LayerSpecification => {
   if (layer.id === "building") Object.assign(more, { minzoom: 14, maxzoom: 24 });
   return { ...layer, ...more, paint, layout } as LayerSpecification;
 };
-export const quiet = (_: StyleSpecification | undefined, next: StyleSpecification): StyleSpecification => ({
+export const quiet = (next: StyleSpecification): StyleSpecification => ({
   ...next, transition: { duration: 500, delay: 0 }, layers: next.layers.filter((l) => wear.some(([name]) => name.test(l.id))).map(plain),
 });
+export interface Laid { layer: LayerSpecification; before?: string }
+export const stages = (layers: LayerSpecification[]): Laid[][] => {
+  const there = new Set<string>();
+  return [...new Set(layers.map((l) => l.type))].map((type) => layers.filter((l) => l.type === type).map((layer) => {
+    const before = layers.slice(layers.indexOf(layer) + 1).find((l) => there.has(l.id))?.id;
+    there.add(layer.id);
+    return before ? { layer, before } : { layer };
+  }));
+};
 export const dress = (map: Chart, look: Look) => {
   for (const layer of map.getStyle().layers) for (const [key, value] of Object.entries(colours(layer, looks[look]))) map.setPaintProperty(layer.id, key as never, value as never);
 };

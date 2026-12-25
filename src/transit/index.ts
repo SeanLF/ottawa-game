@@ -10,11 +10,12 @@ import { keep, type Pace } from "./pace";
 import { type Person, queue } from "./queue";
 import rules from "./rules.json" with { type: "json" };
 import { type Box, clash, type Lights, sight } from "./sight";
-import { at, type Moment, open, type Path, type Raw, running, spot, type Trip, TUNNEL } from "./timetable";
+import { at, type Moment, open, type Path, type Raw, running, type Spot, spot, type Trip, TUNNEL } from "./timetable";
 import { type Rails, trains } from "./trains";
 
 interface Kind { sections: string[]; pivots: number[][]; front: number; long: number; wide: number; seats: number }
 interface Ground { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; crowd: () => Person[] | null; cars: () => Box[]; lights: () => Lights | null }
+interface Frame { x: number; y: number; z: number | null; dx: number; dy: number; rise: number; bend: number; steer: number }
 export interface Bus { trip: Trip; path: Path; kind: Kind; pace: Pace; goal: number; now: Moment; gap: number; held: number; bold: number; seed: number; load: number; roll: number; brake: number; turn: number; seen: number; swap: boolean; boxes: Box[]; look: number }
 const NOSE = 1, ALTER = 4, TYRE = 0.485, { ride } = rules, fleetKinds = kinds as unknown as { bus: Kind; bendy: Kind; routes: { bendy: string[] } };
 const json = <T>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
@@ -40,16 +41,21 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   const live = () => world.get().now;
   const place = new THREE.Matrix4(), ahead = new THREE.Vector3(), up = new THREE.Vector3(), left = new THREE.Vector3(), ray = new THREE.Matrix4();
   const height = (x: number, y: number, kind: number) => (kind === 1 ? land.deck(x, y) : null) ?? land.height(x, y);
-  const frames = (b: Pick<Bus, "kind" | "path">, s: number) => {
-    const axle = s + NOSE - b.kind.front, out: { x: number; y: number; z: number | null; dx: number; dy: number; rise: number; bend: number; steer: number }[] = [];
-    let last: (typeof out)[number] | null = null;
-    b.kind.pivots.forEach(([from, to], k) => {
-      const tail = spot(b.path, axle - to), head = spot(b.path, axle), a: { x: number; y: number } = last ? { x: last.x - last.dx * from, y: last.y - last.dy * from } : head, l = Math.hypot(a.x - tail.x, a.y - tail.y) || 1, dx = (a.x - tail.x) / l, dy = (a.y - tail.y) / l, za = height(a.x, a.y, k ? tail.kind : head.kind), zb = height(tail.x, tail.y, tail.kind);
-      const one = { x: a.x, y: a.y, z: za, dx, dy, rise: za === null || zb === null ? 0 : (za - zb) / l, bend: last ? angle(dx, dy, last.dx, last.dy) : 0, steer: k ? 0 : angle(dx, dy, head.dx, head.dy) };
-      out.push(one);
-      last = one;
-    });
-    return out;
+  const tail: Spot = { x: 0, y: 0, dx: 0, dy: 0, kind: 0 }, head = { ...tail }, under = { ...tail }, soon = { ...tail };
+  /** Where the sections of a bus stand; they are written over at the next call, as this runs for every bus in every frame. */
+  const FRAMES: Frame[] = [], frames = (b: Pick<Bus, "kind" | "path">, s: number): Frame[] => {
+    const axle = s + NOSE - b.kind.front, { pivots } = b.kind;
+    FRAMES.length = pivots.length;
+    for (let k = 0; k < pivots.length; k += 1) {
+      spot(b.path, axle - pivots[k][1], tail);
+      spot(b.path, axle, head);
+      const last = k ? FRAMES[k - 1] : null, x = last ? last.x - last.dx * pivots[k][0] : head.x, y = last ? last.y - last.dy * pivots[k][0] : head.y, l = Math.hypot(x - tail.x, y - tail.y) || 1, dx = (x - tail.x) / l, dy = (y - tail.y) / l, za = height(x, y, k ? tail.kind : head.kind), zb = height(tail.x, tail.y, tail.kind), one = FRAMES[k] ??= { x, y, z: za, dx, dy, rise: 0, bend: 0, steer: 0 };
+      one.x = x; one.y = y; one.z = za; one.dx = dx; one.dy = dy;
+      one.rise = za === null || zb === null ? 0 : (za - zb) / l;
+      one.bend = last ? angle(dx, dy, last.dx, last.dy) : 0;
+      one.steer = k ? 0 : angle(dx, dy, head.dx, head.dy);
+    }
+    return FRAMES;
   };
   const boxes = (b: Pick<Bus, "kind" | "path">, s: number, v: number): Box[] => frames(b, s).map((f, k) => { const { front, rear } = coaches.get(b.kind.sections[k])?.section ?? { front: 0, rear: 0 }; return { x: f.x, y: f.y, z: f.z ?? 0, dx: f.dx, dy: f.dy, front, rear, wide: b.kind.wide, v }; });
   const goalOf = (trip: Trip): number | null => { const r = live() ? heard.get(trip.id) : undefined; return r ? lateness(trip, book.path(trip.path), r, Date.now() / 1000, clock) : null; };
@@ -81,8 +87,8 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     b.bold -= dt;
   };
   const show = (b: Bus, dt: number): number => {
-    const parts = frames(b, b.now.s), away = Math.hypot(parts[0].x - me.x, parts[0].y - me.y) + me.lift * 0.6, names = cells.get(`${b.trip.route} ${b.trip.sign}`) ?? [0], cell = names[Math.floor(uni.uT.value / ALTER + b.seed) % names.length], under = spot(b.path, b.now.s).kind === TUNNEL;
-    b.seen = Math.max(0, Math.min(1, b.seen + (under || b.swap ? -dt : dt) / 0.8));
+    const parts = frames(b, b.now.s), away = Math.hypot(parts[0].x - me.x, parts[0].y - me.y) + me.lift * 0.6, names = cells.get(`${b.trip.route} ${b.trip.sign}`) ?? [0], cell = names[Math.floor(uni.uT.value / ALTER + b.seed) % names.length], hidden = spot(b.path, b.now.s, under).kind === TUNNEL;
+    b.seen = Math.max(0, Math.min(1, b.seen + (hidden || b.swap ? -dt : dt) / 0.8));
     b.boxes.length = 0;
     parts.forEach((f, k) => {
       const c = coaches.get(b.kind.sections[k]);
@@ -116,7 +122,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
         if (b.swap && b.seen < 0.02) { b.pace = { late: berth(trip, b, b.goal), rate: 1 }; b.swap = false; } else b.pace = keep(b.pace, before.v, dt, { gap: b.gap, goal: b.goal });
         b.now = at(trip, b.path, clock - b.pace.late);
         b.roll = (b.roll + Math.max(0, b.now.s - before.s) / TYRE) % (Math.PI * 2);
-        const v = b.now.v * b.pace.rate, next = trip.dist.find((d) => d > b.now.s + 0.5), h = spot(b.path, b.now.s), f = spot(b.path, b.now.s + 16), corner = angle(h.dx, h.dy, f.dx, f.dy);
+        const v = b.now.v * b.pace.rate, next = trip.dist.find((d) => d > b.now.s + 0.5), h = spot(b.path, b.now.s, under), f = spot(b.path, b.now.s + 16, soon), corner = angle(h.dx, h.dy, f.dx, f.dy);
         b.brake = v < 0.15 || (speed - v) / Math.max(dt, 1e-3) > 0.7 ? Math.min(1, b.brake + dt * 9) : Math.max(0, b.brake - dt * 5);
         b.turn = Math.abs(corner) > 0.45 ? Math.sign(corner) : b.now.stop >= 0 ? (b.now.door > 0.6 ? -1 : 1) : next !== undefined && next - b.now.s < 32 ? -1 : 0;
         const away = show(b, dt), own = clock - b.pace.late;

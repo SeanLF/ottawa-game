@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { room } from "../batch";
+import { type Circle, sight } from "../city/sight";
 import { me, uni } from "../core";
 import { roofHeight } from "../design/roofs";
 import { live } from "../shell/live";
@@ -11,7 +12,9 @@ import { FARTHEST, here, LEVELS, type Level, levelAt, type Model, type Post, pos
 import { skin } from "./skin";
 
 interface Land { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean }
-interface Standing { row: Row; bed: Bed; instance: number; z: number | null; posts: Post[]; shown: string; extra: ReturnType<typeof fire> | null; keys: Record<Level, string>; wide: number }
+interface Standing { row: Row; bed: Bed; instance: number; z: number | null; posts: Post[]; shown: string; extra: ReturnType<typeof fire> | null; keys: Record<Level, string>; wide: number; field: Field }
+/** A square of the map whose things hide together when they are behind the player. */
+interface Field { rows: Set<Standing>; ball: THREE.Sphere | null }
 interface Bed { world: World; mesh: THREE.BatchedMesh; ids: Map<string, number>; free: number[] }
 const KIND = models as unknown as Record<string, Model>, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), shapes = new Map<string, THREE.BufferGeometry | null>(), sizes = new Map<string, number>(), rows = new Map<string, Standing>(), START = { pieces: 512, vertices: 120000, indices: 260000 };
 const fetchShape = async (key: string) => {
@@ -54,6 +57,11 @@ const shapeIn = (bed: Bed, key: string): number | null => {
   bed.ids.set(key, id);
   return id;
 };
+const FIELD = 64, fields = new Map<number, Field>(), fieldAt = (x: number, y: number): Field => {
+  const key = cellOf(Math.floor(x / FIELD), Math.floor(y / FIELD)), had = fields.get(key) ?? { rows: new Set(), ball: null };
+  fields.set(key, had);
+  return had;
+};
 export const standing = () => [...rows.values()].map((s) => s.row);
 export const placed = (scene: THREE.Scene, land: Land) => {
   let shown = 0;
@@ -64,6 +72,7 @@ export const placed = (scene: THREE.Scene, land: Land) => {
     for (const p of s.posts) for (const c of cells(p)) grid.get(c)?.delete(p);
     if (s.instance >= 0) s.bed.mesh.deleteInstance(s.instance);
     if (s.extra) scene.remove(s.extra.all);
+    s.field.rows.delete(s);
     rows.delete(id);
   };
   const put = (row: Row) => {
@@ -71,7 +80,7 @@ export const placed = (scene: THREE.Scene, land: Land) => {
     drop(row.id);
     const posts = postsOf(row, KIND[row.model]);
     for (const p of posts) { worlds.set(p, row); for (const c of cells(p)) { const cell = grid.get(c) ?? new Set(); cell.add(p); grid.set(c, cell); } }
-    rows.set(row.id, { row, bed: bedOf(scene, row.world), instance: -1, z: null, posts, shown: "", extra: null, keys: { close: `${row.model}-close`, near: `${row.model}-near`, far: `${row.model}-far` }, wide: Math.max(...spread(row.size)) });
+    rows.set(row.id, { row, bed: bedOf(scene, row.world), instance: -1, z: null, posts, shown: "", extra: null, keys: { close: `${row.model}-close`, near: `${row.model}-near`, far: `${row.model}-far` }, wide: Math.max(...spread(row.size)), field: fieldAt(row.x, row.y) });
   };
   const foot = ({ row }: Standing): number | null => {
     const ground = land.height(row.x, row.y);
@@ -79,13 +88,15 @@ export const placed = (scene: THREE.Scene, land: Land) => {
     return roofHeight(row.x, row.y, row.world === "solarpunk");
   };
   const at = new THREE.Object3D();
+  let stood = 0;
+  const seen = sight<Field>((f) => f.ball, (f, on) => { for (const s of f.rows) s.bed.mesh.setVisibleAt(s.instance, on && s.shown !== ""); });
   /** Outside the loop over the rows, because a closure in there makes a scope for each of them. */
   const loaded = (keys: Standing["keys"]): Level | null => LEVELS.find((l) => shapes.get(keys[l])) ?? null;
-  const show = (x: number, y: number) => {
+  const show = (x: number, y: number, lift = 0) => {
     const wave = uni.uWave.value.z, moving = wave > 0 && wave < 900, { thing: moved } = live.get();
     let changed = 0;
     for (const s of rows.values()) {
-      const { row, bed, keys } = s, away = Math.hypot(row.x - x, row.y - y);
+      const { row, bed, keys } = s, away = Math.hypot(row.x - x, row.y - y, lift);
       if (away >= FARTHEST && !s.shown && !s.extra) continue;
       const radius = (sizes.get(row.model) ?? 2) * s.wide, level = !Object.hasOwn(moved, row.id) && (moving || here(row, !!me.dream)) ? levelAt(away, radius) : null;
       if (level && s.z === null) s.z = foot(s);
@@ -109,9 +120,12 @@ export const placed = (scene: THREE.Scene, land: Land) => {
             at.scale.set(...spread(row.size));
             at.updateMatrix();
             bed.mesh.setMatrixAt(s.instance, at.matrix);
+            stood += 1;
+            s.field.rows.add(s);
+            (s.field.ball ??= new THREE.Sphere(at.position.clone(), radius)).union(new THREE.Sphere(at.position.clone(), radius));
           }
           bed.mesh.setGeometryIdAt(s.instance, id);
-          bed.mesh.setVisibleAt(s.instance, true);
+          bed.mesh.setVisibleAt(s.instance, !seen.hidden(s.field));
         }
       }
       if (row.model === "flame") {
@@ -128,5 +142,5 @@ export const placed = (scene: THREE.Scene, land: Land) => {
     for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1) for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) { const cell = grid.get(cellOf(a, b)); if (cell) for (const p of cell) { const row = worlds.get(p); if (row && here(row, !!me.dream) && !Object.hasOwn(thing, row.id) && !out.includes(p)) out.push(p); } }
     return out;
   };
-  return { put, drop, show, posts, changed: () => shown };
+  return { put, drop, show, posts, changed: () => shown, look: (eye: THREE.PerspectiveCamera | null, cast: Circle): void => { seen.step(fields.values(), eye, cast, stood); } };
 };
