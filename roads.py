@@ -133,7 +133,7 @@ def eased(z,at,most=.14):
     d=np.r_[0,np.cumsum(np.hypot(*np.diff(at,axis=0).T))]; far=abs(d[:,None]-d)*most; return ((z+far).min(1)+(z-far).max(1))/2
 @functools.lru_cache(1)
 def rides():
-    f=HERE/"cache/st1_rides.pkl"; rows=[r for r in pickle.loads(f.read_bytes())[0] if not r[2]] if f.exists() else []; return rows,shapely.STRtree([r[0] for r in rows])
+    f=HERE/"cache/st1_rides.pkl"; W=under.ways()[0]; low=shapely.union_all([W[k][2].buffer(.6) for k in {*under.tunnels(),*under.ramps()}]); rows=[(q,r[1]) for r in(pickle.loads(f.read_bytes())[0] if f.exists() else []) if not r[2] for q in shapely.get_parts(r[0].difference(low)) if q.length>4]; return rows,shapely.STRtree([r[0] for r in rows])
 def bedded(g,road,x0,y0,rows,decks=(),past=1.,fade=2.,most=1.):
     n=g.shape[0]; box=shapely.box(x0,y0,x0+n,y0+n); Z,W,A=(np.zeros((n,n),np.float32) for _ in range(3)); own=np.zeros((n,n),bool); at=lambda p: map_coordinates(g,np.clip(np.c_[p[:,1]-y0-.5,p[:,0]-x0-.5],0,n-1).T,order=1,mode="nearest")
     for l,wide,*_ in rows:
