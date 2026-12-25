@@ -5,7 +5,7 @@ import { type Footing, pavedAt } from "./needs.ts";
 
 type Pixels = Uint8ClampedArray;
 /** Reads the two ground pictures of a block when somebody first skates there. Undefined means they are still on their way. */
-export const paving = (land: Pick<Terrain, "at">) => {
+export const paving = (land: Pick<Terrain, "at" | "track">) => {
   const known = new WeakMap<Block, { mask: Pixels; drive: Pixels; n: number } | null>();
   const pixels = async (b: Block, which: "mask" | "drive"): Promise<ImageData> => {
     const picture = await createImageBitmap(await maskOf(b, which), { premultiplyAlpha: "none", colorSpaceConversion: "none" }), board = new OffscreenCanvas(picture.width, picture.height).getContext("2d", { willReadFrequently: true });
@@ -17,6 +17,7 @@ export const paving = (land: Pick<Terrain, "at">) => {
   return (x: number, y: number): Footing | null | undefined => {
     const b = land.at(x, y);
     if (!b) return undefined;
+    if (land.track(x, y, 0)) return "smooth";
     const have = known.get(b);
     if (have === undefined) { known.set(b, null); Promise.all([pixels(b, "mask"), pixels(b, "drive")]).then(([mask, drive]) => known.set(b, { mask: mask.data, drive: drive.data, n: mask.width })).catch((e: unknown) => { console.warn("no paving", String(e)); }); }
     if (!have) return undefined;

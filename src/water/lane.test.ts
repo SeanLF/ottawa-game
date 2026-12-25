@@ -21,7 +21,7 @@ test("a ride turns round where the known water ends", () => {
 test("nobody skates through a hut or a bench", () => {
   const { huts, benches } = rules.winter, [, deep] = rules.winter.hut;
   for (let k = 0; k < 96; k += 1) for (const side of [-1, -0.4, 0.4, 1]) {
-    const n = stop(k, { left: 14, right: 14 }), p = placed(k), o = across(n, side, roundThings(n, 3.2)), fromWall = p.side > 0 ? 14 - o : 14 + o;
+    const n = stop(k, { left: 14, right: 14 }), p = placed(n), o = across(n, side, roundThings(n, 3.2)), fromWall = p.side > 0 ? 14 - o : 14 + o;
     if (p.hut >= 0) assert.ok(fromWall > huts.back + deep / 2 + 1.25, `hut at ${k}: ${fromWall}`);
     if (p.bench) assert.ok(Math.abs(fromWall - benches.back) > 0.8, `bench at ${k}: ${fromWall}`);
   }

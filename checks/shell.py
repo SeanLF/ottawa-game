@@ -143,14 +143,30 @@ def searching(g):
     for r in late: r.continue_()
     g.unroute("**/models/finds-names-*.json"); g.wait_for_function("() => Math.hypot(lab.me.x - 13109, lab.me.y - 2340) < 60", timeout=20000); check("and then it goes to Chapel Hill South", True)
     g.keyboard.press("/"); find.fill("rideau centre"); g.wait_for_timeout(500); g.keyboard.press("Enter"); g.wait_for_timeout(5000); check("Rideau Centre is where the shops are", math.dist(at(), (352, 587)) < 80, at())
-    g.keyboard.press("/"); find.fill("zzqq"); g.wait_for_timeout(500); check("a word that is nowhere is said so", empty.is_visible()); find.fill("chaple hil"); g.wait_for_timeout(500)
+    g.keyboard.press("/"); find.fill("zzqq"); g.wait_for_timeout(500); check("a word that is nowhere is said so", empty.is_visible())
+    first = lambda q: (find.fill(q), g.wait_for_timeout(900), g.locator("[cmdk-item]").first.inner_text().split("\n")[0])[2]
+    for q, want in (("287 maclaren st", "287 MacLaren Street"), ("25 rue laurier", "25 Rue Laurier"), ("99999 orleans blvd", "Orléans Boulevard")): check(f"{q} is found", first(q) == want, first(q))
+    print(picture(g, "search-address")); find.fill("chaple hil"); g.wait_for_timeout(500)
     check("typing errors are forgiven", empty.count() == 0 and "Chapel Hill" in g.locator("[cmdk-item]").first.inner_text()); print(picture(g, "search-typo"))
+def panel(g):
+    kept = lambda: g.evaluate("JSON.parse(localStorage.getItem('world') ?? '{}')"); sheet, menu = g.get_by_role("dialog", name="World"), g.locator("[data-slot=select-content]"); travel = g.get_by_role("combobox", name="Travel")
+    def tap(k):
+        g.evaluate("k => { window.pad.buttons[k] = { pressed: true, value: 1 }; }", k); g.wait_for_timeout(140); g.evaluate("k => { window.pad.buttons[k] = { pressed: false, value: 0 }; }", k); g.wait_for_timeout(260)
+    here = lambda: g.evaluate("() => { const e = document.querySelector('[data-here]'); return e && (e.getAttribute('aria-label') ?? e.textContent); }")
+    g.keyboard.press("Escape"); g.wait_for_timeout(400); g.keyboard.press("o"); travel.click(); g.wait_for_timeout(500); lefts = g.locator("[data-slot=select-item] > div:not([aria-hidden])").evaluate_all("l => [...new Set(l.map(e => Math.round(e.getBoundingClientRect().left)))]")
+    check("every ride in the menu starts at the same edge", len(lefts) == 1, lefts); print(picture(g, "panel-menu"))
+    g.keyboard.press("Escape"); g.wait_for_timeout(500); check("Escape closes the menu and leaves the panel", not menu.is_visible() and sheet.is_visible())
+    travel.click(); g.wait_for_timeout(400); g.keyboard.press("h"); g.keyboard.press("Enter"); g.wait_for_timeout(500); check("a letter and Enter choose a ride, and no key of the page answers", kept()["ride"] == "horse" and sheet.is_visible(), kept()["ride"])
+    g.get_by_role("button", name="Cars").click(); check("a pill turns one thing off", kept()["layers"]["today"] == {"transit": True, "cars": False, "bikes": True, "people": True}, kept()["layers"]["today"])
+    g.keyboard.press("Escape"); g.wait_for_timeout(500); check("Escape closes the panel", not sheet.is_visible())
+    tap(9); tap(2); g.wait_for_timeout(400); [tap(12) for _ in range(8)]; [tap(13) for _ in range(4)]; first = here(); tap(15); check("the controller stops at each pill", [first, here()] == ["Transit", "Cars"], [first, here()])
+    tap(0); check("its button turns the pill on", kept()["layers"]["today"]["cars"] is True); print(picture(g, "panel-pad")); tap(13); tap(13); tap(14); check("left goes one ride back", here() == "Travel" and kept()["ride"] == "monowheel", [here(), kept()["ride"]])
 if __name__ == "__main__":
-    QUERY = {"putting": "still&" + LAWN, "naming": "still&" + SHOPS, "guided": "guide=1&" + SHOPS}
-    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided", "searching"]
+    QUERY = {"putting": "still&" + LAWN, "naming": "still&" + SHOPS, "guided": "guide=1&" + SHOPS, "panel": SHOPS}
+    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided", "searching", "panel"]
     clear()
     for name in want:
-        with page(QUERY.get(name, "still&" + PLACE), pad=name == "guided") as g:
+        with page(QUERY.get(name, "still&" + PLACE), pad=name in ("guided", "panel")) as g:
             g.wait_for_timeout(1500)
             g.evaluate("window.mine = 1")
             globals()[name](g)
