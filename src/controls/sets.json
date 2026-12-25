@@ -91,8 +91,13 @@
       { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "guide", "is": "press", "says": "Show me around", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": [], "gamepad": ["Gamepad_RightShoulder"] },
-      { "action": "link", "is": "press", "says": "Copy a link", "keyboard": ["KeyL"], "gamepad": ["Gamepad_FaceButton_Bottom"] }
+      { "action": "link", "is": "press", "says": "Copy a link", "keyboard": ["KeyL"], "gamepad": ["Gamepad_FaceButton_Bottom"] },
+      { "action": "feats", "is": "press", "says": "Achievements", "keyboard": [], "gamepad": ["Gamepad_DPad_Up"] }
     ]
+  },
+  "feats": {
+    "only": ["help", "close"],
+    "controls": [{ "action": "leaf", "is": "stick", "says": "Scroll", "keyboard": [], "gamepad": ["Gamepad_Left2D"] }]
   },
   "cover": { "only": [], "controls": [] },
   "newer": {

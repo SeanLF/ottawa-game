@@ -70,11 +70,17 @@ test("the cloakroom never holds more than eight", () => {
   const room = cloakroom(() => 0, () => `id-${n++}`), ids = Array.from({ length: 9 }, (_, k) => room.give(`coat ${k}`));
   assert.deepEqual(ids.map((id) => room.take(id) !== null), [false, true, true, true, true, true, true, true, true]);
 });
-test("everything the page stores under its name travels", () => {
+const YOUNGER = ["feats"];
+test("a window from before the achievements leaves the ones he has", () => {
+  const old = cupboard({ [HERE]: "5", world: "old" }), newer = cupboard({ [HERE]: "1", feats: "{\"won\":{\"sky\":1}}" });
+  move(old, newer, 6);
+  assert.equal(newer.getItem("feats"), "{\"won\":{\"sky\":1}}");
+});
+test("everything the page stores under its name travels, but for what is younger than the hand-over", () => {
   const root = new URL("../", import.meta.url), stored = new Set<string>();
   for (const file of readdirSync(root, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts"))) {
     const code = readFileSync(new URL(file, root), "utf8");
     for (const [, words, name] of code.matchAll(/localStorage\.(?:get|set)Item\((?:"([^"]+)"|(\w+))/g)) stored.add(words ?? new RegExp(`\\b${name} = "([^"]+)"`).exec(code)?.[1] ?? (name === "HERE" ? HERE : `${name} in ${file}`));
   }
-  assert.deepEqual([...stored].filter((k) => k !== HERE).sort(), [...TRAVELS].sort());
+  assert.deepEqual([...stored].filter((k) => k !== HERE).sort(), [...TRAVELS, ...YOUNGER].sort());
 });

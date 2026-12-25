@@ -10,5 +10,7 @@ export const shape = z.object({
   game: z.enum(["none", ...(Object.keys(table) as (keyof typeof table)[])]).default("none"), vibration: z.boolean().default(true),
 });
 export type State = z.infer<typeof shape>;
-const known = (all: object): object => Object.fromEntries(Object.entries(all).filter(([k, v]) => k in shape.shape && shape.shape[k as keyof State].safeParse(v).success));
-export const restored = (was: object, asked: object): State => shape.parse({ ...known(was), ...known(asked) });
+const known = (of: z.ZodObject, all: object): object => Object.fromEntries(Object.entries(all).filter(([k, v]) => k in of.shape && z.safeParse(of.shape[k], v).success));
+/** What was saved, without the parts that do not fit any more. */
+export const restoredAs = <S extends z.ZodObject>(of: S, was: object, asked: object = {}): z.infer<S> => of.parse({ ...known(of, was), ...known(of, asked) });
+export const restored = (was: object, asked: object): State => restoredAs(shape, was, asked);
