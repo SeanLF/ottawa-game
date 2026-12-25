@@ -35,13 +35,21 @@ export interface Block {
   ground: Float32Array; levels: Float32Array | null; solid: Uint8Array; tops: Uint8Array; edges: Float32Array; posts: (Post & { dream: boolean; live?: () => boolean })[]; tracks?: Float32Array; wet?: Wet;
   things: Float32Array; feet: Float32Array;
   air: { value: THREE.Texture }; haveAir: { value: number }; fine: number; whole: Float32Array; look: string; roof?: Roof | null; fronts: NonNullable<Fronted["fronts"]>;
-  /** The houses that src/houses draws in Today. */ lots: Lot[]; signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; pictures: Pick<Tile, "mask" | "drive">; gone?: boolean;
+  /** The houses that src/houses draws in Today. */ lots: Lot[]; signs: Sign[]; sign: THREE.Mesh | null; low: THREE.Mesh | null; cap: THREE.Mesh | null; maps: THREE.Texture[]; pictures: Pick<Tile, "mask" | "drive">; gone?: boolean; /** It was shown before its air photo came, so that one fades in. */ plain?: boolean;
 }
 export const SHARED: ReadonlySet<string> = new Set(["wall", "roof", "beam", "masonry", "water", "shore", "lane", "deck", "line", "mark"]);
 const LEVELS = [1, 2, 4].map((k) => { const n = CELL / 2 + 1, list: number[] = []; for (let y = 0; y < n - 1; y += k) for (let x = 0; x < n - 1; x += k) { const o = y * n + x; list.push(o, o + k, o + n * k, o + k, o + n * k + k, o + n * k); } return new THREE.BufferAttribute(new Uint16Array(list), 1); });
-export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" | "gone">, size: number) => {
+const TRIES = 3, PAUSE = 800, FAINT = 0.05, STEP = 0.1, SHARP = 170;
+const tried = async <T>(job: () => Promise<T>, left = TRIES): Promise<T> => {
+  try { return await job(); } catch (e) {
+    if (left <= 1) throw e;
+    await new Promise((done) => { setTimeout(done, PAUSE); });
+    return tried(job, left - 1);
+  }
+};
+export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" | "gone" | "plain">, size: number) => {
   tile.fine = size;
-  opaque(`/air/${tile.i}/${tile.j}`, true, { size: size === 1024 ? 0 : size }).then((t) => { const old = tile.air.value; if (tile.gone || (tile.fine > size && tile.haveAir.value)) { t.dispose(); return; } tile.air.value = t; tile.haveAir.value = 1; if (old !== blank) old.dispose(); }, () => {});
+  tried(() => opaque(`/air/${tile.i}/${tile.j}`, true, { size: size === 1024 ? 0 : size })).then((t) => { const old = tile.air.value; if (tile.gone || (tile.fine > size && tile.haveAir.value)) { t.dispose(); return; } tile.air.value = t; tile.haveAir.value ||= tile.plain ? FAINT : 1; if (old !== blank) old.dispose(); }, (e) => { console.warn("no air photo", tile.i, tile.j, size, String(e)); });
 };
 const FINE = 255 / 32, COARSE = 255 / 16;
 /** Added to the kind of a house that src/houses or a model from src/parts draws in Today: its plain walls stand in Solarpunk only. core.ts knows the same number. */
@@ -147,8 +155,9 @@ export const raze = (tile: Block, scene: THREE.Scene) => {
   if (tile.air.value !== blank) tile.air.value.dispose();
 };
 type At = (x: number, y: number) => boolean;
-export const tend = (tile: Block, far: number, me: { x: number; y: number }, { solid, covers, fronts, budget }: { solid: At; covers: At; fronts: Fronts; budget: { left: number } }) => {
-  if (far < 170 && tile.fine < 1024) aerial(tile, 1024);
+export const tend = (tile: Block, far: number, me: { x: number; y: number; lift: number }, { solid, covers, fronts, budget }: { solid: At; covers: At; fronts: Fronts; budget: { left: number } }) => {
+  if (Math.hypot(far, me.lift) < SHARP && tile.fine < 1024) aerial(tile, 1024);
+  if (tile.haveAir.value) tile.haveAir.value = Math.min(1, tile.haveAir.value + STEP);
   const fine = LEVELS[far < 230 ? 0 : far < 460 ? 1 : 2];
   if (tile.land.geometry.index !== fine) tile.land.geometry.setIndex(fine);
   showPlants(tile, far);

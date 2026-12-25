@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { register } from "../register.ts";
-import { arrive, type Grows, keen, lasts, wanted } from "./tide.ts";
+import { arrive, gait, type Grows, keen, lasts, wanted } from "./tide.ts";
 
 const grows: Grows = [[0, 5], [60, 8], [180, 32]];
 test("the number that should have turned rises from row to row and stays at the last", () => {
@@ -19,9 +19,15 @@ test("more walk in only when the round lags behind, but the street is never empt
   assert.equal(arrive(9, 8, 0), 1);
   assert.equal(arrive(5, 9, 0), 4);
 });
-test("the table of the game starts gently and always rises", () => {
+test("they come at different speeds, in the shares of the table", () => {
+  const own = register.zombies.gaits ?? assert.fail(), all = Array.from({ length: 1000 }, (_, k) => gait(own, k / 1000));
+  own.forEach(({ share, pace }) => assert.ok(Math.abs(all.filter((p) => p === pace).length / 1000 - share) < 0.01, `${pace}`));
+  assert.equal(gait(own, 1), own[own.length - 1].pace);
+  assert.ok(Math.max(...all) > Math.min(...all) * 3);
+});
+test("the table of the game starts with a handful, is busy within half a minute, and always rises", () => {
   const own = register.zombies.grows;
   assert.ok(own && own[0][0] === 0 && own[0][1] === register.zombies.numbers.zombies);
   own.slice(1).forEach(([at, total], k) => { assert.ok(at > own[k][0] && total > own[k][1]); });
-  assert.ok(wanted(own, 60) <= own[0][1] * 2);
+  assert.ok(own[0][1] <= 10 && wanted(own, 30) >= own[0][1] * 2);
 });

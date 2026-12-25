@@ -4,7 +4,7 @@ import type { State } from "./soul";
 
 const GRAZES = 1.7, SKIRTS = 45;
 /** Whether a shot can hit somebody who is no zombie. Children, prams and dogs never: the shot goes past them. */
-export const mayHit = (kind: Pick<Kind, "shot">, state: State, { safe, quiet, pram }: { safe: boolean; quiet: boolean; pram: boolean }): boolean => kind.shot === "hurt" && !safe && !quiet && !pram && (state === "calm" || state === "flees");
+export const mayHit = (kind: Pick<Kind, "shot">, state: State, { safe, pram }: { safe: boolean; pram: boolean }): boolean => kind.shot === "hurt" && !safe && !pram && (state === "calm" || state === "flees");
 /** Whether a shot passed so near that they duck. */
 export const grazed = (from: Triple, way: Triple, { x, y }: { x: number; y: number }, reach: number): boolean => {
   const flat = Math.hypot(way[0], way[1]);

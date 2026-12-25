@@ -8,7 +8,7 @@ const curve = (row: readonly number[], hour: number): number => { const h = ((ho
 /** How much one use draws just now, 1 at its usual best hour. After midnight the bars still live by the evening before. */
 export const draws = (use: Use, day: Day, hour: number, t: Table = table): number => {
   const night = t.nights.of === use, late = night && hour < t.nights.until, of = late ? about(move(day, -1)) : day, row = t.people[use][of.kind === "work" ? "work" : "rest"];
-  let much = curve(row, hour);
+  let much = curve(row, hour) * (night ? t.nights.pull : 1);
   if (of.kind === "feast") much *= t.feast[use];
   if (night && (late || hour >= t.nights.from)) much *= of.kind === "feast" ? 1 : t.nights.week[of.weekday];
   if (use === "school" && !day.school) much *= t.idle.school ?? 1;
@@ -28,5 +28,5 @@ export const crowd = (mix: Mix, day: Day, hour: number): number => {
 /** Cars and bikes: most of them only pass through, the rest come for what stands there. */
 export const wheels = (who: "cars" | "bikes", mix: Mix, day: Day, hour: number, workday: readonly number[]): number => {
   const pass = table.through[who], city = curve(day.kind === "work" ? workday : table.rest[who], hour);
-  return Math.max(table.floor, Math.min(1, city * pass + (1 - pass) * Math.max(city * 0.5, crowd(mix, day, hour))));
+  return Math.max(table.floor, Math.min(1, city * pass + (1 - pass) * Math.max(city * 0.85, crowd(mix, day, hour))));
 };

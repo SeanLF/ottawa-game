@@ -4,12 +4,13 @@ import type { World } from "../chrome";
 import { input } from "../controls";
 import { toLngLat, toLocal } from "../frame";
 import { Board } from "./board";
-import { Cue, Keys, Sf } from "./glyphs";
+import { Cue, Sf, Shown } from "./glyphs";
 import type { Found, Kind } from "./finder.ts";
 import { finding } from "./finding.ts";
 import { away, english, landmarks, type Plan, planOf, rough, spotOn } from "./places";
 import { pointOf } from "./point.ts";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "./ui/command";
+import { Kbd } from "./ui/kbd";
 import { Skeleton } from "./ui/skeleton";
 import { see, show, useView } from "./view";
 
@@ -46,7 +47,7 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
   return (
     <Command role="search" label="Search streets and places" shouldFilter={false} vimBindings={false} loop onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") { if (text) setText(""); else field.current?.blur(); } else if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); enter(); } }} value={at} onValueChange={setMarked} className={cn("w-42 shadow-lift transition-[width,background-color,box-shadow] hover:bg-hover hover:shadow-raise duration-200 ease-sheet focus-within:w-72 focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none max-sm:focus-within:w-[min(18rem,calc(100vw-148px))]", typing && "fixed bottom-[calc(var(--foot)+env(safe-area-inset-bottom))] left-1/2 w-auto! -translate-x-1/2 rounded-2xl bg-popover p-3.5 pt-2 shadow-sheet ring-0! transition-none hover:bg-popover")}>
       <CommandInput ref={field} value={text} onValueChange={(v) => write(() => v)} inputMode={pad ? "none" : undefined} placeholder="Search" enterKeyHint="go" onFocus={load} onBlur={leave}>
-        {!open && <Keys action="search" />}
+        {!open && <Shown on={!pad} className="touch:hidden"><Kbd>/</Kbd></Shown>}
       </CommandInput>
       {open && (
         <CommandList className={typing ? cn("-mx-3.5 max-h-[calc(100dvh-340px)] shrink-0 px-3.5", far ? "h-[137px]" : "h-[170px]") : "max-h-[min(320px,calc(100dvh-120px))]"} onPointerDown={(e) => e.preventDefault()}>

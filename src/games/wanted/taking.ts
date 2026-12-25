@@ -2,7 +2,7 @@ import { z } from "zod";
 import raw from "./rides.json" with { type: "json" };
 
 const phase = z.strictObject({ act: z.enum(["startle", "jog", "fist", "shield"]), lasts: z.number().positive(), pace: z.number().positive().optional() });
-export const rides = z.strictObject({ reach: z.number().positive(), aside: z.number().positive(), takes: z.record(z.string(), z.strictObject({ ride: z.string(), says: z.string().min(1) })), robbed: z.array(phase).min(1) }).parse(raw);
+export const rides = z.strictObject({ reach: z.number().positive(), leaps: z.number().positive(), aside: z.number().positive(), stands: z.strictObject({ share: z.number().min(0).max(1), room: z.number().positive(), most: z.number().int(), shared: z.strictObject({ model: z.string(), paint: z.string() }), at: z.record(z.string(), z.strictObject({ turn: z.number(), out: z.number(), side: z.number() })) }), takes: z.record(z.string(), z.strictObject({ ride: z.string(), says: z.string().min(1) })), robbed: z.array(phase).min(1) }).parse(raw);
 export type Phase = z.infer<typeof phase>;
 export interface Spot { x: number; y: number }
 
