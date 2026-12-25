@@ -46,11 +46,10 @@ def footed(trees,i,j,turn=0.,least=1.5,kerb=1.2,trunk=.25,pit=.6):
         keep.append(t)
     return keep,pits
 def trails(walk,road,lines,cars=(),wide=2.7,lane=5.4,away=3.5,reach=2.5,deep=8.):
-    paved=[]; near=shapely.unary_union(lines) if len(lines) else shapely.LineString(); band=road.buffer(away); street=road.buffer(deep); shapely.prepare(road)
-    for q in getattr(walk,"geoms",[walk]):
-        if q.is_empty: continue
-        paved.append(q if road.is_empty or q.distance(road)>away else q.difference(band).intersection(shapely.union(near.buffer(reach),q.difference(street).buffer(-.3).buffer(deep+.3))))
-    return shapely.union_all([near.buffer(wide/2),*(l.buffer(lane/2) for l in cars),*paved]).buffer(-.3).buffer(.6).buffer(-.3)
+    near=shapely.union_all(lines) if len(lines) else shapely.LineString(); round_=lambda g,r: shapely.buffer(g,r,quad_segs=4); paved=shapely.get_parts(walk); paved=paved[~shapely.is_empty(paved)]
+    if len(paved) and not road.is_empty:
+        road=shapely.simplify(road,.05); by=shapely.distance(paved,road)<=away; side=shapely.union_all(paved[by]); core=round_(round_(shapely.difference(side,round_(road,deep)),-.3),deep+.3); paved=[*paved[~by],shapely.difference(side,round_(road,away)).intersection(shapely.union(round_(near,reach),core))]
+    return round_(round_(round_(shapely.union_all([round_(near,wide/2),*(round_(l,lane/2) for l in cars),*paved]),-.3),.6),-.3)
 def far(shape,x0,y0,n,fine=2): return -cv2.resize(signed(shape.intersection(shapely.box(x0-6,y0-6,x0+n+6,y0+n+6)),x0,y0,n,.125),(n*fine,n*fine),interpolation=cv2.INTER_AREA)
 def ridden(i,j): return shapely.union_all([l.buffer(w/2,cap_style="flat") for l,w,_,high in things.lanes(shapely.box(i*CELL-6,j*CELL-6,(i+1)*CELL+6,(j+1)*CELL+6)) if not high]).difference(under.shut())
 def paving(i,j,inside=.3,away=3.5):
@@ -128,24 +127,39 @@ def level(z,under,far=45):
         a,b=a-2,b+1
         if a>=0 and b<len(z) and b-a<far: out[a:b+1]=np.linspace(z[a],z[b],b+1-a)
     return out
-SHOULDER=4.
+SHOULDER=4.; OLDER=8.; BESIDE=3.
 def eased(z,at,most=.14):
     d=np.r_[0,np.cumsum(np.hypot(*np.diff(at,axis=0).T))]; far=abs(d[:,None]-d)*most; return ((z+far).min(1)+(z-far).max(1))/2
+@functools.lru_cache(1)
+def rides():
+    f=HERE/"cache/st1_rides.pkl"; W=under.ways()[0]; low=shapely.union_all([W[k][2].buffer(.6) for k in {*under.tunnels(),*under.ramps()}]); rows=[(q,r[1]) for r in(pickle.loads(f.read_bytes())[0] if f.exists() else []) if not r[2] for q in shapely.get_parts(r[0].difference(low)) if q.length>4]; return rows,shapely.STRtree([r[0] for r in rows])
+def slabs(x0,y0,n): import soil; return soil.raster([q for i in range(x0//CELL,(x0+n)//CELL+1) for j in range(y0//CELL,(y0+n)//CELL+1) for q in shapely.get_parts(area(i,j,2)) if q.geom_type=="Polygon" and not q.is_empty],x0,y0,n).astype(np.float32)
+def bedded(g,road,x0,y0,rows,decks=(),walk=None,past=1.,fade=2.,most=1.,along=4.):
+    n=g.shape[0]; box=shapely.box(x0,y0,x0+n,y0+n); Z,W,A=(np.zeros((n,n),np.float32) for _ in range(3)); own=np.zeros((n,n),bool); at=lambda p: map_coordinates(g,np.clip(np.c_[p[:,1]-y0-.5,p[:,0]-x0-.5],0,n-1).T,order=1,mode="nearest")
+    for l,wide,*_ in rows:
+        for q in shapely.get_parts(l.intersection(box)):
+            if q.geom_type!="LineString" or q.length<4: continue
+            c=np.array(shapely.segmentize(q,1.).coords)[:,:2]; way=np.gradient(c,axis=0); way/=np.hypot(*way.T)[:,None]+1e-9; nr=np.c_[-way[:,1],way[:,0]]
+            z=eased(gaussian_filter1d(median_filter(np.median([at(c+nr*v*wide/2) for v in(-.8,0,.8)],0),7,mode="nearest"),3.,mode="nearest"),c); reach=wide/2+past; near=np.zeros((n,n),np.uint8); cv2.polylines(near,[np.round((c-[x0,y0]-.5)*16).astype(np.int32)],False,1,int(2*(reach+fade+(0 if walk is None else along)))+4,shift=4); vv,uu=np.nonzero(near); p=shapely.points(uu+x0+.5,vv+y0+.5); far=shapely.distance(q,p); far=far if walk is None else np.maximum(far-along*walk[vv,uu],np.minimum(far,wide/2)); a=np.clip((reach+fade-far)/fade,0,1); d=np.r_[0,np.cumsum(np.hypot(*np.diff(c,axis=0).T))]; w=a/(.6+far)**2; Z[vv,uu]+=w*np.interp(shapely.line_locate_point(q,p),d,z); W[vv,uu]+=w; A[vv,uu]=np.maximum(A[vv,uu],a)
+            own[vv,uu]|=far<=wide/2+.3
+    ok=W>0; move=np.where(ok,Z/np.maximum(W,1e-9)-g,0); A=A*(1-road)*np.where(own,1,np.clip((most+.4-move)/.4,0,1))
+    if len(decks) and ok.any(): vv,uu=np.nonzero(ok); A[vv,uu]*=np.clip((shapely.distance(shapely.union_all(list(decks)),shapely.points(uu+x0+.5,vv+y0+.5))-2)/8,0,1)
+    return (g+move*A).astype(np.float32)
 def graded(g,x0,y0,pond,past=1.,fade=1.5,hold=1,wall=2.):
     import soil
-    n=g.shape[0]; box=shapely.box(x0,y0,x0+n,y0+n); P,T=spines(); Z,W,A,K=(np.zeros((n,n),np.float32) for _ in range(4)); at=lambda p: map_coordinates(g,np.clip(np.c_[p[:,1]-y0-.5,p[:,0]-x0-.5],0,n-1).T,order=1,mode="nearest")
+    n=g.shape[0]; box=shapely.box(x0,y0,x0+n,y0+n); P,T=spines(); walk=cv2.blur(slabs(x0,y0,n),(5,5)); Z,W,A,K=(np.zeros((n,n),np.float32) for _ in range(4)); at=lambda p: map_coordinates(g,np.clip(np.c_[p[:,1]-y0-.5,p[:,0]-x0-.5],0,n-1).T,order=1,mode="nearest")
     for k in T.query(box,predicate="intersects"):
         p=P[k]; inside=((p["at"]>=[x0,y0])&(p["at"]<[x0+n,y0+n])).all(1)&(p["place"]==0); e=np.flatnonzero(np.diff(np.r_[False,inside,False].astype(int)))
         for a,b in zip(e[::2],e[1::2]):
             if b-a<4: continue
-            c,nr,l,r=p["at"][a:b],p["normal"][a:b],p["left"][a:b],p["right"][a:b]; f=np.array([-.8,-.4,0,.4,.8]); half=(l+r)/2; mid=(l-r)/2; h=np.stack([at(c+nr*(mid+half*v)[:,None]) for v in f],1); soft=lambda v,s: gaussian_filter1d(median_filter(v,5,mode="nearest"),s,mode="nearest"); z=eased(soft(level(np.median(h,1),beneath(k)[a:b]),2.5),c); tilt=soft(((h[:,3:]-h[:,1::-1])@(1/np.array([.8,1.6]))/2)/np.maximum(half,1.5),5.); tilt=np.clip(tilt,-.06,.06)
-            more=.6 if p["small"] else past; line=shapely.LineString(c); side=gaussian_filter1d(maximum_filter1d(np.where(beneath(k)[a:b],SHOULDER,0.),5,mode="nearest"),2.,mode="nearest"); wide=[gaussian_filter1d(maximum_filter1d(v,9,mode="nearest"),2.,mode="nearest")+more+side for v in(l,r)]; reach=float(max(k.max() for k in wide)); near=np.zeros((n,n),np.uint8); cv2.polylines(near,[np.round((c-[x0,y0]-.5)*16).astype(np.int32)],False,1,int(2*(reach+fade))+4,shift=4); vv,uu=np.nonzero(near)
+            c,nr,l,r=p["at"][a:b],p["normal"][a:b],p["left"][a:b],p["right"][a:b]; f=np.array([-.8,-.4,0,.4,.8]); half=(l+r)/2; mid=(l-r)/2; h=np.stack([at(c+nr*(mid+half*v)[:,None]) for v in f],1); soft=lambda v,s: gaussian_filter1d(median_filter(v,5,mode="nearest"),s,mode="nearest"); raw=soft(level(np.median(h,1),beneath(k)[a:b]),2.5); z=eased(raw,c); old=gaussian_filter1d(maximum_filter1d((abs(z-raw)>.1).astype(float),15,mode="nearest"),4.,mode="nearest")*OLDER; tilt=soft(((h[:,3:]-h[:,1::-1])@(1/np.array([.8,1.6]))/2)/np.maximum(half,1.5),5.); tilt=np.clip(tilt,-.06,.06)
+            more=.6 if p["small"] else past; line=shapely.LineString(c); side=gaussian_filter1d(maximum_filter1d(np.where(beneath(k)[a:b],SHOULDER,0.),5,mode="nearest"),2.,mode="nearest"); wide=[gaussian_filter1d(maximum_filter1d(v,9,mode="nearest"),2.,mode="nearest")+more+side+old for v in(l,r)]; reach=float(max(k.max() for k in wide)); near=np.zeros((n,n),np.uint8); cv2.polylines(near,[np.round((c-[x0,y0]-.5)*16).astype(np.int32)],False,1,int(2*(reach+fade+BESIDE))+4,shift=4); vv,uu=np.nonzero(near)
             if not len(vv): continue
-            X,Y=uu+x0+.5,vv+y0+.5; pts=shapely.points(X,Y); far=shapely.distance(line,pts); on=far<reach+fade
+            X,Y=uu+x0+.5,vv+y0+.5; pts=shapely.points(X,Y); far=shapely.distance(line,pts); on=far-BESIDE*walk[vv,uu]<reach+fade
             if not on.any(): continue
             X,Y,far,pts,vv,uu=(q[on] for q in(X,Y,far,pts,vv,uu))
-            d=np.r_[0,np.cumsum(np.hypot(*np.diff(c,axis=0).T))]; ends=np.minimum(np.clip(d/10,0,1) if a>0 and p["place"][a-1]==1 else 1.,np.clip((d[-1]-d)/10,0,1) if b<len(p["place"]) and p["place"][b]==1 else np.ones(len(d))); s=shapely.line_locate_point(line,pts); u=np.interp(s,d,np.arange(len(d))); q=np.minimum(u.astype(int),len(d)-1); side=(X-c[q,0])*nr[q,0]+(Y-c[q,1])*nr[q,1]; reach=np.where(side>0,np.interp(s,d,wide[0]),np.interp(s,d,wide[1])); h1=np.interp(s,d,z)+np.interp(s,d,tilt)*(side-np.interp(s,d,mid)); a1=np.clip((reach+fade-far)/fade,0,1)*np.interp(s,d,ends); w=a1*(.05 if p["small"] else 1)/(.6+far)**2; Z[vv,uu]+=w*h1; W[vv,uu]+=w; A[vv,uu]=np.maximum(A[vv,uu],a1); K[vv,uu]=np.maximum(K[vv,uu],np.clip(reach-more+1.5-far,0,1))
-    ok=(W>0)&~pond; K=np.maximum(K,held(x0,y0,n,hold)); out=g.copy(); move=Z[ok]/W[ok]-g[ok]; out[ok]=g[ok]+move*A[ok]*np.maximum(K[ok],np.clip((1.1-abs(move))/.6,0,1))
+            d=np.r_[0,np.cumsum(np.hypot(*np.diff(c,axis=0).T))]; ends=np.minimum(np.clip(d/10,0,1) if a>0 and p["place"][a-1]==1 else 1.,np.clip((d[-1]-d)/10,0,1) if b<len(p["place"]) and p["place"][b]==1 else np.ones(len(d))); s=shapely.line_locate_point(line,pts); u=np.interp(s,d,np.arange(len(d))); q=np.minimum(u.astype(int),len(d)-1); side=(X-c[q,0])*nr[q,0]+(Y-c[q,1])*nr[q,1]; reach=np.where(side>0,np.interp(s,d,wide[0]),np.interp(s,d,wide[1])); h1=np.interp(s,d,z)+np.interp(s,d,tilt)*(side-np.interp(s,d,mid)); a1=np.clip((reach+fade-far+BESIDE*walk[vv,uu])/fade,0,1)*np.interp(s,d,ends); w=a1*(.05 if p["small"] else 1)/(.6+far)**2; Z[vv,uu]+=w*h1; W[vv,uu]+=w; A[vv,uu]=np.maximum(A[vv,uu],a1); K[vv,uu]=np.maximum(K[vv,uu],np.clip(reach-more+1.5-far,0,1))
+    ok=(W>0)&~pond; K=np.maximum(K,held(x0,y0,n,hold)); out=g.copy(); move=Z[ok]/W[ok]-g[ok]; out[ok]=g[ok]+move*A[ok]*np.maximum(K[ok],np.clip((1.1-abs(move))/.6,0,1)); L,LT=rides(); import bridges; _,QS,QT=bridges.feet(); out=np.where(pond,out,bedded(out,A,x0,y0,[L[k] for k in LT.query(box,predicate="intersects")],[QS[k] for k in QT.query(box,predicate="intersects")],walk))
     from land import world
     H,HT,*_=world(); home=soil.raster([H[k][1] for k in HT.query(box,predicate="intersects")],x0,y0,n).astype(np.uint8)
     return (g+(out-g)*np.clip(cv2.distanceTransform(1-home,cv2.DIST_L2,5)/wall,0,1)).astype(np.float32) if home.any() else out
