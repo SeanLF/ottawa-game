@@ -10,18 +10,18 @@ import pads from "./pads.json";
 import { partsOf } from "./guide.ts";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
-import { clock } from "./fields.ts";
+import { clock, offered } from "./fields.ts";
 import { weatherLine } from "./weather.ts";
 import { world as record } from "../world";
 import { Kbd } from "./ui/kbd";
 import { Skeleton } from "./ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "./ui/select";
 import { Slider } from "./ui/slider";
 import { Switch } from "./ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Toggle } from "./ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
-import { bind, useFrame, useView } from "./view";
+import { bind, note, useFrame, useView } from "./view";
 
 const One = ({ kind, name }: How) => {
   if (kind === "key") return <Kbd>{name}</Kbd>;
@@ -73,12 +73,25 @@ const Pad = ({ children }: { children: ReactNode }) => {
 };
 const place = { top: "col-span-3 row-start-1 mb-5.5 justify-self-center max-sm:col-span-2 max-sm:row-start-2 max-sm:mb-2.5", left: "col-start-1 row-start-2 justify-items-end text-right max-sm:row-start-3 max-sm:justify-items-start max-sm:text-left", right: "col-start-3 row-start-2 max-sm:col-start-2 max-sm:row-start-3" };
 
+const LEAF = "M21.79,13L16,16L17,18L13,17.25V21H11V17.25L7,18L8,16L2.21,13L3.21,11.27L1.61,8L5.21,7.77L6.21,6L9.63,9.9L8,5H10L12,2L14,5H16L14.37,9.9L17.79,6L18.79,7.73L22.39,7.96L20.79,11.19L21.79,13Z";
+const Leaves = ({ now, of, fades, why }: { now: number; of: number; fades: number; why: string }) => {
+  const lower = useView("stats") !== "off";
+  return (
+    <Card role="region" aria-label="Wanted" className={cn("pointer-events-none absolute left-3.5 z-10 flex-row items-center gap-2 rounded-[10px] px-2.5 py-1.5 text-[13px] font-semibold shadow-lift ring-0 max-sm:top-16", lower ? "top-14" : "top-3.5")}>
+      <span role="img" aria-label={`${now} of ${of} maple leaves`} className="flex gap-0.5">
+        {Array.from({ length: of }, (_, k) => <svg key={k} viewBox="0 0 24 24" aria-hidden className={cn("size-5 transition-[fill,scale] duration-200", k < now ? "fill-[#d52b1e]" : "scale-90 fill-muted-foreground/30")} style={{ opacity: k === now - 1 ? 1 - 0.65 * fades : 1 }}><path d={LEAF} /></svg>)}
+      </span>
+      {why && <span role="status" className="pr-1 starting:opacity-0 transition-opacity duration-200">{why}</span>}
+    </Card>
+  );
+};
 const Round = () => {
   const now = useView("game"), busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
   if (!now) return null;
-  const { hearts: [left, of], counts, sight, hits, hurts, line, again } = now;
+  const { hearts, leaves, arrows = [], counts, sight, hits, hurts, line, again, dims } = now;
   return (
     <>
+      {dims !== undefined && <i aria-hidden className={cn("pointer-events-none! fixed inset-0 bg-black transition-opacity duration-300 ease-out", dims ? "opacity-100" : "opacity-0")} />}
       {hurts > 0 && <i key={`hurt ${hurts}`} aria-hidden className="pointer-events-none! fixed inset-0 animate-hurt opacity-0 shadow-[inset_0_0_140px_36px_#d0021bdd]" />}
       {sight !== "off" && !busy && (
         <span aria-hidden className="pointer-events-none! fixed top-1/2 left-1/2 size-0">
@@ -86,10 +99,16 @@ const Round = () => {
           {hits > 0 && <svg key={hits} viewBox="0 0 24 24" className="absolute -top-3 -left-3 size-6 animate-mark stroke-white stroke-2 opacity-0 drop-shadow-[0_0_1px_#0009]"><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" /></svg>}
         </span>
       )}
-      <Card role="region" aria-label="Game" className="pointer-events-none absolute bottom-10 left-3.5 flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0 max-sm:bottom-24">
-        <span role="img" aria-label={`${left} of ${of} hearts`} className="flex gap-0.5">{Array.from({ length: of }, (_, k) => <Sf key={k} name={k < left ? "heart.fill" : "heart"} className={cn("size-4.5 transition-colors duration-200", k < left ? "text-[#e5484d]" : "text-muted-foreground")} />)}</span>
+      {leaves && <Leaves {...leaves} />}
+      {!busy && arrows.map((turn, k) => (
+        <span key={k} aria-hidden className="pointer-events-none! fixed size-0" style={{ left: `calc(50% + ${(Math.sin(turn) * 44).toFixed(1)}%)`, top: `calc(50% - ${(Math.cos(turn) * 36).toFixed(1)}%)` }}>
+          <svg viewBox="0 0 24 24" className="absolute -top-4 -left-4 size-8 fill-[#d52b1e] stroke-white stroke-[1.5] drop-shadow-[0_1px_3px_#0008]" style={{ rotate: `${turn.toFixed(2)}rad` }}><path strokeLinejoin="round" d="M12 3L20 19L12 15L4 19Z" /></svg>
+        </span>
+      ))}
+      {hearts && <Card role="region" aria-label="Game" className="pointer-events-none absolute bottom-10 left-3.5 flex-row items-center gap-3 rounded-[10px] px-3 py-2 font-semibold tabular-nums shadow-lift ring-0 max-sm:bottom-24">
+        <span role="img" aria-label={`${hearts[0]} of ${hearts[1]} hearts`} className="flex gap-0.5">{Array.from({ length: hearts[1] }, (_, k) => <Sf key={k} name={k < hearts[0] ? "heart.fill" : "heart"} className={cn("size-4.5 transition-colors duration-200", k < hearts[0] ? "text-[#e5484d]" : "text-muted-foreground")} />)}</span>
         {counts.map((c) => <span key={c.says} role="img" aria-label={`${c.says}: ${c.value}`} className="flex items-center gap-1 text-[13px]"><span className="font-normal text-muted-foreground">{c.says}</span>{c.value}</span>)}
-      </Card>
+      </Card>}
       {line && (
         <Card role="status" className="absolute top-[22%] left-1/2 w-max max-w-[calc(100vw-28px)] -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[15px] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
           <span className="pr-2">{partsOf(line).map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</span>{again && <Button variant="secondary" size="sm" onClick={() => input.run("again")} className="gap-1.5 text-[13px] touch:h-9">Again<Keys action="again" /></Button>}
@@ -101,7 +120,7 @@ const Round = () => {
 const Stats = ({ children }: { children: ReactNode }) => {
   const large = useView("stats") === "large", busy = [useView("finding"), useView("map") === "large"].some(Boolean);
   return (
-    <Card aria-label="Statistics" role="region" className={cn("pointer-events-none absolute top-3.5 left-3.5 z-10 flex-row gap-3 rounded-[10px] bg-[#14181acc] px-2.5 py-2 font-mono text-xs font-medium text-[#f3f5f4] tabular-nums ring-0 max-sm:top-16", large && "grid gap-0", busy && "max-sm:hidden")}>
+    <Card aria-label="Statistics" role="region" className={cn("pointer-events-none absolute top-3.5 left-3.5 z-10 flex-row gap-3 rounded-[10px] bg-[#14181acc] px-2.5 py-2 font-mono text-xs font-medium text-[#f3f5f4] tabular-nums ring-0 max-sm:top-19.5", large && "grid gap-0", busy && "max-sm:hidden")}>
       {children}
     </Card>
   );
@@ -115,8 +134,9 @@ const Weather = () => {
 };
 const Field = ({ says, path, disabled, bare, children }: { says: string; path: string; disabled: boolean | null; bare: boolean; children: ReactNode }) => {
   const row = useView("row"), pad = useView("device") === "pad", here = pad && row === path;
-  return <div role="group" aria-label={says} data-row data-here={here || undefined} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5">{!bare && <span className={cn("w-13 shrink-0 transition-opacity", disabled && "opacity-50")}>{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
+  return <div role="group" aria-label={says} data-row data-here={here || undefined} className="group/field aim -mx-1.5 flex min-h-9 touch:min-h-11 items-center gap-3 rounded-lg px-1.5">{!bare && <span className={cn("min-w-13 shrink-0 whitespace-nowrap transition-opacity", disabled && "opacity-50")}>{says}</span>}<div className="flex min-w-0 flex-1 items-center justify-end gap-3">{children}</div></div>;
 };
+export const copy = (text: string, says = `Copied ${text}`) => { navigator.clipboard.writeText(text).then(() => note({ symbol: "checkmark", says }), (e) => { console.warn("not copied", String(e)); note({ symbol: "xmark", says: "The browser did not let the page copy" }); }); };
 const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; symbol: string; on: boolean; set: (on: boolean) => void }) => {
   const row = useView("row"), here = useView("device") === "pad" && row === path;
   return (
@@ -125,13 +145,14 @@ const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; sym
     </div>
   );
 };
-const Menu = ({ label, items, value, waits, set }: { label: string; items: { label: string; value: string }[]; value: string; waits: Record<string, string>; set: (v: string) => void }) => {
+const Menu = ({ label, items, value, waits, apart, set }: { label: string; items: { label: string; value: string }[]; value: string; waits: Record<string, string>; apart: string[]; set: (v: string) => void }) => {
+  const [usual, rest] = offered(items, apart, waits, value), item = (o: { label: string; value: string }) => <SelectItem key={o.value} value={o.value} disabled={o.value in waits} note={waits[o.value]}>{o.label}</SelectItem>;
   const layer = (on: boolean) => input.layer("menu", on);
   useEffect(() => () => layer(false), []);
   return (
     <Select items={items} value={value} onValueChange={(v) => { if (v) set(v); }} onOpenChange={(open) => { if (open) layer(true); }} onOpenChangeComplete={(open) => { if (!open) layer(false); }}>
       <SelectTrigger aria-label={label} className="group-aimed/field:bg-white group-aimed/field:text-[#1d1d1f] group-aimed/field:focus-visible:shadow-aim-inside"><SelectValue /></SelectTrigger>
-      <SelectContent>{items.map((o) => <SelectItem key={o.value} value={o.value} disabled={o.value in waits} note={waits[o.value]}>{o.label}</SelectItem>)}</SelectContent>
+      <SelectContent>{usual.map(item)}{rest.length > 0 && <SelectSeparator />}{rest.map(item)}</SelectContent>
     </Select>
   );
 };
@@ -161,7 +182,7 @@ export const { registry } = defineRegistry(catalog, {
     },
     Menu: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
-      return <Menu label={props.label} items={props.items} value={value ?? ""} waits={props.waits ?? {}} set={set} />;
+      return <Menu label={props.label} items={props.items} value={value ?? ""} waits={props.waits ?? {}} apart={props.apart} set={set} />;
     },
     Field: ({ props, children }) => <Field {...props}>{children}</Field>,
     ToggleGroup: ({ props, bindings }) => {
@@ -186,6 +207,7 @@ export const { registry } = defineRegistry(catalog, {
     Game: () => <Round />,
     Stats: ({ children }) => <Stats>{children}</Stats>,
     Frames: () => <canvas ref={bind("frames")} width={360} height={72} className="mb-1.5 h-9 w-59" />,
-    Reading: ({ props }) => <div className="flex justify-between gap-1.5"><span className="text-[#aab4b0]">{props.says}</span><b className="font-medium" ref={bind(props.name)} /></div>,
+    Copies: ({ props }) => <div className="pointer-events-auto flex justify-between gap-1.5">{props.all.map(({ says, name }) => <button key={name} type="button" aria-label={says} title={says} ref={bind(name)} onClick={(e) => copy(e.currentTarget.textContent)} className="cursor-pointer rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-white" />)}</div>,
+    Reading: ({ props }) => <div className="flex justify-between gap-1.5"><span className="text-[#aab4b0]">{props.says}</span><b className="text-right font-medium whitespace-pre-line" ref={bind(props.name)} /></div>,
   },
 });

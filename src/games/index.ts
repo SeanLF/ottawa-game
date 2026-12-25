@@ -3,6 +3,7 @@ import { show } from "../chrome/view";
 import { input } from "../controls";
 import type { Hit } from "../cursor";
 import type { Folk } from "../folk";
+import type { Traffic } from "../traffic";
 import type { Board } from "./board";
 import type { Grab } from "../player/hands";
 import { world } from "../world";
@@ -10,8 +11,8 @@ import type { Front } from "./shelter";
 import { type Game, register, type Row } from "./register";
 
 export interface Spot { x: number; y: number }
-export interface View { scene: THREE.Scene; camera: THREE.PerspectiveCamera; hit: (px: number, py: number) => Hit | null; seize: (to: Grab | null) => void; push: (dx: number, dy: number) => void }
-export interface Stage { crowd: () => Folk | null; player: () => (Spot & { still: boolean; rides: boolean }) | null; free: (x: number, y: number) => boolean; shops: (x: number, y: number) => Iterable<Front>; view: View | null }
+export interface View { scene: THREE.Scene; camera: THREE.PerspectiveCamera; hit: (px: number, py: number) => Hit | null; seize: (to: Grab | null) => void; wall: (x: number, y: number) => boolean; push: (dx: number, dy: number) => void; warm: (things: readonly THREE.Object3D[]) => Promise<void> }
+export interface Stage { crowd: () => Folk | null; player: () => (Spot & { still: boolean; rides: boolean }) | null; free: (x: number, y: number) => boolean; shops: (x: number, y: number) => Iterable<Front>; view: View | null; street: () => Traffic | null; pose: () => Spot & { z: number; face: number; speed: number; ride: string | null }; turn: (face: number) => void; stands: (kinds: readonly string[], x: number, y: number, far: number) => (Spot & { kind: string; face: number; seed: number })[]; ground: (x: number, y: number) => number }
 export interface Round { step: (dt: number, out: boolean) => void; stop: () => void }
 export interface Module { start: (stage: Omit<Stage, "crowd"> & { crowd: () => Folk; board: (now: Board | null) => void }, row: Row) => Promise<Round> }
 const modules = import.meta.glob<Module>("./*/index.ts");

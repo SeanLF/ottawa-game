@@ -126,8 +126,10 @@
 }
 @layer components {
   #view { width: 100vw; height: 100dvh; cursor: grab; touch-action: none; }
-  #veil { position: fixed; inset: 0; pointer-events: none; background: var(--veil, linear-gradient(#7fb0d8, #d9e4ea 57%, #6b7173 72%)); transition: opacity .5s var(--ease-sheet), visibility .5s; }
-  [data-ready] #veil { opacity: 0; visibility: hidden; }
+  #veil { position: fixed; inset: 0; pointer-events: none; background: var(--veil, linear-gradient(#7fb0d8, #d9e4ea 57%, #6b7173 72%)); transition: opacity .25s var(--ease-sheet), visibility .25s; }
+  [data-open] #veil { opacity: 0; visibility: hidden; transition-duration: .5s; }
+  .behind > * { transition: opacity .3s var(--ease-sheet), visibility .3s; }
+  :root:not([data-open]) .behind > :not([data-loading]) { opacity: 0; visibility: hidden; }
   .chart .maplibregl-canvas { opacity: 0; transition: opacity .3s var(--ease-sheet); }
   .chart[data-drawn] .maplibregl-canvas { opacity: 1; }
   #view:active, .chart .maplibregl-canvas-container:active { cursor: grabbing; }

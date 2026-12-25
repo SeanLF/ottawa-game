@@ -9,7 +9,11 @@ import table from "./rides.json" with { type: "json" };
 export type Feet = typeof table.walk;
 export interface Limit { wobble: number; throw: number; shake: number; rate: number; skid: number; down: number }
 export interface Assist { push: number; until: number; fade: number }
-export interface Wheels { label: string; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number; limit?: Limit; assist?: Assist; streets?: number; knock: Knock; dread: number; berth?: Berth; verge?: Verge; needs?: Need[]; stroke?: Stroke; team?: Team; quiet?: number; paved?: Partial<Wheels>; rough?: Partial<Wheels> }
+/** How sharp it bends with the stick fully over: the radius in metres at cruise and in a hurry. The pace in the bend follows from it. */
+export interface Tight { cruise: number; hurry: number }
+/** What brake and stick together do: the grip that is left, and how fast the back comes round, in rad/s. */
+export interface Drift { grip: number; spin: number }
+export interface Wheels { label: string; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number; limit?: Limit; assist?: Assist; streets?: number; knock: Knock; dread: number; berth?: Berth; verge?: Verge; needs?: Need[]; stroke?: Stroke; team?: Team; quiet?: number; bend?: Tight; drift?: Drift; paved?: Partial<Wheels>; rough?: Partial<Wheels> }
 export type Ride = keyof typeof table;
 export type Vehicle = Exclude<Ride, "walk">;
 export const rows: { walk: Feet } & Record<Vehicle, Wheels> = table as { walk: Feet } & Record<Vehicle, Wheels>;
@@ -18,14 +22,23 @@ const grounds = new Map<Vehicle, Record<Footing, Wheels>>((Object.entries(rows) 
 export const rowOn = (ride: Vehicle, on: Footing | null): Wheels => (on && grounds.get(ride)?.[on]) || rows[ride];
 export const vehicles = (Object.keys(table) as Ride[]).filter((r): r is Vehicle => r !== "walk");
 export const STEP = 1 / 120, G = 9.81, DAZED = 0.9;
-export interface Motion { vx: number; vy: number; face: number; lean: number; down: number; sway: number; jolt: number; /** Where in a stride a skater is, 0 to 1. */ beat: number; /** How hard skates or a sled brake, 0 to 1. */ stop: number; /** How the line of a team bends, in 1/m to the left. */ bend: number }
+export interface Motion { vx: number; vy: number; face: number; lean: number; down: number; sway: number; jolt: number; /** Where in a stride a skater is, 0 to 1. */ beat: number; /** How hard skates or a sled brake, 0 to 1. */ stop: number; /** How the line of a team bends, in 1/m to the left. */ bend: number; /** How far the back has come round, 0 to 1. */ drift: number; /** The speed a bend took, in m/s, which comes back when it opens. */ due: number }
 export interface Wish { ahead: number; side: number; go: number; brake: number; hurry: boolean; look: number }
 export interface Lie { slope: number; most: number }
-export const parked = (face = 0): Motion => ({ vx: 0, vy: 0, face, lean: 0, down: 0, sway: 0, jolt: 0, beat: 0, stop: 0, bend: 0 });
+export const parked = (face = 0): Motion => ({ vx: 0, vy: 0, face, lean: 0, down: 0, sway: 0, jolt: 0, beat: 0, stop: 0, bend: 0, drift: 0, due: 0 });
 export const strain = (limit: Limit | undefined, speed: number): number => limit ? Math.max(0, Math.min(1, (speed - limit.wobble) / (limit.throw - limit.wobble))) : 0;
 export const helped = (assist: Assist | undefined, go: number, speed: number): number => assist ? assist.push * go * Math.max(0, Math.min(1, (assist.until - speed) / assist.fade)) : 0;
 export const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const share = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
+const FULL = 0.7, SOFTLY = 1.6, BENDS = 0.6, OWED = 8, GIVES = 6, FADES = 0.35, SLIDES = 3, SLIP_BRAKE = 0.55;
+/** A stick that is pushed forward and over at once reaches 0.7 to the side, so that is a full turn already. Half a stick stays gentle. */
+export const steered = (side: number): number => Math.sign(side) * Math.min(1, Math.abs(side) / FULL) ** SOFTLY;
+/** The pace at which this much stick bends as tightly as the row says. A rider brakes for a bend by himself; up to about half a stick there is no limit. */
+export const bendPace = (row: Wheels, side: number, hurry: boolean): number => {
+  const over = Math.min(1, (Math.abs(side) - BENDS) / (1 - BENDS)), top = hurry ? row.hurry : row.cruise;
+  if (!row.bend || over <= 0) return Infinity;
+  return top + (Math.min(top, Math.sqrt(row.bend[hurry ? "hurry" : "cruise"] * G * row.carve * Math.tan(row.lean))) - top) * over;
+};
 
 export const steps = (dt: number, speed: number, most = 0.3): number => Math.max(1, Math.ceil(dt / STEP - 1e-3), Math.ceil(speed * dt / most));
 export const build = (row: Feet, pace: number, hurry: boolean, dt: number): number => hurry ? Math.min(row.hurry, Math.max(row.cruise, pace) + row.build * dt) : Math.max(row.cruise, pace - row.ease * dt);
@@ -49,13 +62,16 @@ const tumble = ({ skid }: Limit, m: Motion, dt: number): void => {
 export const roll = (row: Wheels, m: Motion, w: Wish, lie: Lie, dt: number): void => {
   const { limit, stroke, team } = row;
   if (limit && m.down > 0) { tumble(limit, m, dt); return; }
-  if (m.jolt > 0) { m.jolt = Math.max(0, m.jolt - dt / DAZED); w = { ...w, go: 0, brake: 0, side: 0 }; }
-  const c = Math.cos(m.face), s = Math.sin(m.face), top = w.hurry ? row.hurry : row.cruise, was = m.vx * c + m.vy * s, side = -m.vx * s + m.vy * c;
+  if (m.jolt > 0) { m.jolt = Math.max(0, m.jolt - dt / DAZED); m.due = 0; w = { ...w, go: 0, brake: 0, side: 0 }; }
+  const c = Math.cos(m.face), s = Math.sin(m.face), pace = bendPace(row, w.side, w.hurry), top = Math.min(pace, w.hurry ? row.hurry : row.cruise), was = m.vx * c + m.vy * s, side = -m.vx * s + m.vy * c;
   let v = was, a = -lie.slope * G * row.slope;
   if (w.go > 0 && v < top * w.go) a += (stroke ? shove(m.beat) : 1) * row.push * (w.go - Math.max(0, v) / top) + (Math.max(0, v) / top) * row.roll + helped(row.assist, w.go, v);
   else if (Math.abs(v) > 0.01) a -= Math.sign(v) * (row.roll + row.drag * v * v);
   v += a * dt;
-  const slow = Math.max(w.brake, v > lie.most ? Math.min(1, (v - lie.most) / 2) : 0) * row.brake * dt;
+  const drifts = row.drift !== undefined && w.brake > 0.3 && Math.abs(w.side) > 0.5 && Math.hypot(v, side) > SLIDES, eased = v > pace ? Math.min(1, (v - pace) / 2) : 0, halted = Math.max(w.brake * (drifts ? SLIP_BRAKE : 1), v > lie.most ? Math.min(1, (v - lie.most) / 2) : 0), slow = Math.max(eased, halted) * row.brake * dt;
+  m.drift += (Number(drifts) - m.drift) * share(drifts ? 7 : 5, dt);
+  m.due = drifts || eased > halted ? Math.min(OWED, m.due + slow * 0.8) : w.brake > 0 ? 0 : m.due * Math.exp(-FADES * dt);
+  if (m.due > 0 && w.go > 0 && w.brake <= 0 && pace === Infinity && v < Math.min(top * w.go, lie.most)) { const back = Math.min(m.due * 4, GIVES) * dt; v += back; m.due = Math.max(0, m.due - back); }
   if (v > 0) v = Math.max(0, v - slow);
   else if (w.brake > 0 && w.go <= 0) v = Math.max(-row.back * w.brake, v - w.brake * 2 * dt);
   else if (w.go <= 0) v = Math.min(0, v + (row.roll + 2) * dt);
@@ -66,10 +82,10 @@ export const roll = (row: Wheels, m: Motion, w: Wish, lie: Lie, dt: number): voi
   if (stroke || team) m.stop += ((w.brake > 0.4 && v > (stroke?.stop ?? 0.5) ? 1 : 0) - m.stop) * share(10, dt);
   m.down = limit && fast > limit.throw ? limit.down : 0;
   m.lean += ((w.side + (limit ? Math.sin(m.sway * Math.PI * 2) * near * limit.shake : 0)) * row.lean * Math.min(1, fast / 4) - m.lean) * share(row.settle, dt);
-  const bend = Math.max(-fast / row.tight, Math.min(fast / row.tight, G * row.carve * Math.tan(m.lean) / Math.max(fast, 0.8))), spin = w.side * row.pivot * Math.max(0, 1 - fast / 1.5) + bend * Math.sign(v || 1) + (stroke && w.go <= 0 ? Math.sin(m.sway * 5.3) * 0.5 * shaky(stroke, fast) : 0);
+  const grip = row.drift ? row.grip + (row.drift.grip - row.grip) * m.drift : row.grip, bend = Math.max(-fast / row.tight, Math.min(fast / row.tight, G * row.carve * Math.tan(m.lean) / Math.max(fast, 0.8))), spin = w.side * row.pivot * Math.max(0, 1 - fast / 1.5) + bend * Math.sign(v || 1) + (stroke && w.go <= 0 ? Math.sin(m.sway * 5.3) * 0.5 * shaky(stroke, fast) : 0) + (row.drift ? w.side * row.drift.spin * m.drift : 0);
   m.face = wrap(m.face - spin * dt);
   if (team) m.bend += (Math.max(-team.bend, Math.min(team.bend, -spin / Math.max(fast, 1.2))) - m.bend) * share(team.settle, dt);
-  const slip = side * Math.exp(-row.grip * dt), nc = Math.cos(m.face), ns = Math.sin(m.face), turned = -spin * dt, held = slip - v * Math.sin(turned) * Math.exp(-row.grip * dt), ahead = Math.sign(v) * Math.sqrt(Math.max(0, v * v + Math.max(0, side * side - held * held) * row.keep * (Math.abs(side) > 0.05 ? 1 : 0)));
+  const turned = -spin * dt, nc = Math.cos(m.face), ns = Math.sin(m.face), on = v * Math.cos(turned) + side * Math.sin(turned), slip = side * Math.cos(turned) - v * Math.sin(turned), held = slip * Math.exp(-grip * dt), ahead = Math.sign(on) * Math.sqrt(on * on + (slip * slip - held * held) * row.keep);
   m.vx = nc * ahead - ns * held;
   m.vy = ns * ahead + nc * held;
 };

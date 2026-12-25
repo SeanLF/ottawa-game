@@ -10,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../chrome/ui/tooltip";
 import { show, useFrame, useView } from "../chrome/view";
 import { input } from "../controls";
 import { live } from "./live";
+import { Newer } from "./newer.tsx";
 import { enough } from "./records";
 import { PIN, SENT, tell, unsent } from "./tell.ts";
 
@@ -73,6 +74,7 @@ export const Tell = () => {
           {open && <div ref={tell.mark(PIN)} className="invisible pointer-events-none! absolute top-0 left-0"><i className="absolute bottom-0 left-0 h-4 w-0.75 -translate-x-1/2 rounded-full bg-white shadow-raise" /><i className="absolute bottom-3.5 left-0 size-6 -translate-x-1/2 rounded-full border-3 border-white bg-[#ff9500] shadow-raise" /></div>}
           {sent && <div ref={tell.mark(SENT)} role="status" className="invisible pointer-events-none! absolute top-0 left-0"><span className="absolute bottom-4 left-0 -translate-x-1/2 rounded-full bg-popover px-3 py-1.5 text-xs font-semibold whitespace-nowrap shadow-raise">Sent</span></div>}
           {open && <Field />}
+          <Newer />
         </div>, document.body)}
     </>
   );

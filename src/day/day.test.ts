@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { crowd, draws, HOMES, wheels } from "./busy.ts";
 import { about, type Date3, easter, falls, ordinary, schoolbus } from "./date.ts";
+import { seated } from "./seated.ts";
 import { table, type Use, USES } from "./shape.ts";
+import { doorsOf, lingers, useOf } from "./doors.ts";
 import { lit, margins } from "./shut.ts";
 
 const on = (s: string): Date3 => { const [year, month, day] = s.split("-").map(Number); return { year, month, day }; }, text = (d: Date3): string => `${d.year}-${d.month}-${d.day}`;
-const mix = (of: Partial<Record<Use, number>>): number[] => USES.map((u) => of[u] ?? 0), wednesday = about(on("2026-10-14")), flow = [18, 11, 8, 7, 10, 24, 52, 86, 100, 88, 82, 84, 88, 88, 92, 98, 100, 100, 88, 72, 60, 50, 38, 27];
+const mix = (of: Partial<Record<Use, number>>): number[] => USES.map((u) => of[u] ?? 0), wednesday = about(on("2026-10-14")), flow = [18, 11, 8, 7, 10, 24, 55, 92, 100, 82, 64, 62, 66, 66, 68, 82, 97, 100, 86, 66, 54, 46, 36, 27];
 
 test("the public holidays of Ontario fall on their real days", () => {
   assert.deepEqual([2024, 2025, 2026, 2027].map((y) => text(easter(y))), ["2024-3-31", "2025-4-20", "2026-4-5", "2027-3-28"]);
@@ -58,4 +60,25 @@ test("a school bus drives on a school morning and afternoon, never today", () =>
   const term = about(on("2026-12-17")), eve = about(on("2026-12-24"));
   assert.deepEqual([3, 8, 12, 15, 20].map((h) => schoolbus(term, h) > 0), [false, true, false, true, false]);
   for (let h = 0; h < 24; h += 1) assert.equal(schoolbus(eve, h), 0);
+});
+test("groups stand on the pavement before a house, not inside it, more before a wide front, and in two rows before a bar", () => {
+  const front = (long: number, sort: string, name = "x") => doorsOf([[0, 0, long, 0, 0, 8, name, sort]]);
+  assert.deepEqual([front(10, "food_and_drink/restaurant"), front(2, "food_and_drink/restaurant"), front(10, "food_and_drink/bar"), front(10, "shopping/bookstore")].map((d) => d.length), [4, 1, 8, 0]);
+  assert.ok(front(10, "food_and_drink/bar").every((d) => d.y < -1 && d.x > 0 && d.x < 10 && Math.abs(Math.sin(d.face) + 1) < 1e-9), "a wall that runs east has its street in the south");
+  assert.deepEqual(["food_and_drink/bar", "arts_and_entertainment/dance_club", "food_and_drink/smoothie_juice_bar", "food_and_drink/restaurant", "lodging/hotel"].map(useOf), ["night", "night", "food", "food", null]);
+});
+test("a few houses are well liked and most are not, always the same ones", () => {
+  const liked = Array.from({ length: 400 }, (_, k) => doorsOf([[0, 0, 2, 0, 0, 8, `House ${k}`, "food_and_drink/bar"]])[0].fame), many = liked.filter((f) => f > 0.5).length;
+  assert.ok(Math.min(...liked) > 0 && Math.max(...liked) <= 1 && many > 40 && many < 130, `${many} of 400`);
+  assert.equal(doorsOf([[5, 5, 9, 5, 0, 8, "House 7", "food_and_drink/bar"]])[0].fame, liked[7]);
+});
+test("people linger before bars at night and before restaurants at noon, fewer in the cold", () => {
+  const friday = about(on("2026-06-12"));
+  assert.ok(lingers("night", friday, 22, 0) > 0.8 && lingers("night", friday, 10, 0) < 0.05 && lingers("food", friday, 12.4, 0) > 0.6 && lingers("night", friday, 22, 1) < 0.5);
+});
+test("people on a terrace face their table, and nobody changes the chair when more come", () => {
+  const tables = Array.from({ length: 200 }, (_, k) => ({ x: k * 7.3, y: k * 3.1, face: k * 0.7, seed: k * 31 })), few = seated(tables, 0.3), many = seated(tables, 0.8), at = (s: { x: number; y: number }): string => `${s.x.toFixed(2)} ${s.y.toFixed(2)}`, places = new Set(many.map(at));
+  assert.ok(few.length > 60 && many.length > few.length * 2 && few.every((s) => places.has(at(s))), `${few.length} then ${many.length}`);
+  for (const s of many) assert.ok(tables.some((t) => Math.hypot(s.x + Math.cos(s.face) * 0.6 - t.x, s.y + Math.sin(s.face) * 0.6 - t.y) < 1e-6));
+  assert.equal(seated(tables, 0).length, 0);
 });

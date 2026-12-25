@@ -191,7 +191,7 @@ vec3 dye(vec3 c) {
   if (!ever) leaf = mix(leaf, l * (k == 0 ? (vWarm < 0.4 ? vec3(2.0, 0.38, 0.24) : vec3(2.0, 0.98, 0.30)) : k == 2 ? vec3(1.45, 0.46, 0.44) : k == 11 ? mix(mix(vec3(0.80, 0.15, 0.15), vec3(1.20, 0.27, 0.18), smoothstep(0.25, 0.6, noise2(vWall * 2.6 + vTone * 30.0))), vec3(0.92, 0.88, 0.36), smoothstep(0.62, 0.9, noise2(vWall * 1.7 + 9.0 + vTone * 30.0))) : k == 1 ? vec3(1.35, 1.25, 0.42) : vec3(1.7, 1.2, 0.4)), late);
   return leaf;
 }`;
-const paint = `vec4 leaf4 = leafAt(); if ((vPart < 0.5 && kept() < 0.02) || (vKind > 10.5 && vKind < 11.5 && clear1() < 0.0)) discard;
+const paint = `vec4 leaf4 = leafAt(); if ((vKind > 6.5 && vKind < 7.5 && uSeason.z > 0.6 && leaf4.r > leaf4.g + 0.01) || (vPart < 0.5 && kept() < 0.02) || (vKind > 10.5 && vKind < 11.5 && clear1() < 0.0)) discard;
 if (vPart > 1.5 && vPart < 2.5) { diffuseColor = vec4(stick() * (0.4 + 0.6 * vOpen), 1.0); }
 else if (vPot < 0.46) { float board = vPot * 7.0, seam = smoothstep(0.0, 0.10, fract(board)) * smoothstep(1.0, 0.94, fract(board)); diffuseColor = vec4(mix(vec3(0.36, 0.21, 0.105), vec3(0.45, 0.29, 0.16), hash2(vec2(floor(board), vTone * 40.0))) * (0.84 + 0.3 * noise2(vec2(vAt.x * 5.0, vPot * 90.0))) * mix(0.38, 1.0, seam), 1.0); }
 else { diffuseColor.a = leaf4.a; diffuseColor.rgb = (vBare > 0.5 && vPart > 0.5 && vTile == ${tile("twig")} ? stick() * 1.1 : dye(leaf4.rgb) * (vPart < 0.5 ? vec3(0.95) : vPart > 1.1 && vKind > 1.5 && vKind < 2.5 ? vec3(0.72, 0.80, 0.60) : vec3(1.0))) * (vPart > 1.1 ? mix(0.12, 1.04, smoothstep(0.08, 0.80, vOpen)) : 0.22 + 0.78 * vOpen); }`;
@@ -214,9 +214,9 @@ const build = async (scene: THREE.Scene): Promise<Beds> => {
   return { near: seen(900, twigs, near), far: seen(4000, clumps, middle), speck: seen(9000, bush(ROUND, 10, 0.27, 5, 2, 2), speck), wall: seen(400, hedge(64, 0.11, 5), near), wallFar: seen(2500, block, far), blades: seen(6000, tuft(), all), vines: seen(900, panel(), all), shade: cast(2600, simple), wallShade: cast(700, block) };
 };
 
-let beds: Beds | null = null, asked = false, last: { x: number; y: number; z: number; sx: number; sy: number; plots: Plot[] } = { x: 1e9, y: 1e9, z: 0, sx: 1e9, sy: 1e9, plots: [] };
-export const tend = (scene: THREE.Scene, plots: Iterable<Plot | null>, shadow: { x: number; y: number; r: number }) => {
-  if (!asked) { asked = true; build(scene).then((b) => { beds = b; }, (e) => { console.error("no shrubs", e); }); }
+let beds: Beds | null = null, last: { x: number; y: number; z: number; sx: number; sy: number; plots: Plot[] } = { x: 1e9, y: 1e9, z: 0, sx: 1e9, sy: 1e9, plots: [] };
+export const bushes = (scene: THREE.Scene) => build(scene).then((b) => { beds = b; }).catch((e) => { console.error("no shrubs", e); });
+export const tend = (plots: Iterable<Plot | null>, shadow: { x: number; y: number; r: number }) => {
   if (!beds) return;
   const eye = uni.uMe.value, close = last.plots;
   let n = 0, same = true;

@@ -38,7 +38,7 @@ export const weapon = async (scene: THREE.Scene) => {
     carry: (row) => { far.visible = body.whole.visible; if (!far.visible) return; const o = Math.max(0, Math.min(known.frames - 1, Math.floor(row))) * 12, m = known.mounts; mount.set(m[o], m[o + 1], m[o + 2], m[o + 3], m[o + 4], m[o + 5], m[o + 6], m[o + 7], m[o + 8], m[o + 9], m[o + 10], m[o + 11], 0, 0, 0, 1); body.whole.updateMatrixWorld(); far.matrix.multiplyMatrices(body.whole.matrixWorld, mount); },
   };
   return {
-    hold, first, muzzle,
+    hold, first, muzzle, all: [near, far, spark, body.whole],
     flash: (): void => { lit = FLASH; },
     glow: (camera: THREE.Camera, dt: number): void => { spark.visible = lit > 0; if (lit <= 0) return; muzzle(spark.position); spark.quaternion.copy(camera.quaternion); spark.rotateZ(lit * 90); spark.scale.setScalar(near.visible ? 0.09 : 0.16); lit -= dt; },
     stow: (): void => { for (const o of [near, far, spark, body.whole]) scene.remove(o); for (const o of [arms, pistol, spark.geometry, metal, skin.material, spark.material]) o.dispose(); },

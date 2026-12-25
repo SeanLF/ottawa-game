@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { type Spot, stirred, taken } from "./hand.ts";
+
+const moves = (spots: [x: number, at: number][], steering = false) => {
+  let trail: Spot[] = [], real = false;
+  for (const [x, at] of spots) { const next = stirred(trail, { x, y: 0, at }, steering); trail = next.trail; real ||= next.real; }
+  return real;
+};
+test("a nudge of the mouse is not a hand on the mouse, a real movement is", () => {
+  assert.equal(moves([[0, 0], [4, 16], [9, 32], [11, 48]]), false);
+  assert.equal(moves([[0, 0], [5, 16], [12, 32]]), true);
+});
+test("a table that shakes for a minute never adds up to a movement", () => {
+  assert.equal(moves(Array.from({ length: 600 }, (_, n) => [n * 3, n * 100])), false);
+  assert.equal(moves([[0, 0], [300, 5000]]), false);
+});
+test("there and back again within the time counts, because the hand was on it", () => {
+  assert.equal(moves([[0, 0], [13, 60], [1, 120]]), true);
+});
+test("while he steers with a stick the mouse says nothing", () => {
+  assert.equal(moves([[0, 0], [200, 50]], true), false);
+});
+test("the controller takes over with a new press, not with a button that has been down all along", () => {
+  assert.equal(taken(new Set(), new Set(["Gamepad_Left2D"])), true);
+  assert.equal(taken(new Set(["Gamepad_RightTriggerAxis"]), new Set(["Gamepad_RightTriggerAxis"])), false);
+  assert.equal(taken(new Set(["Gamepad_RightTriggerAxis"]), new Set()), false);
+});
