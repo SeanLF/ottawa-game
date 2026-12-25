@@ -16,7 +16,7 @@ import { miniMap } from "./chrome/map";
 import { type Deeds, Overlay } from "./chrome/overlay";
 import { away, deckName, english, type Landmark, landmarks, type Road } from "./chrome/places";
 import { travel } from "./chrome/travel";
-import { veil } from "./chrome/veil";
+import { cover } from "./cover";
 import { tell } from "./shell/tell";
 import { live, say, see, show, store } from "./chrome/view";
 
@@ -39,12 +39,12 @@ const place = () => {
 };
 const tick = () => {
   const here = place(), fast = world.speed();
-  show("share", world.share());
+  cover.city(world.share(), here);
   const open = world.shown(), { dataset } = document.documentElement;
   if (see("ready") !== open) {
     show("ready", open);
     input.layer("cover", !open);
-    if (open) Object.assign(dataset, { open: "", ready: "" }); else delete dataset.open;
+    if (open) { Object.assign(dataset, { open: "", ready: "" }); cover.open(); } else delete dataset.open;
   }
   if (!see("named") && (here || see("ready"))) show("named", true);
   show("place", here);
@@ -69,19 +69,7 @@ export const mount = () => {
   input.on("guide", deeds.lesson.start);
   show("dream", me.dream);
 
-  let covered = "";
-  const cover = () => {
-    const { month, hour } = record.get(), air = skies(), mark = `${month} ${hour} ${air.snow} ${air.cloud} ${me.tilt.toFixed(3)}`;
-    if (mark === covered) return;
-    covered = mark;
-    const { line, dark, paint } = veil(light(month, hour, air.snow), me.tilt, air);
-    style.setProperty("--veil", paint);
-    style.setProperty("--horizon", `${line}%`);
-    style.setProperty("--veil-ink", dark ? "#fff" : "#1d1d1f");
-  };
-  cover();
   input.layer("cover", true);
-  if (!still) addEventListener("pagehide", () => { cover(); localStorage.setItem("veil", ["--veil", "--horizon", "--veil-ink"].map((n) => `${n}: ${style.getPropertyValue(n)}`).join("; ")); });
   let before = performance.now(), gone = false;
   addEventListener("pagehide", () => { gone = true; attempt("leaving", chart.end); });
   const loop = (now: number) => {
@@ -90,7 +78,6 @@ export const mount = () => {
     before = now;
     requestAnimationFrame(loop);
     if (!attached) attempt("controls", () => input.read(still));
-    if (!see("ready")) attempt("veil", cover);
     show("dream", me.dream);
     attempt("trips", () => trips.step(dt));
     attempt("map", () => chart.step(dt));
@@ -105,5 +92,5 @@ export const mount = () => {
 export const chrome = (real: World) => {
   Object.assign(world, real);
   attached = true;
-  return { tick, broken: () => show("broken", true) };
+  return { tick, broken: () => { show("broken", true); cover.broken(); } };
 };

@@ -7,7 +7,8 @@ import { type Block, raise, raze, SHARED, tend } from "./city/block";
 import { rests } from "./city/arrival";
 import { growth } from "./city/growth";
 import { sourced } from "./city/sourced";
-import { cellsWithin, closed, NEAR, type Part, step as unveil, withNeighbours } from "./curtain";
+import { cover } from "./cover";
+import { cellsWithin, closed, NEAR, type Part, step as unveil } from "./curtain";
 import { lacksFronts } from "./design/fronts";
 import { gate } from "./city/stream";
 import { terrain } from "./city/terrain";
@@ -209,6 +210,7 @@ if (!still) {
 }
 addEventListener("pagehide", () => {
   beat.stop();
+  if (!still && curtain.phase === "open") { paint(performance.now()); cover.keep(shot()); }
   empty([blocks, [...scene.children]], (o) => ("isMaterial" in o ? renderer.properties.get(o) : null));
   scene.clear();
   renderer.dispose();
@@ -217,6 +219,19 @@ addEventListener("pagehide", () => {
 addEventListener("pageshow", ({ persisted }) => { if (persisted) location.reload(); });
 renderer.domElement.addEventListener("webglcontextrestored", () => location.reload());
 
+const paint = (now: number, longer = 1): void => {
+  const town = (eye: THREE.PerspectiveCamera) => { seen.render(scene, eye, now, longer); };
+  if (mall.now) mall.now.draw(town); else town(camera);
+};
+const small = document.createElement("canvas"), pen = small.getContext("2d"), WIDE = 1600, KEPT = 20_000;
+let shoot = Infinity;
+/** The frame that has just been drawn, as a small picture for the loading screen. */
+const shot = (): HTMLCanvasElement => {
+  const { width, height } = beat.surface;
+  Object.assign(small, { width: WIDE, height: Math.round(WIDE * height / width) });
+  pen?.drawImage(beat.surface, 0, 0, small.width, small.height);
+  return small;
+};
 const calmly = rests();
 let rest = true, street = "", ahead = 0, lifted = Infinity, nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
 const stands = (x: number, y: number) => cellsWithin(x, y, NEAR, CELL).every(([i, j]) => !sourced(i, j) || city.failed(i, j) || doors.ready(i, j) > 0);
@@ -225,7 +240,7 @@ const LONG = 500;
 const leave: typeof walker.leave = (x, y, down = true, more = {}) => {
   const open = curtain.phase === "open";
   if (open && (Math.hypot(x - me.x, y - me.y) < LONG || stands(x, y))) { walker.leave(x, y, down, more); return; }
-  if (open) { curtain = closed(performance.now()); lifted = Infinity; }
+  if (open) { paint(performance.now()); cover.close(shot(), { x, y }); curtain = closed(performance.now()); lifted = shoot = Infinity; }
   me.indoors = null;
   walker.put(x, y, { ...more, lift: more.lift ?? (down ? 0 : me.lift) });
 };
@@ -239,10 +254,10 @@ if (still) Object.assign(window, { lab: Object.assign(lab, { renderer, scene, ho
 /** Parts whose absence would look broken near him. Everything else comes when it is ready. */
 const HOLD: ReadonlySet<string> = new Set(["beyond", "sights", "stuff", "drawn", "canal", "rinks", "crowd", "wheels"]);
 const needed = (): Part[] => {
-  const comes = ([i, j]: [number, number]) => sourced(i, j) && !city.failed(i, j), near = cellsWithin(me.x, me.y, NEAR, CELL), cells = near.filter(comes), wide = withNeighbours(near).filter(comes), all = cells.length, standing = cells.map(([i, j]) => blocks.get(`${i},${j}`)).filter((b) => b !== undefined);
+  const comes = ([i, j]: [number, number]) => sourced(i, j) && !city.failed(i, j), near = cellsWithin(me.x, me.y, NEAR, CELL), cells = near.filter(comes), all = cells.length, standing = cells.map(([i, j]) => blocks.get(`${i},${j}`)).filter((b) => b !== undefined);
   const count = (name: string, good: (b: Block) => boolean): Part => ({ name, all, done: standing.filter(good).length });
   return [
-    { name: "blocks", all: wide.length, done: wide.filter(([i, j]) => blocks.has(`${i},${j}`)).length }, count("shown", (b) => doors.ready(b.i, b.j) > 0), count("houses", (b) => homes.state(b.i, b.j) !== "making"), count("shop fronts", (b) => !lacksFronts(b, me.x, me.y)),
+    { name: "blocks", all, done: standing.length }, count("shown", (b) => doors.ready(b.i, b.j) > 0), count("houses", (b) => homes.state(b.i, b.j) !== "making"), count("shop fronts", (b) => !lacksFronts(b, me.x, me.y)),
     ...[...systems].filter(([name]) => HOLD.has(name) || (name === "mall" && inDoors())).map(([name, done]) => ({ name, all: 1, done: Number(done) })), { name: "plants", all: 1, done: Number(grown) }, { name: "last pieces", all: 1, done: Number(doors.coming(NEAR) === 0) },
   ];
 };
@@ -302,6 +317,7 @@ const reveal = (raw: number, now: number): void => {
   if (phase === "work" && curtain.phase !== "work") ahead += SETTLED;
   if (curtain.phase !== "open") return;
   lifted = clock;
+  shoot = now + KEPT / 2;
   if (!curtain.missing.length) return;
   const lacking = `opened without ${[...curtain.missing, ...doors.lacking(NEAR)].join(", ")}`;
   console.warn(lacking);
@@ -360,10 +376,11 @@ beat.start(renderer, (now) => {
   const rush = walker.rush(), longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;
   const clear = doors.step(raw, city.busy.keys(), grown, homes.state, rest);
   log.part("gate");
-  if (clear) log.draw(() => { doors.watch(() => { const town = (eye: THREE.PerspectiveCamera) => { seen.render(scene, eye, now, longer); }; if (mall.now) mall.now.draw(town); else town(camera); }); });
+  if (clear) log.draw(() => { doors.watch(() => { paint(now, longer); }); });
   streaks(rush?.much ?? 0, 0.5 + Math.max(-0.35, Math.min(0.35, -Math.tan(rush?.aside ?? 0) * 0.5 / (camera.aspect * Math.tan(camera.fov * Math.PI / 360)))));
   cutting.drawn(now);
   tell.drawn();
+  if (!still && now > shoot && curtain.phase === "open" && walker.speed() < 0.2 && !walker.trip()) { shoot = now + KEPT; cover.remember(shot()); }
   log.part("draw");
   nerd.end();
   if (doors.open()) broom?.step(now);

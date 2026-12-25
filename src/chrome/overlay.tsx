@@ -16,7 +16,6 @@ import { makeSpec } from "./spec";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
-import { Progress } from "./ui/progress";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import { bind, see, type SheetName, store, useView } from "./view";
@@ -27,15 +26,6 @@ const Tip = ({ says, action = "", side, children }: { says: string; action?: str
   <Tooltip><TooltipTrigger render={children} /><TooltipContent side={side}>{says}<Keys action={action} /></TooltipContent></Tooltip>
 );
 
-const Loading = () => {
-  const ready = useView("ready"), broken = useView("broken"), place = useView("place"), share = useView("share");
-  return (
-    <div data-loading className={cn("pointer-events-none! absolute inset-x-0 top-[clamp(30%,var(--horizon),70%)] flex -translate-y-[calc(100%+20px)] flex-col items-center gap-3 font-medium text-(--veil-ink) transition-[opacity,visibility] duration-300 ease-sheet", ready && !broken && "invisible opacity-0")}>
-      {broken ? <p role="status" className="flex flex-col items-center gap-2">The city did not load<Button variant="pill" size="sm" onClick={() => location.reload()} className="pointer-events-auto text-foreground touch:h-10">Try again</Button></p>
-        : <><p className="min-h-7 text-xl font-semibold">{place}</p><Progress value={Math.round(share * 100)} aria-label="Loading the city" /></>}
-    </div>
-  );
-};
 const Guide = ({ lesson }: { lesson: Lesson }) => {
   const at = useView("step"), dots = useView("dots"), told = useView("told"), { symbol, says, action } = useView("notice"), busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean), here = dots.indexOf("0"), panel = useView("sheet") === "world";
   return (
@@ -113,7 +103,6 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Renderer spec={statsSpec} registry={registry} />
           <Renderer spec={gameSpec} registry={registry} />
           <small className="info absolute bottom-2.25 left-3.5 max-w-[calc(100%-246px)] text-[10.5px] leading-tight text-balance max-sm:max-w-[calc(100%-28px)] max-sm:text-[10px]">Heights: NRCan. Air photo: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA. Planes: adsb.lol, ODbL<span ref={bind("work")} /></small>
-          <Loading />
           <Guide lesson={deeds.lesson} />
           <Where />
           <MapCard chart={chart} north={deeds.north} />

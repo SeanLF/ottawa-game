@@ -7,7 +7,8 @@ const bundle = z.strictObject({ v: z.literal(1), here: number, me: z.strictObjec
 const notes = z.array(z.looseObject({ id: z.string() }));
 export type Bundle = z.infer<typeof bundle>;
 export type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-export const TRAVELS = Object.keys(kept.shape) as (keyof typeof kept.shape)[];
+/** Older pages still bring a veil, which nothing reads any more. */
+export const TRAVELS = (Object.keys(kept.shape) as (keyof typeof kept.shape)[]).filter((k) => k !== "veil");
 
 export const read = (text: string): Bundle | null => {
   if (new TextEncoder().encode(text).length > MOST) return null;
