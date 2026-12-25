@@ -1,10 +1,12 @@
 import { ask } from "../core";
 import { climate, ottawaNow } from "../calendar";
+import type { Sign } from "../signs";
 import flows from "../flow.json";
 import { uLit, uShut } from "../season";
 import { world } from "../world";
 import { crowd, HOMES, type Mix, wheels } from "./busy";
 import { about, type Date3, type Day, ordinary, schoolbus } from "./date";
+import { type Door, doorsOf, lingers } from "./doors";
 import type { Grid } from "./shape";
 import { lit, margins } from "./shut";
 
@@ -47,6 +49,22 @@ export const much = (who: Who, x: number, y: number): number => {
   const { month, hour } = world.get(), mix = mixAt(i, j), level = who === "people" ? crowd(mix, day(), hour) : wheels(who, mix, day(), hour, flows.hours[who]), out = Math.min(1, level * flows.seasons[who][climate(month).season]);
   known.set(key, out);
   return out;
+};
+/** Places before open bars and restaurants, asked once for every group of people that comes: null means they go anywhere. `HALF` of the people at most stand there, so the pavements stay in motion. */
+export const lure = (tiles: () => Iterable<{ signs?: Sign[] }>, chill: () => number) => {
+  const known = new WeakMap<Sign[], Door[]>(), HALF = 0.5, FAR = 95;
+  return (chance: () => number, x: number, y: number): Door | null => {
+    if (chance() > HALF) return null;
+    const { hour } = world.get(), d = day(), cold = chill(), stay = { night: lingers("night", d, hour, cold), food: lingers("food", d, hour, cold) }, near: Door[] = [];
+    if (Math.max(stay.night, stay.food) < 0.05) return null;
+    for (const { signs } of tiles()) {
+      if (!signs?.length) continue;
+      let doors = known.get(signs);
+      if (!doors) { doors = doorsOf(signs); known.set(signs, doors); }
+      for (const one of doors) { const far = Math.hypot(one.x - x, one.y - y); if (far > 6 && far < FAR && chance() < stay[one.use]) near.push(one); }
+    }
+    return near.length ? near[Math.floor(chance() * near.length)] : null;
+  };
 };
 /** The weight of school buses among the cars at this moment. */
 export const buses = (): number => schoolbus(day(), world.get().hour);

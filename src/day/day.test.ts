@@ -6,7 +6,7 @@ import { table, type Use, USES } from "./shape.ts";
 import { lit, margins } from "./shut.ts";
 
 const on = (s: string): Date3 => { const [year, month, day] = s.split("-").map(Number); return { year, month, day }; }, text = (d: Date3): string => `${d.year}-${d.month}-${d.day}`;
-const mix = (of: Partial<Record<Use, number>>): number[] => USES.map((u) => of[u] ?? 0), wednesday = about(on("2026-10-14")), flow = [18, 11, 8, 7, 10, 24, 52, 86, 100, 88, 82, 84, 88, 88, 92, 98, 100, 100, 88, 72, 60, 50, 38, 27];
+const mix = (of: Partial<Record<Use, number>>): number[] => USES.map((u) => of[u] ?? 0), wednesday = about(on("2026-10-14")), flow = [18, 11, 8, 7, 10, 24, 55, 92, 100, 82, 64, 62, 66, 66, 68, 82, 97, 100, 86, 66, 54, 46, 36, 27];
 
 test("the public holidays of Ontario fall on their real days", () => {
   assert.deepEqual([2024, 2025, 2026, 2027].map((y) => text(easter(y))), ["2024-3-31", "2025-4-20", "2026-4-5", "2027-3-28"]);

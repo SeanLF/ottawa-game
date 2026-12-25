@@ -102,7 +102,7 @@ export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Bloc
       state = weathered(state, wintry() ? 0 : skies().rain, dt);
       wash.value = wintry() ? 0.22 * skies().snowing : state.washed;
       all.visible = me.dream > 0 && me.lift < 60 && all.count > 0;
-      if (out()) play?.(crews);
+      if (out() && world.get().game === "none") play?.(crews);
       if (!me.dream) { cups([], false); seats([], false); }
       if (!me.dream || (since += dt) < AGAIN) return;
       since = 0;
