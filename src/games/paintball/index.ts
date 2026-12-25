@@ -97,7 +97,7 @@ export const start: Module["start"] = async (stage, row) => {
       mist.step();
       glass.step(camera);
       lights.now = all.list().filter((b) => b.mind.does !== "out").map((b) => ({ x: b.p.x, y: b.p.y, tone: DOTS[b.team] }));
-      const { up, aim, rounds } = gun.state(), now: Board = { counts: [{ says: "Paint", value: rounds }, { says: TEAMS[0], value: score[0] }, { says: TEAMS[1], value: score[1] }], sight: up ? (aim > 0.5 ? "aim" : "hip") : "off", hits: got.hits, hurts: got.hurts, line: lineOf(t), again: over !== "" }, key = JSON.stringify(now);
+      const { up, aim, rounds } = gun.state(), now: Board = { counts: [{ says: "Paint", value: rounds }, { says: TEAMS[0], value: score[0], tone: DOTS[0] }, { says: TEAMS[1], value: score[1], tone: DOTS[1] }], sight: up ? (aim > 0.5 ? "aim" : "hip") : "off", hits: got.hits, hurts: got.hurts, line: lineOf(t), again: over !== "" }, key = JSON.stringify(now);
       if (key !== told) { told = key; stage.board(now); }
     },
     stop: () => { if (stopped) return; stopped = true; lights.now = []; crowd.rule(null); gun.stow(); all.stow(); air.stow(); mist.stow(); glass.stow(); paint.stow(); sounds.stop(); },
