@@ -43,7 +43,8 @@ const press = (key: string, fits: (c: Control) => boolean) => {
   return c;
 };
 const counting = (key: string) => (counts.get(key) ?? Infinity) <= performance.now();
-addEventListener("keydown", () => use("mouse"), true);
+/** A shortcut of the Mac, a screenshot above all, is not a hand on the keyboard. */
+addEventListener("keydown", (e) => { if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key !== "Shift") use("mouse"); }, true);
 addEventListener("keydown", (e) => {
   if (e.code === "Space") e.preventDefault();
   if (e.code === "Tab") { if (document.activeElement !== document.body) return; e.preventDefault(); }

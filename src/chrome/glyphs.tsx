@@ -18,6 +18,11 @@ export const Cue = ({ action, className }: { action: string; className?: string 
   const device = useView("device"), k = keyOn(useView("family"), useView("keys").find((c) => c.action === action)?.gamepad);
   return device === "pad" && k ? <PadGlyph k={k} className={className} /> : null;
 };
+/** What one hand can do, on a pill: its buttons and one word. The word is the control's own unless another is given. */
+export const Hint = ({ actions, says }: { actions: string[]; says?: string }) => {
+  const all = useView("keys"), family = useView("family"), of = actions.map((a) => all.find((c) => c.action === a)).filter((c) => c !== undefined);
+  return <span className="flex h-8 items-center gap-1.5 rounded-full bg-raised px-3 text-[0.8125rem] font-medium whitespace-nowrap shadow-[0_0_0_.5px_#0000002e,0_1px_1px_#0000001f]">{of.map((c) => { const k = keyOn(family, c.gamepad); return k ? <PadGlyph key={c.action} k={k} className="size-5.5" /> : <Sf key={c.action} name="dpad" className="size-5.5" />; })}{says ?? of[0]?.says}</span>;
+};
 export const Shown = ({ on, className, children }: { on: boolean; className?: string; children: ReactNode }) => <span aria-hidden={!on} className={cn("flex transition-opacity duration-150", !on && "opacity-0", className)}>{children}</span>;
 export const Keys = ({ action, className }: { action: string; className?: string }) => {
   const device = useView("device"), c = useView("keys").find((one) => one.action === action), key = c?.keyboard[0], click = !key && action === "fire", k = keyOn(useView("family"), c?.gamepad);
@@ -30,7 +35,7 @@ export const Sign = ({ action, off = false, className }: { action: string; off?:
 };
 export const Cues = ({ actions, className }: { actions: string[]; className?: string }) => {
   const all = useView("keys");
-  return <ul className={className}>{actions.map((action) => { const c = all.find((one) => one.action === action), keys = [...new Set(c?.gamepad.map((k) => k.split(":")[0] as PadKey))]; return c && <li key={action} className="flex items-center gap-1">{(c.is === "stick" ? keys : keys.slice(0, 1)).map((k) => <PadGlyph key={k} k={k} />)}{c.says}</li>; })}</ul>;
+  return <ul className={className}>{actions.map((action) => { const pair = all.filter((one) => action.split(" ").includes(one.action)), c = pair[0], keys = [...new Set(pair.flatMap((one) => one.gamepad.map((k) => k.split(":")[0] as PadKey)))]; return c && <li key={action} className="flex items-center gap-1">{(c.is === "stick" || pair.length > 1 ? keys : keys.slice(0, 1)).map((k) => <PadGlyph key={k} k={k} />)}{c.says}</li>; })}</ul>;
 };
 const deeper = [...layered("sheet"), ...layered("world")], big = "-my-0.5 size-6.5 align-middle";
 /** The key or button of an action; of a stick on a keyboard one side alone, when asked. */

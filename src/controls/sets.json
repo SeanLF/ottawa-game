@@ -71,6 +71,12 @@
       { "action": "wider", "is": "press", "says": "Zoom out", "keyboard": ["-"], "gamepad": ["Gamepad_DPad_Down"] }
     ]
   },
+  "levels": {
+    "controls": [
+      { "action": "upper", "is": "press", "says": "Level", "keyboard": [], "gamepad": ["Gamepad_DPad_Up"], "alone": true },
+      { "action": "lower", "is": "press", "says": "Level", "keyboard": [], "gamepad": ["Gamepad_DPad_Down"], "alone": true }
+    ]
+  },
   "find": {
     "only": ["search", "close"],
     "controls": [
@@ -96,7 +102,7 @@
   "tell": {
     "only": [],
     "controls": [
-      { "action": "drop", "is": "press", "says": "Delete", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] },
+      { "action": "drop", "is": "press", "says": "Clear", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "lefthand", "is": "stick", "says": "Left half", "keyboard": [], "gamepad": ["Gamepad_Left2D"] },
       { "action": "righthand", "is": "stick", "says": "Right half", "keyboard": [], "gamepad": ["Gamepad_Right2D"] },
       { "action": "lefttype", "is": "press", "says": "Type on the left", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
