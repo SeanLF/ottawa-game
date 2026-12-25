@@ -3,6 +3,7 @@ import { post } from "../chrome/toasts.ts";
 import { me } from "../core";
 import { type Event, onHappen } from "../happens.ts";
 import type { Feet, Ride, Wheels } from "../player/move.ts";
+import { left } from "../saves/left.ts";
 import { restoredAs } from "../state";
 import { type Gain, given, grown, learned, level, most, type Points, skillOf, table, type Worn } from "./rules.ts";
 
@@ -10,7 +11,7 @@ const KEY = "skills", shape = z.object({ points: z.record(z.string(), z.number()
 const saved = (): Points => { try { return restoredAs(shape, JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {}).points; } catch { return {}; } };
 let points: Points = saved(), worn: Worn = new Map(), turned = 0;
 const ears = new Set<() => void>(), rows = new Map<string, { turned: number; from: object; row: object }>();
-const keep = (): void => { localStorage.setItem(KEY, JSON.stringify({ points: most(points, saved()) })); };
+const keep = (): void => { if (!left.now) localStorage.setItem(KEY, JSON.stringify({ points: most(points, saved()) })); };
 onHappen((e: Event) => {
   const next = learned(points, worn, e, { x: me.x, y: me.y, t: performance.now() / 1000 });
   if (next.points === points) return;
@@ -18,7 +19,7 @@ onHappen((e: Event) => {
   ears.forEach((f) => { f(); });
   if (!next.ups.length) return;
   turned += 1;
-  for (const { skill, at } of next.ups) post({ title: `${skill.says}, level ${at}`, line: [skill.lines[at], given(skill, at)].filter(Boolean).join(" "), symbol: skill.symbol, least: LEAST, rings: at in skill.lines && at > 1 });
+  for (const { skill, at } of next.ups) post({ title: `${skill.says}, level ${at}`, line: [skill.lines[at], given(skill, at)].filter(Boolean).join(" "), symbol: skill.symbol, least: LEAST, rings: at in skill.lines && at > 1, to: { tab: "skills", id: skill.id } });
   keep();
 });
 addEventListener("pagehide", keep);

@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { type Link, TABS } from "./tabs.ts";
 
 const MOST = 40, KEY = "said";
-const word = z.strictObject({ title: z.string(), line: z.string(), at: z.number() });
+const word = z.strictObject({ title: z.string(), line: z.string(), at: z.number(), /** Where it leads in the menu. */ to: z.strictObject({ tab: z.enum(TABS), id: z.string().optional() }).optional() });
 export type Word = z.infer<typeof word>;
 /** Long enough to look up from the street, find the words and read them. */
 export const reads = (text: string, least = 3500): number => Math.max(least, 2200 + text.length * 70);
@@ -17,5 +18,5 @@ let all: readonly Word[] = kept();
 export const said = {
   get: (): readonly Word[] => all,
   on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },
-  add: (title: string, line = "", at = Date.now()): void => { all = added(all, { title, line, at }); shelf?.setItem(KEY, JSON.stringify(all)); ears.forEach((f) => { f(); }); },
+  add: (title: string, line = "", to?: Link): void => { all = added(all, { title, line, at: Date.now(), ...(to && { to }) }); shelf?.setItem(KEY, JSON.stringify(all)); ears.forEach((f) => { f(); }); },
 };

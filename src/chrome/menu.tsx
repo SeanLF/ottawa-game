@@ -13,6 +13,7 @@ import { pages, type Slot } from "../wheel/slots.ts";
 import { world } from "../world";
 import { factsOf } from "./facts.ts";
 import { Sf } from "./glyphs";
+import { Game } from "./game";
 import { Honours } from "./honours";
 import type { Deeds } from "./overlay";
 import { type Inside, Page, Panel } from "./page";
@@ -32,11 +33,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { show, type Tab, TABS, useView } from "./view";
 
 const NAMES: Record<Tab, { says: string; symbol: string }> = {
-  things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" },
+  game: { says: "Game", symbol: "play.fill" }, things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" },
   city: { says: "World", symbol: "sun.max.fill" }, ease: { says: "Comfort", symbol: "textformat.size" }, help: { says: "Controls", symbol: "gamecontroller.fill" },
 };
 /** These two choose by rows and change a value to the side, so they steer themselves. */
-const STEERED: readonly Tab[] = ["city", "ease"], TILES: readonly Tab[] = ["things", "feats"];
+const STEERED: readonly Tab[] = ["city", "ease"], TILES: readonly Tab[] = ["game", "things", "words", "feats"], tiled = (tab: Tab, page: string): boolean => TILES.includes(tab) && page !== "credits";
 const isAway = (s: Slot) => lit(s) && Boolean((s.hand && s.hand !== "empty") || (s.set?.ride && s.set.ride !== "walk"));
 const verb = (s: Slot): string => isAway(s) ? (s.hand ? "Put away" : "Get off") : lit(s) ? "In use" : s.hand ? (s.hand === "empty" ? "Put everything away" : "Take out") : s.set?.ride ? (s.set.ride === "walk" ? "Walk" : "Ride") : s.set?.fly ? "Fly" : s.set?.game ? (s.set.game === "none" ? "Stop the game" : "Play") : "Open";
 const Tile = ({ s, number, at, look, take }: { s: Slot; number: number; at: boolean; look: (s: Slot) => void; take: (s: Slot) => void }) => {
@@ -92,16 +93,21 @@ const AboutRow = () => {
   const { says, line, last } = aboutRow(useView("row")), scene = sceneOf(last);
   return says ? <Panel title={says} line={line} art={scene ? <img src={scene} alt="" draggable={false} className="aspect-4/3 w-full rounded-xl object-cover" /> : <Sf name={SIGNS[last] ?? "gamecontroller.fill"} className="my-3 size-16" />} /> : null;
 };
-const Words = () => {
+const Words = ({ open }: { open: Deeds["open"] }) => {
   const words = useSyncExternalStore(said.on, said.get), now = Date.now();
   if (!words.length) return <div className="grid min-h-[55dvh] place-content-center justify-items-center gap-1 text-center"><Sf name="bubble.left.fill" className="mb-4 size-14 opacity-35" /><p className="text-lg font-semibold">No messages yet</p><p className="text-[.9375rem] text-muted-foreground">What the city tells you is kept here.</p></div>;
-  return <>{words.map((w) => <div key={`${w.title}${w.line}`} className="flex items-baseline gap-4 border-b border-border py-3 last:border-0"><p className="min-w-0 flex-1 text-[.9375rem] leading-5.5 text-pretty">{w.line ? <><b className="block font-semibold">{w.title}</b><span className="text-sm leading-4.5">{w.line}</span></> : w.title}</p><time className="shrink-0 text-xs text-muted-foreground tabular-nums">{since(w.at, now)}</time></div>)}</>;
+  return <>{words.map((w) => {
+    const { to } = w, all = <><p className="min-w-0 flex-1 text-[.9375rem] leading-5.5 text-pretty">{w.line ? <><b className="block font-semibold">{w.title}</b><span className="text-sm leading-4.5">{w.line}</span></> : w.title}</p><time className="shrink-0 text-xs text-muted-foreground tabular-nums">{since(w.at, now)}</time><Sf name="chevron.right" className={cn("size-3.5 opacity-50", !to && "invisible")} /></>, row = "-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-4 rounded-xl px-3 py-3 text-left";
+    return <div key={`${w.title}${w.line}`} className="border-b border-border last:border-0">{to ? <button type="button" onClick={() => open(to)} className={cn(row, "outline-none hover:bg-pressed in-data-[by=keys]:focus:bg-pressed in-data-[by=keys]:focus:ringing")}>{all}</button> : <div className={row}>{all}</div>}</div>;
+  })}</>;
 };
 const Skills = () => {
+  const about = useView("about"), here = useRef<HTMLLIElement>(null);
   useSyncExternalStore(skills.on, skills.get);
+  useEffect(() => { const frame = requestAnimationFrame(() => here.current?.scrollIntoView({ block: "center" })); return () => cancelAnimationFrame(frame); }, [about]);
   return (
     <ul className="grid gap-2.5 md:grid-cols-2">{skills.all.map((s) => { const { at, share } = skills.level(s.id); return (
-      <li key={s.id} className="flex gap-3 rounded-xl bg-muted p-3.5">
+      <li key={s.id} ref={s.id === about ? here : null} className={cn("flex gap-3 rounded-xl p-3.5", s.id === about ? "bg-pressed" : "bg-muted")}>
         <span className={cn("grid size-9 shrink-0 place-items-center rounded-lg", at ? "bg-primary text-primary-foreground" : "bg-foreground/8 text-muted-foreground")}><Sf name={s.symbol} className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="flex items-baseline justify-between gap-3 text-[.9375rem] leading-5 font-semibold">{s.says}<span className="text-sm font-normal text-muted-foreground tabular-nums">{at === skills.most ? "Mastered" : at ? `Level ${at}` : "Not yet"}</span></p>
@@ -114,12 +120,7 @@ const Skills = () => {
 };
 const Helps = () => {
   const device = useView("device"), family = useView("family"), touchpad = useView("touchpad"), spec = useMemo(() => makeSpec(device === "touch", family, touchpad)("sheet"), [device, family, touchpad]);
-  return (
-    <>
-      <Renderer spec={spec} registry={registry} />
-      <p className="mt-5 text-xs leading-4 text-balance text-muted-foreground">Heights: NRCan. Air photo and street trees: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA. Planes: adsb.lol, ODbL. <a href="/credits.txt" target="_blank" rel="noreferrer" className="underline underline-offset-2">All credits and licences</a></p>
-    </>
-  );
+  return <Renderer spec={spec} registry={registry} />;
 };
 /** Each push in the menu may belong to the code. */
 const coded = (way: readonly [number, number]): void => { if (cheat.push(way)) post(cheat.on ? { title: "Everything, everywhere", line: "Every weapon and ride in every city. The same code takes it back.", symbol: "lock.open.fill" } : { title: "Back in its own time", line: "Each city shows only what it has.", symbol: "lock.fill" }); };
@@ -131,7 +132,7 @@ const Foot = ({ tab, deeds }: { tab: Tab; deeds: Deeds }) => {
       <div className="-ml-3 flex">{own("guide", "Show me around", "figure.walk", deeds.lesson.start)}{own("tell", "Ask for a change", "square.and.pencil", deeds.tell)}{own("link", "Copy a link", "location.fill", deeds.link)}</div>
       <ul className="flex gap-5 text-sm text-muted-foreground touch:hidden max-lg:hidden">
         {STEERED.includes(tab) ? <>{tip("Choose", ["ArrowUp", "ArrowDown"], ["Gamepad_DPad_Up", "Gamepad_DPad_Down"])}{tip("Change", ["ArrowLeft", "ArrowRight"], ["Gamepad_DPad_Left", "Gamepad_DPad_Right"])}{tip("On or off", ["Enter"], ["Gamepad_FaceButton_Bottom"])}</>
-          : TILES.includes(tab) ? tip("Choose", ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"], ["Gamepad_Left2D"]) : tip("Scroll", ["ArrowUp", "ArrowDown"], ["Gamepad_Right2D"])}
+          : tiled(tab, useView("page")) ? tip("Choose", ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"], ["Gamepad_Left2D"]) : tip("Scroll", ["ArrowUp", "ArrowDown"], ["Gamepad_Right2D"])}
         {tip("Close", ["Escape"], ["Gamepad_FaceButton_Right"])}
       </ul>
     </footer>
@@ -139,7 +140,8 @@ const Foot = ({ tab, deeds }: { tab: Tab; deeds: Deeds }) => {
 };
 const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }) => {
   const go = useCallback((by: number) => deeds.sheet(TABS[(TABS.indexOf(tab) + by + TABS.length) % TABS.length]), [tab, deeds]);
-  useThumbs({ page: tab, inside, leads: TILES.includes(tab) ? "tiles" : STEERED.includes(tab) ? "rows" : "scroll", turn: go, felt: coded });
+  const page = useView("page");
+  useThumbs({ page: `${tab} ${page}`, inside, leads: tiled(tab, page) ? "tiles" : STEERED.includes(tab) ? "rows" : "scroll", turn: go, felt: coded });
   const take = (s: Slot): void => { if (barred(s)) return; deeds.sheet("none"); wheel.choose(s); };
   return (
     <Tabs value={tab} onValueChange={(v) => deeds.sheet(v as Tab)} className="mx-auto h-full w-full max-w-[84rem] gap-0 px-9 max-sm:px-4">
@@ -156,9 +158,10 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
         <Button variant="ghost" aria-label="Close" onClick={() => deeds.sheet("none")} className="size-10 rounded-full bg-muted"><Sf name="xmark" className="size-5" /></Button>
       </header>
       <TabsContent value={tab} className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {tab === "game" && <Page inside={inside}><Game go={() => deeds.sheet("none")} /></Page>}
         {tab === "things" && <Things inside={inside} take={take} />}
         {tab === "skills" && <Page inside={inside}><Skills /></Page>}
-        {tab === "words" && <Page inside={inside}><div className="mx-auto max-w-176"><Words /></div></Page>}
+        {tab === "words" && <Page inside={inside}><div className="mx-auto max-w-176"><Words open={deeds.open} /></div></Page>}
         {tab === "feats" && <Honours inside={inside} />}
         {tab === "city" && <Page inside={inside} aside={<AboutRow />}><WorldRows wide /></Page>}
         {tab === "ease" && <Page inside={inside} aside={<AboutRow />}><EaseRows /></Page>}
@@ -170,20 +173,20 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
 };
 /** The one menu: what he has, what he was told, and everything that can be set. */
 export const Menu = ({ deeds }: { deeds: Deeds }) => {
-  const sheet = useView("sheet"), popup = useRef<HTMLDivElement>(null), inside = useRef<HTMLDivElement>(null), tab = TABS.find((one) => one === sheet) ?? null, last = useRef<Tab>("things");
+  const sheet = useView("sheet"), popup = useRef<HTMLDivElement>(null), inside = useRef<HTMLDivElement>(null), tab = TABS.find((one) => one === sheet) ?? null, last = useRef<Tab>("game"), page = useView("page");
   useEffect(() => { if (tab) last.current = tab; }, [tab]);
   /** Rows and scrolling answer for themselves; this leads the arrows in from anywhere else, and between the tiles. */
   const keys = (e: KeyboardEvent): void => {
     const way = wayOf(e.nativeEvent), all = inside.current, from = e.target as HTMLElement;
     if (way && !e.repeat) coded(way);
     if (!way || !tab || !all || e.defaultPrevented || !e.currentTarget.contains(from) || (from.closest("[role=tablist]") && way[0])) return;
-    if (TILES.includes(tab)) { e.preventDefault(); rove(all, way); return; }
+    if (tiled(tab, page)) { e.preventDefault(); rove(all, way); return; }
     if (all.contains(from)) return;
     e.preventDefault();
     (all.querySelector<HTMLElement>("[data-here] :is(button, input, [role=switch])") ?? all).focus({ preventScroll: true });
   };
   return (
-    <Dialog open={tab !== null} onOpenChange={(open) => { if (!open) deeds.sheet("none"); }} onOpenChangeComplete={(open) => { if (!open) show("row", ""); }}>
+    <Dialog open={tab !== null} onOpenChange={(open) => { if (open) return; if (page) show("page", ""); else deeds.sheet("none"); }} onOpenChangeComplete={(open) => { if (!open) show("row", ""); }}>
       <DialogContent ref={popup} showCloseButton={false} onKeyDown={keys} initialFocus={() => popup.current?.contains(document.activeElement) ? false : popup.current} className="menu inset-0 top-0! left-0! block h-dvh max-w-none! translate-0! rounded-none bg-(--well) p-0 shadow-none backdrop-blur-2xl backdrop-saturate-150 data-ending-style:scale-100 data-starting-style:scale-102">
         <Inside tab={tab ?? last.current} inside={inside} deeds={deeds} />
       </DialogContent>

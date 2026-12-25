@@ -1,3 +1,10 @@
+The city
+Map: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright, with OpenMapTiles, https://openmaptiles.org, OpenFreeMap, https://openfreemap.org, and Overture Maps, https://docs.overturemaps.org/attribution
+Heights: High Resolution Digital Elevation Model, Natural Resources Canada (Open Government Licence, Canada)
+Air photo and street trees: City of Ottawa open data
+Street photos: Mapillary contributors (CC BY-SA 4.0), https://www.mapillary.com
+Planes: adsb.lol (ODbL), https://adsb.lol
+
 Trees
 Shapes: made with ez-tree by Daniel Greenheck (MIT), https://github.com/dgreenheck/ez-tree
 Oak, ash and pine leaves: from the ez-tree package (MIT)

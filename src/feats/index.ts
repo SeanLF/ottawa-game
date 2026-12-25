@@ -30,7 +30,7 @@ const heard = (e: Event): void => {
     return;
   }
   rang = now.t;
-  for (const f of next.won) post({ title: f.title, line: `${f.line} Your reward? ${f.reward}`, symbol: "trophy.fill", least: Math.max(HONOUR, (lasts(f.id) + 1) * 1000), rings: true });
+  for (const f of next.won) post({ title: f.title, line: `${f.line} Your reward? ${f.reward}`, symbol: "trophy.fill", least: Math.max(HONOUR, (lasts(f.id) + 1) * 1000), rings: true, to: { tab: "feats", id: f.id } });
   keep();
   told();
 };

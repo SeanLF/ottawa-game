@@ -7,7 +7,7 @@ import { chillOf } from "./people/clothes";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gather } from "./batch";
 import { chrome } from "./chrome";
-import { show } from "./chrome/view";
+import { see, show } from "./chrome/view";
 import { type Block, raise, raze, SHARED, tend } from "./city/block";
 import { emptied } from "./city/emptied";
 import { rests } from "./city/arrival";
@@ -67,7 +67,10 @@ import { murals } from "./drawn/murals";
 import { drives, walks } from "./roads";
 import { report } from "./report";
 import { honours } from "./feats";
-import "./purse";
+import { purse } from "./purse";
+import { money } from "./purse/rules.ts";
+import { saves } from "./saves";
+import { left } from "./saves/left.ts";
 import { happen, onHappen } from "./happens.ts";
 import { resting } from "./seats";
 import { shopping } from "./shops";
@@ -316,11 +319,11 @@ if (!still) {
   listen();
   setInterval(check, 5000);
   for (const back of ["focus", "pageshow", "visibilitychange"]) addEventListener(back, check);
-  addEventListener("pagehide", () => sessionStorage.setItem("me", JSON.stringify(me)));
+  addEventListener("pagehide", () => { if (!left.now) sessionStorage.setItem("me", JSON.stringify(me)); });
 }
 addEventListener("pagehide", () => {
   beat.stop();
-  if (!still && curtain.phase === "open") { paint(performance.now()); cover.keep(shot()); }
+  if (!still && !left.now && curtain.phase === "open") { paint(performance.now()); cover.keep(shot()); }
   empty([blocks, [...scene.children]], (o) => ("isMaterial" in o ? renderer.properties.get(o) : null));
   scene.clear();
   renderer.dispose();
@@ -343,6 +346,7 @@ const shot = (): HTMLCanvasElement => {
   pen?.drawImage(beat.surface, 0, 0, small.width, small.height);
   return small;
 };
+saves.sees({ picture: () => { paint(performance.now()); return shot(); }, me, place: () => see("place") || "Ottawa", money: () => money(purse.get().money, past()) });
 const calmly = rests();
 let rest = true, street = "", ahead = 0, lifted = Infinity, nearby = 0, placed = false, awake = 0, told = 0, before = 0, clock = 0, count = 0, slow = 0;
 const townAt = (x: number, y: number) => cellsWithin(x, y, NEAR, CELL).every(([i, j]) => !sourced(i, j) || city.failed(i, j) || doors.ready(i, j) > 0);

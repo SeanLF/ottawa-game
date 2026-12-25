@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { feats, honours } from "../feats";
 import type { Feat } from "../feats/rules.ts";
 import { again, recorded } from "../sound/told.ts";
@@ -7,6 +7,7 @@ import { Sf } from "./glyphs";
 import { type Inside, Page, Panel } from "./page";
 import { since } from "./said.ts";
 import { Progress } from "./ui/progress";
+import { useView } from "./view";
 
 const HUE: Record<Feat["rare"], string> = { common: "bg-[#8e8e93]", rare: "bg-[#0a84ff]", "very rare": "bg-[#ff9f0a]" };
 const groups = [...Map.groupBy(feats, (f) => f.group)], cap = (s: string) => s[0].toUpperCase() + s.slice(1), much = (n: number) => n.toLocaleString("en-CA");
@@ -29,7 +30,8 @@ const About = ({ f, at }: { f: Feat; at?: number }) => {
 };
 /** Everything there is to earn, by what it is about. What he has is in colour. */
 export const Honours = ({ inside }: { inside: Inside }) => {
-  const won = useWon(), [at, look] = useState<Feat>(() => feats.filter((f) => f.id in won).sort((a, b) => won[b.id] - won[a.id])[0] ?? feats[0]);
+  const won = useWon(), about = useView("about"), [at, look] = useState<Feat>(() => feats.find((f) => f.id === about) ?? feats.filter((f) => f.id in won).sort((a, b) => won[b.id] - won[a.id])[0] ?? feats[0]);
+  useEffect(() => { const one = about && feats.find((f) => f.id === about), frame = one ? requestAnimationFrame(() => { look(one); inside.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "center" }); }) : 0; return () => cancelAnimationFrame(frame); }, [about, inside]);
   return (
     <Page inside={inside} aside={<About f={at} at={won[at.id]} />}>
       {groups.map(([says, all]) => (

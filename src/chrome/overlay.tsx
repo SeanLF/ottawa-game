@@ -16,16 +16,17 @@ import { makeSpec } from "./spec";
 import { Button } from "./ui/button";
 import { Menu } from "./menu";
 import { Toaster } from "./toaster";
+import { leads } from "./toasts.ts";
 import { Card } from "./ui/card";
 import { Popover, PopoverContent } from "./ui/popover";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import { Till } from "../shops/till";
 import { Wheel } from "../wheel/wheel";
-import { bind, see, type SheetName, store, TABS, useView } from "./view";
+import { bind, type Link, see, type SheetName, store, TABS, useView } from "./view";
 
 const first = makeSpec(false, "playstation", false), statsSpec = first("stats"), gameSpec = first("game");
-export interface Deeds { sheet: (name: SheetName) => void; tell: () => void; link: () => void; north: () => void; lesson: Lesson }
+export interface Deeds { /** A place in the menu. */ open: (to: Link) => void; sheet: (name: SheetName) => void; tell: () => void; link: () => void; north: () => void; lesson: Lesson }
 const Tip = ({ says, action = "", side, children }: { says: string; action?: string; side?: "top" | "bottom" | "left"; children: ReactElement }) => (
   <Tooltip><TooltipTrigger render={children} /><TooltipContent side={side}>{says}<Keys action={action} /></TooltipContent></Tooltip>
 );
@@ -100,12 +101,12 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
             <div className={cn("relative", pad && !finds && "pointer-events-none! absolute top-0 right-0 opacity-0")}><Search world={world} visit={chart.visit} clear={() => deeds.sheet("none")} /><Sign action="search" off={off} className="info left-4.5 *:size-6" /></div>
             <div className={cn("relative flex", pad && "hidden")}><Tell /></div>
             <div className={cn("relative flex", pad && sheet !== "world" && "hidden")}><Tip says="World" action="world" side="bottom"><Button ref={sun} variant="pill" size="round" aria-label="World" aria-expanded={useView("sheet") === "world"} onClick={() => deeds.sheet(see("sheet") === "world" ? "none" : "world")}><Sf name="sun.max" /></Button></Tip></div>
-            <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.sheet("things")}><Sf name="line.3.horizontal" /></Button></Tip><Sign action="menu" off={off} className="info *:size-6" /></div>
+            <div className="relative flex"><Tip says="Menu" action="menu" side="bottom"><Button variant="pill" size="round" aria-label="Menu" onClick={() => deeds.open(leads() ?? { tab: "game" })}><Sf name="line.3.horizontal" /></Button></Tip><Sign action="menu" off={off} className="info *:size-6" /></div>
           </div>
           <Settings button={sun} close={() => deeds.sheet("none")} />
           </div>
           <Wheel />
-          <Toaster />
+          <Toaster open={deeds.open} />
           <Menu deeds={deeds} />
           <Till />
         </div>
