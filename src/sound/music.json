@@ -1,0 +1,37 @@
+{
+  "old": [
+    {"id": "maple-leaf-rag", "title": "Maple Leaf Rag", "author": "Kevin MacLeod"},
+    {"id": "frogs-legs-rag", "title": "Frogs Legs Rag", "author": "Kevin MacLeod"},
+    {"id": "the-celebrated-minuet-for-piano", "title": "The Celebrated Minuet for Piano", "author": "Rafael Krux"},
+    {"id": "folk-song", "title": "Folk Song", "author": "Brian Boyko"},
+    {"id": "isolation-waltz", "title": "Isolation Waltz", "author": "Bryan Teoh"}
+  ],
+  "today": [
+    {"id": "city-sunshine", "title": "City Sunshine", "author": "Kevin MacLeod"},
+    {"id": "be-chillin", "title": "Be Chillin", "author": "Alexander Nakarada"},
+    {"id": "study-and-relax", "title": "Study and Relax", "author": "Kevin MacLeod"},
+    {"id": "chill-urban", "title": "Chill Urban", "author": "Frank Nora"},
+    {"id": "goldcrest", "title": "Goldcrest", "author": "James Anderson"}
+  ],
+  "solarpunk": [
+    {"id": "river-meditation", "title": "River Meditation", "author": "Jason Shaw"},
+    {"id": "magic-in-the-garden", "title": "Magic in the Garden", "author": "Rafael Krux"},
+    {"id": "connecting-rainbows", "title": "Connecting Rainbows", "author": "Kevin MacLeod"},
+    {"id": "midnight-in-the-green-house", "title": "Midnight in the Green House", "author": "Kevin MacLeod"},
+    {"id": "parhelion", "title": "Parhelion", "author": "Alexander Nakarada"}
+  ],
+  "cyberpunk": [
+    {"id": "electronic-q-80s-incarnate", "title": "Electronic Q 80s Incarnate", "author": "Frank Nora"},
+    {"id": "electrofreak", "title": "ElectroFreak", "author": "Frank Nora"},
+    {"id": "future-setting-a", "title": "Future Setting A", "author": "Kevin MacLeod"},
+    {"id": "neptunian-princess", "title": "Neptunian Princess", "author": "Bryan Teoh"},
+    {"id": "drum-n-bass-b-drive", "title": "Drum n Bass B Drive", "author": "Frank Nora"}
+  ],
+  "chase": [
+    {"id": "patron-saint-of-heists", "title": "Patron Saint of Heists", "author": "Bryan Teoh"},
+    {"id": "drop-point", "title": "Drop Point", "author": "Bryan Teoh"}
+  ],
+  "oldchase": [
+    {"id": "old-time-piano-slow-car-chase", "title": "Old Time Piano Slow Car Chase", "author": "Kevin MacLeod"}
+  ]
+}

@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import lists from "./music.json" with { type: "json" };
+import { next, wanted } from "./songs.ts";
+
+test("no song comes twice in a row where there is another one, and a list of one repeats", () => {
+  for (const all of Object.values(lists)) for (const last of all) for (const roll of [0, 0.4, 0.999, 1]) assert.equal(next(all, last.id, roll).id === last.id, all.length === 1);
+});
+test("a chase has its own music, and the one of the 1890s is a piano", () => {
+  assert.deepEqual([wanted("today", false), wanted("today", true), wanted("old", true), wanted("cyberpunk", false)], ["today", "chase", "oldchase", "cyberpunk"]);
+});
