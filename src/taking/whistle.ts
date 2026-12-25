@@ -2,7 +2,7 @@ import { sounds, type Way } from "../games/sounds.ts";
 
 /** What is heard in a chase: the whistle with a pea in it, hooves on stone, and the shout of whoever lost his ride. */
 export const whistle = () => {
-  const { play, out, tone, voice, stop } = sounds();
+  const { play, out, rush, tone, voice, stop } = sounds();
   const blow = (way: Way, lasts: number, after = 0): void => play((c) => {
     const t = c.currentTime + after, g = out(c, 0.22, lasts, { ...way, reach: 30 }, after), pea = c.createOscillator();
     g.gain.cancelScheduledValues(t);
@@ -18,6 +18,10 @@ export const whistle = () => {
   });
   return {
     call: (way: Way): void => { blow(way, 0.22); blow(way, 0.6, 0.3); },
+    /** Somebody else's pistol: a crack, a low push, and the street that answers. */
+    shot: (way: Way): void => play((c) => { const near = { ...way, reach: 38 }; rush(c, 1, 0.07, 7600, 1500, near); tone(c, 0.8, 0.16, 170, 48, "sine", near); rush(c, 0.4, 0.5, 1700, 240, near, 0.05); }),
+    /** It hits him. */
+    hurt: (): void => play((c) => { tone(c, 0.9, 0.2, 120, 40, "sine"); rush(c, 0.6, 0.12, 900, 180); }),
     hooves: (way: Way, step: number): void => play((c) => { for (const [k, hz] of [[0, 620], [0.5, 540]]) { const from = hz * (0.94 + Math.random() * 0.12); tone(c, 0.64, 0.075, from, from * 0.35, "triangle", { ...way, reach: 14 }, k * step); } }),
     /** "Hey!", and once more, longer. */
     shout: (way: Way, high: boolean): void => play((c) => { const base = high ? 250 : 145; voice(c, 0.9, 0.3, way, base, base * 1.6, base * 1.25); voice(c, 0.9, 0.55, way, base * 1.05, base * 1.75, base * 0.95, 0.5); }),

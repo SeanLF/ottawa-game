@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import motions from "../player/rides.json" with { type: "json" };
 import { comes, rules } from "./law.ts";
-import { apart, aside, departs, duty, gait, gripped, missing, patience, post, sees, waitsRound } from "./chase.ts";
+import { apart, aside, departs, duty, gait, gripped, missing, patience, post, RING, ROOMY, sees, waitsRound } from "./chase.ts";
 
 const me = { x: 0, y: 0 }, open = () => false;
 test("an officer sees him down the street, but not through a house nor from too far off", () => {
@@ -41,8 +41,8 @@ test("six horses that ride at him from one side do not end up inside one another
   const herd = Array.from({ length: 6 }, (_, k) => ({ x: -30 - k * 0.4, y: k * 0.3 })), him = { x: 0, y: 0 }, off = (p: { x: number; y: number }) => Math.hypot(p.x, p.y);
   for (let t = 0; t < 20; t += 0.05) for (const p of herd) {
     const others = herd.filter((o) => o !== p);
-    if (off(p) < rules.leans || waitsRound(off(p), others.map(off), 4)) continue;
-    const way = apart(p, him, others, 3); p.x += Math.cos(way) * 5.8 * 0.05; p.y += Math.sin(way) * 5.8 * 0.05;
+    if (off(p) < rules.leans || waitsRound(off(p), others.map(off), RING.horse)) continue;
+    const way = apart(p, him, others, ROOMY.horse); p.x += Math.cos(way) * 5.8 * 0.05; p.y += Math.sin(way) * 5.8 * 0.05;
   }
   const gaps = herd.flatMap((p, k) => herd.slice(k + 1).map((o) => Math.hypot(p.x - o.x, p.y - o.y)));
   assert.ok(Math.min(...gaps) > 1.3, String(Math.min(...gaps)));
@@ -62,4 +62,8 @@ test("an arrow shows the side of an officer who is out of the picture", () => {
   assert.equal(aside(me, 0, { x: 20, y: 1 }, 0.7), null);
   assert.ok((aside(me, 0, { x: 0, y: 20 }, 0.7) ?? 0) < -1.5);
   assert.ok((aside(me, 0, { x: -5, y: -20 }, 0.7) ?? 0) > 1.5);
+});
+test("from three leaves on a Mountie on foot stops and aims, a rider rides on, and beside him it is still a hand on the shoulder", () => {
+  const aim = { leaves: 3, range: 26 }, does = (leaves: number, far: number, rides = false, seen = true) => duty({ leaves, far, since: 0, t: 0, sees: seen, rides }, rules, aim).does;
+  assert.deepEqual([does(2, 15), does(3, 15), does(3, 40), does(3, 15, true), does(3, 15, false, false), does(5, 1)], ["runs", "aims", "runs", "runs", "runs", "catches"]);
 });

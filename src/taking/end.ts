@@ -1,8 +1,8 @@
-export type End = { kind: "caught"; since: number; ride: string } | { kind: "free"; since: number } | { kind: "lost"; since: number } | null;
+export type End = { kind: "caught"; since: number; ride: string; /** Not by a hand but by a shot. */ hurt?: boolean } | { kind: "free"; since: number; hurt?: boolean } | { kind: "lost"; since: number } | null;
 const HOLDS = 2.4, TELLS = 3.5, BLINK = 0.35;
 /** How a chase ends. Caught: a hand on the shoulder, the ride goes back, and then he stands free some streets further. Lost: the last leaf fell. */
 export const ended = (was: End, { t, held, grips, fell }: { t: number; held: number | null; grips: number; fell: boolean }): End => {
-  if (was?.kind === "caught") return t - was.since > HOLDS ? { kind: "free", since: t } : was;
+  if (was?.kind === "caught") return t - was.since > HOLDS ? { kind: "free", since: t, ...(was.hurt && { hurt: true }) } : was;
   if (held !== null && t - held >= grips) return { kind: "caught", since: t, ride: "" };
   if (fell) return { kind: "lost", since: t };
   return was && t - was.since > TELLS ? null : was;
@@ -10,8 +10,9 @@ export const ended = (was: End, { t, held, grips, fell }: { t: number; held: num
 /** The eyes close for a moment while he is brought to the other street. */
 export const dims = (end: End, t: number): boolean => (end?.kind === "caught" && t - end.since > HOLDS - BLINK) || (end?.kind === "free" && t - end.since < BLINK);
 export const says = (end: End): string => {
+  if (end?.kind === "caught" && end.hurt) return "That was one too many.";
   if (end?.kind === "caught") return end.ride ? `Sorry about this. The ${end.ride} goes back.` : "Sorry about this. That is enough for today.";
-  return end?.kind === "free" ? "Mind how you go." : end?.kind === "lost" ? "Lost them." : "";
+  return end?.kind === "free" ? (end.hurt ? "The doctor says you will be fine." : "Mind how you go.") : end?.kind === "lost" ? "Lost them." : "";
 };
 /** The word beside the leaves: how to get away, and that it works. */
 export const hint = ({ leaves, hidden, fresh }: { leaves: number; hidden: boolean; fresh: boolean }): string => (!leaves ? "" : hidden ? "Stay hidden" : fresh ? "Get out of their sight" : "");

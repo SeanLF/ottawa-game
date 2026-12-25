@@ -127,11 +127,11 @@ export const taking = (site: Site) => {
     law,
     step: (dt: number, out: boolean): void => {
       const crowd = site.crowd(), pose = site.pose(), own = taken.now, here = site.player();
-      if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of }); gun = armed(crowd, site.view, law, (what) => { if (what !== "bang" || !law.leaves()) did(what, true); }); }
+      if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of, placed: () => law.placed() }); gun = armed(crowd, site.view, law, (what) => { if (what !== "bang" || !law.leaves()) did(what, true); }); }
       if (own && world.get().ride !== own.ride) leave();
       last = pose;
       if (out) stock();
-      if (minded()) law.step(dt, { here: here !== null, speed: pose.speed, riding: pose.ride !== null, robbed: [...robbed.keys()] }); else law.drop(dt);
+      if (minded()) law.step(dt, { here: here !== null, speed: pose.speed, riding: pose.ride !== null, inside: own !== null && rows[own.ride].found === true, robbed: [...robbed.keys()] }); else law.drop(dt);
       const { game } = world.get(), ready = out && input.layers.every((l) => ROOMS.has(l));
       gun?.rest(game !== "none");
       if (game === "none") { gun?.step(dt, ready && here !== null && pose.ride === null && !law.held()); shows(); } else told = "";

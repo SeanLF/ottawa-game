@@ -1,8 +1,10 @@
 export interface Spot { x: number; y: number }
 export interface Chase { eyes: number; walks: number; /** At one leaf, until he is this near: */ jogs: number; strolls: number; runs: number; holds: number; grips: number; escapes: number; arrives: number; trots: number; gallops: number; leans: number }
 export interface Force { foot: number; horse: number }
-export type Duty = "walks" | "hails" | "runs" | "catches";
+export type Duty = "walks" | "hails" | "runs" | "catches" | "aims";
 
+/** How near those who wait their turn come, and how far they keep from one another. */
+export const RING = { foot: 2.6, horse: 6 }, ROOMY = { foot: 1.9, horse: 3 };
 const WALKS = 6, HAILS = 1.3, PACE = 1.2, ARROWS = 3, BY_HIM = 7;
 /** Whether an officer sees him: near enough, and no wall between them. */
 export const sees = (from: Spot, to: Spot, eyes: number, wall: (x: number, y: number) => boolean): boolean => {
@@ -14,8 +16,9 @@ export const sees = (from: Spot, to: Spot, eyes: number, wall: (x: number, y: nu
 /** Whether a rider who has turned back may be taken off the street: nobody here sees him any more. */
 export const departs = (me: Spot, p: Spot, wall: (x: number, y: number) => boolean): boolean => Math.hypot(p.x - me.x, p.y - me.y) > 10 && !sees(me, p, 60, wall);
 /** At one leaf an officer walks towards him and calls now and then; from two on they run. Within reach it is a hand on the shoulder. */
-export const duty = ({ leaves, far, since, t, sees: seen, rides = false }: { leaves: number; far: number; since: number; t: number; sees: boolean; rides?: boolean }, { holds, leans }: Chase): { does: Duty; since: number } => {
+export const duty = ({ leaves, far, since, t, sees: seen, rides = false }: { leaves: number; far: number; since: number; t: number; sees: boolean; rides?: boolean }, { holds, leans }: Chase, aim: { leaves: number; range: number } | null = null): { does: Duty; since: number } => {
   if (seen && far < (rides ? leans : holds)) return { does: "catches", since: t };
+  if (aim && !rides && seen && leaves >= aim.leaves && far < aim.range) return { does: "aims", since: t };
   if (rides || leaves > 1) return { does: "runs", since };
   const turn = (t - since) % (WALKS + HAILS);
   return seen && turn < HAILS ? { does: "hails", since: t - turn } : { does: "walks", since };

@@ -318,6 +318,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     }
     for (const d of strays) roam(d, dt);
     rule?.placed?.();
+    street?.placed?.();
   };
   /** Nobody is drawn until the next step; where they are is kept. */
   /** Animals nobody sits on: they stand where they were left. */

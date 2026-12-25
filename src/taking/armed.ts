@@ -5,7 +5,7 @@ import { me, uni } from "../core";
 import type { Folk, Order, Person } from "../folk";
 import { register } from "../games/register.ts";
 import { grazed, mayHit } from "../games/zombies/bystander.ts";
-import type { Body } from "../games/zombies/gun.ts";
+import type { Body, Part } from "../games/zombies/gun.ts";
 import { noise } from "../games/zombies/noise.ts";
 import { long } from "../games/zombies/soul.ts";
 import type { Site } from ".";
@@ -15,14 +15,15 @@ interface Target extends Body { p: Person }
 const SMALL = 0.82, SCREAMS = 3, PANICS = 45, STARTLES = 30, FLEES = 3.1, LOWERS = 1.5, LOW = 0.5, /** How much higher a rider sits than he stands. */ SADDLE = 0.95, { kinds, numbers } = register.zombies;
 const { rounds, every, reloads, holds, helps, reaches } = z.record(z.string(), z.number()).parse(numbers), MAKE = { rounds, every, reloads, holds, helps, reaches };
 /** The pistol in the city: put away at first, and nothing of it is loaded before he takes it out. `did` hears of every shot and of everybody hit. */
-export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) => boolean; riders: () => Person[]; down: (p: Person) => void }, did: (what: "bang" | "shot" | "mountie") => void) => {
+export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) => boolean; riders: () => Person[]; down: (p: Person) => void; hurt: (p: Person, part: Part) => boolean }, did: (what: "bang" | "shot" | "mountie") => void) => {
   const sounds = noise(), hit = new Map<Person, number>(), ducked = new Map<Person, number>();
   const out = (): boolean => see("hand") === "pistol", hand = (on: boolean): void => { if (on !== out()) show("hand", on ? "pistol" : "empty"); };
   let lowers = -9, asked = false, rests = false, bang: Fright["bang"] = null, gun: Awaited<ReturnType<typeof import("../games/zombies/shooter").shooter<Target>>> | null = null;
   const heard = (p: Person): { left: number; far: number } => ({ left: Math.sin(Math.atan2(p.y - me.y, p.x - me.x) - me.look), far: Math.hypot(p.x - me.x, p.y - me.y) });
   const others = (): Target[] => { const high = new Set(law.riders()); return crowd.people.filter((p) => !hit.has(p) && mayHit((crowd.child(p) ? kinds?.children : kinds?.adults) ?? { shot: "spared" }, "calm", { safe: crowd.spared(p), pram: crowd.parts.get(p)?.shown === "pram" })).map((p) => ({ x: p.x, y: p.y, z: p.z + (high.has(p) ? SADDLE : 0), face: p.face, size: p.size * (crowd.child(p) ? SMALL : 1), p })); };
-  const strike = ({ p }: Target): void => {
+  const strike = ({ p }: Target, part: Part): void => {
     const t = uni.uT.value;
+    if (law.is(p) && !law.hurt(p, part)) { sounds.cry(heard(p), crowd.nameOf(p).startsWith("Female")); did("bang"); return; }
     hit.set(p, t);
     bang = { x: me.x, y: me.y, t, far: PANICS };
     sounds.cry(heard(p), crowd.nameOf(p).startsWith("Female"));
