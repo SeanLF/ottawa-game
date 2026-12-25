@@ -1,12 +1,26 @@
 {
   "zombies": {
     "says": "Zombies",
-    "numbers": { "zombies": 5, "away": 60, "least": 60, "sight": 9, "hears": 7, "calms": 6, "freezes": 0.4, "runs": 2.6, "walks": 1.2, "sprints": 2.3, "sprinters": 0.35, "smells": 45, "reach": 1.15, "turns": 3, "longer": 2, "lies": 14, "hearts": 3, "rounds": 12, "every": 0.16, "reloads": 1.4, "holds": 2, "helps": 0.7, "reaches": 90, "loud": 30, "hides": 0.5, "shelter": 14 },
-    "grows": [[0, 5], [60, 9], [120, 19], [180, 32]],
+    "numbers": { "zombies": 8, "away": 34, "least": 60, "sight": 9, "hears": 7, "calms": 6, "freezes": 0.4, "runs": 2.6, "walks": 1.2, "smells": 60, "reach": 1.15, "turns": 3, "longer": 2, "lies": 14, "hearts": 5, "rounds": 12, "every": 0.16, "reloads": 1.1, "holds": 2, "helps": 0.7, "reaches": 90, "loud": 30, "panics": 45, "hides": 0.5, "shelter": 14 },
+    "gaits": [{ "share": 0.2, "pace": 0.75 }, { "share": 0.4, "pace": 1.5 }, { "share": 0.28, "pace": 2.7 }, { "share": 0.12, "pace": 4 }],
+    "grows": [[0, 8], [25, 18], [60, 36], [120, 70], [200, 110]],
     "kinds": {
-      "adults": { "bitten": true, "hit": "falls", "pace": 1, "reach": 1 },
-      "children": { "bitten": true, "hit": "cured", "pace": 1.35, "reach": 0.75 },
-      "dogs": { "bitten": true, "hit": "cured", "pace": 2.4, "reach": 0.9 }
+      "adults": { "bitten": true, "hit": "falls", "shot": "hurt", "pace": 1, "reach": 1 },
+      "children": { "bitten": true, "hit": "cured", "shot": "spared", "pace": 1.35, "reach": 0.75 },
+      "dogs": { "bitten": true, "hit": "cured", "shot": "spared", "pace": 2.4, "reach": 0.9 }
+    }
+  },
+  "wanted": {
+    "says": "Wanted",
+    "numbers": { "most": 5, "falls": 10, "tells": 2, "far": 22, "close": 5, "touch": 0.75, "brisk": 2.4, "bumps": 3, "within": 12, "passes": 1.7, "crowd": 5, "swift": 3.2, "eyes": 48, "walks": 1.7, "runs": 4.6, "holds": 1.2, "grips": 0.35, "escapes": 3.4, "arrives": 45, "trots": 5.8, "gallops": 10.4, "leans": 2 },
+    "comes": [{ "foot": 1, "horse": 0 }, { "foot": 1, "horse": 1 }, { "foot": 1, "horse": 2 }, { "foot": 1, "horse": 4 }, { "foot": 1, "horse": 6 }],
+    "gives": {
+      "ride": { "leaves": 1, "says": "Took a {ride}" },
+      "horse": { "leaves": 2, "says": "Took a Mountie's horse" },
+      "bump": { "leaves": 1, "says": "Bumped into people" },
+      "crowd": { "leaves": 1, "says": "Rode through a crowd" },
+      "bang": { "leaves": 1, "says": "Fired a gun" },
+      "shot": { "leaves": 2, "says": "Shot somebody" }
     }
   }
 }

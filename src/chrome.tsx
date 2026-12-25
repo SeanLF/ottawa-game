@@ -9,6 +9,7 @@ import type { Sign } from "./signs";
 import { northOffset } from "./frame";
 import { light } from "./light";
 import { skies } from "./skies";
+import { creditAt, works } from "./works";
 import { world as record } from "./world";
 import { lesson } from "./chrome/lesson";
 import { miniMap } from "./chrome/map";
@@ -44,6 +45,7 @@ const tick = () => {
   show("place", here);
   const { month, hour } = record.get();
   show("night", light(month, hour, 0).night > 0.5);
+  say("work", creditAt(works, me.x, me.y));
   say("pace", fast > 8 ? `${Math.round(fast * 3.6)} km/h` : "");
 };
 const failed = new Set<string>(), MAP = 6000;
