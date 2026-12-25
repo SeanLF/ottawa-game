@@ -8,6 +8,7 @@ import type { Sign } from "../signs";
 import type { Named } from "../streets";
 import { houseOf, on, type Plot, plotsOf, shopOf, type Stack, wallsOf } from "./stock";
 import stock from "./stock.json";
+import { smoke } from "./smoke";
 import { type Kerbs, lines } from "./street";
 
 /** `modern` says for each house of the block whether it makes room in the 1890s. */
@@ -62,8 +63,8 @@ export const aged = (block: Known, height: Height, near: Kerbs, names: readonly 
 };
 
 /** The blocks of the old city, made one a call while he is there, the nearest first. A block still shows its houses of today until its older ones are ready. */
-export const town = (blocks: ReadonlyMap<string, Known>, height: Height, near: Kerbs, names: () => readonly Named[]) => {
-  const up = new Map<string, Aged>(), of = new Map<string, Known>(), all = new Map<string, Block>();
+export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, height: Height, near: Kerbs, names: () => readonly Named[]) => {
+  const up = new Map<string, Aged>(), of = new Map<string, Known>(), all = new Map<string, Block>(), fumes = smoke(scene, up);
   let best: Known | null = null, least = Infinity;
   const drop = (key: string): void => { const had = up.get(key); if (had?.sign) { const sign: THREE.Mesh = had.sign; sign.removeFromParent(); sign.userData.done(); had.sign = null; } up.delete(key); of.delete(key); };
   const left = (b: Known, key: string): void => { if (blocks.get(key) !== b) drop(key); }, over = (_: Block, key: string): void => { if (!blocks.has(key)) all.delete(key); };
@@ -77,6 +78,7 @@ export const town = (blocks: ReadonlyMap<string, Known>, height: Height, near: K
     /** The blocks that have their older houses. */ up: up as ReadonlyMap<string, Aged>,
     /** All blocks, each as old as it is by now. */ all: all as ReadonlyMap<string, Block>,
     step: (): void => {
+      fumes.step(performance.now());
       best = null; least = Infinity;
       of.forEach(left); all.forEach(over); blocks.forEach(waiting);
       const next = best as Known | null;
@@ -84,7 +86,7 @@ export const town = (blocks: ReadonlyMap<string, Known>, height: Height, near: K
       const key = name(next.i, next.j), old = aged(next, height, near, names());
       of.set(key, next); up.set(key, old); all.set(key, old);
     },
-    leave: (): void => { if (!all.size) return; for (const key of [...up.keys()]) drop(key); all.clear(); },
+    leave: (): void => { if (!all.size) return; for (const key of [...up.keys()]) drop(key); all.clear(); fumes.clear(); },
   };
 };
 export type Town = ReturnType<typeof town>;

@@ -2,6 +2,13 @@
   "air": {},
   "light": {},
   "day": 1,
+  "times": {
+    "day": { "sun": [1.02, 0.98, 0.91], "power": 0.92, "top": [0.98, 0.95, 0.9], "haze": [1.03, 0.98, 0.92], "sky": [1.03, 0.99, 0.93], "ground": [1.03, 0.99, 0.93], "fill": 1.07, "mirror": 0.92 },
+    "night": { "power": 0.8, "top": [0.7, 0.72, 0.8], "haze": [0.5, 0.54, 0.62], "sky": [0.9, 0.92, 0.95], "ground": [0.8, 0.78, 0.75], "fill": 0.66, "mirror": 0.6 }
+  },
+  "coal": 0.28,
+  "windows": [0.25, 0.7],
+  "smoke": { "most": 320, "reach": 300, "share": [0.4, 0.85], "long": [9, 17], "wide": [0.2, 1.9], "wind": [0.94, 0.34], "thick": 0.75 },
   "keeps": ["flag", "pole", "statue"],
   "lamps": { "from": ["lamp_five", "lamp_wood", "lamp_cobra", "lamp_town"], "apart": 38, "tall": 3.5, "power": 1.5, "reach": 11, "colour": "#ffb45e", "halo": 1.5 },
   "poles": { "apart": 34, "tall": 9.6, "wires": 4 },
