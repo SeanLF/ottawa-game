@@ -7,6 +7,7 @@ import type { Face } from "../faces";
 import type { Index } from "../far/files";
 import type { Entry, Index as Pieces } from "../far/pieces";
 import type { Frame } from "../frame";
+import type { Fences } from "../furniture/fences";
 import type { Stock } from "../furniture/stock";
 import type { Piece } from "../inside/furnish";
 import type { Heard } from "../planes";
@@ -110,6 +111,11 @@ const furniture: z.ZodType<Stock> = z.looseObject({
   if (unknown) say.addIssue({ code: "custom", message: `${unknown} things are of a kind that does not exist` });
   if (away) say.addIssue({ code: "custom", message: `${away} things are listed in the wrong block` });
 });
+const fences: z.ZodType<Fences> = z.looseObject({ names: z.array(text).min(1), rows: z.record(z.string().regex(/^-?\d+,-?\d+$/), z.array(z.tuple([z.int().min(0), z.int().min(20).max(450), z.int().min(0)], z.int()).refine((l) => l.length >= 7 && l.length % 2 === 1, "not a shape, a height, a seed and then two or more points"))) }).superRefine((f, say) => {
+  const all = Object.values(f.rows).flat(), unknown = all.filter(([k]) => k >= f.names.length).length, away = all.filter((l) => { let x = 0, y = 0; for (let k = 3; k < l.length; k += 2) { x += l[k]; y += l[k + 1]; if (Math.min(x, y) < 0 || Math.max(x, y) > 12800) return true; } return false; }).length;
+  if (unknown) say.addIssue({ code: "custom", message: `${unknown} fences are of a kind that does not exist` });
+  if (away) say.addIssue({ code: "custom", message: `${away} fences leave their block` });
+});
 const flight = z.tuple([z.int(), z.int().min(0).max(2), number, number, number.nullable(), number, number, number, number.min(-0.2).max(0.2), number.min(0).max(90)]), flights: z.ZodType<Heard> = z.object({ now: number, at: number, live: z.boolean(), next: number.min(15), planes: z.array(flight) });
 const route = z.array(number).min(4).refine((l) => l.length % 2 === 0, "not pairs of x and y"), stand = z.tuple([number, number, number]), airport: z.ZodType<Airport> = z.object({ runways: z.array(z.tuple([number, number, number, number, number])).length(4), seats: z.array(stand).min(6), parked: z.array(stand), ways: z.array(z.array(z.tuple([route, route]))) }).refine((a) => a.ways.length === a.runways.length && a.ways.every((w) => w.length === a.seats.length), "a runway or a stand has no way to it");
 const answers: [path: RegExp, shape: z.ZodType][] = [
@@ -122,7 +128,7 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/buses$/, buses],
   [/^\/live$/, live],
   [/^\/planes$/, flights],
-  [/^\/models\/far\/airport-1\.json$/, airport],
+  [/^\/models\/far\/airport-\d+\.json$/, airport],
   [/^\/indoor$/, indoor],
   [/^\/faces$/, z.array(z.looseObject({ ax: number, ay: number, bx: number, by: number, z0: number, z1: number, file: text, credit: text, own: z.string().regex(/^-?\d+$/) })) satisfies z.ZodType<Face[]>],
   [/^\/kinds$/, z.record(z.string().regex(/^-?\d+$/), z.int().min(0).max(9))],
@@ -137,6 +143,7 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/models\/shop\/index\.json$/, z.array(z.looseObject({ id: text, file: text, size: z.tuple([number, number, number]), against: z.enum(["wall", "middle", "front"]), for: z.array(text) })) satisfies z.ZodType<Piece[]>],
   [/^\/models\/finds-names-\d+\.json$/, z.array(z.union([z.tuple([text, z.string(), z.enum(KINDS), number, number, number]), z.tuple([text, z.string(), z.literal("street"), number, number, number, z.array(z.array(number).min(4).refine((l) => l.length % 2 === 0, "half a point"))])]))],
   [/^\/models\/kit\/furniture(-\d+)?\.json$/, furniture],
+  [/^\/models\/kit\/fences-\d+\.json$/, fences],
   [/^\/models\/day-uses-\d+\.json$/, grid],
   [/^\/models\/finds-homes-\d+\.json$/, z.array(z.tuple([text, z.array(z.union([text, number])).refine((l) => l.length % 3 === 0, "not number, x and y")]))],
 ];
