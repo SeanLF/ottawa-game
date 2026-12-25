@@ -1,12 +1,14 @@
 import { cn } from "cn";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { World } from "../chrome";
 import { input } from "../controls";
+import { toLngLat, toLocal } from "../frame";
 import { Board } from "./board";
 import { Cue, Keys, Sf } from "./glyphs";
 import type { Found, Kind } from "./finder.ts";
 import { finding } from "./finding.ts";
-import { english, landmarks, type Plan, planOf, rough } from "./places";
+import { away, english, landmarks, type Plan, planOf, rough, spotOn } from "./places";
+import { pointOf } from "./point.ts";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "./ui/command";
 import { Skeleton } from "./ui/skeleton";
 import { see, show, useView } from "./view";
@@ -20,13 +22,14 @@ const id = ({ kind, name, x, y }: Found) => `${kind} ${name} ${x} ${y}`;
 export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Plan, land?: boolean) => void; clear: () => void }) => {
   const field = useRef<HTMLInputElement>(null), due = useRef(false), open = useView("finding"), pad = useView("device") === "pad", typing = open && pad;
   const [text, setText] = useState(""), [marked, setMarked] = useState(""), answer = useSyncExternalStore(finding.on, finding.get);
-  const ready = answer?.text === text, groups = open ? answer?.groups ?? [] : [], found = groups.flat();
-  useEffect(() => { if (open) finding.ask({ text, x: world.me.x, y: world.me.y }); }, [open, text, world]);
+  const point = useMemo(() => pointOf(text, { toLngLat, toLocal }), [text]), ready = !!point || answer?.text === text;
+  const groups = !open || point?.outside ? [] : point ? [[{ ...point, area: "", kind: "place" as const, far: away(point, world.me) }]] : answer?.groups ?? [], found: Found[] = groups.flat();
+  useEffect(() => { if (open && !point) finding.ask({ text, x: world.me.x, y: world.me.y }); }, [open, text, world, point]);
   const far = found.some(rough);
   const at = found.some((f) => id(f) === marked) ? marked : found[0] ? id(found[0]) : "";
   const leave = () => { due.current = false; show("finding", false); if (see("device") === "pad") setText(""); };
   const load = () => { if (see("sheet") === "world") clear(); show("finding", true); };
-  const go = (f: Found) => { setText(""); field.current?.blur(); void landmarks.catch(() => []).then((marks) => visit(planOf(world, marks, f), true)); };
+  const go = (f: Found) => { setText(""); field.current?.blur(); void landmarks.catch(() => []).then((marks) => visit(point ? spotOn(world, f) : planOf(world, marks, f), true)); };
   const write = (change: (t: string) => string) => { due.current = false; setText(change); setMarked(""); };
   const enter = () => { const f = found.find((one) => id(one) === at); due.current = !ready; if (ready && f) go(f); };
   useEffect(() => { if (ready && due.current) enter(); });
@@ -47,7 +50,7 @@ export const Search = ({ world, visit, clear }: { world: World; visit: (plan: Pl
       {open && (
         <CommandList className={typing ? cn("-mx-3.5 max-h-[calc(100dvh-340px)] shrink-0 px-3.5", far ? "h-[137px]" : "h-[170px]") : "max-h-[min(320px,calc(100dvh-120px))]"} onPointerDown={(e) => e.preventDefault()}>
           {!ready && !found.length && WIDE.map((w) => <div key={w} aria-hidden="true" className="flex h-8 items-center gap-2.25 px-2 touch:h-10.5"><Skeleton className="size-4.5 motion-reduce:animate-none" /><Skeleton className="h-3 motion-reduce:animate-none" style={{ width: w }} /><Skeleton className="ml-auto h-3 w-9 motion-reduce:animate-none" /></div>)}
-          {ready && <CommandEmpty>{answer?.failed ? "The search does not answer right now." : "Nothing found"}</CommandEmpty>}
+          {ready && <CommandEmpty>{point ? "That place is outside the map" : answer?.failed ? "The search does not answer right now." : "Nothing found"}</CommandEmpty>}
           {groups.map((list) => (
             <CommandGroup key={HEAD[list[0].kind] ?? "Places"} heading={text.trim() ? HEAD[list[0].kind] ?? "Places" : undefined}>
               {list.map((f) => (
