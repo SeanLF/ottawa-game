@@ -1,4 +1,4 @@
-import functools,hashlib,json,os,queue,re,sys,threading,time,traceback
+import functools,hashlib,json,os,queue,re,signal,sys,threading,time,traceback
 from concurrent.futures import ProcessPoolExecutor
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import tile,land,bridges,names,faces,campus
@@ -117,4 +117,14 @@ def watch():
             old=now; time.sleep(.5)
             for q in list(ears): q.put(b"event: fresh\ndata: 1\n\n")
 if __name__=="__main__":
-    VERSION=same(); land.world(); pool=ProcessPoolExecutor(int(os.environ.get("HANDS","5")),initializer=tied); desk=ProcessPoolExecutor(2,initializer=tied); threading.Thread(target=watch,daemon=True).start(); [threading.Thread(target=ahead,daemon=True).start() for _ in range(os.environ.get("AHEAD","1")=="1")]; [threading.Thread(target=once,args=(p,),daemon=True).start() for p in SLOW]; print("up",flush=True); ThreadingHTTPServer.request_queue_size=256; ThreadingHTTPServer(("127.0.0.1",int(os.environ.get("PORT","8317"))),H).serve_forever()
+    VERSION=same(); land.world(); pool=ProcessPoolExecutor(int(os.environ.get("HANDS","5")),initializer=tied); desk=ProcessPoolExecutor(2,initializer=tied); threading.Thread(target=watch,daemon=True).start(); [threading.Thread(target=ahead,daemon=True).start() for _ in range(os.environ.get("AHEAD","1")=="1")]; early=[threading.Thread(target=once,args=(p,),daemon=True) for p in SLOW]; [t.start() for t in early]
+    if ready_file:=os.environ.get("READY"): [t.join() for t in early]  # another server still answers: take over only when nothing is left to compute
+    ThreadingHTTPServer.request_queue_size=256; ThreadingHTTPServer.allow_reuse_port=True; print("computed",flush=True)
+    for tries in range(600):
+        try: server=ThreadingHTTPServer(("127.0.0.1",int(os.environ.get("PORT","8317"))),H); break
+        except OSError:  # held by a server that does not share the port
+            if tries==599: raise
+            time.sleep(.1)
+    signal.signal(signal.SIGTERM,lambda *_:threading.Thread(target=server.shutdown,daemon=True).start())
+    if ready_file: open(ready_file,"w").close()
+    print("up",flush=True); server.serve_forever(); server.server_close(); time.sleep(3); os._exit(0)  # whoever is being served gets the rest of the answer
