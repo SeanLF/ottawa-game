@@ -1,4 +1,4 @@
-import functools, json, math
+import functools, itertools, json, math, sys
 
 import numpy as np
 import shapely
@@ -15,6 +15,10 @@ HALF = 1.1
 FRONT = 0.9
 BAY = 3.2
 OPEN = 1.5
+PLACE = (2.2, 1.5)
+STEP = (1.3, 0.8)
+BRIDGE = 1.4
+SLIDES = np.arange(-9, 9.01, 0.5)
 
 
 def poly(p):
@@ -57,6 +61,99 @@ def ramp(link, floor):
 def landing(p, way, long=2.2, wide=1.5):
     side = np.array([-way[1], way[0]]) * wide
     return Polygon([p - side, p + side, p + side + way * long, p - side + way * long])
+
+
+def moved(r, by):
+    return {**r, "low": r["low"] + r["way"] * by, "high": r["high"] + r["way"] * by}
+
+
+def body(r):
+    return LineString([r["low"], r["high"]]).buffer(HALF + 0.12, cap_style="flat")
+
+
+def ends(r, size=PLACE):
+    """Where people step off at the top and wait at the foot."""
+    return landing(r["high"], r["way"], *size), landing(r["low"], -r["way"], *size)
+
+
+def biggest(floor):
+    return max(parts(floor, "Polygon"), key=lambda p: p.area)
+
+
+def bridge(place, main, bodies):
+    """The shortest straight way, 2.8 m wide, from a landing to the floor, past every escalator; empty when the landing lies on the floor, None when there is none within 14 m."""
+    at, best = np.array(place.centroid.coords[0]), None
+    if place.buffer(0.1).intersection(main).area > 0.35 * place.area:
+        return Polygon()
+    for a in np.arange(0, 2 * math.pi, math.pi / 36):
+        way = np.array([math.cos(a), math.sin(a)])
+        for long in np.arange(1, 14, 0.5):
+            if best and long >= best[0]:
+                break
+            if main.contains(along(at, way, long, long + 1, BRIDGE)):
+                strip = along(at, way, 0, long + 0.3, BRIDGE)
+                if all(strip.intersection(b).area < 0.05 for b in bodies):
+                    best = long, strip
+                break
+    return best and best[1]
+
+
+def landings(ramps, level):
+    return parts(unary_union([p.buffer(0.05) for r in ramps for l, p in zip(r["levels"][::-1], ends(r)) if l == level] or [Polygon()]), "Polygon")
+
+
+def opened(ramps, voids, level):
+    """The openings in one floor without the landings: its own, and one over every escalator that comes up here. What is narrower than a metre is no opening."""
+    up = [LineString([r["low"] - r["way"] * 0.4, r["high"]]).buffer(HALF + 0.12, cap_style="flat") for r in ramps if r["levels"][1] == level]
+    hole = unary_union([voids[level], *up]).difference(unary_union(landings(ramps, level) or [Polygon()]))
+    return hole.buffer(-0.5, join_style="mitre").buffer(0.5, join_style="mitre")
+
+
+def bridges(ramps, halls, voids, level):
+    """One way to the floor for every landing that hangs in an opening; None in the list where there is none."""
+    main = halls[level].difference(unary_union([voids[level], *(body(r) for r in ramps if level in r["levels"])]))
+    return [bridge(p, biggest(main), [body(r) for r in ramps if level in r["levels"]]) for p in landings(ramps, level)]
+
+
+def open_in(ramps, halls, voids, level):
+    """The openings in one floor as they are built, with a way from every landing to the floor."""
+    over = [b for b in bridges(ramps, halls, voids, level) if b]
+    return opened(ramps, voids, level).difference(unary_union(over or [Polygon()])).buffer(-0.5, join_style="mitre").buffer(0.5, join_style="mitre")
+
+
+def share(r, halls):
+    """How much of an escalator, on both its floors, and of the first step off it lies in the hall and not in a shop."""
+    top, foot = ends(r, STEP)
+    return [halls[l].intersection(p).area / p.area for l, p in ((r["levels"][0], body(r)), (r["levels"][1], body(r)), (r["levels"][1], top), (r["levels"][0], foot))]
+
+
+def settled(ramps, halls, voids):
+    """Moves escalators along their own line until every one ends on a landing that is free and joins the floor. Two that follow each other are moved together, and nobody is moved into a shop."""
+    out, todo = {}, list(range(len(ramps)))
+    while todo:
+        a = todo.pop(0)
+        after = next((b for b in todo for p, q in ((ramps[a], ramps[b]), (ramps[b], ramps[a])) if p["levels"][1] == q["levels"][0] and math.dist(p["high"], q["low"]) < 4), None)
+        todo = [b for b in todo if b != after]
+        group, best = [k for k in (a, after) if k is not None], None
+        was = [share(ramps[k], halls) for k in group]
+        for slides in sorted(itertools.product(SLIDES, repeat=len(group)), key=lambda s: sum(map(abs, s))):
+            cost = float(sum(map(abs, slides)))
+            if best and cost >= best[0]:
+                break
+            now = [moved(ramps[k], s) for k, s in zip(group, slides)]
+            if any(n < 0.97 and (k > 1 or n < w - 0.02) for r, old in zip(now, was) for k, (n, w) in enumerate(zip(share(r, halls), old))):
+                continue
+            if any(body(r).intersects(body(q)) or any(p.intersection(body(q)).area > 0.02 for p in ends(r)) for r in now for q in now if q is not r):
+                continue
+            ways = [w for level in {l for r in now for l in r["levels"]} for w in bridges(now, halls, voids, level)]
+            if any(w is None for w in ways):
+                continue
+            cost += sum(w.area for w in ways) / (2 * BRIDGE) * 1.5
+            if best is None or cost < best[0]:
+                best = cost, now, slides
+        out.update(zip(group, best[1] if best else [ramps[k] for k in group]))
+        print("escalators", group, "moved", best and [float(s) for s in best[2]], "cost", best and round(best[0], 1), file=sys.stderr)
+    return [out[k] for k in range(len(ramps))]
 
 
 def label(shape):
@@ -110,14 +207,9 @@ def inside():
     outline = unary_union([poly(p) for p in mall["outline"]])
     halls = {l["level"]: unary_union([poly(p) for p in l["corridors"]]) for l in mall["levels"]}
     ramps = [ramp(k, halls) for k in mall["links"] if k["type"] == "escalator"]
-    holes, stories = {l["level"]: unary_union([poly(p) for p in l["voids"]]) if l["voids"] else MultiPolygon() for l in mall["levels"]}, []
-    for r in ramps:
-        l = r["levels"][1]
-        line = LineString([r["low"] - r["way"] * 0.4, r["high"]])
-        holes[l] = holes[l].union(line.buffer(HALF + 0.12, cap_style="flat")).difference(landing(r["high"], r["way"]))
-    for r in ramps:
-        l = r["levels"][0]
-        holes[l] = holes[l].difference(landing(r["low"], -r["way"]))
+    voids = {l["level"]: unary_union([poly(p) for p in l["voids"]]) if l["voids"] else MultiPolygon() for l in mall["levels"]}
+    ramps, stories = settled(ramps, halls, voids), []
+    holes = {k: open_in(ramps, halls, voids, k) for k in halls}
     doors, taken = [], []
     for e in sorted(mall["entrances"], key=lambda e: not e["main"]):
         if e["to"] not in STREETS or any(math.dist(e["at"], t) < 6 for t in taken):
@@ -155,7 +247,7 @@ def inside():
             rooms.append({"name": r["name"], "kind": r["kind"], "group": r["group"], "area": r["area"], "at": label(shape), "floor": plates(shape), "solid": segments(solid), "glass": segments(glass), "front": segments(front), "door": [*door["a"], *door["b"]] if door else None, "shut": shut})
         gates = unary_union([along(d["at"], np.array(d["out"]), -0.5, 0.5, d["half"]) for d in doors if d["level"] == k] or [MultiPolygon()])
         plain = halls[k].boundary.difference(unary_union(fronts).buffer(0.2)).difference(gates)
-        open_ends = unary_union([landing(r["high"] - r["way"] * 0.3, r["way"], 1.2, HALF + 0.1) for r in ramps if r["levels"][1] == k] or [MultiPolygon()])
+        open_ends = unary_union([landing(r[e] - r["way"] * 0.3 * s, r["way"] * s, 1.2, HALF + 0.1) for r in ramps for n, e, s in ((1, "high", 1), (0, "low", -1)) if r["levels"][n] == k] or [MultiPolygon()])
         rail = unary_union([p.exterior for p in parts(hole, "Polygon")]).difference(open_ends).difference(halls[k].boundary.buffer(0.15)) if not hole.is_empty else LineString()
         stories.append({"level": k, "floor": l["floor"], "ceiling": l["ceiling"], "plates": plates(floor), "over": plates(halls[k].difference(over)), "holes": plates(hole), "walls": segments(plain), "rails": segments(rail), "rooms": rooms, "ways": lines(l, floor, None, 0)})
     ramps = [{"levels": r["levels"], "low": [round(float(v), 2) for v in r["low"]], "high": [round(float(v), 2) for v in r["high"]], "good": int(r["good"])} for r in ramps]
