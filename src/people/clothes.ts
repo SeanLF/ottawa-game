@@ -3,7 +3,9 @@ import table from "./wardrobe.json" with { type: "json" };
 export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean; spared?: boolean }
 export type Wear = readonly [coat: number, accent: number, leather: number, pieces: number];
 export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
-export const CUTS = ["parka", "puffer", "wool"] as const;
+export const CUTS = ["parka", "puffer", "wool", "serge"] as const;
+/** Red serge, felt hat, brown leather, dark blue breeches. */
+export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table, people: Record<string, Row> = table.people;
 export const toss = (seed: number, k: number): number => { const v = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
 const one = (of: Record<string, number>, at: number): number => { const all = Object.entries(of); let left = at * all.reduce((a, [, n]) => a + n, 0); return Number.parseInt((all.find(([, n]) => (left -= n) <= 0) ?? all[0])[0].slice(1), 16); };
@@ -43,7 +45,28 @@ vec3 paleAt(vec3 c) {
 }
 float seamAt(float d, float w) { float e = max(fwidth(d), 0.0006); return 1.0 - smoothstep(w - e, w + e, abs(d)); }
 float quiltAt(vec2 at) { return vGarb < 2.5 && uCut > 0.5 && uCut < 1.5 ? abs(fract(at.y * 2.0 / 0.068) - 0.5) * 2.0 : -1.0; }
+const vec2 LEAF[14] = vec2[14](vec2(0.00, 2.00), vec2(2.00, 5.00), vec2(4.00, 5.00), vec2(2.37, 9.90), vec2(5.79, 6.00), vec2(6.79, 7.73), vec2(10.39, 7.96), vec2(8.79, 11.19), vec2(9.79, 13.00), vec2(4.00, 16.00), vec2(5.00, 18.00), vec2(1.00, 17.25), vec2(1.00, 21.00), vec2(0.00, 21.00));
+bool leafAt(vec2 p) { p.x = abs(p.x); if (p.x > 10.4 || p.y < 2.0 || p.y > 21.0) return false; bool odd = false; for (int k = 0; k < 14; k++) { vec2 a = LEAF[k], b = LEAF[k == 13 ? 0 : k + 1]; if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) odd = !odd; } return odd; }
+vec3 sergeAt(vec2 at) {
+  const vec3 NAVY = vec3(0.012, 0.017, 0.052), GOLD = vec3(0.72, 0.38, 0.012), BRASS = vec3(0.58, 0.36, 0.07), HIDE = vec3(0.10, 0.032, 0.009);
+  vec3 c = vDye; float x = (at.x - 0.5) * 1.05, y = at.y * 2.0, weave = 0.95 + 0.05 * sin(at.x * 900.0) * sin(at.y * 1700.0);
+  if (vGarb < 1.5) {
+    c *= 1.0 - 0.5 * seamAt(x - 0.018, 0.0016);
+    vec2 up = vec2(abs(x) - 0.098, y - 1.262), low = vec2(abs(x) - 0.105, y - 0.915); float box = max(abs(up.x) - 0.052, abs(up.y) - 0.062), wide = max(abs(low.x) - 0.066, abs(low.y) - 0.075);
+    c *= 1.0 - 0.45 * max(seamAt(box, 0.0016), seamAt(wide, 0.0016)) - 0.4 * (box < 0.0 ? max(seamAt(up.y - 0.028 + 0.10 * abs(up.x), 0.0016), up.y < 0.02 ? seamAt(up.x, 0.0014) : 0.0) : 0.0) - 0.4 * (wide < 0.0 ? seamAt(low.y - 0.045, 0.0016) : 0.0);
+    float knob = length(vec2(x, mod(y - 0.862, 0.088) - 0.044)); if (y > 0.862 && y < 1.48) c = mix(BRASS, c, smoothstep(0.0075, 0.0095, knob));
+    c = mix(BRASS, c, smoothstep(0.0055, 0.0075, length(up - vec2(0.0, 0.012))));
+    float strap = max(abs(abs(at.x - 0.5) - 0.25) * 1.05 - 0.034, 1.40 - y), collar = 1.505 - y; float e = max(fwidth(y), 0.001); c = mix(c, NAVY, 1.0 - smoothstep(-e, e, min(strap, collar)));
+    if (collar < 0.0) c = mix(BRASS, c, smoothstep(0.008, 0.011, length(vec2(abs(x) - 0.045, y - 1.53))));
+  } else if (vGarb > 2.5 && vGarb < 3.5) { c = HIDE; if (at.y < 0.1 && abs(x) < 0.03) c = mix(c, BRASS, 1.0 - smoothstep(0.004, 0.006, abs(max(abs(x) - 0.019, abs(at.y * 2.0) - 0.019)))); }
+  else if (vGarb > 5.5 && vGarb < 6.5) { float band = smoothstep(0.302, 0.306, at.y) - smoothstep(0.40, 0.405, at.y); c = mix(c, HIDE * 0.7, band); if (leafAt(vec2((at.x - 0.5) * 380.0, 21.0 - (at.y - 0.43) * 95.0))) c = BRASS; }
+  else if (vGarb > 7.5 && vGarb < 8.5) c = vec3(0.155, 0.066, 0.024);
+  else if (vGarb > 8.5 && vGarb < 9.5) { c *= 0.55 + 0.45 * smoothstep(0.0, 0.03, at.y); weave = 1.0; }
+  else if (vGarb > 9.5 && vGarb < 10.5) { float e = max(fwidth(at.x), 0.002); c = mix(GOLD, NAVY, smoothstep(0.055 - e, 0.055 + e, abs(at.x - 0.25))); }
+  return c * weave;
+}
 vec3 clothAt(vec2 at) {
+  if (uCut > 2.5) return sergeAt(at);
   vec3 c = vDye; float x = (at.x - 0.5) * 1.05, y = at.y * 2.0, weave = 0.96 + 0.04 * sin(at.x * 900.0) * sin(at.y * 1700.0);
   if (vGarb < 1.5) {
     c *= 1.0 - 0.6 * seamAt(x, 0.004) - 0.28 * seamAt(abs(x) - 0.035, 0.0025);

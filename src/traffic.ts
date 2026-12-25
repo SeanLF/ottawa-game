@@ -352,6 +352,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const unpark = (one: Parked): void => { const k = parked.indexOf(one); if (k < 0) return; parked.splice(k, 1); for (const all of [street.cars, street.shade]) all.setVisibleAt(one.draw, false); street.slots.push(one.draw); };
   const lights = { at: (x: number, y: number) => (signs.get(cellOf(Math.floor(x / GRID), Math.floor(y / GRID))) ?? []).filter((k) => Math.hypot(x - net.lights[k][0], y - net.lights[k][1]) < net.lights[k][2]), green: (k: number, dx: number, dy: number) => green(k, dx, dy, clock) };
   const posts = (x: number, y: number): readonly Post[] => (parked.length ? parked.filter((p) => Math.hypot(p.x - x, p.y - y) < 4).map((p) => ({ x: p.x, y: p.y, r: 0.45 })) : NOWHERE);
-  return { step, rides, net, lights, may, take, parked, posts, park, unpark };
+  const who = (r: Ride): string => (r.rider ? riders.nameOf(r.rider) : "");
+  return { step, rides, net, lights, may, who, take, parked, posts, park, unpark };
 };
 export type Traffic = Awaited<ReturnType<typeof traffic>>;
