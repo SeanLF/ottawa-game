@@ -66,6 +66,7 @@ import { sky } from "./sky";
 import { clockwork } from "./skies";
 import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
+import { stonework } from "./stone/stone";
 import { type Named, streetAt } from "./streets";
 import { traffic } from "./traffic";
 import { type Transit, transit } from "./transit";
@@ -279,6 +280,7 @@ const rounds = new URLSearchParams(location.search).get("sweep"), broom = rounds
 if (broom) Object.assign(window, { broom });
 city.grow();
 lifts(renderer);
+void stonework();
 /** Seconds that pass at once behind the curtain, so that nothing is still rising or fading when it opens. */
 const SETTLED = 4, AT_ONCE = 10, UPLOAD = 18;
 const reveal = (raw: number, now: number): void => {
