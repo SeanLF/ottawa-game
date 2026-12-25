@@ -49,7 +49,8 @@ const wooded = (g: Grove, trees: readonly { x: number; y: number; z: number; hig
   const stay = those(g.rows, (o) => (g.rows[o + 5] >= LEANS && !holds(g.rows[o], g.rows[o + 1])) || !felled(g.rows[o], g.rows[o + 1])), more = sow(Float32Array.from(trees.flatMap((t) => [t.x, t.y, t.z, t.high, t.wide, 0])), -99, g.x - HALF, g.y - HALF, g.z, () => SHORE, Float32Array.from(trees, (t) => t.kind + 1), () => LAWN), rows = only(g.rows, stay, more.count);
   rows.set(more.rows, stay.length * ROW);
   const plot = g.plot && { ...g.plot, rows: only(g.plot.rows, those(g.plot.rows, (o) => { const [x, y] = g.plot!.rows.subarray(o, o + 2); return plants[Number(inTown(x, y))].has(Math.floor(g.plot!.rows[o + 6]) % 16) && !felled(x, y); })) };
-  return { ...g, rows, type: Uint8Array.from([...stay.map((k) => g.type[k]), ...more.type]), count: stay.length + more.count, plot: plot && { ...plot, count: plot.rows.length / ROW } };
+  const wild = g.bank && those(g.bank.rows, (o) => !felled(g.bank!.rows[o], g.bank!.rows[o + 1])), bank = g.bank && wild && { ...g.bank, rows: only(g.bank.rows, wild), count: wild.length };
+  return { ...g, bank, rows, type: Uint8Array.from([...stay.map((k) => g.type[k]), ...more.type]), count: stay.length + more.count, plot: plot && { ...plot, count: plot.rows.length / ROW } };
 };
 
 /** `around` is this block and its neighbours, as far as they are there. */
