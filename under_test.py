@@ -6,6 +6,8 @@ class Floors(unittest.TestCase):
     def test_the_edge_of_the_roof_does_not_lift_the_floor_at_the_mouth(self): z=66+.05*self.s; w=z.copy(); w[:4]+=[3,2,1,.4]; self.assertLess(abs(under.mouthed(self.s,w)-z).max(),.05)
     def test_the_passage_starts_where_there_is_room_for_a_roof(self): self.assertEqual(under.portal(self.s,np.r_[1,2,2.5,3.2,np.full(27,4.)]),3.)
     def test_with_ground_enough_everywhere_it_starts_at_the_mouth(self): self.assertEqual(under.portal(self.s,np.full(31,4.)),0.)
+    def test_a_house_above_the_mouth_is_no_ground_to_dig_into(self):
+        top=lambda p,laser=True: np.where(p[:,0]>5,80.,60.) if laser else np.full(len(p),60.); got=under.covered(top,np.array([[0.,0],[9.,0]])); self.assertEqual(got.tolist(),[60.,60.+under.ROOF])
 class Shapes(unittest.TestCase):
     O=shapely.box(3,3,9,7.5)
     def area(self,v): v=np.reshape(v,(-1,3,2)); return abs(turn(v[:,1]-v[:,0],v[:,2]-v[:,0])).sum()/2

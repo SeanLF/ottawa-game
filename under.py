@@ -85,6 +85,9 @@ def over(p):
     """The ground on top of a tunnel: as it is drawn, and never under the laser where the drawing sagged into the way down."""
     import soil
     return np.maximum(soil.drawn(p),laser(p))
+def covered(top,p):
+    """How high the ground may count over a tunnel: where the drawing sags under the laser towards the way down, it has to cover the ceiling by itself, or it would hang in the mouth."""
+    return np.minimum(top(p),top(p,False)+ROOF)
 def flat(l,h): return l.buffer(h,cap_style="flat",join_style="mitre",mitre_limit=2.)
 def floor_at(L,p):
     """Height of the floor at points: of the nearest way, blended where two ways run side by side."""
@@ -117,7 +120,7 @@ def rows(group,top):
     tubes,opened=[],[]
     for l,h,s,z,low in group:
         if low:
-            room=np.min([top(across(l,s,o)) for o in(-h,0,h)],0)-z; a=portal(s,room); b=l.length-portal((l.length-s)[::-1],room[::-1])
+            room=np.min([covered(top,across(l,s,o)) for o in(-h,0,h)],0)-z; a=portal(s,room); b=l.length-portal((l.length-s)[::-1],room[::-1])
             if b-a<4: continue
             tubes.append(flat(shapely.ops.substring(l,a,b),h)); opened+=[flat(shapely.ops.substring(l,*c),h) for c in((0,a),(b,l.length)) if c[1]-c[0]>.05]+[shapely.Point(l.coords[e]).buffer(h,quad_segs=3) for e in(0,-1)]
     if not tubes: return None
