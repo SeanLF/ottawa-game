@@ -5,5 +5,5 @@
   "honks": { "far": 28, "ahead": 0.4 },
   "soon": [0.45, 1.25],
   "acts": { "greets": { "frames": 44, "fps": 20 }, "refuses": { "frames": 52, "fps": 20 }, "shocked": { "frames": 48, "fps": 20 }, "fist": { "frames": 42, "fps": 16 }, "looks": { "frames": 44, "fps": 20 } },
-  "words": { "today": ["Hi there.", "Hey, how are you?", "Oh, hi!", "Bonjour, hi."], "old": ["Good day to you.", "How do you do?", "Good day, sir."], "solarpunk": ["Hi, neighbour.", "Oh, hello!", "Nice to see you."], "cyberpunk": ["Do I know you?", "Hey.", "Hi. You're real, right?"] }
+  "words": { "today": ["Hi there.", "Hey, how are you?", "Oh, hi!", "Bonjour, hi."], "old": ["Good day to you.", "How do you do?", "A fine day to you."], "solarpunk": ["Hi, neighbour.", "Oh, hello!", "Nice to see you."], "cyberpunk": ["Do I know you?", "Hey.", "Hi. You're real, right?"] }
 }

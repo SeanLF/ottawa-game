@@ -1,7 +1,7 @@
 {
   "pages": [
     { "says": "Weapons", "slots": [
-      { "id": "hands", "about": "Nothing in them. The city likes you best this way.", "says": "Empty hands", "symbol": "hand.raised.fill", "hand": "empty", "told": { "old": "Nothing in them. A gentleman keeps them in his pockets." } },
+      { "id": "hands", "about": "Nothing in them. The city likes you best this way.", "says": "Empty hands", "symbol": "hand.raised.fill", "hand": "empty", "told": { "old": "Nothing in them. In good company they stay in the pockets." } },
       { "id": "pistol", "about": "Light and quick, good for one careful shot at a time.", "says": "Pistol", "symbol": "scope", "hand": "pistol", "not": ["old", "solarpunk", "cyberpunk"] },
       { "id": "edge", "about": "One line of light, in the colour of the street you stand in.", "says": "Edge pistol", "symbol": "scope", "hand": "edge", "not": ["today", "old", "solarpunk"], "instead": "pistol" },
       { "id": "sling", "about": "A stone, a branch and a bit of rubber. They sit down and think about it.", "says": "Slingshot", "symbol": "scope", "hand": "sling", "not": ["today", "old", "cyberpunk"], "instead": "pistol" },
