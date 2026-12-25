@@ -50,20 +50,22 @@ export const much = (who: Who, x: number, y: number): number => {
   known.set(key, out);
   return out;
 };
-/** Places before open bars and restaurants, asked once for every group of people that comes: null means they go anywhere. `HALF` of the people at most stand there, so the pavements stay in motion. */
+/** Places before open bars and restaurants, asked once for every group of people that comes: null means they go anywhere. `stand` tells which share of the people within so many metres stands already; it is held at `HALF` times the pull of the hour, because those who stand stay while those who walk leave, and a mere chance would turn the whole crowd into standing people. Nearer doors come first. */
 export const lure = (tiles: () => Iterable<{ signs?: Sign[] }>, chill: () => number) => {
-  const known = new WeakMap<Sign[], Door[]>(), HALF = 0.5, FAR = 95;
-  return (chance: () => number, x: number, y: number): Door | null => {
-    if (chance() > HALF) return null;
+  const known = new WeakMap<Sign[], Door[]>(), HALF = 0.6, FAR = 95;
+  return (chance: () => number, x: number, y: number, stand: (far: number) => number): Door | null => {
     const { hour } = world.get(), d = day(), cold = chill(), stay = { night: lingers("night", d, hour, cold), food: lingers("food", d, hour, cold) }, near: Door[] = [];
-    if (Math.max(stay.night, stay.food) < 0.05) return null;
+    const share = HALF * Math.max(stay.night, stay.food);
+    if (share < 0.03 || stand(FAR) >= share) return null;
     for (const { signs } of tiles()) {
       if (!signs?.length) continue;
       let doors = known.get(signs);
       if (!doors) { doors = doorsOf(signs); known.set(signs, doors); }
       for (const one of doors) { const far = Math.hypot(one.x - x, one.y - y); if (far > 6 && far < FAR && chance() < stay[one.use]) near.push(one); }
     }
-    return near.length ? near[Math.floor(chance() * near.length)] : null;
+    const close = (one: Door): number => 1 / (12 + Math.hypot(one.x - x, one.y - y));
+    let left = chance() * near.reduce((a, one) => a + close(one), 0);
+    return near.find((one) => (left -= close(one)) < 0) ?? null;
   };
 };
 /** The weight of school buses among the cars at this moment. */

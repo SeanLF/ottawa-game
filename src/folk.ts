@@ -23,7 +23,7 @@ export interface Order { act: string; since?: number; pace?: number; to?: [dx: n
 export interface Rule { least: number; begin: (people: Person[], dt: number) => void; of: (p: Person) => Order | null; pet?: (d: Dog) => PetOrder | null }
 export interface PetOrder { act: DogAct; since?: number; back?: boolean; pace?: number; to?: [dx: number, dy: number]; ill?: number; gone?: boolean }
 export interface Dog { x: number; y: number; z: number; face: number; breed: number; own: number; size: number; act: "walk" | "run" | "stand" | "sniff"; from?: { x: number; y: number } }
-interface World extends Shore { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; lure?: (chance: () => number, x: number, y: number) => { x: number; y: number } | null }
+interface World extends Shore { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; lure?: (chance: () => number, x: number, y: number, stand: (far: number) => number) => { x: number; y: number } | null }
 const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2, BOLT = 5;
 const outside = (): Air => { const { hour, month } = town.get(), { snow, rain } = skies(); return { hour, chill: chillOf(month, snow), rain }; }, inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true });
 export const folk = async (scene: THREE.Scene, world: World, own?: number[][], dense = 1, air: () => Air = own ? inside : outside) => {
@@ -69,7 +69,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     total = 0;
     let now = 0;
     for (const k of here) { const w = ways[k]; if (w.kind === 2 || (w.kind === 3 && !me.dream)) continue; w.now = busy(w); const all = Math.min(w.long, REACH) * w.crowd / 100; most = Math.max(most, w.crowd * w.now); total += all; now += all * w.now; }
-    share = total ? now / total : 0;
+    share = total ? Math.max(now / total, roofed ? 0 : much("people", me.x, me.y)) : 0;
   };
   const find = (close: boolean): Way | null => {
     for (let k = 0; k < 24; k += 1) {
@@ -102,11 +102,13 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   /** The way that passes nearest to a spot, and how far along it. */
   const passing = (x: number, y: number): [way: number, s: number] | null => {
     let best: [number, number] | null = null, most = 12;
-    for (const k of near.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? []) { const w = ways[k]; if (w.kind === 2) continue; for (let n = 0; n < w.far.length; n += 1) { const d = Math.hypot(w.at[n * 2] - x, w.at[n * 2 + 1] - y); if (d < most) { most = d; best = [k, w.far[n]]; } } }
+    for (const k of near.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? []) { const w = ways[k]; if (w.kind === 2) continue; for (let n = 1; n < w.far.length; n += 1) { const ax = w.at[n * 2 - 2], ay = w.at[n * 2 - 1], l = w.far[n] - w.far[n - 1] || 1, ux = (w.at[n * 2] - ax) / l, uy = (w.at[n * 2 + 1] - ay) / l, t = Math.max(0, Math.min(l, (x - ax) * ux + (y - ay) * uy)), d = Math.hypot(ax + ux * t - x, ay + uy * t - y); if (d < most) { most = d; best = [k, w.far[n - 1] + t]; } } }
     return best;
   };
+  /** The share of all people here who stand within `far` metres. */
+  const standing = (far: number): number => people.reduce((n, p) => n + (!p.pace && Math.hypot(p.x - me.x, p.y - me.y) < far ? 1 : 0), 0) / Math.max(20, people.length);
   const arrive = (close: boolean) => {
-    const door = rule ? null : world.lure?.(chance, me.x, me.y);
+    const door = rule ? null : world.lure?.(chance, me.x, me.y, standing);
     if (door) {
       const by = passing(door.x, door.y), z = world.height(door.x, door.y);
       if (by && z !== null && !world.solid(door.x, door.y) && !planted(door.x, door.y) && !people.some((p) => Math.hypot(p.x - door.x, p.y - door.y) < 1.7)) linger(door.x, door.y, z, by[0], by[1], 0, 1);
