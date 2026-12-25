@@ -3,9 +3,9 @@ import { company } from "./bodies";
 import { lots, me, uni } from "./core";
 import { berth, WIDEST } from "./people/berth";
 import { dry, footfall, type Shore } from "./people/afoot";
-import { beside, clears, keepUp, type Shy, tarries, yields } from "./people/beside";
+import { beside, clears, heads, type Keeps, keeps, keepsPace, keepUp, lagOf, type Shy, slides, type Spot, tarries, tucks, yields } from "./people/beside";
 import { CANE, tipAt } from "./people/elder.ts";
-import { canters, picks, slips, type Gait, gait, gives, halts, sideOf, skirts, walks as paces } from "./people/gait.ts";
+import { bumps, canters, picks, slips, type Gait, gait, gives, halts, sideOf, skirts, walks as paces } from "./people/gait.ts";
 import { type Gait as Hooves, gait as treads } from "./rides/gaits.ts";
 import { orca } from "./people/orca.ts";
 import { chillOf, rowOf } from "./people/clothes";
@@ -31,13 +31,13 @@ import { flow, layers, world as town } from "./world";
 interface Way { kind: number; ends: [number, number]; at: Float32Array; far: Float32Array; long: number; crowd: number; now?: number; open?: boolean }
 export interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[]; own: number; shy?: Shy; /** What stands near, asked again every few frames. */ about?: Iterable<Near> }
 interface Near { x: number; y: number; r: number; moving?: boolean; vx?: number; vy?: number }
-interface Part { habit: string; does: Member; shown: string; lead?: Person; mate?: Person; rolled: number; look: number; dog?: Dog; kid: boolean; nerves: Nerves; seen?: Alarm; plays: string; told?: Order; /** What somebody pushed and let go of. */ stood?: { at: Person; what: string }; track?: Track; gait: Gait; /** How far away the last of those is who belong to him. */ lag: number; /** Of the horse he sits on: its gait, the one before, and how fast it turns. */ hoofs?: { now: Hooves; was: Hooves; turns: number }; /** The frame it was last here in. */ here: number }
+interface Part { habit: string; does: Member; shown: string; lead?: Person; mate?: Person; rolled: number; look: number; dog?: Dog; kid: boolean; nerves: Nerves; seen?: Alarm; plays: string; told?: Order; /** What somebody pushed and let go of. */ stood?: { at: Person; what: string }; track?: Track; gait: Gait; /** How far away the last of those is who belong to him. */ lag: number; /** Of the one he goes beside. */ keeps?: Keeps; /** Of the horse he sits on: its gait, the one before, and how fast it turns. */ hoofs?: { now: Hooves; was: Hooves; turns: number }; /** The frame it was last here in. */ here: number }
 export interface Order { act: string; since?: number; pace?: number; to?: [dx: number, dy: number]; from?: { x: number; y: number }; /** He goes backwards and keeps his face to it. */ backs?: boolean; ill?: number; keep?: boolean; gone?: boolean; into?: boolean; lies?: boolean; /** Metres above the ground: something threw them. */ high?: number; /** On a horse of this kind: `pace` and `to` are for the horse, and its gait comes from how fast it goes. */ mount?: { kind: number } }
 export interface Rule { least: number; begin: (people: Person[], dt: number) => void; of: (p: Person) => Order | null; pet?: (d: Dog) => PetOrder | null; placed?: () => void }
 export interface PetOrder { act: DogAct; since?: number; back?: boolean; pace?: number; to?: [dx: number, dy: number]; ill?: number; gone?: boolean }
 export interface Dog { x: number; y: number; z: number; face: number; breed: number; own: number; size: number; act: "walk" | "run" | "stand" | "sniff"; from?: { x: number; y: number } }
 interface World extends Shore { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; lure?: (chance: () => number, x: number, y: number, stand: (far: number) => number, fit: (x: number, y: number) => boolean) => { x: number; y: number } | null }
-const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2, BOLT = 5, EACH = 4, FIRST = 8, /** Two who walk, somebody and one who stands, somebody and him, and a circle that is in the way: metres between the middles. */ PASS = 0.55, ROUND = 0.75, HIM = 0.85, /** And a horse and him. */ HORSE = 2.1, SKIN = 0.27, SIGHT = 5, CLOSEST = 10, SOON = 1.3, ELBOW = 0.5, RUNS = 1.7, FADES = 4, NOWAY = { x: 0, y: 0 }, STARTS = 0.2, ENDS = 0.12, LAGS = 2.2, /** How fast whoever hears a gong gets out of the way. */ HEEDS = 1.7, /** The same movement standing still. */ STILL: Record<string, string> = { walk: "stand", umbrella: "umbrella-stand", leash: "leash-stand", cane: "cane-stand", rolls: "rolls-stand" }, NONE: readonly Near[] = [], /** What a horse has in common with its rider: all but where the movements begin. */ SHARED = [1, 2, 3, 5, 6, 7] as const, /** Strides a second: a horse that goes faster than that takes longer ones. */ CADENCE = 2.7;
+const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2, BOLT = 5, EACH = 4, FIRST = 8, /** Two who walk, somebody and one who stands, somebody and him, and a circle that is in the way: metres between the middles. */ PASS = 0.55, ROUND = 0.75, HIM = 0.85, /** And a horse and him. */ HORSE = 2.1, SKIN = 0.27, SIGHT = 5, CLOSEST = 10, SOON = 1.3, ELBOW = 0.5, RUNS = 1.7, FADES = 4, NOWAY = { x: 0, y: 0 }, STARTS = 0.2, ENDS = 0.12, /** How nimble somebody is with a child by the hand. */ LEADS = 0.6, /** Nobody appears nearer than this to somebody else. */ APART = 1.6, /** And somebody who catches up. */ CATCHES = 1.15, /** How fast whoever hears a gong gets out of the way. */ HEEDS = 1.7, /** The same movement standing still. */ STILL: Record<string, string> = { walk: "stand", umbrella: "umbrella-stand", leash: "leash-stand", cane: "cane-stand", rolls: "rolls-stand" }, NONE: readonly Near[] = [], /** What a horse has in common with its rider: all but where the movements begin. */ SHARED = [1, 2, 3, 5, 6, 7] as const, /** Strides a second: a horse that goes faster than that takes longer ones. */ CADENCE = 2.7;
 const outside = (): Air => { const { hour, month } = town.get(), { snow, rain } = skies(); return { hour, chill: chillOf(month, snow), rain, past: past() }; }, inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true, past: past() });
 /** How high the palms are on the bars of the walker. */
 const HANDLES = 0.9;
@@ -177,7 +177,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     const w = find(close);
     if (!w) return;
     const s = chance() * w.long, [x, y, dx, dy] = spot(w, s), z = world.deck(x, y) ?? world.height(x, y), far = Math.hypot(x - me.x, y - me.y);
-    if (z === null || far > REACH || far < 5 || world.solid(x, y) || planted(x, y)) return;
+    if (z === null || far > REACH || far < 5 || world.solid(x, y) || planted(x, y) || people.some((o) => Math.abs(o.x - x) < APART && Math.abs(o.y - y) < APART)) return;
     const now: Air = { ...air(), of: roofed ? undefined : crew(x, y, chance) }, way = ways.indexOf(w), wide = w.kind === 3 ? 3.2 : w.kind === 1 ? 2 : 0.55;
     if (chance() < (me.dream ? 0.34 : 0.16) && w.long > 5) {
       const group = party(true, now, chance);
@@ -322,6 +322,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   /** Turns the wish (gx, gy) of someone at (a, b) from the thing away from it. */
   const push = (a: number, b: number, room: number, force: number): void => { const d = Math.hypot(a, b); if (d > 0.01 && d < room) { const f = (room - d) / room * force; gx += (a / d) * f - (b / d) * f * 0.5; gy += (b / d) * f + (a / d) * f * 0.5; } };
   const avoid = orca(), close: Person[] = [], off: number[] = [], him = { x: me.x, y: me.y, vx: 0, vy: 0 };
+  const pal: Spot = { x: 0, y: 0, face: 0 };
   let self: Person | null = null, headed = 0;
   /** Whether somebody stands there whom the one who walks now does not know. */
   const taken = (x: number, y: number): boolean => { for (const o of people) if (Math.abs(o.x - x) < ELBOW && Math.abs(o.y - y) < ELBOW && o !== self) { const q = parts.get(o); if (q && !q.gait.v && q.lead !== self && Math.hypot(o.x - x, o.y - y) < ELBOW) return true; } return false; };
@@ -351,7 +352,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   /** Beside the one he belongs to: he walks like anybody else, only towards a place that moves, and stands when the other stands. */
   const follows = (p: Person, part: Part, lead: Person, dt: number): void => {
     const first = parts.get(lead);
-    if (first) first.lag = Math.max(first.lag, Math.hypot(lead.x - p.x, lead.y - p.y));
+    if (first) first.lag = Math.max(first.lag, lagOf(Math.hypot(lead.x - p.x, lead.y - p.y), part.does.side, part.does.back));
     if (p.shy) {
       const g = part.gait, [ax, ay] = yields(p, p.shy), way = Math.atan2(ay, ax);
       self = p;
@@ -360,12 +361,14 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
       moves(p, g, g.v, dt, true, true);
       return;
     }
-    const g = part.gait, to = parts.get(lead)?.gait, { side: over, back } = part.does, [wx, wy] = beside(lead, over, back), fits = room(wx, wy) && !world.track?.(wx, wy, 0.25), [tx, ty] = fits ? [wx, wy] : beside(lead, over * 0.15, Math.abs(back) + 0.8), c = Math.cos(lead.face), s = Math.sin(lead.face), ex = tx - p.x, ey = ty - p.y, far = Math.hypot(ex, ey), on = ex * c + ey * s, along = on < 0 && far < LAGS ? Math.max(on, -0.6 * (to?.v ?? 0)) : on, across = ey * c - ex * s, gx = (to?.vx ?? 0) + (along * c - across * s) * 1.3, gy = (to?.vy ?? 0) + (along * s + across * c) * 1.3, want = Math.min(Math.hypot(gx, gy), Math.max(lead.pace || 1.1, to?.v ?? 0) * 1.5), pace = !to?.v && far < 0.5 ? 0 : want, wish = pace > 0.25 ? Math.atan2(gy, gx) : lead.face;
+    const g = part.gait, t = uni.uT.value, v = first?.gait.v ?? 0, { side: hand, back } = part.does, k = part.keeps ??= keeps();
     self = p;
+    pal.x = lead.x; pal.y = lead.y; pal.face = heads(k, lead.face, v, back, dt);
+    const over = hand * k.over, [wx, wy] = beside(pal, over, back), [tx, ty] = tucks(k, room(wx, wy) && !world.track?.(wx, wy, 0.25), t, dt) ? beside(pal, over * 0.15, Math.abs(back) + 0.8) : [wx, wy], { way: wish, pace } = keepsPace(k, tx - p.x, ty - p.y, v, lead.pace || 1.1, t, dt);
     headed = wish;
-    if (pace > ENDS) gives(g, uni.uT.value, p.own, side); else g.round = 0;
+    if (pace > ENDS) gives(g, t, p.own, side); else g.round = 0;
     const way = g.round ? skirts(g, wish, dt, leads) : wish, free = pace > ENDS ? among(p, part, way, pace, me.lift < 3 ? HIM : 0, true) : NOWAY;
-    p.face = paces(g, p.face, way, pace, free.x, free.y, uni.uT.value, dt, Math.max(1, pace / 1.5));
+    p.face = paces(g, p.face, way, pace, free.x, free.y, t, dt, Math.min(CATCHES, Math.max(1, pace / 1.5)));
     moves(p, g, g.v, dt, true, true);
   };
   /** For a horse: nothing solid there and nothing that stands in the street. */
@@ -374,7 +377,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const moves = (p: Person, g: Gait, v: number, dt: number, walls: boolean, passes: boolean): void => {
     if (!v) return;
     const x = p.x + Math.cos(p.face) * v * dt, y = p.y + Math.sin(p.face) * v * dt;
-    if (dry(world, x, y) && !(walls && enters(p, x, y)) && (passes || !world.solid(x, y) || world.solid(p.x, p.y))) { p.x = x; p.y = y; } else { p.side *= 0.5; g.v = 0; }
+    if (dry(world, x, y) && !(walls && enters(p, x, y)) && (passes || !world.solid(x, y) || world.solid(p.x, p.y))) { p.x = x; p.y = y; } else { p.side *= 0.5; if (parts.get(p)?.told) g.v = 0; else bumps(g, uni.uT.value); }
     settle(p, dt);
   };
   const unseen = (p: Person, far: number): boolean => far > 110 || (p.x - me.x) * Math.cos(me.look) + (p.y - me.y) * Math.sin(me.look) < 0.2 * far;
@@ -420,7 +423,9 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
       if (lead) { p.way = lead.way; p.forth = lead.forth; p.s = lead.s; }
       if (part && lead && part.does.act !== "led") follows(p, part, lead, dt);
       else if (part && lead) {
-        const { x, y, face } = keepUp(p, lead, part.does.side, part.does.back, dt, (a, b) => !world.solid(a, b) && !planted(a, b) && !world.track?.(a, b, 0.25) && dry(world, a, b));
+        const k = part.keeps ??= keeps(), [a, b] = beside(lead, part.does.side, part.does.back);
+        tucks(k, !world.solid(a, b) && !planted(a, b) && !world.track?.(a, b, 0.25) && dry(world, a, b), uni.uT.value, dt);
+        const [side, back] = slides(k, part.does.side, part.does.back, dt), { x, y, face } = keepUp(p, lead, side, back, dt, () => true);
         p.x = x; p.y = y; p.face = face;
         settle(p, dt);
       } else if (p.pace && !holds) {
@@ -454,7 +459,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
           self = p;
           if (!order && !flee) { if (gives(g, t, p.own, side) === "back") { back(p); headed += Math.PI; } } else g.round = 0;
           const way = g.round ? skirts(g, headed, dt, leads) : goal, walls = !order?.into, free = pace > ENDS ? among(p, walks, way, pace, me.lift < 3 && !toHim ? HIM : 0, walls) : NOWAY;
-          p.face = paces(g, p.face, way, pace, free.x, free.y, t, dt, Math.max(order ? 1.5 : 1, pace / 1.5), order?.to !== undefined || p.shy !== undefined);
+          p.face = paces(g, p.face, way, pace, free.x, free.y, t, dt, !order && walks.does.act === "lead" ? LEADS : Math.max(order ? 1.5 : 1, pace / 1.5), order?.to !== undefined || p.shy !== undefined);
           walks.lag = 0;
           moves(p, g, g.v, dt, walls, !order || order.into === true);
         } else if (part && order?.mount) {

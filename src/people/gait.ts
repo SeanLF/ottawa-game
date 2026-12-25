@@ -12,13 +12,15 @@ export interface Gait {
   round: 0 | 1 | -1; clear: number; tries: number;
   /** When he last turned back for good. */
   turned: number;
+  /** When he last came to a stand, for how long he has kept to his side, and where he is free to go, without the trembling. */
+  stopped: number; kept: number; fx: number; fy: number;
 }
-export const gait = (): Gait => ({ v: 0, vx: 0, vy: 0, spun: 0, at: -99, back: 0, slow: -1, waits: false, since: 0, opens: 0, round: 0, clear: 0, tries: 0, turned: -99 });
+export const gait = (): Gait => ({ v: 0, vx: 0, vy: 0, spun: 0, at: -99, back: 0, slow: -1, waits: false, since: 0, opens: 0, round: 0, clear: 0, tries: 0, turned: -99, stopped: -99, kept: 0, fx: 0, fy: 0 });
 
 /** Radians a second: walking, and standing on one spot. */
 export const TURNS = 2.6, PIVOTS = 1.9;
-const REAL = 0.6, SLACK = 0.25, SETTLES = 1, GAINS = 2.2, STOPS = 3.5, LEAST = 0.15, SHUT = 0.3, OPEN = 0.55, NOTICES = 0.35, QUICK = 1.8, SURE = 0.3;
-/** Turns his body towards `to`, at most `most` radians a second. After a real turn he does not turn back within a second, whatever pulls at him. */
+const REAL = 0.6, SLACK = 0.25, SETTLES = 1.5, GAINS = 2.2, STOPS = 3.5, LEAST = 0.15, SHUT = 0.3, OPEN = 0.55, NOTICES = 0.35, QUICK = 1.8, SURE = 0.3, ANEW = 6, /** Whoever comes to a stand stands for so long, unless he is in a hurry. */ STANDS = 0.8, HURRIES = 2, /** Among many the free way trembles: he follows it with this delay, and with less when it gets narrow. */ CALMS = 0.2, NARROWS = 0.06, /** Whoever stands does not turn for less than this, and turns slowly. */ BOTHERS = 0.5, LOOKS = 1.1;
+/** Turns his body towards `to`, at most `most` radians a second. After a real turn he does not turn back for a second and a half, whatever pulls at him. */
 export const turns = (g: Gait, face: number, to: number, most: number, t: number, dt: number): number => {
   let by = Math.max(-most * dt, Math.min(most * dt, wrap(to - face)));
   if (by * g.spun < 0) {
@@ -33,21 +35,27 @@ export const turns = (g: Gait, face: number, to: number, most: number, t: number
 /** One step of somebody who wants to go `way` at `pace`, and among the others is free to go (gx, gy). He goes only where he faces and slows down to turn; when he gets no farther he stands and looks where he wants to go. Gives the way he faces then; `g.v` is how fast he goes. `nimble` is above 1 for whoever runs, and whoever is `led` by an order may turn back at once. */
 export const walks = (g: Gait, face: number, way: number, pace: number, gx: number, gy: number, t: number, dt: number, nimble = 1, led = false): number => {
   if (pace < LEAST) { g.waits = false; g.slow = t; g.opens = 0; gx = gy = 0; }
+  const calm = !led && pace < HURRIES, share = calm ? Math.min(1, dt / (Math.hypot(gx, gy) < Math.hypot(g.fx, g.fy) ? NARROWS : CALMS)) : 1;
+  gx = g.fx += (gx - g.fx) * share; gy = g.fy += (gy - g.fy) * share;
   const free = Math.hypot(gx, gy), gets = gx * Math.cos(way) + gy * Math.sin(way);
   if (g.slow < 0) g.slow = t;
   g.opens = gets > OPEN * pace ? g.opens + dt : 0;
-  if (g.waits) { if (g.opens > SURE) { g.waits = false; g.slow = t; } }
+  if (g.waits) { if (g.opens > SURE && (!calm || t - g.since > STANDS)) { g.waits = false; g.slow = t; } }
   else if (pace < LEAST || gets > SHUT * pace) g.slow = t;
   else if (t - g.slow > NOTICES) { g.waits = true; g.since = t; }
-  const to = g.waits || free < LEAST ? way : Math.atan2(gy, gx), most = (g.v > LEAST ? TURNS : PIVOTS) * Math.min(QUICK, nimble), turned = led ? face + Math.max(-most * dt, Math.min(most * dt, wrap(to - face))) : turns(g, face, to, most, t, dt), goal = g.waits ? 0 : free * Math.max(0, Math.cos(wrap(to - turned)));
+  const stays = calm && !g.v && (g.waits || t - g.stopped < STANDS), wish = g.waits || free < LEAST ? way : Math.atan2(gy, gx), to = stays && Math.abs(wrap(wish - face)) < BOTHERS ? face : wish, most = stays ? LOOKS : (g.v > LEAST ? TURNS : PIVOTS) * Math.min(QUICK, nimble), turned = led ? face + Math.max(-most * dt, Math.min(most * dt, wrap(to - face))) : turns(g, face, to, most, t, dt), goal = g.waits || (calm && !g.v && (t - g.stopped < STANDS || g.opens < SURE)) ? 0 : free * Math.max(0, Math.cos(wrap(to - turned)));
+  const had = g.v;
   g.v += Math.max(-STOPS * nimble * dt, Math.min(GAINS * nimble * dt, goal - g.v));
   if (goal < LEAST && g.v < LEAST) g.v = 0;
+  if (had && !g.v) g.stopped = t;
   return turned;
 };
+/** Something is in his way that he did not see coming: he stops, and looks for a way round it like anybody who is held up. */
+export const bumps = (g: Gait, t: number): void => { if (g.v) g.stopped = t; g.v = 0; if (!g.waits) { g.waits = true; g.opens = 0; if (t - g.since > ANEW) g.since = t; } };
 /** He stands: whatever he did before is over. */
-export const halts = (g: Gait): void => { g.v = g.vx = g.vy = 0; g.slow = -1; g.waits = false; g.round = 0; };
+export const halts = (g: Gait): void => { g.v = g.vx = g.vy = g.fx = g.fy = 0; g.slow = -1; g.waits = false; g.round = 0; };
 
-const PATIENCE = 2.2, TRIES = 2, FAITHFUL = 40, ANEW = 6;
+const PATIENCE = 2.2, FAITH = 1.5, TRIES = 2, FAITHFUL = 40;
 /** What he does who has waited long enough: `side` is the side on which he could get round, 0 when there is none. Turning back he does once, and then for good. */
 export const gives = (g: Gait, t: number, own: number, side: () => 0 | 1 | -1): "round" | "back" | null => {
   if (!g.waits) { if (g.tries && !g.round && t - g.since > ANEW) g.tries = 0; return null; }
@@ -56,7 +64,7 @@ export const gives = (g: Gait, t: number, own: number, side: () => 0 | 1 | -1): 
   g.waits = false;
   g.slow = g.since = t;
   g.opens = g.clear = 0;
-  if (to) { g.round = to; g.tries += 1; return "round"; }
+  if (to) { g.round = to; g.kept = 0; g.tries += 1; return "round"; }
   g.round = 0;
   g.tries = 0;
   if (t - g.turned < FAITHFUL) { g.waits = true; return null; }
@@ -67,9 +75,10 @@ const PROBES = [0, 0.45, 0.9, 1.35, 1.8], PASSED = 0.7;
 /** The way along the edge of what he goes round, always on the same side. It is over when the way ahead has been free for a moment. */
 export const skirts = (g: Gait, way: number, dt: number, free: (way: number) => boolean): number => {
   if (!g.round) return way;
+  g.kept += dt;
   for (const by of PROBES) if (free(way + g.round * by)) {
     g.clear = by ? 0 : g.clear + dt;
-    if (g.clear > PASSED) g.round = 0;
+    if (g.clear > PASSED && g.kept > FAITH) g.round = 0;
     return way + g.round * by;
   }
   return way + g.round * PROBES[PROBES.length - 1];
