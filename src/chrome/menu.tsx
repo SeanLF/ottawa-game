@@ -46,7 +46,7 @@ type Inside = RefObject<HTMLDivElement | null>;
 /** One page: what there is to choose on the left, and on the right, large, what he is on. */
 const Page = ({ inside, aside, children }: { inside: Inside; aside?: ReactNode; children: ReactNode }) => (
   <div className={cn("grid min-h-0 flex-1 gap-x-10", aside && "lg:grid-cols-[minmax(0,1fr)_20.5rem]")}>
-    <div ref={inside} tabIndex={-1} className="-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pt-3 pb-14 outline-none [mask-image:linear-gradient(#0000,#000_.75rem,#000_calc(100%-3.5rem),#0000)]">{children}</div>
+    <div ref={inside} tabIndex={-1} className="-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pt-3 pb-14 scroll-pt-14 scroll-pb-18 outline-none [mask-image:linear-gradient(#0000,#000_.75rem,#000_calc(100%-3.5rem),#0000)]">{children}</div>
     {aside && <aside className="min-h-0 pt-3 pb-6 max-lg:hidden">{aside}</aside>}
   </div>
 );
