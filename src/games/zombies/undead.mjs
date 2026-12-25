@@ -5,7 +5,7 @@ import { library } from "./recorded.mjs";
 import { RECORDED, TAKES } from "./undead.ts";
 
 /** The recorded walks, blows and falls of the undead (Mesh2Motion, CC0), put on every body. Run: node src/games/zombies/undead.mjs <folder of the models> <folder of the recordings> [out folder] */
-const [folk, from, out = folk] = process.argv.slice(2), read = library(from), own = Object.fromEntries(await Promise.all(Object.entries(TAKES).map(async ([name, { take }]) => [name, await read("mesh2motion", take)])));
+const [folk, from, out = folk] = process.argv.slice(2), read = library(from), own = Object.fromEntries(await Promise.all(Object.entries(TAKES).map(async ([name, { take }]) => [name, await read(take)])));
 const SIDES = [["l", 1], ["r", -1]], TURN = Math.PI * 2, nod = (a) => new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), a);
 /** A hand whose fingers go that way, with the thumb on that side. */
 const palm = (sign, fingers, thumb) => { const x = fingers.clone().normalize().multiplyScalar(sign), z = thumb.clone().addScaledVector(x, -thumb.dot(x)).normalize(); return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, z.clone().cross(x), z)); };

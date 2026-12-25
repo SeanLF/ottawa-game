@@ -14,9 +14,9 @@ const put = onto(body);
 /** One picture on his body. */
 const posed = (p, own, middle, lift) => { const now = put(p, own, middle, lift); return { turns: kept.map((b) => now.turn[b].clone().normalize()), hips: now.at[of("pelvis")].clone(), at: kept.map((b) => now.at[b].clone()) }; };
 const turnedBy = (p, q) => Object.fromEntries(Object.entries(p).map(([n, o]) => [n, { p: o.p.clone().applyQuaternion(q), q: q.clone().multiply(o.q) }]));
-const stood = (await read("mesh2motion", "idle-a")).at(0), rows = [], acts = {};
+const stood = (await read("idle-a")).at(0), rows = [], acts = {};
 for (const [name, { take, first, last, faces, hips }] of Object.entries(takes)) {
-  const own = await read("mesh2motion", take), straight = yaw(faces === "ahead" ? 0 : -facing(own.at(faces))), middle = stood.foot_l.p.clone().add(stood.foot_r.p).multiplyScalar(0.5).setY(0).applyQuaternion(straight);
+  const own = await read(take), straight = yaw(faces === "ahead" ? 0 : -facing(own.at(faces))), middle = stood.foot_l.p.clone().add(stood.foot_r.p).multiplyScalar(0.5).setY(0).applyQuaternion(straight);
   acts[name] = [rows.length, last - first + 1];
   for (let k = first; k <= last; k += 1) { const p = turnedBy(own.at(k), straight); rows.push(posed(p, own, middle, hips ? hips - p.pelvis.p.y : 0)); }
 }
