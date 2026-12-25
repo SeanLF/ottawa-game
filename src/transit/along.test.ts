@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Car } from "../seats/aboard.ts";
+import { type Car, placed } from "../seats/aboard.ts";
+import type { Aboard, Seat } from "../seats/places.ts";
 import { alights, landing, twice } from "../seats/rest.ts";
-import { berthIn, type Carrier, his, said, seatOn, settled } from "./along.ts";
+import { berthIn, besides, type Carrier, his, said, seatOn, settled } from "./along.ts";
 import type { Section } from "./coach";
 import { seatsOf, taken } from "./seats.ts";
 
@@ -15,6 +16,16 @@ test("beside an open door he is offered a free seat at a window, beside the bus 
   assert.ok(Math.abs(seat.on.step.x - 101.6) < 1e-9 && Math.abs(seat.on.step.y - 51.42) < 1e-9);
   assert.equal(seatOn(b, 98, 51.4), null);
   assert.equal(seatOn(b, 110, 51.4), null);
+});
+test("he is offered a ride all along the kerb side, from the pavement to the shelter, not from the road", () => {
+  const { car } = bus(0.5), at = (px: number, py: number): boolean => besides({ ...car, front: 2.6, rear: -9.65 }, -1, px, py);
+  for (const px of [101.6, 103, 105, 107]) for (const py of [39, 45, 52]) assert.ok(at(px, py) && seatOn(bus(0.5), px, py));
+  assert.deepEqual([at(98, 50), at(109, 50), at(103, 60)], [false, false, false]);
+});
+test("whatever brings a seat along is what he rides on", () => {
+  const seat: Seat = { x: 0, y: 0, z: 0, face: 0 }, on = seatOn(bus(0.5), 102, 51.4)?.on as Aboard;
+  placed(seat, on, bus(0.5).car, { x: 0.7, z: 1, stepX: 1.6, stepZ: 1, floor: 0.8, road: 0, turn: 0 }, Infinity);
+  assert.equal(seat.on, on);
 });
 test("nobody sits where he sits, and in a full bus he stands opposite the door and looks out", () => {
   for (const load of [0.1, 0.4, 0.7, 0.9]) { const { kept } = berthIn({ section, nose: true }, bus(load), 1.42); if (kept >= 0) assert.ok(taken(seatsOf(section, true)[kept], 0.37) >= load); }

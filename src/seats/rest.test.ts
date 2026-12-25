@@ -41,7 +41,7 @@ const car: Aboard = { goes: () => {}, gone: false, says: "Ride along", stands: f
 test("a seat on a car is offered from the street beside its step, not from a roof or from afar", () => {
   assert.equal(meant({ x: 1.5, y: -0.8, z: 70.1, look: Math.PI }, [place], []), place);
   assert.equal(meant({ x: 1.5, y: -0.8, z: 73, look: Math.PI }, [place], []), null);
-  assert.equal(meant({ x: 3, y: -0.8, z: 70, look: Math.PI }, [place], []), null);
+  assert.equal(meant({ x: 7, y: -0.8, z: 70, look: 0 }, [seat(6.4, -0.8), place], []), place);
 });
 test("he goes on foot to the step, then to his seat, without a jump, and the same way back", () => {
   const from = { x: 1.5, y: -0.8 }, way = { x: 0, y: 0, foot: 0, there: 0 };
