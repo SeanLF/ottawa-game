@@ -1,8 +1,10 @@
 import type * as THREE from "three";
 import type { Block } from "../city/block";
-import { drops } from "../city/slope";
-import { dug, quayed } from "./quay";
-import { levelled, railed } from "./railway";
+import { drops } from "../city/slope.ts";
+import { banked, levelled } from "./bank.ts";
+import { basined, docked } from "./dock.ts";
+import { dug, quayed } from "./quay.ts";
+import { graded, railed } from "./railway.ts";
 
 type Height = (x: number, y: number) => number | null;
 const CELL = 128, held = new WeakMap<Block, Map<string, Float32Array>>();
@@ -13,9 +15,9 @@ export const groundOf = (blocks: readonly Block[]): Height => (x, y) => {
   const { n, ground: G } = b, u = (x - b.i * CELL) / 2, v = (y - b.j * CELL) / 2, a = Math.min(n - 2, Math.floor(u)), c = Math.min(n - 2, Math.floor(v)), p = u - a, q = v - c, o = c * n + a;
   return (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + n] * (1 - p) + G[o + n + 1] * p) * q;
 };
-/** Did this block have another ground in the 1890s: without the bank of the highway, or with the quay under the Post Office? */
-export const altered = (i: number, j: number): boolean => railed(i, j) || quayed(i, j);
-export const earlier = (height: Height): Height => { const flat = levelled(height); return (x, y) => { const z = flat(x, y); return z === null ? null : dug(x, y, z); }; };
+/** Did this block have another ground in the 1890s: without the bank of the highway, level for a railway, with the canal basin or the quay under the Post Office? */
+export const altered = (i: number, j: number): boolean => banked(i, j) || railed(i, j) || basined(i, j) || quayed(i, j);
+export const earlier = (height: Height): Height => { const flat = docked(graded(levelled(height))); return (x, y) => { const z = flat(x, y); return z === null ? null : dug(x, y, z); }; };
 /** The heights of a block taken from another ground. */
 export const sampled = ({ i, j, n, ground }: Block, height: Height): Float32Array => Float32Array.from(ground, (z, k) => height(i * CELL + (k % n) * 2, j * CELL + Math.floor(k / n) * 2) ?? z);
 /** Gives the drawn ground of a block other heights, and no shade of a bridge that is gone. `open`: does no bridge of the time stand over this place? Null gives it back its own. */

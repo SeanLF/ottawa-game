@@ -14,8 +14,10 @@ import look from "./look.json";
 import { clear, type Ground, laidOut, type Lot, settled } from "./lots";
 import { deckAt } from "../decks";
 import { altered, bend, earlier, groundOf, sampled } from "./relief";
+import { basin } from "./basin";
 import { beds } from "./ground";
 import { netOf } from "./net";
+import { tracks } from "./rails";
 import { smoke } from "./smoke";
 import { houseOf, on, type Plot, shopOf, type Stack, wallsOf } from "./stock";
 
@@ -94,9 +96,9 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
 
 /** The blocks of the old city, made one a call while he is there, the nearest first. A block still shows its houses of today until its older ones are ready. */
 export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, height: Height, ways: readonly (readonly number[])[]) => {
-  const up = new Map<string, Aged>(), of = new Map<string, Known>(), all = new Map<string, Block>(), alone = new Set<string>(), fumes = smoke(scene, up), net = netOf(ways), lots = laidOut(net), streets = beds(net);
+  const up = new Map<string, Aged>(), of = new Map<string, Known>(), all = new Map<string, Block>(), alone = new Set<string>(), fumes = smoke(scene, up), net = netOf(ways), lots = laidOut(net), streets = beds(net), dock = basin(scene), rails = tracks(scene, net);
   let best: Known | null = null, least = Infinity, calls = 0;
-  const drop = (key: string): void => { const had = up.get(key); if (had?.sign) { const sign: THREE.Mesh = had.sign; sign.removeFromParent(); sign.userData.done(); had.sign = null; } const b = of.get(key); if (b) { b.older = null; streets.lift(b); if (altered(b.i, b.j)) bend(b, null); } up.delete(key); of.delete(key); alone.delete(key); };
+  const drop = (key: string): void => { const had = up.get(key); if (had?.sign) { const sign: THREE.Mesh = had.sign; sign.removeFromParent(); sign.userData.done(); had.sign = null; } const b = of.get(key); if (b) { b.older = null; streets.lift(b); dock.lift(b); rails.lift(b); if (altered(b.i, b.j)) bend(b, null); } up.delete(key); of.delete(key); alone.delete(key); };
   const left = (b: Known, key: string): void => { if (blocks.get(key) !== b) drop(key); }, over = (_: Block, key: string): void => { if (!blocks.has(key)) all.delete(key); };
   const round = ({ i, j }: Known): Known[] => { const out: Known[] = []; for (let v = j - 1; v <= j + 1; v += 1) for (let u = i - 1; u <= i + 1; u += 1) { const b = blocks.get(name(u, v)); if (b) out.push(b); } return out; };
   const waiting = (b: Known, key: string): void => {
@@ -128,7 +130,7 @@ export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, hei
       const old = aged(next, height, lots(next.i, next.j), around);
       if (altered(next.i, next.j)) bend(next, old.ground, (x, y) => deckAt(x, y) === null);
       if (around.length < 9) alone.add(key);
-      next.older = old; streets.lay(next); of.set(key, next); up.set(key, old); all.set(key, old);
+      next.older = old; streets.lay(next); dock.lay(next, around); rails.lay(next, groundOf([old, ...around.map((b) => b.older ?? b)] as Block[]), (x, y) => around.find((b) => b.i === Math.floor(x / CELL) && b.j === Math.floor(y / CELL))?.wet?.(x, y) ?? null); of.set(key, next); up.set(key, old); all.set(key, old);
     },
     leave: (): void => { if (!all.size) return; for (const key of [...up.keys()]) drop(key); all.clear(); fumes.clear(); },
   };

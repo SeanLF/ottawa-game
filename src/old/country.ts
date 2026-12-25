@@ -1,9 +1,9 @@
 import { KINDS } from "../green/kinds.ts";
 import type { Spot } from "../houses/outline.ts";
+import { bygone } from "./bygone.ts";
 import { beside, type Field, fieldAt, isFarm, placeIn, roadAt } from "./fields.ts";
 import fields from "./fields.json" with { type: "json" };
 import { builtAt, inTown, isBare, isOpen } from "./limits.ts";
-import { onRailway } from "./railway.ts";
 import { on, type Plot } from "./stock.ts";
 
 /** One length of a fence, from corner to corner of its zigzag. */
@@ -11,6 +11,7 @@ export type Panel = readonly [ax: number, ay: number, bx: number, by: number];
 export interface Tree { x: number; y: number; high: number; wide: number; /** Its place in KINDS. */ kind: number }
 const { yard, fence, hay, stumps, trees, half } = fields, CELL = 128, SMALL = { area: 220, top: 13 }, OFF = 34;
 const kinds = (trees.kinds as [(typeof KINDS)[number], number][]).map(([name, share]) => ({ kind: KINDS.indexOf(name), share }));
+const onRailway = (x: number, y: number): boolean => bygone.track?.(x, y) ?? false;
 const dice = (x: number, y: number, n: number): number => { const s = Math.sin(x * 12.9898 + y * 78.233 + n * 37.719) * 43758.5453; return s - Math.floor(s); };
 const inside = (x: number, y: number, i: number, j: number): boolean => Math.floor(x / CELL) === i && Math.floor(y / CELL) === j;
 const rim = ({ u, v, long, deep }: Field): number => Math.min(u, v, long - u, deep - v);
