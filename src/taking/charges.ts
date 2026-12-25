@@ -4,7 +4,7 @@ type Deed = keyof typeof gives;
 /** What he did since his sheet was last clean, and how often. */
 export type Sheet = ReadonlyMap<Deed, number>;
 export const BLANK: Sheet = new Map();
-export const charged = (sheet: Sheet, what: Deed): Sheet => new Map(sheet).set(what, (sheet.get(what) ?? 0) + 1);
+export const charged = (sheet: Sheet, what: Deed): Sheet => { const next = new Map(sheet); next.delete(what); return next.set(what, (sheet.get(what) ?? 0) + 1); };
 const LINES = 4, SORRY = 20;
 /** Some things have no price; they stand first. */
 const NONE = "No price / Sans prix";
