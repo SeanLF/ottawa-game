@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import look from "./look.json" with { type: "json" };
 import { dressed, hush, mayGlow, next, zonesOf } from "./rules.ts";
-import { frontsOf, lampsOf, tubesOf } from "./tubes.ts";
+import { frontsOf, HUES, lampsOf, tubesOf } from "./tubes.ts";
 
 const all = () => true, much = { panel: 1, blade: 0, crown: 1, corner: 1 };
 const night = { way: [0, 1, 0], sun: [1, 1, 1], power: 1, top: [0, 0, 0], haze: [0, 0, 0], sky: [0, 0, 0], ground: [0, 0, 0], fill: 1, mirror: 0, night: 1, exposure: 1 } as unknown as Parameters<typeof dressed>[0];
+test("a sign can have every colour of the list and no other", () => { assert.equal(HUES, look.colours.length); });
 test("the button goes round all versions and comes back", () => {
   const styles = ["today", "solarpunk", "cyberpunk"];
   assert.deepEqual([next(styles, "today"), next(styles, "solarpunk"), next(styles, "cyberpunk")], ["solarpunk", "cyberpunk", "today"]);
