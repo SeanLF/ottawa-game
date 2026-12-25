@@ -2,7 +2,7 @@ import { KINDS } from "../green/kinds.ts";
 import type { Spot } from "../houses/outline.ts";
 import { beside, type Field, fieldAt, isFarm, placeIn, roadAt } from "./fields.ts";
 import fields from "./fields.json" with { type: "json" };
-import { builtAt, inTown, isOpen } from "./limits.ts";
+import { builtAt, inTown, isBare, isOpen } from "./limits.ts";
 import { onRailway } from "./railway.ts";
 import { on, type Plot } from "./stock.ts";
 
@@ -32,7 +32,7 @@ export const farStands = (x: number, y: number, area: number, top: number): bool
 
 /** Did a tree of today stand there? */
 export const keeps = (x: number, y: number): boolean => {
-  if (onRailway(x, y)) return false;
+  if (onRailway(x, y) || isBare(x, y)) return false;
   if (inTown(x, y)) return true;
   const f = fieldAt(x, y);
   return roadAt(x, y) < -1 && (f.crop === "wood" || (rim(f) < trees.rim ? dice(x, y, 3) < 0.7 : (f.crop === "pasture" || f.crop === "stumps") && dice(x, y, 3) < trees.lone));

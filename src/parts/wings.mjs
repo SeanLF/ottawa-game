@@ -38,7 +38,7 @@ const dormer = (d, w, u, { half, z, high, out, run }, detail) => {
   }
 };
 /** A steep roof over a box with a flat top. */
-const hip = (d, [u0, u1, v0, v1], z0, z1, inU, inV, tone = SLATE) => {
+export const hip = (d, [u0, u1, v0, v1], z0, z1, inU, inV, tone = SLATE) => {
   const low = box(u0, u1, v0, v1), top = box(u0 + inU, u1 - inU, v0 + inV, v1 - inV);
   sidesOf(low).forEach((w, k) => { const [a, b, c, e] = [low[k], low[(k + 1) % 4], top[(k + 1) % 4], top[k]], inward = k % 2 ? inU : inV; d.face([[...a, z0], [...b, z0], [...c, z1], [...e, z1]], [...w.n.map((v) => v * (z1 - z0)), inward], "slate", tone, [[0, 0, 99, -99], [w.long, 0, 99, -99], [w.long - (k % 2 ? inV : inU), z1 - z0, 99, -99], [k % 2 ? inV : inU, z1 - z0, 99, -99]]); });
   d.lid(top, z1, "metal", LEAD);
@@ -46,7 +46,7 @@ const hip = (d, [u0, u1, v0, v1], z0, z1, inU, inV, tone = SLATE) => {
 /** A plain wall whose windows the shader draws: for what only a bird sees. */
 const plain = (d, w, z0, z1, look, floors, tone = RUBBLE) => { const h = z1 - z0 + 1000 * floors, foot = z0 > 0 ? 0 : -3; d.face([spot(w, 0, z0 + foot, 0), spot(w, w.long, z0 + foot, 0), spot(w, w.long, z1, 0), spot(w, 0, z1, 0)], w.n, look, tone, [[0, foot, w.long, h], [w.long, foot, w.long, h], [w.long, z1 - z0, w.long, h], [0, z1 - z0, w.long, h]]); };
 /** An iron crest: a rail on spikes. */
-const crest = (d, a, b, z, high, each, detail) => {
+export const crest = (d, a, b, z, high, each, detail) => {
   const { s, place } = d, long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(long / each)), at = (t, y) => place([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y]), wide = detail ? 0.06 : 0.14;
   s.bar(at(0, z + high * 0.55), at(1, z + high * 0.55), wide, "bronze", [0, 0, 1], wide, IRON);
   if (detail) for (let k = 0; k <= n; k += 1) s.bar(at(k / n, z), at(k / n, z + high * (k % 2 ? 0.8 : 1)), 0.06, "bronze", [1, 0, 0], 0.06, IRON);

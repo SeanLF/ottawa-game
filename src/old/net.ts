@@ -1,6 +1,7 @@
 import { type Kerb, kerbs } from "../roads.ts";
 import { bygone } from "./bygone.ts";
 import { inTown } from "./limits.ts";
+import { bridges } from "./quay.ts";
 import ohm from "./ohm.json" with { type: "json" };
 import more from "./streets.json" with { type: "json" };
 
@@ -12,7 +13,7 @@ type Test = (x: number, y: number, dx: number, dy: number) => Found | null;
 interface Found { name: string; off: number }
 /** `near` answers for the streets of 1893 as kerbs() does for those of today. */
 export interface Net { near: (x: number, y: number) => Kerb | null; streets: Street[]; /** Roads of today that were there. */ kept: Strip[]; /** Roads of today that were not there. */ gone: Strip[]; /** Streets that are no road today. */ lost: Strip[]; stood: (line: readonly number[]) => boolean }
-const CELL = 64, PACE = 8, SAME = 14, ALONG = 0.8, HALF = { main: 5.2, plain: 4.6, narrow: 2.2 };
+const CELL = 64, PACE = 8, SAME = 14, OVER = 4, ALONG = 0.8, HALF = { main: 5.2, plain: 4.6, narrow: 2.2 };
 const strips = (line: readonly number[], half: number): Strip[] => { const out: Strip[] = []; for (let k = 2; k < line.length; k += 2) out.push([line[k - 2], line[k - 1], line[k], line[k + 1], half]); return out; };
 /** Asks a set of lines whether one of them runs past a place in the same direction, not further off than `most`. */
 const beside = (lines: readonly { name: string; line: readonly number[] }[], most: number): Test => {
@@ -45,8 +46,8 @@ export const netOf = (ways: readonly (readonly number[])[]): Net => {
     const half = ((forth + back) * wide) / 2;
     for (const { line, found } of parted(at, wasThere)) if (found || !within(line)) { still.push({ name: found?.name ?? "", line }); kept.push(...strips(line, half)); streets.push({ name: found?.name ?? "", half, line }); } else gone.push(...strips(line, half));
   }
-  const isThere = beside(still, SAME);
+  const isThere = beside(still, SAME), over = beside(bridges, OVER), stoodAt: Test = (...at) => wasThere(...at) ?? over(...at);
   for (const { name, main, narrow, line } of then) { const half = main ? HALF.main : narrow ? HALF.narrow : HALF.plain; for (const bit of parted(line, isThere)) if (!bit.found && within(bit.line)) { streets.push({ name, half, line: bit.line }); lost.push(...strips(bit.line, half)); } }
-  bygone.net = { near: kerbs(streets.map(({ half, line }) => [0, 0, 1, 1, half, 0, 1, 0, 0, ...line])), streets, kept, gone, lost, stood: (line) => !within(line) || parted(line, wasThere).reduce((s, { line: { length }, found }) => s + (found ? length : -length), 0) >= 0 };
+  bygone.net = { near: kerbs([...streets, ...bridges].map(({ half, line }) => [0, 0, 1, 1, half, 0, 1, 0, 0, ...line])), streets, kept, gone, lost, stood: (line) => !within(line) || parted(line, stoodAt).reduce((s, { line: { length }, found }) => s + (found ? length : -length), 0) >= 0 };
   return bygone.net;
 };
