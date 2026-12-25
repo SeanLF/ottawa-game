@@ -1,6 +1,6 @@
 import table from "./wardrobe.json" with { type: "json" };
 
-export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean }
+export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean; spared?: boolean }
 export type Wear = readonly [coat: number, accent: number, leather: number, pieces: number];
 export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
 export const CUTS = ["parka", "puffer", "wool"] as const;
@@ -17,24 +17,30 @@ export const wearOf = (row: Row, cold: number, seed: number): Wear => {
 /** What is left of it under a roof: no gloves, and half of the hats and scarves in a pocket. */
 export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear => [coat, accent, trousers, on & ~(WORN.gloves | (toss(seed, 9) < 0.55 ? WORN.hat : 0) | (toss(seed, 10) < 0.5 ? WORN.scarf : 0))];
 const LEGS = legs.map((c) => `vec3(${[1, 3, 5].map((k) => ((Number.parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2).toFixed(4)).join()})`).join();
+export const ILL = 128;
 export const FITTED = `
 const vec3 LEGS[${legs.length}] = vec3[${legs.length}](${LEGS});
-attribute float garb; attribute float puff; attribute vec4 wear; uniform vec3 uSkull; flat varying float vGarb; flat varying vec3 vDye; bool gone;
+attribute float garb; attribute float puff; attribute vec4 wear; uniform vec3 uSkull; flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; bool gone;
 bool wears(float bit) { return mod(floor(wear.w / bit), 2.0) > 0.5; }
 vec3 dyeOf(float packed) { vec3 c = vec3(floor(packed / 65536.0), floor(mod(packed, 65536.0) / 256.0), mod(packed, 256.0)) / 255.0; return pow(c, vec3(2.2)); }
 bool hair() { return garb < 0.5 && uv.x > 0.6667 && uv.y > 0.5 && distance(position, uSkull) < 0.5; }
 vec3 combed(vec3 n) { if (!hair()) return n; vec3 d = position - uSkull; return normalize(vec3(d.x, max(d.y, -0.3 * length(d.xz)), d.z)); }
 vec3 fitted(vec3 p) {
-  float g = floor(garb + 0.5); bool hat = wears(1.0);
+  vIll = floor(wear.w / ${ILL}.0) / 7.0; float g = floor(garb + 0.5); bool hat = wears(1.0);
   gone = (g == 5.0 && !wears(2.0)) || ((g == 6.0 || g == 7.0) && !hat) || (g == 9.0 && !wears(8.0));
   if (g > 12.5) { gone = wears(g < 13.5 ? 8.0 : 1.0); g = 0.0; }
   if (g == 8.0 && !wears(4.0)) g = 0.0;
-  vGarb = g < 0.5 && hair() ? 0.25 : g; vDye = g < 3.5 ? dyeOf(wear.x) : g < 4.5 ? vec3(0.42, 0.33, 0.24) : g < 7.5 ? dyeOf(wear.y) : g < 9.5 ? dyeOf(wear.z) : LEGS[int(wear.w / 16.0)];
+  vGarb = g < 0.5 && hair() ? 0.25 : g; vDye = g < 3.5 ? dyeOf(wear.x) : g < 4.5 ? vec3(0.42, 0.33, 0.24) : g < 7.5 ? dyeOf(wear.y) : g < 9.5 ? dyeOf(wear.z) : LEGS[int(mod(wear.w, ${ILL}.0) / 16.0)];
   return hat ? p : uSkull + (p - uSkull) * (1.0 + puff * 1.5);
 }`;
 export const HIDDEN = "if (gone) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);";
 export const CLOTH = `
-flat varying float vGarb; flat varying vec3 vDye; uniform float uCut;
+flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; uniform float uCut;
+vec3 paleAt(vec3 c) {
+  float light = dot(c, vec3(0.3, 0.59, 0.11)), skin = vGarb > 0.1 ? 0.0 : smoothstep(1.2, 1.55, c.r / max(c.g, 0.004)) * smoothstep(1.02, 1.25, c.g / max(c.b, 0.004)) * (1.0 - smoothstep(3.2, 5.0, c.r / max(c.g, 0.004)));
+  vec3 dusty = mix(c, vec3(light) * vec3(1.05, 1.0, 0.88), 0.45) * 0.72, grey = pow(light, 0.95) * vec3(0.72, 0.8, 0.62);
+  return mix(c, mix(dusty, grey, skin), vIll);
+}
 float seamAt(float d, float w) { float e = max(fwidth(d), 0.0006); return 1.0 - smoothstep(w - e, w + e, abs(d)); }
 float quiltAt(vec2 at) { return vGarb < 2.5 && uCut > 0.5 && uCut < 1.5 ? abs(fract(at.y * 2.0 / 0.068) - 0.5) * 2.0 : -1.0; }
 vec3 clothAt(vec2 at) {
@@ -54,6 +60,6 @@ vec3 clothAt(vec2 at) {
 }`;
 export const clad = (s: { vertexShader: string; fragmentShader: string }, flat: boolean): void => {
   s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${HIDDEN}`).replace("mat3(pose) * normal", "mat3(pose) * combed(normal)");
-  if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${CLOTH}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);")
+  if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${CLOTH}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\nif (vIll > 0.0) diffuseColor.rgb = paleAt(diffuseColor.rgb);")
     .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nif (vGarb > 0.1 && vGarb < 0.5) normal = normalize(vNormal);\nif (vGarb > 0.5) { float quilt = quiltAt(vMapUv); if (quilt >= 0.0) normal = normalize(normal + (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz * (fract(vMapUv.y * 2.0 / 0.068) - 0.5) * 0.9); }");
 };
