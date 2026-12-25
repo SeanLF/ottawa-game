@@ -95,7 +95,7 @@ export const officers = async (stage: Pick<Site, "free" | "view"> & { crowd: () 
     /** Pulled off his horse: he stands beside it for a moment and then runs on foot. */
     unhorse: (p: Person, to: Spot): void => { const b = on.get(p); if (!b) return; Object.assign(p, to); Object.assign(b, { rides: false, fell: uni.uT.value, does: "walks" }); hand = null; sound.shout(heard(p), false); },
     /** A shot meets him: whether it is one too many. */
-    hurt: (p: Person, part: Part): boolean => { const left = (wounds.get(p) ?? health.full) - health.mountie[part], b = on.get(p); wounds.set(p, left); if (b) b.struck = uni.uT.value; return left <= 0; },
+    hurt: (p: Person, part: Part, much = 1): boolean => { const left = (wounds.get(p) ?? health.full) - health.mountie[part] * much, b = on.get(p); wounds.set(p, left); if (b) b.struck = uni.uT.value; return left <= 0; },
     /** After the crowd has moved: what they hold in their hands. */
     placed: (): void => armed?.([...on].map(([p, { fired }]) => ({ p, fired }))),
     /** Shot: he stays where he falls, his horse is left standing, and somebody else is sent. */

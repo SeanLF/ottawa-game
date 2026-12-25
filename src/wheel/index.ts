@@ -19,7 +19,7 @@ const use = (s: Slot): void => {
   if (s.hand) { show("hand", s.hand); if (s.hand !== "empty" && world.get().ride !== "walk") world.set({ ride: "walk" }); }
   else if (s.set) world.set(s.set);
   else if (s.run) input.run(s.run);
-  if (s.hand === "pistol" || (s.set?.ride && s.set.ride !== "walk")) last = s;
+  if ((s.hand && s.hand !== "empty") || (s.set?.ride && s.set.ride !== "walk")) last = s;
 };
 const away = (s: Slot): void => { last = s; if (s.hand) show("hand", "empty"); else world.set({ ride: "walk" }); };
 const shut = (): void => { show("wheel", null); input.layer("thumb", false); input.layer("wheel", false); };

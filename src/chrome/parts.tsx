@@ -92,7 +92,8 @@ const Round = () => {
       {hurts > 0 && <i key={`hurt ${hurts}`} aria-hidden className="pointer-events-none! fixed inset-0 animate-hurt opacity-0 shadow-[inset_0_0_140px_36px_#d0021bdd]" />}
       {sight !== "off" && !busy && (
         <span aria-hidden className="pointer-events-none! fixed top-1/2 left-1/2 size-0">
-          <i className={cn("absolute -top-0.75 -left-0.75 size-1.5 rounded-full bg-white shadow-[0_0_0_1px_#0006] transition-[scale] duration-100", sight === "aim" && "scale-50")} />
+          {sight === "scope" && <svg viewBox="-100 -100 200 200" className="absolute -top-[42vh] -left-[42vh] size-[84vh] rounded-full stroke-black shadow-[0_0_0_200vmax_#000,inset_0_0_60px_#000]"><path d="M-100 0H-6M6 0H100M0 -100V-6M0 6V100" strokeWidth="0.5" /><path d="M-100 0H-45M45 0H100M0 45V100" strokeWidth="2" /></svg>}
+          <i className={cn("absolute -top-0.75 -left-0.75 size-1.5 rounded-full bg-white shadow-[0_0_0_1px_#0006] transition-[scale] duration-100", sight === "aim" && "scale-50", sight === "scope" && "opacity-0")} />
           {hits > 0 && <svg key={hits} viewBox="0 0 24 24" className={cn("absolute top-0 left-0 -translate-1/2 animate-mark stroke-2 opacity-0 drop-shadow-[0_0_1px_#0009]", hit === "head" || hit === "down" ? "size-8.5" : "size-6", hit === "down" ? "stroke-[#ff453a]" : "stroke-white")}><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" /></svg>}
         </span>
       )}

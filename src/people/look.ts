@@ -1,3 +1,4 @@
+import type { GunId } from "../games/zombies/guns.ts";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
@@ -255,8 +256,8 @@ const hounds = async (acts: DogAct[], ill = 0, back = 4.2) => {
   renderer.render(scene, camera);
   return [`${renderer.info.render.triangles} triangles, ${renderer.info.render.calls} calls`];
 };
-const held = async (shots: [aim: number, kick: number, load: number, view: "eyes" | "beside" | "back" | "hands", row?: number][], across: number) => {
-  const scene = stage(), { weapon } = await import("../games/zombies/weapon"), own = await weapon(scene), floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9aa0a3, roughness: 0.95 })), rows = Math.ceil(shots.length / across), w = innerWidth / across, h = innerHeight / rows;
+const held = async (id: GunId, shots: [aim: number, kick: number, load: number, view: "eyes" | "beside" | "back" | "hands", row?: number][], across: number) => {
+  const scene = stage(), { weapon } = await import("../games/zombies/weapon"), own = await weapon(scene, id), floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9aa0a3, roughness: 0.95 })), rows = Math.ceil(shots.length / across), w = innerWidth / across, h = innerHeight / rows;
   scene.add(floor);
   renderer.setScissorTest(true);
   shots.forEach(([aim, kick, load, view, row = 60], k) => {
@@ -266,7 +267,7 @@ const held = async (shots: [aim: number, kick: number, load: number, view: "eyes
     camera.position.fromArray({ eyes: [0, 1.66, 0], hands: [-0.55, 1.75, -0.95], beside: [-3.2, 1.5, 0.6], back: [-1.1, 1.9, -2.6] }[view]);
     if (view === "hands") camera.lookAt(0.05, 1.5, -0.42); else if (!first) camera.lookAt(0, 1.1, 0.2);
     camera.updateMatrixWorld();
-    own.first(eye, first, { aim, kick, load, step: 0.6, go: 0 });
+    own.first(eye, first, { aim, kick, since: kick ? 0.04 : 9, load, step: 0.6, go: 0 });
     own.hold.figure.whole.visible = !first;
     own.hold.figure.play([row, 1, 1, 0], 0);
     own.hold.carry(row);
