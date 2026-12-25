@@ -1,6 +1,8 @@
 import type { Kind } from "../bodies";
 import { lots, me } from "../core";
 import { past } from "../past";
+import { stands } from "../people/level";
+import type { Shut } from "../shut";
 import { flow, layers } from "../world";
 import type { Box } from "./sight";
 import rules from "./rules.json" with { type: "json" };
@@ -9,7 +11,7 @@ import { type Moment, type Path, spot, type Timetable, type Trip } from "./timet
 
 export interface Person { kind: number; x: number; y: number; z: number; face: number; size: number; pace: number; way: number; forth: boolean; s: number; side: number; act: number[]; own: number }
 interface Waiter { body: Person; call: Call; stop: number; home: [number, number]; phase: number; mode: string }
-interface Land { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; crowd: () => Person[] | null }
+interface Land { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; shut?: Shut; crowd: () => Person[] | null }
 interface Ride { boxes: Box[]; now: Moment; load: number; pace?: { late: number }; kind?: { seats: number } }
 export interface Plan { each: number; line: number; people: number; inside: boolean; dream: boolean; /** The trams of the 1890s. */ old?: boolean; place: (path: Path, s: number, k: number, stop: number) => { x: number; y: number; face: number } | null; door: (ride: Ride, x: number, y: number, stop: number) => [x: number, y: number] }
 const { wait } = rules, DOOR = 1.42, KERB = 2.9;
@@ -25,7 +27,7 @@ export const queue = async (book: Timetable, fleet: Map<Trip, Ride>, land: Land,
   const kinds = (await fetch("/models/folk/index.json").then((r) => r.json())) as Kind[], chance = lots(4711), byStop = calls(book.trips), here = new Map<string, Waiter>();
   let next = -1e9;
   const act = (w: Waiter, mode: string, pace = 0): void => { if (w.mode === mode) return; w.mode = mode; const { acts } = kinds[w.body.kind], [first, count, fps, speed] = acts[mode] ?? acts.stand; w.body.act = [first, count, speed ? (fps * pace) / speed : fps, w.phase * count]; };
-  const stand = (w: Waiter) => land.deck(w.body.x, w.body.y) ?? land.height(w.body.x, w.body.y) ?? w.body.z;
+  const stand = (w: Waiter) => stands(land, w.body.x, w.body.y) ?? w.body.z;
   const fill = (clock: number, people: Person[]): void => {
     const model = people.find((p) => p.pace > 0);
     if (!model) return;
@@ -39,7 +41,7 @@ export const queue = async (book: Timetable, fleet: Map<Trip, Ride>, land: Land,
         if (!at || !plan.inside && land.solid(at.x, at.y) || land.height(at.x, at.y) === null) continue;
         const kind = Math.floor(chance() * kinds.length), near = far < 45 && next > 0, a = Math.atan2(at.y - y, at.x - x) + chance(), from = near ? [at.x + Math.cos(a) * 14, at.y + Math.sin(a) * 14] : [at.x, at.y], ok = !plan.inside && !land.solid(from[0], from[1]);
         const w: Waiter = { body: { ...model, kind, x: ok ? from[0] : at.x, y: ok ? from[1] : at.y, z: 0, face: at.face + (chance() - 0.5) * 1.1, size: 0.94 + chance() * 0.1, pace: 0, act: [0, 1, 0, 0], own: Math.floor(chance() * 4096) }, call, stop, home: [at.x, at.y], phase: chance(), mode: "" };
-        w.body.z = land.deck(w.body.x, w.body.y) ?? land.height(w.body.x, w.body.y) ?? 0;
+        w.body.z = stands(land, w.body.x, w.body.y) ?? 0;
         act(w, "stand");
         here.set(name, w);
         people.push(w.body);

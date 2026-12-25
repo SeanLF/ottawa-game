@@ -1,5 +1,6 @@
 import { tune } from "./furniture/phases.ts";
-export interface Net { ways: number[][]; trim: number[]; lights: [x: number, y: number, r: number, axis: number][]; stops?: [way: number, end: number, light: number, metres: number][]; turns?: [way: number, end: number, lanes: number[]][] }
+import { closes, type Piece } from "./shut.ts";
+export interface Net { ways: number[][]; trim: number[]; lights: [x: number, y: number, r: number, axis: number][]; stops?: [way: number, end: number, light: number, metres: number][]; turns?: [way: number, end: number, lanes: number[]][]; /** Roads for cars alone. */ shut?: Piece[] }
 const kept = new Map<string, Promise<unknown>>();
 const once = <T>(url: string): Promise<T> => {
   const had = kept.get(url) as Promise<T> | undefined;
@@ -9,7 +10,7 @@ const once = <T>(url: string): Promise<T> => {
   made.catch(() => kept.delete(url));
   return made;
 };
-export const drives = () => once<Net>("/drives").then((net) => { tune(net.lights); return net; });
+export const drives = () => once<Net>("/drives").then((net) => { tune(net.lights); closes(net.shut ?? []); return net; });
 export const walks = () => once<number[][]>("/walks");
 export const beside = (at: number[], off: number) => {
   const out: number[] = [], n = at.length / 2;

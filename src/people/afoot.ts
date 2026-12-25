@@ -4,6 +4,8 @@ const HEAD = 2.4, STEEP = 0.08, DIP = 1, LEVEL = 1.6, PACE = 0.13, AHEAD = [2, 4
 const wet = (land: Shore, x: number, y: number): boolean => (land.at?.(x, y)?.wet?.(x, y) ?? null) !== null;
 export const dry = (land: Shore, x: number, y: number): boolean => !wet(land, x, y) || land.deck(x, y) !== null;
 const tread = (land: Land, x: number, y: number, z: number): number | null => { const low = land.low?.(x, y) ?? null; if (low !== null && z < low + HEAD) return low; const ground = land.height(x, y), deck = land.deck(x, y); return deck !== null && (ground === null || z > deck - HEAD || wet(land, x, y)) ? deck : ground; };
+/** What is under feet at this height. */
+export const feet = (land: Land, x: number, y: number, z: number): number | null => land.on?.(x, y, z) ?? tread(land, x, y, z);
 export const footfall = (land: Land, { x, y, z, face }: { x: number; y: number; z: number; face: number }): number | null => {
   const step = land.on?.(x, y, z) ?? null;
   if (step !== null) return step;

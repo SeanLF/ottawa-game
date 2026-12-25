@@ -32,6 +32,8 @@ import { games, type Stage } from "./games";
 import { tempo } from "./games/tempo";
 import { wheel } from "./wheel";
 import { dry } from "./people/afoot";
+import { stands as levelAt } from "./people/level";
+import { shutAt } from "./shut";
 import { bushes } from "./people/bushes";
 import { furniture } from "./furniture";
 import { houses } from "./houses";
@@ -204,8 +206,8 @@ outskirts.catch(() => null).then(() => sprout(scene)).then(() => { grown = true;
 /** The Rideau Centre with its doors, which nobody had built in the 1890s. */
 const halls = (): Inside | null => (past() ? null : mall.now);
 const inDoors = () => me.indoors !== null && me.indoors !== undefined, shown = () => [...blocks.values()].filter(doors.shown), started = async () => { while (blocks.size < 9 && performance.now() < 6000) await wait(60); open = true; };
-const stuff = late("stuff", Promise.all([marked, laid.catch(() => null)]).then(([marks]) => furniture(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y), marks.holds)));
-const floor = { ...land, deck: deckAt, on: spiralAt, height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
+const floor = { ...land, deck: deckAt, on: spiralAt, shut: (x: number, y: number, z: number): boolean => !past() && shutAt(x, y, z), height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)) };
+const stuff = late("stuff", Promise.all([marked, laid.catch(() => null)]).then(([marks]) => furniture(scene, blocks, (x, y) => levelAt(floor, x, y), marks.holds)));
 late("day", days());
 const beds = bushes((x, y) => { const b = blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`); return (b?.older ?? b)?.grove; }, () => Boolean(me.dream));
 const crowd = late("crowd", started().then(() => folk(life, { ...floor, at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)), posts: (x, y): { x: number; y: number; r: number; moving?: boolean }[] => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y), wheels.now?.posts(x, y), buses.now?.posts(x, y)), lure: lure(shown, () => chillOf(world.get().month, day.air().snow)), rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));
@@ -250,7 +252,7 @@ const pointer = hands(canvas, { glide: beat.twice, stride: walker.stride, tap: (
 } });
 tell.start({ canvas, camera, things: put, pointer: pointer.at, hit: (x, y) => { const room = walker.indoors(); return room ? room.hit(x, y) : hit(x, y); }, around: () => blocks.values(), street: (x, y) => streetAt(ways(), x, y),
   called: (own) => put.books.called(own) || (sights.now?.[0].list.find((m) => m.own.includes(own))?.name ?? ""), room: (x, y, z) => { const room = walker.indoors(); return room ? room.called(x, y, z) : null; },
-  bodies: () => bodiesOf([...(wheels.now?.rides ?? []), ...frost.small()], buses.now?.rides ?? [], crowd.now?.people ?? [], (x, y) => deckAt(x, y) ?? land.height(x, y) ?? 0) });
+  bodies: () => bodiesOf([...(wheels.now?.rides ?? []), ...frost.small()], buses.now?.rides ?? [], crowd.now?.people ?? [], (x, y) => levelAt(floor, x, y) ?? 0) });
 const point = (dt: number): void => {
   const room = walker.indoors(), trip = walker.trip(), mark = room?.pin ?? pin, at = pointer.at();
   if (trip && aim) { mark.show(dt, aim, Math.min(1, (1 - trip.t) * 3)); return; }
@@ -376,7 +378,7 @@ const survey = (): void => {
   sights.now?.[0].show(put.books.hidden, past() ? missing : undefined);
   sights.now?.[0].firm(land.height);
   tall.settle(me.x, me.y, (land.height(me.x, me.y) ?? 0) + me.lift);
-  put.step((x, y) => deckAt(x, y) ?? land.height(x, y));
+  put.step((x, y) => levelAt(floor, x, y));
   props.show(me.x, me.y, me.lift);
   if (!placed && !land.coming(me.x, me.y)) {
     placed = true;
