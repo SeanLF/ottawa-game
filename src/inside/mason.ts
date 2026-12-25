@@ -1,12 +1,14 @@
 import * as THREE from "three";
+import { pointed } from "./gothic.ts";
 import type { Point, Segment } from "./plan.ts";
 import { Shell, type Spot, type Tint } from "./shell.ts";
 
 export type Side = readonly [out: number, up: number];
-/** An opening in a wall: its middle and half its width along the wall, from `low` to `top`; a round one ends in a half circle. */
-export interface Hole { at: number; half: number; low: number; top: number; round: boolean }
+/** An opening in a wall: its middle and half its width along the wall, from `low` to `top`; a round one ends in a half circle, a pointed one in a pointed arch. */
+export interface Hole { at: number; half: number; low: number; top: number; round: boolean; pointed?: boolean }
 const ARC = 20;
-export const outlineOf = ({ at, half, low, top, round }: Hole): Point[] => {
+export const outlineOf = ({ at, half, low, top, round, pointed: sharp }: Hole): Point[] => {
+  if (sharp) return pointed(at, half, low, top - low - half * Math.sqrt(3));
   const spring = round ? top - half : top, head: Point[] = round ? Array.from({ length: ARC - 1 }, (_, k): Point => { const a = Math.PI * (k + 1) / ARC; return [at + half * Math.cos(a), spring + half * Math.sin(a)]; }) : [];
   return [[at - half, low], [at + half, low], [at + half, spring], ...head, [at - half, spring]];
 };
@@ -45,6 +47,8 @@ export class Mason extends Shell {
     const n = flutes ? flutes * 4 : round, dent = [0, 0.045, 0.06, 0.045];
     this.sheet(section.map(([r, h]) => Array.from({ length: n }, (_, k): Spot => { const a = 2 * Math.PI * k / n, q = flutes ? r * (1 - dent[k % 4]) : r; return [x + q * Math.cos(a), y + q * Math.sin(a), foot + h]; })), tint, undefined, true);
   }
+  /** A bar between two places in the air; one that climbs is as thick as one that lies. */
+  beam([ax, ay, az]: Spot, [bx, by, bz]: Spot, thick: number, tint: Tint) { const far = Math.hypot(bx - ax, by - ay) || 0.01, tall = Math.min(thick * 3, thick * Math.hypot(far, bz - az) / far); this.box([ax, ay, bx, by], az - tall / 2, az + tall / 2, thick, tint, 0, 1, bz - az); }
   /** A box with its middle at a place, turned: long along the way it is turned, wide across. */
   block([x, y]: Point, turn: number, [a0, a1]: Point, [b0, b1]: Point, [low, high]: Point, tint: Tint) {
     const c = Math.cos(turn), s = Math.sin(turn), at = (a: number, b: number): Point => [x + c * a - s * b, y + s * a + c * b], mid = (b0 + b1) / 2;

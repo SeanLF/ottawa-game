@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 type Pen = CanvasRenderingContext2D;
-export type Drawn = "stone" | "marble" | "carpet" | "pile" | "wood" | "vault" | "rubble" | "copper";
+export type Drawn = "stone" | "marble" | "carpet" | "pile" | "wood" | "vault" | "rubble" | "copper" | "ashlar" | "books" | "slabs" | "parquet";
 const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const smooth = (a: number, b: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -90,7 +90,42 @@ const copper = (g: Pen): void => {
   for (let k = 0; k < 420; k += 1) fill(g, `rgba(${chance() < 0.4 ? "60,70,50" : "230,255,240"},${0.05 + chance() * 0.1})`, chance() * 1024, chance() * 1024, 3 + chance() * 12, 40 + chance() * 200);
   for (let k = 0; k < 8; k += 1) { fill(g, "rgba(235,255,245,0.5)", k * 128, 0, 4, 1024); fill(g, "rgba(16,42,36,0.55)", k * 128 + 4, 0, 5, 1024); }
 };
-const KINDS: Record<Drawn, { size: number; metres: number; how: (g: Pen, ground: string) => void }> = { vault: { size: SIZE, metres: 1, how: plaster }, stone: { size: 1024, metres: 2.6, how: stone }, marble: { size: 1024, metres: 4.2, how: marble }, carpet: { size: 1024, metres: 5, how: carpet }, pile: { size: 1024, metres: 5, how: pile }, wood: { size: 1024, metres: 2.4, how: wood }, rubble: { size: 1024, metres: 3.4, how: rubble }, copper: { size: 1024, metres: 4.4, how: copper } };
+/** Smooth pale blocks of limestone in rows, with thin dark joints. */
+const ashlar = (g: Pen): void => {
+  const chance = lots(61), rows = 8, high = 1024 / rows;
+  fill(g, "#fff");
+  for (let j = 0; j < rows; j += 1) { let x = -chance() * 200; while (x < 1024) { const wide = 210 + chance() * 190, v = 232 + chance() * 23; for (const q of [0, 1024]) { fill(g, `rgb(${v},${v - 3},${v - 9})`, x + q, j * high, wide, high); fill(g, "rgba(70,62,48,0.5)", x + q, j * high, 2.5, high); } x += wide; } fill(g, "rgba(70,62,48,0.5)", 0, j * high, 1024, 2.5); }
+  for (let k = 0; k < 900; k += 1) fill(g, `rgba(150,130,98,${0.04 + chance() * 0.09})`, chance() * 1024, chance() * 1024, 6 + chance() * 26, 3 + chance() * 8);
+};
+/** Shelves full of books, six to a drawing. */
+const books = (g: Pen): void => {
+  const chance = lots(83), inks = ["#5b2a22", "#7a3a26", "#33402f", "#2c3a4c", "#6d5a36", "#8b7a55", "#40302a", "#7f2f2f", "#a08a62", "#4a4a44"], high = 1024 / 6;
+  fill(g, "#2a1a10");
+  for (let j = 0; j < 6; j += 1) {
+    const foot = (j + 1) * high - 11;
+    let x = 0;
+    while (x < 1024) { const ink = inks[Math.floor(chance() * inks.length)], many = 3 + Math.floor(chance() * 9), tall = high * (0.58 + chance() * 0.24), band = chance() < 0.6; for (let k = 0; k < many && x < 1024; k += 1) { const wide = 9 + chance() * 9, up = tall * (0.96 + chance() * 0.05); fill(g, ink, x, foot - up, wide, up); fill(g, "rgba(0,0,0,0.38)", x + wide - 1.5, foot - up, 1.5, up); fill(g, "rgba(255,240,210,0.13)", x + 1, foot - up, 2, up); if (band) fill(g, "rgba(222,186,112,0.6)", x + 1, foot - up * 0.8, wide - 3, 4); x += wide; } if (chance() < 0.2) x += 14 + chance() * 30; }
+    fill(g, "#9a6a38", 0, foot, 1024, 11);
+    fill(g, "rgba(0,0,0,0.45)", 0, foot + 11 - high, 1024, 14);
+  }
+};
+/** Long pale slabs with thin joints and a few veins. */
+const slabs = (g: Pen): void => {
+  const chance = lots(71);
+  for (let j = 0; j < 4; j += 1) for (let k = 0; k < 2; k += 1) { const v = 232 + chance() * 20, x = k * 512 + (j % 2) * 256; for (const q of [0, -1024]) { fill(g, `rgb(${v},${v - 3},${v - 9})`, x + q, j * 256, 512, 256); fill(g, "rgba(90,84,70,0.5)", x + q, j * 256, 3, 256); } fill(g, "rgba(90,84,70,0.5)", 0, j * 256, 1024, 3); }
+  for (let k = 0; k < 500; k += 1) fill(g, `rgba(150,140,120,${0.05 + chance() * 0.1})`, chance() * 1024, chance() * 1024, 8 + chance() * 60, 1 + chance() * 3);
+};
+/** A floor of three woods: a star in every square, and strips between them. */
+const parquet = (g: Pen): void => {
+  const chance = lots(97), pale = "#d9a85f", red = "#a85a30", dark = "#6b3a1e", star = (r: number, turn: number, c: string): void => { g.fillStyle = c; g.beginPath(); for (let k = 0; k < 4; k += 1) { const a = turn + Math.PI * k / 2; g.lineTo(512 + r * Math.cos(a), 512 + r * Math.sin(a)); } g.closePath(); g.fill(); };
+  fill(g, pale);
+  for (let i = 0; i < 16; i += 1) for (let j = 0; j < 16; j += 1) { const long = (i + j) % 2; for (let k = 0; k < 4; k += 1) fill(g, (k + i) % 4 === 1 ? red : (k + j) % 5 === 3 ? "#c48a48" : pale, i * 64 + (long ? 0 : k * 16), j * 64 + (long ? k * 16 : 0), long ? 63 : 15, long ? 15 : 63); }
+  star(470, 0, dark); star(446, 0, pale); star(400, 0, red); star(376, 0, pale); star(250, Math.PI / 4, dark); star(232, Math.PI / 4, "#e2b670"); star(150, 0, red); star(100, 0, pale); star(46, 0, dark);
+  for (const at of [0, 984]) { fill(g, dark, at, 0, 40, 1024); fill(g, dark, 0, at, 1024, 40); }
+  for (const at of [40, 960]) { fill(g, "#e2b670", at, 40, 24, 944); fill(g, "#e2b670", 40, at, 944, 24); }
+  for (let k = 0; k < 1500; k += 1) fill(g, `rgba(60,30,10,${0.03 + chance() * 0.06})`, chance() * 1024, chance() * 1024, 2 + chance() * 60, 1.5);
+};
+const KINDS: Record<Drawn, { size: number; metres: number; how: (g: Pen, ground: string) => void }> = { vault: { size: SIZE, metres: 1, how: plaster }, stone: { size: 1024, metres: 2.6, how: stone }, marble: { size: 1024, metres: 4.2, how: marble }, carpet: { size: 1024, metres: 5, how: carpet }, pile: { size: 1024, metres: 5, how: pile }, wood: { size: 1024, metres: 2.4, how: wood }, rubble: { size: 1024, metres: 3.4, how: rubble }, copper: { size: 1024, metres: 4.4, how: copper }, ashlar: { size: 1024, metres: 3.4, how: ashlar }, books: { size: 1024, metres: 2.56, how: books }, slabs: { size: 1024, metres: 2.8, how: slabs }, parquet: { size: 1024, metres: 2.6, how: parquet } };
 const made = new Map<string, THREE.Texture>();
 /** A surface drawn by the page itself. Every hall shares it; its colour is in the shape or the material, only a carpet is drawn on its own `ground`. */
 export const drawn = (kind: Drawn, ground = "#ffffff"): THREE.Texture => {

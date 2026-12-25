@@ -14,13 +14,19 @@ const ceiling = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("barrel"), radius: metre, spring: metre, bays: z.array(bay) }),
   /** A flat border round one sunk field, with a rim of metal. */
   z.strictObject({ kind: z.literal("tray"), border: metre, deep: metre }),
+  /** Arches on both sides under a pointed vault with ribs: `half` from its middle to the arches, `low` over the aisles behind them, `side` the height of the vaults across it. */
+  z.strictObject({ kind: z.literal("nave"), half: metre, low: metre, spring: metre, side: metre, bays: z.int() }),
+  /** A fan vault on one column in the middle and on a ring of piers, `inner` metres away from it, with a passage behind them. */
+  z.strictObject({ kind: z.literal("fan"), inner: metre, low: metre, spring: metre, core: metre, reach: metre }),
+  /** A dome over floors of books: `front` is where the bookcases end that stand out into the room, `ring` and `rim` how wide and how high its lantern begins. */
+  z.strictObject({ kind: z.literal("dome"), floors: z.array(metre), front: metre, sill: metre, spring: metre, side: metre, ring: metre, rim: metre }),
   /** Nothing: one looks up into the yard round it. */
   z.strictObject({ kind: z.literal("open") }),
   /** A shallow vault along x between two low walls. */
   z.strictObject({ kind: z.literal("arc"), spring: metre, ribs: z.int() }),
 ]);
-const room = z.strictObject({ id: z.string(), name: z.string(), level: z.int(), box, high: metre, walls: z.enum(["stone", "wood", "plaster"]), /** How high the wood goes on a plastered wall, or on one that is all wood. */ panel: metre.default(0), floor: z.enum(["marble", "carpet", "wood"]), ceiling, /** Heights of the mouldings on its walls. */ courses: z.array(metre).default([]), /** The stone foot of its walls. */ foot: metre.default(0.3) });
-const way = z.strictObject({ box, level: z.int(), high: metre, round: z.boolean().default(false) });
+const room = z.strictObject({ id: z.string(), name: z.string(), level: z.int(), box, /** How many sides it has: a round one has many, all equally far from its middle. */ sides: z.int().default(4), high: metre, walls: z.enum(["stone", "wood", "plaster"]), /** How high the wood goes on a plastered wall, or on one that is all wood. */ panel: metre.default(0), floor: z.enum(["marble", "carpet", "wood"]), ceiling, /** Heights of the mouldings on its walls. */ courses: z.array(metre).default([]), /** The stone foot of its walls. */ foot: metre.default(0.3) });
+const way = z.strictObject({ box, level: z.int(), high: metre, round: z.boolean().default(false), pointed: z.boolean().default(false) });
 const stair = z.strictObject({ box, levels: pair, /** To which side it goes up. */ up: side, steps: z.int(), high: metre });
 const window = z.strictObject({ room: z.string(), side, at: metre, sill: metre, half: metre, straight: metre, round: z.boolean().default(true) });
 const column = z.strictObject({ level: z.int(), at: z.array(pair), base: metre, high: metre, thick: metre, /** The block of the beam that lies on it: as wide as this, back to the wall, so high. */ block: z.strictObject({ wide: metre, deep: metre, high: metre }) });
@@ -40,7 +46,7 @@ export const blueprint = z.strictObject({
   approach: z.strictObject({ floors: z.array(z.strictObject({ box, up: z.tuple([metre, metre, metre]) })), walls: z.array(z.strictObject({ line: box, from: metre, high: metre })), /** They lie within the outline that the house has on the map, so that only the way to its door may lead over them. */ within: z.boolean().default(false), /** Steps that the outside of the house does not have. */ steps: z.array(z.strictObject({ box, from: metre, high: metre })).default([]), tone: tone.optional() }).optional(),
   /** In which cities one can go in. */ cities: z.array(z.enum(STYLES)).default(["today", "solarpunk", "cyberpunk"]),
   levels: z.array(z.strictObject({ level: z.int(), z: metre })),
-  rooms: z.array(room), ways: z.array(way), stairs: z.array(stair), windows: z.array(window), columns: z.array(column), yard: yard.optional(), /** What its stone and its vaults are, when they are not smooth blocks and coffers. */ clad: z.strictObject({ stone: z.enum(["stone", "rubble"]), vault: z.enum(["vault", "copper"]) }).optional(), things: z.array(thing),
+  rooms: z.array(room), ways: z.array(way), stairs: z.array(stair), windows: z.array(window), columns: z.array(column), yard: yard.optional(), /** What some of its surfaces are, when they are not smooth blocks, coffers, squares of marble and carpet. */ clad: z.strictObject({ stone: z.enum(["rubble", "ashlar"]), vault: z.enum(["copper", "books"]), marble: z.literal("slabs"), carpet: z.literal("parquet") }).partial().optional(), things: z.array(thing),
   /** Who stands there, and the lines along which people walk. */
   people: z.array(z.strictObject({ level: z.int(), at: pair, turn: metre, act, up: metre.default(0), /** Which of the people it is, when that matters. */ body: z.string().optional(), in: only })),
   walks: z.array(z.strictObject({ level: z.int(), busy: metre, line: z.array(pair) })),
@@ -62,6 +68,12 @@ export type Box = [x0: number, y0: number, x1: number, y1: number];
 const TOUCH = 0.05, BIG = 40;
 export const cornersOf = ([x0, y0, x1, y1]: Box): Point[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 export const edgesOf = (b: Box): Segment[] => { const c = cornersOf(b); return c.map((p, k): Segment => [...p, ...c[(k + 1) % 4]]); };
+/** The walls of a room, the front one first, then round to the right. */
+export const sidesOf = ({ box, sides }: Pick<Blueprint["rooms"][number], "box" | "sides">): Segment[] => {
+  if (sides === 4) return edgesOf(box);
+  const [x0, y0, x1, y1] = box, r = (x1 - x0) / 2 / Math.cos(Math.PI / sides), at = (k: number): Point => { const a = -Math.PI / 2 + Math.PI * (2 * k - 1) / sides; return [(x0 + x1) / 2 + r * Math.cos(a), (y0 + y1) / 2 + r * Math.sin(a)]; };
+  return Array.from({ length: sides }, (_, k): Segment => [...at(k), ...at(k + 1)]);
+};
 /** The part of a line that lies in a box, from 0 to 1 along it. */
 const span = ([ax, ay, bx, by]: Segment, [x0, y0, x1, y1]: Box): Point | null => {
   let from = 0, to = 1;
@@ -97,18 +109,18 @@ export const placed = ({ at, facing }: Pick<Blueprint, "at" | "facing">) => {
 };
 /** The plan that the walk rules, the doors and the map ask, made from the data of a hall. */
 export const planOf = (h: Omit<Blueprint, "looks">): Plan => {
-  const { page, turn } = placed(h), line = ([ax, ay, bx, by]: Segment): Segment => [...page([ax, ay]), ...page([bx, by])], plate = (b: Box): Plate => ({ outer: cornersOf(b).map(page), holes: [] }), { door } = h, out = turn(-90);
+  const { page, turn } = placed(h), line = ([ax, ay, bx, by]: Segment): Segment => [...page([ax, ay]), ...page([bx, by])], ring = (r: Blueprint["rooms"][number]): Plate => ({ outer: sidesOf(r).map(([x, y]) => page([x, y])), holes: [] }), plate = (b: Box): Plate => ({ outer: cornersOf(b).map(page), holes: [] }), { door } = h, out = turn(-90);
   const doors: Door[] = [{ at: page([0, door.thick]), out: [Math.cos(out), Math.sin(out)], level: door.level, street: h.street, to: door.to, half: door.open, open: door.open, high: door.high, run: 1, porch: door.porch && { ...door.porch, ...(h.approach?.within ? { floors: h.approach.floors.map(({ box: [x0, y0, x1, y1], up }): Slab => ({ box: [x0, y0, x1, y1], up })), walls: h.approach.walls.map((w): Segment => [...w.line]) } : {}) } }];
   const ramps: Ramp[] = h.stairs.map(({ box: [x0, y0, x1, y1], levels, up }) => {
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, ends: Record<typeof up, [Point, Point, number]> = { front: [[mx, y1], [mx, y0], (x1 - x0) / 2], back: [[mx, y0], [mx, y1], (x1 - x0) / 2], left: [[x1, my], [x0, my], (y1 - y0) / 2], right: [[x0, my], [x1, my], (y1 - y0) / 2] }, [low, high, half] = ends[up];
     return { levels: [levels[0], levels[1]], low: page(low), high: page(high), half, still: true };
   });
   const stories: Story[] = h.levels.map(({ level, z: up }) => {
-    const rooms = h.rooms.filter((r) => r.level === level), ways = h.ways.filter((w) => w.level === level), open = through(h, level), floor = h.street + up, next = [...rooms.map((r) => r.box), ...h.stairs.filter((s) => s.levels.includes(level)).map((s) => s.box)];
-    const walls = [...rooms.flatMap((r) => edgesOf(r.box).flatMap((w) => beside(w, gaps(w, open)))), ...ways.flatMap((w) => edgesOf(w.box).filter((e) => !next.some((b) => edgesOf(b).some((o) => lies(e, o)))))];
+    const rooms = h.rooms.filter((r) => r.level === level), ways = h.ways.filter((w) => w.level === level), open = through(h, level), floor = h.street + up, next = [...rooms.flatMap(sidesOf), ...h.stairs.filter((s) => s.levels.includes(level)).flatMap((s) => edgesOf(s.box))];
+    const walls = [...rooms.flatMap((r) => sidesOf(r).flatMap((w) => beside(w, gaps(w, open)))), ...ways.flatMap((w) => edgesOf(w.box).filter((e) => !next.some((o) => lies(e, o))))];
     return {
-      level, floor, ceiling: floor + Math.max(...rooms.map((r) => r.high)), plates: [...rooms.map((r) => plate(r.box)), ...ways.map((w) => plate(w.box))], over: [], holes: [], walls: walls.map(line), rails: [],
-      rooms: rooms.map((r): Room => { const [x0, y0, x1, y1] = r.box; return { name: r.name, kind: "hall", group: "hall", area: Math.min(BIG, x1 - x0) * Math.min(BIG, y1 - y0), at: page([(x0 + x1) / 2, (y0 + y1) / 2]), floor: [plate(r.box)], solid: [], glass: [], front: [], door: null, shut: false }; }),
+      level, floor, ceiling: floor + Math.max(...rooms.map((r) => r.high)), plates: [...rooms.map(ring), ...ways.map((w) => plate(w.box))], over: [], holes: [], walls: walls.map(line), rails: [],
+      rooms: rooms.map((r): Room => { const [x0, y0, x1, y1] = r.box; return { name: r.name, kind: "hall", group: "hall", area: Math.min(BIG, x1 - x0) * Math.min(BIG, y1 - y0), at: page([(x0 + x1) / 2, (y0 + y1) / 2]), floor: [ring(r)], solid: [], glass: [], front: [], door: null, shut: false }; }),
       ways: h.walks.filter((w) => w.level === level).map((w, k) => [1, k * 2, k * 2 + 1, w.busy, ...w.line.flatMap(page)]),
     };
   });
@@ -117,7 +129,7 @@ export const planOf = (h: Omit<Blueprint, "looks">): Plan => {
 /** Whether one line lies on another. */
 const lies = ([ax, ay, bx, by]: Segment, [cx, cy, dx, dy]: Segment): boolean => { const long = Math.hypot(dx - cx, dy - cy), far = (x: number, y: number) => Math.abs((x - cx) * (dy - cy) - (y - cy) * (dx - cx)) / long; return far(ax, ay) < TOUCH * 2 && far(bx, by) < TOUCH * 2; };
 const hullOf = (h: Pick<Blueprint, "rooms" | "ways" | "stairs" | "door">): Point[] => {
-  const all = [...h.rooms.map((r) => r.box), ...h.ways.map((w) => w.box), ...h.stairs.map((s) => s.box), doorBox(h)], points = all.flatMap(cornersOf).sort((a, b) => a[0] - b[0] || a[1] - b[1]), half = (list: Point[]): Point[] => { const out: Point[] = []; for (const p of list) { while (out.length > 1) { const [a, b] = out.slice(-2); if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break; out.pop(); } out.push(p); } return out.slice(0, -1); };
+  const all = [...h.ways.map((w) => w.box), ...h.stairs.map((s) => s.box), doorBox(h)], points = [...h.rooms.flatMap((r) => sidesOf(r).map(([x, y]): Point => [x, y])), ...all.flatMap(cornersOf)].sort((a, b) => a[0] - b[0] || a[1] - b[1]), half = (list: Point[]): Point[] => { const out: Point[] = []; for (const p of list) { while (out.length > 1) { const [a, b] = out.slice(-2); if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break; out.pop(); } out.push(p); } return out.slice(0, -1); };
   return [...half(points), ...half([...points].reverse())];
 };
 /** How far a place is from a house, in metres: nothing inside its outline. */
