@@ -1,3 +1,4 @@
+import { cellOf } from "../cells.ts";
 import { facet, type Spot } from "../drape.ts";
 
 /** One underpass of the map, as the city server gives it: floor, roof and walls, the portals, and its tunnels. */
@@ -10,13 +11,14 @@ type Lookup = (x: number, y: number) => number | null;
 const CELL = 4, SIDE = 1e-6, ALONG = 0.9, NEAR = 1.5;
 /** Finds the height of a sheet of triangles at a spot, or null beside it. */
 export const lookup = (sheets: Sheet[]): Lookup => {
-  const cells = new Map<string, number[][]>();
+  const cells = new Map<number, number[][]>();
   for (const { v, t } of sheets) for (let k = 0; k < t.length; k += 3) {
     const tri = [0, 1, 2].flatMap((c) => v.slice(t[k + c] * 3, t[k + c] * 3 + 3)), xs = [tri[0], tri[3], tri[6]], ys = [tri[1], tri[4], tri[7]];
-    for (let a = Math.floor(Math.min(...xs) / CELL); a <= Math.floor(Math.max(...xs) / CELL); a += 1) for (let b = Math.floor(Math.min(...ys) / CELL); b <= Math.floor(Math.max(...ys) / CELL); b += 1) cells.set(`${a}_${b}`, [...(cells.get(`${a}_${b}`) ?? []), tri]);
+    for (let a = Math.floor(Math.min(...xs) / CELL); a <= Math.floor(Math.max(...xs) / CELL); a += 1) for (let b = Math.floor(Math.min(...ys) / CELL); b <= Math.floor(Math.max(...ys) / CELL); b += 1) cells.set(cellOf(a, b), [...(cells.get(cellOf(a, b)) ?? []), tri]);
   }
   return (x, y) => {
-    for (const [ax, ay, az, bx, by, bz, cx, cy, cz] of cells.get(`${Math.floor(x / CELL)}_${Math.floor(y / CELL)}`) ?? []) {
+    const near = cells.get(cellOf(Math.floor(x / CELL), Math.floor(y / CELL)));
+    if (near) for (const [ax, ay, az, bx, by, bz, cx, cy, cz] of near) {
       const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax), p = ((bx - x) * (cy - y) - (by - y) * (cx - x)) / area, q = ((cx - x) * (ay - y) - (cy - y) * (ax - x)) / area, r = 1 - p - q;
       if (p >= -SIDE && q >= -SIDE && r >= -SIDE) return p * az + q * bz + r * cz;
     }
