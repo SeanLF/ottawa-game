@@ -1350,5 +1350,17 @@
  "Shout": "Crier",
  "{0}, hold for the siren": "{0}, tenir pour la sirène",
  "Horn, hold for the siren": "Klaxon, tenir pour la sirène",
- "Hold to stop the siren": "Tenir pour arrêter la sirène"
+ "Hold to stop the siren": "Tenir pour arrêter la sirène",
+ "Knocked somebody over": "A bousculé quelqu'un",
+ "Killed somebody": "A tué quelqu'un",
+ "Dangerous driving causing death": "Conduite dangereuse causant la mort",
+ "Watch where you are riding!": "Regarde où tu roules!",
+ "That was a person, not a bump!": "C'était une personne, pas une bosse!",
+ "Get off that thing and say sorry!": "Descends de là et excuse-toi!",
+ "Turn that engine off!": "Éteins ce moteur!",
+ "You hit somebody. Stay here!": "Tu as frappé quelqu'un. Reste ici!",
+ "Look what you did!": "Regarde ce que tu as fait!",
+ "Leave them alone!": "Laisse-les tranquilles!",
+ "Stop that. Right now!": "Arrête ça. Tout de suite!",
+ "I saw that!": "J'ai tout vu!"
 }
