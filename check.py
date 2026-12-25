@@ -1,4 +1,4 @@
-import base64,collections,functools,json,multiprocessing,pathlib,re,sys,tempfile,time,numpy as np,cv2,shapely
+import os,base64,collections,functools,json,multiprocessing,pathlib,re,sys,tempfile,time,numpy as np,cv2,shapely
 from concurrent.futures import ProcessPoolExecutor
 from scipy.ndimage import gaussian_filter1d,distance_transform_edt
 from land import CELL,CHUNK,HERE,PAD,heights,world
@@ -36,7 +36,7 @@ class City:
             self.has[c:c+CELL,a:a+CELL]=1
         for k in("trees","things","paths","banks","quay","walls","shrubs"): setattr(self,k,np.concatenate([b[k] for b in self.blocks]))
         self.blocks=[{"at":b["at"],"ground":b["ground"]} for b in self.blocks]
-        self.decks=json.loads((home/"cache"/(version(home,"bridges.py","bridges")+".json")).read_text())["decks"]; self.shape=[shapely.Polygon([p[:2] for p in d["rings"][0]],[[p[:2] for p in r] for r in d["rings"][1:]]) for d in self.decks]; self.tree=shapely.STRtree(self.shape); [shapely.prepare(q) for q in self.shape]
+        self.decks=json.loads((home/os.environ.get("BRIDGES","cache/"+version(home,"bridges.py","bridges")+".json")).read_text())["decks"]; self.shape=[shapely.Polygon([p[:2] for p in d["rings"][0]],[[p[:2] for p in r] for r in d["rings"][1:]]) for d in self.decks]; self.tree=shapely.STRtree(self.shape); [shapely.prepare(q) for q in self.shape]
     def pick(self,image,p,scale):
         q=np.floor((np.asarray(p)[:,:2]-self.origin)*scale).astype(int); ok=(q>=0).all(1)&(q[:,0]<image.shape[1])&(q[:,1]<image.shape[0]); out=np.zeros(len(q),image.dtype); out[ok]=image[q[ok,1],q[ok,0]]; return out
     def land(self,p):

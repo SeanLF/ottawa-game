@@ -93,10 +93,17 @@ def roofed(g,x0,y0):
 def chunk(a,b):
     def make(): g,lev=bare(a,b); return roofed(g,a*CHUNK-PAD,b*CHUNK-PAD),heights(a,b)[1],lev
     return kept(("whole",a,b),make)
+def span(x,y,w,h):
+    out=np.empty((2,h,w),np.float32)
+    for a in range(x//CHUNK,(x+w-1)//CHUNK+1):
+        for b in range(y//CHUNK,(y+h-1)//CHUNK+1):
+            x0,x1,y0,y1=max(x,a*CHUNK),min(x+w,(a+1)*CHUNK),max(y,b*CHUNK),min(y+h,(b+1)*CHUNK); u,v=x0-a*CHUNK+PAD,y0-b*CHUNK+PAD
+            for k,z in enumerate(chunk(a,b)[:2]): out[k,y0-y:y1-y,x0-x:x1-x]=z[v:v+y1-y0,u:u+x1-x0]
+    return out
 def grid2(p,read):
     p=np.asarray(p,float).reshape(-1,2); out=np.empty(len(p)); at=np.floor(p/CHUNK).astype(int)
     for q in np.unique(at,axis=0):
-        k=(at==q).all(1); g=read(*map(int,q))[0][PAD:PAD+CHUNK+2:2,PAD:PAD+CHUNK+2:2]; u=(p[k]-q*CHUNK)/2; a=u.astype(int); f=u-a; r,c=a[:,1],a[:,0]; out[k]=(g[r,c]*(1-f[:,0])+g[r,c+1]*f[:,0])*(1-f[:,1])+(g[r+1,c]*(1-f[:,0])+g[r+1,c+1]*f[:,0])*f[:,1]
+        k=(at==q).all(1); g=read(*map(int,q))[0][PAD:PAD+CHUNK+2:2,PAD:PAD+CHUNK+2:2]; u=(p[k]-q*CHUNK)/2; a=np.clip(u.astype(int),0,CHUNK//2-1); f=u-a; r,c=a[:,1],a[:,0]; out[k]=(g[r,c]*(1-f[:,0])+g[r,c+1]*f[:,0])*(1-f[:,1])+(g[r+1,c]*(1-f[:,0])+g[r+1,c+1]*f[:,0])*f[:,1]
     return out
 def drawn(p): return grid2(p,chunk)
 def standing(p): return grid2(p,bare)

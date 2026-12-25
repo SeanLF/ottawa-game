@@ -1,19 +1,36 @@
-import base64,functools,json,re,numpy as np,cv2,shapely
-from land import HERE,CELL,ROOT
-VERSION=re.search(r"cache/(s?t\d+)_",(HERE/"tile.py").read_text())[1]; SIDE=CELL*2; FORMAT={"t27":16,"t28":16,"t29":16,"t30":16,"t31":32,"st14":32}
-if VERSION not in FORMAT: raise SystemExit(f"drawn.py does not know the pictures of {VERSION}: add its steps per metre of road to FORMAT")
-STEPS={"road":FORMAT[VERSION],"pave":64,"turf":16,"way":16,"apron":16,"wet":16}; SEES=120/STEPS["road"]; BAND=3.3
+import base64,functools,importlib.util,json,re,numpy as np,cv2,shapely
+from land import CELL,HERE,ROOT
+VERSION=re.search(r"cache/(s?t\d+)_",(HERE/"tile.py").read_text())[1]; SIDE=CELL*2
+def scale(): return importlib.import_module("roads").SCALE if importlib.util.find_spec("roads") else 16
+STEPS={"road":scale(),"pave":64,"turf":16,"way":16,"apron":16,"wet":16}; SEES=120/STEPS["road"]; BAND=3.3; CROSSWALK=(5,6); TRUNKED=(12,13)
 def f4(s,w): return np.frombuffer(base64.b64decode(s or ""),"<f4").reshape(-1,w)
 def picture(s): return cv2.imdecode(np.frombuffer(base64.b64decode(s.split(",")[-1]),np.uint8),cv2.IMREAD_COLOR)
 def shrubs(code,i,j):
-    raw=np.frombuffer(base64.b64decode(code or ""),np.dtype([("u","<u2"),("v","<u2"),("high","u1"),("wide","u1"),("deep","u1"),("turn","u1"),("kind","u1")])); return np.c_[i*CELL+raw["u"]/512,j*CELL+raw["v"]/512,raw["wide"]/24,raw["high"]/28,raw["kind"]>>5]
+    raw=np.frombuffer(base64.b64decode(code or ""),np.dtype([("u","<u2"),("v","<u2"),("high","u1"),("wide","u1"),("deep","u1"),("turn","u1"),("kind","u1")])); return np.c_[i*CELL+raw["u"]/512,j*CELL+raw["v"]/512,raw["wide"]/24,raw["high"]/28,raw["kind"]>>5,raw["kind"]&31]
+def grown(bush): t=bush[np.isin(bush[:,5],TRUNKED)]; return np.c_[t[:,:2],np.zeros(len(t)),t[:,3],t[:,2],t[:,4]==1]
 def strip(road,turf,apron): return np.minimum(np.maximum(np.minimum(apron,-road),np.minimum(-road,BAND+road)),-turf)
+@functools.lru_cache(1)
+def built():
+    f=HERE/f"cache/built_{VERSION}.json"; return frozenset(map(tuple,json.loads(f.read_text()))) if f.exists() else None
 @functools.lru_cache(260)
 def block(i,j):
     f=ROOT/f"grow/cache/{VERSION}_{i}_{j}.json"
-    if not f.exists(): return None
+    if built() is not None and (i,j) not in built() or not f.exists(): return None
     d=json.loads(f.read_text()); m=picture(d["mask"]); r=picture(d["drive"]); paths=f4(d.get("paths"),10); lanes=shapely.linestrings(paths[:,:4].reshape(-1,2,2)) if len(paths) else np.array([]); g=f4(d["ground"],1).reshape(d["n"],d["n"])
-    return {"road":r[...,2],"turf":r[...,1],"pave":picture(d["pave"])[...,0] if d.get("pave") else 128+64*strip(*((v.astype(np.float32)-128)/STEPS[n] for n,v in(("road",r[...,2]),("turf",r[...,1]),("apron",m[...,1])))),"way":m[...,2],"apron":m[...,1],"wet":m[...,0],"trees":f4(d["trees"],6),"shrubs":shrubs(d.get("shrubs"),i,j),"lanes":lanes,"wide":paths[:,4]/2 if len(paths) else np.array([]),"ground":g}
+    bush=shrubs(d.get("shrubs"),i,j)
+    return {"road":r[...,2],"turf":r[...,1],"pave":picture(d["pave"])[...,0] if d.get("pave") else 128+64*strip(*((v.astype(np.float32)-128)/STEPS[n] for n,v in(("road",r[...,2]),("turf",r[...,1]),("apron",m[...,1])))),"way":m[...,2],"apron":m[...,1],"wet":m[...,0],"trees":np.concatenate([f4(d["trees"],6),grown(bush)]),"shrubs":bush[~np.isin(bush[:,5],TRUNKED)],"lanes":lanes,"wide":paths[:,4]/2 if len(paths) else np.array([]),"ground":g}
+def painted(code,i,j):
+    v=np.frombuffer(base64.b64decode(code or ""),"<i2"); k=0; out=[]
+    while k<len(v):
+        kind,wide,_,_,n=v[k:k+5]; at=v[k+5:k+5+2*n].reshape(-1,2)/100+np.array([i,j])*CELL; k+=5+2*n
+        if kind in CROSSWALK and n>1: out.append(shapely.LineString(at).buffer(wide/200,cap_style="flat"))
+    return out
+@functools.lru_cache(1)
+def crosswalks():
+    out=[]
+    for f in (ROOT/"grow/cache").glob(f"{VERSION}_*_*.json"):
+        i,j=map(int,f.stem.split("_")[1:]); out+=painted(json.loads(f.read_text()).get("marks"),i,j)
+    return shapely.STRtree(out)
 def of(x,y): return int(np.floor(x/CELL)),int(np.floor(y/CELL))
 def sample(pts,names):
     pts=np.asarray(pts,float).reshape(-1,2); out={n:np.full(len(pts),-8.) for n in names}; ok=np.zeros(len(pts),bool); cells=np.floor(pts/CELL).astype(int)
@@ -29,7 +46,7 @@ def rows(name,x,y,reach):
     out=[t[(np.abs(t[:,0]-x)<reach)&(np.abs(t[:,1]-y)<reach)] for c in around(x,y,reach) if (b:=block(*c)) for t in[b[name]]]; return np.concatenate(out) if out else np.zeros((0,6))
 def stems(x,y,reach,city):
     T=rows("trees",x,y,reach); S=rows("shrubs",x,y,reach); T=T[T[:,5]==0] if city==1 else T; S=S[S[:,4]!=1] if city==1 else S[S[:,4]!=2] if city==2 else S
-    return [(t[0],t[1],min(.45,.1+t[3]*.02)+.1) for t in T]+[(s[0],s[1],s[2]*.55) for s in S]
+    return [(t[0],t[1],min(.45,.1+t[3]*.02)+.1,True) for t in T]+[(s[0],s[1],s[2]*.55,False) for s in S]
 def lanes(x,y,reach):
     here=shapely.Point(x,y); L=[];W=[]
     for c in around(x,y,reach):

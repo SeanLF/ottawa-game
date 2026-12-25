@@ -7,4 +7,33 @@ class Level(unittest.TestCase):
         z=np.linspace(70,66,30); under=np.arange(30)>20; self.assertTrue((roads.level(z,under)==z).all())
     def test_a_long_cover_is_not_a_bridge_over_the_street(self):
         z=np.linspace(70,60,90)**1.01; under=(np.arange(90)>10)&(np.arange(90)<70); self.assertTrue((roads.level(z,under)==z).all())
+class Footed(unittest.TestCase):
+    def setUp(self):
+        import shapely
+        self.was=roads.area; walk=shapely.unary_union([shapely.box(0,0,60,2.),shapely.box(0,20,60,24.)]); road=shapely.box(0,2.,60,20.); roads.area=lambda i,j,k: {1:road,2:walk}[k]
+    def tearDown(self): roads.area=self.was
+    def test_a_street_tree_stays_where_people_can_pass_or_at_the_kerb(self):
+        tree=lambda x,y: [x,y,70.,8.,2.,0]; kept,pits=roads.footed([tree(10,1.),tree(20,1.5),tree(30,21.),tree(40,10.)],0,0); self.assertEqual([t[0] for t in kept],[10,20,30,40]); self.assertEqual(len(pits),3)
+        kept,pits=roads.footed([tree(10,.75)],0,0); self.assertEqual(kept,[]); self.assertEqual(pits,[])
+    def test_a_tree_that_only_grows_in_solarpunk_leaves_no_hole_in_todays_sidewalk(self):
+        kept,pits=roads.footed([[10,.75,70.,8.,2.,1],[30,23.8,70.,8.,2.,1]],0,0); self.assertEqual([t[0] for t in kept],[10]); self.assertEqual(pits,[])
+    def test_plants_go_from_the_sidewalk_and_solarpunk_plants_only_from_paths_away_from_streets(self):
+        import bushes,shapely
+        walk,path=roads.paving(0,0); at=np.array([[10,1.],[10,1.],[10,2.1],[30,23.9],[10,1.]]); kind=np.array([bushes.SHRUB,bushes.SHRUB,bushes.SHRUB,bushes.BLOOM,bushes.CLIMBER]); dream=np.array([False,True,False,False,False])
+        self.assertEqual(bushes.trodden(at,kind,np.ones(5),np.zeros(5),dream,walk,path).tolist(),[True,False,False,False,False])
+    def test_a_hedge_that_reaches_onto_the_sidewalk_goes(self):
+        import bushes
+        walk,path=roads.paving(0,0); at=np.array([[30.,-1.],[30.,-1.]]); turn=np.array([np.pi/2,0.]); self.assertEqual(bushes.trodden(at,np.full(2,bushes.BOX),np.full(2,4.),turn,np.zeros(2,bool),walk,path).tolist(),[True,False])
+class Trails(unittest.TestCase):
+    import shapely
+    road=shapely.box(0,0,100,8); line=[shapely.LineString([(50,8),(50,60)])]; across=shapely.LineString([(30,40),(70,40)])
+    def test_a_sidewalk_up_to_eight_metres_wide_is_no_path(self): self.assertLess(roads.trails(self.shapely.box(0,8,100,15.8),self.road,[]).area,.1)
+    def test_park_paths_that_hang_on_a_sidewalk_stay_without_a_line_in_the_map(self):
+        walk=self.shapely.union_all([self.shapely.box(0,8,100,11),self.shapely.box(48,8,52,60),self.shapely.box(20,56,80,60)]); got=roads.trails(walk,self.road,[]); self.assertGreater(got.area,4*(56-11.5)+60*4-2); self.assertFalse(got.intersects(self.shapely.box(0,8,100,11.3)))
+    def test_a_park_path_that_starts_at_the_sidewalk_keeps_its_paved_width(self):
+        walk=self.shapely.union(self.shapely.box(0,8,100,10),self.shapely.box(48,8,52,60)); got=roads.trails(walk,self.road,self.line); self.assertAlmostEqual(got.intersection(self.across).length,4.,1); self.assertFalse(got.intersects(self.shapely.Point(20,9)))
+    def test_a_paved_path_without_a_line_stays_whole(self): self.assertGreater(roads.trails(self.shapely.box(10,30,60,33),self.road,[]).area,145)
+    def test_a_line_without_paving_is_a_path_of_its_own_width(self): self.assertAlmostEqual(roads.trails(self.shapely.Polygon(),self.road,self.line).intersection(self.across).length,2.7,1)
+    def test_the_edge_of_a_slanted_path_is_straight(self):
+        l=self.shapely.LineString([(0,0),(32,21)]); d=roads.far(roads.trails(self.shapely.Polygon(),self.shapely.Polygon(),[l]),0,0,32); y,x=np.mgrid[:64,:64]/2+.25; true=self.shapely.distance(l,self.shapely.points(x,y))-1.35; near=(abs(true)<.6)&(x>4)&(x<28)&(y>3); self.assertLess(abs(d-true)[near].max(),.12)
 if __name__=="__main__": unittest.main()

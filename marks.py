@@ -1,7 +1,9 @@
 import collections,math,numpy as np,shapely,shapely.ops
 from land import *
 import osm
-from streets import along,rank,parts,unit
+from scipy.ndimage import gaussian_filter1d
+from scipy.spatial import cKDTree
+from streets import along,rank,parts,survey,unit
 WHITE,DASH,YELLOW,STOP,BARS,PAIR,ARROW=1,2,3,4,5,6,7
 DRIVE=("drive","bus","turn"); TURNS={"left":1,"through":2,"right":4}; PLAIN={"no","unmarked"}
 xy=lambda e: np.array(local([(p["lon"],p["lat"]) for p in e["geometry"]]))
@@ -34,12 +36,18 @@ def opened(cells,half=1.6,nose=1.5):
                 on=parts2(l.intersection(M))
                 if len(on)!=1 or not .4<on[0].length<9 or min(M.distance(shapely.Point(p)) for p in(a[0],a[-1]))<(.05 if island else 1.2): continue
                 strip=l.buffer(half,cap_style="flat").intersection(M); rest=sorted(parts(M.difference(strip)),key=lambda q:-q.area); gone.append(shapely.unary_union([strip,*(q for q in rest[1:] if q.area<nose)]))
+    return carved(cells,gone),gone
+def carved(cells,gone):
     T=shapely.STRtree(gone); out={}
     for (i,j),v in cells.items():
         k=T.query(shapely.box(i*CELL-14,j*CELL-14,(i+1)*CELL+14,(j+1)*CELL+14),predicate="intersects")
         if len(k): cut=shapely.unary_union([gone[q] for q in k]).intersection(shapely.box(i*CELL-14,j*CELL-14,(i+1)*CELL+14,(j+1)*CELL+14)); r,r2,w=(shapely.from_wkb(q) for q in v); v=tuple(shapely.to_wkb(q) for q in(r.union(cut.buffer(.05)),r2.union(cut.buffer(.05)),w.difference(cut.buffer(.05))))
         out[i,j]=v
-    return out,gone
+    return out
+def filled(N,cells,known=None):
+    gone=[]
+    for p,_,_,mid,wide,run in between(N,known): a,b=(along(p,mid+e*(wide/2+.15),p["s"][run[0]],p["s"][run[-1]]) for e in(1,-1)); gone.append(shapely.make_valid(shapely.Polygon(np.r_[a,b[::-1]])))
+    return carved(cells,gone),gone
 def parts2(g): return [q for q in getattr(g,"geoms",[g]) if q.geom_type=="LineString" and q.length>.05]
 def crossings(R):
     ways,nodes=osm.osm(); out=[]; used=set()
@@ -137,9 +145,41 @@ def paint(N,cut):
                             u=s+d*(back+3.6); v=s+d*back; mid=(O[j]+O[j+1])/2
                             if q["from"]<=min(u,v) and max(u,v)<=q["to"]: a1,b1=across(p,mid,mid,u)[0],across(p,mid,mid,v)[0]; put(ARROW,1.9,[a1,b1],0,say,place(p,v))
     return out
+def medians(): return shapely.STRtree(survey())
+def facing(N,known=None,reach=17.,touch=1.,strip=2.):
+    P=N["spines"]; rows=[]; out=[np.full((4,len(p["s"])),np.nan) for p in P]
+    for n,p in enumerate(P):
+        if rank(N["edges"][p["run"][0][0]]["class"])>=6: continue
+        for q in p["sections"]:
+            go=[k for k,l in enumerate(q["lanes"]) if l["kind"] in(*DRIVE,"bike") and l["way"]]; ways={q["lanes"][k]["way"] for k in go}
+            if len(ways)!=1: continue
+            u=np.flatnonzero((p["s"]>=q["from"])&(p["s"]<=q["to"])&(p["place"]!=2)); f=ways.pop(); nr=p["normal"][u]; rows.append(np.c_[p["at"][u],np.c_[nr[:,1],-nr[:,0]]*f,nr,q["off"][go[0]][u],-q["off"][go[-1]+1][u],p["place"][u],np.full(len(u),n),u,p["kerb"][0][u],p["kerb"][1][u]])
+    if not rows: return out
+    V=np.concatenate(rows); A,T,H,L,R,K,W,J=V[:,:2],V[:,2:4],V[:,4:6],V[:,6],V[:,7],V[:,8],V[:,9].astype(int),V[:,10].astype(int); far,who=cKDTree(A).query(A,k=min(24,len(A)),distance_upper_bound=reach); i,c=np.nonzero(np.isfinite(far)); j=who[i,c]
+    ok=(W[i]<W[j])&(K[i]==K[j])&((T[i]*T[j]).sum(1)<-.94)&(abs(((A[j]-A[i])*T[i]).sum(1))<1.6); i,j=i[ok],j[ok]; d=((A[j]-A[i])*H[i]).sum(1); back=((A[i]-A[j])*H[j]).sum(1); mine=np.where(d>0,L[i],R[i]); gap=abs(d)-mine-np.where(back>0,L[j],R[j]); side=lambda k,v,c: np.where(v>0,V[k,c],V[k,c+1]); wall=side(i,d,11); bare=abs(d)-wall-side(j,back,11); hit=np.flatnonzero((gap>-.6)&((gap<touch)|(bare<strip)))
+    if known is not None and len(hit): hit=np.setdiff1d(hit,hit[np.unique(known.query(shapely.linestrings(np.stack([A[i[hit]],A[j[hit]]],1)),predicate="intersects")[0])])
+    for a,b,g,m,h,k in zip(i[hit],d[hit],gap[hit],mine[hit],bare[hit],wall[hit]): out[W[a]][:,J[a]]=np.sign(b)*(m+g/2),max(g,0.),np.sign(b)*(k+h/2),max(h,0.)
+    return out
+def between(N,known=None):
+    out=[]
+    for p,V in zip(N["spines"],facing(N,known)):
+        if N["edges"][p["run"][0][0]]["class"]=="service": continue
+        k=np.flatnonzero(np.isfinite(V[0]))
+        for run in np.split(k,np.flatnonzero((np.diff(k)>3)|(np.diff(p["place"][k])!=0))+1) if len(k) else []:
+            if len(run)>3: out.append((p,*(gaussian_filter1d(np.interp(np.arange(V.shape[1]),run,v[run]),4.,mode="nearest") for v in V),run))
+    return out
+def middles(N,cut,inside=lambda l:l,known=None):
+    out=[]; name={id(p):n for n,p in enumerate(N["spines"])}
+    for p,o,gap,_,_,run in between(N,known):
+        holes=[(s0,s0+(cut[i,e][1] or cut[i,e][0])) if d>0 else (s0-(cut[i,e][1] or cut[i,e][0]),s0) for s0,d,i,e,_ in N["ends"][name[id(p)]]]+[(h[0]-3.2,h[0]+3.2) for h in p.get("mid",[])]
+        for off in [o] if gap[run].max()<1.2 else [o+np.maximum(.14,gap/2-.1),o-np.maximum(.14,gap/2-.1)]:
+          for a,b in minus(p["s"][run[0]],p["s"][run[-1]],holes):
+            for l in parts_of(inside(shapely.LineString(along(p,off,a,b)))): out.append((YELLOW,.12,np.asarray(l.coords),float(a),0,int(p["place"][run[0]])))
+    return out
+def parts_of(l): return [q for q in getattr(l,"geoms",[l]) if q.geom_type=="LineString" and q.length>2]
 def zebras(C): return [(BARS if c["paint"]=="bars" else PAIR,c["wide"],c["line"],0.,0,0) for c in C if c["paint"]!="none" and not c["bike"]]
 def built(N,cells,gaps=()):
     R=Road(cells,gaps); C,used=crossings(R); hits,nearest,T,big=bound(N,C)
     for c in C:
         for n,s in c.pop("on",[]): N["spines"][n].setdefault("mid",[]).append((s,))
-    control,cut=halts(N,hits,nearest,T,big); return C,control,cut,paint(N,cut)+zebras(C)
+    control,cut=halts(N,hits,nearest,T,big); return C,control,cut,paint(N,cut)+middles(N,cut,R.inside,medians())+zebras(C)

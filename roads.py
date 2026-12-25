@@ -1,17 +1,21 @@
-import functools,pickle,math,numpy as np,cv2,shapely
+import functools,pickle,math,numpy as np,cv2,shapely,shapely.affinity
 from scipy.ndimage import gaussian_filter1d,maximum_filter1d,median_filter,map_coordinates
 from land import HERE,CELL
+import things,yards
 SCALE,FAR=32,3.9
 @functools.lru_cache(1)
 def ground():
-    cells,strands=pickle.loads((HERE/"cache/st1_ground.pkl").read_bytes()); lines=[shapely.linestrings(s[:,:2]) for s in strands]; return cells,strands,shapely.STRtree(lines)
+    cells=pickle.loads((HERE/"cache/st1_ground.pkl").read_bytes())[0]; f=HERE/"cache/st1_rides.pkl"; strands=pickle.loads(f.read_bytes())[1] if f.exists() else []; lines=[shapely.linestrings(s[:,:2]) for s in strands]; return cells,strands,shapely.STRtree(lines)
 @functools.lru_cache(1)
 def spines():
     out=[]
     for p in pickle.loads((HERE/"cache/st1_slim.pkl").read_bytes()): out.append(p)
     return out,shapely.STRtree([shapely.linestrings(p["at"]) for p in out])
-def area(i,j,k):
+def mapped(i,j,k):
     got=ground()[0].get((i,j)); return shapely.from_wkb(got[k]) if got else shapely.Polygon()
+@functools.lru_cache(256)
+def area(i,j,k): return yards.add(i,j,k,mapped(i,j,k))
+def wide(i,j,k,area=area): return shapely.unary_union([area(i+a,j+b,k).intersection(shapely.box((i+a)*CELL,(j+b)*CELL,(i+a+1)*CELL,(j+b+1)*CELL)) for a in(-1,0,1) for b in(-1,0,1)])
 def surface(shape,service=True):
     x0,y0,x1,y1=(int(np.floor(v/CELL)) for v in shape.bounds); return shapely.unary_union([area(i,j,1 if service else 0).intersection(shapely.box(i*CELL,j*CELL,(i+1)*CELL,(j+1)*CELL)) for i in range(x0,x1+1) for j in range(y0,y1+1)]).intersection(shape)
 def signed(shape,x0,y0,size,step):
@@ -21,11 +25,36 @@ def signed(shape,x0,y0,size,step):
     if not m.any(): return np.full((n,n),-60.,np.float32)
     if m.all(): return np.full((n,n),60.,np.float32)
     return (cv2.distanceTransform(m,cv2.DIST_L2,cv2.DIST_MASK_PRECISE)-cv2.distanceTransform(1-m,cv2.DIST_L2,cv2.DIST_MASK_PRECISE))*step
-def sheet(i,j,k,step=.125,rim=5.):
-    d=signed(area(i,j,k),i*CELL-rim,j*CELL-rim,CELL+2*rim,step); n=int((CELL+2*rim)*2); d=cv2.resize(d,(n,n),interpolation=cv2.INTER_AREA); r=int(rim*2); return cv2.GaussianBlur(d,(0,0),.7)[r:-r,r:-r]
+def sheet(i,j,k,step=.125,rim=5.,holes=None):
+    whole=area(i,j,k); whole=whole if holes is None else whole.difference(holes); d=signed(whole,i*CELL-rim,j*CELL-rim,CELL+2*rim,step); n=int((CELL+2*rim)*2); d=cv2.resize(d,(n,n),interpolation=cv2.INTER_AREA); r=int(rim*2); return cv2.GaussianBlur(d,(0,0),.7)[r:-r,r:-r]
 def coded(d,scale=SCALE): return np.clip(np.round(128+d*scale),0,255).astype(np.uint8)
 def edge(i,j,x0,y0,n):
     whole=shapely.unary_union([area(i+a,j+b,1).intersection(shapely.box((i+a)*CELL,(j+b)*CELL,(i+a+1)*CELL,(j+b+1)*CELL)) for a in(-1,0,1) for b in(-1,0,1)]).intersection(shapely.box(x0,y0,x0+n,y0+n)); return cv2.resize(signed(whole,x0,y0,n,.5),(n,n),interpolation=cv2.INTER_AREA)
+def room(p,walk):
+    edge=shapely.boundary(walk); q=shapely.get_coordinates(shapely.shortest_line(shapely.Point(p),edge))[1]; way=q-p; far=np.hypot(*way); way=way/far if far>1e-3 else np.array([1.,0.]); hit=shapely.LineString([p-way*25,p+way*25]).intersection(edge); s=(shapely.get_coordinates(hit)-p)@way
+    return float(max(s[s>0].min(initial=25.),-s[s<0].max(initial=-25.)))
+def footed(trees,i,j,turn=0.,least=1.5,kerb=1.2,trunk=.25,pit=.6):
+    walk,road=area(i,j,2),area(i,j,1); path=paving(i,j,0)[1]
+    if not trees or walk.is_empty: return trees,[]
+    P=shapely.points(np.array([t[:2] for t in trees],float)); parts=[g for g in getattr(walk,"geoms",[walk])]; at=np.full(len(P),-1); a,b=shapely.STRtree(parts).query(P,predicate="within"); at[a]=b; keep=[]; pits=[]
+    for t,p,k in zip(trees,P,at):
+        if t[5]==1:
+            if path.contains(p): continue
+        elif k>=0:
+            if room(np.array(t[:2],float),parts[k])-trunk<least and road.distance(p)>kerb: continue
+            pits.append(shapely.affinity.rotate(p.buffer(pit,cap_style="square"),turn,use_radians=True))
+        keep.append(t)
+    return keep,pits
+def trails(walk,road,lines,cars=(),wide=2.7,lane=5.4,away=3.5,reach=2.5,deep=8.):
+    paved=[]; near=shapely.unary_union(lines) if len(lines) else shapely.LineString(); band=road.buffer(away); street=road.buffer(deep); shapely.prepare(road)
+    for q in getattr(walk,"geoms",[walk]):
+        if q.is_empty: continue
+        paved.append(q if road.is_empty or q.distance(road)>away else q.difference(band).intersection(shapely.union(near.buffer(reach),q.difference(street).buffer(-.3).buffer(deep+.3))))
+    return shapely.union_all([near.buffer(wide/2),*(l.buffer(lane/2) for l in cars),*paved]).buffer(-.3).buffer(.6).buffer(-.3)
+def far(shape,x0,y0,n,fine=2): return -cv2.resize(signed(shape.intersection(shapely.box(x0-6,y0-6,x0+n+6,y0+n+6)),x0,y0,n,.125),(n*fine,n*fine),interpolation=cv2.INTER_AREA)
+def ridden(i,j): return shapely.union_all([l.buffer(w/2,cap_style="flat") for l,w,_,high in things.lanes(shapely.box(i*CELL-6,j*CELL-6,(i+1)*CELL+6,(j+1)*CELL+6)) if not high])
+def paving(i,j,inside=.3,away=3.5):
+    walk=shapely.union(area(i,j,2),ridden(i,j)).buffer(-inside); path=walk.difference(area(i,j,1).buffer(away)); shapely.prepare(walk); shapely.prepare(path); return walk,path
 def lanes(i,j,top):
     out=[]; S,T=ground()[1:]; x0,y0=i*CELL,j*CELL
     for k in T.query(shapely.box(x0,y0,x0+CELL,y0+CELL),predicate="intersects"):
