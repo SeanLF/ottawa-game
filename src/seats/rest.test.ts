@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { type Seat, taps } from "./places.ts";
-import { eased, HEIGHTS, idles, leaves, meant, ROWS } from "./rest.ts";
+import { type Aboard, type Seat, taps } from "./places.ts";
+import { alights, eased, HEIGHTS, idles, leaves, meant, onWay, ROWS } from "./rest.ts";
 
 const me = { x: 0, y: 0, z: 70, look: 0 }, seat = (x: number, y: number, z = 70.45, face = 0): Seat => ({ x, y, z, face });
 test("he means the seat before him, not one behind his back or out of reach", () => {
@@ -35,4 +35,22 @@ test("the hand button does what the notice says", () => {
   const usual = taps({ now: false, seated: false });
   assert.ok(usual.indexOf("use") < usual.indexOf("sit") && usual.indexOf("lace") < usual.indexOf("sit"));
   assert.deepEqual([...taps({ now: true, seated: false })].sort(), [...usual].sort());
+});
+
+const car: Aboard = { goes: () => {}, gone: false, says: "Ride along", stands: false, step: { x: 0.2, y: -0.8 }, mid: { x: 0, y: -0.8 }, side: -1, floor: 70.8, road: 70, dx: 0, dy: 1, v: 0 }, place: Seat = { x: 0.74, y: 0, z: 71.25, face: 0, on: car };
+test("a seat on a car is offered from the street beside its step, not from a roof or from afar", () => {
+  assert.equal(meant({ x: 1.5, y: -0.8, z: 70.1, look: Math.PI }, [place], []), place);
+  assert.equal(meant({ x: 1.5, y: -0.8, z: 73, look: Math.PI }, [place], []), null);
+  assert.equal(meant({ x: 3, y: -0.8, z: 70, look: Math.PI }, [place], []), null);
+});
+test("he goes on foot to the step, then to his seat, without a jump, and the same way back", () => {
+  const from = { x: 1.5, y: -0.8 }, way = { x: 0, y: 0, foot: 0, there: 0 };
+  let was = { ...from };
+  for (let t = 0; t <= 1; t += 0.01) { onWay(t, from, place, way); assert.ok(Math.hypot(way.x - was.x, way.y - was.y) < 0.05); assert.ok(way.there === 0 || way.foot === 1); was = { x: way.x, y: way.y }; }
+  assert.ok(Math.hypot(was.x - place.x, was.y - place.y) < 0.01);
+});
+test("he gets off clear of the car, on its right, on the other side when that is blocked, and farther on while it drives", () => {
+  assert.deepEqual(alights(car, () => true), [1.8, -0.8]);
+  assert.deepEqual(alights(car, (x) => x < 0), [-1.8, -0.8]);
+  assert.ok(alights({ ...car, v: 5 }, () => false)[1] > 1);
 });

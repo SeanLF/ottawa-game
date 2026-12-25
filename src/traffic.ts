@@ -34,6 +34,7 @@ import type { Box } from "./transit/sight";
 import { drive, garage, packed, type Vehicle, type Yard } from "./wheels";
 import { buses as school, much } from "./day";
 import { dressed } from "./taking/livery.ts";
+import { offered } from "./seats/places.ts";
 import { layers } from "./world";
 
 interface Way { ends: [number, number]; lanes: [forth: number, back: number]; wide: number; pace: number; rank: number; up: boolean; bike: number; at: number[]; far: number[]; long: number; /** Is it not there in the 1890s? Null until somebody asks. */ unbuilt: boolean | null }
@@ -391,7 +392,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     for (const r of rides) { have[r.fleet] += one(r); for (let d = r.rear + 1; d <= r.front - 0.6; d += 1.9) lay(r.x + r.dx * d, r.y + r.dy * d, r.z, r.wide / 2, r); if (r.fleet === "bikes") lay(r.x, r.y, r.z, 0.45, r); }
     for (const b of world.buses?.() ?? []) for (let d = b.rear + 1.1; d < b.front - 0.6; d += 1.9) lay(b.x + b.dx * d, b.y + b.dy * d, b.z, b.wide / 2, b);
     for (const p of world.people()) lay(p.x, p.y, p.z, 0.35, null, p);
-    if (me.lift < 2.5) lay(me.x, me.y, NaN, 0.8, null, null, true);
+    if (me.lift < 2.5 && !offered.carried) lay(me.x, me.y, NaN, 0.8, null, null, true);
     for (const { x, y, z, face, kind, draw } of parked) { const far = Math.hypot(x - me.x, y - me.y); for (const c of roundsOf(x, y, face, street.list[kind])) lay(c.x, c.y, z, c.r + 0.1, null); street.cars.setGeometryIdAt(draw, street.shapeAt[kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1)]).setVisibleAt(draw, far < 220); street.shade.setVisibleAt(draw, far < 140 && uni.uNight.value < 0.8); }
     for (const f of ["cars", "bikes", "carts"] as const) for (let k = 0; k < (eager > 0 ? 5 : 1) && have[f] + k < want[f]; k += 1) arrive(f, eager > 0);
     if (eager > 0) eager -= 1;
