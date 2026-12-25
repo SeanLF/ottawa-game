@@ -13,6 +13,9 @@ def covered(day,first,last):
     back=last-datetime.timedelta((last.weekday()-day.weekday())%7)
     return back
 def clock(t): h,m,s=t.split(":"); return int(h)*3600+int(m)*60+int(s)
+def num(v,other):
+    try: return float(str(v).split(";")[0].split()[0])
+    except (ValueError,IndexError): return other
 def network():
     ways=[w[:9]+[np.reshape(w[9:],(-1,2))] for w in json.loads(drives.drives())["ways"] if w[6]>=0]; seen=set()
     for name in("roads","local"):
@@ -20,7 +23,7 @@ def network():
             t=e.get("tags",{}); bus=t.get("highway")=="busway" or "yes" in(t.get("bus"),t.get("psv")) or "designated" in(t.get("bus"),t.get("psv"))
             under=t.get("tunnel") not in(None,"no")
             if e["type"]!="way" or e["id"] in seen or "geometry" not in e or not under and (not bus or t.get("access") not in("no","private") and t.get("highway") in drives.SPEED): continue
-            seen.add(e["id"]); xy=np.array(local([[g["lon"],g["lat"]] for g in e["geometry"]])); one=t.get("oneway")=="yes"; n=int(drives.num(t.get("lanes"),1 if one else 2))
+            seen.add(e["id"]); xy=np.array(local([[g["lon"],g["lat"]] for g in e["geometry"]])); one=t.get("oneway")=="yes"; n=int(num(t.get("lanes"),1 if one else 2))
             if np.hypot(*xy.T).min()<REACH: ways.append([-1,-1,n if one else max(1,n//2),0 if one else max(1,n//2),3.4,40,2,2 if under else int(t.get("bridge") not in(None,"no")),0,xy])
     return ways
 def along(line):
