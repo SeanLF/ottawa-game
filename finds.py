@@ -15,7 +15,7 @@ SIGHTS="art_gallery museum theatre_venue stadium_arena movie_theater music_venue
 KIND={"shopping_mall":"mall",**dict.fromkeys(SIGHTS,"sight"),"library":"place","historic_site":"place","festival_venue":"place","event_venue":"place","hospital":"place","community_center":"place","airport":"place","public_plaza":"place","embassy":"place","courthouse":"place","police_station":"place","fire_station":"place","gas_station":"place","pharmacy_and_drug_store":"shop","swimming_pool":"place","skating_rink":"place","sport_field":"park","golf_course":"park","park":"park","national_park":"park","dog_park":"park","skate_park":"park","playground":"park","recreational_trail_or_path":"park","elementary_school":"school","high_school":"school","middle_school":"school","college_university":"school","christian_place_of_worship":"place","muslim_place_of_worship":"place","jewish_place_of_worship":"place","buddhist_place_of_worship":"place","hindu_place_of_worship":"place","place_of_worship":"place","cemetery":"park","bridge":"place","auto_dealer":None,"vehicle_dealer":None}
 GROUND={"park":"park","dog_park":"park","nature_reserve":"park","golf_course":"park","garden":"park","cemetery":"park","recreation_ground":"park","school":"school","college":"school","university":"school","hospital":"place"}
 AREAS={"city":5,"macrohood":4,"town":4,"neighborhood":3,"village":3,"hamlet":2,"microhood":2}
-ORDER=["area","landmark","mall","station","sight","park","school","place","shop","food","hotel","street"]; SURE=.6; CELL=400; LONG=60; MALL=20000; ANY=1e9; WRONG={"Ottawa - Rideau Centre","Koodo Rideau Shopping Centre","Lansdowne Park - Aberdeen Pavilion"}; NOTE=re.compile(r"\s*\([^()]*(\d| i Kanada)[^()]*\)?$"); SHUT=re.compile(r"\b(closed|ferm[ée]e?)\b",re.I); INDOORS={"footway","steps"}
+ORDER=["area","landmark","mall","station","sight","park","school","place","shop","food","hotel","street"]; SURE=.6; LAND=32700; CELL=400; LONG=60; MALL=20000; ANY=1e9; WRONG={"Ottawa - Rideau Centre","Koodo Rideau Shopping Centre","Lansdowne Park - Aberdeen Pavilion"}; NOTE=re.compile(r"\s*\([^()]*(\d| i Kanada)[^()]*\)?$"); SHUT=re.compile(r"\b(closed|ferm[ée]e?)\b",re.I); INDOORS={"footway","steps"}
 COMPANY=re.compile(r"[ ,]+(inc|ltd|lt[ée]e|corp|llc|limited|enrg|pvt|co)\.?$",re.I); NUMBERED=re.compile(r"^\d{5,}\b|^gate \d|^[\d-]+ [\w .'-]+? (st|street|ave|avenue|rd|road|dr|drive|blvd|boulevard|trail)\b\.?,?( (east|west|north|south|e|w|n|s))?[ .,]*(- apartments|private strip)?$",re.I); TAIL=re.compile(r"_\d+$|\s*(!!+| !|[,;:|/-])$"); SMALL={"OF","THE","DE","DU","LA","LE","LES","DES","AND","ET","AU","AUX","EN","ON","A"}
 NICK={"tim hortons":"Tims; Timmies","mcdonald s":"McDo; Mickey D's"}; PLAIN=re.compile(r"\b(shopping|centre|center|mall|centre commercial|the|cf|ottawa)\b"); COPY=re.compile(r"^(.{4,}) \d$")
 def calm(s):
@@ -90,7 +90,7 @@ def build():
             m=shapely.line_merge(shapely.union_all([g for g in {id(g):g for c in one for g in at[c]}.values()])).simplify(12); parts=sorted(getattr(m,"geoms",[m]),key=lambda p:-p.length); long=sum(p.length for p in parts)
             if long<40: continue
             mid=parts[0].interpolate(.5,normalized=True); lines.append([n,also[n],"street",round(mid.x),round(mid.y),2 if long>4000 else 1 if long>1200 else 0,[[round(v) for q in p.coords for v in q] for p in parts if p.length>25 or p is parts[0]]])
-    out+=lines; out.sort(key=lambda r:(ORDER.index(r[2]),r[0])); return out
+    out=[r for r in out+lines if max(abs(r[3]),abs(r[4]))<LAND]; out.sort(key=lambda r:(ORDER.index(r[2]),r[0])); return out
 FRENCH={"rue":"Rue","ch.":"Chemin","av.":"Avenue","boul.":"Boulevard","crois.":"Croissant","imp.":"Impasse","rte":"Route","prom.":"Promenade","mtée":"Montée"}; BANKS={"O":"Ouest","E":"Est","N":"Nord","S":"Sud","West":"Ouest","East":"Est","North":"Nord","South":"Sud"}
 def written(s):
     w=s.split()
@@ -102,7 +102,7 @@ def homes():
     import numpy as np,shapely; from land import to,MX,MY; from addresses import tidy
     t=table("address"); g=shapely.get_coordinates(shapely.from_wkb(t.column("geometry").to_numpy(zero_copy_only=False))); x,y=to.transform(g[:,0],g[:,1]); per=collections.defaultdict(dict)
     for s,n,a,b in zip(t.column("street").to_pylist(),t.column("number").to_pylist(),np.round(x-MX).astype(int).tolist(),np.round(y-MY).astype(int).tolist()):
-        if s and n: per[written(tidy(s))].setdefault((n.upper(),a//200,b//200),(a,b))
+        if s and n and max(abs(a),abs(b))<LAND: per[written(tidy(s))].setdefault((n.upper(),a//200,b//200),(a,b))
     out=[]; key=lambda n: (int(m[0]) if (m:=re.match(r"\d+",n)) else 0,n)
     for s,d in sorted(per.items()):
         at=collections.defaultdict(list)
