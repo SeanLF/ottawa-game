@@ -4,7 +4,7 @@ import table from "./wardrobe.json" with { type: "json" };
 export interface Row { cut: string; light?: boolean; trousers?: boolean; hat?: boolean; scarf?: boolean; boots?: boolean; bare?: boolean; spared?: boolean }
 export type Wear = readonly [coat: number, accent: number, leather: number, pieces: number];
 export const WORN = { hat: 1, scarf: 2, gloves: 4, boots: 8 } as const;
-export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle"] as const;
+export const CUTS = ["parka", "puffer", "wool", "serge", "guard", "dress", "duty", "hill", "hide", "sack", "work", "frock", "ulster", "reefer", "bodice", "mantle", "suit"] as const;
 /** Red serge, felt hat, brown leather, dark blue breeches. */
 export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table, people: Record<string, Row> = table.people;
@@ -209,7 +209,7 @@ vec3 trimsAt(vec2 at) {
 /** Coats, waistcoats and trousers. The coat falls open over the waistcoat, and that over the shirt; the last buttons close when it is cold. */
 vec3 suitAt(vec2 at) {
   vec3 c = vDye; float x = (at.x - 0.5) * 1.05, side = abs(x), y = at.y * 2.0, e = max(fwidth(y), 0.001), weave = knotsAt(at);
-  bool work = uCut > 9.5 && uCut < 10.5, frock = uCut > 10.5 && uCut < 11.5, closed = uCut > 11.5; float back = step(0.25, abs(at.x - 0.5));
+  bool work = uCut > 9.5 && uCut < 10.5, frock = uCut > 10.5 && uCut < 11.5, today = uCut > 15.5, closed = uCut > 11.5 && !today; float back = step(0.25, abs(at.x - 0.5));
   if (vGarb < 1.5) {
     float foot = closed ? 1.375 : work ? 1.29 : frock ? 1.17 : 1.205, open = side - (closed ? 0.40 : work ? 0.42 : 0.31) * (y - foot) - 0.9 * max(0.0, y - 1.47);
     if (back > 0.5) return c * weave * (1.0 - 0.35 * seamAt(abs(at.x - 0.5) - 0.5, 0.002) - (work ? 0.5 * seamAt(y - 1.06, 0.004) : 0.0)) * (work ? 0.7 : 1.0);
@@ -219,15 +219,15 @@ vec3 suitAt(vec2 at) {
     if (!work) { float flap = max(abs(side - 0.112) - 0.062, abs(y - 0.93) - 0.024); c *= 1.0 - 0.45 * seamAt(flap, 0.0022); if (frock) c *= 1.0 - 0.4 * seamAt(y - 1.07, 0.0025); }
     if (y > foot) {
       if (!work) c *= 1.0 - 0.5 * max(seamAt(lapel, 0.0022), lapel < 0.0 && open > 0.012 ? seamAt(y - 1.425 + 0.55 * (side - 0.05), 0.002) : 0.0);
-      float shirt = side - 0.40 * (y - 1.33) - 0.6 * max(0.0, y - 1.47), knot = side - 0.017 - 0.05 * max(0.0, y - 1.45); vec3 vest = mix(c, vTwo.rgb, 0.10) * 0.72; vest = mix(HORN * 2.2, vest, smoothstep(0.0055, 0.0075, length(vec2(x, mod(y - 1.20, 0.05) - 0.025))));
+      float shirt = side - 0.40 * (y - 1.33) - 0.6 * max(0.0, y - 1.47), knot = today ? side - 0.034 + 0.05 * max(0.0, y - 1.20) : side - 0.017 - 0.05 * max(0.0, y - 1.45); vec3 vest = mix(c, vTwo.rgb, 0.10) * 0.72; vest = mix(HORN * 2.2, vest, smoothstep(0.0055, 0.0075, length(vec2(x, mod(y - 1.20, 0.05) - 0.025))));
       vec3 white = LINEN * (1.0 - 0.3 * seamAt(y - 1.502, 0.002)), under = work ? mix(vTwo.rgb, white, smoothstep(-e, e, abs(y - 1.475) - 0.03)) : mix(vTwo.rgb * 0.8, white, max(smoothstep(-e, e, knot), smoothstep(-e, e, y - 1.512)));
-      if (!work && !closed) under = mix(under, vest, smoothstep(-e, e, shirt));
+      if (!work && !closed && !today) under = mix(under, vest, smoothstep(-e, e, shirt));
       c = mix(under, c, smoothstep(-e, e, open));
     }
     return c * weave;
   }
   if (vGarb < 2.5) return work ? LINEN * mix(0.80, 0.94, smoothstep(0.1, 0.3, abs(fract(at.x * 26.0) - 0.5))) * (1.0 - 0.35 * seamAt(y - 0.93, 0.006)) : y > 0.972 && !closed ? LINEN : c * weave * (1.0 - 0.4 * seamAt(y - 0.90, 0.004));
-  if (vGarb > 9.5) return c * weave * (0.80 + 0.20 * smoothstep(0.06, 0.14, abs(fract(at.x * 22.0) - 0.5))) * mix(0.75, 1.0, smoothstep(0.0, 0.18, at.y));
+  if (vGarb > 9.5) return c * weave * (today ? 1.0 : 0.80 + 0.20 * smoothstep(0.06, 0.14, abs(fract(at.x * 22.0) - 0.5))) * mix(0.75, 1.0, smoothstep(0.0, 0.18, at.y));
   return trimsAt(at);
 }
 /** Blouses, jackets and long skirts; some wear a white apron over them. */
@@ -255,6 +255,7 @@ vec3 gownAt(vec2 at) {
   return trimsAt(at);
 }
 vec3 clothAt(vec2 at) {
+  if (uCut > 15.5) return suitAt(at);
   if (uCut > 13.5) return gownAt(at);
   if (uCut > 8.5) return suitAt(at);
   if (uCut > 5.5) return dutyAt(at);
