@@ -1,11 +1,10 @@
+import { ear, silent } from "../sound/ear.ts";
 import { out as door } from "../sound/out.ts";
 const LOUD = 0.5, CLEAR = 20000;
 /** From where a sound comes: how far to the left, how many metres away, and at how many metres it is half as loud. */
 export interface Way { left: number; far: number; reach?: number }
-/** With `?still` in the address nothing sounds. */
-export const silent = (): boolean => new URLSearchParams(location.search).has("still");
-/** One context for the whole page: each one costs a thread of its own. */
-let shared: AudioContext | null = null, noise: AudioBuffer | null = null;
+export { silent };
+let noise: AudioBuffer | null = null;
 /** The few building blocks from which the games make their sounds; with `?still` nothing sounds. */
 export const sounds = () => {
   let last: BiquadFilterNode | null = null;
@@ -13,9 +12,8 @@ export const sounds = () => {
   const into = (c: AudioContext): AudioNode => { if (!last) { last = c.createBiquadFilter(); last.type = "lowpass"; last.frequency.value = CLEAR; last.connect(door(c)); } return last; };
   const dull = (hz: number, seconds: number): void => { if (last) last.frequency.setTargetAtTime(hz, last.context.currentTime, seconds / 3); };
   const ready = (): AudioContext | null => {
-    if (silent()) return null;
-    const ctx = (shared ??= new AudioContext());
-    if (ctx.state === "suspended") void ctx.resume();
+    const ctx = silent() ? null : ear();
+    if (!ctx) return null;
     if (!noise) { noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noise.getChannelData(0); for (let k = 0; k < d.length; k += 1) d[k] = Math.random() * 2 - 1; }
     return ctx;
   };
