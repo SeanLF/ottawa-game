@@ -1,7 +1,7 @@
 import { roll } from "../houses/learn.ts";
 import type { Spot } from "../houses/outline.ts";
 import { builtAt, inTown, isOpen, trades } from "./limits.ts";
-import { onRailway } from "./railway.ts";
+import { BED, onRailway, railwayIn } from "./railway.ts";
 import { on, type Plot, type Use } from "./stock.ts";
 import lasting from "./lasting.json" with { type: "json" };
 import stock from "./stock.json" with { type: "json" };
@@ -12,7 +12,7 @@ import type { Kerbs } from "./street.ts";
 export interface Lot extends Plot { rank: number; /** Metres from the front line to the walk. */ walk: number }
 /** What stands in the way of a new house: buildings that stayed, water, trunks. */
 export interface Ground { kept: (x: number, y: number) => boolean; wet: (x: number, y: number) => boolean; trunks: readonly { x: number; y: number; r: number }[] }
-const { lots } = stock, CELL = 128, PACE = 2, LANE = 2.4, CLEAR = 1.5, WIDEST = 40, NAVE = [19, 46], TOWER = 6.4, ROOM = -1.5;
+const { lots } = stock, CELL = 128, PACE = 2, LANE = 2.4, CLEAR = 1.5, WIDEST = 40, NAVE = [19, 46], TOWER = 6.4, ROOM = -1.5, GIVES = [0, 0.5, 1, 1.5, 2, 3];
 const key = (i: number, j: number): string => `${i},${j}`;
 const corners = ({ a, b, deep }: Plot): Spot[] => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (-(b[1] - a[1]) / l) * deep, ny = ((b[0] - a[0]) / l) * deep, mid = (p: Spot, q: Spot): Spot => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], c: Spot = [b[0] + nx, b[1] + ny], d: Spot = [a[0] + nx, a[1] + ny]; return [a, b, c, d, mid(a, b), mid(b, c), mid(c, d), mid(d, a), mid(a, c)]; };
 const meet = (p: Plot, q: Plot): boolean => Math.hypot(p.a[0] - q.a[0], p.a[1] - q.a[1]) < WIDEST * 1.6 && (corners(p).some(([x, y]) => on(q, x, y, 0.2)) || corners(q).some(([x, y]) => on(p, x, y, 0.2)));
@@ -57,14 +57,16 @@ export const laidOut = ({ streets, near }: Pick<Net, "streets" | "near">) => {
   };
 };
 const SLIDES = [0, -1.4, 1.4, -2.8, 2.8];
-export const clear = (p: Plot, { kept, wet, trunks }: Ground): boolean => corners(p).every(([x, y]) => !kept(x, y) && !wet(x, y) && !onRailway(x, y)) && !trunks.some(({ x, y, r }) => on(p, x, y, -r - 0.7));
+export const clear = (p: Plot, { kept, wet, trunks }: Ground): boolean => corners(p).every(([x, y]) => !kept(x, y) && !wet(x, y)) && !railwayIn(corners(p).slice(0, 4)) && !trunks.some(({ x, y, r }) => on(p, x, y, -r - 0.7));
+/** A house at the tracks stands as near as a train allows: the drawing of it, a rectangle, is made smaller until it is off the cinders. */
+const beside = (p: Plot): Plot => { const l = Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]), ux = (p.b[0] - p.a[0]) / l, uy = (p.b[1] - p.a[1]) / l, less = (d: number): Plot => ({ ...p, a: [p.a[0] + (ux - uy) * d, p.a[1] + (uy + ux) * d], b: [p.b[0] - (ux + uy) * d, p.b[1] - (uy - ux) * d], deep: p.deep - 2 * d }); return GIVES.map(less).find((q) => !railwayIn(corners(q).slice(0, 4), BED)) ?? p; };
 /** The houses of 1893 that are known to have stood here and stand no more. The outline of a church is often that of its whole ground, so the nave is no wider than NAVE, and a tower stands before it. */
 const known = lasting.gone.flatMap(({ use, plot: [ax, ay, bx, by, deep] }): Plot[] => {
   const seed = Math.abs(ax * 0.7311 + ay * 1.3173) % 97, whole: Plot = { a: [ax, ay], b: [bx, by], deep, use: use as Use, seed, like: roll(seed, 5) };
   if (use !== "church") return [whole];
   const l = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / l, uy = (by - ay) / l, part = (wide: number, from: number, far: number, as: Use): Plot => { const at = (u: number): Spot => [ax + ux * u - uy * from, ay + uy * u + ux * from]; return { ...whole, a: at((l - wide) / 2), b: at((l + wide) / 2), deep: far, use: as }; };
   return [part(Math.min(l, NAVE[0]), TOWER / 2, Math.min(deep, NAVE[1]) - TOWER / 2, "church"), part(TOWER, 0, TOWER, "tower")];
-});
+}).map(beside);
 /** Those whose middle lies in this block. A building that is still there comes first. */
 export const knownIn = (i: number, j: number, kept: Ground["kept"]): Plot[] => known.filter((p) => { const spots = corners(p), [x, y] = spots[8]; return Math.floor(x / CELL) === i && Math.floor(y / CELL) === j && !spots.some(([u, v]) => kept(u, v)); });
 /** Does one of them stand on this ground? */

@@ -548,7 +548,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   /** Everything on wheels near a place, as circles, with the horse before it: nobody walks through a wagon, whether it is parked, waits or rolls. Who rides a bicycle looks out for himself. */
   const posts = (x: number, y: number): readonly Post[] => {
     let out: Post[] | null = null;
-    for (const p of parked) if (Math.hypot(p.x - x, p.y - y) < 9) (out ??= []).push(...roundsOf(p.x, p.y, p.face, street.list[p.kind]));
+    for (const p of parked) if (Math.hypot(p.x - x, p.y - y) < 9) (out ??= []).push(...roundsOf(p.x, p.y, p.face, street.list[p.kind]).map((c) => ({ ...c, what: isMotor(street.list[p.kind]) ? (past() ? "parked cart" : "parked car") : "parked bike" })));
     for (const r of rides) {
       if (r.fleet === "bikes" || r.rider || Math.abs(r.x - x) > 9 || Math.abs(r.y - y) > 9) continue;
       alongOf(r, (out ??= []) as Round[]);
@@ -563,8 +563,10 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     Object.assign(r, { left: true, gates: [], nerve: { ...r.nerve, does: "left", since: uni.uT.value } });
     return horse;
   };
+  /** What he drives into, in one word. Of a child on a bicycle nobody speaks. */
+  const named = (box: object): string | null => { const r = rides.find((one) => one === box); return !r ? null : r.rider?.child ? "" : r.fleet === "bikes" && !r.model.startsWith("motorcycle") ? "bike" : r.fleet === "carts" ? "cart" : r.fleet === "buses" ? "bus" : "car"; };
   const who = (r: Ride): string => (r.rider ? riders.nameOf(r.rider) : "");
   const make = (model: string): Vehicle | undefined => list.find((v) => v.id === model) ?? stable?.yard.list.find((v) => v.id === model);
-  return { step, rides, unhitch, make, net, lights, may, who, take, returns, shove, nudge, parked, posts, park, unpark, drawn: street.cars };
+  return { step, rides, unhitch, make, net, lights, may, who, take, returns, shove, nudge, named, parked, posts, park, unpark, drawn: street.cars };
 };
 export type Traffic = Awaited<ReturnType<typeof traffic>>;

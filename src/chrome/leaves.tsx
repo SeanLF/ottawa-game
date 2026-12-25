@@ -2,11 +2,11 @@ import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import { useView } from "./view";
 
-const SHAPE = "M32 1.5L37.6 12.2L43.6 9.2L40.9 26.4L48.6 18.8L50.6 23.2L59.4 21.4L56.4 30.6L60.8 33.2L45.6 45.2L47.6 50.8L33.3 48.6L33.1 62.5L30.9 62.5L30.7 48.6L16.4 50.8L18.4 45.2L3.2 33.2L7.6 30.6L4.6 21.4L13.4 23.2L15.4 18.8L23.1 26.4L20.4 9.2L26.4 12.2Z";
+export const LEAF = "M32 1.5L37.6 12.2L43.6 9.2L40.9 26.4L48.6 18.8L50.6 23.2L59.4 21.4L56.4 30.6L60.8 33.2L45.6 45.2L47.6 50.8L33.3 48.6L33.1 62.5L30.9 62.5L30.7 48.6L16.4 50.8L18.4 45.2L3.2 33.2L7.6 30.6L4.6 21.4L13.4 23.2L15.4 18.8L23.1 26.4L20.4 9.2L26.4 12.2Z";
 /** From the first leaf of autumn to the last, and the green a lost one turns back to. */
 const TONES = ["#e6d5ab", "#dcae46", "#f1591d", "#e8222b", "#7a1f2b"], GREEN = "var(--lost)", WIDE = 50, STEP = 21;
 const Leaf = ({ tone, right, className, onEnd }: { tone: string; right: number; className?: string; onEnd?: () => void }) => (
-  <svg viewBox="0 0 64 64" aria-hidden onAnimationEnd={onEnd} className={cn("absolute top-0 overflow-visible stroke-black/25 stroke-1 drop-shadow-[0_1px_3px_#0007]", className)} style={{ width: WIDE, height: WIDE, right, fill: tone }}><path d={SHAPE} /></svg>
+  <svg viewBox="0 0 64 64" aria-hidden onAnimationEnd={onEnd} className={cn("absolute top-0 overflow-visible stroke-black/25 stroke-1 drop-shadow-[0_1px_3px_#0007]", className)} style={{ width: WIDE, height: WIDE, right, fill: tone }}><path d={LEAF} /></svg>
 );
 let count = 0;
 /** How much the Mounties want him, one leaf over the other. A lost one turns green again and falls. */

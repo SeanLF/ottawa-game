@@ -1,6 +1,7 @@
 /** Everything that can happen to him. A game or a part of the city says so with `happen`; whoever wants to know listens with `onHappen`. A child is never the kind of a hit, a head or a cure. */
 export const WHAT = {
   felt: "his controller had a reason to shake; kind: wall, post, tree, car, landing, jump, tip, shot, bite; much: how hard, 0 to 1",
+  bumped: "he drives into something on wheels; kind: car, bike, cart, bus, parked car, parked cart; much: metres a second",
   jumped: "he hops or jumps",
   fell: "he falls into or down something; kind: canal, river, stairs, roof; much: metres",
   hurt: "he hits something too hard, or it hits him; kind: landing, crash, shot, struck; much: metres a second",

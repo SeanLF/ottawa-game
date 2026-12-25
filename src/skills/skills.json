@@ -10,7 +10,7 @@
       "gains": [{ "what": "pace", "each": 0.03, "says": "top speed" }, { "what": "turn", "each": 0.03, "says": "grip in bends" }],
       "lines": { "1": "You have stopped looking at the pedals. Good.", "5": "Your calves have their own opinions now.", "10": "You and the bike have asked for a joint account." } },
     { "id": "balance", "says": "Balance", "symbol": "figure.skateboarding", "how": "Board, monowheel, skates and skis.",
-      "deeds": [{ "event": "rode", "kinds": ["board", "monowheel", "skates", "skis"], "points": 0.16, "fresh": 180 }],
+      "deeds": [{ "event": "rode", "kinds": ["board", "monowheel", "skates", "inline", "skis"], "points": 0.16, "fresh": 180 }],
       "gains": [{ "what": "pace", "each": 0.025, "says": "top speed" }, { "what": "turn", "each": 0.04, "says": "grip in bends" }],
       "lines": { "1": "You fell over less than I had bet.", "5": "Gravity has been told to expect less of you.", "10": "You could stand on a rumour." } },
     { "id": "riding", "says": "Riding", "symbol": "figure.equestrian.sports", "how": "Ride a horse, or drive a carriage or a dogsled.",

@@ -1,6 +1,8 @@
 import { input } from "../controls";
 import { offer, see, show as tell } from "../chrome/view";
+import { uni } from "../core";
 import { sky } from "../fly/sky.ts";
+import { fits } from "../rides/needs.ts";
 import { type State, world } from "../world";
 import { owned, rows } from "./move.ts";
 import type { Player } from "./player";
@@ -30,17 +32,19 @@ export const views = (player: Player): void => {
   input.on("longer", () => player.zoom(0.8));
   input.on("wide", () => player.zoom(1.25));
   input.on("lace", () => { if (!iced || world.get().ride !== "walk") return false; world.set({ ride: "skates" }); return true; });
-  let said = 0, iced = false, usual: State["ride"] | null = null;
+  let said = 0, iced = false, opened = false, usual: State["ride"] | null = null;
   setInterval(() => {
     if (sky.up !== wasOut) lends();
+    if (!opened && see("ready")) { opened = true; const { ride: was } = world.get(), ride = fits(was, uni.uSeason.value.x); if (ride !== was) world.set({ ride }); }
     const now = player.onIce(), { ride, camera } = world.get();
     /** Said again while he stands on the ice in his boots, for the first time may lie behind the loading screen. */
-    if (now && ride === "walk" && camera !== "photo" && see("ready") && see("hand") === "empty" && !player.seated() && !see("told") && said < TIMES) { said += 1; offer("arms", "Put on the skates"); }
+    if (now && ride === "walk" && camera !== "photo" && see("ready") && see("hand") === "empty" && !player.seated() && !see("told") && said < TIMES) { said += 1; offer("arms", "Put on the ice skates"); }
     if (now === iced) return;
     iced = now;
     said = 0;
     if (now && ride === "walk") { usual = last; last = "skates"; }
     else if (!now && usual && ride === "walk") { last = usual; usual = null; }
+    else if (!now && ride === "skates" && camera !== "photo") offer("board", "Take off the ice skates");
   }, LOOK);
   world.on((now, old) => {
     if (now.camera !== old.camera) { before = old.camera; const on = now.camera === "photo"; input.layer("photo", on); show(!on); }
