@@ -16,14 +16,20 @@ const night: typeof today = {
   edge: "#121416", lane: "#79828d", main: "#98a2ae", fast: "#c09a45", path: "#87919c", rail: "#6d757e",
   text: "#eceff2", halo: "#14171a", wet: "#b4dcf8", place: "#ffffff", photo: "#5aa9ff",
 };
-/** The town of 1893, in the soft colours of a map on paper. */
+/** The town of 1893 as a printer of the time cut it in stone: brown ink on yellowed paper, washes of colour by hand. */
 const old: typeof today = {
-  land: "#f1eadb", park: "#dfe3c6", wood: "#d3dab8", water: "#b7d0d3", building: "#cfa88c", rim: "#b98f73",
-  edge: "#d3c7ae", lane: "#fffaf0", main: "#fffaf0", fast: "#fffaf0", path: "#e8dfca", rail: "#7d6c58",
-  text: "#5f4f3d", halo: "#fbf6ea", wet: "#47727a", place: "#3b2f23", photo: "#1a7bf2",
+  land: "#efe2c4", park: "#d9d8a8", wood: "#cdcf9a", water: "#b9cdc4", building: "#c4745a", rim: "#5b3a2a",
+  edge: "#6a5338", lane: "#f8efd8", main: "#f8efd8", fast: "#f8efd8", path: "#e8dfca", rail: "#2f2318",
+  text: "#3f2f1f", halo: "#f3e8cd", wet: "#2f5a5c", place: "#2a1d12", photo: "#1a7bf2",
+};
+/** The same sheet by the light of a lamp. */
+const lamp: typeof today = {
+  land: "#2b2116", park: "#33321b", wood: "#2c2f1a", water: "#1f3a3c", building: "#7a4531", rim: "#d09a72",
+  edge: "#96794f", lane: "#453723", main: "#453723", fast: "#453723", path: "#453723", rail: "#d8bd8d",
+  text: "#f0dfbb", halo: "#20170e", wet: "#b9dbd6", place: "#fbeccb", photo: "#1a7bf2",
 };
 export type Look = "today" | "dream" | "night" | "old" | "old night";
-export const looks: Record<Look, typeof today> = { today, dream, night, old, "old night": night };
+export const looks: Record<Look, typeof today> = { today, dream, night, old, "old night": lamp };
 export const lookOf = (dreaming: boolean, dark: boolean, then = false): Look => (then ? (dark ? "old night" : "old") : dark ? "night" : dreaming ? "dream" : "today");
 type Tone = keyof typeof today;
 const wear: [RegExp, Tone, Tone?][] = [
@@ -39,9 +45,11 @@ const wear: [RegExp, Tone, Tone?][] = [
   [/^(road|bridge)_motorway(_link)?$/, "fast"],
   [/^(road|bridge)_major_rail$/, "rail"],
   [/^then-casing$/, "edge"],
-  [/^then-(street|sleepers)$/, "lane"],
-  [/^then-rail$/, "rail"],
+  [/^then-street$/, "lane"],
+  [/^then-(rail|sleepers)$/, "rail"],
+  [/^then-shore/, "wet"],
   [/^then-house$/, "building", "rim"],
+  [/^then-rim$/, "rim"],
   [/^then-water$/, "water"],
   [/^(highway-name-(minor|major)|then-name)$/, "text", "halo"],
   [/^water_name_(line|point)_label$/, "wet", "halo"],
@@ -82,10 +90,26 @@ export const stages = (layers: LayerSpecification[]): Laid[][] => {
     return before ? { layer, before } : { layer };
   }));
 };
+/** A house on the plate: a wash of red under fine slanted strokes. */
+export const hatched = (wash: string, ink: string): { width: number; height: number; data: Uint8ClampedArray } => {
+  const n = 12, data = new Uint8ClampedArray(n * n * 4), rgb = (code: string): number[] => [1, 3, 5].map((k) => Number.parseInt(code.slice(k, k + 2), 16)), a = rgb(wash), b = rgb(ink);
+  for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) { const k = (x + y) % 6, share = k === 0 ? 0.75 : k === 1 ? 0.3 : 0; data.set([...a.map((v, c) => v + (b[c] - v) * share), 255], (y * n + x) * 4); }
+  return { width: n, height: n, data };
+};
 /** What of the map of today was not there in 1893. */
 const younger = /^(park|landcover_.*|landuse_.*|building|highway-name-.*|(road|bridge)_.*)$/;
+/** The names are set in the type of the time, drawn from the fonts of his own machine. */
+const FACES = { "then-name": ["Baskerville", "Georgia", "serif"], landmarks: ["Copperplate", "Georgia", "serif"], water: ["Baskerville", "Georgia", "serif"] }, SANS = { landmarks: ["Noto Sans Bold"], water: ["Noto Sans Italic"] };
+let glyphs: string | null = null;
 export const dress = (map: Chart, look: Look) => {
-  const then = look.startsWith("old");
+  const then = look.startsWith("old"), from = map.getGlyphs();
+  glyphs ??= from;
+  if ((from === null) !== then) {
+    map.setGlyphs(then ? null : glyphs);
+    for (const { id, type } of map.getStyle().layers) if (type === "symbol") { const kind = id.startsWith("water") ? "water" : id === "landmarks" ? id : null; if (kind) map.setLayoutProperty(id, "text-font", (then ? FACES : SANS)[kind]); }
+    if (map.getLayer("landmarks")) map.setLayoutProperty("landmarks", "text-transform", then ? "uppercase" : "none");
+  }
+  if (then && map.hasImage("hatch")) map.updateImage("hatch", hatched(looks[look].building, looks[look].rim));
   for (const { id } of map.getStyle().layers) if (younger.test(id) || id.startsWith("then-")) map.setLayoutProperty(id, "visibility", id.startsWith("then-") === then ? "visible" : "none");
   for (const layer of map.getStyle().layers) for (const [key, value] of Object.entries(colours(layer, looks[look]))) map.setPaintProperty(layer.id, key as never, value as never);
 };

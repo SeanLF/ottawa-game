@@ -5,7 +5,7 @@ import { me, sunWay, uni } from "./core";
 import { sheet } from "./people/closet";
 import { once } from "./people/once";
 import { BONE, LAID } from "./people/bones.glsl";
-import { chillOf, clad, coated, CUTS, FITTED, ILL, indoors, olden, oldWear, received, rowOf, SERGE, swimsuit, type Wear, wearOf, WORN } from "./people/clothes";
+import { chillOf, clad, coated, CUTS, FITTED, GREY, ILL, indoors, olden, oldWear, received, rowOf, SERGE, swimsuit, type Wear, wearOf, WORN } from "./people/clothes";
 import { MOST, packedLook } from "./people/gaze";
 import type { Rows } from "./people/motion";
 import { shadow } from "./people/shadow";
@@ -169,11 +169,11 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     sendRows(own, m.count);
     sendRows(prior, m.count);
   };
-  const set = (kind: number, x: number, y: number, at4: THREE.Matrix4, act: ArrayLike<number>, seed = 0, helmet = false, gazing = 0, ill = 0, swims: Wear | null = null, shaded = true) => {
+  const set = (kind: number, x: number, y: number, at4: THREE.Matrix4, act: ArrayLike<number>, seed = 0, helmet = false, gazing = 0, ill = 0, swims: Wear | null = null, shaded = true, grey = false) => {
     const look = looks[kind], ex = x - me.x, ey = y - me.y, far = Math.hypot(ex, ey);
     if (!look || (far > 6 && (ex * Math.cos(me.look) + ey * Math.sin(me.look)) / far < 0.25)) return;
     const [coat, accent, leather, pieces] = swims ?? wear(kind, seed), on = helmet ? pieces & ~WORN.hat : pieces;
-    const extra = packedLook(on, gazing) + ILL * Math.round(ill * 7);
+    const extra = packedLook(on, gazing) + ILL * Math.round(ill * 7) + (grey ? GREY : 0);
     add(far + me.lift < NEAR ? look.near : look.far, at4, act, coat, accent, leather, extra);
     if (shaded && far < 70) add(look.shade, at4, act, coat, accent, leather, extra);
   };
@@ -210,7 +210,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     await dressed(all[k], k);
     return k;
   };
-  return { all, swimsuit, born, hire, beast, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, learn, begin, set, palm, bone, coated: (kind: number): boolean => Boolean(looks[kind]?.worn), put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill); } };
+  return { all, swimsuit, born, hire, beast, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, /** The joint of the head, and how the skull lies on it. */ neck: (kind: number): readonly [number, number, number] | undefined => moves.necks[own(all[kind])], skull: (kind: number): Seat["skull"] | undefined => seats.people[own(all[kind])]?.skull, learn, begin, set, palm, bone, coated: (kind: number): boolean => Boolean(looks[kind]?.worn), put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0, grey = false) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill, null, true, grey); } };
 };
 export type Company = ReturnType<typeof bodies>;
 const known = new WeakMap<THREE.Scene, Promise<Company>>(), json = <T,>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });

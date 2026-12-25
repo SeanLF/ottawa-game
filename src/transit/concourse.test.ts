@@ -5,7 +5,7 @@ import { lookup, parted } from "../under/dig.ts";
 import { barriers } from "../under/barriers.ts";
 import { doorAt, halls, roomOf, spotOf, stairsOf, wellsOf } from "./concourse.ts";
 
-const crossed = (walls: number[], a: number[], b: number[], z: number): boolean => { for (let k = 0; k < walls.length; k += 8) { const [ax, ay, bx, by, from, to, base] = walls.slice(k, k + 7), k2 = (b[0] - a[0]) * (by - ay) - (b[1] - a[1]) * (bx - ax), t = ((ax - a[0]) * (by - ay) - (ay - a[1]) * (bx - ax)) / k2, u = ((ax - a[0]) * (b[1] - a[1]) - (ay - a[1]) * (b[0] - a[0])) / k2; if (t > 0 && t < 1 && u >= 0 && u <= 1 && z + 1 > base + from && z + 1 < base + to) return true; } return false; };
+const crossed = (walls: number[], a: number[], b: number[], z: number): boolean => { for (let k = 0; k < walls.length; k += 8) { const [ax, ay, bx, by, from, to, base] = walls.slice(k, k + 7), k2 = (b[0] - a[0]) * (by - ay) - (b[1] - a[1]) * (bx - ax), t = ((ax - a[0]) * (by - ay) - (ay - a[1]) * (bx - ax)) / k2, u = ((ax - a[0]) * (b[1] - a[1]) - (ay - a[1]) * (b[0] - a[0])) / k2; if (t > 0 && t < 1 && u >= 0 && u <= 1 && z + 0.8 > base + from && z + 0.8 < base + to) return true; } return false; };
 for (const h of halls) {
   const room = roomOf(h), floor = lookup([room.floor]), roof = lookup([room.roof]), flights = stairsOf(h).map(flight), walls = barriers(room.walls.map(([, n]) => n)), on = (x: number, y: number): number | null => flights.map((f) => standing(f, x, y)).find((z) => z !== null) ?? null;
   test(`${h.name}: he walks from the passage up to both platforms, and no wall and no jump is in the way`, () => {

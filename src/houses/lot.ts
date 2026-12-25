@@ -53,4 +53,4 @@ export const offices = ({ kind, top }: Pick<Lot, "kind" | "top">): boolean => !D
 const KINDS = new Set([0, 1, 6]), LOW = 4.8, HIGH = 27, SMALL = 38, WIDE = 2600, REACH = 350;
 export const placeOf = ({ pictures: [{ line: [ax, ay, bx, by] }] }: Row): Spot => [(ax + bx) / 2, (ay + by) / 2];
 /** May a house without a photo take its look from the photographed ones? Not a shed, a church or a tower, and only where such houses are near. */
-export const learns = ({ kind, top, area, at: [x, y] }: Lot, taught: readonly Spot[]): boolean => KINDS.has(kind) && top > LOW && top < HIGH && area > SMALL && area < WIDE && taught.some(([a, b]) => Math.hypot(a - x, b - y) < REACH);
+export const learns = ({ kind, top, area, at: [x, y] }: Lot, taught: readonly Spot[], /** It is known to be an old house, so it learns from the old ones however far they are. */ old = false): boolean => KINDS.has(kind) && top > LOW && top < HIGH && area > SMALL && area < WIDE && (old || taught.some(([a, b]) => Math.hypot(a - x, b - y) < REACH));

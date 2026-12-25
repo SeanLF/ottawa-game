@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { uni } from "../core";
 import { MINE } from "../people/mine.ts";
 import { type Act, figure } from "../player/figure";
+import { MOVES } from "../player/gait.ts";
 import type { Hold } from "../player/hold";
 import type { Jumped } from "../player/jumper.ts";
 import type { Swing } from "./blades.ts";
@@ -13,7 +14,7 @@ const get = async (file: string): Promise<Response> => { const r = await fetch(`
 const floats = (half: ArrayBuffer): Float32Array => Float32Array.from(new Uint16Array(half), (v) => THREE.DataUtils.fromHalfFloat(v));
 /** His body with something in his hands: his legs walk, and above the hips he holds it ready or swings it. `row` is the picture of the recorded swing, and may lie between two. */
 export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look: THREE.Material, fists: readonly [left: number, right: number]) => {
-  const [table, own, walks] = await Promise.all([get(`${NAME}.json`).then((r) => r.json() as Promise<Table>), get(`${NAME}.bones`).then((r) => r.arrayBuffer()).then(floats), get("me.bones").then((r) => r.arrayBuffer()).then(floats)]);
+  const [table, own, walks] = await Promise.all([get(`${NAME}.json`).then((r) => r.json() as Promise<Table>), get(`${NAME}.bones`).then((r) => r.arrayBuffer()).then(floats), get(`${MOVES}.bones`).then((r) => r.arrayBuffer()).then(floats)]);
   const wide = table.bones.length * 12, many = table.upper.length * 12, hips = new THREE.Vector3(...table.hips), at = new THREE.Vector3(), other = new THREE.Vector3(), turn = new THREE.Quaternion(), next = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), mount = new THREE.Matrix4(), about = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
   let row = 0, was = 0, mixed = 1;
   const make = async () => { const cells = new Uint16Array(wide), floor = { value: 0 }, one = await figure(MINE.body, table.bones.length, 1, floor, cells); one.feel.uHands.value = table.hands.map((p) => new THREE.Vector3(...p)); one.feel.uFists.value.set(fists[0], fists[1]); one.whole.visible = false; scene.add(one.whole); return { cells, floor, figure: one, hips: hips.clone() }; };

@@ -4,7 +4,7 @@ export interface Seat { x: number; y: number; z: number; face: number; /** How f
 export interface Aboard { goes: (dt: number) => void; gone: boolean; says: string; /** What it is, when it stands beside something else that he could take. */ what?: string; /** He stands there. */ stands: boolean; step: Spot; mid: Spot; side: 1 | -1; floor: number; road: number; dx: number; dy: number; v: number; /** It has doors, and whether they stand open at a stop. While they are shut he gets off only when he asks twice. */ open?: boolean; /** What is said of the stop it goes to, and the next one where he can get off. */ next?: string; out?: string; /** He pushes to walk against shut doors. */ tries?: boolean; /** Called again and again while it is offered to him, so that it waits. */ holds?: () => void; /** He can take it from its driver: what the notice says, and the deed. */ takes?: { says: string; go: () => void }; /** He drives it: how much faster he wants to go, from 1 to -1, the brake. */ wish?: number; /** Rings its gong. */ rings?: () => void }
 export interface Spot { x: number; y: number }
 /** Whoever puts seats into the city says which are near a place, and where somebody sits already. */
-export interface Bank { near: (x: number, y: number) => Iterable<Seat>; sat?: () => Iterable<Spot> }
+export interface Bank { near: (x: number, y: number, /** Metres, when it is not only the seats at his hand. */ far?: number) => Iterable<Seat>; sat?: () => Iterable<Spot> }
 /** Everybody in the city sits this high over the floor. */
 export const SITS = 0.45;
 export const banks = new Map<string, Bank>();

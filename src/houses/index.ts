@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
 import { CELL, me, name, stands } from "../core";
+import { stood } from "../old/stock";
 import { oneCopy } from "../onecopy";
 import { drives, type Kerb, kerbs } from "../roads";
 import type { Board } from "../signboard";
@@ -12,7 +13,7 @@ import type { Packed } from "./pack";
 import told from "./rows.json";
 import { rows, SURE } from "./shape";
 import { skins } from "./skin";
-import { fits, type Form, type State, stateOf } from "./state.ts";
+import { emptied, fits, type Form, type State, stateOf } from "./state.ts";
 
 const list = rows.parse(told).filter((r) => r.sure >= SURE), byOwn = new Map(list.map((r) => [r.own, r])), taught = list.map(placeOf);
 interface Stood { block: Block; turn: number; sites: Site[]; form: Form | null; asked: boolean; boards: Board[] | null; /** What its houses cover: large ones reach into the next block. */ over: Box; now: THREE.Group | null; next: THREE.Group | null; /** Neighbour blocks that were not there yet when its houses were read: a side towards them counted as free. */ lacks: Map<string, [i: number, j: number]> }
@@ -78,7 +79,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
   };
   /** Every frame: at most one new block is read and at most one is ordered from the worker, the nearest first. */
   const show = (blocks: ReadonlyMap<string, Block>, x: number, y: number, lift = 0) => {
-    for (const [key, s] of up) if (!blocks.has(key)) { drop(s.now); drop(s.next); up.delete(key); tell({ key, turn: s.turn, gone: true }); }
+    for (const [key, s] of up) if (emptied(s.block, blocks.get(key))) { drop(s.now); drop(s.next); up.delete(key); tell({ key, turn: s.turn, gone: true }); }
     if (!near) return;
     const gap = (b: Block) => Math.hypot(Math.max(b.i * CELL - x, 0, x - (b.i + 1) * CELL), Math.max(b.j * CELL - y, 0, y - (b.j + 1) * CELL));
     let fresh: [string, Block] | null = null, far = Infinity;
@@ -102,5 +103,5 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     const key = `${i},${j}`, block = blockAt(i, j), s = up.get(key);
     return stateOf(block?.lots.length ?? 0, s && s.block === block && !late(s) ? { far: Math.hypot(Math.max(0, away(s.over, me.x, me.y)), me.lift), form: s.form } : null, broken);
   };
-  return { show, at, boards, /** Are the houses of this block in the scene in the version for the player's distance, shown or not? Not while they still have to be read again beside a neighbour that has come. */ state, /** Was this house read off a photograph? */ has: (own: number) => byOwn.has(own), /** Is this house drawn here, from its own photograph or from those of its neighbours? */ draws: (lot: Lot) => byOwn.has(lot.own) || learns(lot, taught), up, list };
+  return { show, at, boards, /** Are the houses of this block in the scene in the version for the player's distance, shown or not? Not while they still have to be read again beside a neighbour that has come. */ state, /** Was this house read off a photograph? */ has: (own: number) => byOwn.has(own), /** Is this house drawn here, from its own photograph or from those of its neighbours? */ draws: (lot: Lot) => byOwn.has(lot.own) || learns(lot, taught, stood(lot.own)), up, list };
 };

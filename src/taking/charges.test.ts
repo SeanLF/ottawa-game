@@ -34,12 +34,21 @@ test("who only bent a car hears no remark, who shot somebody hears one under the
   assert.ok(rows("shot", "memorial").every((r) => !r.aside));
 });
 test("saying sorry takes a little off, once, and never makes money", () => {
-  const last = (sorry: boolean, ...all: Parameters<typeof did>) => bill(did(...all), gives, again, insurance, sorry).filter((r) => !r.aside).at(-1)?.value;
+  const last = (sorry: boolean, ...all: Parameters<typeof did>) => bill(did(...all), gives, again, insurance, { regrets: sorry }).filter((r) => !r.aside).at(-1)?.value;
   assert.notEqual(last(true, "ride"), last(false, "ride"));
   assert.equal(last(true, "crash"), "$0");
 });
-test("in the 1890s the same bill is in the dollars of that time", () => {
-  const values = (old: boolean) => bill(charged(BLANK, "ran"), gives, again, insurance, false, old).filter((r) => !r.aside).map((r) => r.value);
-  assert.equal(values(true).length, values(false).length);
-  assert.notDeepEqual(values(true), values(false));
+test("in the 1890s the same bill is in the dollars of that time, and no insurance pays it", () => {
+  const values = (old: boolean) => bill(charged(BLANK, "ran"), gives, again, insurance, { old }).filter((r) => !r.aside).map((r) => r.value);
+  assert.equal(values(true)[0], "$250");
+  assert.equal(values(false)[0], "$7,500");
+});
+test("every line of the receipt stands there in both languages", () => {
+  const all = (Object.keys(gives) as (keyof typeof gives)[]).reduce(charged, charged(BLANK, "ran"));
+  assert.ok(bill(all, gives, again, insurance, { regrets: true, sent: 5 }).filter((r) => !r.aside).every((r) => r.dit));
+});
+test("a bill that comes by mail is never for nothing: he got one of $0, and it said not paid", () => {
+  const last = (old: boolean, sent: number) => bill(did("ran"), gives, again, insurance, { old, sent }).filter((r) => !r.aside).slice(-2).map((r) => r.value);
+  assert.deepEqual(last(false, 5), ["$5", "$5"]);
+  assert.equal(last(true, 1)[0], "3¢");
 });

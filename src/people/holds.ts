@@ -16,10 +16,10 @@ export const HOLDS: Record<string, Hold> = {
 const v = ([x, y, z]: readonly number[]) => new Vector3(x, y, z), still = new Quaternion();
 export const holder = (body: Body) => {
   const { of, rest, arm, start, grip } = rig(body), size = (arm("l")[0] + arm("l")[1]) / 0.56;
-  const armsOf = (name: string): Map<number, Matrix4> => {
+  const armsOf = (name: string, arms: Hold["arms"] = HOLDS[name].arms): Map<number, Matrix4> => {
     const now = start(), out = new Map<number, Matrix4>();
     now.trunk(rest("pelvis").clone(), still, () => still);
-    for (const [s, held] of Object.entries(HOLDS[name].arms) as ["l" | "r", [number[], number[], number[]]][]) {
+    for (const [s, held] of Object.entries(arms) as ["l" | "r", [number[], number[], number[]]][]) {
       const sign = s === "l" ? 1 : -1, shoulder = rest(`upperarm_${s}`), [at, along, face] = held, spot = v(at).multiplyScalar(size).add(new Vector3(0, shoulder.y, shoulder.z)), fingers = v(along).normalize(), palm = v(face), flat = palm.addScaledVector(fingers, -palm.dot(fingers)).normalize(), { hold, wrist } = grip(s, sign, spot, fingers, sign > 0 ? flat.cross(fingers) : fingers.clone().cross(flat));
       const reach = wrist.clone().sub(shoulder), most = (arm(s)[0] + arm(s)[1]) * 0.985;
       now.hand(s, sign, hold, reach.length() > most ? reach.setLength(most).add(shoulder) : wrist, new Vector3(sign * 0.5, -0.7, -0.5));

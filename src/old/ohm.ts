@@ -6,10 +6,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { bent } from "../bent.ts";
 import { pool } from "../player/wet.ts";
 import { levelled } from "./bank.ts";
+import { aside, ordered } from "./yard.ts";
+import wide from "./streets.json" with { type: "json" };
 
-type Spot = [x: number, y: number];
+type Spot = readonly [x: number, y: number];
 interface Way { type: string; id: number; tags?: Record<string, string>; geometry?: { lon: number; lat: number }[] }
-const YEAR = 1893, FAR = 9500, BENDS = 0.4, CELL = 128, PACE = 10, TIED = 7, EVEN = 25, ROUNDS = 600, STEEPEST = 0.02, NARROW = new Set(["service", "footway", "path", "track"]);
+const YEAR = 1893, FAR = 9500, BENDS = 0.4, /** Rails are drawn finer than streets. */ EXACT = 0.05, CELL = 128, PACE = 10, TIED = 7, EVEN = 25, ROUNDS = 600, STEEPEST = 0.02, NARROW = new Set(["service", "footway", "path", "track"]);
 /** The year of a date such as 1872-07-03, or null for one that nobody knows. */
 const yearOf = (date: string | undefined): number | null => { const m = /^(\d{4})/.exec(date ?? ""); return m ? Number(m[1]) : null; };
 /** Did it stand in that year? What has no date of birth does not count. */
@@ -62,7 +64,9 @@ const graded = (lines: Spot[][]): number[][] => {
 };
 const ways = (source.elements as Way[]).flatMap(({ id, tags, geometry }) => (tags && geometry && alive(tags) ? [{ id, tags, line: geometry.map((p): Spot => toLocal(p.lon, p.lat)) }] : [])).filter(({ line }) => line.some(([x, y]) => Math.hypot(x, y) < FAR));
 const flat = (line: Spot[]): number[] => thinned(line, BENDS).flat().map(round), of = (key: string) => ways.filter(({ tags }) => key in tags);
-const streets = of("highway").map(({ tags, line }) => ({ name: tags.name ?? "", ...(tags.highway === "primary" && { main: true }), ...(NARROW.has(tags.highway) && { narrow: true }), ...(tags.bridge && { bridge: true }), line: flat(line) }));
+/** The bridges stay: rails that pass under one are in nobody's way. */
+const yard = ordered(of("railway").map(({ line }) => thinned(line, BENDS))), drawn = of("highway").map(({ tags, line }) => ({ name: tags.name ?? "", ...(tags.highway === "primary" && { main: true }), ...(NARROW.has(tags.highway) && { narrow: true }), ...(tags.bridge && { bridge: true }), line: flat(line) }));
+const streets = [...aside(drawn.filter((s) => !s.bridge), yard.lines, (s) => (s.main ? wide.half.main : s.narrow ? wide.half.narrow : wide.half.plain)).map((s) => ({ ...s, line: drawn.includes(s) ? s.line : flat(s.line.flatMap((v, k) => (k % 2 ? [[s.line[k - 1], v] as Spot] : []))) })), ...drawn.filter((s) => s.bridge)];
 const kerbs = streets.flatMap(({ line }) => line.slice(2).flatMap((_, k) => (k % 2 ? [] : [line.slice(k, k + 4)])));
 const toStreet = (x: number, y: number): number => Math.min(...kerbs.map(([ax, ay, bx, by]) => { const ex = bx - ax, ey = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1))); return Math.hypot(ax + ex * t - x, ay + ey * t - y); }));
 /** A footprint as a plot: its front from a to b, with the street on the right, and how far it reaches back. */
@@ -72,4 +76,4 @@ const houses = of("building").map(({ tags, line }) => {
   const [a, b, back] = sides.map((s) => ({ s, far: toStreet((s[0][0] + s[1][0]) / 2, (s[0][1] + s[1][1]) / 2) })).sort((p, q) => p.far - q.far)[0].s;
   return { name: tags.name ?? "", kind: tags.amenity ?? (tags.building === "yes" ? (tags.tourism ?? "") : tags.building), year: yearOf(tags.start_date), plot: [...a, ...b, back].map(round), full: round(Math.abs(area(ring)) / (wide * deep)) };
 });
-process.stdout.write(`${JSON.stringify({ why: `Streets, railways, water and houses that stood here in ${YEAR}, out of OpenHistoricalMap by src/old/ohm.ts. Metres of the page. A rail is x, y and its height over the sea, all three for each place. A house is its front from a to b with the street on the right, and its depth; \`full\` is the share of that rectangle its footprint fills.`, credit: "OpenHistoricalMap contributors, CC0", streets, rails: graded(of("railway").map(({ line }) => thinned(line, BENDS))), waters: of("natural").map(({ tags, line }) => ({ name: tags.name ?? "", line: flat(line) })), houses }, null, 1).replace(/\n\s+(-?[\d.]+,?)/g, "$1").replace(/(\d)\n\s+\]/g, "$1]")}\n`);
+process.stdout.write(`${JSON.stringify({ why: `Streets, railways, water and houses that stood here in ${YEAR}, out of OpenHistoricalMap by src/old/ohm.ts. Metres of the page. A rail is x, y and its height over the sea, all three for each place; src/old/yard.ts has put the tracks in order, and \`switches\` are the places where one ends on another. A house is its front from a to b with the street on the right, and its depth; \`full\` is the share of that rectangle its footprint fills.`, credit: "OpenHistoricalMap contributors, CC0", streets, rails: graded(yard.lines.map((line) => thinned(line, EXACT))), switches: yard.joints.map(({ x, y }) => [round(x), round(y)]), waters: of("natural").map(({ tags, line }) => ({ name: tags.name ?? "", line: flat(line) })), houses }, null, 1).replace(/\n\s+(-?[\d.]+,?)/g, "$1").replace(/(\d)\n\s+\]/g, "$1]")}\n`);

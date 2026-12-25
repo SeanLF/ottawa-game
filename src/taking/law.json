@@ -1,22 +1,22 @@
 {
   "again": 0.25,
-  "insurance": { "pays": "Insurance", "refuses": ["You are insured. They read the file and hung up", "Your insurer calls this a lifestyle, not an accident", "Insurance covers accidents. You aimed", "Your policy ends where the shouting starts", "Your insurer has changed their number"] },
+  "insurance": { "pays": ["Insurance", "Assurance"], "refuses": ["You are insured. They read the file and hung up", "Your insurer calls this a lifestyle, not an accident", "Insurance covers accidents. You aimed", "Your policy ends where the shouting starts", "Your insurer has changed their number"] },
   "numbers": { "most": 5, "falls": 10, "tells": 2, "far": 22, "close": 5, "touch": 0.75, "brisk": 2.4, "bumps": 3, "within": 12, "passes": 1.7, "crowd": 5, "swift": 3.2, "eyes": 48, "walks": 1.7, "jogs": 3.8, "runs": 6.6, "strolls": 7, "holds": 1.2, "grips": 0.8, "escapes": 3.4, "arrives": 45, "trots": 7, "gallops": 15.6, "leans": 3.2 },
   "tackle": { "from": 1.9, "flies": 7.6, "lasts": 0.5, "opens": 0.2, "arms": 0.5, "grasp": 0.48, "least": 1.4, "clears": 0.45, "down": 0.6, "rises": 1.2, "again": 2.5, "next": 0.9 },
   "comes": [{ "foot": 1, "horse": 0 }, { "foot": 2, "horse": 1 }, { "foot": 3, "horse": 2 }, { "foot": 3, "horse": 4 }, { "foot": 4, "horse": 6 }],
   "gives": {
-    "ride": { "leaves": 1, "says": "Took a {ride}", "fine": 600, "charge": "Borrowed without asking" },
-    "jet": { "leaves": 4, "says": "Took an airliner", "fine": 250000, "charge": "Borrowed an airliner" },
-    "horse": { "leaves": 2, "says": "Took a Mountie's horse", "fine": 4000, "charge": "Horse theft, as in 1885" },
-    "bump": { "leaves": 1, "says": "Bumped into people", "fine": 50, "charge": "Elbows", "covered": "all" },
-    "crowd": { "leaves": 1, "says": "Rode through a crowd", "fine": 400, "charge": "Riding through a crowd" },
-    "ran": { "leaves": 2, "says": "Ran somebody over", "fine": 7500, "charge": "Ran somebody over", "covered": "once" },
-    "crash": { "leaves": 1, "says": "Drove into a car", "fine": 1500, "charge": "Fender bender", "covered": "all" },
-    "weapon": { "leaves": 1, "says": "Held a weapon", "fine": 800, "charge": "Waving a weapon" },
-    "bang": { "leaves": 2, "says": "Fired a gun", "fine": 250, "charge": "Noise complaint" },
-    "shot": { "leaves": 2, "says": "Shot somebody", "fine": 12000, "charge": "Shot somebody" },
-    "blow": { "leaves": 2, "says": "Hit somebody", "fine": 2500, "charge": "Hit somebody" },
-    "memorial": { "leaves": 5, "says": "Fired at the War Memorial", "fine": 0, "charge": "The War Memorial" },
-    "mountie": { "leaves": 2, "says": "Hurt a Mountie", "fine": 20000, "charge": "Hurt a Mountie" }
+    "ride": { "leaves": 1, "says": "Took a {ride}", "fine": 600, "charge": "Borrowed without asking", "accuse": "Emprunt sans permission" },
+    "jet": { "leaves": 4, "says": "Took an airliner", "fine": 250000, "charge": "Borrowed an airliner", "accuse": "Emprunt d'un avion de ligne" },
+    "horse": { "leaves": 2, "says": "Took a Mountie's horse", "fine": 4000, "charge": "Horse theft, as in 1885", "accuse": "Vol de cheval, comme en 1885" },
+    "bump": { "leaves": 1, "says": "Bumped into people", "fine": 50, "charge": "Elbows", "accuse": "Coups de coude", "covered": "all" },
+    "crowd": { "leaves": 1, "says": "Rode through a crowd", "fine": 400, "charge": "Riding through a crowd", "accuse": "Course à travers la foule" },
+    "ran": { "leaves": 2, "says": "Ran somebody over", "fine": 7500, "charge": "Ran somebody over", "accuse": "Personne renversée", "covered": "once" },
+    "crash": { "leaves": 1, "says": "Drove into a car", "fine": 1500, "charge": "Fender bender", "accuse": "Tôle froissée", "covered": "all" },
+    "weapon": { "leaves": 1, "says": "Held a weapon", "fine": 800, "charge": "Waving a weapon", "accuse": "Arme brandie" },
+    "bang": { "leaves": 2, "says": "Fired a gun", "fine": 250, "charge": "Noise complaint", "accuse": "Plainte pour bruit" },
+    "shot": { "leaves": 2, "says": "Shot somebody", "fine": 12000, "charge": "Shot somebody", "accuse": "Coup de feu sur quelqu'un" },
+    "blow": { "leaves": 2, "says": "Hit somebody", "fine": 2500, "charge": "Hit somebody", "accuse": "Coup porté à quelqu'un" },
+    "memorial": { "leaves": 5, "says": "Fired at the War Memorial", "fine": 0, "charge": "The War Memorial", "accuse": "Le Monument commémoratif" },
+    "mountie": { "leaves": 2, "says": "Hurt a Mountie", "fine": 20000, "charge": "Hurt a Mountie", "accuse": "Gendarme blessé" }
   }
 }

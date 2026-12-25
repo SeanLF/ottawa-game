@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { type Motion, parked, roll, rowOn, type Wish } from "../player/move.ts";
 import { act, shaky, shove } from "./stroke.ts";
 
-const none: Wish = { ahead: 0, side: 0, go: 0, brake: 0, hurry: false, look: 0 }, flat = { slope: 0, most: Infinity }, ice = rowOn("skates", "ice"), paved = rowOn("skates", "smooth"), { stroke } = ice;
+const none: Wish = { ahead: 0, side: 0, go: 0, brake: 0, hurry: false, look: 0 }, flat = { slope: 0, most: Infinity }, ice = rowOn("skates", "ice"), paved = rowOn("inline", "smooth"), { stroke } = ice;
 if (!stroke) throw new Error("skates have a stroke");
 const ridden = (row: typeof ice, seconds: number, wish: Partial<Wish>, m: Motion = parked()): Motion => { for (let t = 0; t < seconds; t += 1 / 60) roll(row, m, { ...none, ...wish }, flat, 1 / 60); return m; };
 const speed = (m: Motion) => Math.hypot(m.vx, m.vy);

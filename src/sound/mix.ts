@@ -1,6 +1,8 @@
 import mix from "./mix.json" with { type: "json" };
 
-const { music, snow } = mix;
+const { music, snow, wears } = mix;
+/** What is left of a sound that goes round and round, so many seconds after it began: it tells something once, and then only that it is still there. */
+export const worn = (since: number, to = wears.to): number => to + (1 - to) * Math.exp(-Math.max(0, since - wears.after) / wears.over);
 /** How much snow lies on the ground now, 0 to 1. */
 export const lies = { snow: 0 };
 /** What is left of a sound from so many metres away, and how far up it still reaches: snow swallows the far ones and the high part of them first. */
