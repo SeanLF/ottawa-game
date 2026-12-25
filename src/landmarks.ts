@@ -7,10 +7,12 @@ import { named } from "./design/panes";
 import names from "./design/parts.json";
 import { runs } from "./design/pieces";
 import looks from "./parts/looks.json" with { type: "json" };
+import { clock } from "./parts/clock";
 import { flock } from "./parts/flock";
 import { glassy, solid } from "./parts/skin";
 import { fire } from "./placed/fire";
 import halls from "./transit/halls.json" with { type: "json" };
+import { world } from "./world";
 
 type Level = "close" | "near" | "far";
 type City = "today" | "solarpunk";
@@ -99,6 +101,8 @@ export const landmarks = async (scene: THREE.Scene) => {
     scene.add(f.all);
     return [{ mark, ...f }];
   });
+  const tower = list.find((m) => m.file === "peace-tower"), dials = tower && clock(tower);
+  if (dials) scene.add(dials.all);
   const show = (hidden: (own: number) => boolean) => {
     for (const mark of list) {
       const far = Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r, levels = LEVELS.filter(([tag]) => mark.levels?.includes(tag) ?? true);
@@ -111,6 +115,7 @@ export const landmarks = async (scene: THREE.Scene) => {
       for (const [tag] of LEVELS) { const thing = mark.made[tag]; if (!thing) continue; thing.visible = tag === best?.[0]; if (thing.visible && thing.scale.y !== 1 - dream) { thing.scale.y = 1 - dream; thing.updateMatrixWorld(true); } }
     }
     for (const { mark, all, tend } of fires) { all.visible = Math.hypot(mark.mx - me.x, mark.my - me.y) < 1500 && LEVELS.some(([tag]) => mark.made[tag]?.visible); if (all.visible) tend(); }
+    if (tower && dials) { dials.all.visible = Math.hypot(tower.mx - me.x, tower.my - me.y) < 3000 && LEVELS.some(([tag]) => tower.made[tag]?.visible); if (dials.all.visible) dials.tend(world.get().hour); }
     herd?.show(list.flatMap((m) => (m.flock && m.made.far?.visible ? [m.flock] : [])));
   };
   const many = list.filter((m) => m.flock);
