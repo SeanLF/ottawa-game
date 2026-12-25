@@ -2,14 +2,15 @@ import { createStateStore } from "@json-render/core";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { type Control, type Device, input } from "../controls";
 import { type Family, logos } from "../controls/family.ts";
+import type { Board } from "../games/board";
 import { tell } from "./guide.ts";
 
 export type MapSize = "small" | "near" | "large";
 export type StatsSize = "off" | "small" | "large";
 export type SheetName = "none" | "help" | "world";
 export interface Notice { symbol: string; says: string }
-export interface View { dream: number; device: Device; family: Family; keys: readonly Control[]; map: MapSize; held: boolean; floor: number | null; floors: number[]; sheet: SheetName; row: string; tab: "desk" | "pad"; stats: StatsSize; place: string; step: string; dots: string; notice: Notice; told: boolean; finding: boolean; telling: boolean; ready: boolean; named: boolean; night: boolean; broken: boolean; drawn: boolean }
-const start: View = { dream: 0, device: input.device(), family: input.family(), keys: input.active, map: "small", held: false, floor: null, floors: [], sheet: "none", row: "", tab: "desk", stats: "off", place: "", step: "", dots: "", notice: { symbol: "", says: "" }, told: false, finding: false, telling: false, ready: false, named: false, night: false, broken: false, drawn: false };
+export interface View { game: Board | null; dream: number; device: Device; family: Family; keys: readonly Control[]; map: MapSize; held: boolean; floor: number | null; floors: number[]; sheet: SheetName; row: string; tab: "desk" | "pad"; stats: StatsSize; place: string; step: string; dots: string; notice: Notice; told: boolean; finding: boolean; telling: boolean; ready: boolean; named: boolean; night: boolean; broken: boolean; drawn: boolean }
+const start: View = { game: null, dream: 0, device: input.device(), family: input.family(), keys: input.active, map: "small", held: false, floor: null, floors: [], sheet: "none", row: "", tab: "desk", stats: "off", place: "", step: "", dots: "", notice: { symbol: "", says: "" }, told: false, finding: false, telling: false, ready: false, named: false, night: false, broken: false, drawn: false };
 export const store = createStateStore({ ...start });
 export const see = <K extends keyof View>(k: K) => store.get(`/${k}`) as View[K];
 export const show = <K extends keyof View>(k: K, v: View[K]) => store.set(`/${k}`, v);

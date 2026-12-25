@@ -224,7 +224,7 @@ const plague = async (seconds: number, every: number, busy = 90, player = true, 
   const scene = stage(), CELL = 60, at = [-3, -2, -1, 0, 1, 2, 3], node = (i: number, j: number) => (i + 3) * 7 + j + 3, rows = at.flatMap((i) => at.flatMap((j) => [...(i < 3 ? [[1, node(i, j), node(i + 1, j), busy, i * CELL, j * CELL, (i + 1) * CELL, j * CELL]] : []), ...(j < 3 ? [[1, node(i, j), node(i, j + 1), busy, i * CELL, j * CELL, i * CELL, (j + 1) * CELL]] : [])])), part = (q: number) => ((q % CELL) + CELL) % CELL, solid = (x: number, y: number) => [x, y].every((q) => part(q) > 7 && part(q) < CELL - 7);
   uni.uT.value += 1;
   const begun = uni.uT.value, town = await walkers(scene, { height: () => 0, deck: () => null, solid }, rows, 1, () => ({ hour: 13, chill: 0, rain: 0 })), { start } = await import("../games/zombies"), { register } = await import("../games/register"), row = register.zombies;
-  const round = await start({ crowd: () => town, player: () => ({ x: me.x + (player ? 0 : 1e4 * Number(uni.uT.value > begun + 1)), y: me.y, still: true }), free: (x, y) => !solid(x, y) }, { ...row, numbers: { ...row.numbers, ...more } }), told: string[] = [], ever = new Set<unknown>();
+  const round = await start({ crowd: () => town, player: () => ({ x: me.x + (player ? 0 : 1e4 * Number(uni.uT.value > begun + 1)), y: me.y, still: true, rides: false }), free: (x, y) => !solid(x, y), view: null, board: () => {} }, { ...row, numbers: { ...row.numbers, ...more } }), told: string[] = [], ever = new Set<unknown>();
   let took = 0, steps = 0, inside = 0, kids = 0;
   for (let t = 0; t < seconds; t += 0.05) {
     uni.uT.value += 0.05;
@@ -240,5 +240,30 @@ const plague = async (seconds: number, every: number, busy = 90, player = true, 
   if (every > seconds) return [`${JSON.stringify(more)} ever ill ${ever.size}, in walls ${inside}, children or parents ${kids}`];
   return [...told, `ever ill ${ever.size}, steps of the ill inside walls ${inside}, ill children or parents ${kids}, ${(took / steps).toFixed(2)} ms a step`];
 };
-Object.assign(window, { looks: { raw, painted, riding, folk, bus, fleet, crowd, mine, plague } });
+const held = async (shots: [aim: number, kick: number, load: number, view: "eyes" | "beside" | "back" | "hands", row?: number][], across: number) => {
+  const scene = stage(), { weapon } = await import("../games/zombies/weapon"), own = await weapon(scene), floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9aa0a3, roughness: 0.95 })), rows = Math.ceil(shots.length / across), w = innerWidth / across, h = innerHeight / rows;
+  scene.add(floor);
+  renderer.setScissorTest(true);
+  shots.forEach(([aim, kick, load, view, row = 60], k) => {
+    const first = view === "eyes" || view === "hands", camera = new THREE.PerspectiveCamera(view === "hands" ? 30 : first ? 68 - 20 * aim : 34, w / h, 0.05, 200), at = [(k % across) * w, innerHeight - (Math.floor(k / across) + 1) * h, w, h] as const, eye = new THREE.PerspectiveCamera(68);
+    eye.position.set(0, 1.66, 0);
+    eye.updateMatrixWorld();
+    camera.position.fromArray({ eyes: [0, 1.66, 0], hands: [-0.55, 1.75, -0.95], beside: [-3.2, 1.5, 0.6], back: [-1.1, 1.9, -2.6] }[view]);
+    if (view === "hands") camera.lookAt(0.05, 1.5, -0.42); else if (!first) camera.lookAt(0, 1.1, 0.2);
+    camera.updateMatrixWorld();
+    own.first(eye, first, { aim, kick, load, step: 0.6, go: 0 });
+    own.hold.figure.whole.visible = !first;
+    own.hold.figure.play([row, 1, 1, 0], 0);
+    own.hold.carry(row);
+    if (kick === 1) own.flash();
+    own.glow(first ? eye : camera, 0.02);
+    renderer.setViewport(...at);
+    renderer.setScissor(...at);
+    renderer.render(scene, camera);
+    own.glow(eye, 1);
+  });
+  own.stow();
+  return [`${renderer.info.render.calls} calls`];
+};
+Object.assign(window, { looks: { raw, painted, riding, folk, bus, fleet, crowd, mine, plague, held } });
 document.body.dataset.ready = "1";

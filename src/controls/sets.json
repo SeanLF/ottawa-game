@@ -84,5 +84,17 @@
       { "action": "guide", "is": "press", "says": "Show me around", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": [], "gamepad": ["Gamepad_RightShoulder"] }
     ]
+  },
+  "zombies": {
+    "controls": [
+      { "action": "fire", "is": "hold", "says": "Fire", "keyboard": [], "gamepad": ["Gamepad_RightTriggerAxis"] },
+      { "action": "aim", "is": "hold", "says": "Aim", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
+      { "action": "reload", "is": "press", "says": "Load the gun", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_FaceButton_Left"] }
+    ]
+  },
+  "over": {
+    "controls": [
+      { "action": "again", "is": "press", "says": "Again", "keyboard": ["Enter"], "gamepad": ["Gamepad_FaceButton_Bottom"] }
+    ]
   }
 }

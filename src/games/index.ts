@@ -1,36 +1,47 @@
+import type * as THREE from "three";
+import { show } from "../chrome/view";
+import { input } from "../controls";
+import type { Hit } from "../cursor";
 import type { Folk } from "../folk";
+import type { Board } from "./board";
+import type { Grab } from "../player/hands";
 import { world } from "../world";
 import { type Game, register, type Row } from "./register";
 
 export interface Spot { x: number; y: number }
-export interface Stage { crowd: () => Folk | null; player: () => (Spot & { still: boolean }) | null; free: (x: number, y: number) => boolean }
-export interface Round { step: (dt: number) => void; stop: () => void }
-export interface Module { start: (stage: Omit<Stage, "crowd"> & { crowd: () => Folk }, row: Row) => Promise<Round> }
+export interface View { scene: THREE.Scene; camera: THREE.PerspectiveCamera; hit: (px: number, py: number) => Hit | null; seize: (to: Grab | null) => void; push: (dx: number, dy: number) => void }
+export interface Stage { crowd: () => Folk | null; player: () => (Spot & { still: boolean; rides: boolean }) | null; free: (x: number, y: number) => boolean; view: View | null }
+export interface Round { step: (dt: number, out: boolean) => void; stop: () => void }
+export interface Module { start: (stage: Omit<Stage, "crowd"> & { crowd: () => Folk; board: (now: Board | null) => void }, row: Row) => Promise<Round> }
 const modules = import.meta.glob<Module>("./*/index.ts");
 
 export const games = (stage: Stage) => {
   let asked: Game | "none" = "none", round: Round | null = null, waits: (() => Promise<Module>) | null = null;
-  const change = (to: Game | "none"): void => {
-    if (to === asked) return;
+  const board = (now: Board | null): void => { show("game", now); input.layer("over", now?.again ?? false); };
+  const begins = (to: Game | "none"): void => {
+    if (asked !== "none") input.layer(asked, false);
     asked = to;
     round?.stop();
     round = null;
+    board(null);
     waits = to === "none" ? null : modules[`./${to}/index.ts`];
   };
+  const change = (to: Game | "none"): void => { if (to !== asked) begins(to); };
   world.on(({ game }) => change(game));
   change(world.get().game);
+  input.on("again", () => begins(asked));
   const begin = async (load: () => Promise<Module>, crowd: () => Folk, game: Game): Promise<void> => {
     try {
-      const next = await (await load()).start({ ...stage, crowd }, register[game]);
-      if (asked === game && !round) round = next; else next.stop();
+      const next = await (await load()).start({ ...stage, crowd, board }, register[game]);
+      if (asked === game && !round) { round = next; input.layer(game, true); } else next.stop();
     } catch (e) { console.warn("no game", game, String(e)); world.set({ game: "none" }); }
   };
   return {
     now: () => round,
-    step: (dt: number): void => {
+    step: (dt: number, out: boolean): void => {
       const crowd = stage.crowd();
-      if (waits && crowd && asked !== "none") { const load = waits; waits = null; void begin(load, () => stage.crowd() ?? crowd, asked); }
-      round?.step(dt);
+      if (out && waits && crowd && asked !== "none") { const load = waits; waits = null; void begin(load, () => stage.crowd() ?? crowd, asked); }
+      round?.step(dt, out && input.layers.every((l) => l === asked));
     },
   };
 };

@@ -35,3 +35,18 @@ export const struck = <T extends Body>(from: Triple, way: Triple, bodies: Iterab
   }
   return best;
 };
+export const helped = (from: Triple, way: Triple, bodies: Iterable<Body>, cone: number, reach: number): Triple => {
+  let best = cone, to = way;
+  for (const { x, y, z, face, size } of bodies) {
+    const lx = Math.cos(face) * LEAN * size, ly = Math.sin(face) * LEAN * size;
+    for (const [high, wide, lean] of [[HEAD.high, HEAD.wide, 1], [1.1, TRUNK.wide, 0.4], [0.7, TRUNK.wide, 0.4]]) {
+      const d = [x + lx * lean - from[0], y + ly * lean - from[1], z + high * size - from[2]], far = Math.hypot(...d), along = (d[0] * way[0] + d[1] * way[1] + d[2] * way[2]) / far, off = Math.acos(Math.min(1, along)) - Math.atan2(wide * size, far);
+      if (far < reach && off < best) { best = off; to = [d[0] / far, d[1] / far, d[2] / far]; }
+    }
+  }
+  return to;
+};
+
+export interface Spring { at: number; speed: number }
+const STIFF = 230, DAMP = 25;
+export const sprung = ({ at, speed }: Spring, dt: number): Spring => { const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n; let a = at, v = speed; for (let k = 0; k < n; k += 1) { v += (-STIFF * a - DAMP * v) * h; a += v * h; } return { at: a, speed: v }; };

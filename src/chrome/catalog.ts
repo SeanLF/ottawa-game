@@ -20,6 +20,7 @@ export const catalog = defineCatalog(schema, {
     PadCard: { props: z.object({ dot: z.tuple([z.number(), z.number()]).describe("where the line ends, in pixels of the drawing") }), description: "the rows of one group of buttons" },
     Lines: { props: z.object({}), description: "the first-run guide, one line at a time" },
     Line: { props: z.object({ parts: z.array(z.object({ kind: z.enum(["text", "action"]), name: z.string() })) }), description: "one sentence of the guide; an action is drawn as its key or button" },
+    Game: { props: z.object({}), description: "what a running game shows: the point you aim at, hearts, counts, one line and a button to start again" },
     Stats: { props: z.object({}), description: "dark panel with readings" },
     Frames: { props: z.object({}), description: "graph of the last frames" },
     Reading: { props: z.object({ says: z.string(), name: z.string().describe("which live value it shows") }), description: "one live value" },
