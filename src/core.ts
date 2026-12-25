@@ -17,7 +17,7 @@ export const ask = new URLSearchParams(location.search);
 export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
 const memo: Me | null = JSON.parse(sessionStorage.getItem("me") ?? "null");
 export const fresh = !memo && !ask.has("x");
-export const me: Me = memo ?? { x: 10.4, y: 7.8, look: -2.61, tilt: 0.1, lift: 0, dream: 0, indoors: null };
+export const me: Me = memo ?? { x: -152, y: 333, look: 2.36, tilt: 0.12, lift: 0, dream: 0, indoors: null };
 for (const k of ["x", "y", "look", "tilt", "lift", "dream", "indoors"] as const) if (ask.has(k)) me[k] = Number(ask.get(k));
 export const still = ask.has("still");
 export const haze = new THREE.Color(0xd9e4ea);

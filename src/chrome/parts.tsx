@@ -212,8 +212,6 @@ export const { registry } = defineRegistry(catalog, {
       const [value, set] = useBoundProp<boolean>(props.checked ?? undefined, bindings?.checked);
       return <Switch aria-label={props.label} checked={value ?? false} onCheckedChange={set} className="data-checked:bg-[#34c759] group-aimed/field:border-white/80 group-aimed/field:data-unchecked:bg-black/20 group-aimed/field:focus-visible:shadow-aim-inside" />;
     },
-    Lines: ({ children }) => <>{children}</>,
-    Line: ({ props }) => <p className="text-[0.9375rem] leading-7 font-semibold transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0">{props.parts.map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</p>,
     Game: () => <Round />,
     Stats: ({ children }) => <Stats>{children}</Stats>,
     Frames: () => <canvas ref={bind("frames")} width={360} height={72} className="mb-1.5 h-9 w-59" />,

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { barrier, type Line, panels, run } from "./fences.ts";
+import { barrier, type Line, panels, run, without } from "./fences.ts";
 
 const bent: Line = [0, 150, 40, 11000, 100, 1000, 0, 0, 500];
 test("a line is told from the corner of its block, each point from the one before", () => {
@@ -26,3 +26,7 @@ test("nobody gets through a fence, wherever they come from", () => {
   }
 });
 test("a fence out of reach is not told", () => { const b = barrier(); b.add([[0, 0], [30, 0]]); assert.equal(b.posts(15, 3, 1.6).length, 0); });
+test("a fence goes where it runs along the water and stays where it leaves it", () => {
+  const line: Line = [2, 180, 5, 100, 100, 1000, 0, 1000, 0, 0, 1000], left = without(line, 0, 0, (x, y) => x < 11.5 && y < 5);
+  assert.deepEqual(left, [[2, 180, 5, 1100, 100, 1000, 0, 0, 1000]]); assert.deepEqual(without(line, 0, 0, () => false), [line]); assert.deepEqual(without(line, 0, 0, () => true), []);
+});
