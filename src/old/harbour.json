@@ -1,0 +1,28 @@
+{
+  "why": "What lies and who works round the canal basin of 1893. All of it is my guess: barges, coal, lumber and cordwood were the trade of the Rideau Canal, but no picture that shows which boat lay where is known to me. A place is [side of the basin, metres along it, metres away from the water], see basin.json.",
+  "boats": [
+    { "kind": "steamer", "side": 10, "at": 37, "out": -3.95 },
+    { "kind": "barge", "side": 11, "at": 27, "out": -3.95, "load": "lumber" },
+    { "kind": "barge", "side": 11, "at": 68, "out": -3.95, "load": "lumber" },
+    { "kind": "barge", "side": 5, "at": 36, "out": -3.95, "load": "coal" },
+    { "kind": "barge", "side": 2, "at": 52, "out": -3.95, "load": "cord" }
+  ],
+  "sheds": [
+    { "side": 10, "from": 15, "to": 35, "out": 8.6, "deep": 8.5 },
+    { "side": 10, "from": 43, "to": 57, "out": 8.6, "deep": 7.5 },
+    { "side": 5, "from": 58, "to": 67, "out": 7.2, "deep": 6 },
+    { "side": 2, "from": 16, "to": 30, "out": 5.8, "deep": 6.4 }
+  ],
+  "lumber": [{ "side": 11, "from": 13, "to": 84, "each": 4.9, "outs": [8.4, 14.9], "gap": 5 }],
+  "coal": [[5, 18, 9.5, 9, 7, 2.6], [5, 29, 12, 10, 8, 3.1], [5, 41, 9.6, 8, 6.6, 2.2], [5, 50, 12.4, 7, 6, 1.9]],
+  "cord": [[2, 40, 6.4], [2, 45, 6.4], [2, 50, 6.4], [2, 60, 6.4], [2, 65, 6.4], [2, 42, 9.6], [2, 47, 9.6], [2, 62, 9.6], [2, 78, 6.4], [2, 83, 6.4]],
+  "barrels": [[10, 36.3, 7.4], [10, 24, 7.3], [2, 33, 6.6], [10, 64, 6.8]],
+  "cranes": [[10, 50, 3.6], [5, 31, 3.2]],
+  "carts": [["dray", 10, 39, 11.2, 90], ["cart", 11, 48, 4.75, 0], ["cart", 5, 24, 5.7, 180], ["dray", 2, 68.9, 5.4, 0]],
+  "men": {
+    "hours": [6, 19],
+    "talk": [[10, 31, 3.2], [11, 40, 2.3], [5, 47, 2.6], [2, 56, 2.2], [10, 66, 3.4]],
+    "stand": [[10, 48.2, 4.6, -90], [5, 33, 4.4, -90], [11, 22, 2.6, -90], [2, 39, 4.4, 90], [10, 14, -12.5, -90]],
+    "walk": [[10, 16, 56, 2.2], [11, 14, 44, 1.9], [11, 50, 82, 2.4], [5, 14, 54, 1.8], [2, 20, 100, 1.9]]
+  }
+}

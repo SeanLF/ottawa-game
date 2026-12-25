@@ -30,6 +30,8 @@ export const wharfAt = (x: number, y: number, more = 0): { wharf: (typeof wharve
 };
 /** Metres into the trodden ground round the basin, below 0 beyond it: a path along the water, and a yard behind each wharf. */
 export const yardAt = (x: number, y: number): number => { const on = wharfAt(x, y, HILL), off = PATH - toRing(x, y); return on ? Math.max(off, Math.min(on.wharf.yard - on.out, on.s - on.wharf.from + 3, on.wharf.to + 3 - on.s)) : off; };
+/** Is this in the basin or on the trodden ground round it? No house is built there. */
+export const onYard = (x: number, y: number): boolean => quayside(x, y, HILL * 3) && (holds(x, y) || yardAt(x, y) > 0);
 /** The ground with the basin dug into it, a little wider than its outline because the quay hides that, and level with the quay round it. What lies under the water of the canal already stays. */
 export const docked = (height: Height): Height => (x, y) => {
   const z = height(x, y);

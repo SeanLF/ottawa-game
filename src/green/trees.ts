@@ -12,7 +12,7 @@ import { bushes, tend, type Plot } from "./shrubs";
 const NEAR = [30, 32, 34], FAR = [96, 100, 104], CAST = 60, CLEAR = 2.7, SPRUCE = KINDS.indexOf("spruce");
 const BARK: Record<Kind, string> = { maple: "oak", oak: "oak", linden: "willow", locust: "willow", elm: "oak", birch: "birch", spruce: "pine", willow: "willow", bloom: "willow" };
 const shapes = new Map<Kind, Shape>();
-export interface Grove { rows: Float32Array; type: Uint8Array; count: number; x: number; y: number; z: number; low: Drift | null; plot: Plot | null }
+export interface Grove { rows: Float32Array; type: Uint8Array; count: number; x: number; y: number; z: number; low: Drift | null; plot: Plot | null; /** What grows by itself on its steep slopes. */ bank?: Plot }
 
 const pick = (x: number, y: number, high: number, wide: number, shore: number, road: number): Kind => {
   const one = hash(x * 1.7, y * 1.3), grove = smooth(x / 46 + 9, y / 46), other = smooth(x / 60, y / 60 + 31), lean = high / wide / 2, row = smooth(x / 90 + 50, y / 90);
@@ -176,7 +176,7 @@ export const forest = (camera: THREE.PerspectiveCamera, groves: Iterable<Grove>,
   view.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const all = [...groves];
   underfoot(view, all.map((g) => g.low));
-  tend(all.map((g) => g.plot), shadow);
+  tend(all.flatMap((g) => [g.plot, g.bank ?? null]), shadow);
   if (!beds) return;
   const { near, middle, shade, flat } = beds, every = [...near, ...middle, ...shade, ...(flat ? [flat.seen, flat.shade] : [])], eye = uni.uMe.value, sizes = KINDS.map((k) => shapes.get(k)!), low = eye.z;
   for (const b of every) b.count = 0;

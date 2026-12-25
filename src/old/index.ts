@@ -10,6 +10,7 @@ import { isBare } from "./limits";
 import { lit } from "./lamps";
 import { laidOut } from "./lots";
 import { lumber } from "./lumber";
+import { harbour } from "./port";
 import { past } from "./shader";
 import { gasLamp, pins, pole } from "./shapes";
 import { netOf } from "./net";
@@ -118,13 +119,14 @@ export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, heig
     for (const mesh of [lamps, glow, tall, short]) mesh.instanceMatrix.needsUpdate = true;
   };
   /** Blocks whose neighbour is not there yet, and when to ask again. */
-  const waits = new Map<string, number>(), wood = lumber(scene);
+  const waits = new Map<string, number>(), wood = lumber(scene), port = harbour(scene);
   let due = 0;
   return {
     /** Every frame. Looks round only a few times a second and makes at most one block each time. */
     step: (now: number, night: number): void => {
       group.visible = past();
       wood.step(now);
+      port(now);
       glow.visible = shine.visible = group.visible && night > 0.03 && glow.count > 0;
       if (now < due) return;
       due = now + PAUSE;
