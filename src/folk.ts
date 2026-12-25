@@ -268,6 +268,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     if (dream !== me.dream) { dream = me.dream; afresh(); looked = [1e9, 1e9]; }
     if (era !== past()) {
       era = past();
+      for (const w of ways) w.open = undefined;
       afresh();
       if (era) for (let k = people.length - 1; k >= 0; k -= 1) { const part = parts.get(people[k]); if (part?.does.act === "jog") people.splice(k, 1); else if (part) { part.does = dated(part.does); part.shown = doing(part.does, part.does.carry, air().rain).act; part.plays = ""; } }
     }

@@ -16,6 +16,8 @@ import { THROUGH, wing } from "./wing.mjs";
 import { word } from "./word.mjs";
 import { DIAL, FOOT as HILL, TOWER, TOWER_WALLS, victoria } from "./centre.mjs";
 import { wings, WINGS_WALLS } from "./wings.mjs";
+import { CORNERS, dufferin, LOWER, LOWER_EDGES, sappers, TERRACE, TERRACE_EDGES, UPPER, UPPER_EDGES } from "./bridges.mjs";
+import { CLOCK, LOCK_PLACE, LOCK_WALLS, lockhouse, office, PLACE, POST_WALLS } from "./postoffice.mjs";
 import { SAWMILLS } from "./sawmill.mjs";
 import { cauldron } from "./cauldron.mjs";
 import { COUNTY, court, gaol, LEVEL, PORCH, RAMPART, STEPS } from "./county.mjs";
@@ -215,6 +217,10 @@ const THINGS = [
   { name: "E. B. Eddy works, sulphite department", file: "hull-sulphite", x: -873, y: 841, z: 0, r: 26, own: [], walls: SULPHITE_WALLS, only: ["solarpunk"], vapour: SULPHITE_SMOKE, draw: sulphite },
   { name: "Victoria Tower", by: "Thomas Fuller and Chilion Jones", file: "victoria-tower", x: TOWER[0], y: TOWER[1], z: HILL, r: 8, walls: TOWER_WALLS, only: ["old"], dial: DIAL, draw: victoria },
   { name: "Centre Block of 1866", by: "Thomas Fuller and Chilion Jones", file: "centre-1866", x: -242.5, y: 491, z: HILL, r: 76, walls: WINGS_WALLS, only: ["old"], draw: wings },
+  { name: "Sappers' Bridge", file: "sappers-bridge", x: 153.7, y: 423.5, z: 0, r: 32, walls: [], only: ["old"], decks: [LOWER], edges: LOWER_EDGES, draw: sappers },
+  { name: "Dufferin Bridge", file: "dufferin-bridge", x: 115, y: 443, z: 0, r: 38, walls: [], only: ["old"], decks: [UPPER, CORNERS], edges: UPPER_EDGES, draw: dufferin },
+  { name: "Post Office of 1876", file: "post-office", x: PLACE[0], y: PLACE[1], z: 0, r: 24, walls: POST_WALLS, only: ["old"], decks: [TERRACE], edges: TERRACE_EDGES, dial: CLOCK, draw: office },
+  { name: "Lock house", file: "lock-house", x: LOCK_PLACE[0], y: LOCK_PLACE[1], z: 0, r: 6, walls: LOCK_WALLS, only: ["old"], draw: lockhouse },
   ...SAWMILLS,
   ...SHELTERS,
   ...STATIONS,
