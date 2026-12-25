@@ -24,5 +24,5 @@
       "cab": { "cruise": 5, "hurry": 9.2, "push": 3.6 },
       "delivery": { "hurry": 8.6, "push": 3.0 },
       "dray": { "cruise": 4.8, "hurry": 7.8, "push": 2.6 }
-    }, "wide": 0.8, "long": 5, "crowd": 1.3, "hover": 0.95, "follow": 12, "floats": false, "leap": 1, "back": 0.9, "carve": 9, "knock": {"back": 0.05, "pitch": 0.03, "pivot": 0.5}, "dread": 0.8, "berth": {"from": 0.5, "wide": 2.6, "ahead": 7}}
+    }, "wide": 0.8, "long": 5, "crowd": 1.3, "hover": 0.95, "follow": 12, "floats": false, "leap": 1, "back": 0.9, "carve": 9.3, "knock": {"back": 0.05, "pitch": 0.03, "pivot": 0.5}, "dread": 0.8, "berth": {"from": 0.5, "wide": 2.6, "ahead": 7}}
 }
