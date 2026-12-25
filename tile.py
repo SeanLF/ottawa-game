@@ -19,8 +19,8 @@ def build(i,j):
     g3=g2.copy(); lev2=lev[oy-M:oy+CELL+M,ox-M:ox+CELL+M]
     mine=[(o,p,t) for o,p,t in near if i*CELL<=p.centroid.x<(i+1)*CELL and j*CELL<=p.centroid.y<(j+1)*CELL]; walls,roofs,own,feet,low=[],[],[],[],[]
     for o,p,t in mine:
-        x1,y1,x2,y2=p.bounds; u0,v0=int(x1-a*CHUNK+PAD)-2,int(y1-b*CHUNK+PAD)-2; w,h=int(x2-x1)+6,int(y2-y1)+6; big=shapely.box(x1,y1,x2,y2); ok=u0>=0 and v0>=0 and u0+w<=g.shape[1] and v0+h<=g.shape[0]
-        if ok: GG=g[v0:v0+h,u0:u0+w]; HH=median_filter(s[v0:v0+h,u0:u0+w]-GG,3); bx,by=a*CHUNK-PAD+u0,b*CHUNK-PAD+v0; m=raster([p],bx,by,max(w,h),1)[:h,:w]; core=cv2.erode(m.astype(np.uint8),np.ones((3,3)))>0; core=core if core.sum()>12 else m; hs=HH[core&(HH>2.4)]
+        x1,y1,x2,y2=p.bounds; u0,v0=int(x1-a*CHUNK+PAD)-2,int(y1-b*CHUNK+PAD)-2; w,h=int(x2-x1)+6,int(y2-y1)+6; big=shapely.box(x1,y1,x2,y2); ok=True; bx,by=a*CHUNK-PAD+u0,b*CHUNK-PAD+v0
+        if ok: GG,SS=(g[v0:v0+h,u0:u0+w],s[v0:v0+h,u0:u0+w]) if u0>=0 and v0>=0 and u0+w<=g.shape[1] and v0+h<=g.shape[0] else soil.span(bx,by,w,h); HH=median_filter(SS-GG,3); m=raster([p],bx,by,max(w,h),1)[:h,:w]; core=cv2.erode(m.astype(np.uint8),np.ones((3,3)))>0; core=core if core.sum()>12 else m; hs=HH[core&(HH>2.4)]
         else: hs=np.zeros(0)
         ring=(cv2.dilate(m.astype(np.uint8),np.ones((9,9)))>0)&~(cv2.dilate(m.astype(np.uint8),np.ones((5,5)))>0) if ok else None; street=float(np.median(GG[ring])) if ok and ring.any() else None
         lev=float(t.get("building:levels") or 0)
