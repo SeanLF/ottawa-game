@@ -6,18 +6,18 @@ import shots from "./shots.json" with { type: "json" };
 export type Shot = "eyes" | "walk" | "bike" | "board" | "fly" | "photo" | "down";
 export const lens = shots.lens;
 interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; speed: number; shot: Shot; zoom: number | null; wide: number; /** He sits, so the camera may go round him. */ sits?: boolean; /** In place of the row of the shot. */ own?: { back: number; up: number; wide: number } | null }
-interface Around { walls: readonly number[]; ground: (x: number, y: number) => number; posts: readonly Post[]; lid: (x: number, y: number) => number | null }
+interface Around { walls: readonly number[]; /** The sides of what drives around him, see `flanks`. */ sides?: readonly number[]; ground: (x: number, y: number) => number; posts: readonly Post[]; lid: (x: number, y: number) => number | null }
 /** For so long after he got up the camera may stay beside him, until the wall is no longer right behind him. */
 const STAYS = 1.5, SWINGS = 7, SLIDES = 5, turned = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 export const rig = (camera: THREE.PerspectiveCamera) => {
   const off = new THREE.Vector3(), from = new THREE.Vector3(), goal = new THREE.Vector3(), head = new THREE.Vector3(), way = new THREE.Vector3(), aim = new THREE.Vector3();
   let shot: Shot | null = null, t = 1, wide = shots.eyes.wide, wideFrom = wide, roll = 0, rollFrom = 0, thin = 0, pull = 1, jumped = false, swing = 0, goes = 0, stays = 0;
-  const step = (dt: number, p: Pose, { walls, ground, posts, lid }: Around): void => {
+  const step = (dt: number, p: Pose, { walls, sides, ground, posts, lid }: Around): void => {
     const row = { ...shots[p.shot], ...p.own }, flat = Math.cos(p.tilt), back = row.back + (row.back && !p.own ? p.speed * 0.045 : 0);
     if (p.sits) stays = STAYS; else stays -= dt;
     if (!row.back || stays <= 0) goes = 0;
-    else if (p.sits || goes) goes = swings(p.look, goes, (look) => { const x = Math.cos(look), y = Math.sin(look), ox = -x * flat * back + y * row.side, oy = -y * flat * back - x * row.side, oz = row.up - Math.sin(p.tilt) * back; return reach(p.x, p.y, p.z, ox, oy, oz, walls, ground, posts, lid) * Math.hypot(ox, oy, oz); });
+    else if (p.sits || goes) goes = swings(p.look, goes, (look) => { const x = Math.cos(look), y = Math.sin(look), ox = -x * flat * back + y * row.side, oy = -y * flat * back - x * row.side, oz = row.up - Math.sin(p.tilt) * back; return reach(p.x, p.y, p.z, ox, oy, oz, walls, ground, posts, lid, sides) * Math.hypot(ox, oy, oz); });
     const more = turned(goes - swing), quick = Math.max(Math.abs(more) * (1 - Math.exp(-SWINGS * dt)), SLIDES * dt);
     swing = Math.abs(more) <= quick ? goes : turned(swing + Math.sign(more) * quick);
     const c = Math.cos(p.look + swing), s = Math.sin(p.look + swing);
@@ -36,7 +36,7 @@ export const rig = (camera: THREE.PerspectiveCamera) => {
     goal.z += c * row.side;
     goal.y += row.up;
     off.copy(from).lerp(goal, k);
-    const free = off.lengthSq() > 1e-4 && from.length() * (1 - k) < 8 ? reach(p.x, p.y, p.z, off.x, -off.z, off.y, walls, ground, posts, lid) : 1;
+    const free = off.lengthSq() > 1e-4 && from.length() * (1 - k) < 8 ? reach(p.x, p.y, p.z, off.x, -off.z, off.y, walls, ground, posts, lid, sides) : 1;
     pull = free < pull ? free : pull + (free - pull) * (1 - Math.exp(-4 * dt));
     camera.position.copy(head).addScaledVector(off, pull);
     camera.lookAt(aim.copy(camera.position).add(way));
