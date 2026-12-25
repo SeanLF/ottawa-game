@@ -45,6 +45,12 @@
       { "action": "unwheel", "is": "press", "says": "Leave it", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] }
     ]
   },
+  "thumb": {
+    "only": ["hurry", "rise", "sink", "wheel", "board", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "nextpage", "lastpage", "unwheel"],
+    "controls": [
+      { "action": "point", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_Left2D"] }
+    ]
+  },
   "map": {
     "controls": [
       { "action": "pan", "is": "stick", "says": "Move", "keyboard": [], "gamepad": ["Gamepad_Left2D"] },

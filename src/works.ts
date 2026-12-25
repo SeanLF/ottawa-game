@@ -5,6 +5,6 @@ const SEEN = 160;
 export const creditAt = (works: readonly Work[], x: number, y: number): string => {
   let best: Work | null = null, far = SEEN;
   for (const w of works) { const d = Math.hypot(w.x - x, w.y - y) - w.r; if (d < far) { far = d; best = w; } }
-  return best ? `. ${best.name}: ${best.by}` : "";
+  return best ? `${best.name}: ${best.by}` : "";
 };
 export const works: Work[] = [];

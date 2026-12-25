@@ -47,7 +47,7 @@ export const games = (stage: Stage) => {
     step: (dt: number, out: boolean): void => {
       const crowd = stage.crowd();
       if (out && waits && crowd && asked !== "none") { const load = waits; waits = null; void begin(load, () => stage.crowd() ?? crowd, asked); }
-      round?.step(dt, out && input.layers.every((l) => l === asked || l === "wheel"));
+      round?.step(dt, out && input.layers.every((l) => l === asked || l === "wheel" || l === "thumb"));
     },
   };
 };

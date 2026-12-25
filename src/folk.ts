@@ -30,6 +30,8 @@ export interface Dog { x: number; y: number; z: number; face: number; breed: num
 interface World extends Shore { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; lure?: (chance: () => number, x: number, y: number, stand: (far: number) => number, fit: (x: number, y: number) => boolean) => { x: number; y: number } | null }
 const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2, BOLT = 5, EACH = 4, NONE: readonly Near[] = [];
 const outside = (): Air => { const { hour, month } = town.get(), { snow, rain } = skies(); return { hour, chill: chillOf(month, snow), rain }; }, inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true });
+/** A horse and its rider are modelled along the x axis, people along the other one. */
+const ALONG = Math.PI / 2;
 export const folk = async (scene: THREE.Scene, world: World, own?: number[][], dense = 1, air: () => Air = own ? inside : outside) => {
   const roofed = air === inside, [draw, raw] = await Promise.all([company(scene, roofed), own ?? walks()]), road = own ? null : roadway((await drives()).ways);
   const ways: Way[] = [], meets = new Map<number, number[]>(), near = new Map<string, Set<number>>(), chance = lots(Math.floor(Math.random() * 1e9) + 7);
@@ -260,7 +262,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     const { rain } = air();
     frame += 1;
     draw.begin();
-    for (const b of herd) draw.put(b.kind, b.x, b.y, b.z, b.face, 1, [...all[b.kind].acts.stand.slice(0, 3), 0] as [number, number, number, number]);
+    for (const b of herd) draw.put(b.kind, b.x, b.y, b.z, b.face - ALONG, 1, [...all[b.kind].acts.stand.slice(0, 3), 0] as [number, number, number, number]);
     goods?.begin();
     pack?.begin();
     const rush = world.rush?.() ?? null;
@@ -310,8 +312,9 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
         settle(p, dt);
       }
       if (part) { part.rolled += Math.hypot(p.x - wasX, p.y - wasY); part.look += ((part.shown === "phone" ? 0 : gaze(uni.uT.value, p.own, me.lift < 3 ? sight(p, me) : null, part.mate ? sight(p, part.mate) : null, part.seen ? sight(p, part.seen) : p.shy ? sight(p, p.shy) : null)) - part.look) * Math.min(1, dt * 5); if (part.stood) carry(part.stood, { ...part, shown: "pram" }); if (!order || part.shown === "pram") carry(p, part); if ((order && (order.ill !== undefined || !order.pace)) || (part.dog && rule?.pet?.(part.dog))) loose(part, p); else heel(p, part, dt); }
-      draw.put(p.kind, p.x, p.y, p.z, p.face, p.size, p.act, p.own, order && !order.from ? 0 : part?.look, order?.ill);
-      if (order?.mount) draw.put(order.mount.kind, p.x, p.y, p.z, p.face, p.size, [all[order.mount.kind].acts[order.mount.act][0], p.act[1], p.act[2], p.act[3]]);
+      const face = order?.mount ? p.face - ALONG : p.face;
+      draw.put(p.kind, p.x, p.y, p.z, face, p.size, p.act, p.own, order && !order.from ? 0 : part?.look, order?.ill);
+      if (order?.mount) draw.put(order.mount.kind, p.x, p.y, p.z, face, p.size, [all[order.mount.kind].acts[order.mount.act][0], p.act[1], p.act[2], p.act[3]]);
     }
     for (const d of strays) roam(d, dt);
     rule?.placed?.();

@@ -34,3 +34,6 @@ Weapons in the games
 Shapes: Quaternius, 50 Low Poly Guns, https://quaternius.com/packs/ultimategun.html (CC0)
 Shots, reloads and clicks: The Free Firearm Sound Library by Still North Media, https://archive.org/details/the-free-firearm-sound-effects-library-by-still-north-media (CC0). Changed: cut, filtered and made louder
 Smoke, sparks and chips move with three.quarks, https://github.com/Alchemist0823/three.quarks (MIT)
+
+The sound of an achievement
+Hand chimes and folk harp: Versilian Studios, Versilian Community Sample Library, https://github.com/sgossner/VCSL (CC0). Changed: played as a tune of its own

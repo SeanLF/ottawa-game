@@ -9,14 +9,12 @@ export const ended = (was: End, { t, held, grips, fell }: { t: number; held: num
 };
 /** The eyes close for a moment while he is brought to the other street. */
 export const dims = (end: End, t: number): boolean => (end?.kind === "caught" && t - end.since > HOLDS - BLINK) || (end?.kind === "free" && t - end.since < BLINK);
-export const says = (end: End, { leaves, hidden, fresh }: { leaves: number; hidden: boolean; fresh: boolean }): string => {
+export const says = (end: End): string => {
   if (end?.kind === "caught") return end.ride ? `Sorry about this. The ${end.ride} goes back.` : "Sorry about this. That is enough for today.";
-  if (end?.kind === "free") return "Mind how you go.";
-  if (end?.kind === "lost") return "Lost them.";
-  if (!leaves) return "";
-  if (fresh) return "Mounties are after you. Get out of their sight, and the leaves fall one by one.";
-  return hidden ? "They do not see you. Stay out of sight." : "";
+  return end?.kind === "free" ? "Mind how you go." : end?.kind === "lost" ? "Lost them." : "";
 };
+/** The word beside the leaves: how to get away, and that it works. */
+export const hint = ({ leaves, hidden, fresh }: { leaves: number; hidden: boolean; fresh: boolean }): string => (!leaves ? "" : hidden ? "Stay hidden" : fresh ? "Get out of their sight" : "");
 interface Spot { x: number; y: number }
 const BEHIND = 2.5, AHEAD = 12, BROAD = 0.9, STEP = 0.5, ASIDE = 1.2;
 /** Where somebody walks he can stand too: with the street before him, never a wall. Null where neither way along it is open. */

@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { Kbd } from "../chrome/ui/kbd";
-import { Keys, PadGlyph, Sf } from "../chrome/glyphs";
+import { Keys, Sf } from "../chrome/glyphs";
 import { useView } from "../chrome/view";
 import { barred, lit, pushed, wheel } from ".";
 import { pages } from "./slots.ts";
@@ -35,7 +35,7 @@ export const Wheel = () => {
         </div>
       </div>
       <ul className="absolute top-[calc(50%+194px)] flex gap-4 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium shadow-lift *:flex *:items-center *:gap-1.5">
-        {pad && <li><PadGlyph k="Gamepad_Right2D" />Choose</li>}
+        {pad && <li><Keys action="point" />Choose</li>}
         <li><Keys action="nextpage" />{pages[(now.page + 1) % pages.length].says}</li>
         {!pad && <li><Kbd>1–8</Kbd>Give it a number</li>}
         <li><Keys action="unwheel" />Leave it</li>

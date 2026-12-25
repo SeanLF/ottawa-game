@@ -22,17 +22,17 @@ const use = (s: Slot): void => {
   if (s.hand === "pistol" || (s.set?.ride && s.set.ride !== "walk")) last = s;
 };
 const away = (s: Slot): void => { last = s; if (s.hand) show("hand", "empty"); else world.set({ ride: "walk" }); };
-const shut = (): void => { show("wheel", null); input.layer("wheel", false); };
+const shut = (): void => { show("wheel", null); input.layer("thumb", false); input.layer("wheel", false); };
 const turn = (by: number): void => { const now = see("wheel"); if (now) { push = [0, 0]; show("wheel", { page: (now.page + by + pages.length) % pages.length, at: null }); } };
 const take = (): void => { const now = see("wheel"); shut(); if (now?.at != null) use(pages[now.page].slots[now.at]); };
 /** The mouse pushes the wheel as a stick does, from wherever it is. */
 export const pushed = (dx: number, dy: number): void => { const x = push[0] + dx / REACH, y = push[1] - dy / REACH, far = Math.max(1, Math.hypot(x, y)); push = [x / far, y / far]; };
 const BUSY = ["map", "find", "tell", "world", "feats", "sheet", "menu", "over", "cover"], RIDES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.ride)), DONE: Press = { since: Infinity, open: false };
-interface Button { action: string; press: Press; tap: () => void; page: () => number }
+interface Button { action: string; press: Press; tap: () => void; page: () => number; /** Held with the right thumb, so the left stick chooses. */ thumb: boolean }
 /** Each button that opens the wheel, what a tap of it does, and the page it opens. */
 const buttons: Button[] = [
-  { action: "wheel", press: { since: null, open: false }, page: () => (see("hand") !== "empty" ? 0 : world.get().ride !== "walk" ? RIDES : page), tap: () => { const now = inUse(world.get(), see("hand")); if (now) away(now); else if (world.get().ride !== "walk") world.set({ ride: "walk" }); else if (last) use(last); } },
-  { action: "board", press: { since: null, open: false }, page: () => RIDES, tap: () => { if (world.get().ride !== "walk" || input.run("take") !== true) input.run("board"); } },
+  { action: "wheel", thumb: false, press: { since: null, open: false }, page: () => (see("hand") !== "empty" ? 0 : world.get().ride !== "walk" ? RIDES : page), tap: () => { const now = inUse(world.get(), see("hand")); if (now) away(now); else if (world.get().ride !== "walk") world.set({ ride: "walk" }); else if (last) use(last); } },
+  { action: "board", thumb: true, press: { since: null, open: false }, page: () => RIDES, tap: () => { if (world.get().ride !== "walk" || input.run("take") !== true) input.run("board"); } },
 ];
 export const wheel = {
   turn,
@@ -45,7 +45,7 @@ export const wheel = {
       const [next, did] = pressed(b.press, input.hold(b.action) > 0.3, t);
       b.press = next;
       if (did === "tap") b.tap();
-      if (did === "open") { push = [0, 0]; show("wheel", { page: b.page(), at: null }); input.layer("wheel", true); }
+      if (did === "open") { push = [0, 0]; show("wheel", { page: b.page(), at: null }); input.layer("wheel", true); input.layer("thumb", b.thumb); }
       if (did === "take") { page = see("wheel")?.page ?? page; take(); }
     }
     const now = see("wheel");

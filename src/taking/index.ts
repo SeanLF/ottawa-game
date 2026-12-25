@@ -22,7 +22,7 @@ export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" |
 type Loose = Folk["herd"][number];
 type Prize = Spot & { ride?: Ride; stands?: Parked; rider?: Person; loose?: Loose };
 const TELLS = 1.2, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4, KEEPS = 12, GONE = 120, LONG = 0.35, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
-const ROOMS = new Set(["armed", "wheel", ...Object.keys(register)]);
+const ROOMS = new Set(["armed", "wheel", "thumb", ...Object.keys(register)]);
 /** Whatever somebody rides or has left standing near him, he can take, and leave anywhere again. */
 export const taking = (site: Site) => {
   const robbed = new Map<Person, number>(), locked = new Map<string, Parked>(), gone = new Set<string>(), left: Parked[] = [], sound = whistle();
@@ -124,6 +124,7 @@ export const taking = (site: Site) => {
     if (next !== told) { told = next; show("game", board); }
   };
   return {
+    law,
     step: (dt: number, out: boolean): void => {
       const crowd = site.crowd(), pose = site.pose(), own = taken.now, here = site.player();
       if (crowd && ruled !== crowd) { ruled = crowd; crowd.minds({ least: 0, begin: () => {}, of }); gun = armed(crowd, site.view, law, (what) => { if (what !== "bang" || !law.leaves()) did(what, true); }); }

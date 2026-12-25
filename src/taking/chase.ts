@@ -3,7 +3,7 @@ export interface Chase { eyes: number; walks: number; /** At one leaf, until he 
 export interface Force { foot: number; horse: number }
 export type Duty = "walks" | "hails" | "runs" | "catches";
 
-const WALKS = 6, HAILS = 1.3, PACE = 1.2;
+const WALKS = 6, HAILS = 1.3, PACE = 1.2, ARROWS = 3, BY_HIM = 7;
 /** Whether an officer sees him: near enough, and no wall between them. */
 export const sees = (from: Spot, to: Spot, eyes: number, wall: (x: number, y: number) => boolean): boolean => {
   const far = Math.hypot(to.x - from.x, to.y - from.y), n = Math.ceil(far / PACE);
@@ -38,7 +38,9 @@ export const waitsRound = (far: number, others: readonly number[], ring: number)
 /** Since when somebody is near enough to lay a hand on his shoulder. */
 export const gripped = (since: number | null, near: boolean, t: number): number | null => (near ? since ?? t : null);
 /** How long they must be that near. In full ride it takes longer, so a sharp turn still gets him out of it. */
-export const patience = (speed: number, { grips, escapes }: Chase): number => (speed < escapes ? grips : grips * 3.5);
+export const patience = (speed: number, { grips, escapes }: Chase, rides = true): number => (speed < escapes ? grips : grips * (rides ? 3.5 : 2));
+/** Only the nearest few of them get an arrow, and nobody who already stands beside him. */
+export const pointed = <T extends { far: number }>(all: readonly T[]): T[] => all.filter(({ far }) => far > BY_HIM).sort((a, b) => a.far - b.far).slice(0, ARROWS);
 /** Where an officer steps into the street: about that far away, in front of him if there is a place, and for the next one from the other end. */
 export const post = <T extends Spot>(places: readonly T[], me: Spot, look: number, away: number, others: readonly Spot[]): T | null => {
   let best: T | null = null, least = away * 0.5;

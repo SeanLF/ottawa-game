@@ -74,17 +74,6 @@ const Pad = ({ children }: { children: ReactNode }) => {
 };
 const place = { top: "col-span-3 row-start-1 mb-5.5 justify-self-center max-sm:col-span-2 max-sm:row-start-2 max-sm:mb-2.5", left: "col-start-1 row-start-2 justify-items-end text-right max-sm:row-start-3 max-sm:justify-items-start max-sm:text-left", right: "col-start-3 row-start-2 max-sm:col-start-2 max-sm:row-start-3" };
 
-const LEAF = "M21.79,13L16,16L17,18L13,17.25V21H11V17.25L7,18L8,16L2.21,13L3.21,11.27L1.61,8L5.21,7.77L6.21,6L9.63,9.9L8,5H10L12,2L14,5H16L14.37,9.9L17.79,6L18.79,7.73L22.39,7.96L20.79,11.19L21.79,13Z";
-const Leaves = ({ now, of, fades, why }: { now: number; of: number; fades: number; why: string }) => {
-  return (
-    <Card role="region" aria-label="Wanted" className="pointer-events-none absolute top-24 right-3.5 z-10 items-end gap-1 rounded-xl px-3 py-2 text-[13px] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:-translate-y-1 starting:opacity-0">
-      <span role="img" aria-label={`${now} of ${of} maple leaves`} className="flex gap-0.5">
-        {Array.from({ length: of }, (_, k) => <svg key={k} viewBox="0 0 24 24" aria-hidden className={cn("size-7.5 transition-[fill,scale] duration-200", k < now ? "fill-[#d52b1e]" : "scale-90 fill-muted-foreground/30")} style={{ opacity: k === now - 1 ? 1 - 0.65 * fades : 1 }}><path d={LEAF} /></svg>)}
-      </span>
-      {why && <span role="status" className="starting:opacity-0 transition-opacity duration-200">{why}</span>}
-    </Card>
-  );
-};
 /** The quiet card at the end of a round: one title, a few numbers, one button. */
 const Ending = ({ title, facts, note }: End) => (
   <Card role="dialog" aria-label={title} className="absolute top-1/2 left-1/2 w-76 max-w-[calc(100vw-28px)] -translate-1/2 gap-4 p-6 shadow-raise ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:translate-y-[calc(-50%+6px)] starting:opacity-0">
@@ -96,7 +85,7 @@ const Ending = ({ title, facts, note }: End) => (
 const Round = () => {
   const now = useView("game"), busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
   if (!now) return null;
-  const { hearts, leaves, arrows = [], counts, sight, hits, hurts, line, again, dims, drained, end, hit } = now;
+  const { hearts, arrows = [], counts, sight, hits, hurts, line, again, dims, drained, end, hit } = now;
   return (
     <>
       {dims !== undefined && <i aria-hidden className={cn("pointer-events-none! fixed inset-0 bg-black transition-opacity duration-300 ease-out", dims ? "opacity-100" : "opacity-0")} />}
@@ -108,7 +97,6 @@ const Round = () => {
         </span>
       )}
       {drained && <i aria-hidden className="pointer-events-none! fixed inset-0 backdrop-brightness-55 backdrop-grayscale-90 transition-opacity delay-200 duration-1000 ease-out starting:opacity-0" />}
-      {leaves && <Leaves {...leaves} />}
       {!busy && arrows.map((turn, k) => (
         <span key={k} aria-hidden className="pointer-events-none! fixed size-0" style={{ left: `calc(50% + ${(Math.sin(turn) * 44).toFixed(1)}%)`, top: `calc(50% - ${(Math.cos(turn) * 36).toFixed(1)}%)` }}>
           <svg viewBox="0 0 24 24" className="absolute -top-4 -left-4 size-8 fill-[#d52b1e] stroke-white stroke-[1.5] drop-shadow-[0_1px_3px_#0008]" style={{ rotate: `${turn.toFixed(2)}rad` }}><path strokeLinejoin="round" d="M12 3L20 19L12 15L4 19Z" /></svg>
@@ -120,7 +108,7 @@ const Round = () => {
       </Card>}
       {end && <Ending {...end} />}
       {line && (
-        <Card role="status" className="absolute top-[22%] left-1/2 w-max max-w-[calc(100vw-28px)] -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[15px] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
+        <Card role="status" className="absolute bottom-24 left-1/2 w-max max-w-[calc(100vw-28px)] -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[15px] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
           <span className="pr-2">{partsOf(line).map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</span>{again && <Button variant="secondary" size="sm" onClick={() => input.run("again")} className="gap-1.5 text-[13px] touch:h-9">Again<Keys action="again" /></Button>}
         </Card>
       )}

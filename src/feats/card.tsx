@@ -4,12 +4,13 @@ import { Card } from "../chrome/ui/card";
 import { useFrame, useView } from "../chrome/view";
 import { cn } from "cn";
 import { input } from "../controls";
-import { sounds } from "../games/sounds";
 import { feats, honours } from ".";
 import type { Feat } from "./rules.ts";
 
 const SHOWS = 4800, LEAVES = 220, SPEED = 900;
-const bell = sounds(), ring = (): void => bell.play((c) => { bell.tone(c, 0.14, 1.1, 2093, 2086, "sine"); bell.tone(c, 0.05, 0.6, 4192, 4180, "sine"); });
+/** Three hand chimes that rise, over a harp. */
+const LOUD = 0.55, bell = new Audio("/sounds/honour-1.mp3"), ring = (): void => { bell.volume = LOUD; bell.currentTime = 0; bell.play().catch(() => {}); };
+bell.preload = "none";
 const useHonours = () => useSyncExternalStore(honours.on, honours.get);
 const Words = ({ feat: { title, line, reward }, large = false }: { feat: Feat; large?: boolean }) => (
   <>
@@ -29,8 +30,8 @@ export const Announced = () => {
   }, [shown]);
   if (!shown) return null;
   return (
-    <Card key={shown.id} role="status" aria-label="Achievement" className={cn("pointer-events-none! absolute top-3.5 left-1/2 z-10 -translate-x-1/2 gap-0 rounded-2xl shadow-sheet ring-0 transition-[opacity,translate] duration-220 ease-sheet starting:-translate-y-4 starting:opacity-0 motion-reduce:transition-opacity max-wide:top-29.5", small ? "w-max max-w-[calc(100%-28px)] px-4 py-2" : "w-105 max-w-[calc(100%-28px)] px-4.5 py-3.5", leaves && "-translate-y-4 opacity-0")}>
-      {small ? <p className="text-[15px] font-semibold">{shown.title}</p> : <><p className="mb-0.5 text-xs text-muted-foreground">The Registrar announces</p><Words feat={shown} large /></>}
+    <Card key={shown.id} role="status" aria-label="Achievement" className={cn("pointer-events-none! absolute bottom-3.5 left-3.5 z-10 gap-0 rounded-2xl shadow-lift ring-0 transition-[opacity,translate] duration-300 ease-sheet starting:-translate-x-6 starting:opacity-0 motion-reduce:transition-opacity max-sm:bottom-28", game?.hearts && "bottom-24", small ? "w-max max-w-[calc(100%-28px)] px-3.5 py-2" : "w-80 max-w-[calc(100%-28px)] px-4 py-3", leaves && "-translate-x-6 opacity-0")}>
+      {small ? <p className="text-[15px] font-semibold">{shown.title}</p> : <><p className="mb-0.5 text-xs text-muted-foreground">The Registrar announces</p><Words feat={shown} /></>}
     </Card>
   );
 };
