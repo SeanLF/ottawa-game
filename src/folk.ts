@@ -12,7 +12,7 @@ import { type DogAct, type Dogs, dogs } from "./people/dogs";
 import { bolt, type Loose } from "./people/bolt.ts";
 import { type Fear, frighten, type Nerves, posture } from "./people/fright";
 import { gaze, sight } from "./people/gaze";
-import { type Air, COLOURS, dated, doing, HELD, kindFor, type Member, type Party, party, WET } from "./people/habits";
+import { type Air, COLOURS, dated, doing, HELD, kindFor, LEARNT, type Member, type Party, party, WET } from "./people/habits";
 import { type Prop, type Props, props } from "./people/props";
 import { headingTo } from "./people/steer";
 import { closed, passing, type Track, track, veer } from "./people/veer";
@@ -132,11 +132,18 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const pushed = (p: Person): boolean => { for (const q of about(p)) if (q.moving && Math.hypot(q.x - p.x, q.y - p.y) < q.r + 1.1) return true; return false; };
   const open = (x: number, y: number): boolean => !world.solid(x, y) && dry(world, x, y);
   /** A few people who stand and talk around one spot; `way` and `s` say where they walk on when somebody needs the room. */
-  const linger = (cx: number, cy: number, z: number, way: number, s: number, side: number, { id, members }: Party, door = false): void => {
+  const lessons = new Set<string>();
+  /** Whether somebody of this party would do what nobody has learnt yet. Then it is learnt, and they come another time. */
+  const lacks = (members: readonly Member[]): boolean => {
+    let any = false;
+    for (const { act } of members) if (!all[0].acts[act] && LEARNT[act]) { any = true; const lesson = LEARNT[act]; if (!lessons.has(lesson)) { lessons.add(lesson); draw.learn(lesson).catch((e: unknown) => { lessons.delete(lesson); console.warn(`no ${lesson}`, String(e)); }); } }
+    return any;
+  };
+  const linger = (cx: number, cy: number, z: number, way: number, s: number, side: number, { id, members, apart }: Party, door = false): void => {
     const now = air(), many = members.length, kinds = cast(members, cx, cy), turn = chance() * 6.28;
     if (world.track?.(cx, cy, 1.1) || (!me.dream && road?.(cx, cy, door ? 1 : KERB))) return;
     for (let k = 0; k < many; k += 1) {
-      const a = turn + k * 6.28 / many, r = many === 1 ? 0 : 0.42 + many * 0.09, px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+      const a = turn + k * 6.28 / many, r = apart ?? (many === 1 ? 0 : 0.42 + many * 0.09), px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
       if (world.solid(px, py) || planted(px, py) || !dry(world, px, py)) continue;
       const one = enter(members[k], id, 0, now.rain, kinds[k], { x: px, y: py, z: world.deck(px, py) ?? world.height(px, py) ?? z, face: a + Math.PI + (chance() - 0.5) * 0.3, way, forth: true, s, side });
       if (door) guests.add(one);
@@ -155,8 +162,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     const door = rule ? null : world.lure?.(chance, me.x, me.y, standing, (x, y) => { const dx = x - me.x, dy = y - me.y, far = Math.hypot(dx, dy); return far > (close ? 5 : dx * Math.cos(me.look) + dy * Math.sin(me.look) < 0 ? 25 : 60); });
     if (door) {
       const by = wayBy(door.x, door.y), z = world.height(door.x, door.y);
-      if (by && z !== null && !world.solid(door.x, door.y) && !planted(door.x, door.y) && !people.some((p) => Math.hypot(p.x - door.x, p.y - door.y) < 1.7)) linger(door.x, door.y, z, by[0], by[1], 0, party(true, air(), chance), true);
-      return;
+      if (by && z !== null && !world.solid(door.x, door.y) && !planted(door.x, door.y) && !people.some((p) => Math.hypot(p.x - door.x, p.y - door.y) < 1.7)) { linger(door.x, door.y, z, by[0], by[1], 0, party(true, air(), chance), true); return; }
     }
     const w = find(close);
     if (!w) return;
@@ -164,11 +170,15 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     if (z === null || far > REACH || far < 5 || world.solid(x, y) || planted(x, y)) return;
     const now: Air = { ...air(), of: roofed ? undefined : crew(x, y, chance) }, way = ways.indexOf(w), wide = w.kind === 3 ? 3.2 : w.kind === 1 ? 2 : 0.55;
     if (chance() < (me.dream ? 0.34 : 0.16) && w.long > 5) {
-      const group = party(true, now, chance), off = (chance() < 0.5 ? -1 : 1) * (wide + group.off);
+      const group = party(true, now, chance);
+      if (lacks(group.members)) return;
+      const off = (chance() < 0.5 ? -1 : 1) * (wide + group.off);
       linger(x - dy * off, y + dx * off, z, way, s, -Math.sign(off) * wide, group);
       return;
     }
-    const { id, pace, members } = party(false, now, chance), kinds = cast(members, x, y), forth = chance() < 0.5, along = forth ? s : w.long - s, face = Math.atan2(dy, dx) + (forth ? 0 : Math.PI), lead = enter(members[0], id, pace, now.rain, kinds[0], { x, y, z, face, way, forth, s: along, side: aside(w, along, forth, wide) });
+    const { id, pace, members } = party(false, now, chance);
+    if (lacks(members)) return;
+    const kinds = cast(members, x, y), forth = chance() < 0.5, along = forth ? s : w.long - s, face = Math.atan2(dy, dx) + (forth ? 0 : Math.PI), lead = enter(members[0], id, pace, now.rain, kinds[0], { x, y, z, face, way, forth, s: along, side: aside(w, along, forth, wide) });
     members.slice(1).forEach((m, k) => { const [px, py] = beside(lead, m.side, m.back); const one = enter(m, id, pace, now.rain, kinds[k + 1], { x: px, y: py, z, face, way, forth, s: along, side: 0 }, lead), [of, to] = [parts.get(one), parts.get(lead)]; if (of) of.mate = lead; if (to) { to.mate ??= one; to.kid ||= kinds[k + 1] >= draw.grown; } });
   };
   const next = (p: Person, from?: Order["from"]) => {
@@ -204,8 +214,8 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     turn.setFromUnitVectors(ahead, collar.divideScalar(far || 1));
     goods.put("leash", held.compose(hand, turn, size.set(1, 0.12, far)), p.z, tint.leash[d.own % tint.leash.length]);
   };
-  const carry = (p: Person, { shown, rolled, does }: Part) => {
-    const thing = shown.startsWith("umbrella") ? (HELD.includes(does.carry) ? does.carry : "umbrella") : shown === "bag" || shown === "pram" ? shown : "";
+  const carry = (p: Person, { shown, rolled, does, told }: Part) => {
+    const thing = told?.act === "films" || (!told && shown === "films") ? "phone" : shown.startsWith("umbrella") ? (HELD.includes(does.carry) ? does.carry : "umbrella") : shown === "bag" || shown === "pram" ? shown : "";
     if (!goods || !thing || Math.hypot(p.x - me.x, p.y - me.y) > 90) return;
     if (!draw.palm(p.kind, true, thing === "pram" ? [p.act[0], p.act[1], 0, 0] : p.act, palm)) return;
     root.compose(at.set(p.x, p.z, -p.y), turn.setFromAxisAngle(up, p.face + Math.PI / 2), size.setScalar(p.size));
@@ -452,7 +462,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
         if (order?.mount) rides(p, part, far < g.v ? far : g.v);
         else if (order?.since === undefined) legs(p, part, g.v);
       }
-      if (part) { part.rolled += Math.hypot(p.x - wasX, p.y - wasY); part.look += ((part.shown === "phone" ? 0 : gaze(uni.uT.value, p.own, me.lift < 3 ? sight(p, me) : null, part.mate ? sight(p, part.mate) : null, part.seen ? sight(p, part.seen) : p.shy ? sight(p, p.shy) : null)) - part.look) * Math.min(1, dt * 5); if (part.stood) carry(part.stood, { ...part, shown: "pram" }); if (!order || part.shown === "pram") carry(p, part); if ((order && (order.ill !== undefined || !order.pace)) || (part.dog && rule?.pet?.(part.dog))) loose(part, p); else heel(p, part, dt); }
+      if (part) { part.rolled += Math.hypot(p.x - wasX, p.y - wasY); part.look += ((part.shown === "phone" ? 0 : gaze(uni.uT.value, p.own, me.lift < 3 ? sight(p, me) : null, part.mate ? sight(p, part.mate) : null, part.seen ? sight(p, part.seen) : p.shy ? sight(p, p.shy) : null)) - part.look) * Math.min(1, dt * 5); if (part.stood) carry(part.stood, { ...part, shown: "pram" }); if (!order || part.shown === "pram" || order.act === "films") carry(p, part); if ((order && (order.ill !== undefined || !order.pace)) || (part.dog && rule?.pet?.(part.dog))) loose(part, p); else heel(p, part, dt); }
       const face = order?.mount ? p.face - ALONG : p.face;
       draw.put(p.kind, p.x, p.y, p.z + (order?.high ?? 0), face, p.size, p.act, p.own, order && !order.from ? 0 : part?.look, order?.ill);
       if (part?.does.pack) hangs(p, order?.high ?? 0, face);
