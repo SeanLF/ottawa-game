@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const MOST = 4e6, HERE = "last here";
 const LIFE = 60000, HELD = 8, NOTES = "unsent notes", DRAFT = "note for later", number = z.number(), words = z.string().optional();
-const kept = z.strictObject({ world: words, controls: words, guide: words, stats: words, veil: words, [NOTES]: words, [DRAFT]: words });
+const kept = z.strictObject({ world: words, controls: words, guide: words, stats: words, veil: words, zombies: words, [NOTES]: words, [DRAFT]: words });
 const bundle = z.strictObject({ v: z.literal(1), here: number, me: z.strictObject({ x: number, y: number, look: number, tilt: number, lift: number, dream: number, indoors: number.nullable() }), kept });
 const notes = z.array(z.looseObject({ id: z.string() }));
 export type Bundle = z.infer<typeof bundle>;

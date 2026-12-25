@@ -10,19 +10,6 @@
       "dogs": { "bitten": true, "hit": "cured", "shot": "spared", "pace": 2.4, "reach": 0.9 }
     }
   },
-  "wanted": {
-    "says": "Wanted",
-    "numbers": { "most": 5, "falls": 10, "tells": 2, "far": 22, "close": 5, "touch": 0.75, "brisk": 2.4, "bumps": 3, "within": 12, "passes": 1.7, "crowd": 5, "swift": 3.2, "eyes": 48, "walks": 1.7, "runs": 4.6, "holds": 1.2, "grips": 0.35, "escapes": 3.4, "arrives": 45, "trots": 5.8, "gallops": 10.4, "leans": 2 },
-    "comes": [{ "foot": 1, "horse": 0 }, { "foot": 1, "horse": 1 }, { "foot": 1, "horse": 2 }, { "foot": 1, "horse": 4 }, { "foot": 1, "horse": 6 }],
-    "gives": {
-      "ride": { "leaves": 1, "says": "Took a {ride}" },
-      "horse": { "leaves": 2, "says": "Took a Mountie's horse" },
-      "bump": { "leaves": 1, "says": "Bumped into people" },
-      "crowd": { "leaves": 1, "says": "Rode through a crowd" },
-      "bang": { "leaves": 1, "says": "Fired a gun" },
-      "shot": { "leaves": 2, "says": "Shot somebody" }
-    }
-  },
   "paintball": {
     "says": "Paintball",
     "numbers": { "each": 5, "goal": 25, "least": 26, "starts": 30, "near": 11, "far": 30, "lost": 75, "pace": 3.4, "runs": 7, "out": 4, "safe": 2, "hidesLeast": 0.7, "hidesMost": 2, "aimsLeast": 1.4, "aimsMost": 3, "peeks": 3, "settles": 0.55, "everyLeast": 0.35, "everyMost": 0.9, "miss": 0.034, "speed": 62, "rounds": 60, "every": 0.11, "reloads": 1.3, "helps": 0.8, "reaches": 70, "waits": 3 }
