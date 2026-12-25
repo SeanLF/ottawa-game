@@ -2,7 +2,9 @@ import * as THREE from "three";
 import { company } from "./bodies";
 import { lots, me, uni } from "./core";
 import { berth, WIDEST } from "./people/berth";
-import { dry, footfall, type Shore } from "./people/afoot";
+import { dry, feet, footfall, type Shore } from "./people/afoot";
+import { grades, may } from "./people/level";
+import type { Shut } from "./shut";
 import { beside, clears, heads, type Keeps, keeps, keepsPace, keepUp, lagOf, type Shy, slides, type Spot, tarries, tucks, yields } from "./people/beside";
 import { CANE, tipAt } from "./people/elder.ts";
 import { CHEST, HEAD, SEAT } from "./people/parents.ts";
@@ -37,7 +39,7 @@ export interface Order { act: string; since?: number; pace?: number; to?: [dx: n
 export interface Rule { least: number; begin: (people: Person[], dt: number) => void; of: (p: Person) => Order | null; pet?: (d: Dog) => PetOrder | null; placed?: () => void }
 export interface PetOrder { act: DogAct; since?: number; back?: boolean; pace?: number; to?: [dx: number, dy: number]; ill?: number; gone?: boolean }
 export interface Dog { x: number; y: number; z: number; face: number; breed: number; own: number; size: number; act: "walk" | "run" | "stand" | "sniff"; from?: { x: number; y: number } }
-interface World extends Shore { height: (x: number, y: number) => number | null; on?: (x: number, y: number, z: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; lure?: (chance: () => number, x: number, y: number, stand: (far: number) => number, fit: (x: number, y: number) => boolean) => { x: number; y: number } | null }
+interface World extends Shore { height: (x: number, y: number) => number | null; low?: (x: number, y: number) => number | null; /** Roads for cars alone. */ shut?: Shut; on?: (x: number, y: number, z: number) => number | null; solid: (x: number, y: number) => unknown; track?: (x: number, y: number, room: number) => boolean; posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>; rush?: () => Rush | null; lure?: (chance: () => number, x: number, y: number, stand: (far: number) => number, fit: (x: number, y: number) => boolean) => { x: number; y: number } | null }
 const LEAN = new THREE.Euler(-0.16, 0, 0.06), LONG = 0.65, REACH = 150, GRID = 64, KERB = 2.2, BOLT = 5, EACH = 4, FIRST = 8, /** Two who walk, somebody and one who stands, somebody and him, and a circle that is in the way: metres between the middles. */ PASS = 0.55, ROUND = 0.75, HIM = 0.85, /** And a horse and him. */ HORSE = 2.1, SKIN = 0.27, SIGHT = 5, CLOSEST = 10, SOON = 1.3, ELBOW = 0.5, RUNS = 1.7, FADES = 4, NOWAY = { x: 0, y: 0 }, STARTS = 0.2, ENDS = 0.12, /** How nimble somebody is with a child by the hand. */ LEADS = 0.6, /** Nobody appears nearer than this to somebody else. */ APART = 1.6, /** And somebody who catches up. */ CATCHES = 1.15, /** How fast whoever hears a gong gets out of the way. */ HEEDS = 1.7, /** The same movement standing still. */ STILL: Record<string, string> = { walk: "stand", umbrella: "umbrella-stand", leash: "leash-stand", cane: "cane-stand", rolls: "rolls-stand", shoulders: "shoulders-stand" }, NONE: readonly Near[] = [], /** What a horse has in common with its rider: all but where the movements begin. */ SHARED = [1, 2, 3, 5, 6, 7] as const, /** Strides a second: a horse that goes faster than that takes longer ones. */ CADENCE = 2.7;
 const outside = (): Air => { const { hour, month } = town.get(), { snow, rain } = skies(); return { hour, chill: chillOf(month, snow), rain, past: past() }; }, inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true, past: past() });
 /** How high the palms are on the bars of the walker. */
@@ -61,11 +63,15 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     to[0] = ax + dx * t; to[1] = ay + dy * t; to[2] = dx; to[3] = dy;
     return to;
   };
+  const high = grades(world, ways, meets, (k, s) => spot(ways[k], s));
   const clear = (w: Way) => {
     if (w.kind === 3 && !me.dream) return false;
     if (w.open !== undefined) return w.open;
     let bad = 0, n = 0;
     for (let s = 0; s <= w.long; s += 2) { const [x, y] = spot(w, s); if (world.height(x, y) === null || (world.at && !world.at(x, y))) return false; if (!dry(world, x, y)) return (w.open = false); n += 1; if (world.solid(x, y)) bad += 1; }
+    const z = high.all(ways.indexOf(w));
+    if (!z) return false;
+    if (world.shut) for (let s = 0; s < z.length; s += 1) { const [x, y] = spot(w, Math.min(s, w.long)); if (world.shut(x, y, z[s])) return (w.open = false); }
     return (w.open = bad / n < 0.15);
   };
   const { all } = draw;
@@ -126,10 +132,11 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   /** How far from the middle of a way somebody walks: close to it on a stair that winds, for its railings are near. */
   const margin = (w: Way): number => { const [x, y] = spot(w, w.long / 2); return w.kind === 3 ? 3.2 : w.kind === 1 ? 2 : (world.on?.(x, y, Infinity) ?? null) !== null ? 0.2 : 0.55; };
   const aside = (w: Way, s: number, forth: boolean, wide: number): number => {
+    const way = ways.indexOf(w);
     let side = 0;
     for (let tries = 0; tries < 6; tries += 1) {
       side = (tries < 3 ? 0.15 + chance() * 0.85 : -0.15 - chance() * 0.85) * wide;
-      const sign = forth ? 1 : -1, ok = [0, 6, 14].every((d) => { const [x, y, dx, dy] = spot(w, forth ? s + d : w.long - s - d); const ex = x + dy * sign * side, ey = y - dx * sign * side; return !world.track?.(ex, ey, 0.25) && dry(world, ex, ey); });
+      const sign = forth ? 1 : -1, ok = [0, 6, 14].every((d) => { const [x, y, dx, dy] = spot(w, forth ? s + d : w.long - s - d); const ex = x + dy * sign * side, ey = y - dx * sign * side; return !world.track?.(ex, ey, 0.25) && may(world, ex, ey, high.at(way, forth ? s + d : w.long - s - d) ?? NaN); });
       if (ok) return side;
     }
     return 0;
@@ -137,7 +144,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const planted = (x: number, y: number): boolean => { for (const q of world.posts?.(x, y) ?? NONE) if (Math.hypot(q.x - x, q.y - y) < q.r + 0.35) return true; return false; };
   const about = (p: Person): Iterable<Near> => { if (!p.about || (frame + p.own) % EACH === 0) p.about = world.posts?.(p.x, p.y) ?? NONE; return p.about; };
   const pushed = (p: Person): boolean => { for (const q of about(p)) if (q.moving && Math.hypot(q.x - p.x, q.y - p.y) < q.r + 1.1) return true; return false; };
-  const open = (x: number, y: number): boolean => !world.solid(x, y) && dry(world, x, y);
+  const open = (x: number, y: number): boolean => !world.solid(x, y) && (self ? may(world, x, y, self.z, self) : dry(world, x, y));
   /** A few people who stand and talk around one spot; `way` and `s` say where they walk on when somebody needs the room. */
   const lessons = new Map<string, boolean>();
   /** Whether somebody of this party would do what not everybody has learnt yet. Then it is learnt, and they come another time. */
@@ -157,8 +164,9 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     if (world.track?.(cx, cy, 1.1) || (!me.dream && road?.(cx, cy, door ? 1 : KERB))) return;
     for (let k = 0; k < many; k += 1) {
       const a = turn + k * 6.28 / many, r = apart ?? (many === 1 ? 0 : 0.42 + many * 0.09), px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
-      if (world.solid(px, py) || planted(px, py) || !dry(world, px, py)) continue;
-      const one = enter(members[k], id, 0, now.rain, kinds[k], { x: px, y: py, z: world.deck(px, py) ?? world.height(px, py) ?? z, face: a + Math.PI + (chance() - 0.5) * 0.3, way, forth: true, s, side });
+      const pz = feet(world, px, py, z) ?? z;
+      if (world.solid(px, py) || planted(px, py) || !may(world, px, py, pz)) continue;
+      const one = enter(members[k], id, 0, now.rain, kinds[k], { x: px, y: py, z: pz, face: a + Math.PI + (chance() - 0.5) * 0.3, way, forth: true, s, side });
       if (door) guests.add(one);
     }
   };
@@ -179,7 +187,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     }
     const w = find(close);
     if (!w) return;
-    const s = chance() * w.long, [x, y, dx, dy] = spot(w, s), z = world.deck(x, y) ?? world.height(x, y), far = Math.hypot(x - me.x, y - me.y);
+    const s = chance() * w.long, [x, y, dx, dy] = spot(w, s), z = high.at(ways.indexOf(w), s), far = Math.hypot(x - me.x, y - me.y);
     if (z === null || far > REACH || far < 5 || world.solid(x, y) || planted(x, y) || people.some((o) => Math.abs(o.x - x) < APART && Math.abs(o.y - y) < APART)) return;
     const now: Air = { ...air(), of: roofed ? undefined : crew(x, y, chance) }, way = ways.indexOf(w), wide = margin(w);
     if (chance() < (me.dream ? 0.34 : 0.16) && w.long > 5) {
@@ -216,7 +224,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const heel = (p: Person, part: Part, dt: number) => {
     if (!pack || !part.does.dog) return;
     const still = !p.pace, [side, back] = still ? [-0.7, -0.55] : [-0.5, -0.95], [x, y] = beside(p, side, back), d = part.dog ??= { x, y, z: p.z, face: p.face + (still ? chance() * 5 : 0), breed: Math.floor(chance() * pack.breeds.length), own: Math.floor(chance() * 4096), size: 0.85 + chance() * 0.3, act: still ? (chance() < 0.7 ? "sniff" : "stand") : p.pace > 1.8 ? "run" : "walk" }, { id, neck } = pack.breeds[d.breed], coats = tint[id];
-    if (!still) { d.act = (part.told?.pace ?? p.pace) > 1.8 ? "run" : "walk"; Object.assign(d, keepUp(d, p, side, back, dt, (a, b) => !world.solid(a, b) && dry(world, a, b))); settle(d, dt); }
+    if (!still) { d.act = (part.told?.pace ?? p.pace) > 1.8 ? "run" : "walk"; Object.assign(d, keepUp(d, p, side, back, dt, (a, b) => !world.solid(a, b) && may(world, a, b, d.z, d))); settle(d, dt); }
     root.compose(at.set(d.x, d.z, -d.y), turn.setFromAxisAngle(up, d.face + Math.PI / 2), size.setScalar(d.size));
     pack.put(d.breed, root, { act: d.act, pace: p.pace, phase: d.own / 4096 }, coats[d.own % coats.length]);
     if (!goods || Math.hypot(p.x - me.x, p.y - me.y) > 45 || !draw.palm(p.kind, false, p.act, palm)) return;
@@ -284,7 +292,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const k of near.get(`${Math.floor(p.x / GRID) + i},${Math.floor(p.y / GRID) + j}`) ?? []) {
       const w = ways[k];
       if (w.kind === 2 || !clear(w)) continue;
-      for (let s = 0; s <= w.long; s += 4) { const [x, y] = spot(w, s), far = Math.hypot(x - p.x, y - p.y); if (far < best) { best = far; p.way = k; p.s = p.forth ? s : w.long - s; } }
+      for (let s = 0; s <= w.long; s += 4) { const [x, y] = spot(w, s), far = Math.hypot(x - p.x, y - p.y); if (far < best && Math.abs((high.at(k, s) ?? p.z) - p.z) < 3) { best = far; p.way = k; p.s = p.forth ? s : w.long - s; } }
     }
     return best < 1e9;
   };
@@ -327,12 +335,12 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     if (!pack) return;
     const order = rule?.pet?.(d), pace = order ? order.pace ?? 0 : BOLT, from = d.from ?? me, goal = order?.to ? Math.atan2(order.to[1], order.to[0]) : order ? d.face : Math.atan2(d.y - from.y, d.x - from.x);
     if (order?.gone || Math.hypot(d.x - me.x, d.y - me.y) > (order ? REACH : 70)) { strays.delete(d); return; }
-    const open = (q: number) => !world.solid(d.x + Math.cos(q), d.y + Math.sin(q)) && dry(world, d.x + Math.cos(q), d.y + Math.sin(q)), turned = order ? goal : [0, 0.6, -0.6, 1.3, -1.3].map((q) => goal + q).find(open);
+    const open = (q: number) => !world.solid(d.x + Math.cos(q), d.y + Math.sin(q)) && may(world, d.x + Math.cos(q), d.y + Math.sin(q), d.z, d), turned = order ? goal : [0, 0.6, -0.6, 1.3, -1.3].map((q) => goal + q).find(open);
     if (pace && turned !== undefined) {
       const off = Math.atan2(Math.sin(turned - d.face), Math.cos(turned - d.face)), most = 6 * dt;
       d.face += Math.max(-most, Math.min(most, off));
       const go = pace * dt * (Math.abs(off) > 1.2 ? 0.35 : 1), x = d.x + Math.cos(d.face) * go, y = d.y + Math.sin(d.face) * go;
-      if (dry(world, x, y) && (!world.solid(x, y) || world.solid(d.x, d.y))) { d.x = x; d.y = y; }
+      if (may(world, x, y, d.z, d) && (!world.solid(x, y) || world.solid(d.x, d.y))) { d.x = x; d.y = y; }
     }
     settle(d, dt);
     root.compose(at.set(d.x, d.z, -d.y), turn.setFromAxisAngle(up, d.face + Math.PI / 2), size.setScalar(d.size));
@@ -402,7 +410,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   const moves = (p: Person, g: Gait, v: number, dt: number, walls: boolean, passes: boolean): void => {
     if (!v) return;
     const x = p.x + Math.cos(p.face) * v * dt, y = p.y + Math.sin(p.face) * v * dt;
-    if (dry(world, x, y) && !(walls && enters(p, x, y)) && (passes || !world.solid(x, y) || world.solid(p.x, p.y))) { p.x = x; p.y = y; } else { p.side *= 0.5; if (parts.get(p)?.told) g.v = 0; else bumps(g, uni.uT.value); }
+    if (may(world, x, y, p.z, p) && !(walls && enters(p, x, y)) && (passes || !world.solid(x, y) || world.solid(p.x, p.y))) { p.x = x; p.y = y; } else { p.side *= 0.5; if (parts.get(p)?.told) g.v = 0; else bumps(g, uni.uT.value); }
     settle(p, dt);
   };
   const unseen = (p: Person, far: number): boolean => far > 110 || (p.x - me.x) * Math.cos(me.look) + (p.y - me.y) * Math.sin(me.look) < 0.2 * far;
@@ -412,6 +420,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     if (era !== past()) {
       era = past();
       for (const w of ways) w.open = undefined;
+      high.forget();
       afresh();
       if (era) for (let k = people.length - 1; k >= 0; k -= 1) { const part = parts.get(people[k]); if (part?.does.act === "jog") people.splice(k, 1); else if (part) { part.does = dated(part.does); part.shown = doing(part.does, part.does.carry, air().rain).act; part.plays = ""; } }
     }
@@ -426,7 +435,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     const { rain } = air();
     frame += 1;
     draw.begin();
-    for (const b of herd) { const runs = bolt(b, uni.uT.value, dt, (x, y) => !world.solid(x, y) && dry(world, x, y)), z = runs ? world.height(b.x, b.y) : null; if (z !== null) b.z = z; draw.put(b.kind, b.x, b.y, b.z, b.face - ALONG, 1, [...all[b.kind].acts[runs ? "gallop" : "stand"].slice(0, 3), 0] as [number, number, number, number]); }
+    for (const b of herd) { const runs = bolt(b, uni.uT.value, dt, (x, y) => !world.solid(x, y) && may(world, x, y, b.z, b)), z = runs ? world.height(b.x, b.y) : null; if (z !== null) b.z = z; draw.put(b.kind, b.x, b.y, b.z, b.face - ALONG, 1, [...all[b.kind].acts[runs ? "gallop" : "stand"].slice(0, 3), 0] as [number, number, number, number]); }
     goods?.begin();
     pack?.begin();
     const rush = world.rush?.() ?? null;
@@ -451,11 +460,12 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
       if (part && lead && part.does.act !== "led") follows(p, part, lead, dt);
       else if (part && lead) {
         const k = part.keeps ??= keeps(), [a, b] = beside(lead, part.does.side, part.does.back);
-        tucks(k, !world.solid(a, b) && !planted(a, b) && !world.track?.(a, b, 0.25) && dry(world, a, b), uni.uT.value, dt);
+        tucks(k, !world.solid(a, b) && !planted(a, b) && !world.track?.(a, b, 0.25) && may(world, a, b, p.z, p), uni.uT.value, dt);
         const [side, back] = slides(k, part.does.side, part.does.back, dt), { x, y, face } = keepUp(p, lead, side, back, dt, () => true);
         p.x = x; p.y = y; p.face = face;
         settle(p, dt);
       } else if (p.pace && !holds) {
+        self = p;
         let w = ways[p.way];
         gx = gy = 0;
         for (let tries = 0; tries < 12 && !order?.to; tries += 1) {
@@ -505,7 +515,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
           p.face += Math.max(-nimble, Math.min(nimble, left));
           const go = (order?.backs ? -1 : 1) * (order?.pace ?? p.pace * (flee ? 1.7 : 1)) * dt * (Math.abs(left) > 1.2 ? 0.35 : 1);
           const nx = p.x + Math.cos(p.face) * go, ny = p.y + Math.sin(p.face) * go;
-          if (dry(world, nx, ny) && !(order && !order.into && world.solid(nx, ny) && !world.solid(p.x, p.y))) { p.x = nx; p.y = ny; } else p.side *= 0.5;
+          if (may(world, nx, ny, p.z, p) && !(order && !order.into && world.solid(nx, ny) && !world.solid(p.x, p.y))) { p.x = nx; p.y = ny; } else p.side *= 0.5;
           settle(p, dt);
         }
       }
