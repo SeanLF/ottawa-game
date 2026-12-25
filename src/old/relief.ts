@@ -1,6 +1,6 @@
 import type * as THREE from "three";
 import type { Block } from "../city/block";
-import { drops } from "../city/slope";
+import { drops } from "../city/slope.ts";
 
 type Height = (x: number, y: number) => number | null;
 const CELL = 128, held = new WeakMap<Block, Map<string, Float32Array>>();
