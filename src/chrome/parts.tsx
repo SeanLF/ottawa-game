@@ -86,13 +86,15 @@ const Ending = ({ title, facts, note }: End) => (
   </Card>
 );
 /** Arrested, or taken out: the word, one sentence, what it costs, and the answer it waits for. */
-const Verdict = ({ title, words, owes, asks }: { title: string } & Required<Pick<Board, "words" | "owes" | "asks">>) => (
-  <section role="dialog" aria-label={title} data-verdict className="pointer-events-none! fixed inset-0 grid place-content-center justify-items-center gap-6 px-6 pb-[4vh] text-center text-white">
+const Verdict = ({ title, words, owes, asks, court }: { title: string; court: boolean } & Required<Pick<Board, "words" | "owes" | "asks">>) => (
+  <section key={title} role="dialog" aria-label={title} data-verdict className={cn("pointer-events-none! fixed inset-0 grid justify-items-center gap-6 px-6 text-center text-white", court ? "grid-rows-[auto_1fr] content-between bg-linear-to-b from-black/75 via-transparent via-40% to-black/60 pt-[5vh] pb-[7vh]" : "place-content-center pb-[4vh]")}>
+    <div className="grid justify-items-center gap-3">
     <h2 className="text-6xl font-semibold tracking-tight transition-[opacity,scale] delay-300 duration-500 ease-sheet starting:scale-105 starting:opacity-0 max-sm:text-4xl">{title}</h2>
     {words && <p key={words} role="status" className="max-w-136 text-xl leading-7 text-balance transition-opacity delay-300 duration-300 ease-out starting:opacity-0">{words}</p>}
-    {owes.length > 0 && <Receipt rows={owes} className="delay-500" />}
-    {owes.filter((r) => r.aside).map(({ says: remark }) => <p key={remark} className="-mt-2 max-w-88 text-[0.9375rem] text-balance text-white/80">{remark}</p>)}
-    {asks.length > 0 && <div className="mt-1 flex flex-wrap items-start justify-center gap-4">{asks.map(({ action, says, note: more }, k) => (
+    </div>
+    {owes.length > 0 && <Receipt rows={owes} className={cn("delay-500", court && "absolute top-1/2 left-[4vw] -translate-y-1/2 -rotate-2 shadow-raise max-lg:hidden")} />}
+    {!court && owes.filter((r) => r.aside).map(({ says: remark }) => <p key={remark} className="-mt-2 max-w-88 text-[0.9375rem] text-balance text-white/80">{remark}</p>)}
+    {asks.length > 0 && <div className="mt-1 flex flex-wrap items-start justify-center gap-4 self-end">{asks.map(({ action, says, note: more }, k) => (
       <div key={action} className="grid w-56 gap-2">
         <Button size="lg" onClick={() => input.run(action)} className={cn("pointer-events-auto h-12 w-full gap-2.5 rounded-full text-base font-semibold", k ? "bg-white/18! text-white! hover:bg-white/28!" : "bg-white! text-[#1d1d1f]! hover:bg-white/90!")}>{says}<Keys action={action} className={k ? "bg-white/20! text-white!" : "bg-black/8! text-[#56565b]!"} /></Button>
         {more && <small className="text-sm leading-5 text-balance text-white/80">{more}</small>}
@@ -103,7 +105,7 @@ const Verdict = ({ title, words, owes, asks }: { title: string } & Required<Pick
 const Round = () => {
   const now = useView("game"), busy = [useView("finding"), useView("telling"), useView("map") === "large", useView("sheet") !== "none"].some(Boolean);
   if (!now) return null;
-  const { hearts, arrows = [], counts, sight, hits, hurts, line, again, dims, drained, title, words = "", asks = [], owes = [], mail, end, hit, keys = [] } = now;
+  const { hearts, arrows = [], counts, sight, hits, hurts, line, again, dims, drained, court = false, title, words = "", asks = [], owes = [], mail, end, hit, keys = [] } = now;
   return (
     <>
       {dims !== undefined && <i aria-hidden data-stays className={cn("pointer-events-none! fixed inset-0 bg-black transition-opacity duration-300 ease-out", dims ? "opacity-100" : "opacity-0")} />}
@@ -120,7 +122,7 @@ const Round = () => {
       )}
       {drained && <i aria-hidden data-stays className="pointer-events-none! fixed inset-0 bg-black/55 backdrop-grayscale transition-opacity duration-700 ease-out starting:opacity-0" />}
       {mail && !busy && <Receipt mailed rows={mail} className="pointer-events-none! fixed top-20 left-3.5 origin-top-left" />}
-      {title && <Verdict title={title} words={words} owes={owes} asks={asks} />}
+      {title && <Verdict title={title} words={words} owes={owes} asks={asks} court={court} />}
       {!busy && arrows.map((turn, k) => (
         <span key={k} aria-hidden className="pointer-events-none! fixed size-0" style={{ left: `calc(50% + ${(Math.sin(turn) * 44).toFixed(1)}%)`, top: `calc(50% - ${(Math.cos(turn) * 36).toFixed(1)}%)` }}>
           <svg viewBox="0 0 24 24" className="absolute -top-4 -left-4 size-8 fill-[#d52b1e] stroke-white stroke-[1.5] drop-shadow-[0_1px_3px_#0008]" style={{ rotate: `${turn.toFixed(2)}rad` }}><path strokeLinejoin="round" d="M12 3L20 19L12 15L4 19Z" /></svg>

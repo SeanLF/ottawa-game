@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import events from "./events.json" with { type: "json" };
-import { carried, under } from "./mix.ts";
+import { carried, under, worn } from "./mix.ts";
 import moments from "./moments.json" with { type: "json" };
 import { used, weight } from "./steps.ts";
 
@@ -18,3 +18,4 @@ test("snow leaves his own steps alone and takes the edge off what is far", () =>
   assert.deepEqual(carried(60, 0), { loud: 1, high: 1 });
 });
 test("moving through a menu makes no sound, because he sees it move", () => { assert.ok(!("move" in moments.moments)); });
+test("a wheel that clicks on and on is heard at first and then hardly: he found it annoying", () => { assert.ok(worn(0.5) === 1 && worn(5) < 0.45 && worn(20) < 0.16); });

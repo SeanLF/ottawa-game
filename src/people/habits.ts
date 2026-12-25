@@ -7,9 +7,11 @@ export interface Member { as: Role; side: number; back: number; act: string; car
 export interface Party { id: string; stand: boolean; pace: number; /** Metres from the edge of the path, for those who stand. */ off: number; /** How far from their middle they stand, when it is not close together. */ apart?: number; members: Member[] }
 const share = z.number().min(0), span2 = z.tuple([z.number(), z.number()]), ids = z.array(z.string()).min(1), inks = z.array(z.string().regex(/^#[0-9a-f]{6}$/)).min(1);
 const table = z.strictObject({
-  brolly: share, wet: share, later: z.strictObject({ acts: z.record(z.string(), z.string()), carries: z.array(z.string()), rows: z.array(z.string()) }), colours: z.record(z.string(), inks),
+  brolly: share, wet: share, later: z.strictObject({ acts: z.record(z.string(), z.string()), carries: z.array(z.string()), rows: z.array(z.string()) }), colours: z.strictObject({ umbrella: inks, bag: inks, pack: inks, cup: inks, phone: inks, leash: inks, husky: inks, shiba: inks, pram: inks, cane: inks, walker: inks }),
   /** Movements that not every body knows from the start, and the lesson each of them is in. */
   learnt: z.record(z.string(), z.string()),
+  /** Who leans on something goes no faster than this, whatever happens. */
+  slowed: z.record(z.string(), z.number().positive()),
   old: ids, sporty: ids, student: ids, office: ids,
   rows: z.array(z.strictObject({
     id: z.string(), /** Only for this kind of people, see kinds.json. */ of: z.string().optional(), off: span2.optional(), stand: z.boolean().optional(), apart: z.number().positive().optional(), out: z.boolean().optional(), share: share, pace: span2.optional(), hours: z.array(span2).optional(), chill: span2.optional(), rain: span2.optional(),
@@ -17,7 +19,7 @@ const table = z.strictObject({
   })),
 }).parse(raw);
 export type Row = (typeof table.rows)[number];
-export const ROWS: readonly Row[] = table.rows, WET = table.wet, COLOURS = table.colours, LEARNT: Readonly<Record<string, string>> = table.learnt;
+export const ROWS: readonly Row[] = table.rows, WET = table.wet, COLOURS = table.colours, LEARNT: Readonly<Record<string, string>> = table.learnt, SLOWED: Readonly<Record<string, number | undefined>> = table.slowed;
 const within = (v: number, range?: number[]): boolean => !range || (v >= range[0] && v <= range[1]), pick = <T>(list: readonly T[], share: (t: T) => number, at: number): T => { let left = at * list.reduce((a, t) => a + share(t), 0); return list.find((t) => (left -= share(t)) < 0) ?? list[list.length - 1]; }, span = ([a, b]: number[], t: number): number => a + (b - a) * t;
 export const fits = (row: Row, { hour, chill, rain, inside, of, past }: Air): boolean => row.of === of && !(past && table.later.rows.includes(row.id)) && !(inside && row.out) && (!row.hours || row.hours.some((h) => within(hour, h))) && within(chill, row.chill) && within(rain, row.rain);
 /** The same person without what came after the 1890s. */
@@ -29,4 +31,4 @@ export const party = (stand: boolean, air: Air, chance: () => number): Party => 
 /** Held before the chest like an umbrella, and kept in the rain. */
 export const HELD: readonly string[] = ["cup", "phone"];
 export const doing = ({ act, brolly }: Pick<Member, "act" | "brolly">, carry: string, rain: number): { act: string; carry: string } => HELD.includes(carry) ? (act === "walk" || act === "stand" ? { act: act === "walk" ? "umbrella" : "umbrella-stand", carry } : { act, carry: "" }) : rain > WET && brolly && (act === "walk" || act === "stand") ? { act: act === "walk" ? "umbrella" : "umbrella-stand", carry: "umbrella" } : { act: carry === "bag" && act === "walk" ? "bag" : act, carry: carry === "bag" && act !== "walk" ? "" : carry };
-export const kindFor = (as: Role, ids: readonly string[], grown: number, taken: ReadonlySet<number>, at: number): number => { const fit = (id: string, k: number) => (as === "child" ? k >= grown : k < grown && (as === "adult" || table[as].includes(id))), all = ids.flatMap((id, k) => (fit(id, k) ? [k] : [])), free = all.filter((k) => !taken.has(k)), from = free.length ? free : all; return from[Math.floor(at * from.length)] ?? 0; };
+export const kindFor = (as: Role, ids: readonly string[], grown: number, taken: ReadonlySet<number>, at: number, /** Who is in the same party already: no twins there, however many are about. */ mine: ReadonlySet<number> = taken): number => { const fit = (id: string, k: number) => (as === "child" ? k >= grown : k < grown && (as === "adult" || table[as].includes(id))), all = ids.flatMap((id, k) => (fit(id, k) ? [k] : [])), free = all.filter((k) => !taken.has(k)), others = free.length ? free : all.filter((k) => !mine.has(k)), from = others.length ? others : all; return from[Math.floor(at * from.length)] ?? 0; };

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 type Pen = CanvasRenderingContext2D;
-export type Drawn = "stone" | "marble" | "carpet" | "wood" | "vault";
+export type Drawn = "stone" | "marble" | "carpet" | "pile" | "wood" | "vault";
 const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const smooth = (a: number, b: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -54,11 +54,15 @@ export const leaf = (g: Pen, x: number, y: number, size: number, turn: number): 
   g.closePath();
   g.fill();
 };
+/** A plain carpet. */
+const pile = (g: Pen, ground: string, chance = lots(73)): void => {
+  fill(g, ground);
+  for (let k = 0; k < 9000; k += 1) fill(g, `rgba(${chance() < 0.5 ? "0,0,0" : "255,255,255"},${0.03 + chance() * 0.05})`, chance() * 1024, chance() * 1024, 3, 3);
+};
 /** A carpet strewn with small leaves. */
 const carpet = (g: Pen, ground: string): void => {
   const chance = lots(91), inks = ["#e0a63a", "#4c7a4a", "#3d5f9e", "#d9793a", "#8a2f55"];
-  fill(g, ground);
-  for (let k = 0; k < 9000; k += 1) fill(g, `rgba(${chance() < 0.5 ? "0,0,0" : "255,255,255"},${0.03 + chance() * 0.05})`, chance() * 1024, chance() * 1024, 3, 3);
+  pile(g, ground, chance);
   for (let i = 0; i < 8; i += 1) for (let j = 0; j < 8; j += 1) { g.fillStyle = inks[Math.floor(chance() * inks.length)]; leaf(g, (i + 0.25 + chance() * 0.5) * 128, (j + 0.25 + chance() * 0.5) * 128, 17, chance() * 6.3); }
 };
 const wood = (g: Pen): void => {
@@ -66,7 +70,7 @@ const wood = (g: Pen): void => {
   fill(g, "#fff");
   for (let k = 0; k < 4; k += 1) { const v = 212 + chance() * 43; fill(g, `rgb(${v},${v},${v})`, k * 256, 0, 256, 1024); for (let n = 0; n < 60; n += 1) fill(g, `rgba(60,34,14,${0.03 + chance() * 0.08})`, k * 256 + chance() * 256, 0, 1 + chance() * 4, 1024); fill(g, "rgba(30,16,8,0.55)", k * 256, 0, 3, 1024); }
 };
-const KINDS: Record<Drawn, { size: number; metres: number; how: (g: Pen, ground: string) => void }> = { vault: { size: SIZE, metres: 1, how: plaster }, stone: { size: 1024, metres: 2.6, how: stone }, marble: { size: 1024, metres: 4.2, how: marble }, carpet: { size: 1024, metres: 5, how: carpet }, wood: { size: 1024, metres: 2.4, how: wood } };
+const KINDS: Record<Drawn, { size: number; metres: number; how: (g: Pen, ground: string) => void }> = { vault: { size: SIZE, metres: 1, how: plaster }, stone: { size: 1024, metres: 2.6, how: stone }, marble: { size: 1024, metres: 4.2, how: marble }, carpet: { size: 1024, metres: 5, how: carpet }, pile: { size: 1024, metres: 5, how: pile }, wood: { size: 1024, metres: 2.4, how: wood } };
 const made = new Map<string, THREE.Texture>();
 /** A surface drawn by the page itself. Every hall shares it; its colour is in the shape or the material, only a carpet is drawn on its own `ground`. */
 export const drawn = (kind: Drawn, ground = "#ffffff"): THREE.Texture => {

@@ -77,6 +77,27 @@ const BUILD = {
     b.add(new SphereGeometry(0.05, 7, 5), "#4f7a35", { m: b.at(0.005, -0.15, 0.08, 0, 0, 0, [0.9, 0.8, 1.3]) });
     b.add(new SphereGeometry(0.05, 7, 5), "#d8cfbd", { m: b.at(-0.01, -0.165, -0.05, 0, 0, 0, [0.8, 1, 1.4]) });
   },
+  cane: (b) => {
+    b.tube([p3(0, -0.02, 0), p3(0, -0.845, 0)], 0.0115, "#ffffff", { ...PAINT, thin: 0.009, sides: 8 });
+    b.tube([p3(0, -0.05, 0), p3(0, -0.012, 0.004), p3(0, 0.004, 0.028), p3(0, -0.002, 0.062), p3(0, -0.03, 0.078)], 0.0125, "#ffffff", PAINT);
+    b.tube([p3(0, -0.055, 0), p3(0, -0.068, 0)], 0.0135, STEEL, { sides: 8 });
+    b.tube([p3(0, -0.835, 0), p3(0, -0.87, 0)], 0.0125, RUBBER, { thin: 0.015, sides: 8 });
+  },
+  walker: (b) => {
+    const H = 0.235, X = 0.262, R = 0.1, wheel = (x, z) => { b.add(new TorusGeometry(R - 0.017, 0.017, b.fine ? 7 : 4, b.fine ? 22 : 10), RUBBER, { m: b.at(x, R, z, 0, Math.PI / 2) }); b.tube([p3(x - 0.014, R, z), p3(x + 0.014, R, z)], R - 0.03, "#b9bdc1", { sides: 12 }); };
+    for (const s of [1, -1]) {
+      b.tube([p3(s * H, 0.875, -0.075), p3(s * H, 0.88, 0.055)], 0.0185, DARK, { sides: 10 });
+      b.tube([p3(s * H, 0.88, 0.05), p3(s * (H + 0.012), 0.865, 0.1), p3(s * X, 0.55, 0.19), p3(s * X, 0.12, 0.44)], 0.0135, "#ffffff", PAINT);
+      b.tube([p3(s * X, 0.56, 0.187), p3(s * X, 0.12, -0.04)], 0.0135, "#ffffff", PAINT);
+      if (b.fine) b.tube([p3(s * H, 0.865, 0.045), p3(s * (H - 0.012), 0.82, 0.0), p3(s * (H - 0.012), 0.815, -0.06)], 0.005, DARK, { sides: 6 });
+      wheel(s * (X + 0.02), 0.45);
+      wheel(s * (X + 0.02), -0.05);
+    }
+    b.tube([p3(-X, 0.3, 0.05), p3(X, 0.3, 0.05)], 0.009, STEEL, { sides: 6 });
+    b.tube([p3(-X, 0.3, 0.335), p3(X, 0.3, 0.335)], 0.009, STEEL, { sides: 6 });
+    b.box(0.49, 0.028, 0.22, DARK, 0, 0.555, 0.2);
+    b.box(0.4, 0.19, 0.16, "#2f3338", 0, 0.42, 0.21);
+  },
   leash: (b) => { const many = b.fine ? 10 : 4; b.tube(Array.from({ length: many + 1 }, (_, k) => p3(0, -4 * (k / many) * (1 - k / many), k / many)), 0.006, "#ffffff", PAINT); },
   pram: (b) => {
     const [hy, hz] = PRAM.handle, [rr, rz] = PRAM.rear, [fr, fz] = PRAM.front;

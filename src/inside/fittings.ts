@@ -1,5 +1,6 @@
 import type { Blueprint } from "./blueprint.ts";
 import kinds from "./fittings.json" with { type: "json" };
+import { JOINERY } from "./joinery.ts";
 import type { Mason, Side } from "./mason.ts";
 import type { Point, Segment } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
@@ -7,15 +8,18 @@ import type { Spot, Tint } from "./shell.ts";
 export type Stuff = "stone" | "vault" | "trim" | "marble" | "carpet" | "wood" | "metal" | "cloth" | "paint" | "glow" | "glass";
 export type Kit = Record<Stuff, Mason>;
 type Thing = Blueprint["things"][number];
-interface Kind { size: number[]; keeps: string; /** Metres to its left, metres to its front, and degrees from where it looks. */ seats: number[][] }
+interface Kind { size: number[]; keeps: string; /** Metres to its left, metres to its front, and degrees from where it looks. */ seats: number[][]; /** A long seat: one place every so many metres. */ every?: number }
 const KINDS: Record<string, Kind> = kinds;
-export interface Laid { kind: string; level: number; at: Point; /** Where it looks, in the frame of the house. */ turn: number; wide: number; deep: number; size: readonly number[] }
+export interface Laid { kind: string; level: number; at: Point; /** Where it looks, in the frame of the house. */ turn: number; wide: number; deep: number; /** Its foot over the floor. */ up: number; size: readonly number[] }
 export interface Place { level: number; at: Point; turn: number }
 const rad = (d: number): number => d * Math.PI / 180;
 /** Every single thing of a hall, the rows taken apart. */
-export const laidOf = (h: Blueprint): Laid[] => h.things.flatMap((t: Thing) => { const kind = KINDS[t.kind]; if (!kind) throw new Error(`no fitting ${t.kind}`); return Array.from({ length: t.count }, (_, k): Laid => ({ kind: t.kind, level: t.level, at: [t.at[0] + t.step[0] * k, t.at[1] + t.step[1] * k], turn: rad(t.turn), wide: t.size[0] ?? kind.size[0], deep: kind.size[1], size: t.size })); });
+export const laidOf = (h: Pick<Blueprint, "things">): Laid[] => h.things.flatMap((t: Thing) => { const kind = KINDS[t.kind]; if (!kind) throw new Error(`no fitting ${t.kind}`); return Array.from({ length: t.count }, (_, k): Laid => ({ kind: t.kind, level: t.level, at: [t.at[0] + t.step[0] * k, t.at[1] + t.step[1] * k], turn: rad(t.turn), wide: t.size[0] ?? kind.size[0], deep: kind.size[1], up: t.up, size: t.size })); });
+/** Whether a thing does not stand on the floor, so that it has no shadow at its foot. */
+export const hangs = (t: Laid): boolean => KINDS[t.kind].keeps === "none";
 const from = ({ at: [x, y], turn }: Laid, left: number, ahead: number): Point => [x + Math.cos(turn) * ahead - Math.sin(turn) * left, y + Math.sin(turn) * ahead + Math.cos(turn) * left];
-export const seatsIn = (all: readonly Laid[]): Place[] => all.flatMap((t) => KINDS[t.kind].seats.map(([left, ahead, turn]): Place => ({ level: t.level, at: from(t, left, ahead), turn: t.turn + rad(turn) })));
+const placesOf = (t: Laid): number[][] => { const { seats, every } = KINDS[t.kind], n = every ? Math.floor((t.wide - 0.3) / every) : 0; return every ? Array.from({ length: n }, (_, k) => [(k - (n - 1) / 2) * every, 0.04, 0]) : seats; };
+export const seatsIn = (all: readonly Laid[]): Place[] => all.flatMap((t) => placesOf(t).map(([left, ahead, turn]): Place => ({ level: t.level, at: from(t, left, ahead), turn: t.turn + rad(turn) })));
 /** The circles that keep him out of the furniture. */
 export const roundsOf = (all: readonly Laid[]): (Place & { r: number })[] => all.flatMap((t) => {
   const { keeps } = KINDS[t.kind], long = Math.max(t.wide, t.deep), slim = Math.min(t.wide, t.deep) / 2;
@@ -25,7 +29,16 @@ export const roundsOf = (all: readonly Laid[]): (Place & { r: number })[] => all
   return Array.from({ length: n }, (_, k) => { const s = ((k + 0.5) / n - 0.5) * (long - slim); return { level: t.level, at: t.wide >= t.deep ? from(t, s, 0) : from(t, 0, s), turn: 0, r: Math.max(0.35, slim) }; });
 });
 /** Things that stand like a wall. */
-export const wallsOf = (all: readonly Laid[], level: number): Segment[] => all.filter((t) => t.level === level && KINDS[t.kind].keeps === "wall").map((t) => [...from(t, -t.wide / 2, 0), ...from(t, t.wide / 2, 0)]);
+/** Metres round somebody who sits, within which a seat is his. */
+const TAKEN = 0.4;
+/** The seats that nobody has yet. */
+export const vacant = (seats: readonly Place[], people: readonly { level: number; at: readonly number[] }[]): Place[] => seats.filter((s) => !people.some((p) => p.level === s.level && Math.hypot(p.at[0] - s.at[0], p.at[1] - s.at[1]) < TAKEN));
+export const wallsOf = (all: readonly Laid[], level: number): Segment[] => all.filter((t) => t.level === level).flatMap((t): Segment[] => {
+  const { keeps } = KINDS[t.kind], a = t.wide / 2, b = t.deep / 2, line = (...[p, q, r, s]: Segment): Segment => [...from(t, p, q), ...from(t, r, s)];
+  if (keeps === "wall") return [line(-a, 0, a, 0)];
+  if (keeps === "stall") return [line(-a, b, a, b), line(-a, -b, -a, b), line(a, -b, a, b)];
+  return keeps === "box" ? [line(-a, b, a, b), line(-a, -b, -a, b), line(a, -b, a, b), line(-a, -b, a, -b)] : [];
+});
 
 const GREY = (v: number): Tint => [v, v, v], RED: Tint = [0.5, 0.012, 0.02], WHITE: Tint = [0.86, 0.85, 0.82], DARK: Tint = [0.035, 0.028, 0.025];
 const LEAF: Point[] = [[0.03, -0.5], [0.03, -0.2], [0.3, -0.25], [0.27, -0.14], [0.5, 0.06], [0.42, 0.1], [0.46, 0.28], [0.31, 0.24], [0.27, 0.31], [0.13, 0.16], [0.18, 0.42], [0.1, 0.37], [0, 0.55]];
@@ -35,7 +48,8 @@ const ball = (r: number, n = 7): Side[] => Array.from({ length: n }, (_, k) => {
 /** Draws one thing with its foot at a height. */
 export const fit = (kit: Kit, t: Laid, z: number): void => {
   const { at, turn, wide, size } = t, put = (stuff: Stuff, ahead: Point, left: Point, up: Point, tint: Tint = GREY(1)): void => { kit[stuff].block(at, turn, ahead, left, [z + up[0], z + up[1]], tint); }, line = (ahead: number, half: number): Segment => [...from(t, -half, ahead), ...from(t, half, ahead)], half = wide / 2;
-  const chair = (ahead: number, scale = 1): void => {
+  const chair = (ahead: number, scale = 1, left = 0): void => {
+    const put = (stuff: Stuff, a: Point, b: Point, up: Point, tint: Tint = GREY(1)): void => { kit[stuff].block(at, turn, a, [b[0] + left, b[1] + left], [z + up[0], z + up[1]], tint); };
     put("wood", [ahead - 0.26, ahead + 0.26], [-0.3, 0.3], [0.3, 0.4], GREY(0.8));
     put("cloth", [ahead - 0.24, ahead + 0.27], [-0.27, 0.27], [0.4, 0.5]);
     put("cloth", [ahead - 0.31, ahead - 0.22], [-0.26, 0.26], [0.5, 1.12 * scale]);
@@ -102,5 +116,6 @@ export const fit = (kit: Kit, t: Laid, z: number): void => {
     },
     bar: () => { put("wood", [-0.05, 0.05], [-half, half], [0.86, 0.94]); put("wood", [-0.04, 0.04], [-half, half], [0, 0.12], GREY(0.8)); for (let s = -half + 0.06; s <= half; s += 0.24) put("wood", [-0.025, 0.025], [s - 0.03, s + 0.03], [0.12, 0.86], GREY(0.85)); },
   };
-  draw[t.kind]();
+  const made = JOINERY[t.kind];
+  if (made) made({ kit, t, z, half, put, line, spot: (left, ahead) => from(t, left, ahead), chair, leaf: leafAt }); else draw[t.kind]();
 };

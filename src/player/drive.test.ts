@@ -13,7 +13,7 @@ test("a car is at 100 km/h in five to eight seconds, a truck takes far longer, a
   const car = until("car", { go: 1 }, (v) => v > 27.8), truck = until("truck", { go: 1 }, (v) => v > 20);
   assert.ok(car > 4.5 && car < 8 && truck > car * 1.3, `${car} ${truck}`);
   const { way } = drove("car", { brake: 1 }, until("car", { brake: 1 }, (v) => v < 0.2, { ...parked(), vx: 27.8 }), { ...parked(), vx: 27.8 });
-  assert.ok(way > 30 && way < 55, String(way));
+  assert.ok(way > 14 && way < 28, String(way));
 });
 test("half the gas is half the push, with no step in between", () => {
   const at = [0.25, 0.5, 0.84, 0.86, 1].map((go) => speed(drove("car", { go }, 2).m));
@@ -42,4 +42,10 @@ test("a drift goes on without the hand brake while he keeps the gas down and ste
   drove("car", { side: -1, go: 1 }, 0.45, m);
   drove("car", { go: 0.6 }, 1, m);
   assert.ok(m.drift < 0.12, `caught ${m.drift}`);
+});
+test("at 50 km/h he gets round the corner of a street, with half the gas down", () => {
+  const m = { ...parked(), vx: 14 };
+  let ahead = 0, turned = 0;
+  while (Math.abs(turned) < Math.PI / 2 && ahead < 60) { turned += drove("car", { side: 1, go: 0.5 }, STEP, m).turned; ahead += m.vx * STEP; }
+  assert.ok(ahead < 13 && m.drift < 0.15, `${ahead} m, slides ${m.drift}`);
 });

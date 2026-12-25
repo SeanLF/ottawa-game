@@ -3,7 +3,7 @@ import { spring } from "../fly/limbs.ts";
 import type { Gait } from "./gait.ts";
 import type { Air } from "./leaps.ts";
 
-/** How his head moves on each rung of the ladder in gait.ts, measured in me-3.bones: up in metres and at which part of the round it is highest, then the same to the left. It goes up twice in a round and to the left once. */
+/** How his head moves on each rung of the ladder in gait.ts, measured in the rows of runs.mjs: up in metres and at which part of the round it is highest, then the same to the left. It goes up twice in a round and to the left once. */
 const HEAD = [[0.019, 0.31, 0.01, 0.03], [0.029, 0.42, 0.007, 0.17], [0.038, 0.44, 0.006, 0.07], [0.049, 0.46, 0.032, 0.02]] as const;
 /** All of it is too much for whoever looks through his eyes: a head steadies its own view. */
 const SEEN = 0.45, TURN = 2 * Math.PI;
