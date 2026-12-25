@@ -16,7 +16,7 @@ import halls from "./transit/halls.json" with { type: "json" };
 type Level = "close" | "near" | "far";
 type City = "today" | "solarpunk";
 export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; clear?: number; cities?: City[]; /** Shops have their boards and awnings on its walls. */ shops?: boolean; flock?: string; fire?: [number, number]; clears?: [number, number, number][] }
-interface Placed extends Mark { made: Partial<Record<Level, THREE.Object3D>>; asked: Set<Level> }
+interface Placed extends Mark { made: Partial<Record<Level, THREE.Object3D>>; asked: Set<Level>; /** Half of the far model's corners lie below this height over its foot. */ body: number }
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 const MOST = 90_000;
 const LEVELS: [Level, number][] = [["close", 45], ["near", 260], ["far", 12000]];
@@ -50,9 +50,10 @@ const dreamAt = (x: number, y: number) => { const { x: a, y: b, z: r, w: on } = 
 const both = ({ cities }: Pick<Mark, "cities">) => !cities || cities.length === 2;
 /** An old landmark is one of many: its fine model shows only close by, its far one is part of the flock. */
 const reach = (mark: Mark, to: number) => (mark.flock ? Math.min(to, 190) : to);
+const middle = (parts: THREE.Mesh[]): number => { const at = new THREE.Vector3(), all = parts.flatMap((m) => { const p = m.geometry.attributes.position; return Array.from({ length: p.count }, (_, k) => at.fromBufferAttribute(p, k).applyMatrix4(m.matrix).y); }).sort((a, b) => a - b); return all[all.length >> 1] ?? 0; };
 const through = (thing: THREE.Object3D) => thing.children.every((o) => o.layers.isEnabled(0));
 export const landmarks = async (scene: THREE.Scene) => {
-  const list: Placed[] = (await Promise.all(["index.json", `kit/parts-${looks.version}.json`].map((f) => fetch(`/models/${f}`).then((r) => (r.ok ? r.json() : []))))).flat().map((m: Mark) => ({ ...m, made: {}, asked: new Set() })), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), made = new Map<string, THREE.Material>();
+  const list: Placed[] = (await Promise.all(["index.json", `kit/parts-${looks.version}.json`].map((f) => fetch(`/models/${f}`).then((r) => (r.ok ? r.json() : []))))).flat().map((m: Mark) => ({ ...m, made: {}, asked: new Set(), body: 0 })), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), made = new Map<string, THREE.Material>();
   const dress = (material: THREE.Material, flat: boolean) => {
     const key = `${material.name}${flat ? " flat" : ""}`, old = made.get(key);
     if (old) return old;
@@ -76,6 +77,7 @@ export const landmarks = async (scene: THREE.Scene) => {
       if (/^glass/.test(right[k])) panes(o);
       return pieces(o, dress(o.material, flat));
     });
+    if (tag === "far") mark.body = middle(ready);
     thing.position.set(mark.x, mark.z, -mark.y);
     thing.rotation.y = mark.turn;
     thing.visible = false;
@@ -103,7 +105,7 @@ export const landmarks = async (scene: THREE.Scene) => {
   const levelsOf = new Map(list.map((mark) => [mark, LEVELS.filter(([tag]) => mark.levels?.includes(tag) ?? true)]));
   const show = (hidden: (own: number) => boolean) => {
     for (const mark of list) {
-      const far = Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r, levels = levelsOf.get(mark) ?? LEVELS;
+      const far = Math.hypot(Math.max(0, Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r), Math.max(0, uni.uMe.value.z - mark.z - mark.body)), levels = levelsOf.get(mark) ?? LEVELS;
       const dream = both(mark) ? 0 : dreamAt(mark.mx, mark.my), now = mark.own.some(hidden) || dream > 0.98 ? -1 : levels.findIndex(([, to]) => far < reach(mark, to));
       if (now >= 0) {
         const [tag] = levels[now];

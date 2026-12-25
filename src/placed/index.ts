@@ -81,11 +81,11 @@ export const placed = (scene: THREE.Scene, land: Land) => {
   const at = new THREE.Object3D();
   /** Outside the loop over the rows, because a closure in there makes a scope for each of them. */
   const loaded = (keys: Standing["keys"]): Level | null => LEVELS.find((l) => shapes.get(keys[l])) ?? null;
-  const show = (x: number, y: number) => {
+  const show = (x: number, y: number, lift = 0) => {
     const wave = uni.uWave.value.z, moving = wave > 0 && wave < 900, { thing: moved } = live.get();
     let changed = 0;
     for (const s of rows.values()) {
-      const { row, bed, keys } = s, away = Math.hypot(row.x - x, row.y - y);
+      const { row, bed, keys } = s, away = Math.hypot(row.x - x, row.y - y, lift);
       if (away >= FARTHEST && !s.shown && !s.extra) continue;
       const radius = (sizes.get(row.model) ?? 2) * s.wide, level = !Object.hasOwn(moved, row.id) && (moving || here(row, !!me.dream)) ? levelAt(away, radius) : null;
       if (level && s.z === null) s.z = foot(s);

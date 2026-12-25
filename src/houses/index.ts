@@ -77,7 +77,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     }
   };
   /** Every frame: at most one new block is read and at most one is ordered from the worker, the nearest first. */
-  const show = (blocks: ReadonlyMap<string, Block>, x: number, y: number) => {
+  const show = (blocks: ReadonlyMap<string, Block>, x: number, y: number, lift = 0) => {
     for (const [key, s] of up) if (!blocks.has(key)) { drop(s.now); drop(s.next); up.delete(key); tell({ key, turn: s.turn, gone: true }); }
     if (!near) return;
     const gap = (b: Block) => Math.hypot(Math.max(b.i * CELL - x, 0, x - (b.i + 1) * CELL), Math.max(b.j * CELL - y, 0, y - (b.j + 1) * CELL));
@@ -87,7 +87,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
     let next: [string, Stood, boolean] | null = null, best = Infinity;
     for (const [key, s] of up) {
       if (s.next?.children.every((m) => m.layers.mask & 1)) { drop(s.now); s.now = s.next; s.next = null; }
-      const d = away(s.over, x, y), fine = fits(d, s.fine);
+      const d = Math.hypot(Math.max(0, away(s.over, x, y)), lift), fine = fits(d, s.fine);
       if (!s.asked && !s.next && s.fine !== fine && d < best) { best = d; next = [key, s, fine]; }
     }
     if (next) { const [key, s, fine] = next; s.asked = true; tell({ key, turn: s.turn, fine }); }
@@ -100,7 +100,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
   const boards = (i: number, j: number) => (blockAt(i, j)?.lots.length ? (up.get(`${i},${j}`)?.boards ?? null) : []);
   const state = (i: number, j: number): State => {
     const key = `${i},${j}`, block = blockAt(i, j), s = up.get(key);
-    return stateOf(block?.lots.length ?? 0, s && s.block === block && !late(s) ? { far: away(s.over, me.x, me.y), fine: s.fine } : null, broken);
+    return stateOf(block?.lots.length ?? 0, s && s.block === block && !late(s) ? { far: Math.hypot(Math.max(0, away(s.over, me.x, me.y)), me.lift), fine: s.fine } : null, broken);
   };
   return { show, at, boards, /** Are the houses of this block in the scene in the version for the player's distance, shown or not? Not while they still have to be read again beside a neighbour that has come. */ state, /** Was this house read off a photograph? */ has: (own: number) => byOwn.has(own), /** Is this house drawn here, from its own photograph or from those of its neighbours? */ draws: (lot: Lot) => byOwn.has(lot.own) || learns(lot, taught), up, list };
 };
