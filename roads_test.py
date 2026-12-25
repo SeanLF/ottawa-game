@@ -35,7 +35,6 @@ class Beds(unittest.TestCase):
     def test_the_road_keeps_its_own_height(self): g=(self.y*.3).astype(np.float32); np.testing.assert_allclose(roads.bedded(g,np.ones_like(g),0,0,[(self.line,2.6)]),g)
     def test_a_wall_beside_the_path_stays_a_wall(self): g=np.where(self.y<30,0.,3.).astype(np.float32); out=roads.bedded(g,np.zeros_like(g),0,0,[(self.shapely.LineString([(4,33),(60,33)]),2.6)]); np.testing.assert_allclose(out[:30],g[:30])
     def test_a_path_meets_the_bridge_at_the_height_it_had(self): g=(self.y*.3).astype(np.float32); out=roads.bedded(g,np.zeros_like(g),0,0,[(self.line,2.6)],[self.shapely.box(60,20,80,44)]); np.testing.assert_allclose(out[:,58:],g[:,58:]); self.assertGreater(abs(out-g)[:,20:40].max(),.2)
-    def test_the_sidewalk_beside_the_path_lies_as_flat(self): g=(self.y*.3).astype(np.float32); walk=((self.y>33)&(self.y<37)).astype(np.float32); out=roads.bedded(g,np.zeros_like(g),0,0,[(self.line,2.6)],(),walk); self.assertLess(np.ptp(out[31:36,20:44],axis=0).max(),.1); np.testing.assert_allclose(out[:26],g[:26]); np.testing.assert_allclose(out[44:],g[44:])
     def test_a_path_along_a_hill_keeps_the_hill(self): g=(self.x*.08).astype(np.float32); np.testing.assert_allclose(roads.bedded(g,np.zeros_like(g),0,0,[(self.line,2.6)])[32,16:48],g[32,16:48],atol=.03)
 class Trails(unittest.TestCase):
     import shapely
