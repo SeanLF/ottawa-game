@@ -66,8 +66,8 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
   let flying = false, rises: number | null = null, rise = 0, crashed = -Infinity, fling: Tumble | null = null;
   /** On his own arms he crouches before he goes up, and comes down on one knee. */
   let stage: Stage | null = null, shoots = 0, soars = false, sank = 0, surge = 0, paced = 0;
-  /** He left the ground with his own legs, and not to fly; `presses` is how long the key has been down since. */
-  let jumped = false, flew = false, presses = 0;
+  /** He left the ground with his own legs, and not to fly. */
+  let jumped = false, flew = false;
   let rests: Rest | null = null;
   const seat = { back: 4.8, up: 0.5, wide: shots.fly.wide };
   let narrow = false, footing: Footing | null = null, turned = 0, line = 1;
@@ -233,7 +233,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     m.vx = m.vy = slide = fall = 0;
     if (rests.up && rests.t === 0) risen();
   };
-  const hops = (): void => { if (!hop && !trip) { hop = 0.001; presses = 0; jumped = true; if (stage?.act === "crouch") stage = null; leap = LEAP * Math.sqrt(trained("running", "jump")); happen("jumped"); } };
+  const hops = (): void => { if (!hop && !trip) { hop = 0.001; jumped = true; if (stage?.act === "crouch") stage = null; leap = LEAP * Math.sqrt(trained("running", "jump")); happen("jumped"); } };
   const jump = () => {
     const ride = riding();
     if (left) return false;
@@ -241,6 +241,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     if (ride && (own(ride).engine || own(ride).motor)) return true;
     if (ride) { if (me.lift <= rest() + 0.02 && !m.down) { fall = Math.sqrt(2 * G * own(ride).hop); me.lift += 0.01; rumble("jump", 0.1, 0.25, 60); } return true; }
     if (me.lift > 0.5 && Math.abs(me.lift - roof(me.x, me.y) - STAND) > 0.3) return false;
+    /** He hops at once, and because this says so the key counts as held only a quarter of a second later: then it takes him on into the air. */
     hops();
     return true;
   };
@@ -479,8 +480,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
   const once = (dt: number, wish: Wish, up: number, most: number): void => {
     const room = indoors(), ride = riding(), going = Math.min(1, Math.hypot(wish.ahead, wish.side)), ox = me.x, oy = me.y, lift0 = me.lift;
     const perch = !room && !trip && me.lift > LOW && Math.abs(me.lift - roof(ox, oy) - STAND) < 0.5;
-    /** He hops at once. A key that stays down takes him on from there. */
-    if (hop && up > 0 && (room || (presses += dt) < CROUCH)) up = 0;
+    if (room) up = 0;
     if (hop && up > 0) { me.lift += hop; hop = 0; }
     if (hop) { hop = Math.max(0, hop + leap * dt); leap -= PULL * dt; }
     if (!ride) m.jolt = 0;
