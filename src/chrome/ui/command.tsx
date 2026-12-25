@@ -1,5 +1,6 @@
 import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
+import { Glide } from "./glide"
 import { cn } from "cn"
 
 import { Sf } from "@/chrome/glyphs"
@@ -35,7 +36,7 @@ function CommandList({ className, children, ...props }: React.ComponentProps<typ
       className={cn("aims scroll-py-2 overflow-x-hidden overflow-y-auto border-t border-border p-2.5 outline-none", className)}
       {...props}
     >
-      <i className="halo" />
+      <Glide on='[data-selected="true"]' className="halo" />
       {children}
     </CommandPrimitive.List>
   )

@@ -42,6 +42,24 @@ vec3 oldPlanks(vec2 p, float lane, vec2 out1, vec2 grain, float px) {
   wood = mix(wood, vec3(0.055, 0.045, 0.035), max(max(seam, joint) * 0.85, nail * 0.7)); wood = mix(wood, vec3(0.255, 0.215, 0.165) * (0.62 + 0.7 * noise2(vec2(dot(p, along) * 0.7, v * 24.0))), beam);
   oldRise = (0.012 * (one - 0.5) - 0.014 * max(seam, joint)) * (1.0 - beam) * fine; return wood;
 }`;
+/** The same for the ground of the far ring, in the words of src/far/look.ts: fields outside, and in the town grass and trodden earth between the houses. */
+export const FARLAND = `
+if (uOld.x > 0.004 && known > 0.0) {
+  if (townO(vAt) < 0.5) { float laneF, woodedF; vec3 landO = fieldsO(vAt, pix1, laneF, woodedF); real = mix(real, mix(landO, floor1, wood * step(laneF, -0.5)), uOld.x); green = mix(green, 1.0 - smoothstep(-0.2, 0.3, laneF), uOld.x); road *= 1.0 - uOld.x; walk *= 1.0 - uOld.x; }
+  else { vec3 grassO = mix(vec3(0.088, 0.128, 0.036), vec3(0.215, 0.222, 0.082), 0.55 * fbm(vAt * 0.21 + 3.0) + 0.45 * noise2(vAt * 1.7)); real = mix(real, mix(mix(oldEarth(vAt, pix1), grassO, 0.35 + 0.6 * smoothstep(0.40, 0.58, fbm(vAt * 0.17 + 13.0))), floor1, wood), uOld.x); }
+  loose *= 1.0 - uOld.x;
+}`;
+/** The simple houses of the far ring as they were: boards left grey or whitewashed, small windows, shingles. */
+export const FARWALL = `
+Skin farOld(vec2 q, float len, float top, float seed, bool roof) {
+  float one = hash1(seed + 21.0), two = hash1(seed + 33.0), px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004;
+  if (roof) { float row = q.y / 0.16, thin = 1.0 - smoothstep(0.25, 0.9, fwidth(row)); return Skin(mix(vec3(0.115, 0.098, 0.080), vec3(0.190, 0.168, 0.138), one) * (0.86 + 0.28 * noise2(q * 1.3 + seed)) * (1.0 - 0.3 * thin * (1.0 - smoothstep(0.0, 0.3, fract(row)))), 0.95, vec3(0.0)); }
+  vec3 wall = one < 0.52 ? mix(vec3(0.205, 0.178, 0.142), vec3(0.315, 0.278, 0.222), two) : one < 0.86 ? mix(vec3(0.60, 0.57, 0.49), vec3(0.72, 0.69, 0.61), two) : one < 0.94 ? vec3(0.34, 0.27, 0.15) : vec3(0.27, 0.105, 0.068);
+  float board = q.y / 0.17, fine = 1.0 - smoothstep(0.25, 0.9, fwidth(board)); wall *= (0.88 + 0.22 * noise2(vec2(q.x * 0.7, q.y * 2.0) + seed)) * (1.0 - 0.26 * fine * (1.0 - smoothstep(0.0, 0.25, fract(board))));
+  float bay = len / max(1.0, floor(len / 2.9 + 0.3)), a = fract(q.x / bay) * bay - bay * 0.5, level = floor(q.y / 2.7), b = q.y - level * 2.7, cell = floor(q.x / bay) + level * 7.0, there = step(1.7, bay) * step(b + 2.7 * level + 0.3, top) * step(0.22, hash1(seed + cell * 3.1));
+  float pane = there * box1(-0.42, 0.42, a, px) * box1(0.95, 2.1, b, py), bars = pane * (1.0 - box1(-0.38, -0.03, a, px) - box1(0.03, 0.38, a, px)), rim = there * box1(-0.54, 0.54, a, px) * box1(0.83, 2.22, b, py) - pane;
+  float lit = pane * uNight * step(0.62, hash1(seed + cell * 5.7)); return Skin(mix(mix(wall, wall * 0.62 + 0.05, max(rim, 0.0)), vec3(0.035, 0.038, 0.040), pane * (1.0 - 0.6 * max(bars, 0.0))), mix(0.92, 0.25, pane), lit * vec3(1.0, 0.62, 0.28) * 0.55);
+}`;
 /** Bends the normal by \`oldRise\`. Goes where the normal maps end. */
 export const RELIEF = "if (uOld.x > 0.004) { vec3 axO = -dFdx(vViewPosition), ayO = -dFdy(vViewPosition), r1O = cross(ayO, normal), r2O = cross(normal, axO); float dtO = dot(axO, r1O); vec3 bentO = abs(dtO) * normal - sign(dtO) * (dFdx(oldRise) * r1O + dFdy(oldRise) * r2O); if (dot(bentO, bentO) > 0.0) normal = normalize(mix(normal, normalize(bentO), uOld.x)); }";
 /** A road in winter before there were ploughs and salt: snow trodden hard, pairs of runner tracks, a brown path where the horses go. It asks for the struct Ice of src/slush.ts. */
@@ -54,9 +72,13 @@ Ice packedOn(vec2 at, float rim, float lane, float laned, float foot, float fine
   c = mix(c, vec3(0.80, 0.83, 0.88) * (0.92 + 0.12 * fine), 1.0 - smoothstep(0.1, 0.9, rim + 0.5 * (mid - 0.5)));
   return Ice(c, mix(0.82, 0.38, runs), foot, 0.0);
 }`;
+/** The ground beyond the town in place of `real`: fields, bush and country roads. `beyondO` is 1 there. */
+export const BEYOND = `
+if (beyondO > 0.5) { float laneF, woodedF; vec3 landO = fieldsO(vAt, max(length(dFdx(vAt)), length(dFdy(vAt))), laneF, woodedF); real = mix(real, landO, uOld.x); green = mix(green, 1.0 - smoothstep(-0.2, 0.3, laneF), uOld.x); road = mix(road, smoothstep(-0.05, 0.05, laneF), uOld.x); lane1 = mix(lane1, laneF, uOld.x); paved *= 1.0 - uOld.x; sod *= 1.0 - uOld.x; walk *= 1.0 - uOld.x; hard *= 1.0 - uOld.x; }`;
 /** The ground of the old city in place of `real`, today's. It asks the words of src/city/look.ts and tells them where its roads and its grass are. */
 export const GROUND = `
-if (uOld.x > 0.004 && dr < 0.99) {
+float beyondO = uOld.x > 0.004 && dr < 0.99 && townly < 0.9 ? (townly < 0.1 ? 1.0 : 1.0 - townO(vAt)) : 0.0;${BEYOND}
+if (uOld.x > 0.004 && dr < 0.99 && beyondO < 0.5) {
   float pxO = max(length(dFdx(vAt)), length(dFdy(vAt))), laneO = lane1; vec2 outO = vec2(texture2D(drive, vUv1 - vec2(0.0078125, 0.0)).r - texture2D(drive, vUv1 + vec2(0.0078125, 0.0)).r, texture2D(drive, vUv1 - vec2(0.0, 0.0078125)).r - texture2D(drive, vUv1 + vec2(0.0, 0.0078125)).r) * kerb * 0.5; ${roads}
   float roadO = max(max(road, hard), smoothstep(-0.04, 0.04, laneO)), rimO = smoothstep(-0.26, -0.22, laneO) * (1.0 - roadO), boardsO = max(paved, rimO) * (1.0 - roadO);
   float lawnO = (texture2D(drive, vUv1).g - 0.502) * 15.94, rough1O = noise2(vAt * 2.7) - 0.5, rough2O = noise2(vAt * 0.33 + 7.0), closeO = 1.0 - smoothstep(60.0, 240.0, away1);
