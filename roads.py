@@ -1,7 +1,7 @@
 import functools,pickle,math,numpy as np,cv2,shapely,shapely.affinity
 from scipy.ndimage import gaussian_filter1d,maximum_filter1d,median_filter,map_coordinates
 from land import HERE,CELL
-import things,yards
+import things,yards,under
 SCALE,FAR=32,3.9
 @functools.lru_cache(1)
 def ground():
@@ -52,7 +52,7 @@ def trails(walk,road,lines,cars=(),wide=2.7,lane=5.4,away=3.5,reach=2.5,deep=8.)
         paved.append(q if road.is_empty or q.distance(road)>away else q.difference(band).intersection(shapely.union(near.buffer(reach),q.difference(street).buffer(-.3).buffer(deep+.3))))
     return shapely.union_all([near.buffer(wide/2),*(l.buffer(lane/2) for l in cars),*paved]).buffer(-.3).buffer(.6).buffer(-.3)
 def far(shape,x0,y0,n,fine=2): return -cv2.resize(signed(shape.intersection(shapely.box(x0-6,y0-6,x0+n+6,y0+n+6)),x0,y0,n,.125),(n*fine,n*fine),interpolation=cv2.INTER_AREA)
-def ridden(i,j): return shapely.union_all([l.buffer(w/2,cap_style="flat") for l,w,_,high in things.lanes(shapely.box(i*CELL-6,j*CELL-6,(i+1)*CELL+6,(j+1)*CELL+6)) if not high])
+def ridden(i,j): return shapely.union_all([l.buffer(w/2,cap_style="flat") for l,w,_,high in things.lanes(shapely.box(i*CELL-6,j*CELL-6,(i+1)*CELL+6,(j+1)*CELL+6)) if not high]).difference(under.shut())
 def paving(i,j,inside=.3,away=3.5):
     walk=shapely.union(area(i,j,2),ridden(i,j)).buffer(-inside); path=walk.difference(area(i,j,1).buffer(away)); shapely.prepare(walk); shapely.prepare(path); return walk,path
 def lanes(i,j,top):
