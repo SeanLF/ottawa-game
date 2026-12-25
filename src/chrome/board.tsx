@@ -23,7 +23,7 @@ export const Board = ({ press }: { press: (name: string) => void }) => {
       root.current?.querySelector(`[data-hand=${side}]`)?.toggleAttribute("data-lit", input.down.has(trigger[side]));
     }
   });
-  const spot = (k: Key, side: Side, row: number) => ({ style: { "--x": k.x, "--w": k.wide, "--row": row } as CSSProperties, className: cn("absolute top-[calc(var(--row)*40px)] left-[calc(var(--x)*var(--unit))] flex h-9 w-[calc(var(--w)*var(--unit)-4px)] items-center justify-center gap-1 rounded-lg text-[15px]", side === "right" && "ml-(--split)") });
+  const spot = (k: Key, side: Side, row: number) => ({ style: { "--x": k.x, "--w": k.wide, "--row": row } as CSSProperties, className: cn("absolute top-[calc(var(--row)*2.5rem)] left-[calc(var(--x)*var(--unit))] flex h-9 w-[calc(var(--w)*var(--unit)-0.25rem)] items-center justify-center gap-1 rounded-lg text-[0.9375rem]", side === "right" && "ml-(--split)") });
   const cap = (k: Key, side: Side, row: number, n: number) => { const { style, className } = spot(k, side, row); return <span key={`${side} ${row} ${n}`} style={style} className={cn(className, "bg-raised shadow-[0_0_0_.5px_#0000002e,0_1px_1px_#0000001f]")}><Legend name={k.name} /></span>; };
   const thumb = (side: Side) => {
     const k = keyAt(side, at[side]), { style, className } = spot(k, side, at[side].row);
@@ -35,7 +35,7 @@ export const Board = ({ press }: { press: (name: string) => void }) => {
     );
   };
   return (
-    <div ref={root} aria-hidden style={{ "--wide": wide } as CSSProperties} className="relative mx-auto mt-3 h-49 w-[calc(var(--wide)*var(--unit)+var(--split)-4px)] shrink-0 [--split:20px] [--unit:min(42px,calc((100vw-76px)/var(--wide)))]">
+    <div ref={root} aria-hidden style={{ "--wide": wide } as CSSProperties} className="relative mx-auto mt-3 h-49 w-[calc(var(--wide)*var(--unit)+var(--split)-0.25rem)] shrink-0 [--split:1.25rem] [--unit:min(2.625rem,calc((100vw-4.75rem)/var(--wide)))]">
       {board.map((r, row) => sides.map((side) => r[side].map((k, n) => cap(k, side, row, n))))}
       {sides.map(thumb)}
     </div>

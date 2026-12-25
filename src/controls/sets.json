@@ -19,8 +19,9 @@
       { "action": "link", "is": "press", "says": "Copy a link to this spot", "keyboard": ["KeyL"], "gamepad": [] },
       { "action": "stats", "is": "press", "says": "Statistics", "keyboard": ["F3", "KeyN"], "gamepad": ["Gamepad_DPad_Left"] },
       { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": [] },
-      { "action": "feats", "is": "press", "says": "Messages and achievements", "keyboard": ["KeyJ"], "gamepad": [] },
-      { "action": "help", "is": "press", "says": "Controls", "keyboard": ["KeyH", "F1", "?"], "gamepad": ["Gamepad_Special_Right"] },
+      { "action": "feats", "is": "press", "says": "Messages", "keyboard": ["KeyJ"], "gamepad": [] },
+      { "action": "menu", "is": "press", "says": "Menu", "keyboard": ["KeyI"], "gamepad": ["Gamepad_Special_Right"] },
+      { "action": "help", "is": "press", "says": "Controls", "keyboard": ["KeyH", "F1", "?"], "gamepad": [] },
       { "action": "close", "is": "press", "says": "Close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] },
       { "action": "arms", "is": "hold", "says": "Take what is next to you, load the gun, hold for weapons", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "take", "is": "press", "says": "Take a ride", "keyboard": [], "gamepad": [], "hidden": true },
@@ -115,20 +116,22 @@
     ]
   },
   "sheet": {
-    "only": ["help", "close"],
+    "only": ["menu", "close", "help", "world", "feats", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"],
     "controls": [
-      { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "adjust", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_DPad_Up:+y", "Gamepad_DPad_Down:-y", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x", "Gamepad_Left2D"] },
+      { "action": "leaf", "is": "stick", "says": "Scroll", "keyboard": [], "gamepad": ["Gamepad_Right2D"] },
+      { "action": "pick", "is": "press", "says": "Take it", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] },
+      { "action": "nexttab", "is": "press", "says": "Next page", "keyboard": ["KeyE"], "gamepad": ["Gamepad_RightShoulder"] },
+      { "action": "lasttab", "is": "press", "says": "Page before", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_LeftShoulder"] },
       { "action": "guide", "is": "press", "says": "Show me around", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Top"] },
-      { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": [], "gamepad": ["Gamepad_RightShoulder"] },
-      { "action": "link", "is": "press", "says": "Copy a link", "keyboard": ["KeyL"], "gamepad": ["Gamepad_FaceButton_Bottom"] },
-      { "action": "feats", "is": "press", "says": "Messages", "keyboard": ["KeyJ"], "gamepad": ["Gamepad_DPad_Up"] }
+      { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": ["KeyF"], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "link", "is": "press", "says": "Copy a link to this spot", "keyboard": ["KeyL"], "gamepad": [] }
     ]
   },
-  "feats": {
-    "only": ["help", "close", "feats"],
-    "controls": [{ "action": "leaf", "is": "stick", "says": "Scroll", "keyboard": [], "gamepad": ["Gamepad_Left2D"] }]
+  "cover": {
+    "only": [],
+    "controls": []
   },
-  "cover": { "only": [], "controls": [] },
   "newer": {
     "controls": [
       { "action": "renew", "is": "press", "says": "New version", "keyboard": ["KeyU"], "gamepad": ["Gamepad_RightShoulder"] }
