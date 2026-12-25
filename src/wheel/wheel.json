@@ -41,6 +41,12 @@
       { "id": "map", "about": "The whole city. Choose a place and go.", "says": "Map", "symbol": "map.fill", "run": "map" },
       { "id": "search", "about": "Streets, shops and addresses.", "says": "Search", "symbol": "magnifyingglass", "run": "search" },
       { "id": "note", "about": "Pin a wish to this spot, and it gets built.", "says": "Leave a note", "symbol": "square.and.pencil", "run": "tell" }
+    ] },
+    { "says": "Cities", "slots": [
+      { "id": "today", "says": "Today", "symbol": "car.fill", "set": { "style": "today" }, "about": "Ottawa as it is, with its cars, buses and trains." },
+      { "id": "solarpunk", "says": "Solarpunk", "symbol": "leaf.fill", "set": { "style": "solarpunk" }, "about": "No cars, timber houses, trams and gardens." },
+      { "id": "cyberpunk", "says": "Cyberpunk", "symbol": "moon.stars.fill", "set": { "style": "cyberpunk" }, "about": "Neon, rain and towers at night." },
+      { "id": "old", "says": "1890s", "symbol": "building.columns.fill", "set": { "style": "old" }, "about": "A lumber town with carts, trams and coal smoke." }
     ] }
   ],
   "quick": ["hands", "pistol", "shotgun", "fast", "rifle", "bike", "board", "horse"]
