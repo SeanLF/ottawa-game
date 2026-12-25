@@ -15,6 +15,11 @@ import { word } from "./word.mjs";
 import { cauldron } from "./cauldron.mjs";
 import { COUNTY, court, gaol, LEVEL, PORCH, RAMPART, STEPS } from "./county.mjs";
 import { holocaust, WALLS as STAR } from "./holocaust.mjs";
+import { CLEARS, DECKS, EDGES, kiweki, PLACES } from "./kiweki.mjs";
+import { champlain, innini } from "./maccarthy.mjs";
+import { line, majestic, nest, planet, reclaim } from "./outside.mjs";
+import { CLEARS as BESIDE, DECKS as SPAN, pidaban, WALLS as LEGS } from "./pidaban.mjs";
+import { beast } from "./tenasco.mjs";
 import { navy, WALLS as SAIL } from "./navy.mjs";
 import { peace, WALLS as PEACE } from "./peace.mjs";
 import { FORMS, plaza } from "./plaza.mjs";
@@ -155,6 +160,8 @@ const frontOf = ({ name, turn, parts: [{ ring, eaves }] }) => {
 const round = (x, y, r) => Array.from({ length: 12 }, (_, k) => [x + Math.cos((k / 6) * Math.PI) * r, y + Math.sin((k / 6) * Math.PI) * r].map((v) => +v.toFixed(2)));
 const fine = (rings) => rings.map((r) => r.map((p) => p.map((v) => +v.toFixed(2))));
 const onMap = (ring, frame = FRAME) => ring.map((p) => frame.place(p).slice(0, 2).map((v) => +v.toFixed(2)));
+/** A work of art at its place on Kiweki Point or round the Gallery, with free ground of so many metres round it. */
+const work = (name, by, file, r, draw) => ({ name, by, file, x: PLACES[file][0], y: PLACES[file][1], z: 0, r, clear: r + 0.6, walls: [round(PLACES[file][0], PLACES[file][1], r)], draw });
 const THINGS = [
   { name: "Maman", by: "Louise Bourgeois", file: "maman", x: -34.93, y: 965.15, z: 65.1, r: 5, clear: 6, draw: (s, x, y, fine) => { for (const part of maman(fine)) s.mesh(part, x, y); } },
   { name: "Maple leaf cauldron", file: "cauldron", x: 411.6, y: 80.5, z: 68.55, r: 2.5, clear: 3, walls: [round(411.6, 80.5, 2.1)], fire: [3.45, 2.1], draw: cauldron },
@@ -173,6 +180,16 @@ const THINGS = [
   { name: "Memorial to the Victims of Communism", by: "Paul Raff Studio", file: "refuge", x: -968, y: -251, z: 60, r: 14, walls: fine(REFUGE), draw: refuge },
   { name: "Royal Canadian Navy Monument", by: "Al McWilliams, Joost Bakker and Bruce Haden", file: "navy", x: -1064.8, y: 36.3, z: 45.1, r: 8, walls: fine(SAIL), draw: navy },
   { name: "National Holocaust Monument", by: "Daniel Libeskind, Gail Lord, Claude Cormier, Edward Burtynsky and Doris Bergen", file: "holocaust", x: -1380, y: -400, z: 60, r: 48, walls: fine(STAR), draw: holocaust },
+  { name: "Kìwekì Point", by: "Patkau Architects and Janet Rosenberg & Studio", file: "kiweki", x: -375.9, y: 993.3, z: 0, r: 18, clears: CLEARS, decks: DECKS, edges: EDGES, draw: kiweki },
+  { name: "Pìdàban Footbridge", by: "Patkau Architects", file: "pidaban", x: -225, y: 888, z: 0, r: 25, clears: BESIDE, decks: SPAN, walls: LEGS, draw: pidaban },
+  ...[["Moose", "moose", 0.9], ["Bear", "bear", 0.8], ["Thunder Bird", "thunderbird", 1], ["Grey Jay, Wisakedjak", "jay", 1], ["Otter", "otter", 1.1], ["Walleye", "walleye", 1.2], ["Beaver", "beaver", 1]].map(([name, file, r]) => work(name, "John Tenasco (Algonquin)", file, r, beast(file))),
+  work("Samuel de Champlain", "Hamilton MacCarthy", "champlain", 0.95, champlain),
+  work("Kichi Zìbì Innini", "Hamilton MacCarthy", "innini", 1.2, innini),
+  work("One Hundred Foot Line", "Roxy Paine", "line", 0.6, line),
+  work("Black Nest", "Bill Vazan", "nest", 1.2, nest),
+  work("Water Planet", "Bill Vazan", "planet", 1.4, planet),
+  { ...work("Nature Will Reclaim You", "Nicholas Galanin (Tlingit and Unangax̂)", "reclaim", 2.6, reclaim), walls: undefined },
+  { ...work("Majestic", "Michel de Broin", "majestic", 4, majestic), walls: [[-1.65, -0.6], [-0.4, 1.8], [2.15, -1.5]].map(([a, b]) => round(PLACES.majestic[0] + a, PLACES.majestic[1] + b, 0.4)) },
 ];
 for (const { draw, ...thing } of THINGS) {
   const { name, file, x, y } = thing;
