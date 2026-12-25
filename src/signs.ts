@@ -32,7 +32,7 @@ export const draw = (list: Sign[]) => {
   list.forEach(([, , , , , , name, sort], k) => {
     const s = styleOf(sort, name), text = s.case === "upper" ? name.toUpperCase() : name;
     g.font = s.font;
-    const usual = g.measureText("Hg"), m = g.measureText(text), up = Math.min(HIGH - 18, Math.max(usual.actualBoundingBoxAscent, m.actualBoundingBoxAscent)), down = Math.min(16, Math.max(usual.actualBoundingBoxDescent, m.actualBoundingBoxDescent)), wide = Math.min(m.width, LONG - 12), x = (k % ACROSS) * LONG + 6, y = Math.floor(k / ACROSS) * HIGH + (HIGH - up - down) / 2;
+    const usual = g.measureText("Hg"), m = g.measureText(text), up = Math.min(HIGH - 16, Math.max(usual.actualBoundingBoxAscent, m.actualBoundingBoxAscent)), down = Math.min(16, Math.max(usual.actualBoundingBoxDescent, m.actualBoundingBoxDescent)), wide = Math.min(m.width, LONG - 12), x = (k % ACROSS) * LONG + 6, y = Math.floor(k / ACROSS) * HIGH + (HIGH - up - down) / 2;
     g.fillText(text, x, y + up, LONG - 12);
     ink.push({ from: x, low: y, wide, tall: up + down });
   });

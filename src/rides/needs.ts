@@ -1,12 +1,12 @@
 import { z } from "zod";
-import waters from "../water/life.json" with { type: "json" };
+import rinks from "../rinks/rinks.json" with { type: "json" };
 
 export const NEEDS = ["snow", "ice", "dry"] as const;
 export type Need = (typeof NEEDS)[number];
 export const needs = z.array(z.enum(NEEDS)).min(1);
 const LIES = 0.35, DRY = 0.05, WORDS: Record<Need, string> = { snow: "Snow", ice: "Ice", dry: "Dry" };
 /** What the ground offers at this depth of snow, 0 to 1: snow to ride on, ice on canal and rinks, or dry paving. */
-export const offers = (need: Need, snow: number): boolean => ({ snow: snow >= LIES, ice: snow >= waters.skating, dry: snow < DRY })[need];
+export const offers = (need: Need, snow: number): boolean => ({ snow: snow >= LIES, ice: snow >= rinks.frost.early, dry: snow < DRY })[need];
 /** Null when a ride can be taken now, else the one word that says what it waits for. */
 export const waits = (all: readonly Need[] | undefined, snow: number): string | null => (!all || all.some((n) => offers(n, snow)) ? null : WORDS[all[0]]);
 
@@ -14,6 +14,9 @@ export const waits = (all: readonly Need[] | undefined, snow: number): string | 
 export const waiting = (rows: Record<string, { label: string; needs?: readonly Need[] }>, snow: number): Record<string, string> => Object.fromEntries(Object.entries(rows).flatMap(([id, row]) => { const word = waits(row.needs, snow); return word ? [[id, word]] : []; }));
 
 export type Footing = "ice" | "smooth" | "rough";
+const FLUSH = 0.3, UNDER = 2.5;
+/** Whether he stands on the ice: a rink is a floor at the height of its ice, a bridge over the canal lies well above it. Heights in metres, `feet` null while he has no ground yet. */
+export const iced = (ice: number | null, deck: number | null, feet: number | null): boolean => ice !== null && (deck === null || Math.abs(deck - ice) < FLUSH || feet === null || feet <= deck - UNDER);
 type Rgb = readonly [number, number, number];
 const EVEN = 128, SIDEWALK = 26;
 /** What lies underfoot, from the two pictures of the ground of a block (each step of colour is 1/16 m, above 128 is inside): `mask` holds the ways of Solarpunk, slabs and water, `drive` the roads and the grass. Null is grass, water or bare earth. */

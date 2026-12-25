@@ -31,6 +31,8 @@ export const dogAt = (at: Spot, bend: number, team: Team, share: number, dog: nu
   const p = along(at, bend, team.first + Math.floor(dog / 2) * team.apart * share), out = (dog % 2 ? -1 : 1) * team.side;
   return { x: p.x - Math.sin(p.face) * out, y: p.y + Math.cos(p.face) * out, face: p.face };
 };
+/** The room each pair takes on the road, so that cars brake for the dogs and not only for the sled. */
+export const pairs = (at: Spot, bend: number, team: Team, share: number): { x: number; y: number; dx: number; dy: number; front: number; rear: number; wide: number }[] => Array.from({ length: team.pairs }, (_, k) => { const p = along(at, bend, team.first + k * team.apart * share); return { x: p.x, y: p.y, dx: Math.cos(p.face), dy: Math.sin(p.face), front: 1, rear: -0.9, wide: team.side * 2 + 0.6 }; });
 export type Doing = "stand" | "sniff" | "walk" | "run" | "lie";
 const WALK = 0.35, RUN = 2.1, REST = 9, EACH = 2.3;
 /** What a dog does after `still` seconds without moving; each lies down in its own time, and one of them sniffs first. */
