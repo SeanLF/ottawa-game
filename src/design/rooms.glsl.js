@@ -1,3 +1,4 @@
+import { shopsThen } from "../old/shops.glsl.ts";
 import told from "./rooms.json" with { type: "json" };
 
 const of = (list, name) => { const k = list.indexOf(name); if (name && k < 0) throw new Error(`no such thing in a shop: ${name}`); return `${k + 1}.0`; };
@@ -67,8 +68,10 @@ void front(inout vec3 c, float what, vec2 p, float s, float seed) {
   else if (what < 7.5) { float b = mod(p.x, 0.78) - 0.39, k = hash2(vec2(floor(p.x / 0.78), 5.0) + seed), t = 0.42 + 0.42 * k; layer(c, vec3(0.58, 0.56, 0.51), box1(-0.17, 0.17, b, s) * box1(0.0, t, p.y, s)); vec3 hue = wares(fract(k * 13.0)); if (fract(k * 5.0) < 0.5) { layer(c, hue, oval(vec2(b, p.y - t - 0.13), vec2(0.09, 0.13), s) + box1(-0.03, 0.03, b, s) * box1(t + 0.2, t + 0.33, p.y, s)); } else { layer(c, hue, box1(-0.13, 0.13, b, s) * box1(t, t + 0.19, p.y, s)); layer(c, hue * 0.7, (1.0 - smoothstep(0.012, 0.012 + s, abs(length(vec2(b, p.y - t - 0.19)) - 0.08))) * step(t + 0.19, p.y)); } }
   else if (what < 8.5) { layer(c, vec3(0.36, 0.24, 0.14), box1(0.0, 0.42, p.y, s)); layer(c, vec3(0.50, 0.35, 0.21), box1(0.42, 0.47, p.y, s)); float b = mod(p.x, 0.62), k = hash2(vec2(floor(p.x / 0.62), 9.0) + seed); if (k < 0.75) layer(c, wares(fract(k * 9.0)) * 1.1, box1(0.08, 0.46, b, s) * box1(0.47, 0.80, p.y, s)); }
 }
+${shopsThen}
 /** What stands behind a shop window: a back wall, a row of furniture and what stands in the window, each on its own plane. code: the kind of room times four plus its arrangement, a row of rooms.json. */
 vec3 shopRoom(float code, vec2 g, vec3 ray, float high, float seed, float px) {
+  if (uOld.x > 0.5) return shopThen(code, g, ray, high, seed, px);
   vec4 plan = PLANS[int(clamp(code, 0.0, 63.0))]; seed += mod(code, 4.0) * 5.0; float kind = floor(code / 4.0), into = max(-ray.z, 0.05), deep = kind < 2.5 || kind > 8.5 && kind < 9.5 ? 6.0 : kind < 4.5 ? 5.2 : 4.6, down = ray.y < -1e-3 ? g.y / -ray.y * into : 99.0, up = ray.y > 1e-3 ? (high - g.y) / ray.y * into : 99.0, far1 = min(deep, min(down, up)); vec2 way = ray.xy / into, p = g + way * far1; float s = px * 1.5 + 0.004;
   vec3 c; if (far1 == down) { vec2 f = vec2(p.x, far1); bool wood = kind > 2.5 && (kind < 5.5 || kind > 7.5) && hash1(seed + 13.0) < 0.75; c = wood ? mix(vec3(0.27, 0.17, 0.09), vec3(0.17, 0.10, 0.06), hash1(seed + 15.0)) * (0.8 + 0.35 * hash1(floor(f.x / 0.16) + seed)) : kind < 1.5 ? vec3(0.13, 0.145, 0.16) : vec3(0.36, 0.35, 0.33) * (0.9 + 0.12 * mod(floor(f.x / 0.6) + floor(f.y / 0.6), 2.0)); c *= 1.0 - 0.45 * far1 / deep; }
   else if (far1 == up) { c = plan.w > 1.5 && plan.w < 2.5 ? vec3(0.10, 0.085, 0.07) : vec3(0.40, 0.39, 0.37); if (plan.w < 1.5) layer(c, vec3(1.7, 1.6, 1.4), slats(p.x, 2.4, 0.5, kind > 5.5 && kind < 6.5 ? 2.3 : 1.7, s) * slats(far1, 1.7, 0.6, 0.85, s)); else if (plan.w > 2.5) layer(c, vec3(1.6, 1.4, 1.1), oval(vec2(mod(p.x, 1.8) - 0.9, mod(far1, 1.6) - 0.8), vec2(0.20), s)); }

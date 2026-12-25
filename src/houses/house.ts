@@ -4,7 +4,7 @@ import { front } from "./front.ts";
 import type { Room } from "./lot.ts";
 import { filled, inset, type Ring, type Side, sideOf } from "./outline.ts";
 import { type Bones, bonesOf, gabled, ridged } from "./ridge.ts";
-import { window } from "./opening.ts";
+import { pierced, window } from "./opening.ts";
 import type { Face, Row } from "./shape.ts";
 import { box, dim, dyed, flat, type Frame, pane, rect, type Sink, sink, type Tone } from "./sink.ts";
 
@@ -113,7 +113,8 @@ export const house = (ask: Ask): Sink => {
       const [a, b] = face.span;
       (ask.far ? afar : front)(s, f, face, { u0: a * f.long, u1: b * f.long, ground: from || Math.max(0, side.foot), top: eave, seed: seed + k * 11.3 + a * 5, room: ask.room + k, corners: [a === 0 && next(-1), b === 1 && next(1)], fine, rooms: ask.rooms[k] ?? [] });
     }
-    if (fine) flat(s, f, [[0, from || side.foot, -0.34], [f.long, from || side.foot, -0.34], [f.long, eave, -0.34], [0, eave, -0.34]], dim(wall, 0.3));
+    if (fine) pierced(s, f, [0, f.long, from || side.foot, eave], s.cuts.sort((a, b) => a.u0 - b.u0), dim(wall, 0.3), -0.34);
+    s.cuts = [];
   });
   const tone = dyed(roof.tone, "metal"), f = frameOf(sides[0], base, top);
   if (!sloped) {
