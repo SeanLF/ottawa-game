@@ -565,9 +565,9 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     seat.up += (over + THREE.MathUtils.smoothstep(quick, 6, 40) * 0.85 * feels - THREE.MathUtils.clamp(rise * 0.06, -0.7, 1.3) * feels - seat.up) * slow;
     seat.wide += (shots.fly.wide + surge * 2.5 + fast * 9 - seat.wide) * slow;
     sky.up = flying || up3 || soars || stage?.act === "lands" || (stage !== null && rises !== null);
-    const reaches = shot === "eyes" || shot === "photo" ? near : [me.x, me.x - Math.cos(me.look) * 4].flatMap((x, k) => wallsNear(walls, x, me.y - (k ? Math.sin(me.look) * 4 : 0), top));
+    const round = rests && !rests.up ? [0, 1, 2, 3].map((k) => me.look + (k * Math.PI) / 2) : [me.look], reaches = shot === "eyes" || shot === "photo" ? near : [wallsNear(walls, me.x, me.y, top), ...round.map((a) => wallsNear(walls, me.x - Math.cos(a) * 4, me.y - Math.sin(a) * 4, top))].flat();
     const lies = flat(fling);
-    view.step(dt, { x: me.x, y: me.y, z: top - lies * (shot === "eyes" ? 1.35 : fallen ? 1.1 : 0.5) - dips(stage) * (shot === "eyes" ? 1 : 0.3), look: me.look + (fallen && fling ? fling.t * 0.12 : 0), tilt: fallen ? -0.95 : me.tilt, lean: shot === "eyes" ? m.lean + lies * 0.9 : m.lean, speed: Math.hypot(m.vx, m.vy), shot, zoom: left ? zoom : null, wide, own: shot === "fly" ? seat : null }, { walls: reaches, ground: (x, y) => surface(x, y, top), posts: stems, lid: (x, y) => lidAt(x, y, top) ?? roofAt(x, y, top) });
+    view.step(dt, { x: me.x, y: me.y, z: top - lies * (shot === "eyes" ? 1.35 : fallen ? 1.1 : 0.5) - dips(stage) * (shot === "eyes" ? 1 : 0.3), look: me.look + (fallen && fling ? fling.t * 0.12 : 0), tilt: fallen ? -0.95 : me.tilt, lean: shot === "eyes" ? m.lean + lies * 0.9 : m.lean, speed: Math.hypot(m.vx, m.vy), shot, zoom: left ? zoom : null, wide, sits: rests !== null && !rests.up, own: shot === "fly" ? seat : null }, { walls: reaches, ground: (x, y) => surface(x, y, top), posts: stems, lid: (x, y) => lidAt(x, y, top) ?? roofAt(x, y, top) });
     uni.uClear.value.set(me.x, top, -me.y, view.clear());
     uni.uMe.value.set(me.x, me.y, top);
     camera.updateMatrixWorld();

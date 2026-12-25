@@ -23,3 +23,19 @@ export const reach = (hx: number, hy: number, hz: number, ox: number, oy: number
   }
   return best;
 };
+
+const TIGHT = 1.2, LOOSE = 1.6, ROOMY = 2.2, TURNS = 32;
+const wrapped = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+/**
+ * How far round him the camera goes when something stands right behind his seat. `free` gives the metres that it has in a direction of the look.
+ * It stays behind him while there is room, else it takes the free direction next to where it is now, so that it slides along a wall and never jumps from side to side.
+ */
+export const swings = (look: number, now: number, free: (look: number) => number): number => {
+  if (free(look) >= (Math.abs(now) > 0.05 ? LOOSE : TIGHT)) return 0;
+  let best = 0, worth = -Infinity;
+  for (let k = 0; k < TURNS; k += 1) {
+    const by = (k / TURNS) * Math.PI * 2, room = Math.min(ROOMY, free(look + by)), value = room * 10 - Math.abs(wrapped(by - now));
+    if (value > worth) { worth = value; best = wrapped(by); }
+  }
+  return best;
+};

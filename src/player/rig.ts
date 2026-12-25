@@ -1,18 +1,26 @@
 import * as THREE from "three";
 import type { Post } from "../room.ts";
-import { reach } from "./reach.ts";
+import { reach, swings } from "./reach.ts";
 import shots from "./shots.json" with { type: "json" };
 
 export type Shot = "eyes" | "walk" | "bike" | "board" | "fly" | "photo" | "down";
 export const lens = shots.lens;
-interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; speed: number; shot: Shot; zoom: number | null; wide: number; /** In place of the row of the shot. */ own?: { back: number; up: number; wide: number } | null }
+interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; speed: number; shot: Shot; zoom: number | null; wide: number; /** He sits, so the camera may go round him. */ sits?: boolean; /** In place of the row of the shot. */ own?: { back: number; up: number; wide: number } | null }
 interface Around { walls: readonly number[]; ground: (x: number, y: number) => number; posts: readonly Post[]; lid: (x: number, y: number) => number | null }
+const ASKS = 0.12, SWINGS = 7, turned = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 export const rig = (camera: THREE.PerspectiveCamera) => {
   const off = new THREE.Vector3(), from = new THREE.Vector3(), goal = new THREE.Vector3(), head = new THREE.Vector3(), way = new THREE.Vector3(), aim = new THREE.Vector3();
-  let shot: Shot | null = null, t = 1, wide = shots.eyes.wide, wideFrom = wide, roll = 0, rollFrom = 0, thin = 0, pull = 1, jumped = false;
+  let shot: Shot | null = null, t = 1, wide = shots.eyes.wide, wideFrom = wide, roll = 0, rollFrom = 0, thin = 0, pull = 1, jumped = false, swing = 0, goes = 0, asked = 0;
   const step = (dt: number, p: Pose, { walls, ground, posts, lid }: Around): void => {
-    const row = { ...shots[p.shot], ...p.own }, c = Math.cos(p.look), s = Math.sin(p.look), flat = Math.cos(p.tilt), back = row.back + (row.back && !p.own ? p.speed * 0.045 : 0);
+    const row = { ...shots[p.shot], ...p.own }, flat = Math.cos(p.tilt), back = row.back + (row.back && !p.own ? p.speed * 0.045 : 0);
+    if (!p.sits || !row.back) goes = 0;
+    else if ((asked -= dt) <= 0) {
+      asked = ASKS;
+      goes = swings(p.look, goes, (look) => { const x = Math.cos(look), y = Math.sin(look), ox = -x * flat * back + y * row.side, oy = -y * flat * back - x * row.side, oz = row.up - Math.sin(p.tilt) * back; return reach(p.x, p.y, p.z, ox, oy, oz, walls, ground, posts, lid) * Math.hypot(ox, oy, oz); });
+    }
+    swing = Math.abs(swing) + Math.abs(goes) < 1e-3 ? 0 : swing + turned(goes - swing) * (1 - Math.exp(-SWINGS * dt));
+    const c = Math.cos(p.look + swing), s = Math.sin(p.look + swing);
     head.set(p.x, p.z, -p.y);
     way.set(c * flat, Math.sin(p.tilt), -s * flat);
     if (shot !== p.shot || jumped) {
