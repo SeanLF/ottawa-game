@@ -25,3 +25,4 @@ test("in the 1890s nobody jogs or carries a phone, a cup or a backpack", () => {
   const chance = () => (t = (t * 7.31 + 0.1713) % 1);
   for (let k = 0; k < 600; k += 1) for (const stand of [true, false]) for (const only of [undefined, "students"]) for (const m of party(stand, { hour: 17, chill: 0.2, rain: 0, past: true, of: only }, chance).members) assert.ok(!["jog", "phone"].includes(m.act) && !["phone", "cup"].includes(m.carry) && !m.pack);
 });
+test("a party has no twins, even where everybody else of their kind is about already", () => { const ids = ["Female_Adult_02", "Female_Adult_05", "Male_Adult_02"], all = new Set([0, 1, 2]); for (let at = 0; at < 1; at += 0.1) { const mine = new Set<number>(); for (let k = 0; k < 3; k += 1) mine.add(kindFor("office", ids, 3, all, at, mine)); assert.equal(mine.size, 3); } });

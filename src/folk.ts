@@ -93,7 +93,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     else if (Math.abs(p.act[2] - fps) > 0.01 * Math.abs(fps)) { const f = beat(p.act) - uni.uT.value * fps; p.act[2] = fps; p.act[3] = ((f % slow[1]) + slow[1]) % slow[1]; }
   };
   const stroll = (p: Person, rain: number): void => { const part = parts.get(p); p.pace = 1.15 * p.size; if (part) { part.does = { ...part.does, act: part.does.act === "leash-stand" ? "leash" : "walk" }; part.shown = part.plays = doing(part.does, part.does.carry, rain).act; } shift(p, act(p.kind, part?.shown ?? "walk", 1.15)); };
-  const cast = (members: Member[], x: number, y: number): number[] => { const taken = new Set<number>(), ids = all.slice(0, draw.born).map((k) => k.id); for (const p of people) if (Math.hypot(p.x - x, p.y - y) < 22) taken.add(p.kind); return members.map((m) => { const kind = kindFor(m.as, ids, draw.grown, taken, chance()); taken.add(kind); return kind; }); };
+  const cast = (members: Member[], x: number, y: number): number[] => { const taken = new Set<number>(), ids = all.slice(0, draw.born).map((k) => k.id); for (const p of people) if (Math.hypot(p.x - x, p.y - y) < 22) taken.add(p.kind); const mine = new Set<number>(); return members.map((m) => { const kind = kindFor(m.as, ids, draw.grown, taken, chance(), mine); taken.add(kind); mine.add(kind); return kind; }); };
   let most = 1, total = 0, looked = [1e9, 1e9];
   const busy = (w: Way): number => { if (roofed) return flow("people"); const k = Math.floor(w.at.length / 4) * 2; return throng(w.at[k], w.at[k + 1]); };
   let share = 0, when = "";
