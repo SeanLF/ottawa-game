@@ -29,10 +29,13 @@ const take = (): void => { const now = see("wheel"); shut(); if (now?.at != null
 export const pushed = (dx: number, dy: number): void => { const x = push[0] + dx / REACH, y = push[1] - dy / REACH, far = Math.max(1, Math.hypot(x, y)); push = [x / far, y / far]; };
 const BUSY = ["map", "find", "tell", "world", "feats", "sheet", "menu", "over", "cover"], RIDES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.ride)), DONE: Press = { since: Infinity, open: false };
 interface Button { action: string; press: Press; tap: () => void; page: () => number; /** Held with the right thumb, so the left stick chooses. */ thumb: boolean }
+/** With a gun in his hand the same button loads it: Square on a pad, R on a keyboard, as everywhere. */
+const loads = (): boolean => see("hand") !== "empty" && input.run("reload") === true;
 /** Each button that opens the wheel, what a tap of it does, and the page it opens. */
 const buttons: Button[] = [
   { action: "wheel", thumb: false, press: { since: null, open: false }, page: () => (see("hand") !== "empty" ? 0 : world.get().ride !== "walk" ? RIDES : page), tap: () => { const now = inUse(world.get(), see("hand")); if (now) away(now); else if (world.get().ride !== "walk") world.set({ ride: "walk" }); else if (last) use(last); } },
-  { action: "board", thumb: true, press: { since: null, open: false }, page: () => RIDES, tap: () => { if (world.get().ride !== "walk" || input.run("take") !== true) input.run("board"); } },
+  { action: "board", thumb: true, press: { since: null, open: false }, page: () => RIDES, tap: () => { if (input.device() === "mouse" && loads()) return; if (world.get().ride !== "walk" || input.run("take") !== true) input.run("board"); } },
+  { action: "arms", thumb: true, press: { since: null, open: false }, page: () => 0, tap: () => { if (input.device() === "pad" && loads()) return; for (const what of ["take", "use", "reload"]) if (input.run(what) === true) return; } },
 ];
 export const wheel = {
   turn,
