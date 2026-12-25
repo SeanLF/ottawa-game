@@ -117,9 +117,7 @@ def rows(group,top):
     T=shapely.unary_union(tubes).buffer(1.6,join_style="mitre").buffer(-1.6,join_style="mitre"); near=T.buffer(7.)
     for l,h,s,z,low in group:
         if low: continue
-        p=shapely.get_coordinates(shapely.line_interpolate_point(l,s)); off=np.max([abs(top(across(l,s,o),False)-z) for o in(-h,0,h)],0); on=(off>.12)|shapely.intersects_xy(near,p)
-        idx=np.flatnonzero(on); cuts=np.flatnonzero(np.diff(idx)>6); runs=[(s[r[0]],s[r[-1]]) for r in np.split(idx,cuts+1) if len(r)>2]
-        opened+=[flat(shapely.ops.substring(l,max(0,a-1.),min(l.length,b+1.)),h) for a,b in runs]
+        opened+=climbs(l,s,z,top,h,near)
     O=shapely.unary_union(opened).difference(T); O=shapely.unary_union([q for q in whole(O) if q.distance(T)<.5]).buffer(.01,join_style="mitre").difference(T); return T,O
 @functools.lru_cache(1)
 def groups():
@@ -132,24 +130,40 @@ def groups():
         for b in K:
             if b!=a and L[a][0].distance(L[b][0])<(5. if L[b][4] else .4): own[head(b)]=head(a)
     out={}; [out.setdefault(head(k),[]).append(k) for k in K]; return {k:v for k,v in out.items() if any(L[q][4] for q in v)},L
+def climbs(l,s,z,top,h,near,most=.12):
+    """The stretches of an open way that lie under the drawn ground, and always the last metres before a mouth."""
+    p=shapely.get_coordinates(shapely.line_interpolate_point(l,s)); on=(top(p,False)-z>most)|shapely.intersects_xy(near,p); idx=np.flatnonzero(on)
+    return [flat(shapely.ops.substring(l,max(0,s[r[0]]-1.),min(l.length,s[r[-1]]+1.)),h) for r in np.split(idx,np.flatnonzero(np.diff(idx)>6)+1) if len(r)>2]
+PARAPET,CURB=.45,.2
+def sides(p,m,f,lid,g,inT):
+    """What stands along each piece of the outline: 2 the wall of the passage, 1 a wall that holds the ground back, 0 nothing, -1 a curb where the ground falls away."""
+    d=g-f; e=(d+np.roll(d,-1))/2; kind=np.where(inT,2,np.where(e>.15,1,np.where(e<-.15,-1,0))); top=np.where(d>.5,g+PARAPET,np.where(d>.15,g+CURB,f+CURB)); return kind,top
+def runs(kind):
+    """Neighbouring pieces of the same kind, round the closed outline: first point, number of pieces, kind."""
+    n=len(kind); cut=[k for k in range(n) if kind[k]!=kind[k-1]] or [0]; return [(a,(b-a)%n or n,int(kind[a])) for a,b in zip(cut,cut[1:]+cut[:1])]
 def built():
     import soil
     G,L=groups(); W,_=ways(); out=[]
-    top=lambda p,laser_=True: over(p) if laser_ else soil.drawn(p)
+    top=lambda p,higher=True: over(p) if higher else soil.drawn(p)
     for ks in G.values():
-        got=rows([L[k] for k in ks],top)
+        mine=[L[k] for k in ks]; got=rows(mine,top)
         if got is None: continue
-        T,O=got; mine=[L[k] for k in ks]; v,t=spread(shapely.union_all([T,O],grid_size=.001)); z=floor_at(mine,v); free=O.boundary.difference(T.buffer(.05)); tips=[]
-        ground=soil.drawn(v); outer=shapely.union_all([T,O],grid_size=.001).buffer(.02)
-        # where an open way ends on level ground its floor takes the height of the ground
-        r,k=spread(T); zr=floor_at(mine,r); lid=np.minimum(zr+CLEAR,over(r)-ROOF); lid=np.maximum(lid,zr+2.2); walls=[]
-        for p,n,m in edge(shapely.union_all([T,O],grid_size=.001)):
-            mid=(p+np.roll(p,-1,0))/2; inT=shapely.dwithin(T,shapely.points(mid-n*.1),.02); f=floor_at(mine,p); f2=np.maximum(np.minimum(f+CLEAR,over(p)-ROOF),f+2.2); g=soil.drawn(p+m*.45); kind=np.where(inT,1,0); walls.append((p,m,f,f2,g,kind))
+        T,O=got; both=shapely.union_all([T,O],grid_size=.001); v,t=spread(both); z=floor_at(mine,v); lift=lambda q,f: np.minimum(np.maximum(np.minimum(f+CLEAR,over(q)-ROOF),f+2.2),f+CLEAR); r,k=spread(T); walls=[]; shapely.prepare(T)
+        for p,n,m in edge(both):
+            f=floor_at(mine,p); mid=(p+np.roll(p,-1,0))/2; g=soil.drawn(p+m*.45); lid=lift(p,f); kind,high=sides(p,m,f,lid,g,shapely.dwithin(T,shapely.points(mid-n*.1),.02))
+            for a,c,w in runs(kind):
+                if w: i=np.arange(a,a+c+1)%len(p); hi=lid[i] if w==2 else high[i]; lo=np.minimum(f[i],g[i]) if w==-1 else f[i]; walls.append([w,np.round(np.c_[p[i],m[i],lo-.3,hi],2).ravel().tolist()])
         gates=[]
-        shared=shapely.line_merge(shapely.intersection(T.boundary,O.buffer(.03)))
-        for s in shapely.get_parts(shared):
-            if s.geom_type=="LineString" and s.length>1.: q=shapely.get_coordinates(s); gates.append((q,floor_at(mine,q),over(q)))
-        out.append({"ids":[W[q][0] for q in ks if L[q][4]],"T":T,"O":O,"v":v,"t":t,"z":z,"ground":ground,"roof":(r,k,lid),"walls":walls,"gates":gates})
+        for s in shapely.get_parts(shapely.line_merge(shapely.intersection(T.boundary,O.buffer(.03)))):
+            if s.geom_type=="LineString" and s.length>1.:
+                q=shapely.get_coordinates(s)[[0,-1]]; e=(q[1]-q[0])/np.hypot(*(q[1]-q[0])); n=np.array([-e[1],e[0]]); n=n if O.distance(shapely.Point(q.mean(0)+n*.2))<.05 else -n; f=floor_at(mine,q); gates.append(np.round([*q[0],*q[1],*n,*lift(q,f),*(over(q)+PARAPET)],2).tolist())
+        way=[np.round(np.c_[shapely.get_coordinates(shapely.line_interpolate_point(l,s)),z],2).ravel().tolist() for l,h,s,z,low in mine if low]
+        out.append({"ids":[W[q][0] for q in ks if L[q][4]],"floor":{"v":np.round(np.c_[v,z],3).ravel().tolist(),"t":t.ravel().tolist()},"roof":{"v":np.round(np.c_[r,lift(r,floor_at(mine,r))],3).ravel().tolist(),"t":k.ravel().tolist()},"walls":walls,"gates":gates,"ways":way,"ground":{f"{i},{j}":c for (i,j),c in remains(O).items()}})
     return out
+def served(): return json.dumps(built(),separators=(",",":")).encode()
+@functools.lru_cache(1)
+def shut(least=3.):
+    """The ground on top of the tunnels, where no path may be painted."""
+    W,_=ways(); return shapely.unary_union([shapely.ops.substring(W[k][2],least,W[k][2].length-least).buffer(half(W[k][1])+.8,cap_style="flat") for k in tunnels()])
 if __name__=="__main__":
-    W,_=ways(); print(len(tunnels()),"tunnels",[(W[k][0],round(W[k][2].length)) for k in tunnels()]); print(len(ramps()),"open ways",round(sum(q.length for k in ramps() for q in reached(k))),"m"); print("seen",round(seen().area),"m2")
+    B=built(); print(round(len(served())/1e3),"kB"); [print(b["ids"],"floor",len(b["floor"]["t"])//3,"roof",len(b["roof"]["t"])//3,"walls",[(w,len(q)//6) for w,q in b["walls"]],"gates",b["gates"],"ground",{k:(len(c["gone"]),len(c["left"])//6) for k,c in b["ground"].items()}) for b in B]
