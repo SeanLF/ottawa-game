@@ -12,7 +12,7 @@ import type { Packed } from "./pack";
 import told from "./rows.json";
 import { rows, SURE } from "./shape";
 import { skins } from "./skin";
-import { fits, type Form, type State, stateOf } from "./state.ts";
+import { emptied, fits, type Form, type State, stateOf } from "./state.ts";
 
 const list = rows.parse(told).filter((r) => r.sure >= SURE), byOwn = new Map(list.map((r) => [r.own, r])), taught = list.map(placeOf);
 interface Stood { block: Block; turn: number; sites: Site[]; form: Form | null; asked: boolean; boards: Board[] | null; /** What its houses cover: large ones reach into the next block. */ over: Box; now: THREE.Group | null; next: THREE.Group | null; /** Neighbour blocks that were not there yet when its houses were read: a side towards them counted as free. */ lacks: Map<string, [i: number, j: number]> }
@@ -78,7 +78,7 @@ export const houses = (scene: THREE.Scene, { block: blockAt, together }: { block
   };
   /** Every frame: at most one new block is read and at most one is ordered from the worker, the nearest first. */
   const show = (blocks: ReadonlyMap<string, Block>, x: number, y: number, lift = 0) => {
-    for (const [key, s] of up) if (!blocks.has(key)) { drop(s.now); drop(s.next); up.delete(key); tell({ key, turn: s.turn, gone: true }); }
+    for (const [key, s] of up) if (emptied(s.block, blocks.get(key))) { drop(s.now); drop(s.next); up.delete(key); tell({ key, turn: s.turn, gone: true }); }
     if (!near) return;
     const gap = (b: Block) => Math.hypot(Math.max(b.i * CELL - x, 0, x - (b.i + 1) * CELL), Math.max(b.j * CELL - y, 0, y - (b.j + 1) * CELL));
     let fresh: [string, Block] | null = null, far = Infinity;
