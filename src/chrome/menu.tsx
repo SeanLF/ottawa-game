@@ -28,7 +28,7 @@ import { show, type Tab, TABS, useFrame, useView } from "./view";
 
 const NAMES: Record<Tab, { says: string; symbol: string }> = {
   things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" },
-  city: { says: "World", symbol: "sun.max.fill" }, ease: { says: "Size and colour", symbol: "textformat.size" }, help: { says: "Controls", symbol: "gamecontroller.fill" },
+  city: { says: "World", symbol: "sun.max.fill" }, ease: { says: "Comfort", symbol: "textformat.size" }, help: { says: "Controls", symbol: "gamecontroller.fill" },
 };
 /** These two choose by rows and change a value to the side, so they steer themselves. */
 const STEERED: readonly Tab[] = ["city", "ease"], SPEED = 1100, inMenu = layered("sheet");

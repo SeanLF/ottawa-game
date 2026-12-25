@@ -1,3 +1,4 @@
+import { out as door } from "../sound/out.ts";
 const LOUD = 0.5, CLEAR = 20000;
 /** From where a sound comes: how far to the left, how many metres away, and at how many metres it is half as loud. */
 export interface Way { left: number; far: number; reach?: number }
@@ -7,7 +8,7 @@ export const silent = (): boolean => new URLSearchParams(location.search).has("s
 export const sounds = () => {
   let ctx: AudioContext | null = null, hiss: AudioBuffer | null = null, last: BiquadFilterNode | null = null;
   /** What every sound of a game goes into, so that all of them can go dull at once. */
-  const into = (c: AudioContext): AudioNode => { if (!last) { last = c.createBiquadFilter(); last.type = "lowpass"; last.frequency.value = CLEAR; last.connect(c.destination); } return last; };
+  const into = (c: AudioContext): AudioNode => { if (!last) { last = c.createBiquadFilter(); last.type = "lowpass"; last.frequency.value = CLEAR; last.connect(door(c)); } return last; };
   const dull = (hz: number, seconds: number): void => { if (ctx && last) last.frequency.setTargetAtTime(hz, ctx.currentTime, seconds / 3); };
   const ready = (): AudioContext | null => {
     if (silent()) return null;
