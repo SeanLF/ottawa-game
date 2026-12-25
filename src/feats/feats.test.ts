@@ -28,8 +28,10 @@ test("the table names only places and rides that exist, and no two rows share a 
   for (const { id, when } of feats) {
     if (when.event === "place") for (const k of when.kinds ?? []) assert.ok(places.some((p) => p.name === k), `${id}: ${k}`);
     if (when.event === "rode") for (const k of when.kinds ?? []) assert.ok(k in rides || k === "air", `${id}: ${k}`);
-    if (when.event === "mounted") assert.ok((when.different ?? 0) <= all, id);
+    if (when.event === "mounted") { assert.ok((when.different ?? 0) <= all, id); for (const k of when.kinds ?? []) assert.ok(k in rides, `${id}: ${k}`); }
   }
+  assert.equal(feats.find((f) => f.id === "every-ride")?.when.different, all);
+  assert.equal(feats.find((f) => f.id === "every-place")?.when.different, places.length);
   for (const key of ["id", "title"] as const) assert.equal(new Set(feats.map((f) => f[key])).size, feats.length);
 });
 test("within a time only what is recent counts", () => {

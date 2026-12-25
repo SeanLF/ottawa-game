@@ -4,6 +4,7 @@ import type { Module, Spot } from "..";
 import { input } from "../../controls";
 import { me, uni } from "../../core";
 import type { Dog, Order, Person, PetOrder } from "../../folk";
+import { happen } from "../../happens.ts";
 import { rumble } from "../../player/feel";
 import type { Kind } from "../register";
 import { type Door, doorNear, type Nearing, nearing, SHUT } from "../shelter";
@@ -130,7 +131,7 @@ export const start: Module["start"] = async (stage, row) => {
       m.soul = next(m.soul, { t, fear: m.fear, bite: m.bite, shot: m.shot, cures: m.kind.hit === "cured", spared: m.safe || m.healed, calms: rules.calms * (0.7 + 0.6 * roll(b, 0.33)), turns: rules.turns + rules.longer * roll(b, 0.41) });
       if (m.soul.state === "bitten" && state !== "bitten") ever += 1;
       if (state === "turning" && m.soul.state === "zombie") { m.heading = b.face; m.pace = paceOf(b, m.kind); m.hits = 0; }
-      if (m.soul.state === "cured") m.healed = true;
+      if (m.soul.state === "cured") { if (!m.healed && (isDog(b) || !crowd.child(b))) happen("cured", isDog(b) ? "dog" : "adult"); m.healed = true; }
       m.bite = m.shot = false;
     }
   };
@@ -175,8 +176,8 @@ export const start: Module["start"] = async (stage, row) => {
       if (Math.abs(shove.x) + Math.abs(shove.y) > 0.05) { stage.view?.push(shove.x * dt, shove.y * dt); const k = Math.exp(-STEP_BACK * dt); shove = { x: shove.x * k, y: shove.y * k }; }
       lights.now = undead;
       if (undead.length && ready && (groans -= dt) < 0) { groans = 1.4 + Math.random() * 2.6; const [near, way] = undead.map((b) => [b, heard(b)] as const).sort((a, b) => a[1].far - b[1].far)[0]; if (way.far < 30) (isDog(near) ? sounds.bark : sounds.groan)(way); }
-      if (!over && bitten >= rules.hearts) over = `You were bitten ${rules.hearts} times. ${undead.length + sick} zombies are left.`;
-      if (!over && begun >= 0 && !undead.length && !sick && t - begun > Math.max(1, lasts(grows))) over = `All zombies are down. ${well} people are safe.`;
+      if (!over && bitten >= rules.hearts) { over = `You were bitten ${rules.hearts} times. ${undead.length + sick} zombies are left.`; happen("over", "zombies lost", t - begun); }
+      if (!over && begun >= 0 && !undead.length && !sick && t - begun > Math.max(1, lasts(grows))) { over = `All zombies are down. ${well} people are safe.`; happen("over", "zombies won", t - begun); }
       const { up: held, aim, rounds, hits } = gun?.state() ?? { up: false, aim: 0, rounds: 0, hits: 0 }, now: Board = { hearts: [Math.max(0, rules.hearts - bitten), rules.hearts], counts: [{ says: "Rounds", value: rounds }, { says: "People", value: well }, { says: "Zombies", value: undead.length + sick }], sight: held ? (aim > 0.5 ? "aim" : "hip") : "off", hits, hurts: bitten, line: lineOf(t), again: over !== "" }, key = JSON.stringify(now);
       if (key !== told) { told = key; stage.board(now); }
     },

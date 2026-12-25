@@ -5,6 +5,7 @@ import { hush, note } from "../../chrome/view";
 import { input } from "../../controls";
 import { me, uni } from "../../core";
 import type { Folk, Order, Person } from "../../folk";
+import { happen } from "../../happens.ts";
 import { rowOf } from "../../people/clothes";
 import { rows, type Vehicle } from "../../player/move.ts";
 import { type Mount, taken } from "../../player/taken.ts";
@@ -26,7 +27,7 @@ const HELLO = 9, FRESH = 7, FAR = 140, CLEAR = 1.6, TELLS = 1.2, SETTLED = 0.6, 
 const { rounds, every, reloads, holds, helps, reaches } = z.record(z.string(), z.number()).parse(register.zombies.numbers), PISTOL = { rounds, every, reloads, holds, helps, reaches };
 export const start: Module["start"] = async (stage, row) => {
   const rules = numbers.parse(row.numbers), gives = deeds.parse(row.gives), crowd = stage.crowd(), robbed = new Map<Person, number>(), begun = uni.uT.value, chase = await officers(stage, rules, row.comes ?? [{ foot: 1, horse: 0 }]);
-  let law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), told = "", end: End = null, rose = -99, known = 0;
+  let law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), told = "", end: End = null, rose = -99, known = 0, top = 0;
   const seen = (): boolean => witnessed(crowd.people.filter((p) => !crowd.child(p)), me, rules);
   const locked = new Map<string, Parked>(), gone = new Set<string>();
   let stocked = -99, near: Prize | null = null, said = 0, stopped = false, last = stage.pose();
@@ -88,6 +89,7 @@ export const start: Module["start"] = async (stage, row) => {
     near = null;
     hush();
     taken.now = mount;
+    happen("took", mount.model);
     me.x = at.x;
     me.y = at.y;
     stage.turn(at.face);
@@ -134,10 +136,13 @@ export const start: Module["start"] = async (stage, row) => {
     if (passes.full) law = did(law, gives.crowd, true, t, rules);
     const { seen: spotted, held, arrows } = chase.step(dt, law.leaves, here), hidden = !spotted && ![...robbed.keys()].some((p) => off(p) < rules.far);
     law = pass(law, !hidden, t, rules);
-    if (law.leaves > known) rose = t;
+    if (law.leaves > known) { rose = t; happen("wanted", "", law.leaves); }
+    top = law.leaves ? Math.max(top, law.leaves) : top;
     known = law.leaves;
     end = ended(end, { t, held, grips: patience(speed, rules), fell: before > 0 && law.leaves === 0 });
-    if (end?.kind === "caught" && was !== "caught") caught();
+    if (end?.kind === "caught" && was !== "caught") { happen("caught", "", top); caught(); }
+    if (end?.kind === "lost" && was !== "lost") happen("lost", "", top);
+    if (!law.leaves) top = 0;
     if (end?.kind === "free" && was === "caught") freed();
     lights.ring = hidden && law.leaves && t - law.hidden > SETTLED ? ahead(law, t, rules) : 0;
     const leaves = { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: reason(law, t, rules) }, line = says(end, { leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }) || (t - begun < HELLO ? "Walk up to somebody on a bike and take it: {take}" : ""), turns = arrows.map((a) => Math.round(a * 20) / 20), dark = dims(end, t), pistol = gun.state(), sight = pistol?.up ? (pistol.aim > 0.5 ? "aim" : "hip") : "off", hits = pistol?.hits ?? 0, now = JSON.stringify([leaves, line, dark, turns, sight, hits]);
