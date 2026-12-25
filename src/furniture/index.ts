@@ -5,6 +5,7 @@ import type { Post } from "../room";
 import { world } from "../world";
 import { covers } from "./covers";
 import { fenced } from "../courts/yards";
+import bare from "./bare.json";
 import { barrier, type Line, panels, run, without } from "./fences";
 import { atWater, skateway } from "../water/skateway";
 import { ALWAYS, grouped, type Part, POOL, type Stand } from "./parts";
@@ -18,6 +19,8 @@ interface Block { i: number; j: number; posts: (Post & { dream: boolean; live?: 
 /** What the streets outside the built blocks hand in: things by name, and board fences from end to end with their height. */
 export type Lent = [name: string, x: number, y: number, face: number, seed: number];
 export type Board = [ax: number, ay: number, bx: number, by: number, high: number];
+/** Places where a survey shows fences that do not stand there. */
+const BARE: readonly { x: number; y: number; far: number }[] = bare;
 /** What our own model of the real thing replaces. */
 const SHAPED = /^(art|statue|bust|fountain)/;
 const MOVED = 5, WIDEST = 1500, DUG: Record<string, number> = { hydrant: 4, stop: 7, shelter: 7 };
@@ -30,7 +33,7 @@ const there = ({ city, months }: Pick<Group, "city" | "months">, x: number, y: n
 const cell = (x: number, y: number) => name(Math.floor(x / CELL), Math.floor(y / CELL));
 export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, height: (x: number, y: number) => number | null, holds: (x: number, y: number) => boolean = () => false) => {
   const [{ data, shapes }, fences] = await Promise.all([stock(), lines().catch(() => null), drives(), skateway.catch(() => null)]), wall = barrier(), drawn = fences?.names.every((n) => shapes.has(n)) ?? false, { kinds = [], rows = {} } = data, set = stage(scene, shapes), lids = covers(scene, data.covers ?? {}, height), here = new Map<string, { parts: Part[]; stands: Stand[] }>(), up = new Map<Block, Group[]>();
-  const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, (rows[key] ?? []).filter(([kind, x, y]) => !(SHAPED.test(kinds[kind].name) && holds(x, y)))), [i, j] = key.split(",").map(Number); here.set(key, made); for (const l of drawn && fences ? fenced(key, fences.rows[key] ?? [], fences.names).flatMap((l) => without(l, i, j, atWater)) : []) { made.parts.push(...panels(l, i, j, fences?.names ?? [])); wall.add(run(l, i, j)); } return made; };
+  const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, (rows[key] ?? []).filter(([kind, x, y]) => !(SHAPED.test(kinds[kind].name) && holds(x, y)))), [i, j] = key.split(",").map(Number); here.set(key, made); for (const l of drawn && fences ? fenced(key, fences.rows[key] ?? [], fences.names).flatMap((l) => without(l, i, j, (x, y) => atWater(x, y) || BARE.some((b) => Math.hypot(x - b.x, y - b.y) < b.far))) : []) { made.parts.push(...panels(l, i, j, fences?.names ?? [])); wall.add(run(l, i, j)); } return made; };
   for (const p of signalParts(data.signals)) at(cell(...(p.foot ?? [p.x, p.y]))).parts.push(p);
   for (const s of signalStands(data.signals)) at(cell(s.x, s.y)).stands.push(s);
   const guests = new Map<string, { groups: Group[]; stands: Stand[]; wall: ReturnType<typeof barrier> }>();

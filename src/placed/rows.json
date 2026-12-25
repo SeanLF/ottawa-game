@@ -1,4 +1,6 @@
 [
+  {"id": "sentry_hut-1", "model": "sentry_hut", "x": 105.93, "y": 365.52, "turn": -1.050, "size": 1.0, "world": "both"},
+  {"id": "sentry_hut-2", "model": "sentry_hut", "x": 98.33, "y": 361.12, "turn": -1.050, "size": 1.0, "world": "both"},
   {"id": "hill_pier-1", "model": "hill_pier", "x": -411.18, "y": 159.42, "turn": -2.41, "size": 1.0, "world": "both"},
   {"id": "hill_wall_short-1", "model": "hill_wall_short", "x": -409.75, "y": 157.82, "turn": -2.41, "size": [0.952, 1.0, 1.0], "world": "both"},
   {"id": "hill_rail_short-1", "model": "hill_rail_short", "x": -409.75, "y": 157.82, "turn": -2.41, "size": [0.952, 1.0, 1.0], "world": "today"},
