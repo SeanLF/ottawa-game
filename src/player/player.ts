@@ -34,7 +34,8 @@ import { railsOf } from "./rails.ts";
 import { dash, type Rush, wake } from "./dash";
 import { CRASH, type Fly, flown, flyers, glides, hurts, paceAt } from "../fly/flight.ts";
 import { sky } from "../fly/sky.ts";
-import { jet, jets, KINDS as JETS } from "../planes/jet";
+import { KINDS as JETS } from "../planes/hull.ts";
+import { jet, jets } from "../planes/jet";
 import { breaks, next as rolled } from "../planes/run.ts";
 import { CROUCH, dips, FADES, kneels, lands, later, PUSH, type Stage, TAPS } from "../fly/stage.ts";
 import { flat, rises as stands, thrown, type Tumble, tumbles } from "./tumble.ts";
@@ -570,7 +571,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     const walled = [...held(), ...inner(), ...raised()]; const now = (decks.length + walled.length) * (past() ? -1 : 1); if (counted !== now) { counted = now; sides.edges = Float32Array.from([...railsOf(past() ? decks.filter((d) => !younger(d)) : decks), ...walled]); }
     walls = room ? [room] : [...(down(me.x, me.y, (eye ?? 0) + me.lift) ? [] : around(blocks, CELL, me.x, me.y)), sides, tall.now?.near(me.x, me.y), mall()?.outer];
     stems = room || me.lift > 3.5 ? [] : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt);
-    boxes = room || me.lift > 1.6 ? [] : [...rides()];
+    boxes = room || me.lift > 1.6 ? [] : [...rides(), ...jets.solid()];
     folk = riding() ? [...people()] : [];
   };
   const lensed = (): void => {

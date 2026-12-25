@@ -9,7 +9,9 @@ const goes = (from: Run, helm: Partial<Helm>, until: (r: Run) => boolean, most =
   for (let t = 0; t < most; t += DT) { const n = next(run, { ...still, look, ...helm }, DT); run = n.run; look += n.turned; far += run.v * DT; touched = n.touched ?? touched; if (until(run)) return { run, seconds: t, far, touched }; }
   throw new Error("it never came to that");
 };
-const up = (): Run => goes(parked(0), { ahead: 1 }, (r) => r.lift > 60).run;
+/** By itself it only climbs away from the runway; higher he has to look up. */
+const up = (): Run => goes(parked(0), { ahead: 1, tilt: 0.3 }, (r) => r.lift > 60).run;
+test("left alone it climbs away from the ground and then flies level", () => { let r = parked(0); for (let k = 0; k < 7200; k += 1) r = next(r, { ...still, ahead: 1 }, DT).run; assert.ok(!r.down && r.lift > air.climbs && r.lift < 60 && Math.abs(r.up) < 0.1, `${r.lift} m, ${r.up} m/s`); });
 test("it needs a run before it lifts, and one runway is long enough", () => {
   const { far, seconds } = goes(parked(0), { ahead: 1 }, (r) => !r.down);
   assert.ok(far > 250 && far < 1500 && seconds > 8, `${far} m in ${seconds} s`);
