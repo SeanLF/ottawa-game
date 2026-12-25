@@ -294,7 +294,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     const next = seen.find((o) => o.gap === r.gap);
     r.lead = next?.lead ?? 0;
     r.by = (next?.who as { who?: unknown } | null)?.who ?? null;
-    if (steer.rings(gaps[0], r.v, r.lead, t - r.rang)) { const heard = afoot.filter((o) => Math.abs(o.lateral) < 1.3); if (heard.length) { r.rang = t; for (const { walks } of heard) walks.shy = { x: r.x, y: r.y, dx: r.dx, dy: r.dy, left: 2.5 }; } }
+    if (steer.rings(gaps[0], r.v, r.lead, t - r.rang)) { const heard = afoot.filter((o) => Math.abs(o.lateral) < 1.3); if (heard.length) { r.rang = t; noise.bell(r); for (const { walks } of heard) walks.shy = { x: r.x, y: r.y, dx: r.dx, dy: r.dy, left: 2.5 }; } }
   };
   const bikeOf = (r: Ride): boolean => r.fleet === "bikes", quiet = (): number => uni.uT.value - (alarm.latest()?.t ?? -1e9);
   /** Whether nothing but itself stands within `room` of this place. Of what comes towards it, only what moves counts with `oncoming`. */
