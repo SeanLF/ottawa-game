@@ -24,7 +24,6 @@ import { type City, styleOf } from "./style";
 import type { Piece } from "./furnish";
 import { dreamed } from "./dreamed";
 import places from "./places.json";
-import { past } from "../past";
 import { garden, type Goods, things } from "./things";
 import { walkersNear } from "./walkers";
 
@@ -154,6 +153,8 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
     called: (x: number, y: number, z: number) => room(x, y, z)?.name || plan.name,
     label: (z: number) => { const s = walk.near(z), r = room(me.x, me.y, z); return r?.name || `${plan.name}, level ${s.level}`; },
     carry: (dt: number, z: number) => { const r = walk.ramp(me.x, me.y, z); if (!r || Math.abs(r.side) < 0.1) return; const way = r.side > 0 ? 0.5 : -0.5; me.x += r.ux * way * dt; me.y += r.uy * way * dt; },
+    /** Its doors on the street are there, or not. */
+    stands: (yes: boolean): void => { doors.own.visible = yes; },
     /** Finds the doors in view. Says whether the city has to be drawn and kept moving. */
     look: (z: number): boolean => {
       const inn = within();
@@ -172,7 +173,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
       const { info } = renderer;
       info.autoReset = false;
       info.reset();
-      doors.street.visible = within() && !past();
+      doors.street.visible = within();
       if (!within()) {
         city(camera);
         if (seen.length) view.draw(camera, seen, WARM, hall, false);

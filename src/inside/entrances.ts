@@ -46,7 +46,9 @@ const panes = (l: Lane, at: number): Shell => {
 };
 
 /** The street half of every door in both styles, and the sliding leaves. The leaves and panes hang in both worlds, because each world is drawn on its own. */
-export const entrances = (city: THREE.Scene, hall: THREE.Scene, plan: Plan, lanes: Lanes) => {
+export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, lanes: Lanes) => {
+  const city = new THREE.Group();
+  outdoors.add(city);
   const metal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.15 }), clear = () => new THREE.MeshStandardMaterial({ color: 0xdfeaea, transparent: true, opacity: 0.14, roughness: 0.05, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false }), glassOut = clear(), glassIn = clear();
   const glow = new THREE.MeshStandardMaterial({ color: 0xbfb09a, emissive: 0xffe2b8, emissiveIntensity: 0.4, side: THREE.DoubleSide }), day = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), lit = new Shell(), bright = new Shell(), signs: Sign[] = [], fronts: { lane: Lane; looks: THREE.Mesh[] }[] = [];
   for (const l of lanes.all) {
@@ -76,7 +78,7 @@ export const entrances = (city: THREE.Scene, hall: THREE.Scene, plan: Plan, lane
     }
   };
   return {
-    day, street,
+    day, street, /** All of it that stands on the street. */ own: city,
     step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number) => {
       lanes.all.forEach((l, k) => {
         const { door } = l, near = (px: number, py: number, room: number) => Math.abs(px - door.at[0]) < room + 2 && Math.abs(outOf(door, px, py) - front) < room && Math.hypot(px - door.at[0], py - door.at[1]) < room + 1;
