@@ -52,7 +52,7 @@ const Tile = ({ s, number, at, look, take }: { s: Slot; number: number; at: bool
   const wants = barred(s), on = lit(s), picture = pictureOf(s.id);
   return (
     <button type="button" data-tile aria-current={on || undefined} aria-disabled={wants !== null || undefined} aria-label={`${s.says}${wants ? `, needs ${wants.toLowerCase()}` : on ? ", in use" : ""}`} onClick={() => take(s)} onPointerEnter={() => look(s)} onFocus={() => look(s)}
-      className={cn("group/tile relative flex flex-col items-center rounded-2xl bg-muted px-2 pt-3 pb-2.5 text-center text-foreground outline-none transition-[scale,background-color,box-shadow] duration-150 ease-sheet active:scale-97 motion-reduce:transition-none", at && "bg-pressed", wants && "bg-transparent ring-1 ring-border ring-inset", "in-data-[by=keys]:focus:z-1 in-data-[by=keys]:focus:scale-108 in-data-[by=keys]:focus:bg-hover in-data-[by=keys]:focus:shadow-[0_14px_40px_#0008]")}>
+      className={cn("group/tile relative flex flex-col items-center rounded-2xl bg-muted px-2 pt-3 pb-2.5 text-center text-foreground outline-none transition-[scale] duration-120 ease-sheet active:scale-97 motion-reduce:transition-none", at && "bg-pressed", wants && "bg-transparent ring-1 ring-border ring-inset", "in-data-[by=keys]:focus:z-1 in-data-[by=keys]:focus:bg-pressed in-data-[by=keys]:focus:ringing")}>
       <span className="grid aspect-square w-full max-w-26 place-items-center">{picture ? <img src={picture} alt="" draggable={false} className={cn("size-full object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={s.symbol} className="size-10" />}</span>
       <span className={cn("mt-1.5 grid h-9 place-items-center text-sm leading-4 font-semibold text-balance", wants && "text-muted-foreground")}>{s.says}</span>
       {on && <span className="absolute top-2 left-2 grid size-5.5 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-3.5" /></span>}
@@ -180,8 +180,8 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
         <DialogTitle className="sr-only">{NAMES[tab].says}</DialogTitle>
         <Hint action="lasttab" />
         <TabsList variant="line" className="chooses h-10! gap-1 p-0">
-          <Glide on="[data-active]" className="thumb rounded-full! bg-white! shadow-none!" />
-          {TABS.map((one) => <TabsTrigger key={one} value={one} aria-label={NAMES[one].says} className="h-10! flex-none gap-2 rounded-full px-4 text-[.9375rem] font-semibold relative z-1 bg-transparent! after:hidden data-active:text-[#1d1d1f]! max-wide:px-3"><Sf name={NAMES[one].symbol} className={cn("size-4.5", one !== tab && "wide:hidden")} /><span className={cn(one !== tab && "max-wide:hidden", "max-sm:hidden")}>{NAMES[one].says}</span></TabsTrigger>)}
+          <Glide on="[data-active]" className="thumb rounded-full! bg-pressed! shadow-none!" />
+          {TABS.map((one) => <TabsTrigger key={one} value={one} aria-label={NAMES[one].says} className="h-10! flex-none gap-2 rounded-full px-4 text-[.9375rem] font-semibold relative z-1 bg-transparent! after:hidden data-active:text-foreground! max-wide:px-3"><Sf name={NAMES[one].symbol} className={"size-4.5 wide:hidden"} /><span className={cn(one !== tab && "max-wide:hidden", "max-sm:hidden")}>{NAMES[one].says}</span></TabsTrigger>)}
         </TabsList>
         <Hint action="nexttab" />
         <span className="flex-1" />
