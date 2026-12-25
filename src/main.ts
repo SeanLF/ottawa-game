@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { days, lure, nooks } from "./day";
 import { terrace } from "./day/terrace";
 import { benches as sitters } from "./people/benches";
+import { bulk } from "./people/bolt.ts";
 import { chillOf } from "./people/clothes";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gather } from "./batch";
@@ -218,7 +219,7 @@ const floor = { ...land, deck: deckAt, on: spiralAt, shut: shutAt, height: (x: n
 const stuff = late("stuff", Promise.all([marked, laid.catch(() => null)]).then(([marks]) => furniture(scene, blocks, (x, y) => levelAt(floor, x, y), marks.holds)));
 late("day", days());
 const beds = bushes((x, y) => { const b = blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`); return (b?.older ?? b)?.grove; }, () => Boolean(me.dream));
-const crowd = late("crowd", started().then(() => folk(life, { ...floor, at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)), posts: (x, y): { x: number; y: number; r: number; moving?: boolean }[] => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y), wheels.now?.posts(x, y), buses.now?.posts(x, y)), lure: lure(shown, () => chillOf(world.get().month, day.air().snow)), nooks: nooks(shown), rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));
+const crowd = late("crowd", started().then(() => folk(life, { ...floor, at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)), posts: (x, y): { x: number; y: number; r: number; moving?: boolean }[] => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y), wheels.now?.posts(x, y), buses.now?.posts(x, y), crowd.now?.herd.flatMap(bulk)), lure: lure(shown, () => chillOf(world.get().month, day.air().snow)), nooks: nooks(shown), rush: () => { const { x, y, ride, down } = walker.pose(), [vx, vy] = walker.drift(); return ride ? { x, y, vx, vy, berth: rows[ride].berth, dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread, down: down > 0 } : null; } })));
 const seats = late("seats", started().then(() => terrace(scene, () => stuff.now?.patios() ?? [], land.height))), onBenches = late("onBenches", started().then(() => sitters(scene)));
 const flags = late("flags", embassies(scene, land));
 const drawn = late("drawn", started().then(() => pause(1200)).then(() => chalk(scene, blocks, land)));
@@ -228,7 +229,7 @@ const feasts = late("events", started().then(() => events(life, props, land.heig
 frozen.canal = land.wet;
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
 const sport = late("courts", started().then(() => import("./courts")).then(({ courts }) => courts(life, land.height, () => day.air().rain, { camera, seize: (to) => pointer.seize(to), speed: () => walker.speed() })));
-const wheels = late("wheels", started().then(() => pause(500)).then(() => traffic(life, { ...floor, people: () => crowd.now?.people ?? [], alight: (id, at, from) => { const p = crowd.now?.alight(id, at); if (p) runaway.from(p, from); }, swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()] })));
+const wheels = late("wheels", started().then(() => pause(500)).then(() => traffic(life, { ...floor, people: () => { const now = crowd.now; return now ? (now.herd.length ? [...now.people, ...now.herd.flatMap(bulk)] : now.people) : []; }, alight: (id, at, from) => { const p = crowd.now?.alight(id, at); if (p) runaway.from(p, from); }, swept: frost.swept, buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()] })));
 const buses: { now: Transit | null } = late("buses", started().then(() => transit(scene, { ...floor, crowd: () => crowd.now?.people ?? null, cars: () => wheels.now?.rides ?? [], lights: () => wheels.now?.lights ?? null })));
 const groomed = late("pistes", started().then(() => pause(3000)).then(() => pistes(scene, land.height)));
 const flights = late("planes", started().then(() => pause(1500)).then(() => planes(scene, camera, land.height, (x, y) => beyond.now?.there(x, y) ?? false)));

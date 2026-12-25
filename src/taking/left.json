@@ -1,0 +1,9 @@
+{
+  "sorts": {
+    "took": { "far": 200, "after": 180, "most": 6 },
+    "lies": { "far": 120, "after": 60, "most": 12 },
+    "own": null
+  },
+  "sight": { "close": 60, "far": 220, "high": 20 },
+  "blocks": { "ahead": 16, "aside": 2.2, "waits": 3, "tow": 30 }
+}
