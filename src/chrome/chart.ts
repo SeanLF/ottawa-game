@@ -1,4 +1,4 @@
-import { Map as Chart, Marker, setWorkerUrl, type MapLibreEvent } from "maplibre-gl";
+import { Map as Chart, Marker, setWorkerUrl, type LngLat, type MapLibreEvent } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { World } from "../chrome";
@@ -11,7 +11,7 @@ import { see, show } from "./view";
 
 setWorkerUrl(workerUrl);
 
-export interface Hands { drag: (on: boolean) => void; visit: (plan: Plan) => void; grow: () => void }
+export interface Hands { drag: (on: boolean) => void; visit: (plan: Plan) => void; went: () => void; grow: () => void }
 export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hands: Hands) => {
   const { me } = world, later: Laid[][] = [];
   const map = new Chart({ container: element, style: styleUrl, transformStyle: (_, next) => { const whole = quiet(next); later.push(...stages(whole.layers)); return { ...whole, layers: (later.shift() ?? []).map(({ layer }) => layer) }; }, center: toLngLat(me.x, me.y), zoom: 14.8, minZoom: 11, maxZoom: 20, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
@@ -32,15 +32,18 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   const home = () => { map.easeTo({ center: toLngLat(me.x, me.y), duration: 350 }); rooms.mine(); watch("arrive"); };
   const back = () => { if (mode === "hold") home(); };
   const follow = (p: Spot) => { map.easeTo({ center: toLngLat(p.x, p.y), duration: 700 }); watch("arrive"); };
+  const choose = (at: LngLat): void => {
+    const [x, y] = toLocal(at.lng, at.lat), named = !rooms.open() && map.getLayer("landmarks") && map.queryRenderedFeatures(map.project(at), { layers: ["landmarks"] })[0], one = named && marks.find((m) => m.name === named.properties.name);
+    if (one) hands.visit(viewOf(world, one));
+    else if (rooms.pick(x, y)) { follow({ x, y }); hands.went(); }
+    else hands.visit(spotOn(world, { x, y }));
+  };
   map.on("dragstart", () => { hands.drag(true); watch("hold"); });
   map.on("movestart", (e: MapLibreEvent) => { if (e.originalEvent instanceof KeyboardEvent && e.originalEvent.key.startsWith("Arrow")) watch("hold"); });
   map.on("dragend", () => hands.drag(false));
   map.on("click", (e) => {
     if (see("map") === "small" && matchMedia("(hover: none)").matches) { hands.grow(); return; }
-    const [x, y] = toLocal(e.lngLat.lng, e.lngLat.lat);
-    if (rooms.pick(x, y)) return;
-    const named = map.getLayer("landmarks") && map.queryRenderedFeatures(e.point, { layers: ["landmarks"] })[0], one = marks.find((m) => m.name === named?.properties.name);
-    hands.visit(one ? viewOf(world, one) : spotOn(world, { x, y }));
+    choose(e.lngLat);
   });
 
   let ready = false, worn: Look | null = null, px = me.x, py = me.y, pl = NaN;
@@ -65,8 +68,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   input.on("closer", () => map.zoomIn());
   input.on("wider", () => map.zoomOut());
   input.on("choose", () => {
-    const c = map.getCenter(), [x, y] = toLocal(c.lng, c.lat);
-    if (!rooms.pick(x, y)) hands.visit(spotOn(world, { x, y }));
+    choose(map.getCenter());
   });
   const step = (dt: number) => {
     colour();

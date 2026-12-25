@@ -71,6 +71,7 @@ export const floors = (map: Chart, world: World, mark: Marker) => {
       if (plan) for (const l of layers(looks[to])) for (const [k, v] of Object.entries(l.paint ?? {})) map.setPaintProperty(l.id, k as never, v as never);
     },
     mine: (): void => { asked = null; },
-    pick: (x: number, y: number): boolean => { if (shown === null || !plan || !covers(plan, x, y)) return false; world.enter(x, y, shown); return true; },
+    open: (): boolean => shown !== null,
+    pick: (x: number, y: number): boolean => { if (!plan || !covers(plan, x, y)) return false; world.enter(x, y, shown ?? 0); return true; },
   };
 };
