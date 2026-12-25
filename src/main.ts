@@ -157,7 +157,7 @@ const ageing = (): void => {
   aged.now?.step();
 };
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
-const land = terrain(blocks, { ...put, pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, tops: (b) => (past() ? (aged.now?.up.get(name(b.i, b.j)) ?? b) : b).tops, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
+const land = terrain(blocks, { ...put, pond: pondAt, far: (x, y) => beyond.now?.height(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, older: (b) => (past() ? aged.now?.up.get(name(b.i, b.j)) ?? null : null), tops: (b) => (past() ? (aged.now?.up.get(name(b.i, b.j)) ?? b) : b).tops, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, stand, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); decks.forEach(lay); });

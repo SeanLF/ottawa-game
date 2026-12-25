@@ -7,7 +7,7 @@
       { "action": "jump", "is": "press", "says": "Hop", "keyboard": ["Space"], "gamepad": ["Gamepad_FaceButton_Bottom"], "part": "Moving" },
       { "action": "rise", "is": "hold", "says": "Go up", "keyboard": ["Space"], "gamepad": ["Gamepad_RightTriggerAxis"], "part": "Moving" },
       { "action": "sink", "is": "hold", "says": "Go down", "keyboard": ["KeyC"], "gamepad": ["Gamepad_LeftTriggerAxis"], "part": "Moving" },
-      { "action": "swap", "is": "press", "says": "Today, solarpunk or cyberpunk", "keyboard": ["KeyT"], "gamepad": ["Gamepad_DPad_Up"], "part": "World" },
+      { "action": "swap", "is": "hold", "says": "Next city, hold to choose one", "keyboard": ["KeyT"], "gamepad": ["Gamepad_DPad_Up"], "part": "World" },
       { "action": "search", "is": "press", "says": "Search", "keyboard": ["/"], "gamepad": [], "part": "Map and camera" },
       { "action": "photo", "is": "press", "says": "Camera on or off", "keyboard": ["KeyX"], "gamepad": ["Gamepad_Special_Left"], "part": "Map and camera" },
       { "action": "map", "is": "press", "says": "Large map", "keyboard": ["KeyM"], "gamepad": ["Gamepad_DPad_Down", "Touchpad"], "part": "Map and camera" },
@@ -43,7 +43,7 @@
     ]
   },
   "wheel": {
-    "only": ["walk", "hurry", "rise", "sink", "wheel", "board", "arms", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"],
+    "only": ["walk", "hurry", "rise", "sink", "wheel", "board", "arms", "swap", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"],
     "controls": [
       { "action": "point", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_Right2D"] },
       { "action": "nextpage", "is": "press", "says": "Next page", "keyboard": ["KeyE"], "gamepad": ["Gamepad_RightShoulder", "Gamepad_DPad_Right"] },
@@ -52,7 +52,7 @@
     ]
   },
   "thumb": {
-    "only": ["hurry", "rise", "sink", "wheel", "board", "arms", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "nextpage", "lastpage", "unwheel"],
+    "only": ["hurry", "rise", "sink", "wheel", "board", "arms", "swap", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "nextpage", "lastpage", "unwheel"],
     "controls": [
       { "action": "point", "is": "stick", "says": "Choose", "keyboard": [], "gamepad": ["Gamepad_Left2D"] }
     ]
@@ -64,7 +64,7 @@
       { "action": "choose", "is": "press", "says": "Go there", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] },
       { "action": "search", "is": "press", "says": "Search", "keyboard": ["/"], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "home", "is": "press", "says": "Back to me", "keyboard": ["KeyB"], "gamepad": ["Gamepad_FaceButton_Left"] },
-      { "action": "closer", "is": "press", "says": "Zoom in", "keyboard": ["+", "="], "gamepad": ["Gamepad_DPad_Up"] },
+      { "action": "closer", "is": "press", "says": "Zoom in", "keyboard": ["+", "="], "gamepad": ["Gamepad_DPad_Up"], "alone": true },
       { "action": "wider", "is": "press", "says": "Zoom out", "keyboard": ["-"], "gamepad": ["Gamepad_DPad_Down"] }
     ]
   },
@@ -78,7 +78,7 @@
       { "action": "space", "is": "press", "says": "Space", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Bottom"] },
       { "action": "erase", "is": "press", "says": "Delete", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Left"] },
       { "action": "enter", "is": "press", "says": "Go there", "keyboard": [], "gamepad": ["Gamepad_Special_Right"] },
-      { "action": "above", "is": "press", "says": "Result above", "keyboard": [], "gamepad": ["Gamepad_DPad_Up"] },
+      { "action": "above", "is": "press", "says": "Result above", "keyboard": [], "gamepad": ["Gamepad_DPad_Up"], "alone": true },
       { "action": "below", "is": "press", "says": "Result below", "keyboard": [], "gamepad": ["Gamepad_DPad_Down"] }
     ]
   },
@@ -86,7 +86,7 @@
     "controls": [
       { "action": "panels", "is": "press", "says": "Show or hide the panels", "keyboard": ["KeyP"], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "unphoto", "is": "press", "says": "Stop taking photos", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] },
-      { "action": "longer", "is": "press", "says": "Zoom in", "keyboard": ["+", "="], "gamepad": ["Gamepad_DPad_Up"] },
+      { "action": "longer", "is": "press", "says": "Zoom in", "keyboard": ["+", "="], "gamepad": ["Gamepad_DPad_Up"], "alone": true },
       { "action": "wide", "is": "press", "says": "Zoom out", "keyboard": ["-"], "gamepad": ["Gamepad_DPad_Down"] }
     ]
   },

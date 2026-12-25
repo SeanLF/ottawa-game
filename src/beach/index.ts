@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { company } from "../bodies";
 import { me } from "../core";
+import { past } from "../past";
 import { day } from "../day";
 import { uBeach, uEdges } from "../far/look";
 import type { Post } from "../room";
@@ -119,7 +120,7 @@ export const beaches = async (scene: THREE.Scene, height: (x: number, y: number)
   };
   const step = (now: number): void => {
     seek();
-    const { month, hour } = world.get(), d = day(), b = Math.round(busy(month, hour, d.kind !== "work", skies().rain) * 40) / 40, key = b + month * 10 + (me.dream ? 500 : 0);
+    const { month, hour } = world.get(), d = day(), b = past() ? 0 : Math.round(busy(month, hour, d.kind !== "work", skies().rain) * 40) / 40, key = b + month * 10 + (me.dream ? 500 : 0);
     if (key !== share) { share = key; lay(b, Boolean(me.dream)); }
     if ((near || courts.length) && me.lift < 90 && layers().people) people(b, now);
   };

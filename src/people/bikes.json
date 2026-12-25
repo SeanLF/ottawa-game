@@ -16,6 +16,8 @@
     "electric": { "file": "bike-electric-2", "fit": "upright", "wheels": [[0.335, 0.66], [0.335, -0.49]], "gear": 5.6 },
     "cargo": { "fit": "upright", "wheels": [[0.25, 1.62], [0.32, -0.5]], "gear": 4.2 },
     "hybrid": { "fit": "flat", "wheels": [[0.345, 0.62], [0.345, -0.44]], "gear": 5.4 },
-    "road": { "fit": "drop", "wheels": [[0.335, 0.59], [0.335, -0.41]], "gear": 6.4 }
+    "road": { "fit": "drop", "wheels": [[0.335, 0.59], [0.335, -0.41]], "gear": 6.4 },
+    "safety": { "fit": "upright", "wheels": [[0.355, 0.65], [0.355, -0.47]], "gear": 4.8 },
+    "loop": { "fit": "upright", "wheels": [[0.345, 0.65], [0.345, -0.48]], "gear": 4.4 }
   }
 }

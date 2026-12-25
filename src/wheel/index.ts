@@ -8,6 +8,7 @@ import { tempo } from "../games/tempo";
 import { rows } from "../player/move.ts";
 import { waiting } from "../rides/needs.ts";
 import { offered, taps } from "../seats/places.ts";
+import { past } from "../past";
 import { skies } from "../skies";
 import { world } from "../world";
 import { aimed, all, assigned, inUse, isOn, pages, type Press, pressed, quicks, type Slot } from "./slots.ts";
@@ -15,7 +16,7 @@ import { aimed, all, assigned, inUse, isOn, pages, type Press, pressed, quicks, 
 const KEEP = "quick", SLOW = 0.18, STILL = 0.02, REACH = 70, KEYS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
 const saved = (): unknown => { try { return JSON.parse(localStorage.getItem(KEEP) ?? "[]"); } catch { return []; } };
 /** The word a slot waits for, such as snow, or null when he can take it now. */
-export const barred = (s: Slot): string | null => s.hand && s.hand !== "empty" ? waits(uni.uT.value) : (s.set?.ride ? waiting(rows, skies().snow)[s.set.ride] ?? null : null);
+export const barred = (s: Slot): string | null => s.hand && s.hand !== "empty" ? waits(uni.uT.value) : (s.set?.ride ? waiting(rows, skies().snow, past())[s.set.ride] ?? null : null);
 export const lit = (s: Slot): boolean => isOn(s, { ...world.get(), fly: sky.up ? world.get().fly : null, ride: sky.up ? null : world.get().ride }, see("hand"));
 
 let last = all.get("pistol"), push: [number, number] = [0, 0], page = 0, over: string | null = null;
@@ -33,8 +34,8 @@ const turn = (by: number): void => { const now = see("wheel"); if (now) { push =
 const take = (): void => { const now = see("wheel"); shut(); if (now?.at != null) use(pages[now.page].slots[now.at]); };
 /** The mouse pushes the wheel as a stick does, from wherever it is. */
 export const pushed = (dx: number, dy: number): void => { const x = push[0] + dx / REACH, y = push[1] - dy / REACH, far = Math.max(1, Math.hypot(x, y)); push = [x / far, y / far]; };
-const BUSY = ["map", "find", "tell", "world", "sheet", "menu", "over", "cover"], RIDES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.ride)), SKY = pages.findIndex(({ slots }) => slots.some((s) => s.set?.fly)), DONE: Press = { since: Infinity, open: false };
-interface Button { action: string; press: Press; tap: () => void; page: () => number; /** Held with the right thumb, so the left stick chooses. */ thumb: boolean }
+const BUSY = ["map", "find", "tell", "world", "sheet", "menu", "over", "cover"], RIDES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.ride)), SKY = pages.findIndex(({ slots }) => slots.some((s) => s.set?.fly)), CITIES = pages.findIndex(({ slots }) => slots.some((s) => s.set?.style)), DONE: Press = { since: Infinity, open: false };
+interface Button { action: string; press: Press; tap: () => void; page: () => number; /** Held with the right thumb, so the left stick chooses. */ thumb: boolean; /** The layer it works over all the same. */ over?: string }
 /** With a gun in his hand the same button loads it: Square on a pad, R on a keyboard, as everywhere. */
 const loads = (): boolean => see("hand") !== "empty" && input.run("reload") === true;
 /** Each button that opens the wheel, what a tap of it does, and the page it opens. */
@@ -42,6 +43,7 @@ const buttons: Button[] = [
   { action: "wheel", thumb: false, press: { since: null, open: false }, page: () => (see("hand") !== "empty" ? 0 : world.get().ride !== "walk" ? RIDES : sky.up ? SKY : page), tap: () => { const now = inUse(world.get(), see("hand")); if (now) away(now); else if (world.get().ride !== "walk") world.set({ ride: "walk" }); else if (last) use(last); } },
   { action: "board", thumb: true, press: { since: null, open: false }, page: () => RIDES, tap: () => { if (input.device() === "mouse" && loads()) return; if (world.get().ride !== "walk" || learning.on || input.run("take") !== true) input.run("board"); } },
   { action: "arms", thumb: true, press: { since: null, open: false }, page: () => 0, tap: () => { if (input.device() === "pad" && loads()) return; for (const what of taps(offered)) if (input.run(what) === true) return; } },
+  { action: "swap", thumb: false, over: "map", press: { since: null, open: false }, page: () => CITIES, tap: () => { input.run("swap"); } },
 ];
 export const wheel = {
   turn,
@@ -53,8 +55,9 @@ export const wheel = {
   take: (): void => { take(); for (const b of buttons) if (b.press.open) b.press = DONE; },
   step: (): void => {
     if (input.layers.includes("sheet")) tempo.slow(0, STILL);
-    const t = performance.now() / 1000, busy = BUSY.some((l) => input.layers.includes(l));
+    const t = performance.now() / 1000, open = BUSY.filter((l) => input.layers.includes(l));
     for (const b of buttons) {
+      const busy = open.some((l) => l !== b.over);
       if (!b.press.open && (busy || buttons.some((other) => other.press.open))) { b.press = input.hold(b.action) > 0.3 ? DONE : { since: null, open: false }; continue; }
       const [next, did] = pressed(b.press, input.hold(b.action) > 0.3, t);
       b.press = next;
