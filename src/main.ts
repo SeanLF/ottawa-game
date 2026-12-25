@@ -55,6 +55,7 @@ import { sky } from "./sky";
 import { clockwork } from "./skies";
 import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
+import { paving } from "./stone/stone";
 import { type Named, streetAt } from "./streets";
 import { traffic } from "./traffic";
 import { type Transit, transit } from "./transit";
@@ -230,6 +231,7 @@ const measure = (raw: number, now: number): void => {
 MeshoptDecoder.useWorkers(2);
 city.grow();
 lifts(renderer);
+void paving();
 beat.start(renderer, (now) => {
   nerd.begin();
   log.begin();

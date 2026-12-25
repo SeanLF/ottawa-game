@@ -72,7 +72,7 @@ export const image = async (src: string, colour: boolean, size = 0, flip = true)
   if (colour && chip) await upload(t);
   return t;
 };
-export const mesh = (at: number[], index: number[] | null, extra: Record<string, [list: number[], width: number]>, material: THREE.Material, depth: THREE.Material | null, shadow: boolean): THREE.Mesh => {
+export const mesh = (at: number[], index: number[] | null, extra: Record<string, [list: number[] | Float32Array, width: number]>, material: THREE.Material, depth: THREE.Material | null, shadow: boolean): THREE.Mesh => {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
   for (const [k, [list, n]] of Object.entries(extra)) g.setAttribute(k, new THREE.Float32BufferAttribute(list, n));

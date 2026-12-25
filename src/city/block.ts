@@ -24,6 +24,7 @@ import { pool, type Wet } from "../player/wet.ts";
 import { water } from "../water";
 import { groundMaterial } from "./look";
 import { drops } from "./slope";
+import { pavingOf } from "../stone/stone";
 
 export interface Block {
   i: number; j: number; n: number; grain: number; kerb: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
@@ -92,7 +93,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) ga.push(x0 + x * 2, G[y * n + x], -(y0 + y * 2));
   for (let y = 0; y < n - 1; y += 1) for (let x = 0; x < n - 1; x += 1) { const o = y * n + x; gi.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
   const [maskMap, driveMap, paveMap] = await Promise.all([image(d.mask, false, 0, false), image(d.drive, false, 0, false), d.pave ? image(d.pave, false, 0, false).then((t) => Object.assign(t, { format: THREE.RedFormat })) : null]);
-  const land = mesh(ga, gi, { drop: [Array.from(drops(G, n)), 1] }, groundMaterial(plot, maskMap, driveMap, paveMap), null, false);
+  const laid = pavingOf(x0, y0, n, 2), land = mesh(ga, gi, { drop: [Array.from(drops(G, n)), 1], ...laid.side }, groundMaterial(plot, maskMap, driveMap, paveMap, laid.uniforms), null, false);
   land.renderOrder = 2;
   land.geometry.setIndex(LEVELS[0]);
   group.add(land);
