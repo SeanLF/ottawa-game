@@ -36,6 +36,7 @@ import { furniture } from "./furniture";
 import { houses } from "./houses";
 import { type Inside, inside } from "./inside";
 import { type Buildings, buildings } from "./inside/buildings";
+import * as justice from "./inside/justice";
 import { roomy } from "./landing";
 import { around } from "./around";
 import { landmarks } from "./landmarks";
@@ -351,7 +352,7 @@ const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave,
 known.catch(() => ui.broken());
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine)), start = performance.now();
 input.on("stats", nerd.cycle);
-if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, now: () => uni.uT.value, happen, onHappen, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
+if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, justice, now: () => uni.uT.value, happen, onHappen, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
 
 /** What has to stand around him before the city is shown. Everything else may still arrive, but farther away. */
 /** Parts whose absence would look broken near him. Everything else comes when it is ready. */
