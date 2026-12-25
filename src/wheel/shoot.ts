@@ -10,6 +10,8 @@ import { type Fly, flyers } from "../fly/flight.ts";
 import type { Drawer, Riding } from "../player/cycle";
 import { rows, type Vehicle } from "../player/move.ts";
 import { drawers } from "../rides";
+import type { BladeId } from "../melee/blades.ts";
+import { shapes, stuff } from "../melee/shapes";
 import { world } from "../world";
 
 /** Makes the wheel's pictures out of the city's own models: run src/wheel/shoot.py. */
@@ -65,6 +67,8 @@ const thing = async (url: string, turn: number, eye: [number, number, number], h
   scene.add(model);
   taken(scene, eye, high, tall, along);
 };
+/** What he swings, made in code and laid across the picture. */
+const blade = async (id: BladeId, turn: number, high: number, tall: number) => { const scene = stage(), mesh = new THREE.Mesh(shapes[id](), stuff()); mesh.rotation.z = turn; mesh.position.set(Math.sin(turn) * 0.45, -Math.cos(turn) * 0.45, 0); scene.add(mesh); taken(scene, [0.12, 0.2, 1], high, tall); };
 /** Everything on one sheet, to choose from. */
 const rack = async (names: string[]) => {
   const across = 8, rows = Math.ceil(names.length / across), w = 1600 / across, h = 1200 / rows, told: string[] = [];
@@ -83,5 +87,5 @@ const rack = async (names: string[]) => {
   }
   return told.join("\n");
 };
-Object.assign(window, { shoot: { ride, flyer, body, thing, rack } });
+Object.assign(window, { shoot: { ride, flyer, body, thing, blade, rack } });
 document.body.dataset.ready = "";

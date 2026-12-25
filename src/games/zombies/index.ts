@@ -11,7 +11,7 @@ import type { Kind } from "../register";
 import { type Door, doorNear, type Nearing, nearing, SHUT } from "../shelter";
 import type { Blow, Body, Part } from "./gun";
 import { noise } from "./noise";
-import { type GunId, isGun } from "./guns.ts";
+import { type ArmId, isArm } from "../../melee/blades.ts";
 import { rack } from "./rack";
 import { CALM, long, next, pallor, petted, posed, type Soul } from "./soul";
 import { headingTo } from "../../people/steer";
@@ -80,7 +80,7 @@ export const start: Module["start"] = async (stage, row) => {
     for (const b of [...crowd.people, ...crowd.dogs()]) if (isWell(b) && grazed(from, way, b, reach + 2)) mindOf(b).duck = uni.uT.value;
   }, town: { ground: stage.ground, street: stage.street } });
   /** What he chose on the wheel; with empty hands he would be lost here. */
-  const weapon = (): GunId => { const id = see("hand"); return isGun(id) ? id : "pistol"; };
+  const weapon = (): ArmId => { const id = see("hand"); return isArm(id) ? id : "pistol"; };
   gun?.fetch("pistol");
   const hunt = (b: Being, m: Mind, prey: Being[], t: number, dt: number): void => {
     if (t - m.hurt < long("jolt")) return;
@@ -211,7 +211,7 @@ export const start: Module["start"] = async (stage, row) => {
       if (!over && begun >= 0 && !undead.length && !sick && t - begun > Math.max(1, lasts(grows))) finish(false, t);
       const age = ends ? performance.now() / 1000 - ends.since : 0, card = ends !== null && falls(age).card;
       if (ends?.bitten) { me.x = lay.x; me.y = lay.y; }
-      const { up: held, aim, rounds, hits } = gun?.state() ?? { up: false, aim: 0, rounds: 0, hits: 0 }, now: Board = { hearts: [Math.max(0, rules.hearts - bitten), rules.hearts], counts: [{ says: "Rounds", value: rounds }, { says: "People", value: well }, { says: "Zombies", value: undead.length + sick }], sight: held ? (aim > 0.5 ? "aim" : "hip") : "off", hits, hurts: bitten, line: lineOf(t), drained: ends?.bitten ?? false, end: card ? ends?.end : undefined, again: card && over !== "" }, key = JSON.stringify(now);
+      const { up: held, aim, rounds, hits } = gun?.state() ?? { up: false, aim: 0, rounds: 0, hits: 0 }, now: Board = { hearts: [Math.max(0, rules.hearts - bitten), rules.hearts], counts: [...(rounds === null ? [] : [{ says: "Rounds", value: rounds }]), { says: "People", value: well }, { says: "Zombies", value: undead.length + sick }], sight: held ? (aim > 0.5 ? "aim" : "hip") : "off", hits, hurts: bitten, line: lineOf(t), drained: ends?.bitten ?? false, end: card ? ends?.end : undefined, again: card && over !== "" }, key = JSON.stringify(now);
       if (key !== told) { told = key; stage.board(now); }
     },
     eyes: (camera) => {

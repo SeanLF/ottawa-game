@@ -1,0 +1,87 @@
+import * as THREE from "three";
+import type { View } from "../games";
+import { type Blow, type Body, boxed, boxOf, type Part, struck, type Triple } from "../games/zombies/gun.ts";
+import type { noise } from "../games/zombies/noise.ts";
+import type { Town } from "../games/zombies/shooter";
+import { sparks } from "../games/zombies/sparks";
+import { strikes } from "../games/zombies/strikes";
+import { tempo } from "../games/tempo";
+import { input } from "../controls";
+import { me, uni } from "../core";
+import { rumble } from "../player/feel";
+import { hold } from "../player/hold";
+import type { Ride } from "../traffic";
+import { type Blade, type BladeId, frameAt, lands, STILL, swept, swung } from "./blades.ts";
+import { body } from "./body";
+import { shapes, stuff } from "./shapes";
+
+const EYES = 0.6, EARLY = 0.3, SIDEWAYS = 0.9, CHEST = 1.15, HIPS = -0.42, KICK = 0.02;
+const bearing = (x: number, y: number) => ({ left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look), far: Math.hypot(x - me.x, y - me.y) });
+/** Something he swings. It has the same outside as a gun, so the rack does not mind which one it holds. */
+export const club = async <T extends Body>(view: View, make: Blade & { id: BladeId }, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part, blow: Blow) => void, others: () => readonly T[] = () => [], town: Town = { ground: () => 0, street: () => null }, bleeds: (body: T) => boolean = () => false) => {
+  const own = await body(view.scene, shapes[make.id](), stuff(), make.hands === 2 ? [1, 1] : [0.45, 1]), fly = sparks(view.scene, town.ground), { camera } = view, way = new THREE.Vector3(), spot = new THREE.Vector3();
+  await view.warm([...own.all, fly.all]);
+  let up = false, held = false, pressed = -9, stroke = STILL, hits = 0, step = 0, speed = 0, time = 0, was = { x: me.x, y: me.y };
+  const calm = (): number => 1, grab = { press: (button: number): void => { if (button === 0) pressed = uni.uT.value; }, release: (): void => {}, calm };
+  const raise = (on: boolean): void => {
+    if (on === up) return;
+    up = on;
+    pressed = -9;
+    stroke = STILL;
+    if (on) input.on("reload", () => false);
+    hold.now = on ? own.hold : null;
+    if (!on) { own.hold.figure.whole.visible = false; own.hold.carry(0); own.first(camera, false, 0, 0); }
+    view.seize(on ? grab : null);
+  };
+  /** The blow lands: on people, else on what stands before him. */
+  const strikesNow = (targets: readonly T[]): void => {
+    camera.getWorldDirection(way);
+    const from: Triple = [me.x, me.y, camera.position.y], to: Triple = [way.x, -way.z, way.y], all = [...targets, ...others()], met = swept(me, all, make), exact = struck(from, to, all, make.reaches + 0.4), side = stroke.how === "forehand" ? 1 : -1, push = { x: Math.cos(me.look) - Math.sin(me.look) * side * SIDEWAYS, y: Math.sin(me.look) + Math.cos(me.look) * side * SIDEWAYS }, long = Math.hypot(push.x, push.y), sound = make.sound;
+    for (const b of met) {
+      const part: Part = exact?.body === b ? exact.part : me.tilt < HIPS ? "leg" : "chest", off = (me.y - b.y) * Math.cos(b.face) - (me.x - b.x) * Math.sin(b.face), high = part === "head" ? 1.52 : part === "leg" ? 0.5 : CHEST, { tone, chips, dust } = bleeds(b) ? strikes.flesh : strikes.cloth, at: Triple = [b.x - (b.x - me.x) * 0.15, b.y - (b.y - me.y) * 0.15, b.z + high * b.size];
+      fly.over(b.x, b.y);
+      fly.chips(at, [push.x / long, push.y / long, 0.4], tone, make.sound === "steel" ? chips : Math.ceil(chips / 3));
+      fly.dust(at, [push.x / long, push.y / long, 0.2], tone, dust);
+      sounds.strikes(sound, "body", bearing(b.x, b.y));
+      hits += 1;
+      hit(b, part, { way: { x: push.x / long, y: push.y / long, z: 0.1 }, high, side: Math.abs(off) < 0.2 ? "middle" : off > 0 ? "left" : "right", push: make.push, by: make.id });
+    }
+    if (met.length) { tempo.halt(make.halts); rumble("shot", make.shakes, 0.5, 110); return; }
+    const low: Triple = [me.x, me.y, camera.position.y - 0.45], flat: Triple = [Math.cos(me.look), Math.sin(me.look), 0], car = boxed(low, flat, (town.street()?.rides ?? []).filter((r: Ride) => r.fleet !== "bikes" && Math.hypot(r.x - me.x, r.y - me.y) < 8).map(boxOf), make.reaches), wall = view.hit(innerWidth / 2, innerHeight / 2), far = wall ? Math.hypot(wall.x - me.x, wall.y - me.y) : Infinity;
+    if (!car && (!wall || far > make.reaches)) return;
+    const at: Triple = car ? [low[0] + flat[0] * car.far, low[1] + flat[1] * car.far, low[2]] : [wall!.x, wall!.y, wall!.z], back: Triple = [-flat[0], -flat[1], 0.5], { tone, chips, dust, sparks: glints } = strikes[car ? "metal" : wall!.kind === "ground" ? "road" : "stone"];
+    fly.over(at[0], at[1]);
+    fly.chips(at, back, tone, chips);
+    fly.dust(at, back, tone, dust);
+    if (car || sound === "steel") fly.glints(at, back, Math.max(6, glints));
+    sounds.strikes(sound, "wall", bearing(at[0], at[1]));
+    if (car) sounds.lands("metal", bearing(at[0], at[1]));
+    rumble("wall", make.shakes * 0.8, 0.4, 80);
+  };
+  return {
+    own, calm,
+    state: () => ({ up, aim: 0, rounds: null, loads: false, hits }),
+    step: (dt: number, on: boolean, targets: readonly T[]): { bang: boolean } => {
+      const t = uni.uT.value, pad = input.hold("fire") > 0.45, far = Math.min(1, Math.hypot(me.x - was.x, me.y - was.y));
+      raise(on);
+      if (dt) speed += (far / dt - speed) * (1 - Math.exp(-12 * dt));
+      step += far * 3.1;
+      was = { x: me.x, y: me.y };
+      fly.step(dt);
+      if (up) {
+        if (pad && !held) pressed = t;
+        let jumps = false;
+        if (t - pressed < EARLY) { const next = swung(stroke, make, t); if (next !== stroke) { stroke = next; pressed = -9; jumps = true; sounds.swish(make.sound); } }
+        if (lands(stroke, make, time, t)) strikesNow(targets);
+        const tail = make.hands === 1 ? "-one" : "", ready = own.table.acts[`ready${tail}`], act = own.table.acts[`${stroke.how}${tail}`], frame = frameAt(stroke, make, own.table.meets[stroke.how], act[1], t), eyes = Math.hypot(camera.position.x - me.x, camera.position.z + me.y) < EYES;
+        own.pose(frame === null ? ready[0] + (t * ready[2]) % (ready[1] - 1) : act[0] + frame, dt, jumps);
+        own.first(camera, eyes, step, Math.min(1, speed / 1.6));
+        if (frame !== null) camera.rotateZ((stroke.how === "forehand" ? 1 : -1) * KICK * Math.sin(Math.PI * frame / act[1]));
+      }
+      held = pad;
+      time = t;
+      return { bang: false };
+    },
+    stow: (): void => { raise(false); input.on("reload", () => {}); own.stow(); fly.stow(); spot.set(0, 0, 0); },
+  };
+};
