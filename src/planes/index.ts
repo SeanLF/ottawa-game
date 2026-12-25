@@ -20,7 +20,7 @@ export interface Heard { now: number; at: number; live: boolean; next: number; p
 interface Seen { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; pitch: number; bank: number; speed: number; flies: boolean; wreck?: boolean; marks?: number }
 const MOST = 64, FIELD = [2060, -10924] as const, HIGH = 7800, LINE = 13000, NEAR = 4000, DOWN = 2200, STAND = 45, SHOWN = 2500, G = 9.81;
 /** A broken one lies on its belly, a little on one wing: how far down, and how far over. Smoke comes from the engine on that side. */
-const BELLY = 1.15, TIPPED = 0.07, /** Slower than this it stands at its gate, in metres per second. */ STILL = 1, SMOKES = { at: [-5.7, 1.8, 3], to: [0, 1, 0], fume: true }, /** How near his own engines sound, idle and at full power, in metres. */ IDLE = 900, FULL = 60;
+const BELLY = 1.15, TIPPED = 0.07, /** Up to this speed on the ground, in metres per second, he can still get into it: it taxies at 9. */ CATCH = 12, SMOKES = { at: [-5.7, 1.8, 3], to: [0, 1, 0], fume: true }, /** How near his own engines sound, idle and at full power, in metres. */ IDLE = 900, FULL = 60;
 const soft = (a: number, b: number, v: number): number => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 /** The planes around the airport: the real ones while the city shows this very minute, a few invented ones otherwise. */
 export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, ground: (x: number, y: number) => number | null, ready: (x: number, y: number) => boolean) => {
@@ -63,7 +63,7 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
     const now = clock(), dream = me.dream > 0.5, { now: minute, month } = world.get(), real = minute && live && !dream, eye = camera.position, near = Math.hypot(me.x - FIELD[0], me.y - FIELD[1]);
     ask(now);
     const moving = (real ? heard(now, dt) : invented(now, dream)).filter((m) => !jet.gone.has(m.id)), still = standing(dream).filter((s) => !moving.some((m) => !m.flies && Math.hypot(m.x - s.x, m.y - s.y) < STAND)), cold = month < 4 || month > 10 ? HIGH : HIGH + 700;
-    jet.near = near > SHOWN ? [] : [...still, ...moving].filter((p) => !p.flies).map(({ id, kind, coat, x, y, z, way, speed }): Parked => ({ id, kind, coat, x, y, z, way, rolls: speed > STILL }));
+    jet.near = near > SHOWN ? [] : [...still, ...moving].filter((p) => !p.flies).map(({ id, kind, coat, x, y, z, way, speed }): Parked => ({ id, kind, coat, x, y, z, way, rolls: speed > CATCH }));
     const own = jet.left.map((p): Seen => ({ ...p, z: (ground(p.x, p.y) ?? home) - (p.wreck ? BELLY : 0), pitch: 0, bank: p.wreck ? TIPPED : 0, speed: 0, flies: false }));
     if (!smoke && own.some((p) => p.wreck)) smoke = plume(scene, 4);
     smoke?.begin();
