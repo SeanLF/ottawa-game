@@ -21,6 +21,8 @@ import { engined, glass } from "./state.ts";
 const LOOKS = 0.25, SHOW = 1600, AGAIN = 1, STEPS = 0.6, BESIDE = 0.55, LEVEL = 1.2, TRIES = 2.4, { says, door, sleeps } = table;
 interface City {
   walker: Player;
+  /** Does he stand at the bar inside, with somebody behind it? */
+  counter: () => boolean;
   /** The boards of the houses around him, as they hang in the city he is in. */
   signs: () => Iterable<{ signs?: Sign[] }>;
   ground: (x: number, y: number) => number | null;
@@ -30,17 +32,18 @@ interface City {
   leaves: () => number;
 }
 /** Offers him a drink at the door of an open bar, and does with him what it does. */
-export const drinking = ({ walker, signs, ground, free, fade, leaves }: City): { step: (dt: number) => void } => {
+export const drinking = ({ walker, counter, signs, ground, free, fade, leaves }: City): { step: (dt: number) => void } => {
   let since = 0, said = 0, offers = "", trips = Infinity, carried = false, coat = Infinity;
   /** On his way into sleep: when the next thing happens, and the seat he will wake up on. */
   let sleep: { at: number; does: "sinks" | "lies" | "wakes"; seat: Seat | null } | null = null;
   const mine = (): boolean => offers !== "" && see("told") && see("notice").says === offers;
-  const may = (): boolean => { const { game, camera, ride } = world.get(); return see("ready") && game === "none" && camera !== "photo" && ride === "walk" && see("hand") === "empty" && !sleep && !leaves() && me.lift < 0.5 && !walker.indoors() && !walker.trip() && walker.speed() < door.pace && !offered.seated && !offered.now && !offered.prize && input.layers.every((l) => l === "thumb"); };
+  const may = (): boolean => { const { game, camera, ride } = world.get(); return see("ready") && game === "none" && camera !== "photo" && ride === "walk" && see("hand") === "empty" && !sleep && !leaves() && me.lift < 0.5 && (!walker.indoors() || counter()) && !walker.trip() && walker.speed() < door.pace && !offered.seated && !offered.now && !offered.prize && input.layers.every((l) => l === "thumb"); };
   const pour = () => { const { says: drink, price } = table.pours[world.get().style]; return { price, says: filled(says.buy, { drink, price: money(price, past()) }) }; };
   /** Does he stand at a bar that is open? */
   const here = (): boolean => {
     const { hour, style } = world.get();
     if (!may() || !(versionOf(style)?.open || pours(hour)) || byGrave(me, table.memorial)) return false;
+    if (walker.indoors()) return true;
     for (const { signs: all } of signs()) for (const s of all ?? []) if (before(s, me) < Infinity && (past() ? oldBar(s[6], s[7]) : useOf(s[7]) === "night")) return true;
     return false;
   };
@@ -63,7 +66,7 @@ export const drinking = ({ walker, signs, ground, free, fade, leaves }: City): {
   };
   const wakes = (t: number): void => {
     const { now, hour } = world.get(), seat = bench();
-    if (seat) { Object.assign(me, { x: seat.x + Math.cos(seat.face) * BESIDE, y: seat.y + Math.sin(seat.face) * BESIDE, lift: 0, tilt: 0 }); walker.stand(ground(me.x, me.y)); walker.turn(seat.face); }
+    if (seat) { Object.assign(me, { x: seat.x + Math.cos(seat.face) * BESIDE, y: seat.y + Math.sin(seat.face) * BESIDE, lift: 0, tilt: 0, indoors: null }); walker.stand(ground(me.x, me.y)); walker.turn(seat.face); }
     walker.rises();
     if (!now) world.set({ hour: (hour + sleeps.hours) % 24 });
     glass.set(SOBER);

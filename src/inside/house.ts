@@ -12,8 +12,11 @@ import type { Opening, Portal } from "./portal";
 export type World = (eye: THREE.PerspectiveCamera) => void;
 /** What moves in the doorways: the leaves, and a bright sheet for the street while the city is not drawn. */
 export interface Leaves { day: THREE.MeshBasicMaterial; street: THREE.Object3D; own: THREE.Object3D; /** Whether one cannot look through this door now: the city behind it is not drawn. */ closed?: (l: Lane) => boolean; step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number) => void }
+export type Seen = { o: Opening; box: NonNullable<ReturnType<Portal["boxOf"]>> };
 interface Walls { outdoors: THREE.Scene; scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; plan: Plan; view: Portal; leaves: (gates: ReturnType<typeof lanes>) => Leaves; /** Whether his eye may look in already. */ shown: () => boolean; /** Whether he is in this house, not in another one. */ holds: () => boolean }
-const TRICKLE = 45, HOLD = 4, SETTLE = 900, WARM = new THREE.Color(0.72, 0.64, 0.52);
+const TRICKLE = 45, HOLD = 4, SETTLE = 900;
+/** What one sees through an open door before the room is drawn. */
+export const WARM = new THREE.Color(0.72, 0.64, 0.52);
 
 /** One house with doors on the street: the one rule for whether he is in it, which walls hold him, what the floor is, and how one world shows through the doors of the other. */
 export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, shown, holds }: Walls) => {
@@ -21,7 +24,7 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
   for (const s of plan.stories) sides[s.level] = lanes({ ...plan, doors: plan.doors.filter((d) => d.level === s.level) }).inner;
   const walk = rules(plan, sides), doors = leaves(gates), pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near), way = new THREE.Vector3();
   const openings = new Map<Lane, Opening>(gates.all.map((l) => [l, { at: spotOf(l.door, 0, sizes.front), out: l.door.out, half: l.door.half, low: l.door.street, high: l.door.street + l.high }]));
-  let turn = 0, settling = SETTLE, seen: { o: Opening; box: NonNullable<ReturnType<Portal["boxOf"]>> }[] = [];
+  let turn = 0, settling = SETTLE, seen: Seen[] = [];
   const within = (): boolean => me.indoors !== null && me.indoors !== undefined && holds();
   const nearest = (x: number, y: number): Lane => gates.all.reduce((a, b) => (Math.hypot(b.door.at[0] - x, b.door.at[1] - y) < Math.hypot(a.door.at[0] - x, a.door.at[1] - y) ? b : a));
   const room: World = (eye) => {
@@ -101,6 +104,6 @@ export const house = ({ outdoors, scene, renderer, camera, plan, view, leaves, s
       if (seen.length) view.draw(camera, seen, doors.day.color, city, true);
     },
   };
-  return { gates, doors, within, base, /** Whether one looks through a door of it now. */ peeked: () => seen.length > 0 };
+  return { gates, doors, within, base, room, /** Its doors that are in view now. */ sights: (): readonly Seen[] => seen, /** Whether one looks through a door of it now. */ peeked: () => seen.length > 0 };
 };
 export type House = ReturnType<typeof house>;

@@ -7,13 +7,14 @@ import type { Segment } from "./plan";
 import { Shell, type Tint } from "./shell";
 
 const WOOD: Tint = [0.2, 0.09, 0.033], BRASS: Tint = [0.75, 0.52, 0.2], BRONZE: Tint = [0.15, 0.085, 0.034], OUT = 0.05, WIDE = 1.9, SQUARE = 1.45, PEOPLE = 1.8, MORE = 3;
+interface Doorway extends Pick<Blueprint, "approach" | "at" | "facing" | "street"> { door: Pick<Blueprint["door"], "case" | "leaves">; /** How high the leaves are, where there is glass over them. */ tall?: number; tint?: Tint; /** Half the width of the bright sheet that stands for the street. */ sheet?: number; /** How near he comes before they open. */ wake?: number }
 /** The old doors of a house: two leaves of wood and glass, or heavy ones of bronze or wood, that open to the street before whoever comes. */
-export const swings = (outdoors: THREE.Scene, hall: THREE.Scene, { door: { case: frame, leaves: made }, approach, ...site }: Pick<Blueprint, "door" | "approach" | "at" | "facing" | "street">) => (gates: Lanes): Leaves => {
+export const swings = (outdoors: THREE.Scene, hall: THREE.Object3D, { door: { case: frame, leaves: made }, approach, tall, tint: own1 = WOOD, sheet, wake = sizes.wake, ...site }: Doorway) => (gates: Lanes): Leaves => {
   const own = new THREE.Group(), day = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), bright = new Shell(), wood = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 }), glass = new THREE.MeshStandardMaterial({ color: 0xdfeaea, transparent: true, opacity: 0.16, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false });
-  const solid = made !== "glass", body = made === "bronze" ? BRONZE : WOOD, back = new Map<object, THREE.Object3D>(), street = new THREE.Group();
+  const solid = made !== "glass", body = made === "bronze" ? BRONZE : own1, back = new Map<object, THREE.Object3D>(), street = new THREE.Group();
   const all = gates.all.map((l) => {
-    const { door, high } = l, open = openOf(door);
-    bright.wall([...spotOf(door, -open, sizes.front + 0.02), ...spotOf(door, open, sizes.front + 0.02)] as Segment, door.street, door.street + high, [1, 1, 1], false);
+    const { door } = l, high = tall ?? l.high, open = openOf(door);
+    bright.wall([...spotOf(door, -(sheet ?? open), sizes.front + 0.02), ...spotOf(door, sheet ?? open, sizes.front + 0.02)] as Segment, door.street, door.street + l.high, [1, 1, 1], false);
     const within = new THREE.Group();
     if (solid) { back.set(l, within); street.add(within); }
     const leaves = [-1, 1].map((side) => {
@@ -23,7 +24,7 @@ export const swings = (outdoors: THREE.Scene, hall: THREE.Scene, { door: { case:
         const rows = Math.max(3, Math.round(high / 1.5)), tall = (high - 0.2) / rows;
         for (let k = 0; k < rows; k += 1) for (const q of [0.06, 0.53]) { s.box(line(long * q, long * (q + 0.41)), 0.14 + tall * k, 0.04 + tall * (k + 1), 0.12, body.map((v) => v * 1.35) as Tint); s.box(line(long * (q + 0.07), long * (q + 0.34)), 0.3 + tall * k, tall * (k + 1) - 0.12, 0.15, body); }
         s.box(line(long - 0.13, long - 0.07), 0.8, 1.9, 0.24, BRASS);
-      } else for (const [a, b, low, top] of [[0, 0.14, 0, high], [long - 0.14, long, 0, high], [0.14, long - 0.14, 0, 0.5], [0.14, long - 0.14, high - 0.2, high]]) s.box(line(a, b), low, top, 0.05, WOOD);
+      } else for (const [a, b, low, top] of [[0, 0.14, 0, high], [long - 0.14, long, 0, high], [0.14, long - 0.14, 0, 0.5], [0.14, long - 0.14, high - 0.2, high]]) s.box(line(a, b), low, top, 0.05, body);
       if (made === "glass") { s.box(line(long - 0.09, long - 0.05), 0.85, 1.3, 0.12, BRASS); pane.wall(line(0.14, long - 0.14), 0.5, high - 0.2, [1, 1, 1], false); }
       const m = s.mesh(wood);
       m.castShadow = true;
@@ -63,7 +64,7 @@ export const swings = (outdoors: THREE.Scene, hall: THREE.Scene, { door: { case:
     step: (dt, who, x, y, pace) => {
       for (const one of all) {
         const { door } = one.lane, near = (px: number, py: number, room: number): boolean => Math.abs(outOf(door, px, py) - sizes.front) < room && Math.hypot(px - door.at[0], py - door.at[1]) < room + 1;
-        let goal = near(x, y, Math.max(sizes.wake, pace * 1.1)) ? 1 : 0;
+        let goal = near(x, y, Math.max(wake, pace * 1.1)) ? 1 : 0;
         if (!goal && Math.hypot(x - door.at[0], y - door.at[1]) < 60) for (const list of who) for (const p of list) if (near(p.x, p.y, PEOPLE)) goal = 1;
         const was = Math.max(0, one.wide), next = Math.max(0, Math.min(1, was + Math.sign(goal - was) * Math.min(Math.abs(goal - was), dt / sizes.slide)));
         if (next === one.wide) continue;

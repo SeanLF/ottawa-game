@@ -1,9 +1,10 @@
 import type { Court } from "./court.ts";
+import type { Put } from "./furnish.ts";
 
 export type Point = [x: number, y: number];
 export type Segment = [ax: number, ay: number, bx: number, by: number];
 export interface Plate { outer: Point[]; holes: Point[][] }
-export interface Room { name: string; kind: string; group: string; area: number; at: Point; floor: Plate[]; solid: Segment[]; glass: Segment[]; front: Segment[]; door: Segment | null; shut: boolean; goods?: string[]; once?: string[] }
+export interface Room { name: string; kind: string; group: string; area: number; at: Point; floor: Plate[]; solid: Segment[]; glass: Segment[]; front: Segment[]; door: Segment | null; shut: boolean; goods?: string[]; once?: string[]; /** What stands in it, when a rule of its own has decided that. */ puts?: readonly Put[]; /** The most people in line at its till. */ line?: number }
 export interface Story { court?: Court; level: number; floor: number; ceiling: number; plates: Plate[]; over: Plate[]; holes: Plate[]; walls: Segment[]; rails: Segment[]; rooms: Room[]; ways: number[][] }
 export interface Ramp { levels: [number, number]; low: Point; high: Point; /** Half its width, where it is not an escalator of the usual size. */ half?: number; /** A stair that does not move and has no belt in the middle. */ still?: boolean }
 /** A flat floor that may slope: its box, and its height at the near left corner, the near right one and the far left one. */

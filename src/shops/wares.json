@@ -24,6 +24,7 @@
     { "id": "games", "kinds": ["toys", "video_games"], "wares": ["rounds"] },
     { "id": "sport", "kinds": ["sports"], "wares": ["water", "soup", "rounds", "tin", "vest"] },
     { "id": "tech", "kinds": ["electronics", "mobile_phone", "telecommunication"], "wares": ["hatch", "van", "plough"] },
+    { "id": "hardware", "kinds": ["hardware"], "wares": ["water", "tin", "rounds"] },
     { "id": "big", "kinds": ["department_store"], "wares": ["water", "sandwich", "tin", "rounds", "vest", "puffer", "parka", "wool", "hatch", "van"] }
   ]
 }

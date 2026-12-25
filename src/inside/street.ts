@@ -1,0 +1,186 @@
+import * as THREE from "three";
+import type { Block } from "../city/block";
+import { me, uni } from "../core";
+import { draws } from "../day/busy.ts";
+import { day } from "../day/index";
+import { table as hours } from "../day/shape.ts";
+import { margin } from "../day/shut.ts";
+import { pours } from "../drink/rules.ts";
+import { outlines } from "../houses/outline.ts";
+import { standing } from "../houses/lot.ts";
+import { banks } from "../seats/places.ts";
+import { versionOf } from "../versions";
+import { layers, world } from "../world";
+import { apart } from "./blueprint";
+import type { Piece } from "./furnish";
+import { type Guest, placing, seatsOf } from "./guests";
+import { house, type Seen, WARM, type World } from "./house";
+import type { Inside } from "./index";
+import { layout, LEVEL, planOf } from "./layout";
+import type { Point } from "./plan";
+import places from "./places.json";
+import type { Portal } from "./portal";
+import { type House, type Premise, premises } from "./premises";
+import table from "./premises.json";
+import { type Public, visitors } from "./public";
+import { ready, type Work } from "./ready";
+import { storefront, toneOf } from "./shopfront";
+import { lampsAt, shell } from "./shoproom";
+import { surroundings } from "./surroundings";
+import { swings } from "./swing";
+import { type Goods, things } from "./things";
+import { tillAt } from "./till";
+
+/** Metres to a door within which its shop is built, beyond which it goes again, and within which one looks in through the glass. */
+const NEAR = 32, FAR = 46, SHOWS = 15, MOST = 3, CLOSER = 5, REACH = 3, SCAN = 0.4, BITE = 2.5, WAKE = 2.4, CELL = 128, PATIENCE = 600, SKY = 1.75, SUN = 0.9, QUIET = 0.2, PEOPLE = 9973;
+interface City {
+  outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; view: () => Portal;
+  /** The blocks with the houses of the city he is in. */ blocks: () => ReadonlyMap<string, Block>;
+  height: (x: number, y: number) => number | null;
+  /** The outlines of the houses that have doors of their own; null while they are not known yet. */ taken: () => readonly Point[][][] | null;
+  /** The house he is in. */ now: () => Inside | null;
+}
+type Shop = Inside & { premise: Premise; far: () => number; built: () => boolean; all: THREE.Group; people: () => readonly Guest[]; sights: () => readonly Seen[]; room: World; drop: () => void };
+/** Is it open at this hour? A bar keeps the hours at which it pours, and in a city that never sleeps everything is open. */
+export const opens = ({ kind }: Pick<Premise, "kind">): boolean => {
+  const { hour, style } = world.get(), row = hours.rooms.find((r) => r.room === kind.hours);
+  return versionOf(style)?.open === true || (kind.hours ? !row || margin(row, day(), hour) > 0 : pours(hour));
+};
+/** The shops along the streets. Nothing about one is written down: its room follows from its front and its house, and only the nearest few exist at a time. They share one scene with one set of lights and people. */
+export const street = ({ outdoors, renderer, camera, view, blocks, height, taken, now }: City) => {
+  const scene = new THREE.Scene(), prep = ready(renderer, scene, () => {}), found = new WeakMap<Block, Premise[]>(), live: Shop[] = [], skins = new Map<THREE.Material, THREE.Material>(), pieces: Piece[] = [];
+  const sun = new THREE.DirectionalLight(0xfff1dc, SUN), sky = new THREE.HemisphereLight(0xfffaf0, 0xe9d9c2, SKY), skin = (m: THREE.Material): THREE.Material => { const had = skins.get(m) ?? m.clone(); skins.set(m, had); return had; };
+  let begun = false, broken = false, stands: Awaited<ReturnType<typeof visitors>> | null = null, standers: Public | null = null, since = 0, room: World | null = null;
+  sun.position.set(0.35, 1, 0.25);
+  const wait = function* (all: Promise<unknown>): Work { let left = true; all.finally(() => { left = false; }); for (let k = 0; k < PATIENCE && left; k += 1) yield "wait"; };
+  const begin = function* (): Work {
+    yield* surroundings(renderer, scene);
+    prep.light(sky);
+    prep.light(sun);
+    yield* wait(Promise.all([
+      Promise.all(["index", "winter", "court"].map((f) => fetch(`/models/shop/${f}.json`).then((r) => r.json() as Promise<Piece[]>))).then((l) => { pieces.push(...l.flat(), ...(places.kit as unknown as Piece[])); }),
+      visitors(scene).then((v) => { stands = v; }),
+    ]).catch((e) => { broken = true; console.warn("no shops along the street", String(e)); }));
+    yield* prep.warm();
+  };
+  /** Everybody in all shops that exist: one list, because they are drawn together. */
+  const gather = (): void => {
+    if (!stands) return;
+    const all = live.flatMap((s) => s.people()), work = stands({ name: "", half: 0, doors: [], ramps: [], stories: [], outline: [], look: { floor: "", floorTile: 1, ceiling: "", bulkhead: "" } }, [], [], (p) => { standers = p; }, all);
+    while (!work.next().done);
+  };
+  const make = (premise: Premise): Shop => {
+    const puts = layout(premise, pieces), plan = planOf(premise, puts), [story] = plan.stories, [gate] = plan.doors, all = new THREE.Group(), frame = storefront(premise);
+    let built = false, gone = false, stood = true, goods: Goods | null = null, guests: Guest[] = [];
+    const far = (): number => Math.hypot(gate.at[0] - me.x, gate.at[1] - me.y), shown = (): boolean => built && stood && (far() < SHOWS || now() === own);
+    const { doors, within, base, room: inner, peeked, sights } = house({ outdoors, scene, renderer, camera, plan, view: view(), holds: () => now() === own, shown, leaves: swings(outdoors, all, { door: { leaves: "glass" }, at: premise.at, facing: premise.facing, street: premise.street, tall: table.door.high, tint: toneOf(premise), sheet: gate.half, wake: WAKE }) }), { walk } = base;
+    const seats = seatsOf(puts), hoursOf = (): number => Math.max(QUIET, Math.min(1, draws(premise.kind.use, day(), world.get().hour)));
+    room ??= inner;
+    doors.own.add(frame);
+    doors.own.visible = false;
+    all.visible = false;
+    scene.add(all);
+    const clean = (): void => {
+      scene.remove(all, base.pin.own);
+      outdoors.remove(doors.own);
+      for (const one of [all, doors.own]) one.traverse((o) => { if (o instanceof THREE.InstancedMesh) o.dispose(); else if (o instanceof THREE.Mesh) o.geometry.dispose(); });
+    };
+    const open = function* (): Work {
+      if (gone) return;
+      const put = prep.into(all);
+      yield* put(shell(premise));
+      yield* things(pieces, plan, null, put, (g) => { goods = g; }, skin);
+      const came = yield* placing(story, puts, plan, premise.seed % PEOPLE + 1), much = hoursOf();
+      guests = came.map((g, k) => ({ ...g, seed: premise.seed % PEOPLE + k })).filter((g, k) => g.always || ((k * 61) % 100) / 100 < much);
+      yield* prep.warm();
+      if (gone) { clean(); return; }
+      built = true;
+      gather();
+      document.body.dataset.shops = `${Number(document.body.dataset.shops ?? 0) + 1}`;
+    };
+    const own: Shop = {
+      ...base, plan, premise, far, all, room: inner, sights,
+      built: () => built,
+      people: () => (built ? guests : []),
+      stands: (yes) => { stood = yes; doors.own.visible = shown(); },
+      draw: (city) => { for (const s of live) s.all.visible = s === own; base.draw(city); },
+      look: (z) => { if (!within()) doors.street.visible = false; return base.look(z); },
+      posts: (x, y, z) => [...(goods?.posts(x, y, z) ?? []), ...(layers().people ? standers?.posts(x, y, z) ?? [] : [])] as ReturnType<Inside["posts"]>,
+      till: (z) => (within() && goods && standers && layers().people && tillAt(puts, standers.here(), { x: me.x, y: me.y, z, look: me.look }) ? story.rooms[0] : null),
+      seen: () => guests.map((g): [number, number, number] => [g.x, g.y, g.z]),
+      called: () => premise.name,
+      label: () => premise.name,
+      step: (dt, z, pace) => {
+        doors.own.visible = shown();
+        if (!built) return;
+        doors.step(dt, [], me.x, me.y, pace);
+        if (within()) me.indoors = LEVEL;
+        if (within() || peeked()) goods?.step(me.x, me.y, story.floor);
+      },
+      drop: () => { gone = true; if (built) clean(); else { outdoors.remove(doors.own); scene.remove(all, base.pin.own); } },
+    };
+    banks.set(`shop ${premise.id}`, { near: () => (within() ? seats : []), sat: () => (within() && layers().people ? guests.filter((g) => g.act === "sit") : []) });
+    prep.add(open());
+    return own;
+  };
+  const drop = (s: Shop): void => { live.splice(live.indexOf(s), 1); banks.delete(`shop ${s.premise.id}`); s.drop(); gather(); };
+  /** The shops of a block that one can walk into, found once. A block waits until all its neighbours are there, so that it has the same shops for whoever comes. */
+  const shopsOf = (b: Block, others: readonly Point[][][]): Premise[] | null => {
+    const had = found.get(b);
+    if (had) return had;
+    const all = blocks(), round = [-1, 0, 1].flatMap((p) => [-1, 0, 1].flatMap((q) => all.get(`${b.i + p},${b.j + q}`) ?? []));
+    if (round.length < 9) return null;
+    const mine = new Set(b.signs.map((s) => s[6])), stood = new Map(round.map((n) => [`${n.i},${n.j}`, { own: n.own, on: standing(n.whole) }])), corner = (x: number, y: number) => stood.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`);
+    const got = premises({
+      fronts: round.flatMap((n) => n.signs), ground: height,
+      houses: round.flatMap((n) => n.own.map((own, k): House => ({ own, sides: outlines(n.whole, n.feet, k).filter((r) => r.from === 0).flatMap((r) => r.sides) })).filter((h) => h.sides.length)),
+      shut: (x, y, but) => { const t = corner(x, y); return others.some((o) => apart(o, x, y) < 0.5) || (t?.on(x, y, t.own.indexOf(but)) ?? false); },
+    }).filter((p) => mine.has(p.name) && Math.floor(p.at[0] / CELL) === b.i && Math.floor(p.at[1] / CELL) === b.j);
+    found.set(b, got);
+    return got;
+  };
+  const away = (p: Premise): number => Math.hypot(p.at[0] - me.x, p.at[1] - me.y);
+  /** Which shops exist: the nearest open ones. At most one block is read and one shop begun each time. */
+  const tend = (): void => {
+    const others = taken(), i = Math.floor(me.x / CELL), j = Math.floor(me.y / CELL), all = blocks(), near: Premise[] = [];
+    if (!others) return;
+    for (const s of live.filter((one) => one.far() > FAR || (one.far() > SHOWS + CLOSER && !opens(one.premise)))) drop(s);
+    let read = false;
+    for (let p = -1; p <= 1; p += 1) for (let q = -1; q <= 1; q += 1) {
+      const b = all.get(`${i + p},${j + q}`), x = Math.max(b ? b.i * CELL - me.x : 0, b ? me.x - (b.i + 1) * CELL : 0), y = Math.max(b ? b.j * CELL - me.y : 0, b ? me.y - (b.j + 1) * CELL : 0);
+      if (!b || Math.hypot(Math.max(0, x), Math.max(0, y)) > NEAR || (read && !found.has(b))) continue;
+      read ||= !found.has(b);
+      near.push(...(shopsOf(b, others) ?? []).filter((one) => away(one) < NEAR && opens(one)));
+    }
+    const next = near.filter((p) => !live.some((s) => s.premise.id === p.id)).sort((a, b) => away(a) - away(b))[0];
+    if (!next || prep.busy()) return;
+    if (!begun) { begun = true; prep.add(begin()); return; }
+    if (broken || !stands) return;
+    if (live.length >= MOST) { const last = live.reduce((a, b) => (a.far() > b.far() ? a : b)); if (last.far() < away(next) + CLOSER || last.far() < SHOWS) return; drop(last); }
+    live.push(make(next));
+  };
+  const inn = (): boolean => me.indoors !== null && me.indoors !== undefined;
+  return {
+    /** The shop at a place or just before it, and how far its room is. */
+    at: (x: number, y: number): { house: Inside; far: number } | null => { let best: { house: Shop; far: number } | null = null; for (const s of live) { if (!s.built()) continue; const far = apart(s.outline, x, y); if (far < (best?.far ?? REACH)) best = { house: s, far }; } return best; },
+    holds: (): boolean => live.some((s) => s.holds()),
+    /** Finds the doors in view, from the street or from the shop he is in. */
+    look: (z: number): void => { for (const s of live) if (inn()) { if (!s.holds()) s.rest(); } else s.look(z); },
+    /** Draws the rooms behind the glass into the picture of the city: all in one go. */
+    peek: (): void => { const seen = live.flatMap((s) => { s.all.visible = s.sights().length > 0; return s.sights(); }); if (seen.length && room) view().draw(camera, seen, WARM, room, false); },
+    step: (dt: number, z: number, pace: number): void => {
+      since += dt;
+      if (since > SCAN) { since = 0; if (!inn()) tend(); }
+      if (prep.busy()) prep.run(BITE);
+      const night = uni.uNight.value;
+      sky.intensity = SKY * (1 - 0.32 * night);
+      sun.intensity = SUN * (1 - 0.5 * night);
+      lampsAt(night);
+      for (const s of live) if (!inn() || s.holds()) s.step(dt, z, pace, []);
+      if (layers().people && standers && live.some((s) => s.holds() || s.sights().length)) standers.step(dt, me.x, me.y, live.find((s) => s.holds() || s.sights().length)?.premise.street ?? z, 1);
+    },
+    /** The shops that exist now, for the checks. */
+    live: (): readonly { id: string; at: Point; facing: number; built: boolean; far: number }[] => live.map((s) => ({ id: s.premise.id, at: s.premise.at, facing: s.premise.facing, built: s.built(), far: s.far() })),
+  };
+};
+export type Street = ReturnType<typeof street>;

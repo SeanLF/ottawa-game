@@ -1,5 +1,9 @@
 {
   "kit": [
+    {"id":"bar","file":"made:bar","size":[1.8,1.44,1.27],"against":"middle","for":[]},
+    {"id":"bottles","file":"made:bottles","size":[1.2,2.34,0.44],"against":"wall","for":[]},
+    {"id":"salon","file":"made:salon","size":[1.24,2.2,1.34],"against":"wall","for":[]},
+    {"id":"picture","file":"made:picture","size":[1.44,2.02,0.08],"against":"wall","for":[]},
     {"id":"prep","file":"made:prep","size":[1.8,1.11,0.84],"against":"middle","for":[]},
     {"id":"perfume","file":"made:perfume","size":[1.5,1.5,1.1],"against":"middle","for":[]},
     {"id":"luggage","file":"made:luggage","size":[1.84,1.25,0.84],"against":"middle","for":[]},
