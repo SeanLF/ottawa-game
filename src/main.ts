@@ -59,6 +59,7 @@ import { murals } from "./drawn/murals";
 import { drives, walks } from "./roads";
 import { report } from "./report";
 import { honours } from "./feats";
+import "./purse";
 import { happen, onHappen } from "./happens.ts";
 import { resting } from "./seats";
 import { arrived } from "./shell/link.ts";
