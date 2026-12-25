@@ -72,12 +72,12 @@ const thing = async (url: string, turn: number, eye: [number, number, number], h
 };
 /** What he swings, made in code and laid across the picture. */
 const blade = async (id: BladeId, turn: number, high: number, tall: number) => { const scene = stage(), mesh = new THREE.Mesh(shapes[id](), stuff()); mesh.rotation.set(0, Math.PI / 2, turn, "ZYX"); mesh.position.set(Math.sin(turn) * 0.45, -Math.cos(turn) * 0.45, 0); scene.add(mesh); taken(scene, [0.12, 0.2, 1], high, tall); };
-/** A weapon that is made in code, across the picture and as large as it goes. */
-const made = async (id: GunId | BladeId) => {
+/** A weapon that is made in code, across the picture and as large as it goes. From its side, unless `face` turns it: 0 shows it from ahead. */
+const made = async (id: GunId | BladeId, face = Math.PI / 2) => {
   const shape = isGun(id) ? guns[id] : shapes[id];
   if (!shape) throw new Error(`${id} comes from a file`);
   const scene = stage(), mesh = new THREE.Mesh(shape(), isGun(id) ? moving(steel(), { value: 0 }, { value: new THREE.Vector4() }, true) : stuff()), box = new THREE.Box3(), mid = new THREE.Vector3(), size = new THREE.Vector3();
-  mesh.rotation.set(0, Math.PI / 2, isGun(id) ? 0.52 : -0.79, "ZYX");
+  mesh.rotation.set(0, face, isGun(id) ? 0.52 : -0.79, "ZYX");
   scene.add(mesh);
   box.setFromObject(mesh, true).getCenter(mid);
   mesh.position.sub(mid);
