@@ -9,10 +9,13 @@ def shrubs(code,i,j):
     raw=np.frombuffer(base64.b64decode(code or ""),np.dtype([("u","<u2"),("v","<u2"),("high","u1"),("wide","u1"),("deep","u1"),("turn","u1"),("kind","u1")])); return np.c_[i*CELL+raw["u"]/512,j*CELL+raw["v"]/512,raw["wide"]/24,raw["high"]/28,raw["kind"]>>5,raw["kind"]&31]
 def grown(bush): t=bush[np.isin(bush[:,5],TRUNKED)]; return np.c_[t[:,:2],np.zeros(len(t)),t[:,3],t[:,2],t[:,4]==1]
 def strip(road,turf,apron): return np.minimum(np.maximum(np.minimum(apron,-road),np.minimum(-road,BAND+road)),-turf)
+@functools.lru_cache(1)
+def built():
+    f=HERE/f"cache/built_{VERSION}.json"; return frozenset(map(tuple,json.loads(f.read_text()))) if f.exists() else None
 @functools.lru_cache(260)
 def block(i,j):
     f=ROOT/f"grow/cache/{VERSION}_{i}_{j}.json"
-    if not f.exists(): return None
+    if built() is not None and (i,j) not in built() or not f.exists(): return None
     d=json.loads(f.read_text()); m=picture(d["mask"]); r=picture(d["drive"]); paths=f4(d.get("paths"),10); lanes=shapely.linestrings(paths[:,:4].reshape(-1,2,2)) if len(paths) else np.array([]); g=f4(d["ground"],1).reshape(d["n"],d["n"])
     bush=shrubs(d.get("shrubs"),i,j)
     return {"road":r[...,2],"turf":r[...,1],"pave":picture(d["pave"])[...,0] if d.get("pave") else 128+64*strip(*((v.astype(np.float32)-128)/STEPS[n] for n,v in(("road",r[...,2]),("turf",r[...,1]),("apron",m[...,1])))),"way":m[...,2],"apron":m[...,1],"wet":m[...,0],"trees":np.concatenate([f4(d["trees"],6),grown(bush)]),"shrubs":bush[~np.isin(bush[:,5],TRUNKED)],"lanes":lanes,"wide":paths[:,4]/2 if len(paths) else np.array([]),"ground":g}
