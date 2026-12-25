@@ -69,6 +69,11 @@ def far_low():
     m=Mesh(); ends(m,WOOD,1.02,.04,CEDAR); n=15; w=LONG/n; plain(m,"painted_wood",(.072,.8,.018),[(-HALF+w*(k+.5),.47,.03) for k in range(n)],"#ded8ca"); plain(m,"painted_wood",(LONG,.06,.03),[(0,y,.0) for y in(.25,.71)],"#d8d2c4"); return m
 def far_bars():
     m=Mesh(); ends(m,PAINT,1.28,.025,BLACK); n=13; w=LONG/n; plain(m,PAINT,(.017,1.12,.017),[(-HALF+w*(k+.5),.63,0) for k in range(n)],BLACK); plain(m,PAINT,(LONG,.032,.028),[(0,y,0) for y in(.156,1.096)],BLACK); return m
+def one(slot,h,thick,colour,y=0,z=0): return lambda: plain(Mesh(),slot,(LONG,h,thick),[(0,y+h/2,z)],colour)
+def dot_bars():
+    m=Mesh(); ends(m,PAINT,1.28,.03,BLACK); n=6; w=LONG/n; plain(m,PAINT,(.03,1.,.02),[(-HALF+w*(k+.5),.63,0) for k in range(n)],BLACK); return plain(m,PAINT,(LONG,.04,.028),[(0,y,0) for y in(.156,1.096)],BLACK)
+def dot_mesh():
+    m=Mesh(); ends(m,PAINT,1.55,.03,GREEN); return plain(m,PAINT,(LONG,.05,.03),[(0,y,0) for y in(.08,1.5)],GREEN)
 def far_mesh(): return mesh(.3,.0065,True)
 def far_stone():
     m=Mesh(); dice=np.random.default_rng(8); plain(m,"concrete",(LONG/4,.46,.34),[(-HALF+LONG/4*(k+.5),.21+.46*q,0) for k in range(4) for q in(0,1)],varied(dice,LIME,8,.06)*.95); plain(m,"concrete",(LONG,.6,.33),[(0,-.2,0)],"#8f8676"); plain(m,"concrete",(LONG,.08,.43),[(0,.94,0)],"#c6bca8"); return m
@@ -143,4 +148,4 @@ def planter_fir():
         for k in range(5): r=(.27-.045*k)*(h/.9); y=.5+h*k/5.4; lathe(m,LEAF,[(r,y),(r*.55,y+h*.13),(.012,y+h*.27)],varied(dice,"#31513a",1,.1)[0],9,(x+dice.normal(0,.01),0,dice.normal(0,.02)),None,lambda a,s=k: 1+.16*np.cos(a*5+s))
     return m
 def pieces():
-    return {f.__name__:f for f in(fence_board,fence_slat,fence_low,fence_bars,fence_mesh,wall_stone,gate_bars,lift_gate,stop_sign,yield_sign,grit_box,phone_post,wood_pole,container,speed_board,light_mast,ad_column,street_clock,call_post,timber_post,planter_fir)}|{"boulder_a":lambda: rock(21,(1.25,.8,.95)),"boulder_b":lambda: rock(34,(.85,.6,.75),"#a59d90")}|{f"{a}__far":b for a,b in(("fence_board",far_board),("fence_slat",far_slat),("fence_low",far_low),("fence_bars",far_bars),("fence_mesh",far_mesh),("wall_stone",far_stone))}
+    return {f.__name__:f for f in(fence_board,fence_slat,fence_low,fence_bars,fence_mesh,wall_stone,gate_bars,lift_gate,stop_sign,yield_sign,grit_box,phone_post,wood_pole,container,speed_board,light_mast,ad_column,street_clock,call_post,timber_post,planter_fir)}|{"boulder_a":lambda: rock(21,(1.25,.8,.95)),"boulder_b":lambda: rock(34,(.85,.6,.75),"#a59d90")}|{f"{a}__far":b for a,b in(("fence_board",far_board),("fence_slat",far_slat),("fence_low",far_low),("fence_bars",far_bars),("fence_mesh",far_mesh),("wall_stone",far_stone))}|{f"{a}__speck":b for a,b in(("fence_board",one(WOOD,2.08,.03,CEDAR,-.35,.03)),("fence_slat",one(WOOD,1.5,.022,ASH,.12,.04)),("fence_low",one("painted_wood",.78,.018,"#cfc8ba",.08,.03)),("fence_bars",dot_bars),("fence_mesh",dot_mesh),("wall_stone",one("concrete",1.38,.35,LIME,-.4)))}
