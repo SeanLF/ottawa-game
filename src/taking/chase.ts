@@ -4,7 +4,7 @@ export interface Force { foot: number; horse: number }
 export type Duty = "walks" | "hails" | "runs" | "catches" | "aims";
 
 /** How near those who wait their turn come, and how far they keep from one another. */
-export const RING = { foot: 2.6, horse: 6 }, ROOMY = { foot: 1.9, horse: 3 };
+export const RING = { horse: 6 }, ROOMY = { foot: 1.9, horse: 3 };
 const NEARLY = 3, BRAKES = 5, WALKS = 6, HAILS = 1.3, PACE = 1.2, ARROWS = 3, BY_HIM = 7;
 /** Whether an officer sees him: near enough, and no wall between them. */
 export const sees = (from: Spot, to: Spot, eyes: number, wall: (x: number, y: number) => boolean): boolean => {

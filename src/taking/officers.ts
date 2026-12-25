@@ -10,15 +10,16 @@ import type { Part } from "../games/zombies/gun.ts";
 import { health, odds, where } from "./health.ts";
 import { AIMS, sidearms } from "./sidearms.ts";
 import { tackle } from "./law.ts";
+import { centre, type Middle, type Place, places, roundTo, settled } from "./round.ts";
 import { type Dive, grabs, jumps, lying, meets, rein, type Riding, rider, SADDLE, tasks } from "./tackle.ts";
 import type { Site } from ".";
 import type { whistle } from "./whistle.ts";
 
-interface Beat { does: Duty; since: number; heading: number; sees: boolean; looks: number; rides: boolean; far: number; fell: number; struck: number; shoots: number; fired: number; /** How he comes down on somebody, and from how high. */ dive?: Dive & { high: number; /** Which way he falls under him. */ falls: number }; /** When he was last on his feet again after that. */ up: number; task: Riding; /** When he got off his horse, and on which side. */ off?: { since: number; side: 1 | -1 } }
+interface Beat { does: Duty; since: number; heading: number; sees: boolean; looks: number; rides: boolean; far: number; fell: number; struck: number; shoots: number; fired: number; /** How he comes down on somebody, and from how high. */ dive?: Dive & { high: number; /** Which way he falls under him. */ falls: number }; /** When he was last on his feet again after that. */ up: number; task: Riding; /** When he got off his horse, and on which side. */ off?: { since: number; side: 1 | -1 }; /** Since when he is at his place round him. */ stands?: number }
 /** Whether anybody may take hold of him yet, and whether he is on something that rolls. */
 export interface Him { may: boolean; rolls: boolean }
-const SUIT = "serge-3", LOOKS = 0.2, NEXT = 1.4, HALF = 0.7, THERE = 2.5, CALLS = 9, ROOM = 3.4, HOOVES = 1.5, BESIDE = 1.1, DAZED = 1.8, JOLTS = 0.55, FARTHER = 1.7, RESTS = 4, SWAYS = 0.6, RUSHES = 7, LANDS = 0.55, SLIDES = 14, WALKS = 1.4, KNEELS = 0.55, HIPS = 0.7, NEARLY = 0.25, KEEPS = 1.8, LETS = 3, CHILD = 5, BEHIND = 85, FOLLOWS = 12, JUMPED = 60, STEPS = 0.5;
-export const officers = async (stage: Pick<Site, "free" | "view" | "pose" | "throws"> & { crowd: () => Folk; fallen: (p: Person) => boolean; serves: (p: Person) => boolean }, rules: Chase, comes: readonly Force[], sound: ReturnType<typeof whistle>) => {
+const SUIT = "serge-3", LOOKS = 0.2, NEXT = 1.4, HALF = 0.7, THERE = 2.5, CALLS = 9, ROOM = 3.4, HOOVES = 1.5, BESIDE = 1.1, DAZED = 1.8, JOLTS = 0.55, FARTHER = 1.7, RESTS = 4, SWAYS = 0.6, RUSHES = 7, LANDS = 0.55, SLIDES = 14, WALKS = 1.4, KNEELS = 0.55, HIPS = 0.7, NEARLY = 0.25, KEEPS = 1.8, LETS = 3, CHILD = 5, COMES = 4.5, STAYS = 0.6, BEHIND = 85, FOLLOWS = 12, JUMPED = 60, STEPS = 0.5;
+export const officers = async (stage: Pick<Site, "free" | "view" | "throws"> & { pose: () => ReturnType<Site["pose"]> & { /** How far he lies down, 0 to 1, and which way. */ flat?: number; way?: number }; crowd: () => Folk; fallen: (p: Person) => boolean; serves: (p: Person) => boolean }, rules: Chase, comes: readonly Force[], sound: ReturnType<typeof whistle>) => {
   const crowd = stage.crowd(), who = await Promise.all(table.officers.map((body) => crowd.hire(body, SUIT))), horse = await crowd.beast("horse");
   await crowd.learn("officer-1");
   await crowd.learn("rider-1");
@@ -30,6 +31,16 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "pose" | "thr
   /** How he moves, and how fast that is; whether he rolls; and when somebody last jumped at him. */
   const his = { x: me.x, y: me.y, vx: 0, vy: 0, pace: 0, way: 0, rolls: false, fast: false }, fresh = (rides: boolean, heading: number): Beat => ({ does: "walks", since: uni.uT.value, heading, sees: false, looks: 0, rides, far: Infinity, fell: -Infinity, struck: -Infinity, shoots: 0, fired: -Infinity, up: -Infinity, task: rider(uni.uT.value) });
   let jumped = -Infinity;
+  /** The places round him while he stands or lies there, and who has which. */
+  let ring: { him: Middle; all: Place[]; of: Map<Person, number> } | null = null;
+  const gathers = (t: number, still: boolean): void => {
+    const { flat = 0, way = 0 } = stage.pose(), lies = flat > HALF, who = lies || still ? [...on].filter(([, b]) => !b.rides && b.far < COMES && t - b.fell >= DAZED && !(b.off && t - b.off.since < SADDLE.takes) && (!b.dive || b.dive.got !== null)).sort((a, b) => a[1].far - b[1].far).map(([p]) => p) : [];
+    if (!who.length) { ring = null; return; }
+    const pins = who.find((p) => on.get(p)?.dive), was = ring, first = pins ?? (was && [...was.of].find(([, k]) => k === 0)?.[0]) ?? who[0];
+    const side = was?.him.lies ? was.him.side : (first.y - me.y) * Math.cos(way) - (first.x - me.x) * Math.sin(way) < 0 ? -1 : 1, him: Middle = { x: me.x, y: me.y, way: lies ? way : was && !was.him.lies ? was.him.way : Math.atan2(first.y - me.y, first.x - me.x), lies, side };
+    const all = places(him), had = pins ? new Map([...(was?.of ?? [])].filter(([p, k]) => p !== pins && k !== 0)).set(pins, 0) : was?.of ?? new Map<Person, number>();
+    ring = { him, all, of: settled(who, all, had, him, stage.free) };
+  };
   const follow = (dt: number, rolls: boolean): void => {
     const far = Math.hypot(me.x - his.x, me.y - his.y), k = Math.min(1, dt * FOLLOWS), real = dt > 0 && far / dt < JUMPED ? 1 / dt : 0;
     his.vx += ((me.x - his.x) * real - his.vx) * k; his.vy += ((me.y - his.y) * real - his.vy) * k; his.x = me.x; his.y = me.y;
@@ -61,7 +72,7 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "pose" | "thr
     call(p);
   };
   /** Whoever came on foot walks on like everybody else; a rider turns and rides off until nobody can see him go. */
-  const part = (): void => { for (const [p, b] of on) if (b.rides) home.set(p, Math.atan2(p.y - me.y, p.x - me.x)); on.clear(); lights.now = []; hand = null; };
+  const part = (): void => { ring = null; for (const [p, b] of on) if (b.rides) home.set(p, Math.atan2(p.y - me.y, p.x - me.x)); on.clear(); lights.now = []; hand = null; };
   return {
     /** What the officers see and do now; `held` is since when a hand lies on his shoulder. */
     step: (dt: number, leaves: number, here: boolean, speed: number, { may, rolls }: Him = { may: false, rolls: false }): { seen: boolean; held: number | null; /** Somebody has brought him down and is over him. */ floored: boolean; arrows: number[]; hits: Part[] } => {
@@ -121,6 +132,7 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "pose" | "thr
       }
       const loud = [...on].filter(([, b]) => b.rides && b.does === "runs").sort((a, b) => a[1].far - b[1].far)[0];
       if (loud && (beat -= dt * speedOf(loud[0])) < 0) { beat = HOOVES; sound.hooves(heard(loud[0]), HOOVES / rules.gallops); }
+      gathers(t, slow && !flees && !rolls && high < THERE);
       if (seen) last = { x: me.x, y: me.y };
       lights.now = [...on.keys()];
       hand = gripped(hand, near, t);
@@ -149,6 +161,16 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "pose" | "thr
         if (lies) return passed < LANDS ? { act: "dives", since, ...stands(way), keep: true, lies: true } : { act: "sprawls", since: lands, ...stands(way), keep: true, lies: true };
       }
       if (b.off && t - b.off.since < SADDLE.takes) { const u = (t - b.off.since) / SADDLE.takes; return { act: "stand", ...stands(b.heading), keep: true, high: SADDLE.high * (1 - u * u) }; }
+      const mine = ring?.of.get(p);
+      if (ring && mine !== undefined) {
+        const at = ring.all[mine], far = Math.hypot(at.x - p.x, at.y - p.y);
+        if (far < (b.stands === undefined ? NEARLY : STAYS)) { b.stands ??= t; return { ...(at.holds ? { act: ring.him.lies ? "pins" : "catches", since: b.stands, lies: ring.him.lies } : { act: "stand" }), ...stands(at.face), keep: true }; }
+        b.stands = undefined;
+        const to = roundTo(p, centre(ring.him), at), way = Math.atan2(to.y - p.y, to.x - p.x), pace = Math.max(STEPS, Math.min(rules.jogs, far * 2.5));
+        b.heading = headingTo(p.x, p.y, way, b.heading, stage.free) ?? way;
+        return { act: pace > WALKS + 1 ? "jog" : "walk", pace, to: ahead(), keep: true };
+      }
+      b.stands = undefined;
       const goal = b.sees ? me : last, dx = goal.x - p.x, dy = goal.y - p.y, straight = Math.atan2(dy, dx), mates = [...on].filter(([o, { rides }]) => o !== p && rides === b.rides), slow = his.pace < tackle.least;
       if (Math.hypot(dx, dy) < THERE && !b.sees) { last = { x: p.x + Math.cos(b.heading) * 9, y: p.y + Math.sin(b.heading) * 9 }; }
       if (b.rides) {
@@ -164,7 +186,6 @@ export const officers = async (stage: Pick<Site, "free" | "view" | "pose" | "thr
         return { ...mounted, pace: Math.max(0.02, at.pace), to: ahead() };
       }
       if (b.does === "aims") return { act: AIMS, ...stands(straight), keep: true };
-      if (b.sees && slow && !flees && waitsRound(b.far, mates.map(([, o]) => o.far), RING.foot)) return { act: "stand", ...stands(straight), keep: true };
       if (b.does === "hails" || (b.does === "catches" && slow)) return { act: b.does === "hails" ? "hail" : "catches", since: b.since, ...stands(straight), keep: true };
       const runs = b.does === "runs" || b.does === "catches", may = t - jumped > tackle.next && t - b.up > tackle.again, /** Who may not jump yet stays right behind him. */ pace = runs && !may && b.sees && !slow ? Math.max(0.02, Math.min(rules.runs, his.pace + (b.far - KEEPS) * 2)) : runs ? rules.runs : b.far > rules.strolls || !slow ? rules.jogs : rules.walks, to = b.sees && !slow ? meets(p, me, his.vx, his.vy, pace) : goal, way = Math.atan2(to.y - p.y, to.x - p.x);
       b.heading = headingTo(p.x, p.y, mates.length ? apart(p, to, mates.map(([o]) => o), ROOMY.foot) : way, b.heading, stage.free) ?? b.heading;
