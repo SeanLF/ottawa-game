@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { patch } from "../core";
 import { facade } from "../facade.glsl.js";
-import { town } from "../old/stock.json";
+import { FARWALL } from "../old/shader";
 import type { Files } from "./files";
 import { MARGIN, TABLE } from "./pieces";
 import { HALVES, LEVEL, type plan, REGION } from "./plan";
@@ -124,14 +124,14 @@ float laid1 = step(uSheet.x, vAt.x) * step(uSheet.y, vAt.y) * step(vAt.x, uSheet
   const house = finish(patch(new THREE.MeshStandardMaterial({ roughness: 0.9 }), "farHouse", `${maps}${owned}
 uniform float uThin; uniform highp usampler2D homes; attribute uint id; flat varying float vShare; flat varying vec4 vWho; flat varying float vDream; flat varying vec4 vFace; varying vec2 vWall; varying vec2 vAt; float vHold; ${rise}`, `
 ${here} ivec2 cell1 = ivec2(int(id % ${TABLE}u) * 3, int(id / ${TABLE}u)); vec4 body = vec4(texelFetch(homes, cell1, 0)), flight = vec4(texelFetch(homes, cell1 + ivec2(1, 0), 0)); uvec4 rest1 = texelFetch(homes, cell1 + ivec2(2, 0), 0); vec2 skin = vec2(rest1.x & 255u, rest1.x >> 8u), corner1 = (vec2(rest1.y & 255u, rest1.y >> 8u) - 64.0) * ${MARGIN.toFixed(1)} - home1; float seed = uintBitsToFloat(rest1.z | (rest1.w << 16u));
-vec4 spot = vec4(body.xy * 0.125 + corner1, body.zw * 0.01); vec2 world1 = home1 + spot.xy; vec4 owner = ownerAt(world1); float near1 = nearBy(world1); vShare = near1 < 0.999 ? 0.0 : owner.r; vHold = owner.g;
-float turn1 = skin.x * ${Math.PI / 256}, c1 = cos(turn1), t1 = sin(turn1), side1 = abs(normal.x), roof1 = step(1.5, position.y), hip1 = step(32767.5, flight.w), pitch1 = (flight.w - 32768.0 * hip1) * 0.02, over1 = pitch1 > 0.05 ? 0.35 : 0.0; vec2 eye1 = uMe.xy - world1;
+vec4 spot = vec4(body.xy * 0.125 + corner1, body.zw * 0.01); if (uOld.x > 0.5) spot.zw = min(spot.zw, vec2(10.5, 8.0)); vec2 world1 = home1 + spot.xy; vec4 owner = ownerAt(world1); float near1 = nearBy(world1); vShare = near1 < 0.999 ? 0.0 : owner.r; vHold = owner.g;
+float turn1 = skin.x * ${Math.PI / 256}, c1 = cos(turn1), t1 = sin(turn1), side1 = abs(normal.x), roof1 = step(1.5, position.y), hip1 = step(32767.5, flight.w), pitch1 = max((flight.w - 32768.0 * hip1) * 0.02, step(0.5, uOld.x) * 0.38 * min(spot.w, 8.0)), over1 = pitch1 > 0.05 ? 0.35 : 0.0; vec2 eye1 = uMe.xy - world1;
 float facing = roof1 > 0.5 ? 1.0 : side1 > 0.5 ? (c1 * eye1.x + t1 * eye1.y < 0.0 ? -1.0 : 1.0) : (t1 * eye1.x - c1 * eye1.y < 0.0 ? -1.0 : 1.0); vec2 half1 = spot.zw * 0.5 + over1 * roof1 * vec2(hip1, 1.0), local = position.xz * facing * vec2(2.0, -2.0) * half1; float inset1 = hip1 * min(half1.y, half1.x); local.x -= position.y > 2.5 ? sign(local.x) * inset1 : 0.0;
-vec2 at1 = spot.xy + vec2(c1 * local.x - t1 * local.y, t1 * local.x + c1 * local.y); vDream = dreamAt(world1); vec3 flats = flight.xyz * 0.02; flats = mix(flats, vec3(low(flats.x), low(flats.y), low(flats.z)), vDream); bool field1 = uOld.x > 0.5 && (distance(world1, vec2(${town.at.map((v) => v.toFixed(1)).join()})) > ${town.reach.toFixed(1)} || fract(seed * 3.77) < ${town.empty.toFixed(2)}); if (uOld.x > 0.5) { flats = min(flats, vec3(5.0 + 4.0 * fract(seed * 7.31))); if (skin.y < ${MODEL - 0.5} && skin.y > ${HALL - 0.5}) skin.y = 0.0; }
+vec2 at1 = spot.xy + vec2(c1 * local.x - t1 * local.y, t1 * local.x + c1 * local.y); vDream = dreamAt(world1); vec3 flats = flight.xyz * 0.02; flats = mix(flats, vec3(low(flats.x), low(flats.y), low(flats.z)), vDream); if (uOld.x > 0.5) { flats = min(flats, vec3(3.0 + 2.7 * step(0.45, fract(seed * 7.31)))); skin.y = 0.0; }
 float shown1 = clamp((max(max(spot.z, spot.w) * 0.35, flats.y - flats.x) / (length(eye1) * uThin + 0.01) - 1.0) * 5.0, 0.0, 1.0), rise1 = sprout(world1), cut1 = owner.r > 0.5 && near1 < 0.999 ? flats.z * near1 : 0.0, foot1 = max(flats.x, cut1), up1 = (position.y > 0.5 ? max(foot1, mix(flats.x, flats.y, shown1)) + (position.y > 2.5 ? pitch1 * shown1 * step(cut1, flats.y) : -roof1 * over1 * pitch1 / max(spot.w * 0.5, 0.5)) : foot1 < 0.1 ? -4.0 : foot1) * rise1, long1 = roof1 > 0.5 ? spot.w : mix(spot.z, spot.w, side1), part1 = roof1 < 0.5 || (side1 > 0.5 && hip1 < 0.5) ? 0.0 : pitch1 > 0.05 ? 2.0 : 1.0;
 vWho = vec4(long1, pitch1 > 0.05 ? flats.y + 0.35 : flats.z, seed, skin.y); vWall = vec2((roof1 > 0.5 ? 0.5 - position.z : mix(position.x * normal.z, -position.z * normal.x, side1) + 0.5) * long1, up1); vAt = home1 + at1;
-transformed = field1 || skin.y > ${MODEL - 0.5} || vShare > 0.995 || shown1 <= 0.0 || rise1 <= 0.0 || cut1 >= flats.y ? vec3(0.0, -900.0, 0.0) : vec3(at1.x, highAt(world1) + up1, -at1.y); vec3 out1 = vec3(facing * (c1 * normal.x + t1 * normal.z), normal.y, facing * (c1 * normal.z - t1 * normal.x)); if (roof1 > 0.5) out1 = normalize(out1 * pitch1 + vec3(0.0, side1 > 0.5 ? inset1 : half1.y, 0.0)); vNormal = normalize(normalMatrix * out1); vFace = vec4(vNormal, part1);`, `${maps}${photo}
-flat varying float vShare; flat varying vec4 vWho; flat varying float vDream; flat varying vec4 vFace; varying vec2 vWall; varying vec2 vAt; const vec2 vFoot = vec2(0.0); const vec4 vPaint = vec4(0.0); ${facade}${works}`, {
+transformed = skin.y > ${MODEL - 0.5} || vShare > 0.995 || shown1 <= 0.0 || rise1 <= 0.0 || cut1 >= flats.y ? vec3(0.0, -900.0, 0.0) : vec3(at1.x, highAt(world1) + up1, -at1.y); vec3 out1 = vec3(facing * (c1 * normal.x + t1 * normal.z), normal.y, facing * (c1 * normal.z - t1 * normal.x)); if (roof1 > 0.5) out1 = normalize(out1 * pitch1 + vec3(0.0, side1 > 0.5 ? inset1 : half1.y, 0.0)); vNormal = normalize(normalMatrix * out1); vFace = vec4(vNormal, part1);`, `${maps}${photo}
+flat varying float vShare; flat varying vec4 vWho; flat varying float vDream; flat varying vec4 vFace; varying vec2 vWall; varying vec2 vAt; const vec2 vFoot = vec2(0.0); const vec4 vPaint = vec4(0.0); ${facade}${works}${FARWALL}`, {
     color_fragment: `${yields("vShare")}
 Skin skin;
 if (vFace.w > 0.5) {
@@ -145,6 +145,7 @@ if (vFace.w > 0.5) {
   vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, outV = normalize(vFace.xyz), alongV = cross(upV, outV), eyeV = -normalize(vViewPosition), ray1 = vec3(dot(eyeV, alongV), dot(eyeV, upV), dot(eyeV, outV));
   if (vDream < 0.5 && vWho.w > ${GLAZED - 0.5}) skin = glazed(vWall, vWho.x, vWho.y, vWho.z); else if (vDream < 0.5 && vWho.w > ${DECKS - 0.5}) skin = decks(vWall, vWho.x, vWho.y, vWho.z); else if (vDream < 0.5 && vWho.w > ${HALL - 0.5}) skin = hall(vWall, vWho.x, vWho.y, vWho.z); else if (vDream < 0.5) skin = today(vWall, vWho.x, vWho.y, vWho.z, vWho.w, ray1); else skin = timber(vWall, vWho.x, vWho.y, vWho.z, 0.0);
 }
+if (uOld.x > 0.5) skin = farOld(vWall, vWho.x, vWho.y, vWho.z, vFace.w > 0.5);
 diffuseColor.rgb = skin.col;`,
     roughnessmap_fragment: "roughnessFactor = skin.rough;",
     normal_fragment_begin: "normal = normalize(vFace.xyz);",

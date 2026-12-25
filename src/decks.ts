@@ -7,6 +7,7 @@ import { type Apron, ramps } from "./apron";
 import { BELLY, block, face, heap, raise, sheet } from "./masonry";
 import { WET, WETTED } from "./neon/shader";
 import { EARTH, RELIEF } from "./old/shader";
+import { past } from "./past";
 import { slush } from "./slush";
 
 interface Road { line: [number, number, number][]; wide: number; lanes: number; way: string }
@@ -79,6 +80,7 @@ const steel = (panels: Deck["truss"]) => {
   return m;
 };
 const pane = new THREE.MeshStandardMaterial({ color: 0x7f97a3, roughness: 0.12, metalness: 0.35, side: THREE.DoubleSide }), lid = new THREE.MeshStandardMaterial({ color: 0x8a8d8c, roughness: 0.85, side: THREE.DoubleSide }), HALL = 3.7;
+/** A covered way over a street. Those are of the 1980s, so none hangs there in the 1890s. */
 const hall = (scene: THREE.Object3D, d: Deck) => {
   const group = new THREE.Group(), glass: number[] = [], solid: number[] = [], strip = (to: number[], a: number[], b: number[], from: number, up: number) => to.push(a[0], a[2] + from, -a[1], b[0], b[2] + from, -b[1], b[0], b[2] + up, -b[1], a[0], a[2] + from, -a[1], b[0], b[2] + up, -b[1], a[0], a[2] + up, -a[1]);
   for (const r of d.rings) for (let k = 1; k < r.length; k += 1) { strip(solid, r[k - 1], r[k], -HALL, -HALL + 0.7); strip(glass, r[k - 1], r[k], -HALL + 0.7, -0.6); strip(solid, r[k - 1], r[k], -0.6, 0.1); }
@@ -91,6 +93,7 @@ const hall = (scene: THREE.Object3D, d: Deck) => {
     m.castShadow = m.receiveShadow = true;
     group.add(m);
   }
+  Object.defineProperty(group, "visible", { get: () => !past() });
   scene.add(group);
 };
 export const deck = (scene: THREE.Object3D, d: Deck) => {

@@ -58,7 +58,7 @@ export const larger = (t: Uint16Array, from: number, count: number, than: number
 };
 const PLOT = 64, PAD = 8;
 /** Which simple house stands at a point: the houses of a piece are sorted once into plots of 64 m. */
-export const standing = (at: (x: number, y: number) => Piece | undefined) => {
+export const standing = (at: (x: number, y: number) => Piece | undefined, gone: (p: Piece, k: number) => boolean = () => false) => {
   const plots = new WeakMap<Piece, Map<number, number[]>>(), key = (i: number, j: number): number => (j + PAD) * 256 + i + PAD;
   const sorted = ({ table: t, houses }: Piece): Map<number, number[]> => {
     const out = new Map<number, number[]>();
@@ -76,6 +76,7 @@ export const standing = (at: (x: number, y: number) => Piece | undefined) => {
     plots.set(p, had);
     let top = 0;
     for (const k of had.get(key(Math.floor((u - MARGIN) / PLOT), Math.floor((v - MARGIN) / PLOT))) ?? []) {
+      if (gone(p, k)) continue;
       const o = k * WORDS, turn = ((t[o + 8] & 255) * Math.PI) / 256, dx = u - t[o] / UNIT, dy = v - t[o + 1] / UNIT, along = dx * Math.cos(turn) + dy * Math.sin(turn), across = dy * Math.cos(turn) - dx * Math.sin(turn);
       if (t[o + 4] < 100 && Math.abs(along) < t[o + 2] / 200 && Math.abs(across) < t[o + 3] / 200) top = Math.max(top, t[o + 5] / 50 + (t[o + 7] & 32767) / 50);
     }
