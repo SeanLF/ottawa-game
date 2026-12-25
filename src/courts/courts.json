@@ -1,0 +1,23 @@
+{
+  "reach": 330,
+  "people": 150,
+  "line": 0.05,
+  "sports": {
+    "tennis": { "size": [23.77, 10.97], "net": { "out": 0.914, "post": 1.07, "middle": 0.914 } },
+    "pickleball": { "size": [13.41, 6.1], "net": { "out": 0.305, "post": 0.914, "middle": 0.864 } }
+  },
+  "tones": { "line": [226, 228, 222], "second": [214, 196, 120], "clay": [176, 96, 58], "sand": [186, 158, 118] },
+  "vivid": { "colour": 1.45, "light": 0.8 },
+  "bench": [2.4, 0.75],
+  "lamp": { "tall": 8, "apart": 26, "spread": 8.5 },
+  "gate": { "wide": 1.2, "tall": [2.9, 2.25], "near": 2.4, "turn": 1.65, "pace": 2.6 },
+  "canvas": { "tall": 2.7, "from": 0.45, "to": 2.35, "bay": 3 },
+  "play": {
+    "who": ["Female_Adult_12", "Female_Adult_01", "Male_Adult_10", "Male_Adult_06", "Male_Adult_12", "Male_Adult_01", "Female_Adult_08", "Male_Adult_08"],
+    "months": [4, 10],
+    "hours": [0, 0, 0, 0, 0, 0, 0.08, 0.3, 0.5, 0.6, 0.55, 0.5, 0.4, 0.4, 0.45, 0.5, 0.65, 0.8, 0.85, 0.75, 0.6, 0.35, 0.1, 0],
+    "dark": 0.35, "wet": 0.15, "most": 14, "sit": 0.35, "pace": 3.4, "walk": 2.1, "react": 0.16, "rest": [2.6, 5.2], "end": 0.17,
+    "tennis": { "ball": 0.033, "bounce": 0.74, "slide": 0.62, "loft": [0.8, 0.22], "over": 0.2, "deep": [0.4, 1.7], "head": 0.52, "four": 0.35, "tone": [206, 226, 62] },
+    "pickleball": { "ball": 0.037, "bounce": 0.68, "slide": 0.66, "loft": [0.62, 0.16], "over": 0.14, "deep": [0.1, 0.8], "head": 0.28, "four": 0.8, "tone": [236, 214, 60] }
+  }
+}
