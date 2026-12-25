@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { type Shape, shapeOf } from "../modelled";
 
 interface Run { from: number; to: number }
 /** Many far models in one mesh, so that they cost one draw: `show` says which of them stand there, and the list of triangles is written again only when that changes. */
@@ -35,5 +36,7 @@ export const flock = (whole: THREE.Object3D, material: THREE.Material) => {
     live.needsUpdate = true;
     g.setDrawRange(0, to);
   };
-  return { mesh, show, names: [...runs.keys()] };
+  /** One of them alone, for whoever wants to know where it is solid. */
+  const shape = (name: string): Shape | null => { const r = runs.get(name); return r ? shapeOf([{ position: g.attributes.position as THREE.BufferAttribute, index: all.subarray(r.from, r.to), matrix: new THREE.Matrix4() }]) : null; };
+  return { mesh, show, shape, names: [...runs.keys()] };
 };

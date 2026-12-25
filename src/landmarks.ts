@@ -18,6 +18,8 @@ import { fire } from "./placed/fire";
 import { missing } from "./old/stock";
 import { past } from "./past";
 import { surface as planks } from "./decks";
+import { firm } from "./firm";
+import { type Shape, shapeOf } from "./modelled";
 import { raise, type Raised } from "./raised";
 import { pierceMore } from "./through";
 import type { Through } from "./through/open";
@@ -123,6 +125,16 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
     scene.add(herd.mesh);
     for (const mark of marks) { const stand = new THREE.Group(); stand.visible = false; mark.made.far = stand; }
   };
+  /** Its far form in the city, for the rays: the drawn one gives its numbers away to the graphics card. */
+  const shape = async (mark: Placed): Promise<Shape | null> => {
+    if (mark.flock) return herd?.shape(mark.flock) ?? null;
+    const { scene: whole } = await loader.loadAsync(`/models/${mark.file}-far.glb`), parts: Part[] = [];
+    whole.position.set(mark.x, mark.z, -mark.y);
+    whole.rotation.y = mark.turn;
+    whole.updateMatrixWorld(true);
+    whole.traverse((o) => { if (o instanceof THREE.Mesh) parts.push(o); });
+    return shapeOf(parts.map(({ geometry: { index, attributes }, matrixWorld }) => ({ position: attributes.position as THREE.BufferAttribute, index: index?.array ?? Uint32Array.from({ length: attributes.position.count }, (_, k) => k), matrix: matrixWorld })));
+  };
   const fires = list.flatMap((mark) => {
     if (!mark.fire) return [];
     const [up, size] = mark.fire, f = fire({ size, foot: 0, ground: 0.12 - up, steams: false });
@@ -173,5 +185,5 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
   /** Whether a piece of street furniture has to go here, because one of these models stands there or stands for it. */
   const holds = (x: number, y: number, what: string) => swept.some(([a, b, r]) => Math.hypot(a - x, b - y) < r) || instead.some((m) => what === m.what && Math.hypot(m.x - x, m.y - y) < m.r) || (SHAPED.test(what) && shaped(x, y));
   const shaped = (x: number, y: number) => within(x, y) || list.some((m) => (m.clear && Math.hypot(m.x - x, m.y - y) < m.clear) || m.clears?.some(([a, b, r]) => Math.hypot(a - x, b - y) < r));
-  return { thin, holds, bare: new Set(list.filter((m) => !m.shops).flatMap((m) => m.own)), own: new Set([...list.filter(both).flatMap((m) => m.own), ...halls]), today: new Set(list.filter((m) => !both(m)).flatMap((m) => m.own)), list, show };
+  return { thin, holds, bare: new Set(list.filter((m) => !m.shops).flatMap((m) => m.own)), own: new Set([...list.filter(both).flatMap((m) => m.own), ...halls]), today: new Set(list.filter((m) => !both(m)).flatMap((m) => m.own)), list, show, firm: firm(list, shape, (mark) => goneAt(mark) < 0.5 && LEVELS.some(([tag]) => mark.made[tag]?.visible)) };
 };
