@@ -13,6 +13,7 @@ import type { Heard } from "../planes";
 import type { Airport } from "../planes/pattern";
 import type { Plan } from "../inside/plan";
 import { KINDS } from "../chrome/finder.ts";
+import { grid } from "../day/shape.ts";
 import type { Mark } from "../landmarks";
 import { unpack } from "../marks.ts";
 import type { Machine } from "../plough";
@@ -127,7 +128,7 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/kinds$/, z.record(z.string().regex(/^-?\d+$/), z.int().min(0).max(9))],
   [/^\/frame$/, z.object({ lng: number, lat: number, toLngLat: segment, toLocal: segment }) satisfies z.ZodType<Frame>],
   [/^\/models\/index\.json$/, z.array(mark).min(1)],
-  [/^\/models\/rides\/(index|machines-2|small-2)\.json$/, z.array(machine).min(1)],
+  [/^\/models\/rides\/(index|school-1|machines-4|small-4)\.json$/, z.array(machine).min(1)],
   [/^\/models\/rides\/transit\.json$/, z.array(section).min(1)],
   [/^\/models\/far\/index(-\d+)?\.json$/, beyond],
   [/^\/models\/far\/pieces(-\d+)?\.json$/, farPieces],
@@ -136,6 +137,7 @@ const answers: [path: RegExp, shape: z.ZodType][] = [
   [/^\/models\/shop\/index\.json$/, z.array(z.looseObject({ id: text, file: text, size: z.tuple([number, number, number]), against: z.enum(["wall", "middle", "front"]), for: z.array(text) })) satisfies z.ZodType<Piece[]>],
   [/^\/models\/finds-names-\d+\.json$/, z.array(z.union([z.tuple([text, z.string(), z.enum(KINDS), number, number, number]), z.tuple([text, z.string(), z.literal("street"), number, number, number, z.array(z.array(number).min(4).refine((l) => l.length % 2 === 0, "half a point"))])]))],
   [/^\/models\/kit\/furniture(-\d+)?\.json$/, furniture],
+  [/^\/models\/day-uses-\d+\.json$/, grid],
   [/^\/models\/finds-homes-\d+\.json$/, z.array(z.tuple([text, z.array(z.union([text, number])).refine((l) => l.length % 3 === 0, "not number, x and y")]))],
 ];
 export const faults = (path: string, answer: unknown): string[] | null => {

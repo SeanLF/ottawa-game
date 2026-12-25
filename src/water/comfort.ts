@@ -13,11 +13,14 @@ const painted = (g: THREE.BufferGeometry, code: number) => { const c = new THREE
 const cups = () => mergeGeometries([0, 1, 2, 3].flatMap((k) => { const x = -0.9 + k * 0.16, y = k % 2 * 0.09; return [painted(new THREE.CylinderGeometry(0.045, 0.034, 0.11, 10).translate(x, 0.055, y), 0xe9e4d8), painted(new THREE.CylinderGeometry(0.039, 0.039, 0.006, 10).translate(x, 0.108, y), 0x3a1d0e)]; }).concat([painted(new THREE.CylinderGeometry(0.11, 0.14, 0.24, 14).translate(0.85, 0.12, 0), 0x9c2f22), painted(new THREE.SphereGeometry(0.11, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).translate(0.85, 0.24, 0), 0x9c2f22), painted(new THREE.CylinderGeometry(0.02, 0.03, 0.18, 8).rotateZ(-0.8).translate(1.01, 0.16, 0), 0x9c2f22)]));
 const dough = () => mergeGeometries([0, 1, 2, 3, 4].flatMap((k) => { const x = -1.1 + k * 0.42, y = (k % 2 - 0.5) * 0.06; return [painted(new THREE.CylinderGeometry(0.17, 0.14, 0.015, 16).translate(x, 0.008, y), 0xe9e4d8), painted(new THREE.SphereGeometry(0.14, 12, 8).scale(1.12, 0.22, 0.72).rotateY(k * 0.7).translate(x, 0.045, y), 0xb87330)]; }));
 const board = (words: string) => {
-  const c = document.createElement("canvas"); c.width = 512; c.height = 112;
-  const g = c.getContext("2d") as CanvasRenderingContext2D;
-  g.fillStyle = "#24382f"; g.fillRect(0, 0, 512, 112); g.fillStyle = "#f3ead6"; g.font = "600 62px -apple-system, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(words, 256, 60);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffc98a, emissiveIntensity: 0, roughness: 0.7 });
+  const paint = (ground: string) => {
+    const c = document.createElement("canvas"); c.width = 512; c.height = 112;
+    const g = c.getContext("2d") as CanvasRenderingContext2D;
+    g.fillStyle = ground; g.fillRect(0, 0, 512, 112); g.fillStyle = "#f3ead6"; g.font = "600 62px -apple-system, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(words, 256, 60);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    return t;
+  };
+  return new THREE.MeshStandardMaterial({ map: paint("#24382f"), emissiveMap: paint("#0c120f"), emissive: 0xffc98a, emissiveIntensity: 0, roughness: 0.7 });
 };
 const cloth = () => new THREE.ShaderMaterial({
   side: THREE.DoubleSide, uniforms: { uT: uni.uT, uNight: uni.uNight, uSeason: uni.uSeason },

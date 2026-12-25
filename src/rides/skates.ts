@@ -1,30 +1,17 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uni } from "../core";
 import type { Drawer } from "../player/cycle";
 import { type Act as Clip, dark, dress, figure } from "../player/figure";
 import type { Wheels } from "../player/move.ts";
+import { boot, HIGH } from "./boot";
 import { dust } from "./dust";
 import { nodded } from "./knock.ts";
-import { soft, tinted } from "./parts";
 import { type Act, act, shaky } from "./stroke.ts";
 import { trail } from "./trail";
 
 type Side = "l" | "r";
 interface About { id: string; poses: string; bones: number; frames: number; acts: Record<Act, Clip>; feet: Record<Side, { bone: number; at: [number, number, number] }> }
-const SHELL = 0x2c3137, CUFF = 0x3a4148, SOLE = 0x8a5a34, LACE = 0xd9cfbb, STEEL = 0x9aa3a8, WHEEL = 0xd8c9a4, HUB = 0xc8643a, HIGH = 0.09, FADE = 0.22, SWING = 0.13;
-/** A boot in the space of the standing body: up is y, the toes point along z, the sole is at 0. */
-const boot = (paved: boolean): THREE.BufferGeometry => {
-  const parts = [tinted(soft(0.106, 0.075, 0.3, 0.034).translate(0, 0.045, 0.065), SHELL), tinted(soft(0.1, 0.09, 0.19, 0.036).rotateX(0.22).translate(0, 0.1, 0.02), SHELL), tinted(soft(0.116, 0.125, 0.134, 0.042).rotateX(0.1).translate(0, 0.172, -0.012), CUFF), tinted(soft(0.106, 0.018, 0.306, 0.008).translate(0, 0.007, 0.065), SOLE)];
-  for (let k = 0; k < 4; k += 1) parts.push(tinted(soft(0.07, 0.007, 0.012, 0.003).rotateX(0.5).translate(0, 0.108 + k * 0.03, 0.115 - k * 0.022), LACE));
-  if (paved) {
-    parts.push(tinted(soft(0.024, 0.034, 0.27, 0.006).translate(0, -0.016, 0.06), STEEL), tinted(soft(0.03, 0.03, 0.045, 0.01).translate(0, -0.035, -0.115), SHELL));
-    for (let k = 0; k < 4; k += 1) for (const [r, w, tone] of [[0.038, 0.022, WHEEL], [0.014, 0.027, HUB]] as const) parts.push(tinted(new THREE.CylinderGeometry(r, r, w, 18).rotateZ(Math.PI / 2).translate(0, -HIGH + 0.038, -0.055 + k * 0.078), tone));
-  } else {
-    parts.push(tinted(soft(0.02, 0.04, 0.07, 0.006).translate(0, -0.02, 0.155), LACE), tinted(soft(0.02, 0.04, 0.07, 0.006).translate(0, -0.02, -0.035), LACE), tinted(soft(0.02, 0.016, 0.27, 0.005).translate(0, -0.045, 0.06), LACE), tinted(soft(0.0045, 0.045, 0.31, 0.002).translate(0, -HIGH + 0.024, 0.062), STEEL));
-  }
-  return mergeGeometries(parts);
-};
+const FADE = 0.22, SWING = 0.13;
 /** How the foot stands in one frame, and between two. */
 const posed = (table: Uint16Array, bones: number, bone: number, [first, count]: Clip, at: number, into: Float64Array, share: number): void => {
   const low = Math.floor(at), k = at - low;
