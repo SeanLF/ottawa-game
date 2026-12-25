@@ -9,7 +9,7 @@ import { type Fear, frighten, type Nerves, posture } from "./people/fright";
 import { gaze, sight } from "./people/gaze";
 import { type Air, COLOURS, doing, kindFor, type Member, party, WET } from "./people/habits";
 import { type Prop, type Props, props } from "./people/props";
-import { type Track, track, veer } from "./people/veer";
+import { closed, type Track, track, veer } from "./people/veer";
 import { alarm, type Shy as Alarm } from "./rides/alarm";
 import { aside as dodge, type Rush } from "./rides/aside";
 import { drives, roadway, walks } from "./roads";
@@ -248,7 +248,9 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
         for (const q of world.posts?.(p.x, p.y) ?? []) push(q.x, q.y, q.r + 0.75, 2.6);
         for (const o of people) if (o !== p && Math.abs(o.x - p.x) < 0.9 && Math.abs(o.y - p.y) < 0.9) if (parts.get(o)?.lead !== p) push(o.x, o.y, o.pace ? 0.65 : 0.9, 1.3);
         if (p.shy) { const [ax, ay] = yields(p, p.shy); gx += ax * 1.4; gy += ay * 1.4; }
-        const runs = part && order?.act === "jog" && !order.into ? (part.track = track(part.track, p.x, p.y, uni.uT.value, p.own)) : null, goal = Math.atan2(gy, gx) + (runs ? veer(runs, uni.uT.value) : 0), left = Math.atan2(Math.sin(goal - p.face), Math.cos(goal - p.face));
+        const runs = part && order?.act === "jog" && !order.into ? (part.track = track(part.track, p.x, p.y, uni.uT.value, p.own)) : null;
+        if (runs && closed(runs, uni.uT.value) && !order?.to) back(p);
+        const goal = Math.atan2(gy, gx) + (runs ? veer(runs, uni.uT.value) : 0), left = Math.atan2(Math.sin(goal - p.face), Math.cos(goal - p.face));
         const nimble = (order?.from ? 7 : 2.8) * dt;
         p.face += Math.max(-nimble, Math.min(nimble, left));
         const go = (order?.pace ?? p.pace * (flee ? 1.7 : 1)) * dt * (Math.abs(left) > 1.2 ? 0.35 : 1);
