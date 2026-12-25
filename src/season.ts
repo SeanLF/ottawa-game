@@ -1,10 +1,14 @@
 import * as THREE from "three";
 
 export const uSeason = { value: { x: 0, y: 0, z: 0, w: 0 } }, uGarden = { value: { x: 0, y: 0, z: 0, w: 0 } }, uNight = { value: 0 }, uWet = { value: 0 };
+/** Set by src/day: hours each kind of shop still stays open (below 0: shut since), and the share of offices and of homes with a light on. */
+export const uShut = { value: new Float32Array(12).fill(12) }, uLit = { value: new Float32Array([1, 1]) };
 export const install = () => {
-  for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(s.uniforms, { uSeason, uNight, uWet });
+  for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(s.uniforms, { uSeason, uNight, uWet, uShut, uLit });
   THREE.ShaderChunk.common += `
-uniform vec4 uSeason; uniform float uNight; uniform float uWet; float ploughed = 0.0;
+uniform vec4 uSeason; uniform float uNight; uniform float uWet; uniform float uShut[12]; uniform float uLit[2]; float ploughed = 0.0;
+/** 1 while the shop of this room code is open, 0 when it is shut; own, 0 to 1, lets neighbours differ by half an hour. */
+float openNow(float code, float own) { return smoothstep(-0.04, 0.04, uShut[int(clamp(floor(code / 4.0 + 0.01), 0.0, 11.0))] + (own - 0.5) * 0.5); }
 float snowH(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float snowN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(snowH(i), snowH(i + vec2(1, 0)), f.x), mix(snowH(i + vec2(0, 1)), snowH(i + vec2(1, 1)), f.x), f.y); }`;
   THREE.ShaderChunk.normal_fragment_maps += `

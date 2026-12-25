@@ -51,3 +51,14 @@ test("the pieces around him come nearest first, a broken one is not asked for ag
     assert.deepEqual(went.sort(), [-1, 0]);
   } finally { globalThis.fetch = real; console.warn = warn; }
 });
+
+test("a piece that was made anew is asked for under its new name", async () => {
+  const asked: string[] = [], real = globalThis.fetch;
+  globalThis.fetch = (async (url: string) => { asked.push(url); return new Response(gzipSync(new Uint8Array(32 + 128 * 128 * 2))); }) as typeof fetch;
+  try {
+    const around = pieces("near", Promise.resolve([[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2], [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]), 2700, () => {}, () => {});
+    await around.known;
+    for (let k = 0; k < 400 && around.step(1000, 1000); k += 1) await new Promise((go) => { setTimeout(go, 4); });
+    assert.deepEqual(asked, ["/models/far/near_0_0-2.bin", "/models/far/near_1_0.bin"]);
+  } finally { globalThis.fetch = real; }
+});
