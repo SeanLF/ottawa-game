@@ -5,8 +5,10 @@ import type { Point, Segment } from "./plan.ts";
 export type Front = readonly [ax: number, ay: number, bx: number, by: number, base: number, top: number, name: string, sort: string];
 /** All walls of a house on the ground, each with the outside on its right. */
 export interface House { own: number; sides: readonly { a: readonly [number, number]; b: readonly [number, number] }[] }
-export interface Kind { id: string; for: string[]; called?: string[]; trade: string; use: "food" | "night" | "shop"; hours: number; group: string; walls: (keyof typeof table.walls)[]; floors: (keyof typeof table.floors)[]; sides: string[]; rows: string[]; counter: string[]; behind: string[]; window: string[] }
+export interface Kind { id: string; for: string[]; called?: string[]; trade: string; use: "food" | "night" | "shop"; hours: number; group: string; walls: (keyof typeof table.walls)[]; floors: (keyof typeof table.floors)[]; sides: string[]; rows: string[]; counter: string[]; behind: string[]; window: string[]; /** What hangs over the tables along the walls, and over the shelves behind the counter. */ art?: string[]; over?: string }
 export const kinds = table.kinds as readonly Kind[];
+/** The cities whose shops have rooms. The houses of the others have fronts and doors of their own, which these rooms do not know yet. */
+export const cities = table.cities as readonly string[];
 /** The room behind a shop front. Its own frame: x to the right as he comes in, y into the house from the wall. */
 export interface Premise { id: string; name: string; sort: string; kind: Kind; own: number; at: Point; /** The way in, in radians. */ facing: number; street: number; half: number; deep: number; high: number; /** The top of its window over the street. */ head: number; seed: number }
 export interface City { fronts: readonly Front[]; houses: readonly House[]; /** The height of the ground, or null where nothing is known. */ ground: (x: number, y: number) => number | null; /** Whether a place is taken: another house stands there, or a hall that has its own doors. */ shut: (x: number, y: number, but: number) => boolean }

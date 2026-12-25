@@ -7,12 +7,14 @@ import { Shell, type Tint } from "./shell";
 
 const { pier: PIER, door: { open: OPEN, high: HIGH, out: OUT }, layout: { sill: SILL } } = table, POST = 0.07, DEEP = 0.12, FOOT = 0.45, WIDE = 1.9, MID = -OUT - DEEP / 2 + 0.03;
 const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), LEAST = 0.03;
+/** The timber of its frame and its door: always the same for the same shop. */
+export const timberOf = ({ seed }: Pick<Premise, "seed">): Tint => { const { r, g, b } = new THREE.Color(table.timber[(seed >>> 11) % table.timber.length]); return [r, g, b]; };
 /** The colour of its board; a black one gets a little light, so that the frame has edges. */
-export const toneOf = (p: Pick<Premise, "sort" | "name">): Tint => { const [r, g, b] = styleOf(p.sort, p.name).board as unknown as Tint; return [Math.max(LEAST, r), Math.max(LEAST, g), Math.max(LEAST, b)]; };
+const toneOf = (p: Pick<Premise, "sort" | "name">): Tint => { const [r, g, b] = styleOf(p.sort, p.name).board as unknown as Tint; return [Math.max(LEAST, r), Math.max(LEAST, g), Math.max(LEAST, b)]; };
 /** What stands before the wall of a shop that he can walk into: posts, the panel under the glass and the bar over the door, as one shape. The board with its name stays that of the house. */
-export const storefront = (p: Premise): THREE.Mesh => {
-  const { half: H, street, head } = p, s = new Shell(), tone = toneOf(p), bay = H - PIER, line = (a: number, b: number, y = MID): Segment => [...paged(p, a, y), ...paged(p, b, y)], top = street + head, light: Tint = [tone[0] * 1.25, tone[1] * 1.25, tone[2] * 1.25];
-  s.box(line(-H - table.side / 2, H + table.side / 2), top - 0.03, top + 0.1, DEEP + 0.03, light);
+export const storefront = (p: Premise, material: THREE.Material = paint): THREE.Mesh => {
+  const { half: H, street, head } = p, s = new Shell(), tone = timberOf(p), bay = H - PIER, line = (a: number, b: number, y = MID): Segment => [...paged(p, a, y), ...paged(p, b, y)], top = street + head, light: Tint = [tone[0] * 1.25, tone[1] * 1.25, tone[2] * 1.25];
+  s.box(line(-H - table.side / 2, H + table.side / 2), top - 0.03, top + 0.1, DEEP + 0.03, toneOf(p));
   s.box(line(-OPEN, OPEN), street + HIGH, street + HIGH + POST, DEEP - 0.03, tone);
   for (const e of [-1, 1]) {
     s.box(line(e * bay, e * (H + table.side / 2)), street - FOOT, top, DEEP, tone);
@@ -22,7 +24,7 @@ export const storefront = (p: Premise): THREE.Mesh => {
     const long = bay - OPEN - POST, n = Math.max(1, Math.round(long / WIDE));
     for (let k = 1; k < n; k += 1) { const x = OPEN + POST + long * k / n; s.box(line(e * (x - 0.025), e * (x + 0.025)), street + SILL + 0.1, top, DEEP - 0.05, tone); }
   }
-  const m = s.mesh(paint);
+  const m = s.mesh(material);
   m.castShadow = m.receiveShadow = true;
   return m;
 };

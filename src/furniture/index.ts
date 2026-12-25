@@ -13,7 +13,7 @@ import { atWater, skateway } from "../water/skateway";
 import { ALWAYS, grouped, type Part, POOL, type Stand } from "./parts";
 import { inMonth, monthsOf, standing, under } from "./pieces";
 import { signalParts, signalStands } from "./signals";
-import { absent, spanOf, type Taken, takenOut, type Thing } from "./down";
+import { absent, inTheWay, spanOf, type Taken, takenOut, type Thing, WAY } from "./down";
 import { benched } from "./seats";
 import { type Group, stage } from "./stage";
 import { lines, type Row, stock } from "./stock";
@@ -85,7 +85,7 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
   };
   benched((x, y) => [...up].flatMap(([b, groups]) => (Math.abs((b.i + 0.5) * CELL - x) < CELL && Math.abs((b.j + 0.5) * CELL - y) < CELL ? groups : [])).concat([...guests.values()].flatMap((g) => g.groups)), there);
   /** The terrace tables that stand on the shown blocks this month. */
-  const patios = (): { x: number; y: number; face: number; seed: number }[] => [...up.keys()].flatMap((b) => (rows[name(b.i, b.j)] ?? []).filter(([kind, x, y]) => kinds[kind].name.startsWith("patio") && there({ city: kinds[kind].city, months: kinds[kind].months ? monthsOf(kinds[kind].months) : ALWAYS }, x, y)).map(([, x, y, face, seed]) => ({ x, y, face, seed })));
+  const patios = (): { x: number; y: number; face: number; seed: number }[] => [...up.keys()].flatMap((b) => (rows[name(b.i, b.j)] ?? []).filter(([kind, x, y]) => kinds[kind].name.startsWith("patio") && there({ city: kinds[kind].city, months: kinds[kind].months ? monthsOf(kinds[kind].months) : ALWAYS }, x, y) && !gone.post({ x, y })).map(([, x, y, face, seed]) => ({ x, y, face, seed })));
   /** What stands within reach of a place and can be asked whether it holds. */
   const near = (x: number, y: number, room: number): Thing[] => {
     const cells = new Set([cell(x - room, y - room), cell(x + room, y - room), cell(x - room, y + room), cell(x + room, y + room)]), out: Thing[] = [];
@@ -109,5 +109,11 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
   const stands = (t: Thing, groups: readonly Group[]): void => { for (const g of groups) lying.delete(g); for (const p of down.get(t) ?? []) p.back(); down.delete(t); gone.drop(t); stale = true; };
   /** A block that leaves takes along what fell in it. */
   const forgets = (key: string): void => { for (const t of [...down.keys()]) if (t.cell === key) { down.delete(t); gone.drop(t); } };
-  return { step, posts, near, fells, lies, stands, isDown: (t: Thing) => down.has(t), loose: set.loose, lend, back, patios, list: { kinds, rows }, shown: () => shown, beds: set.beds, lids: lids.mesh };
+  /** Takes what is in the way to a door out of it, `out` being the way out of it, and gives back what puts them there again. */
+  const frees = (door: readonly [number, number], out: readonly [number, number]): (() => void) => {
+    const all = near(...door, WAY).filter((t) => inTheWay(t, door, out));
+    for (const t of all) fells(t);
+    return () => { for (const t of all) stands(t, []); };
+  };
+  return { step, posts, near, fells, lies, stands, frees, isDown: (t: Thing) => down.has(t), loose: set.loose, lend, back, patios, list: { kinds, rows }, shown: () => shown, beds: set.beds, lids: lids.mesh };
 };

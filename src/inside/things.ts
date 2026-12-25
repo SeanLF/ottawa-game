@@ -58,7 +58,7 @@ export const things = function* (list: Piece[], plan: Plan, garden: Green | null
   }
   for (const p of [...[...kinds.values()].flat().flatMap(ground), ...banks]) for (const i of [-CELL, 0, CELL]) for (const j of [-CELL, 0, CELL]) { const k = key(p.x + i, p.y + j), had = cells.get(k); if (had) had.push(p); else cells.set(k, [p]); }
   goods.puts = [...kinds.values()].flat();
-  yield* bring(contact(goods.puts.filter((p) => !p.month && p.id !== "tree_bed" && p.id !== "menu")));
+  yield* bring(contact(goods.puts.filter((p) => !p.month && !p.hangs && p.id !== "tree_bed" && p.id !== "menu")));
   ready(goods);
   yield "frame";
   const came: { puts: Put[]; root: THREE.Group }[] = [];

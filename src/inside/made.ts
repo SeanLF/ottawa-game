@@ -167,6 +167,22 @@ const SHAPES: Record<string, (t: Tools) => void> = {
     for (const e of [-1, 1]) box([0.1, 0.54], [e * 0.29 - 0.035, e * 0.29 + 0.035], [0.62, 0.68], WOOD);
     box([-0.16, 0.02], [-0.18, 0.18], [0.16, 0.19], tone(PALE, 0.55));
   },
+  /** A tall print: a red sun over dark hills. */
+  poster: ({ s, box, at }) => {
+    const disc = (out: number, b: number, up: number, r: number, c: Tint): void => { const p = (k: number): Spot => { const a = Math.PI * 2 * k / 20, [x, y] = at(out, b + r * Math.cos(a)); return [x, y, up + r * Math.sin(a)]; }, [mx, my] = at(out, b); for (let k = 0; k < 20; k += 1) s.quad([[mx, my, up], p(k + 1), p(k), p(k)], [[0, 0], [0, 0], [0, 0], [0, 0]], c); };
+    box([-0.03, 0.015], [-0.44, 0.44], [0, 1.18], DARK);
+    box([0.012, 0.018], [-0.41, 0.41], [0.03, 1.15], [0.8, 0.72, 0.56]);
+    disc(0.021, 0.06, 0.74, 0.24, [0.62, 0.13, 0.06]);
+    box([0.02, 0.024], [-0.41, 0.41], [0.03, 0.36], [0.07, 0.13, 0.12]);
+    box([0.02, 0.026], [-0.41, 0.1], [0.36, 0.47], [0.1, 0.19, 0.17]);
+    box([0.02, 0.028], [-0.41, 0.41], [0.13, 0.16], [0.7, 0.5, 0.24]);
+  },
+  /** The menu on a black board, too far away to read. */
+  chalk: ({ box }) => {
+    box([-0.03, 0.02], [-0.95, 0.95], [0, 0.56], OAK);
+    box([0.018, 0.024], [-0.91, 0.91], [0.04, 0.52], [0.03, 0.035, 0.034]);
+    for (const [j, b] of [-0.6, 0, 0.6].entries()) { box([0.022, 0.026], [b - 0.17, b + 0.17], [0.42, 0.45], [0.82, 0.6, 0.3]); for (let k = 0; k < 4; k += 1) { const w = 0.1 + ((k * 3 + j * 2) % 4) * 0.02; box([0.022, 0.026], [b - 0.23, b - 0.23 + w * 2], [0.33 - k * 0.08, 0.345 - k * 0.08], [0.66, 0.65, 0.6]); box([0.022, 0.026], [b + 0.17, b + 0.23], [0.33 - k * 0.08, 0.345 - k * 0.08], [0.66, 0.65, 0.6]); } }
+  },
   /** A painting on the wall: hills, water and a low sun. */
   picture: ({ box }) => {
     box([-0.03, 0.02], [-0.72, 0.72], [1.02, 2.02], WOOD);

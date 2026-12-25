@@ -32,6 +32,10 @@ export const takenOut = (parts: readonly Part[], groups: readonly Group[]): Take
   return out;
 };
 /** What no longer stands: posts by their place, fences by the part that is gone. */
+/** How far the way to a door goes, and half its width; how far only a terrace makes room. */
+export const WAY = 3.4, BESIDE = 0.45, STEP = 1;
+/** Whether it stands in the way to a door, `out` being the way out of it: a terrace table anywhere on it, a bench or a lamp only right before the door. A fence stays. */
+export const inTheWay = ({ name, spots, span }: Pick<Thing, "name" | "spots" | "span">, [x, y]: Point, [ox, oy]: Point): boolean => !span && spots.some((s) => { const dx = s.x - x, dy = s.y - y, out = dx * ox + dy * oy; return out > 0 && out < (name.startsWith("patio") ? WAY : STEP) && Math.abs(dx * oy - dy * ox) < BESIDE + s.r; });
 export const absent = () => {
   const posts = new Set<number>(), gaps = new Set<readonly [Point, Point]>(), key = (x: number, y: number): number => Math.round(x * 50) * 1e7 + Math.round(y * 50);
   const spots = ({ spots, span }: Thing): void => { if (span) gaps.add(span); else for (const s of spots) posts.add(key(s.x, s.y)); };

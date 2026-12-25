@@ -1,4 +1,4 @@
-import { fameOf, useOf } from "../day/doors.ts";
+import { besides, fameOf, useOf } from "../day/doors.ts";
 import type { Sign } from "../signs";
 
 /** A place at a house front. `face` is the way whoever comes first looks. */
@@ -14,7 +14,7 @@ const drawn = (name: string, sort: string): boolean => useOf(sort) === "night" &
 export const nooksOf = (signs: Iterable<Sign>, which: Sort): Nook[] => [...signs].flatMap(([ax, ay, bx, by, , , name, sort]) => {
   const long = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / long, uy = (by - ay) / long, away = Math.atan2(-ux, uy), at = (s: number, out: number, face = away): Nook[] => [{ x: ax + ux * s + uy * out, y: ay + uy * s - ux * out, face }];
   if (which === "queue" || which === "kerb") return long > 3 && drawn(name, sort) ? at(long / 2 + (which === "queue" ? 0.9 : -0.6), DOOR) : [];
-  if (which === "window") return LATE.test(name) && useOf(sort) === "food" ? at(long / 2, COUNTER, away + Math.PI) : [];
+  if (which === "window") return LATE.test(name) && useOf(sort) === "food" ? at(besides(long / 2, long), COUNTER, away + Math.PI) : [];
   return long < LEAST || mark(name) % EACH ? [] : at(which === "shut" ? long / 2 : long - SIDE, OUT);
 });
 /** The same place moved ahead to the edge of the pavement, or null where there is no street before the house. */

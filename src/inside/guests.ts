@@ -48,7 +48,7 @@ export function* placing(s: Story, puts: readonly Put[], plan: Plan, seed = s.le
     }
     for (const [k, p] of own.entries()) {
       if (k % SOME === SOME - 1) yield "more";
-      if (p.id === "till" || p.id === "column" || p.id === "gable" || p.id === "podium" || p.id.startsWith("counter_") || SEATS[p.id] || WORK.has(p.id) || p.id === "food_table" || chance() > 0.12 + busy(r) * 0.25) continue;
+      if (p.hangs || p.id === "till" || p.id === "column" || p.id === "gable" || p.id === "podium" || p.id.startsWith("counter_") || SEATS[p.id] || WORK.has(p.id) || p.id === "food_table" || chance() > 0.12 + busy(r) * 0.25) continue;
       const [x, y] = from(p, (chance() - 0.5) * p.w * 0.5, p.d / 2 + 0.5 + BODY);
       if (inside([x, y], p)) add(x, y, p.turn + Math.PI, "stand");
     }

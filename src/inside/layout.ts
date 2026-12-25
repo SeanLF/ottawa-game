@@ -4,7 +4,7 @@ import { boxOf, paged, type Premise } from "./premises.ts";
 import table from "./premises.json" with { type: "json" };
 import sizes from "./doors.json" with { type: "json" };
 
-const { aisle: AISLE, start: START, queue: QUEUE, keeper: KEEPER, gap: GAP, seats: SEATS, sill: SILL, cross: CROSS, corner: CORNER } = table.layout, { open: OPEN, out: OUT, run: RUN } = table.door, { pier: PIER } = table, ALONG = new Set(["dine", "dine_two", "dine_free", "bed_home"]), TOUCH = 0.04, GLASS = 0.1, MIDDLE = 1.5, LINE = 1;
+const { aisle: AISLE, start: START, queue: QUEUE, keeper: KEEPER, gap: GAP, seats: SEATS, sill: SILL, cross: CROSS, corner: CORNER } = table.layout, { open: OPEN, out: OUT, run: RUN } = table.door, { pier: PIER, art: ART } = table, ALONG = new Set(["dine", "dine_two", "dine_free", "bed_home"]), TOUCH = 0.04, GLASS = 0.1, MIDDLE = 1.5, LINE = 1;
 /** Which way a thing looks, in the frame of the room. */
 type Way = "door" | "in" | "left" | "right";
 const TURN: Record<Way, number> = { in: 0, right: -Math.PI / 2, door: Math.PI, left: Math.PI / 2 };
@@ -21,6 +21,7 @@ export const coloursOf = ({ kind, seed }: Pick<Premise, "kind" | "seed">): { wal
 export const layout = (p: Premise, pieces: readonly Piece[]): Put[] => {
   const known = new Map(pieces.map((q) => [q.id, q])), of = (ids: readonly string[]): Piece[] => ids.flatMap((id) => known.get(id) ?? []), chance = lots((p.seed % 2147483000) + 1), { half: H, deep: D, kind } = p, out: Put[] = [], turned = chance() < 0.5 ? -1 : 1;
   const put = (q: Piece, x: number, y: number, way: Way, up = 0, size?: number): void => { const [px, py] = paged(p, x * turned, y), s = size ?? 1, look: Way = turned < 0 && (way === "left" || way === "right") ? (way === "left" ? "right" : "left") : way; out.push({ id: q.id, x: px, y: py, z: p.street + up, turn: p.facing + TURN[look], r: Math.min(0.75, Math.max(q.size[0], q.size[2]) / 2) * s, w: q.size[0] * s, d: q.size[2] * s, ...(size && { size }) }); };
+  const hang = (q: Piece, x: number, y: number, way: Way, up: number): void => { put(q, x, y, way, up); Object.assign(out[out.length - 1], { r: 0, hangs: true }); };
   /** Things side by side from the left, as many as there is room for. */
   const line = (list: readonly Piece[], room: number, once: boolean): Piece[] => { const got: Piece[] = []; let left = room; for (let k = 0; list.length && k < (once ? list.length : 40); k += 1) { const q = list[k % list.length]; if (q.size[0] <= left) { got.push(q); left -= q.size[0] + GAP; } else if (!once) break; } return got; };
   const back = line(of(kind.behind), H * 2 - 0.1, false), deepest = Math.max(0, ...back.map((q) => q.size[2])), wideOf = (l: readonly Piece[]): number => l.reduce((n, q) => n + q.size[0] + GAP, -GAP);
@@ -33,6 +34,9 @@ export const layout = (p: Premise, pieces: readonly Piece[]): Put[] => {
   const wall = (side: -1 | 1): void => { let y = start, k = Math.floor(chance() * sides.length); for (; sides.length; k += 1) { const q = sides[k % sides.length], long = along(q); if (y + long > end + (table1 ? 0 : 0.5)) break; put(q, side * (H - across(q) / 2 - TOUCH), y + long / 2, ALONG.has(q.id) ? "door" : side < 0 ? "right" : "left"); y += long + (table1 ? SEATS : GAP); } };
   wall(-1);
   if (both) wall(1);
+  const art = of(kind.art ?? []), [over] = of(kind.over ? [kind.over] : []);
+  for (const side of [-1, 1]) if (art.length) for (let y = start + 0.9, k = Math.floor(chance() * art.length); y < end; y += ART.each, k += 1) { const q = art[k % art.length]; hang(q, side * (H - q.size[2] / 2 - 0.01), y, side < 0 ? "right" : "left", q.id === "poster" ? ART.poster : ART.up); }
+  if (over && ART.over + over.size[1] < p.high - 0.04) hang(over, 0, D - over.size[2] / 2 - 0.01, "door", ART.over);
   const rows = of(kind.rows).filter((q) => q.size[1] < p.high - 0.1), left = -H + deep, room = H * 2 - deep * (both ? 2 : 1), fits = rows.filter((q) => room >= Math.min(across(q), q.size[0]) + AISLE * 2);
   if (fits.length) {
     const wide = Math.max(...fits.map(across)), n = Math.max(1, Math.floor((room - AISLE) / (wide + AISLE))), way = (room - n * wide) / (n + 1);

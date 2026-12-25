@@ -11,6 +11,7 @@ import type { Inside } from "./index";
 import { calls } from "./justice";
 import { LEVEL } from "./layout";
 import type { Point } from "./plan";
+import { cities } from "./premises";
 import { portal } from "./portal";
 import { street } from "./street";
 import type { Block } from "../city/block";
@@ -19,9 +20,9 @@ import type { Block } from "../city/block";
 const NEAR = 120, FAR = 190, WITHIN = 3;
 type Hall = Inside & { drop: () => void; style: Style };
 interface Site { h: Blueprint; outline: Point[][]; now: Hall | null; /** The same house in the city he turned to, until it can be shown. */ next: Hall | null }
-interface City { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; mall: () => Inside | null; /** In the 1890s the Rideau Centre has no doors yet. */ past: () => boolean; /** Puts his eye on a floor. */ stand: (floor: number) => void; /** The blocks with the houses of the city he is in. */ blocks: () => ReadonlyMap<string, Block>; height: (x: number, y: number) => number | null }
+interface City { outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; mall: () => Inside | null; /** In the 1890s the Rideau Centre has no doors yet. */ past: () => boolean; /** Puts his eye on a floor. */ stand: (floor: number) => void; /** The blocks with the houses of the city he is in. */ blocks: () => ReadonlyMap<string, Block>; height: (x: number, y: number) => number | null; frees: (at: Point, out: Point) => () => void }
 /** All houses that he can walk into. Where he stands says which one is meant: there is nothing else to remember, so it can never be wrong. */
-export const buildings = ({ outdoors, renderer, camera, mall, past, stand, blocks, height }: City) => {
+export const buildings = ({ outdoors, renderer, camera, mall, past, stand, blocks, height, frees }: City) => {
   const sites: Site[] = HALLS.map((h) => ({ h, outline: planOf(h).outline, now: null, next: null })), style = (): Style => world.get().style, stood = ({ h }: Site): boolean => h.cities.includes(style()), centre = (): Inside | null => (past() ? null : mall());
   for (const { h } of sites) if (h.approach) raise(floorsOf(h), cheeksOf(h), { alone: true, stands: () => h.cities.includes(style()) });
   let view: ReturnType<typeof portal> | null = null;
@@ -36,7 +37,7 @@ export const buildings = ({ outdoors, renderer, camera, mall, past, stand, block
   const great = (x = me.x, y = me.y): Inside | null => { const { site } = nearest(x, y); return site ? site.now : centre(); };
   /** The house at a place, or the nearest one to it; nothing while that one is not there. A shop on the street counts only right before its door. */
   const at = (x = me.x, y = me.y): Inside | null => { const shop = row.at(x, y); return shop && shop.far < nearest(x, y).far ? shop.house : great(x, y); };
-  const row = street({ outdoors, renderer, camera, view: lens, blocks, height, now: () => at(), taken: () => { const shops = centre(); return shops || past() ? [...(shops ? [shops.outline] : []), ...sites.filter(stood).map((s) => s.outline)] : null; } });
+  const row = street({ outdoors, renderer, camera, view: lens, blocks, height, frees, now: () => at(), taken: () => { const shops = centre(); return shops && cities.includes(style()) ? [shops.outline, ...sites.filter(stood).map((s) => s.outline)] : null; } });
   const build = ({ h }: Site): Hall => { const view = lens(); const own: Hall = Object.assign(hall(staged(h, style()), { outdoors, renderer, camera, view, holds: () => at() === own }), { style: style() }); return own; };
   const inn = (): boolean => me.indoors !== null && me.indoors !== undefined, all = (): (Inside | null)[] => [mall(), ...sites.map((s) => s.now)];
   if (me.indoors === LEVEL) me.indoors = null;
@@ -54,7 +55,7 @@ export const buildings = ({ outdoors, renderer, camera, mall, past, stand, block
     at,
     /** Whether he is in a hall of this list, and not in the Rideau Centre. */
     elsewhere: (): boolean => inn() && (row.holds() || sites.some((s) => s.now !== null && s.now.holds())),
-    draw: (city: World): void => { const h = inn() ? at() : great(); if (h) h.draw(city); else city(camera); if (!inn()) row.peek(); },
+    draw: (city: World): void => { row.fronts(); const h = inn() ? at() : great(); if (h) h.draw(city); else city(camera); if (!inn()) row.peek(); },
     /** Says whether the city has to be drawn and kept moving. */
     look: (z: number): boolean => { const h = inn() ? at() : great(); row.look(z); for (const one of all()) if (one && one !== h) one.rest(); return h?.look(z) ?? true; },
     /** The shops along the street that exist now. */

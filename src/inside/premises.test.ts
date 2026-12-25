@@ -3,6 +3,12 @@ import { test } from "node:test";
 import { corrected } from "../city/shops.ts";
 import { table as day } from "../day/shape.ts";
 import { facet } from "../drape.ts";
+import { besides, doorsOf } from "../day/doors.ts";
+import { inTheWay } from "../furniture/down.ts";
+import { type Fences, run } from "../furniture/fences.ts";
+import { standing as standsOf } from "../furniture/pieces.ts";
+import type { Stock } from "../furniture/stock.ts";
+import { nooksOf } from "../people/nooks.ts";
 import { standing } from "../houses/lot.ts";
 import { outlines } from "../houses/outline.ts";
 import type { Sign } from "../signs.ts";
@@ -51,6 +57,27 @@ test("a room lies in its own house and in no other house or hall, and no two roo
 test("one comes to every door from the street without a step", { skip }, () => {
   for (const p of all) for (let far = 0.6; far <= 2.4; far += 0.3) { const [x, y] = paged(p, 0, -far), z = ground(x, y); assert.ok(z !== null && Math.abs(z - p.street) <= table.step + 0.01, `${p.id}: ${z} beside ${p.street}`); assert.ok(!shut(x, y, p.own), `${p.id}: a house stands ${far} m before its door`); }
 });
+test("past the furniture, the poles and the fences a way leads to every door", { skip }, async () => {
+  let moved = 0;
+  const kit = await ask<Stock>("/models/kit/furniture-5.json"), fences = await ask<Fences>("/models/kit/fences-1.json"), HIM = 0.25, CLOSE = 7, FAR = 40, SIDE = 40, STREET = 38, lost: string[] = [];
+  for (const p of all) {
+    const out: Point = [-Math.cos(p.facing), -Math.sin(p.facing)], [i, j] = p.at.map((v) => Math.floor(v / SIZE)), near = [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b): [number, number] => [i + a, j + b])), kinds = kit.kinds ?? [];
+    const spots = near.flatMap(([a, b]) => kit.rows?.[`${a},${b}`] ?? []).filter(([kind, x, y]) => kinds[kind].city !== 2 && Math.hypot(x - p.at[0], y - p.at[1]) < CLOSE).map((row) => ({ name: kinds[row[0]].name, spots: standsOf(kinds, [row]).stands })).filter((t) => { const goes = inTheWay(t, p.at, out); if (goes && !t.name.startsWith("patio")) moved += 1; return !goes; }).flatMap((t) => t.spots).concat(kit.signals.poles.filter(([x, y]) => Math.hypot(x - p.at[0], y - p.at[1]) < CLOSE).map(([x, y]) => ({ x, y, r: 0.15, city: 1 as const, months: 0 })));
+    const bars = near.flatMap(([a, b]) => (fences.rows[`${a},${b}`] ?? []).flatMap((l) => { const at = run(l, a, b); return at.slice(1).map((q, k): Segment => [...at[k], ...q]); })).filter((s) => off(s, ...p.at) < CLOSE);
+    const free = (a: number, b: number): boolean => { const [x, y] = paged(p, a * CELL, -b * CELL); return !shut(x, y, p.own) && spots.every((s) => Math.hypot(s.x - x, s.y - y) > s.r + HIM) && bars.every((s) => off(s, x, y) > HIM); };
+    const seen = new Set<string>(), next: [number, number][] = [[0, 2]];
+    let came = false;
+    while (next.length && !came) { const [a, b] = next.pop() as [number, number], key = `${a},${b}`; if (seen.has(key) || Math.abs(a) > SIDE || b < 1 || b > FAR) continue; seen.add(key); if (b > 1 && !free(a, b)) continue; if (b >= STREET) came = true; next.push([a - 1, b], [a + 1, b], [a, b - 1], [a, b + 1]); }
+    if (!came) lost.push(p.id);
+  }
+  console.log(`${all.length - lost.length} of ${all.length} doors have a way, ${moved} benches, lamps and the like make room`);
+  assert.deepEqual(lost, []);
+  assert.ok(moved < all.length / 50, `${moved} things leave the pavement`);
+});
+test("nobody lingers before the middle of a front", { skip }, () => {
+  for (const f of fronts) { const long = Math.hypot(f[2] - f[0], f[3] - f[1]); if (long < table.wide[0]) continue; for (const q of [...doorsOf([f as Sign]), ...nooksOf([f as Sign], "window")]) { const along = ((q.x - f[0]) * (f[2] - f[0]) + (q.y - f[1]) * (f[3] - f[1])) / long; assert.ok(Math.abs(along - long / 2) > table.door.open + 0.25, `${f[6]}: ${along.toFixed(2)} of ${long.toFixed(2)}`); } }
+  assert.equal(besides(3, 6), 4.25);
+});
 test("a shop is the same whoever asks: with fewer blocks round it, and in another order", { skip }, () => {
   for (const b of inner.filter((_, k) => k % 7 === 0)) {
     const near = round(b), again = premises({ fronts: near.flatMap((n) => n.signs).reverse(), houses: near.flatMap((n) => n.houses).reverse(), ground, shut });
@@ -60,8 +87,8 @@ test("a shop is the same whoever asks: with fewer blocks round it, and in anothe
 test("everything in a shop stands in its room, nothing in the way in, and no two things in one place", { skip }, () => {
   for (const [p, puts] of filled) {
     const boxes = puts.map((q) => { const c = Math.cos(q.turn), s = Math.sin(q.turn), at = (a: number, b: number): Point => [q.x - s * a * q.w / 2 + c * b * q.d / 2, q.y + c * a * q.w / 2 + s * b * q.d / 2]; return { q, box: [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)] }; });
-    for (const { q, box } of boxes) for (const [x, y] of box) { const [a, b] = own(p, x, y); assert.ok(Math.abs(a) < p.half + 0.06 && b > -0.05 && b < p.deep + 0.03, `${p.id}: ${q.id} at ${a.toFixed(2)} ${b.toFixed(2)} of ${p.half.toFixed(2)} ${p.deep}`); assert.ok(b > sillAt + 0.6 || Math.abs(a) > table.door.open - 0.02, `${p.id}: ${q.id} in the way in`); }
-    for (const [k, a] of boxes.entries()) for (const b of boxes.slice(k + 1)) assert.ok(!crosses(a.box, b.box), `${p.id}: ${a.q.id} in ${b.q.id}`);
+    for (const { q, box } of boxes) for (const [x, y] of box) { const [a, b] = own(p, x, y); assert.ok(Math.abs(a) < p.half + 0.06 && b > -0.05 && b < p.deep + 0.03, `${p.id}: ${q.id} at ${a.toFixed(2)} ${b.toFixed(2)} of ${p.half.toFixed(2)} ${p.deep}`); assert.ok(q.hangs || b > sillAt + 0.6 || Math.abs(a) > table.door.open - 0.02, `${p.id}: ${q.id} in the way in`); }
+    for (const [k, a] of boxes.entries()) for (const b of boxes.slice(k + 1)) assert.ok(a.q.hangs !== b.q.hangs || !crosses(a.box, b.box), `${p.id}: ${a.q.id} in ${b.q.id}`);
   }
 });
 test("from the door a way as wide as 0.9 m leads to the till of every shop, and somebody stands behind it", { skip }, () => {
@@ -85,9 +112,9 @@ test("from the door a way as wide as 0.9 m leads to the till of every shop, and 
   assert.deepEqual([thin.slice(0, 8), thin.length], [[], 0]);
 });
 test("every kind names pieces, colours, hours and a trade that exist", () => {
-  const list = new Set([...pieces.map((p) => p.id), ...(up ? [] : kinds.flatMap((k) => [...k.sides, ...k.rows, ...k.counter, ...k.behind, ...k.window]))]);
+  const list = new Set([...pieces.map((p) => p.id), ...(up ? [] : kinds.flatMap((k) => [...k.sides, ...k.rows, ...k.counter, ...k.behind, ...k.window, ...(k.art ?? []), ...(k.over ? [k.over] : [])]))]);
   for (const k of kinds) {
-    for (const id of [...k.sides, ...k.rows, ...k.counter, ...k.behind, ...k.window]) assert.ok(list.has(id), `${k.id}: ${id}`);
+    for (const id of [...k.sides, ...k.rows, ...k.counter, ...k.behind, ...k.window, ...(k.art ?? []), ...(k.over ? [k.over] : [])]) assert.ok(list.has(id), `${k.id}: ${id}`);
     for (const w of k.walls) assert.ok(w in table.walls, `${k.id}: ${w}`);
     for (const f of k.floors) assert.ok(f in table.floors, `${k.id}: ${f}`);
     assert.ok(k.id === "bar" ? k.hours === 0 : day.rooms.some((r) => r.room === k.hours), `${k.id}: hours ${k.hours}`);
