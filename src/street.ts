@@ -52,7 +52,7 @@ export const pave = (paths: Float32Array, { ground, n, x0, y0 }: Land) => {
       const o = at.length / 3;
       part.forEach(([x, y], c) => {
         const u = (x - a[0]) * ex + (y - a[1]) * ey, z = free ? NaN : [z0, z1, z1, z0][c];
-        at.push(x, (Number.isNaN(z) ? facet(ground, n, x - x0, y - y0) : z + 0.06) + 0.05, -y);
+        at.push(x, (Number.isNaN(z) ? facet(ground, n, x - x0, y - y0) : z + 0.06) + 0.008, -y);
         way.push(((y - a[1]) * ex - (x - a[0]) * ey) / (w / 2), w / 2, s0 + (s1 - s0) * u / l, kind);
       });
       for (let c = 2; c < part.length; c += 1) index.push(o, o + c - 1, o + c);

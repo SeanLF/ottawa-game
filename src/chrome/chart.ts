@@ -59,7 +59,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   input.on("wider", () => map.zoomOut());
   input.on("choose", () => {
     const c = map.getCenter(), [x, y] = toLocal(c.lng, c.lat);
-    hands.visit(spotOn(world, { x, y }));
+    if (!rooms.pick(x, y)) hands.visit(spotOn(world, { x, y }));
   });
   const step = (dt: number) => {
     colour();

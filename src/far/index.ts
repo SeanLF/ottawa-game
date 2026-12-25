@@ -5,13 +5,14 @@ import { farFrom, type Spot } from "../reach";
 import { uSeason } from "../season";
 import { covering, type Node, WORLD } from "./cover";
 import { files } from "./files";
+import { homes } from "./homes";
 import { looks, ROW, uCells, uSprout, uThin } from "./look";
+import { GROUND, type Index, type Piece, pieces, standing } from "./pieces";
 import { plan } from "./plan";
-import { GROUND, SIDE, type Square, squares, standing } from "./squares";
 
 interface Drawn { i: number; j: number }
 type Ready = (i: number, j: number) => boolean | number;
-const GRID = 8, CELLS = 128, MOST = 6000, STRIDE = 12, OPENING = 2.5, SOWN = 0.25, CLEAR = 27000, SNOWY = 11000, PIXEL = 0.0011, STREET = 12, STEPS = [3, 6, 12, 24], WOODS = 12288, REACH = 11000, ORIGIN = 1024, CROWN = [[-0.36, -0.12], [0.36, -0.12], [0.5, 0.42], [0.32, 0.84], [0, 1], [-0.32, 0.86], [-0.5, 0.4]];
+const GRID = 8, CELLS = 128, MOST = 6000, STRIDE = 12, OPENING = 2.5, SOWN = 0.25, CLEAR = 27000, SNOWY = 11000, PIXEL = 0.0011, STREET = 12, WOODS = 12288, REACH = 11000, CLOSE = 4300, TURN = 0.1, ORIGIN = 1024, CROWN = [[-0.36, -0.12], [0.36, -0.12], [0.5, 0.42], [0.32, 0.84], [0, 1], [-0.32, 0.86], [-0.5, 0.4]];
 const patchOf = (): THREE.InstancedBufferGeometry => {
   const at: number[] = [], index: number[] = [], n = GRID + 1, rim: number[] = [];
   for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) at.push(x / GRID, y / GRID, 0);
@@ -52,43 +53,25 @@ const homeOf = (): THREE.BufferGeometry => {
   const [a, b, c, d, p, q] = [8, 9, 10, 11, 12, 13];
   return g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7, q, a, b, q, p, a, p, c, d, p, q, c, b, c, q, d, a, p]);
 };
-const housesOf = (s: Square, home: THREE.BufferGeometry): THREE.InstancedBufferGeometry => {
-  const g = new THREE.InstancedBufferGeometry(), bodies = new THREE.InstancedInterleavedBuffer(s.bodies, 8), skins = new THREE.InstancedInterleavedBuffer(s.skins, 4);
-  for (const name of ["position", "normal"]) g.setAttribute(name, home.attributes[name]);
-  g.setIndex(home.index);
-  g.setAttribute("body", new THREE.InterleavedBufferAttribute(bodies, 4, 0));
-  g.setAttribute("flight", new THREE.InterleavedBufferAttribute(bodies, 4, 4));
-  g.setAttribute("skin", new THREE.InterleavedBufferAttribute(skins, 2, 0));
-  g.setAttribute("seed", new THREE.InstancedBufferAttribute(s.seeds, 1));
-  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(SIDE, 100, -SIDE), SIDE * 0.75 + s.top);
-  return g;
-};
-
 export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer) => {
-  const early: Square[] = [], towns = new Map<Square, THREE.Mesh>();
-  let take = (s: Square): void => { early.push(s); }, leave = (_: Square): void => {}, thinned = false;
-  /** His own square is asked for together with everything else, so that the page does not open later because of it. */
-  const around = squares(REACH, (s) => take(s), (s) => leave(s)), his = around.known.then(async () => { for (let k = 0; k < 600 && !around.there(me.x, me.y); k += 1) { around.step(me.x, me.y); await new Promise((go) => { setTimeout(go, 8); }); } });
-  const got = await files(), drawn = plan(renderer, got.heights[0]), home = homeOf(), group = new THREE.Group(), { ground, tree, house } = looks(got, drawn.uniforms), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
-  take = (s) => {
-    drawn.add(s);
-    const mesh = new THREE.Mesh(housesOf(s, home), house);
-    mesh.position.set(s.x, 0, -s.y);
-    mesh.renderOrder = 7;
-    group.add(mesh);
-    towns.set(s, mesh);
-    thinned = false;
-  };
-  leave = (s) => { drawn.drop(s); const mesh = towns.get(s); mesh?.removeFromParent(); mesh?.geometry.dispose(); towns.delete(s); };
+  const early: Piece[] = [];
+  let take = (p: Piece): void => { early.push(p); }, leave = (_: Piece): void => {}, thinned = false;
+  /** The ground under him is asked for together with everything else, so that the page does not open later because of it. */
+  const index = fetch("/models/far/pieces.json").then((r) => r.json() as Promise<Index>), near = pieces("near", index.then((i) => i.near), CLOSE, (p) => take(p), (p) => leave(p)), wide = pieces("wide", index.then((i) => i.wide), REACH, (p) => take(p), (p) => leave(p)), there = (x: number, y: number): boolean => near.there(x, y) && wide.there(x, y);
+  const his = Promise.all([near.known, wide.known]).then(async () => { for (let k = 0; k < 600 && !there(me.x, me.y); k += 1) { if (!near.there(me.x, me.y)) near.step(me.x, me.y); if (!wide.there(me.x, me.y)) wide.step(me.x, me.y); await new Promise((go) => { setTimeout(go, 8); }); } });
+  const [got, { rows }] = await Promise.all([files(), index]), drawn = plan(renderer, got.heights[0]), town = homes(renderer, rows, homeOf()), group = new THREE.Group(), { ground, tree, house } = looks(got, { ...drawn.uniforms, homes: { value: town.table } }), cover = covering(FORGET), state = new Uint8Array(CELLS * CELLS * 4), cells = new THREE.DataTexture(state, CELLS, CELLS);
+  take = (p) => { drawn.add(p); town.take(p); thinned = false; };
+  leave = (p) => { drawn.drop(p); thinned = false; };
   for (const c of [...got.heights, got.canopy, ...got.photos]) renderer.initTexture(c.map);
   cells.needsUpdate = true;
   uCells.value = cells;
-  const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage), sheet = patchOf(), land = new THREE.Mesh(sheet, ground), crowns = clumpsOf(), woods = new THREE.Mesh(crowns, tree);
+  const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage), sheet = patchOf(), land = new THREE.Mesh(sheet, ground), crowns = clumpsOf(), woods = new THREE.Mesh(crowns, tree), houses = new THREE.Mesh(town.shape, house);
   sheet.setAttribute("node", node);
   crowns.setAttribute("node", node);
-  land.frustumCulled = woods.frustumCulled = false;
-  group.add(land, woods);
-  land.renderOrder = woods.renderOrder = 7;
+  land.frustumCulled = woods.frustumCulled = houses.frustumCulled = false;
+  group.add(land, woods, houses);
+  /** The ground comes last: what houses and trees hide need not be painted. */
+  [houses, woods, land].forEach((m, k) => { m.renderOrder = 7 + k / 10; });
   early.forEach(take);
   await his;
   group.visible = false;
@@ -110,6 +93,7 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     const ox = Math.round(me.x / ORIGIN) * ORIGIN, oy = Math.round(me.y / ORIGIN) * ORIGIN;
     land.position.set(ox, 0, -oy);
     woods.position.copy(land.position);
+    houses.position.copy(land.position);
     for (const wooded of [true, false]) {
       for (const { x, y, size } of nodes) {
         if ((Math.max(Math.abs(x + size / 2 - me.x), Math.abs(y + size / 2 - me.y)) < WOODS + size / 2) !== wooded) continue;
@@ -124,13 +108,14 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     node.addUpdateRange(0, n * 3);
     node.needsUpdate = true;
   };
-  const thin = (): void => {
+  const gaze = new THREE.Vector3(), held = new THREE.Vector3(), all = function* (): Iterable<Piece> { yield* near.all.values(); yield* wide.all.values(); };
+  /** The houses worth drawing change when he has walked a few steps or turned his head. */
+  const thin = (moved: boolean): void => {
     uThin.value = PIXEL * (2 - Math.min(1, me.lift / STREET));
-    for (const [s, mesh] of towns) {
-      const x0 = s.x + SIDE / 2, y0 = s.y + SIDE / 2, away = Math.hypot(Math.max(x0 - me.x, 0, me.x - x0 - SIDE), Math.max(y0 - me.y, 0, me.y - y0 - SIDE)), k = STEPS.findLastIndex((v) => v < away * uThin.value), n = k < 0 ? s.seeds.length : s.over[k];
-      (mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = n;
-      mesh.visible = n > 0;
-    }
+    camera.getWorldDirection(gaze);
+    if (!moved && thinned && gaze.distanceTo(held) < TURN) return;
+    town.list(all(), me.x, me.y, uThin.value, camera);
+    held.copy(gaze);
     thinned = true;
   };
   const step = (dt: number, blocks: Iterable<Drawn>, goal: Spot | null, ready: Ready, visible = true): void => {
@@ -141,23 +126,26 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     group.visible = true;
     const eye = { x: me.x, y: me.y, up: me.lift }, changed = cover.step(dt, clock, eye, (x, y) => farFrom(x, y, me, goal), [...blocks].map((b) => ({ i: b.i, j: b.j, ready: Number(ready(b.i, b.j)) === 1 })), uNear.value.z < EVERYWHERE);
     if (changed) mask();
-    if (visible || !around.there(me.x, me.y)) around.step(me.x, me.y);
+    if ((visible || !there(me.x, me.y)) && !near.step(me.x, me.y)) wide.step(me.x, me.y);
     drawn.step(me.x, me.y, clock);
-    if (changed || !thinned || Math.hypot(eye.x - seen.x, eye.y - seen.y, eye.up - seen.up) > STRIDE) { nodes = cover.nodes(eye); seen = eye; thin(); }
+    const moved = changed || Math.hypot(eye.x - seen.x, eye.y - seen.y, eye.up - seen.up) > STRIDE;
+    if (moved) { nodes = cover.nodes(eye); seen = eye; }
+    thin(moved);
     const close = Math.min(2.5, 0.12 + me.lift * 0.012), snow = uSeason.value.x;
     if (Math.abs(camera.near - close) > 0.02 || camera.far !== WORLD * 1.6) { camera.near = close; camera.far = WORLD * 1.6; camera.updateProjectionMatrix(); }
     if (scene.fog instanceof THREE.Fog) { scene.fog.near = (260 - 120 * snow) * (1 - open); scene.fog.far = (1050 - 264 * snow) ** (1 - open) * (CLEAR - SNOWY * snow) ** open; }
     show();
   };
   const height = (x: number, y: number): number | null => {
-    const s = around.at(x, y), c = got.heights[0];
-    if (s) {
-      const u = Math.max(0, Math.min(GROUND - 1.001, (x - s.x - SIDE / 2) / 16 - 0.5)), v = Math.max(0, Math.min(GROUND - 1.001, (y - s.y - SIDE / 2) / 16 - 0.5)), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, o = b * GROUND + a, H = s.high;
-      return (H[o] * (1 - p) + H[o + 1] * p) * (1 - q) + (H[o + GROUND] * (1 - p) + H[o + GROUND + 1] * p) * q;
+    const here = near.at(x, y), c = got.heights[0];
+    if (here) {
+      const u = Math.max(0, Math.min(GROUND - 1.001, (x - here.a * here.side) / 16 - 0.5)), v = Math.max(0, Math.min(GROUND - 1.001, (y - here.b * here.side) / 16 - 0.5)), a = Math.floor(u), b = Math.floor(v), s = u - a, t = v - b, o = b * GROUND + a, H = here.high;
+      return (H[o] * (1 - s) + H[o + 1] * s) * (1 - t) + (H[o + GROUND] * (1 - s) + H[o + GROUND + 1] * s) * t;
     }
     if (Math.max(Math.abs(x), Math.abs(y)) > c.half) return null;
     const { data, width: n } = c.map.image as { data: Uint16Array; width: number }, u = Math.max(0, Math.min(n - 1.001, (x / (2 * c.half) + 0.5) * n - 0.5)), v = Math.max(0, Math.min(n - 1.001, (y / (2 * c.half) + 0.5) * n - 0.5)), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, z = (i: number, j: number) => THREE.DataUtils.fromHalfFloat(data[j * n + i]);
     return (z(a, b) * (1 - p) + z(a + 1, b) * p) * (1 - q) + (z(a, b + 1) * (1 - p) + z(a + 1, b + 1) * p) * q;
   };
-  return { step, group, cover, height, roof: standing(around.at), there: (x: number, y: number) => around.there(x, y) && drawn.settled(), squares: around.all };
+  const small = standing(near.at), large = standing(wide.at);
+  return { step, group, cover, height, roof: (x: number, y: number) => Math.max(small(x, y), large(x, y)), there: (x: number, y: number) => there(x, y) && drawn.settled() };
 };
