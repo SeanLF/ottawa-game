@@ -4,6 +4,7 @@ import { guns } from "./guns.ts";
 import type { Body, Part, Blow, Triple } from "./gun.ts";
 import type { noise } from "./noise.ts";
 import type { View } from "..";
+import { world } from "../../world";
 import { shooter, type Town } from "./shooter";
 
 interface Range<T> { view: View; sounds: ReturnType<typeof noise>; hit: (body: T, part: Part, blow: Blow) => void; others?: () => readonly T[]; past?: (from: Triple, way: Triple, reach: number) => void; town?: Town; /** Whoever loses blood when a shot meets them; nobody in a game. */ bleeds?: (body: T) => boolean }
@@ -23,9 +24,11 @@ export const rack = <T extends Body>({ view, sounds, hit, others, past, town, bl
     step: (dt: number, on: boolean, targets: readonly T[], which: ArmId): { bang: boolean } => {
       if (on) fetch(which);
       id = which;
+      /** What he swings needs the ground under his feet. */
+      const may = on && !(isBlade(which) && world.get().ride !== "walk");
       let busy = false;
       for (const [k, s] of all) if (k !== id && s) { s.step(dt, false, []); busy ||= "out" in s && s.out() > 0; }
-      return all.get(id)?.step(dt, on && !busy, targets) ?? { bang: false };
+      return all.get(id)?.step(dt, may && !busy, targets) ?? { bang: false };
     },
     stow: (): void => { stowed = true; for (const s of all.values()) s?.stow(); all.clear(); },
   };

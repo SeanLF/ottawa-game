@@ -542,7 +542,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     const room = indoors(), ride = riding(), { walk: [side, ahead], look: [lookX, lookY], up, hurry: runs } = input.read(still || hold.down), helpless = fling !== null, hurry = runs || ride !== null && up > FULL && input.device() === "pad", going = Math.min(1, Math.hypot(ahead, side)), calm = left ? 0.35 + 0.5 * zoom / 68 : hold.now?.calm?.() ?? 1, x0 = me.x, y0 = me.y, z0 = (eye ?? 0) + me.lift;
     me.look -= lookX * 1.9 * dt * calm;
     me.tilt = THREE.MathUtils.clamp(me.tilt + lookY * 1.3 * dt * calm, -1.45, 1.45);
-    quiet = lookX || Math.abs(wrap(me.look - wrote)) > 1e-4 ? 0 : quiet + dt;
+    quiet = lookX || (ride && hold.now?.aims()) || Math.abs(wrap(me.look - wrote)) > 1e-4 ? 0 : quiet + dt;
     boost = hurry && going > 0.8 && me.lift > 6 ? boost + dt : 0;
     gathered(dt, room);
     const drives = ride !== null && (own(ride).engine !== undefined || own(ride).motor === true), pad = input.device() === "pad";
