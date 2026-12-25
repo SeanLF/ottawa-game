@@ -21,7 +21,7 @@ const glass = () => patch(new THREE.MeshStandardMaterial({ roughness: 0.1, metal
   if (shop1) { inside1 = shopRoom(vRoom.z, vRoom.xy, ray, 3.9, floor(one * 7.0) + vRoom.z, px); inside1 = mix(inside1 * 0.62, inside1 * vec3(1.25, 0.95, 0.62) * 1.5 * mix(0.08, 1.0, openNow(vRoom.z, 0.5)), uNight); }
   else { float lit = step(1.0 - 0.62 * (vRoom.z < -1.5 ? uLit[0] : uLit[1]), one), up = vRoom.y, cloth = step(0.35, two) * smoothstep(0.0, 0.015, up - 1.0 + 0.55 * fract(one * 7.0)); fres += 0.05;
     inside1 = mix(vec3(0.030, 0.028, 0.026), vec3(0.115, 0.105, 0.09), smoothstep(0.1, 1.0, up)); inside1 = mix(inside1, vec3(0.30, 0.285, 0.25), cloth); inside1 = mix(inside1 * 0.8, (inside1 * 2.2 + vec3(0.10, 0.085, 0.06)) * vec3(1.25, 0.86, 0.50) * lit * 1.4 + inside1 * 0.02, uNight); mirror.xy += (vec2(two, fract(one * 41.0)) - 0.5) * 0.05; }
-  totalEmissiveRadiance = (shop1 ? inside1 : neonPane(inside1, fract(one * 13.7))) * (1.0 - fres) + skyIn(normalize(mirror), one * 97.0) * fres * 0.85; }`,
+  totalEmissiveRadiance = flameLit(shop1 ? inside1 : neonPane(inside1, fract(one * 13.7))) * (1.0 - fres) + skyIn(normalize(mirror), one * 97.0) * fres * 0.85; }`,
 });
 const cast = () => patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), "housedepth", HEAD, GO, "", {});
 export const skins = { walls: walls(), glass: glass(), cast: cast() };
