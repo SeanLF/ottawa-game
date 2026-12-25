@@ -1,6 +1,6 @@
 import { climate } from "../calendar";
 import { me } from "../core";
-import { type Event, onHappen } from "../happens.ts";
+import { type Event, happen, onHappen } from "../happens.ts";
 import { restoredAs } from "../state";
 import { world } from "../world";
 import table from "./feats.json";
@@ -42,6 +42,6 @@ export const honours = {
     if (memory && t - memory.t < EVERY) return;
     const { ride, month } = world.get(), sight = { t, x: me.x, y: me.y, lift: me.lift, tilt: me.tilt, ride, season: climate(month).season, snowing, out }, next = watch(memory ?? begun(sight), sight, places);
     memory = next.memory;
-    next.events.forEach(heard);
+    next.events.forEach(({ what, kind, much }) => { happen(what, kind, much); });
   },
 };

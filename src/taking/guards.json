@@ -2,7 +2,8 @@
   "numbers": { "room": 140, "eyes": 60, "close": 14, "walks": 1.25, "back": 1.7 },
   "dress": {
     "patrol": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "patrol-1", "coat": "#171d2b", "boots": "#15161a", "legs": 1 },
-    "sentry": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "patrol-1", "coat": "#2b3523", "boots": "#15161a", "legs": 2, "sentry": true },
+    "green": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "dress-1", "cut": "dress", "coat": "#1f2c24", "boots": "#0f0f12", "gloves": true, "sentry": true },
+    "scarlet": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "guard-1", "cut": "guard", "coat": "#b8141c", "boots": "#0f0f12", "sentry": true },
     "serge": { "bodies": ["Male_Adult_12", "Female_Adult_09"], "suit": "serge-2" }
   },
   "car": { "model": "sedan", "paint": "#f3f5f7", "says": "police car" },
@@ -26,7 +27,9 @@
     "Embassy of the United States": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[97.5, 809, 0.52], [93.5, 816, 0.52]] }] },
     "Rideau Hall": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[407.2, 2643.5, 2.95], [408.3, 2632.3, 2.95]] }] },
     "National War Memorial": { "more": 0, "posts": [
-      { "kind": "stands", "dress": "sentry", "months": [4, 10], "hours": [9, 17], "at": [[106.4, 364.7, -1.05], [98.8, 360.3, -1.05]] },
+      { "kind": "stands", "dress": "green", "months": [4, 5], "hours": [9, 17], "at": [[106.4, 364.7, -1.05], [98.8, 360.3, -1.05]] },
+      { "kind": "stands", "dress": "scarlet", "months": [6, 8], "hours": [9, 17], "at": [[106.4, 364.7, -1.05], [98.8, 360.3, -1.05]] },
+      { "kind": "stands", "dress": "green", "months": [9, 10], "hours": [9, 17], "at": [[106.4, 364.7, -1.05], [98.8, 360.3, -1.05]] },
       { "kind": "stands", "dress": "patrol", "at": [[133, 361.2, 2.9]] }
     ] }
   }

@@ -5,6 +5,7 @@ export const WHAT = {
   fell: "he falls into or down something; kind: canal, river, stairs, roof; much: metres",
   hurt: "he hits something too hard, or it hits him; kind: landing, crash, shot, struck; much: metres a second",
   hit: "his shot hits; kind: zombie, officer, person, horse, thing",
+  swung: "he hits somebody with what he swings; kind: bat, sword, officer, horse",
   ran: "he runs somebody over; kind: person, officer; much: metres a second",
   fired: "he shoots in the city; kind: street, memorial",
   down: "he has no hearts left",
@@ -28,6 +29,7 @@ export const WHAT = {
   high: "he is up in the air; much: metres",
   asked: "he sends a note about the city",
   linked: "he copies a link to a spot",
+  sat: "he sits; much: seconds since the last time it was said",
   searched: "he goes to a place he looked up",
 } as const;
 export type What = keyof typeof WHAT;

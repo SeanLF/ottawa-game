@@ -13,6 +13,7 @@ import { type Blow, type Body, boxed, boxOf, broken, fire, HANDS, helped, loaded
 import { marks } from "./marks";
 import type { noise } from "./noise";
 import { sparks } from "./sparks";
+import { trained } from "../../skills";
 import { bloomed, dragged, nearest, pulled, spread, strayed } from "./steady";
 import { type Stuff, strikes } from "./strikes";
 import { type GunId, type Piece } from "./guns.ts";
@@ -87,7 +88,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
   const bang = (targets: readonly T[]): void => {
     camera.getWorldDirection(way);
     const back = Math.hypot(camera.position.x - me.x, camera.position.z + me.y), from: Triple = [camera.position.x + way.x * back, -(camera.position.z + way.z * back), camera.position.y + way.y * back], wall = view.hit(innerWidth / 2, innerHeight / 2), solid = wall ? wall.far - back : Infinity;
-    const aimed = helped(from, [way.x, -way.z, way.y], targets, (make.helps * (input.device() === "mouse" ? 1 : 2.6) * Math.PI) / 180, Math.min(make.reaches, solid + 0.3)), wide = spread({ aim, speed, bloom }), bodies = [...targets, ...others()], boxes = (town.street()?.rides ?? []).filter((r) => r.fleet !== "bikes" && Math.hypot(r.x - me.x, r.y - me.y) < make.reaches).map(boxOf), blows = new Map<T, { part: Part; blow: Blow }>(), middle = strayed(aimed, wide, Math.random);
+    const aimed = helped(from, [way.x, -way.z, way.y], targets, (make.helps * (input.device() === "mouse" ? 1 : 2.6) * Math.PI) / 180, Math.min(make.reaches, solid + 0.3)), wide = spread({ aim, speed, bloom }) / trained("aiming", "steady"), bodies = [...targets, ...others()], boxes = (town.street()?.rides ?? []).filter((r) => r.fleet !== "bikes" && Math.hypot(r.x - me.x, r.y - me.y) < make.reaches).map(boxOf), blows = new Map<T, { part: Part; blow: Blow }>(), middle = strayed(aimed, wide, Math.random);
     let ends: Triple = from;
     for (let k = 0; k < make.pellets; k += 1) { const one = flies(from, k ? strayed(middle, make.wide * RAD, Math.random) : middle, wall, solid, bodies, boxes, blows, !k); if (!k) ends = one; }
     for (const [body, { part, blow }] of blows) { shots += 1; sounds.meets(part, bearing(body.x, body.y)); hit(body, part, blow); }

@@ -23,7 +23,7 @@ export interface Body { x: number; y: number; z: number; face: number; size: num
 export type Part = "head" | "chest" | "belly" | "leg";
 export type Side = "left" | "middle" | "right";
 /** How a shot came in: its way as a unit vector (east, north, up), how high above his feet it hit, on which side as he sees it, and how hard; 1 is the pistol. */
-export interface Blow { way: { x: number; y: number; z: number }; high: number; side: Side; push: number }
+export interface Blow { way: { x: number; y: number; z: number }; high: number; side: Side; push: number; /** What he struck with, when it was no shot. */ by?: "bat" | "sword" }
 const LEAN = 0.24, HEAD = { high: 1.52, wide: 0.17 }, TRUNK = { low: 0.25, high: 1.3, wide: 0.27 };
 const ball = (from: Triple, way: Triple, at: Triple, wide: number): number | null => {
   const d = at.map((v, k) => v - from[k]), along = d[0] * way[0] + d[1] * way[1] + d[2] * way[2], off = d[0] ** 2 + d[1] ** 2 + d[2] ** 2 - along ** 2;

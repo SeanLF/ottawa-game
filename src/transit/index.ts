@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { alarm } from "../alarm.ts";
 import { me, still, uni } from "../core";
 import { apart } from "../junction";
 import { flow, layers, world } from "../world";
@@ -16,8 +17,10 @@ import { type Rails, trains } from "./trains";
 interface Kind { sections: string[]; pivots: number[][]; front: number; long: number; wide: number; seats: number }
 interface Ground { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; crowd: () => Person[] | null; cars: () => Box[]; lights: () => Lights | null }
 interface Frame { x: number; y: number; z: number | null; dx: number; dy: number; rise: number; bend: number; steer: number }
-export interface Bus { trip: Trip; path: Path; kind: Kind; pace: Pace; goal: number; now: Moment; gap: number; held: number; bold: number; /** For how long its driver has him in view. */ sees?: number; seed: number; load: number; roll: number; brake: number; turn: number; seen: number; swap: boolean; boxes: Box[]; look: number }
+export interface Bus { trip: Trip; path: Path; kind: Kind; pace: Pace; goal: number; now: Moment; gap: number; held: number; bold: number; /** For how long its driver has him in view. */ sees?: number; seed: number; load: number; roll: number; brake: number; turn: number; seen: number; swap: boolean; boxes: Box[]; look: number; /** When its driver last heard a shot, and how far the doors stand open because of it. */ shot: number; open: number }
 const NOTICES = 0.9, BRAKES = 45;
+/** Seconds a bus stands with open doors after the last shot. */
+const WAITS = [18, 22] as const;
 const NOSE = 1, ALTER = 4, TYRE = 0.485, { ride } = rules, fleetKinds = kinds as unknown as { bus: Kind; bendy: Kind; routes: { bendy: string[] } };
 const json = <T>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
 const angle = (ax: number, ay: number, bx: number, by: number) => Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
@@ -69,7 +72,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   const enter = (trip: Trip): void => {
     const path = book.path(trip.path), route = book.routes[trip.route], seed = ((trip.id * 0.61803) % 1 + 1) % 1, goal = goalOf(trip) ?? 0, kind = fleetKinds[long.has(route) ? "bendy" : "bus"], own = { path, kind }, late = berth(trip, own, goal), now = at(trip, path, clock - late), p = spot(path, now.s);
     if (clock - late < trip.from || clock - late > trip.to || Math.hypot(p.x - me.x, p.y - me.y) > rules.see) return;
-    fleet.set(trip, { trip, path, kind, pace: { late, rate: 1 }, goal, now, gap: Infinity, held: 0, bold: 0, seed, load: Math.min(0.75, 0.06 + 0.4 * flow("people") * (0.4 + seed)), roll: seed * 6, brake: 0, turn: 0, seen: performance.now() - started < 6000 || still ? 1 : 0, swap: false, boxes: boxes(own, now.s, now.v), look: Math.floor(seed * 3) });
+    fleet.set(trip, { trip, path, kind, pace: { late, rate: 1 }, goal, now, gap: Infinity, held: 0, bold: 0, seed, load: Math.min(0.75, 0.06 + 0.4 * flow("people") * (0.4 + seed)), roll: seed * 6, brake: 0, turn: 0, seen: performance.now() - started < 6000 || still ? 1 : 0, swap: false, shot: -99, open: 0, boxes: boxes(own, now.s, now.v), look: Math.floor(seed * 3) });
   };
   const roll = (): void => {
     const want = new Set(running(book.trips, clock));
@@ -101,7 +104,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
       left.set(-f.dy, 0, -f.dx);
       up.crossVectors(ahead, left).normalize();
       place.makeBasis(left, up, ahead).setPosition(f.x, f.z + 0.02, -f.y);
-      const l: Look = { roll: b.roll, steer: Math.max(-0.7, Math.min(0.7, f.steer * 1.5)), door: b.now.door, bend: f.bend, brake: b.brake, sign: cell, turn: b.turn, seen: b.seen, seed: b.seed, load: b.load };
+      const l: Look = { roll: b.roll, steer: Math.max(-0.7, Math.min(0.7, f.steer * 1.5)), door: Math.abs(b.now.door) > b.open ? b.now.door : b.open, bend: f.bend, brake: b.brake, sign: cell, turn: b.turn, seen: b.seen, seed: b.seed, load: b.load };
       if (b.seen > 0.01) c.put(place, l, away);
       if (!k && beam.count < rules.most && uni.uNight.value > 0.05 && away < 260 && b.seen > 0.5) { beam.setMatrixAt(beam.count, ray.makeBasis(left.multiplyScalar(6.5), up, ahead.multiplyScalar(20)).setPosition(f.x + f.dx * 12.4, f.z + f.rise * 12.4 + 0.12, -(f.y + f.dy * 12.4))); beam.count += 1; }
     });
@@ -122,7 +125,10 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
       for (const [trip, b] of fleet) {
         const before = b.now, close = Math.hypot(b.boxes[0]?.x - me.x, b.boxes[0]?.y - me.y) < rules.watch, speed = before.v * b.pace.rate;
         if (close) mind(b, near, lights, dt); else b.gap = Infinity;
-        if (b.swap && b.seen < 0.02) { b.pace = { late: berth(trip, b, b.goal), rate: 1 }; b.swap = false; } else b.pace = keep(b.pace, before.v, dt, { gap: b.gap, goal: b.goal });
+        b.shot = alarm.heard({ x: b.boxes[0]?.x ?? 1e9, y: b.boxes[0]?.y ?? 0, own: Math.floor(b.seed * 4096) }, b.shot, uni.uT.value, () => false)?.t ?? b.shot;
+        const waits = uni.uT.value - b.shot < WAITS[0] + b.seed * WAITS[1];
+        b.open = Math.max(0, Math.min(1, b.open + (waits && speed < 0.05 ? dt : -dt) / 0.9));
+        if (b.swap && b.seen < 0.02) { b.pace = { late: berth(trip, b, b.goal), rate: 1 }; b.swap = false; } else b.pace = keep(b.pace, before.v, dt, { gap: waits || b.open > 0 ? 0.2 : b.gap, goal: b.goal });
         b.now = at(trip, b.path, clock - b.pace.late);
         b.roll = (b.roll + Math.max(0, b.now.s - before.s) / TYRE) % (Math.PI * 2);
         const v = b.now.v * b.pace.rate, next = trip.dist.find((d) => d > b.now.s + 0.5), h = spot(b.path, b.now.s, under), f = spot(b.path, b.now.s + 16, soon), corner = angle(h.dx, h.dy, f.dx, f.dy);

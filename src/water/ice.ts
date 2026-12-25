@@ -23,9 +23,9 @@ const hut = (h: Heap, put: Place, tone: number) => {
   const [long, deep, high] = rules.winter.hut, l = long / 2, d = deep / 2, top = high + 0.85, over = 0.32;
   for (const s of [-1, 1]) beam(h, put(-l, s * d * 0.7, 0), put(l, s * d * 0.7, 0), 0.2, 0.16, OAK, -9, ICE);
   const wall = (a: Spot, b: Spot, low: number, up: number) => { beam(h, [a[0], a[1], a[2] + low], [b[0], b[1], b[2] + low], 0.1, up - low, tone, -9, ICE); };
-  wall(put(-l, d, 0.16), put(l, d, 0.16), 0, high - 0.16);
+  wall(put(-l, d, 0.16), put(l, d, 0.16), 0, high - 0.28);
   wall(put(-l, -d, 0.16), put(l, -d, 0.16), 0, 0.9);
-  wall(put(-l, -d, 0.16), put(l, -d, 0.16), 1.95, high - 0.16);
+  wall(put(-l, -d, 0.16), put(l, -d, 0.16), 1.95, high - 0.28);
   for (const s of [-l, l]) wall(put(s, -d, 0.16), put(s, d, 0.16), 0, high - 0.16);
   for (const s of [-l, -l / 3, l / 3, l]) beam(h, put(s - 0.06, -d, 1.0), put(s + 0.06, -d, 1.0), 0.12, 1.2, OAK, -9, ICE);
   beam(h, put(-l + 0.1, -d - 0.16, 1.02), put(l - 0.1, -d - 0.16, 1.02), 0.42, 0.06, BOARD, -9, ICE);

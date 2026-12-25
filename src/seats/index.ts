@@ -1,4 +1,5 @@
 import { hush, note, see } from "../chrome/view";
+import { happen } from "../happens.ts";
 import { input } from "../controls";
 import { me } from "../core";
 import type { Player } from "../player/player";
@@ -6,10 +7,10 @@ import { world } from "../world";
 import { banks, offered, type Seat } from "./places.ts";
 import { meant } from "./rest.ts";
 
-const LOOKS = 0.25, SLOW = 0.25, SHOW = 1600, AGAIN = 1, SAYS = "Sit down", ROOMS = new Set(["thumb"]);
+const TELLS = 5, LOOKS = 0.25, SLOW = 0.25, SHOW = 1600, AGAIN = 1, SAYS = "Sit down", ROOMS = new Set(["thumb"]);
 /** Offers him the seat that he stands at, and lets him up again. */
 export const resting = (walker: Player): { step: (dt: number) => void } => {
-  let since = 0, said = 0;
+  let since = 0, said = 0, rested = 0;
   const mine = (): boolean => see("told") && see("notice").says === SAYS;
   const free = (): boolean => { const { game, camera, ride } = world.get(); return see("ready") && game === "none" && camera !== "photo" && ride === "walk" && see("hand") === "empty" && me.lift < 0.5 && input.layers.every((l) => ROOMS.has(l)); };
   const seat = (): Seat | null => {
@@ -28,7 +29,7 @@ export const resting = (walker: Player): { step: (dt: number) => void } => {
   });
   return { step: (dt) => {
     offered.seated = walker.seated();
-    if (walker.seated()) { if (see("hand") !== "empty" || world.get().game !== "none") walker.sit(null); offered.now = false; return; }
+    if (walker.seated()) { if (see("hand") !== "empty" || world.get().game !== "none") walker.sit(null); offered.now = false; if ((rested += dt) >= TELLS) { happen("sat", "", rested); rested = 0; } return; }
     if ((since += dt) < LOOKS) return;
     since = 0;
     said += LOOKS;
