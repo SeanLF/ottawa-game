@@ -1,7 +1,7 @@
 {
   "again": 0.25,
   "insurance": { "pays": "Insurance", "refuses": ["You are insured. They read the file and hung up", "Your insurer calls this a lifestyle, not an accident", "Insurance covers accidents. You aimed", "Your policy ends where the shouting starts", "Your insurer has changed their number"] },
-  "numbers": { "most": 5, "falls": 10, "tells": 2, "far": 22, "close": 5, "touch": 0.75, "brisk": 2.4, "bumps": 3, "within": 12, "passes": 1.7, "crowd": 5, "swift": 3.2, "eyes": 48, "walks": 1.7, "jogs": 3.8, "runs": 6.6, "strolls": 7, "holds": 1.2, "grips": 0.35, "escapes": 3.4, "arrives": 45, "trots": 7, "gallops": 15.6, "leans": 3.2 },
+  "numbers": { "most": 5, "falls": 10, "tells": 2, "far": 22, "close": 5, "touch": 0.75, "brisk": 2.4, "bumps": 3, "within": 12, "passes": 1.7, "crowd": 5, "swift": 3.2, "eyes": 48, "walks": 1.7, "jogs": 3.8, "runs": 6.6, "strolls": 7, "holds": 1.2, "grips": 0.8, "escapes": 3.4, "arrives": 45, "trots": 7, "gallops": 15.6, "leans": 3.2 },
   "comes": [{ "foot": 1, "horse": 0 }, { "foot": 2, "horse": 1 }, { "foot": 3, "horse": 2 }, { "foot": 3, "horse": 4 }, { "foot": 4, "horse": 6 }],
   "gives": {
     "ride": { "leaves": 1, "says": "Took a {ride}", "fine": 600, "charge": "Borrowed without asking" },

@@ -24,10 +24,10 @@ import { world } from "../world";
 
 /** On Parliament Hill, by the East Block, where the Mounties had their desk. */
 const STATION = { x: -135, y: 420, face: 2.78 }, WAKES = 7, DOCTOR = 3;
-const FRESH = 7, FAR = 140, SETTLED = 0.6;
+const FRESH = 7, FAR = 140, SETTLED = 0.6, /** Seconds after the first leaf in which nobody can take hold of him. */ HEAD_START = 6;
 /** The maple leaves he has, and the Mounties who come for them. They are loaded with the first leaf. */
 export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: () => string, fallen: (p: Person) => boolean, posts: { serves: (p: Person) => boolean; watched: () => { seen: boolean; more: number } }) => {
-  let sheet: Sheet = BLANK, owes: ReturnType<typeof bill> = [], law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), board: Board | null = null, end: End = null, life = WHOLE, hurts = 0, rose = -99, known = 0, top = 0, chase: Awaited<ReturnType<typeof officers>> | null = null, asked = false;
+  let sheet: Sheet = BLANK, owes: ReturnType<typeof bill> = [], law = CLEAN, touched: ReadonlyMap<Person, number> = new Map(), passed: ReadonlyMap<Person, number> = new Map(), board: Board | null = null, end: End = null, life = WHOLE, hurts = 0, began = -Infinity, rose = -99, known = 0, top = 0, chase: Awaited<ReturnType<typeof officers>> | null = null, asked = false;
   const grown = (): Person[] => { const crowd = site.crowd(); return crowd ? crowd.people.filter((p) => !crowd.child(p)) : []; };
   const call = (): void => {
     const crowd = site.crowd();
@@ -112,11 +112,12 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
       law = pass(law, !hidden, t, limits);
       if (law.leaves > known) {
         rose = t;
+        if (!known) began = t;
         if (!sheet.has("memorial")) happen("wanted", "", law.leaves);
       }
       if (law.leaves) top = Math.max(top, law.leaves);
       known = law.leaves;
-      end = ended(end, { t, held, grips: patience(speed, rules, riding), fell: before > 0 && law.leaves === 0, answer });
+      end = ended(end, { t, held: held === null || t < began + HEAD_START ? null : Math.max(held, began + HEAD_START), grips: patience(speed, rules, riding), fell: before > 0 && law.leaves === 0, answer });
       const goes = end?.kind === "free" ? end.chose : null;
       answer = null;
       if (end?.kind !== "caught" || !end.chose) led = false;

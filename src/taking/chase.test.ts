@@ -50,7 +50,7 @@ test("six horses that ride at him from one side do not end up inside one another
 });
 test("they must stay near him for a moment, and longer while he rides fast", () => {
   assert.deepEqual([gripped(null, true, 7), gripped(7, true, 7.2), gripped(7, false, 7.3)], [7, 7, null]);
-  assert.ok(patience(9, rules) > 1 && patience(0.5, rules) < 0.5);
+  assert.ok(patience(9, rules) > 1 && patience(0.5, rules) < 1);
 });
 test("the first officer comes from ahead, the next one from the other end of the street", () => {
   const ends = [{ x: 55, y: 0 }, { x: -55, y: 0 }, { x: 6, y: 0 }, { x: 200, y: 0 }], first = post(ends, me, 0, rules.arrives, []);
