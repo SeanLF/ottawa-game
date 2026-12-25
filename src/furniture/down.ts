@@ -1,5 +1,5 @@
 import type { Part, Stand } from "./parts.ts";
-import { PANEL } from "./parts.ts";
+import { PANEL, POOL } from "./parts.ts";
 import type { Group } from "./stage.ts";
 
 type Point = readonly [x: number, y: number];
@@ -7,6 +7,8 @@ type Point = readonly [x: number, y: number];
 export interface Thing { name: string; x: number; y: number; cell: string; spots: readonly { x: number; y: number; r: number }[]; span?: readonly [Point, Point]; of: Pick<Group, "city" | "months" | "old"> }
 /** One drawn part of it, taken out of its group. */
 export interface Taken { shape: string; place: Float32Array; tone: Float32Array; back: () => void }
+/** Written into the last number of its tone: its glass is out and its lamp is dark. src/furniture/look.ts reads it. */
+export const BARE = -1;
 const SAME = 0.004, AWAY = 1e7;
 /** The two ends of a piece of fence on the map. */
 export const spanOf = ({ x, y, turn, long }: Pick<Part, "x" | "y" | "turn" | "long">): readonly [Point, Point] => { const dx = Math.cos(turn) * long * PANEL / 2, dy = Math.sin(turn) * long * PANEL / 2; return [[x - dx, y - dy], [x + dx, y + dy]]; };
@@ -15,21 +17,31 @@ export const nearestOf = ({ spots, span }: Pick<Thing, "spots" | "span">, x: num
   if (span) { const [[ax, ay], [bx, by]] = span, ux = bx - ax, uy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1))); return { x: ax + ux * t, y: ay + uy * t, r: 0.06 }; }
   return spots.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) - b.r < Math.hypot(a.x - x, a.y - y) - a.r ? b : a));
 };
+/** Where in the groups these parts are drawn. */
+export const drawnIn = (parts: readonly Part[], groups: readonly Group[]): { g: Group; k: number }[] => {
+  const out: { g: Group; k: number }[] = [];
+  for (const p of parts) for (const g of groups) {
+    if (g.shape !== p.shape || g.city !== p.city) continue;
+    for (let k = 0; k < g.count; k += 1) if (Math.abs(g.places[k * 16 + 12] - p.x) <= SAME && Math.abs(g.places[k * 16 + 14] + p.y) <= SAME && !out.some((o) => o.g === g && o.k === k)) out.push({ g, k });
+  }
+  return out;
+};
 /** Takes the parts out of the groups that draw them: they are moved so far off that nothing shows them or sits on them, and `back` puts each where it was. */
 export const takenOut = (parts: readonly Part[], groups: readonly Group[]): Taken[] => {
   const out: Taken[] = [];
-  for (const p of parts) for (const g of groups) {
-    if (g.shape !== p.shape || g.city !== p.city) continue;
-    for (let k = 0; k < g.count; k += 1) {
-      const at = k * 16;
-      if (Math.abs(g.places[at + 12] - p.x) > SAME || Math.abs(g.places[at + 14] + p.y) > SAME) continue;
-      const place = g.places.slice(at, at + 16);
-      if (out.some((o) => o.shape === p.shape && o.place.every((v, n) => v === place[n]))) continue;
-      g.places[at + 12] = AWAY;
-      out.push({ shape: p.shape, place, tone: g.tones.slice(k * 4, k * 4 + 4), back: () => { g.places.set(place, at); } });
-    }
+  for (const { g, k } of drawnIn(parts, groups)) {
+    const at = k * 16, place = g.places.slice(at, at + 16);
+    if (out.some((o) => o.shape === g.shape && o.place.every((v, n) => v === place[n]))) continue;
+    g.places[at + 12] = AWAY;
+    out.push({ shape: g.shape, place, tone: g.tones.slice(k * 4, k * 4 + 4), back: () => { g.places.set(place, at); } });
   }
   return out;
+};
+/** Breaks the glass and the lamps of a thing that goes on standing, with their light on the ground. What it gives back makes them whole. */
+export const bared = (parts: readonly Part[], groups: readonly Group[]): (() => void) => {
+  const all = drawnIn(parts, groups).map(({ g, k }) => ({ g, k, was: g.tones[k * 4 + 3] }));
+  for (const { g, k } of all) g.tones[k * 4 + 3] = g.shape === POOL ? 0 : BARE;
+  return () => { for (const { g, k, was } of all) g.tones[k * 4 + 3] = was; };
 };
 /** What no longer stands: posts by their place, fences by the part that is gone. */
 /** How far the way to a door goes, and half its width; how far only a terrace makes room. */

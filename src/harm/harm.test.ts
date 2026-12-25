@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { breaks, type Car, cracks, dents, glazed, models, type Pane, pierced, rim, rows, shards, struck } from "./harm.ts";
+import { breaks, type Car, costOf, cracks, dents, glazed, type Harm, models, type Pane, pierced, rim, rows, shards, struck } from "./harm.ts";
 
 const SEDAN = { front: 2.71, rear: -2.47, wide: 2.17, tall: 1.54 }, FRONT: Pane = { low: [-0.73, 1.03, 0.44], high: [0.73, 1.42, 1.11] }, BACK: Pane = { low: [-0.72, 1.08, -1.56], high: [0.72, 1.41, -1.15] }, LEFT: Pane = { low: [0.71, 1.01, -0.12], high: [0.82, 1.43, 0.78] }, RIGHT: Pane = { low: [-0.82, 1.01, -0.12], high: [-0.71, 1.43, 0.78] }, PANES = [FRONT, BACK, LEFT, RIGHT], deep = (h: ReturnType<typeof struck>): number => Math.max(0, ...(h?.dents ?? []).map((d) => Math.hypot(...d.push)));
 test("a blow lands on the side it comes from", () => {
@@ -57,4 +57,10 @@ test("two pieces of glass are two windows, whatever number their corners have", 
   assert.equal(panes.length, 2);
   assert.deepEqual([...of], [1, 1, 1, 1, 1, 1, 2, 2, 2, 0]);
   assert.deepEqual([FRONT, BACK, LEFT].map(cracks), [true, false, false]);
+});
+test("a vehicle costs from $800 to $9,000, and more harm never costs less", () => {
+  let harm: Harm | undefined, had = 0;
+  assert.equal(costOf(undefined, 1), rows.costs.least);
+  for (let k = 0; k < 40; k += 1) { harm = struck(harm, SEDAN, PANES, { from: k * 0.7, into: 3 + k * 0.5 }); const now = costOf(harm, k); assert.ok(now >= had && now >= rows.costs.least && now <= rows.costs.most, `${k}: ${had} then ${now}`); had = now; }
+  assert.equal(had, rows.costs.most);
 });

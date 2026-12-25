@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { type Pixels, pixels } from "./pixels";
+import { windows } from "./crash/rule.ts";
 import { shared } from "./facade.glsl.js";
 import { nearby, uNear } from "./nearby";
 import { install, uGarden, uLit, uNight, uSeason, uShut, uWet } from "./season";
@@ -26,7 +27,7 @@ for (const k of ["x", "y", "look", "tilt", "lift", "dream", "indoors"] as const)
 export const still = ask.has("still");
 export const haze = new THREE.Color(0xd9e4ea);
 export const sunWay = new THREE.Vector3(0.52, 0.62, 0.58).normalize();
-export const uni = { ...neons, uOld, uSeason, uGarden, uNight, uWet, uShut, uLit, uRoads, uRoadsAt, uT: { value: 0 }, uFloor: { value: 0 }, uWave: { value: new THREE.Vector4(me.x, me.y, me.dream ? 1e5 : 0, 1) }, uMe: { value: new THREE.Vector3() }, uClear: { value: new THREE.Vector4(0, 0, 0, 0) }, uNear, uStyles: { value: 1 }, uTimber: { value: new Float32Array(32) }, uDoors: { value: Array.from({ length: 8 }, () => new THREE.Vector4(1e6, 1e6, 0, 0)) } };
+export const uni = { ...neons, uOld, uSeason, uGarden, uNight, uWet, uShut, uLit, uRoads, uRoadsAt, uT: { value: 0 }, uFloor: { value: 0 }, uWave: { value: new THREE.Vector4(me.x, me.y, me.dream ? 1e5 : 0, 1) }, uMe: { value: new THREE.Vector3() }, uClear: { value: new THREE.Vector4(0, 0, 0, 0) }, uNear, uStyles: { value: 1 }, uTimber: { value: new Float32Array(32) }, uDoors: { value: Array.from({ length: 8 }, () => new THREE.Vector4(1e6, 1e6, 0, 0)) }, /** The broken windows near him, see src/crash/panes.glsl.ts. */ uBroken: { value: 0 }, uHoles: { value: Array.from({ length: windows.most * 3 }, () => new THREE.Vector4()) } };
 export const patch = <M extends THREE.Material>(material: M, key: string, vertexHead: string, vertexBody: string, fragmentHead: string, edits: Record<string, string>, more: Record<string, THREE.IUniform> = {}): M => {
   material.customProgramCacheKey = () => key;
   material.onBeforeCompile = (s) => {

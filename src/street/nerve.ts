@@ -22,7 +22,7 @@ const pick = (weights: Weights, can: Can, near: boolean, toss: number): Choice =
 /** Whether the danger lies before him. Right beside him it counts as behind: then he gets away forward. */
 export const before = (n: Pick<Nerve, "x" | "y">, { x, y, dx, dy }: Pick<Now, "x" | "y" | "dx" | "dy">): boolean => { const ex = n.x - x, ey = n.y - y, far = Math.hypot(ex, ey); return far > BESIDE && ex * dx + ey * dy > FRONT * far; };
 export const next = (was: Nerve, fleet: Fleet, now: Now): Nerve => {
-  const row = table[fleet], { t, own } = now, news = now.news, n = news ? { ...was, heard: news.t, x: news.x, y: news.y, mild: news.kind !== undefined && SILENT.includes(news.kind) && (was.mild || was.does === "rides") } : was, far = Math.hypot(n.x - now.x, n.y - now.y);
+  const row = table[fleet], { t, own } = now, news = now.news, n = news ? { ...was, heard: news.t, x: news.x, y: news.y, mild: news.kind !== undefined && (news.kind === "glass" || SILENT.includes(news.kind)) && (was.mild || was.does === "rides") } : was, far = Math.hypot(n.x - now.x, n.y - now.y);
   const calms = between(n.mild ? row.eases : row.calms, luck(own, 0.4142));
   const to = (does: Does): Nerve => ({ ...n, does, since: t, stuck: 0 }), choose = (weights: Weights, salt: number): Nerve => to(pick(weights, now.can(), far < row.near, luck(own + n.heard, salt)));
   switch (n.does) {

@@ -24,7 +24,22 @@ const one = (heaps: readonly (Heap | Glass)[], homes: readonly Built["home"][]):
   else parts.push({ name: "room", list: fill(new Float32Array(n * 4), glass.map((h) => h.room)), width: 4, share: false });
   return { index, parts };
 };
-export interface Pack { solid: Packed | null; glass: Packed | null }
+export interface Pack { solid: Packed | null; glass: Packed | null; /** Every window of it, SIZE numbers each, for whoever breaks one: the graphics card has the glass, nobody else. */ panes: Float32Array }
+export const SIZE = 7;
+/** The windows in a heap of glass, each a fan round its first corner: its middle (east, north, up), the way along the wall as one sees it from the street, and half of its width and height. */
+export const glazing = ({ at, up, index }: Pick<Glass, "at" | "up" | "index">): number[] => {
+  const out: number[] = [];
+  for (let k = 0; k < index.length; ) {
+    const first = index[k], a = first * 3, from = k, long = Math.hypot(up[a], up[a + 2]);
+    while (k < index.length && index[k] === first) k += 3;
+    if (long < 0.5) continue;
+    const ax = up[a + 2] / long, az = -up[a] / long;
+    let l = 0, r = 0, low = 0, high = 0;
+    for (let q = from; q < k; q += 1) { const v = index[q] * 3, u = (at[v] - at[a]) * ax + (at[v + 2] - at[a + 2]) * az, h = at[v + 1] - at[a + 1]; l = Math.min(l, u); r = Math.max(r, u); low = Math.min(low, h); high = Math.max(high, h); }
+    out.push(at[a] + (ax * (l + r)) / 2, -(at[a + 2] + (az * (l + r)) / 2), at[a + 1] + (low + high) / 2, ax, -az, (r - l) / 2, (high - low) / 2);
+  }
+  return out;
+};
 const MOST = 60000;
 /** Neighbouring houses as few meshes, none much above MOST corners, so that no single frame has to send a whole street. */
 export const packs = (built: readonly Built[]): Pack[] => {
@@ -36,6 +51,6 @@ export const packs = (built: readonly Built[]): Pack[] => {
     heaps[heaps.length - 1].push(b);
     sum += n;
   }
-  return heaps.filter((l) => l.length).map((l) => ({ solid: one(l.map((b) => b.sink.solid), l.map((b) => b.home)), glass: one(l.map((b) => b.sink.glass), l.map((b) => b.home)) }));
+  return heaps.filter((l) => l.length).map((l) => ({ solid: one(l.map((b) => b.sink.solid), l.map((b) => b.home)), glass: one(l.map((b) => b.sink.glass), l.map((b) => b.home)), panes: new Float32Array(l.flatMap((b) => glazing(b.sink.glass))) }));
 };
-export const buffers = (all: readonly Pack[]): ArrayBuffer[] => all.flatMap(({ solid, glass }) => [solid, glass].flatMap((p) => (p ? [p.index, ...p.parts.map((q) => q.list)] : []))).map((a) => a.buffer as ArrayBuffer);
+export const buffers = (all: readonly Pack[]): ArrayBuffer[] => all.flatMap(({ solid, glass, panes }) => [panes, ...[solid, glass].flatMap((p) => (p ? [p.index, ...p.parts.map((q) => q.list)] : []))]).map((a) => a.buffer as ArrayBuffer);
