@@ -2,7 +2,7 @@ import { type Seat, SITS } from "../seats/places.ts";
 import type { Put } from "./furnish.ts";
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
 
-export interface Guest { x: number; y: number; z: number; face: number; act: "stand" | "talk" | "hear" | "phone" | "sit"; r: number; who?: "child"; month?: number; always?: boolean }
+export interface Guest { x: number; y: number; z: number; face: number; act: "stand" | "talk" | "hear" | "phone" | "sit"; r: number; who?: "child"; month?: number; always?: boolean; /** Which of the people it is. */ body?: string }
 export interface Rider { ramp: number; side: -1 | 1; at: number; act: string; turn: number; off: number; look: number }
 const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const ROUND = [0.4, 0.4 + Math.PI / 2 + 0.12, 0.4 + Math.PI - 0.1, 0.4 + Math.PI * 1.5 + 0.06], CHAIR = 0.6, BODY = 0.27, LINE = 0.72, LOOK = 0.85, WORK = new Set(["workbench", "sewing", "bed"]);

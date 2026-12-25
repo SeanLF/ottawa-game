@@ -96,8 +96,10 @@
     { "level": 0, "busy": 12, "line": [[-10.8, 51], [-10.6, 65.4]] }
   ],
   "sitting": 0.34,
-  "today": { "stone": "#efe5d0", "vault": "#f3f0e9", "trim": "#e9dec7", "wood": "#8a5a33", "floor": "#e2d8ca", "metal": "#b08a4a", "cloth": "#a51c26", "lamp": "#ffe9c4", "warm": 0.1 },
-  "dream": { "stone": "#f1e3c4", "vault": "#f8efd9", "trim": "#ecdcb8", "wood": "#b07a45", "floor": "#e6d7b8", "metal": "#c79a4e", "cloth": "#5b7f45", "lamp": "#ffd99a", "warm": 0.75 },
+  "looks": {
+    "today": { "stone": "#efe5d0", "vault": "#f3f0e9", "trim": "#e9dec7", "wood": "#8a5a33", "floor": "#e2d8ca", "metal": "#b08a4a", "cloth": "#a51c26", "lamp": "#ffe9c4", "warm": 0.1 },
+    "solarpunk": { "stone": "#f1e3c4", "vault": "#f8efd9", "trim": "#ecdcb8", "wood": "#b07a45", "floor": "#e6d7b8", "metal": "#c79a4e", "cloth": "#5b7f45", "lamp": "#ffd99a", "warm": 0.75 }
+  },
   "plants": [
     { "level": 1, "piece": "fern", "at": [-6.6, 3], "r": 0.45 },
     { "level": 1, "piece": "fern", "at": [6.6, 3], "r": 0.45 },

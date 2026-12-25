@@ -37,7 +37,7 @@ import { beside, headway, landing, meant, rides, type Spot, upset } from "./taki
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
-export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view" | "rolling" | "throws" | "rises" | "brings" | "machines">;
+export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "posts" | "view" | "rolling" | "throws" | "rises" | "brings" | "docks" | "machines">;
 type Loose = Folk["herd"][number];
 /** The cargo bikes that stand about in Solarpunk are there to be taken. */
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
