@@ -5,6 +5,7 @@ import { lots, me } from "../core";
 import { lay } from "../decks";
 import { uSeason } from "../season";
 import { type Act, strideOf } from "../water/stride";
+import { shod } from "../pistes/shod";
 import { layers, world as settings } from "../world";
 import { build, type Built, type Rink } from "./build";
 import { type Game, kickOff, play } from "./game";
@@ -15,19 +16,19 @@ import { pools } from "./pools";
 import rules from "./rinks.json";
 import { circle, type Frame, frameOf, type Loop, loopOf, outward, pointOn, spotOf, topOf, type Turner, widest, world } from "./turn";
 
-interface Body { kind: number; size: number; act: Act; seed: number }
+interface Body { calm: boolean; kind: number; size: number; act: Act; seed: number }
 interface Open { built: Built; sheet: Sheet; turners: (Turner & Body)[]; game: Game | null; team: Body[]; sitting: (Body | null)[] }
 interface Known { rink: Rink; loop: Loop; frame: Frame; open: Open | null; laid: boolean }
 const chance = lots(2917), between = ([a, b]: number[]) => a + (b - a) * chance(), STICKS = 24;
 const named = "rink";
 const box = (from: THREE.Vector3, to: THREE.Vector3, wide: number, tall: number) => { const way = to.clone().sub(from), long = way.length(); return new THREE.BoxGeometry(wide, tall, long).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), way.normalize())).translate((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2); };
 export const rinks = async (scene: THREE.Scene, height: (x: number, y: number) => number | null) => {
-  const folk = await company(scene), all: Known[] = (places as Rink[]).map((rink) => { const loop = loopOf(rink.ring); return { rink, loop, frame: frameOf(loop), open: null, laid: false }; });
+  const folk = await company(scene), boots = await shod(scene, folk, false, rules.boots), all: Known[] = (places as Rink[]).map((rink) => { const loop = loopOf(rink.ring); return { rink, loop, frame: frameOf(loop), open: null, laid: false }; });
   const wood = new THREE.MeshStandardMaterial({ color: 0x8a6338, roughness: 0.7 }), stick = new THREE.InstancedMesh(mergeGeometries([box(new THREE.Vector3(0.12, 1.02, 0.2), new THREE.Vector3(0.95, 0.05, 0.42), 0.035, 0.025), box(new THREE.Vector3(0.93, 0.05, 0.43), new THREE.Vector3(1.18, 0.05, 0.36), 0.02, 0.08)]), wood, STICKS), puck = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 14), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.6 }), 4);
   for (const m of [stick, puck]) { m.frustumCulled = false; m.count = 0; m.receiveShadow = true; scene.add(m); }
   const pick = (young: number, pace: number, how: "skate" | "sit"): Body => {
-    const child = chance() < young && folk.all.length > folk.grown, kind = child ? folk.grown + Math.floor(chance() * (folk.all.length - folk.grown)) : Math.floor(chance() * folk.grown), { acts } = folk.all[kind], [first, count, fps] = acts.sit ?? acts.stand;
-    return { kind, size: between(rules.skate.size), act: how === "sit" ? [first, count, fps, chance() * count] : strideOf(acts, pace, chance() < rules.skate.calm, chance()), seed: Math.floor(chance() * 4096) };
+    const calm = chance() < rules.skate.calm, child = chance() < young && folk.all.length > folk.grown, kind = child ? folk.grown + Math.floor(chance() * (folk.all.length - folk.grown)) : Math.floor(chance() * folk.grown), { acts } = folk.all[kind], [first, count, fps] = acts.sit ?? acts.stand;
+    return { calm, kind, size: between(rules.skate.size), act: how === "sit" ? [first, count, fps, chance() * count] : strideOf(acts, pace, calm, chance()), seed: Math.floor(chance() * 4096) };
   };
   const start = (known: Known) => {
     const { rink, loop, frame } = known, built = build(rink, loop, height), row = rules.kinds[rink.kind];
@@ -74,12 +75,12 @@ export const rinks = async (scene: THREE.Scene, height: (x: number, y: number) =
     }
     const { hour } = settings.get(), [from, to] = rules.hours, busy = layers().people && me.lift < 90 && hour >= from && hour < to;
     stick.count = puck.count = 0;
-    folk.begin();
+    boots.begin();
     if (busy) for (const { open, loop, frame } of all) {
       if (!open || Math.hypot(loop.mid[0] - me.x, loop.mid[1] - me.y) > rules.people) continue;
       const { built: { level, seats }, turners, game, team, sitting } = open;
       circle(loop, turners, dt);
-      for (const t of turners) { const { x, y, face } = spotOf(loop, t); folk.put(t.kind, x, y, level + 0.01, face, t.size, t.act, t.seed); }
+      for (const t of turners) { const { x, y, face } = spotOf(loop, t); if (t.kind < folk.grown) boots.put(t.kind, t.calm ? "skate-calm" : "skate", { x, y, z: level + 0.005, face }, t.size, t.act, t.seed); else folk.put(t.kind, x, y, level + 0.01, face, t.size, t.act, t.seed); }
       seats.forEach((s, k) => { const b = sitting[k]; if (b) folk.put(b.kind, s.x, s.y, s.z, s.face, b.size, b.act, b.seed); });
       if (!game) continue;
       play(game, Math.min(dt, 0.05), chance);
