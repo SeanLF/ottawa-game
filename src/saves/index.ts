@@ -1,3 +1,4 @@
+import { newId } from "../id.ts";
 import { left } from "./left.ts";
 import { added, AUTO, begun, full, listed, packed, type Save, unpacked } from "./rules.ts";
 
@@ -37,7 +38,7 @@ export const saves = {
   sees: (s: Sight): void => { sight = s; },
   picture: (): string => (sight ? small(sight.picture()) : ""),
   full: () => full(all),
-  save: (): boolean => !full(all) && keep(crypto.randomUUID()),
+  save: (): boolean => !full(all) && keep(newId()),
   drop: (id: string): void => { write(all.filter((s) => s.id !== id)); },
   /** The game he is in is kept first, so that a wrong choice costs nothing. */
   load: (one: Save): void => {
