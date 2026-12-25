@@ -30,6 +30,10 @@ test("south of the blocks with water the whole lane lies on the ice", () => {
 test("a hut is never further than 100 m away on the ice", () => {
   for (const n of stops) { const far = Math.min(...huts.map((h) => gap(h, n))); assert.ok(far < 100 || n.line === 42, `${n.line}:${n.k} at ${n.x},${n.y}: ${far}`); }
 });
+test("every rest place has all its huts", () => {
+  const { rests, rows } = rules.winter;
+  for (const { name, at: [x, y], as } of rests) { const { n } = huts.reduce((a, b) => (gap(b, { x, y }) < gap(a, { x, y }) ? b : a)); assert.equal(huts.filter((h) => h.n.line === n.line && Math.abs(h.n.k - n.k) <= 11 && gap(h, { x, y }) < 40).length, rows[as as keyof typeof rows].huts.length, `${name} ${x},${y}`); }
+});
 test("no hut stands in another hut or on the way of the other line", () => {
   huts.forEach((h, k) => { for (const o of huts.slice(k + 1)) assert.ok(gap(h, o) > 4, `${h.n.line}:${h.n.k} and ${o.n.line}:${o.n.k}`); });
   for (const h of huts) for (const n of stops) if (n.line !== h.n.line) assert.ok(gap(h, n) > 8, `${h.n.line}:${h.n.k} on ${n.line}:${n.k}`);
