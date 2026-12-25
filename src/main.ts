@@ -79,6 +79,7 @@ import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
 import { stonework } from "./stone/stone";
 import { type Named, streetAt } from "./streets";
+import { alarms } from "./harm/alarm";
 import { taking } from "./taking";
 import { stands } from "./taking/around";
 import { alarm } from "./alarm.ts";
@@ -181,6 +182,7 @@ const flights = late("planes", started().then(() => pause(1500)).then(() => plan
 /** Beaches and volleyball nets, also only after the page is open. */
 const sands: { now: Awaited<ReturnType<typeof beaches>> | null } = afterwards("beaches", () => outskirts.then((out) => beaches(life, out.height)));
 /** Trees, lamps and gardens along the streets outside the detailed blocks. Nothing of it is asked for before the page is open. */
+const rung = alarms(scene);
 const gardens: { now: Awaited<ReturnType<typeof yards>> | null } = afterwards("yards", () => outskirts.then((out) => yards(scene, { height: out.height, near: out.near, hide: out.hide, stuff: () => stuff.now, clock: () => uni.uT.value })));
 const cutting = fade(canvas, beat.surface), streaks = smear(renderer);
 const walker = player({ blocks, land: { ...land, height: (x, y) => { const z = land.height(x, y); return z === null ? null : z + (groomed.now?.over(x, y) ?? 0); } }, camera, mall: () => mall.now, rides: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()], yields: (box, dx, dy) => { const street = wheels.now, one = street?.rides.find((r) => r === box); if (!street || !one) return 1; const mine = share(weightOf(walker.pose().ride), heft(one)); if (mine < 1) street.nudge(one, dx * (1 - mine), dy * (1 - mine)); return mine; }, decks, people: () => crowd.now?.people ?? [], walks: started().then(() => pause(1500)).then(walks), far: (x, y) => beyond.now?.height(x, y) ?? null, ready: (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); return sourced(i, j) ? doors.ready(i, j) === 1 : beyond.now?.there(x, y) ?? false; }, fade: cutting, ice: iceAt, paved: paving(land) });
@@ -409,6 +411,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "witness", out: true, part: () => { witness.step(); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
   { name: "wheels", out: true, part: (dt) => { wheels.now?.step(dt); } },
+  { name: "alarms", out: true, part: () => { rung(uni.uT.value); } },
   { name: "buses", out: true, part: (dt) => { buses.now?.step(dt); } },
   { name: "flights", out: true, part: (dt) => { flights.now?.step(dt); } },
 ];

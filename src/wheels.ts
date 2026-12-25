@@ -82,7 +82,7 @@ export const garage = async (scene: THREE.Scene, loader: GLTFLoader, all: Vehicl
   const panes = plain.map((g, k) => { const color = g.getAttribute("color"), gear = g.getAttribute("gear"), index = g.getIndex(), at = g.getAttribute("position"); return { g: gear, k, at, ...glazed(at.array, (v) => Math.abs(color.getW(v) - 0.25) < 0.1 && gear.getX(v) < 0.5, index?.array ?? []) }; });
   /** Glass has no place among the moving parts, so there its number, its kind and its sill are kept. */
   for (const { g, k, at, of, panes: own } of panes) { const near = panes[k - (k % 2)].panes, to = own.map((p) => (near.length ? nearest(near, p) + 1 : 0)); for (let v = 0; v < at.count; v += 1) if (of[v]) { const p = own[of[v] - 1]; g.setXYZW(v, 0, to[of[v] - 1], cracks(p) ? 1 : 0, p.low[1]); } }
-  all.forEach(({ id, front, rear, wide, tall }, k) => models.set(id, { shell: { front, rear, wide, tall }, panes: panes[k * 2].panes }));
+  all.forEach(({ id, front, rear, wide, tall }, k) => panes[k * 2].panes.length && models.set(id, { shell: { front, rear, wide, tall }, panes: panes[k * 2].panes }));
   const table = harmUniform(), total = (pick: (g: THREE.BufferGeometry) => number) => plain.reduce((a, g) => a + pick(g), 0), bed = (own: boolean) => { const m = new THREE.BatchedMesh(most, total((g) => g.attributes.position.count), total((g) => g.getIndex()?.count ?? 0), paintwork(own, lit, table)); m.sortObjects = false; m.frustumCulled = false; m.receiveShadow = true; scene.add(m); return m; };
   const cars = bed(true), shade = bed(false), shapeAt = plain.map((g) => cars.addGeometry(g)), shadeAt = plain.map((g) => shade.addGeometry(g)), slots: number[] = [];
   shade.renderOrder = 3;
