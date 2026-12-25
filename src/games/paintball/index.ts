@@ -6,6 +6,7 @@ import type { Board } from "../board";
 import { lights } from "../../chrome/lights";
 import { input } from "../../controls";
 import { me, uni } from "../../core";
+import { happen } from "../../happens.ts";
 import type { Order, Person } from "../../folk";
 import { rumble } from "../../player/feel";
 import { type Body, struck, type Triple } from "../zombies/gun.ts";
@@ -45,7 +46,7 @@ export const start: Module["start"] = async (stage, row) => {
       if (cross) sounds.hey(heard(p.x, p.y), high); else if (!small) sounds.laugh(heard(p.x, p.y), high);
     }
   };
-  const point = (team: Team): void => { if (won !== null) return; score[team] += 1; const end = ends(score, n.goal); if (!end) return; won = team; over = `${TEAMS[team]} wins ${score[team]} to ${score[1 - team]}.`; sounds.cheers({ left: 0, far: 4 }); };
+  const point = (team: Team): void => { if (won !== null) return; score[team] += 1; const end = ends(score, n.goal); if (!end) return; won = team; if (end === "won") happen("over", "paintball won", Math.floor(uni.uT.value - begun)); over = `${TEAMS[team]} wins ${score[team]} to ${score[1 - team]}.`; sounds.cheers({ left: 0, far: 4 }); };
   const mine = (): boolean => uni.uT.value - out < n.out;
   const gun = await shooter<Mark>(view, { ...guns.pistol, id: "pistol", rounds: n.rounds, every: n.every, reloads: n.reloads, helps: n.helps, reaches: n.reaches }, { ...gunNoise(), shot: () => sounds.pop(), empty: sounds.empty, load: sounds.load }, () => {}, () => [], (from, way, reach) => {
     gun.own.muzzle(muzzle);
