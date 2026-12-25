@@ -44,7 +44,7 @@ Skin today(vec2 q, float len, float top, float seed, float kind, vec3 ray) {
   if (civic) { w = vec4(0.5 * wide - 0.65, 0.5 * wide + 0.65, 0.8, tall - 0.7); deep = 0.34; }
   bool door = (shop || home && low1) && partOf(vFoot.y) > -0.5 && hash2(vec2(bay, 3.0) + seed) < (home ? 0.4 : 0.3);
   if (shop) { w = vec4(0.22, wide - 0.22, 0.45, min(tall - 1.05, 3.0)); deep = 0.22; } if (door) w = home ? vec4(0.5 * wide - 0.48, 0.5 * wide + 0.48, 0.1, 2.25) : vec4(0.22, wide - 0.22, 0.05, min(tall - 1.05, 3.0));
-  float use = step(1.7, len) * step(w.x + 0.3, w.y) * (crown || rest < 1.6 && !low1 || !low1 && first + (level - 1.0) * storey < line - 0.8 ? 0.0 : 1.0) * mid1;
+  float use = step(1.7, len) * step(w.x + 0.3, w.y) * (crown || rest < 1.6 && !low1 || !low1 && first + (level - 1.0) * storey < line - 0.8 || vFoot.x < -50.0 && q.y < first ? 0.0 : 1.0) * mid1;
   vec2 slip = ray.xy / max(-ray.z, 0.14), g = vec2(a, b) + slip * deep;
   float hole = box1(w.x, w.y, a, px) * box1(w.z, w.w, b, py) * use, pane = hole * box1(w.x, w.y, g.x, px) * box1(w.z, w.w, g.y, py);
   vec3 wall; float rough = 0.92, spread = noise2(q * 0.45 + seed);
