@@ -63,5 +63,22 @@ class Ridden(unittest.TestCase):
     def test_a_street_that_passes_under_stays_on_the_ground(self): self.assertEqual([w[7] for w in bridges.boarded([self.way((30,-50),(30,50)),self.way((10,-50),(50,50))],[self.DECK])],[0,0])
     def test_a_street_under_many_lanes_side_by_side_stays_on_the_ground(self): wide={"rings":[[[0,-20],[60,-20],[60,20],[0,20],[0,-20]]],"roads":[{"line":[[0,y,9],[60,y,9]],"lanes":1,"wide":4} for y in range(-15,16,3)]}; self.assertEqual(bridges.boarded([self.way((30,-50),(34,50))],[wide])[0][7],0)
     def test_a_street_far_from_the_deck_stays_as_it_is(self): w=self.way((0,40),(60,40)); self.assertEqual(bridges.boarded([w],[self.DECK]),[w])
+    def test_a_street_that_also_passes_under_another_deck_stays_on_the_ground(self):
+        above={"rings":[[[90,-30],[100,-30],[100,30],[90,30],[90,-30]]],"roads":[{"line":[[95,-30,16],[95,30,16]],"lanes":2,"wide":9}]}
+        self.assertEqual([bridges.boarded([self.way((40,1),(x,1))],[self.DECK,above])[0][7] for x in(80,120)],[1,0])
+
+class Missing(unittest.TestCase):
+    ROAD=(shapely.LineString([(0,0),(100,0)]),{"highway":"motorway"})
+    def missed(self,*given): L=[self.ROAD]; return [t["highway"] for _,t in bridges.missed(L,shapely.STRtree([l for l,_ in L]),[(t,shapely.LineString(c)) for t,c in given])]
+    def test_a_ramp_the_list_lacks_is_added(self): self.assertEqual(self.missed(({"highway":"motorway_link","bridge":"yes"},[(50,-40),(50,40)])),["motorway_link"])
+    def test_a_road_the_list_has_is_not_added_twice(self): self.assertEqual(self.missed(({"highway":"motorway"},[(0,0),(60,0)])),[])
+    def test_a_tunnel_and_a_path_are_left_out(self): self.assertEqual(self.missed(({"highway":"primary","tunnel":"yes"},[(0,9),(60,9)]),({"highway":"footway"},[(0,20),(60,20)])),[])
+    def test_only_a_long_bridge_of_a_service_road_counts(self): self.assertEqual(self.missed(({"highway":"service","bridge":"yes"},[(0,9),(60,9)]),({"highway":"service","bridge":"yes"},[(0,30),(12,30)]),({"highway":"service"},[(0,50),(60,50)])),["unclassified"])
+    def test_a_strip_half_beside_the_deck_keeps_the_height_of_the_deck(self): got=bridges.aboard(np.r_[np.full(60,66.),np.full(40,59.2)],np.full(100,59.)); self.assertEqual((len(got),got.min()),(60,66.))
+    def test_trees_are_no_deck(self): r=np.random.default_rng(3); self.assertTrue(bridges.leafy([r.uniform(56,63,40) for _ in range(6)])); self.assertFalse(bridges.leafy([66+r.normal(0,.1,40) for _ in range(6)]))
+    def test_the_deck_runs_on_over_the_trench_of_a_building_site(self): self.assertEqual(bridges.level_with([61,61,62,63.5,65.6,66.2],66.),4); self.assertIsNone(bridges.level_with([61,61,62],66.))
+    def test_the_lane_line_of_the_approach_starts_where_the_bridge_stops(self):
+        r=lambda *x: {"line":[[v,0,5.] for v in x],"lanes":2,"wide":9,"way":"motorway"}; got=bridges.through([r(0,30,60),r(75,90)],lambda p: np.full(len(p),5.)); whole=shapely.union_all([shapely.LineString([p[:2] for p in l["line"]]) for l in got]); self.assertAlmostEqual(whole.length,90)
+    def test_only_a_deck_with_nothing_but_motorway_has_no_pavement(self): self.assertEqual([bridges.walkless({"roads":[{"way":w} for w in k]}) for k in(["motorway","motorway_link"],["motorway","secondary"],[])],[True,False,False])
 
 if __name__=="__main__": unittest.main()

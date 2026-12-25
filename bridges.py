@@ -2,10 +2,25 @@ import json,functools,os,numpy as np,shapely,shapely.ops
 from scipy.ndimage import percentile_filter,gaussian_filter,distance_transform_edt,median_filter
 from scipy.signal import find_peaks
 from scipy.spatial import cKDTree
+import land
 from land import *
 from shapes import fill
 KINDS=("motorway","trunk","primary","secondary","tertiary","residential","unclassified","motorway_link","trunk_link","primary_link","secondary_link","tertiary_link","pedestrian","cycleway","footway","path"); CARS=12
 LANES={"motorway":3,"trunk":3,"primary":3,"secondary":3,"tertiary":2,"residential":2,"unclassified":2}
+BRANCH=20.
+@functools.lru_cache(1)
+def world():
+    """The map with every road for cars. The list of the city was fetched without ramps and is older than the map file, and a bridge that is on no list gets no deck."""
+    P,T,L,Lt,W,Wt=land.world(); more=missed(L,Lt,[(x["tags"],shapely.LineString(np.array(local([[g["lon"],g["lat"]] for g in x["geometry"]])))) for x in json.loads((HERE/"cache/osm_inner.json").read_bytes())["elements"] if x["type"]=="way" and len(x.get("geometry",[]))>1 and "highway" in x.get("tags",{})]); L=[*L,*more]; return P,T,L,shapely.STRtree([l for l,_ in L]),W,Wt
+def missed(L,Lt,given):
+    """Roads for cars of the map file that the list lacks. A long bridge of a service road counts as a small street."""
+    out=[]
+    for t,l in given:
+        if t["highway"]=="service" and t.get("bridge") not in(None,"no") and l.length>BRANCH: t={**t,"highway":"unclassified"}
+        if t["highway"] not in KINDS[:CARS] or t.get("tunnel") not in(None,"no"): continue
+        near=[L[k][0].buffer(1.) for k in Lt.query(l,predicate="dwithin",distance=1.) if L[k][1]["highway"] in KINDS[:CARS]]
+        if l.intersection(shapely.union_all(near)).length<.5*l.length: out.append((l,t))
+    return out
 def sample(pts):
     pts=np.asarray(pts,float); g,s=np.zeros(len(pts)),np.zeros(len(pts)); a=np.floor(pts/CHUNK).astype(int)
     for q in np.unique(a,axis=0):
@@ -23,21 +38,28 @@ def longer(l):
     return shapely.remove_repeated_points(shapely.LineString([out[0],*map(tuple,c),out[1]]),.05)
 def axis(q):
     c=np.array(q.minimum_rotated_rectangle.exterior.coords)[:4]; e=[np.hypot(*(c[(k+1)%4]-c[k])) for k in range(4)]; k=int(np.argmax(e)); return c[k],(c[(k+1)%4]-c[k])/e[k],e[k]
-def spine(q,p,s,step=5.,reach=6.):
+def aboard(s,g,least=.3):
+    """The laser on the deck only, where the mapped line runs beside the middle of the real bridge and a part of its strip falls on the road below; nothing where the deck is not there."""
+    on=s-g>SOLID; return s[on] if on.mean()>=least else s[:0]
+def leafy(near,most=2.):
+    """Whether the laser met trees and no deck: the heights of a deck lie close together, those of a crown do not. Such a bridge was gone or not built yet on the day of the flight."""
+    k=[np.subtract(*np.percentile(a,(75,25))) for a in near if len(a)]; return bool(len(k)) and float(np.median(k))>most
+def spine(q,p,s,step=5.,reach=6.,g=None,off=20.):
     o,u,long=axis(q)
     if long<25 or long*long/q.area<3: return None
-    d=(p-o)@u; mid=np.arange(step/2,long,step); lo=np.array([np.percentile(s[abs(d-m)<reach],8) if (abs(d-m)<reach).sum()>12 else np.nan for m in mid]); hi=np.array([np.percentile(s[abs(d-m)<reach],97) if (abs(d-m)<reach).sum()>12 else np.nan for m in mid]); ok=~np.isnan(lo)
+    d=(p-o)@u; mid=np.arange(step/2,long,step); near=[k if g is None else k[np.isin(s[k],aboard(s[k],g[k]))] for m in mid for k in[np.flatnonzero(abs(d-m)<reach)]]; lo,hi=(np.array([np.percentile(s[k],c) if len(k)>12 else np.nan for k in near]) for c in(8 if g is None else 50,97)); ok=~np.isnan(lo)
+    if g is not None and leafy([s[k] for k in near]): a,b=sample([o-u*off,o+u*(long+off)])[0]; lo=a+(b-a)*(mid+off)/(long+2*off); return o,u,mid,lo,lo
     if ok.sum()<4: return None
     grade=.09 if q.area/long>8 else .05; ends=[o+u*t for t in(-3.,long+3.)]; eg,es=sample(ends)
     lo,hi=np.interp(mid,mid[ok],lo[ok]),np.interp(mid,mid[ok],hi[ok]); lo=percentile_filter(lo,50,size=3); lo=(lo[None]+grade*abs(mid[:,None]-mid[None])).min(1)
     for t,z0,z1 in zip((-3.,long+3.),eg,es):
         if z1-z0<.8 and lo.min()-z0<2: lo=np.minimum(lo,np.maximum(z0+.1,lo.min())+grade*abs(mid-t))
     return o,u,mid,gaussian_filter(lo,1.),hi
-def crown(q):
+def crown(q,loose=False):
     x1,y1,x2,y2=q.bounds; x0,y0=np.floor(x1)-6,np.floor(y1)-6; n,m=int(x2-x0)+8,int(y2-y0)+8; yy,xx=np.mgrid[0:m,0:n]; p=np.c_[xx.ravel()+x0+.5,yy.ravel()+y0+.5]; g,s=(a.reshape(m,n) for a in sample(p)); core=q.buffer(-.8); core=core if core.area>8 else q; ok=shapely.contains_xy(core,p[:,0],p[:,1]).reshape(m,n)
     if not ok.any(): return None
-    line=spine(q,p[ok.ravel()],s[ok])
-    if line: road=np.interp((p-line[0])@line[1],line[2],line[3]).reshape(m,n); s=np.where(s>road+.6,road,s)
+    line=spine(q,p[ok.ravel()],s[ok],g=g[ok] if loose else None)
+    if line: road=np.interp((p-line[0])@line[1],line[2],line[3]).reshape(m,n); s=road if loose else np.where(s>road+.6,road,s)
     near=distance_transform_edt(~ok,return_indices=True)[1]; z=percentile_filter(s[tuple(near)],25,size=7); w=gaussian_filter(ok.astype(float),2.); z=np.where(w>.02,gaussian_filter(np.where(ok,z,0),2.)/np.maximum(w,1e-6),z[tuple(near)]); return x0,y0,z,g,ok
 STEEL=("Alexandra","Chef-William","Chief William","Minto")
 def truss(q):
@@ -129,7 +151,10 @@ def approaches():
     return out
 @functools.lru_cache(1)
 def carried(): return shapely.union_all([l.buffer(1.) for _,l,_ in approaches()])
-def mouths(q,reach=60):
+def level_with(g,z,most=.6):
+    """How far on the ground is as high as the deck again, behind the trench of a building site; nothing if it never is."""
+    hit=np.flatnonzero(np.asarray(g)>z-most); return int(hit[0]) if len(hit) else None
+def mouths(q,reach=60,top=None,trench=26):
     L,Lt=world()[2:4]; out=[]; shapely.prepare(q)
     for k in Lt.query(q,predicate="intersects"):
         l,t=L[k]
@@ -141,11 +166,15 @@ def mouths(q,reach=60):
             last=int(np.flatnonzero(on&(d<=max(l.length,d[on][0]+1)))[-1])
             while last+1<len(on) and on[last+1]: last+=1
             if last+4>=len(p): continue
-            half=wide(t)[0]/2; rise,way=rising(p[last:last+reach+2],half); run=settled(p[last:last+reach+2],half); run=(landing(rise) or 0) if run is None else run; end=min(run+1,len(way)-1)
+            half=wide(t)[0]/2; rise,way=rising(p[last:last+reach+2],half); run=settled(p[last:last+reach+2],half); run=(landing(rise) or 0) if run is None else run
+            if top is not None:
+                import soil
+                a,_=across(p[last:last+trench],max(.5,half-.8)); there=level_with(np.median(soil.standing(a.reshape(-1,2)).reshape(a.shape[:2]),1),float(at(top,p[max(0,last-4)][None])[0])); run=run if there is None else there
+            end=min(run+1,len(way)-1)
             if any(np.hypot(*(p[last+end]-m["at"]))<3 and m["kind"]==t["highway"] for m in out): continue
-            out.append({"on":(shapely.LineString(p[last-1:last+end+1]),t),"line":p[max(0,last-LAP):last+end+1],"at":p[last+end],"way":way[end],"half":half,"sides":sides(q,p[[max(0,last-k) for k in(2,5,8)]],way[0],half),"kind":t["highway"],"name":t.get("name","")})
+            first=last-1 if top is None else min(last-1,int(l.length)); out.append({"on":(shapely.LineString(p[first:last+end+1]),t),"line":p[max(0,last-LAP):last+end+1],"at":p[last+end],"way":way[end],"half":half,"sides":sides(q,p[[max(0,last-k) for k in(2,5,8)]],way[0],half),"kind":t["highway"],"name":t.get("name","")})
     return out
-def pinned(c,q,ends):
+def pinned(c,q,ends,most=3.):
     import soil
     x0,y0,z,g,ok=c; pins=[]
     for m in ends:
@@ -153,7 +182,7 @@ def pinned(c,q,ends):
     for r in(q.exterior,*q.interiors):
         b=np.array(shapely.segmentize(r,2.).coords)[:-1]; e=np.roll(b,-1,0)-np.roll(b,1,0); n=np.c_[e[:,1],-e[:,0]]/np.maximum(np.hypot(*e.T),1e-6)[:,None]; n=n if shapely.LinearRing(b).is_ccw else -n; n=n if r is q.exterior else -n; h=soil.standing(b+n*1.2); near=abs(h-at(c,b))<.6; pins+=[(*a,v,None) for a,v in zip(b[near],h[near])]
     if not pins: return c
-    pins=np.array([[x,y,h] for x,y,h,_ in pins]); miss=np.clip(pins[:,2]-at(c,pins[:,:2]),-3,3); far=np.maximum(EASE,abs(miss)/GRADE); yy,xx=np.nonzero(np.ones_like(z,bool)); p=np.c_[xx+x0+.5,yy+y0+.5]; d,k=cKDTree(pins[:,:2]).query(p,k=min(12,len(pins)),distance_upper_bound=50.); d,k=d.reshape(len(p),-1),k.reshape(len(p),-1); gone=k>=len(pins); k=np.where(gone,0,k)
+    pins=np.array([[x,y,h] for x,y,h,_ in pins]); miss=np.clip(pins[:,2]-at(c,pins[:,:2]),-most,most); far=np.maximum(EASE,abs(miss)/GRADE); yy,xx=np.nonzero(np.ones_like(z,bool)); p=np.c_[xx+x0+.5,yy+y0+.5]; d,k=cKDTree(pins[:,:2]).query(p,k=min(12,len(pins)),distance_upper_bound=50.); d,k=d.reshape(len(p),-1),k.reshape(len(p),-1); gone=k>=len(pins); k=np.where(gone,0,k)
     w=np.where(gone,0,1/(d+.4)**2); ease=np.where(gone,0,np.clip(1-d/far[k],0,1)); ease=ease*ease*(3-2*ease); move=(w*miss[k]).sum(1)/np.maximum(w.sum(1),1e-9)*ease.max(1); return x0,y0,z+move.reshape(z.shape),g,ok
 def mouth(a,b,ends,kinds,more,deep=6.):
     m=(a+b)/2; u=(b-a)/np.maximum(np.hypot(*(b-a).T),1e-9)[:,None]; out=np.zeros(len(a),bool)
@@ -173,9 +202,9 @@ def aprons(d,ground,long=1.6,sunk=.04,most=.6):
 def carriage(q,ways,ends):
     room=q.buffer(.5); every=[*((l,t,6.) for l,t in ways),*((*m["on"],1.) for m in ends)]
     return [(s,t) for l,t,least in every for part in [l.intersection(room)] for s in getattr(part,"geoms",[part]) if s.geom_type=="LineString" and s.length>least]
-def decks(only=None,turn=0,of=1):
+def decks(only=None,turn=0,of=1,loose=False):
     P,T,L,Lt,W,Wt=world(); wet=shapely.STRtree(W); items,_=footprints(); ways=[(l,t) for l,t in L if bridge(t) and l.length>5]+[(l,t) for _,l,t in approaches()]
-    tops=[crown(q) for q,_ in items]; mid=[None if c is None else float(np.median(c[2][c[4]])) for c in tops]; group=list(range(len(items)))
+    tops=[crown(q,loose) if only is None or q.intersects(only) else None for q,_ in items]; mid=[None if c is None else float(np.median(c[2][c[4]])) for c in tops]; group=list(range(len(items)))
     def head(k):
         while group[k]!=k: k=group[k]
         return k
@@ -195,11 +224,11 @@ def decks(only=None,turn=0,of=1):
         whole=shapely.unary_union([items[k][0].buffer(.15,join_style="mitre") for k in ks]).simplify(.2)
         for q in getattr(whole,"geoms",[whole]):
             if q.area<14 or only is not None and not q.intersects(only): continue
-            q=closed(q); c=crown(q)
+            q=closed(q); c=crown(q,loose)
             if c is None: continue
             over=c[2]-c[3]
             if np.percentile(over[c[4]],90)<2 and not len(wet.query(q,predicate="intersects")): continue
-            ends=mouths(q); more=shapely.unary_union([q,*(strip(m) for m in ends if len(m["line"])>1)]); q=max(getattr(more,"geoms",[more]),key=lambda g:g.area).buffer(1.5,join_style="mitre").buffer(-1.5,quad_segs=3).simplify(.1); q=closed(q); c=pinned(crown(q),q,ends)
+            ends=mouths(q,top=c if loose else None); more=shapely.unary_union([q,*(strip(m) for m in ends if len(m["line"])>1)]); q=max(getattr(more,"geoms",[more]),key=lambda g:g.area).buffer(1.5,join_style="mitre").buffer(-1.5,quad_segs=3).simplify(.1); q=closed(q); c=pinned(crown(q,loose),q,ends,5. if loose else 3.)
             v,t=fill(q,3.,5.,4.4,3.)
             if not len(t): continue
             rim=rims(q,v,[(*m["at"],*m["way"],m["half"],m["kind"]) for m in ends]); z=at(c,v); g=[]
@@ -210,9 +239,36 @@ def decks(only=None,turn=0,of=1):
             y,x=c[2].shape; frames=truss(q) if any(w in next((items[k][1] for k in ks if items[k][1]),"") for w in STEEL) else []; out.append({"truss":frames,"name":next((items[k][1] for k in ks if items[k][1]),""),"dry":int(not len(wet.query(q,predicate="intersects"))),"ends":[[*np.round([*m["at"],*m["way"],m["half"]],2).tolist(),m["kind"]] for m in ends],"piers":piers(q,c,mine,L,Lt,frames),"rings":g,"v":np.round(np.c_[v,z,rim],2).ravel().tolist(),"t":t.ravel().tolist(),"grid":{"x":float(c[0]),"y":float(c[1]),"n":len(range(0,x,2)),"z":np.round(c[2][::2,::2],2).ravel().tolist()},"roads":roads})
     return out
 def spans(each=map,of=1):
-    f=HERE/os.environ.get("BRIDGES","cache/bridges37.json")
+    f=HERE/os.environ.get("BRIDGES","cache/bridges38.json")
     if f.exists(): return f.read_bytes()
-    d=json.dumps({"decks":[d for part in each(functools.partial(decks,None,of=of),range(of)) for d in part],"spans":json.loads((HERE/"cache/bridges3.json").read_text())},separators=(",",":")).encode(); k=HERE/f"cache/tmp_bridges_{os.getpid()}"; k.write_bytes(d); os.replace(k,f); return d
+    d=json.dumps({"decks":mended([d for part in each(functools.partial(decks,None,of=of),range(of)) for d in part])[0],"spans":json.loads((HERE/"cache/bridges3.json").read_text())},separators=(",",":")).encode(); k=HERE/f"cache/tmp_bridges_{os.getpid()}"; k.write_bytes(d); os.replace(k,f); return d
+def through(roads,high,least=3.,most=40.):
+    """The lane lines of a deck without holes: the line of an approach starts where the line of the bridge stops, not some metres further on."""
+    out=[{**r,"line":[*r["line"]]} for r in roads]; cars=[r for r in out if r["lanes"]]
+    for r in cars:
+        for e in(0,-1):
+            p=np.array(r["line"][e][:2]); u=p-np.array(r["line"][1 if e==0 else -2][:2]); u=u/(np.hypot(*u) or 1); best=None
+            for o in cars:
+                if o is r or o["way"]!=r["way"]: continue
+                for q in(o["line"][0],o["line"][-1]):
+                    v=np.array(q[:2])-p; d=np.hypot(*v)
+                    if d<(best[0] if best else most) and (d<=least or v@u/d>.94): best=(d,q)
+                if shapely.LineString([v[:2] for v in o["line"]]).distance(shapely.Point(p))<=least: best=(0,None); break
+            if best and best[0]>least:
+                b=shapely.get_coordinates(shapely.segmentize(shapely.LineString([best[1][:2],p]),3.))[:-1]; more=np.round(np.c_[b,high(b)],2).tolist(); r["line"]=[*more,*r["line"]] if e==0 else [*r["line"],*more[::-1]]
+    return out
+def whole(b):
+    from scipy.interpolate import LinearNDInterpolator
+    v=np.array(b["v"]).reshape(-1,4); f=LinearNDInterpolator(v[:,:2],v[:,2]); near=cKDTree(v[:,:2])
+    def high(p): z=f(p); return np.where(np.isnan(z),v[near.query(p)[1],2],z)
+    return {**b,"roads":through(b["roads"],high)}
+def mended(old):
+    """The decks with those added that were missing: a bridge of the map that stands clear of the ground and has no deck. A deck that is there keeps its shape, and only its lane lines are completed."""
+    poly=lambda b: shapely.Polygon([p[:2] for p in b["rings"][0]],[[p[:2] for p in r] for r in b["rings"][1:]]); G=[poly(b) for b in old]; have=shapely.unary_union(G).buffer(1.5); bare=[]
+    for l,t in world()[2]:
+        if not bridge(t) or KINDS.index(t["highway"])>=CARS or l.length<=5 or max(abs(l.centroid.x),abs(l.centroid.y))>FAR or l.intersection(have).length>.5*l.length: continue
+        bare.append(l)
+    new=[b for b in (decks(shapely.unary_union([l.buffer(2.) for l in bare]),loose=True) if bare else []) if any(poly(b).intersection(l).length>.5*l.length for l in bare)]; N=shapely.unary_union([poly(b) for b in new]); return [whole(b) for b in [b for b,g in zip(old,G) if g.intersection(N).area<.5*g.area]+new],new
 def joined(mine):
     by={}; [by.setdefault(t["highway"],[]).append((l,t)) for l,t in mine]
     for v in by.values():
@@ -250,10 +306,13 @@ def ridden(line,decks,room,least):
             for p in getattr(both,"geoms",[both]):
                 if p.geom_type=="LineString" and p.length>1: near=shapely.ops.substring(axis,*sorted(axis.project(shapely.Point(p.coords[k])) for k in(0,-1))); near.geom_type=="LineString" and abs(way(near)@way(p))>.94 and on.append(p)
     return on if on and shapely.union_all(on).length>min(least,.8*line.length) else []
+def ducks(line,near):
+    """Whether a line also passes under one of these decks. The page has one mark for a whole line, so on the deck it would jump up to the bridge above it; it stays on the ground."""
+    on,off=(shapely.union_all([shapely.Polygon([v[:2] for v in d["rings"][0]]) for d in near if bool(ridden(line,[d],None,1.))==k]) for k in(True,False)); return line.intersection(off).difference(on).length>3
 def boarded(ways,decks):
     T=shapely.STRtree([shapely.box(*shapely.LineString([v[:2] for v in d["rings"][0]]).bounds) for d in decks]); out=[]
     for w in ways:
-        line=shapely.LineString(np.reshape(w[9:],(-1,2))); near=[decks[k] for k in T.query(line,predicate="intersects")] if not w[7] else []; out.append([*w[:7],1,*w[8:]] if near and ridden(line,near,None,12.) else w)
+        line=shapely.LineString(np.reshape(w[9:],(-1,2))); near=[decks[k] for k in T.query(line,predicate="intersects")] if not w[7] else []; out.append([*w[:7],1,*w[8:]] if near and ridden(line,near,None,12.) and not ducks(line,near) else w)
     return out
 @functools.lru_cache(1)
 def cover():
@@ -265,6 +324,10 @@ def top(x,y):
     for k in T.query(shapely.Point(x,y),predicate="intersects"):
         g=B[k]["grid"]; z=g["z"][min(len(g["z"])//g["n"]-1,int((y-g["y"])/2))*g["n"]+min(g["n"]-1,int((x-g["x"])/2))]; best=(z,B[k]["dry"]) if best is None or z>best[0] else best
     return best
+SHOULDER=1.9
+def walkless(b):
+    """A deck that carries a motorway or its ramps only. Nobody walks there, so it has a narrow kerb in place of the pavement of a street bridge."""
+    return bool(b["roads"]) and all(r["way"] in("motorway","motorway_link") for r in b["roads"])
 @functools.lru_cache(1)
 def served():
     import soil
@@ -275,6 +338,9 @@ def served():
         for k,ring in enumerate(b["rings"]):
             a=np.array(ring)[:,:3]; b["rings"][k]=np.round(np.c_[a,soil.drawn(outside(a[:,:2],k))],2).tolist()
         b["aprons"]=aprons(b,soil.drawn)
+        if walkless(b): b["v"][3::4]=[round(r+SHOULDER,2) for r in b["v"][3::4]]; b["aprons"]=[[round(c+SHOULDER,2) if k in(3,3+len(a)//2) else c for k,c in enumerate(a)] for a in b["aprons"]]
     return d
 if __name__=="__main__":
-    import time; t=time.time(); b=spans(); d=json.loads(b)["decks"]; print(len(d),"decks",round(len(b)/1e6,2),"MB",round(time.time()-t,1),"s",sum(x["dry"] for x in d),"over streets"); [print(x["name"],len(x["v"])//4,"points",len(x["roads"]),"roads") for x in sorted(d,key=lambda x:-len(x["v"]))[:12]]
+    import sys,time
+    if sys.argv[1:2]==["mend"]: d=json.loads((HERE/sys.argv[2]).read_bytes()); d["decks"],new=mended(d["decks"]); k=HERE/f"cache/tmp_bridges_{os.getpid()}"; k.write_text(json.dumps(d,separators=(",",":"))); os.replace(k,HERE/sys.argv[3]); print(len(new),"decks added, now",len(d["decks"])); sys.exit()
+    t=time.time(); b=spans(); d=json.loads(b)["decks"]; print(len(d),"decks",round(len(b)/1e6,2),"MB",round(time.time()-t,1),"s",sum(x["dry"] for x in d),"over streets"); [print(x["name"],len(x["v"])//4,"points",len(x["roads"]),"roads") for x in sorted(d,key=lambda x:-len(x["v"]))[:12]]
