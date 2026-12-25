@@ -12,20 +12,20 @@ const GREY = (v: number): Tint => [v, v, v], POST: Tint = [0.03, 0.036, 0.034], 
 export const vaulted = ({ half, spring, side, bays }: Nave, crown: number, long: number, x: number, s: number): number => { const bay = long / bays, u = ((s / bay) % 1) * 2 - 1; return spring + Math.max(lancet(x / half) * (crown - spring), lancet(u) * (side - spring)); };
 /** The outline of its end walls: low over the aisles, pointed in the middle. */
 export const gable = (long: number, { half, low, spring }: Nave, crown: number): Point[] => { const mid = long / 2, n = 16; return [[0, 0], [long, 0], [long, low], [mid + half, low], ...Array.from({ length: n + 1 }, (_, k): Point => { const u = 1 - 2 * k / n; return [mid + u * half, spring + lancet(u) * (crown - spring)]; }), [mid - half, low], [0, low]]; };
-const LOW = 0.46, FOOT = NICHE - BAY * Math.sqrt(3), LIGHT = 0.29, APART = 0.36, WINDOW = { low: LOW + 0.16, straight: 1.72, rose: LOW + FOOT + 0.62, r: 0.29 }, QUARRY = { rows: 15, high: 0.172, columns: 4, wide: 0.147, lead: 0.007 };
-const IVORY: Tint = [0.98, 0.9, 0.7], AMBER: Tint = [0.95, 0.7, 0.34], RIM: Tint[] = [[0.62, 0.13, 0.08], [0.16, 0.3, 0.52], [0.2, 0.42, 0.24]], LEAD: Tint = [0.05, 0.045, 0.04];
+const LOW = 0.46, FOOT = NICHE - BAY * Math.sqrt(3), LIGHT = 0.29, APART = 0.36, WINDOW = { low: LOW + 0.16, straight: 1.72, rose: LOW + FOOT + 0.62, r: 0.29 }, QUARRY = { rows: 8, high: 0.318, columns: 3, wide: 0.196, lead: 0.008 };
+const IVORY: Tint = [0.92, 0.82, 0.6], AMBER: Tint = [0.86, 0.6, 0.28], RIM: Tint[] = [[0.4, 0.07, 0.05], [0.1, 0.2, 0.38], [0.12, 0.28, 0.16]], LEAD: Tint = [0.05, 0.045, 0.04];
 /** A round window of four lobes. */
-const rose = (at: number, up: number, r: number): Point[] => Array.from({ length: 32 }, (_, k): Point => { const a = 2 * Math.PI * k / 32, q = r * (0.66 + 0.34 * Math.abs(Math.sin(2 * a))); return [at + q * Math.cos(a), up + q * Math.sin(a)]; });
+const rose = (at: number, up: number, r: number, n = 16): Point[] => Array.from({ length: n }, (_, k): Point => { const a = 2 * Math.PI * k / n, q = r * (0.66 + 0.34 * Math.abs(Math.sin(2 * a))); return [at + q * Math.cos(a), up + q * Math.sin(a)]; });
 /** A window of leaded glass in a niche: two pointed lights and a rose in one frame of stone. */
 const pane = (kit: Kit, line: ReturnType<typeof planeOf>["line"], z: number): void => {
-  const { low, straight, rose: up, r } = WINDOW, lights = [-APART, APART].map((q) => pointed(2 + q, LIGHT, low, straight)), { rows, high, columns, wide, lead } = QUARRY, box = (s0: number, s1: number, h0: number, h1: number): Point[] => [[s0, h0], [s1, h0], [s1, h1], [s0, h1]];
+  const { low, straight, rose: up, r } = WINDOW, lights = [-APART, APART].map((q) => pointed(2 + q, LIGHT, low, straight, 4)), { rows, high, columns, wide, lead } = QUARRY, box = (s0: number, s1: number, h0: number, h1: number): Point[] => [[s0, h0], [s1, h0], [s1, h1], [s0, h1]];
   kit.paint.face(line, z, pointed(2, BAY, LOW + 0.01, FOOT - 0.01), [], LEAD, 0.012);
   for (const [n, q] of [-APART, APART].entries()) for (let j = 0; j < rows; j += 1) for (let k = 0; k < columns; k += 1) {
     const s = 2 + q + (k - columns / 2) * wide, h = low + j * high, edge = k === 0 || k === columns - 1;
     kit.glow.face(line, z, box(s + lead, s + wide - lead, h + lead, h + high - lead), [], edge ? RIM[(j + k + n) % RIM.length] : (j + k) % 5 === 0 ? AMBER : IVORY, 0.02);
   }
   for (let k = 0; k < 8; k += 1) { const a = Math.PI * k / 4, b = a + Math.PI / 4 - 0.05; kit.glow.face(line, z, [[2, up], [2 + r * 1.1 * Math.cos(a), up + r * 1.1 * Math.sin(a)], [2 + r * 1.1 * Math.cos(b), up + r * 1.1 * Math.sin(b)]], [], k % 2 ? RIM[1] : RIM[0], 0.02); }
-  kit.glow.face(line, z, rose(2, up, r * 0.36), [], AMBER, 0.026);
+  kit.glow.face(line, z, rose(2, up, r * 0.4, 8), [], AMBER, 0.026);
   kit.trim.face(line, z, pointed(2, BAY, LOW + 0.01, FOOT - 0.01), [...lights, rose(2, up, r)], GREY(0.98), 0.06);
   kit.trim.face(line, z, pointed(2, BAY + 0.16, LOW, FOOT), [pointed(2, BAY, LOW + 0.01, FOOT - 0.01)], GREY(1.06), 0.09);
 };

@@ -32,7 +32,7 @@ import { type Goods, things } from "./things";
 import { tillAt } from "./till";
 
 /** Metres to a door within which its shop is built, beyond which it goes again, and within which one looks in through the glass. */
-const NEAR = 32, FAR = 46, SHOWS = 15, MOST = 3, CLOSER = 5, REACH = 3, SCAN = 0.4, BITE = 2.5, WAKE = 2.4, CELL = 128, PATIENCE = 600, SKY = 2, SUN = 0.95, QUIET = 0.2, PEOPLE = 9973;
+const NEAR = 32, FAR = 46, SHOWS = 15, MOST = 3, CLOSER = 5, REACH = 3, SCAN = 0.4, BITE = 2.5, /** The same while he already stands before a front whose room is not there. */ HASTE = 7, WAKE = 2.4, CELL = 128, PATIENCE = 600, SKY = 2, SUN = 0.95, QUIET = 0.2, PEOPLE = 9973;
 interface City {
   outdoors: THREE.Scene; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; view: () => Portal;
   /** The blocks with the houses of the city he is in. */ blocks: () => ReadonlyMap<string, Block>;
@@ -188,7 +188,8 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
       const here = live.find((s) => s.holds());
       if (here && !taken()) { [me.x, me.y] = here.outside(here.nearest(me.x, me.y), 4); me.indoors = null; }
       if (since > SCAN || reads) { since = 0; if (!inn()) tend(); }
-      if (prep.busy()) prep.run(BITE);
+      const waits = !stands || live.some((s) => !s.built() && s.far() < SHOWS);
+      if (prep.busy()) prep.run(waits ? HASTE : BITE, waits);
       const night = uni.uNight.value;
       sky.intensity = SKY * (1 - 0.32 * night);
       sun.intensity = SUN * (1 - 0.5 * night);
