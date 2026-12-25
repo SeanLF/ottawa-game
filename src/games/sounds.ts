@@ -4,17 +4,19 @@ const LOUD = 0.5, CLEAR = 20000;
 export interface Way { left: number; far: number; reach?: number }
 /** With `?still` in the address nothing sounds. */
 export const silent = (): boolean => new URLSearchParams(location.search).has("still");
+/** One context for the whole page: each one costs a thread of its own. */
+let shared: AudioContext | null = null, noise: AudioBuffer | null = null;
 /** The few building blocks from which the games make their sounds; with `?still` nothing sounds. */
 export const sounds = () => {
-  let ctx: AudioContext | null = null, hiss: AudioBuffer | null = null, last: BiquadFilterNode | null = null;
+  let last: BiquadFilterNode | null = null;
   /** What every sound of a game goes into, so that all of them can go dull at once. */
   const into = (c: AudioContext): AudioNode => { if (!last) { last = c.createBiquadFilter(); last.type = "lowpass"; last.frequency.value = CLEAR; last.connect(door(c)); } return last; };
-  const dull = (hz: number, seconds: number): void => { if (ctx && last) last.frequency.setTargetAtTime(hz, ctx.currentTime, seconds / 3); };
+  const dull = (hz: number, seconds: number): void => { if (last) last.frequency.setTargetAtTime(hz, last.context.currentTime, seconds / 3); };
   const ready = (): AudioContext | null => {
     if (silent()) return null;
-    ctx ??= new AudioContext();
+    const ctx = (shared ??= new AudioContext());
     if (ctx.state === "suspended") void ctx.resume();
-    if (!hiss) { hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = hiss.getChannelData(0); for (let k = 0; k < d.length; k += 1) d[k] = Math.random() * 2 - 1; }
+    if (!noise) { noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noise.getChannelData(0); for (let k = 0; k < d.length; k += 1) d[k] = Math.random() * 2 - 1; }
     return ctx;
   };
   const out = (c: AudioContext, loud: number, lasts: number, { left, far, reach = 9 }: Way = { left: 0, far: 0 }, after = 0): GainNode => {
@@ -28,7 +30,7 @@ export const sounds = () => {
   };
   const rush = (c: AudioContext, loud: number, lasts: number, from: number, to: number, way?: Way, after = 0, kind: BiquadFilterType = "lowpass"): void => {
     const s = c.createBufferSource(), f = c.createBiquadFilter(), t = c.currentTime + after;
-    s.buffer = hiss;
+    s.buffer = noise;
     f.type = kind;
     f.frequency.setValueAtTime(from, t);
     f.frequency.exponentialRampToValueAtTime(to, t + lasts);
@@ -56,5 +58,5 @@ export const sounds = () => {
     o.stop(t + lasts + 0.05);
   };
   const play = (job: (c: AudioContext) => void): void => { const c = ready(); if (c) job(c); };
-  return { play, into, dull, out, rush, tone, voice, stop: (): void => { void ctx?.close(); ctx = last = null; } };
+  return { play, into, dull, out, rush, tone, voice, stop: (): void => { last?.disconnect(); last = null; } };
 };

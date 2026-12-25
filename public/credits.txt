@@ -116,6 +116,7 @@ Shotgun Firing with Casings: ShawnyBoy, https://freesound.org/s/164937/ (CC0 1.0
 snorting horse.wav: soundslikewillem, https://freesound.org/s/418427/ (CC BY-NC 3.0)
 Surprised Woman ogg: silversatyr, https://freesound.org/s/333267/ (CC BY 3.0)
 The Free Firearm Sound Library: Still North Media, https://archive.org/details/the-free-firearm-sound-effects-library-by-still-north-media (CC0 1.0)
+VSCO 2 Community Edition: Versilian Studios, https://github.com/sgossner/VSCO-2-CE (CC0 1.0)
 Woman Scream 1: J.Zazvurek, https://freesound.org/s/353296/ (CC BY 3.0)
 Woman Scream 3: J.Zazvurek, https://freesound.org/s/353295/ (CC BY 3.0)
 Woman Scream 4: J.Zazvurek, https://freesound.org/s/353291/ (CC BY 3.0)
