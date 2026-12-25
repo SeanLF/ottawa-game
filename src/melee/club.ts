@@ -1,3 +1,4 @@
+import { trained } from "../skills";
 import * as THREE from "three";
 import type { View } from "../games";
 import { type Blow, type Body, boxed, boxOf, type Part, struck, type Triple } from "../games/zombies/gun.ts";
@@ -36,7 +37,7 @@ export const club = async <T extends Body>(view: View, make: Blade & { id: Blade
   /** The blow lands: on people, else on what stands before him. */
   const strikesNow = (targets: readonly T[]): void => {
     camera.getWorldDirection(way);
-    const from: Triple = [me.x, me.y, camera.position.y], to: Triple = [way.x, -way.z, way.y], all = [...targets, ...others()], met = swept(me, all, make), exact = struck(from, to, all, make.reaches + 0.4), side = stroke.how === "forehand" ? 1 : -1, push = { x: Math.cos(me.look) - Math.sin(me.look) * side * SIDEWAYS, y: Math.sin(me.look) + Math.cos(me.look) * side * SIDEWAYS }, long = Math.hypot(push.x, push.y), sound = make.sound;
+    const from: Triple = [me.x, me.y, camera.position.y], to: Triple = [way.x, -way.z, way.y], all = [...targets, ...others()], reaches = make.reaches * trained("swinging", "reach"), met = swept(me, all, { ...make, reaches }), exact = struck(from, to, all, reaches + 0.4), side = stroke.how === "forehand" ? 1 : -1, push = { x: Math.cos(me.look) - Math.sin(me.look) * side * SIDEWAYS, y: Math.sin(me.look) + Math.cos(me.look) * side * SIDEWAYS }, long = Math.hypot(push.x, push.y), sound = make.sound;
     for (const b of met) {
       const part: Part = exact?.body === b ? exact.part : me.tilt < HIPS ? "leg" : "chest", off = (me.y - b.y) * Math.cos(b.face) - (me.x - b.x) * Math.sin(b.face), high = part === "head" ? 1.52 : part === "leg" ? 0.5 : CHEST, { tone, chips, dust } = bleeds(b) ? strikes.flesh : strikes.cloth, at: Triple = [b.x - (b.x - me.x) * 0.15, b.y - (b.y - me.y) * 0.15, b.z + high * b.size];
       fly.over(b.x, b.y);

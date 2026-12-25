@@ -4,6 +4,8 @@ import { type RefObject, useEffect, useMemo, useRef, useSyncExternalStore } from
 import { input, layered } from "../controls";
 import { keyOn } from "../controls/family.ts";
 import { feats, honours } from "../feats";
+import { skills } from "../skills";
+import { given } from "../skills/rules.ts";
 import { barred, lit, wheel } from "../wheel";
 import { pictureOf } from "../wheel/pictures.ts";
 import { pages, type Slot } from "../wheel/slots.ts";
@@ -19,11 +21,12 @@ import { push, rest, type Way } from "./split.ts";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { Kbd } from "./ui/kbd";
+import { Progress } from "./ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { show, type Tab, TABS, useFrame, useView } from "./view";
 
 const NAMES: Record<Tab, { says: string; symbol: string }> = {
-  things: { says: "Inventory", symbol: "bag.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" },
+  things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" },
   city: { says: "World", symbol: "sun.max.fill" }, ease: { says: "Size and colour", symbol: "textformat.size" }, help: { says: "Controls", symbol: "gamecontroller.fill" },
 };
 /** These two choose by rows and change a value to the side, so they steer themselves. */
@@ -79,6 +82,21 @@ const Feats = () => {
     </>
   );
 };
+const Skills = () => {
+  useSyncExternalStore(skills.on, skills.get);
+  return (
+    <ul className="grid gap-2.5 md:grid-cols-2">{skills.all.map((s) => { const { at, share } = skills.level(s.id); return (
+      <li key={s.id} className="flex gap-3 rounded-xl bg-muted p-3.5">
+        <span className={cn("grid size-9 shrink-0 place-items-center rounded-lg", at ? "bg-primary text-primary-foreground" : "bg-foreground/8 text-muted-foreground")}><Sf name={s.symbol} className="size-5" /></span>
+        <div className="min-w-0 flex-1">
+          <p className="flex items-baseline justify-between gap-3 text-[.9375rem] leading-5 font-semibold">{s.says}<span className="text-sm font-normal text-muted-foreground tabular-nums">{at === skills.most ? "Mastered" : at ? `Level ${at}` : "Not yet"}</span></p>
+          <Progress value={Math.round(share * 100)} aria-label={`${s.says}, to the next level`} className="mt-2" />
+          <p className="mt-2 text-sm leading-4.5 text-pretty">{at ? given(s, at) : s.how}</p>
+          {at > 0 && <p className="mt-0.5 text-xs leading-4 text-muted-foreground">{s.how}</p>}
+        </div>
+      </li>); })}</ul>
+  );
+};
 const Helps = () => {
   const device = useView("device"), family = useView("family"), touchpad = useView("touchpad"), spec = useMemo(() => makeSpec(device === "touch", family, touchpad)("sheet"), [device, family, touchpad]);
   return (
@@ -129,6 +147,7 @@ const Inside = ({ tab, deeds }: { tab: Tab; deeds: Deeds }) => {
         <div className="flex items-baseline gap-2.5 px-6 pt-4.5 pb-3"><DialogTitle className="text-xl font-semibold">{NAMES[tab].says}</DialogTitle>{tab === "feats" && <span className="text-muted-foreground tabular-nums">{Object.keys(won).length} of {feats.length}</span>}</div>
         <div ref={inside} onKeyDown={(e) => { const way = ARROWS[e.key]; if (way && !STEERED.includes(tab) && e.target instanceof HTMLElement && !e.target.closest("[role=tablist]") && rove(e.currentTarget, way)) e.preventDefault(); }} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-1 pb-6">
           {tab === "things" && <Things take={(s) => { deeds.sheet("none"); wheel.choose(s); }} />}
+          {tab === "skills" && <Skills />}
           {tab === "words" && <Words />}
           {tab === "feats" && <Feats />}
           {tab === "city" && <div className="max-w-120"><WorldRows /></div>}

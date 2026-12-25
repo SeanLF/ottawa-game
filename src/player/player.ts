@@ -19,6 +19,7 @@ import { knocked } from "../rides/knock.ts";
 import { allowed, along, around as fold, closed, longOf, room as roomAhead, pairs } from "../rides/gangline.ts";
 import { type Footing, iced, waits } from "../rides/needs.ts";
 import type { Kerb } from "../roads";
+import { feet, ridden, trained } from "../skills";
 import { build, crowdPace, G, type Motion, parked, roll, rowOn, rows, steered, steps, walk, type Vehicle, type Wheels, type Wish, wrap } from "./move.ts";
 import { inner, lidAt } from "../through";
 import { down, held, roofAt } from "../under";
@@ -63,7 +64,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
   const seat = { back: 4.8, up: 0.5, wide: shots.fly.wide };
   let narrow = false, footing: Footing | null = null, turned = 0, line = 1;
   const indoors = () => (me.indoors === null || me.indoors === undefined ? null : mall());
-  const own = (ride: Vehicle): Wheels => rowOn(ride, footing);
+  const own = (ride: Vehicle): Wheels => ridden(ride, rowOn(ride, footing));
   /** The ride he is on now: none indoors, and none where the ground or the season does not carry it. Then he goes on foot until it does. */
   const riding = (): Vehicle | null => { const { ride } = world.get(); return ride === "walk" || left || narrow || indoors() || (rows[ride].needs && (waits(rows[ride].needs, uni.uSeason.value.x) !== null || (rows[ride].paved && footing === null))) ? null : ride; };
   const run = dash(walks, { height, far, deck: deckAt, solid, known: (x, y) => at(x, y) !== undefined, above, ready, clearSpot }), touched = wake();
@@ -209,7 +210,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     m.vx = m.vy = slide = fall = 0;
     if (rests.up && rests.t === 0) risen();
   };
-  const hops = (): void => { if (!hop && !trip) { hop = 0.001; leap = LEAP; happen("jumped"); } };
+  const hops = (): void => { if (!hop && !trip) { hop = 0.001; leap = LEAP * Math.sqrt(trained("running", "jump")); happen("jumped"); } };
   const jump = () => {
     const ride = riding();
     if (left) return false;
@@ -465,17 +466,17 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     if (ride || room || left || trip || fling) { soars = false; stage = null; }
     else if (me.lift > rest() + 0.02) { soars = flying ? world.get().fly === "arms" : soars || (me.lift - rest() > LOW && fall < -FALLING); sank = (lift0 - me.lift) / dt; }
     else if (soars && !aloft) { soars = false; shoots = 0; stage = lands(sank); }
-    pace = build(rows.walk, pace, wish.hurry && going > 0.5, dt);
+    pace = build(feet(rows.walk), pace, wish.hurry && going > 0.5, dt);
     if (trip) { if (!trip.rush && (going > 0.2 || (ride && (wish.go > 0.2 || wish.brake > 0.2)))) trip = null; }
     else if (ride) wheels(dt, ride, wish, most);
     else if (fling) { if (!tumbles(fling, hop > 0 || (!room && me.lift > rest() + 0.1), dt)) fling = null; m.vx = fling?.vx ?? 0; m.vy = fling?.vy ?? 0; }
     else if (left) walk(LENS, m, wish, (wish.hurry ? lens.hurry : lens.pace) * Math.min(1, zoom / 40), false, dt);
     else if (flying) {
-      const base = rest(), { turned, climbed } = flown(flyers[world.get().fly], m, wish, { lift: me.lift - base, tilt: me.tilt, pace: paceAt(me.lift, wish.hurry, boost) }, dt);
+      const base = rest(), { turned, climbed } = flown(flyers[world.get().fly], m, wish, { lift: me.lift - base, tilt: me.tilt, pace: paceAt(me.lift, wish.hurry, boost) * trained("flying", "pace") }, dt);
       me.look += turned;
       me.lift = THREE.MathUtils.clamp(me.lift + climbed, base, HIGH);
     } else {
-      const high = !room && !perch && me.lift > 0.5, top = high ? paceAt(me.lift, wish.hurry, boost) : pace;
+      const high = !room && !perch && me.lift > 0.5, top = high ? paceAt(me.lift, wish.hurry, boost) * trained("flying", "pace") : pace;
       walk(high ? GLIDE : rows.walk, m, kneels(stage) ? { ...wish, ahead: 0, side: 0 } : wish, top, view.away() > 0.5, dt);
     }
     const fast: [number, number] = [m.vx, m.vy];
