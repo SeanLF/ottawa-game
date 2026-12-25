@@ -1,0 +1,35 @@
+import type { Outline } from "./around";
+import type { Raised } from "./raised";
+import { me } from "./core";
+import { modelled, type Shape } from "./modelled";
+import { tall } from "./solids";
+
+interface Model { file: string; mx: number; my: number; r: number; walls?: Outline[]; decks?: Raised[] }
+/** Models within so many metres become solid, before anybody flies there; a frame gives them so many milliseconds. */
+const LOOKS = 400, SPENDS = 2;
+/** Gives each model that he comes near its roof and its walls in the air, once and one at a time. */
+export const firm = <M extends Model>(models: readonly M[], shape: (model: M) => Promise<Shape | null>, drawn: (model: M) => boolean) => {
+  const waiting = new Set(models);
+  let asks = false, work: { model: M; run: ReturnType<typeof modelled> } | null = null;
+  const next = (): M | null => {
+    let best: M | null = null, least = LOOKS;
+    for (const m of waiting) { const far = Math.hypot(m.mx - me.x, m.my - me.y) - m.r; if (far < least && drawn(m)) { best = m; least = far; } }
+    return best;
+  };
+  return (ground: (x: number, y: number) => number | null): void => {
+    if (work) {
+      const { model, run } = work, since = performance.now();
+      let step = run.next();
+      while (!step.done && performance.now() - since < SPENDS) step = run.next();
+      if (!step.done) return;
+      work = null;
+      if (step.value) tall.add(step.value.solid, () => drawn(model), step.value.box);
+      return;
+    }
+    const model = asks ? null : next();
+    if (!model || ground(model.mx, model.my) === null) return;
+    waiting.delete(model);
+    asks = true;
+    shape(model).then((s) => { if (s) work = { model, run: modelled(s, { rings: model.walls ?? [], floors: (model.decks ?? []).map((d) => d.rings.map((r) => r.map(([x, y]) => [x, y]))), ground }) }; }).catch((e) => { console.warn("no roof on model", model.file, String(e)); }).finally(() => { asks = false; });
+  };
+};

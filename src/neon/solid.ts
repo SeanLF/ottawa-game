@@ -1,22 +1,9 @@
 import { cellOf } from "../cells.ts";
 import type { Edges } from "../room.ts";
+import { GAP, HEAD, type Solid, WAIST } from "../solids.ts";
 import type { Piece } from "./stack.ts";
 
-/** What the towers are to somebody in the air. All heights are over the sea; `z` is where his feet are. */
-export interface Solid {
-  /** The top of what stands here and begins below his head, so a bridge high over him is no roof. -Infinity when there is nothing. */
-  top: (x: number, y: number, z: number) => number;
-  /** How high his feet can go before his head meets a bridge or an overhang. */
-  under: (x: number, y: number, z: number) => number;
-  /** The walls round here, as the houses keep theirs. */
-  near: (x: number, y: number) => Edges;
-  /** Whether he is well inside one of them. */
-  holds: (x: number, y: number, z: number) => boolean;
-}
-/** The towers while they stand, for whoever moves in the air; none in the other versions. */
-export const tall: { now: Solid | null } = { now: null };
-
-const CELL = 16, AREA = 128, REACH = 40, HEAD = 2, GAP = 0.05, WAIST = 1, DEEP = 1, RING = [[1, -1, 0, 1], [1, 1, 0, -1], [1, 1, -1, 0], [-1, 1, 1, 0], [-1, 1, 0, -1], [-1, -1, 0, 1], [-1, -1, 1, 0], [1, -1, -1, 0]];
+const CELL = 16, AREA = 128, REACH = 40, DEEP = 1, RING = [[1, -1, 0, 1], [1, 1, 0, -1], [1, 1, -1, 0], [-1, 1, 1, 0], [-1, 1, 0, -1], [-1, -1, 0, 1], [-1, -1, 1, 0], [1, -1, -1, 0]];
 interface Shape { p: Piece; c: number; s: number; top: number; r: number }
 const covers = ({ p, c, s }: Shape, x: number, y: number, deep: number): boolean => {
   const dx = x - p.x, dy = y - p.y, u = Math.abs(dx * c + dy * s), v = Math.abs(dy * c - dx * s);

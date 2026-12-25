@@ -9,7 +9,8 @@ import { lightsOf, mirror, wallsOf } from "./mirror";
 import { advert, bright, model, quiet } from "./quiet";
 import { projections } from "./projections";
 import { piecesOf, skyline } from "./skyline";
-import { solidOf, tall as standing } from "./solid";
+import { tall } from "../solids";
+import { solidOf } from "./solid";
 import { bannersOf, type Tower } from "./stack";
 import symbols from "./symbols.json";
 import rows from "./towers.json";
@@ -154,6 +155,7 @@ if (vHere < 0.98) discard; diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir) * 
   group.add(shown);
   under.all.add(drowned);
   scene.add(group);
+  tall.add(solid, () => uNeon.value.w > GROWN);
   return {
     /** Draws the reflection for the wet streets, just before the picture itself. */
     reflect: (eye: THREE.PerspectiveCamera): void => { if (uNeon.value.y > 0.01) under.draw(eye, height(me.x, me.y) ?? 60); else under.off(); },
@@ -163,8 +165,6 @@ if (vHere < 0.98) discard; diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir) * 
     step: (now: number): void => {
       const on = uNeon.value.x > 0.004;
       group.visible = on;
-      /** Whoever is inside a tower when it grows, or is put there, comes out of it first. */
-      standing.now = uNeon.value.w > GROWN && !solid.holds(me.x, me.y, (height(me.x, me.y) ?? 0) + me.lift) ? solid : null;
       if (!on) { if (built.size) for (const key of [...built.keys()]) drop(key); return; }
       for (const [key, had] of built) if (blocks.get(key) !== had.block) drop(key);
       let near: { key: string; block: Lit; far: number } | null = null;

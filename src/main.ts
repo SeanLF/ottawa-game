@@ -69,6 +69,7 @@ import "./purse";
 import { happen, onHappen } from "./happens.ts";
 import { resting } from "./seats";
 import { shopping } from "./shops";
+import { tall } from "./solids";
 import { arrived } from "./shell/link.ts";
 import { moveOn } from "./shell/move";
 import { newer, touches, unseen } from "./shell/newer.ts";
@@ -373,6 +374,8 @@ const survey = (): void => {
   put.books.settle(city.again);
   for (const g of sunk) g.visible = !past();
   sights.now?.[0].show(put.books.hidden, past() ? missing : undefined);
+  sights.now?.[0].firm(land.height);
+  tall.settle(me.x, me.y, (land.height(me.x, me.y) ?? 0) + me.lift);
   put.step((x, y) => deckAt(x, y) ?? land.height(x, y));
   props.show(me.x, me.y, me.lift);
   if (!placed && !land.coming(me.x, me.y)) {
