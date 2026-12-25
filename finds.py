@@ -11,11 +11,21 @@ def table(kind):
     files=core._get_files_from_stac(theme,kind,core.BBox(*REGION),RELEASE); t=ds.dataset(files,filesystem=core._s3_filesystem(20,60)).to_table(columns=cols,filter=keep).replace_schema_metadata(None)
     KEEP.mkdir(parents=True,exist_ok=True); w=f.with_suffix(".tmp"); pq.write_table(t,w,compression="zstd"); w.replace(f); return t
 GROUP={"shopping":"shop","food_and_drink":"food","lodging":"hotel","geographic_entities":"park"}
-SIGHTS="art_gallery museum theatre_venue stadium_arena movie_theater music_venue performing_arts_venue zoo amusement_park casino historic_site monument cultural_center lighthouse memorial_site sculpture_statue fairgrounds festival_venue event_venue".split()
-KIND={"shopping_mall":"mall",**dict.fromkeys(SIGHTS,"sight"),"library":"place","hospital":"place","community_center":"place","airport":"place","public_plaza":"place","embassy":"place","courthouse":"place","police_station":"place","fire_station":"place","gas_station":"place","pharmacy_and_drug_store":"shop","swimming_pool":"place","skating_rink":"place","sport_field":"park","golf_course":"park","park":"park","national_park":"park","dog_park":"park","skate_park":"park","playground":"park","recreational_trail_or_path":"park","elementary_school":"school","high_school":"school","middle_school":"school","college_university":"school","christian_place_of_worship":"place","muslim_place_of_worship":"place","jewish_place_of_worship":"place","buddhist_place_of_worship":"place","hindu_place_of_worship":"place","place_of_worship":"place","cemetery":"park","bridge":"place","auto_dealer":None,"vehicle_dealer":None}
+SIGHTS="art_gallery museum theatre_venue stadium_arena movie_theater music_venue performing_arts_venue zoo amusement_park casino monument cultural_center lighthouse memorial_site sculpture_statue fairgrounds".split()
+KIND={"shopping_mall":"mall",**dict.fromkeys(SIGHTS,"sight"),"library":"place","historic_site":"place","festival_venue":"place","event_venue":"place","hospital":"place","community_center":"place","airport":"place","public_plaza":"place","embassy":"place","courthouse":"place","police_station":"place","fire_station":"place","gas_station":"place","pharmacy_and_drug_store":"shop","swimming_pool":"place","skating_rink":"place","sport_field":"park","golf_course":"park","park":"park","national_park":"park","dog_park":"park","skate_park":"park","playground":"park","recreational_trail_or_path":"park","elementary_school":"school","high_school":"school","middle_school":"school","college_university":"school","christian_place_of_worship":"place","muslim_place_of_worship":"place","jewish_place_of_worship":"place","buddhist_place_of_worship":"place","hindu_place_of_worship":"place","place_of_worship":"place","cemetery":"park","bridge":"place","auto_dealer":None,"vehicle_dealer":None}
 GROUND={"park":"park","dog_park":"park","nature_reserve":"park","golf_course":"park","garden":"park","cemetery":"park","recreation_ground":"park","school":"school","college":"school","university":"school","hospital":"place"}
 AREAS={"city":5,"macrohood":4,"town":4,"neighborhood":3,"village":3,"hamlet":2,"microhood":2}
-ORDER=["area","landmark","mall","station","sight","park","school","place","shop","food","hotel","street"]; SURE=.6; CELL=400; LONG=60; MALL=20000; ANY=1e9; WRONG={"Ottawa - Rideau Centre"}; NOTE=re.compile(r"\s*\([^()]*(\d| i Kanada)[^()]*\)?$"); SHUT=re.compile(r"\b(closed|ferm[ée]e?)\b",re.I); INDOORS={"footway","steps"}
+ORDER=["area","landmark","mall","station","sight","park","school","place","shop","food","hotel","street"]; SURE=.6; CELL=400; LONG=60; MALL=20000; ANY=1e9; WRONG={"Ottawa - Rideau Centre","Koodo Rideau Shopping Centre","Lansdowne Park - Aberdeen Pavilion"}; NOTE=re.compile(r"\s*\([^()]*(\d| i Kanada)[^()]*\)?$"); SHUT=re.compile(r"\b(closed|ferm[ée]e?)\b",re.I); INDOORS={"footway","steps"}
+COMPANY=re.compile(r"[ ,]+(inc|ltd|lt[ée]e|corp|llc|limited|enrg|pvt|co)\.?$",re.I); NUMBERED=re.compile(r"^\d{5,}\b|^gate \d|^[\d-]+ [\w .'-]+? (st|street|ave|avenue|rd|road|dr|drive|blvd|boulevard|trail)\b\.?,?( (east|west|north|south|e|w|n|s))?[ .,]*(- apartments|private strip)?$",re.I); TAIL=re.compile(r"_\d+$|\s*(!!+| !|[,;:|/-])$"); SMALL={"OF","THE","DE","DU","LA","LE","LES","DES","AND","ET","AU","AUX","EN","ON","A"}
+NICK={"tim hortons":"Tims; Timmies","mcdonald s":"McDo; Mickey D's"}; PLAIN=re.compile(r"\b(shopping|centre|center|mall|centre commercial|the|cf|ottawa)\b"); COPY=re.compile(r"^(.{4,}) \d$")
+def calm(s):
+    w=s.split()
+    if len(w)<2 or not s.isupper(): return s
+    return " ".join(x.lower() if n and x in SMALL else x if len(x)<4 and x not in SMALL or re.search(r"\d|\w\.\w",x) else "-".join(p[:1]+p[1:].lower() for p in x.split("-")) for n,x in enumerate(w))
+def shop_sign(s):
+    parts=[p.strip() for p in re.split(r" [|/] ",s)]; first=parts[0] if len(parts)>1 and min(map(len,parts))>3 and not re.search(r"\d",parts[1]) else s
+    while (t:=TAIL.sub("",COMPANY.sub("",first)).strip())!=first and len(fold(t))>2: first=t
+    return calm(first),[p for p in parts[1:]] if first!=s else []
 def fold(s): return re.sub(r"[^a-z0-9]+"," ","".join(c for c in unicodedata.normalize("NFD",s.lower()) if not unicodedata.combining(c))).strip()
 def names(n):
     first=NOTE.sub("",n["primary"]).strip(); first=dict(n.get("common") or []).get("en",first) if " / " in first else first; rest=[n["primary"].strip()]*(" / " in n["primary"])+[v for _,v in (n.get("common") or [])]+[r["value"] for r in (n.get("rules") or []) if r.get("value")]+[p.strip() for p in first.split(" / ") if " / " in first]
@@ -37,14 +47,19 @@ def build():
     import numpy as np,shapely; from land import to,MX,MY
     def local(g): return shapely.transform(g,lambda c: np.stack(to.transform(c[:,0],c[:,1]),1)-[MX,MY])
     def rows(kind): t=table(kind); return zip(local(shapely.from_wkb(t.column("geometry").to_numpy(zero_copy_only=False))),t.drop(["geometry"]).to_pylist())
-    out=[]; taken=collections.defaultdict(list); divided=sorted(rows("division"),key=lambda r:-AREAS.get(r[1]["class"] or r[1]["subtype"],0))
+    out=[]; taken=collections.defaultdict(list); malls=set(); divided=sorted(rows("division"),key=lambda r:-AREAS.get(r[1]["class"] or r[1]["subtype"],0))
     def add(kind,name,also,x,y,weight,near=300):
         k=fold(name)
         if not k or len(name)>LONG or name in WRONG or SHUT.search(name): return
         for q in taken[k]:
-            if q[2]==kind or {q[2],kind}<={"mall","shop","place","sight"} or {q[2],kind}<={"park","sight","place"} or {q[2],kind}<={"school","place"}:
+            if q[2]==kind or {q[2],kind}<={"mall","shop","place","sight"} or {q[2],kind}<={"park","sight","place"} or {q[2],kind}<={"school","place"} or {q[2],kind}=={"park","shop"}:
                 if abs(q[3]-x)<near and abs(q[4]-y)<near: return
-        r=[name,also,kind,round(x),round(y),weight]; taken[k].append(r); out.append(r)
+        if kind=="mall":
+            base=" ".join(PLAIN.sub(" ",k).split())
+            if base and base in malls: return
+            malls.add(base)
+        if kind=="park" and (m:=COPY.match(k)) and any(n.startswith(m[1]) and any(abs(q[3]-x)<600 and abs(q[4]-y)<600 for q in rs) for n,rs in list(taken.items())): return
+        r=[name,"; ".join(filter(None,[also,NICK.get(k)])),kind,round(x),round(y),weight]; taken[k].append(r); out.append(r)
     for g,d in divided:
         w=AREAS.get(d["class"] or d["subtype"],2 if d["subtype"]=="locality" else 0)
         if w: add("area",*names(d["names"]),g.x,g.y,w,ANY)
@@ -59,7 +74,10 @@ def build():
     places=sorted(rows("place"),key=lambda r:-r[1]["confidence"])
     for g,d in places:
         top=((d["taxonomy"] or {}).get("hierarchy") or [None])[0]; k=KIND.get(d["basic_category"],GROUP.get(top))
-        if k and d["confidence"]>=SURE and d["operating_status"] not in("permanently_closed","temporarily_closed"): add(k,*names(d["names"]),g.x,g.y,2 if k=="mall" else 1 if k in("sight","park","school","place") else 0,ANY if k=="mall" else 300)
+        if k and d["confidence"]>=SURE and d["operating_status"] not in("permanently_closed","temporarily_closed"):
+            whole,also=names(d["names"]); name,rest=shop_sign(whole)
+            if NUMBERED.search(name): continue
+            add(k,name,"; ".join(filter(None,[also,*rest])),g.x,g.y,2 if k=="mall" else 1 if k in("sight","park","school","place") else 0,ANY if k=="mall" else 300)
     ways=collections.defaultdict(list); also={}
     for g,d in rows("segment"):
         if d["subtype"]=="road" and d["class"] not in INDOORS: n,a=names(d["names"]); ways[n].append(g); also.setdefault(n,a)
