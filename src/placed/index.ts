@@ -7,11 +7,11 @@ import { roofHeight } from "../design/roofs";
 import { live } from "../shell/live";
 import { fire } from "./fire";
 import models from "./models.json";
-import { here, LEVELS, type Level, levelAt, type Model, type Post, postsOf, type Row, spread, unfold, type World } from "./rows";
+import { FARTHEST, here, LEVELS, type Level, levelAt, type Model, type Post, postsOf, type Row, spread, unfold, type World } from "./rows";
 import { skin } from "./skin";
 
 interface Land { height: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean }
-interface Standing { row: Row; bed: Bed; instance: number; z: number | null; posts: Post[]; shown: string; extra: ReturnType<typeof fire> | null }
+interface Standing { row: Row; bed: Bed; instance: number; z: number | null; posts: Post[]; shown: string; extra: ReturnType<typeof fire> | null; keys: Record<Level, string>; wide: number }
 interface Bed { world: World; mesh: THREE.BatchedMesh; ids: Map<string, number>; free: number[] }
 const KIND = models as unknown as Record<string, Model>, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), shapes = new Map<string, THREE.BufferGeometry | null>(), sizes = new Map<string, number>(), rows = new Map<string, Standing>(), START = { pieces: 512, vertices: 120000, indices: 260000 };
 const fetchShape = async (key: string) => {
@@ -35,7 +35,7 @@ const want = (key: string) => {
   shapes.set(key, null);
   fetchShape(key).then((g) => { shapes.set(key, g); sizes.set(key.slice(0, key.lastIndexOf("-")), g.boundingSphere?.radius ?? 1); }, (e) => { console.warn("no placed model", key, String(e)); });
 };
-const beds = new Map<World, Bed>(), grid = new Map<string, Set<Post>>(), worlds = new WeakMap<Post, Row>(), CELLS = 4;
+const beds = new Map<World, Bed>(), grid = new Map<number, Set<Post>>(), worlds = new WeakMap<Post, Row>(), CELLS = 4, cellOf = (a: number, b: number) => (a + 32768) * 65536 + b + 32768;
 const bedOf = (scene: THREE.Scene, world: World): Bed => {
   const had = beds.get(world);
   if (had) return had;
@@ -57,7 +57,7 @@ const shapeIn = (bed: Bed, key: string): number | null => {
 export const standing = () => [...rows.values()].map((s) => s.row);
 export const placed = (scene: THREE.Scene, land: Land) => {
   let shown = 0;
-  const cells = ({ x, y, r }: Post): string[] => { const out: string[] = []; for (let a = Math.floor((x - r) / CELLS); a <= Math.floor((x + r) / CELLS); a += 1) for (let b = Math.floor((y - r) / CELLS); b <= Math.floor((y + r) / CELLS); b += 1) out.push(`${a},${b}`); return out; };
+  const cells = ({ x, y, r }: Post): number[] => { const out: number[] = []; for (let a = Math.floor((x - r) / CELLS); a <= Math.floor((x + r) / CELLS); a += 1) for (let b = Math.floor((y - r) / CELLS); b <= Math.floor((y + r) / CELLS); b += 1) out.push(cellOf(a, b)); return out; };
   const drop = (id: string) => {
     const s = rows.get(id);
     if (!s) return;
@@ -71,7 +71,7 @@ export const placed = (scene: THREE.Scene, land: Land) => {
     drop(row.id);
     const posts = postsOf(row, KIND[row.model]);
     for (const p of posts) { worlds.set(p, row); for (const c of cells(p)) { const cell = grid.get(c) ?? new Set(); cell.add(p); grid.set(c, cell); } }
-    rows.set(row.id, { row, bed: bedOf(scene, row.world), instance: -1, z: null, posts, shown: "", extra: null });
+    rows.set(row.id, { row, bed: bedOf(scene, row.world), instance: -1, z: null, posts, shown: "", extra: null, keys: { close: `${row.model}-close`, near: `${row.model}-near`, far: `${row.model}-far` }, wide: Math.max(...spread(row.size)) });
   };
   const foot = ({ row }: Standing): number | null => {
     const ground = land.height(row.x, row.y);
@@ -83,14 +83,16 @@ export const placed = (scene: THREE.Scene, land: Land) => {
     const wave = uni.uWave.value.z, moving = wave > 0 && wave < 900, { thing: moved } = live.get();
     let changed = 0;
     for (const s of rows.values()) {
-      const { row, bed } = s, away = Math.hypot(row.x - x, row.y - y), radius = (sizes.get(row.model) ?? 2) * Math.max(...spread(row.size)), level = !Object.hasOwn(moved, row.id) && (moving || here(row, !!me.dream)) ? levelAt(away, radius) : null;
+      const { row, bed, keys } = s, away = Math.hypot(row.x - x, row.y - y);
+      if (away >= FARTHEST && !s.shown && !s.extra) continue;
+      const radius = (sizes.get(row.model) ?? 2) * s.wide, level = !Object.hasOwn(moved, row.id) && (moving || here(row, !!me.dream)) ? levelAt(away, radius) : null;
       if (level && s.z === null) s.z = foot(s);
       let now: Level | null = null;
       if (level && s.z !== null) {
-        want(`${row.model}-${level}`);
-        now = [level, ...LEVELS].find((l) => shapes.get(`${row.model}-${l}`)) ?? null;
+        want(keys[level]);
+        now = shapes.get(keys[level]) ? level : LEVELS.find((l) => shapes.get(keys[l])) ?? null;
       }
-      const mark = now ? `${row.model}-${now}` : "";
+      const mark = now ? keys[now] : "";
       if (mark !== s.shown) {
         changed += 1;
         s.shown = mark;
@@ -121,7 +123,7 @@ export const placed = (scene: THREE.Scene, land: Land) => {
   Promise.all([import("./rows.json"), import("./roofs.json")]).then(([street, roofs]) => { for (const row of [...(street.default as Row[]), ...unfold(roofs.default)]) put(row); }, (e) => { console.warn("no placed things", String(e)); });
   const posts = (x: number, y: number, wide: number): Post[] => {
     const out = new Set<Post>();
-    for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1) for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) for (const p of grid.get(`${a},${b}`) ?? []) { const row = worlds.get(p); if (row && here(row, !!me.dream) && !Object.hasOwn(live.get().thing, row.id)) out.add(p); }
+    for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1) for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) { const cell = grid.get(cellOf(a, b)); if (cell) for (const p of cell) { const row = worlds.get(p); if (row && here(row, !!me.dream) && !Object.hasOwn(live.get().thing, row.id)) out.add(p); } }
     return [...out];
   };
   return { put, drop, show, posts, changed: () => shown };

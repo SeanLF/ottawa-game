@@ -168,7 +168,9 @@ const build = async (scene: THREE.Scene, ready: (b: Beds) => void): Promise<void
 };
 
 let beds: Beds | null = null, asked = false;
-const close: { d: number; kind: number; rows: Float32Array; k: number; wide: number; lift: number }[] = [];
+interface Close { d: number; kind: number; rows: Float32Array; k: number; wide: number; lift: number }
+/** The near trees of this frame, and the same objects kept for the next one. */
+const close: Close[] = [], spare: Close[] = [], nearer = (a: Close, b: Close) => a.d - b.d;
 const view = new THREE.Frustum(), both = new THREE.Matrix4(), ball = new THREE.Sphere();
 const dreamAt = (x: number, y: number) => { const w = uni.uWave.value, d = w.z - Math.hypot(x - w.x, y - w.y); return w.w > 0.5 ? d > 0 : d < 45; };
 export const forest = (scene: THREE.Scene, camera: THREE.PerspectiveCamera, groves: Iterable<Grove>, shadow: { x: number; y: number; r: number }) => {
@@ -196,7 +198,7 @@ export const forest = (scene: THREE.Scene, camera: THREE.PerspectiveCamera, grov
         ball.center.set(x, rows[s + 2] + high * 0.5, -y);
         ball.radius = high * 0.95;
         if (view.intersectsSphere(ball)) {
-          if (away < NEAR[2]) close.push({ d: away, kind, rows, k, wide, lift });
+          if (away < NEAR[2]) { const c = spare[close.length] ??= { d: 0, kind, rows, k, wide, lift }; c.d = away; c.kind = kind; c.rows = rows; c.k = k; c.wide = wide; c.lift = lift; close.push(c); }
           if (away > NEAR[0] && away < FAR[2]) middle[kind].add(rows, k, wide, lift);
           if (away > FAR[0]) flat?.seen.add(rows, k, wide);
         }
@@ -204,6 +206,6 @@ export const forest = (scene: THREE.Scene, camera: THREE.PerspectiveCamera, grov
       if (dark && Math.hypot(x - shadow.x, y - shadow.y) < shadow.r + 14) { if (away < CAST) shade[kind].add(rows, k, wide, lift); else flat?.shade.add(rows, k, wide); }
     }
   }
-  for (const c of close.sort((a, b) => a.d - b.d)) near[c.kind].add(c.rows, c.k, c.wide, c.lift);
+  for (const c of close.sort(nearer)) near[c.kind].add(c.rows, c.k, c.wide, c.lift);
   for (const b of every) b.close();
 };
