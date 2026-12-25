@@ -1,8 +1,9 @@
 import { type Harm, models, splinters, struck } from "../harm/harm.ts";
+import type { Team } from "../old/teams";
 import type { Contact } from "./contact.ts";
 import type { Vehicle } from "./move.ts";
 
-export interface Mount { ride: Vehicle; model: string; paint: string; /** What it had suffered when he took it. */ harm?: Harm }
+export interface Mount { ride: Vehicle; model: string; paint: string; /** What it had suffered when he took it. */ harm?: Harm; /** The horse before it. */ team?: Team }
 /** How much his ride has suffered, 0 to 100, and what that looks like. */
 export const worn: { now: number; harm: Harm | undefined } = { now: 0, harm: undefined };
 /** Somebody else's ride under him now, and the one within reach, so that it is loaded before he takes it. */

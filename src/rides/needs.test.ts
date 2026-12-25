@@ -12,9 +12,9 @@ test("sled, skis and snowmobile wait for snow, skates for ice or dry ground, eve
   assert.deepEqual(waiting(rows, 0.5), { skates: "Ice" });
   assert.deepEqual(waiting(rows, 1), {});
 });
-test("in the 1890s he has his feet, a bicycle, a horse, skates, a sled and skis; the rest is not built yet", () => {
+test("in the 1890s he has his feet, a bicycle, a horse, skates, a sled, skis and a carriage from the street; the rest is not built yet", () => {
   const word = waiting(rows, 1, true);
-  assert.deepEqual(Object.keys(rows).filter((id) => !word[id]), ["walk", "bike", "horse", "skates", "dogsled", "skis"]);
+  assert.deepEqual(Object.keys(rows).filter((id) => !word[id]), ["walk", "bike", "horse", "skates", "dogsled", "skis", "carriage"]);
   assert.ok(Object.values(word).every((w) => w === LATER));
   assert.equal(waiting(rows, 0, true).skis, "Snow");
 });

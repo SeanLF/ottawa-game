@@ -43,13 +43,13 @@ export interface Ride { harm?: Harm; fleet: Fleet; kind: number; path: Path; s: 
 interface Turning { way: Pose[]; k: number; to: number; forth: boolean; line: number[] }
 interface Post { x: number; y: number; r: number }
 const NOWHERE: readonly Post[] = [], GIVES = 1.2;
-export interface Taken { harm?: Harm; model: string; paint: string; x: number; y: number; z: number; face: number; rider: string }
+export interface Taken { harm?: Harm; model: string; paint: string; x: number; y: number; z: number; face: number; rider: string; /** Who sat on a carriage. */ people: string[]; /** The carriage itself with its horse, to be put back where he leaves it. */ wagon?: Ride }
 export interface Parked { harm?: Harm; model: string; paint: string; x: number; y: number; z: number; face: number; kind: number; draw: number; /** It lies where somebody dropped it. */ lies?: boolean; /** What a car is for bullets and blows; a bike has none. */ car?: Standing }
 /** One round piece of what stands or moves in the street. */
 interface Disc { x: number; y: number; z: number; r: number; who: Ride | Box | null; walks: Walker | null; him: boolean }
 interface Walker { x: number; y: number; z: number; kind?: number; shy?: Shy }
 interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[]; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; people: () => Walker[]; buses?: () => Box[]; /** Somebody gets off and is a walker from now on. */ alight?: (id: string, at: { x: number; y: number; z: number; face: number }, from: { x: number; y: number }) => void; swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
-const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 220, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, LEANS = 0.1, STEERED = 0.35, TIGHT = 6, TRUCK = 1.35, LANES = 8, LIES = 1.36, PASS = 3.1, SHY = 2.2, SLAMS = 7.5, PANIC = 4.2, LITTER = 60, NEWS = 90, FALLS = 1.5;
+const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 220, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, LEANS = 0.1, STEERED = 0.35, TIGHT = 6, TRUCK = 1.35, LANES = 8, LIES = 1.36, PASS = 3.1, SHY = 2.2, SLAMS = 7.5, PANIC = 4.2, LITTER = 60, NEWS = 90, FALLS = 1.5, BACK = 10, FORE = 80;
 /** A place on a path. Hundreds are asked for in every frame, so `spot` fills the one it is given. */
 interface Spot { k: number; x: number; y: number; dx: number; dy: number; up: boolean; pace: number }
 /** Cars on duty, with their share among the kinds and their own paint. */
@@ -457,6 +457,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (bike) riders.tip(r, place); else place.multiply(ray.makeRotationZ(-sway(r.move, r.v))).multiply(ray.makeRotationX(-pitch(r.move)));
       if (team && drawn && stable) {
         r.kind = footed(r.kind, uni.uSeason.value.x);
+        r.model = r.yard.list[r.kind].id;
         if (team.gone) { team.fell = Math.min(1, team.fell + dt * FALLS); if (drawn.tips) place.multiply(ray.makeTranslation(0, drawn.axle ?? 0, 0)).multiply(ray.makeRotationX(drawn.tips * team.fell * team.fell)).multiply(ray.makeTranslation(0, -(drawn.axle ?? 0), 0)); }
         const ox = b.x, oy = b.y, h = spot(p, r.s + drawn.horse, 1, at);
         stable.drives.show(team, drawn, place, r.v, face, h.x - h.dy * r.off - ox, h.y + h.dx * r.off - oy, height(h.x, h.y, h.up) ?? r.z, dt);
@@ -484,7 +485,16 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   };
   const stood = new THREE.Vector3(), upright = new THREE.Quaternion(), whole = new THREE.Vector3(1, 1, 1), axis = new THREE.Vector3(0, 1, 0);
   /** Takes a ride out of the traffic: whoever sat on it is left over. */
-  const take = (r: Ride): Taken | null => { const k = rides.indexOf(r); if (k < 0 || !r.yard) return null; const { model, harm, x, y, z, dx, dy } = r, out = { model, harm, paint: `#${r.paint.getHexString()}`, x, y, z, face: Math.atan2(dy, dx), rider: r.rider ? riders.nameOf(r.rider) : "" }; gone(k); return out; };
+  const take = (r: Ride): Taken | null => { const k = rides.indexOf(r); if (k < 0 || !r.yard) return null; const { model, harm, x, y, z, dx, dy } = r, out = { model, harm, paint: `#${r.paint.getHexString()}`, x, y, z, face: Math.atan2(dy, dx), rider: r.rider ? riders.nameOf(r.rider) : "", people: (r.team?.sits ?? []).map(({ who }) => riders.nameOf({ who } as Rider)), ...(r.team && { wagon: r }) }; if (r.team) r.team.sits = []; gone(k); return out; };
+  /** Puts a carriage that he took back into the street. It stands there with its horse and nobody on it. */
+  const returns = (r: Ride, { x, y, z, face }: { x: number; y: number; z: number; face: number }): boolean => {
+    const draw = r.yard?.slots.pop(), dx = Math.cos(face), dy = Math.sin(face), deck = world.deck(x, y), up2 = Number(deck !== null && Math.abs(deck - z) < 1);
+    if (draw === undefined || !r.team) return false;
+    r.team.sits = [];
+    Object.assign(r, { draw, x, y, z, dx, dy, path: { at: [x - dx * BACK, y - dy * BACK, x + dx * FORE, y + dy * FORE], up: [up2, up2], far: [0, BACK + FORE], pace: [2, 2] }, s: BACK, seen: BACK, v: 0, gap: 99, lead: 0, wait: 0, by: null, gates: [], legs: [{ ...r.legs[0], end: BACK + FORE }], off: 0, over: 0, slide: 0, turn: null, hit: undefined, eyes: undefined, him: false, left: true, nerve: { ...r.nerve, does: "left", since: uni.uT.value } });
+    rides.push(r);
+    return true;
+  };
   /** Somebody drove into it, at this velocity. */
   const shove = (r: Ride, vx: number, vy: number, stands: number): void => { r.hit = { x: r.hit?.x ?? 0, y: r.hit?.y ?? 0, vx, vy, until: clock + stands }; };
   /** Somebody heavier leans on it: it stops and goes aside by this much, and finds back to its line later. */
@@ -518,7 +528,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     return horse;
   };
   const who = (r: Ride): string => (r.rider ? riders.nameOf(r.rider) : "");
-  const make = (model: string): Vehicle | undefined => list.find((v) => v.id === model);
-  return { step, rides, unhitch, make, net, lights, may, who, take, shove, nudge, parked, posts, park, unpark, drawn: street.cars };
+  const make = (model: string): Vehicle | undefined => list.find((v) => v.id === model) ?? stable?.yard.list.find((v) => v.id === model);
+  return { step, rides, unhitch, make, net, lights, may, who, take, returns, shove, nudge, parked, posts, park, unpark, drawn: street.cars };
 };
 export type Traffic = Awaited<ReturnType<typeof traffic>>;
