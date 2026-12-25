@@ -40,8 +40,9 @@ const tick = () => {
   if (!see("ready") && world.shown()) { ready = now; show("ready", true); document.documentElement.dataset.open = ""; }
   if (now - ready > 0 && document.documentElement.dataset.ready === undefined && (world.near() || now - ready > LATE)) document.documentElement.dataset.ready = "";
   if (!see("named") && (here || now - ready > 1000)) show("named", true);
-  if (!see("roads") && world.roads().length) show("roads", true);
   show("place", here);
+  const { month, hour } = record.get();
+  show("night", light(month, hour, 0).night > 0.5);
   say("pace", fast > 8 ? `${Math.round(fast * 3.6)} km/h` : "");
 };
 const failed = new Set<string>(), MAP = 6000, LATE = 8000;
@@ -68,7 +69,7 @@ export const mount = () => {
     const { line, dark, paint } = veil(light(month, hour, air.snow), me.tilt, air);
     style.setProperty("--veil", paint);
     style.setProperty("--horizon", `${line}%`);
-    style.setProperty("--veil-ink", dark ? "#fff" : "var(--foreground)");
+    style.setProperty("--veil-ink", dark ? "#fff" : "#1d1d1f");
   };
   cover();
   if (!still) addEventListener("pagehide", () => { cover(); localStorage.setItem("veil", ["--veil", "--horizon", "--veil-ink"].map((n) => `${n}: ${style.getPropertyValue(n)}`).join("; ")); });

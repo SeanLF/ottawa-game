@@ -1,17 +1,24 @@
 import * as THREE from "three";
 import { Tree } from "@dgreenheck/ez-tree";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
-import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { FRAMES, KINDS, type Kind, type Shape } from "./kinds";
 
 type Leaf = [number, number, number, number, number, number];
 interface Twig { file: string; leaves?: Leaf[]; pairs?: number; long?: number; angle?: number; spread?: number; blossom?: number; hang?: boolean }
-interface Recipe { preset: string; twig: Twig; bark: string; cards: number; big: number; upright?: boolean; edit: (o: any) => void }
+interface Recipe { preset: string; twig: Twig; bark: string; cards: number; big: number; upright?: boolean; edit: (o: any) => void; also?: (o: any) => void }
 
 const assets = "/node_modules/@dgreenheck/ez-tree/src/lib/assets", raw = "/src/green/raw";
 const levels = (...v: number[]) => Object.fromEntries(v.map((x, k) => [k, x])), after = (...v: number[]) => Object.fromEntries(v.map((x, k) => [k + 1, x]));
 const ovate: Leaf[] = [[65.6, 25.2, 204.5, 291.2, 140.9, 290.6], [224.4, 26.4, 372.7, 296.5, 301.2, 295.9], [387.3, 36.9, 544.3, 280.7, 463.9, 280.1], [404.3, 329.3, 541.4, 571.9, 455.9, 571.3]];
-const recipes: Record<Kind, Recipe> = {
+type Baked = Kind | "bush";
+const recipes: Record<Baked, Recipe> = {
+  bush: {
+    preset: "Bush 2", bark: "oak", cards: 60, big: 1.0,
+    twig: { file: `${raw}/linden.webp`, pairs: 6, long: 0.155, angle: 0.95, leaves: ovate },
+    edit: ({ branch, leaves }) => { Object.assign(branch, { levels: 2, children: levels(11, 4), angle: after(52, 42), start: after(0, 0.12), length: levels(0.1, 10.5, 5.5), sections: levels(1, 3, 1), segments: levels(3, 3, 3), gnarliness: levels(0.05, 0.14, 0.12), radius: levels(0.6, 0.34, 0.6) }); branch.force.strength = 0.03; Object.assign(leaves, { billboard: "single", count: 4, size: 3.95, sizeVariance: 0.35, angle: 50, start: 0 }); },
+    also: (o) => { o.seed += 71; Object.assign(o.branch, { children: levels(8, 5), angle: after(20, 46), length: levels(0.1, 13.5, 5.5) }); },
+  },
   maple: {
     preset: "Ash Medium", bark: "oak", cards: 190, big: 1.14,
     twig: { file: `${raw}/maple.webp`, pairs: 5, long: 0.19, angle: 0.95, leaves: [[37, 20, 285, 280, 128, 275], [338, 20, 545, 275, 447, 272], [40, 295, 268, 590, 168, 588], [358, 295, 545, 585, 427, 580]] },
@@ -191,13 +198,18 @@ const dress = (leaves: THREE.BufferGeometry, bark: THREE.BufferGeometry, cards: 
   return { shape, near: finish(all), middle: finish(light), bark: mergeVertices(bark) };
 };
 
-const grow = (kind: Kind) => {
-  const how = recipes[kind], tree = new Tree() as any, ends: number[] = [], branch = tree.generateBranch.bind(tree);
-  tree.loadPreset(how.preset);
-  how.edit(tree.options);
-  tree.generateBranch = (b: any) => { branch(b); ends[b.level] = tree.branches.indices.length; };
-  tree.generate();
-  return { ...dress(tree.leavesMesh.geometry.clone(), tree.branchesMesh.geometry.clone(), how.cards, how.big, !!(how.upright ?? how.twig.hang)), thick: ends[Math.min(1, ends.length - 1)] };
+const grow = (kind: Baked) => {
+  const how = recipes[kind], ends: number[] = [];
+  const one = (edits: ((o: any) => void)[]) => {
+    const tree = new Tree() as any, branch = tree.generateBranch.bind(tree);
+    tree.loadPreset(how.preset);
+    for (const edit of edits) edit(tree.options);
+    tree.generateBranch = (b: any) => { branch(b); ends[b.level] = tree.branches.indices.length; };
+    tree.generate();
+    return [tree.leavesMesh.geometry.clone(), tree.branchesMesh.geometry.clone()] as [THREE.BufferGeometry, THREE.BufferGeometry];
+  };
+  const made = [one([how.edit]), ...(how.also ? [one([how.edit, how.also])] : [])], [leaves, bark] = [0, 1].map((k) => (made.length > 1 ? mergeGeometries(made.map((m) => m[k])) : made[0][k]));
+  return { ...dress(leaves, bark, how.cards, how.big, !!(how.upright ?? how.twig.hang)), thick: ends[Math.min(1, ends.length - 1)] };
 };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -264,7 +276,13 @@ const bake = async (kind: Kind) => {
   return { kind, shape: made.shape, tris: [made.near.index!.count / 3, made.middle.index!.count / 3, made.bark.index!.count / 3], glb: base64(glb), leaf: url(twig.twig.colour), bare: url(twig.twig.alpha), clump: url(twig.clump.colour), clumpBare: url(twig.clump.alpha), page: url(await flatten(made, twig.twig, bark, false)), way: url(await flatten(made, twig.twig, bark, true)), winter: url(await flatten(made, twig.twig, bark, true, true)) };
 };
 
-const show = async (list: Kind[], piece: "near" | "middle") => {
+const bush = async () => {
+  const { near, bark, shape } = grow("bush"), scene = new THREE.Scene(), flat = 0.5 / shape.wide;
+  for (const [name, g] of [["near", near], ["bark@640", bark]] as const) { g.scale(flat, 1, flat); g.deleteAttribute("uv1"); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial()); m.name = name; scene.add(m); }
+  return { shape, tris: [near.index!.count / 3, bark.index!.count / 3], glb: base64(await new GLTFExporter().parseAsync(scene, { binary: true }) as ArrayBuffer) };
+};
+
+const show = async (list: Baked[], piece: "near" | "middle") => {
   const wide = 1800, tall = 1240, across = 4.9, camera = new THREE.OrthographicCamera(-0.05, across - 0.05, across * tall / wide - 0.05, -0.05, 0.1, 20), scene = new THREE.Scene();
   camera.position.set(0, 0, 10);
   renderer.setSize(wide, tall);
@@ -285,5 +303,5 @@ const show = async (list: Kind[], piece: "near" | "middle") => {
   renderer.render(scene, camera);
   return told;
 };
-Object.assign(window, { bake, show, winter, KINDS });
+Object.assign(window, { bake, bush, show, winter, KINDS });
 document.body.dataset.ready = "1";

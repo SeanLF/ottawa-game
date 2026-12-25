@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { farFrom, worth } from "./reach.ts";
+import { farFrom, MOST, rim, surplus, worth } from "./reach.ts";
 
 const REACH = 760, FORGET = 1150, CELL = 128;
 test("a block is never fetched only to be dropped again, standing, running or on a long jump", () => {
@@ -15,4 +15,39 @@ test("a block is never fetched only to be dropped again, standing, running or on
     }
   }
   assert.ok(kept > 500);
+});
+test("a walk round corners keeps to the lid, builds little again and leaves no hole nearby", () => {
+  const up = new Map<string, [number, number]>(), far = ([i, j]: [number, number]) => Math.hypot(i * CELL + 64 - x, j * CELL + 64 - y);
+  let x = 10, y = 8, built = 0, walked = 0, ahead = 0, steps = 0;
+  const live = (vx: number, vy: number, look: number): void => {
+    for (let k = 0; k < 5; k++) {
+      const last = rim([...up.values()].map(far), 0, MOST, CELL);
+      let best: [number, number] | null = null, least = Infinity;
+      for (let a = -9; a <= 9; a++) for (let b = -9; b <= 9; b++) {
+        const at: [number, number] = [Math.floor(x / CELL) + a, Math.floor(y / CELL) + b], v = up.has(at.join()) || far(at) > last ? Infinity : worth(at[0] * CELL + 64, at[1] * CELL + 64, { x, y, vx, vy, look }, null, 760, 1150);
+        if (v < least) [best, least] = [at, v];
+      }
+      if (!best) break;
+      up.set(best.join(), best);
+      built += 1;
+    }
+    for (const at of surplus(up.values(), far, MOST)) up.delete(at.join());
+  };
+  for (let k = 0; k < 60; k++) live(0, 0, 0);
+  built = 0;
+  for (const turn of [0, 1, 2, 3, 0, 3, 2, 1, 0, 0, 1, 1, 2, 2, 3, 3]) for (let s = 0; s < 260; s += 5) {
+    const look = turn * Math.PI / 2;
+    x += Math.cos(look) * 5;
+    y += Math.sin(look) * 5;
+    walked += 5;
+    live(Math.cos(look) * 1.5, Math.sin(look) * 1.5, look);
+    assert.ok(up.size <= MOST);
+    let sight = 0;
+    while (up.has([Math.floor((x + Math.cos(look) * sight) / CELL), Math.floor((y + Math.sin(look) * sight) / CELL)].join())) sight += 32;
+    ahead += sight;
+    steps += 1;
+    for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) { const at: [number, number] = [Math.floor(x / CELL) + a, Math.floor(y / CELL) + b]; if (far(at) < 400) assert.ok(up.has(at.join()), `nothing stands ${Math.round(far(at))} m away`); }
+  }
+  assert.ok(ahead / steps > 950, `full blocks end ${Math.round(ahead / steps)} m ahead`);
+  assert.ok(built / walked * 1000 < 150, `${Math.round(built / walked * 1000)} blocks built a kilometre`);
 });

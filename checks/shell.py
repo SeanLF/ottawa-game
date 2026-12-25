@@ -1,4 +1,4 @@
-import json, os, subprocess, sys, time, urllib.request
+import json, math, os, subprocess, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from page import page, picture
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -134,9 +134,20 @@ def values(g):
     cars = "lab.wheels ? lab.wheels.rides.filter(r => r.fleet === 'cars').length : -1"
     g.wait_for_function(f"() => ({cars}) > 10", timeout=20000); put("tune", "traffic.cars.most", "to=2"); g.wait_for_timeout(25000)
     check("fewer cars drive", g.evaluate(cars) <= 12, g.evaluate(cars)); print("cars", g.evaluate(cars)); put("tune", "traffic.cars.most", "gone")
+def searching(g):
+    find, empty = g.get_by_placeholder("Search"), g.get_by_text("Nothing found")
+    late = []; g.route("**/models/finds-names-*.json", lambda r: late.append(r)); at = lambda: g.evaluate("[lab.me.x, lab.me.y].map(Math.round)"); start = at()
+    g.keyboard.press("/"); find.press_sequentially("chapel hill south", delay=10); g.wait_for_timeout(700)
+    check("while the names load, it never says Nothing found", empty.count() == 0 and g.locator("[cmdk-list] [data-slot=skeleton]").count() > 5); print(picture(g, "search-loading"))
+    g.keyboard.press("Enter"); g.wait_for_timeout(300); check("Enter waits for the names", at() == start, at())
+    for r in late: r.continue_()
+    g.unroute("**/models/finds-names-*.json"); g.wait_for_function("() => Math.hypot(lab.me.x - 13109, lab.me.y - 2340) < 60", timeout=20000); check("and then it goes to Chapel Hill South", True)
+    g.keyboard.press("/"); find.fill("rideau centre"); g.wait_for_timeout(500); g.keyboard.press("Enter"); g.wait_for_timeout(5000); check("Rideau Centre is where the shops are", math.dist(at(), (352, 587)) < 80, at())
+    g.keyboard.press("/"); find.fill("zzqq"); g.wait_for_timeout(500); check("a word that is nowhere is said so", empty.is_visible()); find.fill("chaple hil"); g.wait_for_timeout(500)
+    check("typing errors are forgiven", empty.count() == 0 and "Chapel Hill" in g.locator("[cmdk-item]").first.inner_text()); print(picture(g, "search-typo"))
 if __name__ == "__main__":
     QUERY = {"putting": "still&" + LAWN, "naming": "still&" + SHOPS, "guided": "guide=1&" + SHOPS}
-    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided"]
+    want = sys.argv[1:] or ["asking", "keeping", "putting", "building", "values", "naming", "guided", "searching"]
     clear()
     for name in want:
         with page(QUERY.get(name, "still&" + PLACE), pad=name == "guided") as g:

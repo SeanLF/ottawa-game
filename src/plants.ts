@@ -1,17 +1,18 @@
 import type * as THREE from "three";
 import { CELL, uni } from "./core";
 import { year } from "./green/common";
-import { type Front, seat } from "./green/ground";
+import { seat } from "./green/ground";
 import { cardsOf, drift, free, roomAt, unpack } from "./green/low";
 import { parse } from "./green/shrubs";
+import type { Wall } from "./green/wall";
 import { edgesOf, type Grove, sow } from "./green/trees";
 export { forest, sprout } from "./green/trees";
 
 interface Plot { i: number; j: number; n: number; ground: Float32Array; group: THREE.Group }
-export const plants = ({ i, j, n, ground, group }: Plot, T: Float32Array, bush: Float32Array, born: number, h0: number, mask: ImageBitmap, sort: Float32Array, shrubs = "", scatter = "", fronts: readonly Front[] = []): { grove: Grove; low: THREE.Mesh | null } => {
+export const plants = ({ i, j, n, ground, group }: Plot, T: Float32Array, bush: Float32Array, born: number, h0: number, mask: ImageBitmap, sort: Float32Array, shrubs = "", scatter = "", walls: readonly Wall[] = []): { grove: Grove; low: THREE.Mesh | null } => {
   const x0 = i * CELL, y0 = j * CELL, { edges, lawn, w } = edgesOf(mask), sod = { lawn, w, ground, n }, S = scatter ? unpack(scatter, x0, y0, sod) : bush;
   T = T.map((v, k) => (k % 6 === 2 ? seat(sod, T[k - 2] - x0, T[k - 1] - y0, 0.3).z : v));
-  const { plot, trees, sort: kinds } = parse(shrubs, born, x0, y0, sod, fronts), more = kinds.length > 0;
+  const { plot, trees, sort: kinds } = parse(shrubs, born, x0, y0, sod, walls), more = kinds.length > 0;
   const grove = sow(more ? new Float32Array([...T, ...trees]) : T, born, x0, y0, h0, edges, more ? new Float32Array([...Array.from({ length: T.length / 6 }, (_, k) => sort[k] ?? 0), ...kinds]) : sort, (x, y) => roomAt(sod, x, y));
   grove.plot = plot;
   grove.low = drift(S, T, born, x0, y0, h0, edges, sod);

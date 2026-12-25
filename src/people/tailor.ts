@@ -42,8 +42,12 @@ export const cloth = () => {
 export const skirt = (p: Vector3, hip: number, hem: number, own: Shares, [pelvis, left, right]: [number, number, number]): Shares => {
   const low = Math.min(1, Math.max(0, (hip - p.y) / Math.max(0.05, (hip - hem) * 0.55)));
   if (low <= 0) return own;
-  const s = low * low * (3 - 2 * low) * 0.95, side = 1 / (1 + Math.exp(-p.x / 0.03));
+  const s = low * low * (3 - 2 * low) * 0.78, side = 1 / (1 + Math.exp(-p.x / 0.04));
   return [[pelvis, 1 - s], [left, s * side], [right, s * (1 - side)]];
+};
+export const slimmed = (p: Vector3, hem: number, [top, end]: [Vector3, Vector3]): Vector3 => {
+  const t = Math.min(1, Math.max(0, (p.y - hem + 0.015) / 0.08)), share = 0.8 * t * t * (3 - 2 * t), bone = top.clone().lerp(end, Math.min(1, Math.max(0, (top.y - p.y) / (top.y - end.y)))).setY(p.y);
+  return p.clone().lerp(bone, share);
 };
 export const closest = (at: Float32Array, among: number[], sharesOf: (k: number) => Shares) => (p: Vector3, count = 6): Shares => {
   const best: [number, number][] = [];

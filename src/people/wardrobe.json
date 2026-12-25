@@ -10,13 +10,13 @@
   "legs": ["#23262c", "#262f42", "#33352c", "#3a3230"],
   "people": {
     "Female_Adult_01": { "cut": "puffer", "light": true, "pom": true },
-    "Female_Adult_02": { "cut": "wool", "tights": [0.02, 0.66], "shaft": true },
-    "Female_Adult_03": { "cut": "parka", "light": true, "pom": true, "fur": true },
-    "Female_Adult_05": { "cut": "wool" },
-    "Female_Adult_06": { "cut": "parka", "hat": false, "scarf": false, "shawl": true },
+    "Female_Adult_02": { "cut": "wool", "tights": [0.02, 0.66], "shaft": true, "bare": true },
+    "Female_Adult_03": { "cut": "parka", "light": true, "pom": true, "fur": true, "bare": true },
+    "Female_Adult_05": { "cut": "wool", "bare": true },
+    "Female_Adult_06": { "cut": "parka", "hat": false, "scarf": false, "shawl": true, "bare": true, "spared": true },
     "Female_Adult_07": { "cut": "puffer", "boots": false },
     "Female_Adult_08": { "cut": "parka", "light": true, "fur": true },
-    "Female_Adult_09": { "cut": "wool", "pom": true },
+    "Female_Adult_09": { "cut": "wool", "pom": true, "bare": true },
     "Female_Adult_12": { "cut": "puffer", "light": true, "trousers": true, "pom": true },
     "Female_Adult_14": { "cut": "parka", "boots": false },
     "Female_Adult_15": { "cut": "wool", "boots": false, "tights": [0.36, 0.66] },
@@ -28,10 +28,10 @@
     "Male_Adult_08": { "cut": "wool", "light": true },
     "Male_Adult_10": { "cut": "puffer" },
     "Male_Adult_12": { "cut": "parka", "pom": true },
-    "Male_Adult_15": { "cut": "parka", "light": true },
+    "Male_Adult_15": { "cut": "parka", "light": true, "bare": true, "spared": true },
     "Female_Child_01": { "cut": "puffer", "pom": true },
-    "Female_Child_02": { "cut": "parka", "pom": true, "fur": true },
+    "Female_Child_02": { "cut": "parka", "pom": true, "fur": true, "bare": true },
     "Male_Child_01": { "cut": "puffer" },
-    "Male_Child_02": { "cut": "parka", "pom": true }
+    "Male_Child_02": { "cut": "parka", "pom": true, "trousers": true, "bare": true }
   }
 }

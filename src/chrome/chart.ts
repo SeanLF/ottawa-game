@@ -5,7 +5,7 @@ import type { World } from "../chrome";
 import { input } from "../controls";
 import { northOffset, toLngLat, toLocal } from "../frame";
 import { floors } from "./floors";
-import { dress, type Laid, quiet, stages, styleUrl } from "./look";
+import { dress, type Laid, type Look, lookOf, quiet, stages, styleUrl } from "./look";
 import { type Landmark, landmarks, type Plan, type Spot, spotOn, viewOf } from "./places";
 import { see, show } from "./view";
 
@@ -43,14 +43,15 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     hands.visit(one ? viewOf(world, one) : spotOn(world, { x, y }));
   });
 
-  let ready = false, worn: boolean | null = null, px = me.x, py = me.y, pl = NaN;
-  const colour = () => { if (ready && worn !== !!me.dream) { dress(map, worn = !!me.dream); rooms.dress(worn); } };
+  let ready = false, worn: Look | null = null, px = me.x, py = me.y, pl = NaN;
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const shade = () => lookOf(!!me.dream, dark.matches && see("night")), colour = () => { const next = shade(); if (ready && worn !== next) { dress(map, worn = next); rooms.dress(next); } };
   let marks: Landmark[] = [];
   const lay = async () => {
     for (const stage of later.splice(0)) {
       await map.once("idle");
       for (const { layer, before } of stage) map.addLayer(layer, before);
-      if (me.dream) dress(map, true);
+      if (shade() !== "today") dress(map, shade());
     }
   };
   map.on("style.load", async () => {

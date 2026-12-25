@@ -24,7 +24,7 @@ export const Board = ({ press }: { press: (name: string) => void }) => {
     }
   });
   const spot = (k: Key, side: Side, row: number) => ({ style: { "--x": k.x, "--w": k.wide, "--row": row } as CSSProperties, className: cn("absolute top-[calc(var(--row)*40px)] left-[calc(var(--x)*var(--unit))] flex h-9 w-[calc(var(--w)*var(--unit)-4px)] items-center justify-center gap-1 rounded-lg text-[15px]", side === "right" && "ml-(--split)") });
-  const cap = (k: Key, side: Side, row: number, n: number) => { const { style, className } = spot(k, side, row); return <span key={`${side} ${row} ${n}`} style={style} className={cn(className, "bg-white shadow-[0_0_0_.5px_#0000002e,0_1px_1px_#0000001f]")}><Legend name={k.name} /></span>; };
+  const cap = (k: Key, side: Side, row: number, n: number) => { const { style, className } = spot(k, side, row); return <span key={`${side} ${row} ${n}`} style={style} className={cn(className, "bg-raised shadow-[0_0_0_.5px_#0000002e,0_1px_1px_#0000001f]")}><Legend name={k.name} /></span>; };
   const thumb = (side: Side) => {
     const k = keyAt(side, at[side]), { style, className } = spot(k, side, at[side].row);
     return (
