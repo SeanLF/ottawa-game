@@ -11,6 +11,8 @@ import { type Group, stage } from "./stage";
 import { stock } from "./stock";
 
 interface Block { i: number; j: number; posts: (Post & { dream: boolean; live?: () => boolean })[]; pools?: Float32Array; things?: Float32Array }
+/** What our own model of the real thing replaces. */
+const SHAPED = /^(art|statue|bust|fountain)/;
 const MOVED = 5, WIDEST = 1500, DUG: Record<string, number> = { hydrant: 4, stop: 7, shelter: 7 };
 const there = ({ city, months }: Pick<Group, "city" | "months">, x: number, y: number): boolean => {
   if (!inMonth(months, world.get().month)) return false;
@@ -19,9 +21,9 @@ const there = ({ city, months }: Pick<Group, "city" | "months">, x: number, y: n
   return (city === 2) === (w.w > 0.5 ? inside : !inside);
 };
 const cell = (x: number, y: number) => name(Math.floor(x / CELL), Math.floor(y / CELL));
-export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, height: (x: number, y: number) => number | null) => {
+export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, height: (x: number, y: number) => number | null, holds: (x: number, y: number) => boolean = () => false) => {
   const [{ data, shapes }] = await Promise.all([stock(), drives()]), { kinds = [], rows = {} } = data, set = stage(scene, shapes), lids = covers(scene, data.covers ?? {}, height), here = new Map<string, { parts: Part[]; stands: Stand[] }>(), up = new Map<Block, Group[]>();
-  const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, rows[key] ?? []); here.set(key, made); return made; };
+  const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, (rows[key] ?? []).filter(([kind, x, y]) => !(SHAPED.test(kinds[kind].name) && holds(x, y)))); here.set(key, made); return made; };
   for (const p of signalParts(data.signals)) at(cell(...(p.foot ?? [p.x, p.y]))).parts.push(p);
   for (const s of signalStands(data.signals)) at(cell(s.x, s.y)).stands.push(s);
   let last = { x: 1e9, y: 1e9, lift: 0, wave: 0, month: 0, night: false }, stale = true, shown = 0;
