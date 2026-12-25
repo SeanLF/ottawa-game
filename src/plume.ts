@@ -6,7 +6,7 @@ const EACH = 84, REST = 0.7, CELL = 64;
 /** Where on a machine something comes out, and how fast; metres and metres per second in the machine's own axes: left, up, ahead. A jet out of a chute turns with it about a point so far ahead. */
 export interface Jet { at: number[]; to: number[]; fume?: boolean; chute?: number }
 /** One soft picture with four torn clouds, shared by snow and smoke. */
-const clouds = (): THREE.DataTexture => {
+export const clouds = (): THREE.DataTexture => {
   const side = CELL * 2, data = new Uint8Array(side * side), hash = (x: number, y: number) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
   const noise = (x: number, y: number) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, f = u * u * (3 - 2 * u), g = v * v * (3 - 2 * v); return (hash(a, b) * (1 - f) + hash(a + 1, b) * f) * (1 - g) + (hash(a, b + 1) * (1 - f) + hash(a + 1, b + 1) * f) * g; };
   for (let y = 0; y < side; y += 1) for (let x = 0; x < side; x += 1) {
