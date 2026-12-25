@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { inMonth, monthsOf, pick, standing } from "./pieces.ts";
+import { castTo, inMonth, levelAt, monthsOf, pick, standing } from "./pieces.ts";
 import type { Kind } from "./stock.ts";
 
 const chair: Kind = { name: "chair", city: 1, see: 100, near: 20, months: [5, 9], looks: [{ share: 3, parts: [["cafe_chair", 1, 0]] }, { parts: [["cafe_chair", 1, 0], ["cafe_table", 0, 2]] }], tints: ["#ff0000", "#00ff00"], solid: [[0, 0, 0.3], [0, 1, 0.3]] };
@@ -22,4 +22,10 @@ test("the same number gives the same thing, and different numbers give both look
   assert.deepEqual(standing([chair], rows).parts, one);
   assert.equal(new Set(one.map((p) => p.shape)).size, 2);
   assert.equal(new Set(one.map((p) => p.tone.slice(0, 3).join())).size, 2);
+});
+test("a lamp throws its shadow from any distance, a bench only from close by, and a cover never", () => {
+  assert.deepEqual([castTo(5.4), castTo(0.9), castTo(0.05)], [Infinity, 25, 0]);
+});
+test("a thing far away is drawn simply, and one without a simple form keeps its far form", () => {
+  assert.deepEqual([levelAt(20, 40, true), levelAt(60, 40, true), levelAt(200, 40, true), levelAt(200, 40, false)], ["near", "far", "speck", "far"]);
 });
