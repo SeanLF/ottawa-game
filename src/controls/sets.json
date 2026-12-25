@@ -92,6 +92,7 @@
       { "action": "tell", "is": "press", "says": "Ask for a change", "keyboard": [], "gamepad": ["Gamepad_RightShoulder"] }
     ]
   },
+  "cover": { "only": [], "controls": [] },
   "newer": {
     "controls": [
       { "action": "renew", "is": "press", "says": "New version", "keyboard": ["KeyU"], "gamepad": ["Gamepad_RightShoulder"] }
@@ -99,7 +100,10 @@
   },
   "wanted": {
     "controls": [
-      { "action": "take", "is": "press", "says": "Take a ride", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"] }
+      { "action": "take", "is": "press", "says": "Take a ride", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "draw", "is": "press", "says": "Take out the pistol", "keyboard": ["KeyQ"], "gamepad": [] },
+      { "action": "fire", "is": "hold", "says": "Fire", "keyboard": [], "gamepad": ["Gamepad_RightTriggerAxis"] },
+      { "action": "aim", "is": "hold", "says": "Take out the pistol and aim", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] }
     ]
   },
   "zombies": {
@@ -107,6 +111,12 @@
       { "action": "fire", "is": "hold", "says": "Fire", "keyboard": [], "gamepad": ["Gamepad_RightTriggerAxis"] },
       { "action": "aim", "is": "hold", "says": "Aim", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
       { "action": "reload", "is": "press", "says": "Load the gun", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_FaceButton_Left"] }
+    ]
+  },
+  "tennis": {
+    "controls": [
+      { "action": "strike", "is": "press", "says": "Hit the ball", "keyboard": ["Space"], "gamepad": ["Gamepad_FaceButton_Bottom"] },
+      { "action": "use", "is": "press", "says": "Stop playing", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"] }
     ]
   },
   "over": {

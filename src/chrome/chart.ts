@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { World } from "../chrome";
 import { input } from "../controls";
 import { northOffset, toLngLat, toLocal } from "../frame";
+import { beacons } from "./beacons";
 import { floors } from "./floors";
 import { dress, type Laid, type Look, lookOf, quiet, stages, styleUrl } from "./look";
 import { type Landmark, landmarks, type Plan, type Spot, spotOn, viewOf } from "./places";
@@ -17,7 +18,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   const map = new Chart({ container: element, style: styleUrl, transformStyle: (_, next) => { const whole = quiet(next); later.push(...stages(whole.layers)); return { ...whole, layers: (later.shift() ?? []).map(({ layer }) => layer) }; }, center: toLngLat(me.x, me.y), zoom: 14.8, minZoom: 11, maxZoom: 20, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: { around: "center" } });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
-  const mark = new Marker({ element: pin, rotationAlignment: "map", subpixelPositioning: true }).setLngLat(toLngLat(me.x, me.y)).addTo(map);
+  const mark = new Marker({ element: pin, rotationAlignment: "map", subpixelPositioning: true }).setLngLat(toLngLat(me.x, me.y)).addTo(map), shine = beacons(map);
   map.once("load", () => { element.dataset.drawn = ""; });
   for (const end of ["load", "error"] as const) map.once(end, () => show("drawn", true));
 
@@ -71,6 +72,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   });
   const step = (dt: number) => {
     colour();
+    shine();
     if (ready) rooms.step(dt, mode === "follow");
     const [ax, ay] = input.stick("pan");
     const [, near] = input.stick("zoom");
@@ -84,5 +86,5 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     const c = map.getCenter(), p = map.project(at), q = map.project(c);
     if (Math.hypot(p.x - q.x, p.y - q.y) > 0.4) map.jumpTo({ center: at });
   };
-  return { step, home, back, follow };
+  return { step, home, back, follow, end: () => map.remove() };
 };

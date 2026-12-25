@@ -1,0 +1,94 @@
+import type { Module } from "..";
+import { lights } from "../../chrome/lights";
+import { me, uni } from "../../core";
+import type { Order, Person } from "../../folk";
+import { headingTo } from "../../people/steer";
+import table from "../../people/wardrobe.json" with { type: "json" };
+import { apart, aside, type Chase, departs, duty, type Duty, type Force, type Gait, gait, gripped, missing, post, sees, type Spot, waitsRound } from "./chase.ts";
+import { whistle } from "./whistle.ts";
+
+interface Beat { does: Duty; since: number; heading: number; sees: boolean; looks: number; rides: boolean; far: number; fell: number }
+type Stage = Parameters<Module["start"]>[0];
+const SUIT = "serge-2", LOOKS = 0.2, NEXT = 1.4, HALF = 0.7, THERE = 2.5, CALLS = 9, ROOM = 3.4, HOOVES = 1.5, BESIDE = 1.1, DAZED = 1.8, HERD = 3, RING = 4;
+export const officers = async (stage: Stage, rules: Chase, comes: readonly Force[]) => {
+  const crowd = stage.crowd(), sound = whistle(), who = await Promise.all(table.officers.map((body) => crowd.hire(body, SUIT))), horse = await crowd.beast("horse");
+  await crowd.learn("officer-1");
+  await crowd.learn("rider-1");
+  const on = new Map<Person, Beat>(), home = new Map<Person, number>(), wall = (x: number, y: number): boolean => !stage.free(x, y);
+  let waits = 0, turn = 0, hand: number | null = null, last: Spot = { x: me.x, y: me.y }, called = -99, beat = 0;
+  const mounted = (act: Gait): Pick<Order, "act" | "mount"> => ({ act: `horse-${act}`, mount: { kind: horse, act } });
+  const riders = who.filter((id) => id.startsWith("Male"));
+  const heard = (p: Spot) => { const dx = p.x - me.x, dy = p.y - me.y; return { left: Math.sin(Math.atan2(dy, dx) - me.look), far: Math.hypot(dx, dy) }; };
+  const call = (p: Spot): void => { const t = uni.uT.value; if (t - called < CALLS) return; called = t; sound.call(heard(p)); };
+  const send = (rides: boolean): void => {
+    const at = post(crowd.people.filter((p) => !crowd.child(p) && !on.has(p)), me, me.look, rules.arrives, [...on.keys()]);
+    if (!at) return;
+    const face = Math.atan2(me.y - at.y, me.x - at.x), from = rides ? riders : who, p = crowd.alight(from[turn % from.length], { x: at.x, y: at.y, z: at.z, face }, "officer");
+    if (!p) return;
+    turn += 1;
+    on.set(p, { does: "walks", since: uni.uT.value, heading: face, sees: false, looks: 0, rides, far: Infinity, fell: -Infinity });
+    called = -99;
+    call(p);
+  };
+  /** Whoever came on foot walks on like everybody else; a rider turns and rides off until nobody can see him go. */
+  const part = (): void => { for (const [p, b] of on) if (b.rides) home.set(p, Math.atan2(p.y - me.y, p.x - me.x)); on.clear(); lights.now = []; hand = null; };
+  return {
+    /** What the officers see and do now; `held` is since when a hand lies on his shoulder. */
+    step: (dt: number, leaves: number, here: boolean): { seen: boolean; held: number | null; arrows: number[] } => {
+      const t = uni.uT.value, there = new Set(crowd.people);
+      for (const p of on.keys()) if (!there.has(p)) on.delete(p);
+      for (const p of home.keys()) if (!there.has(p)) home.delete(p);
+      if (!leaves || !here) { if (on.size) part(); return { seen: false, held: null, arrows: [] }; }
+      if (!on.size) last = { x: me.x, y: me.y };
+      const horses = [...on.values()].filter((b) => b.rides).length, next = (waits -= dt) < 0 ? missing(comes, leaves, { foot: on.size - horses, horse: horses }) : null;
+      if (next) { waits = NEXT; send(next === "horse"); }
+      let seen = false, near = false;
+      for (const [p, b] of on) {
+        const far = (b.far = Math.hypot(p.x - me.x, p.y - me.y));
+        if ((b.looks -= dt) < 0) { b.looks = LOOKS; b.sees = sees(p, me, rules.eyes, wall); }
+        seen ||= b.sees;
+        if (t - b.fell < DAZED) { b.does = "walks"; continue; }
+        const now = duty({ leaves, far, since: b.since, t, sees: b.sees, rides: b.rides }, rules);
+        if (now.does !== b.does && now.does === "hails") call(p);
+        if (now.does === "catches" ? b.does !== "catches" : true) b.since = now.since;
+        b.does = now.does;
+        near ||= now.does === "catches";
+      }
+      const loud = [...on].filter(([, b]) => b.rides && b.does === "runs").sort((a, b) => a[1].far - b[1].far)[0];
+      if (loud && (beat -= dt * gait(loud[1].far, loud[1].sees, rules).pace) < 0) { beat = HOOVES; sound.hooves(heard(loud[0]), HOOVES / rules.gallops); }
+      if (seen) last = { x: me.x, y: me.y };
+      lights.now = [...on.keys()];
+      hand = gripped(hand, near, t);
+      return { seen, held: hand, arrows: [...on.keys()].map((p) => aside(me, me.look, p, HALF)).filter((a) => a !== null) };
+    },
+    order: (p: Person): Order | null => {
+      const b = on.get(p);
+      if (!b) {
+        const way = home.get(p);
+        if (way !== undefined) { const at = headingTo(p.x, p.y, way, p.face, stage.free) ?? way; return { ...mounted("walk"), pace: 1.62, to: [Math.cos(at), Math.sin(at)], keep: true, gone: departs(me, p, wall) }; }
+        for (const [o, { rides, heading }] of on) { const dx = p.x - o.x, dy = p.y - o.y; if (rides && dx * dx + dy * dy < ROOM * ROOM && dx * Math.cos(heading) + dy * Math.sin(heading) > -BESIDE) { const left = dy * Math.cos(heading) - dx * Math.sin(heading) >= 0 ? 1 : -1; return { act: "jog", pace: 2.8, to: [-Math.sin(heading) * left, Math.cos(heading) * left] }; } }
+        return null;
+      }
+      if (uni.uT.value - b.fell < DAZED) return { act: "startle", since: b.fell, keep: true };
+      const goal = b.sees ? me : last, dx = goal.x - p.x, dy = goal.y - p.y, straight = Math.atan2(dy, dx), ahead = (): [number, number] => [Math.cos(b.heading), Math.sin(b.heading)];
+      if (b.does === "catches" && b.rides) { b.heading = straight; return { ...mounted("stand"), pace: 0.02, to: ahead(), keep: true }; }
+      if (b.does === "catches" || b.does === "hails") { b.heading = straight; return { act: b.does === "hails" ? "hail" : "catches", since: b.since, pace: 0.02, to: ahead(), keep: true }; }
+      if (Math.hypot(dx, dy) < THERE && !b.sees) { last = { x: p.x + Math.cos(b.heading) * 9, y: p.y + Math.sin(b.heading) * 9 }; }
+      const others = b.rides ? [...on].filter(([o, { rides }]) => rides && o !== p) : [];
+      if (b.sees && waitsRound(b.far, others.map(([, o]) => o.far), RING)) { b.heading = straight; return { ...mounted("stand"), pace: 0.02, to: ahead(), keep: true }; }
+      b.heading = headingTo(p.x, p.y, others.length ? apart(p, goal, others.map(([o]) => o), HERD) : straight, b.heading, stage.free) ?? b.heading;
+      if (b.rides) { const { act, pace } = gait(b.far, b.sees, rules); return { ...mounted(act), pace, to: ahead(), keep: true }; }
+      return b.does === "runs" ? { act: "jog", pace: rules.runs, to: ahead(), keep: true } : { act: "walk", pace: rules.walks, to: ahead(), keep: true };
+    },
+    horse,
+    riders: (): Person[] => [...on].filter(([, b]) => b.rides).map(([p]) => p),
+    /** Pulled off his horse: he stands beside it for a moment and then runs on foot. */
+    unhorse: (p: Person, to: Spot): void => { const b = on.get(p); if (!b) return; Object.assign(p, to); Object.assign(b, { rides: false, fell: uni.uT.value, does: "walks" }); hand = null; sound.shout(heard(p), false); },
+    is: (p: Person): boolean => on.has(p) || home.has(p) || crowd.nameOf(p).endsWith(SUIT),
+    /** Whoever just lost his ride. */
+    shout: (p: Person): void => sound.shout(heard(p), crowd.nameOf(p).startsWith("Female")),
+    /** They let him go. */
+    leave: part,
+    stop: (): void => { for (const p of [...on].filter(([, b]) => b.rides).map(([p]) => p).concat([...home.keys()])) { const k = crowd.people.indexOf(p); if (k >= 0) crowd.people.splice(k, 1); } on.clear(); home.clear(); lights.now = []; sound.stop(); },
+  };
+};
