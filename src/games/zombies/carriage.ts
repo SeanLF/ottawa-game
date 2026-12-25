@@ -181,7 +181,7 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     reaches(shoulder, elbow, wrist, goal, null);
     all.turns[wrist].copy(leftTurn);
     if (loading > 0) all.turns[wrist].slerp(q.copy(gun).multiply(one.roll), loading);
-    for (let k = 0; k < n; k += 1) { const e = cell(k, m).elements; for (let r = 0; r < 3; r += 1) for (let c = 0; c < 4; c += 1) cells[k * 12 + r * 4 + c] = e[c * 4 + r]; }
+    for (let k = 0; k < n; k += 1) { const e = cell(k, m).elements; for (let r = 0; r < 3; r += 1) for (let c = 0; c < 4; c += 1) { const i = k * 12 + r * 4 + c; cells[i] += (e[c * 4 + r] - cells[i]) * had; } }
   };
   const cell = (k: number, into: Matrix4): Matrix4 => into.makeRotationFromQuaternion(all.turns[k]).setPosition(p.copy(rest[k]).applyQuaternion(all.turns[k]).negate().add(at[k]));
   return {
