@@ -3,6 +3,7 @@
   "aside": 1.05,
   "takes": { "horse": { "ride": "horse", "says": "horse" }, 
     "bike-city": { "ride": "bike", "says": "bike" },
+      "tractor": { "ride": "tractor", "says": "snow tractor" }, "blower": { "ride": "tractor", "says": "snow blower" }, "sweeper": { "ride": "tractor", "says": "sweeper" },
     "bike-hybrid": { "ride": "bike", "says": "bike" },
     "bike-road": { "ride": "bike", "says": "bike" },
     "bike-carrier": { "ride": "bike", "says": "bike" },
