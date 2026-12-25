@@ -143,7 +143,10 @@ def searching(g):
     for r in late: r.continue_()
     g.unroute("**/models/finds-names-*.json"); g.wait_for_function("() => Math.hypot(lab.me.x - 13109, lab.me.y - 2340) < 60", timeout=20000); check("and then it goes to Chapel Hill South", True)
     g.keyboard.press("/"); find.fill("rideau centre"); g.wait_for_timeout(500); g.keyboard.press("Enter"); g.wait_for_timeout(5000); check("Rideau Centre is where the shops are", math.dist(at(), (352, 587)) < 80, at())
-    g.keyboard.press("/"); find.fill("zzqq"); g.wait_for_timeout(500); check("a word that is nowhere is said so", empty.is_visible()); find.fill("chaple hil"); g.wait_for_timeout(500)
+    g.keyboard.press("/"); find.fill("zzqq"); g.wait_for_timeout(500); check("a word that is nowhere is said so", empty.is_visible())
+    first = lambda q: (find.fill(q), g.wait_for_timeout(900), g.locator("[cmdk-item]").first.inner_text().split("\n")[0])[2]
+    for q, want in (("287 maclaren st", "287 MacLaren Street"), ("25 rue laurier", "25 Rue Laurier"), ("99999 orleans blvd", "Orléans Boulevard")): check(f"{q} is found", first(q) == want, first(q))
+    print(picture(g, "search-address")); find.fill("chaple hil"); g.wait_for_timeout(500)
     check("typing errors are forgiven", empty.count() == 0 and "Chapel Hill" in g.locator("[cmdk-item]").first.inner_text()); print(picture(g, "search-typo"))
 def panel(g):
     kept = lambda: g.evaluate("JSON.parse(localStorage.getItem('world') ?? '{}')"); sheet, menu = g.get_by_role("dialog", name="World"), g.locator("[data-slot=select-content]"); travel = g.get_by_role("combobox", name="Travel")

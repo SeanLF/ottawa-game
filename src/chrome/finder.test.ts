@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { WORLD } from "../far/cover.ts";
+import type { Row as Street } from "./address.ts";
 import { finder, type Row } from "./finder.ts";
 import known from "./known.json" with { type: "json" };
 
@@ -29,11 +31,17 @@ test("equal names say where they are, others do not repeat it", () => {
   assert.equal(flat(small, "centre rideau")[0].area, undefined);
 });
 
-const CITY = process.env.CITY ?? "http://127.0.0.1:8318", list = await fetch(`${CITY}/models/finds-names-1.json`).then((r) => (r.ok ? r.json() as Promise<Row[]> : null), () => null);
+const CITY = process.env.CITY ?? "http://127.0.0.1:8318", ask = <T>(name: string) => fetch(`${CITY}/models/${name}`).then((r) => (r.ok ? r.json() as Promise<T> : null), () => null);
+const list = await ask<Row[]>("finds-names-2.json"), streets = await ask<Street[]>("finds-homes-1.json");
+test("nothing the search offers lies beyond the ground the page draws", { skip: list && streets ? false : "the data server is away" }, () => {
+  const beyond = (x: number, y: number) => Math.max(Math.abs(x), Math.abs(y)) > WORLD;
+  assert.deepEqual((list ?? []).filter((r) => beyond(r[3], r[4])).map(([name]) => name), []);
+  assert.deepEqual((streets ?? []).filter(([, homes]) => { let x = 0, y = 0; return homes.some((_, k) => { if (k % 3) return false; x += Number(homes[k + 1]); y += Number(homes[k + 2]); return beyond(x, y); }); }).map(([street]) => street), []);
+});
 test("the city's own list knows the places people ask for", { skip: list ? false : "the data server is away" }, () => {
   const city = finder([...known.map((k): Row => [k.name, k.also, "landmark", k.at[0], k.at[1], 4]), ...(list ?? [])]);
   for (const [text, name, kind] of [
     ["chapel hill south", "Chapel Hill South", "area"], ["rideau centre", "Rideau Centre", "landmark"], ["national gallery", "National Gallery of Canada", "sight"], ["parliament", "Parliament Hill", "landmark"], ["byward market", "ByWard Market", "landmark"],
-    ["marche by", "ByWard Market", "landmark"], ["orleans", "Orléans", "area"], ["kanata", "Kanata", "area"], ["hull", "Hull", "area"], ["lansdowne", "Lansdowne", "landmark"], ["uottawa", "uOttawa", "station"], ["maclaren st", "MacLaren Street", "street"], ["chaple hill south", "Chapel Hill South", "area"],
+    ["marche by", "ByWard Market", "landmark"], ["orleans", "Orléans", "area"], ["kanata", "Kanata", "area"], ["hull", "Hull", "area"], ["lansdowne", "Lansdowne", "landmark"], ["uottawa", "uOttawa", "station"], ["maclaren st", "MacLaren Street", "street"], ["chaple hill south", "Chapel Hill South", "area"], ["tims", "Tim Hortons", "food"],
   ]) { const [first] = flat(city, text); assert.deepEqual([first?.name, first?.kind], [name, kind], text); }
 });
