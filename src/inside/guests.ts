@@ -2,12 +2,12 @@ import { type Seat, SITS } from "../seats/places.ts";
 import type { Put } from "./furnish.ts";
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
 
-export interface Guest { x: number; y: number; z: number; face: number; act: "stand" | "talk" | "hear" | "phone" | "sit"; r: number; who?: "child"; month?: number; always?: boolean; /** Which of the people it is. */ body?: string }
+export interface Guest { x: number; y: number; z: number; face: number; act: "stand" | "talk" | "hear" | "phone" | "sit"; r: number; who?: "child"; month?: number; always?: boolean; /** Which of the people it is. */ body?: string; /** The same number is always the same person, whoever else is there. */ seed?: number }
 export interface Rider { ramp: number; side: -1 | 1; at: number; act: string; turn: number; off: number; look: number }
 const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const ROUND = [0.4, 0.4 + Math.PI / 2 + 0.12, 0.4 + Math.PI - 0.1, 0.4 + Math.PI * 1.5 + 0.06], CHAIR = 0.6, BODY = 0.27, LINE = 0.72, LOOK = 0.85, SOME = 40, WORK = new Set(["workbench", "sewing", "bed"]);
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * u, y - ay - dy * u); };
-const SEATS: Record<string, { spots: [a: number, b: number, turn?: number][]; often: number }> = { dine: { spots: [[-0.3, 0.66, Math.PI], [0.3, 0.66, Math.PI], [-0.3, -0.66], [0.3, -0.66]], often: 0.88 }, dine_two: { spots: [[-0.3, 0.66, Math.PI], [0.3, -0.66]], often: 0.85 }, dine_free: { spots: [[0.3, 0.66, Math.PI]], often: 0.35 }, long_table: { spots: [-1.15, -0.4, 0.35, 1.1].flatMap((a): [number, number, number][] => [[a, 0.76, Math.PI], [a, -0.76, 0]]), often: 0.55 }, sewing: { spots: [[-0.42, 0.62, Math.PI]], often: 0.7 }, steps: { spots: [[-0.9, 0.38], [-0.2, 0.38], [0.7, 0.38]], often: 0.4 }, tree_big: { spots: [0.3, 1.4, 2.7, 4.1, 5.3].map((a): [number, number, number] => [Math.sin(a) * 1.6, Math.cos(a) * 1.6, a * -1]), often: 0.4 }, bench: { spots: [[-0.6, 0], [0, 0], [0.6, 0]], often: 0.5 }, sofa: { spots: [[-0.4, 0.05], [0.4, 0.05]], often: 0.55 }, armchair: { spots: [[0, 0.05]], often: 0.55 } };
+const SEATS: Record<string, { spots: [a: number, b: number, turn?: number][]; often: number }> = { salon: { spots: [[0, 0.3, Math.PI]], often: 0.65 }, dine: { spots: [[-0.3, 0.66, Math.PI], [0.3, 0.66, Math.PI], [-0.3, -0.66], [0.3, -0.66]], often: 0.88 }, dine_two: { spots: [[-0.3, 0.66, Math.PI], [0.3, -0.66]], often: 0.85 }, dine_free: { spots: [[0.3, 0.66, Math.PI]], often: 0.35 }, long_table: { spots: [-1.15, -0.4, 0.35, 1.1].flatMap((a): [number, number, number][] => [[a, 0.76, Math.PI], [a, -0.76, 0]]), often: 0.55 }, sewing: { spots: [[-0.42, 0.62, Math.PI]], often: 0.7 }, steps: { spots: [[-0.9, 0.38], [-0.2, 0.38], [0.7, 0.38]], often: 0.4 }, tree_big: { spots: [0.3, 1.4, 2.7, 4.1, 5.3].map((a): [number, number, number] => [Math.sin(a) * 1.6, Math.cos(a) * 1.6, a * -1]), often: 0.4 }, bench: { spots: [[-0.6, 0], [0, 0], [0.6, 0]], often: 0.5 }, sofa: { spots: [[-0.4, 0.05], [0.4, 0.05]], often: 0.55 }, armchair: { spots: [[0, 0.05]], often: 0.55 } };
 /** Everywhere in the halls where a piece of furniture has a seat, whoever sits there. */
 export const seatsOf = (puts: readonly Put[]): Seat[] => puts.flatMap((p) => {
   const at = (a: number, b: number, face: number | null): Seat => { const x = p.x - Math.sin(p.turn) * a + Math.cos(p.turn) * b, y = p.y + Math.cos(p.turn) * a + Math.sin(p.turn) * b; return { x, y, z: p.z + SITS, face: face ?? Math.atan2(p.y - y, p.x - x) }; }, size = p.size ?? 1;
@@ -23,13 +23,13 @@ export function* placing(s: Story, puts: readonly Put[], plan: Plan, seed = s.le
   const from = (p: Put, a: number, b: number): Point => [p.x - Math.sin(p.turn) * a + Math.cos(p.turn) * b, p.y + Math.cos(p.turn) * a + Math.sin(p.turn) * b];
   for (const p of here) {
     const seat = SEATS[p.id];
-    if (seat) for (const [a, b, turn = 0] of seat.spots) if (chance() < seat.often) { const [x, y] = from(p, a * (p.size ?? 1), b * (p.size ?? 1)); add(x, y, p.turn + turn, "sit"); }
+    if (seat) for (const [a, b, turn = 0] of seat.spots) if (chance() < seat.often) { const [x, y] = from(p, a * (p.size ?? 1), b * (p.size ?? 1)); add(x, y, p.turn + turn, "sit"); if (p.id === "salon") add(...from(p, 0.42, 0.86), p.turn + Math.PI + 0.45, "talk"); }
     if (WORK.has(p.id) && chance() < 0.55) { const [x, y] = from(p, (chance() - 0.5) * 0.8, -0.78); if (free(x, y, 0.2, p)) add(x, y, p.turn, chance() < 0.7 ? "phone" : "hear"); }
     if (p.id === "counter_hot" || p.id === "counter_till") {
       const till = p.id === "counter_till", hall = (x: number, y: number) => on(s.plates, x, y) && hard.every((w) => near(w, x, y) > BODY + 0.05 || s.rooms.some((r) => r.glass.includes(w))) && out.every((g) => Math.hypot(g.x - x, g.y - y) > 0.55), [cx, cy] = from(p, till ? 0.3 : (chance() - 0.5) * 0.9, -0.76);
       add(cx, cy, p.turn, till ? "talk" : "phone");
       out[out.length - 1].always = true;
-      const many = till ? 1 + Math.floor(chance() * 5) : chance() < 0.5 ? 1 : 0;
+      const most = s.rooms.length === 1 ? s.rooms[0].line : undefined, many = Math.min(most ?? Infinity, till ? 1 + Math.floor(chance() * 5) : chance() < 0.5 ? 1 : 0);
       for (let k = 0; k < many; k += 1) { const [x, y] = from(p, till ? 0.2 + 0.14 * Math.sin(k * 2.1) : (chance() - 0.5) * 1.4, 0.98 + k * LINE); if (!hall(x, y)) break; add(x, y, p.turn + Math.PI + (chance() - 0.5) * 0.4, chance() < 0.3 ? "phone" : k === 0 && till ? "hear" : "stand"); }
       yield "more";
     }
@@ -41,13 +41,14 @@ export function* placing(s: Story, puts: readonly Put[], plan: Plan, seed = s.le
     const own = here.filter((p) => on(r.floor, p.x, p.y)), inside = ([x, y]: Point, but?: Put) => on(r.floor, x, y) && free(x, y, undefined, but);
     for (const till of own.filter((p) => p.id === "till")) {
       const back = from(till, 0.1, -0.75);
-      if (inside(back, till)) add(...back, till.turn, "stand");
-      const many = Math.floor(chance() * (busy(r) * 9));
+      if (r.puts || inside(back, till)) add(...back, till.turn, "stand");
+      if (r.puts) out[out.length - 1].always = true;
+      const many = Math.min(r.line ?? Infinity, Math.floor(chance() * (busy(r) * 9)));
       for (let k = 0; k < many; k += 1) { const [x, y] = from(till, 0.12 * Math.sin(k * 2.1), 0.85 + k * LINE); if (!inside([x, y], till)) break; add(x, y, till.turn + Math.PI + (chance() - 0.5) * 0.3, chance() < 0.35 ? "phone" : "stand"); }
     }
     for (const [k, p] of own.entries()) {
       if (k % SOME === SOME - 1) yield "more";
-      if (p.id === "till" || p.id === "column" || p.id === "gable" || p.id === "podium" || p.id.startsWith("counter_") || SEATS[p.id] || WORK.has(p.id) || p.id === "food_table" || chance() > 0.12 + busy(r) * 0.25) continue;
+      if (p.hangs || p.id === "till" || p.id === "column" || p.id === "gable" || p.id === "podium" || p.id.startsWith("counter_") || SEATS[p.id] || WORK.has(p.id) || p.id === "food_table" || chance() > 0.12 + busy(r) * 0.25) continue;
       const [x, y] = from(p, (chance() - 0.5) * p.w * 0.5, p.d / 2 + 0.5 + BODY);
       if (inside([x, y], p)) add(x, y, p.turn + Math.PI, "stand");
     }

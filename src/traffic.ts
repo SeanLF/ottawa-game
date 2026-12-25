@@ -40,6 +40,7 @@ import type { Box } from "./transit/sight";
 import { drive, garage, packed, type Vehicle, type Yard } from "./wheels";
 import { buses as school, cabs, much } from "./day";
 import { dressed } from "./taking/livery.ts";
+import { type Leg, lampsOf, leads, nearest, rescue } from "./street/rescue.ts";
 import { hailed, hails, NODS } from "./seats/hail.ts";
 import { offered } from "./seats/places.ts";
 import { layers } from "./world";
@@ -49,7 +50,7 @@ type Fleet = "cars" | "bikes" | "buses" | "ploughs" | "carts";
 interface Rule { accelerate: number; brake: number; gap: number; headway: number; pace?: number; turn?: number }
 interface Crew { route: [way: number, forth: boolean][]; gang: Ride[] }
 interface Path { at: number[]; up: number[]; far: number[]; pace: number[] }
-export interface Ride { /** He left it here: it is not cleared away with the rest. */ kept?: boolean; harm?: Harm; /** When he last was on his way onto it, how long it has waited for him, and how it climbs. */ calls?: number; waited?: number; /** Its driver has seen him. */ nods?: boolean; /** When its driver last flashed the lights at him. */ blinks?: number; /** Until when he goes on faster, because somebody behind him honked. */ urged?: number; /** Stopped at the side: by a patrol car, as that patrol car, or after a bump. */ halt?: { until: number; as: "stopped" | "patrol" | "bumped" }; /** The car a patrol follows. */ after?: Ride; /** Until then its roof lights are on, for him. */ wails?: number; /** He was stopped once and minds his speed. */ meek?: boolean; /** Until then he looks at his phone and not at the road. */ blind?: number; rise?: number; fleet: Fleet; kind: number; path: Path; s: number; v: number; way: number; forth: boolean; lane: number; paint: THREE.Color; front: number; rear: number; wide: number; tall: number; model: string; gap: number; lead: number; wait: number; x: number; y: number; z: number; dx: number; dy: number; move: Motion; rider: Rider | null; /** The horse before it and its driver. */ team?: Team; draw: number; look: number; yard: Yard | null; crew: Crew | null; gear?: Gear; leg: number; file: number; off: number; slide: number; goal: number; calm: number; peek: number; turned: number; rang: number; gates: Gate[]; seen: number; by: unknown; legs: { key: number; lane: number; end: number }[]; own: number; nerve: Nerve; /** Turning round in the street: the way, and how far along it. */ turn: Turning | null; /** Metres to the left of its lane, to get past something that stands there. */ over: number; /** The driver is gone, the door is open. */ left: boolean; open: number; /** Whether its driver has seen him: since when he is in the way, and how long the foot takes to the brake. */ eyes?: { since: number; last: number; slow: number; honks: boolean }; him?: boolean; /** What stands before it has nobody at the wheel. */ stuck?: boolean; /** Somebody drove into it: it slides aside and stands for a while. */ hit?: { until: number; x: number; y: number; vx: number; vy: number } }
+export interface Ride { /** He left it here: it is not cleared away with the rest. */ kept?: boolean; harm?: Harm; /** When he last was on his way onto it, how long it has waited for him, and how it climbs. */ calls?: number; waited?: number; /** Its driver has seen him. */ nods?: boolean; /** When its driver last flashed the lights at him. */ blinks?: number; /** Until when he goes on faster, because somebody behind him honked. */ urged?: number; /** Stopped at the side: by a patrol car, as that patrol car, or after a bump. */ halt?: { until: number; as: "stopped" | "patrol" | "bumped" | "aside" | "called" }; /** Somebody needs it: the streets that lead there, the place, how far before the end of the last street it stops, and whether it is there. */ call?: { route: readonly Leg[]; x: number; y: number; stops: number; rest: number | null; /** For how long it has not come on. */ held: number; there: boolean }; /** The car a patrol follows. */ after?: Ride; /** Until then its roof lights are on, for him. */ wails?: number; /** He was stopped once and minds his speed. */ meek?: boolean; /** Until then he looks at his phone and not at the road. */ blind?: number; rise?: number; fleet: Fleet; kind: number; path: Path; s: number; v: number; way: number; forth: boolean; lane: number; paint: THREE.Color; front: number; rear: number; wide: number; tall: number; model: string; gap: number; lead: number; wait: number; x: number; y: number; z: number; dx: number; dy: number; move: Motion; rider: Rider | null; /** The horse before it and its driver. */ team?: Team; draw: number; look: number; yard: Yard | null; crew: Crew | null; gear?: Gear; leg: number; file: number; off: number; slide: number; goal: number; calm: number; peek: number; turned: number; rang: number; gates: Gate[]; seen: number; by: unknown; legs: { key: number; lane: number; end: number }[]; own: number; nerve: Nerve; /** Turning round in the street: the way, and how far along it. */ turn: Turning | null; /** Metres to the left of its lane, to get past something that stands there. */ over: number; /** The driver is gone, the door is open. */ left: boolean; open: number; /** Whether its driver has seen him: since when he is in the way, and how long the foot takes to the brake. */ eyes?: { since: number; last: number; slow: number; honks: boolean }; him?: boolean; /** What stands before it has nobody at the wheel. */ stuck?: boolean; /** Somebody drove into it: it slides aside and stands for a while. */ hit?: { until: number; x: number; y: number; vx: number; vy: number } }
 interface Turning { way: Pose[]; k: number; to: number; forth: boolean; line: number[] }
 interface Post { x: number; y: number; r: number; /** How it moves, when it does. */ vx?: number; vy?: number }
 const NOWHERE: readonly Post[] = [], GIVES = 1.2;
@@ -61,7 +62,7 @@ export interface Parked { harm?: Harm; model: string; paint: string; x: number; 
 interface Disc { x: number; y: number; z: number; r: number; who: Ride | Box | null; walks: Walker | null; stuck: boolean; him: boolean }
 interface Walker { x: number; y: number; z: number; kind?: number; shy?: Shy }
 interface Ground { solid: (x: number, y: number) => boolean; posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[]; height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; people: () => Walker[]; buses?: () => Box[]; /** Who drives this one, by name. */ drives?: (r: Ride) => string | null; /** Somebody gets off and is a walker from now on. */ alight?: (id: string, at: { x: number; y: number; z: number; face: number }, from: { x: number; y: number }, model: string) => void; swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
-const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 220, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, LEANS = 0.1, STEERED = 0.35, TIGHT = 6, TRUCK = 1.35, LANES = 8, LIES = 1.36, PASS = 3.1, /** The lamps of a machine that nobody sits in are out. */ DARK = 2, SHY = 2.2, SLAMS = 7.5, PANIC = 4.2, LITTER = 60, NEWS = 90, FALLS = 1.5, BACK = 10, FORE = 80, BLINKS = 0.9, JAM = 5;
+const REACH = 300, NEAR = 55, GRID = 64, CELL = 5, MOST = 220, AHEAD = 42, WHOLE = 180, SPARE = 2.4, FULL = 3, THICK = 0.3, WEARY = 60, BERTH = 0.5, ROOM = 0.15, LEANS = 0.1, STEERED = 0.35, TIGHT = 6, TRUCK = 1.35, LANES = 8, LIES = 1.36, PASS = 3.1, /** The lamps of a machine that nobody sits in are out. */ DARK = 2, SHY = 2.2, SLAMS = 7.5, PANIC = 4.2, LITTER = 60, NEWS = 90, FALLS = 1.5, BACK = 10, FORE = 80, BLINKS = 0.9, JAM = 5, /** So many metres before the place it begins to brake. */ SLOWS = 48, /** Places to start from that are in the middle of a junction. */ TRIED = 8;
 /** A place on a path. Hundreds are asked for in every frame, so `spot` fills the one it is given. */
 interface Spot { k: number; x: number; y: number; dx: number; dy: number; up: boolean; pace: number }
 /** Cars on duty, with their share among the kinds and their own paint. */
@@ -79,7 +80,7 @@ const chosen = <T extends string>(table: Record<T, number>, toss: number): T => 
 const spread = async <T>(work: Generator<void, T>): Promise<T> => { for (let t = performance.now(); ;) { const step = work.next(); if (step.done) return step.value; if (performance.now() - t > 5) { await new Promise((go) => { setTimeout(go); }); t = performance.now(); } } };
 export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const json = <T>(url: string) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });
-  const [net, riders, ...lists] = await Promise.all([drives(), crowd(scene), ...["index", "school-1", "police-1", "bikes-2", "helmets", "motorcycle-1"].map((name) => json<Vehicle[]>(`/models/rides/${name}.json?3`))]), list = lists.flat();
+  const [net, riders, ...lists] = await Promise.all([drives(), crowd(scene), ...["index", "school-1", "police-1", "rescue-1", "bikes-2", "helmets", "motorcycle-1"].map((name) => json<Vehicle[]>(`/models/rides/${name}.json?3`))]), list = lists.flat();
   const chance = lots(Math.floor(Math.random() * 1e9) + 3), arms = new Map<number, number[]>(), near = new Map<string, Set<number>>(), signs = new Map<number, number[]>();
   const ways: Way[] = net.ways.map(([a, b, f, back, wide, kmh, rank, up, bike, ...at], me2) => {
     const far = [0];
@@ -134,7 +135,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     const w = ways[r.way], bike = r.fleet === "bikes", slow = r.fleet === "carts" ? rules.carts.fast : Infinity, node = w.ends[r.forth ? 1 : 0], n = r.path.far.length, hx = r.path.at[n * 2 - 2] - r.path.at[n * 2 - 4], hy = r.path.at[n * 2 - 1] - r.path.at[n * 2 - 3], lh = Math.hypot(hx, hy) || 1;
     const plan = bike ? [] : planOf(r.way, r.forth);
     let best = -9, to = -1, forth = true, on: Turn = "on";
-    const set = r.crew?.route[r.leg + 1], tracks = r.after ? follows(r.way * 2 + Number(r.forth), r.after.legs, (key) => key >> 1 !== r.way && ways[key >> 1].ends[key & 1 ? 0 : 1] === node) : null;
+    const set = r.crew?.route[r.leg + 1] ?? r.call?.route[r.leg + 1], tracks = r.after ? follows(r.way * 2 + Number(r.forth), r.after.legs, (key) => key >> 1 !== r.way && ways[key >> 1].ends[key & 1 ? 0 : 1] === node) : null;
     if (r.after && !tracks) r.after = undefined;
     if (tracks) { to = tracks.key >> 1; forth = (tracks.key & 1) === 1; } else if (set) [to, forth] = set; else for (const k of arms.get(node) ?? []) {
       const o = ways[k];
@@ -148,12 +149,14 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (worth > best) { best = worth; to = k; forth = out; on = turn; }
     }
     if (to < 0) return false;
-    if (r.crew) { if (!set) r.crew.route.push([to, forth]); r.leg += 1; }
+    if (r.crew && !set) r.crew.route.push([to, forth]);
+    if (r.crew || r.call) r.leg += 1;
     const name = () => `${r.way} ${r.forth} ${bike ? "b" : r.lane}`, was = name();
     r.way = to;
     r.forth = forth;
     r.lane = r.crew ? berth(ways[to].lanes[forth ? 0 : 1], r.file) : bike ? 0 : exit(r.lane, plan, on, Math.max(1, ways[to].lanes[forth ? 0 : 1]), (n) => queued[(to * 2 + Number(forth)) * LANES + n] + chance());
     if (tracks) r.lane = tracks.lane;
+    if (r.call && r.leg === r.call.route.length - 1) r.lane = Math.max(1, ways[to].lanes[forth ? 0 : 1]) - 1;
     let line = track(ways[to], forth, r.lane, bike);
     if (!net.trim[node] && Math.hypot(line[0] - r.path.at[n * 2 - 2], line[1] - r.path.at[n * 2 - 1]) > 0.6) { shorten(r.path, r.s + r.front + 2); line = trimmed(line, TAPER, 0); }
     join(r.path, line, ways[to], rules[r.fleet]);
@@ -196,7 +199,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   /** What the law and bad luck do to a driver: a patrol car stops the one it follows, and one who looks at his phone rolls into the car ahead. */
   const strict = (r: Ride, far: number): void => {
     const { patrol, bump } = manners, o = r.after, calm = (q: Ride): boolean => q.nerve.does === "rides" && !q.turn && !q.over && !q.left, some = ([a, b]: number[]): number => a + chance() * (b - a);
-    if (r.halt && clock > r.halt.until) { r.halt = undefined; r.over = 0; r.meek = true; r.after = undefined; }
+    if (r.halt && clock > r.halt.until) { r.meek ||= r.halt.as !== "aside"; r.halt = undefined; r.over = 0; r.after = undefined; }
     if (r.halt) { r.over = r.v > 0.1 && r.halt.as !== "bumped" ? -patrol.aside : r.over; return; }
     if (o && !rides.includes(o)) r.after = undefined;
     else if (o && !o.halt && far < patrol.sees && o.v > 3 && calm(r) && calm(o) && Math.hypot(o.x - r.x, o.y - r.y) < patrol.near && r.legs[0].key === o.legs[0].key && ways[o.legs[0].key >> 1].pace < 20 && o.gates.every((g) => g.b < o.s + o.rear || g.a - o.s > patrol.free) && r.gates.every((g) => g.b < r.s + r.rear || g.a - r.s > patrol.free)) {
@@ -216,6 +219,47 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       r.halt = { until: until + 3, as: "bumped" };
       noise.bump(r);
     } else if (clock - bumped > bump.again && fault(r.own) === "dreams" && by?.yard && by.fleet === "cars" && !by.halt && !r.meek && far < bump.sees && r.v > 2 && by.v < 1 && r.gap < bump.from && r.gap > 2 && calm(r) && calm(by)) { bumped = clock; r.blind = clock + 6; }
+  };
+  /** The one that is called: it takes the streets that lead there, and starts out of his sight. */
+  const send = (model: string, to: { x: number; y: number }, tried: readonly string[] = []): Ride | null => {
+    const kind = street.list.findIndex((v) => v.id === model), car = street.list[kind], paint = duty[model]?.paint, row = rescue.kinds[model as keyof typeof rescue.kinds], around = new Set<number>();
+    if (kind < 0 || !paint || !row || street.slots.length < 1 + HELD) return null;
+    for (let i = -1; i < 2; i += 1) for (let j = -1; j < 2; j += 1) for (const k of near.get(`${Math.floor(to.x / GRID) + i},${Math.floor(to.y / GRID) + j}`) ?? []) around.add(k);
+    const goal = nearest(ways, around, to, rescue.near), path: Path = { at: [], up: [], far: [], pace: [] };
+    const begins = ([way, forth]: Leg): number => Math.max(1, ways[way].lanes[forth ? 0 : 1]) - 1, laid = ([way, forth]: Leg): Path => { const line: Path = { at: [], up: [], far: [], pace: [] }; join(line, track(ways[way], forth, begins([way, forth]), false), ways[way], rules.cars); return line; };
+    const starts = (far: number) => (leg: Leg, along: number): boolean => { if (tried.includes(`${leg} ${along}`)) return false; const line = laid(leg), end = line.far[line.far.length - 1]; if (!(end > along + 4) || crossings.tight.has(leg[0])) return false; const p = spot(line, along), off = Math.hypot(p.x - me.x, p.y - me.y), ahead2 = (p.x - me.x) * Math.cos(me.look) + (p.y - me.y) * Math.sin(me.look); return off > rescue.close && off < REACH && (off > far || ahead2 < off * 0.3 || !clearSight(p)) && height(p.x, p.y, p.up) !== null && free(p.x, p.y, 6); };
+    /** Where every street is in his sight it comes from farther away. */
+    const way = goal && (leads(ways, arms, goal, rescue, starts(150)) ?? leads(ways, arms, goal, { from: rescue.from / 2, to: rescue.to * 1.5 }, starts(rescue.from)));
+    if (!way) return null;
+    const [first] = way.route;
+    Object.assign(path, laid(first));
+    const p = spot(path, way.along), z = height(p.x, p.y, p.up) ?? 0;
+    const r: Ride = { fleet: "cars", kind, path, s: way.along, v: p.pace * 0.7, way: first[0], forth: first[1], lane: begins(first), paint: new THREE.Color(paint), front: car.front, rear: car.rear, wide: Math.min(car.wide, 2.75) - 0.3, tall: car.tall, model, gap: 99, lead: 0, wait: 0, x: p.x, y: p.y, z, dx: p.dx, dy: p.dy, move: start(Math.atan2(p.dy, p.dx), chance()), rider: null, draw: -1, look: Math.floor(chance() * 4), yard: street, crew: null, leg: 0, file: 0, off: 0, slide: 0, goal: 0, calm: Infinity, peek: 0, turned: -9, rang: -9, gates: [], seen: way.along, by: null, own: Math.floor(chance() * 4096), nerve: unshaken(), turn: null, over: 0, left: false, open: 0, legs: [{ key: first[0] * 2 + Number(first[1]), lane: begins(first), end: path.far[path.far.length - 1] }], call: { route: way.route, ...to, stops: row.stops, rest: null, held: 0, there: false } };
+    while (extend(r) && unknown(r));
+    if (pocket(r, crossings)) return tried.length < TRIED ? send(model, to, [...tried, `${first} ${way.along}`]) : null;
+    r.draw = street.slots.pop() ?? -1;
+    rides.push(r);
+    lay(r.x, r.y, r.z, 2, r);
+    return r;
+  };
+  const clearSight = ({ x, y }: { x: number; y: number }): boolean => { const ex = x - me.x, ey = y - me.y, far = Math.hypot(ex, ey); for (let d = 2; d < far - 1; d += 2) if (world.solid(me.x + ex * d / far, me.y + ey * d / far)) return false; return true; };
+  /** Metres until the place where it is needed: Infinity while that street is not in its path yet. */
+  const until = (r: Ride): number => {
+    const { call } = r, [way, forth] = call!.route[call!.route.length - 1], key = way * 2 + Number(forth), k = r.legs.findIndex((l) => l.key === key), leg = r.legs[k];
+    if (r.leg < call!.route.length - 1) return Infinity;
+    if (!leg) return 0;
+    if (call!.rest === null) { let least = Infinity; for (let s = k ? r.legs[k - 1].end : 0; s < leg.end; s += 1) { const q = spot(r.path, s), e = Math.hypot(q.x - call!.x, q.y - call!.y); if (e < least) { least = e; call!.rest = leg.end - s + call!.stops; } } }
+    return leg.end - (call!.rest ?? 0) - r.s;
+  };
+  /** Its work is done: it is a car like the others again. */
+  const released = (r: Ride): void => { r.call = r.halt = undefined; r.over = 0; };
+  /** Everybody ahead of a siren goes to the side and stands. Before a junction, where nobody can get past them, and when it has waited behind them for long, they drive on instead. */
+  const yields = (from: { x: number; y: number; dx: number; dy: number }, held = 0): void => {
+    for (const r of rides) {
+      const ex = r.x - from.x, ey = r.y - from.y, along = ex * from.dx + ey * from.dy, gate = r.gates[0];
+      if (r === from || r.fleet !== "cars" || r.call || r.left || r.turn || (r.halt && r.halt.as !== "aside") || along < 3 || along > rescue.ahead || Math.abs(ey * from.dx - ex * from.dy) > rescue.corridor || r.dx * from.dx + r.dy * from.dy < 0.5) continue;
+      if (held > rescue.stuck / 2 || ways[r.way].lanes[0] + ways[r.way].lanes[1] < 2 || (gate && (gate.held || gate.a - r.s - r.front < rescue.gate))) { if (r.halt) { r.halt = undefined; r.over = 0; } r.urged = uni.uT.value + rescue.stuck; } else if (uni.uT.value > (r.urged ?? 0)) r.halt = { until: clock + rescue.stands, as: "aside" };
+    }
   };
   const arrive = (fleet: "cars" | "bikes" | "ploughs" | "carts", early: boolean) => {
     const bike = fleet === "bikes", rule = rules[fleet], cart = fleet === "carts", old = past(), yard = fleet === "ploughs" ? depot : cart ? stable?.yard ?? null : street, reach = bike ? 190 : REACH, crews = fleet === "ploughs" ? rules.ploughs : null, full = fleet === "cars" || cart ? peak(much("cars", me.x, me.y)) : 0;
@@ -298,8 +342,9 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     return false;
   };
   const may = {
-    green: (m: Mover, g: Gate) => { if (g.light < 0 || !lit() || (m as Ride).nerve.does === "flees") return true; const [x, y] = spotOn(m.path, g.a - 1), [u, v] = spotOn(m.path, g.a), slack = (m as Ride).fleet === "cars" ? late((m as Ride).own) : 0; return green(g.light, u - x, v - y, clock) || (slack > 0 && green(g.light, u - x, v - y, clock - slack)); },
+    green: (m: Mover, g: Gate) => { if (g.light < 0 || !lit() || (m as Ride).nerve.does === "flees") return true; const [x, y] = spotOn(m.path, g.a - 1), [u, v] = spotOn(m.path, g.a), slack = (m as Ride).fleet === "cars" ? late((m as Ride).own) : 0; return green(g.light, u - x, v - y, clock) || ((m as Ride).call !== undefined && m.v < rescue.red) || (slack > 0 && green(g.light, u - x, v - y, clock - slack)); },
     room: (m: Mover, g: Gate) => {
+      if (((m as Ride).call?.held ?? 0) > rescue.stuck / 2) return true;
       const own = m.front - m.rear + SPARE, next = m.gates[m.gates.indexOf(g) + 1], end = next && !next.held ? next.a : Infinity;
       let need = own;
       for (const o of rides) if (o !== m && holds(o, g.knot, g.exit)) need += o.front - o.rear + SPARE;
@@ -407,7 +452,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       return;
     }
     const by = r.by as Partial<Ride> | null, stands = by?.halt ? true : by?.nerve ? halts(by.nerve) : rounds(quiet() < NEWS, Boolean(r.team), Boolean(r.him || r.stuck), tired(r.wait, r.own));
-    if (!stands || r.gap > 9 || r.wait < (by ? 0.8 : 3)) return;
+    if (!stands || r.gap > 9 || (!r.call && r.wait < (by ? 0.8 : 3))) return;
     const leg = r.legs[0], w = ways[leg.key >> 1], forth = (leg.key & 1) === 1, lateral = lane(w, forth, leg.lane, false), need = r.gap + (by?.front ?? 1) - (by?.rear ?? -1) + long + 5, gate = r.gates[0];
     if (lateral - PASS < -(w.lanes[0] + w.lanes[1]) * w.wide / 2 + 1 || (gate && (gate.held || gate.a - r.s < need))) return;
     for (let d = r.rear - 5; d < need + 30; d += 1.7) { spot(p, Math.max(0, r.s + d), 1, at); const x = at.x - at.dy * PASS, y = at.y + at.dx * PASS; if (!bare(r, x, y, r.wide / 2 + 0.25, d > need) || (d < need && world.solid(x, y))) return; }
@@ -445,7 +490,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     load.fill(0);
     queued.fill(0);
     for (const r of rides) { while (r.legs.length > 1 && r.legs[0].end < r.s + r.rear) r.legs.shift(); if (r.fleet !== "bikes") for (const { key: k, lane: n } of r.legs) count(k, n, r.front - r.rear + 2); }
-    for (const r of rides) { if (!r.kept) have[r.fleet] += one(r); for (let d = r.rear + 1; d <= r.front - 0.6; d += 1.9) lay(r.x + r.dx * d, r.y + r.dy * d, r.z, r.wide / 2, r); if (r.fleet === "bikes") lay(r.x, r.y, r.z, 0.45, r); }
+    for (const r of rides) { if (!r.kept && !r.call) have[r.fleet] += one(r); for (let d = r.rear + 1; d <= r.front - 0.6; d += 1.9) lay(r.x + r.dx * d, r.y + r.dy * d, r.z, r.wide / 2, r); if (r.fleet === "bikes") lay(r.x, r.y, r.z, 0.45, r); }
     for (const b of world.buses?.() ?? []) for (let d = b.rear + 1.1; d < b.front - 0.6; d += 1.9) lay(b.x + b.dx * d, b.y + b.dy * d, b.z, b.wide / 2, b);
     for (const p of world.people()) lay(p.x, p.y, p.z, 0.35, null, p);
     if (me.lift < 2.5 && !offered.carried) lay(me.x, me.y, NaN, 0.8, null, null, true);
@@ -466,9 +511,9 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       let open = !r.turn;
       while (open && unknown(r)) open = extend(r);
       const left2 = p.far[p.far.length - 1] - r.s;
-      if (!r.kept && (far > (bike ? 220 : REACH * 1.12) || (!r.turn && left2 < r.front + 0.5) || (r.left && quiet() > LITTER && unseen(r, far)) || !want[r.fleet] || (have[r.fleet] > want[r.fleet] * 1.2 && far > 90) || (r.wait > WEARY && !r.crew && unseen(r, far)))) { have[r.fleet] -= one(r); gone(k); continue; }
+      if (r.call ? era || !on.cars || (!r.turn && left2 < r.front + 0.5) : !r.kept && (far > (bike ? 220 : REACH * 1.12) || (!r.turn && left2 < r.front + 0.5) || (r.left && quiet() > LITTER && unseen(r, far)) || !want[r.fleet] || (have[r.fleet] > want[r.fleet] * 1.2 && far > 90) || (r.wait > WEARY && !r.crew && unseen(r, far)))) { if (!r.call) have[r.fleet] -= one(r); gone(k); continue; }
       const fleet: Scared | null = bike ? "bikes" : r.fleet === "cars" || r.fleet === "carts" ? r.fleet : null, team = r.team ?? null, drawn = team ? r.yard?.list[r.kind].drawn ?? null : null;
-      if (fleet && (awake || r.nerve.does !== "rides")) {
+      if (fleet && !r.call && (awake || r.nerve.does !== "rides")) {
         const was = r.nerve.does, plan: { now: Turning | null } = { now: null }, can = (): Can => { plan.now = about(r); const amid = !bike && r.gates.some((g) => g.held); return { turns: plan.now !== null, leaves: !amid && (bike ? !!r.rider && !r.rider.child : r.model !== "schoolbus" && !team), stands: !amid }; };
         const done = was === "leaves" ? r.v < 0.3 && now - r.nerve.since > (bike ? 0.35 : 0.9) && (bike || r.open >= 1) : was === "turns" && r.turn === null;
         r.nerve = feels(r.nerve, fleet, { t: now, dt, own: r.own, news: alarm.heard(r, r.nerve.heard, now, (a) => views(r, a)), x: r.x, y: r.y, dx: r.dx, dy: r.dy, v: r.v, can, done });
@@ -491,13 +536,20 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (r.turn && turned(r, r.turn, dt)) rejoin(r, r.turn);
       if (r.s > 160 && !r.turn) { const cut = spot(p, r.s - 40).k - 1, base = p.far[cut]; p.at.splice(0, cut * 2); p.up.splice(0, cut); p.pace.splice(0, cut); p.far = p.far.slice(cut).map((v) => v - base); r.s -= base; r.seen -= base; for (const l of r.legs) l.end -= base; for (const g of r.gates) { g.edge -= base; g.a -= base; g.b -= base; g.trace = null; } }
       spot(p, r.s + r.front * 0.5, 1, mid);
-      if (!r.turn && (frame + r.look) % (bike ? 6 : 3) === 0) { if (bike) weave(r, clock); else { see(r); if ((r.fleet === "cars" || team) && !r.left && (r.over || r.wait > 0.8) && !r.halt) passes(r); } }
+      if (!r.turn && (frame + r.look) % (bike ? 6 : 3) === 0) { if (bike) weave(r, clock); else { see(r); if ((r.fleet === "cars" || team) && !r.left && (r.over || r.wait > 0.8 || r.call) && !r.halt) passes(r); } }
+      const rest = r.call && !r.call.there ? until(r) : Infinity;
+      if (r.call && !r.call.there) {
+        r.call.held = r.v < 0.3 ? r.call.held + dt : 0;
+        if ((frame + r.look) % 12 === 0) yields(r, r.call.held);
+        if (rest < SLOWS / 2 && r.gap > rest && !r.halt && !r.over) r.halt = { until: Infinity, as: "called" };
+        if (rest < 1 || (r.call.held > rescue.stuck && Math.hypot(r.call.x - r.x, r.call.y - r.y) < rescue.near * Math.min(2, r.call.held / rescue.stuck))) { r.call.there = true; r.halt = { until: Infinity, as: "called" }; }
+      }
       /** A carriage stops for somebody at the kerb who looks at it, and for him while he gets on. */
-      const asks = uni.uT.value - (r.calls ?? -9) < 0.3, left3 = team && !r.left && !asks && far < 60 && (r.waited ?? 0) < WAITED ? hailed(hails.him, r, HALTS, KERB, undefined, r.nods ? NODS : SEES) : null, stops = asks || left3 !== null || r.halt !== undefined, eased = Math.sqrt(2 * EASY * Math.max(0, left3 ?? 0));
+      const asks = uni.uT.value - (r.calls ?? -9) < 0.3, left3 = team && !r.left && !asks && far < 60 && (r.waited ?? 0) < WAITED ? hailed(hails.him, r, HALTS, KERB, undefined, r.nods ? NODS : SEES) : rest < SLOWS ? Math.max(0, rest) : null, stops = asks || left3 !== null || r.halt !== undefined, eased = Math.sqrt(2 * EASY * Math.max(0, left3 ?? 0));
       r.nods = left3 !== null;
       if (team) r.waited = far > FORGETS ? 0 : (r.waited ?? 0) + (left3 !== null && r.v < 0.3 ? dt : 0);
       if (r.fleet === "cars" && !team && !past()) strict(r, far);
-      const wish = Math.max(0.01, Math.min(Math.max(2, Math.min(mid.pace, spot(p, r.s + r.front + r.v * 1.1, 1, soon).pace)) * (r.fleet === "cars" && !r.meek && !r.after && Math.min(mid.pace, soon.pace) > (rule.turn ?? 0) + 0.5 ? Math.max(hurry(r.own), uni.uT.value < (r.urged ?? 0) ? 1.25 : 0) : 1) * (r.crew ? pack(r) : drawn ? drawn.pace : uni.uSeason.value.x > 0.5 ? 0.8 : 1) * (wild ? (mid.pace > (rule.turn ?? 0) + 0.5 ? wild.pace : 1.2) : 1), bike ? r.calm : Infinity, wild?.top ?? Infinity, r.over ? 6 : Infinity)), dv = r.v - r.lead, brake = rule.gap + Math.max(0, r.v * rule.headway * (wild?.close ?? 1) + r.v * dv / (2 * Math.sqrt(rule.accelerate * rule.brake))), slam = nerve !== null && halts(nerve) && !(bike && nerve.does === "starts" && r.v < SHY), pull = r.turn ? 0 : (r.blind ?? 0) > clock ? (r.v > manners.bump.speed ? -1.5 : 0.4) : slam ? (r.v > 0 ? -SLAMS : 0) : Math.max(-7, rule.accelerate * (wild?.pull ?? 1) * (1 - (r.v / wish) ** 4 - (brake / Math.max(r.gap, 0.3)) ** 2));
+      const wish = Math.max(0.01, Math.min(Math.max(2, Math.min(mid.pace, spot(p, r.s + r.front + r.v * 1.1, 1, soon).pace)) * (r.fleet === "cars" && !r.meek && !r.after && Math.min(mid.pace, soon.pace) > (rule.turn ?? 0) + 0.5 ? Math.max(hurry(r.own), uni.uT.value < (r.urged ?? 0) ? 1.25 : 0, r.call ? rescue.pace : 0) : 1) * (r.crew ? pack(r) : drawn ? drawn.pace : uni.uSeason.value.x > 0.5 ? 0.8 : 1) * (wild ? (mid.pace > (rule.turn ?? 0) + 0.5 ? wild.pace : 1.2) : 1), bike ? r.calm : Infinity, wild?.top ?? Infinity, r.over ? 6 : Infinity)), dv = r.v - r.lead, brake = rule.gap + Math.max(0, r.v * rule.headway * (wild?.close ?? 1) + r.v * dv / (2 * Math.sqrt(rule.accelerate * rule.brake))), slam = nerve !== null && halts(nerve) && !(bike && nerve.does === "starts" && r.v < SHY), pull = r.turn ? 0 : (r.blind ?? 0) > clock ? (r.v > manners.bump.speed ? -1.5 : 0.4) : slam ? (r.v > 0 ? -SLAMS : 0) : Math.max(-7, rule.accelerate * (wild?.pull ?? 1) * (1 - (r.v / wish) ** 4 - (brake / Math.max(r.gap, 0.3)) ** 2));
       const { hit } = r;
       if (!r.turn) {
         r.v = Math.max(0, r.v + (stops ? Math.min(pull, r.v > eased ? -EASY * 1.25 : pull) : pull) * dt);
@@ -539,7 +591,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const { cars, shade, shapeAt, shadeAt, list: kinds } = r.yard, lamps = kinds[r.kind].lamps;
       if (r.gear && far < 130) { const load = Math.min(1, r.v / rules.ploughs.pace); place.multiply(ray.makeRotationFromEuler(lean.set(...tremble(uni.uT.value + r.draw, load)))); for (const jet of make.jets ?? []) throws.put(place, jet, jet.fume ? 0.5 + 0.5 * load : r.gear.flow, r.z, r.dx * r.v, r.dy * r.v); }
       if (lamps && far < 260) flashes.put(place, lamps);
-      if (!bike && !team && far < 160) { if (nerve?.does === "stands" || (r.halt && r.halt.as !== "patrol")) warns.hazard(place, r, (r.own * 0.6180339887) % 1); if (r.blinks !== undefined && now - r.blinks < BLINKS) warns.flash(place, r, now - r.blinks); if (r.halt?.as === "patrol" || (r.wails ?? 0) > clock) warns.siren(place, manners.patrol.lamps as [number, number, number][]); if (r.open) warns.door(place, r.open, r.paint, { wide: make.wide, tall: r.tall }); }
+      if (!bike && !team && far < 160) { if (nerve?.does === "stands" || (r.halt && r.halt.as !== "patrol" && r.halt.as !== "called")) warns.hazard(place, r, (r.own * 0.6180339887) % 1); if (r.blinks !== undefined && now - r.blinks < BLINKS) warns.flash(place, r, now - r.blinks); if (r.halt?.as === "patrol" || (r.wails ?? 0) > clock || r.call) warns.siren(place, lampsOf(r.model)); if (r.open) warns.door(place, r.open, r.paint, { wide: make.wide, tall: r.tall }); }
       const slot = r.draw, shape = r.kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1);
       cars.setGeometryIdAt(slot, shapeAt[shape]).setMatrixAt(slot, place);
       shade.setGeometryIdAt(slot, shadeAt[r.kind * 2 + 1]).setMatrixAt(slot, place);
@@ -621,6 +673,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const named = (box: object): string | null => { const r = rides.find((one) => one === box); return !r ? null : r.rider?.child ? "" : r.fleet === "bikes" && !r.model.startsWith("motorcycle") ? "bike" : r.fleet === "carts" ? "cart" : r.fleet === "buses" ? "bus" : "car"; };
   const who = (r: Ride): string => (r.rider ? riders.nameOf(r.rider) : "");
   const make = (model: string): Vehicle | undefined => { const home = housed([street, depot, stable?.yard], model); return home?.yard.list[home.kind]; };
-  return { step, rides, unhitch, make, net, dims: (spots: readonly { x: number; y: number }[]): void => { dark = new Set(spots.flatMap(({ x, y }) => lights.at(x, y))); }, lights, limit, patrol, may, who, take, returns, clears, shove, nudge, named, parked, posts, park, unpark, drawn: street.cars };
+  return { step, rides, send, released, yields, unhitch, make, net, dims: (spots: readonly { x: number; y: number }[]): void => { dark = new Set(spots.flatMap(({ x, y }) => lights.at(x, y))); }, lights, limit, patrol, may, who, take, returns, clears, shove, nudge, named, parked, posts, park, unpark, drawn: street.cars };
 };
 export type Traffic = Awaited<ReturnType<typeof traffic>>;

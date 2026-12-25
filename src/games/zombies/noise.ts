@@ -7,7 +7,7 @@ import type { Part } from "./gun.ts";
 import type { Stuff } from "./strikes.ts";
 
 /** How fast the air of a swing goes: a sword cuts high, an axe and a pole push slowly. */
-const MEN = 0.4, PEAKS = 0.1, AIR: Record<BladeId, number> = { bat: 0.86, sword: 1.22, axe: 0.95, pike: 0.84, spade: 0.98, glow: 1.3 };
+const MEN = 0.4, PEAKS = 0.1, AIR: Record<BladeId, number> = { bat: 0.86, sword: 1.22, axe: 0.95, pike: 0.84, spade: 0.98, glow: 1.3, lance: 0.9 };
 /** What no recording was made of. */
 const quiet: Record<string, (c: AudioContext, own: Pick<ReturnType<typeof sounds>, "tone" | "rush">) => void> = {
   snap: (c, { tone, rush }) => { tone(c, 0.5, 0.05, 900, 240, "triangle"); tone(c, 0.35, 0.16, 210, 150, "triangle", undefined, 0.01); rush(c, 0.4, 0.05, 5200, 1800, undefined, 0, "bandpass"); },

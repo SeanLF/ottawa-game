@@ -5,6 +5,7 @@ import { type ReactElement, useRef, useState, useSyncExternalStore } from "react
 import type { World } from "../chrome";
 import { ease } from "./ease.ts";
 import { Cues, Keys, Sf, Sign } from "./glyphs";
+import { Glass } from "./glass";
 import { Levels } from "./levels";
 import { type MiniMap, sized } from "./map";
 import { Leaves } from "./leaves";
@@ -14,7 +15,7 @@ import { Search } from "./search";
 import { Ask, Tell } from "../shell/tell.tsx";
 import { PUBLIC } from "../ways.ts";
 import { Player } from "./radio";
-import { Cash, Corner, Held } from "./status";
+import { Cash, Corner, Held, Life } from "./status";
 import { Settings } from "./settings";
 import { Guide } from "./teach";
 import { makeSpec } from "./spec";
@@ -40,9 +41,9 @@ const useBare = (): boolean => { const kept = useSyncExternalStore(ease.on, () =
 const Where = () => {
   const bare = useBare(), place = useView("place"), size = useView("map"), named = useView("named");
   return (
-    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 h-auto! px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot)", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
-      <p ref={bind("work")} className="mb-0.5 text-right text-[0.8125rem] leading-tight text-balance empty:hidden" />
-      <div className="flex justify-end gap-2">
+    <div data-map={size} className={cn(sized, named && "info", "pointer-events-none! absolute right-3.5 bottom-3.5 mb-2 h-auto! px-1 transition-[width,translate] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-(--foot) touch:top-[calc(var(--h)+1.9rem)] touch:right-auto! touch:bottom-auto! touch:left-3.5 touch:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
+      <p ref={bind("work")} className="mb-0.5 text-right touch:text-left text-[0.8125rem] leading-tight text-balance empty:hidden" />
+      <div className="flex justify-end gap-2 touch:justify-start">
       {named ? <b className="shrink-0 font-semibold whitespace-nowrap">{place}</b> : <Skeleton className="my-0.75 h-3 w-24 bg-white/70 motion-reduce:animate-none" />}
       <span ref={bind("pace")} className="shrink-0 tabular-nums" />
       </div>
@@ -50,11 +51,11 @@ const Where = () => {
   );
 };
 /** What the Mounties hold against him stands over the map, where their dots are. */
-const Hunted = () => { const size = useView("map"), bare = useBare(); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! max-sm:bottom-(--foot)", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-8 w-max" /></div>; };
+const Hunted = () => { const size = useView("map"), bare = useBare(); return <div data-map={size} className={cn(sized, "pointer-events-none! absolute right-3.5 bottom-3.5 h-auto! max-sm:bottom-(--foot) touch:top-3.5 touch:right-auto! touch:bottom-auto! touch:left-3.5 touch:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}><Leaves className="absolute right-0 bottom-8 w-max touch:right-auto touch:bottom-auto touch:left-[calc(100%+1rem)] touch:top-0 touch:flex-row-reverse" /></div>; };
 const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
   const bare = useBare(), size = useView("map"), held = useView("held"), pad = useView("device") === "pad", large = size === "large", drawn = useView("drawn");
   return (
-    <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "absolute right-3.5 bottom-3.5 z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 dark:bg-[#23262a] shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict has-[canvas:focus-visible]:shadow-aim motion-reduce:transition-none max-sm:bottom-(--foot) data-[map=large]:bottom-[calc(var(--foot)+var(--under))]", bare && "invisible")}>
+    <Card role="region" aria-label="Map" data-map={size} onPointerEnter={chart.enter} onPointerLeave={chart.leave} className={cn(sized, "absolute right-3.5 bottom-3.5 z-10 gap-0 rounded-xl bg-[#f4f2ed] py-0 dark:bg-[#23262a] shadow-lift ring-0 transition-[width,height,bottom] duration-220 ease-sheet contain-strict has-[canvas:focus-visible]:shadow-aim motion-reduce:transition-none max-sm:bottom-(--foot) data-[map=large]:bottom-[calc(var(--foot)+var(--under))] touch:data-[map=small]:top-3.5 touch:data-[map=small]:right-auto touch:data-[map=small]:bottom-auto touch:data-[map=small]:left-3.5", bare && "invisible")}>
       {!drawn && <Skeleton className="absolute inset-0 rounded-none motion-reduce:animate-none" />}
       <div ref={(e) => { e?.append(chart.element); }} className="contents" />
       {large && <small className="pointer-events-none absolute bottom-1 left-2 text-[0.625rem] text-foreground/60">© OpenStreetMap</small>}
@@ -76,7 +77,7 @@ const MapCard = ({ chart, north }: { chart: MiniMap; north: () => void }) => {
 const kept = (on: boolean): string => cn("relative flex transition-opacity duration-150 motion-reduce:transition-none", !on && "pointer-events-none! opacity-0");
 export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap; deeds: Deeds }) => {
   useSyncExternalStore(words.on, words.get);
-  const sun = useRef<HTMLButtonElement>(null), pad = useView("device") === "pad", sheet = useView("sheet"), away = sheet === "shop" || TABS.some((one) => one === sheet), finds = useView("finding"), large = useView("map") === "large", off = finds || large;
+  const bare = useBare(), sun = useRef<HTMLButtonElement>(null), pad = useView("device") === "pad", sheet = useView("sheet"), away = sheet === "shop" || TABS.some((one) => one === sheet), finds = useView("finding"), large = useView("map") === "large", off = finds || large;
   return (
     <JSONUIProvider registry={registry} store={store}>
       <TooltipProvider delay={500}>
@@ -89,8 +90,10 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <Renderer spec={statsSpec} registry={registry} />
           <Renderer spec={gameSpec} registry={registry} />
           <Guide lesson={deeds.lesson} />
+          <Glass />
           <Where />
           <Hunted />
+          <Life bare={bare} />
           <Cash />
           <MapCard chart={chart} north={deeds.north} />
           <div className="pointer-events-none! absolute top-3.5 right-3.5 z-20 flex items-start gap-2 *:pointer-events-auto">

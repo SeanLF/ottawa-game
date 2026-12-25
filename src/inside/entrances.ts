@@ -83,11 +83,12 @@ export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, 
   glides.wants("door slide");
   return {
     day, street, /** All of it that stands on the street. */ own: city,
-    step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number) => {
+    step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number, may: boolean) => {
       lanes.all.forEach((l, k) => {
         const { door } = l, near = (px: number, py: number, room: number) => Math.abs(px - door.at[0]) < room + 2 && Math.abs(outOf(door, px, py) - front) < room && Math.hypot(px - door.at[0], py - door.at[1]) < room + 1;
         let goal = near(x, y, Math.max(sizes.wake, pace * 1.1)) ? 1 : 0;
         if (!goal && Math.hypot(x - door.at[0], y - door.at[1]) < 60) for (const list of who) for (const p of list) if (near(p.x, p.y, 1.8)) goal = 1;
+        if (!may) goal = 0;
         const next = Math.max(0, Math.min(1, wide[k] + Math.sign(goal - wide[k]) * Math.min(Math.abs(goal - wide[k]), dt / sizes.slide))), dream = dreamt(door.at[0], door.at[1]) ? 1 : 0;
         if (next === wide[k] && dream === worn[k]) return;
         if (!wide[k] && next && goal) { const dx = door.at[0] - x, dy = door.at[1] - y, far = Math.hypot(dx, dy); if (far < HEARD) glides.say("door slide", { left: far < 1 ? 0 : Math.sin(Math.atan2(dy, dx) - me.look), far }); }

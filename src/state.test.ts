@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { restored, shape } from "./state.ts";
 
-const left = { style: "solarpunk", now: false, month: 2, hour: 20.5, camera: "shoulder", ride: "dogsled", mounties: false, vibration: false };
+const left = { style: "solarpunk", now: false, month: 2, hour: 20.5, camera: "shoulder", ride: "dogsled", mounties: false, vibration: false, who: "Female_Adult_08" };
 
 test("a reload brings back month, hour, view, vehicle and the switches", () => { const { layers: _, game: __, fly: ___, ...now } = restored(left, {}); assert.deepEqual(now, left); });
 test("the vibration and the Mounties are on until he turns them off", () => { const { vibration, mounties } = restored({}, {}); assert.ok(vibration && mounties); });

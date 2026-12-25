@@ -13,9 +13,11 @@ colours();
 neon();
 old();
 
-export const CELL = 128, HALF = 64, REACH = 760, FORGET = 1150;
-export const floats = (s: string) => new Float32Array(Uint8Array.fromBase64(s).buffer);
 export const ask = new URLSearchParams(location.search);
+/** A tablet or a phone gets a smaller city around him: fewer blocks, fewer people, softer shadows. `?lean` shows it anywhere, `?whole` everything on a tablet. */
+export const lean = ask.has("lean") || (!ask.has("whole") && navigator.maxTouchPoints > 1 && matchMedia("(hover: none)").matches);
+export const CELL = 128, HALF = 64, REACH = lean ? 330 : 760, FORGET = lean ? 520 : 1150;
+export const floats = (s: string) => new Float32Array(Uint8Array.fromBase64(s).buffer);
 export interface Me { x: number; y: number; look: number; tilt: number; lift: number; dream: number; indoors: number | null }
 const memo: Me | null = JSON.parse(sessionStorage.getItem("me") ?? "null");
 export const fresh = !memo && !ask.has("x");

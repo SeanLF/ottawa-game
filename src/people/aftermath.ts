@@ -11,7 +11,7 @@ import { isHeld, isLow } from "./unhoused.ts";
 
 interface Spot { x: number; y: number }
 interface Site { crowd: () => Folk | null; /** Mounties, guards and sentries do their own work. */ serves: (p: Person) => boolean; /** Moves him a little. */ push: (dx: number, dy: number) => void; /** What is big enough to hide behind. */ covers: () => Iterable<Spot>; /** He stands again and may fall again. */ up: (p: Person) => void; /** How high he is thrown just now. */ high: (p: Person) => number }
-interface Victim { p: Person; case: Case; harm: Harm; since: number; helped: number | null; up: number | null; /** He lies by the rules of src/taking, not by these. */ theirs: boolean }
+interface Victim { p: Person; case: Case; harm: Harm; since: number; helped: number | null; up: number | null; /** He lies by the rules of src/taking, not by these. */ theirs: boolean; /** An ambulance is on its way to him, or it has been there for somebody who died. */ medics?: "come" | "came" }
 interface Case extends Spot { deed: Deed; danger: Danger; t: number; salt: number; had: Partial<Record<Does, number>>; first: Person }
 interface Role { does: Does; case: Case; since: number; ends: number; /** The side of the hurt one he kneels at. */ slot: 1 | -1; there: number | null; hide: Spot | null }
 const AGAIN = 20, TWICE = 2, NEAR = 25, FACES = 0.02, SOON = 0.7, CHEST = 0.9, BESIDE = 0.62, SIDE = 0.4, REACH = 2.3, HOLDS = 0.95, GRIPS = 1.8, TOO_FAR = 45, HIDES = 22, BEHIND = 1.9, SAFE = 14, GOES = 70, SHAKES = 2.6;
@@ -43,9 +43,9 @@ const done = (p: Person): void => { victims.delete(p); site?.up(p); };
 const lying = (v: Victim, crowd: Folk): Order | null => {
   const { p, harm } = v, t = uni.uT.value;
   if (v.theirs) return null;
-  if (harm === "hurt" && v.up === null && rises(v.since, v.helped, t)) v.up = t;
+  if (harm === "hurt" && v.up === null && !v.medics && rises(v.since, v.helped, t)) v.up = t;
   const now = suffers(harm, v.since, p.own * 0.3247, v.up, t, { struck: long("struck"), wake: long("wake") });
-  if (now) return { act: now.act, since: now.since, ...(now.lies ? { lies: true, high: site?.high(p) ?? 0 } : {}), ...(now.angry && far(p, me) < SAFE ? { pace: FACES, to: to(p, me) } : {}), gone: harm === "dead" && t - v.since > GOES && far(p, me) > TOO_FAR };
+  if (now) return { act: now.act, since: now.since, ...(now.lies ? { lies: true, high: site?.high(p) ?? 0 } : {}), ...(now.angry && far(p, me) < SAFE ? { pace: FACES, to: to(p, me) } : {}), gone: harm === "dead" && (v.medics === "came" ? (p.x - me.x) * Math.cos(me.look) + (p.y - me.y) * Math.sin(me.look) < 0 || far(p, me) > TOO_FAR : v.medics === undefined && t - v.since > GOES && far(p, me) > TOO_FAR) };
   done(p);
   if (harm !== "hurt") return null;
   const friend = [...roles].find(([, r]) => r.does === "kneels" && r.there !== null && r.case === v.case)?.[0];
@@ -121,6 +121,13 @@ export const aftermath = {
   },
   /** He is down or not himself again yet, and nothing meets him twice. */
   suffers: (p: Person): boolean => victims.has(p),
+  dead: (p: Person): boolean => victims.get(p)?.harm === "dead",
+  /** The ambulance is called for him: he stays down until it comes. */
+  awaits: (p: Person, on: boolean): void => { const v = victims.get(p); if (v) v.medics = on ? "come" : undefined; },
+  /** They kneel beside him now, so whoever did makes room. */
+  relieves: (p: Person): void => { const v = victims.get(p); for (const [q, r] of roles) if (r.does === "kneels" && r.case === v?.case) r.ends = 0; },
+  /** They have done what they could. Whoever died is gone when he looks away; the others stand up again by their rules. */
+  helped: (p: Person): void => { const v = victims.get(p); if (v?.harm === "dead") v.medics = "came"; else victims.delete(p); },
   of: (p: Person): Order | null => {
     const crowd = site?.crowd();
     if (!crowd || (!victims.size && !roles.size)) return null;

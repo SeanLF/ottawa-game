@@ -60,7 +60,7 @@ export const lanes = (plan: Plan) => {
     const open = openOf(door), wall: Segment[] = door.half > open ? [[...spotOf(door, s * open, 0), ...spotOf(door, s * door.half, 0)]] : [];
     return walled ? [...wall, [...spotOf(door, s * open, 0), ...spotOf(door, s * open, -door.run)]] : wall;
   }));
-  const outer = new Float32Array(all.filter(({ door }) => !door.porch).flatMap(({ door, high }) => [-1, 1].flatMap((s) => [[...spotOf(door, s * sizes.open, sizes.front), ...spotOf(door, s * door.half, sizes.front)], [...spotOf(door, s * door.half, sizes.front), ...spotOf(door, s * door.half, 0)]].flatMap((seg) => [...seg, 0.3, high, door.street, 0]))));
+  const outer = new Float32Array(all.filter(({ door }) => !door.porch).flatMap(({ door, high }) => [-1, 1].flatMap((s) => [[...spotOf(door, s * openOf(door), sizes.front), ...spotOf(door, s * door.half, sizes.front)], [...spotOf(door, s * door.half, sizes.front), ...spotOf(door, s * door.half, 0)]].flatMap((seg) => [...seg, 0.3, high, door.street, 0]))));
   return { all, lane, within, porch, through, inner, outer };
 };
 export type Lanes = ReturnType<typeof lanes>;

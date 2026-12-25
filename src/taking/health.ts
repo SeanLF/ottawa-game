@@ -12,8 +12,8 @@ export const struck = (life: Life, blow: number, t: number): Life => ({ left: Ma
 export const healed = (life: Life, t: number, dt: number): Life => (life.left >= health.full || t - life.hurt < health.rests ? life : { ...life, left: Math.min(health.full, life.left + health.heals * dt) });
 /** What a hard landing or a crash costs at so many metres a second. */
 export const harm = (kind: keyof typeof health.harm, speed: number): number => { const { safe, each } = health.harm[kind]; return Math.max(0, speed - safe) * each; };
-/** Hearts on the screen: none while he is well. */
-export const hearts = ({ left }: Life): [number, number] | null => (left >= health.full ? null : [Math.ceil(left / health.full * health.parts), health.parts]);
+/** His health for the bar on the screen: none while he is well. */
+export const hearts = ({ left }: Life): [number, number] | null => (left >= health.full ? null : [Math.ceil(left / health.full * 100), 100]);
 /** How likely a Mountie hits him: worse from afar, and worse while he runs or rides. */
 export const odds = (far: number, speed: number): number => { const { best, least, far: a, fast } = health.aim; return Math.max(least, best - far * a - speed * fast); };
 export const where = (roll: number): Part => (roll < health.aim.head ? "head" : roll > 1 - health.aim.leg ? "leg" : roll < 0.45 ? "belly" : "chest");

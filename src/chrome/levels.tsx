@@ -6,14 +6,14 @@ import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { show, useView } from "./view";
 
 export const Levels = ({ className }: { className?: string }) => {
-  const floor = useView("floor"), all = useView("floors"), size = useView("map"), pad = useView("device") === "pad", drives = floor !== null && size === "large";
+  const floor = useView("floor"), all = useView("floors"), size = useView("map"), pad = useView("device") === "pad", drives = floor !== null && all.length > 1 && size === "large";
   useEffect(() => { input.layer("levels", drives); return () => input.layer("levels", false); }, [drives]);
   useEffect(() => {
     const go = (by: number) => { const up = [...all].sort((a, b) => a - b), next = up[up.indexOf(floor ?? 0) + by]; if (next !== undefined) show("floor", next); };
     input.on("upper", () => go(1));
     input.on("lower", () => go(-1));
   });
-  if (floor === null || size === "small") return null;
+  if (floor === null || all.length < 2 || size === "small") return null;
   const big = pad && drives;
   return (
     <div className={cn("flex flex-col items-center gap-1 rounded-lg bg-card p-0.5 shadow-lift", big && "rounded-xl p-1", className)}>

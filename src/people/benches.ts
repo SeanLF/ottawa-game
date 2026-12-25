@@ -12,18 +12,18 @@ import { benchesOf, type Rester, resting } from "./resting.ts";
 
 const FAR = 60, MOVED = 6, MOST = 24;
 /** Old couples and others on the benches of the streets, by the hour and the season. They only sit, so they cost nothing but their drawing; nobody sits in the rain. */
-export const benches = async (scene: THREE.Scene) => {
+export const benches = async (scene: THREE.Scene, /** Another number whenever a bench or a chair went or came back. */ turns: () => number = () => 0) => {
   const crowd = await company(scene), { all, grown } = crowd, ids = all.slice(0, grown).map((k) => k.id), dry = (): boolean => skies().rain <= 0.05 && world.get().game === "none" && layers().people;
-  let here: (Rester & { kind: number })[] = [], looked = [1e9, 1e9, -1];
+  let here: (Rester & { kind: number })[] = [], looked = [1e9, 1e9, -1, 0];
   const look = (hour: number, month: number, slot: number): void => {
-    looked = [me.x, me.y, slot];
+    looked = [me.x, me.y, slot, turns()];
     const seats: Seat[] = me.lift > FAR ? [] : [...(banks.get("kit")?.near(me.x, me.y, FAR) ?? [])], taken = new Set<number>();
     here = resting(benchesOf(seats), { hour, chill: chillOf(month, skies().snow), free: day().kind !== "work" }).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).slice(0, MOST).map((r) => { const kind = kindFor(r.as, ids, grown, taken, r.own / 4096); taken.add(kind); return { ...r, kind }; });
   };
   banks.set("rests", { near: () => [], sat: () => (dry() ? here : []) });
   return (): void => {
     const { hour, month } = world.get(), slot = Math.floor(hour * 6) + month * 1000 + (me.dream ? 1e5 : 0) + (past() ? 2e5 : 0);
-    if (Math.hypot(looked[0] - me.x, looked[1] - me.y) > MOVED || looked[2] !== slot) look(hour, month, slot);
+    if (Math.hypot(looked[0] - me.x, looked[1] - me.y) > MOVED || looked[2] !== slot || looked[3] !== turns()) look(hour, month, slot);
     if (!here.length || !dry()) return;
     crowd.begin();
     for (const { x, y, z, face, own, kind, as } of here) { const [first, count, fps] = all[kind].acts.sit; crowd.put(kind, x, y, z - SITS, face, 0.96 + (own % 9) / 120, [first, count, fps * (0.85 + (own % 7) * 0.03), own % count], own, 0, 0, as === "old"); }

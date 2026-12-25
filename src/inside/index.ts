@@ -40,7 +40,7 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
   const dress = (own: Plan): Dress => ({ plan: own, all: new THREE.Group(), map: null, made: { roll: () => {}, day: () => {} }, goods: null, standers: null, feast: null, shown: false }), sets: Record<City, Dress> = { today: dress(plan), dream: dress(dreamed(plan)) }, crowds: Crowd[] = [];
   let begun = false, stirred = false, clock = 0;
   const city = (): City => (me.dream ? "dream" : "today"), now = (): Dress => { const own = sets[city()], other = sets[me.dream ? "today" : "dream"]; return own.shown || !other.shown ? own : other; };
-  const { gates, doors, within, base, peeked } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => now().shown, leaves: (g) => entrances(outdoors, scene, plan, g) }), { walk } = base;
+  const { gates, doors, within, base, peeked, open: opens } = house({ outdoors, scene, renderer, camera, plan, view, holds, shown: () => now().shown, leaves: (g) => entrances(outdoors, scene, plan, g) }), { walk } = base;
   const renamed = new Map<Room, Room>(plan.stories.flatMap((s, k) => s.rooms.map((r, q) => [r, sets.dream.plan.stories[k].rooms[q]] as const))), room = (x: number, y: number, z: number): Room | null => { const r = walk.room(x, y, z); return r && me.dream ? (renamed.get(r) ?? r) : r; };
   scene.add(sets.today.all, sets.dream.all);
   const settle = function* (all: Promise<unknown>[]): Work { let left = all.length; for (const p of all) p.finally(() => { left -= 1; }); for (let k = 0; k < PATIENCE && left; k += 1) yield "wait"; };
@@ -115,9 +115,10 @@ export const inside = async (outdoors: THREE.Scene, renderer: THREE.WebGLRendere
       if (!begun && near < sizes.prepare) begin();
       if (begun || prep.busy()) {
         if (begun && !prep.busy() && Math.floor(clock * 2) !== Math.floor((clock - dt) * 2)) prep.add(prep.warm());
-        prep.run(!inn ? BITE : !now().shown ? FIRST : document.body.dataset.hallFull ? BITE : SOON, inn && !now().shown);
+        const wanted = !now().shown && (inn || near < sizes.haste);
+        prep.run(wanted ? (inn || near < sizes.rush ? FIRST : SOON) : !inn || document.body.dataset.hallFull ? BITE : SOON, wanted);
       }
-      doors.step(dt, [outer, ...crowds.map((c) => c.people)], me.x, me.y, pace);
+      doors.step(dt, [outer, ...crowds.map((c) => c.people)], me.x, me.y, pace, opens());
       if (inn) me.indoors = walk.near(z).level;
       if (!inn && !peeked()) return;
       const own = now(), { made, goods, standers, feast } = own;

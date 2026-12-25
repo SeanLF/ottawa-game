@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { saves } from "../saves";
 import { AUTO, MOST, type Save } from "../saves/rules.ts";
+import { Faces } from "../you/faces";
 import { Sf } from "./glyphs";
 import { since } from "./said.ts";
 import { Hint } from "./thumbs";
@@ -79,10 +80,16 @@ export const Game = ({ go }: { go: () => void }) => {
   return (
     <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[21rem_minmax(0,1fr)]">
       <Rows rows={rows} />
-      <figure className="relative aspect-video overflow-hidden rounded-3xl bg-muted max-lg:hidden">
-        {picture && <img src={picture} alt="" draggable={false} className="size-full object-cover" />}
-        <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/60 to-transparent px-7 pt-16 pb-6 text-2xl font-bold tracking-tight text-white">{place}</figcaption>
-      </figure>
+      <div className="min-w-0">
+        <figure className="relative mb-6 aspect-[2.2] overflow-hidden rounded-3xl bg-muted max-lg:hidden">
+          {picture && <img src={picture} alt="" draggable={false} className="size-full object-cover" />}
+          <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/60 to-transparent px-7 pt-16 pb-6 text-2xl font-bold tracking-tight text-white">{place}</figcaption>
+        </figure>
+        <section aria-label="You">
+          <h3 className="mb-2.5 text-sm font-semibold text-muted-foreground">You</h3>
+          <Faces className="grid-cols-8 max-sm:grid-cols-4" />
+        </section>
+      </div>
     </div>
   );
 };

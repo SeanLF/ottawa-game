@@ -22,7 +22,7 @@ import { PUBLIC } from "../ways.ts";
 
 /** What the data server says: the clock of the answer, whether it is live, and how long to wait before asking again. */
 export interface Heard { now: number; at: number; live: boolean; next: number; planes: Row[] }
-interface Seen { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; pitch: number; bank: number; speed: number; flies: boolean; wreck?: boolean; marks?: number }
+interface Seen { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; pitch: number; bank: number; speed: number; flies: boolean; wreck?: boolean; burns?: number; marks?: number }
 const MOST = 64, FIELD = [2060, -10924] as const, HIGH = 7800, LINE = 13000, NEAR = 4000, DOWN = 2200, GUEST = 2e10, STAND = 45, SHOWN = 2500, G = 9.81;
 /** A broken one lies on its belly, a little on one wing: how far down, and how far over. Smoke comes from the engine on that side. */
 const BELLY = 1.15, TIPPED = 0.07, /** Up to this speed on the ground, in metres per second, he can still get into it: it taxies at 9. */ CATCH = 12, SMOKES = { at: [-5.7, 1.8, 3], to: [0, 1, 0], fume: true }, /** How long it smokes over the water, how far over the roofs an empty one stays, and how fast it can climb for that. */ FUMES = 90, OVER = 18, LEAPS = 45, /** How near his own engines sound, idle and at full power, in metres. */ IDLE = 900, FULL = 60;
@@ -89,7 +89,7 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
     jet.fumes = jet.fumes.filter((f) => t - f.t < FUMES);
     if (!smoke && (jet.fumes.length || own.some((p) => p.wreck))) smoke = plume(scene, 8);
     smoke?.begin();
-    for (const p of own) if (p.wreck) smoke?.put(place.compose(at.set(p.x, p.z, -p.y), spin.setFromAxisAngle(over, p.way + Math.PI / 2), size.setScalar(1)), SMOKES, 1, p.z, 0, 0);
+    for (const p of own) if (p.wreck && p.burns !== 0) smoke?.put(place.compose(at.set(p.x, p.z, -p.y), spin.setFromAxisAngle(over, p.way + Math.PI / 2), size.setScalar(1)), SMOKES, p.burns ?? 1, p.z, 0, 0);
     for (const f of jet.fumes) smoke?.put(place.compose(at.set(f.x, f.z, -f.y), spin.identity(), size.setScalar(1)), SMOKES, 1, f.z, 0, 0);
     smoke?.end();
     for (const mesh of all) mesh.count = 0;

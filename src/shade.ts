@@ -1,7 +1,7 @@
 import type * as THREE from "three";
-import { me, sunWay, uni } from "./core";
+import { lean, me, sunWay, uni } from "./core";
 
-const REST = 125, STEP = 14, WIDE = 118, PIXELS = 3072;
+const REST = lean ? 400 : 125, STEP = 14, WIDE = lean ? 90 : 118, PIXELS = lean ? 1536 : 3072;
 export const shade = (renderer: THREE.WebGLRenderer, sun: THREE.DirectionalLight) => {
   let drawn = "", middle = [1e9, 1e9, 0], when = 0, count = 0;
   return {

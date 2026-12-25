@@ -69,7 +69,26 @@ const glow = (): THREE.BufferGeometry => {
     plate([[-0.034, 0.19], [0.034, 0.19], [0.042, 0.199], [0.034, 0.207], [-0.034, 0.207], [-0.04, 0.199]], 0.024, DARK, { shine: 0.9, edge: 0.003 }), turned([[0, 0.028], ...wrap, [0.0125, 0.192]], GRIP, 14), turned([[0.0128, 0.183], [0.0152, 0.184], [0.0152, 0.187], [0.0128, 0.188]], UNLIT, 18, EDGE), turned([[0, 0.004], [0.013, 0.006], [0.0165, 0.012], [0.0165, 0.024], [0.0125, 0.031]], DARK, 18, 0.9),
   ]);
 };
-export const shapes: Record<BladeId, () => THREE.BufferGeometry> = { bat, sword, axe, pike, spade, glow };
+/** The lance of the Musical Ride: a pole of male bamboo with its knots, a steel point and shoe, a loop of leather, and a pennon with two tails, red over white. */
+const lance = (): THREE.BufferGeometry => {
+  const POLE = 0xc9a05c, KNOT = 0x9a7238, RED = 0xb3202b, WHITE = 0xf3efe6, foot = -0.62, top = 1.94, knots = Array.from({ length: 9 }, (_, k): number => foot + 0.2 + k * 0.27);
+  const cloth = (low: number, high: number, tone: number): THREE.BufferGeometry => {
+    const n = 10, at: number[] = [], long = 0.62, mid = (low + high) / 2, wave = (u: number): number => Math.sin(u * 7) * 0.035 * u, edge = (u: number, side: number): number => { const y = side ? high : low, inner = tone === RED ? low : high; return tone === RED ? (side ? high - 0.03 * u : inner + 0 * mid) : (side ? inner : low + 0.03 * u); };
+    for (let k = 0; k < n; k += 1) { const [a, b] = [k / n, (k + 1) / n], cut = (u: number): number => Math.max(0, u - 0.62) / 0.38 * (high - low) * 0.86, lo = (u: number): number => edge(u, 0) + (tone === RED ? cut(u) : 0), hi = (u: number): number => edge(u, 1) - (tone === RED ? 0 : cut(u)); const p = (u: number, y: number): [number, number, number] => [wave(u), y, -0.014 - u * long]; at.push(...p(a, lo(a)), ...p(b, lo(b)), ...p(b, hi(b)), ...p(a, lo(a)), ...p(b, hi(b)), ...p(a, hi(a))); }
+    const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+    g.computeVertexNormals();
+    return toned(g, tone);
+  };
+  return mergeGeometries([
+    turned([[0, foot - 0.09], [0.008, foot - 0.08], [0.016, foot], [0.0165, foot + 0.06]], STEEL, 14, 0.8),
+    turned([[0.0158, foot + 0.05], ...knots.flatMap((y): [number, number][] => [[0.0158, y - 0.012], [0.0178, y], [0.0158, y + 0.012]]), [0.0135, top - 0.02]], POLE, 14),
+    ...knots.map((y) => turned([[0.0181, y - 0.004], [0.0184, y], [0.0181, y + 0.004]], KNOT, 14)),
+    turned([[0.0172, -0.1], [0.0184, -0.09], [0.0184, 0.09], [0.0172, 0.1]], LEATHER, 14),
+    turned([[0.0142, top - 0.05], [0.0165, top - 0.03], [0.0155, top + 0.03], [0.008, top + 0.09], [0.0095, top + 0.12], [0, top + 0.27]], STEEL, 14, 1),
+    cloth(1.62, 1.77, WHITE), cloth(1.77, 1.92, RED),
+  ]);
+};
+export const shapes: Record<BladeId, () => THREE.BufferGeometry> = { bat, sword, axe, pike, spade, glow, lance };
 /** Wood and steel in one material: `uv.y` says how much of it is metal, and 2 that it shines. */
 export const stuff = (): THREE.MeshStandardMaterial => Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide }), {
   customProgramCacheKey: () => "blade",

@@ -36,8 +36,8 @@ test("only a car that waits right behind it in the same lane counts as held up, 
   for (const no of [{ wait: 1 }, { y: 4 }, { x: 8 }, { stuck: false }]) assert.equal(on(no), 0, JSON.stringify(no));
 });
 const RIDES = new URL("../../../../grow/page/models/rides/", import.meta.url), list = (name: string): { list: { id: string }[] } => ({ list: JSON.parse(readFileSync(new URL(`${name}.json`, RIDES), "utf8")) as { id: string }[] });
-test("every ride he can take has a garage that draws it when he gets off", { skip: !existsSync(RIDES) }, () => {
-  const street = { list: ["index", "school-1", "police-1", "bikes-2", "helmets", "motorcycle-1"].flatMap((n) => list(n).list) }, depot = list("machines-4"), stable = list("drawn-1"), rounds = list("small-4").list.map((v) => v.id);
+test("every ride he can take has a garage that draws it when he gets off", { skip: !existsSync(new URL("rescue-1.json", RIDES)) }, () => {
+  const street = { list: ["index", "school-1", "police-1", "rescue-1", "bikes-2", "helmets", "motorcycle-1"].flatMap((n) => list(n).list) }, depot = list("machines-4"), stable = list("drawn-1"), rounds = list("small-4").list.map((v) => v.id);
   assert.equal(housed([street], "plough"), null);
   assert.equal(housed([street, null, undefined], "plough"), null);
   for (const model of Object.keys(rides.takes)) if (model !== "horse" && !rounds.includes(model)) assert.ok(housed([street, depot, stable], model), model);

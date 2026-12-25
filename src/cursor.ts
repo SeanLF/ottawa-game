@@ -33,6 +33,7 @@ export const cursor = (scene: THREE.Scene, camera: THREE.Camera, ground: Ground)
   const goal = new THREE.Vector3(), at = new THREE.Vector3(), aim = new THREE.Vector3(), out = new THREE.Vector3(0, 1, 0), way = new THREE.Vector3(), side = new THREE.Vector3(), eye = new THREE.Vector3(), spot = new THREE.Vector3(), flat = new Float32Array(spots.count * 3);
   let size = 1, fresh = true;
   return {
+    own: group,
     press: () => { if (!calm.matches) state.pulse.value = 0; },
     show: (dt: number, target: Hit | null, strength = 1) => {
       state.pulse.value = Math.min(1, state.pulse.value + dt * 2.4);

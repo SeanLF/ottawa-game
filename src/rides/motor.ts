@@ -15,7 +15,7 @@ import { arm } from "./arm.ts";
 import { nodded } from "./knock.ts";
 import { beside, lowered } from "./window.ts";
 
-const LISTS = ["index", "school-1", "police-1", "machines-4"], SMOOTH = 8, SLOW = 0.2, BRAKES = -0.9;
+const LISTS = ["index", "school-1", "police-1", "rescue-1", "machines-4"], SMOOTH = 8, SLOW = 0.2, BRAKES = -0.9;
 /** The makes of the street, each from the list it stands in. */
 let makes: Promise<Vehicle[]> | null = null;
 const listed = (): Promise<Vehicle[]> => (makes ??= Promise.all(LISTS.map(async (name) => { const r = await fetch(`/models/rides/${name}.json?3`); if (!r.ok) throw new Error(`${name}.json ${r.status}`); return r.json() as Promise<Vehicle[]>; })).then((all) => all.flat()));

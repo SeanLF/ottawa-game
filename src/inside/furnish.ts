@@ -3,7 +3,7 @@ import { blocks, nearest, stock } from "./department.ts";
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
 
 export interface Piece { id: string; file: string; size: [w: number, h: number, d: number]; against: "wall" | "middle" | "front"; for: string[] }
-export interface Put { id: string; x: number; y: number; z: number; turn: number; r: number; w: number; d: number; size?: number; month?: number }
+export interface Put { id: string; x: number; y: number; z: number; turn: number; r: number; w: number; d: number; size?: number; month?: number; /** It hangs on the wall, over what stands there: nobody walks into it and it throws no shadow on the floor. */ hangs?: boolean }
 
 const lots = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
