@@ -3,6 +3,7 @@ import { climate, ottawaNow } from "../calendar";
 import type { Sign } from "../signs";
 import flows from "../flow.json";
 import { uLit, uShut } from "../season";
+import { versionOf } from "../versions";
 import { world } from "../world";
 import { crowd, HOMES, type Mix, wheels } from "./busy";
 import { about, type Date3, type Day, ordinary, schoolbus } from "./date";
@@ -34,12 +35,12 @@ const mixAt = (i: number, j: number): Mix => {
   return mix;
 };
 const refresh = (): void => {
-  const { hour } = world.get(), d = day(), now = `${d.year} ${d.month} ${d.day} ${Math.round(hour * 6)}`;
+  const { hour, style } = world.get(), own = versionOf(style), d = day(), now = `${style} ${d.year} ${d.month} ${d.day} ${Math.round(hour * 6)}`;
   if (now === stamp) return;
   stamp = now;
   known.clear();
-  uShut.value.set(margins(d, hour));
-  uLit.value.set(lit(d, hour));
+  uShut.value.set(own?.open ? margins(d, hour).map(() => 12) : margins(d, hour));
+  uLit.value.set(own?.lit ?? lit(d, hour));
 };
 /** How much is going on here just now, 0 to 1: 1 is the best hour of an ordinary working day at this very place, with the season in it. It takes the place of flow() for people, cars and bikes and never asks for more than their limits. */
 export const much = (who: Who, x: number, y: number): number => {

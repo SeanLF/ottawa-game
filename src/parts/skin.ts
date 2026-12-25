@@ -144,7 +144,7 @@ diffuseColor.rgb = cP * shadeP; glowP *= shadeP;`,
   normal_fragment_begin: "{ vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, alongV = cross(upV, normal); if (length(alongV) > 0.3) { alongV = normalize(alongV); normal = normalize(normal + alongV * tiltP.x + cross(normal, alongV) * tiltP.y); } }",
   roughnessmap_fragment: "roughnessFactor = roughP;",
   metalnessmap_fragment: "metalnessFactor = metalP;",
-  emissivemap_fragment: "totalEmissiveRadiance += glowP;",
+  emissivemap_fragment: "totalEmissiveRadiance += neonPane(glowP, snowH(floor(vec2(vGroundP.x + vGroundP.z, vGroundP.y) / 3.4)));",
 });
 
 /** Glass you look through: steel bars, a lighter frame that stands behind the panes, and what the sky puts on them. At night the hall behind it glows. */
