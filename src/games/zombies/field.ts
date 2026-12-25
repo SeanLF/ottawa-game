@@ -26,7 +26,9 @@ export const field = (free: (x: number, y: number) => boolean, x: number, y: num
   }
   const cellOf = (px: number, py: number): number => { const i = Math.floor(px) - i0, j = Math.floor(py) - j0; return within(i, j) ? j * WIDE + i : -1; };
   const far = (px: number, py: number): number => { const k = cellOf(px, py); return k < 0 || cost[k] === NEVER ? Infinity : cost[k] / METRE; };
-  /** Which way to go from there: towards the place a few steps further down. */
+  /** Whether the straight way to a square touches nothing shut. */
+  const clears = (px: number, py: number, k: number): boolean => { const dx = i0 + (k % WIDE) + 0.5 - px, dy = j0 + Math.floor(k / WIDE) + 0.5 - py, n = Math.ceil(Math.hypot(dx, dy) * 4); for (let q = 1; q < n; q += 1) { const c = cellOf(px + (dx * q) / n, py + (dy * q) / n); if (c >= 0 && !clear[c]) return false; } return true; };
+  /** Which way to go from there: towards the place a few steps further down that he can walk to in a straight line. */
   const way = (px: number, py: number): number | null => {
     let k = cellOf(px, py);
     if (k < 0) return null;
@@ -34,7 +36,7 @@ export const field = (free: (x: number, y: number) => boolean, x: number, y: num
       const i = k % WIDE, j = (k - i) / WIDE;
       let best = k;
       for (const [a, b, long] of STEPS) { const q = k + b * WIDE + a; if (within(i + a, j + b) && cost[q] < cost[best] && (long === METRE || cost[k] === NEVER || (clear[k + a] && clear[k + b * WIDE]))) best = q; }
-      if (best === k) break;
+      if (best === k || (step > 0 && !clears(px, py, best))) break;
       k = best;
     }
     const i = k % WIDE, j = (k - i) / WIDE, dx = i0 + i + 0.5 - px, dy = j0 + j + 0.5 - py;
