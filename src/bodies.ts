@@ -20,7 +20,7 @@ interface Moves { tables: Kind["acts"][]; people: Record<string, number>; palms:
 type Palm = [bone: number, x: number, y: number, z: number];
 type Coats = Record<string, { skull: [number, number, number] }>;
 interface Look { near: THREE.InstancedMesh; far: THREE.InstancedMesh; shade: THREE.InstancedMesh; coat: boolean | null }
-export interface Kind { id: string; bones: number; frames: number; acts: Record<string, [first: number, count: number, fps: number, speed: number]>; tall: number; body?: string; suit?: string }
+export interface Kind { id: string; bones: number; frames: number; acts: Record<string, [first: number, count: number, fps: number, speed: number]>; tall: number; body?: string; suit?: string; beast?: true }
 const own = (kind: Kind): string => kind.body ?? kind.id;
 const NEAR = 26, ROOM = 40, MOVES = "strides-4";
 const skin = `
@@ -62,7 +62,7 @@ const share = (to: THREE.BufferGeometry, from: THREE.BufferGeometry): THREE.Buff
 const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, coats: Coats, moves: Moves, roofed: boolean) => {
   const born = grown.length + young.length, riding = Math.max(...Object.values(seats.rows).flatMap((r) => Object.values(r).map(([first, count]) => first + count))), all: Kind[] = [...grown, ...young].map((k) => ({ ...k, acts: { ...k.acts, ...Object.fromEntries(Object.entries(moves.tables[moves.people[k.id]]).map(([name, [first, ...rest]]) => [name, [k.frames + riding + first, ...rest] as Kind["acts"][string]])) } }));
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), looks = all.map(() => null as Look | null), rows = all.map((k) => rowOf(k.id)), worn = new Map<number, Wear>();
-  const shape = (kind: Kind, coat: boolean, level: string) => { const file = `/models/folk/${own(kind)}${kind.suit ? `-${kind.suit}` : coat ? "-coat-2" : ""}-${level}.glb`; return once(file, () => loader.loadAsync(file).then(plain)); };
+  const shape = (kind: Kind, coat: boolean, level: string) => { const file = kind.beast ? `/models/folk/${kind.id}-near.glb` : `/models/folk/${own(kind)}${kind.suit ? `-${kind.suit}` : coat ? "-coat-2" : ""}-${level}.glb`; return once(file, () => loader.loadAsync(file).then(plain)); };
   const raw = (url: string) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.arrayBuffer(); }), sort = (id: string) => id.replace(/_\d+$/, "");
   const tableOf = (kind: Kind, poses: Uint16Array): THREE.DataTexture => {
     const table = new THREE.DataTexture(poses, kind.bones * 3, poses.length / (kind.bones * 12), THREE.RGBAFormat, THREE.HalfFloatType);
@@ -70,7 +70,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     still.set(sort(own(kind)), poses);
     return table;
   };
-  const motions = (kind: Kind): Promise<{ value: THREE.DataTexture }> => once(`motions ${sort(own(kind))}`, () => Promise.all([raw(`/models/folk/${all.find((k) => sort(k.id) === sort(own(kind)))?.id}.bones`), seats.people[own(kind)] ? raw(`/models/folk/seat-${seats.people[own(kind)].table}.pose`) : new ArrayBuffer(riding * kind.bones * 24), raw(`/models/folk/${MOVES}-${moves.people[own(kind)]}.pose`)]).then((parts) => {
+  const motions = (kind: Kind): Promise<{ value: THREE.DataTexture }> => kind.beast ? once(`motions ${kind.id}`, async () => ({ value: tableOf(kind, new Uint16Array(await raw(`/models/folk/${kind.id}.bones`))) })) : once(`motions ${sort(own(kind))}`, () => Promise.all([raw(`/models/folk/${all.find((k) => sort(k.id) === sort(own(kind)))?.id}.bones`), seats.people[own(kind)] ? raw(`/models/folk/seat-${seats.people[own(kind)].table}.pose`) : new ArrayBuffer(riding * kind.bones * 24), raw(`/models/folk/${MOVES}-${moves.people[own(kind)]}.pose`)]).then((parts) => {
       const wide = kind.bones * 12, poses = new Uint16Array(parts.reduce((a, p) => a + p.byteLength, 0) / 2);
       parts.forEach((p, q) => { poses.set(new Uint16Array(p), [0, kind.frames, kind.frames + riding][q] * wide); });
       return { value: tableOf(kind, poses) };
@@ -107,7 +107,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
   };
   const dressed = async (kind: Kind, k: number) => {
     const coat = warm(k), [map, table, close, away] = await Promise.all([sheet(own(kind)), motions(kind), shape(kind, coat, "near"), shape(kind, coat, "far")]);
-    const skull = new THREE.Vector3(...(coats[own(kind)]?.skull ?? [0, 1.65, 0])), neck = new THREE.Vector3(...moves.necks[own(kind)]), cut = CUTS.indexOf(rows[k].cut as (typeof CUTS)[number]);
+    const skull = new THREE.Vector3(...(coats[own(kind)]?.skull ?? [0, 1.65, 0])), neck = new THREE.Vector3(...(moves.necks[own(kind)] ?? [0, 0, 0])), cut = CUTS.indexOf(rows[k].cut as (typeof CUTS)[number]);
     const body = dress(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, roughness: 0.86, side: THREE.DoubleSide }), table, false, skull, neck, cut), dark = dress(shadow(), table, true, skull, neck, cut);
     const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
       const own = share(new THREE.BufferGeometry(), g), mesh = new THREE.InstancedMesh(own, m, ROOM);
@@ -132,7 +132,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     weather();
     for (const l of looks) if (l) for (const m of [l.near, l.far, l.shade]) { m.count = 0; m.visible = false; }
   };
-  const wear = (kind: number, seed: number): Wear => { if (all[kind].suit) return SERGE; const key = kind * 4096 + (seed & 4095), known = worn.get(key) ?? (roofed ? indoors(wearOf(rows[kind], cold, seed & 4095), seed & 4095) : wearOf(rows[kind], cold, seed & 4095)); worn.set(key, known); return known; };
+  const wear = (kind: number, seed: number): Wear => { if (all[kind].suit) return SERGE; if (all[kind].beast) return [0, 0, 0, 0]; const key = kind * 4096 + (seed & 4095), known = worn.get(key) ?? (roofed ? indoors(wearOf(rows[kind], cold, seed & 4095), seed & 4095) : wearOf(rows[kind], cold, seed & 4095)); worn.set(key, known); return known; };
   const add = (m: THREE.InstancedMesh, at4: THREE.Matrix4, act: ArrayLike<number>, coat: number, accent: number, leather: number, extra: number): void => {
     if (m.count >= ROOM) return;
     const now = m.geometry.attributes.act as THREE.BufferAttribute, own = m.geometry.attributes.wear as THREE.BufferAttribute;
@@ -171,7 +171,18 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     await dressed(all[k], k);
     return id;
   };
-  return { all, born, hire, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, learn, begin, set, palm, put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill); } };
+  /** An animal somebody rides: drawn like a person, with the movements in its own file. */
+  const beast = async (id: string): Promise<number> => {
+    const known = all.findIndex((k) => k.id === id);
+    if (known >= 0) return known;
+    const { bones, frames, acts } = await json<Pick<Kind, "bones" | "frames" | "acts">>(`/models/folk/${id}.json`);
+    rows.push({ cut: "parka" });
+    looks.push(null);
+    const k = all.push({ id, bones, frames, acts, tall: 1, beast: true }) - 1;
+    await dressed(all[k], k);
+    return k;
+  };
+  return { all, born, hire, beast, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, learn, begin, set, palm, put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill); } };
 };
 export type Company = ReturnType<typeof bodies>;
 const known = new WeakMap<THREE.Scene, Promise<Company>>(), json = <T,>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });

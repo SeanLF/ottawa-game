@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import motions from "../../player/rides.json" with { type: "json" };
 import { register } from "../register.ts";
-import { aside, type Chase, duty, gripped, post, sees } from "./chase.ts";
+import { aside, type Chase, duty, gait, gripped, missing, patience, post, sees } from "./chase.ts";
 
 const rules = register.wanted.numbers as unknown as Chase, me = { x: 0, y: 0 }, open = () => false;
 test("an officer sees him down the street, but not through a house nor from too far off", () => {
@@ -20,12 +21,21 @@ test("at one leaf the officer walks and calls in turn, from two on he runs, and 
   assert.equal(at(1, rules.holds - 0.1, 9), "catches");
   assert.notEqual(at(1, rules.holds - 0.1, 9, false), "catches");
 });
-test("on foot he can be outrun, at a walk he cannot, and nobody runs as fast as a bike", () => { assert.ok(rules.walks < 2 && rules.runs > 3 && rules.runs < 4.4); });
-test("a hand on the shoulder holds only while he is slow", () => {
-  assert.equal(gripped(null, true, 0.5, 7, rules), 7);
-  assert.equal(gripped(7, true, 0.5, 7.2, rules), 7);
-  assert.equal(gripped(7, true, rules.escapes + 1, 7.3, rules), null);
-  assert.equal(gripped(7, false, 0, 7.3, rules), null);
+test("an officer on foot is slower than a bike, a galloping horse is faster than an easy ride and slower than a hurried one", () => {
+  const { cruise, hurry } = motions.bike;
+  assert.ok(rules.runs < cruise && rules.trots < cruise && rules.gallops > cruise && rules.gallops < hurry);
+  assert.deepEqual([gait(40, true, rules).act, gait(40, false, rules).act, gait(6, true, rules).act], ["horse-gallop", "horse-trot", "horse-trot"]);
+});
+test("more leaves send more officers, never fewer, and horses only from two leaves on", () => {
+  const comes = register.wanted.comes ?? [], sent = (leaves: number) => { const out = { foot: 0, horse: 0 }; for (let who = missing(comes, leaves, out); who; who = missing(comes, leaves, out)) out[who] += 1; return out; };
+  assert.equal(comes.length, register.wanted.numbers.most);
+  assert.deepEqual(sent(1), { foot: 1, horse: 0 });
+  const all = [1, 2, 3, 4, 5].map(sent), many = all.map(({ foot, horse }) => foot + horse);
+  assert.ok(all[1].horse > 0 && many.every((n, k) => !k || n > many[k - 1]), JSON.stringify(all));
+});
+test("they must stay near him for a moment, and longer while he rides fast", () => {
+  assert.deepEqual([gripped(null, true, 7), gripped(7, true, 7.2), gripped(7, false, 7.3)], [7, 7, null]);
+  assert.ok(patience(9, rules) > 1 && patience(0.5, rules) < 0.5);
 });
 test("the first officer comes from ahead, the next one from the other end of the street", () => {
   const ends = [{ x: 55, y: 0 }, { x: -55, y: 0 }, { x: 6, y: 0 }, { x: 200, y: 0 }], first = post(ends, me, 0, rules.arrives, []);

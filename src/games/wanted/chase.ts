@@ -1,5 +1,6 @@
 export interface Spot { x: number; y: number }
-export interface Chase { eyes: number; walks: number; runs: number; holds: number; grips: number; escapes: number; arrives: number }
+export interface Chase { eyes: number; walks: number; runs: number; holds: number; grips: number; escapes: number; arrives: number; trots: number; gallops: number; leans: number }
+export interface Force { foot: number; horse: number }
 export type Duty = "walks" | "hails" | "runs" | "catches";
 
 const WALKS = 3.6, HAILS = 1.7, PACE = 1.2;
@@ -11,14 +12,20 @@ export const sees = (from: Spot, to: Spot, eyes: number, wall: (x: number, y: nu
   return true;
 };
 /** At one leaf an officer walks towards him and calls now and then; from two on they run. Within reach it is a hand on the shoulder. */
-export const duty = ({ leaves, far, since, t, sees: seen }: { leaves: number; far: number; since: number; t: number; sees: boolean }, { holds }: Chase): { does: Duty; since: number } => {
-  if (seen && far < holds) return { does: "catches", since: t };
-  if (leaves > 1) return { does: "runs", since };
+export const duty = ({ leaves, far, since, t, sees: seen, rides = false }: { leaves: number; far: number; since: number; t: number; sees: boolean; rides?: boolean }, { holds, leans }: Chase): { does: Duty; since: number } => {
+  if (seen && far < (rides ? leans : holds)) return { does: "catches", since: t };
+  if (rides || leaves > 1) return { does: "runs", since };
   const turn = (t - since) % (WALKS + HAILS);
   return seen && turn < HAILS ? { does: "hails", since: t - turn } : { does: "walks", since };
 };
-/** Since when a hand is on his shoulder. Whoever rides fast enough gets out of it. */
-export const gripped = (since: number | null, near: boolean, speed: number, t: number, { escapes }: Chase): number | null => (near && speed < escapes ? since ?? t : null);
+/** How a horse goes: it gallops down an open street towards him and trots where it must look for him or is near. */
+export const gait = (far: number, seen: boolean, { trots, gallops }: Chase): { act: "horse-trot" | "horse-gallop"; pace: number } => (seen && far > 14 ? { act: "horse-gallop", pace: gallops } : { act: "horse-trot", pace: trots });
+/** Whom to send next: horses before anybody else on foot, as many as this many leaves ask for. */
+export const missing = (comes: readonly Force[], leaves: number, out: Force): keyof Force | null => { const want = comes[Math.min(comes.length, leaves) - 1]; return !want ? null : out.foot + out.horse === 0 && want.foot ? "foot" : out.horse < want.horse ? "horse" : out.foot < want.foot ? "foot" : null; };
+/** Since when somebody is near enough to lay a hand on his shoulder. */
+export const gripped = (since: number | null, near: boolean, t: number): number | null => (near ? since ?? t : null);
+/** How long they must be that near. In full ride it takes longer, so a sharp turn still gets him out of it. */
+export const patience = (speed: number, { grips, escapes }: Chase): number => (speed < escapes ? grips : grips * 3.5);
 /** Where an officer steps into the street: about that far away, in front of him if there is a place, and for the next one from the other end. */
 export const post = <T extends Spot>(places: readonly T[], me: Spot, look: number, away: number, others: readonly Spot[]): T | null => {
   let best: T | null = null, least = away * 0.5;
