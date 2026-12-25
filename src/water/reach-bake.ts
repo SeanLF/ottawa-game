@@ -4,7 +4,7 @@ import { bent } from "../bent.ts";
 import type { Frame } from "../frame.ts";
 import { beyond, joined, seam, type Shape, sizeOf } from "./reach.ts";
 
-/** Carries the water on from the old edge at 2.5 km to past the last block: `node src/water/reach-bake.ts <ov_water.geojson> <water14.json> <file to write>` with the city data server up. Nothing inside the old edge changes, except that the shapes it cut off go on. */
+/** Carries the water on from the old edge at 2.5 km to past the last block: `node src/water/reach-bake.ts <ov_water.geojson> <water14.json> <file to write>` with the city data server up. Nothing inside the old edge changes, except that the shapes it cut off go on. The levels come from the ground of the served blocks, so those must be older than the new water: t33, where the laser's height of the river still is the ground. */
 const [map, old, file] = process.argv.slice(2), CITY = "http://127.0.0.1:8318", FROM = 2500_00, TO = 3328_00, LAST = 3071, LINES = [-TO, -FROM, FROM, TO], CELL = 128, SAME = 0.4, KINDS = /^(river|canal|lake|pond|water|reservoir|stream)$/, SKATED = /^(Rideau Canal|Dow's Lake)/;
 type Level = number | "near" | null;
 interface Known { pieces: [wkt: string, level: Level][]; weirs: number[][]; lines: string }
