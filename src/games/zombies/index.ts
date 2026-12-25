@@ -45,7 +45,7 @@ export const start: Module["start"] = async (stage, row) => {
     bitten += 1;
     shove = { x: ((me.x - b.x) / far) * SHOVE, y: ((me.y - b.y) / far) * SHOVE };
     sounds.bitten();
-    rumble(1, 1, 260);
+    rumble("bite", 1, 1, 260);
   };
   const strike = ({ b }: Target, part: Part): void => {
     const m = mindOf(b);

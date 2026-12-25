@@ -1,5 +1,6 @@
 import type { WebGLRenderer } from "three";
 import { StatsProfiler } from "stats-gl";
+import { felt } from "./player/feel";
 import { live, say, see, show, type StatsSize } from "./chrome/view";
 
 export interface Facts { blocks: number; growing: number; built: number; fronts: number; x: number; y: number; height: number; speed: number; scale: number; finished: number | null }
@@ -20,6 +21,7 @@ export const readings: { name: string; says: string; small?: true; of: (n: Now) 
   { name: "fronts", says: "Detailed blocks", of: (n) => String(n.fronts) },
   { name: "at", says: "Place", of: (n) => `${Math.round(n.x)}, ${Math.round(n.y)} at ${Math.round(n.height)} m` },
   { name: "speed", says: "Speed", of: (n) => `${Math.round(n.speed * 3.6)} km/h` },
+  { name: "felt", says: "Vibration", of: () => felt.map((f) => `${f.cause} ${Math.round((performance.now() - f.at) / 1000)} s ago`).join("\n") || "none" },
 ];
 export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
   const core = new StatsProfiler({ logsPerSecond: 4 }), frames = new Float32Array(SPAN);

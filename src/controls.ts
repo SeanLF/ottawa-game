@@ -1,5 +1,6 @@
 import { type Control, controlSets, type PadButton, padButtons, type PadKey, type PadStick, padSticks, type Remapping, remapping, resolve } from "./controls/resolve.ts";
 import { padOf } from "./controls/family.ts";
+import { holderOf } from "./controls/holder.ts";
 import raw from "./controls/sets.json" with { type: "json" };
 import games from "./games/games.json" with { type: "json" };
 
@@ -73,6 +74,8 @@ export const input = {
   device: () => device,
   family: () => pad.family,
   pad: () => pad.says,
+  /** The controller that gave the last input, or null when that came from keys, mouse or touch. */
+  holder: () => (device === "pad" ? held : null),
   get active(): readonly Control[] { return active; },
   get layers(): readonly string[] { return layers; },
   get down(): ReadonlySet<PadKey> { return down; },
@@ -90,7 +93,7 @@ export const input = {
   },
   read: (still: boolean) => {
     const all = still ? [] : navigator.getGamepads().filter((p) => p !== null), was = new Set(down);
-    held = all.find((p) => p.buttons.some((b) => b.pressed)) ?? all.find((p) => p.index === held?.index) ?? all[0] ?? null;
+    held = holderOf(all, held);
     down.clear();
     for (const [k, at] of Object.entries(padSticks) as [PadStick, number][]) {
       sticks[k] = [soft(held?.axes[at] ?? 0), -soft(held?.axes[at + 1] ?? 0)];
