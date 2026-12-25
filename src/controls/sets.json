@@ -127,6 +127,13 @@
     "only": ["help", "close", "feats"],
     "controls": [{ "action": "leaf", "is": "stick", "says": "Scroll", "keyboard": [], "gamepad": ["Gamepad_Left2D"] }]
   },
+  "sizing": {
+    "only": [],
+    "controls": [
+      { "action": "sizes", "is": "stick", "says": "Smaller or larger", "keyboard": ["ArrowLeft:-x", "ArrowRight:+x"], "gamepad": ["Gamepad_Left2D", "Gamepad_DPad_Left:-x", "Gamepad_DPad_Right:+x"] },
+      { "action": "onward", "is": "press", "says": "Go on", "keyboard": ["Enter", "Escape", "Space", "KeyW", "KeyA", "KeyS", "KeyD"], "gamepad": ["Gamepad_FaceButton_Bottom", "Gamepad_FaceButton_Right"] }
+    ]
+  },
   "cover": { "only": [], "controls": [] },
   "newer": {
     "controls": [

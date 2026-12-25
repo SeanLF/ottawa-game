@@ -1,14 +1,61 @@
 {
-  "steps": [
-    { "id": "look", "count": "turned", "enough": 0.3, "says": { "mouse": "Drag to look around", "touch": "Drag to look around", "pad": "Look around with {look}" } },
-    { "id": "walk", "count": "walked", "enough": 3, "says": { "mouse": "Walk with {walk}", "pad": "Walk with {walk}" } },
-    { "id": "go", "count": "trips", "enough": 1, "says": { "mouse": "Click the street to go there", "touch": "Tap the street to go there" } },
-    { "id": "fly", "count": "climbed", "enough": 20, "says": { "mouse": "Hold {rise} to go up, {sink} to come down", "pad": "Hold {rise} to go up, {sink} to come down" } },
-    { "id": "swap", "count": "swaps", "enough": 1, "says": { "mouse": "Press {swap} for a solarpunk Ottawa", "touch": "Tap the sun, then Solarpunk", "pad": "Press {swap} for a solarpunk Ottawa" } },
-    { "id": "world", "count": "changes", "enough": 1, "says": { "mouse": "Press {world} to change the month or time", "touch": "Tap the sun to change the month", "pad": "Press {help}, then {world}, for the month" } },
-    { "id": "find", "count": "finds", "enough": 1, "says": { "mouse": "Press {map} for the map, {search} to search", "touch": "Tap the map, or search for a place", "pad": "Press {map} for the map, {search} to search" } }
+  "patience": { "still": 3, "tries": 9, "pause": 1.4, "slow": 9, "leaves": 40, "yes": 1.3, "gap": 12, "calm": 180 },
+  "quick": { "within": 15, "needs": ["turned", "walked"], "any": ["jumped", "ran", "mounted", "climbed", "trips", "finds"] },
+  "lessons": [
+    { "id": "look", "title": "Look around", "count": "turned", "enough": 0.25, "ways": {
+      "pad": { "action": "look", "moves": "side", "says": "Push the right stick to the side with your right thumb.", "slow": "The right stick is the round knob in blue. Push it to the side and hold it there." },
+      "mouse": { "moves": "side", "says": "Hold the left mouse button and move the mouse.", "slow": "Press the left button and keep it down. Now move the mouse slowly to the side." },
+      "touch": { "moves": "side", "says": "Slide one finger across the screen.", "slow": "Put one finger on the picture and slide it slowly to the side." } } },
+    { "id": "walk", "title": "Walk", "count": "walked", "enough": 4, "ways": {
+      "pad": { "action": "walk", "moves": "up", "says": "Push the left stick up with your left thumb.", "slow": "The left stick is the round knob in blue. Push it away from you and hold it there." },
+      "mouse": { "action": "walk", "moves": "up", "says": "Hold {walk.up} on the keyboard.", "slow": "Find {walk.up} on the left of the keyboard. Press it and keep it down." },
+      "touch": { "moves": "tap", "says": "Tap the street in front of you.", "slow": "Touch the street once, at the place where you want to stand." } } },
+    { "id": "ride", "title": "Get on your bike", "when": "foot", "count": "mounted", "enough": 1, "ways": {
+      "pad": { "action": "board", "moves": "press", "says": "Press {board} with your right thumb.", "slow": "The blue button on the right is {board}. Press it once and let go." },
+      "mouse": { "action": "board", "moves": "press", "says": "Press {board} on the keyboard.", "slow": "Find {board} on the keyboard. Press it once and let go." } } },
+    { "id": "steer", "title": "Ride", "when": "riding", "count": "ridden", "enough": 25, "ways": {
+      "pad": { "action": "walk", "moves": "steer", "says": "Push the left stick up to go, and to the side to turn.", "slow": "Hold the left stick up. While you ride, lean it a little to one side." },
+      "mouse": { "action": "walk", "moves": "steer", "says": "Hold {walk.up} to go. {walk.left} and {walk.right} turn.", "slow": "Keep {walk.up} down. While you ride, tap {walk.left} or {walk.right}." } } }
   ],
-  "open": { "pad": "Change the month with {adjust}" },
-  "shut": { "pad": "Press {close} to close the panel" },
-  "end": { "mouse": "Press {help} to see all controls", "touch": "Tap ? to see all controls", "pad": "Press {help} to see all controls" }
+  "slips": [
+    { "id": "one hand", "title": "Now turn", "when": "one hand", "until": "look", "times": 2, "ways": {
+      "pad": { "action": "look", "moves": "side", "says": "The other stick turns you. Push the right one to the side with your right thumb." },
+      "mouse": { "moves": "side", "says": "The mouse turns you. Hold its left button and move it to the side." },
+      "touch": { "moves": "side", "says": "Slide one finger across the screen to turn." } } },
+    { "id": "sky", "title": "You are looking at the sky", "when": "sky", "times": 2, "ways": {
+      "pad": { "action": "look", "moves": "down", "says": "Pull the right stick down until you see the street." },
+      "mouse": { "moves": "up", "says": "Hold the left mouse button and move the mouse up until you see the street." },
+      "touch": { "moves": "up", "says": "Slide one finger up until you see the street." } } },
+    { "id": "ground", "title": "You are looking at the ground", "when": "ground", "times": 2, "ways": {
+      "pad": { "action": "look", "moves": "up", "says": "Push the right stick up until you see the street." },
+      "mouse": { "moves": "down", "says": "Hold the left mouse button and move the mouse down until you see the street." },
+      "touch": { "moves": "down", "says": "Slide one finger down until you see the street." } } },
+    { "id": "wall", "title": "Something is in the way", "when": "wall", "times": 2, "ways": {
+      "pad": { "action": "look", "moves": "side", "says": "Turn with the right stick, then walk on." },
+      "mouse": { "moves": "side", "says": "Turn with the mouse, its left button held, then walk on." } } },
+    { "id": "stuck", "title": "Something is in the way", "when": "stuck", "times": 2, "ways": {
+      "pad": { "action": "walk", "moves": "down", "says": "Pull the left stick down to roll back, then turn." },
+      "mouse": { "action": "walk", "moves": "down", "says": "Hold {walk.down} to roll back, then turn." } } }
+  ],
+  "needs": [
+    { "id": "hunted", "title": "The Mounties are after you", "when": "hunted", "urgent": true, "times": 2, "lasts": 9, "count": "mounted", "enough": 1, "ways": {
+      "pad": { "action": "board", "moves": "press", "says": "Press {board} to get on your bike, and ride out of their sight." },
+      "mouse": { "action": "board", "moves": "press", "says": "Press {board} to get on your bike, and ride out of their sight." } } },
+    { "id": "air", "title": "You are in the air", "when": "air", "urgent": true, "times": 2, "lasts": 9, "count": "sunk", "enough": 3, "ways": {
+      "pad": { "action": "sink", "moves": "hold", "says": "Hold {sink} to come down." },
+      "mouse": { "action": "sink", "moves": "hold", "says": "Hold {sink} to come down." } } },
+    { "id": "offer", "title": "", "when": "offer", "offered": true, "times": 2, "lasts": 8, "count": "accepted", "enough": 1, "ways": {
+      "pad": { "action": "arms", "moves": "press", "says": "Press {offer} with your right thumb." },
+      "mouse": { "action": "arms", "moves": "press", "says": "Press {offer} on the keyboard." } } },
+    { "id": "far", "title": "Going far?", "when": "far", "times": 1, "lasts": 9, "count": "trips", "enough": 1, "ways": {
+      "pad": { "action": "map", "moves": "press", "says": "Press {map} for the large map and choose a place." },
+      "mouse": { "moves": "click", "says": "Click the street to go there, or press {map} for the large map." } } },
+    { "id": "fly", "title": "You can fly", "when": "rests", "times": 1, "lasts": 9, "count": "climbed", "enough": 8, "ways": {
+      "pad": { "action": "rise", "moves": "hold", "says": "Hold {rise} to go up." },
+      "mouse": { "action": "rise", "moves": "hold", "says": "Hold {rise} to go up." } } },
+    { "id": "swap", "title": "There is another Ottawa", "when": "rests", "times": 1, "lasts": 9, "count": "swaps", "enough": 1, "ways": {
+      "pad": { "action": "swap", "moves": "press", "says": "Press {swap} to see it." },
+      "mouse": { "action": "swap", "moves": "press", "says": "Press {swap} to see it." } } }
+  ],
+  "all": { "lasts": 6, "says": { "pad": "{help} shows all controls", "mouse": "{help} shows all controls", "touch": "Tap ? for all controls" } }
 }

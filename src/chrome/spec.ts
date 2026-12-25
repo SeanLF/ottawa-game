@@ -5,7 +5,6 @@ import { readings } from "../stats";
 import { catalog, type How } from "./catalog";
 import { type Family, isPadKey } from "../controls/family.ts";
 import { cap } from "./glyphs";
-import { end, open, partsOf, shut, steps } from "./guide.ts";
 import pads from "./pads.json";
 
 const low = (s: string) => s[0].toLowerCase() + s.slice(1);
@@ -49,17 +48,7 @@ export const makeSpec = (finger: boolean, family: Family, touchpad: boolean) => 
 
   put("game", "Game", {});
 
-  const step = (rule: { eq: string } | { neq: string }) => ({ $state: "/step", ...rule }), panel = (rule: { eq: string } | { neq: string }) => ({ $state: "/sheet", ...rule });
-  const lines = [
-    ...steps.map((s) => ({ id: s.id, says: s.says, when: [step({ eq: s.id })], beside: true })),
-    { id: "open", says: open, when: [step({ eq: "world" }), panel({ eq: "world" })], beside: false },
-    { id: "shut", says: shut, when: [step({ neq: "world" }), step({ neq: "end" }), panel({ eq: "world" })], beside: false },
-    { id: "end", says: end, when: [step({ eq: "end" })], beside: false },
-  ];
-  const asked = lines.flatMap(({ id, says, when, beside }) => Object.entries(says).map(([who, line]) => put(`guide ${id} ${who}`, "Line", { parts: partsOf(line) }, [], [...when, { $state: "/device", eq: who }, ...(beside && who === "pad" ? [panel({ neq: "world" })] : [])])));
-  put("guide", "Lines", {}, asked);
-
   const told = catalog.validate({ root: "sheet", elements });
   if (!told.success) throw new Error(`the page does not fit the catalog: ${told.error?.message ?? "unknown"}`);
-  return (root: "sheet" | "stats" | "guide" | "game"): Spec => ({ root, elements });
+  return (root: "sheet" | "stats" | "game"): Spec => ({ root, elements });
 };

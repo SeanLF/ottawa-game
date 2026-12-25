@@ -4,7 +4,7 @@ import { type ReactElement, useMemo, useRef } from "react";
 import type { World } from "../chrome";
 import { layered } from "../controls";
 import { keyOn } from "../controls/family.ts";
-import { Cues, Keys, PadGlyph, Sf, Sign, Slot } from "./glyphs";
+import { Cues, Keys, PadGlyph, Sf, Sign } from "./glyphs";
 import { Levels } from "./levels";
 import { type MiniMap, sized } from "./map";
 import { Leaves } from "./leaves";
@@ -13,6 +13,7 @@ import type { Lesson } from "./lesson";
 import { Search } from "./search";
 import { Tell } from "../shell/tell.tsx";
 import { Settings } from "./settings";
+import { Guide } from "./teach";
 import { makeSpec } from "./spec";
 import { Button } from "./ui/button";
 import { Announced, Roll } from "../feats/card";
@@ -23,30 +24,12 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/t
 import { Wheel } from "../wheel/wheel";
 import { bind, see, type SheetName, store, useView } from "./view";
 
-const first = makeSpec(false, "playstation", false), statsSpec = first("stats"), guideSpec = first("guide"), gameSpec = first("game"), inSheet = layered("sheet");
+const first = makeSpec(false, "playstation", false), statsSpec = first("stats"), gameSpec = first("game"), inSheet = layered("sheet");
 export interface Deeds { sheet: (name: SheetName) => void; tell: () => void; link: () => void; north: () => void; lesson: Lesson }
 const Tip = ({ says, action = "", side, children }: { says: string; action?: string; side?: "top" | "bottom" | "left"; children: ReactElement }) => (
   <Tooltip><TooltipTrigger render={children} /><TooltipContent side={side}>{says}<Keys action={action} /></TooltipContent></Tooltip>
 );
 
-const Guide = ({ lesson }: { lesson: Lesson }) => {
-  const at = useView("step"), dots = useView("dots"), told = useView("told"), { symbol, says, action } = useView("notice"), busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean), here = dots.indexOf("0"), panel = useView("sheet") === "world";
-  return (
-    <div className="pointer-events-none! absolute bottom-(--foot) left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 slim:top-19.5 slim:bottom-auto slim:flex-col-reverse low:top-3.5 low:bottom-auto low:left-3.5 low:translate-x-0 low:flex-col-reverse low:items-start">
-      <p role="status" className={cn("flex h-8 items-center gap-2 rounded-lg bg-card pr-3 pl-2.5 font-medium shadow-lift transition-opacity duration-200 ease-sheet", !told && "opacity-0")}>{symbol && <Sf name={symbol} className="size-5" />}{action && <Slot action={action} />}{says}</p>
-      {at && !busy && (
-        <Card role="region" aria-label="Guide" className={cn("pointer-events-auto w-140 flex-row items-center gap-3 py-2 pr-2 pl-4 shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-2 starting:opacity-0 motion-reduce:starting:translate-y-0 max-wide:w-[min(340px,calc(100vw-28px))] max-wide:flex-wrap max-wide:gap-y-1 max-wide:pl-3.5 low:w-[min(340px,calc(100vw-310px))]", panel && "slim:hidden")}>
-          <div aria-live="polite" className="min-w-0 flex-1 max-wide:basis-full"><Renderer spec={guideSpec} registry={registry} /></div>
-          {at !== "end" && <span className="flex gap-1.5 max-wide:flex-1" aria-label={`Step ${here + 1} of ${dots.length}`} role="img">{[...dots].map((d, n) => <i key={n} className={cn("size-1.5 rounded-full transition-colors duration-200", n === here ? "bg-ring" : d === "1" ? "bg-foreground" : "bg-foreground/20")} />)}</span>}
-          <span className="flex gap-1 max-wide:ml-auto">
-            {at !== "end" && <Button variant="secondary" size="sm" onClick={lesson.skip} className="gap-1.5 text-[13px] touch:h-9 touch:px-3.5">Skip{!panel && <Keys action="close" />}</Button>}
-            <Tip says="Stop the guide"><Button variant="ghost" size="icon-sm" aria-label="Stop the guide" onClick={lesson.stop} className="touch:size-9"><Sf name="xmark" className="size-3.5" /></Button></Tip>
-          </span>
-        </Card>
-      )}
-    </div>
-  );
-};
 const Where = () => {
   const place = useView("place"), size = useView("map"), named = useView("named");
   return (
