@@ -1,16 +1,18 @@
 import * as THREE from "three";
+import type { Afar } from "../old/afar";
 import { GROUND, MARGIN, type Piece, UNIT } from "./pieces";
 
 /** Half the width of each map window in metres, and how far he may walk before it is drawn anew. */
 export const HALVES = [1024, 4096, 16384];
 const SIZE = 2048, COARSE = 1024, STRIDES = [128, 512, 2048], RESTS = [0.1, 0.6, 2.5], WORDS = 2;
-const plain = (vertexShader: string, fragmentShader: string, most: boolean): THREE.RawShaderMaterial => new THREE.RawShaderMaterial({
-  glslVersion: THREE.GLSL3, vertexShader: `precision highp float; uniform mat4 modelMatrix; uniform mat4 viewMatrix; uniform mat4 projectionMatrix; uniform float range;\n${vertexShader}`, fragmentShader: `precision highp float; uniform float range; out vec4 paint;\n${fragmentShader}`, uniforms: { range: { value: 1 } }, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
+const uThen = { value: 0 }, plain = (vertexShader: string, fragmentShader: string, most: boolean): THREE.RawShaderMaterial => new THREE.RawShaderMaterial({
+  glslVersion: THREE.GLSL3, vertexShader: `precision highp float; uniform mat4 modelMatrix; uniform mat4 viewMatrix; uniform mat4 projectionMatrix; uniform float range;\n${vertexShader}`, fragmentShader: `precision highp float; uniform float range; uniform float then; out vec4 paint;\n${fragmentShader}`, uniforms: { range: { value: 1 }, then: uThen }, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
   ...(most ? { transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor } : { blending: THREE.NoBlending }),
 });
 /** The one height map of the region, 16 m a step, as metres above LEVEL: a half float is finest near zero. */
 export const REGION = { x: -26624, y: -24576, w: 53248, h: 45056 }, LEVEL = 80;
-const channel = `vec4 on(float k) { return vec4(k < 0.5, k > 0.5 && k < 1.5, k > 1.5 && k < 2.5, k > 2.5); }`;
+/** Streets, paths and squares are those of today or, from the kind OLDER on, those of the 1890s. Today's water stays in both. */
+const OLDER = 4, channel = `vec4 on(float k0) { float older = step(3.5, k0), k = k0 - ${OLDER.toFixed(1)} * older; return vec4(k < 0.5, k > 0.5 && k < 1.5, k > 1.5 && k < 2.5, k > 2.5) * mix(k > 2.5 ? 1.0 : 1.0 - then, then, older); }`;
 const stroke = plain(`
 in vec2 position; in vec4 line; in vec2 kind; out vec2 at; flat out vec4 ends; flat out vec2 what;
 void main() {
@@ -32,7 +34,7 @@ const wood = (crowns: Uint8Array, side: number): THREE.RawShaderMaterial => {
   return m;
 };
 const quad = new THREE.Float32BufferAttribute([-1, -1, 1, -1, 1, 1, -1, 1], WORDS), corners = [0, 1, 2, 0, 2, 3];
-const shape = (parts: [name: string, data: Uint16Array | Uint8Array, stride: number, views: [name: string, size: number, at: number][], unit: boolean][], many: boolean): THREE.InstancedBufferGeometry | THREE.BufferGeometry => {
+const shape = (parts: [name: string, data: Uint16Array | Uint8Array | Float32Array, stride: number, views: [name: string, size: number, at: number][], unit: boolean][], many: boolean): THREE.InstancedBufferGeometry | THREE.BufferGeometry => {
   const g = many ? new THREE.InstancedBufferGeometry() : new THREE.BufferGeometry();
   if (many) { g.setAttribute("position", quad); g.setIndex(corners); }
   for (const [, data, stride, views, unit] of parts) {
@@ -73,7 +75,7 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
   ground.uniforms.part.value.set(0, 0, 1, 1);
   const middles = HALVES.map(() => new THREE.Vector2(1e9, 1e9)), stale = HALVES.map(() => true), uniforms = { high: { value: high.texture }, plans: { value: edges.texture }, lands: { value: land.texture }, uWin: { value: HALVES.map((h) => new THREE.Vector3(1e9, 1e9, h)) } };
   hardly.matrixWorldAutoUpdate = softly.matrixWorldAutoUpdate = false;
-  const put = (scene: THREE.Scene, g: THREE.BufferGeometry, m: THREE.Material, { x, y }: Piece, order: number): THREE.Mesh => {
+  const put = (scene: THREE.Scene, g: THREE.BufferGeometry, m: THREE.Material, { x, y }: { x: number; y: number }, order: number): THREE.Mesh => {
     const mesh = new THREE.Mesh(g, m);
     mesh.position.set(x, y, 0);
     mesh.scale.setScalar(1 / UNIT);
@@ -84,7 +86,22 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
     return mesh;
   };
   const inside = ({ middle, piece }: Drawn, x: number, y: number, h: number): boolean => Math.max(Math.abs(middle.x - x), Math.abs(middle.y - y)) < h + piece.side / 2 + 64;
-  const add = (p: Piece): void => {
+  const lay = (p: Piece, heights: Float32Array): void => {
+    const tile = new THREE.DataTexture(heights, GROUND, GROUND, THREE.RedFormat, THREE.FloatType);
+    tile.needsUpdate = true;
+    paste(tile, p.a * p.side, p.b * p.side, p.side, p.side);
+    tile.dispose();
+  };
+  let older: THREE.Mesh[] | null = null;
+  /** Shows the streets of the 1890s in place of today's, or today's again. */
+  const turn = (then: Afar | null): void => {
+    const kinds = (rows: Float32Array, width: number, at: number): Float32Array => rows.map((v, k) => (k % width === at ? v + OLDER : v)), whole = { x: 0, y: 0 };
+    if (then && !older) { older = [put(hardly, shape([["line", kinds(then.lines, 6, 5), 6, [["line", 4, 0], ["kind", 2, 4]], false]], true), stroke, whole, 8), put(hardly, shape([["spot", kinds(then.hard, 4, 2), 4, [["spot", 4, 0]], false]], false), full, whole, 9)]; for (const m of older) { m.scale.setScalar(1); m.updateMatrixWorld(true); } }
+    for (const m of older ?? []) m.visible = then !== null;
+    uThen.value = Number(then !== null);
+    stale.fill(true);
+  };
+  const add = (p: Piece, high1 = p.high): void => {
     const near = p.kind === "near", first = near ? 4 : 0, half = p.side / 2, middle = new THREE.Vector2(p.a * p.side + half, p.b * p.side + half), meshes: Drawn["meshes"] = {};
     if (near) { meshes.clean = put(hardly, sheet.geometry, wipe, p, 3); meshes.blank = put(softly, sheet.geometry, wipe, p, 3); }
     if (p.lines.length) meshes.marks = put(hardly, shape([["line", p.lines, 6, [["line", 4, 0], ["kind", 2, 4]], false]], true), stroke, p, first + 1);
@@ -94,12 +111,7 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
     if (p.crowns.length) meshes.wood = put(softly, sheet.geometry, wood(p.crowns, p.side), p, first + 3);
     const one = { piece: p, middle, meshes };
     drawn.set(p, one);
-    if (near) {
-      const tile = new THREE.DataTexture(p.high, GROUND, GROUND, THREE.RedFormat, THREE.FloatType);
-      tile.needsUpdate = true;
-      paste(tile, p.a * p.side, p.b * p.side, p.side, p.side);
-      tile.dispose();
-    }
+    if (near) lay(p, high1);
     HALVES.forEach((h, k) => { if ((k < 2 || !near) && inside(one, middles[k].x, middles[k].y, h)) stale[k] = true; });
   };
   const drop = (p: Piece): void => {
@@ -141,5 +153,5 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
     stale[k] = false;
     draw(k);
   };
-  return { uniforms, add, drop, step, settled: () => !stale[0] };
+  return { uniforms, add, drop, lay, turn, step, settled: () => !stale[0] };
 };

@@ -19,6 +19,8 @@ import { basin } from "./basin";
 import { beds } from "./ground";
 import { netOf } from "./net";
 import { tracks } from "./rails";
+import { afar } from "./afar";
+import { bygone } from "./bygone";
 import { heaps, raised, type Yard } from "./heaps";
 import { onRailway } from "./railway";
 import { smoke } from "./smoke";
@@ -105,6 +107,7 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
 /** The blocks of the old city, made one a call while he is there, the nearest first. A block still shows its houses of today until its older ones are ready. */
 export const town = (scene: THREE.Scene, blocks: ReadonlyMap<string, Known>, height: Height, ways: readonly (readonly number[])[]) => {
   const up = new Map<string, Aged>(), of = new Map<string, Known>(), all = new Map<string, Block>(), alone = new Set<string>(), fumes = smoke(scene, up), stuff = heaps(scene, up), net = netOf(ways), lots = laidOut(net), streets = beds(net), dock = basin(scene), rails = tracks(scene, net);
+  bygone.afar ??= afar(net);
   let best: Known | null = null, least = Infinity, calls = 0;
   const drop = (key: string): void => { const had = up.get(key); if (had?.sign) { const sign: THREE.Mesh = had.sign; sign.removeFromParent(); sign.userData.done(); had.sign = null; } const b = of.get(key); if (b) { b.older = null; streets.lift(b); dock.lift(b); rails.lift(b); if (altered(b.i, b.j)) bend(b, null); } up.delete(key); of.delete(key); alone.delete(key); };
   const left = (b: Known, key: string): void => { if (blocks.get(key) !== b) drop(key); }, over = (_: Block, key: string): void => { if (!blocks.has(key)) all.delete(key); };

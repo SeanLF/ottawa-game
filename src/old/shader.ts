@@ -42,7 +42,7 @@ vec3 oldPlanks(vec2 p, float lane, vec2 out1, vec2 grain, float px) {
 /** The same for the ground of the far ring, in the words of src/far/look.ts: fields outside, and in the town grass and trodden earth between the houses. */
 export const FARLAND = `
 if (uOld.x > 0.004 && known > 0.0) {
-  if (townO(vAt) < 0.5) { float laneF, woodedF; vec3 landO = fieldsO(vAt, pix1, laneF, woodedF); real = mix(real, mix(landO, floor1, wood * step(laneF, -0.5)), uOld.x); green = mix(green, 1.0 - smoothstep(-0.2, 0.3, laneF), uOld.x); road *= 1.0 - uOld.x; walk *= 1.0 - uOld.x; }
+  if (townO(vAt) < 0.5) { float laneF, woodedF; vec3 landO = fieldsO(vAt, pix1, laneF, woodedF); real = mix(real, mix(landO, floor1, wood * step(laneF, -0.5)), uOld.x); green = mix(green, 1.0 - smoothstep(-0.2, 0.3, laneF), uOld.x); road *= 1.0 - uOld.x; }
   else { vec3 grassO = mix(vec3(0.088, 0.128, 0.036), vec3(0.215, 0.222, 0.082), 0.55 * fbm(vAt * 0.21 + 3.0) + 0.45 * noise2(vAt * 1.7)); real = mix(real, mix(mix(oldEarth(vAt, pix1), grassO, 0.35 + 0.6 * smoothstep(0.40, 0.58, fbm(vAt * 0.17 + 13.0))), floor1, wood), uOld.x); }
   loose *= 1.0 - uOld.x;
 }`;
