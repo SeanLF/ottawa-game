@@ -5,6 +5,7 @@ import { contact } from "./contact";
 import { eating } from "./court";
 import { fill, hall, type Piece, type Put } from "./furnish";
 import type { Plan } from "./plan";
+import { MADE, made } from "./made";
 import { beside, panels } from "./sides";
 import { grove, brook, KERB, type Reach, type Tree, WATER } from "./grove";
 import { due, type Island, laid, search } from "./islands";
@@ -55,7 +56,7 @@ export const things = function* (list: Piece[], plan: Plan, garden: Green | null
     posts: (x, y, z) => { const near = cells.get(key(x, y)); return near ? near.filter((p) => Math.abs(p.z - z) < 1.5 && due(p.month, month)) : NONE; },
   };
   for (const s of plan.stories) {
-    for (const [k, r] of s.rooms.entries()) { for (const p of fill(r, s.floor, list, k + 1 + s.level * 400)) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]); yield "more"; }
+    for (const [k, r] of s.rooms.entries()) { for (const p of fill(r, s.floor, list, k + 1 + s.level * 400, plan.doors.filter((d) => d.level === s.level).map((d) => d.at))) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]); yield "more"; }
     const wet = garden?.water.get(s.level) ?? [], edge = [...beside(s, panels(s, plan)), ...(garden?.trees ?? []).filter((t) => t.z === s.floor).map((t, k): Put => ({ id: "tree_big", x: t.x, y: t.y, z: t.z, turn: k * 1.9, r: t.r, w: t.r * 1.8, d: t.r * 1.8, size: t.size })), ...(garden?.islands.get(s.level) ?? []).flatMap(laid), ...eating(s, !!garden)];
     for (const p of [...edge, ...hall(s, list, plan).filter((p) => edge.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > Math.max(q.r, q.w / 2) + p.r + 1.1) && wet.every((r) => r.line.every(([x, y]) => Math.hypot(x - p.x, y - p.y) > p.r + WATER + KERB + 0.9)))]) kinds.set(p.id, [...(kinds.get(p.id) ?? []), p]);
     for (const { line } of wet) line.forEach(([x, y], k) => { if (k % 2 === 0) banks.push({ id: "water", x, y, z: s.floor, turn: 0, r: WATER + KERB, w: 0, d: 0 }); });
@@ -72,7 +73,7 @@ export const things = function* (list: Piece[], plan: Plan, garden: Green | null
     const puts = kinds.get(piece.id);
     if (!puts) continue;
     left += 1;
-    const url = piece.file.startsWith("/") ? piece.file : `/models/shop/${piece.file}`, had = shapes.get(url) ?? loader.loadAsync(url).then((g) => planted(piece.id, g.scene));
+    const url = piece.file.startsWith("/") ? piece.file : `/models/shop/${piece.file}`, had = shapes.get(url) ?? (piece.file.startsWith(MADE) ? Promise.resolve(made(piece.id)) : loader.loadAsync(url).then((g) => planted(piece.id, g.scene)));
     shapes.set(url, had);
     had.then((root) => { came.push({ puts, root }); }, (e) => { left -= 1; console.warn("no", piece.id, String(e)); });
   }
