@@ -9,6 +9,10 @@ export const paced = (pace: Pace, frame: number): Pace => {
   return rest ? { room, rest: rest - 1, usual: next } : { room: Math.min(MOST, room + 0.25), rest, usual: next };
 };
 export const stuck = (since: number, opened: number | null, now: number) => opened !== null && now - Math.max(since, opened) > PATIENCE;
+/** How long a block that is otherwise finished waits for its air photo. It only colours the ground, so after this it fades in later. */
+export const PHOTO = 1500;
+/** Behind the loading screen nothing is shown half done, unless no piece has moved for this long. */
+export const stalled = (moved: number, now: number) => now - moved > PATIENCE;
 export const ring = (i: number, j: number, x: number, y: number) => Math.max(Math.abs(i - x), Math.abs(j - y));
 export const NEAR = 1, CROWD = 4;
 export const haste = (now: number, heavy: boolean) => (heavy ? 1 : Math.min(CROWD, now + 1));

@@ -13,6 +13,7 @@ export interface Piece extends Make { helps: number; reaches: number }
 const EASE = 16, NARROW = 0.7, CALM = 0.5, KICK = 1.05, LATE = 0.14, STONE = [0.72, 0.7, 0.66] as const, DUST = [0.5, 0.54, 0.46] as const, EYES = 0.6;
 export const shooter = async <T extends Body>(view: View, make: Piece, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part) => void, others: () => readonly T[] = () => [], past: (from: Triple, way: Triple, reach: number) => void = () => {}) => {
   const own = await weapon(view.scene), dust = puffs(view.scene), way = new THREE.Vector3(), { camera } = view;
+  await view.warm([...own.all, ...dust.all]);
   let gun = loaded(make), up = false, aims = false, aim = 0, pulls = -9, held = false, given = 0, kick = 0, step = 0, spring: Spring = { at: 0, speed: 0 }, shots = 0, was = { x: me.x, y: me.y };
   const calm = (): number => 1 - CALM * aim;
   const grab = { press: (button: number): void => { if (button === 0) pulls = uni.uT.value; if (button === 2) aims = true; }, release: (button: number): void => { if (button === 2) aims = false; }, calm };

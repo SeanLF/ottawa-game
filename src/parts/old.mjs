@@ -1,4 +1,5 @@
 /** The old landmarks: towers with their tops, porticos, buttresses, chimneys and copings, after the builder of the earlier game (site/js/render/landmarks/parts.js), on the sheet of make.mjs. Heights count from the ground round the house. */
+import { ends, gable } from "./gable.mjs";
 import styles from "./styles.json" with { type: "json" };
 
 const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((q) => q / l); };
@@ -17,7 +18,7 @@ export const lathe = (s, at, steps, sides, turn, look, tone, smooth = sides > 8)
   }
 };
 const lid = (s, ring, z, look, tone) => s.put("solid", ring.map(([x, y]) => [x, y, z]), [0, 0, 1], ring.map(([x, y]) => [x, y, 0, 0]), look, tone);
-const stage = (s, ring, z0, z1, look, tone, foot = z0) => { for (const [a, b] of pairs(ring)) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, (a[0] - b[0]) / l, 0], h = z1 - foot; s.put("solid", [[...a, z0], [...b, z0], [...b, z1], [...a, z1]], n, [[0, z0 - foot, l, h], [l, z0 - foot, l, h], [l, h, l, h], [0, h, l, h]], look, tone); } };
+const stage = (s, ring, z0, z1, look, tone, foot = z0, floors = 0) => { for (const [a, b] of pairs(ring)) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, (a[0] - b[0]) / l, 0], h = z1 - foot; s.put("solid", [[...a, z0], [...b, z0], [...b, z1], [...a, z1]], n, [[0, z0 - foot, l, h + 1000 * floors], [l, z0 - foot, l, h + 1000 * floors], [l, h, l, h + 1000 * floors], [0, h, l, h + 1000 * floors]], look, tone); } };
 /** A band round a ring: it stands out by a little and has a lid. */
 const band = (s, at, half, sides, turn, z0, z1, out, look, tone) => { const inner = ringOf(at, half, sides, turn), outer = ringOf(at, half + out, sides, turn); stage(s, outer, z0, z1, look, tone); pairs(inner).forEach(([a, b], k) => { const [c, d] = pairs(outer)[k]; for (const [z, n] of [[z1, 1], [z0, -1]]) { const p = [[...c, z], [...d, z], [...b, z], [...a, z]]; s.put("solid", n > 0 ? p : p.reverse(), [0, 0, n], [none, none, none, none], look, tone); } }); };
 const cross = (s, [x, y], z, size, turn) => { const t = (turn * Math.PI) / 180, d = [-Math.sin(t) * size * 0.28, Math.cos(t) * size * 0.28]; s.bar([x, y, z], [x, y, z + size], 0.16, "bronze", [1, 0, 0], 0.16, [0.24, 0.18, 0.07]); s.bar([x - d[0], y - d[1], z + size * 0.66], [x + d[0], y + d[1], z + size * 0.66], 0.16, "bronze", [0, 0, 1], 0.16, [0.24, 0.18, 0.07]); };
@@ -26,7 +27,7 @@ const TOPS = {
   hip: ({ s, at, h, z, rise, sides, turn, roof }) => lathe(s, at, [[h * 1.08, z], [0, z + rise]], sides, turn, ...roof),
   cone: ({ s, at, h, z, rise, turn, roof, detail }) => { lathe(s, at, [[h * 1.12, z], [h * 0.84, z + rise * 0.2], [0, z + rise]], detail ? 16 : 8, turn, ...roof, true); if (detail) s.bar([...at, z + rise - 0.4], [...at, z + rise + 2], 0.12, "bronze"); },
   chateau: ({ s, at, h, z, rise, sides, turn, roof }) => { lathe(s, at, [[h * 1.08, z], [h * 0.9, z + rise * 0.14], [h * 0.32, z + rise]], sides, turn, ...roof); lid(s, ringOf(at, h * 0.32, sides, turn), z + rise, ...roof); },
-  mansard: ({ s, at, h, z, rise, sides, turn, roof }) => { lathe(s, at, [[h * 1.06, z], [h * 0.86, z + rise * 0.22], [h * 0.74, z + rise * 0.55], [h * 0.7, z + rise]], sides, turn, ...roof); lid(s, ringOf(at, h * 0.7, sides, turn), z + rise, ...roof); },
+  mansard: ({ s, at, h, z, rise, sides, turn, roof, mast }) => { lathe(s, at, [[h * 1.06, z], [h * 0.86, z + rise * 0.22], [h * 0.74, z + rise * 0.55], [h * 0.7, z + rise]], sides, turn, ...roof); lid(s, ringOf(at, h * 0.7, sides, turn), z + rise, ...roof); if (mast) s.bar([...at, z + rise - 0.2], [...at, z + rise + mast], 0.16, "plaster", [1, 0, 0], 0.16, [0.6, 0.6, 0.58]); },
   spire: ({ s, at, h, z, rise, turn, roof, trim, plain, detail }) => { if (detail) for (const [x, y] of ringOf(at, h * 0.86, 4, turn)) lathe(s, [x, y], [[0.55, z - 1], [0.55, z + 1.6], [0, z + 5]], 4, turn, plain, trim); lathe(s, at, [[h * 1.02, z], [h * 0.68, z + rise * 0.1], [0, z + rise]], 8, turn, ...roof, false); cross(s, at, z + rise - 0.5, 2.6, turn); },
   "tin-spire": ({ s, at, h, z, rise, turn, roof, detail, belfry }) => {
     lathe(s, at, [[h * 1.02, z], [h * 0.72, z + 1.6]], 8, turn, ...roof, false);
@@ -46,14 +47,14 @@ const TOPS = {
   onion: ({ s, at, h, z, rise, sides, turn, trim, plain, detail, dome }) => { band(s, at, h, sides, turn, z - 0.5, z, 0.3, plain, trim); lathe(s, at, [[0.8, 0], [1.02, 0.14], [1.06, 0.26], [0.86, 0.46], [0.46, 0.66], [0.16, 0.82], [0, 1]].map(([a, b]) => [h * a, z + rise * b]), detail ? 20 : 10, turn, "copper", dome); cross(s, at, z + rise - 0.3, 2.4, turn); },
 };
 /** A tower from the ground: a plain foot, a stage with tall windows, under the top the belfry with its louvres, and one of the tops. */
-export const tower = (s, { at, size, turn, sides, eaves: z, rise, top }, { look, plain, belfry, trim, tone, roof, dome, church }, detail) => {
+export const tower = (s, { at, size, turn, sides, eaves: z, rise, top, mast = 0, floors = 0 }, { look, plain, belfry, trim, tone, roof, dome, church }, detail) => {
   const h = size / 2, ring = ringOf(at, h, sides, turn), bell = Math.min(z * 0.3, 7.5), foot = church ? z * 0.42 : 0;
   if (church) stage(s, ring, -4, foot, plain, tone, 0);
-  stage(s, ring, church ? foot : -4, z - bell, look, tone, foot);
-  stage(s, ring, z - bell, z, belfry, tone);
-  if (detail) { band(s, at, h, sides, turn, z - bell - 0.35, z - bell, 0.22, plain, trim); if (church) band(s, at, h, sides, turn, foot - 0.3, foot, 0.18, plain, trim); }
+  if (floors) stage(s, ring, -4, z, look, tone, 0, floors);
+  else { stage(s, ring, church ? foot : -4, z - bell, look, tone, foot); stage(s, ring, z - bell, z, belfry, tone); }
+  if (detail && !floors) { band(s, at, h, sides, turn, z - bell - 0.35, z - bell, 0.22, plain, trim); if (church) band(s, at, h, sides, turn, foot - 0.3, foot, 0.18, plain, trim); }
   band(s, at, h, sides, turn, z - 0.5, z, 0.32, plain, trim);
-  TOPS[top]({ s, at, h, z, rise, sides, turn, roof, trim, plain, detail, belfry, dome, tone });
+  TOPS[top]({ s, at, h, z, rise, sides, turn, roof, trim, plain, detail, belfry, dome, tone, mast });
 };
 /** Columns on a step under a beam, and a gable over them when the house has one. */
 export const portico = (s, { at: [x, y], face, wide, columns, high, pediment, square, ground }, { plain, trim, roof }, detail) => {
@@ -101,9 +102,10 @@ export const chimneys = (s, { ring, high, peak }, count, turn, { tone, trim, pla
 const calm = (c) => { const grey = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722; return c.map((v) => +(v + (grey - v) * 0.35).toFixed(4)); };
 const linear = (hex) => [1, 3, 5].map((k) => { const v = Number.parseInt(hex.slice(k, k + 2), 16) / 255; return +(v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).toFixed(4); });
 const GREEN = linear("#6f9c86"), TIN = linear("#c3c6c8");
+const GLASS = { curtain: "curtain:0", silver: "silver" };
 /** A row of grow/landmarks.py with the looks and tones of its style: the walls, the roofs and what stands on them. A stable number per building picks among the tones; the tone a street photo gave goes before them, and dress in the table before everything. */
 export const dressed = (r, photo) => {
-  const st = { ...styles[r.style], ...(photo && { paint: [photo] }), ...r.dress }, pick = (l, k) => l[Math.floor(((r.own * 0.61803 + k * 0.37) % 1) * l.length)], made = st.made, plain = `masonry:${made}`, look = st.look === "curtain" ? "curtain:0" : ["ashlar", "masonry"].includes(st.look) ? plain : `${st.look}:${made + (st.round ? 4 : 0)}`, tone = st.look === "curtain" ? undefined : calm(linear(pick(st.paint, 0))), trim = linear(st.trim), over = linear(pick(st.tiles, 1)), church = /church/.test(r.style);
+  const st = { ...styles[r.style], ...(photo && { paint: [photo] }), ...r.dress }, pick = (l, k) => l[Math.floor(((r.own * 0.61803 + k * 0.37) % 1) * l.length)], made = st.made, plain = `masonry:${made}`, look = r.floors === 0 ? plain : st.look in GLASS ? GLASS[st.look] : ["ashlar", "masonry"].includes(st.look) ? plain : `${st.look}:${made + (st.round ? 4 : 0)}`, tone = st.look in GLASS ? undefined : calm(linear(pick(st.paint, 0))), trim = linear(st.trim), over = linear(pick(st.tiles, 1)), church = /church/.test(r.style);
   const kit = { look: church ? `hall:${made + (st.round ? 4 : 0)}` : look, plain, belfry: `${church ? "belfry" : st.look === "curtain" ? "curtain" : "arches"}:${made + (st.round && church ? 4 : 0)}`, trim, tone, roof: [st.roof, over], dome: st.roof === "copper" ? over : linear("#7a9c7f"), church, round: Boolean(st.round) };
   const parts = r.parts.map((p) => ({ ring: p.ring, holes: p.holes, measured: [0, p.eaves, p.top], height: p.eaves, min: p.min > 0 ? p.min : undefined, ready: [...p.tris, ...p.deck, ...p.glass], tris: p.tris, deck: p.deck, glassTop: p.glass, panes: p.panes, lip: p.lip, kind: p.kind, body: p.part, eaves: p.eaves, peak: p.top, look: p.part === "aisle" || p.part === "nave" ? kit.look : look, tone, dormers: st.dormers && ["chateau", "hip", "mansard"].includes(p.kind) ? { every: st.dormers, wide: 1.5, high: 1.7, above: 5 } : undefined }));
   return { own: r.own, name: r.name, file: `old-${r.file}`, base: r.base, plain: look, cover: st.roof, tones: { [st.roof]: over }, kit, old: r, crown: st.crenel ? {} : undefined, buttress: st.buttress && church, pilasters: st.pilasters, stacks: st.chimneys ?? 0, parts };
@@ -112,8 +114,9 @@ export const dressed = (r, photo) => {
 const capped = (roof, kit) => (roof === "tin" ? ["metal", TIN] : ["copper", kit.roof[0] === "copper" ? kit.roof[1] : GREEN]);
 /** What a dressed row has beyond walls and roofs. */
 export const finish = (s, { old, kit, parts, stacks }, detail) => {
-  for (const t of old.towers) tower(s, { ...t, turn: old.turn }, t.roof ? { ...kit, roof: capped(t.roof, kit), dome: capped(t.roof, kit)[1] } : kit, detail);
+  for (const t of old.towers) tower(s, { ...t, turn: old.turn, floors: !kit.church && Math.abs(t.eaves - parts[0].eaves) < 3 ? old.floors : 0 }, t.roof ? { ...kit, roof: capped(t.roof, kit), dome: capped(t.roof, kit)[1] } : kit, detail);
   for (const p of old.porticos) portico(s, p, kit, detail);
+  for (const p of old.gables === true ? ends(parts[0]) : (old.gables ?? [])) gable(s, p, kit, detail);
   for (const p of parts) {
     for (const t of p.lip) s.put("solid", t, normalOf(t), t.map(() => none), kit.plain, kit.tone);
     for (const t of p.panes) s.put("solid", t, normalOf(t), t.map(([x, y, z]) => [Math.hypot(x, y) % 97, z, 97, 97]), "curtain:3");

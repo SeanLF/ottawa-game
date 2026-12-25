@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { keepOut, type Outline } from "./around";
 import { me, uni } from "./core";
+import { holds as inRing } from "./rinks/ice";
 import { clear, glass, glow, panes } from "./design/glass";
 import { named } from "./design/panes";
 import names from "./design/parts.json";
@@ -13,11 +15,12 @@ import { flock } from "./parts/flock";
 import { glassy, solid } from "./parts/skin";
 import { fire } from "./placed/fire";
 import halls from "./transit/halls.json" with { type: "json" };
+import { works } from "./works";
 import { world } from "./world";
 
 type Level = "close" | "near" | "mid" | "far";
 type City = "today" | "solarpunk";
-export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; /** Has a lighter form between near and far. */ mid?: boolean; clear?: number; cities?: City[]; /** Shops have their boards and awnings on its walls. */ shops?: boolean; flock?: string; fire?: [number, number]; clears?: [number, number, number][] }
+export interface Mark { name: string; file: string; x: number; y: number; z: number; turn: number; own: number[]; r: number; mx: number; my: number; levels?: Level[]; /** Has a lighter form between near and far. */ mid?: boolean; clear?: number; cities?: City[]; /** Shops have their boards and awnings on its walls. */ shops?: boolean; flock?: string; fire?: [number, number]; clears?: [number, number, number][]; /** Where it keeps people out, when the map has no house there. */ walls?: Outline[]; /** Trees of the map that neither the laser scan nor a photo shows any more. */ felled?: [number, number][]; /** Who made it, for the credit line. */ by?: string }
 interface Placed extends Mark { made: Partial<Record<Level, THREE.Object3D>>; asked: Set<Level>; /** Half of the far model's corners lie below this height over its foot. */ body: number }
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 const MOST = 90_000;
@@ -128,10 +131,12 @@ export const landmarks = async (scene: THREE.Scene) => {
   for (const mark of list) {
     if (mark.flock) continue;
     mark.asked.add("far"); load(mark, "far").catch((e) => { console.warn("no model", mark.file, String(e)); }); }
-  const bare = list.filter((m) => m.clear), thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
-    const free = sort.map((_, k) => Number(bare.every((m) => Math.hypot(m.x - trees[k * 6], m.y - trees[k * 6 + 1]) > (m.clear ?? 0))));
+  keepOut(list.flatMap((m) => m.walls ?? []));
+  works.push(...list.flatMap((m) => (m.by ? [{ name: m.name, by: m.by, x: m.mx, y: m.my, r: m.r }] : [])));
+  const rings = list.flatMap((m) => m.walls ?? []), felled = list.flatMap((m) => m.felled ?? []), within = (x: number, y: number) => rings.some((r) => inRing(r, x, y)), bare = list.filter((m) => m.clear), thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
+    const free = sort.map((_, k) => Number(!within(trees[k * 6], trees[k * 6 + 1]) && !felled.some(([x, y]) => Math.hypot(x - trees[k * 6], y - trees[k * 6 + 1]) < 1) && bare.every((m) => Math.hypot(m.x - trees[k * 6], m.y - trees[k * 6 + 1]) > (m.clear ?? 0))));
     return free.every(Boolean) ? [trees, sort] : [trees.filter((_, k) => free[Math.floor(k / 6)]), sort.filter((_, k) => free[k])];
   };
-  const holds = (x: number, y: number) => list.some((m) => (m.clear && Math.hypot(m.x - x, m.y - y) < m.clear) || m.clears?.some(([a, b, r]) => Math.hypot(a - x, b - y) < r));
+  const holds = (x: number, y: number) => within(x, y) || list.some((m) => (m.clear && Math.hypot(m.x - x, m.y - y) < m.clear) || m.clears?.some(([a, b, r]) => Math.hypot(a - x, b - y) < r));
   return { thin, holds, bare: new Set(list.filter((m) => !m.shops).flatMap((m) => m.own)), own: new Set([...list.filter(both).flatMap((m) => m.own), ...halls]), today: new Set(list.filter((m) => !both(m)).flatMap((m) => m.own)), list, show };
 };

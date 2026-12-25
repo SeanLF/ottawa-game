@@ -1,4 +1,5 @@
 import { ShapeUtils, Vector2 } from "three";
+import { afar } from "./afar.ts";
 import { front } from "./front.ts";
 import type { Room } from "./lot.ts";
 import { filled, inset, type Ring, type Side, sideOf } from "./outline.ts";
@@ -7,7 +8,7 @@ import { window } from "./opening.ts";
 import type { Face, Row } from "./shape.ts";
 import { box, dim, dyed, flat, type Frame, pane, rect, type Sink, sink, type Tone } from "./sink.ts";
 
-export interface Ask { row: Row; ring: Ring; /** For each side: does the neighbour stand against it? */ shut: readonly boolean[]; seed: number; room: number; /** What is behind each side. */ rooms: readonly (readonly Room[])[]; fine: boolean; /** Is this the highest part of the house? Only that one has a roof to look at. */ crown?: boolean }
+export interface Ask { row: Row; ring: Ring; /** For each side: does the neighbour stand against it? */ shut: readonly boolean[]; seed: number; room: number; /** What is behind each side. */ rooms: readonly (readonly Room[])[]; fine: boolean; /** Seen from so far away that only its walls, panes and roof show? */ far?: boolean; /** Is this the highest part of the house? Only that one has a roof to look at. */ crown?: boolean }
 const length = ({ a, b }: Side) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const frameOf = (side: Side, base: number, top: number): Frame => { const long = length(side); return { ax: side.a[0], ay: side.a[1], dx: (side.b[0] - side.a[0]) / long, dy: (side.b[1] - side.a[1]) / long, base, long, top }; };
 /** The same house from the side: its wall and its windows, without shops and ornament. */
@@ -52,6 +53,13 @@ const dormer = (s: Sink, f: Frame, u: number, v: number, tall: number, lean: num
   pane(s, f, line, out + 0.02, -1, seed, low);
   if (shape !== "round") { rect(s, f, u - 0.025, u + 0.025, low + 0.12, high - 0.1, out + 0.04, frame); rect(s, f, u - w * 0.68, u + w * 0.68, (low + high) / 2 - 0.03, (low + high) / 2 + 0.03, out + 0.04, frame); }
 };
+/** The same dormer from far: a front with its pane, and a top. */
+const hatch: typeof dormer = (s, f, u, v, tall, lean, shape, tone, seed) => {
+  const w = DORMER[shape] / 2, low = v + tall * 0.2, high = v + tall * 0.72;
+  rect(s, f, u - w, u + w, low, high, 0, tone);
+  pane(s, f, [[u - w * 0.65, low + 0.15], [u + w * 0.65, low + 0.15], [u + w * 0.65, high - 0.12], [u - w * 0.65, high - 0.12]], 0.05, -1, seed, low);
+  flat(s, f, [[u - w, high, 0], [u + w, high, 0], [u + w, high, -lean], [u - w, high, -lean]], tone);
+};
 const lid = (s: Sink, f: Frame, spots: readonly (readonly [number, number])[], v: number, tone: Tone) => {
   const here = spots.map(([x, y]) => new Vector2(x, y)), local = ({ x, y }: Vector2) => [(x - f.ax) * f.dx + (y - f.ay) * f.dy, v, (x - f.ax) * f.dy - (y - f.ay) * f.dx] as const;
   for (const t of ShapeUtils.triangulateShape(here, [])) { const [a, b, c] = t.map((k) => here[k]), left = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0; flat(s, f, (left ? [a, b, c] : [a, c, b]).map(local), tone); }
@@ -59,7 +67,7 @@ const lid = (s: Sink, f: Frame, spots: readonly (readonly [number, number])[], v
 
 const EAVE = 0.35;
 /** A ridge roof over the box u0..u1, d0..d1 of the house, seen from its pictured side. */
-const pitched = (s: Sink, f: Frame, [u0, u1, d0, d1]: readonly [number, number, number, number], low: number, high: number, { form, ridge }: Row["roof"], tone: Tone, wall: Tone, trim: Tone, seed: number) => {
+const pitched = (s: Sink, f: Frame, [u0, u1, d0, d1]: readonly [number, number, number, number], low: number, high: number, { form, ridge }: Row["roof"], tone: Tone, wall: Tone, trim: Tone, seed: number, bare = false) => {
   const um = (u0 + u1) / 2, dm = (d0 + d1) / 2, wide = u1 - u0, deep = d1 - d0, drop = 0.18, a = u0 - EAVE, b = u1 + EAVE, near = d1 + EAVE, far = d0 - EAVE, v = low - drop, thick = 0.16;
   if (form === "hip") {
     const cut = Math.min(wide, deep) / 2, [p, q] = wide > deep ? [[um - (wide / 2 - cut), high, dm], [um + (wide / 2 - cut), high, dm]] as const : [[um, high, dm + (deep / 2 - cut)], [um, high, dm - (deep / 2 - cut)]] as const, [l, r] = wide > deep ? [p, q] : [p, p], [l2, r2] = wide > deep ? [p, q] : [q, q];
@@ -72,6 +80,7 @@ const pitched = (s: Sink, f: Frame, [u0, u1, d0, d1]: readonly [number, number, 
     flat(s, f, [[a, v, far], [a, v, near], [um, high, near], [um, high, far]], tone, true);
     flat(s, f, [[u0, low, d1], [u1, low, d1], [um, high - 0.05, d1]], wall);
     flat(s, f, [[u1, low, d0], [u0, low, d0], [um, high - 0.05, d0]], wall);
+    if (bare) return;
     flat(s, f, [[a, v - thick, near + 0.02], [um, high - thick * 1.4, near + 0.02], [um, high + 0.02, near + 0.02], [a, v + 0.02, near + 0.02]], trim, true);
     flat(s, f, [[um, high - thick * 1.4, near + 0.02], [b, v - thick, near + 0.02], [b, v + 0.02, near + 0.02], [um, high + 0.02, near + 0.02]], trim, true);
     const w = Math.min(0.42, wide * 0.09), y = low + (high - low) * 0.22, hole = { u0: um - w, u1: um + w, v0: y, v1: y + Math.min(1.1, (high - low) * 0.38), shape: "low" as const };
@@ -81,7 +90,7 @@ const pitched = (s: Sink, f: Frame, [u0, u1, d0, d1]: readonly [number, number, 
     flat(s, f, [[b, v, far], [a, v, far], [a, high, dm], [b, high, dm]], tone, true);
     flat(s, f, [[u1, low, d1], [u1, low, d0], [u1, high - 0.05, dm]], wall);
     flat(s, f, [[u0, low, d0], [u0, low, d1], [u0, high - 0.05, dm]], wall);
-    box(s, f, a, b, v - thick, v + 0.02, near - 0.1, near, trim);
+    if (!bare) box(s, f, a, b, v - thick, v + 0.02, near - 0.1, near, trim);
   }
 };
 
@@ -102,7 +111,7 @@ export const house = (ask: Ask): Sink => {
     for (const read of own) {
       const face = from > 0 ? read : signed(read, ask.rooms[k] ?? []);
       const [a, b] = face.span;
-      front(s, f, face, { u0: a * f.long, u1: b * f.long, ground: from || Math.max(0, side.foot), top: eave, seed: seed + k * 11.3 + a * 5, room: ask.room + k, corners: [a === 0 && next(-1), b === 1 && next(1)], fine, rooms: ask.rooms[k] ?? [] });
+      (ask.far ? afar : front)(s, f, face, { u0: a * f.long, u1: b * f.long, ground: from || Math.max(0, side.foot), top: eave, seed: seed + k * 11.3 + a * 5, room: ask.room + k, corners: [a === 0 && next(-1), b === 1 && next(1)], fine, rooms: ask.rooms[k] ?? [] });
     }
     if (fine) flat(s, f, [[0, from || side.foot, -0.34], [f.long, from || side.foot, -0.34], [f.long, eave, -0.34], [0, eave, -0.34]], dim(wall, 0.3));
   });
@@ -111,10 +120,10 @@ export const house = (ask: Ask): Sink => {
     lid(s, f, sides.map((q) => q.a), eave - 0.3, dyed("#57534e", "concrete"));
     return s;
   }
-  if (bones) { ridged(s, f, sides, role.map((r) => r === "blank"), roof.form === "gable" ? ends(bones, sides, role, roof.ridge) : bones, eave, steep, { tone, wall, trim: dyed(first.trim, "boards") }, (seed * 3.1) % 1); return s; }
+  if (bones) { ridged(s, f, sides, role.map((r) => r === "blank"), roof.form === "gable" ? ends(bones, sides, role, roof.ridge) : bones, eave, steep, { tone, wall, trim: dyed(first.trim, "boards") }, (seed * 3.1) % 1, ask.far); return s; }
   if (boxed) {
     const g = frameOf(sides[on], base, top), at = sides.map(({ a: [x, y] }) => [(x - g.ax) * g.dx + (y - g.ay) * g.dy, (x - g.ax) * g.dy - (y - g.ay) * g.dx] as const), us = at.map((p) => p[0]), ds = at.map((p) => p[1]);
-    pitched(s, g, [Math.min(...us), Math.max(...us), Math.min(...ds), Math.max(...ds)], eave, top, roof, tone, wall, dyed(first.trim, "boards"), (seed * 3.1) % 1);
+    pitched(s, g, [Math.min(...us), Math.max(...us), Math.min(...ds), Math.max(...ds)], eave, top, roof, tone, wall, dyed(first.trim, "boards"), (seed * 3.1) % 1, ask.far);
     return s;
   }
   const lean = roof.tall * 0.22, into = sides.map((_, k) => (role[k] === "blank" ? 0 : lean)), rim = inset(sides, into);
@@ -123,8 +132,8 @@ export const house = (ask: Ask): Sink => {
     if (Math.hypot(b[0] - a[0], b[2] - a[2]) < 0.05) return;
     flat(s, g, [[0, eave, 0], [g.long, eave, 0], b, a], role[k] === "blank" ? wall : tone, role[k] !== "blank");
     if (role[k] === "blank") return;
-    box(s, g, Math.min(a[0], b[0]) - 0.1, Math.max(a[0], b[0]) + 0.1, top - 0.24, top + 0.06, -lean - 0.1, -lean + 0.2, dim(tone, 0.9));
-    if (roof.dormers && role[k] !== "plain") { const n = Math.max(1, Math.round(g.long / roof.dormers.each)), t = roof.dormers.tone ? dyed(roof.dormers.tone, "plaster") : tone; for (let m = 0; m < n; m += 1) dormer(s, g, ((m + 0.5) / n) * g.long, eave, roof.tall, lean, roof.dormers.shape, t, (seed * 3.1 + m * 0.37) % 1); }
+    if (!ask.far) box(s, g, Math.min(a[0], b[0]) - 0.1, Math.max(a[0], b[0]) + 0.1, top - 0.24, top + 0.06, -lean - 0.1, -lean + 0.2, dim(tone, 0.9));
+    if (roof.dormers && role[k] !== "plain") { const n = Math.max(1, Math.round(g.long / roof.dormers.each)), t = roof.dormers.tone ? dyed(roof.dormers.tone, "plaster") : tone; for (let m = 0; m < n; m += 1) (ask.far ? hatch : dormer)(s, g, ((m + 0.5) / n) * g.long, eave, roof.tall, lean, roof.dormers.shape, t, (seed * 3.1 + m * 0.37) % 1); }
   });
   lid(s, f, rim, top, dyed("#57534e", "concrete"));
   return s;
