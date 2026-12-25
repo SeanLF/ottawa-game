@@ -43,15 +43,17 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     around(dt, p);
     if (offered.now) seated();
     if (taken.near) fetched(taken.near.ride, taken.near);
+    const arms = seen && p.ride && rows[p.ride].arms && !p.down ? hold.now : null;
+    if (p.ride && hold.now) { hold.now.figure.whole.visible = false; hold.now.carry(0); }
     for (const draw of made.values()) {
       const left = draw && cold.get(draw);
       /** The first pictures of something new do not reach the screen, so it is drawn deep under the street before it takes over. */
       if (draw && left && p.known) { draw(dt, { ...p, z: p.z - DEEP }); if (left > 1) cold.set(draw, left - 1); else { cold.delete(draw); if (draw !== comes) draw(dt, null); } }
-      else draw?.(dt, seen && draw === drawn ? { ...p, paint: other?.paint } : null);
+      else { hold.astride = draw === drawn ? arms : null; draw?.(dt, seen && draw === drawn ? { ...p, paint: other?.paint } : null); hold.astride = null; }
     }
     const held = p.ride ? null : hold.now, whole = held?.figure.whole ?? all, shown = seen && !drawn;
     all.visible = shown && !held;
-    if (hold.now) { hold.now.figure.whole.visible = shown && held !== null; if (!shown || !held) hold.now.carry(0); }
+    if (hold.now) { hold.now.figure.whole.visible = shown && held !== null; if ((!shown || !held) && !p.ride) hold.now.carry(0); }
     const feet = held?.feet?.({ look: body.look, way: p.face, speed: p.speed }) ?? { to: held?.aims() ? body.look : p.face, back: false };
     pace(g, acts, p.speed, p.high || p.ride !== null, dt, feet.back);
     const turned = feet.to - faces;

@@ -155,13 +155,16 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     add(far + me.lift < NEAR ? look.near : look.far, at4, act, coat, accent, leather, extra);
     if (far < 70) add(look.shade, at4, act, coat, accent, leather, extra);
   };
-  const palm = (kind: number, right: boolean, act: ArrayLike<number>, to: THREE.Vector3): THREE.Vector3 | null => {
-    const { bones } = all[kind], id = own(all[kind]), poses = still.get(sort(id)), [bone, x, y, z] = moves.palms[id][right ? 1 : 0], f = uni.uT.value * act[2] + act[3], i = Math.floor(f), part = f - i;
+  /** Where a bone has moved the body to, between two frames. */
+  const bone = (kind: number, which: number, act: ArrayLike<number>, to: THREE.Matrix4): THREE.Matrix4 | null => {
+    const { bones } = all[kind], poses = still.get(sort(own(all[kind]))), e = to.elements, f = uni.uT.value * act[2] + act[3], i = Math.floor(f), part = f - i;
     if (!poses) return null;
-    to.set(0, 0, 0);
-    for (const [k, share] of [[i, 1 - part], [i + 1, part]]) { const o = ((act[0] + ((k % act[1]) + act[1]) % act[1]) * bones + bone) * 12, m = (q: number) => THREE.DataUtils.fromHalfFloat(poses[o + q]); to.x += share * (m(0) * x + m(1) * y + m(2) * z + m(3)); to.y += share * (m(4) * x + m(5) * y + m(6) * z + m(7)); to.z += share * (m(8) * x + m(9) * y + m(10) * z + m(11)); }
+    e.fill(0);
+    e[15] = 1;
+    for (const [k, share] of [[i, 1 - part], [i + 1, part]]) { const o = ((act[0] + ((k % act[1]) + act[1]) % act[1]) * bones + which) * 12; for (let q = 0; q < 12; q += 1) e[(q % 4) * 4 + Math.floor(q / 4)] += share * THREE.DataUtils.fromHalfFloat(poses[o + q]); }
     return to;
   };
+  const joint = new THREE.Matrix4(), palm = (kind: number, right: boolean, act: ArrayLike<number>, to: THREE.Vector3): THREE.Vector3 | null => { const [which, x, y, z] = moves.palms[own(all[kind])][right ? 1 : 0], now = bone(kind, which, act, joint); return now && to.set(x, y, z).applyMatrix4(now); };
   /** One of our bodies in a uniform or in a coat of a given colour. It keeps the face, the movements and the skin of that body, and never changes with the weather. */
   const hire = async (body: string, suit: string, coat?: { cut: string; wear: Wear }): Promise<string> => {
     const id = `${body}-${suit}`, base = all.find((k) => k.id === body);
@@ -185,7 +188,7 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     await dressed(all[k], k);
     return k;
   };
-  return { all, swimsuit, born, hire, beast, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, learn, begin, set, palm, put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill); } };
+  return { all, swimsuit, born, hire, beast, list: all.slice(0, grown.length), grown: grown.length, seats, perched: moves.perched, learn, begin, set, palm, bone, coated: (kind: number): boolean => looks[kind]?.coat ?? false, put: (kind: number, x: number, y: number, z: number, face: number, tall: number, act: ArrayLike<number>, seed = 0, look = 0, ill = 0) => { set(kind, x, y, place.compose(at.set(x, z, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall)), act, seed, false, look, ill); } };
 };
 export type Company = ReturnType<typeof bodies>;
 const known = new WeakMap<THREE.Scene, Promise<Company>>(), json = <T,>(url: string): Promise<T> => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json() as Promise<T>; });

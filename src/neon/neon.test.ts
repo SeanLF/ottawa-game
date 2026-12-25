@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import look from "./look.json" with { type: "json" };
-import { dressed, hush, mayGlow, next, zonesOf } from "./rules.ts";
+import type { Large } from "./large.ts";
+import { dressed, facing, hush, mayGlow, next, zonesOf } from "./rules.ts";
+import symbols from "./symbols.json" with { type: "json" };
+import { spansOf } from "./overhead.ts";
 import { frontsOf, HUES, lampsOf, tubesOf } from "./tubes.ts";
 
 const all = () => true, much = { panel: 1, blade: 0, crown: 1, corner: 1 };
@@ -57,4 +60,41 @@ test("the light of a name and of a shop front falls on the street, not in the ho
   assert.ok(lamp.y < 0);
   assert.ok(frontsOf([0, 0, 240, 0, 0, 10, 70, 0], all).every(({ y }) => y < 0));
   assert.equal(frontsOf([0, 0, 240, 0, 0, 10, 70, 0], () => false).length, 0);
+});
+const large: Large = { shops: [{ says: 0, ratio: 4, mark: 0 }], busy: () => true, dense: 1, thin: 0 }, big = (walls: number[], may = all) => tubesOf(walls, may, much, 5, all, large).filter((t) => t.kind === "tall" || t.kind === "screen");
+test("a large sign hangs over the street, above the heads of people and at most a little higher than its roof", () => {
+  const signs = big(wall(40));
+  assert.equal(signs.length, 3);
+  for (const { at, wide, tall, kind } of signs) {
+    assert.ok(at[1] < 0 && (kind === "tall" ? wide[1] : tall[1]) < 0);
+    assert.ok(at[2] >= 75 && at[2] + tall[2] <= 70 + 40 + 6);
+  }
+});
+test("no large sign ends in the house opposite, and none hangs in a quiet place", () => {
+  assert.equal(big([...wall(40), 30, -5, 0, -5, 0, 40, 70, 1]).length, 0);
+  assert.equal(big(wall(40), () => false).length, 0);
+});
+test("only the walls that look at a busy street are crowded", () => {
+  const busy = facing([[0, -12, 30, -12]], 15, 0, 64, 16);
+  assert.ok(busy(15, 0, 0, -1));
+  assert.ok(!busy(15, 10, 0, 1) && !busy(30, 5, 1, 0));
+});
+test("every shop has a symbol that is drawn, and an upright name fits its place in the picture", () => {
+  for (const [name, how, mark] of look.says) {
+    assert.ok(!mark || mark in symbols, name);
+    if (how === "stack") assert.ok([...name].length <= 9, name);
+  }
+});
+test("a cable hangs once between two fronts, clear of buses, and none hangs from a front with nothing opposite", () => {
+  const near = [0, 0, 120, 0, 0, 12, 70, 0], opposite = [120, -18, 0, -18, 0, 9, 70, 1], spans = spansOf([...near, ...opposite], all, () => true);
+  assert.ok(spans.length > 0 && spans.length <= 12);
+  for (const { from, to, sag, lanterns } of spans) {
+    assert.ok(Math.abs(from[1] + 17.7) < 0.01 && Math.abs(to[1]) < 0.01 && Math.abs(from[0] - to[0]) < 0.01);
+    assert.ok(from[2] - sag - (lanterns ? 0.85 : 0) >= 74.6 && from[2] <= 79);
+  }
+  assert.equal(spansOf(opposite, all, () => true).length, 0);
+  assert.equal(spansOf([...near, ...opposite], () => false, () => true).length, 0);
+});
+test("every projection has a word that is written level", () => {
+  for (const { word } of look.projections) assert.ok(look.says.some(([w, how]) => w === word && how !== "stack"), word);
 });

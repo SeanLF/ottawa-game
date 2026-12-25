@@ -40,3 +40,19 @@ test("without a gun he is the man who walks there anyway", { skip: !here }, () =
   const from = Array.from(walks.subarray(7 * 300, 8 * 300)), real = DataUtils.fromHalfFloat;
   from.forEach((v, k) => { assert.ok(Math.abs(real(v) - real(cells[k])) < 0.02, `${Math.floor(k / 12)} ${k % 12}: ${real(v).toFixed(3)} ${real(cells[k]).toFixed(3)}`); });
 });
+/** The board has him sideways, a bike bends him over the bars. */
+const RIDES = { board: ["me.bones", 270], horse: ["me-horse.bones", 60], bike: ["seat-1.pose", 5], drop: ["seat-1.pose", 60], motorcycle: ["me-motorcycle-1.bones", 3] } as const;
+const ridden = (which: keyof typeof RIDES): Float32Array => { const [file, row] = RIDES[which]; return Float32Array.from(half(file).subarray(row * 300, (row + 1) * 300), DataUtils.fromHalfFloat); }, free = (more: Partial<Now> = {}) => ({ out: 1, aim: 1, load: 0, loads: 0, shots: [], t: 0, ...more });
+test("on a ride the gun points where he looks, and the other hand stays on the bars", { skip: !here }, () => {
+  for (const which of Object.keys(RIDES) as (keyof typeof RIDES)[]) for (const holds of ["short", "long"]) for (const side of [-80, -30, 0, 40, 80]) for (const up of [-25, 0, 30]) {
+    const { own, at, way } = made(holds), chest = ridden(which), c = chest.slice(5 * 12, 6 * 12), ahead = Math.atan2(c[2], c[10]) + side * DEG, look = new Vector3(Math.sin(ahead) * Math.cos(up * DEG), Math.sin(up * DEG), Math.cos(ahead) * Math.cos(up * DEG));
+    own.astride(ridden(which), look, free({ out: 0 }));
+    const bar = at("hand_l");
+    own.astride(chest, look, free());
+    assert.ok(way().angleTo(look) < 2 * DEG, `${which} ${holds} ${side} ${up}: ${(way().angleTo(look) / DEG).toFixed(1)}`);
+    assert.ok(at("hand_l").distanceTo(bar) < 0.06, `${which} ${side}: ${at("hand_l").distanceTo(bar).toFixed(3)}`);
+  }
+});
+test("with the gun in his belt a ride keeps him as he was", { skip: !here }, () => {
+  for (const which of Object.keys(RIDES) as (keyof typeof RIDES)[]) { const { own } = made(), was = ridden(which), now = ridden(which); own.astride(now, new Vector3(0.6, 0, 0.8), free({ out: 0, aim: 0 })); was.forEach((v, k) => { assert.ok(Math.abs(v - now[k]) < 0.03, `${which} ${Math.floor(k / 12)} ${k % 12}`); }); }
+});

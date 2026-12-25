@@ -13,13 +13,13 @@ export interface Now { out: number; aim: number; load: number; stand: number; lo
 interface Pose { turns: Quaternion[]; hips: Vector3; left: Vector3; roll: Quaternion }
 /** The part of the drawing in which his hand goes to the belt, before the gun is seen. */
 export const REACHES = 0.3;
-const UP = new Vector3(0, 1, 0), LEFT = new Vector3(1, 0, 0), SPINE = 5, TWIST = 0.3, GLANCE = 1.1, FOLLOWS = 0.35;
+const UP = new Vector3(0, 1, 0), LEFT = new Vector3(1, 0, 0), SPINE = 5, TWIST = 0.3, GLANCE = 1.1, FOLLOWS = 0.35, /** On a ride: how far his chest turns to the target, how straight his arm is, and how long a shot throws his hand up. */ LEANS = 0.8, STRAIGHT = 0.9, JOLT = 0.035;
 const floats = (half: Uint16Array): Float32Array => Float32Array.from(half, (v) => DataUtils.fromHalfFloat(v));
 /** His body with a gun, mixed from recorded motion in every picture: each bone is turned as seen from the ground, so the arms stay on the target while the hips walk. */
 export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) => {
   const { bones, above, acts, fps, wide } = sheet, n = bones.length, of = (name: string): number => bones.indexOf(name), own = floats(moves), rest = bones.map((_, k) => new Vector3().fromArray(sheet.rest, k * 3)), gaps = rest.map((p, k) => (above[k] < 0 ? p.clone() : p.clone().sub(rest[above[k]])));
   const blank = (): Pose => ({ turns: bones.map(() => new Quaternion()), hips: new Vector3(), left: new Vector3(), roll: new Quaternion() }), all = blank(), one = blank(), two = blank(), extra = blank(), legs = blank(), at = bones.map(() => new Vector3()), grip = new Vector3().fromArray(sheet.mount), hold = new Quaternion().fromArray(sheet.mount, 3);
-  const isLeg = bones.map((b) => /^(thigh|calf|foot)/.test(b)), isArm = bones.map((b) => /^(upperarm|lowerarm|hand)/.test(b)), isHead = bones.map((b) => /^(head|lid|neck)/.test(b)), chain = [1, 2, 3, 4, 5].map((k) => of(`spine_0${k}`)), chest = of("spine_05"), pelvis = of("pelvis"), [shoulder, elbow, wrist, right] = ["upperarm_l", "lowerarm_l", "hand_l", "hand_r"].map(of), upper = gaps[elbow].length(), fore = gaps[wrist].length();
+  const isLeg = bones.map((b) => /^(thigh|calf|foot)/.test(b)), isArm = bones.map((b) => /^(upperarm|lowerarm|hand)/.test(b)), isHead = bones.map((b) => /^(head|lid|neck)/.test(b)), chain = [1, 2, 3, 4, 5].map((k) => of(`spine_0${k}`)), chest = of("spine_05"), pelvis = of("pelvis"), [shoulder, elbow, wrist, right, high, fore] = ["upperarm_l", "lowerarm_l", "hand_l", "hand_r", "upperarm_r", "lowerarm_r"].map(of), head = of("head");
   /** His walk is kept as places of bones; here it becomes turns, like the rest. */
   const m = new Matrix4(), steps = Array.from({ length: walks.length / (n * 12) }, (_, r) => {
     const cell = (b: number): number[] => Array.from(walks.subarray((r * n + b) * 12, (r * n + b + 1) * 12), (v) => DataUtils.fromHalfFloat(v)), place = (b: number): Matrix4 => { const c = cell(b); return new Matrix4().set(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10], c[11], 0, 0, 0, 1); }, foot = (b: string): number => rest[of(b)].clone().applyMatrix4(place(of(b))).z;
@@ -59,6 +59,21 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     to.premultiply(pitch.setFromAxisAngle(LEFT, -tilt * up)).premultiply(yaw.setFromAxisAngle(UP, aside));
   });
   const chained = (): void => { at[pelvis].copy(all.hips); for (let k = 1; k < n; k += 1) at[k].copy(gaps[k]).applyQuaternion(all.turns[above[k]]).add(at[above[k]]); };
+  /** Bends an arm so that its hand comes to `to`. The elbow keeps to the side where it is, or goes where `towards` points. */
+  const reaches = (top: number, mid: number, end: number, to: Vector3, towards: Vector3 | null): void => {
+    way.copy(to).sub(at[top]).normalize();
+    pole.copy(towards ?? was.copy(at[mid]).sub(at[top]));
+    pole.addScaledVector(way, -pole.dot(way));
+    if (pole.lengthSq() < 1e-5) pole.set(0.3, -1, -0.1);
+    const bent = joint(at[top], to, gaps[mid].length(), gaps[end].length(), pole);
+    was.copy(gaps[mid]).applyQuaternion(all.turns[top]).normalize();
+    way.copy(bent).sub(at[top]).normalize();
+    all.turns[top].premultiply(q.setFromUnitVectors(was, way));
+    was.copy(gaps[end]).applyQuaternion(all.turns[mid]).normalize();
+    way.copy(to).sub(bent).normalize();
+    all.turns[mid].premultiply(q.setFromUnitVectors(was, way));
+    for (const k of [mid, end]) at[k].copy(gaps[k]).applyQuaternion(all.turns[above[k]]).add(at[above[k]]);
+  };
   const pose = ({ out, aim, load, stand, loads, shots, t, aside, tilt, sways, pump, walk }: Now): void => {
     const raised = eased(aim), loading = eased(load), still = eased(stand), had = eased(out / REACHES), drawn = (out - REACHES) / (1 - REACHES), moving = walk.a[3] > 0 ? walk.a : walk.b, x = moving === walk.a ? walk.x : walk.y, beat = moving[3] > 0 ? x / moving[1] - lead(moving) : 0, breath = t * fps, stands = still * raised;
     walked(all, walk);
@@ -109,23 +124,68 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     all.left.z -= pump * (1 - loading);
     goal.copy(all.left).applyQuaternion(gun).add(hand);
     goal.lerpVectors(at[wrist], goal, had);
-    way.copy(goal).sub(at[shoulder]).normalize();
-    pole.copy(at[elbow]).sub(at[shoulder]);
-    pole.addScaledVector(way, -pole.dot(way));
-    if (pole.lengthSq() < 1e-5) pole.set(0.3, -1, -0.1);
-    const mid = joint(at[shoulder], goal, upper, fore, pole);
-    was.copy(at[elbow]).sub(at[shoulder]).normalize();
-    way.copy(mid).sub(at[shoulder]).normalize();
-    all.turns[shoulder].premultiply(q.setFromUnitVectors(was, way));
-    was.copy(gaps[wrist]).applyQuaternion(all.turns[elbow]).normalize();
-    way.copy(goal).sub(mid).normalize();
-    all.turns[elbow].premultiply(q.setFromUnitVectors(was, way));
+    reaches(shoulder, elbow, wrist, goal, null);
     all.turns[wrist].slerp(q.copy(gun).multiply(all.roll), had);
-    for (const k of [elbow, wrist]) at[k].copy(gaps[k]).applyQuaternion(all.turns[above[k]]).add(at[above[k]]);
+  };
+  const facing = new Quaternion(), away = new Quaternion(), aims = new Quaternion(), rests = new Quaternion(), left = new Vector3(), leftTurn = new Quaternion(), reached = new Vector3(), rightTurn = new Quaternion(), dir = new Vector3(), side = new Vector3(), over = new Vector3(), basis = new Matrix4(), spot = new Vector3(), three = new Vector3();
+  const sees = (into: Quaternion, to: Vector3): Quaternion => { side.crossVectors(UP, to); if (side.lengthSq() < 1e-6) side.copy(LEFT); side.normalize(); over.crossVectors(to, side); return into.setFromRotationMatrix(basis.makeBasis(side, over, to)); };
+  /** On a ride: whatever it makes of him stays, and only the right arm leaves it for the gun. `cells` are his bones, twelve numbers each, and are written over; `look` is where he looks, in the space of his figure. */
+  const astride = (cells: Float32Array, look: Vector3, { out, aim, load, loads, shots, t }: Pick<Now, "out" | "aim" | "load" | "loads" | "shots" | "t">): void => {
+    const raised = eased(aim), loading = eased(load), had = eased(out / REACHES), drawn = eased((out - REACHES) / (1 - REACHES));
+    for (let k = 0; k < n; k += 1) { const c = cells.subarray(k * 12, k * 12 + 12); m.set(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10], c[11], 0, 0, 0, 1); all.turns[k].setFromRotationMatrix(m).normalize(); at[k].copy(rest[k]).applyMatrix4(m); }
+    left.copy(at[wrist]);
+    leftTurn.copy(all.turns[wrist]);
+    reached.copy(at[right]);
+    rightTurn.copy(all.turns[right]);
+    dir.set(0, 0, 1).applyQuaternion(all.turns[chest]);
+    const ahead = Math.atan2(dir.x, dir.z), aside = Math.atan2(look.x, look.z) - ahead, wrapped = Math.atan2(Math.sin(aside), Math.cos(aside)), twist = Math.max(-LEANS, Math.min(LEANS, wrapped * 0.5)) * raised * (1 - loading * 0.5);
+    for (let k = 0; k < n; k += 1) if (!isLeg[k] && k !== pelvis) all.turns[k].premultiply(yaw.setFromAxisAngle(UP, twist * (chain.includes(k) ? (chain.indexOf(k) + 1) / SPINE : 1)));
+    facing.setFromAxisAngle(UP, ahead + twist);
+    away.copy(facing).invert();
+    was.set(0, 0, 1).applyQuaternion(all.turns[head]).normalize();
+    const turned = was.angleTo(look), glance = raised * Math.min(1, GLANCE / Math.max(turned, 1e-3));
+    q.setFromUnitVectors(was, look);
+    for (let k = 0; k < n; k += 1) if (isHead[k]) all.turns[k].premultiply(bend.identity().slerp(q, glance * (bones[k].startsWith("neck") ? 0.5 : 1)));
+    let jolt = 0;
+    for (const s of shots) {
+      const age = t - s.at;
+      if (age < 0 || age * fps >= acts.shoot[1] - 1) continue;
+      jolt += s.much * (age / JOLT) * Math.exp(1 - age / JOLT);
+      act(extra, "shoot", age * fps, false);
+      extra.turns.forEach((to, k) => { if (!isLeg[k] && !isArm[k] && k !== pelvis) all.turns[k].premultiply(bend.identity().slerp(to, s.much * 0.7).multiply(away).premultiply(facing)); });
+    }
+    all.hips.copy(at[pelvis]);
+    chained();
+    /** From the belt to beside his leg, and from there to the end of his arm. */
+    const long = gaps[fore].length() + gaps[right].length(), put = (x: number, y: number, z: number): Vector3 => three.set(x, y, z).applyQuaternion(facing);
+    spot.copy(at[pelvis]).add(put(-0.19, 0.02, 0.02)).lerp(put(-0.08, -0.84 * long, 0.25 * long).add(at[high]), drawn);
+    goal.copy(put(0.05, 0.05, 0)).add(at[high]).addScaledVector(look, STRAIGHT * long - 0.06 * jolt);
+    spot.lerp(goal, raised);
+    sees(rests, dir.copy(put(-0.12, -0.86, 0.5)).normalize());
+    sees(aims, look);
+    aims.multiply(q.setFromAxisAngle(LEFT, -0.16 * jolt));
+    rests.slerp(aims, raised).multiply(q.copy(hold).invert());
+    spot.sub(three.copy(grip).applyQuaternion(rests));
+    spot.lerpVectors(reached, spot, had);
+    reaches(high, fore, right, spot, put(-0.5, -0.1 - 0.9 * raised, -1 + 0.85 * raised));
+    all.turns[right].copy(rightTurn).slerp(rests, had);
+    if (loading > 0) {
+      act(one, "reload", loads * (acts.reload[1] - 1), false);
+      one.turns.forEach((to, k) => { if (isArm[k] || bones[k].startsWith("clavicle")) all.turns[k].slerp(q.copy(facing).multiply(to), loading); });
+      chained();
+    }
+    gun.copy(all.turns[right]).multiply(hold);
+    hand.copy(grip).applyQuaternion(all.turns[right]).add(at[right]);
+    goal.copy(one.left).applyQuaternion(gun).add(hand);
+    goal.lerpVectors(left, goal, loading);
+    reaches(shoulder, elbow, wrist, goal, null);
+    all.turns[wrist].copy(leftTurn);
+    if (loading > 0) all.turns[wrist].slerp(q.copy(gun).multiply(one.roll), loading);
+    for (let k = 0; k < n; k += 1) { const e = cell(k, m).elements; for (let r = 0; r < 3; r += 1) for (let c = 0; c < 4; c += 1) { const i = k * 12 + r * 4 + c; cells[i] += (e[c * 4 + r] - cells[i]) * had; } }
   };
   const cell = (k: number, into: Matrix4): Matrix4 => into.makeRotationFromQuaternion(all.turns[k]).setPosition(p.copy(rest[k]).applyQuaternion(all.turns[k]).negate().add(at[k]));
   return {
-    pose, cell, chest, at,
+    pose, astride, cell, at,
     /** The bones as the figure wants them, twelve numbers each. */
     cells: (into: Uint16Array): void => { for (let k = 0; k < n; k += 1) { const e = cell(k, m).elements; for (let row = 0; row < 3; row += 1) for (let c = 0; c < 4; c += 1) into[k * 12 + row * 4 + c] = DataUtils.toHalfFloat(e[c * 4 + row]); } },
     /** Where the gun is, from the ground under him. */

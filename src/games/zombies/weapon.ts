@@ -7,7 +7,7 @@ import { type GunId, guns, slid } from "./guns.ts";
 import { recorded } from "./bearer";
 
 /** How he holds it: `kick` is 1 at the top of a kick and falls a little below 0 on its way back, `twist` the same to the side. */
-export interface Look { aim: number; /** Seconds since the last shot. */ since: number; kick: number; twist?: number; /** 1 when he runs with the weapon down. */ low?: number; step: number; go: number }
+export interface Look { aim: number; /** Seconds since the last shot. */ since: number; kick: number; twist?: number; /** 1 when he runs with the weapon down. */ low?: number; /** He rides, and has one hand for it. */ one?: boolean; step: number; go: number }
 const OUT = new THREE.Vector3(-0.85, 0.75, -0.3).normalize(), FLASH = 0.055, /** While he loads it he holds it up before his eyes. */ LIFTS = { short: 0.14, long: 0.3 }, DAY = new THREE.Color(1, 1, 1), NIGHT = new THREE.Color(0.34, 0.5, 0.78);
 /** The part that goes back at a shot is marked in the model, so one mesh is enough. */
 const sliding = (m: THREE.MeshStandardMaterial, back: THREE.IUniform<number>): THREE.MeshStandardMaterial => Object.assign(m, { customProgramCacheKey: () => "slides", onBeforeCompile: (s: THREE.WebGLProgramParametersWithUniforms) => { s.uniforms.uBack = back; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uBack;").replace("#include <begin_vertex>", "vec3 transformed = position; transformed.z -= uv.y * uBack;"); } });
@@ -20,7 +20,7 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
   for (const o of [who.arms, gun]) o.frustumCulled = false;
   gun.matrixAutoUpdate = far.matrixAutoUpdate = false;
   let lit = 0, spin = 0, wide = 1;
-  const first = (camera: THREE.Camera, on: boolean, { aim, kick, since, twist = 0, low = 0, step, go }: Look): void => {
+  const first = (camera: THREE.Camera, on: boolean, { aim, kick, since, twist = 0, low = 0, one = false, step, go }: Look): void => {
     who.arms.visible = gun.visible = on && who.out() > 0 && !(row.scope && aim > 0.85);
     back.value = slid(row.slides, since);
     who.pumps(id === "shotgun" ? back.value : 0);
@@ -35,7 +35,7 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
     place.y -= pumps * 0.012;
     tip.set(jolt * (row.holds === "long" ? 0.17 : 0.34) * (1 - aim * 0.5) - low * 0.62 + pumps * 0.05, (1 - aim) * 0.045 + twist * 0.06 + low * 0.5, (1 - aim) * -0.05 + twist * 0.14 - pumps * 0.1);
     stands.compose(place.applyMatrix4(camera.matrixWorld), facing.copy(camera.quaternion).multiply(turn.setFromEuler(tip)).multiply(about180), full);
-    who.eyes(stands, gun.matrix, aim);
+    who.eyes(stands, gun.matrix, aim, one);
   };
   const on = (spot: THREE.Vector3, into: THREE.Vector3): THREE.Vector3 => { const from = gun.visible ? gun : far; from.updateMatrixWorld(true); return into.copy(spot).applyMatrix4(from.matrixWorld); }, muzzle = (into: THREE.Vector3): THREE.Vector3 => on(MUZZLE, into);
   /** Where an empty shell comes out, and which way it goes. */
@@ -43,6 +43,7 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
   const { figure, floor, aims, feet, turns } = who;
   const hold: Hold = {
     figure, floor, aims, feet, turns,
+    rides: (whole, cells, feel) => { if (!who.rides(whole, cells, feel)) return false; far.visible = who.gun(mount); far.matrix.multiplyMatrices(whole.matrixWorld, mount); return true; },
     carry: () => { const { whole } = figure; far.visible = whole.visible && who.gun(mount); if (!far.visible) return; whole.updateMatrixWorld(); far.matrix.multiplyMatrices(whole.matrixWorld, mount); },
   };
   return {

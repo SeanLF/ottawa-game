@@ -10,27 +10,37 @@ type Spot = [x: number, y: number, z: number];
 export interface Leg { from: Spot; to: Spot; secs: number; act: string }
 export interface Mover { legs: Leg[]; total: number; at: number }
 export const WIDE: Record<Isle, number> = { play: 3.5, music: 3.1, tables: 2.6, bed: 2.2, stall: 2 };
-const PASS = 1.6, GATE = 5, MOST = 18, SPREAD = 18, STEP = 0.8, FIRST: Isle[] = ["play", "music", "tables"], THEN: Isle[] = ["bed", "tables", "stall", "bed", "stall"], MARKET = ["stall_bakery", "stall_orchard", "stall_flowers"], RACE = 2.1;
+const PASS = 1.6, AMPLE = 5, GATE = 5, MOST = 18, SPREAD = 18, STEP = 0.8, FIRST: Isle[] = ["play", "music", "tables"], THEN: Isle[] = ["bed", "tables", "stall", "bed", "stall"], MARKET = ["stall_bakery", "stall_orchard", "stall_flowers"], RACE = 2.1;
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * u, y - ay - dy * u); };
 const from = (p: { x: number; y: number; turn: number }, a: number, b: number): Point => [p.x - Math.sin(p.turn) * a + Math.cos(p.turn) * b, p.y + Math.cos(p.turn) * a + Math.sin(p.turn) * b];
 /** Whether something with this month belongs to the present one: a plain month is only then, a negative one is every month but that. */
 export const due = (month: number | undefined, now: number): boolean => month === undefined || (month > 0 ? now === month : now !== -month);
-/** What stands in the wide places of a hall: a play place, a piano, long tables, planted beds, stalls in December. */
-export const islands = (s: Story, plan: Plan, trees: readonly Tree[], water: readonly Reach[]): Island[] => {
+/** What stands in the wide places of a hall: a play place, a piano, long tables, planted beds, stalls in December. It stops after every column of the search, so that a frame can come in between. */
+export const search = function* (s: Story, plan: Plan, trees: readonly Tree[], water: readonly Reach[]): Generator<"more", Island[]> {
   const hard: Segment[] = [...s.walls, ...s.rails, ...s.rooms.flatMap((r) => r.front)], ramps = plan.ramps.filter((r) => r.levels.includes(s.level)).map((r): Segment => [...r.low, ...r.high]), gates = plan.doors.filter((d) => d.level === s.level), paths: Segment[] = s.ways.filter((w) => w[0] === 1).flatMap((w) => { const l: Segment[] = []; for (let k = 6; k < w.length; k += 2) l.push([w[k - 2], w[k - 1], w[k], w[k + 1]]); return l; });
   const xs = s.plates.flatMap((p) => p.outer.map((q) => q[0])), ys = s.plates.flatMap((p) => p.outer.map((q) => q[1])), above = plan.stories.find((o) => o.level === s.level + 1)?.holes ?? [], spots: { x: number; y: number; room: number; bright: number }[] = [], out: Island[] = [];
   const least = (list: number[]) => list.reduce((a, b) => Math.min(a, b), 99);
-  for (let x = Math.min(...xs); x < Math.max(...xs); x += STEP) for (let y = Math.min(...ys); y < Math.max(...ys); y += STEP) {
-    if (!on(s.plates, x, y)) continue;
-    const room = Math.min(away(s, x, y) - PASS, least(hard.map((e) => near(e, x, y))) - PASS, least(ramps.map((e) => near(e, x, y))) - plan.half - PASS, least(gates.map((g) => Math.hypot(g.at[0] - x, g.at[1] - y))) - GATE, least(paths.map((e) => near(e, x, y))) - 0.3, least(trees.filter((t) => t.z === s.floor).map((t) => Math.hypot(t.x - x, t.y - y) - t.r)) - 1.2, least(water.flatMap((r) => r.line.map((p) => Math.hypot(p[0] - x, p[1] - y)))) - WATER - KERB - 1.2);
-    if (room > WIDE.stall) spots.push({ x, y, room, bright: on(above, x, y) ? 4 : 0 });
+  /** Nothing further off than this changes the choice, so every column looks only at what is near it. */
+  const edges = [...hard.map((e) => ({ e, pad: PASS })), ...ramps.map((e) => ({ e, pad: plan.half + PASS })), ...paths.map((e) => ({ e, pad: 0.3 }))].map(({ e, pad }) => ({ e, pad, from: Math.min(e[0], e[2]) - pad - AMPLE, to: Math.max(e[0], e[2]) + pad + AMPLE }));
+  const rounds = [...gates.map((g) => ({ x: g.at[0], y: g.at[1], pad: GATE })), ...trees.filter((t) => t.z === s.floor).map((t) => ({ x: t.x, y: t.y, pad: t.r + 1.2 })), ...water.flatMap((r) => r.line.map(([x, y]) => ({ x, y, pad: WATER + KERB + 1.2 })))];
+  for (let x = Math.min(...xs); x < Math.max(...xs); x += STEP) {
+    yield "more";
+    const beside = edges.filter((o) => x > o.from && x < o.to), about = rounds.filter((o) => Math.abs(o.x - x) < o.pad + AMPLE);
+    for (let y = Math.min(...ys); y < Math.max(...ys); y += STEP) {
+      let room = AMPLE;
+      for (const o of about) room = Math.min(room, Math.hypot(o.x - x, o.y - y) - o.pad);
+      for (let k = 0; k < beside.length && room > WIDE.stall; k += 1) room = Math.min(room, near(beside[k].e, x, y) - beside[k].pad);
+      if (room > WIDE.stall && on(s.plates, x, y)) room = Math.min(room, away(s, x, y) - PASS); else continue;
+      if (room > WIDE.stall) spots.push({ x, y, room, bright: on(above, x, y) ? 4 : 0 });
+    }
   }
   for (let n = 0; n < MOST; n += 1) {
+    yield "more";
     const kind = n < FIRST.length ? FIRST[n] : THEN[(n - FIRST.length) % THEN.length], r = WIDE[kind];
     let at: (typeof spots)[number] | null = null, best = -1;
     for (const p of spots) {
       if (p.room < r) continue;
-      const alone = least(out.map((o) => Math.hypot(o.x - p.x, o.y - p.y) - o.r - r)), score = Math.min(alone, SPREAD) * 0.6 + Math.min(p.room, 5) + p.bright;
+      const alone = least(out.map((o) => Math.hypot(o.x - p.x, o.y - p.y) - o.r - r)), score = Math.min(alone, SPREAD) * 0.6 + p.room + p.bright;
       if (alone > PASS && score > best) { best = score; at = p; }
     }
     if (!at) { if (kind === "stall") break; continue; }

@@ -4,7 +4,7 @@ import ends from "./abutment.json";
 import { patch } from "./core";
 import { fromEdge, type Overhead } from "./city/shelter";
 import { type Apron, ramps } from "./apron";
-import { block, face, heap, raise, sheet } from "./masonry";
+import { BELLY, block, face, heap, raise, sheet } from "./masonry";
 import { WET, WETTED } from "./neon/shader";
 import { slush } from "./slush";
 
@@ -45,8 +45,14 @@ const highest = (some: typeof all, x: number, y: number): number | null => {
   return best;
 };
 export const deckAt = (x: number, y: number): number | null => highest(all, x, y);
+const standing = (x0: number, y0: number, size: number) => all.filter(({ box: [ax, ay, bx, by], when }) => !when && ax < x0 + size && bx > x0 && ay < y0 + size && by > y0);
+/** Whether a bridge stands over a place of this block. Nothing grows up through its road. */
+export const spanned = (x0: number, y0: number, size: number): ((x: number, y: number) => boolean) => {
+  const some = standing(x0, y0, size);
+  return some.length ? (x, y) => highest(some, x, y) !== null : () => false;
+};
 export const overhead = (x0: number, y0: number, size: number): Overhead | null => {
-  const some = all.filter(({ box: [ax, ay, bx, by] }) => ax < x0 + size && bx > x0 && ay < y0 + size && by > y0).filter((d) => !d.when);
+  const some = standing(x0, y0, size);
   return some.length ? (x, y) => { const z = highest(some, x, y); return z === null ? null : { z, edge: Math.min(...some.filter((d) => holds(d.rings, x, y)).flatMap((d) => d.rings.map((r) => fromEdge(r, x, y)))) }; } : null;
 };
 const iron = new THREE.MeshStandardMaterial({ color: 0x6f7672, roughness: 0.75, metalness: 0.15 }), unit = new THREE.BoxGeometry(1, 1, 1);
@@ -93,7 +99,7 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
   const under = [...d.v];
   for (let k = 2; k < under.length; k += 4) under[k] -= THICK;
   const belly = sheet(under, [...d.t].reverse(), 4, "rim", top), dark = heap();
-  for (let k = 0; k < d.t.length; k += 3) { const p = [2, 1, 0].map((q) => { const o = d.t[k + q] * 4; return [under[o], under[o + 1], under[o + 2]] as [number, number, number]; }); face(dark, p, p.map(([x, y]) => [x, y]), 1, -99); }
+  for (let k = 0; k < d.t.length; k += 3) { const p = [2, 1, 0].map((q) => { const o = d.t[k + q] * 4; return [under[o], under[o + 1], under[o + 2]] as [number, number, number]; }); face(dark, p, p.map(([x, y]) => [x, y]), BELLY, -99); }
   belly.geometry.dispose();
   const low = raise(dark);
   group.add(low);

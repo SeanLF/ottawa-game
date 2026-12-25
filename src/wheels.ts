@@ -2,13 +2,15 @@ import * as THREE from "three";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { TURN } from "./beacons";
 import { sunWay, uni } from "./core";
+import { battered, HARMED, harmUniform } from "./harm/battered";
+import { cracks, glazed, models, nearest } from "./harm/harm.ts";
 import type { Machine } from "./plough";
 import frame from "./people/bikes.json";
 import { coated } from "./taking/livery.ts";
 
 export type Part = [code: number, x: number, y: number, z: number];
 export interface Vehicle extends Machine { file?: string; parts?: (Part | null)[]; farParts?: (Part | null)[]; wheels?: [x: number, y: number, z: number, r: number][]; fit?: string; gear?: number; base?: number }
-export interface Yard { list: Vehicle[]; cars: THREE.BatchedMesh; shade: THREE.BatchedMesh; shapeAt: number[]; shadeAt: number[]; slots: number[] }
+export interface Yard { list: Vehicle[]; cars: THREE.BatchedMesh; shade: THREE.BatchedMesh; shapeAt: number[]; shadeAt: number[]; slots: number[]; harm: ReturnType<typeof battered> }
 const files = new Map<string, string>(Object.entries(frame.bikes).flatMap(([id, spec]) => ("file" in spec ? [[`bike-${id}`, spec.file] as const] : [])));
 const axis = frame.headAngle * Math.PI / 180, seat = frame.seatAngle * Math.PI / 180, f = (n: number) => n.toFixed(5);
 const GEAR = `
@@ -44,19 +46,20 @@ vec3 paintOf(float packed) { vec3 c = vec3(floor(packed / 65536.0), floor(mod(pa
 export const packed = (c: THREE.Color): number => [c.r, c.g, c.b].reduce((all, v) => all * 256 + Math.round(Math.sqrt(Math.max(0, Math.min(1, v))) * 255), 0);
 export const drive = (crank: number, raise: number): number => ((crank % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) + Math.max(0, Math.round(raise * 100)) * 10;
 const coats = coated(packed);
-const paintwork = (own: boolean, lit: boolean) => {
+const paintwork = (own: boolean, lit: boolean, table: ReturnType<typeof harmUniform>) => {
   const m = own ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.05 }) : new THREE.ShadowMaterial({ color: 0x0b1420, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
   m.customProgramCacheKey = () => `ride${own}${lit}`;
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uSun: { value: sunWay }, ...coats.uniforms });
+    Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uSun: { value: sunWay }, uHarm: table, ...coats.uniforms });
     if (own) {
-      s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nvarying float vBrake; ${coats.vertexHead}`).replace("void main() {", `${GEAR}\nvoid main() {`)
-        .replace("#include <color_vertex>", `vColor = color; vec4 mine = getBatchingColor(getIndirectIndex(gl_DrawID)); if (abs(color.a - 0.5) < 0.1) vColor.rgb *= paintOf(mine.x); vBrake = min(${lit ? "mod(mine.w, 10.0)" : "mine.w"}, 1.0); vec3 placed = position, upward = normal; geared(placed, upward, mine); ${coats.vertex}`)
+      s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nvarying float vBrake; ${coats.vertexHead}`).replace("void main() {", `${GEAR}${HARMED.vertex}\nvoid main() {`)
+        .replace("#include <color_vertex>", `vColor = color; vec4 mine = getBatchingColor(getIndirectIndex(gl_DrawID)); bool worn = mine.x < 0.0; if (worn) mine.x = -1.0 - mine.x; if (abs(color.a - 0.5) < 0.1) vColor.rgb *= paintOf(mine.x); vBrake = min(${lit ? "mod(mine.w, 10.0)" : "mine.w"}, 1.0); vec3 placed = position, upward = normal; geared(placed, upward, mine); ${coats.vertex} vHarm = vec4(0.0); vBody = vec3(0.0); if (worn) harmed(int(getIndirectIndex(gl_DrawID)), placed);`)
         .replace("#include <beginnormal_vertex>", "vec3 objectNormal = upward;").replace("#include <begin_vertex>", "vec3 transformed = placed;");
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying float vBrake; ${coats.fragmentHead}`).replace("#include <color_fragment>", `diffuseColor.rgb *= vColor.rgb; float kind = vColor.a; ploughed = 0.72; ${coats.fragment}`)
-        .replace("#include <roughnessmap_fragment>", "float roughnessFactor = abs(kind - 0.25) < 0.1 ? 0.06 : abs(kind - 0.5) < 0.1 ? 0.3 : 0.7;")
-        .replace("#include <emissivemap_fragment>", "if (kind > 0.95) totalEmissiveRadiance += vec3(1.0, 0.03, 0.02) * (0.25 * uNight + 1.3 * vBrake); else if (kind > 0.68) totalEmissiveRadiance += vec3(1.0, 0.92, 0.78) * (0.15 + 2.6 * uNight);");
-      if (lit) s.fragmentShader = s.fragmentShader.replace("varying float vBrake;", `varying float vBrake; uniform float uT; ${TURN}`).replace("if (kind > 0.95)", "if (abs(kind - 0.376) < 0.02) totalEmissiveRadiance += vec3(1.0, 0.36, 0.01) * (0.5 + 1.6 * pow(0.5 + 0.5 * sin(turnAt(1.0)), 4.0)); else if (kind > 0.95)");
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying float vBrake; ${coats.fragmentHead}${HARMED.fragment}`).replace("#include <color_fragment>", `diffuseColor.rgb *= vColor.rgb; float kind = vColor.a, hurt = 0.0; ploughed = 0.72; ${coats.fragment} if (vHarm.w > 0.5) hurt = harmed(kind, diffuseColor.rgb);`)
+        .replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>\n${HARMED.normal}`)
+        .replace("#include <roughnessmap_fragment>", "float roughnessFactor = abs(kind - 0.25) < 0.1 ? 0.06 : abs(kind - 0.5) < 0.1 ? 0.3 : 0.7; roughnessFactor = mix(roughnessFactor, 0.85, hurt);")
+        .replace("#include <emissivemap_fragment>", "if (vHarm.x > 0.4) {} else if (kind > 0.95) totalEmissiveRadiance += vec3(1.0, 0.03, 0.02) * (0.25 * uNight + 1.3 * vBrake); else if (kind > 0.68) totalEmissiveRadiance += vec3(1.0, 0.92, 0.78) * (0.15 + 2.6 * uNight);");
+      if (lit) s.fragmentShader = s.fragmentShader.replace("varying float vBrake;", `varying float vBrake; uniform float uT; ${TURN}`).replace("else if (kind > 0.95)", "else if (abs(kind - 0.376) < 0.02) totalEmissiveRadiance += vec3(1.0, 0.36, 0.01) * (0.5 + 1.6 * pow(0.5 + 0.5 * sin(turnAt(1.0)), 4.0)); else if (kind > 0.95)");
     } else {
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform vec3 uSun;").replace("#include <begin_vertex>", "vec3 transformed = vec3(position); { mat3 own = mat3(getBatchingMatrix(getIndirectIndex(gl_DrawID))); vec3 low = transpose(own) * uSun; float up = max(0.0, transformed.y); transformed.xz -= low.xz / max(low.y, 0.08) * up; transformed.y = 0.03; }");
       s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
@@ -78,9 +81,13 @@ export const flat = (scene: THREE.Group, parts: (Part | null)[]): THREE.BufferGe
 };
 export const garage = async (scene: THREE.Scene, loader: GLTFLoader, all: Vehicle[], most: number, lit: boolean): Promise<Yard> => {
   const plain = await Promise.all(all.flatMap((c) => ["near", "far"].map(async (level) => flat((await loader.loadAsync(`/models/rides/${c.file ?? files.get(c.id) ?? c.id}-${level}.glb?4`)).scene, (level === "far" && c.farParts) || partsOf(c)))));
-  const total = (pick: (g: THREE.BufferGeometry) => number) => plain.reduce((a, g) => a + pick(g), 0), bed = (own: boolean) => { const m = new THREE.BatchedMesh(most, total((g) => g.attributes.position.count), total((g) => g.getIndex()?.count ?? 0), paintwork(own, lit)); m.sortObjects = false; m.frustumCulled = false; m.receiveShadow = true; scene.add(m); return m; };
+  const panes = plain.map((g, k) => { const color = g.getAttribute("color"), gear = g.getAttribute("gear"), index = g.getIndex(), at = g.getAttribute("position"); return { g: gear, k, at, ...glazed(at.array, (v) => Math.abs(color.getW(v) - 0.25) < 0.1 && gear.getX(v) < 0.5, index?.array ?? []) }; });
+  /** Glass has no place among the moving parts, so there its number, its kind and its sill are kept. */
+  for (const { g, k, at, of, panes: own } of panes) { const near = panes[k - (k % 2)].panes, to = own.map((p) => (near.length ? nearest(near, p) + 1 : 0)); for (let v = 0; v < at.count; v += 1) if (of[v]) { const p = own[of[v] - 1]; g.setXYZW(v, 0, to[of[v] - 1], cracks(p) ? 1 : 0, p.low[1]); } }
+  all.forEach(({ id, front, rear, wide, tall }, k) => panes[k * 2].panes.length && models.set(id, { shell: { front, rear, wide, tall }, panes: panes[k * 2].panes }));
+  const table = harmUniform(), total = (pick: (g: THREE.BufferGeometry) => number) => plain.reduce((a, g) => a + pick(g), 0), bed = (own: boolean) => { const m = new THREE.BatchedMesh(most, total((g) => g.attributes.position.count), total((g) => g.getIndex()?.count ?? 0), paintwork(own, lit, table)); m.sortObjects = false; m.frustumCulled = false; m.receiveShadow = true; scene.add(m); return m; };
   const cars = bed(true), shade = bed(false), shapeAt = plain.map((g) => cars.addGeometry(g)), shadeAt = plain.map((g) => shade.addGeometry(g)), slots: number[] = [];
   shade.renderOrder = 3;
   for (let k = 0; k < most; k += 1) { cars.addInstance(shapeAt[0]); shade.addInstance(shadeAt[1]); cars.setVisibleAt(k, false); shade.setVisibleAt(k, false); cars.setColorAt(k, new THREE.Vector4(1, 1, 1, 0) as unknown as THREE.Color); slots.push(k); }
-  return { list: all, cars, shade, shapeAt, shadeAt, slots };
+  return { list: all, cars, shade, shapeAt, shadeAt, slots, harm: battered(scene, cars, table, most, (kind) => shapeAt[kind * 2]) };
 };

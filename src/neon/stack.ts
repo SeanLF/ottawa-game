@@ -4,7 +4,7 @@ import { chance } from "./rules.ts";
 export type Tower = number[];
 /** A block of a tower: middle, foot, turn; width, depth, height, cut corners; seed, kind of front, share of lit windows, warmth. */
 export interface Piece { x: number; y: number; z: number; turn: number; w: number; d: number; h: number; cut: number; seed: number; front: number; lit: number; tone: number }
-export const FRONT = { panes: 0, bands: 1, ribs: 2, blind: 3, light: 4, beacon: 5 } as const;
+export const FRONT = { panes: 0, bands: 1, ribs: 2, blind: 3, light: 4, beacon: 5, bridge: 6 } as const;
 const JOINT = 5, STEP = 0.84;
 const local = (t: Tower, u: number, v: number): [number, number] => [t[0] + u * Math.cos(t[2]) - v * Math.sin(t[2]), t[1] + u * Math.sin(t[2]) + v * Math.cos(t[2])];
 /** A tower as blocks stacked on a real roof: each higher block is smaller or pushed aside, with a dark joint and at times a band of light between. No block reaches beyond the footprint by more than an eighth. */
@@ -43,8 +43,19 @@ export const bridgesOf = (towers: readonly Tower[], most = 95): Piece[] => {
       if (luck > 0.62) continue;
       used.set(a, (used.get(a) ?? 0) + 1);
       used.set(b, (used.get(b) ?? 0) + 1);
-      out.push({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: foot + (low - foot) * (0.22 + 0.4 * luck), turn: Math.atan2(b[1] - a[1], b[0] - a[0]), w: far, d: 8 + 6 * luck, h: 7 + 7 * chance(luck, 3), cut: 0, seed: luck, front: FRONT.bands, lit: 0.75, tone: 0.2 });
+      out.push({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: foot + (low - foot) * (0.22 + 0.4 * luck), turn: Math.atan2(b[1] - a[1], b[0] - a[0]), w: far, d: 8 + 6 * luck, h: 7 + 7 * chance(luck, 3), cut: 0, seed: luck, front: FRONT.bridge, lit: 0.75, tone: 0.2 });
     }
   });
   return out;
 };
+/** Upright signs as tall as many floors, on the lowest block of some towers: middle of the wall, how wide and tall, and which word. ratio says how long a word is for its height. */
+export const bannersOf = (towers: readonly Tower[], ratios: readonly number[], share = 0.42): { x: number; y: number; z: number; ux: number; uy: number; wide: number; tall: number; says: number; own: number }[] => towers.flatMap((t) => {
+  const luck = (k: number) => chance(t[0] + k * 5.7, t[1] - k * 2.3), [low] = stackOf(t);
+  return [0, 1, 2, 3].flatMap((face) => {
+    if (luck(face) > share) return [];
+    const along = face % 2 === 0, [half, off] = along ? [t[3] / 2, t[4] / 2] : [t[4] / 2, t[3] / 2], says = Math.floor(luck(face + 10) * ratios.length), tall = Math.min(low.h * 0.86, 40 + 55 * luck(face + 20)), wide = tall / ratios[says] / 0.74;
+    if (wide > half * 1.5 || wide > 24 || tall < 22) return [];
+    const s = (luck(face + 30) - 0.5) * (half * 1.6 - wide), side = face < 2 ? 1 : -1, [x, y] = along ? local(t, s, side * (off + 1)) : local(t, side * (off + 1), s), a = t[2] + (along ? 0 : Math.PI / 2);
+    return [{ x, y, z: t[5] + 4 + (low.h - tall - 6) * luck(face + 40), ux: Math.cos(a), uy: Math.sin(a), wide, tall, says, own: luck(face + 50) }];
+  });
+});
