@@ -89,7 +89,7 @@ export const armed = (crowd: Folk, view: Site["view"], law: { is: (p: Person) =>
       const t = uni.uT.value, ready = on && barOn(world.get().ride, mine()) === null;
       bleed(t);
       const sinks = input.hold("sink") > 0.3;
-      came = carried(came, sinks, me.lift >= LOW);
+      came = carried(came, sinks, me.lift >= LOW || world.get().ride !== "walk");
       const aims = input.hold("aim") > 0.3 || (input.device() === "pad" && world.get().ride === "walk" && sinks && !came && me.lift < LOW);
       if (ready && aims && !waits(t)) { lowers = t + LOWERS; fetch(); }
       if (ready && out()) fetch();

@@ -2,6 +2,7 @@ import { aside } from "../news";
 import type { Asked, Change, City } from "./records";
 import type { Fate } from "./outbox";
 import { evolve, nothing } from "./records";
+import { PUBLIC } from "../ways.ts";
 
 const AGAIN = 5000, QUIET = 40000, CLOSED = 2, REFUSED = 422, ears = new Set<(now: City, old: City, whole: boolean) => void>();
 let city = nothing, hush = (): void => {};
@@ -11,6 +12,7 @@ export const live = {
   get: (): City => city,
   on: (f: (now: City, old: City, whole: boolean) => void) => { ears.add(f); return () => { ears.delete(f); }; },
   follow: (): void => {
+    if (PUBLIC) return;
     hush();
     const line = new EventSource(aside("/city/news", location)), guard = setInterval(() => { if (line.readyState === CLOSED || performance.now() - heard > QUIET) live.follow(); }, AGAIN);
     let heard = performance.now();
@@ -20,6 +22,7 @@ export const live = {
     line.addEventListener("change", (e) => { const c = JSON.parse(e.data) as Change; if (c.kind in city) take(evolve(city, c)); });
   },
   send: async (asked: Asked): Promise<Fate> => {
+    if (PUBLIC) return "refused";
     const r = await post("/city", "application/json", JSON.stringify(asked)).catch(() => null);
     if (r?.status === REFUSED) console.warn("refused", await r.text());
     return r?.ok ? "sent" : r?.status === REFUSED ? "refused" : "away";

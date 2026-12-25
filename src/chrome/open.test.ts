@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import { existsSync, readdirSync } from "node:fs";
+import { test } from "node:test";
+import { glyphs, logos } from "../controls/family.ts";
+import icons from "./icons.json" with { type: "json" };
+import { isDrawn, pictureOf } from "./open.ts";
+
+const SYMBOLS = new URL("./symbols/", import.meta.url), here = existsSync(SYMBOLS), names = here ? readdirSync(SYMBOLS).filter((f) => f.endsWith(".png")).map((f) => f.slice(0, -4)) : [];
+test("every symbol of the page has a free twin, and every twin a symbol", { skip: here ? false : "the symbols are not in the public code" }, () => {
+  assert.deepEqual(names.filter((n) => !isDrawn(n)), []);
+  assert.deepEqual(Object.keys(icons).filter((n) => !names.includes(n)), []);
+});
+test("every button of every controller is drawn", () => { for (const [symbol] of Object.values(glyphs).flatMap((g) => Object.values(g))) assert.ok(isDrawn(symbol), symbol); for (const symbol of Object.values(logos)) assert.ok(isDrawn(symbol), symbol); });
+test("a picture is one closed drawing, and an unknown name draws nothing", () => {
+  const svg = decodeURIComponent(pictureOf("l2.button.roundedtop.horizontal.fill"));
+  assert.match(svg, /^data:image\/svg\+xml,<svg [^>]*>.*L2.*<\/svg>$/);
+  assert.equal(isDrawn("no.such.symbol"), false);
+});

@@ -9,6 +9,7 @@ import { formerly, type Named } from "../streets";
 import { world } from "../world";
 import type { Terrain } from "../city/terrain";
 import { type Fault, patches, verdict } from "./verdict";
+import { way } from "../ways.ts";
 
 /**
  * Things that stop or carry him without being drawn, and drawn things he walks through, on the streets round a place. For a page opened with ?still:
@@ -23,7 +24,7 @@ export const prepare = async (): Promise<void> => {
   lab.whole = true;
   const none = { transit: false, cars: false, bikes: false, people: false };
   world.set({ layers: { today: none, solarpunk: none } });
-  if (past()) { formerly(toLocal); while (!formerly(toLocal).length) await wait(50); roads = formerly(toLocal); } else roads = await (await fetch("/names")).json() as Named[];
+  if (past()) { formerly(toLocal); while (!formerly(toLocal).length) await wait(50); roads = formerly(toLocal); } else roads = await (await fetch(way("/names"))).json() as Named[];
 };
 const target = new THREE.WebGLRenderTarget(PX, PX, { type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(PX, PX, THREE.FloatType) }), plain = new THREE.WebGLRenderTarget(PX, PX, { type: THREE.FloatType, depthBuffer: false });
 const copy = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { tDepth: { value: target.depthTexture } }, vertexShader: "varying vec2 vAt; void main() { vAt = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }", fragmentShader: "uniform sampler2D tDepth; varying vec2 vAt; void main() { gl_FragColor = vec4(texture2D(tDepth, vAt).r); }", depthTest: false, depthWrite: false }));

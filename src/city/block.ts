@@ -45,6 +45,7 @@ import { drops } from "./slope";
 import { pavingOf } from "../stone/stone";
 import { drives } from "../roads";
 import { type Lane, mains, sideOf } from "./shoulder";
+import { way } from "../ways.ts";
 
 export interface Block {
   i: number; j: number; n: number; grain: number; kerb: number; own: number[]; group: THREE.Group; grove: Grove; land: THREE.Mesh; held: Held[];
@@ -67,7 +68,7 @@ const tried = async <T>(job: () => Promise<T>, left = TRIES): Promise<T> => {
 };
 export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" | "gone" | "plain">, size: number) => {
   tile.fine = size;
-  tried(() => opaque(`/air/${tile.i}/${tile.j}`, true, { size: size === 1024 ? 0 : size })).then((t) => { const old = tile.air.value; if (tile.gone || (tile.fine > size && tile.haveAir.value)) { t.dispose(); return; } tile.air.value = t; tile.haveAir.value ||= tile.plain ? FAINT : 1; if (old !== blank) old.dispose(); }, (e) => { console.warn("no air photo", tile.i, tile.j, size, String(e)); });
+  tried(() => opaque(way(`/air/${tile.i}/${tile.j}`), true, { size: size === 1024 ? 0 : size })).then((t) => { const old = tile.air.value; if (tile.gone || (tile.fine > size && tile.haveAir.value)) { t.dispose(); return; } tile.air.value = t; tile.haveAir.value ||= tile.plain ? FAINT : 1; if (old !== blank) old.dispose(); }, (e) => { console.warn("no air photo", tile.i, tile.j, size, String(e)); });
 };
 const FINE = 255 / 32, COARSE = 255 / 16;
 /** Added to the kind of a house that src/houses or a model from src/parts draws in Today: its plain walls stand in Solarpunk only. core.ts knows the same number. */
@@ -80,7 +81,7 @@ const mainRoads = async (): Promise<Lane[]> => { const all = mainWays ?? mains((
 const bytes = (code: string) => Uint8Array.fromBase64(code);
 export const maskOf = async ({ pictures }: Pick<Block, "pictures">, which: "mask" | "drive"): Promise<Blob> => (await fetch(pictures[which])).blob();
 export const raise = async (i: number, j: number, { scene, marks, kinds, books, read, at: beside }: Ways, was?: Block): Promise<Block> => {
-  const [d] = await Promise.all([fetch(`/tile/${i}/${j}`).then((r): Promise<Tile> => r.json()), skateway.catch(() => null)]), mine = d.own;
+  const [d] = await Promise.all([fetch(way(`/tile/${i}/${j}`)).then((r): Promise<Tile> => r.json()), skateway.catch(() => null)]), mine = d.own;
   const group = new THREE.Group(), plot = { i, j, grain: d.grain ?? 0, kerb: d.pave ? FINE : COARSE, air: { value: blank as THREE.Texture }, haveAir: { value: 0 } }, things = floats(d.things ?? ""), tracks = floats(d.paths ?? "");
   const look = books.look(mine), skip = (own: number) => marks.own.has(own) || books.hidden(own), gone = new Set(mine.flatMap((own, b) => (books.hidden(own) || isEmpty(own) ? [b] : []))), keep = (rows: Float32Array, by: number, whose: number) => (gone.size ? rows.filter((_, k) => !gone.has(rows[Math.floor(k / by) * by + whose])) : rows);
   const born = was ? -99 : uni.uT.value + 0.05, { walls: W, feet: F, low: least } = hollow({ walls: floats(d.walls), feet: floats(d.feet), low: d.low ? floats(d.low) : null }, mine), R = floats(d.roofs), [T0, S0] = marks.thin(floats(d.trees), floats(d.sort ?? "")), G = floats(d.ground), n = d.n, x0 = i * CELL, y0 = j * CELL, played = taken(x0, y0, CELL), bridged = spanned(x0, y0, CELL), rink: Taken = (x, y) => bridged(x, y) || trodden(x, y) || pondAt(x, y) !== null || (played?.(x, y) ?? false), T = without(T0, 6, rink), S = without(S0, 1, rink, T0, 6);

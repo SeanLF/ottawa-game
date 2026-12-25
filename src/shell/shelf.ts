@@ -1,6 +1,7 @@
 export type Level = "close" | "near" | "far";
 export type Levels = Partial<Record<Level, string>>;
 export type Shelf = Record<string, Levels>;
+export interface About { shots: string; shelf: Shelf }
 const BONES = /^folk\//;
 export const shelve = (files: readonly string[]): Shelf => {
   const shelf: Shelf = {};

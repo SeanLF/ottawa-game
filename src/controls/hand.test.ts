@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { carried } from "./latch.ts";
+import { carried, meant } from "./latch.ts";
 import { type Spot, stirred, taken } from "./hand.ts";
 
 const moves = (spots: [x: number, at: number][], steering = false) => {
@@ -32,4 +32,9 @@ test("the trigger that brought him down does not take his gun out when he lands"
   let came = false;
   const go = (down: boolean, high: boolean): boolean => { came = carried(came, down, high); return down && !came && !high; };
   assert.deepEqual([go(true, true), go(true, false), go(true, false), go(false, false), go(true, false)], [false, false, false, false, true]);
+});
+test("the trigger that gave the car gas does not make him fly when the car is a wreck and he stands beside it", () => {
+  let held: "drives" | "flies" | null = null;
+  const flies = (down: boolean, now: "drives" | "flies"): boolean => { held = meant(held, down, now); return down && held === now && now === "flies"; };
+  assert.deepEqual([flies(true, "drives"), flies(true, "flies"), flies(true, "flies"), flies(false, "flies"), flies(true, "flies")], [false, false, false, false, true]);
 });

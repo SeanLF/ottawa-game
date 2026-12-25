@@ -33,6 +33,7 @@ import { Progress } from "./ui/progress";
 import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { show, type Tab, TABS, useView } from "./view";
+import { asks } from "../shell/issue.ts";
 
 const NAMES: Record<Tab, { says: string; symbol: string }> = {
   game: { says: "Game", symbol: "play.fill" }, things: { says: "Inventory", symbol: "bag.fill" }, skills: { says: "Skills", symbol: "chart.bar.fill" }, words: { says: "Messages", symbol: "bubble.left.fill" }, feats: { says: "Achievements", symbol: "trophy.fill" },
@@ -139,7 +140,7 @@ const Foot = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }
   const tip = (says: string, keys: readonly string[], buttons: readonly PadKey[]) => <li className="flex items-center gap-2"><Cap keys={keys} buttons={buttons} />{says}</li>;
   return (
     <footer className="flex h-16 shrink-0 items-center justify-between gap-6 border-t border-border">
-      <div className="-ml-3 flex">{own("guide", "Show me around", "figure.walk", deeds.lesson.start)}{own("tell", "Ask for a change", "square.and.pencil", deeds.tell)}{own("link", "Copy a link", "location.fill", deeds.link)}</div>
+      <div className="-ml-3 flex">{own("guide", "Show me around", "figure.walk", deeds.lesson.start)}{asks && own("tell", "Ask for a change", "square.and.pencil", deeds.tell)}{own("link", "Copy a link", "location.fill", deeds.link)}</div>
       <ul className="flex gap-5 text-sm text-muted-foreground touch:hidden max-lg:hidden">
         {moves.map((m) => { const { says, keys, buttons } = MOVES[m], arrows = m === "scroll" && leads === "scroll" ? ["ArrowUp", "ArrowDown"] : keys; return (pad ? buttons : arrows).length > 0 && <Fragment key={m}>{tip(says, arrows, buttons)}</Fragment>; })}
         {tip("Close", ["Escape"], ["Gamepad_FaceButton_Right"])}
