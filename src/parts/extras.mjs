@@ -3,9 +3,10 @@ import { covers, edges, topAt } from "./shape.mjs";
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], minus = (a, b) => a.map((v, k) => v - b[k]), unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((q) => q / l); };
 const spun = ([u, v], turn) => { const t = (turn * Math.PI) / 180; return [+(u * Math.cos(t) - v * Math.sin(t)).toFixed(2), +(u * Math.sin(t) + v * Math.cos(t)).toFixed(2)]; };
-/** Buildings stand at an angle to north. A row can give its frame in degrees; then uv is a point and span a box [u0, u1, v0, v1] along the walls, and a face counts from there too. */
-export const framed = (frame, { uv, span, ...rest }) => ({
+/** Buildings stand at an angle to north. A row can give its frame in degrees; then uv is a point, span a box [u0, u1, v0, v1] along the walls, poly a ring, and a face counts from there too. */
+export const framed = (frame, { uv, span, poly, ...rest }) => ({
   ...rest, ...(uv && { at: spun(uv, frame) }), ...(rest.face !== undefined && { face: rest.face + frame }), ...((uv || span) && { turn: (rest.turn ?? 0) + frame }),
+  ...(poly && { ring: poly.map((p) => spun(p, frame)) }),
   ...(span && { ring: [[0, 2], [1, 2], [1, 3], [0, 3]].map(([a, b]) => spun([span[a], span[b]], frame)) }),
 });
 /** A traced part: a ring as it is, a round one, or a box by its middle, its two sides and the direction of the long one in degrees. */
@@ -80,8 +81,8 @@ export const recess = (s, w, bands, { wall, tone, detail, deep = 2.6, every = 3.
   piece(from, [w.a[2], w.b[2]], 0, long);
 };
 /** Openings at even steps in a wall, each row from one height to another: the wall is cut there, the glass stands deep in it and can bow outward. first, every and last count in metres along the frame of the building, so that a neighbour that covers half a wall does not move them. */
-export const bays = (s, w, rows, { look, tone, frame = 0, detail }) => {
-  const long = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), way = [(w.b[0] - w.a[0]) / long, (w.b[1] - w.a[1]) / long], t = (frame * Math.PI) / 180, axis = Math.abs(way[0] * Math.cos(t) + way[1] * Math.sin(t)) > 0.7 ? [Math.cos(t), Math.sin(t)] : [-Math.sin(t), Math.cos(t)], start = w.a[0] * axis[0] + w.a[1] * axis[1], turn = Math.sign(way[0] * axis[0] + way[1] * axis[1]), top = Math.min(w.a[2], w.b[2]), low = Math.max(...w.down), high = Math.max(w.a[2], w.b[2]);
+export const bays = (s, w, rows, { look, tone, frame = 0, detail, mid = false }) => {
+  const long = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), way = [(w.b[0] - w.a[0]) / long, (w.b[1] - w.a[1]) / long], t = (frame * Math.PI) / 180, axis = Math.abs(way[0] * Math.cos(t) + way[1] * Math.sin(t)) > 0.7 ? [Math.cos(t), Math.sin(t)] : [-Math.sin(t), Math.cos(t)], start = mid ? -long / 2 : w.a[0] * axis[0] + w.a[1] * axis[1], turn = mid ? 1 : Math.sign(way[0] * axis[0] + way[1] * axis[1]), top = Math.min(w.a[2], w.b[2]), low = Math.max(...w.down), high = Math.max(w.a[2], w.b[2]);
   const holes = rows.flatMap((r) => Array.from({ length: r.every ? Math.floor((r.last - r.first) / r.every + 1.01) : 1 }, (_, k) => { const u = (r.first + k * (r.every ?? 0) - start) * turn; return { r, u0: u - r.wide / 2, u1: u + r.wide / 2, z0: r.from, z1: r.to }; })).filter((h) => h.u0 > 0.1 && h.u1 < long - 0.1 && h.z0 > low && h.z1 < top);
   const at = (u, d, z) => [w.a[0] + way[0] * u - w.n[0] * d, w.a[1] + way[1] * u - w.n[1] * d, z], stone = (u0, u1, z0, z1) => s.put("solid", [at(u0, 0, z0[0]), at(u1, 0, z0[1]), at(u1, 0, z1[1]), at(u0, 0, z1[0])], [...w.n, 0], [[u0, z0[0], long, high], [u1, z0[1], long, high], [u1, z1[1], long, high], [u0, z1[0], long, high]], look, tone);
   const lines = [...new Set(holes.flatMap((h) => [h.z0, h.z1]))].sort((p, q) => p - q), rise = [w.down, ...lines.map((z) => [z, z]), [w.a[2], w.b[2]]];
@@ -107,17 +108,26 @@ export const vault = (s, { at: [x, y], face: way, wide, deep, from, rise, thick 
     for (const e of [1, -1]) s.put("solid", [at(u, (e * deep) / 2, z - thick), at(v, (e * deep) / 2, w - thick), at(v, (e * deep) / 2, w), at(u, (e * deep) / 2, z)], n.map((q) => q * e), flat, "steel", tone);
   }
 };
+/** A slanting plane from its two lower and its two upper corners, for a glass roof or a cap that leans. */
+export const slope = (s, points, { look, tone }) => {
+  const [a, b, c, d] = points, less = (p, q) => p.map((v, k) => v - q[k]), u = less(b, a), v = less(c, a), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], big = Math.hypot(...n), long = Math.hypot(...u), high = Math.hypot(...less(d, a));
+  s.put("solid", points, n.map((q) => q / big), [[0, 0, long, high], [long, 0, long, high], [long, high, long, high], [0, high, long, high]], look, tone);
+};
 /** Raised letters on a wall: the middle of the word, the way it looks in degrees, and the outlines a font gives. */
-export const letters = (s, { at: [x, y], face: way, from, tone, out = 0.12, look = "steel" }, { points, faces, sides }, detail) => {
-  const t = (way * Math.PI) / 180, n = [Math.cos(t), Math.sin(t), 0], at = ([u, v], d) => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, from + v], none = [0, 0, 1e6, 0];
+export const letters = (s, { at: [x, y], face: way, from, tone, out = 0.12, look = "steel", upright = false }, { points: flat, faces, sides }, detail) => {
+  const t = (way * Math.PI) / 180, points = upright ? flat.map(([u, v]) => [-v, u]) : flat, n = [Math.cos(t), Math.sin(t), 0], at = ([u, v], d) => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, from + v], none = [0, 0, 1e6, 0];
   for (const f of faces) s.put("solid", f.map((k) => at(points[k], out)), n, f.map(() => none), look, tone);
   if (detail) for (const [a, b] of sides) { const [p, q] = [points[a], points[b]], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, e = [(q[1] - p[1]) / l, (p[0] - q[0]) / l]; s.put("solid", [at(p, 0.02), at(q, 0.02), at(q, out), at(p, out)], [-n[1] * e[0], n[0] * e[0], e[1]], [none, none, none, none], look, tone); }
 };
-export const mast = (s, { at: [x, y], wide, high, turn = 0, each = 3, tone }) => {
+/** A lattice tower. lamps is [from which height, rows, how many in a row]: the floodlights in its head. */
+export const mast = (s, { at: [x, y], wide, high, turn = 0, each = 3, tone, lamps }) => {
   const t = (turn * Math.PI) / 180, h = wide / 2, c = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([u, v]) => [x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)]), rows = Math.round(high / each), side = [Math.cos(t), Math.sin(t), 0];
   c.forEach((p, k) => {
     const q = c[(k + 1) % 4];
     s.bar([...p, -1], [...p, high], 0.32, "steel", side, 0.32, tone);
     for (let r = 1; r <= rows; r += 1) { const z = (r * high) / rows, low = ((r - 1) * high) / rows; s.bar([...p, z], [...q, z], 0.2, "steel", [0, 0, 1], 0.2, tone); s.bar(r % 2 ? [...p, low] : [...q, low], r % 2 ? [...q, z] : [...p, z], 0.14, "steel", [0, 0, 1], 0.14, tone); }
   });
+  if (!lamps) return;
+  const [from, tiers, many] = lamps, face = [-Math.sin(t), Math.cos(t), 0];
+  for (let r = 0; r < tiers; r += 1) for (let k = 0; k < many; k += 1) { const u = ((k + 0.5) / many - 0.5) * wide * 0.86, z = from + ((r + 0.5) * (high - from)) / tiers, p = (d) => [x + side[0] * u + face[0] * d, y + side[1] * u + face[1] * d, z]; s.bar(p(h - 0.7), p(h + 0.05), 0.85, "steel", [0, 0, 1], 0.85, [0.05, 0.055, 0.055]); s.bar(p(h + 0.05), p(h + 0.09), 0.68, "floor", [0, 0, 1], 0.68, [0.62, 0.62, 0.58]); }
 };

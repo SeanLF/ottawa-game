@@ -5,7 +5,7 @@ import { faults } from "./answers.ts";
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318", up = await fetch(`${CITY}/frame`).then((r) => r.ok, () => false), skip = up ? false : "the data server is away";
 const tiles = ["0/0", "-3/4", "-7/8", "1/3", "2/4"].map((t) => `/tile/${t}`);
 const ask = async (path: string): Promise<unknown> => (await fetch(CITY + path)).json();
-for (const path of [...tiles, "/drives", "/walks", "/names", "/bridges", "/weather", "/indoor", "/faces", "/kinds", "/frame", "/buses", "/live", "/models/rides/transit.json", "/models/kit/furniture.json", "/models/far/index-6.json", "/models/far/pieces.json", "/models/far/airport-1.json", "/models/folk/seats.json", "/models/index.json", "/models/rides/index.json", "/models/rides/school-1.json", "/models/rides/machines-4.json", "/models/rides/small-4.json", "/models/folk/index.json", "/models/folk/riders.json", "/models/shop/index.json", "/models/finds-names-2.json", "/models/finds-homes-1.json", "/models/day-uses-1.json"]) {
+for (const path of [...tiles, "/drives", "/walks", "/names", "/bridges", "/weather", "/indoor", "/faces", "/kinds", "/frame", "/buses", "/live", "/models/rides/transit.json", "/models/kit/furniture.json", "/models/far/index-6.json", "/models/far/pieces-2.json", "/models/far/airport-1.json", "/models/folk/seats.json", "/models/index.json", "/models/rides/index.json", "/models/rides/school-1.json", "/models/rides/machines-4.json", "/models/rides/small-4.json", "/models/folk/index.json", "/models/folk/riders.json", "/models/shop/index.json", "/models/finds-names-2.json", "/models/finds-homes-1.json", "/models/day-uses-1.json"]) {
   test(`the city answers ${path} as the page expects`, { skip }, async () => { assert.deepEqual(faults(path, await ask(path)), []); });
 }
 const cut = (code: string, bytes: number): string => Buffer.from(code, "base64").subarray(bytes).toString("base64");
@@ -34,4 +34,9 @@ test("furniture of an unknown kind, in the wrong block or on a lost pole is refu
   assert.deepEqual(faults(path, { ...good, rows: { "0,0": [[0, 5, -5, 1, 77]] } }), ["1 things are listed in the wrong block"]);
   assert.deepEqual(faults(path, { ...good, rows: { "0,0": [[3, 5, 5, 1, 77]] } }), ["1 things are of a kind that does not exist"]);
   assert.deepEqual(faults(path, { ...good, signals: { ...good.signals, poles: [[1, 2, 0]] } }), ["1 lamps hang on a pole that does not exist"]);
+});
+test("a fence that leaves its block, or of an unknown kind, is refused", () => {
+  const path = "/models/kit/fences-1.json", names = ["fence_low"];
+  assert.deepEqual(faults(path, { names, rows: { "0,-1": [[0, 100, 7, 12000, 40, 800, 0]] } }), []);
+  for (const bad of [[0, 100, 7, 12000, 40, 900, 0], [1, 100, 7, 12000, 40, 800, 0], [0, 100, 7, 12000, 40]]) assert.equal(faults(path, { names, rows: { "0,-1": [bad] } })?.length, 1);
 });
