@@ -43,7 +43,7 @@ const pole = (h: Heap, put: Place) => { const { along, high } = rules.winter.fla
 export const onIce = (h: Heap, stops: Stop[]) => {
   const { huts, benches, fire } = rules.winter;
   for (const n of stops) {
-    const p = placed(n.k);
+    const p = placed(n);
     if (p.stairs) for (const s of [1, -1] as const) stairs(h, facing(n, s, 0.15).put);
     if (p.stairs) pole(h, facing(n, p.side, 0.5).put);
     if (!wide(n)) continue;

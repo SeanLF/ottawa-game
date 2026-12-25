@@ -44,7 +44,7 @@ export const comfort = (scene: THREE.Scene) => {
       rows.length = 0; heights.clear();
       let lit = 0;
       for (const n of near) {
-        const p = placed(n.k), way = Math.atan2(n.uy, n.ux);
+        const p = placed(n), way = Math.atan2(n.uy, n.ux);
         if (p.stairs) set(flags, facing(n, p.side, 0.5).put(winter.flag.along, 0, winter.flag.high - 0.05), way, winter.flag.size[0], winter.flag.size[1]);
         if (!wide(n)) continue;
         if (p.hut >= 0) {

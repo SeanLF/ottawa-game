@@ -14,7 +14,11 @@ export interface Seat { x: number; y: number; z: number; face: number }
 export interface Built { group: THREE.Group; level: number; seats: Seat[]; posts: Post[] }
 type Height = (x: number, y: number) => number | null;
 const facing = (loop: Loop, s: number, level: number): Place => { const [x, y] = pointOn(loop, s), [nx, ny] = outward(loop, s); return (along, over, high) => [x - ny * along + nx * over, y + nx * along + ny * over, level + high]; };
-const post = (h: Heap, [x, y, z]: Spot, thick: number, tall: number, kind: number, show: number) => beam(h, [x - thick / 2, y, z], [x + thick / 2, y, z], thick, tall, kind, -9, show);
+const post = (h: Heap, [x, y, z]: Spot, thick: number, tall: number, kind: number, show: number) => {
+  const t = thick / 2, c = [[-t, -t], [t, -t], [t, t], [-t, t]], up = z + tall;
+  c.forEach(([ax, ay], k) => { const [bx, by] = c[(k + 1) % 4]; face(h, [[x + ax, y + ay, z], [x + bx, y + by, z], [x + bx, y + by, up], [x + ax, y + ay, up]], [[0, k * thick], [0, (k + 1) * thick], [tall, (k + 1) * thick], [tall, k * thick]], kind, -9, show); });
+  for (const [at, turn] of [[up, 1], [z, -1]]) face(h, (turn > 0 ? c : [...c].reverse()).map(([a, b]): Spot => [x + a, y + b, at]), c.map(([a, b]): [number, number] => [a, b]), kind, -9, show);
+};
 const cabin = (h: Heap, put: Place, [long, deep, high]: number[], show: number) => {
   const l = long / 2, wall = (a: Spot, b: Spot, low: number, up: number, thick = 0.12, kind = BOARD) => beam(h, [a[0], a[1], a[2] + low], [b[0], b[1], b[2] + low], thick, up - low, kind, -9, show), door = 0.6, bays = Math.max(1, Math.round((l - door) / 2.1));
   face(h, [put(-l, 0, 0.12), put(l, 0, 0.12), put(l, deep, 0.12), put(-l, deep, 0.12)], [[0, 0], [long, 0], [long, deep], [0, deep]], BOARD, -9, show);
@@ -40,11 +44,11 @@ const net = (h: Heap, at: (u: number, v: number, high: number) => Spot, u: numbe
   beam(h, at(u, -w, high), at(u, w, high), 0.07, 0.07, PAINT, -9, show);
   face(h, [at(u + way * deep, -w * 0.8, 0), at(u + way * deep, w * 0.8, 0), at(u + way * deep * 0.45, w * 0.8, high), at(u + way * deep * 0.45, -w * 0.8, high)], [[0, 0], [1.4, 0], [1.4, 1.2], [0, 1.2]], WHITE, -9, show);
 };
-const heaped = (h: Heap, loop: Loop, ground: (x: number, y: number) => number, from: number, open: (s: number) => boolean, show: number) => {
-  const { wide, high: [least, most] } = rules.heap, n = Math.round(loop.long), across = [0, 0.18, 0.42, 0.7, 1], shape = [0.1, 0.85, 1, 0.55, -0.12], P: THREE.Vector3[][] = [];
+const heaped = (h: Heap, loop: Loop, ground: (x: number, y: number) => number, level: number, from: number, open: (s: number) => boolean, show: number) => {
+  const { wide, high: [least, most] } = rules.heap, n = Math.round(loop.long), across = [0, 0.18, 0.42, 0.7, 1], shape = [0.1, 0.85, 1, 0.55, 0], P: THREE.Vector3[][] = [];
   for (let k = 0; k < n; k += 1) {
-    const s = k * loop.long / n, [x, y] = pointOn(loop, s), [nx, ny] = outward(loop, s), lump = 0.5 * hash(Math.floor(s / 3) + 0.5, loop.long) + 0.5 * hash(k, loop.mid[0]), tall = open(s) ? 0 : least + (most - least) * lump, w = wide * (0.8 + 0.4 * lump);
-    P.push(across.map((a, q) => { const off = from + a * w, px = x + nx * off, py = y + ny * off; return new THREE.Vector3(px, ground(px, py) + (tall ? shape[q] * tall : -0.4), -py); }));
+    const s = k * loop.long / n, [x, y] = pointOn(loop, s), [nx, ny] = outward(loop, s), lump = 0.5 * hash(Math.floor(s / 3) + 0.5, loop.long) + 0.5 * hash(k, loop.mid[0]), rise = Math.max(0, level - ground(x + nx, y + ny)), tall = open(s) ? 0 : least + (most - least) * lump, sunk = tall || rise > 0.25 ? -0.12 : -0.4, w = wide * (0.8 + 0.4 * lump) + rise * 1.9;
+    P.push(across.map((a, q) => { const off = from + a * w, px = x + nx * off, py = y + ny * off; return new THREE.Vector3(px, ground(px, py) + shape[q] * tall + (sunk < -0.2 || a === 1 ? sunk : rise * (1 - a * a * (3 - 2 * a))), -py); }));
   }
   const o = h.at.length / 3, up = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), many = across.length;
   P.forEach((row, k) => row.forEach((p, q) => {
@@ -68,7 +72,7 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
     beam(h, a, b, thick, level + tall - low, BOARD, -9, show);
     if (row.edge === "board") beam(h, [a[0], a[1], level + tall], [b[0], b[1], level + tall], 0.17, 0.05, OAK, -9, show);
   }
-  heaped(h, loop, ground, row.edge === "none" ? 0 : thick + rules.heap.from, open, show);
+  heaped(h, loop, ground, level, row.edge === "none" ? 0 : thick + rules.heap.from, open, show);
   if (hut) for (let a = -size[0] / 2; a <= size[0] / 2 + 0.01; a += size[0] / Math.ceil(size[0] / 0.8)) for (let o = 0.4; o < size[1]; o += 0.8) { const [x, y] = facing(loop, gate, level)(a, o + rules.hut.back, 0); posts.push({ x, y, r: 0.5 }); }
   if (hut) cabin(h, (a, o, z) => { const p = facing(loop, gate, level)(a, o + rules.hut.back, z); return [p[0], p[1], p[2] + Math.min(0, ground(...pointOn(loop, gate)) - level) + 0.1]; }, size, show);
   for (const [k, off] of (row.edge === "seat" ? [] : [-1, 1]).entries()) {
@@ -76,9 +80,9 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
     if (k && rink.kind === "puddle") continue;
     bench(h, seated, show);
     for (const a of [-0.9, 0, 0.9]) { const [bx, by] = seated(a, 0, 0); posts.push({ x: bx, y: by, r: 0.3 }); }
-    for (const a of [-0.6, 0.55]) { const p = seated(a, 0, rules.sit); seats.push({ x: p[0], y: p[1], z: p[2], face: Math.atan2(...((q: number[]) => [-q[1], -q[0]] as const)(outward(loop, s))) }); }
+    for (const a of [-0.6, 0.55]) { const p = seated(a, 0, 0); seats.push({ x: p[0], y: p[1], z: p[2], face: Math.atan2(...((q: number[]) => [-q[1], -q[0]] as const)(outward(loop, s))) }); }
   }
-  if (row.edge === "seat") for (let k = 0; k < 9; k += 1) { const s = gate + rules.gap + 2 + hash(k, 3) * (loop.long - rules.gap * 2 - 4), put = facing(loop, s, level), p = put(0, thick / 2, tall), [nx, ny] = outward(loop, s), inward = hash(k, 8) < 0.7 ? -1 : 1; seats.push({ x: p[0], y: p[1], z: p[2], face: Math.atan2(ny * inward, nx * inward) }); }
+  if (row.edge === "seat") for (let k = 0; k < 9; k += 1) { const s = gate + rules.gap + 2 + hash(k, 3) * (loop.long - rules.gap * 2 - 4), put = facing(loop, s, level), [nx, ny] = outward(loop, s), inward = hash(k, 8) < 0.7 ? -1 : 1, p = put(0, thick / 2 + inward * 0.12, 0); seats.push({ x: p[0], y: p[1], z: p[2], face: Math.atan2(ny * inward, nx * inward) }); }
   if (row.lines) for (const end of [-1, 1]) { net(h, at, end * (frame.long / 2 - rules.game.behind), end, show); for (const v of [-0.8, 0, 0.8]) { const [x, y] = at(end * (frame.long / 2 - rules.game.behind + 0.6), v, 0); posts.push({ x, y, r: 0.35 }); } }
   if (rink.light && row.lamps) for (let k = 0, many = Math.max(4, Math.round(loop.long / row.lamps)); k < many; k += 1) {
     const s = gate + (k + 0.5) * loop.long / many;

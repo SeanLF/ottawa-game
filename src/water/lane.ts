@@ -16,15 +16,22 @@ export const learn = (rows: Float32Array): Stop[] => {
 };
 export interface Ride { line: number; s: number; forth: boolean; side: number }
 export interface At { x: number; y: number; z: number; face: number }
-export const placed = (k: number): { side: 1 | -1; hut: number; bench: boolean; stairs: boolean; fire: boolean } => {
-  const { stairs, huts, benches, fire } = rules.winter;
-  return { side: Math.floor(k / stairs.every) % 2 ? 1 : -1, hut: huts.at.indexOf(k % huts.every), bench: k % benches.every === benches.at, stairs: k % stairs.every === stairs.at, fire: k % huts.every === fire.at };
+export interface Placed { side: 1 | -1; hut: number; bench: boolean; stairs: boolean; fire: boolean }
+export const placed = ({ k: from, x, y, ux, uy }: Stop, o = 0): Placed => {
+  const { stairs, huts, benches, fire, downtown, alone } = rules.winter, k = from + o, ways = k % stairs.every === stairs.at;
+  for (const [px, py, side] of downtown) {
+    const far = (x - px) * ux + (y - py) * uy;
+    if (Math.abs(far) > alone + STEP || Math.abs((y - py) * ux - (x - px) * uy) > alone / 3) continue;
+    const part = Math.round(far / STEP) + o;
+    return { side: side > 0 ? 1 : -1, hut: [-1, 1].indexOf(part), bench: Math.abs(part) === 3, stairs: ways, fire: part === 0 };
+  }
+  return { side: Math.floor(k / stairs.every) % 2 ? 1 : -1, hut: huts.at.indexOf(k % huts.every), bench: k % benches.every === benches.at, stairs: ways, fire: k % huts.every === fire.at };
 };
 export type Edges = [left: number, right: number];
 export const wide = (stop: Stop) => stop.left + stop.right >= rules.winter.narrowest;
 export const roundThings = (stop: Stop, edge: number): Edges => {
   const out: Edges = [edge, edge], { huts, benches } = rules.winter;
-  if (wide(stop)) for (const o of [-1, 0, 1]) { const p = placed(stop.k + o), at = p.side > 0 ? 0 : 1; if (p.hut >= 0) out[at] = Math.max(out[at], huts.clear); if (p.bench) out[at] = Math.max(out[at], benches.clear); }
+  if (wide(stop)) for (const o of [-1, 0, 1]) { const p = placed(stop, o), at = p.side > 0 ? 0 : 1; if (p.hut >= 0) out[at] = Math.max(out[at], huts.clear); if (p.bench) out[at] = Math.max(out[at], benches.clear); }
   return out;
 };
 export const across = (stop: Stop, side: number, [left, right]: Edges): number => {

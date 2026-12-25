@@ -20,6 +20,5 @@
   "lamp": 4.6,
   "skate": { "pace": [1.6, 4.2], "size": [0.94, 1.05], "inner": 0.34, "room": 1.5, "young": 0.35, "calm": 0.45 },
   "game": { "speed": 5.2, "push": 5, "apart": 1.5, "shot": [6, 10], "slow": 0.45, "young": 0.6, "goal": [1.83, 1.22, 0.9], "behind": 3.2 },
-  "sit": 0.45,
   "hours": [7, 22.5]
 }

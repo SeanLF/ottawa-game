@@ -50,7 +50,7 @@ export const rinks = async (scene: THREE.Scene, height: (x: number, y: number) =
     const snow = uSeason.value.x;
     if (now - asked > 0.5 || now < asked) {
       asked = now;
-      for (const k of all) { const far = Math.hypot(k.loop.mid[0] - me.x, k.loop.mid[1] - me.y), wanted = snow >= frostOf(k.rink.kind); if (k.open && (!wanted || far > rules.reach + 60)) stop(k); else if (!k.open && wanted && far < rules.reach) { start(k); break; } }
+      for (const k of all) { const far = Math.hypot(k.loop.mid[0] - me.x, k.loop.mid[1] - me.y), wanted = snow >= frostOf(k.rink.kind) && (k.rink.world === "both" || Boolean(me.dream)); if (k.open && (!wanted || far > rules.reach + 60)) stop(k); else if (!k.open && wanted && far < rules.reach) { start(k); break; } }
     }
     const { hour } = settings.get(), [from, to] = rules.hours, busy = layers().people && me.lift < 90 && hour >= from && hour < to;
     stick.count = puck.count = 0;
