@@ -12,7 +12,7 @@ import { keep, type Pace } from "./pace";
 import { type Person, queue } from "./queue";
 import rules from "./rules.json" with { type: "json" };
 import type { Car } from "../seats/aboard.ts";
-import { eases, hailed, hails } from "../seats/hail.ts";
+import { eases, hailed, hails, NODS } from "../seats/hail.ts";
 import { banks, offered } from "../seats/places.ts";
 import { besides, type Carrier, HEARD, his, OFFERS, said, seatOn, settled } from "./along.ts";
 import { cabins } from "./cabin";
@@ -24,7 +24,7 @@ import { type Rails, trains } from "./trains";
 interface Kind { sections: string[]; pivots: number[][]; front: number; long: number; wide: number; seats: number }
 interface Ground { height: (x: number, y: number) => number | null; deck: (x: number, y: number) => number | null; solid: (x: number, y: number) => boolean; crowd: () => Person[] | null; cars: () => Box[]; lights: () => Lights | null }
 interface Frame { x: number; y: number; z: number | null; dx: number; dy: number; rise: number; bend: number; steer: number }
-export interface Bus { trip: Trip; path: Path; kind: Kind; pace: Pace; goal: number; now: Moment; gap: number; held: number; bold: number; /** For how long its driver has him in view. */ sees?: number; seed: number; load: number; roll: number; brake: number; turn: number; seen: number; swap: boolean; boxes: Box[]; look: number; /** When its driver last heard a shot, and how far the doors stand open because of it. */ shot: number; open: number; /** The stop it stands at, or -1, and for how long. */ halt: number; since: number; /** When it was last offered to him, and for how long at this stop. */ called: number; told: number; /** It stands for him, also between two stops. */ stays: boolean; /** It has moved already in this frame. */ moved: boolean }
+export interface Bus { trip: Trip; path: Path; kind: Kind; pace: Pace; goal: number; now: Moment; gap: number; held: number; bold: number; /** For how long its driver has him in view. */ sees?: number; seed: number; load: number; roll: number; brake: number; turn: number; seen: number; swap: boolean; boxes: Box[]; look: number; /** When its driver last heard a shot, and how far the doors stand open because of it. */ shot: number; open: number; /** The stop it stands at, or -1, and for how long. */ halt: number; since: number; /** When it was last offered to him, and for how long at this stop. */ called: number; told: number; /** Its driver has seen him. */ nods: boolean; /** It stands for him, also between two stops. */ stays: boolean; /** It has moved already in this frame. */ moved: boolean }
 const NOTICES = 0.9, BRAKES = 45;
 /** Seconds a bus stands with open doors after the last shot. */
 const WAITS = [18, 22] as const;
@@ -86,7 +86,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   const enter = (trip: Trip): void => {
     const path = book.path(trip.path), route = book.routes[trip.route], seed = ((trip.id * 0.61803) % 1 + 1) % 1, goal = goalOf(trip) ?? 0, kind = fleetKinds[long.has(route) ? "bendy" : "bus"], own = { path, kind }, late = berth(trip, own, goal), now = at(trip, path, clock - late), p = spot(path, now.s);
     if (clock - late < trip.from || clock - late > trip.to || Math.hypot(p.x - me.x, p.y - me.y) > rules.see) return;
-    fleet.set(trip, { trip, path, kind, pace: { late, rate: 1 }, goal, now, gap: Infinity, held: 0, bold: 0, seed, load: Math.min(0.75, 0.06 + 0.4 * flow("people") * (0.4 + seed)), roll: seed * 6, brake: 0, turn: 0, seen: performance.now() - started < 6000 || still ? 1 : 0, swap: false, shot: -99, open: 0, halt: -1, since: 0, called: -99, told: 0, stays: false, moved: false, boxes: boxes(own, now.s, now.v), look: Math.floor(seed * 3) });
+    fleet.set(trip, { trip, path, kind, pace: { late, rate: 1 }, goal, now, gap: Infinity, held: 0, bold: 0, seed, load: Math.min(0.75, 0.06 + 0.4 * flow("people") * (0.4 + seed)), roll: seed * 6, brake: 0, turn: 0, seen: performance.now() - started < 6000 || still ? 1 : 0, swap: false, shot: -99, open: 0, halt: -1, since: 0, called: -99, told: 0, nods: false, stays: false, moved: false, boxes: boxes(own, now.s, now.v), look: Math.floor(seed * 3) });
   };
   const roll = (): void => {
     const want = new Set(running(book.trips, clock));
@@ -115,7 +115,8 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     b.since = halt >= 0 && halt === b.halt ? b.since + dt : 0;
     b.halt = halt;
     /** Somebody at the kerb who looks at it stops it as at a stop, and so does he when he gets on while it drives. */
-    const p = b.boxes[0], mine = his.id === b, left = !close || !p || his.id || b.told >= OFFERS || b.trip.stops.length - 1 === halt ? null : hailed(hails.him, p, coaches.get(b.kind.sections[0])?.section.doors[0] ?? 0, KERB, -1), stops = mine ? offered.boards : left !== null;
+    const p = b.boxes[0], mine = his.id === b, left = !close || !p || his.id || b.told >= OFFERS || b.trip.stops.length - 1 === halt ? null : hailed(hails.him, p, coaches.get(b.kind.sections[0])?.section.doors[0] ?? 0, KERB, -1, b.nods ? NODS : undefined), stops = mine ? offered.boards : left !== null;
+    b.nods = left !== null;
     b.stays = stops && speed < (b.stays ? CREEPS : 0.05);
     if (close) mind(b, near, lights, dt); else b.gap = Infinity;
     b.shot = alarm.heard({ x: b.boxes[0]?.x ?? 1e9, y: b.boxes[0]?.y ?? 0, own: Math.floor(b.seed * 4096) }, b.shot, uni.uT.value, () => false)?.t ?? b.shot;
@@ -135,7 +136,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   const carrier = (b: Bus): Carrier => {
     const { trip, kind, seed, load } = b, names = trip.stops.map((k) => said(book.stops[k][2])), last = names.length - 1, car: Car = { x: 0, y: 0, z: 0, dx: 1, dy: 0, rise: 0, v: 0 };
     return {
-      id: b, seed, load, side: -1, road: 0, holds: () => { b.called = uni.uT.value; }, parts: kind.sections.flatMap((id) => coaches.get(id) ?? []),
+      id: b, what: "bus", seed, load, side: -1, road: 0, holds: () => { b.called = uni.uT.value; }, parts: kind.sections.flatMap((id) => coaches.get(id) ?? []),
       goes: (dt) => { const now = clockIn(dt); if (!runs() || fleet.get(trip) !== b || Math.abs(now - clock) > JUMPS || now - b.pace.late > trip.to - 1) return false; if (!b.moved) { moves(b, now, dt); b.moved = true; } return true; },
       part: (k) => { const f = frames(b, b.now.s)[k]; car.x = f.x; car.y = f.y; car.z = f.z ?? car.z; car.dx = f.dx; car.dy = f.dy; car.rise = f.rise; car.v = b.now.v * b.pace.rate; return car; },
       tells: (on) => {
