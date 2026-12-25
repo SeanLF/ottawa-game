@@ -31,7 +31,7 @@ export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
     all.visible = p !== null;
     if (!p) return;
     const kind = his.now?.kind ?? 0, tone = colourOf(his.now?.coat ?? 0.3, me.dream > 0.5), { down, lift, pitch } = his.run;
-    made.forEach(({ whole, coat }, n) => { whole.visible = n === kind; if (n === kind) { coat.setXYZW(0, tone.r, tone.g, tone.b, RUNS + (lift < WHEELS ? OUT : 0)); coat.needsUpdate = true; } });
+    made.forEach(({ whole, coat }, n) => { whole.visible = n === kind; if (n === kind) { coat.setXYZW(0, tone.r, tone.g, tone.b, RUNS + (lift < WHEELS ? OUT : 0) + (his.now?.marks ?? 0) * 4); coat.needsUpdate = true; } });
     nose += ((down ? 0 : NOSE) - nose) * (1 - Math.exp(-2 * dt));
     floor.value = p.under(p.x, p.y);
     aloft(all, p, pitch + nose, p.lean, 0);

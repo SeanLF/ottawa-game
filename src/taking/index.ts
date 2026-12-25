@@ -46,7 +46,7 @@ const ACCIDENTS = new Set(["ran", "crash", "bump", "crowd"]), ROOMS = new Set(["
 /** Whatever somebody rides or has left standing near him, he can take, and leave anywhere again. */
 export const taking = (site: Site) => {
   const robbed = new Map<Person, number>(), locked = new Map<string, Parked>(), gone = new Set<string>(), left: Parked[] = [], sound = whistle();
-  let stocked = -99, near: Prize | null = null, said = 0, last = site.pose(), ruled: Folk | null = null, gun: ReturnType<typeof armed> | null = null, told = "null", drawn = -99;
+  let stocked = -99, near: Prize | null = null, said = 0, aboard: string | null = null, last = site.pose(), ruled: Folk | null = null, gun: ReturnType<typeof armed> | null = null, told = "null", drawn = -99;
   const suffered = new WeakMap<Parked, number>(), wrecks = new Map<Parked, number>(), place = new THREE.Matrix4(), turned = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot3 = new THREE.Vector3();
   const engine = hum();
   let tyres: ReturnType<typeof skid> | null = null, smoke: ReturnType<typeof plume> | null = null, rode = site.pose().ride;
@@ -311,10 +311,14 @@ export const taking = (site: Site) => {
       gun?.rest(game !== "none");
       if (game === "none") { gun?.step(dt, ready && here !== null && (pose.ride === null || rows[pose.ride as Vehicle].arms === true) && !law.held()); shows(); } else told = "";
       const was = near, eye = { x: me.x, y: me.y, look: me.look }, riders = law.riders(), known = (all: Prize[]): Prize[] => all.map((p) => (was && same(was, p) ? Object.assign(was, { x: p.x, y: p.y }) : p));
-      near = ready && here && !jet.now && !pose.sits && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
+      near = ready && here && !offered.carried && !jet.now && !pose.sits && !law.held() && pose.speed < rules.swift ? meant(eye, known(offers()), rides.reach, was) ?? meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was) : null;
       taken.near = near ? mountOf(near) : riders.length || crowd?.herd.length ? { ride: "horse", model: "horse", paint: "" } : null;
-      const plane = ready && here && !near && !pose.ride && !pose.sits && !law.held() ? jets.hint() : null;
-      if (plane) { if (uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: plane, action: by() }, SHOW); } return; }
+      const plane = ready && here && !near && !offered.carried && !pose.ride && !pose.sits && !law.held() ? jets.hint() : null;
+      if (!plane && aboard && !offered.ride) hush();
+      const other = plane !== aboard;
+      aboard = plane;
+      if (offered.ride) { said = 0; return; }
+      if (plane) { if (other || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: plane, action: by() }, SHOW); } return; }
       if (!near) { if (was) hush(); said = 0; return; }
       if (near !== was || uni.uT.value - said > TELLS) { said = uni.uT.value; note({ symbol: "", says: hint(near, pose.ride !== null), action: by() }, SHOW); }
     },

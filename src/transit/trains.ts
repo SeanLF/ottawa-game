@@ -21,8 +21,8 @@ export interface Rails extends Pick<Raw, "routes" | "signs" | "stops" | "paths" 
 interface Shared { clockIn: (dt: number) => number; cabin: Cabins }
 interface Train { trip: Trip; path: Path; now: Moment; roll: number; brake: number; seen: number; seed: number; load: number; boxes: Box[]; /** It has moved already in this frame. */ moved: boolean }
 const { train: how } = rules, { tyre } = kinds.train;
-/** How high a platform is over the rails. */
-const STAGE = 0.35;
+/** How high a platform is over the rails, and how long he may need to get in. */
+const STAGE = 0.35, BOARDS = 3.5;
 const PLACES: Place[] = [], SPREAD = 0.61803, platform = (raw: Rails, doors: Map<string, number[]>): Plan => ({
   each: how.each, line: 40, people: how.people, inside: true, dream: true,
   place: (path, s, k, stop) => { if (spot(path, s).kind === TUNNEL) return null; const p = spot(path, s + (((k * SPREAD + stop * 0.37) % 1) - 0.5) * 56), edge = raw.edges[stop], off = edge + Math.sign(edge) * (0.95 + ((k * 0.7548) % 1) * 1.1), face = Math.atan2(p.dx * Math.sign(edge), -p.dy * Math.sign(edge)); return { x: p.x + p.dy * off, y: p.y - p.dx * off, face }; },
@@ -66,7 +66,7 @@ export const trains = async (scene: THREE.Scene, raw: Rails, sections: Section[]
   banks.set("trains", { near: function* (x, y) {
     if (!runs) return;
     for (const t of fleet.values()) {
-      if (t.now.stop < 0 || t.now.stop === t.trip.stops.length - 1 || t.seen < 0.9 || Math.abs(doorOf(t)) < 0.6 || !t.boxes.some((b) => Math.hypot(b.x - x, b.y - y) < 14)) continue;
+      if (t.now.stop < 0 || t.now.stop === t.trip.stops.length - 1 || t.seen < 0.9 || Math.abs(doorOf(t)) < 0.6 || at(t.trip, t.path, clock + BOARDS).stop < 0 || !t.boxes.some((b) => Math.hypot(b.x - x, b.y - y) < 20)) continue;
       HIS.length = 0;
       const seat = seatOn(carrier(t), x, y);
       if (seat) yield seat;

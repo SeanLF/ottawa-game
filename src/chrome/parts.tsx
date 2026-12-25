@@ -1,6 +1,6 @@
 import { defineRegistry, useBoundProp } from "@json-render/react";
 import { cn } from "cn";
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { type Climate, type Live, months } from "../calendar";
 import { input } from "../controls";
 import { catalog, type How } from "./catalog";
@@ -12,6 +12,7 @@ import { partsOf } from "./guide.ts";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { clock, offered } from "./fields.ts";
+import { marks } from "./sight.ts";
 import { weatherLine } from "./weather.ts";
 import { world as record } from "../world";
 import { Kbd } from "./ui/kbd";
@@ -108,7 +109,10 @@ const Round = () => {
       {sight !== "off" && !busy && (
         <span aria-hidden className="pointer-events-none! fixed top-1/2 left-1/2 size-0">
           {sight === "scope" && <svg viewBox="-100 -100 200 200" className="absolute -top-[42vh] -left-[42vh] size-[84vh] rounded-full stroke-black shadow-[0_0_0_200vmax_#000,inset_0_0_60px_#000]"><path d="M-100 0H-6M6 0H100M0 -100V-6M0 6V100" strokeWidth="0.5" /><path d="M-100 0H-45M45 0H100M0 45V100" strokeWidth="2" /></svg>}
-          <i className={cn("absolute -top-0.75 -left-0.75 size-1.5 rounded-full bg-white shadow-[0_0_0_1px_#0006] transition-[scale] duration-100", sight === "aim" && "scale-50", sight === "scope" && "opacity-0")} />
+          <svg ref={marks} viewBox="-100 -100 200 200" className={cn("absolute -top-[100px] -left-[100px] size-[200px] fill-none stroke-white [stroke-linecap:round] drop-shadow-[0_0_1.5px_#000c] transition-[opacity,stroke] duration-150 data-[over=true]:stroke-[#ff5a4d]", sight === "scope" && "opacity-0")} style={{ "--gape": "7px" } as CSSProperties}>
+            {[0, 90, 180, 270].map((a) => <g key={a} transform={`rotate(${a})`} className={cn("transition-opacity duration-150", sight === "aim" && "opacity-0")}><path d="M0 0V-7" className="in-data-[cone=true]:hidden" strokeWidth="2" style={{ translate: "0 calc(-1 * var(--gape))" }} /><circle r="1" pathLength="360" strokeDasharray="44 316" transform="rotate(-22)" className="not-in-data-[cone=true]:hidden" strokeWidth="2" style={{ r: "var(--gape)" } as CSSProperties} /></g>)}
+            <path d="M0 0h.01" strokeWidth={sight === "aim" ? 2.5 : 3} />
+          </svg>
           {hits > 0 && <svg key={hits} viewBox="0 0 24 24" className={cn("absolute top-0 left-0 -translate-1/2 animate-mark stroke-2 opacity-0 drop-shadow-[0_0_1px_#0009]", hit === "head" || hit === "down" ? "size-8.5" : "size-6", hit === "down" ? "stroke-[#ff453a]" : "stroke-white")}><path d="M4 4l5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" /></svg>}
         </span>
       )}
@@ -126,7 +130,7 @@ const Round = () => {
       </Card>}
       {end && <Ending {...end} />}
       {line && (
-        <Card role="status" className="absolute bottom-24 left-1/2 w-max max-w-[calc(100vw-1.75rem)] -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[0.9375rem] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
+        <Card role="status" className="absolute bottom-24 left-1/2 w-max max-w-[calc(100vw-1.75rem)] max-[85rem]:bottom-56 -translate-x-1/2 flex-row items-center gap-3 py-2 pr-2 pl-4 text-[0.9375rem] font-semibold shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-1 starting:opacity-0">
           <span className="pr-2">{partsOf(line).map((p, n) => p.kind === "text" ? <span key={n}>{p.name}</span> : <Slot key={n} action={p.name} />)}</span>{again && <Button variant="secondary" size="sm" onClick={() => input.run("again")} className="gap-1.5 text-[0.8125rem] touch:h-9">Again<Keys action="again" /></Button>}
         </Card>
       )}

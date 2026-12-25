@@ -13,17 +13,26 @@ export interface Carrier {
   /** Where its doors open: 1 to the left of its way, -1 to the right. */ side: 1 | -1;
   /** How high the ground at the door is over its wheels. */ road: number;
   seed: number; load: number;
+  /** It is offered to him, so it waits. */ holds?: () => void;
 }
 /** What he rides along on: which part of it, and the seat that nobody else gets. */
 export const his: { id: object | null; part: number; kept: number; live: boolean } = { id: null, part: 0, kept: -1, live: false };
 /** At the end of a frame: whoever did not go along in it has got off. */
 export const settled = (): void => { if (!his.live) { his.id = null; his.kept = -1; } his.live = false; };
-const STEP = 1.6, BAY = 0.76, NEAR = 3.2;
-/** The door nearest to somebody who stands beside it. */
+/** For how long it is offered to him while it waits, and for how long it counts that it was. */
+export const OFFERS = 10, HEARD = 0.5;
+const STEP = 1.6, BAY = 0.76, NEXT = 0.9, AWAY = 8, ENDS = 3;
+/** Whether somebody stands on that side of it, from close by to where people wait: on the pavement, at a sign or in a shelter. */
+export const besides = ({ x, y, dx, dy, front, rear }: { x: number; y: number; dx: number; dy: number; front: number; rear: number }, side: number, px: number, py: number, away = AWAY): boolean => {
+  const along = (px - x) * dx + (py - y) * dy, off = ((py - y) * dx - (px - x) * dy) * side;
+  return off > NEXT && off < away && along > rear - ENDS && along < front + ENDS;
+};
+/** The door nearest to somebody who waits there. */
 export const doorBy = ({ parts, part, side }: Pick<Carrier, "parts" | "part" | "side">, x: number, y: number): { k: number; door: number } | null => {
-  let best: { k: number; door: number } | null = null, least = NEAR;
+  let best: { k: number; door: number } | null = null, least = Infinity;
   parts.forEach(({ section }, k) => {
     const c = part(k);
+    if (!besides({ ...c, front: section.front, rear: section.rear }, side, x, y)) return;
     for (const d of section.doors) { const far = Math.hypot(c.x + c.dx * d - c.dy * side * STEP - x, c.y + c.dy * d + c.dx * side * STEP - y); if (far < least) { least = far; best = { k, door: d }; } }
   });
   return best;
@@ -43,10 +52,9 @@ export const seatOn = (c: Carrier, x: number, y: number): Seat | null => {
     his.id = c.id; his.part = by.k; his.kept = kept; his.live = true;
     placed(seat, on, c.part(by.k), berth, dt);
     c.tells(on);
-  }, gone: false, says: "Ride along", stands: kept < 0, step: { x: 0, y: 0 }, mid: { x: 0, y: 0 }, side: c.side, floor: 0, road: 0, dx: 1, dy: 0, v: 0, open: true };
+  }, gone: false, says: "Ride along", stands: kept < 0, step: { x: 0, y: 0 }, mid: { x: 0, y: 0 }, side: c.side, floor: 0, road: 0, dx: 1, dy: 0, v: 0, open: true, holds: c.holds };
   placed(seat, on, c.part(by.k), berth, Infinity);
   c.tells(on);
-  seat.on = on;
   return seat;
 };
 /** "SOMERSET W / KING EDWARD" as one says it. */

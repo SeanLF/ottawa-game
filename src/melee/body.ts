@@ -5,6 +5,7 @@ import { type Act, figure } from "../player/figure";
 import type { Hold } from "../player/hold";
 import type { Jumped } from "../player/jumper.ts";
 import type { Swing } from "./blades.ts";
+import { endsOf, gleams } from "./edge.ts";
 
 interface Table { bones: string[]; /** The rows of the bones that the swing moves; the rest walks. */ upper: number[]; hips: [number, number, number]; eye: [number, number, number]; hands: [number, number, number][]; acts: Record<`${"ready" | Swing}${"" | "-one"}`, [first: number, count: number, fps: number]>; meets: Record<Swing, number>; mounts: [number, number, number, number, number, number, number][] }
 const NAME = "me-swings-2", ONLY: Act = [0, 1, 0, 0], ARMS = /^(lowerarm|hand)/, SOFT = 0.1, /** For his own eyes the hands come up into the picture, and a little forward. */ LIFTS = new THREE.Vector3(0, 0.2, 0.06), DAY = new THREE.Color(1, 1, 1), NIGHT = new THREE.Color(0.34, 0.5, 0.78);
@@ -19,6 +20,7 @@ export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look
   const [far, near] = await Promise.all([make(), make()]), mesh = (name: string) => { const m = new THREE.Mesh(shape, look); Object.assign(m, { name, visible: false, frustumCulled: false, matrixAutoUpdate: false }); scene.add(m); return m; }, held = { far: mesh("held far"), near: mesh("held near") };
   const [skin, shade] = near.figure.whole.children as [THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>, THREE.Mesh];
   shade.visible = false;
+  const shines = gleams(skin.material, endsOf(shape, 1));
   /** Only his arms: everything whose corners hang on an arm. The coat of the season brings another shape, so this is asked for each time. */
   const arms = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>(), cut = new WeakSet<THREE.BufferGeometry>(), limbs = new Set(table.bones.flatMap((n, k) => (ARMS.test(n) ? [k] : [])));
   const onlyArms = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
@@ -81,6 +83,7 @@ export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look
       other.y -= Math.abs(Math.cos(step)) * 0.012 * go;
       whole.position.copy(other.applyQuaternion(whole.quaternion)).add(camera.getWorldPosition(at));
       holds(whole, near.hips, held.near);
+      shines(held.near.matrix);
     },
     /** Where the thick end is now, for what flies off it. */
     tip: (into: THREE.Vector3): THREE.Vector3 => into.set(0, 0.72, 0).applyMatrix4((held.near.visible ? held.near : held.far).matrix),

@@ -5,6 +5,7 @@ import * as THREE from "three";
 import type { View } from "..";
 import { input } from "../../controls";
 import { me, uni } from "../../core";
+import { sighted, strays } from "../../chrome/sight.ts";
 import { rumble } from "../../player/feel";
 import { hold } from "../../player/hold";
 import { skies } from "../../skies";
@@ -24,7 +25,7 @@ import { type GunId, type Piece } from "./guns.ts";
 import { weapon } from "./weapon";
 
 export interface Town { ground: (x: number, y: number) => number; street: () => Traffic | null }
-const EASE = 20, CONE = 0.11, RUNS = 5.8, LOWERS = 11, CALM = 0.5, UP = 1.7, ASIDE = 1.1, HARD = 50, PUNCH = 0.03, ROLL = 0.012, /** No ride shakes his hand more than this pace does, in m/s. */ ROLLS = 2.2, LATE = 0.14, EYES = 0.6, STOP = 0.05, RAD = Math.PI / 180, NEAR = 4, AIR = 70, WISPS = 0.5, WISP = 0.07, WHITE = 0.35, SEEDS: Triple = [0.36, 0.24, 0.13], STONE: Triple = [0.5, 0.51, 0.5];
+const EASE = 20, /** So near the middle, in radians, somebody counts as under the mark. */ OVER = 0.018, CONE = 0.11, RUNS = 5.8, LOWERS = 11, CALM = 0.5, UP = 1.7, ASIDE = 1.1, HARD = 50, PUNCH = 0.03, ROLL = 0.012, /** No ride shakes his hand more than this pace does, in m/s. */ ROLLS = 2.2, LATE = 0.14, EYES = 0.6, STOP = 0.05, RAD = Math.PI / 180, NEAR = 4, AIR = 70, WISPS = 0.5, WISP = 0.07, WHITE = 0.35, SEEDS: Triple = [0.36, 0.24, 0.13], STONE: Triple = [0.5, 0.51, 0.5];
 const bearing = (x: number, y: number) => ({ left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look), far: Math.hypot(x - me.x, y - me.y) });
 export const shooter = async <T extends Body>(view: View, make: Piece & { id: GunId }, sounds: ReturnType<typeof noise>, hit: (body: T, part: Part, blow: Blow) => void, others: () => readonly T[] = () => [], past: (from: Triple, way: Triple, reach: number) => void = () => {}, town: Town = { ground: () => 0, street: () => null }, bleeds: (body: T) => boolean = () => false) => {
   const own = await weapon(view.scene, make.id), fly = sparks(view.scene, town.ground), light = glare(view.scene), scars = marks(view.scene), garden = make.soft === "seeds" ? blooms(view.scene) : null, way = new THREE.Vector3(), spot = new THREE.Vector3(), out = new THREE.Vector3(), ray = new THREE.Raycaster(), place = new THREE.Matrix4(), { camera } = view;
@@ -137,6 +138,8 @@ export const shooter = async <T extends Body>(view: View, make: Piece & { id: Gu
         const [aside, along] = input.stick("look"), [across, ahead] = input.stick("walk"), eye: Triple = [camera.position.x, -camera.position.z, camera.position.y];
         near = input.device() === "pad" ? nearest(eye, me.look, me.tilt, targets, CONE, make.reaches / 2) : null;
         if (near) me.look += pulled(near, Math.max(Math.hypot(aside, along), 0.6 * Math.hypot(across, ahead)), dt);
+        const loose = spread({ aim, speed: rides ? Math.min(speed, ROLLS) : speed, bloom }) / trained("aiming", "steady") + make.wide * RAD * 0.5;
+        sighted(strays(loose, camera.fov, innerHeight), make.pellets > 1, targets.length > 0 && nearest(eye, me.look, me.tilt, targets, OVER, make.reaches) !== null);
         if (t - pulls < LATE && own.ready(eyes)) {
           const next = fire(gun, make, t);
           gun = next.gun;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { better, type Best, falls, minutes } from "./end.ts";
+import { better, type Best, ending, falls, minutes } from "./end.ts";
 import { rate } from "../tempo.ts";
 
 const ages = Array.from({ length: 400 }, (_, k) => k / 100);
@@ -16,9 +16,17 @@ test("he can start again in less than three seconds, and not before he lies ther
   assert.equal(falls(3).card, true);
   for (const t of ages) if (falls(t).card) assert.ok(falls(t).high < 0.25);
 });
-test("the longer round is the better one, whichever came first", () => {
-  const long: Best = { lasts: 90, hits: 2 }, many: Best = { lasts: 60, hits: 30 };
-  assert.deepEqual([better(null, many), better(many, long), better(long, many), better(long, { lasts: 90, hits: 5 })], [many, long, long, { lasts: 90, hits: 5 }]);
+test("the round that got further is the better one, then the longer one, whichever came first", () => {
+  const long: Best = { wave: 2, lasts: 90, hits: 2, run: 1 }, many: Best = { wave: 2, lasts: 60, hits: 30, run: 9 }, later: Best = { wave: 3, lasts: 50, hits: 1, run: 1 };
+  assert.deepEqual([better(null, many), better(many, long), better(long, many), better(long, later), better(later, long), better(long, { ...long, hits: 5 })], [many, long, long, later, later, { ...long, hits: 5 }]);
+});
+test("the card says what got him and what he put down, and names his best only when he did not beat it", () => {
+  const now: Best = { wave: 4, lasts: 200, hits: 12, run: 6 }, told = { now, held: 0, by: "A runner", saved: 3, downs: [{ says: "Shufflers", value: 12 }, { says: "Runners", value: 0 }] };
+  const worse = ending({ ...told, was: { ...now, wave: 5 } }), first = ending({ ...told, was: null });
+  assert.equal(worse.title, "You got to wave 4");
+  assert.deepEqual(worse.facts.map(({ says }) => says), ["Time", "What got you", "Shufflers", "Most hits in a row", "People saved", "Your best"]);
+  assert.ok(!worse.note && first.note && !first.facts.some(({ says }) => says === "Your best"));
+  assert.equal(ending({ ...told, now: { ...now, wave: 9 }, was: null, held: 7 }).title, "You held out all 7 waves");
 });
 test("a time reads as minutes and two digits of seconds", () => { assert.deepEqual([0, 9.9, 60, 754].map(minutes), ["0:00", "0:09", "1:00", "12:34"]); });
 test("the clock never stands still or runs backwards, and always comes back to its own pace", () => {
