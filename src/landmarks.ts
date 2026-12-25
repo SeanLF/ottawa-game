@@ -61,7 +61,8 @@ const middle = (parts: THREE.Mesh[]): number => { const at = new THREE.Vector3()
 /** A large model is cut up over several frames: after so many milliseconds of work the page draws first. */
 const BITE = 5, rest = () => new Promise<void>((go) => { setTimeout(go); });
 const through = (thing: THREE.Object3D) => thing.children.every((o) => o.layers.isEnabled(0));
-export const landmarks = async (scene: THREE.Scene) => {
+/** `fine` says whether the closest models may come: they are the largest files, and the city opens without them. */
+export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
   const list: Placed[] = (await Promise.all(["index.json", `kit/parts-${looks.version}.json`].map((f) => fetch(`/models/${f}`).then((r) => (r.ok ? r.json() : []))))).flat().map((m: Mark) => ({ ...m, made: {}, asked: new Set(), body: 0 })), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), made = new Map<string, THREE.Material>();
   const dress = (material: THREE.Material, flat: boolean) => {
     const key = `${material.name}${flat ? " flat" : ""}`, old = made.get(key);
@@ -124,7 +125,7 @@ export const landmarks = async (scene: THREE.Scene) => {
       const far = Math.hypot(Math.max(0, Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r), Math.max(0, uni.uMe.value.z - mark.z - mark.body)), levels = levelsOf.get(mark) ?? WITHOUT;
       const dream = both(mark) ? 0 : dreamAt(mark.mx, mark.my), now = mark.own.some(hidden) || dream > 0.98 ? -1 : levels.findIndex(([, to]) => far < reach(mark, to));
       if (now >= 0) {
-        const [tag] = levels[now];
+        const [tag] = levels[levels[now][0] === "close" && levels.length > 1 && !fine() ? now + 1 : now];
         if (!mark.asked.has(tag)) { mark.asked.add(tag); load(mark, tag).catch((e) => { console.warn("no model", mark.file, tag, String(e)); }); }
       }
       const has = ([tag]: [Level, number]) => { const thing = mark.made[tag]; return thing !== undefined && through(thing); }, best = now < 0 ? undefined : levels.slice(now).find(has) ?? levels.slice(0, now).findLast(has);

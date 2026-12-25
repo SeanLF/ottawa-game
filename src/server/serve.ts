@@ -2,9 +2,11 @@
 import { appendFileSync, readdirSync, readFileSync, renameSync, statSync, watchFile } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { join } from "node:path";
+import compression from "compression";
 import sirv, { type RequestHandler } from "sirv";
 import type { Live } from "../calendar";
 import type { Frame } from "../frame";
+import { afar } from "./afar.ts";
 import { buses, FEED as BUSES } from "./buses.ts";
 import { dayFor } from "./days.ts";
 import { placed } from "./place.ts";
@@ -22,6 +24,7 @@ const get = async (url: string, wait = 8000): Promise<unknown> => {
 const files = (dir: string, extensions: string[] = []): RequestHandler => sirv(dir, { dev: true, etag: true, extensions, setHeaders: (to) => { to.setHeader("cache-control", "no-cache"); } });
 const city = files(CITY, ["json"]), cache = files(CACHE), models = files(join(grow, "page/models")), rides = files(join(grow, "rides"), ["json"]), faces = files(join(CACHE, "faces"));
 const read = <T>(name: string): T => JSON.parse(readFileSync(join(CITY, name), "utf8")) as T, place = placed(read<Frame>("frame.json"));
+const packed = compression({ level: 5, filter: (from, to) => afar(from.headers) && compression.filter(from, to) }) as unknown as RequestHandler;
 const say = (to: ServerResponse, body: unknown, code = 200) => { to.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify(body)); };
 const held = { until: 0, sky: null as Live | null, going: null as Promise<void> | null };
 const sky = async (): Promise<Live | null> => {
@@ -58,7 +61,7 @@ const server = createServer(async (from, to) => {
     if (path === "/news") { to.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" }).write(`retry: 700\n${told()}`); ears.add(to); from.on("close", () => ears.delete(to)); return; }
     if (path === "/rides") { say(to, readdirSync(join(grow, "rides")).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5))); return; }
     if (feeds[path]) { say(to, await feeds[path]()); return; }
-    for (const [shape, where, send] of ways) { const hit = shape.exec(path); if (hit) { from.url = where(hit); send(from, to, lost); return; } }
+    for (const [shape, where, send] of ways) { const hit = shape.exec(path); if (hit) { from.url = where(hit); packed(from, to, () => { send(from, to, lost); }); return; } }
     lost();
   } catch (e) { console.error(path, e); if (to.headersSent) to.destroy(); else say(to, { why: "failed" }, e instanceof SyntaxError ? 400 : 500); }
 });
