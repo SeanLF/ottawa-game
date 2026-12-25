@@ -5,7 +5,7 @@ import shots from "./shots.json" with { type: "json" };
 
 export type Shot = "eyes" | "walk" | "bike" | "board" | "fly" | "photo" | "down";
 export const lens = shots.lens;
-interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; speed: number; shot: Shot; zoom: number | null; wide: number; /** He sits, so the camera may go round him. */ sits?: boolean; /** In place of the row of the shot. */ own?: { back: number; up: number; wide: number } | null }
+interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; speed: number; shot: Shot; zoom: number | null; wide: number; /** He sits or is held down, so the camera may go round him. */ sits?: boolean; /** In place of the row of the shot. */ own?: { back: number; up: number; wide: number } | null }
 interface Around { walls: readonly number[]; /** The sides of what drives around him, see `flanks`. */ sides?: readonly number[]; ground: (x: number, y: number) => number; posts: readonly Post[]; lid: (x: number, y: number) => number | null }
 /** For so long after he got up the camera may stay beside him, until the wall is no longer right behind him. */
 const STAYS = 1.5, SWINGS = 7, SLIDES = 5, turned = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
@@ -19,7 +19,7 @@ export const rig = (camera: THREE.PerspectiveCamera) => {
     if (!row.back || stays <= 0) goes = 0;
     else if (p.sits || goes) goes = swings(p.look, goes, (look) => { const x = Math.cos(look), y = Math.sin(look), ox = -x * flat * back + y * row.side, oy = -y * flat * back - x * row.side, oz = row.up - Math.sin(p.tilt) * back; return reach(p.x, p.y, p.z, ox, oy, oz, walls, ground, posts, lid, sides) * Math.hypot(ox, oy, oz); });
     const more = turned(goes - swing), quick = Math.max(Math.abs(more) * (1 - Math.exp(-SWINGS * dt)), SLIDES * dt);
-    swing = Math.abs(more) <= quick ? goes : turned(swing + Math.sign(more) * quick);
+    swing = Math.abs(more) <= quick || (p.shot === "down" && shot !== "down") ? goes : turned(swing + Math.sign(more) * quick);
     const c = Math.cos(p.look + swing), s = Math.sin(p.look + swing);
     head.set(p.x, p.z, -p.y);
     way.set(c * flat, Math.sin(p.tilt), -s * flat);
