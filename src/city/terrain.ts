@@ -3,6 +3,7 @@ import { roofHeight } from "../design/roofs";
 import { landing } from "../landing";
 import type { Post } from "../room";
 import { stairAt } from "../stairs";
+import { lowAt, rampAt } from "../under";
 import type { Block } from "./block";
 import { sourced } from "./sourced";
 
@@ -11,7 +12,7 @@ export interface Put { posts: (x: number, y: number, room: number) => Post[]; go
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const waits = (x: number, y: number) => sourced(Math.floor(x / CELL), Math.floor(y / CELL)), at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
   const height = (x: number, y: number): number | null => {
-    const t = at(x, y), step = stairAt(x, y);
+    const t = at(x, y), step = stairAt(x, y) ?? rampAt(x, y);
     if (step !== null) return step;
     if (!t) return waits(x, y) ? null : put.far(x, y);
     const u = (x - t.i * CELL) / 2, v = (y - t.j * CELL) / 2, a = Math.min(t.n - 2, Math.floor(u)), b = Math.min(t.n - 2, Math.floor(v)), p = u - a, q = v - b, G = t.ground, o = b * t.n + a;
@@ -22,7 +23,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const solid = (x: number, y: number): boolean => {
     const t = at(x, y);
     if (!t) return waits(x, y) || put.house(x, y) > 0;
-    if (put.gone(x, y)) return false;
+    if (put.gone(x, y) || lowAt(x, y) !== null) return false;
     const k = cell(t, x, y);
     return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1;
   };
@@ -58,5 +59,5 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     }
     return false;
   };
-  return { at, coming: (x: number, y: number) => !at(x, y) && waits(x, y), height, solid, track, roof, above, posts, clearSpot: (x: number, y: number) => landing(solid, x, y) };
+  return { at, coming: (x: number, y: number) => !at(x, y) && waits(x, y), height, low: lowAt, solid, track, roof, above, posts, clearSpot: (x: number, y: number) => landing(solid, x, y) };
 };

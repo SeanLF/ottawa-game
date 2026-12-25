@@ -69,6 +69,7 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   sheet.setAttribute("node", node);
   crowns.setAttribute("node", node);
   land.frustumCulled = woods.frustumCulled = houses.frustumCulled = false;
+  land.receiveShadow = true;
   group.add(land, woods, houses);
   /** The ground comes last: what houses and trees hide need not be painted. */
   [houses, woods, land].forEach((m, k) => { m.renderOrder = 7 + k / 10; });
@@ -78,6 +79,14 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   scene.add(group);
   let nodes: Node[] = [], seen = { x: 1e9, y: 1e9, up: 1e9 }, open = 0, clock = 0, shown = 0;
   const frustum = new THREE.Frustum(), matrix = new THREE.Matrix4(), ball = new THREE.Sphere();
+  /** Cells where real trees stand near him: the simple ones make room, by share from 0 to 255. */
+  const bare = new Map<number, number>();
+  const hide = (i: number, j: number, share: number): void => {
+    const at = ((((j % CELLS) + CELLS) % CELLS) * CELLS + (((i % CELLS) + CELLS) % CELLS)) * 4;
+    if (share > 0) bare.set(at, Math.round(share * 255)); else bare.delete(at);
+    state[at + 2] = Math.round(share * 255);
+    cells.needsUpdate = true;
+  };
   const mask = (): void => {
     state.fill(0);
     for (const c of cover.cells.values()) {
@@ -85,6 +94,7 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
       state[(y * CELLS + x) * 4] = Math.round(c.share * 255);
       state[(y * CELLS + x) * 4 + 1] = 255;
     }
+    for (const [at, share] of bare) state[at + 2] = share;
     cells.needsUpdate = true;
   };
   const show = (): void => {
@@ -147,5 +157,5 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     return (z(a, b) * (1 - p) + z(a + 1, b) * p) * (1 - q) + (z(a, b + 1) * (1 - p) + z(a + 1, b + 1) * p) * q;
   };
   const small = standing(near.at), large = standing(wide.at);
-  return { step, group, cover, height, roof: (x: number, y: number) => Math.max(small(x, y), large(x, y)), there: (x: number, y: number) => there(x, y) && drawn.settled() };
+  return { step, group, cover, height, hide, near: near.at, roof: (x: number, y: number) => Math.max(small(x, y), large(x, y)), there: (x: number, y: number) => there(x, y) && drawn.settled() };
 };

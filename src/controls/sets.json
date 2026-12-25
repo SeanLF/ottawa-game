@@ -21,7 +21,8 @@
       { "action": "world", "is": "press", "says": "World", "keyboard": ["KeyO"], "gamepad": [] },
       { "action": "help", "is": "press", "says": "Controls", "keyboard": ["KeyH", "F1", "?"], "gamepad": ["Gamepad_Special_Right"] },
       { "action": "close", "is": "press", "says": "Close", "keyboard": ["Escape"], "gamepad": ["Gamepad_FaceButton_Right"] },
-      { "action": "use", "is": "press", "says": "Use", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"], "hidden": true },
+      { "action": "take", "is": "press", "says": "Take a ride", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "draw", "is": "press", "says": "Take out the pistol", "keyboard": ["KeyQ"], "gamepad": [] },
       { "action": "board", "is": "press", "says": "Get on or off", "keyboard": ["KeyR"], "gamepad": ["Gamepad_FaceButton_Top"] },
       { "action": "view", "is": "press", "says": "Change the view", "keyboard": ["KeyV"], "gamepad": ["Gamepad_RightThumbstick"] }
     ]
@@ -100,19 +101,20 @@
       { "action": "renew", "is": "press", "says": "New version", "keyboard": ["KeyU"], "gamepad": ["Gamepad_RightShoulder"] }
     ]
   },
-  "wanted": {
-    "controls": [
-      { "action": "take", "is": "press", "says": "Take a ride", "keyboard": ["KeyE"], "gamepad": ["Gamepad_FaceButton_Left"] },
-      { "action": "draw", "is": "press", "says": "Take out the pistol", "keyboard": ["KeyQ"], "gamepad": [] },
-      { "action": "fire", "is": "hold", "says": "Fire", "keyboard": [], "gamepad": ["Gamepad_RightTriggerAxis"] },
-      { "action": "aim", "is": "hold", "says": "Take out the pistol and aim", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] }
-    ]
-  },
   "zombies": {
     "controls": [
       { "action": "fire", "is": "hold", "says": "Fire", "keyboard": [], "gamepad": ["Gamepad_RightTriggerAxis"] },
       { "action": "aim", "is": "hold", "says": "Aim", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
-      { "action": "reload", "is": "press", "says": "Load the gun", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_FaceButton_Left"] }
+      { "action": "reload", "is": "press", "says": "Load the gun", "keyboard": ["KeyQ"], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "seize", "is": "hold", "says": "Take a ride", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Left"] }
+    ]
+  },
+  "armed": {
+    "controls": [
+      { "action": "fire", "is": "hold", "says": "Fire", "keyboard": [], "gamepad": ["Gamepad_RightTriggerAxis"] },
+      { "action": "aim", "is": "hold", "says": "Aim", "keyboard": [], "gamepad": ["Gamepad_LeftTriggerAxis"] },
+      { "action": "reload", "is": "press", "says": "Load the pistol", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Left"] },
+      { "action": "seize", "is": "hold", "says": "Take a ride", "keyboard": [], "gamepad": ["Gamepad_FaceButton_Left"] }
     ]
   },
   "tennis": {
