@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { atCar, atPost, atWall, bumped, type Contact, type Held } from "./contact.ts";
 
-const wall = [0, -50, 0, 50], hit = (more: Partial<Contact> = {}): Contact => ({ cause: "wall", nx: -1, ny: 0, into: 6, along: 0, ...more });
+const wall = [0, -50, 0, 50], hit = (more: Partial<Contact> = {}): Contact => ({ cause: "wall", into: 6, along: 0, ...more });
 /** Goes through moments of 1/60 s and says at which of them it rumbled. */
 const ride = (seconds: number, at: (t: number) => { x: number; y: number; touch: Contact[] }): [time: number, cause: string][] => {
   let held: Held[] = [];
@@ -39,13 +39,17 @@ test("sliding along a wall does not rumble, and neither does a soft touch", () =
   assert.deepEqual(ride(4, () => ({ x: 0, y: 0, touch: [hit({ into: 1.5 })] })), []);
 });
 test("after a hard hit he slides on along the wall, round a gentle bend too, in silence", () => {
-  assert.equal(ride(5, (t) => ({ x: 0, y: t * 7, touch: Math.floor(t * 5) % 3 ? [] : [hit({ nx: -Math.cos(t * 0.5), ny: Math.sin(t * 0.5), along: t ? 2 : 0 })] })).length, 1);
+  assert.equal(ride(5, (t) => ({ x: 0, y: t * 7, touch: Math.floor(t * 5) % 3 ? [] : [hit({ along: t ? 2 : 0 })] })).length, 1);
+});
+test("a corner is one bump, although he meets one wall and then the other", () => {
+  const corner = [0, -50, 0, 0, 0, 0, 50, 0];
+  assert.equal(ride(3, (t) => { const me = t < 0.2 ? { x: -0.4, y: -0.2, vx: 7, vy: 0 } : { x: 0.3, y: 0.4, vx: 0, vy: -5 }, c = t < 0.2 || t > 2.6 ? atWall(corner, me) : null; return { ...me, touch: c ? [c] : [] }; }).length, 1);
 });
 test("a fence is one bump, although its nearest point moves along with him", () => {
   assert.equal(ride(4, (t) => { const fence = atPost([{ x: 0, y: t * 1.5, r: 0.05 }], { x: -0.3, y: t * 1.5, vx: 4, vy: 1.5 }); return { x: -0.3, y: t * 1.5, touch: fence ? [fence] : [] }; }).length, 1);
 });
 test("another wall, another post and the same wall later are new bumps", () => {
-  assert.equal(ride(1, (t) => ({ x: 0, y: 0, touch: [t < 0.5 ? hit() : hit({ nx: 0, ny: -1 })] })).length, 2);
+  assert.equal(ride(2, (t) => ({ x: 0, y: t * 5, touch: t < 0.1 || t > 1.8 ? [hit()] : [] })).length, 2);
   assert.equal(ride(1, (t) => ({ x: t * 9, y: 0, touch: t < 0.1 ? [hit({ cause: "post" })] : t > 0.9 ? [hit({ cause: "post" })] : [] })).length, 2);
   assert.equal(ride(1, (t) => ({ x: 0, y: t * 6, touch: t < 0.1 || t > 0.9 ? [hit({ cause: "car" })] : [] })).length, 2);
   assert.equal(ride(6, (t) => ({ x: 0, y: 0, touch: t < 1 || t > 5 ? [hit()] : [] })).length, 2);
