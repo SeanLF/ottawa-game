@@ -19,8 +19,8 @@ const Words = ({ feat: { title, line, reward }, large = false }: { feat: Feat; l
   </>
 );
 export const Announced = () => {
-  const { now } = useHonours(), game = useView("game"), ready = useView("ready"), busy = [useView("finding"), useView("telling"), useView("sheet") !== "none", useView("map") === "large", !ready].some(Boolean);
-  const chased = !!game && (!!game.hearts || (game.leaves?.now ?? 0) > 0), shown = now && !busy ? now : null, rung = useRef(""), [leaves, setLeaves] = useState(false);
+  const { now } = useHonours(), game = useView("game"), ready = useView("ready"), busy = [useView("finding"), useView("telling"), useView("sheet") !== "none", useView("map") === "large", useView("step") !== "", !ready].some(Boolean);
+  const small = !!game && (!!game.hearts || (game.leaves?.now ?? 0) > 0 || game.line !== ""), shown = now && !busy ? now : null, rung = useRef(""), [leaves, setLeaves] = useState(false);
   useEffect(() => {
     if (!shown) return;
     if (rung.current !== shown.id) { rung.current = shown.id; ring(); }
@@ -29,8 +29,8 @@ export const Announced = () => {
   }, [shown]);
   if (!shown) return null;
   return (
-    <Card key={shown.id} role="status" aria-label="Achievement" className={cn("pointer-events-none! absolute top-3.5 left-1/2 z-10 -translate-x-1/2 gap-0 rounded-2xl shadow-sheet ring-0 transition-[opacity,translate] duration-220 ease-sheet starting:-translate-y-4 starting:opacity-0 motion-reduce:transition-opacity max-wide:top-19.5", chased ? "w-max max-w-[calc(100%-28px)] px-4 py-2" : "w-105 max-w-[calc(100%-28px)] px-4.5 py-3.5", leaves && "-translate-y-4 opacity-0")}>
-      {chased ? <p className="text-[15px] font-semibold">{shown.title}</p> : <><p className="mb-0.5 text-xs text-muted-foreground">The Registrar announces</p><Words feat={shown} large /></>}
+    <Card key={shown.id} role="status" aria-label="Achievement" className={cn("pointer-events-none! absolute top-3.5 left-1/2 z-10 -translate-x-1/2 gap-0 rounded-2xl shadow-sheet ring-0 transition-[opacity,translate] duration-220 ease-sheet starting:-translate-y-4 starting:opacity-0 motion-reduce:transition-opacity max-wide:top-29.5", small ? "w-max max-w-[calc(100%-28px)] px-4 py-2" : "w-105 max-w-[calc(100%-28px)] px-4.5 py-3.5", leaves && "-translate-y-4 opacity-0")}>
+      {small ? <p className="text-[15px] font-semibold">{shown.title}</p> : <><p className="mb-0.5 text-xs text-muted-foreground">The Registrar announces</p><Words feat={shown} large /></>}
     </Card>
   );
 };

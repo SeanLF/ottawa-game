@@ -25,6 +25,12 @@ export const shape = z.object({ won: z.record(z.string(), z.number()).default({}
 export type Kept = z.infer<typeof shape>;
 export interface Going { kept: Kept; times: Readonly<Record<string, readonly number[]>> }
 
+/** Another tab may have won something in the meantime; the first time counts. */
+export const both = (mine: Kept, theirs: Kept): Kept => {
+  const won = { ...mine.won };
+  for (const [id, at] of Object.entries(theirs.won)) won[id] = Math.min(at, won[id] ?? Infinity);
+  return { won, had: Object.fromEntries(Object.entries(mine.had).filter(([id]) => !(id in won))) };
+};
 const during = ([from, to]: [number, number], hour: number): boolean => (from <= to ? hour >= from && hour < to : hour >= from || hour < to);
 export const counts = (w: When, e: Event, now: Now): boolean =>
   w.event === e.what && (!w.kinds || w.kinds.includes(e.kind)) && e.much >= (w.least ?? 0) && (!w.months || w.months.includes(now.month)) && (!w.hours || during(w.hours, now.hour)) && (!w.city || w.city === now.city);

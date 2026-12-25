@@ -4,7 +4,7 @@ import rides from "../player/rides.json" with { type: "json" };
 import { restoredAs } from "../state.ts";
 import table from "./feats.json" with { type: "json" };
 import places from "./places.json" with { type: "json" };
-import { type Feat, type Going, type Now, raise, row, shape } from "./rules.ts";
+import { both, type Feat, type Going, type Now, raise, row, shape } from "./rules.ts";
 
 const feats = table.map((r) => row.parse(r)), none: Going = { kept: { won: {}, had: {} }, times: {} }, noon: Now = { t: 0, month: 7, hour: 12, city: "today" };
 const make = (when: object): Feat => row.parse({ id: "one", title: "t", line: "l", reward: "r", rare: "common", when });
@@ -44,6 +44,10 @@ test("what spoils it starts the count again", () => {
 test("a night goes over midnight", () => {
   const f = make({ event: "place", hours: [23, 5] });
   for (const [hour, won] of [[22, 0], [23, 1], [2, 1], [5, 0]]) assert.equal(run(f, [["place"]], { ...noon, hour }).length, won, `${hour}`);
+});
+test("two tabs do not take each other's achievements away", () => {
+  const had = { n: 1, sum: 1, kinds: [] };
+  assert.deepEqual(both({ won: { sky: 9, dog: 2 }, had: { note: had, link: had } }, { won: { sky: 5, note: 7 }, had: { roof: had } }), { won: { sky: 5, dog: 2, note: 7 }, had: { link: had } });
 });
 test("a saved list with a broken part keeps the rest", () => {
   assert.deepEqual(restoredAs(shape, { won: { sky: 5 }, had: "gone" }), { won: { sky: 5 }, had: {} });
