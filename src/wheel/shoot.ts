@@ -10,6 +10,8 @@ import { type Fly, flyers } from "../fly/flight.ts";
 import type { Drawer, Riding } from "../player/cycle";
 import { rows, type Vehicle } from "../player/move.ts";
 import { drawers } from "../rides";
+import { marker, mask } from "../games/paintball/kit.ts";
+import { skulls } from "../player/helmet";
 import type { BladeId } from "../melee/blades.ts";
 import { type GunId, isGun } from "../games/zombies/guns.ts";
 import { made as guns, metal as steel } from "../games/zombies/made.ts";
@@ -61,6 +63,19 @@ const body = async (who: string, act: string, lesson: string, row: number, face:
   while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < town.list.length * 3) await wait(100);
   if (lesson) await town.learn(lesson);
   for (let k = 0; k < 40; k += 1) { uni.uT.value += 1 / 60; town.begin(); town.put(one, 0, 0, 0, face, 1, [town.list[one].acts[act][0], town.list[one].acts[act][1], 0, row], 0, 0, ill); await wait(16); }
+  if (act === "paint-aim") {
+    const r = await fetch("/models/folk/paintball-1-gear.json"), gear = (await r.json()) as Record<string, Record<string, (number[] | null)[][]>>, { skull } = (await skulls())[who], [gun, head] = gear[who.replace(/_\d+$/, "")][act][row], root = new THREE.Matrix4().makeRotationY(face + Math.PI / 2);
+    const wears = (g: THREE.BufferGeometry, m: number[] | null, at?: readonly number[], size?: readonly number[]): void => {
+      if (!m) return;
+      const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, side: THREE.DoubleSide })), turn = new THREE.Quaternion(m[3], m[4], m[5], m[6]), place = new THREE.Vector3(m[0], m[1], m[2]);
+      if (at) place.add(new THREE.Vector3(...(at as [number, number, number])).applyQuaternion(turn));
+      mesh.matrixAutoUpdate = false;
+      mesh.matrix.compose(place, turn, size ? new THREE.Vector3(...(size as [number, number, number])) : new THREE.Vector3(1, 1, 1)).premultiply(root);
+      scene.add(mesh);
+    };
+    wears(marker(), gun);
+    wears(mask(), head, skull.at, skull.size);
+  }
   taken(scene, eye, high, tall, along);
 };
 const thing = async (url: string, turn: number, eye: [number, number, number], high: number, tall: number, along = 0) => {

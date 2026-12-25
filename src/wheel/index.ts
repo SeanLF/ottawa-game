@@ -30,6 +30,8 @@ export const resting = (page: number): Slot[] => pages[page].slots.filter((s) =>
 export const numberOf = (quick: readonly string[], s: Slot): number => { const own = quick.indexOf(s.id); if (own >= 0 || !s.instead) return own + 1; const it = all.get(s.instead); return it && !shows(it) ? quick.indexOf(it.id) + 1 : 0; };
 /** His words for it in this city. */
 export const aboutOf = (s: Slot): string => s.told?.[world.get().style] ?? s.about;
+/** What it is called there. */
+export const nameOf = (s: Slot): string => s.called?.[world.get().style] ?? s.says;
 export const lit = (s: Slot): boolean => isOn(s, { ...world.get(), fly: sky.up ? world.get().fly : null, ride: sky.up ? null : world.get().ride }, see("hand"));
 
 let last = all.get("pistol"), push: [number, number] = [0, 0], page = 0, over: string | null = null;

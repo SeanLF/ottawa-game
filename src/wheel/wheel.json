@@ -31,7 +31,7 @@
       { "id": "motorcycle", "about": "The fastest thing here without doors.", "symbol": "motorcycle.fill", "set": { "ride": "motorcycle" }, "not": ["solarpunk"] },
       { "id": "horse", "about": "Walks, trots, gallops. Needs no charging.", "symbol": "figure.equestrian.sports", "set": { "ride": "horse" }, "told": { "old": "One horsepower. Runs on oats.", "cyberpunk": "A real one. Everybody will ask." } },
       { "id": "skates", "about": "For the canal and the rinks.", "symbol": "skate.ice", "set": { "ride": "skates" }, "told": { "old": "Blades on boots. The whole town is on the canal." } },
-      { "id": "inline", "about": "For dry pavement. Slow on cobbles.", "symbol": "skate.inline", "set": { "ride": "inline" }, "told": { "old": "Boots with wheels, the latest craze." } },
+      { "id": "inline", "about": "For dry pavement. Slow on cobbles.", "symbol": "skate.inline", "set": { "ride": "inline" }, "called": { "old": "Roller skates" }, "told": { "old": "Boots with wheels, the latest craze." } },
       { "id": "dogsled", "about": "A team of dogs, and brakes in name only.", "symbol": "dog.fill", "set": { "ride": "dogsled" }, "told": { "old": "Six dogs and a stack of blankets. The mail comes this way too." } },
       { "id": "skis", "about": "Cross-country. Quiet, steady, all winter.", "symbol": "figure.skiing.crosscountry", "set": { "ride": "skis" }, "told": { "old": "Two planks from Norway. People will stop and point." } },
       { "id": "snowmobile", "about": "The loudest way across fresh snow.", "symbol": "snowflake", "set": { "ride": "snowmobile" }, "not": ["solarpunk"] }

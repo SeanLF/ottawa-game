@@ -4,7 +4,7 @@ import { factsOf } from "../chrome/facts.ts";
 import { Keys, Sf } from "../chrome/glyphs";
 import { Kbd } from "../chrome/ui/kbd";
 import { useView } from "../chrome/view";
-import { aboutOf, barred, lit, numberOf, pushed, slotsOf, wheel } from ".";
+import { aboutOf, barred, lit, nameOf, numberOf, pushed, slotsOf, wheel } from ".";
 import { pictureOf } from "./pictures.ts";
 import { pages, type Slot } from "./slots.ts";
 import { shortest } from "./swing.ts";
@@ -28,7 +28,7 @@ const Hub = ({ s, says }: { s: Slot | null; says: string }) => {
   const wants = barred(s), facts = factsOf(s).slice(0, 3);
   return (
     <>
-      <b className="text-lg leading-5.5 font-bold tracking-tight text-balance">{s.says}</b>
+      <b className="text-lg leading-5.5 font-bold tracking-tight text-balance">{nameOf(s)}</b>
       {wants ? <span className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground"><Sf name={s.hand ? "lock.fill" : "snowflake"} className="size-4" />{s.hand ? `Held, ${wants}` : `Needs ${wants.toLowerCase()}`}</span>
         : facts.length ? <dl className="mt-2 grid w-34 grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1.5 text-left text-xs text-muted-foreground">{facts.map((f) => <div key={f.says} className="contents"><dt>{f.says}</dt><dd className="h-1 overflow-hidden rounded-full bg-foreground/18"><i className="block h-full rounded-full bg-foreground transition-[width] duration-200 ease-sheet" style={{ width: `${Math.round(f.share * 100)}%` }} /></dd></div>)}</dl>
           : <span className="mt-1.5 w-38 text-xs leading-4 text-balance text-muted-foreground">{aboutOf(s)}</span>}
@@ -64,10 +64,10 @@ export const Wheel = () => {
         {slots.map((one, n) => {
           const way = n / slots.length * 2 * Math.PI, number = numberOf(quick, one), at = n === now.at, scene = sceneAt(one), picture = pictureOf(one.id), far = OUT + (at ? OUTWARD / 2 : 0), wants = barred(one) !== null;
           return (
-            <span key={one.id} role="menuitem" aria-label={one.says} aria-current={lit(one) || undefined} style={{ left: rem(ACROSS / 2 + far * Math.sin(way)), top: rem(ACROSS / 2 - far * Math.cos(way)) }}
+            <span key={one.id} role="menuitem" aria-label={nameOf(one)} aria-current={lit(one) || undefined} style={{ left: rem(ACROSS / 2 + far * Math.sin(way)), top: rem(ACROSS / 2 - far * Math.cos(way)) }}
               className={cn("absolute grid -translate-1/2 place-items-center transition-[scale,left,top] duration-180 ease-sheet", slots.length <= 6 ? "size-30" : big ? "size-24" : slots.length <= FULL * 1.5 ? "size-20" : "size-16", at && "scale-114 text-[#1d1d1f]")}>
               {scene ? null : picture ? <img src={picture} alt="" draggable={false} className={cn("size-full object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={one.symbol} className="size-9" />}
-              {lit(one) && <i className="absolute top-0 left-0 grid size-4.5 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-3" /></i>}
+              {lit(one) && <i className={cn("absolute grid size-4.5 place-items-center rounded-full bg-[#34c759] text-white", scene ? "top-6 left-1/2 -translate-x-1/2" : "top-0 left-0")}><Sf name="checkmark" className="size-3" /></i>}
               {number > 0 && !pad && <small className={cn("absolute right-0 bottom-0 text-xs font-medium tabular-nums", at ? "text-[#56565b]" : "text-muted-foreground")}>{number}</small>}
             </span>
           );

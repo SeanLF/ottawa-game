@@ -7,7 +7,7 @@ import type { Ware } from "../shops/rules.ts";
 import { Bag, Balance, Mine } from "../shops/tile";
 import { skills } from "../skills";
 import { given } from "../skills/rules.ts";
-import { aboutOf, barred, lit, numberOf, resting, shows, slotsOf, wheel } from "../wheel";
+import { aboutOf, barred, lit, nameOf, numberOf, resting, shows, slotsOf, wheel } from "../wheel";
 import { pictureOf } from "../wheel/pictures.ts";
 import { pages, type Slot } from "../wheel/slots.ts";
 import { world } from "../world";
@@ -42,10 +42,10 @@ const verb = (s: Slot): string => isAway(s) ? (s.hand ? "Put away" : "Get off") 
 const Tile = ({ s, number, at, look, take }: { s: Slot; number: number; at: boolean; look: (s: Slot) => void; take: (s: Slot) => void }) => {
   const wants = barred(s), on = lit(s), picture = pictureOf(s.id);
   return (
-    <button type="button" data-tile aria-current={on || undefined} aria-disabled={wants !== null || undefined} aria-label={`${s.says}${wants ? `, needs ${wants.toLowerCase()}` : on ? ", in use" : ""}`} onClick={() => take(s)} onPointerEnter={() => look(s)} onFocus={() => look(s)}
+    <button type="button" data-tile aria-current={on || undefined} aria-disabled={wants !== null || undefined} aria-label={`${nameOf(s)}${wants ? `, needs ${wants.toLowerCase()}` : on ? ", in use" : ""}`} onClick={() => take(s)} onPointerEnter={() => look(s)} onFocus={() => look(s)}
       className={cn("group/tile relative flex flex-col items-center rounded-2xl bg-muted px-2 pt-3 pb-2.5 text-center text-foreground outline-none transition-[scale] duration-120 ease-sheet active:scale-97 motion-reduce:transition-none", at && "bg-pressed", wants && "bg-transparent ring-1 ring-border ring-inset", "in-data-[by=keys]:focus:z-1 in-data-[by=keys]:focus:bg-pressed in-data-[by=keys]:focus:ringing")}>
       <span className="grid aspect-square w-full max-w-26 place-items-center">{picture ? <img src={picture} alt="" draggable={false} className={cn("size-full object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={s.symbol} className="size-10" />}</span>
-      <span className={cn("mt-1.5 grid h-9 place-items-center text-sm leading-4 font-semibold text-balance", wants && "text-muted-foreground")}>{s.says}</span>
+      <span className={cn("mt-1.5 grid h-9 place-items-center text-sm leading-4 font-semibold text-balance", wants && "text-muted-foreground")}>{nameOf(s)}</span>
       {on && <span className="absolute top-2 left-2 grid size-5.5 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-3.5" /></span>}
       {wants && <Sf name="lock.fill" className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />}
       {number > 0 && <Kbd className="absolute top-2 right-2 h-5.5 min-w-5.5 rounded-md">{number}</Kbd>}
@@ -55,7 +55,7 @@ const Tile = ({ s, number, at, look, take }: { s: Slot; number: number; at: bool
 const Detail = ({ s, take }: { s: Slot; take: (s: Slot) => void }) => {
   const wants = barred(s), picture = pictureOf(s.id), facts = factsOf(s), still = lit(s) && !isAway(s), mouse = useView("device") === "mouse", key = numberOf(useView("quick"), s);
   return (
-    <Panel title={s.says} line={aboutOf(s)} art={<div className="relative min-h-24 w-full shrink basis-68 bg-[radial-gradient(closest-side,#ffffff26,#fff0)]">{picture ? <img src={picture} alt="" draggable={false} className={cn("absolute inset-0 size-full object-contain", wants && "[filter:grayscale(1)_opacity(.5)]")} /> : <Sf name={s.symbol} className="absolute inset-0 m-auto size-24" />}</div>}>
+    <Panel title={nameOf(s)} line={aboutOf(s)} art={<div className="relative min-h-24 w-full shrink basis-68 bg-[radial-gradient(closest-side,#ffffff26,#fff0)]">{picture ? <img src={picture} alt="" draggable={false} className={cn("absolute inset-0 size-full object-contain", wants && "[filter:grayscale(1)_opacity(.5)]")} /> : <Sf name={s.symbol} className="absolute inset-0 m-auto size-24" />}</div>}>
       {facts.length > 0 && <dl className="mt-5 grid gap-3">{facts.map((f) => <div key={f.says}><div className="mb-1.5 flex justify-between text-sm"><dt className="font-medium">{f.says}</dt><dd className="text-muted-foreground tabular-nums">{f.text}</dd></div><Progress value={Math.round(f.share * 100)} aria-label={f.says} /></div>)}</dl>}
       {wants ? <p className="mt-6 flex items-center gap-2.5 text-[.9375rem] leading-5"><Sf name={s.hand ? "lock.fill" : "snowflake"} className="size-5 shrink-0" />{s.hand ? "Not while you are held." : `Needs ${wants.toLowerCase()}. Choose a winter month in World.`}</p>
         : <Button size="lg" disabled={still} onClick={() => take(s)} className="lit mt-6 h-11 w-full shrink-0 gap-2.5 rounded-full bg-background! text-[.9375rem] font-semibold text-foreground! hover:bg-white/90! disabled:bg-white/20! disabled:text-[#f5f5f7]! disabled:opacity-100">{verb(s)}{!still && <Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} />}</Button>}
@@ -80,7 +80,7 @@ const Things = ({ inside, take }: { inside: Inside; take: (s: Slot) => void }) =
         <section key={says} aria-label={says} className="mb-7">
           <h3 className="mb-2.5 text-sm font-semibold text-muted-foreground">{says}</h3>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2.5">{slots.map((s) => <Tile key={s.id} s={s} at={s === at && !ware} number={mouse ? numberOf(quick, s) : 0} look={look} take={take} />)}</div>
-          {rests.length > 0 && <p className="mt-2.5 text-sm text-muted-foreground">{listed(rests.map((s) => s.says))} {rests.length > 1 ? "come" : "comes"} with the {barred(rests[0])?.toLowerCase()}.</p>}
+          {rests.length > 0 && <p className="mt-2.5 text-sm text-muted-foreground">{listed(rests.map(nameOf))} {rests.length > 1 ? "come" : "comes"} with the {barred(rests[0])?.toLowerCase()}.</p>}
         </section>
       ))}
     </Page>

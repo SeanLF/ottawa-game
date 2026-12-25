@@ -27,7 +27,13 @@ export const boot = (paved: boolean, whose: Whose = "crowd", /** A cover on the 
     along([[-0.09, -0.008, 0.006, 0.034], [0.05, -0.008, 0.006, 0.046], [0.13, -0.008, 0.006, 0.052], [0.2, -0.005, 0.006, 0.03]], t.sole),
   ];
   for (let k = 0; k < 6; k += 1) { const y = 0.096 + k * 0.021, z = [0.1, 0.097, 0.096, 0.1, 0.108, 0.117][k]; parts.push(rod([-0.025, y, z], [0.025, y + 0.006, z], 0.0035, t.lace)); }
-  if (paved) {
+  if (paved && whose === "old") {
+    parts.push(tinted(soft(0.05, 0.012, 0.25, 0.004).translate(0, -0.014, 0.055), t.holder));
+    for (const z of [-0.045, 0.145]) {
+      parts.push(tinted(soft(0.028, 0.036, 0.045, 0.006).translate(0, -0.034, z), t.holder), rod([-0.062, down + 0.032, z], [0.062, down + 0.032, z], 0.006, t.hub));
+      for (const x of [-0.043, 0.043]) parts.push(tinted(new THREE.CylinderGeometry(0.032, 0.032, 0.028, 18).rotateZ(Math.PI / 2).translate(x, down + 0.032, z), t.run), tinted(new THREE.CylinderGeometry(0.011, 0.011, 0.033, 10).rotateZ(Math.PI / 2).translate(x, down + 0.032, z), t.hub));
+    }
+  } else if (paved) {
     parts.push(tinted(soft(0.036, 0.032, 0.27, 0.006).translate(0, -0.022, 0.062), t.holder), tinted(soft(0.03, 0.03, 0.045, 0.01).translate(0, -0.035, -0.115), t.toe));
     for (let k = 0; k < 4; k += 1) for (const [r, w, tone] of [[0.038, 0.022, t.run], [0.014, 0.027, t.hub]] as const) parts.push(tinted(new THREE.CylinderGeometry(r, r, w, 18).rotateZ(Math.PI / 2).translate(0, down + 0.038, -0.055 + k * 0.078), tone));
   } else {
