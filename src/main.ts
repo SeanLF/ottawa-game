@@ -291,8 +291,9 @@ const reveal = (raw: number, now: number): void => {
   if (curtain.phase !== "open") return;
   lifted = clock;
   if (!curtain.missing.length) return;
-  console.warn("opened without", curtain.missing.join(", "));
-  if (!still) void live.send(faultOf(`opened without ${curtain.missing.join(", ")}`, buildOf(mine)));
+  const lacking = `opened without ${[...curtain.missing, ...doors.lacking(NEAR)].join(", ")}`;
+  console.warn(lacking);
+  if (!still && !navigator.webdriver) void live.send(faultOf(lacking, buildOf(mine)));
 };
 const prepare = (raw: number, dt: number, now: number): void => {
   const from = performance.now();

@@ -73,7 +73,19 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   const quiet = (a: Arrival) => Math.max(resumed, ...[a, ...partners(a.root)].map(({ stage, since }) => (stage === "sending" ? Math.max(since, sentAt()) : stage === "ready" ? since : Math.max(since, shaders.last(), moved))));
   const homeOf = ({ root }: Pick<Arrival, "root">): string | undefined => root.parent?.userData.block, housesOf = ({ i, j }: Block) => waiting.filter((a) => homeOf(a) === name(i, j));
   const early = (a: Arrival) => { const home = homeOf(a); return home !== undefined && waiting.some(({ block }) => block && name(block.i, block.j) === home); };
-  const complete = ({ stage, block, root }: Arrival) => stage === "ready" && partners(root).every((a) => a.stage === "ready" || a.list.some(empty)) && (!block || (planted && homes(block.i, block.j) !== "making" && housesOf(block).every((a) => a.stage === "ready" && a.warm) && block.roof !== undefined && block.haveAir.value === 1 && block.held.every((h) => h.bed.layers.isEnabled(0))));
+  /** The first thing a piece still waits for, or null when it can be shown. */
+  const lack = ({ stage, block, root }: Arrival): string | null => {
+    if (stage !== "ready") return stage;
+    if (!partners(root).every((a) => a.stage === "ready" || a.list.some(empty))) return "partners";
+    if (!block) return null;
+    if (!planted) return "plants";
+    if (homes(block.i, block.j) === "making") return "houses";
+    if (!housesOf(block).every((a) => a.stage === "ready" && a.warm)) return "house pieces";
+    if (block.roof === undefined) return "roofs";
+    if (block.haveAir.value !== 1) return "air photo";
+    return block.held.every((h) => h.bed.layers.isEnabled(0)) ? null : "batches";
+  };
+  const complete = (a: Arrival) => lack(a) === null;
   const kind = (o: Shown) => [...[o.material].flat().map((m) => facts(m).currentProgram?.id), o.castShadow && [o.material].flat().map((m) => [...facts(depthOf(o, m)).programs?.values() ?? []].map((p) => p.id)), "isInstancedMesh" in o, "isBatchedMesh" in o, "isSkinnedMesh" in o].join("|");
   const one = (o: Shown, undo: (() => void)[]) => {
     const { frustumCulled, count } = o;
@@ -198,6 +210,8 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     waits: () => waiting.length,
     /** What is still on its way within so many metres; a batch that serves the whole city counts as near. */
     coming: (within: number) => waiting.filter((a) => !a.list.some(empty) && gap(a) <= within).length,
+    /** The same pieces by name, each with what it waits for. */
+    lacking: (within: number) => waiting.filter((a) => !a.list.some(empty) && gap(a) <= within).map((a) => `${a.block ? name(a.block.i, a.block.j) : a.root.name || a.root.type}: ${lack(a) ?? (a.warm ? "its turn" : "first draw")}`),
     shown: (b: Block) => up.get(name(b.i, b.j)) === b,
     block: <B extends Block>(b: B, now = false): B => {
       const a = waiting.find((it) => it.root === b.group);
