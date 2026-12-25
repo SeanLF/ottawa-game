@@ -4,6 +4,7 @@ import { offer, see, show } from "../chrome/view";
 import { input } from "../controls";
 import { lots, me, patch, uni } from "../core";
 import { hash } from "../green/chance";
+import { happen } from "../happens.ts";
 import type { Grab } from "../player/hands";
 import { layers, world as settings } from "../world";
 import type { Made } from "./build";
@@ -53,7 +54,7 @@ export const players = async (scene: THREE.Scene, rain: () => number, stage: Sta
     put(balls[sport], place.compose(at.set(x, z + h, -y), turn.identity(), size.setScalar(big)));
     if (flies && far < 60) put(dark, place.compose(at.set(x, z + 0.012, -y), turn.identity(), size.setScalar(play[sport].ball * big * (1.3 + h * 0.25))));
   };
-  let here: Place | null = null, on: { yard: Yard; k: number; side: 1 | -1; since: number; before: ReturnType<typeof settings.get>["camera"] } | null = null, told = "";
+  let here: Place | null = null, on: { yard: Yard; k: number; side: 1 | -1; since: number; before: ReturnType<typeof settings.get>["camera"] } | null = null, told = "", scored = [0, 0];
   const gameOn = (): Game | null => (on ? all.get(on.yard)?.games[on.k] ?? null : null);
   const where = (): Place | null => {
     if (me.lift > 1.2 || me.indoors || settings.get().ride !== "walk") return null;
@@ -82,6 +83,7 @@ export const players = async (scene: THREE.Scene, rain: () => number, stage: Sta
     g.team = g.m.players.flatMap((p, n) => (p.side === (on?.side ?? 1) ? [] : [g.team[n]]));
     joins(g.m, on.side, [u, v], g.t);
     mine.take(g.sport);
+    scored = [0, 0];
     settings.set({ camera: "eyes" });
     input.layer("tennis", true);
     stage.seize({ press: (button) => { if (button === 0) strike(); }, release: () => {}, calm: () => 1 });
@@ -98,6 +100,9 @@ export const players = async (scene: THREE.Scene, rain: () => number, stage: Sta
     if (!g || !you || !here || here.yard !== on.yard || here.k !== on.k || (here.u < 0) !== (on.side < 0)) { leave(); return; }
     you.home = [here.u, here.v];
     const { you: mineWon, they } = g.m.won, line = g.t - on.since < TOLD ? "{strike} or a click hits the ball. Look where it should go." : "", now = `${mineWon} ${they} ${line}`;
+    if (mineWon > scored[0]) happen("point", `${g.sport} won`);
+    if (they > scored[1]) happen("point", `${g.sport} lost`);
+    scored = [mineWon, they];
     if (now !== told) { told = now; show("game", { counts: [{ says: "You", value: mineWon }, { says: "Partner", value: they }], sight: "off", hits: 0, hurts: 0, line, again: false }); }
   };
   const watched = (x: number, y: number): boolean => { const far = Math.hypot(x - me.x, y - me.y); return far < 75 && (far < 12 || ((x - me.x) * Math.cos(me.look) + (y - me.y) * Math.sin(me.look)) / far > 0.3); };
