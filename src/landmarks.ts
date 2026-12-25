@@ -159,7 +159,7 @@ export const landmarks = async (scene: THREE.Scene, fine: () => boolean) => {
   pierceMore(list.flatMap((m) => m.through ?? []));
   quieten(list);
   works.push(...list.flatMap((m) => (m.by && !m.only ? [{ name: m.name, by: m.by, x: m.mx, y: m.my, r: m.r }] : [])));
-  const rings = list.flatMap((m) => m.walls ?? []), felled = list.flatMap((m) => m.felled ?? []), within = (x: number, y: number) => rings.some((r) => inRing(r, x, y)), bare = [...list.flatMap((m): [number, number, number][] => (m.clear ? [[m.x, m.y, m.clear]] : [])), ...list.flatMap((m) => m.clears ?? [])], thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
+  const rings = list.flatMap((m) => (m.only?.includes("old") ? [] : m.walls ?? [])), felled = list.flatMap((m) => m.felled ?? []), within = (x: number, y: number) => rings.some((r) => inRing(r, x, y)), bare = [...list.flatMap((m): [number, number, number][] => (m.clear ? [[m.x, m.y, m.clear]] : [])), ...list.flatMap((m) => m.clears ?? [])], thin = (trees: Float32Array, sort: Float32Array): [Float32Array, Float32Array] => {
     const free = sort.map((_, k) => Number(!within(trees[k * 6], trees[k * 6 + 1]) && !felled.some(([x, y]) => Math.hypot(x - trees[k * 6], y - trees[k * 6 + 1]) < 1) && bare.every(([x, y, r]) => Math.hypot(x - trees[k * 6], y - trees[k * 6 + 1]) > r)));
     return free.every(Boolean) ? [trees, sort] : [trees.filter((_, k) => free[Math.floor(k / 6)]), sort.filter((_, k) => free[k])];
   };

@@ -9,7 +9,7 @@ import table from "./wheel.json" with { type: "json" };
 
 export const HANDS = ["empty", ...GUNS, ...BLADES] as const;
 export type Hand = (typeof HANDS)[number];
-const slot = z.strictObject({ id: z.string().min(1), /** One line in the menu. */ about: z.string().min(1).max(90), says: z.string().min(1).optional(), symbol: z.string().min(1), hand: z.enum(HANDS).optional(), run: z.string().optional(), set: z.strictObject({ ride: shape.shape.ride.unwrap().optional(), style: shape.shape.style.unwrap().optional(), game: shape.shape.game.unwrap().optional(), camera: shape.shape.camera.unwrap().optional(), fly: shape.shape.fly.unwrap().optional() }).optional() })
+const slot = z.strictObject({ id: z.string().min(1), /** One line in the menu. */ about: z.string().min(1).max(90), /** What the menu says in a city that has its own word for it. */ told: z.partialRecord(shape.shape.style.unwrap(), z.string().min(1).max(90)).optional(), /** The cities that do not have it. */ not: z.array(shape.shape.style.unwrap()).optional(), /** The slot whose place and number it takes where that one does not exist. */ instead: z.string().optional(), says: z.string().min(1).optional(), symbol: z.string().min(1), hand: z.enum(HANDS).optional(), run: z.string().optional(), set: z.strictObject({ ride: shape.shape.ride.unwrap().optional(), style: shape.shape.style.unwrap().optional(), game: shape.shape.game.unwrap().optional(), camera: shape.shape.camera.unwrap().optional(), fly: shape.shape.fly.unwrap().optional() }).optional() })
   .refine((s) => [s.hand, s.run, s.set].filter((v) => v !== undefined).length === 1, "a slot does one thing");
 const wheel = z.strictObject({ pages: z.array(z.strictObject({ says: z.string().min(1), slots: z.array(slot).min(2).max(14) })).min(1), quick: z.array(z.string()).length(8) });
 export type Slot = z.infer<typeof slot> & { says: string };
@@ -18,6 +18,10 @@ const { pages: raw, quick } = wheel.parse(table);
 export const pages = raw.map(({ says, slots }) => ({ says, slots: slots.map((s): Slot => ({ ...s, says: s.says ?? names[s.id] ?? s.id })) }));
 export const all = new Map(pages.flatMap(({ slots }) => slots.map((s) => [s.id, s] as const)));
 export const standard: readonly string[] = quick;
+/** Does a city have this? What nobody had built in the 1890s stands in the table of the rides. */
+export const known = (s: Pick<Slot, "not" | "set">, style: State["style"]): boolean => !s.not?.includes(style) && !(style === "old" && s.set?.ride && "later" in rides[s.set.ride]);
+/** The slot itself where he can have it, else the one that stands in for it there. */
+export const standIn = (s: Slot, has: (s: Slot) => boolean): Slot | null => (has(s) ? s : [...all.values()].find((o) => o.instead === s.id && has(o)) ?? null);
 
 /** Eight numbers of his own; one that names nothing any more falls back to the standard. */
 export const quicks = (saved: unknown): string[] => { const own = z.array(z.string()).safeParse(saved).data ?? []; return standard.map((id, n) => (all.has(own[n]) ? own[n] : id)); };

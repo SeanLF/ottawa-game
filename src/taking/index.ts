@@ -21,6 +21,7 @@ import { struck } from "./struck.ts";
 import { skid } from "../rides/skid";
 import type { Small } from "../rounds";
 import type { Parked, Ride } from "../traffic";
+import { offered } from "../seats/places.ts";
 import { world } from "../world";
 import { armed } from "./armed.ts";
 import { keeps } from "./custody.ts";
@@ -216,7 +217,7 @@ export const taking = (site: Site) => {
   const runsOver = (pose: ReturnType<typeof site.pose>): void => {
     const ride = pose.ride as Vehicle | null, street = site.street();
     for (const r of street?.rides ?? []) if (r.eyes?.honks) { r.eyes.honks = false; if (r.fleet !== "bikes" && Math.hypot(r.x - me.x, r.y - me.y) < HORNS) sound.horn(heard(r)); }
-    if (ride && rows[ride].found) return;
+    if (offered.carried || (ride && rows[ride].found)) return;
     const him = { x: me.x, y: me.y, vx: Math.cos(pose.face) * pose.speed, vy: Math.sin(pose.face) * pose.speed };
     for (const b of site.rolling()) {
       if (b.v < ram.struck.least || Math.abs(b.x - me.x) + Math.abs(b.y - me.y) > 30 || Math.abs(b.z - pose.z) > STOREY) continue;

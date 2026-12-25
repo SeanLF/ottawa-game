@@ -1,12 +1,12 @@
 import { Renderer } from "@json-render/react";
 import { cn } from "cn";
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { cheat } from "../cheat.ts";
 import { input, layered, type PadKey } from "../controls";
 import { keyOn } from "../controls/family.ts";
-import { LATER } from "../rides/needs.ts";
 import { skills } from "../skills";
 import { given } from "../skills/rules.ts";
-import { barred, lit, wheel } from "../wheel";
+import { aboutOf, barred, lit, numberOf, resting, shows, slotsOf, wheel } from "../wheel";
 import { pictureOf } from "../wheel/pictures.ts";
 import { pages, type Slot } from "../wheel/slots.ts";
 import { world } from "../world";
@@ -17,6 +17,7 @@ import type { Deeds } from "./overlay";
 import { type Inside, Page, Panel } from "./page";
 import { registry, sceneOf } from "./parts";
 import { rove, wayOf } from "./rove.ts";
+import { post } from "./toasts.ts";
 import { said, since } from "./said.ts";
 import { aboutRow, EaseRows, WorldRows } from "./settings";
 import { makeSpec } from "./spec";
@@ -55,34 +56,39 @@ const Tile = ({ s, number, at, look, take }: { s: Slot; number: number; at: bool
       <span className="grid aspect-square w-full max-w-26 place-items-center">{picture ? <img src={picture} alt="" draggable={false} className={cn("size-full object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={s.symbol} className="size-10" />}</span>
       <span className={cn("mt-1.5 grid h-9 place-items-center text-sm leading-4 font-semibold text-balance", wants && "text-muted-foreground")}>{s.says}</span>
       {on && <span className="absolute top-2 left-2 grid size-5.5 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-3.5" /></span>}
-      {wants && <Sf name={wants === LATER ? "clock.fill" : "snowflake"} className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />}
-      {number >= 0 && <Kbd className="absolute top-2 right-2 h-5.5 min-w-5.5 rounded-md">{number + 1}</Kbd>}
+      {wants && <Sf name="lock.fill" className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />}
+      {number > 0 && <Kbd className="absolute top-2 right-2 h-5.5 min-w-5.5 rounded-md">{number}</Kbd>}
     </button>
   );
 };
 const Detail = ({ s, take }: { s: Slot; take: (s: Slot) => void }) => {
-  const wants = barred(s), picture = pictureOf(s.id), facts = factsOf(s), still = lit(s) && !isAway(s), mouse = useView("device") === "mouse", key = useView("quick").indexOf(s.id);
+  const wants = barred(s), picture = pictureOf(s.id), facts = factsOf(s), still = lit(s) && !isAway(s), mouse = useView("device") === "mouse", key = numberOf(useView("quick"), s);
   return (
-    <Panel title={s.says} line={s.about} art={<div className="relative min-h-24 w-full shrink basis-68 bg-[radial-gradient(closest-side,#ffffff26,#fff0)]">{picture ? <img src={picture} alt="" draggable={false} className={cn("absolute inset-0 size-full object-contain", wants && "[filter:grayscale(1)_opacity(.5)]")} /> : <Sf name={s.symbol} className="absolute inset-0 m-auto size-24" />}</div>}>
+    <Panel title={s.says} line={aboutOf(s)} art={<div className="relative min-h-24 w-full shrink basis-68 bg-[radial-gradient(closest-side,#ffffff26,#fff0)]">{picture ? <img src={picture} alt="" draggable={false} className={cn("absolute inset-0 size-full object-contain", wants && "[filter:grayscale(1)_opacity(.5)]")} /> : <Sf name={s.symbol} className="absolute inset-0 m-auto size-24" />}</div>}>
       {facts.length > 0 && <dl className="mt-5 grid gap-3">{facts.map((f) => <div key={f.says}><div className="mb-1.5 flex justify-between text-sm"><dt className="font-medium">{f.says}</dt><dd className="text-muted-foreground tabular-nums">{f.text}</dd></div><Progress value={Math.round(f.share * 100)} aria-label={f.says} /></div>)}</dl>}
-      {wants ? <p className="mt-6 flex items-center gap-2.5 text-[.9375rem] leading-5"><Sf name={wants === LATER ? "clock.fill" : "snowflake"} className="size-5 shrink-0" />Needs {wants.toLowerCase()}. Choose {wants === LATER ? "another Ottawa" : "a winter month"} in World.</p>
+      {wants ? <p className="mt-6 flex items-center gap-2.5 text-[.9375rem] leading-5"><Sf name={s.hand ? "lock.fill" : "snowflake"} className="size-5 shrink-0" />{s.hand ? "Not while you are held." : `Needs ${wants.toLowerCase()}. Choose a winter month in World.`}</p>
         : <Button size="lg" disabled={still} onClick={() => take(s)} className="lit mt-6 h-11 w-full shrink-0 gap-2.5 rounded-full bg-background! text-[.9375rem] font-semibold text-foreground! hover:bg-white/90! disabled:bg-white/20! disabled:text-[#f5f5f7]! disabled:opacity-100">{verb(s)}{!still && <Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} />}</Button>}
-      {mouse && <p className="mt-3 text-center text-xs text-muted-foreground">{key < 0 ? "Press 1 to 8 to give it a key" : `Key ${key + 1}. Press another number to change it`}</p>}
+      {mouse && <p className="mt-3 text-center text-xs text-muted-foreground">{key ? `Key ${key}. Press another number to change it` : "Press 1 to 8 to give it a key"}</p>}
     </Panel>
   );
 };
 const usual = pages.flatMap(({ slots }) => slots);
+/** "Skates", "Skates and Skis", "Skates, Skis and Dogsled". */
+const listed = (all: string[]): string => (all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} and ${all.at(-1)?.toLowerCase()}`);
 const Things = ({ inside, take }: { inside: Inside; take: (s: Slot) => void }) => {
-  const quick = useView("quick"), mouse = useView("device") === "mouse", [at, look] = useState<Slot>(() => usual.find((s) => lit(s) && s.id !== "hands") ?? usual[0]);
+  const quick = useView("quick"), mouse = useView("device") === "mouse", [at, look] = useState<Slot>(() => usual.find((s) => lit(s) && s.id !== "hands") ?? usual[0]), shown = pages.flatMap(({ says, slots }, n) => (slots.some((s) => s.set?.style) ? [] : [{ says, slots: slotsOf(n), rests: resting(n) }]));
+  useSyncExternalStore(cheat.heard, () => cheat.on);
+  useEffect(() => { if (!shows(at)) look(usual[0]); });
   useView("hand");
   useSyncExternalStore(world.on, world.get);
   useEffect(() => { wheel.over(at.id); return () => wheel.over(null); }, [at]);
   return (
     <Page inside={inside} aside={<Detail s={at} take={take} />}>
-      {pages.filter(({ slots }) => !slots.some((s) => s.set?.style)).map(({ says, slots }) => (
+      {shown.map(({ says, slots, rests }) => (
         <section key={says} aria-label={says} className="mb-7">
           <h3 className="mb-2.5 text-sm font-semibold text-muted-foreground">{says}</h3>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2.5">{slots.map((s) => <Tile key={s.id} s={s} at={s === at} number={mouse ? quick.indexOf(s.id) : -1} look={look} take={take} />)}</div>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2.5">{slots.map((s) => <Tile key={s.id} s={s} at={s === at} number={mouse ? numberOf(quick, s) : 0} look={look} take={take} />)}</div>
+          {rests.length > 0 && <p className="mt-2.5 text-sm text-muted-foreground">{listed(rests.map((s) => s.says))} {rests.length > 1 ? "come" : "comes"} with the {barred(rests[0])?.toLowerCase()}.</p>}
         </section>
       ))}
     </Page>
@@ -123,6 +129,8 @@ const Helps = () => {
     </>
   );
 };
+/** Each push in the menu may belong to the code. */
+const coded = (way: readonly [number, number]): void => { if (cheat.push(way)) post(cheat.on ? { title: "Everything, everywhere", line: "Every weapon and ride in every city. The same code takes it back.", symbol: "lock.open.fill" } : { title: "Back in its own time", line: "Each city shows only what it has.", symbol: "lock.fill" }); };
 /** D-pad and left stick choose, the right stick scrolls, L1 and R1 turn the page. */
 const useThumbs = (tab: Tab, inside: Inside, turn: (by: number) => void): void => {
   const held = useRef(rest);
@@ -144,6 +152,7 @@ const useThumbs = (tab: Tab, inside: Inside, turn: (by: number) => void): void =
     if (STEERED.includes(tab)) return;
     const [next, way] = push(held.current, input.stick("adjust"), dt);
     held.current = next;
+    if (way) coded(way);
     if (way && !(TILES.includes(tab) && rove(all, way))) all.scrollBy({ top: -way[1] * 160, behavior: "smooth" });
   });
 };
@@ -198,6 +207,7 @@ export const Menu = ({ deeds }: { deeds: Deeds }) => {
   /** Rows and scrolling answer for themselves; this leads the arrows in from anywhere else, and between the tiles. */
   const keys = (e: KeyboardEvent): void => {
     const way = wayOf(e.nativeEvent), all = inside.current, from = e.target as HTMLElement;
+    if (way && !e.repeat) coded(way);
     if (!way || !tab || !all || e.defaultPrevented || !e.currentTarget.contains(from) || (from.closest("[role=tablist]") && way[0])) return;
     if (TILES.includes(tab)) { e.preventDefault(); rove(all, way); return; }
     if (all.contains(from)) return;

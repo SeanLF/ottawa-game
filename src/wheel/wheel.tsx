@@ -4,8 +4,7 @@ import { factsOf } from "../chrome/facts.ts";
 import { Keys, Sf } from "../chrome/glyphs";
 import { Kbd } from "../chrome/ui/kbd";
 import { useView } from "../chrome/view";
-import { LATER } from "../rides/needs.ts";
-import { barred, lit, pushed, wheel } from ".";
+import { aboutOf, barred, lit, numberOf, pushed, slotsOf, wheel } from ".";
 import { sceneOf } from "../chrome/parts.tsx";
 import { pictureOf } from "./pictures.ts";
 import { pages, type Slot } from "./slots.ts";
@@ -24,9 +23,9 @@ const Hub = ({ s, says }: { s: Slot | null; says: string }) => {
   return (
     <>
       <b className="text-lg leading-5.5 font-bold tracking-tight text-balance">{s.says}</b>
-      {wants ? <span className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground"><Sf name={wants === LATER ? "clock.fill" : "snowflake"} className="size-4" />Needs {wants.toLowerCase()}</span>
+      {wants ? <span className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground"><Sf name={s.hand ? "lock.fill" : "snowflake"} className="size-4" />{s.hand ? `Held, ${wants}` : `Needs ${wants.toLowerCase()}`}</span>
         : facts.length ? <dl className="mt-2 grid w-34 grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1.5 text-left text-xs text-muted-foreground">{facts.map((f) => <div key={f.says} className="contents"><dt>{f.says}</dt><dd className="h-1 overflow-hidden rounded-full bg-foreground/18"><i className="block h-full rounded-full bg-foreground transition-[width] duration-200 ease-sheet" style={{ width: `${Math.round(f.share * 100)}%` }} /></dd></div>)}</dl>
-          : <span className="mt-1.5 w-38 text-xs leading-4 text-balance text-muted-foreground">{s.about}</span>}
+          : <span className="mt-1.5 w-38 text-xs leading-4 text-balance text-muted-foreground">{aboutOf(s)}</span>}
       {lit(s) && <span className="mt-2 flex items-center gap-1 text-xs font-medium"><i className="grid size-4 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-2.5" /></i>In use</span>}
     </>
   );
@@ -36,7 +35,7 @@ export const Wheel = () => {
   const now = useView("wheel"), quick = useView("quick"), pad = useView("device") === "pad", swung = useRef<{ page: number; angle: number } | null>(null);
   useView("hand");
   if (!now) { swung.current = null; return null; }
-  const { slots, says } = pages[now.page], s = now.at === null ? null : slots[now.at], big = slots.length <= FULL;
+  const { says } = pages[now.page], slots = slotsOf(now.page), s = now.at === null ? null : slots[now.at], big = slots.length <= FULL;
   if (now.at !== null) { const goal = now.at / slots.length * 360, last = swung.current; swung.current = { page: now.page, angle: last?.page === now.page ? last.angle + shortest(last.angle, goal) : goal }; }
   return (
     <div role="menu" aria-label="Quick wheel" className="menu fixed inset-0 z-30 grid cursor-none place-items-center bg-[#0c0f12]/45 backdrop-blur-md transition-opacity duration-120 starting:opacity-0" onPointerMove={(e) => pushed(e.movementX, e.movementY)} onClick={wheel.take}
@@ -49,13 +48,13 @@ export const Wheel = () => {
           {swung.current?.page === now.page && s && <path d={wedge(0, slots.length, OUTWARD)} strokeWidth="6" strokeLinejoin="round" style={{ rotate: `${swung.current.angle}deg` }} className="swings fill-white stroke-white" />}
         </svg>
         {slots.map((one, n) => {
-          const way = n / slots.length * 2 * Math.PI, number = quick.indexOf(one.id), at = n === now.at, scene = one.set?.style && sceneOf(one.id), picture = pictureOf(one.id), far = OUT + (at ? OUTWARD / 2 : 0), wants = barred(one) !== null;
+          const way = n / slots.length * 2 * Math.PI, number = numberOf(quick, one), at = n === now.at, scene = one.set?.style && sceneOf(one.id), picture = pictureOf(one.id), far = OUT + (at ? OUTWARD / 2 : 0), wants = barred(one) !== null;
           return (
             <span key={one.id} role="menuitem" aria-label={one.says} aria-current={lit(one) || undefined} style={{ left: rem(ACROSS / 2 + far * Math.sin(way)), top: rem(ACROSS / 2 - far * Math.cos(way)) }}
               className={cn("absolute grid -translate-1/2 place-items-center transition-[scale,left,top] duration-180 ease-sheet", big ? "size-22" : slots.length <= FULL * 1.5 ? "size-19" : "size-16", at && "scale-114 text-[#1d1d1f]")}>
               {scene ? <img src={scene} alt="" draggable={false} className={cn("size-full rounded-2xl object-cover ring-2", at ? "ring-white" : "ring-white/25")} /> : picture ? <img src={picture} alt="" draggable={false} className={cn("size-full object-contain", wants && "[filter:grayscale(1)_opacity(.38)]")} /> : <Sf name={one.symbol} className="size-9" />}
               {lit(one) && <i className="absolute top-0 left-0 grid size-4.5 place-items-center rounded-full bg-[#34c759] text-white"><Sf name="checkmark" className="size-3" /></i>}
-              {number >= 0 && !pad && <small className={cn("absolute right-0 bottom-0 text-xs font-medium tabular-nums", at ? "text-[#56565b]" : "text-muted-foreground")}>{number + 1}</small>}
+              {number > 0 && !pad && <small className={cn("absolute right-0 bottom-0 text-xs font-medium tabular-nums", at ? "text-[#56565b]" : "text-muted-foreground")}>{number}</small>}
             </span>
           );
         })}

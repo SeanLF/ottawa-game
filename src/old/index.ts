@@ -4,6 +4,7 @@ import { CELL, HALF, me, patch, uni } from "../core";
 import { pool } from "../furniture/look";
 import { beside } from "../roads";
 import look from "./look.json";
+import { lumber } from "./lumber";
 import { past } from "./shader";
 import { gasLamp, pins, pole } from "./shapes";
 import { type Kerbs, keyAt, lampsAmong, lines, paced, type Pair, pairsOf, sag, type Spot } from "./street";
@@ -104,12 +105,13 @@ export const old = (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, heig
     for (const mesh of [lamps, glow, tall, short]) mesh.instanceMatrix.needsUpdate = true;
   };
   /** Blocks whose neighbour is not there yet, and when to ask again. */
-  const waits = new Map<string, number>();
+  const waits = new Map<string, number>(), wood = lumber(scene);
   let due = 0;
   return {
     /** Every frame. Looks round only a few times a second and makes at most one block each time. */
     step: (now: number, night: number): void => {
       group.visible = past();
+      wood.step(now);
       glow.visible = shine.visible = group.visible && night > 0.03 && glow.count > 0;
       if (now < due) return;
       due = now + PAUSE;
