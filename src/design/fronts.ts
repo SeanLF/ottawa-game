@@ -83,6 +83,7 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
   for (const [key, list] of heap) {
     const [part, plants] = key.split("|"), g = shape(part as Placed["part"], plants === "1"), own = new THREE.InstancedBufferGeometry();
     own.index = g.index;
+    own.userData.plain = g.userData.plain;
     Object.assign(own.attributes, g.attributes);
     const kind = new Float32Array(list.length * 4), m = new THREE.InstancedMesh(own, front, list.length);
     list.forEach((p, k) => {
@@ -97,6 +98,9 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
     own.setAttribute("kind", new THREE.InstancedBufferAttribute(kind, 4));
     m.customDepthMaterial = shade;
     m.castShadow = m.receiveShadow = true;
+    let seen = own.drawRange;
+    m.onBeforeShadow = () => { seen = { ...own.drawRange }; own.setDrawRange(0, g.userData.plain); };
+    m.onAfterShadow = () => own.setDrawRange(seen.start, seen.count);
     m.computeBoundingSphere();
     group.add(m);
   }
@@ -114,14 +118,22 @@ export const dropFronts = (tile: Pick<Fronted, "fronts" | "group">): void => {
   tile.group.remove(group);
   tile.fronts.group = null;
 };
-const SHOW = 190, HIDE = 260;
+const SHOW = 190, HIDE = 260, PLAIN = 80;
+/** Close by a front has its battens, bars and leaves; from PLAIN metres it is drawn plain. */
+const detail = (group: THREE.Group, i: number, j: number, x: number, y: number) => {
+  const far = Math.hypot(Math.max(Math.abs(i * CELL + HALF - x) - HALF, 0), Math.max(Math.abs(j * CELL + HALF - y) - HALF, 0), uni.uMe.value.z), plain = far > PLAIN;
+  if (group.userData.plain === plain) return;
+  group.userData.plain = plain;
+  for (const { geometry: g } of group.children as THREE.InstancedMesh[]) g.setDrawRange(plain ? 0 : g.userData.plain, plain ? g.userData.plain : Number.POSITIVE_INFINITY);
+};
 /** Does this block still get its shop fronts, seen from here? */
 export const lacksFronts = ({ fronts, i, j }: Fronted, x: number, y: number): boolean => Boolean(fronts && !fronts.group && uni.uWave.value.z > 1 && Math.hypot(i * CELL + HALF - x, j * CELL + HALF - y) < SHOW);
 export const showFronts = (tile: Fronted, x: number, y: number, blocked: (x: number, y: number) => boolean, budget: { left: number }) => {
   const f = tile.fronts;
   if (!f) return;
+  if (f.group) detail(f.group, tile.i, tile.j, x, y);
   const far = Math.hypot(tile.i * CELL + HALF - x, tile.j * CELL + HALF - y), on = uni.uWave.value.z > 1;
-  if (!f.group && on && far < SHOW && budget.left > 0 && tile.roof !== undefined) { budget.left -= 1; f.group = raise(tile, f.walls(), blocked); }
+  if (!f.group && on && far < SHOW && budget.left > 0 && tile.roof !== undefined) { budget.left -= 1; f.group = raise(tile, f.walls(), blocked); detail(f.group, tile.i, tile.j, x, y); }
   else if (far > HIDE) dropFronts(tile);
   if (f.group) f.group.visible = on;
 };
