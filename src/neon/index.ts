@@ -4,6 +4,7 @@ import { CELL, HALF, me, patch } from "../core";
 import { toneOf } from "../signs";
 import look from "./look.json";
 import { advert, bright, model, quiet } from "./quiet";
+import { skyline } from "./skyline";
 import { glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, WIDE } from "./shader";
 import { frontsOf, type Lamp, lampsOf, postsOf, type Tube, tubesOf } from "./tubes";
 
@@ -112,6 +113,7 @@ if (vHere < 0.98) discard; diffuseColor.rgb *= uNeon.x;`,
     changed = false;
   };
   const drop = (key: string): void => { const had = built.get(key); if (!had) return; if (had.mesh) { group.remove(had.mesh); had.mesh.geometry.dispose(); } built.delete(key); changed = true; };
+  group.add(skyline());
   scene.add(group);
   return {
     lamps: () => [...built.values()].reduce((n, b) => n + b.lamps.length, 0),
