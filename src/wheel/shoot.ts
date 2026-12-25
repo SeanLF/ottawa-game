@@ -5,7 +5,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import "../season";
 import { company } from "../bodies";
 import { drain, lifts, me, uni } from "../core";
-import type { Riding } from "../player/cycle";
+import { drawers as flights } from "../fly";
+import { type Fly, flyers } from "../fly/flight.ts";
+import type { Drawer, Riding } from "../player/cycle";
 import { rows, type Vehicle } from "../player/move.ts";
 import { drawers } from "../rides";
 import { world } from "../world";
@@ -37,13 +39,15 @@ export const taken = (scene: THREE.Scene, eye: [number, number, number], high: n
   uni.uMe.value.copy(camera.position);
   renderer.render(scene, camera);
 };
-const ride = async (id: Vehicle, eye: [number, number, number], high: number, tall: number, month = 7, along = 0, line = 0) => {
+const shown = async (making: (scene: THREE.Scene) => Promise<Drawer>, fast: number, eye: [number, number, number], high: number, tall: number, month = 7, along = 0, line = 0) => {
   world.set({ month, now: false });
   Object.assign(me, { x: 0, y: 0, look: 0, lift: 0, dream: 0 });
-  const scene = stage(), draw = await drawers[rows[id].draw](scene, rows[id]), p: Riding = { x: 0, y: 0, z: 0, face: 0, lean: 0, ahead: 0, down: 0, jolt: 0, nod: 0, beat: 0, stop: 0, on: null, bend: 0, line, under: () => 0 };
-  for (let k = 0; k < 60; k += 1) { uni.uT.value += 1 / 60; Object.assign(p, { ahead: rows[id].cruise * 0.6 }); draw(1 / 60, p); await wait(16); }
+  const scene = stage(), draw = await making(scene), p: Riding = { x: 0, y: 0, z: 0, face: 0, lean: 0, ahead: 0, down: 0, jolt: 0, nod: 0, beat: 0, stop: 0, on: null, bend: 0, line, under: () => 0 };
+  for (let k = 0; k < 60; k += 1) { uni.uT.value += 1 / 60; Object.assign(p, { ahead: fast }); draw(1 / 60, p); await wait(16); }
   taken(scene, eye, high, tall, along);
 };
+const ride = (id: Vehicle, ...how: Parameters<typeof shown> extends [unknown, unknown, ...infer R] ? R : never) => shown((scene) => drawers[rows[id].draw](scene, rows[id]), rows[id].cruise * 0.6, ...how);
+const flyer = (id: Fly, fast: number, ...how: Parameters<typeof shown> extends [unknown, unknown, ...infer R] ? R : never) => shown((scene) => flights[id](scene, flyers[id]), fast, ...how);
 /** Somebody of the city in the middle of something. */
 const body = async (who: string, act: string, lesson: string, row: number, face: number, ill: number, eye: [number, number, number], high: number, tall: number, along = 0) => {
   world.set({ month: 7, now: false });
@@ -61,5 +65,5 @@ const thing = async (url: string, turn: number, eye: [number, number, number], h
   scene.add(model);
   taken(scene, eye, high, tall, along);
 };
-Object.assign(window, { shoot: { ride, body, thing } });
+Object.assign(window, { shoot: { ride, flyer, body, thing } });
 document.body.dataset.ready = "";

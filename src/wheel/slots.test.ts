@@ -3,13 +3,15 @@ import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { latch, loose } from "../controls/latch.ts";
 import sets from "../controls/sets.json" with { type: "json" };
+import flyers from "../fly/flyers.json" with { type: "json" };
 import games from "../games/games.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
-import { aimed, all, assigned, inUse, pages, type Press, pressed, quicks, standard } from "./slots.ts";
+import { aimed, all, assigned, inUse, isOn, pages, type Press, pressed, quicks, standard } from "./slots.ts";
 
-test("every ride and every game is on the wheel, with a picture and a name", () => {
+test("every ride, every flyer and every game is on the wheel, with a picture and a name", () => {
   for (const [id, row] of Object.entries(rides)) assert.equal(all.has(id), !("found" in row), id);
   for (const id of Object.keys(games)) assert.ok(all.has(id), id);
+  for (const id of Object.keys(flyers)) assert.deepEqual(all.get(id)?.set, { fly: id });
   for (const s of all.values()) { assert.ok(existsSync(new URL(`../chrome/symbols/${s.symbol}.png`, import.meta.url)), s.symbol); assert.notEqual(s.says, ""); }
   const known = Object.values(sets).flatMap((s) => s.controls.map((c) => c.action));
   for (const { run } of all.values()) assert.ok(run === undefined || known.includes(run), run);
@@ -42,6 +44,11 @@ test("one tap keeps him running until he stops, a second tap ends it, and holdin
   assert.deepEqual(run([[true, true, 0], [false, true, 0.1], [false, true, 5], [false, false, 5.1], [false, false, 5.6]]), [true, true, true, true, false]);
   assert.deepEqual(run([[true, true, 0], [false, true, 0.1], [true, true, 2], [false, true, 2.1]]), [true, true, true, false]);
   assert.deepEqual(run([[true, true, 0], [true, true, 2], [false, true, 2.1]]), [true, true, false]);
+});
+test("on the ground no flyer is in use, and in the air walking is not", () => {
+  const plane = all.get("plane")!, walk = all.get("walk")!, now = { game: "none", camera: "eyes" } as const;
+  assert.deepEqual([isOn(plane, { ...now, ride: "walk", fly: null }, "empty"), isOn(walk, { ...now, ride: "walk", fly: null }, "empty")], [false, true]);
+  assert.deepEqual([isOn(plane, { ...now, ride: null, fly: "plane" }, "empty"), isOn(walk, { ...now, ride: null, fly: "plane" }, "empty")], [true, false]);
 });
 test("a slot changes what it says and nothing else", () => {
   assert.deepEqual([all.get("camera")?.set, all.get("bike")?.set, all.get("zombies")?.set], [{ camera: "photo" }, { ride: "bike" }, { game: "zombies" }]);

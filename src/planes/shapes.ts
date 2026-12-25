@@ -66,7 +66,7 @@ const turboprop = (): Kind => ({
     ...wheel(11.6, 0, 0.32, 0.4, 1.6), ...both((s) => joined(wheel(-0.6, s * 4.4, 0.52, 0.6, 3.2))),
   ]),
 });
-const small = (): Kind => ({
+export const small = (): Kind => ({
   long: 8.3, span: 11, row: [1.75, 0.24, -1.5, 1.35], pitch: 0.95, nose: [0.9, 1.72], tail: -1.8,
   lamps: [[0.3, 2.3, -5.5], [0.3, 2.3, 5.5], [-4.2, 1.7, 0], [-3.7, 2.8, 0], [1.1, 2.15, -2.4], [1.1, 2.15, 2.4]],
   body: joined([

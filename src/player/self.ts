@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { drawers as flights } from "../fly";
+import { type Fly, flyers } from "../fly/flight.ts";
 import { drawers } from "../rides";
 import { about } from "../rides/board";
 import type { Drawer } from "./cycle";
@@ -19,13 +21,18 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     if (!made.has(name)) { made.set(name, null); (drawers[draw]?.(scene, other ? { ...rows[ride], model: other.model } : rows[ride]) ?? Promise.reject(new Error(`nobody draws ${draw}`))).then((d) => made.set(name, d)).catch((e) => { console.warn(`no ${name}`, String(e)); }); }
     return made.get(name) ?? null;
   };
+  const flew = (fly: Fly): Drawer | null => {
+    const name = `fly ${fly}`;
+    if (!made.has(name)) { made.set(name, null); flights[fly](scene, flyers[fly]).then((d) => made.set(name, d)).catch((e) => { console.warn(`no ${name}`, String(e)); }); }
+    return made.get(name) ?? null;
+  };
   all.name = "me";
   all.visible = false;
   scene.add(all);
   return (dt: number, outside: boolean): void => {
     const now = player.pose();
     nod += (now.jolt - nod) * (1 - Math.exp(-NOD * dt));
-    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, other = taken.now?.ride === p.ride ? taken.now : null, drawn = p.ride ? fetched(p.ride, other) : null;
+    const p = { ...now, nod }, seen = outside && p.known && p.far > NEAR, other = taken.now?.ride === p.ride ? taken.now : null, drawn = p.ride ? fetched(p.ride, other) : p.fly ? flew(p.fly) : null;
     if (taken.near) fetched(taken.near.ride, taken.near);
     for (const draw of made.values()) draw?.(dt, seen && draw === drawn ? { ...p, paint: other?.paint } : null);
     const held = p.ride ? null : hold.now, whole = held?.figure.whole ?? all, shown = seen && !drawn;
