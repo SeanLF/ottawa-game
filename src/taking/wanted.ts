@@ -1,8 +1,8 @@
 import { lights } from "../chrome/lights";
 import { me, uni } from "../core";
+import { happen } from "../happens.ts";
 import type { Order, Person } from "../folk";
 import type { Board } from "../games/board";
-import { happen } from "../happens.ts";
 import { patience } from "./chase.ts";
 import { dims, type End, ended, outlook, release, says } from "./end.ts";
 import { ahead, CLEAN, did, fades, pass, reason, tally, witnessed } from "./leaves.ts";
@@ -60,16 +60,22 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
         if (passes.full) law = did(law, gives.crowd, true, t, rules);
       }
       const { seen, held, arrows } = chase?.step(dt, law.leaves, here) ?? { seen: false, held: null, arrows: [] };
-      if (!law.leaves && !end) { known = top = 0; return; }
+      if (!law.leaves && !end) { known = 0; return; }
       const hidden = !seen && !robbed.some((p) => off(p) < rules.far);
       law = pass(law, !hidden, t, rules);
-      if (law.leaves > known) { rose = t; happen("wanted", "", law.leaves); }
-      top = Math.max(top, law.leaves);
+      if (law.leaves > known) {
+        rose = t;
+        happen("wanted", "", law.leaves);
+      }
+      if (law.leaves) top = Math.max(top, law.leaves);
       known = law.leaves;
       end = ended(end, { t, held, grips: patience(speed, rules), fell: before > 0 && law.leaves === 0 });
       if (end?.kind === "lost" && was !== "lost") happen("lost", "", top);
-      if (end?.kind === "caught" && was !== "caught") happen("caught", "", top);
-      if (end?.kind === "caught" && was !== "caught") end = { kind: "caught", since: t, ride: caught() };
+      if (end?.kind === "caught" && was !== "caught") {
+        happen("caught", "", top);
+        end = { kind: "caught", since: t, ride: caught() };
+      }
+      if (!law.leaves) top = 0;
       if (end?.kind === "free" && was === "caught") freed();
       lights.ring = hidden && law.leaves && t - law.hidden > SETTLED ? ahead(law, t, rules) : 0;
       board = !law.leaves && !end ? null : { leaves: { now: law.leaves, of: rules.most, fades: Math.round(fades(law, t, rules) * 20) / 20, why: reason(law, t, rules) }, arrows: arrows.map((a) => Math.round(a * 20) / 20), counts: [], sight: "off", hits: 0, hurts: 0, line: says(end, { leaves: law.leaves, hidden: hidden && t - law.since > rules.tells, fresh: t - rose < FRESH }), again: false, dims: dims(end, t) };

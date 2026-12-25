@@ -1,9 +1,12 @@
-const LOUD = 0.5;
+const LOUD = 0.5, CLEAR = 20000;
 /** From where a sound comes: how far to the left, how many metres away, and at how many metres it is half as loud. */
 export interface Way { left: number; far: number; reach?: number }
 /** The few building blocks from which the games make their sounds; with `?still` nothing sounds. */
 export const sounds = () => {
-  let ctx: AudioContext | null = null, hiss: AudioBuffer | null = null;
+  let ctx: AudioContext | null = null, hiss: AudioBuffer | null = null, last: BiquadFilterNode | null = null;
+  /** What every sound of a game goes into, so that all of them can go dull at once. */
+  const into = (c: AudioContext): AudioNode => { if (!last) { last = c.createBiquadFilter(); last.type = "lowpass"; last.frequency.value = CLEAR; last.connect(c.destination); } return last; };
+  const dull = (hz: number, seconds: number): void => { if (ctx && last) last.frequency.setTargetAtTime(hz, ctx.currentTime, seconds / 3); };
   const ready = (): AudioContext | null => {
     if (new URLSearchParams(location.search).has("still")) return null;
     ctx ??= new AudioContext();
@@ -17,7 +20,7 @@ export const sounds = () => {
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, loud * LOUD * near), t + 0.004);
     g.gain.exponentialRampToValueAtTime(0.0001, t + lasts);
     pan.pan.value = Math.max(-0.9, Math.min(0.9, -left));
-    g.connect(pan).connect(c.destination);
+    g.connect(pan).connect(into(c));
     return g;
   };
   const rush = (c: AudioContext, loud: number, lasts: number, from: number, to: number, way?: Way, after = 0, kind: BiquadFilterType = "lowpass"): void => {
@@ -50,5 +53,5 @@ export const sounds = () => {
     o.stop(t + lasts + 0.05);
   };
   const play = (job: (c: AudioContext) => void): void => { const c = ready(); if (c) job(c); };
-  return { play, out, rush, tone, voice, stop: (): void => { void ctx?.close(); ctx = null; } };
+  return { play, into, dull, out, rush, tone, voice, stop: (): void => { void ctx?.close(); ctx = last = null; } };
 };
