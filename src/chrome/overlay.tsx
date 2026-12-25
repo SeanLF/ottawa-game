@@ -4,7 +4,7 @@ import { type ReactElement, useMemo, useRef } from "react";
 import type { World } from "../chrome";
 import { layered } from "../controls";
 import { keyOn } from "../controls/family.ts";
-import { Cue, Cues, Keys, PadGlyph, Sf } from "./glyphs";
+import { Cue, Cues, Keys, PadGlyph, Sf, Slot } from "./glyphs";
 import { Levels } from "./levels";
 import { type MiniMap, sized } from "./map";
 import { registry } from "./parts";
@@ -35,10 +35,10 @@ const Loading = () => {
   );
 };
 const Guide = ({ lesson }: { lesson: Lesson }) => {
-  const at = useView("step"), dots = useView("dots"), told = useView("told"), { symbol, says } = useView("notice"), busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean), here = dots.indexOf("0"), panel = useView("sheet") === "world";
+  const at = useView("step"), dots = useView("dots"), told = useView("told"), { symbol, says, action } = useView("notice"), busy = [useView("finding"), useView("telling"), useView("map") === "large"].some(Boolean), here = dots.indexOf("0"), panel = useView("sheet") === "world";
   return (
     <div className="pointer-events-none! absolute bottom-(--foot) left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 slim:top-15.5 slim:bottom-auto slim:flex-col-reverse low:top-3.5 low:bottom-auto low:left-3.5 low:translate-x-0 low:flex-col-reverse low:items-start">
-      <p role="status" className={cn("flex h-8 items-center gap-2 rounded-lg bg-card pr-3 pl-2.5 font-medium shadow-lift transition-opacity duration-200 ease-sheet", !told && "opacity-0")}>{symbol && <Sf name={symbol} className="size-5" />}{says}</p>
+      <p role="status" className={cn("flex h-8 items-center gap-2 rounded-lg bg-card pr-3 pl-2.5 font-medium shadow-lift transition-opacity duration-200 ease-sheet", !told && "opacity-0")}>{symbol && <Sf name={symbol} className="size-5" />}{action && <Slot action={action} />}{says}</p>
       {at && !busy && (
         <Card role="region" aria-label="Guide" className={cn("pointer-events-auto w-140 flex-row items-center gap-3 py-2 pr-2 pl-4 shadow-lift ring-0 transition-[opacity,translate] duration-200 ease-sheet starting:translate-y-2 starting:opacity-0 motion-reduce:starting:translate-y-0 max-wide:w-[min(340px,calc(100vw-28px))] max-wide:flex-wrap max-wide:gap-y-1 max-wide:pl-3.5 low:w-[min(340px,calc(100vw-310px))]", panel && "slim:hidden")}>
           <div aria-live="polite" className="min-w-0 flex-1 max-wide:basis-full"><Renderer spec={guideSpec} registry={registry} /></div>
