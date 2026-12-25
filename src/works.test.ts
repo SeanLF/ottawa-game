@@ -13,6 +13,7 @@ test("a building is named with its year, only in the city it stands in, and rath
   const both = [{ name: "Post Office of 1876", x: 50, y: 0, r: 10, stands: () => old }, { name: "Shelter", x: 5, y: 0, r: 2 }, { name: "Rideau Hall", x: -45, y: 0, r: 10 }];
   assert.equal(creditAt(both, 0, 0, 0), "Post Office, 1876");
   assert.equal(creditAt(both, 0, 0, Math.PI), "Rideau Hall, 1838");
+  assert.equal(creditAt(both, 0, 0, 0, "Post Office"), "Rideau Hall, 1838");
   old = false;
   assert.equal(creditAt(both, 0, 0, 0), "Rideau Hall, 1838");
 });
