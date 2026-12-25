@@ -9,7 +9,7 @@ import { atBridge, atPlane, dented, exits, PARTS, type Part, type Solid } from "
 import { sounds } from "../games/sounds.ts";
 
 /** An airliner on the ground. `mine`: he has had it, so it is no theft any more. */
-export interface Parked { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; mine?: boolean; wreck?: boolean; /** The stand it came from. */ stand?: number; /** How broken it is, from 0 to 1. */ harm?: number; /** Which parts have dents: 1, 2, 4 and 8 in the order of `PARTS`. */ marks?: number }
+export interface Parked { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; mine?: boolean; wreck?: boolean; /** It is on its way over the ground: solid, but not to be had. */ rolls?: boolean; /** The stand it came from. */ stand?: number; /** How broken it is, from 0 to 1. */ harm?: number; /** Which parts have dents: 1, 2, 4 and 8 in the order of `PARTS`. */ marks?: number }
 const KEEPS = 4, SHOW = 2600, LEARNS = 6000, NEW: Parked = { id: -1, kind: 0, coat: 0.3, x: 0, y: 0, z: 0, way: 0, mine: true };
 /** The one he has, those he could take, those he left behind and the stands that are empty since. `inside` while the camera is in the cockpit. */
 export const jet: { now: Parked | null; run: Run; near: readonly Parked[]; left: Parked[]; gone: Set<number>; inside: boolean; /** How hard the engines work, 0 to 1. */ works: number } = { now: null, run: parked(0), near: [], left: [], gone: new Set(), inside: false, works: 0 };
@@ -21,7 +21,7 @@ const knock = (much: number): void => play((c) => { tone(c, 0.7 * much, 0.4, 88,
 const meant = (): Parked | null => {
   let best: Parked | null = null, least = Infinity;
   for (const p of [...jet.near, ...jet.left]) {
-    if (p.wreck) continue;
+    if (p.wreck || p.rolls) continue;
     const dx = me.x - p.x, dy = me.y - p.y, c = Math.cos(p.way), s = Math.sin(p.way), far = offPlane(p.kind, dx * c + dy * s, dy * c - dx * s);
     if (far < REACH && far < least) { best = p; least = far; }
   }

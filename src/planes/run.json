@@ -1,5 +1,5 @@
 {
   "ground": { "gain": 6, "brake": 8, "rolls": 0.7, "back": 3, "turn": 0.34, "slow": 0.06, "grip": 3, "lifts": 62, "leaves": 74, "steps": 2 },
-  "air": { "least": 65, "cruise": 85, "fast": 105, "most": 120, "gain": 5, "ease": 3, "turn": 0.17, "steep": 0.32, "noses": 1.5, "chases": 1.3, "bank": 0.75, "banks": 1.8, "ceiling": 250, "climbs": 30 },
+  "air": { "least": 65, "cruise": 85, "fast": 105, "most": 120, "gain": 5, "ease": 3, "turn": 0.17, "steep": 0.32, "noses": 1.5, "chases": 1.3, "bank": 0.75, "banks": 1.8, "ceiling": 1500, "climbs": 30, "thin": { "from": 250, "to": 900, "faster": 1.92 } },
   "landing": { "flare": 16, "soft": 1.6, "each": 0.5, "dives": 0.17, "hard": 5 }
 }

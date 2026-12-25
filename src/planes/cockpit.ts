@@ -17,7 +17,7 @@ export const cockpit = (scene: THREE.Scene, camera: THREE.Camera) => {
   Object.assign(frame, { name: "cockpit", visible: false, frustumCulled: false });
   scene.add(frame);
   return (): void => {
-    frame.visible = jet.now !== null && jet.inside && me.dream <= 0.5;
+    frame.visible = jet.now !== null && jet.inside;
     if (!frame.visible) return;
     frame.position.copy(camera.position);
     frame.quaternion.setFromEuler(spin.set(jet.run.bank * ROLLS, jet.run.face, jet.run.pitch));

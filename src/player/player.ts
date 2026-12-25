@@ -655,7 +655,7 @@ export const player = ({ blocks, land, camera, mall, rides, named, yields, decks
     if (!jet.now && fly === "jet") { if (cheat.on && sky.asks === "up" && !left && !indoors()) { sky.asks = null; me.lift = Math.max(me.lift, GIVEN); jets.given(me.look, me.lift); } else world.set({ fly: "arms" }); }
     if (!jet.now || left) return;
     if (fly === "jet") sky.asks = null;
-    if (fly === "jet" && !riding() && !indoors() && !trip && !rests && !fling && style !== "old" && style !== "solarpunk") return;
+    if (fly === "jet" && !riding() && !indoors() && !trip && !rests && !fling && style !== "old") return;
     jets.drops(dry);
     aloft = flying = me.lift > STAND;
   };

@@ -176,6 +176,8 @@
   color: #fff;
   filter: drop-shadow(0 0 .8px #000) drop-shadow(0 0 1.2px #000d) drop-shadow(0 0 3px #0009);
   pointer-events: none !important;
+  /* A layer of its own: when the words change, Safari left parts of the old ones with their shadow on the page. */
+  will-change: transform;
   [data-contrast="more"] & { background: #000c; border-radius: 6px; padding-inline: .375rem; filter: none; }
 }
 @utility sf {

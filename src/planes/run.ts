@@ -5,7 +5,7 @@ const much = z.number().positive();
 /** Metres, seconds and radians. `lifts`: from this speed on it leaves the ground when he pulls up, and at `leaves` by itself while he gives it speed. `flare`: from this height down it catches itself, unless he dives at it steeper than `dives`. */
 export const { ground, air, landing } = z.strictObject({
   ground: z.strictObject({ gain: much, brake: much, rolls: much, back: much, turn: much, /** How much of a turn each m/s gives while it crawls. */ slow: much, grip: much, lifts: much, leaves: much, steps: much }),
-  air: z.strictObject({ least: much, cruise: much, fast: much, most: much, gain: much, ease: much, turn: much, steep: much.max(0.6), noses: much, chases: much, bank: much.max(1.2), banks: much, ceiling: much, climbs: much }),
+  air: z.strictObject({ least: much, cruise: much, fast: much, most: much, gain: much, ease: much, turn: much, steep: much.max(0.6), noses: much, chases: much, bank: much.max(1.2), banks: much, ceiling: much, climbs: much, thin: z.strictObject({ from: much, to: much, faster: much }) }),
   landing: z.strictObject({ flare: much, soft: much, each: much, dives: much, hard: much }),
 }).refine(({ ground: g, air: a }) => g.lifts < g.leaves && a.least < a.cruise && a.cruise < a.fast && a.fast <= a.most, "the speeds are out of order").parse(raw);
 
@@ -16,7 +16,7 @@ export interface Helm { ahead: number; side: number; hurry: boolean; up: number;
 export const parked = (face: number): Run => ({ v: 0, face, pitch: 0, bank: 0, lift: 0, up: 0, down: true, fresh: false, holds: false });
 /** Already up there. */
 export const aloft = (face: number, lift: number): Run => ({ v: air.cruise, face, pitch: 0, bank: 0, lift, up: 0, down: false, fresh: false, holds: false });
-const G = 9.81, /** How much of a climb is left for each metre under the ceiling. */ LEVELS = 0.004, LEVEL = 0.12, PULLS = 0.26, clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)), wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const G = 9.81, /** How much of a climb is left for each metre under the ceiling. */ LEVELS = 0.0015, LEVEL = 0.12, PULLS = 0.26, clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)), wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const toward = (v: number, to: number, step: number): number => (v < to ? Math.min(to, v + step) : Math.max(to, v - step));
 /** How far the nose shall go up: along his look, but a little looking about is level; the keys add to it. */
 const wanted = (h: Helm): number => Math.sign(h.tilt) * Math.max(0, Math.abs(h.tilt) - LEVEL) * 0.9 + h.up * PULLS;
@@ -27,7 +27,7 @@ const rolls = (r: Run, h: Helm, dt: number): Run => {
   return { v, face: wrap(r.face - h.side * turn * Math.sign(v) * dt), pitch: toward(r.pitch, 0, 0.12 * dt), bank: toward(r.bank, 0, 0.5 * dt), lift: 0, up: 0, down: !leaves, fresh: leaves, holds };
 };
 const flies = (r: Run, h: Helm, dt: number): Run => {
-  const share = (rate: number): number => 1 - Math.exp(-rate * dt), to = h.ahead > 0 ? (h.hurry ? air.most : air.cruise + (air.fast - air.cruise) * h.ahead) : h.ahead < 0 ? air.least : air.cruise, v = toward(r.v, to, (to > r.v ? air.gain : air.ease) * dt);
+  const share = (rate: number): number => 1 - Math.exp(-rate * dt), quick = 1 + (air.thin.faster - 1) * clamp((r.lift - air.thin.from) / (air.thin.to - air.thin.from), 0, 1), to = h.ahead < 0 ? air.least : quick * (h.ahead === 0 ? air.cruise : h.hurry ? air.most : air.cruise + (air.fast - air.cruise) * h.ahead), v = toward(r.v, to, (to > r.v ? air.gain : air.ease) * dt);
   const turn = clamp(-h.side * air.turn + wrap(h.look - r.face) * air.chases, -air.turn, air.turn), want = wanted(h), fresh = r.fresh && r.lift < air.climbs && want > -LEVEL;
   const pitch = r.pitch + (Math.min(clamp(fresh ? Math.max(want, 0.14) : want, -air.steep, air.steep), Math.max(0, air.ceiling - r.lift) * LEVELS) - r.pitch) * share(air.noses), sinks = v * Math.sin(pitch), catches = pitch > -landing.dives && r.lift < landing.flare;
   const up = catches ? Math.max(sinks, -(landing.soft + r.lift * landing.each)) : sinks;
