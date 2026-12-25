@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Held } from "../batch";
 import { CELL, me, name, sentAt, upload } from "../core";
-import { eager, edge, haste, MOST, NEAR, opens, order, paced, ring, slow, stuck } from "./arrival";
+import { eager, edge, haste, LEAST, MOST, NEAR, opens, order, paced, ring, slow, stuck } from "./arrival";
 import { builder, depthOf, type Job, jobs, type Program, type Shown } from "./shaders";
 
 const HIDDEN = 30, WARM = 31, SLICE = 4, BRISK = 8, FULL = 12, LINKS = 3, MANY = 6, FEW = 8;
@@ -40,7 +40,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   };
   const pictures = (o: Shown) => materials(o).flatMap((m) => [...Object.values(m), ...Object.values(facts(m).uniforms ?? {}).map((u) => u.value)].flat())
     .filter((t): t is THREE.Texture => t instanceof THREE.Texture && t.version > 0 && !t.isRenderTargetTexture && !(t instanceof THREE.DepthTexture) && Boolean((t.image as { width?: number } | null)?.width) && facts(t).__version !== t.version && !sent.has(t));
-  const queue = ({ rank }: Arrival) => (rank === 0 || (opened !== null && !hasty) ? Infinity : rank < 3 ? (opened === null ? FEW : Infinity) : 1);
+  const queue = ({ rank }: Arrival) => (rank === 0 || (opened !== null && !hasty) ? Infinity : opened === null ? (far ? 0 : FEW) : rank < 3 ? Infinity : 1);
   const advance = (a: Arrival, spent: () => number, most: number): void => {
     if (a.stage === "new") { if (a.list.some(empty)) { a.since = performance.now(); return; } a.work = jobs(a.list); a.stage = "compiling"; a.since = performance.now(); }
     if (a.stage !== "compiling") return;
@@ -136,7 +136,7 @@ export const gate = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     for (const [id, what] of fresh) late.push({ what, on: [...seen.get(id) ?? []].slice(0, 4).join(", "), at: Math.round(from), ms });
     console.warn(`compiled in a ${where}`, ms, "ms", late.slice(-fresh.size).map((l) => `${l.what} (${l.on})`).join("; "));
   };
-  const room = () => (opened === null || hasty ? MOST : pace.rest ? 0 : pace.room) * 1e6;
+  const room = () => (opened === null ? (far ? LEAST : MOST) : hasty ? MOST : pace.rest ? 0 : pace.room) * 1e6;
   const step = (frame: number, coming: Iterable<string> = [], grown = true): boolean => {
     const from = performance.now(), spent = () => performance.now() - from;
     const heavy = opened !== null && !hurry && slow(pace, frame);
