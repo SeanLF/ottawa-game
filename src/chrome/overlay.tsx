@@ -20,7 +20,7 @@ import { Skeleton } from "./ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 import { bind, see, type SheetName, store, useView } from "./view";
 
-const first = makeSpec(false, "playstation"), statsSpec = first("stats"), guideSpec = first("guide"), inSheet = layered("sheet");
+const first = makeSpec(false, "playstation"), statsSpec = first("stats"), guideSpec = first("guide"), gameSpec = first("game"), inSheet = layered("sheet");
 export interface Deeds { sheet: (name: SheetName) => void; tell: () => void; north: () => void; lesson: Lesson }
 const Tip = ({ says, action = "", side, children }: { says: string; action?: string; side?: "top" | "bottom" | "left"; children: ReactElement }) => (
   <Tooltip><TooltipTrigger render={children} /><TooltipContent side={side}>{says}<Keys action={action} /></TooltipContent></Tooltip>
@@ -109,7 +109,8 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           onKeyDown={(e) => { if (/^(Space|Enter|Arrow\w+|Equal|Minus)$/.test(e.code)) e.stopPropagation(); }}
         >
           <Renderer spec={statsSpec} registry={registry} />
-          <small className="info absolute bottom-2.25 left-3.5 max-w-[calc(100%-246px)] text-[10.5px] leading-tight text-balance max-sm:max-w-[calc(100%-28px)] max-sm:text-[10px]">Heights: NRCan. Air photo: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA</small>
+          <Renderer spec={gameSpec} registry={registry} />
+          <small className="info absolute bottom-2.25 left-3.5 max-w-[calc(100%-246px)] text-[10.5px] leading-tight text-balance max-sm:max-w-[calc(100%-28px)] max-sm:text-[10px]">Heights: NRCan. Air photo: City of Ottawa. Map: © OpenStreetMap, © OpenMapTiles, OpenFreeMap, Overture. Street photos: Mapillary, CC BY-SA. Planes: adsb.lol, ODbL</small>
           <Loading />
           <Guide lesson={deeds.lesson} />
           <Where />

@@ -11,9 +11,10 @@ import { brush } from "./brush";
 import { around, type Box, clearOf, type Edges, offBoxes, offPosts, type Post, wallsNear } from "../room";
 import { world } from "../world";
 import { rumble } from "./feel";
+import { hold } from "./hold";
 import { knocked } from "../rides/knock.ts";
 import { allowed, along, around as fold, closed, longOf, room as roomAhead, pairs } from "../rides/gangline.ts";
-import { type Footing, waits } from "../rides/needs.ts";
+import { type Footing, iced, waits } from "../rides/needs.ts";
 import { rein } from "../rides/rein.ts";
 import type { Kerb } from "../roads";
 import { build, crowdPace, G, type Motion, parked, roll, rowOn, rows, steps, walk, type Vehicle, type Wheels, type Wish, wrap } from "./move.ts";
@@ -208,7 +209,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, kerb,
     const spot = shore(me.x, me.y, drowned, dry);
     if (spot) go(...spot, true, { seen: true, face: Math.atan2(spot[1] - me.y, spot[0] - me.x) });
   };
-  const onIce = (x: number, y: number): boolean => ice(x, y) !== null && (deckAt(x, y) === null || eye === null || eye + me.lift <= (deckAt(x, y) ?? 0) - 2.5);
+  const onIce = (x: number, y: number): boolean => iced(ice(x, y), deckAt(x, y), eye === null ? null : eye + me.lift);
   /** Blades stay on for a moment over a crack in the paving, so that he does not change shoes at every joint. */
   const stood = (dt: number): void => {
     const { ride } = world.get(), row = ride === "walk" ? null : rows[ride];
@@ -361,7 +362,7 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, kerb,
     lensed();
     narrow = !left && !trip?.rush && eye !== null && Boolean(mall()?.lane(me.x, me.y, eye + me.lift));
     stood(dt);
-    const room = indoors(), ride = riding(), { walk: [side, ahead], look: [lookX, lookY], up, hurry } = input.read(still), going = Math.min(1, Math.hypot(ahead, side)), calm = left ? 0.35 + 0.5 * zoom / 68 : 1, x0 = me.x, y0 = me.y;
+    const room = indoors(), ride = riding(), { walk: [side, ahead], look: [lookX, lookY], up, hurry } = input.read(still), going = Math.min(1, Math.hypot(ahead, side)), calm = left ? 0.35 + 0.5 * zoom / 68 : hold.now?.calm?.() ?? 1, x0 = me.x, y0 = me.y;
     me.look -= lookX * 1.9 * dt * calm;
     me.tilt = THREE.MathUtils.clamp(me.tilt + lookY * 1.3 * dt * calm, -1.45, 1.45);
     quiet = lookX || Math.abs(wrap(me.look - wrote)) > 1e-4 ? 0 : quiet + dt;
