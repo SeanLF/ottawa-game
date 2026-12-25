@@ -7,7 +7,7 @@ import { fill, hall, type Piece, type Put } from "./furnish";
 import type { Plan } from "./plan";
 import { beside, panels } from "./sides";
 import { grove, brook, KERB, type Reach, type Tree, WATER } from "./grove";
-import { due, type Island, islands, laid } from "./islands";
+import { due, type Island, laid, search } from "./islands";
 import { planted } from "./plants";
 import { world } from "../world";
 import type { Put as Lay, Work } from "./ready";
@@ -15,7 +15,11 @@ import type { Put as Lay, Work } from "./ready";
 const NEAR = 55, OTHER = 26, CELL = 4, EACH = 3;
 const key = (x: number, y: number) => Math.floor(x / CELL) * 4096 + Math.floor(y / CELL);
 export interface Green { trees: Tree[]; water: Map<number, Reach[]>; islands: Map<number, Island[]> }
-export const garden = (plan: Plan): Green => { const trees = grove(plan), water = new Map(plan.stories.map((s) => [s.level, brook(s, plan, trees)])); return { trees, water, islands: new Map(plan.stories.map((s) => [s.level, islands(s, plan, trees, water.get(s.level) ?? [])])) }; };
+export const garden = function* (plan: Plan): Generator<"more", Green> {
+  const trees = grove(plan), water: Green["water"] = new Map(), islands: Green["islands"] = new Map();
+  for (const s of plan.stories) { yield "more"; water.set(s.level, brook(s, plan, trees)); yield "more"; islands.set(s.level, yield* search(s, plan, trees, water.get(s.level) ?? [])); }
+  return { trees, water, islands };
+};
 /** The circles that keep people out of a thing: several for a long one. */
 export const ground = (p: Put): Put[] => {
   const long = Math.max(p.w, p.d), deep = Math.min(p.w, p.d) / 2;

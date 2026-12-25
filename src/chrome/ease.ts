@@ -5,6 +5,7 @@ export const COLOURS = ["usual", "protan", "deutan", "tritan"] as const;
 /** What makes the page easier to see and to press. It belongs to the person, not to the city, so it is kept apart from the world. */
 export const shape = z.object({
   size: z.number().min(0.9).max(1.6).multipleOf(0.1).default(1.1),
+  loud: z.number().min(0).max(1).multipleOf(0.1).default(1),
   contrast: z.enum(["usual", "more"]).default("usual"),
   colours: z.enum(COLOURS).default("usual"),
 });

@@ -45,8 +45,14 @@ const highest = (some: typeof all, x: number, y: number): number | null => {
   return best;
 };
 export const deckAt = (x: number, y: number): number | null => highest(all, x, y);
+const standing = (x0: number, y0: number, size: number) => all.filter(({ box: [ax, ay, bx, by], when }) => !when && ax < x0 + size && bx > x0 && ay < y0 + size && by > y0);
+/** Whether a bridge stands over a place of this block. Nothing grows up through its road. */
+export const spanned = (x0: number, y0: number, size: number): ((x: number, y: number) => boolean) => {
+  const some = standing(x0, y0, size);
+  return some.length ? (x, y) => highest(some, x, y) !== null : () => false;
+};
 export const overhead = (x0: number, y0: number, size: number): Overhead | null => {
-  const some = all.filter(({ box: [ax, ay, bx, by] }) => ax < x0 + size && bx > x0 && ay < y0 + size && by > y0).filter((d) => !d.when);
+  const some = standing(x0, y0, size);
   return some.length ? (x, y) => { const z = highest(some, x, y); return z === null ? null : { z, edge: Math.min(...some.filter((d) => holds(d.rings, x, y)).flatMap((d) => d.rings.map((r) => fromEdge(r, x, y)))) }; } : null;
 };
 const iron = new THREE.MeshStandardMaterial({ color: 0x6f7672, roughness: 0.75, metalness: 0.15 }), unit = new THREE.BoxGeometry(1, 1, 1);

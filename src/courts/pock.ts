@@ -1,4 +1,5 @@
 import { me, still } from "../core";
+import { out } from "../sound/out.ts";
 
 const LOUD = 0.22, REACH = 60;
 /** The sound of a ball on strings, on a paddle or on the ground. The browser allows sound only after a key or a click. */
@@ -16,7 +17,7 @@ export const pock = () => {
     gain.gain.setValueAtTime(0, t);
     gain.gain.linearRampToValueAtTime(loud * LOUD / (1 + (far / 9) ** 1.6), t + 0.002);
     gain.gain.exponentialRampToValueAtTime(1e-4, t + long);
-    tone.connect(gain).connect(pan).connect(on.destination);
+    tone.connect(gain).connect(pan).connect(out(on));
     tone.start(t);
     tone.stop(t + long + 0.02);
   };
