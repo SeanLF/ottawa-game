@@ -1,0 +1,9 @@
+{
+  "why": "What the people in the street make of a wave and of a finger. `far` in metres, `ahead` how much in front of him they stand and `sees` how much they face him, both as a cosine. Of 1: how many wave back, how many of those say a word, and who starts back or shakes a fist at the finger. The others only look.",
+  "wave": { "far": 14, "ahead": 0.45, "sees": -0.1, "back": 0.85, "word": 0.4 },
+  "rude": { "far": 12, "ahead": 0.55, "sees": -0.2, "shocked": 0.5, "fist": 0.35 },
+  "honks": { "far": 28, "ahead": 0.4 },
+  "soon": [0.45, 1.25],
+  "acts": { "greets": { "frames": 44, "fps": 20 }, "refuses": { "frames": 52, "fps": 20 }, "shocked": { "frames": 48, "fps": 20 }, "fist": { "frames": 42, "fps": 16 }, "looks": { "frames": 44, "fps": 20 } },
+  "words": { "today": ["Hi there.", "Hey, how are you?", "Oh, hi!", "Bonjour, hi."], "old": ["Good day to you.", "How do you do?", "Good day, sir."], "solarpunk": ["Hi, neighbour.", "Oh, hello!", "Nice to see you."], "cyberpunk": ["Do I know you?", "Hey.", "Hi. You're real, right?"] }
+}

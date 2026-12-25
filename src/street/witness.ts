@@ -2,6 +2,7 @@ import { alarm } from "../alarm.ts";
 import { see } from "../chrome/view";
 import { input } from "../controls";
 import { me, uni } from "../core";
+import { answers } from "../emotes/answers";
 import type { Folk, Order, Person } from "../folk";
 import { isBlade } from "../melee/blades.ts";
 import { world } from "../world";
@@ -45,7 +46,7 @@ export const witness = {
   },
   of: (p: Person, { child, spared, minds, lead }: Who): Order | null => {
     const had = all.get(p);
-    if ((!held && !had) || !site || site.serves(p)) return null;
+    if ((!held && !had) || !site || site.serves(p)) return answers.of(p, { child, spared, officer: site?.serves(p) ?? false });
     if (lead) return lead.act === "jog" ? lead : null;
     const t = uni.uT.value, far = Math.hypot(me.x - p.x, me.y - p.y), now = had ?? { stare: unaware(), asked: t - LOOKS * (p.own % 1) };
     if (!had) all.set(p, now);
@@ -56,6 +57,6 @@ export const witness = {
       if (held && !child && now.stare.saw === t) watched.now = true;
       if (!held && now.stare.does === "calm") all.delete(p);
     }
-    return orderOf(now.stare, p);
+    return orderOf(now.stare, p) ?? answers.of(p, { child, spared, officer: false });
   },
 };
