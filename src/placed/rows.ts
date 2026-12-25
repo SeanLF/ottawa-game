@@ -2,7 +2,7 @@ export type World = "today" | "solarpunk" | "both";
 export type Size = number | [number, number, number];
 export interface Row { id: string; model: string; x: number; y: number; turn: number; size: Size; world: World }
 export interface Model { parts?: unknown[][]; made?: boolean; sizes: Record<Level, number>; wide?: number; long?: number[]; wet?: boolean; cold?: Cold; hearth?: [Heat, x: number, up: number, z: number, size: number][] }
-export type Heat = "fire" | "steam";
+export type Heat = "fire" | "steam" | "smoke";
 /** What a thing turns into in some months, or when at least so much snow lies; null is put away. The row's own name decides which one it gets. */
 export interface Cold { months?: number[]; snow?: number; as: (string | null)[] }
 export interface Folded { models: string[]; roofs: Record<string, number[][]> }

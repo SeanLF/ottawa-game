@@ -39,6 +39,93 @@
       { "model": "table_fire", "at": [188, -2], "face": 60 },
       { "model": "table_fire", "at": [96, -3], "face": 0 }
     ],
-    "sources": ["https://www.ottawafestivals.ca/calendar/winter-wander says 17 November 2026 to 2 January 2027 on Sparks Street, with holiday lights and installations; it names no closing hour, so 23:00 is ours"]
+    "sources": [
+      "https://www.ottawafestivals.ca/calendar/winter-wander says 17 November 2026 to 2 January 2027 on Sparks Street, with holiday lights and installations; it names no closing hour, so 23:00 is ours"
+    ]
+  },
+  {
+    "id": "sparks-ribs",
+    "name": "Ribs on Sparks Street",
+    "also": "Ribfest; barbecue; BBQ; food festival; grill",
+    "city": "both",
+    "months": [5, 6],
+    "hours": [11, 20],
+    "line": [[64.1, 309.9], [-353.3, 68.9]],
+    "half": 8,
+    "see": [-215.6, 148.4, 3.665],
+    "free": [[52.9, 311.7, 7], [55.4, 313.7, 4], [18.8, 288.4, 4], [-44.3, 245.0, 4], [-169.6, 165.1, 4], [-310.5, 95.1, 4]],
+    "carpets": [],
+    "pieces": [
+      { "model": "bunting", "from": 327, "to": 481, "every": 9, "tilt": 9 },
+      { "model": "bunting", "from": 149, "to": 299, "every": 9, "tilt": 9 },
+      { "model": "ribs_red", "at": [334, -4.6], "face": 90 },
+      { "model": "ribs_green", "at": [348, 4.6], "face": -90 },
+      { "model": "ribs_gold", "at": [362, -4.6], "face": 90 },
+      { "model": "ribs_blue", "at": [376, 4.6], "face": -90 },
+      { "model": "ribs_red", "at": [390, -4.6], "face": 90 },
+      { "model": "ribs_green", "at": [404, 4.6], "face": -90 },
+      { "model": "ribs_gold", "at": [418, -4.6], "face": 90 },
+      { "model": "ribs_blue", "at": [432, 4.6], "face": -90 },
+      { "model": "ribs_red", "at": [446, -4.6], "face": 90 },
+      { "model": "ribs_green", "at": [460, 4.6], "face": -90 },
+      { "model": "ribs_gold", "at": [156, -4.6], "face": 90 },
+      { "model": "ribs_blue", "at": [170, 4.6], "face": -90 },
+      { "model": "ribs_red", "at": [184, -4.6], "face": 90 },
+      { "model": "ribs_green", "at": [198, 4.6], "face": -90 },
+      { "model": "ribs_gold", "at": [212, -4.6], "face": 90 },
+      { "model": "ribs_blue", "at": [226, 4.6], "face": -90 },
+      { "model": "ribs_red", "at": [240, -4.6], "face": 90 },
+      { "model": "ribs_green", "at": [254, 4.6], "face": -90 },
+      { "model": "ribs_gold", "at": [268, -4.6], "face": 90 },
+      { "model": "ribs_blue", "at": [282, 4.6], "face": -90 },
+      { "model": "table_feast", "at": [342, 0], "face": 90 },
+      { "model": "table_feast", "at": [352, 0], "face": 90 },
+      { "model": "table_feast", "at": [364, 0], "face": 90 },
+      { "model": "table_feast", "at": [379, 0], "face": 90 },
+      { "model": "table_feast", "at": [392, 0], "face": 90 },
+      { "model": "table_feast", "at": [404, 0], "face": 90 },
+      { "model": "table_feast", "at": [418, 0], "face": 90 },
+      { "model": "table_feast", "at": [430, 0], "face": 90 },
+      { "model": "table_feast", "at": [446, 0], "face": 90 },
+      { "model": "table_feast", "at": [460, 0], "face": 90 },
+      { "model": "table_feast", "at": [166, 0], "face": 90 },
+      { "model": "table_feast", "at": [180, 0], "face": 90 },
+      { "model": "table_feast", "at": [196, 0], "face": 90 },
+      { "model": "table_feast", "at": [210, 0], "face": 90 },
+      { "model": "table_feast", "at": [226, 0], "face": 90 },
+      { "model": "table_feast", "at": [240, 0], "face": 90 },
+      { "model": "table_feast", "at": [254, 0], "face": 90 },
+      { "model": "table_feast", "at": [268, 0], "face": 90 }
+    ],
+    "sources": [
+      "https://613today.ca/events/2026-05-27-ottawa-ribfest says Wednesday 27 to Sunday 31 May 2026, 11:00 to 20:00, on Sparks Street",
+      "https://www.ottawafestivals.ca/post/the-greatest-urban-bbq-in-canada-opens-wednesday-on-sparks-street says 17 to 21 June in an earlier year, with 14 grills"
+    ]
+  },
+  {
+    "id": "park-jazz",
+    "name": "Jazz in Confederation Park",
+    "also": "Jazz festival; concert; music; band; live music; stage",
+    "city": "both",
+    "months": [6],
+    "hours": [17, 24],
+    "line": [[403, 181], [435, 181]],
+    "half": 12,
+    "see": [429.5, 178.5, 3.05],
+    "free": [[346.5, 181, 9], [343.5, 177.5, 9], [292, 110, 9]],
+    "carpets": [[3, 25, 0.5]],
+    "pieces": [
+      { "model": "stage_blue", "at": [0, 0], "face": 0 },
+      { "model": "chair_cedar", "rows": [10.5, 12.6, 14.7, 16.8], "seats": 8, "every": 1.35, "face": 180 },
+      { "crowd": 34, "between": [18.6, 25], "half": 9 },
+      { "model": "stall_hot", "at": [20, 13], "face": -90 },
+      { "model": "stall_corn", "at": [20, -13], "face": 90 },
+      { "model": "table_feast", "at": [29, 6], "face": 0 },
+      { "model": "table_feast", "at": [29, -8], "face": 0 }
+    ],
+    "sources": [
+      "https://www.ottawafestivals.ca/post/confederation-park-open-to-public-nightly-during-the-ottawa-jazz-festival says 18 to 28 June 2026 in Confederation Park, open to all from 17:00",
+      "https://ottawatourism.ca/en/see-and-do/ottawa-jazz-festival says noon to midnight"
+    ]
   }
 ]

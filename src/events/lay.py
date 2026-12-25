@@ -7,15 +7,24 @@ kit, city = pathlib.Path(sys.argv[1]), sys.argv[2]
 models = json.loads((HOME.parent / "placed/models.json").read_text())
 stock = json.loads((kit / "furniture-5.json").read_text())
 floats = lambda s: np.frombuffer(base64.b64decode(s), np.float32)
-ROOM = {"stall": 2.3, "table_fire": 1.9, "lit_gate": 0, "lit_star": 1.6, "lit_balls": 2.3, "lit_tree": 2.2}
+ROOM = {"stall": 2.3, "ribs": 3.0, "table_feast": 1.35, "stage": 7.4, "chair_cedar": 0.6, "table_fire": 1.9, "lit_gate": 0, "lit_star": 1.6, "lit_balls": 2.3, "lit_tree": 2.2}
 WIDE = {"bench": 0.9, "bench_low": 0.9, "seat_back": 0.9, "picnic": 1.2, "patio": 1.5, "patio_shade": 1.8, "planter": 0.8, "planter_fir": 0.8, "fountain": 2.5, "table_long": 1.6, "table_shade": 1.6, "muskoka": 0.9, "hammock": 1.8, "shelter": 2.2}
 LIGHT = {"stall": (7, 0.55), "lit_gate": (11, 0.6), "lit_star": (12, 0.8), "lit_balls": (11, 0.7), "lit_tree": (15, 0.75)}
-LENGTHS = sorted(int(k[7:]) for k in models if k.startswith("lights_"))
-sort = lambda model: model.split("_")[0] if model.startswith("stall") else model
+LENGTHS = {n: sorted(int(k.rsplit("_", 1)[1]) for k in models if k.startswith(n + "_")) for n in ("lights", "bunting")}
+sort = lambda model: model.split("_")[0] if model.startswith(("stall", "ribs", "stage")) else model
 
 
 def crowd(model, rng):
-    """People around a piece: out in front, to its left, which way they face from it in degrees, what they do."""
+    """People around a piece: out in front, to its left, which way they face from it in degrees, what they do; on a stage also how high they stand and how much they sway."""
+    if model.startswith("stage"):
+        return [(-2.05, 0.2, 0, "sit", 0.9, 0.12), (-0.95, -2.45, 0, "stand", 0.9, 0.16), (-0.9, 1.87, 90, "sit", 0.9, 0.08), (1.3, 0, 0, "talk", 0.9, 0.22), (0.95, -1.45, 0, "stand", 0.9, 0.2), (0.95, 1.55, 0, "stand", 0.9, 0.18)]
+    if model == "chair_cedar":
+        return [(0, 0, 0, "sit")] if rng.random() < 0.8 else []
+    if model.startswith("ribs"):
+        line = [(2.5 + 0.8 * k, -0.9 + rng.uniform(-0.15, 0.15) + 0.12 * k, 180, "talk" if k == 0 else "hear" if k % 3 else "phone") for k in range(rng.integers(2, 6))]
+        return [(0.55, -0.9, 0, "talk"), (-0.95, 0.9, 0, "stand"), *line]
+    if model == "table_feast":
+        return [(side * 0.7, along, 180 if side > 0 else 0, "sit") for side in (1, -1) for along in (-0.55, 0.05, 0.6) if rng.random() < 0.62]
     if model.startswith("stall"):
         line = [(1.35 + 0.85 * k, rng.uniform(-0.5, 0.5), 180, "talk" if k == 0 else "hear") for k in range(rng.integers(1, 5))]
         return [(-1.3, rng.uniform(-0.8, 0.8), 0, "talk"), *line]
@@ -65,18 +74,37 @@ def laid(event):
         x, y = out((a + b) / 2, 0)
         lights.append([round(x, 2), round(y, 2), round(way, 4), round(b - a, 1), event["half"] * 2 + 1, power])
     for piece in event["pieces"]:
-        model = piece["model"]
-        if model == "lights":
+        model = piece.get("model")
+        if model in LENGTHS:
             for k, s in enumerate(np.arange(piece["from"], piece["to"], piece["every"])):
                 lean = math.radians(piece["tilt"]) * (1 if k % 2 else -1)
                 left, right = hits(s + math.tan(lean) * 8, 0, 1), hits(s - math.tan(lean) * 8, 0, -1)
                 span = (left + right) / math.cos(lean)
-                fit = [n for n in LENGTHS if span - 1.3 < n <= span + 0.3]
+                fit = [n for n in LENGTHS[model] if span - 1.3 < n <= span + 0.3]
                 if not fit:
-                    print(event["id"], "no lights at", s, "the street is", round(span, 1), "wide")
+                    print(event["id"], f"no {model} at", s, "the street is", round(span, 1), "wide")
                     continue
                 x, y = out(s, (left - right) / 2)
-                pieces.append([f"lights_{fit[-1]}", round(x, 2), round(y, 2), round(way + lean, 4), [round(span / fit[-1], 3), 1, 1]])
+                pieces.append([f"{model}_{fit[-1]}", round(x, 2), round(y, 2), round(way + lean, 4), [round(span / fit[-1], 3), 1, 1]])
+            continue
+        if "crowd" in piece:
+            for _ in range(piece["crowd"]):
+                s, t = rng.uniform(*piece["between"]), rng.uniform(-piece["half"], piece["half"])
+                if clear(s, t, 0.35):
+                    posts.append((s, t, 0.35))
+                    people.append([*(round(v, 2) for v in out(s, t)), round(way + math.pi + rng.uniform(-0.25, 0.25), 3), str(rng.choice(["stand", "stand", "hear", "talk", "phone"])), 0, round(rng.uniform(0.03, 0.12), 2)])
+            continue
+        if "rows" in piece:
+            for s in piece["rows"]:
+                for k in range(piece["seats"]):
+                    t = (k - (piece["seats"] - 1) / 2) * piece["every"]
+                    t += 0.6 * (1 if t > 0 else -1)
+                    if clear(s + abs(t) * -0.12, t, ROOM[model] - 0.25):
+                        x, y = out(s - abs(t) * 0.12, t)
+                        face = way + math.radians(piece["face"]) + math.radians(2.2 * t)
+                        posts.append((s - abs(t) * 0.12, t, 0.5))
+                        pieces.append([model, round(x, 2), round(y, 2), round(face, 4), 1])
+                        people += [[round(x, 2), round(y, 2), round(face, 3), does] for *_, does in crowd(model, rng)]
             continue
         s0, t0 = piece["at"]
         room = ROOM[sort(model)]
@@ -96,11 +124,11 @@ def laid(event):
         if sort(model) in LIGHT:
             size, power = LIGHT[sort(model)]
             lights.append([round(x, 2), round(y, 2), round(face, 4), size, size, power])
-        for ahead, left, turn, does in crowd(model, rng):
+        for ahead, left, turn, does, *more in crowd(model, rng):
             px, py = x + math.cos(face) * ahead - math.sin(face) * left, y + math.sin(face) * ahead + math.cos(face) * left
             ps, pt = back(px, py)
-            if does == "sit" or ahead < 0 or all(math.hypot(ps - a, pt - b) > q + 0.25 for a, b, q in posts if (a, b) != (s, t)):
-                people.append([round(px, 2), round(py, 2), round(face + math.radians(turn), 3), does])
+            if more or does == "sit" or ahead < 0 or all(math.hypot(ps - a, pt - b) > q + 0.25 for a, b, q in posts if (a, b) != (s, t)):
+                people.append([round(px, 2), round(py, 2), round(face + math.radians(turn), 3), does, *more])
     return {"pieces": pieces, "people": people, "lights": lights}
 
 
