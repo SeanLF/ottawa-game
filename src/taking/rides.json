@@ -9,6 +9,8 @@
       "tractor": { "ride": "tractor", "says": "snow tractor" }, "blower": { "ride": "tractor", "says": "snow blower" }, "sweeper": { "ride": "tractor", "says": "sweeper" },
     "bike-hybrid": { "ride": "bike", "says": "bike" },
     "bike-road": { "ride": "bike", "says": "bike" },
+    "bike-safety": { "ride": "bike", "says": "bike" },
+    "bike-loop": { "ride": "bike", "says": "bike" },
     "bike-carrier": { "ride": "bike", "says": "bike" },
     "bike-electric": { "ride": "ebike", "says": "e-bike" },
     "bike-cargo": { "ride": "cargo", "says": "cargo bike" },
