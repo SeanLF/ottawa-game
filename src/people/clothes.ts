@@ -276,7 +276,7 @@ const SWIM = `if (vSwim > 0.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
 }`;
 export const clad = (s: { vertexShader: string; fragmentShader: string }, flat: boolean): void => {
   s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${OLDER}\n${HIDDEN}`).replace("mat3(pose) * normal", "mat3(pose) * combed(normal)");
-  if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${CLOTH}\n${DEAD}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (uCut > 7.5 && uCut < 8.5) diffuseColor.rgb = hideOf(diffuseColor.rgb);\nelse if (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\n" + `${DIES}\n${SWIM}`)
+  if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${CLOTH}`).replace("#include <uv_pars_fragment>", `#include <uv_pars_fragment>\n${DEAD}`).replace("#include <map_fragment>", "#include <map_fragment>\nif (uCut > 7.5 && uCut < 8.5) diffuseColor.rgb = hideOf(diffuseColor.rgb);\nelse if (vGarb > 0.5) diffuseColor = vec4(clothAt(vMapUv), 1.0);\n" + `${DIES}\n${SWIM}`)
     .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${SHINES}`)
     .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nif (vGarb > 0.1 && vGarb < 0.5) normal = normalize(vNormal);\nif (vGarb > 0.5) { float quilt = quiltAt(vMapUv); if (quilt >= 0.0) normal = normalize(normal + (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz * (fract(vMapUv.y * 2.0 / 0.068) - 0.5) * 0.9); }");
 };
