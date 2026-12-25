@@ -16,9 +16,9 @@
       { "id": "bat", "about": "Wood. Swings wide and sends people flying.", "says": "Baseball bat", "symbol": "figure.baseball", "hand": "bat", "not": ["solarpunk"], "told": { "old": "Wood, like everything else in this town." } },
       { "id": "spade", "about": "For planting trees. Flat side first, please.", "says": "Spade", "symbol": "leaf.fill", "hand": "spade", "not": ["today", "old", "cyberpunk"], "instead": "bat" },
       { "id": "axe", "about": "Made for white pine. Slow, heavy, and it settles things.", "says": "Felling axe", "symbol": "tree.fill", "hand": "axe", "not": ["today", "solarpunk", "cyberpunk"] },
-      { "id": "sword", "about": "One hand, long reach, and no reason at all to carry it downtown.", "says": "Sword", "symbol": "figure.fencing", "hand": "sword", "not": ["old", "cyberpunk"] },
+      { "id": "sword", "about": "One hand, long reach, and no reason at all to carry it downtown.", "says": "Sword", "symbol": "figure.fencing", "hand": "sword", "not": ["cyberpunk"], "told": { "old": "An officer's dress sword. It has only ever cut wedding cake." } },
       { "id": "glow", "about": "Reads like a sign and cuts like a sword.", "says": "Edge blade", "symbol": "figure.fencing", "hand": "glow", "not": ["today", "old", "solarpunk"], "instead": "sword" },
-      { "id": "pike", "about": "Moves logs on the river, and keeps four people at a distance.", "says": "Pike pole", "symbol": "water.waves", "hand": "pike", "not": ["today", "solarpunk", "cyberpunk"], "instead": "sword" }
+      { "id": "pike", "about": "Moves logs on the river, and keeps four people at a distance.", "says": "Pike pole", "symbol": "water.waves", "hand": "pike", "not": ["today", "solarpunk", "cyberpunk"] }
     ] },
     { "says": "Rides", "slots": [
       { "id": "walk", "about": "On foot. One tap runs, and almost every bench is yours.", "symbol": "figure.walk", "set": { "ride": "walk" }, "told": { "old": "On foot. Mind the horses, and what they leave behind.", "cyberpunk": "On foot. The only way to move here without a subscription." } },
