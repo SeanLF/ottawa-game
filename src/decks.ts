@@ -93,7 +93,8 @@ const hall = (scene: THREE.Object3D, d: Deck) => {
     m.castShadow = m.receiveShadow = true;
     group.add(m);
   }
-  Object.defineProperty(group, "visible", { get: () => !past() });
+  let asked = false; // the shaders are made while it is shown for a moment
+  Object.defineProperty(group, "visible", { get: () => asked || !past(), set: (on: boolean) => { asked = on; } });
   scene.add(group);
 };
 export const deck = (scene: THREE.Object3D, d: Deck) => {

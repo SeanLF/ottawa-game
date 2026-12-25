@@ -11,7 +11,7 @@ import type { Block } from "./block";
 import { sourced } from "./sourced";
 
 export type Terrain = ReturnType<typeof terrain>;
-export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null; /** The height of still water the blocks know nothing of. */ pond: (x: number, y: number) => number | null; house: (x: number, y: number) => number; /** The heights of the houses of a block, as it stands in the version he is in. */ tops: (block: Block) => Uint8Array }
+export interface Put { posts: (x: number, y: number, room: number) => Post[]; gone: (x: number, y: number) => boolean; far: (x: number, y: number) => number | null; /** The height of still water the blocks know nothing of. */ pond: (x: number, y: number) => number | null; house: (x: number, y: number) => number; /** The older block that stands in place of this one in the version he is in, or null. */ older: (block: Block) => Block | null; /** The heights of the houses of a block, as it stands in the version he is in. */ tops: (block: Block) => Uint8Array }
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const waits = (x: number, y: number) => sourced(Math.floor(x / CELL), Math.floor(y / CELL)), at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
   const ground = (x: number, y: number): number | null => {
@@ -28,7 +28,8 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     const t = at(x, y);
     if (!t) return waits(x, y) || put.house(x, y) > 0;
     if (put.gone(x, y) || lowAt(x, y) !== null) return false;
-    const k = cell(t, x, y);
+    const k = cell(t, x, y), old = put.older(t);
+    if (old && (old.tops[k] > 0 || t.tops[k] > 0)) return old.tops[k] > 0; // other houses, other walls
     return ((t.solid[k >> 3] >> (7 - (k & 7))) & 1) === 1 && !passes(x, y);
   };
   /** How high the house here stands over the ground, asked by somebody who is `up` over it: under an open house there is none. */
