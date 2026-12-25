@@ -1,5 +1,6 @@
 import type * as THREE from "three";
 import { CELL, uni } from "./core";
+import type { Pixels } from "./pixels";
 import { thicket } from "./green/bank";
 import { ROW, year } from "./green/common";
 import { seat } from "./green/ground";
@@ -7,12 +8,12 @@ import { cardsOf, drift, free, roomAt, unpack } from "./green/low";
 import { guests, parse, plotOf } from "./green/shrubs";
 import type { Wall } from "./green/wall";
 import { edgesOf, type Grove, sow } from "./green/trees";
-export { forest } from "./green/trees";
+export { forest, sprout } from "./green/trees";
 
 import { type Taken, without } from "./rinks/clear";
 
 interface Plot { i: number; j: number; n: number; ground: Float32Array; group: THREE.Group; shade: Float32Array; tall: Float32Array }
-export const plants = ({ i, j, n, ground, group, shade, tall }: Plot, T: Float32Array, bush: Float32Array, born: number, h0: number, mask: ImageBitmap, sort: Float32Array, shrubs = "", scatter = "", walls: readonly Wall[] = [], rink: Taken | null = null): { grove: Grove; low: THREE.Mesh | null } => {
+export const plants = ({ i, j, n, ground, group, shade, tall }: Plot, T: Float32Array, bush: Float32Array, born: number, h0: number, mask: Pixels, sort: Float32Array, shrubs = "", scatter = "", walls: readonly Wall[] = [], rink: Taken | null = null): { grove: Grove; low: THREE.Mesh | null } => {
   const x0 = i * CELL, y0 = j * CELL, { edges, lawn, w } = edgesOf(mask), sod = { lawn, w, ground, n }, S = without(scatter ? unpack(scatter, x0, y0, sod) : bush, 4, rink);
   T = T.map((v, k) => (k % 6 === 2 ? seat(sod, T[k - 2] - x0, T[k - 1] - y0, 0.3).z : v));
   const { plot, trees: young, sort: sorts } = parse(shrubs, born, x0, y0, sod, walls), saplings = new Float32Array(young), trees = without(saplings, 6, rink), kinds = without(new Float32Array(sorts), 1, rink, saplings, 6), more = kinds.length > 0;

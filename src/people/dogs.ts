@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me, sunWay, uni } from "../core";
+import { sendRows } from "../rows";
 import { BONE, LAID } from "./bones.glsl";
 import { shadow } from "./shadow";
 
@@ -55,7 +56,7 @@ export const dogs = async (scene: THREE.Scene) => {
       const e = at.elements, ex = e[12] - me.x, ey = -e[14] - me.y, far = Math.hypot(ex, ey), [first, count, fps, speed] = breeds[breed].acts[act], { near, far: away, shade } = looks[breed];
       const age = since === undefined ? 0 : (uni.uT.value - since) * fps, beat: [number, number, number, number] = since === undefined ? [first, count, speed ? fps * Math.min(2.8, pace / speed) : fps, phase * count] : age >= count - 1 ? [first + (back ? 0 : count - 1), 1, 0, 0] : back ? [first, count, -fps, count - 1 + since * fps] : [first, count, fps, -since * fps];
       if (far > 6 && ex * Math.cos(me.look) + ey * Math.sin(me.look) < 0.25 * far) return;
-      for (const m of [far + me.lift < NEAR ? near : away, far < 60 ? shade : null]) if (m && m.count < ROOM) { const { act: now, coat } = m.geometry.attributes; m.setMatrixAt(m.count, at); now.setXYZW(m.count, ...beat); coat.setXYZW(m.count, r, g, b, ill); m.count += 1; m.visible = true; for (const a of [m.instanceMatrix, now, coat]) a.needsUpdate = true; }
+      for (const m of [far + me.lift < NEAR ? near : away, far < 60 ? shade : null]) if (m && m.count < ROOM) { const { act: now, coat } = m.geometry.attributes; m.setMatrixAt(m.count, at); now.setXYZW(m.count, ...beat); coat.setXYZW(m.count, r, g, b, ill); m.count += 1; m.visible = true; sendRows(m.instanceMatrix, m.count); sendRows(now as THREE.BufferAttribute, m.count); sendRows(coat as THREE.BufferAttribute, m.count); }
     },
   };
 };

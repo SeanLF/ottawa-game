@@ -30,6 +30,18 @@ test("a reload that got no answer is tried again, with growing pauses, at most o
   assert.deepEqual(at.slice(0, 4), [8, 24, 56, 116]);
   assert.ok(at.length >= 8 && at.slice(4).every((t, k) => t - at[k + 3] === 60), at.join());
 });
+test("while somebody plays, a new build waits, comes when they ask or are away, and is taken back when it is withdrawn", async () => {
+  const it = { served: page("b"), may: false, asked: false, reloads: 0, said: [] as boolean[] }, check = upToDate({ mine: new Set(assets(page("a"))), ask: async () => it.served, may: () => it.may, asked: () => it.asked, waits: (w) => { it.said.push(w); }, reload: () => { it.reloads += 1; }, now: () => 0, settle: 0 });
+  await check(); await check();
+  assert.deepEqual([it.said, it.reloads], [[true, true], 0]);
+  it.served = page("a"); await check();
+  assert.deepEqual([it.said.at(-1), it.reloads], [false, 0]);
+  it.served = page("b"); it.asked = true; await check();
+  assert.equal(it.reloads, 1);
+  it.asked = false; it.may = true; it.reloads = 0;
+  await upToDate({ mine: new Set(assets(page("a"))), ask: async () => it.served, may: () => it.may, reload: () => { it.reloads += 1; }, settle: 0 })();
+  assert.equal(it.reloads, 1);
+});
 test("a window can say which build it runs", () => {
   assert.equal(buildOf(assets(page("D0oFZGVS"))), "D0oFZGVS");
   assert.equal(buildOf(["/src/main.ts"]), "dev");

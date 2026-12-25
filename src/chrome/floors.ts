@@ -72,6 +72,6 @@ export const floors = (map: Chart, world: World, mark: Marker) => {
     },
     mine: (): void => { asked = null; },
     open: (): boolean => shown !== null,
-    pick: (x: number, y: number): boolean => { if (!plan || !covers(plan, x, y)) return false; world.enter(x, y, shown ?? 0); return true; },
+    level: (): number => shown ?? 0,
   };
 };

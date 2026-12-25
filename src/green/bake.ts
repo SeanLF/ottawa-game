@@ -277,9 +277,9 @@ const bake = async (kind: Kind) => {
 };
 
 const bush = async () => {
-  const { near, bark, shape } = grow("bush"), scene = new THREE.Scene(), flat = 0.5 / shape.wide;
-  for (const [name, g] of [["near", near], ["bark@640", bark]] as const) { g.scale(flat, 1, flat); g.deleteAttribute("uv1"); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial()); m.name = name; scene.add(m); }
-  return { shape, tris: [near.index!.count / 3, bark.index!.count / 3], glb: base64(await new GLTFExporter().parseAsync(scene, { binary: true }) as ArrayBuffer) };
+  const { near, middle, bark, shape } = grow("bush"), scene = new THREE.Scene(), flat = 0.5 / shape.wide;
+  for (const [name, g] of [["near", near], ["middle", middle], ["bark@640", bark]] as const) { g.scale(flat, 1, flat); g.deleteAttribute("uv1"); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial()); m.name = name; scene.add(m); }
+  return { shape, tris: [near.index!.count / 3, middle.index!.count / 3, bark.index!.count / 3], glb: base64(await new GLTFExporter().parseAsync(scene, { binary: true }) as ArrayBuffer) };
 };
 
 const show = async (list: Baked[], piece: "near" | "middle") => {

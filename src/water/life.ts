@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { company } from "../bodies";
 import { lots, me } from "../core";
 import { layers } from "../world";
+import { shod } from "../pistes/shod";
 import { boat } from "./boats";
 import { comfort } from "./comfort";
 import { type Guest, guestsAt } from "./guests";
@@ -11,14 +12,14 @@ import { settled } from "./settle";
 import { type Act, aside, strideOf, swayAt } from "./stride";
 import { type Edges, lane, onward, type Ride, roundThings, STEP, type Stop, whereOn } from "./lane";
 
-interface Skater { ride: Ride; pace: number; kind: number; size: number; act: Act; seed: number }
+interface Skater { ride: Ride; pace: number; calm: boolean; kind: number; size: number; act: Act; seed: number }
 interface Afloat { ride: Ride; what: number; pace: number; crew: { kind: number; act: number[]; seed: number }[] }
 const chance = lots(4177), between = ([a, b]: number[]) => a + (b - a) * chance();
 const anyone = () => Math.floor(chance() * 4096);
 export const openIce = (snow: number) => snow >= rules.skating;
 export const wanted = (metres: number, every: number, most: number) => Math.min(most, Math.round(metres / every));
 export const waterside = async (scene: THREE.Scene, world: { snow: () => number; month: () => number}) => {
-  const folk = await company(scene), { list } = folk, fleet = rules.kinds.map((k) => boat(k.name, rules.room)), skaters: Skater[] = [], afloat: Afloat[] = [];
+  const folk = await company(scene), boots = await shod(scene, folk, false, rules.skaters.most), { list } = folk, fleet = rules.kinds.map((k) => boat(k.name, rules.room)), skaters: Skater[] = [], afloat: Afloat[] = [];
   for (const m of fleet) scene.add(m);
   const pose = (kind: number, name: string, fast = 1) => { const [first, count, fps] = list[kind].acts[name] ?? list[kind].acts.stand; return [first, count, fps * fast, chance() * count]; };
   const warm = comfort(scene), poses = new WeakMap<Place | Guest, { kind: number; act: number[]; size: number; seed: number }>();
@@ -36,7 +37,7 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
   const skate = (dt: number, now: number, open: boolean) => {
     const { every, most, pace, size, sway, edge, dream, calm } = rules.skaters, clear = me.dream ? dream : edge, want = open ? wanted(near.length * STEP, every, most) : 0;
     while (skaters.length > want) skaters.pop();
-    if (skaters.length < want) { const ride = start(); if (ride) { const kind = Math.floor(chance() * list.length), fast = between(pace); skaters.push({ ride: { ...ride, side: 0.12 + chance() * 0.8 }, pace: fast, kind, size: between(size), act: strideOf(list[kind].acts, fast, chance() < calm, chance()), seed: anyone() }); } }
+    if (skaters.length < want) { const ride = start(); if (ride) { const kind = Math.floor(chance() * list.length), fast = between(pace), slow = chance() < calm; skaters.push({ calm: slow, ride: { ...ride, side: 0.12 + chance() * 0.8 }, pace: fast, kind, size: between(size), act: strideOf(list[kind].acts, fast, slow, chance()), seed: anyone() }); } }
     for (let k = skaters.length - 1; k >= 0; k -= 1) {
       const p = skaters[k];
       p.ride = onward(lane, p.ride, p.pace * dt);
@@ -44,7 +45,7 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
       if (!at || gone(at)) { skaters.splice(k, 1); continue; }
       const { right, turn: veer } = swayAt(p.act, now), nx = Math.sin(at.face), ny = -Math.cos(at.face);
       const dx = at.x - me.x, dy = at.y - me.y, over = right * sway + (me.lift < 3 ? aside(dx * Math.cos(at.face) + dy * Math.sin(at.face), dx * nx + dy * ny + right * sway) : 0);
-      folk.put(p.kind, at.x + nx * over, at.y + ny * over, at.z + 0.02, at.face + veer * 0.18, p.size, p.act, p.seed);
+      boots.put(p.kind, p.calm ? "skate-calm" : "skate", { x: at.x + nx * over, y: at.y + ny * over, z: at.z + 0.005, face: at.face + veer * 0.18 }, p.size, p.act, p.seed);
     }
   };
   const float = (dt: number, now: number, open: boolean) => {
@@ -92,7 +93,7 @@ export const waterside = async (scene: THREE.Scene, world: { snow: () => number;
   };
   return (dt: number, now: number) => {
     look();
-    folk.begin();
+    boots.begin();
     const shown = me.lift < 90 && layers().people, snow = world.snow(), month = world.month(), [from, to] = rules.boats.months;
     warm.tend(openIce(snow), snow >= 0.6);
     skate(dt, now, shown && openIce(snow));
