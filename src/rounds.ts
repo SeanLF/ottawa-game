@@ -13,11 +13,14 @@ import { garage, packed, type Vehicle, type Yard } from "./wheels";
 import rules from "./winter.json";
 
 interface Way { kind: number; ends: [number, number]; at: number[]; far: number[]; long: number; fits: boolean | null; done: number }
-interface Small extends Box { fleet: string; row: Round; kind: number; way: number; forth: boolean; s: number; face: number; wait: number; slot: number; paint: number; gear: Gear; aim: number; clear: boolean; looked: number }
+interface Seen { kind: number; slot: number; x: number; y: number; z: number; dx: number; dy: number; v: number; paint: number; gear: Gear }
+/** Where a machine of another area is just now: the canal's blower on the ice, for example. `aim` is the side its chute throws to, 0 right or 1 left; `clear` is false while somebody stands there. */
+export interface Visit { x: number; y: number; z: number; face: number; v: number; works: boolean; aim?: number; clear?: boolean }
+interface Small extends Box, Seen { fleet: string; row: Round; way: number; forth: boolean; s: number; face: number; wait: number; aim: number; clear: boolean; looked: number }
 export interface Around { land: Terrain; deck: (x: number, y: number) => number | null; people: () => { x: number; y: number }[]; sweep: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
-const GRID = 64, LOOK = 1.5, TURN = 1.3, NEAR = 32, TRAIL = 36, { reach, first, apart, crossing } = rules.beat;
+const GRID = 64, LOOK = 1.5, TURN = 1.3, NEAR = 32, TRAIL = 36, VISITORS = 4, { reach, first, apart, crossing } = rules.beat;
 export const rounds = async (scene: THREE.Scene, raw: number[][], streets: number[][], { land, deck, people, sweep }: Around) => {
-  const list = await fetch("/models/rides/small-4.json").then((r) => { if (!r.ok) throw new Error(`small.json ${r.status}`); return r.json() as Promise<Vehicle[]>; }), rows: Round[] = rules.rounds, most = rows.reduce((a, r) => a + r.most, 0), yard: Yard = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), list, most, true), flashes = beacons(scene, 8), throws = plume(scene);
+  const list = await fetch("/models/rides/small-4.json").then((r) => { if (!r.ok) throw new Error(`small.json ${r.status}`); return r.json() as Promise<Vehicle[]>; }), rows: Round[] = rules.rounds, most = rows.reduce((a, r) => a + r.most, 0) + VISITORS, yard: Yard = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), list, most, true), flashes = beacons(scene, 8), throws = plume(scene, 24);
   const chance = lots(Math.floor(Math.random() * 1e9) + 5), meets = new Map<number, number[]>(), near = new Map<string, Set<number>>(), out2: Small[] = [], place = new THREE.Matrix4(), ahead = new THREE.Vector3(), up = new THREE.Vector3(), left = new THREE.Vector3(), tone = new THREE.Vector4(), tilt = new THREE.Matrix4(), lean = new THREE.Euler();
   const ways: Way[] = raw.map(([kind, a, b, , ...at], k) => {
     const far = [0];
@@ -100,9 +103,41 @@ export const rounds = async (scene: THREE.Scene, raw: number[][], streets: numbe
     m.x += m.dx * m.v * dt; m.y += m.dy * m.v * dt;
     if (works) sweep(m, m.x + m.dx * m.row.reachOut, m.y + m.dy * m.row.reachOut, m.dx, m.dy, m.row.blade, uni.uT.value);
   };
+  const show = (m: Seen, far: number, climb: number, pace: number): void => {
+    ahead.set(m.dx * 2, climb, -m.dy * 2).normalize();
+    left.set(-m.dy, 0, -m.dx);
+    up.crossVectors(ahead, left).normalize();
+    if (up.y < 0) up.negate();
+    left.crossVectors(up, ahead);
+    place.makeBasis(left, up, ahead).setPosition(m.x, m.z + 0.02, -m.y);
+    const { gear } = m, { belts, jets = [], lamps } = yard.list[m.kind], load = Math.min(1, m.v / pace);
+    if (far < NEAR && jets.some((j) => j.fume)) place.multiply(tilt.makeRotationFromEuler(lean.set(...tremble(uni.uT.value + m.slot, load))));
+    if (far < 70 && me.lift < 40) for (const jet of jets) throws.put(place, jet, jet.fume ? 0.55 + 0.45 * load : gear.flow, m.z, m.dx * m.v, m.dy * m.v, gear.chute);
+    if (lamps?.length && far < 200) flashes.put(place, lamps);
+    yard.cars.setGeometryIdAt(m.slot, yard.shapeAt[m.kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1)]).setMatrixAt(m.slot, place);
+    yard.shade.setGeometryIdAt(m.slot, yard.shadeAt[m.kind * 2 + 1]).setMatrixAt(m.slot, place);
+    yard.cars.setVisibleAt(m.slot, true);
+    yard.shade.setVisibleAt(m.slot, far < 90 && uni.uNight.value < 0.8);
+    yard.cars.setColorAt(m.slot, tone.set(m.paint, belts ? gear.left : (gear.left + gear.right) / 2, belts ? gear.right : gear.brush, lever(m.v < 0.2, gear.lift, gear.chute)) as unknown as THREE.Color);
+  };
+  const callers: (Seen & { pose: () => Visit | null; here: boolean })[] = [];
+  const visit = (m: (typeof callers)[number], dt: number): void => {
+    const now = m.pose(), far = now ? Math.hypot(now.x - me.x, now.y - me.y) : Infinity;
+    if (!now || far > reach) { if (m.here) { yard.cars.setVisibleAt(m.slot, false); yard.shade.setVisibleAt(m.slot, false); m.here = false; } return; }
+    const was = Math.atan2(m.dy, m.dx), turn = m.here ? Math.atan2(Math.sin(now.face - was), Math.cos(now.face - was)) : 0, works = now.works && now.v > 0.2;
+    m.gear = geared(m.gear, { ahead: now.v * dt, turn, gauge: yard.list[m.kind].belts ?? 0, works, dt, aim: now.aim, clear: now.clear });
+    Object.assign(m, { x: now.x, y: now.y, z: now.z, v: now.v, dx: Math.cos(now.face), dy: Math.sin(now.face), here: true });
+    show(m, far, 0, now.v || 1);
+  };
   let dream = me.dream, early = 240;
   return {
     boxes: (): readonly Small[] => out2,
+    /** Another area drives a machine of this fleet: it says every frame where, and gets belts, brush, chute, lamp and flying snow for it. */
+    invite: (id: string, paint: string, pose: () => Visit | null): void => {
+      const kind = yard.list.findIndex((m) => m.id === id), slot = callers.length < VISITORS ? yard.slots.pop() : undefined;
+      if (kind < 0 || slot === undefined) { console.warn("no snow machine to lend", id); return; }
+      callers.push({ kind, slot, x: 0, y: 0, z: 0, dx: 1, dy: 0, v: 0, paint: packed(new THREE.Color(paint)), gear: still(), pose, here: false });
+    },
     posts: (x: number, y: number) => out2.filter((m) => Math.abs(m.x - x) < 8 && Math.abs(m.y - y) < 8).flatMap((m) => room(m).map(([d, r]) => ({ x: m.x + m.dx * d, y: m.y + m.dy * d, r, moving: true }))),
     step: (dt: number, snow: number) => {
       if (dream !== me.dream) { dream = me.dream; early = 240; for (const w of ways) w.fits = null; }
@@ -116,25 +151,12 @@ export const rounds = async (scene: THREE.Scene, raw: number[][], streets: numbe
         const far = Math.hypot(m.x - me.x, m.y - me.y), za = height(m.x + m.dx, m.y + m.dy), zb = height(m.x - m.dx, m.y - m.dy);
         if (far > reach * 1.15 || za === null || zb === null) { gone(k); continue; }
         m.z += ((za + zb) / 2 - m.z) * Math.min(1, dt * 9);
-        ahead.set(m.dx * 2, za - zb, -m.dy * 2).normalize();
-        left.set(-m.dy, 0, -m.dx);
-        up.crossVectors(ahead, left).normalize();
-        if (up.y < 0) up.negate();
-        left.crossVectors(up, ahead);
-        place.makeBasis(left, up, ahead).setPosition(m.x, m.z + 0.02, -m.y);
-        const { gear, row } = m, { belts, jets = [], lamps } = yard.list[m.kind], load = Math.min(1, m.v / row.pace);
-        if (far < NEAR && jets.some((j) => j.fume)) place.multiply(tilt.makeRotationFromEuler(lean.set(...tremble(uni.uT.value + m.slot, load))));
-        if (far < 70 && me.lift < 40) for (const jet of jets) throws.put(place, jet, jet.fume ? 0.55 + 0.45 * load : gear.flow, m.z, m.dx * m.v, m.dy * m.v, gear.chute);
-        if (lamps?.length && far < 200) flashes.put(place, lamps);
-        yard.cars.setGeometryIdAt(m.slot, yard.shapeAt[m.kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1)]).setMatrixAt(m.slot, place);
-        yard.shade.setGeometryIdAt(m.slot, yard.shadeAt[m.kind * 2 + 1]).setMatrixAt(m.slot, place);
-        yard.cars.setVisibleAt(m.slot, true);
-        yard.shade.setVisibleAt(m.slot, far < 90 && uni.uNight.value < 0.8);
-        yard.cars.setColorAt(m.slot, tone.set(m.paint, belts ? gear.left : (gear.left + gear.right) / 2, belts ? gear.right : gear.brush, lever(m.v < 0.2, gear.lift, gear.chute)) as unknown as THREE.Color);
+        show(m, far, za - zb, m.row.pace);
       }
+      for (const m of callers) visit(m, dt);
       flashes.end();
       throws.end();
-      yard.cars.visible = yard.shade.visible = out2.length > 0;
+      yard.cars.visible = yard.shade.visible = out2.length > 0 || callers.some((m) => m.here);
     },
   };
 };
