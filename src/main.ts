@@ -81,7 +81,6 @@ import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
 import { deaf, wakes } from "./sound/ear";
 import { listens } from "./sound/listens";
-import { post } from "./chrome/toasts";
 import { music } from "./sound/music";
 import { lies } from "./sound/mix";
 import { feet, steps as treads } from "./sound/steps";
@@ -417,8 +416,8 @@ const reveal = (raw: number, now: number): void => {
   if (curtain.phase !== "open") return;
   lifted = clock;
   performance.mark("open");
-  wakes();
-  window.setTimeout(() => { if (deaf()) post({ title: "Press any key once to turn the sound on", line: "The browser keeps a page silent until then. A controller does not count.", symbol: "speaker.slash.fill", least: 20_000 }); }, 4000);
+  wakes((yes) => { if (yes) show("mute", false); });
+  window.setTimeout(() => { show("mute", deaf()); }, 2500);
   shoot = now + KEPT / 2;
   if (!curtain.missing.length) return;
   const lacking = `opened without ${[...curtain.missing, ...doors.lacking(NEAR)].join(", ")}`;
