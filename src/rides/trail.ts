@@ -3,12 +3,12 @@ import { patch, uni } from "../core";
 
 const SPOTS = 200, LIFT = 0.055, FADES = 40;
 /** Lines that runners or blades leave behind: a band that forgets its oldest piece, so it never grows. `wide` in metres, `every` the length of a piece, `broken` how much shows at vSpot or after vRun metres, as GLSL. */
-export const trail = (scene: THREE.Scene, lines: number, wide: number, every: number, name: string, broken = "1.0") => {
+export const trail = (scene: THREE.Scene, lines: number, wide: number, every: number, name: string, broken = "1.0", tone = 0x9fb0c2) => {
   const at = new Float32Array(lines * SPOTS * 6), age = new Float32Array(lines * SPOTS * 2), run = new Float32Array(lines * SPOTS * 2), gone = new Float32Array(lines), index: number[] = [], last = Array.from({ length: lines }, () => [NaN, NaN, NaN]), ends = new Int32Array(lines), g = new THREE.BufferGeometry();
   for (let l = 0; l < lines; l += 1) for (let k = 0; k < SPOTS; k += 1) { const a = (l * SPOTS + k) * 2, b = (l * SPOTS + (k + 1) % SPOTS) * 2; index.push(a, a + 1, b, b, a + 1, b + 1); }
   const place = new THREE.BufferAttribute(at, 3).setUsage(THREE.DynamicDrawUsage), old = new THREE.BufferAttribute(age, 1).setUsage(THREE.DynamicDrawUsage), come = new THREE.BufferAttribute(run, 1).setUsage(THREE.DynamicDrawUsage);
   g.setAttribute("position", place).setAttribute("age", old).setAttribute("run", come).setAttribute("normal", new THREE.BufferAttribute(new Float32Array(at.length).map((_, k) => (k % 3 === 1 ? 1 : 0)), 3)).setIndex(index);
-  const look = patch(new THREE.MeshStandardMaterial({ color: 0x9fb0c2, roughness: 0.6, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }), `trail ${name}`, "attribute float age; attribute float run; varying float vAge; varying float vRun; varying vec2 vSpot;", "vAge = age; vRun = run; vSpot = position.xz;", "varying float vAge; varying float vRun; varying vec2 vSpot;", { color_fragment: `ploughed = 1.0; diffuseColor.a *= vAge * 0.62 * (${broken});` }), mesh = new THREE.Mesh(g, look);
+  const look = patch(new THREE.MeshStandardMaterial({ color: tone, roughness: 0.6, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }), `trail ${name}`, "attribute float age; attribute float run; varying float vAge; varying float vRun; varying vec2 vSpot;", "vAge = age; vRun = run; vSpot = position.xz;", "varying float vAge; varying float vRun; varying vec2 vSpot;", { color_fragment: `ploughed = 1.0; diffuseColor.a *= vAge * 0.62 * (${broken});` }), mesh = new THREE.Mesh(g, look);
   mesh.name = "trail";
   mesh.frustumCulled = false;
   mesh.receiveShadow = true;

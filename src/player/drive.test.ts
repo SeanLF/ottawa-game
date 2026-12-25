@@ -33,3 +33,13 @@ test("the hand brake lets the back slide out, and without it the tyres catch the
   const m = { ...parked(), vx: 17 }, slid = drove("car", { side: 1, hand: true, go: 0.5 }, 0.8, m).m.drift, caught = drove("car", { go: 0.5 }, 1.5, m).m.drift;
   assert.ok(slid > 0.4 && caught < 0.1, `${slid} ${caught}`);
 });
+test("a drift goes on without the hand brake while he keeps the gas down and steers, and the car never spins round", () => {
+  const m = { ...parked(), vx: 18 };
+  drove("car", { side: 1, hand: true, go: 1 }, 0.5, m);
+  let deepest = 0, least = 1;
+  for (let k = 0; k < 24; k += 1) { drove("car", { side: 1, go: 1 }, 0.125, m); const nose = Math.abs(Math.atan2(Math.sin(m.face - Math.atan2(m.vy, m.vx)), Math.cos(m.face - Math.atan2(m.vy, m.vx)))); deepest = Math.max(deepest, nose); if (k > 2) least = Math.min(least, m.drift); }
+  assert.ok(least > 0.25 && deepest > 0.35 && deepest < 1 && speed(m) > 9, `slides ${least}, nose ${deepest}, ${speed(m)} m/s`);
+  drove("car", { side: -1, go: 1 }, 0.45, m);
+  drove("car", { go: 0.6 }, 1, m);
+  assert.ok(m.drift < 0.12, `caught ${m.drift}`);
+});

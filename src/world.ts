@@ -10,7 +10,7 @@ const saved = (): unknown => { try { const was = JSON.parse(localStorage.getItem
 const first = () => restored(url.has("still") ? {} : { ...saved() as object, game: sessionStorage.getItem("game") }, {
   ...(url.has("hour") && { hour: Number(url.get("hour")) }), ...(url.has("season") && { month: monthOf[url.get("season") as Season] }), ...(url.has("month") && { month: Number(url.get("month")) }),
   ...((url.has("hour") || url.has("month")) && { now: false }), ...(url.has("now") && { now: true }), ...(url.has("dream") && { style: url.get("dream") === "1" ? "solarpunk" : "today" }), ...(url.has("style") && { style: url.get("style") }), ...(!url.has("hour") && versionOf(url.get("style") as State["style"]) && { hour: versionOf(url.get("style") as State["style"])?.hour, now: false }),
-  ...(url.has("game") && { game: url.get("game") }), ...(url.has("ride") && { ride: url.get("ride") }), ...(url.has("camera") && { camera: url.get("camera") }),
+  ...(url.has("game") && { game: url.get("game") }), ...(url.has("ride") && { ride: url.get("ride") }), ...(url.has("fly") && { fly: url.get("fly") }), ...(url.has("camera") && { camera: url.get("camera") }),
 });
 let state: State = first();
 export const world = {

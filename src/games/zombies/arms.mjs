@@ -5,7 +5,8 @@ import { io } from "../../people/source.mjs";
 import { writer } from "../../../glb.mjs";
 import { armed } from "./grip.ts";
 
-const [folk, pistol, out = folk] = process.argv.slice(2), WHO = "Male_Adult_08", TAKE = 2, LONG = 0.205, GRIP = [-0.02, -0.02, 0], body = bodyOf(WHO), { of, eye, held, size, moved, bones } = armed(body);
+/** The arms for his own eyes and the poses for the others: `short` with both hands before him, `long` with a stock at the shoulder. The second half of the rows is the same walk at the moment of a shot. */
+const [folk, holds = "short", out = folk] = process.argv.slice(2), WHO = "Male_Adult_08", TAKE = `3-${holds}`, body = bodyOf(WHO), { of, eye, held, size, moved, bones } = armed(body, holds), kick = armed(body, holds, true);
 for (const name of [`arms-${TAKE}.glb`, `armed-${TAKE}.bones`, `armed-${TAKE}.json`]) if (existsSync(`${out}/${name}`)) throw new Error(`${name} is there already and the page may read it: choose a new name here and in the game`);
 const write = writer(io, true), number = (v) => +v.toFixed(4), at = [], up = [], uv = [], index = [], garb = [];
 const { parts } = JSON.parse(readFileSync(`${PEOPLE}/bound/${WHO}.json`, "utf8")), skin = parts.find((p) => p.slot.endsWith("_body")), ARM = /^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)/, spots = new Map();
@@ -27,24 +28,18 @@ for (const t of skin.t) {
 }
 console.log(`arms ${await write(`${out}/arms-${TAKE}.glb`, at, up, { TEXCOORD_0: ["VEC2", 2, Float32Array, uv, false] }, index)} triangles`, new Box3().setFromArray(at));
 
-const gun = { at: [], up: [], tone: [], index: [] }, turn = new Matrix4().makeRotationY(-Math.PI / 2), low = new Vector3(Infinity, Infinity, Infinity), high = low.clone().negate();
-for (const node of (await io.read(pistol)).getRoot().listNodes()) for (const p of node.getMesh()?.listPrimitives() ?? []) {
-  const base = gun.at.length / 3, P = p.getAttribute("POSITION"), N = p.getAttribute("NORMAL"), I = p.getIndices(), tone = p.getMaterial().getBaseColorFactor(), m = new Matrix4().fromArray(node.getWorldMatrix());
-  for (let k = 0; k < P.getCount(); k += 1) { const v = new Vector3(...P.getElement(k, [])).applyMatrix4(m); low.min(v); high.max(v); gun.at.push(...v.toArray()); gun.up.push(...new Vector3(...N.getElement(k, [])).transformDirection(turn).toArray()); gun.tone.push(...tone); }
-  for (let k = 0; k < I.getCount(); k += 1) gun.index.push(base + I.getScalar(k));
-}
-const by = LONG / (high.x - low.x), v = new Vector3();
-for (let k = 0; k < gun.at.length; k += 3) { v.fromArray(gun.at, k).sub(new Vector3(...GRIP)).multiplyScalar(by).applyMatrix4(turn); v.toArray(gun.at, k); }
-if (!existsSync(`${out}/pistol-1.glb`)) console.log(`gun ${await write(`${out}/pistol-1.glb`, gun.at, gun.up, { COLOR_0: ["VEC4", 4, Float32Array, gun.tone, false] }, gun.index)} triangles, ${by.toFixed(3)} m a unit`, new Box3().setFromArray(gun.at));
-
-const me = JSON.parse(readFileSync(`${folk}/me.json`, "utf8")), raw = readFileSync(`${folk}/me.bones`), rows = new Uint16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)), kept = keptOf(body.names).map((n) => body.names.indexOf(n)), wide = kept.length * 12, spine = kept.indexOf(of("spine_05")), last = me.acts.look[0] + me.acts.look[1], poses = rows.slice(0, last * wide), mounts = [];
+const me = JSON.parse(readFileSync(`${folk}/me.json`, "utf8")), raw = readFileSync(`${folk}/me.bones`), rows = new Uint16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)), kept = keptOf(body.names).map((n) => body.names.indexOf(n)), wide = kept.length * 12, spine = kept.indexOf(of("spine_05")), last = me.acts.look[0] + me.acts.look[1], poses = new Uint16Array(last * 2 * wide), mounts = [];
 if (kept.length !== me.bones) throw new Error(`${kept.length} bones here, ${me.bones} in me.json`);
 const flat = (m) => { const e = m.elements; return [e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]]; };
-for (let f = 0; f < last; f += 1) {
-  const c = Array.from(rows.slice((f * kept.length + spine) * 12, (f * kept.length + spine + 1) * 12), DataUtils.fromHalfFloat), chest = new Matrix4().set(...c, 0, 0, 0, 1);
-  for (const b of bones) poses.set(flat(chest.clone().multiply(moved[b])).map(half), (f * kept.length + kept.indexOf(b)) * 12);
-  mounts.push(...flat(chest.multiply(new Matrix4().makeTranslation(held))).map(number));
-}
+[[moved, held, null], [kick.moved, kick.held, kick.lift]].forEach(([arms, grip, lift], turn) => {
+  poses.set(rows.slice(0, last * wide), turn * last * wide);
+  for (let f = 0; f < last; f += 1) {
+    const c = Array.from(rows.slice((f * kept.length + spine) * 12, (f * kept.length + spine + 1) * 12), DataUtils.fromHalfFloat), chest = new Matrix4().set(...c, 0, 0, 0, 1);
+    for (const b of bones) poses.set(flat(chest.clone().multiply(arms[b])).map(half), ((turn * last + f) * kept.length + kept.indexOf(b)) * 12);
+    const mount = chest.multiply(new Matrix4().makeTranslation(grip));
+    mounts.push(...flat(lift ? mount.multiply(new Matrix4().makeRotationFromQuaternion(lift)) : mount).map(number));
+  }
+});
 writeFileSync(`${out}/armed-${TAKE}.bones`, poses);
-writeFileSync(`${out}/armed-${TAKE}.json`, JSON.stringify({ frames: last, eye: eye.clone().sub(held).toArray().map(number), size: number(size), mounts }));
+writeFileSync(`${out}/armed-${TAKE}.json`, JSON.stringify({ frames: last * 2, eye: eye.clone().sub(held).toArray().map(number), size: number(size), mounts }));
 console.log(`${last} rows, eye ${eye.toArray().map(number)}, grip ${held.toArray().map(number)}`);
