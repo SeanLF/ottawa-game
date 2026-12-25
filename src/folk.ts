@@ -55,7 +55,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     return (w.open = bad / n < 0.15);
   };
   const { all } = draw;
-  let rule: Rule | null = null;
+  let rule: Rule | null = null, street: Rule | null = null;
   const people: Person[] = [], act = (kind: number, name: string, pace = 0): number[] => { const [first, count, fps, speed] = all[kind].acts[name]; return [first, count, speed ? fps * pace / speed : fps * (0.9 + chance() * 0.2), chance() * count]; };
   const parts = new WeakMap<Person, Part>();
   const enter = (does: Member, habit: string, pace: number, rain: number, kind: number, rest: Omit<Person, "kind" | "act" | "own" | "size" | "pace">, lead?: Person): Person => { const shown = doing(does, does.carry, rain).act, one: Person = { ...rest, kind, size: does.size, pace, act: act(kind, shown, pace / does.size), own: Math.floor(chance() * 4096) }; people.push(one); parts.set(one, { habit, does, shown, lead, rolled: 0, look: 0, kid: false, nerves: { scare: null, calm: {} }, plays: shown }); return one; };
@@ -267,7 +267,7 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
     rule?.begin(people, dt);
     for (const p of people) {
       if (p.shy && (p.shy.left -= dt) < 0) p.shy = undefined;
-      const wasX = p.x, wasY = p.y, part = parts.get(p), order = part && rule ? rule.of(p) : null;
+      const wasX = p.x, wasY = p.y, part = parts.get(p), order = part ? rule?.of(p) ?? street?.of(p) ?? null : null;
       if (part && order) obey(p, part, order, rain);
       else if (part?.told) { part.told = undefined; part.plays = ""; }
       const lead = part?.lead, flee = !order && rush && !lead && dodge(p.x, p.y, rush);
@@ -319,6 +319,6 @@ export const folk = async (scene: THREE.Scene, world: World, own?: number[][], d
   /** Animals nobody sits on: they stand where they were left. */
   const herd: { kind: number; x: number; y: number; z: number; face: number }[] = [];
   const rest = (): void => { draw.begin(); goods?.begin(); pack?.begin(); };
-  return { step, rest, people, parts, dogs: pets, child, spared, herd, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, hire: draw.hire, beast: draw.beast, rule: (to: Rule | null): void => { rule = to; } };
+  return { step, rest, people, parts, dogs: pets, child, spared, herd, nameOf: (p: Person): string => all[p.kind].id, alight, learn: draw.learn, hire: draw.hire, beast: draw.beast, rule: (to: Rule | null): void => { rule = to; }, minds: (to: Rule): void => { street = to; } };
 };
 export type Folk = Awaited<ReturnType<typeof folk>>;
