@@ -4,6 +4,7 @@ import type { Module, Spot } from "..";
 import { input } from "../../controls";
 import { me, uni } from "../../core";
 import type { Dog, Order, Person, PetOrder } from "../../folk";
+import { happen } from "../../happens.ts";
 import { rumble } from "../../player/feel";
 import type { Kind } from "../register";
 import { type Door, doorNear, type Nearing, nearing, SHUT } from "../shelter";
@@ -139,7 +140,7 @@ export const start: Module["start"] = async (stage, row) => {
       m.soul = next(m.soul, { t, fear: m.fear, bite: m.bite, shot: m.shot, cures: m.kind.hit === "cured", spared: m.safe || m.healed, calms: rules.calms * (0.7 + 0.6 * roll(b, 0.33)), turns: rules.turns + rules.longer * roll(b, 0.41) });
       if (m.soul.state === "bitten" && state !== "bitten") ever += 1;
       if (state === "turning" && m.soul.state === "zombie") { m.heading = b.face; m.pace = paceOf(b, m.kind); m.hits = 0; }
-      if (m.soul.state === "cured") m.healed = true;
+      if (m.soul.state === "cured") { if (!m.healed && (isDog(b) || !crowd.child(b))) happen("cured", isDog(b) ? "dog" : "adult"); m.healed = true; }
       m.bite = m.shot = false;
     }
   };
@@ -178,6 +179,7 @@ export const start: Module["start"] = async (stage, row) => {
   const finish = (bit: boolean, t: number): void => {
     const now = { lasts: begun < 0 ? 0 : Math.floor(t - begun), hits: hit }, was = best.read(), top = better(was, now), fresh = top === now;
     over = bit ? "bitten" : "won";
+    happen("over", bit ? "zombies lost" : "zombies won", now.lasts);
     if (!quietly) best.keep(top);
     ends = { since: performance.now() / 1000, bitten: bit, end: {
       title: bit ? `You lasted ${minutes(now.lasts)}` : "All zombies are down",

@@ -1,0 +1,37 @@
+import { climate } from "../calendar";
+import { me } from "../core";
+import { type Event, onHappen } from "../happens.ts";
+import { restoredAs } from "../state";
+import { world } from "../world";
+import table from "./feats.json";
+import places from "./places.json";
+import { both, type Feat, type Going, raise, row, shape } from "./rules.ts";
+import { begun, type Memory, watch } from "./watch.ts";
+
+const KEY = "feats", EVERY = 0.1;
+export const feats: readonly Feat[] = table.map((r) => row.parse(r));
+const saved = (): object => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {}; } catch { return {}; } };
+let going: Going = { kept: restoredAs(shape, saved()), times: {} }, memory: Memory | null = null, line: Feat[] = [], view = { won: going.kept.won, now: null as Feat | null };
+const ears = new Set<() => void>(), told = (): void => { view = { won: going.kept.won, now: line[0] ?? null }; ears.forEach((f) => { f(); }); };
+const keep = (): void => { localStorage.setItem(KEY, JSON.stringify(both(going.kept, restoredAs(shape, saved())))); };
+const heard = (e: Event): void => {
+  const { month, hour, style } = world.get(), next = raise(feats, going, e, { t: performance.now() / 1000, month, hour, city: style }, Date.now());
+  going = next.going;
+  if (!next.won.length) return;
+  line = [...line, ...next.won];
+  keep();
+  told();
+};
+onHappen(heard);
+addEventListener("pagehide", keep);
+export const honours = {
+  get: () => view,
+  on: (f: () => void) => { ears.add(f); return () => { ears.delete(f); }; },
+  next: (): void => { line = line.slice(1); told(); },
+  step: (t: number, { out, snowing }: { out: boolean; snowing: number }): void => {
+    if (memory && t - memory.t < EVERY) return;
+    const { ride, month } = world.get(), sight = { t, x: me.x, y: me.y, lift: me.lift, tilt: me.tilt, ride, season: climate(month).season, snowing, out }, next = watch(memory ?? begun(sight), sight, places);
+    memory = next.memory;
+    next.events.forEach(heard);
+  },
+};
