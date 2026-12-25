@@ -6,6 +6,7 @@ import { chillOf } from "./people/clothes";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gather } from "./batch";
 import { chrome } from "./chrome";
+import { show } from "./chrome/view";
 import { type Block, raise, raze, SHARED, tend } from "./city/block";
 import { rests } from "./city/arrival";
 import { growth } from "./city/growth";
