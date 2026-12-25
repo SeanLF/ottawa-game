@@ -25,23 +25,24 @@ export const plume = (scene: THREE.Scene, most = 12) => {
   puff.setAttribute("position", sheet.attributes.position).setAttribute("root", root).setAttribute("way", way).setAttribute("drift", drift);
   const mesh = new THREE.Mesh(puff, new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { uT: uni.uT, uNight: uni.uNight, cloud: { value: clouds() } },
-    vertexShader: `attribute vec4 root; attribute vec4 way; attribute vec4 drift; uniform float uT; varying vec2 at2; varying float thin; varying float fume; varying float hard;
+    vertexShader: `attribute vec4 root; attribute vec4 way; attribute vec4 drift; uniform float uT; varying vec2 at2; varying float thin; varying float fume; varying float hard; varying float above;
 float h1(float n) { return fract(sin(n * 91.345) * 47453.5453); }
 void main() {
   float k = float(gl_InstanceID % ${EACH}), a = h1(k + 0.5), b = h1(k + 17.2), c = h1(k + 43.7), d = h1(k + 71.0), mist = step(0.58, c), lasts = drift.y, t = fract(uT / lasts + a), s = t * lasts; fume = step(0.5, way.w); hard = (1.0 - fume) * (1.0 - mist);
   vec3 side = vec3(b - 0.5, d - 0.5, h1(k + 97.0) - 0.5), push = vec3(drift.x, 0.0, drift.z), at = root.xyz, speed; float size, turn = a * 6.28318, stretch = 0.0;
   if (fume > 0.5) { speed = vec3(0.0, 0.75 + 0.24 * s, 0.0); at += vec3(0.0, 0.75 * s + 0.12 * s * s, 0.0) - push * s * 0.85 + side * (0.05 + 0.5 * t) + vec3(sin(uT * 0.7 + k), 0.0, cos(uT * 0.6 + k)) * 0.14 * t; size = 0.18 + (0.7 + 0.5 * d) * t; turn += (d - 0.5) * 2.4 * t; thin = smoothstep(0.0, 0.08, t) * (1.0 - t) * (1.0 - t) * 0.55; }
   else {
-    float fast = length(way.xyz); vec3 go = way.xyz * (0.78 + 0.34 * b) + side * (0.25 + 0.13 * fast); float fall = mix(9.8, 5.6, mist), high = max(0.0, at.y - root.w), lands = (go.y + sqrt(max(0.0, go.y * go.y + 2.0 * fall * high))) / fall, flown = min(s, lands), lying = s - flown;
+    float fast = length(way.xyz); vec3 go = way.xyz * (0.82 + 0.26 * b) + side * (0.22 + 0.10 * fast); float fall = mix(9.8, 7.4, mist), high = max(0.0, at.y - root.w), lands = (go.y + sqrt(max(0.0, go.y * go.y + 2.0 * fall * high))) / fall, flown = min(s, lands), lying = s - flown;
     speed = go - vec3(0.0, fall * flown, 0.0); at += go * flown - vec3(0.0, 0.5 * fall * flown * flown, 0.0) - push * lying; float u = flown / max(lands, 0.05);
-    size = mix(0.018 + 0.05 * b * b, 0.16 + (0.35 + 0.16 * fast) * u * (0.6 + 0.8 * d), mist); stretch = lying > 0.0 ? 0.0 : mix(0.5, 0.16, mist) * length(speed);
-    thin = smoothstep(0.0, 0.05, u) * (1.0 - smoothstep(0.0, ${REST.toFixed(1)}, lying)) * mix(1.0, 0.42 * (1.0 - 0.55 * u), mist); at.y += size * mix(0.3, 0.22, mist);
+    size = mix(0.014 + 0.034 * b * b, 0.13 + (0.30 + 0.15 * fast) * u * (0.6 + 0.8 * d), mist); stretch = lying > 0.0 ? 0.0 : mix(0.16, 0.14, mist) * length(speed);
+    thin = smoothstep(0.0, 0.05, u) * (1.0 - smoothstep(0.0, ${REST.toFixed(1)}, lying)) * mix(0.95, 0.72 * (1.0 - 0.68 * u), mist); at.y += size * mix(0.3, 0.22, mist);
   }
   thin *= drift.w; vec4 v = viewMatrix * vec4(at, 1.0); vec2 along = (viewMatrix * vec4(speed, 0.0)).xy; float l = length(along); along = l > 0.01 && stretch > 0.0 ? along / l : vec2(cos(turn), sin(turn));
-  vec2 q = position.xy * size; q.x *= 1.0 + stretch * min(1.0, l / 3.0); v.xy += along * q.x + vec2(-along.y, along.x) * q.y;
+  vec2 q = position.xy * size; q.x *= 1.0 + stretch * min(1.0, l / 3.0); q = along * q.x + vec2(-along.y, along.x) * q.y; v.xy += q;
+  above = fume > 0.5 ? 1.0 : (at.y + viewMatrix[1][0] * q.x + viewMatrix[1][1] * q.y - root.w) / max(0.04, 0.3 * size);
   at2 = (vec2(step(0.5, d), step(0.5, b)) + 0.02 + 0.96 * (position.xy * vec2(a > 0.5 ? 1.0 : -1.0, 1.0) + 0.5)) * 0.5; gl_Position = thin < 0.004 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * v;
 }`,
-    fragmentShader: `uniform float uNight; uniform sampler2D cloud; varying vec2 at2; varying float thin; varying float fume; varying float hard; void main() { float c = texture2D(cloud, at2).r, a = mix(c, smoothstep(0.12, 0.4, c), hard) * thin; if (a < 0.004) discard;
+    fragmentShader: `uniform float uNight; uniform sampler2D cloud; varying vec2 at2; varying float thin; varying float fume; varying float hard; varying float above; void main() { float c = texture2D(cloud, at2).r, a = mix(c, smoothstep(0.12, 0.4, c), hard) * thin * mix(smoothstep(0.0, 1.0, above), 1.0, hard); if (a < 0.004) discard;
 vec3 snow = mix(mix(vec3(0.80, 0.86, 0.95), vec3(0.97, 0.98, 1.0), c), vec3(0.24, 0.27, 0.36), uNight), smoke = mix(mix(vec3(0.60, 0.62, 0.67), vec3(0.80, 0.82, 0.85), c), vec3(0.22, 0.22, 0.26), uNight); gl_FragColor = vec4(mix(snow, smoke, fume), a);
 #include <colorspace_fragment>
 }`,

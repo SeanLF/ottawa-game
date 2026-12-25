@@ -7,7 +7,7 @@ import { lots, me, uni } from "./core";
 import { type Gear, geared, type Landing, lever, still, throwTo, tremble } from "./crawler.ts";
 import { plume } from "./plume";
 import { along, roadway } from "./roads";
-import { longest, out, type Round, speed, worth } from "./sweeping";
+import { longest, out, room, type Round, speed, worth } from "./sweeping";
 import type { Box } from "./transit/sight";
 import { garage, packed, type Vehicle, type Yard } from "./wheels";
 import rules from "./winter.json";
@@ -17,7 +17,7 @@ interface Small extends Box { fleet: string; row: Round; kind: number; way: numb
 export interface Around { land: Terrain; deck: (x: number, y: number) => number | null; people: () => { x: number; y: number }[]; sweep: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void }
 const GRID = 64, LOOK = 1.5, TURN = 1.3, NEAR = 32, TRAIL = 36, { reach, first, apart, crossing } = rules.beat;
 export const rounds = async (scene: THREE.Scene, raw: number[][], streets: number[][], { land, deck, people, sweep }: Around) => {
-  const list = await fetch("/models/rides/small-3.json").then((r) => { if (!r.ok) throw new Error(`small.json ${r.status}`); return r.json() as Promise<Vehicle[]>; }), rows: Round[] = rules.rounds, most = rows.reduce((a, r) => a + r.most, 0), yard: Yard = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), list, most, true), flashes = beacons(scene, 8), throws = plume(scene);
+  const list = await fetch("/models/rides/small-4.json").then((r) => { if (!r.ok) throw new Error(`small.json ${r.status}`); return r.json() as Promise<Vehicle[]>; }), rows: Round[] = rules.rounds, most = rows.reduce((a, r) => a + r.most, 0), yard: Yard = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), list, most, true), flashes = beacons(scene, 8), throws = plume(scene);
   const chance = lots(Math.floor(Math.random() * 1e9) + 5), meets = new Map<number, number[]>(), near = new Map<string, Set<number>>(), out2: Small[] = [], place = new THREE.Matrix4(), ahead = new THREE.Vector3(), up = new THREE.Vector3(), left = new THREE.Vector3(), tone = new THREE.Vector4(), tilt = new THREE.Matrix4(), lean = new THREE.Euler();
   const ways: Way[] = raw.map(([kind, a, b, , ...at], k) => {
     const far = [0];
@@ -49,7 +49,7 @@ export const rounds = async (scene: THREE.Scene, raw: number[][], streets: numbe
     const way = here[Math.floor(chance() * here.length)], w = ways[way];
     if (w.long < 12 || !fits(w, row)) return;
     const forth = chance() < 0.5, s = w.long * (0.3 + chance() * 0.5), [x, y, ex, ey] = along(w.at, w.far, forth ? s : w.long - s), dx = forth ? ex : -ex, dy = forth ? ey : -ey, kind = yard.list.findIndex((m) => m.id === row.id), { front, rear, wide } = yard.list[kind], far = Math.hypot(x - me.x, y - me.y);
-    if (far < 7 || far > reach || out2.some((o) => Math.hypot(o.x - x, o.y - y) < apart)) return;
+    if (far < 7 || far > reach || out2.some((o) => Math.hypot(o.x - x, o.y - y) < apart) || people().some((p) => Math.hypot(p.x - x, p.y - y) < 3)) return;
     const slot = yard.slots.pop();
     if (slot === undefined) return;
     const one: Small = { fleet: row.id, row, kind, way, forth, s, x, y, z: height(x, y) ?? 0, dx, dy, face: Math.atan2(dy, dx), v: row.pace, wait: 0, slot, front, rear, wide, paint: packed(new THREE.Color(row.paints[Math.floor(chance() * row.paints.length)])), gear: { ...still(), lift: 0 }, aim: 0, clear: true, looked: -1 };
@@ -103,7 +103,7 @@ export const rounds = async (scene: THREE.Scene, raw: number[][], streets: numbe
   let dream = me.dream, early = 240;
   return {
     boxes: (): readonly Small[] => out2,
-    posts: (x: number, y: number) => out2.filter((m) => Math.abs(m.x - x) < 5 && Math.abs(m.y - y) < 5).flatMap((m) => [0, 1, 2, 3].map((q) => m.rear + 0.7 + (m.front - m.rear - 1.1) * q / 3).map((d) => ({ x: m.x + m.dx * d, y: m.y + m.dy * d, r: m.wide / 2 - 0.1, moving: true }))),
+    posts: (x: number, y: number) => out2.filter((m) => Math.abs(m.x - x) < 8 && Math.abs(m.y - y) < 8).flatMap((m) => room(m).map(([d, r]) => ({ x: m.x + m.dx * d, y: m.y + m.dy * d, r, moving: true }))),
     step: (dt: number, snow: number) => {
       if (dream !== me.dream) { dream = me.dream; early = 240; for (const w of ways) w.fits = null; }
       early = Math.max(0, early - 1);

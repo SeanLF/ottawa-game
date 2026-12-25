@@ -5,7 +5,7 @@ import { faults } from "./answers.ts";
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318", up = await fetch(`${CITY}/frame`).then((r) => r.ok, () => false), skip = up ? false : "the data server is away";
 const tiles = ["0/0", "-3/4", "-7/8", "1/3", "2/4"].map((t) => `/tile/${t}`);
 const ask = async (path: string): Promise<unknown> => (await fetch(CITY + path)).json();
-for (const path of [...tiles, "/drives", "/walks", "/names", "/bridges", "/weather", "/indoor", "/faces", "/kinds", "/frame", "/buses", "/live", "/models/rides/transit.json", "/models/kit/furniture.json", "/models/far/index-5.json", "/models/far/squares.json", "/models/folk/seats.json", "/models/index.json", "/models/rides/index.json", "/models/rides/machines-3.json", "/models/rides/small-3.json", "/models/folk/index.json", "/models/folk/riders.json", "/models/shop/index.json", "/models/addresses.json", "/models/finds-names-1.json"]) {
+for (const path of [...tiles, "/drives", "/walks", "/names", "/bridges", "/weather", "/indoor", "/faces", "/kinds", "/frame", "/buses", "/live", "/models/rides/transit.json", "/models/kit/furniture.json", "/models/far/index-5.json", "/models/far/squares.json", "/models/folk/seats.json", "/models/index.json", "/models/rides/index.json", "/models/rides/machines-4.json", "/models/rides/small-4.json", "/models/folk/index.json", "/models/folk/riders.json", "/models/shop/index.json", "/models/addresses.json", "/models/finds-names-1.json"]) {
   test(`the city answers ${path} as the page expects`, { skip }, async () => { assert.deepEqual(faults(path, await ask(path)), []); });
 }
 const cut = (code: string, bytes: number): string => Buffer.from(code, "base64").subarray(bytes).toString("base64");

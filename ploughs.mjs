@@ -8,9 +8,9 @@ import { looksOf, plainer } from "./src/people/plainer.mjs";
 import { io, shellOf } from "./src/people/source.mjs";
 const [rides, set = "machines"] = process.argv.slice(2);
 /** The live page reads the older files, so what is built here gets a new number whenever it changes. */
-const VERSION = 3;
+const VERSION = 4;
 /** What a corner of a machine moves with; src/wheels.ts knows the same numbers. */
-const GEAR = { wheel: 1, linkLeft: 9, linkRight: 10, rollLeft: 11, rollRight: 12, brush: 13, blade: 14, chute: 15 };
+const GEAR = { wheel: 1, linkLeft: 9, linkRight: 10, rollLeft: 11, rollRight: 12, brush: 13, blade: 14, chute: 15, churn: 16 };
 const write = writer(io, true), LIMIT = { near: [0.04, 0.001], far: [0.12, 0.005], ink: [0.35, 0.01] };
 const KIND = { plain: 0, glass: 64, beacon: 96, paint: 128, lamp: 191, brake: 255 }, STEEL = "#8d959a", BLACK = "#17191b", BLADE = "#e2a21c", SAFETY = "#ff5a12", SNOW = "#eef3f8", SALT = "#9a8d78";
 const heap = () => {
@@ -33,6 +33,12 @@ const between = (a, b) => { const p = new Vector3(...a), q = new Vector3(...b), 
 const bar = (h, a, b, r, colour, kind = KIND.plain) => { const { long, m } = between(a, b); h.add(rod(r, long), colour, kind, m); };
 const across = (points, wide) => { const s = new Shape(); points.forEach(([z, y], k) => { if (k) s.lineTo(-z, y); else s.moveTo(-z, y); }); return new ExtrudeGeometry(s, { depth: wide, bevelEnabled: false, curveSegments: 1 }).translate(0, 0, -wide / 2).rotateY(Math.PI / 2); };
 const lump = (seed, detail = 1) => { const round = new IcosahedronGeometry(1, coarse ? 0 : detail); round.deleteAttribute("uv"); round.deleteAttribute("normal"); const g = mergeVertices(round), P = g.attributes.position; for (let k = 0; k < P.count; k += 1) { const [x, y, z] = [P.getX(k), P.getY(k), P.getZ(k)], f = 1 + 0.16 * Math.sin(x * 5.1 + seed) * Math.cos(z * 4.3 + seed * 2) + 0.1 * Math.sin(y * 7 + seed * 3); P.setXYZ(k, x * f, y * f, z * f); } g.computeVertexNormals(); return g; };
+/** A wave of loose snow as long as the blade, thick at one end; it lies along x. */
+const wave = (wide, r0, r1, seed) => {
+  const g = new CylinderGeometry(1, 1, 1, coarse ? 7 : 18, coarse ? 5 : 20).rotateZ(Math.PI / 2); g.deleteAttribute("uv"); g.deleteAttribute("normal"); const m = mergeVertices(g, 1e-3), P = m.attributes.position;
+  for (let k = 0; k < P.count; k += 1) { const u = P.getX(k) + 0.5, y = P.getY(k), z = P.getZ(k), a = Math.atan2(z, y), out = Math.hypot(y, z), end = Math.sin(Math.PI * (0.04 + 0.92 * u)) ** 0.42, r = (r0 + (r1 - r0) * u) * end * (1 + 0.13 * Math.sin(a * 2 + u * 19 + seed) + 0.1 * Math.sin(a * 3 - u * 31 + seed * 2) + 0.07 * Math.sin(a * 5 + u * 53)); P.setXYZ(k, (u - 0.5) * wide + 0.03 * Math.sin(a * 3 + u * 40), Math.cos(a) * r * out, Math.sin(a) * r * out); }
+  m.computeVertexNormals(); return m;
+};
 const load = async (file) => { const { at, up, tone, part, index } = await shellOf(`${rides}/${file}.glb`), by = (list, size) => Array.from({ length: list.length / size }, (_, k) => list.slice(k * size, k * size + size)); return { at: by(at, 3), up: by(up, 3), tone: by(tone, 4), part, index }; };
 const islands = (at, index) => {
   const key = (p) => p.map((v) => Math.round(v * 500)).join(), weld = new Map(), of = at.map((p, k) => { const t = key(p); if (!weld.has(t)) weld.set(t, k); return weld.get(t); }), up = at.map((_, k) => k), root = (k) => { while (up[k] !== k) k = up[k] = up[up[k]]; return k; };
@@ -55,9 +61,11 @@ const blade = (h, { wide, tall, turn, z, y = 0.08, flags = true }) => {
   for (let k = 0; k < 6; k += 1) add(across([[-r * 0.36, 0.12], [-r * 0.44, r * 0.9], [-r * 0.1, r * 1.5], [-r * 0.62, r * 1.1], [-r * 0.66, r * 0.4]], 0.05), BLADE, put((k / 5 - 0.5) * (wide - 0.3), 0, 0));
   add(rod(0.06, wide - 0.2), BLACK, put(0, r * 0.75, -r * 0.62, 0, 0, Math.PI / 2));
   if (flags) for (const s of [-1, 1]) { add(rod(0.018, 1.0, 5), SAFETY, put(s * (wide / 2 - 0.05), tall + 0.42, -0.08)); add(box(0.16, 0.12, 0.02), SAFETY, put(s * (wide / 2 - 0.05), tall + 0.86, -0.08)); }
-  for (let k = 0; k < 9; k += 1) { const u = k / 8, big = 0.2 + 0.2 * (1 - u) + 0.05 * Math.sin(k * 2.3); const m = put((0.5 - u) * wide * 0.98 - 0.05, big * 0.5, 0.24 + 0.05 * Math.sin(k * 3.1), k, k * 2, 0, [wide / 11, big * Math.min(1, tall), big * 0.95 * Math.min(1, tall)]), at = new Vector3().setFromMatrixPosition(own.clone().multiply(m)); h.moving([GEAR.wheel, at.x, at.y * 1.6, at.z], () => add(lump(k * 1.7), SNOW, m)); }
+  const deep = Math.min(1, tall) * 0.36, mid = new Vector3(0, deep * 0.72, deep * 0.62).applyMatrix4(own);
+  h.moving([GEAR.churn, turn, mid.y, mid.z - mid.x * Math.tan(turn)], () => add(wave(wide * 1.02, deep, deep * 0.55, 1.3), SNOW, put(0, deep * 0.72, deep * 0.62)));
+  for (let k = 0; k < 6; k += 1) { const r = deep * (0.16 + 0.1 * Math.sin(k * 2.3)), m = put((k / 5 - 0.5) * wide * 0.9, r * 0.8, deep * 1.75 + 0.06 * Math.sin(k * 3.1), k, k * 2, 0, [r * 1.3, r, r]), at = new Vector3().setFromMatrixPosition(own.clone().multiply(m)); h.moving([GEAR.wheel, at.x, Math.max(0.1, at.y * 1.6), at.z], () => add(lump(k * 1.7), SNOW, m)); }
   const end = new Vector3(-wide / 2, 0, 0).applyMatrix4(own);
-  for (let k = 0; k < 5; k += 1) h.add(lump(k * 2.9 + 1), SNOW, KIND.plain, put(end.x - 0.14 - k * 0.03, 0.12, end.z - 0.1 - k * 0.42, 0, k, 0, [0.3, 0.27 - k * 0.02, 0.34].map((v) => v * Math.min(1, tall * 0.95))));
+  h.add(wave(deep * 6.4, deep * 0.25, deep * 0.85, 4.1), SNOW, KIND.plain, put(end.x - 0.02, deep * 0.34, end.z - deep * 2.7, 0, -Math.PI / 2, 0));
 };
 const beacon = (h, lamps, x, y, z, r = 0.09) => { h.add(rod(r * 1.15, 0.05, 10), BLACK, KIND.plain, put(x, y, z)); h.add(rod(r, 0.17, 10), "#ff8a00", KIND.beacon, put(x, y + 0.1, z)); lamps.push([x, +(y + 0.1).toFixed(2), z]); };
 const chevrons = (h, x, y, z, wide, tall) => { h.add(box(wide, tall, 0.04), "#f2d21b", KIND.plain, put(x, y, z)); const n = Math.max(2, Math.round(wide / 0.32)); for (let k = 0; k < n; k += 1) { const s = Math.sign(k + 0.5 - n / 2), w = wide / n * 0.52, u = (k + 0.5) / n * wide - wide / 2, slant = s * tall * 0.35, shape = new Shape([[u - w / 2 - slant, -tall / 2], [u + w / 2 - slant, -tall / 2], [u + w / 2 + slant, tall / 2], [u - w / 2 + slant, tall / 2]].map(([a, b]) => ({ x: Math.max(-wide / 2, Math.min(wide / 2, a)), y: b }))); h.add(new ExtrudeGeometry(shape, { depth: 0.01, bevelEnabled: false }).rotateY(Math.PI), "#c81f14", KIND.plain, put(x, y, z - 0.02)); } };
@@ -80,14 +88,14 @@ const tracks = (h, { gauge, wide, long, tall, z }) => {
 const pane = (h, a, b, c, d) => { const s = [a, b, c, d].map((p) => new Vector3(...p)), mid = s.reduce((v, p) => v.add(p), new Vector3()).multiplyScalar(0.25), out = s[1].clone().sub(s[0]).cross(s[3].clone().sub(s[0])).normalize(), g = new BoxGeometry(1, 1, 0.02), P = g.attributes.position; for (let k = 0; k < P.count; k += 1) { const x = P.getX(k) > 0, y = P.getY(k) > 0, z = P.getZ(k), at = s[y ? (x ? 2 : 3) : (x ? 1 : 0)].clone().addScaledVector(out, z); P.setXYZ(k, at.x, at.y, at.z); } g.computeVertexNormals(); h.add(g, "#1c2a33", KIND.glass); return mid; };
 /** A snow blower's head: an auger that draws the snow to the middle, and a chute that turns to the side it throws to. */
 const blower = (h) => {
-  const red = "#ffffff", shut = (u) => [[1.40, 0.04], [2.0, 0.06], [1.94, 0.42], [1.62, 0.7], [1.40, 0.7]].map(([z, y]) => [z + u, y]);
+  const red = "#ffffff", shut = (u) => [[1.40, 0.04], [1.98, 0.05], [1.93, 0.34], [1.74, 0.62], [1.62, 0.7], [1.40, 0.7]].map(([z, y]) => [z + u, y]);
   for (const s of [-1, 1]) { bar(h, [s * 0.3, 0.46, 1.0], [s * 0.34, 0.4, 1.42], 0.045, BLACK); h.add(across(shut(0), 0.035), red, KIND.paint, put(s * 0.72, 0, 0)); h.add(box(0.1, 0.05, 0.4), BLACK, KIND.plain, put(s * 0.72, 0.035, 1.62)); }
-  h.add(box(1.44, 0.64, 0.04), "#3a3f43", KIND.plain, put(0, 0.37, 1.41)); h.add(box(1.44, 0.035, 0.27), red, KIND.paint, put(0, 0.7, 1.5)); h.add(box(1.44, 0.035, 0.44), red, KIND.paint, put(0, 0.565, 1.78, 0.72)); h.add(box(1.44, 0.05, 0.08), STEEL, KIND.plain, put(0, 0.05, 1.97));
+  h.add(box(1.44, 0.64, 0.04), "#3a3f43", KIND.plain, put(0, 0.37, 1.41)); h.add(box(1.44, 0.035, 0.27), red, KIND.paint, put(0, 0.7, 1.5)); h.add(box(1.44, 0.035, 0.16), red, KIND.paint, put(0, 0.655, 1.69, 0.72)); h.add(box(1.44, 0.05, 0.08), STEEL, KIND.plain, put(0, 0.05, 1.97));
   const n = coarse ? 14 : 34;
   h.moving([GEAR.brush, 0, 0.33, 1.72], () => { h.add(rod(0.04, 1.38, 8), STEEL, KIND.plain, put(0, 0.33, 1.72, 0, 0, Math.PI / 2)); for (let k = 0; k < n; k += 1) { const x = (k / (n - 1) - 0.5) * 1.3, a = Math.abs(x) * 9.5 + (x < 0 ? 0 : 0.4); h.add(box(1.5 / n, 0.15, 0.13), k % 4 ? "#c9ced2" : "#e2a21c", KIND.plain, put(x, 0.33 + Math.cos(a) * 0.19, 1.72 + Math.sin(a) * 0.19, a, 0, x < 0 ? 0.3 : -0.3)); } });
   h.add(rod(0.19, 0.24, 16), "#3a3f43", KIND.plain, put(0, 0.8, 1.5));
   h.moving([GEAR.chute, 0, 0, 1.5], () => { const way = [[0, 0.86], [0, 1.26], [-0.05, 1.42], [-0.17, 1.55], [-0.34, 1.62], [-0.5, 1.63]]; for (let k = 0; k + 1 < way.length; k += 1) { const { long, m } = between([way[k][0], way[k][1], 1.5], [way[k + 1][0], way[k + 1][1], 1.5]); h.add(rod(0.125 - k * 0.006, long + 0.05, 14), k ? red : BLACK, k ? KIND.paint : KIND.plain, m); } h.add(rod(0.09, 0.02, 12), BLACK, KIND.plain, put(-0.53, 1.63, 1.5, 0, 0, Math.PI / 2)); });
-  for (let k = 0; k < 7; k += 1) { const x = (k / 6 - 0.5) * 1.3, r = 0.13 + 0.04 * Math.sin(k * 2.7); h.moving([GEAR.wheel, x, r * 1.6, 2.06], () => h.add(lump(k * 2.1), SNOW, KIND.plain, put(x, r * 0.7, 2.06 + 0.04 * Math.sin(k * 3.3), k, k * 2, 0, [0.17, r, r]))); }
+  h.moving([GEAR.churn, 0, 0.1, 2.05], () => h.add(wave(1.42, 0.15, 0.15, 2.2), SNOW, KIND.plain, put(0, 0.1, 2.05)));
 };
 const pusher = (h) => h.moving([GEAR.blade, 0.24, 0.46, 1.0], () => { for (const s of [-1, 1]) bar(h, [s * 0.3, 0.46, 1.0], [s * 0.26, 0.4, 1.56], 0.045, BLADE); blade(h, { wide: 1.52, tall: 0.66, turn: -0.4, z: 1.78, y: 0.04, flags: false }); });
 const crawler = (front) => async (h, lamps) => {
@@ -152,7 +160,7 @@ const MACHINES = {
 /** Where snow and breath leave a machine, and how fast (metres, metres per second; left, up, ahead); and how far apart its belts are. */
 const LIVES = {
   tractor: { belts: 0.92, jets: [{ at: [-0.62, 0.3, 1.62], to: [-1.7, 1.5, 1.1] }, { at: [0.42, 1.62, -0.95], to: [0, 0.3, 0], fume: true }] },
-  blower: { belts: 0.92, jets: [{ at: [-0.52, 1.63, 1.5], to: [-3.3, 2.2, 0.2], chute: 1.5 }, { at: [0.42, 1.62, -0.95], to: [0, 0.3, 0], fume: true }] },
+  blower: { belts: 0.92, jets: [{ at: [-0.52, 1.63, 1.5], to: [-3.3, 2.2, 0.2], chute: 1.5 }, { at: [-0.52, 1.63, 1.5], to: [-3.0, 2.0, 0], chute: 1.5 }, { at: [0.42, 1.62, -0.95], to: [0, 0.3, 0], fume: true }] },
   sweeper: { jets: [{ at: [-0.2, 0.22, 1.4], to: [-1.2, 1.3, 1.3] }] },
   plough: { jets: [{ at: [-1.35, 0.75, 4.35], to: [-4.4, 2.8, 2.2] }, { at: [-1.0, 0.55, -2.5], to: [-0.4, 0.1, -0.6], fume: true }] },
 };
@@ -177,7 +185,7 @@ for (const [id, build] of Object.entries(small ? SMALL : MACHINES)) {
   coarse = small;
   const rough = small ? await cast(build) : fine;
   coarse = false;
-  for (const [level, goal, error] of small ? [["near", 12000, 0.004], ["far", 2600, 0.05]] : [["near", 10500, 0.004], ["far", 4200, 0.12]]) told.push(await (level === "near" ? fine : rough).save(`${rides}/${id}-${VERSION}-${level}.glb`, level, goal, error));
+  for (const [level, goal, error] of small ? [["near", 12000, 0.004], ["far", 2600, 0.05]] : [["near", 12000, 0.004], ["far", 4200, 0.12]]) told.push(await (level === "near" ? fine : rough).save(`${rides}/${id}-${VERSION}-${level}.glb`, level, goal, error));
   if (small && rough.parts.length > 255) throw new Error(`${id}: too many moving parts`);
   rows.push({ id, file: `${id}-${VERSION}`, paints: true, long: +(high[2] - low[2]).toFixed(2), wide: +(high[0] - low[0]).toFixed(2), tall: +(high[1] - low[1]).toFixed(2), front: +high[2].toFixed(2), rear: +low[2].toFixed(2), lamps, ...LIVES[id], parts, ...(small ? { farParts: rough.parts } : {}) });
   console.log(id, fine.raw, "tris raw;", told.join("; "));
