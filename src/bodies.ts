@@ -9,6 +9,7 @@ import { chillOf, clad, coated, CUTS, FITTED, ILL, indoors, rowOf, SERGE, swimsu
 import { MOST, packedLook } from "./people/gaze";
 import type { Rows } from "./people/motion";
 import { shadow } from "./people/shadow";
+import { LAMPS, lamps, LIT } from "./placed/lamps";
 import { sendRows } from "./rows";
 import { skies } from "./skies";
 import { world } from "./world";
@@ -34,10 +35,11 @@ const dress = <M extends THREE.Material>(material: M, bones: { value: THREE.Data
   material.customProgramCacheKey = () => `folk${flat}`;
   material.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\nploughed = 1.0;");
-    Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uBones: bones, uSun: { value: sunWay }, uSkull: { value: skull }, uNeck: { value: neck }, uCut: { value: cut } });
+    Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uBones: bones, uSun: { value: sunWay }, uSkull: { value: skull }, uNeck: { value: neck }, uCut: { value: cut }, uLamps: lamps });
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${skin}\n${FITTED.replace("attribute vec4 wear; ", "")}\nuniform vec3 uSun;`).replace("#include <beginnormal_vertex>", "mat4 pose = posed(); vec3 objectNormal = mat3(pose) * normal;")
       .replace("#include <begin_vertex>", `vec3 transformed = (pose * vec4(fitted(position), 1.0)).xyz;${flat ? `float floorAt = instanceMatrix[3].y; ${LAID}` : ""}`);
     clad(s, flat);
+    if (!flat) s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${LAMPS}`).replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${LIT}`);
     if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
   };
   return material;

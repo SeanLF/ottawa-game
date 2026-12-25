@@ -80,6 +80,7 @@ import type { Stair } from "./stairs/flight";
 import { dig, passages } from "./under";
 import type { Dug } from "./under/dig";
 import { waterside } from "./water/life";
+import { events } from "./events";
 import { barred, frozen, iceAt } from "./rinks/ice";
 import { inPool } from "./rinks/pools";
 import { rinks } from "./rinks";
@@ -122,7 +123,7 @@ const joined = <T,>(all: T[], ...more: (Iterable<T> | undefined)[]): T[] => { fo
 const decks: Deck[] = [], blocks = new Map<string, Block>();
 const put = shell(scene, blocks);
 const outskirts = far(scene, camera, renderer), beyond = late("beyond", outskirts);
-const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land);
+const land = terrain(blocks, { ...put, far: (x, y) => beyond.now?.height(x, y) ?? null, house: (x, y) => beyond.now?.roof(x, y) ?? 0, posts: (x, y, room) => joined(put.posts(x, y, room), props.posts(x, y, room), barred(x, y, room), around(x, y, room), drawn.now?.posts(x, y, room), stuff.now?.posts(x, y, room), gardens.now?.posts(x, y, room), sands.now?.posts(x, y, room)) }), props = standing(scene, land, () => world.get().month);
 const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = look(renderer, scene, blocks, day.light);
 const laid = json<{ decks: Deck[] }>("/bridges").then((l) => { decks.push(...l.decks); decks.forEach(lay); });
@@ -151,6 +152,7 @@ const seats = late("seats", started().then(() => terrace(scene, () => stuff.now?
 const drawn = late("drawn", started().then(() => pause(1200)).then(() => chalk(scene, blocks, land)));
 const painted = late("painted", started().then(() => pause(900)).then(() => murals(scene, blocks, land.height)));
 const canal = late("canal", started().then(() => waterside(life, { snow: () => day.air().snow, month: () => world.get().month })));
+const feasts = late("events", started().then(() => events(life, props, land.height)));
 frozen.canal = (x, y) => land.at(x, y)?.wet?.(x, y) ?? null;
 const rink = late("rinks", started().then(() => rinks(life, land.height)));
 const sport = late("courts", started().then(() => import("./courts")).then(({ courts }) => courts(life, land.height, () => day.air().rain, { camera, seize: (to) => pointer.seize(to), speed: () => walker.speed() })));
@@ -380,7 +382,7 @@ beat.start(renderer, (now) => {
   if (out) { gardens.now?.step(calm); sands.now?.step(uni.uT.value); }
   log.part("city");
   mall.now?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
-  if (out) { seats.now?.step(); drawn.now?.step(calm); painted.now?.step(calm); groomed.now?.step(calm); canal.now?.(calm, uni.uT.value); rink.now?.(calm, uni.uT.value); sport.now?.(calm, uni.uT.value); } play.step(calm, out); if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); flights.now?.step(calm); }
+  if (out) { seats.now?.step(); drawn.now?.step(calm); painted.now?.step(calm); groomed.now?.step(calm); canal.now?.(calm, uni.uT.value); if (curtain.phase === "open") feasts.now?.(uni.uT.value); rink.now?.(calm, uni.uT.value); sport.now?.(calm, uni.uT.value); } play.step(calm, out); if (out) { crowd.now?.step(calm); wheels.now?.step(calm); buses.now?.step(calm); flights.now?.step(calm); }
   log.part("people");
   const rush = walker.rush(), longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;
   const clear = doors.step(raw, city.busy.keys(), grown, homes.state, rest);
