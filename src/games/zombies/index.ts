@@ -12,7 +12,7 @@ import type { Body, Part } from "./gun";
 import { noise } from "./noise";
 import { shooter } from "./shooter";
 import { CALM, long, next, pallor, petted, posed, type Soul } from "./soul";
-import { headingTo } from "./steer";
+import { headingTo } from "../../people/steer";
 import { arrive, keen, lasts, wanted } from "./tide";
 
 const amount = z.number().positive(), numbers = z.strictObject({ zombies: amount, away: amount, least: amount, sight: amount, hears: amount, calms: amount, freezes: amount, runs: amount, walks: amount, sprints: amount, sprinters: amount, smells: amount, reach: amount, turns: amount, longer: amount, lies: amount, hearts: amount.int(), rounds: amount.int(), every: amount, reloads: amount, holds: amount.int(), helps: amount, reaches: amount, loud: amount, hides: z.number().min(0).max(1), shelter: amount });
