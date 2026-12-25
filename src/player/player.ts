@@ -12,7 +12,7 @@ import { around, type Box, clearOf, type Edges, offBoxes, offPosts, type Post, w
 import { world } from "../world";
 import { rumble } from "./feel";
 import { knocked } from "../rides/knock.ts";
-import { allowed, along, around as fold, closed, longOf, room as roomAhead } from "../rides/gangline.ts";
+import { allowed, along, around as fold, closed, longOf, room as roomAhead, pairs } from "../rides/gangline.ts";
 import { type Footing, waits } from "../rides/needs.ts";
 import { rein } from "../rides/rein.ts";
 import type { Kerb } from "../roads";
@@ -384,5 +384,5 @@ export const player = ({ blocks, land, camera, mall, rides, decks, people, kerb,
     camera.updateMatrixWorld();
   };
   const pose = () => ({ x: left?.x ?? me.x, y: left?.y ?? me.y, z: left ? left.eye + left.lift : (eye ?? 0) + me.lift + hop, face: left?.face ?? m.face, lean: m.lean, down: m.down, jolt: m.jolt, beat: m.beat, stop: m.stop, on: footing, bend: m.bend, line, under: (x: number, y: number) => surface(x, y, (eye ?? 0) + me.lift + 1), ride: left ? null : riding(), speed: left ? 0 : Math.hypot(vx, vy), ahead: m.vx * Math.cos(m.face) + m.vy * Math.sin(m.face), high: !left && me.lift > LOW, far: left ? Math.hypot(me.x - left.x, me.y - left.y) : view.away(), known: eye !== null });
-  return { onIce: () => me.lift < 1 && !left && onIce(me.x, me.y), enter, leave, drowned, turn: (face: number) => { m.face = me.look = wrote = face; m.vx = m.vy = 0; }, go, visit, stride, jump, step, indoors, pose, zoom: (k: number) => { wanted = THREE.MathUtils.clamp(wanted * k, lens.longest, lens.widest); }, trip: () => trip, rush: () => { const r = trip?.rush; return r ? { much: run.full(r), aside: wrap(r.way - me.look), speed: r.speed, ready: r.ready, way: r.ride } : null; }, streets: run.known, eye: () => eye, stand: (z: number | null) => { eye = z; planted = z === null ? [me.x, me.y] : null; }, speed: () => Math.hypot(m.vx, m.vy), drift: (): [number, number] => [vx, vy] };
+  return { onIce: () => me.lift < 1 && !left && onIce(me.x, me.y), enter, leave, drowned, turn: (face: number) => { m.face = me.look = wrote = face; m.vx = m.vy = 0; }, go, visit, stride, jump, step, indoors, pose, zoom: (k: number) => { wanted = THREE.MathUtils.clamp(wanted * k, lens.longest, lens.widest); }, trip: () => trip, rush: () => { const r = trip?.rush; return r ? { much: run.full(r), aside: wrap(r.way - me.look), speed: r.speed, ready: r.ready, way: r.ride } : null; }, streets: run.known, eye: () => eye, train: () => { const on = left ? null : riding(), { team } = on ? own(on) : {}; return team ? pairs({ x: me.x, y: me.y, face: m.face }, m.bend, team, line).map((b) => ({ ...b, z: (eye ?? 0) + me.lift, v: Math.hypot(m.vx, m.vy) })) : []; }, stand: (z: number | null) => { eye = z; planted = z === null ? [me.x, me.y] : null; }, speed: () => Math.hypot(m.vx, m.vy), drift: (): [number, number] => [vx, vy] };
 };
