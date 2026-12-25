@@ -43,6 +43,10 @@ export const standing = (walls: Float32Array): ((x: number, y: number, but: numb
   return (x, y, but) => list.some(([own, { low, high, rows }]) => own !== but && x > low[0] && x < high[0] && y > low[1] && y < high[1] && rows.reduce((inside, k) => { const ay = walls[k + 1], by = walls[k + 3]; return ay > y !== by > y && x < walls[k] + ((y - ay) / (by - ay)) * (walls[k + 2] - walls[k]) ? !inside : inside; }, false));
 };
 
+const DWELT = new Set([1, 6]), FLATS = 13;
+/** Are the upper floors offices? Not in houses and apartments, and a low house on a shopping street has flats over its shops. */
+export const offices = ({ kind, top }: Pick<Lot, "kind" | "top">): boolean => !DWELT.has(kind) && (kind === 5 || top > FLATS);
+
 const KINDS = new Set([0, 1, 6]), LOW = 4.8, HIGH = 27, SMALL = 38, WIDE = 2600, REACH = 350;
 export const placeOf = ({ pictures: [{ line: [ax, ay, bx, by] }] }: Row): Spot => [(ax + bx) / 2, (ay + by) / 2];
 /** May a house without a photo take its look from the photographed ones? Not a shed, a church or a tower, and only where such houses are near. */
