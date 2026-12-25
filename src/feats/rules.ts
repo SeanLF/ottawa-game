@@ -16,7 +16,7 @@ const when = z.strictObject({
   hours: z.tuple([z.number().min(0).max(24), z.number().min(0).max(24)]).optional(),
   city: z.enum(["today", "solarpunk"]).optional(),
 });
-export const row = z.strictObject({ id: z.string().regex(/^[a-z-]+$/), title: z.string().min(1).max(44), line: z.string().min(1).max(190), reward: z.string().min(1).max(80), rare: z.enum(["common", "rare", "very rare"]), when });
+export const row = z.strictObject({ id: z.string().regex(/^[a-z-]+$/), group: z.enum(["Trouble", "Getting around", "Places and weather", "Accidents", "Games", "Small things"]), symbol: z.string().min(1), title: z.string().min(1).max(44), line: z.string().min(1).max(190), reward: z.string().min(1).max(80), rare: z.enum(["common", "rare", "very rare"]), when });
 export type Feat = z.infer<typeof row>;
 export type When = Feat["when"];
 export interface Now { t: number; month: number; hour: number; city: "today" | "solarpunk" | "cyberpunk" }
@@ -36,6 +36,12 @@ export const counts = (w: When, e: Event, now: Now): boolean =>
   w.event === e.what && (!w.kinds || w.kinds.includes(e.kind)) && e.much >= (w.least ?? 0) && (!w.months || w.months.includes(now.month)) && (!w.hours || during(w.hours, now.hour)) && (!w.city || w.city === now.city);
 const without = <T>(all: Readonly<Record<string, T>>, id: string): Record<string, T> => Object.fromEntries(Object.entries(all).filter(([k]) => k !== id));
 const NONE = { n: 0, sum: 0, kinds: [] as string[] };
+/** How far he is with one that asks for more than one thing, in what is counted and how many of it. What must happen within a short time says nothing. */
+export const far = ({ id, when: w }: Feat, { had }: Kept): { have: number; of: number; metres: boolean } | null => {
+  if (w.within !== undefined) return null;
+  const { n, sum, kinds } = had[id] ?? NONE;
+  return w.different ? { have: kinds.length, of: w.different, metres: false } : w.sum ? { have: Math.floor(sum), of: w.sum, metres: true } : w.count > 1 ? { have: n, of: w.count, metres: false } : null;
+};
 export const raise = (feats: readonly Feat[], going: Going, e: Event, now: Now, at: number): { going: Going; won: Feat[] } => {
   let { kept: { won, had }, times } = going;
   const fresh: Feat[] = [];

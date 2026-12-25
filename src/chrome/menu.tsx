@@ -1,9 +1,8 @@
 import { Renderer } from "@json-render/react";
 import { cn } from "cn";
-import { type KeyboardEvent, type ReactNode, type RefObject, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { input, layered, type PadKey } from "../controls";
 import { keyOn } from "../controls/family.ts";
-import { feats, honours } from "../feats";
 import { skills } from "../skills";
 import { given } from "../skills/rules.ts";
 import { barred, lit, wheel } from "../wheel";
@@ -12,7 +11,9 @@ import { pages, type Slot } from "../wheel/slots.ts";
 import { world } from "../world";
 import { factsOf } from "./facts.ts";
 import { cap, PadGlyph, Sf } from "./glyphs";
+import { Honours } from "./honours";
 import type { Deeds } from "./overlay";
+import { type Inside, Page, Panel } from "./page";
 import { registry, sceneOf } from "./parts";
 import { rove, wayOf } from "./rove.ts";
 import { said, since } from "./said.ts";
@@ -31,7 +32,7 @@ const NAMES: Record<Tab, { says: string; symbol: string }> = {
   city: { says: "World", symbol: "sun.max.fill" }, ease: { says: "Comfort", symbol: "textformat.size" }, help: { says: "Controls", symbol: "gamecontroller.fill" },
 };
 /** These two choose by rows and change a value to the side, so they steer themselves. */
-const STEERED: readonly Tab[] = ["city", "ease"], SPEED = 1100, inMenu = layered("sheet");
+const STEERED: readonly Tab[] = ["city", "ease"], TILES: readonly Tab[] = ["things", "feats"], SPEED = 1100, inMenu = layered("sheet");
 const byKeys = () => document.documentElement.dataset.by === "keys";
 /** Keys on a keyboard, buttons on a controller, nothing on a touch screen. */
 const Cap = ({ keys, buttons }: { keys: readonly string[]; buttons: readonly PadKey[] }) => {
@@ -41,23 +42,6 @@ const Cap = ({ keys, buttons }: { keys: readonly string[]; buttons: readonly Pad
 };
 /** The key or the button of the menu itself; what stands under it keeps its own. */
 const Hint = ({ action }: { action: string }) => { const c = inMenu.find((one) => one.action === action), k = keyOn(useView("family"), c?.gamepad); return <Cap keys={c?.keyboard.slice(0, 1) ?? []} buttons={k ? [k] : []} />; };
-
-type Inside = RefObject<HTMLDivElement | null>;
-/** One page: what there is to choose on the left, and on the right, large, what he is on. */
-const Page = ({ inside, aside, children }: { inside: Inside; aside?: ReactNode; children: ReactNode }) => (
-  <div className={cn("grid min-h-0 flex-1 gap-x-10", aside && "lg:grid-cols-[minmax(0,1fr)_20.5rem]")}>
-    <div ref={inside} tabIndex={-1} className="-mx-4 min-h-0 overflow-y-auto overscroll-contain px-4 pt-3 pb-14 scroll-pt-14 scroll-pb-18 outline-none [mask-image:linear-gradient(#0000,#000_.75rem,#000_calc(100%-3.5rem),#0000)]">{children}</div>
-    {aside && <aside className="min-h-0 pt-3 pb-6 max-lg:hidden">{aside}</aside>}
-  </div>
-);
-const Panel = ({ art, title, line, children }: { art: ReactNode; title: string; line: string; children?: ReactNode }) => (
-  <div className="flex max-h-full flex-col overflow-y-auto rounded-3xl bg-muted p-6">
-    {art}
-    <h3 className="mt-4 text-2xl leading-7 font-bold tracking-tight">{title}</h3>
-    <p className="mt-1.5 text-[.9375rem] leading-5.5 text-pretty text-muted-foreground">{line}</p>
-    {children}
-  </div>
-);
 
 const isAway = (s: Slot) => lit(s) && Boolean((s.hand && s.hand !== "empty") || (s.set?.ride && s.set.ride !== "walk"));
 const verb = (s: Slot): string => isAway(s) ? (s.hand ? "Put away" : "Get off") : lit(s) ? "In use" : s.hand ? (s.hand === "empty" ? "Put everything away" : "Take out") : s.set?.ride ? (s.set.ride === "walk" ? "Walk" : "Ride") : s.set?.fly ? "Fly" : s.set?.game ? (s.set.game === "none" ? "Stop the game" : "Play") : "Open";
@@ -110,18 +94,8 @@ const AboutRow = () => {
 };
 const Words = () => {
   const words = useSyncExternalStore(said.on, said.get), now = Date.now();
-  if (!words.length) return <p className="grid h-full place-items-center text-muted-foreground">Nothing yet. What the city tells you is kept here.</p>;
+  if (!words.length) return <div className="grid min-h-[55dvh] place-content-center justify-items-center gap-1 text-center"><Sf name="bubble.left.fill" className="mb-4 size-14 opacity-35" /><p className="text-lg font-semibold">No messages yet</p><p className="text-[.9375rem] text-muted-foreground">What the city tells you is kept here.</p></div>;
   return <>{words.map((w) => <div key={`${w.title}${w.line}`} className="flex items-baseline gap-4 border-b border-border py-3 last:border-0"><p className="min-w-0 flex-1 text-[.9375rem] leading-5.5 text-pretty">{w.line ? <><b className="block font-semibold">{w.title}</b><span className="text-sm leading-4.5">{w.line}</span></> : w.title}</p><time className="shrink-0 text-xs text-muted-foreground tabular-nums">{since(w.at, now)}</time></div>)}</>;
-};
-const useWon = () => useSyncExternalStore(honours.on, honours.get).won;
-const Feats = () => {
-  const won = useWon(), got = feats.filter((f) => f.id in won).sort((a, b) => won[b.id] - won[a.id]), left = feats.filter((f) => !(f.id in won));
-  return (
-    <>
-      <ul className="grid gap-2.5 md:grid-cols-2">{got.map((f) => <li key={f.id} className="flex gap-3 rounded-xl bg-muted p-3.5"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#f1591d] text-white"><Sf name="trophy.fill" /></span><div><p className="text-[.9375rem] leading-5 font-semibold text-balance">{f.title}</p><p className="mt-1 text-sm leading-4.5 text-pretty">{f.line}</p><p className="mt-1.5 text-xs text-muted-foreground">Reward: {f.reward}</p></div></li>)}</ul>
-      <ul aria-label="Not yet" className="mt-2.5 grid gap-2.5 sm:grid-cols-2 md:grid-cols-3">{left.map((f) => <li key={f.id} className="flex justify-between rounded-lg border border-border px-3.5 py-2 text-sm text-muted-foreground"><span className="font-semibold">???</span>{f.rare[0].toUpperCase() + f.rare.slice(1)}</li>)}</ul>
-    </>
-  );
 };
 const Skills = () => {
   useSyncExternalStore(skills.on, skills.get);
@@ -153,12 +127,12 @@ const useThumbs = (tab: Tab, inside: Inside, turn: (by: number) => void): void =
   useEffect(() => {
     input.on("nexttab", () => turn(1));
     input.on("lasttab", () => turn(-1));
-    if (!STEERED.includes(tab)) input.on("pick", () => { if (tab === "things" && inside.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).click(); });
+    if (!STEERED.includes(tab)) input.on("pick", () => { if (TILES.includes(tab) && inside.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).click(); });
     const all = inside.current;
     if (!all) return;
     all.scrollTop = 0;
     if (!byKeys() || STEERED.includes(tab)) return;
-    if (tab === "things") rove(all, [0, 0]); else all.focus({ preventScroll: true });
+    if (TILES.includes(tab)) rove(all, [0, 0]); else all.focus({ preventScroll: true });
   }, [tab, turn, inside]);
   useFrame((dt) => {
     const all = inside.current;
@@ -168,7 +142,7 @@ const useThumbs = (tab: Tab, inside: Inside, turn: (by: number) => void): void =
     if (STEERED.includes(tab)) return;
     const [next, way] = push(held.current, input.stick("adjust"), dt);
     held.current = next;
-    if (way && !(tab === "things" && rove(all, way))) all.scrollBy({ top: -way[1] * 160, behavior: "smooth" });
+    if (way && !(TILES.includes(tab) && rove(all, way))) all.scrollBy({ top: -way[1] * 160, behavior: "smooth" });
   });
 };
 const Foot = ({ tab, deeds }: { tab: Tab; deeds: Deeds }) => {
@@ -179,14 +153,14 @@ const Foot = ({ tab, deeds }: { tab: Tab; deeds: Deeds }) => {
       <div className="-ml-3 flex">{own("guide", "Show me around", "figure.walk", deeds.lesson.start)}{own("tell", "Ask for a change", "square.and.pencil", deeds.tell)}{own("link", "Copy a link", "location.fill", deeds.link)}</div>
       <ul className="flex gap-5 text-sm text-muted-foreground touch:hidden max-lg:hidden">
         {STEERED.includes(tab) ? <>{tip("Choose", ["ArrowUp", "ArrowDown"], ["Gamepad_DPad_Up", "Gamepad_DPad_Down"])}{tip("Change", ["ArrowLeft", "ArrowRight"], ["Gamepad_DPad_Left", "Gamepad_DPad_Right"])}{tip("On or off", ["Enter"], ["Gamepad_FaceButton_Bottom"])}</>
-          : tab === "things" ? tip("Choose", ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"], ["Gamepad_Left2D"]) : tip("Scroll", ["ArrowUp", "ArrowDown"], ["Gamepad_Right2D"])}
+          : TILES.includes(tab) ? tip("Choose", ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"], ["Gamepad_Left2D"]) : tip("Scroll", ["ArrowUp", "ArrowDown"], ["Gamepad_Right2D"])}
         {tip("Close", ["Escape"], ["Gamepad_FaceButton_Right"])}
       </ul>
     </footer>
   );
 };
 const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds }) => {
-  const won = useWon(), go = useCallback((by: number) => deeds.sheet(TABS[(TABS.indexOf(tab) + by + TABS.length) % TABS.length]), [tab, deeds]);
+  const go = useCallback((by: number) => deeds.sheet(TABS[(TABS.indexOf(tab) + by + TABS.length) % TABS.length]), [tab, deeds]);
   useThumbs(tab, inside, go);
   const take = (s: Slot): void => { if (barred(s)) return; deeds.sheet("none"); wheel.choose(s); };
   return (
@@ -205,7 +179,7 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
         {tab === "things" && <Things inside={inside} take={take} />}
         {tab === "skills" && <Page inside={inside}><Skills /></Page>}
         {tab === "words" && <Page inside={inside}><div className="mx-auto max-w-176"><Words /></div></Page>}
-        {tab === "feats" && <Page inside={inside}><p className="mb-3 text-sm font-semibold text-muted-foreground tabular-nums">{Object.keys(won).length} of {feats.length}</p><Feats /></Page>}
+        {tab === "feats" && <Honours inside={inside} />}
         {tab === "city" && <Page inside={inside} aside={<AboutRow />}><WorldRows wide /></Page>}
         {tab === "ease" && <Page inside={inside} aside={<AboutRow />}><EaseRows /></Page>}
         {tab === "help" && <Page inside={inside}><Helps /></Page>}
@@ -222,7 +196,7 @@ export const Menu = ({ deeds }: { deeds: Deeds }) => {
   const keys = (e: KeyboardEvent): void => {
     const way = wayOf(e.nativeEvent), all = inside.current, from = e.target as HTMLElement;
     if (!way || !tab || !all || e.defaultPrevented || !e.currentTarget.contains(from) || (from.closest("[role=tablist]") && way[0])) return;
-    if (tab === "things") { e.preventDefault(); rove(all, way); return; }
+    if (TILES.includes(tab)) { e.preventDefault(); rove(all, way); return; }
     if (all.contains(from)) return;
     e.preventDefault();
     (all.querySelector<HTMLElement>("[data-here] :is(button, input, [role=switch])") ?? all).focus({ preventScroll: true });

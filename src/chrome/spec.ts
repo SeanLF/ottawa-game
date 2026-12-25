@@ -1,6 +1,6 @@
 import type { Spec } from "@json-render/core";
 import { type Control, layered, mouse, touch } from "../controls";
-import { conflicts } from "../controls/resolve.ts";
+import { conflicts, PARTS } from "../controls/resolve.ts";
 import { readings } from "../stats";
 import { catalog, type How } from "./catalog";
 import { type Family, isPadKey } from "../controls/family.ts";
@@ -22,8 +22,9 @@ export const makeSpec = (finger: boolean, family: Family, touchpad: boolean) => 
     ...base.filter((c) => c.keyboard.length && !mouse.some((m) => m.says === c.says)).map((c) => put(`key ${c.action}`, "Row", { says: c.says, also: null, how: keys(c) })),
     ...gained.filter((c) => c.keyboard.length).map((c) => put(`map key ${c.action}`, "Row", { says: `Map: ${low(c.says)}`, also: null, how: keys(c) })),
   ];
-  const rows = [...pointers, ...typed], half = finger ? rows.length : Math.ceil(rows.length / 2), stack = { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null };
-  const columns = [rows.slice(0, half), rows.slice(half)].filter((c) => c.length).map((c, n) => put(`column ${n}`, "Stack", stack, c));
+  const parts = new Map(base.map((c) => [`key ${c.action}`, c.part])), under = (part: (typeof PARTS)[number]) => [...(part === "Moving" ? pointers : []), ...typed.filter((id) => (id.startsWith("map key") ? "Map and camera" : parts.get(id)) === part)];
+  const lists = finger ? [pointers] : [[PARTS[0], PARTS[1]], [PARTS[2]], [PARTS[3], PARTS[4]]].map((column) => column.map((part) => put(`part ${part}`, "Group", { says: part }, under(part)))), stack = { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null };
+  const columns = lists.map((c, n) => put(`column ${n}`, "Stack", stack, c));
 
   const groups = pad.groups.flatMap(({ side, keys: all, dot }) => {
     const cards = all.filter(isPadKey).filter((k) => touchpad || k !== "Touchpad").flatMap((k) => {

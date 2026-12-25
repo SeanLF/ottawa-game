@@ -158,7 +158,7 @@ laid.then(async () => {
 let roads: Named[] = [];
 json<Named[]>("/names").then((l) => { roads = l; });
 const homes = houses(scene, { block: (i, j) => blocks.get(`${i},${j}`), together: doors.together });
-const marked = landmarks(scene), known = Promise.all([marked, json<Record<string, number>>("/kinds"), faces(scene, (own) => put.books.redone(own) || homes.has(own)), dug]), sights = late("sights", known);
+const marked = landmarks(scene, () => curtain.phase === "open"), known = Promise.all([marked, json<Record<string, number>>("/kinds"), faces(scene, (own) => put.books.redone(own) || homes.has(own)), dug]), sights = late("sights", known);
 
 let mall: { now: Inside | null } = { now: null }, open = false, grown = false;
 outskirts.catch(() => null).then(() => sprout(scene)).then(() => { grown = true; });

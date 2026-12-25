@@ -71,3 +71,4 @@ test("a set that extends itself or nothing known is an error", () => {
 test("a set with an unknown pad button does not load", () => {
   assert.equal(controlSets.safeParse({ base: { controls: [{ ...press("fire", "KeyF"), gamepad: ["Gamepad_Nope"] }] } }).success, false);
 });
+test("every control the list shows stands under a heading", () => { for (const c of sets.base.controls) assert.equal(Boolean(c.part), !c.hidden, c.action); });
