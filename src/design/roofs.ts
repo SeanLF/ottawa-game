@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { type Held, hold } from "../batch";
-import { CELL, me, patch, uni } from "../core";
+import { CELL, me, name, patch, uni } from "../core";
 import { type Field, heightIn } from "./field";
 import { inLine } from "./line";
 import { links } from "./links";
@@ -70,7 +70,7 @@ export const roofHeight = (x: number, y: number, dream = !!me.dream): number | n
   const i = Math.floor(x / CELL), j = Math.floor(y / CELL);
   let best: number | null = null;
   for (let a = i - 1; a <= i + 1; a += 1) for (let b = j - 1; b <= j + 1; b += 1) {
-    const p = plans.get(`${a},${b}`), f: Field | undefined = dream ? p?.dream : p?.today, z = f ? heightIn(f, x, y) : null;
+    const p = plans.get(name(a, b)), f: Field | undefined = dream ? p?.dream : p?.today, z = f ? heightIn(f, x, y) : null;
     if (z !== null && (best === null || z > best)) best = z;
   }
   return best;

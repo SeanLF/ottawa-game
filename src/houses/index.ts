@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
 import { CELL, me } from "../core";
+import { oneCopy } from "../onecopy";
 import { drives, type Kerb, kerbs } from "../roads";
 import type { Board } from "../signboard";
 import { shutBy } from "./house";
@@ -20,7 +21,7 @@ const meshed = ({ index, parts }: Packed, material: THREE.Material, shadow: bool
   for (const { name, list: own, width, share } of parts) g.setAttribute(name, new THREE.BufferAttribute(own, width, share));
   g.setIndex(new THREE.BufferAttribute(index, 1));
   g.computeBoundingSphere();
-  const m = new THREE.Mesh(g, material);
+  const m = new THREE.Mesh(oneCopy(g), material);
   m.customDepthMaterial = skins.cast;
   m.castShadow = shadow;
   m.receiveShadow = true;

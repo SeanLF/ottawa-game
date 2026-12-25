@@ -132,11 +132,25 @@ const bodies = (scene: THREE.Scene, grown: Kind[], young: Kind[], seats: Seats, 
     for (const l of looks) if (l) for (const m of [l.near, l.far, l.shade]) { m.count = 0; m.visible = false; }
   };
   const wear = (kind: number, seed: number): Wear => { const key = kind * 4096 + (seed & 4095), known = worn.get(key) ?? (roofed ? indoors(wearOf(rows[kind], cold, seed & 4095), seed & 4095) : wearOf(rows[kind], cold, seed & 4095)); worn.set(key, known); return known; };
+  const add = (m: THREE.InstancedMesh, at4: THREE.Matrix4, act: ArrayLike<number>, coat: number, accent: number, leather: number, extra: number): void => {
+    if (m.count >= ROOM) return;
+    const now = m.geometry.attributes.act as THREE.BufferAttribute, own = m.geometry.attributes.wear as THREE.BufferAttribute;
+    m.setMatrixAt(m.count, at4);
+    now.setXYZW(m.count, act[0], act[1], act[2], act[3]);
+    own.setXYZW(m.count, coat, accent, leather, extra);
+    m.count += 1;
+    m.visible = true;
+    sendRows(m.instanceMatrix, m.count);
+    sendRows(now, m.count);
+    sendRows(own, m.count);
+  };
   const set = (kind: number, x: number, y: number, at4: THREE.Matrix4, act: ArrayLike<number>, seed = 0, helmet = false, gazing = 0, ill = 0) => {
     const look = looks[kind], ex = x - me.x, ey = y - me.y, far = Math.hypot(ex, ey);
     if (!look || (far > 6 && (ex * Math.cos(me.look) + ey * Math.sin(me.look)) / far < 0.25)) return;
     const [coat, accent, leather, pieces] = wear(kind, seed), on = helmet ? pieces & ~WORN.hat : pieces;
-    for (const m of [far + me.lift < NEAR ? look.near : look.far, far < 70 ? look.shade : null]) if (m && m.count < ROOM) { const { act: now, wear: own } = m.geometry.attributes; m.setMatrixAt(m.count, at4); now.setXYZW(m.count, act[0], act[1], act[2], act[3]); own.setXYZW(m.count, coat, accent, leather, packedLook(on, gazing) + ILL * Math.round(ill * 7)); m.count += 1; m.visible = true; sendRows(m.instanceMatrix, m.count); sendRows(now as THREE.BufferAttribute, m.count); sendRows(own as THREE.BufferAttribute, m.count); }
+    const extra = packedLook(on, gazing) + ILL * Math.round(ill * 7);
+    add(far + me.lift < NEAR ? look.near : look.far, at4, act, coat, accent, leather, extra);
+    if (far < 70) add(look.shade, at4, act, coat, accent, leather, extra);
   };
   const palm = (kind: number, right: boolean, act: ArrayLike<number>, to: THREE.Vector3): THREE.Vector3 | null => {
     const { id, bones } = all[kind], poses = still.get(sort(id)), [bone, x, y, z] = moves.palms[id][right ? 1 : 0], f = uni.uT.value * act[2] + act[3], i = Math.floor(f), part = f - i;
