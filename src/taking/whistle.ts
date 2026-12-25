@@ -28,7 +28,7 @@ export const whistle = () => {
     /** Something heavy meets somebody. */
     thud: (): void => play((c) => { tone(c, 0.9, 0.16, 105, 42, "sine"); rush(c, 0.5, 0.09, 700, 160); }),
     /** A driver who has just seen him. */
-    horn: (way: Way): void => play((c) => { for (const hz of [415, 523]) for (const at of [0, 0.24]) tone(c, 0.16, at ? 0.55 : 0.16, hz, hz, "square", { ...way, reach: 22 }, at); }),
+    horn: (way: Way): void => kept.say("horn", way),
     /** It hits him. */
     hurt: (): void => play((c) => { tone(c, 0.9, 0.2, 120, 40, "sine"); rush(c, 0.6, 0.12, 900, 180); }),
     hooves: (way: Way, step: number): void => { for (const [k, hz] of [[0, 620], [0.5, 540]]) kept.say("hoof stone", way, { after: k * step, made: (c) => { const from = hz * (0.94 + Math.random() * 0.12); tone(c, 0.64, 0.075, from, from * 0.35, "triangle", { ...way, reach: 14 }, k * step); } }); },
