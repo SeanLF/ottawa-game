@@ -28,7 +28,7 @@ if (hull > 0.5) {
   float glass = smoothstep(${nose[0].toFixed(2)} - w, ${nose[0].toFixed(2)} + w, vIn.x) * smoothstep(${(nose[1] - row[1] * 1.2).toFixed(2)}, ${(nose[1] - row[1]).toFixed(2)}, vIn.y) * (1.0 - smoothstep(${(nose[1] + row[1] * 1.6).toFixed(2)}, ${(nose[1] + row[1] * 1.9).toFixed(2)}, vIn.y));
   c = mix(c, dark, max(pane, glass)); lit1 = pane;
 }
-if (vDent > 0.02) { float scrape = 0.5 + 0.5 * sin(vIn.y * 23.0 + sin(vIn.x * 5.0 + vIn.z * 3.0) * 2.0); c = mix(c, vec3(0.20, 0.20, 0.21), smoothstep(0.35, 0.9, vDent * (0.45 + 0.75 * scrape)) * 0.8); }
+if (vDent > 0.02) { float scrape = 0.5 + 0.5 * sin(vIn.x * 1.3 + sin(vIn.z * 0.9) * 1.6) * sin(vIn.z * 1.1 + vIn.y * 1.7); c = mix(c, vec3(0.20, 0.20, 0.21), smoothstep(0.35, 0.9, vDent * (0.45 + 0.75 * scrape)) * 0.8); }
 diffuseColor.rgb = c;`,
     emissivemap_fragment: "totalEmissiveRadiance += vec3(1.0, 0.78, 0.48) * lit1 * uNight * 0.9;",
   }), first = m.onBeforeCompile;
