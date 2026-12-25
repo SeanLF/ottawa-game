@@ -1384,5 +1384,16 @@
  "All controls are in the menu": "Toutes les commandes sont dans le menu",
  "Walk, over the edge to run": "Marcher, au-delà du bord pour courir",
  "Left thumb": "Pouce gauche",
- "Take": "Prendre"
+ "Take": "Prendre",
+ "You": "Toi",
+ "Who are you today?": "Qui es-tu aujourd'hui?",
+ "Woman, long brown hair, grey T-shirt": "Femme, longs cheveux bruns, t-shirt gris",
+ "Man, short brown hair, light blue shirt": "Homme, cheveux bruns courts, chemise bleu clair",
+ "Woman, black hair, purple top": "Femme, cheveux noirs, haut violet",
+ "Man, short black hair, denim jacket": "Homme, cheveux noirs courts, veste en jean",
+ "Woman, brown hair tied back, brown jacket": "Femme, cheveux bruns attachés, veste brune",
+ "Man, grey hair, checked jacket": "Homme, cheveux gris, veste à carreaux",
+ "Woman, dark fringe, black hoodie": "Femme, frange foncée, chandail noir à capuchon",
+ "Man, black hair, red track jacket": "Homme, cheveux noirs, veste de sport rouge",
+ "Vehicle": "Véhicule"
 }
