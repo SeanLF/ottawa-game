@@ -123,9 +123,9 @@ const panel = () => {
     for (let j = 0; j <= 5; j += 1) { const h = j / 5 * top, x = along(k, h); for (const e of [-1, 1]) s.corner(new THREE.Vector3(x, h, 0.12), out, e, j / 5, [STEM, 0.8, 0, 0]); }
     for (let j = 0; j < 5; j += 1) s.index.push(o + j * 2, o + j * 2 + 1, o + j * 2 + 2, o + j * 2 + 1, o + j * 2 + 3, o + j * 2 + 2);
   }
-  for (let k = 0; k < 126; k += 1) {
-    const own = k % 9, h = tops[own] * (Math.floor(k / 9) + 0.25 + 0.6 * r()) / 14, x = along(own, h) + (r() - 0.5) * 0.09, a = (r() - 0.5) * 2.4, tilt = (r() - 0.5) * 0.35, side = new THREE.Vector3(Math.cos(a), Math.sin(a) * 0.55, tilt), up = new THREE.Vector3(-Math.sin(a), Math.cos(a) * 0.55, 0.12);
-    s.card(new THREE.Vector3(x, h, 0.15 + 0.7 * r()), side.multiplyScalar(0.08), up.multiplyScalar(0.08), out, () => 0.62 + 0.4 * r(), 0.2, r());
+  for (let k = 0; k < 216; k += 1) {
+    const own = k % 9, up1 = (Math.floor(k / 9) + 0.2 + 0.7 * r()) / 24, h = tops[own] * up1, leaf = 0.072 - 0.042 * up1, x = along(own, h) + (r() - 0.5) * (0.15 - 0.09 * up1), a = (r() - 0.5) * 2.4, tilt = (r() - 0.5) * 0.35, side = new THREE.Vector3(Math.cos(a), Math.sin(a) * 0.55, tilt), up = new THREE.Vector3(-Math.sin(a), Math.cos(a) * 0.55, 0.12);
+    s.card(new THREE.Vector3(x, h, 0.15 + 0.7 * r()), side.multiplyScalar(leaf), up.multiplyScalar(leaf), out, () => 0.62 + 0.4 * r(), 0.2, r());
   }
   return s.done();
 };
@@ -187,7 +187,7 @@ vec3 dye(vec3 c) {
   leaf = mix(leaf, l * (ever ? vec3(0.95, 1.40, 0.55) : vec3(1.25, 1.62, 0.44)), fresh * (ever ? 0.35 : 0.6));
   if (k == 1) leaf = mix(leaf, (vWarm < 0.6 ? vec3(0.62, 0.42, 0.80) : vec3(0.92, 0.88, 0.90)) * (0.4 + 2.2 * l), fresh * max(petals, 0.55));
   if (k == 6) leaf = mix(leaf, l * vec3(1.02, 0.96, 0.46), 0.7 * uGarden.y);
-  if (!ever) leaf = mix(leaf, l * (k == 0 ? (vWarm < 0.4 ? vec3(2.0, 0.38, 0.24) : vec3(2.0, 0.98, 0.30)) : k == 2 ? vec3(1.45, 0.46, 0.44) : k == 11 ? vec3(1.75, 0.30, 0.20) : k == 1 ? vec3(1.35, 1.25, 0.42) : vec3(1.7, 1.2, 0.4)), late);
+  if (!ever) leaf = mix(leaf, l * (k == 0 ? (vWarm < 0.4 ? vec3(2.0, 0.38, 0.24) : vec3(2.0, 0.98, 0.30)) : k == 2 ? vec3(1.45, 0.46, 0.44) : k == 11 ? mix(mix(vec3(0.80, 0.15, 0.15), vec3(1.20, 0.27, 0.18), smoothstep(0.25, 0.6, noise2(vWall * 2.6 + vTone * 30.0))), vec3(0.92, 0.88, 0.36), smoothstep(0.62, 0.9, noise2(vWall * 1.7 + 9.0 + vTone * 30.0))) : k == 1 ? vec3(1.35, 1.25, 0.42) : vec3(1.7, 1.2, 0.4)), late);
   return leaf;
 }`;
 const paint = `vec4 leaf4 = leafAt(); if (kept() < 0.5 || (vKind > 10.5 && vKind < 11.5 && clear1() < 0.0)) discard;
