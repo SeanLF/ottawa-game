@@ -4,11 +4,14 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { World } from "../chrome";
 import { input } from "../controls";
 import { northOffset, toLngLat, toLocal } from "../frame";
+import { missing } from "../old/stock";
+import { past } from "../past";
 import { beacons } from "./beacons";
 import { floors } from "./floors";
 import { dress, type Laid, type Look, lookOf, quiet, stages, styleUrl } from "./look";
 import { reach } from "./reach";
 import { type Landmark, landmarks, type Plan, type Spot, spotOn, viewOf } from "./places";
+import { then } from "./then";
 import { see, show } from "./view";
 
 setWorkerUrl(workerUrl);
@@ -49,7 +52,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
 
   let ready = false, worn: Look | null = null, px = me.x, py = me.y, pl = NaN;
   const dark = matchMedia("(prefers-color-scheme: dark)");
-  const shade = () => lookOf(!!me.dream, dark.matches && see("night")), colour = () => { const next = shade(); if (ready && worn !== next) { dress(map, worn = next); rooms.dress(next); } };
+  const shade = () => lookOf(!!me.dream, dark.matches && see("night"), past()), colour = () => { const next = shade(); if (!ready || worn === next) return; if (past() && !map.getSource("then-street")) { void then(map).then(() => { worn = null; }); worn = next; return; } dress(map, worn = next); rooms.dress(next); if (map.getLayer("landmarks")) map.setFilter("landmarks", past() ? ["==", ["get", "then"], true] : null); };
   let marks: Landmark[] = [];
   const lay = async () => {
     for (const stage of later.splice(0)) {
@@ -61,7 +64,7 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
   map.on("style.load", async () => {
     [marks] = await Promise.all([landmarks, lay()]);
     if (map.getSource("landmarks")) return;
-    map.addSource("landmarks", { type: "geojson", data: { type: "FeatureCollection", features: marks.map((m) => ({ type: "Feature", properties: { name: m.name }, geometry: { type: "Point", coordinates: toLngLat(m.mx, m.my) } })) } });
+    map.addSource("landmarks", { type: "geojson", data: { type: "FeatureCollection", features: marks.map((m) => ({ type: "Feature", properties: { name: m.name, then: !missing(m) }, geometry: { type: "Point", coordinates: toLngLat(m.mx, m.my) } })) } });
     map.addLayer({ id: "landmarks", type: "symbol", source: "landmarks", minzoom: 14.2, layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-max-width": 8, "text-padding": 6 }, paint: { "text-halo-width": 1.4 } });
     ready = true;
     colour();

@@ -10,7 +10,7 @@ const CLOSE = 18, NEAR = 16.6, SETTLE = { in: 0.4, out: 2.2 }, METRES = 109880;
 const today = { base: "#d9d2c5", hall: "#fffdf8", rest: "#e6e1d8", rim: "#cfc6b6", stairs: "#8f98a3", tread: "#ffffff", door: "#1a7bf2", ink: "#5f594f", halo: "#ffffff", veil: "#f4f2ed", clothes: "#f4e7cd", food: "#fbdcc0", care: "#f7d9dd", tech: "#d7e3f1", live: "#d9ebcf", wash: "#dcd9f0" };
 const dream: typeof today = { base: "#c3c79f", hall: "#fbf7e6", rest: "#dadfbf", rim: "#b7bd92", stairs: "#8a7a58", tread: "#fff8e6", door: "#1a7bf2", ink: "#4b5a3a", halo: "#fbf7e6", veil: "#e3edd3", clothes: "#efe2b4", food: "#f6d3a6", care: "#efd0bf", tech: "#cbdcc9", live: "#c4dfa6", wash: "#c9dbe0" };
 const night: typeof today = { base: "#2b2f34", hall: "#3a3f45", rest: "#33383d", rim: "#4a5057", stairs: "#8f98a3", tread: "#cfd4da", door: "#5aa9ff", ink: "#e4e6e9", halo: "#23262a", veil: "#23262a", clothes: "#4a4232", food: "#4d3b2c", care: "#4a373b", tech: "#33414f", live: "#374534", wash: "#3d3a4f" };
-const looks: Record<Look, typeof today> = { today, dream, night };
+const looks: Record<Look, typeof today> = { today, dream, night, old: today, "old night": night };
 type Tone = keyof typeof today;
 const GROUPS: Partial<Record<Tone, string[]>> = { clothes: ["clothes", "home", "shop", "big"], food: ["food", "market"], care: ["health", "beauty"], tech: ["tech", "service"], live: ["sport", "other"], wash: ["toilets"] };
 const wide = (metres: number) => ["interpolate", ["exponential", 2], ["zoom"], 15, (metres * 2 ** 15) / METRES * 2, 21, (metres * 2 ** 21) / METRES * 2] as const;

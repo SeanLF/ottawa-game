@@ -4,9 +4,12 @@ import { me, patch, uni } from "../core";
 import { vapour } from "../parts/vapour";
 import { past } from "../past";
 import { openIce } from "../water/life";
-import data from "./lumber.json";
+import drift from "./drift.json";
+import falls from "./lumber.json";
 import { car, chain, HEARTH, log, pile, raft } from "./timber";
 
+/** The wood at the falls and the wood that floats on from there. */
+const data = { ...falls, booms: [...falls.booms, ...drift.booms], logs: [...falls.logs, ...drift.logs], rafts: [...falls.rafts, ...drift.rafts] };
 const WIDE = 3.7, DEEP = 4.9, SEEN = 2600, NEAR = 700, CAST = 330, RAILS = 0.31, PLANK = 0.4, WAY = 1.15, UP = new THREE.Vector3(0, 1, 0);
 /** Boards lie in thin layers with air between them; on the short sides one sees their ends. From afar the lines run together. Fresh boards are yellow, old ones grey. */
 const boards = patch(new THREE.MeshStandardMaterial({ roughness: 0.92 }), "old-boards", "attribute vec2 own; attribute float lid; varying vec4 vPile; varying vec2 vOwn;", "vPile = vec4(abs(normal.x) > 0.5 ? position.z : position.x, position.y * length(instanceMatrix[1].xyz), abs(normal.z) > 0.5 ? 1.0 : 0.0, lid); vOwn = own;", `varying vec4 vPile; varying vec2 vOwn;
@@ -20,7 +23,7 @@ diffuseColor.rgb = boardB;`,
 });
 const wood = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), "old-wood", "", "", "", {}), track = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), "old-track", "", "", "", {});
 /** Wood in the water: it rides on the small waves, and its lower half is wet and dark. */
-const afloat = patch(new THREE.MeshStandardMaterial({ roughness: 0.6 }), "old-afloat", "varying float vHigh;", "vHigh = position.y; transformed.y += 0.035 * sin(uT * 0.9 + instanceMatrix[3].x * 0.13 + instanceMatrix[3].z * 0.09) / max(length(instanceMatrix[1].xyz), 0.01);", "varying float vHigh;", { color_fragment: "diffuseColor.rgb *= mix(0.35, 1.0, smoothstep(-0.1, 0.45, vHigh));" });
+const afloat = patch(new THREE.MeshStandardMaterial({ roughness: 0.6 }), "old-afloat", "varying float vHigh;", "vHigh = position.y; transformed.y += (uSeason.x > 0.9 ? 5.0 : 1.0) * 0.035 * mix(sin(uT * 0.9 + instanceMatrix[3].x * 0.13 + instanceMatrix[3].z * 0.09), 1.0, step(0.9, uSeason.x)) / max(length(instanceMatrix[1].xyz), 0.01);", "varying float vHigh;", { color_fragment: "diffuseColor.rgb *= mix(0.35, 1.0, smoothstep(-0.1, 0.45, vHigh));" });
 const turned = (degrees: number): THREE.Quaternion => new THREE.Quaternion().setFromAxisAngle(UP, (degrees * Math.PI) / 180);
 const many = (g: THREE.BufferGeometry, m: THREE.Material, list: readonly THREE.Matrix4[], label: string): THREE.InstancedMesh => { const mesh = new THREE.InstancedMesh(g, m, Math.max(1, list.length)); list.forEach((q, k) => mesh.setMatrixAt(k, q)); mesh.count = list.length; mesh.name = label; mesh.receiveShadow = true; mesh.computeBoundingSphere(); return mesh; };
 const rows = (flat: readonly number[], n: number): number[][] => Array.from({ length: Math.floor(flat.length / n) }, (_, k) => flat.slice(k * n, k * n + n));
@@ -80,7 +83,7 @@ export const lumber = (scene: THREE.Scene) => {
     /** Every frame. */
     step: (now: number): void => {
       const here = past(), open = here && !openIce(uni.uSeason.value.x);
-      land.visible = here; river.visible = open;
+      land.visible = river.visible = here;
       if (smoke) smoke.visible = open;
       if (!here) return;
       if (!ready) build();

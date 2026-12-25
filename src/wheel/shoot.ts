@@ -11,6 +11,9 @@ import type { Drawer, Riding } from "../player/cycle";
 import { rows, type Vehicle } from "../player/move.ts";
 import { drawers } from "../rides";
 import type { BladeId } from "../melee/blades.ts";
+import { type GunId, isGun } from "../games/zombies/guns.ts";
+import { made as guns, metal as steel } from "../games/zombies/made.ts";
+import { moving } from "../games/zombies/weapon";
 import { shapes, stuff } from "../melee/shapes";
 import { world } from "../world";
 
@@ -68,7 +71,19 @@ const thing = async (url: string, turn: number, eye: [number, number, number], h
   taken(scene, eye, high, tall, along);
 };
 /** What he swings, made in code and laid across the picture. */
-const blade = async (id: BladeId, turn: number, high: number, tall: number) => { const scene = stage(), mesh = new THREE.Mesh(shapes[id](), stuff()); mesh.rotation.z = turn; mesh.position.set(Math.sin(turn) * 0.45, -Math.cos(turn) * 0.45, 0); scene.add(mesh); taken(scene, [0.12, 0.2, 1], high, tall); };
+const blade = async (id: BladeId, turn: number, high: number, tall: number) => { const scene = stage(), mesh = new THREE.Mesh(shapes[id](), stuff()); mesh.rotation.set(0, Math.PI / 2, turn, "ZYX"); mesh.position.set(Math.sin(turn) * 0.45, -Math.cos(turn) * 0.45, 0); scene.add(mesh); taken(scene, [0.12, 0.2, 1], high, tall); };
+/** A weapon that is made in code, across the picture and as large as it goes. */
+const made = async (id: GunId | BladeId) => {
+  const shape = isGun(id) ? guns[id] : shapes[id];
+  if (!shape) throw new Error(`${id} comes from a file`);
+  const scene = stage(), mesh = new THREE.Mesh(shape(), isGun(id) ? moving(steel(), { value: 0 }, { value: new THREE.Vector4() }, true) : stuff()), box = new THREE.Box3(), mid = new THREE.Vector3(), size = new THREE.Vector3();
+  mesh.rotation.set(0, Math.PI / 2, isGun(id) ? 0.52 : -0.79, "ZYX");
+  scene.add(mesh);
+  box.setFromObject(mesh, true).getCenter(mid);
+  mesh.position.sub(mid);
+  box.getSize(size);
+  taken(scene, [0.12, 0.2, 1], 0, Math.max(size.x, size.y) * 1.08);
+};
 /** Everything on one sheet, to choose from. */
 const rack = async (names: string[]) => {
   const across = 8, rows = Math.ceil(names.length / across), w = 1600 / across, h = 1200 / rows, told: string[] = [];
@@ -87,5 +102,5 @@ const rack = async (names: string[]) => {
   }
   return told.join("\n");
 };
-Object.assign(window, { shoot: { ride, flyer, body, thing, blade, rack } });
+Object.assign(window, { shoot: { ride, flyer, body, thing, blade, made, rack } });
 document.body.dataset.ready = "";

@@ -7,7 +7,7 @@ import flyers from "../fly/flyers.json" with { type: "json" };
 import games from "../games/games.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
 import { STYLES } from "../state.ts";
-import { aimed, all, assigned, inUse, isOn, known, pages, type Press, pressed, quicks, standard, standIn } from "./slots.ts";
+import { aimed, all, armOf, assigned, inUse, isOn, known, pages, type Press, pressed, quicks, standard, standIn } from "./slots.ts";
 
 test("every ride, every flyer and every game is on the wheel, with a picture and a name", () => {
   for (const [id, row] of Object.entries(rides)) assert.equal(all.has(id), !("found" in row), id);
@@ -66,4 +66,5 @@ test("what stands in for another is known where that one is not, and takes the p
   for (const s of all.values()) if (s.instead) { const other = all.get(s.instead); assert.ok(other, s.id); for (const style of STYLES) assert.ok(!(known(s, style) && known(other, style)), `${s.id} in ${style}`); }
   const pistol = all.get("pistol")!;
   assert.equal(standIn(pistol, () => true), pistol);
+  assert.deepEqual([armOf("pistol", "old"), armOf("revolver", "old"), armOf("revolver", "today"), armOf("pike", "today"), armOf("bat", "old")], ["revolver", "revolver", "pistol", "sword", "bat"]);
 });
