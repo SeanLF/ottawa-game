@@ -71,6 +71,7 @@ Shapes: Quaternius, 50 Low Poly Guns, https://quaternius.com/packs/ultimategun.h
 Shots, reloads and clicks: The Free Firearm Sound Library by Still North Media, https://archive.org/details/the-free-firearm-sound-effects-library-by-still-north-media (CC0). Changed: cut, filtered and made louder
 How he carries, raises and aims a gun: Ubisoft La Forge Animation Dataset (LAFAN1), copyright Ubisoft Entertainment, https://github.com/ubisoft/ubisoft-laforge-animation-dataset, CC BY-NC-ND 4.0, https://creativecommons.org/licenses/by-nc-nd/4.0/. For this private map only: fitted to the player, so it must not be passed on
 How he shoots and reloads, and takes a long gun from his back: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0). Changed: fitted to the player
+How he jumps, falls and lands: Mesh2Motion, https://github.com/Mesh2Motion/mesh2motion-app (animations CC0): jump-start, jump-running, freefall, jump-land. Changed: fitted to the player
 Smoke, sparks and chips move with three.quarks, https://github.com/Alchemist0823/three.quarks (MIT)
 
 The sound of an achievement

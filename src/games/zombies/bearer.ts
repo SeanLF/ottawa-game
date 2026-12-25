@@ -50,8 +50,8 @@ export const recorded = async (scene: THREE.Scene, holds: string, load: (file: s
   back.copy(his.gun(gun)).invert();
   return {
     floor, arms, all: [arms, body.whole], aims: () => s.raised, out: () => s.out, ready: (eyes) => (eyes ? s.out > 0.85 : ready(s)), loading: () => s.load,
-    figure: { ...body, play: (a, x, b = a, y = x, k = 0) => {
-      his.pose(now({ walk: { a, x, b, y, k } }));
+    figure: { ...body, play: (a, x, b = a, y = x, k = 0, jump = null) => {
+      his.pose(now({ walk: { a, x, b, y, k, jump } }));
       his.cells(cells);
       body.feel.uFists.value.set(FISTS[0], FISTS[1]).multiplyScalar(eased(s.out / REACHES));
       body.fresh();
