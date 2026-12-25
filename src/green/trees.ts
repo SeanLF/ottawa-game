@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CELL, HALF, patch, uni } from "../core";
+import type { Pixels } from "../pixels";
 import { Bed, hash, plain, range, parted, parting, ROW, season, shine, smooth, thinned, world, year } from "./common";
 import { FRAMES, KINDS, type Kind, type Shape } from "./kinds";
 import { lows, underfoot, type Drift } from "./low";
@@ -23,11 +24,8 @@ const pick = (x: number, y: number, high: number, wide: number, shore: number, r
   if (lean < 1.42) return one < 0.4 ? "oak" : one < 0.7 ? "elm" : "maple";
   return one < 0.36 ? "maple" : one < 0.52 ? "oak" : one < 0.7 ? "linden" : one < 0.8 ? "locust" : one < 0.88 ? "birch" : one < 0.95 ? "elm" : "spruce";
 };
-const board = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
-export const edgesOf = (mask: HTMLImageElement | ImageBitmap) => {
-  const w = board.canvas.width = mask.width, h = board.canvas.height = mask.height;
-  board.drawImage(mask, 0, 0);
-  const d = board.getImageData(0, 0, w, h).data, lawn = new Uint8Array(w * h);
+export const edgesOf = ({ data: d, width: w, height: h }: Pixels) => {
+  const lawn = new Uint8Array(w * h);
   for (let k = 0; k < w * h; k += 1) lawn[k] = Math.max(0, 128 - Math.max(d[k * 4], d[k * 4 + 1], d[k * 4 + 2] + 6));
   return { edges: (x: number, y: number) => { const o = (Math.max(0, Math.min(h - 1, Math.floor(y / CELL * h))) * w + Math.max(0, Math.min(w - 1, Math.floor(x / CELL * w)))) * 4; return [-(d[o] / 255 - 0.502) * 15.94, -(d[o + 2] / 255 - 0.502) * 15.94]; }, lawn, w };
 };

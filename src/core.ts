@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { type Pixels, pixels } from "./pixels";
 import { shared } from "./facade.glsl.js";
 import { nearby, uNear } from "./nearby";
 import { install, uGarden, uLit, uNight, uSeason, uShut } from "./season";
@@ -59,6 +60,13 @@ export const drain = (most: number, room: number) => {
   }
 };
 export const upload = (t: THREE.Texture, layers: number[] = [], first = false) => new Promise<void>((ok) => { if (first) queue.unshift([t, layers, ok]); else queue.push([t, layers, ok]); });
+export const opaque = async (src: string, colour: boolean, { size = 0, flip = true, red = false } = {}): Promise<THREE.DataTexture & { image: Pixels }> => {
+  const { data, width, height } = await pixels(src, { size, flip, red }), t = new THREE.DataTexture(data, width, height, red ? THREE.RedFormat : THREE.RGBAFormat);
+  Object.assign(t, { colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace, anisotropy: colour ? 8 : 1, magFilter: THREE.LinearFilter, minFilter: colour ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, generateMipmaps: colour, needsUpdate: true });
+  t.onUpdate = () => { (t.image as { data: unknown }).data = null; t.onUpdate = null; };
+  if (colour && chip) await upload(t);
+  return t as THREE.DataTexture & { image: Pixels };
+};
 export const image = async (src: string, colour: boolean, size = 0, flip = true): Promise<THREE.Texture<ImageBitmap>> => {
   const r = await fetch(src);
   if (!r.ok) throw new Error(`${src} ${r.status}`);
