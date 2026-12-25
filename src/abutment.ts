@@ -3,6 +3,11 @@ import rules from "./abutment.json" with { type: "json" };
 export type Edge = [x: number, y: number, z: number, ground: number];
 export interface Abutment { front: [Edge, Edge] | null; piers: [Edge, Edge][] }
 const { room, fall, reach, wide } = rules, open = (p: Edge) => p[2] - p[3] >= room, apart = (a: Edge, b: Edge) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+/** The wall under a bridge end in short pieces, each topped just below the deck's own surface: a straight top would stand out of a road that dips between its edges. */
+export const hidden = ([a, b]: [Edge, Edge], deck: (x: number, y: number) => number): [x: number, y: number, top: number, far: number][] => {
+  const long = apart(a, b), n = Math.max(1, Math.ceil(long));
+  return Array.from({ length: n + 1 }, (_, k) => { const s = k / n, x = a[0] + (b[0] - a[0]) * s, y = a[1] + (b[1] - a[1]) * s; return [x, y, Math.min(a[2] + (b[2] - a[2]) * s, deck(x, y)) - rules.below, long * s]; });
+};
 export const abutments = (closed: Edge[]): Abutment[] => {
   const first = closed[0], last = closed[closed.length - 1], ring = apart(first, last) < 0.01 ? closed.slice(0, -1) : closed, n = ring.length, at = (k: number) => ring[((k % n) + n) % n], out: Abutment[] = [];
   if (n < 4 || ring.every(open) || !ring.some(open)) return out;
