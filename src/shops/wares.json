@@ -11,7 +11,7 @@
     "parka": { "says": "Red parka", "symbol": "jacket.fill", "price": 140, "gives": { "wears": { "cut": "parka", "coat": "#9c2320", "accent": "#e6dfd0", "pieces": ["hat", "gloves", "boots"] } }, "about": "With a light hat and gloves. You put it on at once. You can change in the menu, under Inventory." },
     "wool": { "says": "Green wool coat", "symbol": "jacket.fill", "price": 160, "gives": { "wears": { "cut": "wool", "coat": "#2f5a41", "accent": "#c9702f", "pieces": ["scarf"] } }, "about": "With an orange scarf. You put it on at once. You can change in the menu, under Inventory." },
     "hatch": { "says": "Small car", "symbol": "car.fill", "price": 190, "gives": { "ride": { "model": "hatch", "paint": "#2f6f8f" } }, "about": "Yours for good. Each time you leave the Rideau Centre, it waits at the door." },
-    "van": { "says": "Van", "symbol": "car.fill", "price": 350, "gives": { "ride": { "model": "van", "paint": "#d8d2c4" } }, "about": "Yours for good. Each time you leave the Rideau Centre, it waits at the door." },
+    "van": { "says": "Van", "symbol": "car.fill", "price": 350, "gives": { "ride": { "model": "van", "paint": "#4f7a5b" } }, "about": "Yours for good. Each time you leave the Rideau Centre, it waits at the door." },
     "plough": { "says": "Snow plough", "symbol": "snowflake", "price": 900, "gives": { "ride": { "model": "plough", "paint": "#d9731a" } }, "about": "Heavy, and yours for good. Each time you leave the Rideau Centre, it waits at the door." }
   },
   "trades": [
