@@ -66,6 +66,7 @@ test("what stands in for another is known where that one is not, and takes the p
   for (const s of all.values()) if (s.instead) { const other = all.get(s.instead); assert.ok(other, s.id); for (const style of STYLES) assert.ok(!(known(s, style) && known(other, style)), `${s.id} in ${style}`); }
   const pistol = all.get("pistol")!;
   assert.equal(standIn(pistol, () => true), pistol);
+  assert.deepEqual([standIn(all.get("plane")!, (s) => known(s, "old"))?.id, standIn(all.get("balloon")!, (s) => known(s, "today"))?.id], ["balloon", "plane"]);
   assert.deepEqual([armOf("pistol", "old"), armOf("revolver", "old"), armOf("revolver", "today"), armOf("pike", "today"), armOf("bat", "old")], ["revolver", "revolver", "pistol", "sword", "bat"]);
   assert.deepEqual([armOf("pistol", "solarpunk"), armOf("shotgun", "solarpunk"), armOf("rifle", "solarpunk"), armOf("axe", "solarpunk"), armOf("sling", "today"), armOf("sling", "cyberpunk"), armOf("fast", "cyberpunk"), armOf("spade", "cyberpunk"), armOf("glow", "old")], ["sling", "seeder", "sling", "spade", "pistol", "edge", "pulse", "bat", "pike"]);
 });

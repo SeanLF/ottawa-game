@@ -16,7 +16,7 @@ import { kinds } from "./shapes";
 
 /** What the data server says: the clock of the answer, whether it is live, and how long to wait before asking again. */
 export interface Heard { now: number; at: number; live: boolean; next: number; planes: Row[] }
-interface Seen { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; pitch: number; bank: number; speed: number; flies: boolean; wreck?: boolean }
+interface Seen { id: number; kind: number; coat: number; x: number; y: number; z: number; way: number; pitch: number; bank: number; speed: number; flies: boolean; wreck?: boolean; marks?: number }
 const MOST = 64, FIELD = [2060, -10924] as const, HIGH = 7800, LINE = 13000, NEAR = 4000, DOWN = 2200, STAND = 45, SHOWN = 2500, G = 9.81;
 /** A broken one lies on its belly, a little on one wing: how far down, and how far over. Smoke comes from the engine on that side. */
 const BELLY = 1.15, TIPPED = 0.07, SMOKES = { at: [-5.7, 1.8, 3], to: [0, 1, 0], fume: true }, /** How near his own engines sound, idle and at full power, in metres. */ IDLE = 900, FULL = 60;
@@ -78,7 +78,7 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
       place.compose(at.set(s.x, s.z, -s.y), spin.setFromEuler(lean.set(-s.bank, s.way, s.pitch)), size.setScalar(big));
       body.setMatrixAt(n, place);
       const tone = colourOf(s.coat, dream);
-      coats[s.kind].setXYZW(n, tone.r, tone.g, tone.b, (wheels ? 1 : 0) + (runs ? 2 : 0));
+      coats[s.kind].setXYZW(n, tone.r, tone.g, tone.b, (wheels ? 1 : 0) + (runs ? 2 : 0) + (s.marks ?? 0) * 4);
       body.count += 1;
       if (runs) {
         nearest = Math.min(nearest, far);
