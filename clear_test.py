@@ -24,4 +24,8 @@ class Clear(unittest.TestCase):
         free,street,ground=np.zeros((128,128),bool),np.ones((128,128),bool),np.full((128,128),7.); rows=[[50,1.4,0,8,3,0],[60,1.4,0,8,3,1]]; now=clear.trees(rows,PATH,0,0,free,street,0,0,ground); self.assertEqual([t[5] for t in now],[1]); self.assertEqual(now[0][2],7.); self.assertGreater(now[0][1],2.3)
     def test_no_paths_changes_nothing(self):
         now,keep=clear.aside(shapely.Polygon(),[[1,1]],[1.]); self.assertTrue(keep[0]); self.assertEqual(now.tolist(),[[1,1]])
+    def test_nothing_grows_on_a_deck_or_leans_over_it(self):
+        import bushes
+        deck=shapely.STRtree([shapely.box(0,0,20,4)]); at=np.array([[10,2.],[10,4.6],[10,5.4],[23.,2],[23.,2],[10,2.]]); kind=np.array([bushes.SHRUB,bushes.SHRUB,bushes.SHRUB,bushes.BOX,bushes.BOX,bushes.PLANTER]); wide=np.array([1.6,1.6,1.6,8.,8.,1.5]); turn=np.array([0,0,0,0,np.pi/2,0])
+        self.assertEqual(bushes.decked(at,kind,wide,np.full(6,.7),turn,deck).tolist(),[True,True,False,True,False,True])
 if __name__=="__main__": unittest.main()
