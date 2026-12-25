@@ -1,16 +1,17 @@
 import type { Spot } from "../houses/outline.ts";
 import { roll, shifted } from "../houses/learn.ts";
 import { type Row, rows, type Unit } from "../houses/shape.ts";
+import lasting from "./lasting.json" with { type: "json" };
 import stock from "./stock.json" with { type: "json" };
 import { boards } from "./trades.ts";
 import dated from "./years.json" with { type: "json" };
 
-export type Use = "shop" | "home" | "barn" | "back";
+export type Use = "shop" | "home" | "hall" | "church" | "tower" | "barn" | "back";
 /** A piece of ground for one house: its front from a to b with the street on the right, and how far it reaches back. */
 export interface Plot { a: Spot; b: Spot; deep: number; use: Use; seed: number; /** Which kind of house, 0 to 1: neighbours lie far apart. */ like: number }
 /** Where chimneys stand on a house: metres along its front, metres behind it, and how high over its base they reach. */
 export type Stack = readonly [along: number, behind: number, top: number];
-const built = new Map(Object.entries(dated.built).map(([own, year]) => [Number(own), year])), kept = new Set(Object.values(stock.stays).flat());
+const built = new Map(Object.entries({ ...lasting.years, ...dated.built }).map(([own, year]) => [Number(own), year])), kept = new Set(Object.values(stock.stays).flat());
 /** Did a building of today stand in the 1890s, or does it stay although it is younger? One whose year nobody knows goes. */
 export const stood = (own: number): boolean => kept.has(own) || (built.get(own) ?? Infinity) <= stock.until;
 /** A landmark that is not there in the 1890s. Those without a footprint of their own, such as a statue or a station door, go unless they are named. */
@@ -19,7 +20,7 @@ export const missing = ({ own, file }: { own: readonly number[]; file: string })
 export const on = ({ a, b, deep }: Plot, x: number, y: number, less = 0): boolean => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, u = (x - a[0]) * ux + (y - a[1]) * uy, v = (y - a[1]) * ux - (x - a[0]) * uy; return u > less && u < l - less && v > less && v < deep - less; };
 
 interface Model { many: number; stack: number; floors: number[]; each: number; tones: string[]; row: Row }
-const modelled = (use: Use): Model[] => stock.kinds[use].map(({ many, stack, floors, each, tones, face, roof }) => ({ many, stack, floors, each, tones, row: rows.parse([{ own: 0, sure: 1, faces: [{ on: 0, ...face }], roof, pictures: [{ on: 0, file: "", credit: "", line: [0, 0, 1, 0] }] }])[0] })), models: Record<Use, Model[]> = { shop: modelled("shop"), home: modelled("home"), barn: modelled("barn"), back: modelled("back") };
+const modelled = (use: Use): Model[] => stock.kinds[use].map(({ many, stack, floors, each, tones, face, roof }) => ({ many, stack, floors, each, tones, row: rows.parse([{ own: 0, sure: 1, faces: [{ on: 0, ...face }], roof, pictures: [{ on: 0, file: "", credit: "", line: [0, 0, 1, 0] }] }])[0] })), models: Record<Use, Model[]> = { shop: modelled("shop"), home: modelled("home"), hall: modelled("hall"), church: modelled("church"), tower: modelled("tower"), barn: modelled("barn"), back: modelled("back") };
 const one = <T,>(list: readonly T[], dice: number): T => list[Math.min(list.length - 1, Math.floor(dice * list.length))];
 const byMany = <T extends { many: number }>(list: readonly T[], dice: number): T => { let left = dice * list.reduce((s, m) => s + m.many, 0); return list.find((m) => (left -= m.many) < 0) ?? list[0]; };
 const fronts = (wide: number, tone: string, dice: number): Unit[] => {
@@ -29,7 +30,7 @@ const fronts = (wide: number, tone: string, dice: number): Unit[] => {
 /** The house for a plot, as src/houses reads one off a photograph, with its height and its chimneys. */
 export const houseOf = ({ a, b, deep, use, seed, like }: Plot): { row: Row; top: number; stacks: Stack[] } => {
   const wide = Math.hypot(b[0] - a[0], b[1] - a[1]), model = byMany(models[use], like), [face] = model.row.faces, tone = shifted(one(model.tones, roll(seed, 22)), 0.92 + 0.16 * roll(seed, 23), 0.06 * (roll(seed, 24) - 0.5)), [least, most] = model.floors, storeys = least + Math.round(roll(seed, 25) * (most - least));
-  const board = one(stock.boards, roll(seed, 26)), paint = one(stock.boards.slice(0, 3).concat("#5a3a22", "#6f6a58"), roll(seed, 27)), steep = model.row.roof, tall = steep.form === "flat" ? 0 : Math.min(steep.tall, (steep.form === "gable" && steep.ridge === "across" ? wide : deep) * 0.55), first = face.ground.tall + 0.25 * (roll(seed, 28) - 0.5), top = first + storeys * model.each + face.top + (face.cornice?.tall ?? 0) * 0.6 + tall + 0.35 * roll(seed, 29);
+  const board = one(stock.boards, roll(seed, 26)), paint = one(stock.boards.slice(0, 3).concat("#5a3a22", "#6f6a58"), roll(seed, 27)), steep = model.row.roof, tall = steep.form === "flat" ? 0 : use === "tower" ? steep.tall : Math.min(steep.tall, (steep.form === "gable" && steep.ridge === "across" ? wide : deep) * 0.55), first = face.ground.tall + 0.25 * (roll(seed, 28) - 0.5), top = first + storeys * model.each + face.top + (face.cornice?.tall ?? 0) * 0.6 + tall + 0.35 * roll(seed, 29);
   const front = { ...face, aged: true, wall: { ...face.wall, tone }, ground: { ...face.ground, tall: first, ...(use === "shop" ? { units: fronts(wide, paint, roll(seed, 30)), sign: board } : { units: roll(seed, 31) < 0.5 ? face.ground.units : [...face.ground.units].reverse() }) }, floors: storeys ? [{ ...face.floors[0], n: storeys }] : [], porch: wide > 5 && wide < 12 ? face.porch : undefined, bays: wide > 6 && storeys ? face.bays : undefined };
   const row: Row = {
     ...model.row,

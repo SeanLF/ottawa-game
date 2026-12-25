@@ -94,7 +94,7 @@ const pitched = (s: Sink, f: Frame, [u0, u1, d0, d1]: readonly [number, number, 
   }
 };
 
-const BOXED = 0.93, STEEP = 1.15;
+const BOXED = 0.93, STEEP = 1.15, SPIRE = 4;
 /** Which short ends of a roof stand up as gables: the ones at a neighbour, and either the front or everything but the front. */
 const ends = (bones: Bones, sides: readonly Side[], role: ReturnType<typeof roles>, ridge: Row["roof"]["ridge"]): Bones => gabled(bones, (ax, ay, bx, by) => {
   const x = (ax + bx) / 2, y = (ay + by) / 2, k = sides.findIndex(({ a, b }) => Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y) < 0.05), r = role[k];
@@ -103,7 +103,7 @@ const ends = (bones: Bones, sides: readonly Side[], role: ReturnType<typeof role
 /** A whole house from its row and its outline. */
 export const house = (ask: Ask): Sink => {
   const { row, ring: { sides, base, from, top }, seed, fine } = ask, s = sink(), role = roles(ask), roof = row.roof, on = Math.max(0, role.findIndex((r) => typeof r !== "string")), crown = ask.crown !== false, ridge = crown && (roof.form === "gable" || roof.form === "hip"), boxed = ridge && filled(sides, sides[on]) > BOXED, bones = ridge && !boxed ? bonesOf(sides) : null;
-  const steep = bones ? Math.min(STEEP, roof.tall / bones.most) : 0, sloped = bones ? bones.most * steep : boxed || (roof.form === "mansard" && crown) ? roof.tall : 0, eave = top - sloped;
+  const steep = bones ? Math.min(row.faces[0].aged ? SPIRE : STEEP, roof.tall / bones.most) : 0, sloped = bones ? bones.most * steep : boxed || (roof.form === "mansard" && crown) ? roof.tall : 0, eave = top - sloped;
   const first = row.faces[0], faces = role.map((r) => (r === "blank" ? null : from > 0 ? [lifted(typeof r === "string" ? first : r[0])] : r === "plain" ? [top > TALL ? around(first) : plain(first)] : r)), wall = dyed(first.wall.tone, first.wall.made);
   sides.forEach((side, k) => {
     const f = frameOf(side, base, eave), own = faces[k], next = (d: number) => { const j = (k + d + sides.length) % sides.length, [p, q] = d > 0 ? [side, sides[j]] : [sides[j], side]; return role[j] !== "blank" && (p.b[0] - p.a[0]) * (q.b[1] - q.a[1]) - (p.b[1] - p.a[1]) * (q.b[0] - q.a[0]) > 0; };

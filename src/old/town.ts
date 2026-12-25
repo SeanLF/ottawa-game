@@ -11,7 +11,7 @@ import type { Sign } from "../signs";
 import { farmsIn, keeps, wild } from "./country";
 import { inTown, townly } from "./limits";
 import look from "./look.json";
-import { clear, type Ground, laidOut, type Lot, settled } from "./lots";
+import { clear, type Ground, knownIn, laidOut, type Lot, settled, taken } from "./lots";
 import { deckAt } from "../decks";
 import { altered, bend, earlier, groundOf, sampled } from "./relief";
 import { basin } from "./basin";
@@ -52,9 +52,10 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
   const owner = (x: number, y: number): number => { let best = -1, least = 1.5; for (let k = 0; k < W.length; k += 8) { const ex = W[k + 2] - W[k], ey = W[k + 3] - W[k + 1], t = Math.max(0, Math.min(1, ((x - W[k]) * ex + (y - W[k + 1]) * ey) / (ex * ex + ey * ey || 1))), d = Math.hypot(W[k] + ex * t - x, W[k + 1] + ey * t - y); if (d < least) { least = d; best = W[k + 7]; } } return best; };
   for (const s of block.signs) { const [ax, ay, bx, by, base, top] = s, x = (ax + bx) / 2, y = (ay + by) / 2; if (modern[owner(x, y)] === false) { const { name: called, sort } = shopOf(x * 1.7 + y); signs.push([ax, ay, bx, by, base, top, called, sort]); } }
   const ground: Ground = { kept: (x, y) => olds.some((there) => there(x, y, -1)), wet: (x, y) => (at(x, y)?.wet?.(x, y) ?? null) !== null, trunks: around.flatMap((b) => b.posts.filter((p) => !p.dream && !p.live && p.x > x0 - REACH && p.x < x0 + CELL + REACH && p.y > y0 - REACH && p.y < y0 + CELL + REACH)) };
-  for (const plot of [...lots.flatMap((l) => settled(l, ground)), ...(townly(i, j) < 1 ? farmsIn(i, j).filter((p) => clear(p, { ...ground, trunks: [] })) : [])]) {
+  const real = knownIn(i, j, ground.kept);
+  for (const plot of [...real, ...lots.flatMap((l) => settled(l, ground)).filter((p) => !taken(p)), ...(townly(i, j) < 1 ? farmsIn(i, j).filter((p) => clear(p, { ...ground, trunks: [] })) : [])]) {
     const spots = wallsOf(plot).map(([a]) => height(...a)), base = Math.min(...spots.map((z) => z ?? Infinity));
-    if (!Number.isFinite(base) || Math.max(...spots.map((z) => z ?? base)) - base > STEEP) continue;
+    if (!Number.isFinite(base) || (Math.max(...spots.map((z) => z ?? base)) - base > STEEP && !real.includes(plot))) continue;
     const { row, top, stacks } = houseOf(plot);
     homes.push({ ...plot, top, base, stacks, row });
     if (plot.use === "shop") { const { name: called, sort } = shopOf(plot.seed); signs.push([...plot.a, ...plot.b, base, top, called, sort]); }
@@ -84,11 +85,13 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
       for (let k = 1; k < line.length; k += 2) for (let u = Math.max(0, Math.floor(line[k - 1])); u <= Math.min(CELL - 1, Math.ceil(line[k])); u += 1) tops[v * CELL + u] = block.tops[v * CELL + u];
     }
   }
-  for (const h of homes) {
+  const reaching = around.flatMap((b) => (b === block ? [] : knownIn(b.i, b.j, ground.kept))).map((p) => ({ ...p, top: houseOf(p).top })); // a long shed of the next block
+  const inside = [...homes, ...reaching];
+  for (const h of inside) {
     const spots = wallsOf(h).map(([a]) => a), [u0, u1, v0, v1] = [Math.min(...spots.map((p) => p[0])) - x0, Math.max(...spots.map((p) => p[0])) - x0, Math.min(...spots.map((p) => p[1])) - y0, Math.max(...spots.map((p) => p[1])) - y0];
     for (let v = Math.max(0, Math.floor(v0)); v <= Math.min(CELL - 1, v1); v += 1) for (let u = Math.max(0, Math.floor(u0)); u <= Math.min(CELL - 1, u1); u += 1) if (on(h, x0 + u + 0.5, y0 + v + 0.5)) tops[v * CELL + u] = Math.round(h.top);
   }
-  const moved = (x: number, y: number): boolean => flat !== null && Math.abs((flat(x, y) ?? 0) - (ground0(x, y) ?? 0)) > 0.3, felled = (x: number, y: number): boolean => !keeps(x, y) || moved(x, y) || homes.some((h) => on(h, x, y, -1)), trees = (townly(i, j) < 1 ? wild(i, j) : []).flatMap((t) => { const z = height(t.x, t.y); return z === null || ground.kept(t.x, t.y) || ground.wet(t.x, t.y) || homes.some((h) => on(h, t.x, t.y, -3)) ? [] : [{ ...t, z }]; });
+  const moved = (x: number, y: number): boolean => flat !== null && Math.abs((flat(x, y) ?? 0) - (ground0(x, y) ?? 0)) > 0.3, felled = (x: number, y: number): boolean => !keeps(x, y) || moved(x, y) || inside.some((h) => on(h, x, y, -1)), trees = (townly(i, j) < 1 ? wild(i, j) : []).flatMap((t) => { const z = height(t.x, t.y); return z === null || ground.kept(t.x, t.y) || ground.wet(t.x, t.y) || inside.some((h) => on(h, t.x, t.y, -3)) ? [] : [{ ...t, z }]; });
   const posts = trees.map(({ x, y, high }) => ({ x, y, r: 0.12 + high * 0.013, dream: false }));
   const mine = { ...(flat && { ground: sampled(block, flat), levels: null }), edges: Float32Array.from(walls), posts, felled, grove: wooded(block.grove, trees, felled), own: all, whole: Float32Array.from(walls), feet: Float32Array.from(feet), lots: [...block.lots.filter((l) => !modern[own.indexOf(l.own)]), ...news], signs, sign: null, tops, homes };
   return Object.create(block, Object.fromEntries(Object.entries(mine).map(([key, value]) => [key, { value, writable: true, enumerable: true }]))) as Aged;
