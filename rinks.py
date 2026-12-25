@@ -1,13 +1,13 @@
-import base64,json,math,pathlib,re,sys
+import base64,json,math,os,pathlib,re,sys
 import cv2,numpy as np,shapely
 from land import local
-HERE=pathlib.Path(__file__).resolve().parent; CELL=128; TILE=re.search(r"cache/(s?t\d+)_",(HERE/"tile.py").read_text())[1]
+HERE=pathlib.Path(__file__).resolve().parent; CELL=128; CACHE=pathlib.Path(os.environ.get("CACHE",HERE/"cache")); TILE=re.search(r"cache/(s?t\d+)_",(HERE/"tile.py").read_text())[1]
 KIND={"Refrigerated Ice Surface":("court",),"Oval":("oval",),"Rink":("board",),"Puddle":("puddle",),"Double Surface":("board","board"),"Rink with Puddle":("board","puddle"),"Rink with Puddle and Oval":("board","puddle")}
 SIZE={"board":[(40,18),(34,16),(28,14),(22,12)],"puddle":[(20,14),(15,10),(11,8)],"court":[(40,18),(28,14)],"oval":[(90,34),(60,24)]}; ROUND={"board":5,"puddle":5,"court":6,"oval":11}
 blocks={}
 def block(i,j):
     if (i,j) not in blocks:
-        p=HERE/f"cache/{TILE}_{i}_{j}.json"
+        p=CACHE/f"{TILE}_{i}_{j}.json"
         if not p.exists(): blocks[i,j]=None; return None
         d=json.loads(p.read_text()); f=lambda k,n: np.frombuffer(base64.b64decode(d[k]),"<f4").reshape(-1,n) if d.get(k) else np.zeros((0,n),"f4")
         pic=lambda k: cv2.imdecode(np.frombuffer(base64.b64decode(d[k].split(",",1)[-1]),"u1"),cv2.IMREAD_COLOR)[:,:,::-1]

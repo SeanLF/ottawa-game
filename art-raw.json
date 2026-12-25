@@ -1,0 +1,5075 @@
+[
+{
+"id": "n249182226",
+"name": "Samuel de Champlain",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -329.1,
+"y": 986.0,
+"high": 0.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n473263782",
+"name": "Statue de Maurice Richard",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": -987.4,
+"y": 1321.0,
+"high": 1.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n1034338648",
+"name": "Maman",
+"artist": "Louise Bourgeois",
+"kind": "sculpture",
+"what": "artwork",
+"x": -34.9,
+"y": 965.2,
+"high": 7.2,
+"stands": "Maman",
+"tags": {
+"height": "9.27",
+"material": "bronze;steel;marble",
+"start_date": "2003"
+}
+},
+{
+"id": "n1234885473",
+"name": "Home",
+"artist": "Sujin Lim",
+"kind": "sculpture",
+"what": "artwork",
+"x": -771.3,
+"y": -1096.5,
+"high": 0.6,
+"stands": null,
+"tags": {
+"material": "metal",
+"start_date": "2023-11-28"
+}
+},
+{
+"id": "n1337112675",
+"name": "Homage à la communauté portugaise",
+"artist": null,
+"kind": "memorial",
+"what": "memorial",
+"x": -2284.9,
+"y": 1068.0,
+"high": 2.7,
+"stands": null,
+"tags": {
+"start_date": "1996-10-10"
+}
+},
+{
+"id": "n1449007333",
+"name": "National Aboriginal Veterans Monument",
+"artist": null,
+"kind": "sculpture",
+"what": "memorial",
+"x": 293.4,
+"y": 110.9,
+"high": 5.3,
+"stands": null,
+"tags": {
+"wikidata": "Q6970091"
+}
+},
+{
+"id": "n1676174386",
+"name": "Brigadier Andrew Hamilton Gault",
+"artist": "Don Begg",
+"kind": "statue",
+"what": "memorial",
+"x": 173.9,
+"y": 341.0,
+"high": 12.5,
+"stands": null,
+"tags": {
+"start_date": "1992"
+}
+},
+{
+"id": "n1676177213",
+"name": "Tomb of the Unknown Soldier",
+"artist": "Mary-Ann Liu",
+"kind": "war_memorial",
+"what": "memorial",
+"x": 102.2,
+"y": 363.4,
+"high": 0.5,
+"stands": null,
+"tags": {
+"material": "metal",
+"start_date": "2000",
+"wikidata": "Q3531126"
+}
+},
+{
+"id": "n1735093008",
+"name": "Hungarian Monument",
+"artist": null,
+"kind": "stone",
+"what": "memorial",
+"x": 435.6,
+"y": 2019.9,
+"high": 18.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n1748096237",
+"name": "Share The Flame",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": 1269.6,
+"y": -2204.1,
+"high": 2.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n1790665381",
+"name": "Dancing Bear",
+"artist": "Pauta Saila",
+"kind": "sculpture",
+"what": "artwork",
+"x": 156.1,
+"y": 803.7,
+"high": 1.4,
+"stands": null,
+"tags": {
+"website": "http://canada.pch.gc.ca/eng/1443025436179"
+}
+},
+{
+"id": "n1801269122",
+"name": "Dépôt trois-formes",
+"artist": "Pierre Bourgault-Legros",
+"kind": "sculpture",
+"what": "artwork",
+"x": -2332.8,
+"y": 240.6,
+"high": 6.0,
+"stands": null,
+"tags": {
+"start_date": "1984"
+}
+},
+{
+"id": "n1801269123",
+"name": "Boat Sight",
+"artist": "John McEwen",
+"kind": "sculpture",
+"what": "artwork",
+"x": -2043.4,
+"y": 356.7,
+"high": 2.0,
+"stands": null,
+"tags": {
+"start_date": "1984"
+}
+},
+{
+"id": "n2360751878",
+"name": "Canadian Firefighters Memorial",
+"artist": null,
+"kind": "memorial",
+"what": "memorial",
+"x": -1268.1,
+"y": -337.1,
+"high": 7.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n2379199628",
+"name": "Canadian Police Memorial",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": -364.8,
+"y": 488.5,
+"high": 4.0,
+"stands": null,
+"tags": {
+"website": "https://www.tpsgc-pwgsc.gc.ca/citeparlementaire-parliamentaryprecinct/decouvrez-discover/statues-eng.html",
+"wikidata": "Q4290174"
+}
+},
+{
+"id": "n2379648379",
+"name": "Oscar Peterson",
+"artist": "Ruth Abernethy",
+"kind": "statue",
+"what": "memorial",
+"x": 217.1,
+"y": 220.1,
+"high": 8.2,
+"stands": null,
+"tags": {
+"material": "bronze",
+"start_date": "2010-06-30",
+"subject": "Oscar Peterson",
+"website": "https://www.canada.ca/en/canadian-heritage/services/art-monuments/monuments/oscar-peterson.html",
+"wikidata": "Q21161143"
+}
+},
+{
+"id": "n2384611189",
+"name": "Ottawa Fire Fighters",
+"artist": null,
+"kind": "memorial",
+"what": "memorial",
+"x": 496.3,
+"y": 127.4,
+"high": 1.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n2430311342",
+"name": "The Canadian Role in the Defence of Hong Kong",
+"artist": null,
+"kind": "war_memorial",
+"what": "memorial",
+"x": 90.4,
+"y": 1996.2,
+"high": 2.1,
+"stands": null,
+"tags": {
+"website": "https://www.ontarioplaques.com/Plaques_MNO/Plaque_Ottawa15.html"
+}
+},
+{
+"id": "n2430311344",
+"name": "The Ottawa Memorial",
+"artist": null,
+"kind": "war_memorial",
+"what": "memorial",
+"x": 65.8,
+"y": 2245.4,
+"high": 3.4,
+"stands": null,
+"tags": {
+"material": "metal",
+"start_date": "1959",
+"wikidata": "Q2900578"
+}
+},
+{
+"id": "n2430311345",
+"name": "National Artillery Memorial",
+"artist": null,
+"kind": "war_memorial",
+"what": "memorial",
+"x": 42.7,
+"y": 2168.1,
+"high": 2.3,
+"stands": null,
+"tags": {
+"image": "https://www.veterans.gc.ca/images/remembrance/memorials/national-inventory-canadian-memorials/mem/35061-007b.jpg",
+"start_date": "1959"
+}
+},
+{
+"id": "n2615881443",
+"name": "Louis St. Laurent",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": -666.8,
+"y": 60.0,
+"high": 7.7,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n2615881444",
+"name": "Arthur Doughty",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": -952.0,
+"y": -76.4,
+"high": 2.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n2698253713",
+"name": "Majestic",
+"artist": "Michel de Broin",
+"kind": "sculpture",
+"what": "artwork",
+"x": -234.3,
+"y": 948.5,
+"high": 0.6,
+"stands": null,
+"tags": {
+"start_date": "2011"
+}
+},
+{
+"id": "n2801290326",
+"name": "South African War Memorial",
+"artist": "Hamilton MacCarthy",
+"kind": "statue",
+"what": "memorial",
+"x": 346.1,
+"y": 180.9,
+"high": 4.7,
+"stands": null,
+"tags": {
+"image": "https://www.veterans.gc.ca/images/remembrance/memorials/national-inventory-canadian-memorials/mem/35059-016a.jpg",
+"material": "bronze",
+"start_date": "1902"
+}
+},
+{
+"id": "n2801290337",
+"name": "Kwakiutl Totem",
+"artist": null,
+"kind": "stele",
+"what": "memorial",
+"x": 297.2,
+"y": 153.6,
+"high": 2.8,
+"stands": null,
+"tags": {
+"material": "wood"
+}
+},
+{
+"id": "n2801290362",
+"name": "Polish Home Army - Canadian Airmen Memorial",
+"artist": null,
+"kind": "stele",
+"what": "memorial",
+"x": 359.9,
+"y": 150.9,
+"high": 13.6,
+"stands": null,
+"tags": {
+"image": "https://www.veterans.gc.ca/images/remembrance/memorials/national-inventory-canadian-memorials/mem/35059-010a.jpg",
+"material": "concrete",
+"start_date": "1964"
+}
+},
+{
+"id": "n2801341582",
+"name": "The Dancer",
+"artist": "Sarah Jackson",
+"kind": "sculpture",
+"what": "artwork",
+"x": -13.0,
+"y": 133.8,
+"high": 4.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n2824972368",
+"name": "",
+"artist": null,
+"kind": "mural",
+"what": "artwork",
+"x": -133.4,
+"y": -375.8,
+"high": 6.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n2971983940",
+"name": "fantômes",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 55.4,
+"y": 313.7,
+"high": 2.5,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n2989659644",
+"name": "Eddy Pipes",
+"artist": "NCC / CCN",
+"kind": "sculpture",
+"what": "artwork",
+"x": -2314.0,
+"y": 317.4,
+"high": 12.1,
+"stands": null,
+"tags": {
+"start_date": "1977"
+}
+},
+{
+"id": "n3669380318",
+"name": "Remember Flanders",
+"artist": "Ruth Abernethy",
+"kind": "statue",
+"what": "memorial",
+"x": 50.4,
+"y": 2161.5,
+"high": 2.3,
+"stands": null,
+"tags": {
+"start_date": "2015",
+"website": "http://www.artillery.net/beta/in-flanders-fields-lieutenant-colonel-john-mccrae-may-1915-may-2015/"
+}
+},
+{
+"id": "n4168347289",
+"name": "Amnesty International",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": 1420.0,
+"y": 681.1,
+"high": 6.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n4177235735",
+"name": "One Hundred Foot Line",
+"artist": "Roxy Paine",
+"kind": "sculpture",
+"what": "artwork",
+"x": -298.3,
+"y": 1016.3,
+"high": 0.3,
+"stands": null,
+"tags": {
+"height": "30.5",
+"material": "steel",
+"start_date": "2010"
+}
+},
+{
+"id": "n4177235736",
+"name": "Black Nest",
+"artist": "Bill Vazan",
+"kind": "stone",
+"what": "artwork",
+"x": -289.9,
+"y": 1039.9,
+"high": 1.6,
+"stands": null,
+"tags": {
+"height": "2.60",
+"material": "granite",
+"start_date": "1991"
+}
+},
+{
+"id": "n4177235737",
+"name": "Water Planet",
+"artist": "Bill Vazan",
+"kind": "stone",
+"what": "artwork",
+"x": -289.3,
+"y": 1043.5,
+"high": 1.3,
+"stands": null,
+"tags": {
+"height": "10'",
+"material": "granite",
+"start_date": "2001"
+}
+},
+{
+"id": "n4177235738",
+"name": "The Three Watchmen",
+"artist": "James Hart",
+"kind": "sculpture",
+"what": "artwork",
+"x": -36.9,
+"y": 911.7,
+"high": 1.9,
+"stands": null,
+"tags": {
+"height": "14'",
+"material": "bronze",
+"start_date": "2010"
+}
+},
+{
+"id": "n4177235739",
+"name": "Nature Will Reclaim You",
+"artist": "Nicholas Gallatin",
+"kind": "stone",
+"what": "artwork",
+"x": -283.7,
+"y": 1030.7,
+"high": 2.1,
+"stands": null,
+"tags": {
+"start_date": "2013"
+}
+},
+{
+"id": "n4370240191",
+"name": "Robert F Legget",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": -33.2,
+"y": 551.0,
+"high": 15.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n4398908789",
+"name": "Home Children",
+"artist": null,
+"kind": "memorial",
+"what": "memorial",
+"x": -2495.8,
+"y": -2146.2,
+"high": 3.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n4414020189",
+"name": "Lieutenant Colonel John By",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": -17.3,
+"y": 641.8,
+"high": 1.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n4427105392",
+"name": "The Bear",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": -44.3,
+"y": 245.0,
+"high": 1.5,
+"stands": null,
+"tags": {
+"wikimedia_commons": "File:20161001 25 Ottawa, Ontario (38590003494).jpg"
+}
+},
+{
+"id": "n4430151394",
+"name": "Henry Harbour Monument",
+"artist": null,
+"kind": "memorial",
+"what": "memorial",
+"x": -154.0,
+"y": 298.8,
+"high": 0.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n4440838392",
+"name": "Princess Patricia's Canadian Light Infantry Memorial",
+"artist": null,
+"kind": "war_memorial",
+"what": "memorial",
+"x": 1024.3,
+"y": -2336.5,
+"high": 1.1,
+"stands": null,
+"tags": {
+"wikidata": "Q3061319"
+}
+},
+{
+"id": "n4441214800",
+"name": "Twist 1.5",
+"artist": "Alex Wyse;Ken Guild",
+"kind": "sculpture",
+"what": "artwork",
+"x": 76.2,
+"y": 663.7,
+"high": 4.7,
+"stands": null,
+"tags": {
+"material": "wood"
+}
+},
+{
+"id": "n4468779601",
+"name": "Cube",
+"artist": "Mark Thompson",
+"kind": "sculpture",
+"what": "artwork",
+"x": 649.7,
+"y": 748.7,
+"high": 8.4,
+"stands": null,
+"tags": {
+"website": "https://ottawa.ca/en/residents/liveculture/public-art/cube-lattice-sphere-wave"
+}
+},
+{
+"id": "n4468779602",
+"name": "Lattice",
+"artist": "Mark Thompson",
+"kind": "sculpture",
+"what": "artwork",
+"x": 1066.4,
+"y": 1025.6,
+"high": 3.3,
+"stands": null,
+"tags": {
+"website": "https://ottawa.ca/en/residents/liveculture/public-art/cube-lattice-sphere-wave"
+}
+},
+{
+"id": "n4468779604",
+"name": "Wave",
+"artist": "Mark Thompson",
+"kind": "sculpture",
+"what": "artwork",
+"x": 1723.2,
+"y": 1377.4,
+"high": 2.0,
+"stands": null,
+"tags": {
+"website": "https://ottawa.ca/en/residents/liveculture/public-art/cube-lattice-sphere-wave"
+}
+},
+{
+"id": "n4494580712",
+"name": "The Totem Pole of Canada",
+"artist": "Students from the Ottawa School of Art",
+"kind": "sculpture",
+"what": "artwork",
+"x": 297.8,
+"y": 678.7,
+"high": 7.0,
+"stands": null,
+"tags": {
+"website": "https://www.waymarking.com/waymarks/WMA292_The_Totem_Pole_of_Canada_Ottawa_Ontario"
+}
+},
+{
+"id": "n4565287376",
+"name": "Man with Two Hats",
+"artist": "Henk Visch",
+"kind": "sculpture",
+"what": "artwork",
+"x": -697.4,
+"y": -2535.9,
+"high": 2.5,
+"stands": null,
+"tags": {
+"description": "identical to the National Canadian Liberation Monument in Apeldoorn, the Netherlands",
+"material": "bronze",
+"wikidata": "Q5152787"
+}
+},
+{
+"id": "n4584544327",
+"name": "The Iceberg",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 473.0,
+"y": -941.7,
+"high": 4.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n4731617427",
+"name": "Royal Canadian Navy Monument",
+"artist": "Alan McWilliams, Joost Bakker and Bruce Haden",
+"kind": "war_memorial",
+"what": "memorial",
+"x": -1064.5,
+"y": 39.4,
+"high": 6.0,
+"stands": null,
+"tags": {
+"start_date": "2012-05-03",
+"wikidata": "Q7373909"
+}
+},
+{
+"id": "n4850935487",
+"name": "Canadian Tribute to Human Rights",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 411.0,
+"y": -131.0,
+"high": 5.6,
+"stands": null,
+"tags": {
+"wikidata": "Q5030632"
+}
+},
+{
+"id": "n4851621712",
+"name": "Monument to Canadian Aid Workers",
+"artist": null,
+"kind": "sculpture",
+"what": "memorial",
+"x": 159.6,
+"y": 2411.9,
+"high": 3.2,
+"stands": null,
+"tags": {
+"wikidata": "Q1188056"
+}
+},
+{
+"id": "n4851854582",
+"name": "Rideau Canal Celtic Cross",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -96.3,
+"y": 676.1,
+"high": 11.9,
+"stands": null,
+"tags": {
+"image": "https://www.veterans.gc.ca/images/remembrance/memorials/national-inventory-canadian-memorials/mem/35059-073a.jpg",
+"material": "granite",
+"wikidata": "Q7332565"
+}
+},
+{
+"id": "n4863090846",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -883.3,
+"y": -193.8,
+"high": 5.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n4907758721",
+"name": "Yousuf Karsh",
+"artist": null,
+"kind": "bust",
+"what": "memorial",
+"x": 191.0,
+"y": 515.0,
+"high": 2.7,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n4934237022",
+"name": "Tree planted by Dutch Queen and King",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 782.3,
+"y": 2649.2,
+"high": 5.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n4934237023",
+"name": "Tree planted by Dutch princess Christina",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 606.9,
+"y": 2656.4,
+"high": 11.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n4938697728",
+"name": "The Fleck Fountain",
+"artist": null,
+"kind": "memorial",
+"what": "memorial",
+"x": -1419.7,
+"y": -505.7,
+"high": 1.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n4953799661",
+"name": "General Sir Arthur Currie",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": 135.9,
+"y": 429.8,
+"high": 8.5,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5008656809",
+"name": "Kichi Zibi Innini",
+"artist": "Hamilton MacCarthy",
+"kind": "sculpture",
+"what": "artwork",
+"x": -346.1,
+"y": 1023.9,
+"high": 0.8,
+"stands": null,
+"tags": {
+"material": "bronze",
+"website": "https://www.canada.ca/en/canadian-heritage/services/art-monuments/monuments/anishinabe-scout.html"
+}
+},
+{
+"id": "n5008661955",
+"name": "Animals in War Dedication",
+"artist": "David Clendining",
+"kind": "statue",
+"what": "memorial",
+"x": 344.2,
+"y": 177.7,
+"high": 8.2,
+"stands": null,
+"tags": {
+"image": "https://www.veterans.gc.ca/images/remembrance/memorials/national-inventory-canadian-memorials/mem/35059-192a.jpg",
+"material": "bronze",
+"start_date": "2012"
+}
+},
+{
+"id": "n5015738130",
+"name": "Frank Clair statue",
+"artist": "Brian P. Hanlon",
+"kind": "statue",
+"what": "artwork",
+"x": 974.5,
+"y": -2592.4,
+"high": 6.7,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5160126083",
+"name": "Myth and Evidence",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": -1308.7,
+"y": 443.5,
+"high": 3.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5175763453",
+"name": "The Bronson Bridge",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 33.7,
+"y": -2900.5,
+"high": 9.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5545434960",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -401.1,
+"y": 939.0,
+"high": 6.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5545472783",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -275.5,
+"y": 908.8,
+"high": 0.5,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5599243823",
+"name": "Hon Thomas Ahearn P.C.",
+"artist": null,
+"kind": "memorial",
+"what": "memorial",
+"x": 789.6,
+"y": -2319.3,
+"high": 1.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5600998563",
+"name": "",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": -25.3,
+"y": 865.8,
+"high": 1.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5609692959",
+"name": "Lord Stanley Cup Monument",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 52.9,
+"y": 311.7,
+"high": 2.6,
+"stands": null,
+"tags": {
+"wikidata": "Q48805239"
+}
+},
+{
+"id": "n5629071433",
+"name": "Conjunction",
+"artist": "Joel Shapiro",
+"kind": "sculpture",
+"what": "artwork",
+"x": 106.3,
+"y": 741.0,
+"high": 7.2,
+"stands": null,
+"tags": {
+"material": "bronze",
+"start_date": "1999"
+}
+},
+{
+"id": "n5629071461",
+"name": "Canadian Building Trades Monument",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -117.8,
+"y": 800.1,
+"high": 4.5,
+"stands": null,
+"tags": {
+"website": "https://www.canada.ca/en/canadian-heritage/services/art-monuments/monuments/canadian-building-trades.html"
+}
+},
+{
+"id": "n5629071493",
+"name": "Simon Bolivar",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": 604.3,
+"y": 630.0,
+"high": 2.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5650716722",
+"name": "Homeless Jesus",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": -908.0,
+"y": -283.4,
+"high": 0.7,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5657639424",
+"name": "Eel",
+"artist": "Nadia Myre",
+"kind": "sculpture",
+"what": "artwork",
+"x": -1373.5,
+"y": -740.7,
+"high": 0.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5718223589",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2192.9,
+"y": -1861.6,
+"high": 5.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5718223590",
+"name": "Accesibilidad para todos",
+"artist": "Julio Cesar & Peru Dyer",
+"kind": "mural",
+"what": "artwork",
+"x": -2206.2,
+"y": -1886.1,
+"high": 8.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5723532821",
+"name": "CANLOAN Memorial",
+"artist": null,
+"kind": "memorial",
+"what": "memorial",
+"x": 234.1,
+"y": 2327.5,
+"high": 3.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5731274921",
+"name": "The Rideau Trail",
+"artist": null,
+"kind": "stone",
+"what": "memorial",
+"x": -1060.2,
+"y": 55.8,
+"high": 9.5,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5770704912",
+"name": "Skipping Stones",
+"artist": "Lasserre, Maskull",
+"kind": null,
+"what": "artwork",
+"x": -1422.7,
+"y": -1409.9,
+"high": 9.1,
+"stands": null,
+"tags": {
+"description": "930 Somerset Street W, Plant Recreation Centre",
+"material": "bronze;copper;steel;patina;plexiglas",
+"start_date": "2003"
+}
+},
+{
+"id": "n5772035571",
+"name": "Untitled",
+"artist": "Slota, Marian",
+"kind": null,
+"what": "artwork",
+"x": 406.4,
+"y": 1055.7,
+"high": 21.5,
+"stands": null,
+"tags": {
+"description": "145 Clarence, Clarence/Murray Street Parking Garage",
+"material": "concrete",
+"start_date": "1992"
+}
+},
+{
+"id": "n5772035575",
+"name": "Untitled benches",
+"artist": "Thomson, Jim",
+"kind": null,
+"what": "artwork",
+"x": 170.1,
+"y": 2047.4,
+"high": 4.5,
+"stands": null,
+"tags": {
+"material": "clay;wood;leather",
+"start_date": "1994"
+}
+},
+{
+"id": "n5772054456",
+"name": "... compass rose ...",
+"artist": "Wonnacott, Justin",
+"kind": null,
+"what": "artwork",
+"x": 624.7,
+"y": 773.4,
+"high": 9.9,
+"stands": null,
+"tags": {
+"description": "Waller Street Mall (between Rideau and George)",
+"material": "granite",
+"start_date": "2003"
+}
+},
+{
+"id": "n5772056760",
+"name": "In Context",
+"artist": "Nigro, Richard",
+"kind": null,
+"what": "artwork",
+"x": 1045.6,
+"y": 500.4,
+"high": 3.4,
+"stands": null,
+"tags": {
+"description": "530 King Edward Street, Fire Station 13",
+"material": "wood",
+"start_date": "1986"
+}
+},
+{
+"id": "n5772071550",
+"name": "Nautilus",
+"artist": "Murray, Paula",
+"kind": null,
+"what": "artwork",
+"x": 535.5,
+"y": 8.1,
+"high": 9.3,
+"stands": null,
+"tags": {
+"description": "110 Laurier, City Hall commissions",
+"material": "aluminium;ceramic",
+"start_date": "1990"
+}
+},
+{
+"id": "n5772077184",
+"name": "Shutters",
+"artist": "Brathwaite, Stephen",
+"kind": null,
+"what": "artwork",
+"x": 1482.5,
+"y": 225.6,
+"high": 4.7,
+"stands": null,
+"tags": {
+"description": "250 Somerset Street East, Sandy Hill Community Centre",
+"material": "glass;steel",
+"start_date": "1991"
+}
+},
+{
+"id": "n5772084348",
+"name": "Objective Memory",
+"artist": "Widgery, Catherine",
+"kind": null,
+"what": "artwork",
+"x": 252.5,
+"y": 2108.6,
+"high": 1.7,
+"stands": null,
+"tags": {
+"description": "111 Sussex Drive",
+"material": "bronze;aluminium",
+"start_date": "1993"
+}
+},
+{
+"id": "n5772087406",
+"name": "A View from Two Sides",
+"artist": "Emig, Kenneth",
+"kind": "installation",
+"what": "artwork",
+"x": 2064.5,
+"y": 601.5,
+"high": 6.2,
+"stands": null,
+"tags": {
+"description": "Adawe Crossing (Donald/Somerset at Rideau River)",
+"material": "steel",
+"start_date": "2014"
+}
+},
+{
+"id": "n5772089233",
+"name": "Strathcona's Folly",
+"artist": "Brathwaite, Stephen",
+"kind": null,
+"what": "artwork",
+"x": 1844.4,
+"y": 773.6,
+"high": 2.0,
+"stands": null,
+"tags": {
+"description": "25 Range Road, Strathcona Park",
+"material": "concrete;stone;bronze;wood",
+"start_date": "1992"
+}
+},
+{
+"id": "n5772089234",
+"name": "Vox Populi",
+"artist": "Geuer, Juan",
+"kind": null,
+"what": "artwork",
+"x": 115.8,
+"y": 2114.7,
+"high": 26.9,
+"stands": null,
+"tags": {
+"description": "111 Sussex Drive",
+"material": "mixed media",
+"start_date": "1994"
+}
+},
+{
+"id": "n5772091220",
+"name": "Silk Road Flower Rain",
+"artist": "Lafontaine and/et Lotecki, Charlynne and/et Ryan",
+"kind": null,
+"what": "artwork",
+"x": -844.6,
+"y": -1096.8,
+"high": 8.3,
+"stands": null,
+"tags": {
+"description": "Somerset Street West (Chinatown)",
+"material": "aluminum;glass",
+"start_date": "2011"
+}
+},
+{
+"id": "n5772092300",
+"name": "House of the Great Blue Heron",
+"artist": "Griffin, Christopher",
+"kind": null,
+"what": "artwork",
+"x": 559.4,
+"y": -1938.5,
+"high": 9.4,
+"stands": null,
+"tags": {
+"description": "170 Second Avenue, Glebe Parking Garage",
+"material": "concrete",
+"start_date": "2015"
+}
+},
+{
+"id": "n5772097345",
+"name": "Fable VII",
+"artist": "Gould, Trevor",
+"kind": null,
+"what": "artwork",
+"x": 553.3,
+"y": 10.1,
+"high": 3.5,
+"stands": null,
+"tags": {
+"description": "110 Laurier, City Hall commissions",
+"material": "iron;bronze;glass",
+"start_date": "1990"
+}
+},
+{
+"id": "n5772100591",
+"name": "The Listening Tree",
+"artist": "Mixed Metaphors Design",
+"kind": null,
+"what": "artwork",
+"x": 726.1,
+"y": -655.2,
+"high": 13.2,
+"stands": null,
+"tags": {
+"material": "stainless_steel",
+"start_date": "2015"
+}
+},
+{
+"id": "n5772101017",
+"name": "Our Fence",
+"artist": "Cunnane, Cairn",
+"kind": null,
+"what": "artwork",
+"x": 114.7,
+"y": 1447.1,
+"high": 9.5,
+"stands": null,
+"tags": {
+"description": "Bingham Park, 145 Cathcart Street",
+"material": "steel",
+"start_date": "2014"
+}
+},
+{
+"id": "n5772119594",
+"name": "West Ottawa Streetscape",
+"artist": "Gill, Richard",
+"kind": null,
+"what": "artwork",
+"x": -2184.3,
+"y": -1867.8,
+"high": 8.5,
+"stands": null,
+"tags": {
+"description": "1064 Wellington Street, Hintonburg Community Centre",
+"material": "ceramic",
+"start_date": "1989"
+}
+},
+{
+"id": "n5772129520",
+"name": "Structure",
+"artist": "Brathwaite, Stephen",
+"kind": null,
+"what": "artwork",
+"x": 541.5,
+"y": 38.6,
+"high": 21.3,
+"stands": null,
+"tags": {
+"description": "110 Laurier, City Hall commissions",
+"material": "glass;granite;steel",
+"start_date": "1989"
+}
+},
+{
+"id": "n5772131688",
+"name": "Terry Fox Memorial Sculpture",
+"artist": "Hooper, John",
+"kind": "statue",
+"what": "artwork",
+"x": -310.5,
+"y": 95.1,
+"high": 10.2,
+"stands": null,
+"tags": {
+"description": "90 Wellington and Metcalfe - Department of Heritage (NCC)",
+"material": "bronze",
+"start_date": "1983"
+}
+},
+{
+"id": "n5772134044",
+"name": "Je veux la lune",
+"artist": "Beauchemin, Micheline",
+"kind": null,
+"what": "artwork",
+"x": 115.4,
+"y": 2121.8,
+"high": 19.3,
+"stands": null,
+"tags": {
+"description": "111 Sussex Drive",
+"material": "plastic",
+"start_date": "1994"
+}
+},
+{
+"id": "n5772139174",
+"name": "Postcards from the Piazzas",
+"artist": "fleury, c j",
+"kind": null,
+"what": "artwork",
+"x": -1136.3,
+"y": -1927.3,
+"high": 6.3,
+"stands": null,
+"tags": {
+"description": "Preston Street",
+"material": "bronze;steel;granite",
+"start_date": "2010"
+}
+},
+{
+"id": "n5772139175",
+"name": "Postcards from the Piazzas",
+"artist": "fleury, c j",
+"kind": null,
+"what": "artwork",
+"x": -1051.7,
+"y": -1827.4,
+"high": 0.6,
+"stands": null,
+"tags": {
+"description": "Preston Street",
+"material": "bronze;steel;granite",
+"start_date": "2010"
+}
+},
+{
+"id": "n5772139384",
+"name": "Harvest",
+"artist": "Ciesluk, Karl",
+"kind": null,
+"what": "artwork",
+"x": -2624.9,
+"y": -2108.8,
+"high": 9.1,
+"stands": null,
+"tags": {
+"description": "366 Parkdale Avenue, Parkdale Park",
+"material": "wood;metal;plastic;concrete",
+"start_date": "1991"
+}
+},
+{
+"id": "n5772140869",
+"name": "Ouananiche",
+"artist": "Sharpe, Blair",
+"kind": null,
+"what": "artwork",
+"x": 561.3,
+"y": -541.2,
+"high": 8.8,
+"stands": null,
+"tags": {
+"description": "320 Jack Purcell Lane, Jack-Purcell Community Centre",
+"material": "acrylic on canvas",
+"start_date": "1989"
+}
+},
+{
+"id": "n5772145847",
+"name": "Cube, Lattice, Sphere, Wave",
+"artist": "Thompson, Mark",
+"kind": null,
+"what": "artwork",
+"x": 638.6,
+"y": 772.0,
+"high": 0.3,
+"stands": null,
+"tags": {
+"description": "Rideau Street",
+"material": "glass;steel",
+"start_date": "2012"
+}
+},
+{
+"id": "n5774232382",
+"name": "The Lost Child",
+"artist": "Piqtoukun, David",
+"kind": null,
+"what": "artwork",
+"x": 486.3,
+"y": -35.6,
+"high": 3.5,
+"stands": null,
+"tags": {
+"description": "110 Laurier, City Hall commissions",
+"material": "sandstone",
+"start_date": "1990"
+}
+},
+{
+"id": "n5774232390",
+"name": "McClintock's Dream",
+"artist": "Tolgesy, Victor",
+"kind": null,
+"what": "artwork",
+"x": 345.9,
+"y": 768.3,
+"high": 11.1,
+"stands": "ByWard Market Building",
+"tags": {
+"description": "55 ByWard Market Building",
+"material": "papier maché, acrylic",
+"start_date": "1978"
+}
+},
+{
+"id": "n5774240254",
+"name": "Tiles of Time",
+"artist": "Grey, Jerry",
+"kind": null,
+"what": "artwork",
+"x": 806.4,
+"y": -911.3,
+"high": 13.3,
+"stands": null,
+"tags": {
+"description": "474 Elgin Street, Police Station",
+"material": "glass;metal",
+"start_date": "1983"
+}
+},
+{
+"id": "n5774243352",
+"name": "Main2",
+"artist": "Kinmond, Stuart",
+"kind": null,
+"what": "artwork",
+"x": 1513.4,
+"y": -1400.3,
+"high": 5.0,
+"stands": null,
+"tags": {
+"description": "223 Main Street, St. Paul’s University",
+"material": "glass;aluminium;steel;concrete",
+"start_date": "2016"
+}
+},
+{
+"id": "n5774252337",
+"name": "V.I.P.",
+"artist": "Bussiere, Michael",
+"kind": null,
+"what": "artwork",
+"x": 440.8,
+"y": 41.5,
+"high": 8.8,
+"stands": null,
+"tags": {
+"description": "110 Laurier, City Hall commissions",
+"material": "concrete",
+"start_date": "1996"
+}
+},
+{
+"id": "n5774252496",
+"name": "Morphology",
+"artist": "Lafontaine and/et Lotecki, Charlynne and/et Ryan",
+"kind": "sculpture",
+"what": "artwork",
+"x": -2011.7,
+"y": -1601.5,
+"high": 5.0,
+"stands": null,
+"tags": {
+"description": "Somerset Street West",
+"material": "aluminium;glass",
+"start_date": "2011"
+}
+},
+{
+"id": "n5774253392",
+"name": "Community Channel",
+"artist": "O’Malley, Andrew",
+"kind": "sculpture",
+"what": "artwork",
+"x": -786.8,
+"y": -796.7,
+"high": 11.0,
+"stands": null,
+"tags": {
+"description": "211 Bronson Avenue, Bronson Centre",
+"material": "led;acrylic_panels;software",
+"start_date": "2012"
+}
+},
+{
+"id": "n5774257256",
+"name": "Celebration of Growth",
+"artist": "Ciesluk, Karl",
+"kind": "sculpture",
+"what": "artwork",
+"x": 867.2,
+"y": 915.8,
+"high": 0.7,
+"stands": null,
+"tags": {
+"description": "King Edward Avenue (Rideau Street to Murray Street)",
+"material": "aluminium;steel;stone",
+"start_date": "2004"
+}
+},
+{
+"id": "n5774262416",
+"name": "Indicator 03",
+"artist": "Robinson, David",
+"kind": null,
+"what": "artwork",
+"x": -408.0,
+"y": -1304.1,
+"high": 2.5,
+"stands": null,
+"tags": {
+"description": "180 Percy Street, McNabb Community Centre",
+"material": "polychromed_steel;wood",
+"start_date": "1992"
+}
+},
+{
+"id": "n5774282489",
+"name": "Neighbourhood Perspectives",
+"artist": "Feraud, Pynn-Trudeau Pal, Marie-Christine, Carolynne Mary",
+"kind": null,
+"what": "artwork",
+"x": 392.7,
+"y": -2057.4,
+"high": 20.6,
+"stands": "Glebe Community Centre",
+"tags": {
+"description": "175 3rd Avenue, Glebe Community Centre",
+"material": "ceramic",
+"start_date": "2004"
+}
+},
+{
+"id": "n5774289454",
+"name": "Flock of Fancies",
+"artist": "fleury, c j",
+"kind": null,
+"what": "artwork",
+"x": 1036.4,
+"y": 1897.5,
+"high": 5.7,
+"stands": null,
+"tags": {
+"description": "200 Island Lodge Road, Garry J. Armstrong Long Term Care Facility",
+"material": "bronze",
+"start_date": "2005"
+}
+},
+{
+"id": "n5774290117",
+"name": "Sit for a While, In the Garden, and Watch the Parade",
+"artist": "desClouds, Tim",
+"kind": "sculpture",
+"what": "artwork",
+"x": -558.7,
+"y": -1379.7,
+"high": 1.7,
+"stands": null,
+"tags": {
+"description": "Bronson Avenue, 435 Bronson Avenue (entrance to McNabb Skate Park)",
+"material": "powder_coated_steel",
+"start_date": "2012"
+}
+},
+{
+"id": "n5774290571",
+"name": "Untitled",
+"artist": "McMaster, Gerald",
+"kind": null,
+"what": "artwork",
+"x": 2122.8,
+"y": -2710.4,
+"high": 12.9,
+"stands": null,
+"tags": {
+"description": "OC Transitway Riverside Station",
+"material": "epoxy",
+"start_date": "1991"
+}
+},
+{
+"id": "n5774290805",
+"name": "Cows Fly Home on Sunday",
+"artist": "desClouds, Tim",
+"kind": "sculpture",
+"what": "artwork",
+"x": 1009.8,
+"y": -2315.1,
+"high": 3.5,
+"stands": null,
+"tags": {
+"description": "955 Bank Street, Lansdowne Park Complex: Aberdeen Pavilion",
+"material": "steel;copper;aluminium",
+"start_date": "1994"
+}
+},
+{
+"id": "n5774291334",
+"name": "A Place to Nest, a Place to Reflect, Have a Seat",
+"artist": "desClouds, Tim",
+"kind": null,
+"what": "artwork",
+"x": 760.7,
+"y": -2255.7,
+"high": 7.5,
+"stands": null,
+"tags": {
+"description": "Bank Street, South (Highway 417 to Holmwood Avenue)",
+"material": "steel",
+"start_date": "2007"
+}
+},
+{
+"id": "n5774292838",
+"name": "Alley Cats",
+"artist": "Vigneau, Jean-Yves",
+"kind": null,
+"what": "artwork",
+"x": 441.5,
+"y": 1032.6,
+"high": 16.6,
+"stands": null,
+"tags": {
+"description": "145 Clarence, Clarence/Murray Street Parking Garage",
+"material": "bronze",
+"start_date": "1993"
+}
+},
+{
+"id": "n5775094577",
+"name": "For Everyone A Garden",
+"artist": "Margo, Deborah",
+"kind": null,
+"what": "artwork",
+"x": 1150.1,
+"y": -2892.3,
+"high": 6.8,
+"stands": null,
+"tags": {
+"description": "260 Sunnyside Ave, Ottawa South Community Centre",
+"material": "copper",
+"start_date": "2011"
+}
+},
+{
+"id": "n5775277779",
+"name": "On Top of the world",
+"artist": "Thomson, Jim",
+"kind": null,
+"what": "artwork",
+"x": 512.4,
+"y": 1.2,
+"high": 10.3,
+"stands": "Ottawa City Hall",
+"tags": {
+"description": "110 Laurier, City Hall commissions",
+"material": "stoneware;concrete",
+"start_date": "1990"
+}
+},
+{
+"id": "n5775277780",
+"name": "The Living Room",
+"artist": "URBAN KEIOS",
+"kind": null,
+"what": "artwork",
+"x": 458.3,
+"y": -47.3,
+"high": 1.7,
+"stands": null,
+"tags": {
+"description": "110 Laurier, City Hall commissions",
+"material": "aluminium",
+"start_date": "1995"
+}
+},
+{
+"id": "n5777445677",
+"name": "Monument à la mémoire du chef algonquin Tessouat",
+"artist": null,
+"kind": "public_person",
+"what": "memorial",
+"x": -840.9,
+"y": 918.9,
+"high": 1.2,
+"stands": null,
+"tags": {
+"website": "https://www.canada.ca/fr/patrimoine-canadien/services/art-monuments/monuments/chef-algonquin-tessouat.html"
+}
+},
+{
+"id": "n5825984235",
+"name": "Voluntary Aid Detachments",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 1509.0,
+"y": 682.0,
+"high": 10.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5844121487",
+"name": "",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 294.2,
+"y": 1417.7,
+"high": 0.5,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5933580840",
+"name": "The Angel",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 52.8,
+"y": 950.0,
+"high": 11.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5969699354",
+"name": "Almanda Walker-Marchand",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 1965.3,
+"y": 559.6,
+"high": 4.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5987012985",
+"name": "Thomas D'Arcy McGee Assassination location",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": -169.6,
+"y": 165.1,
+"high": 12.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5987652486",
+"name": "Valiants Memorial",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": 121.6,
+"y": 409.2,
+"high": 2.3,
+"stands": null,
+"tags": {
+"wikidata": "Q1750466"
+}
+},
+{
+"id": "n5991255085",
+"name": "Kwakwaka'wakw Totem Pole",
+"artist": null,
+"kind": "totem_pole",
+"what": "artwork",
+"x": 623.9,
+"y": 2635.8,
+"high": 12.7,
+"stands": null,
+"tags": {
+"material": "wood"
+}
+},
+{
+"id": "n5991255786",
+"name": "Commemorative Plaque for Lady Aberdeen",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 763.7,
+"y": 2668.0,
+"high": 16.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5991298585",
+"name": "Osmosis",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 669.0,
+"y": 2571.9,
+"high": 14.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n5991333685",
+"name": "Inuksuk",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 526.6,
+"y": 2670.4,
+"high": 14.7,
+"stands": null,
+"tags": {
+"material": "rock"
+}
+},
+{
+"id": "n5991623685",
+"name": "",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 598.5,
+"y": 2857.5,
+"high": 0.7,
+"stands": null,
+"tags": {
+"description": "Plaque of acknowledgement of generosity of Canada's diplomatic community"
+}
+},
+{
+"id": "n5991684085",
+"name": "Reconciliation",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 0.8,
+"y": 903.4,
+"high": 3.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6015975876",
+"name": "Marie-Rose Turcott",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 1061.2,
+"y": 1026.7,
+"high": 3.7,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6016058825",
+"name": "Monument de la Francophonie",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 908.8,
+"y": 334.5,
+"high": 3.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6016058828",
+"name": "University of Ottawa",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 902.1,
+"y": 314.2,
+"high": 19.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6034342520",
+"name": "L'Ecole Guiges and Regulation 17",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 435.0,
+"y": 1121.7,
+"high": 11.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6080485478",
+"name": "José de San Martín",
+"artist": null,
+"kind": "bust",
+"what": "memorial",
+"x": 633.6,
+"y": -456.1,
+"high": 2.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6080485479",
+"name": "To honour and to grieve all women abused and murdered by men",
+"artist": null,
+"kind": "stone",
+"what": "memorial",
+"x": 705.2,
+"y": -415.0,
+"high": 1.7,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6100576579",
+"name": "Ludic Fields",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": 520.8,
+"y": 620.8,
+"high": 1.5,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6103824318",
+"name": "Carleton University",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 112.9,
+"y": -17.7,
+"high": 20.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6152749755",
+"name": "Veterans Charter",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": -704.8,
+"y": -67.0,
+"high": 14.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6365468791",
+"name": "Vietnamese Commemorative Monument",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": -1389.1,
+"y": -1375.4,
+"high": 7.5,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6365468795",
+"name": "Sunset",
+"artist": "CJ Fleury",
+"kind": "sculpture",
+"what": "artwork",
+"x": -1486.7,
+"y": -1125.9,
+"high": 10.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6375113686",
+"name": "",
+"artist": null,
+"kind": "mural",
+"what": "artwork",
+"x": -1080.8,
+"y": -1238.4,
+"high": 7.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6384549806",
+"name": "",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": -1472.3,
+"y": -1120.2,
+"high": 2.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6384549845",
+"name": "Viva Italia",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1199.2,
+"y": -1752.4,
+"high": 9.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6385667753",
+"name": "Benvenuti",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1189.0,
+"y": -1779.7,
+"high": 7.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6386082865",
+"name": "Eastview Cenotaph",
+"artist": null,
+"kind": "war_memorial",
+"what": "memorial",
+"x": 2520.6,
+"y": 2063.8,
+"high": 7.7,
+"stands": null,
+"tags": {
+"image": "https://www.veterans.gc.ca/images/remembrance/memorials/national-inventory-canadian-memorials/mem/35061-036a.jpg"
+}
+},
+{
+"id": "n6392138516",
+"name": "Dialogue",
+"artist": "Florent Cousineau",
+"kind": "sculpture",
+"what": "artwork",
+"x": -279.2,
+"y": 919.1,
+"high": 1.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6447005650",
+"name": "",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": -1103.5,
+"y": 8.9,
+"high": 6.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6499864130",
+"name": "Corporal Nathan Cirillo",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 135.5,
+"y": 375.3,
+"high": 2.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6499864176",
+"name": "Pierre Le Moyne d'Iberville",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": 134.5,
+"y": 401.7,
+"high": 1.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6499864177",
+"name": "Thayendanegea (Joseph Brant)",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": 136.2,
+"y": 408.4,
+"high": 1.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6499864178",
+"name": "Captain John Wallace Thomas",
+"artist": null,
+"kind": "bust",
+"what": "memorial",
+"x": 130.8,
+"y": 406.0,
+"high": 0.5,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6499864179",
+"name": "Matron Georgina Paul",
+"artist": null,
+"kind": "bust",
+"what": "memorial",
+"x": 128.4,
+"y": 408.3,
+"high": 1.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6499864180",
+"name": "General Sir Isaac Brock",
+"artist": null,
+"kind": "bust",
+"what": "memorial",
+"x": 124.7,
+"y": 411.4,
+"high": 2.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6499864181",
+"name": "Lieutenant Colonel John Butler",
+"artist": null,
+"kind": "bust",
+"what": "memorial",
+"x": 121.6,
+"y": 413.4,
+"high": 2.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6499864182",
+"name": "Comte to Frontenac",
+"artist": null,
+"kind": "bust",
+"what": "memorial",
+"x": 118.6,
+"y": 414.7,
+"high": 1.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6499864183",
+"name": "Laura Secord",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": 117.2,
+"y": 421.7,
+"high": 2.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6499864184",
+"name": "Lieutenant Colonel Charles-Michel d'Irumberry de Salaberry",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": 113.1,
+"y": 417.1,
+"high": 1.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6499864385",
+"name": "Corporal Joseph Kaeble",
+"artist": null,
+"kind": "bust",
+"what": "memorial",
+"x": 130.0,
+"y": 430.3,
+"high": 10.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6499864386",
+"name": "Major Paul Triquet",
+"artist": null,
+"kind": "bust",
+"what": "memorial",
+"x": 132.8,
+"y": 429.8,
+"high": 8.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6499864387",
+"name": "Pilot Officer Andrew Mynarski",
+"artist": null,
+"kind": "bust",
+"what": "memorial",
+"x": 136.4,
+"y": 427.2,
+"high": 8.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6499864388",
+"name": "Lieutenant Hampton Gray",
+"artist": null,
+"kind": "bust",
+"what": "memorial",
+"x": 137.9,
+"y": 424.6,
+"high": 8.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6511715305",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2471.2,
+"y": 1025.1,
+"high": 0.5,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6516574773",
+"name": "Twelve Points in a Classical Balance",
+"artist": "Alan Chung Hung",
+"kind": "sculpture",
+"what": "artwork",
+"x": -1013.4,
+"y": -392.6,
+"high": 3.2,
+"stands": null,
+"tags": {
+"material": "wood",
+"start_date": "1982"
+}
+},
+{
+"id": "n6632613993",
+"name": "Dinosaur",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 736.8,
+"y": -805.7,
+"high": 5.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6760321435",
+"name": "Ferme Columbia - Maison Thomas Brigham",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": -2784.8,
+"y": 2588.8,
+"high": 5.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6765426216",
+"name": "Philemon Wright",
+"artist": null,
+"kind": "stele",
+"what": "memorial",
+"x": -1968.1,
+"y": 477.1,
+"high": 10.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6797670851",
+"name": "Basket",
+"artist": "Nadia Myre",
+"kind": "sculpture",
+"what": "artwork",
+"x": -1381.4,
+"y": -754.3,
+"high": 2.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6802964131",
+"name": "L'amour",
+"artist": "Henry Wanton Jones",
+"kind": "sculpture",
+"what": "artwork",
+"x": -1193.7,
+"y": 858.9,
+"high": 10.2,
+"stands": null,
+"tags": {
+"material": "fiberglass",
+"start_date": "1975"
+}
+},
+{
+"id": "n6816297134",
+"name": "Victoria Memorial Museum Building",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 524.0,
+"y": -884.1,
+"high": 0.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6816297141",
+"name": "John Macoun",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 524.8,
+"y": -981.4,
+"high": 1.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6816318186",
+"name": "Henriette Bourque",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": -606.0,
+"y": -17.7,
+"high": 0.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6872025456",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -513.2,
+"y": 39.9,
+"high": 1.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6872086923",
+"name": "",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": 794.1,
+"y": 97.6,
+"high": 9.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6872396945",
+"name": "Moose",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1400.3,
+"y": -784.1,
+"high": 2.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6872396975",
+"name": "Canoe",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1826.7,
+"y": -564.3,
+"high": 0.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6872396980",
+"name": "",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": -1970.3,
+"y": -1232.0,
+"high": 7.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6900521959",
+"name": "Vous etes ici",
+"artist": "Marjolaine Beauchamp",
+"kind": "mural",
+"what": "artwork",
+"x": -1201.0,
+"y": 777.0,
+"high": 5.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6900521960",
+"name": "One man's trash is another man's treasure",
+"artist": "Bordalo II",
+"kind": "mural",
+"what": "artwork",
+"x": -1220.2,
+"y": 747.8,
+"high": 13.7,
+"stands": null,
+"tags": {
+"start_date": "2019"
+}
+},
+{
+"id": "n6900521961",
+"name": "Explorateur II",
+"artist": "Victor Toglesy",
+"kind": "installation",
+"what": "artwork",
+"x": -2168.2,
+"y": 504.4,
+"high": 0.9,
+"stands": null,
+"tags": {
+"material": "metal",
+"start_date": "1968"
+}
+},
+{
+"id": "n6900521962",
+"name": "Lys Cala",
+"artist": null,
+"kind": "installation",
+"what": "artwork",
+"x": -2104.4,
+"y": 518.1,
+"high": 3.0,
+"stands": null,
+"tags": {
+"start_date": "2001"
+}
+},
+{
+"id": "n6900521964",
+"name": "Girl With Paper Boats",
+"artist": "W.W. Hung",
+"kind": "sculpture",
+"what": "artwork",
+"x": -2116.0,
+"y": 488.2,
+"high": 2.2,
+"stands": null,
+"tags": {
+"start_date": "2017"
+}
+},
+{
+"id": "n6938297819",
+"name": "Firefighters Memorial",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": -1275.3,
+"y": -374.3,
+"high": 2.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6945746813",
+"name": "Bear",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1370.9,
+"y": -485.7,
+"high": 0.1,
+"stands": null,
+"tags": {
+"material": "metal"
+}
+},
+{
+"id": "n6945746816",
+"name": "Moose",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1286.0,
+"y": -472.9,
+"high": 0.3,
+"stands": null,
+"tags": {
+"material": "metal"
+}
+},
+{
+"id": "n6974897462",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2044.3,
+"y": -1240.1,
+"high": 5.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6977471421",
+"name": "The Gather-Ring",
+"artist": "Manuel A. Baez;Charlynne Lafontaine",
+"kind": null,
+"what": "artwork",
+"x": -1177.6,
+"y": -77.5,
+"high": 0.5,
+"stands": null,
+"tags": {
+"material": "wood"
+}
+},
+{
+"id": "n6977484647",
+"name": "Our Shepherds",
+"artist": "Patrick Bérubé",
+"kind": "sculpture",
+"what": "artwork",
+"x": 104.1,
+"y": 869.9,
+"high": 1.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6977757076",
+"name": "Sharpshooters’ Memorial",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": 561.4,
+"y": 107.5,
+"high": 2.0,
+"stands": null,
+"tags": {
+"material": "bronze",
+"start_date": "1888"
+}
+},
+{
+"id": "n6977831283",
+"name": "Associazione Nazionale Alpini Monument",
+"artist": null,
+"kind": "war_memorial",
+"what": "memorial",
+"x": -930.2,
+"y": -1700.2,
+"high": 5.2,
+"stands": null,
+"tags": {
+"image": "https://www.veterans.gc.ca/images/remembrance/memorials/national-inventory-canadian-memorials/mem/35059-207a.jpg",
+"start_date": "2006"
+}
+},
+{
+"id": "n6977886696",
+"name": "Naval Reservists Memorial",
+"artist": null,
+"kind": "memorial",
+"what": "memorial",
+"x": -728.3,
+"y": -2782.4,
+"high": 5.2,
+"stands": null,
+"tags": {
+"image": "https://www.veterans.gc.ca/images/remembrance/memorials/national-inventory-canadian-memorials/mem/35059-110a.jpg",
+"start_date": "1973"
+}
+},
+{
+"id": "n6977909007",
+"name": "Royal Canadian Armoured Corps Sherman Tank Memorial",
+"artist": null,
+"kind": "memorial",
+"what": "memorial",
+"x": 2938.9,
+"y": 2923.9,
+"high": 12.5,
+"stands": null,
+"tags": {
+"start_date": "1990"
+}
+},
+{
+"id": "n6980573996",
+"name": "Monument to Canadian Fallen",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 330.5,
+"y": 207.7,
+"high": 1.3,
+"stands": null,
+"tags": {
+"image": "https://www.veterans.gc.ca/images/memorials/cdnmem_fallen.jpg",
+"start_date": "2003"
+}
+},
+{
+"id": "n6993917870",
+"name": "Faith, Hope & Charity",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": 265.4,
+"y": 502.6,
+"high": 5.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6993962430",
+"name": "Canoe",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": -126.7,
+"y": 778.4,
+"high": 0.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6993962443",
+"name": "",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": 354.1,
+"y": 288.2,
+"high": 0.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6993962474",
+"name": "Untitled",
+"artist": "Charles Daudelin",
+"kind": null,
+"what": "artwork",
+"x": 255.6,
+"y": 239.7,
+"high": 3.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n6997837241",
+"name": "",
+"artist": null,
+"kind": "fountain",
+"what": "artwork",
+"x": -883.1,
+"y": -224.6,
+"high": 13.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7015570746",
+"name": "Children of the Wind",
+"artist": "Bruce Garner",
+"kind": "sculpture",
+"what": "artwork",
+"x": -1014.6,
+"y": -246.3,
+"high": 8.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7027498513",
+"name": "",
+"artist": null,
+"kind": "stone",
+"what": "memorial",
+"x": -1121.2,
+"y": -461.9,
+"high": 0.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7030143104",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1300.1,
+"y": 393.1,
+"high": 0.3,
+"stands": null,
+"tags": {
+"material": "metal"
+}
+},
+{
+"id": "n7030143123",
+"name": "Draveurs sur la rivière des Outaouais",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": -751.8,
+"y": 769.4,
+"high": 4.0,
+"stands": null,
+"tags": {
+"start_date": "2019"
+}
+},
+{
+"id": "n7030143124",
+"name": "Malak Karsh",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": -742.4,
+"y": 808.6,
+"high": 7.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7030143126",
+"name": "Voyager ensemble dans un bateau",
+"artist": "Mary Anne Barkhouse",
+"kind": null,
+"what": "artwork",
+"x": -879.7,
+"y": 954.9,
+"high": 0.2,
+"stands": null,
+"tags": {
+"start_date": "2013"
+}
+},
+{
+"id": "n7037352310",
+"name": "The Secret Bench of Knowledge",
+"artist": "Lea Vivot",
+"kind": "sculpture",
+"what": "artwork",
+"x": -870.7,
+"y": -110.1,
+"high": 0.6,
+"stands": null,
+"tags": {
+"image": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Sculpture_Lea_Vivot_LAC_BAC.jpg",
+"material": "bronze",
+"start_date": "1994",
+"wikidata": "Q4449970"
+}
+},
+{
+"id": "n7039030374",
+"name": "",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": 1100.3,
+"y": 1392.5,
+"high": 0.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7102261584",
+"name": "The Sisters of Jeanne D'Arc Institute",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 135.4,
+"y": 777.8,
+"high": 14.7,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7129589688",
+"name": "A Place to Nest, a Place to Reflect, Have a Seat",
+"artist": "Tim desClouds",
+"kind": "sculpture",
+"what": "artwork",
+"x": 516.2,
+"y": -1634.0,
+"high": 4.7,
+"stands": null,
+"tags": {
+"material": "steel",
+"start_date": "2007"
+}
+},
+{
+"id": "n7129589705",
+"name": "A Place to Nest, a Place to Reflect, Have a Seat",
+"artist": "Tim desClouds",
+"kind": "sculpture",
+"what": "artwork",
+"x": 587.2,
+"y": -1809.6,
+"high": 4.7,
+"stands": null,
+"tags": {
+"material": "steel",
+"start_date": "2007"
+}
+},
+{
+"id": "n7129589731",
+"name": "A Place to Nest, a Place to Reflect, Have a Seat",
+"artist": "Tim desClouds",
+"kind": "sculpture",
+"what": "artwork",
+"x": 654.7,
+"y": -2051.6,
+"high": 9.6,
+"stands": null,
+"tags": {
+"material": "steel",
+"start_date": "2007"
+}
+},
+{
+"id": "n7129589739",
+"name": "A Place to Nest, a Place to Reflect, Have a Seat",
+"artist": "Tim desClouds",
+"kind": "sculpture",
+"what": "artwork",
+"x": 624.9,
+"y": -1974.9,
+"high": 7.3,
+"stands": null,
+"tags": {
+"material": "steel",
+"start_date": "2007"
+}
+},
+{
+"id": "n7129589752",
+"name": "A Place to Nest, a Place to Reflect, Have a Seat",
+"artist": "Tim desClouds",
+"kind": "sculpture",
+"what": "artwork",
+"x": 533.1,
+"y": -1737.5,
+"high": 2.9,
+"stands": null,
+"tags": {
+"material": "steel",
+"start_date": "2007"
+}
+},
+{
+"id": "n7129589820",
+"name": "A Place to Nest, a Place to Reflect, Have a Seat",
+"artist": "Tim desClouds",
+"kind": "sculpture",
+"what": "artwork",
+"x": 398.7,
+"y": -1392.3,
+"high": 2.7,
+"stands": null,
+"tags": {
+"material": "steel",
+"start_date": "2007"
+}
+},
+{
+"id": "n7129632353",
+"name": "A Place to Nest, a Place to Reflect, Have a Seat",
+"artist": "Tim desClouds",
+"kind": "sculpture",
+"what": "artwork",
+"x": 809.6,
+"y": -2444.1,
+"high": 5.5,
+"stands": null,
+"tags": {
+"material": "steel",
+"start_date": "2007"
+}
+},
+{
+"id": "n7129632358",
+"name": "A Place to Nest, a Place to Reflect, Have a Seat",
+"artist": "Tim desClouds",
+"kind": "sculpture",
+"what": "artwork",
+"x": 761.7,
+"y": -2320.3,
+"high": 4.4,
+"stands": null,
+"tags": {
+"material": "steel",
+"start_date": "2007"
+}
+},
+{
+"id": "n7129632371",
+"name": "A Place to Nest, a Place to Reflect, Have a Seat",
+"artist": "Tim desClouds",
+"kind": "sculpture",
+"what": "artwork",
+"x": 710.3,
+"y": -2195.5,
+"high": 8.4,
+"stands": null,
+"tags": {
+"material": "steel",
+"start_date": "2007"
+}
+},
+{
+"id": "n7131555338",
+"name": "Màmawi: Together",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": -1272.3,
+"y": -746.0,
+"high": 12.5,
+"stands": null,
+"tags": {
+"description": "100 canoe paddles, each hand-painted by Algonquin-Anishinabe artists and arranged in the shape of a canoe on the ceiling of the station"
+}
+},
+{
+"id": "n7132286929",
+"name": "",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": 883.3,
+"y": 831.2,
+"high": 6.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7132376318",
+"name": "",
+"artist": null,
+"kind": "ghost_bike",
+"what": "memorial",
+"x": 391.8,
+"y": 114.8,
+"high": 7.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7132376319",
+"name": "",
+"artist": null,
+"kind": "ghost_bike",
+"what": "memorial",
+"x": 454.0,
+"y": 74.1,
+"high": 2.5,
+"stands": null,
+"tags": {
+"start_date": "2019-05-21"
+}
+},
+{
+"id": "n7132416648",
+"name": "",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": 818.2,
+"y": 1001.4,
+"high": 5.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7140262131",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2781.7,
+"y": -2317.8,
+"high": 7.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7142007583",
+"name": "Joseph Thomas Duhamel",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": 2.9,
+"y": 1019.6,
+"high": 4.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7142983260",
+"name": "",
+"artist": "cj fleury",
+"kind": "sculpture",
+"what": "artwork",
+"x": -979.6,
+"y": -2335.2,
+"high": 3.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7142983268",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1002.1,
+"y": -2282.1,
+"high": 1.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7142983279",
+"name": "",
+"artist": "cj fleury",
+"kind": null,
+"what": "artwork",
+"x": -1064.7,
+"y": -2130.5,
+"high": 2.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7147691151",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2042.3,
+"y": -1634.9,
+"high": 6.7,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7147691725",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1992.1,
+"y": -1591.4,
+"high": 5.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7147704704",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2447.2,
+"y": -2135.8,
+"high": 5.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7147704768",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2373.8,
+"y": -2051.8,
+"high": 13.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7147704773",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2243.6,
+"y": -1902.9,
+"high": 1.7,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7147704775",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2220.3,
+"y": -1861.3,
+"high": 3.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7147704784",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2151.1,
+"y": -1767.1,
+"high": 1.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7147799382",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2968.6,
+"y": -2350.3,
+"high": 4.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7154853739",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -578.9,
+"y": 7.0,
+"high": 18.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7167859942",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 2861.0,
+"y": 2545.3,
+"high": 2.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7167887929",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": -2005.2,
+"y": -1591.0,
+"high": 2.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7193927201",
+"name": "",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": 538.2,
+"y": -630.6,
+"high": 3.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7248711168",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -448.9,
+"y": -2490.5,
+"high": 1.5,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7283468663",
+"name": "Joseph Eugene Guigues",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": 25.2,
+"y": 980.3,
+"high": 7.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7292205410",
+"name": "Tin House",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": 94.2,
+"y": 877.9,
+"high": 14.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7292205413",
+"name": "",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": 163.0,
+"y": 820.0,
+"high": 13.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7303346347",
+"name": "Patinoire Dey's Skating Rink",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": -235.7,
+"y": -1205.3,
+"high": 7.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7303908728",
+"name": "Northshore",
+"artist": "Noel Harding",
+"kind": "sculpture",
+"what": "artwork",
+"x": -412.5,
+"y": -263.6,
+"high": 7.3,
+"stands": null,
+"tags": {
+"material": "steel"
+}
+},
+{
+"id": "n7327246530",
+"name": "",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": 198.6,
+"y": 714.6,
+"high": 12.5,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7377555391",
+"name": "Andrew Moffitt",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 1432.4,
+"y": -128.1,
+"high": 7.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7383394799",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 850.9,
+"y": 314.3,
+"high": 1.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7383405334",
+"name": "",
+"artist": null,
+"kind": "A tribute to Felix Leclerc",
+"what": "artwork",
+"x": 905.9,
+"y": 329.5,
+"high": 0.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7383411080",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 836.0,
+"y": 456.5,
+"high": 13.7,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7383411082",
+"name": "",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": 836.9,
+"y": 413.9,
+"high": 4.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7387699811",
+"name": "Joy",
+"artist": "Bruce Garner",
+"kind": "sculpture",
+"what": "artwork",
+"x": 18.8,
+"y": 288.4,
+"high": 1.3,
+"stands": null,
+"tags": {
+"start_date": "1970"
+}
+},
+{
+"id": "n7423828558",
+"name": "",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": -2845.4,
+"y": 1731.4,
+"high": 1.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7762882488",
+"name": "Mammoth",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 519.5,
+"y": -894.8,
+"high": 3.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7773829037",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1489.4,
+"y": -2856.5,
+"high": 3.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7826457446",
+"name": "Otter",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1360.6,
+"y": -468.8,
+"high": 0.5,
+"stands": null,
+"tags": {
+"material": "metal"
+}
+},
+{
+"id": "n7826457447",
+"name": "Turtle",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1332.9,
+"y": -490.0,
+"high": 0.1,
+"stands": null,
+"tags": {
+"material": "metal"
+}
+},
+{
+"id": "n7826457448",
+"name": "Eagle",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1300.3,
+"y": -487.8,
+"high": 0.7,
+"stands": null,
+"tags": {
+"material": "metal"
+}
+},
+{
+"id": "n7907427955",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2626.6,
+"y": -2209.8,
+"high": 10.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7907427959",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2854.4,
+"y": -2315.4,
+"high": 4.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n7938030204",
+"name": "Hintonburg Sign",
+"artist": null,
+"kind": "installation",
+"what": "artwork",
+"x": -2555.8,
+"y": -2163.7,
+"high": 9.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n8006744773",
+"name": "Spain Remembers",
+"artist": null,
+"kind": "war_memorial",
+"what": "memorial",
+"x": 87.6,
+"y": 2244.7,
+"high": 9.0,
+"stands": null,
+"tags": {
+"start_date": "2011"
+}
+},
+{
+"id": "n8776755005",
+"name": "",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": 95.2,
+"y": 375.6,
+"high": 18.2,
+"stands": "National War Memorial",
+"tags": {
+"height": "5.9",
+"material": "bronze"
+}
+},
+{
+"id": "n8776755006",
+"name": "",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": 95.3,
+"y": 375.3,
+"high": 18.2,
+"stands": "National War Memorial",
+"tags": {
+"height": "21.3",
+"material": "bronze"
+}
+},
+{
+"id": "n8828185918",
+"name": "Veritas",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": -686.5,
+"y": 107.8,
+"high": 17.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n8828185919",
+"name": "Ivstitia",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": -653.7,
+"y": 127.5,
+"high": 17.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n9043973546",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 648.2,
+"y": -1962.1,
+"high": 11.0,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n9253835272",
+"name": "",
+"artist": null,
+"kind": "stone",
+"what": "memorial",
+"x": 430.4,
+"y": 75.9,
+"high": 0.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n9253835273",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 411.6,
+"y": 80.5,
+"high": 4.4,
+"stands": "Maple leaf cauldron",
+"tags": {}
+},
+{
+"id": "n9283130670",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -977.8,
+"y": -2309.0,
+"high": 2.5,
+"stands": null,
+"tags": {
+"description": "Short pillar with inscriptions winding around the column"
+}
+},
+{
+"id": "n9333156279",
+"name": "Ottawa Sign",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": 178.5,
+"y": 757.0,
+"high": 1.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n9607986204",
+"name": "",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": 15.9,
+"y": 1002.7,
+"high": 24.1,
+"stands": null,
+"tags": {
+"height": "28"
+}
+},
+{
+"id": "n9688238990",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -914.1,
+"y": 864.4,
+"high": 7.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n9790980562",
+"name": "Humanitude",
+"artist": "Serge Olivier Fokoua",
+"kind": "sculpture",
+"what": "artwork",
+"x": -1097.6,
+"y": 759.8,
+"high": 14.8,
+"stands": null,
+"tags": {
+"material": "aluminium;steel",
+"start_date": "2018"
+}
+},
+{
+"id": "n10301048763",
+"name": "Water Woman",
+"artist": "Naomi Blondin",
+"kind": "mural",
+"what": "artwork",
+"x": -1583.9,
+"y": 269.4,
+"high": 3.3,
+"stands": null,
+"tags": {
+"start_date": "2022"
+}
+},
+{
+"id": "n11103137647",
+"name": "Gate Valve",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2720.9,
+"y": -540.2,
+"high": 7.9,
+"stands": null,
+"tags": {
+"material": "metal"
+}
+},
+{
+"id": "n11110239672",
+"name": "Centretown Heritage Conservation District",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 690.8,
+"y": -786.9,
+"high": 11.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n11196438522",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -332.2,
+"y": 546.3,
+"high": 3.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n11804842691",
+"name": "",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": -971.8,
+"y": -724.6,
+"high": 3.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n11804868359",
+"name": "",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": -302.3,
+"y": -461.5,
+"high": 1.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n11807051833",
+"name": "",
+"artist": null,
+"kind": "cross",
+"what": "memorial",
+"x": -321.6,
+"y": -428.3,
+"high": 17.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n11822587859",
+"name": "",
+"artist": null,
+"kind": "painting",
+"what": "artwork",
+"x": -485.3,
+"y": -346.2,
+"high": 23.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n12145390842",
+"name": "Salvador Allende Memorial",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 1931.1,
+"y": 690.0,
+"high": 10.6,
+"stands": null,
+"tags": {
+"material": "stone"
+}
+},
+{
+"id": "n12150032079",
+"name": "Alone",
+"artist": "Sally Lee Sheeks",
+"kind": null,
+"what": "artwork",
+"x": 1282.1,
+"y": -1756.8,
+"high": 2.1,
+"stands": null,
+"tags": {
+"material": "wood;steel;stone"
+}
+},
+{
+"id": "n12184342584",
+"name": "Poets' Pathway",
+"artist": null,
+"kind": "stone",
+"what": "memorial",
+"x": 2286.8,
+"y": 339.9,
+"high": 0.5,
+"stands": null,
+"tags": {
+"material": "rock",
+"website": "http://www.poetspathway.ca/pathway.htm"
+}
+},
+{
+"id": "n12193193139",
+"name": "Sphere Field",
+"artist": "Kenneth Emig",
+"kind": null,
+"what": "artwork",
+"x": 1091.3,
+"y": 34.8,
+"high": 2.7,
+"stands": null,
+"tags": {
+"image": "https://kennethemig.com/sites/default/files/2%20-%20Sphere%20Field%20-%20view%202_K-Emig.jpg",
+"start_date": "2019"
+}
+},
+{
+"id": "n12193194763",
+"name": "Train of Thought",
+"artist": "Derek Michael Besant",
+"kind": null,
+"what": "artwork",
+"x": 1093.1,
+"y": -4.4,
+"high": 8.4,
+"stands": null,
+"tags": {
+"start_date": "2018"
+}
+},
+{
+"id": "n12212756877",
+"name": "The Children's Sacred Forest",
+"artist": null,
+"kind": "memorial",
+"what": "memorial",
+"x": 2346.0,
+"y": 2880.6,
+"high": 0.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n12235734359",
+"name": "Pond",
+"artist": "Kellen Hatanaka",
+"kind": "mural",
+"what": "artwork",
+"x": 1072.2,
+"y": 167.6,
+"high": 4.8,
+"stands": null,
+"tags": {
+"start_date": "2023"
+}
+},
+{
+"id": "n12248906229",
+"name": "",
+"artist": null,
+"kind": "street_art",
+"what": "artwork",
+"x": -1232.6,
+"y": -1726.6,
+"high": 3.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n12248906230",
+"name": "",
+"artist": null,
+"kind": "street_art",
+"what": "artwork",
+"x": -1267.8,
+"y": -1643.1,
+"high": 4.9,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n12248906231",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1251.2,
+"y": -1636.3,
+"high": 7.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n12248906232",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1250.3,
+"y": -1639.0,
+"high": 6.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n12610233801",
+"name": "Bust of Dante Alighieri",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": -949.3,
+"y": -1678.9,
+"high": 2.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n12965043352",
+"name": "Discovery of the Western Hemisphere",
+"artist": null,
+"kind": "memorial",
+"what": "memorial",
+"x": -914.6,
+"y": -111.4,
+"high": 28.0,
+"stands": null,
+"tags": {
+"start_date": "1967"
+}
+},
+{
+"id": "n12965080066",
+"name": "Dante Alighieri",
+"artist": "Angelo Biancini",
+"kind": null,
+"what": "artwork",
+"x": -852.3,
+"y": -77.0,
+"high": 41.3,
+"stands": null,
+"tags": {
+"start_date": "1970"
+}
+},
+{
+"id": "n12971736516",
+"name": "The First European Woman to Give Birth on North American Soil: Gudridur Thorbjarndottir and Her Son Snorri",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": -896.2,
+"y": -85.2,
+"high": 42.6,
+"stands": "National Library",
+"tags": {
+"start_date": "22 May 2002"
+}
+},
+{
+"id": "n12971880741",
+"name": "Three Way Piece-Points",
+"artist": "Henry Moore",
+"kind": null,
+"what": "artwork",
+"x": -880.3,
+"y": -93.8,
+"high": 40.5,
+"stands": null,
+"tags": {
+"note": "From Britain to Canada, Centennial Year 1967",
+"start_date": "1967"
+}
+},
+{
+"id": "n13003841339",
+"name": "Post Office Sign",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": -1511.3,
+"y": 488.4,
+"high": 23.7,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14044530875",
+"name": "Thunderhead",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": -1032.1,
+"y": -85.2,
+"high": 0.6,
+"stands": null,
+"tags": {
+"height": "11",
+"start_date": "2026-08-21",
+"website": "https://www.thunderheadmonument.ca/",
+"wikidata": "Q113039479"
+}
+},
+{
+"id": "n14232309120",
+"name": "",
+"artist": null,
+"kind": "installation",
+"what": "artwork",
+"x": -1437.7,
+"y": 650.1,
+"high": 3.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14365635167",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2705.9,
+"y": -2271.7,
+"high": 7.5,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14388715681",
+"name": "",
+"artist": null,
+"kind": "mural",
+"what": "artwork",
+"x": -1952.7,
+"y": -1572.9,
+"high": 7.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14388715682",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -2060.5,
+"y": -1668.5,
+"high": 6.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14397871324",
+"name": "Moose",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -363.6,
+"y": 1023.7,
+"high": 1.2,
+"stands": null,
+"tags": {
+"material": "metal",
+"start_date": "2025"
+}
+},
+{
+"id": "n14397871325",
+"name": "Bear",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -384.1,
+"y": 1011.5,
+"high": 1.4,
+"stands": null,
+"tags": {
+"material": "metal",
+"start_date": "2025"
+}
+},
+{
+"id": "n14397871326",
+"name": "Thunder Bird",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -385.2,
+"y": 973.5,
+"high": 0.2,
+"stands": null,
+"tags": {
+"material": "metal",
+"start_date": "2025"
+}
+},
+{
+"id": "n14397871327",
+"name": "Grey Jay",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -367.7,
+"y": 964.8,
+"high": 1.4,
+"stands": null,
+"tags": {
+"material": "metal",
+"start_date": "2025"
+}
+},
+{
+"id": "n14397871328",
+"name": "Otter",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -342.3,
+"y": 958.2,
+"high": 2.1,
+"stands": null,
+"tags": {
+"material": "metal",
+"start_date": "2025"
+}
+},
+{
+"id": "n14397871329",
+"name": "Walleye",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -313.4,
+"y": 956.2,
+"high": 2.6,
+"stands": null,
+"tags": {
+"material": "metal",
+"start_date": "2025"
+}
+},
+{
+"id": "n14397871330",
+"name": "Beaver",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -287.2,
+"y": 953.5,
+"high": 1.3,
+"stands": null,
+"tags": {
+"material": "metal",
+"start_date": "2025"
+}
+},
+{
+"id": "n14404488739",
+"name": "Giant Chair",
+"artist": null,
+"kind": "installation",
+"what": "artwork",
+"x": -869.6,
+"y": 883.2,
+"high": 0.9,
+"stands": null,
+"tags": {
+"material": "wood"
+}
+},
+{
+"id": "n14404501503",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 206.3,
+"y": 608.9,
+"high": 18.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14404501506",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 130.2,
+"y": 859.7,
+"high": 12.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14424434801",
+"name": "Accelerator/Decelerator",
+"artist": "Sherman, Tom",
+"kind": null,
+"what": "artwork",
+"x": 2531.1,
+"y": -1593.0,
+"high": 5.6,
+"stands": null,
+"tags": {
+"material": "concrete"
+}
+},
+{
+"id": "n14425449850",
+"name": "",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 335.7,
+"y": 2661.8,
+"high": 2.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14432240238",
+"name": "A Long Story",
+"artist": null,
+"kind": "installation",
+"what": "artwork",
+"x": -1566.3,
+"y": 544.4,
+"high": 3.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14459487814",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 172.6,
+"y": 2175.5,
+"high": 3.3,
+"stands": null,
+"tags": {
+"material": "metal"
+}
+},
+{
+"id": "n14459487817",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": 149.1,
+"y": 2124.3,
+"high": 3.7,
+"stands": null,
+"tags": {
+"material": "metal"
+}
+},
+{
+"id": "n14459487818",
+"name": "Ponts Bytown Bridges",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 64.0,
+"y": 2028.1,
+"high": 7.3,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14459526627",
+"name": "MacDonald-Cartier Bridge",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": -174.4,
+"y": 1722.1,
+"high": 2.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14459530937",
+"name": "",
+"artist": null,
+"kind": "mural",
+"what": "artwork",
+"x": 334.2,
+"y": 1159.9,
+"high": 7.7,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14459536274",
+"name": "Lieutenant Colonel John By",
+"artist": null,
+"kind": "plaque",
+"what": "memorial",
+"x": 342.4,
+"y": 141.7,
+"high": 6.8,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14459547929",
+"name": "Maison mobile des lutins",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1517.0,
+"y": 743.6,
+"high": 5.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14459547931",
+"name": "Kinzu reve encore",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1522.8,
+"y": 760.0,
+"high": 10.7,
+"stands": null,
+"tags": {}
+},
+{
+"id": "n14459547932",
+"name": "",
+"artist": null,
+"kind": "mural",
+"what": "artwork",
+"x": -1588.6,
+"y": 651.0,
+"high": 8.5,
+"stands": null,
+"tags": {}
+},
+{
+"id": "w128127767",
+"name": "Peace Tower",
+"artist": null,
+"kind": "tower",
+"what": "tower",
+"x": -225.6,
+"y": 460.7,
+"high": 91.5,
+"stands": "Peace Tower",
+"tags": {
+"height": "92.2",
+"wikidata": "Q3533602"
+}
+},
+{
+"id": "w198325534",
+"name": "Peacekeeping Monument",
+"artist": null,
+"kind": "memorial",
+"what": "memorial",
+"x": 18.2,
+"y": 910.5,
+"high": 12.4,
+"stands": null,
+"tags": {
+"wikidata": "Q3323261"
+}
+},
+{
+"id": "w296732958",
+"name": "Centennial Flame",
+"artist": null,
+"kind": "fountain",
+"what": "memorial",
+"x": -153.6,
+"y": 341.6,
+"high": 0.3,
+"stands": null,
+"tags": {
+"wikidata": "Q1053543"
+}
+},
+{
+"id": "w309495040",
+"name": "Women Are Persons!",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": 180.9,
+"y": 437.5,
+"high": 6.0,
+"stands": null,
+"tags": {
+"description": "Public art sculpture depicting five prominent Canadian suffragists known as The Famous Five.",
+"material": "bronze",
+"website": "https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/parliamentary-precinct/discover/statues.html",
+"wikidata": "Q139820411"
+}
+},
+{
+"id": "w309495043",
+"name": "Queen Victoria",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": -352.5,
+"y": 391.3,
+"high": 5.0,
+"stands": null,
+"tags": {
+"website": "https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/parliamentary-precinct/discover/statues.html"
+}
+},
+{
+"id": "w309495044",
+"name": "Lester Bowles Pearson",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": -360.9,
+"y": 369.5,
+"high": 6.0,
+"stands": null,
+"tags": {
+"website": "https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/parliamentary-precinct/discover/statues.html"
+}
+},
+{
+"id": "w309495052",
+"name": "Sir Wilfrid Laurier",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": 30.0,
+"y": 430.0,
+"high": 1.2,
+"stands": null,
+"tags": {
+"material": "bronze",
+"website": "https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/parliamentary-precinct/discover/statues.html",
+"wikidata": "Q139820186"
+}
+},
+{
+"id": "w309495058",
+"name": "Thomas D'Arcy McGee",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": -316.0,
+"y": 552.7,
+"high": 4.4,
+"stands": null,
+"tags": {
+"website": "https://www.tpsgc-pwgsc.gc.ca/citeparlementaire-parliamentaryprecinct/decouvrez-discover/statues-eng.html"
+}
+},
+{
+"id": "w442060745",
+"name": "Papa",
+"artist": null,
+"kind": "sculpture",
+"what": "artwork",
+"x": -1279.3,
+"y": 1342.9,
+"high": 11.2,
+"stands": null,
+"tags": {}
+},
+{
+"id": "w443799632",
+"name": "National Holocaust Monument",
+"artist": null,
+"kind": "memorial",
+"what": "memorial",
+"x": -1374.9,
+"y": -406.8,
+"high": 4.7,
+"stands": null,
+"tags": {
+"material": "concrete",
+"website": "https://www.holocaustmonument.ca/",
+"wikidata": "Q17512667"
+}
+},
+{
+"id": "w501100187",
+"name": "Uplift",
+"artist": "Jill Anholt",
+"kind": "fountain",
+"what": "artwork",
+"x": 1224.1,
+"y": -2312.3,
+"high": 3.5,
+"stands": null,
+"tags": {}
+},
+{
+"id": "w512997534",
+"name": "Moving Surfaces",
+"artist": "Jill Anholt",
+"kind": "sculpture",
+"what": "artwork",
+"x": 1131.3,
+"y": -2474.9,
+"high": 5.6,
+"stands": null,
+"tags": {
+"start_date": "2014"
+}
+},
+{
+"id": "w514015714",
+"name": "Robert Baldwin and Sir Louis-Hippolyte Lafontaine",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": -183.9,
+"y": 595.6,
+"high": 5.5,
+"stands": null,
+"tags": {
+"website": "https://www.tpsgc-pwgsc.gc.ca/citeparlementaire-parliamentaryprecinct/decouvrez-discover/statues-eng.html"
+}
+},
+{
+"id": "w514015715",
+"name": "Victoria Tower Bell",
+"artist": null,
+"kind": "bell",
+"what": "memorial",
+"x": -335.4,
+"y": 546.3,
+"high": 2.0,
+"stands": null,
+"tags": {
+"website": "https://www.tpsgc-pwgsc.gc.ca/citeparlementaire-parliamentaryprecinct/decouvrez-discover/statues-eng.html"
+}
+},
+{
+"id": "w732464451",
+"name": "",
+"artist": null,
+"kind": null,
+"what": "artwork",
+"x": -1176.4,
+"y": 852.7,
+"high": 20.6,
+"stands": null,
+"tags": {}
+},
+{
+"id": "w745458032",
+"name": "Triumph Through Diversity",
+"artist": "Adrienne Alison",
+"kind": "statue",
+"what": "memorial",
+"x": 13.3,
+"y": 413.9,
+"high": 1.2,
+"stands": null,
+"tags": {
+"start_date": "2014",
+"website": "https://www.veterans.gc.ca/en/remembrance/memorials/canada/war-1812-monument-triumph-through-diversity",
+"wikidata": "Q18720566"
+}
+},
+{
+"id": "w793638098",
+"name": "Never Again War",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": -2859.1,
+"y": 353.4,
+"high": 7.2,
+"stands": null,
+"tags": {
+"wikidata": "Q79982233"
+}
+},
+{
+"id": "w948187538",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 95.4,
+"y": 375.6,
+"high": 18.2,
+"stands": "National War Memorial",
+"tags": {
+"height": "16"
+}
+},
+{
+"id": "w948187539",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 97.0,
+"y": 376.6,
+"high": 17.3,
+"stands": "National War Memorial",
+"tags": {
+"height": "16"
+}
+},
+{
+"id": "w948187540",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 93.3,
+"y": 374.4,
+"high": 17.1,
+"stands": "National War Memorial",
+"tags": {
+"height": "16"
+}
+},
+{
+"id": "w948187541",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 94.3,
+"y": 376.4,
+"high": 17.0,
+"stands": "National War Memorial",
+"tags": {
+"height": "14.5"
+}
+},
+{
+"id": "w948187542",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 95.8,
+"y": 374.0,
+"high": 18.2,
+"stands": "National War Memorial",
+"tags": {
+"height": "14.5"
+}
+},
+{
+"id": "w948187543",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 97.1,
+"y": 376.6,
+"high": 17.5,
+"stands": "National War Memorial",
+"tags": {
+"height": "14.5"
+}
+},
+{
+"id": "w948187544",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 93.2,
+"y": 374.2,
+"high": 17.3,
+"stands": "National War Memorial",
+"tags": {
+"height": "14.5"
+}
+},
+{
+"id": "w948187545",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 93.1,
+"y": 374.2,
+"high": 18.3,
+"stands": "National War Memorial",
+"tags": {
+"height": "12.2"
+}
+},
+{
+"id": "w948187546",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 97.2,
+"y": 376.7,
+"high": 17.4,
+"stands": "National War Memorial",
+"tags": {
+"height": "12.2"
+}
+},
+{
+"id": "w948187547",
+"name": "National War Memorial",
+"artist": null,
+"kind": "monument",
+"what": "attraction",
+"x": 95.5,
+"y": 375.5,
+"high": 15.6,
+"stands": "National War Memorial",
+"tags": {
+"height": "16",
+"material": "granite",
+"start_date": "1939",
+"wikidata": "Q2091081"
+}
+},
+{
+"id": "w948187548",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 92.8,
+"y": 374.0,
+"high": 17.6,
+"stands": "National War Memorial",
+"tags": {
+"height": "3.8",
+"material": "granite"
+}
+},
+{
+"id": "w948187549",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 97.7,
+"y": 376.5,
+"high": 17.5,
+"stands": "National War Memorial",
+"tags": {
+"height": "3.8",
+"material": "granite"
+}
+},
+{
+"id": "w948187550",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 95.4,
+"y": 375.3,
+"high": 16.4,
+"stands": "National War Memorial",
+"tags": {
+"height": "3.5",
+"material": "granite"
+}
+},
+{
+"id": "w948187551",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 93.5,
+"y": 379.1,
+"high": 17.3,
+"stands": "National War Memorial",
+"tags": {
+"height": "0.8",
+"material": "granite"
+}
+},
+{
+"id": "w948187552",
+"name": "",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 98.1,
+"y": 371.5,
+"high": 17.3,
+"stands": "National War Memorial",
+"tags": {
+"height": "0.8",
+"material": "granite"
+}
+},
+{
+"id": "w1108975566",
+"name": "The Canadian Phalanx",
+"artist": "Ivan Mestrovic",
+"kind": "sculpture",
+"what": "artwork",
+"x": -705.7,
+"y": -110.8,
+"high": 4.5,
+"stands": null,
+"tags": {
+"material": "marble",
+"wikidata": "Q100582436"
+}
+},
+{
+"id": "w1282583148",
+"name": "Alexander Mackenzie",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": -211.1,
+"y": 595.7,
+"high": 4.5,
+"stands": null,
+"tags": {
+"website": "https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/parliamentary-precinct/discover/statues.html"
+}
+},
+{
+"id": "w1282583149",
+"name": "John George Diefenbaker",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": -163.4,
+"y": 580.6,
+"high": 4.6,
+"stands": null,
+"tags": {
+"website": "https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/parliamentary-precinct/discover/statues.html"
+}
+},
+{
+"id": "w1282583150",
+"name": "Sir John A. Macdonald",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": -340.0,
+"y": 535.9,
+"high": 3.7,
+"stands": null,
+"tags": {
+"website": "https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/parliamentary-precinct/discover/statues.html",
+"wikidata": "Q128702"
+}
+},
+{
+"id": "w1282583167",
+"name": "William Lyon Mackenzie King",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": 63.8,
+"y": 437.2,
+"high": 2.2,
+"stands": null,
+"tags": {
+"material": "bronze",
+"website": "https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/parliamentary-precinct/discover/statues.html",
+"wikidata": "Q139820356"
+}
+},
+{
+"id": "w1282583168",
+"name": "Sir Robert Laird Borden",
+"artist": null,
+"kind": "statue",
+"what": "memorial",
+"x": -339.4,
+"y": 230.2,
+"high": 2.1,
+"stands": null,
+"tags": {
+"website": "https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/parliamentary-precinct/discover/statues.html"
+}
+},
+{
+"id": "w1282583178",
+"name": "Queen Elizabeth II",
+"artist": null,
+"kind": "statue",
+"what": "artwork",
+"x": 356.4,
+"y": 2657.9,
+"high": 3.7,
+"stands": null,
+"tags": {
+"material": "bronze",
+"website": "https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/parliamentary-precinct/discover/statues.html",
+"wikidata": "Q58361479"
+}
+},
+{
+"id": "w1311033472",
+"name": "Memorial to the victioms of communism. Canada, a land of refuge",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": -966.4,
+"y": -250.5,
+"high": 10.1,
+"stands": null,
+"tags": {}
+},
+{
+"id": "w1324953278",
+"name": "The 8th Canadian Hussars (Princess Louise's) Sherman 'Easy Eight' M4A2(76) W HVSS tank",
+"artist": null,
+"kind": "monument",
+"what": "monument",
+"x": 2937.4,
+"y": 2925.0,
+"high": 17.4,
+"stands": null,
+"tags": {}
+},
+{
+"id": "w1394407062",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "memorial",
+"x": -974.6,
+"y": -255.6,
+"high": 1.4,
+"stands": null,
+"tags": {
+"height": "4",
+"material": "bronze"
+}
+},
+{
+"id": "w1394407063",
+"name": "",
+"artist": null,
+"kind": "sculpture",
+"what": "memorial",
+"x": -962.9,
+"y": -252.3,
+"high": 1.4,
+"stands": null,
+"tags": {
+"height": "4",
+"material": "bronze"
+}
+},
+{
+"id": "w1394407064",
+"name": "",
+"artist": null,
+"kind": "stele",
+"what": "memorial",
+"x": -963.1,
+"y": -244.6,
+"high": 1.8,
+"stands": null,
+"tags": {
+"height": "1.5",
+"material": "stone"
+}
+}
+]

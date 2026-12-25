@@ -4,7 +4,7 @@ from land import HERE
 from made import CODE,_mesh
 from mesh import Mesh
 import snowcap
-MAKERS=("shapes_street","shapes_today","shapes_more","shapes_dream"); RAW=HERE/"out/raw"
+MAKERS=("shapes_street","shapes_today","shapes_more","shapes_dream","shapes_fence"); RAW=HERE/"out/raw"
 def flat(m):
     at,up,dye,uv,tri=[],[],[],[],[]; n=0; mixed=bool({"own_colour","own_cloth","painted_wood"}&set(m.slots))
     for slot,(v,t) in Mesh().join(m).flat().items():
