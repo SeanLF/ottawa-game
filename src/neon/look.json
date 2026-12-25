@@ -10,6 +10,7 @@
   "colours": ["#23d9d2", "#ffa338", "#ffc27a", "#ff7a1f", "#ff3322", "#ffa338", "#8fe6ff", "#ffb65c", "#23d9d2", "#ff2f8f"],
   "lamp": "#ffb473",
   "density": { "panel": 0.2, "blade": 0.3, "crown": 0.72, "corner": 0.3 },
+  "busy": { "dense": 0.85, "thin": 0.13, "metres": 16, "streets": ["Bank Street", "Elgin Street", "Sparks Street", "Rideau Street", "Dalhousie Street", "ByWard Market Square", "William Street", "York Street", "George Street", "Clarence Street", "Murray Street", "Parent Avenue"] },
   "quiet": { "metres": 60, "names": "memorial|monument|church|cathedral|basilica|chalmers|brigid|all saints|sacrament|watchmen|thunderhead|holocaust|ādisōke", "sorts": "relig|church|worship|mosque|temple|synagogue|funeral|cemetery" },
   "plain": "centre block|east block|west block|peace tower|library of parliament|supreme court|rideau hall",
   "projections": [
@@ -19,10 +20,13 @@
     { "x": -1010, "y": 640, "z": 190, "wide": 130, "turn": 1.4, "kind": 1, "word": "NOUILLES" }
   ],
   "says": [
-    ["NOODLES"], ["OPEN ALL NIGHT"], ["NIGHT MARKET"], ["CLOUD NINE HOTEL"], ["SPARE PARTS"], ["DREAMS FOR RENT"], ["ORBIT LOUNGE"], ["CANAL CASINO"], ["TWO MOONS"], ["RAIN CHECK"],
+    ["NOODLES"], ["OPEN ALL NIGHT"], ["NIGHT MARKET"], ["HOTEL ON THE THIRD MOON"], ["SPARE PARTS"], ["DREAMS FOR RENT"], ["ORBIT LOUNGE"], ["CANAL CASINO"], ["TWO MOONS"], ["RAIN CHECK"],
     ["NOUILLES"], ["OUVERT LA NUIT"], ["MARCHÉ DE NUIT"], ["HÔTEL DU CANAL"], ["RÉPARATIONS"], ["PIÈCES ET CÂBLES"], ["RÊVES À LOUER"], ["CAFÉ MINUIT"], ["LA PLUIE"],
-    ["ラーメン", "stack"], ["夜市", "stack"], ["電気", "stack"], ["ホテル", "stack"], ["喫茶", "stack"], ["未来", "stack"],
-    ["국수", "stack"], ["노래방", "stack"], ["약국", "stack"], ["호텔", "stack"], ["시장", "stack"],
-    ["مقهى"], ["صيدلية"], ["مطعم"], ["سوق"]
+    ["ラーメン", "stack", "bowl"], ["夜市", "stack", "lantern"], ["電気", "stack", "bolt"], ["ホテル", "stack", "moons"], ["喫茶", "stack", "teacup"], ["未来", "stack", "eye"],
+    ["국수", "stack", "bowl"], ["노래방", "stack"], ["약국", "stack"], ["호텔", "stack", "moons"], ["시장", "stack", "lantern"],
+    ["مقهى"], ["صيدلية"], ["مطعم"], ["سوق"],
+    ["SNAIL", "stack", "snail"], ["MOTH", "stack", "moth"], ["TEACUP", "stack", "teacup"], ["COMET", "stack", "comet"], ["COGS", "stack", "gear"], ["3 KEYS", "stack", "key"], ["FISH 7", "stack", "fish"], ["MINUS 30", "stack", "snow"],
+    ["LUNE", "stack", "moons"], ["NUAGE", "stack", "cloud"], ["TULIPE", "stack", "tulip"], ["ORAGE", "stack", "bolt"], ["PLUIE", "stack", "umbrella"], ["LANTERNE", "stack", "lantern"], ["VEILLEUR", "stack", "eye"], ["ESCARGOT", "stack", "snail"], ["BOUILLON", "stack", "bowl"], ["PAPILLON", "stack", "moth"],
+    ["UMBRELLA LIBRARY", "", "umbrella"], ["GEARS & SONS", "", "gear"], ["LA TASSE BLEUE", "", "teacup"], ["TROIS CLÉS", "", "key"], ["THE LAST COMET", "", "comet"], ["POISSON VOLANT", "", "fish"]
   ]
 }
