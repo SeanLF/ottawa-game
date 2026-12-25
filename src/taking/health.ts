@@ -4,7 +4,7 @@ import { z } from "zod";
 
 const amount = z.number().positive(), blows = z.strictObject({ head: amount, chest: amount, belly: amount, leg: amount });
 /** What a shot does to him and to a Mountie, out of a hundred, and how he gets well again. */
-export const health = z.strictObject({ full: amount, parts: amount.int(), rests: amount, heals: amount, shield: z.number().min(0).max(1), him: blows, mountie: blows, harm: z.record(z.enum(["landing", "crash"]), z.strictObject({ safe: amount, each: amount })), aim: z.strictObject({ leaves: amount.int(), range: amount, settles: amount, each: amount, best: amount, least: amount, far: amount, fast: amount, head: amount, leg: amount }) }).parse(raw);
+export const health = z.strictObject({ full: amount, parts: amount.int(), rests: amount, heals: amount, shield: z.number().min(0).max(1), him: blows, mountie: blows, harm: z.record(z.enum(["landing", "crash", "struck"]), z.strictObject({ safe: amount, each: amount })), aim: z.strictObject({ leaves: amount.int(), range: amount, settles: amount, each: amount, best: amount, least: amount, far: amount, fast: amount, head: amount, leg: amount }) }).parse(raw);
 export interface Life { left: number; hurt: number }
 export const WHOLE: Life = { left: health.full, hurt: -Infinity };
 export const struck = (life: Life, blow: number, t: number): Life => ({ left: Math.max(0, life.left - blow), hurt: t });

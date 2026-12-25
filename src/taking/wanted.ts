@@ -38,7 +38,7 @@ export const wanted = (site: Site, sound: ReturnType<typeof whistle>, caught: ()
   };
   let shield = 1;
   const hit = (blow: number): void => { if (end?.kind === "caught" || blow * shield < 3) return; life = struck(life, blow * shield, uni.uT.value); hurts += 1; sound.hurt(); rumble("bite", 0.7, 0.5, 170); };
-  onHappen(({ what, kind, much }) => { if (what === "hurt" && (kind === "landing" || kind === "crash")) hit(harm(kind, much)); });
+  onHappen(({ what, kind, much }) => { if (what === "hurt" && (kind === "landing" || kind === "crash" || kind === "struck")) hit(harm(kind, much)); });
   return {
     leaves: (): number => law.leaves,
     /** What stands on the screen about it. */

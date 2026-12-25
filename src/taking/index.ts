@@ -12,6 +12,7 @@ import { rows, type Vehicle } from "../player/move.ts";
 import { type Mount, taken, worn } from "../player/taken.ts";
 import { plume } from "../plume";
 import { hum, VOICES } from "../rides/hum.ts";
+import { struck } from "./struck.ts";
 import { skid } from "../rides/skid";
 import type { Parked, Ride } from "../traffic";
 import { world } from "../world";
@@ -24,10 +25,10 @@ import { beside, headway, landing, meant, rides, type Spot, upset } from "./taki
 import { wanted } from "./wanted.ts";
 import { whistle } from "./whistle.ts";
 
-export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "view">;
+export type Site = Pick<Stage, "crowd" | "player" | "free" | "street" | "pose" | "turn" | "stands" | "ground" | "view" | "rolling" | "throws">;
 type Loose = Folk["herd"][number];
 type Prize = Spot & { ride?: Ride; stands?: Parked; rider?: Person; loose?: Loose };
-const TELLS = 1.2, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4, KEEPS = 12, GONE = 120, GUIDES = 7, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
+const TELLS = 1.2, STOCKS = 2, BESIDE = 0.6, SHOW = 1600, AWAY = 1.4, KEEPS = 12, GONE = 120, GUIDES = 7, HORNS = 45, STOREY = 2.2, EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
 const ROOMS = new Set(["armed", "wheel", "thumb", ...Object.keys(register)]);
 /** Whatever somebody rides or has left standing near him, he can take, and leave anywhere again. */
 export const taking = (site: Site) => {
@@ -167,6 +168,26 @@ export const taking = (site: Site) => {
       suffers(ram.body);
     }
   };
+  /** What drives into him: off his bike or horse, through the air, onto the street. In a car or a lorry he sits behind steel. */
+  const runsOver = (pose: ReturnType<typeof site.pose>): void => {
+    const ride = pose.ride as Vehicle | null, street = site.street();
+    for (const r of street?.rides ?? []) if (r.eyes?.honks) { r.eyes.honks = false; if (r.fleet !== "bikes" && Math.hypot(r.x - me.x, r.y - me.y) < HORNS) sound.horn(heard(r)); }
+    if (ride && rows[ride].engine) return;
+    const him = { x: me.x, y: me.y, vx: Math.cos(pose.face) * pose.speed, vy: Math.sin(pose.face) * pose.speed };
+    for (const b of site.rolling()) {
+      if (b.v < ram.struck.least || Math.abs(b.x - me.x) + Math.abs(b.y - me.y) > 30 || Math.abs(b.z - pose.z) > STOREY) continue;
+      const blow = struck(b, him);
+      if (!blow) continue;
+      if (ride) { if (taken.now) leave(); world.set({ ride: "walk" }); }
+      if (!site.throws(blow.vx, blow.vy, blow.up)) return;
+      const driver = street?.rides.find((r) => r === b);
+      if (driver) driver.eyes = { since: 0, last: 0, slow: 0, honks: false };
+      sound.thud();
+      if (blow.speed > 8) sound.crash(0.3);
+      happen("hurt", "struck", blow.speed);
+      return;
+    }
+  };
   /** Smoke over what has suffered much, and over the wrecks. */
   const smokes = (): void => {
     const all = [...wrecks].map(([one]) => ({ ...one, much: 1 })), own = taken.now;
@@ -205,6 +226,7 @@ export const taking = (site: Site) => {
       if (pose.ride && roams() && crowd) { gun?.teach(); rams(crowd, pose.ride as Vehicle, pose.speed, dt); }
       for (const [one] of wrecks) if (!site.street()?.parked.includes(one)) wrecks.delete(one);
       smokes();
+      if (out && here && roams()) runsOver(pose);
       const kind = pose.ride && rows[pose.ride as Vehicle].engine ? build(pose.ride as Vehicle) : null;
       engine.step(dt, kind && kind !== "light" ? VOICES[kind] : null, pose.speed, Math.max(input.hold("rise"), input.stick("walk")[1]), kind ? pose.drift : 0);
       if (kind && site.view) tyres ??= skid(site.view.scene);
