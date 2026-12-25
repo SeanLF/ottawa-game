@@ -1,5 +1,6 @@
 import { input } from "../controls";
 import { offer, show as tell } from "../chrome/view";
+import { sky } from "../fly/sky.ts";
 import { type State, world } from "../world";
 import { owned, rows } from "./move.ts";
 import type { Player } from "./player";
@@ -7,9 +8,17 @@ import type { Player } from "./player";
 const FADE = "opacity 0.25s", LOOK = 300;
 export const views = (player: Player): void => {
   const panels = document.querySelector<HTMLElement>("#ui");
-  let before: State["camera"] = "eyes", lent = false, last: State["ride"] = "bike";
+  let before: State["camera"] = "eyes", lent = false, wasOut = false, last: State["ride"] = "bike";
   const show = (on: boolean) => { if (panels) { panels.style.transition = FADE; panels.style.opacity = on ? "" : "0"; panels.inert = !on; } };
   const back = () => world.set({ camera: before === "photo" ? "eyes" : before });
+  /** On a ride and in the air the shoulder view is lent to him; what he chose himself comes back after it. */
+  const lends = (): void => {
+    const { ride, camera } = world.get(), out = ride !== "walk" || sky.up || sky.asks === "up";
+    if (out === wasOut) return;
+    wasOut = out;
+    if (out && camera === "eyes") { lent = true; world.set({ camera: "shoulder" }); }
+    if (!out && lent) { lent = false; if (camera === "shoulder") world.set({ camera: "eyes" }); }
+  };
   if (world.get().camera === "photo") world.set({ camera: "eyes" });
   if (world.get().ride !== "walk" && owned(world.get().ride)) last = world.get().ride;
   /** The photo camera lies on the wheel, so this only steps in and out of his eyes. */
@@ -21,6 +30,7 @@ export const views = (player: Player): void => {
   input.on("wide", () => player.zoom(1.25));
   let iced = false, usual: State["ride"] | null = null;
   setInterval(() => {
+    if (sky.up !== wasOut) lends();
     const now = player.onIce(), { ride, camera } = world.get();
     if (now === iced) return;
     iced = now;
@@ -31,7 +41,7 @@ export const views = (player: Player): void => {
     if (now.camera !== old.camera) { before = old.camera; const on = now.camera === "photo"; input.layer("photo", on); show(!on); }
     if (now.ride === old.ride) return;
     tell("told", false);
-    if (now.ride !== "walk") { if (owned(now.ride)) last = now.ride; if (now.camera === "eyes") { lent = true; world.set({ camera: "shoulder" }); } }
-    else if (lent) { lent = false; if (now.camera === "shoulder") world.set({ camera: "eyes" }); }
+    if (now.ride !== "walk" && owned(now.ride)) last = now.ride;
+    lends();
   });
 };

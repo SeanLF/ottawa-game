@@ -30,7 +30,7 @@ const control = (f: Field) => {
   return { type: "Slider", props: { label: f.says, min: f.low, max: f.high, step: f.step, value: bound, day: f.path === "/hour" ? { $computed: "daylight", args: { month: { $state: "/month" } } } : null, months: f.path === "/month", disabled: held(f) } };
 };
 const panel = (other: State["style"]) => {
-  const rows = rowsOf(fieldsOf(schema, words, [`/layers/${other}`])), groups = groupsOf(rows, starts), pills = (row: Field[]) => row[0].path.startsWith("/layers/"), name = (row: Field[]) => pills(row) ? "show" : row[0].path;
+  const rows = rowsOf(fieldsOf(schema, words, [`/layers/${other}`, "/fly"])), groups = groupsOf(rows, starts), pills = (row: Field[]) => row[0].path.startsWith("/layers/"), name = (row: Field[]) => pills(row) ? "show" : row[0].path;
   const spec: Spec = { root: "fields", elements: {
     fields: { type: "Stack", props: { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null }, children: groups.map((_, n) => `group ${n}`) },
     ...Object.fromEntries(groups.map((group, n) => [`group ${n}`, { type: "Group", props: {}, children: group.map(name) }])),

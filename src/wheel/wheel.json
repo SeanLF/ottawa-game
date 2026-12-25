@@ -22,6 +22,12 @@
       { "id": "skis", "symbol": "figure.skiing.crosscountry", "set": { "ride": "skis" } },
       { "id": "snowmobile", "symbol": "snowflake", "set": { "ride": "snowmobile" } }
     ] },
+    { "says": "Sky", "slots": [
+      { "id": "arms", "symbol": "figure.arms.open", "set": { "fly": "arms" } },
+      { "id": "broom", "symbol": "wind", "set": { "fly": "broom" } },
+      { "id": "drone", "symbol": "drone.fill", "set": { "fly": "drone" } },
+      { "id": "plane", "symbol": "airplane", "set": { "fly": "plane" } }
+    ] },
     { "says": "Games", "slots": [
       { "id": "none", "says": "No game", "symbol": "slash.circle", "set": { "game": "none" } },
       { "id": "zombies", "symbol": "figure.barre", "set": { "game": "zombies" } },

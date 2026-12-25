@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { register } from "../games/register.ts";
+import flyers from "../fly/flyers.json" with { type: "json" };
 import { GUNS } from "../games/zombies/guns.ts";
 import rides from "../player/rides.json" with { type: "json" };
 import { shape, type State } from "../state.ts";
@@ -7,11 +8,11 @@ import table from "./wheel.json" with { type: "json" };
 
 export const HANDS = ["empty", ...GUNS] as const;
 export type Hand = (typeof HANDS)[number];
-const slot = z.strictObject({ id: z.string().min(1), says: z.string().min(1).optional(), symbol: z.string().min(1), hand: z.enum(HANDS).optional(), run: z.string().optional(), set: z.strictObject({ ride: shape.shape.ride.unwrap().optional(), game: shape.shape.game.unwrap().optional(), camera: shape.shape.camera.unwrap().optional() }).optional() })
+const slot = z.strictObject({ id: z.string().min(1), says: z.string().min(1).optional(), symbol: z.string().min(1), hand: z.enum(HANDS).optional(), run: z.string().optional(), set: z.strictObject({ ride: shape.shape.ride.unwrap().optional(), game: shape.shape.game.unwrap().optional(), camera: shape.shape.camera.unwrap().optional(), fly: shape.shape.fly.unwrap().optional() }).optional() })
   .refine((s) => [s.hand, s.run, s.set].filter((v) => v !== undefined).length === 1, "a slot does one thing");
 const wheel = z.strictObject({ pages: z.array(z.strictObject({ says: z.string().min(1), slots: z.array(slot).min(2).max(12) })).min(1), quick: z.array(z.string()).length(8) });
 export type Slot = z.infer<typeof slot> & { says: string };
-const names: Record<string, string> = { ...Object.fromEntries(Object.entries(rides).map(([id, { label }]) => [id, label])), ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [id, says])) };
+const names: Record<string, string> = { ...Object.fromEntries(Object.entries(rides).map(([id, { label }]) => [id, label])), ...Object.fromEntries(Object.entries(flyers).map(([id, { label }]) => [id, label])), ...Object.fromEntries(Object.entries(register).map(([id, { says }]) => [id, says])) };
 const { pages: raw, quick } = wheel.parse(table);
 export const pages = raw.map(({ says, slots }) => ({ says, slots: slots.map((s): Slot => ({ ...s, says: s.says ?? names[s.id] ?? s.id })) }));
 export const all = new Map(pages.flatMap(({ slots }) => slots.map((s) => [s.id, s] as const)));
@@ -23,7 +24,9 @@ export const quicks = (saved: unknown): string[] => { const own = z.array(z.stri
 export const assigned = (now: readonly string[], n: number, id: string): string[] => { const had = now.indexOf(id); return now.map((old, k) => (k === n ? id : k === had ? now[n] : old)); };
 
 type Now = Pick<State, "ride" | "game" | "camera">;
-export const isOn = (s: Slot, now: Now, hand: Hand): boolean => s.hand !== undefined ? s.hand === hand : s.set !== undefined && Object.entries(s.set).every(([k, v]) => now[k as keyof Now] === v);
+/** What is on now; on the ground he flies on nothing, and in the air he does not walk. */
+type Shown = { [K in keyof Now]: Now[K] | null } & { fly: State["fly"] | null };
+export const isOn = (s: Slot, now: Shown, hand: Hand): boolean => s.hand !== undefined ? s.hand === hand : s.set !== undefined && Object.entries(s.set).every(([k, v]) => now[k as keyof Shown] === v);
 /** What a tap puts away: the thing in his hand, else his ride. */
 export const inUse = (now: Now, hand: Hand): Slot | null => (hand !== "empty" ? all.get(hand) : now.ride !== "walk" ? all.get(now.ride) : null) ?? null;
 
