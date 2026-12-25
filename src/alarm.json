@@ -2,5 +2,6 @@
   "shot": { "reach": 90 },
   "scream": { "reach": 35 },
   "zombie": { "reach": 22 },
-  "weapon": { "reach": 25 }
+  "weapon": { "reach": 25 },
+  "blade": { "reach": 6 }
 }

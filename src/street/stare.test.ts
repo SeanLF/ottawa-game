@@ -38,3 +38,7 @@ test("ten seconds after he put it away they are calm again", () => {
 test("it points at somebody only in a narrow line ahead", () => {
   assert.deepEqual([[10, 0.5], [10, 1], [-5, 0], [40, 0]].map(([x, y]) => points({ x: 0, y: 0 }, [1, 0], { x, y })), [true, false, false, false]);
 });
+test("a bat frightens from close by only", () => {
+  assert.equal(share((own) => after(own, 3, () => ({ far: 12, blade: true })) !== "calm"), 0);
+  assert.equal(share((own) => after(own, 3, () => ({ far: 5, blade: true })) !== "calm"), 1);
+});

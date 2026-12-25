@@ -1,5 +1,5 @@
 {
-  "sees": 25, "late": 8, "misses": 0.08, "aims": 32, "wide": 0.75, "starts": [0.5, 1.1], "calms": 10, "backs": 3.5, "holds": 4, "near": 6.5, "films": 10,
+  "sees": 25, "blade": 6, "late": 8, "misses": 0.08, "aims": 32, "wide": 0.75, "starts": [0.5, 1.1], "calms": 10, "backs": 3.5, "holds": 4, "near": 6.5, "films": 10,
   "far": { "back": 4, "hurries": 4, "films": 1.6, "stares": 1.2 },
   "close": { "hands": 3, "back": 4, "hurries": 4 },
   "aimed": { "hands": 6, "runs": 4 },

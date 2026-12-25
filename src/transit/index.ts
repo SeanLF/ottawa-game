@@ -125,7 +125,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
       for (const [trip, b] of fleet) {
         const before = b.now, close = Math.hypot(b.boxes[0]?.x - me.x, b.boxes[0]?.y - me.y) < rules.watch, speed = before.v * b.pace.rate;
         if (close) mind(b, near, lights, dt); else b.gap = Infinity;
-        b.shot = alarm.heard({ x: b.boxes[0]?.x ?? 1e9, y: b.boxes[0]?.y ?? 0, own: Math.floor(b.seed * 4096) }, b.shot, uni.uT.value)?.t ?? b.shot;
+        b.shot = alarm.heard({ x: b.boxes[0]?.x ?? 1e9, y: b.boxes[0]?.y ?? 0, own: Math.floor(b.seed * 4096) }, b.shot, uni.uT.value, () => false)?.t ?? b.shot;
         const waits = uni.uT.value - b.shot < WAITS[0] + b.seed * WAITS[1];
         b.open = Math.max(0, Math.min(1, b.open + (waits && speed < 0.05 ? dt : -dt) / 0.9));
         if (b.swap && b.seen < 0.02) { b.pace = { late: berth(trip, b, b.goal), rate: 1 }; b.swap = false; } else b.pace = keep(b.pace, before.v, dt, { gap: waits || b.open > 0 ? 0.2 : b.gap, goal: b.goal });

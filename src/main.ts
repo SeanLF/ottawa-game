@@ -83,6 +83,7 @@ import { taking } from "./taking";
 import { stands } from "./taking/around";
 import { alarm } from "./alarm.ts";
 import { runaway } from "./street/runaway";
+import { witness } from "./street/witness";
 import { traffic } from "./traffic";
 import { type Transit, transit } from "./transit";
 import { settle, stairAt, stairs } from "./stairs";
@@ -390,6 +391,7 @@ const prepare = (raw: number, dt: number, now: number): void => {
   reveal(raw, now);
   clock += dt;
 };
+witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
 /** Everything that lives, in the order it moves. What is `out` of doors rests while he is inside. */
 const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [
   { name: "mall", out: false, part: (dt) => { mall.now?.step(dt, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []); } },
@@ -404,6 +406,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   { name: "play", out: false, part: (dt, out) => { play.step(dt, out); } },
   { name: "takes", out: false, part: (dt, out) => { takes.step(dt, out); } },
   { name: "sitting", out: false, part: (dt) => { sitting.step(dt); } },
+  { name: "witness", out: true, part: () => { witness.step(); } },
   { name: "crowd", out: true, part: (dt) => { crowd.now?.step(dt); } },
   { name: "wheels", out: true, part: (dt) => { wheels.now?.step(dt); } },
   { name: "buses", out: true, part: (dt) => { buses.now?.step(dt); } },

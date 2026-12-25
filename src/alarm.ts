@@ -5,7 +5,9 @@ export type Kind = keyof typeof table;
 export interface Alarm { kind: Kind; x: number; y: number; by: "player" | "other"; t: number }
 interface Hearer { x: number; y: number; own: number }
 
-const KEEPS = 90, SOON = 0.2, LATE = 1, FAINT = 0.75, AGAIN: Partial<Record<Kind, number>> = { scream: 1, zombie: 2, weapon: 2 };
+const KEEPS = 90, SOON = 0.2, LATE = 1, FAINT = 0.75, AGAIN: Partial<Record<Kind, number>> = { scream: 1, zombie: 2, weapon: 2, blade: 2 };
+/** What has to be seen, for it makes no noise. */
+export const SILENT: readonly Kind[] = ["weapon", "blade"];
 /** Nobody jumps in the same moment as his neighbour: 0.2 to 1 s, always the same for the same person. */
 export const delayOf = (own: number): number => SOON + (LATE - SOON) * ((own * 0.6180339887) % 1);
 /** One list of what was heard or seen in the last moments. Whoever makes a noise raises it; everybody in the street asks for himself. */
@@ -25,7 +27,7 @@ export const alarms = () => {
       for (let k = all.length - 1; k >= 0; k -= 1) {
         const a = all[k];
         if (a.t <= after) return null;
-        if (t - a.t >= delayOf(own) && Math.hypot(a.x - x, a.y - y) < table[a.kind].reach * (FAINT + (1 - FAINT) * ((own * 0.7548776662) % 1)) && (a.kind !== "weapon" || sees(a))) return a;
+        if (t - a.t >= delayOf(own) && Math.hypot(a.x - x, a.y - y) < table[a.kind].reach * (FAINT + (1 - FAINT) * ((own * 0.7548776662) % 1)) && (!SILENT.includes(a.kind) || sees(a))) return a;
       }
       return null;
     },

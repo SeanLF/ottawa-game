@@ -1,3 +1,4 @@
+import { type Kind, SILENT } from "../alarm.ts";
 import table from "./nerves.json" with { type: "json" };
 
 /** What a driver or cyclist does: `starts` is the first fright with both brakes, `leaves` means he stops, gets off and runs, `left` is the ride without him. */
@@ -7,7 +8,7 @@ type Choice = Exclude<Does, "rides" | "starts" | "left">;
 export interface Nerve { does: Does; since: number; heard: number; x: number; y: number; stuck: number; /** He only saw a gun, nobody fired: then he does not leave his car, and calms down sooner. */ mild: boolean }
 /** What he can do here and now. Nobody leaves a school bus or a child, and nobody stays in the middle of a junction. */
 export interface Can { turns: boolean; leaves: boolean; stands: boolean }
-export interface Now { t: number; dt: number; own: number; news: { x: number; y: number; t: number; kind?: string } | null; x: number; y: number; dx: number; dy: number; v: number; can: () => Can; /** The turn or the getting off is over. */ done: boolean }
+export interface Now { t: number; dt: number; own: number; news: { x: number; y: number; t: number; kind?: Kind } | null; x: number; y: number; dx: number; dy: number; v: number; can: () => Can; /** The turn or the getting off is over. */ done: boolean }
 type Weights = Partial<Record<Choice, number>>;
 
 const FRONT = 0.2, BESIDE = 5, luck = (own: number, salt: number): number => (own * salt) % 1, between = ([a, b]: readonly number[], k: number): number => a + (b - a) * k;
@@ -21,7 +22,7 @@ const pick = (weights: Weights, can: Can, near: boolean, toss: number): Choice =
 /** Whether the danger lies before him. Right beside him it counts as behind: then he gets away forward. */
 export const before = (n: Pick<Nerve, "x" | "y">, { x, y, dx, dy }: Pick<Now, "x" | "y" | "dx" | "dy">): boolean => { const ex = n.x - x, ey = n.y - y, far = Math.hypot(ex, ey); return far > BESIDE && ex * dx + ey * dy > FRONT * far; };
 export const next = (was: Nerve, fleet: Fleet, now: Now): Nerve => {
-  const row = table[fleet], { t, own } = now, news = now.news, n = news ? { ...was, heard: news.t, x: news.x, y: news.y, mild: news.kind === "weapon" && (was.mild || was.does === "rides") } : was, far = Math.hypot(n.x - now.x, n.y - now.y);
+  const row = table[fleet], { t, own } = now, news = now.news, n = news ? { ...was, heard: news.t, x: news.x, y: news.y, mild: news.kind !== undefined && SILENT.includes(news.kind) && (was.mild || was.does === "rides") } : was, far = Math.hypot(n.x - now.x, n.y - now.y);
   const calms = between(n.mild ? row.eases : row.calms, luck(own, 0.4142));
   const to = (does: Does): Nerve => ({ ...n, does, since: t, stuck: 0 }), choose = (weights: Weights, salt: number): Nerve => to(pick(weights, now.can(), far < row.near, luck(own + n.heard, salt)));
   switch (n.does) {

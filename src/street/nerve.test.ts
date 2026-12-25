@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Kind } from "../alarm.ts";
 import { calm, type Can, type Does, type Fleet, type Nerve, next, type Now } from "./nerve.ts";
 
 const ALL: Can = { turns: true, leaves: true, stands: true }, DT = 1 / 30;
-const run = (fleet: Fleet, own: number, shots: { t: number; x: number; y: number; kind?: string }[], lasts: number, can: Can = ALL, v = 8): { all: Set<Does>; at: (t: number) => Does } => {
+const run = (fleet: Fleet, own: number, shots: { t: number; x: number; y: number; kind?: Kind }[], lasts: number, can: Can = ALL, v = 8): { all: Set<Does>; at: (t: number) => Does } => {
   const log: [number, Does][] = [];
   let n: Nerve = calm();
   for (let t = 0; t < lasts; t += DT) {
