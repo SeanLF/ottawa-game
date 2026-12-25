@@ -1,7 +1,7 @@
 {
   "brolly": 0.62,
   "wet": 0.1,
-  "later": { "acts": { "jog": "walk", "phone": "hear" }, "carries": ["phone", "cup"], "rows": ["jogger", "jogging pair", "phone", "student with a phone"] },
+  "later": { "acts": { "jog": "walk", "phone": "hear" }, "carries": ["phone", "cup"], "rows": ["jogger", "jogging pair", "jogger with a dog", "phone", "student with a phone"] },
   "colours": {
     "umbrella": ["#15171b", "#15171b", "#1b2438", "#7a1f24", "#2c5a4a", "#c9a227", "#5b6b86", "#8a4f7d"],
     "bag": ["#b89a6a", "#b89a6a", "#e9e4d8", "#2b2f36", "#5f7d52", "#a8433a"],
@@ -13,9 +13,11 @@
     "shiba": ["#99703b", "#99703b", "#c9a46c", "#4a2c1a", "#26211e", "#e4d3ae"],
     "pram": ["#2a2d33", "#5a6b7d", "#7b2f35", "#6f7a5a"]
   },
+  "learnt": { "films": "alarmed-1" },
   "old": ["Male_Adult_05", "Male_Adult_03"],
   "sporty": ["Female_Adult_12", "Female_Adult_01", "Male_Adult_10", "Male_Adult_06", "Male_Adult_12", "Male_Adult_01"],
   "student": ["Female_Adult_01", "Female_Adult_02", "Female_Adult_03", "Female_Adult_05", "Female_Adult_06", "Female_Adult_07", "Female_Adult_08", "Female_Adult_12", "Female_Adult_15", "Male_Adult_01", "Male_Adult_02", "Male_Adult_06", "Male_Adult_08", "Male_Adult_10", "Male_Adult_12", "Male_Adult_15"],
+  "office": ["Female_Adult_02", "Female_Adult_05", "Female_Adult_07", "Female_Adult_09", "Female_Adult_14", "Female_Adult_15", "Male_Adult_02", "Male_Adult_03", "Male_Adult_08"],
   "rows": [
     { "id": "alone", "share": 34, "pace": [1.15, 1.6], "who": [{ "as": "adult", "carry": { "bag": 2, "cup": 1, "phone": 1, "": 6 }, "pack": 0.12 }] },
     { "id": "hurry", "out": true, "share": 9, "pace": [1.75, 2.05], "hours": [[7, 9.5], [15.5, 18.5]], "who": [{ "as": "adult", "carry": { "bag": 3, "cup": 1, "": 3 }, "pack": 0.2 }] },
@@ -30,6 +32,7 @@
     { "id": "dog walker", "out": true, "share": 9, "pace": [0.95, 1.25], "hours": [[6, 23]], "who": [{ "as": "adult", "act": "leash", "dog": true }] },
     { "id": "jogger", "out": true, "share": 7, "pace": [2.5, 3.2], "hours": [[5.5, 9.5], [16, 21]], "chill": [0, 0.7], "rain": [0, 0.35], "who": [{ "as": "sporty", "act": "jog" }] },
     { "id": "jogging pair", "out": true, "share": 2, "pace": [2.4, 2.8], "hours": [[6, 9.5], [16, 20]], "chill": [0, 0.7], "rain": [0, 0.2], "who": [{ "as": "sporty", "act": "jog" }, { "as": "sporty", "side": 0.95, "back": 0.4, "act": "jog" }] },
+    { "id": "jogger with a dog", "out": true, "share": 3, "pace": [2.3, 2.8], "hours": [[5.5, 9.5], [16, 21]], "chill": [0, 0.7], "rain": [0, 0.35], "who": [{ "as": "sporty", "act": "jog", "dog": true }] },
     { "id": "talk of two", "stand": true, "share": 9, "rain": [0, 0.3], "who": [{ "as": "adult", "act": "talk" }, { "as": "adult", "act": "hear" }] },
     { "id": "talk of three", "stand": true, "share": 5, "rain": [0, 0.3], "who": [{ "as": "adult", "act": "talk" }, { "as": "adult", "act": "hear" }, { "as": "adult", "act": "hear" }] },
     { "id": "parents talk", "stand": true, "share": 3, "hours": [[8, 19]], "rain": [0, 0.2], "who": [{ "as": "adult", "act": "talk" }, { "as": "adult", "act": "hear" }, { "as": "child", "act": "stand", "size": [0.78, 0.9] }] },
@@ -43,6 +46,19 @@
     { "id": "students before the door", "of": "students", "stand": true, "share": 12, "who": [{ "as": "student", "act": "talk", "pack": 0.6 }, { "as": "student", "act": "hear", "pack": 0.6 }] },
     { "id": "student with a phone", "of": "students", "stand": true, "share": 14, "who": [{ "as": "student", "act": "phone", "pack": 0.7 }] },
     { "id": "three on the lawn", "of": "students", "stand": true, "off": [2, 8], "share": 20, "hours": [[8, 20]], "chill": [0, 0.5], "rain": [0, 0.1], "who": [{ "as": "student", "act": "talk" }, { "as": "student", "act": "hear" }, { "as": "student", "act": "hear" }] },
-    { "id": "four on the lawn", "of": "students", "stand": true, "off": [2.5, 9], "share": 16, "hours": [[9, 20]], "chill": [0, 0.5], "rain": [0, 0.1], "who": [{ "as": "student", "act": "talk" }, { "as": "student", "act": "hear" }, { "as": "student", "act": "phone" }, { "as": "student", "act": "hear" }] }
+    { "id": "four on the lawn", "of": "students", "stand": true, "off": [2.5, 9], "share": 16, "hours": [[9, 20]], "chill": [0, 0.5], "rain": [0, 0.1], "who": [{ "as": "student", "act": "talk" }, { "as": "student", "act": "hear" }, { "as": "student", "act": "phone" }, { "as": "student", "act": "hear" }] },
+    { "id": "to lunch", "of": "office", "share": 30, "pace": [1.3, 1.7], "who": [{ "as": "office", "carry": { "bag": 2, "cup": 3, "phone": 3, "": 5 } }] },
+    { "id": "two at lunch", "of": "office", "share": 30, "pace": [1.15, 1.45], "who": [{ "as": "office", "carry": { "cup": 2, "": 3 } }, { "as": "office", "side": 0.72, "carry": { "cup": 2, "": 3 } }] },
+    { "id": "three at lunch", "of": "office", "share": 16, "pace": [1.1, 1.35], "who": [{ "as": "office" }, { "as": "office", "side": 0.75, "carry": { "cup": 1, "": 2 } }, { "as": "office", "side": 0.36, "back": 0.85, "carry": { "bag": 1, "": 2 } }] },
+    { "id": "break before the door", "of": "office", "stand": true, "share": 20, "who": [{ "as": "office", "act": "talk" }, { "as": "office", "act": "hear" }] },
+    { "id": "break of three", "of": "office", "stand": true, "share": 10, "who": [{ "as": "office", "act": "talk" }, { "as": "office", "act": "hear" }, { "as": "office", "act": "hear" }] },
+    { "id": "call at lunch", "of": "office", "stand": true, "share": 12, "who": [{ "as": "office", "act": "phone" }] },
+    { "id": "tourist", "of": "tourists", "share": 16, "pace": [0.75, 1.05], "who": [{ "as": "adult", "pack": 0.6, "carry": { "phone": 3, "cup": 1, "": 3 } }] },
+    { "id": "two tourists", "of": "tourists", "share": 30, "pace": [0.7, 0.95], "who": [{ "as": "adult", "pack": 0.5, "carry": { "phone": 2, "": 3 } }, { "as": "adult", "side": 0.75, "pack": 0.3 }] },
+    { "id": "family on holiday", "of": "tourists", "share": 18, "pace": [0.7, 0.9], "who": [{ "as": "adult", "act": "lead", "pack": 0.6 }, { "as": "child", "side": -0.52, "act": "led", "size": [0.76, 0.88] }, { "as": "adult", "side": 0.8, "carry": { "phone": 1, "": 1 } }] },
+    { "id": "guided group", "of": "tourists", "share": 8, "pace": [0.65, 0.8], "who": [{ "as": "office" }, { "as": "old", "side": 0.7, "back": 0.9 }, { "as": "adult", "side": -0.3, "back": 1.2, "pack": 0.5 }, { "as": "adult", "side": 0.35, "back": 2.0, "pack": 0.5 }, { "as": "adult", "side": -0.6, "back": 2.2, "carry": { "phone": 1, "": 1 } }] },
+    { "id": "picture of the tower", "of": "tourists", "stand": true, "off": [0.8, 5], "share": 16, "rain": [0, 0.3], "who": [{ "as": "adult", "act": "films", "pack": 0.5 }] },
+    { "id": "picture of a friend", "of": "tourists", "stand": true, "off": [1.5, 5], "apart": 1.5, "share": 16, "rain": [0, 0.3], "who": [{ "as": "adult", "act": "films", "pack": 0.4 }, { "as": "adult", "act": "stand", "pack": 0.3 }] },
+    { "id": "looking at the map", "of": "tourists", "stand": true, "share": 10, "who": [{ "as": "adult", "act": "phone", "pack": 0.6 }, { "as": "adult", "act": "hear" }] }
   ]
 }
