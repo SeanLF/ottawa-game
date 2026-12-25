@@ -6,14 +6,17 @@ import { porch } from "./extras.mjs";
 import { gable } from "./gable.mjs";
 import { garage } from "./garage.mjs";
 import { plaza } from "./plaza.mjs";
+import { registry } from "./registry.mjs";
+import { rideau } from "./rideau.mjs";
 import { sheet } from "./sheet.mjs";
+import { stewart } from "./stewart.mjs";
 import { tabaret } from "./tabaret.mjs";
 import { terminal } from "./terminal.mjs";
 
 const drawn = (x: number, y: number, draw: (s: ReturnType<typeof sheet>, fine: boolean) => void, fine: boolean) => { const s = sheet(x, y); draw(s, fine); return s.heap.solid; };
 const PORCH = { path: [[3, 6], [-3, 6], [-3, -2]], deep: 2.7, high: 3.7, tones: [[0.1, 0.2, 0.1], [0.1, 0.3, 0.1], [0.2, 0.4, 0.2]] };
 const GABLE = { at: [0, 5] as [number, number], face: 90, wide: 6, from: 6, eaves: 8, rise: 3, back: 4 }, COAT = { plain: "masonry:1", trim: [0.6, 0.6, 0.6], tone: [0.3, 0.1, 0.1], roof: ["slate", [0.1, 0.1, 0.1]] };
-const THINGS = { plaza: (f: boolean) => drawn(-418, 78, (s, fine) => plaza(s, -418, 78, fine), f), gable: (f: boolean) => drawn(0, 0, (s, fine) => gable(s, GABLE, COAT, fine), f), "round gable": (f: boolean) => drawn(0, 0, (s, fine) => gable(s, { ...GABLE, shape: "round" }, COAT, fine), f), porch: (f: boolean) => drawn(0, 0, (s, fine) => porch(s, PORCH, fine), f), cauldron: (f: boolean) => drawn(0, 0, (s, fine) => cauldron(s, 0, 0, fine), f), garage: (f: boolean) => drawn(402, 64, (s, fine) => garage(s, fine), f), tabaret: (f: boolean) => drawn(808.95, 421.93, (s, fine) => tabaret(s, 0, 0, fine), f), terminal: (f: boolean) => drawn(2198, -10951, (s, fine) => terminal(s, fine), f) };
+const THINGS = { registry: (f: boolean) => drawn(575, 488, (s, fine) => registry(s, 575, 488, fine), f), rideau: (f: boolean) => drawn(583, 474, (s, fine) => rideau(s, 583, 474, fine), f), stewart: (f: boolean) => drawn(736, 565, (s, fine) => stewart(s, 736, 565, fine), f), plaza: (f: boolean) => drawn(-418, 78, (s, fine) => plaza(s, -418, 78, fine), f), gable: (f: boolean) => drawn(0, 0, (s, fine) => gable(s, GABLE, COAT, fine), f), "round gable": (f: boolean) => drawn(0, 0, (s, fine) => gable(s, { ...GABLE, shape: "round" }, COAT, fine), f), porch: (f: boolean) => drawn(0, 0, (s, fine) => porch(s, PORCH, fine), f), cauldron: (f: boolean) => drawn(0, 0, (s, fine) => cauldron(s, 0, 0, fine), f), garage: (f: boolean) => drawn(402, 64, (s, fine) => garage(s, fine), f), tabaret: (f: boolean) => drawn(808.95, 421.93, (s, fine) => tabaret(s, 0, 0, fine), f), terminal: (f: boolean) => drawn(2198, -10951, (s, fine) => terminal(s, fine), f) };
 const heights = ({ at }: { at: number[] }) => at.filter((_, k) => k % 3 === 1);
 
 test("no face of a thing is wound against its normal, and its far model is much smaller", () => {
