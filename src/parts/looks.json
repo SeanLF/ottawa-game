@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "steps": 32,
   "looks": ["granite", "windowed", "post", "steel", "flat", "copper", "slate", "brick", "metal", "concrete", "cloth", "floor", "bronze", "eggs", "ribbed", "court", "terrace", "grass", "storeys", "strip", "lancet", "arch", "pane", "boards", "plaster", "ashlar"],
   "walls": {"stone": "granite", "concrete": "concrete", "metal": "metal", "brick": "brick"},

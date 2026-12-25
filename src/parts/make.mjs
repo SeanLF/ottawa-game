@@ -6,7 +6,7 @@ import { meshopt, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
 import buildings from "./buildings.json" with { type: "json" };
 import table from "./looks.json" with { type: "json" };
-import { battlements, dormers, eaves, framed, lined, mast, panel, recess, traced } from "./extras.mjs";
+import { battlements, doors, dormers, eaves, framed, lined, mast, panel, recess, traced } from "./extras.mjs";
 import { maman } from "./maman.mjs";
 import { roofsOf } from "./roofs.mjs";
 import { covers, edges, inside, normal, topAt, wallsOf } from "./shape.mjs";
@@ -110,6 +110,7 @@ const build = async (row, detail) => {
     });
   }
   for (const p of row.panels ?? []) panel(s, framed(row.frame ?? 0, p));
+  for (const p of row.doors ?? []) doors(s, framed(row.frame ?? 0, p), detail);
   for (const p of row.pillars ?? []) { const { at: [x, y], from, to, wide, tone: c } = framed(row.frame ?? 0, p); s.bar([x, y, from], [x, y, to], wide, "steel", [1, 0, 0], wide, c); }
   if (row.mast) mast(s, framed(row.frame ?? 0, row.mast));
   if (row.ramp) colonnade(s, parts.find((p) => near(p, row.ramp)), row.ramp, DEEP);

@@ -43,6 +43,21 @@ export const panel = (s, { at: [x, y], face: way, wide, from, to, look, tone, ou
   const t = (way * Math.PI) / 180, n = [Math.cos(t), Math.sin(t), 0], at = (u, z) => [x + n[0] * out - n[1] * u, y + n[1] * out + n[0] * u, z], high = to - from;
   s.put(look === "glass" ? "glass" : "solid", [at(-wide / 2, from), at(wide / 2, from), at(wide / 2, to), at(-wide / 2, to)], n, [[0, 0, wide, high], [wide, 0, wide, high], [wide, high, wide, high], [0, high, wide, high]], look === "glass" ? 1 : look, tone);
 };
+/** A door of two leaves in a stone surround: its middle on the wall, the way it looks in degrees, how wide it is, from which step to which height. */
+export const doors = (s, { at: [x, y], face: way, wide, from, to, tone, look = "bronze", stone = "granite", rock, frame = 0.8, deep = 0.55, rows = 4 }, detail) => {
+  const t = (way * Math.PI) / 180, n = [Math.cos(t), Math.sin(t), 0], at = (u, d, z) => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, z], leaf = wide / 2 - 0.02, edge = wide / 2 + frame;
+  const plate = (u0, u1, d, z0, z1, kind, c) => s.put("solid", [at(u0, d, z0), at(u1, d, z0), at(u1, d, z1), at(u0, d, z1)], n, [[0, 0, 0, 0], [u1 - u0, 0, 0, 0], [u1 - u0, z1 - z0, 0, 0], [0, z1 - z0, 0, 0]], kind, c);
+  plate(-wide / 2, wide / 2, 0.06, from, to, "flat", [0.02, 0.016, 0.012]);
+  for (const e of [-1, 1]) {
+    s.bar(at(e * (wide / 2 + frame / 2), deep / 2, from), at(e * (wide / 2 + frame / 2), deep / 2, to), frame, stone, n, deep, rock);
+    plate(Math.min(e * 0.02, e * wide / 2), Math.max(e * 0.02, e * wide / 2), 0.1, from, to, look, tone);
+    if (!detail) continue;
+    for (let k = 0; k < rows; k += 1) { const each = (to - from - 0.3) / rows, z = from + 0.15 + k * each, u = e * (0.02 + leaf / 2); s.bar(at(u, 0.12, z + 0.12), at(u, 0.12, z + each - 0.12), leaf * 0.74, look, n, 0.09, tone); }
+    s.bar(at(e * 0.16, 0.24, from + 0.9), at(e * 0.16, 0.24, from + 2.1), 0.05, "bronze", n, 0.05, [0.42, 0.29, 0.13]);
+  }
+  s.bar(at(-edge, deep / 2, to + frame / 2), at(edge, deep / 2, to + frame / 2), deep, stone, [0, 0, 1], frame, rock);
+  s.bar(at(-edge - 0.2, deep / 2 + 0.1, to + frame + 0.12), at(edge + 0.2, deep / 2 + 0.1, to + frame + 0.12), deep + 0.2, stone, [0, 0, 1], 0.24, rock);
+};
 /** A beam, a coping or a hedge along the top of a wall: how high, how wide, how far in from the wall, and from where it counts. */
 export const lined = (s, { a, b, n }, { look, high, wide, inset = 0, from = 0 }, tone) => {
   if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.6 || Math.abs(a[2] - b[2]) > 0.05) return;
