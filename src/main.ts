@@ -21,7 +21,7 @@ import { lacksFronts } from "./design/fronts";
 import { gate } from "./city/stream";
 import { terrain } from "./city/terrain";
 import { input } from "./controls";
-import { ask, CELL, drain, fresh, HALF, lifts, me, name, sunWay, still, uni } from "./core";
+import { ask, CELL, drain, fresh, HALF, lean, lifts, me, name, sunWay, still, uni } from "./core";
 import { crashes } from "./crash";
 import { cursor, type Hit } from "./cursor";
 import { daylight } from "./daylight";
@@ -424,7 +424,7 @@ const measure = (raw: number): void => {
   slow += raw;
   if (count === 45) {
     const fps = 45000 / slow;
-    if (clock - lifted > 6 && !still) { eyes = judge(eyes, fair(fps, beat.rate()), slow / 1000, most); if (eyes.now !== sharp) { sharp = eyes.now; renderer.setPixelRatio(sharp); } }
+    if (clock - lifted > 6 && !still) { eyes = judge(eyes, fair(fps, beat.rate()), slow / 1000, most, lean ? 0.75 : undefined); if (eyes.now !== sharp) { sharp = eyes.now; renderer.setPixelRatio(sharp); } }
     document.body.dataset.fps = fps.toFixed(0);
     count = slow = 0;
   }
@@ -457,14 +457,18 @@ const reveal = (raw: number, now: number): void => {
 const prepare = (raw: number, dt: number, now: number): void => {
   const from = performance.now();
   while (drain(1, Infinity) && performance.now() - from < UPLOAD);
+  log.part("load");
   heaven.tick(uni.uT.value);
   day.shift(dt, now);
   walker.step(dt);
   fit();
   find(now);
   survey();
+  log.part("city");
   beyond.now?.step(AT_ONCE, shown(), null, doors.ready, true);
+  log.part("beyond");
   doors.step(raw, city.busy.keys(), grown, homes.state);
+  log.part("gate");
   reveal(raw, now);
   clock += dt;
 };

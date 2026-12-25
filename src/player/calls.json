@@ -1,7 +1,7 @@
 {
   "why": "What each ride says when he presses its signal. `act` is the word beside the button. `sound` and `long` are events of src/sound/events.json, `rate` is how much higher it sounds, `carries` how many metres ahead somebody hears it. `says` stands on the screen where nothing is recorded.",
   "missing": ["the bark of sled dogs", "the beep of a monowheel and a hoverboard", "his own voice that shouts"],
-  "numbers": { "long": 0.4, "aside": 2.4, "steps": 2.2, "urges": 7, "shies": 13, "many": 6, "within": 14, "siren": 4.8, "shows": 1100 },
+  "numbers": { "long": 0.4, "aside": 2.4, "steps": 2.2, "urges": 7, "shies": 13, "many": 6, "within": 14, "shows": 1100 },
   "calls": {
     "bike": { "act": "Bell", "sound": "bike bell", "carries": 16 },
     "ebike": { "act": "Bell", "sound": "bike bell", "carries": 16 },
@@ -22,5 +22,5 @@
     "bus": { "act": "Horn", "sound": "horn", "long": "horn long", "rate": 0.74, "carries": 42 },
     "carriage": { "act": "Shout", "says": ["Mind your backs!", "Make way there!"], "sound": "horsecar bell", "carries": 18 }
   },
-  "sirens": ["police-suv", "guard-suv"]
+  "sirens": { "police-suv": { "sound": "siren wail", "each": 4.8 }, "guard-suv": { "sound": "siren wail", "each": 4.8 }, "firetruck": { "sound": "siren wail", "each": 4.8 }, "ambulance": { "sound": "siren yelp", "each": 3.3 } }
 }

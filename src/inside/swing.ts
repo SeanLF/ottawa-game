@@ -6,7 +6,7 @@ import { type Lanes, openOf, outOf, spotOf } from "./lanes";
 import type { Segment } from "./plan";
 import { Shell, type Tint } from "./shell";
 
-const WOOD: Tint = [0.2, 0.09, 0.033], BRASS: Tint = [0.75, 0.52, 0.2], BRONZE: Tint = [0.15, 0.085, 0.034], OUT = 0.05, WIDE = 1.9, SQUARE = 1.45, PEOPLE = 1.8, MORE = 3;
+const WOOD: Tint = [0.2, 0.09, 0.033], BRASS: Tint = [0.75, 0.52, 0.2], BRONZE: Tint = [0.15, 0.085, 0.034], OUT = 0.05, WIDE = 1.9, SQUARE = 1.45, PEOPLE = 1.8, MORE = 3, PROUD = 0.16;
 interface Doorway extends Pick<Blueprint, "approach" | "at" | "facing" | "street"> { door: Pick<Blueprint["door"], "case" | "leaves">; /** How high the leaves are, where there is glass over them. */ tall?: number; tint?: Tint; /** Half the width of the bright sheet that stands for the street. */ sheet?: number; /** How near he comes before they open. */ wake?: number }
 /** The old doors of a house: two leaves of wood and glass, or heavy ones of bronze or wood, that open to the street before whoever comes. */
 export const swings = (outdoors: THREE.Scene, hall: THREE.Object3D, { door: { case: frame, leaves: made }, approach, tall, tint: own1 = WOOD, sheet, wake = sizes.wake, ...site }: Doorway) => (gates: Lanes): Leaves => {
@@ -58,14 +58,15 @@ export const swings = (outdoors: THREE.Scene, hall: THREE.Object3D, { door: { ca
   street.add(daylight);
   hall.add(street);
   return {
-    day, street, own,
+    day, street, own, proud: solid ? PROUD : 0,
     /** Whether its leaves are shut and nobody can look through them. */
     closed: (l) => solid && (all.find((one) => one.lane === l)?.wide ?? 0) <= 0,
-    step: (dt, who, x, y, pace) => {
+    step: (dt, who, x, y, pace, may) => {
       for (const one of all) {
         const { door } = one.lane, near = (px: number, py: number, room: number): boolean => Math.abs(outOf(door, px, py) - sizes.front) < room && Math.hypot(px - door.at[0], py - door.at[1]) < room + 1;
         let goal = near(x, y, Math.max(wake, pace * 1.1)) ? 1 : 0;
         if (!goal && Math.hypot(x - door.at[0], y - door.at[1]) < 60) for (const list of who) for (const p of list) if (near(p.x, p.y, PEOPLE)) goal = 1;
+        if (!may) goal = 0;
         const was = Math.max(0, one.wide), next = Math.max(0, Math.min(1, was + Math.sign(goal - was) * Math.min(Math.abs(goal - was), dt / sizes.slide)));
         if (next === one.wide) continue;
         one.wide = next;

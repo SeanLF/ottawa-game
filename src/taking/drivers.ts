@@ -10,7 +10,7 @@ export type Phase = z.infer<typeof phase>;
 export const table = z.strictObject({
   clothes: z.record(z.string(), z.strictObject({ bodies: z.array(z.string()).min(1), suit: z.string(), /** The name of this trade, when others wear the same model in other colours. */ as: z.string().optional(), cut: z.enum(CUTS), coat: colour, second: colour, leather: colour, hat: z.boolean().optional(), gloves: z.boolean().optional(), /** What they wear instead when people wear coats. */ winter: z.string().optional() })),
   tempers: z.record(z.string(), z.array(phase).min(1)),
-  who: z.record(z.string(), z.strictObject({ /** None: what everybody wears. */ clothes: z.string().optional(), /** How they take it, by weight. */ takes: z.record(z.string(), share), /** How often somebody sits beside the driver. */ along: z.number().min(0).max(1), lines: z.array(z.string()).min(1), /** Comes after him once it is called in. */ officer: z.literal(true).optional() })),
+  who: z.record(z.string(), z.strictObject({ /** None: what everybody wears. */ clothes: z.string().optional(), /** How they take it, by weight. */ takes: z.record(z.string(), share), /** How often somebody sits beside the driver: a colleague, when they wear the clothes of a trade. */ along: z.number().min(0).max(1), lines: z.array(z.string()).min(1), /** Comes after him once it is called in. */ officer: z.literal(true).optional() })),
   drives: z.record(z.string(), z.string()),
   pull: z.strictObject({ reach: share, slow: share, holds: share }),
 }).parse(raw);
@@ -27,7 +27,12 @@ export const driverOf = (model: string, own: number, cold: boolean): { body: str
   return { body: pick(own, 31, table.clothes[name].bodies), clothes: name };
 };
 /** Somebody who sits beside the driver of this ride, or nobody. */
-export const alongOf = (model: string, own: number): string | null => { const { body } = driverOf(model, own, false); return toss(own, 32) < whoOf(model).along ? pick(own, 33, people.filter((id) => id !== body)) : null; };
+export const alongOf = (model: string, own: number): string | null => { const { body } = driverOf(model, own, false); return !whoOf(model).clothes && toss(own, 32) < whoOf(model).along ? pick(own, 33, people.filter((id) => id !== body)) : null; };
+/** The colleague of a driver in the clothes of a trade. */
+export const mateOf = (model: string, own: number, cold: boolean): { body: string; clothes: string } | null => {
+  const { body, clothes } = driverOf(model, own, cold), others = clothes ? table.clothes[clothes].bodies.filter((id) => id !== body) : [];
+  return clothes && toss(own, 32) < whoOf(model).along ? { body: pick(own, 33, others), clothes } : null;
+};
 /** How this person takes it. */
 export const temperOf = (who: Who, own: number): string => {
   const all = Object.entries(who.takes);
