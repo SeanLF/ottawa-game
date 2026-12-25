@@ -1371,6 +1371,10 @@
  "A slip that says sorry we missed you. Nobody missed.": "Un papillon qui dit « désolés de vous avoir manqué ». Personne n'a manqué.",
  "Faster": "Plus vite",
  "Climb": "Monter",
- "Took a fighter jet": "A pris un avion de chasse",
- "Borrowed a fighter jet": "A emprunté un avion de chasse"
+ "Took a fighter jet": "Vol d'un avion de chasse",
+ "Borrowed a fighter jet": "Emprunt d'un avion de chasse",
+ "fighter": "avion de chasse",
+ "A short run is enough. Look up to climb": "Une courte piste suffit. Regarde en haut pour monter",
+ "Lance": "Lance",
+ "Red and white, like the Musical Ride. Gallop, hold it low, and mind the geese.": "Rouge et blanche, comme au Carrousel. Au galop, tiens-la basse, et attention aux bernaches."
 }

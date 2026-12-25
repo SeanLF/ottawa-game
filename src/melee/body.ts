@@ -10,11 +10,12 @@ import type { Swing } from "./blades.ts";
 import { endsOf, gleams } from "./edge.ts";
 
 interface Table { bones: string[]; /** The rows of the bones that the swing moves; the rest walks. */ upper: number[]; hips: [number, number, number]; eye: [number, number, number]; hands: [number, number, number][]; acts: Record<`${"ready" | Swing}${"" | "-one"}`, [first: number, count: number, fps: number]>; meets: Record<Swing, number>; mounts: [number, number, number, number, number, number, number][] }
+const UPWARD = new THREE.Vector3(0, 1, 0), /** How far a lance dips, in radians, and how far a thrust carries it, in metres. */ DIPS = 0.17, THRUSTS = 0.5;
 const NAME = "me-swings-2", ONLY: Act = [0, 1, 0, 0], ARMS = /^(lowerarm|hand)/, SOFT = 0.1, /** For his own eyes the hands come up into the picture, and a little forward. */ LIFTS = new THREE.Vector3(0, 0.2, 0.06), none = new THREE.Vector3(), DAY = new THREE.Color(1, 1, 1), NIGHT = new THREE.Color(0.34, 0.5, 0.78);
 const get = async (file: string): Promise<Response> => { const r = await fetch(`/models/folk/${file}`); if (!r.ok) throw new Error(`${file} ${r.status}`); return r; };
 const floats = (half: ArrayBuffer): Float32Array => Float32Array.from(new Uint16Array(half), (v) => THREE.DataUtils.fromHalfFloat(v));
 /** His body with something in his hands: his legs walk, and above the hips he holds it ready or swings it. `row` is the picture of the recorded swing, and may lie between two. */
-export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look: THREE.Material, fists: readonly [left: number, right: number]) => {
+export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look: THREE.Material, fists: readonly [left: number, right: number], /** How far he thrusts it now, 0 to 1, while he holds it low and straight ahead; else null. */ low: () => number | null = () => null) => {
   const [frame, table, own, walks] = await Promise.all([get("me-jumps-1.json").then((r) => r.json() as Promise<Frame>), get(`${NAME}.json`).then((r) => r.json() as Promise<Table>), get(`${NAME}.bones`).then((r) => r.arrayBuffer()).then(floats), get(`${MOVES}.bones`).then((r) => r.arrayBuffer()).then(floats)]);
   const wide = table.bones.length * 12, many = table.upper.length * 12, hips = new THREE.Vector3(...table.hips), at = new THREE.Vector3(), other = new THREE.Vector3(), turn = new THREE.Quaternion(), next = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), mount = new THREE.Matrix4(), about = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
   const rides = astride(frame), sees = new THREE.Vector3(), back = new THREE.Matrix4(), moved = new THREE.Matrix4(), palms = table.hands.map((p) => new THREE.Vector3(...p)), where = new Map(table.upper.map((bone, k) => [bone, k]));
@@ -51,9 +52,22 @@ export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look
     if (mixed < 1) { mounted(was, before, swing); point.lerpVectors(before, point, mixed); turn.slerpQuaternions(swing, turn, mixed); }
     return mount.compose(point.add(from), turn, one);
   };
+  const ahead = new THREE.Vector3(), over = new THREE.Vector3(), across = new THREE.Vector3(), base = new THREE.Matrix4();
+  /** Held low: the hand stays where it is, and what it holds points where he looks and a little down, further ahead in a thrust. */
+  const levels = (into: THREE.Matrix4): void => {
+    const thrust = low();
+    if (thrust === null) return;
+    const down = Math.max(-0.7, Math.min(0.15, me.tilt * 0.8 - DIPS));
+    ahead.set(Math.cos(me.look) * Math.cos(down), Math.sin(down), -Math.sin(me.look) * Math.cos(down));
+    across.crossVectors(ahead, UPWARD).normalize();
+    over.crossVectors(across, ahead);
+    point.setFromMatrixPosition(into).addScaledVector(ahead, thrust * THRUSTS);
+    into.copy(base.makeBasis(across, ahead, over)).setPosition(point);
+  };
   const holds = (whole: THREE.Object3D, from: THREE.Vector3, into: THREE.Mesh): void => {
     whole.updateMatrixWorld();
     into.matrix.multiplyMatrices(whole.matrixWorld, mounts(from));
+    levels(into.matrix);
   };
   const lower = table.bones.flatMap((_, k) => (table.upper.includes(k) ? [] : [k]));
   /** The legs of a row of his walk, between two of them, and a second one that it goes over into. */
@@ -75,6 +89,7 @@ export const body = async (scene: THREE.Scene, shape: THREE.BufferGeometry, look
       feel.uFists.value.y = fists[1];
       held.far.visible = true;
       held.far.matrix.multiplyMatrices(whole.matrixWorld, moved).multiply(mounts(none));
+      levels(held.far.matrix);
       return true;
     },
     carry: () => { held.far.visible = far.figure.whole.visible; if (held.far.visible) holds(far.figure.whole, far.hips, held.far); },
