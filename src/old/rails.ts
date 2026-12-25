@@ -5,7 +5,7 @@ import { BOARD, IRON, OAK } from "../water/kinds.ts";
 import { built } from "../water/stone.ts";
 import { beam, heap, type Heap, type Spot } from "../water/sweep.ts";
 import type { Net } from "./net.ts";
-import { FOOT, lines, type Tie } from "./railway.ts";
+import { BED as CINDERS, FOOT, lines, type Tie } from "./railway.ts";
 
 type Height = (x: number, y: number) => number | null;
 const GAUGE = 0.7175, HEAD = 0.036, SLEEPER = 0.14, BED = 0, DECK = 1, STEEL = 2, PLANKS = 3, RUST = 4, HANGS = 0.9, POSTS = 5, CANAL = 60, SPLIT = 2.6;
@@ -72,7 +72,7 @@ export const tracks = (scene: THREE.Scene, { near }: Pick<Net, "near">) => {
             continue;
           }
           strip(f, p, r, [-1.5, -SLEEPER - 0.02 + over], [1.5, -SLEEPER - 0.02 + over], BED);
-          strip(f, p, r, [-2.7, -FOOT - 0.16], [-1.5, -SLEEPER - 0.02 + over], BED); strip(f, p, r, [1.5, -SLEEPER - 0.02 + over], [2.7, -FOOT - 0.16], BED);
+          strip(f, p, r, [-CINDERS, -FOOT - 0.16], [-1.5, -SLEEPER - 0.02 + over], BED); strip(f, p, r, [1.5, -SLEEPER - 0.02 + over], [CINDERS, -FOOT - 0.16], BED);
           if ((near((p.x + r.x) / 2, (p.y + r.y) / 2)?.off ?? 9) < 0) for (const [u, v] of [[-1.75, -GAUGE - 0.08], [-GAUGE + 0.09, GAUGE - 0.09], [GAUGE + 0.08, 1.75]]) strip(f, p, r, [u, -0.02], [v, -0.02], PLANKS);
         }
       }
