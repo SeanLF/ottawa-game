@@ -15,6 +15,9 @@ export const teachersOf = (rows: readonly Row[]): Teacher[] => rows.flatMap((row
   return kind ? [{ row, face, class: kind, storeys }] : [];
 });
 
+const OLD: ReadonlySet<string> = new Set(["brick", "stone", "boards"]), HIGHEST = 5;
+/** May a house that stood in 1893 look like this one? Not like a wall of concrete, metal or render, and not like a bare one without a cornice or a gable. */
+export const elderly = ({ row, face, class: kind, storeys }: Teacher): boolean => OLD.has(face.wall.made) && kind !== "flats" && storeys <= HIGHEST && (face.cornice !== undefined || row.roof.form !== "flat");
 export const roll = (a: number, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 /** Do two fronts stand at the same street? They run the same way and lie at most a street's width apart. */
 export const sameStreet = ([ax, ay, bx, by]: readonly number[], [cx, cy, dx, dy]: readonly number[]): boolean => {

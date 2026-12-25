@@ -1,7 +1,7 @@
 import type { Berth } from "../rides/aside.ts";
 import type { Team } from "../rides/gangline.ts";
 import type { Knock } from "../rides/knock.ts";
-import type { Footing, Need } from "../rides/needs.ts";
+import type { Footing, Ground, Need } from "../rides/needs.ts";
 import { rate, shaky, shove, type Stroke } from "../rides/stroke.ts";
 import { drive, type Engine } from "./drive.ts";
 import table from "./rides.json" with { type: "json" };
@@ -13,15 +13,14 @@ export interface Assist { push: number; until: number; fade: number }
 export interface Tight { cruise: number; hurry: number }
 /** What brake and stick together do: the grip that is left, and how fast the back comes round, in rad/s. */
 export interface Drift { grip: number; spin: number }
-export interface Wheels { label: string; /** Not built yet in the 1890s. */ later?: true; /** What it is in the 1890s. */ then?: { model: string; paint: string }; /** Nobody owns one: he takes it from the street. */ found?: boolean; /** It drives as a car does and not as a bike. */ engine?: Engine; /** However steep it is, he still gathers way up to this speed, with at least this push. */ climbs?: { at: number; push: number }; /** Forward twice whips it up, as the run button does. */ whip?: true; /** How the ones he can take differ from each other: a loaded wagon pulls away more slowly than a buggy. */ models?: Record<string, Partial<Wheels>>; /** An engine turns it, but it rides as a bike does. */ motor?: true; /** One hand is free on it, for a gun. */ arms?: true; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number; limit?: Limit; assist?: Assist; knock: Knock; dread: number; berth?: Berth; needs?: Need[]; stroke?: Stroke; team?: Team; quiet?: number; bend?: Tight; drift?: Drift; paved?: Partial<Wheels>; rough?: Partial<Wheels> }
+export interface Wheels { label: string; /** Not built yet in the 1890s. */ later?: true; /** What it is in the 1890s. */ then?: { model: string; paint: string }; /** Nobody owns one: he takes it from the street. */ found?: boolean; /** It drives as a car does and not as a bike. */ engine?: Engine; /** However steep it is, he still gathers way up to this speed, with at least this push. */ climbs?: { at: number; push: number }; /** Forward twice whips it up, as the run button does. */ whip?: true; /** How the ones he can take differ from each other: a loaded wagon pulls away more slowly than a buggy. */ models?: Record<string, Partial<Wheels>>; /** An engine turns it, but it rides as a bike does. */ motor?: true; /** One hand is free on it, for a gun. */ arms?: true; draw: string; shot: string; model?: string; paint?: string; cruise: number; hurry: number; push: number; brake: number; roll: number; drag: number; lean: number; settle: number; tight: number; pivot: number; grip: number; keep: number; slope: number; hop: number; wide: number; long: number; crowd: number; hover: number; follow: number; floats: boolean; leap: number; back: number; carve: number; limit?: Limit; assist?: Assist; knock: Knock; dread: number; berth?: Berth; needs?: Need[]; /** The only ground it runs on. Off it he is on foot. */ ground?: Ground; /** How fast he walks in them beside the ice, with covers on the blades. */ guards?: Pick<Feet, "cruise" | "hurry">; stroke?: Stroke; team?: Team; quiet?: number; bend?: Tight; drift?: Drift; /** What changes on setts. */ rough?: Partial<Wheels> }
 export type Ride = keyof typeof table;
 export type Vehicle = Exclude<Ride, "walk">;
 export const rows: { walk: Feet } & Record<Vehicle, Wheels> = table as { walk: Feet } & Record<Vehicle, Wheels>;
-/** A ride that wants a certain ground has one row for each: blades on ice, wheels on paving, slower on setts. */
-const grounds = new Map<Vehicle, Record<Footing, Wheels>>((Object.entries(rows) as [Vehicle, Wheels][]).flatMap(([id, row]) => (row.paved ? [[id, { ice: row, smooth: { ...row, ...row.paved }, rough: { ...row, ...row.rough } }]] : [])));
+const setts = new Map<Vehicle, Wheels>((Object.entries(rows) as [Vehicle, Wheels][]).flatMap(([id, row]) => (row.rough ? [[id, { ...row, ...row.rough }]] : [])));
 const kinds = new Map((Object.values(rows) as Wheels[]).flatMap(({ models, ...row }) => Object.entries(models ?? {}).map(([id, own]): [string, Wheels] => [id, { ...row, ...own }])));
-/** A sleigh pulls as the wagon does that it was before the snow. */
-export const rowOn = (ride: Vehicle, on: Footing | null, model?: string): Wheels => (on && grounds.get(ride)?.[on]) || (model !== undefined && rows[ride].models && kinds.get(model.replace(/-snow$/, ""))) || rows[ride];
+/** Wheels are slower on setts. A sleigh pulls as the wagon does that it was before the snow. */
+export const rowOn = (ride: Vehicle, on: Footing | null, model?: string): Wheels => (on === "rough" && setts.get(ride)) || (model !== undefined && rows[ride].models && kinds.get(model.replace(/-snow$/, ""))) || rows[ride];
 export const vehicles = (Object.keys(table) as Ride[]).filter((r): r is Vehicle => r !== "walk");
 /** What stands in the menus and on the wheel: everything he need not take from somebody. */
 export const owned = (id: string): boolean => !(id in rows) || !("found" in rows[id as Ride]);

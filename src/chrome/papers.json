@@ -1,0 +1,83 @@
+{
+  "today": {
+    "from": [
+      "Ville d’Ottawa",
+      "City of Ottawa"
+    ],
+    "at": "110, av. Laurier Ave. O./W.",
+    "kind": [
+      "Reçu",
+      "Receipt"
+    ],
+    "mailed": [
+      "Envoyé par la poste",
+      "Sent by mail"
+    ],
+    "number": "No",
+    "foot": [
+      "Merci de votre visite.",
+      "Thank you for your visit.",
+      "Aucun remboursement. No refunds."
+    ]
+  },
+  "old": {
+    "from": [
+      "Corporation of the",
+      "City of Ottawa"
+    ],
+    "at": "Police Court, City Hall, Elgin Street",
+    "kind": [
+      "Account",
+      "Compte"
+    ],
+    "mailed": [
+      "Forwarded by Her Majesty’s Mails",
+      "Envoyé par la poste"
+    ],
+    "number": "Folio",
+    "foot": [
+      "Payable upon receipt. No credit is given to persons on bicycles.",
+      "Payable sur réception. Aucun crédit aux cyclistes."
+    ]
+  },
+  "solarpunk": {
+    "from": [
+      "Un mot de vos voisins",
+      "A note from your neighbours"
+    ],
+    "at": "",
+    "kind": [
+      "Ce que ça coûte",
+      "What it comes to"
+    ],
+    "mailed": [
+      "Glissé sous votre porte",
+      "Slipped under your door"
+    ],
+    "number": "",
+    "foot": [
+      "This paper has seeds in it. Plant it when you are sorry.",
+      "Ce papier contient des graines. Plantez-le avec vos regrets."
+    ]
+  },
+  "cyberpunk": {
+    "from": [
+      "Service à la clientèle",
+      "Customer Care"
+    ],
+    "at": "Ottawa, a wholly owned city",
+    "kind": [
+      "Facture",
+      "Invoice"
+    ],
+    "mailed": [
+      "Livré dans votre œil gauche",
+      "Delivered to your left eye"
+    ],
+    "number": "#",
+    "foot": [
+      "You accepted this by walking outside.",
+      "Vous avez accepté en sortant."
+    ]
+  }
+}

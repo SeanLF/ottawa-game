@@ -3,6 +3,8 @@ import { drawers as flights } from "../fly";
 import { air } from "../fly/air";
 import { type Fly, flyers } from "../fly/flight.ts";
 import { drawers } from "../rides";
+import { boot, HIGH } from "../rides/boot";
+import { type Feet as Pair, type Shoes, shoes } from "../rides/shoes";
 import type { About } from "../rides/board";
 import type { Drawer } from "./cycle";
 import { type Act, figure } from "./figure";
@@ -32,7 +34,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   const { id, bones, frames, acts: table, turns: curves } = await get(`${MOVES}.json`).then((r) => r.json() as Promise<About & { turns: Curves }>), floor = { value: 0 }, me = await figure(id, bones, frames, floor, MOVES), all = me.whole, g = gait(), acts = table as Record<Name, Act>, up = new THREE.Vector3(0, 1, 0), over = new THREE.Quaternion(), across = new THREE.Vector3(), lean = spring(12, 0.65), tips = new THREE.Vector3(), made = new Map<string, Drawer | null>(), cold = new Map<Drawer, number>();
   const [skin, shade] = all.children as [THREE.Mesh, THREE.Mesh], joint = new THREE.Matrix4(), eye = new THREE.Vector3();
   let cuts: ReturnType<typeof headless> | null = null, head = -1, behind = false, /** Where his feet were to point, and where he was. */ aimed = 0, turn: Feet["turn"] = null, stood: { x: number; y: number } | null = null;
-  let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, high = false;
+  let nod = 0, faces = 0, went = { x: 0, y: 0 }, soon = SOON, leaps: Jumper | null = null, high = false, /** The ice skates with covers on the blades, from the first time he leaves the ice in them. */ boots: Shoes | null = null, asked = false;
   jumps().then(({ made, bones }) => { leaps = made; cuts = headless(bones); head = bones.indexOf("head"); }).catch((e) => { console.warn("he cannot jump", String(e)); });
   const keep = (name: string) => (d: Drawer): void => { made.set(name, d); cold.set(d, WARMS); };
   const fetched = (ride: Vehicle, other: Mount | null): Drawer | null => {
@@ -46,6 +48,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     return made.get(name) ?? null;
   };
   const seated = (): Drawer | null => { if (!made.has("sits")) { made.set("sits", null); sits(scene, id, bones).then(keep("sits")).catch((e) => { console.warn("he cannot sit", String(e)); }); } return made.get("sits") ?? null; };
+  const laces = (): void => { if (asked) return; asked = true; get("me-skate.json").then((r) => r.json() as Promise<{ feet: Pair }>).then(({ feet }) => { boots = shoes(me, feet, boot(false, "own", true), floor); }).catch((e) => { console.warn("no boots beside the ice", String(e)); }); };
   const around = air(scene);
   all.name = "me";
   all.visible = false;
@@ -102,7 +105,10 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     lean.step(tips.set(tip.x, tip.y, 0), dt);
     const jump = p.flat ? null : leaps?.step(dt, p.air, p.speed, { a, x: goes.x, b, y: goes.y, k: goes.k }) ?? null;
     (bears?.floor ?? floor).value = p.z - (p.air?.over ?? 0);
-    whole.position.set(p.x, p.z - (jump?.sinks ?? 0), -p.y);
+    if (p.laced) laces();
+    const booted = p.laced && !bears && boots !== null;
+    boots?.show(booted);
+    whole.position.set(p.x, p.z - (jump?.sinks ?? 0) + (booted ? HIGH : 0), -p.y);
     whole.quaternion.setFromAxisAngle(up, faces + Math.PI / 2);
     const leans = Math.hypot(lean.at.x, lean.at.y);
     if (leans > 1e-4) whole.quaternion.premultiply(over.setFromAxisAngle(across.set(-lean.at.y / leans, 0, -lean.at.x / leans), leans));
@@ -113,6 +119,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       (bears?.figure ?? me).play(acts.run, acts.run[1] * 0.3, acts.stand, g.at.stand, 1 - 0.75 * p.flat);
     } else (bears?.figure ?? me).play(a, goes.x, b, goes.y, goes.k, jump);
     bears?.carry(a[0] + (Math.floor(goes.x) % a[1]));
+    if (booted) { whole.updateWorldMatrix(false, false); boots?.step(); }
     if (!own) return;
     /** He stands on the ground, and his eyes are over where the camera is. */
     whole.updateWorldMatrix(false, false);

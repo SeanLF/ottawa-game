@@ -9,6 +9,7 @@ test("a station house that is not drawn holds nobody off, up to its walls", () =
   recall([7, HALL], walls);
   assert.deepEqual([emptied(10, 5), emptied(-0.5, 5), emptied(-3, 5)], [true, true, false]);
 });
+test("the steps of the Supreme Court are no house", () => { assert.equal(isEmpty(953823790), true); });
 test("any other house stays", () => {
   recall([7, 8], Float32Array.from(walls, (v, k) => (k % 8 < 4 ? v + 100 : v)));
   assert.equal(emptied(110, 105), false);

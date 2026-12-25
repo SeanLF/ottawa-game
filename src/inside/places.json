@@ -1,5 +1,16 @@
 {
   "kit": [
+    {"id":"prep","file":"made:prep","size":[1.8,1.11,0.84],"against":"middle","for":[]},
+    {"id":"perfume","file":"made:perfume","size":[1.5,1.5,1.1],"against":"middle","for":[]},
+    {"id":"luggage","file":"made:luggage","size":[1.84,1.25,0.84],"against":"middle","for":[]},
+    {"id":"fitting","file":"made:fitting","size":[3,2.34,1.26],"against":"wall","for":[]},
+    {"id":"mirror","file":"made:mirror","size":[0.84,1.92,0.4],"against":"wall","for":[]},
+    {"id":"bed_home","file":"made:bed_home","size":[1.76,1.15,2.02],"against":"middle","for":[]},
+    {"id":"table_home","file":"made:table_home","size":[1.8,1.25,0.96],"against":"middle","for":[]},
+    {"id":"kids","file":"made:kids","size":[1.5,1.09,0.64],"against":"middle","for":[]},
+    {"id":"shoe_table","file":"made:shoe_table","size":[1.64,0.95,0.84],"against":"middle","for":[]},
+    {"id":"gable","file":"made:gable","size":[2.1,2.38,0.4],"against":"middle","for":[]},
+    {"id":"podium","file":"made:podium","size":[2.5,0.18,2.5],"against":"middle","for":[]},
     { "id": "stage", "file": "/models/kit/placed-stage-near.glb", "size": [4.07, 2.75, 2.52], "against": "middle", "for": [] },
     { "id": "stall_orchard", "file": "/models/kit/placed-stall_orchard-near.glb", "size": [3.44, 2.88, 3.1], "against": "middle", "for": [] },
     { "id": "stall_flowers", "file": "/models/kit/placed-stall_flowers-near.glb", "size": [3.44, 2.88, 3.1], "against": "middle", "for": [] },

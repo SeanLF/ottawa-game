@@ -33,7 +33,7 @@ export interface Asks { action: Answer | "sorry"; says: string; note?: string }
 export const asks = (end: End, t: number): Asks[] => {
   if (end?.kind !== "caught" || end.court === "comes") return [];
   if (end.chose) return t - (end.at ?? t) > NEXT ? [{ action: "sorry", says: "Go on" }] : [];
-  return end.hurt ? [{ action: "sorry", says: "Get up" }] : [{ action: "sorry", says: "Say sorry", note: "You go now. Your guns stay for a while." }, { action: "jail", says: "Not sorry", note: "A night in jail. Your guns come with you." }];
+  return end.hurt ? [{ action: "sorry", says: "Get up" }] : [{ action: "sorry", says: "Say sorry", note: "Free to go. No guns for a while." }, { action: "jail", says: "Not sorry", note: "A night in jail. You keep your guns." }];
 };
 /** The word beside the leaves: how to get away, and that it works. */
 export const hint = ({ leaves, hidden, fresh }: { leaves: number; hidden: boolean; fresh: boolean }): string => (!leaves ? "" : hidden ? "Stay hidden" : fresh ? "Get out of their sight" : "");

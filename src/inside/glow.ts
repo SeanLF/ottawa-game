@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { Ceiling } from "./lamps.ts";
 import { on, type Plan, type Plate, type Point, type Segment } from "./plan.ts";
 import type { Work } from "./ready.ts";
+import { blocks } from "./department.ts";
 import { lookOf, type Style } from "./style.ts";
 import type { Tint } from "./shell.ts";
 
@@ -48,6 +49,7 @@ export const glow = (plan: Plan) => {
         lit.globalCompositeOperation = "lighter";
         const at = r.floor.flatMap((p) => p.outer), lo = [0, 1].map((k) => Math.floor(Math.min(...at.map((p) => p[k])) / GRID)), hi = [0, 1].map((k) => Math.ceil(Math.max(...at.map((p) => p[k])) / GRID));
         for (let i = lo[0]; i < hi[0]; i += 1) for (let j = lo[1]; j < hi[1]; j += 1) { const p: Point = [(i + 0.5) * GRID, (j + 0.5) * GRID]; if (on(r.floor, ...p)) pool(lit, p, 2.4, light, 0.34); }
+        for (const b of blocks(r)) pool(lit, b.at, 7, light, 0.22);
         lit.restore();
         yield "more";
       }

@@ -1,6 +1,7 @@
 import { sounds } from "../games/sounds.ts";
 import type { Ramp } from "../inside/plan.ts";
 import rows from "./own.json" with { type: "json" };
+import { worn } from "./mix.ts";
 import { type Heard, recorded } from "./recorded.ts";
 
 /** What a ride without an engine sounds like: it `runs` from a speed on, is as loud as it gets at `full`, and `stops` with a sound of its own. */
@@ -22,15 +23,18 @@ export interface Now { ride: string; speed: number; ice: boolean; stop: number; 
 /** The sounds of what he rides without an engine, and of the escalators beside him. */
 export const own = () => {
   const real = recorded(sounds()), loops = new Map<Heard, ReturnType<typeof real.runs>>();
-  let on: Heard | null = null, braked = false;
+  let on: Heard | null = null, braked = false, glides = 0, last = 0;
   const loop = (event: Heard, ...much: Parameters<ReturnType<typeof real.runs>>): void => { let run = loops.get(event); if (!run) loops.set(event, run = real.runs(event)); run(...much); };
   return ({ ride, speed, ice, stop, x, y, look, ramps, level }: Now): void => {
+    const t = performance.now() / 1000, dt = Math.min(0.1, t - last);
+    last = t;
     const row = table[ride] as Row | undefined, may = row && (row.on !== "ice" || ice) ? row : null;
     if (on && on !== may?.runs) { loop(on, 0); on = null; }
     if (may) {
       if (on !== may.runs) { on = may.runs; if (may.stops) real.wants(may.stops); }
       const slides = stop > HARD && speed > may.from;
-      loop(on, slides ? 0 : runs(may, speed), undefined, 0.92 + 0.16 * Math.min(1, speed / may.full));
+      glides = slides || speed < may.from ? 0 : glides + dt;
+      loop(on, slides ? 0 : runs(may, speed) * worn(glides, 0.45), undefined, 0.92 + 0.16 * Math.min(1, speed / may.full));
       if (slides && !braked && may.stops) real.say(may.stops, undefined, { much: runs(may, speed) });
       braked = slides || (braked && stop > ENDS);
     }

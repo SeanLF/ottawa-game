@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fits, type Form, stateOf } from "./state.ts";
+import { emptied, fits, type Form, stateOf } from "./state.ts";
 
 test("a block without houses is never waited for", () => {
   assert.equal(stateOf(0, null, false), "none");
@@ -28,4 +28,12 @@ test("when the worker is gone nothing is in the making: what stands stays, the r
   assert.equal(stateOf(3, null, true), "none");
   assert.equal(stateOf(3, { far: 10, form: null }, true), "none");
   assert.equal(stateOf(3, { far: 10, form: "plain" }, true), "made");
+});
+
+test("back in the city of today no house of 1893 stays on a block that has none today", () => {
+  const old = { lots: [1, 2] }, lawn = { lots: [] }, street = { lots: [3] };
+  assert.equal(emptied(old, lawn), true);
+  assert.equal(emptied(old, undefined), true);
+  assert.equal(emptied(old, old), false);
+  assert.equal(emptied(old, street), false, "its new houses replace them, so the street is never bare");
 });

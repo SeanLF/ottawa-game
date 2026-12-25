@@ -19,7 +19,7 @@ const least = ({ when: w }: Feat): [Parameters<typeof raise>[2]["what"], string,
 };
 
 test("every row can be won, at the last thing it asks for and not before", () => {
-  for (const f of feats) { const all = least(f), now = { ...noon, hour: f.when.hours?.[0] ?? 12, month: f.when.months?.[0] ?? 7, city: f.when.city ?? "today" as const }; assert.deepEqual(run(f, [...all, ...all], now), [all.length - 1], f.id); }
+  for (const f of feats) { const all = least(f), now = { ...noon, hour: f.when.hours?.[0] ?? 12, month: f.when.months?.[0] ?? 7, city: f.when.cities?.[0] ?? "today" as const }; assert.deepEqual(run(f, [...all, ...all], now), [all.length - 1], f.id); }
 });
 test("the menu says how far he is, unless it has to happen quickly", () => {
   const kept = { won: {}, told: [], had: { one: { n: 3, sum: 740.6, kinds: ["a", "b"] } } };
@@ -37,7 +37,8 @@ test("the table names only places and rides that exist, and no two rows share a 
     if (when.event === "rode") for (const k of when.kinds ?? []) assert.ok(k in rides || k === "air", `${id}: ${k}`);
     if (when.event === "mounted") { assert.ok((when.different ?? 0) <= all, id); for (const k of when.kinds ?? []) assert.ok(k in rides, `${id}: ${k}`); }
   }
-  assert.equal(feats.find((f) => f.id === "every-ride")?.when.different, all);
+  /** The voice says twelve. Skates for the ice and for the street are one of them to it. */
+  assert.equal(feats.find((f) => f.id === "every-ride")?.when.different, all - 1);
   assert.equal(feats.find((f) => f.id === "every-place")?.when.different, places.length);
   for (const key of ["id", "title"] as const) assert.equal(new Set(feats.map((f) => f[key])).size, feats.length);
 });
@@ -66,7 +67,13 @@ test("one he already has is told once more in the new voice, and keeps its date"
   assert.deepEqual([first.won.length, first.going.kept.won.one, second.won.length], [1, 5, 0]);
 });
 test("the one made for this city comes alone, the one for everywhere the next time", () => {
-  const here = row.parse({ ...make({ event: "caught", city: "old" }), id: "here" }), all = make({ event: "caught" }), e = { what: "caught" as const, kind: "", much: 1 }, now = { ...noon, city: "old" as const };
+  const here = row.parse({ ...make({ event: "caught", cities: ["old"] }), id: "here" }), all = make({ event: "caught" }), e = { what: "caught" as const, kind: "", much: 1 }, now = { ...noon, city: "old" as const };
   const first = raise([here, all], none, e, now, 1), second = raise([here, all], first.going, e, now, 2);
   assert.deepEqual([first.won.map((f) => f.id), second.won.map((f) => f.id)], [["here"], ["one"]]);
+});
+test("in the 1890s nobody is told about cars, phones or a parking spot: he hit a bicycle there and heard of a parked car", () => {
+  const LATER = /\b(cars?|parked|parking|phone|truck|pickup|red light|traffic|flight|magnet|movie|radio|insurance|ads?)\b/i;
+  for (const f of feats) if (!f.when.cities || f.when.cities.includes("old")) assert.ok(f.when.cities?.length === 1 || !LATER.test(`${f.title} ${f.line} ${f.reward}`), `${f.id}: ${LATER.exec(`${f.title} ${f.line} ${f.reward}`)?.[0]}`);
+  const won = (kind: string, city: Now["city"]): string[] => raise(feats, none, { what: "bumped", kind, much: 5 }, { ...noon, city }, 0).won.map((f) => f.id);
+  assert.deepEqual([won("bike", "old"), won("parked car", "today"), won("bike", "today"), won("cart", "old")], [["old-hit"], ["car"], ["hit-bike"], ["old-cart"]]);
 });

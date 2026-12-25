@@ -1,4 +1,5 @@
 import { sounds } from "../games/sounds.ts";
+import { worn } from "./mix.ts";
 import { type Heard, recorded } from "./recorded.ts";
 
 /** Whatever rolls: a car, a bus, a train, a tram or a cart. `door` is how far its doors stand open, 0 to 1, where they are heard. */
@@ -40,7 +41,7 @@ export const street = () => {
   type Run = ReturnType<typeof runs>;
   interface Slot { is: Sort; x: number; y: number; taken: boolean; sings: Map<Heard, Run>; door: number; v: number; face: number; cried: number; fresh: boolean }
   const slots = SORTS.flatMap((is) => Array.from({ length: MOST[is][0] }, (): Slot => ({ is, x: 1e9, y: 0, taken: false, sings: new Map(), door: 0, v: 0, face: 0, cried: -9, fresh: true })));
-  let since = 0, t = 0, wheel: Run | null = null, box: Slot | null = null;
+  let since = 0, t = 0, coasts = 0, wheel: Run | null = null, box: Slot | null = null;
   const sing = (s: Slot, event: Heard, much: number, way: { left: number; far: number }, rate = 1): void => { let run = s.sings.get(event); if (!run) { if (much <= 0) return; run = runs(event); s.sings.set(event, run); } run(much, way, rate); };
   const hush = (s: Slot): void => { for (const run of s.sings.values()) run(0); s.x = 1e9; s.fresh = true; };
   const sound = (s: Slot, r: Rolls, him: Him, dt: number): void => {
@@ -60,7 +61,7 @@ export const street = () => {
       const on = him.snow > SNOW ? "sleigh" : him.paved(r.x, r.y) ? "cart stone" : "cart earth";
       for (const event of ["sleigh", "cart stone", "cart earth"] as const) sing(s, event, event === on && v > STILL ? 0.4 + 0.6 * Math.min(1, v / 5) : 0, way, 0.82 + 0.05 * Math.min(6, v));
       if (!s.fresh && s.v < STILL && v >= STILL && Math.random() < STARTS) say("whip", way);
-    } else sing(s, "freewheel", v > 2 ? 0.7 : 0, way, 0.6 + 0.08 * Math.min(9, v));
+    } else sing(s, "freewheel", v > 2 ? 0.25 : 0, way, 0.6 + 0.08 * Math.min(9, v));
     if (r.door !== undefined) {
       if (!s.fresh && r.door > OUT && s.door <= OUT) say("bus opens", way);
       if (!s.fresh && r.door < 1 - OUT && s.door >= 1 - OUT) { if (s.is === "train") CHIME.forEach((n, k) => { say("train chime", way, { rate: half(n), after: k * STEP }); }); say("bus closes", way, { after: s.is === "train" ? CHIME.length * STEP : 0 }); }
@@ -86,7 +87,10 @@ export const street = () => {
       for (const r of late) { const free = own.find((s) => !s.taken); if (free) { hush(free); free.taken = true; sound(free, r, him, since); } }
     }
     for (const s of slots) if (!s.taken && s.x < 1e8) hush(s);
-    if (him.bike && him.bike.speed > 1.5 && !him.bike.pedals) { wheel ??= runs("freewheel"); wheel(1, undefined, 0.6 + 0.08 * Math.min(9, him.bike.speed)); } else wheel?.(0);
+    const rolls = him.bike && him.bike.speed > 1.5 && !him.bike.pedals;
+    /** It takes some pedalling before the click of the wheel is news again. */
+    coasts = rolls ? coasts + since : Math.max(0, coasts - since * 0.4);
+    if (him.bike && rolls) { wheel ??= runs("freewheel"); wheel(0.45 * worn(coasts), undefined, 0.6 + 0.08 * Math.min(9, him.bike.speed)); } else wheel?.(0);
     if (him.cart) { box ??= { is: "cart", x: 0, y: 0, taken: true, sings: new Map(), door: 0, v: 0, face: 0, cried: -9, fresh: true }; sound(box, him.cart, him, since); } else if (box) { hush(box); box = null; }
     since = 0;
   };

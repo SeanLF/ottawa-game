@@ -19,6 +19,7 @@ test("what he runs into names the rumble", () => {
   assert.equal(atPost([{ x: 0, y: 3, r: 0.4 }], me)?.cause, "post");
   assert.equal(atPost([{ x: 0, y: 3, r: 0.4, skirt: 0 }], me)?.cause, "tree");
   assert.equal(atCar(-0.2, 0, me)?.cause, "car");
+  assert.deepEqual([atCar(-0.2, 0, me, "bike")?.what, atPost([{ x: me.x + 0.3, y: me.y, r: 0.9, what: "parked car" }], me)?.cause], ["bike", "car"]);
 });
 test("branches are no contact, only the trunk is", () => {
   const spruce = { x: 0, y: 0, r: 0.3, skirt: 3 };

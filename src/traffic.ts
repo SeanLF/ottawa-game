@@ -30,6 +30,7 @@ import { footed } from "./old/drawn.ts";
 import { heeds, rounds } from "./street/heed.ts";
 import { type Team, teams } from "./old/teams";
 import { unbuilt } from "./decks";
+import { footing } from "./footing";
 import { bygone } from "./old/bygone";
 import { past } from "./past";
 import rules from "./traffic.json";
@@ -165,7 +166,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const unknown = ({ path: { far }, s, gates }: Ride): boolean => { const end = far[far.length - 1], last = gates.at(-1); return end - s < AHEAD + 20 || (last !== undefined && end - last.b < 2 && end - s < WHOLE); };
   const spot = (p: Path, s: number, from = 1, at = blank()): Spot => { let k = from; while (k < p.far.length - 1 && p.far[k] < s) k += 1; const l = p.far[k] - p.far[k - 1] || 1, t = (s - p.far[k - 1]) / l; at.k = k; at.dx = (p.at[k * 2] - p.at[k * 2 - 2]) / l; at.dy = (p.at[k * 2 + 1] - p.at[k * 2 - 1]) / l; at.x = p.at[k * 2 - 2] + at.dx * l * t; at.y = p.at[k * 2 - 1] + at.dy * l * t; at.up = p.up[k] === 1; at.pace = p.pace[k]; return at; };
   const nose = blank(), at = blank(), mid = blank(), soon = blank(), tail = blank(), head = blank();
-  const height = (x: number, y: number, up: boolean) => (up ? world.deck(x, y) : null) ?? world.height(x, y);
+  const height = (x: number, y: number, up: boolean) => (up ? world.deck(x, y) ?? world.height(x, y) : footing(world.height(x, y), world.deck(x, y)));
   const free = (x: number, y: number, r: number) => { for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i += 1) for (let j = Math.floor((y - r) / CELL); j <= Math.floor((y + r) / CELL); j += 1) for (let q = discs.first(i, j); q >= 0; q = discs.next(q)) { const o = discs.all[q]; if (Math.hypot(o.x - x, o.y - y) < r + o.r) return false; } return true; };
   /** 0 in an ordinary hour, 1 in the fullest: then the cars crowd on the big streets. */
   const peak = (level: number): number => Math.max(0, Math.min(1, (level - 0.7) / 0.25));
@@ -547,7 +548,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   /** Everything on wheels near a place, as circles, with the horse before it: nobody walks through a wagon, whether it is parked, waits or rolls. Who rides a bicycle looks out for himself. */
   const posts = (x: number, y: number): readonly Post[] => {
     let out: Post[] | null = null;
-    for (const p of parked) if (Math.hypot(p.x - x, p.y - y) < 9) (out ??= []).push(...roundsOf(p.x, p.y, p.face, street.list[p.kind]));
+    for (const p of parked) if (Math.hypot(p.x - x, p.y - y) < 9) (out ??= []).push(...roundsOf(p.x, p.y, p.face, street.list[p.kind]).map((c) => ({ ...c, what: isMotor(street.list[p.kind]) ? (past() ? "parked cart" : "parked car") : "parked bike" })));
     for (const r of rides) {
       if (r.fleet === "bikes" || r.rider || Math.abs(r.x - x) > 9 || Math.abs(r.y - y) > 9) continue;
       alongOf(r, (out ??= []) as Round[]);
@@ -562,8 +563,10 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     Object.assign(r, { left: true, gates: [], nerve: { ...r.nerve, does: "left", since: uni.uT.value } });
     return horse;
   };
+  /** What he drives into, in one word. Of a child on a bicycle nobody speaks. */
+  const named = (box: object): string | null => { const r = rides.find((one) => one === box); return !r ? null : r.rider?.child ? "" : r.fleet === "bikes" && !r.model.startsWith("motorcycle") ? "bike" : r.fleet === "carts" ? "cart" : r.fleet === "buses" ? "bus" : "car"; };
   const who = (r: Ride): string => (r.rider ? riders.nameOf(r.rider) : "");
   const make = (model: string): Vehicle | undefined => list.find((v) => v.id === model) ?? stable?.yard.list.find((v) => v.id === model);
-  return { step, rides, unhitch, make, net, lights, may, who, take, returns, shove, nudge, parked, posts, park, unpark, drawn: street.cars };
+  return { step, rides, unhitch, make, net, lights, may, who, take, returns, shove, nudge, named, parked, posts, park, unpark, drawn: street.cars };
 };
 export type Traffic = Awaited<ReturnType<typeof traffic>>;
