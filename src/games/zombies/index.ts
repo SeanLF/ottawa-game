@@ -13,6 +13,7 @@ import { noise } from "./noise";
 import { shooter } from "./shooter";
 import { CALM, long, next, pallor, petted, posed, type Soul } from "./soul";
 import { headingTo } from "../../people/steer";
+import { shoved } from "./shove";
 import { arrive, keen, lasts, wanted } from "./tide";
 
 const amount = z.number().positive(), numbers = z.strictObject({ zombies: amount, away: amount, least: amount, sight: amount, hears: amount, calms: amount, freezes: amount, runs: amount, walks: amount, sprints: amount, sprinters: amount, smells: amount, reach: amount, turns: amount, longer: amount, lies: amount, hearts: amount.int(), rounds: amount.int(), every: amount, reloads: amount, holds: amount.int(), helps: amount, reaches: amount, loud: amount, hides: z.number().min(0).max(1), shelter: amount });
@@ -40,11 +41,12 @@ export const start: Module["start"] = async (stage, row) => {
   const hunted = (prey: Being | "player"): boolean => { if (prey === "player") { const you = stage.player(); return !over && !!you && !quietAt(you.x, you.y); } const m = minds.get(prey); return !!m && !m.safe && !m.healed && !m.quiet && m.inside === Infinity && isWell(prey); };
   const heard = (b: Spot): { left: number; far: number } => ({ left: Math.sin(Math.atan2(b.y - me.y, b.x - me.x) - me.look), far: Math.hypot(b.x - me.x, b.y - me.y) });
   const wound = (b: Being): void => {
-    const t = uni.uT.value, far = Math.hypot(me.x - b.x, me.y - b.y) || 1;
+    const t = uni.uT.value;
     if (t < unhurt || over) return;
     unhurt = t + SAFE;
     bitten += 1;
-    shove = { x: ((me.x - b.x) / far) * SHOVE, y: ((me.y - b.y) / far) * SHOVE };
+    const way = stage.view && shoved(stage.view.wall, me.x, me.y, Math.atan2(me.y - b.y, me.x - b.x), SHOVE / STEP_BACK);
+    shove = way === null ? { x: 0, y: 0 } : { x: Math.cos(way) * SHOVE, y: Math.sin(way) * SHOVE };
     sounds.bitten();
     rumble(1, 1, 260);
   };

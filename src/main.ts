@@ -41,6 +41,7 @@ import { smear } from "./player/smear";
 import { pace } from "./player/pace";
 import { rows } from "./player/move";
 import { player } from "./player/player";
+import { passes } from "./player/room";
 import { pistes } from "./pistes";
 import { self } from "./player/self";
 import { planes } from "./planes";
@@ -143,8 +144,9 @@ const walker = player({ blocks, land: { ...land, height: (x, y) => { const z = l
 mall = late("mall", (inDoors() ? Promise.resolve() : opened().then(() => wait(2500))).then(() => inside(scene, renderer, camera)).then((m) => { if (me.indoors !== null) walker.stand(m.walk.story(me.indoors).floor); return m; }).catch((e) => { me.indoors = null; throw e; }));
 const person = late("person", started().then(() => self(scene, walker)));
 views(walker);
+const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
 const play = games({ crowd: () => crowd.now, player: () => (inDoors() || me.lift > 3 ? null : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null }), free: (x, y) => !land.solid(x, y) && dry(floor, x, y), shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
-  view: { scene, camera, hit: (px, py) => hit(px, py), seize: (to) => pointer.seize(to), push: (dx, dy) => { if (!land.solid(me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } } } });
+  view: { scene, camera, hit: (px, py) => hit(px, py), seize: (to) => pointer.seize(to), wall, push: (dx, dy) => { if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } } } });
 const city = growth(blocks, { raise: async (i, j, was) => { const [marks, kinds] = await known; await laid.catch(() => null); return doors.block(await raise(i, j, { scene, marks, kinds, books: put.books, at: (x, y) => blocks.get(`${x},${y}`), read: (lot) => homes.draws(lot) && !put.books.redone(lot.own) }, was), was !== undefined); }, raze: (b) => raze(b, scene), goal: walker.trip, speed: walker.drift, covered: () => curtain.phase !== "open" });
 
 const { hit, wall: wallAt } = aimer(blocks, land, camera), pin = cursor(scene, camera, flooring(land));
