@@ -7,6 +7,8 @@ export const sideOf = (d: Door, x: number, y: number): number => (x - d.at[0]) *
 export const spotOf = (d: Door, side: number, out: number): Point => [d.at[0] + d.out[1] * side + d.out[0] * out, d.at[1] - d.out[0] * side + d.out[1] * out];
 /** Half the width between the posts of a door. */
 export const openOf = (d: Door): number => d.open ?? sizes.open;
+/** The height of a way that starts level with the door and goes from bend to bend. */
+const under = (bends: readonly (readonly [number, number])[], far: number): number => { let [x, z] = [0, 0]; for (const [a, b] of bends) { if (far < a) return z + (b - z) * (far - x) / (a - x); [x, z] = [a, b]; } return z; };
 const LEVEL = 0.2, STAIRS = 1, SHOULDER = 0.2, STEPPED = 1.5, FUNNEL = 1.5;
 
 export const lanes = (plan: Plan) => {
@@ -21,7 +23,7 @@ export const lanes = (plan: Plan) => {
         spot[1] = y - door.out[0] * (held - side);
         return spot;
       },
-      floor: (x, y) => { const out = outOf(door, x, y); return porch && out > sizes.front ? door.street + (porch.foot - door.street) * Math.min(1, (out - sizes.front) / porch.deep) : door.street + rise * Math.max(0, Math.min(1, -out / door.run)); },
+      floor: (x, y) => { const out = outOf(door, x, y); return porch && out > sizes.front ? door.street + under([...(porch.bends ?? []), [porch.deep, porch.foot - door.street]], out - sizes.front) : door.street + rise * Math.max(0, Math.min(1, -out / door.run)); },
     };
   });
   const lane = (x: number, y: number, z: number): Lane | null => {
