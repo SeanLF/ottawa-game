@@ -14,6 +14,7 @@ import { plume } from "../plume";
 import type { Parked, Ride } from "../traffic";
 import { world } from "../world";
 import { armed } from "./armed.ts";
+import { guards } from "./guards.ts";
 import { rules } from "./law.ts";
 import { type Body, type Build, leapt, ram, under, wears, WRECK } from "./ram.ts";
 import { changes, KINDS, waiting } from "./stands.ts";
@@ -32,7 +33,8 @@ export const taking = (site: Site) => {
   let stocked = -99, near: Prize | null = null, said = 0, last = site.pose(), ruled: Folk | null = null, gun: ReturnType<typeof armed> | null = null, told = "null", pressed = 0;
   const suffered = new WeakMap<Parked, number>(), wrecks = new Map<Parked, number>(), place = new THREE.Matrix4(), turned = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), whole = new THREE.Vector3(1, 1, 1), spot3 = new THREE.Vector3();
   let smoke: ReturnType<typeof plume> | null = null, rode = site.pose().ride;
-  const law = wanted(site, sound, () => { const own = taken.now; gun?.calm(); if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; }, (p) => gun?.fallen(p) ?? false);
+  const posts = guards(site, (p) => gun?.fallen(p) ?? false);
+  const law = wanted(site, sound, () => { const own = taken.now; gun?.calm(); if (!own) return ""; leave(); world.set({ ride: "walk" }); return rides.takes[own.model].says; }, (p) => gun?.fallen(p) ?? false, posts);
   const roams = (): boolean => world.get().game === "none";
   const minded = (): boolean => { const { mounties, game } = world.get(); return mounties && game === "none"; };
   const did = (...deed: Parameters<typeof law.did>): void => { if (minded()) law.did(...deed); };
@@ -172,7 +174,7 @@ export const taking = (site: Site) => {
     smoke.end();
   };
   const of = (p: Person): Order | null => {
-    const beat = (gun?.fallen(p) ? null : law.order(p)) ?? gun?.order(p) ?? null;
+    const beat = (gun?.fallen(p) ? null : (posts.sentry(p) ? null : law.order(p)) ?? posts.order(p)) ?? gun?.order(p) ?? null;
     if (beat || !robbed.size) return beat;
     const since = robbed.get(p), now = since === undefined ? null : upset(rides.robbed, since, uni.uT.value);
     if (!now) { if (since !== undefined) robbed.delete(p); return null; }
@@ -198,7 +200,7 @@ export const taking = (site: Site) => {
       if (pose.ride && roams() && crowd) { gun?.teach(); rams(crowd, pose.ride as Vehicle, pose.speed, dt); }
       for (const [one] of wrecks) if (!site.street()?.parked.includes(one)) wrecks.delete(one);
       smokes();
-      if (out) stock();
+      if (out) { stock(); posts.step(did); }
       if (minded()) law.step(dt, { here: here !== null, speed: pose.speed, riding: pose.ride !== null, inside: own !== null && rows[own.ride].found === true, robbed: [...robbed.keys()] }); else law.drop(dt);
       const { game } = world.get(), ready = out && input.layers.every((l) => ROOMS.has(l));
       gun?.rest(game !== "none");
