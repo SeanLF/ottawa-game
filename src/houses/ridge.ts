@@ -28,7 +28,7 @@ export const gabled = ({ faces, at, most }: Bones, wants: (ax: number, ay: numbe
 };
 const OVER = 0.32, BOARD = 0.17;
 /** Draws the roof from `low` up, `steep` metres for every metre from the eaves. Sides against a neighbour have no eaves. */
-export const ridged = (s: Sink, f: Frame, sides: readonly Side[], shut: readonly boolean[], bones: Bones, low: number, steep: number, { tone, wall, trim }: { tone: Tone; wall: Tone; trim: Tone }, seed: number) => {
+export const ridged = (s: Sink, f: Frame, sides: readonly Side[], shut: readonly boolean[], bones: Bones, low: number, steep: number, { tone, wall, trim }: { tone: Tone; wall: Tone; trim: Tone }, seed: number, bare = false) => {
   const rim = inset(sides, sides.map((_, k) => (shut[k] ? 0 : -OVER))), local = (x: number, y: number) => [(x - f.ax) * f.dx + (y - f.ay) * f.dy, (x - f.ax) * f.dy - (y - f.ay) * f.dx] as const, drop = OVER * steep;
   const corner = (x: number, y: number) => sides.reduce((best, q, n) => (Math.hypot(q.a[0] - x, q.a[1] - y) < Math.hypot(sides[best].a[0] - x, sides[best].a[1] - y) ? n : best), 0), on = (ax: number, ay: number, bx: number, by: number): Frame => { const long = Math.hypot(bx - ax, by - ay); return { ...f, ax, ay, dx: (bx - ax) / long, dy: (by - ay) / long, long }; };
   const spots = bones.at.map(([x, y, far]) => { const [px, py] = far > 1e-3 ? [x, y] : rim[corner(x, y)], [u, d] = local(px, py); return { u, d, v: far > 1e-3 ? low + far * steep : low - drop }; }), open = new Set(sides.keys());
@@ -38,7 +38,7 @@ export const ridged = (s: Sink, f: Frame, sides: readonly Side[], shut: readonly
       const { a, b } = sides[k], g = on(a[0], a[1], b[0], b[1]), [x, y, far] = bones.at[tip], t = (x - a[0]) * g.dx + (y - a[1]) * g.dy, high = low + far * steep;
       open.delete(k);
       flat(s, g, [[0, low, 0], [g.long, low, 0], [t, high, 0]], wall);
-      if (shut[k]) continue;
+      if (shut[k] || bare) continue;
       flat(s, g, [[0, low - BOARD, 0.05], [t, high - BOARD, 0.05], [t, high + 0.03, 0.05], [0, low + 0.03, 0.05]], trim, true);
       flat(s, g, [[t, high - BOARD, 0.05], [g.long, low - BOARD, 0.05], [g.long, low + 0.03, 0.05], [t, high + 0.03, 0.05]], trim, true);
       if (high - low > 1.7 && g.long > 4) window(s, g, { u0: t - 0.38, u1: t + 0.38, v0: low + (high - low) * 0.2, v1: low + (high - low) * 0.2 + 0.95, shape: "low" }, -0.03, [1, 2], trim, seed);
@@ -50,7 +50,7 @@ export const ridged = (s: Sink, f: Frame, sides: readonly Side[], shut: readonly
       flat(s, f, (up ? [a, b, c] : [a, c, b]).map((r) => [r.u, r.v, r.d] as const), tone, true);
     }
   }
-  for (const k of open) {
+  if (!bare) for (const k of open) {
     const [a, b] = [rim[k], rim[(k + 1) % rim.length]], v = low - drop;
     if (shut[k] || Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.3) continue;
     const g = on(a[0], a[1], b[0], b[1]);

@@ -49,7 +49,7 @@ export const start: Module["start"] = async (stage, row) => {
     const way = stage.view && shoved(stage.view.wall, me.x, me.y, Math.atan2(me.y - b.y, me.x - b.x), SHOVE / STEP_BACK);
     shove = way === null ? { x: 0, y: 0 } : { x: Math.cos(way) * SHOVE, y: Math.sin(way) * SHOVE };
     sounds.bitten();
-    rumble(1, 1, 260);
+    rumble("bite", 1, 1, 260);
   };
   const strike = ({ b }: Target, part: Part): void => {
     const m = mindOf(b);

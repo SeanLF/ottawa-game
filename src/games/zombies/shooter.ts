@@ -51,7 +51,7 @@ export const shooter = async <T extends Body>(view: View, make: Piece, sounds: R
           const next = fire(gun, make, t);
           gun = next.gun;
           went = next.bang;
-          if (went) { pulls = -9; kick = 1; spring = { at: spring.at, speed: spring.speed + KICK * (1 - 0.45 * aim) }; own.flash(); sounds.shot(); rumble(0.85, 0.5, 70); bang(targets); }
+          if (went) { pulls = -9; kick = 1; spring = { at: spring.at, speed: spring.speed + KICK * (1 - 0.45 * aim) }; own.flash(); sounds.shot(); rumble("shot", 0.85, 0.5, 70); bang(targets); }
           else if (gun.filled !== null && before.rounds < 1) sounds.empty();
         }
         if (gun.filled !== null && before.filled === null) sounds.load();

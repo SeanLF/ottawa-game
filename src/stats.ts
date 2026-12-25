@@ -2,6 +2,7 @@ import type { WebGLRenderer } from "three";
 import { StatsProfiler } from "stats-gl";
 import { toLngLat, toLocal } from "./frame";
 import { codeOf, degreesOf } from "./chrome/point.ts";
+import { felt } from "./player/feel";
 import { live, say, see, show, type StatsSize } from "./chrome/view";
 
 export interface Facts { blocks: number; growing: number; built: number; fronts: number; x: number; y: number; height: number; speed: number; scale: number; finished: number | null }
@@ -25,6 +26,7 @@ export const readings: { name: string; says: string; small?: true; copies?: true
   { name: "degrees", says: "Copy latitude and longitude", copies: true, of: (n) => degreesOf(n.x, n.y, grid) },
   { name: "code", says: "Copy the Plus Code", copies: true, of: (n) => codeOf(n.x, n.y, grid) },
   { name: "speed", says: "Speed", of: (n) => `${Math.round(n.speed * 3.6)} km/h` },
+  { name: "felt", says: "Vibration", of: () => felt.map((f) => `${f.cause} ${Math.round((performance.now() - f.at) / 1000)} s ago`).join("\n") || "none" },
 ];
 export const stats = (renderer: WebGLRenderer, facts: () => Facts) => {
   const core = new StatsProfiler({ logsPerSecond: 4 }), frames = new Float32Array(SPAN);
