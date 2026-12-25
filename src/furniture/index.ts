@@ -4,14 +4,17 @@ import { drives } from "../roads";
 import type { Post } from "../room";
 import { world } from "../world";
 import { covers } from "./covers";
-import { barrier, panels, run } from "./fences";
+import { barrier, type Line, panels, run } from "./fences";
 import { ALWAYS, grouped, type Part, POOL, type Stand } from "./parts";
 import { inMonth, standing } from "./pieces";
 import { signalParts, signalStands } from "./signals";
 import { type Group, stage } from "./stage";
-import { lines, stock } from "./stock";
+import { lines, type Row, stock } from "./stock";
 
 interface Block { i: number; j: number; posts: (Post & { dream: boolean; live?: () => boolean })[]; pools?: Float32Array; things?: Float32Array }
+/** What the streets outside the built blocks hand in: things by name, and board fences from end to end with their height. */
+export type Lent = [name: string, x: number, y: number, face: number, seed: number];
+export type Board = [ax: number, ay: number, bx: number, by: number, high: number];
 /** What our own model of the real thing replaces. */
 const SHAPED = /^(art|statue|bust|fountain)/;
 const MOVED = 5, WIDEST = 1500, DUG: Record<string, number> = { hydrant: 4, stop: 7, shelter: 7 };
@@ -27,6 +30,14 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
   const at = (key: string) => { const had = here.get(key); if (had) return had; const made = standing(kinds, (rows[key] ?? []).filter(([kind, x, y]) => !(SHAPED.test(kinds[kind].name) && holds(x, y)))), [i, j] = key.split(",").map(Number); here.set(key, made); for (const l of (drawn && fences?.rows[key]) || []) { made.parts.push(...panels(l, i, j, fences?.names ?? [])); wall.add(run(l, i, j)); } return made; };
   for (const p of signalParts(data.signals)) at(cell(...(p.foot ?? [p.x, p.y]))).parts.push(p);
   for (const s of signalStands(data.signals)) at(cell(s.x, s.y)).stands.push(s);
+  const guests = new Map<string, { groups: Group[]; stands: Stand[]; wall: ReturnType<typeof barrier> }>();
+  const lend = (key: string, things: readonly Lent[], boards: readonly Board[]): void => {
+    const { parts, stands } = standing(kinds, things.flatMap(([called, ...at]): Row[] => { const kind = kinds.findIndex((k) => k.name === called); return kind < 0 ? [] : [[kind, ...at]]; })), own = barrier(), [i, j] = key.split(",").map(Number), shape = drawn ? fences?.names.indexOf("fence_board") ?? -1 : -1, cm = (v: number) => Math.round(v * 100);
+    for (const [ax, ay, bx, by, high] of shape < 0 ? [] : boards) { const l: Line = [shape, cm(high), cm(Math.abs(ax + by)) % 9973, cm(ax - i * CELL), cm(ay - j * CELL), cm(bx - ax), cm(by - ay)]; parts.push(...panels(l, i, j, fences?.names ?? [])); own.add(run(l, i, j)); }
+    guests.set(key, { groups: grouped(parts, (x, y) => height(x, y) ?? 0), stands, wall: own });
+    stale = true;
+  };
+  const back = (key: string): void => { stale = guests.delete(key) || stale; };
   let last = { x: 1e9, y: 1e9, lift: 0, wave: 0, month: 0, night: false }, stale = true, shown = 0;
   const step = (): void => {
     lids.step();
@@ -45,8 +56,14 @@ export const furniture = async (scene: THREE.Scene, blocks: Map<string, Block>, 
     if (!stale && wave === last.wave && month === last.month && night === last.night && Math.hypot(me.x - last.x, me.y - last.y, me.lift - last.lift) < MOVED) return;
     last = { x: me.x, y: me.y, lift: me.lift, wave, month, night };
     stale = false;
-    shown = set.show([...up.values()].flat(), me.x, me.y, me.lift, night, there);
+    shown = set.show([...up.values(), ...Array.from(guests.values(), (g) => g.groups)].flat(), me.x, me.y, me.lift, night, there);
   };
-  const posts = (x: number, y: number, room: number) => (there({ city: 1, months: ALWAYS }, x, y) ? wall.posts(x, y, room) : []);
-  return { step, posts, shown: () => shown, beds: set.beds, lids: lids.mesh };
+  const posts = (x: number, y: number, room: number): Post[] => {
+    const out: Post[] = there({ city: 1, months: ALWAYS }, x, y) ? wall.posts(x, y, room) : [], lent = guests.size ? guests.get(cell(x, y)) : undefined;
+    if (!lent) return out;
+    for (const s of lent.stands) if (Math.abs(s.x - x) < room + s.r && Math.abs(s.y - y) < room + s.r && there(s, s.x, s.y)) out.push(s);
+    if (there({ city: 1, months: ALWAYS }, x, y)) out.push(...lent.wall.posts(x, y, room));
+    return out;
+  };
+  return { step, posts, lend, back, shown: () => shown, beds: set.beds, lids: lids.mesh };
 };

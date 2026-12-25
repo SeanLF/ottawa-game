@@ -72,7 +72,7 @@ attribute vec3 node; flat varying float vShare; varying vec2 vAt; varying vec2 v
 ${here} vec2 rel1 = node.xy + position.xy * node.z, at1 = home1 + rel1; vec4 owner = node.z < 129.0 ? ownerAt(home1 + node.xy + 64.0) : vec4(0.0);
 vShare = owner.r; vHold = owner.g; vAt = at1; vNear = rel1 + mod(home1, 2048.0); transformed = vec3(rel1.x, highAt(at1) - position.z * (node.z * 0.05 + 3.0), -rel1.y);`, `${maps}${photo}${planned}
 flat varying float vShare; varying vec2 vAt; varying vec2 vNear; float wet1 = 0.0;
-vec4 edges1(int k, float s) { return smoothstep(vec4(-s), vec4(s), (texture(plans, onWin(vAt, k)) - 0.5) * uWin[k].z / 128.0); }`, {
+vec4 edges1(int k, float s) { s = min(s, uWin[k].z / 260.0); return smoothstep(vec4(-s), vec4(s), (texture(plans, onWin(vAt, k)) - 0.5) * uWin[k].z / 128.0); }`, {
     color_fragment: `${yields("vShare * nearBy(vAt)")}
 float dr = dreamAt(vAt), off1 = distance(vAt, uMe.xy), fine1 = 1.0 - smoothstep(18.0, 70.0, off1), pix1 = max(length(dFdx(vNear)), length(dFdy(vNear))), s1 = 0.06 + pix1 * 0.6, grit = 0.5, tuft = 0.5; vec2 near2 = mod(vNear, 2048.0);
 if (fine1 > 0.0) { grit = mix(0.5, noise2(near2 * 34.0) * 0.5 + noise2(near2 * 90.0) * 0.5, fine1); tuft = mix(0.5, noise2(near2 * 9.0) * 0.5 + noise2(near2 * 28.0) * 0.5, fine1); }
@@ -132,7 +132,7 @@ float growing(vec2 p) { float r = inWin(p, 1) > 0.5 ? textureLod(lands, onWin(p,
 ${here} float unit1 = node.z / ${(ROW * BASE).toFixed(1)}, size1 = unit1; vec2 id1 = floor((home1 + node.xy) / ${BASE.toFixed(1)} + 0.5) + spot * unit1, up1 = floor(id1 / (2.0 * unit1)) * 2.0 * unit1, cell1 = id1; float r1 = hash2(up1 + unit1 * 0.37); bool stays = distance(id1, up1 + unit1 * vec2(step(0.5, fract(r1 * 2.0)), step(0.5, r1))) < 0.5;
 for (int k = 0; k < 9; k++) { if (size1 < 1.5) break; size1 *= 0.5; float q = hash2(cell1 + size1 * 0.37); cell1 += size1 * vec2(step(0.5, fract(q * 2.0)), step(0.5, q)); }
 vec2 at1 = (cell1 + 0.15 + 0.7 * vec2(hash2(cell1 + 3.1), hash2(cell1.yx + 7.7))) * ${BASE.toFixed(1)}; vTone = vec3(hash2(cell1 + 0.5), hash2(cell1.yx + 17.0), 0.0);
-vec4 owner = ownerAt(at1); vShare = owner.r * nearBy(at1); vHold = owner.g;
+vec4 owner = ownerAt(at1); vShare = max(owner.r * nearBy(at1), owner.b); vHold = owner.g;
 float code1 = reachOf(at1) < 12280.0 ? textureLod(canopy, uvOf(at1, 12288.0), 0.0).r * 255.0 : growing(at1), dream1 = dreamAt(at1), wide1 = unit1 * ${BASE.toFixed(1)}, thick1 = reachOf(at1) < 12280.0 ? smoothstep(40.0, 150.0, textureLod(canopy, uvOf(at1, 12288.0), clamp(log2(wide1 / 12.0) + 1.0, 0.0, 6.0)).r * 255.0) : step(200.0, code1);
 float tall1 = code1 > 85.0 ? 4.5 + (code1 - 110.0) / 135.0 * 14.0 : code1 > 40.0 && vTone.y < 0.45 * dream1 ? 7.0 : 0.0; vec3 foot = vec3(at1.x, highAt(at1), -at1.y), eye1 = cameraPosition - foot; float grow1 = smoothstep(4.4, 6.0, length(eye1) / node.z);
 tall1 *= (0.75 + 0.6 * vTone.x) * mix(1.0, 1.3, dream1) * sprout(at1); wide1 *= mix(0.75, 1.4, thick1) * (stays ? 1.0 + grow1 : 1.0 - grow1); wide1 = min(max(wide1, step(0.01, wide1) * tall1 * 0.8 * min(1.0, stays ? 1.0 : 2.0 - 2.0 * grow1)), tall1 * 1.3 * unit1);
