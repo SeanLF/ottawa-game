@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { me, patch, uni } from "../core";
+import { me, patch, stands, uni } from "../core";
 import { lay } from "../decks";
 import { block, face, type Heap, heap, raise } from "../masonry";
 import { BRIDGE, nearest, type Path, rail, spot, type Timetable, TUNNEL } from "./timetable";
@@ -156,7 +156,7 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
     if (threads.length) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(threads, 3)); fine.push(new THREE.LineSegments(g, thread)); }
     for (const f of fine) group.add(f);
     group.visible = false;
-    scene.add(group);
+    scene.add(stands(group));
     pieces.push({ group, fine, when, x, y });
   };
   lines.forEach((path, k) => {

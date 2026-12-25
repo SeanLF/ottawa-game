@@ -2,7 +2,7 @@ import { corrected } from "./shops.ts";
 import * as THREE from "three";
 import { gather, release } from "../batch";
 import { type Beside, roofOf, wallDepth, wallMaterial } from "../buildings";
-import { blank, CELL, floats, me, mesh, opaque, uni } from "../core";
+import { blank, CELL, floats, me, mesh, opaque, stands, uni } from "../core";
 import { overhead, spanned } from "../decks";
 import { type Taken, taken, without } from "../rinks/clear";
 import { trodden } from "./trodden";
@@ -169,7 +169,7 @@ export const raise = async (i: number, j: number, { scene, marks, kinds, books, 
   if (lines) group.add(lines);
   water(group, d);
   tile.held = gather(scene, group, SHARED);
-  scene.add(group);
+  scene.add(stands(group));
   if (was && !was.gone && was.haveAir.value) { tile.air.value = was.air.value; tile.haveAir.value = 1; was.air.value = blank; } else aerial(tile, 512);
   roofs(scene, tile, { walls: W, roofs: R, links: floats(d.links ?? "") }, seed, skip);
   return tile;

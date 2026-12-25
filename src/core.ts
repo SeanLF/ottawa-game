@@ -97,6 +97,13 @@ export const image = async (src: string, colour: boolean, size = 0, flip = true)
   if (colour && chip) await upload(t);
   return t;
 };
+/** For a thing that never moves: its place and those of its parts are worked out once, when they come, and not in every frame again. Whoever moves it all the same calls `updateMatrix` himself. */
+export const stands = <T extends THREE.Object3D>(root: T): T => {
+  const settle = (o: THREE.Object3D): void => { o.traverse((p) => { p.updateMatrix(); p.matrixAutoUpdate = false; if (!("isMesh" in p)) p.addEventListener("childadded", ({ child }) => { settle(child); child.updateMatrixWorld(true); }); }); };
+  settle(root);
+  root.updateMatrixWorld(true);
+  return root;
+};
 export const mesh = (at: number[], index: number[] | null, extra: Record<string, [list: number[] | Float32Array, width: number]>, material: THREE.Material, depth: THREE.Material | null, shadow: boolean): THREE.Mesh => {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));

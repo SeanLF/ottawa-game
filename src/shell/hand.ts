@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { closed, joined, opened } from "../purse/rules.ts";
 
 export const MOST = 4e6, HERE = "last here";
-const LIFE = 60000, HELD = 8, NOTES = "unsent notes", DRAFT = "note for later", number = z.number(), words = z.string().optional();
-const kept = z.strictObject({ world: words, controls: words, guide: words, stats: words, veil: words, [NOTES]: words, [DRAFT]: words });
+const LIFE = 60000, HELD = 8, NOTES = "unsent notes", DRAFT = "note for later", PURSE = "purse", number = z.number(), words = z.string().optional();
+const kept = z.strictObject({ world: words, controls: words, guide: words, stats: words, veil: words, [NOTES]: words, [DRAFT]: words, [PURSE]: words });
 const bundle = z.strictObject({ v: z.literal(1), here: number, me: z.strictObject({ x: number, y: number, look: number, tilt: number, lift: number, dream: number, indoors: number.nullable() }), kept });
 const notes = z.array(z.looseObject({ id: z.string() }));
 export type Bundle = z.infer<typeof bundle>;
@@ -23,7 +24,8 @@ export const unpack = (store: Store, { here, kept: theirs }: Bundle): void => {
   const put = (k: string, v: string | undefined): void => { if (v === undefined) store.removeItem(k); else store.setItem(k, v); };
   const all = new Map([...notesOf(store.getItem(NOTES)), ...notesOf(theirs[NOTES])].map((n) => [n.id, n]));
   put(NOTES, all.size ? JSON.stringify([...all.values()]) : undefined);
-  if (here >= Number(store.getItem(HERE))) for (const k of TRAVELS) { if (k !== NOTES) put(k, theirs[k]); }
+  if (store.getItem(PURSE) ?? theirs[PURSE]) put(PURSE, closed(joined(opened(store.getItem(PURSE)), opened(theirs[PURSE]))));
+  if (here >= Number(store.getItem(HERE))) for (const k of TRAVELS) { if (k !== NOTES && k !== PURSE) put(k, theirs[k]); }
   else if (!store.getItem(DRAFT)) put(DRAFT, theirs[DRAFT]);
 };
 

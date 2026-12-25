@@ -70,6 +70,17 @@ test("the cloakroom never holds more than eight", () => {
   const room = cloakroom(() => 0, () => `id-${n++}`), ids = Array.from({ length: 9 }, (_, k) => room.give(`coat ${k}`));
   assert.deepEqual(ids.map((id) => room.take(id) !== null), [false, true, true, true, true, true, true, true, true]);
 });
+test("money from both names comes together, and a window from before the purse takes none away", () => {
+  const line = (id: string, at: number, sum: number) => ({ id, at, sum, says: "x" }), of = (...all: object[]) => JSON.stringify({ entries: all }), sums = (s: Store) => (JSON.parse(s.getItem("purse") ?? "{}") as { entries: { sum: number }[] }).entries.reduce((n, e) => n + e.sum, 0);
+  const a = cupboard({ [HERE]: "1", purse: of(line("p", 1, 70), line("q", 2, 40)) }), b = cupboard({ [HERE]: "5", purse: of(line("p", 1, 70), line("r", 3, -30)) });
+  move(a, b, 6);
+  assert.equal(sums(b), 280);
+  move(cupboard({ [HERE]: "9" }), b, 10);
+  assert.equal(sums(b), 280);
+  const empty = cupboard();
+  move(cupboard({ [HERE]: "1" }), empty, 2);
+  assert.equal(empty.getItem("purse"), null);
+});
 const YOUNGER = ["everything", "ease", "feats", "quick", "skills", "zombies"];
 test("a window from before the achievements and the best round leaves the ones he has", () => {
   const old = cupboard({ [HERE]: "5", world: "old" }), newer = cupboard({ [HERE]: "1", feats: "{\"won\":{\"sky\":1}}", zombies: "{\"lasts\":90,\"hits\":4}" });

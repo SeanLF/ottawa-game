@@ -11,6 +11,6 @@ export const banks = new Map<string, Bank>();
 /** What the page must know of it before he sits: whether a seat is offered to him. */
 export const offered = { now: false, seated: false, /** He rides along on something, so nothing on the street minds him. */ carried: false, /** He is in it and looks out with his own eyes. */ within: false, /** He is on his way into it, so it stops for him. */ boards: false, /** Something that stands only for a moment is offered: it goes before what he could take. */ ride: false, /** There is something that he could take. */ prize: false, /** What the other key says of the bus or tram that is there as well. */ second: null as string | null, /** The place beside a driver that he can have with the other key. */ fare: null as (() => Seat) | null, /** The law takes him down from what he rides along on. */ off: false };
 
-const HANDS = ["take", "use", "lace", "sit", "reload"];
+const HANDS = ["take", "use", "lace", "shop", "sit", "reload"];
 /** What a tap of the hand button tries, in this order: it does what the notice on the screen says, and in a seat it lets him up. */
 export const taps = ({ now, seated }: { now: boolean; seated: boolean }): string[] => (now || seated ? ["sit", ...HANDS.filter((a) => a !== "sit")] : HANDS);
