@@ -79,7 +79,8 @@ import { rainfall, snowfall } from "./snowfall";
 import { stats } from "./stats";
 import { murmur } from "./sound/murmur";
 import { stonework } from "./stone/stone";
-import { type Named, streetAt } from "./streets";
+import { toLocal } from "./frame";
+import { formerly, type Named, streetAt } from "./streets";
 import { alarms } from "./harm/alarm";
 import { taking } from "./taking";
 import { stands } from "./taking/around";
@@ -170,6 +171,8 @@ laid.then(async () => {
   for (const d of decks) { deck(all, d); const g = all.children[all.children.length - 1], held = gather(scene, g, SHARED); doors.stands(held); if (g.children.length) scene.add(g); if (!d.closed && younger(d)) goes(held, g); }
 });
 let roads: Named[] = [];
+/** The streets by their names, of the time he is in. */
+const ways = (): Named[] => (past() ? formerly(toLocal) : roads);
 const named = json<Named[]>("/names").then((l) => { roads = l; });
 const homes = houses(scene, { block: (i, j) => stand().get(name(i, j)), together: doors.together });
 const marked = landmarks(scene, () => curtain.phase === "open"), known = Promise.all([marked, json<Record<string, number>>("/kinds"), faces(scene, (own) => put.books.redone(own) || homes.has(own) || past()), dug]), sights = late("sights", known);
@@ -219,7 +222,7 @@ const pointer = hands(canvas, { glide: beat.twice, stride: walker.stride, tap: (
   const room = walker.indoors(), h = room ? room.hit(x, y) : hit(x, y);
   if (h) { walker.visit(h); aim = h; (room?.pin ?? pin).press(); }
 } });
-tell.start({ canvas, camera, things: put, pointer: pointer.at, hit: (x, y) => { const room = walker.indoors(); return room ? room.hit(x, y) : hit(x, y); }, around: () => blocks.values(), street: (x, y) => streetAt(roads, x, y),
+tell.start({ canvas, camera, things: put, pointer: pointer.at, hit: (x, y) => { const room = walker.indoors(); return room ? room.hit(x, y) : hit(x, y); }, around: () => blocks.values(), street: (x, y) => streetAt(ways(), x, y),
   called: (own) => put.books.called(own) || (sights.now?.[0].list.find((m) => m.own.includes(own))?.name ?? ""), room: (x, y, z) => { const room = walker.indoors(); return room ? room.called(x, y, z) : null; },
   bodies: () => bodiesOf([...(wheels.now?.rides ?? []), ...frost.small()], buses.now?.rides ?? [], crowd.now?.people ?? [], (x, y) => deckAt(x, y) ?? land.height(x, y) ?? 0) });
 const point = (dt: number): void => {
@@ -324,7 +327,7 @@ const leave: typeof walker.leave = (x, y, down = true, more = {}) => {
   me.indoors = null;
   walker.put(x, y, { ...more, lift: more.lift ?? (down ? 0 : me.lift) });
 };
-const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave, enter: walker.enter, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: halls, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: () => roads, shown: () => curtain.phase === "open", share: () => curtain.share });
+const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave, enter: walker.enter, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: halls, clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: ways, shown: () => curtain.phase === "open", share: () => curtain.share });
 known.catch(() => ui.broken());
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine)), start = performance.now();
 input.on("stats", nerd.cycle);
@@ -372,7 +375,7 @@ const fit = (): void => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 };
-const find = (now: number): void => { if (now > told) { told = now + 300; street = streetAt(roads, me.x, me.y); } };
+const find = (now: number): void => { if (now > told) { told = now + 300; street = streetAt(ways(), me.x, me.y); } };
 const measure = (raw: number): void => {
   count += 1;
   slow += raw;

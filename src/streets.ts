@@ -1,4 +1,10 @@
 export type Named = [name: string, line: number[]];
+/** The streets of 1893 and their names of then, read once he first goes there. */
+let then: Named[] | null = null;
+export const formerly = (toLocal: (lng: number, lat: number) => readonly [number, number]): Named[] => {
+  if (!then) { then = []; import("./old/map.json").then(({ default: { street } }) => { then = street.features.flatMap(({ properties, geometry }) => ("name" in properties && properties.name ? [[properties.name, geometry.coordinates.flatMap(([lng, lat]) => [...toLocal(lng, lat)])] as Named] : [])); }, () => { then = null; }); }
+  return then;
+};
 const NEAR = 30;
 export const streetAt = (roads: Named[], x: number, y: number): string => {
   let best = NEAR, text = "";

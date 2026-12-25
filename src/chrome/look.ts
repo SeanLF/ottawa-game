@@ -16,9 +16,15 @@ const night: typeof today = {
   edge: "#121416", lane: "#79828d", main: "#98a2ae", fast: "#c09a45", path: "#87919c", rail: "#6d757e",
   text: "#eceff2", halo: "#14171a", wet: "#b4dcf8", place: "#ffffff", photo: "#5aa9ff",
 };
-export type Look = "today" | "dream" | "night";
-export const looks: Record<Look, typeof today> = { today, dream, night };
-export const lookOf = (dreaming: boolean, dark: boolean): Look => (dark ? "night" : dreaming ? "dream" : "today");
+/** The town of 1893, in the soft colours of a map on paper. */
+const old: typeof today = {
+  land: "#f1eadb", park: "#dfe3c6", wood: "#d3dab8", water: "#b7d0d3", building: "#cfa88c", rim: "#b98f73",
+  edge: "#d3c7ae", lane: "#fffaf0", main: "#fffaf0", fast: "#fffaf0", path: "#e8dfca", rail: "#7d6c58",
+  text: "#5f4f3d", halo: "#fbf6ea", wet: "#47727a", place: "#3b2f23", photo: "#1a7bf2",
+};
+export type Look = "today" | "dream" | "night" | "old" | "old night";
+export const looks: Record<Look, typeof today> = { today, dream, night, old, "old night": night };
+export const lookOf = (dreaming: boolean, dark: boolean, then = false): Look => (then ? (dark ? "old night" : "old") : dark ? "night" : dreaming ? "dream" : "today");
 type Tone = keyof typeof today;
 const wear: [RegExp, Tone, Tone?][] = [
   [/^background$/, "land"],
@@ -32,7 +38,12 @@ const wear: [RegExp, Tone, Tone?][] = [
   [/^(road|bridge)_(secondary_tertiary|trunk_primary)$/, "main"],
   [/^(road|bridge)_motorway(_link)?$/, "fast"],
   [/^(road|bridge)_major_rail$/, "rail"],
-  [/^highway-name-(minor|major)$/, "text", "halo"],
+  [/^then-casing$/, "edge"],
+  [/^then-(street|sleepers)$/, "lane"],
+  [/^then-rail$/, "rail"],
+  [/^then-house$/, "building", "rim"],
+  [/^then-water$/, "water"],
+  [/^(highway-name-(minor|major)|then-name)$/, "text", "halo"],
   [/^water_name_(line|point)_label$/, "wet", "halo"],
   [/^(label_(city|city_capital|town)|landmarks)$/, "place", "halo"],
 ];
@@ -71,7 +82,11 @@ export const stages = (layers: LayerSpecification[]): Laid[][] => {
     return before ? { layer, before } : { layer };
   }));
 };
+/** What of the map of today was not there in 1893. */
+const younger = /^(park|landcover_.*|landuse_.*|building|highway-name-.*|(road|bridge)_.*)$/;
 export const dress = (map: Chart, look: Look) => {
+  const then = look.startsWith("old");
+  for (const { id } of map.getStyle().layers) if (younger.test(id) || id.startsWith("then-")) map.setLayoutProperty(id, "visibility", id.startsWith("then-") === then ? "visible" : "none");
   for (const layer of map.getStyle().layers) for (const [key, value] of Object.entries(colours(layer, looks[look]))) map.setPaintProperty(layer.id, key as never, value as never);
 };
 export const photoColour = today.photo;

@@ -15,7 +15,7 @@ export const nearestOn = (ax: number, ay: number, bx: number, by: number, x: num
 };
 
 export type Road = [string, number[]];
-export interface Landmark { name: string; mx: number; my: number; r: number }
+export interface Landmark { name: string; mx: number; my: number; r: number; own: number[]; file: string }
 export interface Plan { spot(): Spot; towards?(from: Spot): Spot; tilt?: number; needs: Spot[]; room?(): Room | null; inside?: boolean }
 
 export const landmarks: Promise<Landmark[]> = fetch("/models/index.json").then((r) => r.json()).then((l: Landmark[]) => {

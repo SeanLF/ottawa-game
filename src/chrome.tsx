@@ -9,6 +9,7 @@ import type { Sign } from "./signs";
 import { northOffset } from "./frame";
 import { light } from "./light";
 import { skies } from "./skies";
+import { missing } from "./old/stock";
 import { past } from "./past";
 import { creditAt, works } from "./works";
 import { world as record } from "./world";
@@ -35,10 +36,11 @@ export interface World {
 const world: World = { me, still, tiles: new Map(), busy: new Map(), decks: [], go: (x, y) => { Object.assign(me, { x, y }); }, clearSpot: (x, y) => [x, y], solid: () => false, turn: () => { me.dream = me.dream ? 0 : 1; }, tour: () => null, speed: () => 0, street: () => "", there: () => false, roads: () => [], shown: () => false, share: () => 0, mall: () => null, enter: () => {} };
 let marks: Landmark[] = [], attached = false;
 landmarks.then((l) => { marks = l; });
+const gone = (m: Landmark): boolean => past() && missing(m);
 const place = () => {
-  const named = deckName(world.decks, me) || english(world.street());
+  const named = (past() ? "" : deckName(world.decks, me)) || english(world.street());
   if (named) return named;
-  const [near] = marks.map((m) => ({ m, far: away(me, { x: m.mx, y: m.my }) - m.r })).sort((a, b) => a.far - b.far);
+  const [near] = marks.filter((m) => !gone(m)).map((m) => ({ m, far: away(me, { x: m.mx, y: m.my }) - m.r })).sort((a, b) => a.far - b.far);
   return near && near.far < 90 ? near.m.name : "";
 };
 const tick = () => {
