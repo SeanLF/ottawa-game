@@ -1,6 +1,7 @@
 import { lights } from "../chrome/lights";
 import { me, uni } from "../core";
 import type { Folk, Order, Person } from "../folk";
+import { past } from "../past";
 import { headingTo } from "../people/steer";
 import table from "../people/wardrobe.json" with { type: "json" };
 import { apart, aside, type Chase, departs, duty, pointed, type Duty, type Force, type Gait, gait, gripped, missing, post, RING, ROOMY, sees, type Spot, waitsRound } from "./chase.ts";
@@ -17,7 +18,7 @@ export const officers = async (stage: Pick<Site, "free" | "view"> & { crowd: () 
   await crowd.learn("officer-1");
   await crowd.learn("rider-1");
   const armed = stage.view ? await sidearms(stage.view.scene, crowd) : null, wounds = new Map<Person, number>();
-  const { fallen } = stage, on = new Map<Person, Beat>(), home = new Map<Person, number>(), wall = (x: number, y: number): boolean => !stage.free(x, y);
+  const { fallen } = stage, all = comes.map(({ foot, horse: rides }) => ({ foot: 0, horse: foot + rides })), on = new Map<Person, Beat>(), home = new Map<Person, number>(), wall = (x: number, y: number): boolean => !stage.free(x, y);
   let flees = false, waits = 0, turn = 0, hand: number | null = null, last: Spot = { x: me.x, y: me.y }, called = -99, beat = 0;
   const mounted = (act: Gait): Pick<Order, "act" | "mount"> => ({ act: `horse-${act}`, mount: { kind: horse, act } });
   const riders = who.filter((id) => id.startsWith("Male"));
@@ -44,7 +45,7 @@ export const officers = async (stage: Pick<Site, "free" | "view"> & { crowd: () 
       if (!leaves || !here) { if (on.size) part(); return { seen: false, held: null, arrows: [], hits: [] }; }
       if (!on.size) last = { x: me.x, y: me.y };
       for (const p of crowd.people) if (!on.has(p) && !home.has(p) && !fallen(p) && (stage.serves(p) || crowd.nameOf(p).endsWith(SUIT)) && Math.hypot(p.x - me.x, p.y - me.y) < rules.eyes) on.set(p, { does: "walks", since: t, heading: p.face, sees: false, looks: 0, rides: false, far: Infinity, fell: -Infinity, struck: -Infinity, shoots: 0, fired: -Infinity });
-      const horses = [...on.values()].filter((b) => b.rides).length, next = (waits -= dt) < 0 ? missing(comes, leaves, { foot: on.size - horses, horse: horses }) : null;
+      const horses = [...on.values()].filter((b) => b.rides).length, next = (waits -= dt) < 0 ? missing(past() ? all : comes, leaves, { foot: on.size - horses, horse: horses }) : null;
       if (next) { waits = NEXT; send(next === "horse"); }
       let seen = false, near = false;
       const hits: Part[] = [];

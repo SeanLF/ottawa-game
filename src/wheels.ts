@@ -4,12 +4,13 @@ import { TURN } from "./beacons";
 import { sunWay, uni } from "./core";
 import { battered, HARMED, harmUniform } from "./harm/battered";
 import { cracks, glazed, models, nearest } from "./harm/harm.ts";
+import type { Drawn } from "./old/drawn.ts";
 import type { Machine } from "./plough";
 import frame from "./people/bikes.json";
 import { coated } from "./taking/livery.ts";
 
 export type Part = [code: number, x: number, y: number, z: number];
-export interface Vehicle extends Machine { file?: string; parts?: (Part | null)[]; farParts?: (Part | null)[]; wheels?: [x: number, y: number, z: number, r: number][]; fit?: string; gear?: number; base?: number }
+export interface Vehicle extends Machine { file?: string; parts?: (Part | null)[]; farParts?: (Part | null)[]; wheels?: [x: number, y: number, z: number, r: number][]; fit?: string; gear?: number; base?: number; /** A horse pulls it. */ drawn?: Drawn }
 export interface Yard { list: Vehicle[]; cars: THREE.BatchedMesh; shade: THREE.BatchedMesh; shapeAt: number[]; shadeAt: number[]; slots: number[]; harm: ReturnType<typeof battered> }
 const files = new Map<string, string>(Object.entries(frame.bikes).flatMap(([id, spec]) => ("file" in spec ? [[`bike-${id}`, spec.file] as const] : [])));
 const axis = frame.headAngle * Math.PI / 180, seat = frame.seatAngle * Math.PI / 180, f = (n: number) => n.toFixed(5);
@@ -29,6 +30,8 @@ void snowGear(float code, inout vec3 p, inout vec3 n, vec4 own) {
   if (code < 10.5) { vec3 was = beltAt(gear.y, gear.z, gear.w), now = beltAt(gear.y - belt, gear.z, gear.w), pin = vec3(0.0, was.x + 0.01, was.y + gear.x - code); float by = now.z - was.z; p = aboutX(p - pin, by) + vec3(0.0, now.x + 0.01, now.y + gear.x - code); n = aboutX(n, by); }
   else if (code < 12.5) { vec3 pin = vec3(0.0, gear.yz); p = aboutX(p - pin, belt / gear.w) + pin; n = aboutX(n, belt / gear.w); }
   else if (code < 13.5) { vec3 pin = vec3(0.0, gear.zw); p = aboutY(aboutX(aboutY(p - pin, -gear.y), own.z), gear.y) + pin; n = aboutY(aboutX(aboutY(n, -gear.y), own.z), gear.y); }
+  else if (code > 17.5) { vec3 pin = vec3(0.0, 0.0, gear.w); p = own.w > 0.02 ? vec3(0.0, 1.0, gear.y) : mix(p, aboutY(p - pin, own.z) + pin, clamp((p.z - gear.y) / (gear.z - gear.y), 0.0, 1.0)); }
+  else if (code > 16.5) { vec3 pin = vec3(0.0, gear.y, gear.w); float fall = gear.z * own.w; p = aboutY(aboutX(p - pin, fall), own.z) + pin; n = aboutY(aboutX(n, fall), own.z); }
   else if (code > 15.5) { float churn = own.y * 2.4; vec3 pin = vec3(0.0, gear.zw); p = aboutY(aboutX(aboutY(p - pin, -gear.y), churn), gear.y) + pin; n = aboutY(aboutX(aboutY(n, -gear.y), churn), gear.y); }
   else if (code > 14.5) { float side = floor(own.w / 2000.0) * 0.0314159265; vec3 pin = vec3(0.0, 0.0, gear.w); p = aboutY(p - pin, side) + pin; n = aboutY(n, side); }
   else { vec3 pin = vec3(0.0, gear.zw); p = aboutX(p - pin, -gear.y * lift) + pin; n = aboutX(n, -gear.y * lift); }

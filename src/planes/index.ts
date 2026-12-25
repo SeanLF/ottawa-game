@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { me, uni } from "../core";
 import { hash } from "../design/compose";
+import { past } from "../past";
 import { world } from "../world";
 import { field } from "./field";
 import { hear, lost, type Report, report, type Row, type Track, where } from "./flight";
@@ -51,7 +52,7 @@ export const planes = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera
   const step = (dt: number): void => {
     const now = clock(), dream = me.dream > 0.5, { now: minute, month } = world.get(), real = minute && live && !dream, eye = camera.position, near = Math.hypot(me.x - FIELD[0], me.y - FIELD[1]);
     ask(now);
-    const moving = real ? heard(now, dt) : invented(now, dream), still = standing(dream).filter((s) => !moving.some((m) => !m.flies && Math.hypot(m.x - s.x, m.y - s.y) < STAND)), cold = month < 4 || month > 10 ? HIGH : HIGH + 700;
+    const none = past(), moving = none ? [] : real ? heard(now, dt) : invented(now, dream), still = none ? [] : standing(dream).filter((s) => !moving.some((m) => !m.flies && Math.hypot(m.x - s.x, m.y - s.y) < STAND)), cold = month < 4 || month > 10 ? HIGH : HIGH + 700;
     for (const mesh of all) mesh.count = 0;
     let nearest = Infinity;
     for (const s of [...moving, ...(near < SHOWN * 4 ? still : [])]) {

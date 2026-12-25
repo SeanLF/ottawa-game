@@ -7,6 +7,14 @@
     "sees": { "turns": 5, "stands": 4, "flees": 2 },
     "pace": 1.7, "top": 18, "pull": 2.3, "close": 0.45
   },
+  "carts": {
+    "starts": [0.3, 0.8], "calms": [25, 50], "eases": [8, 14], "stuck": 2.5, "safe": 150, "near": 60,
+    "ahead": { "flees": 3, "stands": 2 },
+    "behind": { "flees": 9, "stands": 0.6 },
+    "jammed": { "stands": 1 },
+    "sees": { "stands": 4, "flees": 3 },
+    "pace": 2.7, "top": 9.5, "pull": 3.2, "close": 0.5
+  },
   "bikes": {
     "starts": [0.25, 0.55], "calms": [30, 60], "eases": [8, 14], "stuck": 2, "safe": 130, "near": 45,
     "ahead": { "turns": 6, "leaves": 3, "flees": 0.6 },
