@@ -11,6 +11,8 @@ export const sees = (from: Spot, to: Spot, eyes: number, wall: (x: number, y: nu
   for (let k = 1; k < n; k += 1) if (wall(from.x + ((to.x - from.x) * k) / n, from.y + ((to.y - from.y) * k) / n)) return false;
   return true;
 };
+/** Whether a rider who has turned back may be taken off the street: nobody here sees him any more. */
+export const departs = (me: Spot, p: Spot, wall: (x: number, y: number) => boolean): boolean => Math.hypot(p.x - me.x, p.y - me.y) > 10 && !sees(me, p, 60, wall);
 /** At one leaf an officer walks towards him and calls now and then; from two on they run. Within reach it is a hand on the shoulder. */
 export const duty = ({ leaves, far, since, t, sees: seen, rides = false }: { leaves: number; far: number; since: number; t: number; sees: boolean; rides?: boolean }, { holds, leans }: Chase): { does: Duty; since: number } => {
   if (seen && far < (rides ? leans : holds)) return { does: "catches", since: t };
