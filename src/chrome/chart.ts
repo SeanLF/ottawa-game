@@ -5,7 +5,7 @@ import type { World } from "../chrome";
 import { input } from "../controls";
 import { northOffset, toLngLat, toLocal } from "../frame";
 import { floors } from "./floors";
-import { dress, quiet, styleUrl } from "./look";
+import { dress, type Look, lookOf, quiet, styleUrl } from "./look";
 import { type Landmark, landmarks, type Plan, type Spot, spotOn, viewOf } from "./places";
 import { see, show } from "./view";
 
@@ -43,8 +43,9 @@ export const chart = (world: World, element: HTMLElement, pin: HTMLElement, hand
     hands.visit(one ? viewOf(world, one) : spotOn(world, { x, y }));
   });
 
-  let ready = false, worn: boolean | null = null, px = me.x, py = me.y, pl = NaN;
-  const colour = () => { if (ready && worn !== !!me.dream) { dress(map, worn = !!me.dream); rooms.dress(worn); } };
+  let ready = false, worn: Look | null = null, px = me.x, py = me.y, pl = NaN;
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const colour = () => { const next = lookOf(!!me.dream, dark.matches && see("night")); if (ready && worn !== next) { dress(map, worn = next); rooms.dress(next); } };
   let marks: Landmark[] = [];
   map.on("style.load", async () => {
     marks = await landmarks;

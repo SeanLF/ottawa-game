@@ -9,6 +9,7 @@ const serve = (q, r) => {
   if (q.url === "/before") { r.writeHead(200, { "content-type": "text/html" }).end("<!doctype html><title>before</title>"); return; }
   if (away(q)) { q.socket.destroy(); return; }
   if (mode === "lost" && q.url.startsWith("/city/hand/")) return;
+  if (mode === "stuck" && q.headers["sec-fetch-dest"] === "document" && q.headers.host.startsWith("localhost")) return;
   const { pathname } = new URL(q.url, "http://here");
   if (pathname === "/") { r.writeHead(200, { "content-type": "text/html", "cache-control": "no-store" }).end(readFileSync(`${dir}/index.html`, "utf8").replace(/(\/assets\/index-[\w-]+\.js)"/, `$1?n=${build}"`)); return; }
   if (existsSync(dir + pathname)) { r.writeHead(200, { "content-type": KIND[extname(pathname)] ?? "application/octet-stream" }).end(readFileSync(dir + pathname)); return; }

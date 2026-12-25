@@ -2,7 +2,7 @@ import base64, json, pathlib, subprocess, sys
 from playwright.sync_api import sync_playwright
 here = pathlib.Path(__file__).resolve().parent
 mode, port, out = sys.argv[1], sys.argv[2], pathlib.Path(sys.argv[3])
-kinds = sys.argv[4].split(",") if len(sys.argv) > 4 else ["maple", "oak", "linden", "locust", "elm", "birch", "spruce", "willow", "bloom"]
+kinds = sys.argv[4].split(",") if len(sys.argv) > 4 and mode != "bush" else ["maple", "oak", "linden", "locust", "elm", "birch", "spruce", "willow", "bloom"]
 with sync_playwright() as p:
     b = p.chromium.launch(headless=True, executable_path="/Users/sean/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell", args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
     g = b.new_page(viewport={"width": 1800, "height": 1240})
@@ -14,6 +14,11 @@ with sync_playwright() as p:
         for part in ("near", "middle"):
             print(part, g.evaluate("([k, p]) => show(k, p)", [kinds, part]))
             g.screenshot(path=f"{out}-{part}.png")
+    elif mode == "bush":
+        d = g.evaluate("() => bush()")
+        (raw := pathlib.Path(sys.argv[4]) / "bush.glb").write_bytes(base64.b64decode(d["glb"]))
+        subprocess.run(["node", here / "pack.mjs", raw, out / "bush.glb"], check=True)
+        print(d["shape"], d["tris"])
     else:
         raw = pathlib.Path(sys.argv[5])
         for name in ("oak", "birch", "pine", "willow"):
