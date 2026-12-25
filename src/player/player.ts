@@ -23,7 +23,7 @@ import { hold } from "./hold";
 import { type Air, PULL } from "./leaps.ts";
 import { knocked } from "../rides/knock.ts";
 import { allowed, along, around as fold, closed, longOf, room as roomAhead, pairs } from "../rides/gangline.ts";
-import { type Footing, iced, waits } from "../rides/needs.ts";
+import { type Footing, footingOn, iced, waits } from "../rides/needs.ts";
 import type { Kerb } from "../roads";
 import { feet, ridden, trained } from "../skills";
 import { build, crowdPace, G, type Motion, parked, roll, rowOn, rows, steered, steps, walk, type Vehicle, type Wheels, type Wish, wrap } from "./move.ts";
@@ -84,7 +84,7 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
   const indoors = () => (me.indoors === null || me.indoors === undefined ? null : mall());
   const own = (ride: Vehicle): Wheels => ridden(ride, rowOn(ride, footing, taken.now?.ride === ride ? taken.now.model : undefined));
   /** The ride he is on now: none indoors, and none where the ground, the season or the time does not have it. Then he goes on foot until it does. */
-  const riding = (): Vehicle | null => { const { ride } = world.get(); return ride === "walk" || left || narrow || indoors() || (rows[ride].later && past() && !cheat.on) || (rows[ride].needs && (waits(rows[ride].needs, uni.uSeason.value.x) !== null || (rows[ride].paved && footing === null))) ? null : ride; };
+  const riding = (): Vehicle | null => { const { ride } = world.get(); return ride === "walk" || left || narrow || indoors() || (rows[ride].later && past() && !cheat.on) || (rows[ride].needs && (waits(rows[ride].needs, uni.uSeason.value.x) !== null || (rows[ride].ground && footing === null))) ? null : ride; };
   const run = dash(walks, { height, far, deck: deckAt, solid, known: (x, y) => at(x, y) !== undefined, above, ready, clearSpot }), touched = wake();
   let cuts = 0, landing: { x: number; y: number; more: More } | null = null;
   const place = (x: number, y: number, { face, tilt, lift }: More): void => {
@@ -378,11 +378,11 @@ export const player = ({ blocks, land, camera, mall, rides, yields, decks, peopl
     if (spot) go(...spot, true, { seen: true, face: Math.atan2(spot[1] - me.y, spot[0] - me.x) });
   };
   const onIce = (x: number, y: number): boolean => iced(ice(x, y), deckAt(x, y), eye === null ? null : eye + me.lift);
-  /** Blades stay on for a moment over a crack in the paving, so that he does not change shoes at every joint. */
+  /** Off his ground he goes on for a moment, so that a crack in the paving does not stop him. */
   const stood = (dt: number): void => {
     const { ride } = world.get(), row = ride === "walk" ? null : rows[ride];
-    if (!row?.paved || !row.stroke) { footing = null; return; }
-    const now = onIce(me.x, me.y) ? "ice" : waits(["dry"], uni.uSeason.value.x) ? null : deckAt(me.x, me.y) !== null ? "smooth" : paved(me.x, me.y);
+    if (!row?.ground || !row.stroke) { footing = null; return; }
+    const now = footingOn(row.ground, { ice: onIce(me.x, me.y), dry: waits(["dry"], uni.uSeason.value.x) === null, deck: deckAt(me.x, me.y) !== null, paved: () => paved(me.x, me.y) });
     if (now === undefined) return;
     turned = now === footing ? 0 : turned + dt;
     if (turned > (now === null ? row.stroke.gone : 0.1)) { footing = now; turned = 0; }
