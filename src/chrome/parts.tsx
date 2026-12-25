@@ -19,6 +19,7 @@ import { Skeleton } from "./ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "./ui/select";
 import { Slider } from "./ui/slider";
 import { Switch } from "./ui/switch";
+import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Toggle } from "./ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
@@ -141,7 +142,7 @@ const Field = ({ says, path, bare, children }: { says: string; path: string; bar
 );
 export const copy = (text: string, says = `Copied ${text}`) => { navigator.clipboard.writeText(text).then(() => note({ symbol: "checkmark", says }), (e) => { console.warn("not copied", String(e)); note({ symbol: "xmark", says: "The browser did not let the page copy" }); }); };
 const Pill = ({ says, path, symbol, on, set }: { says: string; path: string; symbol: string; on: boolean; set: (on: boolean) => void }) => (
-  <div {...useHere(path)} className="group/field aim flex min-w-0 flex-1 rounded-lg">
+  <div {...useHere(path)} data-plain className="group/field aim -m-1 flex min-w-0 flex-1 rounded-xl p-1">
     <Toggle pressed={on} onPressedChange={set} className="h-7.5 min-w-0 flex-1 gap-1 rounded-lg border border-input bg-transparent! px-1! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:border-transparent aria-pressed:bg-primary! aria-pressed:text-primary-foreground touch:h-10 group-data-wide/rows:h-9 group-data-wide/rows:gap-1.5 group-data-wide/rows:text-sm"><Sf name={symbol} className="size-3.5" />{says}</Toggle>
   </div>
 );
@@ -193,7 +194,7 @@ export const { registry } = defineRegistry(catalog, {
     PadCard: ({ props, children }) => <ul data-dot={props.dot.join()}>{children}</ul>,
     Weather: () => <Weather />,
     Group: ({ props, children }) => props.says === null ? <div className="border-border py-1.5 not-first:border-t group-data-wide/rows:border-0 group-data-wide/rows:py-0">{children}</div> : <section aria-label={props.says} className="mt-6 first:mt-0"><h3 className="mb-2 px-3 text-sm font-semibold text-muted-foreground">{props.says}</h3><div className="divide-y divide-border rounded-xl bg-muted">{children}</div></section>,
-    Scenes: ({ props, children }) => <div role="group" aria-label={props.says} className="flex gap-3">{children}</div>,
+    Scenes: ({ props, children }) => <div role="group" aria-label={props.says} className="chooses flex gap-3 group-data-wide/rows:gap-5"><Glide on="[aria-pressed=true]" className="frame" />{children}</div>,
     Scene: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.of ?? undefined, bindings?.of);
       return <Scene says={props.says} path={props.path} picture={props.picture} on={value === props.is} set={() => set(props.is)} />;
@@ -211,8 +212,9 @@ export const { registry } = defineRegistry(catalog, {
     ToggleGroup: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
       return (
-        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className="flex w-full rounded-lg bg-muted p-0.5 group-data-wide/rows:w-84">
-          {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-96 aria-pressed:bg-raised! aria-pressed:text-foreground aria-pressed:shadow-lift touch:h-9">{o.label}</ToggleGroupItem>)}
+        <ToggleGroup spacing={0} value={value ? [value] : []} onValueChange={([v]) => { if (v) set(v); }} className="chooses flex w-full rounded-lg bg-muted p-0.5 group-data-wide/rows:w-84">
+          <Glide on="[aria-pressed=true]" className="thumb" />
+          {props.items.map((o) => <ToggleGroupItem key={o.value} value={o.value} className="h-7 min-w-0 flex-1 rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground relative z-1 hover:text-foreground active:scale-96 aria-pressed:text-foreground touch:h-9">{o.label}</ToggleGroupItem>)}
         </ToggleGroup>
       );
     },

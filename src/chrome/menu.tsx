@@ -25,6 +25,7 @@ import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { Kbd } from "./ui/kbd";
 import { Progress } from "./ui/progress";
+import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { show, type Tab, TABS, useFrame, useView } from "./view";
 
@@ -169,8 +170,9 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: Inside; deeds: Deeds
       <header className="flex shrink-0 items-center gap-3 pt-6 pb-3">
         <DialogTitle className="sr-only">{NAMES[tab].says}</DialogTitle>
         <Hint action="lasttab" />
-        <TabsList variant="line" className="h-10! gap-1 p-0">
-          {TABS.map((one) => <TabsTrigger key={one} value={one} aria-label={NAMES[one].says} className="h-10! flex-none gap-2 rounded-full px-4 text-[.9375rem] font-semibold after:hidden data-active:bg-white! data-active:text-[#1d1d1f]! max-wide:px-3"><Sf name={NAMES[one].symbol} className={cn("size-4.5", one !== tab && "wide:hidden")} /><span className={cn(one !== tab && "max-wide:hidden", "max-sm:hidden")}>{NAMES[one].says}</span></TabsTrigger>)}
+        <TabsList variant="line" className="chooses h-10! gap-1 p-0">
+          <Glide on="[data-active]" className="thumb rounded-full! bg-white! shadow-none!" />
+          {TABS.map((one) => <TabsTrigger key={one} value={one} aria-label={NAMES[one].says} className="h-10! flex-none gap-2 rounded-full px-4 text-[.9375rem] font-semibold relative z-1 bg-transparent! after:hidden data-active:text-[#1d1d1f]! max-wide:px-3"><Sf name={NAMES[one].symbol} className={cn("size-4.5", one !== tab && "wide:hidden")} /><span className={cn(one !== tab && "max-wide:hidden", "max-sm:hidden")}>{NAMES[one].says}</span></TabsTrigger>)}
         </TabsList>
         <Hint action="nexttab" />
         <span className="flex-1" />

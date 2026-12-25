@@ -1,7 +1,7 @@
 import type { Spec, StateStore } from "@json-render/core";
 import { createStoreAdapter } from "@json-render/core/store-utils";
 import { JSONUIProvider, Renderer } from "@json-render/react";
-import { type RefObject, useCallback, useEffect, useRef } from "react";
+import { type RefObject, useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { z } from "zod";
 import { input } from "../controls";
 import { sunAt } from "../light";
@@ -18,6 +18,7 @@ import { aim, apart, change, type Field, fieldsOf, groupsOf, rowsOf, type Waits 
 import { registry } from "./parts";
 import { wayOf } from "./rove.ts";
 import { push, rest, type Way } from "./split.ts";
+import { Glide } from "./ui/glide";
 import { Popover, PopoverContent } from "./ui/popover";
 import { see, show, useFrame, useView } from "./view";
 
@@ -36,11 +37,13 @@ const control = (f: Field, wide: boolean) => {
 };
 interface Page { rows: Field[][]; spec: Spec }
 const titles: Record<string, string> = { "/now": "Time and weather", "/layers": "On the streets", "/camera": "Play", "/size": "Text and buttons", "/loud": "Sound", "/contrast": "Contrast and colours" };
+/** What the switches of the street are called where Today has other words for them. */
+const said: Partial<Record<State["style"], Record<string, string>>> = { old: { "/layers/today/transit": "Trams", "/layers/today/cars": "Carts", "/layers/today/bikes": "Bicycles" }, solarpunk: { "/layers/solarpunk/transit": "Trams and trains" } };
 /** The same settings twice: narrow in the panel beside the city, wide in the menu, where a choice of worlds is three pictures and every group has a name. */
-const pageOf = (fields: Field[], wide = false): Page => {
+const pageOf = (fields: Field[], wide = false, pictures: Record<string, string> = symbols): Page => {
   const rows = rowsOf(fields).map((row) => wide && row[0].path === "/style" ? apart(row[0]) : row), groups = groupsOf(rows, wide ? Object.keys(titles) : starts), under = (row: Field[], path: string) => row[0].path.startsWith(`${path}/`), pills = (row: Field[]) => under(row, "/layers"), many = (row: Field[]) => pills(row) || under(row, "/style");
   const name = (row: Field[]) => many(row) ? `all ${row[0].path}` : row[0].path, title = (group: Field[][]) => wide ? Object.entries(titles).find(([path]) => group[0][0].path === path || under(group[0], path))?.[1] ?? null : null;
-  const one = (f: Field): Spec["elements"][string] => f.kind === "one" ? { type: "Scene", props: { says: f.says, path: f.path, picture: f.value, of: { $bindState: f.of }, is: f.value }, children: [] } : { type: "Pill", props: { says: f.says, path: f.path, symbol: symbols[f.path.slice(f.path.lastIndexOf("/") + 1)], checked: { $bindState: f.path } }, children: [] };
+  const one = (f: Field): Spec["elements"][string] => f.kind === "one" ? { type: "Scene", props: { says: f.says, path: f.path, picture: f.value, of: { $bindState: f.of }, is: f.value }, children: [] } : { type: "Pill", props: { says: f.says, path: f.path, symbol: pictures[f.path.slice(f.path.lastIndexOf("/") + 1)], checked: { $bindState: f.path } }, children: [] };
   const spec: Spec = { root: "fields", elements: {
     fields: { type: "Stack", props: { direction: "vertical", gap: "none", align: "stretch", justify: null, className: null }, children: groups.map((_, n) => `group ${n}`) },
     ...Object.fromEntries(groups.map((group, n) => [`group ${n}`, { type: "Group", props: { says: title(group) }, children: group.map(name) }])),
@@ -53,8 +56,8 @@ const pageOf = (fields: Field[], wide = false): Page => {
   return { rows, spec };
 };
 /** Rides are in the inventory, so the wide page leaves them out. */
-const panel = (other: State["style"], wide = false) => pageOf(fieldsOf(schema, words, [`/layers/${other}`, "/fly", ...(wide ? ["/ride"] : [])]), wide);
-const narrow = { today: panel("solarpunk"), dream: panel("today") }, broad = { today: panel("solarpunk", true), dream: panel("today", true) }, comfort = pageOf(fieldsOf(z.toJSONSchema(easing, { io: "input" }), eased), true);
+const panel = (style: State["style"], wide = false) => pageOf(fieldsOf(schema, { ...words, ...said[style] }, [`/layers/${style === "solarpunk" ? "today" : "solarpunk"}`, "/fly", ...(wide ? ["/ride"] : [])]), wide, style === "old" ? { ...symbols, cars: "figure.equestrian.sports" } : symbols);
+const each = (wide = false) => ({ today: panel("today", wide), solarpunk: panel("solarpunk", wide), cyberpunk: panel("cyberpunk", wide), old: panel("old", wide) }), narrow = each(), broad = each(true), comfort = pageOf(fieldsOf(z.toJSONSchema(easing, { io: "input" }), eased), true);
 const functions = { daylight: ({ month }: Record<string, unknown>) => {
   const up = Array.from({ length: 97 }, (_, k) => k / 4).filter((h) => sunAt(Number(month), h).altitude > 0);
   return [up[0] ?? 0, up[up.length - 1] ?? 0];
@@ -89,15 +92,15 @@ const Rows = ({ page: { rows, spec }, store, wide = false }: { page: Page; store
   useFrame((dt) => { const [next, way] = push(held.current, input.stick("adjust"), dt); held.current = next; if (way) go(way); });
   return (
     <div ref={box} data-wide={wide || undefined} className="group/rows aims" onKeyDownCapture={(e) => { const way = wayOf(e.nativeEvent, wide); if (!way || !e.currentTarget.contains(e.target as Node)) return; e.preventDefault(); e.stopPropagation(); go(way); }}>
-      <i className="halo" /><JSONUIProvider registry={registry} store={store} functions={functions}><Renderer spec={spec} registry={registry} /></JSONUIProvider>
+      <Glide on="[data-here]" className="halo" /><JSONUIProvider registry={registry} store={store} functions={functions}><Renderer spec={spec} registry={registry} /></JSONUIProvider>
     </div>
   );
 };
-export const WorldRows = ({ wide = false }: { wide?: boolean }) => <Rows page={(wide ? broad : narrow)[useView("dream") ? "dream" : "today"]} store={store} wide={wide} />;
+export const WorldRows = ({ wide = false }: { wide?: boolean }) => <Rows page={(wide ? broad : narrow)[useSyncExternalStore(record.on, () => record.get().style)]} store={store} wide={wide} />;
 export const EaseRows = () => <Rows page={comfort} store={comforts} wide />;
-const names = new Map([broad.today, broad.dream, comfort].flatMap(({ rows }) => rows.flat().map((f) => [f.path, f.says] as const)));
+const names = new Map([broad.today, broad.solarpunk, comfort].flatMap(({ rows }) => rows.flat().map((f) => [f.path, f.says] as const)));
 /** What the row he is on is called and what it does. */
-export const aboutRow = (path: string): { says: string; line: string; last: string } => { const last = path.slice(path.lastIndexOf("/")), all: Record<string, string> = about; return { says: names.get(path) ?? "", line: all[path] ?? all[last] ?? "", last: last.slice(1) }; };
+export const aboutRow = (path: string): { says: string; line: string; last: string } => { const last = path.slice(path.lastIndexOf("/")), all: Record<string, string> = about; const here = `/${record.get().style}${last}`; return { says: said[record.get().style]?.[path] ?? names.get(path) ?? "", line: all[path] ?? all[here] ?? all[last] ?? "", last: last.slice(1) }; };
 export const Settings = ({ button, close }: { button: RefObject<HTMLButtonElement | null>; close: () => void }) => (
   <Popover modal open={useView("sheet") === "world"} onOpenChange={(open) => { if (!open) close(); }}>
     <PopoverContent anchor={button} align="end" sideOffset={8} initialFocus={false} aria-label="World" className="max-h-(--available-height) w-86 max-w-[calc(100vw-1.75rem)] overflow-y-auto px-4.5 py-2">
